@@ -577,3 +577,28 @@
   this session laid the full resumable foundation. Its three tables
   (jtbl_80010244/25C/284) are contiguous in 800.rodata.s → one cd.c.o
   rodata carve, mirroring the proven scene multi-table recipe.
+
+## 2026-07-06 — Opus (worktree agent): BB4C structure matched, RA not converged
+- func_8001BB4C: translated the full m2c draft into a compilable, self-contained
+  scratch TU (notes/wip/bb4c_draft_v2.c). Verified STRUCTURE is correct
+  block-by-block: bytecmp gives 805/809 words; state-1 (DMA copy) matches the
+  original INSTRUCTION-FOR-INSTRUCTION modulo register numbers. The ~510 hard
+  mismatches are almost entirely register-number diffs cascading from register
+  allocation (right opcode/offset, wrong $reg).
+- SOLVED and recorded in BB4C_ANALYSIS.md (new dated section at top): three real
+  switches; type==-1 -> D_800989C4=4; CMD_ENT + CD_WORK layouts; the THREE
+  pointer-view addressing (w=$s3, p2=&w->x8=$s2, q4=&w->x1C=$s4) with negative
+  q4 indices for state6; the ADDRESSING CRUX (state2 + type7/8 use ABSOLUTE names
+  D_800C5614/5618/561C/5620/... while $s3 is live — declare union offsets by byte
+  nature + cast (s32*) at word sites; this also fixed the p2/w priority swap);
+  the Game_work symbol-indexed idiom to avoid hoisting +0x1B8; AD_ENT for the
+  D_80098AD0/AD1/AD4 per-type struct. Disposition already places e/$s0, r/$s1,
+  w/$s3, p2/$s2, q4/$s4 correctly (5 of 7 saved regs).
+- REMAINING BLOCKER: cbase (&D_800B5DB0, wants $s5) and the constant 1 (wants
+  $s6) are NOT held across the loop — cc1 rematerializes the base and folds
+  one=1 to li, so the real pipeline uses only $s0..$s4. Next session: -dl/-dg the
+  draft, then pin `one` to $s6 via a sllv-first use (sllv operand can't be an
+  immediate) and find the construct that keeps &D_800B5DB0 live for $s5. Fixing
+  those two should cascade-fix the register diffs; then jtbl carve + hash-gate.
+- Tree left byte-identical (cd.c still INCLUDE_ASM for func_8001BB4C). No
+  unverifiable partial landed, per project rule.
