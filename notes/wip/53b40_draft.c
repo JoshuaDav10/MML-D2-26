@@ -19,7 +19,7 @@ typedef struct MOJI_TASK {
     u8 x3C;       // 0x3C
     s8 x3D;       // 0x3D
     u8 x3E;       // 0x3E
-    s8 x3F;       // 0x3F
+    u8 x3F;       // 0x3F (read lbu everywhere)
     s32 x40;      // 0x40
     u8* x44;      // 0x44
     u8* x48;      // 0x48
@@ -141,9 +141,9 @@ void func_80053B40(void) {
                 } else {
                     if (!(m->flags & 0x8000000) && (m->xB8 & 0x1000)
                         && !(m->flags & 0x40000)) {
-                        m->x4 = (u8)m->x3F >> 1;
+                        m->x4 = m->x3F >> 1;
                     } else {
-                        m->x4 = (u8)m->x3F;
+                        m->x4 = m->x3F;
                     }
                     m->script2 += 1;
                     if (!(m->flags & 0x60000000)) {
@@ -153,7 +153,7 @@ void func_80053B40(void) {
                         m->flags |= 0x40000000;
                     }
                 }
-                if ((s16)m->x4 != 0) {
+                if ((s16)m->x4 == 0) {
                     m->flags |= 0x40000000;
                     goto loop1;
                 }

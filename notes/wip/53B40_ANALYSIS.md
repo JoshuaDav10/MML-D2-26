@@ -148,3 +148,48 @@ After `bgez` + `>>c` (not <<2) fixes + volatile ptr: constants now hoist
 4-of-5 correctly but 0x1F800070 vs 0x40000000 slot theft persists → still
 heavy tail drift. NOT yet re-counted post-fix; the 5-constant hoist must be
 solved before instruction-level matching is meaningful.
+
+### Update: logic verified; hoist is REGISTER-PRESSURE-driven (leading theory)
+Fixed loop-1 tail sense: on the reset path `if ((s16)m->x4 == 0) { flags |=
+0x40000000; goto loop1; }` (D8C: x4==0 loops back, x4!=0 exits to render-
+decision DD0). x3F changed to u8 (lbu everywhere). The /0x15 div-magic + *0xC
+SPRT-uv block now generates BYTE-EXACT (multu $s6/mfhi/subu/srl1/addu/srl4/
+mul-by-0x15/subu/andi ff/*0xC) — confirms `pb[0xC]=(ch%0x15)*0xC`,
+`pb[0xD]=(ch/0x15)*0xC` with ch=m->script[0] reloaded. So the BODY logic is
+right; only the callee-saved constant allocation is wrong.
+
+Proven with probes (/tmp/p6-p9): gcc-2.7 loop.c ALWAYS hoists a repeated large
+constant ADDRESS (0x1F800070) as a loop invariant — volatile-slot, volatile-
+ptr, const-local-ptr, and distinct-but-folding address expressions all still
+hoist it (constant folding precedes loop.c; CSE merges to one movable). With
+FEW competing invariants BOTH 0x1F800070 and 0x40000000 hoist; only under
+enough register pressure does loop.c drop one, and it drops the lower-use one
+(0x40000000, 2 uses) rather than 0x1F800070 (4 uses).
+
+The ORIGINAL has NO free 6th callee-saved reg (epilogue restores only s0-s7),
+so it too faced the choice and kept 0x40000000 (inline-drop 0x1F800070). The
+delta is the PRESSURE PROFILE of the loop body: my draft's body evidently has
+slightly LOWER register pressure at the hoist-decision point, so loop.c can
+still afford to hoist 0x1F800070 into a 6th reg ($s8/$fp). The original's body
+pressure is high enough that hoisting 0x1F800070 would spill, so loop.c leaves
+it inline and 0x1F800070 never competes → 5 real constants fill s3-s7 exactly.
+
+NEXT-SESSION PLAN (in priority order):
+1. Get the FULL body byte-exact modulo the constant regs — the pressure profile
+   is emergent from the exact set/liveness of temps. Likely the hoist self-
+   corrects once loop-2 (the nested glyph loop) has the right live temps
+   (m, prim, the tag/DRAWCTX temps, the SetDrawArea RECT). loop.c hoists out of
+   the INNER loop first; a correctly-pressured inner loop is the lever.
+2. If it doesn't self-correct, use `-dg` (gccdump.greg) to read the greg
+   allocation order + conflicts of the 0x40000000 pseudo vs the 0x1F800070
+   pseudo, and the MojiTaskExec allocno-priority formula
+   (floor_log2(n_refs)*n_refs/live_length) to see the exact tie. Then perturb
+   0x40000000's live_length (e.g. its two uses' spacing) to raise its priority
+   above 0x1F800070, OR shorten 0x1F800070's effective life so loop.c declines.
+3. Worst case: accept that 0x1F800070 must be un-hoisted and find the source
+   idiom (an `__asm__ __volatile__("" ::: "memory")` barrier between OTPTR
+   accesses was NOT yet tried — could break the single-movable merge).
+
+STATUS: draft logic complete & largely byte-faithful; blocked solely on the
+5-constant callee-saved allocation (0x1F800070 vs 0x40000000). NOT ready to
+port. Do NOT move into moji.c until bytecmp hits 0 hard mismatches.
