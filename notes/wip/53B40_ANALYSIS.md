@@ -193,3 +193,37 @@ NEXT-SESSION PLAN (in priority order):
 STATUS: draft logic complete & largely byte-faithful; blocked solely on the
 5-constant callee-saved allocation (0x1F800070 vs 0x40000000). NOT ready to
 port. Do NOT move into moji.c until bytecmp hits 0 hard mismatches.
+
+### CORRECTION: hoist is loop.c THRESHOLD-driven, NOT register-pressure driven
+Falsified the pressure theory with probes: adding many live locals + spills
+(frame 96) did NOT stop 0x1F800070 from hoisting, and a genuine NESTED inner
+loop around one OTPTR site did NOT either (loop.c propagates a doubly-invariant
+constant out to the OUTERMOST preheader). So nesting/pressure are red herrings.
+
+The real mechanism (gcc-2.7 loop.c move_movables): it hoists movables ranked by
+"savings" (~ use-count); as it consumes registers the acceptance THRESHOLD
+rises. With MANY invariants, the 2-use 0x40000000 falls below threshold and is
+NOT hoisted, while the 4-use 0x1F800070 stays above and IS. In a small probe
+(few invariants, low threshold) 0x40000000 DOES hoist — confirming it's the
+threshold, not pressure. Neither volatile, const-local-ptr, distinct-folding
+addresses, an `__asm__ __volatile__("":::"memory")` barrier, nor nesting moved
+0x1F800070 off the hoist list.
+
+=> The ONLY way to reproduce the original is to make loop.c NOT rank
+0x1F800070 as a hoistable movable AT ALL (so 0x40000000 rises above threshold),
+i.e. the original C accesses Map_prim_ptr in a form whose ADDRESS constant is
+not a single CSE'd loop-invariant movable. UNTRIED / next avenues:
+  - Make the 3 in-loop Map_prim_ptr accesses genuinely NON-mergeable by CSE so
+    no single movable forms: e.g. read the pointer ONCE into a local at loop
+    top and thread it, writing back once — BUT the asm re-reads memory at each
+    site, so that changes bytes. Need to confirm whether the original truly
+    re-reads or threads a local.  <-- verify against asm memory round-trips.
+  - Try `-dg` greg dump on the real draft: read whether 0x1F800070's pseudo and
+    0x40000000's pseudo even coexist post-loop.c; if 0x40000000 never becomes a
+    movable, the fix is purely "demote 0x1F800070 below it in loop.c ranking".
+  - Investigate whether the original's Map_prim_ptr type/decl (game.c uses
+    `(*(UNK_PRIM_1**)0x1F800070)`) combined with a DIFFERENT prim advance
+    idiom changes the movable count.
+
+This is a genuine BB4C-scale register grind; body logic is done, this is the
+sole blocker. Draft compiles clean; NOT ready to port.
