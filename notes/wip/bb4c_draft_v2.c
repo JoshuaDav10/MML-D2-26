@@ -135,7 +135,7 @@ void func_8001BB4C(void) {
         w = &D_800C5604;
         p2 = &w->x8;
         q4 = &w->x1C;
-        while (1) {
+        do {
             switch (D_800989C8) {
             case 0:
                 e = &cbase[D_800987A8];
@@ -410,11 +410,8 @@ tail:
             if (D_800987A8 == 0xA) {
                 D_800987A8 = 0;
             }
-            if (D_80098B38[D_800987A8] == one) {
-                continue;
-            }
-            return;
-        }
+        } while (D_80098B38[D_800987A8] == one);
+        return;
 done:
         D_800989C4 = 4;
         return;
