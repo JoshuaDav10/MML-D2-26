@@ -357,13 +357,13 @@ void func_8001BB4C(void) {
 
             case 8:
                 if ((u32)w->x0 >= 0x800) {
-                    if (w->x14 != 0) {
+                    if (*(u8 *)&w->x14 != 0) {
                         func_800176DC((u8 *)&cbase[D_800987A8], w->x10, 0x40);
                     }
                     w->x0 -= 0x800;
                     w->x10 += 0x800;
                 } else {
-                    if (w->x14 != 0) {
+                    if (*(u8 *)&w->x14 != 0) {
                         dst = (u8 *)w->x10;
                         src = (u8 *)&cbase[D_800987A8];
                         if (w->x0 != 0) {
@@ -379,13 +379,13 @@ void func_8001BB4C(void) {
 
             case 9:
                 if ((u32)w->x0 >= 0x800) {
-                    if (w->x18 != 0) {
+                    if (*(u8 *)&w->x18 != 0) {
                         func_800176DC((u8 *)&cbase[D_800987A8], w->x14, 0x40);
                     }
                     w->x0 -= 0x800;
                     w->x14 += 0x800;
                 } else {
-                    if (w->x18 != 0) {
+                    if (*(u8 *)&w->x18 != 0) {
                         dst = (u8 *)w->x14;
                         src = (u8 *)&cbase[D_800987A8];
                         if (w->x0 != 0) {
