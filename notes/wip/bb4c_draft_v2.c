@@ -142,8 +142,7 @@ void func_8001BB4C(void) {
                 type = e->x0;
                 D_80098A54 = type;
                 if (type == -1) {
-                    D_800989C4 = 4;
-                    return;
+                    goto done;
                 }
                 w->x0 = e->x4;
                 w->x4 = e->x8;
@@ -414,10 +413,14 @@ tail:
             if (D_800987A8 == 0xA) {
                 D_800987A8 = 0;
             }
-            if (D_80098B38[D_800987A8] != one) {
-                return;
+            if (D_80098B38[D_800987A8] == one) {
+                continue;
             }
+            return;
         }
+done:
+        D_800989C4 = 4;
+        return;
     case 4:
         func_8001CAAC();
         break;
