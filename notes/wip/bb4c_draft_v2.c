@@ -91,6 +91,7 @@ void func_8001BB4C(void) {
     s32 one;
     RECT *r;
     CMD_ENT *e;
+    CMD_ENT *ec;
     CMD_ENT *cbase;
     s32 type;
     s32 t, wd;
@@ -139,14 +140,15 @@ void func_8001BB4C(void) {
         do {
             switch (D_800989C8) {
             case 0:
-                e = &cbase[D_800987A8];
-                type = e->x0;
+                ec = &cbase[D_800987A8];
+                type = ec->x0;
                 D_80098A54 = type;
                 if (type == -1) {
                     goto done;
                 }
-                w->x0 = e->x4;
-                w->x4 = e->x8;
+                w->x0 = ec->x4;
+                w->x4 = ec->x8;
+                e = ec;
                 switch (type) {
                 case 0:
                     p2[0] = e->xC;
