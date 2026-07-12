@@ -292,7 +292,23 @@ s32 func_80054874(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800548C4);
+s32 func_8001D58C(s32);
+s32 func_8001D878(void);
+
+s32 func_800548C4(MOJI_TASK *m) {
+    u32 f = m->flags;
+    if (!(f & 0x1000000)) {
+        m->flags = f | 0x1000000;
+        func_8001D58C(func_80054424(m->script2 + 1));
+    } else if (func_8001D878()) {
+        m->x4 = 5;
+        *(u32 *)Moji_flag |= 0x100000;
+        m->flags = (m->flags | 0x40000) & 0xFEFFFFFF;
+        m->script2 += 5;
+    }
+    m->flags |= 0x10000000;
+    return 0;
+}
 
 s32 func_8005497C(MOJI_TASK *m) {
     u16 sp = m->xC0;
