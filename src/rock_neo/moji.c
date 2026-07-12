@@ -752,7 +752,34 @@ void func_80057708(MOJI_TASK *m) {
     m->script = D_8008CBA4[D_80098830];
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80057744);
+s32 func_80057744(MOJI_TASK *m) {
+    u8 b;
+    u8 *base;
+    u8 *p;
+
+    if (*(u8 *)((u8 *)&Game_work + 0x7D) == *(u8 *)((u8 *)&Game_work + 0x7C)) {
+        b = m->script2[1];
+    } else {
+        b = m->script2[2];
+    }
+    if (b == 0xFF) {
+        m->script2 += 3;
+    } else {
+        m->xC2 = b;
+        base = m->x44;
+        if (base != 0) {
+            p = base + ((u16 *)base)[b];
+        } else {
+            p = D_8008CACC[b];
+        }
+        m->x48 = p;
+        m->script2 = p;
+        m->x3E = 0;
+        m->x3C = 0;
+        m->x72 = 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800577FC);
 
