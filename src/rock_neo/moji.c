@@ -953,7 +953,25 @@ s32 func_80058DB4(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80058DEC);
+extern s32 D_800989A8;
+extern u8 D_800BE420[];
+
+void func_80058DEC(MOJI_TASK *m) {
+    s32 i;
+    u8 *t = D_800BE420;
+
+    D_800989A8 = 0;
+    for (i = 0; i < 0x40; i++) {
+        if (t[i >> 3] & (0x80 >> (i & 7))) {
+            D_800BE2F8[D_800989A8] = i;
+            D_800989A8++;
+        }
+    }
+    for (i = D_800989A8; i < 0x80; i++) {
+        D_800BE2F8[i] = 0xFF;
+    }
+    m->script += 1;
+}
 
 extern u8 D_80098851;
 
