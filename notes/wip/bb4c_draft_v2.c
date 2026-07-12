@@ -44,6 +44,7 @@ extern s32 D_80098A54;
 extern u8  D_80098B38[];
 /* state-2 / type-7 / type-8 access the work block by ABSOLUTE name.
    Union offsets 5618/561C/5620 declared at their BYTE nature; word sites cast. */
+extern s32 D_800C5608;
 extern s32 D_800C5614, D_800C5624, D_800C5628, D_800C5634, D_800C5638;
 extern s8  D_800C5618, D_800C561C;
 extern u8  D_800C5620;
@@ -291,11 +292,11 @@ void func_8001BB4C(void) {
                         } while (w->x0 != 0);
                     }
                 }
-                w->x4 -= 1;
-                if (w->x4 == 0) {
-                    goto tail0;
+                D_800C5608 -= 1;
+                if (D_800C5608 != 0) {
+                    goto tail;
                 }
-                goto tail;
+                goto tail0;
 
             case 2:
                 r = &D_8009BE48;
@@ -330,28 +331,28 @@ void func_8001BB4C(void) {
             case 6:
                 if (*(u8 *)q4 == 0) {
                     q4[-6] -= 1;
-                    if (q4[-6] == 0) {
-                        goto tail0;
+                    if (q4[-6] != 0) {
+                        goto tail;
                     }
+                    goto tail0;
+                }
+                x = q4[-2];
+                if (x >= 0x800) {
+                    func_800176DC((u8 *)&cbase[D_800987A8], q4[-1], 0x40);
+                    q4[-1] += 0x800;
+                    q4[-2] -= 0x800;
+                } else if (x != 0) {
+                    func_80017684((u8 *)&cbase[D_800987A8], q4[-1], x / 4);
+                    t = q4[-5];
+                    q4[-2] = 0;
+                    GW_VAB(q4[-5]) =
+                        SsVabOpenHeadSticky(t * 0x1820 + 0x8014B000, t, q4[-3]);
                 } else {
-                    x = q4[-2];
-                    if (x >= 0x800) {
-                        func_800176DC((u8 *)&cbase[D_800987A8], q4[-1], 0x40);
-                        q4[-1] += 0x800;
-                        q4[-2] -= 0x800;
-                    } else if (x != 0) {
-                        func_80017684((u8 *)&cbase[D_800987A8], q4[-1], x / 4);
-                        t = q4[-5];
-                        q4[-2] = 0;
-                        GW_VAB(q4[-5]) =
-                            SsVabOpenHeadSticky(t * 0x1820 + 0x8014B000, t, q4[-3]);
-                    } else {
-                        if (SsVabTransBodyPartly((u8 *)&cbase[D_800987A8], 0x800,
-                                GW_VAB(q4[-5])) == GW_VAB(q4[-5])) {
-                            D_800989C8 = 0;
-                        }
-                        SsVabTransCompleted(1);
+                    if (SsVabTransBodyPartly((u8 *)&cbase[D_800987A8], 0x800,
+                            GW_VAB(q4[-5])) == GW_VAB(q4[-5])) {
+                        D_800989C8 = 0;
                     }
+                    SsVabTransCompleted(1);
                 }
                 goto tail;
 
