@@ -987,9 +987,44 @@ void func_80059530(MOJI_TASK *m) {
     m->script = D_8008CCA4[D_800BE2F7[D_8009899C + m->x73]];
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005958C);
+extern u8 *D_8008CBA0[];
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80059660);
+s32 func_8005958C(MOJI_TASK *m) {
+    s32 idx;
+
+    m->stack2[m->xC0++] = m->script2 + 3;
+    if (m->script2[1] != 0) {
+        idx = (s8)Player_work.remap454[m->script2[2] + D_8009899C];
+    } else {
+        m->script2[-1] = 0;
+        if (*(u32 *)Moji_flag & 0x20000) {
+            if (m->script2[2] == (s8)m->x71) {
+                m->script2[-1] = 3;
+            }
+        }
+        idx = (s8)Player_work.remap450[m->script2[2]];
+    }
+    m->script2 = D_8008CBA0[idx];
+    return 1;
+}
+
+void func_80059660(MOJI_TASK *m) {
+    s32 idx;
+
+    m->stack[m->xBE++] = m->script + 3;
+    if (m->script[1] != 0) {
+        idx = (s8)Player_work.remap454[m->script[2] + D_8009899C];
+    } else {
+        m->script[-1] = 0;
+        if (*(u32 *)Moji_flag & 0x20000) {
+            if (m->script[3] == (s8)m->x71) {
+                m->script[-1] = 3;
+            }
+        }
+        idx = (s8)Player_work.remap450[m->script[2]];
+    }
+    m->script = D_8008CBA0[idx];
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80059728);
 
