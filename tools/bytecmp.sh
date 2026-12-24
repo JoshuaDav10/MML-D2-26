@@ -15,7 +15,7 @@ usage: tools/bytecmp.sh FUNC_NAME SCRATCH.c [REFERENCE.s]
 
 Writes a scratch object (BYTECMP_OBJ, default build/scratch/bytecmp.o) only.
   Set BYTECMP_OBJ to a unique path when running several instances concurrently.
-  Exits 0 when hard mismatches == 0.
+  Exit 2 for unresolved differences. Use ./mml try for linked comparisons.
 Reloc-sensitive slots (%hi/%lo/jal/branch labels) are flagged, not hard-fail.
 EOF
     exit 1
@@ -154,4 +154,7 @@ print()
 print(f"summary: {hard} hard mismatch(es), {reloc} reloc flag(s)")
 if hard:
     sys.exit(1)
+if reloc:
+    print("REVIEW: unresolved addresses. Use ./mml try to compare linked instructions.")
+    sys.exit(2)
 PY

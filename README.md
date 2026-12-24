@@ -47,6 +47,54 @@ For offline setup, `./mml setup --cache /path/to/cache` expects the three
 revision-named .tar.gz files listed in tools/verify/toolchain.py and a wheels/
 directory with compatible Python packages and their build dependencies.
 
+## Fast experiments on this PC
+
+A full `./mml verify` also saves local linker inputs under its own
+.mml/runs/ directory. It always starts from scratch. The fast commands read
+those saved inputs and never update the official report.
+
+```sh
+./mml targets --archive rock_neo --min-words 30 --limit 5
+./mml show func_8001D878
+./mml try func_8001D878
+./mml try func_80101B70 --archive ST11
+```
+
+The two trials above are known-good examples. They compile an entire C file
+and link it at the original addresses. The first compares the complete main
+executable. The second compares one complete stage program inside an archive.
+The fast check includes **only this C file** from your workspace. All other
+compiled files come from the verified commit. Header or tool changes need
+a staged full build. Repeat `./mml verify` after changing commits.
+
+1. `targets` lists functions with an existing C file that still uses the
+   original assembly for that function. These placeholders are called stubs.
+   The list groups identical stage bodies and omits stage bodies already
+   credited elsewhere. It excludes raw assembly that needs mapping first.
+   A short function can still be hard. Pick a mix of sizes for benchmarks.
+2. `show` prints the source path, last verified state and original instructions.
+   Use a function name or hex address. Add `--archive ST11` when multiple
+   stages use the same address. Any old drafts are unverified clues.
+3. Edit the source file and run `./mml try NAME`. Alternatively use
+   `./mml try NAME --draft /path/to/snippet.c` to replace one INCLUDE_ASM
+   in a temporary copy. Include any needed declarations. The original
+   source stays untouched. Use `--file /path/to/whole.c` for a full-file
+   replacement. Parallel trials use independent temporary directories.
+4. **EXACT TRIAL** requires a compiled C body, matching location, size and
+   bytes, plus a byte-identical module. **DIFFERENT** lists the first few
+   mismatches with the expected instruction on the left and your result on
+   the right. **CHECK LAYOUT** means surrounding bytes or placement changed.
+   Only the exact result exits successfully. Review the code before adopting
+   a draft. You must put any successful temporary edit into the actual source.
+5. Stage and verify the integrated change using the daily workflow below.
+
+Run `./mml test --linked` from a clean verified checkout after changing fast
+build tools. It runs the quick tests, then independently recompiles each file
+that has verified C, selecting one function per file and checking the whole
+linked module. The local focus/ folder in each clean run contains game-derived
+objects and references. Never publish it. Older focus/ folders may be removed
+to reclaim space. Preserve audit.csv and result.json for historical comparisons.
+
 ## Daily work
 
 1. Start with `./mml status`. Keep the last passing commit as a comparison.

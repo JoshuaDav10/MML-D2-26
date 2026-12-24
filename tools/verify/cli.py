@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import focus
 from compare import compare, coverage
 from toolchain import (
     HERE,
@@ -293,6 +294,9 @@ def verify(args):
             "july_delta": compare(BASE, audit, blocked),
             "coverage": coverage(audit),
         }
+        if not args.staged:
+            print("Preparing local linker inputs for ./mml try", flush=True)
+            result["trial_images"] = focus.prepare(path, output)
         if old:
             result["compared_to"] = old[0]
             result["previous_delta"] = compare(old[1], audit, blocked)
@@ -346,8 +350,15 @@ def main():
     sub.add_parser(
         "status", help="show the last verified report and flag stale results"
     )
-    sub.add_parser("test", help="exercise the verifier with no game files")
+    sub.add_parser("test", help="run quick checks without game files").add_argument(
+        "--linked",
+        action="store_true",
+        help="also recompile each file with verified C against a local clean build",
+    )
+    focus.register(sub)
     args = p.parse_args()
+    if args.cmd in ("targets", "show", "try"):
+        return focus.run_trial(args, git)
     if args.cmd == "setup":
         setup(args.cache.resolve() if args.cache else None)
     elif args.cmd == "doctor":
@@ -365,6 +376,10 @@ def main():
             [sys.executable, "-B", "-m", "unittest", "discover", "-s", HERE, "-v"],
             check=True,
         )
+        if args.linked:
+            if dirty():
+                raise ValueError("Use a clean checkout for the linked test.")
+            return focus.run_trial(args, git)
     return 0
 
 

@@ -16,6 +16,8 @@ from collections import Counter
 from pathlib import Path as P
 from statistics import median
 
+from build_flags import flags
+
 
 def check(cond, msg):
     if not cond:
@@ -28,18 +30,6 @@ def say(*a):
 
 def run(cmd, data=None):
     return sp.run(cmd, input=data, stdout=sp.PIPE, check=True).stdout
-
-
-make = P("Makefile").read_text()
-ov = P("tools/buildoverlay.py").read_text()
-
-
-def flags(key, stage):
-    return (
-        re.search("^" + key + r'\s*= "([^"]+)"', ov, re.M)[1]
-        if stage
-        else " ".join(re.findall("^" + key + r" *\+= (.+)", make, re.M))
-    ).split()
 
 
 def origins(source, stage):

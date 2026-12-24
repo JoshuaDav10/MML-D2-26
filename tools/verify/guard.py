@@ -7,6 +7,8 @@ import subprocess as sp
 import sys
 from pathlib import Path as P
 
+from build_flags import flags
+
 root = P.cwd()
 if (
     (root / ".git").exists()
@@ -19,18 +21,6 @@ if (
 def need(test, detail):
     if not test:
         raise SystemExit("FAIL " + str(detail))
-
-
-def flags(key, stage):
-    return (
-        re.search(
-            "^" + key + r'\s*= "([^"]+)"', P("tools/buildoverlay.py").read_text(), re.M
-        )[1]
-        if stage
-        else " ".join(
-            re.findall("^" + key + r" *\+= (.+)", P("Makefile").read_text(), re.M)
-        )
-    ).split()
 
 
 def output(cmd, data=None):

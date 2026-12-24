@@ -1,5 +1,7 @@
 # Scratch translation-unit tools
 
+For normal use, start with `./mml targets`, `./mml show` and `./mml try` in the [current workflow](../README.md). These legacy tools need a separate local split.
+
 Single-function scratch files for iterating decomp matches without touching
 the main build graph. All outputs go under `build/scratch/` only.
 
@@ -30,8 +32,8 @@ tools/bytecmp.sh func_8001CB30 build/scratch/func_8001CB30.c asm/rock_neo/nonmat
 ```
 
 - **Hard mismatch**: word differs and the asm line is not reloc-sensitive.
-- **Reloc flag**: `%hi`, `%lo`, `jal`, or branch — eyeball only.
-- Exit 0 when hard mismatches == 0.
+- **Reloc flag**: `%hi`, `%lo`, `jal`, or branch — requires linked comparison.
+- Exit 1 for a hard difference, 2 for unresolved differences alone. Even exit 0 does not verify linked code.
 
 ## census.py
 

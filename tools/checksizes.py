@@ -15,7 +15,7 @@ exact function, where a whole-binary cmp only says "everything after 0x834 moved
     tools/checksizes.py --overlay ST0C     # convenience for a wired archive
 
 Exit 0 = every function matches its reference length. Exit 1 = a size mismatch,
-with the function named. This does NOT prove a byte match (use tools/bytecmp.sh
+with the function named. This does NOT prove a byte match (use ./mml try
 or the real build for that) — it proves nothing was dropped or duplicated.
 """
 import os
