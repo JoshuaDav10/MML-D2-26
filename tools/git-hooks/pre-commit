@@ -1,23 +1,19 @@
 #!/usr/bin/env bash
-# Blocks a commit whose docs disagree with the built objects.
-# Added 2026-07-26 after an audit found the project's completion denominator had
-# excluded 64.6% of the binary for months and BOTH hand-built gates exited 0 on failure.
-# Enforced by git, so it holds regardless of which tool or session makes the commit.
-# Bypass (only with a stated reason): git commit --no-verify
-set -uo pipefail
-ROOT="$(git rev-parse --show-toplevel)"
-[ -x "$ROOT/tools/check_docs.sh" ] || exit 0
-# Only gate commits that touch count-bearing docs or source (not pure notes/tooling churn).
-# 2026-07-26: scope widened. CLAUDE.md (the mandatory session-start rulebook),
-# notes/WORK_MAP.md, notes/STRATEGY.md and .claude/agents/*.md were all OUTSIDE this
-# filter and all carried stale counts — CLAUDE.md was telling every new session the
-# wrong denominator.
-if git diff --cached --name-only | grep -qE '^(progress\.md|HANDOFF\.md|activity\.md|CLAUDE\.md|notes/(COUNTS|WORK_MAP|STRATEGY)\.md|\.claude/agents/|src/rock_neo/)'; then
-  if ! "$ROOT/tools/check_docs.sh" >/tmp/precommit_docs.txt 2>&1; then
-    echo "pre-commit: DOC/COUNT INCONSISTENCY — commit blocked."
-    cat /tmp/precommit_docs.txt
-    echo "Fix, or bypass deliberately with: git commit --no-verify"
+# Check the reporting rules without requiring a cached build in the checkout.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+while IFS= read -r -d '' path; do
+    case "$path" in
+        disks/README.md) ;;
+        disks/*|build/*|asm/*|assets/*|.mml/*|.venv/*|*.iso|*.cue|*.img)
+            echo "Keep local game and build files out of Git ($path)." >&2
+            exit 1 ;;
+    esac
+done < <(git diff --cached --diff-filter=ACMRT --name-only -z)
+# Preserve the original generated tables as history. New counts stay in reports.
+if git diff --cached -U0 -- HANDOFF.md progress.md notes/COUNTS.md |
+    grep -E '^[+-]\|' >/dev/null; then
+    echo 'Leave the historical tables intact. Use ./mml verify for new measurements.' >&2
     exit 1
-  fi
 fi
-exit 0
+./mml test

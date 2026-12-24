@@ -1,3 +1,5 @@
+> **Historical July record.** Use `./mml status` for current results and [the README](README.md) for setup and verification.
+
 # HANDOFF — MML Decomp
 
 <!-- BEGIN GENERATED COUNTS -->

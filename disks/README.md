@@ -1,20 +1,10 @@
-# Disc files (local only — never commit)
+# Local US disc input
 
-This directory is **gitignored**. Place your US Mega Man Legends disc dump here for the build pipeline.
+Keep your disc images, extracted assets and game binaries out of Git.
+This folder ignores everything except this README.
 
-## Expected layout
+Run `./mml extract /path/to/track1.bin` from the project root, or place
+the existing US extraction at disks/us. A directory symlink works too.
 
-Per upstream README:
-
-- US `.cue` file
-- Track 1 `.bin` renamed to `mml1.us.track1.bin`
-- Track 2 is an empty 32 MB file (if required by your cue)
-
-## Local sources (copy or symlink — do not commit)
-
-- `/home/X/Documents/MML/MML_Decomp_Project/disks/us/`
-- `/run/media/X/X9 Pro/Mega Man Legends/Main/Mega Project (D)/MML Tools/MML- Programming/MML Decomp/CDRIP/`
-
-## Warning
-
-**Never commit** disc images, extracted game assets, or copyrighted binaries. This folder must stay local only.
+The verifier reads disks/us/ROCK_NEO.EXE and the 205 original .BIN files
+in disks/us/CDDATA/DAT. Run `./mml doctor` to check all of them.

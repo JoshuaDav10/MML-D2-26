@@ -28,3 +28,10 @@ build/counts.json
 
 # third-party reference sources (tools/fetch_vendor.sh)
 vendor/
+
+# Isolated US builds and checksummed tool installations
+/.venv/
+/.mml/
+/tools/asm-differ/
+/tools/maspx/
+/tools/splat/

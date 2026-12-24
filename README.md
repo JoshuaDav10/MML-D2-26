@@ -1,26 +1,97 @@
-# Megaman Legends Decomp
-WIP Decompilation of Megaman Legends (aka Rockman Dash, formerly Rockman NEO) for the PlayStation 1.
+# Mega Man Legends • US PlayStation decompilation
 
-The code is not yet shiftable.
+This work builds on [ChrisNonyminus/mml1](https://github.com/ChrisNonyminus/mml1).
+The goal is C source that compiles to the original bytes. The project still uses
+original assembly and disc data. Code and data still depend on fixed addresses.
 
-Contributions and help are more than appreciated!
+## Start here
 
-# Prequisites
-- A Linux distro.
-- ``mipsel-linux-gnu`` toolchain (``mipsel-elf-gcc`` on the AUR for Arch Linux users; put ``CROSS=mipsel-elf-`` as an environment variable)
-- [mkpsxiso](https://github.com/Lameguy64/mkpsxiso) (install the latest deb artifact from the latest commit action, or if on Arch, install ``mkpsxiso-git`` from the AUR)
-- python3
-  - Run ``python3 -m pip install -U -r requirements.txt`` (a venv is required on Arch Linux)
+On a prepared checkout, run these from the project folder.
 
-# BUILDING
-- Take a cue and bin of the US release of Mega Man Legends, and place it in the disks folder.
-- Rename the Track 1 bin to mml1.us.track1.bin. (Track 2 is just an empty 32MB file)
-- run ``make extract_disk``
-- run ``make split_all``
-- run ``make``
-- To make a new disk image of the game, run ``make disk``.
+```sh
+./mml doctor
+./mml status
+```
 
-# Useful make phonies
-- ``make format`` runs clang-format on all c code.
-- ``make diff_rock_neo`` produces a diff file of hexdumps of ROCK_NEO.EXE.
+Doctor checks your tools and local US files. Status shows the last successful
+clean build for this checkout. It warns if the source has changed or another
+attempt for this commit failed or was interrupted. If you have no report, run
+`./mml verify`. Use `./mml test` for quick checks of the scoring rules, even
+without a disc. All these commands are local.
 
+## First installation
+
+Use a fresh Linux checkout with Git, Bash, GNU Make, cpp, xxd, coreutils,
+diffutils, patch and Python 3.12+ with venv and pip. Install the little-endian
+MIPS binutils commands `mipsel-elf-as`, `mipsel-elf-ld`, `mipsel-elf-objcopy`
+and `mipsel-elf-objdump`. The tracked compiler in bin/cc1-27 must run on this
+host. Tested on x86-64 Linux with Python 3.14. Allow a few GB of temporary
+space. The host tools are checked separately from the pinned Python packages.
+
+1. Run `./mml setup`. This installs the pinned Python packages in .venv,
+   downloads three specific upstream tool snapshots, checks their hashes,
+   applies the patches in tools/verify/patches and checks the resulting files.
+   It refuses to replace unrecognized tool directories. Keep an old checkout
+   with modified submodules separate. No environment activation is needed.
+2. Use your own US disc. With dumpsxiso from
+   [mkpsxiso](https://github.com/Lameguy64/mkpsxiso) installed, run
+   `./mml extract /path/to/track1.bin`. It checks Track 1 and the extracted
+   files and refuses to replace disks/us. Skip extraction if you already have
+   [the expected files](disks/README.md).
+3. Run `./mml doctor`, `./mml test`, then `./mml verify`.
+4. Optional local Git hooks can be enabled with `make install_hooks`. This
+   sets core.hooksPath for the repository, shared by linked checkouts.
+   Each branch supplies its own hook files. Review any existing hooks first.
+
+For offline setup, `./mml setup --cache /path/to/cache` expects the three
+revision-named .tar.gz files listed in tools/verify/toolchain.py and a wheels/
+directory with compatible Python packages and their build dependencies.
+
+## Daily work
+
+1. Start with `./mml status`. Keep the last passing commit as a comparison.
+2. Edit a function and use `git add path/to/file.c` to select the change.
+   `./mml verify --staged` previews the staged build. It leaves the last
+   official result alone. Keep verifier files in sync with the index.
+3. Inspect `git diff --cached`, then commit the change locally. Run
+   `./mml verify` with a clean checkout. It rebuilds in a new temporary folder
+   every time. Use `./mml verify -j 2` to reduce parallel work on smaller hosts.
+4. Read the delta and the list of new addresses in the report. A passing
+   rebuild can legitimately add zero C. Record the revision, report and what
+   you learned. The optional pre-push hook checks for a pass on the exact tip
+   of the branch you are pushing. Nothing here publishes a change automatically.
+
+The original Makefile targets are useful for experiments in a separate local
+build tree. Their cached files never contribute to the official result.
+The July notes, old audit scripts and generated counts are historical records.
+Use this workflow for current measurements.
+
+## What counts
+
+- **Matching** means the main executable, 205 archives and 604 configured
+  chunks compare byte for byte with the checked disc files. The archive
+  builder starts with original data and replaces configured portions.
+  This check covers those files, not a reconstruction of the entire disc.
+- **C credit** requires a compiler-emitted function, linked bytes at its
+  mapped location and an exact byte match. In the temporary build every
+  corresponding assembly fallback is replaced with an assembler error.
+  The verifier tests that the assembler rejects one. A matching build
+  alone says nothing about readability or the quality of the C.
+- **Coverage** counts the main engine and each distinct stage machine-code
+  body once. Identical stage bytes can appear in several archives. The
+  location count is reported separately. SDK, boot, weapons and support
+  code outside this map are excluded. Percentages by bytes account for
+  function size. These numbers cannot predict the amount of time remaining.
+- The fixed July reference comes from the audited dev revision `32f68d5`.
+  The checked-in compressed CSVs contain metadata. Changes to addresses,
+  lengths or hashes require a reviewed map update. Lost C credit is an error.
+  The previous local passing report is also checked when it is an ancestor.
+  A new checkout starts with July only. Review baseline and verifier changes
+  independently before trusting new results.
+
+Reports stay local under .mml/runs/. Each successful run saves result.json,
+audit.csv, blocked.csv and build.log. The latest verified report is
+.mml/latest.json. Failed builds leave a log when the build started. Keep
+any evidence you need before removing old run directories.
+
+Use `./mml --help` to list commands.

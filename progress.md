@@ -1,3 +1,5 @@
+> **Historical July record.** Use `./mml status` for current results and [the README](README.md) for setup and verification.
+
 # MML-D2-26 Progress
 
 <!-- BEGIN GENERATED COUNTS -->

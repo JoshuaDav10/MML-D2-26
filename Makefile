@@ -13,7 +13,7 @@ CROSS           ?= mipsel-elf-
 AS              := $(CROSS)as
 CC              := ./bin/cc1-27
 LD              := $(CROSS)ld
-CPP				:= $(CROSS)cpp
+CPP             := cpp
 OBJCOPY         := $(CROSS)objcopy
 AS_FLAGS        += -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
 # -mel: cc1-27 defaults to BIG-endian for UNALIGNED access, emitting lwl/lwr and
@@ -224,7 +224,7 @@ chunks: $(BUILD_DIR)/$(ROCK_NEO).exe
 
 UC = $(shell echo '$1' | tr '[:lower:]' '[:upper:]')
 
-extract_disk: $(SOTNDISK)
+extract_disk:
 	$(DUMPSXISO) -x disks/$(VERSION) -s disks/mml1.$(VERSION).xml disks/mml1.$(VERSION).track1.bin 
 
 #TODO: cp $(BUILD_DIR)/$(MAIN).exe $(DISK_DIR)/SLUS_006.03
@@ -250,9 +250,9 @@ format:
 	clang-format -i $$(find $(INCLUDE_DIR)/ -type f -name "*.h")
 
 diff_%:
-	@$(shell $(XXD) $(BUILD_DIR)/$*.BIN > $(BUILD_DIR)/$*.bin.xxd)
-	@$(shell $(XXD) disks/$(VERSION)/CDDATA/DAT/$(call UC,$*).BIN > $(BUILD_DIR)/$*.bin.good.xxd)
-	@$(shell $(DIFF) $(BUILD_DIR)/$*.bin.xxd $(BUILD_DIR)/$*.bin.good.xxd > $(BUILD_DIR)/$*.diff)
+	$(XXD) $(BUILD_DIR)/$*.BIN > $(BUILD_DIR)/$*.bin.xxd
+	$(XXD) disks/$(VERSION)/CDDATA/DAT/$(call UC,$*).BIN > $(BUILD_DIR)/$*.bin.good.xxd
+	$(DIFF) $(BUILD_DIR)/$*.bin.xxd $(BUILD_DIR)/$*.bin.good.xxd > $(BUILD_DIR)/$*.diff
 
 diff_rock_neo:
 	$(XXD) $(BUILD_DIR)/rock_neo.exe > $(BUILD_DIR)/rock_neo.bin.xxd
@@ -285,14 +285,14 @@ check_overlays:
 	  else matched=$$((matched+1)); fi; \
 	done; \
 	if [ $$fail -ne 0 ] || [ $$matched -ne 205 ]; then exit 1; fi; \
-	echo "205/205 overlays OK"
+	echo "205/205 archives OK"
 
-# for each sha1 file in hash/$(VERSION), whose filename is in the ALL_MODULE_NAMES list, check it
-check: diff_rock_neo $$(foreach module,$$(ALL_ARCHIVES),diff_$$(module)) check_overlays
-	$(foreach module,$(ALL_MODULE_NAMES),$(shell if [ -f hash/$(VERSION)/$(module).BIN.sha1 ]; then sha1sum -c --quiet hash/$(VERSION)/$(module).BIN.sha1; fi))
-	@echo "OK"
+# Fast comparison of existing files. Only ./mml verify certifies a clean build.
+check: check_rock_neo_only check_overlays
+	@echo "Existing files match. Run ./mml verify for clean-build evidence."
 
-check_rock_neo_only: build_rock_neo_only diff_rock_neo 
+check_rock_neo_only: build_rock_neo_only
+	cmp disks/$(VERSION)/ROCK_NEO.EXE $(BUILD_DIR)/rock_neo.exe
 	sha1sum -c --quiet hash/$(VERSION)/rock_neo.BIN.sha1
 	@echo "OK"
 
@@ -302,10 +302,11 @@ map:
 	tools/gen_map.py
 
 install_hooks:
-	ln -sf ../../tools/git-hooks/pre-push .git/hooks/pre-push
-	ln -sf ../../tools/git-hooks/pre-commit .git/hooks/pre-commit
-	@echo "Installed .git/hooks/pre-push   -> tools/git-hooks/pre-push"
-	@echo "Installed .git/hooks/pre-commit -> tools/git-hooks/pre-commit"
+	git config core.hooksPath tools/git-hooks
 
-.PHONY: all, build, clean, disk, extract_disk, split_all, make_sha1_files, check, tools, default, debug_log_%, dosplit_%, make_sha1_file, %_build_dirs, %_bin
-.PHONY: logs, diff_%, diff_main, diff_rock_neo, chunks, check_rock_neo_only, check_overlays, format, build_rock_neo_only, install_hooks
+verify doctor status:
+	./mml $@
+
+.PHONY: all build clean disk extract_disk split_all make_sha1_files check tools default
+.PHONY: logs check_rock_neo_only check_overlays format build_rock_neo_only install_hooks
+.PHONY: verify doctor status diff_rock_neo diff_main map

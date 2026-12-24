@@ -185,7 +185,7 @@ typedef struct FLAG_WORK {
 } FLAG_WORK;
 
 void func_80103AB0(s32 idx);
-void func_80101B70(void);
+void func_80101B70(u8 *o);
 s32  Sce_flag_test(s32 id);
 void Sce_flag_on(s32 id);
 u8  *func_80031418(void);

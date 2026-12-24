@@ -1,0 +1,101 @@
+diff --git a/maspsx/__init__.py b/maspsx/__init__.py
+index 5941fc6..4e8e004 100644
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -15,6 +15,33 @@ jump_mnemonics = [
+     "j",
+     "jal",
+ ]
++# Symbols whose bare-sym+reg accesses expand base-reg-first
++# (addu $at,reg,$at) in the original binary. Everything else expands $at-first.
++#
++# Completed 2026-07-29 from a full census of `addu $at,..,..` in asm/rock_neo
++# (52 reg-first sites vs 1093 normal). Findings that make this safe to encode:
++#   * NO symbol uses both orders — the choice is per-symbol and deterministic.
++#   * Every reg-first symbol lives ABOVE the end of the loaded image (0x800D9xxx+)
++#     i.e. it is an undefined/absolute extern; every normal-order symbol is a real
++#     in-image symbol (0x8008xxxx/0x8009xxxx). That is the ASPSX rule.
++#   * Each prefix below was checked for collisions against all 466 normal-order
++#     symbols: zero false positives, and zero reg-first symbols left uncovered.
++# Previously only "D_801F8" was listed, which left the 58-site D_8015C family
++# (func_8003ACF4, func_8003786C, func_80037C14) unmatchable from ANY C source.
++ASPSX_REGFIRST_SYM_PREFIXES = (
++    "D_801F8",
++    "D_8015C",
++    "D_8013A",
++    "D_80164",
++    "D_800D",
++    "STAGE_IDX_LOAD_ADDRESS",
++)
++
++
++def regfirst_quirk(operand):
++    return operand.startswith(ASPSX_REGFIRST_SYM_PREFIXES)
++
++
+ load_mnemonics = [
+     "lb",
+     "lbu",
+@@ -438,8 +465,11 @@ class MaspsxProcessor:
+                         res.append("nop  # DEBUG: next instruction is branch")
+                         self.skip_instructions = 1
+ 
+-            elif is_addend and r_source is None:
+-                # e.g. lb	$s0,D_800E52E0
++            elif r_source is None:
++                # e.g. lb	$s0,D_800E52E0  (symbol)
++                #      lw	$2,-2146858192  (bare constant address — GAS
++                #      expands lui+lw just like a symbol; ASPSX applied the
++                #      same load-delay nop rules, so treat both here)
+                 res.append(line)
+ 
+                 if not uses_at(next_instruction) and reg_in_line(
+@@ -484,9 +514,16 @@ class MaspsxProcessor:
+ 
+             elif is_addend and r_source:
+                 # e.g. lw	$2,test_sym($4)
++                # ASPSX operand-order quirk: bare symbols expand with the
++                # base register FIRST (addu $at,reg,$at — func_80012F24's
++                # D_801F8100($s0)); symbol+offset addends expand $at-first
++                # (addu $at,$at,reg — sound's Game_work+0x1BA($a1)).
+                 res.append(".set\tnoat")
+                 res.append(f"lui\t$at,%hi({operand})")
+-                res.append(f"addu\t$at,$at,{r_source}")
++                if regfirst_quirk(operand):
++                    res.append(f"addu\t$at,{r_source},$at")
++                else:
++                    res.append(f"addu\t$at,$at,{r_source}")
+                 res.append(f"{op}\t{r_dest},%lo({operand})($at)")
+                 res.append(".set\tat")
+ 
+@@ -549,6 +586,30 @@ class MaspsxProcessor:
+             else:
+                 res.append(line)
+ 
++        elif op in ("sb", "sh", "sw", "swl", "swr"):
++            # Stores need no load-delay handling, but bare-symbol+reg
++            # operands must expand base-reg-first (same ASPSX quirk as
++            # loads above); GAS would emit addu $at,$at,reg instead.
++            rest = " ".join(rest)
++            if match := re.match(r"(\$[a-z0-9]+),\s*([^(%][^(]*)\(([^)]+)\)", rest):
++                r_val = match.group(1)
++                operand = match.group(2)
++                r_base = match.group(3)
++                symbolic = not (
++                    re.match(r"^-?\d+$", operand)
++                    or re.match(r"^-?0x[A-Fa-f0-9]+$", operand)
++                )
++                if symbolic and regfirst_quirk(operand):
++                    res.append(".set\tnoat")
++                    res.append(f"lui\t$at,%hi({operand})")
++                    res.append(f"addu\t$at,{r_base},$at")
++                    res.append(f"{op}\t{r_val},%lo({operand})($at)")
++                    res.append(".set\tat")
++                else:
++                    res.append(line)
++            else:
++                res.append(line)
++
+         else:
+             if line == ".rdata":
+                 line = ".section .rodata"

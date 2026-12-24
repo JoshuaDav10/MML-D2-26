@@ -1,3 +1,5 @@
+> **Build and progress update.** On this branch the [current workflow](README.md) supersedes the old dev-only, submodule, build, audit and reporting instructions below. Preserve all other project guidance. Use `./mml status` for current results and [the README](README.md) for setup and verification.
+
 # MML Decomp — Project Rules (Claude Code)
 
 Matching decompilation of Mega Man Legends (PSX, US), binary ROCK_NEO.EXE.

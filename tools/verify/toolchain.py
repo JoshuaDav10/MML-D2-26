@@ -1,0 +1,194 @@
+"""Prepare pinned upstream snapshots with tracked project-specific changes."""
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+import venv
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = ROOT / "tools/verify"
+STATE = ROOT / ".mml"
+PYTHON = ROOT / ".venv/bin/python"
+TOOLS = {
+    "maspx": (
+        "mkst/maspsx",
+        "661027375aa3850784dbb032fb825f7526398e9c",
+        "d2506912745ffea9cbd46e746db05562239085d5be7dbecdb49c87df1cf3c8df",
+    ),
+    "asm-differ": (
+        "simonlindholm/asm-differ",
+        "ae408664a89ea4dc70d005d0afc69ac26c938cbb",
+        "25dc9a49556073d1158aeb56e89fe302d3f46963785936a4fd76e72565c224e4",
+    ),
+    "splat": (
+        "ethteck/splat",
+        "0696f13c097c212335722ab72647fb04739ca9a3",
+        "92a7b453afd15e4e5ec5b4a49e30756ca0350dcdce53000687c9b07828de179f",
+    ),
+}
+COMPILER_HASH = "5371de6b1748a562cf3fd1f3730840075b9df7fddc33056e3244ac9a5a7ff62c"
+HOST_TOOLS = (
+    "git",
+    "make",
+    "cpp",
+    "bash",
+    "xxd",
+    "cmp",
+    "sha1sum",
+    "mipsel-elf-as",
+    "mipsel-elf-ld",
+    "mipsel-elf-objcopy",
+    "mipsel-elf-objdump",
+    "patch",
+)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def installed_hash(folder):
+    """Include names and content. Ignore only Python caches."""
+    result = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        if "__pycache__" in path.parts:
+            continue
+        if path.is_symlink():
+            raise ValueError(f"Unexpected symlink in {folder}: {path}")
+        if path.is_file():
+            result.update(path.relative_to(folder).as_posix().encode() + b"\0")
+            result.update(bytes.fromhex(digest(path)))
+    return result.hexdigest()
+
+
+def host_check():
+    if sys.version_info < (3, 12):
+        raise ValueError("Use Python 3.12 or newer (tested on 3.14).")
+    missing = [name for name in HOST_TOOLS if not shutil.which(name)]
+    if missing:
+        raise ValueError("Install missing commands: " + ", ".join(missing))
+    cc = ROOT / "bin/cc1-27"
+    if not os.access(cc, os.X_OK) or digest(cc) != COMPILER_HASH:
+        raise ValueError(
+            "Missing or modified bin/cc1-27. Restore the tracked compiler."
+        )
+    subprocess.run(
+        [cc, "-quiet", "-O2"],
+        input=b"int probe(void){return 0;}\n",
+        stdout=subprocess.DEVNULL,
+        check=True,
+    )
+
+
+def check_python():
+    if not PYTHON.is_file():
+        raise ValueError("No .venv found. Run ./mml setup.")
+    code = "import json, importlib.metadata as m, sys; print(json.dumps({n:m.version(n) for n in sys.argv[1:]}))"
+    reqs = dict(
+        line.strip().split("==")
+        for line in (ROOT / "requirements.txt").read_text().splitlines()
+        if "==" in line
+    )
+    found = json.loads(
+        subprocess.check_output([PYTHON, "-I", "-c", code, *reqs], text=True)
+    )
+    errors = [f"{n}=={v} (found {found[n]})" for n, v in reqs.items() if found[n] != v]
+    if errors:
+        raise ValueError("Wrong Python dependencies: " + ", ".join(errors))
+    subprocess.run(
+        [PYTHON, "-I", "-c", "import yaml, elftools, spimdisasm, rabbitizer, pygfxd"],
+        check=True,
+    )
+
+
+def check_tools():
+    expected = json.loads((HERE / "installed.json").read_text())
+    for name in TOOLS:
+        target = ROOT / "tools" / name
+        if not target.is_dir() or installed_hash(target) != expected[name]:
+            raise ValueError(
+                f"{target} is missing or modified. Preserve local edits, move it aside and run ./mml setup."
+            )
+    return expected
+
+
+def install_tool(name, cache):
+    repo, rev, want = TOOLS[name]
+    target = ROOT / "tools" / name
+    expected = json.loads((HERE / "installed.json").read_text())[name]
+    if target.is_symlink():
+        raise ValueError(f"Refusing to replace symlink {target}")
+    if target.exists() and any(target.iterdir()):
+        if installed_hash(target) != expected:
+            raise ValueError(
+                f"Will not overwrite {target}. Use a fresh checkout or move local tools aside."
+            )
+        print(f"OK  {name} already installed")
+        return
+    with tempfile.TemporaryDirectory(dir=STATE) as tmp:
+        tmp = Path(tmp)
+        filename = rev + ".tar.gz"
+        archive = (cache or tmp) / filename
+        if not cache:
+            url = f"https://codeload.github.com/{repo}/tar.gz/{rev}"
+            with (
+                urllib.request.urlopen(url, timeout=60) as response,
+                archive.open("wb") as dst,
+            ):
+                shutil.copyfileobj(response, dst)
+        if digest(archive) != want:
+            raise ValueError(f"Unexpected download for {name}, installation stopped")
+        with tarfile.open(archive, "r:gz") as tar:
+            tar.extractall(tmp, filter="data")
+        folder = tmp / (repo.split("/")[-1] + "-" + rev)
+        subprocess.run(
+            [
+                "patch",
+                "-s",
+                "--batch",
+                "--fuzz=0",
+                "-p1",
+                "-i",
+                HERE / "patches" / (name + ".patch"),
+            ],
+            cwd=folder,
+            check=True,
+        )
+        if installed_hash(folder) != expected:
+            raise ValueError(f"Unexpected patched tree for {name}")
+        folder.rename(target)
+        print("OK ", name, rev[:10], "+ checked patch")
+
+
+def setup(cache=None):
+    host_check()
+    STATE.mkdir(exist_ok=True)
+    for name in TOOLS:
+        install_tool(name, cache)
+    if not PYTHON.is_file():
+        venv.create(ROOT / ".venv", with_pip=True)
+    opts = ["--no-index", "--find-links", str(cache / "wheels")] if cache else []
+    subprocess.run(
+        [
+            PYTHON,
+            "-m",
+            "pip",
+            "--disable-pip-version-check",
+            "install",
+            "-q",
+            *opts,
+            "-r",
+            ROOT / "requirements.txt",
+        ],
+        check=True,
+    )
+    subprocess.run([PYTHON, "-m", "pip", "check"], check=True)
+    check_python()
+    check_tools()

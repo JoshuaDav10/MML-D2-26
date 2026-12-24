@@ -13,3 +13,10 @@ sortedcontainers==2.4.0
 spimdisasm==1.42.2
 tqdm==4.68.3
 watchdog==6.0.0
+
+# Pin the remaining Python dependencies used by the tools.
+cxxfilt==0.3.0
+RapidFuzz==3.14.5
+psutil==7.2.2
+pycparser==3.0
+toml==0.10.2

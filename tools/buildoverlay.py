@@ -51,7 +51,7 @@ PYPATCHASM = "tools/patchasm.py"
 build_log = open(f"logs/build_{sys.argv[1]}.log", "w")
 
 def run_cmd(cmd, what):
-    rc = os.system(cmd)
+    rc = subprocess.run(["bash", "-o", "pipefail", "-c", cmd]).returncode
     if rc != 0:
         print(f"buildoverlay: failed ({what}): {cmd}", file=sys.stderr)
         sys.exit(1)
@@ -283,6 +283,7 @@ def main():
     try:
         build_overlay(parent_archive_file_name)
     except Exception as e:
+        print(f"buildoverlay: {parent_archive_file_name}: {e}", file=sys.stderr)
         build_log.write(str(e) + "\n")
         sys.exit(1)
 
