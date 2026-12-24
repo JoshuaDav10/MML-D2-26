@@ -322,7 +322,11 @@ def verify(args):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="./mml", description=__doc__)
+    p = argparse.ArgumentParser(
+        prog="./mml",
+        description=__doc__,
+        epilog="For worked examples and troubleshooting, open docs/MANUAL.md.",
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser(
         "setup", help="install pinned tools and Python packages"

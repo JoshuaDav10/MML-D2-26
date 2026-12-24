@@ -1,0 +1,332 @@
+# Mega Man Legends decompilation manual
+
+**US PlayStation edition · The contributor’s guide to `./mml`**
+
+Use this guide to set up a checkout, try a function, interpret a mismatch and prove a change. Start in a terminal at the top of the repository, where the files `mml` and `Makefile` live. All commands run locally.
+
+**Coming back after a break?** Run `./mml status`. If it says **VERIFIED** with no warning above it, go to [Your first trial](#your-first-trial). On a new machine, start with [First installation](#first-installation).
+
+## Quick reference
+
+| I want to… | Run |
+| --- | --- |
+| Check the last verified result | `./mml status` |
+| Install project tools | `./mml setup` |
+| Extract my own US disc image | `./mml extract "/path/to/Track 1.bin"` |
+| Check tools and disc inputs | `./mml doctor` |
+| Test the verification rules | `./mml test` |
+| Find unfinished functions | `./mml targets` |
+| Inspect original instructions | `./mml show func_8001D878` |
+| Test a saved edit | `./mml try func_8001D878` |
+| Specify a stage | `./mml try func_80101B70 --archive ST11` |
+| Rehearse the files selected for a commit | `./mml verify --staged` |
+| Rebuild and record a clean commit | `./mml verify` |
+| Test the fast workflow across all files with verified C | `./mml test --linked` |
+| Look up command options | `./mml --help` or `./mml try --help` |
+
+**Which result counts?** Use `try` while editing, `verify --staged` before committing and `verify` after committing. Only a successful clean `verify` updates the official local report.
+
+### Contents
+
+1. [First installation](#first-installation)
+2. [Your first trial](#your-first-trial)
+3. [Choosing a function](#choosing-a-function)
+4. [Testing an edit or draft](#testing-an-edit-or-draft)
+5. [Saving and verifying a change](#saving-and-verifying-a-change)
+6. [Reading the score](#reading-the-score)
+7. [Troubleshooting](#troubleshooting)
+8. [Command options and glossary](#command-options-and-glossary)
+
+## First installation
+
+### Check your starting point
+
+Open a checkout containing the `mml` launcher. If you are already somewhere inside that repository, these commands take you to its top folder and identify the current branch.
+
+```sh
+cd "$(git rev-parse --show-toplevel)"
+git status -sb
+./mml --help
+```
+
+If you have an older checkout with custom tools or submodules, preserve it. Use a separate checkout of the revision containing this manual. Each working folder has its own setup and local reports.
+
+### Prepare Linux
+
+This workflow has been tested on x86-64 Linux with Python 3.14. You need a few GB of temporary space and these prerequisites.
+
+- Git, Bash, GNU Make, `cpp`, `patch`, `xxd`, `cmp` and `sha1sum`.
+- Python 3.12 or newer with `venv` and `pip`.
+- Little-endian MIPS binutils providing `mipsel-elf-as`, `mipsel-elf-ld`, `mipsel-elf-objcopy` and `mipsel-elf-objdump`. The historical compiler in `bin/cc1-27` must run on your system.
+- For extraction only, `dumpsxiso` from the mkpsxiso project.
+
+```sh
+./mml setup
+```
+
+Setup checks the host tools, installs Python packages in `.venv`, downloads three pinned tool versions and applies the project's patches. It checks the downloaded and patched contents. The launcher handles the Python environment for you.
+
+### Supply the original files
+
+Use your own US PlayStation copy. **Choose one route.** Keep game files and extracted data out of Git.
+
+- **Already extracted?** Use the existing `disks/us/` directory or a directory link there. It needs `ROCK_NEO.EXE` and the 205 original `.BIN` archives under `CDDATA/DAT/`. Skip extraction.
+- **Have a Track 1 image?** Replace the example path below with yours. Quotes protect spaces in filenames. With no path, the command looks for `disks/mml1.us.track1.bin`.
+
+```sh
+./mml extract "/path/to/Track 1.bin"
+```
+
+Extraction checks the image and extracted files. It refuses to overwrite an existing `disks/us`, including a link. If the folder is already there, try `doctor` first.
+
+### Establish a baseline
+
+Run each line in order. Stop at the first failure and see [Troubleshooting](#troubleshooting).
+
+```sh
+./mml doctor
+./mml test
+git status --short
+./mml verify
+./mml status
+```
+
+Expect four OK checks from `doctor`. An empty `git status --short` means the checkout is clean. Review any changes before verifying. The first clean build also prepares inputs for fast trials. Use `./mml verify -j 2` to limit the build to two workers on a smaller machine.
+
+## Your first trial
+
+This exercise uses a function that already matches. It works on a prepared checkout with a verified current commit.
+
+```sh
+./mml show func_8001D878
+./mml try func_8001D878
+```
+
+The first command identifies `src/rock_neo/scene.c` and shows the original instructions. The second recompiles the entire file, puts it back into the main program and checks the result. Look for **EXACT TRIAL** and **16 linked bytes**.
+
+**Why link the file?** The compiler can leave a memory address unfinished. The linker fills in the address. Checking after that step catches functions that run the right operation on the wrong data.
+
+### Practice finding a mistake
+
+Optional exercise for Bash on Linux. This creates a temporary copy of `scene.c` and changes one array read from element zero to element one. The source in Git stays untouched. The final command **should fail**.
+
+```sh
+trial_dir=$(mktemp -d) &&
+sed 's/D_80098AB8\[0\]/D_80098AB8[1]/' src/rock_neo/scene.c > "$trial_dir/scene.c" &&
+./mml try func_8001D878 --file "$trial_dir/scene.c"
+```
+
+Look for **DIFFERENT**. At offset `+0x0004`, the word on the left ends in `8ab8` and the one on the right ends in `8ab9`. The function is the right length, but it reads the next byte. If the example changes in a later revision, first check that the source still contains the expression used by the exercise.
+
+Now test the real file again.
+
+```sh
+./mml try func_8001D878
+git status --short
+```
+
+The original should still pass. You can discard the temporary copy. Neither attempt changed the score.
+
+## Choosing a function
+
+A **stub** is a placeholder in a C file that includes the original assembly. Start with a stub if you want to work on C without first reorganizing the assembly.
+
+```sh
+./mml targets --limit 5
+./mml targets --archive rock_neo --min-words 30 --limit 5
+./mml targets --archive ST11 --limit 5
+```
+
+Read each row from left to right. It gives the archive, instruction count, function name and file to open. `rock_neo` is the main executable. Names such as `ST11` identify stage archives. One instruction word is four bytes. The shortest function can still involve unusual hardware behavior.
+
+The queue comes from the last verified commit. Identical stage code appears once, and stage code already credited elsewhere is excluded. Raw assembly that still needs a C file is outside the queue. Editing a file leaves the queue unchanged until a clean verification records the change.
+
+### Inspect a target
+
+```sh
+./mml show func_8001DDE4
+./mml show 0x80101B70 --archive ST11
+```
+
+The first example is a stub in `scene.c` at the time of writing. The second uses a hex address. Different stages can load different code at the same address, so specify the archive when prompted. If a named example has since been solved, choose another entry from `targets`.
+
+## Testing an edit or draft
+
+Choose one of the following three methods. Use the name and path of your own target. An unmodified stub will fail `try` because there is no C implementation to test.
+
+### Edit the project file
+
+Open the path printed by `show`. Find the `INCLUDE_ASM` line for the function. Replace that placeholder with your proposed C definition, save the file and run the trial.
+
+```sh
+./mml try func_8001DDE4
+```
+
+The label in parentheses describes the **last verified commit**. Seeing `stub` there while testing a new C body is normal. Read the trial result below it.
+
+### Try a snippet without editing the project
+
+Put a proposed function definition and any needed declarations in a separate file. Keep scratch files outside the repository so Git sees a clean checkout. Replace the example path below.
+
+```sh
+./mml try func_8001DDE4 --draft "/path/to/snippet.c"
+```
+
+The tool replaces one matching `INCLUDE_ASM` in a temporary copy. The surrounding declarations already in the real C file remain available. This requires exactly one matching placeholder. Use the next method for functions that already have a C implementation.
+
+### Try a complete replacement file
+
+```sh
+./mml try func_8001D878 --file "/path/to/scene.c"
+./mml try func_80101B70 --archive ST11
+```
+
+The first example supplies a complete C file. The second checks an existing stage implementation in the working folder. You can add `--archive` to either temporary method. Use only one of `--file` and `--draft` at a time.
+
+**Temporary changes stay temporary.** After a successful experiment, review the code and copy the intended changes into the actual source. Rerun `try` without the temporary option.
+
+### Interpret the result
+
+| Message | Meaning | Next step |
+| --- | --- | --- |
+| **EXACT TRIAL** | C compiled at the expected address and size. The whole linked executable or stage program agrees. | Review readability and test the integrated change. |
+| **DIFFERENT** | One or more instruction positions differ. The left side is the original and the right side is the trial. | Start with the first mismatch. An extra instruction can shift all the following ones. |
+| **CHECK LAYOUT** | The function bytes agree, but its location or other bytes in the module changed. | Check neighboring functions, declarations, data and alignment. |
+| **FAIL** or compiler error | The tool could not finish a valid comparison. | Read the first specific error above the final message. Fix it before interpreting the result. |
+
+A fast trial recompiles **one file** against the previous clean build. Other edited C files are excluded. For a stage it checks one program inside an archive. If your change spans several files, headers or build settings, use the staged workflow below.
+
+## Saving and verifying a change
+
+Git keeps three versions in play. Your **working copy** is what you have saved. The **staging area** holds the edits selected for your next commit. A **commit** is a local snapshot with an identifier. A commit stays local until someone explicitly publishes it.
+
+| Check | What it reads | Updates the official report? |
+| --- | --- | --- |
+| `./mml try NAME` | One saved file or temporary candidate, plus verified build inputs | No |
+| `./mml verify --staged` | A fresh build of Git's staged snapshot | No |
+| `./mml verify` | A fresh build of the current commit in a clean checkout | Yes, on success |
+| `./mml status` | The saved report and current Git state | No |
+
+### Review and stage
+
+This example assumes your change is in `scene.c`. Use your own file paths. Select only the changes you intend to keep.
+
+```sh
+git status --short
+git diff -- src/rock_neo/scene.c
+git add -- src/rock_neo/scene.c
+git diff --cached
+./mml verify --staged
+```
+
+Check for **STAGED PREVIEW**. If you edit a file again, stage the new edit and repeat the preview. Stage related headers too. Keep the verifier and input checks in sync with the staging area.
+
+### Commit and prove it
+
+Proceed only after the preview passes and you understand the change. Replace the example message with an accurate description. Check names, types, intent and any unusual compiler workarounds. An exact byte match alone cannot judge readability.
+
+```sh
+git commit -m "Describe the function and what changed"
+git status --short
+./mml verify
+./mml status
+```
+
+If `git status --short` prints anything, inspect those paths before the clean check. A new commit, even one changing only documentation, needs its own verification for the fast commands. If the build fails after committing, fix the issue in a follow-up change and verify again. The previous passing report remains available.
+
+### Optional contributor checks
+
+`make install_hooks` sets the repository's Git hooks path. This setting is shared across linked working folders. Inspect existing hooks before opting in. The commit hook checks for local files that should stay private, protects historical tables and runs the quick tests. The push hook checks local inputs and that the outgoing branch tip has a current passing report.
+
+For a contribution, record the commit ID, function and archive, the verification outcome, newly credited bytes and any remaining uncertainty. Keep disc images, generated assembly, objects, extracts, local caches and raw build logs out of public submissions.
+
+## Reading the score
+
+Start with `./mml status`. Read the **first line** before trusting the numbers beneath it. A warning can appear above an older successful report.
+
+- **VERIFIED** with no warning means a clean build passed for this commit. Run `doctor` separately to check the inputs on disk today.
+- **STALE** means the commit or working files differ from the saved clean state. This is expected while editing.
+- **CAUTION** means the latest attempt for this commit failed or was interrupted. The numbers below it belong to the last pass.
+
+### What a match proves
+
+The verifier compares the executable, 205 archives and 604 configured pieces with the US originals. The archive builder retains original data outside the configured pieces. A passing rebuild can coexist with a lot of original assembly.
+
+For C credit the verifier checks that the compiler emitted a function, the linker placed it in the expected range and the bytes match. In the temporary build, trying to use the original assembly fallback for that C function triggers an error.
+
+The main game and distinct stages are counted separately. A stage function appearing in five places can earn five location checks and one distinct body. If you match another copy of an already credited body, you may see a new occurrence and zero new bytes. Coverage excludes SDK, boot, weapons and support code outside the measured map.
+
+**Since July** compares with the fixed baseline at `32f68d5`. A second comparison appears when a prior local passing commit is an ancestor of this one. Check the revision label. Repeating verification of the same commit can give a zero change. Byte coverage measures how much mapped machine code has verified C. It cannot predict hours remaining.
+
+### Where the evidence lives
+
+| Local path | What to look for |
+| --- | --- |
+| `.mml/latest.json` | Last successful official report, commit, run ID and changes in credit |
+| `.mml/last-attempt.json` | Latest official attempt, including its run ID and completion state |
+| `.mml/runs/RUN/result.json` | One successful run, including its mode and tool versions |
+| `.mml/runs/RUN/audit.csv` | Function names, addresses, sizes, origin and hashes |
+| `.mml/runs/RUN/blocked.csv` | Locations where the assembly fallback was disabled |
+| `.mml/runs/RUN/build.log` | Diagnostic output if the build started |
+| `.mml/runs/RUN/focus/` | Saved inputs for fast local trials from a clean verification |
+
+Replace `RUN` with the run ID in the report. To print the latest report or find the folder for the latest official attempt, run these from the repository root.
+
+```sh
+python3 -m json.tool .mml/latest.json
+python3 -c 'import json; print(".mml/runs/" + json.load(open(".mml/last-attempt.json"))["run"])'
+```
+
+A staged preview prints its own path and leaves the official report alone. Keep the current run and its ledger intact. Old `focus/` folders can be archived separately if disk space is tight. Keep all game-derived files local.
+
+## Troubleshooting
+
+| Symptom | What to do |
+| --- | --- |
+| `./mml` is missing | Run `git status -sb` and `git rev-parse --show-toplevel`. Open a checkout containing the launcher and run commands from its top folder. |
+| Missing host command or compiler | Install the named prerequisite or check its location on your PATH. Confirm the tracked compiler is available. Rerun `./mml setup`. |
+| Missing Python package or tool | Run `./mml setup`, then `./mml doctor`. Preserve any locally modified tool directories before moving them aside. |
+| Refuses to overwrite `disks/us` | Check the existing extraction or link with `./mml doctor`. A broken link also occupies the path. Preserve the original files. |
+| Wrong input bytes or archive count | Check that the source is your US release and the directory contains the expected extraction. Leave the reference hashes intact. |
+| No verified commit, missing trial inputs or wrong commit | On a clean checkout, run `./mml verify` once. Reports are local to each working folder. |
+| Unknown or ambiguous function | Copy a name from `targets`. For a repeated stage address, add the correct `--archive`. Raw assembly needs mapping first. |
+| No independent C body | The original placeholder is still active. Save your C definition or use `--draft`. |
+| Expected one INCLUDE_ASM | Check the target and file. If the function already has C, use `--file` or edit the source directly. |
+| Build inputs changed | Stage the complete set of related changes, review `git diff --cached`, then run `./mml verify --staged`. |
+| Another verification is running | Wait for that verification to finish in this checkout. Fast trials use separate temporary folders. |
+| A range, address set or previous ledger changed | Stop claiming progress. Inspect the change and recover the original ledger if needed. Boundary changes require a reviewed map update. |
+| A clean build failed | Save the first error and run ID. Inspect the run's log if present. Check `./mml doctor` and retry after fixing the cause. |
+
+If you need help, include the command, commit ID from `git rev-parse --short HEAD`, target, archive and first relevant error. Review snippets for personal paths and game data before sharing.
+
+## Command options and glossary
+
+All nine commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. Replace capitalized names such as `NAME` and `ARCHIVE` with real values. Brackets below mean optional arguments. Leave the brackets out when typing.
+
+| Syntax | Options and defaults |
+| --- | --- |
+| `./mml setup [--cache DIR]` | For offline setup, supply the three revision-named `.tar.gz` files listed in `tools/verify/toolchain.py` and a `wheels/` subfolder containing compatible packages and build dependencies. |
+| `./mml extract [TRACK]` | Optional US Track 1 image. Default is `disks/mml1.us.track1.bin`. |
+| `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
+| `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |
+| `./mml targets [--archive ARCHIVE] [--min-words N] [--limit N]` | Positive integers. Defaults to one word minimum and twelve rows, shortest first. |
+| `./mml show NAME [--archive ARCHIVE]` | Accepts a function name or hex address. Shows the verified state and original instructions. |
+| `./mml try NAME [--archive ARCHIVE]` | Optionally add either `--draft FILE` or `--file FILE`. Only an exact trial returns success. |
+| `./mml verify [--staged] [-j N]` | `--jobs N` also works. Choose 1 to 32 workers. Default is the CPU count capped at six. |
+| `./mml test [--linked]` | Quick checks need no game data. The linked sweep also needs a clean verified checkout. It selects one function per file containing verified C, recompiles the file and checks its whole linked module. |
+
+**Archive** — A container of game files. A single stage program is only part of its archive.
+
+**Assembly** — A readable description of the processor's instructions. The goal here is to express their behavior in understandable C that builds to the same bytes.
+
+**Clean build** — A rebuild in a fresh temporary folder. It uses the selected Git snapshot and the checked original inputs.
+
+**Clean checkout** — A working folder with no pending changes or untracked files visible to Git. Ignored local inputs and reports can remain.
+
+**Linker** — The tool that combines compiled files and fills in addresses. A wrong address can change behavior even if the instruction count stays the same.
+
+**Offset** — Distance in bytes from a starting point. In a trial, `+0x0004` means four bytes from the function's start.
+
+**Worktree** — A working folder for a Git repository. Multiple worktrees can share history while keeping separate files, tools and reports.
+
+[Back to quick reference](#quick-reference)

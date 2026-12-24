@@ -6,6 +6,10 @@ original assembly and disc data. Code and data still depend on fixed addresses.
 
 ## Start here
 
+**[Read the contributor manual](docs/MANUAL.md)** for a [command cheat sheet](docs/MANUAL.md#quick-reference),
+[a practice exercise](docs/MANUAL.md#your-first-trial) and
+[troubleshooting](docs/MANUAL.md#troubleshooting).
+
 On a prepared checkout, run these from the project folder.
 
 ```sh
