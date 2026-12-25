@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import focus
+import patterns
 import permute
 from compare import compare, coverage
 from toolchain import (
@@ -360,9 +361,17 @@ def main():
         action="store_true",
         help="also recompile each file with verified C against a local clean build",
     )
+    sub.add_parser(
+        "patterns", help="find byte-indexed stage dispatchers in verified stubs"
+    ).add_argument(
+        "--test", action="store_true",
+        help="generate private C drafts and check each copy and combined file",
+    )
     permute.register(sub)
     focus.register(sub)
     args = p.parse_args()
+    if args.cmd == "patterns":
+        return patterns.main(args, git)
     if args.cmd == "permute":
         return permute.main(args, git)
     if args.cmd in ("targets", "show", "try"):

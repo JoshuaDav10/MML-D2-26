@@ -16,6 +16,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Check tools and disc inputs | `./mml doctor` |
 | Test the verification rules | `./mml test` |
 | Find unfinished functions | `./mml targets` |
+| Find repeated stage dispatchers | `./mml patterns` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Test a saved edit | `./mml try func_8001D878` |
@@ -197,6 +198,30 @@ The first example supplies a complete C file. The second checks an existing stag
 
 A fast trial recompiles **one file** against the previous clean build. Other edited C files are excluded. For a stage it checks one program inside an archive. If your change spans several files, headers or build settings, use the staged workflow below.
 
+## Find and test stage dispatchers
+
+Run `./mml patterns` to list eligible stage functions that read one unsigned
+byte, use it to select a handler from a table and call that handler. The scan
+uses the last verified commit. It looks only at stage functions already mapped
+to C stubs. Each pattern must match all 15 instructions except for the field
+offset and table address. The offset must be nonnegative and the first table
+entry must point to a known function in that stage. A body already credited
+in any stage is excluded.
+
+Run `./mml patterns --test` with unchanged sources and build inputs to generate
+drafts. The tool uses the same compiler and whole-stage comparison as `./mml try`.
+It tests each archive copy independently, then all the drafts for each file
+together. A distinct function passes only if all its copies and combined files
+pass. A failed trial returns a nonzero exit status.
+
+Each run prints a new private folder under `.mml/patterns/`. Open `results.csv`
+for the table address, field offset, first handler and verdicts. Under `src/`
+in that folder, find the directory named for the source file without its
+extension. It contains the individual C snippets and logs plus `combined.c`
+and `combined.log`. The command leaves the project sources and progress report
+alone. A match still needs review of the argument types, handler signatures
+and field names before integration. Only clean verification earns credit.
+
 ## Optional main-game searches
 
 The permuter tries variations of a C function. It needs a clean verified build and
@@ -345,7 +370,7 @@ If you need help, include the command, commit ID from `git rev-parse --short HEA
 
 ## Command options and glossary
 
-All nine commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. Replace capitalized names such as `NAME` and `ARCHIVE` with real values. Brackets below mean optional arguments. Leave the brackets out when typing.
+All commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. Replace capitalized names such as `NAME` and `ARCHIVE` with real values. Brackets below mean optional arguments. Leave the brackets out when typing.
 
 | Syntax | Options and defaults |
 | --- | --- |
@@ -354,6 +379,7 @@ All nine commands accept `--help`. Paths such as `/path/to/snippet.c` are exampl
 | `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
 | `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |
 | `./mml targets [--archive ARCHIVE] [--min-words N] [--limit N]` | Positive integers. Defaults to one word minimum and twelve rows, shortest first. |
+| `./mml patterns [--test]` | List stage dispatchers. Add `--test` to generate and link private drafts for each copy and file. |
 | `./mml show NAME [--archive ARCHIVE]` | Accepts a function name or hex address. Shows the verified state and original instructions. |
 | `./mml try NAME [--archive ARCHIVE]` | Optionally add either `--draft FILE` or `--file FILE`. Only an exact trial returns success. |
 | `./mml verify [--staged] [-j N]` | `--jobs N` also works. Choose 1 to 32 workers. Default is the CPU count capped at six. |
