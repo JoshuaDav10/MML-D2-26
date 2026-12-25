@@ -1528,3 +1528,77 @@ serve many stages that each call their own local routines.
 declaration its functions use, and cc1 will not always complain when one is missing
 (see the unknown-struct-member entry above). Compare the object before and after
 rather than trusting a clean compile.
+
+## 2026-12-25 — PARALLEL WORKERS ON THE STANDARD QUEUE: 852 FUNCTIONS IN ONE PASS
+
+Three worker agents took 54 groups of short and mid-sized stage functions while
+the lead matched one hard function. Each worker ran for about ten minutes. All
+1,129 copies they recorded passed the clean verification.
+
+**Why it did not collide.** `./mml try NAME --archive X --draft file.c` tests a
+draft in memory. It does not edit the checkout. So one copy of the project,
+pinned at the last verified commit, can be shared read-only by any number of
+workers, and each keeps its drafts in its own folder. The lead is the only one
+who edits the real files.
+
+**Work in families.** The queue groups functions by instruction shape. Members
+of a family differ only in call targets, data addresses and constants. Solve
+the first one, then copy the draft to the others with the symbol names swapped
+and test each copy. Members with different constants need a second draft.
+About four in five copies came from a copy of another draft.
+
+**The merge is where the work is.** `./mml try` checks one draft against the
+file as it stands. It cannot see a clash between two drafts. Putting 1,129
+drafts into 54 files gave about 150 conflicting declarations. What settled
+nearly all of them:
+
+- Identical repeats of a declaration: keep the first, drop the rest.
+- A function now defined in the file: every earlier declaration takes the
+  definition's exact signature.
+- A function still in assembly that two drafts declare with different struct
+  pointers: declare the parameter `void *`. Any view can then be passed.
+- Different integer widths for one parameter: use `s32` and let the byte
+  comparison decide. It held everywhere this time.
+- A struct block repeated in many drafts: move it to one header.
+
+Two clashes needed a person. Two workers had described the same data
+differently (a struct in one, a bare pointer in the other), and one engine
+handle was an integer to one worker and a pointer to the other. Pick one and
+rewrite the other's drafts.
+
+**Check the merge by rebuilding each touched stage program**, not by trusting
+the per-draft results. All 36 were exact before the full verification ran.
+
+**Left over.** Copies whose source is still one assembly file (ST18, and
+`func_801004BC` in ST03) cannot take a draft yet. One family of 16
+(`ST00/func_80119940`) is exact only with a four-line change to the assembler
+front end `tools/maspx`: a `div` placed straight after `mflo` is passed through
+unexpanded. That tool is checksummed, so the change is the owner's call.
+
+**Compiler habits found today**
+
+- **One call shared by several cases.** Three `switch` cases of the flyer
+  update each end with the same call. Written out three times, the compiler
+  shares only the call and leaves the argument setup in each case. The
+  original shares both, which needs one call site reached by `goto`.
+- **The order of two pointer locals sets the order of the opening
+  instructions.** Declaring the state pointer before the player pointer moved
+  the first load ahead of the address setup and removed a wasted instruction.
+- **One engine function, two result widths.** In one stage file the flyer uses
+  the whole result word of `func_80031D5C`, while older matched code needs the
+  result declared as 16 bits. Our C files are several original files joined
+  together, so both can be true. The flyer calls through a typed pointer cast.
+- **Absolute value as a macro.** Three calls to the same function with a
+  negate on one path come from `ABS(call())`, where the macro repeats the call.
+- **Same assignment in both arms.** If a value is loaded right after an
+  `if/else` joins, try writing the assignment in both arms. Written once after
+  the `if`, the compiler moved it past the next call.
+- **`if ((x = f() > 0))`.** A compare result stored where a value was meant.
+  Look at what the delay slot stores before assuming the obvious reading.
+- **`(4 - x) << 3` stays 16-bit when stored in an `s16`. `* 8` does not.**
+- **A ternary stored to a field** often fails where `if/else` with a store in
+  each arm matches.
+- **`x * 10 / 10` folds away in one expression.** Through a local it stays.
+- **A pointer with an `s16` right after it** matched as one struct. As two
+  plain variables the compiler reuses the stored pointer and does not reload it.
+- **Two returning blocks in the wrong order:** flip which one returns early.
