@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_actor_update.h"
 
 typedef struct EVE_WORK {
     u8  pad0[0x4];
@@ -206,7 +207,28 @@ void func_801024E4(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80102520);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801026E0);
+
+extern ActorParams D_8010DF58[];
+s32 func_80104E4C(struct ACTOR_WORK *, s16, s32);
+void func_80104CA4(UpdateActor *);
+extern void (*D_8010E4C0[])(UpdateActor *);
+
+void func_801026E0(UpdateActor *actor) {
+    ActorParams *params = &D_8010DF58[actor->kind];
+    UpdateState *state = &actor->state;
+
+    if (!(func_80104E4C((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+        return;
+    }
+    saveActorPose(actor);
+    if (state->flags & 2) {
+        func_80104CA4(actor);
+    }
+    D_8010E4C0[actor->step](actor);
+
+    finishActorUpdate(actor, state, params);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010289C);
 
 void func_801028BC(u8 *work) {

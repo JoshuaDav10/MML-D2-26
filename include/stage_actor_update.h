@@ -1,0 +1,86 @@
+#ifndef STAGE_ACTOR_UPDATE_H
+#define STAGE_ACTOR_UPDATE_H
+
+#include "types.h"
+
+/* Partial actor layout shared by stage updates. The vector copies require
+ * halfword alignment, while the fixed-point block is copied as four words. */
+typedef struct {
+    s16 x, y, z, pad;
+} ActorVector;
+
+typedef struct {
+    s32 x, y, z, pad;
+} ActorFixed;
+
+typedef struct {
+    u16 flags;
+    u8 pad2[0x20 - 2];
+    u16 range;
+} UpdateState;
+
+typedef struct {
+    u8 flags, x1, kind;
+    u8 pad3[0x9 - 0x3];
+    u8 step;
+    u8 padA[0xD - 0xA];
+    u8 options;
+    u8 padE[0x14 - 0xE];
+    ActorVector pos;
+    ActorFixed fixed;
+    ActorVector prevPos;
+    ActorFixed prevFixed;
+    u8 pad44[0x54 - 0x44];
+    ActorVector motion, prevMotion;
+    u8 pad64[0xAC - 0x64];
+    u8 action, prevAction;
+    u8 padAE[0x15E - 0xAE];
+    u16 x15E;
+    u8 pad160[0x348 - 0x160];
+    UpdateState state;
+} UpdateActor;
+
+typedef struct {
+    s32 a, b, c;
+} ActorParams;
+
+struct ACTOR_WORK;
+s32 func_80048E6C(u8 *);
+void func_800322A8(void *, s32, s32);
+void func_80032488(UpdateActor *);
+void func_8002C8CC(UpdateActor *, s32, s32, s32);
+void func_80051B68(UpdateActor *, s32, s32, s32);
+
+static inline void saveActorPose(UpdateActor *actor) {
+    actor->prevAction = actor->action;
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevMotion = actor->motion;
+    actor->x15E = 0x4210;
+}
+
+static inline void finishActorUpdate(UpdateActor *actor, UpdateState *state, ActorParams *params) {
+    s32 y;
+
+    if (!(actor->options & 0x20)) {
+        y = func_80048E6C((u8 *)actor);
+        actor->pos.y = y;
+        actor->fixed.y = (u32)y << 16;
+    }
+    if (actor->prevAction != actor->action) {
+        func_800322A8(actor, actor->action, 0);
+    } else {
+        func_80032488(actor);
+    }
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, params->a, params->b, params->c);
+    }
+    /* Passing a conditional expression here changes the branch layout. */
+    if (state->flags & 2) {
+        func_80051B68(actor, 1, -1, 0);
+    } else {
+        func_80051B68(actor, 3, -1, 0);
+    }
+}
+
+#endif

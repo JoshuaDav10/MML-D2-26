@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_actor_update.h"
 
 /* The dispatcher reads a byte index and passes the original work pointer
  * to the selected handler. Work layouts vary between tables. */
@@ -251,7 +252,28 @@ void func_80109540(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010957C);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010973C);
+
+extern ActorParams D_80131634[];
+s32 func_8010BEA8(struct ACTOR_WORK *, s16, s32);
+void func_8010BD00(UpdateActor *);
+extern void (*D_80131B9C[])(UpdateActor *);
+
+void func_8010973C(UpdateActor *actor) {
+    ActorParams *params = &D_80131634[actor->kind];
+    UpdateState *state = &actor->state;
+
+    if (!(func_8010BEA8((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+        return;
+    }
+    saveActorPose(actor);
+    if (state->flags & 2) {
+        func_8010BD00(actor);
+    }
+    D_80131B9C[actor->step](actor);
+
+    finishActorUpdate(actor, state, params);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_801098F8);
 void func_80109918(u8 *work) {
     D_80131BC0[work[0xa]](work);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_actor_update.h"
 
 extern void (*D_8010D414[])(void);
 extern void (*D_8010D444[])(void);
@@ -449,8 +450,7 @@ typedef struct {
 
 extern u8 D_8010D408[];
 void func_8002F9C4(s32, s32);
-void func_800322A8(SpawnActor *, s32, s32);
-void func_80102EB4(SpawnActor *);
+void func_80102EB4(UpdateActor *);
 
 void func_80102CF4(SpawnActor *actor) {
     SpawnState *state = &actor->state;
@@ -500,10 +500,29 @@ void func_80102CF4(SpawnActor *actor) {
     actor->xB = 0;
     actor->step = actor->options & 7;
     func_800322A8(actor, 0, 0);
-    func_80102EB4(actor);
+    func_80102EB4((UpdateActor *)actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CB/../../../asm/ST0CB/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80102EB4);
+extern ActorParams D_8010CEB8[];
+s32 func_80105620(struct ACTOR_WORK *, s16, s32);
+void func_80105478(UpdateActor *);
+extern void (*D_8010D420[])(UpdateActor *);
+
+void func_80102EB4(UpdateActor *actor) {
+    ActorParams *params = &D_8010CEB8[actor->kind];
+    UpdateState *state = &actor->state;
+
+    if (!(func_80105620((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+        return;
+    }
+    saveActorPose(actor);
+    if (state->flags & 2) {
+        func_80105478(actor);
+    }
+    D_8010D420[actor->step](actor);
+
+    finishActorUpdate(actor, state, params);
+}
 
 void func_80103070(void) {
     func_80031824();

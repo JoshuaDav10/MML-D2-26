@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_actor_update.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -241,7 +242,28 @@ void func_80109348(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80109384);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80109544);
+
+extern ActorParams D_8012499C[];
+s32 func_8010BCB0(struct ACTOR_WORK *, s16, s32);
+void func_8010BB08(UpdateActor *);
+extern void (*D_80124F04[])(UpdateActor *);
+
+void func_80109544(UpdateActor *actor) {
+    ActorParams *params = &D_8012499C[actor->kind];
+    UpdateState *state = &actor->state;
+
+    if (!(func_8010BCB0((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+        return;
+    }
+    saveActorPose(actor);
+    if (state->flags & 2) {
+        func_8010BB08(actor);
+    }
+    D_80124F04[actor->step](actor);
+
+    finishActorUpdate(actor, state, params);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80109700);
 
 void func_80109720(u8 *work) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_actor_update.h"
 
 /* ST10 ovl0 (== ST10B, sha1-verified over the whole code chunk).
  * Whole text is one C segment. The initial 42 matches were solved in
@@ -427,7 +428,26 @@ void func_80102338(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102374);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102534);
+extern ActorParams D_80113EC8[];
+s32 func_80104CA0(struct ACTOR_WORK *, s16, s32);
+void func_80104AF8(UpdateActor *);
+extern void (*D_80114430[])(UpdateActor *);
+
+void func_80102534(UpdateActor *actor) {
+    ActorParams *params = &D_80113EC8[actor->kind];
+    UpdateState *state = &actor->state;
+
+    if (!(func_80104CA0((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+        return;
+    }
+    saveActorPose(actor);
+    if (state->flags & 2) {
+        func_80104AF8(actor);
+    }
+    D_80114430[actor->step](actor);
+
+    finishActorUpdate(actor, state, params);
+}
 
 void func_801026F0(void) {
     func_80031824();
