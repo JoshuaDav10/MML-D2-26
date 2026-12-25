@@ -203,12 +203,14 @@ extern void (*D_8011701C[])(void);
 void func_80031824(void);
 s16  func_80031D5C(s16 target, s16 current, s16 step);
 extern PL_WORK2 Player_work;
+extern void (*D_8010A1BC[])(u8 *);
 extern void (*D_8010A1EC[])(void);
 extern void (*D_8010A23C[])(void);
 extern void (*D_8010A2D8[])(void);
 extern void (*D_8010A334[])(void);
 extern void (*D_8010A3A0[])(void);
 extern void (*D_8010A3B0[])(void);
+extern void (*D_8010A3BC[])(ACTOR_WORK *);
 extern void (*D_8010A3D4[])(ACTOR_WORK *);
 extern GAME_WORK2 Game_work;
 extern s8 D_800987B0[];
@@ -309,7 +311,9 @@ INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_s
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_8010139C);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_801015F4);
+void func_801015F4(u8 *actor) {
+    D_8010A1BC[actor[8]](actor);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80101630);
 
@@ -483,7 +487,9 @@ INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_s
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80103460);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80103524);
+void func_80103524(ACTOR_WORK *work) {
+    D_8010A3BC[work->x34B](work);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80103560);
 

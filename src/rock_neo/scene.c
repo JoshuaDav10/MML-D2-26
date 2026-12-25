@@ -310,7 +310,42 @@ void func_8001DFEC(u8 **st, s32 n) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E068);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E20C);
+s32 func_8002FE74(u32);
+void func_80031824(u8 *);
+
+/* Scratchpad holds handler tables. Types 0x40 and 0x20 use a second index. */
+typedef void (*SceneHandler)(u8 *);
+
+void func_8001E20C(s8 slot) {
+    u8 *actor;
+
+    if (D_800988E8 & (0x80000000U >> slot)) {
+        actor = D_800ACD40[slot];
+        switch (func_8002FE74(actor[1])) {
+        case 0x40:
+            actor[8] = 2;
+            (*(SceneHandler ***)0x1F80005C)[actor[2]][actor[4]](actor);
+            break;
+        case 0x20:
+            if (actor[2] != 0x10) {
+                actor[8] = 2;
+                (*(SceneHandler ***)0x1F800058)[actor[2]][actor[4]](actor);
+            } else {
+                func_80031824(actor);
+            }
+            break;
+        case 0x60:
+            actor[8] = 2;
+            (*(SceneHandler **)0x1F800060)[actor[2]](actor);
+            break;
+        case 0xE0:
+            actor[8] = 2;
+            (*(SceneHandler **)0x1F80006C)[actor[2]](actor);
+            break;
+        }
+        D_800988E8 &= ~(0x80000000U >> slot);
+    }
+}
 
 void func_8001E390(s32 n) {
     u32 i;

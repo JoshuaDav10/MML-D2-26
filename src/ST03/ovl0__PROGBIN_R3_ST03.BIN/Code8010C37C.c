@@ -139,7 +139,54 @@ INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST0
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010CD68);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010D020);
+typedef struct {
+    u8 flags;
+    u8 pad1[8];
+    u8 step;
+    u8 padA[0x16 - 0xA];
+    s16 y;
+    u8 pad18[8];
+    s32 fixedY;
+    u8 pad24[0x64 - 0x24];
+    s16 x64;
+    u8 pad66[8];
+    s16 x6E;
+    u8 pad70[8];
+    s32 x78;
+    u8 pad7C[0xB0 - 0x7C];
+    s16 xB0, xB2;
+    u8 padB4[0x158 - 0xB4];
+    u32 x158;
+    /* The initial word store also clears the high half before setting it. */
+    union {
+        u32 word;
+        struct { u16 low, high; } halves;
+    } x15C;
+} StageActor;
+
+void func_8002F9C4(s32, s32);
+s32 func_80048E6C(u8 *);
+void func_800322A8(StageActor *, s32, s32);
+
+void func_8010D020(StageActor *actor) {
+    s32 y;
+
+    actor->x64 = 0x40;
+    actor->flags |= 2;
+    func_8002F9C4((s32)actor, (s32)actor + 3);
+    actor->x158 = 0x021A021A;
+    actor->x15C.word = 0x21A;
+    actor->x15C.halves.high = 0x4210;
+    actor->x78 = 0;
+    y = func_80048E6C((u8 *)actor);
+    actor->y = y;
+    actor->fixedY = (u32)y << 16;
+    actor->x6E = 0;
+    actor->xB0 = 0;
+    actor->xB2 = 0;
+    func_800322A8(actor, 0, 0);
+    actor->step = 0;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010D0B4);
 

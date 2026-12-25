@@ -379,7 +379,101 @@ void func_80102CB8(u8 *o) {
     D_8010D414[o[0x8]]();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80102CF4);
+typedef struct {
+    s16 mode;
+    u8 pad2[6];
+    s16 timer;
+    u16 homeAngle;
+    PosXYZ home;
+    u8 pad14[0x20 - 0x14];
+    s16 range;
+} SpawnState;
+
+typedef struct {
+    u8 flags, x1, kind, param;
+    u8 pad4[4];
+    u8 routine, step, xA, xB, xC, options;
+    u8 padE[2];
+    void *table;
+    PosXYZ pos;
+    u8 pad1C[0x44 - 0x1C];
+    s16 x44, x46, x48;
+    u8 pad4A[10];
+    s16 speed;
+    u16 angle;
+    s16 x58;
+    u8 pad5A[0x6E - 0x5A];
+    s16 x6E;
+    u8 pad70[8];
+    s32 x78;
+    u8 pad7C[0xB0 - 0x7C];
+    s16 xB0, xB2;
+    u8 padB4[0x158 - 0xB4];
+    u32 x158;
+    /* The initial word store also clears the high half before setting it. */
+    union {
+        u32 word;
+        struct { u16 low, high; } halves;
+    } x15C;
+    u8 pad160[0x348 - 0x160];
+    SpawnState state;
+} SpawnActor;
+
+extern u8 D_8010D408[];
+void func_8002F9C4(s32, s32);
+void func_800322A8(SpawnActor *, s32, s32);
+void func_80102EB4(SpawnActor *);
+
+void func_80102CF4(SpawnActor *actor) {
+    SpawnState *state = &actor->state;
+
+    actor->flags |= 2;
+    if (actor->param) {
+        func_8002F9C4((s32)actor, (s32)&actor->param);
+    } else {
+        func_8002F9C4((s32)actor, 0);
+    }
+    if (actor->kind == 0x26) {
+        actor->x158 = 0x01D701D7;
+        actor->x15C.word = 0x1D7;
+    } else if (actor->kind == 0x24 || actor->kind == 0x30 ||
+               actor->kind == 0x42 || actor->kind == 0x53 ||
+               actor->kind == 0x5C || actor->kind == 0x44) {
+        actor->x158 = 0x021A021A;
+        actor->x15C.word = 0x21A;
+    } else if (actor->kind == 0x5E) {
+        actor->x158 = 0x020001C0;
+        actor->x15C.word = 0x180;
+    } else {
+        actor->x158 = 0x02000200;
+        actor->x15C.word = 0x200;
+    }
+    actor->x15C.halves.high = 0x4210;
+    state->mode = 2;
+    state->timer = 0;
+    if (actor->options & 0x10) {
+        state->range = 10000;
+    } else {
+        state->range = 5000;
+    }
+    state->home = actor->pos;
+    state->homeAngle = actor->angle;
+    actor->table = D_8010D408;
+    actor->speed = 0;
+    actor->x58 = 0;
+    actor->x44 = 0;
+    actor->x48 = 0;
+    actor->x6E = 0;
+    actor->xB0 = 0;
+    actor->xB2 = 0;
+    actor->x78 = 0;
+    actor->routine = 1;
+    actor->xA = 0;
+    actor->xB = 0;
+    actor->step = actor->options & 7;
+    func_800322A8(actor, 0, 0);
+    func_80102EB4(actor);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80102EB4);
 
