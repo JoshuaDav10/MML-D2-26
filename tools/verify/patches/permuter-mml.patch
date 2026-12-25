@@ -1,0 +1,106 @@
+--- a/src/objdump.py
++++ b/src/objdump.py
+@@ -214,7 +214,7 @@
+         "mips64-linux-gnu-objdump",
+         "mips64-elf-objdump",
+     ],
+-    arguments=["-drz", "-m", "mips:4300"],
++    arguments=["-drz", "-m", "mips:3000", "-j", ".text"],
+     branch_likely_instructions=MIPS_BRANCH_LIKELY_INSTRUCTIONS,
+     branch_instructions=MIPS_BRANCH_INSTRUCTIONS,
+ )
+@@ -691,9 +691,10 @@
+ 
+         output_lines.append(Line(row=row, has_symbol=False, mnemonic=mnemonic))
+ 
+-    # Remove trailing nops
+-    while output_lines and output_lines[-1].mnemonic == "nop":
+-        output_lines.pop()
++    # MML uses -no-pad-sections. A trailing delay slot counts towards size.
++    if not os.environ.get("PERMUTER_ONLY_FUNC"):
++        while output_lines and output_lines[-1].mnemonic == "nop":
++            output_lines.pop()
+ 
+     return output_lines
+ 
+@@ -743,14 +744,18 @@
+             elif start is not None and l.endswith(">:"):
+                 end = i
+                 break
+-        if start is not None:
+-            lines = lines[start:end]
+-    return simplify_objdump(
++        if start is None:
++            raise ValueError(f"Missing function {only} in {o_filename}")
++        lines = lines[start:end]
++    result = simplify_objdump(
+         lines,
+         arch,
+         stack_differences=stack_differences,
+         ign_branch_targets=ign_branch_targets,
+     )
++    if only and not result:
++        raise ValueError(f"Empty function {only} in {o_filename}")
++    return result
+ 
+ 
+ if __name__ == "__main__":
+--- a/src/main.py
++++ b/src/main.py
+@@ -74,6 +74,7 @@
+     best_only: bool = False
+     score_threshold: Optional[int] = None
+     quiet: bool = False
++    base_only: bool = False
+     stop_on_zero: bool = False
+     keep_prob: float = DEFAULT_RAND_KEEP_PROB
+     force_seed: Optional[str] = None
+@@ -411,6 +412,9 @@
+             permuter.unique_name += f" ({permuter.dir})"
+         print(f"[{permuter.unique_name}] base score = {permuter.best_score}")
+ 
++    if options.base_only:
++        return [permuter.base_score for permuter in context.permuters]
++
+     if options.debug_mode:
+         print("End of Debug Mode... Exiting")
+         sys.exit(0)
+@@ -680,6 +684,11 @@
+         help="Only report ties or new high scores.",
+     )
+     parser.add_argument(
++        "--base-only",
++        action="store_true",
++        help="Compile and score just the base candidate, then exit.",
++    )
++    parser.add_argument(
+         "--stop-on-zero",
+         dest="stop_on_zero",
+         action="store_true",
+@@ -800,6 +809,7 @@
+         quiet=args.quiet,
+         stack_differences=args.stack_differences,
+         algorithm=args.algorithm,
++        base_only=args.base_only,
+         stop_on_zero=args.stop_on_zero,
+         keep_prob=args.keep_prob,
+         force_seed=args.force_seed,
+--- a/src/scorer.py
++++ b/src/scorer.py
+@@ -1,5 +1,6 @@
+ import difflib
+ import hashlib
++import os
+ import re
+ import shlex
+ from typing import Dict, List, Optional, Sequence, Tuple, Set
+@@ -36,6 +37,9 @@
+         self.objdump_command = objdump_command or ""
+         self.ign_branch_targets = ign_branch_targets
+         _, self.target_seq = self._objdump(target_o)
++        expected = os.environ.get("MML_TARGET_BYTES")
++        if expected and 4 * len(self.target_seq) != int(expected):
++            raise ValueError("Scored target length disagrees with verified function")
+         self.difflib_differ: difflib.SequenceMatcher[str] = difflib.SequenceMatcher(
+             autojunk=False
+         )

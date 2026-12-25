@@ -17,6 +17,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Test the verification rules | `./mml test` |
 | Find unfinished functions | `./mml targets` |
 | Inspect original instructions | `./mml show func_8001D878` |
+| Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Test a saved edit | `./mml try func_8001D878` |
 | Specify a stage | `./mml try func_80101B70 --archive ST11` |
 | Rehearse the files selected for a commit | `./mml verify --staged` |
@@ -195,6 +196,49 @@ The first example supplies a complete C file. The second checks an existing stag
 | **FAIL** or compiler error | The tool could not finish a valid comparison. | Read the first specific error above the final message. Fix it before interpreting the result. |
 
 A fast trial recompiles **one file** against the previous clean build. Other edited C files are excluded. For a stage it checks one program inside an archive. If your change spans several files, headers or build settings, use the staged workflow below.
+
+## Optional main-game searches
+
+The permuter tries variations of a C function. It needs a clean verified build and
+a local decomp-permuter checkout containing the saved experiments. From the
+modern checkout run setup **once**, then run the controls.
+
+```sh
+./mml permute setup ../MML-D2-26/tools/decomp-permuter
+./mml permute test
+./mml permute score mml_DDE4
+./mml permute run mml_DDE4 -j 2
+```
+
+Setup exports upstream revision `70d74f7eff7e` from local Git, applies the
+preserved local edits and then the MML updates from `tools/verify/patches`.
+It copies each experiment's `base.c` and `settings.toml` into the ignored
+`tools/decomp-permuter/` folder. Existing installations are left alone.
+Old outputs stay in the original checkout. In the imported 53B40 experiment,
+a declaration replaces an obsolete assembly include for the now verified
+neighbor 57924. The assembly guard stays on.
+
+Use `score` for a single pass. Add `--file path/to/source.c` to try an alternate
+preprocessed candidate with the experiment's declarations. Use `run` for a
+foreground search. The default is one worker. Ctrl+C stops the search.
+Look for `output-*/source.c` in the experiment folder. The two 53B40 helper
+scripts now use these commands. The launcher no longer kills other processes
+or starts a detached job.
+
+Each launch takes its target object and global data references from the verified
+build. All experiments share the main program's compiler flags and assembly
+steps with `./mml try`. The score adds 10 per differing instruction row and
+100,000 per extra or missing row. It compares only the selected function and
+can ignore branch destinations. **Zero is a lead.** A neighboring change or a
+wrong final address can still fail. Review the winning function in context,
+then use `./mml try NAME --draft snippet.c` for a stub or `--file` for the complete
+project source file. Only clean verification records progress.
+
+The controls compare two independently compiled and linked copies of each
+trial, including a correct function, a changed bit mask, a shorter body and
+a changed neighbor. They also check compiler failure and a missing symbol,
+then run a two-choice search with two workers and link the emitted winner.
+Stage overlays still use `./mml try --archive`.
 
 ## Saving and verifying a change
 

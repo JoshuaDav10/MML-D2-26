@@ -1,0 +1,93 @@
+diff --git a/src/objdump.py b/src/objdump.py
+index a15cd4a..cdb6da7 100644
+--- a/src/objdump.py
++++ b/src/objdump.py
+@@ -209,6 +209,7 @@ MIPS_SETTINGS: ArchSettings = ArchSettings(
+     sp_ref_insns=["addiu"],
+     reloc_str="R_MIPS_",
+     executable=[
++        "mipsel-elf-objdump",
+         "mips-linux-gnu-objdump",
+         "mips64-linux-gnu-objdump",
+         "mips64-elf-objdump",
+@@ -354,7 +355,14 @@ def process_mips_reloc(reloc_row: str, prev: str, repl: str, imm: str) -> str:
+     # here to avoid a crash, by pretending that lost imms are zero for
+     # relocations.
+     if imm != "0" and imm != "imm" and imm != "addr":
+-        repl += "+" + imm if int(imm, 0) > 0 else imm
++        # LOCAL PATCH: objdump can emit a bare-hex immediate (e.g. "a4") with no 0x
++        # prefix, which int(imm, 0) rejects. Only reachable with
++        # --no-ignore-branch-targets. Fall back to base-16.
++        try:
++            _immv = int(imm, 0)
++        except ValueError:
++            _immv = int(imm, 16)
++        repl += "+" + imm if _immv > 0 else imm
+     if any(
+         reloc in reloc_row
+         for reloc in ["R_MIPS_LO16", "R_MIPS_LITERAL", "R_MIPS_GPREL16"]
+@@ -722,6 +730,21 @@ def objdump(
+         arguments = arch.arguments
+     output = subprocess.check_output([executable] + arguments + [o_filename])
+     lines = output.decode("utf-8").splitlines()
++    # LOCAL PATCH (MML 53B40): with a full-TU base, score only one function.
++    # Slice the raw disassembly between "<$PERMUTER_ONLY_FUNC>:" and the next
++    # symbol header. No effect when the env var is unset.
++    only = os.environ.get("PERMUTER_ONLY_FUNC")
++    if only:
++        start = None
++        end = len(lines)
++        for i, l in enumerate(lines):
++            if f"<{only}>:" in l:
++                start = i
++            elif start is not None and l.endswith(">:"):
++                end = i
++                break
++        if start is not None:
++            lines = lines[start:end]
+     return simplify_objdump(
+         lines,
+         arch,
+diff --git a/src/scorer.py b/src/scorer.py
+index 35bf27a..8e50d04 100644
+--- a/src/scorer.py
++++ b/src/scorer.py
+@@ -60,6 +60,28 @@ class Scorer:
+ 
+         objdump_output, cand_seq = self._objdump(cand_o)
+ 
++        # LOCAL PATCH (MML 53B40 endgame): POSITIONAL scoring. The stock
++        # alignment-based diff gives partial credit that diverges from the
++        # byte-match goal near the end (it trades positional mismatches for
++        # alignment credit). A byte match needs the same row at the same
++        # index, full stop. Constant reloc-row noise cancels out in the
++        # gradient. Remove this block to restore stock scoring.
++        if True:
++            n = min(len(cand_seq), len(self.target_seq))
++            mismatches = sum(
++                1
++                for i in range(n)
++                if cand_seq[i].row != self.target_seq[i].row
++            )
++            positional_score = (
++                mismatches * 10
++                + abs(len(cand_seq) - len(self.target_seq)) * 100000
++            )
++            return (
++                positional_score,
++                hashlib.sha256(objdump_output.encode()).hexdigest(),
++            )
++
+         num_stack_penalties: int = 0
+         num_branch_penalties: int = 0
+         num_regalloc_penalties: int = 0
+@@ -323,4 +345,9 @@ class Scorer:
+             + num_deletion_penalties * self.PENALTY_DELETION
+         )
+ 
++        # LOCAL PATCH (MML 53B40 endgame): a byte match requires exact
++        # instruction-count parity; any length delta makes the candidate
++        # unlandable no matter how well the rest aligns. Fence it off.
++        final_score += abs(len(cand_seq) - len(self.target_seq)) * 100000
++
+         return (final_score, hashlib.sha256(objdump_output.encode()).hexdigest())

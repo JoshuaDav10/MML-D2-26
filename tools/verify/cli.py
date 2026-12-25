@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import focus
+import permute
 from compare import compare, coverage
 from toolchain import (
     HERE,
@@ -359,8 +360,11 @@ def main():
         action="store_true",
         help="also recompile each file with verified C against a local clean build",
     )
+    permute.register(sub)
     focus.register(sub)
     args = p.parse_args()
+    if args.cmd == "permute":
+        return permute.main(args, git)
     if args.cmd in ("targets", "show", "try"):
         return focus.run_trial(args, git)
     if args.cmd == "setup":

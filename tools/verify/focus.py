@@ -169,7 +169,7 @@ def disasm(data, addr, tmp):
     }
 
 
-def compile_one(tmp, cache, row, source):
+def trial_runner(tmp, cache):
     for key in ("asm", "config", "build"):
         (tmp / key).symlink_to(cache / key, target_is_directory=True)
     (tmp / "include").symlink_to(ROOT / "include", target_is_directory=True)
@@ -188,16 +188,23 @@ def compile_one(tmp, cache, row, source):
         result.check_returncode()
         return result.stdout
 
-    stage = row["realm"] == "stage"
+    return run
+
+
+def preprocess(tmp, run, row, source):
+    src = tmp / row["source"]
+    src.parent.mkdir(parents=True, exist_ok=True)
+    src.write_text(source)
+    options = flags("CPP_FLAGS", row["realm"] == "stage", ROOT)
+    return run(["cpp", *options, row["source"]])
+
+
+def compile_object(run, name, stage, pp):
+    """Shared by linked trials and preprocessed permuter candidates."""
 
     def options(key):
         return flags(key, stage, ROOT)
 
-    name = row["name"]
-    src = tmp / row["source"]
-    src.parent.mkdir(parents=True, exist_ok=True)
-    src.write_text(source)
-    pp = run(["cpp", *options("CPP_FLAGS"), row["source"]])
     cc = run([ROOT / "bin/cc1-27", *options("CC_FLAGS")], pp)
     body = re.findall(
         r"^\s*\.ent\s+"
@@ -223,6 +230,18 @@ def compile_one(tmp, cache, row, source):
         asm = run([PYTHON, ROOT / "tools/gprel.py"], asm)
     asm = run([PYTHON, ROOT / "tools/patchasm.py"], asm)
     run(["mipsel-elf-as", *options("AS_FLAGS"), "-o", "trial.o"], asm)
+
+
+def compile_one(tmp, cache, row, source):
+    run = trial_runner(tmp, cache)
+    pp = preprocess(tmp, run, row, source)
+    name = row["name"]
+    compile_object(run, name, row["realm"] == "stage", pp)
+    return link_object(tmp, cache, row, run)
+
+
+def link_object(tmp, cache, row, run):
+    name = row["name"]
     symbols = run(["mipsel-elf-objdump", "-t", "trial.o"]).decode()
     matches = re.findall(
         r"^([\da-f]+)\s+.*?\bF\s+\.text\s+([\da-f]+)\s+" + re.escape(name) + r"$",
@@ -294,8 +313,7 @@ def compare_trial(tmp, row, expected, origin, raw, addr, size, trial):
     return 0
 
 
-def run_trial(args, git):
-    started = time.perf_counter()
+def verified_inputs(git):
     latest = STATE / "latest.json"
     if not latest.is_file():
         raise ValueError("Run ./mml verify first.")
@@ -307,6 +325,42 @@ def run_trial(args, git):
     if digest(folder / "audit.csv") != report["july_delta"]["ledger_sha256"]:
         raise ValueError("Changed function ledger. Run ./mml verify.")
     rows = readrows(folder / "audit.csv")
+    return head, report, folder / "focus", rows
+
+
+def check_trial_inputs(git, head, report):
+    last = STATE / "last-attempt.json"
+    if not last.exists() or json.loads(last.read_text()) != {
+        "commit": head,
+        "run": report["run"],
+        "state": "passed",
+    }:
+        raise ValueError("Last clean run unfinished or failed. Run ./mml verify.")
+    if git(
+        "diff",
+        "--name-only",
+        "HEAD",
+        "--",
+        "Makefile",
+        "include",
+        "tools",
+        "config",
+        "bin",
+        "mml",
+    ):
+        raise ValueError(
+            "Build inputs changed. Use ./mml verify --staged for changes beyond a C file."
+        )
+    if (
+        digest(ROOT / "bin/cc1-27") != report["compiler_sha256"]
+        or check_tools() != report["tool_hashes"]
+    ):
+        raise ValueError("Tool change detected. Check ./mml doctor.")
+
+
+def run_trial(args, git):
+    started = time.perf_counter()
+    head, report, cache, rows = verified_inputs(git)
     if args.cmd == "targets":
         chosen = queue(rows, args.archive, args.min_words)
         print(
@@ -317,7 +371,6 @@ def run_trial(args, git):
                 f"{r['archive']:<9} {int(r['bytes']) // 4:>4} instructions  {r['name']:<26} {r['source']}"
             )
         return 0
-    cache = folder / "focus"
     if "trial_images" not in report or not cache.is_dir():
         raise ValueError("Run ./mml verify to prepare fast trials.")
     if args.cmd == "test":
@@ -351,33 +404,7 @@ def run_trial(args, git):
             for offset, line in disasm(expected, int(row["vram"], 16), tmp).items():
                 print(f"  +0x{offset:04x}  {line}")
             return 0
-        last = STATE / "last-attempt.json"
-        if not last.exists() or json.loads(last.read_text()) != {
-            "commit": head,
-            "run": report["run"],
-            "state": "passed",
-        }:
-            raise ValueError("Last clean run unfinished or failed. Run ./mml verify.")
-        if git(
-            "diff",
-            "--name-only",
-            "HEAD",
-            "--",
-            "Makefile",
-            "include",
-            "tools",
-            "config",
-            "bin",
-            "mml",
-        ):
-            raise ValueError(
-                "Build inputs changed. Use ./mml verify --staged for changes beyond a C file."
-            )
-        if (
-            digest(ROOT / "bin/cc1-27") != report["compiler_sha256"]
-            or check_tools() != report["tool_hashes"]
-        ):
-            raise ValueError("Tool change detected. Check ./mml doctor.")
+        check_trial_inputs(git, head, report)
         source = (args.file or ROOT / path).read_text()
         if args.draft:
             source = insert(source, name, args.draft.read_text())
