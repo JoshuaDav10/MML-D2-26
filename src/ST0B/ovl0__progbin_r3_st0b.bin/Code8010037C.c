@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_effect_init.h"
 #include "stage_actor_update.h"
 
 typedef struct EVE_WORK {
@@ -496,7 +497,10 @@ void func_80114324(u8 *work) {
     D_8011BCBC[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80114360);
+void func_80114360(StageEffect *effect) {
+    initStageEffect(effect);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801145F0);
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80114654);
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80114738);

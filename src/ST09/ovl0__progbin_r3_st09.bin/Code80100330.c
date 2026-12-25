@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_effect_init.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -330,7 +331,10 @@ void func_80116BD8(u8 *work) {
     D_8011E398[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80116C14);
+void func_80116C14(StageEffect *effect) {
+    initStageEffect(effect);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80116EA4);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80116F08);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80116FEC);

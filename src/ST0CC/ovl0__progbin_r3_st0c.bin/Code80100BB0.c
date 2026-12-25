@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_effect_init.h"
 #include "stage_actor_update.h"
 
 extern void (*D_8010D414[])(void);
@@ -1045,7 +1046,9 @@ void func_8010B028(u8 *o) {
     D_8010D808[o[0x8]]();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_8010B064);
+void func_8010B064(StageEffect *effect) {
+    initStageEffect(effect);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_8010B2F4);
 

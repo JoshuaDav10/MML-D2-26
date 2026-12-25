@@ -1,4 +1,5 @@
 #include "common.h"
+#include "stage_effect_init.h"
 #include "stage_actor_update.h"
 
 /* ST10 ovl0 (== ST10B, sha1-verified over the whole code chunk).
@@ -1132,7 +1133,9 @@ void func_8010EB28(u8 *work) {
     D_80114A80[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EB64);
+void func_8010EB64(StageEffect *effect) {
+    initStageEffect(effect);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EDF4);
 

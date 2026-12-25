@@ -32,6 +32,9 @@ segments:
     subalign: 4
     subsegments:
       - [0x800, rodata, r3_st0a_0]
+      # Effect initializer: two 3-byte arrays with padding and a five-entry jump table.
+      - [0xAB8, .rodata, Code80100314]
+      - [0xAD4, rodata]
       - [0xB14, c, Code80100314]
       - [0x14E68, data]
   - [0x1BE1C]
