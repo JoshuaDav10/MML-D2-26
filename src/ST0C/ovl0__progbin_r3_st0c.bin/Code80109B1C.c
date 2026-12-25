@@ -92,13 +92,40 @@ void func_8010B064(StageEffect *effect) {
     initStageEffect(effect);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B2F4);
+/* Fades and grows the effect until its counter runs out, then closes it. */
+void func_8010B2F4(StageEffect *effect) {
+    if (--effect->xA.bytes.high == 0) {
+        ((void (*)(void *))func_80031988)(effect);
+    } else {
+        effect->color += 0xFFDFDFE0;
+        effect->x24 += 8;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B358);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B43C);
+/* Shrinks and fades the effect, and closes it once its size reaches zero. */
+void func_8010B43C(StageEffect *effect) {
+    s16 size = effect->x24;
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B490);
+    if (size <= 0) {
+        ((void (*)(void *))func_80031988)(effect);
+    } else {
+        effect->x24 = size - 8;
+        effect->color -= effect->x26;
+    }
+}
+
+/* Fades and resizes the effect until its counter runs out, then closes it. */
+void func_8010B490(StageEffect *effect) {
+    if (effect->x9 == 0) {
+        ((void (*)(void *))func_80031988)(effect);
+    } else {
+        effect->color += 0xFFF5F5F6;
+        effect->x24 += effect->variant;
+        effect->x9--;
+    }
+}
 
 void func_8010B500(EVE_WORK *evp) {
 }
@@ -158,7 +185,14 @@ void func_8010B684(SWEEP_WORK *work) {
     work->xC += 0x11;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B698);
+/* Runs the setup step first and the update step afterwards. */
+void func_8010B698(u8 *work) {
+    if (work[0x9] == 0) {
+        func_8010B67C(work);
+    } else {
+        func_8010B684(work);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B6D8);
 

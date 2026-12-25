@@ -36,13 +36,42 @@ void func_80107EF8(StageEffect *effect) {
     initStageEffect(effect);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108188);
+void func_80031988(void *work);
+
+/* Fades and grows the effect until its counter runs out, then closes it. */
+void func_80108188(StageEffect *effect) {
+    if (--effect->xA.bytes.high == 0) {
+        func_80031988(effect);
+    } else {
+        effect->color += 0xFFDFDFE0;
+        effect->x24 += 8;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801081EC);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801082D0);
+/* Shrinks and fades the effect, and closes it once its size reaches zero. */
+void func_801082D0(StageEffect *effect) {
+    s16 size = effect->x24;
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108324);
+    if (size <= 0) {
+        func_80031988(effect);
+    } else {
+        effect->x24 = size - 8;
+        effect->color -= effect->x26;
+    }
+}
+
+/* Fades and resizes the effect until its counter runs out, then closes it. */
+void func_80108324(StageEffect *effect) {
+    if (effect->x9 == 0) {
+        func_80031988(effect);
+    } else {
+        effect->color += 0xFFF5F5F6;
+        effect->x24 += effect->variant;
+        effect->x9--;
+    }
+}
 
 void func_80108394(u8 *work) {
     D_8010E14C[work[0x8]](work);

@@ -4,7 +4,23 @@
  * with the work layout used by the corresponding table. */
 extern void (*D_80101094[])(u8 *);
 
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100030);
+extern u8 D_80100C88[];
+extern u8 D_80100CC8[];
+extern u8 D_80100CCC[];
+extern u8 D_80100CD0[];
+extern u8 D_80100CD4[];
+extern u8 D_80100D58[];
+
+/* Points the scene system's scratchpad slots at this stage's tables. */
+void func_80100030(void) {
+    *(u8 **)0x1F800058 = D_80100C88;
+    *(u8 **)0x1F80005C = D_80100CC8;
+    *(u8 **)0x1F800060 = D_80100CCC;
+    *(u8 **)0x1F800064 = D_80100CD0;
+    *(u8 **)0x1F800068 = D_80100CD4;
+    *(u8 **)0x1F80006C = D_80100D58;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100098);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801001EC);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010022C);

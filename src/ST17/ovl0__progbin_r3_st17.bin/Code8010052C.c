@@ -1,4 +1,12 @@
 #include "common.h"
+#include "stage_face_track.h"
+#include "stage_face_anim.h"
+#include "stage_channel_pair.h"
+#include "stage_wide_face_anim.h"
+#include "stage_hazard.h"
+#include "stage_actor_update.h"
+#include "stage_sequence_work.h"
+#include "stage_palette_anim.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -23,7 +31,25 @@ extern void (*D_80121A38[])(u8 *);
 extern void (*D_80121FDC[])(u8 *);
 extern void (*D_80122A7C[])(u8 *);
 
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010052C);
+extern u8 D_8011A82C[];
+extern u8 D_8011A9CC[];
+extern u8 D_8011AA18[];
+extern u8 D_8011AAD8[];
+extern u8 D_8011AB44[];
+extern u8 D_8011ABB4[];
+extern u8 D_800B5320;
+
+/* Points the scene system's scratchpad slots at this stage's tables. */
+void func_8010052C(void) {
+    *(u8 **)0x1F800058 = D_8011A82C;
+    *(u8 **)0x1F80005C = D_8011A9CC;
+    *(u8 **)0x1F800060 = D_8011AA18;
+    *(u8 **)0x1F800064 = D_8011AAD8;
+    *(u8 **)0x1F800068 = D_8011AB44;
+    *(u8 **)0x1F80006C = D_8011ABB4;
+    D_800B5320 = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010059C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100704);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010070C);
@@ -108,7 +134,21 @@ void func_8010534C(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105388);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801054D0);
+
+void func_80031988(void *work);
+void func_80105388(u8 *work);
+
+/* Kind 1 has its own update. Other kinds update until step 2 closes them. */
+void func_801054D0(u8 *work) {
+    if (work[0x3] == 1) {
+        func_8010534C(work);
+    } else if (work[0x8] != 2) {
+        func_80105388(work);
+    } else {
+        func_80031988(work);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105530);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105638);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105830);
@@ -131,13 +171,118 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801069BC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80106AA0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80106B70);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80106E94);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80106EBC);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80106EE4);
+
+extern s32 D_8011B5A4[];
+
+void func_80106E94(s32 unused, s8 *entry, s32 index) {
+    entry[0xE] = 0;
+    entry[0xC] = 0;
+    entry[0xD] = -1;
+    *(s32 *)(entry + 4) = D_8011B5A4[index];
+}
+
+extern s32 D_8011B5B4[];
+
+void func_80106EBC(s32 unused, s8 *entry, s32 index) {
+    entry[0x11] = 0;
+    entry[0xF] = 0;
+    entry[0x10] = -1;
+    *(s32 *)(entry + 8) = D_8011B5B4[index];
+}
+
+s32 func_8002D404(s32, s32, s32, s32);
+void func_8002D320(void *, s32, s32);
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_80106EE4(u8 *actor, FaceAnim *face) {
+    s8 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x33, 0x37, 5));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x33, 0x37, 5));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010702C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801072E0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107308);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107330);
+
+extern s32 D_8011B5F8[];
+
+void func_801072E0(s32 unused, s8 *entry, s32 index) {
+    entry[0xE] = 0;
+    entry[0xC] = 0;
+    entry[0xD] = -1;
+    *(s32 *)(entry + 4) = D_8011B5F8[index];
+}
+
+extern s32 D_8011B600[];
+
+void func_80107308(s32 unused, s8 *entry, s32 index) {
+    entry[0x11] = 0;
+    entry[0xF] = 0;
+    entry[0x10] = -1;
+    *(s32 *)(entry + 8) = D_8011B600[index];
+}
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_80107330(u8 *actor, FaceAnim *face) {
+    s8 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x33, 0x37, 5));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x33, 0x37, 5));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107478);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107498);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801074B8);
@@ -145,16 +290,167 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010787C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801078F0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107970);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107AA4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107AEC);
+
+extern s32 D_8011B700[];
+extern s32 D_8011B71C[];
+
+/* Resets both channels and selects their scripts by index. */
+void func_80107AA4(s32 unused, ChannelPair *channels, s32 index) {
+    channels->first.timer = 0;
+    channels->first.step = 0;
+    channels->second.timer = 0;
+    channels->second.step = 0;
+    channels->second.current = -1;
+    channels->first.current = -1;
+    channels->firstScript = D_8011B700[index];
+    channels->secondScript = D_8011B71C[index];
+}
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_80107AEC(u8 *actor, WideFaceAnim *face) {
+    s16 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x3FFF) {
+        if (next == 0x7FFF) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x33, 0x37, 5));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x3FFF) {
+        if (next == 0x7FFF) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x33, 0x37, 5));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107C38);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107EA8);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107ED0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80107EF8);
+
+extern s32 D_8011B774[];
+
+void func_80107EA8(s32 unused, s8 *entry, s32 index) {
+    entry[0xE] = 0;
+    entry[0xC] = 0;
+    entry[0xD] = -1;
+    *(s32 *)(entry + 4) = D_8011B774[index];
+}
+
+extern s32 D_8011B780[];
+
+void func_80107ED0(s32 unused, s8 *entry, s32 index) {
+    entry[0x11] = 0;
+    entry[0xF] = 0;
+    entry[0x10] = -1;
+    *(s32 *)(entry + 8) = D_8011B780[index];
+}
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_80107EF8(u8 *actor, FaceAnim *face) {
+    s8 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x10000F,
+                      func_8002D404(face->track[0].frame, 0x33, 0x37, 5));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x120011,
+                      func_8002D404(face->track[1].frame, 0x33, 0x37, 5));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80108040);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010832C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80108354);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010837C);
+
+extern s32 D_8011B7F4[];
+
+void func_8010832C(s32 unused, s8 *entry, s32 index) {
+    entry[0xE] = 0;
+    entry[0xC] = 0;
+    entry[0xD] = -1;
+    *(s32 *)(entry + 4) = D_8011B7F4[index];
+}
+
+extern s32 D_8011B804[];
+
+void func_80108354(s32 unused, s8 *entry, s32 index) {
+    entry[0x11] = 0;
+    entry[0xF] = 0;
+    entry[0x10] = -1;
+    *(s32 *)(entry + 8) = D_8011B804[index];
+}
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_8010837C(u8 *actor, FaceAnim *face) {
+    s8 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x10000F,
+                      func_8002D404(face->track[0].frame, 0x33, 0x37, 5));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x120011,
+                      func_8002D404(face->track[1].frame, 0x33, 0x37, 5));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801084C4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801084E4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80108504);
@@ -164,13 +460,115 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80108A28);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80108B28);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80108BD4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010919C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801091C4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801091EC);
+
+extern s32 D_8011B954[];
+
+void func_8010919C(s32 unused, s8 *entry, s32 index) {
+    entry[0xE] = 0;
+    entry[0xC] = 0;
+    entry[0xD] = -1;
+    *(s32 *)(entry + 4) = D_8011B954[index];
+}
+
+extern s32 D_8011B978[];
+
+void func_801091C4(s32 unused, s8 *entry, s32 index) {
+    entry[0x11] = 0;
+    entry[0xF] = 0;
+    entry[0x10] = -1;
+    *(s32 *)(entry + 8) = D_8011B978[index];
+}
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_801091EC(u8 *actor, FaceAnim *face) {
+    s8 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x2A, 0x40, 6));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x2A, 0x40, 6));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80109334);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010971C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80109744);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010976C);
+
+extern s32 D_8011BA68[];
+
+void func_8010971C(s32 unused, s8 *entry, s32 index) {
+    entry[0xE] = 0;
+    entry[0xC] = 0;
+    entry[0xD] = -1;
+    *(s32 *)(entry + 4) = D_8011BA68[index];
+}
+
+extern s32 D_8011BA90[];
+
+void func_80109744(s32 unused, s8 *entry, s32 index) {
+    entry[0x11] = 0;
+    entry[0xF] = 0;
+    entry[0x10] = -1;
+    *(s32 *)(entry + 8) = D_8011BA90[index];
+}
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_8010976C(u8 *actor, FaceAnim *face) {
+    s8 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x2A, 0x40, 6));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x7E) {
+        if (next == 0x7F) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x2A, 0x40, 6));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801098B4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801098D4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801098F4);
@@ -184,7 +582,41 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A168);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A1B4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A364);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A3A8);
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_8010A3A8(u8 *actor, WideFaceAnim *face) {
+    s16 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x3FFF) {
+        if (next == 0x7FFF) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x2A, 0x40, 6));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x3FFF) {
+        if (next == 0x7FFF) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x2A, 0x40, 6));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
 
 void func_8010A4F4(u8 *work) {
     D_8011BCD4[work[0x8]](work);
@@ -291,9 +723,88 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011058C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801105F8);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801106D8);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110774);
+
+extern u8 D_8011C0EC[], D_8011C0F8[];
+s32 func_80049C24(void *);
+void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+
+/* Choose the look, size, strength and lifetime of a hazard from its options. */
+void func_80110774(Hazard *hazard) {
+    hazard->flags |= 0x22;
+    hazard->spin = 0;
+    if (!(hazard->options & 1)) {
+        hazard->u = 0x40;
+        hazard->v = 0x80;
+        if (!(hazard->options & 0x10)) {
+            hazard->color = 0x2C808080;
+        } else {
+            hazard->color = 0x2C6060C0;
+        }
+        hazard->texture = 0x3D08000E;
+    } else {
+        if (!(hazard->options & 8)) {
+            hazard->u = D_8011C0EC[0];
+            hazard->v = D_8011C0EC[1];
+        } else {
+            hazard->u = D_8011C0F8[0];
+            hazard->v = D_8011C0F8[1];
+        }
+        hazard->color = 0x2C808080;
+        hazard->texture = 0x3D48000E;
+    }
+    hazard->drawX = hazard->pos.x;
+    hazard->drawY = hazard->pos.y;
+    hazard->drawZ = hazard->pos.z;
+    if (!(hazard->options & 2)) {
+        hazard->radius = 0x20;
+        if (!(hazard->options & 0x10)) {
+            hazard->power = 4;
+        } else {
+            hazard->power = 0x20;
+        }
+    } else {
+        hazard->radius = 0x10;
+        hazard->power = 8;
+    }
+    if (hazard->options & 0x20) {
+        hazard->lifetime = 75;
+    } else {
+        hazard->lifetime = 240;
+    }
+    hazard->x10 = 0;
+    hazard->x78 = 0;
+    hazard->hit = 0;
+    func_800341BC(&hazard->pos, hazard->radius, 0, 0xA000, hazard->x1, &hazard->hit,
+                  hazard->power | 0x8000000, 0, 0x80);
+    if (func_80049C24(hazard)) {
+        hazard->routine = 2;
+    } else {
+        hazard->routine++;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110938);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110BA0);
+
+u8 *func_80031618(void);
+void func_800318D8(void *work);
+void func_80110C0C(u8 *work, u8 *spawned);
+void func_80110C4C(u8 *work, u8 *spawned);
+
+/* Spawns one object, set up by the kind in the low bit of 0x0F, then closes. */
+void func_80110BA0(u8 *work) {
+    u8 *spawned = func_80031618();
+
+    if (spawned != 0) {
+        if (work[0xF] & 1) {
+            func_80110C0C(work, spawned);
+        } else {
+            func_80110C4C(work, spawned);
+        }
+    }
+    work[0] = 0;
+    func_800318D8(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C0C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C4C);
 
@@ -363,9 +874,50 @@ void func_80114374(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801143B0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011444C);
+
+s32 func_801146A8(PaletteAnim *anim);
+void func_801144B4(SequenceWork *work);
+void Close_EVE_WORK(void *work);
+
+/* Advances the timer. When the delay has passed and func_801146A8 reports the
+ * end, closes the work. The per-frame update runs either way. */
+void func_8011444C(SequenceWork *work) {
+    work->timer++;
+    if (work->timer > work->delay && func_801146A8(work)) {
+        Close_EVE_WORK(work);
+    }
+    func_801144B4(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801144B4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801146A8);
+
+extern u16 D_800AD168[];
+
+/* Advance a palette animation to its next step. Returns -1 once it has ended. */
+s32 func_801146A8(PaletteAnim *anim) {
+    PaletteStep *step = anim->step;
+    s8 next;
+
+    anim->from = anim->to;
+    next = step->next;
+    if (next < 0) {
+        if (next == -1) {
+            if (anim->duration == anim->timer) {
+                return -1;
+            }
+        } else {
+            anim->step = &anim->steps[next & 0x7F];
+        }
+    } else {
+        anim->step++;
+    }
+    step = anim->step;
+    anim->duration = step->duration;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    return 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011475C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114854);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801148E0);
@@ -486,7 +1038,32 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801198BC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801198F4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011992C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80119A14);
+
+extern s16 D_800C3560;
+extern s16 D_800C3562;
+extern s16 D_800C3564;
+extern s16 D_800C356A;
+extern s8 D_800C356C;
+extern u8 D_800C356D;
+extern u8 D_800C356E;
+extern u8 D_800C356F;
+extern u8 D_800C3570;
+extern u8 D_800C3571;
+
+/* Requests sound sequence `index` of bank 23 and resets the playback state. */
+void func_80119A14(u8 index) {
+    D_800C356C = -1;
+    D_800C356E = 23;
+    D_800C356F = index;
+    D_800C3560 = 0;
+    D_800C3562 = 0;
+    D_800C3564 = 0;
+    D_800C356A = 0;
+    D_800C356D = 0;
+    D_800C3571 = 0xFF;
+    D_800C3570 = 0xFF;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80119A78);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80119BD4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80119BDC);

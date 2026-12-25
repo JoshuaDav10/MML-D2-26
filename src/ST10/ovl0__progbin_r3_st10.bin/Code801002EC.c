@@ -2,6 +2,13 @@
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
 #include "stage_flyer_update.h"
+#include "stage_hop_actor.h"
+#include "stage_spawn_actor.h"
+#include "stage_npc.h"
+#include "stage_npc_actor.h"
+#include "stage_flying_actor.h"
+#include "stage_anim_actor.h"
+#include "stage_spinning_actor.h"
 
 /* ST10 ovl0 (== ST10B, sha1-verified over the whole code chunk).
  * Whole text is one C segment. The initial 42 matches were solved in
@@ -268,7 +275,22 @@ extern u8 D_800C356F;
 extern u8 D_800C3570;
 extern u8 D_800C3571;
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801002EC);
+extern u8 D_8010F048[];
+extern u8 D_8010F1D4[];
+extern u8 D_8010F1F0[];
+extern u8 D_8010F2AC[];
+extern u8 D_8010F2EC[];
+extern u8 D_8010F2F0[];
+
+/* Points the scene system's scratchpad slots at this stage's tables. */
+void func_801002EC(void) {
+    *(u8 **)0x1F800058 = D_8010F048;
+    *(u8 **)0x1F80005C = D_8010F1D4;
+    *(u8 **)0x1F800060 = D_8010F1F0;
+    *(u8 **)0x1F800064 = D_8010F2AC;
+    *(u8 **)0x1F800068 = D_8010F2EC;
+    *(u8 **)0x1F80006C = D_8010F2F0;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100354);
 
@@ -393,7 +415,61 @@ void func_80101794(void) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801017B4);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80101820);
+void func_8002FEA4(void *, s32, s32, s32);
+s32 func_8004B414(void *);
+
+/* Make an actor hop: crouch, rise and fall along an arc, then land and recover. */
+void func_80101820(HopActor *actor) {
+    HopState *state = &actor->state;
+    s32 contact;
+
+    switch (actor->step) {
+    case 0:
+        actor->step++;
+        actor->action = 0x21;
+        actor->speedX = 13;
+        actor->speedY = -24;
+        actor->x110 = 7;
+        state->timer = 4;
+        state->x8 = 0;
+        state->flags &= ~8;
+        /* fallthrough */
+    case 1:
+        if (--state->timer >= 0) {
+            if (state->timer < 2) {
+                func_8002FEA4(actor, actor->speedX, actor->speedY, 0);
+                func_8004B414(actor);
+            }
+            break;
+        }
+        state->timer = 7;
+        actor->action = 0x22;
+        actor->step++;
+        /* fallthrough */
+    case 2:
+        state->timer--;
+        actor->speedY = (4 - state->timer) << 3;
+        func_8002FEA4(actor, actor->speedX * 16, actor->speedY * 16, 0);
+        contact = func_8004B414(actor);
+        if (contact) {
+            if (contact & 0xF00) {
+                actor->speedX = 0;
+            }
+            if ((contact & 0x1000) && state->timer <= 0) {
+                state->timer = 18;
+                actor->action = 0x23;
+                actor->step++;
+            }
+        }
+        break;
+    case 3:
+        if (--state->timer < 0) {
+            actor->x110 = 6;
+            state->flags |= 0x109;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801019F0);
 
@@ -407,10 +483,65 @@ void func_80102338(u8 *work) {
     D_80114424[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102374);
+extern u8 D_80114418[];
+void func_8002F9C4(s32, s32);
+void func_80102534(UpdateActor *);
+
+/* Sets up a new townsperson: settings for its kind, home position and angle,
+ * activity range and first routine, then runs one update. */
+void func_80102374(SpawnActor *actor) {
+    SpawnState *state = &actor->state;
+
+    actor->flags |= 2;
+    if (actor->param) {
+        func_8002F9C4((s32)actor, (s32)&actor->param);
+    } else {
+        func_8002F9C4((s32)actor, 0);
+    }
+    if (actor->kind == 0x26) {
+        actor->x158 = 0x01D701D7;
+        actor->x15C.word = 0x1D7;
+    } else if (actor->kind == 0x24 || actor->kind == 0x30 ||
+               actor->kind == 0x42 || actor->kind == 0x53 ||
+               actor->kind == 0x5C || actor->kind == 0x44) {
+        actor->x158 = 0x021A021A;
+        actor->x15C.word = 0x21A;
+    } else if (actor->kind == 0x5E) {
+        actor->x158 = 0x020001C0;
+        actor->x15C.word = 0x180;
+    } else {
+        actor->x158 = 0x02000200;
+        actor->x15C.word = 0x200;
+    }
+    actor->x15C.halves.high = 0x4210;
+    state->mode = 2;
+    state->timer = 0;
+    if (actor->options & 0x10) {
+        state->range = 10000;
+    } else {
+        state->range = 5000;
+    }
+    state->home = actor->pos;
+    state->homeAngle = actor->angle;
+    actor->table = D_80114418;
+    actor->speed = 0;
+    actor->x58 = 0;
+    actor->x44 = 0;
+    actor->x48 = 0;
+    actor->x6E = 0;
+    actor->xB0 = 0;
+    actor->xB2 = 0;
+    actor->x78 = 0;
+    actor->routine = 1;
+    actor->xA = 0;
+    actor->xB = 0;
+    actor->step = actor->options & 7;
+    func_800322A8(actor, 0, 0);
+    func_80102534((UpdateActor *)actor);
+}
 
 extern ActorParams D_80113EC8[];
-s32 func_80104CA0(struct ACTOR_WORK *, s16, s32);
+s32 func_80104CA0(ACTOR_WORK *work, s16 arg1, s32 range);
 void func_80104AF8(UpdateActor *);
 extern void (*D_80114430[])(UpdateActor *);
 
@@ -438,9 +569,33 @@ void func_80102710(WORK *work) {
     D_80114454[work->xA](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010274C);
+extern u8 D_80114464[][16];
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801027BC);
+s32 func_80104C00(u8 kind);
+
+/* Starts the idle action and picks a random wait from the actor's table row. */
+void func_8010274C(StageNpc *npc) {
+    u8 *waits = D_80114464[npc->param0 & 3];
+
+    npc->action = func_80104C00(npc->kind);
+    npc->timer = waits[rand() & 0xF];
+    npc->step++;
+}
+
+s32 func_80104B60(u8 kind);
+
+/* When the wait ends, starts the next action and sets how long it lasts. */
+void func_801027BC(StageNpc *npc) {
+    if (--npc->timer == 0) {
+        if (npc->kind == 0x49) {
+            npc->timer = 120;
+        } else {
+            npc->timer = 1;
+        }
+        npc->action = func_80104B60(npc->kind);
+        npc->step++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102830);
 
@@ -454,9 +609,58 @@ void func_801028B4(WORK *work) {
     D_801144A4[work->xA](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801028F0);
+s32 func_80104C50(void *, s32);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102948);
+/* Resets the route counters and sets the walking speed. */
+void func_801028F0(StageNpc *npc) {
+    npc->x35C = 0;
+    npc->x366 = npc->param0 * 8;
+    npc->x35E = npc->x366;
+    npc->speedX = func_80104C50(npc, 1);
+    npc->speedY = 0;
+    npc->speedZ = 0;
+    npc->step++;
+}
+
+extern u8 D_801144D0[], D_80114510[], D_80114530[];
+s32 func_80104C10(u8 kind);
+
+/* Picks a patrolling actor's next move at random: walk, stand, or turn round.
+ * The options select one of four tables of choices. */
+void func_80102948(NpcActor *actor) {
+    NpcPatrolState *state = &actor->state.patrol;
+    u8 *delays = D_80114510;
+    u8 *choices = D_801144D0 + (actor->options & 0x30);
+    u8 choice = choices[rand() & 0xF];
+
+    switch (choice) {
+    case 0:
+        actor->action = func_80104C10(actor->kind);
+        actor->speed = func_80104C50(actor, 1);
+        break;
+    case 1:
+        delays += 0x10;
+        actor->action = func_80104C00(actor->kind);
+        break;
+    default:
+        if (state->lane == state->limit) {
+            choice = 0xFF;
+        } else {
+            actor->action = func_80104C10(actor->kind);
+            if (state->returning != 0) {
+                actor->targetAngle = state->homeAngle;
+            } else {
+                actor->targetAngle = (state->homeAngle + 0x800) & 0xFFF;
+            }
+            delays = D_80114530;
+        }
+        break;
+    }
+    state->timer = delays[rand() & 0xF];
+    if (choice != 0xFF) {
+        actor->phase += choice + 1;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102AAC);
 
@@ -477,9 +681,26 @@ void func_80102BB8(WORK *w) {
     w->angle = (w->angle + turn) & 0xFFF;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102C34);
+/* Turns towards the target angle, then waits 20 frames in the idle action. */
+void func_80102C34(StageNpc *npc) {
+    s16 turn = func_80031D5C(npc->targetAngle, npc->angle, 0x40);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102CB0);
+    if (turn == 0) {
+        npc->timer = 20;
+        npc->action = func_80104C00(npc->kind);
+        npc->step++;
+    }
+    npc->angle = (npc->angle + turn) & 0xFFF;
+}
+
+/* When the wait ends, starts the next action with a 70 frame timer. */
+void func_80102CB0(StageNpc *npc) {
+    if (--npc->timer == 0) {
+        npc->action = func_80104B60(npc->kind);
+        npc->timer = 70;
+        npc->step++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102D14);
 
@@ -502,7 +723,13 @@ void func_80102DFC(WORK *w) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102EB8);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80102F5C);
+/* When the animation ends, starts the turning action and moves to step 8. */
+void func_80102F5C(StageNpc *npc) {
+    if (npc->animState < 0) {
+        npc->step = 8;
+        npc->action = func_80104C10(npc->kind);
+    }
+}
 
 void func_80102FA0(WORK *work) {
     D_80114540[work->xA](work);
@@ -519,9 +746,76 @@ void func_80102FDC(WORK *w) {
     w->xA++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103010);
+extern u8 D_8011455C[], D_8011456C[];
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010317C);
+/* Picks a patrolling actor's next move at random: walk on, stand, or look behind.
+ * D_8011456C holds sixteen delays for each. */
+void func_80103010(NpcActor *actor) {
+    NpcPatrolState *state = &actor->state.patrol;
+    u8 *delays = D_8011456C;
+
+    switch (D_8011455C[rand() & 0xF]) {
+    case 0:
+        if (state->lane == 0) {
+            actor->phase += 1;
+        } else {
+            actor->phase += 2;
+        }
+        if (actor->options & 8) {
+            actor->speed = func_80104C50(actor, 2);
+            actor->action = 2;
+        } else {
+            actor->speed = func_80104C50(actor, 1);
+            actor->action = func_80104C10(actor->kind);
+        }
+        delays = D_8011456C;
+        break;
+    case 1:
+        actor->action = func_80104C00(actor->kind);
+        delays += 0x10;
+        actor->phase += 3;
+        break;
+    case 2:
+        actor->action = func_80104C10(actor->kind);
+        delays += 0x20;
+        state->laneAngle = (actor->rot.y + 0x800) & 0xFFF;
+        actor->phase += 4;
+        break;
+    }
+    state->timer = delays[rand() & 0xF];
+}
+
+/* Walks one step of a patrol. The position is reset at either end of the line so
+ * that errors do not build up. */
+void func_8010317C(NpcActor *actor) {
+    NpcPatrolState *state = &actor->state.patrol;
+
+    if (state->reversed == 0 && state->returning == 0 && state->stepsLeft == state->limit) {
+        actor->rot.y = state->homeAngle;
+        actor->pos = state->home;
+        actor->fixed.x = actor->pos.x << 16;
+        actor->fixed.y = actor->pos.y << 16;
+        actor->fixed.z = actor->pos.z << 16;
+    } else if (state->reversed != 0 && state->returning == 0 && state->stepsLeft == 1) {
+        actor->rot.y = (state->homeAngle + 0x800) & 0xFFF;
+        actor->pos = state->home;
+        actor->fixed.x = actor->pos.x << 16;
+        actor->fixed.y = actor->pos.y << 16;
+        actor->fixed.z = actor->pos.z << 16;
+    }
+    func_8002FEA4(actor, actor->speed, 0, 0);
+    if (--state->stepsLeft == 0) {
+        actor->targetAngle = (actor->rot.y + 0x800) & 0xFFF;
+        state->lane = 1 - state->lane;
+        actor->phase = 1;
+    } else if (--state->timer == 0) {
+        actor->phase = 1;
+    } else if ((u8)func_80104CA0((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+        actor->action = func_80104C00(actor->kind);
+        state->timer = 60;
+        actor->phase = 6;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103350);
 
@@ -551,11 +845,123 @@ void func_801035DC(WORK *work) {
     D_8011459C[work->xA](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103618);
+/* Sets the walking speed and reads the route limits from the parameters. */
+void func_80103618(StageNpc *npc) {
+    npc->speedX = func_80104C50(npc, 1);
+    npc->speedY = 0;
+    npc->speedZ = 0;
+    npc->x35C = npc->param0 * 16;
+    npc->x35E = npc->param1 * 16;
+    npc->step++;
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103674);
+extern u8 D_801145B8[], D_801145C8[], D_801145D8[], D_801145E8[], D_801145F8[];
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010389C);
+/* Picks the next thing a wandering actor does (walk on, stand, run home or turn)
+ * from random tables, and how long it lasts. */
+void func_80103674(NpcActor *actor) {
+    NpcWanderState *state = &actor->state.wander;
+    u8 *choices;
+    u8 *runChances;
+    u8 *delays;
+    u8 choice;
+    u16 x;
+    u16 z;
+
+    if (actor->kind == 0x2A) {
+        choices = D_801145C8;
+        runChances = D_801145E8;
+        delays = D_801145F8;
+    } else {
+        choices = D_801145B8;
+        runChances = D_801145D8;
+        delays = D_801145F8;
+    }
+    choice = choices[rand() & 0xF];
+    switch (choice) {
+    case 0:
+        if ((actor->options & 8) || runChances[rand() & 0xF]) {
+            actor->action = 2;
+            actor->speed = func_80104C50(actor, 2);
+        } else {
+            actor->action = func_80104C10(actor->kind);
+            actor->speed = func_80104C50(actor, 1);
+        }
+        break;
+    case 1:
+        actor->action = func_80104C00(actor->kind);
+        break;
+    case 2:
+        x = actor->pos.x - state->home.x + (state->width >> 1);
+        z = actor->pos.z - state->home.z + (state->depth >> 1);
+        if (x < state->width && z < state->depth) {
+            actor->speed = func_80104C50(actor, 1);
+            actor->action = 2;
+        } else {
+            choice = 0xFF;
+        }
+        break;
+    default:
+        actor->targetAngle = rand() & 0xFFF;
+        actor->action = func_80104C10(actor->kind);
+        state->nextPhase = 1;
+        break;
+    }
+    state->timer = delays[rand() & 0xF];
+    if (choice != 0xFF) {
+        actor->phase += choice + 1;
+    }
+}
+
+/* Walks a wandering actor forward and turns it round at the edge of its area.
+ * It stops when the player is in the way. */
+void func_8010389C(NpcActor *actor) {
+    NpcWanderState *state = &actor->state.wander;
+
+    if ((u8)func_80104CA0((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+        if (actor->kind == 0x2A) {
+            state->savedPhase = actor->phase;
+            state->savedAction = actor->action;
+            actor->phase = 6;
+        } else {
+            actor->phase = 1;
+        }
+        return;
+    }
+    func_8002FEA4(actor, actor->speed, 0, 0);
+    if (actor->pos.x > state->home.x + state->width) {
+        actor->pos.x = state->home.x + state->width;
+        actor->phase = 5;
+        state->nextPhase = 2;
+        actor->targetAngle = 0x1000 - actor->rot.y;
+        state->timer += 10;
+    } else if (actor->pos.x < state->home.x - state->width) {
+        actor->pos.x = state->home.x - state->width;
+        actor->phase = 5;
+        state->nextPhase = 2;
+        actor->targetAngle = 0x1000 - actor->rot.y;
+        state->timer += 10;
+    }
+    if (actor->pos.z > state->home.z + state->depth) {
+        actor->pos.z = state->home.z + state->depth;
+        actor->phase = 5;
+        actor->targetAngle = (0x800 - actor->rot.y) & 0xFFF;
+        state->nextPhase = 2;
+        state->timer += 10;
+    } else if (actor->pos.z < state->home.z - state->depth) {
+        actor->pos.z = state->home.z - state->depth;
+        actor->phase = 5;
+        actor->targetAngle = (0x800 - actor->rot.y) & 0xFFF;
+        state->nextPhase = 2;
+        state->timer += 10;
+    }
+    actor->fixed.x = actor->pos.x << 16;
+    actor->fixed.y = actor->pos.y << 16;
+    actor->fixed.z = actor->pos.z << 16;
+    if (--state->timer == 0) {
+        actor->phase = 1;
+    }
+}
 
 void func_80103A3C(WORK *p) {
     if (--p->x350 == 0) {
@@ -574,13 +980,31 @@ void func_80103B0C(WORK *w) {
     w->angle = (w->angle + turn) & 0xFFF;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103B70);
+/* Prepares a half turn, after which step 1 follows. */
+void func_80103B70(StageNpc *npc) {
+    npc->targetAngle = (npc->angle + 0x800) & 0xFFF;
+    npc->action = func_80104C10(npc->kind);
+    npc->x366 = 1;
+    npc->step = 5;
+}
 
 void func_80103BC0(ACTOR_WORK *work) {
     D_80114608[work->x34B](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103BFC);
+/* Starts a conversation: remembers the pose to return to and sets the turn rate
+ * to an eighth of the angle to the player. */
+void func_80103BFC(NpcActor *actor) {
+    NpcTalkState *state = &actor->state.talk;
+    NpcPlayer *player = (NpcPlayer *)&Player_work;
+
+    state->step++;
+    state->savedAngle = actor->rot.y;
+    state->savedAction = actor->action;
+    actor->action = func_80104C00(actor->kind);
+    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+    func_80063BC8(&actor->pos, 0, 0, actor->voice);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103CE8);
 
@@ -588,33 +1012,145 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103E60);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103EE4);
+u8 func_80103E60(NpcActor *actor);
+
+/* Turns back to the angle held before the conversation, then resumes the old
+ * action and routine. */
+void func_80103EE4(NpcActor *actor) {
+    NpcTalkState *state = &actor->state.talk;
+    s16 turn = func_80031D5C(state->savedAngle, actor->rot.y, state->turnRate);
+
+    if (turn == 0 || (actor->options & 0x80) || func_80103E60(actor)) {
+        actor->action = state->savedAction;
+        state->flags |= 2;
+        actor->step = actor->options & 7;
+    } else {
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+    }
+}
 
 void func_80103FA8(ACTOR_WORK *work) {
     D_80114618[work->x34B](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80103FE4);
+/* Starts a conversation: remembers the pose to return to and sets the turn rate
+ * to an eighth of the angle to the player. */
+void func_80103FE4(NpcActor *actor) {
+    NpcTalkState *state = &actor->state.talk;
+    NpcPlayer *player = (NpcPlayer *)&Player_work;
+
+    state->step++;
+    state->savedAngle = actor->rot.y;
+    state->savedAction = actor->action;
+    actor->action = func_80104C00(actor->kind);
+    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+    func_80063BC8(&actor->pos, 0, 0, actor->voice);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801040D0);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801041A4);
+/* Turns back to the angle held before the conversation, then resumes the old
+ * action and routine. */
+void func_801041A4(NpcActor *actor) {
+    NpcTalkState *state = &actor->state.talk;
+    s16 turn = func_80031D5C(state->savedAngle, actor->rot.y, state->turnRate);
+
+    if (turn == 0 || (actor->options & 0x80) || func_80103E60(actor)) {
+        actor->action = state->savedAction;
+        state->flags |= 2;
+        actor->step = actor->options & 7;
+    } else {
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+    }
+}
 
 void func_80104268(ACTOR_WORK *work) {
     D_80114624[work->x34B](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801042A4);
+/* Starts a conversation. If the player is not in front, the actor takes a turning
+ * step first and uses its second voice line. */
+void func_801042A4(NpcActor *actor) {
+    NpcTalkState *state = &actor->state.talk;
+    NpcPlayer *player = (NpcPlayer *)&Player_work;
+    u8 voice;
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801043F8);
+    state->savedAngle = actor->rot.y;
+    state->savedAction = actor->action;
+    if ((u8)func_80104CA0((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
+        actor->action = func_80104C00(actor->kind);
+        state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+        state->step++;
+        voice = actor->voice;
+    } else {
+        /* This keeps the result of the comparison, not the turn itself. */
+        if ((state->turnRate = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x20) > 0)) {
+            actor->action = 3;
+        } else {
+            actor->action = 4;
+        }
+        state->step = 4;
+        voice = actor->voice + 1;
+    }
+    func_80063BC8(&actor->pos, 0, 0, voice);
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80104448);
+/* Once D_800987B0 clears, picks the closing action and advances the talk. */
+void func_801043F8(StageNpc *npc) {
+    NpcTalk *talk = &npc->talk;
+
+    if (D_800987B0[0] == 0) {
+        talk->flags &= ~4;
+        if (talk->turnRate != 0) {
+            npc->action = 5;
+        } else {
+            npc->action = 6;
+        }
+        talk->step++;
+    }
+}
+
+/* When the animation ends, leaves the talk and enters the next routine. */
+void func_80104448(StageNpc *npc) {
+    if (npc->animState < 0) {
+        npc->action = func_80104C00(npc->kind);
+        npc->action = npc->talk.arrivalAction;
+        npc->talk.flags |= 2;
+        npc->routine = npc->nextRoutine & 7;
+    }
+}
 
 void func_801044AC(ACTOR_WORK *work) {
     D_8011463C[work->x34B](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801044E8);
+extern s32 D_800A396C;
+s32 func_80031198(ActorVector *, ActorVector *);
+void func_80039FAC(ActorFixed *, s32, s32, s32);
+
+/* Starts a conversation with the player held still and the camera aimed at the
+ * speaker. */
+void func_801044E8(NpcActor *actor) {
+    NpcTalkState *state = &actor->state.talk;
+    NpcPlayer *player = (NpcPlayer *)&Player_work;
+    ActorFixed target;
+    ActorVector pos;
+
+    state->savedAngle = actor->rot.y;
+    state->savedAction = actor->action;
+    player->flags &= ~2;
+    /* Going through `player` here would change the code. */
+    ((NpcPlayer *)&Player_work)->routine = 0x10;
+    ((NpcPlayer *)&Player_work)->step = 0;
+    pos = actor->pos;
+    target.x = actor->pos.x;
+    target.y = actor->pos.y - 0x30;
+    target.z = actor->pos.z;
+    func_80039FAC(&target, 0x100, func_80031198(&pos, &player->pos), D_800A396C + 0x6C);
+    actor->action = func_80104C00(actor->kind);
+    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+    state->step++;
+}
 
 void func_80104648(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
@@ -720,14 +1256,25 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80105360);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801053EC);
+extern void (*D_8011467C[])(UpdateActor *);
+
+/* Save the previous pose, run the handler for this kind of actor and draw its shadow. */
+void func_801053EC(UpdateActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    D_8011467C[actor->pad3[0]](actor);
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 12, 0x200, 0);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801054B8);
 
 void func_801054B8(UpdateActor *);
 void func_80105CA4(UpdateActor *, s32);
 void func_80105C84(UpdateActor *, s32);
-u8 func_80105E70(UpdateActor *, u32 *);
+u8 func_80105E70(FlyingActor *actor, u32 *height);
 void func_80105B34(UpdateActor *, u32);
 void func_80105BBC(UpdateActor *);
 void func_80105DFC(ENEMY_WORK *work, s32 enable);
@@ -752,7 +1299,29 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80105CA4);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80105CCC);
+extern NpcActor *D_800B5334;
+extern s32 D_800A396C;
+extern ActorFixed D_80114A94;
+
+/* If this is the actor the player is talking to, holds the player still, aims the
+ * camera at the actor's head and returns 1. */
+s32 func_80105CCC(UpdateActor *update) {
+    NpcActor *actor = (NpcActor *)update;
+    NpcPlayer *player = (NpcPlayer *)&Player_work;
+
+    if (D_800B5334 == actor) {
+        actor->targetAngle = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+        player->flags &= ~2;
+        player->xBD |= 0x40;
+        player->x184 = 0;
+        D_80114A94.x = actor->head.x;
+        D_80114A94.y = actor->head.y - 0x20;
+        D_80114A94.z = actor->head.z;
+        func_80039FAC(&D_80114A94, 0x100, func_80031198(&player->pos, &actor->pos) + 0x800, D_800A396C);
+        return 1;
+    }
+    return 0;
+}
 
 void func_80105DFC(ENEMY_WORK *work, s32 enable) {
     if (enable) {
@@ -768,7 +1337,19 @@ void func_80105DFC(ENEMY_WORK *work, s32 enable) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80105E70);
+s32 func_80048DAC(s16 *position);
+
+/* Moves the actor and reports its height through `height`. Returns 1 when the
+ * new position is outside the map and the actor was removed. */
+u8 func_80105E70(FlyingActor *actor, u32 *height) {
+    func_8002FEA4(actor, actor->speedX, actor->speedY, 0);
+    if (func_80048DAC(&actor->x)) {
+        ((void (*)(void *))func_80031824)(actor);
+        return 1;
+    }
+    *height = func_8004B414(actor);
+    return 0;
+}
 
 void func_80105EE0(ENEMY_WORK *work) {
     work->unk46 += 4;
@@ -784,7 +1365,19 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80105FE0);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80106074);
+/* Removes the actor when it falls too far below the ground. Otherwise applies
+ * gravity, moves it and updates its animation unless the move removed it. */
+void func_80106074(FlyingActor *actor) {
+    u32 height = (s16)func_80048E6C((u8 *)actor) - 2000;
+
+    if (actor->y < height) {
+        ((void (*)(void *))func_80031824)(actor);
+    }
+    actor->speedY -= 0x10;
+    if (!func_80105E70(actor, &height)) {
+        func_80032488(actor);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801060EC);
 
@@ -862,11 +1455,38 @@ void func_801084A8(WORK *work, s16 want, s16 cur) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801084EC);
+extern void (*D_801146E8[])(AnimActor *);
+
+/* Saves the previous pose, runs the current routine, then draws the shadow and
+ * steps the animation. The first call only counts itself and does not animate. */
+void func_801084EC(AnimActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    D_801146E8[actor->routine](actor);
+    if (actor->flags & 2) {
+        func_8002C8CC((UpdateActor *)actor, 0xC, 0x200, 0);
+    }
+    if (actor->xB != 0) {
+        func_80032488((UpdateActor *)actor);
+    } else {
+        actor->xB++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801085DC);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801086DC);
+void func_80108834(SpinningActor *actor);
+
+/* Spins the actor. When the timer runs out, switches to routine 3. */
+void func_801086DC(SpinningActor *actor) {
+    actor->angle = (actor->angle + actor->turnRate) & 0xFFF;
+    if (--actor->timer == 0) {
+        actor->routine = 3;
+        actor->step = 0;
+    }
+    func_80108834(actor);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80108734);
 

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stage_actor_update.h"
+#include "stage_spawn_actor.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -36,7 +37,62 @@ void func_80107B84(u8 *work) {
     D_80116E28[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104FF4", func_80107BC0);
+extern u8 D_80116E1C[];
+void func_8002F9C4(s32, s32);
+void func_80107D80(UpdateActor *);
+
+/* Sets up a new townsperson: settings for its kind, home position and angle,
+ * activity range and first routine, then runs one update. */
+void func_80107BC0(SpawnActor *actor) {
+    SpawnState *state = &actor->state;
+
+    actor->flags |= 2;
+    if (actor->param) {
+        func_8002F9C4((s32)actor, (s32)&actor->param);
+    } else {
+        func_8002F9C4((s32)actor, 0);
+    }
+    if (actor->kind == 0x26) {
+        actor->x158 = 0x01D701D7;
+        actor->x15C.word = 0x1D7;
+    } else if (actor->kind == 0x24 || actor->kind == 0x30 ||
+               actor->kind == 0x42 || actor->kind == 0x53 ||
+               actor->kind == 0x5C || actor->kind == 0x44) {
+        actor->x158 = 0x021A021A;
+        actor->x15C.word = 0x21A;
+    } else if (actor->kind == 0x5E) {
+        actor->x158 = 0x020001C0;
+        actor->x15C.word = 0x180;
+    } else {
+        actor->x158 = 0x02000200;
+        actor->x15C.word = 0x200;
+    }
+    actor->x15C.halves.high = 0x4210;
+    state->mode = 2;
+    state->timer = 0;
+    if (actor->options & 0x10) {
+        state->range = 10000;
+    } else {
+        state->range = 5000;
+    }
+    state->home = actor->pos;
+    state->homeAngle = actor->angle;
+    actor->table = D_80116E1C;
+    actor->speed = 0;
+    actor->x58 = 0;
+    actor->x44 = 0;
+    actor->x48 = 0;
+    actor->x6E = 0;
+    actor->xB0 = 0;
+    actor->xB2 = 0;
+    actor->x78 = 0;
+    actor->routine = 1;
+    actor->xA = 0;
+    actor->xB = 0;
+    actor->step = actor->options & 7;
+    func_800322A8(actor, 0, 0);
+    func_80107D80((UpdateActor *)actor);
+}
 
 extern ActorParams D_801168CC[];
 s32 func_8010A4EC(struct ACTOR_WORK *, s16, s32);

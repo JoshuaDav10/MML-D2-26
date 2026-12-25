@@ -1,4 +1,6 @@
 #include "common.h"
+#include "stage_sequence_work.h"
+#include "stage_palette_anim.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -23,9 +25,50 @@ void func_801133B4(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801133F0);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_8011348C);
+
+s32 func_801136E8(PaletteAnim *anim);
+void func_801134F4(SequenceWork *work);
+void Close_EVE_WORK(void *work);
+
+/* Advances the timer. When the delay has passed and func_801136E8 reports the
+ * end, closes the work. The per-frame update runs either way. */
+void func_8011348C(SequenceWork *work) {
+    work->timer++;
+    if (work->timer > work->delay && func_801136E8(work)) {
+        Close_EVE_WORK(work);
+    }
+    func_801134F4(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801134F4);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801136E8);
+
+extern u16 D_800AD168[];
+
+/* Advance a palette animation to its next step. Returns -1 once it has ended. */
+s32 func_801136E8(PaletteAnim *anim) {
+    PaletteStep *step = anim->step;
+    s8 next;
+
+    anim->from = anim->to;
+    next = step->next;
+    if (next < 0) {
+        if (next == -1) {
+            if (anim->duration == anim->timer) {
+                return -1;
+            }
+        } else {
+            anim->step = &anim->steps[next & 0x7F];
+        }
+    } else {
+        anim->step++;
+    }
+    step = anim->step;
+    anim->duration = step->duration;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    return 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_8011379C);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801137E4);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113894);

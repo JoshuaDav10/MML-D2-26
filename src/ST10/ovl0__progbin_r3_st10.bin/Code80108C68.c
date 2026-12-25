@@ -1,5 +1,10 @@
 #include "common.h"
 #include "stage_effect_init.h"
+#include "stage_hazard.h"
+#include "stage_actor_update.h"
+#include "stage_falling_part.h"
+#include "stage_treasure_event.h"
+#include "stage_talk_update.h"
 
 /* Split from Code801002EC.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
@@ -178,11 +183,86 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010A664);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010A700);
+extern u8 D_801148A8[], D_801148B4[];
+s32 func_80049C24(void *);
+void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+
+/* Choose the look, size, strength and lifetime of a hazard from its options. */
+void func_8010A700(Hazard *hazard) {
+    hazard->flags |= 0x22;
+    hazard->spin = 0;
+    if (!(hazard->options & 1)) {
+        hazard->u = 0x40;
+        hazard->v = 0x80;
+        if (!(hazard->options & 0x10)) {
+            hazard->color = 0x2C808080;
+        } else {
+            hazard->color = 0x2C6060C0;
+        }
+        hazard->texture = 0x3D08000E;
+    } else {
+        if (!(hazard->options & 8)) {
+            hazard->u = D_801148A8[0];
+            hazard->v = D_801148A8[1];
+        } else {
+            hazard->u = D_801148B4[0];
+            hazard->v = D_801148B4[1];
+        }
+        hazard->color = 0x2C808080;
+        hazard->texture = 0x3D48000E;
+    }
+    hazard->drawX = hazard->pos.x;
+    hazard->drawY = hazard->pos.y;
+    hazard->drawZ = hazard->pos.z;
+    if (!(hazard->options & 2)) {
+        hazard->radius = 0x20;
+        if (!(hazard->options & 0x10)) {
+            hazard->power = 4;
+        } else {
+            hazard->power = 0x20;
+        }
+    } else {
+        hazard->radius = 0x10;
+        hazard->power = 8;
+    }
+    if (hazard->options & 0x20) {
+        hazard->lifetime = 75;
+    } else {
+        hazard->lifetime = 240;
+    }
+    hazard->x10 = 0;
+    hazard->x78 = 0;
+    hazard->hit = 0;
+    func_800341BC(&hazard->pos, hazard->radius, 0, 0xA000, hazard->x1, &hazard->hit,
+                  hazard->power | 0x8000000, 0, 0x80);
+    if (func_80049C24(hazard)) {
+        hazard->routine = 2;
+    } else {
+        hazard->routine++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010A8C4);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010AB2C);
+EFFECT_REQ *func_80031618(void);
+void func_800318D8(void *work);
+void func_8010AB98(WORK *work, EFFECT_REQ *spawned);
+void func_8010ABD8(WORK *work, EFFECT_REQ *spawned);
+
+/* Spawns one object, set up by the kind in the low bit of 0x0F, then closes. */
+void func_8010AB2C(u8 *work) {
+    EFFECT_REQ *spawned = func_80031618();
+
+    if (spawned != 0) {
+        if (work[0xF] & 1) {
+            func_8010AB98((WORK *)work, spawned);
+        } else {
+            func_8010ABD8((WORK *)work, spawned);
+        }
+    }
+    work[0] = 0;
+    func_800318D8(work);
+}
 
 void func_8010AB98(WORK *work, EFFECT_REQ *req) {
     req->x0 = 7;
@@ -296,7 +376,72 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D384);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D410);
+extern s16 D_8011497C[];
+void func_8002F9C4(s32, s32);
+void func_80031A4C(void *);
+void func_8007BAC8(s32, void *);
+void func_8007BE08(s32, void *);
+void RotMatrixY(s32, void *);
+void func_8010D690(FallingPart *);
+
+/* Drop a part from above. While it falls it wobbles, and when it lands it
+ * hands control back to its owner and goes away. */
+void func_8010D410(FallingPart *part) {
+    FallingPart *owner = part->owner;
+    s16 landingY;
+
+    switch (part->step) {
+    case 0:
+        part->fallSpeed = 0x200000;
+        part->step = 1;
+        part->height.fixed = part->y << 16;
+        /* fallthrough */
+    case 1:
+        if ((owner->xC & 0xFFFF00) == 0x100100) {
+            func_8010D690(owner);
+        }
+        part->step++;
+        /* fallthrough */
+    case 2:
+        landingY = owner->y - 0x50;
+        part->height.fixed -= part->fallSpeed;
+        part->fallSpeed -= 0x40000;
+        part->y = part->height.part.high;
+        if (landingY < part->y) {
+            owner->x3 = 0;
+            owner->routine = 1;
+            owner->step = 0;
+            owner->height.fixed = 0;
+            owner->fallSpeed = 0;
+            func_8002F9C4(owner, &owner->x3);
+            owner->matrix[0] = 0x1000;
+            owner->matrix[1] = 0;
+            owner->matrix[2] = 0x1000;
+            owner->matrix[3] = 0;
+            owner->matrix[4] = 0x1000;
+            owner->matrix[5] = 0;
+            owner->matrix[6] = 0;
+            owner->matrix[7] = 0;
+            func_8007BAC8(0, owner->matrix);
+            RotMatrixY(owner->count << 6, owner->matrix);
+            func_8007BE08(0, owner->matrix);
+            func_80031A4C(part);
+        } else {
+            part->matrix[0] = 0x1000;
+            part->matrix[1] = 0;
+            part->matrix[2] = 0x1000;
+            part->matrix[3] = 0;
+            part->matrix[4] = 0x1000;
+            part->matrix[5] = 0;
+            part->matrix[6] = 0;
+            part->matrix[7] = 0;
+            func_8007BE08(D_8011497C[owner->count & 7], part->matrix);
+            RotMatrixY(((s8 *)part)[0xF] << 6, part->matrix);
+            owner->count++;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D608);
 
@@ -308,7 +453,62 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D8BC);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D8FC);
+s32 func_80042238(void *);
+void func_80042314(void *);
+s32 func_80063BC8(void *, s32, s32, s32);
+void func_8005C150(s32, s32, s32, s32);
+void Sce_flag_on(s32);
+s32 func_8010DB64(TreasureEvent *);
+
+/* Hold the player, hand over what the object contains (or say that it is
+ * empty) and release the player when the message closes. */
+void func_8010D8FC(TreasureEvent *event) {
+    EventPlayer *player = (EventPlayer *)&Player_work;
+    s32 zenny;
+
+    switch (event->step) {
+    case 0:
+        if (func_80042238(player)) {
+            player->routine = 3;
+            player->step = 0;
+            player->x448 = 0x30;
+            player->xC = 0;
+            event->step++;
+        }
+        break;
+    case 1:
+        if ((u8)func_8010DB64(event)) {
+            if (event->contents == 0) {
+                func_80063BC8(&event->pos, 2, 0, event->amount);
+            } else if (event->contents != 1) {
+                if (event->contents & 0x80) {
+                    /* The original scales the amount by ten and straight back. */
+                    zenny = (((event->contents & 0x7F) << 8) | (u8)event->amount) * 10;
+                    func_8005C150(1, 1, zenny / 10, 0);
+                    Sce_flag_on(event->flag + 0x400);
+                } else if (event->amount != -1) {
+                    func_8005C150(1, 0, (u8)event->amount, 0);
+                    Sce_flag_on(event->flag + 0x400);
+                } else {
+                    func_8005C150(1, 2, 0, 0);
+                }
+            }
+        } else {
+            func_8005C150(1, 2, 0, 0);
+        }
+        event->step++;
+        break;
+    case 2:
+        if (!(*(u32 *)Moji_flag & 0x8000000)) {
+            func_80042314(player);
+            player->x184 = 0;
+            player->flags |= 2;
+            event->routine = 1;
+            event->step = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010DAE8);
 
@@ -350,10 +550,40 @@ void func_8010EB64(StageEffect *effect) {
     initStageEffect(effect);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010EDF4);
+void func_80031988(void *work);
+
+/* Fades and grows the effect until its counter runs out, then closes it. */
+void func_8010EDF4(StageEffect *effect) {
+    if (--effect->xA.bytes.high == 0) {
+        func_80031988(effect);
+    } else {
+        effect->color += 0xFFDFDFE0;
+        effect->x24 += 8;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010EE58);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010EF3C);
+/* Shrinks and fades the effect, and closes it once its size reaches zero. */
+void func_8010EF3C(StageEffect *effect) {
+    s16 size = effect->x24;
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010EF90);
+    if (size <= 0) {
+        func_80031988(effect);
+    } else {
+        effect->x24 = size - 8;
+        effect->color -= effect->x26;
+    }
+}
+
+/* Fades and resizes the effect until its counter runs out, then closes it. */
+void func_8010EF90(StageEffect *effect) {
+    if (effect->x9 == 0) {
+        func_80031988(effect);
+    } else {
+        effect->color += 0xFFF5F5F6;
+        effect->x24 += effect->variant;
+        effect->x9--;
+    }
+}
+

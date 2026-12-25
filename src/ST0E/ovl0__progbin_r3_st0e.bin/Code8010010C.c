@@ -1,4 +1,7 @@
 #include "common.h"
+#include "stage_channel_pair.h"
+#include "stage_wide_face_anim.h"
+#include "stage_actor_update.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -23,7 +26,23 @@ extern void (*D_80110C58[])(u8 *);
 extern void (*D_80110C60[])(u8 *);
 extern void (*D_80110C6C[])(u8 *);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010010C);
+extern u8 D_8010F508[];
+extern u8 D_8010F608[];
+extern u8 D_8010F624[];
+extern u8 D_8010F6E4[];
+extern u8 D_8010F748[];
+extern u8 D_8010F7D0[];
+
+/* Points the scene system's scratchpad slots at this stage's tables. */
+void func_8010010C(void) {
+    *(u8 **)0x1F800058 = D_8010F508;
+    *(u8 **)0x1F80005C = D_8010F608;
+    *(u8 **)0x1F800060 = D_8010F624;
+    *(u8 **)0x1F800064 = D_8010F6E4;
+    *(u8 **)0x1F800068 = D_8010F748;
+    *(u8 **)0x1F80006C = D_8010F7D0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80100174);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010030C);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010031C);
@@ -52,9 +71,73 @@ INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80100E00);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80100EE8);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80100F50);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80101090);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_801010D8);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80101224);
+
+extern s32 D_8011024C[];
+extern s32 D_80110270[];
+
+/* Resets both channels and selects their scripts by index. */
+void func_80101090(s32 unused, ChannelPair *channels, s32 index) {
+    channels->first.timer = 0;
+    channels->first.step = 0;
+    channels->second.timer = 0;
+    channels->second.step = 0;
+    channels->second.current = -1;
+    channels->first.current = -1;
+    channels->firstScript = D_8011024C[index];
+    channels->secondScript = D_80110270[index];
+}
+
+s32 func_8002D404(s32, s32, s32, s32);
+void func_8002D320(void *, s32, s32);
+
+/* Advance both frame lists of a face and load the texture of each one that changed. */
+void func_801010D8(u8 *actor, WideFaceAnim *face) {
+    s16 next;
+
+    next = face->frames[0][face->track[0].index + 1];
+    if (next != 0x3FFF) {
+        if (next == 0x7FFF) {
+            face->track[0].index = 0;
+        } else {
+            face->track[0].index++;
+        }
+    }
+    face->track[0].frame = face->frames[0][face->track[0].index];
+    if (face->track[0].frame != face->track[0].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x110010,
+                      func_8002D404(face->track[0].frame, 0x2A, 0x33, 6));
+    }
+    face->track[0].prevFrame = face->track[0].frame;
+
+    next = face->frames[1][face->track[1].index + 1];
+    if (next != 0x3FFF) {
+        if (next == 0x7FFF) {
+            face->track[1].index = 0;
+        } else {
+            face->track[1].index++;
+        }
+    }
+    face->track[1].frame = face->frames[1][face->track[1].index];
+    if (face->track[1].frame != face->track[1].prevFrame) {
+        func_8002D320(*(void **)(actor + 0x88), 0x130012,
+                      func_8002D404(face->track[1].frame, 0x2A, 0x33, 6));
+    }
+    face->track[1].prevFrame = face->track[1].frame;
+}
+
+extern void (*D_80110294[])(UpdateActor *);
+
+/* Save the previous pose, run the handler for this kind of actor and draw its shadow. */
+void func_80101224(UpdateActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    D_80110294[actor->pad3[0]](actor);
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 12, 0x200, 0);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_801012F0);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010148C);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_801018C4);
@@ -165,7 +248,19 @@ INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106380);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010645C);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106568);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_801065F0);
+
+void func_80106630(u8 *work);
+void func_8010666C(u8 *work);
+
+/* Runs the setup step first and the update step afterwards. */
+void func_801065F0(u8 *work) {
+    if (work[0xA] == 0) {
+        func_80106630(work);
+    } else {
+        func_8010666C(work);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106630);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010666C);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106738);
@@ -173,10 +268,34 @@ INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_801067E8);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106898);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106940);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_801069C8);
+
+void func_80106A08(u8 *work);
+void func_80106A7C(u8 *work);
+
+/* Runs the setup step first and the update step afterwards. */
+void func_801069C8(u8 *work) {
+    if (work[0xA] == 0) {
+        func_80106A08(work);
+    } else {
+        func_80106A7C(work);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106A08);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106A7C);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106BA4);
+
+void func_80106BE4(u8 *work);
+void func_80106CAC(u8 *work);
+
+/* Runs the setup step first and the update step afterwards. */
+void func_80106BA4(u8 *work) {
+    if (work[0xA] == 0) {
+        func_80106BE4(work);
+    } else {
+        func_80106CAC(work);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106BE4);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106CAC);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80106D34);

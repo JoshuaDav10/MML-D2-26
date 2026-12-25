@@ -1,4 +1,9 @@
 #include "common.h"
+#include "stage_flying_actor.h"
+#include "stage_anim_actor.h"
+#include "stage_camera_actor.h"
+#include "stage_spinning_actor.h"
+#include "stage_path_actor.h"
 
 extern void (*D_80117104[])(void);
 extern void (*D_80117140[])(void);
@@ -94,7 +99,22 @@ void func_8010C37C(ENEMY_WORK *work, s32 enable) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010C3F0);
+void func_8002FEA4(FlyingActor *, s16, s16, s16);
+void func_80031824(void *actor);
+s32 func_80048DAC(s16 *position);
+s32 func_8004B414(FlyingActor *actor);
+
+/* Moves the actor and reports its height through `height`. Returns 1 when the
+ * new position is outside the map and the actor was removed. */
+u8 func_8010C3F0(FlyingActor *actor, u32 *height) {
+    func_8002FEA4(actor, actor->speedX, actor->speedY, 0);
+    if (func_80048DAC(&actor->x)) {
+        func_80031824(actor);
+        return 1;
+    }
+    *height = func_8004B414(actor);
+    return 0;
+}
 
 void func_8010C460(ENEMY_WORK *work) {
     work->unk46 += 4;
@@ -110,7 +130,22 @@ INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST0
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010C560);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010C5F4);
+void func_80032488(void *);
+s32 func_80048E6C(u8 *actor);
+
+/* Removes the actor when it falls too far below the ground. Otherwise applies
+ * gravity, moves it and updates its animation unless the move removed it. */
+void func_8010C5F4(FlyingActor *actor) {
+    u32 height = (s16)func_80048E6C((u8 *)actor) - 2000;
+
+    if (actor->y < height) {
+        func_80031824(actor);
+    }
+    actor->speedY -= 0x10;
+    if (!func_8010C3F0(actor, &height)) {
+        func_80032488(actor);
+    }
+}
 
 void func_8010C66C(u8 *o) {
     D_801170E0[o[0x8]]();
@@ -230,19 +265,90 @@ INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST0
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E014);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E0A8);
+extern void (*D_80117168[])(AnimActor *);
+void func_8002C8CC(AnimActor *, s32, s32, s32);
+
+/* Saves the previous pose, runs the current routine, then draws the shadow and
+ * steps the animation. The first call only counts itself and does not animate. */
+void func_8010E0A8(AnimActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    D_80117168[actor->routine](actor);
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0x30, 0x200, 0);
+    }
+    if (actor->phase != 0) {
+        func_80032488(actor);
+    } else {
+        actor->phase++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E198);
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E300);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E3A8);
+struct PL_WORK2;
+extern struct PL_WORK2 Player_work;
+s16 func_80031BEC(void *, void *, s16, s16);
+extern CameraActor *D_800B5334;
+extern s32 D_800A396C;
+extern CameraTarget D_8011CAE8;
+s32 func_80031198(void *, void *);
+void func_80039FAC(CameraTarget *, s32, s32, s32);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E4D8);
+/* If this is the actor the player is talking to, holds the player still, aims the
+ * camera at the actor's head and returns 1. */
+s32 func_8010E3A8(CameraActor *actor) {
+    CameraPlayer *player = (CameraPlayer *)&Player_work;
+
+    if (D_800B5334 == actor) {
+        actor->targetAngle = CAMERA_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+        player->flags &= ~2;
+        player->xBD |= 0x40;
+        player->x184 = 0;
+        D_8011CAE8.x = actor->head.x;
+        D_8011CAE8.y = actor->head.y - 0x20;
+        D_8011CAE8.z = actor->head.z;
+        func_80039FAC(&D_8011CAE8, 0x100, func_80031198(&player->pos, &actor->pos) + 0x800, D_800A396C);
+        return 1;
+    }
+    return 0;
+}
+
+extern void (*D_80117178[])(AnimActor *);
+
+/* Saves the previous pose, runs the current routine, then draws the shadow and
+ * steps the animation. The first call only counts itself and does not animate. */
+void func_8010E4D8(AnimActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    D_80117178[actor->routine](actor);
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0xC, 0x200, 0);
+    }
+    if (actor->xB != 0) {
+        func_80032488(actor);
+    } else {
+        actor->xB++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E5C8);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E6C8);
+void func_8010E820(SpinningActor *actor);
+
+/* Spins the actor. When the timer runs out, switches to routine 3. */
+void func_8010E6C8(SpinningActor *actor) {
+    actor->angle = (actor->angle + actor->turnRate) & 0xFFF;
+    if (--actor->timer == 0) {
+        actor->routine = 3;
+        actor->step = 0;
+    }
+    func_8010E820(actor);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E720);
 
@@ -313,7 +419,18 @@ void func_8010FB38(u8 *o) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010FB74);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010FCBC);
+void func_8010FB74(u8 *work);
+
+/* Kind 1 has its own update. Other kinds update until step 2 closes them. */
+void func_8010FCBC(u8 *work) {
+    if (work[0x3] == 1) {
+        func_8010FB38(work);
+    } else if (work[0x8] != 2) {
+        func_8010FB74(work);
+    } else {
+        ((void (*)(void *))func_80031988)(work);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010FD1C);
 
@@ -368,7 +485,17 @@ void func_80111050(void) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_80111070);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_801111A4);
+extern PathPoint D_80117388[];
+
+s32 func_800302E4(PathPoint *from, PathPoint *to);
+
+/* Faces the next path point and stores the length of the segment to it. */
+void func_801111A4(PathActor *actor) {
+    actor->angle = func_80031198(&actor->pos, &D_80117388[actor->pathIndex]) & 0xFFF;
+    actor->step = 1;
+    actor->remaining = actor->distance =
+        func_800302E4(&D_80117388[actor->pathIndex - 1], &D_80117388[actor->pathIndex]);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8011121C);
 
