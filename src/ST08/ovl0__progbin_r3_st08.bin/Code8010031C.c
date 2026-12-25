@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stage_actor_update.h"
+#include "stage_talk_update.h"
 
 typedef struct EVE_WORK {
     u8  pad0[0x4];
@@ -292,7 +293,14 @@ INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80106770);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010683C);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80106910);
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80106D50);
+
+void func_8010683C(UpdateActor *);
+s32 func_80107050(UpdateActor *);
+
+void func_80106D50(UpdateActor *actor) {
+    updateTalkingActor(actor, func_8010683C, func_80107050, 0x2A);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80106EB8);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80106F40);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80107008);

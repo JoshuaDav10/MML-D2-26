@@ -21,8 +21,8 @@ typedef struct {
 
 typedef struct {
     u8 flags, x1, kind;
-    u8 pad3[0x9 - 0x3];
-    u8 step;
+    u8 pad3[0x8 - 0x3];
+    u8 routine, step;
     u8 padA[0xD - 0xA];
     u8 options;
     u8 padE[0x14 - 0xE];
@@ -31,8 +31,10 @@ typedef struct {
     ActorVector prevPos;
     ActorFixed prevFixed;
     u8 pad44[0x54 - 0x44];
-    ActorVector motion, prevMotion;
-    u8 pad64[0xAC - 0x64];
+    /* rot.y is the 12-bit facing angle. */
+    ActorVector rot, prevRot;
+    s16 turnRate;
+    u8 pad66[0xAC - 0x66];
     u8 action, prevAction;
     u8 padAE[0x15E - 0xAE];
     u16 x15E;
@@ -55,7 +57,7 @@ static inline void saveActorPose(UpdateActor *actor) {
     actor->prevAction = actor->action;
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
-    actor->prevMotion = actor->motion;
+    actor->prevRot = actor->rot;
     actor->x15E = 0x4210;
 }
 

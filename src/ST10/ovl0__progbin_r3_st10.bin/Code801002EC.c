@@ -1,6 +1,6 @@
 #include "common.h"
-#include "stage_effect_init.h"
 #include "stage_actor_update.h"
+#include "stage_talk_update.h"
 
 /* ST10 ovl0 (== ST10B, sha1-verified over the whole code chunk).
  * Whole text is one C segment. The initial 42 matches were solved in
@@ -140,18 +140,6 @@ typedef struct BOSS_WORK {
     s16     targetAngle;         /* 0x34A */
     s16     wobble;              /* 0x34C odd 1..0x7F */
 } BOSS_WORK;
-typedef struct EFFECT_REQ {
-    u8      x0;                  /* 0x000 effect kind */
-    u8      pad1;
-    u8      x2;                  /* 0x002 sub-kind / flags */
-    u8      x3;                  /* 0x003 parameter */
-    u8      pad4[0x1C - 0x4];
-    s16     x1C;                 /* 0x01C X */
-    s16     x1E;                 /* 0x01E Y (-1 = use default) */
-    s16     x20;                 /* 0x020 Z */
-    u8      pad22[0x38 - 0x22];
-    PosXYZ  pos;                 /* 0x038 */
-} EFFECT_REQ;
 typedef struct SCE_TBL {
     u32  num;
     u8  *list;
@@ -187,7 +175,6 @@ typedef struct FLAG_WORK {
 
 void func_80103AB0(s32 idx);
 void func_80101B70(void);
-s32  Sce_flag_test(s32 id);
 void Sce_flag_on(s32 id);
 u8  *func_80031418(void);
 void func_8001EB98(u8 *p);
@@ -206,12 +193,6 @@ extern void (*D_80114624[])(ACTOR_WORK *);
 extern void (*D_8011463C[])(ACTOR_WORK *);
 extern void (*D_80114650[])(ACTOR_WORK *);
 extern void (*D_8011465C[])(u8 *);
-extern void (*D_8011489C[])(u8 *);
-extern void (*D_801148E8[])(u8 *);
-extern void (*D_80114920[])(u8 *);
-extern void (*D_8011494C[])(u8 *);
-extern void (*D_80114964[])(u8 *);
-extern void (*D_80114A80[])(u8 *);
 
 extern void (*D_80116F44[])(void);
 extern void (*D_80117054[])(void);
@@ -245,9 +226,7 @@ void func_80031988(void);
 extern s32  rand(void);
 extern void func_80032538(ENEMY_WORK *);
 extern void func_800334C4(ENEMY_WORK *);
-extern s32  func_80048C60(void *);
 extern s32  Sce_flag_test(s32);
-extern u8   D_800B51C4[];
 extern void *func_80049C24(void);
 extern void  func_80037BB4(BOSS_WORK *);
 extern void  func_80037738(void *, s32);
@@ -746,7 +725,12 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010558C);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801059CC);
+void func_801054B8(UpdateActor *);
+s32 func_80105CCC(UpdateActor *);
+
+void func_801059CC(UpdateActor *actor) {
+    updateTalkingActor(actor, func_801054B8, func_80105CCC, 0x2A);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80105B34);
 
@@ -893,254 +877,3 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 void func_80108C48(void) {
     func_80031824();
 }
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80108C68);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80108FC4);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80109074);
-
-void func_8010924C(BOSS_WORK *work) {
-    work->routine = 1;
-    work->step = 0;
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010925C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80109488);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801096CC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80109748);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80109800);
-
-void func_8010988C(BOSS_WORK *work, s32 enable) {
-    if (enable) {
-        work->timer++;
-        if (work->timer >= 0x3D) {
-            work->timer = 0;
-            /* Flat, left-to-right, constant in the MIDDLE (see LESSONS). */
-            work->targetAngle = (work->angle + 0x7D0 + (rand() & 0x3F)) & 0xFFF;
-            /* Must come LAST: placed first, the `li 0x14` is delay-slot-safe and
-             * gets stolen into the guarding bnez, costing a word. */
-            work->step = 0x14;
-        }
-    }
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801098FC);
-
-void func_80109A6C(u8 *work) {
-    D_8011489C[work[0x8]](work);
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80109AA8);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80109E50);
-
-void func_8010A2C8(EVE_WORK *evp) {
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A2D0);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A2F4);
-
-void func_8010A324(EVE_WORK *evp) {
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A32C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A380);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A3A0);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A3C0);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A468);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A518);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A584);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A664);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A700);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010A8C4);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010AB2C);
-
-void func_8010AB98(WORK *work, EFFECT_REQ *req) {
-    req->x0 = 7;
-    req->x2 = 0x80;
-    req->x3 = 0x42;
-    req->pos = work->pos;
-}
-
-void func_8010ABD8(WORK *work, EFFECT_REQ *req) {
-    req->x0 = 3;
-    req->x2 = 0x83;
-    req->x3 = 0;
-    /* Field order (x1C then x1E) is load-bearing even though the target STORES
-     * x1E first -- the scheduler does that swap; source order decides which
-     * register the lhu gets. See LESSONS. */
-    req->x1C = work->pos.x;
-    req->x1E = -1;
-    req->x20 = work->pos.z;
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010AC08);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010ACA4);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010AD74);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010AE98);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010AF4C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010AF9C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010B3A4);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010B51C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010B660);
-
-void func_8010B760(u8 *work) {
-    D_801148E8[work[0x8]](work);
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010B79C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010BA54);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010BAC0);
-
-void func_8010BBE8(ENEMY_WORK *work) {
-    if (func_80048C60(work->name) == func_80048C60(D_800B51C4)) {
-        if (!Sce_flag_test(0x7B1)) {
-            work->routine++;
-            work->step = 0;
-        }
-    }
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010BC54);
-
-void func_8010BD78(EVE_WORK *evp) {
-}
-
-void func_8010BD80(EVE_WORK *evp) {
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010BD88);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010BE48);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010BFA4);
-
-void func_8010C05C(u8 *work) {
-    D_80114920[work[0x9]](work);
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010C098);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010C1E8);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010C4F0);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CA70);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CABC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CB24);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CBD0);
-
-void func_8010CC10(u8 *work) {
-    D_8011494C[work[0x8]](work);
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CC4C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CCFC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CDCC);
-
-void func_8010CE48(u8 *work) {
-    D_80114964[work[0x9]](work);
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CE84);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010CF28);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D108);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D2AC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D384);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D410);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D608);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D690);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D758);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D818);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D8BC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010D8FC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010DAE8);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010DB64);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010DBD0);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010DC1C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010DECC);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010DFB8);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E248);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E264);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E2D0);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E3C8);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E504);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E628);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E768);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E890);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010E940);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EA6C);
-
-void func_8010EB28(u8 *work) {
-    D_80114A80[work[0x8]](work);
-}
-
-void func_8010EB64(StageEffect *effect) {
-    initStageEffect(effect);
-}
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EDF4);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EE58);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EF3C);
-
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010EF90);

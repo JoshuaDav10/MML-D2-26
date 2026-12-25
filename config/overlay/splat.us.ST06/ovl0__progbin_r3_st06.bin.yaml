@@ -32,6 +32,23 @@ segments:
     subalign: 4
     subsegments:
       - [0x800, rodata, r3_st06_0]
+      # Talking actor update: five-entry jump table.
+      - [0xA68, .rodata, Code801004B4]
+      - [0xA7C, rodata]
+      # Talking actor update: five-entry jump table.
+      - [0xAEC, .rodata, Code8010D2E8]
+      - [0xB00, rodata]
+      # Talking actor update: five-entry jump table.
+      - [0xBBC, .rodata, Code8010E4C4]
+      - [0xBD0, rodata]
       - [0xCB4, c, Code801004B4]
+      # Jump tables are aligned to 8 bytes from the start of each original
+      # source file. The tables on either side of this point are aligned
+      # differently, so a new file starts no later than func_8010D2E8.
+      - [0xDAE8, c, Code8010D2E8]
+      # Jump tables are aligned to 8 bytes from the start of each original
+      # source file. The tables on either side of this point are aligned
+      # differently, so a new file starts no later than func_8010E4C4.
+      - [0xECC4, c, Code8010E4C4]
       - [0x222D0, data]
   - [0x2C6D0]

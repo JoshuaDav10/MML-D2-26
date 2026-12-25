@@ -32,6 +32,9 @@ segments:
     subalign: 4
     subsegments:
       - [0x800, rodata]
+      # Talking actor update: five-entry jump table.
+      - [0x884, .rodata, Code801007A8]
+      - [0x898, rodata]
       - [0xFA8, c, Code801007A8]
       - [0xCD60, data]
   - [0x146C4]
