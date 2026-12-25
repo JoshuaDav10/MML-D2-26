@@ -273,7 +273,7 @@ def link_object(tmp, cache, row, run):
     return addr, size, (tmp / "trial.bin").read_bytes()
 
 
-def compare_trial(tmp, row, expected, origin, raw, addr, size, trial):
+def compare_trial(tmp, row, expected, origin, raw, addr, size, trial, limit=6):
     base = int(row["vram"], 16)
     start = addr - origin
     if start < 0 or start + size > len(trial):
@@ -293,7 +293,7 @@ def compare_trial(tmp, row, expected, origin, raw, addr, size, trial):
         print(
             f"DIFFERENT  {len(offsets)} instruction positions differ. Expected {len(expected)} bytes, got {size}."
         )
-        for i in offsets[:6]:
+        for i in offsets[:limit]:
             print(
                 f"  +0x{i:04x}  {left.get(i, '(missing)'):<38} -> {right.get(i, '(missing)')}"
             )
@@ -413,7 +413,10 @@ def run_trial(args, git):
             flush=True,
         )
         addr, size, trial = compile_one(tmp, cache, row, source)
-        result = compare_trial(tmp, row, expected, origin, raw, addr, size, trial)
+        limit = None if args.all else 6
+        result = compare_trial(
+            tmp, row, expected, origin, raw, addr, size, trial, limit
+        )
     print(
         f"{1000 * (time.perf_counter() - started):.0f} ms. Only ./mml verify records progress."
     )
@@ -442,6 +445,11 @@ def register(sub):
         else:
             cmd.add_argument("function", help="function name or hex address")
         if name == "try":
+            cmd.add_argument(
+                "--all",
+                action="store_true",
+                help="print every differing instruction, not the first six",
+            )
             group = cmd.add_mutually_exclusive_group()
             group.add_argument(
                 "--draft",
