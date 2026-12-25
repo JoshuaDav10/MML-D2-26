@@ -36,9 +36,9 @@ segments:
       # five CHECK_BLOCK initializers D_801006E4/E8/EC/F0/F4 (areas 01,02,05,06,09).
       # 0xEC8..0xEF8. Handed to the C file so gcc emits it; left in the asm segment it
       # would be duplicated. Boundary verified: the preceding symbol jtbl_801006B4 is
-      # referenced by EF8.s, not by any eve19 function.
+      # referenced by Code801006F8. Keep the eve19 boundary intact.
       - [0xEC8, .rodata, eve19]
-      - [0xEF8, asm]
+      - [0xEF8, c, Code801006F8]
       - [0x2C0E4, c, eve19]
       - [0x2CAEC, asm]
       - [0x2CB58, data]
