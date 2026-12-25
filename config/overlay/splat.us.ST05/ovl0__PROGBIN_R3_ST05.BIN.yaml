@@ -32,8 +32,9 @@ segments:
     subalign: 4
     subsegments:
       - [0x800, rodata]
+      # Flyer update: nine-entry jump table and four bytes of padding.
       # Talking actor update: five-entry jump table.
-      - [0xC20, .rodata, Code8010088C]
+      - [0xBF8, .rodata, Code8010088C]
       - [0xC34, rodata]
       - [0x108C, c, Code8010088C]
       - [0x2E0C4, data]

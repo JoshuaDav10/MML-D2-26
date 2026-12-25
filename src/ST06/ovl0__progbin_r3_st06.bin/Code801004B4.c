@@ -1,6 +1,7 @@
 #include "common.h"
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
+#include "stage_flyer_update.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -368,9 +369,20 @@ void func_8010C3CC(u8 *work) {
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010C408);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010C4F8);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010C5C4);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010C698);
-
 void func_8010C5C4(UpdateActor *);
+void func_8010CDB0(UpdateActor *, s32);
+void func_8010CD90(UpdateActor *, s32);
+u8 func_8010CF7C(UpdateActor *, u32 *);
+void func_8010CC40(UpdateActor *, u32);
+void func_8010CCC8(UpdateActor *);
+void func_8010CF08(UpdateActor *, u32);
+
+void func_8010C698(UpdateActor *actor) {
+    updateWanderingFlyer(actor, func_8010C5C4, func_8010CDB0, func_8010CD90,
+                         func_8010CF7C, func_8010CC40, func_8010CCC8,
+                         func_8010CF08);
+}
+
 s32 func_8010CDD8(UpdateActor *);
 
 void func_8010CAD8(UpdateActor *actor) {

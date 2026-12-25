@@ -1,6 +1,7 @@
 #include "common.h"
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
+#include "stage_flyer_update.h"
 
 extern void (*D_8010D414[])(void);
 extern void (*D_8010D444[])(void);
@@ -782,9 +783,20 @@ INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80105794);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80105868);
-
 void func_80105794(UpdateActor *);
+void func_80105F80(FLAG_WORK *p, u8 f);
+void func_80105F60(FLAG_WORK *p, u8 f);
+u8 func_8010614C(UpdateActor *, u32 *);
+void func_80105E10(UpdateActor *, u32);
+void func_80105E98(UpdateActor *);
+void func_801060D8(ENEMY_WORK *work, s32 enable);
+
+void func_80105868(UpdateActor *actor) {
+    updateWanderingFlyer(actor, func_80105794, func_80105F80, func_80105F60,
+                         func_8010614C, func_80105E10, func_80105E98,
+                         func_801060D8);
+}
+
 s32 func_80105FA8(UpdateActor *);
 
 void func_80105CA8(UpdateActor *actor) {

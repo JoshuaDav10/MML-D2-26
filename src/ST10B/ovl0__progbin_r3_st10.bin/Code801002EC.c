@@ -1,6 +1,7 @@
 #include "common.h"
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
+#include "stage_flyer_update.h"
 
 /* ST10 ovl0 (== ST10B, sha1-verified over the whole code chunk).
  * Whole text is one C segment. The initial 42 matches were solved in
@@ -723,9 +724,20 @@ INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_s
 
 INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801054B8);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_8010558C);
-
 void func_801054B8(UpdateActor *);
+void func_80105CA4(UpdateActor *, s32);
+void func_80105C84(UpdateActor *, s32);
+u8 func_80105E70(UpdateActor *, u32 *);
+void func_80105B34(UpdateActor *, u32);
+void func_80105BBC(UpdateActor *);
+void func_80105DFC(ENEMY_WORK *work, s32 enable);
+
+void func_8010558C(UpdateActor *actor) {
+    updateWanderingFlyer(actor, func_801054B8, func_80105CA4, func_80105C84,
+                         func_80105E70, func_80105B34, func_80105BBC,
+                         func_80105DFC);
+}
+
 s32 func_80105CCC(UpdateActor *);
 
 void func_801059CC(UpdateActor *actor) {

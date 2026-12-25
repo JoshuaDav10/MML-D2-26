@@ -30,11 +30,21 @@ typedef struct {
     ActorFixed fixed;
     ActorVector prevPos;
     ActorFixed prevFixed;
-    u8 pad44[0x54 - 0x44];
+    /* Speeds used by the engine's move routine. A negative rise goes up. */
+    s16 forward, rise;
+    u8 pad48[0x54 - 0x48];
     /* rot.y is the 12-bit facing angle. */
     ActorVector rot, prevRot;
-    s16 turnRate;
-    u8 pad66[0xAC - 0x66];
+    s16 turnRate, targetAngle;
+    u8 pad68[0x74 - 0x68];
+    u8 x74;
+    u8 pad75[0xA4 - 0x75];
+    /* Current animation command, see SEQ_CUR in src/rock_neo/Code800322A8.c. */
+    u8 seq0;
+    s8 seqTick;
+    u8 seq2;
+    s8 seqCode;
+    u8 padA8[0xAC - 0xA8];
     u8 action, prevAction;
     u8 padAE[0x15E - 0xAE];
     u16 x15E;

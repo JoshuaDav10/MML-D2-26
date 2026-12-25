@@ -1,6 +1,7 @@
 #include "common.h"
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
+#include "stage_flyer_update.h"
 
 typedef struct EVE_WORK {
     u8  pad0[0x4];
@@ -268,9 +269,20 @@ INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80107428);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80107634);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80107700);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801077D4);
-
 void func_80107700(UpdateActor *);
+void func_80107EEC(UpdateActor *, s32);
+void func_80107ECC(UpdateActor *, s32);
+u8 func_801080B8(UpdateActor *, u32 *);
+void func_80107D7C(UpdateActor *, u32);
+void func_80107E04(UpdateActor *);
+void func_80108044(UpdateActor *, u32);
+
+void func_801077D4(UpdateActor *actor) {
+    updateWanderingFlyer(actor, func_80107700, func_80107EEC, func_80107ECC,
+                         func_801080B8, func_80107D7C, func_80107E04,
+                         func_80108044);
+}
+
 s32 func_80107F14(UpdateActor *);
 
 void func_80107C14(UpdateActor *actor) {
