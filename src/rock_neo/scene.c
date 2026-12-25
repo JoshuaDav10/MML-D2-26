@@ -115,7 +115,8 @@ s32 func_8001D878(void) {
 s32 Cd_read_sync2();
 s32 func_80012E98(s32);
 
-void func_8001D888(void) {
+/* Callers pass either 0 or 1. This version ignores the flag. */
+void func_8001D888(s32 unused) {
     while (Cd_read_sync2()) {
         func_80012E98(1);
     }
@@ -537,12 +538,75 @@ void func_8001F20C(u8 *arg0, s32 arg1) {
     Scene_work.x9 = arg0[1];
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001F23C);
+extern u16 D_800896D4[];
+extern void (*D_80089714[])(void);
+void func_80019F94(s32);
+void func_800177CC(u32, u32);
+void Cd_read_comb(s32);
+void func_8001F740(void);
+void func_80017944(void);
+void func_8003A3B4(void);
+void func_8003AD14(void);
+
+/* The scene reset also touches eight words beyond the partial GAME_WORK
+ * declaration. Game_work occupies 0x210 bytes in the US executable. */
+typedef struct {
+    u8 pad0[0x50];
+    s8 stage;
+    u8 pad51[0x62 - 0x51];
+    u16 x62;
+    u8 x64, x65;
+    u8 pad66[0x174 - 0x66];
+    s32 x174[8];
+} SCENE_GAME_WORK;
+extern SCENE_GAME_WORK Scene_game __asm__("Game_work");
+
+s32 func_8001F23C(void) {
+    s32 stage = Game_work.stage_no;
+    s32 area = Game_work.area_no;
+    s16 **table;
+    s32 file;
+    s32 extra;
+    SCENE_GAME_WORK *g = &Scene_game;
+
+    func_8001F740();
+    file = D_800896D4[stage];
+    func_80019F94(file);
+    {
+        s16 **base = D_800893BC;
+        table = base + stage;
+    }
+    if (Game_work.x68 != (file = **table)) {
+        Game_work.x68 = file;
+        func_800177CC(0x8015C000, 0x80161FFC);
+        Cd_read_comb(file);
+        extra = (*table)[area + 1];
+        Game_work.x6A = extra;
+        if (extra >= 0) {
+            Cd_read_comb(extra);
+        }
+        func_8001D888(0);
+        func_8003A3B4();
+        func_8003AD14();
+    }
+
+    D_80089714[stage]();
+    func_8001D928(Game_work.x82 & 1);
+    g->x62++;
+    if (g->stage != 5 && g->stage != 6 && g->stage != 15) {
+        g->x65 = 1;
+        g->x64 = 1;
+    }
+    for (stage = 7; stage >= 0; stage--) {
+        g->x174[stage] = 0;
+    }
+    func_80017944();
+    return 0;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001F3C8);
 
 void func_8002FBF4(void);
-void Cd_read_comb(s32);
 
 void func_8001F580(u16 no, s32 flag, s32 flag2) {
     u16 keep = no; /* the distinct u16 copy is load-bearing: s32 keep gets
