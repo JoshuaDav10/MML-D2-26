@@ -1,6 +1,28 @@
 #include "common.h"
 
-/* Keep these stage routines in link order. */
+/* Each handler receives the original work pointer. The index byte varies
+ * with the work layout used by the corresponding table. */
+extern void (*D_8011AEE4[])(u8 *);
+extern void (*D_8011B028[])(u8 *);
+extern void (*D_8011B0AC[])(u8 *);
+extern void (*D_8011BCD4[])(u8 *);
+extern void (*D_8011BD08[])(u8 *);
+extern void (*D_8011BD1C[])(u8 *);
+extern void (*D_8011C0E0[])(u8 *);
+extern void (*D_8011C128[])(u8 *);
+extern void (*D_8011C250[])(u8 *);
+extern void (*D_8011C288[])(u8 *);
+extern void (*D_8011C290[])(u8 *);
+extern void (*D_8011C2B0[])(u8 *);
+extern void (*D_8011C588[])(u8 *);
+extern void (*D_8011C620[])(u8 *);
+extern void (*D_8011C63C[])(u8 *);
+extern void (*D_8011C648[])(u8 *);
+extern void (*D_80121230[])(u8 *);
+extern void (*D_80121A38[])(u8 *);
+extern void (*D_80121FDC[])(u8 *);
+extern void (*D_80122A7C[])(u8 *);
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010052C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010059C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100704);
@@ -10,7 +32,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100770);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100778);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100828);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010093C);
+
+void func_8010093C(u8 *work) {
+    D_8011AEE4[work[0x9]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100978);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100ACC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100BD0);
@@ -48,7 +74,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80102A44);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80102B28);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80102D3C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80102FD8);
+
+void func_80102FD8(u8 *work) {
+    D_8011B028[work[0x9]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80103014);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80103084);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80103108);
@@ -72,7 +102,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010526C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801052F8);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010532C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010534C);
+
+void func_8010534C(u8 *work) {
+    D_8011B0AC[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105388);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801054D0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105530);
@@ -151,19 +185,31 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A1B4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A364);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A3A8);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A4F4);
+
+void func_8010A4F4(u8 *work) {
+    D_8011BCD4[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A530);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A6D0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A7E4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A884);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010A9CC);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010AB3C);
+
+void func_8010AB3C(u8 *work) {
+    D_8011BD08[work[0xa]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010AB78);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010AC6C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010AE0C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010AF08);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010B094);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010B0F4);
+
+void func_8010B0F4(u8 *work) {
+    D_8011BD1C[work[0xa]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010B130);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010B190);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010B224);
@@ -226,7 +272,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010F9C8);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010FA14);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010FAA0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010FAE0);
+
+void func_8010FAE0(u8 *work) {
+    D_8011C0E0[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010FB1C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8010FEC4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011033C);
@@ -246,7 +296,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110BA0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C0C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C4C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C7C);
+
+void func_80110C7C(u8 *work) {
+    D_8011C128[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110CB8);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110DAC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110E58);
@@ -268,27 +322,46 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80112CCC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80112E44);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80112F88);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113088);
+
+void func_80113088(u8 *work) {
+    D_8011C250[work[0x3]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801130C4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113234);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011338C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113528);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801136C4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011381C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113858);
+
+void func_8011381C(u8 *work) {
+    D_8011C288[work[0x3]](work);
+}
+
+void func_80113858(u8 *work) {
+    D_8011C290[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113894);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113A70);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113A9C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113AF4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113BA4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113BE0);
+
+void func_80113BE0(u8 *work) {
+    D_8011C2B0[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113C1C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113C84);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113EC8);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80113FBC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114060);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114250);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114374);
+
+void func_80114374(u8 *work) {
+    D_8011C588[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801143B0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011444C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801144B4);
@@ -301,9 +374,17 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114B80);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114D30);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114D38);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114D94);
+
+void func_80114D94(u8 *work) {
+    D_8011C620[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114DD0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114EC4);
+
+void func_80114EC4(u8 *work) {
+    D_8011C63C[work[0x3]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114F00);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80115014);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80115034);
@@ -318,10 +399,18 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116510);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801166C8);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116900);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116930);
+
+void func_80116930(u8 *work) {
+    D_8011C648[work[0x3]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011696C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116A64);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116AC8);
+
+void func_80116AC8(u8 *work) {
+    D_80121230[work[0x4]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116B04);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116D94);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80116E28);
@@ -347,7 +436,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80117AA4);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80117B08);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80117BEC);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80117CB0);
+
+void func_80117CB0(u8 *work) {
+    D_80121A38[work[0x4]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80117CEC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80117EFC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801180B4);
@@ -369,7 +462,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80118B44);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80118B7C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80118BB4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80118C94);
+
+void func_80118C94(u8 *work) {
+    D_80121FDC[work[0x4]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80118CD0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80118EC0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80119068);
@@ -402,4 +499,7 @@ INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011A2FC);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011A44C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011A574);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011A710);
+
+void func_8011A710(u8 *work) {
+    D_80122A7C[work[0x4]](work);
+}

@@ -1,6 +1,10 @@
 #include "common.h"
 
-/* Keep these stage routines in link order. */
+/* Each handler receives the original work pointer. The index byte varies
+ * with the work layout used by the corresponding table. */
+extern void (*D_801058DC[])(u8 *);
+extern void (*D_80105BB0[])(u8 *);
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801000AC);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010011C);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010028C);
@@ -86,12 +90,20 @@ INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102DE0);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102E4C);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102ED8);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102F68);
+
+void func_80102F68(u8 *work) {
+    D_801058DC[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102FA4);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102FD8);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801031D8);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010320C);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103378);
+
+void func_80103378(u8 *work) {
+    D_80105BB0[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801033B4);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103450);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801034B8);

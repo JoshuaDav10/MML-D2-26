@@ -1,6 +1,9 @@
 #include "common.h"
 
-/* Keep these stage routines in link order. */
+/* Each handler receives the original work pointer. The index byte varies
+ * with the work layout used by the corresponding table. */
+extern void (*D_80101094[])(u8 *);
+
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100030);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100098);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801001EC);
@@ -17,7 +20,11 @@ INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801006A0);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801006A8);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010080C);
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801008C0);
+
+void func_801008C0(u8 *work) {
+    D_80101094[work[0x8]](work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801008FC);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100920);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100A70);
