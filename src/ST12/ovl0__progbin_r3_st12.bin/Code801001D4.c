@@ -1,5 +1,19 @@
 #include "common.h"
 
+typedef struct EVE_WORK {
+    u8  pad0[0x4];
+    u8  x4;       /* 0x04 - event step */
+} EVE_WORK;
+
+typedef struct SCE_TBL {
+    u32  num;
+    u8  *list;
+} SCE_TBL;
+
+void func_8001DF10(SCE_TBL *st);
+extern SCE_TBL D_80108798;
+extern SCE_TBL D_801087A0;
+
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
 extern void (*D_80108B68[])(u8 *);
@@ -19,8 +33,21 @@ INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_8010023C);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801003B8);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801003C8);
-INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80100468);
-INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801004BC);
+
+void func_80100468(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80108798);
+        evp->x4++;
+    }
+}
+
+void func_801004BC(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_801087A0);
+        evp->x4++;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80100510);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801005BC);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80100664);

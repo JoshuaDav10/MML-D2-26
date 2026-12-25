@@ -158,6 +158,10 @@ typedef struct SCE_TBL {
 
 void func_8001DF10(SCE_TBL *st);
 extern SCE_TBL D_8010CB40;
+extern SCE_TBL D_8010CB50;
+extern SCE_TBL D_8010CB58;
+extern SCE_TBL D_8010CB60;
+extern SCE_TBL D_8010CB68;
 
 /* Views of the actor struct used by the ST0C step/sweep handlers. Kept as
  * separate typedefs (rather than merged into WORK/ACTOR_WORK) because only the
@@ -194,7 +198,7 @@ typedef struct FLAG_WORK {
 } FLAG_WORK;
 
 extern SCE_TBL D_8010CB48;
-void func_8003786C(s32 id);
+void func_8003786C(u16 id);
 extern u8 D_800C1B60;
 extern s8 D_800C356C;
 extern u8 D_800C356D;
@@ -286,13 +290,37 @@ void func_801010DC(EVE_WORK *evp) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80101130);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80101184);
+void func_80101184(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8010CB50);
+        func_8003786C(0x19D);
+        evp->x4 = 0xFF;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801011D8);
+void func_801011D8(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8010CB58);
+        func_8003786C(0x19D);
+        evp->x4 = 0xFF;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_8010122C);
+void func_8010122C(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8010CB60);
+        func_8003786C(0x19D);
+        evp->x4 = 0xFF;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80101280);
+void func_80101280(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8010CB68);
+        func_8003786C(0x19D);
+        evp->x4 = 0xFF;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801012D4);
 

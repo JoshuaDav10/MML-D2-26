@@ -265,6 +265,11 @@ extern void (*D_8010D6FC[])(void);
 void func_8001DF10(SCE_TBL *st);
 extern SCE_TBL D_8010CB40;
 extern SCE_TBL D_8010CB48;
+extern SCE_TBL D_80109B8C;
+extern SCE_TBL D_80109B94;
+extern SCE_TBL D_80109B9C;
+extern SCE_TBL D_80109BA4;
+extern SCE_TBL D_80109BAC;
 void func_8003786C(s32 id);
 extern u8 D_800C1B60;
 extern s8 D_800C356C;
@@ -283,17 +288,42 @@ INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_s
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_801002D0);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80100370);
+void func_80100370(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80109B8C);
+        evp->x4++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_801003C4);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80100428);
+void func_80100428(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80109B94);
+        evp->x4++;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_8010047C);
+void func_8010047C(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80109B9C);
+        evp->x4++;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_801004D0);
+void func_801004D0(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80109BA4);
+        evp->x4++;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80100524);
+void func_80100524(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80109BAC);
+        evp->x4++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80100578);
 

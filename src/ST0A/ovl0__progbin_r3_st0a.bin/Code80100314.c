@@ -1,5 +1,21 @@
 #include "common.h"
 
+typedef struct EVE_WORK {
+    u8  pad0[0x4];
+    u8  x4;       /* 0x04 - event step */
+} EVE_WORK;
+
+typedef struct SCE_TBL {
+    u32  num;
+    u8  *list;
+} SCE_TBL;
+
+void func_8001DF10(SCE_TBL *st);
+extern SCE_TBL D_80114EC8;
+extern SCE_TBL D_80114ED0;
+extern SCE_TBL D_80114ED8;
+extern SCE_TBL D_80114EE0;
+
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
 extern void (*D_80114F50[])(u8 *);
@@ -30,10 +46,34 @@ INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006DC);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006E4);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006EC);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006F4);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100740);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_8010078C);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801007D8);
+
+void func_801006F4(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80114EC8);
+        evp->x4 = 0xFF;
+    }
+}
+
+void func_80100740(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80114ED0);
+        evp->x4 = 0xFF;
+    }
+}
+
+void func_8010078C(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80114ED8);
+        evp->x4 = 0xFF;
+    }
+}
+
+void func_801007D8(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80114EE0);
+        evp->x4 = 0xFF;
+    }
+}
 
 void func_80100824(u8 *work) {
     D_80114F50[work[0x4]](work);

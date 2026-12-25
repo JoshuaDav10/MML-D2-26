@@ -269,6 +269,14 @@ extern void (*D_8010D6FC[])(void);
 void func_8001DF10(SCE_TBL *st);
 extern SCE_TBL D_8010CB40;
 extern SCE_TBL D_8010CB48;
+extern SCE_TBL D_8011005C;
+extern SCE_TBL D_80110084;
+extern SCE_TBL D_80110054;
+extern SCE_TBL D_80110064;
+extern SCE_TBL D_8011008C;
+extern SCE_TBL D_8011006C;
+extern SCE_TBL D_80110074;
+extern SCE_TBL D_8011007C;
 void func_8003786C(s32 id);
 extern u8 D_800C1B60;
 extern s8 D_800C356C;
@@ -291,26 +299,66 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 void func_80100838(EVE_WORK *evp) {
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100840);
+void func_80100840(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8011005C);
+        evp->x4++;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100894);
+void func_80100894(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80110084);
+        evp->x4++;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801008E8);
+void func_801008E8(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80110054);
+        evp->x4++;
+    }
+}
 
 void func_8010093C(EVE_WORK *evp) {
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100944);
+void func_80100944(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80110064);
+        evp->x4 = 0xFF;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100990);
+void func_80100990(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8011008C);
+        evp->x4 = 0xFF;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_801009DC);
+void func_801009DC(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8011006C);
+        evp->x4 = 0xFF;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100A28);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100A44);
+void func_80100A44(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_80110074);
+        evp->x4 = 0xFF;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100A90);
+void func_80100A90(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8011007C);
+        evp->x4 = 0xFF;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code801002EC", func_80100ADC);
 
