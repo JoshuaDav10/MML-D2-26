@@ -1481,3 +1481,50 @@ documented with templates** in `notes/wip/agent_reports/wave_b3_family.md`.
 Useful tell for identifying a variant at a glance: when a wrapper has post-call work, it
 fills the load-delay slot after `lw $ra` and pushes `addiu $sp` into the `jr` delay slot.
 That schedule flip distinguishes the shapes without reading the whole body.
+
+## 2026-12-25 — JUMP-TABLE ALIGNMENT SHOWS WHERE ORIGINAL SOURCE FILES BEGIN
+
+Found while matching the talking-actor update that is repeated across the stage
+programs (`include/stage_talk_update.h`). The C matched on the first draft. All the
+work was getting its jump table to land in the right place.
+
+**The rule.** cc1 aligns every jump table to 8 bytes (`.align 3`) counted from the start
+of *its own file's* read-only data. The stage linker then places each file's data on a
+4-byte boundary (`subalign: 4`). So a table's address modulo 8 is a fingerprint of the
+file it came from. Two tables whose addresses differ by 4 modulo 8 came from **different
+original source files**. The July note above says every table start seen so far was
+8-aligned. That is true in the main executable and false in the stage programs.
+
+**What goes wrong.** Put two such tables in one C file and the compiler pads 4 bytes
+between them. Everything after moves by 4. The tell: the rebuilt stage program is 4
+bytes longer and the first difference is at the very start of the read-only data,
+because every code address stored there has shifted.
+
+**The fix.** Split the C file. In the stage yaml add a second `c` subsegment and give
+each file its own `.rodata` subsegment. The true boundary is somewhere between the two
+table-owning functions. Start the new file at the later one, since that is the first
+function known to be on the far side, and say so in a comment. ST06, ST0A, ST0C, ST10
+and ST11 were split this way.
+
+**Three more facts that cost time:**
+
+- One C file can own only **one unbroken piece** of read-only data. A function left as
+  INCLUDE_ASM keeps its table in the separate assembly data file. So two matched table
+  functions with an assembly function's table between them cannot share a C file either.
+- Initialized local arrays inside a `static inline` function in a header are written out
+  **where the header is read**, not where the function is used. They come before every
+  jump table in that file, and a file that includes the header without using it still
+  gets the bytes (`include/stage_effect_init.h`). Include such a header only in the file
+  that calls it.
+- `./mml try` cannot show any of this. It reuses the linker script from the last clean
+  build, so a table with no `.rodata` line of its own reports CHECK LAYOUT at best.
+  Rebuild the stage in a scratch tree or run `./mml verify --staged`.
+
+**A technique worth reusing.** A `static inline` helper that takes function pointers
+compiles to direct calls when the wrapper passes function names. One shared body can
+serve many stages that each call their own local routines.
+
+**When splitting a file by hand, check two things.** The new file must carry every
+declaration its functions use, and cc1 will not always complain when one is missing
+(see the unknown-struct-member entry above). Compare the object before and after
+rather than trusting a clean compile.
