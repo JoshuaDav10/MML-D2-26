@@ -198,6 +198,28 @@ The first example supplies a complete C file. The second checks an existing stag
 
 A fast trial recompiles **one file** against the previous clean build. Other edited C files are excluded. For a stage it checks one program inside an archive. If your change spans several files, headers or build settings, use the staged workflow below.
 
+## Map assembly blocks for stage dispatchers
+
+Run `./mml map-stages` on a verified commit to find blocks with byte-indexed
+dispatchers that are still in assembly. Add `--archive ST06` to limit the
+search. The scanner checks local archive hashes, function bytes and handler
+tables. It excludes bodies already available as stubs or credited in C.
+Archive copies are listed separately and counted once in the distinct total.
+
+Run `./mml map-stages --patch` on a clean verified tree to prepare a patch
+and a candidate CSV under `.mml/maps/`. The same archive filter works here.
+The tool checks that the patch applies and leaves the source tree alone.
+Each selected assembly block becomes one C file containing assembly placeholders
+in address order. This preserves neighboring routines and gives each one
+a place to test C. The splitter uses `func_ADDR` for raw `D_ADDR` code labels.
+Existing files, gaps, unexpected layouts or changed bytes stop patch generation.
+
+Review the printed patch, then use `git apply --index PATH_TO_MAPPING_DIFF`.
+Follow the staged preview and clean verification steps below. Expect zero
+new C bytes from mapping alone. After verification, `./mml patterns --test`
+checks the newly available candidates. Keep mapping and C replacements in
+separate commits so their effects are easy to check.
+
 ## Find and test stage dispatchers
 
 Run `./mml patterns` to list eligible stage functions that read one unsigned
@@ -379,6 +401,7 @@ All commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. R
 | `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
 | `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |
 | `./mml targets [--archive ARCHIVE] [--min-words N] [--limit N]` | Positive integers. Defaults to one word minimum and twelve rows, shortest first. |
+| `./mml map-stages [--archive ARCHIVE] [--patch]` | Locate eligible assembly segments or prepare a private mapping patch. |
 | `./mml patterns [--test]` | List stage dispatchers. Add `--test` to generate and link private drafts for each copy and file. |
 | `./mml show NAME [--archive ARCHIVE]` | Accepts a function name or hex address. Shows the verified state and original instructions. |
 | `./mml try NAME [--archive ARCHIVE]` | Optionally add either `--draft FILE` or `--file FILE`. Only an exact trial returns success. |

@@ -32,6 +32,6 @@ segments:
     subalign: 4
     subsegments:
       - [0x800, rodata, r3_st0e_0]
-      - [0x90C, asm]
+      - [0x90C, c, Code8010010C]
       - [0xF5D4, data]
   - [0x1180C]

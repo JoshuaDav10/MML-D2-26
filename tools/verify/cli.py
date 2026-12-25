@@ -16,6 +16,7 @@ from pathlib import Path
 import focus
 import patterns
 import permute
+import stage_map
 from compare import compare, coverage
 from toolchain import (
     HERE,
@@ -367,9 +368,18 @@ def main():
         "--test", action="store_true",
         help="generate private C drafts and check each copy and combined file",
     )
+    mapping = sub.add_parser(
+        "map-stages", help="locate assembly blocks containing unmapped stage dispatchers"
+    )
+    mapping.add_argument("--archive", type=str.upper, help="limit to one stage such as ST06")
+    mapping.add_argument(
+        "--patch", action="store_true", help="prepare a private patch without changing sources"
+    )
     permute.register(sub)
     focus.register(sub)
     args = p.parse_args()
+    if args.cmd == "map-stages":
+        return stage_map.main(args, git)
     if args.cmd == "patterns":
         return patterns.main(args, git)
     if args.cmd == "permute":

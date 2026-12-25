@@ -37,23 +37,23 @@ segments:
       # rom = vram - 0x800FF800 (overlay constant; the main exe uses 0x8000F800).
       # first fn func_80101064 -> 0x1864; last fn func_801018F8 +0x20 -> 0x2118.
       - [0x1864, c, Code80101064]
-      - [0x2118, asm]
+      - [0x2118, c, Code80101918]
       # 7 functions; 2 use jump tables and stay INCLUDE_ASM. Holds the two
       # 34-copy per-entity "act" trampolines.
       - [0x5340, c, Code80104B40]
-      - [0x57F4, asm]
+      - [0x57F4, c, Code80104FF4]
       # High-duplicate cluster: 64 functions, ZERO jump tables (so this C file
       # emits no .rodata and the "C rodata must be a text suffix" rule does not
       # bite). Contains the 14 most-copied bodies in the game -- func_80107F3C
       # alone has 144 copies across 33 archives.
       - [0x873C, c, Code80107F3C]
-      - [0xAD94, asm]
+      - [0xAD94, c, Code8010A594]
       # Second high-duplicate cluster: 119 functions. 7 of them use jump tables
       # and MUST stay INCLUDE_ASM (a C file's .rodata can only be a tail of the
       # rodata section, so a C-ified switch here would shift every table).
       # Captures 10 more of the most-copied bodies, including one 8-insn body
       # that appears 6x in ST03 alone and 60x across the game.
       - [0xCB7C, c, Code8010C37C]
-      - [0x13988, asm]
+      - [0x13988, c, Code80113188]
       - [0x14AE8, data]
   - [0x1D370]
