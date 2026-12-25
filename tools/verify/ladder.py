@@ -137,10 +137,10 @@ class World:
 
     def listing(self, label):
         """Instruction text of an unmatched function, or None."""
-        row = self.rows[label]
-        source = Path(row["source"])
-        if source.suffix != ".c":
+        row = self.rows.get(label)  # stage functions only
+        if not row or not row["source"].endswith(".c"):
             return None
+        source = Path(row["source"])
         path = (
             self.cache / "asm" / source.parent.relative_to("src")
             / "nonmatchings" / source.stem / (row["name"] + ".s")
