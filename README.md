@@ -10,6 +10,9 @@ original assembly and disc data. Code and data still depend on fixed addresses.
 [a practice exercise](docs/MANUAL.md#your-first-trial) and
 [troubleshooting](docs/MANUAL.md#troubleshooting).
 
+To match many functions at once, with or without model workers, follow
+**[the playbook](docs/PLAYBOOK.md)**.
+
 On a prepared checkout, run these from the project folder.
 
 ```sh

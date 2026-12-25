@@ -17,6 +17,12 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Test the verification rules | `./mml test` |
 | Find unfinished functions | `./mml targets` |
 | Find repeated stage dispatchers | `./mml patterns` |
+| Sort what is left into work tiers | `./mml queue` |
+| Solve what a machine can, with no model | `./mml auto --batch r1` |
+| Get one page on a function before writing it | `./mml brief func_80108B9C --archive ST03` |
+| Test a draft, record it and copy it to look-alikes | `./mml submit func_80108B9C --archive ST03 --draft my.c` |
+| Hand a function to a stronger worker | `./mml defer func_80108B9C --archive ST03 --note "…"` |
+| Review, recheck or merge recorded drafts | `./mml batch status`, `check` or `merge` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Test a saved edit | `./mml try func_8001D878` |
@@ -243,6 +249,27 @@ extension. It contains the individual C snippets and logs plus `combined.c`
 and `combined.log`. The command leaves the project sources and progress report
 alone. A match still needs review of the argument types, handler signatures
 and field names before integration. Only clean verification earns credit.
+
+## Work through the queue in bulk
+
+For many functions at once, follow [the playbook](PLAYBOOK.md). In short:
+
+```sh
+./mml queue
+./mml auto --batch r1
+./mml batch check r1
+./mml batch merge r1
+git add -A && ./mml verify --staged
+```
+
+`./mml queue` writes `.mml/queue.csv`, one row per distinct unmatched function,
+with a tier and a leverage score. `./mml auto` translates each one by machine
+and keeps the exact results. `./mml brief` and `./mml submit` are for the rest,
+by hand or by a worker model following [the worker instructions](WORKER_BRIEF.md).
+Each exact draft is copied to every function with the same instruction shape.
+
+Recorded drafts wait in `.mml/batches/NAME`. Nothing in the checkout changes
+until `./mml batch merge`, and nothing counts until `./mml verify` passes.
 
 ## Optional main-game searches
 

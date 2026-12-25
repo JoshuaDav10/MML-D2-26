@@ -14,9 +14,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import focus
+import ladder
 import patterns
 import permute
 import stage_map
+import workqueue
 from compare import compare, coverage
 from toolchain import (
     HERE,
@@ -377,7 +379,13 @@ def main():
     )
     permute.register(sub)
     focus.register(sub)
+    workqueue.register(sub)
+    ladder.register(sub)
     args = p.parse_args()
+    if args.cmd == "queue":
+        return workqueue.main(args, git)
+    if args.cmd in ladder.COMMANDS:
+        return ladder.main(args, git)
     if args.cmd == "map-stages":
         return stage_map.main(args, git)
     if args.cmd == "patterns":

@@ -1,0 +1,815 @@
+"""The ladder: solve each function with the cheapest method that works.
+
+  ./mml auto      rung 0. Machine translation, no person or model. Records
+                  every function it gets exactly right.
+  ./mml brief     rung 1 and up. Everything a worker needs for one function
+                  on one page: instructions, the machine draft and where it
+                  misses, the closest solved function, existing declarations.
+  ./mml submit    test a draft. If exact, record it and copy it to every
+                  function with the same instruction shape.
+  ./mml defer     give up on a function and pass it to a stronger worker.
+  ./mml batch     status, check or merge a batch of recorded drafts.
+
+Nothing here edits the checkout until ./mml batch merge. Recorded drafts live
+in .mml/batches/NAME/files as full copies of the changed source files, so any
+number of workers can share one checkout. Only ./mml verify records progress.
+"""
+
+import collections
+import contextlib
+import csv
+import difflib
+import fcntl
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import focus
+import workqueue
+from toolchain import HERE, PYTHON, ROOT, STATE
+
+BATCHES = STATE / "batches"
+COMMANDS = ("auto", "brief", "submit", "defer", "batch")
+OPEN, CLOSE = "/*<batch*/", "/*batch>*/"
+MACHINE = "/* Machine translation. Byte-exact, not yet read or named by a person. */"
+SYMBOL = re.compile(r"\b(?:func|D|jtbl)_[0-9A-Fa-f]{8}\b")
+NUMBER = re.compile(r"(?<![\w.])-?(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.])")
+LITERAL = re.compile(r"(?<![\w.])(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.xX])")
+USED = re.compile(r"\bjal\s+(\w+)|%(?:hi|lo)\((\w+)")
+GUARD = re.compile(r"(?ms)^#ifndef (STAGE_\w+_H)\n#define \1\n(.*?)^#endif[^\n]*\n")
+ONE_LINE = re.compile(r"^(?!typedef|return|#)[A-Za-z_][^{}=]*;$")
+TABLE_CALL = re.compile(r"\*\(&(D_[0-9A-F]{8}) \+ \((.+?) \* 4\)\)\(")
+CONTEXT_TAIL = "\ntypedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;\n"
+# Translator settings to try, in order. Measured on 300 functions the plain
+# setting missed: --gotos-only, --no-andor, --no-casts, --reg-vars and four
+# targeted rewrites together solved 3 more. One setting is enough.
+VARIANTS = {"plain": []}
+
+
+# ---------------------------------------------------------------- batch store
+
+
+class Batch:
+    """A private folder of recorded drafts. Safe for several writers at once."""
+
+    def __init__(self, name):
+        if not re.fullmatch(r"[\w.-]+", name):
+            raise ValueError("Batch names use letters, digits, dot, dash, underscore.")
+        self.name = name
+        self.dir = BATCHES / name
+        for sub in ("files", "drafts", "locks", "context"):
+            (self.dir / sub).mkdir(parents=True, exist_ok=True)
+
+    def bind(self, tree):
+        """A batch holds copies of source files, so it fits one version of them."""
+        mark = self.dir / "source-tree"
+        if not mark.is_file():
+            mark.write_text(tree + "\n")
+        elif mark.read_text().strip() != tree:
+            raise ValueError(
+                f"Batch {self.name} was started on other source files. "
+                "Merge it there or pick a new --batch name."
+            )
+
+    def shadow(self, source):
+        return self.dir / "files" / source
+
+    def text(self, source):
+        path = self.shadow(source)
+        return (path if path.is_file() else ROOT / source).read_text()
+
+    @contextlib.contextmanager
+    def lock(self, key):
+        name = hashlib.sha1(key.encode()).hexdigest()[:16]
+        with open(self.dir / "locks" / name, "w") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+
+    def rows(self, table):
+        path = self.dir / (table + ".csv")
+        if not path.is_file():
+            return []
+        with path.open() as f:
+            return list(csv.DictReader(f))
+
+    def append(self, table, row):
+        path = self.dir / (table + ".csv")
+        with self.lock(table):
+            new = not path.is_file()
+            with path.open("a", newline="") as f:
+                out = csv.DictWriter(f, list(row))
+                if new:
+                    out.writeheader()
+                out.writerow(row)
+
+    def recorded(self):
+        return {r["label"]: r for r in self.rows("results")}
+
+
+class World:
+    """The verified commit: its ledger, its queue and its cached listings."""
+
+    def __init__(self, git):
+        self.git = git
+        self.head, self.report, self.cache, rows = focus.verified_inputs(git)
+        self.rows = {workqueue.label(r): r for r in rows if r["realm"] == "stage"}
+        self.all = rows
+        self.tasks = workqueue.load(self.head)
+        self.task = {}
+        for t in self.tasks:
+            for where in t["Locations"].split():
+                self.task[where] = t
+        self.families = collections.defaultdict(list)
+        for t in self.tasks:
+            self.families[t["Leader"]].append(t)
+
+    def row(self, function, archive):
+        return focus.select(self.all, function, archive)
+
+    def listing(self, label):
+        """Instruction text of an unmatched function, or None."""
+        row = self.rows[label]
+        source = Path(row["source"])
+        if source.suffix != ".c":
+            return None
+        path = (
+            self.cache / "asm" / source.parent.relative_to("src")
+            / "nonmatchings" / source.stem / (row["name"] + ".s")
+        )  # fmt: skip
+        return path if path.is_file() else None
+
+    def family(self, label):
+        """Every location that shares the instruction shape of this function."""
+        task = self.task.get(label)
+        if not task:
+            return []
+        out = []
+        for t in self.families[task["Leader"]]:
+            out += t["Locations"].split()
+        return [x for x in out if x != label]
+
+
+def who():
+    return os.environ.get("MML_WORKER", "lead")
+
+
+# --------------------------------------------------------------------- trials
+
+
+def trial(row, text):
+    """Link one whole replacement file and compare one function in it."""
+    with tempfile.NamedTemporaryFile("w", suffix=".c", prefix="mml-ladder-") as f:
+        f.write(text)
+        f.flush()
+        p = subprocess.run(
+            [sys.executable, "-B", str(HERE / "cli.py"), "try", row["name"],
+             "--archive", row["archive"], "--file", f.name, "--all"],
+            cwd=ROOT, capture_output=True, text=True,
+        )  # fmt: skip
+    lines = (p.stdout + p.stderr).strip().splitlines()
+    lines = [x.replace(f.name, row["source"]) for x in lines]
+    for i, line in enumerate(lines):
+        word = line.split(" ")[0]
+        if word in ("EXACT", "DIFFERENT", "CHECK"):
+            return word, [x for x in lines[i:] if "Only ./mml verify" not in x]
+    return "ERROR", [x for x in lines if not x.startswith(("Testing this", "FAIL:"))][1:]
+
+
+def wrap(draft):
+    return OPEN + "\n" + draft.strip("\n") + "\n" + CLOSE
+
+
+def submit(world, batch, label, draft, how, spread=True, quiet=False):
+    """Test a draft in its file as the batch has it. Record it when exact."""
+    row = world.rows[label]
+    source = row["source"]
+    if label in batch.recorded():
+        return "RECORDED", ["Already recorded in this batch."]
+    try:
+        base = batch.text(source)
+        status, lines = trial(row, focus.insert(base, row["name"], wrap(draft)))
+        if status == "EXACT":
+            with batch.lock(source):
+                current = batch.text(source)
+                text = focus.insert(current, row["name"], wrap(draft))
+                if current != base:  # another worker recorded here meanwhile
+                    status, lines = trial(row, text)
+                if status == "EXACT":
+                    path = batch.shadow(source)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(text)
+    except ValueError as error:
+        status, lines = "ERROR", [str(error)]
+    differing = lines[0].split()[1] if status == "DIFFERENT" else ""
+    batch.append(
+        "attempts",
+        dict(time=int(time.time()), label=label, status=status, differing=differing,
+             how=how, who=who()),
+    )  # fmt: skip
+    if status != "EXACT":
+        return status, lines
+    task = world.task.get(label, {})
+    saved = batch.dir / "drafts" / (label + ".c")
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_text(draft)
+    batch.append(
+        "results",
+        dict(label=label, leader=task.get("Leader", label), bytes=row["bytes"],
+             sha256=row["sha256"], how=how, who=who()),
+    )  # fmt: skip
+    if spread:
+        lines += spread_draft(world, batch, label, draft, quiet)
+    return status, lines
+
+
+# ------------------------------------------------- copying to the look-alikes
+
+
+def instructions(path):
+    out = []
+    for line in path.read_text().splitlines():
+        m = re.match(r"\s*/\*.*?\*/\s*(.*)", line)
+        if m:
+            text = re.sub(r"\s+", " ", m[1].strip())
+            out.append(re.sub(r"\.L[0-9A-F]{8}", ".L", text))
+    return out
+
+
+def differences(a, b):
+    """How one listing turns into another of the same shape.
+
+    Returns symbol renames, number changes and the lines that fit neither.
+    """
+    symbols, numbers, other = {}, [], []
+    for i, (x, y) in enumerate(zip(a, b)):
+        if x == y:
+            continue
+        sx, sy = SYMBOL.findall(x), SYMBOL.findall(y)
+        if len(sx) == len(sy) and SYMBOL.sub("S", x) == SYMBOL.sub("S", y):
+            for p, q in zip(sx, sy):
+                if symbols.setdefault(p, q) != q:
+                    other.append((i, x, y))
+            continue
+        nx, ny = NUMBER.findall(x), NUMBER.findall(y)
+        if len(nx) == len(ny) and NUMBER.sub("N", x) == NUMBER.sub("N", y):
+            numbers += [(i, int(p, 0), int(q, 0)) for p, q in zip(nx, ny) if p != q]
+        else:
+            other.append((i, x, y))
+    return symbols, numbers, other
+
+
+def rename(draft, symbols):
+    if not symbols:
+        return draft
+    words = "|".join(map(re.escape, symbols))
+    return re.sub(r"\b(" + words + r")\b", lambda m: symbols[m[1]], draft)
+
+
+def renumber(draft, numbers):
+    """Change every literal with a changed value. None if the changes clash."""
+    change = {}
+    for _, old, new in numbers:
+        for a, b in ((old, new), (-old, -new)):
+            if a >= 0 and b >= 0 and change.setdefault(a, b) != b:
+                return None
+
+    def swap(m):
+        value = int(m[0], 0)
+        if value not in change:
+            return m[0]
+        return hex(change[value]) if m[0][:2].lower() == "0x" else str(change[value])
+
+    return LITERAL.sub(swap, draft)
+
+
+def adapt(world, source_label, target_label, draft):
+    """The same draft for a look-alike, or (None, reason)."""
+    a, b = world.listing(source_label), world.listing(target_label)
+    if not a or not b:
+        return None, "its file is not split into functions yet"
+    a, b = instructions(a), instructions(b)
+    if len(a) != len(b):
+        return None, "different length"
+    symbols, numbers, other = differences(a, b)
+    symbols[source_label.split("/")[1]] = target_label.split("/")[1]
+    if other:
+        i, x, y = other[0]
+        return None, f"+0x{4 * i:04x} {x}  ->  {y}"
+    text = rename(draft, {k: v for k, v in symbols.items() if k != v})
+    if numbers:
+        text = renumber(text, numbers)
+        if text is None:
+            return None, "one number changes two ways"
+    return text, ""
+
+
+def spread_draft(world, batch, label, draft, quiet=False):
+    exact, left = 0, []
+    done = batch.recorded()
+    targets = [t for t in world.family(label) if t not in done and t in world.rows]
+    for target in targets:
+        text, why = adapt(world, label, target, draft)
+        if text is None:
+            left.append((target, why))
+            continue
+        status, lines = submit(world, batch, target, text, "copy", spread=False)
+        if status == "EXACT":
+            exact += 1
+        elif status != "RECORDED":
+            left.append((target, lines[0] if lines else status))
+    if not targets:
+        return []
+    out = [f"Copied to {exact} of {len(targets)} look-alikes."]
+    if not quiet:
+        out += [f"  left: {t}  {why[:110]}" for t, why in left[:12]]
+        if left:
+            out.append(
+                "  For those, write a draft for one of them and submit it. "
+                "It is copied to the rest."
+            )
+    return out
+
+
+# ------------------------------------------------------- machine translation
+
+
+def context(batch, source, text=None):
+    """The file as the batch has it, preprocessed, as types for the translator."""
+    text = batch.text(source) if text is None else text
+    key = hashlib.sha1(text.encode()).hexdigest()[:16]
+    path = batch.dir / "context" / (key + ".c")
+    if not path.is_file():
+        plain = re.sub(r"(?m)^[ \t]*INCLUDE_ASM\(.*$", "", text)
+        p = subprocess.run(
+            ["cpp", "-P", "-Iinclude", "-D__asm__(...)=", "-D__attribute__(...)=", "-"],
+            input=plain, cwd=ROOT, capture_output=True, text=True,
+        )  # fmt: skip
+        tmp = path.with_suffix(f".{os.getpid()}.{time.monotonic_ns()}")
+        tmp.write_text(p.stdout + CONTEXT_TAIL)
+        tmp.replace(path)
+    return path
+
+
+def tidy_machine(body):
+    """Repair what the translator always gets wrong for this compiler."""
+    tables = {m[1] for m in TABLE_CALL.finditer(body)}
+    body = TABLE_CALL.sub(lambda m: f"{m[1]}[{m[2]}](", body)
+    for table in tables:
+        body = re.sub(
+            rf"(?m)^extern \S+ {table};$", f"extern s32 (*{table}[])();", body
+        )
+    return body
+
+
+def machine_draft(world, batch, label, flags=(), committed=False):
+    """Translate one function with no person or model. None if it cannot.
+
+    With committed, the translator sees the file as committed, not as the batch
+    has it. That is much faster across a whole queue, because one preprocessed
+    file serves every function in it, but it misses declarations added by
+    drafts recorded since.
+    """
+    listing = world.listing(label)
+    if not listing or not (ROOT / "tools/m2c/m2c.py").is_file():
+        return None
+    source = world.rows[label]["source"]
+    types = context(batch, source, (ROOT / source).read_text() if committed else None)
+    p = subprocess.run(
+        [str(PYTHON), "tools/m2c/m2c.py", "-t", "mipsel-gcc-c", "--valid-syntax",
+         "--globals", "used", "--context", str(types), *flags, str(listing)],
+        cwd=ROOT, capture_output=True, text=True,
+    )  # fmt: skip
+    body = p.stdout.strip()
+    if p.returncode or not body or "M2C_ERROR" in body:
+        return None
+    head = '#include "auto_draft.h"\n' if "M2C_" in body or "NULL" in body else ""
+    return head + MACHINE + "\n" + tidy_machine(body) + "\n"
+
+
+def auto(args, world, batch):
+    tiers = set(args.tier.split(","))
+    skip = set(batch.recorded())
+    if not args.retry:  # a stopped run picks up where it left off
+        skip |= {a["label"] for a in batch.rows("attempts") if a["how"][:4] == "auto"}
+    tasks = [
+        t for t in world.tasks
+        if t["Tier"] in tiers and t["Target"] in world.rows
+        and t["Source"].endswith(".c") and t["Target"] not in skip
+    ][: args.limit]  # fmt: skip
+    print(f"Machine translation of {len(tasks)} functions, {args.jobs} at a time.")
+
+    def one(task):
+        label, near = task["Target"], None
+        for name, flags in VARIANTS.items():
+            draft = machine_draft(world, batch, label, flags, committed=True)
+            if draft is None:
+                continue
+            status, lines = submit(world, batch, label, draft, "auto:" + name, quiet=True)
+            if status == "ERROR":  # often a clash with a draft recorded meanwhile
+                draft = machine_draft(world, batch, label, flags)
+                if draft is None:
+                    continue
+                status, lines = submit(
+                    world, batch, label, draft, "auto:" + name, quiet=True
+                )
+            if status == "EXACT":
+                return label, name, lines
+            if status == "DIFFERENT":
+                count = int(lines[0].split()[1])
+                if near is None or count < near:
+                    near = count
+        return label, None, near
+
+    started = time.monotonic()
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(one, tasks))
+    hits = [r for r in results if r[1]]
+    own = leftovers(args, world, batch)
+    done = batch.recorded()
+    size = sum({r["sha256"]: int(r["bytes"]) for r in done.values()}.values())
+    print(
+        f"{len(hits)} of {len(tasks)} exact with no model, "
+        f"{time.monotonic() - started:.0f} s. By setting: "
+        + ", ".join(f"{k} {sum(r[1] == k for r in hits)}" for k in VARIANTS)
+    )
+    print(
+        f"Batch {batch.name} now holds {len(done)} recorded copies, "
+        f"{len({r['sha256'] for r in done.values()})} distinct functions, {size:,} bytes."
+    )
+    if own[0]:
+        print(
+            f"{own[1]} of {own[0]} look-alikes that a copy did not fit were exact "
+            "from their own translation."
+        )
+    print(f"Next: ./mml batch check {batch.name}, then ./mml batch merge {batch.name}")
+    return 0
+
+
+def leftovers(args, world, batch):
+    """Translate look-alikes of solved functions that the copy did not fit.
+
+    A copy fails when the other file declares a symbol differently. The
+    translator, reading that file, often gets it right on its own.
+    """
+    done, left = batch.recorded(), {}
+    tried = {a["label"] for a in batch.rows("attempts") if a["how"] == "auto:own"}
+    for label in done:
+        for other in world.family(label):
+            if other not in done and other not in tried and world.listing(other):
+                left.setdefault(world.rows[other]["sha256"], other)
+
+    def one(label):
+        draft = machine_draft(world, batch, label, committed=True)
+        if draft is None:
+            return False
+        return submit(world, batch, label, draft, "auto:own", quiet=True)[0] == "EXACT"
+
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = list(pool.map(one, left.values()))
+    return len(results), sum(results)
+
+
+# ----------------------------------------------------------------- the brief
+
+
+def declarations(text, wanted):
+    """Top-level declarations that mention the wanted names, as one-liners."""
+    found = collections.defaultdict(list)
+    depth = start = 0
+    head = None
+    for i, ch in enumerate(text):
+        if ch == "{":
+            if depth == 0:
+                head = text[start:i]
+            depth += 1
+            continue
+        elif ch == "}":
+            depth -= 1
+            if depth == 0 and head.rstrip().endswith(")"):
+                chunk, start = head.strip() + ";", i + 1
+            else:
+                continue
+        elif ch == ";" and depth == 0:
+            chunk, start = text[start : i + 1].strip(), i + 1
+        else:
+            continue
+        if "{" in chunk or chunk.startswith("typedef"):
+            continue
+        line = re.sub(r"\s+", " ", chunk)
+        for name in set(re.findall(r"\b\w+\b", line)) & wanted:
+            if line not in found[name]:
+                found[name].append(line)
+    return found
+
+
+def function_text(text, name):
+    m = re.search(
+        r"(?m)^[A-Za-z_][^\n;{}()]*\b" + re.escape(name) + r"\s*\([^;{}]*\)\s*\{", text
+    )
+    if not m:
+        return None
+    depth = 0
+    for i in range(m.end() - 1, len(text)):
+        depth += (text[i] == "{") - (text[i] == "}")
+        if depth == 0:
+            return text[m.start() : i + 1]
+    return None
+
+
+def closest(world, label, limit=1):
+    """Solved functions most like this one, by operation sequence."""
+    target = list(workqueue.operations(workqueue.instructions(world.rows[label])))
+    bag, n = collections.Counter(target), len(target)
+    solved, rough = {}, []
+    for r in world.all:
+        if r["form"] == "C" and r["realm"] == "stage":
+            solved.setdefault(r["sha256"], r)
+    for r in solved.values():
+        size = int(r["bytes"]) // 4
+        if 0.6 * n <= size <= 1.67 * n:
+            ops = list(workqueue.operations(workqueue.instructions(r)))
+            shared = sum((bag & collections.Counter(ops)).values())
+            rough.append((2 * shared / (n + size), r, ops))
+    rough.sort(key=lambda t: -t[0])
+    out = []
+    for score, r, ops in rough[:12]:
+        ratio = difflib.SequenceMatcher(None, target, ops, autojunk=False).ratio()
+        out.append((ratio, r))
+    out.sort(key=lambda t: -t[0])
+    return out[:limit]
+
+
+def brief(args, world, batch):
+    row = world.row(args.function, args.archive)
+    label = workqueue.label(row)
+    listing = world.listing(label)
+    if row["form"] != "stub" or not listing:
+        raise ValueError("Not an unmatched function in a C file. See ./mml queue.")
+    family = world.family(label)
+    task = world.task.get(label, {})
+    print(f"{label}  {row['bytes']} bytes, {int(row['bytes']) // 4} instructions")
+    print(f"File: {row['source']}")
+    if family:
+        print(
+            f"Same shape as {len(family)} other locations. "
+            f"An exact draft is copied to them ({task.get('Unlocks', '?')} bytes in all)."
+        )
+    text = batch.text(row["source"])
+    print("\n== Instructions ==")
+    for line in listing.read_text().splitlines():
+        m = re.match(r"\s*/\* \w+ (\w+) \w+ \*/\s*(.*)", line)
+        if m:
+            print(f"  {m[1][-4:]}  {re.sub(r'  +', ' ', m[2])}")
+        elif line.strip().startswith((".L", "glabel")) or line.strip().endswith(":"):
+            print(line.strip())
+    draft = machine_draft(world, batch, label)
+    if draft:
+        status, lines = trial(row, focus.insert(text, row["name"], wrap(draft)))
+        print(f"\n== Machine draft: {status} ==")
+        print(draft.strip())
+        print("-- result --")
+        print("\n".join(lines[:14]))
+    names = {a or b for a, b in USED.findall(listing.read_text())}
+    ctx = context(batch, row["source"]).read_text()
+    known = declarations(ctx, names)
+    print("\n== Already declared in this file. Use these, do not redeclare ==")
+    for name in sorted(known):
+        for line in known[name][:2]:
+            print("  " + line[:160])
+    missing = sorted(names - set(known))
+    if missing:
+        print("== Not declared yet. Declare in your draft ==")
+        print("  " + " ".join(missing))
+    includes = dict.fromkeys(re.findall(r'(?m)^#include "([^"]+)"', text))
+    print("== Headers this file includes ==\n  " + " ".join(includes))
+    for ratio, r in closest(world, label):
+        if ratio < 0.6:
+            break
+        body = function_text((ROOT / r["source"]).read_text(), r["name"])
+        if body and body.count("\n") <= 120:
+            print(
+                f"\n== Closest solved function: {workqueue.label(r)} "
+                f"(likeness {ratio:.2f}) in {r['source']} =="
+            )
+            print(body)
+    print(
+        f"\n== Submit ==\n./mml submit {row['name']} --archive {row['archive']} "
+        f"--draft YOUR_FILE.c --batch {batch.name}"
+    )
+    return 0
+
+
+# ---------------------------------------------------------- submit and defer
+
+
+def submit_command(args, world, batch):
+    row = world.row(args.function, args.archive)
+    label = workqueue.label(row)
+    if label not in world.rows or row["form"] != "stub":
+        raise ValueError("Not an unmatched stage function. See ./mml queue.")
+    status, lines = submit(
+        world, batch, label, args.draft.read_text(), "draft", spread=not args.no_copy
+    )
+    print(f"{label}  {status}")
+    shown = lines if args.all or status != "DIFFERENT" else lines[:25]
+    print("\n".join(shown))
+    if len(shown) < len(lines):
+        print(f"  ... {len(lines) - len(shown)} more lines. Use --all to see them.")
+    if status == "EXACT":
+        print(f"Recorded in batch {batch.name}. Only ./mml verify records progress.")
+    return 0 if status in ("EXACT", "RECORDED") else 1
+
+
+def defer(args, world, batch):
+    row = world.row(args.function, args.archive)
+    label = workqueue.label(row)
+    if args.draft:
+        saved = batch.dir / "deferred" / (label + ".c")
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        saved.write_text(args.draft.read_text())
+    batch.append("deferred", dict(label=label, who=who(), note=args.note))
+    print(f"{label} deferred. The next ./mml queue lists it as hard.")
+    return 0
+
+
+# ------------------------------------------------------------ check and merge
+
+
+def recheck(world, batch, text_of, jobs):
+    """Retest recorded functions. Returns how many there are and the failures.
+
+    An exact trial also proves that the whole stage program still agrees, so
+    one function per file settles that file. Only a file that fails is retested
+    function by function, to name what broke.
+    """
+    by_file = collections.defaultdict(list)
+    for label in sorted(batch.recorded()):
+        by_file[world.rows[label]["source"]].append(label)
+
+    def one(label):
+        row = world.rows[label]
+        status, lines = trial(row, text_of(row["source"]))
+        return label, status, lines
+
+    with ThreadPoolExecutor(jobs) as pool:
+        first = list(pool.map(one, [labels[0] for labels in by_file.values()]))
+        again = [
+            label
+            for (_, status, _), labels in zip(first, by_file.values())
+            if status != "EXACT"
+            for label in labels[1:]
+        ]
+        results = first + list(pool.map(one, again))
+    bad = [r for r in results if r[1] != "EXACT"]
+    for label, status, lines in bad[:20]:
+        print(f"  {label}  {status}  {lines[0][:120] if lines else ''}")
+    return sum(map(len, by_file.values())), bad
+
+
+def lift_headers(text, written):
+    """Turn each shared block into a header. The first copy defines it."""
+
+    def swap(m):
+        name = m[1].lower()[:-2] + ".h"
+        path = ROOT / "include" / name
+        body = m[2].strip("\n")
+        if not re.search(r"(?m)^#include", body):
+            body = '#include "types.h"\n\n' + body
+        guard = m[1]
+        whole = f"#ifndef {guard}\n#define {guard}\n\n{body}\n\n#endif\n"
+        if name not in written and not path.is_file():
+            written[name] = whole
+        if (written.get(name) or path.read_text()) != whole:
+            return m[0]  # a different block under the same name stays in place
+        return f'#include "{name}"\n'
+
+    return GUARD.sub(swap, text)
+
+
+def clean(text):
+    """Strip batch markers and declarations that repeat an earlier line."""
+    out, seen, inside = [], set(), False
+    for line in text.split("\n"):
+        if line == OPEN:
+            inside = True
+            continue
+        if line == CLOSE:
+            inside = False
+            continue
+        key = re.sub(r"\s+", " ", line.strip())
+        repeat = ONE_LINE.match(key) or key.startswith('#include "')
+        if repeat and key in seen and inside:
+            continue
+        if repeat:
+            seen.add(key)
+        out.append(line)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+
+
+def hoist_helper(text):
+    """One include of the machine-draft helpers, with the file's other includes."""
+    line = '#include "auto_draft.h"\n'
+    if line not in text:
+        return text
+    text = text.replace(line, "")
+    lead = re.match(r"(?:#include[^\n]*\n)+", text)
+    at = lead.end() if lead else 0
+    return text[:at] + line + text[at:]
+
+
+def merged(batch, source, written):
+    text = lift_headers(batch.shadow(source).read_text(), written)
+    return clean(hoist_helper(text))
+
+
+def batch_command(args, world, batch):
+    done = batch.recorded()
+    bodies = {r["sha256"]: int(r["bytes"]) for r in done.values()}
+    if args.action == "status":
+        how = collections.Counter(r["how"].split(":")[0] for r in done.values())
+        attempts = batch.rows("attempts")
+        print(
+            f"Batch {batch.name}: {len(done)} recorded copies, {len(bodies)} distinct "
+            f"functions, {sum(bodies.values()):,} bytes."
+        )
+        print("  by method: " + ", ".join(f"{k} {v}" for k, v in sorted(how.items())))
+        by = collections.defaultdict(lambda: [0, 0])
+        for a in attempts:
+            if a["how"] == "draft":
+                by[a["who"]][0] += 1
+                by[a["who"]][1] += a["status"] == "EXACT"
+        for name, (tries, exact) in sorted(by.items()):
+            print(f"  {name}: {tries} drafts submitted, {exact} exact")
+        print(f"  deferred: {len(batch.rows('deferred'))}")
+        return 0
+    if args.action == "check":
+        total, bad = recheck(world, batch, batch.text, args.jobs)
+        print(f"{total - len(bad)} of {total} recorded copies are exact in the batch files.")
+        return 1 if bad else 0
+    if world.git("status", "--porcelain"):
+        raise ValueError("Merge needs a clean checkout.")
+    sources = sorted({world.rows[label]["source"] for label in done})
+    written = {}
+    for source in sources:
+        (ROOT / source).write_text(merged(batch, source, written))
+    for name, text in written.items():
+        (ROOT / "include" / name).write_text(text)
+    print(f"Wrote {len(sources)} source files and {len(written)} new headers.")
+    total, bad = recheck(world, batch, lambda s: (ROOT / s).read_text(), args.jobs)
+    print(f"{total - len(bad)} of {total} recorded copies are exact in the checkout.")
+    if bad:
+        print("Fix those or restore them with git checkout, then check again.")
+        return 1
+    print("Next: git add -A && ./mml verify --staged, then commit and ./mml verify.")
+    return 0
+
+
+# ----------------------------------------------------------------------- cli
+
+
+def register(sub):
+    def common(cmd, function=True):
+        if function:
+            cmd.add_argument("function", help="function name or hex address")
+            cmd.add_argument("--archive", help="stage archive such as ST11")
+        cmd.add_argument("--batch", default="current", help="batch name")
+        return cmd
+
+    a = common(sub.add_parser("auto", help="machine-translate the queue, keep what is exact"), False)  # fmt: skip
+    a.add_argument("--tier", default="standard,hard")
+    a.add_argument("--limit", type=int, default=100000)
+    a.add_argument("--retry", action="store_true", help="redo functions already tried")
+    a.add_argument("-j", "--jobs", type=int, default=min(os.cpu_count() or 1, 10))
+    common(sub.add_parser("brief", help="everything needed to write one function"))
+    s = common(sub.add_parser("submit", help="test a draft, record and copy it if exact"))  # fmt: skip
+    s.add_argument("--draft", type=Path, required=True)
+    s.add_argument("--no-copy", action="store_true", help="do not copy to look-alikes")
+    s.add_argument("--all", action="store_true", help="print every difference")
+    d = common(sub.add_parser("defer", help="pass a function to a stronger worker"))
+    d.add_argument("--note", required=True, help="what was tried and where it misses")
+    d.add_argument("--draft", type=Path, help="best draft so far")
+    b = sub.add_parser("batch", help="inspect, recheck or merge recorded drafts")
+    b.add_argument("action", choices=("status", "check", "merge"))
+    b.add_argument("batch", nargs="?", default="current")
+    b.add_argument("-j", "--jobs", type=int, default=min(os.cpu_count() or 1, 10))
+
+
+def main(args, git):
+    world = World(git)
+    focus.check_trial_inputs(git, world.head, world.report)
+    batch = Batch(args.batch)
+    batch.bind(git("rev-parse", "HEAD:src"))
+    run = {
+        "auto": auto, "brief": brief, "submit": submit_command,
+        "defer": defer, "batch": batch_command,
+    }  # fmt: skip
+    return run[args.cmd](args, world, batch)
