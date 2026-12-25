@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* ST11 ovl0 (== ST11B, sha1-verified over the whole code chunk).
- * Whole text is one C segment. Bodies below were already solved in ST10B and
+ * Whole text is one C segment. Initial matches were already solved in ST10B and
  * are byte-identical here; each re-verified against ST11's OWN asm before
  * landing. Typedefs are ST10B's proven set, not re-derived -- cc1 silently
  * accepts an unknown struct member, so a re-derived layout can delete a body.
@@ -76,7 +76,7 @@ typedef struct ACTOR_WORK {
     u8      padAD[0x348 - 0xAD];
     u16     x348;                /* 0x348 flag bits */
     u8      x34A;                /* 0x34A action id to run on arrival */
-    u8      x34B;                /* 0x34B subtask refcount */
+    u8      x34B;                /* 0x34B subtask counter / handler index */
     s16     x34C;                /* 0x34C target angle */
     s16     x34E;                /* 0x34E turn rate */
 } ACTOR_WORK;
@@ -209,6 +209,7 @@ extern void (*D_8010A2D8[])(void);
 extern void (*D_8010A334[])(void);
 extern void (*D_8010A3A0[])(void);
 extern void (*D_8010A3B0[])(void);
+extern void (*D_8010A3D4[])(ACTOR_WORK *);
 extern GAME_WORK2 Game_work;
 extern s8 D_800987B0[];
 s32  func_8003A13C(void);
@@ -490,7 +491,9 @@ INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80103704);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80103768);
+void func_80103768(ACTOR_WORK *work) {
+    D_8010A3D4[work->x34B](work);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_801037A4);
 
