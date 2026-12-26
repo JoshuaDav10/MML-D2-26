@@ -1,6 +1,6 @@
 # Mega Man Legends • US PlayStation decompilation
 
-This work builds on [ChrisNonyminus/mml1](https://github.com/ChrisNonyminus/mml1).
+This work builds on [ChrisNonyminus/mml1](https://github.com/ChrisNonyminus/mml1) and builds on my [previous attempt](https://github.com/JoshuaDav10/MML1x10).
 The goal is C source that compiles to the original bytes. The project still uses
 original assembly and disc data. Code and data still depend on fixed addresses.
 
