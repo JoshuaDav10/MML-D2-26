@@ -39,18 +39,6 @@ class SwitchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             switches.bound((0,)+self.words[1:], 3, 0x8010fff0)
 
-    def test_layout_preserves_neighbors(self):
-        config = "  - [0x800, rodata]\n  - [0x900, c, actors]\n"
-        result = switches.layout(config, "actors", 0x820, 0x830)
-        self.assertEqual(result, "  - [0x800, rodata]\n  - [0x820, .rodata, actors]\n"
-                         "  - [0x830, rodata]\n  - [0x900, c, actors]\n")
-        self.assertIn("[0x840, rodata]", switches.layout(result, "actors", 0x830, 0x840))
-        self.assertIn("[0x810, .rodata, actors]", switches.layout(result, "actors", 0x810, 0x820))
-        with self.assertRaises(ValueError):
-            switches.layout(result, "actors", 0x850, 0x860)
-        with self.assertRaises(ValueError):
-            switches.layout(config, "actors", 0x8f0, 0x910)
-
     def test_no_assembly_fallback(self):
         with self.assertRaises(ValueError):
             focus.require_c_body(b".ent f\n.include bad.s\n.end f\n", "f")

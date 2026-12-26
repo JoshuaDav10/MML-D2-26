@@ -21,6 +21,9 @@
 import hashlib
 import os, sys, json, yaml, struct, subprocess, shutil, glob, re
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify"))
+import stage_rodata
+
 VERSION = "us"
 CROSS = "mipsel-elf-"
 AS = f"{CROSS}as"
@@ -170,6 +173,10 @@ def build_hash_cache(parent_archive_file_name, chunk_file_name):
         json.dump(src_files_hash_cache, f)
 
 def build_chunk(parent_archive_file_name, chunk_file_name):
+    # Unmatched functions bring their jump tables with them. See tools/verify/stage_rodata.py.
+    stage_rodata.after_split(
+        f"{CONFIG_DIR}/overlay/splat.{VERSION}.{parent_archive_file_name}/{chunk_file_name}.yaml"
+    )
     elf = f"build/{parent_archive_file_name}.{chunk_file_name}.elf"
     if os.path.exists(elf):
         os.remove(elf)

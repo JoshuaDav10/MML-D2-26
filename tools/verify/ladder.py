@@ -34,6 +34,7 @@ from pathlib import Path
 
 import focus
 import workqueue
+import stage_rodata
 import switches
 import refine
 import pairing
@@ -453,7 +454,7 @@ def context(batch, source, text=None):
     key = hashlib.sha1(text.encode()).hexdigest()[:16]
     path = batch.dir / "context" / (key + ".c")
     if not path.is_file():
-        plain = re.sub(r"(?m)^[ \t]*INCLUDE_ASM\(.*$", "", text)
+        plain = re.sub(r"(?m)^[ \t]*(?:INCLUDE_ASM|RODATA_FILE|RODATA_WORDS)\(.*$", "", text)
         p = subprocess.run(
             ["cpp", "-P", "-Iinclude", "-D__asm__(...)=", "-D__attribute__(...)=", "-"],
             input=plain, cwd=ROOT, capture_output=True, text=True,
@@ -485,8 +486,21 @@ def machine_draft(world, batch, label, flags=(), committed=False, above=None, li
     file serves every function in it, but it misses declarations added by
     drafts recorded since.
     """
-    listing = listing or world.listing(label)
-    if not listing or not (ROOT / "tools/m2c/m2c.py").is_file():
+    if not (ROOT / "tools/m2c/m2c.py").is_file():
+        return None
+    if listing is None:
+        listing = world.listing(label)
+        if listing and int(world.task.get(label, {}).get("Computed jumps", 0)):
+            # the translator needs the jump tables next to the code
+            try:
+                text, _ = switches.recover(world, label)
+            except ValueError:
+                return None
+            with tempfile.TemporaryDirectory() as d:
+                asm = Path(d) / "switch.s"
+                asm.write_text(text)
+                return machine_draft(world, batch, label, flags, committed, above, asm)
+    if not listing:
         return None
     source = world.rows[label]["source"]
     # above: only the part of the file before the function, so the translator
@@ -502,10 +516,7 @@ def machine_draft(world, batch, label, flags=(), committed=False, above=None, li
     if p.returncode or not body or "M2C_ERROR" in body:
         return None
     head = '#include "auto_draft.h"\n' if "M2C_" in body or "NULL" in body else ""
-    result = head + tidy_machine(body) + "\n"
-    if int(world.task.get(label, {}).get("Computed jumps", 0)):
-        result = result.replace(MACHINE, "/* Machine draft. Unverified switch and field types. */")
-    return result
+    return head + tidy_machine(body) + "\n"
 
 
 def auto(args, world, batch):
@@ -516,7 +527,6 @@ def auto(args, world, batch):
     tasks = [
         t for t in world.tasks
         if t["Tier"] in tiers and t["Target"] in world.rows
-        and not int(t["Computed jumps"])
         and t["Source"].endswith(".c") and t["Target"] not in skip
         and (not args.archive or t["Target"].split("/")[0].lower() == args.archive.lower())
     ][: args.limit]  # fmt: skip
@@ -699,32 +709,24 @@ def brief(args, world, batch):
     stub = re.search(r"(?m)^[ \t]*INCLUDE_ASM\([^\n]*\b" + row["name"] + r"\s*\)", text)
     above = text[: stub.start()] if stub else text
     print("\n== Instructions ==")
-    for line in listing.read_text().splitlines():
+    for line in stage_rodata.strip(listing.read_text()).splitlines():
         m = re.match(r"\s*/\* \w+ (\w+) \w+ \*/\s*(.*)", line)
         if m:
             print(f"  {m[1][-4:]}  {re.sub(r'  +', ' ', m[2])}")
         elif line.strip().startswith((".L", "glabel")) or line.strip().endswith(":"):
             print(line.strip())
-    jump = int(task.get("Computed jumps", 0))
-    if jump:
+    if int(task.get("Computed jumps", 0)):
         try:
-            augmented, tables = switches.recover(world, label)
-            print("\n== Switch tables (program offsets) ==")
-            print(switches.describe(tables))
-            with tempfile.TemporaryDirectory() as d:
-                asm = Path(d) / "switch.s"
-                asm.write_text(augmented)
-                draft = machine_draft(world, batch, label, above=above, listing=asm)
+            _, tables = switches.recover(world, label)
+            print("\n== Jump tables. Entry 0 is case 0 of the switch that uses the table ==")
+            for name, (_, targets) in tables.items():
+                print(f"  {name}: " + " ".join(t[-4:] for t in targets))
+            print("  Write a plain switch. The compiler makes the table, and its place is checked.")
         except ValueError as error:
-            print(f"No safe switch listing: {error}")
-            draft = None
-    else:
-        draft = machine_draft(world, batch, label, above=above)
+            print(f"\nNo safe reading of the jump tables: {error}")
+    draft = machine_draft(world, batch, label, above=above)
     if draft:
-        if jump:
-            status, lines = "UNVERIFIED", ["Test the table layout with ./mml switches --check."]
-        else:
-            status, lines = trial(row, focus.insert(text, row["name"], wrap(draft)))
+        status, lines = trial(row, focus.insert(text, row["name"], wrap(draft)))
         print(f"\n== Machine draft: {status} ==")
         print(draft.strip())
         print("-- result --")
@@ -1130,10 +1132,11 @@ def register(sub):
     r.add_argument("--budget", type=focus.positive, default=16)
     r.add_argument("--submit", action="store_true", help="record only an exact linked result")
     r.add_argument("--no-copy", action="store_true")
-    j = common(sub.add_parser("switches", help="recover verified jump tables for m2c"), False)
+    j = common(sub.add_parser("switches", help="jump tables: recover them, or give them to the C files"), False)  # fmt: skip
     j.add_argument("function", nargs="?")
     j.add_argument("--archive")
-    j.add_argument("--check", type=Path, metavar="DRAFT", help="scratch-build one stage switch and compare the whole linked program")
+    j.add_argument("--own", action="store_true",
+                   help="lead: give stage C files the jump tables of their functions")  # fmt: skip
     j.add_argument("--drafts", action="store_true", help="run m2c on recovered listings")
     j.add_argument("--copies", action="store_true", help="include reuse targets")
     j.add_argument("--limit", type=focus.positive, default=100000)

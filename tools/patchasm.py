@@ -91,9 +91,21 @@ def reorder_deferred_functions(asm):
     return "\n".join(out)
 
 
+# The compiler writes jump tables and constants to `.rdata`. Send them through an
+# assembler macro instead, so that a source file can say where they go: stage
+# files redefine it at the boundaries of the original files (RODATA_FILE in
+# include/include_asm.h). Unmatched functions use the same macro for the tables
+# they bring along (tools/verify/stage_rodata.py). The default is `.rdata`.
+RODATA_HERE = ".macro rodata_here\n.rdata\n.endm\n"
+RDATA_RE = re.compile(r"(?m)^[ \t]*\.rdata[ \t]*$")
+
+def place_rodata(asm):
+    return RODATA_HERE + RDATA_RE.sub("rodata_here", asm)
+
+
 def main():
     asm = reorder_deferred_functions(sys.stdin.read())
-    result = patch_asm(asm)
+    result = place_rodata(patch_asm(asm))
     print(result)
     # Debug dump; skip silently if build/ doesn't exist (e.g. when the
     # pipeline is driven from a decomp-permuter workdir rather than the

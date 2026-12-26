@@ -1,20 +1,20 @@
-"""Recover bounded PS1 switch tables from the verified image for m2c."""
+"""Recover bounded PS1 switch tables from the verified image for m2c.
+
+Also the command that gives stage C files the jump tables of their functions
+(`./mml switches --own`). The layout itself is in stage_rodata.py.
+"""
 
 import csv
-import difflib
-import os
-import shutil
-import subprocess
-import tempfile
 import re
 import struct
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import focus
+import stage_rodata
 import workqueue
-from toolchain import ROOT, PYTHON
+from toolchain import ROOT
 
 TABLE = re.compile(r"%hi\((jtbl_([0-9A-Fa-f]{8}))\)")
 LINE = re.compile(r"/\* [\dA-Fa-f]+ ([\dA-Fa-f]{8}) [\dA-Fa-f]{8} \*/")
@@ -114,7 +114,7 @@ def recover(world, label):
     path = world.listing(label)
     if not path:
         raise ValueError("missing assembly")
-    text = path.read_text()
+    text = stage_rodata.strip(path.read_text())
     code, origin, image = focus.reference(world.cache, row, world.report["trial_images"])
     tables = decode(text, int(row["vram"], 16), code, origin, image)
     extra = ["", ".section .rodata"]
@@ -124,6 +124,43 @@ def recover(world, label):
     return text + "\n".join(extra) + "\n", tables
 
 
+def own(args, world):
+    """Give stage C files the jump tables of their functions. Changes tracked files."""
+    import cli
+
+    if cli.dirty():
+        raise ValueError("Use a clean checkout. This changes configuration and source files.")
+    programs = defaultdict(list)
+    for row in world.all:
+        if row["realm"] == "stage" and (
+            not args.archive or row["archive"].lower() == args.archive.lower()
+        ):
+            programs[Path(row["source"]).parts[1:3]].append(row)
+    changed = failed = 0
+    for (archive, chunk), rows in sorted(programs.items()):
+        rows.sort(key=lambda r: int(r["vram"], 16))
+        sources = sorted({r["source"] for r in rows if r["source"].endswith(".c")})
+        if not sources:
+            continue
+        texts = [f.read_text() for f in (world.cache / "asm" / archive / chunk).rglob("*.s")]
+        texts += [(ROOT / source).read_text() for source in sources]
+        named = {int(x, 16) for t in texts for x in re.findall(r"jtbl_([0-9A-Fa-f]{8})", t)}
+        symbols = {int(x, 16) for t in texts for x in re.findall(r"\bD_(8[0-9A-Fa-f]{7})\b", t)}
+        try:
+            done = stage_rodata.migrate(ROOT, rows, named, symbols)
+        except ValueError as error:
+            failed += 1
+            print(f"{archive}: left as it is. {error}")
+            continue
+        if done:
+            changed += 1
+            print(f"{archive}: {done}")
+    print(f"Changed {changed} stage programs. {failed} could not be laid out.")
+    if changed:
+        print("Next: git add -A && ./mml verify --staged")
+    return int(bool(failed))
+
+
 def describe(tables):
     return " ".join(f"{name} [{pos:#x},{pos+len(labels)*4:#x})" for name, (pos, labels) in tables.items())
 
@@ -131,10 +168,8 @@ def describe(tables):
 def scan(args, world, batch):
     import ladder
 
-    if args.check:
-        if not args.function:
-            raise ValueError("--check requires one function")
-        return check(world, batch, world.row(args.function, args.archive), args.check)
+    if args.own:
+        return own(args, world)
     todo = [t for t in world.tasks if int(t["Computed jumps"]) and
             t["Tier"] != "map-first" and (args.copies or t["Tier"] != "reuse") and
             (not args.archive or t["Target"].startswith(args.archive + "/"))]
@@ -179,121 +214,3 @@ def scan(args, world, batch):
         print(*rows[0])
         return int(rows[0][1] != "draft")
     return 0
-
-
-def layout(config, stem, start, end):
-    """Carve out a table in assembly data or extend a neighboring C segment."""
-    items = list(re.finditer(
-        r"(?m)^( +)- \[(0x[\da-fA-F]+), ([.\w]+)(?:, ([\w.]+))?\][ \t]*$", config
-    ))
-    offsets = [int(m[2], 16) for m in items]
-    if not (start % 4 == end % 4 == 0 and start < end):
-        raise ValueError("Bad table range.")
-    owners = [i for i, m in enumerate(items) if m[3] == ".rodata" and m[4] == stem]
-    for i, m in enumerate(items[:-1]):
-        if m[3] != "rodata" or not offsets[i] <= start < end <= offsets[i+1]:
-            continue
-        lines = []
-        if start > offsets[i]:
-            lines.append(m[0])
-        if owners == [i-1] and start == offsets[i]:
-            pass  # existing C data grows at the end
-        elif owners == [i+1] and end == offsets[i+1]:
-            # Move the existing C data start earlier and preserve comments.
-            item = items[i+1]
-            suffix = config[m.end():item.start(2)] + hex(start) + config[item.end(2):]
-            return config[:m.start()] + "\n".join(lines) + suffix
-        elif owners:
-            raise ValueError("Separate data ranges share this C file. Split the source first.")
-        else:
-            lines.append(f"{m[1]}- [0x{start:X}, .rodata, {stem}]")
-        if end < offsets[i+1]:
-            lines.append(f"{m[1]}- [0x{end:X}, rodata]")
-        return config[:m.start()] + "\n".join(lines) + config[m.end():]
-    raise ValueError("No single assembly rodata region covers this table.")
-
-
-def check(world, batch, row, draft):
-    """Build the stage with real section placement. No source or ledger writes."""
-    import cli
-
-    if row["realm"] != "stage" or row["form"] != "stub":
-        raise ValueError("Scratch checks need one unmatched stage function.")
-    if cli.dirty():
-        raise ValueError("Use a clean verified checkout. The scratch build uses HEAD.")
-    label = workqueue.label(row)
-    _, tables = recover(world, label)
-    if len(tables) != 1:
-        raise ValueError("Lay out multiple tables manually.")
-    start, entries = next(iter(tables.values()))
-    src = Path(row["source"])
-    ar, part = src.parts[1:3]
-    config = Path("config/overlay", f"splat.us.{ar}", part + ".yaml")
-    name = row["name"]
-    cfg = layout((ROOT / config).read_text(), src.stem, start, start+4*len(entries))
-    text = focus.insert((ROOT / src).read_text(), name, draft.read_text())
-    out = batch.dir / "checks" / world.head[:12] / label
-    out.mkdir(parents=True, exist_ok=True)
-    # One directory per attempt. A previous exact patch cannot be mistaken
-    # for the result of a new failing attempt.
-    result = Path(tempfile.mkdtemp(dir=out))
-    print(f"{label}  {describe(tables)}  Log in {result}")
-    expected, origin, image = focus.reference(world.cache, row, world.report["trial_images"])
-    with tempfile.TemporaryDirectory(prefix="mml-switch-") as d:
-        root = Path(d)
-        cli.snapshot(root, world.head)
-        for path, updated in ((src, text), (config, cfg)):
-            (root / path).write_text(updated)
-        (root / "logs").mkdir()
-        (root / "build").mkdir()
-        sym = "build/generated.rock_neo.syms.txt"
-        shutil.copyfile(world.cache / sym, root / sym)
-        env = dict(os.environ, PATH=str(PYTHON.parent)+os.pathsep+os.environ["PATH"])
-        with (result / "build.log").open("w") as log:
-            proc = subprocess.run(
-                [PYTHON, "-B", "tools/verify/switches.py", ar, part, config, src, name],
-                env=env, cwd=root, stdout=log, stderr=subprocess.STDOUT,
-            )
-        if proc.returncode:
-            print("Build failed. Inspect build.log for compiler or layout errors.")
-            return 1
-        raw = (root / focus.image(focus.module(row))).read_bytes()
-        obj = root / ("build/" + str(src) + ".o")
-        listing = subprocess.check_output(["mipsel-elf-objdump", "-t", obj], text=True)
-        sizes = re.findall(r"\bF\s+\.text\s+([\da-fA-F]+)\s+"+re.escape(name)+r"$", listing, re.M)
-        if len(sizes) != 1:
-            raise ValueError("Expected one function symbol in the rebuilt object.")
-        linked = (root / "build" / (focus.module(row)+".map")).read_text()
-        matches = re.findall(r"^\s+(0x[\da-fA-F]+)\s+"+re.escape(name)+r"$", linked, re.M)
-        if len(matches) != 1:
-            raise ValueError("Could not establish the linked address from the map.")
-        addr = int(matches[0], 16)
-        rc = focus.compare_trial(root, row, expected, origin, image, addr, int(sizes[0], 16), raw)
-        if rc:
-            return rc
-        # verify still has to block assembly fallback and check every archive
-        with (result / "exact.diff").open("w") as stream:
-            for path in (src, config):
-                stream.writelines(difflib.unified_diff(
-                    (ROOT/path).read_text().splitlines(True), (root/path).read_text().splitlines(True),
-                    "a/"+str(path), "b/"+str(path)))
-    print("Scratch stage matched. Review exact.diff and run staged verification before committing.")
-    return 0
-
-
-if __name__ == "__main__":
-    import sys
-    sys.path.insert(0, str(Path("tools").resolve()))
-    import worker
-    from build_flags import flags
-    import buildoverlay as overlay
-
-    if not Path(".audit-scratch").is_file() or Path(".git").exists():
-        raise SystemExit("Needs a disposable build tree.")
-    archive, chunk, yaml, source, function = sys.argv[1:]
-    worker.split(Path(yaml))
-    pp = subprocess.check_output(["cpp", *flags("CPP_FLAGS", True), source])
-    cc = subprocess.check_output(["bin/cc1-27", *flags("CC_FLAGS", True)], input=pp)
-    focus.require_c_body(cc, function)
-    overlay.build_chunk(archive, chunk)
-    overlay.binarize_chunk(archive, chunk)

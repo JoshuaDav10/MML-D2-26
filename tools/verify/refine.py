@@ -137,8 +137,6 @@ def run(args, world, batch):
     label = workqueue.label(row)
     if row["form"] != "stub" or label not in world.task:
         raise ValueError("Expected a queued stub.")
-    if int(world.task[label]["Computed jumps"]):
-        raise ValueError("Use switches --check for switch layouts.")
     if label in batch.recorded():
         raise ValueError("Already matched in this batch.")
     text = batch.text(row["source"])

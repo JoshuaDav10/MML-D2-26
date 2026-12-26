@@ -292,6 +292,7 @@ class Queue(unittest.TestCase):
     def test_tiers(self):
         self.assertEqual(workqueue.route((20, 0, 0, 0, 0, 0, 1), False, "")[0], "standard")
         self.assertEqual(workqueue.route((20, 0, 0, 0, 1, 0, 1), False, "")[0], "hard")
+        self.assertEqual(workqueue.route((20, 0, 0, 0, 1, 0, 1), False, "ST03/f")[0], "standard")
         self.assertEqual(workqueue.route((20, 0, 0, 0, 0, 0, 1), True, "")[0], "hard")
         self.assertEqual(workqueue.route((300, 0, 0, 0, 0, 0, 1), False, "ST03/f")[0], "standard")
 

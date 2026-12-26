@@ -6,7 +6,8 @@ linked trial shows that a draft works in its destination file.
   standard   one leader per instruction shape, short enough for a routine draft
   reuse      same instruction shape as a leader, so the leader's draft is
              copied to it by ./mml submit. Nobody writes these by hand.
-  hard       computed jumps, geometry instructions, long or tangled flow
+  hard       geometry instructions, long or tangled flow, and a computed jump
+             with no similar verified C to start from
   map-first  still inside an assembly block. Split the file into functions first.
 """
 
@@ -109,7 +110,9 @@ def route(stats, failed, reference):
         reasons.append("many paths")
     if n >= 80 and indirect and (back or branches >= 6):
         reasons.append("indirect call with complex flow")
-    if failed or jumps or gte or (reasons and not reference):
+    # A switch needs no layout work any more (stage_rodata.py). It is only hard
+    # when there is nothing similar to start from.
+    if failed or gte or (reasons and not reference):
         return "hard", ", ".join(reasons)
     if reference:
         return "standard", "similar verified C"
