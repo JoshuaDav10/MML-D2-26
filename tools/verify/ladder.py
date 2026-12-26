@@ -257,20 +257,39 @@ def without(draft, names):
     return draft
 
 
-def retype_prototype(base, name, draft):
-    """Make an earlier one-line declaration of a function match its definition.
+def retype_prototype(base, name, draft, bare=False):
+    """Make earlier one-line declarations of a function match its definition.
 
     Returns the changed file text, or None when there is nothing to change.
     Callers compiled against the old declaration are covered by the trial,
     which compares the whole stage program.
+
+    With bare, or when the definition is old-style, the declaration keeps
+    empty brackets and only its return type changes. A caller that passes no
+    arguments still compiles then, which a full prototype would refuse.
     """
-    head = r"(?m)^([A-Za-z_][^\n;{}()=]*\b" + re.escape(name) + r"\s*\([^;{}]*\))"
-    m = re.search(head + r"\s*\{", draft)
+    start = r"(?m)^([A-Za-z_][^\n;{}()=]*\b" + re.escape(name) + r"\s*)\(([^;{}]*)\)"
+    new_style = re.search(start + r"\s*\{", draft)
+    m = new_style or re.search(start + r"[ \t]*\n(?:[^\n;{}]*;[ \t]*\n)+\{", draft)
     if not m:
         return None
-    signature = re.sub(r"\s+", " ", m[1]) + ";"
-    new, count = re.subn(head + r";[ \t]*$", signature, base)
+    arguments = m[2] if new_style and not bare else ""
+    signature = re.sub(r"\s+", " ", f"{m[1]}({arguments})") + ";"
+    new, count = re.subn(start + r";[ \t]*$", lambda _: signature, base)
     return new if count and new != base else None
+
+
+NOISE = re.compile(
+    r"warning: .* redefined|previous definition|^\s*\d*\s*\|| In function `|^In file included"
+)
+
+
+def main_error(lines):
+    """The line that says what went wrong, past the warnings in front of it."""
+    for line in lines:
+        if not NOISE.search(line):
+            return line
+    return lines[0] if lines else ""
 
 
 def submit(world, batch, label, draft, how, spread=True, quiet=False):
@@ -283,7 +302,7 @@ def submit(world, batch, label, draft, how, spread=True, quiet=False):
 
     def place(text, retype):
         if retype:
-            text = retype_prototype(text, name, draft) or text
+            text = retype_prototype(text, name, draft, bare=retype == "bare") or text
         return focus.insert(text, name, wrap(drop_known_types(draft, text)))
 
     try:
@@ -295,6 +314,12 @@ def submit(world, batch, label, draft, how, spread=True, quiet=False):
             original, draft = draft, without(draft, clash - {name})
             retype = name in clash and bool(retype_prototype(base, name, draft))
             again = trial(row, place(base, retype))
+            if retype and again[0] == "ERROR" and re.search(
+                r"too (few|many) arguments to function `" + re.escape(name), "\n".join(again[1])
+            ):
+                # a caller passes other arguments: change the return type only
+                retype = "bare"
+                again = trial(row, place(base, retype))
             if again[0] == "EXACT":
                 status, lines = again
                 kept = sorted(clash - {name})
@@ -431,7 +456,7 @@ def spread_draft(world, batch, label, draft, quiet=False):
         if status == "EXACT":
             exact += 1
         elif status != "RECORDED":
-            left.append((target, lines[0] if lines else status))
+            left.append((target, main_error(lines) or status))
     if not targets:
         return []
     out = [f"Copied to {exact} of {len(targets)} look-alikes."]

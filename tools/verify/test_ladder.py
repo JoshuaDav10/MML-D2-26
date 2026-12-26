@@ -136,6 +136,30 @@ class Submitting(unittest.TestCase):
         same = "s32 func_8010491C(Actor *actor, s32 n);\n"
         self.assertIsNone(ladder.retype_prototype(same, "func_8010491C", draft))
 
+    def test_retype_keeps_empty_brackets_for_callers_without_arguments(self):
+        # split1: two callers were written as f(); a full prototype refused them
+        base = "M2C_UNK func_8011C060();\nint a;\nM2C_UNK func_8011C060();\n"
+        draft = "void func_8011C060(u8 *actor) {\n}\n"
+        both = "void func_8011C060();\nint a;\nvoid func_8011C060();\n"
+        self.assertEqual(ladder.retype_prototype(base, "func_8011C060", draft, bare=True), both)
+        full = ladder.retype_prototype(base, "func_8011C060", draft)
+        self.assertEqual(full.count("void func_8011C060(u8 *actor);"), 2)
+        old_style = "void func_8011C060(actor)\n    u8 *actor;\n{\n}\n"
+        self.assertEqual(ladder.retype_prototype(base, "func_8011C060", old_style), both)
+
+    def test_main_error_looks_past_macro_warnings(self):
+        lines = [
+            'src/a.c:10: warning: "W4A" redefined',
+            " 4151 | #define W4A ((LaunchActor *)work)",
+            "      |         ^~~",
+            "src/a.c:9: note: this is the location of the previous definition",
+            "src/a.c: In function `func_80108C68':",
+            "src/a.c:116: parse error before `StageActor'",
+        ]
+        self.assertEqual(ladder.main_error(lines), lines[-1])
+        self.assertEqual(ladder.main_error(lines[:1]), lines[0])
+        self.assertEqual(ladder.main_error([]), "")
+
 
 class Rounds(unittest.TestCase):
     """What the round of 2026-12-25 taught, kept as behaviour."""

@@ -82,6 +82,20 @@ Leave stage layout work to the lead. Never move or delete a `RODATA_FILE` or
    a draft for one of the listed ones against that file's declarations and
    submit it. It is copied to the rest. The group is done when none is left.
 
+   A draft written this way fits almost any file, so use it for the copy:
+
+   - A name the other file already declares: do not declare it. Call through a
+     cast of the function, `((s32 (*)(void *))func_8004B414)(actor)`, and read
+     data through a cast of its address, `*(s32 *)&Moji_flag`.
+   - A name it declares further down: declare it with empty brackets and the
+     right return type, `s32 func_801093EC();`, then call through a cast.
+   - A name it does not declare: declare it in full.
+   - Put the function's address in the names of your own types.
+
+   Never define the function under another name with `asm("func_X")`, and never
+   pin a variable to a register. If the tool will not take the signature you
+   need, defer with a note that says so.
+
 5. **Stop after about six failed drafts of one function.** Run
 
    ```sh
@@ -157,6 +171,15 @@ your difference up there before a second guess. The habits that come up most:
 
 - The order of local declarations changes the order of the first instructions.
 - A stack frame 8 bytes too small wants an unused local, such as `s32 unused[2];`.
+  First ask whether the original had an `s8` or `s16` local there: a narrow local
+  that is also used as a whole number takes 8 bytes of frame and changes which
+  register the value is in. Take the dummy out before you try narrow types.
+- When arms of a `switch` end alike, write the shared statements out in each
+  arm. Which copy the compiler keeps sets the order of the code.
+- A real instruction in a delay slot where your draft has `nop`: the function
+  is probably `void`.
+- When only two registers are swapped, wrap one use of the value that should
+  get the lower register in `do { } while (0);`.
 - Struct assignment gives the `lwl/lwr` and `swl/swr` copies. Field-by-field
   assignment does not.
 - `__builtin_abs(x)` gives `bgez; nop; negu`.

@@ -1957,3 +1957,139 @@ rule about single-assignment locals was found, after reasoning about it had fail
 - Sparse case numbers (0, 9, 14, 19, 20, 26, 29) are still one plain switch. The
   table has 30 entries and the gaps point at the end.
 
+
+## 2026-12-26 — THE SPLIT ROUND: WHAT THIRTEEN LONG FUNCTIONS AND 800 SHORT ONES TAUGHT
+
+Batch `split1`, verified at `542e167`. Twelve mid-model workers took short
+functions, two strong-model workers took what those parked, and the lead took
+thirteen families of 114 to 581 instructions. The figures are in
+docs/PLAYBOOK.md. This section is what to write. Each rule names the function
+it was proved on.
+
+**Long functions are mostly exact on the first or second draft when they are
+written the plain way.** Seven of the thirteen needed at most two drafts. What
+"plain" means for this compiler:
+
+- **Typed struct views, not raw offsets.** `PlayerHold *player = (PlayerHold
+  *)&Player_work;` and named fields. Raw `u8 *` offsets change the order of
+  loads and stores and the length (ST03/func_80110E88). The compiler may move a
+  load above a store to a struct field or an array element. It will not move it
+  above a store through a cast such as `*(s16 *)(actor + 0xB0)`
+  (ST09/func_8010D5C0, written as `((s16 *)actor)[0xB0 / 2]`).
+- **Follow the base register of each access.** When the listing reaches one
+  structure as `0xCA(s4)` in one place and `0x6(s6)` in another, write
+  `actor->body.flags` in the first place and `body->flags` in the second
+  (ST09/func_8010B084, ST03/func_8010EC54).
+- **Write every arm out in full.** When arms of a switch end alike, the
+  original wrote the shared statements in each arm. The compiler folds the
+  copies, and which copy it keeps sets the order of the code. An earlier copy
+  is replaced by a jump into the last one. After that, arms that have become
+  alike are folded into the first of them. A shared end written once, a fall
+  through, or a `goto` gives another order (ST00/func_8010F9F4,
+  ST03/func_80111524, ST03/func_8010EC54, ST05/func_801283B0 with 42 cases
+  exact on the second draft).
+- **A case label may sit inside another case.** In ST03/func_8010EC54 case 2
+  falls into case 3, and case 15 has its own copy of the same countdown. One
+  copy shared by a fall from 15 into 3 moved two instructions. A third copy in
+  case 2 moved a pointer to another register: every extra use of a variable
+  raises its claim on the low saved registers.
+- **Statement order is visible.** The order of stores to different fields
+  follows the source unless a load is in the way. Try the listing's order
+  first, then swap neighbours. ST05/func_80126990 needed its first five
+  statements in one of eight orders. A script tried all eight in ten seconds.
+- **One variable read once.** A field used in three products is one local read
+  before them (`speed = shot->speed;`). Reading the field in each product gives
+  three loads, because every store through a pointer makes the compiler forget
+  what it loaded (ST06/func_8011B998). The opposite case is in the section
+  above: a local that only names an expression moves loads the wrong way.
+- **Two instructions on one register are two statements on one variable.**
+  `lbu a1; andi a1,a1,0x1f` is `n = watch->object; n &= 0x1F;`
+  (ST00/func_80111810, the last of 41 register differences).
+- **A register that seems unrelated to its use is a variable used twice.** One
+  `n` was first a coordinate and later a bit number. One `obj` held an earlier
+  value and then a call result (`obj = (u8 *)before; ...; obj = found;`).
+- **Narrow locals cost stack.** An `s8` or `s16` local that is also used as a
+  whole number takes 8 bytes of frame and gives the `lb v1; move a2,v1` copy.
+  A draft that needs `s32 unused[N]` to reach the frame size is probably
+  missing such locals. Take the dummy out before trying narrow types
+  (ST00/func_80106B10, ST09/func_8010DD90). `(u8)item` at a call gives the
+  copy. `item & 0xFF` does not.
+- **Neighbouring tests fold.** `a == 2 || a == 3` becomes one range test.
+  `actor->step == 0 && actor->stage == 6` on neighbouring bytes becomes one
+  word load and a mask, but only with struct fields and one `&&`, not nested
+  `if`s.
+- **The first block in the listing is the `if` block.** When the original lays
+  the "else" body first, turn the condition round.
+- **`x * 10 / 10` in one expression is cancelled.** The original has both.
+  Write two statements.
+- **An if-chain on a byte field** gives `lbu; andi` and a row of `bne`. A
+  switch gives a compare tree. With two case values the compiler tests them in
+  order. A third label beside `default` (`case 2: default:`) gives the
+  three-way tree (ST05/func_80126990).
+- **Absolute value** as `(x) < 0 ? -(x) : (x)` carries the following shift into
+  each arm. `__builtin_abs` does not (ST00/func_8010FDD4).
+- **Pointer loops.** `for (p = list; p->object != 0xFF; p++)` gives the second
+  walking pointer. An index loop gives a counter and a bigger frame.
+
+**When only two registers are swapped.** Found by the second pass on functions
+the first pass had parked:
+
+- Wrap one use of the value that should get the lower register in
+  `do { } while (0);`. The extra loop weight moves it up. Nest it twice if once
+  is not enough (ST05/func_80106098, ST00/func_80105DEC).
+- Or reuse one local for several values (ST00/func_80112568: one `word` holds a
+  colour, then two position words), or split one into two (ST00/func_8011085C).
+- A constant kept in a register across stores is a local of the narrow type
+  that is assigned twice (ST02/func_801015B0: `s8` holding 3, later -3).
+- A pointer the compiler folds back to its symbol after a join: make the call
+  in both arms, `if (area == 0xB) f(7); else f(2);` (ST0B/func_80118B38).
+- `addu v0,a1,v0` against `addu v0,v0,a1` on a table read: index an array
+  inside a struct through the pointer, or write `*(u8 *)(idx + (s32)table)`.
+
+**Smaller habits from the short functions**, each seen at least twice:
+
+- A real instruction in a delay slot where the draft has `nop`: the function is
+  `void`. A value-returning function keeps `v0` busy.
+- An empty `case 2: break;` changes the compare tree or the jump table.
+- `if (*(s16 *)p) { *(s16 *)p -= 1; }` on memory for counters.
+- `v[2] = v[1] = v[0] = K;` for one constant stored three times.
+- `a - b >= 0 ? a - b > K : b - a > K` for a distance test without a local.
+- `*(u8 *)&D = 0x82` when the listing has `li 130` and the global is signed.
+- `(u16)(x * 4) >> 6` for `sll 18; srl 22`.
+- Leaving a callee undeclared, or casting it to an `s32`-returning type,
+  removes an `sll/sra` after the call.
+- Old-style definitions (`f(a) s16 a; { ... }`) when a prototype with a narrow
+  parameter cannot be made to agree with the file.
+
+**Look-alikes in files that declare things differently.** Nine of the
+thirteen families had copies that did not compile in the other file. One
+recipe fixed every one, by script, from the brief's three declaration lists:
+
+- A name under "Already declared": do not declare it. Call through a cast of
+  the function, `((s32 (*)(void *))func_8004B414)(actor)`. Read data through a
+  cast of its address, `*(s32 *)&Moji_flag`.
+- A name under "Declared further down": declare it with empty brackets and the
+  right return type, `s32 func_801093EC();`. That agrees with any later
+  prototype of pointers and whole numbers. Then call through a cast.
+- A name under "Not declared yet": declare it in full.
+- Give the draft's own types the function's address in their names.
+
+Try each generated draft with `./mml try` before `submit`. A failed submit
+counts against the limit of twenty.
+
+**Do not define a function under another name.** Two workers got round a
+clash with `void body(u8 *a) asm("func_X");`. It matches, and the function
+then has no definition under its own name. The merge renamed ten of them and
+corrected the earlier declarations. The cause was that `submit` could not
+change an earlier `M2C_UNK f();` when a caller was written `f();`. It can now
+(docs/PLAYBOOK.md, "Split round"). The same goes for `register ... asm("$6")`:
+it is not source.
+
+**This build of the compiler writes `double` constants wrongly.**
+`-233016.888918016` comes out as `.word 0x1c810c7c, 0`. A function with
+floating-point arithmetic cannot match until that is fixed in `bin/cc1-27` or
+worked round in the pipeline. ST02/func_801020B0 is parked for this reason.
+Its only matching draft passed the constant's bits in a pinned register, and
+that is not source. The helpers it calls are the compiler's own
+(`func_80069630` converts a whole number to a double, `func_80069038`
+multiplies, `func_80069530` converts back).

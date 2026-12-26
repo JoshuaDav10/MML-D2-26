@@ -313,6 +313,60 @@ cause blocks the most functions?") and answered in a throwaway build tree
 where one stage rebuilds in two seconds. Every stage was rebuilt there before
 anything was changed in the checkout.
 
+### Split round, 2026-12-26
+
+Batch `split1`, from `e16af63` to `542e167`. The lead took long functions and
+the tools. Twelve mid-model workers took 40 short leaders each, in the
+background, from `./mml queue --deal 12 --each 40`. Two strong-model workers
+then took what those had parked.
+
+| Who | Leaders | Exact | Recorded copies | Bytes of copies | Tokens | Tokens per copy |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12 mid workers (Sonnet 5.6) | 480 | 458 | 814 | 213,836 | 3,176,885 | 3,900 |
+| 2 second-pass workers (Opus 5.6) | 17 parked | 17, one taken out at the merge | 31 | 10,280 | 454,207 | 14,650 |
+| Lead (Fable 5.2) | 13 long families | 13 | 104 | 105,256 | not measured | |
+
+**Verified gain: 818 distinct functions, 291,460 bytes, 948 locations.** The
+total went from 41.40% to 54.53% of the bytes.
+
+What the round says:
+
+- **The split works.** A third of the bytes came from thirteen functions. A
+  mid model would have parked most of them: the shortest was 114 instructions
+  and five were switches. None of the 480 short leaders needed the lead. Five
+  of them are still parked.
+- **Short functions cost more now.** About 3,900 tokens a copy against 1,170 in
+  the second round. The queue is deeper, so a leader has fewer look-alikes
+  (1.8 copies each here, 6 then) and more of them need a second draft.
+- **The second pass cleared all 17.** Every one was a scheduling or register
+  puzzle. The first pass had spent its six drafts and written a note saying
+  what differed, and that note is what the second pass started from. Keep the
+  six-draft rule. It is what makes the second pass cheap.
+- **The six-draft rule mostly held.** 1,011 drafts failed, spread over 578
+  functions. One worker went past six on three functions, and it was also the
+  slowest (93 failed drafts for 41 exact).
+- **One merge, one fix-up.** 949 recorded copies merged into 40 files with one
+  command and were all exact in the checkout. One was then taken out by hand
+  and ten were renamed (see notes/LESSONS.md, the last section).
+- **Declaration clashes were again the main cause of failed drafts and of
+  copies left over.** The recipe now in docs/WORKER_BRIEF.md removes them.
+
+Tool changes that came out of the workers' reports:
+
+- `submit` could not record a function when the file declared it as
+  `M2C_UNK f();` and a caller was written `f();`. A full prototype refused the
+  caller. It now changes only the return type and keeps the empty brackets. It
+  also reads old-style definitions. Tests are in `test_ladder.py`.
+- A look-alike that did not compile was listed with the first warning in the
+  output. It is now listed with the error.
+
+Still open, so a worker should know them:
+
+- `./mml try` does not rewrite an earlier declaration. Use `submit` or
+  `./mml lab` for a change of return type.
+- `./mml brief` fails on a function another worker has already recorded.
+- The compiler build writes `double` constants wrongly (see notes/LESSONS.md).
+
 ## Known limits
 
 - Machine-translated functions are byte-exact but unread. They carry the line
