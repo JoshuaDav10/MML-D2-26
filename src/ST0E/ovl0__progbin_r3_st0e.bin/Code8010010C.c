@@ -3684,7 +3684,13 @@ void func_8010D250(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010D37C);
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010D41C);
+/* Writes this event's value into its slot of the table, then marks the event finished.
+ * This file already sees the table as plain words, three to a record. */
+void func_8010D41C(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44) * 3] = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010D448);
 void *func_8002D464();
 extern s32 (*D_80110BF0[])();

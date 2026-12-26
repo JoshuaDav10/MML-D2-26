@@ -9341,7 +9341,15 @@ void func_80125C88(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80125DB4);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80125E54);
+#include "stage_event_slot.h"
+extern EventSlot D_8015C008[];
+
+/* Writes this event's value into its slot of the table, then marks the event finished. */
+void func_80125E54(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80125E80);
 /* Runs the actor's routine and then updates its child work area. */
 extern void (*D_801335C0[])(u8 *, u8 *, u8 *);

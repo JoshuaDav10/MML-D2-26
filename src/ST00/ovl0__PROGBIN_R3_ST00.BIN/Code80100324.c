@@ -2538,7 +2538,15 @@ void func_801127A0(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801128CC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112968);
+#include "stage_event_slot.h"
+extern EventSlot D_8015C008[];
+
+/* Writes this event's value into its slot of the table, then marks the event finished. */
+void func_80112968(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 M2C_UNK func_801129D4();
 M2C_UNK func_80112B28();
 
@@ -2800,7 +2808,17 @@ void func_80113BB4(u8 *work) {
     D_8011CAB8[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113BF0);
+extern u8 *D_800C4C88[];
+
+/* Copies the three 16-bit values at 0x38 from the object this one is linked to. */
+void func_80113BF0(u8 *work) {
+    u8 *other = D_800C4C88[(s8)work[0xC]];
+
+    *(u16 *)(work + 0x38) = *(u16 *)(other + 0x38);
+    *(u16 *)(work + 0x3A) = *(u16 *)(other + 0x3A);
+    *(u16 *)(work + 0x3C) = *(u16 *)(other + 0x3C);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113C30);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113C98);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113D64);

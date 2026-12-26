@@ -2482,7 +2482,15 @@ void func_8011893C(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80118A68);
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80118B04);
+#include "stage_event_slot.h"
+extern EventSlot D_8015C008[];
+
+/* Writes this event's value into its slot of the table, then marks the event finished. */
+void func_80118B04(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 extern s32 (*D_8011E4D8[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -2542,7 +2550,13 @@ void func_801194C8(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_801195F4);
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80119694);
+
+/* Writes this event's value into its slot of the table, then marks the event finished. */
+void func_80119694(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_801196C0);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80119A5C);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80119D50);
@@ -2583,7 +2597,13 @@ void func_80119EA4(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80119FD0);
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_8011A070);
+
+/* Writes this event's value into its slot of the table, then marks the event finished. */
+void func_8011A070(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_8011A09C);
 void *func_800317AC(s32);
 /* Spawn a follow-up effect in a free slot, then close this one. */

@@ -2081,7 +2081,15 @@ void func_80108978(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80108AA4);
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80108B44);
+#include "stage_event_slot.h"
+extern EventSlot D_8015C008[];
+
+/* Writes this event's value into its slot of the table, then marks the event finished. */
+void func_80108B44(u8 *work) {
+    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    work[8] = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80108B70);
 
 void func_80108F14(u8 *work) {
