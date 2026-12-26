@@ -463,7 +463,7 @@ A staged preview prints its own path and leaves the official report alone. Keep 
 | Expected one INCLUDE_ASM | Check the target and file. If the function already has C, use `--file` or edit the source directly. |
 | Build inputs changed | Stage the complete set of related changes, review `git diff --cached`, then run `./mml verify --staged`. |
 | Another verification is running | Wait for that verification to finish in this checkout. Fast trials use separate temporary folders. |
-| A range, address set or previous ledger changed | Stop claiming progress. Inspect the change and recover the original ledger if needed. Boundary changes require a reviewed map update. |
+| A range, address set or previous ledger changed | Stop claiming progress. Inspect the change and recover the original ledger if needed. Boundary changes require a reviewed map update: an entry in `tools/verify/baseline/AMENDMENTS.md` with the owner's yes, and its rows in `amendments.csv`. |
 | A clean build failed | Save the first error and run ID. Inspect the run's log if present. Check `./mml doctor` and retry after fixing the cause. |
 
 If you need help, include the command, commit ID from `git rev-parse --short HEAD`, target, archive and first relevant error. Review snippets for personal paths and game data before sharing.

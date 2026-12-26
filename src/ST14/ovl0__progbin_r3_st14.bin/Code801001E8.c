@@ -7642,7 +7642,6 @@ s32 func_8010D8FC(void *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST14/../../../asm/ST14/ovl0__progbin_r3_st14.bin/nonmatchings/Code801001E8", func_8010D984);
-INCLUDE_ASM("config/overlay/splat.us.ST14/../../../asm/ST14/ovl0__progbin_r3_st14.bin/nonmatchings/Code801001E8", func_8010D9F8);
 extern PairPos D_800B5274;
 extern PairPos D_800B5558;
 s32 func_80030418();

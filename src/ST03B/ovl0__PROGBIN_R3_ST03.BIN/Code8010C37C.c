@@ -803,9 +803,42 @@ void func_8010D3C4(void) {
     ((void (*)())func_80031824)();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010D3E4);
+// Clears the animation the first time through this step.
+void func_8010D3E4(u8 *actor) {
+    if (actor[0xA] == 0) {
+        actor[0xA]++;
+        actor[0xAC] = 0;
+    }
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010D400);
+
+s16 func_80031BEC(void *, void *, s16, s16);
+u8 *func_80036294(s32);
+
+#ifndef STAGE_ST03_VEC_H
+#define STAGE_ST03_VEC_H
+#include "types.h"
+typedef struct { s16 x, y, z, pad; } VecSt03;
+typedef struct { s32 x, y, z, pad; } FixSt03;
+#endif
+
+// Keeps turning towards the object named by the actor's parameter.
+void func_8010D404(u8 *actor) {
+    u8 *work = actor + 0x348;
+
+    switch (actor[0xA]) {
+    case 0:
+        actor[0xA]++;
+        actor[0xAC] = 0;
+        *(s16 *)(actor + 0x64) = 0x20;
+    case 1:
+        *(VecSt03 *)(work + 0xC) = *(VecSt03 *)(func_80036294(*(s8 *)(actor + 0xC)) + 0x14);
+        *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56)
+            + func_80031BEC(actor + 0x14, work + 0xC, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x64))) & 0xFFF;
+        break;
+    }
+}
+
 
 struct PL_WORK2;
 extern struct PL_WORK2 Player_work;

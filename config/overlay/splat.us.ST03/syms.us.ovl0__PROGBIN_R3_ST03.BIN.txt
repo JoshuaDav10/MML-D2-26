@@ -1,0 +1,5 @@
+// A call left over from another stage's layout targets the middle of a function here.
+// The splitter would start a function at that address; the real boundaries are given instead.
+func_8010D3E4 = 0x8010D3E4; // type:func size:0x20
+func_8010D404 = 0x8010D404; // type:func size:0xBC
+func_8010D400 = 0x8010D400; // ignore:true

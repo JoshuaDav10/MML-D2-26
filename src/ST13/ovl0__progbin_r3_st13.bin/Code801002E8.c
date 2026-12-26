@@ -6825,8 +6825,28 @@ s32 func_8010D88C(void *arg) {
     *(u16 *)(actor + 0x56) &= 0xFFF;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8010D928);
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8010D9F8);
+/* Turns toward the target and moves; while the hit state lasts it counts up to 180 steps, then goes back to its first state. */
+void func_8010D928(void *arg) {
+    u8 *actor = arg;
+    u8 *work = actor + 0x348;
+
+    if (actor[3] == 2 && (*(u32 *)(actor + 8) & 0xFFFF00) == 0x60000) {
+        if (actor[0xCB] < 0xB4) {
+            *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(work + 0x3A))) & 0xFFF;
+            func_8002FEA4(actor, *(s16 *)(actor + 0x44), 0, 0);
+            actor[0xCB]++;
+        } else {
+            actor[0xCB] = 0;
+            actor[9] = 1;
+            actor[0xA] = 0;
+            actor[0xCA] &= 0x7F;
+        }
+    } else {
+        *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(work + 0x3A))) & 0xFFF;
+        func_8002FEA4(actor, *(s16 *)(actor + 0x44), 0, 0);
+    }
+}
+
 typedef struct {
     u8 pad0[3];
     u8 variant;

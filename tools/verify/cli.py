@@ -23,7 +23,7 @@ import report
 import stage_map
 import main_map
 import workqueue
-from compare import compare, coverage
+from compare import AMENDMENTS, compare, coverage, hand_rows, readrows
 from toolchain import (
     HERE,
     HOST_TOOLS,
@@ -109,6 +109,13 @@ def report_line(d):
         r = rows[key]
         print(
             f"{label:23} {r['functions']:>5,} / {r['total_functions']:,} functions    {r['bytes']:>7,} / {r['total_bytes']:,} bytes  ({100 * r['bytes'] / r['total_bytes']:.2f}%)"
+        )
+    apart = rows.get("by_hand")
+    if apart:
+        w, t = apart["written"], apart["tuned"]
+        print(
+            f"Assembly in the original, counted apart: {w['functions']} written by hand "
+            f"({w['bytes']:,} bytes), {t['functions']} tuned by hand ({t['bytes']:,} bytes)"
         )
     print(
         "Coverage excludes SDK, boot, weapons and support. Matching does not certify readability."
@@ -282,6 +289,8 @@ def verify(args):
         run_worker(path, log, args.jobs)
         audit = output / "audit.csv"
         blocked = output / "blocked.csv"
+        changes = readrows(AMENDMENTS) if AMENDMENTS.is_file() else []
+        hand = hand_rows()
         shutil.copy2(path / "build/audit.csv", audit)
         shutil.copy2(path / "logs/blocked.csv", blocked)
         result = {
@@ -300,15 +309,15 @@ def verify(args):
             "compiler_sha256": digest(path / "bin/cc1-27"),
             "matched_archives": 205,
             "matched_configured_chunks": 604,
-            "july_delta": compare(BASE, audit, blocked),
-            "coverage": coverage(audit),
+            "july_delta": compare(BASE, audit, blocked, changes, hand),
+            "coverage": coverage(audit, hand),
         }
         if not args.staged:
             print("Preparing local linker inputs for ./mml try", flush=True)
             result["trial_images"] = focus.prepare(path, output)
         if old:
             result["compared_to"] = old[0]
-            result["previous_delta"] = compare(old[1], audit, blocked)
+            result["previous_delta"] = compare(old[1], audit, blocked, changes, hand)
     if (
         current_head() != head
         or (not args.staged and dirty())

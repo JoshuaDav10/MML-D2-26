@@ -18,6 +18,7 @@ import hashlib
 import struct
 from pathlib import Path
 
+import compare
 import focus
 import stage_map
 from toolchain import ROOT, STATE
@@ -152,8 +153,13 @@ def machine_misses():
     return out
 
 
-def build(rows, head, misses=frozenset(), machine=None):
-    rows = [r for r in rows if r["realm"] in ("engine", "stage")]
+def build(rows, head, misses=frozenset(), machine=None, hand=None):
+    hand = compare.hand_rows() if hand is None else hand
+    rows = [
+        r
+        for r in rows
+        if r["realm"] in ("engine", "stage") and (r["archive"], r["vram"]) not in hand
+    ]
     solved = {r["sha256"] for r in rows if r["realm"] == "stage" and r["form"] == "C"}
     references, copies = {}, collections.defaultdict(list)
     for r in rows:
