@@ -705,7 +705,8 @@ def clean(text):
         if line == CLOSE:
             inside = False
             continue
-        key = re.sub(r"\s+", " ", line.strip())
+        key = re.sub(r"\s+", " ", line.rstrip())
+        # only lines that start in the first column. Locals are indented.
         repeat = ONE_LINE.match(key) or key.startswith('#include "')
         if repeat and key in seen and inside:
             continue

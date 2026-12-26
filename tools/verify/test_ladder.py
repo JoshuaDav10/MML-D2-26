@@ -90,6 +90,13 @@ class Merging(unittest.TestCase):
              "int h(void) {", "    return 1;", "}", "x = 1;"],
         )  # fmt: skip
 
+    def test_clean_keeps_repeated_locals(self):
+        o, c = ladder.OPEN, ladder.CLOSE
+        one = ["void f(void) {", "    s32 temp;", "    temp = 1;", "}"]
+        two = ["void g(void) {", "    s32 temp;", "    temp = 1;", "}"]
+        text = "\n".join([o, *one, c, o, *two, c])
+        self.assertEqual(ladder.clean(text).split("\n"), one + two)
+
     def test_hoist_helper(self):
         text = '#include "common.h"\n\nint a;\n#include "auto_draft.h"\nint b;\n#include "auto_draft.h"\n'
         self.assertEqual(
