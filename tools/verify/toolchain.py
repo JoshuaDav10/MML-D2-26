@@ -33,7 +33,21 @@ TOOLS = {
         "92a7b453afd15e4e5ec5b4a49e30756ca0350dcdce53000687c9b07828de179f",
     ),
 }
-COMPILER_HASH = "5371de6b1748a562cf3fd1f3730840075b9df7fddc33056e3244ac9a5a7ff62c"
+# bin/cc1-27 is GCC 2.7.2 built for a 64-bit host, with one fix made in the binary.
+# reorg.c calls negate_rtx with no declaration in sight, so on a 64-bit host the
+# pointer it returns was cut to 32 bits, and the compiler crashed every time the
+# delayed-branch pass moved an add of a constant from the top of a loop into the
+# branch slot. The fix keeps the whole pointer (mov %eax,%ecx became
+# mov %rax,%rcx; the two instructions after it are folded into one to make room).
+# Input that compiled before cannot come out differently: that path always crashed.
+# tools/verify/test_compiler.py checks all of this.
+COMPILER_HASH = "487f865e69e2c85d4058275e3854b8e7623ff75d9274c7c9c12101aaf0b5f467"
+COMPILER_FIX = dict(
+    before="5371de6b1748a562cf3fd1f3730840075b9df7fddc33056e3244ac9a5a7ff62c",
+    offset=0x16FF9C,
+    old="89c1488b45980fb640020fb6f0",
+    new="4889c1488b45980fb670026690",
+)
 HOST_TOOLS = (
     "git",
     "make",

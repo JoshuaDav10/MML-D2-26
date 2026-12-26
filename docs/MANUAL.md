@@ -73,7 +73,7 @@ This workflow has been tested on x86-64 Linux with Python 3.14. You need a few G
 
 - Git, Bash, GNU Make, `cpp`, `patch`, `xxd`, `cmp` and `sha1sum`.
 - Python 3.12 or newer with `venv` and `pip`.
-- Little-endian MIPS binutils providing `mipsel-elf-as`, `mipsel-elf-ld`, `mipsel-elf-objcopy` and `mipsel-elf-objdump`. The historical compiler in `bin/cc1-27` must run on your system.
+- Little-endian MIPS binutils providing `mipsel-elf-as`, `mipsel-elf-ld`, `mipsel-elf-objcopy` and `mipsel-elf-objdump`. The historical compiler in `bin/cc1-27` must run on your system. It is GCC 2.7.2 built for a 64-bit host with one 13-byte fix for a crash of that build; `tools/verify/toolchain.py` records the bytes and the hash before the fix, and `tools/verify/test_compiler.py` checks them.
 - For extraction only, `dumpsxiso` from the mkpsxiso project.
 
 ```sh
