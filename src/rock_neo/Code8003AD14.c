@@ -196,14 +196,33 @@ s32 func_8003B4BC(s32 area, s32 id) {
     return -1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003AD14", func_8003B540);
+/* Sets an object's saved 2-bit state. */
+s32 func_8003B540(s32 area, s32 id, s32 value) {
+    extern s8 D_80089F04[];
+    extern u32 D_800BD3B8[][0x80];
+    s32 bank;
+    u32 *saved;
+    s32 shift;
+
+    if (id >= 0) {
+        bank = D_80089F04[area];
+        if (bank >= 0) {
+            saved = D_800BD3B8[bank];
+            saved[id >> 4] = (saved[id >> 4] & ~(3 << ((id & 0xF) * 2))) | (value << ((id & 0xF) * 2));
+            return 1;
+        }
+    }
+    return -1;
+}
+
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003AD14", func_8003B5B4);
 /* Grades every object of one kind by the remaining count and records it. */
 void func_8003B8B0(u32 *remaining, u32 total, u32 kind, s32 area, s32 flag) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B8B0;
     extern Entry_8003B8B0 D_8015C008[];
     s32 func_8003B360();
-    void func_8003B540();
+    s32 func_8003B540();
     void Sce_flag_on();
     void Sce_flag_off();
     u32 level;

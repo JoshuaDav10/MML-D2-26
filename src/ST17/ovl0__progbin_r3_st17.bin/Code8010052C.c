@@ -2745,7 +2745,140 @@ void func_80105830(u8 *actor) {
 }
 
 RODATA_FILE(06);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80105A0C);
+typedef struct {
+    u8 *point;
+    u8 unk4;
+    u8 unk5;
+    s16 unk6;
+    u8 pad08[8];
+} Slot_80105A0C;
+
+typedef struct {
+    u8 shape;
+    u8 owner;
+    u8 count;
+    u8 life[9];
+    s16 unkC;
+    u8 kind;
+    u8 pad0F[3];
+    s16 unk12;
+    s32 color;
+    Slot_80105A0C slots[1][8];
+} Trail_80105A0C;
+
+/* Spawns a ribbon object of one of four kinds and points its rows at the owner's joint positions. */
+s32 func_80105A0C(owner, kind, points)
+    u8 *owner;
+    s8 kind;
+    u8 *points;
+{
+    extern u8 *func_80031498();
+    extern M2C_UNK func_8003187C(s32);
+    u8 *object = func_80031498();
+    Trail_80105A0C *trail;
+    Slot_80105A0C *slot;
+    u8 i;
+    u8 j;
+
+    if (object == NULL) {
+        return 0;
+    }
+    object[0] = 1;
+    object[2] = 3;
+    object[4] = 0;
+    object[3] = kind;
+    *(s32 *)(object + 0xC) = 0;
+    *(s32 *)(object + 0x10) = 0;
+    object[6] |= 0x20;
+    trail = (Trail_80105A0C *)(object + 0x88);
+    switch (kind) {
+    case 0:
+        trail->shape = 0;
+        trail->kind = 1;
+        trail->color = 0x2E404040;
+        trail->count = 9;
+        break;
+    case 1:
+        trail->shape = 3;
+        trail->kind = 1;
+        trail->color = 0x2E404040;
+        trail->count = 9;
+        break;
+    case 2:
+        trail->shape = 4;
+        trail->kind = 2;
+        trail->color = 0x2E808080;
+        trail->count = 9;
+        break;
+    case 3:
+        trail->shape = 5;
+        trail->kind = 3;
+        trail->color = 0x2E808080;
+        trail->count = 9;
+        break;
+    default:
+        func_8003187C((s32)object);
+        return 0;
+    }
+    trail->unkC = 0x3FF;
+    trail->owner = owner[1];
+    trail->unk12 = 0;
+    if (kind == 0) {
+        for (i = 0; i < trail->count; i++) {
+            trail->life[i] = 7;
+            for (j = 0; j < 8; j++) {
+                slot = (Slot_80105A0C *)((u8 *)trail + ((i << 7) + 0x18) + (j << 4));
+                switch (i) {
+                case 0:
+                    slot->point = points + 0x10;
+                    break;
+                case 3:
+                    slot->point = points + 0x70;
+                    break;
+                case 6:
+                    slot->point = points + 0x78;
+                    break;
+                case 1:
+                    slot->point = points;
+                    break;
+                case 4:
+                    slot->point = points + 0x50;
+                    break;
+                case 7:
+                    slot->point = points + 0x60;
+                    break;
+                case 2:
+                    slot->point = points + 8;
+                    break;
+                case 5:
+                    slot->point = points + 0x58;
+                    break;
+                case 8:
+                    slot->point = points + 0x68;
+                    break;
+                }
+                slot->unk4 = 0;
+                slot->unk5 = 0;
+                slot->unk6 = 0;
+            }
+        }
+    } else {
+        for (i = 0; i < trail->count; i++) {
+            trail->life[i] = 7;
+            for (j = 0; j < 8; j++) {
+                slot = (Slot_80105A0C *)((u8 *)trail + ((i << 7) + 0x18) + (j << 4));
+                slot->point = points;
+                slot->unk4 = 0;
+                slot->unk5 = 0;
+                slot->unk6 = 0;
+            }
+            points += 8;
+        }
+    }
+    return (s32)object;
+}
+
+
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80105CF8(void *arg0, s32 arg1) {
@@ -5896,7 +6029,7 @@ void func_8010C36C(UpdateActor *actor) {
     extern Vec D_8011BDC8[];
     extern Vec D_80122B08[];
     extern void ApplyMatrixSV();
-    void *func_80105A0C();
+    s32 func_80105A0C();
     M2C_UNK func_80032538();
     s32 matrix[8];
     Vec offset;
@@ -6101,7 +6234,7 @@ typedef struct {
 void func_8010C994(void *arg0, void *arg1) {
     extern Vec_8010C994 D_8011BE40[];
     void func_80036478();
-    void *func_80105A0C();
+    s32 func_80105A0C();
     u8 *actor = arg0;
     Work_8010C994 *work = arg1;
     Setup_8010C994 *setup;
@@ -6148,7 +6281,7 @@ void func_8010C994(void *arg0, void *arg1) {
         point->z = D_8011BE40[i].z + *(u16 *)(actor + 0x18);
     }
     work->pose = setup->pose;
-    work->model = func_80105A0C(actor, 0, work->points);
+    work->model = (void *)func_80105A0C(actor, 0, work->points);
     work->effect = ((void *(*)(void *, s32, void *))func_80101B58)(actor, 1, &work->points[3]);
     work->unk14 = 2;
     work->unk18 = 0;
