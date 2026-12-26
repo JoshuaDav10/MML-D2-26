@@ -1,35 +1,2611 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80020A4C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80020BB4);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80021258);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80021548);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80021834);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_8002196C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80021B14);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_800221E0);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_8002235C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80022A94);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80022FD4);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023144);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_8002366C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023728);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_800238B4);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023C08);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023CF0);
+#ifndef gte_SetTransVector
+/* Loads a 32-bit x, y, z into the geometry unit's translation registers. */
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                          \
+                     "lw $13, 4(%0)\n"                                          \
+                     "lw $14, 8(%0)\n"                                          \
+                     "ctc2 $12, $5\n"                                           \
+                     "ctc2 $13, $6\n"                                           \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+/* Rotates and translates vector 0. The _b form leaves out the two wait instructions. */
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_rt_b
+#define gte_rt_b() __asm__ volatile(".word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_80020A4C;
+
+/* Draws every filled cell of the visible part of the floor map. */
+void func_80020A4C(void) {
+    extern s32 D_8009886C;
+    void func_8001782C();
+    void func_80021834();
+    void func_800221E0();
+    CellPos_80020A4C pos;
+    s32 x;
+    s32 z;
+    s32 startX;
+    s32 startZ;
+    s32 endX;
+    s32 endZ;
+    s16 id;
+
+    D_8009886C = 0;
+    gte_SetTransVector(0x1F800030);
+    startZ = *(u8 *)0x1F800041;
+    endZ = *(u8 *)0x1F800043;
+    startX = *(u8 *)0x1F800040;
+    endX = *(u8 *)0x1F800042;
+    pos.range = 0x320;
+    for (z = startZ; z < endZ; z++) {
+        pos.z = z * 0x200 - 0x7F00;
+        for (x = startX; x < endX; x++) {
+            pos.x = x * 0x200 - 0x7F00;
+            id = (*(s16 **)0x1F800048 + (x - *(u8 *)0x1F800040))[(z - *(u8 *)0x1F800041) * *(u16 *)0x1F800044];
+            if (id != 0) {
+                func_80021834(x, z, id, &pos);
+            }
+        }
+    }
+    func_8001782C(0x8015BC00, 0x8015BD00);
+    func_800221E0();
+}
+
+#ifndef gte_SetTransVector
+/* Loads a 32-bit x, y, z into the geometry unit's translation registers. */
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                          \
+                     "lw $13, 4(%0)\n"                                          \
+                     "lw $14, 8(%0)\n"                                          \
+                     "ctc2 $12, $5\n"                                           \
+                     "ctc2 $13, $6\n"                                           \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_80020BB4;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} Angle_80020BB4;
+
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} Place_80020BB4;
+
+#define ABS_80020BB4(value) ((value) < 0 ? -(value) : (value))
+
+/* Draws the floor cells the tilted camera can see: a wedge between two sight lines, then the square below the camera. */
+void func_80020BB4(void) {
+    extern s32 D_8009886C;
+    extern s32 D_80097C78[];
+    extern s32 D_80097C84[];
+    extern Place_80020BB4 D_800A39A0;
+    extern s16 D_800A3A10[];
+    s32 rsin();
+    s32 rcos();
+    void func_8001782C();
+    void func_80021258();
+    void func_80021548();
+    void func_80021834();
+    void func_800221E0();
+    CellPos_80020BB4 pos;
+    s32 x;
+    s32 z;
+    s32 startX;
+    s32 endX;
+    s32 startZ;
+    s32 endZ;
+    s32 centerX; /* later half the size of the square below the camera */
+    s32 centerZ;
+    s32 reach; /* later the cell below the camera, then a block number */
+    s32 left;
+    s32 right;
+    s32 sinLeft;
+    s32 sinRight;
+    s32 cosLeft;
+    s32 cosRight;
+
+    D_8009886C = 0;
+    gte_SetTransVector(0x1F800030);
+    if ((*(u8 *)0x1F800078 & 4) && *(u8 *)0x1F800074 < 3) {
+        *(s16 *)0x1F800076 = D_80097C84[*(u8 *)0x1F800074];
+    } else {
+        *(s16 *)0x1F800076 = D_80097C78[*(u8 *)0x1F800074];
+    }
+
+    /* The square of cells around the point the camera looks at. */
+    centerX = rsin(D_800A3A10[1]);
+    centerZ = rcos(D_800A3A10[1]);
+    if (centerX == 0x1000) {
+        centerX = 0xFFF;
+    } else if (centerX == -0x1000) {
+        centerX = -0xFFF;
+    }
+    if (centerZ == 0x1000) {
+        centerZ = 0xFFF;
+    } else if (centerZ == -0x1000) {
+        centerZ = -0xFFF;
+    }
+    reach = ABS_80020BB4(rcos(D_800A3A10[0])) * 2;
+    centerX = (*(s16 *)0x1F800028 + centerX * reach / 0x1000) / 0x200 + 0x40;
+    centerZ = (*(s16 *)0x1F80002C + centerZ * reach / 0x1000) / 0x200 + 0x40;
+    reach = ABS_80020BB4(rcos(D_800A3A10[0])) / 0x100;
+    startX = centerX - reach;
+    if (startX < *(u8 *)0x1F800040) {
+        startX = *(u8 *)0x1F800040;
+    }
+    endX = centerX + reach;
+    if (endX > *(u8 *)0x1F800042) {
+        endX = *(u8 *)0x1F800042;
+    }
+    startZ = centerZ - reach;
+    if (startZ < *(u8 *)0x1F800041) {
+        startZ = *(u8 *)0x1F800041;
+    }
+    endZ = centerZ + reach;
+    if (endZ > *(u8 *)0x1F800043) {
+        endZ = *(u8 *)0x1F800043;
+    }
+
+    /* The square of cells below the camera. */
+    centerX = ABS_80020BB4(rsin(D_800A3A10[0]) / 0x160);
+    reach = (D_800A39A0.x + 0x100) / 0x200;
+    *(s16 *)0x1F800100 = reach - centerX + 0x3D;
+    if (*(s16 *)0x1F800100 < *(u8 *)0x1F800040) {
+        *(s16 *)0x1F800100 = *(u8 *)0x1F800040;
+    }
+    *(s16 *)0x1F800104 = reach + centerX + 0x43;
+    if (*(s16 *)0x1F800104 > *(u8 *)0x1F800042) {
+        *(s16 *)0x1F800104 = *(u8 *)0x1F800042;
+    }
+    reach = (D_800A39A0.z + 0x100) / 0x200;
+    *(s16 *)0x1F800102 = reach - centerX + 0x3D;
+    if (*(s16 *)0x1F800102 < *(u8 *)0x1F800041) {
+        *(s16 *)0x1F800102 = *(u8 *)0x1F800041;
+    }
+    *(s16 *)0x1F800106 = reach + centerX + 0x43;
+    if (*(s16 *)0x1F800106 > *(u8 *)0x1F800043) {
+        *(s16 *)0x1F800106 = *(u8 *)0x1F800043;
+    }
+
+    /* The slopes of the two sight lines, 0x100 to each side of the heading. */
+    left = (((Angle_80020BB4 *)D_800A3A10)->y - 0x100) & 0xFFF;
+    right = (((Angle_80020BB4 *)D_800A3A10)->y + 0x100) & 0xFFF;
+    sinLeft = rsin(left) + 1;
+    sinRight = rsin(right) + 1;
+    cosLeft = rcos(left) + 1;
+    cosRight = rcos(right) + 1;
+    if (!((((Angle_80020BB4 *)D_800A3A10)->y - 0x200) & 0x400)) {
+        *(s16 *)0x1F800108 = (cosLeft << 12) / -sinLeft;
+        *(s16 *)0x1F80010A = (cosRight << 12) / -sinRight;
+        func_80021258(startX, endX, startZ, endZ);
+    } else {
+        *(s16 *)0x1F800108 = (sinLeft << 12) / -cosLeft;
+        *(s16 *)0x1F80010A = (sinRight << 12) / -cosRight;
+        func_80021548(startX, endX, startZ, endZ);
+    }
+
+    startX = *(s16 *)0x1F800100;
+    endX = *(s16 *)0x1F800104;
+    startZ = *(s16 *)0x1F800102;
+    endZ = *(s16 *)0x1F800106;
+    pos.range = 0x258;
+    for (z = startZ; z < endZ; z++) {
+        pos.z = z * 0x200 - 0x7F00;
+        for (x = startX; x < endX; x++) {
+            pos.x = x * 0x200 - 0x7F00;
+            reach = (*(s16 **)0x1F800048 + (x - *(u8 *)0x1F800040))[(z - *(u8 *)0x1F800041) * *(u16 *)0x1F800044];
+            if (reach != 0) {
+                func_80021834(x, z, reach, &pos);
+            }
+        }
+    }
+    func_8001782C(0x8015BC00, 0x8015BD00);
+    func_800221E0();
+}
+#undef ABS_80020BB4
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_80021258;
+
+/* Draws the floor cells between two sight lines, column by column. Cells inside the near square are left to the caller. */
+void func_80021258(s32 startX, s32 endX, s32 startZ, s32 endZ) {
+    extern s16 D_800A3A12;
+    void func_80021834();
+    CellPos_80021258 pos;
+    s32 x;
+    s32 z;
+    s32 slopeNear;
+    s32 slopeFar;
+    s32 steps;
+    s32 center;
+    s32 first;
+    s32 last;
+    s32 inner;
+    s32 column;
+    s32 row;
+    s16 id;
+
+    if ((D_800A3A12 - 0x200) & 0x800) {
+        slopeNear = *(s16 *)0x1F800108;
+        slopeFar = *(s16 *)0x1F80010A;
+        steps = (*(s16 *)0x1F800028 + 0x100) / 0x200 - startX + 0x41;
+    } else {
+        slopeNear = *(s16 *)0x1F80010A;
+        slopeFar = *(s16 *)0x1F800108;
+        steps = (*(s16 *)0x1F800028 + 0x100) / 0x200 - startX + 0x3E;
+    }
+    center = (*(s16 *)0x1F80002C + 0x100) / 0x200;
+    pos.range = 0x190;
+    for (x = startX; x < endX; x++, steps--) {
+        first = center + slopeNear * steps / 0x1000 + 0x3D;
+        last = center + slopeFar * steps / 0x1000 + 0x42;
+        if (first < startZ) {
+            first = startZ;
+        } else if (first > endZ) {
+            first = endZ;
+        }
+        if (last < startZ) {
+            last = startZ;
+        } else if (last > endZ) {
+            last = endZ;
+        }
+        inner = x >= *(s16 *)0x1F800100 && x < *(s16 *)0x1F800104;
+        z = first;
+        pos.x = x * 0x200 - 0x7F00;
+        column = x - *(u8 *)0x1F800040;
+        row = (z - *(u8 *)0x1F800041) * *(u16 *)0x1F800044;
+        for (; z < last; z++) {
+            if (!inner || z < *(s16 *)0x1F800102 || z >= *(s16 *)0x1F800106) {
+                pos.z = z * 0x200 - 0x7F00;
+                id = (*(s16 **)0x1F800048 + column)[row];
+                if (id != 0) {
+                    func_80021834(x, z, id, &pos);
+                }
+            }
+            column += *(u16 *)0x1F800044;
+        }
+    }
+}
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_80021548;
+
+/* Draws the floor cells between two sight lines, row by row. Cells inside the near square are left to the caller. */
+void func_80021548(s32 startX, s32 endX, s32 startZ, s32 endZ) {
+    extern s16 D_800A3A12;
+    void func_80021834();
+    CellPos_80021548 pos;
+    s32 x;
+    s32 z;
+    s32 slopeNear;
+    s32 slopeFar;
+    s32 steps;
+    s32 center;
+    s32 first;
+    s32 last;
+    s32 inner;
+    s32 column;
+    s32 row;
+    s16 id;
+
+    if ((D_800A3A12 - 0x200) & 0x800) {
+        slopeNear = *(s16 *)0x1F800108;
+        slopeFar = *(s16 *)0x1F80010A;
+        steps = (*(s16 *)0x1F80002C + 0x100) / 0x200 - startZ + 0x3E;
+    } else {
+        slopeNear = *(s16 *)0x1F80010A;
+        slopeFar = *(s16 *)0x1F800108;
+        steps = (*(s16 *)0x1F80002C + 0x100) / 0x200 - startZ + 0x41;
+    }
+    center = (*(s16 *)0x1F800028 + 0x100) / 0x200;
+    pos.range = 0x190;
+    for (z = startZ; z < endZ; z++, steps--) {
+        first = center + slopeNear * steps / 0x1000 + 0x3D;
+        last = center + slopeFar * steps / 0x1000 + 0x42;
+        if (first < startX) {
+            first = startX;
+        } else if (first > endX) {
+            first = endX;
+        }
+        if (last < startX) {
+            last = startX;
+        } else if (last > endX) {
+            last = endX;
+        }
+        inner = z >= *(s16 *)0x1F800102 && z < *(s16 *)0x1F800106;
+        x = first;
+        pos.z = z * 0x200 - 0x7F00;
+        column = x - *(u8 *)0x1F800040;
+        row = (z - *(u8 *)0x1F800041) * *(u16 *)0x1F800044;
+        for (; x < last; x++, column++) {
+            if (!inner || x < *(s16 *)0x1F800100 || x >= *(s16 *)0x1F800104) {
+                pos.x = x * 0x200 - 0x7F00;
+                id = (*(s16 **)0x1F800048 + column)[row];
+                if (id != 0) {
+                    func_80021834(x, z, id, &pos);
+                }
+            }
+        }
+    }
+}
+
+#ifndef gte_SetTransVector
+/* Loads a 32-bit x, y, z into the geometry unit's translation registers. */
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                          \
+                     "lw $13, 4(%0)\n"                                          \
+                     "lw $14, 8(%0)\n"                                          \
+                     "ctc2 $12, $5\n"                                           \
+                     "ctc2 $13, $6\n"                                           \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+/* Rotates and translates vector 0. The _b form leaves out the two wait instructions. */
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_rt_b
+#define gte_rt_b() __asm__ volatile(".word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_80021834;
+
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} CellView_80021834;
+
+typedef struct {
+    s16 kind;
+    s16 height;
+    u8 pad4[8];
+} FloorCell_80021834;
+
+/* Culls one floor cell by distance and view angle, then draws it or marks its floor piece as visible. */
+void func_80021834(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
+    void func_8002196C();
+    CellView_80021834 view;
+    s32 depth;
+    s32 reach;
+
+    if (id > 0) {
+        pos->y = (*(FloorCell_80021834 **)0x1F80004C)[id].height;
+    } else {
+        pos->y = -((u32)(id & 0x1F00) >> 1);
+    }
+    gte_ldv0(pos);
+    gte_rt();
+    gte_stlvnl(&view);
+    depth = view.z;
+    reach = depth >> 2;
+    if (reach < *(u16 *)0x1F800076) {
+        if (reach < 0) {
+            reach = 0;
+        }
+        reach = ((reach * 0x6A) >> 6) + pos->range;
+        if (view.x >= -reach && view.x <= reach) {
+            if (id < 0) {
+                func_8002196C(x, z, id & 0xFFFF);
+            } else {
+                if (depth >= *(u16 *)0x1F800004) {
+                    ((u32 *)0x8015BC00)[id >> 5] |= 0x80000000 >> (id & 0x1F);
+                } else {
+                    ((u32 *)0x8015BD00)[id >> 5] |= 0x80000000 >> (id & 0x1F);
+                }
+            }
+        }
+    }
+}
+
+#ifndef gte_SetTransVector
+/* Loads a 32-bit x, y, z into the geometry unit's translation registers. */
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                          \
+                     "lw $13, 4(%0)\n"                                          \
+                     "lw $14, 8(%0)\n"                                          \
+                     "ctc2 $12, $5\n"                                           \
+                     "ctc2 $13, $6\n"                                           \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+/* Rotates and translates vector 0. The _b form leaves out the two wait instructions. */
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_rt_b
+#define gte_rt_b() __asm__ volatile(".word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_8002196C;
+
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} CellView_8002196C;
+
+typedef struct {
+    u8 pad00[8];
+    s32 shade;
+} DrawWork_8002196C;
+
+typedef struct {
+    u8 *model;
+    s32 unk4;
+} CellModel_8002196C;
+
+/* Draws one floor block at the detail its distance allows. Blocks right by the camera are listed for later. */
+void func_8002196C(s32 x, s32 z, s32 block) {
+    /* Entry 32 of the model table, which starts at 0x80139F04. Blocks use entries 0 to 31. */
+    extern u8 D_8013A004[];
+    extern s32 D_8009886C;
+    /* The list of near blocks starts 8 bytes after this symbol, at 0x800BBE50. */
+    extern u32 D_800BBE48[];
+    extern u8 D_800C0DC0[];
+    void func_80021B14();
+    CellPos_8002196C pos;
+    CellView_8002196C view;
+    DrawWork_8002196C *work;
+    u8 *model;
+    s32 depth;
+    u16 id = block;
+    u32 count;
+
+    pos.x = x * 0x200 - 0x7F00;
+    pos.z = z * 0x200 - 0x7F00;
+    pos.y = -((u32)(block & 0x1F00) >> 1);
+    gte_ldv0(&pos);
+    work = (DrawWork_8002196C *)0x1F800130;
+    gte_rt_b();
+    if ((s32)(id << 24) < 0) {
+        model = ((CellModel_8002196C *)(D_8013A004 - 0x100))[(block >> 2) & 0x1F].model;
+    } else {
+        model = (u8 *)0x80194000;
+    }
+    gte_stlvnl(&view);
+    depth = view.z;
+    if (depth > 0x1C20) {
+        model = *(u8 **)(model + 0x20);
+        id &= 0x7FFF;
+    } else if (depth > 0xAF0) {
+        model = *(u8 **)(model + 0x1C);
+        id &= 0x7FFF;
+    } else if (depth <= 0x400) {
+        count = D_8009886C;
+        if (count < 0x80) {
+            (D_800BBE48 + 2)[count] = (x << 24) | (z << 16) | id;
+            D_8009886C = count + 1;
+        }
+        return;
+    } else {
+        model = *(u8 **)(model + 0x18);
+    }
+    work->shade = D_800C0DC0[(view.z / 0x200) & 0x1F] << 16;
+    gte_SetTransVector(0x1F80001C);
+    func_80021B14(model + 8, &pos, id);
+    gte_SetTransVector(0x1F800030);
+}
+
+#ifndef gte_SetTransVector
+/* Loads a 32-bit x, y, z into the geometry unit's translation registers. */
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                          \
+                     "lw $13, 4(%0)\n"                                          \
+                     "lw $14, 8(%0)\n"                                          \
+                     "ctc2 $12, $5\n"                                           \
+                     "ctc2 $13, $6\n"                                           \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+/* Rotates and translates vector 0. The _b form leaves out the two wait instructions. */
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_rt_b
+#define gte_rt_b() __asm__ volatile(".word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+#ifndef gte_ldv3c
+/* Loads three packed vertices, 8 bytes apart. */
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\nlwc2 $2, 8(%0)\n"        \
+                     "lwc2 $3, 12(%0)\nlwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"       \
+                     : : "r"(v))
+#endif
+#ifndef gte_rtpt
+/* Projects three vertices, or one vertex. */
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_nclip
+/* Works out which way the projected triangle faces. */
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3_gt3
+/* Stores the three projected points into a primitive with 8-byte vertices. */
+#define gte_stsxy3_gt3(p)                                                      \
+    __asm__ volatile("swc2 $12, 8(%0)\nswc2 $13, 16(%0)\nswc2 $14, 24(%0)"     \
+                     : : "r"(p) : "memory")
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsz3
+/* Stores the depths of three or four projected points. */
+#define gte_stsz3(a, b, c)                                                     \
+    __asm__ volatile("swc2 $17, 0(%0)\nswc2 $18, 0(%1)\nswc2 $19, 0(%2)"       \
+                     : : "r"(a), "r"(b), "r"(c) : "memory")
+#define gte_stsz4(a, b, c, d)                                                  \
+    __asm__ volatile("swc2 $16, 0(%0)\nswc2 $17, 0(%1)\nswc2 $18, 0(%2)\n"     \
+                     "swc2 $19, 0(%3)"                                         \
+                     : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#endif
+#ifndef gte_dpcs_b
+/* Fades a colour toward the far colour. */
+#define gte_ldrgb(p) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(p))
+#define gte_dpcs_b() __asm__ volatile(".word 0x4A780010")
+#define gte_strgb(p) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(p) : "memory")
+#endif
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_80021B14;
+
+typedef struct {
+    u32 tag;
+    u32 color;
+    u32 point0;
+    u32 texture0;
+    u32 point1;
+    u32 texture1;
+    u32 point2;
+    u32 texture2;
+    u32 point3;
+    u32 texture3;
+} FacePrim_80021B14;
+
+typedef struct {
+    u8 pad00[8];
+    u32 paletteStep;
+    u32 texture;
+    u8 pad10[4];
+    u32 color;
+    u8 pad18[0x30];
+    u32 *order;
+    u8 pad4C[4];
+    u32 coords[2];
+    u8 pad58[0x18];
+    CellPos_80021B14 corner[4];
+    u32 palette;
+    u32 page;
+} DrawWork_80021B14;
+
+typedef struct {
+    u32 texture;
+    u32 steps;
+} BlockLook_80021B14;
+
+/* Draws one floor block: turns, flips and projects each face, then links it into the ordering table. */
+void func_80021B14(u32 *model, CellPos_80021B14 *pos, s32 id) {
+    extern BlockLook_80021B14 D_800BADB0[];
+    DrawWork_80021B14 *work = (DrawWork_80021B14 *)0x1F800130;
+    s32 facing;
+    s32 depth0; /* the depths also carry packed vertices and texture coordinates */
+    s32 depth1;
+    s32 depth2;
+    s32 depth3;
+    FacePrim_80021B14 *prim;
+    u32 *previous;
+    u32 *face;
+    u32 *coords;
+    u32 *order;
+    u32 length; /* first the model's texture word, then the primitive's length tag */
+    u32 mask; /* first the model's face word, then the 24-bit address mask */
+    u32 count;
+    u32 info;
+    u32 variant;
+    u32 step;
+    s32 shift;
+    s32 baseX;
+    s32 baseY;
+    s32 baseZ;
+    s32 farthest;
+
+    length = model[0];
+    mask = model[1];
+    count = mask >> 24;
+    face = (u32 *)((mask & 0xFFFFFF) + 4);
+    coords = (u32 *)(length & 0xFFFFFF);
+    shift = (length >> 28) + *(u8 *)0x1F800074;
+    if ((s32)(id << 24) < 0) {
+        *(u32 *)0x1F80013C = model[-1];
+    } else {
+        variant = D_800BADB0[(id >> 2) & 0x1F].texture;
+        *(u32 *)0x1F800180 = D_800BADB0[(id >> 2) & 0x1F].steps;
+        *(u32 *)0x1F80013C = (variant & 0xFFFF0000) | 0x1D;
+        variant &= 0xFF;
+    }
+    mask = 0xFFFFFF;
+    work->palette = work->texture & 0xFFFF0000;
+    work->page = work->texture << 16;
+    baseX = pos->x << *(u8 *)0x1F800074;
+    baseY = pos->y << *(u8 *)0x1F800074;
+    baseZ = pos->z << *(u8 *)0x1F800074;
+
+    while (count != 0) {
+        depth1 = face[0];
+        work->corner[0].y = baseY;
+        depth2 = face[1];
+        count--;
+        work->corner[1].y = baseY;
+        work->corner[2].y = baseY;
+        depth3 = face[2];
+        if (id & 1) {
+            work->corner[0].z = -((depth1 << 24 >> 24) << shift);
+            work->corner[0].x = (depth1 << 8 >> 24) << shift;
+            work->corner[1].z = -((depth1 >> 24) << shift);
+            work->corner[1].x = (depth2 << 16 >> 24) << shift;
+            work->corner[2].z = -((depth2 << 8 >> 24) << shift);
+            work->corner[2].x = (depth3 << 24 >> 24) << shift;
+            work->corner[3].z = -((depth3 << 16 >> 24) << shift);
+            work->corner[3].x = (depth3 >> 24) << shift;
+        } else {
+            work->corner[0].x = (depth1 << 24 >> 24) << shift;
+            work->corner[0].z = (depth1 << 8 >> 24) << shift;
+            work->corner[1].x = (depth1 >> 24) << shift;
+            work->corner[1].z = (depth2 << 16 >> 24) << shift;
+            work->corner[2].x = (depth2 << 8 >> 24) << shift;
+            work->corner[2].z = (depth3 << 24 >> 24) << shift;
+            work->corner[3].x = (depth3 << 16 >> 24) << shift;
+            work->corner[3].z = (depth3 >> 24) << shift;
+        }
+        if (id & 2) {
+            work->corner[0].x = baseX - work->corner[0].x;
+            work->corner[0].z = baseZ - work->corner[0].z;
+            work->corner[1].x = baseX - work->corner[1].x;
+            work->corner[1].z = baseZ - work->corner[1].z;
+            work->corner[2].x = baseX - work->corner[2].x;
+            work->corner[2].z = baseZ - work->corner[2].z;
+        } else {
+            work->corner[0].x += baseX;
+            work->corner[0].z += baseZ;
+            work->corner[1].x += baseX;
+            work->corner[1].z += baseZ;
+            work->corner[2].x += baseX;
+            work->corner[2].z += baseZ;
+        }
+        gte_ldv3c(&work->corner[0]);
+        work->corner[3].y = baseY;
+        gte_rtpt();
+        if (id & 2) {
+            work->corner[3].x = baseX - work->corner[3].x;
+            work->corner[3].z = baseZ - work->corner[3].z;
+        } else {
+            work->corner[3].x += baseX;
+            work->corner[3].z += baseZ;
+        }
+        gte_nclip();
+        info = face[-1];
+        gte_stopz(&facing);
+        if (facing > 0 || ((s32)(info << 1) < 0)) {
+            if (facing <= 0) {
+                facing = -facing;
+            }
+            prim = *(FacePrim_80021B14 **)0x1F800070;
+            gte_stsxy3_gt3(prim);
+            if ((s32)(info << 2) < 0) {
+                work->color = (info & 0x3FFFFFF) | 0x24000000;
+                gte_stsz3(&depth0, &depth1, &depth2);
+                depth3 = depth2;
+            } else {
+                gte_ldv0(&work->corner[3]);
+                gte_rtps();
+                work->color = (info & 0x3FFFFFF) | 0x2C000000;
+                gte_stsxy(&prim->point3);
+                gte_stsz4(&depth0, &depth1, &depth2, &depth3);
+            }
+            gte_ldrgb(&work->color);
+            if ((s32)(info << 3) < 0) {
+                work->order = previous;
+            } else {
+                farthest = depth1 <= depth0 ? depth0 : depth1;
+                if (depth2 < depth3) {
+                    depth0 = depth3;
+                } else {
+                    depth0 = depth2;
+                }
+                if (depth0 < farthest) {
+                    depth0 = farthest;
+                }
+                if ((*(u8 *)0x1F800078 & 1) && baseY >= 0) {
+                    work->order = *(u32 **)0x1F80003C + 2000;
+                } else {
+                    work->order = *(u32 **)0x1F80003C + (depth0 >> 3);
+                }
+            }
+            gte_dpcs_b();
+            if ((u32)(id << 24) < 0x80000000) {
+                if ((u32)(id << 16) >= 0x80000000) {
+                    depth2 = coords[0];
+                    depth3 = coords[1];
+                    if (count >= 4) {
+                        step = ((u8 *)0x1F800180)[7 - count];
+                        goto variantReady;
+                    }
+                } else {
+                    depth2 = 0x1F0000;
+                    depth3 = 0x1F1F1F00;
+                }
+                step = variant;
+            variantReady:
+                step = ((step & 7) << 5) | ((step >> 3) << 13) | ((step & 7) << 21) | ((step >> 3) << 29);
+                depth2 += step;
+                depth3 += step;
+            } else {
+                work->coords[0] = depth2 = coords[0];
+                work->coords[1] = depth3 = coords[1];
+            }
+            prim->texture0 = (depth2 & 0xFFFF) | work->palette | work->paletteStep;
+            prim->texture1 = ((u32)depth2 >> 16) | work->page;
+            prim->texture2 = depth3 & 0xFFFF;
+            if ((s32)(info << 2) >= 0) {
+                prim->texture3 = (u32)depth3 >> 16;
+                length = 0x9000000;
+            } else {
+                length = 0x7000000;
+            }
+            if ((s32)(info << 3) < 0) {
+                prim->tag = length | *previous;
+                *previous = ((u32)prim & mask) | length;
+            } else {
+                order = work->order;
+                prim->tag = length | *order;
+                *order = (u32)prim & mask;
+            }
+            if ((s32)(info << 3) >= 0) {
+                previous = &prim->tag;
+            }
+            gte_strgb(&prim->color);
+            face += 4;
+            coords += 2;
+            *(u32 *)0x1F800070 += sizeof(FacePrim_80021B14);
+        } else {
+            if ((s32)(info << 3) >= 0) {
+                previous = 0;
+            }
+            face += 4;
+            coords += 2;
+        }
+    }
+}
+
+#ifndef gte_SetTransVector
+/* Loads a 32-bit x, y, z into the geometry unit's translation registers. */
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                          \
+                     "lw $13, 4(%0)\n"                                          \
+                     "lw $14, 8(%0)\n"                                          \
+                     "ctc2 $12, $5\n"                                           \
+                     "ctc2 $13, $6\n"                                           \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+/* Rotates and translates vector 0. The _b form leaves out the two wait instructions. */
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_rt_b
+#define gte_rt_b() __asm__ volatile(".word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 range;
+} CellPos_800221E0;
+
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 pad;
+} CellView_800221E0;
+
+typedef struct {
+    u8 pad00[8];
+    s32 shade;
+} DrawWork_800221E0;
+
+typedef struct {
+    u8 *model;
+    s32 unk4;
+} CellModel_800221E0;
+
+/* Draws the floor blocks that were listed as right by the camera, with the subdividing routine. */
+void func_800221E0(void) {
+    /* Entry 32 of the model table, which starts at 0x80139F04. Blocks use entries 0 to 31. */
+    extern u8 D_8013A004[];
+    extern s32 D_8009886C;
+    /* The list of near blocks starts 8 bytes after this symbol, at 0x800BBE50. */
+    extern u32 D_800BBE48[];
+    extern u8 D_800C0DC0[];
+    void func_8002235C();
+    CellPos_800221E0 pos;
+    CellView_800221E0 view;
+    DrawWork_800221E0 *work = (DrawWork_800221E0 *)0x1F800130;
+    u32 count = D_8009886C;
+    u32 i;
+    u32 entry;
+    s32 id;
+    u8 *model;
+
+    for (i = 0; i < count; i++) {
+        entry = (D_800BBE48 + 2)[i];
+        pos.x = (entry >> 24) * 0x200 - 0x7F00;
+        pos.z = ((entry >> 16) & 0xFF) * 0x200 - 0x7F00;
+        pos.y = -((entry & 0x1F00) >> 1);
+        id = entry & 0xFFFF;
+        gte_ldv0(&pos);
+        gte_rt();
+        if ((s8)id < 0) {
+            model = ((CellModel_800221E0 *)(D_8013A004 - 0x100))[(entry >> 2) & 0x1F].model;
+        } else {
+            model = (u8 *)0x80194000;
+        }
+        model = *(u8 **)(model + 0x18);
+        gte_stlvnl(&view);
+        work->shade = D_800C0DC0[(view.z / 0x200) & 0x1F] << 16;
+        gte_SetTransVector(0x1F80001C);
+        func_8002235C(model + 8, &pos, id);
+        gte_SetTransVector(0x1F800030);
+    }
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldrgb
+#define gte_ldrgb(c) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(c))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_dpcs_b
+#define gte_dpcs_b() __asm__ volatile(".word 0x4A780010")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3c
+#define gte_stsxy3c(p)                                                         \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 4(%0)\nswc2 $14, 8(%0)"       \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3_ft3
+#define gte_stsxy3_ft3(p)                                                      \
+    __asm__ volatile("swc2 $12, 8(%0)\nswc2 $13, 16(%0)\nswc2 $14, 24(%0)"     \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsz3
+#define gte_stsz3(a, b, c)                                                     \
+    __asm__ volatile("swc2 $17, 0(%0)\nswc2 $18, 0(%1)\nswc2 $19, 0(%2)"       \
+                     : : "r"(a), "r"(b), "r"(c) : "memory")
+#endif
+#ifndef gte_stsz4
+#define gte_stsz4(a, b, c, d)                                                  \
+    __asm__ volatile("swc2 $16, 0(%0)\nswc2 $17, 0(%1)\n"                      \
+                     "swc2 $18, 0(%2)\nswc2 $19, 0(%3)"                        \
+                     : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_strgb
+#define gte_strgb(c) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(c) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_8002235C;
+typedef struct {
+    u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3;
+} Packet_8002235C;
+typedef struct { u32 texture, steps; } BlockLook_8002235C;
+typedef struct {
+    u8 pad0[8];
+    u32 fade;        /* 0x1F800138 */
+    u32 texture;     /* 0x1F80013C */
+    u8 pad10[4];
+    u32 color;       /* 0x1F800144 */
+    u8 pad18[8];
+    u32 xy[4];       /* 0x1F800150 */
+    u8 pad30[0x18];
+    u32 *order;      /* 0x1F800178 */
+    u8 pad4C[4];
+    u32 uv[2];       /* 0x1F800180 */
+    u8 pad58[0x18];
+    SVec_8002235C corner[4]; /* 0x1F8001A0 */
+    u32 clut;        /* 0x1F8001C0 */
+    u32 page;        /* 0x1F8001C4 */
+} Scratch_8002235C;
+
+/* Draws a flat square of a map block at a height, turned by the low two flags, with the block's texture. */
+void func_8002235C(u32 *model, SVec_8002235C *pos, s32 look) {
+    extern BlockLook_8002235C D_800BADB0[];
+    Packet_8002235C *func_80022A94();
+    Scratch_8002235C *scratch = (Scratch_8002235C *)0x1F800130;
+    s32 opz;
+    s32 depth0;
+    s32 depth1; /* the first three words of depth first hold the packed corners */
+    s32 depth2; /* later the first two texture coordinates */
+    s32 depth3; /* later the last two */
+    s32 *face; /* four corners, a byte for each of x and z; the flags are in the word before */
+    u32 *uv;
+    s32 flags;
+    s32 scale;
+    s32 x, y, z;
+    u32 count;
+    u32 tile;
+    u32 variant;
+    s32 far;
+    u32 length; /* first the first word of the model */
+    u32 mask;   /* first the second word of the model */
+    u32 *order;
+    Packet_8002235C *packet;
+    Packet_8002235C *last;
+
+    mask = model[1];
+    length = model[0];
+    count = mask >> 24;
+    face = (s32 *)(mask & 0xFFFFFF) + 1;
+    uv = (u32 *)(length & 0xFFFFFF);
+    scale = (length >> 28) + *(u8 *)0x1F800074;
+    if (look << 24 < 0) {
+        *(u32 *)0x1F80013C = model[-1];
+    } else {
+        variant = D_800BADB0[(look >> 2) & 0x1F].texture;
+        *(u32 *)0x1F800180 = D_800BADB0[(look >> 2) & 0x1F].steps;
+        *(u32 *)0x1F80013C = (variant & 0xFFFF0000) | 0x1D;
+        variant &= 0xFF;
+    }
+    scratch->clut = scratch->texture & 0xFFFF0000;
+    scratch->page = scratch->texture << 16;
+    x = pos->x << *(u8 *)0x1F800074;
+    y = pos->y << *(u8 *)0x1F800074;
+    z = pos->z << *(u8 *)0x1F800074;
+    mask = 0xFFFFFF;
+    while (count != 0) {
+        depth1 = face[0];
+        scratch->corner[0].y = y;
+        depth2 = face[1];
+        count--;
+        scratch->corner[1].y = y;
+        scratch->corner[2].y = y;
+        depth3 = face[2];
+        if (look & 1) {
+            scratch->corner[0].z = -((s8)depth1 << scale);
+            scratch->corner[0].x = (s8)(depth1 >> 16) << scale;
+            scratch->corner[1].z = -((s8)(depth1 >> 24) << scale);
+            scratch->corner[1].x = (s8)(depth2 >> 8) << scale;
+            scratch->corner[2].z = -((s8)(depth2 >> 16) << scale);
+            scratch->corner[2].x = (s8)depth3 << scale;
+            scratch->corner[3].z = -((s8)(depth3 >> 8) << scale);
+            scratch->corner[3].x = (s8)(depth3 >> 24) << scale;
+        } else {
+            scratch->corner[0].x = (s8)depth1 << scale;
+            scratch->corner[0].z = (s8)(depth1 >> 16) << scale;
+            scratch->corner[1].x = (s8)(depth1 >> 24) << scale;
+            scratch->corner[1].z = (s8)(depth2 >> 8) << scale;
+            scratch->corner[2].x = (s8)(depth2 >> 16) << scale;
+            scratch->corner[2].z = (s8)depth3 << scale;
+            scratch->corner[3].x = (s8)(depth3 >> 8) << scale;
+            scratch->corner[3].z = (s8)(depth3 >> 24) << scale;
+        }
+        if (look & 2) {
+            scratch->corner[0].x = x - scratch->corner[0].x;
+            scratch->corner[0].z = z - scratch->corner[0].z;
+            scratch->corner[1].x = x - scratch->corner[1].x;
+            scratch->corner[1].z = z - scratch->corner[1].z;
+            scratch->corner[2].x = x - scratch->corner[2].x;
+            scratch->corner[2].z = z - scratch->corner[2].z;
+        } else {
+            scratch->corner[0].x += x;
+            scratch->corner[0].z += z;
+            scratch->corner[1].x += x;
+            scratch->corner[1].z += z;
+            scratch->corner[2].x += x;
+            scratch->corner[2].z += z;
+        }
+        gte_ldv3c(&scratch->corner[0]);
+        scratch->corner[3].y = y;
+        gte_rtpt();
+        if (look & 2) {
+            scratch->corner[3].x = x - scratch->corner[3].x;
+            scratch->corner[3].z = z - scratch->corner[3].z;
+        } else {
+            scratch->corner[3].x += x;
+            scratch->corner[3].z += z;
+        }
+        gte_nclip();
+        flags = face[-1];
+        gte_stopz(&opz);
+        if (opz <= 0) {
+            if (!(flags << 1 < 0)) {
+                if (flags << 2 < 0) {
+                    goto skip;
+                }
+                break;
+            }
+            opz = -opz;
+        }
+        packet = *(Packet_8002235C **)0x1F800070;
+        gte_stsxy3_ft3(packet);
+        gte_stsxy3c(&scratch->xy[0]);
+        if (flags << 2 < 0) {
+            scratch->color = (flags & 0x3FFFFFF) | 0x24000000;
+            gte_stsz3(&depth0, &depth1, &depth2);
+            depth3 = depth2;
+        } else {
+            gte_ldv0(&scratch->corner[3]);
+            gte_rtps();
+            scratch->color = (flags & 0x3FFFFFF) | 0x2C000000;
+            gte_stsxy(&packet->xy3);
+            gte_stsxy(&scratch->xy[3]);
+            gte_stsz4(&depth0, &depth1, &depth2, &depth3);
+        }
+        gte_ldrgb(&scratch->color);
+        if (flags << 3 < 0) {
+            scratch->order = (u32 *)last;
+        } else {
+            far = depth1 <= depth0 ? depth0 : depth1;
+            if (depth2 < depth3) {
+                depth0 = depth3;
+            } else {
+                depth0 = depth2;
+            }
+            if (depth0 < far) {
+                depth0 = far;
+            }
+            if ((*(u8 *)0x1F800078 & 1) && y >= 0) {
+                scratch->order = *(u32 **)0x1F80003C + 2000;
+            } else {
+                scratch->order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            }
+        }
+        gte_dpcs_b();
+        if ((u32)(look << 24) < 0x80000000) {
+            if ((u32)(look << 16) >= 0x80000000) {
+                depth2 = uv[0];
+                depth3 = uv[1];
+                if (count >= 4) {
+                    tile = ((u8 *)0x1F800180)[7 - count];
+                    goto chosen;
+                }
+            } else {
+                depth2 = 0x1F0000;
+                depth3 = 0x1F1F1F00;
+            }
+            tile = variant;
+        chosen:
+            tile = ((tile & 7) << 5) | ((tile >> 3) << 13) | ((tile & 7) << 21) | ((tile >> 3) << 29);
+            depth2 += tile;
+            depth3 += tile;
+        } else {
+            scratch->uv[0] = depth2 = uv[0];
+            scratch->uv[1] = depth3 = uv[1];
+            packet = func_80022A94();
+            if (!(flags << 3 < 0)) {
+                last = packet;
+            }
+            face += 4;
+            uv += 2;
+            continue;
+        }
+        packet->uv0 = (depth2 & 0xFFFF) | scratch->clut | scratch->fade;
+        packet->uv1 = ((u32)depth2 >> 16) | scratch->page;
+        packet->uv2 = depth3 & 0xFFFF;
+        if (!(flags << 2 < 0)) {
+            packet->uv3 = (u32)depth3 >> 16;
+            length = 0x9000000;
+        } else {
+            length = 0x7000000;
+        }
+        if (flags << 3 < 0) {
+            packet->tag = length | last->tag;
+            last->tag = ((u32)packet & mask) | length;
+        } else {
+            order = scratch->order;
+            packet->tag = length | *order;
+            *order = (u32)packet & mask;
+        }
+        if (!(flags << 3 < 0)) {
+            last = packet;
+        }
+        gte_strgb(&packet->color);
+        *(Packet_8002235C **)0x1F800070 += 1;
+        goto next;
+    skip:
+        if (!(flags << 3 < 0)) {
+            last = 0;
+        }
+    next:
+        face += 4;
+        uv += 2;
+    }
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldsxy3
+#define gte_ldsxy3(a, b, c)                                                    \
+    __asm__ volatile("mtc2 %0, $12\nmtc2 %2, $14\nmtc2 %1, $13"                \
+                     : : "r"(a), "r"(b), "r"(c))
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_stsxy0
+#define gte_stsxy0(p) __asm__ volatile("swc2 $12, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy1
+#define gte_stsxy1(p) __asm__ volatile("swc2 $13, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3
+#define gte_stsxy3(a, b, c)                                                    \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 0(%1)\nswc2 $14, 0(%2)"       \
+                     : : "r"(a), "r"(b), "r"(c) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_80022A94;
+typedef struct { u32 addr : 24, len : 8; } Tag_80022A94;
+typedef struct {
+    u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3;
+} Packet_80022A94;
+typedef struct {
+    u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2;
+} Triangle_80022A94;
+typedef struct {
+    u8 pad0[8];
+    u32 fade;         /* 0x1F800138 */
+    u8 padC[4];
+    u32 flatColor;    /* 0x1F800140: for the triangles that fill the seams */
+    u32 color;        /* 0x1F800144 */
+    u8 pad18[8];
+    u32 xy[10];       /* 0x1F800150: four corners, then the points between them */
+    u32 *order;       /* 0x1F800178 */
+    u8 pad4C[4];
+    u16 uv[9];        /* 0x1F800180 */
+    u8 pad62[0x2E];
+    u32 clut;         /* 0x1F8001C0 */
+    u32 page;         /* 0x1F8001C4 */
+} Scratch_80022A94;
+
+#define CORNER ((SVec_80022A94 *)0x1F8001A0)
+#define UV ((u8 *)0x1F800180)
+/* Cuts a near textured quad into four, fills the seams with triangles and links them all into the ordering table. */
+Packet_80022A94 *func_80022A94(void) {
+    Scratch_80022A94 *scratch = (Scratch_80022A94 *)0x1F800130;
+    SVec_80022A94 mid[3];
+    s32 opz;
+    s32 x02, y02, z02, x13, y13, z13;
+    s32 u01, v01, u02, v02, u13, v13, u23, v23;
+    s32 a, b, c, d;
+    u32 clut;
+    s32 end;
+    s32 tri;
+    u8 *corners; /* point numbers of the four quads, then of the four triangles */
+    s32 i;
+    Packet_80022A94 **next;
+    Triangle_80022A94 **tnext;
+    Packet_80022A94 *packet;
+    Triangle_80022A94 *last;
+
+    *(u32 *)0x1F800140 = *(u32 *)0x1F800144 & 0xF7FFFFFF;
+    mid[0].x = (CORNER[0].x + CORNER[1].x) >> 1;
+    mid[0].y = (CORNER[0].y + CORNER[1].y) >> 1;
+    mid[0].z = (CORNER[0].z + CORNER[1].z) >> 1;
+    x02 = (CORNER[0].x + CORNER[2].x) >> 1;
+    y02 = (CORNER[0].y + CORNER[2].y) >> 1;
+    z02 = (CORNER[0].z + CORNER[2].z) >> 1;
+    x13 = (CORNER[3].x + CORNER[1].x) >> 1;
+    y13 = (CORNER[3].y + CORNER[1].y) >> 1;
+    z13 = (CORNER[3].z + CORNER[1].z) >> 1;
+    mid[1].x = x02;
+    mid[1].y = y02;
+    mid[1].z = z02;
+    mid[2].x = x13;
+    mid[2].y = y13;
+    mid[2].z = z13;
+    gte_ldv3c(mid);
+    gte_rtpt();
+    mid[0].x = (x02 + x13) >> 1;
+    mid[0].y = (y02 + y13) >> 1;
+    mid[0].z = (z02 + z13) >> 1;
+    mid[1].x = (CORNER[3].x + CORNER[2].x) >> 1;
+    mid[1].y = (CORNER[3].y + CORNER[2].y) >> 1;
+    mid[1].z = (CORNER[3].z + CORNER[2].z) >> 1;
+    gte_stsxy3(0x1F800160, 0x1F800164, 0x1F80016C);
+    gte_ldv3c(mid);
+    gte_rtpt();
+    u01 = (UV[0] + UV[2]) >> 1;
+    v01 = (UV[1] + UV[3]) >> 1;
+    u02 = (UV[0] + UV[4]) >> 1;
+    v02 = (UV[1] + UV[5]) >> 1;
+    u13 = (UV[2] + UV[6]) >> 1;
+    v13 = (UV[3] + UV[7]) >> 1;
+    u23 = (UV[4] + UV[6]) >> 1;
+    v23 = (UV[5] + UV[7]) >> 1;
+    UV[8] = u01;
+    UV[9] = v01;
+    UV[10] = u02;
+    UV[11] = v02;
+    UV[14] = u13;
+    UV[15] = v13;
+    UV[16] = u23;
+    UV[17] = v23;
+    UV[12] = (u01 + u23) >> 1;
+    UV[13] = (v02 + v13) >> 1;
+    gte_stsxy0(0x1F800168);
+    gte_stsxy1(0x1F800170);
+    corners = (u8 *)0x1F8001D0;
+    clut = *(u32 *)0x1F8001C0 | *(u32 *)0x1F800138;
+    next = (Packet_80022A94 **)0x1F800070;
+    i = 0;
+    do {
+        a = corners[i + 0];
+        b = corners[i + 1];
+        c = corners[i + 2];
+        d = corners[i + 3];
+        packet = (*next)++;
+        packet->tag = ((u32)*next & 0xFFFFFF) | 0x9000000;
+        packet->xy0 = scratch->xy[a];
+        packet->xy1 = scratch->xy[b];
+        packet->xy2 = scratch->xy[c];
+        packet->xy3 = scratch->xy[d];
+        packet->color = scratch->color;
+        packet->uv0 = scratch->uv[a] | clut;
+        packet->uv1 = scratch->uv[b] | scratch->page;
+        packet->uv2 = scratch->uv[c];
+        i += 4;
+        packet->uv3 = scratch->uv[d];
+    } while ((s32)&corners[i] < (s32)&corners[0x10]);
+    last = (Triangle_80022A94 *)packet;
+    tnext = (Triangle_80022A94 **)0x1F800070;
+    i = 0x10;
+    do {
+        b = corners[i + 0];
+        c = corners[i + 1];
+        d = corners[i + 2];
+        i += 3;
+        gte_ldsxy3(scratch->xy[b], scratch->xy[c], scratch->xy[d]);
+        gte_nclip();
+        gte_stopz(&opz);
+        if (opz > 0) {
+            last = (*tnext)++;
+            last->tag = ((u32)*tnext & 0xFFFFFF) | 0x7000000;
+            last->xy0 = scratch->xy[b];
+            last->xy1 = scratch->xy[c];
+            last->xy2 = scratch->xy[d];
+            last->color = scratch->flatColor;
+            last->uv0 = scratch->uv[b] | clut;
+            last->uv1 = scratch->uv[c] | scratch->page;
+            last->uv2 = scratch->uv[d];
+        }
+    } while (i < 0x1C);
+    ((Tag_80022A94 *)last)->addr = ((Tag_80022A94 *)scratch->order)->addr;
+    ((Tag_80022A94 *)scratch->order)->addr = (u32)(packet - 3);
+    return packet;
+}
+#undef CORNER
+#undef UV
+
+/* Loads the eleven window records from their data blocks, unless the menu is closed while a scene runs. */
+void func_80022FD4(u16 **table)
+{
+    typedef struct { s16 x, y; } Pt_80022FD4;
+    typedef struct {
+        u8 kind, active; u8 pad02[2];
+        s32 x, y; Pt_80022FD4 shown;
+        s32 goalX, goalY; Pt_80022FD4 drawn;
+        Pt_80022FD4 start;
+        s16 h20, h22, h24, h26, h28, h2A, h2C, h2E, h30, pad32;
+        u16 *next;
+    } Win_80022FD4;
+    extern s8 D_800C356C;
+    extern u8 Scene_work[];
+    extern s32 D_80098970;
+    extern s32 D_80098A78;
+    extern Win_80022FD4 D_800BBA90[];
+    Win_80022FD4 *win;
+    u16 *data;
+    s32 i;
+
+    if (D_800C356C == -1) {
+        if (*(u8 *)Scene_work != 0) {
+            return;
+        }
+    } else {
+        D_80098970 = 0;
+        D_80098A78 = 0;
+    }
+    win = D_800BBA90;
+    *(u16 ***)0x1F800054 = table;
+    for (i = 0; i < 11; i++, win++) {
+        data = (*(u16 ***)0x1F800054)[i];
+        if (data != 0) {
+            *(u16 *)win = *data++;
+            win->h24 = *data++;
+            win->h26 = *data++;
+            win->h2A = *data++;
+            win->h28 = *data++;
+            win->h20 = *data++;
+            win->h22 = 0;
+            win->start.x = *data++;
+            win->start.y = *data++;
+            win->h2C = *data++;
+            win->h2E = *data++;
+            win->h30 = *data;
+            data += 6;
+            win->next = data;
+            if (win->active != 0) {
+                win->drawn = win->start;
+                win->shown = win->drawn;
+                win->x = win->goalX = win->start.x << 16;
+                win->y = win->goalY = win->start.y << 16;
+            }
+        }
+    }
+}
+
+typedef struct { u32 addr : 24, len : 8; } Tag_80023144;
+typedef struct { u32 tag, mode, window; s16 pad[4]; } Mode_80023144;
+typedef struct {
+    u32 tag, color;
+    s16 x, y;
+    u32 uv;
+    s16 w, h;
+} Sprite_80023144;
+typedef struct { s16 x, y; } Pixel_80023144;
+typedef struct {
+    u8 flags;       /* 1: scrolls, 2: is drawn */
+    u8 free;        /* scrolls by itself instead of following the camera */
+    u8 pad2[2];
+    s32 scrollX;    /* 16.16 fixed point */
+    s32 scrollY;
+    Pixel_80023144 pixel;
+    s32 oldScrollX;
+    s32 oldScrollY;
+    Pixel_80023144 oldPixel;
+    s16 baseX;
+    s16 baseY;
+    s16 speedX;
+    s16 speedY;
+    s16 tilesWide;  /* map size in 32-pixel tiles */
+    s16 tilesHigh;
+    u16 clut;
+    u16 page;
+    u32 color : 24, slot : 8;
+    u8 blend;
+    u8 blendMode;
+    u8 pad32[2];
+    u32 *tiles;
+} Layer_80023144;
+typedef struct {
+    s32 targetX, targetY, targetZ, pad0C;
+    u8 pad10[0x40];
+    s32 x, y, z, pad5C;
+    s32 oldX, oldY, oldZ, pad6C;
+    s16 pitch, yaw;
+} Camera_80023144;
+
+/* Scrolls the background layers and draws their tiles as 32-pixel sprites. */
+void func_80023144(void) {
+    extern s32 D_80098824;
+    extern s32 D_80098970;
+    extern s32 D_80098A78;
+    extern s32 D_800D9BD8;
+    extern Camera_80023144 D_800A39A0;
+    extern Layer_80023144 D_800BBA90[];
+    extern u8 *D_80098934;
+    int VSync(int mode);
+    long SquareRoot0(long a);
+    long ratan2(long y, long x);
+    int rsin(int a);
+    void func_8002366C();
+    Layer_80023144 *layer;
+    Sprite_80023144 *prim;
+    Sprite_80023144 *first;
+    Mode_80023144 *mode;
+    s32 dx, dz;
+    s32 square;
+    s32 x, y;
+    s32 column, row;
+    s32 firstColumn;
+    s32 wide, high;
+    s32 *tiles;
+    u32 clut;
+    u32 blend;
+    u32 page;
+    u32 code;
+    u32 tileCode;
+
+    if (D_80098824 != 0) {
+        return;
+    }
+    D_800D9BD8 = VSync(1);
+    prim = *(Sprite_80023144 **)0x1F800070;
+    first = prim;
+    x = D_800A39A0.x;
+    wide = D_800A39A0.oldX;
+    dx = x - wide;
+    y = D_800A39A0.z;
+    high = D_800A39A0.oldZ;
+    dz = y - high;
+    square = dx * dx + dz * dz;
+    row = SquareRoot0(square);
+    if (row != 0) {
+        row = (square / row + row) >> 1;
+    }
+    D_80098970++;
+    D_80098A78 -= row * rsin(D_800A39A0.yaw - ratan2(dx, dz)) / 24;
+    for (layer = D_800BBA90; layer < &D_800BBA90[11]; layer++) {
+        if (layer->flags & 1) {
+            layer->oldScrollX = layer->scrollX;
+            layer->oldScrollY = layer->scrollY;
+            layer->oldPixel = layer->pixel;
+            wide = layer->tilesWide;
+            if (!layer->free) {
+                layer->scrollX = ((((D_800A39A0.yaw + layer->baseX + D_80098A78 / (wide * wide)) * 8
+                    + ((u32)(layer->speedX * D_80098970) >> 8)) & 0x7FFF) << 5) * wide * 2;
+                column = layer->baseY << 16;
+                y = D_800A39A0.pitch;
+                if (y < 0x800) {
+                    layer->scrollY = column - ((y * 240 / 13 - D_800A39A0.targetY) << 11);
+                } else {
+                    layer->scrollY = column - (((y - 0x1000) * 240 / 13 - D_800A39A0.targetY) << 11);
+                }
+            } else {
+                layer->scrollX += layer->speedX << 8;
+                layer->scrollY += layer->speedY << 8;
+            }
+            func_8002366C(layer);
+        }
+        if (layer->flags & 2) {
+            mode = (Mode_80023144 *)(prim + 1);
+            ((Mode_80023144 *)prim)->tag = 0x2000000;
+            page = layer->page;
+            code = (layer->blendMode << 5) | 0xE1000000;
+            ((Mode_80023144 *)prim)->mode = page | code;
+            ((Mode_80023144 *)prim)->window = 0;
+            ((Mode_80023144 *)prim)->tag = ((u32)mode & 0xFFFFFF) | 0x2000000;
+            prim = (Sprite_80023144 *)mode;
+            wide = layer->tilesWide;
+            high = layer->tilesHigh;
+            clut = layer->clut << 14;
+            blend = layer->blend << 25;
+            tiles = (s32 *)layer->tiles;
+            row = layer->pixel.y / 32;
+            firstColumn = layer->pixel.x / 32;
+            for (y = -(s16)(layer->pixel.y % 32); y < 0xF0; y += 0x20) {
+                column = firstColumn;
+                tileCode = blend | 0x64000000;
+                for (x = -(s16)(layer->pixel.x % 32); x < 0x140; x += 0x20) {
+                    prim->x = x;
+                    prim->y = y;
+                    prim->uv = tiles[row * wide + column] + clut;
+                    column++;
+                    if (column >= wide) {
+                        column = 0;
+                    }
+                    prim->tag = ((u32)(prim + 1) & 0xFFFFFF) | 0x4000000;
+                    prim->color = layer->color | tileCode;
+                    *(u32 *)&prim->w = 0x200020;
+                    prim++;
+                }
+                row++;
+                if (row >= high) {
+                    row = 0;
+                }
+            }
+            ((Tag_80023144 *)(prim - 1))->addr = ((Tag_80023144 *)(D_80098934 + 0x70))[layer->slot].addr;
+            ((Tag_80023144 *)(D_80098934 + 0x70))[layer->slot].addr = (u32)first;
+            first = prim;
+        }
+    }
+    *(Sprite_80023144 **)0x1F800070 = prim;
+}
+
+typedef struct {
+    u8 flags;
+    u8 wraps; /* the horizontal scroll wraps round too */
+    u8 pad2[2];
+    s32 scrollX; /* 16.16 fixed point */
+    s32 scrollY;
+    s16 pixelX;
+    s16 pixelY;
+    u8 pad10[0x14];
+    s16 tilesWide; /* map size in 32-pixel tiles */
+    s16 tilesHigh;
+} Layer_8002366C;
+
+/* Wraps a background layer's scroll position into its tile map and stores the whole pixels. */
+void func_8002366C(Layer_8002366C *layer) {
+    s32 size;
+
+    if (layer->wraps) {
+        size = layer->tilesWide << 21;
+        while (layer->scrollX >= size) {
+            layer->scrollX -= size;
+        }
+        while (layer->scrollX < 0) {
+            layer->scrollX += size;
+        }
+    }
+    size = layer->tilesHigh << 21;
+    while (layer->scrollY >= size) {
+        layer->scrollY -= size;
+    }
+    while (layer->scrollY < 0) {
+        layer->scrollY += size;
+    }
+    layer->pixelX = layer->scrollX >> 16;
+    layer->pixelY = layer->scrollY >> 16;
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_SetRotMatrix
+#define gte_SetRotMatrix(m)                                                    \
+    __asm__ volatile("lw $12, 0(%0)\n"                                         \
+                     "lw $13, 4(%0)\n"                                         \
+                     "ctc2 $12, $0\n"                                          \
+                     "ctc2 $13, $1\n"                                          \
+                     "lw $12, 8(%0)\n"                                         \
+                     "lw $13, 12(%0)\n"                                        \
+                     "lw $14, 16(%0)\n"                                        \
+                     "ctc2 $12, $2\n"                                          \
+                     "ctc2 $13, $3\n"                                          \
+                     "ctc2 $14, $4"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_SetTransMatrix
+#define gte_SetTransMatrix(m)                                                  \
+    __asm__ volatile("lw $12, 20(%0)\n"                                        \
+                     "lw $13, 24(%0)\n"                                        \
+                     "ctc2 $12, $5\n"                                          \
+                     "lw $14, 28(%0)\n"                                        \
+                     "ctc2 $13, $6\n"                                          \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct { u16 x, y, z, pad; } SVec_80023728;
+typedef struct {
+    u8 pad0[0x40];
+    s32 xy;
+    s32 z;
+} Scratch_80023728;
+
+typedef struct {
+    u8 shade[0x20]; /* brightness by distance */
+    u8 pad20[6];
+    u16 drawMode;
+} ShadeTable_80023728;
+typedef struct {
+    u8 pad0[0x14];
+    u16 x, y, z;
+    u8 pad1A[0x5DA];
+} Player_80023728;
+
+/* Aims the camera, then draws the ground pieces around the player when the game is not paused. */
+void func_80023728(void *target, s32 distance, s32 pitch, s32 yaw) {
+    extern s32 D_80098824;
+    extern ShadeTable_80023728 D_800C0DC0;
+    extern u8 D_80097C84[];
+    extern Player_80023728 Player_work;
+    void func_80037FB4();
+    void func_800176DC();
+    void func_80024E94();
+    extern u8 Scene_work[];
+    SVec_80023728 pos;
+    Scratch_80023728 *scratch = (Scratch_80023728 *)0x1F800100;
+    s16 *mode;
+
+    if (D_80098824 == 0) {
+        *(u8 *)0x1F800075 = D_800C0DC0.drawMode;
+        func_80037FB4(target, distance, pitch, yaw);
+        gte_SetRotMatrix(0x1F800008);
+        gte_SetTransMatrix(0x1F800008);
+        pos.x = Player_work.x;
+        pos.y = Player_work.y;
+        pos.z = Player_work.z;
+        gte_ldv0(&pos);
+        gte_rt();
+        gte_stlvnl(0x1F8001B8);
+        if (Scene_work[0]) {
+            *(s32 *)0x1F80007C = 0;
+        } else {
+            *(s32 *)0x1F80007C = 0x2000000;
+        }
+        *(s32 *)0x1F8001BC = *(s32 *)0x1F8001C0 + 0x172;
+        func_800176DC(&D_800C0DC0, 0x1F800100, 1);
+        func_800176DC(D_80097C84 + 0xC, 0x1F800120, 1);
+        mode = (s16 *)0x1F800004;
+        *mode = 0;
+        scratch->xy = 0;
+        scratch->z = 0;
+        func_80024E94(0x801F6080, 0);
+        *mode = 1;
+    }
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_SetRotMatrix
+#define gte_SetRotMatrix(m)                                                    \
+    __asm__ volatile("lw $12, 0(%0)\n"                                         \
+                     "lw $13, 4(%0)\n"                                         \
+                     "ctc2 $12, $0\n"                                          \
+                     "ctc2 $13, $1\n"                                          \
+                     "lw $12, 8(%0)\n"                                         \
+                     "lw $13, 12(%0)\n"                                        \
+                     "lw $14, 16(%0)\n"                                        \
+                     "ctc2 $12, $2\n"                                          \
+                     "ctc2 $13, $3\n"                                          \
+                     "ctc2 $14, $4"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_SetTransMatrix
+#define gte_SetTransMatrix(m)                                                  \
+    __asm__ volatile("lw $12, 20(%0)\n"                                        \
+                     "lw $13, 24(%0)\n"                                        \
+                     "ctc2 $12, $5\n"                                          \
+                     "lw $14, 28(%0)\n"                                        \
+                     "ctc2 $13, $6\n"                                          \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stotz
+#define gte_stotz(p) __asm__ volatile("swc2 $7, 0(%0)" : : "r"(p) : "memory")
+#endif
+
+typedef struct { u16 x, y, z, pad; } SVec_800238B4;
+typedef struct { s16 x, y; } Screen_800238B4;
+typedef struct {
+    u8 shade[0x20]; /* brightness by distance */
+    u8 pad20[6];
+    u16 drawMode;
+} ShadeTable_800238B4;
+typedef struct {
+    u8 pad0[0x14];
+    u16 x, y, z;
+    u8 pad1A[0x5DA];
+} Player_800238B4;
+typedef struct {
+    u8 flags;
+    u8 pad1;
+    u8 kind;
+    u8 state;
+    u8 pad4[6];
+    u8 width;
+    u8 height;
+    u8 padC[0xA0];
+    SVec_800238B4 pos;
+    u8 padB4[0x58];
+} Actor_800238B4;
+
+/* Draws the floor map, the screen marks of the kind 0x33 actors and the ground pieces, and times each part. */
+void func_800238B4(void) {
+    extern s32 D_80098824;
+    extern s32 D_80098A04[2], D_800989A8[2];
+    extern ShadeTable_800238B4 D_800C0DC0;
+    extern u8 D_80097C84[];
+    extern s32 D_800D9BE4, D_800D9BE8, D_800D9BEC;
+    extern Actor_800238B4 D_8009CF88[];
+    extern Player_800238B4 Player_work;
+    extern u8 Scene_work[];
+    void func_800176DC();
+    int VSync(int mode);
+    void func_80020A4C();
+    void func_80020BB4();
+    void func_800272D0();
+    void func_80023C08();
+    SVec_800238B4 pos;
+    Screen_800238B4 screen;
+    s32 depth;
+    s32 i;
+    u8 *mode;
+    s32 *start;
+
+    if (D_80098824 == 0) {
+        D_80098A04[1] = 0;
+        D_800989A8[1] = 0;
+        mode = (u8 *)0x1F800075;
+        *mode = D_800C0DC0.drawMode;
+        gte_SetRotMatrix(0x1F800008);
+        gte_SetTransMatrix(0x1F800008);
+        func_800176DC(D_80097C84 + 0xC, 0x1F8001D0, 1);
+        D_800D9BE4 = VSync(1);
+        if (*mode == 1) {
+            func_80020A4C();
+        } else {
+            func_80020BB4();
+        }
+        D_800D9BE8 = (VSync(1) - D_800D9BE4) & 0xFFFF;
+        gte_SetRotMatrix(0x1F800008);
+        gte_SetTransMatrix(0x1F800008);
+        for (i = 0; i < 0x20; i++) {
+            if (D_8009CF88[i].kind == 0x33 && (D_8009CF88[i].flags & 1) && D_8009CF88[i].state == 0xFE) {
+                pos = D_8009CF88[i].pos;
+                gte_ldv0(&pos);
+                gte_rtps();
+                gte_stsxy(&screen);
+                gte_stotz(&depth);
+                if (depth > 0) {
+                    func_800272D0(screen.x, screen.y, D_8009CF88[i].width * 2, D_8009CF88[i].height * 2);
+                }
+            }
+        }
+        pos.x = Player_work.x;
+        pos.y = Player_work.y;
+        pos.z = Player_work.z;
+        gte_ldv0(&pos);
+        gte_rt();
+        gte_stlvnl(0x1F8001B8);
+        if (Scene_work[0]) {
+            *(s32 *)0x1F80007C = 0;
+        } else {
+            *(s32 *)0x1F80007C = 0x2000000;
+        }
+        *(s32 *)0x1F8001BC = *(s32 *)0x1F8001C0 + 0x172;
+        func_800176DC(&D_800C0DC0, 0x1F800100, 1);
+        func_800176DC(D_80097C84 + 0xC, 0x1F800120, 1);
+        start = (s32 *)0x800D9BE4;
+        *start = VSync(1);
+        func_80023C08();
+        D_800D9BEC = (VSync(1) - *start) & 0xFFFF;
+    }
+}
+
+/* Uploads the two font or panel blocks in the layout chosen by the language mode. */
+void func_80023C08(void)
+{
+    extern void func_80024BAC();
+    extern void func_800267AC();
+
+    switch (*(u8 *)0x1F800075) {
+    default:
+    case 0:
+        *(u16 *)0x1F800004 = 0x400;
+        func_80024BAC(0x8015BC00, 0);
+        func_80024BAC(0x8015BD00, 1);
+        break;
+    case 1:
+        *(u16 *)0x1F800004 = 0;
+        func_80024BAC(0x8015BC00, 1);
+        func_80024BAC(0x8015BD00, 1);
+        break;
+    case 2:
+        *(u16 *)0x1F800004 = 0;
+        func_800267AC(0x8015BC00, 2);
+        func_800267AC(0x8015BD00, 2);
+        break;
+    case 3:
+        *(u16 *)0x1F800004 = 0;
+        func_800267AC(0x8015BC00, 3);
+        func_800267AC(0x8015BD00, 3);
+        break;
+    }
+}
+
+/* Draws the children of a space-partition node, nearest side first. */
+void func_80023CF0(u8 *node, s32 depth)
+{
+    extern void func_80023EA8();
+    s32 count;
+
+    count = node[0];
+
+    *(s32 *)0x1F8001C8 = *(s32 *)(node + 4);
+    *(s32 *)0x1F8001CC = *(s32 *)(node + 8);
+    *(s32 *)0x1F8001D0 = *(s32 *)(node + 0xC);
+    node += count * 4 + 4;
+    if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
+        if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
+            func_80023EA8(node);
+            func_80023EA8(node + 0x18);
+        } else {
+            func_80023EA8(node + 0x10);
+            func_80023EA8(node + 0x18);
+        }
+    } else {
+        if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
+            func_80023EA8(node);
+            func_80023EA8(node + 8);
+        } else {
+            func_80023EA8(node + 8);
+            func_80023EA8(node + 0x10);
+        }
+    }
+    func_80023EA8(node + 0x20);
+    if (*(s32 *)0x1F8001BC >= depth) {
+        func_80023EA8(node + 0x28);
+    }
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023E1C);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023EA8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_8002466C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80024BAC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80024D4C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80024E94);
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldsxy3
+#define gte_ldsxy3(a, b, c)                                                    \
+    __asm__ volatile("mtc2 %0, $12\nmtc2 %2, $14\nmtc2 %1, $13"                \
+                     : : "r"(a), "r"(b), "r"(c))
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_stsxy0
+#define gte_stsxy0(p) __asm__ volatile("swc2 $12, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy1
+#define gte_stsxy1(p) __asm__ volatile("swc2 $13, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3
+#define gte_stsxy3(a, b, c)                                                    \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 0(%1)\nswc2 $14, 0(%2)"       \
+                     : : "r"(a), "r"(b), "r"(c) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_8002466C;
+typedef struct { u32 addr : 24, len : 8; } Tag_8002466C;
+typedef struct {
+    u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3;
+} Packet_8002466C;
+typedef struct {
+    u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2;
+} Triangle_8002466C;
+typedef struct {
+    u8 pad0[0x3C];
+    u32 *order;       /* 0x1F80013C */
+    u8 pad40[8];
+    u32 fade;         /* 0x1F800148 */
+    u8 pad4C[4];
+    u32 flatColor;    /* 0x1F800150: for the triangles that fill the seams */
+    u32 color;        /* 0x1F800154 */
+    u32 clut;         /* 0x1F800158 */
+    u32 page;         /* 0x1F80015C */
+    u32 xy[10];       /* 0x1F800160: four corners, then the points between them */
+    u16 uv[9];        /* 0x1F800188: the last one shares its word with the first corner */
+} Scratch_8002466C;
+
+#define CORNER ((SVec_8002466C *)0x1F800198)
+#define UV ((u8 *)0x1F800188)
+/* Cuts a near textured face into four quads, fills the seams with triangles and links them all into the ordering table. */
+Packet_8002466C *func_8002466C(void) {
+    Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
+    SVec_8002466C mid[3];
+    s32 opz;
+    s32 x02, y02, z02, x13, y13, z13;
+    s32 u01, v01, u02, v02, u13, v13, u23, v23;
+    s32 a, b, c, d;
+    u32 clut;
+    u8 *corners; /* point numbers of the four quads, then of the four triangles */
+    s32 i;
+    Packet_8002466C **next;
+    Triangle_8002466C **tnext;
+    Packet_8002466C *packet;
+    Triangle_8002466C *last;
+
+    *(u32 *)0x1F800150 = *(u32 *)0x1F800154 & 0xF7FFFFFF;
+    mid[0].x = (CORNER[0].x + CORNER[1].x) >> 1;
+    mid[0].y = (CORNER[0].y + CORNER[1].y) >> 1;
+    mid[0].z = (CORNER[0].z + CORNER[1].z) >> 1;
+    x02 = (CORNER[0].x + CORNER[2].x) >> 1;
+    y02 = (CORNER[0].y + CORNER[2].y) >> 1;
+    z02 = (CORNER[0].z + CORNER[2].z) >> 1;
+    x13 = (CORNER[3].x + CORNER[1].x) >> 1;
+    y13 = (CORNER[3].y + CORNER[1].y) >> 1;
+    z13 = (CORNER[3].z + CORNER[1].z) >> 1;
+    mid[1].x = x02;
+    mid[1].y = y02;
+    mid[1].z = z02;
+    mid[2].x = x13;
+    mid[2].y = y13;
+    mid[2].z = z13;
+    gte_ldv3c(mid);
+    gte_rtpt();
+    mid[0].x = (x02 + x13) >> 1;
+    mid[0].y = (y02 + y13) >> 1;
+    mid[0].z = (z02 + z13) >> 1;
+    mid[1].x = (CORNER[3].x + CORNER[2].x) >> 1;
+    mid[1].y = (CORNER[3].y + CORNER[2].y) >> 1;
+    mid[1].z = (CORNER[3].z + CORNER[2].z) >> 1;
+    gte_stsxy3(0x1F800170, 0x1F800174, 0x1F80017C);
+    gte_ldv3c(mid);
+    gte_rtpt();
+    u01 = (UV[0] + UV[2]) >> 1;
+    v01 = (UV[1] + UV[3]) >> 1;
+    u02 = (UV[0] + UV[4]) >> 1;
+    v02 = (UV[1] + UV[5]) >> 1;
+    u13 = (UV[2] + UV[6]) >> 1;
+    v13 = (UV[3] + UV[7]) >> 1;
+    u23 = (UV[4] + UV[6]) >> 1;
+    v23 = (UV[5] + UV[7]) >> 1;
+    UV[8] = u01;
+    UV[9] = v01;
+    UV[10] = u02;
+    UV[11] = v02;
+    UV[14] = u13;
+    UV[15] = v13;
+    UV[16] = u23;
+    UV[17] = v23;
+    UV[12] = (u01 + u23) >> 1;
+    UV[13] = (v02 + v13) >> 1;
+    gte_stsxy0(0x1F800178);
+    gte_stsxy1(0x1F800180);
+    corners = (u8 *)0x1F800120;
+    clut = *(u32 *)0x1F800158 | *(u32 *)0x1F800148;
+    next = (Packet_8002466C **)0x1F800070;
+    i = 0;
+    do {
+        a = corners[i];
+        b = corners[i + 1];
+        c = corners[i + 2];
+        d = corners[i + 3];
+        packet = (*next)++;
+        packet->tag = ((u32)*next & 0xFFFFFF) | 0x9000000;
+        packet->xy0 = scratch->xy[a];
+        packet->xy1 = scratch->xy[b];
+        packet->xy2 = scratch->xy[c];
+        packet->xy3 = scratch->xy[d];
+        packet->color = scratch->color;
+        packet->uv0 = scratch->uv[a] | clut;
+        packet->uv1 = scratch->uv[b] | scratch->page;
+        packet->uv2 = scratch->uv[c];
+        i += 4;
+        packet->uv3 = scratch->uv[d];
+    } while ((s32)&corners[i] < (s32)&corners[0x10]);
+    last = (Triangle_8002466C *)packet;
+    tnext = (Triangle_8002466C **)0x1F800070;
+    i = 0x10;
+    do {
+        b = corners[i];
+        c = corners[i + 1];
+        d = corners[i + 2];
+        i += 3;
+        gte_ldsxy3(scratch->xy[b], scratch->xy[c], scratch->xy[d]);
+        gte_nclip();
+        gte_stopz(&opz);
+        if (opz > 0) {
+            last = (*tnext)++;
+            last->tag = ((u32)*tnext & 0xFFFFFF) | 0x7000000;
+            last->xy0 = scratch->xy[b];
+            last->xy1 = scratch->xy[c];
+            last->xy2 = scratch->xy[d];
+            last->color = scratch->flatColor;
+            last->uv0 = scratch->uv[b] | clut;
+            last->uv1 = scratch->uv[c] | scratch->page;
+            last->uv2 = scratch->uv[d];
+        }
+    } while (i < 0x1C);
+    ((Tag_8002466C *)last)->addr = ((Tag_8002466C *)scratch->order)->addr;
+    ((Tag_8002466C *)scratch->order)->addr = (u32)(packet - 3);
+    return packet;
+}
+#undef CORNER
+#undef UV
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct {
+    s32 xy;
+    s32 z;
+    u32 model; /* address in the low 24 bits */
+} Cell_80024BAC;
+typedef struct {
+    u8 pad0[0x40];
+    s32 xy;
+    union {
+        s32 word;
+        struct { u16 z, kind; } half;
+    } z;
+} Scratch_80024BAC;
+typedef struct {
+    u8 pad0[8];
+    void (*draw[4][4])();
+} Drawers_80024BAC;
+typedef struct { s32 x, y, z, pad; } Vec_80024BAC;
+
+/* Draws every map cell whose bit is set in the visible list, with the model that suits its distance. */
+void func_80024BAC(s32 *bitmap, s32 pass) {
+    extern Drawers_80024BAC D_80089888;
+    Scratch_80024BAC *scratch = (Scratch_80024BAC *)0x1F800100;
+    s32 *visible;
+    Cell_80024BAC *cell;
+    Cell_80024BAC *end;
+    Cell_80024BAC *rowEnd;
+    Vec_80024BAC view;
+    s32 bits;
+    u32 entry;
+    u32 model;
+    u32 shape;
+
+    visible = bitmap;
+    cell = *(Cell_80024BAC **)0x1F80004C;
+    *visible &= 0x7FFFFFFF;
+    end = cell + 0x800;
+    do {
+        bits = *visible;
+        if (bits != 0) {
+            *visible = 0;
+            rowEnd = cell + 0x20;
+            do {
+                if (bits < 0) {
+                    entry = cell->model;
+                    scratch->xy = cell->xy;
+                    scratch->z.word = cell->z;
+                    model = entry & 0xFFFFFF;
+                    gte_ldv0(&scratch->xy);
+                    gte_rt();
+                    gte_stlvnl(&view);
+                    view.z >>= *(u8 *)0x1F800074;
+                    if (view.z > 0x1C20) {
+                        shape = model + 0x20;
+                    } else if (view.z > 0xAF0) {
+                        shape = model + 0x1C;
+                    } else {
+                        shape = model + 0x18;
+                    }
+                    if (scratch->z.half.kind == 0) {
+                        shape += 0xC;
+                    }
+                    shape = *(u32 *)shape;
+                    D_80089888.draw[pass][shape >> 31](shape & 0xFFFFFF, view.z);
+                }
+                bits <<= 1;
+                cell++;
+            } while (cell < rowEnd);
+        } else {
+            cell += 0x20;
+        }
+        visible++;
+    } while (cell < end);
+}
+
+/* Draws the children of a space-partition node, nearest side first. */
+void func_80024D4C(u8 *node, s32 depth)
+{
+    extern void func_80024F30();
+    u32 i;
+    typedef struct { u8 pad00[0x40]; u16 eyeX; u16 pad42; u16 eyeZ; u8 pad46[0x82]; s32 light[0x40]; } Scratch_80024D4C;
+    Scratch_80024D4C *scratch = (Scratch_80024D4C *)0x1F800100;
+    u32 count;
+
+    count = node[0];
+    for (i = 0; i < count; i++) {
+        scratch->light[i] = *(s32 *)(node + 4 + i * 4);
+    }
+    node += count * 4 + 4;
+    if (*(s16 *)0x1F800028 < (s16)scratch->eyeX) {
+        if (*(s16 *)0x1F80002C < (s16)scratch->eyeZ) {
+            func_80024F30(node);
+            func_80024F30(node + 0x18);
+        } else {
+            func_80024F30(node + 0x10);
+            func_80024F30(node + 0x18);
+        }
+    } else {
+        if (*(s16 *)0x1F80002C < (s16)scratch->eyeZ) {
+            func_80024F30(node);
+            func_80024F30(node + 8);
+        } else {
+            func_80024F30(node + 8);
+            func_80024F30(node + 0x10);
+        }
+    }
+    func_80024F30(node + 0x20);
+    if (*(s32 *)0x1F8001BC >= depth) {
+        func_80024F30(node + 0x28);
+    }
+}
+
+/* Copies the node's vectors to the scratchpad and draws each of its children. */
+void func_80024E94(s32 *node)
+{
+    extern void func_80024F30();
+    typedef struct { u8 pad00[0xC8]; s32 light[0x40]; } Scratch_80024E94;
+    u32 i;
+    u32 count;
+    u32 words;
+    u8 *child;
+
+    i = node[0];
+    count = (i & 0x3F00) >> 7;
+    words = i & 0xFF;
+    for (i = 0; i < words; i++) {
+        ((Scratch_80024E94 *)0x1F800100)->light[i] = node[i + 1];
+    }
+    i = 0;
+    child = (u8 *)node + (words * 4 + 4);
+    do {
+        func_80024F30(child);
+        i += 2;
+        child += 8;
+    } while (i < count);
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80024F30);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80025748);
+/* Draws the children of a space-partition node, nearest side first. */
+void func_80025748(u8 *node, s32 depth)
+{
+    extern void func_80025900();
+    s32 count;
+
+    count = node[0];
+
+    *(s32 *)0x1F8001C8 = *(s32 *)(node + 4);
+    *(s32 *)0x1F8001CC = *(s32 *)(node + 8);
+    *(s32 *)0x1F8001D0 = *(s32 *)(node + 0xC);
+    node += count * 4 + 4;
+    if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
+        if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
+            func_80025900(node);
+            func_80025900(node + 0x18);
+        } else {
+            func_80025900(node + 0x10);
+            func_80025900(node + 0x18);
+        }
+    } else {
+        if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
+            func_80025900(node);
+            func_80025900(node + 8);
+        } else {
+            func_80025900(node + 8);
+            func_80025900(node + 0x10);
+        }
+    }
+    func_80025900(node + 0x20);
+    if (*(s32 *)0x1F8001BC >= depth) {
+        func_80025900(node + 0x28);
+    }
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80025874);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80025900);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_8002626C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_800267AC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_8002694C);
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldsxy3
+#define gte_ldsxy3(a, b, c)                                                    \
+    __asm__ volatile("mtc2 %0, $12\nmtc2 %2, $14\nmtc2 %1, $13"                \
+                     : : "r"(a), "r"(b), "r"(c))
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_stsxy0
+#define gte_stsxy0(p) __asm__ volatile("swc2 $12, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy1
+#define gte_stsxy1(p) __asm__ volatile("swc2 $13, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3
+#define gte_stsxy3(a, b, c)                                                    \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 0(%1)\nswc2 $14, 0(%2)"       \
+                     : : "r"(a), "r"(b), "r"(c) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+
+#define CORNER ((SVec_8002466C *)0x1F800198)
+#define UV ((u8 *)0x1F800188)
+/* Cuts a near textured face into four quads, fills the seams with triangles and links them all into the ordering table. */
+Packet_8002466C *func_8002626C(void) {
+    Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
+    SVec_8002466C mid[3];
+    s32 opz;
+    s32 x02, y02, z02, x13, y13, z13;
+    s32 u01, v01, u02, v02, u13, v13, u23, v23;
+    s32 a, b, c, d;
+    u32 clut;
+    u8 *corners; /* point numbers of the four quads, then of the four triangles */
+    s32 i;
+    Packet_8002466C **next;
+    Triangle_8002466C **tnext;
+    Packet_8002466C *packet;
+    Triangle_8002466C *last;
+
+    *(u32 *)0x1F800150 = *(u32 *)0x1F800154 & 0xF7FFFFFF;
+    mid[0].x = (CORNER[0].x + CORNER[1].x) >> 1;
+    mid[0].y = (CORNER[0].y + CORNER[1].y) >> 1;
+    mid[0].z = (CORNER[0].z + CORNER[1].z) >> 1;
+    x02 = (CORNER[0].x + CORNER[2].x) >> 1;
+    y02 = (CORNER[0].y + CORNER[2].y) >> 1;
+    z02 = (CORNER[0].z + CORNER[2].z) >> 1;
+    x13 = (CORNER[3].x + CORNER[1].x) >> 1;
+    y13 = (CORNER[3].y + CORNER[1].y) >> 1;
+    z13 = (CORNER[3].z + CORNER[1].z) >> 1;
+    mid[1].x = x02;
+    mid[1].y = y02;
+    mid[1].z = z02;
+    mid[2].x = x13;
+    mid[2].y = y13;
+    mid[2].z = z13;
+    gte_ldv3c(mid);
+    gte_rtpt();
+    mid[0].x = (x02 + x13) >> 1;
+    mid[0].y = (y02 + y13) >> 1;
+    mid[0].z = (z02 + z13) >> 1;
+    mid[1].x = (CORNER[3].x + CORNER[2].x) >> 1;
+    mid[1].y = (CORNER[3].y + CORNER[2].y) >> 1;
+    mid[1].z = (CORNER[3].z + CORNER[2].z) >> 1;
+    gte_stsxy3(0x1F800170, 0x1F800174, 0x1F80017C);
+    gte_ldv3c(mid);
+    gte_rtpt();
+    u01 = (UV[0] + UV[2]) >> 1;
+    v01 = (UV[1] + UV[3]) >> 1;
+    u02 = (UV[0] + UV[4]) >> 1;
+    v02 = (UV[1] + UV[5]) >> 1;
+    u13 = (UV[2] + UV[6]) >> 1;
+    v13 = (UV[3] + UV[7]) >> 1;
+    u23 = (UV[4] + UV[6]) >> 1;
+    v23 = (UV[5] + UV[7]) >> 1;
+    UV[8] = u01;
+    UV[9] = v01;
+    UV[10] = u02;
+    UV[11] = v02;
+    UV[14] = u13;
+    UV[15] = v13;
+    UV[16] = u23;
+    UV[17] = v23;
+    UV[12] = (u01 + u23) >> 1;
+    UV[13] = (v02 + v13) >> 1;
+    gte_stsxy0(0x1F800178);
+    gte_stsxy1(0x1F800180);
+    corners = (u8 *)0x1F800120;
+    clut = *(u32 *)0x1F800158 | *(u32 *)0x1F800148;
+    next = (Packet_8002466C **)0x1F800070;
+    i = 0;
+    do {
+        a = corners[i];
+        b = corners[i + 1];
+        c = corners[i + 2];
+        d = corners[i + 3];
+        packet = (*next)++;
+        packet->tag = ((u32)*next & 0xFFFFFF) | 0x9000000;
+        packet->xy0 = scratch->xy[a];
+        packet->xy1 = scratch->xy[b];
+        packet->xy2 = scratch->xy[c];
+        packet->xy3 = scratch->xy[d];
+        packet->color = scratch->color;
+        packet->uv0 = scratch->uv[a] | clut;
+        packet->uv1 = scratch->uv[b] | scratch->page;
+        packet->uv2 = scratch->uv[c];
+        i += 4;
+        packet->uv3 = scratch->uv[d];
+    } while ((s32)&corners[i] < (s32)&corners[0x10]);
+    last = (Triangle_8002466C *)packet;
+    tnext = (Triangle_8002466C **)0x1F800070;
+    i = 0x10;
+    do {
+        b = corners[i];
+        c = corners[i + 1];
+        d = corners[i + 2];
+        i += 3;
+        gte_ldsxy3(scratch->xy[b], scratch->xy[c], scratch->xy[d]);
+        gte_nclip();
+        gte_stopz(&opz);
+        if (opz > 0) {
+            last = (*tnext)++;
+            last->tag = ((u32)*tnext & 0xFFFFFF) | 0x7000000;
+            last->xy0 = scratch->xy[b];
+            last->xy1 = scratch->xy[c];
+            last->xy2 = scratch->xy[d];
+            last->color = scratch->flatColor;
+            last->uv0 = scratch->uv[b] | clut;
+            last->uv1 = scratch->uv[c] | scratch->page;
+            last->uv2 = scratch->uv[d];
+        }
+    } while (i < 0x1C);
+    ((Tag_8002466C *)last)->addr = ((Tag_8002466C *)scratch->order)->addr;
+    ((Tag_8002466C *)scratch->order)->addr = (u32)(packet - 3);
+    return packet;
+}
+#undef CORNER
+#undef UV
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rt
+#define gte_rt() __asm__ volatile("nop\nnop\n.word 0x4A480012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+
+typedef struct {
+    s32 xy;
+    s32 z;
+    u32 model; /* address in the low 24 bits */
+} Cell_800267AC;
+typedef struct {
+    u8 pad0[0x40];
+    s32 xy;
+    union {
+        s32 word;
+        struct { u16 z, kind; } half;
+    } z;
+} Scratch_800267AC;
+typedef struct {
+    u8 pad0[8];
+    void (*draw[4][4])();
+} Drawers_800267AC;
+typedef struct { s32 x, y, z, pad; } Vec_800267AC;
+
+/* Draws every map cell whose bit is set in the visible list, with the model that suits its distance. */
+void func_800267AC(s32 *bitmap, s32 pass) {
+    extern Drawers_800267AC D_80089888;
+    Scratch_800267AC *scratch = (Scratch_800267AC *)0x1F800100;
+    s32 *visible;
+    Cell_800267AC *cell;
+    Cell_800267AC *end;
+    Cell_800267AC *rowEnd;
+    Vec_800267AC view;
+    s32 bits;
+    u32 entry;
+    u32 model;
+    u32 shape;
+
+    visible = bitmap;
+    cell = *(Cell_800267AC **)0x1F80004C;
+    *visible &= 0x7FFFFFFF;
+    end = cell + 0x800;
+    do {
+        bits = *visible;
+        if (bits != 0) {
+            *visible = 0;
+            rowEnd = cell + 0x20;
+            do {
+                if (bits < 0) {
+                    entry = cell->model;
+                    scratch->xy = cell->xy;
+                    scratch->z.word = cell->z;
+                    model = entry & 0xFFFFFF;
+                    gte_ldv0(&scratch->xy);
+                    gte_rt();
+                    gte_stlvnl(&view);
+                    view.z >>= *(u8 *)0x1F800074;
+                    if (view.z > 0x1C20) {
+                        shape = model + 0x20;
+                    } else if (view.z > 0xAF0) {
+                        shape = model + 0x1C;
+                    } else {
+                        shape = model + 0x18;
+                    }
+                    if (scratch->z.half.kind == 0) {
+                        shape += 0xC;
+                    }
+                    shape = *(u32 *)shape;
+                    D_80089888.draw[pass][shape >> 31](shape & 0xFFFFFF, view.z);
+                }
+                bits <<= 1;
+                cell++;
+            } while (cell < rowEnd);
+        } else {
+            cell += 0x20;
+        }
+        visible++;
+    } while (cell < end);
+}
+
+/* Draws the children of a space-partition node, nearest side first. */
+void func_8002694C(u8 *node, s32 depth)
+{
+    extern void func_80026B04();
+    s32 count;
+
+    count = node[0];
+
+    *(s32 *)0x1F8001C8 = *(s32 *)(node + 4);
+    *(s32 *)0x1F8001CC = *(s32 *)(node + 8);
+    *(s32 *)0x1F8001D0 = *(s32 *)(node + 0xC);
+    node += count * 4 + 4;
+    if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
+        if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
+            func_80026B04(node);
+            func_80026B04(node + 0x18);
+        } else {
+            func_80026B04(node + 0x10);
+            func_80026B04(node + 0x18);
+        }
+    } else {
+        if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
+            func_80026B04(node);
+            func_80026B04(node + 8);
+        } else {
+            func_80026B04(node + 8);
+            func_80026B04(node + 0x10);
+        }
+    }
+    func_80026B04(node + 0x20);
+    if (*(s32 *)0x1F8001BC >= depth) {
+        func_80026B04(node + 0x28);
+    }
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80026A78);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80026B04);

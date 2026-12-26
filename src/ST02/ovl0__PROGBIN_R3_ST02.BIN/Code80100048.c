@@ -1046,7 +1046,108 @@ void func_80101B2C(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80101C80);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80101CC0);
+typedef struct {
+    u8 active;
+    u8 pad01[3];
+    u8 step;
+    u8 pad05[7];
+    s32 timer;
+    u8 pad10[0x94];
+    u8 *script;
+} Scene_80101CC0;
+
+/* Runs a talk scene with a screen tint and a view shake, then sends the player to another area. */
+void func_80101CC0(void *arg) {
+    extern s16 D_80098A72;
+    extern s32 D_800BC7D0;
+    extern s32 D_800BC7D4;
+    extern s16 D_801074B4[];
+    extern s16 D_801074BC[];
+    extern u8 Player_work[];
+    void Sce_flag_off(s32);
+    void func_80017C30();
+    void func_8001D494();
+    void func_8001D58C(s32);
+    s32 func_8001D878(void);
+    s32 func_8001DE84(void);
+    void func_8001EC0C();
+    void func_8001F070();
+    s32 func_80042238();
+    void func_80042314();
+    void func_80101C80();
+    Scene_80101CC0 *scene = arg;
+
+    switch (scene->step) {
+    case 0:
+        if (func_80042238(Player_work)) {
+            Player_work[0] &= 0xFC;
+            scene->step++;
+        }
+        break;
+    case 1:
+        func_8001D58C(0x20000004);
+        scene->step++;
+        break;
+    case 2:
+        if (func_8001D878()) {
+            scene->timer = 0x14;
+            scene->step++;
+        }
+        break;
+    case 3:
+        if (--scene->timer == 0) {
+            func_80017C30(2);
+            scene->step++;
+        }
+        break;
+    case 4:
+        func_80101B2C((u8 *)scene);
+        scene->step++;
+    case 5:
+        if (D_80098A72 == 0 && (*scene->script == 0xFF || func_8001DE84())) {
+            func_80017C30(10);
+            scene->step++;
+        }
+    case 6:
+        func_80101C80(scene);
+        func_8001EC0C();
+        if (*(u8 *)&D_8010A5E4 != 0) {
+            func_8010032C(*(u8 *)&D_8010A5E8, *(u8 *)&D_8010A5EC, *(u8 *)&D_8010A5F0, *(u8 *)&D_8010A5F4);
+        }
+        switch (D_8010A5E0) {
+        case 0:
+            D_800BC7D4 = 0;
+            break;
+        case 1:
+            D_800BC7D4 = D_801074B4[*(u16 *)0x1F800002 & 3] << 16;
+            break;
+        case 2:
+            D_800BC7D0 = D_801074BC[*(u16 *)0x1F800002 & 1] << 16;
+            break;
+        }
+        func_8001F070();
+        if (scene->step == 6 && D_80098A72 == 0) {
+            D_800C356C = 2;
+            D_800C356E = 3;
+            D_800C356F = 1;
+            D_800C3560 = 0;
+            D_800C3562 = 0;
+            D_800C3564 = 0;
+            D_800C356A = 0;
+            D_800C356D = 0;
+            D_800C3571 = 0xFF;
+            D_800C3570 = 2;
+            Sce_flag_off(0x600);
+            Sce_flag_off(0);
+            scene->active = 0;
+            func_8001D494(0, 1);
+            Player_work[0] |= 1;
+            func_80042314(Player_work);
+        }
+        break;
+    }
+}
+
 /* Sets up the model and colours, then advances the state. */
 void func_80101FD8(u8 *work) {
     func_8002F9C4((s32)work, 0);
@@ -1073,7 +1174,50 @@ void func_80102080(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801020B0);
+/* Scales four 16.16 fixed-point fields by constants and counts down to the next step.
+ * The original was probably plain double arithmetic (field += -233016.888918016), which calls
+ * these three soft-float helpers. Our compiler writes double constants wrongly, so each
+ * amount is given as the bits of the double. The tests of actor do nothing: left is set
+ * again before it is read. They only split the block, so that the constant is loaded ahead of the other
+ * argument as in the original. */
+void func_801020B0(u8 *actor) {
+    double func_80069630(s32);
+    double func_80069038(double, long long);
+    s32 func_80069530(double);
+    double value;
+    long long amount;
+    s8 left;
+
+    value = func_80069630(*(s32 *)(actor + 0x1C));
+    amount = 0xC10C71C71C810C7CLL; /* -233016.888918016 */
+    if (actor != NULL) {
+        left = 0;
+    }
+    *(s32 *)(actor + 0x1C) = func_80069530(func_80069038(value, amount));
+    value = func_80069630(*(s32 *)(actor + 0x44));
+    amount = 0x40E1C71C7429F36ELL; /* 36408.88918016 */
+    if (actor != NULL) {
+        left = 0;
+    }
+    *(s32 *)(actor + 0x44) = func_80069530(func_80069038(value, amount));
+    value = func_80069630(*(s32 *)(actor + 0x48));
+    amount = 0x41111111109E88C2LL; /* 279620.26622976 */
+    if (actor != NULL) {
+        left = 0;
+    }
+    *(s32 *)(actor + 0x48) = func_80069530(func_80069038(value, amount));
+    value = func_80069630(*(s32 *)(actor + 0x4C));
+    amount = 0xC0F6C16C16B226B7LL; /* -93206.755540992 */
+    if (actor != NULL) {
+        left = 0;
+    }
+    *(s32 *)(actor + 0x4C) = func_80069530(func_80069038(value, amount));
+    left = *(s8 *)(actor + 0xC) - 1;
+    *(s8 *)(actor + 0xC) = left;
+    if (left == 0) {
+        actor[0xA]++;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801021D0);
 extern void (*D_801074C0[])(u8 *);

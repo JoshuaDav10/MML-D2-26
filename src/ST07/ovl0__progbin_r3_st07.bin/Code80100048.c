@@ -2441,7 +2441,59 @@ void func_80104AB4(void *arg0) {
     func_80104B34(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80104B34);
+/* Slows the particle's drift, swings it from side to side and fades it in, then out.
+ * The original was probably plain double arithmetic, which calls the soft-float helpers. Our
+ * compiler writes double constants wrongly, so each constant is given as the bits of the
+ * double. The tests of actor do nothing: they only split the block, so that the constant is
+ * loaded ahead of the other argument as in the original. */
+M2C_UNK func_80104B34(void *arg) {
+    s32 rsin();
+    double func_80069630(s32);
+    double func_80069870(double, long long);
+    double func_80069038(double, long long);
+    s32 func_80069530(double);
+    u8 *actor = arg;
+    double value;
+    long long amount;
+    s32 sway;
+
+    if (actor[9] == 0) {
+        if (++*(s8 *)(actor + 0xD) == 0x20) {
+            actor[9]++;
+        }
+    } else {
+        if (--*(s8 *)(actor + 0xD) == 0) {
+            actor[8]++;
+        }
+    }
+    value = func_80069630(*(s32 *)(actor + 0x30));
+    amount = 0x40C3333333333333LL; /* 9830.4 */
+    if (actor != NULL) {
+        sway = 0;
+    }
+    *(s32 *)(actor + 0x30) = func_80069530(func_80069870(value, amount));
+    value = func_80069630(*(s32 *)(actor + 0x38));
+    amount = 0x40B999999999999ALL; /* 6553.6 */
+    if (actor != NULL) {
+        sway = 0;
+    }
+    *(s32 *)(actor + 0x38) = func_80069530(func_80069038(value, amount));
+    value = func_80069630(*(s16 *)(actor + 0x3C));
+    amount = 0x4060000000000000LL; /* 128.0 */
+    if (actor != NULL) {
+        sway = 0;
+    }
+    *(s16 *)(actor + 0x3C) = func_80069530(func_80069038(value, amount));
+    *(s16 *)(actor + 0x3E) += 0x89;
+    sway = rsin(*(s16 *)(actor + 0x3E)) << 4;
+    *(s16 *)(actor + 0x1C) = (*(s32 *)(actor + 0x2C) + sway) >> 16;
+    *(s16 *)(actor + 0x1E) = *(s32 *)(actor + 0x30) >> 16;
+    *(s16 *)(actor + 0x20) = *(s32 *)(actor + 0x34) >> 16;
+    *(s16 *)(actor + 0x24) = *(s32 *)(actor + 0x38) >> 16;
+    *(s32 *)(actor + 0x18) = *(s8 *)(actor + 0xD) * 0x10101 + 0x2E000000;
+    *(s16 *)(actor + 0x26) = *(s16 *)(actor + 0x3C) >> 8;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80104CD4);
 s32 rand();
 

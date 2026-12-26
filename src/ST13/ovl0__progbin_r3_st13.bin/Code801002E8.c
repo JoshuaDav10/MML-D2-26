@@ -4098,7 +4098,97 @@ void func_8010834C(u8 *actor, RoomSpawn *entry) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80108530);
+#include "stage_event_slot.h"
+#include "stage_gte_macros.h"
+
+typedef struct { s16 x, y, z, pad; } SVec_80108530;
+typedef struct { s32 x, y, z, pad; } Vec_80108530;
+typedef struct { s32 rotation[5]; s32 position[3]; } Matrix_80108530;
+typedef struct {
+    u8 flags;
+    u8 pad1[2];
+    u8 side;
+    u8 pad4[4];
+    u8 routine;
+    u8 pad9[3];
+    s8 facing;
+    s8 step;
+    u8 padE[0x22];
+    s32 value;
+    u8 pad34[4];
+    SVec_80108530 pos;
+    s32 color;
+    s32 slot;
+} Door_80108530;
+
+/* Runs the door's routine, then draws the door dim and see-through while the player stands behind it. */
+void func_80108530(void *arg) {
+    /* The routine table follows the props' offsets. */
+    extern struct { s16 offsets[2][4]; void (*routines[6])(); } D_80117C84;
+    s32 Sce_flag_test();
+    M2C_UNK RotMatrixY();
+    void ApplyMatrix();
+    void func_80108B70();
+    Door_80108530 *actor = arg;
+    SVec_80108530 playerScreen;
+    SVec_80108530 besideScreen;
+    SVec_80108530 doorScreen;
+    SVec_80108530 beside;
+    Vec_80108530 offset;
+    Vec_80108530 playerView;
+    Vec_80108530 besideView;
+    Vec_80108530 doorView;
+    Matrix_80108530 turn;
+
+    if (actor->side == 0xFF) {
+        ((void (*)(void))func_80108B70)();
+        ((void (*)(void *))func_80031A4C)(actor);
+        return;
+    }
+    D_80117C84.routines[actor->routine](actor);
+    if (Sce_flag_test(0x7B0) == 0) {
+        beside.x = -0x200;
+        beside.y = 0;
+        beside.z = 0;
+        turn.rotation[0] = 0x1000;
+        turn.rotation[1] = 0;
+        turn.rotation[2] = 0x1000;
+        turn.rotation[3] = 0;
+        turn.rotation[4] = 0x1000;
+        ((void (*)(s32, void *))RotMatrixY)((actor->facing << 10) + 0x800, &turn);
+        ((void (*)(void *, void *, void *))ApplyMatrix)(&turn, &beside, &offset);
+        beside.x = offset.x += actor->pos.x;
+        beside.y = offset.y += actor->pos.y;
+        beside.z = offset.z += actor->pos.z;
+        gte_SetRotMatrix((Matrix_80108530 *)0x1F800008);
+        gte_SetTransMatrix((Matrix_80108530 *)0x1F800008);
+        gte_ldv0(&D_800B51C4);
+        gte_rt();
+        gte_stlvnl(&playerView);
+        gte_rtps();
+        gte_stsxy(&playerScreen);
+        gte_ldv0(&beside);
+        gte_rt();
+        gte_stlvnl(&besideView);
+        gte_rtps();
+        gte_stsxy(&besideScreen);
+        gte_ldv0(&actor->pos);
+        gte_rt();
+        gte_stlvnl(&doorView);
+        gte_rtps();
+        gte_stsxy(&doorScreen);
+        if (doorView.x != besideView.x &&
+            (doorView.z - besideView.z) * (playerView.x - besideView.x) /
+                        (doorView.x - besideView.x) + besideView.z < playerView.z &&
+            ((playerScreen.x < besideScreen.x && doorScreen.x < playerScreen.x) ||
+             (besideScreen.x < playerScreen.x && playerScreen.x < doorScreen.x))) {
+            actor->color = 0x2404040;
+            return;
+        }
+    }
+    actor->color = 0x808080;
+}
+
 /* Marks the actor visible and moves to the next state. */
 void func_80108824(u8 *work) {
     u8 state = work[8] + 1;

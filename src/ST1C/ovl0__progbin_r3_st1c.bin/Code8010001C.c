@@ -1245,7 +1245,86 @@ void func_80102FD0(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1C/../../../asm/ST1C/ovl0__progbin_r3_st1c.bin/nonmatchings/Code8010001C", func_80103178);
+/* Runs the pick-a-prize scene: opens the talk, waits for the choice, plays it out and sets the story flags. */
+#define actor ((u8 *)arg0)
+void func_80103178(UpdateActor *arg0) {
+    void Sce_flag_off();
+    void func_8001E3F0();
+
+    u8 *player = (u8 *)&Player_work;
+    s32 view[4];
+    s32 choice;
+    u8 finished = 0;
+
+    switch (actor[0xA]) {
+    case 0:
+        view[0] = *(s16 *)(actor + 0x14);
+        view[1] = *(s16 *)(actor + 0x16) - 0x92;
+        view[2] = *(s16 *)(actor + 0x18);
+        func_80039FAC((ActorFixed *)view, 0xD4, 0, 0);
+        player[0] &= 0xFD;
+        actor[0xA]++;
+        break;
+    case 1:
+        if (func_8003A13C() == 0) {
+            if (func_80102DF8() == 0xFF) {
+                actor[0xC] = 1;
+                actor[0xA] = 3;
+            } else {
+                func_800322A8(actor, 0xB, 0);
+                actor[0xC] = 0x1E;
+                actor[0xA]++;
+            }
+        }
+        break;
+    case 2:
+        if (--*(s8 *)(actor + 0xC) == 0) {
+            actor[0xC] = 0xF;
+            func_800322A8(actor, 0xC, 0);
+            actor[0xA]++;
+        }
+        break;
+    case 3:
+        if (--*(s8 *)(actor + 0xC) == 0) {
+            func_800322A8(actor, 8, 0);
+            choice = func_80102DF8();
+            if (choice == 0xFF) {
+                func_80063BC8(actor + 0x14, 1, 0, 2);
+            } else {
+                func_80063BC8(actor + 0x14, 1, 0, choice + 3);
+            }
+            actor[0xA]++;
+        }
+        break;
+    case 4:
+        if (D_800987B0[0] == 0) {
+            func_80039E18();
+            choice = func_80102DF8();
+            if (choice != 0xFF && Moji_flag[0] == 0) {
+                Sce_flag_on(choice + 0x38);
+                Sce_flag_off(choice + 0x54B);
+                func_8001E3F0(0x19);
+            }
+            player[0] |= 2;
+            actor[0xA]++;
+        }
+        break;
+    case 5:
+        if (func_8003A13C() == 0) {
+            player[0xBD] &= 0xBF;
+            func_800322A8(actor, 0, 0);
+            finished = 1;
+            Sce_flag_on(0x40);
+            actor[9] = 0;
+            actor[0xA] = 0;
+        }
+        break;
+    }
+    if (!finished) {
+        func_80032488(arg0);
+    }
+}
+#undef actor
 
 void func_80103400(u8 *work) {
     D_8010446C[work[0x9]](work);

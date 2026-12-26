@@ -1,7 +1,89 @@
 #include "common.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80039E18", func_80039E18);
+M2C_UNK func_80039E50();
+extern s32 D_80098670;
+extern s32 D_80098674;
+extern M2C_UNK Scene_work;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80039E18(void) {
+    M2C_FIELD(&Scene_work, s8 *, 1) = (s8) D_80098674;
+    M2C_FIELD(&Scene_work, s8 *, 0) = (s8) D_80098670;
+    func_80039E50();
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80039E18", func_80039E50);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80039E18", func_80039FAC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80039E18", func_80039FFC);
+/* Saves the camera settings and starts a move to the given target and view. */
+void func_80039FFC(void *target, s32 distance, s32 angle, s32 pitch) {
+    typedef struct { s32 x, y, z, pad; } Vector_80039FFC;
+    typedef struct {
+        u8 active;          /* 00 */
+        u8 lock;            /* 01 */
+        u8 unk2;
+        u8 unk3;
+        u8 unk4;
+        u8 unk5;
+        u8 zoomStep;        /* 06 */
+        u8 drop;            /* 07 */
+        u8 mode;            /* 08 */
+        s8 modeStep;        /* 09 */
+        s8 blend;           /* 0A */
+        u8 padB;
+        s32 distance;       /* 0C */
+        s32 angle;          /* 10 */
+        s32 pitch;          /* 14 */
+        s32 unk18, unk1C, unk20;
+        s32 oldDistance;    /* 24 */
+        s32 oldAngle;       /* 28 */
+        s32 oldPitch;       /* 2C */
+        s32 unk30, unk34, unk38;
+        s32 newDistance;    /* 3C */
+        s32 newAngle;       /* 40 */
+        s32 newPitch;       /* 44 */
+        Vector_80039FFC target;  /* 48 */
+        s32 unk58;
+        s32 height;         /* 5C */
+        s32 unk60, unk64;
+        Vector_80039FFC oldTarget; /* 68 */
+        s32 unk78, unk7C, unk80, unk84;
+        Vector_80039FFC newTarget; /* 88 */
+    } Camera_80039FFC;
+    typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; u8 pad58[0x3F5]; u8 flag; } Player_80039FFC;
+    extern Player_80039FFC Player_work;
+    extern Camera_80039FFC D_800A3958;
+    extern s32 D_80097D2C;
+
+    D_800A3958.lock = 1;
+    D_800A3958.blend = 0x40;
+    D_800A3958.oldTarget = D_800A3958.target;
+    D_800A3958.oldDistance = D_800A3958.distance;
+    D_80097D2C = 0x200;
+    D_800A3958.oldAngle = D_800A3958.angle & 0xFFF;
+    angle &= 0xFFF;
+    Player_work.flag = 0;
+    D_800A3958.oldPitch = D_800A3958.pitch;
+    D_800A3958.newTarget = *(Vector_80039FFC *)target;
+    D_800A3958.newDistance = distance;
+    D_800A3958.newAngle = angle;
+    D_800A3958.newPitch = pitch;
+    D_800A3958.modeStep = -4;
+    if (D_800A3958.newAngle < D_800A3958.oldAngle) {
+        s32 diff = D_800A3958.oldAngle - D_800A3958.newAngle;
+        s32 wrapped = D_800A3958.oldAngle - 0x1000;
+
+        if (D_800A3958.newAngle - wrapped < diff) {
+            D_800A3958.newAngle += 0x1000;
+        }
+    } else {
+        s32 diff = D_800A3958.newAngle - D_800A3958.oldAngle;
+        s32 wrapped = D_800A3958.newAngle - 0x1000;
+
+        if (D_800A3958.oldAngle - wrapped < diff) {
+            D_800A3958.oldAngle += 0x1000;
+        }
+    }
+}
+

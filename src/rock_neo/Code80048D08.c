@@ -1,6 +1,57 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80048D08", func_80048D08);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80048D08", func_80048DAC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80048D08", func_80048E18);
+/* Returns the cell value of the given map layer under a position, or 0 outside the layer. */
+s32 func_80048D08(s32 layer, s16 *pos) {
+    extern u8 D_80164004[];
+    extern u8 D_80164005[];
+    extern u8 D_80164006[];
+    extern u8 D_80164007[];
+    extern u8 D_80164008[];
+    u8 width;
+    u32 x;
+    u32 z;
+
+    layer *= 8;
+    x = ((pos[0] + 0x8000) >> 9) - D_80164004[layer];
+    width = D_80164006[layer];
+    if (x < width) {
+        z = ((pos[2] + 0x8000) >> 9) - D_80164005[layer];
+        if (z < D_80164007[layer]) {
+            goto found;
+        }
+    }
+    return 0;
+found:
+    return *((*(s16 **)&D_80164008[layer] + x) + z * width);
+}
+
+/* Returns 0 when a position is inside the map grid and -1 when it is outside. */
+s32 func_80048DAC(s16 *pos) {
+    if ((u32)(((pos[0] + 0x8000) >> 9) - *(u8 *)0x1F800040) < *(u16 *)0x1F800044) {
+        if ((u32)(((pos[2] + 0x8000) >> 9) - *(u8 *)0x1F800041) < *(u16 *)0x1F800046) {
+            goto inside;
+        }
+    }
+    return -1;
+inside:
+    return 0;
+}
+
+/* Returns the low 12 bits of the attribute word of the map cell under a position. */
+s32 func_80048E18(s16 *pos) {
+    typedef struct {
+        u16 pad0[3];
+        u16 attr;
+        u16 pad8[2];
+    } Cell_80048E18;
+    s32 func_80048C60();
+    s32 cell;
+
+    cell = func_80048C60(pos);
+    if (cell > 0) {
+        return (*(Cell_80048E18 **)0x1F80004C)[cell].attr & 0xFFF;
+    }
+    return 0;
+}
+

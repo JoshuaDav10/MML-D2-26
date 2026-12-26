@@ -780,7 +780,258 @@ void func_80101858(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_801018CC);
+typedef struct {
+    s32 x, y, z, pad;
+} Fixed_801018CC;
+
+typedef struct {
+    u8 pad0[0x10];
+    Fixed_801018CC pos;
+    u8 pad20[0x40 - 0x20];
+    Fixed_801018CC look;
+} Camera_801018CC;
+
+typedef struct {
+    s8 mode;
+} Fade_801018CC;
+
+typedef struct {
+    u32 level;
+} Course_801018CC;
+
+typedef struct {
+    u8 needed;
+    u8 pad1[7];
+} Goal_801018CC;
+
+/* Runs the whole mini game: camera in, rules, play, score and ranking talk, then play again or leave. */
+M2C_UNK func_801018CC(work)
+    u8 *work;
+{
+    extern u8 D_800BC730[];
+    extern s16 D_80098A72;
+    extern u8 D_80098788;
+    extern s8 D_800A395C;
+    extern s16 D_800AD146;
+    extern u8 D_800B55FB;
+    extern s8 D_800C1B64;
+    extern u8 D_800C1B93;
+    extern s32 D_800C4C58[];
+    extern Goal_801018CC D_8011320C[];
+    extern u8 D_80118510;
+    M2C_UNK Sound_call();
+    M2C_UNK func_80017C30();
+    s32 func_8001A0A8();
+    M2C_UNK func_8001D58C();
+    M2C_UNK func_8001D854();
+    M2C_UNK func_8001E3F0();
+    M2C_UNK func_8001E6C0();
+    M2C_UNK func_80039820();
+    s32 func_80042238();
+    void func_80042314();
+    M2C_UNK func_800425FC();
+    M2C_UNK func_80053AA4();
+    M2C_UNK func_8005C218();
+    M2C_UNK func_8005C230();
+    M2C_UNK func_8005C23C();
+    M2C_UNK func_8005C24C();
+    Camera_801018CC *camera = (Camera_801018CC *)D_800BC730;
+
+    s32 slot = 0; /* first message task: its answer is read in case 9 */
+
+    switch (work[4]) {
+    case 0:
+        if (func_80042238(&Player_work) != 0) {
+            func_8001D854(0x10);
+            func_80101798();
+            D_800C1B93 = 2;
+            func_800425FC(&Player_work, 0);
+            D_800B55FB = 1;
+            func_8001E6C0(0, 0, 0);
+            camera->pos.x = 0;
+            camera->pos.y = 0xFF000000;
+            camera->pos.z = 0x4900000;
+            camera->look.x = 0x8000000;
+            camera->look.y = 0x700000;
+            camera->look.z = 0x2000000;
+            work[4] = 1;
+        }
+        break;
+    case 1:
+        if (D_80098A72 == 0 && D_80098788 == 0) {
+            Sound_call(0x19, 1, 0);
+            work[4] = 2;
+        }
+        break;
+    case 2:
+        if (work[5] == 0) {
+            camera->pos.z -= 0x120000;
+            if (camera->pos.z <= -0x20E0000) {
+                camera->pos.z = -0x20E0000;
+                work[5]++;
+            }
+        } else {
+            camera->look.x -= 0x2D0000;
+            if (camera->look.x <= 0) {
+                camera->look.x = 0;
+                MojiTaskExec2(0, 0);
+                work[4] = 3;
+                work[5] = 0;
+            }
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            func_8001D854(0x10);
+            MojiTaskExec2(0, D_800C1C30 + 9);
+            work[4] = 4;
+        }
+        break;
+    case 4:
+        if (!(*(s32 *)Moji_flag & 0x8000000) && D_80098788 == 0) {
+            Sound_call2(0x163, (s16 *)&D_800B51C4);
+            D_800AD146 = 0x1E;
+            func_8001D58C(0x2001000F);
+            D_800C4C52 = 0;
+            D_800C4C58[0] = 0;
+            D_800C4C54 = 0;
+            func_80042314((u8 *)&D_800B51C4 - 0x14);
+            MojiTaskExec2(2, 0x1A);
+            MojiTaskExec2(1, 0x23);
+            MojiTaskExec2(3, D_800C1C30 + 0x2D);
+            work[4] = 5;
+        }
+        break;
+    case 5:
+        func_80101604(work);
+        break;
+    case 6:
+        if (func_80042238(&Player_work) != 0) {
+            Sound_call2(0x163, (s16 *)((u8 *)&Player_work + 0x14));
+            func_8001D854(0x40);
+            func_80053AA4(2);
+            func_80053AA4(3);
+            func_80053AA4(1);
+            MojiTaskExec2(0, 0x1F);
+            work[4] = 7;
+        }
+        break;
+    case 7:
+        if (!(*(s32 *)Moji_flag & 0x8000000) && D_80098788 == 0) {
+            if (D_800C4C52 < D_8011320C[((Course_801018CC *)&D_800C1C30)->level].needed) {
+                Sound_call(0x1A, 1, 0);
+                MojiTaskExec2(0, 3);
+                D_80118510 = 0xFF;
+            } else {
+                D_80118510 = func_80101508((Rank80101508 *)((u8 *)&D_800C1C30 - 0xC), D_800C4C52);
+                func_8001E3F0(7);
+                if (Sce_flag_test(0x314) == 0) {
+                    if (D_80118510 == 0) {
+                        if (((Course_801018CC *)&D_800C1C30)->level == 3) {
+                            func_8005C218(0x64);
+                            MojiTaskExec2(0, 7);
+                            Sce_flag_on(0x314);
+                            Sound_call(0x1C, 1, 0);
+                            Sound_call2(0x164, (s16 *)&D_800B51C4);
+                        } else {
+                            ((void (*)(void *))func_80101858)(work);
+                            MojiTaskExec2(0, 6);
+                            Sound_call(0x1C, 1, 0);
+                            Sound_call2(0x164, (s16 *)&D_800B51C4);
+                        }
+                    } else {
+                        if (((Course_801018CC *)&D_800C1C30)->level == 3) {
+                            func_8005C218(0x64);
+                            Sce_flag_on(0x314);
+                            MojiTaskExec2(0, 5);
+                            Sound_call(0x1B, 1, 0);
+                        } else {
+                            ((void (*)(void *))func_80101858)(work);
+                            MojiTaskExec2(0, 4);
+                            Sound_call(0x1B, 1, 0);
+                        }
+                    }
+                } else {
+                    if (D_80118510 == 0) {
+                        ((void (*)(void *))func_80101858)(work);
+                        MojiTaskExec2(0, 6);
+                        Sound_call(0x1C, 1, 0);
+                        Sound_call2(0x164, (s16 *)&D_800B51C4);
+                    } else {
+                        ((void (*)(void *))func_80101858)(work);
+                        MojiTaskExec2(0, 4);
+                        Sound_call(0x1B, 1, 0);
+                    }
+                }
+                if (((Course_801018CC *)&D_800C1C30)->level < 3) {
+                    ((Course_801018CC *)&D_800C1C30)->level++;
+                }
+            }
+            work[4] = 8;
+        }
+        break;
+    case 8:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            if (D_80118510 < 3) {
+                func_8005C24C(D_80118510 + 9);
+                MojiTaskExec2(0, 0x1C);
+            } else {
+                MojiTaskExec2(0, 0x1D);
+            }
+            work[4] = 9;
+        }
+        break;
+    case 9:
+        if (!(*(s32 *)Moji_flag & 0x8000000) && func_8001A0A8(0) == 0) {
+            if (Moji_flag[slot] == 0) {
+                func_80017C30(9);
+                work[4] = 0xA;
+            } else {
+                MojiTaskExec2(0, 8);
+                work[4] = 0xD;
+            }
+        }
+        break;
+    case 10:
+        if (D_80098A72 == 0) {
+            work[4] = 0xB;
+        }
+        break;
+    case 11:
+        func_80101798();
+        func_80017C30(1);
+        work[4] = 0xC;
+        break;
+    case 12:
+        if (D_80098A72 == 0) {
+            work[4] = 3;
+        }
+        break;
+    case 13:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            func_8010159C(-0xBE, -0x41, 0x296, 0x800);
+            work[4] = 0xE;
+        }
+        break;
+    case 14:
+        if (((Fade_801018CC *)&D_800C356C)->mode == 2) {
+            func_8001D854(0xA0);
+            D_800C1B93 = 0;
+            ((Fade_801018CC *)&D_800C356C)->mode++;
+            func_80042314(&Player_work);
+            D_800A395C = 1;
+            D_800B55FB = 0;
+            func_80039820();
+            D_800AD146 = 0x7F;
+            func_800425FC(&Player_work, D_800C1B64);
+            work[0] = 0;
+        }
+        break;
+    }
+    func_8005C230(D_800C4C54);
+    func_8005C23C(D_800C4C52);
+}
+
 M2C_UNK func_801018CC();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -962,7 +1213,240 @@ void func_801023A4(u8 *work) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80102498);
+typedef struct {
+    s16 x, y, z, pad;
+} Vec_80102498;
+
+typedef struct {
+    s32 x, y, z, pad;
+} Fixed_80102498;
+
+typedef struct {
+    u8 pad0[0xD];
+    u8 command, changed;
+    u8 padF[0x14 - 0xF];
+    Vec_80102498 pos;
+    Fixed_80102498 fixed;
+    u8 pad2C[0x34 - 0x2C];
+    Fixed_80102498 prevFixed;
+    s16 speed;
+    u8 pad46[0x54 - 0x46];
+    Vec_80102498 rot;
+} Person_80102498;
+
+typedef struct {
+    u8 pad0[4];
+    u8 routine, step;
+    u8 pad6[0x10 - 6];
+    s32 timer;
+    u8 pad14[0x24 - 0x14];
+    Person_80102498 *person;
+    void *other;
+} Scene_80102498;
+
+typedef struct {
+    u8 flags;
+    u8 pad1[0x14 - 1];
+    Vec_80102498 pos;
+    u8 pad1C[0xBD - 0x1C];
+    u8 xBD;
+    u8 padBE[0x428 - 0xBE];
+    Fixed_80102498 standFixed;
+    Vec_80102498 stand;
+    Vec_80102498 standRot;
+} Player_80102498;
+
+typedef struct {
+    u8 pad0[0x10];
+    Fixed_80102498 eye;
+    u8 pad20[0x40 - 0x20];
+    Fixed_80102498 target;
+} Camera_80102498;
+
+#define TALKING_80102498 (*(s32 *)&Moji_flag & 0x8000000)
+
+/* Runs the meeting scene: the person turns to the player, talks, walks off past the camera, and the scene ends or is skipped. */
+void func_80102498(void *arg) {
+    extern Camera_80102498 D_800BC730;
+    void func_80039E50();
+    void func_80039FFC();
+    M2C_UNK func_80053AA4();
+    s32 func_80031198(void *, void *);
+    void func_80031824();
+    Scene_80102498 *scene = arg;
+    Player_80102498 *player = (Player_80102498 *)&Player_work;
+    Camera_80102498 *camera = &D_800BC730;
+    Person_80102498 *person = scene->person;
+    void *other = scene->other;
+    Fixed_80102498 eye;
+    Vec_80102498 place;
+
+    switch (scene->step) {
+    case 0:
+        place = person->pos;
+        eye.x = person->pos.x;
+        eye.y = person->pos.y - 0x92;
+        eye.z = person->pos.z;
+        func_80039FFC(&eye, 0xD4, func_80031198(&place, &player->pos), 0);
+        player->flags &= 0xFD;
+        scene->step++;
+        break;
+    case 1: {
+        s16 turn = func_80031BEC(&person->pos, &player->stand, person->rot.y, 0x80);
+        person->rot.y += turn;
+        if (func_8003A13C() == 0 && turn == 0) {
+            person->command = 9;
+            person->changed = 1;
+            scene->timer = 0x10;
+            scene->step++;
+        }
+        break;
+    }
+    case 2:
+        if (--scene->timer == 0) {
+            MojiTaskExec2(0, 0x1B);
+            scene->step++;
+        }
+        break;
+    case 3:
+        if (!TALKING_80102498) {
+            person->command = 5;
+            person->changed = 1;
+            scene->timer = 0x22;
+            scene->step++;
+        }
+        break;
+    case 4:
+        if (--scene->timer == 0) {
+            func_80039E50();
+            person->rot.y = 0xA78;
+            person->command = 6;
+            person->changed = 1;
+            person->pos.x = -0x4CE;
+            person->pos.z = 0x71C;
+            person->fixed.x = person->prevFixed.x = person->pos.x << 16;
+            person->fixed.z = person->prevFixed.z = person->pos.z << 16;
+            player->stand.x = -0x514;
+            player->stand.z = 0x692;
+            player->flags |= 2;
+            player->xBD |= 0x10;
+            player->standFixed.x = player->stand.x << 16;
+            player->standFixed.z = player->stand.z << 16;
+            player->standRot.y = func_80031198(&player->stand, &person->pos);
+            func_8001E6C0(0, 0, 0);
+            camera->eye.x = 0xFC9B0000;
+            camera->eye.y = 0xFD2F0000;
+            camera->eye.z = 0x73C0000;
+            camera->target.x = 0xBA90000;
+            camera->target.y = 0xF00000;
+            camera->target.z = 0;
+            scene->timer = 0x3C;
+            scene->step++;
+        }
+        break;
+    case 5:
+        if (--scene->timer == 0) {
+            person->command = 7;
+            person->changed = 1;
+            scene->timer = 0x2D;
+            scene->step++;
+        }
+        break;
+    case 6:
+        if (--scene->timer == 0) {
+            person->command = 9;
+            person->changed = 1;
+            scene->timer = 0x14;
+            scene->step++;
+        }
+        break;
+    case 7:
+        if (--scene->timer == 0) {
+            MojiTaskExec2(0, 0x1C);
+            person->command = 0xA;
+            person->changed = 1;
+            scene->step++;
+        }
+        break;
+    case 8:
+        if (!TALKING_80102498) {
+            person->command = 0xD;
+            person->changed = 1;
+            scene->timer = 0xA;
+            scene->step++;
+        }
+        break;
+    case 9: {
+        s16 turn = func_80031BEC(&person->pos, &player->stand, person->rot.y, 0x80);
+        person->rot.y += turn;
+        if (turn == 0) {
+            MojiTaskExec2(0, 0x24);
+            person->command = 8;
+            person->changed = 1;
+            scene->step++;
+        }
+        break;
+    }
+    case 10:
+        if (!TALKING_80102498) {
+            func_80031824(other);
+            camera->eye.x = 0xFAD20000;
+            camera->eye.y = 0xFD8F0000;
+            camera->eye.z = 0x6A10000;
+            camera->target.x = 0x9F90000;
+            camera->target.y = 0x400000;
+            camera->target.z = 0x1500000;
+            person->pos.x = -0x4B0;
+            person->pos.z = 0x5DC;
+            person->fixed.x = person->pos.x << 16;
+            person->fixed.z = person->pos.z << 16;
+            place.x = -0xF9E;
+            place.y = -0x2F0;
+            place.z = -0x1E0;
+            person->rot.y = func_80031198(&person->pos, &place);
+            person->speed = 0x320;
+            person->command = 2;
+            person->changed = 1;
+            player->xBD |= 0x10;
+            player->standRot.y = func_80031198(&player->stand, &person->pos);
+            scene->step++;
+        }
+        break;
+    case 11:
+        if (person->pos.x < -0xC1C) {
+            person->rot.y = 0;
+            scene->step++;
+        } else {
+            player->xBD |= 0x10;
+            player->standRot.y = func_80031198(&player->stand, &person->pos);
+        }
+        break;
+    case 12:
+        if (person->pos.z < -0x190) {
+            person->rot.y = 0xC00;
+            scene->step++;
+        }
+        break;
+    case 13:
+        if (person->pos.x >= -0x7CF) {
+            func_80031824(person);
+            scene->step = 0;
+            scene->routine++;
+        }
+        break;
+    }
+    if (func_8001DE84() != 0 && scene->routine == 1) {
+        if (scene->step < 5) {
+            func_80039E50();
+        }
+        func_80053AA4(0);
+        D_80118514 = 1;
+        scene->step = 0;
+        scene->routine++;
+    }
+}
+#undef TALKING_80102498
+
 M2C_UNK Sce_flag_off(M2C_UNK);
 M2C_UNK func_8001D494(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_8001E390(M2C_UNK);
@@ -2019,7 +2503,131 @@ void func_801055A4(u8 *actor) {
     actor[9]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80105718);
+typedef struct { s16 x, y, z, pad; } Vec_80105718;
+typedef struct { s32 x, y, z, pad; } Fixed_80105718;
+
+typedef struct {
+    Vec_80105718 aim;
+    s32 hit;
+} Body_80105718;
+
+typedef struct {
+    u8 pad00;
+    u8 area;
+    u8 pad02;
+    u8 kind;
+    u8 pad04[9];
+    s8 flinch;
+    s8 count;
+    s8 side;
+    u8 pad10[4];
+    Vec_80105718 pos;
+    Fixed_80105718 fixed;
+    Vec_80105718 lastPos;
+    Fixed_80105718 lastFixed;
+    u8 pad44[0x10];
+    Vec_80105718 rot;
+    Vec_80105718 lastRot;
+    u8 pad64[0x348 - 0x64];
+    Body_80105718 body;
+} Actor_80105718;
+
+/* A target that slides round an oval track. It shakes when it is hit and changes the player's count, then draws itself. */
+void func_80105718(void *arg) {
+    extern u8 D_800C4C4C;
+    extern u8 D_800C4C53;
+    extern s32 rcos(s32);
+    extern s32 rsin(s32);
+    extern void func_800341BC();
+    Actor_80105718 *actor = arg;
+    Body_80105718 *body;
+    Vec_80105718 pos;
+
+    actor->lastPos = actor->pos;
+    actor->lastFixed = actor->fixed;
+    actor->lastRot = actor->rot;
+    body = &actor->body;
+    if (D_800C4C4C == 5) {
+        switch (actor->side) {
+        case 0:
+            actor->pos.x -= 0xA;
+            if (actor->pos.x < -0x100) {
+                actor->count = 0;
+                actor->side++;
+            }
+            break;
+        case 1:
+            actor->count++;
+            actor->pos.x = ((rcos((actor->count + 8) << 7) * 40) >> 12) - 0x100;
+            actor->pos.z = ((rsin((actor->count + 8) << 7) * 40) >> 12) + 0x300;
+            body->aim.y -= 0x80;
+            if (actor->count >= 0x10) {
+                body->aim.y = 0xC00;
+                actor->pos.z = 0x2D8;
+                actor->side++;
+            }
+            break;
+        case 2:
+            actor->pos.x += 0xA;
+            if (actor->pos.x > 0x100) {
+                actor->count = 0;
+                actor->side++;
+            }
+            break;
+        case 3:
+            actor->count++;
+            actor->pos.x = ((rcos((actor->count + 0x18) << 7) * 40) >> 12) + 0x100;
+            actor->pos.z = ((rsin((actor->count + 0x18) << 7) * 40) >> 12) + 0x300;
+            body->aim.y -= 0x80;
+            if (actor->count >= 0x10) {
+                body->aim.y = 0x400;
+                actor->pos.z = 0x328;
+                actor->side = 0;
+            }
+            break;
+        }
+        actor->fixed.x = actor->pos.x << 16;
+        actor->fixed.z = actor->pos.z << 16;
+        actor->fixed.y = actor->pos.y << 16;
+        actor->rot = body->aim;
+        if (actor->flinch != 0) {
+            actor->flinch--;
+            if (actor->flinch & 1) {
+                actor->rot.y = (u16)actor->rot.y + 0x100 + (actor->kind ^ 1) * 0x30;
+            } else {
+                actor->rot.y = (u16)actor->rot.y - 0x100 - (actor->kind ^ 1) * 0x30;
+            }
+        }
+        if (body->hit & 0x08000000) {
+            if (actor->kind == 0) {
+                u8 *count = &D_800C4C52;
+                s32 next = *count + 1;
+
+                *count = D_800C4C53 + next;
+            } else {
+                u8 *count = &D_800C4C52;
+
+                if (*count < 2) {
+                    *count = 0;
+                } else {
+                    s32 next = *count - 1;
+
+                    *count = next - D_800C4C53;
+                }
+            }
+            actor->flinch = 0x10;
+        }
+    } else {
+        actor->flinch = 0;
+        actor->rot = body->aim;
+    }
+    pos = actor->pos;
+    pos.y -= 0x28;
+    func_800341BC(&pos, 0x4B, 0, 0x8000, actor->area, &body->hit, 0x04800000, 0, 0x80);
+    body->hit = 0;
+    func_80032488((void *)actor);
+    func_8002C8CC((void *)actor, 0x50, 0x200, 0);
+}
 
 void func_80105B60(u8 *work) {
     D_80113AAC[work[0x9]](work);
@@ -2655,7 +3263,151 @@ void func_801076BC(AnimActor *actor) {
 }
 
 RODATA_FILE(02);
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_801077AC);
+typedef struct {
+    u8 pad00[4];
+    u8 active;
+    u8 pad05[3];
+    u8 routine, step, phase, x0B;
+    s8 timer;
+    u8 x0D, x0E, x0F;
+    u8 pad10[4];
+    s16 pos[4];
+    u8 pad1C[0x3A];
+    s16 heading;
+    u8 pad58[0xC];
+    s16 turnRate;
+} Actor_801077AC;
+
+typedef struct {
+    u8 flags;
+    u8 pad01[7];
+    u8 routine, step;
+    u8 pad0A[2];
+    s32 state;
+    u8 pad10[4];
+    s16 pos[4];
+    u8 pad1C[0x3A];
+    s16 heading;
+    u8 pad58[0x3D0];
+    s32 fixedX, fixedY, fixedZ, fixedPad;
+    s16 x, y, z, pad;
+    s16 pad440;
+    s16 targetHeading;
+    u8 pad444[4];
+    u8 walkSpeed;
+} Player_801077AC;
+
+typedef struct {
+    u8 pad00[0x10];
+    s32 eyeX, eyeY, eyeZ;
+    u8 pad1C[0x24];
+    s32 lookX, lookY, lookZ;
+} Camera_801077AC;
+
+/* Runs a meeting scene: sets the camera, walks the player in, turns both to face each other, talks, then ends the scene. */
+void func_801077AC(void *arg) {
+    extern u8 D_800BC730[];
+    void func_80042314();
+    void func_80107AE4();
+    Actor_801077AC *actor = arg;
+    Camera_801077AC *camera = (Camera_801077AC *)D_800BC730;
+    Player_801077AC *player = (Player_801077AC *)&Player_work;
+    u16 turn, playerTurn;
+
+    switch (actor->step) {
+    case 0:
+        func_80107AE4((void *)actor);
+        func_8001E6C0(0, 0, 0);
+        camera->eyeX = 0xFF6D0000;
+        camera->eyeY = 0xFF200000;
+        camera->eyeZ = 0x018A0000;
+        camera->lookX = 0x06F20000;
+        camera->lookY = 0x00B60000;
+        camera->lookZ = 0x02000000;
+        actor->step++;
+        break;
+    case 1:
+        if (func_80042238(player) != 0) {
+            player->routine = 3;
+            player->step = 0;
+            player->state = 0;
+            actor->step++;
+        }
+        break;
+    case 2:
+        player->walkSpeed = 0x30;
+        player->x = 0x64;
+        player->y = -1;
+        player->z = -0xDE;
+        player->targetHeading = 0x800;
+        player->fixedX = player->x << 16;
+        player->fixedY = player->y << 16;
+        player->fixedZ = player->z << 16;
+        actor->step++;
+    case 3:
+        if (D_80098A72 == 0) {
+            func_800322A8(actor, 1, 0);
+            actor->phase = 0;
+            actor->step++;
+        }
+        break;
+    case 4:
+        turn = func_80031BEC(actor->pos, player->pos, actor->heading, actor->turnRate);
+        actor->heading = (actor->heading + turn) & 0xFFF;
+        playerTurn = func_80031BEC(player->pos, actor->pos, player->heading, actor->turnRate);
+        player->targetHeading = (player->heading + playerTurn) & 0xFFF;
+        if (turn + playerTurn == 0) {
+            MojiTaskExec2(0, 0x2A);
+            func_800322A8(actor, 2, 0);
+            actor->phase = 0;
+            actor->timer = 0x28;
+            actor->step++;
+        }
+        break;
+    case 5:
+        func_8002FEA4(actor, 0x80, 0, 0);
+        if (--actor->timer == 0) {
+            func_800322A8(actor, 0, 0);
+            actor->phase = 0;
+            actor->step++;
+        }
+        break;
+    case 6:
+        if (!(*(s32 *)Moji_flag & 0x08000000)) {
+            MojiTaskExec2(0, 0x2B);
+            func_800322A8(actor, 8, 0);
+            camera->eyeX = 0;
+            camera->eyeY = 0xFF9C0000;
+            camera->eyeZ = 0;
+            camera->lookX = 0x0EEE0000;
+            camera->lookY = 0x00300000;
+            camera->lookZ = 0x00FA0000;
+            player->flags &= 0xFD;
+            actor->phase = 0;
+            actor->step++;
+        }
+        break;
+    case 7:
+        if (!(*(s32 *)Moji_flag & 0x08000000)) {
+            D_800A395C = 1;
+            func_80039820();
+            func_80042314((void *)player);
+            player->flags |= 2;
+            actor->active = 0;
+            actor->timer = 0x2C;
+            actor->x0D = 0;
+            actor->x0E = 0;
+            actor->x0F = 0;
+            actor->routine = 0;
+            actor->step = 0;
+            actor->phase = 0;
+            actor->x0B = 0;
+            Sce_flag_on(0x234);
+            func_8001E390(0x2E9);
+        }
+        break;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80107AE4(u8 *arg0) {
@@ -6996,7 +7748,166 @@ void func_801104C8(void *arg0) {
 RODATA_FILE(04);
 /* Warning: struct PL_WORK2 is not defined (only forward-declared) */
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_801105AC);
+typedef struct {
+    u8 pad0[8];
+    u8 routine, step;
+    u8 padA[0xC - 0xA];
+    u8 xC;
+    u8 padD[0x48 - 0xD];
+    u32 score;
+} Game_801105AC;
+
+typedef struct {
+    u32 value;
+} Rank_801105AC;
+
+typedef struct {
+    u8 pad0[0x14];
+    s16 pos[4];
+} Player_801105AC;
+
+#define TALKING_801105AC (*(s32 *)&Moji_flag & 0x8000000)
+
+/* Runs the kicking mini-game: explains it, counts the score, then announces the rank and the prize. */
+void func_801105AC(void *arg) {
+    extern s16 D_800AD146;
+    extern u8 D_80118598;
+    void Obj_work_flag_change();
+    s32 func_8001A0A8();
+    M2C_UNK func_8001D58C();
+    M2C_UNK func_80053AA4();
+    M2C_UNK func_8005C218();
+    M2C_UNK func_8005C230();
+    M2C_UNK func_8005C24C();
+    Game_801105AC *game = arg;
+    s32 slot = 0; /* first message task: its answer is read in case 6 */
+
+    switch (game->step) {
+    case 0:
+        if (!TALKING_801105AC) {
+            func_8001D854(0x10);
+            MojiTaskExec2(0, D_800C1C60 + 0x16);
+            game->step++;
+        }
+        break;
+    case 1:
+        if (!TALKING_801105AC && D_80098788 == 0) {
+            func_80042314(&Player_work);
+            Sound_call2(0x16D, ((Player_801105AC *)&Player_work)->pos);
+            D_800AD146 = 0x50;
+            func_8001D58C(0x2001000E);
+            game->score = 0;
+            game->xC = 0;
+            MojiTaskExec2(2, 0x1A);
+            MojiTaskExec2(3, D_800C1C60 + 0x28);
+            game->step++;
+        }
+        break;
+    case 2:
+        if ((func_80110434((u8 *)game) & 0xFF) == 0) {
+            game->score++;
+        } else {
+            game->step++;
+        }
+        break;
+    case 3:
+        if (func_80042238(&Player_work) != 0) {
+            Sound_call2(0x16D, ((Player_801105AC *)&Player_work)->pos);
+            func_8001D854(0x40);
+            func_80053AA4(2);
+            func_80053AA4(3);
+            if (game->score >= D_80114230[D_800C1C60].limit) {
+                MojiTaskExec2(0, 0x20);
+            } else {
+                MojiTaskExec2(0, 0x1F);
+            }
+            game->step++;
+        }
+        break;
+    case 4:
+        if (!TALKING_801105AC && D_80098788 == 0) {
+            if (game->score >= D_80114230[((Rank_801105AC *)&D_800C1C60)->value].limit) {
+                MojiTaskExec2(0, 0x10);
+                Sound_call(0x22, 1, 0);
+                D_80118598 = 0xFF;
+            } else {
+                func_8001E3F0(7);
+                if (Sce_flag_test(0x315) == 0) {
+                    if (((Rank_801105AC *)&D_800C1C60)->value == 3) {
+                        func_8005C218(0x5C);
+                        MojiTaskExec2(0, 0x12);
+                        Sce_flag_on(0x315);
+                        Sound_call(0x23, 1, 0);
+                    } else {
+                        func_801103A8((u8 *)game);
+                        MojiTaskExec2(0, 0x11);
+                        Sound_call(0x23, 1, 0);
+                    }
+                    D_80118598 = 0xFF;
+                } else {
+                    D_80118598 = func_80110314((W6Rank110314 *)((u8 *)&D_800C1C60 - 0xC), game->score);
+                    if (D_80118598 == 0) {
+                        func_801103A8((u8 *)game);
+                        MojiTaskExec2(0, 0x13);
+                        Sound_call(0x24, 1, 0);
+                        Sound_call2(0x16E, (s16 *)&D_800B51C4);
+                    } else {
+                        func_801103A8((u8 *)game);
+                        MojiTaskExec2(0, 0x11);
+                        Sound_call(0x23, 1, 0);
+                    }
+                }
+                if (((Rank_801105AC *)&D_800C1C60)->value < 3) {
+                    ((Rank_801105AC *)&D_800C1C60)->value++;
+                }
+            }
+            game->step++;
+        }
+        break;
+    case 5:
+        if (!TALKING_801105AC) {
+            if (D_80118598 < 3) {
+                func_8005C24C(D_80118598 + 0xC);
+                MojiTaskExec2(0, 0x24);
+            } else {
+                MojiTaskExec2(0, 0x1D);
+            }
+            game->step++;
+        }
+        break;
+    case 6:
+        if (!TALKING_801105AC && func_8001A0A8(0) == 0) {
+            if (Moji_flag[slot] != 0) {
+                game->step = 0;
+                game->routine++;
+            } else {
+                func_80017C30(9);
+                game->step++;
+            }
+        }
+        break;
+    case 7:
+        if (D_80098A72 == 0) {
+            Obj_work_flag_change(0x18, 0x80);
+            game->step++;
+        }
+        break;
+    case 8:
+        func_80110150(game);
+        func_801100C0(0, -1, 0x300, 0);
+        func_80017C30(1);
+        game->step++;
+        break;
+    case 9:
+        if (D_80098A72 == 0) {
+            game->step = 0;
+        }
+        break;
+    }
+    func_8005C230(game->score);
+}
+#undef TALKING_801105AC
+
 extern s16 D_800AD146;
 
 /* Shows the message, aims the camera and then finishes the event. */

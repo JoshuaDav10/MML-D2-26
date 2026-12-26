@@ -517,7 +517,63 @@ void func_80100DF0(void *arg0) {
     func_8001F070();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80100F00);
+/* Scene object routine: loads the talk tables, runs the script and starts the event once.
+ * Both arms of the test of actor are the same: it only keeps the two arguments in variables of
+ * their own, set around the flag as in the original. */
+void func_80100F00(u8 *actor) {
+    extern u8 D_80098788;
+    extern s16 D_80098A72;
+    extern u8 D_800BC7F0[];
+    extern u8 D_8010C90C[];
+    extern u8 D_8010CEEC[];
+    s32 func_8001D878();
+    void func_8001F1DC();
+    u8 flags;
+    s32 marked;
+    s32 exit;
+    s32 param;
+
+    switch (actor[5]) {
+    case 0:
+        func_8001EC0C();
+        if (func_8001D878() != 0) {
+            func_8001F1DC();
+            *(u8 **)D_800BC7F0 = D_8010C90C;
+            *(u8 **)(actor + 0xA4) = D_8010CEEC;
+            actor[5]++;
+        }
+        break;
+    case 1:
+        if (actor[8] != 0xFF) {
+            (*(void (**)(u8 *))(*(u8 **)(actor + 0xA4) + 4))(actor);
+            if (func_8001DE84() != 0) {
+                flags = actor[0xA];
+                if (!(flags & 0x80) && D_80098788 == 0 && D_80098A72 == 0) {
+                    if (actor != NULL) {
+                        exit = 1;
+                        marked = flags | 1;
+                        param = 0;
+                    } else {
+                        exit = 1;
+                        marked = flags | 1;
+                        param = 0;
+                    }
+                    actor[0xA] = marked;
+                    func_80101548(exit, param);
+                    goto advance;
+                }
+            }
+        } else {
+        advance:
+            actor[5] = 0;
+            actor[4]++;
+        }
+        func_8001EC0C();
+        break;
+    }
+    func_8001F070();
+}
+
 extern u8 D_800A395C;
 void Obj_work_flag_change();
 void func_8001D494();
@@ -801,7 +857,160 @@ void func_80101608(u8 *work) {
     D_8010CF54[work[0x4]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80101644);
+typedef struct {
+    u8 pad00[4];
+    u8 routine, step, phase, x07;
+    u8 pad08[2];
+    u8 flags;
+    u8 seenBefore;
+    s32 timer;
+    u8 pad10[0x14];
+    s32 owner;
+    u8 pad28[0x7C];
+    void *script;
+} Scene_80101644;
+
+typedef struct {
+    u8 pad00[8];
+    u8 routine, step;
+    u8 pad0A[0x6A];
+    u8 x74, pad75, x76;
+    u8 pad77[0x46];
+    u8 modes;
+    u8 padBE[2];
+    s32 owner;
+    u8 padC4[0x364];
+    s32 fixed[4];
+    s16 pos[4];
+    s16 turn[3];
+    s16 pad446;
+    u8 walkSpeed;
+} Player_80101644;
+
+/* Opens a scene: places the player, picks the first or the repeat version of the talk, loads its data and hands over to the next routine. */
+void func_80101644(void *arg) {
+    extern void *D_800BC7F0;
+    extern s32 D_8010CF60[];
+    extern s32 D_8010CF88[];
+    extern u8 D_8010D000[], D_8010D04C[], D_8010D05C[], D_8010D258[];
+    extern u8 D_8010D278[], D_8010D2C4[], D_8010D430[];
+    void Cd_read_comb();
+    s32 Cd_read_sync2();
+    void Sce_flag_on();
+    void func_8001D58C();
+    void func_8001D854();
+    s32 func_8001D878();
+    s32 func_8001DE84();
+    void func_8001E6C0();
+    M2C_UNK func_8001EC0C();
+    M2C_UNK func_8001F070();
+    void func_8001F1DC();
+    s32 func_80042238(void *);
+    M2C_UNK func_80101E04(M2C_UNK);
+    Scene_80101644 *scene = arg;
+    Player_80101644 *player = (Player_80101644 *)&Player_work;
+
+    switch (scene->step) {
+    case 0:
+        func_8001D854(0x10);
+        scene->step++;
+    case 1:
+        if (func_80042238(player) != 0) {
+            player->routine = 3;
+            player->step = 0;
+            scene->step++;
+        }
+        break;
+    case 2:
+        Obj_work_flag_change(0x56, 0x80);
+        scene->flags = 0x80;
+        if (Sce_flag_test(0x12) == 0) {
+            scene->seenBefore = 0;
+            Sce_flag_on(0x12);
+        } else {
+            scene->seenBefore = 1;
+        }
+        Sce_flag_off(0x604);
+        func_8001EAE8(D_8010CF60);
+        func_80101E04(5);
+        scene->step++;
+        break;
+    case 3:
+        player->routine = 3;
+        player->step = 1;
+        player->pos[0] = 0x700;
+        player->pos[1] = -0x25C;
+        player->pos[2] = -0x4AA;
+        player->turn[0] = 0;
+        player->turn[1] = 0;
+        player->turn[2] = 0;
+        player->walkSpeed = 0;
+        player->x74 = 0;
+        player->x76 = 1;
+        player->modes |= 0x10;
+        player->fixed[0] = player->pos[0] << 16;
+        player->fixed[1] = player->pos[1] << 16;
+        player->fixed[2] = player->pos[2] << 16;
+        player->owner = scene->owner;
+        func_8001E6C0(0, 0, 0);
+        scene->timer = 0;
+        if (scene->seenBefore == 0) {
+            D_800BC7F0 = D_8010D000;
+            scene->script = D_8010D04C;
+            func_8001EAE8(D_8010CF88);
+            func_8001EAE8(&D_8010CF88[5]);
+            Cd_read_comb(0x8A);
+        } else {
+            D_800BC7F0 = D_8010D278;
+            scene->script = D_8010D04C;
+        }
+        func_80017C30(2);
+        func_8001EC0C();
+        func_8001F070();
+        scene->step++;
+        break;
+    case 4:
+        if (func_8001DE84() != 0) {
+            scene->flags |= 1;
+        }
+        func_8001EC0C();
+        func_8001F070();
+        if (scene->seenBefore == 0) {
+            if (D_80098A72 == 0 && Cd_read_sync2() == 0) {
+                func_8001D58C(0x20000014);
+                scene->step++;
+            }
+        } else if (D_80098A72 == 0) {
+            func_8001D58C(0x20000015);
+            scene->step++;
+        }
+        break;
+    case 5:
+        if (func_8001DE84() != 0) {
+            scene->flags |= 1;
+        }
+        player->modes |= 0x20;
+        func_8001EC0C();
+        func_8001F070();
+        if (func_8001D878() != 0) {
+            func_8001F1DC();
+            if (scene->seenBefore == 0) {
+                D_800BC7F0 = D_8010D05C;
+                scene->script = D_8010D258;
+            } else {
+                D_800BC7F0 = D_8010D2C4;
+                scene->script = D_8010D430;
+            }
+            scene->step = 0;
+            scene->phase = 0;
+            scene->x07 = 0;
+            scene->flags &= 0x7F;
+            scene->routine++;
+        }
+        break;
+    }
+}
+
 M2C_UNK func_80017C30(M2C_UNK);
 s32 func_8001DE84();
 M2C_UNK func_8001EC0C();
@@ -1070,7 +1279,149 @@ void func_80102168(u8 *actor, s32 unused, s8 *face) {
     actor[8]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80102210);
+typedef struct {
+    u8 pad0[4];
+    u8 loaded, started;
+    u8 pad6[2];
+    u8 scene, shot;
+    u8 padA[6];
+    s32 frame;
+} Cutscene_80102210;
+typedef struct { u8 pad0[2]; s16 timer; } Face_80102210;
+typedef struct {
+    u8 pad0[8];
+    u8 routine, state;
+    u8 padA[0x9A];
+    u8 animFrame;
+    u8 padA5[7];
+    u8 action, prevAction;
+} Actor_80102210;
+/* Runs the actor's part of the scene: at set frames of each shot it changes the action and both face scripts. */
+void func_80102210(void *arg0, void *arg1, void *arg2) {
+#define actor ((Actor_80102210 *)arg0)
+#define cutscene ((Cutscene_80102210 *)arg1)
+#define face ((Face_80102210 *)arg2)
+    void func_8002FEA4();
+    void func_8010283C();
+    void func_80102864();
+
+    switch (actor->state) {
+    case 0:
+        actor->prevAction = 0xFF;
+        if (*(u16 *)&cutscene->loaded == 0x101) {
+            actor->state++;
+        }
+        break;
+    case 1:
+        func_8002FEA4(actor, 0, -0x24, 0);
+        if (cutscene->shot == 1 && cutscene->frame == 1) {
+            actor->action = 0x11;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 2:
+        if (actor->animFrame < 0x37) {
+            func_8002FEA4(actor, 8, -0x18, 0);
+        }
+        if (cutscene->shot == 1) {
+            if (cutscene->frame == 0x4B) {
+                func_8010283C(actor, face, 8);
+            } else if (cutscene->frame == 0xAA) {
+                func_8010283C(actor, face, 9);
+                func_80102864(actor, face, 1);
+                actor->action = 0x12;
+                face->timer = 0;
+                actor->state++;
+            }
+        }
+        break;
+    case 3:
+        if (cutscene->shot == 3 && cutscene->frame == 0x2D) {
+            func_8010283C(actor, face, 2);
+            func_80102864(actor, face, 2);
+            actor->action = 0x13;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 4:
+        if (cutscene->shot == 3) {
+            if (cutscene->frame == 0x55) {
+                func_80102864(actor, face, 6);
+            } else if (cutscene->frame == 0xB4) {
+                func_8010283C(actor, face, 10);
+                func_80102864(actor, face, 2);
+            }
+        }
+        if (cutscene->shot == 4 && cutscene->frame == 1) {
+            func_8010283C(actor, face, 11);
+            func_80102864(actor, face, 9);
+            actor->action = 0x14;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 5:
+        if (actor->animFrame == 0x19) {
+            actor->action = 0x14;
+            actor->prevAction = 0xFF;
+            face->timer = 0x19;
+            actor->state++;
+        }
+        break;
+    case 6:
+        actor->prevAction = 0xFF;
+        face->timer = 0x19;
+        if (cutscene->shot == 4 && cutscene->frame == 0x28) {
+            func_8010283C(actor, face, 3);
+            func_80102864(actor, face, 8);
+            actor->state++;
+        }
+        break;
+    case 7:
+        if (cutscene->shot == 4 && cutscene->frame == 0x46) {
+            func_80102864(actor, face, 3);
+        } else if (cutscene->shot == 5 && cutscene->frame == 1) {
+            func_8010283C(actor, face, 1);
+            func_80102864(actor, face, 4);
+            actor->action = 0x15;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 8:
+        if (cutscene->shot == 5 && cutscene->frame == 0x14) {
+            func_8010283C(actor, face, 12);
+        } else if (cutscene->shot == 6 && cutscene->frame == 2) {
+            actor->action = 0;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 9:
+        if (cutscene->shot == 6 && cutscene->frame == 0xA) {
+            actor->action = 2;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 10:
+        func_8002FEA4(actor, 0x30, 0, 0);
+        if (cutscene->scene == 1) {
+            func_8010283C(actor, face, 0);
+            func_80102864(actor, face, 0);
+            actor->action = 0x16;
+            actor->state = 0;
+            actor->routine++;
+        }
+        break;
+    }
+#undef actor
+#undef cutscene
+#undef face
+}
+
 /* Follows the scene script: at each cue changes the actor's action and its two face entries. */
 void func_80102628(void *arg, void *arg1, void *arg2) {
     u8 *actor = arg;
@@ -1251,8 +1602,316 @@ void func_80102B14(u8 *actor, s32 unused, s8 *face) {
     actor[8]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80102C00);
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80102F88);
+#include "stage_scene_person_80102c00.h"
+
+/* Plays one person's part in a scene: changes face, action and walk at set times of the scene clock. */
+void func_80102C00(void *arg0, void *arg1, void *arg2) {
+#define person ((ScenePerson_80102C00 *)arg0)
+#define clock ((SceneClock_80102C00 *)arg1)
+#define CLOCK_PAGE (((u8 *)arg1)[9])
+#define face ((s16 *)arg2)
+#define EYES(index) ((void (*)(void *, void *, s32))func_80103690)(person, face, index)
+#define MOUTH(index) ((void (*)(void *, void *, s32))func_801036B8)(person, face, index)
+    void func_8002FEA4(NpcActor *, s16, s16, s16);
+    switch (person->step) {
+    case 0:
+        person->shownAction = 0xFF;
+        if (clock->cue == 0x101) {
+            person->step++;
+        }
+        break;
+    case 1:
+        person->shownAction = 0xFF;
+        if (CLOCK_PAGE == 1) {
+            switch (clock->timer) {
+            case 1:
+                EYES(4);
+                break;
+            case 10:
+                MOUTH(7);
+                break;
+            case 40:
+                MOUTH(0);
+                break;
+            case 50:
+                MOUTH(7);
+                person->step++;
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (CLOCK_PAGE == 1) {
+            switch (clock->timer) {
+            case 110:
+                MOUTH(0);
+                break;
+            case 120:
+                EYES(1);
+                MOUTH(2);
+                break;
+            case 150:
+                person->action = 2;
+                face[1] = 0;
+                person->step++;
+                break;
+            }
+        }
+        break;
+    case 3:
+        if (person->animState == -1) {
+            person->speedX = 0;
+            person->speedZ = 0;
+            person->action = 3;
+            face[1] = 0;
+            person->step++;
+        }
+        break;
+    case 4:
+        if (person->frame == 4) {
+            EYES(0);
+            MOUTH(7);
+            person->action = 3;
+            person->shownAction = 0xFF;
+            face[1] = 4;
+            person->step++;
+        }
+        break;
+    case 5:
+        person->shownAction = 0xFF;
+        face[1] = 4;
+        if (CLOCK_PAGE == 1) {
+            if (clock->timer == 175) {
+                MOUTH(0);
+            }
+        } else if (CLOCK_PAGE == 3) {
+            if (clock->timer == 1) {
+                MOUTH(0);
+            } else if (clock->timer == 10) {
+                EYES(5);
+                person->step++;
+            }
+        }
+        break;
+    case 6:
+        if (person->frame == 5) {
+            person->speedX = 0x56;
+            person->speedZ = -0x6B;
+        } else if (person->frame == 0x14) {
+            person->speedX = 0;
+            person->speedZ = 0;
+        } else if (person->frame == 0x34) {
+            person->speedX = 0;
+            person->speedZ = -0x80;
+        } else if (person->animState == -1) {
+            person->x147 = person->x143 = -1;
+            person->flags &= 0xFD;
+            person->step++;
+        }
+        ((void (*)(void *, s32, s32, s32))func_8002FEA4)(person, person->speedX, 0, person->speedZ);
+        break;
+    case 7:
+        if (clock->finished == 1) {
+            person->flags |= 2;
+            person->action = 5;
+            face[1] = 0;
+            EYES(2);
+            MOUTH(3);
+            person->step = 0;
+            person->routine++;
+        }
+        break;
+    }
+#undef person
+#undef clock
+#undef CLOCK_PAGE
+#undef face
+#undef EYES
+#undef MOUTH
+}
+
+typedef struct {
+    u8 pad0[8];
+    u8 scene, shot;
+    u8 padA[6];
+    s32 frame;
+} Cutscene_80102F88;
+typedef struct { s16 count, timer; } Face_80102F88;
+typedef struct {
+    u8 flags;
+    u8 pad1[8];
+    u8 state;
+    u8 padA[2];
+    u8 part;
+    u8 padD[0xB];
+    s16 z, pad1A;
+    s32 fixedX, fixedY, fixedZ;
+    u8 pad28[0x7C];
+    u8 animFrame;
+    u8 padA5[2];
+    s8 animEnd;
+    u8 padA8[4];
+    u8 action, prevAction;
+} Actor_80102F88;
+/* Runs the actor's part of the scene: at set frames of each shot it changes the action and both face scripts. */
+void func_80102F88(void *arg0, void *arg1, void *arg2) {
+#define actor ((Actor_80102F88 *)arg0)
+#define cutscene ((Cutscene_80102F88 *)arg1)
+#define face ((Face_80102F88 *)arg2)
+    void func_8002FEA4();
+    void func_80103690();
+    void func_801036B8();
+
+    switch (actor->state) {
+    case 0:
+        actor->prevAction = 0xFF;
+        if (cutscene->shot == 1 && cutscene->frame == 1) {
+            actor->state++;
+        }
+        break;
+    case 1:
+        if (actor->animFrame >= 0x11 && actor->animEnd != -1) {
+            actor->z--;
+            actor->fixedZ = actor->z << 16;
+        }
+        if (cutscene->shot == 1) {
+            switch (cutscene->frame) {
+            case 5:
+                func_801036B8(actor, face, 8);
+                break;
+            case 0x28:
+                func_801036B8(actor, face, 6);
+                break;
+            case 0x32:
+                func_80103690(actor, face, 6);
+                func_801036B8(actor, face, 9);
+                break;
+            case 0x82:
+                func_80103690(actor, face, 3);
+                func_801036B8(actor, face, 4);
+                actor->action = 6;
+                face->timer = 9;
+                face->count = 0;
+                actor->state++;
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (face->count < 0x26) {
+            func_8002FEA4(actor, 0x21, 0, 0);
+            face->count++;
+        } else {
+            actor->action = 7;
+            face->timer = 0;
+            face->count = 0;
+            actor->state++;
+        }
+        break;
+    case 3:
+        if (cutscene->shot == 1 && cutscene->frame == 0xD7) {
+            actor->action = 8;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 4:
+        if (cutscene->shot == 1 && cutscene->frame == 0x19A) {
+            actor->action = 9;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 5:
+        if (actor->animFrame == 0xA) {
+            func_80103690(actor, face, 7);
+            actor->action = 9;
+            actor->prevAction = 0xFF;
+            face->timer = 0xA;
+            actor->state++;
+        }
+        break;
+    case 6:
+        actor->prevAction = 0xFF;
+        face->timer = 0xA;
+        if (cutscene->shot == 1 && cutscene->frame == 0x1C7) {
+            func_80103690(actor, face, 7);
+            actor->state++;
+        }
+        break;
+    case 7:
+        if (cutscene->shot == 1 && (cutscene->frame == 0x203 || cutscene->frame == 0x230)) {
+            func_80103690(actor, face, 7);
+        }
+        if (cutscene->shot == 2 && cutscene->frame == 1) {
+            func_80103690(actor, face, 2);
+            func_801036B8(actor, face, 3);
+            actor->action = 0xA;
+            face->timer = 0;
+            actor->state++;
+        }
+        break;
+    case 8:
+        actor->prevAction = 0xFF;
+        if (cutscene->shot == 3 && cutscene->frame == 0x64) {
+            func_80103690(actor, face, 8);
+            actor->state++;
+        }
+        break;
+    case 9:
+        if (cutscene->frame == 0x78) {
+            func_801036B8(actor, face, 0xA);
+        }
+        if (actor->animFrame == 0x23) {
+            actor->action = 0xA;
+            actor->prevAction = 0xFF;
+            face->timer = 0x23;
+            actor->state++;
+        }
+        break;
+    case 10:
+        actor->prevAction = 0xFF;
+        face->timer = 0x23;
+        if (cutscene->shot == 3) {
+            switch (cutscene->frame) {
+            case 0x9B:
+                func_801036B8(actor, face, 3);
+                break;
+            case 0xA5:
+                func_80103690(actor, face, 8);
+                break;
+            case 0xAF:
+                actor->state++;
+                break;
+            }
+        }
+        break;
+    case 11:
+        switch (cutscene->frame) {
+        case 0xB4:
+            func_801036B8(actor, face, 0xA);
+            break;
+        case 0xFF:
+            func_801036B8(actor, face, 0xA);
+            break;
+        case 0x145:
+            func_80103690(actor, face, 8);
+            break;
+        case 0x140:
+            func_801036B8(actor, face, 0xA);
+            break;
+        case 0xF5:
+        case 0x12C:
+        case 0x159:
+            func_801036B8(actor, face, 3);
+            break;
+        }
+        break;
+    }
+#undef actor
+#undef cutscene
+#undef face
+}
 
 typedef struct {
     u8 flags;
@@ -1383,7 +2042,7 @@ void func_801036E0(u8 *actor, FaceAnim *face) {
     face->track[1].prevFrame = face->track[1].frame;
 }
 
-M2C_UNK func_8010390C(UpdateActor *, u8 *, void *);
+void func_8010390C(UpdateActor *actor, u8 *arg1, void *arg2);
 void func_80103CB8();
 
 /* Saves last frame's position and action, runs the face script, then updates the animation. */
@@ -1401,7 +2060,130 @@ void func_80103828(UpdateActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_8010390C);
+#include "stage_effect_vec.h"
+typedef struct {
+    u8 pad0[8];
+    u8 scene, shot;
+    u8 padA[6];
+    s32 frame;
+} Cutscene_8010390C;
+typedef struct { u8 pad0[2]; s16 timer; } Face_8010390C;
+/* Runs the actor's part of the scene: starts, walks, turns and changes face at set frames of each shot. */
+void func_8010390C(UpdateActor *actor, u8 *arg1, void *arg2) {
+#define cutscene ((Cutscene_8010390C *)arg1)
+#define face ((Face_8010390C *)arg2)
+    void func_8002FEA4();
+    void func_80030058();
+    void func_80030150();
+    void func_80103C90();
+    EffectVecL step;
+    EffectVecS whole;
+
+    switch (actor->routine) {
+    case 0:
+        actor->flags |= 2;
+        ((void (*)(void *, s32))func_8002F9C4)(actor, 0);
+        *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
+        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+        *(s16 *)((u8 *)actor + 0x15E) = 0x4210;
+        actor->action = 1;
+        *(s32 *)((u8 *)actor + 0x78) = 0;
+        actor->prevAction = 0xFF;
+        func_80103C90(actor, face, 0);
+        actor->routine++;
+        break;
+    case 1:
+        func_8002FEA4(actor, 0x2E, 0, 0);
+        if (cutscene->frame > 0xC) {
+            actor->rot.y -= 0x16;
+        }
+        if (cutscene->frame == 0x20) {
+            actor->action = 2;
+            actor->routine++;
+        }
+        break;
+    case 2:
+        if (*((u8 *)actor + 0xA4) < 0x11) {
+            func_80030058(&step, actor->rot.y - 0x1B8, 0x2E, 0, 0);
+            func_80030150(&step, &whole);
+            actor->pos.x += whole.x;
+            actor->pos.z += whole.z;
+            actor->fixed.x += step.x;
+            actor->fixed.z += step.z;
+        }
+        if (cutscene->shot == 4) {
+            if (cutscene->frame == 0x69) {
+                func_80103C90(actor, face, 1);
+            } else if (cutscene->frame == 0xB4) {
+                actor->action = 3;
+                actor->routine++;
+            }
+        }
+        break;
+    case 3:
+        if (*((u8 *)actor + 0xA4) == 0x19) {
+            func_80103C90(actor, face, 2);
+        } else if (*((u8 *)actor + 0xA4) == 0x1A) {
+            func_80103C90(actor, face, 3);
+        }
+        if (*(u16 *)&cutscene->scene == 1) {
+            actor->routine++;
+        }
+        break;
+    case 4:
+        if (cutscene->shot == 1) {
+            switch (cutscene->frame) {
+            case 0x78:
+            case 0xB4:
+            case 0x10E:
+                func_80103C90(actor, face, 4);
+                break;
+            case 0x118:
+                actor->routine++;
+                break;
+            }
+        }
+        break;
+    case 5:
+        if (cutscene->shot == 2 && cutscene->frame == 1) {
+            actor->action = 6;
+            face->timer = 0;
+            actor->routine++;
+        }
+        break;
+    case 6:
+        actor->prevAction = 0xFF;
+        if (cutscene->shot == 2) {
+            if (cutscene->frame == 0x23 || cutscene->frame == 0x46) {
+                func_80103C90(actor, face, 4);
+            } else if (cutscene->frame == 0x96) {
+                actor->routine++;
+            }
+        }
+        break;
+    case 7:
+        if (cutscene->shot == 2 && cutscene->frame == 0xE6) {
+            actor->action = 4;
+            face->timer = 0;
+            func_80103C90(actor, face, 5);
+            actor->routine++;
+        }
+        break;
+    case 8:
+        if (*(s8 *)((u8 *)actor + 0xA7) == -1) {
+            actor->routine++;
+        }
+        break;
+    case 9:
+        func_80103C90(actor, face, 5);
+        actor->routine++;
+        break;
+    case 10:
+        break;
+    }
+#undef cutscene
+#undef face
+}
 
 extern s32 D_8010D7B8[];
 
@@ -3102,7 +3884,196 @@ void func_80107EF8(UpdateActor *actor, UpdateState *state) {
 }
 
 RODATA_WORDS(D_80100118, "0x00000200, 0x00000200, 0x00000200, 0x00000000");
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80108040);
+typedef struct {
+    u16 posX, posY, posZ, angle;
+    u8 stage, area, entry;
+} Exit_80108040;
+
+typedef struct {
+    s32 message, doneFlag, testFlag, done;
+    Exit_80108040 *exit;
+} Talk_80108040;
+
+typedef struct {
+    u8 state;
+    u8 pad1[0x14 - 1];
+    ActorVector pos;
+    u8 pad1C[0xBD - 0x1C];
+    u8 flags;
+    u8 padBE[0x184 - 0xBE];
+    void *target;
+} Player_80108040;
+
+typedef struct {
+    u8 pad0[9];
+    u8 step;
+    u8 padA[4];
+    s8 kind;
+    u8 padF[5];
+    ActorVector pos;
+    u8 pad1C[0x56 - 0x1C];
+    s16 angle;
+    u8 pad58[0x64 - 0x58];
+    s16 turnRate;
+    u8 pad66[0xAC - 0x66];
+    u8 action;
+    u8 padAD[0x180 - 0xAD];
+    ActorVector head;
+} Actor_80108040;
+
+typedef struct {
+    s16 posX, posY, posZ;
+    u8 pad6[4];
+    s16 angle;
+    s8 stage, mode, area, entry, effect;
+    u8 sound;
+} Request_80108040;
+
+/* Runs a conversation with a person: when the player talks to them they turn
+   to face the player, the camera closes in on the head, the message runs, and
+   the answer sets a flag and may leave through an exit. */
+void func_80108040(UpdateActor *arg0, UpdateState *arg1) {
+#define actor ((Actor_80108040 *)arg0)
+#define talk ((Talk_80108040 *)arg1)
+#define REQUEST ((Request_80108040 *)&D_800C3560)
+#define NONE 0x7FFFFFFF
+#define TURN func_80031BEC(&actor->pos, &player->pos, actor->angle, 0x800)
+    Player_80108040 *player = (Player_80108040 *)&Player_work;
+    s16 turn;
+    ActorFixed spot;
+
+    switch (actor->step) {
+    case 0:
+        if (player->target == actor) {
+            actor->turnRate = (TURN < 0 ? -TURN : TURN) >> 3;
+            player->target = 0;
+            player->state &= 0xFD;
+            player->flags |= 0x80;
+            spot.x = actor->head.x;
+            spot.y = actor->head.y - 0x20;
+            spot.z = actor->head.z;
+            func_80039FAC(&spot, 0x100, func_80031198(&player->pos, &actor->pos) + 0x800,
+                          D_800A396C);
+            actor->step++;
+        }
+        break;
+    case 1:
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->angle, actor->turnRate);
+        actor->angle = (actor->angle + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            if (talk->message != NONE) {
+                MojiTaskExec2(0, talk->message);
+                actor->action = 8;
+            }
+            actor->step++;
+        }
+        break;
+    case 2:
+        if (talk->message != NONE) {
+            if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+                switch (actor->kind) {
+                case 0:
+                    func_80039E18();
+                    actor->step = 4;
+                    break;
+                case 1:
+                    func_80017C30(0xA);
+                    actor->step = 3;
+                    break;
+                case 2:
+                    if (talk->testFlag != NONE) {
+                        if (Sce_flag_test(talk->testFlag) != 0) {
+                            func_80017C30(0xA);
+                            actor->step = 3;
+                        } else {
+                            talk->done = 0;
+                            func_80039E18();
+                            actor->step = 4;
+                        }
+                    } else {
+                        func_80039E18();
+                        actor->step = 4;
+                    }
+                    break;
+                }
+            }
+        } else {
+            switch (actor->kind) {
+            case 0:
+                func_80039E18();
+                actor->step = 4;
+                break;
+            case 1:
+                func_80017C30(0xA);
+                actor->step = 3;
+                break;
+            case 2:
+                if (talk->testFlag != NONE) {
+                    if (Sce_flag_test(talk->testFlag) != 0) {
+                        func_80017C30(0xA);
+                        actor->step = 3;
+                    } else {
+                        talk->done = 0;
+                        func_80039E18();
+                        actor->step = 4;
+                    }
+                } else {
+                    func_80039E18();
+                    actor->step = 4;
+                }
+                break;
+            }
+        }
+        break;
+    case 3:
+        if (D_80098A72 == 0) {
+            func_80039E18();
+            actor->step++;
+        }
+        break;
+    case 4:
+        if (func_8003A13C() == 0) {
+            player->flags &= 0x7F;
+            player->state |= 2;
+            actor->step++;
+        }
+        break;
+    case 5:
+        if (talk->doneFlag != NONE) {
+            if (talk->testFlag != NONE) {
+                if (Sce_flag_test(talk->testFlag) != 0) {
+                    Sce_flag_on(talk->doneFlag);
+                }
+            } else {
+                Sce_flag_on(talk->doneFlag);
+            }
+        }
+        if (talk->done == 1) {
+            if ((s32)talk->exit != NONE) {
+                REQUEST->stage = talk->exit->stage;
+                REQUEST->area = talk->exit->area;
+                REQUEST->entry = talk->exit->entry;
+                REQUEST->posX = talk->exit->posX;
+                REQUEST->posY = talk->exit->posY;
+                REQUEST->posZ = talk->exit->posZ;
+                REQUEST->angle = talk->exit->angle;
+                REQUEST->mode = 0;
+                REQUEST->sound = 0xFF;
+                REQUEST->effect = 2;
+            }
+            func_80031824((s32)actor);
+        } else {
+            talk->done = 1;
+            actor->step = 0;
+        }
+        break;
+    }
+}
+#undef actor
+#undef talk
+#undef REQUEST
+#undef NONE
+#undef TURN
 
 #include "stage_trail_work.h"
 

@@ -1,11 +1,281 @@
 #include "common.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_800433FC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_800434F0);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_800435BC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_800435F8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_80043740);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_800437A8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_800437F8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800433FC", func_80043A8C);
+/* Starts the actor's action: copies the start position from its owner and plays a sound. */
+void func_800433FC(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_800433FC;
+    extern u8 *func_80036294();
+    void func_800354E0();
+    void func_800435F8();
+    void Sound_call2();
+    u8 *owner;
+    s32 unused[6];
+
+    *(s8 *)(actor + 0xE) = *(u16 *)(actor + 0x1A);
+    owner = func_80036294(actor[0xC]);
+    *(s32 *)(owner + 0x198) = 0;
+    func_800354E0(*(s8 *)(actor + 0xD));
+    actor[0xB] = 0xB;
+    *(s32 *)(actor + 0xC4) = 0;
+    *(s32 *)(actor + 0xC8) = 0;
+    *(s32 *)(actor + 0x78) = 0;
+    actor[8]++;
+    if (*(s8 *)(actor + 0xE) != 0) {
+        *(Vec_800433FC *)(actor + 0x2C) = *(Vec_800433FC *)(owner + 0x400);
+    } else {
+        *(Vec_800433FC *)(actor + 0x2C) = *(Vec_800433FC *)(owner + 0x418);
+    }
+    *(Vec_800433FC *)(actor + 0x14) = *(Vec_800433FC *)(actor + 0x2C);
+    func_800435F8(actor);
+    Sound_call2(0x96, actor + 0x14);
+}
+
+/* Follows the owner's position, counts the actor down and checks for a hit. */
+void func_800434F0(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_800434F0;
+    extern u8 *func_80036294();
+    void func_80031930();
+    extern s32 func_80037694();
+    void func_80043740();
+    void func_800435F8();
+    u8 *owner;
+
+    owner = func_80036294(actor[0xC]);
+    *(Vec_800434F0 *)(actor + 0x2C) = *(Vec_800434F0 *)(func_80036294(actor[0xC]) + 0x14);
+    if (--actor[0xB] == 0) {
+        func_80031930(actor);
+    } else if (func_80037694(actor, 0) != 0) {
+        func_80043740(actor);
+        actor[8]++;
+        *(s32 *)(owner + 0x198) = 1;
+    } else {
+        func_800435F8(actor);
+    }
+}
+
+M2C_UNK func_80031930(void *);
+void *func_80036294(u8);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_800435BC(void *arg0) {
+    M2C_FIELD(func_80036294(M2C_FIELD(arg0, u8 *, 0xC)), s32 *, 0x198) = 0;
+    func_80031930(arg0);
+}
+
+/* Puts the actor on its owner's muzzle point and draws its trail. */
+void func_800435F8(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_800435F8;
+    extern void *func_80036294(u8);
+    void func_8003430C();
+    u8 *owner;
+    s32 kind;
+
+    kind = *(s8 *)(actor + 0xC);
+    owner = func_80036294((u8)kind);
+    if (*(s8 *)(actor + 0xE) != 0) {
+        *(Vec_800435F8 *)(actor + 0x14) = *(Vec_800435F8 *)(owner + 0x400);
+        if (kind != 0) {
+            func_8003430C(actor + 0x14, 0x20, actor + 0x2C, 0x20, 0x200, 0x6000, actor[1], actor + 0xC4, 0x28000008, 0, 0x80);
+        } else {
+            func_8003430C(actor + 0x14, 0x20, actor + 0x2C, 0x20, 0x200, 0x4000, actor[1], actor + 0xC4, 0x28000008, 0, 0x80);
+        }
+    } else {
+        *(Vec_800435F8 *)(actor + 0x14) = *(Vec_800435F8 *)(owner + 0x418);
+        if (kind != 0) {
+            func_8003430C(actor + 0x14, 0x20, actor + 0x2C, 0x20, 0x200, 0x6000, actor[1], actor + 0xC4, 0x28000008, 0, 0x80);
+        } else {
+            func_8003430C(actor + 0x14, 0x20, actor + 0x2C, 0x20, 0x200, 0x4000, actor[1], actor + 0xC4, 0x28000008, 0, 0x80);
+        }
+    }
+    *(Vec_800435F8 *)(actor + 0x2C) = *(Vec_800435F8 *)(actor + 0x14);
+}
+
+/* Spawns an effect object at the actor's position. */
+void func_80043740(u8 *actor) {
+    extern u8 *func_80031618();
+    u8 *child = func_80031618();
+
+    if (child != 0) {
+        child[0] = 1;
+        child[2] = 0x84;
+        child[3] = 0;
+        *(u16 *)(child + 0x1C) = *(u16 *)(actor + 0x14);
+        *(u16 *)(child + 0x1E) = *(u16 *)(actor + 0x16);
+        *(u16 *)(child + 0x20) = *(u16 *)(actor + 0x18);
+    }
+}
+
+M2C_UNK func_80051BAC(void *);
+extern s32 (*D_8008A0D8[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_800437A8(void *arg0) {
+    D_8008A0D8[M2C_FIELD(arg0, u8 *, 8)]();
+    func_80051BAC(arg0);
+}
+
+/* Fires the shot: sets its velocity from the facing angle and its drawing parameters. */
+void func_800437F8(u8 *actor) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_800437F8;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_800437F8;
+    typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800437F8;
+    extern u8 D_80097DA0[];
+    extern s32 D_80097DAC[];
+    extern u8 D_80097DCC[];
+    extern u8 D_80097DD4[];
+    extern u8 Player_work[];
+    void ApplyMatrix();
+    void RotMatrixYXZ();
+    void Sound_call2();
+    void func_800354E0();
+    extern s16 func_80039B80();
+    void func_80043DF8();
+    void func_80043E78();
+    void func_8005D97C();
+    SVec_800437F8 rot;
+    Vec_800437F8 dir;
+    Mat_800437F8 matrix;
+    u8 speed;
+    s32 model;
+
+    actor[0] |= 0x2A;
+    actor[6] |= 0x20;
+    func_8005D97C();
+    *(s32 *)(actor + 0xC4) = 0;
+    *(s32 *)(actor + 0xC8) = 0;
+    *(u8 **)(actor + 0x78) = D_80097DA0;
+    rot.vx = func_80039B80();
+    rot.vy = *(u16 *)(actor + 0x64) & 0xFFF;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &matrix);
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = -0x1000;
+    ApplyMatrix(&matrix, &rot, &dir);
+    rot.vx = dir.vx;
+    rot.vy = dir.vy;
+    rot.vz = dir.vz;
+    speed = D_80097DD4[*(s8 *)(Player_work + 0x4FE)];
+    *(s16 *)(actor + 0x44) = (rot.vx * speed) >> 4;
+    *(s16 *)(actor + 0x46) = (rot.vy * speed) >> 4;
+    *(s16 *)(actor + 0x48) = (rot.vz * speed) >> 4;
+    *(SVec_800437F8 *)(actor + 0xA4) = rot;
+    *(s16 *)(actor + 0x4C) = 0;
+    *(s16 *)(actor + 0x4E) = 0;
+    *(s16 *)(actor + 0x50) = 0;
+    *(s32 *)(actor + 0x88) = 0x3D48002E;
+    model = D_80097DAC[*(s8 *)(Player_work + 0x4FC)];
+    *(s32 *)(actor + 0x8C) = 0x2E808080;
+    *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14) = *(u16 *)(actor + 0x1E);
+    *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16) = *(u16 *)(actor + 0x22);
+    *(u16 *)(actor + 0x94) = *(u16 *)(actor + 0x18) = *(u16 *)(actor + 0x26);
+    *(s32 *)(actor + 0x88) = model;
+    *(Vec_800437F8 *)(actor + 0x34) = *(Vec_800437F8 *)(actor + 0x1C);
+    *(SVec_800437F8 *)(actor + 0x2C) = *(SVec_800437F8 *)(actor + 0x14);
+    actor[0x96] = 0xC0;
+    actor[0x97] = 0x60;
+    *(s16 *)(actor + 0x98) = D_80097DCC[*(s8 *)(Player_work + 0x4FC)];
+    *(s16 *)(actor + 0x7C) = 0;
+    actor[0xB] = 0;
+    func_80043DF8(actor, &matrix);
+    actor[9] = 0;
+    actor[8]++;
+    if (actor[0xA] != 0) {
+        *(s16 *)(actor + 0x32) = *(s16 *)(actor + 0x1A) = 0x6208;
+    } else {
+        *(s16 *)(actor + 0x32) = *(s16 *)(actor + 0x1A) = 0x4208;
+    }
+    if (actor[3] >= 0x80 && (*(s32 *)(actor + 0xBC) | *(s32 *)(actor + 0xC0)) == 0) {
+        func_800354E0(*(s8 *)(actor + 0xD));
+        actor[3] = 0;
+    }
+    func_80043E78(actor);
+    Sound_call2(0x9A, actor + 0x14);
+}
+
+/* Moves the homing shot one step: steers toward its target and removes it on a hit or timeout. */
+void func_80043A8C(u8 *actor) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_80043A8C;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_80043A8C;
+    extern u8 D_80097DD4[];
+    extern u8 Player_work[];
+    void VectorNormalS();
+    void func_80033F04();
+    void func_800354E0();
+    extern s32 func_80037634();
+    extern s32 func_80037694();
+    void func_80043E00();
+    void func_80043E78();
+    SVec_80043A8C turned;
+    SVec_80043A8C normal;
+    Vec_80043A8C delta;
+    s32 hit;
+    u8 count;
+    s32 speed;
+
+    hit = func_80037694(actor, 0);
+    if (hit != 0 || *(s16 *)(actor + 0x7C) != 0) {
+        if (hit == 0x7FFF) {
+            func_80043E00(actor, 0);
+        } else {
+            func_80043E00(actor, 1);
+        }
+        func_80031930(actor);
+        if (actor[3] >= 0x80) {
+            func_800354E0(*(s8 *)(actor + 0xD));
+        }
+        return;
+    }
+    *(Vec_80043A8C *)(actor + 0x34) = *(Vec_80043A8C *)(actor + 0x1C);
+    *(SVec_80043A8C *)(actor + 0x2C) = *(SVec_80043A8C *)(actor + 0x14);
+    count = actor[0xB]++;
+    if (count < func_80037634(Player_work, 1)) {
+        if (actor[3] >= 0x80) {
+            if ((*(s32 *)(actor + 0xBC) | *(s32 *)(actor + 0xC0)) != 0) {
+                delta.vx = *(s16 *)(actor + 0xBC) - *(s16 *)(actor + 0x14);
+                delta.vy = *(s16 *)(actor + 0xBE) - *(s16 *)(actor + 0x16);
+                delta.vz = *(s16 *)(actor + 0xC0) - *(s16 *)(actor + 0x18);
+                if ((u32)(delta.vx + 0x687E) > 0xD0FC || (u32)(delta.vy + 0x687E) > 0xD0FC ||
+                    (u32)(delta.vz + 0x687E) > 0xD0FC) {
+                    delta.vx >>= 2;
+                    delta.vy >>= 2;
+                    delta.vz >>= 2;
+                }
+                VectorNormalS(&delta, &normal);
+                if (actor[0xB] < 4) {
+                    func_80033F04(&turned, &normal, actor + 0xA4, 0x424, 0xF746EA4);
+                } else if (actor[0xB] < 9) {
+                    func_80033F04(&turned, &normal, actor + 0xA4, 0x8F, 0xFFD813C);
+                } else {
+                    func_80033F04(&turned, &normal, actor + 0xA4, 0x47, 0xFFF604C);
+                    func_800354E0(*(s8 *)(actor + 0xD));
+                    actor[3] = 0;
+                }
+                *(SVec_80043A8C *)(actor + 0xA4) = turned;
+                speed = D_80097DD4[*(s8 *)(Player_work + 0x4FE)];
+                *(s16 *)(actor + 0x44) = (turned.vx * speed) >> 4;
+                *(s16 *)(actor + 0x46) = (turned.vy * speed) >> 4;
+                *(s16 *)(actor + 0x48) = (turned.vz * speed) >> 4;
+            } else {
+                func_800354E0(*(s8 *)(actor + 0xD));
+                actor[3] = 0;
+            }
+        }
+        *(s32 *)(actor + 0x1C) += *(s16 *)(actor + 0x44) << 8;
+        *(s32 *)(actor + 0x20) += *(s16 *)(actor + 0x46) << 8;
+        *(s32 *)(actor + 0x24) += *(s16 *)(actor + 0x48) << 8;
+        *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14) = *(u16 *)(actor + 0x1E);
+        *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16) = *(u16 *)(actor + 0x22);
+        *(u16 *)(actor + 0x94) = *(u16 *)(actor + 0x18) = *(u16 *)(actor + 0x26);
+        *(u16 *)(actor + 0x9A) += 5;
+    } else {
+        func_80031930(actor);
+        if (actor[3] >= 0x80) {
+            func_800354E0(*(s8 *)(actor + 0xD));
+        }
+        return;
+    }
+    func_80043E78(actor);
+}
+

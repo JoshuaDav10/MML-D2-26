@@ -437,7 +437,102 @@ void func_80100CC4(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80100D48);
-INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80100D88);
+/* Runs the movie scene of this area: holds the player, plays the movie, then places the player at the exit. */
+void func_80100D88(u8 *actor) {
+    extern s16 D_80098A72;
+    extern s8 D_800C3570;
+    extern u8 D_800C3571;
+    s32 func_80017C30();
+    s32 func_80042238();
+    void func_80042314();
+    void func_8001B314();
+    void func_8001B33C();
+    void func_8001D494();
+    void func_8001D58C();
+    s32 func_8001D878();
+    s32 func_8001DE84();
+    void func_8001EC0C();
+    void func_8001F070();
+    void func_80030150();
+    void func_80100D48();
+    u8 *player = (u8 *)&Player_work;
+
+    switch (actor[4]) {
+    case 0:
+        if (func_80042238(&Player_work)) {
+            player[8] = 3;
+            player[9] = 1;
+            player[0xBD] |= 0x10;
+            func_8001E6C0(0, 0, 0);
+            actor[4]++;
+            player[0] ^= 2;
+        }
+        break;
+    case 1:
+        func_8001B33C();
+        func_8001B314();
+        func_8001D58C(0x20010015);
+        actor[4]++;
+        break;
+    case 2:
+        if (func_8001D878()) {
+            *(s32 *)(actor + 0xC) = 5;
+            actor[4]++;
+        }
+        break;
+    case 3:
+        if (--*(s32 *)(actor + 0xC) == 0) {
+            actor[4]++;
+        }
+        break;
+    case 4:
+        func_80017C30(3);
+        actor[4]++;
+    case 5:
+        func_80100CC4(actor);
+        actor[4]++;
+    case 6:
+        if (D_80098A72 == 0) {
+            if (**(u8 **)(actor + 0xA4) == 0xFF || func_8001DE84()) {
+                func_80017C30(0xA);
+                actor[4] = 0xA;
+            }
+        }
+    case 10:
+        func_80100D48(actor);
+        func_8001EC0C();
+        func_8001F070();
+        if (actor[4] == 0xA && D_80098A72 == 0) {
+            D_800C356C = 2;
+            D_800C356E = 0x13;
+            D_800C3560 = 0x100;
+            D_800C3562 = -0x61;
+            D_800C3564 = 0x80;
+            D_800C356A = 0x800;
+            D_800C3571 = 0xFF;
+            D_800C356F = 2;
+            D_800C356D = 0;
+            D_800C3570 = 2;
+            actor[0] = 0;
+            *(s32 *)(player + 0x428) = 0xFE0000;
+            *(s32 *)(player + 0x42C) = 0xFF9F0000;
+            *(s32 *)(player + 0x430) = 0xBF0000;
+            player[0] |= 3;
+            func_80030150(player + 0x428, player + 0x438);
+            *(s16 *)(player + 0x440) = 0;
+            *(s16 *)(player + 0x442) = 0x804;
+            *(s16 *)(player + 0x444) = 0;
+            func_8001D494(0, 1, 0);
+            func_80042314(&Player_work);
+        }
+        break;
+    case 7:
+    case 8:
+    case 9:
+        break;
+    }
+}
+
 extern void (*D_80108B38[])();
 extern void (*D_80108B40[])();
 

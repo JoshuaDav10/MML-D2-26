@@ -74,7 +74,47 @@ void func_800133D8(void) {
 
 void func_80013418(void) {}
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013420);
+/* Title screen task: sets the screen up, then runs one state routine per frame. */
+void func_80013420(void) {
+    extern void (*Code800133D8_main_tbl[])();
+    extern u16 D_800C0C2A;
+    s32 MojiTaskKill();
+    void Sound_call(s32, s32, s32);
+    void Cd_read_comb();
+    void func_80017994();
+    void func_80019FB4();
+    void func_8001D888();
+    void func_8005C258();
+    s8 *work = (s8 *)Code800133D8_work;
+
+    *(u8 *)0x1F800001 = 2;
+    Code800133D8_work[3] = 0;
+    Game_work.x52 = 0;
+    Game_work.x53 = 0;
+    Game_work.x82 = 0;
+    func_8005C258();
+    Cd_read_comb(0x14);
+    func_8001D888(1);
+    func_80019FB4();
+    MojiTaskKill();
+    func_80063BA8();
+    func_80063EF0();
+    func_80017994();
+    while (1) {
+        if (work[0] == 2 && (D_800C0C2A & 0x4008)) {
+            Sound_call(0x82, 1, 0);
+            if (D_80098A72 > 0 || (D_80098A72 == 0 && D_80098A70 == 0)) {
+                work[1] = 1;
+            } else {
+                work[1] = 0;
+            }
+            work[0] = 4;
+        }
+        Code800133D8_main_tbl[work[0]](work);
+        func_80031AA4();
+        func_80012E98(1);
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013578);
 
@@ -385,4 +425,187 @@ void func_80014394(void) {
     *(POLY_FT4 **)0x1F800070 = p;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_8001456C);
+#define BOX ((POLY_F4 *)p)
+/* Draws the title menu: three entries, the difficulty entry once it is unlocked, and the box behind them. */
+void func_8001456C(s32 selected) {
+    POLY_FT4 *p = *(POLY_FT4 **)0x1F800070;
+    s32 row;
+
+    *((u8 *)p + 3) = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(0, 0, 0x140, 0x100);
+    p->clut = GetClut(selected == 0 ? 0x20 : 0x10, 0x1F1);
+    p->x0 = 0x68;
+    p->y0 = 0x94;
+    p->x1 = 0xD8;
+    p->y1 = 0x94;
+    p->x2 = 0x68;
+    p->y2 = 0xA4;
+    p->x3 = 0xD8;
+    p->y3 = 0xA4;
+    p->u0 = 0;
+    p->v0 = 0xC8;
+    p->u1 = 0x70;
+    p->v1 = 0xC8;
+    p->u2 = 0;
+    p->v2 = 0xD8;
+    p->u3 = 0x70;
+    p->v3 = 0xD8;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= 0xFD;
+    AddPrim(&D_80098934->x70[2], p);
+    p++;
+    *((u8 *)p + 3) = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(0, 0, 0x140, 0x100);
+    p->clut = GetClut(selected == 1 ? 0x20 : 0x10, 0x1F1);
+    p->x0 = 0x68;
+    p->y0 = 0xA4;
+    p->x1 = 0xD8;
+    p->y1 = 0xA4;
+    p->x2 = 0x68;
+    p->y2 = 0xB4;
+    p->x3 = 0xD8;
+    p->y3 = 0xB4;
+    p->u0 = 0x70;
+    p->v0 = 0xC8;
+    p->u1 = 0xE0;
+    p->v1 = 0xC8;
+    p->u2 = 0x70;
+    p->v2 = 0xD8;
+    p->u3 = 0xE0;
+    p->v3 = 0xD8;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= 0xFD;
+    AddPrim(&D_80098934->x70[2], p);
+    p++;
+    *((u8 *)p + 3) = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(0, 0, 0x140, 0x100);
+    p->clut = GetClut(selected == 2 ? 0x20 : 0x10, 0x1F1);
+    p->x0 = 0x78;
+    p->y0 = 0xB4;
+    p->x1 = 0xC8;
+    p->y1 = 0xB4;
+    p->x2 = 0x78;
+    p->y2 = 0xC4;
+    p->x3 = 0xC8;
+    p->y3 = 0xC4;
+    p->u0 = 0;
+    p->v0 = 0xD8;
+    p->u1 = 0x50;
+    p->v1 = 0xD8;
+    p->u2 = 0;
+    p->v2 = 0xE8;
+    p->u3 = 0x50;
+    p->v3 = 0xE8;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= 0xFD;
+    AddPrim(&D_80098934->x70[2], p);
+    p++;
+    if (Game_work.difficultyUnlocked[0] != 0) {
+        *((u8 *)p + 3) = 9;
+        p->code = 0x2C;
+        p->tpage = GetTPage(0, 0, 0x140, 0x100);
+        row = (Game_work.x5B + 1) * 2 + 1;
+        p->clut = GetClut(selected != 3 ? (row + 1) * 0x10 : row * 0x10, 0x1F1);
+        p->r0 = 0x80;
+        p->g0 = 0x80;
+        p->b0 = 0x80;
+        p->code &= 0xFD;
+        switch (Game_work.x5B) {
+        case 0:
+            p->x0 = 0x84;
+            p->y0 = 0xC4;
+            p->x1 = 0xBC;
+            p->y1 = 0xC4;
+            p->x2 = 0x84;
+            p->y2 = 0xD4;
+            p->x3 = 0xBC;
+            p->y3 = 0xD4;
+            p->u0 = 0x50;
+            p->v0 = 0xD8;
+            p->u1 = 0x88;
+            p->v1 = 0xD8;
+            p->u2 = 0x50;
+            p->v2 = 0xE8;
+            p->u3 = 0x88;
+            p->v3 = 0xE8;
+            break;
+        case 1:
+            p->x0 = 0x78;
+            p->y0 = 0xC4;
+            p->x1 = 0xC8;
+            p->y1 = 0xC4;
+            p->x2 = 0x78;
+            p->y2 = 0xD4;
+            p->x3 = 0xC8;
+            p->y3 = 0xD4;
+            p->u0 = 0x88;
+            p->v0 = 0xD8;
+            p->u1 = 0xD8;
+            p->v1 = 0xD8;
+            p->u2 = 0x88;
+            p->v2 = 0xE8;
+            p->u3 = 0xD8;
+            p->v3 = 0xE8;
+            break;
+        case 2:
+            p->x0 = 0x84;
+            p->y0 = 0xC4;
+            p->x1 = 0xBC;
+            p->y1 = 0xC4;
+            p->x2 = 0x84;
+            p->y2 = 0xD4;
+            p->x3 = 0xBC;
+            p->y3 = 0xD4;
+            p->u0 = 0;
+            p->v0 = 0xE8;
+            p->u1 = 0x38;
+            p->v1 = 0xE8;
+            p->u2 = 0;
+            p->v2 = 0xF8;
+            p->u3 = 0x38;
+            p->v3 = 0xF8;
+            break;
+        }
+        AddPrim(&D_80098934->x70[2], p);
+        p++;
+    }
+    BOX->code = 0x28;
+    *((u8 *)p + 3) = 5;
+    BOX->r0 = 0;
+    BOX->g0 = 0;
+    BOX->b0 = 0;
+    BOX->code |= 2;
+    if (Game_work.difficultyUnlocked[0] != 0) {
+        BOX->x0 = 0x60;
+        BOX->y0 = 0x90;
+        BOX->x1 = 0xE0;
+        BOX->y1 = 0x90;
+        BOX->x2 = 0x60;
+        BOX->y2 = 0xD8;
+        BOX->x3 = 0xE0;
+        BOX->y3 = 0xD8;
+    } else {
+        BOX->x0 = 0x60;
+        BOX->y0 = 0x90;
+        BOX->x1 = 0xE0;
+        BOX->y1 = 0x90;
+        BOX->x2 = 0x60;
+        BOX->y2 = 0xC8;
+        BOX->x3 = 0xE0;
+        BOX->y3 = 0xC8;
+    }
+    AddPrim(&D_80098934->x70[2], p);
+    p++;
+    *(POLY_FT4 **)0x1F800070 = p;
+}
+#undef BOX
+

@@ -6488,7 +6488,116 @@ void func_8010BFB4(u8 *actor) {
     actor[11] = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010C1C0);
+typedef struct { s16 x, y, z, pad; } Vec16_8010C1C0;
+typedef struct { u8 x0, y0, x1, y1, x2, y2, x3, y3; } Corners_8010C1C0;
+
+#define FLAG_8010C1C0(n) ((s32 (*)(s32))Sce_flag_test)(n)
+
+/* Runs a humming, shimmering panel until its event flag is set, then opens the way behind it. */
+void func_8010C1C0(u8 *actor) {
+    extern Corners_8010C1C0 D_80110D74[][16];
+    extern Corners_8010C1C0 D_80110EF4[];
+    Vec16_8010C1C0 rot;
+    Corners_8010C1C0 quad;
+    u8 *player = (u8 *)&Player_work;
+    u32 i;
+    u8 scroll;
+    PanelVec *vertex;
+    s8 done;
+
+    if (actor[3] == 1) {
+        if (FLAG_8010C1C0(0x604)) {
+            done = 1;
+            actor[0xB] = 0;
+        } else {
+            done = 0;
+            if (++actor[0xB] == 0x18) {
+                ((s32 (*)(s32, void *))Sound_call2)(0x11D, actor + 0x38);
+                actor[0xB] = 0;
+            }
+        }
+    } else if (actor[3] == 2) {
+        if (!FLAG_8010C1C0(0x604) || !FLAG_8010C1C0(0x605) || !FLAG_8010C1C0(0x606)) {
+            if (*(s32 *)(actor + 0x34) != 0) {
+                rot.x = -0x2100;
+                rot.y = -0xC81;
+                rot.z = 0x1500;
+                func_8003AC9C(func_80048D08(0, &rot), 0x71202);
+                *(s32 *)(actor + 0x34) = 0;
+            }
+        }
+        if (FLAG_8010C1C0(0x606)) {
+            done = 1;
+            actor[0xB] = 0;
+        } else {
+            done = 0;
+            if (++actor[0xB] == 0x18) {
+                ((s32 (*)(s32, void *))Sound_call2)(0x11B, actor + 0x38);
+                actor[0xB] = 0;
+            }
+        }
+    } else {
+        if (FLAG_8010C1C0(0x605)) {
+            done = 1;
+            actor[0xB] = 0;
+        } else {
+            done = 0;
+            if (++actor[0xB] == 0x18) {
+                ((s32 (*)(s32, void *))Sound_call2)(0x11A, actor + 0x38);
+                actor[0xB] = 0;
+            }
+        }
+    }
+    if (!done) {
+        *(s32 *)(actor + 0x40) = 0x2808080;
+        actor[0xA] += 2;
+        if (actor[0xA] >= 0x40) {
+            actor[0xA] = 0;
+        }
+        scroll = actor[0xA];
+        for (i = 0; i < 16; i++) {
+            quad = D_80110EF4[i];
+            quad.x0 = D_80110D74[actor[3] - 1][i].x0 + scroll;
+            quad.x1 = D_80110D74[actor[3] - 1][i].x1 + scroll;
+            quad.x2 = D_80110D74[actor[3] - 1][i].x2 + scroll;
+            quad.x3 = D_80110D74[actor[3] - 1][i].x3 + scroll;
+            quad.y0 = D_80110D74[actor[3] - 1][i].y0 - (actor[3] - 1) * 16;
+            quad.y1 = D_80110D74[actor[3] - 1][i].y1 - (actor[3] - 1) * 16;
+            quad.y2 = D_80110D74[actor[3] - 1][i].y2 - (actor[3] - 1) * 16;
+            quad.y3 = D_80110D74[actor[3] - 1][i].y3 - (actor[3] - 1) * 16;
+            func_8002D27C(*(u8 **)(actor + 0x14), i | 0x10000, &quad);
+        }
+        vertex = *(PanelVec **)(*(u8 **)(*(u8 **)(actor + 0x14) + 0x70) + 0x24);
+        for (i = 0; i < 25; i++) {
+            vertex[i].b = D_80110F42[actor[3]][i] - ((rand() & 7) - 4);
+        }
+    } else {
+        *(s32 *)(actor + 0x40) = 0x2000000;
+        if (actor[3] == 2) {
+            if (FLAG_8010C1C0(0x604) && FLAG_8010C1C0(0x605) && FLAG_8010C1C0(0x606)) {
+                if (actor[3] == 2 && *(s32 *)(actor + 0x34) == 0) {
+                    *(s32 *)(actor + 0x34) = 1;
+                    rot.x = -0x2100;
+                    rot.y = -0xC81;
+                    rot.z = 0x1500;
+                    func_8003AC9C(func_80048D08(0, &rot), 0x70202);
+                }
+            }
+        }
+    }
+    if (*(s16 *)(player + 0x14) >= -0x211F) {
+        rot.x = 0;
+        rot.y = 0x800;
+        rot.z = 0;
+    } else {
+        rot.x = 0;
+        rot.y = 0;
+        rot.z = 0;
+    }
+    RotMatrixYXZ(&rot, actor + 0x18);
+}
+#undef FLAG_8010C1C0
+
 M2C_UNK func_80031A4C();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -6731,7 +6840,97 @@ void func_8010CC24(u8 *actor, RoomSpawn *entry) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010CE08);
+#include "stage_event_slot.h"
+#include "stage_gte_macros.h"
+
+typedef struct { s16 x, y, z, pad; } SVec_8010CE08;
+typedef struct { s32 x, y, z, pad; } Vec_8010CE08;
+typedef struct { s32 rotation[5]; s32 position[3]; } Matrix_8010CE08;
+typedef struct {
+    u8 flags;
+    u8 pad1[2];
+    u8 side;
+    u8 pad4[4];
+    u8 routine;
+    u8 pad9[3];
+    s8 facing;
+    s8 step;
+    u8 padE[0x22];
+    s32 value;
+    u8 pad34[4];
+    SVec_8010CE08 pos;
+    s32 color;
+    s32 slot;
+} Door_8010CE08;
+
+/* Runs the door's routine, then draws the door dim and see-through while the player stands behind it. */
+void func_8010CE08(void *arg) {
+    /* The routine table follows the props' offsets. */
+    extern struct { s16 offsets[2][4]; void (*routines[6])(); } D_80110B14;
+    s32 Sce_flag_test();
+    M2C_UNK RotMatrixY();
+    void ApplyMatrix();
+    void func_8010D448();
+    Door_8010CE08 *actor = arg;
+    SVec_8010CE08 playerScreen;
+    SVec_8010CE08 besideScreen;
+    SVec_8010CE08 doorScreen;
+    SVec_8010CE08 beside;
+    Vec_8010CE08 offset;
+    Vec_8010CE08 playerView;
+    Vec_8010CE08 besideView;
+    Vec_8010CE08 doorView;
+    Matrix_8010CE08 turn;
+
+    if (actor->side == 0xFF) {
+        ((void (*)(void))func_8010D448)();
+        ((void (*)(void *))func_80031A4C)(actor);
+        return;
+    }
+    D_80110B14.routines[actor->routine](actor);
+    if (Sce_flag_test(0x7B0) == 0) {
+        beside.x = -0x200;
+        beside.y = 0;
+        beside.z = 0;
+        turn.rotation[0] = 0x1000;
+        turn.rotation[1] = 0;
+        turn.rotation[2] = 0x1000;
+        turn.rotation[3] = 0;
+        turn.rotation[4] = 0x1000;
+        ((void (*)(s32, void *))RotMatrixY)((actor->facing << 10) + 0x800, &turn);
+        ((void (*)(void *, void *, void *))ApplyMatrix)(&turn, &beside, &offset);
+        beside.x = offset.x += actor->pos.x;
+        beside.y = offset.y += actor->pos.y;
+        beside.z = offset.z += actor->pos.z;
+        gte_SetRotMatrix((Matrix_8010CE08 *)0x1F800008);
+        gte_SetTransMatrix((Matrix_8010CE08 *)0x1F800008);
+        gte_ldv0(&D_800B51C4);
+        gte_rt();
+        gte_stlvnl(&playerView);
+        gte_rtps();
+        gte_stsxy(&playerScreen);
+        gte_ldv0(&beside);
+        gte_rt();
+        gte_stlvnl(&besideView);
+        gte_rtps();
+        gte_stsxy(&besideScreen);
+        gte_ldv0(&actor->pos);
+        gte_rt();
+        gte_stlvnl(&doorView);
+        gte_rtps();
+        gte_stsxy(&doorScreen);
+        if (doorView.x != besideView.x &&
+            (doorView.z - besideView.z) * (playerView.x - besideView.x) /
+                        (doorView.x - besideView.x) + besideView.z < playerView.z &&
+            ((playerScreen.x < besideScreen.x && doorScreen.x < playerScreen.x) ||
+             (besideScreen.x < playerScreen.x && playerScreen.x < doorScreen.x))) {
+            actor->color = 0x2404040;
+            return;
+        }
+    }
+    actor->color = 0x808080;
+}
+
 /* Marks the actor visible and moves to the next state. */
 void func_8010D0FC(u8 *work) {
     u8 state = work[8] + 1;

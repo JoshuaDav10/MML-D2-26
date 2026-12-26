@@ -2312,7 +2312,97 @@ void func_80104314(u8 *actor, RoomSpawn *entry) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST14/../../../asm/ST14/ovl0__progbin_r3_st14.bin/nonmatchings/Code801001E8", func_801044F8);
+#include "stage_event_slot.h"
+#include "stage_gte_macros.h"
+
+typedef struct { s16 x, y, z, pad; } SVec_801044F8;
+typedef struct { s32 x, y, z, pad; } Vec_801044F8;
+typedef struct { s32 rotation[5]; s32 position[3]; } Matrix_801044F8;
+typedef struct {
+    u8 flags;
+    u8 pad1[2];
+    u8 side;
+    u8 pad4[4];
+    u8 routine;
+    u8 pad9[3];
+    s8 facing;
+    s8 step;
+    u8 padE[0x22];
+    s32 value;
+    u8 pad34[4];
+    SVec_801044F8 pos;
+    s32 color;
+    s32 slot;
+} Door_801044F8;
+
+/* Runs the door's routine, then draws the door dim and see-through while the player stands behind it. */
+void func_801044F8(void *arg) {
+    /* The routine table follows the props' offsets. */
+    extern struct { s16 offsets[2][4]; void (*routines[6])(); } D_801159B8;
+    s32 Sce_flag_test();
+    M2C_UNK RotMatrixY();
+    void ApplyMatrix();
+    void func_80104B38();
+    Door_801044F8 *actor = arg;
+    SVec_801044F8 playerScreen;
+    SVec_801044F8 besideScreen;
+    SVec_801044F8 doorScreen;
+    SVec_801044F8 beside;
+    Vec_801044F8 offset;
+    Vec_801044F8 playerView;
+    Vec_801044F8 besideView;
+    Vec_801044F8 doorView;
+    Matrix_801044F8 turn;
+
+    if (actor->side == 0xFF) {
+        ((void (*)(void))func_80104B38)();
+        ((void (*)(void *))func_80031A4C)(actor);
+        return;
+    }
+    D_801159B8.routines[actor->routine](actor);
+    if (Sce_flag_test(0x7B0) == 0) {
+        beside.x = -0x200;
+        beside.y = 0;
+        beside.z = 0;
+        turn.rotation[0] = 0x1000;
+        turn.rotation[1] = 0;
+        turn.rotation[2] = 0x1000;
+        turn.rotation[3] = 0;
+        turn.rotation[4] = 0x1000;
+        ((void (*)(s32, void *))RotMatrixY)((actor->facing << 10) + 0x800, &turn);
+        ((void (*)(void *, void *, void *))ApplyMatrix)(&turn, &beside, &offset);
+        beside.x = offset.x += actor->pos.x;
+        beside.y = offset.y += actor->pos.y;
+        beside.z = offset.z += actor->pos.z;
+        gte_SetRotMatrix((Matrix_801044F8 *)0x1F800008);
+        gte_SetTransMatrix((Matrix_801044F8 *)0x1F800008);
+        gte_ldv0(&D_800B51C4);
+        gte_rt();
+        gte_stlvnl(&playerView);
+        gte_rtps();
+        gte_stsxy(&playerScreen);
+        gte_ldv0(&beside);
+        gte_rt();
+        gte_stlvnl(&besideView);
+        gte_rtps();
+        gte_stsxy(&besideScreen);
+        gte_ldv0(&actor->pos);
+        gte_rt();
+        gte_stlvnl(&doorView);
+        gte_rtps();
+        gte_stsxy(&doorScreen);
+        if (doorView.x != besideView.x &&
+            (doorView.z - besideView.z) * (playerView.x - besideView.x) /
+                        (doorView.x - besideView.x) + besideView.z < playerView.z &&
+            ((playerScreen.x < besideScreen.x && doorScreen.x < playerScreen.x) ||
+             (besideScreen.x < playerScreen.x && playerScreen.x < doorScreen.x))) {
+            actor->color = 0x2404040;
+            return;
+        }
+    }
+    actor->color = 0x808080;
+}
+
 /* Marks the actor visible and moves to the next state. */
 void func_801047EC(u8 *work) {
     u8 state = work[8] + 1;
@@ -6849,7 +6939,156 @@ void func_8010CB98(void *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST14/../../../asm/ST14/ovl0__progbin_r3_st14.bin/nonmatchings/Code801001E8", func_8010CDB0);
+typedef struct {
+    u8 pad0[0xB];
+    u8 step;
+    u8 padC[8];
+    s16 x, y, z, pad1A;
+    s32 fixedX, fixedY, fixedZ, pad28;
+    u8 pad2C[0x18];
+    s16 speed, rise;
+    s32 climb;
+    u8 pad4C[0xA];
+    s16 angle;
+    u8 pad58[0x4F];
+    s8 animEnd;
+    u8 padA8[4];
+    u8 action;
+} Actor_8010CDB0;
+typedef struct {
+    u8 pad0[4];
+    u16 flags;
+    u8 pad6[2];
+    s16 timer, span;
+    u8 padC[0x2C];
+    s16 from, to;
+} Work_8010CDB0;
+/* Turns the actor to the nearer end of the room, walks it there, makes it jump off the edge and lets it slide to a stop. */
+void func_8010CDB0(void *arg) {
+#define actor ((Actor_8010CDB0 *)arg)
+#define MOVE_8010CDB0 ((s32 (*)(void *, s32, s32, s32))func_8002FEA4)
+    Work_8010CDB0 *work = (Work_8010CDB0 *)((u8 *)actor + 0x328);
+
+    switch (actor->step) {
+    case 0:
+        actor->action = 1;
+        if (actor->x < -0x200) {
+            if (actor->x < -0x800) {
+                actor->step = 5;
+                work->to = 0xC00;
+            } else {
+                actor->step = 1;
+                work->to = 0x400;
+            }
+        } else if (actor->x > 0x400) {
+            actor->step = 5;
+            work->to = 0x400;
+        } else {
+            actor->step = 1;
+            work->to = 0xC00;
+        }
+        work->from = actor->angle;
+        work->timer = work->span = 0x1E;
+        if (work->to - work->from >= 0x800) {
+            work->from += 0x1000;
+        } else if (work->from - work->to >= 0x800) {
+            work->to += 0x1000;
+        }
+        break;
+    case 1:
+        work->timer--;
+        actor->angle = (work->timer * work->from + (work->span - work->timer) * work->to) / work->span;
+        if (work->timer == 0) {
+            actor->angle = work->to & 0xFFF;
+            actor->speed = 0x200;
+            actor->step = 2;
+        }
+        break;
+    case 2:
+        MOVE_8010CDB0(actor, actor->speed, 0, 0);
+        if (actor->x < -0x200) {
+            if (actor->x < -0xA00) {
+                actor->action = 2;
+                actor->step = 3;
+            }
+        } else if (actor->x > 0x600) {
+            actor->action = 2;
+            actor->step = 3;
+        }
+        break;
+    case 3:
+        if (actor->animEnd == -1) {
+            actor->step = 4;
+        }
+        break;
+    case 4:
+        actor->action = 1;
+        actor->step = 6;
+        actor->angle = (actor->angle + 0x800) & 0xFFF;
+        break;
+    case 5:
+        work->timer--;
+        actor->angle = (work->timer * work->from + (work->span - work->timer) * work->to) / work->span;
+        if (work->timer == 0) {
+            actor->angle = work->to & 0xFFF;
+            actor->speed = 0x200;
+            actor->step = 6;
+        }
+        break;
+    case 6:
+        MOVE_8010CDB0(actor, actor->speed, 0, 0);
+        if (actor->x < -0x200) {
+            if (actor->x > -0x800) {
+                actor->action = 8;
+                actor->step = 7;
+            }
+        } else if (actor->x < 0x400) {
+            actor->action = 8;
+            actor->step = 7;
+        }
+        break;
+    case 7:
+        MOVE_8010CDB0(actor, actor->speed, 0, 0);
+        if (actor->animEnd == -1) {
+            actor->action = 9;
+            actor->step = 8;
+        }
+        break;
+    case 8:
+        MOVE_8010CDB0(actor, actor->speed, 0, 0);
+        if (actor->animEnd == -1) {
+            actor->action = 0xA;
+            actor->step = 9;
+            actor->rise = 0;
+        }
+        break;
+    case 9:
+        actor->rise += 0x40;
+        MOVE_8010CDB0(actor, actor->speed, actor->rise, 0);
+        if (actor->y >= -1) {
+            actor->x = -0x200;
+            actor->y = -1;
+            actor->action = 0xB;
+            actor->step = 0xA;
+            actor->rise = 0;
+            actor->climb = 0;
+            actor->fixedX = actor->x << 16;
+            actor->fixedY = actor->y << 16;
+        }
+        break;
+    case 10:
+        actor->speed -= 0x20;
+        MOVE_8010CDB0(actor, actor->speed, 0, 0);
+        if (actor->speed == 0) {
+            actor->action = 0;
+            work->flags |= 1;
+        }
+        break;
+    }
+#undef MOVE_8010CDB0
+#undef actor
+}
+
 /* Makes the actor crouch, leap with a sound, land and slide, then get up again. */
 void func_8010D1E4(void *arg) {
     typedef struct {
@@ -8572,6 +8811,7 @@ s16 func_80110510(ThrownObject *object) {
     return landed;
 }
 
+#undef W4A
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))

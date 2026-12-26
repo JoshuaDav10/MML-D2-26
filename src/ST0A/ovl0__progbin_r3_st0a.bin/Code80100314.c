@@ -2305,7 +2305,138 @@ void func_80104154(u8 *arg0) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801043B8);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801043D8);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801043F8);
+typedef struct { s16 x, y, z, pad; } Pos_801043F8;
+typedef struct { s32 x, y, z, pad; } Fixed_801043F8;
+
+typedef struct {
+    u8 flags, x01, kind, group;
+    u8 pad04[4];
+    u8 routine;
+    u8 pad09[0xB];
+    Pos_801043F8 pos;
+    Fixed_801043F8 fixed;
+    u8 pad2C[0x38];
+    s16 heading;
+    u8 pad66[0x36];
+    s32 speed;
+    s32 lift;
+} Load_801043F8;
+
+typedef struct {
+    u8 pad00[0xF];
+    u8 signals;
+} Owner_801043F8;
+
+typedef struct {
+    u16 flags;
+    s16 pad02;
+    s16 timer;
+    s16 steps;
+    u8 pad08[0x2C];
+    Pos_801043F8 home;
+    Load_801043F8 *load;
+    Owner_801043F8 *owner;
+} Work_801043F8;
+
+typedef struct {
+    u8 pad00[0xA];
+    u8 step;
+    u8 pad0B[9];
+    Pos_801043F8 pos;
+    Fixed_801043F8 fixed;
+    u8 pad2C[0x2A];
+    s16 heading;
+    u8 pad58[0x4E];
+    s8 footstep;
+    u8 padA7[5];
+    u8 anim;
+    u8 padAD[0x27B];
+    Work_801043F8 work;
+} Actor_801043F8;
+
+#define ABS_801043F8(x) ((x) < 0 ? -(x) : (x))
+
+/* Makes a carrier bring out a load, turn to the player, throw it, turn back and walk home. */
+void func_801043F8(void *arg) {
+    void *func_80031518();
+    void func_80030150();
+    Actor_801043F8 *actor = arg;
+    Work_801043F8 *work = &actor->work;
+    u8 *player = (u8 *)&Player_work;
+    s16 turn;
+
+    switch (actor->step) {
+    case 0:
+        actor->anim = 9;
+        actor->step++;
+        work->timer = 10;
+        work->steps = 0;
+        if ((work->load = func_80031518()) != NULL) {
+            work->load->flags = 1;
+            work->load->kind = 6;
+            work->load->group = 0x81;
+            work->load->routine = 4;
+            work->flags |= 0x20;
+        }
+    case 1:
+        if (--work->timer < 0) {
+            actor->step++;
+        }
+        work->steps++;
+        func_8002FEA4(actor, 0xC0, 0, 0);
+        work->load->fixed = actor->fixed;
+        work->load->fixed.y = (actor->pos.y - 0x64) << 16;
+        ((void (*)(void *, void *))func_80030150)(&work->load->fixed, &work->load->pos);
+        break;
+    case 2:
+        turn = func_80031BEC(&actor->pos, player + 0x14, actor->heading, 0x80);
+        actor->heading = (actor->heading + turn) & 0xFFF;
+        if (ABS_801043F8(turn) < 0x80) {
+            actor->anim = 0x30;
+            actor->step++;
+            work->timer = 15;
+        }
+        break;
+    case 3:
+        if (--work->timer == 0) {
+            if (work->flags & 0x20) {
+                work->load->group = 0x80;
+                work->load->routine = 0;
+                work->load->heading = actor->heading;
+                work->load->speed = 0x20;
+                work->load->lift = 0xC;
+                work->flags &= 0xFFDF;
+            }
+            actor->anim = 9;
+            actor->step++;
+        }
+        break;
+    case 4:
+        turn = func_80031BEC(&actor->pos, &work->home, actor->heading, 0x80);
+        actor->heading = (actor->heading + turn) & 0xFFF;
+        if (turn == 0) {
+            actor->step++;
+            work->timer = 10;
+        }
+        break;
+    case 5:
+        work->steps--;
+        if (--work->timer < 0) {
+            actor->step++;
+        }
+        func_8002FEA4(actor, 0xC0, 0, 0);
+        break;
+    case 6:
+        work->flags |= 1;
+        work->owner->signals |= 2;
+        break;
+    }
+    if (actor->footstep != 0) {
+        Sound_call2(0xD7, (void *)&actor->pos);
+    }
+}
+#undef ABS_801043F8
+
 M2C_UNK func_800318D8(void *);
 
 /* Drives the attack: turn away, wait, release the held object and back off. */

@@ -1,8 +1,120 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005D528", func_8005D528);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005D528", func_8005D574);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005D528", func_8005D620);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005D528", func_8005D6E8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005D528", func_8005D7C0);
+extern s8 D_800BBD81;
+extern u8 D_800BBD85;
+extern u8 D_800BBD87;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8005D528(void) {
+    if ((D_800BBD87 != 1) && ((u32) (D_800BBD85 - 1) < 2U)) {
+        D_800BBD85 = 3;
+        D_800BBD81 = 6;
+    }
+}
+
+/* Claims a free slot (entries 2-4) and starts it at (x, y) for the given owner. */
+void func_8005D574(s32 owner, s16 x, s16 y, s8 kind)
+{
+    typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D574;
+    extern Slot_8005D574 D_800BBD78[];
+    extern u32 D_80098AF0;
+    u32 i;
+
+    if (D_80098AF0 < 3) {
+        for (i = 0; i < 3; i++) {
+            if (D_800BBD78[i + 2].state == 0) {
+                goto found;
+            }
+        }
+        return;
+found:
+        D_800BBD78[i + 2].x = x;
+        D_800BBD78[i + 2].y = y;
+        D_800BBD78[i + 2].owner = owner;
+        D_80098AF0++;
+        D_800BBD78[i + 2].state = 3;
+        D_800BBD78[i + 2].kind = kind;
+        D_800BBD78[i + 2].active = 1;
+    }
+}
+
+/* Claims a free slot (entries 2-4) and starts it with an extra parameter. */
+void func_8005D620(s32 owner, s16 x, s16 y, s8 kind, s32 extra)
+{
+    typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D620;
+    extern Slot_8005D620 D_800BBD78[];
+    extern u32 D_80098AF0;
+    typedef struct { s32 extra; u8 pad04[0x20]; } Extra_8005D620;
+    extern Extra_8005D620 D_800BBDD0[];
+    u32 i;
+
+    if (D_80098AF0 < 3) {
+        for (i = 0; i < 3; i++) {
+            if (D_800BBD78[i + 2].state == 0) {
+                goto found;
+            }
+        }
+        return;
+found:
+        D_800BBD78[i + 2].x = x;
+        D_800BBD78[i + 2].y = y;
+        D_80098AF0++;
+        D_800BBD78[i + 2].state = 3;
+        D_800BBD78[i + 2].active = 1;
+        D_800BBD78[i + 2].kind = kind;
+        D_800BBDD0[i].extra = extra;
+        D_800BBD78[i + 2].owner = owner;
+    }
+}
+
+/* Clears the slot (entries 2-4) that belongs to the given owner. */
+void func_8005D6E8(s32 owner)
+{
+    typedef struct { s8 state; u8 pad01[3]; s32 w04; s32 w08; s32 w0C; s32 w10; s32 w14; s32 w18; s32 w1C; s32 owner; } Slot_8005D6E8;
+    extern Slot_8005D6E8 D_800BBD78[];
+    extern u32 D_80098AF0;
+    u32 i;
+    s32 n;
+
+    for (i = 0; i < 3; i++) {
+        n = i + 2;
+        if (D_800BBD78[n].state != 0 && D_800BBD78[n].owner == owner) {
+            goto found;
+        }
+    }
+    return;
+found:
+    D_80098AF0--;
+    ((s32 *)&D_800BBD78[n])[0] = 0;
+    ((s32 *)&D_800BBD78[n])[1] = 0;
+    ((s32 *)&D_800BBD78[n])[2] = 0;
+    ((s32 *)&D_800BBD78[n])[3] = 0;
+    ((s32 *)&D_800BBD78[n])[4] = 0;
+    ((s32 *)&D_800BBD78[n])[5] = 0;
+    ((s32 *)&D_800BBD78[n])[6] = 0;
+    ((s32 *)&D_800BBD78[n])[7] = 0;
+}
+
+/* Empties all three slots and resets the count. */
+void func_8005D7C0(void)
+{
+    typedef struct { s32 w[9]; } Slot_8005D7C0;
+    extern Slot_8005D7C0 D_800BBD78[];
+    extern u32 D_80098AF0;
+    u32 i;
+    s32 n;
+
+    D_80098AF0 = 0;
+    for (i = 0; i < 3; i++) {
+        ((s32 (*)[9])D_800BBD78)[i + 2][0] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][1] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][2] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][3] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][4] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][5] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][6] = 0;
+        ((s32 (*)[9])D_800BBD78)[i + 2][7] = 0;
+    }
+}
+

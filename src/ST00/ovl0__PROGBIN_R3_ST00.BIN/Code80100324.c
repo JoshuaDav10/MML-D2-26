@@ -551,7 +551,107 @@ void func_8010102C(u8 *actor) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801010C4);
+/* Runs the opening movie scene: fades out, starts the movie, waits for its end or a skip, then loads the next area. */
+void func_801010C4(u8 *actor) {
+    extern s16 D_80098A72;
+    extern u8 Player_work[];
+    s32 func_80042238();
+    M2C_UNK func_80017C30();
+    M2C_UNK Sce_flag_off();
+    void func_80042314();
+    extern s16 D_800C3560;
+    extern s16 D_800C3562;
+    extern s16 D_800C3564;
+    extern s16 D_800C356A;
+    extern u8 D_800C356C;
+    extern u8 D_800C356D;
+    extern u8 D_800C356E;
+    extern u8 D_800C356F;
+    extern u8 D_800C3570;
+    extern u8 D_800C3571;
+    void func_8001B33C();
+    void func_8001D494();
+    void func_8001D58C();
+    s32 func_8001D878();
+    s32 func_8001DE84();
+    void func_8001EC0C();
+    void func_8001F070();
+
+    switch (actor[4]) {
+    case 0:
+        if (D_80098A72 == 0) {
+            actor[4]++;
+        }
+        break;
+    case 1:
+        if (((s32 (*)())func_80042238)(Player_work)) {
+            Player_work[0] &= 0xFC;
+            actor[4]++;
+        }
+        break;
+    case 2:
+        func_8001B33C();
+        func_8001D58C(0x20000003);
+        actor[4]++;
+        break;
+    case 3:
+        if (func_8001D878()) {
+            *(s32 *)(actor + 0xC) = 0x37;
+            actor[4]++;
+        }
+        break;
+    case 4:
+        if (--*(s32 *)(actor + 0xC) == 0) {
+            actor[4]++;
+            ((void (*)())func_80017C30)(2);
+        }
+        break;
+    case 5:
+        func_80100EFC(actor);
+        actor[4]++;
+        break;
+    case 6:
+        func_8010102C(actor);
+        func_8001EC0C();
+        func_8001F070();
+        if (D_80098A72 == 0) {
+            if ((actor[9] == 0x13 && *(s32 *)(actor + 0x10) == 0x2C) || func_8001DE84()) {
+                ((void (*)())func_80017C30)(0xA);
+                actor[4]++;
+            }
+        }
+        if (*(u8 *)&D_80122428 != 0) {
+            func_80100614(D_8012242C, D_80122430, D_80122434, *(u8 *)&D_80122438);
+        }
+        break;
+    case 7:
+        func_8010102C(actor);
+        func_8001EC0C();
+        func_8001F070();
+        if (D_80098A72 == 0) {
+            D_800C356C = 2;
+            D_800C356F = 1;
+            D_800C3560 = 0xB06;
+            D_800C3562 = -1;
+            D_800C3564 = -0x12E1;
+            D_800C356E = 0;
+            D_800C356A = 0;
+            D_800C356D = 0;
+            D_800C3571 = 0xFF;
+            D_800C3570 = 2;
+            ((void (*)())Sce_flag_off)(0x604);
+            Player_work[0] |= 1;
+            ((void (*)())func_80042314)(Player_work);
+            actor[0] = 0;
+            func_8001D494(0, 1, 0);
+        }
+        if (*(u8 *)&D_80122428 != 0) {
+            func_80100614(D_8012242C, D_80122430, D_80122434, *(u8 *)&D_80122438);
+        }
+        break;
+    }
+}
+
 /* Fires the cues of the scene at fixed times. */
 void func_80101364(u8 *scene) {
     u8 *target = *(u8 **)(scene + 0x24);
@@ -8124,6 +8224,7 @@ s16 func_8010FDD4(ThrownObject *object) {
 }
 
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
+#undef W4S
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))
 /* Accelerates, clamps the speed and moves the object. */
@@ -9077,7 +9178,99 @@ void func_80111CD0(u8 *actor) {
     actor[8] = 1;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011216C);
+#include "stage_event_slot.h"
+#include "stage_gte_macros.h"
+
+typedef struct { s16 x, y, z, pad; } SVec_8011216C;
+typedef struct { s32 x, y, z, pad; } Vec_8011216C;
+typedef struct { s32 rotation[5]; s32 position[3]; } Matrix_8011216C;
+typedef struct {
+    u8 flags;
+    u8 pad1[2];
+    u8 side;
+    u8 pad4[4];
+    u8 routine;
+    u8 pad9[3];
+    s8 facing;
+    s8 step;
+    u8 padE[0x22];
+    s32 value;
+    u8 pad34[4];
+    SVec_8011216C pos;
+    s32 color;
+    s32 slot;
+} Door_8011216C;
+
+/* Runs the door's routine, then draws the door dim and see-through while the player stands behind it. */
+void func_8011216C(void *arg) {
+    extern u8 D_8011C918[];
+    extern EventSlot D_8015C008[];
+    s32 Sce_flag_test();
+    M2C_UNK RotMatrixY();
+    void ApplyMatrix();
+    Door_8011216C *actor = arg;
+    SVec_8011216C playerScreen;
+    SVec_8011216C besideScreen;
+    SVec_8011216C doorScreen;
+    SVec_8011216C beside;
+    Vec_8011216C offset;
+    Vec_8011216C playerView;
+    Vec_8011216C besideView;
+    Vec_8011216C doorView;
+    Matrix_8011216C turn;
+
+    /* The routine table follows the sixteen glow levels at D_8011C918. */
+    (*(void (**)())&D_8011C918[0x10 + actor->routine * 4])();
+    if (actor->step == 0xA) {
+        actor->flags &= 0xFD;
+        D_8015C008[actor->slot].value = actor->value;
+    }
+    if (Sce_flag_test(0x606) != 0 && actor->step == 0x17) {
+        actor->flags &= 0xFD;
+    }
+    if (Sce_flag_test(0x7B0) == 0) {
+        beside.x = 0x100;
+        beside.y = 0;
+        beside.z = 0;
+        turn.rotation[0] = 0x1000;
+        turn.rotation[1] = 0;
+        turn.rotation[2] = 0x1000;
+        turn.rotation[3] = 0;
+        turn.rotation[4] = 0x1000;
+        ((void (*)(s32, void *))RotMatrixY)(((actor->facing << 10) + 0x800) + (actor->side << 11), &turn);
+        ((void (*)(void *, void *, void *))ApplyMatrix)(&turn, &beside, &offset);
+        beside.x = offset.x += actor->pos.x;
+        beside.y = offset.y += actor->pos.y;
+        beside.z = offset.z += actor->pos.z;
+        gte_SetRotMatrix((Matrix_8011216C *)0x1F800008);
+        gte_SetTransMatrix((Matrix_8011216C *)0x1F800008);
+        gte_ldv0(&D_800B51C4);
+        gte_rt();
+        gte_stlvnl(&playerView);
+        gte_rtps();
+        gte_stsxy(&playerScreen);
+        gte_ldv0(&beside);
+        gte_rt();
+        gte_stlvnl(&besideView);
+        gte_rtps();
+        gte_stsxy(&besideScreen);
+        gte_ldv0(&actor->pos);
+        gte_rt();
+        gte_stlvnl(&doorView);
+        gte_rtps();
+        gte_stsxy(&doorScreen);
+        if (doorView.x != besideView.x &&
+            (doorView.z - besideView.z) * (playerView.x - besideView.x) /
+                        (doorView.x - besideView.x) + besideView.z < playerView.z &&
+            ((playerScreen.x < besideScreen.x && doorScreen.x < playerScreen.x) ||
+             (besideScreen.x < playerScreen.x && playerScreen.x < doorScreen.x))) {
+            actor->color = 0x2404040;
+            return;
+        }
+    }
+    actor->color = 0x808080;
+}
+
 #include "stage_event_slot.h"
 extern EventSlot D_8015C008[];
 s32 func_8003AC24(s32);

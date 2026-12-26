@@ -1,13 +1,397 @@
 #include "common.h"
 
 /* Keep these stage routines in link order. */
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_801004BC);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_80100524);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_801007B4);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_8010089C);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_8010093C);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_80100990);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_80100BF8);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_80100ECC);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_80100F10);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code801004BC", func_80100F54);
+/* Publishes this stage's table addresses in scratch memory. */
+void func_801004BC(void) {
+    extern u8 D_80114350[], D_801144E4[], D_801144E8[], D_80114568[], D_8011458C[], D_801145E0[];
+
+    *(u8 **)0x1F800058 = D_80114350;
+    *(u8 **)0x1F80005C = D_801144E4;
+    *(u8 **)0x1F800060 = D_801144E8;
+    *(u8 **)0x1F800064 = D_80114568;
+    *(u8 **)0x1F800068 = D_8011458C;
+    *(u8 **)0x1F80006C = D_801145E0;
+}
+
+#include "stage_screen_80100524.h"
+
+/* Loads the selected screen: fills the texture slot in scratch memory, uploads it,
+   sets up the player for the room, then sets up the panel and the stage data. */
+void func_80100524(void) {
+    extern TexRect_80100524 D_80164004[];
+    extern s32 D_801146C4[];
+    extern void *D_80114918[];
+    extern void *D_80114B7C[];
+    extern Panel_80100524 D_80114BA0[];
+    extern Part_80100524 D_80114D08[];
+    extern s32 D_80114F08[];
+    extern s8 D_800C1B61, D_800C1B62, D_800C356D;
+    extern u8 D_800C1B89, D_800C1B8A, D_800C1B8B;
+    extern u8 D_800B55FE;
+    extern u8 Player_work[];
+    s32 Sce_flag_test();
+    void func_80022FD4();
+    void func_8002EA50();
+    void func_800371A0();
+    void func_8005DC10();
+    void func_801007B4();
+    s8 *room = &D_800C1B61;
+    s32 i;
+    TexSlot_80100524 *slot = (TexSlot_80100524 *)0x1F800040;
+    u8 *player;
+    u8 width, height, x, y;
+    void *data;
+    u32 buffer = 0x8015C000;
+
+    func_80022FD4(D_801146C4[*room]);
+    i = *room;
+    width = D_80164004[i].w;
+    slot->w = width;
+    height = D_80164004[i].h;
+    slot->h = height;
+    x = D_80164004[i].x;
+    slot->x = x;
+    y = D_80164004[i].y;
+    slot->right = width + x;
+    slot->y = y;
+    slot->bottom = height + y;
+    data = D_80164004[i].data;
+    slot->buffer = buffer;
+    slot->data = data;
+    player = Player_work;
+    if (D_800C1B62 == 0) {
+        switch (i) {
+        case 0:
+        case 2:
+            if (Sce_flag_test(0x1A) == 0) {
+                player[0x44E] = 0;
+            } else {
+                player[0x44E] = 1;
+            }
+            break;
+        case 1:
+            if (Sce_flag_test(0x1A) != 0) {
+                D_800C1B89 = 3;
+                D_800C1B8A = 1;
+                D_800C1B8B = 0;
+                D_800B55FE = 1;
+            } else if (Sce_flag_test(3) == 0) {
+                D_800B55FE = 0;
+                player[0] |= 3;
+            }
+            break;
+        default:
+            player[0x44E] = 0;
+            break;
+        }
+    } else {
+        switch (i) {
+        case 1:
+            D_800C1B89 = 3;
+            D_800C1B8A = 1;
+            D_800C1B8B = 0;
+        case 0:
+        case 2:
+            player[0x44E] = 1;
+            break;
+        default:
+            player[0x44E] = 0;
+            break;
+        }
+    }
+    room = &D_800C1B61;
+    *(void **)0x1F800050 = D_80114B7C[*room];
+    func_8002EA50(D_80114918[*room], D_800C356D);
+    func_800371A0(&D_80114D08[D_80114F08[*room]], &D_80114BA0[*room]);
+    func_8005DC10(0);
+    func_801007B4();
+}
+
+/* Starts the room's script, picking a replacement in room 0 from the story flags. */
+void func_801007B4(void) {
+    typedef struct { u8 b[8]; } Script_801007B4;
+    extern u8 D_801152E4[];
+    extern Script_801007B4 D_801152EC[];
+    extern s32 D_801152E0;
+    extern s32 D_800989FC;
+    extern s8 D_800C1B62;
+    s32 Sce_flag_test();
+    void func_8001DEE4();
+    void func_8001E4C4();
+    void func_80101B2C();
+    u8 *script;
+    s8 *room;
+
+    func_8001DEE4();
+    script = D_801152E4;
+    room = &D_800C1B62;
+    func_8001E4C4(script, &D_801152EC[*room]);
+    if (*room == 0) {
+        if (Sce_flag_test(2) != 0) {
+            func_8001E4C4(script, &D_801152EC[14]);
+        } else if (Sce_flag_test(0xE) != 0) {
+            func_8001E4C4(script, &D_801152EC[13]);
+        } else if (Sce_flag_test(0) != 0) {
+            func_8001E4C4(script, &D_801152EC[12]);
+        }
+    }
+    D_800989FC = 0;
+    if (D_801152E0 == 1) {
+        func_80101B2C();
+    }
+    D_801152E0 = 0;
+}
+
+/* Runs the room's event handler, then the handler for this area and room. */
+void func_8010089C(void) {
+    extern void (*D_80115124[])();
+    extern void (**D_801150E4[])();
+    extern u8 D_800989F8[];
+    extern s8 D_800C1B61, D_800C1B62;
+    s32 Sce_flag_test();
+    void (**row)();
+
+    if (Sce_flag_test(0x1FF) == 0) {
+        D_80115124[D_800C1B61](D_800989F8);
+    }
+    if (Sce_flag_test(0x1FF) != 0) {
+        row = D_801150E4[D_800C1B62];
+        row[D_800C1B61](D_800989F8);
+    }
+}
+
+/* Plays scene 0x11 once, unless flag 2 is already set. */
+void func_8010093C(u8 *event) {
+    s32 Sce_flag_test();
+    void func_80103AB0();
+
+    if (event[4] == 0 && Sce_flag_test(2) == 0) {
+        func_80103AB0(0x11);
+        event[4] = 0xFF;
+    }
+}
+
+/* Room event: plays the scene that fits the story flags, then starts the follow-up scripts once the player is in place. */
+void func_80100990(u8 *event) {
+    typedef struct { s8 x, z; u8 width, depth; } Box_80100990;
+    extern Box_80100990 D_80114F2C;
+    extern u16 D_800B51C4, D_800B51C8;
+    extern s8 D_800C4C4C;
+    s32 Sce_flag_test();
+    void Sce_flag_on();
+    void Sce_flag_off();
+    void func_8001DDE4();
+    void func_80101918();
+    void func_80103AB0();
+
+    switch (event[4]) {
+    case 0:
+        if (Sce_flag_test(0xC) != 0) {
+            func_80103AB0(5);
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(0xE) != 0) {
+            func_80103AB0(4);
+            event[4] = 0xFF;
+            func_80101918(1);
+        } else if (Sce_flag_test(0xD) != 0) {
+            func_80103AB0(3);
+            event[4] = 0xFF;
+            func_80101918(1);
+        } else if (Sce_flag_test(0) != 0) {
+            func_80103AB0(2);
+            event[4] = 0xFF;
+            func_80101918(0);
+        } else if (Sce_flag_test(4) != 0) {
+            func_80103AB0(1);
+            event[4] = 2;
+            func_80101918(0);
+        } else if (Sce_flag_test(3) != 0) {
+            func_80103AB0(0);
+            event[4] = 1;
+            func_80101918(0);
+        } else {
+            func_80103AB0(0);
+            func_8001DDE4(8);
+            D_800C4C4C = 0;
+            event[4] = 1;
+            func_80101918(0);
+        }
+        break;
+    case 1:
+        if (Sce_flag_test(3) != 0) {
+            if (Sce_flag_test(4) != 0) {
+                event[4]++;
+            } else if (Sce_flag_test(0x605) == 0) {
+                u32 x = ((s16)D_800B51C4 >> 9) - D_80114F2C.x;
+                u32 z = ((s16)D_800B51C8 >> 9) - D_80114F2C.z;
+
+                if (x < D_80114F2C.width && z < D_80114F2C.depth) {
+                    func_8001DDE4(8);
+                    D_800C4C4C = 1;
+                    Sce_flag_on(0x605);
+                }
+            }
+        }
+        break;
+    case 2:
+        if (Sce_flag_test(0) == 0) {
+            if (Sce_flag_test(0x604) != 0) {
+                Sce_flag_off(0x604);
+                func_8001DDE4(8);
+                D_800C4C4C = 2;
+            }
+        } else {
+            event[4]++;
+        }
+        break;
+    }
+}
+
+/* Room event: plays the scene that fits the story flags, then runs the hand-over to the next script step by step. */
+void func_80100BF8(u8 *event) {
+    extern s8 D_800C4C4C;
+    extern u8 *D_800C4C6C;
+    extern u8 D_80116754[];
+    s32 Sce_flag_test();
+    void Sce_flag_on();
+    void Sce_flag_off();
+    void MojiTaskExec2();
+    void func_8001DDE4();
+    void *func_8001EAE8();
+    void func_80031824();
+    void func_80103AB0();
+    void func_80103BA0();
+    void func_80103CC4();
+    u8 *object;
+
+    switch (event[4]) {
+    case 0:
+        if (Sce_flag_test(6) != 0) {
+            func_80103AB0(0x10);
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(0x17) != 0) {
+            func_80103AB0(0xC);
+            event[4] = 2;
+        } else if (Sce_flag_test(1) != 0 && Sce_flag_test(2) != 0) {
+            event[4] = 2;
+            func_8001DDE4(8);
+            D_800C4C4C = 3;
+        } else if (Sce_flag_test(0x1A) != 0) {
+            func_80103AB0(0xA);
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(0xC) != 0) {
+            func_80103AB0(9);
+            if (Sce_flag_test(0x22) != 0 && Sce_flag_test(0x45) == 0) {
+                func_80103CC4(0);
+                object = func_8001EAE8(D_80116754);
+                object[6] &= 0xDF;
+            }
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(0xE) != 0) {
+            func_80103AB0(8);
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(0xD) != 0) {
+            func_80103AB0(7);
+            Sce_flag_on(0x60A);
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(4) != 0) {
+            func_80103AB0(6);
+            Sce_flag_on(0x60A);
+            event[4] = 0xFF;
+        } else {
+            func_80103AB0(6);
+            Sce_flag_on(0x60A);
+            event[4] = 0xFF;
+        }
+        break;
+    case 2:
+        if (Sce_flag_test(6) != 0) {
+            event[4] = 0xFF;
+        } else if (Sce_flag_test(0x604) != 0) {
+            Sce_flag_off(0x604);
+            func_8001DDE4(8);
+            D_800C4C4C = 4;
+        }
+        break;
+    case 3:
+        if (Sce_flag_test(0x1A) != 0) {
+            MojiTaskExec2(0, 0x67);
+            func_80103BA0(0);
+            func_80103AB0(0xA);
+            event[4] = 0xFF;
+        }
+        break;
+    case 4:
+        object = D_800C4C6C;
+        func_8001DDE4(0x60);
+        D_800C4C6C = object;
+        event[4] = 5;
+        break;
+    case 5:
+        if (Sce_flag_test(0x45) != 0) {
+            if (*(s8 *)D_800C4C6C != 0) {
+                func_80031824(D_800C4C6C);
+            }
+            func_8001DDE4(0x61);
+            Sce_flag_on(0x46);
+            event[4] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        break;
+    }
+}
+
+/* Plays scene 0x16 once and latches the event as fired. */
+void func_80100ECC(u8 *event) {
+    void func_80103AB0();
+
+    if (event[4] == 0) {
+        func_80103AB0(0x16);
+        event[4] = 0xFF;
+    }
+}
+
+/* Plays scene 0x12 once and latches the event as fired. */
+void func_80100F10(u8 *event) {
+    void func_80103AB0();
+
+    if (event[4] == 0) {
+        func_80103AB0(0x12);
+        event[4] = 0xFF;
+    }
+}
+
+/* Starts the event, then plays scene 0x1C once the player walks into the trigger box. */
+void func_80100F54(u8 *event) {
+    typedef struct { s8 x, z; u8 width, depth; } Box_80100F54;
+    extern Box_80100F54 D_80114F30;
+    extern u16 D_800B51C4, D_800B51C8;
+    s32 Sce_flag_test();
+    void Sce_flag_on();
+    void func_8001DDE4();
+    void func_80103AB0();
+
+    switch (event[4]) {
+    case 0:
+        func_80103AB0(0x14);
+        event[4] = 1;
+    case 1:
+        if (Sce_flag_test(0x2C) != 0 && Sce_flag_test(0x2D) == 0 &&
+            Sce_flag_test(0x26) == 0 && Sce_flag_test(0x2E) == 0) {
+            u32 x = ((s16)D_800B51C4 >> 8) - D_80114F30.x;
+            u32 z = ((s16)D_800B51C8 >> 8) - D_80114F30.z;
+
+            if (x < D_80114F30.width && z < D_80114F30.depth) {
+                func_8001DDE4(0x1C);
+                Sce_flag_on(0x2E);
+            }
+        } else {
+            event[4] = 0xFF;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+

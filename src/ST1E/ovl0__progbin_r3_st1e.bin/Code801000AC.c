@@ -1635,7 +1635,31 @@ void func_80102E4C(u8 *effect) {
     effect[8]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102ED8);
+/* Sets the effect's matrix to a small uniform scale and draws it. */
+void func_80102ED8(u8 *effect) {
+    typedef struct { s32 m[8]; } Matrix_80102ED8;
+    typedef struct { s32 x, y, z, pad; } Vec_80102ED8;
+    void ScaleMatrix();
+    void func_8002CA10();
+    Vec_80102ED8 scale;
+    Matrix_80102ED8 *matrix;
+
+    if (effect[8] == 0) {
+        func_80102E4C(effect);
+    }
+    matrix = (Matrix_80102ED8 *)(effect + 0x18);
+    matrix->m[0] = 0x1000;
+    matrix->m[1] = 0;
+    matrix->m[2] = 0x1000;
+    matrix->m[3] = 0;
+    matrix->m[4] = 0x1000;
+    matrix->m[5] = 0;
+    matrix->m[6] = 0;
+    matrix->m[7] = 0;
+    scale.x = scale.y = scale.z = 0x200;
+    ScaleMatrix(matrix, &scale);
+    func_8002CA10(effect + 0x38, 0x32, 0x2AB, 0);
+}
 
 void func_80102F68(u8 *work) {
     D_801058DC[work[0x8]](work);
@@ -1656,9 +1680,133 @@ void func_80102FA4(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x2E) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102FD8);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801031D8);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010320C);
+/* Scrolls the text lines up one step and advances to the next line every 18 steps. */
+void func_80102FD8(u8 *work) {
+    typedef struct { u8 left, middle, right, hold; } Line_80102FD8;
+    typedef struct { s32 time; s16 line, wait; } Scroll_80102FD8;
+    extern Line_80102FD8 D_8010563C[];
+    void func_8010320C();
+    Scroll_80102FD8 *scroll = (Scroll_80102FD8 *)(work + 0x28);
+    s16 y = 0x102 - scroll->time % 18;
+    s16 line = scroll->line;
+    s16 gap = scroll->wait;
+
+    while (line >= 0) {
+        if (y < -0x11) {
+            break;
+        }
+        y -= gap * 0x12;
+        func_8010320C(0, D_8010563C[line].left, y);
+        func_8010320C(1, D_8010563C[line].middle, y);
+        func_8010320C(2, D_8010563C[line].right, y);
+        gap = D_8010563C[line - 1].hold;
+        line--;
+        y -= 0x12;
+    }
+    if (++scroll->time % 18 == 0) {
+        if (D_8010563C[scroll->line].hold == 0) {
+            scroll->line++;
+            scroll->wait = 0;
+        } else if (++scroll->wait == D_8010563C[scroll->line].hold + 1) {
+            scroll->line++;
+            scroll->wait = 0;
+        }
+    }
+    if (scroll->line >= 0xA5) {
+        work[8] = 2;
+    }
+}
+
+/* Counts one more in the scene counter and removes this work. */
+void func_801031D8(u8 *work) {
+    extern u8 D_800C4C4D;
+    void func_80031988();
+    u8 *count = &D_800C4C4D;
+
+    (*count)++;
+    func_80031988(work);
+}
+
+/* Queues one textured quad of the scrolling text in the given column at height y. */
+void func_8010320C(u8 column, u8 glyph, s16 y) {
+    typedef struct { u8 u, v, u2, tpage; } Glyph_8010320C;
+    typedef struct { unsigned addr : 24; unsigned len : 8; } Tag_8010320C;
+    typedef struct {
+        u32 tag, color;
+        s16 x0, y0;
+        u8 u0, v0;
+        u16 clut;
+        s16 x1, y1;
+        u8 u1, v1;
+        u16 tpage;
+        s16 x2, y2;
+        u8 u2, v2;
+        u16 pad1;
+        s16 x3, y3;
+        u8 u3, v3;
+        u16 pad2;
+    } Quad_8010320C;
+    extern Glyph_8010320C D_80105330[];
+    extern u8 *D_80098934;
+    Quad_8010320C *quad;
+    Tag_8010320C *head;
+    u8 u, v, u2;
+
+    if (glyph != 0) {
+        u = D_80105330[glyph].u;
+        v = D_80105330[glyph].v;
+        u2 = D_80105330[glyph].u2;
+        quad = (*(Quad_8010320C **)0x1F800070)++;
+        quad->tag = 0x09000000;
+        quad->color = 0x2C808080;
+        quad->clut = 0x7C00;
+        quad->tpage = D_80105330[glyph].tpage;
+        quad->v0 = v;
+        quad->v1 = v;
+        quad->u0 = u;
+        quad->u1 = u2;
+        quad->u2 = u;
+        quad->v2 = v + 0xF;
+        quad->u3 = u2;
+        quad->v3 = v + 0xF;
+        switch (column) {
+        case 0:
+            quad->x0 = 0x90 - (u2 - u);
+            quad->y0 = y;
+            quad->x1 = 0x90;
+            quad->y1 = y;
+            quad->x2 = 0x90 - (u2 - u);
+            quad->y2 = y + 0x10;
+            quad->x3 = 0x90;
+            quad->y3 = y + 0x10;
+            break;
+        case 1:
+            quad->x0 = 0x20;
+            quad->y0 = y;
+            quad->x1 = 0x11F;
+            quad->y1 = y;
+            quad->x2 = 0x20;
+            quad->y2 = y + 0x10;
+            quad->x3 = 0x11F;
+            quad->y3 = y + 0x10;
+            break;
+        case 2:
+        default:
+            quad->x0 = 0xB0;
+            quad->y0 = y;
+            quad->x1 = 0x12F;
+            quad->y1 = y;
+            quad->x2 = 0xB0;
+            quad->y2 = y + 0x10;
+            quad->x3 = 0x12F;
+            quad->y3 = y + 0x10;
+            break;
+        }
+        head = (Tag_8010320C *)(D_80098934 + 0x78);
+        ((Tag_8010320C *)quad)->addr = head->addr;
+        head->addr = (u32)quad;
+    }
+}
 
 void func_80103378(u8 *work) {
     D_80105BB0[work[0x8]](work);

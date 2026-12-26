@@ -3373,7 +3373,40 @@ void func_80106C30(void *arg0) {
     M2C_FIELD(state, u8 *, 0x66) = (u8) (temp_v0 - 1);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80106D00);
+/* Destroys the second walker type. Leaves a blast at its body point. The
+ * first variant then becomes a piece of wreckage thrown from that point;
+ * the others go to routine 2.
+ * The test of actor after the throw does nothing. It only keeps actor in use past the call, as
+ * the original must have, so that the lines before it read through the saved register. */
+void func_80106D00(u8 *actor) {
+    u8 *blast = func_80031618();
+
+    if (blast != NULL) {
+        blast[0] = 5;
+        blast[2] = 0x80;
+        blast[3] = 0x40;
+        *(ActorVector *)(blast + 0x38) = *(ActorVector *)(actor + 0x190);
+        func_80047148(actor, actor + 0x180, blast);
+    }
+    if (actor[3] == 0) {
+        actor[0] = 1;
+        actor[2] = 0;
+        actor[3] = 1;
+        actor[4] = 1;
+        *(s32 *)(actor + 0x8) = 0;
+        *(s32 *)(actor + 0xC) = 0;
+        *(ActorVector *)(actor + 0x14) = *(ActorVector *)(actor + 0x190);
+        *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x190) << 16;
+        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x192) << 16;
+        *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x194) << 16;
+        func_8002FEA4(actor, -0x300, -0x400, 0);
+        if (actor != NULL) {
+            blast = NULL;
+        }
+    } else {
+        actor[8] = 2;
+    }
+}
 
 s32 func_80030D30(void *, void *, s32, s32, s32);
 void func_80106FCC(void *arg, s16 wanted, s16 current);

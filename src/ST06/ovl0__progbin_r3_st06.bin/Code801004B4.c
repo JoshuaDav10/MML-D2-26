@@ -601,7 +601,202 @@ void func_8010130C(u8 *work) {
     func_8001F070();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80101470);
+#include "stage_talk_event_80101470.h"
+
+/* Event scene: two people talk to the player in turn, message by message. Can be skipped until its last part. */
+void func_80101470(u8 *work) {
+#define event ((TalkEvent_80101470 *)work)
+#define MESSAGE_SHOWN (*(s32 *)Moji_flag & 0x8000000)
+#define PLAYER_FLAGS (((UpdateActor *)&Player_work)->flags)
+    extern s8 D_800C1B11;
+    extern u8 D_80122754[];
+    extern s32 D_80122898;
+    extern s32 D_8012289C;
+    extern s32 D_801228A0;
+    extern s16 D_80098A72;
+    extern s8 D_800A395C;
+    extern s8 D_800B55F8;
+    M2C_UNK func_80017C30(M2C_UNK);
+    M2C_UNK func_8001D494(M2C_UNK, M2C_UNK, M2C_UNK);
+    s32 func_8001DE84();
+    M2C_UNK func_8001F1DC();
+    void func_80031824(void *actor);
+    M2C_UNK func_8003697C();
+    M2C_UNK func_80039820();
+    M2C_UNK func_80042314(struct PL_WORK2 *);
+    M2C_UNK func_80053AA4(M2C_UNK);
+
+    switch (event->step) {
+    case 0:
+        event->script->run(event);
+        if (D_800C1B11 == 2 && event->left->routine != 0 && event->right->routine != 0) {
+            func_8001F1DC();
+            D_800BC7F0 = (void *)D_80122894;
+            event->script = (SceneStep_80101470 *)D_80122754;
+            event->step++;
+        }
+        break;
+    case 1:
+        event->script->run(event);
+        if (event->script->opcode == 0xFF) {
+            event->step++;
+        }
+        break;
+    case 2:
+        MojiTaskExec2(0, 0xC);
+        event->speaker = 1;
+        event->step++;
+        break;
+    case 3:
+        if (!MESSAGE_SHOWN) {
+            func_8001F1DC();
+            D_800BC7F0 = (void *)D_80122898;
+            event->script = (SceneStep_80101470 *)D_80122754;
+            event->step++;
+        }
+        break;
+    case 4:
+        PLAYER_FLAGS &= 0xFD;
+        event->script->run(event);
+        if (event->script->opcode == 0xFF) {
+            event->step++;
+        }
+        break;
+    case 5:
+        MojiTaskExec2(0, 0xD);
+        event->speaker = 2;
+        event->step++;
+        break;
+    case 6:
+        if (!MESSAGE_SHOWN) {
+            func_8001F1DC();
+            D_800BC7F0 = (void *)D_8012289C;
+            event->script = (SceneStep_80101470 *)D_80122754;
+            event->step++;
+        }
+        break;
+    case 7:
+        PLAYER_FLAGS |= 2;
+        event->script->run(event);
+        if (event->script->opcode == 0xFF) {
+            event->step++;
+        }
+        break;
+    case 8:
+        MojiTaskExec2(0, 0xE);
+        event->speaker = 1;
+        event->step++;
+        break;
+    case 9:
+        if (!MESSAGE_SHOWN) {
+            event->step++;
+        }
+        break;
+    case 10:
+        MojiTaskExec2(0, 0xF);
+        event->speaker = 2;
+        event->step++;
+        break;
+    case 11:
+        if (!MESSAGE_SHOWN) {
+            event->step++;
+        }
+        break;
+    case 12:
+        MojiTaskExec2(0, 0x10);
+        event->speaker = 1;
+        event->step++;
+        break;
+    case 13:
+        if (!MESSAGE_SHOWN) {
+            func_8001F1DC();
+            D_800BC7F0 = (void *)D_801228A0;
+            event->script = (SceneStep_80101470 *)D_80122754;
+            event->step++;
+        }
+        break;
+    case 14:
+        event->script->run(event);
+        if (event->script->opcode == 0xFF) {
+            event->step++;
+        }
+        break;
+    case 15:
+        MojiTaskExec2(0, 0x11);
+        event->speaker = 2;
+        event->step++;
+        break;
+    case 16:
+        if (!MESSAGE_SHOWN) {
+            D_800B55F8 = 0;
+            func_8001F1DC();
+            D_800BC7F0 = (void *)D_80122894;
+            event->script = (SceneStep_80101470 *)D_80122754;
+            event->step++;
+        }
+        break;
+    case 17:
+        event->script->run(event);
+        if (event->script->opcode == 0xFF) {
+            event->step++;
+        }
+        break;
+    case 18:
+        MojiTaskExec2(0, 0x12);
+        event->speaker = 1;
+        event->step++;
+        break;
+    case 19:
+        event->flags |= 0x80;
+        if (!MESSAGE_SHOWN) {
+            event->step = 21;
+        }
+        break;
+    case 20:
+        if (D_80098A72 == 0) {
+            func_80017C30(1);
+            event->step++;
+        }
+        break;
+    case 21:
+        if (D_80098A72 == 0) {
+            event->step++;
+        }
+        break;
+    case 22:
+        ((void (*)(void *))func_80042314)(&Player_work);
+        func_8003697C();
+        D_800A395C = 1;
+        func_80039820();
+        func_80031824(event->left);
+        func_80031824(event->right);
+        func_801010E4(&D_8012271C);
+        event->active = 0;
+        break;
+    }
+    if (*(s32 *)Moji_flag & 0x200000) {
+        if (event->speaker == 1) {
+            event->left->action = 8;
+            event->left->prevAction = 0xFF;
+        } else if (event->speaker == 2) {
+            event->right->action = 8;
+            event->right->prevAction = 0xFF;
+        }
+    }
+    if (func_8001DE84() && !(event->flags & 0x80)) {
+        func_80017C30(9);
+        if (MESSAGE_SHOWN) {
+            func_80053AA4(0);
+            func_8001D494(0, 1, 0);
+        }
+        event->step = 20;
+        event->flags |= 0x81;
+    }
+#undef event
+#undef MESSAGE_SHOWN
+#undef PLAYER_FLAGS
+}
+
 M2C_UNK func_8001EC0C();
 M2C_UNK func_8001F070();
 
@@ -1530,7 +1725,99 @@ void func_8010338C(void *arg0) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_801033F8);
 RODATA_FILE(03);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80103438);
+typedef struct {
+    u8 active;
+    u8 pad01[3];
+    u8 step;
+    u8 pad05[3];
+    u8 cue;
+    u8 pad09;
+    u8 flags;
+    u8 pad0B;
+    s32 timer;
+} Scene_80103438;
+
+/* Runs a talk scene that may be skipped and then sends the player to another area. */
+void func_80103438(void *arg) {
+    extern u8 D_80123908[];
+    void func_8005D7C0();
+    void func_801033F8();
+    M2C_UNK func_8001E3F0(s16);
+    Scene_80103438 *scene = arg;
+    u8 *player = (u8 *)&Player_work;
+
+    switch (scene->step) {
+    case 0:
+        func_8010338C(scene);
+        scene->step++;
+        break;
+    case 1:
+        if (func_80042238((struct PL_WORK2 *)player)) {
+            ((u8 *)&Player_work)[8] = 3;
+            ((u8 *)&Player_work)[9] = 0;
+            player[0x448] = 0;
+            func_8001EAE8((M2C_UNK *)D_80123908);
+            func_8001EAE8((M2C_UNK *)(D_80123908 + 0x28));
+            func_8001D58C(0x2000000B);
+            scene->step++;
+        }
+        break;
+    case 2:
+        if (func_8001D878()) {
+            scene->flags |= 1;
+            func_8005D7C0();
+            scene->timer = 0;
+            scene->step++;
+        }
+        break;
+    case 3:
+        if (++scene->timer == 0x20) {
+            scene->step++;
+            ((u8 *)&Player_work)[0] ^= 2;
+            func_8001EAE8((M2C_UNK *)(D_80123908 + 0x14));
+        }
+        break;
+    case 4:
+        if (scene->cue == 0xFF) {
+            scene->step++;
+        } else if (func_8001DE84() && scene->flags == 1 && D_80098A72 == 0 && D_80098788 == 0) {
+            func_80017C30(10);
+            scene->step++;
+        } else {
+            func_801033F8(scene);
+            func_8001EC0C();
+            func_8001F070();
+        }
+        break;
+    case 5:
+        if (D_80098A72 == 0 && D_80098788 == 0) {
+            D_800A395C = 1;
+            func_80039820();
+            scene->step++;
+            if (Sce_flag_test(0x629) == 0) {
+                func_8001E3F0(0x12);
+            }
+        }
+        break;
+    case 6:
+        if (!(*(s32 *)Moji_flag & 0x08000000)) {
+            func_8001D494(0, 1, 0);
+            ((u8 *)&Player_work)[9]++;
+            func_80039820();
+            Obj_work_flag_change(0x56, 0x80);
+            D_800C356C = -1;
+            D_800C356E = 6;
+            D_800C356F = 5;
+            D_800C356D = 0;
+            D_800C3571 = 0xFF;
+            D_800C3570 = 2;
+            ((u8 *)&Player_work)[0] &= 0xFC;
+            ((u8 *)&Player_work)[0x76] = 0;
+            scene->active = 0;
+        }
+        break;
+    }
+}
 
 void func_80103710(u8 *work) {
     D_801239E8[work[0x4]](work);
@@ -2332,6 +2619,7 @@ void func_80105070(u8 *work) {
     }
 }
 
+#undef W4OBJ
 #define W4OBJ (*(u8 **)(work + 0x24))
 /* Speaks a line on one frame, then places the camera and object for the next shot. */
 void func_801050EC(u8 *work) {
@@ -3116,7 +3404,343 @@ void func_80106AAC(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80106B98);
+typedef struct {
+    s16 x, y, z, pad;
+} Vec_80106B98;
+
+typedef struct {
+    s32 x, y, z, pad;
+} Fixed_80106B98;
+
+/* An actor posed by the scene. */
+typedef struct {
+    u8 active, pad1, kind, variant, param;
+    u8 pad5[0xD - 5];
+    u8 request, motion;
+    u8 padF[0x14 - 0xF];
+    Vec_80106B98 pos;
+    Fixed_80106B98 fixed;
+    u8 pad2C[0x44 - 0x2C];
+    s16 speed;
+    u8 pad46[0x54 - 0x46];
+    Vec_80106B98 rot;
+} Actor_80106B98;
+
+/* The scene task. */
+typedef struct {
+    u8 pad0[4];
+    u8 phase, step;
+    u8 pad6[0x10 - 6];
+    s32 timer;
+    u8 pad14[0x24 - 0x14];
+    Actor_80106B98 *partner;
+    Actor_80106B98 *parts[2];
+} Scene_80106B98;
+
+/* The player, with the camera's place behind the common actor part. */
+typedef struct {
+    u8 pad0[8];
+    u8 routine, step;
+    u8 padA[0x14 - 0xA];
+    Vec_80106B98 pos;
+    u8 pad1C[0xBD - 0x1C];
+    u8 control;
+    u8 padBE[0x428 - 0xBE];
+    Fixed_80106B98 eyeFixed;
+    Vec_80106B98 eye;
+    Vec_80106B98 eyeRot;
+    u8 zoom;
+} Player_80106B98;
+
+typedef struct {
+    u8 pad0[0x10];
+    Fixed_80106B98 pos;
+    u8 pad20[0x40 - 0x20];
+    Fixed_80106B98 look;
+} Camera_80106B98;
+
+typedef struct {
+    s8 mode;
+} Fade_80106B98;
+
+/* Runs the scene where the partner meets two people: talk, camera moves and turns, one step at a time. */
+void func_80106B98(Scene_80106B98 *work) {
+    extern u8 D_800BC730[];
+    void func_80039FFC();
+    s32 func_80031198();
+    u8 *func_80031518();
+    double func_80069630(s32);
+    double func_80069038(double, long long);
+    s32 func_80069530(double);
+    Player_80106B98 *player = (Player_80106B98 *)&Player_work;
+    Camera_80106B98 *camera = (Camera_80106B98 *)D_800BC730;
+    Actor_80106B98 *actor = work->partner;
+    Fixed_80106B98 target;
+    s32 i;
+
+    switch (work->step) {
+    case 0:
+        MojiTaskExec2(0, 0x15);
+        work->step++;
+        break;
+    case 1:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            target.x = actor->pos.x;
+            target.y = actor->pos.y - 0x80;
+            target.z = actor->pos.z - 0x102;
+            func_80039FFC(&target, 0, 0, 0);
+            D_8012BA00 = 1;
+            work->step++;
+        }
+        break;
+    case 2:
+        if (func_8003A13C() == 0) {
+            actor->motion = 8;
+            actor->request = 1;
+            MojiTaskExec2(0, 0x16);
+            work->step++;
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            func_80106A44(0x200, -0x300, 0x9E1, 0);
+            work->step++;
+        }
+        break;
+    case 4:
+        if (((Fade_80106B98 *)&D_800C356C)->mode == 2) {
+            ((Fade_80106B98 *)&D_800C356C)->mode++;
+            func_80039E50();
+            D_8012BA00 = 0;
+            work->step++;
+        }
+        break;
+    case 5:
+        if (D_800C356C == 0) {
+            actor = (Actor_80106B98 *)func_80031418();
+            if (actor != NULL) {
+                actor->active = 1;
+                actor->kind = 5;
+                actor->variant = 0;
+                actor->param = 5;
+                actor->motion = 0;
+                actor->pos.x = 0x2C2;
+                actor->pos.y = -0x301;
+                actor->pos.z = 0x7D0;
+                actor->rot.y = 0x800;
+                actor->fixed.x = actor->pos.x << 16;
+                actor->fixed.y = actor->pos.y << 16;
+                actor->fixed.z = actor->pos.z << 16;
+                work->partner = actor;
+            }
+            func_8001E6C0(0, 0, 0);
+            camera->pos.x = actor->pos.x << 16;
+            camera->pos.y = (actor->pos.y - 0x84) << 16;
+            camera->pos.z = (actor->pos.z + 0x120) << 16;
+            camera->look.x = 0x8000000;
+            camera->look.y = 0;
+            camera->look.z = 0xFFE00000;
+            work->step++;
+        }
+        break;
+    case 6:
+        if (D_80098A72 == 0) {
+            actor->motion = 8;
+            actor->request = 1;
+            MojiTaskExec2(0, 0x6C);
+            work->step++;
+        }
+        break;
+    case 7:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            camera->pos.x = 0x9300000;
+            camera->pos.y = 0xF8EB0000;
+            camera->pos.z = 0x6DB0000;
+            camera->look.x = 0x6100000;
+            camera->look.y = 0x1540000;
+            camera->look.z = 0xFFE00000;
+            for (i = 0; i < 2; i++) {
+                Actor_80106B98 *part = (Actor_80106B98 *)func_80031518();
+                if (part != NULL) {
+                    part->active = 1;
+                    part->kind = 0x29;
+                    part->pos.x = i * 0x35C + 0x1DDF;
+                    part->pos.y = -0x301;
+                    part->pos.z = -0x3E8;
+                    part->rot.y = 0x400;
+                    part->speed = 0x500;
+                    part->fixed.x = part->pos.x << 16;
+                    part->fixed.y = part->pos.y << 16;
+                    part->fixed.z = part->pos.z << 16;
+                    work->parts[i] = part;
+                }
+            }
+            actor->motion = 0;
+            actor->request = 1;
+            Sound_call(0x18E, 1, 0);
+            work->step++;
+        }
+        break;
+    case 8:
+        if (work->parts[0]->pos.x < 0xBB8) {
+            camera->pos.x = 0x2FA0000;
+            camera->pos.y = 0xFC720000;
+            camera->pos.z = 0x8C60000;
+            camera->look.x = 0x8D00000;
+            camera->look.y = 0x340000;
+            camera->look.z = 0xFFE00000;
+            player->routine = 3;
+            player->step = 1;
+            player->control |= 0x10;
+            player->eye.x = actor->pos.x - 0x64;
+            player->eye.y = player->pos.y;
+            player->eye.z = actor->pos.z + 0x64;
+            player->eyeFixed.x = player->eye.x << 16;
+            player->eyeFixed.y = player->eye.y << 16;
+            player->eyeFixed.z = player->eye.z << 16;
+            player->eyeRot.x = 0;
+            player->eyeRot.y = func_80031198(&player->eye, &actor->pos);
+            player->eyeRot.z = 0;
+            player->zoom = 0x30;
+            Sound_call(0x18F, 1, 0);
+            work->partner->rot.y = 0;
+            work->step++;
+        }
+        break;
+    case 9: {
+        Vec_80106B98 *from = &actor->pos;
+        Vec_80106B98 *to = &work->parts[0]->pos;
+        s16 turn;
+
+        func_80031BEC(from, to, actor->rot.y, 0x40);
+        if (actor->rot.y < 0x200) {
+            turn = func_80031BEC(from, to, actor->rot.y, 0x40);
+            if (turn > 0) {
+                actor->rot.y += turn;
+            }
+        } else {
+            MojiTaskExec2(0, 0x6D);
+            work->step++;
+        }
+        break;
+    }
+    case 10:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            work->timer = 0x10;
+            work->step++;
+        }
+        break;
+    case 11: {
+        s16 turn;
+        double value;
+        long long factor;
+
+        if (work->timer != 0) {
+            work->timer--;
+            /* The camera moves 13.4375, -12.25 and 49.1875 units a frame (16.16 fixed point).
+             * The original was probably plain double arithmetic, which calls these three
+             * soft-float helpers. Our compiler writes double constants wrongly, so each
+             * amount is given as the bits of the double. The tests of actor do nothing:
+             * i is not read again. They only split the block, so that the constant is
+             * loaded ahead of the other argument as in the original. */
+            value = func_80069630(camera->pos.x);
+            factor = 0x412AE00000000000LL;
+            if (actor != NULL) {
+                i = 0;
+            }
+            camera->pos.x = func_80069530(func_80069038(value, factor));
+            value = func_80069630(camera->pos.z);
+            factor = 0xC128800000000000LL;
+            if (actor != NULL) {
+                i = 0;
+            }
+            camera->pos.z = func_80069530(func_80069038(value, factor));
+            value = func_80069630(camera->look.x);
+            factor = 0x4148980000000000LL;
+            if (actor != NULL) {
+                i = 0;
+            }
+            camera->look.x = func_80069530(func_80069038(value, factor));
+            camera->look.y += 0x20000;
+        }
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x40);
+        actor->rot.y += turn;
+        if (work->timer == 0 && turn == 0) {
+            MojiTaskExec2(0, 0x6E);
+            player->zoom = 0x32;
+            work->step++;
+        }
+        break;
+    }
+    case 12:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            MojiTaskExec2(0, 0x6F);
+            actor->motion = 8;
+            actor->request = 1;
+            work->step++;
+        }
+        break;
+    case 13:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            MojiTaskExec2(0, 0x70);
+            player->zoom = 0x32;
+            work->step++;
+        }
+        break;
+    case 14:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            MojiTaskExec2(0, 0x71);
+            actor->motion = 8;
+            actor->request = 1;
+            work->step++;
+        }
+        break;
+    case 15:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            MojiTaskExec2(0, 0x72);
+            player->zoom = 0x32;
+            work->step++;
+        }
+        break;
+    case 16:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            player->zoom = 0xD;
+            work->timer = 0x10;
+            work->step++;
+        }
+        break;
+    case 17:
+        if (work->timer != 0) {
+            work->timer--;
+            player->eyeRot.y += 0x80;
+        } else {
+            player->zoom = 1;
+            work->timer = 0x1E;
+            work->step++;
+        }
+        break;
+    case 18:
+        if (work->timer != 0) {
+            work->timer--;
+            player->control |= 0x10;
+            player->eye.x -= 0x14;
+            player->eye.z += 0x14;
+            player->eyeFixed.x = player->eye.x << 16;
+            player->eyeFixed.z = player->eye.z << 16;
+        } else {
+            work->step = 0;
+            work->phase++;
+        }
+        break;
+    }
+    if (func_8001DE84() != 0 && D_800C356C == 0 && D_80098A72 == 0 && work->phase == 1) {
+        func_80053AA4(0);
+        func_8001D494(0, 1, 0);
+        work->step = 0;
+        work->phase++;
+    }
+}
+
 #include "stage_state_107418.h"
 M2C_UNK func_80039E50();
 

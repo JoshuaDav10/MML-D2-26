@@ -1,4 +1,21 @@
 #include "common.h"
 
 /* Keep these stage routines in link order. */
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code8012C2EC", func_8012C2EC);
+/* Sets up the first free effect object as type 0, then closes this work. */
+void func_8012C2EC(u8 *work) {
+    u8 *func_800317AC();
+    void Close_EVE_WORK();
+    s32 i;
+    u8 *slot;
+
+    for (i = 0x1F; i >= 0; i--) {
+        slot = func_800317AC(i);
+        if (slot != 0) {
+            slot[0] = 1;
+            slot[2] = 0;
+            break;
+        }
+    }
+    Close_EVE_WORK(work);
+}
+

@@ -13,7 +13,178 @@ extern void (*D_80125198[])(u8 *);
 extern void (*D_801251A4[])(u8 *);
 extern void (*D_801251CC[])(u8 *);
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010D2E8);
+typedef struct {
+    u8 running;
+    u8 pad1[9 - 1];
+    u8 step;
+    u8 padA[0x1C - 0xA];
+    s32 clock;
+} Scene_8010D2E8;
+
+typedef struct {
+    u8 flags;
+    u8 pad1[0x14 - 1];
+    ActorVector pos;
+} Player_8010D2E8;
+
+/* Runs the conversation scene: the actor turns to the player, shows each message in turn and waits for it to close. */
+void func_8010D2E8(void *arg) {
+    extern Scene_8010D2E8 Scene_work;
+    void func_8001F158();
+    void func_8010D7E8(UpdateActor *);
+    UpdateActor *actor = arg;
+    Scene_8010D2E8 *scene = &Scene_work;
+    Player_8010D2E8 *player = (Player_8010D2E8 *)&Player_work;
+    s16 turn;
+
+    if (scene->running == 0) {
+        actor->routine = 27;
+    }
+    switch (actor->routine) {
+    case 0:
+        func_8010D7E8(actor);
+        actor->routine++;
+        break;
+    case 1:
+        if (scene->step == 2) {
+            player->flags &= 0xFD;
+            actor->routine++;
+        }
+        break;
+    case 2:
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            MojiTaskExec2(0, 0x2A);
+            func_800322A8(actor, 8, 0);
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    case 3:
+    case 5:
+    case 9:
+    case 16:
+    case 18:
+    case 20:
+    case 22:
+    case 24:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            actor->routine++;
+        }
+        break;
+    case 4:
+        MojiTaskExec2(0, 0x2B);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 6:
+        MojiTaskExec2(0, 0x2C);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 7:
+    case 13:
+    case 26:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            func_8001F158();
+            player->flags |= 2;
+            actor->routine++;
+        }
+        break;
+    case 8:
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            MojiTaskExec2(0, 0x2D);
+            func_800322A8(actor, 8, 0);
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    case 10:
+        MojiTaskExec2(0, 0x2E);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 11:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            if (scene->clock >= 0x103) {
+                actor->routine++;
+                func_8001F158();
+                player->flags |= 2;
+            } else if (scene->clock < 0x100) {
+                scene->clock = 0x100;
+            }
+        }
+        break;
+    case 12:
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            player->flags &= 0xFD;
+            MojiTaskExec2(0, 0x2F);
+            func_800322A8(actor, 8, 0);
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    case 14:
+        if (scene->step == 6) {
+            actor->routine++;
+        }
+        break;
+    case 15:
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            MojiTaskExec2(0, 0x32);
+            player->flags &= 0xFD;
+            func_800322A8(actor, 8, 0);
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    case 17:
+        MojiTaskExec2(0, 0x59);
+        actor->routine++;
+        break;
+    case 19:
+        MojiTaskExec2(0, 0x33);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 21:
+        MojiTaskExec2(0, 0x34);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 23:
+        MojiTaskExec2(0, 0x35);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 25:
+        MojiTaskExec2(0, 0x36);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 27:
+        actor->kind = 0x14;
+        ((u8 *)actor)[4] = 2;
+        ((u8 *)actor)[3] = 0x80;
+        *(s32 *)&((u8 *)actor)[0xC] = 0;
+        *(s32 *)&((u8 *)actor)[8] = 0;
+        break;
+    }
+}
 
 void func_8010D7E8(UpdateActor *);
 s32 func_8010D8A4(UpdateActor *);
