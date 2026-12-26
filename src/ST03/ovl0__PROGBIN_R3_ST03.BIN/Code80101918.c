@@ -1375,7 +1375,26 @@ void func_80103BA0(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103CC4);
+/* Runs the start routine of slot n when its bit is set in the waiting mask, then clears that bit. */
+void func_80103CC4(n) s8 n; {
+    u8 *entry;
+
+    if (D_8011536C & (0x80000000U >> n)) {
+        entry = D_8011CB30[n];
+        switch (((s32 (*)(u8))func_8002FE74)(entry[1])) {
+        case 0x20:
+            entry[8] = 2;
+            (*(void (****)())0x1F800058)[entry[2]][entry[4]](entry);
+            break;
+        case 0x60:
+            entry[8] = 2;
+            (*(void (***)())0x1F800060)[entry[2]](entry);
+            break;
+        }
+        D_8011536C &= ~(0x80000000U >> n);
+    }
+}
+
 u8 *func_80031418(void);
 s32 func_80042238(M2C_UNK *);
 extern u8 D_800B526D;
@@ -1416,7 +1435,137 @@ void func_80103DC4(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103EBC);
+extern u8 D_800BC730[];
+void func_80053AA4(s32);
+
+/* Runs the short scene: talks, walks the actor and the player into place, sets the camera, talks again, then moves on to the next stage of the event. */
+void func_80103EBC(void *arg) {
+    typedef struct {
+        u8 pad0[0xD];
+        u8 action;
+        u8 phase;
+        u8 padF[9];
+        s16 z;
+        u8 pad1A[0xA];
+        s32 fixedZ;
+        u8 pad28[0x1C];
+        s16 speed;
+    } Prop_80103EBC;
+    typedef struct {
+        u8 pad0[4];
+        u8 stage;
+        u8 step;
+        u8 pad6[0x1E];
+        Prop_80103EBC *prop;
+    } Event_80103EBC;
+    typedef struct {
+        u8 pad0[8];
+        u8 mode;
+        u8 step;
+        u8 padA[0x4C];
+        s16 angle;
+        u8 pad58[0x65];
+        u8 flagsBD;
+        u8 padBE[0x6A];
+        u16 left;
+        u16 right;
+        u8 pad12C[0x2FC];
+        s32 fixed[3];
+        u8 pad434[4];
+        s16 pos[4];
+        s16 rot[3];
+        u8 pad446[2];
+        u8 timer;
+    } Player_80103EBC;
+    typedef struct {
+        u8 pad0[0x10];
+        s32 eye[3];
+        u8 pad1C[0x24];
+        s32 target[3];
+    } Camera_80103EBC;
+    Event_80103EBC *event = arg;
+    Camera_80103EBC *camera = (Camera_80103EBC *)&D_800BC730;
+    Player_80103EBC *player = (Player_80103EBC *)&Player_work;
+
+    switch (event->step) {
+    case 0:
+        ((void (*)(s32, s32))MojiTaskExec2)(0, 0x6D);
+        event->step++;
+        break;
+    case 1:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            event->prop->speed = 0x320;
+            event->prop->action = 1;
+            event->prop->phase = 2;
+            if (player->angle < 0x800) {
+                *(u16 *)&D_800C0F96 = player->right;
+            } else {
+                *(u16 *)&D_800C0F96 = player->left;
+            }
+            event->step++;
+        }
+        break;
+    case 2:
+        if (event->prop->z < 0x4588) {
+            event->prop->speed = 0;
+        }
+        if (*(u16 *)&D_800C0F96 & player->left) {
+            if (player->angle <= 0x800) {
+                *(u16 *)&D_800C0F96 = 0;
+            }
+        } else {
+            if (player->angle >= 0x800) {
+                *(u16 *)&D_800C0F96 = 0;
+            }
+        }
+        if (*(u16 *)&D_800C0F96 == 0 && event->prop->speed == 0) {
+            event->prop->action = 1;
+            event->prop->phase = 0;
+            event->step++;
+        }
+        break;
+    case 3:
+        player->mode = 3;
+        player->step = 1;
+        player->pos[0] = 0x1884;
+        player->pos[1] = -1;
+        player->pos[2] = 0x407E;
+        player->rot[0] = 0;
+        player->rot[1] = 0x800;
+        player->rot[2] = 0;
+        player->timer = 0x30;
+        player->flagsBD |= 0x10;
+        player->fixed[0] = player->pos[0] << 16;
+        player->fixed[1] = player->pos[1] << 16;
+        player->fixed[2] = player->pos[2] << 16;
+        event->prop->action = 1;
+        event->prop->phase = 8;
+        event->prop->z = 0x413C;
+        event->prop->fixedZ = 0x413C0000;
+        ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+        camera->eye[0] = 0x19A10000;
+        camera->eye[1] = 0xFF740000;
+        camera->eye[2] = 0x41B20000;
+        camera->target[0] = 0xA8E0000;
+        camera->target[1] = 0x400000;
+        camera->target[2] = 0;
+        ((void (*)(s32, s32))MojiTaskExec2)(0, 0x68);
+        event->step++;
+    case 4:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            event->step = 0;
+            event->stage++;
+        }
+        break;
+    }
+    if (((s32 (*)(void))func_8001DE84)() && event->stage == 1) {
+        ((void (*)(s32))func_80053AA4)(0);
+        *(u8 *)&D_8011CA88 = 1;
+        event->step = 0;
+        event->stage++;
+    }
+}
+
 M2C_UNK func_80039820();
 M2C_UNK func_80042314(M2C_UNK *);
 extern s8 D_800A395C;
@@ -1636,7 +1785,63 @@ void func_8010489C(u8 *work) {
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_801048D8);
 RODATA_FILE(01);
 RODATA_WORDS(D_80100108, "0xFFFF1637, 0x00004E3A");
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_801048E0);
+extern u8 Scene_work[];
+
+typedef struct {
+    s16 x, y, z, pad;
+} Spot_801048E0;
+
+/* Player's part in a stage scene: stand at a fixed spot, turn to a point in the room, wait, then walk off. */
+void func_801048E0(void *arg) {
+    extern Spot_801048E0 D_80100108;
+    u8 *actor = arg;
+    u8 *scene = (u8 *)&Scene_work;
+
+    switch (*(s8 *)(actor + 0xD)) {
+    case 0:
+        *(s16 *)(actor + 0x438) = 0x174B;
+        *(s16 *)(actor + 0x43A) = -1;
+        *(s16 *)(actor + 0x43C) = 0x4DA0;
+        *(s16 *)(actor + 0x440) = 0;
+        *(s16 *)(actor + 0x442) = 0x524;
+        *(s16 *)(actor + 0x444) = 0;
+        *(s32 *)(actor + 0x428) = *(s16 *)(actor + 0x438) << 16;
+        *(s32 *)(actor + 0x42C) = *(s16 *)(actor + 0x43A) << 16;
+        *(s32 *)(actor + 0x430) = *(s16 *)(actor + 0x43C) << 16;
+        actor[0xD]++;
+    case 1:
+        actor[0x448] = 0x30;
+        *(s32 *)(actor + 0x184) = 0;
+        actor[0xD]++;
+        break;
+    case 2:
+        if (scene[9] == 3) {
+            actor[0xD]++;
+        }
+        break;
+    case 3: {
+        Spot_801048E0 spot = D_80100108;
+        s16 turn = ((s32 (*)(void *, void *, s16, s16))func_80031BEC)(actor + 0x14, &spot, *(s16 *)(actor + 0x56), 0x40);
+
+        *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + turn) & 0xFFF;
+        if (turn == 0) {
+            actor[0x448] = 0xC;
+            actor[0xE] = 0xA;
+            actor[0xD]++;
+        }
+        break;
+    }
+    case 4:
+        if (--*(s8 *)(actor + 0xE) == 0) {
+            actor[0xD]++;
+        }
+        break;
+    case 5:
+        ((void (*)(void *, s32, s32, s32))func_8002FF34)(actor, 0x50, 0, 0);
+        break;
+    }
+}
+
 M2C_UNK func_80030150(void *, void *);
 extern s32 (*D_80116790[])();
 

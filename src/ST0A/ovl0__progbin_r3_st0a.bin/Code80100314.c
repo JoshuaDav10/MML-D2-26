@@ -693,7 +693,106 @@ void func_801015D4(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_8010162C);
+extern s8 D_8011B604;
+s32 func_80101A78(s32 mode);
+s32 func_80101BB4(s32 mode);
+extern u8 D_8011551C[];
+
+typedef struct {
+    u8 pad0[0x16];
+    s16 y;
+    u8 pad18[0x20 - 0x18];
+    s32 fixedY;
+    u8 pad24[0x3A - 0x24];
+    s16 height;
+} LiftPart_8010162C;
+
+typedef struct {
+    u8 pad0[6];
+    u8 step;
+    u8 pad7[0x10 - 7];
+    s32 timer;
+    u8 pad14[0x24 - 0x14];
+    LiftPart_8010162C *top, *middle, *bottom, *x30, *camera;
+} LiftScene_8010162C;
+
+/* Moves the lift scene through its steps and keeps its parts at the current lift height. */
+void func_8010162C(LiftScene_8010162C *scene) {
+    if (scene->timer == 0) {
+        func_8001EAE8(D_8011551C);
+        func_8001EAE8(D_8011551C - 0x3C);
+        func_8001EAE8(D_8011551C - 0x28);
+        scene->step = 0;
+    }
+    switch (scene->step) {
+    case 0:
+        if (scene->timer == 0x14) {
+            D_8011B604 = 0;
+            scene->step++;
+        }
+        break;
+    case 1:
+        if (func_80101BB4(0) != 0) {
+            scene->step++;
+        }
+        break;
+    case 2:
+        func_80101BB4(1);
+        if (func_80101A78(0) != 0) {
+            scene->step++;
+        }
+        {
+            LiftPart_8010162C *part;
+            s32 y = (u16)D_8011B5FC - 0x54;
+
+            part = scene->middle;
+            part->y = y;
+            part->fixedY = y << 16;
+            part = scene->bottom;
+            part->y = y;
+            part->fixedY = y << 16;
+        }
+        break;
+    case 3:
+        func_80101BB4(1);
+        if (scene->timer == 0xB4) {
+            scene->step++;
+        }
+        break;
+    case 4:
+        func_80101BB4(1);
+        if (scene->timer == 0x208) {
+            scene->step++;
+        }
+        break;
+    case 5:
+        func_80101BB4(1);
+        if (func_80101A78(1) != 0) {
+            scene->step++;
+        }
+        {
+            LiftPart_8010162C *part;
+            s32 y = (u16)D_8011B5FC;
+
+            part = scene->top;
+            part->y = y;
+            part->fixedY = y << 16;
+            y -= 0x34;
+            part = scene->middle;
+            part->y = y;
+            part->fixedY = y << 16;
+            part = scene->bottom;
+            part->y = y;
+            part->fixedY = y << 16;
+        }
+        break;
+    default:
+        func_80101BB4(1);
+        break;
+    }
+    scene->camera->height = D_8011B5FC;
+}
+
 /* Releases the event's objects when its timer runs out and lowers two models. */
 extern void func_80031A4C(s32);
 extern u8 D_80115508[];
@@ -1553,7 +1652,85 @@ void func_80103098(u8 *actor, u8 *partner, s16 *work) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80103168);
+typedef struct { s16 timer; s16 fire; } Phase_80103168;
+
+/* Runs the ten steps of a two-shot lunge: turn while advancing, slide, wait for each animation, repeat. */
+void func_80103168(void *arg, void *unused, Phase_80103168 *phase) {
+#define actor ((UpdateActor *)arg)
+    switch (actor->step) {
+    case 0:
+        actor->action = 2;
+        phase->timer = 0;
+        actor->step++;
+    case 1:
+        if (phase->timer < 6) {
+            actor->rot.y += 0x20;
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        func_8002FEA4(actor, 0x80, 0, 0);
+        break;
+    case 2:
+        actor->action = 7;
+        phase->timer = 0;
+        actor->step++;
+    case 3:
+        if (phase->timer < 8) {
+            func_8002FEA4(actor, 0x30, 0x40, 0);
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 4:
+        actor->action = 8;
+        actor->pos.y = -0x34;
+        actor->fixed.y = -0x34 << 16;
+        if (actor->seqCode == -1) {
+            actor->step++;
+        }
+        break;
+    case 5:
+        actor->action = 2;
+        phase->timer = 0;
+        actor->step++;
+    case 6:
+        if (phase->timer < 0x14) {
+            func_8002FEA4(actor, 0x80, 0, 0);
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 7:
+        actor->action = 7;
+        phase->timer = 0;
+        actor->step++;
+    case 8:
+        if (phase->timer == 5) {
+            phase->fire = 1;
+        }
+        if (phase->timer < 0xD) {
+            func_8002FEA4(actor, 0x30, 0x40, 0);
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 9:
+        actor->action = 8;
+        actor->pos.y = -1;
+        actor->fixed.y = -1 << 16;
+        if (actor->seqCode == -1) {
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    }
+#undef actor
+}
+
 /* Plays two short movement phases, then signals the partner. */
 void func_80103384(u8 *actor, u8 *partner, s16 *timer) {
     switch (actor[9]) {
@@ -1641,7 +1818,117 @@ void func_80103530(void *arg0, void *arg1, s16 *arg2) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80103630);
+typedef struct {
+    u8 pad00[9];
+    u8 step;
+    u8 pad0A[0xC];
+    s16 y;
+    u8 pad18[8];
+    s32 fixedY;
+    u8 pad24[0x32];
+    u16 angle;
+    u8 pad58[0x4C];
+    u8 frame;
+    u8 padA5[2];
+    s8 hold;
+    u8 padA8[4];
+    u8 action;
+    u8 padAD[0x63];
+    u8 speed;
+} Actor_80103630;
+
+typedef struct {
+    s16 timer;
+    s16 count;
+} Work_80103630;
+
+/* Walks the actor through a fixed routine: step back, turn, climb down, walk off and turn again. */
+void func_80103630(void *arg, s32 unused, void *arg2) {
+    Actor_80103630 *actor = arg;
+    Work_80103630 *work = arg2;
+
+    switch (actor->step) {
+    case 0:
+        work->timer = 0;
+        actor->action = 1;
+        actor->step++;
+    case 1:
+        if (work->timer < 0xF) {
+            func_8002FEA4(actor, -0x30, 0, -0x30);
+            work->timer++;
+        } else {
+            work->timer = 0;
+            actor->step++;
+        }
+        break;
+    case 2:
+        if (work->timer < 0xC) {
+            actor->angle -= 0x80;
+            work->timer++;
+        } else {
+            work->timer = 0;
+            actor->speed = 6;
+            actor->step++;
+        }
+        break;
+    case 3:
+        if (work->timer < 4) {
+            func_8002FEA4(actor, 0x40, 0, 0);
+            work->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 4:
+        work->timer = 0;
+        actor->action = 0x15;
+        actor->step++;
+        break;
+    case 5:
+        if (actor->frame == 0x12) {
+            work->count = 0;
+        }
+        if (actor->frame >= 0xA && actor->frame <= 0x1A) {
+            func_8002FEA4(actor, 0x30, -0x30, 0);
+        } else if (actor->frame == 0x1B) {
+            actor->y = -0x34;
+            actor->fixedY = -0x34 << 16;
+        }
+        if (actor->hold == -1) {
+            actor->step++;
+        }
+        break;
+    case 6:
+        work->timer = 0;
+        actor->action = 1;
+        actor->step++;
+    case 7:
+        if (work->timer < 0x20) {
+            actor->angle -= 0x20;
+            func_8002FEA4(actor, 0x38, 0, 0);
+            work->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 8:
+        work->timer = 0;
+        actor->action = 1;
+        actor->step++;
+    case 9:
+        if (work->timer < 4) {
+            actor->angle -= 0x100;
+            work->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 10:
+        actor->action = 0x16;
+        break;
+    }
+}
+
 /* Runs the actor's routine handler, then spawns an effect when the flag is set. */
 extern void (*D_80115960[])(UpdateActor *);
 void func_8010387C(UpdateActor *actor, s32 unused, s16 *flags) {
@@ -1692,9 +1979,217 @@ void func_801038EC(u8 *actor, u8 *control, u8 *state) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80103A3C);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80103C58);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80103E24);
+typedef struct { s16 timer; s16 fire; } Phase_80103A3C;
+
+/* Runs the ten steps of the other lunge: advance, slide, wait, advance while turning, slide and fire. */
+void func_80103A3C(void *arg, void *unused, Phase_80103A3C *phase) {
+#define actor ((UpdateActor *)arg)
+    switch (actor->step) {
+    case 0:
+        phase->timer = 0;
+        actor->action = 9;
+        actor->step++;
+    case 1: {
+        s16 timer = phase->timer;
+
+        if (timer < 0xC) {
+            phase->timer = timer + 1;
+        } else {
+            actor->step++;
+        }
+        func_8002FEA4(actor, 0x80, 0, 0);
+        break;
+    }
+    case 2:
+        actor->action = 7;
+        phase->timer = 0;
+        actor->step++;
+    case 3:
+        if (phase->timer < 8) {
+            func_8002FEA4(actor, 0x30, 0x40, 0);
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 4:
+        actor->action = 8;
+        actor->pos.y = -0x34;
+        actor->fixed.y = -0x34 << 16;
+        if (actor->seqCode == -1) {
+            actor->step++;
+        }
+        break;
+    case 5:
+        actor->action = 9;
+        phase->timer = 0;
+        actor->step++;
+    case 6:
+        if (phase->timer < 0x18) {
+            actor->rot.y += 8;
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        func_8002FEA4(actor, 0x80, 0, 0);
+        break;
+    case 7:
+        actor->action = 7;
+        phase->timer = 0;
+        actor->step++;
+    case 8:
+        if (phase->timer == 5) {
+            phase->fire = 1;
+        }
+        if (phase->timer < 0xD) {
+            func_8002FEA4(actor, 0x30, 0x40, 0);
+            phase->timer++;
+        } else {
+            actor->step++;
+        }
+        break;
+    case 9:
+        actor->action = 8;
+        actor->pos.y = -1;
+        actor->fixed.y = -1 << 16;
+        if (actor->seqCode == -1) {
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    }
+#undef actor
+}
+
+/* Plays the turn-and-pose sequence one step at a time, then moves on to the next routine. */
+void func_80103C58(u8 *actor, s32 unused, s16 *timer) {
+    switch (actor[9]) {
+    case 0:
+        actor[0xAC] = 9;
+        *timer = 0;
+        actor[9]++;
+        /* fallthrough */
+    case 1:
+        if (*timer < 4) {
+            *(s16 *)(actor + 0x56) += 8;
+            (*timer)++;
+        } else {
+            actor[9]++;
+        }
+        func_8002FEA4(actor, 0x80, 0, 0);
+        break;
+    case 2:
+        actor[0xAC] = 5;
+        *timer = 0;
+        actor[9]++;
+        break;
+    case 3:
+        if (*(s8 *)(actor + 0xA7) != -1) {
+            func_8002FEA4(actor, 0x40, 0, 0);
+        } else {
+            actor[9]++;
+        }
+        break;
+    case 4:
+        if (*timer < 0x32) {
+            (*timer)++;
+        } else {
+            actor[9]++;
+        }
+        break;
+    case 5:
+        actor[0xAC] = 0x23;
+        actor[0x110] = 8;
+        *timer = 0;
+        actor[9]++;
+        break;
+    case 6:
+        if (*(s8 *)(actor + 0xA7) == -1) {
+            actor[9]++;
+        }
+        break;
+    case 7:
+        actor[0xAC] = 0x14;
+        *timer = 0;
+        actor[9]++;
+        /* fallthrough */
+    case 8:
+        if (*timer < 0x10) {
+            *(s16 *)(actor + 0x56) += 0x72;
+            (*timer)++;
+        } else {
+            *timer = 0;
+            actor[9]++;
+        }
+        break;
+    case 9:
+        if (*timer < 0x2E) {
+            (*timer)++;
+        } else {
+            actor[9] = 0;
+            actor[8]++;
+        }
+        func_8002FEA4(actor, 0x30, 0, 0);
+        break;
+    }
+}
+
+typedef struct {
+    s16 timer, x2;
+} LandingWork_80103E24;
+
+/* Plays the actor's jump and landing steps, moving it forward and turning it round. */
+void func_80103E24(UpdateActor *actor, s32 unused, LandingWork_80103E24 *work) {
+    switch (actor->step) {
+    case 0:
+        work->timer = 0;
+        actor->action = 0x15;
+        actor->step++;
+        break;
+    case 1:
+        if (actor->seq0 == 0x12) {
+            work->x2 = 0;
+        }
+        if (actor->seq0 >= 0xA && actor->seq0 <= 0x1A) {
+            func_8002FEA4(actor, 0x30, -0x30, 0);
+        } else if (actor->seq0 == 0x1B) {
+            actor->pos.y = -0x34;
+            actor->fixed.y = -0x34 << 16;
+        }
+        if (actor->seqCode == -1) {
+            actor->step++;
+        }
+        break;
+    case 2:
+        actor->action = 0x14;
+        work->timer = 0;
+        actor->step++;
+    case 3:
+        if (work->timer < 0x10) {
+            work->timer++;
+        } else {
+            work->timer = 0;
+            actor->step++;
+        }
+        actor->rot.y -= 0x38;
+        func_8002FEA4(actor, 0x10, 0, 0);
+        break;
+    case 4:
+        if (work->timer < 0xA) {
+            work->timer++;
+        } else {
+            work->timer = 0;
+            actor->step++;
+        }
+        func_8002FEA4(actor, 0x40, 0, 0);
+        break;
+    case 5:
+        actor->rot.y = 0xC00;
+        actor->action = 0x17;
+        break;
+    }
+}
+
 extern s32 (*D_80115970[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1743,7 +2238,71 @@ void func_80104030(u8 *actor) {
     func_80104154(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80104154);
+s32 func_8003648C();
+extern void (*D_8011597C[])();
+
+typedef struct {
+    /* 0x00 */ u16 flags;
+    /* 0x02 */ s16 seed;
+    /* 0x04 */ u8 pad04[6];
+    /* 0x0A */ s16 wait;
+    /* 0x0C */ ActorVector shadow;
+    /* 0x14 */ s32 shadowWork;
+} Work_80104154;
+
+/* Updates the actor: notes whether it touches anything, runs its step, plays its animation and draws its shadow. */
+void func_80104154(u8 *arg0) {
+    s32 func_8010490C(u8 *actor);
+    UpdateActor *actor = (UpdateActor *)arg0;
+    Work_80104154 *work;
+
+    actor->prevAction = actor->action;
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    actor->x15E = 0x4210;
+    ((Work_80104154 *)((u8 *)actor + 0x328))->seed = rand();
+    work = (Work_80104154 *)((u8 *)actor + 0x328);
+    if (func_8003648C((u8 *)actor + 0x34C, actor) != 0) {
+        work->flags |= 0x10;
+    } else {
+        work->flags &= 0xFFEF;
+    }
+    if (work->flags & 4) {
+        func_8010490C((u8 *)actor);
+    }
+    D_8011597C[actor->step](actor);
+    if (work->flags & 1) {
+        switch (actor->step) {
+        case 0:
+            actor->step = 0;
+            break;
+        case 1:
+        case 2:
+            func_80031824(actor);
+            break;
+        }
+        *(s16 *)((u8 *)actor + 0xA) = 0;
+        work->flags &= 0xFFFE;
+    }
+    if (work->wait != 0) {
+        work->wait--;
+    }
+    if (actor->prevAction != actor->action) {
+        func_800322A8(actor, actor->action, 0);
+    } else {
+        func_80032488(actor);
+    }
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0x30, 0x200, 0);
+    }
+    if ((actor->flags & 1) && (work->flags & 2)) {
+        work->shadow = actor->pos;
+        work->shadow.y -= 0x28;
+        func_800341BC(&work->shadow, 0x28, 0, 0x8000, actor->x1, &work->shadowWork, 0x4000000, 0x800000, 0);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801043B8);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801043D8);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801043F8);
@@ -2753,7 +3312,17 @@ s32 func_80107240(u8 kind) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801072E0);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801072F0);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_801072F0(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
+
 extern u8 D_80115E74[];
 /* Pick a height or size value for this actor kind. */
 s32 func_80107330(void *arg, s32 mode) {
@@ -3066,7 +3635,60 @@ void func_801082BC(FlyingActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80108334);
+u8 *func_80031418(void);
+
+#include "stage_trail_work.h"
+
+/* Start a trail effect with the given number of rows, or return NULL. */
+void *func_80108334(arg, count, data)
+    void *arg;
+    u8 count;
+    s32 data;
+{
+    u8 *owner = arg;
+    u8 *effect;
+    TrailWork *trail;
+    u8 i;
+    u8 j;
+
+    effect = (u8 *)((void *(*)(void))func_80031418)();
+    if (effect == NULL) {
+        return NULL;
+    }
+    if (count == 0 || count > 6) {
+        ((void (*)(void *))func_80031824)(effect);
+        return NULL;
+    }
+    trail = (TrailWork *)(effect + 0x88);
+    effect[0] = 1;
+    effect[2] = 0x12;
+    effect[3] = 2;
+    effect[4] = 0;
+    *(s32 *)(effect + 0xC) = 0;
+    *(s32 *)(effect + 0x10) = 0;
+    effect[0x88] = 3;
+    effect[6] |= 0x20;
+    effect[0x89] = 0x3F;
+    trail->owner = owner[1];
+    effect[0x8B] = count;
+    effect[0x93] = 0;
+    *(s32 *)(effect + 0x98) = 0x2E808080;
+    *(s32 *)(effect + 0x94) = 0;
+    for (i = 0; i < count; i++) {
+        trail->length[i] = 7;
+        for (j = 0; j < 8; j++) {
+            TrailPoint *point = &trail->row[i].point[j];
+
+            point->data = data;
+            point->a = 0;
+            point->b = 0;
+            point->c = 0;
+        }
+        data += 8;
+    }
+    return effect;
+}
+
 #include "stage_trail_work.h"
 u8 *func_80031418(void);
 /* Spawn a trail effect of the given style. */

@@ -84,7 +84,74 @@ void func_8010055C(void) {
     D_800B5320 = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801005CC);
+extern u8 D_800B55FE;
+s32 func_80022FD4();
+s32 func_8002EA50();
+s32 func_800371A0();
+s32 func_8005DC10();
+extern s8 D_800C1B61;
+extern u8 D_800C356D;
+void func_80100780(void);
+
+typedef struct { u8 x, y, w, h; u32 *data; } TexRect_801005CC;
+typedef struct {
+    u8 x, y, right, bottom;
+    s16 w, h;
+    void *data;
+    u32 buffer;
+    void *table;
+} TexSlot_801005CC;
+typedef struct { u8 b[0x28]; } Panel_801005CC;
+typedef struct { u8 b[8]; } Part_801005CC;
+#define SLOT_801005CC ((TexSlot_801005CC *)0x1F800040)
+
+/* Loads the selected screen: fills the texture slot in scratch memory from the
+   screen's rectangle, uploads it, then sets up its panel and the stage data. */
+void func_801005CC(void) {
+    extern s32 D_80116820[];
+    extern void *D_80116970[];
+    extern void *D_80116A88[];
+    extern Panel_801005CC D_80116A98[];
+    extern Part_801005CC D_80116B38[];
+    extern s32 D_80116B90[];
+    extern TexRect_801005CC D_80164004[];
+    s8 *room = &D_800C1B61;
+    s32 area = *room;
+    TexRect_801005CC *rect = (TexRect_801005CC *)0x80164004 + area;
+    s8 *current;
+    u8 *player;
+    void *data;
+
+    ((void (*)(s32))func_80022FD4)(D_80116820[area]);
+    SLOT_801005CC->w = D_80164004[area].w;
+    SLOT_801005CC->h = D_80164004[area].h;
+    SLOT_801005CC->x = rect->x;
+    SLOT_801005CC->y = D_80164004[area].y;
+    SLOT_801005CC->right = SLOT_801005CC->w + SLOT_801005CC->x;
+    SLOT_801005CC->bottom = SLOT_801005CC->h + SLOT_801005CC->y;
+    data = D_80164004[area].data;
+    SLOT_801005CC->buffer = 0x8015C000;
+    SLOT_801005CC->data = data;
+    player = (u8 *)&Player_work;
+    switch (*room) {
+    case 0:
+        D_800B55FE = 1;
+        break;
+    case 3:
+        Sce_flag_on(0x31D);
+    default:
+        player[0x44E] = 0;
+        break;
+    }
+    current = &D_800C1B61;
+    *(void **)0x1F800050 = D_80116A88[*current];
+    ((void (*)(void *, s32))func_8002EA50)(D_80116970[*current], *(s8 *)&D_800C356D);
+    ((void (*)(void *, void *))func_800371A0)(&D_80116B38[D_80116B90[*current]], &D_80116A98[*current]);
+    ((void (*)(s32))func_8005DC10)(0);
+    func_80100780();
+}
+#undef SLOT_801005CC
+
 void func_8001DEE4(void);
 void func_8001E4C4(void *, void *);
 extern u8 D_801171D0[];
@@ -106,7 +173,39 @@ void func_801007CC(void) {
     D_80116C20[D_800C1B62][D_800C1B61](&D_800989F8);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80100820);
+extern u8 D_800B526D;
+extern s16 D_80098A72;
+s32 Sce_flag_test(M2C_UNK);
+M2C_UNK func_8001D854(M2C_UNK);
+s32 func_80017C30();
+M2C_UNK func_8001DDE4(M2C_UNK);
+
+/* Waits for flag 0x52, holds the player and fades out, then starts scene 0x42 once the fade is over. */
+void func_80100820(u8 *work) {
+    u8 *flags;
+
+    switch (work[4]) {
+    case 0:
+        if (Sce_flag_test(0x52)) {
+            flags = &D_800B526D;
+            *flags |= 0x40;
+            work[4]++;
+        }
+        break;
+    case 1:
+        func_8001D854(0x10);
+        func_80017C30(0xD);
+        work[4]++;
+        break;
+    case 2:
+        if (D_80098A72 == 0) {
+            func_8001DDE4(0x42);
+            work[4]++;
+        }
+        break;
+    }
+}
+
 s32 Sce_flag_test(M2C_UNK);
 M2C_UNK func_8001DDE4(M2C_UNK);
 
@@ -164,7 +263,53 @@ void func_80100AD0(EVE_WORK *evp) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80100B2C);
+/* Waits for flag 0x34, fades out, and after flag 0x52 loads the next screen and fades back in. */
+void func_80100B2C(void *arg) {
+    extern s16 D_80098A72;
+    extern u8 D_80098788;
+    extern u8 D_800B526D;
+    void MojiTaskKill(void);
+    void func_8001E068();
+    void func_8001E460();
+    u8 *work = arg;
+
+    switch (work[4]) {
+    case 0:
+        if (Sce_flag_test(0x52)) {
+            work[4] = 0xFF;
+        } else if (Sce_flag_test(0x34)) {
+            func_8001E068();
+            func_8001E460(0, 1, 0);
+            work[4]++;
+        }
+        break;
+    case 1:
+        if (Sce_flag_test(0x52)) {
+            u8 *flags = &D_800B526D;
+
+            *flags |= 0x40;
+            work[4]++;
+        }
+        break;
+    case 2:
+        func_8001D854(0x10);
+        func_80017C30(0xD);
+        MojiTaskKill();
+        work[4]++;
+        break;
+    case 3:
+        if (D_80098A72 == 0 && D_80098788 == 0) {
+            func_8001DDE4(0x42);
+            func_8001E460(0, 0, 0);
+            work[4]++;
+        }
+        break;
+    case 4:
+        work[4] = 0xFF;
+        break;
+    }
+}
+
 s32 Sce_flag_test(M2C_UNK);
 M2C_UNK func_8001DDE4(M2C_UNK);
 
@@ -177,7 +322,24 @@ void func_80100C6C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80100CD0);
+extern SCE_TBL D_801171C0;
+
+/* Starts one of two scene scripts, chosen by flag 0x52, once. */
+void func_80100CD0(u8 *work) {
+    SCE_TBL *script;
+    s32 seen;
+
+    if (work[4] == 0) {
+        seen = Sce_flag_test(0x52);
+        script = &D_801171B8;
+        if (seen != 0) {
+            script = &D_801171C0;
+        }
+        func_8001DF10(script);
+        work[4] = 0xFF;
+    }
+}
+
 s32 Sce_flag_test(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1152,7 +1314,17 @@ s32 func_8010369C(u8 kind) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010373C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010374C);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_8010374C(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
+
 extern u8 D_80117718[];
 /* Pick a height or size value for this actor kind. */
 s32 func_8010378C(void *arg, s32 mode) {
@@ -1170,8 +1342,96 @@ s32 func_8010378C(void *arg, s32 mode) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801037DC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80103884);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801039B8);
+#include "stage_colors_80103884.h"
+/* Saves the old transform, tints the five parts (normal or flash) and runs the current routine. */
+void func_80103884(UpdateActor *actor) {
+    extern void (*D_801179D8[])();
+#define self ((u8 *)actor)
+    s8 i;
+
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    *(s16 *)(self + 0x15E) = 0;
+    *(s16 *)(self + 0x346) = rand();
+    if (*(s8 *)(self + 0xE) == 0) {
+        i = 0;
+        do {
+            ((Parts_80103884 *)actor)->part[i].color = 0x4210;
+            i++;
+        } while (i < 5);
+    } else {
+        i = 0;
+        do {
+            ((Parts_80103884 *)actor)->part[i].color = 0x7FFF;
+            i++;
+        } while (i < 5);
+    }
+    D_801179D8[self[8]](actor);
+    self[0xE] = 0;
+#undef self
+}
+
+/* Initialises the enemy: hit box, size taken from the stage table, and its work area. */
+void func_801039B8(void *arg0) {
+    extern u8 *D_80098844;
+    extern u8 D_801179CC[];
+    void func_80036478();
+    typedef struct {
+        u8 flags, pad1[7], routine, pad9[0x4B]; s16 x54, pad56, x58, pad5A[5]; s32 x64; u8 pad68[8]; s32 x70; u8 pad74[4]; u8 *x78;
+        u8 pad7C[0x30]; u8 xAC, padAD[0xAB]; s32 x158, x15C; u8 pad160[0x168]; s32 x2C8, x2CC; u8 pad2D0[0x5C];
+        s16 x32C, x32E, x330, x332;
+    } Actor_801039B8;
+    typedef struct { u8 pad0[6]; u16 color; } Part_801039B8;
+    typedef struct { u8 pad0[0x180]; Part_801039B8 part[5]; } Parts_801039B8;
+    typedef struct { s32 handle, pad4; } Slot_801039B8;
+    typedef struct { u8 pad0[0x20]; Slot_801039B8 slot[3]; } Slots_801039B8;
+    u8 *actor = arg0;
+    Actor_801039B8 *a = arg0;
+    u8 *work;
+    u8 i;
+
+    *(s16 *)(actor + 0x54) = 0;
+    *(s16 *)(actor + 0x58) = 0;
+    actor[0] |= 0x42;
+    func_8002F9C4((s32)actor, 0);
+    *(s32 *)(actor + 0x158) = 0x02000200;
+    *(s32 *)(actor + 0x15C) = 0x200;
+    *(s32 *)(actor + 0x64) = 0;
+    *(s32 *)(actor + 0x70) = 0;
+    *(s32 *)(actor + 0x74) = 0;
+    func_80036478(actor + 0x300, 0, -0x60);
+    a->x330 = 0;
+    a->x332 = 0;
+    a->x78 = D_801179CC;
+    actor[0x73] = (*(u8 **)(D_80098844 + 0x104))[0xA];
+    work = actor + 0x2C8;
+    a->x32C = (*(u8 **)(D_80098844 + 0x104))[0xC] << 4;
+    a->x32E = (*(u8 **)(D_80098844 + 0x104))[0xC] << 4;
+    actor[0x34B] = 0;
+    actor[0x34C] = 0;
+    a->x2C8 = 0;
+    a->x2CC = 0;
+    actor[8] = 1;
+    *(s16 *)(actor + 0x15E) = 0;
+    for (i = 0; i < 5; i++) {
+        ((Parts_801039B8 *)actor)->part[i].color = 0x4210;
+    }
+    actor[0xAC] = 0;
+    func_800322A8(actor, 0, 0);
+    *(s16 *)(work + 0x6C) = 0x960;
+    *(s16 *)(work + 0x7C) = 0xB4;
+    work[0x81] = 0;
+    work[0x82] = 0;
+    *(s16 *)(work + 0x6E) = 0;
+    *(s16 *)(work + 0x70) = 0;
+    *(s16 *)(work + 0x72) = 0;
+    work[0x85] = 0;
+    for (i = 0; i < 3; i++) {
+        ((Slots_801039B8 *)work)->slot[i].handle = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80103B3C);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104104);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104124);
@@ -1203,12 +1463,304 @@ void func_801044B4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104548);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010464C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801046A0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104954);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104B80);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104D38);
+/* Follows the owner and turns toward its facing, dropping the hold when it can turn no further. */
+void func_80104548(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } SVec_80104548;
+    typedef struct { s32 x, y, z, pad; } LVec_80104548;
+    M2C_UNK func_8002FFC4(void *, void *, s32, s16, s32, s32);
+    s32 func_80036294();
+    s16 func_80031BEC(void *, void *, s16, s16);
+    s32 raw;
+    u8 *point = actor + 0x324;
+    u8 *owner;
+    s16 turn;
+
+    owner = (u8 *)func_80036294(*(s8 *)(actor + 0xC));
+    *(SVec_80104548 *)(actor + 0x324) = *(SVec_80104548 *)(owner + 0x14);
+    *(LVec_80104548 *)(actor + 0x314) = *(LVec_80104548 *)(owner + 0x1C);
+    func_8002FFC4(point, actor + 0x314, *(s16 *)(owner + 0x56), 0xC00, 0, 0);
+    turn = raw = ((int (*)(void *, void *, s32, s32))func_80031BEC)(actor + 0x14, point, *(s16 *)(actor + 0x56), 0x20);
+    if (turn == 0 && owner[9] != 5) {
+        actor[0x349] = 0;
+        actor[0xD] = 0;
+        actor[0xA] = 0;
+        actor[0x34D] &= 0xF7;
+    } else {
+        *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + turn) & 0xFFF;
+    }
+}
+
+extern s16 D_800B51C6;
+
+/* Count the delay down, then switch the actor on once it is below the player. */
+void func_8010464C(u8 *actor) {
+    if (*(u16 *)(actor + 0x344) != 0) {
+        *(u16 *)(actor + 0x344) -= 1;
+        return;
+    }
+    if (D_800B51C6 <= *(s16 *)(actor + 0x16)) {
+        *(u16 *)(actor + 0x344) = 0;
+        actor[0x34B] = 1;
+        actor[0x34F] = 0;
+        actor[0x34D] |= 2;
+    }
+}
+
+M2C_UNK Sound_call2(M2C_UNK, void *);
+M2C_UNK func_8002FFC4(void *, void *, s32, s16, s32, s32);
+void func_80030150();
+void func_80030058();
+
+typedef struct { s16 x, y, z; u16 angle; } Muzzle_801046A0;
+typedef struct { s32 x, y, z, pad; } Fixed_801046A0;
+extern Muzzle_801046A0 D_80117A14[];
+
+typedef struct { s16 x, y, z, pad; } Cell_801046A0;
+typedef struct { u8 pad00[0x180]; Cell_801046A0 cells[4]; } Actor_801046A0;
+
+/* Fires a shot from each arm that still works, every sixth frame, and rests after twelve volleys. */
+void func_801046A0(u8 *actor) {
+    u8 *work = actor + 0x2C8;
+    s8 step;
+    s8 i;
+    s32 part;
+    u16 angle;
+    u8 *shot;
+    s32 speed[4];
+
+    if (work[0x87] >= 6) {
+        step = work[0x87] - 6;
+    } else {
+        step = work[0x87];
+    }
+    if (*(u16 *)(work + 0x7C) == 0) {
+        i = 1;
+        Sound_call2(0x1B3, actor + 0x14);
+        do {
+            if (((s16 *)(work + 0x64))[i] > 0) {
+                shot = func_80031518();
+                if (shot != NULL) {
+                    shot[0] = 3;
+                    shot[2] = 1;
+                    shot[4] = 0;
+                    shot[0xF] = 4;
+                    if (i == 0) {
+                        angle = D_80117A14[step].angle;
+                    } else {
+                        angle = (0xFFF - D_80117A14[step].angle) & 0xFFF;
+                    }
+                    *(s16 *)(shot + 0x64) = (*(u16 *)(actor + 0x56) + angle) & 0xFFF;
+                    part = 3;
+                    if (i == 0) {
+                        part = 1;
+                    }
+                    *(s16 *)(shot + 0x14) = ((Actor_801046A0 *)actor)->cells[part].x;
+                    *(s16 *)(shot + 0x18) = ((Actor_801046A0 *)actor)->cells[part].z;
+                    *(s16 *)(shot + 0x16) = ((Actor_801046A0 *)actor)->cells[part].y;
+                    *(s32 *)(shot + 0x1C) = *(s16 *)(shot + 0x14) << 16;
+                    *(s32 *)(shot + 0x24) = *(s16 *)(shot + 0x18) << 16;
+                    *(s32 *)(shot + 0x20) = *(s16 *)(shot + 0x16) << 16;
+                    if (i == 0) {
+                        func_8002FFC4(shot + 0x14, shot + 0x1C, *(u16 *)(actor + 0x56) & 0xFFF,
+                                      D_80117A14[step].x, D_80117A14[step].y, D_80117A14[step].z);
+                    } else {
+                        func_8002FFC4(shot + 0x14, shot + 0x1C, *(u16 *)(actor + 0x56) & 0xFFF,
+                                      D_80117A14[step].x, D_80117A14[step].y, -D_80117A14[step].z);
+                    }
+                    func_80030058(speed, *(s16 *)(shot + 0x64), 0x600, 0, 0);
+                    *(Fixed_801046A0 *)(work + 0x4C) = *(Fixed_801046A0 *)speed;
+                    func_80030150(work + 0x4C, work + 0x5C);
+                    *(s16 *)(shot + 0x44) = *(u16 *)(work + 0x5C) << 8;
+                    *(s16 *)(shot + 0x48) = *(u16 *)(work + 0x60) << 8;
+                    *(s16 *)(shot + 0x46) = 0;
+                }
+            }
+            i--;
+        } while (i >= 0);
+        *(u16 *)(work + 0x7C) = 6;
+        work[0x87]++;
+    }
+    *(u16 *)(work + 0x7C) -= 1;
+    if (work[0x87] == 0xC) {
+        *(u16 *)(work + 0x7C) = 0xB4;
+        work[0x83] = 0;
+    }
+}
+
+s32 func_80036294();
+
+typedef struct {
+    u8 pad0[0x4C];
+    ActorFixed fixed;
+    ActorVector pos;
+    u8 pad64[0x6C - 0x64];
+    s16 timer;
+    u8 pad6E[0x74 - 0x6E];
+    s16 turn;
+    s16 x76;
+    u8 pad78[0x80 - 0x78];
+    u8 stage;
+} Turn_80104954;
+typedef struct {
+    u8 pad0[0xA];
+    u8 phase, padB;
+    s8 target;
+    u8 options;
+    u8 padE[0x14 - 0xE];
+    ActorVector pos;
+    ActorFixed fixed;
+    u8 pad2C[0x56 - 0x2C];
+    s16 angle;
+    u8 pad58[0x2C8 - 0x58];
+    Turn_80104954 work;
+} Actor_80104954;
+
+/* Turns the actor toward a point ahead of its target. Once option 4 is set the
+   turn speeds up in stages and ends when both face the same way. */
+void func_80104954(Actor_80104954 *actor) {
+    extern s16 D_80117A44[];
+    extern s16 D_80117A50[];
+    Turn_80104954 *work = &actor->work;
+    Actor_80104954 *target;
+
+    if (actor->phase == 0) {
+        if (actor->options & 4) {
+            actor->phase++;
+            work->turn = 0xC;
+            work->x76 = 8;
+            work->timer = 0;
+            work->stage = 0;
+        } else {
+            ActorVector *pos;
+
+            target = ((Actor_80104954 *(*)(s32))func_80036294)(actor->target);
+            pos = &work->pos;
+            work->pos = target->pos;
+            work->fixed = target->fixed;
+            func_8002FFC4(pos, &work->fixed, target->angle, 0xC00, 0, 0);
+            actor->angle = (actor->angle + func_80031BEC(&actor->pos, pos, actor->angle, 0x20)) & 0xFFF;
+        }
+    } else if (actor->options & 4) {
+        ActorVector *pos;
+
+        work->timer++;
+        if (work->stage != 4 && work->timer == D_80117A50[work->stage]) {
+            work->turn = D_80117A44[work->stage];
+            work->stage++;
+        }
+        target = ((Actor_80104954 *(*)(s32))func_80036294)(actor->target);
+        pos = &work->pos;
+        work->pos = target->pos;
+        work->fixed = target->fixed;
+        func_8002FFC4(pos, &work->fixed, target->angle, 0xC00, 0, 0);
+        actor->angle = (actor->angle + func_80031BEC(&actor->pos, pos, actor->angle, work->turn)) & 0xFFF;
+        if (target->angle == actor->angle) {
+            actor->options = 0;
+            actor->phase = 0;
+        }
+    }
+}
+
+extern u8 D_80117A5C;
+extern u8 D_80117A5D;
+extern s16 D_80117A5E;
+extern s32 D_80117A60;
+u8 *func_80031618(void);
+u8 *func_8010E99C(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag);
+
+typedef struct {
+    u8 *smoke[4];
+    ActorVector pos[2];
+    s32 hit[8][2];
+    u8 pad60[2];
+    struct {
+        s16 left;
+    } life[3];
+} PartWork_80104B80;
+
+typedef struct {
+    u8 pad0[0x180];
+    ActorVector points[6];
+} PartActor_80104B80;
+
+/* Handles hits on the two breakable parts: takes damage off, and makes a broken part smoke. */
+void func_80104B80(u8 *actor) {
+    PartWork_80104B80 *work = (PartWork_80104B80 *)(actor + 0x2C8);
+    u8 i;
+    s32 damage;
+    u8 *burst;
+
+    for (i = 1; i < 3; i++) {
+        damage = work->hit[i][0] & 0xFFFFFF;
+        if (damage != 0) {
+            Sound_call2(0xA0, &((PartActor_80104B80 *)actor)->points[i * 2 - 1]);
+            work->life[i].left -= damage;
+            ((PartActor_80104B80 *)actor)->points[i * 2 - 1].pad = 0x7FFF;
+        }
+        if (work->life[i].left < 0) {
+            if (work->smoke[i - 1] == NULL) {
+                work->smoke[i - 1] = ((u8 *(*)(void *, u8, u8, s16, s32, s32))func_8010E99C)(
+                    &work->pos[i - 1], D_80117A5C, D_80117A5D, D_80117A5E, D_80117A60, 0);
+                burst = func_80031618();
+                if (burst != NULL) {
+                    burst[0] = 5;
+                    burst[2] = 0x80;
+                    burst[3] = 0x40;
+                    burst[0xD] = 1;
+                    *(s16 *)(burst + 0x38) = work->pos[i - 1].x;
+                    *(s16 *)(burst + 0x3A) = work->pos[i - 1].y;
+                    *(s16 *)(burst + 0x3C) = work->pos[i - 1].z;
+                }
+            } else {
+                *(s16 *)(work->smoke[i - 1] + 0x1C) = work->pos[i - 1].x;
+                *(s16 *)(work->smoke[i - 1] + 0x1E) = work->pos[i - 1].y;
+                *(s16 *)(work->smoke[i - 1] + 0x20) = work->pos[i - 1].z;
+            }
+        }
+    }
+}
+
+M2C_UNK func_80032538();
+void func_80104B80(u8 *actor);
+M2C_UNK func_8003346C();
+extern void (*D_80117A00[])();
+
+/* Runs the actor's routine, sets the positions of its two sides from its body
+ * parts, then draws it with its own light position. */
+void func_80104D38(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_80104D38;
+    typedef struct { s32 x, y, z, pad; } Fixed_80104D38;
+    typedef struct {
+        u8 pad0[0x56];
+        u16 angle;
+        u8 pad58[0x188 - 0x58];
+        Vec_80104D38 leftPart, pad190, rightPart;
+        u8 pad1A0[0x2D8 - 0x1A0];
+        Vec_80104D38 left, right;
+        u8 pad2E8[0x314 - 0x2E8];
+        Fixed_80104D38 fixed;
+    } Actor_80104D38;
+#define self ((Actor_80104D38 *)actor)
+
+    func_80104B80(actor);
+    D_80117A00[actor[9]](actor);
+    self->left = self->leftPart;
+    self->fixed.x = self->left.x << 16;
+    self->fixed.y = self->left.y << 16;
+    self->fixed.z = self->left.z << 16;
+    func_8002FFC4(&self->left, &self->fixed, self->angle & 0xFFF, 0, -0xD40, -0x698);
+    self->right = self->rightPart;
+    self->fixed.x = self->right.x << 16;
+    self->fixed.y = self->right.y << 16;
+    self->fixed.z = self->right.z << 16;
+    func_8002FFC4(&self->right, &self->fixed, self->angle & 0xFFF, 0, -0xD40, 0x698);
+    func_80032538(actor);
+    *(u16 *)0x1F800138 = *(u16 *)(actor + 0x330);
+    *(u16 *)0x1F800148 = *(u16 *)(actor + 0x332);
+    func_8003346C(actor);
+#undef self
+}
+
 M2C_UNK Sound_call2(M2C_UNK, void *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1252,7 +1804,39 @@ void func_80104F34(NpcActor *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104FE8);
+#include "stage_debris_80104fe8.h"
+/* While held at the trigger frame, drops a piece of debris from a random joint every few frames. */
+void func_80104FE8(u8 *actor) {
+    extern Spot_80104FE8 D_80117A64[];
+    u8 *debris;
+    u8 joint;
+    u8 index;
+
+    if (*(s8 *)(actor + 0xA7) == -1) {
+        if (*(s16 *)(actor + 0x334) == 0) {
+            index = actor[0x346] & 7;
+            joint = D_80117A64[index].joint;
+            *(Vec_80104FE8 *)(actor + 0x324) = D_80117A64[actor[0x346] & 7].offset;
+            debris = func_80031618();
+            if (debris != 0) {
+                debris[0] = 5;
+                debris[2] = 0x80;
+                debris[3] = 0x40;
+                debris[0xD] = actor[0x346] & 3;
+                *(s16 *)(debris + 0x38) = ((Vec_80104FE8 *)((joint << 3) + actor + 0x180))[0].x + *(u16 *)(actor + 0x324);
+                *(s16 *)(debris + 0x3A) = ((Vec_80104FE8 *)((joint << 3) + actor + 0x180))[0].y + *(u16 *)(actor + 0x326);
+                *(s16 *)(debris + 0x3C) = ((Vec_80104FE8 *)((joint << 3) + actor + 0x180))[0].z + *(u16 *)(actor + 0x328);
+            }
+            *(s16 *)(actor + 0x334) = 4;
+        } else {
+            (*(s16 *)(actor + 0x334))--;
+        }
+        if (Sce_flag_test(0x52) != 0) {
+            actor[9]++;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010514C);
 #include "stage_st14_pose.h"
 extern void (*D_80117AB4[])(u8 *);
@@ -1355,18 +1939,540 @@ void func_80105408(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80105474);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010556C);
+/* Saves last frame's placement, resets the part colours and runs the current routine. */
+void func_80105474(void *arg0) {
+    extern void (*D_80117B38[])(void *);
+    UpdateActor *actor = arg0;
+    u8 *work = (u8 *)actor + 0x2E8;
+    s8 i;
+    typedef struct { u8 pad0[6]; u16 color; } Part_80105474;
+    typedef struct { u8 pad0[0x180]; Part_80105474 part[8]; } Parts_80105474;
+
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    actor->x15E = 0;
+    for (i = 0; i < 8; i++) {
+        ((Parts_80105474 *)actor)->part[i].color = 0x4210;
+    }
+    *(s16 *)(work + 0x78) = rand();
+    D_80117B38[((u8 *)actor)[8]](actor);
+}
+
+#include "stage_big_enemy_8010556c.h"
+// Initialises the large enemy: parameters, shadow colours, its part object and work block.
+void func_8010556C(u8 *actor) {
+    extern u8 **D_80098844;
+    extern u8 D_80117ACC[];
+    u8 *func_80031418();
+    s32 func_80032304();
+    void func_80036478();
+    void func_8005D620();
+    void func_8002F9C4();
+    u8 *work;
+    u8 *part;
+    s8 i;
+
+    *(s16 *)(actor + 0x54) = 0;
+    *(s16 *)(actor + 0x58) = 0;
+    actor[0] |= 0x42;
+    ((void (*)(u8 *, s32))func_8002F9C4)(actor, 0);
+    *(s32 *)(actor + 0x158) = 0x02000200;
+    *(s32 *)(actor + 0x15C) = 0x200;
+    *(s32 *)(actor + 0x64) = 0;
+    *(s32 *)(actor + 0x70) = 0;
+    *(s32 *)(actor + 0x74) = 0;
+    *(u8 **)(actor + 0x78) = D_80117ACC;
+    func_80036478(actor + 0x334, 0, -0x60);
+    work = actor + 0x2E8;
+    actor[0x73] = D_80098844[actor[2]][0xA];
+    ((BigEnemy_8010556C *)actor)->healthMax = ((BigEnemy_8010556C *)actor)->healthShown = ((BigEnemy_8010556C *)actor)->health = D_80098844[actor[2]][8] << 6;
+    i = 0;
+    ((BigEnemy_8010556C *)actor)->armor = D_80098844[actor[2]][0xB] << 4;
+    ((BigEnemy_8010556C *)actor)->armorMax = D_80098844[actor[2]][0xB] << 4;
+    actor[8] = 1;
+    actor[9] = 0;
+    *(s16 *)(actor + 0x15E) = 0;
+    do {
+        ((BigEnemy_8010556C *)actor)->shade[i].color = 0x4210;
+    } while (++i < 8);
+    work[0x7B] |= 4;
+    actor[0xAD] = actor[0xAC] = 3;
+    func_80032304(actor, actor[0xAC], 0);
+    func_8003346C(actor);
+    part = func_80031418();
+    if (part != 0) {
+        part[0] = 1;
+        part[2] = 0x40;
+        part[3] = 0;
+        part[4] = 0;
+        part[5] = 0;
+        *(u16 *)(part + 0x56) = *(u16 *)(actor + 0x56);
+        part[0xC] = actor[1];
+        part[0xD] = 0;
+        part[0xE] = 0;
+        part[0xF] = 0;
+        *(u16 *)(part + 0x14) = *(u16 *)(actor + 0x180);
+        *(u16 *)(part + 0x16) = *(u16 *)(actor + 0x182);
+        *(u16 *)(part + 0x18) = *(u16 *)(actor + 0x184);
+        *(s32 *)(part + 0x1C) = *(s16 *)(part + 0x14) << 16;
+        *(s32 *)(part + 0x20) = *(s16 *)(part + 0x16) << 16;
+        *(s32 *)(part + 0x24) = *(s16 *)(part + 0x18) << 16;
+    }
+    actor[0xC] = part[1];
+    *(u8 **)(actor + 0x78) = D_80117ACC;
+    work[0x7C] = 0x14;
+    work[0x80] = 0xC;
+    work[0x81] = 8;
+    *(s16 *)(work + 0x6C) = 0;
+    *(s16 *)(work + 0x68) = 0;
+    *(s16 *)(work + 0x6C) = 0xF0;
+    *(s16 *)(work + 0x6A) = 0;
+    work[0x7E] = 0;
+    work[0x82] = 0;
+    *(s16 *)(work + 0x6E) = 0;
+    work[0x7F] = 0;
+    *(s32 *)(work + 0x2C) = 0;
+    *(s32 *)(work + 0x34) = 0;
+    *(s32 *)(work + 0x3C) = 0;
+    work[0x7D] = 0;
+    *(s32 *)(work + 0x44) = 0;
+    *(s32 *)(work + 8) = 0;
+    *(s32 *)(work + 0) = 0;
+    *(s32 *)(work + 4) = 0;
+    *(s16 *)(work + 0x74) = 0;
+    *(s16 *)(work + 0x6E) = 0x68;
+    func_8005D620(actor, 0, 0, 0x60, 0x2C786060);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80105818);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80105E10);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80105E30);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010601C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80106238);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801064A0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801066C0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801067D0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80106860);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80106A8C);
+/* Aims the current gun at the player and counts its shots while the player is in front. */
+void func_80105E30(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } SVec_80105E30;
+    typedef struct { u8 pad0[0x180]; SVec_80105E30 point[8]; } Body_80105E30;
+    typedef struct { u8 pad[0x68]; s16 aim[4]; s16 ammo[4]; } Work_80105E30;
+    s32 func_80036294();
+    s16 func_80031BEC(void *, void *, s16, s16);
+    s32 func_80031DCC();
+    extern s16 D_800B5206, D_800B51C6;
+    Work_80105E30 *work = (Work_80105E30 *)(actor + 0x2E8);
+    u8 *owner;
+    u8 *player;
+    s32 muzzle;
+    s16 turn;
+    s32 angle;
+
+    owner = (u8 *)func_80036294(*(s8 *)(actor + 0xC));
+    player = (u8 *)&Player_work;
+    do {} while (0);
+    if (*(s16 *)(player + 0x16) >= *(s16 *)(owner + 0x16)) {
+        if (func_80031DCC(actor + 0x1C, *(s16 *)(actor + 0x56), 0x400, player + 0x1C, D_800B5206, 0x800) != 0) {
+            muzzle = 7;
+            if (*(s8 *)(actor + 0x366) == 0) {
+                muzzle = 4;
+            }
+            if (work->ammo[*(s8 *)(actor + 0x366)] > 0) {
+                turn = ((s16 (*)(void *, void *, s32, s32))func_80031BEC)(&((Body_80105E30 *)actor)->point[muzzle], player + 0x14,
+                                     (*(s16 *)(actor + 0x56) + work->aim[*(s8 *)(actor + 0x366)]) & 0xFFF, 0xC);
+                work->aim[*(s8 *)(actor + 0x366)] = (work->aim[*(s8 *)(actor + 0x366)] + turn) & 0xFFF;
+            }
+            if (*(s8 *)(actor + 0x364) == 0) {
+                if (work->ammo[*(s8 *)(actor + 0x366)] > 0) {
+                    if (*(u32 *)(actor + 0x80) > 0x7FFFFF) {
+                        return;
+                    }
+                    *(s32 *)(actor + 0x2F4) = ((Body_80105E30 *)actor)->point[muzzle].x << 16;
+                    *(s32 *)(actor + 0x2F8) = ((Body_80105E30 *)actor)->point[muzzle].y << 16;
+                    *(s32 *)(actor + 0x2FC) = ((Body_80105E30 *)actor)->point[muzzle].z << 16;
+                    if (func_80031DCC(actor + 0x2F4, (*(s16 *)(actor + 0x56) + work->aim[*(s8 *)(actor + 0x366)]) & 0xFFF,
+                                      0x10, player + 0x1C, D_800B5206, 0x800) == 0) {
+                        return;
+                    }
+                }
+                actor[0x365]++;
+            } else {
+                actor[0x364]--;
+            }
+        }
+    }
+}
+
+typedef struct {
+    u8 pad00[0x68];
+    s16 turn[2];
+    u8 pad6C[4];
+    s16 armLife[2];
+    u8 pad74[0x7C - 0x74];
+    u8 timer, x7D;
+    s8 arm;
+} GunnerWork_8010601C;
+
+typedef struct {
+    u8 pad00[0x14];
+    ActorVector pos;
+    u8 pad1C[0x56 - 0x1C];
+    s16 angle;
+    u8 pad58[0x180 - 0x58];
+    ActorVector joints[16];
+    u8 pad200[0x2E8 - 0x200];
+    GunnerWork_8010601C work;
+} Gunner_8010601C;
+
+typedef struct {
+    u8 kind, x1, x2, x3, x4;
+    u8 pad05[0xF - 5];
+    u8 xF;
+    u8 pad10[4];
+    ActorVector pos;
+    ActorFixed fixed;
+} Shot_8010601C;
+
+typedef struct {
+    u8 kind, x1, life, type;
+    u8 pad04[0xC - 4];
+    u8 xC;
+    u8 pad0D[0x1C - 0xD];
+    s16 x, y, z;
+} Flash_8010601C;
+
+typedef struct {
+    u8 pad00[0x14];
+    ActorVector pos;
+    u8 pad1C[0xC4 - 0x1C];
+    s16 aimX, aimY, aimZ;
+} Target_8010601C;
+
+s32 func_800302E4();
+void func_80030EE8(void *, void *, s32);
+
+/* Fire at the player from the arm whose turn it is, if it still has life. */
+void func_8010601C(Gunner_8010601C *actor) {
+    GunnerWork_8010601C *work = &actor->work;
+    Target_8010601C *player = (Target_8010601C *)&Player_work;
+    Shot_8010601C *shot;
+    Flash_8010601C *flash;
+    s32 joint, life;
+
+    if (actor->work.arm == 0) {
+        life = actor->work.armLife[0];
+    } else if (actor->work.arm == 1) {
+        life = actor->work.armLife[1];
+    } else {
+        return;
+    }
+    if (life <= 0) {
+        actor->work.timer = 0x14;
+        actor->work.x7D = 0;
+        actor->work.arm ^= 1;
+        return;
+    }
+    joint = 4;
+    if (work->arm != 0) {
+        joint = 7;
+    }
+    shot = func_80031518();
+    if (shot != NULL) {
+        do {
+            Sound_call2(0x1B1, &actor->pos);
+            shot->kind = 3;
+            shot->x2 = 1;
+            shot->x4 = 0;
+            shot->xF = 1;
+            shot->pos.x = actor->joints[joint].x;
+            shot->pos.y = actor->joints[joint].y - 0x20;
+            shot->pos.z = actor->joints[joint].z;
+            shot->fixed.x = shot->pos.x << 16;
+            shot->fixed.y = shot->pos.y << 16;
+            shot->fixed.z = shot->pos.z << 16;
+            func_8002FFC4(&shot->pos, &shot->fixed, (actor->angle + work->turn[work->arm]) & 0xFFF, 0x770, 0, 0);
+            func_800302E4(&player->pos, &actor->joints[joint]);
+            player->aimX = player->pos.x;
+            player->aimY = player->pos.y;
+            player->aimZ = player->pos.z;
+            func_80030EE8(shot, &player->aimX, 0x62);
+        } while (0);
+    }
+    flash = (Flash_8010601C *)func_80031618();
+    if (flash != NULL) {
+        flash->kind = 3;
+        flash->life = 0xF;
+        flash->type = 3;
+        flash->xC = 1;
+        flash->x = shot->pos.x;
+        flash->y = shot->pos.y;
+        flash->z = shot->pos.z;
+    }
+    work->timer = 0x14;
+    work->x7D = 0;
+    work->arm ^= 1;
+    if (work->armLife[0] <= 0 && work->armLife[1] <= 0) {
+        work->arm = -1;
+    }
+}
+
+extern u8 D_80117B04[];
+s32 func_80030628();
+
+typedef struct { s16 x, y, z, pad; } Vec_80106238;
+
+/* Picks the direction of the next step around the player, checks the way is clear, and starts walking. */
+void func_80106238(u8 *actor) {
+    u8 *work = actor + 0x2E8;
+    u8 *player = (u8 *)&Player_work;
+    s32 sector = 0;
+    s16 angle;
+    u8 current;
+    s16 next;
+    u32 hit;
+
+    if (work[0x7B] & 4) {
+        angle = func_80031198(actor + 0x14, player + 0x14);
+        if (((angle - 0x600) & 0xFFF) < 0x400) {
+            sector = ((angle + 0x800) & 0xFFF) | 0x20000;
+        } else if (((angle - 0x200) & 0xFFF) < 0x400) {
+            sector = ((angle - 0x400) & 0xFFF) | 0x10000;
+        } else if (((angle + 0x200) & 0xFFF) < 0x400) {
+            sector = (angle & 0xFFF) | 0x30000;
+        } else if (((angle + 0x600) & 0xFFF) < 0x400) {
+            sector = (angle + 0x400) & 0xFFF;
+        }
+        current = D_80117B04[work[0x7F] * 4 + (sector >> 16)];
+        if (current == 0xFF) {
+            *(s16 *)(work + 0x24) = 2;
+            *(s16 *)(work + 0x26) = 9;
+            *(s16 *)(work + 0x28) = 2;
+            *(Vec_80106238 *)(actor + 0xC4) = *(Vec_80106238 *)(actor + 0x14);
+            *(Vec_80106238 *)(player + 0xC4) = *(Vec_80106238 *)(player + 0x14);
+            hit = func_80030628(actor, player, work + 0x24, work + 0xC, 0x800);
+            if (D_80117B04[work[0x7F] * 4 + (hit & 1)] == 0xFF) {
+                next = D_80117B04[work[0x7F] * 4 + 2 + ((hit & 0x10) >> 4)];
+            } else {
+                next = 0xFF;
+            }
+        } else {
+            next = current;
+        }
+        *(s16 *)(actor + 0x44) = 0x7C;
+        work[0x80] = 0xC;
+        work[0x81] = 8;
+        if (next == 0xFF) {
+            sector = 0;
+            do {
+                next = D_80117B04[work[0x7F] * 4 + sector];
+                sector++;
+                if (next != 0xFF) {
+                    sector = 4;
+                }
+            } while (sector < 4u);
+        }
+        work[0x7F] = next;
+        actor[9] = 5;
+        work[0x7B] &= 0xFE;
+    }
+}
+
+void RotMatrixYXZ(void *, void *);
+void ScaleMatrix(void *, s32 *);
+extern u8 D_800B5558[];
+s32 func_80031518();
+s32 func_80032304();
+
+typedef struct {
+    u8 pad0[0xC];
+    s32 scaleX, scaleY, scaleZ;
+    u8 pad18[0x24 - 0x18];
+    s16 rotX, rotY, rotZ;
+} Work_801064A0;
+typedef struct {
+    u8 pad0[9];
+    u8 step;
+    u8 padA[0x14 - 0xA];
+    ActorVector pos;
+    u8 pad1C[0x56 - 0x1C];
+    s16 angle;
+    u8 pad58[0xA7 - 0x58];
+    s8 animState;
+    u8 padA8[0xAC - 0xA8];
+    u8 action, prevAction;
+    u8 padAE[0x180 - 0xAE];
+    ActorVector joints[(0x2E8 - 0x180) / 8];
+    Work_801064A0 work;
+} Actor_801064A0;
+typedef struct {
+    u8 active, x1, kind, x3;
+    u8 pad4[0x14 - 4];
+    ActorVector pos;
+    s32 fixedX, fixedY, fixedZ;
+    u8 pad28[0x8C - 0x28];
+    u8 matrix[0xB8 - 0x8C];
+    void *xB8;
+} Shell_801064A0;
+typedef struct {
+    u8 active, x1, kind, x3;
+    u8 pad4[0xC - 4];
+    u8 xC;
+    u8 padD[0x1C - 0xD];
+    s16 x, y, z;
+} Smoke_801064A0;
+
+/* When the wind-up animation ends, throws a spinning shell and a puff of smoke
+   from each side. */
+void func_801064A0(Actor_801064A0 *actor) {
+    Work_801064A0 *work = &actor->work;
+    Shell_801064A0 *shell;
+    Smoke_801064A0 *smoke;
+    void *matrix;
+    s8 i;
+
+    if (actor->animState == -1) {
+        actor->step++;
+        actor->prevAction = 0xFF;
+        actor->action = 1;
+        func_80032304(actor, 1, 0);
+        Sound_call2(0x1B2, &actor->pos);
+        for (i = 0; i < 2; i++) {
+            shell = ((Shell_801064A0 *(*)(void))func_80031518)();
+            if (shell != NULL) {
+                shell->active = 1;
+                shell->kind = 0;
+                shell->x3 = 5;
+                shell->xB8 = D_800B5558;
+                shell->pos.x = actor->joints[i * 3 + 2].x;
+                shell->pos.y = actor->joints[i * 3 + 2].y - 0x50;
+                shell->pos.z = actor->joints[i * 3 + 2].z;
+                shell->fixedX = shell->pos.x << 16;
+                shell->fixedY = shell->pos.y << 16;
+                shell->fixedZ = shell->pos.z << 16;
+                if (i == 0) {
+                    func_8002FFC4(&shell->pos, &shell->fixedX, actor->angle & 0xFFF, 0xA30, 0, 0xB0);
+                } else {
+                    func_8002FFC4(&shell->pos, &shell->fixedX, actor->angle & 0xFFF, 0xA30, 0, -0xB0);
+                }
+                work->rotZ = 0;
+                work->rotX = -(rand() & 0x3FF);
+                work->rotY = rand() & 0xFFF;
+                matrix = shell->matrix;
+                RotMatrixYXZ(&work->rotX, matrix);
+                work->scaleX = work->scaleY = work->scaleZ = 0x200;
+                ScaleMatrix(matrix, &work->scaleX);
+            }
+            smoke = (Smoke_801064A0 *)func_80031618();
+            if (smoke != NULL) {
+                smoke->active = 3;
+                smoke->kind = 0xF;
+                smoke->x3 = 3;
+                smoke->xC = 1;
+                smoke->x = shell->pos.x;
+                smoke->y = shell->pos.y;
+                smoke->z = shell->pos.z;
+            }
+        }
+    }
+}
+
+typedef struct {
+    s16 x, z;
+} RoutePoint_801066C0;
+extern RoutePoint_801066C0 D_80117AD8[];
+
+/* Walks to the next route point; once the distance grows again, snaps to the point and moves on. */
+void func_801066C0(NpcActor *arg0) {
+#define actor ((u8 *)arg0)
+    if (actor[0x363] & 2) {
+        func_8002FEA4(arg0, arg0->speed, 0, 0);
+        *(s16 *)(actor + 0x30C) = D_80117AD8[actor[0x367]].x;
+        *(s16 *)(actor + 0x310) = D_80117AD8[actor[0x367]].z;
+        *(s16 *)(actor + 0x30E) = arg0->pos.y;
+        if (actor[0x363] & 8) {
+            *(s32 *)(actor + 0x344) = func_800302E4(&arg0->pos, actor + 0x30C);
+            actor[0x363] &= 0xF7;
+        }
+        *(s32 *)(actor + 0x348) = *(s32 *)(actor + 0x344);
+        *(s32 *)(actor + 0x344) = func_800302E4(&arg0->pos, actor + 0x30C);
+        if (*(s32 *)(actor + 0x348) - *(s32 *)(actor + 0x344) < 0) {
+            arg0->pos.x = D_80117AD8[actor[0x367]].x;
+            arg0->pos.z = D_80117AD8[actor[0x367]].z;
+            arg0->step++;
+        }
+    }
+#undef actor
+}
+
+/* Moves on to action 5 or 4 when the animation's command asks for it. */
+void func_801067D0(UpdateActor *actor) {
+    if (actor->seq2 & 0x10) {
+        actor->action = 5;
+        func_80032304(actor, 5, 0);
+        actor->step++;
+    }
+    if (actor->seq2 & 0x20) {
+        actor->action = 4;
+        func_80032304(actor, 4, 0);
+        actor->step++;
+    }
+}
+
+#include "stage_walker_80106860.h"
+/* Steers the walker toward its route point, choosing the turn animation and speed. */
+void func_80106860(u8 *actor) {
+    extern RoutePoint_801066C0 D_80117AD8[];
+    Walk_80106860 *walk = (Walk_80106860 *)(actor + 0x2E8);
+    s16 turn;
+    s32 result;
+
+    if (walk->flags & 4) {
+        walk->targetX = D_80117AD8[walk->point].x;
+        walk->targetZ = D_80117AD8[walk->point].z;
+        walk->targetY = *(u16 *)(actor + 0x16);
+        result = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor + 0x14, &walk->targetX, *(s16 *)(actor + 0x56), walk->speed);
+        turn = result;
+        if (!(walk->flags & 0x10)) {
+            *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + turn) & 0xFFF;
+        }
+        if (turn != 0 && actor[0xAC] != actor[0xAD]) {
+            if (turn > 0) {
+                actor[0xAD] = actor[0xAC] = 2;
+            } else {
+                actor[0xAD] = actor[0xAC] = 3;
+            }
+            func_80032304(actor, actor[0xAC], 0);
+        }
+        if (actor[0xA6] & 8) {
+            ((u8 *)func_80036294(*(s8 *)(actor + 0xC)))[0xD] = 4;
+        }
+        walk->count += 8;
+        walk->speed = walk->count / 10 + 0xC;
+        walk->count %= 10;
+        if (turn == 0) {
+            if (*(s8 *)(actor + 0xA7) == -1) {
+                actor[9]++;
+                walk->flags |= 8;
+                walk->flags &= ~0x10;
+            }
+        } else if (*(s8 *)(actor + 0xA7) == -1) {
+            walk->flags &= ~0x10;
+            func_80032304(actor, actor[0xAC], 0);
+            walk->speed = 0xC;
+            walk->count = 8;
+        } else if (actor[0xA6] & 0x40) {
+            walk->speed = 0xC;
+            walk->count = 8;
+            walk->flags |= 0x10;
+        }
+    }
+}
+
+#define actor ((u8 *)arg0)
+/* When the sequence ends, advances the step counter and wraps it from six to one. */
+void func_80106A8C(void *arg0) {
+    if (*(s8 *)(actor + 0xA7) == -1) {
+        u8 step = actor[9];
+
+        actor[9] = step == 6 ? 1 : step + 1;
+    }
+}
+#undef actor
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80106AC0(void *arg0) {
@@ -1375,8 +2481,166 @@ void func_80106AC0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80106ADC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80106CF4);
+// When the arm is fully broken, waits out a delay and launches two debris pieces with sparks.
+void func_80106ADC(u8 *actor) {
+    u8 *work = actor + 0x2E8;
+    u8 *debris;
+    u8 *spark;
+    u8 *joint;
+    s8 i;
+    extern u8 D_800B5558[];
+
+    if (*(s8 *)(actor + 0xA7) == -1) {
+        actor[9] = 0;
+        if (*(s16 *)(actor + 0x35C) == 0) {
+            Sound_call2(0x1B2, actor + 0x14);
+            for (i = 0; i < 2; i++) {
+                debris = (u8 *)func_80031518();
+                if (debris != 0) {
+                    debris[3] = 5;
+                    joint = actor + (i * 3 + 2) * 8;
+                    debris[0] = 1;
+                    debris[2] = 0;
+                    *(u8 **)(debris + 0xB8) = D_800B5558;
+                    *(u16 *)(debris + 0x14) = *(u16 *)(joint + 0x180);
+                    *(u16 *)(debris + 0x16) = *(u16 *)(joint + 0x182) - 0x50;
+                    *(u16 *)(debris + 0x18) = *(u16 *)(joint + 0x184);
+                    *(s32 *)(debris + 0x1C) = *(s16 *)(debris + 0x14) << 16;
+                    *(s32 *)(debris + 0x20) = *(s16 *)(debris + 0x16) << 16;
+                    *(s32 *)(debris + 0x24) = *(s16 *)(debris + 0x18) << 16;
+                    if (i == 0) {
+                        func_8002FFC4(debris + 0x14, debris + 0x1C, *(u16 *)(actor + 0x56) & 0xFFF, 0xA30, 0, 0xB0);
+                    } else {
+                        func_8002FFC4(debris + 0x14, debris + 0x1C, *(u16 *)(actor + 0x56) & 0xFFF, 0xA30, 0, -0xB0);
+                    }
+                    *(s16 *)(work + 0x28) = 0;
+                    *(s16 *)(work + 0x24) = -(rand() & 0x3FF);
+                    *(s16 *)(work + 0x26) = rand() & 0xFFF;
+                    RotMatrixYXZ(work + 0x24, debris + 0x8C);
+                    *(s32 *)(work + 0xC) = *(s32 *)(work + 0x10) = *(s32 *)(work + 0x14) = 0x200;
+                    ScaleMatrix(debris + 0x8C, (s32 *)(work + 0xC));
+                }
+                spark = func_80031618();
+                if (spark != 0) {
+                    spark[0] = 3;
+                    spark[2] = 0xF;
+                    spark[3] = 3;
+                    spark[0xC] = 1;
+                    *(u16 *)(spark + 0x1C) = *(u16 *)(debris + 0x14);
+                    *(u16 *)(spark + 0x1E) = *(u16 *)(debris + 0x16);
+                    *(u16 *)(spark + 0x20) = *(u16 *)(debris + 0x18);
+                }
+            }
+            *(s16 *)(work + 0x74) = 0xB4;
+        } else {
+            (*(s16 *)(actor + 0x35C))--;
+        }
+    }
+}
+
+/* Takes damage on the body and both arms, breaking each arm and then the whole boss. */
+void func_80106CF4(actor)
+    u8 *actor;
+{
+    typedef struct { s16 x, y, z, pad; } SVec_80106CF4;
+    typedef struct { u32 hit; s32 pad; } Hit_80106CF4;
+    typedef struct { u8 r, g, b; s8 a; } Color_80106CF4;
+    typedef struct {
+        u8 *flame[2];
+        u8 *bodyFlame;
+        u8 pad0C[0x28];
+        Hit_80106CF4 arm[2];
+        u8 pad44[0x2C];
+        s16 armHp[2];
+    } Work_80106CF4;
+    typedef struct {
+        u8 pad0[0x180];
+        SVec_80106CF4 point[10];
+    } Body_80106CF4;
+    M2C_UNK Sound_call2(M2C_UNK, void *);
+    u8 *func_80031618();
+    s32 func_80032304();
+    s32 func_80036294();
+    u8 *func_8010E99C(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag);
+    extern u8 D_80117B30, D_80117B31;
+    extern s16 D_80117B32;
+    extern s32 D_80117B34;
+    Work_80106CF4 *work = (Work_80106CF4 *)(actor + 0x2E8);
+    u8 *owner;
+    u8 *effect;
+    s32 damage;
+    s32 n;
+    u8 i;
+
+    damage = *(s32 *)(actor + 0x314) & 0xFFFFFF;
+    if (damage != 0) {
+        owner = (u8 *)func_80036294(*(s8 *)(actor + 0xC));
+        *(u16 *)(actor + 0x6E) -= damage;
+        if (*(s16 *)(actor + 0x6E) >= 0) {
+            for (i = 0; i < 8; i++) {
+                ((Body_80106CF4 *)actor)->point[i].pad = 0x7FFF;
+            }
+            owner[0xE] = 1;
+            Sound_call2(0xA0, actor + 0x14);
+        }
+    }
+    if (*(s16 *)(actor + 0x6E) < 0) {
+        if (actor[8] != 3) {
+            owner = (u8 *)func_80036294(*(s8 *)(actor + 0xC));
+            actor[8] = 3;
+            actor[9] = 0;
+            actor[0xA] = 0;
+            owner[8] = 3;
+            owner[9] = 0;
+            owner[0xA] = 0;
+            actor[0xAC] = 6;
+            func_80032304(actor, 6, 0);
+        }
+        if (work->bodyFlame == NULL) {
+            work->bodyFlame = ((u8 *(*)())func_8010E99C)(actor + 0x180, D_80117B30, D_80117B31, D_80117B32, D_80117B34);
+        } else {
+            *(u16 *)(work->bodyFlame + 0x1C) = *(u16 *)(actor + 0x180);
+            *(u16 *)(work->bodyFlame + 0x1E) = *(u16 *)(actor + 0x182);
+            *(u16 *)(work->bodyFlame + 0x20) = *(u16 *)(actor + 0x184);
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        damage = work->arm[i].hit & 0xFFFFFF;
+        if (damage != 0) {
+            if (work->armHp[i] >= 0) {
+                Sound_call2(0xA0, actor + (i * 16 + 0x1A0));
+                work->armHp[i] -= damage;
+ ((Body_80106CF4 *)actor)->point[i * 2 + i + 4].pad = 0x7FFF;
+            }
+        }
+        if (work->armHp[i] < 0) {
+            if (work->flame[i] == NULL) {
+                n = i << 1;
+                n = n + i;
+                effect = ((u8 *(*)())func_8010E99C)(actor + (n * 8 + 0x1A0), D_80117B30, D_80117B31, D_80117B32, D_80117B34);
+                do {} while (0);
+                n += 4;
+                work->flame[i] = effect;
+                *(s8 *)((n << 2) + actor + 0xFB) = -1;
+                effect = func_80031618();
+                if (effect != NULL) {
+                    effect[0] = 5;
+                    effect[2] = 0x80;
+                    effect[3] = 0x40;
+                    effect[0xD] = 1;
+                    *(u16 *)(effect + 0x38) = ((Body_80106CF4 *)actor)->point[n].x;
+                    *(u16 *)(effect + 0x3A) = ((Body_80106CF4 *)actor)->point[n].y - 0x20;
+                    *(u16 *)(effect + 0x3C) = ((Body_80106CF4 *)actor)->point[n].z;
+                }
+            } else {
+                *(u16 *)(work->flame[i] + 0x1C) = ((Body_80106CF4 *)actor)->point[i * 3 + 4].x;
+                *(u16 *)(work->flame[i] + 0x1E) = ((Body_80106CF4 *)actor)->point[i * 3 + 4].y - 0x20;
+                *(u16 *)(work->flame[i] + 0x20) = ((Body_80106CF4 *)actor)->point[i * 3 + 4].z;
+            }
+        }
+    }
+}
+
 M2C_UNK func_80037738(s32, M2C_UNK);
 M2C_UNK func_80037BB4(void *);
 
@@ -1391,7 +2655,7 @@ void func_80107040(void *arg0) {
     }
 }
 
-M2C_UNK func_80106CF4();
+void func_80106CF4();
 extern s32 (*D_80117B70[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1406,7 +2670,15 @@ void func_80107090(UpdateActor *arg0) {
     M2C_FIELD(arg0, s32 *, 0x32C) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801070FC);
+M2C_UNK func_80032304(void *, s32, s32);
+
+/* Start animation 6 with its sound and go to the next step. */
+void func_801070FC(u8 *actor) {
+    actor[0xAC] = 6;
+    func_80032304(actor, 6, 0);
+    actor[9]++;
+    Sound_call2(0x1B4, actor + 0x14);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010714C(void *arg0) {
@@ -1433,7 +2705,53 @@ void func_80107178(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x35E) = 0x78;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010720C);
+s32 func_80042208();
+void Sce_flag_on();
+
+typedef struct { s16 x, y, z, pad; } Vec_8010720C;
+typedef struct { u8 joint; u8 pad01; Vec_8010720C offset; } Burst_8010720C;
+typedef struct { u8 pad00[0x180]; Vec_8010720C cells[16]; } Actor_8010720C;
+extern Burst_8010720C D_80117B84[];
+
+/* Death of the boss: drops debris from its joints until the timer ends, then sets the scene flag. */
+void func_8010720C(u8 *actor) {
+    u8 *work = actor + 0x2E8;
+    u8 *debris;
+    u8 joint;
+    u8 other;
+
+    if (*(s8 *)(actor + 0xA7) == -1) {
+        if (work[0x82] == 0) {
+            Sound_call2(0x1B5, actor + 0x14);
+            work[0x82] = 1;
+        }
+        if (*(s16 *)(work + 0x76) != 0) {
+            if (!(*(s16 *)(work + 0x76) & 3)) {
+                other = work[0x78] & 7;
+                joint = D_80117B84[other].joint;
+                *(Vec_8010720C *)(work + 0x24) = D_80117B84[work[0x78] & 7].offset;
+                debris = func_80031618();
+                if (debris != NULL) {
+                    debris[0] = 5;
+                    debris[2] = 0x80;
+                    debris[3] = 0x40;
+                    debris[0xD] = work[0x78] & 3;
+                    *(s16 *)(debris + 0x38) = ((Actor_8010720C *)actor)->cells[joint].x + *(u16 *)(work + 0x24);
+                    *(s16 *)(debris + 0x3A) = ((Actor_8010720C *)actor)->cells[joint].y + *(u16 *)(work + 0x26);
+                    *(s16 *)(debris + 0x3C) = ((Actor_8010720C *)actor)->cells[joint].z + *(u16 *)(work + 0x28);
+                }
+            }
+            *(s16 *)(work + 0x76) -= 1;
+        } else if (func_80042208() != 0) {
+            Sce_flag_on(0x52);
+            Sound_call2(0xA4, actor + 0x14);
+            actor[9]++;
+        } else {
+            *(s16 *)(work + 0x76) = 0x78;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801073C4);
 extern void (*D_80117BD4[])(u8 *);
 
@@ -1535,10 +2853,150 @@ void func_801076E8(u8 *work) {
     D_80117EBC[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80107724);
+typedef struct {
+    ActorVector home;
+    s16 homeAngle;
+    u8 padA[0xC - 0xA];
+    void *kind;
+    void *steps;
+    u8 x14, x15;
+    s16 x16;
+    s32 x18;
+    u8 pad1C[0x34 - 0x1C];
+    s32 x34;
+    u8 pad38[0x40 - 0x38];
+    s32 x40, x44;
+} Work_80107724;
+typedef struct {
+    u8 flags, x1, x2, kind;
+    u8 pad4[8 - 4];
+    u8 routine, step, xA, xB;
+    u8 padC[0x10 - 0xC];
+    s32 x10;
+    ActorVector pos;
+    u8 pad1C[0x44 - 0x1C];
+    s16 speedX, speedY, speedZ;
+    u8 pad4A[0x54 - 0x4A];
+    s16 rotX, angle, rotZ;
+    u8 pad5A[0x6E - 0x5A];
+    s16 x6E;
+    u8 pad70[0x78 - 0x70];
+    void *x78;
+    u8 pad7C[0xAC - 0x7C];
+    u8 action;
+    u8 padAD[0xB0 - 0xAD];
+    s16 xB0, xB2;
+    u8 padB4[0x158 - 0xB4];
+    s32 color0, color1;
+    u8 pad160[0x348 - 0x160];
+    Work_80107724 work;
+} Actor_80107724;
+typedef struct { u8 b[0x38]; } Kind_80107724;
+typedef union { s32 word; struct { s8 on; u8 area, room, x3; } at; } Event_80107724;
+void func_80107DD4(UpdateActor *actor);
+
+/* Sets up the actor: colours, work area, home position and first animation. */
+void func_80107724(Actor_80107724 *actor) {
+    extern Event_80107724 D_800C1B88;
+    extern u8 D_80117BF6[];
+    extern Kind_80107724 D_80117C94[];
+    extern u8 D_80117EB0[];
+    extern u8 D_8011F494;
+    Work_80107724 *work = &actor->work;
+
+    actor->flags |= 2;
+    func_8002F9C4((s32)actor, 0);
+    actor->color0 = 0x2000200;
+    actor->color1 = 0x200;
+    ((s16 *)&actor->color1)[1] = 0x4210;
+    work->x14 = 0;
+    work->x16 = 0;
+    work->x18 = 0;
+    work->x15 = 1;
+    work->x34 = 0x4800000;
+    work->x40 = 0;
+    work->x44 = 0;
+    work->steps = D_80117BF6;
+    work->kind = &D_80117C94[actor->kind];
+    if (D_800C1B88.at.on != 0 && D_800C1B88.at.area == 0x19 && D_800C1B88.at.room == 3) {
+        D_8011F494 = 1;
+    }
+    work->home = actor->pos;
+    work->homeAngle = actor->angle;
+    actor->rotX = 0;
+    actor->rotZ = 0;
+    actor->speedX = 0;
+    actor->speedZ = 0;
+    actor->x6E = 0;
+    actor->xB0 = 0;
+    actor->xB2 = 0;
+    actor->x78 = D_80117EB0;
+    actor->x10 = 0;
+    actor->step = 0;
+    actor->xA = 0;
+    actor->xB = 0;
+    actor->action = 0;
+    actor->routine++;
+    func_800322A8(actor, 0, 0);
+    func_80107DD4(actor);
+}
+
 RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80107898);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80107DD4);
+void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+u8 func_80108CAC(ActorVector, ActorVector, s32, s32);
+u8 func_80108DB4(u8 *actor);
+void func_8010896C();
+extern void (*D_80117ECC[])();
+extern u8 D_8011F494;
+
+typedef struct {
+    /* 0x00 */ u8 pad00[0x14];
+    /* 0x14 */ u8 flags;
+    /* 0x15 */ u8 hasShadow;
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ s32 hit;
+    /* 0x1C */ u8 pad1C[0x18];
+    /* 0x34 */ s32 shadowColor;
+    /* 0x38 */ ActorVector shadow;
+    /* 0x40 */ s32 shadowWork;
+} Body_80107DD4;
+
+/* Updates the person while the player is within 8000 units: runs its step, animates it, draws its shadow and records what it touches. */
+void func_80107DD4(UpdateActor *actor) {
+    Body_80107DD4 *body = (Body_80107DD4 *)((u8 *)actor + 0x348);
+
+    if (func_80108CAC(*(ActorVector *)&D_800B51C4, actor->pos, 0x1F40, 0x1F40)) {
+        actor->prevPos = actor->pos;
+        actor->prevFixed = actor->fixed;
+        actor->prevRot = actor->rot;
+        actor->x15E = 0x4210;
+        D_80117ECC[actor->step](actor);
+        func_8010896C(actor);
+        if (actor->prevAction != actor->action) {
+            func_800322A8(actor, actor->action, 0);
+        } else {
+            func_80032488(actor);
+        }
+        actor->prevAction = actor->action;
+        body->shadow = *(ActorVector *)((u8 *)actor + 0x180);
+        if (body->hasShadow) {
+            func_800341BC(&body->shadow, 0x3C, 0, 0x8000, actor->x1, &body->shadowWork, body->shadowColor, 0, 0);
+        }
+        if (!(body->flags & 2)) {
+            func_80051B68(actor, 3, -1, 0);
+        }
+        body->shadowWork = 0;
+        body->hit = func_8004B414((NpcActor *)actor);
+        if (D_8011F494) {
+            body->hit |= func_80108DB4((u8 *)actor);
+        }
+        if (actor->flags & 2) {
+            func_8002C8CC(actor, 0x30, 0x200, 0);
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108018);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108038);
 
@@ -1569,10 +3027,172 @@ void func_8010806C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801080C0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108270);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108374);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801085A4);
+#define actor ((NpcActor *)arg0)
+/* Turns and walks toward the target point, and ends the walk on arrival or near the player. */
+void func_801080C0(u8 *arg0) {
+    s16 target[4];
+    NpcPatrolState *work = (NpcPatrolState *)(arg0 + 0x348);
+    u8 *player = (u8 *)&Player_work;
+    s16 turn = 0x20;
+
+    if (actor->action == 2) {
+        turn = 0xC8;
+    }
+    target[0] = *(s16 *)(arg0 + 0x364);
+    target[2] = *(s16 *)(arg0 + 0x366);
+    actor->rot.y = (actor->rot.y + func_80031BEC(&actor->pos, target, actor->rot.y, turn)) & 0xFFF;
+    actor->pos.y = func_80048E6C(arg0);
+    actor->fixed.x = actor->pos.x << 16;
+    actor->fixed.y = actor->pos.y << 16;
+    actor->fixed.z = actor->pos.z << 16;
+    func_8002FEA4(actor, actor->speed, 0, 0);
+    if (NPC_ABS(actor->pos.x - *(s16 *)((u8 *)work + 0x1C)) <= 0x28 &&
+        NPC_ABS(actor->pos.z - *(s16 *)((u8 *)work + 0x1E)) <= 0x28) {
+        arg0[8] = 1;
+    }
+    if (*(s32 *)((u8 *)work + 0x18) != 0 || (u8)func_80108CAC(*(ActorVector *)(player + 0x14), actor->pos, 0x64, 0x64)) {
+        arg0[8] = 1;
+    }
+}
+#undef actor
+
+/* Moves the actor forward along the ground, and ends its routine when its
+ * time runs out, when it hits something or when it reaches the player. */
+void func_80108270(u8 *arg) {
+#define actor ((UpdateActor *)arg)
+    actor->pos.y = func_80048E6C(arg);
+    actor->fixed.x = actor->pos.x << 16;
+    actor->fixed.y = actor->pos.y << 16;
+    actor->fixed.z = actor->pos.z << 16;
+    func_8002FEA4((NpcActor *)arg, actor->forward, 0, 0);
+    if (--*(u16 *)(arg + 0x35E) == 0) {
+        actor->routine = 1;
+    }
+    if (*(s32 *)(arg + 0x360) != 0 ||
+        func_80108CAC(*(ActorVector *)&D_800B51C4, actor->pos, 0x64, 0x64)) {
+        actor->routine = 1;
+    }
+#undef actor
+}
+
+/* Turns toward the player, leaps, falls until it lands and then slides to a stop. */
+void func_80108374(u8 *actor) {
+    u8 *player = (u8 *)&Player_work;
+    u8 step = actor[0xA];
+    s16 turn;
+
+    switch (step) {
+    case 0:
+        turn = func_80031BEC(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), 0x800);
+        *(s16 *)(actor + 0x46) = -0x21C;
+        *(s16 *)(actor + 0x48) = 0x5A;
+        actor[0xAC] = 5;
+        *(u16 *)(actor + 0x56) += turn;
+        if (actor[0x35D] != 0) {
+            actor[0x35D]--;
+        }
+        actor[0xA]++;
+        break;
+    case 1:
+        actor[0xA] = step + 1;
+        (*(u16 *)(actor + 0x16))--;
+        *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x14) << 16;
+        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+        *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x18) << 16;
+        break;
+    case 2:
+        if (*(s16 *)(actor + 0x16) >= (s16)func_80048E6C(actor)) {
+            actor[0xAC] = 6;
+            *(s16 *)(actor + 0x48) = 0;
+            *(s16 *)(actor + 0x46) = 0;
+            *(s16 *)(actor + 0x16) = func_80048E6C(actor);
+            *(s16 *)(actor + 0x35E) = 0x14;
+            *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x14) << 16;
+            *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+            *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x18) << 16;
+            actor[0xA]++;
+        }
+        func_8002FEA4((NpcActor *)actor, -0xA0, *(s16 *)(actor + 0x46), 0);
+        if (*(s16 *)(actor + 0x16) >= 0) {
+            *(s16 *)(actor + 0x16) = -1;
+        }
+        *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x14) << 16;
+        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+        *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x18) << 16;
+        *(u16 *)(actor + 0x46) += *(u16 *)(actor + 0x48);
+        break;
+    case 3:
+        *(s16 *)(actor + 0x16) = func_80048E6C(actor);
+        *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x14) << 16;
+        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+        *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x18) << 16;
+        func_8002FEA4((NpcActor *)actor, -0x20, 0, 0);
+        if (*(s8 *)(actor + 0xA7) < 0) {
+            actor[8] = 1;
+        }
+        break;
+    }
+}
+
+/* Steps a thrown townsperson through its flight frame by frame, then puts it back on the ground. */
+void func_801085A4(void *arg) {
+    typedef struct {
+        u8 pad0[0x8];
+        u8 routine, x9, frame;
+        u8 padB[0x14 - 0xB];
+        s16 x, y, z, pad1A;
+        s32 fixedX, fixedY, fixedZ;
+        u8 pad28[0x44 - 0x28];
+        s16 forward, rise;
+        u8 pad48[0xAC - 0x48];
+        u8 action;
+    } Actor_801085A4;
+    Actor_801085A4 *actor = arg;
+
+    switch (actor->frame) {
+    case 0:
+        actor->action = 9;
+        actor->forward = 0x1E0;
+        actor->rise = 0;
+        actor->y = func_80048E6C((u8 *)actor);
+        actor->fixedX = actor->x << 16;
+        actor->fixedY = actor->y << 16;
+        actor->fixedZ = actor->z << 16;
+        break;
+    case 7:
+        actor->action = 0xA;
+        actor->forward = 0x1E0;
+        actor->rise = -0x120;
+        break;
+    case 8:
+        actor->rise = -0x40;
+        break;
+    case 12:
+        actor->rise = -0xC0;
+        break;
+    case 13:
+        actor->rise = 0x170;
+        break;
+    case 15:
+        actor->forward = 0xB0;
+        actor->y = -1;
+        actor->rise = 0;
+        actor->action = 0xB;
+        actor->fixedX = actor->x << 16;
+        actor->fixedY = actor->y << 16;
+        actor->fixedZ = actor->z << 16;
+        break;
+    case 26:
+        actor->routine = 1;
+        actor->y = func_80048E6C((u8 *)actor);
+        actor->fixedX = actor->x << 16;
+        actor->fixedY = actor->y << 16;
+        actor->fixedZ = actor->z << 16;
+        break;
+    }
+    actor->frame++;
+    func_8002FEA4((NpcActor *)actor, actor->forward, actor->rise, 0);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801086F0(void *arg0) {
@@ -1585,11 +3205,151 @@ void func_801086F0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108750);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010896C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108CAC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108D18);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108DB4);
+/* Walks toward the point beside the player and starts the attack when in reach. */
+void func_80108750(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_80108750;
+    typedef struct { s16 value; u8 pad2[0x38 - 2]; } Row_80108750;
+    typedef struct { u8 b[0x38]; } Set_80108750;
+    extern Row_80108750 D_80117CC4[];
+    extern Row_80108750 D_80117CC6[];
+    extern u8 D_80117C64[];
+    extern Set_80108750 D_80117C94[];
+    u8 func_80108CAC(ActorVector, ActorVector, s32, s32);
+    Vec_80108750 target;
+    s16 speed;
+    s32 dx, dz;
+
+    target = *(Vec_80108750 *)&D_800B51C4;
+    target.x += *(u16 *)(actor + 0x366);
+    target.z += *(u16 *)(actor + 0x368);
+    speed = 0x20;
+    if (actor[0xAC] == 2) {
+        speed = 0xC8;
+    }
+    *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, &target, *(s16 *)(actor + 0x56), speed)) & 0xFFF;
+    *(s16 *)(actor + 0x16) = func_80048E6C(actor);
+    *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x14) << 16;
+    *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+    *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x18) << 16;
+    func_8002FEA4((NpcActor *)actor, *(s16 *)(actor + 0x44), 0, 0);
+    func_80108D18(actor);
+    dx = *(s16 *)(actor + 0x14) - target.x;
+    dz = *(s16 *)(actor + 0x18) - target.z;
+    if (dx * dx + dz * dz < *(s16 *)(actor + 0x364) * *(s16 *)(actor + 0x364)) {
+        actor[8] = 1;
+    } else if (!(u8)((s32 (*)(ActorVector, ActorVector, s32, s32))func_80108CAC)(*(ActorVector *)(actor + 0x14), *(ActorVector *)(actor + 0x348),
+                              D_80117CC4[actor[3]].value, D_80117CC6[actor[3]].value)) {
+        *(u8 **)(actor + 0x358) = D_80117C64;
+        actor[8] = 1;
+        *(Set_80108750 **)(actor + 0x354) = &D_80117C94[actor[3]];
+    }
+}
+
+#include "stage_shield_8010896c.h"
+// Tests the player against the actor's two boxes and switches its reaction state.
+void func_8010896C(u8 *actor) {
+    extern u8 D_800B51B9;
+    extern u8 D_80117C54[];
+    extern u8 D_80117C74[];
+    extern Kind_8010896C D_80117C94[];
+    extern Kind_8010896C D_80117CA4[];
+    extern Kind_8010896C D_80117CB4[];
+    extern Size_8010896C D_80117CC4[];
+    extern Size_8010896C D_80117CC6[];
+    extern Size_8010896C D_80117CC8[];
+    extern Size_8010896C D_80117CCA[];
+    Work_8010896C *work = (Work_8010896C *)(actor + 0x348);
+
+    if (*(s32 *)(actor + 0x388) & 0x8000000) {
+        work->anim = D_80117C74;
+        if (work->count < 2) {
+            work->move = &D_80117CB4[actor[3]];
+        }
+        actor[8] = 1;
+    } else if (actor[9] != 5) {
+        if (actor[9] != 6) {
+        if (!(work->flags & 1)) {
+            if (func_80108CAC(((Target_8010896C *)((u8 *)&D_800B51C4 - 0x14))->pos, *(ActorVector *)work,
+                              D_80117CC4[actor[3]].value, D_80117CC6[actor[3]].value) & 0xFF) {
+                if (func_80108CAC(((Target_8010896C *)((u8 *)&D_800B51C4 - 0x14))->pos, *(ActorVector *)(actor + 0x14),
+                                  D_80117CC8[actor[3]].value, D_80117CCA[actor[3]].value) & 0xFF) {
+                    if (actor[0xAC] != 0 || D_800B51B9 >= 7 || (u32)(D_800B51B9 - 2) < 2) {
+                        work->flags |= 1;
+                        if (work->count != 0) {
+                            s32 kind = actor[3];
+
+                            work->anim = D_80117C54;
+                            work->move = &D_80117CA4[kind];
+                            actor[8] = 1;
+                        }
+                    }
+                }
+            }
+        } else if (!(func_80108CAC(((Target_8010896C *)((u8 *)&D_800B51C4 - 0x14))->pos, *(ActorVector *)work,
+                                  D_80117CC4[actor[3]].value, D_80117CC6[actor[3]].value) & 0xFF)) {
+            work->flags &= 0xFE;
+            work->move = &D_80117C94[actor[3]];
+        }
+        }
+    }
+}
+
+u8 func_80108CAC(ActorVector a, ActorVector b, s32 rangeX, s32 rangeZ) {
+    if ((u16)(rangeX + (a.x - b.x)) < (s16)rangeX * 2 && (u16)(rangeZ + (a.z - b.z)) < (s16)rangeZ * 2) {
+        return 1;
+    }
+    return 0;
+}
+
+typedef struct {
+    u16 sound, hold;
+} SoundCue_80108D18;
+
+typedef struct {
+    u8 pad00[0x14];
+    ActorVector pos;
+    u8 pad1C[0x374 - 0x1C];
+    SoundCue_80108D18 *cue;
+    u16 timer;
+} CueActor_80108D18;
+
+/* Step through a list of timed sounds; an entry of 0xFFFF jumps back. */
+M2C_UNK func_80108D18(CueActor_80108D18 *actor) {
+    if (--actor->timer == 0) {
+        if (actor->cue->sound != 0) {
+            Sound_call2(actor->cue->sound, &actor->pos);
+        }
+        actor->timer = actor->cue->hold;
+        actor->cue++;
+        if (actor->cue->sound == 0xFFFF) {
+            actor->cue -= actor->cue->hold;
+        }
+    }
+}
+
+extern ActorVector D_80117EF0;
+
+/* Keeps the actor out of a round obstacle: undoes the x or z step that enters it. Returns which were undone. */
+u8 func_80108DB4(u8 *actor) {
+    u8 undone = 0;
+    ActorVector place;
+
+    place.x = *(s16 *)(actor + 0x14);
+    place.z = *(s16 *)(actor + 0x30);
+    if (func_80108CAC(D_80117EF0, place, 0xAA, 0xFA)) {
+        undone = 1;
+        *(s16 *)(actor + 0x14) = *(s16 *)(actor + 0x2C);
+        *(s32 *)(actor + 0x1C) = *(s32 *)(actor + 0x34);
+    }
+    place.x = *(s16 *)(actor + 0x2C);
+    place.z = *(s16 *)(actor + 0x18);
+    if (func_80108CAC(D_80117EF0, place, 0xAA, 0xFA)) {
+        undone |= 2;
+        *(s16 *)(actor + 0x18) = *(s16 *)(actor + 0x30);
+        *(s32 *)(actor + 0x24) = *(s32 *)(actor + 0x3C);
+    }
+    return undone;
+}
 
 void func_80108F20(u8 *work) {
     D_8011804C[work[0x8]](work);
@@ -3765,7 +5525,31 @@ s32 func_8010D578(void *arg0, void *arg1) {
     return func_80031EF0(arg0 + 0x38, ((M2C_FIELD(arg0, u8 *, 3) << 0xA) - 0x400) & 0xC00, 0x1FF, arg1 + 0x14, (s32) M2C_FIELD(arg1, s16 *, 0x56), 0x1FF) & 0xFF;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010D5C4);
+/* Sets the step and the talk state from the talk flags when this actor is the one spoken to. Returns 1 when it is. */
+#define actor ((u8 *)arg)
+s32 func_8010D5C4(void *arg) {
+    u8 flags;
+    s32 state;
+
+    if (*(void **)&D_800B5334 == arg) {
+        flags = actor[0xC];
+        if (flags & 2) {
+            actor[9] = 0;
+            state = 0xCB;
+        } else if (flags & 1) {
+            actor[9] = 1;
+            state = 0xCA;
+        } else {
+            actor[9] = 2;
+            state = 0xCC;
+        }
+        actor[0xB] = state;
+        return 1;
+    }
+    return 0;
+}
+#undef actor
+
 void func_8001E390(s32);
 /* Keep the pair of story flags in step. */
 void func_8010D62C(void) {
@@ -4033,7 +5817,24 @@ void func_8010DDB4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010DE8C);
+typedef struct { u8 pad0[0xB]; u8 facing; u8 padC[0xC]; s32 m[5]; s32 t[3]; } Actor_80109754;
+
+/* Resets the actor's matrix to identity, tilts it by a table angle and turns it by its facing. */
+void func_8010DE8C(void *arg) {
+    Actor_80109754 *actor = arg;
+    extern s16 D_801182C0[];
+
+    actor->m[0] = 0x1000;
+    actor->m[1] = 0;
+    actor->m[2] = 0x1000;
+    actor->m[3] = 0;
+    actor->m[4] = 0x1000;
+    actor->t[0] = 0;
+    actor->t[1] = 0;
+    actor->t[2] = 0;
+    ((void (*)(s32, void *))func_8007BE08)(D_801182C0[actor->facing & 7] >> 2, actor->m);
+    ((void (*)(s32, void *))RotMatrixY)(actor->facing << 6, actor->m);
+}
 
 extern s16 D_801182C0[];
 void func_80031A4C(void *);
@@ -4301,7 +6102,15 @@ void func_8010E6D8(u8 *actor) {
     *(u16 *)(actor + 0x1E) += *(s32 *)(actor + 0x28);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010E764);
+/* Marks the actor as shown, advances to the next step and runs that step's first update. */
+void func_8010E764(void *arg) {
+    u8 *actor = arg;
+
+    actor[0] |= 2;
+    actor[8]++;
+    ((void (*)(void *))func_8010E6D8)(actor);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010E798);
 
 void func_8010E7B8(u8 *work) {
@@ -4780,18 +6589,128 @@ void func_8010FB00(u8 *work) {
     D_80118488[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FB3C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FBF4);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FC58);
+typedef struct { s16 x, y, z; } Vec_8010FB3C;
+typedef struct { u8 angle, tilt; } Ray_8010FB3C;
+typedef struct {
+    u8 pad0[8];
+    u8 routine, step, xA, xB;
+    s8 place;
+    u8 xD, timer, xF;
+    u8 pad10[0x1C - 0x10];
+    s16 x, y, z;
+    u8 pad22[0x24 - 0x22];
+    s16 x24;
+    u8 pad26[0x28 - 0x26];
+    Ray_8010FB3C rays[16];
+} Burst_8010FB3C;
+
+/* Sets up a burst at its place in the table and spreads its rays evenly. */
+void func_8010FB3C(Burst_8010FB3C *burst) {
+    extern Vec_8010FB3C D_80118388[];
+    Ray_8010FB3C *ray;
+    s32 place;
+    u32 i;
+
+    burst->routine = 1;
+    burst->step = 0;
+    burst->xA = 0;
+    burst->xB = 0;
+    burst->xD = 1;
+    place = burst->place;
+    burst->timer = place << 2;
+    burst->xF = 0;
+    burst->x = D_80118388[burst->place].x;
+    burst->y = D_80118388[burst->place].y;
+    burst->z = D_80118388[burst->place].z;
+    burst->x24 = 8;
+    for (i = 0, ray = burst->rays; i < 16; i++, ray++) {
+        ray->angle = i << 3;
+    }
+}
+
+extern u8 D_8011835C[][2];
+
+/* Counts every second frame and moves to the ending routine at this kind's scene frame. */
+void func_8010FBF4(u8 *actor) {
+    if (*(u16 *)0x1F800002 & 1) {
+        actor[0xE]++;
+    }
+    if (D_8011835C[((s8 *)actor)[0xC]][0] <= D_800C4C50) {
+        actor[8] = 2;
+    }
+}
+
+extern u8 D_8011835D[];
+void func_8010FCD4();
+
+/* Counts every other frame, updates the actor, and removes it when the scene
+ * reaches the step in its table entry. */
+void func_8010FC58(u8 *actor) {
+    if (*(u16 *)0x1F800002 & 1) {
+        actor[0xE]++;
+    }
+    func_8010FCD4(actor);
+    if (D_800C4C50 == D_8011835D[((s8 *)actor)[0xC] * 2]) {
+        func_80031988(actor);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FCD4);
 
 void func_8010FE88(u8 *work) {
     D_80118494[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FEC4);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FFB0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010FFF8);
+/* Places a set piece from its table entry: rotation, scale, position and hit box. */
+void func_8010FEC4(void *arg0) {
+    typedef struct { u16 pos[3]; s16 scale; u16 rot[3]; u8 box[2]; } Entry_8010FEC4;
+    extern Entry_8010FEC4 D_801183C0[];
+    u8 *actor = arg0;
+    Entry_8010FEC4 *entry = &D_801183C0[*(s8 *)(actor + 0xC)];
+    s32 scale[4];
+    struct { s16 vx, vy, vz, pad; } rot;
+
+    actor[8] = 1;
+    actor[9] = 0;
+    actor[0xA] = 0;
+    actor[0xB] = 0;
+    actor[0xD] = 0;
+    actor[0xE] = 0;
+    actor[0xF] = 0;
+    rot.vx = entry->rot[0];
+    rot.vy = entry->rot[1];
+    rot.vz = entry->rot[2];
+    RotMatrixYXZ(&rot, actor + 0x18);
+    scale[0] = scale[2] = scale[1] = entry->scale;
+    ScaleMatrix(actor + 0x18, scale);
+    *(u16 *)(actor + 0x38) = entry->pos[0];
+    *(u16 *)(actor + 0x3A) = entry->pos[1];
+    *(u16 *)(actor + 0x3C) = entry->pos[2];
+    *(s32 *)(actor + 0x40) = 0x808080;
+    actor[2] = 0x16;
+    func_8002F9C4(actor, entry->box);
+    actor[2] = 0x1B;
+}
+
+// Once the progress counter reaches this entry's threshold, advances the actor to state 2.
+void func_8010FFB0(u8 *actor) {
+    extern u8 D_80118370[];
+
+    if (D_80118370[*(s8 *)(actor + 0xC) * 2] <= D_800C4C50) {
+        actor[8] = 2;
+        actor[0] |= 6;
+    }
+}
+
+/* Removes the object once the scene reaches the step set for its kind. */
+void func_8010FFF8(u8 *actor) {
+    extern u8 D_800C4C50, D_80118371[];
+
+    if (D_800C4C50 == D_80118371[*(s8 *)(actor + 0xC) * 2]) {
+        ((void (*)(void *))func_80031988)(actor);
+    }
+}
+
 extern void (*D_801184A8[])();
 extern void (*D_801184A0[])();
 
@@ -4807,23 +6726,371 @@ void func_80110040(u8 *work) {
     handler();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801100AC);
+typedef struct {
+    s16 x, y, z, pad6;
+    u8 size;
+    u8 pad9[7];
+} Vent_801100AC;
+extern Vent_801100AC D_801184B0[];
+
+/* Every eighth frame, let a puff of steam out of the vent this work names. */
+void func_801100AC(u8 *work) {
+    u8 *puff;
+    s8 vent;
+
+    if (*(s8 *)(work + 0xF) == 1) {
+        if (!(work[9] & 7)) {
+            puff = func_80031618();
+            if (puff != NULL) {
+                vent = work[0xC] + work[3] * 2;
+                puff[0] = 3;
+                puff[2] = work[2];
+                puff[3] = work[3];
+                puff[0xC] = work[0xC];
+                puff[0xD] = 1;
+                puff[0xE] = 0x40;
+                puff[0xF] = work[0xF];
+                *(u16 *)(puff + 0x1C) = D_801184B0[vent].x - (rand() & 0x7F);
+                *(u16 *)(puff + 0x20) = D_801184B0[vent].z - (rand() & 0x7F);
+                *(u16 *)(puff + 0x1E) = D_801184B0[vent].y;
+                *(s32 *)(puff + 0x14) = 0x3D48000E;
+                *(s32 *)(puff + 0x18) = 0x2E808080;
+                puff[0x22] = 0x40;
+                puff[0x23] = 0;
+                *(s16 *)(puff + 0x24) = (s8)D_801184B0[vent].size;
+            }
+        }
+        work[9]++;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110200);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110220);
+typedef struct {
+    u8 x, y, z, w;
+    u8 maskX, maskY, maskZ;
+    u8 pad07[9];
+} Drift_80110220;
+extern Drift_80110220 D_801184B9[];
+
+/* Moves one puff of smoke by its table step plus a random part, fades it, and frees it at the end. */
+void func_80110220(u8 *puff) {
+    s8 kind;
+    s32 r;
+
+    if (*(s8 *)(puff + 0xE) > 0) {
+        kind = puff[0xC] + puff[3] * 2;
+        r = rand();
+        *(s16 *)(puff + 0x1C) += (s8)D_801184B9[kind].x + ((s8)D_801184B9[kind].maskX & r);
+        r = rand();
+        *(s16 *)(puff + 0x1E) -= (s8)D_801184B9[kind].y + ((s8)D_801184B9[kind].maskY & r);
+        r = rand();
+        *(s16 *)(puff + 0x20) += (s8)D_801184B9[kind].z + ((s8)D_801184B9[kind].maskZ & r);
+        *(s16 *)(puff + 0x24) += (s8)D_801184B9[kind].w;
+        *(s32 *)(puff + 0x18) += 0xFFFEFEFF;
+        puff[0xE]--;
+    } else {
+        func_80031988(puff);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110380);
 
 void func_801103A0(u8 *work) {
     D_80118510[work[0x4]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801103DC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110630);
+M2C_UNK func_8001EAE8(M2C_UNK *);
+void func_80111C08(s32 index);
+extern s32 D_800B55D8;
+extern s32 D_800B55DC;
+extern s32 D_800B55E0;
+extern s16 D_800B55E8;
+extern s16 D_800B55EA;
+extern s16 D_800B55EC;
+extern s16 D_800B55F0;
+extern s16 D_800B55F2;
+extern s16 D_800B55F4;
+extern u8 D_800B55F8;
+extern u8 D_800B51B8;
+extern u8 D_800B5224;
+extern u8 D_800B5226;
+extern u8 *D_800BC7F0;
+s32 func_8001B314();
+s32 func_8001D58C();
+s32 func_8001D878();
+s32 func_8001DE84();
+s32 func_8001E6C0();
+s32 func_8001EC0C();
+s32 func_8001F070();
+s32 func_8001F1DC();
+
+/* Opens the scene: sets up its tables, waits for the player and the fade, then
+   hands over to the next part. Keeps the scene running in every step. */
+void func_801103DC(u8 *actor) {
+    extern u8 D_80118544[];
+    extern u8 D_8011856C[];
+    extern u8 D_801185BC[];
+    extern u8 D_80118D98[];
+    extern u8 D_80118DA8[];
+    u8 *player = (u8 *)&Player_work;
+
+    switch (actor[5]) {
+    case 0:
+        Obj_work_flag_change(0x7E, 0x80);
+        func_8001B314();
+        func_8001E6C0(0, 0, 0);
+        actor[0xA] = 0x80;
+        *(s32 *)(actor + 0xC) = 0;
+        actor[0xB] = 0;
+        D_800BC7F0 = D_8011856C;
+        *(u8 **)(actor + 0xA4) = D_80118D98;
+        func_8001EAE8((M2C_UNK *)D_80118544);
+        func_8001EAE8((M2C_UNK *)(D_80118544 + 0x14));
+        actor[5]++;
+        break;
+    case 1:
+        if (func_80042238(player) != 0) {
+            D_800B51B8 = 3;
+            D_800B51B9 = 1;
+            D_800B5226 = 0;
+            D_800B5224 = 0;
+            D_800B55E8 = 0;
+            D_800B55EA = 0;
+            D_800B55EC = 0;
+            D_800B55D8 = 0;
+            D_800B55DC = 0;
+            D_800B55E0 = 0;
+            D_800B55F0 = 0;
+            D_800B55F2 = 0;
+            D_800B55F4 = 0;
+            D_800B55F8 = 0x30;
+            D_800B526D |= 0x10;
+            player[0] &= 0xFD;
+            func_80111C08(0);
+            actor[5]++;
+        }
+        break;
+    case 2:
+        if (D_80098A72 == 0) {
+            func_8001D58C(0x20000019);
+            actor[5]++;
+        }
+        break;
+    case 3:
+        if (func_8001D878() != 0) {
+            func_8001F1DC();
+            D_800BC7F0 = D_801185BC;
+            *(u8 **)(actor + 0xA4) = D_80118DA8;
+            actor[5] = 0;
+            actor[6] = 0;
+            actor[7] = 0;
+            actor[0xA] &= 3;
+            actor[4]++;
+        }
+        break;
+    }
+    if (func_8001DE84() != 0) {
+        actor[0xA] |= 1;
+    }
+    func_8001EC0C();
+    func_8001F070();
+}
+
+M2C_UNK func_8001EC0C();
+M2C_UNK func_8001F070();
+
+/* Runs the scene step until the scene ends or is skipped, then moves to the next state. */
+void func_80110630(u8 *actor) {
+    if (actor[8] == 0xFF) {
+        func_80017C30(0xA);
+        actor[5] = 0;
+        actor[4]++;
+    } else {
+        (*(void (**)(u8 *))(*(u8 **)(actor + 0xA4) + 4))(actor);
+        if (func_8001DE84() != 0 || actor[0xA] == 1) {
+            func_80017C30(0xA);
+            actor[5] = 0;
+            actor[4]++;
+        }
+    }
+    func_8001EC0C();
+    func_8001F070();
+}
+
 RODATA_FILE(04);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801106C4);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801108C8);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801109C0);
+/* Runs the end of the scene: frees the player, preloads the next area's data, requests that area and cleans up. */
+void func_801106C4(u8 *work) {
+    u8 *player = (u8 *)&Player_work;
+    extern s8 D_800A395C;
+    s32 Cd_read_comb();
+    s32 Cd_read_sync2();
+    s32 Sound_call();
+    s32 func_8001D494();
+    s32 func_8003697C();
+    s32 func_8003786C();
+    s32 func_80039820();
+    void Obj_work_flag_change();
+    void func_80111D50();
+
+    switch (work[5]) {
+    case 0:
+        if (D_80098A72 == 0) {
+            func_8001D494(0, 1, 0);
+            Obj_work_flag_change(0x7E, 0x80);
+            work[5]++;
+        }
+        break;
+    case 1:
+        func_80042314(player);
+        player[0x76] = 0;
+        player[0] |= 3;
+        work[5]++;
+        break;
+    case 2:
+        if (work[0xB] == 0) {
+            Cd_read_comb(0xB5);
+        }
+        work[5]++;
+        break;
+    case 3:
+        if (work[0xB] == 0 && Cd_read_sync2() != 0) {
+            break;
+        }
+        work[5]++;
+        break;
+    case 4:
+        func_8003697C();
+        D_800A395C = 1;
+        func_80039820();
+        D_800C356C = -1;
+        D_800C356E = 0x19;
+        D_800C3560 = -0xCE4;
+        D_800C3562 = -1;
+        D_800C3564 = -0x99C;
+        D_800C356A = 0xC00;
+        D_800C356F = 0;
+        D_800C356D = 0;
+        D_800C3571 = 0xFF;
+        D_800C3570 = 0xFF;
+        work[5]++;
+        break;
+    case 5:
+        func_8003786C(0x1B);
+        func_8003786C(0x1C);
+        func_8003786C(0x1D);
+        func_8003786C(0x25);
+        func_8003786C(0x26);
+        func_8003786C(0x27);
+        func_80111D50();
+        Sound_call(0x26, 0, 0);
+        func_80017C30(2);
+        work[0] = 0;
+        break;
+    }
+    if (work[0xA] != 0) {
+        func_8001EC0C();
+        func_8001F070();
+    }
+}
+
+void func_80111C6C(u8 *actor);
+
+/* Places the player at frame 235 of the scene, then walks them along x with a
+ * footstep every 16 frames. */
+void func_801108C8(u8 *event) {
+    u8 *player = (u8 *)&Player_work;
+    s32 frame;
+
+    if (*(s32 *)(event + 0x10) == 0xEB) {
+        D_800B55F8 = 0x80;
+        D_800B55E8 = -0x1C2;
+        D_800B55EA = 0;
+        D_800B55EC = 0x64;
+        D_800B55D8 = -0x1C20000;
+        D_800B55DC = 0;
+        D_800B55E0 = 0x640000;
+        D_800B55F0 = 0;
+        D_800B55F2 = 0xC00;
+        D_800B55F4 = 0;
+        player[0] |= 2;
+    }
+    D_800B55E8 += 3;
+    D_800B55D8 = D_800B55E8 << 16;
+    frame = *(s32 *)(event + 0x10);
+    if (frame >= 0xEC && (frame & 0xF) == 0) {
+        Sound_call2(0x90, player + 0x438);
+    }
+    func_80111C6C(player);
+}
+
+/* Runs the cutscene's camera cues while raising the player, with a sound every sixteen frames. */
+void func_801109C0(u8 *scene) {
+    extern s32 D_800B55D8;
+    extern s16 D_800B55E8;
+    u8 *player = (u8 *)&Player_work;
+
+    switch (*(s32 *)(scene + 0x10)) {
+    case 0:
+        D_800B55E8 = -0x352;
+        D_800B55D8 = 0xFCAE0000;
+        func_80111C08(1);
+        break;
+    case 0x46:
+        func_80111C08(2);
+        break;
+    case 0x3C:
+        func_80111C08(3);
+        break;
+    case 0x14:
+        func_80111C08(2);
+        break;
+    case 0x5A:
+        func_80111C08(4);
+        break;
+    }
+    *(u16 *)(player + 0x438) += 4;
+    *(s32 *)(player + 0x428) = *(u16 *)(player + 0x438) << 16;
+    if ((*(s32 *)(scene + 0x10) & 0xF) == 0) {
+        Sound_call2(0x90, &D_800B55E8);
+    }
+    func_80111C6C(player);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110AB8);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110AC0);
+/* Scripted cues of the scene: camera shake, sounds and model changes at set times. */
+void func_80110AC0(void *arg0) {
+    extern s32 D_800B55D8;
+    extern s16 D_800B55E8;
+    extern u8 D_800B55F8;
+    M2C_UNK Sound_call2(M2C_UNK, void *);
+    switch (*(s32 *)((u8 *)arg0 + 0x10)) {
+    case 0:
+        D_800B55E8 = -0xC8;
+        D_800B55D8 = 0xFF380000;
+        D_800B55F8 = 0x81;
+        func_80111C08(5);
+        break;
+    case 2:
+    case 8:
+        Sound_call2(0x90, &D_800B55E8);
+        break;
+    case 0xA:
+        func_80111C08(6);
+        break;
+    case 0x3A:
+        func_80111C08(5);
+        break;
+    case 0x6E:
+        D_800B55F8 = 0x82;
+        func_80111C08(8);
+        break;
+    case 0x28:
+        func_80111C08(7);
+        break;
+    }
+    func_80111C6C((u8 *)&Player_work);
+}
+
 M2C_UNK func_8001EAE8(M2C_UNK *);
 void func_80111C08(s32 index);
 void func_80111C6C(u8 *actor);
@@ -4865,8 +7132,39 @@ void func_80110C88(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110CCC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110D14);
+// On the first frame sets the flag and starts a sound step, then updates the player.
+void func_80110CCC(u8 *actor) {
+    extern u8 D_800B55F8;
+    if (*(s32 *)(actor + 0x10) == 0) {
+        D_800B55F8 = 0x83;
+        func_80111C08(0xA);
+    }
+    func_80111C6C((u8 *)&Player_work);
+}
+
+/* Sets the head's animation and message as the scene timer passes each mark. */
+void func_80110D14(u8 *actor) {
+    void func_80111C08();
+    void func_80111C6C();
+    extern u8 D_800B55F8;
+
+    switch (*(s32 *)(actor + 0x10)) {
+    case 0:
+        (*(u8 **)(actor + 0x24))[9] = 3;
+        (*(u8 **)(actor + 0x24))[0xA] = 0;
+        func_80111C08(0xA);
+        break;
+    case 0xA:
+        *(u8 *)&D_800B55F8 = 0x84;
+        func_80111C08(0xB);
+        break;
+    case 0x14:
+        func_80111C08(0xC);
+        break;
+    }
+    func_80111C6C(&Player_work);
+}
+
 extern s32 D_800B55D8;
 extern s16 D_800B55E8;
 
@@ -4894,7 +7192,26 @@ void func_80110DF0(void *arg0) {
 }
 /* Warning: struct PL_WORK2 is not defined (only forward-declared) */
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110E44);
+/* Scene script: place the player on frame 5, then change his face on cue. */
+void func_80110E44(u8 *scene) {
+    switch (*(s32 *)(scene + 0x10)) {
+    case 5:
+        D_800B55EA = -7;
+        D_800B55DC = -0x70000;
+        *(u8 *)&D_800B55F8 = 0x85;
+        func_80111C08(0xF);
+        (*(u8 **)(scene + 0x24))[9] = 5;
+        (*(u8 **)(scene + 0x24))[0xA] = 0;
+        break;
+    case 0xA:
+        func_80111C08(0x10);
+        break;
+    case 0x5C:
+        func_80111C08(0x11);
+        break;
+    }
+    func_80111C6C((u8 *)&Player_work);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80110F00(void *arg0) {
@@ -4906,7 +7223,21 @@ void func_80110F00(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110F44);
+/* Scene script: parks the player and starts the first actor on frame 0, then talks on frame 0x14. */
+void func_80110F44(u8 *scene) {
+    if (*(s32 *)(scene + 0x10) == 0) {
+        D_800B55E8 = -0xB4;
+        D_800B55D8 = 0xFF4C0000;
+        D_800B55F8 = 0x86;
+        func_80111C08(0x11);
+        (*(u8 **)(scene + 0x24))[9] = 7;
+        (*(u8 **)(scene + 0x24))[0xA] = 0;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x14) {
+        func_80111C08(0x12);
+    }
+    func_80111C6C((u8 *)&Player_work);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80110FE0(void *arg0) {
@@ -4918,7 +7249,25 @@ void func_80110FE0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111024);
+extern M2C_UNK D_80118530;
+s32 func_8003187C();
+
+/* Moves the player's saved spot and starts action 9, then frees the scene's
+   second actor at frame 0x262. */
+void func_80111024(u8 *scene) {
+    if (*(s32 *)(scene + 0x10) == 0) {
+        D_800B55EC = 0x12C;
+        D_800B55E0 = 0x12C0000;
+        D_800B55F8 = 0x84;
+        (*(u8 **)(scene + 0x24))[9] = 9;
+        (*(u8 **)(scene + 0x24))[0xA] = 0;
+        func_8001EAE8(&D_80118530);
+    }
+    if (*(s32 *)(scene + 0x10) == 0x262) {
+        func_8003187C(*(u8 **)(scene + 0x28));
+    }
+}
+
 void func_80111C08(s32 index);
 void func_80111C6C(u8 *actor);
 extern s32 D_800B55E0;
@@ -4951,7 +7300,25 @@ void func_80111144(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8011119C);
+/* Scene timeline: changes the player's mouth by frame, then animates the player's face. */
+void func_8011119C(u8 *work) {
+    switch (*(s32 *)(work + 0x10)) {
+    case 0:
+        D_800B55F8 = 0x87;
+        func_80111C08(0x14);
+        break;
+    case 0x18:
+        func_80111C08(0x19);
+        break;
+    case 0x4A:
+        func_80111C08(0x15);
+        break;
+    case 0x64:
+        func_80111C08(0x15);
+        break;
+    }
+    func_80111C6C((u8 *)&Player_work);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8011122C(void *arg0) {
@@ -4961,15 +7328,293 @@ void func_8011122C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8011125C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801113C4);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111458);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111564);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111634);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801117A8);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801119DC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111A78);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111B1C);
+extern s16 D_80118E88[];
+extern s32 D_800BC7D4;
+
+/* Runs the steps of the event: starts two actors, spawns two glows, then
+ * shakes the view. */
+void func_8011125C(u8 *event) {
+    u8 *glow;
+
+    switch (*(s32 *)(event + 0x10)) {
+    case 0:
+        (*(u8 **)(event + 0x2C))[9] = 2;
+        (*(u8 **)(event + 0x2C))[0xA] = 0;
+        (*(u8 **)(event + 0x30))[9] = 2;
+        (*(u8 **)(event + 0x30))[0xA] = 0;
+        break;
+    case 0xA:
+        glow = func_80031618();
+        if (glow != NULL) {
+            glow[0] = 1;
+            glow[2] = 5;
+            glow[0xC] = 5;
+            glow[0xD] = 0;
+            glow[0xE] = 2;
+            *(s16 *)(glow + 0x1C) = 0x1C2;
+            *(s16 *)(glow + 0x1E) = -0x26E;
+            *(s16 *)(glow + 0x20) = 0x1D;
+        }
+        glow = func_80031618();
+        if (glow != NULL) {
+            glow[0] = 1;
+            glow[2] = 5;
+            glow[0xC] = 5;
+            glow[0xD] = 0;
+            glow[0xE] = 2;
+            *(s16 *)(glow + 0x1C) = 0x1C2;
+            *(s16 *)(glow + 0x1E) = -0x26E;
+            *(s16 *)(glow + 0x20) = -0x20;
+        }
+        break;
+    case 0x3C:
+        event[6]++;
+        break;
+    }
+    if (event[6] != 0) {
+        D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 16;
+    }
+}
+
+/* On the first frame releases two objects and places the camera, then shakes the view. */
+void func_801113C4(u8 *scene) {
+    extern s32 D_800BC7D4;
+    extern s16 D_80118E88[];
+    void func_80111B1C();
+
+    if (*(s32 *)(scene + 0x10) == 0) {
+        **(s8 **)(scene + 0x2C) &= ~2;
+        **(s8 **)(scene + 0x30) &= ~2;
+        func_80111B1C(0, 0);
+    }
+    D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 17;
+}
+
+/* Drives the player through the cut with a jittering height until it walks off. */
+void func_80111458(void *arg0) {
+    void func_80111B1C();
+    extern u8 D_800B55F8;
+    extern s32 D_800BC7D4;
+    extern s16 D_80118E88[];
+    u8 *actor = arg0;
+    u8 *player = (u8 *)&Player_work;
+
+    switch (*(s32 *)(actor + 0x10)) {
+    case 0:
+        D_800B55F8 = 0x89;
+        func_80111C08(0x16);
+        func_80111B1C(1, 1);
+        break;
+    case 0xA:
+        func_80111C08(0x17);
+        break;
+    case 0x32:
+        D_800B55F8 = 0x88;
+        break;
+    }
+    D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 16;
+    if (*(s32 *)(actor + 0x10) >= 0x33) {
+        *(u16 *)(player + 0x43C) += 3;
+        *(s32 *)(player + 0x430) = *(s16 *)(player + 0x438) << 16;
+    }
+    func_80111C6C(player);
+}
+
+#include "stage_pair_80111564.h"
+// Starts both part objects, switches the first one's state later, and jitters the screen offset.
+void func_80111564(Scene_80111564 *scene) {
+    extern s32 D_800BC7D4;
+    extern s16 D_80118E88[];
+    if (scene->timer == 0) {
+        scene->first->flags |= 2;
+        scene->second->flags |= 2;
+        scene->first->state = 1;
+        scene->first->step = 0;
+        scene->second->state = 1;
+        scene->second->step = 0;
+    }
+    if (scene->timer == 0x3C) {
+        scene->first->state = 3;
+        scene->first->step = 0;
+    }
+    D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 17;
+}
+
+/* Runs the take-off scene: starts it, shakes the view and lifts the player. */
+void func_80111634(u8 *actor) {
+    extern s32 D_800B55E0, D_800BC7D4;
+    extern s16 D_800B55E8, D_800B55EC, D_80118E88[];
+    void func_80031824();
+    void Sound_call();
+    void func_80111B1C();
+    extern u8 D_800B55F8;
+    u8 *player = (u8 *)&Player_work;
+
+    switch (*(s32 *)(actor + 0x10)) {
+    case 0:
+        func_80031824(*(u8 **)(actor + 0x2C));
+        func_80031824(*(u8 **)(actor + 0x30));
+        D_800B55EC = -0xD02;
+        *(u8 *)&D_800B55F8 = 1;
+        D_800B55E0 = D_800B55E8 << 16;
+        func_80111B1C(2, 0);
+        break;
+    case 0x50:
+        *(u8 *)&D_800B55F8 = 0x30;
+        break;
+    case 0x55:
+        ((void (*)(s32))func_80017C30)(0xE);
+        break;
+    }
+    D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 17;
+    if (*(s32 *)(actor + 0x10) > 0x50 && !(rand() & 7)) {
+        Sound_call(0xA1, 0, 0);
+    }
+    if (*(s32 *)(actor + 0x10) < 0x64) {
+        *(u16 *)(player + 0x43C) += 0x18;
+        *(s32 *)(player + 0x430) = *(s16 *)(player + 0x43C) << 16;
+    }
+}
+
+/* Loads and starts the stage's opening scene, places the player, and shakes the view while it runs. */
+void func_801117A8(u8 *scene) {
+    void Obj_work_flag_change();
+    void func_80111DE4();
+    s32 Cd_read_comb();
+    s32 Cd_read_sync2();
+    extern u8 D_80118544[][0x14];
+    void func_8001D494();
+    void func_8001F158();
+    void func_8003786C();
+    extern s16 D_80098A72;
+    extern s32 D_800B55D8;
+    extern s32 D_800B55E0;
+    extern s16 D_800B55E8;
+    extern s16 D_800B55EC;
+    extern s16 D_800B55F2;
+    extern s32 D_800BC7D4;
+    extern s16 D_80118E88[];
+
+    switch (scene[5]) {
+    case 0:
+        if (D_80098A72 == 0) {
+            func_8001D494(0, 1, 0);
+            Obj_work_flag_change(0x5E, 0x80);
+            scene[0xA] = 0x80;
+            Cd_read_comb(0xB5);
+            scene[5]++;
+        }
+        break;
+    case 1:
+        if (Cd_read_sync2() == 0) {
+            func_8001D58C(0x2000001C);
+            scene[0xB]++;
+            scene[5]++;
+        }
+        break;
+    case 2:
+        if (func_8001D878()) {
+            func_8001EAE8((M2C_UNK *)D_80118544[0]);
+            func_8001EAE8((M2C_UNK *)D_80118544[1]);
+            D_800B55F2 = 0xC00;
+            D_800B55E8 = -0xBB8;
+            D_800B55EC = -0xA00;
+            D_800B55D8 = -0xBB8 << 16;
+            D_800B55E0 = -0xA00 << 16;
+            func_8003786C(0x1B);
+            func_8003786C(0x1C);
+            func_8003786C(0x1D);
+            func_8003786C(0x25);
+            func_8003786C(0x26);
+            func_8003786C(0x27);
+            func_80111DE4(0);
+            func_80017C30(6);
+            scene[5]++;
+        }
+        break;
+    case 3:
+        if (D_80098A72 == 0) {
+            *(s32 *)(scene + 0x10) = 0;
+            scene[0xA] &= 1;
+            scene[5]++;
+        }
+        break;
+    case 4:
+        if (*(s32 *)(scene + 0x10) == 0x8C) {
+            func_8001F158();
+            Obj_work_flag_change(0x60, 0x80);
+            scene[5] = 0;
+        }
+        break;
+    }
+    D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 16;
+    if (func_8001DE84()) {
+        scene[0xA] |= 1;
+    }
+}
+
+void func_80111DE4(s32);
+
+/* On frame 1 start the two people; shake the screen on every frame. */
+void func_801119DC(u8 *scene) {
+    if (*(s32 *)(scene + 0x10) == 1) {
+        func_80111DE4(1);
+        (*(u8 **)(scene + 0x2C))[9] = 5;
+        (*(u8 **)(scene + 0x2C))[0xA] = 0;
+        (*(u8 **)(scene + 0x30))[9] = 5;
+        (*(u8 **)(scene + 0x30))[0xA] = 0;
+    }
+    D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 17;
+}
+
+void Obj_work_flag_change();
+void func_80111DE4();
+
+/* Scene script: starts the talk on frame 0, and shakes the view until frame 0x46. */
+void func_80111A78(u8 *scene) {
+    if (*(s32 *)(scene + 0x10) == 0) {
+        Obj_work_flag_change(0x60, 0x80);
+        func_80111DE4(2);
+    }
+    if (*(s32 *)(scene + 0x10) == 0x46) {
+        scene[6] = 0;
+        D_800BC7D4 = 0;
+    }
+    if (scene[6] != 0) {
+        D_800BC7D4 = D_80118E88[*(u16 *)0x1F800002 & 3] << 15;
+    }
+}
+
+typedef struct { s16 x, y, z, angle; } Spot_80111B1C;
+typedef struct { Spot_80111B1C spots[3]; } Spots_80111B1C;
+typedef struct {
+    s16 x, y, z;
+    u8 pad6[0xA - 6];
+    s16 angle;
+    s8 mode;
+    u8 xD, stage, param, x10, x11;
+} Request_80111B1C;
+#define request ((Request_80111B1C *)&D_800C3560)
+
+/* Asks for a move to another stage: param is passed on and spot picks where
+   the player arrives. */
+void func_80111B1C(s32 spot, s32 param) {
+    extern Spots_80111B1C D_80100468;
+    Spots_80111B1C table = D_80100468;
+
+    request->mode = -1;
+    request->stage = 0x19;
+    request->param = param;
+    request->xD = 0;
+    request->x11 = 0xFF;
+    request->x10 = 0xFF;
+    request->x = table.spots[spot].x;
+    request->y = table.spots[spot].y;
+    request->z = table.spots[spot].z;
+    request->angle = table.spots[spot].angle;
+}
+#undef request
+
 #include "stage_script_cursors.h"
 
 extern s32 D_80118FCC[];
@@ -5039,7 +7684,30 @@ void func_80111D50(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80111DE4);
+extern u8 *D_8011F4A8[];
+
+/* Spawns the two pieces of the effect of this kind and remembers them. */
+void func_80111DE4(s32 kind) {
+    s32 i;
+    u8 *effect;
+
+    for (i = 0; i < 2; i++) {
+        effect = func_80031618();
+        if (effect != NULL) {
+            D_8011F4A8[i] = effect;
+            effect[0] = 1;
+            effect[2] = 0x1F;
+            effect[3] = kind;
+            effect[0xC] = i;
+            effect[0xD] = 0;
+            effect[0xE] = 0;
+            effect[0xF] = 1;
+            effect[9] = i;
+            effect[0xA] = 0;
+        }
+    }
+}
+
 typedef struct {
     void *data;  /* 0x0 */
     s32 unk4;
@@ -5269,7 +7937,35 @@ void func_80112048(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80112328);
+/* Runs the steps of the event: frees two actors, places the player, and
+ * starts the first actor's routines 1 and 2. */
+void func_80112328(u8 *event) {
+    u8 *player = (u8 *)&Player_work;
+    u8 *actor;
+
+    if (*(s32 *)(event + 0x10) == 0) {
+        actor = *(u8 **)(event + 0x28);
+        actor[9] = 1;
+        actor[0xA] = 0;
+        actor = *(u8 **)(event + 0x2C);
+        *(s8 *)actor &= ~2;
+        actor = *(u8 **)(event + 0x30);
+        *(s8 *)actor &= ~2;
+        D_800B55D8 = 0x1040000;
+        func_80030150(player + 0x428, player + 0x438);
+    }
+    if (*(s32 *)(event + 0x10) == 0xA) {
+        actor = *(u8 **)(event + 0x28);
+        actor[9] = 1;
+        actor[0xA] = 0;
+    }
+    if (*(s32 *)(event + 0x10) == 0x1E) {
+        actor = *(u8 **)(event + 0x28);
+        actor[9] = 2;
+        actor[0xA] = 0;
+    }
+}
+
 void func_80111E84(s32 index);
 M2C_UNK func_80111EC0(M2C_UNK);
 M2C_UNK func_80111EFC();
@@ -5287,7 +7983,28 @@ void func_801123F8(void *arg0) {
     func_80111EFC();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80112464);
+/* Starts the talk pose, slides the object back for the first frames, then updates. */
+void func_80112464(u8 *scene) {
+    extern s32 D_800B55D8;
+    extern u8 D_800B55F8;
+    u8 *player = (u8 *)&Player_work;
+
+    if (*(s32 *)(scene + 0x10) == 0) {
+        u8 *part = *(u8 **)(scene + 0x28);
+        part[9] = 3;
+        part[0xA] = 0;
+        D_800B55F8 = 0x81;
+    }
+    if (*(s32 *)(scene + 0x10) < 0xC) {
+        D_800B55D8 += 0xFFFD0000;
+        func_80030150(player + 0x428, player + 0x438);
+    }
+    if (*(s32 *)(scene + 0x10) == 0xC) {
+        func_80111E84(1);
+        D_800B55F8 = 0x82;
+    }
+    func_80111EFC();
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8011251C(void *arg0) {
@@ -5300,9 +8017,83 @@ void func_8011251C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80112544);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801125AC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801126CC);
+/* Cues two effects at set times of the scene. */
+void func_80112544(void *arg0) {
+    extern u8 D_800B55F8;
+    u8 *actor = arg0;
+
+    if (*(s32 *)(actor + 0x10) == 0xA) {
+        func_80111E84(2);
+    }
+    if (*(s32 *)(actor + 0x10) == 0x19) {
+        func_80111EC0(2);
+        D_800B55F8 = 0x83;
+    }
+    func_80111EFC();
+}
+
+#include "stage_cue_801125ac.h"
+// Timed cues of one cutscene: sounds, then pose changes of its model.
+void func_801125AC(Scene_801125AC *scene) {
+    Model_801125AC *model;
+
+    if (scene->timer == 0xA) {
+        func_80111E84(1);
+        func_80111EC0(0);
+    }
+    if (scene->timer == 0x19) {
+        model = scene->model;
+        model->state = 8;
+        model->step = 0;
+    }
+    if (scene->timer == 0xAA) {
+        model = scene->model;
+        model->state = 8;
+        model->step = 2;
+    }
+    if (scene->timer == 0xB6) {
+        model = scene->model;
+        model->left = 0x14;
+        model->right = 0x15;
+    }
+    if (scene->timer == 0xDC) {
+        model = scene->model;
+        model->left = 5;
+        model->right = 8;
+    }
+    if (scene->timer == 0x15E) {
+        model = scene->model;
+        model->state = 8;
+        model->step = 3;
+    }
+    if (scene->timer == 0x1B8) {
+        model = scene->model;
+        model->state = 8;
+        model->step = 4;
+    }
+    func_80111EFC();
+}
+
+/* Sets the two parts' animations when the scene starts and again at its fifth tick. */
+void func_801126CC(u8 *actor) {
+    u8 *part;
+
+    if (*(s32 *)(actor + 0x10) == 0) {
+        part = *(u8 **)(actor + 0x2C);
+        part[9] = 2;
+        part[0xA] = 0;
+        part[0] |= 2;
+        part = *(u8 **)(actor + 0x28);
+        part[9] = 0xA;
+        part[0xA] = 0;
+    }
+    if (*(s32 *)(actor + 0x10) == 5) {
+        part = *(u8 **)(actor + 0x28);
+        part[0xA] = 2;
+        part = *(u8 **)(actor + 0x2C);
+        part[0xA] = 2;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80112738(void *arg0) {
@@ -5318,8 +8109,97 @@ void func_80112738(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8011277C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801128E8);
+/* Scene script: give the three people their routines and hands on cue. */
+void func_8011277C(u8 *scene) {
+    u8 *person;
+
+    if (*(s32 *)(scene + 0x10) == 0) {
+        person = *(u8 **)(scene + 0x28);
+        person[9] = 0xC;
+        person[0xA] = 0;
+        person = *(u8 **)(scene + 0x2C);
+        person[9] = 3;
+        person[0xA] = 0;
+        person = *(u8 **)(scene + 0x30);
+        person[9] = 1;
+        person[0xA] = 0;
+        person[0] |= 2;
+    }
+    if (*(s32 *)(scene + 0x10) == 8) {
+        person = *(u8 **)(scene + 0x28);
+        person[0x10C] = 0x14;
+        person[0x118] = 0x15;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x50) {
+        person = *(u8 **)(scene + 0x28);
+        person[9] = 0xD;
+        person[0xA] = 0;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x55) {
+        person = *(u8 **)(scene + 0x2C);
+        person[9] = 4;
+        person[0xA] = 0;
+        person = *(u8 **)(scene + 0x30);
+        person[0xA] = 2;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x58) {
+        person = *(u8 **)(scene + 0x28);
+        person[0x10C] = 5;
+        person[0x118] = 8;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x62) {
+        person = *(u8 **)(scene + 0x2C);
+        person[9] = 5;
+        person[0xA] = 0;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x6D) {
+        person = *(u8 **)(scene + 0x28);
+        person[9] = 0xE;
+        person[0xA] = 0;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x82) {
+        person = *(u8 **)(scene + 0x2C);
+        person[9] = 6;
+        person[0xA] = 0;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x98) {
+        person = *(u8 **)(scene + 0x30);
+        person[9] = 2;
+        person[0xA] = 0;
+    }
+}
+
+/* Scene script: speech, camera and player pose by frame; frame 0x190 starts three actors' actions. */
+void func_801128E8(u8 *scene) {
+    u8 *part;
+
+    if (*(s32 *)(scene + 0x10) == 0) {
+        D_800B55F8 = 0x80;
+    }
+    if (*(s32 *)(scene + 0x10) == 1) {
+        func_80111E84(3);
+        func_80111EC0(0);
+    }
+    if (*(s32 *)(scene + 0x10) == 0xA) {
+        func_80111E84(4);
+    }
+    if (*(s32 *)(scene + 0x10) == 0x28) {
+        func_80111EC0(4);
+        D_800B55F8 = 0x84;
+    }
+    if (*(s32 *)(scene + 0x10) == 0x190) {
+        part = *(u8 **)(scene + 0x28);
+        part[9] = 0xF;
+        part[0xA] = 0;
+        part = *(u8 **)(scene + 0x2C);
+        part[9] = 7;
+        part[0xA] = 0;
+        part = *(u8 **)(scene + 0x30);
+        part[9] = 3;
+        part[0xA] = 0;
+    }
+    func_80111EFC();
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801129C8(void *arg0) {
@@ -5438,7 +8318,41 @@ void func_80112B04(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80112BD8);
+typedef struct { u8 b[0x14]; } Part_80112BD8;
+
+/* Sets the scene's tables and makes its 21 sprites and three objects. */
+void func_80112BD8(u8 *scene) {
+    extern Part_80112BD8 D_8011909C[];
+    extern u8 D_801190D8[];
+    extern u8 D_801197C0[];
+    u8 *effect;
+    s32 i;
+
+    D_800BC7F0 = D_801190D8;
+    *(u8 **)(scene + 0xA4) = D_801197C0;
+    for (i = 0; i < 9; i++) {
+        effect = func_80031618();
+        if (effect != NULL) {
+            effect[0] = 1;
+            effect[2] = 0x1B;
+            effect[3] = 0;
+            effect[0xC] = i;
+        }
+    }
+    for (i = 0; i < 12; i++) {
+        effect = func_80031618();
+        if (effect != NULL) {
+            effect[0] = 1;
+            effect[2] = 0x1B;
+            effect[3] = 1;
+            effect[0xC] = i;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        func_8001EAE8((M2C_UNK *)&D_8011909C[i]);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80112CC0);
 RODATA_FILE(05);
 RODATA_WORDS(D_80100468, "0x00000000, 0x00000000, 0x0000FEAC, 0x080000C8, 0x0000F380, 0x0800F768");
@@ -5462,9 +8376,75 @@ void func_80113048(u8 *actor) {
     func_80113A2C(actor, (WideFaceAnim *)face);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80113134);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801131F0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8011327C);
+void func_801139E4();
+
+/* Shows the actor upright, starts animation 2 and its first face script, then waits. */
+void func_80113134(u8 *actor) {
+    u8 *channels = actor + 0x4E0;
+
+    if (actor[0xA] == 0) {
+        actor[0] |= 2;
+        *(s16 *)(actor + 0x54) = 0;
+        *(s16 *)(actor + 0x56) = 0;
+        *(s16 *)(actor + 0x58) = 0;
+        *(s32 *)(actor + 0x158) = 0x2000200;
+        *(s32 *)(actor + 0x15C) = 0x42100200;
+        func_8002F9C4((s32)actor, (s32)(actor + 3));
+        func_800322A8(actor, 2, 0);
+        func_801139E4(actor, channels, 0);
+        actor[0xD] = 0;
+        actor[0xE]++;
+        actor[9]++;
+        actor[0xA]++;
+    }
+}
+
+void func_801139E4(s32 unused, ChannelPair *channels, s32 index);
+
+/* Changes the actor's face at frame 90 of the scene and its pose at frame 155,
+ * and moves it back while it is walking. */
+void func_801131F0(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    switch (D_800C4C58) {
+    case 0x5A:
+        func_801139E4((s32)actor, channels, 1);
+        actor[0xE] = 0;
+        break;
+    case 0x9B:
+        func_800322A8(actor, 3, 0);
+        break;
+    }
+    if (*(s8 *)(actor + 0xE) != 0) {
+        *(s16 *)(actor + 0x18) -= 3;
+    }
+}
+
+/* Sets the actor up once, then changes its channel animation on two cues. */
+void func_8011327C(u8 *actor) {
+    void func_801139E4(s32 unused, ChannelPair *channels, s32 index);
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    s32 *cue;
+
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 4, 0);
+        func_801139E4((s32)actor, channels, 4);
+        actor[0x108] = 0x13;
+        *(s16 *)(actor + 0x14) = -0x64;
+        *(s16 *)(actor + 0x18) = 0x64;
+        *(s16 *)(actor + 0x56) = 0x400;
+        actor[0xD] = 0;
+        actor[0xA]++;
+    }
+    cue = &D_800C4C58;
+    if (*cue == 0xA) {
+        func_801139E4((s32)actor, channels, 8);
+    }
+    if (*cue == 0x16) {
+        func_801139E4((s32)actor, channels, 7);
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80113350(void *arg0) {
@@ -5483,11 +8463,103 @@ void func_80113350(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801133E0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80113460);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801134E4);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80113548);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801135FC);
+/* Changes the channel pair at set times of the scene. */
+void func_801133E0(void *arg0) {
+    void func_801139E4(s32 unused, ChannelPair *channels, s32 index);
+    ChannelPair *channels = (ChannelPair *)((u8 *)arg0 + 0x4E0);
+
+    switch (D_800C4C58) {
+    case 5:
+    case 0x28:
+        func_801139E4((s32)arg0, channels, 0xB);
+        break;
+    case 0x14:
+        func_801139E4((s32)arg0, channels, 0xC);
+        break;
+    case 0x5A:
+        func_801139E4((s32)arg0, channels, 0xD);
+        break;
+    case 0x69:
+        func_801139E4((s32)arg0, channels, 0xE);
+        break;
+    }
+}
+
+// Starts animation 6 once, then drives the channel pair on two frames of the sequence.
+void func_80113460(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 6, 0);
+        actor[0xD] = 0;
+        actor[0xA]++;
+    }
+    if (D_800C4C58 == 0xA || D_800C4C58 == 0x1E) {
+        func_801139E4((s32)actor, channels, 0xF);
+    }
+}
+
+/* Changes the face channels at set marks of the cutscene timer. */
+void func_801134E4(u8 *actor) {
+    u8 *channels = actor + 0x4E0;
+    extern s32 D_800C4C58;
+    void func_801139E4();
+
+    switch (D_800C4C58) {
+    case 1:
+    case 0x1E:
+    case 0x32:
+    case 0x50:
+        func_801139E4(actor, channels, 0x11);
+        break;
+    }
+}
+
+typedef struct {
+    s32 frame;
+} Clock_80113548;
+
+/* Start animation 7 with its face script, then change the face on cue. */
+void func_80113548(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 7, 0);
+        func_801139E4((s32)actor, channels, 0x12);
+        actor[0xD] = 0;
+        actor[0xA]++;
+    }
+    if (((Clock_80113548 *)&D_800C4C58)->frame == 5) {
+        func_801139E4((s32)actor, channels, 0x13);
+    }
+    if (((Clock_80113548 *)&D_800C4C58)->frame == 0x3C) {
+        func_801139E4((s32)actor, channels, 0x12);
+    }
+}
+
+/* Scene actor: starts its action and first face, then changes the face on marked frames. */
+void func_801135FC(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 8, 0);
+        func_801139E4((s32)actor, channels, 0x14);
+        actor[0xD] = 0;
+        actor[0xA]++;
+    }
+    switch (D_800C4C58) {
+    case 0x1E:
+        func_801139E4((s32)actor, channels, 0x15);
+        break;
+    case 0x87:
+        func_801139E4((s32)actor, channels, 0x16);
+        break;
+    case 0x8C:
+    case 0x96:
+        func_801139E4((s32)actor, channels, 0x17);
+        break;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801136DC(void *arg0) {
@@ -5498,10 +8570,87 @@ void func_801136DC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80113708);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801137F0);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80113874);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80113930);
+/* Places the actor and changes its face at set times in the scene. */
+void func_80113708(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 9, 0);
+        func_801139E4((s32)actor, channels, 0x18);
+        *(s16 *)(actor + 0x18) = 0x64;
+        actor[0xD] = 0;
+        actor[0xA]++;
+    }
+    switch (D_800C4C58) {
+    case 0xA:
+    case 0x69:
+        func_801139E4((s32)actor, channels, 0x19);
+        break;
+    case 0x50:
+        func_801139E4((s32)actor, channels, 0x1A);
+        break;
+    case 0xAA:
+        func_801139E4((s32)actor, channels, 0x18);
+        break;
+    }
+}
+
+/* Scene path: starts animation 0xA at frame 0xA and changes the face script at frame 0x69. */
+void func_801137F0(u8 *actor) {
+    u8 *channels = actor + 0x4E0;
+
+    switch (D_800C4C58) {
+    case 0xA:
+        func_800322A8(actor, 0xA, 0);
+        func_801139E4(actor, channels, 0x19);
+        break;
+    case 0x69:
+        func_801139E4(actor, channels, 0x18);
+        break;
+    }
+}
+
+/* Changes the actor's pose and face at three frames of the scene. */
+void func_80113874(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    switch (D_800C4C58) {
+    case 0x9B:
+        func_800322A8(actor, 0xB, 0);
+        actor[0x114] = 0x14;
+        func_801139E4((s32)actor, channels, 0x1B);
+        actor[0xD] = 0;
+        break;
+    case 0xAA:
+        func_801139E4((s32)actor, channels, 0x1C);
+        break;
+    case 0xC8:
+        func_801139E4((s32)actor, channels, 0x1D);
+        break;
+    }
+}
+
+/* Sets the actor up once, then sinks it while its phase flag is set. */
+void func_80113930(u8 *actor) {
+    void func_801139E4(s32 unused, ChannelPair *channels, s32 index);
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    if (actor[0xA] == 0) {
+        *(s16 *)(actor + 0x14) = 0x3C;
+        *(s16 *)(actor + 0x16) = 0;
+        *(s16 *)(actor + 0x18) = 0x96;
+        *(s16 *)(actor + 0x56) = 0;
+        func_800322A8(actor, 1, 0);
+        actor[0x114] = 7;
+        func_801139E4((s32)actor, channels, 0x1F);
+        actor[0xD] = 0;
+        actor[0xE]++;
+        actor[0xA]++;
+    }
+    if (*(s8 *)(actor + 0xE) != 0) {
+        *(u16 *)(actor + 0x18) -= 8;
+    }
+}
 
 extern s32 D_80119AE0[];
 extern s32 D_80119B60[];
@@ -5934,13 +9083,52 @@ void func_80114A38(UpdateActor *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80114AEC);
+/* Places the character, plays its animation, then leaves it standing. */
+void func_80114AEC(UpdateActor *self) {
+    M2C_UNK func_80033A28();
+    u8 *actor = (u8 *)self;
+
+    switch (actor[0xA]) {
+    case 0:
+        self->pos.x = -0x9F6;
+        self->pos.z = 0x186;
+        *(s16 *)(actor + 0x56) = 0x200;
+        func_800322A8(self, 5, 0);
+        actor[0xA]++;
+        /* fallthrough */
+    case 1:
+        func_80033A28(self);
+        func_8003346C(self);
+        break;
+    case 2:
+        func_80032488(self);
+        break;
+    }
+}
 
 void func_80114BA0(u8 *work) {
     D_80119D50[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80114BDC);
+// Saves the previous transform, sets the actor up on the first frame, then runs its update.
+void func_80114BDC(UpdateActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    ((u8 *)actor)[0xAD] = ((u8 *)actor)[0xAC];
+    if (actor->routine == 0) {
+        ((void (*)(u8 *, s32))func_8002F9C4)((u8 *)actor, 0);
+        *(s32 *)((u8 *)actor + 0x158) = 0x2000200;
+        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+        *(s16 *)((u8 *)actor + 0x15E) = 0x4210;
+        *(s32 *)((u8 *)actor + 0x78) = 0;
+        ((u8 *)actor)[0xAC] = 0;
+        ((u8 *)actor)[0xAD] = 0xFF;
+        actor->routine++;
+    }
+    func_80114BA0((u8 *)actor);
+}
+
 extern void (*D_80119D68[])(u8 *);
 void func_80115008(u8 *actor, WideFaceAnim *face);
 /* Runs the current step, saves the pose and updates the animation and face. */
@@ -5960,8 +9148,61 @@ void func_80114CC0(u8 *actor) {
     func_80115008(actor, (WideFaceAnim *)face);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80114DAC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80114E60);
+/* On the first state, sets up the actor's sprite, angle and face, then advances. */
+void func_80114DAC(u8 *actor) {
+    u8 *channels = actor + 0x4E0;
+    void func_80114FC4();
+
+    if (actor[0xA] == 0) {
+        *(s16 *)(actor + 0x54) = 0;
+        *(s16 *)(actor + 0x56) = 0x400;
+        *(s16 *)(actor + 0x58) = 0;
+        *(s32 *)(actor + 0x158) = 0x02000200;
+        *(s32 *)(actor + 0x15C) = 0x42100200;
+        actor[0] |= 2;
+        ((void (*)(void *, s32))func_8002F9C4)(actor, 0);
+        ((void (*)(void *, s32, s32))func_800322A8)(actor, 1, 0);
+        func_80114FC4(actor, channels, 1);
+        actor[9]++;
+        actor[0xD] = 0;
+        actor[0xA]++;
+    }
+}
+
+void func_80114FC4(s32 unused, ChannelPair *channels, s32 index);
+
+/* Change the actor's animation and face at the scene's timed cues. */
+void func_80114E60(u8 *actor) {
+    ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
+
+    switch (D_800C4C58) {
+    case 0xBA:
+        func_800322A8(actor, 2, 0);
+        func_80114FC4((s32)actor, channels, 4);
+        break;
+    case 0xEB:
+        func_80114FC4((s32)actor, channels, 5);
+        break;
+    case 0x104:
+        func_800322A8(actor, 3, 0);
+        func_80114FC4((s32)actor, channels, 6);
+        break;
+    case 0x17C:
+        func_80114FC4((s32)actor, channels, 7);
+        break;
+    case 0x1F4:
+        func_800322A8(actor, 4, 0);
+        break;
+    case 0x168:
+    case 0x214:
+        func_80114FC4((s32)actor, channels, 8);
+        break;
+    case 0x258:
+        func_800322A8(actor, 5, 0);
+        break;
+    }
+}
+
 extern s32 D_80119E68[];
 
 /* Restarts both animation channels on the same script. */
@@ -6236,13 +9477,239 @@ void func_80115764(UpdateActor *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801157D0);
+/* Scene actor: starts one of three actions, then keeps it playing. */
+void func_801157D0(u8 *actor) {
+    switch (actor[0xA]) {
+    case 0:
+        *(s16 *)(actor + 0x14) = -0xAF0;
+        *(s16 *)(actor + 0x56) = -0x400;
+        func_800322A8(actor, 0x11, 0);
+        actor[0xA] = 3;
+        break;
+    case 1:
+        func_800322A8(actor, 0x12, 0);
+        actor[0xA] = 3;
+        break;
+    case 2:
+        func_800322A8(actor, 0x13, 0);
+        actor[0xA] = 3;
+        break;
+    case 3:
+        func_80032488((UpdateActor *)actor);
+        break;
+    }
+}
 
 void func_80115888(u8 *work) {
     D_8011A3A8[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801158C4);
+#include "stage_scene_cast.h"
+
+/* Updates an actor that plays a part in the scene: picks its face frame lists by cut and frame, then steps the face. */
+void func_801158C4(UpdateActor *actor) {
+    extern SceneClock Scene_work;
+    void func_80116038();
+    void func_80116060();
+    void func_80116088();
+    SceneClock *scene;
+    SceneFace *face;
+#define LIST_A(n) func_80116060(actor, face, n)
+#define LIST_B(n) func_80116038(actor, face, n)
+
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    actor->prevAction = actor->action;
+    face = (SceneFace *)((u8 *)actor + 0x4E0);
+    scene = &Scene_work;
+    if (actor->routine == 0) {
+        func_8002F9C4(actor, 0);
+        *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
+        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+        actor->x15E = 0x4210;
+        *(s32 *)((u8 *)actor + 0x78) = 0;
+        actor->action = 0;
+        actor->prevAction = 0xFF;
+        face->startFrame = 0;
+        face->timer = 0;
+        LIST_A(0);
+        LIST_B(0x1B);
+        actor->routine++;
+    }
+    func_80115888((u8 *)actor);
+    switch (D_800C4C50) {
+    case 0:
+        if (scene->frame == 1) {
+            LIST_A(0);
+        }
+        if (scene->frame == 0x32) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0x46) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0x5A) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0x6E) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0x82) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0x96) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0xD2) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0xE6) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0xFA) {
+            LIST_B(0);
+        }
+        break;
+    case 1:
+        if (scene->frame == 1) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0xA) {
+            LIST_B(0);
+        }
+        if (scene->frame == 0x1E) {
+            LIST_B(1);
+            LIST_A(2);
+        }
+        break;
+    case 3:
+        if (scene->frame == 1) {
+            LIST_A(3);
+            LIST_B(2);
+        }
+        break;
+    case 4:
+        if (scene->frame == 1) {
+            LIST_B(2);
+            LIST_A(3);
+        }
+        if (scene->frame == 0xA) {
+            LIST_B(3);
+        }
+        if (scene->frame == 0x14) {
+            LIST_B(4);
+            LIST_A(4);
+        }
+        break;
+    case 6:
+        if (scene->frame == 1) {
+            LIST_A(5);
+        }
+        if (scene->frame == 0x14) {
+            LIST_B(6);
+        }
+        if (scene->frame == 0x3C) {
+            LIST_B(0x11);
+        }
+        if (scene->frame == 0x5A) {
+            LIST_B(0x11);
+        }
+        if (scene->frame == 0xC8) {
+            LIST_B(0x12);
+        }
+        if (scene->frame == 0x118) {
+            LIST_B(0x12);
+        }
+        if (scene->frame == 0x145) {
+            LIST_B(0x13);
+        }
+        if (scene->frame == 0x186) {
+            LIST_B(0x14);
+        }
+        break;
+    case 7:
+        if (scene->frame == 1) {
+            LIST_A(3);
+        }
+        if (scene->frame == 5) {
+            LIST_B(2);
+        }
+        break;
+    case 8:
+        if (scene->frame == 1) {
+            LIST_A(6);
+        }
+        if (scene->frame == 5) {
+            LIST_B(7);
+        }
+        if (scene->frame == 0x14) {
+            LIST_B(8);
+        }
+        if (scene->frame == 0x46) {
+            LIST_B(0x15);
+        }
+        if (scene->frame == 0xAA) {
+            LIST_B(0x16);
+        }
+        if (scene->frame == 0xFA) {
+            LIST_B(0x17);
+        }
+        if (scene->frame == 0x12C) {
+            LIST_B(0x17);
+        }
+        if (scene->frame == 0x17C) {
+            LIST_B(0x18);
+        }
+        break;
+    case 9:
+        if (scene->frame == 1) {
+            LIST_B(9);
+            LIST_A(7);
+        }
+        if (scene->frame == 0xA) {
+            LIST_B(0xA);
+        }
+        if (scene->frame == 0x20) {
+            LIST_B(0xC);
+            LIST_A(8);
+        }
+        if (scene->frame == 0x32) {
+            LIST_B(0xD);
+            LIST_A(9);
+        }
+        break;
+    case 15:
+        if (scene->frame == 1) {
+            LIST_B(0xC);
+            LIST_A(7);
+        }
+        if (scene->frame == 0x28) {
+            LIST_B(0xE);
+            LIST_A(0xA);
+        }
+        if (scene->frame == 0x46) {
+            LIST_B(0xE);
+        }
+        if (scene->frame == 0x6E) {
+            LIST_B(0x1A);
+        }
+        break;
+    case 17:
+        if (scene->frame == 1) {
+            LIST_B(0xF);
+            LIST_A(0xB);
+        }
+        if (scene->frame == 0xE6) {
+            LIST_B(5);
+        }
+        break;
+    }
+    func_80116088(actor, face);
+    face->timer++;
+#undef LIST_A
+#undef LIST_B
+}
 
 extern s32 D_8011A308[];
 

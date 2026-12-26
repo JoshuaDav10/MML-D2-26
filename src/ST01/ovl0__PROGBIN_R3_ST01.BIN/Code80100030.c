@@ -147,7 +147,82 @@ void func_80100400(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010045C);
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010049C);
+/* Runs the picture scene: loads it, shows it until its script or the player ends it, then restores play. */
+void func_8010049C(u8 *work) {
+    extern u8 Player_work[];
+    extern u8 D_800C1B92[];
+    extern u8 Code800133D8_work[];
+    extern u8 D_80013420[];
+    extern s8 D_80098AA9;
+    extern s8 D_800A395C;
+    s32 func_80042238();
+    M2C_UNK func_80042314();
+    M2C_UNK func_8001B33C();
+    M2C_UNK func_8001D494();
+    M2C_UNK func_8001D58C();
+    s32 func_8001D878();
+    s32 func_8001DE84();
+    M2C_UNK func_8001EC0C();
+    M2C_UNK func_8001F070();
+    M2C_UNK func_80039820();
+    M2C_UNK func_80012F78();
+    M2C_UNK func_8010045C();
+    M2C_UNK Obj_work_flag_change();
+
+    switch (work[4]) {
+    case 0:
+        if (func_80042238(Player_work) != 0) {
+            func_8001E6C0(0, 0, 0);
+            work[4]++;
+        }
+        break;
+    case 1:
+        func_8001B33C();
+        func_8001D58C(0x2000001E);
+        work[4]++;
+        break;
+    case 2:
+        if (func_8001D878() != 0) {
+            *(s32 *)(work + 0xC) = 5;
+            work[4]++;
+        }
+        break;
+    case 3:
+        if (--*(s32 *)(work + 0xC) == 0) {
+            work[4]++;
+        }
+        break;
+    case 4:
+        func_80017C30(2);
+        func_80100400(work);
+        work[4]++;
+        /* fallthrough */
+    case 5:
+        if (D_80098A72 == 0 && (**(u8 **)(work + 0xA4) == 0xFF || func_8001DE84() != 0)) {
+            func_80017C30(0xA);
+            work[4] = 0xA;
+        }
+        /* fallthrough */
+    case 10:
+        func_8010045C(work);
+        func_8001EC0C();
+        func_8001F070();
+        if (work[4] == 0xA && D_80098A72 == 0) {
+            Obj_work_flag_change(0x56, 0x80);
+            func_8001D494(0, 1, 0);
+            func_80042314(Player_work);
+            D_800A395C = 1;
+            func_80039820();
+            D_800C1B92[0] &= 0x7F;
+            work[0] = 0;
+            D_80098AA9 = 0;
+            Code800133D8_work[0]++;
+            func_80012F78(D_80013420);
+        }
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801006A0);
 #include "stage_st01_scroller.h"
 

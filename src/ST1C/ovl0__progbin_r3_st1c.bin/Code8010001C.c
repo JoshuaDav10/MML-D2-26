@@ -1105,7 +1105,17 @@ s32 func_80102C10(u8 kind) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1C/../../../asm/ST1C/ovl0__progbin_r3_st1c.bin/nonmatchings/Code8010001C", func_80102CB0);
-INCLUDE_ASM("config/overlay/splat.us.ST1C/../../../asm/ST1C/ovl0__progbin_r3_st1c.bin/nonmatchings/Code8010001C", func_80102CC0);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_80102CC0(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
+
 extern u8 D_801041AC[];
 /* Pick a height or size value for this actor kind. */
 s32 func_80102D00(void *arg, s32 mode) {

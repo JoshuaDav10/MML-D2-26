@@ -1498,7 +1498,17 @@ s32 func_8010379C(u8 kind) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_8010383C);
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_8010384C);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_8010384C(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
+
 extern u8 D_80105E40[];
 /* Pick a height or size value for this actor kind. */
 s32 func_8010388C(void *arg, s32 mode) {
@@ -1536,7 +1546,55 @@ void func_80103984(AnimActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80103A74);
+void func_80103C28(u8 *arg0);
+s32 func_80103CD8(UpdateActor *update);
+s32 func_80103E08(void);
+
+/* Actor that turns to the player, shows its message, then turns back to its own angle. */
+void func_80103A74(UpdateActor *actor) {
+    s16 *homeAngle = (s16 *)&actor->state;
+    TalkPlayer *player = (TalkPlayer *)&Player_work;
+    s16 turn;
+
+    switch (actor->step) {
+    case 0:
+        func_80103C28((u8 *)actor);
+        actor->step++;
+        break;
+    case 1:
+        if (func_80103CD8(actor)) {
+            actor->step++;
+        }
+        break;
+    case 2:
+        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+        if (turn == 0 && !func_8003A13C()) {
+            func_80063BC8(&actor->pos, 3, 0, func_80103E08());
+            func_800322A8(actor, 8, 0);
+            actor->padA[0] = 0;
+            actor->step++;
+        }
+        break;
+    case 3:
+        if (D_800987B0[0] == 0) {
+            func_80039E18();
+            actor->step++;
+        }
+        break;
+    case 4:
+        turn = func_80031D5C(*homeAngle, actor->rot.y, actor->turnRate);
+        actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+        if (turn == 0 && !func_8003A13C()) {
+            player->xBD &= ~0x40;
+            player->flags |= 2;
+            actor->step = 1;
+        }
+        break;
+    }
+    func_80051B68(actor, 1, -1, 0);
+}
+
 extern M2C_UNK D_801060F8;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1625,9 +1683,197 @@ void func_80103E70(AnimActor *actor) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80103F60);
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_801040E0);
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80104264);
+void func_800322A8(void *, s32, s32);
+
+typedef struct {
+    u8 pad00[8];
+    u8 routine;
+    u8 step;
+    u8 pad0A[0xA];
+    s16 pos[4];
+    u8 pad1C[0x3A];
+    s16 angle;
+    u8 pad58[0xC];
+
+    s16 turn;
+} Actor_8010506C;
+typedef struct {
+    u8 state;
+    u8 pad01[0x13];
+    s16 pos[4];
+    u8 pad1C[0xA1];
+    u8 flags;
+} Player_8010506C;
+
+void func_801043CC();
+s32 func_80104490();
+s32 func_801045C0();
+
+/* Talk event: turns to the player, opens the message for this area, waits until it is closed and gives control back. */
+void func_80103F60(void *arg) {
+    Actor_8010506C *actor = arg;
+    Player_8010506C *player = (Player_8010506C *)&Player_work;
+
+    s16 turn;
+
+    switch (actor->routine) {
+    case 0:
+        ((void (*)(void *))func_801043CC)(actor);
+        actor->routine++;
+        break;
+    case 1:
+        if (((s32 (*)(void *))func_80104490)(actor)) {
+            actor->routine++;
+        }
+        break;
+    case 2:
+        turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, player->pos, actor->angle, actor->turn);
+        actor->angle = (actor->angle + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            ((s32 (*)(void *, s32, s32, s32))func_80063BC8)(actor->pos, 3, 0, func_801045C0());
+            ((void (*)(void *, s32, s32))func_800322A8)(actor, 8, 0);
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    case 3:
+        if (*(s8 *)&D_800987B0 == 0) {
+            func_80039E18();
+            actor->routine++;
+        }
+        break;
+    case 4:
+        if (func_8003A13C() == 0) {
+            player->flags &= ~0x40;
+            player->state |= 2;
+            actor->routine = 1;
+        }
+        break;
+    }
+    ((void (*)(void *, s32, s32, s32))func_80051B68)(actor, 1, -1, 0);
+}
+
+/* Turns the actor to face the player, plays its line and lets the player go when the talk is over. */
+void func_801040E0(void *arg) {
+    typedef struct {
+        u8 pad0[0x3];
+        u8 kind;
+        u8 pad4[0x8 - 0x4];
+        u8 routine, step;
+        u8 padA[0x14 - 0xA];
+        s16 pos[4];
+        u8 pad1C[0x56 - 0x1C];
+        s16 angle;
+        u8 pad58[0x64 - 0x58];
+        s16 turnRate;
+    } Actor_801040E0;
+    typedef struct {
+        u8 flags;
+        u8 pad1[0x14 - 0x1];
+        s16 pos[4];
+        u8 pad1C[0xBD - 0x1C];
+        u8 hold;
+    } Player_801040E0;
+    Actor_801040E0 *actor = arg;
+    Player_801040E0 *player = (Player_801040E0 *)&Player_work;
+    s16 turn;
+
+    switch (actor->routine) {
+    case 0:
+        func_801043CC(actor);
+        actor->routine++;
+        break;
+    case 1:
+        if (func_80104490(actor)) {
+            actor->routine++;
+        }
+        break;
+    case 2:
+        turn = func_80031BEC(actor->pos, player->pos, actor->angle, actor->turnRate);
+        actor->angle = (actor->angle + turn) & 0xFFF;
+        if (turn == 0 && func_8003A13C() == 0) {
+            func_80063BC8(actor->pos, 3, 0, 1);
+            func_800322A8(actor, 8, 0);
+            actor->step = 0;
+            actor->routine++;
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)Moji_flag & 0x8000000)) {
+            func_80039E18();
+            actor->routine++;
+        }
+        break;
+    case 4:
+        if (func_8003A13C() == 0) {
+            player->hold &= 0xBF;
+            player->flags |= 2;
+            actor->routine = 1;
+            actor->kind = 0;
+            Sce_flag_on(0x204);
+        }
+        break;
+    }
+    func_80051B68((UpdateActor *)actor, 1, -1, 0);
+}
+
+typedef struct {
+    /* 0x00 */ u8 flags;
+    /* 0x01 */ u8 pad01[0xBC];
+    /* 0xBD */ u8 hold;
+} Player_80104264;
+
+extern s8 D_800C1B88;
+extern s16 D_80098A72;
+M2C_UNK func_8001E390(M2C_UNK);
+M2C_UNK func_8001E3F0(M2C_UNK);
+M2C_UNK func_8005C224(M2C_UNK);
+
+/* Runs a reward actor: waits for the player, plays its sound, shows the message, then sets the story flags. */
+void func_80104264(UpdateActor *actor) {
+    Player_80104264 *player = (Player_80104264 *)&Player_work;
+
+    switch (actor->routine) {
+    case 0:
+        func_801043CC((u8 *)actor);
+        actor->routine++;
+        break;
+    case 1:
+        if (D_80098A72 == 0) {
+            actor->routine++;
+        }
+        break;
+    case 2:
+        func_8005C224(0x7D0);
+        func_80063BC8(&actor->pos, 2, 0, 0x21);
+        func_800322A8(actor, 8, 0);
+        actor->step = 0;
+        actor->routine++;
+        break;
+    case 3:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            func_80039E18();
+            actor->routine++;
+        }
+        break;
+    case 4:
+        if (func_8003A13C() == 0) {
+            player->hold &= 0xBF;
+            player->flags |= 2;
+            Sce_flag_on(0x223);
+            Sce_flag_on(0x214);
+            Sce_flag_on(0x24C);
+            func_8001E390(0x2E3);
+            D_800C1B88 = 1;
+            func_8001E3F0(0xA);
+            actor->routine = 1;
+            ((u8 *)actor)[3] = 0;
+        }
+        break;
+    }
+    func_80051B68(actor, 1, -1, 0);
+}
+
 M2C_UNK Sce_flag_off(M2C_UNK);
 extern M2C_UNK D_80106138;
 

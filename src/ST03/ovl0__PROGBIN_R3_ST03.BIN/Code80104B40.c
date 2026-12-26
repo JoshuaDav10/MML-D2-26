@@ -29,14 +29,144 @@ void func_80104B40(ENTITY_WORK *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104B40", func_80104B80);
+s32 Sce_flag_on();
+s32 func_8001D494();
+s32 func_8001DE84();
+s32 func_8001EC0C();
+s32 func_8001F070();
+s32 func_80039820();
+s32 func_8003697C();
+s32 func_80042238();
+s32 func_80042314();
+s32 func_80053AA4();
+s32 func_80104AD4();
+s32 func_80104A74();
+extern u8 Player_work[];
+
+typedef struct { u8 pad0[6]; u8 flags; } Door_80104B80;
+
+typedef struct {
+    u8 active, pad1[3];
+    u8 step, pad5[0x1F];
+    Door_80104B80 *door;
+    u8 pad28[0xA4 - 0x28];
+    u8 *script;
+} Scene_80104B80;
+
+/* Runs a scripted scene: waits for the player, plays the script until it ends
+   or is skipped, then sets the event flag and gives control back. */
+void func_80104B80(void *arg) {
+    extern s8 D_800A395C;
+    extern s8 D_800C1B91;
+    Scene_80104B80 *scene = arg;
+
+    switch (scene->step) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(Player_work) != 0) {
+            ((void (*)(void *))func_80104AD4)(scene);
+            scene->step++;
+        }
+        break;
+    case 1:
+        if (*scene->script == 0xFF) {
+            scene->step++;
+        }
+        if (((s32 (*)(void))func_8001DE84)() != 0) {
+            scene->step = 10;
+        }
+    case 2:
+        ((void (*)(void *))func_80104B40)(scene);
+        ((void (*)(void *))func_80104A74)(Player_work);
+        ((void (*)(void))func_8001EC0C)();
+        ((void (*)(void))func_8001F070)();
+        if (scene->step == 2) {
+            scene->step = 11;
+        }
+        break;
+    case 10:
+        ((void (*)(s32))func_80053AA4)(0);
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(void))func_8003697C)();
+        D_800A395C = 1;
+        ((void (*)(void))func_80039820)();
+        scene->door->flags &= ~1;
+        scene->step++;
+        break;
+    case 11:
+        ((void (*)(void *))func_80042314)(Player_work);
+        D_800C1B91 = 1;
+        scene->active = 0;
+        ((void (*)(s32))Sce_flag_on)(0x45);
+        break;
+    }
+}
 
 /* Empty. This 2-instruction body is the single most duplicated function in
  * the game: 342 instances across the level files. */
 void func_80104CFC(void) {
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104B40", func_80104D04);
+extern u8 *D_800C4C6C;
+extern u8 *D_800C4C70;
+s32 MojiTaskExec2();
+extern u8 Moji_flag[8];
+extern u8 Scene_work[];
+s32 func_8001F158();
+s32 func_80031BEC();
+
+#define TURN_80104D04(target) (((s32 (*)(void *, void *, s16, s16))func_80031BEC)(actor + 0x14, (target) + 0x14, *(s16 *)(actor + 0x56), 0x800))
+
+/* Player's part in a stage scene: stand at a fixed spot, face the speakers in turn and start each message. */
+void func_80104D04(void *arg) {
+    u8 *actor = arg;
+    u8 *scene = (u8 *)&Scene_work;
+
+    switch (*(s8 *)(actor + 0xD)) {
+    case 0:
+        *(s16 *)(actor + 0x438) = 0x16F7;
+        *(s16 *)(actor + 0x43A) = -1;
+        *(s16 *)(actor + 0x43C) = 0x4E9A;
+        *(s16 *)(actor + 0x440) = 0;
+        *(s16 *)(actor + 0x442) = 0xC1C;
+        *(s16 *)(actor + 0x444) = 0;
+        actor[0x448] = 0x30;
+        *(s32 *)(actor + 0x184) = 0;
+        *(s32 *)(actor + 0x428) = *(s16 *)(actor + 0x438) << 16;
+        *(s32 *)(actor + 0x42C) = *(s16 *)(actor + 0x43A) << 16;
+        *(s32 *)(actor + 0x430) = *(s16 *)(actor + 0x43C) << 16;
+        actor[0xD]++;
+        break;
+    case 1:
+        *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&D_800C4C70)) & 0xFFF;
+        actor[0xD]++;
+    case 2:
+        if (scene[9] == 1) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0xB3);
+            actor[0xD]++;
+        }
+        break;
+    case 4:
+        if (scene[9] == 5) {
+            *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&D_800C4C6C)) & 0xFFF;
+            actor[0xD]++;
+        }
+        break;
+    case 5:
+        if (scene[9] == 6) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0xB8);
+            actor[0xD]++;
+        }
+        break;
+    case 3:
+    case 6:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            actor[0xD]++;
+            ((void (*)(void))func_8001F158)();
+        }
+        break;
+    }
+}
+#undef TURN_80104D04
 
 M2C_UNK func_80030150(void *, void *);
 extern s32 (*D_80116860[])();

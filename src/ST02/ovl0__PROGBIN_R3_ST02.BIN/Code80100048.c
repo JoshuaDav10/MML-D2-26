@@ -1902,7 +1902,86 @@ void func_80103D18(u8 *arg0) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103D8C);
+typedef struct {
+    /* 0x00 */ u8 pad00[0xC];
+    /* 0x0C */ u8 shown;
+    /* 0x0D */ u8 pad0D[0x4B];
+    /* 0x58 */ s16 angle;
+} Part_80103D8C;
+
+typedef struct {
+    /* 0x00 */ u8 pad00[0x98];
+    /* 0x98 */ u8 *animFrame;
+    /* 0x9C */ u8 pad9C[0x10];
+    /* 0xAC */ u8 anim;
+} Actor_80103D8C;
+
+extern Part_80103D8C *D_800C4C7C;
+extern s16 D_801079E4[];
+extern s16 D_80107A26[];
+extern s16 D_80107A6C[];
+
+/* Turns the part an actor carries to the angle for its animation frame, and hides it when the animation is over. */
+M2C_UNK func_80103D8C(u8 *arg0) {
+    Actor_80103D8C *actor = (Actor_80103D8C *)arg0;
+    Part_80103D8C *part = D_800C4C7C;
+    s16 *angles;
+    s32 angle;
+    u8 frame;
+
+    part->shown = 1;
+    switch (actor->anim) {
+    case 0:
+        break;
+    case 1:
+        angles = D_801079E4;
+        angle = angles[*actor->animFrame];
+        part->angle = -angle;
+        break;
+    case 2:
+        angles = D_801079E4;
+        angle = angles[*actor->animFrame];
+        part->angle = -angle;
+        break;
+    case 3:
+        angles = D_801079E4;
+        angle = angles[*actor->animFrame];
+        part->angle = -angle;
+        break;
+    case 4:
+        angles = D_80107A26;
+        angle = angles[*actor->animFrame];
+        part->angle = -angle;
+        break;
+    case 5:
+        part->angle = 0x13E;
+        break;
+    case 6:
+        part->angle = -0x3F;
+        break;
+    case 7:
+        frame = *actor->animFrame;
+        angles = D_80107A6C;
+        if (frame < 0x1F) {
+            angle = angles[frame];
+            part->angle = -angle;
+        } else {
+            part->angle -= 0x11C;
+            part->shown = 0;
+        }
+        break;
+    case 8:
+        part->angle = -0x13E;
+        break;
+    case 9:
+        part->angle = -0x13E;
+        if (*actor->animFrame >= 0x12) {
+            part->shown = 0;
+        }
+        break;
+    }
+}
+
 /* Sets up the sprite colours and moves to the next routine. */
 void func_80103F08(u8 *work) {
     ((void (*)(s32, s32, s32))func_8002F9C4)((s32)work, 0, 0);
@@ -2002,7 +2081,15 @@ void func_80104184(u8 *actor) {
     *(u16 *)(actor + 0x1E) += *(s32 *)(actor + 0x28);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104210);
+/* Marks the actor as shown, advances to the next step and runs that step's first update. */
+void func_80104210(void *arg) {
+    u8 *actor = arg;
+
+    actor[0] |= 2;
+    actor[8]++;
+    ((void (*)(void *))func_80104184)(actor);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104244);
 
 void func_80104264(u8 *work) {
@@ -2216,7 +2303,18 @@ void func_801048C0(u8 *work) {
     *(s16 *)(work + 0x20) = *(s16 *)(*(u8 **)(work + 0x28) + 0x20) + turned.z;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104A04);
+typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
+#define actor ((Actor_80117CCC *)arg)
+/* Marks the actor as shown on its first call, then runs its common update. */
+M2C_UNK func_80104A04(void *arg) {
+    if (actor->step == 0) {
+        actor->flags |= 2;
+        actor->step++;
+    }
+    ((void (*)(void *))func_801048C0)(actor);
+}
+#undef actor
+
 extern s8 D_800C1B60;
 
 /* Screen overlay, first step: shows it, picks the texture page for this
@@ -2422,7 +2520,18 @@ void func_80104F1C(s8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104F9C);
+typedef struct { u8 flags, pad1[7], step; } Actor_80118264;
+#define actor ((Actor_80118264 *)arg)
+/* Marks the actor as shown on its first call, then runs its common update. */
+M2C_UNK func_80104F9C(void *arg) {
+    if (actor->step == 0) {
+        actor->flags |= 2;
+        actor->step++;
+    }
+    ((void (*)(void *))func_80104F1C)(actor);
+}
+#undef actor
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104FE4);
 
 /* Puts two overlay pieces at a fixed offset from the parent, turned to the

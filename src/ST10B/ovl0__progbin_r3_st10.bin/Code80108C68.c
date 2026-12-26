@@ -1257,13 +1257,108 @@ void func_8010ABD8(WORK *work, EFFECT_REQ *req) {
     req->x20 = work->pos.z;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010AC08);
+extern void (*D_801148CC[])(UpdateActor *);
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010ACA4);
+/* Saves last frame's position, then runs the actor's current routine. */
+void func_8010AC08(UpdateActor *actor) {
+    actor->prevFixed = actor->fixed;
+    actor->prevPos = actor->pos;
+    actor->prevRot = actor->rot;
+    D_801148CC[actor->routine](actor);
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010AD74);
+void RotMatrix();
+void ScaleMatrix();
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010AE98);
+/* Sets up a flat effect: clears its motion, builds a matrix at one eighth
+ * scale and gives it a neutral colour. */
+void func_8010ACA4(void *arg) {
+    typedef struct { s16 x, y, z, pad; } Vec_8010ACA4;
+    u8 *actor = arg;
+    u8 *matrix = actor + 0x8C;
+    s32 scale[4];
+
+    *(s16 *)(actor + 0x54) = 0;
+    *(s16 *)(actor + 0x58) = 0;
+    *(s16 *)(actor + 0x48) = 0;
+    *(s16 *)(actor + 0x46) = 0;
+    *(s16 *)(actor + 0x44) = 0;
+    *(s16 *)(actor + 0x64) = 0x40;
+    *(s32 *)(actor + 0x78) = 0;
+    actor[0] |= 6;
+    *(Vec_8010ACA4 *)(actor + 0xAC) = *(Vec_8010ACA4 *)(actor + 0x14);
+    ((void (*)(void *, void *))RotMatrix)(actor + 0x54, matrix);
+    scale[0] = 0x200;
+    scale[1] = 0x200;
+    scale[2] = 0x200;
+    ((void (*)(void *, void *))ScaleMatrix)(matrix, scale);
+    *(s32 *)(actor + 0xB4) = 0x808080;
+    ((void (*)(void *, void *))func_8002F9C4)(actor, actor + 3);
+    actor[8] = 1;
+    actor[9] = 0;
+    actor[0xA] = 0;
+    actor[0xB] = 0;
+}
+
+#include "stage_glow_8010ad74.h"
+/* Rebuilds the part's scaled matrix and draws its glow a little above its position. */
+void func_8010AD74(void *arg) {
+    void func_8010AE98();
+    s32 RotMatrixYXZ();
+    s32 rsin();
+    s32 rcos();
+    void ScaleMatrix();
+    void func_800341BC();
+    void func_80051B68();
+    u8 *actor = arg;
+    Vec16_8010AD74 at;
+    Vec32_8010AD74 scale;
+    s16 heading;
+    u8 *matrix;
+
+    ((void (*)(void *))func_8010AE98)(actor);
+    *(Vec16_8010AD74 *)(actor + 0xAC) = *(Vec16_8010AD74 *)(actor + 0x14);
+    matrix = actor + 0x8C;
+    ((void (*)(void *, void *))RotMatrixYXZ)(actor + 0x54, matrix);
+    scale.z = scale.y = scale.x = 0x200;
+    ((void (*)(void *, void *))ScaleMatrix)(matrix, &scale);
+    ((void (*)(void *, s32, s32, s32))func_80051B68)(actor, 1, -1, 0);
+    heading = *(u16 *)(actor + 0x56);
+    at = *(Vec16_8010AD74 *)(actor + 0x14);
+    at.y -= 0x50;
+    at.x += (((s32 (*)(s32))rsin)(heading) * 0) >> 12;
+    at.z += (((s32 (*)(s32))rcos)(heading) * 0) >> 12;
+    ((void (*)(void *, s32, s32, s32, s32, void *, s32, s32, s32))func_800341BC)(
+        &at, 0x80, 0, 0x8000, actor[1], actor + 0xBC, 0x08880000, 0, 0x80);
+    *(s32 *)(actor + 0xBC) = 0;
+}
+
+#define actor ((u8 *)arg0)
+/* Counts down the emitter's delay and spawns one effect each time it runs out. */
+void func_8010AE98(void *arg0) {
+    u8 *effect;
+
+    if (*(s8 *)(actor + 0xC) == 0) {
+        effect = (u8 *)func_80031618();
+        if (effect != NULL) {
+            effect[0] = 1;
+            effect[2] = 0xB;
+            effect[3] = 3;
+            effect[0xC] = 0;
+            effect[0xD] = 0;
+            effect[0xE] = 0x14;
+            effect[0xF] = 8;
+            *(u16 *)(effect + 0x1C) = *(u16 *)(actor + 0x14);
+            *(s16 *)(effect + 0x1E) = *(u16 *)(actor + 0x16) - 0x50;
+            *(s16 *)(effect + 0x20) = *(u16 *)(actor + 0x18) - 0x28;
+            effect[9] = 4;
+            actor[0xC] = 8;
+        }
+    } else {
+        --*(s8 *)(actor + 0xC);
+    }
+}
+#undef actor
 
 M2C_UNK func_80051BAC(void *);
 extern s32 (*D_801148E0[])();
@@ -2226,7 +2321,30 @@ s32 func_8010CA70(void *arg0, void *arg1) {
     return func_80031EF0(arg0 + 0x38, ((M2C_FIELD(arg0, u8 *, 3) << 0xA) - 0x400) & 0xC00, 0x1FF, arg1 + 0x14, (s32) M2C_FIELD(arg1, s16 *, 0x56), 0x1FF) & 0xFF;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010CABC);
+/* Sets the step and the talk state from the talk flags when this actor is the one spoken to. Returns 1 when it is. */
+#define actor ((u8 *)arg)
+s32 func_8010CABC(void *arg) {
+    u8 flags;
+    s32 state;
+
+    if (*(void **)&D_800B5334 == arg) {
+        flags = actor[0xC];
+        if (flags & 2) {
+            actor[9] = 0;
+            state = 0xCB;
+        } else if (flags & 1) {
+            actor[9] = 1;
+            state = 0xCA;
+        } else {
+            actor[9] = 2;
+            state = 0xCC;
+        }
+        actor[0xB] = state;
+        return 1;
+    }
+    return 0;
+}
+#undef actor
 
 void func_8001E390(s32);
 /* Keep the pair of story flags in step. */
@@ -2495,7 +2613,24 @@ void func_8010D2AC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10B/../../../asm/ST10B/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D384);
+typedef struct { u8 pad0[0xB]; u8 facing; u8 padC[0xC]; s32 m[5]; s32 t[3]; } Actor_80109754;
+
+/* Resets the actor's matrix to identity, tilts it by a table angle and turns it by its facing. */
+void func_8010D384(void *arg) {
+    Actor_80109754 *actor = arg;
+    extern s16 D_8011497C[];
+
+    actor->m[0] = 0x1000;
+    actor->m[1] = 0;
+    actor->m[2] = 0x1000;
+    actor->m[3] = 0;
+    actor->m[4] = 0x1000;
+    actor->t[0] = 0;
+    actor->t[1] = 0;
+    actor->t[2] = 0;
+    ((void (*)(s32, void *))func_8007BE08)(D_8011497C[actor->facing & 7] >> 2, actor->m);
+    ((void (*)(s32, void *))RotMatrixY)(actor->facing << 6, actor->m);
+}
 
 extern s16 D_8011497C[];
 void func_8002F9C4(s32, s32);

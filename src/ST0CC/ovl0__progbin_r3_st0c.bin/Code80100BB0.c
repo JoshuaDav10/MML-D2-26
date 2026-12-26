@@ -256,7 +256,73 @@ void func_80100BB0(void) {
     *(u8 **)0x1F80006C = D_8010C300;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100C18);
+extern s8 D_800C1B61;
+extern s8 D_800C1B62;
+extern u8 D_800B55FE;
+extern u8 D_8010C47E;
+void func_80022FD4();
+void func_8002EA50();
+void func_800371A0();
+void func_8005DC10();
+void func_80100DE8(void);
+
+#ifndef STAGE_AREA_PICTURE_H
+#include "stage_area_picture.h"
+#endif
+/* Loads the current area's textures, fills the picture scratch block and shows it. */
+void func_80100C18(void) {
+    extern StageAreaPicture D_80164004[];
+    extern s32 D_8010C3A4[];
+    extern s32 D_8010C468[];
+    extern s32 D_8010C4D8[];
+    extern s32 D_8010C4E8[][10];
+    extern u8 D_8010C588[][8];
+    extern s32 D_8010C788[];
+    s8 *current = (s8 *)&D_800C1B61;
+    s32 area;
+    PictureScratch *scratch = (PictureScratch *)0x1F800040;
+    u8 width, height, u, v;
+    s32 image;
+    s32 address = 0x8015C000;
+    u8 *player;
+
+    ((void (*)(s32))func_80022FD4)(D_8010C3A4[*current]);
+    area = *current;
+    width = D_80164004[area].w;
+    scratch->width = width;
+    height = D_80164004[area].h;
+    scratch->height = height;
+    u = D_80164004[area].x;
+    scratch->u0 = u;
+    v = D_80164004[area].y;
+    scratch->u1 = width + u;
+    scratch->v0 = v;
+    scratch->v1 = height + v;
+    image = D_80164004[area].image;
+    scratch->image = image;
+    scratch->address = address;
+    player = (u8 *)&Player_work;
+    if (*(s8 *)&D_800C1B62 == 0) {
+        if (((s32 (*)(s32))Sce_flag_test)(0x1A) == 0) {
+            *(u8 *)&D_800B55FE = 0;
+        } else {
+            *(u8 *)&D_800B55FE = 1;
+        }
+    } else {
+        if (*(s8 *)&D_800C1B62 < 7) {
+            *(u8 *)&D_8010C47E = 3;
+        } else {
+            *(u8 *)&D_8010C47E = 0x1B;
+        }
+        player[0x44E] = 1;
+    }
+    current = (s8 *)&D_800C1B61;
+    *(s32 *)0x1F800050 = D_8010C4D8[*current];
+    ((void (*)(s32, s32))func_8002EA50)(D_8010C468[*current], *(s8 *)&D_800C356D);
+    ((void (*)(void *, void *))func_800371A0)(D_8010C588[D_8010C788[*current]], D_8010C4E8[*current]);
+    ((void (*)(s32))func_8005DC10)(0);
+    ((void (*)(void))func_80100DE8)();
+}
 
 void func_8001DEE4(void);
 void func_8001E4C4(void *, void *);
@@ -289,7 +355,26 @@ void func_80100E34(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100ED4);
+void *func_8003AC9C();
+void func_8001EAE8(u8 *);
+extern u8 D_8010CB70[];
+
+/* Once: hide the marked object, set the start point and send its request. */
+void func_80100ED4(void *arg) {
+    u8 *work = arg;
+    s16 point[3];
+    u8 *object;
+
+    if (work[4] == 0) {
+        object = ((u8 *(*)(u8 *))func_8001EAE8)(D_8010CB70);
+        object[6] &= 0xDF;
+        point[0] = 0xB00;
+        point[1] = 0;
+        point[2] = 0x900;
+        ((s32 (*)(s32, s32))func_8003AC9C)(func_80048C60(point), 0xE0100);
+        work[4] = 0xFF;
+    }
+}
 
 void func_80100F58(EVE_WORK *evp) {
     if (evp->x4 == 0) {
@@ -306,7 +391,30 @@ INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_s
 void func_80100FF8(EVE_WORK *evp) {
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80101000);
+extern u8 D_8010CBC0[];
+
+/* Event step: waits for flag 0x30, playing voice 0x1E meanwhile, then shows the closing message. */
+void func_80101000(u8 *event) {
+    switch (event[4]) {
+    case 0:
+        if (Sce_flag_test(0x30) == 0) {
+            func_8001DDE4(0x1E);
+            event[4]++;
+        } else {
+            event[4]++;
+        }
+        break;
+    case 1:
+        if (Sce_flag_test(0x30) != 0) {
+            func_8003786C(0x19D);
+            func_8001E4C4(D_8010CB98, D_8010CBC0);
+            event[4] = 0xFF;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 void func_801010AC(void) {
     if (Sce_flag_test(0x28)) {
@@ -2361,7 +2469,16 @@ s32 func_80105580(u8 a) {
     return a == 0x11;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80105590);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_80105590(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
 
 extern u8 D_8010D398[];
 /* Pick a height or size value for this actor kind. */
@@ -2657,7 +2774,37 @@ void func_80106350(FlyingActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801063C8);
+typedef struct { s16 x, y, z, pad; } Vec_80104D04;
+typedef struct { s32 x, y, z, pad; } Fixed_80104D04;
+typedef struct {
+    u8 pad00[8];
+    u8 routine;
+    u8 pad09[0xB];
+    Vec_80104D04 pos;
+    Fixed_80104D04 fixed;
+    Vec_80104D04 prevPos;
+    Fixed_80104D04 prevFixed;
+    u8 pad44[0x10];
+    Vec_80104D04 rot;
+    Vec_80104D04 prevRot;
+    u8 pad64[0xFA];
+    s16 color;
+    u8 pad160[0x190];
+    s32 found;
+} Actor_80104D04;
+
+/* Keeps last frame's position and turn, sets the colour, runs the actor's routine and clears its result word. */
+void func_801063C8(void *arg) {
+    extern void (*D_8010D674[])();
+    Actor_80104D04 *actor = arg;
+
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    actor->color = 0x4210;
+    D_8010D674[actor->routine](actor);
+    actor->found = 0;
+}
 
 void func_8002F9EC(void *, void *);
 void func_80032304(void *, s32, s32);
@@ -3638,7 +3785,7 @@ void func_801082F4(void *arg0) {
 INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801083C4);
 
 s32 func_80030D30(void *, void *, s32, s32, s32);
-void func_80108690(void *, s32, s32);
+void func_80108690(void *arg, s16 wanted, s16 current);
 void func_801086E8(void *, s32, s32);
 
 /* Turns the second walker's head toward the player. On a frame where the
@@ -3694,9 +3841,42 @@ void func_801084C8(void *arg) {
     *(s32 *)(body + 0x40) = *(s32 *)(actor + 0x80);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80108690);
+/* While the two are more than 0x20 apart, steps the actor's angle 0x20 AWAY from the wanted one
+   (the twin below steps toward it). Otherwise sets it to the wanted one. */
+void func_80108690(void *arg, s16 wanted, s16 current) {
+    typedef struct { u8 pad0[0x328]; s16 angle; } Actor_8010B710;
+    Actor_8010B710 *actor = arg;
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CC/../../../asm/ST0CC/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801086E8);
+    if (__builtin_abs(wanted - current) > 0x20) {
+        if (current < wanted) {
+            actor->angle = current - 0x20;
+        } else {
+            actor->angle = current + 0x20;
+        }
+    } else {
+        actor->angle = wanted;
+    }
+}
+
+/* Moves the actor's angle toward the wanted one, by at most 0x20 each call. */
+void func_801086E8(arg, wanted, current)
+    void *arg;
+    s16 wanted;
+    s16 current;
+{
+    typedef struct { u8 pad0[0x328]; s16 angle; } Actor_8010B768;
+    Actor_8010B768 *actor = arg;
+
+    if (__builtin_abs(wanted - current) > 0x20) {
+        if (current < wanted) {
+            actor->angle = current + 0x20;
+        } else {
+            actor->angle = current - 0x20;
+        }
+    } else {
+        actor->angle = wanted;
+    }
+}
 
 void func_80108740(WORK *work, s16 want, s16 cur) {
     s32 diff;

@@ -1943,7 +1943,17 @@ s32 func_801053BC(u8 kind) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010545C);
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010546C);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_8010546C(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
+
 extern u8 D_801137F8[];
 /* Pick a height or size value for this actor kind. */
 s32 func_801054AC(void *arg, s32 mode) {
@@ -5772,7 +5782,31 @@ s32 func_8010DE88(void *arg0, void *arg1) {
     return func_80031EF0(arg0 + 0x38, ((M2C_FIELD(arg0, u8 *, 3) << 0xA) - 0x400) & 0xC00, 0x1FF, arg1 + 0x14, (s32) M2C_FIELD(arg1, s16 *, 0x56), 0x1FF) & 0xFF;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010DED4);
+/* Sets the step and the talk state from the talk flags when this actor is the one spoken to. Returns 1 when it is. */
+#define actor ((u8 *)arg)
+s32 func_8010DED4(void *arg) {
+    u8 flags;
+    s32 state;
+
+    if (*(void **)&D_800B5334 == arg) {
+        flags = actor[0xC];
+        if (flags & 2) {
+            actor[9] = 0;
+            state = 0xCB;
+        } else if (flags & 1) {
+            actor[9] = 1;
+            state = 0xCA;
+        } else {
+            actor[9] = 2;
+            state = 0xCC;
+        }
+        actor[0xB] = state;
+        return 1;
+    }
+    return 0;
+}
+#undef actor
+
 /* Keep the pair of story flags in step. */
 void func_8010DF3C(void) {
     if (Sce_flag_test(0x220) != 0 && Sce_flag_test(0x221) != 0) {
@@ -6038,7 +6072,24 @@ void func_8010E6C4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010E79C);
+typedef struct { u8 pad0[0xB]; u8 facing; u8 padC[0xC]; s32 m[5]; s32 t[3]; } Actor_80109754;
+
+/* Resets the actor's matrix to identity, tilts it by a table angle and turns it by its facing. */
+void func_8010E79C(void *arg) {
+    Actor_80109754 *actor = arg;
+    extern s16 D_80114190[];
+
+    actor->m[0] = 0x1000;
+    actor->m[1] = 0;
+    actor->m[2] = 0x1000;
+    actor->m[3] = 0;
+    actor->m[4] = 0x1000;
+    actor->t[0] = 0;
+    actor->t[1] = 0;
+    actor->t[2] = 0;
+    ((void (*)(s32, void *))func_8007BE08)(D_80114190[actor->facing & 7] >> 2, actor->m);
+    ((void (*)(s32, void *))RotMatrixY)(actor->facing << 6, actor->m);
+}
 
 extern s16 D_80114190[];
 void func_80031A4C(void *);
@@ -6295,7 +6346,89 @@ void func_8010EFE8(u8 *work) {
     D_80114214[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010F024);
+/* Picks the group of enemies for this area and scene, then spawns every member of it and keeps their slots. Removes itself when there is no group. */
+void func_8010F024(void *arg) {
+    typedef struct { u8 pad0[0x51]; s8 noGroup; } Game_80129ACC;
+    typedef struct { s16 count; u8 pad2[6]; } Group_80129ACC;
+    typedef struct {
+        u8 flags;
+        u8 pad1;
+        u8 type;
+        u8 kind;
+        u8 pad4[4];
+        u8 routine;
+        u8 pad9[3];
+        u8 group;
+        u8 member;
+        u8 padE[6];
+        u8 slots[0xF8];
+    } Actor_80129ACC;
+    extern Group_80129ACC D_801141BC[];
+    extern u8 D_8009CF88[];
+    extern void *D_80118548[];
+    Actor_80129ACC *actor = arg;
+    Game_80129ACC *game = (Game_80129ACC *)&Game_work;
+    Actor_80129ACC *part;
+    s16 i;
+
+    switch (*(s8 *)&D_800C1B60) {
+    case 5:
+        if (*(s8 *)&D_800C1B62 == 0) {
+            actor->kind = 0;
+        } else if (*(s8 *)&D_800C1B62 == 1) {
+            actor->kind = 1;
+        } else if (*(s8 *)&D_800C1B62 < 8) {
+            actor->kind = 2;
+        } else {
+            actor->kind = 3;
+        }
+        break;
+    case 6:
+        if (*(s8 *)&D_800C1B62 == 0) {
+            actor->kind = 4;
+        } else if (*(s8 *)&D_800C1B62 < 6) {
+            actor->kind = 5;
+        } else if (*(s8 *)&D_800C1B62 < 8) {
+            actor->kind = 6;
+        } else {
+            actor->kind = 7;
+        }
+        break;
+    case 8:
+        if (*(s8 *)&D_800C1B62 < 8) {
+            actor->kind = 8;
+        } else {
+            actor->kind = 9;
+        }
+        break;
+    case 0x19:
+        actor->kind = 0xA;
+        break;
+    default:
+        actor->kind = 0xFF;
+        break;
+    }
+    if (game->noGroup) {
+        actor->kind = 0xFF;
+    }
+    if (actor->kind == 0xFF) {
+        ((void (*)(void *))func_80031A4C)(actor);
+    } else {
+        for (i = 0; i < D_801141BC[actor->kind].count; i++) {
+            part = ((Actor_80129ACC *(*)(void))func_80031518)();
+            if (part != 0) {
+                part->flags = 5;
+                part->type = 4;
+                part->group = actor->kind;
+                part->member = i;
+                ((u8 *)(i + (s32)actor))[0x14] = (u32)((u8 *)part - (u8 *)D_8009CF88) / 0x10C;
+                D_80118548[i] = part;
+            }
+        }
+        actor->routine++;
+    }
+}
+
 void func_8010F32C();
 void func_8010F3DC(s32 arg0);
 void func_8010FCD0(s32 arg0);

@@ -341,7 +341,69 @@ void func_801007E0(u8 *seq) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_801008BC);
+/* Runs the timed scene script: swaps two objects' visibility between fades, waits, then ends the message task. */
+void func_801008BC(u8 *work) {
+    typedef struct { u8 bits; } ObjectFlags;
+    s32 Obj_work_flag_change();
+    s32 func_80067B7C();
+    s32 MojiTaskExec();
+    s32 MojiTaskKill();
+    extern s16 D_80098A72;
+    extern s32 D_8008CE90;
+    extern u8 D_800BBA90;
+    extern u8 D_800BBAC8;
+    extern u8 D_800BBB00;
+    extern u16 D_800C0C2A;
+
+    switch (work[5]) {
+    case 0:
+        if (D_80098A72 == 0) {
+            ((ObjectFlags *)&D_800BBA90)->bits &= 0xFC;
+            D_800BBAC8 |= 3;
+            Obj_work_flag_change(0x56, 0x80);
+            func_80017C30(2);
+            *(s32 *)(work + 0xC) = 0;
+            work[5]++;
+        }
+        break;
+    case 1:
+        if (*(s32 *)(work + 0xC) == 0x12C) {
+            func_80017C30(0xA);
+            work[5]++;
+        }
+        break;
+    case 2:
+        if (D_80098A72 == 0) {
+            ((ObjectFlags *)&D_800BBAC8)->bits &= 0xFC;
+            D_800BBB00 |= 3;
+            func_80017C30(2);
+            *(s32 *)(work + 0xC) = 0;
+            work[5]++;
+            func_80067B7C();
+            MojiTaskExec(0, D_8008CE90, -1);
+        }
+        break;
+    case 3:
+        if (*(s32 *)(work + 0xC) == 0x12C) {
+            work[5]++;
+        }
+        break;
+    case 4:
+        if (*(s32 *)(work + 0xC) == 0x5DC || (D_800C0C2A & 8)) {
+            func_80017C30(0xB);
+            work[5]++;
+        }
+        break;
+    case 5:
+        if (D_80098A72 == 0) {
+            work[4]++;
+            MojiTaskKill();
+        }
+        break;
+    }
+    (*(s32 *)(work + 0xC))++;
+}
+
 extern u8 D_80102A78[];
 extern u8 D_801027B8[];
 extern u8 D_80102A00[];
@@ -361,7 +423,79 @@ void func_80100A84(void) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80100AF4);
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80100B34);
+typedef struct {
+    /* 0x00 */ u8 active;
+    /* 0x01 */ u8 pad01[3];
+    /* 0x04 */ u8 step;
+    /* 0x05 */ u8 pad05[7];
+    /* 0x0C */ s32 timer;
+} Event_80100B34;
+
+typedef struct {
+    u8 bits;
+} Flags_80100B34;
+
+M2C_UNK func_80012F78(void *);
+M2C_UNK func_8001D494(M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK func_8001D58C(M2C_UNK);
+s32 func_8001D878();
+M2C_UNK func_8001EC0C();
+M2C_UNK func_8001F070();
+M2C_UNK func_80039820();
+s32 func_80042238(void *);
+M2C_UNK func_80042314(void *);
+M2C_UNK func_80100AF4(void *);
+extern s32 Code800133D8_work;
+extern u8 D_80013420[];
+extern s16 D_80098A72;
+extern s8 D_800A395C;
+extern u8 D_800C1B92;
+extern u8 Player_work[];
+
+/* Runs the stage's closing event: holds the player, fades, plays the scene, then starts the next task. */
+void func_80100B34(Event_80100B34 *event) {
+    switch (event->step) {
+    case 0:
+        if (func_80042238(Player_work) != 0) {
+            ((Flags_80100B34 *)Player_work)->bits &= 0xFC;
+            func_8001D58C(0x2001000A);
+            event->step++;
+        }
+        break;
+    case 1:
+        if (func_8001D878() != 0) {
+            event->timer = 1;
+            event->step++;
+        }
+        break;
+    case 2:
+        if (--event->timer == 0) {
+            func_80017C30(2);
+            event->step++;
+        }
+        break;
+    case 3:
+        ((void (*)(void *))func_80100A84)(event);
+        event->step++;
+    case 4:
+    case 5:
+        func_80100AF4(event);
+        func_8001EC0C();
+        func_8001F070();
+        if (event->step == 5 && D_80098A72 == 0) {
+            func_8001D494(0, 1, 0);
+            event->active = 0;
+            ((Flags_80100B34 *)Player_work)->bits |= 1;
+            func_80042314(Player_work);
+            D_800A395C = 1;
+            func_80039820();
+            Code800133D8_work = 0;
+            ((Flags_80100B34 *)&D_800C1B92)->bits &= 0x7F;
+            func_80012F78(D_80013420);
+        }
+        break;
+    }
+}
 
 extern ScriptState D_801084F4;
 

@@ -7,8 +7,158 @@
  * with the work layout used by the corresponding table. */
 extern void (*D_80116E28[])(u8 *);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104FF4", func_80104FF4);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104FF4", func_80105178);
+s32 Sce_flag_on();
+s32 func_8001D494();
+s32 func_8001DE84();
+s32 func_8001EC0C();
+s32 func_8001F070();
+s32 func_80039820();
+s32 func_8003A264();
+s32 func_80042238();
+s32 func_80042314();
+s32 func_80053AA4();
+s32 func_80104EBC();
+s32 func_80104F1C();
+s32 func_80104FB4();
+M2C_UNK func_80031824();
+extern u8 Player_work[];
+
+typedef struct { u8 pad0[8]; u8 state; } Object_80104FF4;
+
+typedef struct {
+    u8 active, pad1[3];
+    u8 step, pad5[0x1F];
+    Object_80104FF4 *door;
+    Object_80104FF4 *guard;
+    u8 pad2C[0xA4 - 0x2C];
+    u8 *script;
+} Scene_80104FF4;
+
+/* Runs a scripted scene: waits for the player, plays the script until it ends
+   or is skipped, then sets the event flag and gives control back. */
+void func_80104FF4(void *arg) {
+    extern s8 D_800A395C;
+    Scene_80104FF4 *scene = arg;
+    Object_80104FF4 *object;
+
+    switch (scene->step) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(Player_work) != 0) {
+            ((void (*)(void *))func_80104F1C)(scene);
+            ((void (*)(void))func_8001EC0C)();
+            scene->step++;
+        }
+        break;
+    case 1:
+        if (*scene->script == 0xFF) {
+            scene->step++;
+        }
+        if (((s32 (*)(void))func_8001DE84)() != 0) {
+            scene->step = 10;
+        }
+    case 2:
+        ((void (*)(void *))func_80104FB4)(scene);
+        ((void (*)(void *))func_80104EBC)(Player_work);
+        ((void (*)(void))func_8001EC0C)();
+        ((void (*)(void))func_8001F070)();
+        if (scene->step == 2) {
+            scene->step = 11;
+        }
+        break;
+    case 10:
+        ((void (*)(s32))func_80053AA4)(0);
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        D_800A395C = 1;
+        ((void (*)(void))func_80039820)();
+        object = scene->guard;
+        ((void (*)(void *))func_80031824)(object);
+        object = scene->door;
+        object->state = 8;
+        ((void (*)(s32))Sce_flag_on)(0x52A);
+        scene->step++;
+        break;
+    case 11:
+        ((void (*)(void *))func_80042314)(Player_work);
+        D_800A395C = 1;
+        ((void (*)(void))func_8003A264)();
+        scene->active = 0;
+        break;
+    }
+}
+
+extern u16 D_800C1B60;
+s32 func_8010D400();
+s32 rand(void);
+void func_800322A8(void *, s32, s32);
+void func_800341BC();
+
+typedef struct { s16 x, y, z, pad; } Vec_80105178;
+typedef struct { s32 x, y, z, pad; } Fixed_80105178;
+typedef struct {
+    u16 flags;
+    s16 random;
+    u8 pad04[4];
+    u16 color;
+    u8 pad0A[2];
+    Vec_80105178 shadowPos;
+    s32 shadow;
+} Work_80105178;
+typedef struct {
+    u8 flags;
+    u8 layer;
+    u8 pad02[6];
+    u8 routine;
+    u8 pad09[0xB];
+    Vec_80105178 pos;
+    Fixed_80105178 fixed;
+    Vec_80105178 prevPos;
+    Fixed_80105178 prevFixed;
+    u8 pad44[0x10];
+    Vec_80105178 rot;
+    Vec_80105178 prevRot;
+    u8 pad64[0x48];
+    u8 action;
+    u8 prevAction;
+    u8 padAE[0xB0];
+    s16 tint;
+    u8 pad160[0x1E8];
+    Work_80105178 work;
+} Actor_80105178;
+
+/* Frame update: keeps last frame's position, runs the routine, starts or advances the action, then draws the model and its shadow. */
+void func_80105178(void *arg) {
+    extern void (*D_80116864[])();
+    Actor_80105178 *actor = arg;
+    Work_80105178 *work;
+
+    if (*(u16 *)&D_800C1B60 == 5) {
+        ((void (*)())func_8010D400)(arg);
+    } else {
+        actor->prevAction = actor->action;
+        actor->prevPos = actor->pos;
+        actor->prevFixed = actor->fixed;
+        actor->prevRot = actor->rot;
+        actor->tint = 0x4210;
+        actor->work.random = rand();
+        D_80116864[actor->routine](actor);
+        work = &actor->work;
+        if (actor->prevAction != actor->action) {
+            ((void (*)(void *, s32, s32))func_800322A8)(actor, actor->action, 0);
+        } else {
+            ((void (*)(void *))func_80032488)(actor);
+        }
+        if ((actor->flags & 2) && !(work->flags & 0x20)) {
+            ((void (*)(void *, s32, s32, s32))func_8002C8CC)(actor, 0x30, 0x200, 0);
+        }
+        if ((actor->flags & 1) && (work->flags & 2)) {
+            work->shadowPos = actor->pos;
+            work->shadowPos.y -= 0x28;
+            ((void (*)(void *, s32, s32, s32, s32, void *, s32, s32, s32))func_800341BC)(&work->shadowPos, 0x28, 0, 0x8000, actor->layer, &work->shadow, work->color | 0x4000000, 0x800000, 0x80);
+        }
+        work->shadow = 0;
+    }
+}
+
 #include "stage_st03_carry.h"
 
 extern u8 **D_80098844;
@@ -1203,7 +1353,58 @@ void func_8010758C(UpdateActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104FF4", func_80107878);
+/* Picks the actor's next turn by chance, from one of two tables of weights that add up to 16. */
+s32 func_80107878(void *arg) {
+    extern u8 D_801168BC[];
+    extern u8 D_801168C4[];
+    u8 *actor = arg;
+    s16 *work = (s16 *)(actor + 0x348);
+    u8 *chance = D_801168C4;
+    s16 sum;
+    s16 i;
+    s32 roll;
+
+    if (actor[3] & 1) {
+        chance = D_801168BC;
+    }
+    sum = 0;
+    roll = *(u16 *)(actor + 0x34A) & 0xF;
+    for (i = 0; i < 6; i++, chance++) {
+        sum += *chance;
+        if (roll < sum) {
+            break;
+        }
+    }
+    switch (i) {
+    case 0:
+        *(s16 *)(actor + 0x66) = 0;
+        break;
+    case 1:
+        *(s16 *)(actor + 0x66) = 6;
+        break;
+    case 2:
+        *(s16 *)(actor + 0x66) = -6;
+        break;
+    case 3:
+        actor[9] = 4;
+        *(s16 *)(actor + 0xA) = 0;
+        *(s16 *)(actor + 0x66) = 0x10;
+        work[2] = 0x40;
+        break;
+    case 4:
+        actor[9] = 4;
+        *(s16 *)(actor + 0xA) = 0;
+        *(s16 *)(actor + 0x66) = -0x10;
+        work[2] = 0x40;
+        break;
+    default:
+        actor[9] = 0;
+        *(s16 *)(actor + 0xA) = 0;
+        break;
+    }
+    return 1;
+}
+
 extern ActorVector D_80100244;
 s32 func_80031198(void *, void *);
 

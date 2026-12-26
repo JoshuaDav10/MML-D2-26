@@ -1082,7 +1082,16 @@ s32 func_8010A44C(u8 a) {
     return a == 0x11;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80107F3C", func_8010A45C);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_8010A45C(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
 
 extern u8 D_80116DAC[];
 /* Pick a height or size value for this actor kind. */

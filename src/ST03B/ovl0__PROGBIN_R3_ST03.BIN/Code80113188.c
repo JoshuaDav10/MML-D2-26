@@ -192,7 +192,79 @@ void func_80113894(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801138D8);
+extern s32 Moji_flag;
+extern u8 Player_work;
+void Sce_flag_off();
+s32 func_80042238();
+void func_80042314();
+void func_80113A30(u8 *actor);
+void func_80113C50(void);
+
+/* Steps a short scripted sequence: takes hold of the player, plays two picture sequences with a talk between them, then lets the player go. */
+void func_801138D8(void *arg) {
+    typedef struct {
+        u8 pad0[8];
+        u8 mode;
+        u8 step;
+        u8 padA[2];
+        s8 sequence;
+        s8 frame;
+        u8 timer;
+    } Sequence_801138D8;
+    typedef struct {
+        u8 flags;
+        u8 pad1[7];
+        u8 mode;
+        u8 step;
+        u8 padA[2];
+        s32 action;
+        u8 pad10[0x438];
+        u8 timer;
+    } Player_801138D8;
+    Sequence_801138D8 *work = arg;
+    Player_801138D8 *player = (Player_801138D8 *)&Player_work;
+
+    switch (work->step) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(player)) {
+            player->mode = 3;
+            player->step = 0;
+            player->timer = 0x30;
+            player->action = 0;
+            work->step++;
+        }
+        break;
+    case 2:
+        ((void (*)(void))func_80113C50)();
+        work->step++;
+        break;
+    case 3:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            work->sequence = 2;
+            work->frame = 0;
+            work->timer = D_8011C8C0[work->sequence][0];
+            work->step++;
+        }
+        break;
+    case 1:
+    case 4:
+        ((void (*)(void *))func_80113A30)(work);
+        if (work->frame == 4) {
+            work->step++;
+        }
+        break;
+    case 5:
+        ((void (*)(void *))func_80042314)(player);
+        player->flags |= 2;
+        ((void (*)(s32))Sce_flag_off)(0x60D);
+        work->sequence = 1;
+        work->frame = 0;
+        work->timer = D_8011C8C0[work->sequence][0];
+        work->mode = 1;
+        break;
+    }
+}
+
 #include "stage_st03_panel.h"
 extern u8 D_8011C910[];
 extern St03PanelRect D_8011C810[];
@@ -358,4 +430,84 @@ void func_80114104(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80114140);
+s32 MojiTaskExec();
+extern s32 D_8008CE04;
+extern s32 D_8008CE3C;
+s32 Sound_call();
+s32 func_80043340();
+s32 func_8003A13C();
+
+typedef struct {
+    u8 state;
+    u8 pad01[7];
+    u8 routine;
+    u8 step;
+    u8 pad0A[2];
+    s32 phase;
+    u8 pad10[0x97];
+    s8 animEnd;
+    u8 padA8[8];
+    s16 item;
+    u8 padB2[0xD2];
+    s32 talkTo;
+    u8 pad188[0x2C0];
+    u8 pose;
+} Player_80114140;
+
+/* Item event: poses the player, shows two messages in turn, then puts the player back in control and clears flag 0x60C. */
+void func_80114140(void *arg) {
+    u8 *actor = arg;
+    Player_80114140 *player = (Player_80114140 *)&Player_work;
+
+    switch (actor[9]) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(player)) {
+            player->routine = 3;
+            player->step = 0;
+            player->phase = 0;
+            actor[9]++;
+        }
+        break;
+    case 1:
+        player->pose = 0x30;
+        actor[9]++;
+        break;
+    case 2:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            player->pose = 0x36;
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE04, -1);
+            ((void (*)(s32, s32, s32))Sound_call)(0x13F, 0, 0);
+            actor[9]++;
+        }
+        break;
+    case 3:
+        if (player->animEnd < 0) {
+            ((void (*)(s32, s32))func_80043340)(player->item, 0);
+            actor[9]++;
+        }
+        break;
+    case 4:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
+            player->pose = 0x35;
+            actor[9]++;
+        }
+        break;
+    case 5:
+        if (!(*(s32 *)&Moji_flag & 0x8000000) && player->animEnd < 0) {
+            actor[9]++;
+        }
+        break;
+    case 6:
+        if (((s32 (*)())func_8003A13C)() == 0) {
+            ((void (*)(void *))func_80042314)((void *)&Player_work);
+            player->talkTo = 0;
+            player->state |= 2;
+            actor[8] = 1;
+            actor[9] = 0;
+            ((void (*)(s32))Sce_flag_off)(0x60C);
+        }
+        break;
+    }
+}
+

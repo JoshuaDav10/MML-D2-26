@@ -2054,7 +2054,16 @@ s32 func_80103E1C(u8 kind) {
 s32 func_80103EBC(u8 a) {
     return a == 0x11;
 }
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80103ECC);
+/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+s32 func_80103ECC(u8 kind) {
+    switch (kind) {
+    case 0x39:
+    case 0x4C:
+    case 0x4D:
+        return 0;
+    }
+    return 1;
+}
 
 extern u8 D_8010A140[];
 /* Pick a height or size value for this actor kind. */
@@ -2355,7 +2364,37 @@ void func_80104C8C(FlyingActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80104D04);
+typedef struct { s16 x, y, z, pad; } Vec_80104D04;
+typedef struct { s32 x, y, z, pad; } Fixed_80104D04;
+typedef struct {
+    u8 pad00[8];
+    u8 routine;
+    u8 pad09[0xB];
+    Vec_80104D04 pos;
+    Fixed_80104D04 fixed;
+    Vec_80104D04 prevPos;
+    Fixed_80104D04 prevFixed;
+    u8 pad44[0x10];
+    Vec_80104D04 rot;
+    Vec_80104D04 prevRot;
+    u8 pad64[0xFA];
+    s16 color;
+    u8 pad160[0x190];
+    s32 found;
+} Actor_80104D04;
+
+/* Keeps last frame's position and turn, sets the colour, runs the actor's routine and clears its result word. */
+void func_80104D04(void *arg) {
+    extern void (*D_8010A41C[])();
+    Actor_80104D04 *actor = arg;
+
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    actor->color = 0x4210;
+    D_8010A41C[actor->routine](actor);
+    actor->found = 0;
+}
 
 void func_8002F9EC(void *, void *);
 void func_80032304(void *, s32, s32);
@@ -3337,7 +3376,7 @@ void func_80106C30(void *arg0) {
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80106D00);
 
 s32 func_80030D30(void *, void *, s32, s32, s32);
-void func_80106FCC(void *, s32, s32);
+void func_80106FCC(void *arg, s16 wanted, s16 current);
 void func_80107024(void *, s32, s32);
 
 /* Turns the second walker's head toward the player. On a frame where the
@@ -3393,9 +3432,42 @@ void func_80106E04(void *arg) {
     *(s32 *)(body + 0x40) = *(s32 *)(actor + 0x80);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80106FCC);
+/* While the two are more than 0x20 apart, steps the actor's angle 0x20 AWAY from the wanted one
+   (the twin below steps toward it). Otherwise sets it to the wanted one. */
+void func_80106FCC(void *arg, s16 wanted, s16 current) {
+    typedef struct { u8 pad0[0x328]; s16 angle; } Actor_8010B710;
+    Actor_8010B710 *actor = arg;
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80107024);
+    if (__builtin_abs(wanted - current) > 0x20) {
+        if (current < wanted) {
+            actor->angle = current - 0x20;
+        } else {
+            actor->angle = current + 0x20;
+        }
+    } else {
+        actor->angle = wanted;
+    }
+}
+
+/* Moves the actor's angle toward the wanted one, by at most 0x20 each call. */
+void func_80107024(arg, wanted, current)
+    void *arg;
+    s16 wanted;
+    s16 current;
+{
+    typedef struct { u8 pad0[0x328]; s16 angle; } Actor_8010B768;
+    Actor_8010B768 *actor = arg;
+
+    if (__builtin_abs(wanted - current) > 0x20) {
+        if (current < wanted) {
+            actor->angle = current + 0x20;
+        } else {
+            actor->angle = current - 0x20;
+        }
+    } else {
+        actor->angle = wanted;
+    }
+}
 
 void func_8010707C(WORK *work, s16 want, s16 cur) {
     s32 diff;
