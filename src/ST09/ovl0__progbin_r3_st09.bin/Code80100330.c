@@ -10941,7 +10941,10 @@ void func_8011417C(Projectile *shot) {
     shot->hit = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80114394);
+void func_80114394(void) {
+    ((void (*)())func_800318D8)();
+}
+
 extern s32 (*D_8011E2D8[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -11110,7 +11113,10 @@ extern void func_801144E8(u8 *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_801149F0);
+void func_801149F0(void) {
+    ((void (*)())func_800318D8)();
+}
+
 /* Empty. This 2-instruction body is the single most duplicated function in
  * the game: 342 instances across the level files. */
 void func_80114A10(void) {
@@ -11598,7 +11604,10 @@ void func_80115A0C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80115BD0);
+void func_80115BD0(void) {
+    ((void (*)())func_800318D8)();
+}
+
 #include "stage_w7_80115bf0.h"
 
 /* Swings the platform back and forth while it spins. */
@@ -12094,7 +12103,9 @@ void func_80116AB8(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80116BB8);
+void func_80116BB8(void) {
+    ((void (*)())func_800318D8)();
+}
 
 void func_80116BD8(u8 *work) {
     D_8011E398[work[0x8]](work);

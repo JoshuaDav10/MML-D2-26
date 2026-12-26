@@ -1898,7 +1898,34 @@ void func_8010BB90(SpinningActor *arg) {
 }
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010BC6C);
+typedef struct BOSS_WORK {
+    u8      pad0[0x8];
+    u8      routine;             /* 0x008 top-level state */
+    u8      step;                /* 0x009 sub-state */
+    u8      phase;               /* 0x00A intro/spawn phase counter */
+    u8      padB[0x14 - 0xB];
+    s16     pos[4];              /* 0x014 position (passed by address) */
+    u8      pad1C[0x46 - 0x1C];
+    s16     pitch;               /* 0x046 */
+    u8      pad48[0x56 - 0x48];
+    s16     angle;               /* 0x056 facing (12-bit) */
+    u8      pad58[0x66 - 0x58];
+    s16     targetPitch;         /* 0x066 */
+    u8      pad68[0xAC - 0x68];
+    u8      flags;               /* 0x0AC */
+    u8      padAD[0x348 - 0xAD];
+    u16     timer;               /* 0x348 frame counter (u16: andi+sltiu) */
+    s16     targetAngle;         /* 0x34A */
+    s16     wobble;              /* 0x34C odd 1..0x7F */
+} BOSS_WORK;
+#undef actor
+
+void func_8010BC6C(BOSS_WORK *work) {
+    work->wobble = (rand() & 0x7F) | 1;
+    work->pitch = (rand() & 0xF) + 8;
+    work->targetPitch = (rand() & 0xF) - 8;
+}
+
 /* Steps the sliding door through its opening states. */
 void func_8010BCC0(UpdateActor *actor)
 {
@@ -3953,8 +3980,40 @@ void func_80110180(u8 *work) {
     func_800318D8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_801101EC);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8011022C);
+typedef struct EFFECT_REQ {
+    u8      x0;                  /* 0x000 effect kind */
+    u8      pad1;
+    u8      x2;                  /* 0x002 sub-kind / flags */
+    u8      x3;                  /* 0x003 parameter */
+    u8      pad4[0x1C - 0x4];
+    s16     x1C;                 /* 0x01C X */
+    s16     x1E;                 /* 0x01E Y (-1 = use default) */
+    s16     x20;                 /* 0x020 Z */
+    u8      pad22[0x38 - 0x22];
+    PosXYZ  pos;                 /* 0x038 */
+} EFFECT_REQ;
+void func_801101EC(u8 * arg0_, u8 * arg1_) {
+    WORK * work = (WORK *)arg0_;
+    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
+    req->x0 = 7;
+    req->x2 = 0x80;
+    req->x3 = 0x42;
+    req->pos = work->pos;
+}
+
+void func_8011022C(u8 * arg0_, u8 * arg1_) {
+    WORK * work = (WORK *)arg0_;
+    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
+    req->x0 = 3;
+    req->x2 = 0x83;
+    req->x3 = 0;
+    /* Field order (x1C then x1E) is load-bearing even though the target STORES
+     * x1E first -- the scheduler does that swap; source order decides which
+     * register the lhu gets. See LESSONS. */
+    req->x1C = work->pos.x;
+    req->x1E = -1;
+    req->x20 = work->pos.z;
+}
 
 void func_8011025C(u8 *work) {
     D_80116410[work[0x8]](work);
@@ -5208,7 +5267,10 @@ void func_80112F3C(Projectile *shot) {
     shot->hit = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_80113154);
+void func_80113154(void) {
+    ((void (*)())func_800318D8)();
+}
+
 M2C_UNK func_80051BAC(void *);
 extern s32 (*D_8011656C[])();
 

@@ -3844,6 +3844,17 @@ things to look at again in a readability pass.
   ("conflicting types", "too few arguments to function `func_80031824'"),
   not on the code. The verified figure counts distinct functions, so these
   do not change it. They are ordinary work for the cheap model.
+- **Added the same day: a second fill with three repairs placed 258 of the
+  313** (`tools/verify/twinfill.py`, batch `split9`). A type the target file
+  lacks is brought along with the function. A callee the target file declares
+  with more parameters is called through a cast with the return type the
+  twin's file gives it, `((void (*)())func_80031824)(...)`. A function the
+  target file calls before it is defined, and so declares as returning int,
+  is defined `s32` in place of `void`. None of the three changed an
+  instruction in any of the 258. 55 are left: the copied C names a struct
+  member the target's type lacks (`routine_0`, 20 of them), defines
+  `struct WORK` a second time (8), or differs by one to three instructions
+  (12).
 
 ### What is left
 

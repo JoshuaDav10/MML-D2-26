@@ -1730,7 +1730,9 @@ void func_80103580(Projectile *shot) {
     shot->hit = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80103798);
+void func_80103798(void) {
+    ((void (*)())func_800318D8)();
+}
 
 void func_801037B8(u8 *work) {
     D_801175AC[work[0x8]](work);
@@ -2190,7 +2192,9 @@ void func_801044F8(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_801045F8);
+void func_801045F8(void) {
+    ((void (*)())func_800318D8)();
+}
 
 void func_80104618(u8 *work) {
     D_80117630[work[0x8]](work);
@@ -6016,7 +6020,35 @@ void func_8010C388(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8010C400);
+/* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
+ * These bodies recur across the whole game -- func_8010C400 alone has 144
+ * copies in 33 level files -- so the C here is written to be copy-pasted.
+ *
+ * Notes that cost iterations, keep them:
+ *  - PosXYZ being 2-aligned is load-bearing: it is what makes `w->pos =
+ *    w->homePos` compile to the lwl/lwr + swl/swr pair instead of lw/sw.
+ *  - lh vs lhu here is NOT a signedness signal on the field. Every 16-bit field
+ *    below is s16; cc1-27 emits lhu when the value is only consumed by
+ *    truncating arithmetic and lh when the full value matters. `angle` appears
+ *    as both.
+ *  - A 16-bit field tested after arithmetic emits `sll 16` when s16 and
+ *    `andi 0xffff` when u16 (func_801083DC).
+ *
+ * Mirror of this file lives at src/ST03B/... (identical code chunk). Keep in sync.
+ */
+
+/* A second object genus in this cluster: actor/NPC handlers that talk to the
+ * player. Kept as its own typedef because its 0x14 block is three u16 world
+ * coords (not WORK's PosXYZ) and its 0x56 angle is u16 (not s16) -- and
+ * signedness here is load-bearing, so merging the two would break both. */
+
+/* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
+ * alias a struct store and hoists the load above it. See LESSONS. */
+
+void func_8010C400(void) {
+    ((void (*)())func_80031824)();
+}
+
 /* True while the flag is clear and the slot is used. */
 s32 func_8010C420(void *arg0) {
     if (Sce_flag_test(*(s8 *)((u8 *)arg0 + 0xC) + 0x400) == 0) {
@@ -6557,7 +6589,35 @@ void func_8010CAD4(void *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8010D3E8);
+/* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
+ * These bodies recur across the whole game -- func_8010D3E8 alone has 144
+ * copies in 33 level files -- so the C here is written to be copy-pasted.
+ *
+ * Notes that cost iterations, keep them:
+ *  - PosXYZ being 2-aligned is load-bearing: it is what makes `w->pos =
+ *    w->homePos` compile to the lwl/lwr + swl/swr pair instead of lw/sw.
+ *  - lh vs lhu here is NOT a signedness signal on the field. Every 16-bit field
+ *    below is s16; cc1-27 emits lhu when the value is only consumed by
+ *    truncating arithmetic and lh when the full value matters. `angle` appears
+ *    as both.
+ *  - A 16-bit field tested after arithmetic emits `sll 16` when s16 and
+ *    `andi 0xffff` when u16 (func_801083DC).
+ *
+ * Mirror of this file lives at src/ST03B/... (identical code chunk). Keep in sync.
+ */
+
+/* A second object genus in this cluster: actor/NPC handlers that talk to the
+ * player. Kept as its own typedef because its 0x14 block is three u16 world
+ * coords (not WORK's PosXYZ) and its 0x56 angle is u16 (not s16) -- and
+ * signedness here is load-bearing, so merging the two would break both. */
+
+/* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
+ * alias a struct store and hoists the load above it. See LESSONS. */
+
+void func_8010D3E8(void) {
+    ((void (*)())func_80031824)();
+}
+
 /* Mode check: reset to the held state when the timer is low or the mode is 0x21D, else run the common update; a type-2 actor clears its flag. */
 extern u16 D_800C1B60;
 
@@ -8388,7 +8448,35 @@ void func_80110870(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_801109F0);
+/* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
+ * These bodies recur across the whole game -- func_801109F0 alone has 144
+ * copies in 33 level files -- so the C here is written to be copy-pasted.
+ *
+ * Notes that cost iterations, keep them:
+ *  - PosXYZ being 2-aligned is load-bearing: it is what makes `w->pos =
+ *    w->homePos` compile to the lwl/lwr + swl/swr pair instead of lw/sw.
+ *  - lh vs lhu here is NOT a signedness signal on the field. Every 16-bit field
+ *    below is s16; cc1-27 emits lhu when the value is only consumed by
+ *    truncating arithmetic and lh when the full value matters. `angle` appears
+ *    as both.
+ *  - A 16-bit field tested after arithmetic emits `sll 16` when s16 and
+ *    `andi 0xffff` when u16 (func_801083DC).
+ *
+ * Mirror of this file lives at src/ST03B/... (identical code chunk). Keep in sync.
+ */
+
+/* A second object genus in this cluster: actor/NPC handlers that talk to the
+ * player. Kept as its own typedef because its 0x14 block is three u16 world
+ * coords (not WORK's PosXYZ) and its 0x56 angle is u16 (not s16) -- and
+ * signedness here is load-bearing, so merging the two would break both. */
+
+/* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
+ * alias a struct store and hoists the load above it. See LESSONS. */
+
+void func_801109F0(void) {
+    ((void (*)())func_80031824)();
+}
+
 RODATA_FILE(02);
 void func_8001E3F0();
 s32 func_801114F0();
@@ -8662,7 +8750,31 @@ void func_80110E1C(Actor_8010F060 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80110FF4);
+typedef struct BOSS_WORK {
+    u8      pad0[0x8];
+    u8      routine;             /* 0x008 top-level state */
+    u8      step;                /* 0x009 sub-state */
+    u8      phase;               /* 0x00A intro/spawn phase counter */
+    u8      padB[0x14 - 0xB];
+    s16     pos[4];              /* 0x014 position (passed by address) */
+    u8      pad1C[0x46 - 0x1C];
+    s16     pitch;               /* 0x046 */
+    u8      pad48[0x56 - 0x48];
+    s16     angle;               /* 0x056 facing (12-bit) */
+    u8      pad58[0x66 - 0x58];
+    s16     targetPitch;         /* 0x066 */
+    u8      pad68[0xAC - 0x68];
+    u8      flags;               /* 0x0AC */
+    u8      padAD[0x348 - 0xAD];
+    u16     timer;               /* 0x348 frame counter (u16: andi+sltiu) */
+    s16     targetAngle;         /* 0x34A */
+    s16     wobble;              /* 0x34C odd 1..0x7F */
+} BOSS_WORK;
+void func_80110FF4(BOSS_WORK *work) {
+    work->routine = 1;
+    work->step = 0;
+}
+
 void func_8004AC8C();
 
 typedef struct { s16 x, y, z, pad; } Vec16_8010F248;
@@ -8918,7 +9030,19 @@ done:
     *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80111634);
+void func_80111634(BOSS_WORK *work, s32 enable) {
+    if (enable) {
+        work->timer++;
+        if (work->timer >= 0x3D) {
+            work->timer = 0;
+            /* Flat, left-to-right, constant in the MIDDLE (see LESSONS). */
+            work->targetAngle = (work->angle + 0x7D0 + (rand() & 0x3F)) & 0xFFF;
+            /* Must come LAST: placed first, the `li 0x14` is delay-slot-safe and
+             * gets stolen into the guarding bnez, costing a word. */
+            work->step = 0x14;
+        }
+    }
+}
 
 void func_800322A8(void *, s32, s32);
 s32 func_80030418(void *, void *, s16 *, u8 *);
@@ -9988,7 +10112,6 @@ void func_801137D0(void) {
 void func_801138B8(EVE_WORK *evp) {
 }
 
-/*<batch*/
 /* When the argument's state is 1, saves the two bytes, clears them and requests sequence 0x81. */
 void func_801138C0(u8 *actor) {
     extern u8 D_800B5320, D_800B5321, D_800B55F8, D_80118D48, D_80118D4C;
@@ -10004,7 +10127,6 @@ void func_801138C0(u8 *actor) {
         D_80118D4C = second;
     }
 }
-/*batch>*/
 
 extern s8 D_800B55F8;
 

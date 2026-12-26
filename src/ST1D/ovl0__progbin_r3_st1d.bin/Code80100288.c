@@ -8574,8 +8574,40 @@ void func_8010FDE0(u8 *work) {
     func_800318D8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010FE4C);
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010FE8C);
+typedef struct EFFECT_REQ {
+    u8      x0;                  /* 0x000 effect kind */
+    u8      pad1;
+    u8      x2;                  /* 0x002 sub-kind / flags */
+    u8      x3;                  /* 0x003 parameter */
+    u8      pad4[0x1C - 0x4];
+    s16     x1C;                 /* 0x01C X */
+    s16     x1E;                 /* 0x01E Y (-1 = use default) */
+    s16     x20;                 /* 0x020 Z */
+    u8      pad22[0x38 - 0x22];
+    PosXYZ  pos;                 /* 0x038 */
+} EFFECT_REQ;
+void func_8010FE4C(u8 * arg0_, u8 * arg1_) {
+    WORK * work = (WORK *)arg0_;
+    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
+    req->x0 = 7;
+    req->x2 = 0x80;
+    req->x3 = 0x42;
+    req->pos = work->pos;
+}
+
+void func_8010FE8C(u8 * arg0_, u8 * arg1_) {
+    WORK * work = (WORK *)arg0_;
+    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
+    req->x0 = 3;
+    req->x2 = 0x83;
+    req->x3 = 0;
+    /* Field order (x1C then x1E) is load-bearing even though the target STORES
+     * x1E first -- the scheduler does that swap; source order decides which
+     * register the lhu gets. See LESSONS. */
+    req->x1C = work->pos.x;
+    req->x1E = -1;
+    req->x20 = work->pos.z;
+}
 
 void func_8010FEBC(u8 *work) {
     D_80114F08[work[0x8]](work);
@@ -8855,7 +8887,9 @@ void func_80110638(Projectile *shot) {
     shot->hit = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80110850);
+void func_80110850(void) {
+    ((void (*)())func_800318D8)();
+}
 
 void func_80110870(u8 *work) {
     D_80114F24[work[0x8]](work);
@@ -9783,7 +9817,14 @@ void func_80112B54(u8 *work) {
     D_8011558C[work[0x3]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80112B90);
+typedef struct EVE_WORK {
+    u8  pad0[0x4];
+    u8  x4;       /* 0x04 - event step */
+} EVE_WORK;
+void func_80112B90(EVE_WORK *evp) {
+    Close_EVE_WORK(evp);
+}
+
 RODATA_FILE(06);
 typedef struct {
     /* 0x00 */ u8 pad00[8];

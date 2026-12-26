@@ -2224,7 +2224,33 @@ void func_801121A8(void) {
     func_80031824();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010E4C4", func_801121C8);
+typedef struct BOSS_WORK {
+    u8      pad0[0x8];
+    u8      routine;             /* 0x008 top-level state */
+    u8      step;                /* 0x009 sub-state */
+    u8      phase;               /* 0x00A intro/spawn phase counter */
+    u8      padB[0x14 - 0xB];
+    s16     pos[4];              /* 0x014 position (passed by address) */
+    u8      pad1C[0x46 - 0x1C];
+    s16     pitch;               /* 0x046 */
+    u8      pad48[0x56 - 0x48];
+    s16     angle;               /* 0x056 facing (12-bit) */
+    u8      pad58[0x66 - 0x58];
+    s16     targetPitch;         /* 0x066 */
+    u8      pad68[0xAC - 0x68];
+    u8      flags;               /* 0x0AC */
+    u8      padAD[0x348 - 0xAD];
+    u16     timer;               /* 0x348 frame counter (u16: andi+sltiu) */
+    s16     targetAngle;         /* 0x34A */
+    s16     wobble;              /* 0x34C odd 1..0x7F */
+} BOSS_WORK;
+void func_801121C8(BOSS_WORK *work) {
+    if (work->phase == 0) {
+        work->phase++;
+        work->flags = 0;
+    }
+}
+
 #define actor_8010A914 ((u8 *)arg)
 /* Three-step wait: start an action, switch to action 8 when Moji flag 0x200000 is up, go back a step when the animation ends. */
 void func_801121E8(void *arg) {
@@ -4099,7 +4125,14 @@ void func_80115E04(SpinningActor *arg) {
 }
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010E4C4", func_80115EE0);
+#undef actor
+
+void func_80115EE0(BOSS_WORK *work) {
+    work->wobble = (rand() & 0x7F) | 1;
+    work->pitch = (rand() & 0xF) + 8;
+    work->targetPitch = (rand() & 0xF) - 8;
+}
+
 extern void (*D_801255A0[])(u8 *);
 
 /* Runs the current step, then updates the actor and its face. */
@@ -8548,7 +8581,7 @@ void func_8011FABC(PathActor *actor) {
         func_800302E4(&D_8012B884[actor->pathIndex - 1], &D_8012B884[actor->pathIndex]);
 }
 
-void func_80120368(void *);
+void func_80120368(BOSS_WORK *work);
 /* Fly along the path; at each point choose the next heading. */
 void func_8011FB34(u8 *actor) {
     s16 speed;
@@ -8848,7 +8881,17 @@ void func_80120248(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010E4C4", func_80120368);
+void func_80120368(BOSS_WORK *work) {
+    void *obj = func_80049C24();
+
+    if (obj != 0) {
+        func_80037BB4(work);
+        func_80037738(obj, 0x8000);
+        Sce_flag_on(0x30);
+        Sce_flag_on(0x31C);
+        Sound_call2(0x17F, work->pos);
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801203D4(void *arg0) {
@@ -9040,7 +9083,10 @@ void func_80120968(u8 *actor)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010E4C4", func_80120A0C);
+void func_80120A0C(void) {
+    ((void (*)())func_800318D8)();
+}
+
 /* Builds the actor's matrix from its angles and a uniform scale. */
 #include "stage_vec_80120a2c.h"
 void func_80120A2C(u8 *actor, s16 size) {

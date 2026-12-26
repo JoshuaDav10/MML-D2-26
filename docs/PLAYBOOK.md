@@ -108,9 +108,11 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    that would change written out. Ask once, with that list.
 16. **After a merge, fill the twin locations.** A function matched in one
    stage is still assembly in every other stage that holds the same bytes
-   until its C is copied there (`.mml/split5-lists/twinfill.py`: 548 placed
-   in one run). The verified figure counts distinct functions and does not
-   show these.
+   until its C is copied there. `tools/verify/twinfill.py BATCH` does it
+   through the batch's own submit and repairs the three usual clashes with
+   the target file's declarations (806 of 861 placed over two runs). The
+   verified figure counts distinct functions and does not show these: read
+   "new stage occurrences" in the verify output.
 
 ## One round, step by step
 
@@ -730,6 +732,7 @@ parked ones.
 | Lead: assembler step, drafts unchanged | 8 | 8 | 15,892 | | |
 | Lead: one missing stage symbol, draft unchanged | 1 | 1 | 80 | | |
 | Lead: compiler crash, draft unchanged | 1 | 1 | 432 | | |
+| Lead: second twin fill with repairs (stage locations) | 313 | 258 | | none | |
 
 **Verified gain: 29 distinct functions, 31,852 bytes.** The total went from
 98.46% to 99.90% of the bytes: 8,162 of 8,186 functions. The main program is
@@ -770,9 +773,10 @@ What the round says:
   set. Seven stage rows are wrong in this way, and five blocks of stage code
   are filed as data and not in the list at all (notes/LESSONS.md, "Function
   boundaries" and "What is left").
-- The verified stage figure counts distinct functions. 313 stage locations
+- The verified stage figure counts distinct functions. 55 stage locations
   whose bytes are matched elsewhere are still assembly, because the copied C
-  clashes with a declaration in that stage's file.
+  clashes with a type in that stage's file (20 on a struct member
+  `routine_0`, 8 on `struct WORK` defined twice). They need a draft by hand.
 - `bin/cc1-27` carries one 13-byte fix for a crash of its 64-bit build
   (`tools/verify/toolchain.py`). Other calls without a declaration may still
   cut a pointer: a segfault of the compiler is to be reported, not written

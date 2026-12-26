@@ -1204,7 +1204,34 @@ void func_80101F7C(u8 *actor) {
     *(s32 *)(actor + 0xC) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80102018);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+s32 func_80102018(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 /* Runs a talk scene from its load to its end, then asks for the next area and frees the player. */
 void func_80102058(void *arg) {
     extern s16 D_80098A72;
@@ -4173,7 +4200,35 @@ void func_8010730C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107384);
+/* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
+ * These bodies recur across the whole game -- func_80107384 alone has 144
+ * copies in 33 level files -- so the C here is written to be copy-pasted.
+ *
+ * Notes that cost iterations, keep them:
+ *  - PosXYZ being 2-aligned is load-bearing: it is what makes `w->pos =
+ *    w->homePos` compile to the lwl/lwr + swl/swr pair instead of lw/sw.
+ *  - lh vs lhu here is NOT a signedness signal on the field. Every 16-bit field
+ *    below is s16; cc1-27 emits lhu when the value is only consumed by
+ *    truncating arithmetic and lh when the full value matters. `angle` appears
+ *    as both.
+ *  - A 16-bit field tested after arithmetic emits `sll 16` when s16 and
+ *    `andi 0xffff` when u16 (func_801083DC).
+ *
+ * Mirror of this file lives at src/ST03B/... (identical code chunk). Keep in sync.
+ */
+
+/* A second object genus in this cluster: actor/NPC handlers that talk to the
+ * player. Kept as its own typedef because its 0x14 block is three u16 world
+ * coords (not WORK's PosXYZ) and its 0x56 angle is u16 (not s16) -- and
+ * signedness here is load-bearing, so merging the two would break both. */
+
+/* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
+ * alias a struct store and hoists the load above it. See LESSONS. */
+
+void func_80107384(void) {
+    ((void (*)())func_80031824)();
+}
+
 /* True while the flag is clear and the slot is used. */
 s32 func_801073A4(void *arg0) {
     if (Sce_flag_test(*(s8 *)((u8 *)arg0 + 0xC) + 0x400) == 0) {
@@ -8717,7 +8772,10 @@ extern void func_8011032C(u8 *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80110834);
+void func_80110834(void) {
+    ((void (*)())func_800318D8)();
+}
+
 /* Empty. This 2-instruction body is the single most duplicated function in
  * the game: 342 instances across the level files. */
 void func_80110854(void) {
@@ -11905,7 +11963,10 @@ void func_801171CC(u8 *part) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801172DC);
+void func_801172DC(void) {
+    ((void (*)())func_80031988)();
+}
+
 extern void (*D_8011CD94[])();
 extern void (*D_8011CD9C[])();
 
@@ -11984,7 +12045,10 @@ void func_801174CC(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117538);
+void func_80117538(void) {
+    ((void (*)())func_80031988)();
+}
+
 extern void (*D_8011CDC4[])();
 extern void (*D_8011CDC0[])();
 
@@ -12037,7 +12101,10 @@ void func_80117640(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117720);
+void func_80117720(void) {
+    ((void (*)())func_80031988)();
+}
+
 /* Throws up two dozen debris pieces around the actor. */
 M2C_UNK func_80117740(u8 *actor) {
     extern u8 D_8011CDCC[];
@@ -12165,7 +12232,10 @@ add:
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117B68);
+void func_80117B68(void) {
+    ((void (*)())func_80031988)();
+}
+
 void ApplyMatrixSV(void *matrix, EffectVecS *in, EffectVecS *out);
 
 /* A piece thrown out from its parent. Each frame its distance shrinks by a

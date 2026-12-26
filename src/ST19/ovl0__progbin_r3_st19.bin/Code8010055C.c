@@ -515,7 +515,47 @@ void func_8010136C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801013D4);
+typedef struct PosXYZ {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 unk6;
+} PosXYZ;
+typedef struct WORK {
+    u8      pad0[0xA];
+    u8      xA;                  /* 0x00A routine/step byte */
+    u8      padB[0xE - 0xB];
+    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      padF[0x14 - 0xF];
+    PosXYZ  pos;                 /* 0x014 */
+    s32     posFxX;              /* 0x01C 16.16 fixed-point position */
+    s32     posFxY;              /* 0x020 */
+    s32     posFxZ;              /* 0x024 */
+    u8      pad28[0x46 - 0x28];
+    s16     x46;                 /* 0x046 */
+    s16     x48;                 /* 0x048 */
+    u8      pad4A[0x56 - 0x4A];
+    s16     angle;               /* 0x056 */
+    u8      pad58[0x64 - 0x58];
+    s16     targetAngle;         /* 0x064 */
+    u8      pad66[0xA7 - 0x66];
+    s8      xA7;                 /* 0x0A7 signed state flag */
+    u8      padA8[0x350 - 0xA8];
+    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     homeAngle;           /* 0x352 */
+    PosXYZ  homePos;             /* 0x354 */
+    s16     x35C;                /* 0x35C direction flag */
+    s16     x35E;                /* 0x35E swing counter */
+    s16     x360;                /* 0x360 */
+    s16     x362;                /* 0x362 second direction flag */
+    s16     x364;                /* 0x364 */
+    s16     x366;                /* 0x366 swing limit / target step */
+} WORK;
+void func_801013D4(WORK *p) {
+    if (p->xA7 < 0) {
+        p->xA = 0;
+    }
+}
 
 void func_801013F0(u8 *work) {
     D_80117814[work[0xa]](work);
@@ -593,8 +633,22 @@ void func_801015E8(NpcActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801016CC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801016F4);
+void func_801016CC(WORK *p) {
+    if (--p->x350 == 0) {
+        p->xA = 1;
+    }
+}
+
+void func_801016F4(WORK *w) {
+    s16 turn = func_80031D5C(w->targetAngle, w->angle, 0x40);
+
+    if (turn == 0) {
+        w->xA = 1;
+        w->x35C = 1 - w->x35C;
+        w->x35E = w->x366 - w->x35E;
+    }
+    w->angle = (w->angle + turn) & 0xFFF;
+}
 
 s16 func_80031D5C(s16 target, s16 current, s16 step);
 
@@ -653,7 +707,22 @@ void func_80101850(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80101938);
+void func_80101938(WORK *w) {
+    s16 turn = func_80031D5C(w->targetAngle, w->angle, 0x40);
+
+    w->angle = (w->angle + turn) & 0xFFF;
+    if (turn == 0) {
+        w->xA = 1;
+        if (w->x35C != 0) {
+            w->pos = w->homePos;
+            w->posFxX = w->pos.x << 16;
+            w->posFxY = w->pos.y << 16;
+            w->posFxZ = w->pos.z << 16;
+            w->angle = w->homeAngle;
+        }
+        w->x35C = 1 - w->x35C;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801019F4(struct ACTOR_WORK *arg0) {
@@ -689,7 +758,16 @@ void func_80101ADC(u8 *work) {
     D_801178B0[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80101B18);
+void func_80101B18(WORK *w) {
+    w->x35C = 0;
+    w->x35E = 0;
+    w->x362 = 0;
+    w->x46 = 0;
+    w->x48 = 0;
+    w->x366 = w->xE * 8;
+    w->x360 = w->x366;
+    w->xA++;
+}
 
 extern u8 D_801178CC[], D_801178DC[];
 
@@ -792,8 +870,25 @@ void func_80101E8C(u8 *work) {
     func_8002FEA4((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80101FBC);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80101FE4);
+void func_80101FBC(WORK *p) {
+    if (--p->x350 == 0) {
+        p->xA = 1;
+    }
+}
+
+void func_80101FE4(WORK *w) {
+    s16 turn = func_80031D5C(w->x364, w->angle, w->x350);
+
+    if (turn == 0) {
+        if (w->x35E != 0) {
+            w->x35C = 1 - w->x35C;
+        }
+        w->xA = 1;
+        w->x362 = 1 - w->x362;
+        w->x360 = w->x366 - w->x360 + 1;
+    }
+    w->angle = (w->angle + turn) & 0xFFF;
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010208C(struct ACTOR_WORK *arg0) {
@@ -936,7 +1031,11 @@ void func_801023D8(NpcActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80102578);
+void func_80102578(WORK *p) {
+    if (--p->x350 == 0) {
+        p->xA = 1;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801025A0(struct ACTOR_WORK *arg0) {
@@ -961,7 +1060,14 @@ void func_801025A0(struct ACTOR_WORK *arg0) {
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80102648);
+void func_80102648(WORK *w) {
+    s16 turn = func_80031D5C(w->targetAngle, w->angle, 0x40);
+
+    if (turn == 0) {
+        w->xA = w->x366;
+    }
+    w->angle = (w->angle + turn) & 0xFFF;
+}
 
 /* Prepares a half turn, after which step 1 follows. */
 void func_801026AC(StageNpc *npc) {
@@ -1219,7 +1325,47 @@ void func_80103024(NpcActor *actor) {
     state->step++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80103184);
+typedef struct ACTOR_WORK {
+    u8      pad0[0x9];
+    u8      x9;                  /* 0x009 routine */
+    u8      padA[0xC - 0xA];
+    u8      xC;                  /* 0x00C */
+    u8      xD;                  /* 0x00D next-routine; bit 7 = force */
+    u8      padE[0x14 - 0xE];
+    u16     x14;                 /* 0x014 world X */
+    u16     x16;                 /* 0x016 */
+    u16     x18;                 /* 0x018 world Z */
+    u8      pad1A[0x56 - 0x1A];
+    u16     x56;                 /* 0x056 facing angle (12-bit) */
+    u8      pad58[0xAC - 0x58];
+    u8      xAC;                 /* 0x0AC requested action id */
+    u8      padAD[0x348 - 0xAD];
+    u16     x348;                /* 0x348 flag bits */
+    u8      x34A;                /* 0x34A action id to run on arrival */
+    u8      x34B;                /* 0x34B subtask refcount */
+    s16     x34C;                /* 0x34C target angle */
+    s16     x34E;                /* 0x34E turn rate */
+} ACTOR_WORK;
+typedef struct PL_WORK2 {
+    u8      x0;                  /* 0x000 status flag bits */
+    u8      pad1[0x9 - 0x1];
+    u8      x9;                  /* 0x009 routine */
+    u8      xA;                  /* 0x00A sub-routine */
+    u8      padB[0x14 - 0xB];
+    u16     x14;                 /* 0x014 world X */
+    u16     x16;
+    u16     x18;                 /* 0x018 world Z */
+} PL_WORK2;
+void func_80103184(ACTOR_WORK *work) {
+    PL_WORK2 *pl = &Player_work;
+
+    if (func_8003A13C() == 0) {
+        func_80063BC8(&work->x14, 0xD, 0, work->xC);
+        work->x34B++;
+    }
+    work->x56 = (work->x56 + func_80031BEC(&work->x14, &pl->x14, work->x56, work->x34E)) & 0xFFF;
+}
+
 extern M2C_UNK D_800B51C4;
 extern s8 Game_work;
 
@@ -1239,7 +1385,22 @@ void func_8010320C(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801032C4);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010331C);
+void func_8010331C(ACTOR_WORK *work) {
+    PL_WORK2 *pl = &Player_work;
+    s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
+
+    if ((turn == 0) || (work->xD & 0x80)) {
+        if (func_8003A13C() == 0) {
+            pl->x0 |= 2;
+            Player_work.x9 = 0;
+            Player_work.xA = 0;
+            work->xAC = work->x34A;
+            work->x348 |= 2;
+            work->x9 = work->xD & 7;
+        }
+    }
+    work->x56 = (work->x56 + turn) & 0xFFF;
+}
 
 void func_801033F0(u8 *work) {
     D_801179C0[work[0x34b]](work);
@@ -1258,7 +1419,14 @@ void func_8010342C(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80103514);
+void func_80103514(ACTOR_WORK *work) {
+    work->x56 = (work->x56 + func_80031BEC(&work->x14, &Player_work.x14, work->x56, work->x34E)) & 0xFFF;
+    if (D_800987B0[0] == 0) {
+        work->xAC = 9;
+        work->x348 &= ~4;
+        work->x34B++;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80103594(void *arg0) {
@@ -4840,7 +5008,10 @@ void func_8010B158(void *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010B320);
+void func_8010B320(void) {
+    ((void (*)())func_800318D8)();
+}
+
 extern s16 D_800C3560;
 extern s16 D_800C3562;
 extern s16 D_800C3564;
@@ -5204,7 +5375,38 @@ void func_8010BC00(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010BD20);
+typedef struct BOSS_WORK {
+    u8      pad0[0x8];
+    u8      routine;             /* 0x008 top-level state */
+    u8      step;                /* 0x009 sub-state */
+    u8      phase;               /* 0x00A intro/spawn phase counter */
+    u8      padB[0x14 - 0xB];
+    s16     pos[4];              /* 0x014 position (passed by address) */
+    u8      pad1C[0x46 - 0x1C];
+    s16     pitch;               /* 0x046 */
+    u8      pad48[0x56 - 0x48];
+    s16     angle;               /* 0x056 facing (12-bit) */
+    u8      pad58[0x66 - 0x58];
+    s16     targetPitch;         /* 0x066 */
+    u8      pad68[0xAC - 0x68];
+    u8      flags;               /* 0x0AC */
+    u8      padAD[0x348 - 0xAD];
+    u16     timer;               /* 0x348 frame counter (u16: andi+sltiu) */
+    s16     targetAngle;         /* 0x34A */
+    s16     wobble;              /* 0x34C odd 1..0x7F */
+} BOSS_WORK;
+void func_8010BD20(void * arg0_) {
+    BOSS_WORK * work = (BOSS_WORK *)arg0_;
+    void *obj = ((void* (*)())func_80049C24)();
+
+    if (obj != 0) {
+        func_80037BB4(work);
+        func_80037738(obj, 0x8000);
+        Sce_flag_on(0x30);
+        Sce_flag_on(0x31C);
+        Sound_call2(0x17F, work->pos);
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010BD8C(void *arg0) {
@@ -5337,7 +5539,9 @@ void func_8010C18C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010C248);
+void func_8010C248(void) {
+    ((void (*)())func_800318D8)();
+}
 
 void func_8010C268(u8 *work) {
     D_8011822C[work[0x8]](work);
@@ -6788,7 +6992,10 @@ add:
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010ED08);
+void func_8010ED08(void) {
+    ((void (*)())func_80031988)();
+}
+
 extern void (*D_80118338[])();
 extern void (*D_80118328[])();
 
@@ -7323,7 +7530,10 @@ void func_801100AC(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110200);
+void func_80110200(void) {
+    ((void (*)())func_80031988)();
+}
+
 typedef struct {
     u8 x, y, z, w;
     u8 maskX, maskY, maskZ;
@@ -7352,7 +7562,9 @@ void func_80110220(u8 *puff) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110380);
+void func_80110380(void) {
+    ((void (*)())func_80031988)();
+}
 
 void func_801103A0(u8 *work) {
     D_80118510[work[0x4]](work);

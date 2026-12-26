@@ -7771,7 +7771,14 @@ void func_8010E844(u8 *work) {
     D_80110C6C[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010E880);
+typedef struct EVE_WORK {
+    u8  pad0[0x4];
+    u8  x4;       /* 0x04 - event step */
+} EVE_WORK;
+void func_8010E880(EVE_WORK *evp) {
+    Close_EVE_WORK(evp);
+}
+
 extern s32 (*D_80110C78[])();
 extern s32 D_80110CA8[];
 extern u8 D_80110C90[];

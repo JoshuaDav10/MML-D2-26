@@ -8485,8 +8485,78 @@ void func_80110BA0(u8 *work) {
     func_800318D8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C0C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110C4C);
+typedef struct PosXYZ {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 unk6;
+} PosXYZ;
+typedef struct WORK {
+    u8      pad0[0xA];
+    u8      xA;                  /* 0x00A routine/step byte */
+    u8      padB[0xE - 0xB];
+    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      padF[0x14 - 0xF];
+    PosXYZ  pos;                 /* 0x014 */
+    s32     posFxX;              /* 0x01C 16.16 fixed-point position */
+    s32     posFxY;              /* 0x020 */
+    s32     posFxZ;              /* 0x024 */
+    u8      pad28[0x46 - 0x28];
+    s16     x46;                 /* 0x046 */
+    s16     x48;                 /* 0x048 */
+    u8      pad4A[0x56 - 0x4A];
+    s16     angle;               /* 0x056 */
+    u8      pad58[0x64 - 0x58];
+    s16     targetAngle;         /* 0x064 */
+    u8      pad66[0xA7 - 0x66];
+    s8      xA7;                 /* 0x0A7 signed state flag */
+    u8      padA8[0x328 - 0xA8];
+    s16     x328;                /* 0x328 stepped/clamped angle output */
+    u8      pad32A[0x350 - 0x32A];
+    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     homeAngle;           /* 0x352 */
+    PosXYZ  homePos;             /* 0x354 */
+    s16     x35C;                /* 0x35C direction flag */
+    s16     x35E;                /* 0x35E swing counter */
+    s16     x360;                /* 0x360 */
+    s16     x362;                /* 0x362 second direction flag */
+    s16     x364;                /* 0x364 */
+    s16     x366;                /* 0x366 swing limit / target step */
+} WORK;
+typedef struct EFFECT_REQ {
+    u8      x0;                  /* 0x000 effect kind */
+    u8      pad1;
+    u8      x2;                  /* 0x002 sub-kind / flags */
+    u8      x3;                  /* 0x003 parameter */
+    u8      pad4[0x1C - 0x4];
+    s16     x1C;                 /* 0x01C X */
+    s16     x1E;                 /* 0x01E Y (-1 = use default) */
+    s16     x20;                 /* 0x020 Z */
+    u8      pad22[0x38 - 0x22];
+    PosXYZ  pos;                 /* 0x038 */
+} EFFECT_REQ;
+void func_80110C0C(u8 * arg0_, u8 * arg1_) {
+    WORK * work = (WORK *)arg0_;
+    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
+    req->x0 = 7;
+    req->x2 = 0x80;
+    req->x3 = 0x42;
+    req->pos = work->pos;
+}
+
+void func_80110C4C(u8 * arg0_, u8 * arg1_) {
+    WORK * work = (WORK *)arg0_;
+    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
+    req->x0 = 3;
+    req->x2 = 0x83;
+    req->x3 = 0;
+    /* Field order (x1C then x1E) is load-bearing even though the target STORES
+     * x1E first -- the scheduler does that swap; source order decides which
+     * register the lhu gets. See LESSONS. */
+    req->x1C = work->pos.x;
+    req->x1E = -1;
+    req->x20 = work->pos.z;
+}
 
 void func_80110C7C(u8 *work) {
     D_8011C128[work[0x8]](work);
@@ -10439,7 +10509,14 @@ void func_80114F00(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80115014);
+typedef struct EVE_WORK {
+    u8  pad0[0x4];
+    u8  x4;       /* 0x04 - event step */
+} EVE_WORK;
+void func_80115014(EVE_WORK *evp) {
+    Close_EVE_WORK(evp);
+}
+
 #include "stage_setup_80115034.h"
 /* Places the player and camera for the event, waits for them, then hands control back. */
 void func_80115034(u8 *actor) {
