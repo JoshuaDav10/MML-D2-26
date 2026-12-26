@@ -71,7 +71,36 @@ void func_80044D5C(Actor_80044D5C *actor) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80044C94", func_80044E50);
+typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer; u8 padC[0xC]; s32 color; u8 pad1C[2]; u16 h1E; u8 pad20[2]; u8 b22; u8 pad23; u16 h24; } Actor_80044E50;
+
+/* Animates the flash effect while it shrinks and moves it to the next stage. */
+void func_80044E50(Actor_80044E50 *actor) {
+    extern u8 D_80097DE6[][4];
+
+    switch (actor->kind) {
+    case 0:
+        actor->h1E--;
+        actor->h24++;
+        actor->color += 0xFFFBFBFC;
+        break;
+    case 1:
+        actor->h24--;
+        actor->color += 0xFFFBFBFC;
+        break;
+    case 2:
+    default:
+        actor->h1E -= 5;
+        actor->h24 -= 2;
+        actor->color += 0xFFFBFBFC;
+        break;
+    }
+    if (--actor->timer == 0) {
+        actor->timer = D_80097DE6[actor->kind][0];
+        actor->step++;
+        actor->b22 = 0x60;
+    }
+}
+
 typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer; u8 padC[0xC]; s32 color; u8 pad1C[2]; u16 h1E; u8 pad20[2]; u8 b22; u8 pad23; u16 h24; } Actor_80044F44;
 
 /* Animates the second flash effect and moves it to the fading stage. */

@@ -265,7 +265,38 @@ s32 func_8004ECD0(s16 *box, s32 kind) {
     return result;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8004E490", func_8004EF90);
+/* Moves the box's sides (low x, high x, low z, high z) out by the body's reach and tests the body's position against
+   the diamond inside it. When it is inside, leaves the diamond's extent at that row and column in scratchpad RAM and
+   returns 1. */
+s32 func_8004EF90(s16 *box) {
+    typedef struct { s16 x, y, z, pad; } Pos_8004EF90;
+    typedef struct { u16 x1, x0, z1, z0; } Margin_8004EF90;
+#define PROBE_8004EF90 ((Pos_8004EF90 *)0x1F8000C0)
+#define MARGIN_8004EF90 ((Margin_8004EF90 *)0x1F800124)
+#define ABS_8004EF90(x) ((x) < 0 ? -(x) : (x))
+    s32 x0, x1, z0, z1;
+    s32 insetX, insetZ;
+
+    x0 = box[0] -= MARGIN_8004EF90->x0;
+    x1 = box[1] -= MARGIN_8004EF90->x1;
+    z0 = box[2] -= MARGIN_8004EF90->z0;
+    z1 = box[3] -= MARGIN_8004EF90->z1;
+    insetX = ABS_8004EF90(z0 + (z1 - z0) / 2 - PROBE_8004EF90->z) * (x1 - x0) / (z1 - z0);
+    insetZ = ABS_8004EF90(x0 + (x1 - x0) / 2 - PROBE_8004EF90->x) * (z1 - z0) / (x1 - x0);
+    if (x0 + insetX < PROBE_8004EF90->x && PROBE_8004EF90->x < x1 - insetX && z0 + insetZ < PROBE_8004EF90->z
+        && PROBE_8004EF90->z < z1 - insetZ) {
+        *(s16 *)0x1F8000F0 = x0 + insetX;
+        *(s16 *)0x1F8000F8 = x1 - insetX;
+        *(s16 *)0x1F8000F4 = z0 + insetZ;
+        *(s16 *)0x1F8000FC = z1 - insetZ;
+        return 1;
+    }
+    return 0;
+#undef PROBE_8004EF90
+#undef MARGIN_8004EF90
+#undef ABS_8004EF90
+}
+
 /* A point in world units, as the collision code keeps it in scratchpad RAM. */
 typedef struct {
     s16 x;

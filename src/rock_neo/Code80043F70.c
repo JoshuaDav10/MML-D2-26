@@ -90,7 +90,85 @@ void func_80043F70(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80043F70", func_800441CC);
+/* Runs the ring effect's routine, burns the player inside a kind 6 ring, and draws the ring. */
+void func_800441CC(u8 *arg) {
+    typedef struct { s16 x, y, z; } Pos_800441CC;
+    typedef struct {
+        u8 pad0, layer, pad2, kind;
+        u8 pad4[5], routine, padA[3];
+        s8 slot, state, burn;
+        u8 pad10[0x28];
+        Pos_800441CC pos;
+        s16 size;
+    } Ring_800441CC;
+    typedef struct {
+        u8 pad0[0x14];
+        Pos_800441CC pos;
+        u8 pad1A[0x5A];
+        s8 safe;
+        u8 pad75[0x113];
+        u32 status;
+        u8 pad18C[0x100];
+    } Player_800441CC;
+    extern void (*D_8008A214[])();
+    extern u8 D_80097DDC[];
+    extern u8 D_800986C0[];
+    extern Player_800441CC Player_work;
+    s32 func_800341BC();
+#define ring ((Ring_800441CC *)arg)
+    s32 dx, dy; /* later the ring's radius and its square */
+    s32 dz;
+    u32 dist; /* squared distance from the ring to the player */
+    s32 tint; /* the ring's shade, then the strength of the burn */
+
+    D_8008A214[ring->routine](ring);
+    tint = D_80097DDC[ring->slot];
+    switch (ring->state) {
+    case 0:
+        if (ring->kind & 0x40) {
+            func_800341BC(&ring->pos, ring->size / 2, 0, 0xA000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+        } else if (ring->kind == 6) {
+            if (ring->burn != 0) {
+                dx = Player_work.pos.x - ring->pos.x;
+                dy = Player_work.pos.y - ring->pos.y;
+                dz = Player_work.pos.z - ring->pos.z;
+                dist = dx * dx + dy * dy + dz * dz;
+                dx = ring->size / 2;
+                dy = dx * dx;
+                if ((u32)dy >= dist) {
+                    if (Player_work.safe == 0) {
+                        Player_work.status |= 0x10000000;
+                        switch (ring->burn) {
+                        case 1:
+                        default:
+                            tint = 0x20;
+                            break;
+                        case 2:
+                            tint = 0x30;
+                            break;
+                        case 3:
+                            tint = 0x40;
+                            break;
+                        }
+                        Player_work.status = (Player_work.status & 0xFF000000) | ((Player_work.status & 0xFFFFFF) + tint) | 0x1000000;
+                    }
+                }
+            } else {
+                func_800341BC(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, 0x31000000, 0, 0x80);
+            }
+        } else {
+            func_800341BC(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+        }
+        break;
+    case 1:
+        func_800341BC(&ring->pos, ring->size / 2, 0, 0x4000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+        break;
+    case 2:
+        break;
+    }
+}
+#undef ring
+
 /* Grows, slows and fades a ring effect by its kind, then turns its scaled matrix. */
 void func_8004441C(u8 *arg) {
     typedef struct { s16 speed, accel; } Motion_8004441C;

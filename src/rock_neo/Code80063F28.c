@@ -137,7 +137,145 @@ void func_800640F0(void *arg)
     *(Sprt_800640F0 **)0x1F800070 = prim;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063F28", func_8006430C);
+/* Draws the icon list of one screen effect slot: each icon depends on event flags, counters or the player's items. */
+void func_8006430C(void *arg)
+{
+    typedef struct { u32 addr : 24; u32 len : 8; } Tag_8006430C;
+    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; u8 *data; } Slot_8006430C;
+    typedef struct { s16 kind; s16 flagId; s16 x, y; u32 uv; u32 wh; } Part_8006430C;
+    typedef struct { u32 tag; u32 color; u32 xy; u32 uv; u32 wh; u32 pad[5]; } Sprt_8006430C;
+    extern u8 *D_80098934;
+    extern u8 Game_work[];
+    extern u8 Player_work[];
+    s32 Sce_flag_test();
+    Slot_8006430C *slot = arg;
+    Part_8006430C *part = (Part_8006430C *)slot->data;
+    Sprt_8006430C *prim = *(Sprt_8006430C **)0x1F800070;
+    s32 word;
+    Sprt_8006430C *first;
+    s32 flagId;
+    s32 cell;
+    u32 kind;
+    s32 on;
+    s32 second;
+    s32 count;
+    u32 value = 0;
+
+    first = prim;
+    prim->tag = 0x02000000;
+    prim->color = 0xE100000C;
+    prim->xy = 0;
+    prim->tag = ((u32)(prim + 1) & 0xFFFFFF) | 0x02000000;
+    prim++;
+    do {
+        /* low byte: cell in a six-column grid, high byte: how the icon is chosen */
+        word = part->kind;
+        cell = word & 0xFF;
+        flagId = part->flagId;
+        prim->tag = ((u32)(prim + 1) & 0xFFFFFF) | 0x04000000;
+        prim->color = 0x64808080;
+        prim->xy = (cell % 6 * 0x2C + 0x22 + part->x) | ((cell / 6 * 0x28 + 0x3C + part->y) << 16);
+        prim->wh = part->wh;
+        on = Sce_flag_test(flagId);
+        second = Sce_flag_test(flagId + 1);
+        count = on + second + Sce_flag_test(flagId + 2);
+        kind = word >> 8;
+        switch (kind) {
+        case 0:
+        case 13:
+            if (on == 0) {
+                if (kind == 0) {
+                    prim->uv = 0x3C484080;
+                    prim++;
+                }
+            } else {
+                prim->uv = part->uv;
+                prim++;
+            }
+            break;
+        case 1:
+            if (count != 0) {
+                prim->uv = part->uv;
+            } else {
+                prim->uv = 0x3C484080;
+            }
+            prim++;
+            break;
+        case 2:
+            if (count != 0) {
+                prim->uv = part->uv;
+                prim++;
+            }
+            break;
+        case 3:
+            if (count != 0) {
+                prim->uv = part->uv + (count - 1) * 8;
+                prim++;
+            }
+            break;
+        case 4:
+            if (count != 0) {
+                prim->uv = part->uv + (count - 1) * 32;
+            } else {
+                prim->uv = 0x3C484080;
+            }
+            prim++;
+            break;
+        case 5:
+        case 7:
+            if (kind == 5) {
+                value = Game_work[0x7C];
+            } else {
+                value = Game_work[0x7D];
+            }
+            if (on != 0 && value >= 10) {
+                prim->uv = part->uv + value / 10 * 8;
+                prim++;
+            }
+            break;
+        case 6:
+        case 8:
+            if (kind == 6) {
+                value = Game_work[0x7C];
+            } else {
+                value = Game_work[0x7D];
+            }
+            if (on != 0) {
+                prim->uv = part->uv + value % 10 * 8;
+                prim++;
+            }
+            break;
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+            switch (kind) {
+            case 9:
+                value = ((s8 *)Player_work)[0x16A];
+                break;
+            case 10:
+                value = Player_work[0x16B] & 2;
+                break;
+            case 11:
+                value = Player_work[0x16B] & 1;
+                break;
+            case 12:
+                value = ((s8 *)Player_work)[0x16C];
+                break;
+            }
+            if (on != 0 && value != 0) {
+                prim->uv = part->uv;
+                prim++;
+            }
+            break;
+        }
+        part++;
+    } while (part->kind >= 0);
+    ((Tag_8006430C *)(prim - 1))->addr = ((Tag_8006430C *)(D_80098934 + slot->layer * 4 + 0x70))->addr;
+    ((Tag_8006430C *)(D_80098934 + slot->layer * 4 + 0x70))->addr = (u32)first;
+    *(Sprt_8006430C **)0x1F800070 = prim;
+}
+
 /* Points the message tables at the set for the current game mode. */
 void func_8006471C(void)
 {

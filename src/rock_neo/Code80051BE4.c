@@ -140,7 +140,182 @@ void func_80051BE4(void) {
     D_80098898 = D_800BC360;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80051BE4", func_80051F08);
+#define actor ((Actor_80051F08 *)arg1)
+#define carrier ((Actor_80051F08 *)arg0)
+#define ABS_80051F08(value) ((value) < 0 ? -(value) : (value))
+/* True when the actor moved against the carrier's step, or not at all, and the gap between the two is over 8 units
+   wider than the actor's own movement. */
+#define SQUEEZED_80051F08(step, moved) \
+    (((moved) == 0 || ((step) ^ (moved)) < 0) && ABS_80051F08((step) - (moved)) - 0x80000 > ABS_80051F08(moved))
+/* Tests an actor against a moving object: pushes it out, hurts it when it is squeezed, and lets it ride on top.
+   Returns the hit bits of func_80052B04, or 0x4000 when the actor has just left the object it stood on. */
+s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s32 flags) {
+    typedef struct {
+        s32 x;
+        s32 y;
+        s32 z;
+        s32 pad;
+    } Vec_80051F08;
+    typedef struct {
+        s16 x;
+        s16 y;
+        s16 z;
+        s16 pad;
+    } Pos_80051F08;
+    typedef struct {
+        u8 pad0;
+        u8 kind;
+        u8 pad2[0x12];
+        u8 pos[8];
+        Vec_80051F08 fine;
+        u8 pad2C[8];
+        Vec_80051F08 prevFine;
+        Pos_80051F08 speed;
+        u8 pad4C[8];
+        Pos_80051F08 angle;
+        u8 pad5C[0x71 - 0x5C];
+        u8 hurtSide;
+        u8 pad72[2];
+        s8 airborne;
+        u8 pad75;
+        s8 riding;
+        u8 pad77;
+        s32 offset;
+        u8 pad7C[0xC0 - 0x7C];
+        void *carriedBy;
+        u8 padC4[0x114 - 0xC4];
+        Pos_80051F08 lean;
+        u8 pad11C[0x188 - 0x11C];
+        s32 damage;
+    } Actor_80051F08;
+    extern s32 D_80098AC4[];
+    void func_800536B0();
+    void func_8004B3C0();
+    s32 func_8002FE74();
+    s32 func_80052674();
+    void RotMatrixYXZ();
+    void func_800301A8();
+    void func_800534E0();
+    s32 func_80052B04();
+    void func_80030150();
+    s32 matrix[8];
+    Vec_80051F08 now;
+    Vec_80051F08 before;
+    Vec_80051F08 moved;
+    Vec_80051F08 from;
+    Vec_80051F08 to;
+    Vec_80051F08 step;
+    Vec_80051F08 throw;
+    Vec_80051F08 centre;
+    Pos_80051F08 turn;
+    /* Never used. It only gives the stack frame its size; the neighbours keep a second angle, inverse, here. */
+    Pos_80051F08 unused;
+    s32 flat;
+    s32 hit;
+    s32 wasAirborne;
+
+    wasAirborne = actor->airborne;
+    func_800536B0(arg0, &from, &to, index);
+    func_8004B3C0(actor->offset);
+    flat = (func_8002FE74(actor->kind) == 0) << 15;
+    if (func_80052674(actor, arg0, &from, flags, flat) == 0) {
+        if (actor->riding != 0 && owner == actor->carriedBy) {
+            throw.x = carrier->speed.x;
+            throw.y = carrier->speed.y;
+            throw.z = carrier->speed.z;
+            if (flags == 0) {
+                turn.x = carrier->angle.x - actor->angle.x;
+                turn.y = carrier->angle.y - actor->angle.y;
+                turn.z = carrier->angle.z - actor->angle.z;
+                if (actor->kind == 0) {
+                    turn.x += actor->lean.x;
+                    turn.y += actor->lean.y;
+                    turn.z += actor->lean.z;
+                }
+                RotMatrixYXZ(&turn, matrix);
+                centre.x = 0;
+                centre.y = 0;
+                centre.z = 0;
+                func_800301A8(matrix, &throw, &centre);
+            } else if (actor->kind == 0) {
+                turn.x = actor->lean.x;
+                turn.y = actor->lean.y;
+                turn.z = actor->lean.z;
+                RotMatrixYXZ(&turn, matrix);
+                centre.x = 0;
+                centre.y = 0;
+                centre.z = 0;
+                func_800301A8(matrix, &throw, &centre);
+            }
+            actor->speed.x += throw.x;
+            actor->speed.z += throw.z;
+            if (actor->airborne != 0) {
+                actor->speed.y += throw.y;
+            } else {
+                actor->speed.y += throw.y - 0x200;
+            }
+            actor->riding = 0;
+            actor->carriedBy = 0;
+            return 0x4000;
+        }
+        return 0;
+    }
+    now = actor->fine;
+    before = actor->prevFine;
+    moved.x = now.x - before.x;
+    moved.y = now.y - before.y;
+    moved.z = now.z - before.z;
+    step.x = from.x - to.x;
+    step.y = from.y - to.y;
+    step.z = from.z - to.z;
+    *(s8 *)0x1F8000F6 = actor->airborne;
+    *(s8 *)0x1F8000F7 = actor->riding;
+    func_800534E0(arg0, actor, &from, &to, &now, &before);
+    hit = func_80052B04(arg0, &from, &now, &before, flags, flat);
+    if (hit > 0) {
+        if (SQUEEZED_80051F08(step.x, moved.x) || SQUEEZED_80051F08(step.y, moved.y)
+            || SQUEEZED_80051F08(step.z, moved.z)) {
+            if (actor->kind == 0 && *(s8 *)0x1F8000F7 == 0) {
+                actor->damage = (actor->damage + (damage & 0xFF)) | (damage & ~0xFF);
+                actor->hurtSide =
+                    (((((carrier->angle.y - actor->angle.y + actor->lean.y) & 0xFFF) + 0x200) >> 10 & 3) + 1) | 0x80;
+            }
+        }
+        if (*(s8 *)0x1F8000F6 == 0 && *(s8 *)0x1F8000F7 != 0) {
+            actor->airborne = *(s8 *)0x1F8000F6;
+            actor->riding = *(s8 *)0x1F8000F7;
+            actor->carriedBy = owner;
+        }
+    } else if (hit < 0) {
+        return 0;
+    }
+    actor->fine.x = now.x;
+    actor->fine.z = now.z;
+    if (func_80052674(actor, arg0, &from, flags, flat) != 0) {
+        if (D_80098AC4[0] - 0x40000 < actor->fine.y && actor->fine.y < D_80098AC4[0] + 0x200000
+            && actor->airborne == 0) {
+            actor->fine.y = D_80098AC4[0];
+            actor->riding = 1;
+            actor->carriedBy = owner;
+        } else {
+            actor->fine.y = now.y;
+        }
+    } else {
+        actor->fine.y = now.y;
+        if (actor->riding != 0) {
+            actor->airborne = wasAirborne;
+            actor->riding = 0;
+            actor->carriedBy = 0;
+        }
+    }
+    func_80030150(&actor->fine, actor->pos);
+    return hit;
+}
+#undef carrier
+#undef ABS_80051F08
+#undef SQUEEZED_80051F08
+#undef actor
+
 /* Runs func_80052644 on every player, large actor, vehicle and small actor whose in-use bit is set. */
 void func_80052528(void *arg) {
     extern s32 D_8009888C;

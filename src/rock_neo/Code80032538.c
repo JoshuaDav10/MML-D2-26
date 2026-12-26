@@ -124,7 +124,218 @@ void func_800325D4(u8 *obj) {
     func_8003340C((Matrix_800325D4 *)0x1F8000C0);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80032538", func_800329D4);
+/* Unpacks the current frames of an object's main and second animation tracks from
+   12-bit packed rotations into the two poses in the scratchpad. Some joints store
+   only x or only y and z: their missing angles are set to zero. */
+void func_800329D4(u8 *obj) {
+    void func_80017684();
+    s8 main_index;
+    s8 second_index;
+    u32 main_table;
+    u32 second_table;
+    s16 *out;
+    u32 *in;
+    u16 *root;
+
+    main_index = obj[0xAC];
+    switch (main_index >> 4) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        main_table = 0x800DD604;
+        break;
+    case 4:
+    case 5:
+        main_table = 0x800ED600;
+        if (*(s8 *)(obj + 0x170) != 0) {
+            main_table = 0x800EF600;
+        }
+        main_index -= 0x40;
+        break;
+    case 6:
+    case 7:
+        main_table = 0x800F1600;
+        if (*(s8 *)(obj + 0x171) != 0) {
+            main_table = 0x800F3600;
+        }
+        main_index -= 0x60;
+        break;
+    case 8:
+    default:
+        main_table = 0x800E9600;
+        main_index -= 0x80;
+        break;
+    }
+    second_index = obj[0x104];
+    switch (second_index >> 4) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        second_table = 0x800DD604;
+        break;
+    case 4:
+    case 5:
+        second_table = 0x800ED600;
+        if (*(s8 *)(obj + 0x170) != 0) {
+            second_table = 0x800EF600;
+        }
+        second_index -= 0x40;
+        break;
+    case 6:
+    case 7:
+        second_table = 0x800F1600;
+        if (*(s8 *)(obj + 0x171) != 0) {
+            second_table = 0x800F3600;
+        }
+        second_index -= 0x60;
+        break;
+    case 8:
+    default:
+        second_table = 0x800E9600;
+        second_index -= 0x80;
+        break;
+    }
+    func_80017684(((u32 **)main_table)[main_index][**(u8 **)(obj + 0x98)], (u32 *)0x1F800164, 0x12);
+    func_80017684(((u32 **)second_table)[second_index][**(u8 **)(obj + 0xFC)], (u32 *)0x1F8001D0, 0xC);
+
+    /* Main track: 16 angle triples, eight 12-bit values in every three words. */
+    out = (s16 *)0x1F800120;
+    in = (u32 *)0x1F800164;
+    *out++ = *in & 0xFFF;
+    *out++ = (*in & 0xFFF000) >> 12;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    out++;
+    *out++ = (*in & 0xFFF0) >> 4;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    out++;
+    *out++ = (*in & 0xFFF00) >> 8;
+    *out++ = (*in & 0xFFF00000) >> 20;
+    in++;
+    *out++ = *in & 0xFFF;
+    out++;
+    *out++ = (*in & 0xFFF000) >> 12;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    *out++ = (*in & 0xFFF0) >> 4;
+    out++;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    *out++ = 0;
+    *out++ = 0;
+    out++;
+    *out++ = 0;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    *out++ = (*in & 0xFFF00) >> 8;
+    out++;
+    *out++ = (*in & 0xFFF00000) >> 20;
+    in++;
+    *out++ = *in & 0xFFF;
+    *out++ = (*in & 0xFFF000) >> 12;
+    out++;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    *out++ = 0;
+    *out++ = 0;
+    out++;
+    *out++ = 0;
+    *out++ = (*in & 0xFFF0) >> 4;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    out++;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    *out++ = (*in & 0xFFF00) >> 8;
+    *out++ = (*in & 0xFFF00000) >> 20;
+    in++;
+    out++;
+    *out++ = *in & 0xFFF;
+    *out++ = (*in & 0xFFF000) >> 12;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    out++;
+    *out++ = (*in & 0xFFF0) >> 4;
+    *out++ = 0;
+    *out++ = 0;
+    out++;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    *out++ = (*in & 0xFFF00) >> 8;
+    out++;
+    *out++ = (*in & 0xFFF00000) >> 20;
+    in++;
+    *out++ = *in & 0xFFF;
+    *out++ = (*in & 0xFFF000) >> 12;
+    out++;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    *out++ = 0;
+    *out++ = 0;
+    out++;
+    *out++ = (*in & 0xFFF0) >> 4;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    out++;
+
+    /* Second track: 9 angle triples. */
+    out = (s16 *)0x1F8001A0;
+    in = (u32 *)0x1F8001D0;
+    *out++ = *in & 0xFFF;
+    *out++ = (*in & 0xFFF000) >> 12;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    out++;
+    *out++ = (*in & 0xFFF0) >> 4;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    out++;
+    *out++ = (*in & 0xFFF00) >> 8;
+    *out++ = (*in & 0xFFF00000) >> 20;
+    in++;
+    *out++ = *in & 0xFFF;
+    out++;
+    *out++ = (*in & 0xFFF000) >> 12;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    *out++ = (*in & 0xFFF0) >> 4;
+    out++;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    *out++ = 0;
+    *out++ = 0;
+    out++;
+    *out++ = 0;
+    *out++ = ((*in & 0xF0000000) >> 28) | ((in[1] & 0xFF) << 4);
+    in++;
+    *out++ = (*in & 0xFFF00) >> 8;
+    out++;
+    *out++ = (*in & 0xFFF00000) >> 20;
+    in++;
+    *out++ = *in & 0xFFF;
+    *out++ = (*in & 0xFFF000) >> 12;
+    out++;
+    *out++ = ((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8);
+    in++;
+    *out++ = 0;
+    *out++ = 0;
+    out++;
+    *out++ = 0;
+    *out++ = (*in & 0xFFF0) >> 4;
+    *out++ = (*in & 0x0FFF0000) >> 16;
+    out++;
+
+    /* The root rotation is signed: extend its 12 bits. */
+    root = (u16 *)0x1F800120;
+    root[0] = (root[0] << 20) >> 20;
+    root[1] = (root[1] << 20) >> 20;
+    root[2] = (root[2] << 20) >> 20;
+}
+
 /* Place one part's matrix from a parent matrix in the scratchpad, an offset and a rotation. */
 void func_800331A0(u8 *obj, s32 index, void *rot, s16 *offset) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_800331A0;

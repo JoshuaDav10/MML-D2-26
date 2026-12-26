@@ -32,7 +32,39 @@ s32 func_8005EC80(s32* arg0) {
 // clang-format off
 
  // https://decomp.me/scratch/2QuPj
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005ECE0);
+/* Picks the development sub-screen that follows from the message choice or the pressed buttons. */
+s32 func_8005ECE0(s32 *next) {
+    extern struct { u32 unused; u32 flag; } D_80098A54;
+
+    Sub_screen_basic_param_set();
+    if (D_80098A54.flag & 0x40000000) {
+        switch (D_80098A54.flag & 0xFF) {
+        case 0:
+            *next = 2;
+            break;
+        case 1:
+            *next = 3;
+            break;
+        case 2:
+            *next = 4;
+            break;
+        case 3:
+            *next = 5;
+            break;
+        case 4:
+            *next = 6;
+            break;
+        case 5:
+            *next = 8;
+            break;
+        }
+    } else if (D_800C0C2A & 1) {
+        *next = 7;
+    } else if (D_800C0C2A & 8) {
+        *next = 8;
+    }
+    return 0;
+}
 
 /* Moji_flag, the second word here. The header's 8-byte array would be read through gp,
    and its plain address would be kept in a register across the two writes. */
@@ -261,9 +293,151 @@ s32 func_8005F210(SUB_SCREEN_WORK *subp) {
     return 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F3D0);
+#define PL_LIFE_MAX_8005F3D0 (*(s16 *)&Player_work.x76[0xB0 - 0x76])
+/* Item-use step: refills life from the stored energy (Game_work.x7C, 16 life points each). */
+void func_8005F3D0(SUB_SCREEN_WORK *subp) {
+    switch (((s8 *)subp)[2]) {
+    case 0:
+        if (!Sce_flag_test(0x524)) {
+            Sound_call(0x83, 1, 0);
+            ((s8 *)subp)[2] += 2;
+        } else if ((s16)Player_work.life == PL_LIFE_MAX_8005F3D0) {
+            Sound_call(0x82, 1, 0);
+            MojiTaskExec(0, 0x801F2000, 0x40);
+            ((s8 *)subp)[2] += 2;
+        } else if (Game_work.x7C == 0) {
+            Sound_call(0x82, 1, 0);
+            MojiTaskExec(0, 0x801F2000, 0x41);
+            ((s8 *)subp)[2] += 2;
+        } else {
+            MojiTaskExec(0, 0x801F2000, 0x42);
+            ((s8 *)subp)[2]++;
+        }
+        break;
+    case 1:
+        if ((*(u32 *)0x80098A58) & 0x40000000) {
+            if (((*(u32 *)0x80098A58) & 0xFF) == 0) {
+                PL_WORK *player = &Player_work;
+                GAME_WORK *game = &Game_work;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F608);
+                if (game->x7C < ((*(s16 *)&player->x76[0xB0 - 0x76]) - (player->life & 0xF0)) >> 4) {
+                    MojiTaskExec(0, 0x801F2000, 0x44);
+                    player->life = (player->life & 0xF0) + game->x7C * 16;
+                    game->x7C = 0;
+                } else {
+                    MojiTaskExec(0, 0x801F2000, 0x43);
+                    game->x7C -= ((*(s16 *)&player->x76[0xB0 - 0x76]) - (player->life & 0xF0)) >> 4;
+                    player->life = (*(s16 *)&player->x76[0xB0 - 0x76]);
+                }
+            }
+            ((s8 *)subp)[2]++;
+        }
+        break;
+    case 2:
+        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+            ((s8 *)subp)[1] = 2;
+            ((s8 *)subp)[2] = 0;
+        }
+        break;
+    }
+}
+#undef PL_LIFE_MAX_8005F3D0
+
+#define PL_X16A_8005F608 (*(s8 *)&Player_work.x142[0x16A - 0x142])
+#define PL_X16C_8005F608 (*(s8 *)&Player_work.x16C[0])
+/* Item-use step: asks about one of four switchable items, then toggles it when chosen. */
+void func_8005F608(SUB_SCREEN_WORK *subp) {
+    switch (((s8 *)subp)[2]) {
+    case 0:
+        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520)) {
+            switch (((u8 *)subp)[4]) {
+            case 1:
+                if (PL_X16A_8005F608) {
+                    MojiTaskExec(0, 0x801F2000, 0x33);
+                } else {
+                    MojiTaskExec(0, 0x801F2000, 0x32);
+                }
+                break;
+            case 2:
+                if (Player_work.x16B & 2) {
+                    MojiTaskExec(0, 0x801F2000, 0x39);
+                } else {
+                    MojiTaskExec(0, 0x801F2000, 0x38);
+                }
+                break;
+            case 3:
+                if (Player_work.x16B & 1) {
+                    MojiTaskExec(0, 0x801F2000, 0x35);
+                } else {
+                    MojiTaskExec(0, 0x801F2000, 0x34);
+                }
+                break;
+            case 4:
+                if (PL_X16C_8005F608) {
+                    MojiTaskExec(0, 0x801F2000, 0x49);
+                } else {
+                    MojiTaskExec(0, 0x801F2000, 0x48);
+                }
+                break;
+            }
+            ((s8 *)subp)[2]++;
+        } else {
+            Sound_call(0x83, 1, 0);
+            ((s8 *)subp)[2] += 2;
+        }
+        break;
+    case 1:
+        if ((*(u32 *)0x80098A58) & 0x40000000) {
+            if (((*(u32 *)0x80098A58) & 0xFF) == 0) {
+                switch (((u8 *)subp)[4]) {
+                case 1:
+                    if (PL_X16A_8005F608) {
+                        MojiTaskExec(0, 0x801F2000, 0x3D);
+                    } else {
+                        MojiTaskExec(0, 0x801F2000, 0x3C);
+                    }
+                    PL_X16A_8005F608 ^= 1;
+                    break;
+                case 2:
+                    if (Player_work.x16B & 2) {
+                        MojiTaskExec(0, 0x801F2000, 0x3F);
+                    } else {
+                        MojiTaskExec(0, 0x801F2000, 0x3E);
+                    }
+                    Player_work.x16B ^= 2;
+                    break;
+                case 3:
+                    if (Player_work.x16B & 1) {
+                        MojiTaskExec(0, 0x801F2000, 0x37);
+                    } else {
+                        MojiTaskExec(0, 0x801F2000, 0x36);
+                    }
+                    Player_work.x16B ^= 1;
+                    break;
+                case 4:
+                    if (PL_X16C_8005F608) {
+                        MojiTaskExec(0, 0x801F2000, 0x4B);
+                        PL_X16C_8005F608 = 0;
+                    } else {
+                        MojiTaskExec(0, 0x801F2000, 0x4A);
+                        PL_X16C_8005F608 = Sce_flag_test(0x53A) + Sce_flag_test(0x53B) + Sce_flag_test(0x53C);
+                    }
+                    break;
+                }
+            }
+            ((s8 *)subp)[2]++;
+        }
+        break;
+    case 2:
+        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+            ((s8 *)subp)[1] = 2;
+            ((s8 *)subp)[2] = 0;
+        }
+        break;
+    }
+}
+#undef PL_X16A_8005F608
+#undef PL_X16C_8005F608
 
 /* Item-use step: shows one of two messages alternately once the item is owned. */
 void func_8005F9E8(SUB_SCREEN_WORK *subp) {
@@ -618,7 +792,153 @@ void func_800605DC(void) {
     func_800602A4(&D_800A38F0, 0);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_80060618);
+/* Runs the weapon page of the sub screen: loads its data, shows the selected weapon, asks before equipping it, and leaves. */
+/* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
+s32 func_80060618(SUB_SCREEN_WORK *subp) {
+    extern u8 D_80098B2D;
+    void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon);
+    void func_8005C218();
+    PL_WORK *player = &Player_work;
+    u16 pad = D_800C0C2A;
+    s32 weapon;
+    s32 selected;
+
+    switch (subp->routine_1) {
+    case 0:
+        MojiTaskKill();
+        Game_logo_kill(-1);
+        Cd_read_comb((CD_COMB)0xCD);
+        subp->x4[1] = 0;
+        subp->routine_1++;
+        break;
+    case 1:
+        if (Cd_read_sync2() != 0) {
+            break;
+        }
+        func_8001D7AC(0x16);
+        if (*(s8 *)&player->weapon_right_no != 0) {
+            MojiTaskExec(0, 0x801F2000, 0x5C);
+        } else {
+            MojiTaskExec(0, 0x801F2000, 0x5D);
+        }
+        if (!(*(u32 *)0x80098A58 & 0x04000000)) {
+            MojiTaskExec(1, 0x801F2000, 0x2F);
+            if (((s8 *)player)[0x172] == 0) {
+                func_80063FC0(0, 0x2001C);
+            }
+            func_80063FC0(1, 0x20009);
+            func_80063FC0(2, 0x20017);
+            func_80063FC0(3, 0x20008);
+            Sub_screen_status_calc(subp, 0);
+        }
+        func_800602A4(subp, 1);
+        subp->routine_1++;
+        break;
+    case 2:
+        if (*(u32 *)0x80098A58 & 0x40000000) {
+            switch (*(u32 *)0x80098A58 & 0xFF) {
+            case 0:
+                Sound_call(0x82, 1, 0);
+                subp->routine_1++;
+                break;
+            case 1:
+                if (((s8 *)player)[0x172] == 0) {
+                    MojiTaskExec(0, 0x801F2000, 0x61);
+                } else if (((s8 *)player)[0x44E] <= 0) {
+                    MojiTaskExec(0, 0x801F2000, 0x60);
+                } else if (((s8 *)player)[0x44F] == 0) {
+                    func_8005C218(((s8 *)player)[0x172] + 0x80);
+                    MojiTaskExec(0, 0x801F2000, 0x5E);
+                    ((s8 *)player)[0x44F] = 1;
+                    player->weapon_right_no = ((s8 *)player)[0x172];
+                } else {
+                    MojiTaskExec(0, 0x801F2000, 0x5F);
+                    ((s8 *)player)[0x44F] = 0;
+                    /* The loop runs once and does nothing: it only gives `player` the lower saved register. */
+                    do {
+                        player->weapon_right_no = 0;
+                    } while (0);
+                }
+                subp->routine_1 += 3;
+                break;
+            case 2:
+                Sound_call(0x83, 1, 0);
+                MojiTaskKill();
+                Game_logo_kill(-1);
+                Cd_read_comb((CD_COMB)0x16);
+                subp->routine_1 += 4;
+                break;
+            }
+        } else {
+            Sub_screen_shift_check(subp);
+        }
+        func_800602A4(subp, 1);
+        break;
+    case 3:
+        selected = D_80098B2D;
+        subp->x4[0] = selected;
+        if ((subp->x4[1] = selected) != 0) {
+            subp->x4[1] = selected + 1;
+        }
+        weapon = subp->x4[1];
+        if (subp->x4[0] < 0xD && Sce_flag_test(weapon + 0x4C0)) {
+            func_80063FC0(1, (subp->x4[0] + 9) | 0x20000);
+            if (((s8 *)player)[0x172] == weapon) {
+                func_80063FC0(0, 0x2001C);
+            } else {
+                Game_logo_kill(0);
+            }
+            Sub_screen_status_calc(subp, weapon);
+        } else {
+            subp->x4[1] = 0;
+            func_80063FC0(1, 0x20016);
+            Game_logo_kill(0);
+            Sub_screen_status_calc(subp, -1);
+        }
+        if (*(u32 *)0x80098B30 & 0x40000) {
+            func_80060248(subp);
+        }
+        if (*(u32 *)0x80098A58 & 0x40000000) {
+            if (subp->x4[0] == 0xD) {
+                Sound_call(0x82, 1, 0);
+                subp->routine_1 += 2;
+            } else if (Sce_flag_test(weapon + 0x4C0)) {
+                Sound_call(0x82, 1, 0);
+                MojiTaskExec(0, 0x801F2000, subp->x4[0] + 0xE4);
+                subp->routine_1++;
+            } else {
+                Sound_call(0x83, 1, 0);
+            }
+        } else if (pad & 0x1008) {
+            Sound_call(0x83, 1, 0);
+            subp->routine_1 += 2;
+        } else {
+            Sub_screen_shift_check(subp);
+        }
+        func_800602A4(subp, 1);
+        break;
+    case 4:
+        if (!(*(u32 *)0x80098A58 & 0x08000000)) {
+            subp->routine_1 = 3;
+            ((u8 *)subp)[2] = 0;
+        }
+        func_800602A4(subp, 1);
+        break;
+    case 5:
+        if (!(*(u32 *)0x80098A58 & 0x08000000)) {
+            subp->routine_1 = 1;
+            ((u8 *)subp)[2] = 0;
+        }
+        func_800602A4(subp, 1);
+        break;
+    case 6:
+        if (Cd_read_sync2() == 0) {
+            *(s32 *)subp = 0;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_800425FC(PL_WORK *, s32);
 extern s32 D_8008CB64;
@@ -984,7 +1304,67 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK* subp) {
     }
 }
 #else
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_rb_parts_calc);
+/* Totals the equipped buster parts' stats twice: as they are now, and as they would be with the selected part changed. */
+void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
+    extern u8 D_80098B2D;
+    extern u8 D_80098B31;
+    void Sub_screen_rb_parts_calc_sub00(SUB_SCREEN_WORK *subp, s32 part);
+    void Sub_screen_rb_parts_calc_sub01(SUB_SCREEN_WORK *subp, s32 part);
+    s32 slots;
+    s32 slot;
+    s32 part;
+    PL_WORK *player = &Player_work;
+
+    if (Sce_flag_test(0x526)) {
+        slots = 3;
+    } else {
+        slots = 2;
+    }
+
+    subp->attack_end_1 = 0;
+    subp->attack_end_0 = 0;
+    subp->bullet_end_1 = 0;
+    subp->bullet_end_0 = 0;
+    subp->dist_end_1 = 0;
+    subp->dist_end_0 = 0;
+    subp->repeat_end_1 = 0;
+    subp->repeat_end_0 = 0;
+
+    /* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
+    if (*(u32 *)0x80098A58 & 0x08000000) {
+        for (slot = 0; slot < slots; slot++) {
+            part = player->rb_parts_equip_data[slot];
+            if (part != 0) {
+                Sub_screen_rb_parts_calc_sub00(subp, part - 1);
+                Sub_screen_rb_parts_calc_sub01(subp, part - 1);
+            }
+        }
+    } else if (*(u32 *)0x80098B30 & 0x10000) {
+        for (slot = 0; slot < slots; slot++) {
+            part = player->rb_parts_equip_data[slot];
+            if (part != 0) {
+                Sub_screen_rb_parts_calc_sub00(subp, part - 1);
+            }
+            if (slot != D_80098B2D && part != 0) {
+                Sub_screen_rb_parts_calc_sub01(subp, part - 1);
+            }
+        }
+    } else {
+        for (slot = 0; slot < slots; slot++) {
+            part = player->rb_parts_equip_data[slot];
+            if (part != 0) {
+                Sub_screen_rb_parts_calc_sub00(subp, part - 1);
+            }
+            if (slot == D_80098B2D) {
+                part = D_80098B31;
+            }
+            if (part != 0) {
+                Sub_screen_rb_parts_calc_sub01(subp, part - 1);
+            }
+        }
+    }
+}
+
 #endif
 
 /* Adds one buster part's bonuses to the four weapon stats and caps them. */

@@ -46,7 +46,140 @@ s32 func_80066764(void *arg)
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80066764", func_8006689C);
+/* Checks the chosen card: reads the header of each of the five saves and fills in its place name and play time. */
+s32 func_8006689C(void *arg)
+{
+    typedef struct {
+        u8 pad0[4];
+        s8 mode;
+        u8 step;
+        union { struct { s8 b; s8 damaged; } s; s16 h; } state;
+        u8 pad8[4];
+        s32 delay;
+    } Menu_8006689C;
+    typedef struct { u8 pad0[0x100]; u8 place; u8 time[8]; u8 status; u8 pad10A[0x76]; } Slot_8006689C;
+    extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CB00[], D_8008CB38[];
+    extern s32 Moji_flag[];
+    extern u8 D_80098A48;
+    extern u8 D_8008CE94[][13];
+    extern u8 *D_8008D168[];
+    extern u8 *D_8008D184[];
+    extern u8 D_80097FAC[];
+    extern u8 D_80097FC0[];
+    extern u8 D_80097FFC[];
+    extern char *D_800980AC[];
+    extern Slot_8006689C D_800BAF38[];
+    void MojiTaskKill();
+    void MojiTaskExec();
+    s32 func_80064EA4();
+    void func_80067884();
+    Menu_8006689C *menu = arg;
+    Slot_8006689C *slot;
+    s16 result;
+    s16 i;
+    s16 j;
+    s16 noCard;
+    s16 noFile;
+
+    switch (menu->state.s.b) {
+    case 0:
+        MojiTaskKill();
+        if (menu->mode == 1) {
+            MojiTaskExec(0, D_8008CAEC[0], -1);
+        } else {
+            MojiTaskExec(0, D_8008CB40[0], -1);
+        }
+        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
+        MojiTaskExec(2, D_8008CB00[0], -1);
+        menu->delay = 0xF;
+        menu->state.s.b++;
+        func_80067884();
+        break;
+    case 1:
+        if (--menu->delay == 0) {
+            noFile = 0;
+            noCard = 0;
+            for (i = 0; i < 5; i++) {
+                slot = &D_800BAF38[i];
+                result = func_80064EA4(D_80098A48, D_800980AC[i], slot, 0x180);
+                switch (result) {
+                case -1:
+                    slot->status = 1;
+                    noCard++;
+                    break;
+                case 0:
+                    for (j = 0; j < 13; j++) {
+                        D_8008D168[i][j] = D_8008CE94[slot->place][j];
+                    }
+                    for (j = 0; j < 8; j++) {
+                        D_8008D184[i][j] = slot->time[j];
+                    }
+                    slot->status = 0;
+                    break;
+                case 1:
+                    menu->step = 2;
+                    menu->state.h = 0;
+                    return 0;
+                case 2:
+                    noFile++;
+                    if (noFile == 5) {
+                        menu->step = 3;
+                        menu->state.h = 0;
+                        return 0;
+                    }
+                    for (j = 0; j < 13; j++) {
+                        D_8008D168[i][j] = D_80097FAC[j];
+                    }
+                    for (j = 0; j < 8; j++) {
+                        D_8008D184[i][j] = slot->time[j] = D_80097FFC[j];
+                    }
+                    slot->status = 2;
+                    slot->place = 0;
+                    break;
+                case 3:
+                default:
+                    for (j = 0; j < 13; j++) {
+                        D_8008D168[i][j] = D_80097FC0[j];
+                    }
+                    for (j = 0; j < 8; j++) {
+                        D_8008D184[i][j] = slot->time[j] = D_80097FFC[j];
+                    }
+                    menu->state.s.damaged = 1;
+                    slot->status = 3;
+                    break;
+                case 4:
+                    menu->step = 4;
+                    menu->state.h = 0;
+                    return 0;
+                }
+            }
+            if (menu->mode == 2 && noCard == 5) {
+                menu->step = 6;
+                menu->state.h = 0;
+                return 0;
+            }
+            menu->state.s.b++;
+        }
+        break;
+    case 2:
+        if (menu->state.s.damaged != 0) {
+            MojiTaskExec(2, D_8008CB38[0], -1);
+            menu->state.s.b++;
+        } else {
+            menu->step = 5;
+            menu->state.h = 0;
+        }
+        break;
+    case 3:
+        if (Moji_flag[0] & 0x80000) {
+            menu->step = 5;
+            menu->state.h = 0;
+        }
+        break;
+    }
+    return 1;
+}
+
 /* Shows a confirmation message and returns to the first step when it closes. */
 s32 func_80066D60(void *arg)
 {

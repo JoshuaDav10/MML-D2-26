@@ -306,7 +306,74 @@ void func_80019D18(void) {
     D_80098958 &= ~0x800;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_80019DE0);
+/* Starts the sound library: sets the tick mode and volumes, empties the command queue and the bank, sequence and slot tables. */
+void func_80019DE0(void) {
+    typedef struct {
+        u32 mask;
+        u32 queueing;
+    } SpuEnv_80019DE0;
+    void func_8006B594(void);
+    void SsSetTableSize(u8 *, s32, s32);
+    void SsSetTickMode(s32);
+    void SsSetSerialAttr(s32, s32, s32);
+    void SsSetSerialVol(s32, s32, s32);
+    void SpuSetEnv(SpuEnv_80019DE0 *);
+    void SsStart(void);
+    extern u8 D_800C1010[];
+    extern u8 D_800BE4F8[];
+    extern u8 *D_80098938;
+    extern u8 D_80098788;
+    extern s16 D_800AD144, D_800AD146, D_800AD148, D_800AD14A;
+    extern s16 D_800AD14C, D_800AD14E, D_800AD150, D_800AD152;
+    extern u8 D_800AD158, D_800AD159, D_800AD15A;
+    extern s32 D_800AD160;
+    extern s8 D_80098AFA[];
+    extern u8 D_80098AD0[];
+    extern u8 Player_work[];
+    extern u8 *p_Player_work;
+    SpuEnv_80019DE0 env;
+    s32 i;
+    s32 offset;
+
+    func_8006B594();
+    SsSetTableSize(D_800C1010, 4, 4);
+    SsSetTickMode(1);
+    D_80098938 = D_800BE4F8;
+    D_80098788 = 0;
+    D_80098958 = 0;
+    D_800AD144 = 0x7F;
+    D_800AD146 = 0x7F;
+    D_800AD148 = 0x40;
+    D_800AD14A = 0x64;
+    D_80098840 = 4;
+    D_800AD152 = 0x7F;
+    D_800AD150 = 0x7F;
+    D_800AD14E = 0x7F;
+    D_800AD14C = 0x7F;
+    D_800AD158 = 0xF;
+    D_800AD159 = 0;
+    SsSetSerialAttr(0, 0, 1);
+    SsSetSerialVol(0, 0x7F, 0x7F);
+    D_800AD15A = 0;
+    D_800AD160 = 0;
+    D_800AD15C[0] = D_800821F8;
+    for (i = 0; i < 5; i++) {
+        offset = i * 8;
+        *(s16 *)&Game_work[0x1B8 + offset] = -1;
+        ((u8 *)Game_work)[0x1BA + offset] = 0xFF;
+    }
+    for (i = 0; i < 4; i++) {
+        offset = i * 8;
+        D_80098AFA[offset] = -1;
+        D_80098AD0[offset] = 0xFF;
+    }
+    p_Player_work = Player_work;
+    env.mask = 1;
+    env.queueing = 0;
+    SpuSetEnv(&env);
+    SsStart();
+    D_80098958 |= 1;
+}
 
 void func_80019F94(s32 arg0) {
     D_800AD15C[0] = &D_800821F8[arg0];
@@ -741,7 +808,131 @@ s32 func_8001AE6C(s32 arg0, s16 *arg1) {
     return ret;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001AEF0);
+/* Runs the volume fades and sends the master, CD, sequence and reverb settings to the sound library for this frame. */
+void func_8001AEF0(void) {
+    typedef struct {
+        s16 pad0;
+        u16 flags;            /* 0x02, bit 15: leave the CD volume alone */
+        s16 masterVolume;     /* 0x04 */
+        s16 cdVolume;         /* 0x06 */
+        s16 pad8;
+        s16 seqVolume;        /* 0x0A */
+        s16 masterFade;       /* 0x0C */
+        s16 cdFade;           /* 0x0E */
+        s16 effectFade;       /* 0x10 */
+        s16 seqFade;          /* 0x12 */
+        u8 cdMix[4];          /* 0x14 */
+        s8 reservedVoices;    /* 0x18 */
+        s8 reservedVoicesSet; /* 0x19 */
+        u8 reverbStep;        /* 0x1A */
+        u8 reverbTimer;       /* 0x1B */
+        u8 *reverb;           /* 0x1C, type, return volume, depth */
+        u8 *reverbSet;        /* 0x20 */
+    } SoundState_8001AEF0;
+    extern u8 D_80098788;
+    void func_8001D494(s32, s32, s32);
+    void SsSetMVol(s16, s16);
+    void SsSetSerialVol(s16, s16, s16);
+    void CdMix(u8 *);
+    void func_80075AA4(void);
+    void func_80075AB8(void);
+    void func_80070634(s16, s16, s16);
+    void func_80070694(s16, s16, s16, s16);
+    void func_80070974(s32, s8);
+    void SsSetReservedVoice(u8);
+    void SsUtSetReverbType(s16);
+    void func_800721C4(void);
+    void SsUtSetReverbDepth(s16, s16);
+    void SsSetRVol(s16, s16);
+    SoundState_8001AEF0 *state = (SoundState_8001AEF0 *)D_800AD140;
+    s32 i;
+    s16 *handle;
+    StageSeqSlot *slot;
+    u8 *reverb;
+    s16 volume;
+    s32 bits;             /* scratch: the CD fade bits, later the mask that ends the busy flag */
+
+    if (func_8001AE6C(D_80098788 & 3, &state->masterFade) == 0) {
+        D_80098788 &= 0xFC;
+    }
+    if (func_8001AE6C((D_80098788 & 0xC) >> 2, &state->effectFade) == 0) {
+        D_80098788 &= 0xF3;
+    }
+    if (func_8001AE6C((D_80098788 & 0x30) >> 4, &state->seqFade) == 0) {
+        D_80098788 &= 0xCF;
+    }
+    bits = D_80098788 & 0xC0;
+    D_80098958 |= 0x400;
+    if (func_8001AE6C(bits >> 6, &state->cdFade) == 0) {
+        if (D_80098788 & 0x40) {
+            func_8001D494(0, 1, 0);
+        }
+        D_80098788 &= 0x3F;
+    }
+    volume = state->masterVolume * state->masterFade / 127;
+    SsSetMVol(volume, volume);
+    if (!(state->flags & 0x8000)) {
+        volume = state->cdVolume * state->cdFade / 127;
+        SsSetSerialVol(0, volume, volume);
+        if (Game_work[0x58] != 0) {
+            state->cdMix[0] = 0x7F;
+            state->cdMix[1] = 0x7F;
+            state->cdMix[2] = 0x7F;
+            state->cdMix[3] = 0x7F;
+        } else {
+            state->cdMix[0] = 0x7F;
+            state->cdMix[1] = 0;
+            state->cdMix[2] = 0x7F;
+            state->cdMix[3] = 0;
+        }
+        CdMix(state->cdMix);
+    }
+    if (Game_work[0x58] != 0) {
+        func_80075AA4();
+    } else {
+        func_80075AB8();
+    }
+    handle = D_80098AF8;
+    slot = (StageSeqSlot *)(D_80098AFC - 4); /* the same table, walked beside its handles */
+    for (i = 0; i < 4; slot++, i++, handle += 4) {
+        if (*handle != -1 && slot->kind != -1) {
+            volume = state->seqVolume * state->seqFade / 127;
+            if (slot->kind == 0) {
+                func_80070634(*handle, volume, volume);
+            } else {
+                func_80070694(*handle, slot->sepIndex, volume, volume);
+            }
+        }
+    }
+    bits = ~0x400;
+    D_80098958 &= bits;
+    if (state->reservedVoices != state->reservedVoicesSet) {
+        func_80070974(0, state->reservedVoices);
+        SsSetReservedVoice(state->reservedVoices);
+    }
+    state->reservedVoicesSet = state->reservedVoices;
+    reverb = state->reverb;
+    switch (state->reverbStep) {
+    case 0:
+        if (reverb != state->reverbSet) {
+            SsUtSetReverbType(reverb[0]);
+            func_800721C4();
+            state->reverbTimer = 0x1E;
+            state->reverbStep++;
+        }
+        break;
+    case 1:
+        if (--state->reverbTimer == 0) {
+            if (reverb[0] != 0) {
+                SsUtSetReverbDepth(reverb[2], reverb[2]);
+                SsSetRVol(reverb[1], reverb[1]);
+            }
+            state->reverbStep = 0;
+            state->reverbSet = reverb;
+        }
+        break;
+    }
+}
 
 void func_8001B2F0(s16 arg0) {
     func_80071220(arg0);

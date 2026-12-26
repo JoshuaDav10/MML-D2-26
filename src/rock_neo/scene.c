@@ -2,6 +2,8 @@
 #include "rock_neo/game.h"
 #include "rock_neo/scene.h"
 
+void Sce_flag_on(s32 flagno);
+
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
 extern s8 D_800C356C;
 
@@ -198,7 +200,76 @@ s32 Sce_flag_test(s32 flagno) {
     return (Sce_flag[flagno] & mask) != 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", Sce_flag_on);
+/* Sets a scene flag. Flags 0x500 to 0x57F are items: they also enter the parts list and switch the flags that go with them. */
+void Sce_flag_on(s32 flagno) {
+    u8 *p;
+    s32 mask;
+    s32 i;
+    u32 item;
+
+    p = Sce_flag;
+    p += (u32)flagno >> 3;
+    mask = 0x80;
+    mask >>= flagno & 7;
+    *p |= mask;
+    if ((u32)(flagno - 0x500) < 0x20) {
+        for (i = 0; i < 0x20; i++) {
+            if (Player_work[0x454 + i] == 0) {
+                Player_work[0x454 + i] = flagno - 0x4FF;
+                break;
+            }
+        }
+    }
+    if (*(s8 *)&Player_work[0x16C] != 0 && (u32)(flagno - 0x53A) < 3) {
+        Player_work[0x16C] = Sce_flag_test(0x53A) + Sce_flag_test(0x53B) + Sce_flag_test(0x53C);
+    }
+    item = flagno - 0x500;
+    if (item < 0x80) {
+        if (item < 0x20) {
+            Sce_flag_on(flagno + 0x80);
+        } else if ((u32)(flagno - 0x520) < 0x20) {
+            if (flagno == 0x528) {
+                Sce_flag_on(0x582);
+                Sce_flag_on(0x583);
+                Sce_flag_on(0x584);
+                Sce_flag_on(0x585);
+                Sce_flag_on(0x586);
+                Sce_flag_on(0x587);
+                Sce_flag_on(0x5C1);
+                Sce_flag_on(0x5C2);
+            }
+            if (flagno == 0x53A) {
+                Sce_flag_off(0x5BA);
+                Sce_flag_on(0x5BB);
+            }
+            if (flagno == 0x53B) {
+                Sce_flag_off(0x5BB);
+                Sce_flag_on(0x5BC);
+            }
+            if (flagno == 0x53C) {
+                Sce_flag_off(0x5BC);
+            }
+            goto done;
+        } else if ((u32)(flagno - 0x540) < 4) {
+            Sce_flag_on(flagno + 0x80);
+        } else if ((u32)(flagno - 0x544) < 0x14) {
+            goto done;
+        } else if ((u32)(flagno - 0x558) < 0x28) {
+            Sce_flag_on(flagno + 0x80);
+        }
+    }
+    if (flagno == 0x2A) {
+        Sce_flag_on(0x580);
+        Sce_flag_on(0x581);
+        Sce_flag_on(0x5C3);
+    }
+    if (flagno == 0x51) {
+        Sce_flag_on(0x5BA);
+        Sce_flag_on(0x588);
+        Sce_flag_on(0x589);
+    }
+done:;
+}
 
 unknown_t Sce_flag_off(unknown_t flagno) {
     u8 *p;

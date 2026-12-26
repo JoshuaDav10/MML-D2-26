@@ -110,7 +110,105 @@ void func_8005C9BC(void *arg) {
     func_8005D298(D_8008D3CC[face], x, (s16)(y - fill), ((fill + 0x10) << 8) | 0x10);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005C9BC", func_8005CCF4);
+/* Draws the energy gauge of the weapon the player has selected. */
+void func_8005CCF4(void *arg) {
+    typedef struct {
+        u8 pad0[0xD];
+        u8 shaken;
+        u8 placed;
+        u8 padF[5];
+        s16 x;
+        s16 y;
+        u8 pad18[2];
+        s16 shakeY;
+    } Gauge_8005CCF4;
+    typedef struct {
+        u8 pad0[0x14];
+    } Sprite_8005CCF4;
+    typedef struct {
+        u8 shift;
+        u8 pad1[11];
+    } Weapon_8005CCF4;
+    typedef struct {
+        s16 unk0;
+        s16 cost;
+        u8 pad4[4];
+    } Level_8005CCF4;
+    extern s32 D_80098B18;
+    extern s32 Player_work;
+    extern Weapon_8005CCF4 D_80089A8C[];
+    extern Level_8005CCF4 *D_80089EAC[];
+    extern Sprite_8005CCF4 D_8008D610[];
+    extern Sprite_8005CCF4 D_8008D624[];
+    extern Sprite_8005CCF4 D_8008D638[];
+    extern u16 D_8008D640[];
+    extern Sprite_8005CCF4 D_8008D660[];
+    extern u16 D_8008D668[];
+    extern Sprite_8005CCF4 D_8008D674[];
+    void func_8005D298(void *arg, s32 x, s32 y, u16 size);
+    Gauge_8005CCF4 *gauge = arg;
+    u8 *player = (u8 *)&Player_work;
+    s32 x;
+    s32 y;
+    s32 shake;
+    s32 weapon;
+    s32 cost;
+    u8 *slot;
+    s32 count;
+    s32 shift;
+    Level_8005CCF4 **table;
+    s32 none; /* 0x7FFF in the table: draw the other sprite, no cost */
+    s32 left;
+    s32 ammo;
+    s32 unused[2]; /* never used: only gives the original's frame size */
+
+    D_80098B18 |= 2;
+    if (gauge->placed) {
+        x = gauge->x;
+        y = gauge->y;
+    } else {
+        x = 0x118;
+        y = 0xBE;
+    }
+    shake = 0;
+    if (gauge->shaken) {
+        shake = gauge->shakeY;
+    }
+    left = (s16)x;
+    func_8005D298(D_8008D610, left, (s16)y, 0);
+    /* Both arms are the same. The test leaves no instructions and only keeps the two
+       constants in registers of their own, ahead of the weapon number. */
+    if (left != 0) {
+        table = D_80089EAC;
+        none = 0x7FFF;
+    } else {
+        table = D_80089EAC;
+        none = 0x7FFF;
+    }
+    weapon = *(s8 *)(player + 0x170);
+    slot = player + weapon * 8;
+    cost = table[weapon][*(s8 *)(slot + 0x4F5)].cost;
+    shift = D_80089A8C[weapon].shift;
+    ammo = *(s16 *)(slot + 0x4FA) - 1;
+    count = (ammo + ((1 << shift) >> 16)) << 16 >> shift;
+    if (cost == none) {
+        func_8005D298(D_8008D674, left, (s16)(y + shake), 0);
+    } else {
+        /* Equal arms again: the test only keeps table in use up to here, which picks its register. */
+        if ((s32)table != cost) {
+            cost = cost << 16 >> shift;
+        } else {
+            cost = cost << 16 >> shift;
+        }
+        if (count != 0) {
+            func_8005D298(&D_8008D638[0], left, (s16)(y + shake - count + 1), D_8008D640[0] | ((count - 1) << 8));
+            func_8005D298(&D_8008D638[1], left, (s16)(y + shake - count), 0);
+        }
+        func_8005D298(D_8008D660, left, (s16)(y + shake - cost), D_8008D668[0] | (cost << 8));
+    }
+    func_8005D298(D_8008D624, x, (s16)(y + shake - cost), 0);
+}
+
 /* Draws one of the right-aligned gauges for a character's amount and capacity. */
 void func_8005CEFC(void *arg) {
     typedef struct {
