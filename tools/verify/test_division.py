@@ -125,6 +125,88 @@ class OrderTests(unittest.TestCase):
             self.assertEqual(run([other]), [other])
 
 
+class OtherTests(unittest.TestCase):
+    """Three nops the assembler step got wrong, and the forms of another assembler."""
+
+    def test_a_branch_behind_noreorder_waits_for_the_divide(self):
+        # rock_neo/func_8004BDC8: div; mflo; nop; blez with a filled delay slot
+        for op, move in (("div", "mflo"), ("divu", "mflo"), ("rem", "mfhi"), ("remu", "mfhi")):
+            with self.subTest(op=op):
+                out = run([
+                    op + "\t$2,$3,$4", ".set\tnoreorder", ".set\tnomacro", "blez\t$2,$L5",
+                    "addu\t$5,$6,$7", ".set\tmacro", ".set\treorder",
+                ])
+                at = out.index(move + "\t$2")
+                self.assertEqual(out[at + 1 : at + 3], ["nop", "blez\t$2,$L5"])
+
+    def test_a_store_by_name_after_a_load_leaves_the_mark_the_gp_pass_reads(self):
+        # rock_neo/func_80038894: lbu v0,D_800A395E; nop; sw v0,%gp_rel(D_8009866C)(gp).
+        # Only tools/gprel.py knows the store is one instruction; it reads this mark.
+        out = MaspsxProcessor(["lbu\t$2,D_800A395E", "sw\t$2,D_8009866C"], expand_div=True).process_lines()
+        self.assertEqual([out[0], out[2]], ["lbu\t$2,D_800A395E", "sw\t$2,D_8009866C"])
+        self.assertRegex(out[1], r"^\s*#nop\b.*uses \$at")
+        out = MaspsxProcessor(["lbu\t$2,D_800A395E", "sw\t$3,D_8009866C"], expand_div=True).process_lines()
+        self.assertEqual(out, ["lbu\t$2,D_800A395E", "sw\t$3,D_8009866C"])
+
+    def test_a_constant_that_takes_two_instructions_is_the_pause_already(self):
+        # rock_neo/func_800679B8: mfhi v0; lui a3; ori a3; multu a1,a3
+        out = run(["mfhi\t$2", "li\t$7,0xcccccccd", "multu\t$5,$7"])
+        self.assertEqual(out, ["mfhi\t$2", "li\t$7,0xcccccccd", "multu\t$5,$7"])
+        for short in ("0xF0", "0x10000", "-1"):
+            with self.subTest(short=short):
+                out = run(["mfhi\t$2", "li\t$7," + short, "multu\t$5,$7"])
+                self.assertEqual(out, ["mfhi\t$2", "li\t$7," + short, "nop", "multu\t$5,$7"])
+
+    def test_the_other_forms_apply_to_listed_functions_only(self):
+        # rock_neo/func_8002DE5C and func_8002DEEC: ori for a small constant, and the
+        # whole constant address in $at before the index register is added
+        src = [
+            ".ent\tfunc_A", "func_A:", "li\t$17,0x00000004", "lbu\t$2,-2146693696($2)", "addu\t$3,$2,$4",
+            ".end\tfunc_A", ".ent\tfunc_B", "func_B:", "li\t$17,0x00000004", ".end\tfunc_B",
+        ]
+        out = MaspsxProcessor(src, expand_div=True, other={"func_A"}).process_lines()
+        out = [x.split(" #")[0].strip() for x in out]
+        cut = out.index(".ent\tfunc_B")
+        first, second = out[:cut], out[cut:]
+        self.assertIn("ori\t$17,$zero,0x00000004", first)
+        at = first.index("lui\t$at,0x800C")
+        self.assertEqual(
+            first[at : at + 4],
+            ["lui\t$at,0x800C", "ori\t$at,$at,0xDC0", "addu\t$at,$at,$2", "lbu\t$2,0($at)"],
+        )
+        self.assertEqual(first[at + 5 : at + 7], ["nop", "addu\t$3,$2,$4"])
+        self.assertIn("li\t$17,0x00000004", second)
+        # a constant ori cannot write, or one the assembler writes with ori anyway, is left alone
+        out = MaspsxProcessor([".ent\tfunc_A", "li\t$4,-1", "li\t$5,0x9000"], other={"func_A"}).process_lines()
+        self.assertEqual(out[-2:], ["li\t$4,-1", "li\t$5,0x9000"])
+
+    def test_the_list_is_a_text_file_with_comments(self):
+        import os
+        from maspsx import other_functions
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "other.txt"
+            path.write_text("# why\nfunc_A   # first\n\nfunc_B\n")
+            before = os.environ.get("MASPSX_OTHER")
+            os.environ["MASPSX_OTHER"] = str(path)
+            try:
+                self.assertEqual(other_functions(), {"func_A", "func_B"})
+                os.environ["MASPSX_OTHER"] = str(Path(d) / "missing.txt")
+                self.assertEqual(other_functions(), frozenset())
+            finally:
+                if before is None:
+                    del os.environ["MASPSX_OTHER"]
+                else:
+                    os.environ["MASPSX_OTHER"] = before
+
+    def test_the_project_list_names_only_functions_that_exist(self):
+        names = [x.split("#")[0].strip() for x in (ROOT / "config/other_assembler.txt").read_text().splitlines()]
+        names = [x for x in names if x]
+        self.assertTrue(names)
+        source = (ROOT / "src/rock_neo/Code8002DE5C.c").read_text()
+        for name in names:
+            self.assertIn(name, source)
+
+
 class UpgradeTests(unittest.TestCase):
     def test_each_older_installed_tree_upgrades_to_the_expected_one(self):
         expected = json.loads((HERE / "installed.json").read_text())["maspx"]

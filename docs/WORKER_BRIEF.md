@@ -344,6 +344,20 @@ with `$at`, stop. That is the assembler step and no source form changes it.
 Defer the function with that note. Six such cases were found by workers and
 fixed in the tool.
 
+The same holds for a draft that is one `nop` longer or shorter and equal
+everywhere else when lined up by instruction. Three such cases were fixed on
+2026-12-26 (`tools/verify/patches/maspx-other.patch`): a load by name followed
+by a store of the same register to a gp symbol, a divide followed by a branch
+with a filled delay slot, and a 32-bit constant between `mfhi`/`mflo` and the
+next multiply. A new one is again the tool's, not yours: defer it with the
+lines that differ.
+
+Two functions of the main program went through another assembler in the
+original (`ori reg,zero,N` for a small constant). They are named in
+`config/other_assembler.txt`, and the assembler step writes that form for
+them only. If you meet `ori reg,zero,N` in another function's listing where
+your draft has `addiu`, defer it with that note: the list may need its name.
+
 ## When you finish
 
 Report in a few lines: how many targets were exact, how many deferred, how

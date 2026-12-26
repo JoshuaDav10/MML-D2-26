@@ -1,0 +1,171 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -1,3 +1,4 @@
++import os
+ import struct
+ import re
+ 
+@@ -47,6 +48,43 @@
+     return inst.startswith(("mult\t", "multu\t") + DIVIDE_MACROS)
+ 
+ 
++OTHER_LIST = "config/other_assembler.txt"
++
++
++def other_functions():
++    """Names of the functions whose object file went through another assembler.
++
++    That assembler writes li of a small constant as ori, and loads a whole
++    constant address into $at before it adds the index register. The list is
++    a text file in the project, one name a line, # starts a comment.
++    """
++    try:
++        with open(os.environ.get("MASPSX_OTHER", OTHER_LIST)) as f:
++            lines = f.read().splitlines()
++    except OSError:
++        return frozenset()
++    return frozenset(x.split("#")[0].strip() for x in lines) - {""}
++
++
++def small_constant(rest):
++    """(register, value) of an li whose constant fits addiu and ori alike."""
++    m = re.match(r"(\$\w+),\s*(0x[0-9a-fA-F]+|\d+)\b", " ".join(rest))
++    if m and 0 <= int(m[2], 0) < 0x8000:
++        return m[1], m[2]
++    return None
++
++
++def li_takes_two(inst):
++    """li of a constant that needs both lui and ori: two instructions, not one."""
++    m = re.match(r"li\s+\$\w+,\s*(-?(?:0x[0-9a-fA-F]+|\d+))\b", inst.strip())
++    if not m:
++        return False
++    value = int(m[1], 0) & 0xFFFFFFFF
++    if value < 0x10000 or value >= 0xFFFF8000:
++        return False  # ori or addiu alone
++    return value & 0xFFFF != 0  # lui alone when the low half is zero
++
++
+ def regfirst_quirk(operand):
+     return operand.startswith(ASPSX_REGFIRST_SYM_PREFIXES)
+ 
+@@ -215,10 +253,12 @@
+ 
+ 
+ class MaspsxProcessor:
+-    def __init__(self, lines: List[str], expand_div=False, verbose=False):
++    def __init__(self, lines: List[str], expand_div=False, verbose=False, other=None):
+         self.lines = [x.strip() for x in lines]
+         self.expand_div = expand_div
+         self.verbose = verbose
++        self.other = other_functions() if other is None else frozenset(other)
++        self.other_forms = False
+ 
+     def process_lines(self):
+         self.is_reorder = True
+@@ -303,9 +343,12 @@
+                         break
+                     else:
+                         res.append(inst)
+-                        res.append(
+-                            "nop  # DEBUG: mflo/mfhi with mult/div and 1 instruction"
+-                        )
++                        # a constant that takes lui and ori is the two
++                        # instructions already (rock_neo/func_800679B8)
++                        if not li_takes_two(inst):
++                            res.append(
++                                "nop  # DEBUG: mflo/mfhi with mult/div and 1 instruction"
++                            )
+                 elif inst == next_next_instruction:
+                     # Keep the hazard padding, but let process_line expand
+                     # the signed divide with the normal zero/overflow checks.
+@@ -354,6 +397,7 @@
+                 self.file_num += 1
+ 
+             elif line.startswith(".ent\t"):
++                self.other_forms = line.split()[1] in self.other
+                 # enforce noreorder for each function
+                 res.append(line)
+                 res.append(".set\tnoreorder")
+@@ -371,6 +415,11 @@
+         elif op == "li.d":
+             res += load_immediate_double(line)
+ 
++        elif self.other_forms and op == "li" and small_constant(rest):
++            # the other assembler writes a small constant with ori, not addiu
++            reg, value = small_constant(rest)
++            res.append(f"ori\t{reg},$zero,{value}")
++
+         elif op in ("mflo", "mfhi"):
+             # cannot use a mult within 2 instructions of mflo/mfhi
+             res.append(line)
+@@ -405,7 +454,9 @@
+             res.append(".set\tat")
+             res.append("# EXPAND_DIV END")
+ 
+-            next_instruction = self.get_next_instruction(skip=0)
++            # A branch with a filled delay slot comes after ".set noreorder":
++            # look past that line at the branch (rock_neo/func_8004BDC8).
++            next_instruction = self.get_next_instruction(skip=0, ignore_set=True)
+             # A store or load by name starts with lui $at, which does not read
+             # the result: no nop then (rock_neo/Swing_Camera2 ends mflo; lui; sb).
+             if starts_hilo(next_instruction):
+@@ -428,7 +479,9 @@
+             res.append(f"{move_from}\t{r_dest}")
+             res.append(".set\tat")
+ 
+-            next_instruction = self.get_next_instruction(skip=0)
++            # A branch with a filled delay slot comes after ".set noreorder":
++            # look past that line at the branch (rock_neo/func_8004BDC8).
++            next_instruction = self.get_next_instruction(skip=0, ignore_set=True)
+             # A store or load by name starts with lui $at, which does not read
+             # the result: no nop then (rock_neo/Swing_Camera2 ends mflo; lui; sb).
+             if starts_hilo(next_instruction):
+@@ -555,6 +608,13 @@
+                         )
+ 
+                     self.verbose and res.append(f"# {r_dest} in {next_instruction}")
++                elif reg_in_line(r_dest, next_instruction):
++                    # The next instruction starts with lui $at, so no nop: unless
++                    # its symbol is reached through gp. The gp pass turns this
++                    # mark back into the nop then (rock_neo/func_80038894).
++                    res.append(
++                        f"#nop # DEBUG: {r_dest} in {next_instruction} and '{next_instruction}' uses $at"
++                    )
+                 else:
+                     self.verbose and res.append(f"# not {r_dest} in {next_instruction}")
+ 
+@@ -586,6 +646,33 @@
+                         f"nop # DEBUG: is_addend (r_dest: {r_dest}) '{next_instruction}' does not use $at"
+                     )
+ 
++            elif (
++                self.other_forms
++                and not is_addend
++                and r_source
++                and not -32768 <= int(operand, 0) <= 32767
++            ):
++                # The other assembler puts the whole constant into $at first
++                # (rock_neo/func_8002DEEC: lui; ori; addu at,at,v0; lbu 0(at)).
++                value = int(operand, 0) & 0xFFFFFFFF
++                res.append(".set\tnoat")
++                res.append(f"lui\t$at,0x{value >> 16:X}")
++                res.append(f"ori\t$at,$at,0x{value & 0xFFFF:X}")
++                res.append(f"addu\t$at,$at,{r_source}")
++                res.append(f"{op}\t{r_dest},0($at)")
++                res.append(".set\tat")
++
++                if not uses_at(next_instruction) and reg_in_line(
++                    r_dest, next_instruction
++                ):
++                    label = self.get_next_instruction(
++                        skip=0, ignore_nop=True, ignore_set=True
++                    )
++                    if is_label(label):
++                        res.append(label)
++                        self.skip_instructions = 1
++                    res.append(f"nop # DEBUG: other form, {r_dest} in '{next_instruction}'")
++
+             elif not is_addend and r_source and int(operand, 0) > 32767:
+                 # e.g. lhu	$2,49344($2)
+                 #      lw	$22,528482760($2)  (scratchpad, indexed)

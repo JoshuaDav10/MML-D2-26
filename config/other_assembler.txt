@@ -1,0 +1,13 @@
+# Functions of the main program whose original object file went through another
+# assembler than the rest of the game. Two things show it in their instructions:
+#   - a small constant is written with ori (ori s1,zero,4) where the rest has addiu
+#   - a load from a constant address plus a register first puts the whole address
+#     into $at (lui, ori, addu at,at,reg, load 0(at)); the rest folds the low half
+# The assembler step (tools/maspx) writes these two forms for the functions named
+# here and for no others. One name a line.
+#
+# The three stand together at 0x8002DE5C..0x8002E7A7. The third, func_8002E3D0,
+# is not here: it is not compiler output (an unfolded constant, a value computed
+# into t8 and never read, no walking pointers), so it stays assembly.
+func_8002DE5C
+func_8002DEEC
