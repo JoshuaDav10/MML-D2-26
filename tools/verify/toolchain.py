@@ -119,6 +119,30 @@ def check_tools():
     return expected
 
 
+# The only installed tree eligible for the in-place, offline upgrade.
+OLD_MASPX = "0438f68d8ca318eb9cbfe79e9f88edaab7be469e61901d7e9ffd006ccfe38e32"
+
+
+def patch_division(folder):
+    subprocess.run(
+        ["patch", "-s", "--batch", "--fuzz=0", "-p1", "-i",
+         HERE / "patches/maspx-div.patch"],
+        cwd=folder, check=True,
+    )
+
+
+def upgrade_maspx(target, expected):
+    # Patch an isolated copy. Unknown or user-edited installations stay intact.
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        copy = Path(tmp) / "maspx"
+        shutil.copytree(target, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        patch_division(copy)
+        if installed_hash(copy) != expected or installed_hash(target) != OLD_MASPX:
+            raise ValueError("Unexpected maspx tree. Refusing upgrade.")
+        module = Path("maspsx/__init__.py")
+        (copy / module).replace(target / module)
+
+
 def install_tool(name, cache):
     repo, rev, want = TOOLS[name]
     target = ROOT / "tools" / name
@@ -126,6 +150,8 @@ def install_tool(name, cache):
     if target.is_symlink():
         raise ValueError(f"Refusing to replace symlink {target}")
     if target.exists() and any(target.iterdir()):
+        if name == "maspx" and installed_hash(target) == OLD_MASPX:
+            upgrade_maspx(target, expected)
         if installed_hash(target) != expected:
             raise ValueError(
                 f"Will not overwrite {target}. Use a fresh checkout or move local tools aside."
@@ -161,6 +187,8 @@ def install_tool(name, cache):
             cwd=folder,
             check=True,
         )
+        if name == "maspx":
+            patch_division(folder)
         if installed_hash(folder) != expected:
             raise ValueError(f"Unexpected patched tree for {name}")
         folder.rename(target)

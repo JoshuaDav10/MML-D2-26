@@ -75,7 +75,7 @@ void func_801133F0(PaletteAnim *anim) {
 }
 
 s32 func_801136E8(PaletteAnim *anim);
-void func_801134F4(SequenceWork *work);
+void func_801134F4(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_801136E8 reports the
@@ -85,10 +85,18 @@ void func_8011348C(SequenceWork *work) {
     if (work->timer > work->delay && func_801136E8(work)) {
         Close_EVE_WORK(work);
     }
-    func_801134F4(work);
+    func_801134F4((PaletteAnim *)work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801134F4);
+extern PaletteTarget D_8011C758[];
+
+void func_801134F4(PaletteAnim *anim) {
+    s32 first = D_8011C758[anim->kind].first;
+    u16 blend = D_8011C758[anim->kind].blend;
+    s32 count = D_8011C758[anim->kind].count;
+
+    writePalette(anim, first, blend, count);
+}
 
 extern u16 D_800AD168[];
 

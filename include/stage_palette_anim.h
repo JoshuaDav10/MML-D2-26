@@ -21,4 +21,39 @@ typedef struct {
     PaletteStep *steps, *step;
 } PaletteAnim;
 
+/* Palette range an animation writes to, and whether it blends between steps. */
+typedef struct {
+    u16 first, count, blend;
+} PaletteTarget;
+
+extern u16 D_800AD168[];
+void func_800176DC(void *, void *, u32);
+
+/* Write the current colors of a palette animation, either blended between two
+ * steps or copied when a step starts. */
+static inline void writePalette(PaletteAnim *anim, s32 first, u16 blend, s32 count) {
+    s32 i;
+    s32 unused[4]; /* Never used, but the original stack frame has room for it. */
+
+    if (blend) {
+        for (i = 0; i < count; i++) {
+            s32 from = anim->from[i];
+            s32 to = anim->to[i];
+            s32 red = from & 0x1F;
+            s32 green = (from & 0x3E0) >> 5;
+            s32 blue = (from & 0x7C00) >> 10;
+            s32 redStep = ((to & 0x1F) - red) * anim->timer / anim->duration;
+            s32 greenStep = (((to & 0x3E0) >> 5) - green) * anim->timer / anim->duration;
+            s32 blueStep = (((to & 0x7C00) >> 10) - blue) * anim->timer / anim->duration;
+
+            red += redStep;
+            green += greenStep;
+            blue += blueStep;
+            D_800AD168[first + i] = red | (green << 5 | 0x8000) | (blue << 10);
+        }
+    } else if (anim->timer == 0) {
+        func_800176DC(anim->from, &D_800AD168[first], count / 16);
+    }
+}
+
 #endif

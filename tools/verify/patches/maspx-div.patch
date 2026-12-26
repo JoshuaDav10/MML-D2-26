@@ -1,0 +1,26 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -318,5 +318,10 @@
+                         res.append("nop")
+                         res.append("nop")
+-                        res.append(inst)
++                        # Keep the hazard padding, but let process_line expand
++                        # the signed divide with the normal zero/overflow checks.
++                        if self.expand_div and inst.startswith("div\t"):
++                            skip -= 1
++                        else:
++                            res.append(inst)
+                         break
+                     if not inst.startswith("#"):
+@@ -347,5 +352,10 @@
+                             )
+                     elif inst == next_next_instruction:
+-                        res.append(inst)
++                        # Keep the hazard padding, but let process_line expand
++                        # the signed divide with the normal zero/overflow checks.
++                        if self.expand_div and inst.startswith("div\t"):
++                            skip -= 1
++                        else:
++                            res.append(inst)
+                         break
+                     elif not inst.startswith("#"):
