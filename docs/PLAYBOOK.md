@@ -90,6 +90,27 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    section of `notes/LESSONS.md`, the round's figures to "What is measured so
    far" below, and anything the tool should have stopped to the tool, with a
    test. A lesson that lives only in a chat or in `.mml/` is lost.
+13. **When the last functions will not match, look at the tools.** A draft
+   that is one nop longer or shorter and equal everywhere else, `ori` where
+   the draft has `addiu`, or a crash of the compiler is not a source puzzle.
+   Line the draft up by instruction, get a backtrace (`gdb -batch -ex run -ex
+   bt --args bin/cc1-27 ...`), fix the tool with a test, and prove the fix
+   with a private full build before it is committed. Ten parked drafts in
+   rounds five and six were exact unchanged once the assembler step, one
+   stage's symbol list and the compiler were fixed.
+14. **Run `./mml verify --staged` after any change to a shared header,** also
+   when the change only makes one definition compile. A corrected return
+   type in `include/rock_neo.h` changed a matched function in another file.
+15. **A function boundary is not the lead's to move.** `./mml verify` refuses
+   a changed address set, and a boundary change needs the owner's review
+   (docs/MANUAL.md). Prepare it instead: changed symbol files and C in a
+   private build of the verified commit, saved under `.mml/`, with the rows
+   that would change written out. Ask once, with that list.
+16. **After a merge, fill the twin locations.** A function matched in one
+   stage is still assembly in every other stage that holds the same bytes
+   until its C is copied there (`.mml/split5-lists/twinfill.py`: 548 placed
+   in one run). The verified figure counts distinct functions and does not
+   show these.
 
 ## One round, step by step
 
@@ -657,6 +678,80 @@ Still open in the tools:
 - `./mml twins` cannot map the copies of a function with geometry
   instructions.
 
+### Fifth split round, 2026-12-26
+
+Batch `split5`, from `7799636` to `7d3ec15`. The rest of the main program,
+dealt to the strong model in 22 lists by kind: jump tables (w), geometry
+(g), many paths (h), and a second pass on functions parked the day before
+(q). The round was stopped once at the usage limit and picked up from the
+batch.
+
+| Who | Given | Exact | Tokens |
+| --- | --- | --- | --- |
+| 13 strong workers (Opus 5.6) that finished and reported | 126 | 102 | 3,812,738 |
+| 9 strong workers stopped at the usage limit, and the lead | | 92 | not known |
+| Twin fill by script after the merge (stage locations tried) | 861 | 548 | none |
+
+**Verified gain: 194 distinct functions, 156,828 bytes** (193 in the main
+program, 1 in a stage), and 549 more stage locations. The total went from
+91.40% to 98.46% of the bytes. The main program went from 46.45% to 90.55%.
+The 13 reporting workers reported no failed submit. 24 of their 126 were
+not matched, 18 of them parked with a note.
+
+What the round says:
+
+- **Stopping at the usage limit lost nothing that was recorded.** The batch
+  keeps every exact submit. Write the hand-over note before stopping the
+  workers, then stop them: the nine stopped lists and the lead account for
+  92 of the 194.
+- **Lists by kind work for the strong model too.** Geometry: 20 of 22 at
+  about 46,600 tokens a function. Many paths: 55 of 59. Jump tables: 19 of
+  21.
+- **A second pass pays only while the reason is a source puzzle.** q1 was 8
+  of 18, and none of its 10 misses was one: 8 routines written in assembly, 1
+  compiler crash, 1 function from another assembler. The one jump-table miss
+  (func_8004BDC8, 9,532 bytes) was the assembler step.
+- **Four small tool faults cost every worker a little** and were fixed after
+  the round (`39fef62`): a brief that named a callee `__gnu_compiled_c`, a
+  look-alike copy that kept the leader's type names, `brief` saying "found 0"
+  for a function already recorded, and the lined-up view listing call targets
+  as different when lengths differ.
+
+### Sixth split round and the close-out, 2026-12-26
+
+Batches `split6` to `split8`, from `39fef62` to `c4f6831`. One function to a
+worker where it was long, two or three where short. Then the lead took the
+parked ones.
+
+| Who | Given | Exact | Bytes | Tokens | Tokens per byte |
+| --- | --- | --- | --- | --- | --- |
+| 10 strong workers (Opus 5.6) | 22 | 18 | 14,868 | 1,642,885 | 110.5 |
+| Lead: header fix for Sce_flag_on | 1 | 1 | 580 | | |
+| Lead: assembler step, drafts unchanged | 8 | 8 | 15,892 | | |
+| Lead: one missing stage symbol, draft unchanged | 1 | 1 | 80 | | |
+| Lead: compiler crash, draft unchanged | 1 | 1 | 432 | | |
+
+**Verified gain: 29 distinct functions, 31,852 bytes.** The total went from
+98.46% to 99.90% of the bytes: 8,162 of 8,186 functions. The main program is
+at 99.54% (1,105 of 1,122), distinct stage code at 99.96% (7,057 of 7,064).
+
+What the round says:
+
+- **The last functions cost two to five times the round-four rates a byte**
+  in worker tokens (110 against 23 to 50), and still matched: 18 of 22.
+- **Half of the round's bytes came from tool fixes, not from drafts.** Ten
+  drafts that workers had finished and parked were exact unchanged after
+  three fixes (16,404 bytes). The time to look at the tools is when the
+  parked notes start to say "one nop" (checklist line 13).
+- **A parked note is worth more when it says what differs.** "One extra nop
+  after the last divide, before the stores" led to the rule in one step.
+  "Right length, registers differ" did not.
+- **24 functions are left and none waits for a draft:** 7 stage rows with a
+  wrong boundary, 16 routines written in assembly in the original, and one
+  function tuned by hand or written with register variables the rules
+  forbid. notes/LESSONS.md, "What is left", has each one. All three kinds
+  are questions about the fixed function list, and the owner decides them.
+
 ## Known limits
 
 - Machine-translated functions are byte-exact but unread. They carry the line
@@ -669,6 +764,19 @@ Still open in the tools:
 - A copy is made by swapping symbol names and changed numbers. When a look-alike
   uses a named struct field at a different offset, the copy fails and `submit`
   lists it. Write a second draft for one of the listed ones and it is copied on.
+- The function list the percentage is measured against is fixed
+  (`tools/verify/baseline/july.csv.gz`, 11,675 rows). A wrong boundary in it
+  cannot be corrected by a round: `./mml verify` refuses a changed address
+  set. Seven stage rows are wrong in this way, and five blocks of stage code
+  are filed as data and not in the list at all (notes/LESSONS.md, "Function
+  boundaries" and "What is left").
+- The verified stage figure counts distinct functions. 313 stage locations
+  whose bytes are matched elsewhere are still assembly, because the copied C
+  clashes with a declaration in that stage's file.
+- `bin/cc1-27` carries one 13-byte fix for a crash of its 64-bit build
+  (`tools/verify/toolchain.py`). Other calls without a declaration may still
+  cut a pointer: a segfault of the compiler is to be reported, not written
+  around.
 
 ## Two workers on one verified checkout
 

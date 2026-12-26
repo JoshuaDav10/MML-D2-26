@@ -124,6 +124,16 @@ Leave stage layout work to the lead. Never move or delete a `RODATA_FILE` or
    - Ask the compiler a narrow question with `./mml lab FILE.c`. It compiles a
      small C file that stands on its own and prints the assembly in
      milliseconds. It records nothing and does not count as a draft.
+     For the main program add `--engine`. The file needs its own typedefs
+     (`s32`, `u8` and so on) and its own `#define NULL 0`. The output is the
+     compiler's, before the assembler: it has no load-delay nops and does not
+     show which branch slots were filled. `--passes DIR` keeps the compiler's
+     record of every pass and empties DIR first, so give it a folder of its
+     own.
+   - If the compiler itself dies (`lab` prints nothing, `submit --dry` says
+     "died with <Sig"), stop and defer the function with the draft and that
+     note. It is a fault of the tool. Do not change the source to get past
+     it.
 
    A bounded sweep is different from scripted variants and is allowed with
    `./mml try`, never with `submit`: one template, three or four named choices
@@ -222,7 +232,8 @@ trial. Three more things that cost drafts in the third split round:
     `submit` refuses a different one. A wrong one would block that function
     for whoever writes it.
 - **The brief does not tell you that a function is already recorded.** Before
-  you start a function, look for it in `.mml/batches/NAME/results.csv`.
+  you start a function, look for it in `.mml/batches/NAME/results.csv`. The file
+  is not there until the batch has its first record.
 - **A switch is written in full.** Every case in listing order, identical
   bodies written out each time, empty `case N: break;` for table entries that
   do nothing. The compiler shares only the last statement or two between
@@ -280,7 +291,10 @@ come up most:
 - Colour words built with OR: the grouping decides the order. Try
   `K | (hi << 16) | (mid << 8) | lo` and its regroupings first.
 
-For a function with a jump table, `brief` prints the table: entry 0 is case 0.
+For a function with a jump table, `brief` prints the table: entry 0 is case 0,
+unless the listing adds a constant before the bounds test. Then the lowest
+case is minus that constant (`addiu v0,v0,1` before `sltiu`: entry 0 is
+case -1).
 
 - Write a plain `switch`. The compiler makes the table and `submit` checks
   where it lands. Do not write the table yourself.

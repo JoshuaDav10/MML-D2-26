@@ -3480,3 +3480,406 @@ became exact in dry tests. The tests are in `tools/verify/test_division.py`.
   rules: rock_neo/func_80066764, func_80067884 and func_80067D10 (m7). The
   lead read them after the merge. They are ordinary C. func_80067D10 keeps an
   unused `s32 unused[2];` for the frame size.
+
+## 2026-12-26 — FIFTH AND SIXTH SPLIT ROUNDS: THE REST OF THE MAIN PROGRAM, THREE TOOL FAULTS THAT LOOKED LIKE SOURCE PUZZLES, AND WHAT IS LEFT
+
+Batches `split5` to `split8`, verified at `c4f6831`. 223 distinct functions
+and 188,680 bytes since the fourth round, all but two of them in the main
+program (rock_neo). The figures are in docs/PLAYBOOK.md ("Fifth split round",
+"Sixth split round and the close-out"). 23 workers reported: g1 to g4 on
+functions with geometry instructions, h1 to h7, w2, w3, w5 and q1 in round
+five, r1 to r10 in round six. Read this section together with the look-up
+tables of the second, third and fourth rounds above: it adds lines, it does
+not replace them. Each line names the function it was proved exact on and the
+worker's tag. "(lab only)" marks a line seen in `./mml lab` and not in an
+exact result. "The assembler step", "The compiler itself", "Function
+boundaries" and "What is left" come from the lead.
+
+**Start here.**
+- **When the last functions will not match, suspect the tools before the
+  source.** Nine finished drafts were parked on a nop, on `ori` against
+  `addiu`, or on a compiler crash. None of them needed another line of C:
+  three rules of the assembler step were wrong, two functions had gone
+  through another assembler in the original, and the 64-bit build of the
+  compiler had a pointer cut to 32 bits. See the three lead sections below.
+- **A callee's declared return type is part of every caller.** Declaring
+  `Sce_flag_on` as `void` in the shared header, to make its own definition
+  compile, changed a matched function in another file (func_80057A24:
+  `lw v1; sw v1` became `lw v0; nop; sw v0`). The fix was to take the
+  declaration out of the header and declare it `void` only in scene.c, so
+  every other file sees no prototype, as before. Run `./mml verify --staged`
+  after any change to a header.
+- **One odd register is usually one variable reused for two meanings.** The
+  fourth round said it; these rounds proved it on a dozen more functions. See
+  "Which register a value is in".
+- **Which register a saved value gets follows a number you can read.**
+  Priority is floor(log2(uses)) * uses / length of life. `./mml lab --passes
+  DIR` writes it: the numbers are in `lab.i.lreg`, the order of allotment in
+  `lab.i.greg` under "regs to allocate". Uses inside a loop count more
+  (h3, h5, r3). Products of a multiply are allotted in the global pass even
+  when they live in one block (r4).
+- **A `u8` parameter is two registers.** `void f(u8 *actor, u8 side)` keeps
+  the raw argument in one saved register and the byte in another
+  (`addu s2,s1,zero`). `side & 2` reads the first and `side & 1` after a join
+  reads the second. No extra variable is needed (ST14/func_8010D984, lab
+  only; see "Function boundaries").
+
+### The assembler step
+
+Four more rules, found by lining up parked drafts by instruction. They are in
+`tools/verify/patches/maspx-other.patch` and `maspx-root.patch`, with tests in
+`tools/verify/test_division.py`. Eight parked drafts became exact unchanged
+(15,892 bytes): func_8004BDC8, func_80038894, func_80054E54, func_8002DEEC,
+func_800679B8, func_80067B7C, func_8005BFC0, func_8002DE5C.
+
+- **A load by name followed by a store of the same register to a gp symbol
+  needs its nop.** The step saw that the store "uses $at" and dropped the nop,
+  but `tools/gprel.py` later turns the store into a gp form that does not use
+  `$at`. The step now leaves a mark and gprel puts the nop back
+  (func_80038894, func_80054E54, func_8004BDC8).
+- **A divide followed by a branch with a filled delay slot needs its nop.**
+  The step looked at the next line, found `.set noreorder`, and decided no
+  instruction followed (func_8004BDC8; w3 found the line).
+- **A 32-bit constant between `mfhi`/`mflo` and the next multiply is two
+  instructions already.** `li` of a value that needs `lui` and `ori` fills
+  both places, so no nop is added. A 16-bit `li` is one instruction and gets
+  one nop (func_800679B8, func_80067B7C, func_8005BFC0; r6 and r10 found it).
+- **Two functions went through another assembler.** func_8002DE5C and
+  func_8002DEEC have `ori reg,zero,N` where every other function has
+  `addiu reg,zero,N`, and for a load at a constant address plus a register
+  they put the whole address into `$at` (`lui; ori; addu at,at,reg; lw 0(at)`)
+  where the rest folds the low half into the load. No source form gives
+  either. They are named in `config/other_assembler.txt`, and the step writes
+  those two forms for them and for no other function. This answers the open
+  point of the fourth round ("`ori reg,zero,N` for two loop counts").
+- **Tell a nop puzzle from a source puzzle by lining up, not by length.** The
+  old stop rule said "right length". A draft that is one nop longer or shorter
+  and equal everywhere else is the same case (w3, r6, r10). The worker brief
+  says so now.
+
+### The compiler itself
+
+- **`bin/cc1-27` crashed where the delayed-branch pass moves an add of a
+  constant from the top of a loop into the branch slot** and must put the
+  opposite add on the way out. It is GCC 2.7.2 built for a 64-bit host:
+  reorg.c calls `negate_rtx` with no declaration in sight, so the returned
+  pointer was cut to 32 bits. A backtrace under gdb named the line in one
+  step. The fix is 13 bytes in the binary, recorded in
+  `tools/verify/toolchain.py` and checked by `tools/verify/test_compiler.py`.
+  A full build with the fixed compiler changed nothing that was matched, and
+  func_80028DE0 (432 bytes) was exact with the draft q1 had parked untested.
+- **A compiler crash is a tool fault. Report it with the draft; do not write
+  around it.** Before the fix, `./mml lab` printed nothing on a crash and
+  `submit --dry` cut the message to "died with <Sig". Two workers changed
+  their source form to get past a crash (m2 in round four, q1), and q1 marked
+  four neighbours "probably hand-written" partly because the forms that would
+  have settled it crashed.
+- **The other two calls of `negate_rtx` in the binary keep the whole
+  pointer.** Other functions called without a declaration may still be cut.
+  The sign is the same: a segfault with a 32-bit-looking address in the
+  backtrace.
+
+### Function boundaries
+
+- **A call left over from another stage's layout can split a function in the
+  map.** ST13 and ST14 each call 0x8010D9F8 sixteen times. In those two
+  stages that address is the middle of another function, so the splitter
+  started a function there. ST03 and ST03B have a boundary 4 bytes early: the
+  nop in the `jr ra` slot of func_8010D3E4 was given to the next function.
+  ST18/func_80100B60 is the last five instructions of a routine whose start
+  lies in a block filed as data.
+- **The fixed function list does not let a boundary move.** `./mml verify`
+  fails with "address set changed, reconcile boundaries first", and
+  docs/MANUAL.md says a boundary change needs a reviewed map update. That is
+  the owner's decision, so nothing was changed. The corrected symbol files,
+  the C and the notes are in `.mml/bounds-prepared/`.
+- **Test a boundary change in a private build first.** Copy the changed
+  symbol files and C over a private tree of the verified commit and build
+  that. With `func = 0xADDR; // type:func size:0xN` for the real function and
+  `other = 0xADDR; // ignore:true` for the false start, ST13/func_8010D928
+  (268 bytes), ST03 and ST03B func_8010D3E4 (32) and func_8010D404 (188)
+  build byte-identical from C. The false-start name stays in the stage's
+  symbol list, because the stage build hands every line of it to the linker
+  and the sixteen calls still need the address.
+- **ST14/func_8010D984 (172 bytes) is one instruction placement off.** With
+  `(u8 *actor, u8 side)` every register agrees. The original copies the byte
+  after the first call (`beqz v1` slot) and the draft before it (`jal` slot).
+  The scheduler keeps source order when all costs are 1, so the copy was
+  after the call in the original source, yet it sits in a saved register as if
+  it were live across a call. Not solved. The forms tried are in
+  `.mml/bounds-prepared/drafts/st14-forms/` (`d984_y1.c` is the closest).
+
+### The main program
+
+- **To keep the address of a small global in a register, the compiler must
+  not think it cheap.** Declare a string at its real size
+  (`extern char D_800979A4[8]`) and assign it to a local at two places in the
+  loop (func_8001246C, h6; the second assignment leaves no code and may not
+  be original).
+- **`lui` where a scalar gives gp:** `extern s32 Moji_flag[];` with `[0]`
+  (func_80063C30, h5); a constant address, `*(u32 *)0x80098A58`, where a
+  header declares the name small (func_800158F0, w5; Sub_screen_rb_parts_calc,
+  r8); or a struct one word below, declared in the body, `D_80098A54.flag`
+  (func_8005ECE0, r6).
+- **`sw sym; la s1,sym; addiu a1,s1,-4`:** an 8-byte struct `{s32 x, y;}`,
+  `&D.y` taken after the store, `&D` passed (func_80052674, h5).
+- **A global struct whose field is read with `lui; lw sym+off` at every use,
+  also across calls:** a block-local pointer to the struct. **The field's
+  address held in a register:** `Global.field` (func_8005F3D0, func_8005F608,
+  r7).
+- cd.c reaches small plain scalars with `lui`. `tools/gprel.py` picks gp only
+  for symbols the original listing reaches through gp (w5).
+
+### Geometry instructions
+
+- **More macros that match:** gte_ldsz3 (mtc2 $17 to $19), gte_ldsz4 ($16 to
+  $19), gte_stszotz (`mfc2 $12,$19; nop; sra 2; sw`), gte_stsxy3_gt3 with
+  offsets 8, 20, 32. gte_lddp is given the address 0x1F8000EC (g2, g3;
+  func_8002831C, g1).
+- **In a mesh loop `count--` goes after gte_nclip,** or after gte_rtpt when
+  the nclip is conditional, and before gte_stopz (g2).
+- **A constant stays in the loop when the loop is longer.** Vertex numbers
+  written as `(c & 0xFF0000) >> 16` and `(c & 0xFF000000) >> 24`
+  (func_80027D94, g1), or a `u8 kind = code >> 5` local (func_8002D50C, g4).
+- **`order + near - depth - 1`, not `&order[near - depth - 1]`.** Grey as
+  `color = (shade << 8) | 0x24000000;` then `(shade | color) | (shade << 16)`
+  (func_80027F78, g1). `0x2E000000 | (s << 16) | (s << 8) | s` in that order
+  (func_8002CBDC, g3).
+
+### Calls and declarations
+
+- **A callee declared `void` elsewhere whose result is used:** call it
+  through an `s32` cast (func_8005EC34 and func_8004B414 as callees;
+  func_80015FE8, w5; h7).
+- **Again: the declared return type changes the caller.** See "Start here".
+  When the header's type is wrong for the definition, remove the header line
+  and declare the function in its own file (Sce_flag_on, lead).
+- **A draft must agree with a later declaration in the same file.** Two
+  boundary drafts failed "conflicting types" on a declaration further down
+  (`void func(void *);`, `M2C_UNK func(s32, s32);`). Keep the file's
+  signature and copy the argument into a typed local on the first line.
+
+### Which register a value is in
+
+- **`subu v0,v1,v0` against `subu v0,v0,v1`, with the `mflo` registers
+  shifted:** the result variable is assigned twice further down. Reuse the
+  difference locals (func_800441CC, r4).
+- **Add uses that leave no code.** A `while` with `part++; continue;`
+  repeated on the early path in place of a `for` (func_80048EA4,
+  func_800497CC, func_8004AF28, h3). The same store written in both arms
+  (func_80052B04, h5). A discarded call result kept in the inner counter
+  (func_8003AD14, r3).
+- **Fewer uses of a counter:** `i = 0; if (n > 0) do { } while (...)` in
+  place of `for` (func_8002FA38, h1; it may then need an unused local for the
+  frame, and is probably not original).
+- **One variable for several jobs:** one `used`/`actor`/`i` for four loops
+  (func_80052528, h5), one `ptr` plus the parameter with swapped roles
+  (func_80064CB8, h5), one variable for the sector pointer and the copy
+  destination (func_8001BB4C, w5), one `face` for the triangle list and then
+  the quad list (func_8002B644, g3), one `digit` for all five table indexes
+  (func_8005BFC0, r6).
+- **Separate variables where the listing has separate registers:** a pointer
+  per pair of blocks (Obj_work_flag_change, h1), the object pointer declared
+  inside each block with one counter for the function (func_8002F420, h1).
+- **`andi; move`:** shift the packed argument in place, `packed >>= 24;`,
+  between `count1 = packed & 0xFF` and `count = count1` (func_80046B34, h3).
+- **A copy that must not merge:** `kind &= 0xFF; shape = kind;` with an `s32`
+  parameter and a narrow copy (func_8004A060, w2).
+- **`*out++ = X; out++;`, not `*out = X; out += 2;`** (func_800329D4, r2).
+  `u32` against `u8` locals changes order: a register set once and not `u8`
+  is moved down to its use (func_8002D320, q1).
+- **A mask loses `v0` when it also lives in another block:** reuse one `bits`
+  variable (func_8001AEF0, r1). To keep one constant in `v1`, split its
+  stores around the stores of other constants (func_80019DE0, r1).
+- **`move v0,v1`:** `s32 selected` with `x4[0] = selected; if ((x4[1] =
+  selected) != 0) x4[1] = selected + 1;` (func_80060618, r8). An `s32` local
+  for a part or weapon number, not `u8`, removes an `andi`
+  (Sub_screen_rb_parts_calc, func_80060618, r8).
+
+### Through which pointer or address a field is reached
+
+- **A field at a non-zero offset of a struct at a fixed address folds into
+  the access. Offset 0 can be held in a register** (func_80049470, h3;
+  func_80052B04, h5). `u16 *root = (u16 *)0x1F800120; root[0..2]` gives
+  `0(reg)` for the first and direct addresses for the rest (func_800329D4,
+  r2).
+- **`(*(T **)0x1F800070)++`, or `quad = (*(Quad **)0x1F800070)++;`,** gives
+  the extra copy of the pointer (func_80053B40, h6; func_800272D0, q1).
+- **No walking pointer:** write `[k + j]` at every use and keep no index
+  local (func_8003AD14, r3). `s16 table[]` read as `[(i + 1) * 4]` is not
+  reduced to a walking pointer, `i * 4 + 4` is (func_800272D0, q1).
+  `joint = (Joint *)(arg + (i * 4 + 0xF8))` inside the loop, with
+  `scales[i + 1].x` (func_80033598, h1).
+- **`addu at,at,idx; sb lo(sym+1)`:** an array of structs, `D[i].id`
+  (func_8002E7A8, h1).
+- **An object reached through base+0x58:** `player = &Player_work2; if
+  (index == 0) player--;` (func_8002EA50, h1).
+- **`((Scratch *)0x1F800100)->light[n]` keeps the header loads below the
+  scratchpad stores** (func_80025874, h1).
+
+### Tables and globals
+
+- **A rectangle as an array with no size,** `x` set through a pointer, the
+  other fields as their own symbols, the neighbours as one-member structs or
+  a union (func_8001BB4C, w5).
+- **A one-member struct `{s8 count;}` for a step counter** fixes register and
+  order (func_800194C4, q1).
+- **A global's address is moved out of a loop unless it is held in a user
+  variable that is set in conditional code and used in more than one block**
+  (func_8002EA50, h1).
+- **`la s3` and `la s0` read at -2 and 0:** two walking pointers, one at
+  `D_80098AFC - 4` (func_8001AEF0, r1). An 8-byte table: counter `i` with
+  `offset = i * 8` inside the loop (func_80019DE0, r1).
+
+### Order of loads and stores
+
+- **A load-delay nop where the draft has an unrelated store:** write that
+  store last in the source (func_80030EE8, lead).
+- **A value that lives across calls can be scheduled above an earlier call.**
+  Assign it after the call (func_800325D4, h1). `page = 0;` just before a
+  call puts it in the call's delay slot (func_8001246C, h6).
+- **The scheduler keeps source order unless an instruction with a cost above
+  1 is involved** (a load, a multiply, a divide). So where two plain
+  instructions stand in the listing is where they stood in the source (lead,
+  from sched.c: priority, then dependence on the instruction just placed,
+  then original order).
+- **Read through a plain pointer, not a struct field, to keep a load below
+  stores to constant addresses:** the compiler takes the struct access as
+  independent and moves it (func_800329D4, r2). The reverse,
+  `*(u32 *)packet` in place of the field (func_8002D50C, g4).
+- **`diff - pitch > speed`, not `speed < diff - pitch`** (func_8003EEC0, h7).
+  `y + (t >> 4) - (t + 0xF0)` for `addiu a1,-240; subu` (func_8001BB4C, w5).
+  `ammo = x - 1;` in its own local (func_8005CCF4, r6).
+- **`do { room = reach * span; } while (0);` keeps an `mflo` from sinking,**
+  and a variable set once is scheduled differently from one set in many
+  places (func_8004BDC8, w3).
+
+### Branches, switches and shared code
+
+- **Table entry 0 is not always case 0.** A constant added before the bounds
+  test means the lowest case is minus that constant, here case -1
+  (func_80067174, w5). The worker brief said "entry 0 is case 0" and is
+  corrected.
+- **Short arms merge only if the label before the shared call already
+  existed** (from jump.c). To keep arms apart, write the following call in
+  every arm, in an inner if/else too (func_80047354, w2).
+- **Constants loaded ahead of the block that uses them were set in an earlier
+  block.** Set them in both equal arms of an `if` (func_8005CCF4, r6;
+  probably not original).
+- **A store written in each of three if/else arms keeps an address in a
+  register** (func_8002B2C8, g3). `visible |= 3` in every arm (func_8003C88C,
+  h7).
+- **`if (w == 8) level = X; else level = 0;`, not a preset and an `if`**
+  (func_80034EB8, g4). `if (a && b) return 1; return 0;`, not
+  `return a && b;` (func_8004BDC8, w3). One result set per arm, not two
+  returns (func_8004E490, func_8004E750, h3). `if (test) n = 3; else n = 2;`
+  moves a later `li a0` earlier (Sub_screen_rb_parts_calc, r8).
+- **`c ? A : B` gives `beq` with B in the slot. `!c ? B : A` gives `bne` with
+  A in the slot** (ST14/func_8010D984, lab only).
+- **`if (k == 1 || k == 2)` gives `addiu -1; sltiu 2`** where a switch does
+  not (func_8003AD14, r3). A `switch` with case 0x1C00 first for
+  `beq 0x1800; bne 0x1C00` (func_8001246C, h6). A `u32` switch value gives
+  `sltiu` in the compare tree (func_8006430C, r9).
+- **Absolute value as `(x) < 0 ? -(x) : (x)` makes the join forget loaded
+  values, so they are loaded again** (func_8004EF90, r5).
+  `__builtin_abs(x) > K` and `(z < 0 ? -z : z) > K` differ in shape
+  (func_80049C54, h3).
+
+### Loops
+
+- **A listing that counts down may be an upward `for`.** The sign is the end
+  value left in the counter's register (func_80063334, h6).
+- **`i = 0;` as its own statement before the pointer load,** and one variable
+  per use (`to`, `from`) for a second loop (func_8002D0D0, h1).
+
+### Arithmetic and widths
+
+- **`(u16)(a * 2 - b)`, not `& 0xFFFF`,** for `lhu`/`lh` (func_80029C18, g2).
+  A whole table read written twice inline, no local (func_8002A160, g2).
+- **`x & 0x80000000` keeps the constant in a register, `(s32)x < 0` does
+  not** (func_80053B40, h6).
+- **`lbu; sb` of the same field: `bright += 0`** (func_80055CFC, h6).
+  `*(s16 *)&pl->x116` for `ori v0,zero,0xfc00` (func_8003CD4C, w5).
+- **`lw; sll 8; sra 16` beside an `lb` of the same word:** bit fields of 8,
+  16 and 8 bits (func_8002EA50, h1).
+- **`&table[buf][length - 1]` with `s32 length = 0x1000;`, not `[0xFFF]`**
+  (func_800137D4, q1).
+- **Read a halfword once into an `s32 word`, then `& 0xFF` and `>> 8`.**
+  Sign-extend into an `s32` local before calls and shift after. Store a tag
+  plainly and then the whole tag with an explicit mask: a bit field gives one
+  store or a read back (func_8006430C, r9).
+
+### Frame size
+
+- **A pointer-difference range test,
+  `(u32)order - *(u32 *)0x1F80003C < 0x2000`, leaves 8 frame bytes for each
+  test** (func_800289A0, g1).
+- **Block-scoped pointers add frame bytes:** a `T *t = &D[i]` in each store
+  block gave the 24 bytes (func_80017B24, q1).
+- **8 bytes each:** an unsigned `for` counter (g1), an `s16` local loaded
+  from memory, which also shows as `lh; move` (func_8004BDC8, w3),
+  `s8 step; step++` (func_80063C30, h5), testing or masking an `s8` field
+  itself (func_80042B58, w2).
+- **A merge of bits across two words,
+  `((*in & 0xFF000000) >> 24) | ((in[1] & 0xF) << 8)`, gives a large frame
+  with no dummy local** (func_800329D4, r2).
+- With arrays and scalars whose address is taken, the scalars come after the
+  arrays (g4).
+
+### Source that leaves no instructions
+
+New uses only. `do { } while (0)` for the order of saved registers
+(func_8004920C, h3; func_80052674, func_80052B04, h5; func_80060618, r8). An
+unused local (func_80051F08, r5; func_8002831C, func_80028F90, g1). Every one
+of these is exact and possibly not what the original said. They are the first
+things to look at again in a readability pass.
+
+### Twin locations
+
+- **A function matched in one stage is not yet matched in every stage that
+  holds the same bytes.** After the round-five merge, 866 stage locations in
+  65 distinct functions were still assembly although byte-identical C existed
+  elsewhere. `.mml/split5-lists/twinfill.py` copied the C through the normal
+  submit path: 548 exact, 313 not placed. The 313 fail on declarations
+  ("conflicting types", "too few arguments to function `func_80031824'"),
+  not on the code. The verified figure counts distinct functions, so these
+  do not change it. They are ordinary work for the cheap model.
+
+### What is left
+
+24 functions, 2,292 bytes. None of them waits for a C draft.
+
+- **Seven stage rows with a wrong boundary** (680 bytes): ST14 func_8010D984
+  and func_8010D9F8, ST13 func_8010D928 and func_8010D9F8, ST03 (and its copy
+  ST03B) func_8010D3E4 and func_8010D400, ST18 func_80100B60. See "Function
+  boundaries".
+- **Sixteen routines written in assembly in the original** (628 bytes),
+  0x800175D8 to 0x8001786B in the main program, one source file by the look
+  of it. They save and replace `sp` (func_800175D8, func_800175FC,
+  func_80017618, func_80017668), copy memory with loops that branch to their
+  own entry and change the argument registers in place (func_800176A4,
+  func_800176DC, func_80017734), use registers in an order this compiler
+  never picks in a leaf (func_8001782C, func_800177F8) or leave a nop in a
+  slot the compiler always fills (func_80017820, func_800177CC,
+  func_800177E0). func_80017860 is `break 1,6; jr ra`. func_800175F8,
+  func_80017614 and func_80017680 are lone nops between them. Tried again
+  with the fixed compiler: `do { *p = 0; } while (p++ != end);` gives the
+  loop of func_800177CC plus one copy (`move v0,a0`) and the operands of the
+  `bne` the other way round, and `for (;;)` with a `break` tests before the
+  first store. No C form was found for any of the sixteen.
+- **func_8002E3D0** (984 bytes), between the two other-assembler functions.
+  g4's evidence: `t7 + 0x200` is not folded to a constant, no loop has a
+  walking pointer, and `t8 = clut << 16` is set and never read, which this
+  compiler deletes for every ordinary variable. Either the function was
+  tuned by hand in the compiler's output, or its file had register variables
+  at file scope (`register ... asm("$15")`), which the project rule against
+  pinning forbids. A lab version with such variables gives most of the
+  registers and is not exact (`.mml/split5-reports/g4.md`). The owner
+  decides.
+- **Not in the count at all:** stage code filed as data. ST18 block 0x800
+  (2,912 bytes), ST1B 0xa1c (1,420), ST0C, ST0CB and ST0CC 0x92c (2,692
+  each). Adding it is also a change to the fixed list.
+- **Carried over:** the type of `Moji_flag`; one shared header for the
+  geometry macros; D_80098AC4 is declared two ways (func_80052674,
+  func_80051F08) because `tools/gprel.py` turns `D_80098AC0+4` into a gp
+  form (h5, r5).
