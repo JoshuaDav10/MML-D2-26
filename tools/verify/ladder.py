@@ -186,10 +186,7 @@ class World:
         every name the split wrote for it: each one is a label there or is
         given an address in the stage's list of outside symbols.
         """
-        names = {}
-        linked = self.cache / "build/generated.rock_neo.syms.txt"
-        for name, value in re.findall(r"(?m)^([A-Za-z_]\w*) = 0x([0-9a-fA-F]+);", linked.read_text()):
-            names.setdefault(int(value, 16), name)
+        names = linked_names((self.cache / "build/generated.rock_neo.syms.txt").read_text())
         if row["realm"] == "stage":
             folder = self.cache / "asm" / Path(row["source"]).parent.relative_to("src")
             found = set()
@@ -215,6 +212,19 @@ class World:
         for t in self.families[task["Leader"]]:
             out += t["Locations"].split()
         return [x for x in out if x != label]
+
+
+def linked_names(text):
+    """address -> name from the list of linked symbols.
+
+    The compiler marks the start of every object file with a name of its own.
+    A function that happens to be first in its file is not called by that.
+    """
+    names = {}
+    for name, value in re.findall(r"(?m)^([A-Za-z_]\w*) = 0x([0-9a-fA-F]+);", text):
+        if not name.startswith("__gnu_compiled"):
+            names.setdefault(int(value, 16), name)
+    return names
 
 
 def who():
@@ -498,6 +508,21 @@ def renumber(draft, numbers):
     return LITERAL.sub(swap, draft)
 
 
+def own_names(text, source_label, target_label):
+    """Names that carry the leader's address get the copy's address.
+
+    A draft names its own types after its function (Actor_80101234). In the
+    leader's own file those names are taken already, or they are defined
+    inside the leader's body where the copy cannot see them.
+    """
+    a = re.fullmatch(r"func_([0-9A-F]{8})", source_label.split("/")[1])
+    b = re.fullmatch(r"func_([0-9A-F]{8})", target_label.split("/")[1])
+    if not (a and b):
+        return text
+    mine = re.compile(r"\b(?!(?:func|D|jtbl)_" + a[1] + r"\b)(\w+_)" + a[1] + r"\b")
+    return mine.sub(lambda m: m[1] + b[1], text)
+
+
 def adapt(world, source_label, target_label, draft):
     """The same draft for a look-alike, or (None, reason)."""
     a, b = world.listing(source_label), world.listing(target_label)
@@ -512,6 +537,8 @@ def adapt(world, source_label, target_label, draft):
         i, x, y = other[0]
         return None, f"+0x{4 * i:04x} {x}  ->  {y}"
     text = rename(draft, {k: v for k, v in symbols.items() if k != v})
+    if world.rows[source_label]["source"] == world.rows[target_label]["source"]:
+        text = own_names(text, source_label, target_label)
     if numbers:
         text = renumber(text, numbers)
         if text is None:
@@ -797,6 +824,11 @@ def brief(args, world, batch):
     listing = world.listing(label)
     if row["form"] != "stub" or not listing:
         raise ValueError("Not an unmatched function in a C file. See ./mml queue.")
+    done = batch.recorded().get(label)
+    if done:
+        print(f"{label} is already recorded in this batch ({done['how']}, by {done['who'] or 'the lead'}).")
+        print("Count it as done. Its draft is in " + str(batch.dir / "drafts" / (label + ".c")))
+        return 0
     family = world.family(label)
     task = world.task.get(label, {})
     print(f"{label}  {row['bytes']} bytes, {int(row['bytes']) // 4} instructions")

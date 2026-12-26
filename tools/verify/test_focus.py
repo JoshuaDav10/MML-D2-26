@@ -86,6 +86,14 @@ class Trial(unittest.TestCase):
         swapped = {**left, 8: "24030001 li v1,1"}
         self.assertEqual(focus.lined_up(left, swapped), [(8, ["li v0,1"], ["li v1,1"])])
 
+    def test_lined_up_leaves_out_call_targets_that_only_moved(self):
+        left = {0: "0c040400 jal 0x80101000", 4: "00000000 nop", 8: "03e00008 jr ra"}
+        longer = {0: "00000000 nop", 4: "0c040401 jal 0x80101004", 8: "00000000 nop", 12: "03e00008 jr ra"}
+        self.assertEqual(focus.lined_up(left, longer), [(0, [], ["nop"])])
+        # at the same length another call target is a real difference
+        other = {**left, 0: "0c040401 jal 0x80101004"}
+        self.assertEqual(focus.lined_up(left, other), [(0, ["jal 0x80101000"], ["jal 0x80101004"])])
+
     def test_cache_tampering(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "build"

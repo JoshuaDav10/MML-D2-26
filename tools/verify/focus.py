@@ -286,11 +286,14 @@ def lined_up(left, right):
     place that differs. A draft that is one instruction longer differs at
     every later position when compared place by place; lined up, it differs
     in one. Branch targets are left out of the match, since they move too.
+    So are call targets when the lengths differ: every function behind this
+    one has moved by the difference.
     """
+    moved = len(left) != len(right)
 
     def key(text):
         text = text.split(" ", 1)[1] if " " in text else text
-        if re.match(r"(b|j\b)", text):
+        if re.match(r"(b|j\b)", text) or (moved and text.startswith("jal ")):
             text = re.sub(r"0x[0-9a-f]+$", "TARGET", text)
         return text
 

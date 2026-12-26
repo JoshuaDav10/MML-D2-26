@@ -43,6 +43,18 @@ class Copying(unittest.TestCase):
     def test_renumber_negative_pair(self):
         self.assertEqual(ladder.renumber("x - 8", [(0, -8, -16)]), "x - 16")
 
+    def test_a_copy_in_the_same_file_gets_its_own_type_names(self):
+        draft = "typedef struct { s32 x; } Frame_8005B85C;\nvoid func_8005AB78(void) { Frame_8005B85C *f; D_8005B85C = 1; }"
+        out = ladder.own_names(draft, "rock_neo/func_8005B85C", "rock_neo/func_8005AB78")
+        self.assertIn("} Frame_8005AB78;", out)
+        self.assertIn("Frame_8005AB78 *f;", out)
+        self.assertIn("D_8005B85C = 1", out)  # a data symbol is not a name of the draft's own
+        self.assertEqual(ladder.own_names(draft, "rock_neo/Swing_Camera2", "rock_neo/func_8005AB78"), draft)
+
+    def test_linked_names_skip_the_marker_at_the_start_of_an_object_file(self):
+        text = "__gnu_compiled_c = 0x8005EBC4;\nfunc_8005EBC4 = 0x8005EBC4;\nPlayer_work = 0x800B51B0;\n"
+        self.assertEqual(ladder.linked_names(text), {0x8005EBC4: "func_8005EBC4", 0x800B51B0: "Player_work"})
+
     def test_renumber_clash(self):
         self.assertIsNone(ladder.renumber("x = 4;", [(0, 4, 8), (1, 4, 12)]))
 
