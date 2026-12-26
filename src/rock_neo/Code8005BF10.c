@@ -24,7 +24,26 @@ void func_8005BF10(s32 blank, u32 value, u8 *out) {
     out[6] = D_8008D028[0];
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005BF10", func_8005BFC0);
+/* Writes a play time given in frames as minute, second and hundredth glyphs. */
+void func_8005BFC0(u32 frames, u8 *out) {
+    extern u8 D_8008D028[];
+    u32 seconds = frames / 30;
+    u32 minutes;
+    u32 digit;
+
+    digit = frames % 3 * 3;
+    out[6] = D_8008D028[digit];
+    digit = frames % 30 / 3;
+    out[5] = D_8008D028[digit];
+    minutes = seconds / 60;
+    digit = seconds % 10;
+    out[3] = D_8008D028[digit];
+    digit = seconds % 60 / 10;
+    out[2] = D_8008D028[digit];
+    digit = minutes % 10;
+    out[0] = D_8008D028[digit];
+}
+
 /* Writes a two-digit number as glyphs, replacing a leading zero with a space. */
 void func_8005C0E4(u32 value, u8 *out) {
     extern u8 D_8008D028[];

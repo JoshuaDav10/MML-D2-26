@@ -2,8 +2,228 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8002DE5C", func_8002DE5C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8002DE5C", func_8002DEEC);
+/*<batch*/
+/* Updates every active effect in the two object pools, from the last slot down. */
+void func_8002DE5C(void) {
+    typedef struct {
+        u8 flags;
+        u8 pad1[0x55F];
+    } Object_8002DE5C;
+    void func_8002DEEC();
+    s32 i;
+    Object_8002DE5C *object;
+
+    i = 4;
+    object = (Object_8002DE5C *)0x800C4B00;
+    do {
+        object--;
+        i--;
+        if (object->flags & 2) {
+            func_8002DEEC(object);
+        }
+    } while (i != 0);
+    i = 0x10;
+    object = (Object_8002DE5C *)0x800A4708;
+    do {
+        object--;
+        i--;
+        if (object->flags & 2) {
+            func_8002DEEC(object);
+        }
+    } while (i != 0);
+}
+/*batch>*/
+
+/*<batch*/
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_SetRotMatrix
+#define gte_SetRotMatrix(m)                                                    \
+    __asm__ volatile("lw $12, 0(%0)\n"                                         \
+                     "lw $13, 4(%0)\n"                                         \
+                     "ctc2 $12, $0\n"                                          \
+                     "ctc2 $13, $1\n"                                          \
+                     "lw $12, 8(%0)\n"                                         \
+                     "lw $13, 12(%0)\n"                                        \
+                     "lw $14, 16(%0)\n"                                        \
+                     "ctc2 $12, $2\n"                                          \
+                     "ctc2 $13, $3\n"                                          \
+                     "ctc2 $14, $4"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_SetTransMatrix
+#define gte_SetTransMatrix(m)                                                  \
+    __asm__ volatile("lw $12, 20(%0)\n"                                        \
+                     "lw $13, 24(%0)\n"                                        \
+                     "ctc2 $12, $5\n"                                          \
+                     "lw $14, 28(%0)\n"                                        \
+                     "ctc2 $13, $6\n"                                          \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_ldclmv
+#define gte_ldclmv(m)                                                          \
+    __asm__ volatile("lhu $12, 0(%0)\n"                                        \
+                     "lhu $13, 6(%0)\n"                                        \
+                     "lhu $14, 12(%0)\n"                                       \
+                     "mtc2 $12, $9\n"                                          \
+                     "mtc2 $13, $10\n"                                         \
+                     "mtc2 $14, $11"                                           \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_rtv0
+#define gte_rtv0() __asm__ volatile("nop\nnop\n.word 0x4A486012")
+#endif
+#ifndef gte_rtir
+#define gte_rtir() __asm__ volatile("nop\nnop\n.word 0x4A49E012")
+#endif
+#ifndef gte_stlvnl
+#define gte_stlvnl(v)                                                          \
+    __asm__ volatile("swc2 $25, 0(%0)\nswc2 $26, 4(%0)\nswc2 $27, 8(%0)"       \
+                     : : "r"(v) : "memory")
+#endif
+#ifndef gte_stclmv
+#define gte_stclmv(m)                                                          \
+    __asm__ volatile("mfc2 $12, $9\n"                                          \
+                     "mfc2 $13, $10\n"                                         \
+                     "mfc2 $14, $11\n"                                         \
+                     "sh $12, 0(%0)\n"                                         \
+                     "sh $13, 6(%0)\n"                                         \
+                     "sh $14, 12(%0)"                                          \
+                     : : "r"(m) : "$12", "$13", "$14", "memory")
+#endif
+#ifndef gte_ldrgb
+#define gte_ldrgb(c) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(c))
+#endif
+#ifndef gte_dpcs
+#define gte_dpcs() __asm__ volatile("nop\nnop\n.word 0x4A780010")
+#endif
+#ifndef gte_strgb
+#define gte_strgb(c) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(c) : "memory")
+#endif
+#ifndef gte_SetTransVector
+#define gte_SetTransVector(v)                                                  \
+    __asm__ volatile("lw $12, 0(%0)\n"                                         \
+                     "lw $13, 4(%0)\n"                                         \
+                     "lw $14, 8(%0)\n"                                         \
+                     "ctc2 $12, $5\n"                                          \
+                     "ctc2 $13, $6\n"                                          \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(v) : "$12", "$13", "$14")
+#endif
+#ifndef gte_stdp
+#define gte_stdp(p) __asm__ volatile("swc2 $8, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_lddp
+#define gte_lddp(value) __asm__ volatile("mtc2 %0, $8" : : "r"(value))
+#endif
+#ifndef gte_stszotz
+#define gte_stszotz(p)                                                         \
+    __asm__ volatile("mfc2 $12, $19\nnop\nsra $12, $12, 2\nsw $12, 0(%0)"      \
+                     : : "r"(p) : "$12", "memory")
+#endif
+
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Matrix_8002DEEC;
+typedef struct { s16 x, y, z, pad; } SVec_8002DEEC;
+typedef struct { s32 x, y, z, pad; } Vec_8002DEEC;
+typedef struct { u8 model; u8 pad1[2]; s8 bone; } Part_8002DEEC;
+typedef struct { u8 pad0[0x70]; s32 near, middle, far; } Models_8002DEEC;
+typedef struct {
+    u8 pad0[0xC];
+    SVec_8002DEEC pos;
+    u8 pad14[0x6C];
+    Models_8002DEEC *models;
+    u8 pad84[0xB4];
+    Matrix_8002DEEC joints[24];
+    SVec_8002DEEC offsets[24]; /* the fourth halfword is the colour of the part */
+    Part_8002DEEC parts[25];
+    s16 pad55C;
+    s16 color; /* one colour for all the parts, or 0 */
+} Body_8002DEEC;
+
+/* A 15-bit colour as a primitive's colour word. Bit 15 becomes the half-transparent bit. */
+#define COLOR_8002DEEC(c) ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
+/* Draws the parts of a body with the set of models that fits its distance. */
+void func_8002DEEC(Body_8002DEEC *body) {
+    void func_8002E3D0();
+    Vec_8002DEEC move;
+    s32 unused[2];
+    SVec_8002DEEC screen;
+    s32 depth; /* later the number of parts */
+    s32 i;
+    s32 color;
+    s32 own;
+
+    gte_SetRotMatrix(0x1F800008);
+    gte_SetTransVector(0x1F800030);
+    gte_ldv0(&body->pos);
+    gte_rtps();
+    gte_stdp(0x1F8000EC);
+    gte_stsxy(&screen);
+    gte_stszotz(&depth);
+    if (depth > *(u16 *)0x1F800006 || depth < 0x30 >> *(u8 *)0x1F800074
+        || (u16)(screen.x + 0x160) > 0x400 || (u16)(screen.y + 0x88) > 0x400) {
+        return;
+    }
+    *(u32 *)0x1F8000E0 = ((u8 *)0x800C0DC0)[(depth / 128) & 0x1F] << 16;
+    if (depth > 0x708) {
+        *(s32 *)0x1F8000E8 = body->models->far + 0x14;
+    } else if (depth > 0x2BC) {
+        *(s32 *)0x1F8000E8 = body->models->middle + 0x14;
+    } else {
+        *(s32 *)0x1F8000E8 = body->models->near + 0x14;
+    }
+    color = body->color;
+    depth = ((s8 *)body)[0x4F9];
+    *(u32 *)0x1F8000E4 = COLOR_8002DEEC(color);
+    gte_ldrgb(0x1F8000E4);
+    gte_dpcs();
+    gte_strgb(0x1F8000E4);
+    for (i = 0; i < depth; i++) {
+        if (body->parts[i].bone < 0) {
+            continue;
+        }
+        gte_SetRotMatrix(0x1F800008);
+        gte_ldclmv(&body->joints[i].m[0][0]);
+        gte_rtir();
+        gte_stclmv(0x1F8000C0);
+        gte_ldclmv(&body->joints[i].m[0][1]);
+        gte_rtir();
+        gte_stclmv(0x1F8000C2);
+        gte_ldclmv(&body->joints[i].m[0][2]);
+        gte_rtir();
+        gte_stclmv(0x1F8000C4);
+        gte_SetRotMatrix(0x1F800008);
+        gte_ldv0(&body->offsets[i]);
+        gte_rtv0();
+        gte_stlvnl(&move);
+        *(s32 *)0x1F8000D4 = *(s32 *)0x1F80001C + move.x;
+        *(s32 *)0x1F8000D8 = *(s32 *)0x1F800020 + move.y;
+        *(s32 *)0x1F8000DC = *(s32 *)0x1F800024 + move.z;
+        gte_SetRotMatrix(0x1F8000C0);
+        gte_SetTransMatrix(0x1F8000C0);
+        if (color == 0) {
+            own = body->offsets[i].pad;
+            *(u32 *)0x1F8000E4 = COLOR_8002DEEC(own);
+            gte_lddp(0x1F8000EC); /* loads the address itself, not the depth cue kept there */
+            gte_ldrgb(0x1F8000E4);
+            gte_dpcs();
+            gte_strgb(0x1F8000E4);
+        }
+        func_8002E3D0(body->parts[i].model * 0x14 + *(s32 *)0x1F8000E8);
+    }
+}
+#undef COLOR_8002DEEC
+/*batch>*/
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8002DE5C", func_8002E3D0);
 /* Clears every object pool and its two bit words, and numbers the slots: the
    second byte of a slot holds the pool in its high bits and the index in the low

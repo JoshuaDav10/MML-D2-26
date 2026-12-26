@@ -1144,7 +1144,940 @@ free:
 #undef BEFORE_8004B6AC
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80049470", func_8004BDC8);
+/*
+ * Tests the moved position in the scratchpad against one map cell shape and corrects it. Returns 1 on contact.
+ * box holds x0, x1, z0, z1, top, bottom. y grows downwards, so roof < y < base means inside.
+ */
+s32 func_8004BDC8(s16 *box, s32 kind) {
+    typedef struct {
+        s16 x;
+        s16 y;
+        s16 z;
+        s16 pad;
+    } Vec_8004BDC8;
+    s32 func_8004F44C();
+    s32 func_8004F8BC();
+    s32 func_8004FBE8();
+    s32 func_8004FF14();
+    s32 func_800501E8();
+/* The collision scratchpad: corrected position, previous position, move, swept box, push and margins. */
+#define POS ((Vec_8004BDC8 *)0x1F8000C0)
+#define PREV ((Vec_8004BDC8 *)0x1F8000C8)
+#define MOVE ((Vec_8004BDC8 *)0x1F8000D0)
+#define DIR_X (*(s16 *)0x1F8000D8)
+#define DIR_Z (*(s16 *)0x1F8000DC)
+#define LOW ((Vec_8004BDC8 *)0x1F8000F0)
+#define HIGH ((Vec_8004BDC8 *)0x1F8000F8)
+#define ON_FLOOR (*(s8 *)0x1F8000F6)
+#define FLOOR_WORD (*(s16 *)0x1F8000F6)
+#define SIDES (*(s8 *)0x1F8000FF)
+#define PUSH ((Vec_8004BDC8 *)0x1F800106)
+#define WANT ((Vec_8004BDC8 *)0x1F800112)
+#define PAD_X0 (*(s16 *)0x1F800124)
+#define PAD_X1 (*(s16 *)0x1F800126)
+#define PAD_Z0 (*(s16 *)0x1F800128)
+#define PAD_Z1 (*(s16 *)0x1F80012A)
+#define PAD_Y0 (*(s16 *)0x1F80012C)
+#define PAD_Y1 (*(s16 *)0x1F80012E)
+#define IN_RANGE (roof < POS->y && POS->y < base)
+#define SET_RANGE LOW->y = roof; HIGH->y = base
+#define STOP PUSH->x = 0; PUSH->y = 0; PUSH->z = 0
+#define LAND if (MOVE->y >= 0) { FLOOR_WORD = 0x100; }
+    s32 surface = 0;
+    s32 axis = 0;
+    s32 hit = 0;
+    u16 shape = kind &= 0xFF;
+    s32 x0 = box[0];
+    s32 x1 = box[1];
+    s32 z0 = box[2];
+    s32 z1 = box[3];
+    s32 roof = box[4] - PAD_Y1;
+    s32 base = box[5] - PAD_Y0;
+    s32 top = box[4];
+    s32 bottom = box[5];
+    s32 first = top;
+    s32 room;
+    s32 shift;
+    s32 span;
+
+    switch ((u16)kind) {
+    /* Plain block: only reports. */
+    case 0:
+    case 0x20:
+    case 0x30:
+    case 0x40:
+    case 0x50:
+        if (roof < POS->y && POS->y < base) {
+            return 1;
+        }
+        return 0;
+    /* Solid block: a small step up lands on it, anything else is pushed out. */
+    case 1:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+            if (ON_FLOOR == 0 && POS->y - roof < 8 && SIDES == 0) {
+                POS->y = roof;
+                FLOOR_WORD = 0x100;
+                STOP;
+            } else if (func_8004F44C(POS, PREV, 1)) {
+                LAND
+                STOP;
+            }
+        }
+        break;
+    case 2:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+            if (func_8004F44C(POS, PREV, 0)) {
+                LAND
+                STOP;
+            }
+        }
+        break;
+    case 3:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+            if (MOVE->y >= 0 || ON_FLOOR == 0) {
+                POS->y = roof;
+                FLOOR_WORD = 0x100;
+                STOP;
+            } else if (func_8004F44C(POS, PREV, 3)) {
+                STOP;
+            }
+        }
+        break;
+    /* Block that carries the position to its underside. */
+    case 15:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+            POS->y = base;
+            STOP;
+        }
+        break;
+    /* Half blocks cut along x. */
+    case 4:
+    case 5:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+        side_x:
+            if (func_8004F8BC(POS, PREV, shape - 4)) {
+                LAND
+                PUSH->y = 0;
+            }
+            PUSH->x = 0;
+            PUSH->z = 0;
+        }
+        break;
+    /* Half blocks cut along z. */
+    case 6:
+    case 7:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+        side_z:
+            if (func_8004FBE8(POS, PREV, shape - 6)) {
+                LAND
+                PUSH->y = 0;
+            }
+            PUSH->x = 0;
+            PUSH->z = 0;
+        }
+        break;
+    /* Diagonal walls. */
+    case 28:
+    case 29:
+    case 30:
+    case 31:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+            if (func_800501E8(POS, shape - 28)) {
+                LAND
+                STOP;
+            }
+        }
+        break;
+    /* Cut corners: pick the side by the longer reach, else use the diagonal. */
+    case 0x21:
+    case 0x22:
+        if (IN_RANGE) {
+            s32 reach;
+            s32 pad;
+            s32 reachZ;
+
+            hit = 1;
+            SET_RANGE;
+            reach = DIR_X;
+            room = PAD_X1;
+            span = x1 - x0;
+            if (reach >= 0) {
+                reach += room;
+            } else {
+                reach = room - reach;
+            }
+            /* do/while (0) here and in the next three shapes does nothing: it keeps this product above the loads below. */
+            do { room = reach * span; } while (0);
+            reach = DIR_Z;
+            pad = PAD_Z0;
+            span = z1 - z0;
+            if (reach < 0) {
+                reach = -reach;
+            }
+            reach -= pad;
+            reachZ = reach * span;
+            if (reachZ < room && (SIDES & 1)) {
+                shape = 4;
+                goto side_x;
+            }
+            if (room < reachZ && (SIDES & 8)) {
+                shape = 6;
+                goto side_z;
+            }
+            goto diagonal;
+        }
+        break;
+    case 0x31:
+    case 0x32:
+        if (IN_RANGE) {
+            s32 reach;
+            s32 pad;
+            s32 reachZ;
+
+            hit = 1;
+            SET_RANGE;
+            reach = DIR_X;
+            room = PAD_X0;
+            span = x1 - x0;
+            if (reach < 0) {
+                reach = -reach;
+            }
+            reach -= room;
+            do { room = reach * span; } while (0);
+            reach = DIR_Z;
+            pad = PAD_Z0;
+            span = z1 - z0;
+            if (reach < 0) {
+                reach = -reach;
+            }
+            reach -= pad;
+            reachZ = reach * span;
+            if (reachZ < room && (SIDES & 2)) {
+                shape = 4;
+                goto side_x;
+            }
+            if (room < reachZ && (SIDES & 8)) {
+                shape = 7;
+                goto side_z;
+            }
+            goto diagonal;
+        }
+        break;
+    case 0x41:
+    case 0x42:
+        if (IN_RANGE) {
+            s32 reach;
+            s32 pad;
+            s32 reachZ;
+
+            hit = 1;
+            SET_RANGE;
+            reach = DIR_X;
+            room = PAD_X1;
+            span = x1 - x0;
+            if (reach >= 0) {
+                reach += room;
+            } else {
+                reach = room - reach;
+            }
+            do { room = reach * span; } while (0);
+            reach = DIR_Z;
+            pad = PAD_Z1;
+            span = z1 - z0;
+            if (reach >= 0) {
+                reach += pad;
+            } else {
+                reach = pad - reach;
+            }
+            reachZ = reach * span;
+            if (reachZ < room && (SIDES & 1)) {
+                shape = 5;
+                goto side_x;
+            }
+            if (room < reachZ && (SIDES & 4)) {
+                shape = 6;
+                goto side_z;
+            }
+            goto diagonal;
+        }
+        break;
+    case 0x51:
+    case 0x52:
+        if (IN_RANGE) {
+            s32 reach;
+            s32 pad;
+            s32 reachZ;
+
+            hit = 1;
+            SET_RANGE;
+            reach = DIR_X;
+            room = PAD_X1;
+            span = x1 - x0;
+            if (reach >= 0) {
+                reach += room;
+            } else {
+                reach = room - reach;
+            }
+            do { room = reach * span; } while (0);
+            reach = DIR_Z;
+            pad = PAD_Z0;
+            span = z1 - z0;
+            if (reach < 0) {
+                reach = -reach;
+            }
+            reach -= pad;
+            reachZ = reach * span;
+            if (reachZ < room && (SIDES & 2)) {
+                shape = 5;
+                goto side_x;
+            }
+            if (room < reachZ && (SIDES & 4)) {
+                shape = 7;
+                goto side_z;
+            }
+            goto diagonal;
+        }
+        break;
+    /* Cut corner that can be landed on. */
+    case 0x23:
+    case 0x33:
+    case 0x43:
+    case 0x53:
+        if (IN_RANGE) {
+            hit = 1;
+            SET_RANGE;
+            if (MOVE->y >= 0) {
+                POS->y = roof;
+                FLOOR_WORD = 0x100;
+            } else {
+                goto diagonal;
+            }
+        }
+        break;
+    /* Slopes rising along z (8, 9) and x (10, 11). */
+    case 8: {
+        s32 length;
+        s32 rise;
+        s16 edge;
+
+        if (ON_FLOOR == 0 && (SIDES & 8) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        length = z1 - z0;
+        top -= (bottom - top) * (PAD_Z1 - PAD_Z0) / length;
+        rise = bottom - top;
+        room = POS->z - LOW->z;
+        surface = top + rise * (z1 - POS->z) / length;
+        edge = LOW->z;
+        if (surface < first) {
+            surface = first;
+        }
+        shift = length * (bottom - POS->y) / rise;
+        if (shift > 0) {
+            LOW->z = edge + shift;
+        }
+        axis = 0x20;
+        goto slope;
+    }
+    case 9: {
+        s32 length;
+        s32 rise;
+        s16 edge;
+
+        if (ON_FLOOR == 0 && (SIDES & 4) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        length = z1 - z0;
+        top -= (bottom - top) * (PAD_Z1 - PAD_Z0) / length;
+        rise = bottom - top;
+        room = HIGH->z - POS->z;
+        surface = top + rise * (POS->z - z0) / length;
+        edge = HIGH->z;
+        if (surface < first) {
+            surface = first;
+        }
+        shift = length * (bottom - POS->y) / rise;
+        if (shift > 0) {
+            HIGH->z = edge - shift;
+        }
+        axis = 0x20;
+        goto slope;
+    }
+    case 10: {
+        s32 length;
+        s32 rise;
+        s16 edge;
+
+        if (ON_FLOOR == 0 && (SIDES & 1) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        length = x1 - x0;
+        top -= (bottom - top) * (PAD_X1 - PAD_X0) / length;
+        rise = bottom - top;
+        room = HIGH->x - POS->x;
+        surface = top + rise * (POS->x - x0) / length;
+        edge = HIGH->x;
+        if (surface < first) {
+            surface = first;
+        }
+        shift = length * (bottom - POS->y) / rise;
+        if (shift > 0) {
+            HIGH->x = edge - shift;
+        }
+        axis = 0x10;
+        goto slope;
+    }
+    case 11: {
+        s32 length;
+        s32 rise;
+        s16 edge;
+
+        if (ON_FLOOR == 0 && (SIDES & 2) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        length = x1 - x0;
+        top -= (bottom - top) * (PAD_X1 - PAD_X0) / length;
+        rise = bottom - top;
+        room = POS->x - LOW->x;
+        surface = top + rise * (x1 - POS->x) / length;
+        edge = LOW->x;
+        if (surface < first) {
+            surface = first;
+        }
+        shift = length * (bottom - POS->y) / rise;
+        if (shift > 0) {
+            LOW->x = edge + shift;
+        }
+        axis = 0x10;
+        goto slope;
+    }
+    /* Ridges along x and along z. */
+    case 12: {
+        s32 length = z1 - z0;
+        s32 rise;
+        s32 z;
+
+        top += top - bottom - (bottom - top) * (PAD_Z1 - PAD_Z0) / length;
+        z = POS->z;
+        rise = bottom - top;
+        if (z < z0 + length / 2) {
+            surface = top + rise * (z1 - z) / length;
+            if (surface < first) {
+                surface = first;
+            }
+            room = length * (bottom - POS->y) / rise;
+            if (room > 0) {
+                LOW->z += room;
+            }
+            room = z - LOW->z;
+        } else {
+            surface = top + rise * (z - z0) / length;
+            if (surface < first) {
+                surface = first;
+            }
+            room = length * (bottom - POS->y) / rise;
+            if (room > 0) {
+                HIGH->z -= room;
+            }
+            room = HIGH->z - z;
+        }
+        axis = 0x20;
+        goto slope;
+    }
+    case 13: {
+        s32 length = x1 - x0;
+        s32 rise;
+        s32 at;
+
+        top += top - bottom - (bottom - top) * (PAD_X1 - PAD_X0) / length;
+        rise = bottom - top;
+        if (x0 + length / 2 < POS->x) {
+            surface = top + rise * (POS->x - x0) / length;
+            if (surface < first) {
+                surface = first;
+            }
+            room = length * (bottom - POS->y) / rise;
+            if (room > 0) {
+                HIGH->x -= room;
+            }
+            at = POS->x;
+            room = HIGH->x - at;
+        } else {
+            surface = top + rise * (x1 - POS->x) / length;
+            if (surface < first) {
+                surface = first;
+            }
+            room = length * (bottom - POS->y) / rise;
+            if (room > 0) {
+                LOW->x += room;
+            }
+            room = POS->x - LOW->x;
+        }
+        axis = 0x10;
+        goto slope;
+    }
+    /* Pyramid: four faces, picked by the two diagonals. */
+    case 14: {
+        s32 z = POS->z;
+        s32 lengthX = x1 - x0;
+        s32 lengthZ = z1 - z0;
+        s32 fromZ = z - z0;
+        s32 toZ = z1 - z;
+        s32 near = fromZ * lengthX / lengthZ;
+        s32 far = toZ * lengthX / lengthZ;
+        s32 rise;
+        s32 lift;
+        s32 at;
+
+        top += top - bottom;
+        room = (POS->x < x0 + near) << 1;
+        if (POS->x < x0 + far) {
+            room |= 1;
+        }
+        switch (room) {
+        case 0:
+            rise = bottom - top;
+            lift = rise * (POS->x - x0) / lengthX;
+            room = lengthX * (bottom - POS->y) / rise;
+            surface = top + lift;
+            if (room > 0) {
+                HIGH->x -= room;
+            }
+            at = POS->z;
+            room = HIGH->x - at;
+            axis = 0x10;
+            break;
+        case 1:
+            rise = bottom - top;
+            lift = rise * toZ / lengthZ;
+            room = lengthZ * (bottom - POS->y) / rise;
+            surface = top + lift;
+            if (room > 0) {
+                LOW->z += room;
+            }
+            room = z - LOW->z;
+            axis = 0x20;
+            break;
+        case 2:
+            rise = bottom - top;
+            lift = rise * fromZ / lengthZ;
+            room = lengthZ * (bottom - POS->y) / rise;
+            surface = top + lift;
+            if (room > 0) {
+                HIGH->z -= room;
+            }
+            room = z + HIGH->z;
+            axis = 0x20;
+            break;
+        case 3:
+            rise = bottom - top;
+            lift = rise * (x1 - POS->x) / lengthX;
+            room = lengthX * (bottom - POS->y) / rise;
+            surface = top + lift;
+            if (room > 0) {
+                LOW->x += room;
+            }
+            room = POS->x - LOW->x;
+            axis = 0x10;
+            break;
+        }
+        goto slope;
+    }
+    /* Sloped ceilings along z (16, 17) and x (18, 19). */
+    case 16: {
+        s32 length = z1 - z0;
+
+        top += (bottom - top) * (PAD_Z1 - PAD_Z0) / length;
+        surface = top + (bottom - top) * (z1 - POS->z) / length;
+        if (surface > bottom) {
+            surface = bottom;
+        }
+        goto ceiling;
+    }
+    case 17: {
+        s32 length = z1 - z0;
+
+        top += (bottom - top) * (PAD_Z1 - PAD_Z0) / length;
+        surface = top + (bottom - top) * (POS->z - z0) / length;
+        if (surface > bottom) {
+            surface = bottom;
+        }
+        goto ceiling;
+    }
+    case 18: {
+        s32 length = x1 - x0;
+
+        top += (bottom - top) * (PAD_X1 - PAD_X0) / length;
+        surface = top + (bottom - top) * (POS->x - x0) / length;
+        if (surface > bottom) {
+            surface = bottom;
+        }
+        goto ceiling;
+    }
+    case 19: {
+        s32 length = x1 - x0;
+
+        top += (bottom - top) * (PAD_X1 - PAD_X0) / length;
+        surface = top + (bottom - top) * (x1 - POS->x) / length;
+        if (surface > bottom) {
+            surface = bottom;
+        }
+        goto ceiling;
+    }
+    /* Corner slopes. Types 24 to 27 leave the swept box alone. */
+    case 24:
+    case 0x24: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 9) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = LOW->z;
+        edgeX = HIGH->x;
+        roomZ = POS->z - edgeZ;
+        roomX = edgeX - POS->x;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = top + rise * ((POS->x - x0) + (z1 - POS->z)) / length;
+        if (shape != 24) {
+            drop = bottom - POS->y;
+            shift = length * drop / rise;
+            if (shift > 0) {
+                HIGH->x = edgeX - shift;
+            }
+            shift = (z1 - z0) * drop / rise;
+            if (shift > 0) {
+                LOW->z = edgeZ + shift;
+            }
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 0x25: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 6) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = LOW->z;
+        edgeX = HIGH->x;
+        roomZ = POS->z - edgeZ;
+        roomX = edgeX - POS->x;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = bottom - rise * ((POS->x - x0) + (z1 - POS->z)) / length;
+        drop = bottom - POS->y;
+        shift = length * drop / rise;
+        if (shift > 0) {
+            HIGH->x = edgeX - shift;
+        }
+        shift = (z1 - z0) * drop / rise;
+        if (shift > 0) {
+            LOW->z = edgeZ + shift;
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 25:
+    case 0x34: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 0xa) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = LOW->z;
+        edgeX = LOW->x;
+        roomZ = POS->z - edgeZ;
+        roomX = POS->x - edgeX;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = top + rise * ((x1 - POS->x) + (z1 - POS->z)) / length;
+        if (shape != 25) {
+            drop = bottom - POS->y;
+            shift = length * drop / rise;
+            if (shift > 0) {
+                LOW->x = edgeX + shift;
+            }
+            shift = (z1 - z0) * drop / rise;
+            if (shift > 0) {
+                LOW->z = edgeZ + shift;
+            }
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 0x35: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 5) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = LOW->z;
+        edgeX = LOW->x;
+        roomZ = POS->z - edgeZ;
+        roomX = POS->x - edgeX;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = bottom - rise * ((x1 - POS->x) + (z1 - POS->z)) / length;
+        drop = bottom - POS->y;
+        shift = length * drop / rise;
+        if (shift > 0) {
+            LOW->x = edgeX + shift;
+        }
+        shift = (z1 - z0) * drop / rise;
+        if (shift > 0) {
+            LOW->z = edgeZ + shift;
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 26:
+    case 0x44: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 5) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = HIGH->z;
+        edgeX = HIGH->x;
+        roomZ = edgeZ - POS->z;
+        roomX = edgeX - POS->x;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = top + rise * ((POS->x - x0) + (POS->z - z0)) / length;
+        if (shape != 26) {
+            drop = bottom - POS->y;
+            shift = length * drop / rise;
+            if (shift > 0) {
+                HIGH->x = edgeX - shift;
+            }
+            shift = (z1 - z0) * drop / rise;
+            if (shift > 0) {
+                HIGH->z = edgeZ - shift;
+            }
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 0x45: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 0xa) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = HIGH->z;
+        edgeX = HIGH->x;
+        roomZ = edgeZ - POS->z;
+        roomX = edgeX - POS->x;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = bottom - rise * ((POS->x - x0) + (POS->z - z0)) / length;
+        drop = bottom - POS->y;
+        shift = length * drop / rise;
+        if (shift > 0) {
+            HIGH->x = edgeX - shift;
+        }
+        shift = (z1 - z0) * drop / rise;
+        if (shift > 0) {
+            HIGH->z = edgeZ - shift;
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 27:
+    case 0x54: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 6) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = HIGH->z;
+        edgeX = LOW->x;
+        roomZ = edgeZ - POS->z;
+        roomX = POS->x - edgeX;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = top + rise * ((x1 - POS->x) + (POS->z - z0)) / length;
+        if (shape != 27) {
+            drop = bottom - POS->y;
+            shift = length * drop / rise;
+            if (shift > 0) {
+                LOW->x = edgeX + shift;
+            }
+            shift = (z1 - z0) * drop / rise;
+            if (shift > 0) {
+                HIGH->z = edgeZ - shift;
+            }
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    case 0x55: {
+        s32 length;
+        s32 rise;
+        s32 drop;
+        s32 roomX;
+        s32 roomZ;
+        s16 edgeX;
+        s16 edgeZ;
+
+        if (ON_FLOOR == 0 && (SIDES & 9) && POS->y - roof < 0x20) {
+            goto step_up;
+        }
+        edgeZ = HIGH->z;
+        edgeX = LOW->x;
+        roomZ = edgeZ - POS->z;
+        roomX = POS->x - edgeX;
+        room = roomX < roomZ ? roomX : roomZ;
+        rise = bottom - top;
+        length = x1 - x0;
+        surface = bottom - rise * ((x1 - POS->x) + (POS->z - z0)) / length;
+        drop = bottom - POS->y;
+        shift = length * drop / rise;
+        if (shift > 0) {
+            LOW->x = edgeX + shift;
+        }
+        shift = (z1 - z0) * drop / rise;
+        if (shift > 0) {
+            HIGH->z = edgeZ - shift;
+        }
+        axis = 0x30;
+        goto slope;
+    }
+    }
+    return hit;
+
+step_up:
+    if (IN_RANGE) {
+        hit = 1;
+        POS->y = roof;
+        PUSH->x = WANT->x;
+        PUSH->y = 0;
+        PUSH->z = WANT->z;
+        SIDES = 0x20;
+    }
+    return hit;
+
+diagonal:
+    if (func_8004FF14(POS, (shape >> 4) - 2)) {
+        LAND
+        STOP;
+    }
+    return hit;
+
+slope:
+    surface -= PAD_Y1;
+    if (surface < POS->y && POS->y < base) {
+        hit = 1;
+        if (ON_FLOOR == 0 && POS->y - surface < 0x20 && POS->y - roof < room) {
+            POS->y = surface;
+            PUSH->y = 0;
+        } else {
+            LOW->y = surface;
+            HIGH->y = base;
+            if (func_8004F44C(POS, PREV, axis | 0x43)) {
+                STOP;
+            }
+            LAND
+        }
+    }
+    return hit;
+
+ceiling:
+    surface -= PAD_Y0;
+    if (roof < POS->y && POS->y < surface) {
+        hit = 1;
+        POS->y = surface + 1;
+        STOP;
+    }
+    return hit;
+#undef POS
+#undef PREV
+#undef MOVE
+#undef DIR_X
+#undef DIR_Z
+#undef LOW
+#undef HIGH
+#undef ON_FLOOR
+#undef FLOOR_WORD
+#undef SIDES
+#undef PUSH
+#undef WANT
+#undef PAD_X0
+#undef PAD_X1
+#undef PAD_Z0
+#undef PAD_Z1
+#undef PAD_Y0
+#undef PAD_Y1
+#undef IN_RANGE
+#undef SET_RANGE
+#undef STOP
+#undef LAND
+}
+
 /* Moves a box into cell space and reports on which sides of its two diagonals the point lies. */
 s32 func_8004E304(s16 *box) {
     typedef struct { u16 v[4]; } Cell_8004E304;

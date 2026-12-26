@@ -358,7 +358,328 @@ void func_80038648(void) {
     func_800397E8();
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80037C50", func_80038894);
+/* Runs the game camera for one frame: follows, blends or orbits by mode, then rebuilds the view. */
+void func_80038894(void) {
+    typedef struct { s32 x, y, z, pad; } Vec_80038894;
+    typedef struct { s16 x, y, z, pad; } SVec_80038894;
+    typedef struct {
+        u8 pad0[0x14];
+        s16 x, y, z, pad1A;
+        u8 pad1C[0x10];
+        s16 oldX, oldY, oldZ, pad32;
+        u8 pad34[0x22];
+        s16 angle;
+        u8 pad58[0x5C];
+        s16 turn;
+        u8 padB6[0x397];
+        s8 inside;
+    } Player_80038894;
+    typedef struct {
+        u8 pad0;
+        u8 lock, weight, bias, active, mode, zoom, shake, kind, step;
+        s8 blend;
+        u8 padB;
+        s32 dist, pitch, yaw;
+        s32 pad18, addPitch, addYaw;
+        s32 fromDist, fromPitch, fromYaw;
+        s32 baseDist, basePitch, baseYaw;
+        s32 toDist, toPitch, toYaw;
+        Vec_80038894 target;
+        Vec_80038894 offset;
+        Vec_80038894 from;
+        Vec_80038894 base;
+        Vec_80038894 to;
+        Vec_80038894 eye;
+        u8 padA8[0x38];
+        Player_80038894 *actor;
+    } Camera_80038894;
+    typedef struct { u8 paused; u8 pad[0x1F]; } Scene_80038894;
+    extern Camera_80038894 D_800A3958;
+    extern u8 D_800A395C;
+    extern u8 D_800A395D;
+    extern u8 D_800A395E;
+    extern Player_80038894 Player_work;
+    extern Scene_80038894 Scene_work;
+    extern u16 D_800C0D92;
+    extern s32 D_80098668;
+    extern s32 D_8009866C;
+    extern s32 D_80098694;
+    extern s32 D_80097D28;
+    extern s32 D_80097D2C;
+    extern s32 D_80097D48;
+    extern s32 D_80097D5C;
+    extern s32 D_80097D60;
+    extern SVec_80038894 D_80098660;
+    void func_80039A60();
+    void func_8001E550();
+    void func_800392CC();
+    void func_80039A38();
+    s32 func_8003A218();
+    s32 func_8003A154();
+    s32 func_80049C54();
+    Camera_80038894 *camera = &D_800A3958;
+    Vec_80038894 point;
+    Vec_80038894 unused; /* never used: only the stack frame shows it */
+    s32 current;
+    s32 goal;
+    s32 step;
+    s32 basePitch;
+    s32 viewPitch;
+    s32 total;
+    s32 weight;
+    s32 rest;
+    s32 x, y;
+    s32 dist, pitch, yaw;
+
+    func_80039A60();
+    if (D_800A395C != 1) {
+        func_8001E550();
+        D_80098668 = 0;
+        return;
+    }
+    D_80098668++;
+    if (D_800A395E != 0) {
+        func_800392CC();
+        D_8009866C = D_800A395E;
+        return;
+    }
+    switch (D_800A395D) {
+    case 0:
+        if (camera->blend >= 0) {
+            if (Scene_work.paused == 0 &&
+                (*(s32 *)&Player_work.x != *(s32 *)&Player_work.oldX || Player_work.z != Player_work.oldZ)) {
+                camera->to.x = Player_work.x;
+                camera->to.y = Player_work.y - camera->offset.y;
+                camera->to.z = Player_work.z;
+            }
+            if (camera->blend != 0) {
+                camera->blend += camera->step;
+                if (camera->blend < 0) {
+                    camera->blend = 0;
+                }
+                weight = camera->blend;
+                camera->dist = (camera->fromDist * weight + camera->toDist * (0x40 - weight)) >> 6;
+                camera->yaw = (camera->fromYaw * weight + camera->toYaw * (0x40 - weight)) >> 6;
+                camera->target.y = (camera->from.y * weight + camera->to.y * (0x40 - weight)) >> 6;
+                if (camera->kind == 3) {
+                    camera->pitch = Player_work.angle + 0x800;
+                } else {
+                    camera->pitch = (camera->fromPitch * weight + camera->toPitch * (0x40 - weight)) >> 6;
+                }
+                camera->target.x = (camera->from.x * weight + camera->to.x * (0x40 - weight)) >> 6;
+                camera->target.z = (camera->from.z * weight + camera->to.z * (0x40 - weight)) >> 6;
+            } else {
+                camera->blend = -1;
+                camera->dist = camera->toDist;
+                camera->yaw = camera->toYaw;
+                camera->target.y = camera->to.y;
+                if (camera->kind == 3) {
+                    camera->pitch = Player_work.angle + 0x800;
+                } else {
+                    camera->pitch = camera->toPitch;
+                }
+                camera->target.x = camera->to.x;
+                camera->target.z = camera->to.z;
+                if (camera->lock == 2) {
+                    camera->lock = 0;
+                }
+            }
+        } else if (camera->lock == 0) {
+            if (camera->kind == 3) {
+                camera->pitch = Player_work.angle + 0x800;
+            } else {
+                camera->target.x = Player_work.x;
+                camera->target.y = Player_work.y - camera->offset.y;
+                camera->target.z = Player_work.z;
+                if (D_80098668 == 1) {
+                    camera->pitch = Player_work.angle + 0x800;
+                } else {
+                    D_80098694 = __builtin_abs(Player_work.turn);
+                    if (D_80098694 != 0) {
+                        if (D_80098694 >= 0x48) {
+                            D_80097D28 += 6;
+                            if (D_80097D28 >= 0x48) {
+                                D_80097D28 = 0x48;
+                            }
+                        } else {
+                            D_80097D28 = D_80098694 * 7 / 8;
+                        }
+                    } else {
+                        s32 behind = func_8003A218(Player_work.angle + 0x800, camera->pitch);
+
+                        if (behind >= 0x200) {
+                            D_80097D28 = 0x80;
+                        } else {
+                            D_80097D28 = behind / 4;
+                            if (D_80097D28 < 0x18) {
+                                D_80097D28 = 0x18;
+                            }
+                        }
+                    }
+                    camera->pitch = func_8003A154(Player_work.angle + 0x800, D_80097D28, 0x200);
+                }
+                if (Player_work.inside == 1) {
+                    D_80098660.x = camera->eye.x;
+                    D_80098660.y = camera->eye.y;
+                    D_80098660.z = camera->eye.z;
+                    if (func_80049C54(&D_80098660, &D_80098660, &D_80097D60, 0xFFFF) == 0) {
+                        D_80097D48 = 0x3C;
+                        D_80097D2C += 0xA;
+                    } else if (D_80097D48 == 0) {
+                        D_80097D2C -= 0xA;
+                    } else {
+                        D_80097D48--;
+                    }
+                } else if (D_80097D48 == 0) {
+                    D_80097D2C -= 0xA;
+                } else {
+                    D_80097D48--;
+                }
+                if (D_80097D2C > 0x300) {
+                    D_80097D2C = 0x300;
+                }
+                if (D_80097D2C < 0x200) {
+                    D_80097D2C = 0x200;
+                }
+                camera->dist = D_80097D2C;
+            }
+        }
+        break;
+    case 1:
+        if (D_800C0D92 & 0x400) {
+            camera->mode = 2;
+        }
+        break;
+    case 2:
+        if (D_800C0D92 & 0x400) {
+            camera->mode = 3;
+        }
+        if (camera->actor != 0) {
+            camera->target.x = camera->actor->x;
+            camera->target.y = camera->actor->y - camera->offset.y;
+            camera->target.z = camera->actor->z;
+            camera->pitch = camera->actor->angle + 0x800;
+        }
+        break;
+    case 3:
+        if (D_800C0D92 & 0x400) {
+            camera->mode = 5;
+            goto behind;
+        } else if (camera->actor != 0) {
+            camera->target.x = camera->actor->x;
+            camera->target.y = camera->actor->y - camera->offset.y;
+            camera->target.z = camera->actor->z;
+        }
+        break;
+    case 4:
+        current = camera->pitch & 0xFFF;
+        goal = (Player_work.angle + 0x800) & 0xFFF;
+        if (current < goal) {
+            s32 gap = goal - current;
+            s32 wrapped;
+
+            if (gap <= 0x60) {
+                goto arrived;
+            }
+            wrapped = goal - 0x1000;
+            if (gap < current - wrapped) {
+                step = 0x60;
+            } else {
+                step = -0x60;
+            }
+        } else {
+            s32 gap;
+            s32 wrapped;
+
+            if (current == goal) {
+                goto arrived;
+            }
+            gap = current - goal;
+            if (gap <= 0x60) {
+                goto arrived;
+            }
+            wrapped = current - 0x1000;
+            if (gap < goal - wrapped) {
+                step = -0x60;
+            } else {
+                step = 0x60;
+            }
+        }
+        goto turn;
+    arrived:
+        camera->pitch = goal;
+        func_80039A38(&D_80097D5C);
+        goto follow;
+    turn:
+        camera->pitch += step;
+    follow:
+        camera->target.x = Player_work.x;
+        camera->target.y = Player_work.y - camera->offset.y;
+        camera->target.z = Player_work.z;
+        break;
+    case 5:
+    default:
+        if (D_800C0D92 & 0x400) {
+            camera->mode = 0;
+        }
+    behind:
+        camera->target.x = Player_work.x;
+        camera->target.y = Player_work.y - camera->offset.y;
+        camera->target.z = Player_work.z;
+        camera->pitch = Player_work.angle + 0x800;
+        break;
+    case 6:
+        break;
+    }
+    total = 0x100 - camera->bias;
+    weight = camera->weight;
+    rest = total - weight;
+    if (weight != 0) {
+        pitch = camera->pitch;
+        basePitch = camera->basePitch;
+        if (pitch < basePitch) {
+            s32 gap = basePitch - pitch;
+            s32 wrapped;
+            s32 other;
+
+            wrapped = basePitch - 0x1000;
+            other = pitch - wrapped;
+            if (other < gap) {
+                pitch += 0x1000;
+            }
+        } else {
+            s32 gap = pitch - basePitch;
+            s32 wrapped;
+            s32 other;
+
+            wrapped = pitch - 0x1000;
+            other = basePitch - wrapped;
+            if (other < gap) {
+                pitch = wrapped;
+            }
+        }
+        x = (camera->base.x * rest + camera->target.x * weight) / total;
+        y = (camera->base.y * rest + camera->target.y * weight) / total;
+        dist = (camera->baseDist * rest + camera->dist * weight) / total;
+        viewPitch = (camera->basePitch * rest + pitch * weight) / total;
+        yaw = (camera->baseYaw * rest + camera->yaw * weight) / total;
+        point.x = x;
+        point.y = y;
+        point.z = (camera->base.z * rest + camera->target.z * weight) / total;
+        func_80037FB4((s32 *)&point, dist, viewPitch, yaw);
+    } else {
+        camera->target.y -= camera->shake;
+        func_80037FB4((s32 *)&camera->target, camera->dist, camera->pitch + camera->addPitch, camera->yaw + camera->addYaw);
+        if (camera->shake != 0) {
+            if (camera->shake < 10) {
+                camera->shake = 0;
+            } else {
+                camera->shake -= 10;
+            }
+        }
+    }
+}
+
 /* Moves the camera target to the player and runs the distance zoom. */
 void func_800392CC(void) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; } Player_800392CC;

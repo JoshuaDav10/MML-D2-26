@@ -603,8 +603,82 @@ void func_80067884(void)
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80066764", func_800679B8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80066764", func_80067B7C);
+/* Splits the play time into digits for the clock display. */
+void func_800679B8(void)
+{
+    extern struct { u8 pad0[0xC]; u32 time; } Game_work;
+    extern u8 D_8008D028[];
+    extern u8 D_80097FDB[];
+    extern u8 D_80097FDA[];
+    extern u8 D_80097FD8[];
+    extern u8 D_80097FD7[];
+    extern u8 D_80097FD5[];
+    extern u8 D_80097FD4[];
+    extern u8 D_80098800[];
+    extern u8 D_80098801[];
+    extern u8 D_80098802[];
+    extern u8 D_80098803[];
+    extern u8 D_80098804[];
+    extern u8 D_80098805[];
+    u32 total = Game_work.time / 30;
+    u32 minutes;
+    u32 hours;
+    u32 digit;
+
+    digit = total % 10;
+    D_80097FDB[0] = D_8008D028[digit];
+    D_80098805[0] = digit;
+    digit = total % 60 / 10;
+    D_80097FDA[0] = D_8008D028[digit];
+    D_80098804[0] = digit;
+    minutes = total / 60;
+    digit = minutes % 10;
+    D_80097FD8[0] = D_8008D028[digit];
+    D_80098803[0] = digit;
+    digit = minutes % 60 / 10;
+    D_80097FD7[0] = D_8008D028[digit];
+    D_80098802[0] = digit;
+    hours = minutes / 60;
+    digit = hours % 10;
+    D_80097FD5[0] = D_8008D028[digit];
+    D_80098801[0] = digit;
+    digit = hours % 100 / 10;
+    D_80097FD4[0] = D_8008D028[digit];
+    D_80098800[0] = digit;
+}
+
+/* Splits the second timer into digits for the clock display. */
+void func_80067B7C(void)
+{
+    extern struct { u8 pad0[0x14]; u32 time; } Game_work;
+    extern u8 D_8008D028[];
+    extern u8 D_80097FFB[];
+    extern u8 D_80097FFA[];
+    extern u8 D_80097FF8[];
+    extern u8 D_80097FF7[];
+    extern u8 D_80097FF5[];
+    extern u8 D_80097FF4[];
+    u32 total = Game_work.time / 30;
+    u32 minutes;
+    u32 hours;
+    u32 digit;
+
+    digit = total % 10;
+    D_80097FFB[0] = D_8008D028[digit];
+    digit = total % 60 / 10;
+    D_80097FFA[0] = D_8008D028[digit];
+    minutes = total / 60;
+    digit = minutes % 10;
+    D_80097FF8[0] = D_8008D028[digit];
+    digit = minutes % 60 / 10;
+    D_80097FF7[0] = D_8008D028[digit];
+    hours = minutes / 60;
+    digit = hours % 10;
+    D_80097FF5[0] = D_8008D028[digit];
+    digit = hours % 100 / 10;
+    D_80097FF4[0] = D_8008D028[digit];
+}
+
 /* Copies the glyphs for the current clock digits into the message text. */
 void func_80067D10(void)
 {

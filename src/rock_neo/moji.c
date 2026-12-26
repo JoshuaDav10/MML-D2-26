@@ -665,7 +665,144 @@ void func_80054BEC(MenuEntry_80054BEC *m) {
     m->script += 3;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80054E54);
+typedef struct {
+    u32 flags;       /* 0x00 */
+    s16 delay;       /* 0x04 */
+    u8 pad06[0x36];
+    u8 x3C;
+    u8 pad3D;
+    u8 x3E;
+    u8 pad3F[5];
+    u8 *base;        /* 0x44: table of entry offsets, or none */
+    u8 *entryStart;  /* 0x48 */
+    u8 pad4C[0x20];
+    u8 *script2;     /* 0x6C */
+    u8 pad70;
+    s8 cursor;       /* 0x71 */
+    s8 count;        /* 0x72: number of choices */
+    u8 pad73;
+    u8 *mark;        /* 0x74: the cursor glyph in the text */
+    u8 bright;       /* 0x78 */
+    u8 saved[3];     /* 0x79: cursors remembered between menus */
+    u8 pad7C[0x3C];
+    u16 padHeld;     /* 0xB8 */
+    u16 padPressed;  /* 0xBA */
+    u8 padBC[6];
+    u16 entry;       /* 0xC2 */
+} Menu_80054E54;
+
+/* Script command: waits for a menu choice and goes on at the chosen entry. */
+s32 func_80054E54(Menu_80054E54 *m) {
+    void Sub_screen_sort_attack(void);
+    void Sub_screen_sort_energy(void);
+    void Sub_screen_sort_range(void);
+    void Sub_screen_sort_rapid(void);
+    extern u8 D_800988F4;
+    s16 delay;
+    u8 options;
+    u8 entry;
+    u8 *base;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags = (m->flags | 0x1000000) & ~0x8000;
+        m->delay = 5;
+        options = m->script2[1];
+        if (options & 0x40) {
+            if (options & 0x80) {
+                m->flags |= 0x8000;
+            }
+            m->cursor = m->saved[0];
+        } else if (options & 0x20) {
+            if (options & 0x80) {
+                m->flags |= 0x8000;
+            }
+            m->cursor = m->saved[1];
+        } else if (options & 0x10) {
+            if (options & 0x80) {
+                m->flags |= 0x8000;
+            }
+            m->cursor = m->saved[2];
+        } else {
+            if (options & 0x80) {
+                m->flags |= 0x8000;
+            }
+            m->cursor = m->script2[1] & 0x3F;
+        }
+    }
+    m->flags = (m->flags | 0x10000000) & ~0x400000;
+    *(u32 *)Moji_flag |= 0x40000;
+    delay = m->delay;
+    if (delay <= 0) {
+        if ((!(m->flags & 0x4000) || m->cursor == m->count - 1 || (m->padPressed & 0x1000)) &&
+            ((m->padPressed & 0x4000) || ((m->padPressed & 0x1000) && (m->flags & 0x8000)) ||
+             ((m->padPressed & 8) && Game_work.routine_0 == 4))) {
+            if (((m->padPressed & 0x1000) && (m->flags & 0x8000)) ||
+                ((m->padPressed & 8) && Game_work.routine_0 == 4)) {
+                m->cursor = m->count - 1;
+                Sound_call(0x83, 1, 0);
+            } else {
+                Sound_call(0x82, 1, 0);
+            }
+            *(u32 *)Moji_flag &= ~0xFF;
+            if (m->script2[0] == 0xEA && m->cursor != 5 && m->cursor != 0) {
+                switch (m->cursor) {
+                case 1:
+                    Sub_screen_sort_attack();
+                    break;
+                case 2:
+                    Sub_screen_sort_energy();
+                    break;
+                case 3:
+                    Sub_screen_sort_range();
+                    break;
+                case 4:
+                    Sub_screen_sort_rapid();
+                    break;
+                }
+            } else {
+                if (m->script2[0] == 0xE8) {
+                    *(u32 *)Moji_flag |= 0x40000000 | D_800BE2F8[m->cursor];
+                } else {
+                    *(u32 *)Moji_flag |= 0x40000000 | (u8)m->cursor;
+                }
+                m->mark[0] = 0xED;
+                m->delay = 5;
+                m->flags = (m->flags | 0x400000) & 0xEEFF97FF;
+                entry = m->script2[m->cursor + 2];
+                if (m->script2[1] & 0x40) {
+                    m->saved[0] = m->cursor;
+                    D_800988F4 = D_8009899C;
+                }
+                if (m->script2[1] & 0x20) {
+                    m->saved[1] = m->cursor;
+                }
+                if (m->script2[1] & 0x10) {
+                    m->saved[2] = m->cursor;
+                }
+                if (entry == 0xFF) {
+                    m->script2 += m->count + 2;
+                } else {
+                    base = m->base;
+                    m->entry = entry;
+                    if (base != 0) {
+                        m->script2 = m->entryStart = base + ((u16 *)base)[entry];
+                    } else {
+                        m->script2 = m->entryStart = D_8008CACC[entry];
+                    }
+                    m->x3E = 0;
+                    m->x3C = 0;
+                    m->count = 0;
+                }
+                m->bright = 0x80;
+                return 1;
+            }
+        }
+    } else {
+        m->delay = delay - 1;
+    }
+    m->bright = 0x80;
+    return 0;
+}
 
 void func_80055304(MOJI_TASK *m) {
     m->script += m->x72 + 2;
