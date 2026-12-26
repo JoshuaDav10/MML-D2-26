@@ -27,7 +27,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Review, recheck, re-copy or merge recorded drafts | `./mml batch status`, `check`, `spread` or `merge` |
 | Join batches that changed the same files | `./mml batch replay NEW --from A --from B` |
 | Deal worker lists that stay clear of an open batch | `./mml queue --deal 4 --each 40 --avoid OPENBATCH` |
-| Lay out jump tables after new stage C files are made | `./mml switches --own` |
+| Lay out jump tables after new C files are made, in the stages and in the main program | `./mml switches --own`, or one program with `--archive ST03` or `--archive rock_neo` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Ask the compiler how it treats a small C file | `./mml lab question.c` |
@@ -287,6 +287,16 @@ when another batch holds unmerged functions in the same files, and prints the
 down the file as well as above the function. Before leading a round, read the
 [round checklist](PLAYBOOK.md#round-checklist).
 
+Three more come from the fourth split round. `submit` refuses a draft that
+declares, with another return type, a function that is still a stub in the
+same file, and names the type the file uses. Such a draft used to be recorded
+and then blocked the other function. When a draft has another length than the
+original, the result adds a list headed "Lined up by instruction", in which
+one added instruction is one place and not every position after it. `brief`
+reads a function that the split left as raw `.word` lines, because it uses the
+geometry unit, back into instructions with names and labels, and lists the
+data it uses that has no link name.
+
 ## Optional main-game searches
 
 The permuter tries variations of a C function. It needs a clean verified build and
@@ -464,7 +474,7 @@ All commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. R
 
 | Syntax | Options and defaults |
 | --- | --- |
-| `./mml setup [--cache DIR]` | For offline setup, supply the three revision-named `.tar.gz` files listed in `tools/verify/toolchain.py` and a `wheels/` subfolder containing compatible packages and build dependencies. |
+| `./mml setup [--cache DIR]` | For offline setup, supply the three revision-named `.tar.gz` files listed in `tools/verify/toolchain.py` and a `wheels/` subfolder containing compatible packages and build dependencies. An assembler step installed by an older commit is upgraded in place with the patches in `tools/verify/patches`. A tree that setup does not know is left as it is and reported. |
 | `./mml extract [TRACK]` | Optional US Track 1 image. Default is `disks/mml1.us.track1.bin`. |
 | `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
 | `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |

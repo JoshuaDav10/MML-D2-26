@@ -1,4 +1,7 @@
-"""Let a stage C file own the jump tables of its functions.
+"""Let a C file own the jump tables of its functions.
+
+Written for the stage programs. The main program is laid out the same way and
+uses the same code: see `MAIN` below.
 
 A stage program keeps its jump tables in read-only data ahead of the code, in
 the order of the functions that use them. While those bytes sat in a separate
@@ -45,6 +48,10 @@ EFFECT = '#include "stage_effect_init.h"'
 EFFECT_BYTES = bytes([0x20, 0x20, 0x08, 0x00, 0x08, 0x08, 0x02, 0x00])
 
 
+# The main program's configuration. Its stage counterpart is worked out from a source path.
+MAIN = "config/splat.us.rock_neo.yaml"
+
+
 def option(config, name):
     m = re.search(r"(?m)^\s*" + name + r":\s*(\S+)", config)
     return m[1] if m else None
@@ -53,10 +60,15 @@ def option(config, name):
 def layout(config):
     """The code segment of a stage program: load address and ordered pieces."""
     vram = int(option(config, "vram"), 16)
-    items = [(int(m[2], 16), m[3], m[4]) for m in ITEM.finditer(config)]
+    items = [(int(m[2], 16), m[3], m[4]) for m in pieces_of(config)]
     if not items:
         raise ValueError("No pieces in this configuration.")
     return vram, items
+
+
+def pieces_of(config):
+    """The configuration lines that name a piece of the program. The main program's file header is not one."""
+    return [m for m in ITEM.finditer(config) if m[3] != "header"]
 
 
 def owned(items):
@@ -350,11 +362,18 @@ def plan(fs, config, image, named, symbols, sources):
     return pieces, before, after
 
 
-def migrate(root, fs, named, symbols):
-    """Rewrite one stage program's configuration and sources under root. Returns a summary, or ''."""
+def migrate(root, fs, named, symbols, main=False):
+    """Rewrite one program's configuration and sources under root. Returns a summary, or ''.
+
+    fs holds the ledger rows of one stage program, or with main those of the
+    main program: its own functions and the library's, in address order.
+    """
     c_files = sorted({r["source"] for r in fs if r["source"].endswith(".c")})
-    archive, chunk = Path(c_files[0]).parts[1:3]
-    cfg_path = root / "config/overlay" / f"splat.us.{archive}" / (chunk + ".yaml")
+    if main:
+        cfg_path = root / MAIN
+    else:
+        archive, chunk = Path(c_files[0]).parts[1:3]
+        cfg_path = root / "config/overlay" / f"splat.us.{archive}" / (chunk + ".yaml")
     config = cfg_path.read_text()
     image = (root / option(config, "target_path")).read_bytes()
     sources = {src: (root / src).read_text() for src in c_files}
@@ -362,7 +381,7 @@ def migrate(root, fs, named, symbols):
     vram, items = layout(config)
     first = items[0][0]
     text0 = next(off for off, kind, _ in items if kind in TEXT)
-    found = [m for m in ITEM.finditer(config) if int(m[2], 16) < text0]
+    found = [m for m in pieces_of(config) if int(m[2], 16) < text0]
     wanted = [(a - vram + first, kind, stem) for a, kind, stem in pieces]
     every = [x for v in list(before.values()) + list(after.values()) for x in v]
     if wanted == [(int(m[2], 16), m[3], m[4]) for m in found] and not every:

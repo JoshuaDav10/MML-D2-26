@@ -38,6 +38,7 @@ import stage_rodata
 import switches
 import refine
 import pairing
+import rawwords
 from toolchain import HERE, PYTHON, ROOT, STATE
 
 BATCHES = STATE / "batches"
@@ -178,6 +179,33 @@ class World:
         )  # fmt: skip
         return path if path.is_file() else None
 
+    def link_names(self, row):
+        """address -> name for all that a draft in this row's program can name.
+
+        The main program's names come from its linked symbols. A stage adds
+        every name the split wrote for it: each one is a label there or is
+        given an address in the stage's list of outside symbols.
+        """
+        names = {}
+        linked = self.cache / "build/generated.rock_neo.syms.txt"
+        for name, value in re.findall(r"(?m)^([A-Za-z_]\w*) = 0x([0-9a-fA-F]+);", linked.read_text()):
+            names.setdefault(int(value, 16), name)
+        if row["realm"] == "stage":
+            folder = self.cache / "asm" / Path(row["source"]).parent.relative_to("src")
+            found = set()
+            for path in folder.rglob("*.s"):
+                found.update(re.findall(r"\b((?:D|func|jtbl)_([0-9A-F]{8}))\b", path.read_text()))
+            for name, value in found:
+                names[int(value, 16)] = name
+        return names
+
+    def gp(self, row):
+        """The main program's small-data pointer. A stage has none."""
+        if row["realm"] == "stage":
+            return None
+        value = re.search(r"(?m)^\s*gp_value:\s*(0x[0-9A-Fa-f]+)", (ROOT / stage_rodata.MAIN).read_text())
+        return int(value[1], 16) if value else None
+
     def family(self, label):
         """Every location that shares the instruction shape of this function."""
         task = self.task.get(label)
@@ -279,6 +307,39 @@ def retype_prototype(base, name, draft, bare=False):
     return new if count and new != base else None
 
 
+DECLARES = re.compile(
+    r"(?m)^[ \t]*(?:extern[ \t]+)?([A-Za-z_][\w \t\*]*?)\b(func_[0-9A-Fa-f]{8})[ \t]*\([^;{}]*\)[ \t]*[;{]"
+)
+SAME_TYPE = {"int": "s32", "M2C_UNK": "s32", "long": "s32"}
+
+
+def returns(text):
+    """Return type of every func_ declaration or definition in the text, by name."""
+    out = collections.defaultdict(set)
+    for m in DECLARES.finditer(text):
+        kind = re.sub(r"\s+", " ", m[1]).replace(" *", "*").strip()
+        if kind and kind.split(" ")[0] not in ("return", "else", "do", "case", "goto"):
+            out[m[2]].add(SAME_TYPE.get(kind, kind))
+    return out
+
+
+def new_return_types(draft, text, own):
+    """Functions the draft declares with a return type the file does not use for them.
+
+    The compiler accepts two declarations of one function inside two bodies,
+    whatever they say. The clash only shows when that function is written,
+    and by then the draft that caused it is recorded and cannot be changed.
+    """
+    have = returns(text)
+    # only a function that is still to be written in this file can be blocked this way
+    waiting = set(re.findall(r"(?m)^[ \t]*INCLUDE_ASM\([^\n]*\b(func_[0-9A-Fa-f]{8})\s*\)", text))
+    return [
+        (name, sorted(kinds)[0], sorted(have[name])[0])
+        for name, kinds in sorted(returns(draft).items())
+        if name != own and name in waiting and have.get(name) and not kinds & have[name]
+    ]
+
+
 NOISE = re.compile(
     r"warning: .* redefined|previous definition|^\s*\d*\s*\|| In function `|^In file included"
 )
@@ -312,6 +373,14 @@ def submit(world, batch, label, draft, how, spread=True, quiet=False, dry=False)
 
     try:
         base, retype = batch.text(source), False
+        odd = new_return_types(draft, base, name)
+        if odd:
+            other, mine, theirs = odd[0]
+            raise ValueError(
+                f"Your draft declares {other} as returning `{mine}`. This file already declares it as "
+                f"returning `{theirs}`. Use that return type and cast where you use the result. "
+                "Two forms compile now and stop that function from being written later."
+            )
         status, lines = trial(row, place(base, retype))
         clash = set(re.findall(r"conflicting types for `(\w+)'", "\n".join(lines)))
         if status == "ERROR" and clash:
@@ -740,8 +809,15 @@ def brief(args, world, batch):
     text = batch.text(row["source"])
     stub = re.search(r"(?m)^[ \t]*INCLUDE_ASM\([^\n]*\b" + row["name"] + r"\s*\)", text)
     above = text[: stub.start()] if stub else text
+    code, unnamed = stage_rodata.strip(listing.read_text()), []
+    names = world.link_names(row) if rawwords.raw(code) else {}
     print("\n== Instructions ==")
-    for line in stage_rodata.strip(listing.read_text()).splitlines():
+    if names:
+        # the split gives a function with geometry instructions as numbers only
+        code, unnamed = rawwords.read(code, names, world.gp(row))
+        print("(Uses the geometry unit. The split left it as raw words. They are read again here.")
+        print(" Write the geometry instructions as the SDK's inline macros do. See docs/WORKER_BRIEF.md.)")
+    for line in code.splitlines():
         m = re.match(r"\s*/\* \w+ (\w+) \w+ \*/\s*(.*)", line)
         if m:
             print(f"  {m[1][-4:]}  {re.sub(r'  +', ' ', m[2])}")
@@ -763,8 +839,15 @@ def brief(args, world, batch):
         print(draft.strip())
         print("-- result --")
         print("\n".join(lines[:14]))
-    names = {a or b for a, b in USED.findall(listing.read_text())} | {row["name"]}
+    names = {a or b for a, b in USED.findall(code)} | {row["name"]}
     known = declarations(context(batch, row["source"], above).read_text(), names)
+    if unnamed:
+        print("\n== No link name. A draft that declares one of these does not link ==")
+        print("  Reach each through a named neighbour, with the offset on the symbol, not in the index.")
+        for value in unnamed:
+            near = rawwords.nearest(value, world.link_names(row))
+            print(f"  D_{value:08X}" + (f" = {near}" if near else "  (nothing named within 0x1000 below it)"))
+        names -= {f"D_{value:08X}" for value in unnamed}
     print("\n== Already declared in this file. Use these, do not redeclare ==")
     for name in sorted(known):
         for line in known[name][:2]:

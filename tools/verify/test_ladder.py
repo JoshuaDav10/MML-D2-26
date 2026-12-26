@@ -186,6 +186,23 @@ class Submitting(unittest.TestCase):
         self.assertEqual(batch.calls, [])
         self.assertIn("void func_80100000(void) {", seen[0])
 
+    def test_a_new_return_type_for_a_function_the_file_declares_is_named(self):
+        text = (
+            "s32 func_80100000(void) {\n    s32 func_80105A0C();\n    return func_80105A0C(1);\n}\n"
+            "void func_80100040();\n"
+            'INCLUDE_ASM("asm/x", func_80105A0C);\n'
+        )
+        draft = (
+            "void func_80100080(void *arg) {\n    void *func_80105A0C();\n    M2C_UNK func_80100000();\n"
+            "    void func_80100040();\n    s32 func_80109999();\n    return func_80105A0C(arg);\n}\n"
+        )
+        self.assertEqual(
+            ladder.new_return_types(draft, text, "func_80100080"), [("func_80105A0C", "void*", "s32")]
+        )
+        self.assertEqual(ladder.new_return_types(draft.replace("void *func_8010", "s32 func_8010"), text, "x"), [])
+        # a function of another program is never written in this file: nothing to block
+        self.assertEqual(ladder.new_return_types(draft, text.replace("INCLUDE_ASM", "OTHER"), "x"), [])
+
     def test_main_error_looks_past_macro_warnings(self):
         lines = [
             'src/a.c:10: warning: "W4A" redefined',

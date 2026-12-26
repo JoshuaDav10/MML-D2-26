@@ -125,17 +125,20 @@ def recover(world, label):
 
 
 def own(args, world):
-    """Give stage C files the jump tables of their functions. Changes tracked files."""
+    """Give C files the jump tables of their functions. Changes tracked files."""
     import cli
 
     if cli.dirty():
         raise ValueError("Use a clean checkout. This changes configuration and source files.")
     programs = defaultdict(list)
     for row in world.all:
-        if row["realm"] == "stage" and (
-            not args.archive or row["archive"].lower() == args.archive.lower()
-        ):
+        if args.archive and row["archive"].lower() != args.archive.lower():
+            continue
+        if row["realm"] == "stage":
             programs[Path(row["source"]).parts[1:3]].append(row)
+        elif row["archive"] == "rock_neo":
+            # the main program: its own functions and the library's share one read-only data area
+            programs[("rock_neo", "")].append(row)
     changed = failed = 0
     for (archive, chunk), rows in sorted(programs.items()):
         rows.sort(key=lambda r: int(r["vram"], 16))
@@ -147,7 +150,7 @@ def own(args, world):
         named = {int(x, 16) for t in texts for x in re.findall(r"jtbl_([0-9A-Fa-f]{8})", t)}
         symbols = {int(x, 16) for t in texts for x in re.findall(r"\bD_(8[0-9A-Fa-f]{7})\b", t)}
         try:
-            done = stage_rodata.migrate(ROOT, rows, named, symbols)
+            done = stage_rodata.migrate(ROOT, rows, named, symbols, main=archive == "rock_neo")
         except ValueError as error:
             failed += 1
             print(f"{archive}: left as it is. {error}")
@@ -155,7 +158,7 @@ def own(args, world):
         if done:
             changed += 1
             print(f"{archive}: {done}")
-    print(f"Changed {changed} stage programs. {failed} could not be laid out.")
+    print(f"Changed {changed} programs. {failed} could not be laid out.")
     if changed:
         print("Next: git add -A && ./mml verify --staged")
     return int(bool(failed))

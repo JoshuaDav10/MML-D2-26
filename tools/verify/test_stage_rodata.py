@@ -116,6 +116,28 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(config.read_text(), text)
             self.assertEqual((root / "src/ST99/prog/A.c").read_text(), a)
 
+    def test_the_main_program_is_laid_out_the_same_way_and_keeps_its_header_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            tree(root)
+            config = root / stage_rodata.MAIN
+            config.write_text(
+                CONFIG.replace("segments:\n", "segments:\n  - [0x800, header]\n").replace("ST99.prog", "rock_neo")
+            )
+            # the library's functions are in the ledger too, as assembly: their tables stay where they are
+            rows = ROWS[:2] + [dict(ROWS[2], source="asm/psxsdk/code.s")]
+            done = stage_rodata.migrate(root, rows, {VRAM + 8}, set(), main=True)
+            self.assertEqual(done, "1 C pieces, 1 file marks, 1 word blocks, 0 moved includes")
+            text = config.read_text()
+            self.assertIn("  - [0x800, header]\n", text)
+            self.assertIn(
+                "      - [0x800, rodata]\n      - [0x808, .rodata, A]\n"
+                "      - [0x818, rodata]\n      - [0x82C, c, A]\n",
+                text,
+            )
+            self.assertEqual(stage_rodata.layout(text)[1][0], (0x800, "rodata", None))
+            self.assertEqual(stage_rodata.migrate(root, rows, {VRAM + 8}, set(), main=True), "")
+
     def test_a_marked_file_with_tables_outside_its_piece_is_refused(self):
         sources = {"src/ST99/prog/A.c": "RODATA_FILE(01);\n", "src/ST99/prog/B.c": ""}
         config = CONFIG.replace("      - [0x82C, c, A]", "      - [0x808, .rodata, A]\n      - [0x810, rodata]\n      - [0x82C, c, A]")

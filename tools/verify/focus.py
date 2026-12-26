@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import difflib
 import re
 import shutil
 import subprocess as sp
@@ -277,6 +278,33 @@ def link_object(tmp, cache, row, run):
     return addr, size, (tmp / "trial.bin").read_bytes()
 
 
+def lined_up(left, right):
+    """Differences between two listings after lining them up by instruction.
+
+    left, right: offset -> "word mnemonic operands", as disasm gives them.
+    Returns (offset in the original, original lines, draft lines) for each
+    place that differs. A draft that is one instruction longer differs at
+    every later position when compared place by place; lined up, it differs
+    in one. Branch targets are left out of the match, since they move too.
+    """
+
+    def key(text):
+        text = text.split(" ", 1)[1] if " " in text else text
+        if re.match(r"(b|j\b)", text):
+            text = re.sub(r"0x[0-9a-f]+$", "TARGET", text)
+        return text
+
+    a = [(i, key(left[i])) for i in sorted(left)]
+    b = [(i, key(right[i])) for i in sorted(right)]
+    match = difflib.SequenceMatcher(None, [k for _, k in a], [k for _, k in b], autojunk=False)
+    out = []
+    for kind, a0, a1, b0, b1 in match.get_opcodes():
+        if kind != "equal":
+            at = a[a0][0] if a0 < len(a) else (a[-1][0] + 4 if a else 0)
+            out.append((at, [k for _, k in a[a0:a1]], [k for _, k in b[b0:b1]]))
+    return out
+
+
 def compare_trial(tmp, row, expected, origin, raw, addr, size, trial, limit=6):
     base = int(row["vram"], 16)
     start = addr - origin
@@ -297,6 +325,19 @@ def compare_trial(tmp, row, expected, origin, raw, addr, size, trial, limit=6):
         print(
             f"DIFFERENT  {len(offsets)} instruction positions differ. Expected {len(expected)} bytes, got {size}."
         )
+        places = lined_up(left, right)
+        moved = max(sum(len(x[1]) for x in places), sum(len(x[2]) for x in places))
+        if len(expected) != size or 2 * moved < len(offsets):
+            # place by place, everything after an added or missing instruction differs
+            print(
+                f"Lined up by instruction: {len(places)} places differ "
+                f"({sum(len(x[1]) for x in places)} original instructions, "
+                f"{sum(len(x[2]) for x in places)} in the draft)."
+            )
+            for at, ours, theirs in places[:limit]:
+                print(f"  at +0x{at:04x}  original: " + ("; ".join(ours) or "(nothing)"))
+                print("              draft:    " + ("; ".join(theirs) or "(nothing)"))
+            return 1
         for i in offsets[:limit]:
             print(
                 f"  +0x{i:04x}  {left.get(i, '(missing)'):<38} -> {right.get(i, '(missing)')}"

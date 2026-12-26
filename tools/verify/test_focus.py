@@ -74,6 +74,18 @@ class Trial(unittest.TestCase):
             self.assertNotEqual(compare(b"abcdabce"), 0)
             self.assertNotEqual(compare(raw, addr + 4), 0)
 
+    def test_lined_up_shows_one_place_for_one_added_instruction(self):
+        left = {0: "8c820000 lw v0,0(a0)", 4: "10400003 beqz v0,0x80100010", 8: "24020001 li v0,1", 12: "03e00008 jr ra"}
+        right = {
+            0: "8c820000 lw v0,0(a0)", 4: "00000000 nop", 8: "10400003 beqz v0,0x80100014",
+            12: "24020001 li v0,1", 16: "03e00008 jr ra",
+        }
+        # place by place all four later positions differ. Lined up, one instruction was added.
+        self.assertEqual(focus.lined_up(left, right), [(4, [], ["nop"])])
+        self.assertEqual(focus.lined_up(left, left), [])
+        swapped = {**left, 8: "24030001 li v1,1"}
+        self.assertEqual(focus.lined_up(left, swapped), [(8, ["li v0,1"], ["li v1,1"])])
+
     def test_cache_tampering(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "build"

@@ -1,0 +1,266 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -38,6 +38,15 @@
+ )
+ 
+ 
++# The divides process_line writes out in full, with their checks.
++DIVIDE_MACROS = ("div\t", "divu\t", "rem\t", "remu\t")
++
++
++def starts_hilo(inst):
++    """A signed or unsigned multiply or divide: each starts a new HI/LO result."""
++    return inst.startswith(("mult\t", "multu\t") + DIVIDE_MACROS)
++
++
+ def regfirst_quirk(operand):
+     return operand.startswith(ASPSX_REGFIRST_SYM_PREFIXES)
+ 
+@@ -247,6 +256,73 @@
+ 
+         return ""  # warn user?
+ 
++    def hilo_pause(self, res):
++        """After mflo/mfhi: keep two instructions before the next multiply or divide."""
++        next_instruction = self.get_next_instruction(
++            skip=0, ignore_nop=True, ignore_set=True, ignore_label=True
++        )
++        next_next_instruction = self.get_next_instruction(
++            skip=1, ignore_nop=True, ignore_set=True, ignore_label=True
++        )
++        if starts_hilo(next_instruction):
++            # #nop
++            # #nop
++            # mult...
++            skip = 0
++            while True:
++                inst = self.get_next_instruction(skip=skip)
++                skip += 1
++                if inst == next_instruction:
++                    res.append("nop")
++                    res.append("nop")
++                    # Keep the hazard padding, but let process_line expand
++                    # the signed divide with the normal zero/overflow checks.
++                    if self.expand_div and inst.startswith(DIVIDE_MACROS):
++                        skip -= 1
++                    else:
++                        res.append(inst)
++                    break
++                if not inst.startswith("#"):
++                    res.append(inst)
++            self.skip_instructions = skip
++
++        elif starts_hilo(next_next_instruction):
++            # #nop
++            # #nop
++            # addu or lh ...
++            # mult ...
++            skip = 0
++            while True:
++                inst = self.get_next_instruction(skip=skip)
++                skip += 1
++                if inst == next_instruction:
++                    op, *_ = inst.strip().split()
++                    if op in load_mnemonics:
++                        # allow for $at handling later in the script
++                        skip = 0
++                        break
++                    else:
++                        res.append(inst)
++                        res.append(
++                            "nop  # DEBUG: mflo/mfhi with mult/div and 1 instruction"
++                        )
++                elif inst == next_next_instruction:
++                    # Keep the hazard padding, but let process_line expand
++                    # the signed divide with the normal zero/overflow checks.
++                    if self.expand_div and inst.startswith(DIVIDE_MACROS):
++                        skip -= 1
++                    else:
++                        res.append(inst)
++                    break
++                elif not inst.startswith("#"):
++                    res.append(inst)
++            self.skip_instructions = skip
++
++        else:
++            # do nothing
++            pass
++
++
+     def process_line(self, line):
+         res = []
+ 
+@@ -298,73 +374,7 @@
+         elif op in ("mflo", "mfhi"):
+             # cannot use a mult within 2 instructions of mflo/mfhi
+             res.append(line)
+-            next_instruction = self.get_next_instruction(
+-                skip=0, ignore_nop=True, ignore_set=True, ignore_label=True
+-            )
+-            next_next_instruction = self.get_next_instruction(
+-                skip=1, ignore_nop=True, ignore_set=True, ignore_label=True
+-            )
+-            if next_instruction.startswith("mult\t") or next_instruction.startswith(
+-                "div\t"
+-            ):
+-                # #nop
+-                # #nop
+-                # mult...
+-                skip = 0
+-                while True:
+-                    inst = self.get_next_instruction(skip=skip)
+-                    skip += 1
+-                    if inst == next_instruction:
+-                        res.append("nop")
+-                        res.append("nop")
+-                        # Keep the hazard padding, but let process_line expand
+-                        # the signed divide with the normal zero/overflow checks.
+-                        if self.expand_div and inst.startswith("div\t"):
+-                            skip -= 1
+-                        else:
+-                            res.append(inst)
+-                        break
+-                    if not inst.startswith("#"):
+-                        res.append(inst)
+-                self.skip_instructions = skip
+-
+-            elif next_next_instruction.startswith(
+-                "mult\t"
+-            ) or next_next_instruction.startswith("div\t"):
+-                # #nop
+-                # #nop
+-                # addu or lh ...
+-                # mult ...
+-                skip = 0
+-                while True:
+-                    inst = self.get_next_instruction(skip=skip)
+-                    skip += 1
+-                    if inst == next_instruction:
+-                        op, *_ = inst.strip().split()
+-                        if op in load_mnemonics:
+-                            # allow for $at handling later in the script
+-                            skip = 0
+-                            break
+-                        else:
+-                            res.append(inst)
+-                            res.append(
+-                                "nop  # DEBUG: mflo/mfhi with mult/div and 1 instruction"
+-                            )
+-                    elif inst == next_next_instruction:
+-                        # Keep the hazard padding, but let process_line expand
+-                        # the signed divide with the normal zero/overflow checks.
+-                        if self.expand_div and inst.startswith("div\t"):
+-                            skip -= 1
+-                        else:
+-                            res.append(inst)
+-                        break
+-                    elif not inst.startswith("#"):
+-                        res.append(inst)
+-                self.skip_instructions = skip
+-
+-            else:
+-                # do nothing
+-                pass
++            self.hilo_pause(res)
+ 
+         elif op == "break":
+             # turn 'break 7' into 'break 0x0,0x7'
+@@ -373,7 +383,6 @@
+             res.append(line)
+ 
+         elif self.expand_div and op in ("div", "rem"):
+-            # FIXME: handle mult within next 3 instructions!
+             move_from = "mfhi" if op == "rem" else "mflo"
+             r_dest, r_source, r_operand = rest[0].split(",")
+             res.append("# EXPAND_DIV START")
+@@ -397,11 +406,18 @@
+             res.append("# EXPAND_DIV END")
+ 
+             next_instruction = self.get_next_instruction(skip=0)
+-            if reg_in_line(r_dest, next_instruction):
++            # A store or load by name starts with lui $at, which does not read
++            # the result: no nop then (rock_neo/Swing_Camera2 ends mflo; lui; sb).
++            if starts_hilo(next_instruction):
++                # two instructions before the next multiply or divide, used there or not
++                self.hilo_pause(res)
++            elif reg_in_line(r_dest, next_instruction) and not uses_at(next_instruction):
+                 res.append(f"nop # DEBUG: {op} and {r_dest} in {next_instruction}")
++            else:
++                self.hilo_pause(res)
+ 
+-        elif self.expand_div and op == "divu":
+-            # FIXME: handle mult within next 3 instructions!
++        elif self.expand_div and op in ("divu", "remu"):
++            move_from = "mfhi" if op == "remu" else "mflo"
+             r_dest, r_source, r_operand = rest[0].split(",")
+             res.append(".set\tnoat")
+             res.append(f"divu\t$zero,{r_source},{r_operand}")
+@@ -409,12 +425,19 @@
+             res.append("nop")
+             res.append("break\t0x7")
+             res.append(f".L_NOT_DIV_BY_ZERO_{self.line_index}:")
+-            res.append(f"mflo\t{r_dest}")
++            res.append(f"{move_from}\t{r_dest}")
+             res.append(".set\tat")
+ 
+             next_instruction = self.get_next_instruction(skip=0)
+-            if reg_in_line(r_dest, next_instruction):
++            # A store or load by name starts with lui $at, which does not read
++            # the result: no nop then (rock_neo/Swing_Camera2 ends mflo; lui; sb).
++            if starts_hilo(next_instruction):
++                # two instructions before the next multiply or divide, used there or not
++                self.hilo_pause(res)
++            elif reg_in_line(r_dest, next_instruction) and not uses_at(next_instruction):
+                 res.append(f"nop # DEBUG: {op} and {r_dest} in {next_instruction}")
++            else:
++                self.hilo_pause(res)
+ 
+         elif op == "sltu":
+             r_dest, r_source, r_operand = rest[0].split(",")
+@@ -435,6 +458,19 @@
+             if self.is_reorder:
+                 res.append("nop  # DEBUG: branch/jump")
+ 
++        elif (
++            op == "lwl"
++            and (match := re.match(r"(\$[a-z0-9]+),\s*([^(%][^(]*)\(([^)]+)\)", " ".join(rest)))
++            and regfirst_quirk(match.group(2))
++        ):
++            # The left half of an unaligned load. GAS would add the base
++            # register last. Its lwr, a load above, adds it first.
++            res.append(".set\tnoat")
++            res.append(f"lui\t$at,%hi({match.group(2)})")
++            res.append(f"addu\t$at,{match.group(3)},$at")
++            res.append(f"lwl\t{match.group(1)},%lo({match.group(2)})($at)")
++            res.append(".set\tat")
++
+         elif op in load_mnemonics:
+             rest = " ".join(rest)
+             if match := re.match(r"(\$[a-z0-9]+),\s*%lo\(([^(]+)\)\(([^(]+)\)", rest):
+@@ -550,13 +586,10 @@
+                         f"nop # DEBUG: is_addend (r_dest: {r_dest}) '{next_instruction}' does not use $at"
+                     )
+ 
+-            elif (
+-                not is_addend
+-                and r_source in ("$2", "$v0")
+-                and r_source == r_dest
+-                and int(operand) > 32767
+-            ):
++            elif not is_addend and r_source and int(operand, 0) > 32767:
+                 # e.g. lhu	$2,49344($2)
++                #      lw	$22,528482760($2)  (scratchpad, indexed)
++                # Whatever the registers, the base register is added first.
+                 res.append(".set\tnoat")
+                 res.append(f"lui\t$at,%hi({operand})")
+                 res.append(f"addu\t$at,{r_source},$at")
+@@ -609,7 +642,8 @@
+                     re.match(r"^-?\d+$", operand)
+                     or re.match(r"^-?0x[A-Fa-f0-9]+$", operand)
+                 )
+-                if symbolic and regfirst_quirk(operand):
++                far = not symbolic and operand.lstrip("-").isdigit() and int(operand) > 32767
++                if far or (symbolic and regfirst_quirk(operand)):
+                     res.append(".set\tnoat")
+                     res.append(f"lui\t$at,%hi({operand})")
+                     res.append(f"addu\t$at,{r_base},$at")

@@ -5,6 +5,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import stage_rodata
+
 
 def run(args, output=None):
     subprocess.run(args, stdout=output, check=True)
@@ -36,6 +38,8 @@ def main(jobs):
     Path("logs").mkdir()
     print("[2/5] Splitting the original files into named pieces", flush=True)
     split(Path("config/splat.us.rock_neo.yaml"))
+    # Unmatched functions bring their jump tables with them. The stage build does the same.
+    stage_rodata.after_split(stage_rodata.MAIN)
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(split, sorted(Path("config/overlay").glob("*/*.yaml"))))
     print("[3/5] Blocking assembly fallbacks for functions claimed as C", flush=True)

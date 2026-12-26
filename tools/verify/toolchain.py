@@ -119,25 +119,34 @@ def check_tools():
     return expected
 
 
-# The only installed tree eligible for the in-place, offline upgrade.
-OLD_MASPX = "0438f68d8ca318eb9cbfe79e9f88edaab7be469e61901d7e9ffd006ccfe38e32"
+# Later changes to maspx, in the order they are applied on top of maspx.patch.
+MASPX_STEPS = ("maspx-div.patch", "maspx-pause.patch")
+# The only installed trees eligible for the in-place, offline upgrade, and
+# how many of those steps each already has.
+OLD_MASPX = {
+    "0438f68d8ca318eb9cbfe79e9f88edaab7be469e61901d7e9ffd006ccfe38e32": 0,
+    "35f8b4b2a35cb84ec68b1989a447082323bb7226f55b00d9a876735dda9bdd84": 1,
+}
 
 
-def patch_division(folder):
-    subprocess.run(
-        ["patch", "-s", "--batch", "--fuzz=0", "-p1", "-i",
-         HERE / "patches/maspx-div.patch"],
-        cwd=folder, check=True,
-    )
+def patch_maspx(folder, done=0):
+    for name in MASPX_STEPS[done:]:
+        subprocess.run(
+            ["patch", "-s", "--batch", "--fuzz=0", "-p1", "-i", HERE / "patches" / name],
+            cwd=folder, check=True,
+        )
 
 
 def upgrade_maspx(target, expected):
     # Patch an isolated copy. Unknown or user-edited installations stay intact.
+    done = OLD_MASPX.get(installed_hash(target))
+    if done is None:
+        raise ValueError("Unexpected maspx tree. Refusing upgrade.")
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         copy = Path(tmp) / "maspx"
         shutil.copytree(target, copy, ignore=shutil.ignore_patterns("__pycache__"))
-        patch_division(copy)
-        if installed_hash(copy) != expected or installed_hash(target) != OLD_MASPX:
+        patch_maspx(copy, done)
+        if installed_hash(copy) != expected:
             raise ValueError("Unexpected maspx tree. Refusing upgrade.")
         module = Path("maspsx/__init__.py")
         (copy / module).replace(target / module)
@@ -150,7 +159,7 @@ def install_tool(name, cache):
     if target.is_symlink():
         raise ValueError(f"Refusing to replace symlink {target}")
     if target.exists() and any(target.iterdir()):
-        if name == "maspx" and installed_hash(target) == OLD_MASPX:
+        if name == "maspx" and installed_hash(target) in OLD_MASPX:
             upgrade_maspx(target, expected)
         if installed_hash(target) != expected:
             raise ValueError(
@@ -188,7 +197,7 @@ def install_tool(name, cache):
             check=True,
         )
         if name == "maspx":
-            patch_division(folder)
+            patch_maspx(folder)
         if installed_hash(folder) != expected:
             raise ValueError(f"Unexpected patched tree for {name}")
         folder.rename(target)
