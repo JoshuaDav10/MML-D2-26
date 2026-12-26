@@ -8,7 +8,9 @@
   ./mml submit    test a draft. If exact, record it and copy it to every
                   function with the same instruction shape.
   ./mml defer     give up on a function and pass it to a stronger worker.
-  ./mml batch     status, check or merge a batch of recorded drafts.
+  ./mml batch     status, check, spread or merge a batch of recorded drafts.
+                  spread copies every recorded draft to its look-alikes again,
+                  for use after other drafts changed what a file declares.
 
 Nothing here edits the checkout until ./mml batch merge. Recorded drafts live
 in .mml/batches/NAME/files as full copies of the changed source files, so any
@@ -43,6 +45,7 @@ NUMBER = re.compile(r"(?<![\w.])-?(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.])")
 LITERAL = re.compile(r"(?<![\w.])(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.xX])")
 USED = re.compile(r"\bjal\s+(\w+)|%(?:hi|lo)\((\w+)")
 GUARD = re.compile(r"(?ms)^#ifndef (STAGE_\w+_H)\n#define \1\n(.*?)^#endif[^\n]*\n")
+TYPEDEF = re.compile(r"(?ms)^typedef\b[^;{]*(?:\{.*?^\}[^;\n]*)?;\n")
 ONE_LINE = re.compile(r"^(?!typedef|return|#)[A-Za-z_][^{}=]*;$")
 TABLE_CALL = re.compile(r"\*\(&(D_[0-9A-F]{8}) \+ \((.+?) \* 4\)\)\(")
 CONTEXT_TAIL = "\ntypedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;\n"
@@ -66,23 +69,34 @@ class Batch:
         for sub in ("files", "drafts", "locks", "context"):
             (self.dir / sub).mkdir(parents=True, exist_ok=True)
 
-    def bind(self, tree):
-        """A batch holds copies of source files, so it fits one version of them."""
-        mark = self.dir / "source-tree"
-        if not mark.is_file():
-            mark.write_text(tree + "\n")
-        elif mark.read_text().strip() != tree:
-            raise ValueError(
-                f"Batch {self.name} was started on other source files. "
-                "Merge it there or pick a new --batch name."
-            )
-
     def shadow(self, source):
         return self.dir / "files" / source
 
+    def stale(self, source):
+        """True when the checkout's file changed after the batch copied it."""
+        mark = self.dir / "base" / (source + ".sha1")
+        now = hashlib.sha1((ROOT / source).read_bytes()).hexdigest()
+        return mark.is_file() and mark.read_text().strip() != now
+
     def text(self, source):
         path = self.shadow(source)
-        return (path if path.is_file() else ROOT / source).read_text()
+        if not path.is_file():
+            return (ROOT / source).read_text()
+        if self.stale(source):
+            raise ValueError(
+                f"{source} changed in the checkout after batch {self.name} recorded "
+                "drafts for it. Merge that batch first or pick a new --batch name."
+            )
+        return path.read_text()
+
+    def write(self, source, text):
+        path = self.shadow(source)
+        mark = self.dir / "base" / (source + ".sha1")
+        if not path.is_file():
+            mark.parent.mkdir(parents=True, exist_ok=True)
+            mark.write_text(hashlib.sha1((ROOT / source).read_bytes()).hexdigest())
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
 
     @contextlib.contextmanager
     def lock(self, key):
@@ -121,7 +135,9 @@ class World:
     def __init__(self, git):
         self.git = git
         self.head, self.report, self.cache, rows = focus.verified_inputs(git)
-        self.rows = {workqueue.label(r): r for r in rows if r["realm"] == "stage"}
+        self.rows = {
+            workqueue.label(r): r for r in rows if r["realm"] in ("stage", "engine")
+        }
         self.all = rows
         self.tasks = workqueue.load(self.head)
         self.task = {}
@@ -137,7 +153,7 @@ class World:
 
     def listing(self, label):
         """Instruction text of an unmatched function, or None."""
-        row = self.rows.get(label)  # stage functions only
+        row = self.rows.get(label)
         if not row or not row["source"].endswith(".c"):
             return None
         source = Path(row["source"])
@@ -188,25 +204,97 @@ def wrap(draft):
     return OPEN + "\n" + draft.strip("\n") + "\n" + CLOSE
 
 
+def drop_known_types(draft, base):
+    """Leave out type definitions the file already has, word for word.
+
+    A second definition of a type does not compile, even an identical one.
+    Blocks under a STAGE_..._H guard are left alone. The guard handles those.
+    """
+    guarded = [m.span() for m in GUARD.finditer(draft)]
+
+    def swap(m):
+        inside = any(a <= m.start() < b for a, b in guarded)
+        return m[0] if inside or m[0] not in base else ""
+
+    return TYPEDEF.sub(swap, draft)
+
+
+def without(draft, names):
+    """The draft minus its own declarations of these names.
+
+    Used when the file already declares them another way. The file's version
+    then applies, and the trial shows whether the code is still exact.
+    """
+    guarded = [m.span() for m in GUARD.finditer(draft)]
+    for name in names:
+        word = r"\b" + re.escape(name) + r"\b"
+        line = re.compile(r"(?m)^(?!typedef)[A-Za-z_][^\n;{}=]*" + word + r"[^\n;{}=]*;[ \t]*\n")
+        draft = line.sub("", draft)
+
+        def swap(m, name=name):
+            inside = any(a <= m.start() < b for a, b in guarded)
+            named = re.search(r"\b" + re.escape(name) + r"\s*;\n$", m[0])
+            return m[0] if inside or not named else ""
+
+        draft = TYPEDEF.sub(swap, draft)
+    return draft
+
+
+def retype_prototype(base, name, draft):
+    """Make an earlier one-line declaration of a function match its definition.
+
+    Returns the changed file text, or None when there is nothing to change.
+    Callers compiled against the old declaration are covered by the trial,
+    which compares the whole stage program.
+    """
+    head = r"(?m)^([A-Za-z_][^\n;{}()=]*\b" + re.escape(name) + r"\s*\([^;{}]*\))"
+    m = re.search(head + r"\s*\{", draft)
+    if not m:
+        return None
+    signature = re.sub(r"\s+", " ", m[1]) + ";"
+    new, count = re.subn(head + r";[ \t]*$", signature, base)
+    return new if count and new != base else None
+
+
 def submit(world, batch, label, draft, how, spread=True, quiet=False):
     """Test a draft in its file as the batch has it. Record it when exact."""
     row = world.rows[label]
-    source = row["source"]
+    source, name = row["source"], row["name"]
     if label in batch.recorded():
         return "RECORDED", ["Already recorded in this batch."]
+    note = []
+
+    def place(text, retype):
+        if retype:
+            text = retype_prototype(text, name, draft) or text
+        return focus.insert(text, name, wrap(drop_known_types(draft, text)))
+
     try:
-        base = batch.text(source)
-        status, lines = trial(row, focus.insert(base, row["name"], wrap(draft)))
+        base, retype = batch.text(source), False
+        status, lines = trial(row, place(base, retype))
+        clash = set(re.findall(r"conflicting types for `(\w+)'", "\n".join(lines)))
+        if status == "ERROR" and clash:
+            # the file declares these another way: use the file's version
+            original, draft = draft, without(draft, clash - {name})
+            retype = name in clash and bool(retype_prototype(base, name, draft))
+            again = trial(row, place(base, retype))
+            if again[0] == "EXACT":
+                status, lines = again
+                kept = sorted(clash - {name})
+                if kept:
+                    note.append("Used the file's own declaration of " + ", ".join(kept) + ".")
+                if retype:
+                    note.append("An earlier declaration of it was changed to match.")
+            else:
+                draft, retype = original, False
         if status == "EXACT":
             with batch.lock(source):
                 current = batch.text(source)
-                text = focus.insert(current, row["name"], wrap(draft))
+                text = place(current, retype)
                 if current != base:  # another worker recorded here meanwhile
                     status, lines = trial(row, text)
                 if status == "EXACT":
-                    path = batch.shadow(source)
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(text)
+                    batch.write(source, text)
     except ValueError as error:
         status, lines = "ERROR", [str(error)]
     differing = lines[0].split()[1] if status == "DIFFERENT" else ""
@@ -217,6 +305,7 @@ def submit(world, batch, label, draft, how, spread=True, quiet=False):
     )  # fmt: skip
     if status != "EXACT":
         return status, lines
+    lines = lines + note
     task = world.task.get(label, {})
     saved = batch.dir / "drafts" / (label + ".c")
     saved.parent.mkdir(parents=True, exist_ok=True)
@@ -369,10 +458,10 @@ def tidy_machine(body):
         )
     body = re.sub(r"(?m)[ \t]+/\* extern \*/$", "", body)
     # the marker sits on the function, below the declarations it needs
-    return re.sub(r"(?m)^(?=[A-Za-z_][^;=\n]*\)\s*\{\s*$)", MACHINE + "\n", body, 1)
+    return re.sub(r"(?m)^(?=[A-Za-z_][^;=\n]*\)\s*\{\s*$)", MACHINE + "\n", body, count=1)
 
 
-def machine_draft(world, batch, label, flags=(), committed=False):
+def machine_draft(world, batch, label, flags=(), committed=False, above=None):
     """Translate one function with no person or model. None if it cannot.
 
     With committed, the translator sees the file as committed, not as the batch
@@ -384,7 +473,10 @@ def machine_draft(world, batch, label, flags=(), committed=False):
     if not listing or not (ROOT / "tools/m2c/m2c.py").is_file():
         return None
     source = world.rows[label]["source"]
-    types = context(batch, source, (ROOT / source).read_text() if committed else None)
+    # above: only the part of the file before the function, so the translator
+    # relies on nothing declared further down. Exact, but one context per call.
+    whole = (ROOT / source).read_text() if committed else None
+    types = context(batch, source, above if above is not None else whole)
     p = subprocess.run(
         [str(PYTHON), "tools/m2c/m2c.py", "-t", "mipsel-gcc-c", "--valid-syntax",
          "--globals", "used", "--context", str(types), *flags, str(listing)],
@@ -406,6 +498,7 @@ def auto(args, world, batch):
         t for t in world.tasks
         if t["Tier"] in tiers and t["Target"] in world.rows
         and t["Source"].endswith(".c") and t["Target"] not in skip
+        and (not args.archive or t["Target"].split("/")[0].lower() == args.archive.lower())
     ][: args.limit]  # fmt: skip
     print(f"Machine translation of {len(tasks)} functions, {args.jobs} at a time.")
 
@@ -566,6 +659,8 @@ def brief(args, world, batch):
             f"An exact draft is copied to them ({task.get('Unlocks', '?')} bytes in all)."
         )
     text = batch.text(row["source"])
+    stub = re.search(r"(?m)^[ \t]*INCLUDE_ASM\([^\n]*\b" + row["name"] + r"\s*\)", text)
+    above = text[: stub.start()] if stub else text
     print("\n== Instructions ==")
     for line in listing.read_text().splitlines():
         m = re.match(r"\s*/\* \w+ (\w+) \w+ \*/\s*(.*)", line)
@@ -573,21 +668,20 @@ def brief(args, world, batch):
             print(f"  {m[1][-4:]}  {re.sub(r'  +', ' ', m[2])}")
         elif line.strip().startswith((".L", "glabel")) or line.strip().endswith(":"):
             print(line.strip())
-    draft = machine_draft(world, batch, label)
+    draft = machine_draft(world, batch, label, above=above)
     if draft:
         status, lines = trial(row, focus.insert(text, row["name"], wrap(draft)))
         print(f"\n== Machine draft: {status} ==")
         print(draft.strip())
         print("-- result --")
         print("\n".join(lines[:14]))
-    names = {a or b for a, b in USED.findall(listing.read_text())}
-    ctx = context(batch, row["source"]).read_text()
-    known = declarations(ctx, names)
+    names = {a or b for a, b in USED.findall(listing.read_text())} | {row["name"]}
+    known = declarations(context(batch, row["source"], above).read_text(), names)
     print("\n== Already declared in this file. Use these, do not redeclare ==")
     for name in sorted(known):
         for line in known[name][:2]:
             print("  " + line[:160])
-    missing = sorted(names - set(known))
+    missing = sorted(names - set(known) - {row["name"]})
     if missing:
         print("== Not declared yet. Declare in your draft ==")
         print("  " + " ".join(missing))
@@ -754,13 +848,24 @@ def batch_command(args, world, batch):
             print(f"  {name}: {tries} drafts submitted, {exact} exact")
         print(f"  deferred: {len(batch.rows('deferred'))}")
         return 0
+    if args.action == "spread":
+        before = len(done)
+        for label, r in sorted(done.items()):
+            saved = batch.dir / "drafts" / (label + ".c")
+            if not r["how"].startswith("copy") and saved.is_file():
+                spread_draft(world, batch, label, saved.read_text(), quiet=True)
+        after = batch.recorded()
+        print(f"Copied recorded drafts again: {len(after) - before} more look-alikes fit.")
+        return 0
     if args.action == "check":
         total, bad = recheck(world, batch, batch.text, args.jobs)
         print(f"{total - len(bad)} of {total} recorded copies are exact in the batch files.")
         return 1 if bad else 0
-    if world.git("status", "--porcelain"):
-        raise ValueError("Merge needs a clean checkout.")
     sources = sorted({world.rows[label]["source"] for label in done})
+    if world.git("status", "--porcelain", "--", *sources):
+        raise ValueError("Merge needs the files it will write to be unchanged.")
+    if any(batch.stale(source) for source in sources):
+        raise ValueError("This batch was recorded against older source files.")
     written = {}
     for source in sources:
         (ROOT / source).write_text(merged(batch, source, written))
@@ -789,6 +894,7 @@ def register(sub):
 
     a = common(sub.add_parser("auto", help="machine-translate the queue, keep what is exact"), False)  # fmt: skip
     a.add_argument("--tier", default="standard,hard")
+    a.add_argument("--archive", help="only this archive, such as ST11 or rock_neo")
     a.add_argument("--limit", type=int, default=100000)
     a.add_argument("--retry", action="store_true", help="redo functions already tried")
     a.add_argument("-j", "--jobs", type=int, default=min(os.cpu_count() or 1, 10))
@@ -801,7 +907,7 @@ def register(sub):
     d.add_argument("--note", required=True, help="what was tried and where it misses")
     d.add_argument("--draft", type=Path, help="best draft so far")
     b = sub.add_parser("batch", help="inspect, recheck or merge recorded drafts")
-    b.add_argument("action", choices=("status", "check", "merge"))
+    b.add_argument("action", choices=("status", "check", "spread", "merge"))
     b.add_argument("batch", nargs="?", default="current")
     b.add_argument("-j", "--jobs", type=int, default=min(os.cpu_count() or 1, 10))
 
@@ -810,7 +916,6 @@ def main(args, git):
     world = World(git)
     focus.check_trial_inputs(git, world.head, world.report)
     batch = Batch(args.batch)
-    batch.bind(git("rev-parse", "HEAD:src"))
     run = {
         "auto": auto, "brief": brief, "submit": submit_command,
         "defer": defer, "batch": batch_command,

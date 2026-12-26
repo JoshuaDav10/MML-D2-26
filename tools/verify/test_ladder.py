@@ -85,6 +85,45 @@ static int table[2] = { 1, 2 };
         )
 
 
+class Submitting(unittest.TestCase):
+    def test_drop_known_types(self):
+        one = "typedef struct {\n    s16 x, y;\n} Vec16;\n"
+        two = "typedef s32 Fixed;\n"
+        guard = "#ifndef STAGE_A_H\n#define STAGE_A_H\n" + two + "#endif\n"
+        draft = one + two + guard + "void f(void) {\n}\n"
+        self.assertEqual(
+            ladder.drop_known_types(draft, "int a;\n" + one + two),
+            guard + "void f(void) {\n}\n",
+        )
+        self.assertEqual(ladder.drop_known_types(draft, "typedef s16 Fixed;\n"), draft)
+
+    def test_without(self):
+        guard = "#ifndef STAGE_A_H\n#define STAGE_A_H\ntypedef s32 Vec16;\n#endif\n"
+        draft = (
+            "extern u8 D_80116FBC[];\nvoid func_80031988(Actor *);\n"
+            "typedef struct {\n    s16 x;\n} Vec16;\ntypedef s32 Other;\n"
+            + guard
+            + "void f(void) {\n    func_80031988(0);\n}\n"
+        )
+        self.assertEqual(
+            ladder.without(draft, {"func_80031988", "Vec16"}),
+            "extern u8 D_80116FBC[];\ntypedef s32 Other;\n"
+            + guard
+            + "void f(void) {\n    func_80031988(0);\n}\n",
+        )
+
+    def test_retype_prototype(self):
+        base = "void func_80104900(void);\nvoid func_8010491C(void);\nint x;\n"
+        draft = "s32 func_8010491C(Actor *actor,\n                  s32 n) {\n    return n;\n}\n"
+        self.assertEqual(
+            ladder.retype_prototype(base, "func_8010491C", draft),
+            "void func_80104900(void);\ns32 func_8010491C(Actor *actor, s32 n);\nint x;\n",
+        )
+        self.assertIsNone(ladder.retype_prototype("int x;\n", "func_8010491C", draft))
+        same = "s32 func_8010491C(Actor *actor, s32 n);\n"
+        self.assertIsNone(ladder.retype_prototype(same, "func_8010491C", draft))
+
+
 class Merging(unittest.TestCase):
     def test_clean_drops_repeats_only_inside_drafts(self):
         o, c = ladder.OPEN, ladder.CLOSE

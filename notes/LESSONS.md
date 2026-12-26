@@ -1602,3 +1602,39 @@ unexpanded. That tool is checksummed, so the change is the owner's call.
 - **A pointer with an `s16` right after it** matched as one struct. As two
   plain variables the compiler reuses the stored pointer and does not reload it.
 - **Two returning blocks in the wrong order:** flip which one returns early.
+
+## 2026-12-25 — THE LADDER: MACHINE TRANSLATION FIRST, THEN WORKERS WITH A BRIEF
+
+The method and its measurements are in `docs/PLAYBOOK.md`. What it taught about
+the work itself:
+
+- **About one remaining stage function in four is exact straight out of m2c**,
+  given the file's own declarations as context. Nobody had tried, because m2c
+  output is usually treated as a rough draft to rewrite. Test it before reading it.
+- **A translation is exact or it needs a reader.** Other m2c settings and
+  scripted repairs of its known mistakes solved 3 of 300 misses. Do not tune it.
+- **Order work by what it unlocks.** The 160 highest-leverage leaders unlocked
+  about as many bytes as the 1,500 lowest. Sort by bytes across look-alikes per
+  instruction to write, not by size or by address.
+- **Test a draft where it will live, next to the drafts already accepted.**
+  The batch keeps a full copy of each changed file, so a clash between two
+  workers appears when the second one submits and is fixed by its author.
+- **One exact trial proves the whole stage program**, because the trial compares
+  the linked output, not just the function. A draft that would disturb an
+  already matched neighbour is refused on the spot.
+
+**More compiler habits, from the second round of workers**
+
+- A frame 8 bytes too small: add an unused local such as `s32 unused[2];`. A
+  single unused `s8` does the same.
+- `__builtin_abs(x)` gives `bgez; nop; negu`.
+- `a = b = x;` avoids a reload that two assignments cause.
+- `x - 2 - (rand() & 1)` is regrouped. `(u16)(x - 2) - (rand() & 1)` is not.
+- For `addu v0,s1,v0` before each use, give `work + i * 8` its own local per use.
+- `s32 v; v = -(s16)v;` keeps the `sll/sra` pair.
+- `p = (*pp)++` gives the extra `move` that `p = *pp; (*pp)++;` does not.
+- Linking a drawing primitive into a list wants a struct with a 24-bit
+  bitfield for the address. Masks and shifts reload the list pointer.
+- A data symbol 4 bytes off from the one in the listing is a field of a struct
+  that starts lower. One struct declaration covers both.
+

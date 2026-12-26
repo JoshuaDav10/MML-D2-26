@@ -44,6 +44,7 @@ Then repeat with workers on what is left:
 ./mml queue
 # give each worker docs/WORKER_BRIEF.md and its own slice of .mml/queue.csv
 ./mml batch status r2            # drafts submitted and exact, per worker
+./mml batch spread r2            # copy every draft to its look-alikes once more
 ./mml batch check r2 && ./mml batch merge r2
 git add -A && ./mml verify --staged
 ```
@@ -54,6 +55,14 @@ always tested together with every draft recorded before it in the same file.
 Two drafts that disagree about a declaration fail at `submit`, where the author
 can still fix it, not at merge. The checkout is untouched until `batch merge`,
 so any number of workers share one checkout with no private copies.
+
+When a copy clashes with what the other file already declares, `submit` drops
+the draft's own declaration, uses the file's, and keeps the result only if it
+is still exact. When a function is defined after an older one-line declaration
+of it with other types, that declaration is rewritten to match. Both are safe
+because a trial compares the whole stage program, not one function.
+
+Two batches that touch different files can be merged one after the other.
 
 While a batch is open, nobody edits tracked files. `./mml try` refuses to run
 when build inputs differ from the verified commit, which would stop every worker.
@@ -82,12 +91,25 @@ round three workers described the same things three ways, and reconciling about
 
 ## What is measured so far
 
-Run on 2026-12-25 at 6,079 distinct functions remaining.
+All on 2026-12-25. Each figure is from a clean `./mml verify` or from the
+batch's own `results.csv` and `attempts.csv`.
 
-| Method | Result | Model tokens |
-| --- | --- | --- |
-| Three strong-model workers, hand-written drafts, hand-stamped copies | 852 functions | about 1.7 million |
-| `./mml auto`, plain setting | see the results section below | none |
+**Rung 0, commit `afbb62b`.** 6,079 distinct functions remained.
+
+| Step | Result |
+| --- | --- |
+| Leaders in the queue | 3,166 |
+| Translated and tested | 2,845. The other 321 have a jump table |
+| Exact from their translation | 686, about one in four |
+| Copies to look-alikes that fitted | 725 |
+| Look-alikes exact from their own translation instead | 77 of 119 |
+| **Verified gain** | **1,115 distinct functions, 119,888 bytes** |
+| Cost | about 20 minutes of CPU on 12 cores, no model tokens |
+
+For comparison, the round before it (commit `78d925f`) used three strong-model
+workers who wrote drafts by hand and copied them with a private script. It
+gained 852 functions for about 1.7 million tokens, and the lead then spent
+longer reconciling declarations than the workers spent writing.
 
 Things that were tried and did **not** pay, so nobody needs to try them again:
 

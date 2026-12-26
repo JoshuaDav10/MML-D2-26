@@ -59,6 +59,18 @@ Mega Man Legends (PlayStation, US). The compiler is GCC 2.7.2 at `-O2`.
    and move on. A stronger worker picks it up with your note. Moving on is the
    right call. Do not keep trying variations.
 
+## Reading the machine draft
+
+It is a starting point with known flaws.
+
+- It adds byte offsets to typed pointers, as in `arg0 + 0x348`. C multiplies
+  that by the size of the struct. Write `(u8 *)arg0 + 0x348`, or a named field.
+- It reads padding fields such as `arg0->padE[1]`. Use a real field or a cast.
+- It guesses the arguments of functions it has no declaration for, and may pass
+  too many or too few.
+- A data symbol that seems 4 bytes off is a field of a struct that starts at
+  the lower address. Declare one struct and reach both through it.
+
 ## Writing style
 
 - One function per draft, with a one-line comment above it saying what it does
@@ -84,6 +96,13 @@ Read the last three sections of `notes/LESSONS.md` once. The habits that come
 up most:
 
 - The order of local declarations changes the order of the first instructions.
+- A stack frame 8 bytes too small wants an unused local, such as `s32 unused[2];`.
+- Struct assignment gives the `lwl/lwr` and `swl/swr` copies. Field-by-field
+  assignment does not.
+- `__builtin_abs(x)` gives `bgez; nop; negu`.
+- `a = b = x;` avoids a reload that two separate assignments cause.
+- An expression the compiler regroups, such as `x - 2 - (rand() & 1)`, stays in
+  order with a cast on the first part: `(u16)(x - 2) - (rand() & 1)`.
 - `if/else` with a store in each arm often matches where a `?:` does not.
 - A call shared by several `switch` cases may need one call site and `goto`.
 - `(s16)` and `(u8)` casts decide between `sll/sra`, `andi` and nothing.

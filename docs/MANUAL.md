@@ -22,7 +22,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Get one page on a function before writing it | `./mml brief func_80108B9C --archive ST03` |
 | Test a draft, record it and copy it to look-alikes | `./mml submit func_80108B9C --archive ST03 --draft my.c` |
 | Hand a function to a stronger worker | `./mml defer func_80108B9C --archive ST03 --note "…"` |
-| Review, recheck or merge recorded drafts | `./mml batch status`, `check` or `merge` |
+| Review, recheck, re-copy or merge recorded drafts | `./mml batch status`, `check`, `spread` or `merge` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Test a saved edit | `./mml try func_8001D878` |
