@@ -9988,7 +9988,24 @@ void func_801137D0(void) {
 void func_801138B8(EVE_WORK *evp) {
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_801138C0);
+/*<batch*/
+/* When the argument's state is 1, saves the two bytes, clears them and requests sequence 0x81. */
+void func_801138C0(u8 *actor) {
+    extern u8 D_800B5320, D_800B5321, D_800B55F8, D_80118D48, D_80118D4C;
+    u8 first, second;
+
+    if (*(s32 *)(actor + 0x10) == 1) {
+        first = D_800B5320;
+        second = D_800B5321;
+        D_800B55F8 = 0x81;
+        D_800B5321 = 0;
+        D_800B5320 = 0;
+        D_80118D48 = first;
+        D_80118D4C = second;
+    }
+}
+/*batch>*/
+
 extern s8 D_800B55F8;
 
 /* On frame 1 set the event byte and start both parts; update them every frame. */
