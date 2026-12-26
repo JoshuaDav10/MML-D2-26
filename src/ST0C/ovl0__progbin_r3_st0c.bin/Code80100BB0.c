@@ -1,4 +1,10 @@
 #include "common.h"
+
+INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_8010012C);
+INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100168);
+INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801008FC);
+INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100A40);
+
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
 #include "stage_flyer_update.h"

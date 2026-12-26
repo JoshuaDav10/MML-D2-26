@@ -36,7 +36,6 @@ segments:
       # are written by ./mml switches --own: run it again instead of editing them.
       - [0x800, rodata]
       - [0x824, .rodata, Code801007A8]
-      - [0xA1C, rodata]
-      - [0xFA8, c, Code801007A8]
+      - [0xA1C, c, Code801007A8]
       - [0xCD60, data]
   - [0x146C4]

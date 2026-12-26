@@ -44,27 +44,26 @@ def key(row):
     return (row["archive"], row["vram"])
 
 
-def span(rows):
-    """(archive, first address, end) of rows that must lie end to end in one archive."""
-    rows = sorted(rows, key=lambda r: int(r["vram"], 16))
-    need(len({r["archive"] for r in rows}) == 1, ("more than one archive", key(rows[0])))
-    at = int(rows[0]["vram"], 16)
-    for r in rows:
-        need(int(r["vram"], 16) == at, (key(r), "rows do not lie end to end"))
-        at += int(r["bytes"])
-    return rows[0]["archive"], int(rows[0]["vram"], 16), at
+def covered(row, rows):
+    """True when every address of row lies in one of rows, all of the same archive."""
+    at, end = int(row["vram"], 16), int(row["vram"], 16) + int(row["bytes"])
+    for r in sorted(rows, key=lambda r: int(r["vram"], 16)):
+        lo, hi = int(r["vram"], 16), int(r["vram"], 16) + int(r["bytes"])
+        if r["archive"] == row["archive"] and lo <= at < hi:
+            at = hi
+    return at >= end
 
 
 def amend(ledger, changes):
     """Apply the reviewed corrections to a ledger that was made before them.
 
     The function list is fixed, and baseline/amendments.csv is the only way a row of it can
-    change. One correction is the rows that share an id. It either cuts one stretch of code
-    another way, and then covers exactly the same addresses, or lists code that had been filed
-    as data, and then touches no listed row. It can never remove verified C and never grants
-    C: the rows it adds are assembly until a build proves otherwise. Their bytes are checked
-    against the build like every other row. A ledger that already has a correction is left as
-    it is.
+    change. One correction is the rows that share an id. It cuts listed code another way, or
+    lists code that had been filed as data, or both. It never drops a listed address: every
+    address of a row it removes is in a row it adds. The rows it adds overlap no other listed
+    row. It can never remove verified C and never grants C: the rows it adds are assembly
+    until a build proves otherwise. Their bytes are checked against the build like every
+    other row. A ledger that already has a correction is left as it is.
     """
     ledger = dict(ledger)
     groups = {}
@@ -96,8 +95,8 @@ def amend(ledger, changes):
                 (ident, key(r), "is not the row being corrected"),
             )
             need(x["form"] != "C", (ident, key(r), "would remove verified C"))
-        if gone:
-            need(span(gone) == span(new), (ident, "does not cover the same addresses"))
+        for r in gone:
+            need(covered(r, new), (ident, key(r), "drops listed addresses"))
         for r in new:
             need(r["form"] in ("asm", "stub", "data"), (ident, key(r), "cannot grant C"))
             need(r["realm"] in ("engine", "stage"), (ident, key(r), "outside the scope"))

@@ -7,9 +7,10 @@ list itself is wrong, the correction is recorded here and in
 
 Rules, enforced by `tools/verify/compare.py` (`amend`) and its tests:
 
-- A correction either cuts one stretch of listed code another way, and then
-  covers exactly the same addresses, or lists code that had been filed as
-  data, and then touches no listed row.
+- A correction cuts listed code another way, or lists code that had been
+  filed as data, or both. It never drops a listed address: every address of
+  a row it removes is in a row it adds. The rows it adds overlap no other
+  listed row.
 - It can never remove a row that was verified C and never grants C. A row it
   adds counts as assembly until a build proves it is C, and its bytes are
   checked against the disc like every other row.
@@ -76,3 +77,29 @@ the rule and leave the function as assembly.
 
 Effect on the figures: the main program goes from 1,105 of 1,122 functions
 to 1,105 of 1,105, with 17 functions (1,612 bytes) counted apart.
+
+## 2026-12-26: stage code that had been filed as data
+
+Approved by the owner on 2026-12-26. Five blocks at the start of a stage's
+code were typed `rodata` in the stage layout, so their functions were in no
+figure. Disassembly shows each block is code from its first instruction to
+its last: function prologues, `jr ra` returns and calls throughout, and a
+build with the blocks typed as code is byte-identical.
+
+| id | Stage | Block (file offset) | Rows added | Bytes |
+| --- | --- | --- | --- | --- |
+| `code-ST18` | ST18 | 0x804 to 0x1360 | 21 | 2,928 |
+| `code-ST1B` | ST1B | 0xA1C to 0xFA8 | 8 | 1,420 |
+| `code-ST0C`, `code-ST0CB`, `code-ST0CC` | ST0C and its two copies | 0x92C to 0x13B0 | 4 each | 2,692 each |
+
+`code-ST18` also removes one listed row. func_80100B60 (20 bytes) was the
+last five instructions of func_80100AE8, whose first 120 bytes lay in the
+block. The row added for func_80100AE8 (140 bytes) covers it. The word at
+0x80100000 in ST18 is data and stays data.
+
+Effect on the figures: 41 rows are added and one removed. The three ST0C
+stages hold the same bytes and eight of the new rows already have the
+bytes of a matched function, so the number of distinct functions that can be
+C goes from 8,166 to 8,190 and the bytes from 2,218,604 to 2,225,448. The
+percentage goes down until the new functions are matched: it was measuring
+less code than the stages hold.

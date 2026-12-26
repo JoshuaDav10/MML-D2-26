@@ -1,0 +1,4 @@
+// The stage's code starts 4 bytes into the program. The layout had filed the first 2,908
+// bytes of it as data, which cut func_80100AE8 off 20 bytes before its end.
+func_80100AE8 = 0x80100AE8; // type:func size:0x8C
+func_80100B60 = 0x80100B60; // ignore:true

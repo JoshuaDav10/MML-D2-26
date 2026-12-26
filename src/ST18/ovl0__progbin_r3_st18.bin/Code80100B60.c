@@ -1,7 +1,27 @@
 #include "common.h"
 
 /* Keep these stage routines in link order. */
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100B60);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100004);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100074);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801001D8);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801001E8);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_8010023C);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100288);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100290);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100298);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100318);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801004C8);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801005B0);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801005D0);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801005E8);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801006A0);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801006C0);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_8010072C);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801007C0);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_8010081C);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100878);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801009A0);
+INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100AE8);
 /* On the first step, starts animation 16 and advances. */
 void func_80100B74(u8 *actor) {
     if (actor[0xA] == 0) {

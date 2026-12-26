@@ -148,9 +148,14 @@ class Amend(unittest.TestCase):
         self.assertEqual(amend(once, self.changes), once)
         self.assertNotIn((self.y["archive"], self.y["vram"]), once)
 
-    def test_it_must_cover_the_same_addresses(self):
+    def test_it_cannot_drop_listed_addresses(self):
+        self.changes[2]["bytes"] = str(int(self.one["bytes"]) - 4)
+        with self.assertRaisesRegex(SystemExit, "drops listed addresses"):
+            amend(loadpath(base), self.changes)
+
+    def test_it_cannot_grow_into_a_listed_row(self):
         self.changes[2]["bytes"] = str(int(self.one["bytes"]) + 4)
-        with self.assertRaisesRegex(SystemExit, "same addresses"):
+        with self.assertRaisesRegex(SystemExit, "overlaps"):
             amend(loadpath(base), self.changes)
 
     def test_it_must_name_the_row_as_listed(self):
