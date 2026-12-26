@@ -1,7 +1,87 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80042770", func_80042770);
+/* Runs the aim, fire and reload pose of the buster arm and its recoil lift. */
+void func_80042770(u8 *actor) {
+    typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042770;
+    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042770;
+    typedef struct { s16 max, ammo; u8 pad[4]; } Slot_80042770;
+    typedef struct { u8 pad[0x4F8]; Slot_80042770 slots[2]; } Actor_80042770;
+    extern Game_80042770 Game_work;
+    extern Frames_80042770 D_80089A84[];
+    void func_800320B8();
+    void func_800321C8();
+    s32 func_80037664();
+    s32 func_80042458();
+    void func_80041E90();
+    s8 state = *(s8 *)(actor + 0x178);
+    s32 kind = *(s8 *)(actor + 0x170);
+    u16 pressed = *(u16 *)(actor + 0x11C);
+    u8 frame;
+
+    switch (state) {
+    case 0:
+        if (actor[0x100] == D_80089A84[kind].ready) {
+            actor[0x178] += 2;
+            actor[0x174] |= 0x10;
+        }
+        break;
+    case 1:
+        if (!(actor[0x174] & 4)) {
+            func_800320B8(actor, actor[0xAC], D_80089A84[kind].ready);
+        }
+        actor[0x104] = func_80042458(actor);
+        func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].ready);
+        actor[0x178]++;
+        actor[0x174] |= 0x10;
+        break;
+    case 2:
+        actor[0x174] &= 0xCF;
+        if (D_80089A84[kind].burst != 0 && ((Actor_80042770 *)actor)->slots[kind].ammo > 0) {
+            frame = actor[0x100];
+            if (frame != D_80089A84[kind].fire + func_80037664(actor, kind)) {
+                break;
+            }
+            actor[0x178]++;
+        } else {
+            actor[0x178] += 2;
+            break;
+        }
+    case 3:
+        if (actor[0x100] == D_80089A84[kind].cool) {
+            actor[0x178]++;
+        } else if ((*(u16 *)(actor + 0x13C) & pressed) && (actor[0x175] & 3) == 3) {
+            actor[0x174] = 0;
+            actor[0x177] = 2;
+        }
+        break;
+    case 4:
+        if (*(s8 *)(actor + 0x103) == -1) {
+            actor[0x174] = 0;
+            actor[0x177] = 0;
+            if (kind == 0) {
+                *(s16 *)(actor + 0x44) = 0;
+            }
+        }
+        break;
+    }
+    if (kind == 0) {
+        if (Game_work.flag == 0) {
+            if (*(s32 *)(actor + 0x198) != 0) {
+                *(s16 *)(actor + 0x44) = -0x300;
+            } else {
+                *(s16 *)(actor + 0x44) += 0x80;
+                if (*(s16 *)(actor + 0x44) > 0) {
+                    *(s16 *)(actor + 0x44) = 0;
+                }
+            }
+            func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+        } else {
+            *(s16 *)(actor + 0x44) = 0;
+        }
+    }
+}
+
 /* Runs the recoil pose of a weapon and returns it to rest. */
 void func_80042A40(u8 *actor) {
     typedef struct { u8 ready, fire, cool, pad[9]; } Frames_80042A40;
@@ -48,7 +128,85 @@ void func_80042A40(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80042770", func_80042B58);
+/* Runs the held-fire pose of a weapon, its recoil lift and its cancel. */
+void func_80042B58(u8 *actor) {
+    typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042B58;
+    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042B58;
+    typedef struct { s16 max, ammo; u8 pad[4]; } Slot_80042B58;
+    typedef struct { u8 pad[0x4F8]; Slot_80042B58 slots[2]; } Actor_80042B58;
+    extern Game_80042B58 Game_work;
+    extern Frames_80042B58 D_80089A84[];
+    void func_800320B8();
+    void func_800321C8();
+    void func_80041E90();
+    void Pl00_shot_enable_off();
+    s8 state = *(s8 *)(actor + 0x178);
+    s32 kind = *(s8 *)(actor + 0x170);
+    u16 pressed = *(u16 *)(actor + 0x11C);
+
+    switch (state) {
+    case 0:
+        if (actor[0x100] == D_80089A84[kind].ready) {
+            actor[0x178] += 2;
+            actor[0x174] |= 0x10;
+        }
+        break;
+    case 1:
+    case 2:
+        actor[0x174] &= 0xCF;
+        if (actor[0x100] >= D_80089A84[kind].cool) {
+            func_800320B8(actor, actor[0xAC], D_80089A84[kind].fire);
+            func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].fire);
+        }
+        if ((pressed & *(u16 *)(actor + 0x13C)) && ((Actor_80042B58 *)actor)->slots[kind].ammo > 0) {
+            break;
+        }
+        actor[0x178]++;
+        actor[0x110] = 0;
+        break;
+    case 3:
+        func_800320B8(actor, actor[0xAC], D_80089A84[kind].cool);
+        func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].cool);
+        actor[0x178]++;
+        actor[0x110] = 0;
+        break;
+    case 4:
+        if (*(s8 *)(actor + 0x103) == -1) {
+            actor[0x174] = 0;
+            actor[0x177] = 0;
+            actor[0x110] = 0;
+        }
+        break;
+    }
+    if (kind == 0xC) {
+        if (Game_work.flag == 0) {
+            if (*(s8 *)(actor + 0x44C) != 0) {
+                if (*(s8 *)(actor + 0x44C) & 2) {
+                    *(s16 *)(actor + 0x44) = -0x280;
+                }
+                if (*(s8 *)(actor + 0x44C) & 1) {
+                    *(s8 *)(actor + 0x110) = -1;
+                }
+                actor[0x44C] = 0;
+            }
+            if (actor[9] == 0 || actor[9] == 4 || actor[9] == 0xE) {
+                *(s16 *)(actor + 0x44) += 0x80;
+                if (*(s16 *)(actor + 0x44) > 0) {
+                    *(s16 *)(actor + 0x44) = 0;
+                    actor[0x110] = 0;
+                }
+            }
+            func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+        } else {
+            *(s16 *)(actor + 0x44) = 0;
+        }
+    }
+    if (*(s8 *)(actor + 0x74) != 0) {
+        Pl00_shot_enable_off(actor);
+        actor[0x110] = 0;
+    }
+}
+
 /* Runs the charge, fire and recovery pose of a weapon. */
 void func_80042DF8(u8 *actor) {
     typedef struct { u8 ready, fire, cool, pad[9]; } Frames_80042DF8;
@@ -99,4 +257,85 @@ void func_80042DF8(u8 *actor) {
     func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80042770", func_80042F78);
+/* Runs the aim, fire and reload pose of the left-hand weapon and its recoil lift. */
+void func_80042F78(u8 *actor) {
+    typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042F78;
+    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042F78;
+    typedef struct { s16 max, ammo; u8 pad[4]; } Slot_80042F78;
+    typedef struct { u8 pad[0x4F8]; Slot_80042F78 slots[2]; } Actor_80042F78;
+    extern Game_80042F78 Game_work;
+    extern Frames_80042F78 D_80089A84[];
+    void func_800320B8();
+    void func_800321C8();
+    s32 func_80037664();
+    s32 func_800423DC();
+    void func_80041E90();
+    s8 state = *(s8 *)(actor + 0x178);
+    s32 kind = *(s8 *)(actor + 0x171);
+    u16 pressed = *(u16 *)(actor + 0x11C);
+    u8 frame;
+
+    switch (state) {
+    case 0:
+        if (actor[0x100] == D_80089A84[kind].ready) {
+            actor[0x178] += 2;
+            actor[0x174] |= 0x20;
+        }
+        break;
+    case 1:
+        if (!(actor[0x174] & 4)) {
+            func_800320B8(actor, actor[0xAC], D_80089A84[kind].ready);
+        }
+        actor[0x104] = func_800423DC(actor);
+        func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].ready);
+        actor[0x178]++;
+        actor[0x174] |= 0x20;
+        break;
+    case 2:
+        actor[0x174] &= 0xCF;
+        if (D_80089A84[kind].burst != 0 && ((Actor_80042F78 *)actor)->slots[kind].ammo > 0) {
+            frame = actor[0x100];
+            if (frame != D_80089A84[kind].fire + func_80037664(actor, kind)) {
+                break;
+            }
+            actor[0x178]++;
+        } else {
+            actor[0x178] += 2;
+            break;
+        }
+    case 3:
+        if (actor[0x100] == D_80089A84[kind].cool) {
+            actor[0x178]++;
+        } else if ((pressed & *(u16 *)(actor + 0x13A)) && (actor[0x175] & 5) == 5) {
+            actor[0x174] = 0;
+            actor[0x177] = 1;
+        }
+        break;
+    case 4:
+        if (*(s8 *)(actor + 0x103) == -1) {
+            actor[0x174] = 0;
+            actor[0x177] = 0;
+            if (kind == 0) {
+                *(s16 *)(actor + 0x44) = 0;
+            }
+        }
+        break;
+    }
+    if (kind == 0) {
+        if (Game_work.flag == 0) {
+            if (*(s32 *)(actor + 0x198) != 0) {
+                *(s32 *)(actor + 0x198) = 0;
+                *(s16 *)(actor + 0x44) = -0x300;
+            } else {
+                *(s16 *)(actor + 0x44) += 0x80;
+                if (*(s16 *)(actor + 0x44) > 0) {
+                    *(s16 *)(actor + 0x44) = 0;
+                }
+            }
+            func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+        } else {
+            *(s16 *)(actor + 0x44) = 0;
+        }
+    }
+}
+

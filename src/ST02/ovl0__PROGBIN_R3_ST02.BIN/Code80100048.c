@@ -245,7 +245,11 @@ void func_80100524(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010068C);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_8010068C(void) {
+}
+
 /* Resets the screen setup and sends the linked actor walking. */
 void func_80100694(u8 *script) {
     extern s8 D_800BBA90;
@@ -315,7 +319,10 @@ void func_80100728(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80100828);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80100828(void) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80100830(void *arg0) {
@@ -331,7 +338,10 @@ void func_80100830(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010086C);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_8010086C(void) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80100874(void *arg0) {
@@ -612,7 +622,11 @@ void func_80100EE4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80100F80);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80100F80(void) {
+}
+
 extern s8 D_800BBBE0;
 extern s16 D_800BBC02;
 extern s32 D_800BBBE4;
@@ -1045,7 +1059,34 @@ void func_80101B2C(u8 *actor) {
     *(u8 **)(actor + 0xA4) = D_8010738C;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80101C80);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+void func_80101C80(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 typedef struct {
     u8 active;
     u8 pad01[3];
@@ -1219,7 +1260,11 @@ void func_801020B0(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801021D0);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801021D0(void) {
+}
+
 extern void (*D_801074C0[])(u8 *);
 /* Runs the current step and places the model. */
 void func_801021D8(u8 *actor) {
@@ -1245,7 +1290,11 @@ void func_80102258(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xfff36886);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102270);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80102270(void) {
+}
+
 extern s32 (*D_801074CC[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1275,7 +1324,11 @@ void func_801022F0(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x56) = (u16) (M2C_FIELD(arg0, u16 *, 0x56) + 5);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102330);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80102330(void) {
+}
+
 M2C_UNK func_8002FEA4(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 extern s32 (*D_801074D8[])();
 
@@ -1320,7 +1373,11 @@ void func_801023F4(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x4C) = (s32) (M2C_FIELD(arg0, s32 *, 0x4C) + 0x111111);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102450);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80102450(void) {
+}
+
 extern void (*D_801074E4[])(u8 *);
 
 /* Runs the current step, then moves the actor and sometimes throws effects. */
@@ -1391,7 +1448,11 @@ void func_8010262C(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801026E0);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801026E0(void) {
+}
+
 extern void (*D_801074F4[])(u8 *);
 M2C_UNK func_80030150(u8 *, u8 *);
 
@@ -1478,7 +1539,143 @@ void func_80102914(u8 *work) {
     work[0xD] = work[0xC];
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102970);
+extern void (*D_80116F44[])(void);
+extern void (*D_80117054[])(void);
+extern void (*D_80116EA8[])(void);
+extern void (*D_8011700C[])(void);
+extern void (*D_80116E58[])(void);
+extern void (*D_80117028[])(void);
+extern void (*D_80116FA0[])(void);
+extern void (*D_80117040[])(void);
+extern void (*D_8011701C[])(void);
+
+/* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
+ * These bodies recur across the whole game -- func_80102970 alone has 144
+ * copies in 33 level files -- so the C here is written to be copy-pasted.
+ *
+ * Notes that cost iterations, keep them:
+ *  - PosXYZ being 2-aligned is load-bearing: it is what makes `w->pos =
+ *    w->homePos` compile to the lwl/lwr + swl/swr pair instead of lw/sw.
+ *  - lh vs lhu here is NOT a signedness signal on the field. Every 16-bit field
+ *    below is s16; cc1-27 emits lhu when the value is only consumed by
+ *    truncating arithmetic and lh when the full value matters. `angle` appears
+ *    as both.
+ *  - A 16-bit field tested after arithmetic emits `sll 16` when s16 and
+ *    `andi 0xffff` when u16 (func_801083DC).
+ *
+ * Mirror of this file lives at src/ST03B/... (identical code chunk). Keep in sync.
+ */
+typedef struct PosXYZ {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 unk6;
+} PosXYZ;
+
+typedef struct WORK {
+    u8      pad0[0xA];
+    u8      xA;                  /* 0x00A routine/step byte */
+    u8      padB[0xE - 0xB];
+    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      padF[0x14 - 0xF];
+    PosXYZ  pos;                 /* 0x014 */
+    s32     posFxX;              /* 0x01C 16.16 fixed-point position */
+    s32     posFxY;              /* 0x020 */
+    s32     posFxZ;              /* 0x024 */
+    u8      pad28[0x46 - 0x28];
+    s16     x46;                 /* 0x046 */
+    s16     x48;                 /* 0x048 */
+    u8      pad4A[0x56 - 0x4A];
+    s16     angle;               /* 0x056 */
+    u8      pad58[0x64 - 0x58];
+    s16     targetAngle;         /* 0x064 */
+    u8      pad66[0xA7 - 0x66];
+    s8      xA7;                 /* 0x0A7 signed state flag */
+    u8      padA8[0x350 - 0xA8];
+    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     homeAngle;           /* 0x352 */
+    PosXYZ  homePos;             /* 0x354 */
+    s16     x35C;                /* 0x35C direction flag */
+    s16     x35E;                /* 0x35E swing counter */
+    s16     x360;                /* 0x360 */
+    s16     x362;                /* 0x362 second direction flag */
+    s16     x364;                /* 0x364 */
+    s16     x366;                /* 0x366 swing limit / target step */
+} WORK;
+
+void func_80031824(void);
+s16  func_80031D5C(s16 target, s16 current, s16 step);
+
+/* A second object genus in this cluster: actor/NPC handlers that talk to the
+ * player. Kept as its own typedef because its 0x14 block is three u16 world
+ * coords (not WORK's PosXYZ) and its 0x56 angle is u16 (not s16) -- and
+ * signedness here is load-bearing, so merging the two would break both. */
+typedef struct ACTOR_WORK {
+    u8      pad0[0x9];
+    u8      x9;                  /* 0x009 routine */
+    u8      padA[0xC - 0xA];
+    u8      xC;                  /* 0x00C */
+    u8      xD;                  /* 0x00D next-routine; bit 7 = force */
+    u8      padE[0x14 - 0xE];
+    u16     x14;                 /* 0x014 world X */
+    u16     x16;                 /* 0x016 */
+    u16     x18;                 /* 0x018 world Z */
+    u8      pad1A[0x56 - 0x1A];
+    u16     x56;                 /* 0x056 facing angle (12-bit) */
+    u8      pad58[0xAC - 0x58];
+    u8      xAC;                 /* 0x0AC requested action id */
+    u8      padAD[0x348 - 0xAD];
+    u16     x348;                /* 0x348 flag bits */
+    u8      x34A;                /* 0x34A action id to run on arrival */
+    u8      x34B;                /* 0x34B subtask refcount */
+    s16     x34C;                /* 0x34C target angle */
+    s16     x34E;                /* 0x34E turn rate */
+} ACTOR_WORK;
+
+typedef struct PL_WORK2 {
+    u8      x0;                  /* 0x000 status flag bits */
+    u8      pad1[0x9 - 0x1];
+    u8      x9;                  /* 0x009 routine */
+    u8      xA;                  /* 0x00A sub-routine */
+    u8      padB[0x14 - 0xB];
+    u16     x14;                 /* 0x014 world X */
+    u16     x16;
+    u16     x18;                 /* 0x018 world Z */
+} PL_WORK2;
+extern PL_WORK2 Player_work;
+
+typedef struct GAME_WORK2 {
+    s8      routine_0;
+} GAME_WORK2;
+extern GAME_WORK2 Game_work;
+
+typedef struct OFS {
+    s16 x0;
+    s16 x2;                      /* X offset */
+    s16 x4;
+    s16 x6;
+    s16 x8;
+    s16 xA;                      /* Z offset */
+    s16 xC;
+    s16 xE;
+} OFS;
+
+/* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
+ * alias a struct store and hoists the load above it. See LESSONS. */
+extern s8 D_800987B0[];
+
+s32  func_8003A13C(void);
+s32  func_80063BC8(void *, s32, s32, s32);
+s16  func_80031BEC(void *, void *, s16, s16);
+s16  func_80031D5C(s16, s16, s16);
+void func_80030058(OFS *, s16, s16, s32, s32);
+s32  MojiTaskKill();
+s32  MojiTaskExec2(s32, s32);
+
+void func_80102970(void) {
+    func_80031824();
+}
+
 M2C_UNK func_80032538(void *);
 M2C_UNK func_800334C4(void *);
 extern s32 (*D_80107520[])();
@@ -1634,7 +1831,10 @@ void func_80102ED4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102F14);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80102F14(void) {
+}
 
 void func_80102F1C(u8 *work) {
     D_801076FC[work[0xa]](work);
@@ -1729,7 +1929,10 @@ void func_80103230(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103274);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80103274(void) {
+}
 
 void func_8010327C(u8 *work) {
     D_80107710[work[0xa]](work);
@@ -1908,7 +2111,10 @@ void func_80103850(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010388C);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_8010388C(void) {
+}
 
 /* On the first step, starts animation 7 and advances. */
 void func_80103894(u8 *actor) {
@@ -1934,7 +2140,10 @@ void func_80103934(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103988);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80103988(void) {
+}
 
 void func_80103990(u8 *work) {
     D_80107994[work[0xa]](work);
@@ -1956,7 +2165,10 @@ void func_80103A20(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103A74);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80103A74(void) {
+}
 
 void func_80103A7C(u8 *work) {
     D_801079A0[work[0xa]](work);
@@ -2015,7 +2227,10 @@ void func_80103C58(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103C98);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80103C98(void) {
+}
 
 void func_80103CA0(u8 *work) {
     D_801079AC[work[0xa]](work);
@@ -2234,7 +2449,9 @@ void func_80104210(void *arg) {
     ((void (*)(void *))func_80104184)(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104244);
+void func_80104244(void) {
+    func_80031988();
+}
 
 void func_80104264(u8 *work) {
     D_80107AB8[work[0x8]](work);
@@ -2766,8 +2983,12 @@ void func_801051EC(void *arg0) {
     func_80104F9C(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80105250);
-M2C_UNK func_80105250();
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80105250(void) {
+}
+
+void func_80105250(void);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80105258(void *arg0) {
@@ -3386,7 +3607,11 @@ void func_8010652C(u8 *work) {
     func_8002DE04(out[2], 1, (s32 *)uv);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801066DC);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801066DC(void) {
+}
+
 M2C_UNK func_80106108();
 extern s32 (*D_80107EA0[])();
 

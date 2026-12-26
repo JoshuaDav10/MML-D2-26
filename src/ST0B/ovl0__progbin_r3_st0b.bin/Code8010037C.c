@@ -1679,7 +1679,9 @@ void func_80103144(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80103238);
+void func_80103238(EVE_WORK *evp) {
+}
+
 // Starts the channels once, then changes them at fixed times of the event timer.
 void func_80103240(u8 *actor) {
     ChannelPair *channels = (ChannelPair *)(actor + 0x4E0);
@@ -1944,7 +1946,8 @@ void func_80103A1C(u8 *actor)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80103BC0);
+void func_80103BC0(EVE_WORK *evp) {
+}
 
 extern s32 D_8011A8D0[];
 extern s32 D_8011A904[];
@@ -3579,7 +3582,8 @@ void func_801071D0(u8 *actor, s32 *out) {
     *(u8 *)(helper + 0xC) = 7;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80107298);
+void func_80107298(EVE_WORK *evp) {
+}
 
 void func_801072A0(u8 *work) {
     D_8011B170[work[0x8]](work);
@@ -4515,7 +4519,10 @@ s32 func_80109AC8(u8 kind) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80109B68);
+s32 func_80109B68(u8 a) {
+    return a == 0x11;
+}
+
 /* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
 s32 func_80109B78(u8 kind) {
     switch (kind) {
@@ -7102,7 +7109,8 @@ void func_8010EC84(Shot_8011B998 *shot) {
 #undef KIND_8011B998
 #undef TOO_FAR_8011B998
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010F0FC);
+void func_8010F0FC(EVE_WORK *evp) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010F104(s32 arg0) {
@@ -7117,7 +7125,9 @@ void func_8010F128(void *arg0) {
     Sound_call2(0x141, arg0 + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010F158);
+void func_8010F158(EVE_WORK *evp) {
+}
+
 M2C_UNK Sound_call2(M2C_UNK, void *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -8940,7 +8950,9 @@ void func_8011349C(void *arg) {
     ((void (*)(void *))func_80113410)(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801134D0);
+void func_801134D0(void) {
+    func_80031988();
+}
 
 void func_801134F0(u8 *work) {
     D_8011BC60[work[0x8]](work);
@@ -10286,7 +10298,10 @@ void func_80116A2C(u8 *work) {
     D_8011C178[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80116A68);
+void func_80116A68(EVE_WORK *evp) {
+    Close_EVE_WORK(evp);
+}
+
 RODATA_FILE(03);
 /* The object that walks through the phases of this scene. */
 typedef struct {
@@ -11165,28 +11180,38 @@ void func_80117F30(u8 *work) {
 }
 #undef SCROLL_80117F30
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801183FC);
+void func_801183FC(EVE_WORK *evp) {
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118404);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118448);
+void func_80118448(EVE_WORK *evp) {
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118450);
 
 void func_8011847C(u8 *work) {
     D_8011C40C[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801184B8);
+void func_801184B8(EVE_WORK *evp) {
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801184C0);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118504);
+void func_80118504(EVE_WORK *evp) {
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8011850C);
 
 void func_8011853C(u8 *work) {
     D_8011C41C[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118578);
+void func_80118578(EVE_WORK *evp) {
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118580);
 
-void func_80118578(u8 *work);
+void func_80118578(EVE_WORK *evp);
 void func_80118580(u8 *work);
 
 /* Runs the setup step first and the update step afterwards. */
@@ -11434,7 +11459,34 @@ void func_80118C34(u8 *actor) {
     D_800B51BC = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80118D00);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+void func_80118D00(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 RODATA_FILE(04);
 extern s16 D_800B55DA;
 extern s16 D_800B55DE;

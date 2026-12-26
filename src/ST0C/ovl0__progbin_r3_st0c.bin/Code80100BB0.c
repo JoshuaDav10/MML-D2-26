@@ -386,7 +386,12 @@ void func_80100F58(EVE_WORK *evp) {
 void func_80100FA4(EVE_WORK *evp) {
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100FAC);
+void func_80100FAC(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8010CB40);
+        evp->x4 = 0xFF;
+    }
+}
 
 void func_80100FF8(EVE_WORK *evp) {
 }
@@ -430,7 +435,13 @@ void func_801010DC(EVE_WORK *evp) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80101130);
+void func_80101130(EVE_WORK *evp) {
+    if (evp->x4 == 0) {
+        func_8001DF10(&D_8010CB48);
+        func_8003786C(0x19D);
+        evp->x4 = 0xFF;
+    }
+}
 
 void func_80101184(EVE_WORK *evp) {
     if (evp->x4 == 0) {

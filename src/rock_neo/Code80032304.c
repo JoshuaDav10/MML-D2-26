@@ -15,7 +15,35 @@ void func_80032304(u8 *actor, s32 index, s32 step) {
     func_80033A28(actor);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80032304", func_8003234C);
+#include "stage_anim_step.h"
+
+void func_800329D4(StageAnimActor *actor);
+void func_800325D4(StageAnimActor *actor);
+
+/* Counts down the current animation step and moves to the next one. */
+void func_8003234C(StageAnimActor *actor) {
+    StageAnimStep *step = actor->step;
+
+    if (--*((s8 *)actor + 0xA5) == 0) {
+        s8 next = step->next;
+
+        if (next < 0) {
+            if (next == -1) {
+                *((u8 *)actor + 0xA5) = step->time;
+            } else {
+                step = &actor->steps[next & 0x7F];
+                actor->step = step;
+                actor->current = *(s32 *)step;
+            }
+        } else {
+            actor->step++;
+            actor->current = *(s32 *)actor->step;
+        }
+    }
+    func_800329D4(actor);
+    func_800325D4(actor);
+}
+
 #include "stage_anim_323fc.h"
 
 /* Advance the second animation track of an object by one tick. */

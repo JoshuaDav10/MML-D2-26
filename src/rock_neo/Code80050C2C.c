@@ -1,8 +1,447 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80050C2C", func_80050C2C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80050C2C", func_800514FC);
+/* Handles the map trigger the player stands on: warps, doors, talk spots and one-time events. */
+s32 func_80050C2C(void *arg) {
+    typedef struct {
+        u8 pad0;
+        u8 kind;
+        u8 pad2[0x14 - 0x2];
+        s16 x;
+        s16 y;
+        s16 z;
+        s16 pad1A;
+        s32 moveX;
+        u8 pad20[0x56 - 0x20];
+        s16 turn;
+        u8 pad58[0x74 - 0x58];
+        s8 routine;
+        u8 pad75[0x78 - 0x75];
+        s32 ground;
+        u8 pad7C[0xBD - 0x7C];
+        s8 locked;
+    } Actor_80050C2C;
+    typedef struct {
+        s16 x, y, z, w;
+    } Spot_80050C2C;
+    typedef struct {
+        s16 flags;
+        s16 event;
+        s16 message;
+        u8 area;
+        u8 room;
+        Spot_80050C2C from;
+        Spot_80050C2C to;
+    } Exit_80050C2C;
+    typedef struct {
+        Spot_80050C2C at;
+        u16 kind;
+        u16 param;
+    } Trigger_80050C2C;
+    typedef struct {
+        Spot_80050C2C from;
+        Spot_80050C2C to;
+        s16 fromTurn;
+        s16 toTurn;
+        s8 mode;
+        s8 step;
+        u8 area;
+        u8 room;
+        s8 fade;
+        s8 effect;
+    } Request_80050C2C;
+    typedef struct {
+        u8 pad0[0x50];
+        s8 area;
+        u8 pad51[0x174 - 0x51];
+        s32 opened;
+        u16 pad178;
+        u16 options;
+    } Game_80050C2C;
+    extern Request_80050C2C D_800C3558;
+    extern Game_80050C2C Game_work;
+    extern u8 D_8008AA44[], D_8008AA50[], D_8008AA58[], D_8008AA60[];
+    extern u8 D_8008AA68[], D_8008AA6C[], D_8008AA70[];
+    s32 func_800514FC();
+    s32 func_80051970(u8 *);
+    s32 func_800519E4(u16 *);
+    s32 func_80051A78(s16 *);
+    s32 Sce_flag_test();
+    void Sce_flag_on();
+    void Obj_work_flag_change();
+    void func_8001F6C4();
+    void func_80063BC8();
+    Trigger_80050C2C hit;
+    Exit_80050C2C *exit;
+    Actor_80050C2C *actor = arg;
+    Actor_80050C2C *player;
+    s32 kind;
+    u16 param;
+
+    if (func_800514FC(actor, actor->ground, &hit) == 0) {
+        return 0;
+    }
+    player = 0;
+    if ((actor->kind & 0xF0) == 0) {
+        player = actor;
+        if (player->locked != 0) {
+            return 0;
+        }
+    }
+    kind = hit.kind;
+    param = hit.param;
+    switch (kind) {
+    case 1:
+        if (player != 0) {
+            exit = *(Exit_80050C2C **)0x1F800050;
+            while (exit->flags != -1) {
+                if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z) {
+                    D_800C3558.mode = -1;
+                    D_800C3558.to.x = exit->to.x + player->x - exit->from.x;
+                    D_800C3558.to.y = player->y;
+                    D_800C3558.to.z = exit->to.z + player->z - exit->from.z;
+                    D_800C3558.toTurn = player->turn;
+                    D_800C3558.area = exit->area;
+                    D_800C3558.room = exit->room;
+                    D_800C3558.step = 0;
+                    break;
+                }
+                exit++;
+            }
+        }
+        break;
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+        if (func_80051970((u8 *)player) != 0) {
+            exit = *(Exit_80050C2C **)0x1F800050;
+            while (exit->flags != -1) {
+                if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z
+                    && ((hit.at.w - exit->from.w + 0x200) & 0xFFF) <= 0x400) {
+                    if (func_800519E4((u16 *)exit) != 0) {
+                        break;
+                    }
+                    if (func_80051A78((s16 *)exit) != 0) {
+                        break;
+                    }
+                    D_800C3558.mode = 2;
+                    D_800C3558.to = exit->to;
+                    D_800C3558.toTurn = exit->to.w;
+                    D_800C3558.area = exit->area;
+                    D_800C3558.room = exit->room;
+                    D_800C3558.step = 0;
+                    D_800C3558.effect = 0x15;
+                    D_800C3558.fade = 2;
+                    func_8001F6C4();
+                    break;
+                }
+                exit++;
+            }
+        }
+        break;
+    case 3:
+        if (func_80051970((u8 *)player) != 0) {
+            exit = *(Exit_80050C2C **)0x1F800050;
+            /* The do/while (0) does nothing at run time. It only sets which registers the search uses. */
+            do {
+                while (exit->flags != -1) {
+                    if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z
+                        && ((hit.at.w - exit->from.w + 0x200) & 0x400) == 0) {
+                        s32 side = ((hit.at.w + 0x200) / 0x400) & 3;
+
+                        if (!(side == 0 && actor->z < hit.at.z)
+                            && !(side == 1 && actor->x < hit.at.x)
+                            && !(side == 2 && actor->z > hit.at.z)
+                            && !(side == 3 && actor->x > hit.at.x)) {
+                            if (func_800519E4((u16 *)exit) != 0) {
+                                break;
+                            }
+                            if (exit->flags & 0x8000) {
+                                D_800C3558.from = hit.at;
+                                D_800C3558.to = exit->to;
+                                D_800C3558.fromTurn = exit->from.w;
+                                D_800C3558.toTurn = exit->to.w;
+                                D_800C3558.area = exit->area;
+                                D_800C3558.room = exit->room;
+                                D_800C3558.step = 0;
+                                D_800C3558.effect = 0xA;
+                                D_800C3558.fade = 2;
+                                Obj_work_flag_change(0x56, 5);
+                                Sce_flag_on(0x7B0);
+                                func_8001F6C4();
+                                break;
+                            }
+                            Sce_flag_on(0x7B1);
+                            break;
+                        }
+                    }
+                    exit++;
+                }
+            } while (0);
+        }
+        break;
+    case 8:
+        if (func_80051970((u8 *)player) != 0) {
+            exit = *(Exit_80050C2C **)0x1F800050;
+            while (exit->flags != -1) {
+                if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z) {
+                    if (func_800519E4((u16 *)exit) != 0) {
+                        break;
+                    }
+                    D_800C3558.mode = 2;
+                    D_800C3558.to = exit->to;
+                    D_800C3558.toTurn = exit->to.w;
+                    D_800C3558.area = exit->area;
+                    D_800C3558.room = exit->room;
+                    D_800C3558.step = 0;
+                    D_800C3558.effect = 0x15;
+                    D_800C3558.fade = 2;
+                    func_8001F6C4();
+                    break;
+                }
+                exit++;
+            }
+        }
+        break;
+    case 16:
+        if (actor->routine != 0) {
+            break;
+        }
+        if (Sce_flag_test(0x60F) != 0) {
+            actor->x += 8;
+            actor->moveX += 0x80000;
+        }
+        break;
+    case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39:
+    case 42: case 43:
+    case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55:
+    case 57: case 58:
+    case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 67:
+    case 69: case 70: case 71: case 72: case 73:
+    case 85:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0, 0, D_8008AA58[kind] + (param & 0xF));
+        }
+        break;
+    case 97: case 98: case 99: case 100:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0x10, 0, D_8008AA58[kind] + (param & 0xF));
+        }
+        break;
+    case 44: case 45:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0, 0, D_8008AA6C[param & 0xF]);
+        }
+        break;
+    case 47:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0, 0, D_8008AA44[param & 0xF]);
+        }
+        break;
+    case 56:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0, 0, D_8008AA60[param & 0xF]);
+        }
+        break;
+    case 59:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0, 0, D_8008AA68[param & 0xF]);
+        }
+        break;
+    case 68:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0, 0, D_8008AA50[param & 0xF]);
+        }
+        break;
+    case 80:
+        if (func_80051970((u8 *)player) != 0) {
+            if ((param & 0xFF) == 0) {
+                func_80063BC8(0, 0, 0, 6);
+            } else if (Game_work.area == 0xE) {
+                if (Sce_flag_test(0x1E) != 0) {
+                    break;
+                }
+                Sce_flag_on(0x608);
+                break;
+            } else {
+                if (Sce_flag_test(0x27) != 0) {
+                    break;
+                }
+                Sce_flag_on(0x605);
+                break;
+            }
+        }
+        break;
+    case 82:
+        if (func_80051970((u8 *)player) != 0) {
+            if ((param & 0xFF) == 0) {
+                if (Sce_flag_test(0x44) != 0) {
+                    break;
+                }
+                func_80063BC8(0, 0, 0, 0xC);
+            } else {
+                if (Sce_flag_test(0x49) != 0) {
+                    break;
+                }
+                func_80063BC8(0, 0, 0, 0x11);
+            }
+        }
+        break;
+    case 83:
+        if (func_80051970((u8 *)player) != 0) {
+            if ((param & 0xFF) != 0) {
+                break;
+            }
+            if (Sce_flag_test(0x56) == 0) {
+                Game_work.options |= 0x40;
+            } else {
+                func_80063BC8(0, 0, 0, 1);
+            }
+        }
+        break;
+    case 84:
+        if (func_80051970((u8 *)player) != 0) {
+            Game_work.opened |= 1 << param;
+        }
+        break;
+    case 86:
+        if (func_80051970((u8 *)player) != 0) {
+            if ((param & 0xFF) != 0) {
+                break;
+            }
+            func_80063BC8(0, 0, 0, 0x1C);
+        }
+        break;
+    case 96:
+        if (func_80051970((u8 *)player) != 0) {
+            func_80063BC8(0, 0x10, 0, D_8008AA70[param & 0xF]);
+        }
+        break;
+    }
+    return kind;
+}
+
+/* Looks for a trigger zone that an actor is standing in or facing, among the map cells it touches. Writes the zone's
+   centre, the actor's yaw, the trigger kind and its value to found and returns 1, or clears the kind and returns 0. */
+s32 func_800514FC(void *arg, s32 *reach, void *found) {
+    typedef struct { s16 x, y, z, pad; } Pos_800514FC;
+    typedef struct { u8 pad0[0x14]; Pos_800514FC pos; u8 pad1C[0x3A]; s16 yaw; } Actor_800514FC;
+    typedef struct { s16 x, y, z, yaw, kind, value; } Found_800514FC;
+    typedef struct { s32 x, z, y; } Reach_800514FC;
+    typedef struct { s16 low, high; u16 shape, flags; } Slab_800514FC;
+    typedef struct { s16 x0, x1, z0, z1; Slab_800514FC *slabs; s32 count; } Part_800514FC;
+    typedef struct { s32 pad; Part_800514FC *turned; Part_800514FC *plain; } Model_800514FC;
+    typedef struct { u16 x, y, z, attr; u32 model; } Cell_800514FC;
+    typedef struct { s16 x0, x1, z0, z1, low, high; } Box_800514FC;
+    extern s32 (*D_8008AA24[])();
+    s32 func_80048CEC();
+    void func_8004A060();
+    s32 func_8004B1E0();
+    void RotMatrixY();
+    void ApplyMatrixSV();
+    Pos_800514FC here;
+    Pos_800514FC ahead;
+    Pos_800514FC origin;
+    Box_800514FC box;
+    Pos_800514FC step;
+    Pos_800514FC turned;
+    s32 matrix[8];
+    Cell_800514FC *cell;
+    Model_800514FC *model;
+    Part_800514FC *part;
+    Slab_800514FC *slab;
+    s32 yaw;
+    s32 count;
+    s32 cells;
+    s32 type;
+
+    ahead = ((Actor_800514FC *)arg)->pos;
+    here = ahead;
+    cells = func_8004B1E0(&here, 0);
+    matrix[1] = 0;
+    matrix[2] = 0x1000;
+    matrix[3] = 0;
+    matrix[4] = 0x1000;
+    matrix[5] = 0;
+    matrix[6] = 0;
+    matrix[7] = 0;
+    yaw = ((Actor_800514FC *)arg)->yaw;
+    matrix[0] = 0x1000;
+    RotMatrixY(yaw, matrix);
+    step.x = 0;
+    step.y = 0;
+    step.z = -0x40;
+    ApplyMatrixSV(matrix, &step, &turned);
+    ahead.x += turned.x;
+    ahead.z += turned.z;
+    if (reach != 0) {
+        ((Reach_800514FC *)0x1F800124)->x = reach[0];
+        ((Reach_800514FC *)0x1F800124)->z = reach[1];
+        ((Reach_800514FC *)0x1F800124)->y = reach[2];
+    } else {
+        ((Reach_800514FC *)0x1F800124)->x = 0;
+        ((Reach_800514FC *)0x1F800124)->z = 0;
+        ((Reach_800514FC *)0x1F800124)->y = 0;
+    }
+    while (cells-- != 0) {
+        type = func_80048CEC(((s16 *)0x1F800118)[cells]);
+        if (type <= 0) {
+            continue;
+        }
+        cell = &(*(Cell_800514FC **)0x1F80004C)[type];
+        model = (Model_800514FC *)(cell->model & 0xFFFFFF);
+        if (cell->attr & 0xFFF) {
+            part = model->turned;
+        } else {
+            part = model->plain;
+        }
+        origin.x = cell->x;
+        origin.y = cell->y;
+        origin.z = cell->z;
+        while (part->slabs != 0) {
+            box.x0 = origin.x + part->x0;
+            box.x1 = origin.x + part->x1;
+            box.z0 = origin.z + part->z0;
+            box.z1 = origin.z + part->z1;
+            slab = part->slabs;
+            if (slab->shape < 0x100) {
+                part++;
+                continue;
+            }
+            if (slab->flags & 0x8000) {
+                *(Pos_800514FC *)0x1F8000C0 = ahead;
+            } else {
+                *(Pos_800514FC *)0x1F8000C0 = here;
+            }
+            if (D_8008AA24[(slab->shape & 0xF0) >> 4](&box) == 0) {
+                part++;
+                continue;
+            }
+            count = part->count;
+            do {
+                box.low = origin.y + slab->low - *(u16 *)0x1F80012E;
+                box.high = origin.y + slab->high - *(u16 *)0x1F80012C;
+                func_8004A060(&box, *(u8 *)&slab->shape);
+                if (*(s16 *)0x1F8000C2 > box.low && *(s16 *)0x1F8000C2 < box.high) {
+                    ((Found_800514FC *)found)->x = origin.x + (part->x0 + part->x1) / 2;
+                    ((Found_800514FC *)found)->y = origin.y + (slab->low + slab->high) / 2;
+                    ((Found_800514FC *)found)->z = origin.z + (part->z0 + part->z1) / 2;
+                    ((Found_800514FC *)found)->yaw = ((Actor_800514FC *)arg)->yaw;
+                    ((Found_800514FC *)found)->kind = slab->shape >> 8;
+                    ((Found_800514FC *)found)->value = slab->flags;
+                    return 1;
+                }
+                slab++;
+            } while (--count != 0);
+            part++;
+        }
+    }
+    ((Found_800514FC *)found)->kind = 0;
+    ((Found_800514FC *)found)->value = 0;
+    return 0;
+}
+
 /* Reports whether the player is pressing the talk button and is free to use it. */
 s32 func_80051970(u8 *player) {
     s32 func_8004324C();

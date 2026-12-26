@@ -1782,7 +1782,11 @@ void func_8010489C(u8 *work) {
     D_801166B4[work[0x4]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_801048D8);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801048D8(void) {
+}
+
 RODATA_FILE(01);
 RODATA_WORDS(D_80100108, "0xFFFF1637, 0x00004E3A");
 extern u8 Scene_work[];

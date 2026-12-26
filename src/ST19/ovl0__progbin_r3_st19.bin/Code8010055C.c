@@ -217,7 +217,8 @@ void func_801008F0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010094C);
+void func_8010094C(EVE_WORK *evp) {
+}
 
 void func_80100954(EVE_WORK *evp) {
     if (evp->x4 == 0) {
@@ -461,7 +462,9 @@ void func_80101070(UpdateActor *actor) {
     finishActorUpdate(actor, state, params);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010122C);
+void func_8010122C(void) {
+    func_80031824();
+}
 
 void func_8010124C(u8 *work) {
     D_801177C4[work[0xa]](work);
@@ -1313,7 +1316,10 @@ s32 func_8010369C(u8 kind) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010373C);
+s32 func_8010373C(u8 a) {
+    return a == 0x11;
+}
+
 /* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
 s32 func_8010374C(u8 kind) {
     switch (kind) {
@@ -1552,7 +1558,10 @@ void func_80103B3C(void *arg0) {
 #undef PUSH_80103B3C
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80104104);
+void func_80104104(void) {
+    func_80031824();
+}
+
 /* Arm attack controller: aims at the player, launches the shot and steers it each frame.
  * The do/while (0) around the aiming step changes nothing the code does: it raises the count of
  * uses of actor, so that actor and work get their registers in the original order. */
@@ -2065,7 +2074,9 @@ void func_80104FE8(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010514C);
+void func_8010514C(EVE_WORK *evp) {
+}
+
 #include "stage_st14_pose.h"
 extern void (*D_80117AB4[])(u8 *);
 
@@ -2397,7 +2408,10 @@ void func_80105818(UpdateActor *arg0) {
 #undef TEST_80105818
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80105E10);
+void func_80105E10(void) {
+    func_80031824();
+}
+
 /* Aims the current gun at the player and counts its shots while the player is in front. */
 void func_80105E30(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } SVec_80105E30;
@@ -3103,7 +3117,9 @@ void func_8010720C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801073C4);
+void func_801073C4(EVE_WORK *evp) {
+}
+
 extern void (*D_80117BD4[])(u8 *);
 
 /* Runs the current step, saves the pose and advances the animation. */
@@ -3480,7 +3496,10 @@ void func_80107DD4(UpdateActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108018);
+void func_80108018(void) {
+    func_80031824();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108038);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -4088,7 +4107,8 @@ void func_80109304(Shot_8011B998 *shot) {
 #undef KIND_8011B998
 #undef TOO_FAR_8011B998
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010977C);
+void func_8010977C(EVE_WORK *evp) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80109784(s32 arg0) {
@@ -4103,7 +4123,9 @@ void func_801097A8(void *arg0) {
     Sound_call2(0x141, arg0 + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801097D8);
+void func_801097D8(EVE_WORK *evp) {
+}
+
 M2C_UNK Sound_call2(M2C_UNK, void *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -5459,8 +5481,12 @@ void func_8010C75C(SinkEffect *fx) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010C880);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010C888);
+void func_8010C880(EVE_WORK *evp) {
+}
+
+void func_8010C888(EVE_WORK *evp) {
+}
+
 /* Runs the routine, then sends a copy of the vector at prevFixed.y (minus 80) to the effect helper. */
 extern s32 (*D_80118258[])();
 
@@ -6594,7 +6620,9 @@ void func_8010E764(void *arg) {
     ((void (*)(void *))func_8010E6D8)(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010E798);
+void func_8010E798(void) {
+    func_80031988();
+}
 
 void func_8010E7B8(u8 *work) {
     D_801182EC[work[0x8]](work);
@@ -7587,7 +7615,9 @@ void func_801109C0(u8 *scene) {
     func_80111C6C(player);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80110AB8);
+void func_80110AB8(EVE_WORK *evp) {
+}
+
 /* Scripted cues of the scene: camera shake, sounds and model changes at set times. */
 void func_80110AC0(void *arg0) {
     extern s32 D_800B55D8;
@@ -8884,7 +8914,34 @@ void func_80112BD8(u8 *scene) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80112CC0);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+void func_80112CC0(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 RODATA_FILE(05);
 RODATA_WORDS(D_80100468, "0x00000000, 0x00000000, 0x0000FEAC, 0x080000C8, 0x0000F380, 0x0800F768");
 typedef struct {
@@ -10078,9 +10135,15 @@ void func_801152BC(UpdateActor *arg0) {
     func_80032488(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115310);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115318);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115320);
+void func_80115310(EVE_WORK *evp) {
+}
+
+void func_80115318(EVE_WORK *evp) {
+}
+
+void func_80115320(EVE_WORK *evp) {
+}
+
 // Start the animation for the current step, then run the animation tick.
 void func_80115328(UpdateActor *actor) {
     switch (actor->padA[0]) {
@@ -10112,7 +10175,9 @@ void func_80115328(UpdateActor *actor) {
     func_80032488(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801153D4);
+void func_801153D4(EVE_WORK *evp) {
+}
+
 M2C_UNK func_8003346C(UpdateActor *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

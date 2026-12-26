@@ -91,4 +91,174 @@ void func_80043F70(u8 *actor) {
 }
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80043F70", func_800441CC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80043F70", func_8004441C);
+/* Grows, slows and fades a ring effect by its kind, then turns its scaled matrix. */
+void func_8004441C(u8 *arg) {
+    typedef struct { s16 speed, accel; } Motion_8004441C;
+    typedef struct { s16 limit, speed, far, pad; } Bounce_8004441C;
+    typedef struct { s16 limit; u8 rate, pad[5]; } Fade_8004441C;
+    typedef union { s32 word[8]; s16 half[16]; } Matrix_8004441C;
+    typedef struct {
+        u8 pad0[3], kind;
+        u8 pad4[4], routine, pad9, faded, angle, padC;
+        s8 slot;
+        u8 padE[0xA];
+        Matrix_8004441C matrix;
+        u8 pad38[6];
+        s16 size;
+        s32 color;
+        Motion_8004441C motion;
+    } Ring_8004441C;
+    extern Bounce_8004441C D_8008A1A8[], D_8008A1C8[];
+    extern Fade_8004441C D_8008A1E8[];
+    void RotMatrixY();
+    Ring_8004441C *ring = (Ring_8004441C *)arg;
+    Motion_8004441C *motion = &ring->motion;
+    s32 light; /* also holds the size limit the brightness is measured from */
+
+    switch (ring->kind & 0xF) {
+    case 0:
+    case 3:
+    default:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed <= 0) {
+            light = D_8008A1A8[ring->slot].limit;
+            if (ring->size < light) {
+                ring->size = 0;
+                ring->routine++;
+                return;
+            }
+            motion->accel = 0;
+            motion->speed = D_8008A1A8[ring->slot].speed;
+            if (ring->size <= D_8008A1A8[ring->slot].far) {
+                light = ((ring->size - light) << 7) / ring->size;
+            } else {
+                light = 0x80;
+            }
+        } else {
+            light = 0x80;
+        }
+        if (light < 0) {
+            light = 0;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 1:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (ring->size <= 0) {
+            ring->size = 0;
+            ring->routine++;
+            return;
+        }
+        light = D_8008A1C8[ring->slot].limit;
+        if (motion->speed <= 0 && ring->size <= light) {
+            light = 0x60 - ((light - ring->size) << 7) / light;
+        } else {
+            light = 0x80;
+        }
+        if (light > 0xFF) {
+            light = 0xFF;
+        }
+        if (light < 0) {
+            light = 0;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 2:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed <= 0) {
+            ring->size = 0;
+            ring->routine++;
+            return;
+        }
+        if (ring->size > D_8008A1E8[ring->slot].limit) {
+            ring->faded += D_8008A1E8[ring->slot].rate;
+            if (ring->faded <= 0x80) {
+                light = 0x80 - ring->faded;
+            } else {
+                light = 0;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 4:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed <= 0) {
+            if (ring->size < 0x64) {
+                ring->size = 0;
+                ring->routine++;
+            }
+            motion->accel = 0;
+            motion->speed = -0x14;
+            if (ring->size > 0x400) {
+                light = 0x80;
+            } else {
+                light = ring->size >> 3;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 5:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed < 0x82) {
+            ring->faded++;
+        }
+        if (ring->faded >= 8) {
+            ring->routine++;
+            ring->faded = 8;
+        }
+        light = (8 - ring->faded) * 16;
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 6:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (ring->size > 0x800) {
+            ring->faded += 0xA;
+            if (ring->faded <= 0x80) {
+                light = 0x80 - ring->faded;
+            } else {
+                light = 0;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        if (light == 0) {
+            ring->size = 0;
+            ring->routine++;
+        }
+        break;
+    }
+    ring->matrix.word[0] = 0x1000;
+    ring->matrix.word[1] = 0;
+    ring->matrix.word[2] = 0x1000;
+    ring->matrix.word[3] = 0;
+    ring->matrix.word[4] = 0x1000;
+    ring->matrix.word[5] = 0;
+    ring->matrix.word[6] = 0;
+    ring->matrix.word[7] = 0;
+    ring->matrix.half[0] = ring->matrix.half[4] = ring->matrix.half[8] = ring->size;
+    RotMatrixY(++ring->angle << 7, &ring->matrix);
+}
+

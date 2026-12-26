@@ -331,7 +331,43 @@ void func_8001DFEC(u8 **st, s32 n) {
     D_800988E8 |= 0x80000000 >> k;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E068);
+/* Runs the pending handler of every scene slot, by the type of the slot's actor. */
+void func_8001E068(void) {
+    typedef void (*Handler_8001E068)(u8 *);
+    s32 func_8002FE74(u32);
+    void func_80031824(u8 *);
+    s32 slot;
+    u8 *actor;
+
+    for (slot = 0; D_800988E8 != 0; slot++) {
+        if (D_800988E8 & (0x80000000U >> slot)) {
+            actor = D_800ACD40[slot];
+            switch (func_8002FE74(actor[1])) {
+            case 0x40:
+                actor[8] = 2;
+                (*(Handler_8001E068 ***)0x1F80005C)[actor[2]][actor[4]](actor);
+                break;
+            case 0x20:
+                if (actor[2] != 0x10) {
+                    actor[8] = 2;
+                    (*(Handler_8001E068 ***)0x1F800058)[actor[2]][actor[4]](actor);
+                } else {
+                    func_80031824(actor);
+                }
+                break;
+            case 0x60:
+                actor[8] = 2;
+                (*(Handler_8001E068 **)0x1F800060)[actor[2]](actor);
+                break;
+            case 0xE0:
+                actor[8] = 2;
+                (*(Handler_8001E068 **)0x1F80006C)[actor[2]](actor);
+                break;
+            }
+            D_800988E8 &= ~(0x80000000U >> slot);
+        }
+    }
+}
 
 s32 func_8002FE74(u32);
 void func_80031824(u8 *);
@@ -638,7 +674,152 @@ void func_8001EB98(u8 *p) {
     *(u8 **)((u8 *)Scene_work.x24 + t) = save;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001EC0C);
+/* Runs the scene's camera script for this frame, then moves the camera by its speeds. */
+void func_8001EC0C(void) {
+    typedef struct {
+        s32 x, y, z, w;
+    } Vec_8001EC0C;
+    typedef struct {
+        u8 x0[3];
+        u8 follow;             /* 0x03 */
+        u8 x4[4];
+        u8 lookAt;             /* 0x08 */
+        u8 slot;               /* 0x09 */
+        u8 xA[6];
+        Vec_8001EC0C eye;         /* 0x10 */
+        Vec_8001EC0C eyeSpeed;    /* 0x20 */
+        Vec_8001EC0C x30;
+        Vec_8001EC0C angle;       /* 0x40 */
+        Vec_8001EC0C angleSpeed;  /* 0x50 */
+        Vec_8001EC0C x60;
+        Vec_8001EC0C target;      /* 0x70 */
+        Vec_8001EC0C targetSpeed; /* 0x80 */
+        Vec_8001EC0C x90;
+        Vec_8001EC0C xA0;
+        Vec_8001EC0C offset;      /* 0xB0 */
+        u32 *script;           /* 0xC0 */
+    } Camera_8001EC0C;
+    void func_8003697C(void);
+    void func_800369C0(void);
+    void func_80036A1C(void);
+    SCENE_WORK *scene = &Scene_work;
+    Camera_8001EC0C *camera = (Camera_8001EC0C *)&D_800BC730;
+    s32 done;
+
+    if (*(s32 *)D_800BC7F0 != -1) {
+        done = 0;
+        do {
+            switch (*camera->script >> 24) {
+            case 0:
+                if (*(u32 *)scene->x14 >= (*camera->script & 0xFFFFFF)) {
+                    camera->script++;
+                } else {
+                    done = 1;
+                }
+                break;
+            case 1:
+                if (scene->x8 == (*camera->script & 0xFF0000) >> 16 && scene->x18 == (*camera->script & 0xFFFF)) {
+                    camera->script++;
+                } else {
+                    done = 1;
+                }
+                break;
+            case 2:
+                if (scene->x9 == (*camera->script & 0xFF0000) >> 16 && scene->x1C == (*camera->script & 0xFFFF)) {
+                    camera->script++;
+                } else {
+                    done = 1;
+                }
+                break;
+            case 3:
+                camera->lookAt = 0;
+                camera->script++;
+                break;
+            case 4:
+                camera->lookAt = 1;
+                camera->script++;
+                break;
+            case 5:
+                camera->follow = 0;
+                camera->script++;
+                break;
+            case 6:
+                camera->follow = 1;
+                camera->script++;
+                break;
+            case 0x10:
+                camera->follow = 0;
+                camera->eye.x = camera->script[1];
+                camera->eye.y = camera->script[2];
+                camera->eye.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x11:
+                camera->angle.x = camera->script[1];
+                camera->angle.y = camera->script[2];
+                camera->angle.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x12:
+                camera->eyeSpeed.x = camera->script[1];
+                camera->eyeSpeed.y = camera->script[2];
+                camera->eyeSpeed.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x13:
+                camera->angleSpeed.x = camera->script[1];
+                camera->angleSpeed.y = camera->script[2];
+                camera->angleSpeed.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x14:
+                camera->follow = 1;
+                camera->slot = (*camera->script & 0xFF0000) >> 16;
+                camera->offset.x = camera->script[1];
+                camera->offset.y = camera->script[2];
+                camera->offset.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x15:
+                camera->target.x = camera->script[1];
+                camera->target.y = camera->script[2];
+                camera->target.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x16:
+                camera->targetSpeed.x = camera->script[1];
+                camera->targetSpeed.y = camera->script[2];
+                camera->targetSpeed.z = camera->script[3];
+                camera->script += 4;
+                break;
+            case 0x20:
+                func_8003697C();
+                camera->script++;
+                break;
+            case 0x21:
+                func_800369C0();
+                camera->script++;
+                break;
+            case 0x22:
+                func_80036A1C();
+                camera->script++;
+                break;
+            case 0xFF:
+                done = 1;
+                break;
+            }
+        } while (done == 0);
+    }
+    camera->eye.x += camera->eyeSpeed.x;
+    camera->eye.y += camera->eyeSpeed.y;
+    camera->eye.z += camera->eyeSpeed.z;
+    camera->angle.x += camera->angleSpeed.x;
+    camera->angle.y += camera->angleSpeed.y;
+    camera->angle.z += camera->angleSpeed.z;
+    camera->target.x += camera->targetSpeed.x;
+    camera->target.y += camera->targetSpeed.y;
+    camera->target.z += camera->targetSpeed.z;
+}
 
 /* Same tail as func_8001F158 (already matched) — the Scene_work_b 1-byte alias
  * keeps &Scene_work "cheap" under -G8 so cc1 emits bare lui/%lo refs instead of
@@ -780,7 +961,63 @@ s32 func_8001F23C(void) {
     return 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001F3C8);
+/* Enters a stage area: loads the area's file, sets it up and gives the player the chosen weapons. */
+unknown_t func_8001F3C8(void) {
+    extern void (*D_80089790[])();
+    void func_8001F5E4(void);
+    void Obj_work_flag_change();
+    void func_8002CFA4(void);
+    void func_80051B40(void);
+    void func_80033EBC(void);
+    void func_800629E0(void);
+    GAME_WORK *game = &Game_work;
+    s32 stage = game->stage_no;
+    s32 area = game->area_no;
+    s32 file;
+    u8 *player = Player_work;
+
+    func_8001F740();
+    if (D_800C356C != -1) {
+        file = D_800893BC[stage][area + 1];
+        if (file >= 0 && Game_work.x6A != file) {
+            Cd_read_comb(file);
+            Game_work.x6A = file;
+        }
+        func_8001F5E4();
+        func_8001D888(0);
+        Obj_work_flag_change(0x3FE, 0x80);
+        func_80031AA4();
+    }
+    D_80089790[stage]();
+    if (Scene_work.x0 == 0) {
+        *(u8 *)0x1F800074 = 0;
+        if (D_800C356C != -1) {
+            *(s32 *)(player + 8) = 0;
+            player[0xBD] &= 0xBF;
+        }
+    }
+    if (*(s8 *)(player + 0x44E) >= 0) {
+        if (*(s8 *)(player + 0x44E) != 0) {
+            if (*(s8 *)(player + 0x44F) != 0) {
+                player[0x170] = player[0x172];
+            } else {
+                player[0x170] = 0;
+            }
+            player[0x171] = player[0x173];
+        } else {
+            player[0x170] = 0;
+            player[0x171] = 0;
+        }
+    }
+    func_8002CFA4();
+    func_80051B40();
+    func_80033EBC();
+    func_800629E0();
+    func_800179FC();
+    game->x7E[0] = 0;
+    Sce_flag_off(0x1FF);
+    return 0;
+}
 
 void func_8002FBF4(void);
 

@@ -470,7 +470,10 @@ void func_80100C4C(u8 *work)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80100CCC);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80100CCC(void) {
+}
 
 extern s16 D_800C3560;
 extern s16 D_800C3562;
@@ -770,7 +773,34 @@ void func_8010136C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801013F0);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+void func_801013F0(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 typedef struct {
     u8 active;
     u8 pad01[3];
@@ -2199,7 +2229,11 @@ void func_801043B4(u8 *work) {
     D_80106BFC[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801043F0);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801043F0(void) {
+}
+
 /* Swings a drifting object back and forth with short pauses and ends it once it has gone far enough. */
 void func_801043F8(void *arg) {
     typedef struct {

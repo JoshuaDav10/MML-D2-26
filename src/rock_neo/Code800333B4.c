@@ -68,7 +68,128 @@ void func_8003354C(u8 *obj) {
     obj[6] |= 0x40;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800333B4", func_80033598);
+/* Works out the matrix and position of every joint of an object from its rotation
+   matrix, the unpacked pose in the scratchpad and the joint table, with the
+   object's scale and, when flag 0x40 is set, a scale for each joint. */
+void func_80033598(u8 *arg, void *base) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_80033598;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_80033598;
+    typedef struct { s32 w[5]; } Turn_80033598;
+    typedef struct { Turn_80033598 m; s32 t[3]; } Matrix_80033598;
+    typedef struct { u8 x, y, z, pad; } Scale_80033598;
+    typedef struct { u8 pad00; s8 parent; u8 id; u8 pad03; } Joint_80033598;
+    typedef struct {
+        u8 state, kind;
+        u8 pad02[4];
+        u8 flags;
+        u8 pad07[0xD];
+        s16 x, y, z;
+        u8 pad1A[0x82];
+        SVec_80033598 *offsets;
+        u8 padA0[0x58];
+        Joint_80033598 joints[0x18];
+        SVec_80033598 scale;
+        Matrix_80033598 matrix;
+        SVec_80033598 places[1];
+    } Object_80033598;
+#define obj ((Object_80033598 *)arg)
+    s32 func_8002FE74();
+    void RotMatrix();
+    void MulMatrix0();
+    void ScaleMatrix();
+    void ApplyMatrix();
+    Matrix_80033598 *matrices;
+    SVec_80033598 *pose;
+    SVec_80033598 *offsets;
+    Scale_80033598 *scales;
+    SVec_80033598 scale;
+    Matrix_80033598 turn;
+    Vec_80033598 vec;
+    u32 count;
+    u32 i;
+    Joint_80033598 *joint;
+    s32 parent;
+    s32 id;
+
+    if (func_8002FE74(obj->kind) == 0x40) {
+        matrices = (Matrix_80033598 *)(arg + 0x240);
+    } else {
+        matrices = (Matrix_80033598 *)(arg + 0x1E8);
+    }
+    pose = (SVec_80033598 *)0x1F800120;
+    offsets = obj->offsets;
+    obj->matrix = *(Matrix_80033598 *)base;
+    scale.vx = obj->scale.vx << *(u8 *)0x1F800074;
+    scale.vy = obj->scale.vy << *(u8 *)0x1F800074;
+    scale.vz = obj->scale.vz << *(u8 *)0x1F800074;
+    RotMatrix(&pose[1], &turn);
+    MulMatrix0(base, &turn, matrices);
+    count = obj->joints[0].parent;
+    for (i = 1; i < count; i++) {
+        joint = (Joint_80033598 *)(arg + (i * 4 + 0xF8));
+        parent = joint->parent;
+        id = joint->id;
+        if (parent >= 0) {
+            if (id != 0) {
+                RotMatrix(&pose[id + 1], &turn);
+                MulMatrix0(&matrices[parent], &turn, &matrices[i]);
+            } else {
+                matrices[i].m = matrices[0].m;
+            }
+        }
+    }
+    if (obj->flags & 0x40) {
+        if (func_8002FE74(obj->kind) == 0x40) {
+            scales = (Scale_80033598 *)(arg + 0x540);
+        } else {
+            scales = (Scale_80033598 *)(arg + 0x388);
+        }
+        vec.vx = (obj->scale.vx * scales->x << *(u8 *)0x1F800074) >> 5;
+        vec.vy = (obj->scale.vy * scales->y << *(u8 *)0x1F800074) >> 5;
+        vec.vz = (obj->scale.vz * scales->z << *(u8 *)0x1F800074) >> 5;
+        ScaleMatrix(&obj->matrix, &vec);
+        for (i = 0; i < count; i++) {
+            vec.vx = (obj->scale.vx * scales[i + 1].x << *(u8 *)0x1F800074) >> 5;
+            vec.vy = (obj->scale.vy * scales[i + 1].y << *(u8 *)0x1F800074) >> 5;
+            vec.vz = (obj->scale.vz * scales[i + 1].z << *(u8 *)0x1F800074) >> 5;
+            ScaleMatrix(&matrices[i], &vec);
+        }
+    } else {
+        vec.vx = scale.vx;
+        vec.vy = scale.vy;
+        vec.vz = scale.vz;
+        ScaleMatrix(&obj->matrix, &vec);
+        for (i = 0; i < count; i++) {
+            ScaleMatrix(&matrices[i], &vec);
+        }
+    }
+    pose[0].vx <<= 3;
+    pose[0].vy <<= 3;
+    pose[0].vz <<= 3;
+    ApplyMatrix(&obj->matrix, pose, &vec);
+    obj->places[0].vx = vec.vx + (obj->x << *(u8 *)0x1F800074);
+    obj->places[0].vy = vec.vy + (obj->y << *(u8 *)0x1F800074);
+    obj->places[0].vz = vec.vz + (obj->z << *(u8 *)0x1F800074);
+    for (i = 1; i < count; i++) {
+        joint = (Joint_80033598 *)(arg + (i * 4 + 0xF8));
+        parent = joint->parent;
+        id = joint->id;
+        if (parent >= 0) {
+            if (id != 0) {
+                ApplyMatrix(&matrices[parent], &offsets[id], &vec);
+                obj->places[i].vx = obj->places[parent].vx + vec.vx;
+                obj->places[i].vy = obj->places[parent].vy + vec.vy;
+                obj->places[i].vz = obj->places[parent].vz + vec.vz;
+            } else {
+                obj->places[i].vx = obj->places[0].vx;
+                obj->places[i].vy = obj->places[0].vy;
+                obj->places[i].vz = obj->places[0].vz;
+            }
+        }
+    }
+#undef obj
+}
+
 /* Unpack one frame of 12-bit packed rotations into the scratchpad. */
 void func_80033A28(u8 *obj) {
     typedef struct { u16 vx, vy, vz, pad; } SV_80033A28;

@@ -79,7 +79,83 @@ s32 func_8003A218(s32 angle) {
     return diff;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003A154", func_8003A264);
+/* Returns toward the stored camera settings and aims behind the player. */
+void func_8003A264(void) {
+    typedef struct { s32 x, y, z, pad; } Vector_8003A264;
+    typedef struct {
+        u8 active;          /* 00 */
+        u8 lock;            /* 01 */
+        u8 unk2;
+        u8 unk3;
+        u8 unk4;
+        u8 unk5;
+        u8 zoomStep;        /* 06 */
+        u8 drop;            /* 07 */
+        u8 mode;            /* 08 */
+        s8 modeStep;        /* 09 */
+        s8 blend;           /* 0A */
+        u8 padB;
+        s32 distance;       /* 0C */
+        s32 angle;          /* 10 */
+        s32 pitch;          /* 14 */
+        s32 unk18, unk1C, unk20;
+        s32 oldDistance;    /* 24 */
+        s32 oldAngle;       /* 28 */
+        s32 oldPitch;       /* 2C */
+        s32 unk30, unk34, unk38;
+        s32 newDistance;    /* 3C */
+        s32 newAngle;       /* 40 */
+        s32 newPitch;       /* 44 */
+        Vector_8003A264 target;  /* 48 */
+        s32 unk58;
+        s32 height;         /* 5C */
+        s32 unk60, unk64;
+        Vector_8003A264 oldTarget; /* 68 */
+        s32 unk78, unk7C, unk80, unk84;
+        Vector_8003A264 newTarget; /* 88 */
+    } Camera_8003A264;
+    typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; u8 pad58[0x3F5]; u8 flag; } Player_8003A264;
+    extern Player_8003A264 Player_work;
+    extern Camera_8003A264 D_800A3958;
+    extern s32 D_80097D2C;
+    extern Vector_8003A264 D_80098678;
+    extern s32 D_80098688;
+    extern s32 D_8009868C;
+    extern s32 D_80098690;
+
+    D_800A3958.lock = 2;
+    D_800A3958.blend = 0x40;
+    D_800A3958.oldTarget = D_80098678;
+    D_80097D2C = 0x200;
+    D_800A3958.height = 0x96;
+    D_800A3958.newDistance = 0x200;
+    D_800A3958.newPitch = 0x30;
+    D_800A3958.modeStep = -4;
+    D_800A3958.oldDistance = D_80098688;
+    D_800A3958.newTarget.x = Player_work.x;
+    D_800A3958.oldAngle = D_8009868C & 0xFFF;
+    Player_work.flag = 0;
+    D_800A3958.oldPitch = D_80098690;
+    D_800A3958.newTarget.y = Player_work.y - 0x96;
+    D_800A3958.newTarget.z = Player_work.z;
+    D_800A3958.newAngle = (Player_work.angle + 0x800) & 0xFFF;
+    if (D_800A3958.newAngle < D_800A3958.oldAngle) {
+        s32 diff = D_800A3958.oldAngle - D_800A3958.newAngle;
+        s32 wrapped = D_800A3958.oldAngle - 0x1000;
+
+        if (D_800A3958.newAngle - wrapped < diff) {
+            D_800A3958.newAngle += 0x1000;
+        }
+    } else {
+        s32 diff = D_800A3958.newAngle - D_800A3958.oldAngle;
+        s32 wrapped = D_800A3958.newAngle - 0x1000;
+
+        if (D_800A3958.oldAngle - wrapped < diff) {
+            D_800A3958.oldAngle += 0x1000;
+        }
+    }
+}
+
 /* Links every live object entry to its model's id, then sets up the lighting. */
 void func_8003A3B4(void) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003A3B4;
@@ -302,7 +378,86 @@ void func_8003A744(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003A154", func_8003A918);
+#define ABS_8003A918(x) ((x) < 0 ? -(x) : (x))
+#define LARGER_8003A918(a, b) (ABS_8003A918(a) > ABS_8003A918(b) ? (a) : (b))
+/* Relight each face of a list: rebuild its normal from the packed corners and store the lit colour. */
+void func_8003A918(u8 *list) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_8003A918;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_8003A918;
+    typedef struct { u8 r, g, b, cd; } Color_8003A918;
+    void OuterProduct0();
+    void VectorNormal();
+    void NormalColorCol();
+    SVec_8003A918 corner[3];
+    Color_8003A918 white;
+    Color_8003A918 lit;
+    Vec_8003A918 edge1;
+    Vec_8003A918 edge2;
+    Vec_8003A918 cross;
+    Vec_8003A918 scaled;
+    u32 header;
+    s32 count;
+    s32 *face;
+    s32 packed;
+    s32 largest;
+    s32 shift;
+
+    header = *(u32 *)(list + 4);
+    white.b = white.g = white.r = 0x80;
+    count = header >> 24;
+    face = (s32 *)(header & 0xFFFFFF);
+    while (count-- != 0) {
+        if ((face[0] << 5) >= 0 || (face[0] << 7) < 0) {
+            packed = face[1];
+            corner[0].vx = (s8)packed;
+            corner[0].vy = -(u8)(packed >> 8);
+            corner[0].vz = (s8)(packed >> 16);
+            corner[1].vx = (s8)(packed >> 24);
+            packed = face[2];
+            corner[1].vy = -(u8)packed;
+            corner[1].vz = (s8)(packed >> 8);
+            corner[2].vx = (s8)(packed >> 16);
+            corner[2].vy = -(u8)(packed >> 24);
+            packed = face[3];
+            corner[2].vz = (s8)packed;
+            edge1.vx = corner[1].vx - corner[0].vx;
+            edge1.vy = corner[1].vy - corner[0].vy;
+            edge1.vz = corner[1].vz - corner[0].vz;
+            edge2.vx = corner[2].vx - corner[0].vx;
+            edge2.vy = corner[2].vy - corner[0].vy;
+            edge2.vz = corner[2].vz - corner[0].vz;
+            OuterProduct0(&edge1, &edge2, &cross);
+            largest = LARGER_8003A918(cross.vx, cross.vy);
+            if (largest < 0) {
+                largest = -largest;
+            }
+            if (ABS_8003A918(cross.vz) < largest) {
+                largest = LARGER_8003A918(cross.vx, cross.vy);
+            } else {
+                largest = cross.vz;
+            }
+            if (largest < 0) {
+                largest = -largest;
+            }
+            for (shift = 0; largest >= 0x6883; largest >>= 1) {
+                shift++;
+            }
+            scaled.vx = cross.vx >> shift;
+            scaled.vy = cross.vy >> shift;
+            scaled.vz = cross.vz >> shift;
+            VectorNormal(&scaled, &edge1);
+            corner[0].vx = edge1.vx;
+            corner[0].vy = edge1.vy;
+            corner[0].vz = edge1.vz;
+            NormalColorCol(&corner[0], &white, &lit);
+            face[0] = (*(u32 *)&lit & 0xFFFFFF) | (face[0] & 0xFF000000);
+        }
+        face += 4;
+    }
+}
+#undef LARGER_8003A918
+#undef ABS_8003A918
+
 /* Looks up the model loaded under the given id, or 0. */
 u32 func_8003AC24(u32 id) {
     typedef struct { u32 model; u32 pad; } Model_8003AC24;

@@ -134,7 +134,49 @@ void func_80030968(u8 *actor, u8 *target, s16 speed, s16 limit, s16 gravity) {
     *(s16 *)(actor + 0x4E) = gravity;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80030628", func_800309E0);
+/* Works out the velocity that throws an object from one point to another at the
+   given speed under gravity, and the number of frames the flight takes. */
+void func_800309E0(s16 *from, s16 *to, s16 *velocity, s16 *time, s16 speed, s32 limit, s16 gravity) {
+    typedef struct {
+        s32 x;
+        s32 y;
+        s32 z;
+        s32 pad;
+    } Vec_800309E0;
+    s32 SquareRoot0();
+    Vec_800309E0 delta;
+    Vec_800309E0 step;
+    s32 distance;
+    s32 flat;
+
+    delta.x = to[0] - from[0];
+    delta.y = to[1] - from[1];
+    delta.z = to[2] - from[2];
+    distance = SquareRoot0(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    flat = SquareRoot0(delta.x * delta.x + delta.z * delta.z);
+    if ((s16)limit != 0 && flat >= (s16)limit) {
+        flat = (s16)limit;
+    }
+    if (distance != 0 && speed != 0) {
+        step.x = (speed * delta.x << 8) / distance;
+        if (flat != 0) {
+            step.y = speed * (delta.y << 8) / flat - gravity * (flat >> 1) / speed;
+        } else {
+            step.y = speed * (delta.y << 8);
+        }
+        step.z = (speed * delta.z << 8) / distance;
+        velocity[0] = step.x;
+        velocity[1] = step.y;
+        velocity[2] = step.z;
+        *time = distance / speed;
+    } else {
+        velocity[0] = 0;
+        velocity[1] = 0;
+        velocity[2] = 0;
+        *time = 0;
+    }
+}
+
 /* Returns the aiming angle from one actor to another with the default gravity. */
 s16 func_80030CB8(s32 from, s32 to, s16 speed, s16 limit) {
     s16 func_80030CF0();
@@ -186,7 +228,44 @@ s16 func_80030D30(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
     return angle;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80030628", func_80030EE8);
+/* Sets an object's velocity toward a target point at the given speed and records the flight time. */
+void func_80030EE8(u8 *object, s16 *target, s16 speed) {
+    typedef struct {
+        s32 x;
+        s32 y;
+        s32 z;
+        s32 pad;
+    } Vector_80030EE8;
+    s32 SquareRoot0();
+    Vector_80030EE8 delta;
+    Vector_80030EE8 velocity;
+    s32 distance;
+    s32 time;
+
+    delta.x = target[0] - *(s16 *)(object + 0x14);
+    delta.y = target[1] - *(s16 *)(object + 0x16);
+    delta.z = target[2] - *(s16 *)(object + 0x18);
+    distance = SquareRoot0(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+    if (distance != 0) {
+        velocity.x = (speed * delta.x << 8) / distance;
+        velocity.y = (speed * delta.y << 8) / distance;
+        velocity.z = (speed * delta.z << 8) / distance;
+        time = distance / speed;
+        *(s16 *)(object + 0x44) = velocity.x;
+        *(s16 *)(object + 0x46) = velocity.y;
+        *(s16 *)(object + 0x48) = velocity.z;
+        *(s16 *)(object + 0x4A) = time;
+    } else {
+        *(s16 *)(object + 0x44) = 0;
+        *(s16 *)(object + 0x46) = 0;
+        *(s16 *)(object + 0x48) = 0;
+        *(s16 *)(object + 0x4A) = 0;
+    }
+    *(s16 *)(object + 0x4C) = 0;
+    *(s16 *)(object + 0x4E) = 0;
+    *(s16 *)(object + 0x50) = 0;
+}
+
 s32 catan(s32, s32);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

@@ -1,7 +1,101 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800358F0", func_800358F0);
+/* Pick the nearest queued target around the player, holding each new choice for 0x18 frames. */
+s32 func_800358F0(u8 *player) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_800358F0;
+    typedef struct { SVec_800358F0 pos; u32 attr; } Rec_800358F0;
+    typedef struct { u8 b[0x14]; } Slot_800358F0;
+    extern Slot_800358F0 D_8009A300[];
+    extern Rec_800358F0 D_800A2F48[];
+    extern u32 D_800988E0;
+    extern u8 D_80097D02, D_80097D03;
+    extern s32 D_80098564, D_80098568;
+    void func_80036D40();
+    void func_80036C50(s32 id, s32 value);
+    void *func_80036294(s32 id);
+    SVec_800358F0 there;
+    SVec_800358F0 here;
+    u32 i;
+    u32 count;
+    s32 nearest;
+    u32 nearestDist;
+    u32 dist;
+    u32 side;
+    u32 id;
+    s32 bits;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    u8 groups;
+
+    for (i = 0; i < 4; i++) {
+        func_80036D40(&D_8009A300[i]);
+    }
+    nearestDist = 0x3D0900;
+    nearest = -1;
+    side = player[1];
+    count = D_800988E0;
+    if (side != 0) {
+        groups = D_80097D03;
+    } else {
+        groups = D_80097D02;
+    }
+    here = *(SVec_800358F0 *)(player + 0x14);
+    for (i = 0; i < count; i++) {
+        if ((groups << (*(u16 *)&D_800A2F48[i].pos.pad >> 13)) & 0x80) {
+            bits = *(s32 *)((D_800A2F48[i].attr & 0x7FFFFF) + 4);
+            if (!(bits & 0x80) && (id = D_800A2F48[i].attr >> 24) < 0x80) {
+                if (D_800A2F48[i].pos.pad & 0x600) {
+                    there.vx = (D_800A2F48[i].pos.vx + D_800A2F48[i + 1].pos.vx) >> 1;
+                    there.vy = (D_800A2F48[i].pos.vy + D_800A2F48[i + 1].pos.vy) >> 1;
+                    there.vz = (D_800A2F48[i].pos.vz + D_800A2F48[i + 1].pos.vz) >> 1;
+                    i++;
+                } else {
+                    there = D_800A2F48[i].pos;
+                }
+                dx = here.vx - there.vx;
+                if ((u32)(dx + 2000) <= 4000) {
+                    dy = here.vy - there.vy;
+                    if ((u32)(dy + 2000) <= 4000) {
+                        dz = here.vz - there.vz;
+                        if ((u32)(dz + 2000) <= 4000) {
+                            dist = dx * dx + dy * dy + dz * dz;
+                            if (dist <= 0x3D0900) {
+                                if (!(bits & (side + 1))) {
+                                    func_80036C50(D_800A2F48[i].attr >> 24, D_800A2F48[i].attr & 0x7FFFFF);
+                                } else if (dist < nearestDist) {
+                                    nearest = i;
+                                    nearestDist = dist;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (D_80098568 != 0) {
+        D_80098568--;
+    }
+    if (nearest >= 0) {
+        id = D_800A2F48[nearest].attr >> 24;
+        if (id < 0x80) {
+            if (D_80098568 == 0) {
+                if (id != D_80098564) {
+                    D_80098568 = 0x18;
+                    D_80098564 = id;
+                }
+                return (s32)func_80036294(id);
+            }
+            if (id == D_80098564) {
+                return (s32)func_80036294(id);
+            }
+        }
+    }
+    return 0;
+}
+
 /* Pick the target in front of an object that best lines up with its aim. */
 void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80035C90;
@@ -92,7 +186,74 @@ void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
     return result;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800358F0", func_8003606C);
+/* Store the squared ground distance from each player to every enemy, large enemy and object. */
+void func_8003606C(void) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_8003606C;
+    typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x5D8]; } Player_8003606C;
+    typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x64]; u32 dist[2]; } Body_8003606C;
+    extern Player_8003606C Player_work[];
+    extern struct { u8 b[0x3C0]; } D_8009F108[];
+    extern struct { u8 b[0x5A4]; } D_800C3580[];
+    extern struct { u8 b[0x10C]; } D_8009CF88[];
+    SVec_8003606C here;
+    SVec_8003606C unused;
+    s32 who;
+    s32 i;
+    s32 dx;
+    s32 dz;
+    u32 dist;
+    Body_8003606C *body;
+
+    for (who = 0; who < 2; who++) {
+        here = Player_work[who].pos;
+        i = 0;
+        do {
+            body = (Body_8003606C *)&D_8009F108[i];
+            i++;
+            if ((body->flags | 1) != 0) {
+                dx = (body->pos.vx - here.vx) >> 1;
+                dz = (body->pos.vz - here.vz) >> 1;
+                dist = dx * dx + dz * dz;
+                if (dist > 0x10000000) {
+                    body->dist[who] = -1;
+                } else {
+                    body->dist[who] = dist * 4;
+                }
+            }
+        } while (i < 0x10);
+        i = 0;
+        do {
+            body = (Body_8003606C *)&D_800C3580[i];
+            i++;
+            if ((body->flags | 1) != 0) {
+                dx = (body->pos.vx - here.vx) >> 1;
+                dz = (body->pos.vz - here.vz) >> 1;
+                dist = dx * dx + dz * dz;
+                if (dist > 0x10000000) {
+                    body->dist[who] = -1;
+                } else {
+                    body->dist[who] = dist * 4;
+                }
+            }
+        } while (i < 4);
+        i = 0;
+        do {
+            body = (Body_8003606C *)&D_8009CF88[i];
+            i++;
+            if ((body->flags | 1) != 0) {
+                dx = (body->pos.vx - here.vx) >> 1;
+                dz = (body->pos.vz - here.vz) >> 1;
+                dist = dx * dx + dz * dz;
+                if (dist > 0x10000000) {
+                    body->dist[who] = -1;
+                } else {
+                    body->dist[who] = dist * 4;
+                }
+            }
+        } while (i < 0x20);
+    }
+}
+
 /* Return the work record that an object id refers to. */
 void *func_80036294(s32 id) {
     typedef struct { u8 b[0x5F4]; } Pl_80036294;

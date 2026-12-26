@@ -101,7 +101,8 @@ void func_80100264(EVE_WORK *evp) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_801002B0);
+void func_801002B0(EVE_WORK *evp) {
+}
 
 extern s16 D_800C3564;
 extern s16 D_800C3562;
@@ -422,7 +423,34 @@ void func_80100A84(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80100AF4);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+void func_80100AF4(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 typedef struct {
     /* 0x00 */ u8 active;
     /* 0x01 */ u8 pad01[3];
@@ -444,7 +472,7 @@ M2C_UNK func_8001F070();
 M2C_UNK func_80039820();
 s32 func_80042238(void *);
 M2C_UNK func_80042314(void *);
-M2C_UNK func_80100AF4(void *);
+void func_80100AF4(ENTITY_WORK *work);
 extern s32 Code800133D8_work;
 extern u8 D_80013420[];
 extern s16 D_80098A72;
@@ -909,7 +937,9 @@ void func_80101B64(void *work) {
     func_8002FEA4(work, 0x100, 0, 0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80101B8C);
+void func_80101B8C(EVE_WORK *evp) {
+}
+
 extern s32 (*D_80102EB4[])(u8 *);
 
 /* Updates the small speaking face: one-time setup, then its state handler and drawing. */

@@ -75,7 +75,68 @@ void func_80064060(void)
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063F28", func_800640F0);
+/* Draws the sprite list of one screen effect slot (with blinking and gauge stretching) into its layer. */
+void func_800640F0(void *arg)
+{
+    typedef struct { u32 addr : 24; u32 len : 8; } Tag_800640F0;
+    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; u8 *data; } Slot_800640F0;
+    typedef struct { u16 flags; u16 pad2; u32 xy; u32 uv; u32 wh; } Part_800640F0;
+    typedef struct { u32 tag; u32 color; u32 xy; u8 u, v; u16 clut; u16 w, h; } Sprt_800640F0;
+    typedef struct { u32 tag; u32 mode; u32 pad; u32 pad2[2]; } Mode_800640F0;
+    extern u8 *D_80098934;
+    extern u8 Game_work[];
+    extern u8 Player_work[];
+    Slot_800640F0 *slot = arg;
+    Part_800640F0 *part = (Part_800640F0 *)slot->data;
+    Sprt_800640F0 *prim = *(Sprt_800640F0 **)0x1F800070;
+    Mode_800640F0 *first;
+    s32 page;
+
+    first = (Mode_800640F0 *)prim;
+    prim->tag = 0x02000000;
+    page = slot->page;
+    ((Tag_800640F0 *)prim)->addr = (u32)((Mode_800640F0 *)prim + 1);
+    first->mode = page | 0xE1000000;
+    first->pad = 0;
+    prim = (Sprt_800640F0 *)((Mode_800640F0 *)prim + 1);
+    do {
+        prim->tag = ((u32)(prim + 1) & 0xFFFFFF) | 0x04000000;
+        prim->color = 0x64808080;
+        prim->xy = part->xy;
+        *(u32 *)&prim->u = part->uv;
+        *(u32 *)&prim->w = part->wh;
+        switch ((s16)part->flags >> 8) {
+        case 1:
+            if (*(u16 *)0x1F800002 & 0x10) {
+                goto skip;
+            }
+            break;
+        case 2:
+            if ((*(u32 *)&Game_work[0xC] / 15) % 60 & 1) {
+                goto skip;
+            }
+            break;
+        case 3: {
+            s32 life = *(s16 *)((u8 *)&Player_work + 0xB0);
+
+            /* one variable: first the life shown, then how far the gauge grows */
+            if (life > 0x50) {
+                life = ((life - 0x41) >> 4) * 5;
+                prim->u -= life;
+                prim->w += life;
+            }
+            break;
+        }
+        }
+        prim++;
+    skip:
+        part++;
+    } while ((s16)part->flags >= 0);
+    ((Tag_800640F0 *)(prim - 1))->addr = ((Tag_800640F0 *)(D_80098934 + slot->layer * 4 + 0x70))->addr;
+    ((Tag_800640F0 *)(D_80098934 + slot->layer * 4 + 0x70))->addr = (u32)first;
+    *(Sprt_800640F0 **)0x1F800070 = prim;
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063F28", func_8006430C);
 /* Points the message tables at the set for the current game mode. */
 void func_8006471C(void)
@@ -306,7 +367,37 @@ u32 func_80064C08(s32 port)
     return (u32)left >> 13;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063F28", func_80064CB8);
+/* Fills in a memory card file header: magic, title, colour table and icon. */
+void func_80064CB8(u8 *header, u8 *src) {
+    extern u8 D_8008F9BC[];
+    extern u8 D_8008FA3C[];
+    u8 *ptr;
+    s32 i;
+
+    ptr = header + 4;
+    header[0] = 'S';
+    header[1] = 'C';
+    header[2] = 0x11;
+    header[3] = 1;
+    for (i = 0; i < 0x40; i++) {
+        *ptr++ = *src++;
+    }
+    ptr = header + 0x44;
+    for (i = 0x1B; i >= 0; i--) {
+        *ptr++ = 0;
+    }
+    ptr = D_8008F9BC;
+    src = header + 0x80;
+    for (i = 0; i < 0x80; i++) {
+        *src++ = *ptr++;
+    }
+    ptr = D_8008FA3C;
+    src = header + 0x60;
+    for (i = 0; i < 0x20; i++) {
+        *src++ = *ptr++;
+    }
+}
+
 /* Writes a save file to the memory card, creating it when it does not exist. */
 s32 func_80064D74(s32 port, char *name, void *buf, s32 size)
 {
@@ -527,7 +618,81 @@ void func_80065064(void)
     func_800176A4(&game->x84, save->tail, 0xF);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063F28", func_80065384);
+/* Clears the three running sums. */
+#define CLEAR_80065384() \
+    for (i = 0; i < 3; i++) { \
+        sum[i] = 0; \
+    }
+/* Adds up the words FIRST to SEED - 1, mixed with the random word at SEED. */
+#define ADD_80065384(FIRST, SEED) \
+    for (i = FIRST; i < SEED; i++) { \
+        word = save[i]; \
+        sum[0] += (word << 16) | (word >> 16); \
+        if (i & 1) { \
+            sum[1] += word ^ (save[SEED] + i); \
+        } else { \
+            sum[2] += word ^ (save[SEED] + i); \
+        } \
+    }
+/* Signs each section of the save buffer: a random word, three checksums, and a total over all sections. */
+void func_80065384(void) {
+    extern u32 D_800B5DB0[];
+    s32 rand();
+    u32 *save = D_800B5DB0;
+    u32 sum[3];
+    u32 i;
+    u32 word;
+
+    save[0x5C] = (rand() << 16) | rand();
+    save[0x6C] = (rand() << 16) | rand();
+    save[0x7C] = (rand() << 16) | rand();
+    save[0xDC] = (rand() << 16) | rand();
+    save[0x74C] = (rand() << 16) | rand();
+    save[0x7B8] = (rand() << 16) | rand();
+    CLEAR_80065384();
+    ADD_80065384(0x0, 0x5C);
+    save[0x5D] = save[0x5C] + sum[0];
+    save[0x5E] = (save[0x5C] ^ 0xE1E1E1E1) + sum[1];
+    save[0x5F] = (save[0x5C] ^ 0x57575757) + sum[2];
+    CLEAR_80065384();
+    ADD_80065384(0x60, 0x6C);
+    save[0x6D] = ~save[0x6C] + sum[0];
+    save[0x6E] = (save[0x6C] ^ 0x33333333) + sum[1];
+    save[0x6F] = (save[0x6C] ^ 0xCCCCCCCC) + sum[2];
+    CLEAR_80065384();
+    ADD_80065384(0x70, 0x7C);
+    save[0x7D] = (save[0x7C] ^ 0x69696969) + sum[0];
+    save[0x7E] = (save[0x7C] ^ 0x2B2B2B2B) + sum[1];
+    save[0x7F] = (save[0x7C] ^ 0xB8B8B8B8) + sum[2];
+    CLEAR_80065384();
+    ADD_80065384(0x80, 0xDC);
+    save[0xDD] = save[0xDC] + sum[0];
+    save[0xDE] = (save[0xDC] ^ 0x1E1E1E1E) + sum[1];
+    save[0xDF] = (save[0xDC] ^ 0x75757575) + sum[2];
+    CLEAR_80065384();
+    ADD_80065384(0xE0, 0x74C);
+    save[0x74D] = ~save[0x74C] + sum[0];
+    save[0x74E] = (save[0x74C] ^ 0x33333333) + sum[1];
+    save[0x74F] = (save[0x74C] ^ 0xCCCCCCCC) + sum[2];
+    CLEAR_80065384();
+    ADD_80065384(0x750, 0x7B8);
+    save[0x7B9] = (save[0x7B8] ^ 0x96969696) + sum[0];
+    save[0x7BA] = (save[0x7B8] ^ 0xB2B2B2B2) + sum[1];
+    save[0x7BB] = (save[0x7B8] ^ 0x8B8B8B8B) + sum[2];
+    save[0x7BD] = ((save[0x5D] + save[0x6D]) ^ save[0x5C])
+        + ((save[0x7D] + save[0xDD]) ^ save[0x7C])
+        + ((save[0x74D] + save[0x7B9]) ^ save[0x74C]);
+    save[0x7BE] = ((save[0x5E] + save[0x6E]) ^ save[0x6C])
+        + ((save[0x7E] + save[0xDE]) ^ save[0xDC])
+        + ((save[0x74E] + save[0x7BA]) ^ save[0x7B8]);
+    save[0x7BF] = ((save[0x5F] + save[0x6F]) ^ save[0x5C])
+        + ((save[0x7F] + save[0xDF]) ^ save[0x6C])
+        + ((save[0x74F] + save[0x7BB]) ^ save[0x7C]);
+    save[0x7BC] = ~save[0x7BD] + (save[0x7BE] ^ 0xAAAAAAAA) + (save[0x7BF] ^ 0x55555555);
+}
+#undef CLEAR_80065384
+#undef ADD_80065384
+
 /* Restores the game state from the loaded save buffer. */
 void func_80065AA8(void)
 {
@@ -600,7 +765,119 @@ void func_80065AA8(void)
     D_800C356A = D_800B5F78;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063F28", func_80065E08);
+/* Clears the three running sums. */
+#define CLEAR_80065E08() \
+    for (i = 0; i < 3; i++) { \
+        sum[i] = 0; \
+    }
+/* Adds up the words FIRST to SEED - 1, mixed with the random word at SEED. */
+#define ADD_80065E08(FIRST, SEED) \
+    for (i = FIRST; i < SEED; i++) { \
+        word = save[i]; \
+        sum[0] += (word << 16) | (word >> 16); \
+        if (i & 1) { \
+            sum[1] += word ^ (save[SEED] + i); \
+        } else { \
+            sum[2] += word ^ (save[SEED] + i); \
+        } \
+    }
+/* Checks every checksum of the loaded save buffer: 0 when it is sound, 3 when it is damaged. */
+s32 func_80065E08(void) {
+    extern u32 D_800B5DB0[];
+    u32 *save = D_800B5DB0;
+    u32 sum[3];
+    u32 i;
+    u32 word;
+
+    CLEAR_80065E08();
+    ADD_80065E08(0x0, 0x5C);
+    if (save[0x5D] != save[0x5C] + sum[0]) {
+        return 3;
+    }
+    if (save[0x5E] != (save[0x5C] ^ 0xE1E1E1E1) + sum[1]) {
+        return 3;
+    }
+    if (save[0x5F] != (save[0x5C] ^ 0x57575757) + sum[2]) {
+        return 3;
+    }
+    CLEAR_80065E08();
+    ADD_80065E08(0x60, 0x6C);
+    if (save[0x6D] != ~save[0x6C] + sum[0]) {
+        return 3;
+    }
+    if (save[0x6E] != (save[0x6C] ^ 0x33333333) + sum[1]) {
+        return 3;
+    }
+    if (save[0x6F] != (save[0x6C] ^ 0xCCCCCCCC) + sum[2]) {
+        return 3;
+    }
+    CLEAR_80065E08();
+    ADD_80065E08(0x70, 0x7C);
+    if (save[0x7D] != (save[0x7C] ^ 0x69696969) + sum[0]) {
+        return 3;
+    }
+    if (save[0x7E] != (save[0x7C] ^ 0x2B2B2B2B) + sum[1]) {
+        return 3;
+    }
+    if (save[0x7F] != (save[0x7C] ^ 0xB8B8B8B8) + sum[2]) {
+        return 3;
+    }
+    CLEAR_80065E08();
+    ADD_80065E08(0x80, 0xDC);
+    if (save[0xDD] != save[0xDC] + sum[0]) {
+        return 3;
+    }
+    if (save[0xDE] != (save[0xDC] ^ 0x1E1E1E1E) + sum[1]) {
+        return 3;
+    }
+    if (save[0xDF] != (save[0xDC] ^ 0x75757575) + sum[2]) {
+        return 3;
+    }
+    CLEAR_80065E08();
+    ADD_80065E08(0xE0, 0x74C);
+    if (save[0x74D] != ~save[0x74C] + sum[0]) {
+        return 3;
+    }
+    if (save[0x74E] != (save[0x74C] ^ 0x33333333) + sum[1]) {
+        return 3;
+    }
+    if (save[0x74F] != (save[0x74C] ^ 0xCCCCCCCC) + sum[2]) {
+        return 3;
+    }
+    CLEAR_80065E08();
+    ADD_80065E08(0x750, 0x7B8);
+    if (save[0x7B9] != (save[0x7B8] ^ 0x96969696) + sum[0]) {
+        return 3;
+    }
+    if (save[0x7BA] != (save[0x7B8] ^ 0xB2B2B2B2) + sum[1]) {
+        return 3;
+    }
+    if (save[0x7BB] != (save[0x7B8] ^ 0x8B8B8B8B) + sum[2]) {
+        return 3;
+    }
+    if (save[0x7BD] != ((save[0x5D] + save[0x6D]) ^ save[0x5C])
+        + ((save[0x7D] + save[0xDD]) ^ save[0x7C])
+        + ((save[0x74D] + save[0x7B9]) ^ save[0x74C])) {
+        return 3;
+    }
+    if (save[0x7BE] != ((save[0x5E] + save[0x6E]) ^ save[0x6C])
+        + ((save[0x7E] + save[0xDE]) ^ save[0xDC])
+        + ((save[0x74E] + save[0x7BA]) ^ save[0x7B8])) {
+        return 3;
+    }
+    if (save[0x7BF] != ((save[0x5F] + save[0x6F]) ^ save[0x5C])
+        + ((save[0x7F] + save[0xDF]) ^ save[0x6C])
+        + ((save[0x74F] + save[0x7BB]) ^ save[0x7C])) {
+        return 3;
+    }
+    if (save[0x7BC] != ~save[0x7BD] + (save[0x7BE] ^ 0xAAAAAAAA) + (save[0x7BF] ^ 0x55555555)) {
+        return 3;
+    }
+    return 0;
+}
+#undef CLEAR_80065E08
+#undef ADD_80065E08
+
 /* Resets the game state for a new game. */
 void func_800664BC(void)
 {

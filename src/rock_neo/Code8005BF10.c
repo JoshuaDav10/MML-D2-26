@@ -1,7 +1,29 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005BF10", func_8005BF10);
+/* Writes a number as six digit glyphs, blanking the leading zeros. */
+void func_8005BF10(s32 blank, u32 value, u8 *out) {
+    extern u32 D_8008AF24[];
+    extern u8 D_8008AF3C[];
+    extern u8 D_8008D028[];
+    extern s32 D_800986F0;
+    u32 digit;
+    u32 i;
+
+    for (i = 0; i < 6; i++) {
+        digit = value / D_8008AF24[i];
+        if (D_800986F0 == 1 || digit != 0) {
+            out[i] = D_8008D028[digit];
+            D_800986F0 = 1;
+        } else {
+            out[i] = D_8008AF3C[blank];
+        }
+        value %= D_8008AF24[i];
+    }
+    D_800986F0 = 0;
+    out[6] = D_8008D028[0];
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005BF10", func_8005BFC0);
 /* Writes a two-digit number as glyphs, replacing a leading zero with a space. */
 void func_8005C0E4(u32 value, u8 *out) {

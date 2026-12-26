@@ -860,7 +860,12 @@ void func_8010DAE8(AnimActor *actor) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010DC34);
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010DC54);
+void func_8010DC54(BOSS_WORK *work) {
+    if (work->phase == 0) {
+        work->phase++;
+        work->flags = 0;
+    }
+}
 
 // Walks the actor to a fixed spot, raises flag 0x606, then talks.
 void func_8010DC74(u8 *actor) {

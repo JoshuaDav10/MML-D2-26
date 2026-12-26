@@ -314,7 +314,141 @@ void func_80012424(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/main", func_8001246C);
+/* Exception handler: shows the exception's name, the saved registers and a
+   memory viewer on screen, and never returns. */
+long func_8001246C(void) {
+    typedef struct {
+        u8 column;       /* 0x0 */
+        u8 row;          /* 0x1 */
+        u8 color;        /* 0x2 */
+        u8 pad3;
+        char *text;      /* 0x4 */
+    } Label_8001246C;
+    typedef struct {
+        char *text[16];
+    } Names_8001246C;
+    typedef struct {     /* the kernel's thread control block */
+        s32 status;
+        s32 mode;
+        u32 reg[40];     /* 32 registers, EPC, HI, LO, SR, CAUSE, reserved */
+        s32 system[6];
+    } Tcb_8001246C;
+    extern Names_8001246C D_80010000;
+    extern Label_8001246C D_80080730[];
+    extern Label_8001246C D_80080858[];
+    extern char D_800979A4[8];  /* the format "%08X", small data */
+    extern u8 D_800987D4;
+    extern u16 D_800C0D92;
+    void func_80012988(s32 *);
+    void func_80012A5C(u8 *, u32);
+    void func_8001FE38(s32, void *, ...);
+    void func_80020A40(void);
+    Names_8001246C names = D_80010000;
+    s32 address[2];
+    Tcb_8001246C saved;
+    Tcb_8001246C *tcb;
+    u32 *epc;
+    u32 cause;
+    u32 code;
+    u32 i;
+    u32 number;      /* the trap code, then the column of the register list */
+    s32 page;
+    char *format;
+    s32 region;
+
+    tcb = **(Tcb_8001246C ***)0x108;
+    saved = *tcb;
+    cause = tcb->reg[36];
+    epc = (u32 *)tcb->reg[32];
+    func_8007FF80();
+    region = 0;
+    address[0] = 0x80000000;
+    address[1] = 0x1F800000;
+    D_800C0C48[0].draw.ofs[1] = 0;
+    D_800C0C48[0].draw.clip.y = 0;
+    D_800C0C48[0].disp.disp.y = 0x100;
+    D_800C0C48[0].draw.isbg = 1;
+    D_800C0C48[0].draw.dtd = 0;
+    D_800C0C48[0].draw.dfe = 1;
+    D_800C0C48[1].draw.ofs[1] = 0x100;
+    D_800C0C48[1].draw.clip.y = 0x100;
+    D_800C0C48[1].disp.disp.y = 0;
+    D_800C0C48[1].draw.isbg = 1;
+    D_800C0C48[1].draw.dtd = 0;
+    D_800C0C48[1].draw.dfe = 1;
+    D_80098824 = 0;
+    page = 0;
+    func_80020A40();
+    code = (cause >> 2) & 0xF;
+    while (1) {
+        s32 buf;
+
+        VSync(0);
+        PutDispEnv((DISPENV *)D_80098934);
+        PutDrawEnv((DRAWENV *)((u8 *)D_80098934 + 0x14));
+        DrawOTag((unsigned long *)((u8 *)D_80098934 + 0x8C));
+        func_80012298();
+        buf = *(u8 *)0x1F800000 ^ 1;
+        *(u8 *)0x1F800000 = buf;
+        D_80098934 = (UnkStruc_80098934 *)&D_800C0C48[buf];
+        *(u32 **)0x1F80003C = D_800A4D40[buf];
+        ClearOTagR(((DB *)D_80098934)->ot, 8);
+        ClearOTagR((unsigned long *)D_800A4D40[*(u8 *)0x1F800000], 0x1000);
+        *(s32 *)0x1F800070 = (*(u8 *)0x1F800000 << 17) + 0x801B8000;
+        func_800203A8();
+        D_800987D4 = 0;
+        func_8001FE38((D_80080858[0].column << 3) | (D_80080858[0].row << 12) |
+                      (D_80080858[0].color << 17), D_80080858[0].text, names.text[code]);
+        if (D_800C0D92 & 1) {
+            page = (page + 1) & 3;
+        }
+        if (D_800C0D92 & 0x1000) {
+            region ^= 1;
+        }
+        if (page == 0) {
+            if (code == 9) {
+                number = *epc >> 6;
+                switch (number) {
+                case 0x1C00:
+                    func_8001FE38((D_80080858[1].column << 3) | (D_80080858[1].row << 12) |
+                                  (D_80080858[1].color << 17), D_80080858[1].text);
+                    break;
+                case 0x1800:
+                    func_8001FE38((D_80080858[2].column << 3) | (D_80080858[2].row << 12) |
+                                  (D_80080858[2].color << 17), D_80080858[2].text);
+                    break;
+                default:
+                    func_8001FE38(0x3010, D_800979A4, number);
+                    break;
+                }
+            }
+            /* Setting the format at two places keeps it out of the frame loop's
+               fixed registers, as in the original listing. */
+            format = D_800979A4;
+            func_8001FE38(0x20B0, format, epc);
+            for (i = 0; i < 37; i++) {
+                func_8001FE38((D_80080730[i].column << 3) | (D_80080730[i].row << 12) |
+                              (D_80080730[i].color << 17), D_80080730[i].text);
+            }
+            for (i = 0, number = 0; i < 32; i++) {
+                if (i >= 20) {
+                    number = 1;
+                }
+                func_8001FE38(((number * 20 + 7) << 3) | ((i - number * 20 + 4) << 12),
+                              D_800979A4, saved.reg[i]);
+            }
+            format = D_800979A4;
+            func_8001FE38(0x100D8, format, saved.reg[32]);
+            func_8001FE38(0x110D8, format, saved.reg[33]);
+            func_8001FE38(0x120D8, format, saved.reg[34]);
+            func_8001FE38(0x130D8, format, saved.reg[35]);
+            func_8001FE38(0x140D8, format, saved.reg[36]);
+        } else {
+            func_80012988(&address[region]);
+            func_80012A5C((u8 *)address[region], page - 1);
+        }
+    }
+}
 
 void func_80012938(void) {
     func_8007FF70();

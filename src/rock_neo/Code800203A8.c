@@ -1,7 +1,168 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800203A8", func_800203A8);
+/* Draws the debug text buffer: picks the page with the pad, turns each character into a sprite, then empties the buffer. */
+void func_800203A8(void) {
+    typedef struct {
+        unsigned next : 24;
+        unsigned length : 8;
+    } Tag_800203A8;
+    typedef struct {
+        Tag_800203A8 tag;
+        u8 r, g, b, code;
+        s16 x, y;
+        u8 u, v;
+        u16 clut;
+    } Sprite_800203A8;
+    typedef struct {
+        u8 pad00[0x70];
+        Tag_800203A8 front;
+    } Table_800203A8;
+    extern u8 Moji_flag[];
+    extern s32 D_80098824;
+    extern u16 D_800C0D8E;
+    extern u16 D_800C0D92;
+    extern s8 D_800987DC;
+    extern s8 D_80097C40;
+    extern s8 D_80098340;
+    extern s8 D_80098344;
+    extern s8 D_80098348;
+    extern s8 D_8009834C;
+    extern u8 *D_8009893C;
+    extern u8 D_800BEAD8[];
+    extern u8 D_80089888[];
+    extern u16 D_80097C44[];
+    extern Table_800203A8 *D_80098934;
+    extern void SetDrawMode();
+    Sprite_800203A8 *sprite;
+    void *mode;
+    u8 *text;
+    s32 x;
+    s32 high;
+    s32 left;
+    s32 y;
+    u8 color;
+    u8 shade;
+
+    if (*(s32 *)Moji_flag & 0x400000) {
+        return;
+    }
+    if (D_80098824 != 0) {
+        return;
+    }
+    if (D_800C0D8E & 1) {
+        if (D_800C0D92 & 0x10) {
+            D_80097C40 = 0;
+            D_800987DC++;
+        } else if (D_800C0D8E & 0x10) {
+            if (D_80097C40 >= 0x10) {
+                D_800987DC++;
+            } else {
+                D_80097C40++;
+            }
+        } else if (D_800C0D92 & 0x40) {
+            D_80097C40 = 0;
+            D_800987DC--;
+        } else if (D_800C0D8E & 0x40) {
+            if (D_80097C40 >= 0x10) {
+                D_800987DC--;
+            } else {
+                D_80097C40++;
+            }
+        }
+        if (D_800987DC >= 0x1F) {
+            D_800987DC = 0;
+        }
+        if (D_800987DC < 0) {
+            D_800987DC = 0x1E;
+        }
+    }
+    if (D_8009893C == D_800BEAD8) {
+        return;
+    }
+    if (++D_80098348 == 10) {
+        D_80098348 = 0;
+        if (++D_8009834C == 5) {
+            D_8009834C = 0;
+        }
+    }
+    text = D_800BEAD8;
+    while (text < D_8009893C) {
+        high = *text++ << 8;
+        x = *text++ | high;
+        y = *text++;
+        color = *text++;
+        left = x;
+        for (;;) {
+            switch (*text) {
+            case 0:
+                D_80098340 = 0;
+                text++;
+                goto next;
+            case 7:
+                D_80098340 ^= 1;
+                D_80098344 = D_8009834C;
+                break;
+            case 8:
+                x -= 8;
+                break;
+            case 9:
+                x += 0x20;
+                break;
+            case 10:
+                x = left;
+            case 11:
+                y += 8;
+                break;
+            case 12:
+            case 13:
+                break;
+            case 32:
+                x += 8;
+                break;
+            default:
+                if (D_80098340 == 0) {
+                    shade = color;
+                } else {
+                    shade = D_80089888[D_80098344];
+                    if (++D_80098344 == 5) {
+                        D_80098344 = 0;
+                    }
+                }
+                if (*text >= 0x5F) {
+                    *text -= 0x5F;
+                    shade += 8;
+                } else {
+                    *text -= 0x21;
+                }
+                sprite = (*(Sprite_800203A8 **)0x1F800070)++;
+                ((u8 *)sprite)[3] = 3;
+                sprite->code = 0x74;
+                sprite->r = 0x80;
+                sprite->g = 0x80;
+                sprite->b = 0x80;
+                sprite->x = x;
+                sprite->y = y;
+                sprite->u = (*text & 1) * 8 - 0x10;
+                sprite->v = (*text & 0xFE) * 4;
+                sprite->clut = D_80097C44[shade];
+                sprite->tag.next = D_80098934->front.next;
+                D_80098934->front.next = (u32)sprite;
+                x += 8;
+                break;
+            }
+            text++;
+        }
+    next:;
+    }
+    mode = *(void **)0x1F800070;
+    *(u8 **)0x1F800070 = (u8 *)mode + 0xC;
+    SetDrawMode(mode, 0, 0, 0x1F, 0);
+    ((Tag_800203A8 *)mode)->next = D_80098934->front.next;
+    D_80098934->front.next = (u32)mode;
+    D_8009893C = D_800BEAD8;
+}
+
 /* Formats a number into a text field of the given width and returns the length written.
    flags: low 4 bits base - 1, bits 4-11 a prefix character, 0x04000000 leading character first,
    0x08000000 signed, 0x40000000 pad with zeros, 0x80000000 left aligned. */

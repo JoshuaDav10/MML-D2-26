@@ -44,5 +44,302 @@ void func_80014AC0(u8 *actor, u8 *model)
     func_800150E0(actor, model);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80014AC0", func_80014BCC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80014AC0", func_800150E0);
+typedef struct {
+    s16 x, y, z, w;
+} Vec_80014BCC;
+
+typedef struct {
+    s32 x, y, z, w;
+} Fixed_80014BCC;
+
+typedef struct {
+    u8 pad00[8];
+    s8 state;
+    u8 pad09[4];
+    s8 soundOn;
+    s8 sound;
+    s8 soundTimer;
+    u8 pad10[4];
+    Vec_80014BCC pos;
+    Fixed_80014BCC fixed;
+    Vec_80014BCC oldPos;
+    Fixed_80014BCC oldFixed;
+    s16 speedX, speedY, speedZ, pad4A;
+    s16 accelX, accelY, accelZ, pad52;
+    Vec_80014BCC angle;
+    Vec_80014BCC oldAngle;
+    u8 pad64[0xAC - 0x64];
+    u8 action;
+    u8 oldAction;
+    u8 padAE[0x110 - 0xAE];
+    u8 face;
+    u8 pad111[0x158 - 0x111];
+    s16 scaleX, scaleY, scaleZ;
+} Actor_80014BCC;
+
+typedef struct {
+    s16 *script;
+    u16 pos;
+    s16 wait;
+    s16 turn;
+    s16 growX, growY, growZ;
+    u8 pad10[2];
+    u8 direct;
+    u8 face;
+    u8 oldFace;
+} Work_80014BCC;
+
+/* Runs an actor's movement script until the next wait command: each command sets a position, speed, sound or size. */
+void func_80014BCC(Actor_80014BCC *actor, Work_80014BCC *work) {
+    while (work->script[work->pos] != 0) {
+        switch ((s16)(work->script[work->pos] - 1)) {
+        case 0:
+            actor->pos.x = work->script[work->pos + 1];
+            actor->pos.y = work->script[work->pos + 2];
+            actor->pos.z = work->script[work->pos + 3];
+            actor->fixed.x = actor->pos.x << 16;
+            actor->fixed.y = actor->pos.y << 16;
+            actor->fixed.z = actor->pos.z << 16;
+            work->pos += 4;
+            break;
+        case 1:
+            actor->pos.x = work->script[work->pos + 1];
+            actor->fixed.x = actor->pos.x << 16;
+            work->pos += 2;
+            break;
+        case 2:
+            actor->pos.y = work->script[work->pos + 1];
+            actor->fixed.y = actor->pos.y << 16;
+            work->pos += 2;
+            break;
+        case 3:
+            actor->pos.z = work->script[work->pos + 1];
+            actor->fixed.z = actor->pos.z << 16;
+            work->pos += 2;
+            break;
+        case 4:
+            actor->action = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 5:
+            actor->speedX = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 6:
+            actor->accelX = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 7:
+            actor->speedY = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 8:
+            actor->accelY = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 9:
+            actor->speedZ = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 10:
+            actor->accelZ = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 11:
+            actor->angle.y = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 12:
+            work->turn = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 13:
+            work->face = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 14:
+            work->direct = 0;
+            work->pos++;
+            break;
+        case 15:
+            work->direct = 1;
+            work->pos++;
+            break;
+        case 16:
+            actor->soundOn = 1;
+            actor->sound = work->script[work->pos + 1];
+            actor->soundTimer = 0;
+            work->pos += 2;
+            break;
+        case 17:
+            actor->soundOn = 0;
+            work->pos++;
+            break;
+        case 18:
+            actor->scaleX = work->script[work->pos + 1];
+            actor->scaleY = work->script[work->pos + 2];
+            actor->scaleZ = work->script[work->pos + 3];
+            work->pos += 4;
+            break;
+        case 19:
+            actor->scaleX = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 20:
+            actor->scaleY = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 21:
+            actor->scaleZ = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 22:
+            work->growX = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 23:
+            work->growY = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 24:
+            work->growZ = work->script[work->pos + 1];
+            work->pos += 2;
+            break;
+        case 26:
+            actor->state = 2;
+            return;
+        case 25:
+            work->pos = work->script[work->pos + 1];
+            break;
+        }
+    }
+    work->wait = work->script[work->pos + 1] - 1;
+    work->pos += 2;
+}
+
+typedef struct {
+    s16 x, y, z, w;
+} Vec_800150E0;
+
+typedef struct {
+    s32 x, y, z, w;
+} Fixed_800150E0;
+
+typedef struct {
+    u8 pad00[8];
+    s8 state;
+    u8 pad09[4];
+    s8 soundOn;
+    s8 sound;
+    s8 soundTimer;
+    u8 pad10[4];
+    Vec_800150E0 pos;
+    Fixed_800150E0 fixed;
+    Vec_800150E0 oldPos;
+    Fixed_800150E0 oldFixed;
+    s16 speedX, speedY, speedZ, pad4A;
+    s16 accelX, accelY, accelZ, pad52;
+    Vec_800150E0 angle;
+    Vec_800150E0 oldAngle;
+    u8 pad64[0xAC - 0x64];
+    u8 action;
+    u8 oldAction;
+    u8 padAE[0x110 - 0xAE];
+    u8 face;
+    u8 pad111[0x158 - 0x111];
+    s16 scaleX, scaleY, scaleZ;
+} Actor_800150E0;
+
+typedef struct {
+    s16 *script;
+    u16 pos;
+    s16 wait;
+    s16 turn;
+    s16 growX, growY, growZ;
+    u8 pad10[2];
+    u8 direct;
+    u8 face;
+    u8 oldFace;
+} Work_800150E0;
+
+/* Updates a scripted actor for one frame: runs its script, moves and scales it, plays its sound and steps its animation. */
+void func_800150E0(Actor_800150E0 *actor, Work_800150E0 *work) {
+    void Sound_call(s32, s32, s32);
+    void func_80014BCC();
+    void func_8002FEA4(void *, s16, s16, s16);
+    void func_800322A8();
+    void func_80032488();
+
+    actor->oldAction = actor->action;
+    work->oldFace = work->face;
+    actor->oldPos = actor->pos;
+    actor->oldFixed = actor->fixed;
+    actor->oldAngle = actor->angle;
+    if (work->wait == 0) {
+        func_80014BCC(actor, work);
+    } else {
+        work->wait--;
+    }
+    actor->speedX += actor->accelX;
+    actor->speedY += actor->accelY;
+    actor->speedZ += actor->accelZ;
+    if (work->direct != 0) {
+        actor->fixed.x += actor->speedX << 12;
+        actor->fixed.y += actor->speedY << 12;
+        actor->fixed.z += actor->speedZ << 12;
+        actor->pos.x = actor->fixed.x >> 16;
+        actor->pos.y = actor->fixed.y >> 16;
+        actor->pos.z = actor->fixed.z >> 16;
+    } else {
+        func_8002FEA4(actor, actor->speedX, actor->speedY, actor->speedZ);
+    }
+    actor->angle.y += work->turn;
+    actor->scaleX += work->growX;
+    actor->scaleY += work->growY;
+    actor->scaleZ += work->growZ;
+    if (actor->soundOn != 0) {
+        switch (actor->sound) {
+        case 0:
+            if (actor->soundTimer == 0) {
+                Sound_call(0xD6, 0, 0);
+                actor->soundTimer = 0x12;
+            } else {
+                actor->soundTimer--;
+            }
+            break;
+        case 1:
+            if (actor->soundTimer == 0) {
+                Sound_call(0xD7, 0, 0);
+                actor->soundTimer = 0xA;
+            } else {
+                actor->soundTimer--;
+            }
+            break;
+        case 2:
+            if (actor->soundTimer == 0) {
+                Sound_call(0xD7, 0, 0);
+                actor->soundTimer = 8;
+            } else {
+                actor->soundTimer--;
+            }
+            break;
+        case 3:
+            Sound_call(0xDA, 0, 0);
+            actor->soundOn = 0;
+            break;
+        case 4:
+            Sound_call(0xD9, 0, 0);
+            actor->soundOn = 0;
+            break;
+        }
+    }
+    if (work->face != work->oldFace) {
+        actor->face = work->face;
+    }
+    if (actor->oldAction != actor->action) {
+        func_800322A8(actor, actor->action, 0);
+    } else {
+        func_80032488(actor);
+    }
+}
+

@@ -275,7 +275,345 @@ void func_8001B89C(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001BB4C);
+/* Steps the CD file loader: waits for the drive, then unpacks each sector by its kind. */
+void func_8001BB4C(void)
+{
+    typedef struct { s16 x, y, w, h; } Rect_8001BB4C;
+    typedef struct { s16 v; } Half_8001BB4C;
+    typedef struct { u32 v; } Word_8001BB4C;
+    typedef union { s32 word; u8 flag; } Cell_8001BB4C;
+    typedef struct {
+        u32 size;
+        s32 count;
+        s32 x;
+        s32 y;
+        s32 w;
+        Cell_8001BB4C h;
+        Cell_8001BB4C x18;
+        Cell_8001BB4C x1C;
+        s32 x20;
+        s32 x24;
+        u8 pad28[8];
+        s32 column;
+        s32 row;
+    } Load_8001BB4C;
+    typedef struct {
+        u32 kind;
+        s32 size;
+        s32 count;
+        u32 x;
+        u32 y;
+        u32 w;
+        u32 h;
+        s32 x1C;
+        s32 x20;
+        s32 x24;
+        s32 x28;
+    } Header_8001BB4C;
+    typedef struct { s16 id; u8 bank; u8 pad3; s32 x4; } Vab_8001BB4C;
+    typedef struct { u8 pad0[0x1B8]; Vab_8001BB4C vab[5]; u8 pad1E0[0x20]; } Game_8001BB4C;
+    typedef struct { u8 id; u8 part; u8 pad2[2]; s32 address; } Seq_8001BB4C;
+    extern s32 D_800987A8, D_80098868, D_80098958;
+    extern u32 D_80098A54;
+    extern Seq_8001BB4C D_80098AD0[];
+    extern u8 D_80098B38[];
+    extern u8 D_800B5DB0[];
+    extern u16 D_800AD168[];
+    extern Rect_8001BB4C D_8009BE48[];
+    extern Half_8001BB4C D_8009BE4A, D_8009BE4C, D_8009BE4E;
+    extern Load_8001BB4C D_800C5604;
+    extern s32 D_800C5608[];
+    extern Cell_8001BB4C D_800C5614, D_800C5618, D_800C561C, D_800C5620;
+    extern Word_8001BB4C D_800C5624, D_800C5628, D_800C5634, D_800C5638;
+    extern Game_8001BB4C Game_work;
+    void func_8001CF98(s32);
+    void LoadImage();
+    void SsVabClose();
+    s16 SsVabOpenHeadSticky();
+    s16 SsVabTransBodyPartly();
+    s16 SsVabTransCompleted();
+    void func_80017684();
+    void func_800176A4();
+    void func_800176DC();
+    void func_8001B33C();
+#define SECTOR (D_800B5DB0 + (D_800987A8 << 11))
+#define PALETTE_ROW(y) ((y) + (((y) & 0x100) >> 4) - (((y) & 0x100) + 0xF0))
+    u8 *sector;
+    u8 *from;
+    Header_8001BB4C *header;
+    Rect_8001BB4C *rect;
+    u32 kind;
+
+    switch ((u32)D_800989C4) {
+    case 0:
+        if (D_80098964 == 0) {
+            func_8001CB7C();
+        }
+        D_800989C4++;
+    case 1:
+        if (D_80098964 == 0) {
+            break;
+        }
+        func_8001D324(0xA0);
+        D_800989C4++;
+    case 2:
+        if (D_80098828 != 0) {
+            D_80098828--;
+            break;
+        }
+        func_8001CF98(*(s32 *)&D_80098A84->p[4]);
+        D_800988D0 = 0;
+        D_800987A8 = 0;
+        D_80098828 = 0;
+        D_800989C4++;
+    case 3:
+        if (++D_80098828 == 0x96) {
+            D_8009896C |= 2;
+            break;
+        }
+        while (D_80098B38[D_800987A8] == 1) {
+            switch ((u32)D_800989C8) {
+            case 0:
+                sector = SECTOR;
+                kind = ((Header_8001BB4C *)sector)->kind;
+                D_80098A54 = kind;
+                if (kind == -1) {
+                    D_800989C4 = 4;
+                    return;
+                }
+                D_800C5604.size = ((Header_8001BB4C *)sector)->size;
+                D_800C5604.count = ((Header_8001BB4C *)sector)->count;
+                header = (Header_8001BB4C *)sector;
+                switch (kind) {
+                case 0:
+                    D_800C5604.x = header->x;
+                    D_800C5604.count--;
+                    break;
+                case 1:
+                    D_800C5604.x = header->x;
+                    D_800C5604.y = header->y;
+                    D_800C5604.w = header->w;
+                    D_800C5604.h.word = header->h;
+                    D_800C5604.x18.word = header->x1C;
+                    D_800C5604.x1C.word = header->x20;
+                    D_800C5604.x20 = header->x24;
+                    D_800C5604.x24 = header->x28;
+                    D_800C5604.column = D_800C5604.row = 0;
+                    rect = D_8009BE48;
+                    if (D_800C5604.x != -1) {
+                        if (header->x < 0x140) {
+                            func_800176A4(sector + 0x100, &D_800AD168[header->x + (PALETTE_ROW(header->y) << 8)], ((header->h * header->w) >> 4) * 2);
+                            D_80098868 |= 1 << PALETTE_ROW(header->y);
+                        } else {
+                            rect->x = header->x;
+                            D_8009BE4A.v = header->y;
+                            D_8009BE4C.v = header->w;
+                            D_8009BE4E.v = header->h;
+                            LoadImage(rect, sector + 0x100);
+                        }
+                    }
+                    rect->w = 0x20;
+                    rect->h = 0x20;
+                    D_800C5608[0]--;
+                    break;
+                case 2:
+                case 6:
+                    break;
+                case 3:
+                    D_800C5604.x = header->x;
+                    D_800C5604.y = header->y;
+                    D_800C5604.w = header->w;
+                    D_800C5604.h.word = header->h;
+                    D_800C5604.column = D_800C5604.row = 0;
+                    D_8009BE4C.v = 0x20;
+                    D_8009BE4E.v = 0x20;
+                    break;
+                case 4:
+                case 9:
+                case 10:
+                    if (header->x < 0x100) {
+                        func_800176A4(sector + 0x100, &D_800AD168[header->x + (PALETTE_ROW(header->y) << 8)], ((header->h * header->w) >> 4) * 2);
+                        D_80098868 |= 1 << PALETTE_ROW(header->y);
+                    } else {
+                        rect = D_8009BE48;
+                        rect->x = header->x;
+                        D_8009BE4A.v = header->y;
+                        if (D_80098A54 != 10) {
+                            D_8009BE4C.v = header->w;
+                            D_8009BE4E.v = header->h;
+                        } else {
+                            u32 area = header->w * header->h;
+
+                            D_8009BE4C.v = 0x40;
+                            D_8009BE4E.v = area >> 6;
+                        }
+                        LoadImage(rect, sector + 0x100);
+                    }
+                    D_800989C8 = 0;
+                    goto next;
+                case 5:
+                    D_800C5604.x = header->x;
+                    D_800C5604.y = header->y;
+                    D_800C5604.w = header->w;
+                    D_800C5604.h.word = header->h;
+                    D_800C5604.x18.word = header->x * 0x1820 + 0x8014B000;
+                    D_800C5604.x1C.flag = 1;
+                    if (header->x == 4) {
+                        if (Game_work.vab[4].bank == header->y) {
+                            D_800C5604.x1C.flag = 0;
+                        }
+                        if (D_80098958 & 0x800) {
+                            D_800C5604.x1C.flag = 1;
+                            func_8001B33C();
+                        }
+                    }
+                    if (D_800C5620.flag == 1) {
+                        Game_work.vab[header->x].bank = header->y;
+                        Game_work.vab[header->x].x4 = header->w;
+                        if (Game_work.vab[header->x].id != -1) {
+                            SsVabClose(Game_work.vab[header->x].id);
+                        }
+                    }
+                    D_800C5608[0]--;
+                    break;
+                case 7:
+                    D_800C5614.word = D_80098AD0[header->x].address = header->w + 0x8013B000;
+                    D_800C5618.flag = 0;
+                    if (D_80098AD0[header->x].id != header->y) {
+                        D_80098AD0[header->x].id = header->y;
+                        D_800C5618.flag = 1;
+                    }
+                    break;
+                case 8:
+                    D_800C5618.word = D_80098AD0[header->x].address = header->h + 0x8013B000;
+                    D_800C561C.flag = 0;
+                    if (D_80098AD0[header->x].id != header->y) {
+                        D_80098AD0[header->x].id = header->y;
+                        D_80098AD0[header->x].part = header->w;
+                        D_800C561C.flag = 1;
+                    }
+                    break;
+                }
+                D_800989C8 = D_80098A54 + 1;
+                break;
+            case 1:
+                if (D_800C5604.size >= 0x800) {
+                    func_800176DC(SECTOR, D_800C5604.x, 0x40);
+                    D_800C5604.size -= 0x800;
+                    D_800C5604.x += 0x800;
+                } else {
+                    from = SECTOR;
+                    sector = (u8 *)D_800C5604.x;
+                    while (D_800C5604.size != 0) {
+                        *sector++ = *from++;
+                        D_800C5604.size--;
+                    }
+                }
+                if (--D_800C5608[0] == 0) {
+                    D_800989C8 = 0;
+                }
+                break;
+            case 2:
+                rect = D_8009BE48;
+                rect->x = D_800C561C.word + (D_800C5634.v << 5);
+                D_8009BE4A.v = D_800C5620.word + (D_800C5638.v << 5);
+                LoadImage(rect, SECTOR);
+                if (++D_800C5634.v == D_800C5624.v >> 5) {
+                    D_800C5634.v = 0;
+                    if (++D_800C5638.v == D_800C5628.v >> 5) {
+                        D_800989C8 = 0;
+                    }
+                }
+                break;
+            case 3:
+            case 5:
+            case 7:
+                break;
+            case 4:
+                rect = D_8009BE48;
+                rect->x = D_800C5604.x + (D_800C5604.column << 5);
+                D_8009BE4A.v = D_800C5604.y + (D_800C5604.row << 5);
+                LoadImage(rect, SECTOR);
+                if (++D_800C5604.column == D_800C5604.w) {
+                    D_800C5604.column = 0;
+                    if (++D_800C5604.row == D_800C5604.h.word) {
+                        D_800989C8 = 0;
+                    }
+                }
+                break;
+            case 6:
+                if (D_800C5604.x1C.flag == 0) {
+                    if (--D_800C5604.count == 0) {
+                        D_800989C8 = 0;
+                    }
+                } else if (D_800C5604.h.word >= 0x800) {
+                    func_800176DC(SECTOR, D_800C5604.x18.word, 0x40);
+                    D_800C5604.x18.word += 0x800;
+                    D_800C5604.h.word -= 0x800;
+                } else if (D_800C5604.h.word != 0) {
+                    func_80017684(SECTOR, D_800C5604.x18.word, D_800C5604.h.word / 4);
+                    D_800C5604.h.word = 0;
+                    Game_work.vab[D_800C5604.x].id = SsVabOpenHeadSticky(D_800C5604.x * 0x1820 + 0x8014B000, (s16)D_800C5604.x, D_800C5604.w);
+                } else {
+                    if (SsVabTransBodyPartly(SECTOR, 0x800, Game_work.vab[D_800C5604.x].id) == Game_work.vab[D_800C5604.x].id) {
+                        D_800989C8 = 0;
+                    }
+                    SsVabTransCompleted(1);
+                }
+                break;
+            case 8:
+                if (D_800C5604.size >= 0x800) {
+                    if (D_800C5604.h.flag != 0) {
+                        func_800176DC(SECTOR, D_800C5604.w, 0x40);
+                    }
+                    D_800C5604.size -= 0x800;
+                    D_800C5604.w += 0x800;
+                } else {
+                    if (D_800C5604.h.flag != 0) {
+                        from = SECTOR;
+                        sector = (u8 *)D_800C5604.w;
+                        while (D_800C5604.size != 0) {
+                            *sector++ = *from++;
+                            D_800C5604.size--;
+                        }
+                    }
+                    D_800989C8 = 0;
+                }
+                break;
+            case 9:
+                if (D_800C5604.size >= 0x800) {
+                    if (D_800C5604.x18.flag != 0) {
+                        func_800176DC(SECTOR, D_800C5604.h.word, 0x40);
+                    }
+                    D_800C5604.size -= 0x800;
+                    D_800C5604.h.word += 0x800;
+                } else {
+                    if (D_800C5604.x18.flag != 0) {
+                        from = SECTOR;
+                        sector = (u8 *)D_800C5604.h.word;
+                        while (D_800C5604.size != 0) {
+                            *sector++ = *from++;
+                            D_800C5604.size--;
+                        }
+                    }
+                    D_800989C8 = 0;
+                }
+                break;
+            }
+        next:
+            D_80098B38[D_800987A8] = 0;
+            if (++D_800987A8 == 10) {
+                D_800987A8 = 0;
+            }
+        }
+        break;
+    case 4:
+        func_8001CAAC();
+        break;
+    }
+#undef SECTOR
+#undef PALETTE_ROW
+}
 
 void func_8001C7F0(void) {
     D_800989C4 += 1;
@@ -315,7 +653,45 @@ void func_8001C824(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001C95C);
+/* Runs the CD queue once: recovers from an error, ends a finished voice stream, then steps the current command. */
+void func_8001C95C(void) {
+    extern s32 (*D_80087680[])();
+    extern s32 D_800989B8;
+    extern s32 D_800989C0;
+    extern u32 D_800989D8;
+    extern u8 D_80098A9D;
+    void CdReadyCallback(s32);
+    s32 CdReset();
+    s32 CdPosToInt(void *);
+    void func_8001D58C();
+
+    if (D_8009896C != 0) {
+        D_80098964 = 0;
+        D_800988EC = 0;
+        D_8009896C = 0;
+        D_800989C8 = 0;
+        D_800989C4 = 0;
+        CdSyncCallback(0);
+        CdReadyCallback(0);
+        while (CdReset(0) == 0) {}
+    }
+    if (D_800988D0 == 2) {
+        func_8001D2BC(1, 0, &D_80098A98_b);
+        D_80098AB8 = D_80098A98[0];
+        if (D_80098AB8 & 0x20) {
+            func_8001D2BC(0x11, 0, &D_80098A98_b);
+            D_800989D8 = CdPosToInt(&D_80098A9D);
+            if (D_800989D8 >= (u32)D_800989B0) {
+                if (D_800989C0 & 0x40000000) {
+                    func_8001D58C(D_800989B8);
+                } else {
+                    func_8001CB7C();
+                }
+            }
+        }
+    }
+    D_80087680[*(s32 *)D_80098A84]();
+}
 
 /* Dequeue head of the CD command queue: shift every entry down by one
    (field-by-field copy — a struct copy strength-reduces to one cursor and
@@ -659,9 +1035,57 @@ void func_8001D494(s32 arg0, s32 arg1, s32 arg2) {
     unknown_Cd_strucptr = p + 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001D58C);
+/* Queues playback of the clip named by a packed bank/group/entry id and advances the queue. */
+void func_8001D58C(u32 id)
+{
+    typedef struct { s32 offset; s32 size; } Entry_8001D58C;
+    typedef struct { s32 cmd; s32 track; s32 offset; s32 size; } Cmd_8001D58C;
+    extern s32 *D_80088F9C[];
+    extern s32 **D_80088EF8[];
+    extern struct { u32 id; s32 offset; s32 size; } D_800989B8;
+    Cmd_8001D58C *cmd;
+    Entry_8001D58C *entry;
+    s32 *table;
+    u32 bank;
+    u32 group;
+    u32 flag;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001D648);
+    cmd = (Cmd_8001D58C *)unknown_Cd_strucptr;
+    D_800989B8.id = id;
+    cmd->cmd = 4;
+    bank = (id >> 28) & 3;
+    group = (id << 4) >> 20;
+    flag = id & 0x40000000;
+    id &= 0xFFFF;
+    table = D_80088F9C[bank];
+    cmd->track = table[group];
+    table = D_80088EF8[bank][group];
+    /* id now holds the entry number; an entry is 8 bytes. */
+    entry = (Entry_8001D58C *)((id << 3) + (s32)table);
+    cmd->offset = entry->offset;
+    cmd->size = entry->size | flag;
+    D_800989B8.offset = ((Cmd_8001D58C *)D_80098A84)->offset;
+    D_800989B8.size = ((Cmd_8001D58C *)D_80098A84)->size;
+    unknown_Cd_strucptr = (CD_CMD *)(cmd + 1);
+}
+
+/* Starts playback of the voice clip named by a packed bank/group/entry id. */
+void func_8001D648(u32 id)
+{
+    extern s32 *D_80088F9C[];
+    extern s32 **D_80088EF8[];
+    void func_8001D6D8(s32);
+    u32 bank = id >> 28;
+    u32 group = (id << 4) >> 20;
+    s32 *table;
+    s32 track;
+
+    id &= 0xFFFF;
+    table = D_80088F9C[bank];
+    track = table[group];
+    table = D_80088EF8[bank][group];
+    func_8001D6D8(D_80082CD0[track][0] + (table[id * 2] & 0xFFFFFF));
+}
 
 /* Enqueue command 7 (arg1 = arg0) after purging every OTHER pending
    command-7 entry from slot 1 upward. Each purge slides the tail down one

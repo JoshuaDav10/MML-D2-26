@@ -34,9 +34,232 @@ s32 func_8005EC80(s32* arg0) {
  // https://decomp.me/scratch/2QuPj
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005ECE0);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005ED9C);
+/* Moji_flag, the second word here. The header's 8-byte array would be read through gp,
+   and its plain address would be kept in a register across the two writes. */
+#define MOJI_FLAG_8005ED9C D_80098A54.flag
+#define TEXT_8005ED9C(slot, line) MojiTaskExec(slot, 0x801F2000, line)
+/* Development screen: picks an upgrade or refill, asks to pay, then applies it. */
+s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
+    s32 Sub_screen_cancel_check(void);
+    void func_80037594(void);
+    s32 func_80037604(PL_WORK *, s32);
+    s32 func_8005D95C();
+    void func_8005D9C4(void);
+    void func_8005EBA4(s16);
+    void func_8005EBB4(s16);
+    extern u8 D_8008D7E8[][5][4];
+    extern u16 D_8008DB08[];
+    extern struct { u32 unused; u32 flag; } D_80098A54;
+    PL_WORK *pl = &Player_work;
+    u32 flags;
+    s32 weapon;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F210);
+    switch (subp->routine_1) {
+    case 0:
+        MojiTaskKill();
+        Game_logo_kill(-1);
+        Cd_read_comb((CD_COMB)0xCC);
+        subp->routine_1++;
+        break;
+    case 1:
+        if (Cd_read_sync2() != 0) {
+            break;
+        }
+        func_8001D7AC(0x16);
+        TEXT_8005ED9C(1, 0x14);
+        subp->routine_1++;
+        break;
+    case 2:
+        if (MOJI_FLAG_8005ED9C & 0x40000000) {
+            subp->x4[0] = *(u8 *)0x80098B30;
+            if (subp->x4[0] != 0xFF) {
+                Sound_call(0x82, 1, 0);
+                MOJI_FLAG_8005ED9C = MOJI_FLAG_8005ED9C | 0x4000;
+                subp->routine_1++;
+            } else {
+                Sound_call(0x83, 1, 0);
+            }
+        } else if (Sub_screen_cancel_check()) {
+            subp->routine_1 += 5;
+        } else {
+            Sub_screen_shift_check(subp);
+        }
+        break;
+    case 3:
+        switch (subp->x4[0]) {
+        case 0x40:
+            if (func_8005D95C() == 0) {
+                TEXT_8005ED9C(0, 0x58);
+                subp->routine_1 += 2;
+            } else {
+                TEXT_8005ED9C(0, 0x50);
+                subp->routine_1++;
+            }
+            break;
+        case 0x41:
+            weapon = *(s8 *)&pl->x172[0];
+            if (D_8008D7E8[D_8008DB08[weapon]][1][pl->weapon_data[weapon].bullet_level] == 0xFF) {
+                TEXT_8005ED9C(0, 0x3B);
+                subp->routine_1 += 2;
+            } else if (func_80037604(pl, weapon) == *(s16 *)&pl->weapon_data[weapon].unk[2]) {
+                TEXT_8005ED9C(0, 0x3A);
+                subp->routine_1 += 2;
+            } else {
+                TEXT_8005ED9C(0, 0x52);
+                subp->routine_1++;
+            }
+            break;
+        case 0x42:
+            TEXT_8005ED9C(0, 0x54);
+            subp->routine_1++;
+            break;
+        case 0x43:
+            TEXT_8005ED9C(0, 0x56);
+            subp->routine_1++;
+            break;
+        default:
+            if (subp->x4[0] < 0x58) {
+                TEXT_8005ED9C(0, 0x5A);
+            } else {
+                TEXT_8005ED9C(0, 0x5B);
+            }
+            subp->routine_1 += 2;
+            break;
+        }
+        break;
+    case 4:
+        flags = MOJI_FLAG_8005ED9C;
+        if (flags & 0x40000000) {
+            if ((flags & 0xFF) == 0) {
+                switch (subp->x4[0]) {
+                case 0x40:
+                    TEXT_8005ED9C(0, 0x51);
+                    func_8005D9C4();
+                    *(u16 *)&subp->xC[0] = 0x540;
+                    break;
+                case 0x41:
+                    TEXT_8005ED9C(0, 0x53);
+                    func_80037594();
+                    *(u16 *)&subp->xC[0] = 0x541;
+                    break;
+                case 0x42:
+                    TEXT_8005ED9C(0, 0x55);
+                    func_8005EBB4(0x708);
+                    *(u16 *)&subp->xC[0] = 0x542;
+                    break;
+                case 0x43:
+                    TEXT_8005ED9C(0, 0x57);
+                    func_8005EBA4(0x384);
+                    *(u16 *)&subp->xC[0] = 0x543;
+                    break;
+                }
+                subp->routine_1 += 2;
+            } else {
+                subp->routine_1++;
+            }
+        }
+        break;
+    case 5:
+    case 6:
+        if (MOJI_FLAG_8005ED9C & 0x8000000) {
+            break;
+        }
+        if (subp->routine_1 == 6) {
+            Sce_flag_off(*(u16 *)&subp->xC[0]);
+        }
+        MOJI_FLAG_8005ED9C = MOJI_FLAG_8005ED9C & ~0x4000;
+        subp->routine_1 = 2;
+        break;
+    case 7:
+        if (Cd_read_sync2() == 0) {
+            *(s32 *)subp = 0;
+        }
+        break;
+    }
+    return 0;
+}
+#undef MOJI_FLAG_8005ED9C
+#undef TEXT_8005ED9C
+
+/* Item screen: loads its data, waits for a choice, then runs that item's step. */
+s32 func_8005F210(SUB_SCREEN_WORK *subp) {
+    s32 Sub_screen_cancel_check(void);
+    void func_8005F3D0(SUB_SCREEN_WORK *);
+    void func_8005F608(SUB_SCREEN_WORK *);
+    void func_8005FAE4(SUB_SCREEN_WORK *);
+    void func_8005FBB4(SUB_SCREEN_WORK *);
+    void func_8005FFBC(SUB_SCREEN_WORK *);
+
+    switch (subp->routine_1) {
+    case 0:
+        MojiTaskKill();
+        Game_logo_kill(-1);
+        Cd_read_comb((CD_COMB)0xCC);
+        subp->routine_1++;
+        break;
+    case 1:
+        if (Cd_read_sync2() != 0) {
+            break;
+        }
+        func_8001D7AC(0x16);
+        MojiTaskExec(1, 0x801F2000, 0x19);
+        func_80063FC0(0, 0x20002);
+        subp->routine_1++;
+        break;
+    case 2:
+        if ((*(u32 *)0x80098A58) & 0x40000000) {
+            subp->routine_1++;
+            subp->x4[0] = *(u8 *)0x80098B2E;
+        } else {
+            if (Sub_screen_cancel_check()) {
+                *(s32 *)subp = 0;
+            } else {
+                Sub_screen_shift_check(subp);
+            }
+            break;
+        }
+    case 3:
+        switch (subp->x4[0]) {
+        case 0:
+            func_8005F3D0(subp);
+            break;
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            func_8005F608(subp);
+            break;
+        case 5:
+            subp->x4[1] = 0x45;
+            func_8005FAE4(subp);
+            break;
+        case 6:
+        case 7:
+        case 8:
+            subp->x4[1] = 0x46;
+            func_8005FAE4(subp);
+            break;
+        case 9:
+        case 10:
+        case 11:
+        case 13:
+            subp->x4[1] = 0x47;
+            func_8005FAE4(subp);
+            break;
+        case 12:
+            func_8005FBB4(subp);
+            break;
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+            func_8005FFBC(subp);
+            break;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F3D0);
 
@@ -87,9 +310,143 @@ void func_8005FAE4(SUB_SCREEN_WORK* subp) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005FBB4);
+/* Item-use step: leaves the area by the exit item, or says why it cannot. */
+void func_8005FBB4(SUB_SCREEN_WORK *subp) {
+    s32 func_8005FDE4(GAME_WORK *);
+    void func_8003B140(void);
+    void func_8001D854(u8);
+    void func_80019C20(void);
+    extern s32 D_80098958;
+    GAME_WORK *game = &Game_work;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005FDE4);
+    switch (((s8 *)subp)[2]) {
+    case 0:
+        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520)) {
+            Sound_call(0x82, 1, 0);
+            MojiTaskExec(0, 0x801F2000, 0x4C);
+            ((s8 *)subp)[2]++;
+        } else {
+            Sound_call(0x83, 1, 0);
+            ((s8 *)subp)[1] = 2;
+            ((s8 *)subp)[2] = 0;
+        }
+        break;
+    case 1:
+        switch (func_8005FDE4(game)) {
+        case 0:
+            MojiTaskExec(0, 0x801F2000, 0x4D);
+            ((s8 *)subp)[2] += 2;
+            break;
+        case 1:
+            MojiTaskExec(0, 0x801F2000, 0x4E);
+            ((s8 *)subp)[2]++;
+            break;
+        case 2:
+            MojiTaskExec(0, 0x801F2000, 0x4F);
+            ((s8 *)subp)[2]++;
+            break;
+        }
+        break;
+    case 2:
+        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+            ((s8 *)subp)[1] = 2;
+            ((s8 *)subp)[2] = 0;
+        }
+        break;
+    case 3:
+        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+            func_8003B140();
+            game->stage_no = game->x78[1];
+            game->area_no = game->x78[2];
+            func_80017C30(0x17);
+            func_8001D854(0x10);
+            ((s8 *)subp)[2]++;
+        }
+        break;
+    case 4:
+        func_80016D64();
+        func_8001B33C();
+        func_8001B314();
+        D_80098958 |= 0x800;
+        func_80019C20();
+        func_8001F23C();
+        func_8001F3C8();
+        Game_work.routine_0 = 5;
+        Game_work.x1 = 2;
+        break;
+    }
+}
+
+/* Finds the exit of the current dungeon: 0 when set, 1 for no dungeon, 2 when not usable. */
+s32 func_8005FDE4(GAME_WORK *game) {
+    if (game->x78[0] == 0) {
+        return 2;
+    }
+    switch ((s8)(game->stage_no - 3)) {
+    case 0:
+    case 24:
+        if (Sce_flag_test(0x318) && game->area_no < 3) {
+            if (Sce_flag_test(0x55)) {
+                game->x78[1] = 0x1B;
+            } else {
+                game->x78[1] = 3;
+            }
+            game->x78[2] = 1;
+            return 0;
+        }
+        return 2;
+    case 2:
+        if (Sce_flag_test(0x319)) {
+            game->x78[1] = 5;
+            game->x78[2] = 0;
+            return 0;
+        }
+        return 2;
+    case 3:
+        if (Sce_flag_test(0x31A)) {
+            game->x78[1] = 6;
+            game->x78[2] = 0;
+            return 0;
+        }
+        return 2;
+    case 5:
+        if (Sce_flag_test(0x31B) && (game->area_no < 3 || game->area_no == 5)) {
+            game->x78[1] = 8;
+            game->x78[2] = 0;
+            return 0;
+        }
+        return 2;
+    case 9:
+        if (Sce_flag_test(0x31C) && game->area_no == 0) {
+            game->x78[1] = 0xC;
+            game->x78[2] = 0;
+            return 0;
+        }
+        return 2;
+    case 12:
+        if (Sce_flag_test(0x31A)) {
+            game->x78[1] = 6;
+            game->x78[2] = 0;
+            return 0;
+        }
+        return 2;
+    case 15:
+        if (Sce_flag_test(0x31F)) {
+            game->x78[1] = 0x12;
+            game->x78[2] = 0;
+            return 0;
+        }
+        return 2;
+    case 22:
+        if (Sce_flag_test(0x31D) && game->area_no >= 2) {
+            game->x78[1] = 0x19;
+            game->x78[2] = 3;
+            return 0;
+        }
+        return 2;
+    }
+    return 1;
+}
 
 /* Item-use step: shows the message that matches the story progress of this entry. */
 void func_8005FFBC(SUB_SCREEN_WORK *subp) {
@@ -1109,6 +1466,64 @@ void map_screen_set(void) {
     AddPrim(&D_80098934->x70[2], ft4_buff_ptr);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", map_cursor_set);
+/* Draws the blinking cursor over the current place on the map screen. */
+void map_cursor_set(void) {
+    typedef struct {
+        s16 x, y;
+    } MapSpot_80062880;
+    extern MapSpot_80062880 D_8008DB34[];
+    GAME_WORK *game = &Game_work;
+    POLY_FT4 *prim;
+    s32 spot;
+    s32 x;
+    s32 y;
+    u16 frame;
+    s32 u;
+
+    switch ((s8)(Game_work.stage_no - 3)) {
+    case 0:
+    case 24:
+        spot = game->area_no >= 3 ? 3 : game->area_no;
+        break;
+    case 12:
+        spot = 6;
+        break;
+    case 16:
+        spot = 10;
+        break;
+    case 25:
+        spot = 8;
+        break;
+    default:
+        spot = game->stage_no;
+        break;
+    case 20:
+    case 26:
+        return;
+    }
+    x = D_8008DB34[spot].x;
+    y = D_8008DB34[spot].y;
+    prim = PRIM_PTR_INC(POLY_FT4);
+
+    frame = *(u16 *)0x1F800002;
+    *(u32 *)prim = 0x09000000;
+    *(u32 *)&prim->r0 = 0x2C808080;
+
+    prim->x0 = prim->x2 = x + 0x18;
+    prim->x1 = prim->x3 = x + 0x27;
+    prim->y0 = prim->y1 = y - 8;
+    prim->y2 = prim->y3 = y + 7;
+
+    prim->tpage = 0x8C;
+    prim->clut = 0x3E80;
+
+    u = (frame & 7) << 4;
+    *(s16 *)&prim->u0 = u | 0xF000;
+    *(s16 *)&prim->u1 = (u + 0xF) | 0xF000;
+    *(s16 *)&prim->u2 = u | 0xFF00;
+    *(s16 *)&prim->u3 = (u + 0xF) | 0xFF00;
+
+    AddPrim(&D_80098934->x70[2], prim);
+}
 
 // clang-format on

@@ -1,7 +1,168 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80047354", func_80047354);
+/* Sets up an explosion effect: picks its speed by kind, clears its matrix and spawns its children. */
+void func_80047354(u8 *actor) {
+    typedef struct { s16 speed, accel; } Motion_80047354;
+    typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80047354;
+    typedef struct { s16 x, y, z, pad; } Vec_80047354;
+    typedef struct { u8 pad[0x14]; s16 pos[4]; u8 rest[0x100]; } Player_80047354;
+    extern Player_80047354 Player_work;
+    void Sound_call2();
+    void func_8002F9C4();
+    extern u8 *func_80031618();
+    void func_800398E0();
+    void func_80045CE8();
+    void func_80047C84();
+    s32 func_80047BF8();
+    extern s32 func_8004920C();
+    s32 kind;
+    Motion_80047354 *motion;
+    u8 *child;
+    u8 *pos;
+
+    if (actor[3] == 0xFF) {
+        actor[0] = 3;
+        *(s32 *)(actor + 0x18) = 0x2C808080;
+        actor[8] = 3;
+        *(s32 *)(actor + 0x1C) = *(s32 *)(actor + 0x38);
+        *(u16 *)(actor + 0x20) = *(u16 *)(actor + 0x3C);
+        func_80047C84(actor);
+        func_80045CE8(actor + 0x38, 3, 0x40404040, 1);
+        return;
+    }
+    if (actor[3] == 0xFE) {
+        actor[0xC] = 0;
+        actor[3] = 0xC2;
+    } else {
+        actor[0xC] = 1;
+    }
+    actor[0] |= 2;
+    motion = (Motion_80047354 *)(actor + 0x44);
+    switch (actor[3] & 0xF) {
+    case 0:
+    case 3:
+    default:
+    {
+        s32 color = 0x2808080;
+
+        motion->speed = 0x37;
+        motion->accel = -5;
+        *(s32 *)(actor + 0x40) = color;
+        break;
+    }
+    case 1:
+    {
+        s32 color = 0x2808080;
+
+        motion->speed = 0x37;
+        motion->accel = -5;
+        *(s32 *)(actor + 0x40) = color;
+        break;
+    }
+    case 2:
+    {
+        s32 color = 0x2808080;
+
+        motion->speed = 0x46;
+        motion->accel = -5;
+        *(s32 *)(actor + 0x40) = color;
+        break;
+    }
+    case 4:
+    {
+        s32 color = 0x2808080;
+
+        motion->speed = 0x8C;
+        motion->accel = -5;
+        *(s32 *)(actor + 0x40) = color;
+        break;
+    }
+    case 5:
+    {
+        s32 color = 0x2808080;
+
+        motion->speed = 0xAE;
+        motion->accel = -6;
+        *(s32 *)(actor + 0x40) = color;
+        break;
+    }
+    case 6:
+    {
+        s32 color = 0x2808080;
+
+        motion->speed = 0x118;
+        motion->accel = 0;
+        *(s32 *)(actor + 0x40) = color;
+        break;
+    }
+    }
+    actor[0xA] = 0;
+    *(s16 *)(actor + 0x3E) = 0;
+    *(s32 *)(actor + 0x18) = 0x1000;
+    *(s32 *)(actor + 0x1C) = 0;
+    *(s32 *)(actor + 0x20) = 0x1000;
+    *(s32 *)(actor + 0x24) = 0;
+    *(s32 *)(actor + 0x28) = 0x1000;
+    *(s32 *)(actor + 0x2C) = 0;
+    *(s32 *)(actor + 0x30) = 0;
+    *(s32 *)(actor + 0x34) = 0;
+    ((Mat_80047354 *)(actor + 0x18))->m[0][0] = ((Mat_80047354 *)(actor + 0x18))->m[1][1] = ((Mat_80047354 *)(actor + 0x18))->m[2][2] = 0;
+    if (actor[3] & 0x80) {
+        kind = 0;
+        func_8002F9C4(actor, &kind);
+    } else if (actor[3] & 0x20) {
+        kind = 2;
+        func_8002F9C4(actor, &kind);
+        func_800398E0(0x1E);
+        child = func_80031618();
+        if (child != 0) {
+            child[0] = 5;
+            child[2] = 0x80;
+            child[3] = 5;
+            *(Vec_80047354 *)(child + 0x38) = *(Vec_80047354 *)(actor + 0x38);
+        }
+        child = func_80031618();
+        if (child != 0) {
+            child[0] = 5;
+            child[2] = 0x80;
+            child[3] = 6;
+            *(Vec_80047354 *)(child + 0x38) = *(Vec_80047354 *)(actor + 0x38);
+        }
+    } else {
+        switch (actor[3] & 0xF) {
+        case 4:
+            kind = 4;
+            func_8002F9C4(actor, &kind);
+            break;
+        case 5:
+            kind = 5;
+            func_8002F9C4(actor, &kind);
+            break;
+        case 6:
+            kind = 6;
+            func_8002F9C4(actor, &kind);
+            break;
+        default:
+            if (func_8004920C(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
+                kind = 0;
+                func_8002F9C4(actor, &kind);
+            } else {
+                kind = 1;
+                func_8002F9C4(actor, &kind);
+            }
+            break;
+        }
+    }
+    pos = actor + 0x38;
+    actor[0xB] = 0;
+    actor[8]++;
+    kind = func_80047BF8(pos, Player_work.pos);
+    if (*(s8 *)(actor + 0xC) != 0) {
+        Sound_call2(0xA1, pos);
+    }
+}
+
 /* Runs the effect's update and draws its sprite in the colour its kind asks for. */
 void func_800476A4(u8 *actor) {
     extern void (*D_8008A718[])();
@@ -20,4 +181,156 @@ void func_800476A4(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80047354", func_800477A0);
+/* Grows, slows and fades a flash ring by its kind, then turns its scaled matrix. */
+void func_800477A0(u8 *arg) {
+    typedef struct { s16 speed, accel; } Motion_800477A0;
+    typedef union { s32 word[8]; s16 half[16]; } Matrix_800477A0;
+    typedef struct {
+        u8 pad0[3], kind;
+        u8 pad4[4], routine, pad9, faded, angle, padC;
+        s8 slot;
+        u8 padE[0xA];
+        Matrix_800477A0 matrix;
+        u8 pad38[6];
+        s16 size;
+        s32 color;
+        Motion_800477A0 motion;
+    } Ring_800477A0;
+    void RotMatrixY();
+    Ring_800477A0 *ring = (Ring_800477A0 *)arg;
+    Motion_800477A0 *motion = &ring->motion;
+    s32 light;
+
+    switch (ring->kind & 0xF) {
+    case 0:
+    case 3:
+    default:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed <= 0) {
+            if (ring->size < 0x64) {
+                ring->size = 0;
+                ring->routine++;
+            }
+            motion->accel = 0;
+            motion->speed = -0xA;
+            if (ring->size > 0xFF) {
+                light = 0x80;
+            } else {
+                light = ring->size - 0x64;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 1:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (ring->size < 0) {
+            ring->size = 0;
+            ring->routine++;
+        }
+        if (motion->speed <= 0 && ring->size < 0x100) {
+            light = ring->size >> 1;
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 2:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed <= 0) {
+            ring->size = 0;
+            ring->routine++;
+        }
+        if (ring->size >= 0x10F) {
+            ring->faded += 0xE;
+            if (ring->faded <= 0x80) {
+                light = 0x80 - ring->faded;
+            } else {
+                light = 0;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 4:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed <= 0) {
+            if (ring->size < 0x64) {
+                ring->size = 0;
+                ring->routine++;
+            }
+            motion->accel = 0;
+            motion->speed = -0x14;
+            if (ring->size > 0x400) {
+                light = 0x80;
+            } else {
+                light = ring->size >> 3;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 5:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (motion->speed < 0x82) {
+            ring->faded++;
+        }
+        if (ring->faded >= 8) {
+            ring->routine++;
+            ring->faded = 8;
+        }
+        light = (8 - ring->faded) * 16;
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        break;
+    case 6:
+        motion->speed += motion->accel;
+        ring->size += motion->speed;
+        if (ring->size > 0x800) {
+            ring->faded += 0xA;
+            if (ring->faded <= 0x80) {
+                light = 0x80 - ring->faded;
+            } else {
+                light = 0;
+            }
+        } else {
+            light = 0x80;
+        }
+        ring->color = (light << 8) | 0x2000000;
+        ring->color = light | ring->color;
+        ring->color |= light << 16;
+        if (light == 0) {
+            ring->size = 0;
+            ring->routine++;
+        }
+        break;
+    }
+    ring->matrix.word[0] = 0x1000;
+    ring->matrix.word[1] = 0;
+    ring->matrix.word[2] = 0x1000;
+    ring->matrix.word[3] = 0;
+    ring->matrix.word[4] = 0x1000;
+    ring->matrix.word[5] = 0;
+    ring->matrix.word[6] = 0;
+    ring->matrix.word[7] = 0;
+    ring->matrix.half[0] = ring->matrix.half[4] = ring->matrix.half[8] = ring->size;
+    RotMatrixY(++ring->angle << 7, &ring->matrix);
+}
+

@@ -113,7 +113,126 @@ void func_80046A0C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8004678C", func_80046B34);
+/* Throws out two rings of pickup pieces from a point: refractor shards, then
+   small sparkles. The packed argument holds count and table row for each. */
+void func_80046B34(void *where, u32 packed) {
+    typedef struct { s16 x, y, z, w; } Pos_80046B34;
+    typedef struct {
+        u8 kind, state, flags, group;
+        u8 pad4[5];
+        u8 step;
+        u8 size;
+        u8 padB;
+        s16 spinX, spinY;
+        u8 pad10[8];
+        s16 m[3][3];
+        u16 pad2A;
+        s16 velX, velY, velZ;
+        s16 accX, accY, accZ;
+        Pos_80046B34 pos;
+        s32 color;
+        u32 *colors;
+    } Piece_80046B34;
+    extern u8 D_8008A5A8[][16];
+    extern u16 D_80097EE0[];
+    extern u16 D_80097EFA[];
+    extern s16 D_80097F1C[];
+    extern u16 D_80097F24[];
+    extern u32 D_8009A6C0[][5];
+    extern u32 D_8009A710[][4];
+    void *func_80031618();
+    extern int rand();
+    extern int rcos();
+    extern int rsin();
+    Piece_80046B34 *piece;
+    u32 count, count1, row, count2, row2;
+    u32 i;
+    u32 step;
+    s32 angle;
+    u32 roll;
+    u32 size;
+
+    count1 = packed & 0xFF;
+    row = (packed >> 8) & 0xFF;
+    count2 = (packed >> 16) & 0xFF;
+    packed >>= 24;
+    count = count1;
+    row2 = packed;
+    if (count > 0x10) {
+        count = 0x10;
+    }
+    step = D_80097EFA[count];
+    angle = rand() & 0xFFF;
+    for (i = 0; i < count; i++, angle += step) {
+        piece = func_80031618();
+        if (piece != NULL) {
+            piece->kind = 0x15;
+            piece->group = 0;
+            piece->flags = 0x87;
+            rand();
+            piece->step = 0;
+            piece->pos = *(Pos_80046B34 *)where;
+            piece->pos.y -= 0x14;
+            roll = rand();
+            size = D_8008A5A8[row][roll & 0xF];
+            if (size >= 5) {
+                func_80031988(piece);
+                continue;
+            }
+            piece->size = size;
+            piece->colors = D_8009A6C0[size];
+            piece->pos.w = D_80097EE0[size];
+            piece->spinX = roll & 0xFFF;
+            piece->spinY = roll >> 4;
+            piece->velX = (u32)(rcos(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
+            piece->velY = D_80097F24[size] + (roll & 3);
+            piece->velZ = (u32)(rsin(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
+            piece->accX = 0;
+            piece->accY = 5;
+            piece->accZ = 0;
+            piece->color = 0x2808080;
+            piece->m[0][1] = piece->m[0][2] = piece->m[1][0] = piece->m[1][2] = piece->m[2][0] =
+                piece->m[2][1] = 0;
+            piece->m[0][0] = piece->m[1][1] = piece->m[2][2] = piece->pos.w;
+        }
+    }
+    count = count2;
+    if (count > 0x10) {
+        count = 0x10;
+    }
+    step = D_80097EFA[count];
+    angle = (angle + 0x800) & 0xFFF;
+    for (i = 0; i < count; i++, angle += step) {
+        piece = func_80031618();
+        if (piece != NULL) {
+            piece->kind = 0x19;
+            piece->group = 1;
+            piece->flags = 0x87;
+            rand();
+            piece->colors = (u32 *)D_8009A710;
+            piece->step = 0;
+            piece->pos = *(Pos_80046B34 *)where;
+            roll = rand();
+            size = D_8008A5A8[row2][roll & 0xF];
+            if (size >= 5) {
+                func_80031988(piece);
+                continue;
+            }
+            piece->size = size;
+            piece->pos.w = D_80097EE0[size];
+            piece->spinX = roll & 0xFFF;
+            piece->spinY = roll >> 4;
+            piece->velX = (u32)(rcos(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
+            piece->velY = D_80097F24[size] + (roll & 3);
+            piece->velZ = (u32)(rsin(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
+            piece->accX = 0;
+            piece->accY = 5;
+            piece->accZ = 0;
+            piece->color = 0x2202020;
+        }
+    }
+}
+
 /* Refreshes the cycling sparkle colours for this frame. */
 void func_80046F38(void) {
     extern u32 D_8008A378[][32];
@@ -193,4 +312,46 @@ void func_80047148(u8 *actor, void *window) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8004678C", func_80047228);
+/* Looks up one line of the message for the actor's kind and shows it.
+   The two do/while (0) do nothing at run time: they only raise the use counts of actor and
+   the line offset, which puts the offset in v0 and the row pointer in v1. */
+#define SHOW_LINE_80047228(table)                                   \
+    {                                                               \
+        Line_80047228 *row;                                         \
+        s32 index;                                                  \
+        s32 offset;                                                 \
+        do {                                                        \
+            index = actor[2];                                       \
+        } while (0);                                                \
+        row = table[0][index];                                      \
+        do {                                                        \
+            offset = line * sizeof(Line_80047228);                  \
+        } while (0);                                                \
+        func_80046B34(window, *(s32 *)((s32)row + offset));         \
+    }
+void func_80047228(u8 *actor, void *window, s32 line) {
+    typedef struct { s32 f[4]; } Line_80047228;
+    extern Line_80047228 **D_80098844[];
+    extern Line_80047228 **D_8009884C[];
+    extern Line_80047228 **D_80098928[];
+    extern Line_80047228 **D_8009892C[];
+    extern u32 func_8002FE74();
+    void func_80046B34();
+
+    switch (func_8002FE74(actor[1])) {
+    case 0x40:
+        SHOW_LINE_80047228(D_8009884C);
+        break;
+    case 0x20:
+        SHOW_LINE_80047228(D_80098844);
+        break;
+    case 0x60:
+        SHOW_LINE_80047228(D_80098928);
+        break;
+    case 0xE0:
+        SHOW_LINE_80047228(D_8009892C);
+        break;
+    }
+}
+#undef SHOW_LINE_80047228
+

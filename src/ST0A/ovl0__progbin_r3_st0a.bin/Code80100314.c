@@ -137,7 +137,9 @@ void func_80100530(void) {
     D_80114B08[D_800C1B62][D_800C1B61](&D_800989F8);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100584);
+void func_80100584(EVE_WORK *evp) {
+}
+
 /* Scripted event sequence: waits on scenario flags and spawns the follow-up objects. */
 extern s32 Sce_flag_test(s32);
 extern void func_8001DDE4(s32);
@@ -190,10 +192,17 @@ void func_8010058C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006D4);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006DC);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006E4);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801006EC);
+void func_801006D4(EVE_WORK *evp) {
+}
+
+void func_801006DC(EVE_WORK *evp) {
+}
+
+void func_801006E4(EVE_WORK *evp) {
+}
+
+void func_801006EC(EVE_WORK *evp) {
+}
 
 void func_801006F4(EVE_WORK *evp) {
     if (evp->x4 == 0) {
@@ -418,9 +427,14 @@ void func_80100B98(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100DD0);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100DD8);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100DE0);
+void func_80100DD0(EVE_WORK *evp) {
+}
+
+void func_80100DD8(EVE_WORK *evp) {
+}
+
+void func_80100DE0(EVE_WORK *evp) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80100DE8(void *arg0) {
@@ -466,8 +480,12 @@ void func_80100E80(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100EE0);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80100EE8);
+void func_80100EE0(EVE_WORK *evp) {
+}
+
+void func_80100EE8(EVE_WORK *evp) {
+}
+
 /* Event step: steers the player and camera, then releases the scene objects. */
 extern s16 D_800B51C8;
 extern u16 D_800B5206;
@@ -3442,7 +3460,10 @@ s32 func_80107240(u8 kind) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_801072E0);
+s32 func_801072E0(u8 a) {
+    return a == 0x11;
+}
+
 /* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
 s32 func_801072F0(u8 kind) {
     switch (kind) {

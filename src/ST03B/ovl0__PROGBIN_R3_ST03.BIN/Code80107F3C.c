@@ -508,7 +508,11 @@ void func_80108B9C(u8 *work) {
     func_8002FEA4((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80107F3C", func_80108CCC);
+void func_80108CCC(WORK *p) {
+    if (--p->x350 == 0) {
+        p->xA = 1;
+    }
+}
 
 void func_80108CF4(WORK *w) {
     s16 turn = func_80031D5C(w->x364, w->angle, w->x350);
@@ -664,7 +668,11 @@ void func_801090E8(NpcActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80107F3C", func_80109288);
+void func_80109288(WORK *p) {
+    if (--p->x350 == 0) {
+        p->xA = 1;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801092B0(ACTOR_WORK *arg0) {

@@ -330,7 +330,8 @@ void func_801011A0(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80101220);
+void func_80101220(EVE_WORK *evp) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80101228(void *arg0) {
@@ -383,7 +384,34 @@ void func_80101330(u8 *actor) {
     actor[0xA] = 1;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801013E0);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+typedef struct ENTITY_FUNCS {
+    void (*init)(void *);
+    void (*act)(void *);
+} ENTITY_FUNCS;
+
+typedef struct ENTITY_WORK {
+    u8             pad0[0x8];
+    u8             routine;      /* 0x008; 0xFF = dead */
+    u8             pad9[0xA4 - 0x9];
+    ENTITY_FUNCS  *funcs;        /* 0x0A4 */
+} ENTITY_WORK;
+
+void func_801013E0(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 typedef struct {
     u8 flags;
     u8 pad01[7];
@@ -503,7 +531,9 @@ void func_80101420(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801016E8);
+void func_801016E8(EVE_WORK *evp) {
+}
+
 void *func_80031418();
 void *func_80031498();
 
@@ -715,7 +745,23 @@ void func_80101A70(u8 *actor) {
     D_80137DBC = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80101BE4);
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+
+void func_80101BE4(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 extern u8 D_80098788;
 extern s16 D_80098A72;
 extern s8 D_800A395C;
@@ -1728,7 +1774,9 @@ void func_801032A0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80103558);
+void func_80103558(EVE_WORK *evp) {
+}
+
 // Start the cue and play its two kinds of tick at fixed frames.
 void func_80103560(u8 *actor) {
     u8 *player = (u8 *) &Player_work;
@@ -1791,8 +1839,11 @@ void func_801036C8(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80103734);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010373C);
+void func_80103734(EVE_WORK *evp) {
+}
+
+void func_8010373C(EVE_WORK *evp) {
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 s32 func_80103744(void *arg0) {
@@ -3539,9 +3590,29 @@ void func_801060D4(u8 *event) {
 #undef MESSAGE_SHOWN
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80106514);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010651C);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80106524);
+void func_80106514(EVE_WORK *evp) {
+}
+
+void func_8010651C(EVE_WORK *evp) {
+}
+
+/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
+ * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
+ * across the level files.
+ *
+ * Caveat: the target sets up no $a0 (the parameter is already in place), so
+ * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
+ * the callee takes an argument. The (work) form is kept as the sensible one.
+ *
+ * Mirror lives at src/ST03B/... Keep in sync.
+ */
+
+void func_80106524(ENTITY_WORK *work) {
+    if (work->routine != 0xFF) {
+        work->funcs->act(work);
+    }
+}
+
 M2C_UNK func_80017C30(M2C_UNK);
 
 /* Fades out, waits, loads the next fade settings and ends. */
@@ -3652,7 +3723,9 @@ void func_80106840(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010689C);
+void func_8010689C(EVE_WORK *evp) {
+}
+
 M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
 M2C_UNK Sce_flag_off(M2C_UNK);
 extern M2C_UNK D_801307FC;
@@ -3977,7 +4050,9 @@ void func_80107258(EVE_WORK *evp) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010729C);
+void func_8010729C(EVE_WORK *evp) {
+}
+
 s32 func_80048E18(M2C_UNK *);
 M2C_UNK func_80105E2C(M2C_UNK);
 s32 func_80107D68();
@@ -8005,7 +8080,10 @@ s32 func_8010FC28(u8 kind) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010FCC8);
+s32 func_8010FCC8(u8 a) {
+    return a == 0x11;
+}
+
 /* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
 s32 func_8010FCD8(u8 kind) {
     switch (kind) {
@@ -8691,7 +8769,134 @@ void func_80111820(FlyingActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80111898);
+typedef struct { s16 x, y, z, pad; } Vec_80111898;
+typedef struct { s32 x, y, z, pad; } Fixed_80111898;
+typedef struct { s32 m[8]; } Matrix_80111898;
+
+typedef struct Actor_80111898 Actor_80111898;
+
+typedef struct {
+    u16 flags;
+    s16 random;
+    u8 pad04[4];
+    u16 color;
+    u8 pad0A[2];
+    Vec_80111898 markPos;
+    s32 hit;
+    u8 pad18[0x34 - 0x18];
+    Actor_80111898 *owner;
+    u8 pad38[8];
+    s16 bend[2];
+    Actor_80111898 *rider;
+    s32 joint;
+} Work_80111898;
+
+struct Actor_80111898 {
+    u8 flags;
+    u8 area;
+    u8 pad02[6];
+    u8 state;
+    u8 pad09[6];
+    u8 drawFlags;
+    u8 pad10[4];
+    Vec_80111898 pos;
+    Fixed_80111898 fixed;
+    Vec_80111898 lastPos;
+    Fixed_80111898 lastFixed;
+    u8 pad44[0x10];
+    Vec_80111898 rot;
+    Vec_80111898 lastRot;
+    u8 pad64[0xAC - 0x64];
+    u8 anim;
+    u8 lastAnim;
+    u8 padAE[0x15E - 0xAE];
+    s16 tint;
+    u8 pad160[0x180 - 0x160];
+    Vec_80111898 parts[13];
+    Matrix_80111898 matrices[10];
+    Work_80111898 work;
+};
+
+#define ANGLES_80111898 ((Vec_80111898 *)0x1F800120)
+
+/* Runs one jointed enemy for a frame: remembers its pose, follows its carrier, runs its state, bends its joints and draws it. */
+void func_80111898(void *arg) {
+    extern void (*D_80131380[])();
+    extern Matrix_80111898 D_80137E90;
+    extern Matrix_80111898 D_80137EB0;
+    extern Matrix_80111898 D_80137ED0;
+    extern Matrix_80111898 D_80137EF0;
+    extern Matrix_80111898 D_80137F10;
+    s32 RotMatrix();
+    void func_80030150();
+    void func_80032304();
+    extern s32 MulMatrix0();
+    extern s32 TransposeMatrix();
+    Actor_80111898 *actor = arg;
+    Work_80111898 *work;
+
+    if (actor->state == 0) {
+        D_80131380[0]();
+    }
+    actor->lastAnim = actor->anim;
+    actor->lastPos = actor->pos;
+    actor->lastFixed = actor->fixed;
+    actor->lastRot = actor->rot;
+    work = &actor->work;
+    if (actor->drawFlags & 2) {
+        actor->tint = 0x7FFF;
+        actor->drawFlags &= ~2;
+    } else {
+        actor->tint = 0x4210;
+    }
+    work->random = rand();
+    if (work->flags & 0x20) {
+        actor->pos = work->owner->parts[0];
+        actor->fixed.x = actor->pos.x << 16;
+        actor->fixed.y = actor->pos.y << 16;
+        actor->fixed.z = actor->pos.z << 16;
+        actor->rot.y = (actor->rot.y + (work->owner->rot.y - work->owner->lastRot.y)) & 0xFFF;
+    }
+    D_80131380[actor->state](actor);
+    if (actor->lastAnim != actor->anim) {
+        ((void (*)(void *, s32, s32))func_80032304)(actor, actor->anim, 0);
+    } else {
+        func_80032538((u8 *)actor);
+    }
+    if (work->flags & 4) {
+        for (work->joint = 3; work->joint < 7; work->joint += 2) {
+            ANGLES_80111898[work->joint].x = work->bend[work->joint >> 2];
+            ANGLES_80111898[work->joint].y = 0;
+            ANGLES_80111898[work->joint].z = 0;
+            RotMatrix(ANGLES_80111898, &D_80137E90);
+            TransposeMatrix(&D_80137E90, &D_80137EB0);
+            RotMatrix(&ANGLES_80111898[work->joint], &D_80137ED0);
+            MulMatrix0(&D_80137E90, &D_80137ED0, &D_80137EF0);
+            MulMatrix0(&D_80137EB0, &actor->matrices[work->joint], &D_80137F10);
+            MulMatrix0(&D_80137EF0, &D_80137F10, &actor->matrices[work->joint]);
+        }
+    }
+    func_8003346C((u8 *)actor);
+    if (actor->flags & 2) {
+        func_8002C8CC((void *)actor, 0x80, 0x200, 1);
+    }
+    if (!(work->flags & 0x40)) {
+        func_80051B68((void *)actor, 1, -1, 0x1000008);
+    }
+    if (work->flags & 0x80) {
+        work->rider->fixed.x = actor->parts[0].x << 16;
+        work->rider->fixed.z = actor->parts[0].z << 16;
+        func_80030150(&work->rider->fixed, &work->rider->pos);
+    }
+    if ((actor->flags & 1) && (work->flags & 8)) {
+        work->markPos = actor->parts[0];
+        work->markPos.y += 0x38;
+        func_800341BC(&work->markPos, 0x100, 0, 0x8000, actor->area, &work->hit, work->color | 0x4880000, 0x800000, 0);
+    }
+    work->hit = 0;
+}
+#undef ANGLES_80111898
+
 typedef struct { s16 v[4]; } Vec80111CEC;
 extern void *func_80036294(s8);
 extern u8 D_801313BC[];
@@ -13190,7 +13395,9 @@ void func_8011B3FC(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8011B52C);
+void func_8011B52C(EVE_WORK *evp) {
+}
+
 #include "stage_return_hop_8011b534.h"
 
 /* Sends the actor from one spot to the next: turns it, moves it for the time the two spots give, then turns it toward the player. */
@@ -13284,7 +13491,9 @@ void func_8011B534(void *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8011B8F0);
+void func_8011B8F0(EVE_WORK *evp) {
+}
+
 typedef struct { s16 x, y, z, angle; } Place_8011B8F8;
 
 typedef struct {
@@ -15856,7 +16065,9 @@ void func_80120D34(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80120E74);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80120E94);
+void func_80120E94(EVE_WORK *evp) {
+}
+
 M2C_UNK func_801218A4();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -18085,7 +18296,9 @@ void func_80125C54(void *arg0) {
     func_800318D8(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80125C84);
+void func_80125C84(EVE_WORK *evp) {
+}
+
 #include "stage_w11_vec125.h"
 
 /* Spawns an effect just above the actor and clears its handle. */
@@ -18179,7 +18392,9 @@ void func_80125FF8(void *arg0) {
     D_801323E4[M2C_FIELD(arg0, s8 *, 0xC)]();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80126034);
+void func_80126034(EVE_WORK *evp) {
+}
+
 void func_801267B0(void *arg, M2C_UNK mode);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -18757,8 +18972,11 @@ void func_80127224(u8 *work)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801272A0);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801272A8);
+void func_801272A0(EVE_WORK *evp) {
+}
+
+void func_801272A8(EVE_WORK *evp) {
+}
 
 void func_801272B0(u8 *work) {
     D_80137618[work[0x8]](work);
@@ -18902,8 +19120,11 @@ void func_801277A4(SinkEffect *fx) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801278C8);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801278D0);
+void func_801278C8(EVE_WORK *evp) {
+}
+
+void func_801278D0(EVE_WORK *evp) {
+}
 
 void func_801278D8(u8 *work) {
     D_80137644[work[0x8]](work);
@@ -20231,7 +20452,9 @@ void func_80129D1C(u8 *actor) {
     func_80031A4C(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80129DCC);
+void func_80129DCC(EVE_WORK *evp) {
+}
+
 extern u8 D_80138008[];
 typedef struct { s16 count; s16 pad[3]; } Count80129DD4;
 extern Count80129DD4 counts80129DD4[] asm("D_801376EC");

@@ -3,10 +3,10 @@
 
 /* Keep these routines in link order. */
 M2C_UNK func_8005D9C4();
-extern M2C_UNK Player_work;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8005D9EC(void) {
+    extern M2C_UNK Player_work;
     M2C_FIELD(&Player_work, u16 *, 0x6E) = (u16) M2C_FIELD(&Player_work, u16 *, 0xB0);
     func_8005D9C4();
 }
@@ -26,10 +26,30 @@ s32 func_8005DA1C(s32 stop)
     return D_800BBD78.busy == 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8005D9EC", func_8005DA78);
+/* Refills the gauge by 2 per call (or checks that it is full). */
+s32 func_8005DA78(s32 fill)
+{
+    typedef struct { u8 pad0[0x6E]; s16 life; u8 pad70[0x40]; s16 max; } Pl_8005DA78;
+    extern Pl_8005DA78 Player_work;
+
+    if (fill != 0) {
+        s16 *cur = &Player_work.life;
+        s16 now = *cur;
+        s16 max = Player_work.max;
+
+        if (now + 2 >= max) {
+            *cur = max;
+            return 1;
+        }
+        *cur = now + 2;
+        return 0;
+    }
+    return Player_work.life == Player_work.max;
+}
 /* Refills the equipped weapon's ammunition by 0x10 per call (or checks that it is full). */
 s32 func_8005DAEC(s32 fill)
 {
+    extern M2C_UNK Player_work;
     s32 func_80037604();
     u8 *player = (u8 *)&Player_work;
     s32 max = func_80037604(player, *(s8 *)((u8 *)&Player_work + 0x172));
@@ -110,6 +130,7 @@ void func_8005DCB4(void) {
 /* Clears the fog bits of the 3x3 map cells around the player. */
 M2C_UNK func_8005DCDC(void)
 {
+    extern M2C_UNK Player_work;
     typedef struct { s8 v[9]; } Offsets_8005DCDC;
     typedef struct { u8 area; u8 room; u8 width; u8 height; u8 *bits; s16 x; s16 z; } Map_8005DCDC;
     extern Map_8005DCDC D_8008D19C[];
@@ -151,6 +172,7 @@ M2C_UNK func_8005DCDC(void)
 /* Draws the map frame and the player's marker on it. */
 M2C_UNK func_8005DE28(void)
 {
+    extern M2C_UNK Player_work;
     typedef struct { u8 area; u8 room; u8 width; u8 height; s32 bits; s16 x; s16 z; } Map_8005DE28;
     typedef struct { s16 x; s16 y; } Pos_8005DE28;
     extern Map_8005DE28 D_8008D19C[];

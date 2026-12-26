@@ -2,7 +2,124 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800364B0", func_800364B0);
+/* Steer an enemy's sight probe towards the player. Returns 1 once the probe has found the player. */
+s32 func_800364B0(void *arg0, void *arg1, s16 heading) {
+    typedef struct { s16 vx, vy, vz; } Pos_800364B0;
+    typedef struct { s16 vx, vy, vz, pad; } SVec_800364B0;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_800364B0;
+    typedef struct { Pos_800364B0 pos; u8 kind; u8 state; Pos_800364B0 vel; u8 timer; s8 height; } Probe_800364B0;
+    typedef struct { u8 pad0[0x14]; SVec_800364B0 pos; u8 pad1c[0x64]; u32 dist; } Actor_800364B0;
+    typedef struct { u8 life, hold, range, pad; } Kind_800364B0;
+    extern Kind_800364B0 D_800899AC[];
+    extern s32 D_80097D0C;
+    extern Actor_800364B0 Player_work;
+    u32 func_80030628();
+    void VectorNormalS();
+    void *func_80033F04();
+    s32 func_80049C54();
+    void func_8005D4C0();
+    s32 func_8005EBD4();
+    void Sound_call();
+    SVec_800364B0 dir;
+    SVec_800364B0 prev;
+    SVec_800364B0 there;
+    Vec_800364B0 delta;
+#define probe ((Probe_800364B0 *)arg0)
+#define actor ((Actor_800364B0 *)arg1)
+
+    if (actor->dist >= D_800899AC[probe->kind].range << 20) {
+    reset:
+        probe->state = 0;
+        return 0;
+    }
+    switch (probe->state) {
+    case 0:
+    default:
+        dir.vx = dir.vy = dir.vz = 0;
+        if (func_80030628(actor, &Player_work, &dir, &delta, heading) & 0x10) {
+            return 0;
+        }
+        probe->state = 1;
+        probe->pos.vx = actor->pos.vx;
+        probe->pos.vy = actor->pos.vy + (probe->height << 4);
+        probe->pos.vz = actor->pos.vz;
+        probe->vel.vx = Player_work.pos.vx - probe->pos.vx;
+        probe->vel.vy = Player_work.pos.vy - probe->pos.vy;
+        probe->vel.vz = Player_work.pos.vz - probe->pos.vz;
+        probe->timer = D_800899AC[probe->kind].life;
+        break;
+    case 1:
+        there = Player_work.pos;
+        delta.vx = there.vx - probe->pos.vx;
+        if ((u32)(delta.vx + 0x687E) > 0xD0FC) {
+            goto reset;
+        }
+        delta.vy = there.vy - probe->pos.vy;
+        if ((u32)(delta.vy + 0x687E) > 0xD0FC) {
+            goto reset;
+        }
+        delta.vz = there.vz - probe->pos.vz;
+        if ((u32)(delta.vz + 0x687E) > 0xD0FC) {
+            goto reset;
+        }
+        VectorNormalS(&delta, &prev);
+        func_80033F04(&dir, &prev, &probe->vel, 0x165, 0xFF069DA);
+        probe->vel.vx = dir.vx;
+        probe->vel.vy = dir.vy;
+        probe->vel.vz = dir.vz;
+        prev.vx = probe->pos.vx;
+        prev.vy = probe->pos.vy;
+        prev.vz = probe->pos.vz;
+        dir.vx = dir.vx * 25 >> 10;
+        dir.vy = dir.vy * 25 >> 10;
+        dir.vz = dir.vz * 25 >> 10;
+        probe->pos.vx = prev.vx + dir.vx;
+        probe->pos.vy = prev.vy + dir.vy;
+        probe->pos.vz = prev.vz + dir.vz;
+        if (func_80049C54(probe, probe, &D_80097D0C, 0xFFFF)) {
+            goto reset;
+        }
+        prev.vx += dir.vx >> 1;
+        prev.vy += dir.vy >> 1;
+        prev.vz += dir.vz >> 1;
+        if (func_80049C54(&prev, &prev, &D_80097D0C, 0xFFFF)) {
+            goto reset;
+        }
+        if (--probe->timer == 0) {
+            goto reset;
+        }
+        if ((u16)(probe->pos.vx - there.vx + 100) < 200 && (u16)(probe->pos.vy - there.vy + 100) < 200
+            && (u16)(probe->pos.vz - there.vz + 100) < 200) {
+            if (*(u8 *)0x1F800075 == 2) {
+                Sound_call(0x9C, 0, 0);
+            }
+            probe->state = 2;
+            probe->timer = D_800899AC[probe->kind].hold;
+            return func_8005EBD4() <= 0;
+        }
+        break;
+    case 2:
+        if (func_8005EBD4() > 0) {
+            probe->timer = 0;
+            probe->state = 0;
+            return 0;
+        }
+        func_8005D4C0();
+        dir.vx = dir.vy = dir.vz = 9;
+        if (func_80030628(actor, &Player_work, &dir, &delta, heading) & 0x10) {
+            if (--probe->timer == 0) {
+            goto reset;
+        }
+            return 1;
+        }
+        probe->timer = D_800899AC[probe->kind].hold;
+        return 1;
+    }
+    return 0;
+#undef probe
+#undef actor
+}
+
 M2C_UNK SetFogNear(u16, M2C_UNK);
 extern u16 D_800BC81C;
 

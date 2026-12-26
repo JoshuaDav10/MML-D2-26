@@ -219,7 +219,145 @@ void func_800384F0(void *position, s32 angleX, s32 angleY) {
     D_800A39F8 = (s16)z;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80037C50", func_80038648);
+/* Resets the camera work area and its tuning values, centred on the player. */
+void func_80038648(void) {
+    typedef struct { s32 x, y, z, pad; } Vector_80038648;
+    typedef struct {
+        u8 active;          /* 00 */
+        u8 lock;            /* 01 */
+        u8 unk2;
+        u8 unk3;
+        u8 unk4;
+        u8 unk5;
+        u8 zoomStep;        /* 06 */
+        u8 drop;            /* 07 */
+        u8 mode;            /* 08 */
+        s8 modeStep;        /* 09 */
+        s8 blend;           /* 0A */
+        u8 padB;
+        s32 distance;       /* 0C */
+        s32 angle;          /* 10 */
+        s32 pitch;          /* 14 */
+        s32 unk18, unk1C, unk20;
+        s32 oldDistance;    /* 24 */
+        s32 oldAngle;       /* 28 */
+        s32 oldPitch;       /* 2C */
+        s32 unk30, unk34, unk38;
+        s32 newDistance;    /* 3C */
+        s32 newAngle;       /* 40 */
+        s32 newPitch;       /* 44 */
+        Vector_80038648 target;  /* 48 */
+        s32 unk58;
+        s32 height;         /* 5C */
+        s32 unk60, unk64;
+        Vector_80038648 oldTarget; /* 68 */
+        s32 unk78, unk7C, unk80, unk84;
+        Vector_80038648 newTarget; /* 88 */
+    } Camera_80038648;
+    typedef struct { u8 pad[0x14]; s16 x, y, z; } Player_80038648;
+    extern Player_80038648 Player_work;
+    extern Camera_80038648 D_800A3958;
+    extern s32 D_8009A598[];
+    extern u8 D_80097D58[];
+    extern s32 D_800A39F0;
+    extern s32 D_800A39F4;
+    extern s32 D_800A39F8;
+    extern s32 D_80097D28;
+    extern s32 D_80097D2C;
+    extern s32 D_80097D30;
+    extern s32 D_80097D34;
+    extern s32 D_80097D38;
+    extern s32 D_80097D3C;
+    extern s32 D_80097D40;
+    extern s32 D_80097D44;
+    extern s32 D_80097D48;
+    extern s32 D_80097D4C;
+    extern s32 D_80097D50;
+    extern s32 D_80097D54;
+    extern s32 D_80098668;
+    extern s32 D_8009866C;
+    extern s32 D_80098670;
+    extern s32 D_80098674;
+    extern s32 D_80098678;
+    extern s32 D_8009867C;
+    extern s32 D_80098680;
+    extern s32 D_80098688;
+    extern s32 D_8009868C;
+    extern s32 D_80098690;
+    extern s32 D_80098694;
+    extern s32 D_80098698;
+
+    void func_800177CC();
+    void func_80037FB4();
+    void func_80039A38();
+    void func_800397E8();
+    s32 *slot;
+    s32 i;
+    s32 x, y, z;
+    Camera_80038648 *camera = &D_800A3958;
+
+    func_800177CC(camera, (u8 *)camera + 0xE0);
+    camera->active = 1;
+    x = Player_work.x;
+    y = Player_work.y;
+    z = Player_work.z;
+    D_800A3958.distance = D_800A3958.oldDistance = D_800A3958.newDistance = 0x200;
+    D_800A3958.pitch = D_800A3958.oldPitch = D_800A3958.newPitch = 0x30;
+    D_800A3958.height = 0x96;
+    D_800A3958.lock = 0;
+    D_800A3958.unk2 = 0;
+    D_800A3958.unk3 = 0;
+    *(s32 *)&D_800A3958.unk4 = 0;
+    *(s32 *)&D_800A3958.mode = 0;
+    D_800A3958.unk18 = 0;
+    D_800A3958.unk20 = 0;
+    D_800A3958.unk1C = 0;
+    D_800A3958.newAngle = 0;
+    D_800A3958.oldAngle = 0;
+    D_800A3958.angle = 0;
+    *(s32 *)((u8 *)camera + 0xE0) = 0;
+    D_800A39F0 = D_800A3958.target.x = D_800A3958.oldTarget.x = D_800A3958.newTarget.x = x;
+    D_800A39F4 = D_800A3958.target.y = D_800A3958.oldTarget.y = D_800A3958.newTarget.y = y;
+    D_800A39F8 = D_800A3958.target.z = D_800A3958.oldTarget.z = D_800A3958.newTarget.z = z;
+    D_800A3958.unk5 = 0;
+    D_800A3958.zoomStep = 0;
+    D_800A3958.drop = 0;
+    D_800A3958.unk4 = 1;
+    D_800A3958.blend = -1;
+    D_80098668 = 0;
+    D_8009866C = 0;
+    D_80098670 = 0;
+    D_80098674 = 0;
+    D_80098680 = 0;
+    D_8009867C = 0;
+    D_80098678 = 0;
+    D_80098690 = 0;
+    D_8009868C = 0;
+    D_80098688 = 0;
+    D_80098694 = 0;
+    D_80097D28 = 0;
+    i = 15;
+    slot = D_8009A598;
+    for (; i >= 0; i--) {
+        *slot-- = 0;
+    }
+    D_80098698 = 0;
+    D_80097D2C = 0x200;
+    D_80097D30 = 0x30;
+    D_80097D34 = 0x200;
+    D_80097D38 = 0x300;
+    D_80097D3C = 10;
+    D_80097D40 = 20;
+    D_80097D44 = 3;
+    D_80097D48 = 60;
+    D_80097D4C = 1;
+    D_80097D50 = 1;
+    D_80097D54 = 1200;
+    func_80037FB4(&camera->target, camera->distance, camera->angle, camera->pitch);
+    func_80039A38(D_80097D58);
+    func_800397E8();
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80037C50", func_80038894);
 /* Moves the camera target to the player and runs the distance zoom. */
 void func_800392CC(void) {

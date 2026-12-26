@@ -1970,8 +1970,307 @@ void func_80023CF0(u8 *node, s32 depth)
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023E1C);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80023EA8);
+/* Draws a group of primitives through func_80023EA8: the header word holds the
+   offset of the list and its count, the next three words are the group's colours. */
+void func_80023E1C(u32 *group) {
+    typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
+    u32 i;
+    u32 count;
+    u32 words;
+    u8 *child;
+
+    i = group[0];
+    count = (i & 0x3F00) >> 7;
+    words = i & 0xFF;
+    ((Scratch_80025874 *)0x1F800100)->light[0] = group[1];
+    ((Scratch_80025874 *)0x1F800100)->light[1] = group[2];
+    ((Scratch_80025874 *)0x1F800100)->light[2] = group[3];
+    i = 0;
+    child = (u8 *)group + (words * 4 + 4);
+    do {
+        func_80023EA8((u32 *)child);
+        i += 2;
+        child += 8;
+    } while (i < count);
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldrgb
+#define gte_ldrgb(c) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(c))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_dpcs
+#define gte_dpcs() __asm__ volatile("nop\nnop\n.word 0x4A780010")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3c
+#define gte_stsxy3c(p)                                                         \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 4(%0)\nswc2 $14, 8(%0)"       \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3_ft3
+#define gte_stsxy3_ft3(p)                                                      \
+    __asm__ volatile("swc2 $12, 8(%0)\nswc2 $13, 16(%0)\nswc2 $14, 24(%0)"     \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsz4
+#define gte_stsz4(a, b, c, d)                                                  \
+    __asm__ volatile("swc2 $16, 0(%0)\nswc2 $17, 0(%1)\n"                      \
+                     "swc2 $18, 0(%2)\nswc2 $19, 0(%3)"                        \
+                     : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_strgb
+#define gte_strgb(c) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(c) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_80023EA8;
+typedef struct { s16 x, y; } Screen_80023EA8;
+typedef struct {
+    u32 tag, color;
+    Screen_80023EA8 xy0;
+    u32 uv0;
+    Screen_80023EA8 xy1;
+    u32 uv1;
+    Screen_80023EA8 xy2;
+    u32 uv2;
+    Screen_80023EA8 xy3;
+    u32 uv3;
+} Packet_80023EA8;
+typedef struct {
+    u8 pad0[0x3C];
+    u32 *order;            /* 0x1F80013C */
+    u8 pad40[8];
+    u32 fade;              /* 0x1F800148 */
+    u8 pad4C[8];
+    u32 color;             /* 0x1F800154 */
+    u32 clut;              /* 0x1F800158 */
+    u32 page;              /* 0x1F80015C */
+    Screen_80023EA8 xy[4]; /* 0x1F800160 */
+    u8 pad70[0x18];
+    u32 uv[2];             /* 0x1F800188 */
+    u8 pad90[8];
+    SVec_80023EA8 corner[4]; /* 0x1F800198 */
+} Scratch_80023EA8;
+
+#define SCREEN ((Screen_80023EA8 *)0x1F800160)
+#define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
+#define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
+/* Projects the textured faces of a map cell and links them into the ordering table; large near ones are cut up first. */
+void func_80023EA8(u32 *group) {
+    Packet_80023EA8 *func_8002466C();
+    Scratch_80023EA8 *scratch = (Scratch_80023EA8 *)0x1F800100;
+    s32 unused[2];
+    s32 opz;
+    s32 depth0;
+    s32 depth1; /* first holds the packed corners */
+    s32 depth2; /* later the first two texture coordinates */
+    s32 depth3; /* later the last two */
+    s32 count;
+    s32 *face; /* four corners, a byte for each of x, y and z; the flags are in the word before */
+    u32 *uv;
+    s32 flags;
+    s32 scale;
+    s32 shift;
+    s32 fadeShift;
+    s32 x, y, z;
+    s32 near, far;
+    s32 near2, far2;
+    u32 mask; /* first the second word of the group, then its clut and page */
+    u32 length; /* first the first word of the group */
+    s32 bendX, bendY;
+    u32 *order;
+    Packet_80023EA8 *packet;
+    Packet_80023EA8 *last; /* the packet of the face before, 0 if it was left out */
+
+    mask = group[1];
+    length = group[0];
+    count = mask >> 24;
+    face = (s32 *)(mask & 0xFFFFFF) + 1;
+    uv = (u32 *)(length & 0xFFFFFF);
+    mask = *(u32 *)(((length >> 22) & 0x3C) + 0x1F8001C8);
+    shift = *(u8 *)0x1F800074;
+    *(u32 *)0x1F8001FC = count;
+    *(u32 *)0x1F800158 = mask & 0xFFFF0000;
+    *(u32 *)0x1F80015C = mask << 16;
+    scale = (length >> 28) + shift;
+    fadeShift = shift + 9;
+    x = *(s16 *)0x1F800140 << shift;
+    y = *(s16 *)0x1F800142 << shift;
+    z = *(s16 *)0x1F800144 << shift;
+    mask = 0xFFFFFF;
+    length = 0x9000000;
+    last = (Packet_80023EA8 *)1;
+    while (count != 0) {
+        flags = face[-1];
+        count--;
+        if ((flags << 3 < 0) && last == 0) {
+            face += 4;
+            uv += 2;
+            continue;
+        }
+        depth1 = face[0];
+        scratch->corner[0].x = ((s8)depth1 << scale) + x;
+        scratch->corner[0].y = y - ((u8)(depth1 >> 8) << scale);
+        scratch->corner[0].z = ((s8)(depth1 >> 16) << scale) + z;
+        scratch->corner[1].x = ((s8)(depth1 >> 24) << scale) + x;
+        depth1 = face[1];
+        scratch->corner[1].y = y - ((u8)depth1 << scale);
+        scratch->corner[1].z = ((s8)(depth1 >> 8) << scale) + z;
+        scratch->corner[2].x = ((s8)(depth1 >> 16) << scale) + x;
+        scratch->corner[2].y = y - ((u8)(depth1 >> 24) << scale);
+        depth1 = face[2];
+        scratch->corner[2].z = ((s8)depth1 << scale) + z;
+        gte_ldv3c(&scratch->corner[0]);
+        gte_rtpt();
+        scratch->corner[3].x = ((s8)(depth1 >> 8) << scale) + x;
+        scratch->corner[3].y = y - ((u8)(depth1 >> 16) << scale);
+        scratch->corner[3].z = ((s8)(depth1 >> 24) << scale) + z;
+        gte_nclip();
+        *(s32 *)0x1F80014C = flags;
+        gte_stopz(&opz);
+        if (opz <= 0) {
+            if (!(flags << 1 < 0)) {
+                goto skip;
+            }
+            opz = -opz;
+        }
+        packet = *(Packet_80023EA8 **)0x1F800070;
+        gte_stsxy3_ft3(packet);
+        gte_stsxy3c(&scratch->xy[0]);
+        gte_ldv0(&scratch->corner[3]);
+        gte_rtps();
+        scratch->color = (flags & 0x2FFFFFF) | 0x2C000000;
+        gte_stsxy(&packet->xy3);
+        gte_stsxy(&scratch->xy[3]);
+        gte_stsz4(&depth0, &depth1, &depth2, &depth3);
+        if (!ON_SCREEN(SCREEN[0]) && !ON_SCREEN(SCREEN[1]) && !ON_SCREEN(SCREEN[2]) && !ON_SCREEN(SCREEN[3])
+            && !MID_ON_SCREEN(SCREEN[0], SCREEN[3]) && !MID_ON_SCREEN(SCREEN[1], SCREEN[2])) {
+            goto skip;
+        }
+        if (depth0 < depth1) {
+            near2 = depth0;
+            far2 = depth1;
+        } else {
+            near2 = depth1;
+            far2 = depth0;
+        }
+        if (depth2 < depth3) {
+            near = depth2;
+            far = depth3;
+        } else {
+            near = depth3;
+            far = depth2;
+        }
+        if (near2 < near) {
+            near = near2;
+        }
+        if (far < far2) {
+            far = far2;
+        }
+        if (flags < 0) {
+            if (!(flags << 4 < 0)) {
+                depth0 = far;
+            }
+        } else {
+            if (far < 0xC1) {
+                goto skip;
+            }
+            if (flags << 4 < 0) {
+                depth0 = far - 0x10;
+            } else {
+                depth0 = (far + ((depth0 + depth1 + depth2 + depth3) >> 2)) >> 1;
+            }
+        }
+        if (!(flags << 3 < 0)) {
+            gte_ldrgb(&scratch->color);
+            gte_dpcs();
+            scratch->fade = *(u8 *)(((depth0 >> fadeShift) & 0x1F) + 0x1F800100) << 16;
+            gte_strgb(&scratch->color);
+        }
+        if (flags < 0 && (flags << 4 < 0)) {
+            depth0 = 0x3E80;
+        }
+        depth2 = uv[0];
+        depth3 = uv[1];
+        if (!(flags << 2 < 0) || near < 0x181) {
+            if (opz <= 0x200) {
+                goto whole;
+            }
+            if (opz <= 0x800) {
+                bendX = (scratch->xy[0].x + scratch->xy[3].x - scratch->xy[1].x - scratch->xy[2].x) >> 1;
+                bendY = (scratch->xy[0].y + scratch->xy[3].y - scratch->xy[1].y - scratch->xy[2].y) >> 1;
+                if ((u32)(bendX + 3) < 7 && (u32)(bendY + 3) < 7) {
+                    goto whole;
+                }
+            }
+            if (flags << 3 < 0) {
+                scratch->order = (u32 *)last;
+            } else {
+                scratch->order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            }
+            scratch->uv[0] = depth2;
+            scratch->uv[1] = depth3;
+            packet = func_8002466C();
+            if (!(flags << 3 < 0)) {
+                last = packet;
+            }
+            goto next;
+        }
+    whole:
+        packet->uv1 = ((u16 *)&depth2)[1] | scratch->page;
+        packet->uv2 = depth3 & 0xFFFF;
+        packet->uv3 = (u32)depth3 >> 16;
+        if (flags << 3 < 0) {
+            packet->tag = length | last->tag;
+            last->tag = ((u32)packet & mask) | length;
+        } else {
+            order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            packet->tag = length | *order;
+            *order = (u32)packet & mask;
+        }
+        packet->uv0 = *(u16 *)&depth2 | scratch->clut | scratch->fade;
+        if (!(flags << 3 < 0)) {
+            last = packet;
+        }
+        packet->color = scratch->color;
+        *(Packet_80023EA8 **)0x1F800070 += 1;
+        goto next;
+    skip:
+        if (!(flags << 3 < 0)) {
+            last = 0;
+        }
+    next:
+        face += 4;
+        uv += 2;
+    }
+}
+#undef SCREEN
+#undef ON_SCREEN
+#undef MID_ON_SCREEN
+
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
 #ifndef gte_ldv3c
 #define gte_ldv3c(v)                                                           \
@@ -2295,7 +2594,328 @@ void func_80024E94(s32 *node)
     } while (i < count);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80024F30);
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldrgb
+#define gte_ldrgb(c) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(c))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_dpcs
+#define gte_dpcs() __asm__ volatile("nop\nnop\n.word 0x4A780010")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3c
+#define gte_stsxy3c(p)                                                         \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 4(%0)\nswc2 $14, 8(%0)"       \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3_ft3
+#define gte_stsxy3_ft3(p)                                                      \
+    __asm__ volatile("swc2 $12, 8(%0)\nswc2 $13, 16(%0)\nswc2 $14, 24(%0)"     \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsz4
+#define gte_stsz4(a, b, c, d)                                                  \
+    __asm__ volatile("swc2 $16, 0(%0)\nswc2 $17, 0(%1)\n"                      \
+                     "swc2 $18, 0(%2)\nswc2 $19, 0(%3)"                        \
+                     : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_strgb
+#define gte_strgb(c) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(c) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_80024F30;
+typedef struct { u32 addr : 24, len : 8; } Tag_80024F30;
+typedef struct { s16 x, y; } Screen_80024F30;
+typedef struct {
+    u32 tag, color;
+    Screen_80024F30 xy0;
+    u32 uv0;
+    Screen_80024F30 xy1;
+    u32 uv1;
+    Screen_80024F30 xy2;
+    u32 uv2;
+    Screen_80024F30 xy3;
+    u32 uv3;
+} Packet_80024F30;
+typedef struct {
+    u8 pad0[0x3C];
+    u32 *order;            /* 0x1F80013C */
+    u8 pad40[8];
+    u32 fade;              /* 0x1F800148 */
+    u8 pad4C[8];
+    u32 color;             /* 0x1F800154 */
+    u32 clut;              /* 0x1F800158 */
+    u32 page;              /* 0x1F80015C */
+    Screen_80024F30 xy[4]; /* 0x1F800160 */
+    u8 pad70[0x18];
+    u32 uv[2];             /* 0x1F800188 */
+    u8 pad90[8];
+    SVec_80024F30 corner[4]; /* 0x1F800198 */
+} Scratch_80024F30;
+
+#define SCREEN ((Screen_80024F30 *)0x1F800160)
+/* The same as func_80023EA8 for cells wholly on the screen; faces that hide the player are made half transparent. */
+void func_80024F30(u32 *group) {
+    Scratch_80024F30 *scratch = (Scratch_80024F30 *)0x1F800100;
+    s32 unused[2];
+    s32 opz;
+    s32 depth0;
+    s32 depth1; /* first holds the packed corners */
+    s32 depth2; /* later the first two texture coordinates */
+    s32 depth3; /* later the last two */
+    s32 count;
+    s32 *face; /* four corners, a byte for each of x, y and z; the flags are in the word before */
+    u32 *uv;
+    s32 flags;
+    s32 scale;
+    s32 shift;
+    s32 fadeShift;
+    s32 x, y, z;
+    s32 near, far;
+    s32 near2, far2;
+    u32 mask; /* first the second word of the group, then its clut and page */
+    u32 length; /* first the first word of the group */
+    s32 bendX, bendY;
+    u32 *order;
+    Packet_80024F30 *packet;
+    Packet_80024F30 *last; /* the packet of the face before, 0 if it was left out */
+
+    mask = group[1];
+    length = group[0];
+    count = mask >> 24;
+    face = (s32 *)(mask & 0xFFFFFF) + 1;
+    uv = (u32 *)(length & 0xFFFFFF);
+    mask = *(u32 *)(((length >> 22) & 0x3C) + 0x1F8001C8);
+    shift = *(u8 *)0x1F800074;
+    *(u32 *)0x1F8001FC = count;
+    *(u32 *)0x1F800158 = mask & 0xFFFF0000;
+    *(u32 *)0x1F80015C = mask << 16;
+    scale = (length >> 28) + shift;
+    fadeShift = shift + 9;
+    x = *(s16 *)0x1F800140 << shift;
+    y = *(s16 *)0x1F800142 << shift;
+    z = *(s16 *)0x1F800144 << shift;
+    mask = 0xFFFFFF;
+    length = 0x9000000;
+    last = (Packet_80024F30 *)1;
+    while (count != 0) {
+        flags = face[-1];
+        count--;
+        if ((flags << 3 < 0) && last == 0) {
+            face += 4;
+            uv += 2;
+            continue;
+        }
+        depth1 = face[0];
+        scratch->corner[0].x = ((s8)depth1 << scale) + x;
+        scratch->corner[0].y = y - ((u8)(depth1 >> 8) << scale);
+        scratch->corner[0].z = ((s8)(depth1 >> 16) << scale) + z;
+        scratch->corner[1].x = ((s8)(depth1 >> 24) << scale) + x;
+        depth1 = face[1];
+        scratch->corner[1].y = y - ((u8)depth1 << scale);
+        scratch->corner[1].z = ((s8)(depth1 >> 8) << scale) + z;
+        scratch->corner[2].x = ((s8)(depth1 >> 16) << scale) + x;
+        scratch->corner[2].y = y - ((u8)(depth1 >> 24) << scale);
+        depth1 = face[2];
+        scratch->corner[2].z = ((s8)depth1 << scale) + z;
+        gte_ldv3c(&scratch->corner[0]);
+        gte_rtpt();
+        scratch->corner[3].x = ((s8)(depth1 >> 8) << scale) + x;
+        scratch->corner[3].y = y - ((u8)(depth1 >> 16) << scale);
+        scratch->corner[3].z = ((s8)(depth1 >> 24) << scale) + z;
+        gte_nclip();
+        *(s32 *)0x1F80014C = flags;
+        gte_stopz(&opz);
+        if (opz <= 0) {
+            if (!(flags << 1 < 0)) {
+                goto skip;
+            }
+            opz = -opz;
+        }
+        packet = *(Packet_80024F30 **)0x1F800070;
+        gte_stsxy3_ft3(packet);
+        gte_stsxy3c(&scratch->xy[0]);
+        gte_ldv0(&scratch->corner[3]);
+        gte_rtps();
+        scratch->color = (flags & 0x2FFFFFF) | 0x2C000000;
+        gte_stsxy(&packet->xy3);
+        gte_stsxy(&scratch->xy[3]);
+        gte_stsz4(&depth0, &depth1, &depth2, &depth3);
+        if (depth0 < depth1) {
+            near2 = depth0;
+            far2 = depth1;
+        } else {
+            near2 = depth1;
+            far2 = depth0;
+        }
+        if (depth2 < depth3) {
+            near = depth2;
+            far = depth3;
+        } else {
+            near = depth3;
+            far = depth2;
+        }
+        if (near2 < near) {
+            near = near2;
+        }
+        if (far < far2) {
+            far = far2;
+        }
+        if (flags < 0) {
+            if (!(flags << 4 < 0)) {
+                depth0 = far;
+            }
+        } else {
+            if (far < 0xC1) {
+                goto skip;
+            }
+            if (flags << 4 < 0) {
+                depth0 = far - 0x10;
+            } else {
+                depth0 = (far + ((depth0 + depth1 + depth2 + depth3) >> 2)) >> 1;
+            }
+        }
+        if (!(flags << 3 < 0)) {
+            gte_ldrgb(&scratch->color);
+            gte_dpcs();
+            scratch->fade = *(u8 *)(((depth0 >> fadeShift) & 0x1F) + 0x1F800100) << 16;
+            gte_strgb(&scratch->color);
+        }
+        if (flags < 0 && (flags << 4 < 0)) {
+            depth0 = 0x3E80;
+        }
+        depth2 = uv[0];
+        depth3 = uv[1];
+        if (!(flags << 2 < 0) || (near < 0x181 && !(flags << 7 < 0))) {
+            /* A face over the middle of the screen, nearer than the player, is made half transparent. */
+            if (flags > 0 && far < *(s32 *)0x1F8001C0) {
+                if (SCREEN[0].x < SCREEN[1].x) {
+                    near2 = SCREEN[0].x;
+                    far2 = SCREEN[1].x;
+                } else {
+                    near2 = SCREEN[1].x;
+                    far2 = SCREEN[0].x;
+                }
+                if (SCREEN[2].x < SCREEN[3].x) {
+                    near = SCREEN[2].x;
+                    far = SCREEN[3].x;
+                } else {
+                    near = SCREEN[3].x;
+                    far = SCREEN[2].x;
+                }
+                if (near2 < near) {
+                    near = near2;
+                }
+                if (far < far2) {
+                    far = far2;
+                }
+                if (far >= 0x97 && near < 0xAA) {
+                    if (SCREEN[0].y < SCREEN[1].y) {
+                        near2 = SCREEN[0].y;
+                        far2 = SCREEN[1].y;
+                    } else {
+                        near2 = SCREEN[1].y;
+                        far2 = SCREEN[0].y;
+                    }
+                    if (SCREEN[2].y < SCREEN[3].y) {
+                        near = SCREEN[2].y;
+                        far = SCREEN[3].y;
+                    } else {
+                        near = SCREEN[3].y;
+                        far = SCREEN[2].y;
+                    }
+                    if (near2 < near) {
+                        near = near2;
+                    }
+                    if (far < far2) {
+                        far = far2;
+                    }
+                    if (far >= 0x79 && near < 0xA0) {
+                        scratch->color |= *(u32 *)0x1F80007C;
+                    }
+                }
+            }
+            if (opz <= 0x200) {
+                goto whole;
+            }
+            if (opz <= 0x800) {
+                bendX = (scratch->xy[0].x + scratch->xy[3].x - scratch->xy[1].x - scratch->xy[2].x) >> 1;
+                bendY = (scratch->xy[0].y + scratch->xy[3].y - scratch->xy[1].y - scratch->xy[2].y) >> 1;
+                if ((u32)(bendX + 3) < 7 && (u32)(bendY + 3) < 7) {
+                    goto whole;
+                }
+            }
+            if (flags << 3 < 0) {
+                scratch->order = (u32 *)last;
+            } else {
+                scratch->order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            }
+            scratch->uv[0] = depth2;
+            scratch->uv[1] = depth3;
+            packet = (Packet_80024F30 *)func_8002466C();
+            if (!(flags << 3 < 0)) {
+                last = packet;
+            }
+            goto next;
+        }
+    whole:
+        packet->uv1 = ((u16 *)&depth2)[1] | scratch->page;
+        packet->uv2 = depth3 & 0xFFFF;
+        packet->uv3 = (u32)depth3 >> 16;
+        if (flags << 3 < 0) {
+            packet->tag = length;
+            ((Tag_80024F30 *)packet)->addr = ((Tag_80024F30 *)last)->addr;
+            ((Tag_80024F30 *)last)->addr = (u32)packet;
+        } else {
+            order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            *(u32 *)packet = length | *order;
+            if (flags << 7 < 0) {
+                last = (Packet_80024F30 *)(*(u32 **)0x1F80003C + (depth0 >> 3));
+                goto next;
+            }
+            *order = (u32)packet & mask;
+        }
+        packet->uv0 = *(u16 *)&depth2 | scratch->clut | scratch->fade;
+        if (!(flags << 3 < 0)) {
+            last = packet;
+        }
+        packet->color = scratch->color;
+        *(Packet_80024F30 **)0x1F800070 += 1;
+        goto next;
+    skip:
+        if (!(flags << 3 < 0)) {
+            last = 0;
+        }
+    next:
+        face += 4;
+        uv += 2;
+    }
+}
+#undef SCREEN
+
 /* Draws the children of a space-partition node, nearest side first. */
 void func_80025748(u8 *node, s32 depth)
 {
@@ -2331,8 +2951,366 @@ void func_80025748(u8 *node, s32 depth)
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80025874);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80025900);
+/* Draws a group of primitives through func_80025900: the header word holds the
+   offset of the list and its count, the next three words are the group's colours. */
+void func_80025874(u32 *group) {
+    typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
+    u32 i;
+    u32 count;
+    u32 words;
+    u8 *child;
+
+    i = group[0];
+    count = (i & 0x3F00) >> 7;
+    words = i & 0xFF;
+    ((Scratch_80025874 *)0x1F800100)->light[0] = group[1];
+    ((Scratch_80025874 *)0x1F800100)->light[1] = group[2];
+    ((Scratch_80025874 *)0x1F800100)->light[2] = group[3];
+    i = 0;
+    child = (u8 *)group + (words * 4 + 4);
+    do {
+        func_80025900((u32 *)child);
+        i += 2;
+        child += 8;
+    } while (i < count);
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldrgb
+#define gte_ldrgb(c) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(c))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_dpcs
+#define gte_dpcs() __asm__ volatile("nop\nnop\n.word 0x4A780010")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3c
+#define gte_stsxy3c(p)                                                         \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 4(%0)\nswc2 $14, 8(%0)"       \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3_ft3
+#define gte_stsxy3_ft3(p)                                                      \
+    __asm__ volatile("swc2 $12, 8(%0)\nswc2 $13, 16(%0)\nswc2 $14, 24(%0)"     \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsz4
+#define gte_stsz4(a, b, c, d)                                                  \
+    __asm__ volatile("swc2 $16, 0(%0)\nswc2 $17, 0(%1)\n"                      \
+                     "swc2 $18, 0(%2)\nswc2 $19, 0(%3)"                        \
+                     : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_strgb
+#define gte_strgb(c) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(c) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_80025900;
+typedef struct { s16 x, y; } Screen_80025900;
+typedef struct {
+    u32 tag, color;
+    Screen_80025900 xy0;
+    u32 uv0;
+    Screen_80025900 xy1;
+    u32 uv1;
+    Screen_80025900 xy2;
+    u32 uv2;
+    Screen_80025900 xy3;
+    u32 uv3;
+} Packet_80025900;
+typedef struct {
+    u8 pad0[0x3C];
+    u32 *order;            /* 0x1F80013C */
+    u8 pad40[8];
+    u32 fade;              /* 0x1F800148 */
+    u8 pad4C[8];
+    u32 color;             /* 0x1F800154 */
+    u32 clut;              /* 0x1F800158 */
+    u32 page;              /* 0x1F80015C */
+    Screen_80025900 xy[4]; /* 0x1F800160 */
+    u8 pad70[0x18];
+    u32 uv[2];             /* 0x1F800188 */
+    u8 pad90[8];
+    SVec_80025900 corner[4]; /* 0x1F800198 */
+} Scratch_80025900;
+
+#define SCREEN ((Screen_80025900 *)0x1F800160)
+#define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
+#define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
+/* The same as func_80023EA8, but faces that hide the player are half transparent and the backs of far ones are drawn dark. */
+void func_80025900(u32 *group) {
+    Scratch_80025900 *scratch = (Scratch_80025900 *)0x1F800100;
+    s32 unused[2];
+    s32 opz;
+    s32 depth0;
+    s32 depth1; /* first holds the packed corners */
+    s32 depth2; /* later the first two texture coordinates */
+    s32 depth3; /* later the last two */
+    s32 count;
+    s32 *face; /* four corners, a byte for each of x, y and z; the flags are in the word before */
+    u32 *uv;
+    s32 flags;
+    s32 scale;
+    s32 shift;
+    s32 fadeShift;
+    s32 x, y, z;
+    s32 near, far;
+    s32 near2, far2;
+    u32 mask; /* first the second word of the group, then its clut and page */
+    u32 length; /* first the first word of the group */
+    s32 bendX, bendY;
+    u32 *order;
+    Packet_80025900 *packet;
+    Packet_80025900 *last; /* the packet of the face before, 0 if it was left out */
+
+    mask = group[1];
+    length = group[0];
+    count = mask >> 24;
+    face = (s32 *)(mask & 0xFFFFFF) + 1;
+    uv = (u32 *)(length & 0xFFFFFF);
+    mask = *(u32 *)(((length >> 22) & 0x3C) + 0x1F8001C8);
+    shift = *(u8 *)0x1F800074;
+    *(u32 *)0x1F8001FC = count;
+    *(u32 *)0x1F800158 = mask & 0xFFFF0000;
+    *(u32 *)0x1F80015C = mask << 16;
+    scale = (length >> 28) + shift;
+    fadeShift = shift + 9;
+    x = *(s16 *)0x1F800140 << shift;
+    y = *(s16 *)0x1F800142 << shift;
+    z = *(s16 *)0x1F800144 << shift;
+    mask = 0xFFFFFF;
+    length = 0x9000000;
+    last = (Packet_80025900 *)1;
+    while (count != 0) {
+        flags = face[-1];
+        count--;
+        if ((flags << 3 < 0) && last == 0) {
+            face += 4;
+            uv += 2;
+            continue;
+        }
+        depth1 = face[0];
+        scratch->corner[0].x = ((s8)depth1 << scale) + x;
+        scratch->corner[0].y = y - ((u8)(depth1 >> 8) << scale);
+        scratch->corner[0].z = ((s8)(depth1 >> 16) << scale) + z;
+        scratch->corner[1].x = ((s8)(depth1 >> 24) << scale) + x;
+        depth1 = face[1];
+        scratch->corner[1].y = y - ((u8)depth1 << scale);
+        scratch->corner[1].z = ((s8)(depth1 >> 8) << scale) + z;
+        scratch->corner[2].x = ((s8)(depth1 >> 16) << scale) + x;
+        scratch->corner[2].y = y - ((u8)(depth1 >> 24) << scale);
+        depth1 = face[2];
+        scratch->corner[2].z = ((s8)depth1 << scale) + z;
+        gte_ldv3c(&scratch->corner[0]);
+        gte_rtpt();
+        scratch->corner[3].x = ((s8)(depth1 >> 8) << scale) + x;
+        scratch->corner[3].y = y - ((u8)(depth1 >> 16) << scale);
+        scratch->corner[3].z = ((s8)(depth1 >> 24) << scale) + z;
+        gte_nclip();
+        *(s32 *)0x1F80014C = flags;
+        gte_stopz(&opz);
+        if (opz == 0) {
+            goto skip;
+        }
+        if (opz < 0 && flags << 1 < 0) {
+            opz = -opz;
+        }
+        packet = *(Packet_80025900 **)0x1F800070;
+        gte_stsxy3_ft3(packet);
+        gte_stsxy3c(&scratch->xy[0]);
+        gte_ldv0(&scratch->corner[3]);
+        gte_rtps();
+        scratch->color = (flags & 0x2FFFFFF) | 0x2C000000;
+        gte_stsxy(&packet->xy3);
+        gte_stsxy(&scratch->xy[3]);
+        gte_stsz4(&depth0, &depth1, &depth2, &depth3);
+        if (!ON_SCREEN(SCREEN[0]) && !ON_SCREEN(SCREEN[1]) && !ON_SCREEN(SCREEN[2]) && !ON_SCREEN(SCREEN[3])
+            && !MID_ON_SCREEN(SCREEN[0], SCREEN[3]) && !MID_ON_SCREEN(SCREEN[1], SCREEN[2])) {
+            goto skip;
+        }
+        if (depth0 < depth1) {
+            near2 = depth0;
+            far2 = depth1;
+        } else {
+            near2 = depth1;
+            far2 = depth0;
+        }
+        if (depth2 < depth3) {
+            near = depth2;
+            far = depth3;
+        } else {
+            near = depth3;
+            far = depth2;
+        }
+        if (near2 < near) {
+            near = near2;
+        }
+        if (far < far2) {
+            far = far2;
+        }
+        if (flags < 0) {
+            if (!(flags << 4 < 0)) {
+                depth0 = far;
+            }
+        } else {
+            if (far < 0xC1) {
+                goto skip;
+            }
+            if (flags << 4 < 0) {
+                depth0 = far - 0x10;
+            } else {
+                depth0 = (far + ((depth0 + depth1 + depth2 + depth3) >> 2)) >> 1;
+            }
+        }
+        if (!(flags << 3 < 0)) {
+            gte_ldrgb(&scratch->color);
+            gte_dpcs();
+            scratch->fade = *(u8 *)(((depth0 >> fadeShift) & 0x1F) + 0x1F800100) << 16;
+            gte_strgb(&scratch->color);
+        }
+        if (flags < 0 && (flags << 4 < 0)) {
+            depth0 = 0x3E80;
+        }
+        depth2 = uv[0];
+        depth3 = uv[1];
+        if (opz < 0) {
+            /* The back of a face: only drawn behind the player, as a dark shape. */
+            if (near <= *(s32 *)0x1F8001C0 || flags << 7 < 0) {
+                goto skip;
+            }
+            opz = -opz;
+            if (!(flags << 1 < 0)) {
+                scratch->color = 0x2C010101;
+                depth0 = far;
+                goto whole;
+            }
+        }
+        if (!(flags << 2 < 0) || near < 0x181) {
+            /* A face over the middle of the screen, nearer than the player, is made half transparent. */
+            if (flags > 0 && far < *(s32 *)0x1F8001C0) {
+                if (SCREEN[0].x < SCREEN[1].x) {
+                    near2 = SCREEN[0].x;
+                    far2 = SCREEN[1].x;
+                } else {
+                    near2 = SCREEN[1].x;
+                    far2 = SCREEN[0].x;
+                }
+                if (SCREEN[2].x < SCREEN[3].x) {
+                    near = SCREEN[2].x;
+                    far = SCREEN[3].x;
+                } else {
+                    near = SCREEN[3].x;
+                    far = SCREEN[2].x;
+                }
+                if (near2 < near) {
+                    near = near2;
+                }
+                if (far < far2) {
+                    far = far2;
+                }
+                if (far >= 0x97 && near < 0xAA) {
+                    if (SCREEN[0].y < SCREEN[1].y) {
+                        near2 = SCREEN[0].y;
+                        far2 = SCREEN[1].y;
+                    } else {
+                        near2 = SCREEN[1].y;
+                        far2 = SCREEN[0].y;
+                    }
+                    if (SCREEN[2].y < SCREEN[3].y) {
+                        near = SCREEN[2].y;
+                        far = SCREEN[3].y;
+                    } else {
+                        near = SCREEN[3].y;
+                        far = SCREEN[2].y;
+                    }
+                    if (near2 < near) {
+                        near = near2;
+                    }
+                    if (far < far2) {
+                        far = far2;
+                    }
+                    if (far >= 0x79 && near < 0xA0) {
+                        scratch->color |= *(u32 *)0x1F80007C;
+                    }
+                }
+            }
+            if (opz <= 0x200) {
+                goto whole;
+            }
+            if (opz <= 0x800) {
+                bendX = (scratch->xy[0].x + scratch->xy[3].x - scratch->xy[1].x - scratch->xy[2].x) >> 1;
+                bendY = (scratch->xy[0].y + scratch->xy[3].y - scratch->xy[1].y - scratch->xy[2].y) >> 1;
+                if ((u32)(bendX + 3) < 7 && (u32)(bendY + 3) < 7) {
+                    goto whole;
+                }
+            }
+            if (flags << 3 < 0) {
+                scratch->order = (u32 *)last;
+            } else {
+                scratch->order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            }
+            scratch->uv[0] = depth2;
+            scratch->uv[1] = depth3;
+            packet = (Packet_80025900 *)func_8002466C();
+            if (!(flags << 3 < 0)) {
+                last = packet;
+            }
+            goto next;
+        }
+    whole:
+        packet->uv1 = ((u16 *)&depth2)[1] | scratch->page;
+        packet->uv2 = depth3 & 0xFFFF;
+        packet->uv3 = (u32)depth3 >> 16;
+        if (flags << 3 < 0) {
+            packet->tag = length | last->tag;
+            last->tag = ((u32)packet & mask) | length;
+        } else {
+            order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            packet->tag = length | *order;
+            *order = (u32)packet & mask;
+        }
+        packet->uv0 = *(u16 *)&depth2 | scratch->clut | scratch->fade;
+        if (!(flags << 3 < 0)) {
+            last = packet;
+        }
+        packet->color = scratch->color;
+        *(Packet_80025900 **)0x1F800070 += 1;
+        goto next;
+    skip:
+        if (!(flags << 3 < 0)) {
+            last = 0;
+        }
+    next:
+        face += 4;
+        uv += 2;
+    }
+}
+#undef SCREEN
+#undef ON_SCREEN
+#undef MID_ON_SCREEN
+
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
 #ifndef gte_ldv3c
 #define gte_ldv3c(v)                                                           \
@@ -2607,5 +3585,303 @@ void func_8002694C(u8 *node, s32 depth)
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80026A78);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80020A4C", func_80026B04);
+/* Draws a group of primitives through func_80026B04: the header word holds the
+   offset of the list and its count, the next three words are the group's colours. */
+void func_80026A78(u32 *group) {
+    typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
+    u32 i;
+    u32 count;
+    u32 words;
+    u8 *child;
+
+    i = group[0];
+    count = (i & 0x3F00) >> 7;
+    words = i & 0xFF;
+    ((Scratch_80025874 *)0x1F800100)->light[0] = group[1];
+    ((Scratch_80025874 *)0x1F800100)->light[1] = group[2];
+    ((Scratch_80025874 *)0x1F800100)->light[2] = group[3];
+    i = 0;
+    child = (u8 *)group + (words * 4 + 4);
+    do {
+        func_80026B04((u32 *)child);
+        i += 2;
+        child += 8;
+    } while (i < count);
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_ldv3c
+#define gte_ldv3c(v)                                                           \
+    __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)\n"                        \
+                     "lwc2 $2, 8(%0)\nlwc2 $3, 12(%0)\n"                       \
+                     "lwc2 $4, 16(%0)\nlwc2 $5, 20(%0)"                        \
+                     : : "r"(v))
+#endif
+#ifndef gte_ldrgb
+#define gte_ldrgb(c) __asm__ volatile("lwc2 $6, 0(%0)" : : "r"(c))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_rtpt
+#define gte_rtpt() __asm__ volatile("nop\nnop\n.word 0x4A280030")
+#endif
+#ifndef gte_nclip
+#define gte_nclip() __asm__ volatile("nop\nnop\n.word 0x4B400006")
+#endif
+#ifndef gte_dpcs
+#define gte_dpcs() __asm__ volatile("nop\nnop\n.word 0x4A780010")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3c
+#define gte_stsxy3c(p)                                                         \
+    __asm__ volatile("swc2 $12, 0(%0)\nswc2 $13, 4(%0)\nswc2 $14, 8(%0)"       \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsxy3_ft3
+#define gte_stsxy3_ft3(p)                                                      \
+    __asm__ volatile("swc2 $12, 8(%0)\nswc2 $13, 16(%0)\nswc2 $14, 24(%0)"     \
+                     : : "r"(p) : "memory")
+#endif
+#ifndef gte_stsz4
+#define gte_stsz4(a, b, c, d)                                                  \
+    __asm__ volatile("swc2 $16, 0(%0)\nswc2 $17, 0(%1)\n"                      \
+                     "swc2 $18, 0(%2)\nswc2 $19, 0(%3)"                        \
+                     : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
+#endif
+#ifndef gte_stopz
+#define gte_stopz(p) __asm__ volatile("swc2 $24, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_strgb
+#define gte_strgb(c) __asm__ volatile("swc2 $22, 0(%0)" : : "r"(c) : "memory")
+#endif
+
+typedef struct { s16 x, y, z, pad; } SVec_80026B04;
+typedef struct { s16 x, y; } Screen_80026B04;
+typedef struct {
+    u32 tag, color;
+    Screen_80026B04 xy0;
+    u32 uv0;
+    Screen_80026B04 xy1;
+    u32 uv1;
+    Screen_80026B04 xy2;
+    u32 uv2;
+    Screen_80026B04 xy3;
+    u32 uv3;
+} Packet_80026B04;
+typedef struct {
+    u8 pad0[0x3C];
+    u32 *order;            /* 0x1F80013C */
+    u8 pad40[8];
+    u32 fade;              /* 0x1F800148 */
+    u8 pad4C[8];
+    u32 color;             /* 0x1F800154 */
+    u32 clut;              /* 0x1F800158 */
+    u32 page;              /* 0x1F80015C */
+    Screen_80026B04 xy[4]; /* 0x1F800160 */
+    u8 pad70[0x18];
+    u32 uv[2];             /* 0x1F800188 */
+    u8 pad90[8];
+    SVec_80026B04 corner[4]; /* 0x1F800198 */
+} Scratch_80026B04;
+
+#define SCREEN ((Screen_80026B04 *)0x1F800160)
+#define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
+#define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
+/* The same as func_80023EA8: projects the textured faces of a map cell and links them into the ordering table; large near ones are cut up first. */
+void func_80026B04(u32 *group) {
+    Scratch_80026B04 *scratch = (Scratch_80026B04 *)0x1F800100;
+    s32 unused[2];
+    s32 opz;
+    s32 depth0;
+    s32 depth1; /* first holds the packed corners */
+    s32 depth2; /* later the first two texture coordinates */
+    s32 depth3; /* later the last two */
+    s32 count;
+    s32 *face; /* four corners, a byte for each of x, y and z; the flags are in the word before */
+    u32 *uv;
+    s32 flags;
+    s32 scale;
+    s32 shift;
+    s32 fadeShift;
+    s32 x, y, z;
+    s32 near, far;
+    s32 near2, far2;
+    u32 mask; /* first the second word of the group, then its clut and page */
+    u32 length; /* first the first word of the group */
+    s32 bendX, bendY;
+    u32 *order;
+    Packet_80026B04 *packet;
+    Packet_80026B04 *last; /* the packet of the face before, 0 if it was left out */
+
+    mask = group[1];
+    length = group[0];
+    count = mask >> 24;
+    face = (s32 *)(mask & 0xFFFFFF) + 1;
+    uv = (u32 *)(length & 0xFFFFFF);
+    mask = *(u32 *)(((length >> 22) & 0x3C) + 0x1F8001C8);
+    shift = *(u8 *)0x1F800074;
+    *(u32 *)0x1F8001FC = count;
+    *(u32 *)0x1F800158 = mask & 0xFFFF0000;
+    *(u32 *)0x1F80015C = mask << 16;
+    scale = (length >> 28) + shift;
+    fadeShift = shift + 9;
+    x = *(s16 *)0x1F800140 << shift;
+    y = *(s16 *)0x1F800142 << shift;
+    z = *(s16 *)0x1F800144 << shift;
+    mask = 0xFFFFFF;
+    length = 0x9000000;
+    last = (Packet_80026B04 *)1;
+    while (count != 0) {
+        flags = face[-1];
+        count--;
+        if ((flags << 3 < 0) && last == 0) {
+            face += 4;
+            uv += 2;
+            continue;
+        }
+        depth1 = face[0];
+        scratch->corner[0].x = ((s8)depth1 << scale) + x;
+        scratch->corner[0].y = y - ((u8)(depth1 >> 8) << scale);
+        scratch->corner[0].z = ((s8)(depth1 >> 16) << scale) + z;
+        scratch->corner[1].x = ((s8)(depth1 >> 24) << scale) + x;
+        depth1 = face[1];
+        scratch->corner[1].y = y - ((u8)depth1 << scale);
+        scratch->corner[1].z = ((s8)(depth1 >> 8) << scale) + z;
+        scratch->corner[2].x = ((s8)(depth1 >> 16) << scale) + x;
+        scratch->corner[2].y = y - ((u8)(depth1 >> 24) << scale);
+        depth1 = face[2];
+        scratch->corner[2].z = ((s8)depth1 << scale) + z;
+        gte_ldv3c(&scratch->corner[0]);
+        gte_rtpt();
+        scratch->corner[3].x = ((s8)(depth1 >> 8) << scale) + x;
+        scratch->corner[3].y = y - ((u8)(depth1 >> 16) << scale);
+        scratch->corner[3].z = ((s8)(depth1 >> 24) << scale) + z;
+        gte_nclip();
+        *(s32 *)0x1F80014C = flags;
+        gte_stopz(&opz);
+        if (opz <= 0) {
+            if (!(flags << 1 < 0)) {
+                goto skip;
+            }
+            opz = -opz;
+        }
+        packet = *(Packet_80026B04 **)0x1F800070;
+        gte_stsxy3_ft3(packet);
+        gte_stsxy3c(&scratch->xy[0]);
+        gte_ldv0(&scratch->corner[3]);
+        gte_rtps();
+        scratch->color = (flags & 0x2FFFFFF) | 0x2C000000;
+        gte_stsxy(&packet->xy3);
+        gte_stsxy(&scratch->xy[3]);
+        gte_stsz4(&depth0, &depth1, &depth2, &depth3);
+        if (!ON_SCREEN(SCREEN[0]) && !ON_SCREEN(SCREEN[1]) && !ON_SCREEN(SCREEN[2]) && !ON_SCREEN(SCREEN[3])
+            && !MID_ON_SCREEN(SCREEN[0], SCREEN[3]) && !MID_ON_SCREEN(SCREEN[1], SCREEN[2])) {
+            goto skip;
+        }
+        if (depth0 < depth1) {
+            near2 = depth0;
+            far2 = depth1;
+        } else {
+            near2 = depth1;
+            far2 = depth0;
+        }
+        if (depth2 < depth3) {
+            near = depth2;
+            far = depth3;
+        } else {
+            near = depth3;
+            far = depth2;
+        }
+        if (near2 < near) {
+            near = near2;
+        }
+        if (far < far2) {
+            far = far2;
+        }
+        if (flags < 0) {
+            if (!(flags << 4 < 0)) {
+                depth0 = far;
+            }
+        } else {
+            if (far < 0xC1) {
+                goto skip;
+            }
+            if (flags << 4 < 0) {
+                depth0 = far - 0x10;
+            } else {
+                depth0 = (far + ((depth0 + depth1 + depth2 + depth3) >> 2)) >> 1;
+            }
+        }
+        if (!(flags << 3 < 0)) {
+            gte_ldrgb(&scratch->color);
+            gte_dpcs();
+            scratch->fade = *(u8 *)(((depth0 >> fadeShift) & 0x1F) + 0x1F800100) << 16;
+            gte_strgb(&scratch->color);
+        }
+        if (flags < 0 && (flags << 4 < 0)) {
+            depth0 = 0x3E80;
+        }
+        depth2 = uv[0];
+        depth3 = uv[1];
+        if (!(flags << 2 < 0) || near < 0x181) {
+            if (opz <= 0x200) {
+                goto whole;
+            }
+            if (opz <= 0x800) {
+                bendX = (scratch->xy[0].x + scratch->xy[3].x - scratch->xy[1].x - scratch->xy[2].x) >> 1;
+                bendY = (scratch->xy[0].y + scratch->xy[3].y - scratch->xy[1].y - scratch->xy[2].y) >> 1;
+                if ((u32)(bendX + 3) < 7 && (u32)(bendY + 3) < 7) {
+                    goto whole;
+                }
+            }
+            if (flags << 3 < 0) {
+                scratch->order = (u32 *)last;
+            } else {
+                scratch->order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            }
+            scratch->uv[0] = depth2;
+            scratch->uv[1] = depth3;
+            packet = (Packet_80026B04 *)func_8002466C();
+            if (!(flags << 3 < 0)) {
+                last = packet;
+            }
+            goto next;
+        }
+    whole:
+        packet->uv1 = ((u16 *)&depth2)[1] | scratch->page;
+        packet->uv2 = depth3 & 0xFFFF;
+        packet->uv3 = (u32)depth3 >> 16;
+        if (flags << 3 < 0) {
+            packet->tag = length | last->tag;
+            last->tag = ((u32)packet & mask) | length;
+        } else {
+            order = *(u32 **)0x1F80003C + (depth0 >> 3);
+            packet->tag = length | *order;
+            *order = (u32)packet & mask;
+        }
+        packet->uv0 = *(u16 *)&depth2 | scratch->clut | scratch->fade;
+        if (!(flags << 3 < 0)) {
+            last = packet;
+        }
+        packet->color = scratch->color;
+        *(Packet_80026B04 **)0x1F800070 += 1;
+        goto next;
+    skip:
+        if (!(flags << 3 < 0)) {
+            last = 0;
+        }
+    next:
+        face += 4;
+        uv += 2;
+    }
+}
+#undef SCREEN
+#undef ON_SCREEN
+#undef MID_ON_SCREEN
+

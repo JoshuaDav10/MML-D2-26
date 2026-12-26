@@ -1,7 +1,59 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80033F04", func_80033F04);
+/* Deflect a velocity against a surface normal, unless it already points away enough. */
+void *func_80033F04(void *out, void *vel, void *normal, s32 angle, s32 limit) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_80033F04;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_80033F04;
+    typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_80033F04;
+    void OuterProduct12();
+    void ApplyMatrix();
+    void VectorNormalS();
+    typedef struct { s16 v; } H_80033F04;
+    typedef struct { s32 v; } W_80033F04;
+    extern H_80033F04 D_8009857C, D_8009857E, D_80098580, D_80098582, D_80098584, D_80098586, D_80098588, D_8009858A, D_8009858C, D_800985FC, D_800985FE;
+    extern H_80033F04 D_80098600, D_80098604, D_80098606, D_80098608;
+    extern W_80033F04 D_8009860C, D_80098610, D_80098614, D_8009861C, D_80098620, D_80098624, D_8009863C, D_80098640, D_80098644, D_8009864C, D_80098650, D_80098654;
+    SVec_80033F04 *v = vel;
+    SVec_80033F04 *n = normal;
+    s32 dot;
+
+    if ((v->vx * n->vx + v->vy * n->vy + v->vz * n->vz) * 16 >= limit) {
+        *(SVec_80033F04 *)out = *v;
+    } else {
+        D_80098580.v = n->vx;
+        D_80098586.v = n->vy;
+        D_8009858C.v = n->vz;
+        D_8009860C.v = v->vx;
+        D_80098610.v = v->vy;
+        D_80098614.v = v->vz;
+        /* Kept on one line: a line record between a load and its store hides the pause between them
+           from the assembler step (tools/gprel.py). */
+        D_8009861C.v = n->vx; D_80098620.v = n->vy; D_80098624.v = n->vz; OuterProduct12((Vec_80033F04 *)&D_8009860C, (Vec_80033F04 *)&D_8009861C, (Vec_80033F04 *)&D_8009863C);
+        OuterProduct12((Vec_80033F04 *)&D_8009861C, (Vec_80033F04 *)&D_8009863C, (Vec_80033F04 *)&D_8009864C);
+        D_800985FC.v = angle;
+        D_80098604.v = -angle;
+        D_800985FE.v = D_80098606.v = 0;
+        D_80098600.v = D_80098608.v = (u32)limit >> 16;
+        D_8009857E.v = D_8009863C.v;
+        D_80098584.v = D_80098640.v;
+        D_8009858A.v = D_80098644.v;
+        D_8009857C.v = D_8009864C.v;
+        D_80098582.v = D_80098650.v;
+        D_80098588.v = D_80098654.v;
+        ApplyMatrix(&D_8009857C, &D_800985FC, (Vec_80033F04 *)&D_8009860C);
+        dot = v->vx * D_8009860C.v + v->vy * D_80098610.v + v->vz * D_80098614.v;
+        ApplyMatrix(&D_8009857C, &D_80098604, (Vec_80033F04 *)&D_8009861C);
+        if (v->vx * D_8009861C.v + v->vy * D_80098620.v + v->vz * D_80098624.v >= dot) {
+            VectorNormalS(&D_8009861C, &D_800985FC);
+        } else {
+            VectorNormalS(&D_8009860C, &D_800985FC);
+        }
+        *(SVec_80033F04 *)out = *(SVec_80033F04 *)&D_800985FC;
+    }
+    return out;
+}
+
 /* Queue a light or effect record and hand its position to the flagged objects. */
 s32 func_800341BC(void *pos, u32 kind, s32 bits, s32 mode, s32 type, void *owner, s32 extra, s32 color, s32 mark) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800341BC;
@@ -131,6 +183,335 @@ void func_8003450C(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80033F04", func_800346AC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80033F04", func_80034EB8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80033F04", func_8003545C);
+/* Sweep two queued collision spheres along their paths in eighths and mark both owners when they touch. */
+void func_800346AC(s32 *first, s32 *second) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_800346AC;
+    typedef struct { SVec_800346AC pos; s32 attr; } Rec_800346AC;
+    typedef struct { s32 hits; s32 bits; s16 x, y, z, moving; } Owner_800346AC;
+    extern Rec_800346AC D_800A2F48[];
+    extern s32 D_800A32E0[];
+    SVec_800346AC a;
+    SVec_800346AC aEnd;
+    SVec_800346AC b;
+    SVec_800346AC bEnd;
+    s32 aStep;
+    s32 bStep;
+    u32 aPaired;
+    u32 bPaired;
+    s32 aRadius;
+    s32 bRadius;
+    s32 i;
+    s32 j;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 radius;
+    s32 attr;
+    s32 extra;
+    s32 firstGroups;
+    s32 secondGroups;
+    s32 hits;
+    Owner_800346AC *owner;
+
+    a = D_800A2F48[*first].pos;
+    b = D_800A2F48[*second].pos;
+    aRadius = a.pad & 0x1FF;
+    bRadius = b.pad & 0x1FF;
+    /* i and hits first hold the reach of the two spheres and twice that reach. */
+    i = (bRadius + aRadius) * 4;
+    hits = (u16)i * 2;
+    aRadius <<= 2;
+    bRadius <<= 2;
+    aPaired = (u32)(a.pad & 0x600) >> 9;
+    a.pad = aRadius;
+    bPaired = (u32)(b.pad & 0x600) >> 9;
+    b.pad = bRadius;
+    if ((u32)(a.vx - b.vx + i) > (u32)hits || (u32)(a.vy - b.vy + i) > (u32)hits
+        || (u32)(a.vz - b.vz + i) > (u32)hits) {
+        do { /* no effect at run time: raises the use counts that pick the registers */
+            if (aPaired != 0) {
+                (*first)++;
+            }
+        } while (0);
+        if (bPaired != 0) {
+            (*second)++;
+        }
+        return;
+    }
+    bStep = 9;
+    aStep = 9;
+    if (aPaired != 0) {
+        aEnd.vx = D_800A2F48[*first + 1].pos.vx;
+        aEnd.vy = D_800A2F48[*first + 1].pos.vy;
+        aEnd.vz = D_800A2F48[*first + 1].pos.vz;
+        aEnd.pad = (D_800A2F48[*first + 1].pos.pad & 0x1FF) * 4;
+        aStep = 8 >> aPaired;
+        (*first)++;
+    }
+    if (bPaired != 0) {
+        bEnd.vx = D_800A2F48[*second + 1].pos.vx;
+        bEnd.vy = D_800A2F48[*second + 1].pos.vy;
+        bEnd.vz = D_800A2F48[*second + 1].pos.vz;
+        bEnd.pad = (D_800A2F48[*second + 1].pos.pad & 0x1FF) * 4;
+        bStep = 8 >> bPaired;
+        (*second)++;
+    }
+    for (i = 0; i < 9; i += aStep) {
+        for (j = 0; j < 9; j += bStep) {
+            dx = ((a.vx * (8 - i) + aEnd.vx * i) - (b.vx * (8 - j) + bEnd.vx * j)) / 8;
+            dy = ((a.vy * (8 - i) + aEnd.vy * i) - (b.vy * (8 - j) + bEnd.vy * j)) / 8;
+            dz = ((a.vz * (8 - i) + aEnd.vz * i) - (b.vz * (8 - j) + bEnd.vz * j)) / 8;
+            radius = (a.pad * (8 - i) + aEnd.pad * i + b.pad * (8 - j) + bEnd.pad * j) / 8;
+            if (dx * dx + dy * dy + dz * dz <= radius * radius) {
+                attr = D_800A2F48[*first].attr;
+                extra = D_800A32E0[*second];
+                firstGroups = D_800A32E0[*first];
+                owner = (Owner_800346AC *)(attr & 0x7FFFFF);
+                hits = owner->hits;
+                hits |= extra & 0xFF000000;
+                if ((s32)((firstGroups & 0xFF0000) << ((*(u16 *)&D_800A2F48[*second].pos.pad >> 13) + 8)) >= 0) {
+                    hits += extra & 0xFFFF;
+                }
+                owner->hits = hits;
+                if (attr & 0x800000) {
+                    dx = b.vx - bEnd.vx;
+                    dy = b.vy - bEnd.vy;
+                    dz = b.vz - bEnd.vz;
+                    do { /* no effect at run time, as above */
+                    if (bPaired == 0) {
+                        owner->x = (b.vx * (8 - j) + bEnd.vx * j) / 8;
+                        owner->y = (b.vy * (8 - j) + bEnd.vy * j) / 8;
+                        owner->z = (b.vz * (8 - j) + bEnd.vz * j) / 8;
+                        owner->moving = 1;
+                    } else {
+                        owner->x = dx;
+                        owner->y = dy;
+                        owner->z = dz;
+                        owner->moving = 0;
+                    }
+                    } while (0);
+                }
+                attr = D_800A2F48[*second].attr;
+                extra = D_800A32E0[*first];
+                secondGroups = D_800A32E0[*second];
+                owner = (Owner_800346AC *)(attr & 0x7FFFFF);
+                hits = owner->hits;
+                hits |= extra & 0xFF000000;
+                if ((s32)((secondGroups & 0xFF0000) << ((*(u16 *)&D_800A2F48[*first].pos.pad >> 13) + 8)) >= 0) {
+                    hits += extra & 0xFFFF;
+                }
+                owner->hits = hits;
+                if (attr & 0x800000) {
+                    dx = a.vx - aEnd.vx;
+                    dy = a.vy - aEnd.vy;
+                    dz = a.vz - aEnd.vz;
+                    if (aPaired == 0) {
+                        owner->x = (a.vx * (8 - j) + aEnd.vx * j) / 8;
+                        owner->y = (a.vy * (8 - j) + aEnd.vy * j) / 8;
+                        owner->z = (a.vz * (8 - j) + aEnd.vz * j) / 8;
+                        owner->moving = 1;
+                    } else {
+                        owner->x = dx;
+                        owner->y = dy;
+                        owner->z = dz;
+                        owner->moving = 0;
+                    }
+                }
+                return;
+            }
+        }
+    }
+}
+
+/* The PS1 geometry unit, written as the SDK's inline macros do. */
+#ifndef gte_SetRotMatrix
+#define gte_SetRotMatrix(m)                                                    \
+    __asm__ volatile("lw $12, 0(%0)\n"                                         \
+                     "lw $13, 4(%0)\n"                                         \
+                     "ctc2 $12, $0\n"                                          \
+                     "ctc2 $13, $1\n"                                          \
+                     "lw $12, 8(%0)\n"                                         \
+                     "lw $13, 12(%0)\n"                                        \
+                     "lw $14, 16(%0)\n"                                        \
+                     "ctc2 $12, $2\n"                                          \
+                     "ctc2 $13, $3\n"                                          \
+                     "ctc2 $14, $4"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_SetTransMatrix
+#define gte_SetTransMatrix(m)                                                  \
+    __asm__ volatile("lw $12, 20(%0)\n"                                        \
+                     "lw $13, 24(%0)\n"                                        \
+                     "ctc2 $12, $5\n"                                          \
+                     "lw $14, 28(%0)\n"                                        \
+                     "ctc2 $13, $6\n"                                          \
+                     "ctc2 $14, $7"                                            \
+                     : : "r"(m) : "$12", "$13", "$14")
+#endif
+#ifndef gte_ldv0
+#define gte_ldv0(v) __asm__ volatile("lwc2 $0, 0(%0)\nlwc2 $1, 4(%0)" : : "r"(v))
+#endif
+#ifndef gte_rtps
+#define gte_rtps() __asm__ volatile("nop\nnop\n.word 0x4A180001")
+#endif
+#ifndef gte_stsxy
+#define gte_stsxy(p) __asm__ volatile("swc2 $14, 0(%0)" : : "r"(p) : "memory")
+#endif
+#ifndef gte_stszotz
+#define gte_stszotz(p)                                                         \
+    __asm__ volatile("mfc2 $12, $19\nnop\nsra $12, $12, 2\nsw $12, 0(%0)"      \
+                     : : "r"(p) : "$12", "memory")
+#endif
+
+#define ABS_80034EB8(x) ((x) < 0 ? -(x) : (x))
+/* Finds, among the queued targets in front of the player, the one nearest the middle of the screen for each of the two weapons, and fires. */
+void func_80034EB8(void) {
+    typedef struct { s16 x, y, z, flags; } SVec_80034EB8;
+    typedef struct { SVec_80034EB8 pos; u32 attr; } Rec_80034EB8;
+    typedef struct { s16 far, left, right, top, bottom, pad; } Window_80034EB8;
+    typedef struct { u8 pad0[0x7C]; Window_80034EB8 windows[1]; } Tables_80034EB8;
+    typedef struct {
+        u8 active; u8 pad1[0x13];
+        SVec_80034EB8 pos; u8 pad1C[0x154];
+        s8 weapon; u8 pad171[3];
+        u8 buttons; u8 pad175[0x3C3];
+        s8 level; u8 pad539[0xBB];
+    } Player_80034EB8;
+    extern Player_80034EB8 Player_work[];
+    extern Rec_80034EB8 D_800A2F48[];
+    extern Tables_80034EB8 D_800898D0; /* the window table has no name of its own */
+    extern u32 D_800988E0;
+    extern u8 D_80097D02, D_80097D03;
+    void func_80035508();
+    void func_80035724();
+    s32 unused[8];
+    SVec_80034EB8 screen;
+    SVec_80034EB8 nearTarget; /* stored but never read */
+    SVec_80034EB8 target; /* stored but never read */
+    SVec_80034EB8 point;
+    s32 reach;
+    s32 depth;
+    u32 count;
+    s32 level;
+    u32 i;
+    u32 n;
+    s32 nearX;
+    s32 bestX;
+    s32 near;
+    s32 best;
+    u8 groups;
+
+    func_80035508();
+    count = D_800988E0;
+    if (Player_work[0].weapon == 8) {
+        level = Player_work[0].level;
+    } else {
+        level = 0;
+    }
+    for (i = 0; i < 1; i++) {
+        if (!(Player_work[i].active & 1)) {
+            continue;
+        }
+        bestX = 0x7FFFFFFF;
+        nearX = 0x7FFFFFFF;
+        best = -1;
+        near = -1;
+        gte_SetRotMatrix(0x1F800008);
+        gte_SetTransMatrix(0x1F800008);
+        if (i != 0) {
+            groups = D_80097D03;
+        } else {
+            groups = D_80097D02;
+        }
+        gte_ldv0(&Player_work[i].pos);
+        gte_rtps();
+        gte_stszotz(&reach);
+        reach += 0x32;
+        for (n = 0; n < count; n++) {
+            if (!((groups << (*(u16 *)&D_800A2F48[n].pos.flags >> 13)) & 0x80)) {
+                continue;
+            }
+            if (D_800A2F48[n].pos.flags & 0x600) {
+                point.x = (D_800A2F48[n].pos.x + D_800A2F48[n + 1].pos.x) >> 1;
+                point.y = (D_800A2F48[n].pos.y + D_800A2F48[n + 1].pos.y) >> 1;
+                point.z = (D_800A2F48[n].pos.z + D_800A2F48[n + 1].pos.z) >> 1;
+                n++;
+            } else {
+                point = D_800A2F48[n].pos;
+            }
+            if (*(s32 *)((D_800A2F48[n].attr & 0x7FFFFF) + 4) & 0x80) {
+                continue;
+            }
+            gte_ldv0(&point);
+            gte_rtps();
+            gte_stszotz(&depth);
+            gte_stsxy(&screen);
+            if (depth <= reach) {
+                continue;
+            }
+            if (depth < 0x500 && screen.x > 0x82 && screen.x < 0xBE && screen.y > 0 && screen.y < 0xF0
+                && ABS_80034EB8(0xA0 - nearX) > ABS_80034EB8(0xA0 - screen.x)) {
+                near = n;
+                nearX = screen.x;
+                nearTarget = point;
+            }
+            if (depth > reach && depth < D_800898D0.windows[level].far
+                && screen.x > D_800898D0.windows[level].left && screen.x < D_800898D0.windows[level].right
+                && screen.y > D_800898D0.windows[level].top && screen.y < D_800898D0.windows[level].bottom
+                && ABS_80034EB8(0xA0 - bestX) > ABS_80034EB8(0xA0 - screen.x)) {
+                best = n;
+                bestX = screen.x;
+                target = point;
+            }
+        }
+        if (near >= 0) {
+            if (Player_work[i].buttons & 0x20) {
+                func_80035724(&point, 1, &Player_work[i], near, 0);
+            }
+        } else {
+            if (Player_work[i].buttons & 0x20) {
+                func_80035724(&point, 0, &Player_work[i], -1, 0);
+            }
+        }
+        if (best >= 0) {
+            if (Player_work[i].buttons & 0x10) {
+                func_80035724(&point, 1, &Player_work[i], best, 1);
+            }
+        } else {
+            if (Player_work[i].buttons & 0x10) {
+                func_80035724(&point, 0, &Player_work[i], -1, 1);
+            }
+        }
+    }
+}
+#undef ABS_80034EB8
+
+typedef struct {
+    s32 unk0;
+    u32 slots;
+} SlotOwner_8003545C;
+
+/* Claims a free slot bit for an owner and remembers the object in that slot. Returns the slot, or -1. */
+s32 func_8003545C(void *object, SlotOwner_8003545C *owner) {
+    extern u32 D_80098798;
+    extern void *D_800BE478[];
+    u32 bit;
+    s32 i;
+    s32 slot;
+
+    if (D_80098798 >= 0xFFFFFF00) {
+        return -1;
+    }
+    for (i = 0, bit = 0x80000000; i < 0x18; i++, bit >>= 1) {
+        if (!(D_80098798 & bit)) {
+            slot = i;
+            D_80098798 |= bit;
+            owner->slots |= bit;
+            D_800BE478[slot] = object;
+            return slot;
+        }
+    }
+    slot = -1;
+    return slot;
+}
+

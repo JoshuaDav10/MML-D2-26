@@ -110,8 +110,165 @@ void func_800179FC(void)
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8001786C", func_80017B24);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8001786C", func_80017C30);
+/* Sets the fade tile's brightness and links it and its draw mode into the ordering table. */
+void func_80017B24(void)
+{
+    typedef struct { u32 addr : 24; u32 len : 8; } Tag_80017B24;
+    typedef struct { u32 tag; u8 r0, g0, b0, code; u8 pad[8]; } Tile_80017B24;
+    typedef struct { u32 tag; u32 code[2]; } Mode_80017B24;
+    extern s16 D_80098A70;
+    extern s16 D_80098A76;
+    extern Tile_80017B24 D_80098A28[];
+    extern Mode_80017B24 D_80098A10[];
+    extern u8 *D_80098934;
+
+#define BUF_80017B24 (*(u8 *)0x1F800000)
+#define ADD_80017B24(ot, p) \
+    (((Tag_80017B24 *)(p))->addr = ((Tag_80017B24 *)(ot))->addr, ((Tag_80017B24 *)(ot))->addr = (u32)(p))
+    if (D_80098A70 != 0) {
+        { Tile_80017B24 *tile = &D_80098A28[BUF_80017B24]; tile->r0 = D_80098A76; }
+        { Tile_80017B24 *tile = &D_80098A28[BUF_80017B24]; tile->g0 = D_80098A76; }
+        { Tile_80017B24 *tile = &D_80098A28[BUF_80017B24]; tile->b0 = D_80098A76; }
+        ADD_80017B24(D_80098934 + 0x74, &D_80098A28[BUF_80017B24]);
+        ADD_80017B24(D_80098934 + 0x74, &D_80098A10[BUF_80017B24]);
+    }
+#undef BUF_80017B24
+#undef ADD_80017B24
+}
+
+#define FADE (*(Fade_80017C30 *)&D_80098A68)
+/* Starts a screen fade or screen effect by number: sets the fade state, prepares the cover tiles and starts the task. */
+void func_80017C30(s32 kind) {
+    typedef struct {
+        u32 tag;
+        u8 r, g, b, code;
+        s16 x, y, w, h;
+    } Tile_80017C30;
+    typedef struct {
+        u32 tag;
+        u32 code[2];
+    } Mode_80017C30;
+    typedef struct {
+        s8 routine, step, phase, count;
+        s32 timer;
+        s16 hold;
+        s16 kind, speed, level;
+    } Fade_80017C30;
+    extern u16 D_80097A44[];
+    extern u16 D_80097A48[];
+    extern Mode_80017C30 D_80098A10[];
+    extern Tile_80017C30 D_80098A28[];
+    extern s8 D_80098A68;
+    extern u16 GetTPage();
+    extern void SetDrawMode();
+    extern void func_80012E10();
+    extern void func_80017E94(void);
+    Tile_80017C30 *tiles;
+    Tile_80017C30 *tile;
+    u32 i;
+
+    if (FADE.kind != 0) {
+        return;
+    }
+    switch (kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        FADE.routine = 0;
+        FADE.kind = D_80097A44[kind >> 3];
+        FADE.speed = D_80097A48[kind & 3];
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 13:
+    case 14:
+    case 15:
+        FADE.routine = 1;
+        FADE.kind = D_80097A44[kind >> 3];
+        FADE.speed = D_80097A48[kind & 3];
+        break;
+    case 16:
+    case 17:
+    case 18:
+        FADE.routine = 2;
+        FADE.count = kind - 0x10;
+        FADE.step = 0;
+        FADE.phase = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    case 19:
+        FADE.routine = 2;
+        FADE.step = 1;
+        FADE.phase = 0;
+        FADE.count = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    case 20:
+        FADE.routine = 2;
+        FADE.step = 2;
+        FADE.phase = 0;
+        FADE.count = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    case 21:
+        FADE.routine = 2;
+        FADE.step = 3;
+        FADE.phase = 0;
+        FADE.count = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    case 22:
+        FADE.routine = 2;
+        FADE.step = 4;
+        FADE.phase = 0;
+        FADE.count = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    case 23:
+        FADE.routine = 2;
+        FADE.step = 5;
+        FADE.phase = 0;
+        FADE.count = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    case 4:
+    case 12:
+    default:
+        FADE.routine = 2;
+        FADE.step = 0;
+        FADE.phase = 0;
+        FADE.count = 0;
+        FADE.timer = 0;
+        FADE.kind = -1;
+        break;
+    }
+    tiles = D_80098A28;
+    for (i = 0; i < 2; i++) {
+        tile = &tiles[i];
+        ((u8 *)tile)[3] = 3;
+        tile->code = 0x62;
+        tile->x = 0;
+        tile->y = 0;
+        tile->w = 0x140;
+        tile->h = 0xF0;
+        SetDrawMode(&D_80098A10[i], 0, 0, GetTPage(2, 2 - (FADE.routine & 1), 0, 0), 0);
+    }
+    func_80012E10(2, func_80017E94);
+}
+#undef FADE
+
 extern s32 (*D_80082140[])();
 extern s8 D_80098A68;
 
@@ -787,7 +944,61 @@ void func_80019210(void)
 }
 #undef ADD_80019210
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8001786C", func_800194C4);
+#define ADD_800194C4(ot, p) \
+    (((Tag_800194C4 *)(p))->addr = ((Tag_800194C4 *)(ot))->addr, ((Tag_800194C4 *)(ot))->addr = (u32)(p))
+/* Fades the screen with a full-screen tile for 64 frames, then advances the sequence. */
+void func_800194C4(void)
+{
+    typedef struct { u32 addr : 24; u32 len : 8; } Tag_800194C4;
+    typedef struct { u32 tag; u32 color; u32 xy; u32 wh; } Tile_800194C4;
+    typedef struct { u32 tag; u32 code[2]; } Mode_800194C4;
+    typedef struct { s8 count; } Step_800194C4;
+    extern Tile_800194C4 D_80098178[];
+    extern Mode_800194C4 D_80098160[];
+    extern void SetDrawMode();
+    extern s32 D_80098810;
+    extern s8 D_80098A68;
+    extern u8 D_80098A6A;
+    extern s8 D_80098A6B;
+    extern Step_800194C4 D_80098A6C;
+    extern s16 D_80098A70;
+    extern u16 D_80098A76;
+    extern u8 *D_80098934;
+        s32 i;
+    Tile_800194C4 *tile;
+
+    switch (D_80098A6B) {
+    case 0:
+        for (i = 0; i < 2; i++) {
+            tile = &D_80098178[i];
+            tile->tag = 0x3000000;
+            tile->color = 0x62080808;
+            tile->xy = 0;
+            tile->wh = 0xF00140;
+            SetDrawMode(&D_80098160[i], 1, 1, 0x140, 0);
+        }
+        D_80098A6C.count = 0x3F;
+        D_80098A6B++;
+        break;
+    case 1: {
+        s32 buf = *(u8 *)0x1F800000;
+
+        D_80098810 = 0;
+        ADD_800194C4(D_80098934 + 0x78, &D_80098178[buf]);
+        ADD_800194C4(D_80098934 + 0x78, &D_80098160[buf]);
+        if (--D_80098A6C.count == 0) {
+            D_80098A70 = 1;
+            D_80098A68 = 0;
+            D_80098A6B = 0;
+            D_80098A76 = 0xFF;
+            D_80098A6A++;
+        }
+        break;
+    }
+    }
+}
+#undef ADD_800194C4
+
 /* Sets the texture coordinates and pages of the two buffers of ten screen quads. */
 M2C_UNK func_800196A0()
 {

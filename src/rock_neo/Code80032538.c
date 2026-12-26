@@ -30,7 +30,100 @@ void func_80032538(u8 *actor, s16 arg1) {
     func_80033A28(actor);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80032538", func_800325D4);
+/* Builds the matrices of all fifteen parts of an object from the unpacked pose in
+   the scratchpad. A second pose can replace the first for the body and one or both
+   groups of three parts. */
+void func_800325D4(u8 *obj) {
+    typedef struct { s16 vx, vy, vz, pad; } SVec_800325D4;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_800325D4;
+    typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800325D4;
+    void func_800333A0();
+    void func_800333B4();
+    void func_8003340C();
+    void func_800331A0();
+    void RotMatrix();
+    void ApplyMatrix();
+    extern SVec_800325D4 *D_800DD600;
+    SVec_800325D4 *pose;
+    SVec_800325D4 *offsets;
+    SVec_800325D4 *body;
+    SVec_800325D4 *left;
+    SVec_800325D4 *right;
+    SVec_800325D4 rot;
+    Vec_800325D4 moved;
+
+    func_800333A0();
+    ((Matrix_800325D4 *)0x1F8000C0)->t[0] = *(s16 *)(obj + 0x14) << *(u8 *)0x1F800074;
+    ((Matrix_800325D4 *)0x1F8000C0)->t[1] = *(s16 *)(obj + 0x16) << *(u8 *)0x1F800074;
+    ((Matrix_800325D4 *)0x1F8000C0)->t[2] = *(s16 *)(obj + 0x18) << *(u8 *)0x1F800074;
+    rot.vx = 0;
+    rot.vy = *(u16 *)(obj + 0x56) - *(u16 *)(obj + 0x116);
+    rot.vz = 0;
+    RotMatrix(&rot, (Matrix_800325D4 *)0x1F8000C0);
+    *(Matrix_800325D4 *)(obj + 0x1A8) = *(Matrix_800325D4 *)0x1F8000C0;
+    pose = (SVec_800325D4 *)0x1F800120;
+    offsets = D_800DD600;
+    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
+    func_800331A0(obj, 0, &pose[1], &pose[0]);
+    func_800331A0(obj, 8, &pose[9], &offsets[8]);
+    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
+    func_800331A0(obj, 9, &pose[10], &offsets[9]);
+    func_800331A0(obj, 10, &pose[11], &offsets[10]);
+    func_800331A0(obj, 11, &pose[12], &offsets[11]);
+    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+    func_800331A0(obj, 12, &pose[13], &offsets[12]);
+    func_800331A0(obj, 13, &pose[14], &offsets[13]);
+    func_800331A0(obj, 14, &pose[15], &offsets[14]);
+    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+
+    switch (*(u16 *)(obj + 0x106)) {
+    case 0:
+    default:
+        body = (SVec_800325D4 *)0x1F800120;
+        left = (SVec_800325D4 *)0x1F800120;
+        right = (SVec_800325D4 *)0x1F800120;
+        break;
+    case 1:
+        body = (SVec_800325D4 *)0x1F8001A0;
+        left = (SVec_800325D4 *)0x1F8001A0;
+        right = (SVec_800325D4 *)0x1F800120;
+        break;
+    case 2:
+        body = (SVec_800325D4 *)0x1F8001A0;
+        left = (SVec_800325D4 *)0x1F800120;
+        right = (SVec_800325D4 *)0x1F8001A0;
+        break;
+    case 3:
+        body = (SVec_800325D4 *)0x1F8001A0;
+        left = (SVec_800325D4 *)0x1F8001A0;
+        right = (SVec_800325D4 *)0x1F8001A0;
+        break;
+    }
+    func_800331A0(obj, 0, &body[1], &pose[0]);
+    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
+    rot = body[2];
+    rot.vy += *(s16 *)(obj + 0xB4) * 5;
+    func_800331A0(obj, 1, &rot, &offsets[1]);
+    rot.vx = 0;
+    rot.vy = -0x96;
+    rot.vz = 0;
+    ApplyMatrix((Matrix_800325D4 *)0x1F8000C0, &rot, &moved);
+    *(s16 *)(obj + 0x420) = ((Matrix_800325D4 *)0x1F8000C0)->t[0] + moved.vx;
+    *(s16 *)(obj + 0x422) = ((Matrix_800325D4 *)0x1F8000C0)->t[1] + moved.vy;
+    *(s16 *)(obj + 0x424) = ((Matrix_800325D4 *)0x1F8000C0)->t[2] + moved.vz;
+    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
+    func_800331A0(obj, 2, &left[3], &offsets[2]);
+    func_800331A0(obj, 3, &left[4], &offsets[3]);
+    func_800331A0(obj, 4, &left[5], &offsets[4]);
+    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
+    func_800331A0(obj, 5, &right[6], &offsets[5]);
+    func_800331A0(obj, 6, &right[7], &offsets[6]);
+    func_800331A0(obj, 7, &right[8], &offsets[7]);
+    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+}
+
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80032538", func_800329D4);
 /* Place one part's matrix from a parent matrix in the scratchpad, an offset and a rotation. */
 void func_800331A0(u8 *obj, s32 index, void *rot, s16 *offset) {

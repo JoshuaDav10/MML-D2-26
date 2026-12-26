@@ -54,8 +54,150 @@ void func_80036C50(s32 id, s32 value) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80036B40", func_80036D40);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80036B40", func_800371A0);
+/* Fly a homing probe from the player to a listed target. Returns 1 and marks the target's record when it arrives. */
+s32 func_80036D40(void *arg0) {
+    typedef struct { s16 vx, vy, vz; } Pos_80036D40;
+    typedef struct { s16 vx, vy, vz, pad; } SVec_80036D40;
+    typedef struct { s32 vx, vy, vz, pad; } Vec_80036D40;
+    typedef struct { u8 pad0[4]; s32 bits; } Owner_80036D40;
+    typedef struct { Pos_80036D40 pos; u8 id; u8 state; Pos_80036D40 vel; u8 timer; s8 toggle; Owner_80036D40 *owner; } Probe_80036D40;
+    typedef struct { s8 flags; u8 kind; u8 pad2[4]; u8 option; u8 pad7[0xD]; SVec_80036D40 pos; u8 pad1c[0x3A]; s16 heading; u8 pad58[0x28]; u32 dist; } Actor_80036D40;
+    extern Actor_80036D40 Player_work;
+    extern s32 D_800A39F0, D_800A39F4, D_800A39F8;
+    extern s32 D_80097D18;
+    extern u32 D_80098560;
+    void *func_80036294(s32 id);
+    s32 func_8003081C();
+    void VectorNormalS();
+    void *func_80033F04();
+    s32 func_80049C54();
+    SVec_80036D40 dir;
+    SVec_80036D40 prev;
+    SVec_80036D40 there;
+    Vec_80036D40 delta;
+    Actor_80036D40 *target;
+    Actor_80036D40 *player;
+#define probe ((Probe_80036D40 *)arg0)
+
+    if (probe->id == 0) {
+        return 0;
+    }
+    target = func_80036294(probe->id);
+    if (target->flags == 0) {
+        goto release;
+    }
+    player = &Player_work;
+    if (target->dist > 0x2EFFFFF) {
+        goto reset;
+    }
+    switch (probe->state) {
+    case 0:
+    default:
+        dir.vx = dir.vy = dir.vz = 9;
+        prev.vx = D_800A39F0;
+        prev.vy = D_800A39F4;
+        prev.vz = D_800A39F8;
+        if (!(func_8003081C(&prev, &target->pos, &dir, Player_work.heading) & 2)) {
+            return 0;
+        }
+        if (!(target->option & 0x80) && target->kind < 0x60) {
+            return 0;
+        }
+        probe->state = 1;
+        probe->pos.vx = player->pos.vx;
+        probe->pos.vy = player->pos.vy - 100;
+        probe->pos.vz = player->pos.vz;
+        if (probe->toggle != 0) {
+            probe->vel.vx = target->pos.vx - probe->pos.vx;
+            probe->vel.vy = target->pos.vy - probe->pos.vy;
+            probe->vel.vz = target->pos.vz - probe->pos.vz;
+            probe->timer = 50;
+        } else {
+            probe->vel.vx = 0;
+            probe->vel.vy = -0x1000;
+            probe->vel.vz = 0;
+            probe->timer = 15;
+        }
+        break;
+    case 1:
+        there = target->pos;
+        delta.vx = there.vx - probe->pos.vx;
+        if ((u32)(delta.vx + 0x687E) > 0xD0FC) {
+            goto reset;
+        }
+        delta.vy = there.vy - probe->pos.vy;
+        if ((u32)(delta.vy + 0x687E) > 0xD0FC) {
+            goto reset;
+        }
+        delta.vz = there.vz - probe->pos.vz;
+        if ((u32)(delta.vz + 0x687E) > 0xD0FC) {
+            goto reset;
+        }
+        VectorNormalS(&delta, &prev);
+        func_80033F04(&dir, &prev, &probe->vel, 0x424, 0xF746EA4);
+        probe->vel.vx = dir.vx;
+        probe->vel.vy = dir.vy;
+        probe->vel.vz = dir.vz;
+        prev.vx = probe->pos.vx;
+        prev.vy = probe->pos.vy;
+        prev.vz = probe->pos.vz;
+        dir.vx = dir.vx * 25 >> 10;
+        dir.vy = dir.vy * 25 >> 10;
+        dir.vz = dir.vz * 25 >> 10;
+        probe->pos.vx = prev.vx + dir.vx;
+        probe->pos.vy = prev.vy + dir.vy;
+        probe->pos.vz = prev.vz + dir.vz;
+        if (func_80049C54(probe, probe, &D_80097D18, 0xFFFF)) {
+            goto reset;
+        }
+        prev.vx += dir.vx >> 1;
+        prev.vy += dir.vy >> 1;
+        prev.vz += dir.vz >> 1;
+        if (func_80049C54(&prev, &prev, &D_80097D18, 0xFFFF)) {
+            goto reset;
+        }
+        if (--probe->timer == 0) {
+        reset:
+            probe->state = 0;
+        release:
+            probe->id = 0;
+            D_80098560--;
+            return 0;
+        }
+        if ((u16)(probe->pos.vx - there.vx + 100) < 200 && (u16)(probe->pos.vy - there.vy + 100) < 200
+            && (u16)(probe->pos.vz - there.vz + 100) < 200) {
+            probe->state = 0;
+            probe->id = 0;
+            D_80098560--;
+            probe->owner->bits |= 1;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+#undef probe
+}
+
+/* Load a room's light matrix and light settings into the work copies and the geometry unit. */
+void func_800371A0(u8 *matrix, u8 *settings) {
+    typedef struct { s16 m[16]; u8 r, g, b, mode; u16 fogNear; u16 pad26; } Light_800371A0;
+    extern u8 D_800BADB0[];
+    extern Light_800371A0 D_800BC7F8, D_8009A350, D_800C0DC0;
+    void func_800176DC();
+    void SetFarColor();
+    void SetFogNear();
+#define light ((Light_800371A0 *)settings)
+
+    func_800176DC(matrix, D_800BADB0, 8);
+    D_800BC7F8 = *light;
+    D_8009A350 = D_800BC7F8;
+    SetFarColor(light->r, light->g, light->b);
+    SetFogNear(light->fogNear, 0x180);
+    D_800C0DC0 = *light;
+    *(u8 *)0x1F800078 = light->mode;
+#undef light
+}
+
 /* Count the live shots of each weapon and test whether the current one may fire again. */
 s32 func_80037440(void) {
     typedef struct { s32 w[4]; } Counts_80037440;
@@ -93,7 +235,24 @@ s32 func_80037440(void) {
     return D_800899E0[level][weapon] > ((u8 *)&D_8009856C)[weapon];
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80036B40", func_80037534);
+/* Resets the sixteen weapon slots of an actor and loads each one's ammo count from its level table. */
+void func_80037534(u8 *actor) {
+    typedef struct { u8 owned; s8 level; u8 upgrades[3]; u8 pad5; u16 ammo; } Slot_80037534;
+    typedef struct { u16 unk0; u16 ammo; u16 unk4[2]; } Level_80037534;
+    extern u8 *D_80089EAC[];
+    Slot_80037534 *slot = (Slot_80037534 *)(actor + 0x4F4);
+    s32 i;
+
+    for (i = 0; i < 0x10; i++, slot++) {
+        slot->owned = 0;
+        slot->level = 0;
+        slot->upgrades[0] = 0;
+        slot->upgrades[1] = 0;
+        slot->upgrades[2] = 0;
+        slot->ammo = ((Level_80037534 *)D_80089EAC[i])[slot->level].ammo;
+    }
+}
+
 /* Refill the ammo of the player's equipped weapon from its level table. */
 void func_80037594(void) {
     typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;

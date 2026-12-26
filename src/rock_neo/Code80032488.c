@@ -14,4 +14,32 @@
  * the arm order (8 rows). Next lever is decomp-permuter seeded from shape (b), or the
  * reload/local-alloc qty-ordering question. Do NOT re-try the five shapes above.
  */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80032488", func_80032488);
+#include "stage_anim_step.h"
+
+void func_80033A28(StageAnimActor *actor);
+void func_8003346C(StageAnimActor *actor);
+
+/* Counts down the current animation step and moves to the next one. */
+void func_80032488(StageAnimActor *actor) {
+    StageAnimStep *step = actor->step;
+
+    if (--*((s8 *)actor + 0xA5) == 0) {
+        s8 next = step->next;
+
+        if (next < 0) {
+            if (next == -1) {
+                *((u8 *)actor + 0xA5) = step->time;
+            } else {
+                step = &actor->steps[next & 0x7F];
+                actor->step = step;
+                actor->current = *(s32 *)step;
+            }
+        } else {
+            actor->step++;
+            actor->current = *(s32 *)actor->step;
+        }
+    }
+    func_80033A28(actor);
+    func_8003346C(actor);
+}
+

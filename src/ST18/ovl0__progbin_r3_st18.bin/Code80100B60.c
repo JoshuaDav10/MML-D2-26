@@ -2,11 +2,48 @@
 
 /* Keep these stage routines in link order. */
 INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100B60);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100B74);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100BC0);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100C0C);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100C58);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100CA4);
+/* On the first step, starts animation 16 and advances. */
+void func_80100B74(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 16, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 17 and advances. */
+void func_80100BC0(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 17, 0);
+        actor[0xA]++;
+    }
+}
+
+void func_800322A8(void *, s32, s32);
+
+/* On the first step, starts animation 18 and advances. */
+void func_80100C0C(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 18, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 19 and advances. */
+void func_80100C58(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 19, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 20 and advances. */
+void func_80100CA4(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 20, 0);
+        actor[0xA]++;
+    }
+}
+
 /* Starts an animation and moves on to the next one when the partner reaches state 0x35. */
 void func_80100CF0(u8 *actor) {
     void func_800322A8();
@@ -39,10 +76,38 @@ void func_80100D70(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100DCC);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100E18);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100E64);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80100EB0);
+/* On the first step, starts animation 23 and advances. */
+void func_80100DCC(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 23, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 24 and advances. */
+void func_80100E18(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 24, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 25 and advances. */
+void func_80100E64(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 25, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 26 and advances. */
+void func_80100EB0(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 26, 0);
+        actor[0xA]++;
+    }
+}
+
 /* Runs a three step timed motion and updates the model every frame. */
 void func_80100EFC(u8 *actor) {
     void func_8002FEA4();
@@ -302,14 +367,70 @@ void func_80101644(actor)
     actor[8]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801016B8);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80101704);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80101750);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_8010179C);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801017E8);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80101834);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80101880);
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_801018CC);
+/* On the first step, starts animation 1 and advances. */
+void func_801016B8(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 1, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 2 and advances. */
+void func_80101704(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 2, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 3 and advances. */
+void func_80101750(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 3, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 4 and advances. */
+void func_8010179C(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 4, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 5 and advances. */
+void func_801017E8(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 5, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 6 and advances. */
+void func_80101834(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 6, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 7 and advances. */
+void func_80101880(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 7, 0);
+        actor[0xA]++;
+    }
+}
+
+/* On the first step, starts animation 8 and advances. */
+void func_801018CC(u8 *actor) {
+    if (actor[0xA] == 0) {
+        func_800322A8(actor, 8, 0);
+        actor[0xA]++;
+    }
+}
+
 /* Runs the current state handler, moves the actor unless frozen, then updates the face. */
 void func_80101918(u8 *actor) {
     extern void (*D_801027C8[])();
@@ -351,7 +472,11 @@ void func_801019CC(actor)
     actor[8]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST18/../../../asm/ST18/ovl0__progbin_r3_st18.bin/nonmatchings/Code80100B60", func_80101A38);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_80101A38(void) {
+}
+
 /* Fires an effect at the actor's position, then lets it rise ever more slowly. */
 void func_80101A40(u8 *actor) {
     void func_8010072C();

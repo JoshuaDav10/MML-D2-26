@@ -1,5 +1,120 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063BC8", func_80063BC8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80063BC8", func_80063C30);
+/* Queues a request (kept only in game state 3). */
+void func_80063BC8(s32 data, s32 flags, s32 first, s32 second)
+{
+    typedef struct { s8 active; s8 flags; s16 delay; s8 first; s8 second; s16 count; s32 data; } Req_80063BC8;
+    /* The first three fields are also globals of their own in the listing. */
+    extern s8 D_800987B0;
+    extern s8 D_800987B1;
+    extern s16 D_800987B2;
+    extern u8 Game_work[];
+    Req_80063BC8 *req = (Req_80063BC8 *)&D_800987B0;
+
+    if ((s8)Game_work[0] == 3) {
+        D_800987B0 = 1;
+        D_800987B1 = flags;
+        if (flags & 2) {
+            D_800987B2 = 2;
+        } else {
+            D_800987B2 = 0;
+        }
+        req->first = first;
+        req->second = second;
+        req->count = 0;
+        req->data = data;
+    }
+}
+
+/* Runs the player's scripted conversation: starts the text task, waits for it, then releases the player. */
+void func_80063C30(void) {
+    typedef struct {
+        s8 active;
+        u8 options;
+        s8 step;
+        s8 pad3;
+        u8 slot;
+        u8 message;
+    } Talk_80063C30;
+    typedef struct {
+        u8 flags;
+        u8 pad1[8];
+        u8 action;
+        u8 phase;
+        u8 padB[0x179];
+        s32 motion;
+        u8 pad188[0x2C1];
+        s8 busy;
+        u8 pad44A[3];
+        s8 turning;
+        u8 pad44E[0x1A6];
+    } Player_80063C30;
+    extern Talk_80063C30 D_800987B0;
+    extern Player_80063C30 Player_work;
+    extern s32 Moji_flag[];
+    extern s32 D_8008DD54[];
+    void MojiTaskExec2();
+    void MojiTaskKill();
+    Player_80063C30 *player = &Player_work;
+    Talk_80063C30 *talk = &D_800987B0;
+
+    if (talk->active != 0) {
+        switch (talk->step) {
+        case 0:
+            player->action = 0x10;
+            player->phase = 0;
+            player->motion = 0;
+            player->turning = 0;
+            talk->step++;
+            MojiTaskExec2(talk->slot, talk->message);
+            if (talk->options & 0x10) {
+                player->busy = 1;
+            }
+            break;
+        case 1:
+            if (talk->options & 1) {
+                player->flags &= 0xFD;
+            } else {
+                player->flags |= 2;
+            }
+            if (player->action == 0xB || player->action == 0xC) {
+                MojiTaskKill();
+            }
+            if (!(Moji_flag[0] & D_8008DD54[talk->slot])) {
+                if (!(talk->options & 4)) {
+                    player->flags |= 2;
+                }
+                if (!(talk->options & 8) && player->action == 0x10) {
+                    player->phase++;
+                }
+                if (talk->options & 0x10) {
+                    player->busy = 0;
+                }
+                talk->active = 0;
+            }
+            break;
+        case 2:
+            player->motion = 0;
+            player->turning = 0;
+            talk->step++;
+            MojiTaskExec2(talk->slot, talk->message);
+            break;
+        case 3:
+            if (talk->options & 1) {
+                player->flags &= 0xFD;
+            } else {
+                player->flags |= 2;
+            }
+            if (player->action == 0xB || player->action == 0xC) {
+                MojiTaskKill();
+            }
+            if (!(Moji_flag[0] & D_8008DD54[talk->slot])) {
+                talk->active = 0;
+                player->flags |= 2;
+            }
+            break;
+        }
+    }
+}
+

@@ -430,7 +430,84 @@ s32 func_8001A238(s32 key) {
     return -1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001A274);
+/* Works out the left and right volume of a sound from its pan and distance, or from where its source stands to the player. */
+void func_8001A274(void *arg0, u16 volume, s16 *arg2, s16 *arg3, s16 distance) {
+    typedef struct {
+        u8 kind;  /* 0: pan and distance are given, 1: a position in the world */
+        u8 x1[3];
+        s32 pan;  /* 0x4, or the source's x */
+        s32 away; /* 0x8, or the source's z */
+    } Source_8001A274;
+    s32 func_8001E83C(s16, s16, s16, s16);
+    s32 ccos(s32);
+    extern u8 *p_Player_work;
+    extern u8 D_800AD140[];
+#define source ((Source_8001A274 *)arg0)
+#define left ((u16 *)arg2)
+#define right ((u16 *)arg3)
+    u16 level = volume * 0x81;
+    s32 angle;
+    s32 gain;
+
+    switch (source->kind) {
+    case 0:
+        if (source->pan > 0) {
+            *left = level * (0x80 - (u16)source->pan) / 128;
+            *right = level;
+        } else {
+            *left = level;
+            *right = level * (u16)(source->pan + 0x80) / 128;
+        }
+        if (Game_work[0x58] != 0) {
+            if (*left > *right) {
+                *right = *left;
+            } else {
+                *left = *right;
+            }
+        }
+        *left = *left * (0x80 - source->away) / 128;
+        *right = *right * (0x80 - source->away) / 128;
+        break;
+    case 1:
+        if (distance == 0) {
+            *right = level;
+            *left = level;
+            return;
+        }
+        angle = (*(s16 *)(p_Player_work + 0x56)
+                 - func_8001E83C(*(s16 *)(p_Player_work + 0x14), *(s16 *)(p_Player_work + 0x18),
+                                 source->pan, source->away));
+        angle &= 0xFFF;
+        gain = (ccos(angle) << 7) >> 12;
+        if (gain < 0) {
+            gain = -gain;
+        }
+        if (angle < 0x800) {
+            *left = level;
+            *right = level * gain / 128;
+        } else {
+            *left = level * gain / 128;
+            *right = level;
+        }
+        if (Game_work[0x58] != 0) {
+            if (*left > *right) {
+                *right = *left;
+            } else {
+                *left = *right;
+            }
+        }
+        *left = *left * (0x1388 - distance) / 0x1388;
+        *right = *right * (0x1388 - distance) / 0x1388;
+        break;
+    }
+    *left = *left * *(s16 *)(D_800AD140 + 8) / 127;
+    *right = *right * *(s16 *)(D_800AD140 + 8) / 127;
+    *left = *left * *(s16 *)(D_800AD140 + 0x10) / 127;
+    *right = *right * *(s16 *)(D_800AD140 + 0x10) / 127;
+#undef source
+#undef left
+#undef right
+}
 
 extern s32 D_80082C70[];
 extern s32 D_80082CA0[];

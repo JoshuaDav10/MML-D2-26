@@ -42,8 +42,15 @@ void func_80113188(SinkEffect *fx) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801132AC);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801132B4);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801132AC(void) {
+}
+
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801132B4(void) {
+}
 
 void func_801132BC(u8 *work) {
     D_8011748C[work[0x8]](work);
@@ -75,7 +82,10 @@ void func_801132F8(u8 *actor) {
     actor[8]++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801133AC);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801133AC(void) {
+}
 
 void func_801133B4(u8 *work) {
     D_8011C7FC[work[0x8]](work);

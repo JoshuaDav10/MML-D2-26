@@ -1,7 +1,129 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80052674", func_80052674);
+#define actor ((Actor_80052674 *)arg0)
+#define base ((Actor_80052674 *)arg1)
+/* Finds the highest floor at or below an actor among another object's collision boxes and puts the test point on it. */
+s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
+    typedef struct {
+        s32 x;
+        s32 y;
+        s32 z;
+        s32 pad;
+    } Vec_80052674;
+    typedef struct {
+        s16 x;
+        s16 y;
+        s16 z;
+        s16 pad;
+    } Pos_80052674;
+    typedef struct {
+        s16 low;
+        s16 high;
+        u16 attr;
+        u16 pad6;
+    } Slab_80052674;
+    typedef struct {
+        s16 left;
+        s16 right;
+        s16 front;
+        s16 back;
+        Slab_80052674 *slabs;
+        s32 count;
+    } Cell_80052674;
+    typedef struct {
+        s16 left;
+        s16 right;
+        s16 front;
+        s16 back;
+        s16 low;
+        s16 high;
+    } Box_80052674;
+    typedef struct {
+        u8 pad0[0x14];
+        struct { s16 v[4]; } pos;
+        Vec_80052674 fine;
+        u8 pad2C[0x28];
+        Pos_80052674 angle;
+        u8 pad5C[0x2C];
+        Cell_80052674 **shape;
+    } Actor_80052674;
+    typedef struct { s32 v; } Word_80052674;
+    typedef struct { s32 x; s32 y; } Pair_80052674;
+    typedef struct { u8 b[8]; } Copy_80052674;
+    extern s32 (*D_8008AA24[])();
+    extern Pair_80052674 D_80098AC0;
+    extern Word_80052674 D_80098AC4;
+    extern Word_80052674 D_80098AC8;
+    void RotMatrix();
+    void RotMatrixYXZ();
+    void func_800301A8();
+    void func_80030150();
+    void func_8004A060();
+    Box_80052674 box;
+    s32 matrix[8];
+    Pos_80052674 turn;
+    Cell_80052674 *cell;
+    Slab_80052674 *slab;
+    s32 count;
+    s32 floor;
+    s32 *height;
+
+    floor = 0x7FFF;
+    if (flags == 0) {
+        D_80098AC0.x = actor->fine.x;
+        D_80098AC4.v = actor->fine.y;
+        D_80098AC8.v = actor->fine.z;
+        turn.x = -base->angle.x;
+        turn.y = -base->angle.y;
+        turn.z = -base->angle.z;
+        RotMatrix(&turn, matrix);
+        func_800301A8(matrix, &D_80098AC0, arg2);
+        func_80030150(&D_80098AC0, 0x1F8000C0);
+    } else {
+        *(Copy_80052674 *)0x1F8000C0 = *(Copy_80052674 *)&actor->pos;
+    }
+    func_80030150(arg2, 0x1F8000E0);
+    for (cell = *base->shape; cell->slabs != 0; cell++) {
+        /* The one-pass loop does nothing at run time; it only sets the register order. */
+        do {
+            box.left = *(u16 *)0x1F8000E0 + cell->left;
+            box.right = *(u16 *)0x1F8000E0 + cell->right;
+            box.front = *(u16 *)0x1F8000E4 + cell->front;
+            box.back = *(u16 *)0x1F8000E4 + cell->back;
+        } while (0);
+        slab = cell->slabs;
+        if (D_8008AA24[(slab->attr & 0xF0) >> 4](&box, slab->attr) != 0) {
+            count = cell->count;
+            do {
+                box.low = *(u16 *)0x1F8000E2 + slab->low;
+                box.high = *(u16 *)0x1F8000E2 + slab->high;
+                func_8004A060(&box, slab->attr);
+                if (box.low < floor && *(s16 *)0x1F8000C2 <= box.high) {
+                    floor = box.low;
+                }
+                slab++;
+                count--;
+            } while (count != 0);
+        }
+    }
+    if (floor == 0x7FFF || *(s16 *)0x1F8000C2 < floor - 0x20) {
+        return 0;
+    }
+    D_80098AC4.v = floor << 16;
+    height = &D_80098AC0.y;
+    if (flags == 0) {
+        turn.x = -turn.x;
+        turn.y = -turn.y;
+        turn.z = -turn.z;
+        RotMatrixYXZ(&turn, matrix);
+        func_800301A8(matrix, height - 1, arg2);
+    }
+    return 1;
+}
+#undef actor
+#undef base
+
 /* Moves an actor carried by another object and applies the corrected position on each hit axis. */
 s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
     typedef struct {
@@ -63,7 +185,250 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
     return hit;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80052674", func_80052B04);
+#define base ((Actor_80052B04 *)arg0)
+#define fine ((Vec_80052B04 *)arg2)
+#define PAD_80052B04(address) (*(u16 *)(address))
+#define PADS_80052B04(address) (*(s16 *)(address))
+#define ABS_80052B04(value) ((value) < 0 ? -(value) : (value))
+/* Pushes a moving point out of another object's collision boxes and reports which axes were corrected. */
+s32 func_80052B04(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32 flat) {
+    typedef struct {
+        s32 x;
+        s32 y;
+        s32 z;
+        s32 pad;
+    } Vec_80052B04;
+    typedef struct {
+        s16 x;
+        s16 y;
+        s16 z;
+        s16 pad;
+    } Pos_80052B04;
+    typedef struct {
+        s16 low;
+        s16 high;
+        u16 attr;
+        u16 flags;
+    } Slab_80052B04;
+    typedef struct {
+        s16 left;
+        s16 right;
+        s16 front;
+        s16 back;
+        Slab_80052B04 *slabs;
+        s32 count;
+    } Cell_80052B04;
+    typedef struct {
+        s16 left;
+        s16 right;
+        s16 front;
+        s16 back;
+        s16 low;
+        s16 high;
+    } Box_80052B04;
+    typedef struct {
+        u8 pad0[0x54];
+        Pos_80052B04 angle;
+        u8 pad5C[0x2C];
+        Cell_80052B04 **shape;
+    } Actor_80052B04;
+    extern s32 (*D_8008AA24[])();
+    void RotMatrix();
+    void RotMatrixYXZ();
+    void func_800301A8();
+    void func_80030150();
+    s32 func_8004BDC8();
+    s32 matrix[8];
+    Pos_80052B04 turn;
+    Pos_80052B04 start;
+    Box_80052B04 box;
+    Cell_80052B04 *cell;
+    Slab_80052B04 *slab;
+    s32 count;
+    s32 kind;
+    s32 tries;
+    s32 hit;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 edge;
+    s32 result;
+
+    tries = 0;
+    *(u8 *)0x1F8000FF = 0;
+    hit = 0;
+    if (flags == 0) {
+        turn.x = -base->angle.x;
+        turn.y = -base->angle.y;
+        turn.z = -base->angle.z;
+        RotMatrix(&turn, matrix);
+        func_800301A8(matrix, arg3, arg1);
+        func_800301A8(matrix, arg2, arg1);
+    }
+    func_80030150(arg1, 0x1F8000E0);
+    func_80030150(arg3, 0x1F8000C8);
+    func_80030150(arg2, 0x1F8000C0);
+    start = *(Pos_80052B04 *)0x1F8000C0;
+    PAD_80052B04(0x1F800100) = 0;
+    PAD_80052B04(0x1F800102) = 0;
+    PAD_80052B04(0x1F800104) = 0;
+    PAD_80052B04(0x1F800106) = 0;
+    PAD_80052B04(0x1F800108) = 0;
+    PAD_80052B04(0x1F80010A) = 0;
+    PAD_80052B04(0x1F80010C) = 0;
+    PAD_80052B04(0x1F80010E) = 0;
+    PAD_80052B04(0x1F800110) = 0;
+    PAD_80052B04(0x1F800112) = 0;
+    PAD_80052B04(0x1F800114) = 0;
+    PAD_80052B04(0x1F800116) = 0;
+again:
+    cell = *base->shape;
+    ((Pos_80052B04 *)0x1F8000D0)->x = ((Pos_80052B04 *)0x1F8000C0)->x - ((Pos_80052B04 *)0x1F8000C8)->x;
+    ((Pos_80052B04 *)0x1F8000D0)->y = ((Pos_80052B04 *)0x1F8000C0)->y - ((Pos_80052B04 *)0x1F8000C8)->y;
+    ((Pos_80052B04 *)0x1F8000D0)->z = ((Pos_80052B04 *)0x1F8000C0)->z - ((Pos_80052B04 *)0x1F8000C8)->z;
+    for (; cell->slabs != 0; cell++) {
+        /* The one-pass loop does nothing at run time; it only sets the register order. */
+        do {
+            box.left = PAD_80052B04(0x1F8000E0) + cell->left;
+            box.right = PAD_80052B04(0x1F8000E0) + cell->right;
+            box.front = PAD_80052B04(0x1F8000E4) + cell->front;
+            box.back = PAD_80052B04(0x1F8000E4) + cell->back;
+        } while (0);
+        slab = cell->slabs;
+        kind = D_8008AA24[(slab->attr & 0xF0) >> 4](&box, slab->attr);
+        if (kind == 0) {
+            hit = 0;
+        } else {
+            count = cell->count;
+            do {
+                if (!(slab->flags & (flat ^ 0x8000) & 0x8000)) {
+                    box.low = PAD_80052B04(0x1F8000E2) + slab->low;
+                    box.high = PAD_80052B04(0x1F8000E2) + slab->high;
+                    hit = func_8004BDC8(&box, slab->attr, kind);
+                    if (hit != 0) {
+                        goto found;
+                    }
+                }
+                slab++;
+                count--;
+            } while (count != 0);
+        }
+    }
+    if (hit == 0) {
+        goto clear;
+    }
+found:
+    ((Pos_80052B04 *)0x1F8000C0)->x += PAD_80052B04(0x1F800106);
+    ((Pos_80052B04 *)0x1F8000C0)->z += PAD_80052B04(0x1F80010A);
+    ((Pos_80052B04 *)0x1F8000C0)->y += PAD_80052B04(0x1F800108);
+    PAD_80052B04(0x1F800106) = PAD_80052B04(0x1F800100);
+    PAD_80052B04(0x1F800108) = PAD_80052B04(0x1F800102);
+    PAD_80052B04(0x1F80010A) = PAD_80052B04(0x1F800104);
+    PAD_80052B04(0x1F800112) = PAD_80052B04(0x1F80010C);
+    PAD_80052B04(0x1F800114) = PAD_80052B04(0x1F80010E);
+    PAD_80052B04(0x1F800116) = PAD_80052B04(0x1F800110);
+    PAD_80052B04(0x1F800100) = 0;
+    PAD_80052B04(0x1F800102) = 0;
+    PAD_80052B04(0x1F800104) = 0;
+    PAD_80052B04(0x1F80010C) = 0;
+    PAD_80052B04(0x1F80010E) = 0;
+    PAD_80052B04(0x1F800110) = 0;
+    if (tries++ < 8) {
+        goto again;
+    }
+    return 0x80000000;
+
+clear:
+    dx = start.x - PADS_80052B04(0x1F8000C0);
+    dz = start.z - PADS_80052B04(0x1F8000C4);
+    dy = start.y - PADS_80052B04(0x1F8000C2);
+    if (dx != 0 || dz != 0 || dy != 0) {
+        if (ABS_80052B04(dx) > ABS_80052B04(dz)) {
+            if (ABS_80052B04(dx) > ABS_80052B04(dy)) {
+                if (dx > 0) {
+                    result = 1;
+                } else {
+                    result = 2;
+                }
+            } else {
+                if (dy > 0) {
+                    result = 5;
+                } else {
+                    result = 6;
+                }
+            }
+        } else {
+            if (ABS_80052B04(dz) > ABS_80052B04(dy)) {
+                if (dz > 0) {
+                    result = 3;
+                } else {
+                    result = 4;
+                }
+            } else {
+                if (dy > 0) {
+                    result = 5;
+                } else {
+                    result = 6;
+                }
+            }
+        }
+        if (dx != 0) {
+            edge = PADS_80052B04(0x1F8000C0);
+            if (dx > 0) {
+                fine->x = (edge - 2) << 16;
+            } else {
+                fine->x = (edge + 2) << 16;
+            }
+            if (dx > 0) {
+                result |= 0x100;
+            } else {
+                result |= 0x200;
+            }
+        }
+        if (dz != 0) {
+            edge = PADS_80052B04(0x1F8000C4);
+            if (dz > 0) {
+                fine->z = (edge - 2) << 16;
+            } else {
+                fine->z = (edge + 2) << 16;
+            }
+            if (dz > 0) {
+                result |= 0x400;
+            } else {
+                result |= 0x800;
+            }
+        }
+        if (dy != 0) {
+            edge = PADS_80052B04(0x1F8000C2);
+            if (dy > 0) {
+                fine->y = (edge - 2) << 16;
+            } else {
+                fine->y = (edge + 2) << 16;
+            }
+            if (dy > 0) {
+                result |= 0x1000;
+            } else {
+                result |= 0x2000;
+            }
+        }
+    } else {
+        result = 0;
+    }
+    if (flags == 0) {
+        turn.x = -turn.x;
+        turn.y = -turn.y;
+        turn.z = -turn.z;
+        RotMatrixYXZ(&turn, matrix);
+        func_800301A8(matrix, arg2, arg1);
+    }
+    return result;
+}
+#undef base
+#undef fine
+#undef PAD_80052B04
+#undef PADS_80052B04
+#undef ABS_80052B04
+
 /* Carries an actor along with the object it stands on, including the object's rotation. */
 void func_80053158(void *arg0, void *arg1) {
     typedef struct {

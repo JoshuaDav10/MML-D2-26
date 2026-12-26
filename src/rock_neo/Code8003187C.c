@@ -177,11 +177,185 @@ s16 func_80031D5C(s32 target, s32 current, s16 limit) {
     return step;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_80031DCC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_80031E60);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_80031EF0);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_80031F84);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_800320B8);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_800321C8);
+/* Tells whether a target is inside both the given horizontal and vertical view cones. */
+s32 func_80031DCC(void *from, s32 heading, s32 range, void *to, s32 pitch, s32 pitchRange) {
+    s32 func_800310CC();
+    s32 bearing = func_800310CC(from, to);
+    s32 down;
+    s32 turn;
+
+    pitch -= 0x800;
+    down = (pitchRange + (bearing - pitch)) & 0xFFF;
+    turn = (range + (bearing - heading)) & 0xFFF;
+    if (turn <= (s16)range * 2 && down <= (s16)pitchRange * 2) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Tests whether the direction to a target falls inside both of two angle windows. */
+s32 func_80031E60(void *from, s32 facing, s32 width, void *to, s32 facing2, s32 width2) {
+    s32 func_800310CC();
+    s32 heading = func_800310CC(from, to);
+    s32 turn2 = (width2 + (heading - facing2)) & 0xFFF;
+    s32 turn = (width + (heading - facing)) & 0xFFF;
+
+    if (turn <= (s16)width * 2 && turn2 <= (s16)width2 * 2) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Tells whether a target is inside both the given horizontal and vertical view cones. */
+s32 func_80031EF0(void *from, s32 heading, s32 range, void *to, s32 pitch, s32 pitchRange) {
+    s32 func_80031198();
+    s32 bearing = func_80031198(from, to);
+    s32 down;
+    s32 turn;
+
+    pitch -= 0x800;
+    down = (pitchRange + (bearing - pitch)) & 0xFFF;
+    turn = (range + (bearing - heading)) & 0xFFF;
+    if (turn <= (s16)range * 2 && down <= (s16)pitchRange * 2) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Pick a knock-back direction code from the angle between an object and a heading. */
+s32 func_80031F84(void *self, void *other, s16 heading, u16 mode) {
+    extern u8 D_80097CF4[];
+    s32 func_80031198();
+    s32 code = 0;
+    s32 angle;
+
+    if (((u16 *)other)[3] & 1) {
+        angle = func_80031198(self, other);
+    } else {
+        angle = func_80031198(other, D_80097CF4);
+    }
+    if (mode == 0) {
+        if (((((s16)angle - heading) + 0x400) & 0xFFF) < 0x800) {
+            code = ((s16)angle + 0x800) & 0xFFF;
+        } else {
+            code = (angle & 0xFFF) | 0x10000;
+        }
+    } else {
+        if (((((s16)angle - heading) + 0x200) & 0xFFF) < 0x400) {
+            code = ((s16)angle + 0x800) & 0xFFF;
+        } else if (((((s16)angle - heading) + 0x600) & 0xFFF) < 0x400) {
+            code = (((s16)angle - 0x400) & 0xFFF) | 0x30000;
+        } else if (((((s16)angle - heading) + 0xA00) & 0xFFF) < 0x400) {
+            code = (angle & 0xFFF) | 0x10000;
+        } else if (((((s16)angle - heading) + 0xE00) & 0xFFF) < 0x400) {
+            code = (((s16)angle + 0x400) & 0xFFF) | 0x20000;
+        }
+    }
+    return code;
+}
+
+/* Starts an animation on an actor's main track at the given frame and poses the model at once. */
+void func_800320B8(u8 *actor, u32 anim, s32 frame) {
+    typedef struct {
+        s32 word;
+        s32 pose;
+    } Frame_800320B8;
+    extern Frame_800320B8 *D_800D9D00[];
+    extern Frame_800320B8 *D_800DB800[];
+    extern Frame_800320B8 *D_800DC300[];
+    extern Frame_800320B8 *D_800DC780[];
+    extern Frame_800320B8 *D_800DCB80[];
+    extern Frame_800320B8 *D_800DD000[];
+    void func_800325D4();
+    void func_800329D4();
+    Frame_800320B8 *track;
+    Frame_800320B8 *current;
+
+    switch (anim >> 4) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        track = D_800D9D00[anim];
+        break;
+    case 4:
+    case 5:
+        if (*(s8 *)(actor + 0x170) != 0) {
+            track = D_800DC780[anim];
+        } else {
+            track = D_800DC300[anim];
+        }
+        break;
+    case 6:
+    case 7:
+        if (*(s8 *)(actor + 0x171) != 0) {
+            track = D_800DD000[anim];
+        } else {
+            track = D_800DCB80[anim];
+        }
+        break;
+    case 8:
+    default:
+        track = D_800DB800[anim];
+        break;
+    }
+    current = track + frame;
+    *(Frame_800320B8 **)(actor + 0x94) = track;
+    *(Frame_800320B8 **)(actor + 0x98) = current;
+    actor[0xAC] = anim;
+    *(s32 *)(actor + 0xA4) = current->word;
+    func_800329D4(actor);
+    func_800325D4(actor);
+}
+
+/* Starts an animation on an actor's second track at the given frame. */
+void func_800321C8(u8 *actor, s32 unused, u32 anim, s32 frame) {
+    typedef struct {
+        s32 word;
+        s32 pose;
+    } Frame_800321C8;
+    extern Frame_800321C8 *D_800D9D00[];
+    extern Frame_800321C8 *D_800DB800[];
+    extern Frame_800321C8 *D_800DC300[];
+    extern Frame_800321C8 *D_800DC780[];
+    extern Frame_800321C8 *D_800DCB80[];
+    extern Frame_800321C8 *D_800DD000[];
+    Frame_800321C8 *track;
+    Frame_800321C8 *current;
+
+    switch (anim >> 4) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        track = D_800D9D00[anim];
+        break;
+    case 4:
+    case 5:
+        if (*(s8 *)(actor + 0x170) != 0) {
+            track = D_800DC780[anim];
+        } else {
+            track = D_800DC300[anim];
+        }
+        break;
+    case 6:
+    case 7:
+        if (*(s8 *)(actor + 0x171) != 0) {
+            track = D_800DD000[anim];
+        } else {
+            track = D_800DCB80[anim];
+        }
+        break;
+    case 8:
+    default:
+        track = D_800DB800[anim];
+        break;
+    }
+    current = track + frame;
+    *(Frame_800321C8 **)(actor + 0xF8) = track;
+    *(Frame_800321C8 **)(actor + 0xFC) = current;
+    actor[0x104] = anim;
+    *(s32 *)(actor + 0x100) = current->word;
+}
 
 RODATA_WORDS(D_80010AE0, "0x00000000");

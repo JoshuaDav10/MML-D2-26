@@ -81,7 +81,109 @@ void func_80045BC8(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800459C0", func_80045CE8);
+/* Throws out a ring of debris pieces with random shapes and colours. */
+void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
+    u8 *origin;
+    u32 pieces;
+    typedef struct { s16 x, y, z, pad; } Vec_80045CE8;
+    extern u8 D_8008A2B0[][16];
+    extern u16 D_80097E64[];
+    extern u16 D_80097E7A[];
+    extern s16 D_80097E9C[];
+    extern u16 D_80097EA8[];
+    extern u8 D_8009A5A0[];
+    extern u8 D_8009A5D0[];
+    extern u8 D_8009A600[];
+    extern u8 D_8009A630[];
+    extern u8 D_8009A660[];
+    extern u8 *func_80031618();
+    extern int rand();
+    extern int rcos();
+    extern int rsin();
+    u8 *piece;
+    u32 i;
+    u32 angle;
+    u32 step;
+    u32 pick;
+    u32 limit;
+    u32 r;
+    u32 shape;
+
+    origin = pos;
+    pieces = count;
+    if (pieces >= 0x11) {
+        pieces = 0x10;
+    }
+    if (type >= 6) {
+        type = 5;
+    }
+    step = D_80097E7A[pieces];
+    angle = rand() & 0xFFF;
+    for (i = 0; i < pieces; i++, angle += step) {
+        piece = func_80031618();
+        if (piece != 0) {
+            piece[0] = 5;
+            piece[3] = 0;
+            piece[2] = 0x86;
+            pick = rand() & 0xFF;
+            limit = colors >> 24;
+            if (pick < limit) {
+                *(u8 **)(piece + 0x44) = D_8009A5A0;
+                piece[9] = 0;
+            } else {
+                limit += (u8)(colors >> 16);
+                if (pick < limit) {
+                    *(u8 **)(piece + 0x44) = D_8009A5D0;
+                    piece[9] = 1;
+                } else {
+                    limit += (u8)(colors >> 8);
+                    if (pick < limit) {
+                        *(u8 **)(piece + 0x44) = D_8009A600;
+                        piece[9] = 2;
+                    } else {
+                        limit += (u8)colors;
+                        if (pick < limit) {
+                            *(u8 **)(piece + 0x44) = D_8009A630;
+                            piece[9] = 3;
+                        } else {
+                            piece[3] = 1;
+                            *(u8 **)(piece + 0x44) = D_8009A660;
+                            piece[9] = 4;
+                        }
+                    }
+                }
+            }
+            *(Vec_80045CE8 *)(piece + 0x38) = *(Vec_80045CE8 *)origin;
+            r = rand();
+            shape = D_8008A2B0[type][r & 0xF];
+            piece[0xA] = shape;
+            *(u16 *)(piece + 0x3E) = D_80097E64[shape];
+            *(u16 *)(piece + 0xC) = r & 0xFFF;
+            *(u16 *)(piece + 0xE) = r >> 4;
+            *(u16 *)(piece + 0x2C) = (u32)(rcos(angle) * (D_80097E9C[shape] + (r & 3))) >> 12;
+            *(u16 *)(piece + 0x2E) = D_80097EA8[shape] + (r & 3);
+            *(u16 *)(piece + 0x30) = (u32)(rsin(angle) * (D_80097E9C[shape] + (r & 3))) >> 12;
+            *(u16 *)(piece + 0x32) = 0;
+            *(u16 *)(piece + 0x36) = 0;
+            *(u16 *)(piece + 0x34) = 5;
+            switch (rand() & 3) {
+            case 0:
+                *(s32 *)(piece + 0x40) = 0x606060;
+                break;
+            case 1:
+                *(s32 *)(piece + 0x40) = 0x8080;
+                break;
+            case 2:
+                *(s32 *)(piece + 0x40) = 0x20;
+                break;
+            case 3:
+                *(s32 *)(piece + 0x40) = 0x200000;
+                break;
+            }
+        }
+    }
+}
+
 /* Returns the result of the lookup for the actor's group. */
 s32 func_80045FE4(u8 *actor) {
     extern s32 func_8002FE74();
@@ -221,5 +323,72 @@ void func_8004622C(u8 *arg) {
 }
 #undef actor
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800459C0", func_80046438);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800459C0", func_800465C8);
+/* Lets a floating pickup bob and checks whether the player takes it. */
+void func_80046438(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_80046438;
+    typedef struct { s16 f[6]; } Shape_80046438;
+    extern Shape_80046438 D_8008A618[][4];
+    extern s32 func_80048EA4();
+    s32 func_8004B5CC();
+    void func_80046A0C();
+    extern int rand();
+    void func_800469A4();
+    Vec_80046438 next;
+    s32 floor;
+    s32 temp; /* one scratch value: height above floor, posY, the compare, the hit result */
+
+    if (--actor[0xB] == 0) {
+        actor[8]++;
+        actor[0xB] = (rand() & 7) + 0x1E;
+    }
+    floor = func_80048EA4(actor + 0x38, &D_8008A618[actor[3]][actor[0xA]], *(s16 *)(actor + 0x2E), 0xFFFF);
+    temp = D_8008A618[actor[3]][actor[0xA]].f[5] + 1;
+    next = *(Vec_80046438 *)(actor + 0x38);
+    floor -= temp;
+    temp = *(s16 *)(actor + 0x3A);
+    temp = temp < floor;
+    if (temp) {
+        *(u16 *)(actor + 0x2E) += *(u16 *)(actor + 0x34);
+        *(u16 *)(actor + 0x3A) += *(u16 *)(actor + 0x2E);
+    }
+    temp = func_8004B5CC(actor + 0x38, &next, 1, &D_8008A618[actor[3]][actor[0xA]]);
+    func_80046A0C(actor);
+    if (actor[3] == 0) {
+        func_800469A4(actor);
+    }
+}
+
+/* Blinks a fading pickup and checks whether the player takes it. */
+void func_800465C8(u8 *actor) {
+    typedef struct { s16 x, y, z, pad; } Vec_800465C8;
+    typedef struct { s16 f[6]; } Shape_800465C8;
+    extern Shape_800465C8 D_8008A618[][4];
+    extern s32 func_80048EA4();
+    s32 func_8004B5CC();
+    void func_80046A0C();
+    void func_800469A4();
+    Vec_800465C8 next;
+    s32 floor;
+    s32 temp; /* one scratch value: height above floor, posY, the compare, the hit result */
+
+    actor[0] ^= 2;
+    if (--actor[0xB] == 0) {
+        actor[8]++;
+    }
+    floor = func_80048EA4(actor + 0x38, &D_8008A618[actor[3]][actor[0xA]], *(s16 *)(actor + 0x2E), 0xFFFF);
+    temp = D_8008A618[actor[3]][actor[0xA]].f[5] + 1;
+    next = *(Vec_800465C8 *)(actor + 0x38);
+    floor -= temp;
+    temp = *(s16 *)(actor + 0x3A);
+    temp = temp < floor;
+    if (temp) {
+        *(u16 *)(actor + 0x2E) += *(u16 *)(actor + 0x34);
+        *(u16 *)(actor + 0x3A) += *(u16 *)(actor + 0x2E);
+    }
+    temp = func_8004B5CC(actor + 0x38, &next, 1, &D_8008A618[actor[3]][actor[0xA]]);
+    func_80046A0C(actor);
+    if (actor[3] == 0) {
+        func_800469A4(actor);
+    }
+}
+

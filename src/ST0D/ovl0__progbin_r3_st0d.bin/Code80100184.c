@@ -607,7 +607,9 @@ void func_80101034(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80101110);
+void func_80101110(EVE_WORK *evp) {
+}
+
 M2C_UNK func_80101548(M2C_UNK, M2C_UNK);
 
 typedef struct {
@@ -651,8 +653,12 @@ void func_80101118(Scene_80101118 *scene) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_801011BC);
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_801011C4);
+void func_801011BC(EVE_WORK *evp) {
+}
+
+void func_801011C4(EVE_WORK *evp) {
+}
+
 M2C_UNK func_8001EAE8(M2C_UNK *);
 extern M2C_UNK D_8010C874;
 extern M2C_UNK D_8010C89C;
@@ -1079,7 +1085,9 @@ void func_80101A60(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80101BE0);
+void func_80101BE0(EVE_WORK *evp) {
+}
+
 extern M2C_UNK D_8010CF74;
 M2C_UNK func_80101E04(M2C_UNK);
 
@@ -2853,7 +2861,8 @@ void func_801050E8(u8 *actor) {
     *(ActorVector *)(actor + 0xAC) = *(ActorVector *)(actor + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_801053C4);
+void func_801053C4(EVE_WORK *evp) {
+}
 
 void func_801053CC(u8 *work) {
     D_8010E1E4[work[0x8]](work);
@@ -3789,7 +3798,10 @@ s32 func_80107BF4(u8 kind) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_80107C94);
+s32 func_80107C94(u8 a) {
+    return a == 0x11;
+}
+
 /* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
 s32 func_80107CA4(u8 kind) {
     switch (kind) {
@@ -5457,7 +5469,10 @@ follow:
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0D/../../../asm/ST0D/ovl0__progbin_r3_st0d.bin/nonmatchings/Code80100184", func_8010B27C);
+void func_8010B27C(void) {
+    func_80031988();
+}
+
 extern s32 D_801124B0[];
 typedef struct { s16 x; s16 y; s16 z; s16 pad; } Vec80115780;
 

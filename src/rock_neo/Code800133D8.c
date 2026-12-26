@@ -116,7 +116,20 @@ void func_80013420(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013578);
+void func_800155A4(void);
+
+/* Flips the demo toggle and picks the matching stage to load. */
+void func_80013578(u8 *work) {
+    if ((work[3] ^= 1) != 0) {
+        Game_work.stage_no = 1;
+        Game_work.area_no = 0;
+    } else {
+        Game_work.stage_no = 7;
+        Game_work.area_no = 0;
+    }
+    *((s8 *)&Game_work + 0x82) = -0x80;
+    func_80012F78(func_800155A4);
+}
 
 void func_800135DC(GAME_WORK* arg0) {
     switch (arg0->x1) {
@@ -143,18 +156,236 @@ void func_800135DC(GAME_WORK* arg0) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_800136B8);
+/* Runs the opening notice screen: waits for the fade, shows the picture for 0x384 frames, then fades out. */
+void func_800136B8(s8 *work) {
+    s32 MojiTaskKill();
+    void func_80013F60(GAME_WORK *);
+    void func_80013F8C(GAME_WORK *);
+    void func_80013FB8(void);
+    void func_80014394(void);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_800137D4);
+    switch (work[1]) {
+    case 0:
+        if (D_80098A72 != 0) {
+            break;
+        }
+        func_80017C30(2);
+        work[1]++;
+    case 1:
+        MojiTaskKill();
+        *(s16 *)(work + 4) = 0x384;
+        work[1]++;
+        func_80013FB8();
+        break;
+    case 2:
+        func_80013FB8();
+        func_80013F60((GAME_WORK *)work);
+        break;
+    case 3:
+        func_80013FB8();
+        func_80014394();
+        if (--*(s16 *)(work + 4) == 0) {
+            work[1]++;
+            func_80017C30(0xA);
+        }
+        break;
+    case 4:
+        MojiTaskKill();
+        func_80013FB8();
+        func_80013F8C((GAME_WORK *)work);
+        break;
+    }
+}
+
+/* Resets the frame state and links this frame's ordering table into the draw list. */
+void func_800137D4(void) {
+    s32 length = 0x1000;
+
+    func_800175D8();
+    func_80015428((GAME_WORK *)Code800133D8_work);
+    func_80016FD4();
+    func_80038370(D_800979DC, D_800979EC);
+    func_800175FC();
+    func_80028DE0();
+    addPrims(&D_80098934->x70[4], &D_800A4D40[*(u8 *)0x1F800000][length - 1], D_800A4D40[*(u8 *)0x1F800000]);
+}
 
 void func_80013890(u8 *arg0) {
     arg0[0] = 0;
     arg0[1] = 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_8001389C);
+/* Runs the title menu: moves the cursor, changes the difficulty and starts the chosen entry. */
+void func_8001389C(s8 *work) {
+    extern u16 D_800C0C2A;
+    s32 MojiTaskKill();
+    void Sound_call(s32, s32, s32);
+    void func_80013F60(GAME_WORK *);
+    void func_80013FB8(void);
+    void func_8001456C(s32);
+    GAME_WORK *game = &Game_work;
+    s32 level;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013CA0);
+    switch (work[1]) {
+    case 0:
+        if (D_80098A72 != 0) {
+            break;
+        }
+        func_80017C30(1);
+        work[1]++;
+    case 1:
+        MojiTaskKill();
+        *(s16 *)(work + 4) = 0x384;
+        work[1]++;
+        game->stage_no = 0;
+        game->area_no = 0;
+        func_80013FB8();
+        func_8001456C(work[0xC]);
+        break;
+    case 2:
+        func_80013FB8();
+        func_8001456C(work[0xC]);
+        func_80013F60((GAME_WORK *)work);
+        break;
+    case 3:
+        func_80013FB8();
+        func_8001456C(work[0xC]);
+        if ((D_800C0C2A & 0x10) && work[0xC] > 0) {
+            Sound_call(0x81, 1, 0);
+            work[0xC]--;
+            break;
+        }
+        if (D_800C0C2A & 0x40) {
+            s32 cursor = work[0xC];
+
+            if ((game->difficultyUnlocked[0] != 0 && cursor < 3) ||
+                (game->difficultyUnlocked[0] == 0 && cursor < 2)) {
+                Sound_call(0x81, 1, 0);
+                work[0xC]++;
+                break;
+            }
+        }
+        if ((D_800C0C2A & 0x80) && work[0xC] == 3) {
+            Sound_call(0x81, 1, 0);
+            level = --game->x5B;
+            if ((game->difficultyUnlocked[1] == 0 && level <= 0) ||
+                (game->difficultyUnlocked[1] != 0 && level < 0)) {
+                game->x5B = 2;
+            }
+        }
+        if ((D_800C0C2A & 0x20) && work[0xC] == 3) {
+            Sound_call(0x81, 1, 0);
+            game->x5B++;
+            if (game->x5B >= 3) {
+                if (game->difficultyUnlocked[1] != 0) {
+                    game->x5B = 0;
+                } else {
+                    game->x5B = 1;
+                }
+            }
+        }
+        if (D_800C0C2A & 0x4008) {
+            switch (work[0xC]) {
+            case 0:
+                work[1] += 2;
+                func_80017C30(0x16);
+                Sound_call(0xA6, 0, 0);
+                break;
+            case 1:
+                work[0] = 5;
+                work[1] = 0;
+                func_80017C30(9);
+                Sound_call(0xA7, 0, 0);
+                break;
+            case 2:
+                work[0] = 6;
+                work[1] = 0;
+                func_80017C30(9);
+                Sound_call(0xA8, 0, 0);
+                break;
+            case 3:
+                game->x5B++;
+                if (game->x5B >= 3) {
+                    if (game->difficultyUnlocked[1] != 0) {
+                        game->x5B = 0;
+                    } else {
+                        game->x5B = 1;
+                    }
+                }
+                Sound_call(0x81, 1, 0);
+                break;
+            }
+        } else if (D_800C0C2A & 0x1000) {
+            Sound_call(0x83, 1, 0);
+            *(s16 *)(work + 0xE) = 1;
+            work[0] = 2;
+            work[1] = 1;
+        }
+        break;
+    case 4:
+        break;
+    case 5:
+        func_80013FB8();
+        func_8001456C(work[0xC]);
+        MojiTaskKill();
+        Game_work.x82 = 0;
+        func_80012F78(func_800155A4);
+        break;
+    }
+}
+
+/* Leaves the title menu for the game: waits for the fade, reads the memory card, then starts the game task or the next screen. */
+void func_80013CA0(s8 *work) {
+    extern u16 D_800C0C2A;
+    extern u16 D_800C0C26;
+    s32 MojiTaskKill();
+    s32 func_800665FC();
+    void Sub_screen_back_ground_set(void);
+    void func_800137D4(void);
+    void func_80013F60(GAME_WORK *);
+    void func_80013FB8(void);
+    void func_8001456C(s32);
+
+    switch (work[1]) {
+    case 0:
+        if (D_80098A72 != 0) {
+            func_80013FB8();
+            func_8001456C(work[0xC]);
+            break;
+        }
+        func_80017C30(1);
+        work[1]++;
+    case 1:
+        MojiTaskKill();
+        *(s16 *)(work + 4) = 0x384;
+        work[1]++;
+        break;
+    case 2:
+        D_800C0C2A = 0;
+        D_800C0C26 = 0;
+        func_800665FC(0);
+        func_800137D4();
+        func_80013F60((GAME_WORK *)work);
+        break;
+    case 3:
+        work[1] += func_800665FC(0);
+        func_800137D4();
+        break;
+    case 4:
+        if ((s8)Game_work.x82 == 1) {
+            func_80017C30(0x16);
+            Sub_screen_back_ground_set();
+            func_80012F78(func_800155A4);
+        } else {
+            func_80017C30(9);
+            func_800137D4();
+            work[0] = 4;
+            work[1] = 0;
+        }
+        break;
+    }
+    Sub_screen_back_ground_set();
+}
 
 extern u8 Moji_flag[];
 extern u16 D_800C0C2A;

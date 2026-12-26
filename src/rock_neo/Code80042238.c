@@ -73,8 +73,64 @@ void Pl00_shot_enable_on(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0x175) = (u8) (M2C_FIELD(arg0, u8 *, 0x175) | 1);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80042238", func_800423DC);
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code80042238", func_80042458);
+/* Picks the shot sound for the weapon in the player's hand. */
+s32 func_800423DC(u8 *actor) {
+    switch (actor[9]) {
+    case 2:
+    case 8:
+        switch (*(s8 *)&actor[0x112]) {
+        case 0:
+            return 0x61;
+        case 1:
+            return 0x63;
+        case 3:
+            return 0x62;
+        default:
+            return 0x60;
+        }
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 9:
+    case 10:
+    default:
+        return 0x60;
+    }
+}
+
+/* Picks the shot sound for the weapon in the player's hand. */
+s32 func_80042458(u8 *actor) {
+    switch (actor[9]) {
+    case 2:
+    case 8:
+        switch (*(s8 *)&actor[0x112]) {
+        case 0:
+            return 0x41;
+        case 1:
+            return 0x43;
+        case 3:
+            return 0x42;
+        default:
+            return 0x40;
+        }
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 9:
+    case 10:
+    default:
+        return 0x40;
+    }
+}
+
 /* Sets up an effect at one of the actor's muzzle points. */
 void func_800424D4(u8 *actor, u8 *effect) {
     typedef struct { s16 x, y, z, pad; } SVector_800424D4;
