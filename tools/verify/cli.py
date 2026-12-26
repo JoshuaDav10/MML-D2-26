@@ -103,7 +103,7 @@ def report_line(d):
     )
     for key, label in [
         ("engine", "Main game"),
-        ("unique_stages", "Distinct stage code"),
+        ("unique_stages", "Stage, weapon, support"),
         ("combined", "Combined mapped code"),
     ]:
         r = rows[key]
@@ -118,7 +118,7 @@ def report_line(d):
             f"({w['bytes']:,} bytes), {t['functions']} tuned by hand ({t['bytes']:,} bytes)"
         )
     print(
-        "Coverage excludes SDK, boot, weapons and support. Matching does not certify readability."
+        "Coverage excludes Sony's library and the boot program. Matching does not certify readability."
     )
     for label, key in [
         ("July", "july_delta"),

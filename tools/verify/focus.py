@@ -14,6 +14,7 @@ from pathlib import Path
 
 from build_flags import flags
 from compare import readrows
+from origins import origin as program_origin
 from toolchain import PYTHON, ROOT, STATE, check_tools, digest
 
 
@@ -135,7 +136,7 @@ def insert(source, name, draft):
 def reference(cache, row, hashes):
     name = module(row)
     raw = (cache / image(name)).read_bytes()
-    origin = 0x8000F800 if name == "rock_neo" else 0x800FF800
+    origin = program_origin("rock_neo" if name == "rock_neo" else row["archive"])
     start = int(row["vram"], 16) - origin
     expected = raw[start : start + int(row["bytes"])]
     if (

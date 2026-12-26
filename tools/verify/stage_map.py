@@ -11,11 +11,11 @@ from collections import defaultdict
 from pathlib import Path
 
 import focus
+import origins
 import patterns
 from toolchain import ROOT, STATE
 
-# Like audit_mml.inspect, offsets include the US stage program's 0x800 header.
-ORIGIN = 0x800FF800
+# Like audit_mml.inspect, offsets include the program's 0x800 header. See origins.py.
 
 
 def program(archive, part):
@@ -66,11 +66,11 @@ def find_segments(rows, archive=None, everything=False):
                 continue
             if image is None:
                 image = program(name, part)
-            offset = int(row["vram"], 16) - ORIGIN
+            offset = int(row["vram"], 16) - origins.origin(name)
             body = image[offset : offset + patterns.SIZE]
             if offset < 0 or hashlib.sha256(body).hexdigest() != row["sha256"]:
                 raise ValueError(f"Wrong bytes for {name}/{row['name']}")
-            match = patterns.decode(body, ORIGIN, image, functions)
+            match = patterns.decode(body, origins.origin(name), image, functions)
             if match:
                 hits[source].append((row, match))
     chosen = sorted(hits)
@@ -86,7 +86,8 @@ def split_segment(source, rows, text):
         raise ValueError(f"Expected an unnamed assembly segment: {source}")
     start = int(Path(filename).stem, 16)
     pos = start
-    code = f"Code{ORIGIN + start:08X}"
+    origin = origins.origin(archive)
+    code = f"Code{origin + start:08X}"
     path = Path("src", archive, part, code + ".c")
     folder = f"config/overlay/splat.us.{archive}/../../../asm/{archive}/{part}/nonmatchings/{code}"
     lines = ['#include "common.h"', "", "/* Keep these stage routines in link order. */"]
@@ -94,7 +95,7 @@ def split_segment(source, rows, text):
         address = int(row["vram"], 16)
         size = int(row["bytes"])
         if (row["source"] != source or row["form"] != "asm"
-                or address != ORIGIN + pos or size <= 0 or size % 4):
+                or address != origin + pos or size <= 0 or size % 4):
             raise ValueError(f"Noncontiguous or invalid range at {row['name']} in {source}")
         # Splat emits func_ADDR.s even when its unsplit raw words had a D_ADDR label.
         name = row["name"]

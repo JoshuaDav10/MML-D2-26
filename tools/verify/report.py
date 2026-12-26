@@ -29,8 +29,8 @@ STANDING = [
      "them, and two workers sometimes named the same thing differently. A consistency pass "
      "has no effect on the percentage."),
     ("Code outside the measured map", 0, "not measured",
-     "Library code from the console's development kit, boot code, weapons and support code "
-     "are not in any number here. They are not rated."),
+     "Library code from the console's development kit and the boot program are not in any "
+     "number here. They are not rated."),
 ]  # fmt: skip
 
 

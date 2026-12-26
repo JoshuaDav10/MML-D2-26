@@ -27,11 +27,11 @@ import struct
 import sys
 from pathlib import Path
 
+import origins
+
 ROOT = Path(__file__).resolve().parents[2]
 DISC = ROOT / "disks/us"
 JR_RA = 0x03E00008
-MAIN_ORIGIN = 0x8000F800
-STAGE_ORIGIN = 0x800FF800
 
 
 def words(data):
@@ -75,7 +75,7 @@ def main():
         listed[r["realm"]] += int(r["bytes"])
 
     exe = (DISC / "ROCK_NEO.EXE").read_bytes()
-    hits = outside(exe, MAIN_ORIGIN, spans["rock_neo"])
+    hits = outside(exe, origins.MAIN, spans["rock_neo"])
     print(f"Main program: {len(hits)} code-like words outside listed functions.")
     print(f"  Listed there: {listed['engine']:,} bytes of game code, {listed['sdk']:,} bytes of library code.")
 
@@ -90,7 +90,7 @@ def main():
             chunk = data[off : off + length + 0x800]
             if "progbin" in part.lower():
                 programs += 1
-                if outside(chunk, STAGE_ORIGIN, spans[name]):
+                if outside(chunk, origins.origin(name), spans[name]):
                     body = chunk[0x800:]
                     n, lo, hi = extent(words(body))
                     key = hashlib.sha1(body).hexdigest()

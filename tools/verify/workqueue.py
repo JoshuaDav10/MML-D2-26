@@ -20,6 +20,7 @@ from pathlib import Path
 
 import compare
 import focus
+import origins
 import stage_map
 from toolchain import ROOT, STATE
 
@@ -36,8 +37,8 @@ ORDER = {"standard": 0, "reuse": 1, "hard": 2, "map-first": 3}
 @functools.lru_cache(None)
 def image(archive, part):
     if archive == "rock_neo":
-        return (ROOT / "disks/us/ROCK_NEO.EXE").read_bytes(), 0x8000F800
-    return stage_map.program(archive, part), 0x800FF800
+        return (ROOT / "disks/us/ROCK_NEO.EXE").read_bytes(), origins.MAIN
+    return stage_map.program(archive, part), origins.origin(archive)
 
 
 def label(row):

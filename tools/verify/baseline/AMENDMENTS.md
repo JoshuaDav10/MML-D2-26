@@ -103,3 +103,49 @@ bytes of a matched function, so the number of distinct functions that can be
 C goes from 8,166 to 8,190 and the bytes from 2,218,604 to 2,225,448. The
 percentage goes down until the new functions are matched: it was measuring
 less code than the stages hold.
+
+## 2026-12-26: the weapon programs and the support program
+
+Approved by the owner on 2026-12-26, in answer to the audit of that day
+(`docs/AUDIT-2026-12-26.md`): "do both". The 12 weapon programs
+(`ARM01R` to `ARM13R`, there is no program in `ARM04R`) and the support
+program (`SUPPORT`, and `SUPPORT2` with the same bytes) had their whole
+program typed `data` in their layouts, so their functions were in no
+figure. They are the game's own code, built by the same compiler as the
+stages.
+
+Evidence: each program is one word or a run of jump tables, then code from
+the first function prologue to the last return, then data. The splitter
+found 176 functions. A check of every cut found no branch that crosses
+one, no function without a return at its end and no second function hidden
+inside one. A build with the code typed as code is byte-identical for all
+14 archives.
+
+A weapon program loads at `0x800D8800` and the support program at
+`0x801D8000`, not at the stage address. The audit now reads each
+program's address from its layout and checks it against the chunk header
+(`tools/verify/origins.py`).
+
+| id | Program | Rows added | Bytes |
+| --- | --- | --- | --- |
+| `code-ARM01R` | ARM01R | 6 | 1,088 |
+| `code-ARM02R` | ARM02R | 5 | 2,052 |
+| `code-ARM03R` | ARM03R | 6 | 1,556 |
+| `code-ARM05R` | ARM05R | 12 | 3,500 |
+| `code-ARM06R` | ARM06R | 9 | 2,188 |
+| `code-ARM07R` | ARM07R | 4 | 1,060 |
+| `code-ARM08R` | ARM08R | 6 | 2,248 |
+| `code-ARM09R` | ARM09R | 18 | 3,828 |
+| `code-ARM10R` | ARM10R | 8 | 2,644 |
+| `code-ARM11R` | ARM11R | 6 | 2,172 |
+| `code-ARM12R` | ARM12R | 7 | 1,912 |
+| `code-ARM13R` | ARM13R | 5 | 1,792 |
+| `code-SUPPORT` | SUPPORT | 42 | 15,712 |
+| `code-SUPPORT2` | SUPPORT2 | 42 | 15,712 |
+
+Effect on the figures: 176 rows are added and none removed. The rows are
+counted with the stage code, since they are built and matched the same
+way; the printed label becomes "Stage, weapon, support". 126 of the
+functions are distinct (41,500 bytes) and 5 of those already have the
+bytes of a matched function. The percentage goes down until the new
+functions are matched: it was measuring less code than the disc holds.

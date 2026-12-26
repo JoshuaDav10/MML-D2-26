@@ -1,0 +1,9 @@
+Sound_call = 0x8001A008;
+Sound_call2 = 0x8001A050;
+func_80031930 = 0x80031930;
+func_800354E0 = 0x800354E0;
+func_80036294 = 0x80036294;
+func_80037634 = 0x80037634;
+func_8004B5CC = 0x8004B5CC;
+VectorNormalS = 0x8007A694;
+rand = 0x8007FE50;

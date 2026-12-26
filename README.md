@@ -135,9 +135,10 @@ Use this workflow for current measurements.
   alone says nothing about readability or the quality of the C.
 - **Coverage** counts the main engine and each distinct stage machine-code
   body once. Identical stage bytes can appear in several archives. The
-  location count is reported separately. SDK, boot, weapons and support
-  code outside this map are excluded. [The audit of 2026-12-26](docs/AUDIT-2026-12-26.md)
-  measures each of them. Percentages by bytes account for
+  location count is reported separately. The 12 weapon programs and the
+  support program are counted with the stages since 2026-12-26. Sony's
+  library and the boot program are excluded.
+  [The audit of 2026-12-26](docs/AUDIT-2026-12-26.md) measures both. Percentages by bytes account for
   function size. These numbers cannot predict the amount of time remaining.
   Functions that were assembly in the original game stay assembly and are
   counted apart from these figures. `tools/verify/baseline/by_hand.csv` names

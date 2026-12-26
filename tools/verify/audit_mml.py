@@ -149,7 +149,19 @@ for f in bins:
         if "progbin" in part.lower():
             check(len(chunk) == length + 0x800, (k, "program length"))
             layouts[len(chunk) - length] += 1
-            inspect(k, name, chunk, orig[off : off + len(chunk)], 0x800FF800)
+            # Byte 0 of the chunk in memory: stages, weapons and support load at different
+            # addresses, and the layout states the one it was built for.
+            code = re.findall(
+                r"type:\s*code\s+start:\s*(0x\w+)\s+vram:\s*(0x\w+)",
+                (folder / (part + ".yaml")).read_text(),
+            )
+            check(len(code) == 1, (k, "one code segment"))
+            origin = int(code[0][1], 16) - int(code[0][0], 16)
+            check(
+                origin + 0x800 == int.from_bytes(chunk[12:16], "little"),
+                (k, "layout address differs from the chunk header"),
+            )
+            inspect(k, name, chunk, orig[off : off + len(chunk)], origin)
 check(
     chunks == len(list(P("config/overlay").glob("*/*.yaml"))),
     "unaccounted configurations",

@@ -840,8 +840,10 @@ What the round says:
 - Seventeen functions in the main program were assembly in the original and
   stay assembly (`by_hand.csv`). func_8002E3D0 would likely compile with
   file-scope register variables, which the rule against pinning forbids.
-- Coverage excludes the SDK, boot, weapons and support code. The list has
-  only what `./mml status` names.
+- Coverage excludes Sony's library inside the main program and the boot
+  program. The 12 weapon programs and the support program are on the list
+  since 2026-12-26 and are counted with the stages. The list has only what
+  `./mml status` names.
 - The verified stage figure counts distinct functions. Every stage location
   is C as well since `55f0b39`. Keep it so if code is ever listed again: run
   `tools/verify/twinfill.py` after each merge.
