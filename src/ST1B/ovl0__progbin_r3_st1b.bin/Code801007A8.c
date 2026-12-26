@@ -114,7 +114,124 @@ void func_80100378(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801004B4);
+struct PL_WORK2;
+extern struct PL_WORK2 Player_work;
+extern u8 Moji_flag[8];
+s32 MojiTaskExec2(s32, s32);
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 x10;
+    s32 x14;
+    s32 x18;
+    u8 pad1C[0x40 - 0x1C];
+    s32 x40;
+} Camera_801004B4;
+
+typedef struct {
+    u8 pad0[8];
+    s16 x8;
+    s16 xA;
+    s16 xC;
+    u8 padE[0x12 - 0xE];
+    s16 x12;
+    s8 step;
+    u8 x15;
+    u8 x16;
+    u8 x17;
+    u8 x18;
+    u8 x19;
+} Fade_801004B4;
+
+/* Runs the opening scene one step at a time: messages, a camera move, a screen fade, then the next routine. */
+void func_801004B4(u8 *work) {
+    extern s16 D_80098A72;
+    extern u8 D_800A395C;
+    extern Camera_801004B4 D_800BC730;
+    extern u8 D_800C3558[];
+    void func_80039820();
+    Camera_801004B4 *camera = &D_800BC730;
+    Fade_801004B4 *fade = (Fade_801004B4 *)D_800C3558;
+    u8 *player = (u8 *)&Player_work;
+    s8 step;
+
+    switch (work[5]) {
+    case 0:
+        if (D_80098A72 == 0) {
+            MojiTaskExec2(0, 0xA);
+            work[5]++;
+        }
+        break;
+    case 1:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            player[8] = 3;
+            player[9] = 1;
+            player[0x448] = 0x30;
+            player[0x168] = 0xC;
+            player[0x169] = 0xC;
+            player[0xBD] |= 0x10;
+            *(s32 *)(work + 0x10) = 8;
+            work[5]++;
+        }
+        break;
+    case 2:
+        camera->x40 += (s32)0xFF658000;
+        camera->x10 += (s32)0xFFE74000;
+        camera->x14 += 0x52000;
+        camera->x18 += (s32)0xFFF7A000;
+        if (--*(s32 *)(work + 0x10) == 0) {
+            camera->x10 = 0xFF280000;
+            camera->x14 = 0xFF920000;
+            camera->x18 = 0xFF890000;
+            camera->x40 = 0x0B2C0000;
+            MojiTaskExec2(0, 0xB);
+            work[5]++;
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            fade->step = 1;
+            fade->x16 = 0x1B;
+            fade->x17 = 7;
+            fade->x8 = 0xC1;
+            fade->xA = -1;
+            fade->xC = -0x101;
+            fade->x12 = 0;
+            fade->x15 = 0;
+            fade->x19 = 9;
+            fade->x18 = 1;
+            work[5]++;
+        }
+        break;
+    case 4:
+        step = fade->step;
+        if (step == 2) {
+            fade->step = step + 1;
+            D_800A395C = 1;
+            func_80039820();
+            work[5]++;
+        }
+        break;
+    case 5:
+        if (fade->step == 0) {
+            MojiTaskExec2(0, 0x2D);
+            player[0x448] = 0;
+            player[0x168] = 0;
+            player[0x169] = 0;
+            work[5]++;
+        }
+        break;
+    case 6:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            work[5]++;
+        }
+        break;
+    case 7:
+        work[5] = 0;
+        work[4]++;
+        break;
+    }
+}
 /* Resets the player, issues a system request, then clears the caller's flag. */
 void func_80100724(u8 *flag) {
     extern struct PL_WORK2 Player_work;

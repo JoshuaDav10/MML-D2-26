@@ -8,7 +8,306 @@ void func_8010012C(void *arg) {
     D_8010BE80[work[4]]();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CB/../../../asm/ST0CB/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100168);
+struct PL_WORK2;
+extern struct PL_WORK2 Player_work;
+extern u8 Moji_flag[8];
+extern u8 *D_800BC7F0;
+s32 MojiTaskExec2(s32, s32);
+void Obj_work_flag_change(s32, s32);
+void Sound_call2(s32, s16 *);
+s32 func_8001DE84();
+void func_8001E6C0(s32, s32, s32);
+void func_8001EC0C();
+void func_8001F070();
+u8 *func_80031418(void);
+u8 *func_80031518(void);
+s32 func_80042238();
+s32 func_80042314();
+
+typedef struct {
+    u8 flags;
+    u8 pad1;
+    u8 kind;
+    u8 x3;
+    u8 x4;
+    u8 x5;
+    u8 pad6;
+    u8 angle;
+    u8 xC;
+    u8 xD;
+    u8 xE;
+    u8 xF;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad12;
+} Entry_80100168;
+
+typedef struct {
+    u8 flags;
+    u8 pad1;
+    u8 kind;
+    u8 x3;
+    u8 x4;
+    u8 x5;
+    u8 pad6[0xC - 0x6];
+    u8 xC;
+    u8 xD;
+    u8 xE;
+    u8 xF;
+    u8 pad10[0x14 - 0x10];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad1A[0x1C - 0x1A];
+    s32 fineX;
+    s32 fineY;
+    s32 fineZ;
+    u8 pad28[0x56 - 0x28];
+    s16 angle;
+    u8 pad58[0xCC - 0x58];
+    void *parts[4];
+} Object_80100168;
+
+typedef struct {
+    u8 pad0[0x8];
+    u8 x8;
+    u8 x9;
+    u8 padA[0x14 - 0xA];
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 pad1A[0x1C - 0x1A];
+    s32 fineX;
+    s32 fineY;
+    s32 fineZ;
+    u8 pad28[0xBD - 0x28];
+    u8 xBD;
+    u8 padBE[0x124 - 0xBE];
+    u16 x124;
+    u8 pad126[0x428 - 0x126];
+    s32 goalFineX;
+    s32 goalFineY;
+    s32 goalFineZ;
+    u8 pad434[0x438 - 0x434];
+    s16 goalX;
+    s16 goalY;
+    s16 goalZ;
+    u8 pad43E[0x440 - 0x43E];
+    s16 x440;
+    s16 x442;
+    s16 x444;
+    u8 pad446[0x448 - 0x446];
+    u8 x448;
+} Player_80100168;
+
+/* Runs the stage's event one step at a time: places its objects, shows the messages, moves the player and ends it. A skip request jumps to the next routine. */
+void func_80100168(u8 *work) {
+    extern u8 D_800A395C;
+    extern u16 D_800C0F96;
+    extern Entry_80100168 D_8010BE8C[];
+    extern Entry_80100168 D_8010BEDC[];
+    extern u8 D_8010BF2C[];
+    extern u8 D_8010BF78[];
+    extern u8 D_8010C078[];
+    extern u8 D_8010C088[];
+    extern Object_80100168 *D_801129A0;
+    void func_8001F158();
+    void func_80039820();
+    void func_8003A264();
+    void func_80053AA4();
+    Player_80100168 *player = (Player_80100168 *)&Player_work;
+    Object_80100168 *lead;
+    Object_80100168 *object;
+    void **slot;
+    s8 i;
+
+    switch (work[5]) {
+    case 0:
+        func_8001E6C0(0, 0, 0);
+        D_800BC7F0 = D_8010BF2C;
+        *(u8 **)(work + 0xA4) = D_8010C078;
+        *(s32 *)(work + 0xC) = 0;
+        if (func_80042238(player)) {
+            lead = (Object_80100168 *)func_80031518();
+            D_801129A0 = lead;
+            lead->flags = 1;
+            lead->kind = 0x11;
+            lead->x = -0x1AFF;
+            lead->y = -1;
+            lead->z = 0x21DF;
+            lead->x3 = 0;
+            lead->x4 = 0;
+            lead->x5 = 0;
+            lead->xC = 1;
+            lead->xD = 0;
+            lead->xE = 0;
+            lead->xF = 0;
+            lead->fineX = lead->x << 16;
+            lead->fineY = lead->y << 16;
+            lead->fineZ = lead->z << 16;
+            slot = lead->parts;
+            i = 3;
+            do {
+                object = (Object_80100168 *)func_80031418();
+                if (object != 0) {
+                    object->flags = D_8010BEDC[i].flags;
+                    object->kind = D_8010BEDC[i].kind;
+                    object->x3 = D_8010BEDC[i].x3;
+                    object->x4 = D_8010BEDC[i].x4;
+                    object->x5 = D_8010BEDC[i].x5;
+                    object->angle = D_8010BEDC[i].angle << 4;
+                    object->xC = D_8010BEDC[i].xC;
+                    object->xD = D_8010BEDC[i].xD;
+                    object->xE = D_8010BEDC[i].xE;
+                    object->xF = D_8010BEDC[i].xF;
+                    object->x = D_8010BEDC[i].x;
+                    object->y = D_8010BEDC[i].y;
+                    object->z = D_8010BEDC[i].z;
+                    object->fineX = object->x << 16;
+                    object->fineY = object->y << 16;
+                    object->fineZ = object->z << 16;
+                    *slot = object;
+                }
+                slot++;
+            } while (--i >= 0);
+            i = 3;
+            do {
+                object = (Object_80100168 *)func_80031418();
+                if (object != 0) {
+                    object->flags = D_8010BE8C[i].flags;
+                    object->kind = D_8010BE8C[i].kind;
+                    object->x3 = D_8010BE8C[i].x3;
+                    object->x4 = D_8010BE8C[i].x4;
+                    object->x5 = D_8010BE8C[i].x5;
+                    object->angle = D_8010BE8C[i].angle << 4;
+                    object->xC = D_8010BE8C[i].xC;
+                    object->xD = D_8010BE8C[i].xD;
+                    object->xE = D_8010BE8C[i].xE;
+                    object->xF = D_8010BE8C[i].xF;
+                    object->x = D_8010BE8C[i].x;
+                    object->y = D_8010BE8C[i].y;
+                    object->z = D_8010BE8C[i].z;
+                    object->fineX = object->x << 16;
+                    object->fineY = object->y << 16;
+                    object->fineZ = object->z << 16;
+                }
+            } while (--i >= 0);
+            work[5]++;
+        }
+        break;
+    case 1:
+        Obj_work_flag_change(8, 1);
+        work[5]++;
+        break;
+    case 2:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            MojiTaskExec2(0, 6);
+            work[5]++;
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            D_800A395C = 1;
+            func_80039820();
+            MojiTaskExec2(0, 9);
+            work[5]++;
+        }
+        break;
+    case 4:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            if (!(*(s32 *)&Moji_flag & 0xFF)) {
+                work[5]++;
+                player->x8 = 3;
+                player->x9 = 1;
+                player->xBD |= 0x10;
+                player->goalX = player->x;
+                player->goalY = player->y;
+                player->goalZ = player->z;
+                player->x440 = 0;
+                player->x442 = 0;
+                player->x444 = 0;
+                player->x448 = 0;
+                player->goalFineX = player->goalX << 16;
+                player->goalFineY = player->goalY << 16;
+                player->goalFineZ = player->goalZ << 16;
+            } else {
+                work[5] = 0;
+                work[4]++;
+            }
+        }
+        break;
+    case 5:
+        work[5]++;
+        player->x9++;
+        break;
+    case 6:
+        player->xBD |= 0x20;
+        D_800C0F96 = player->x124;
+        work[5]++;
+        break;
+    case 7:
+        if (player->z < 0x1C20) {
+            D_800C0F96 = 0;
+            D_801129A0->flags |= 6;
+            func_8001E6C0(0, 0, 0);
+            D_800BC7F0 = D_8010BF78;
+            *(u8 **)(work + 0xA4) = D_8010C088;
+            *(s32 *)(work + 0xC) = 0;
+            work[6] = 0xF0;
+            work[5]++;
+        }
+        break;
+    case 8:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            MojiTaskExec2(0, 0xA);
+            work[5]++;
+            player->x = player->goalX = -0x188C;
+            player->goalY = player->y = -1;
+            player->goalZ = player->z = 0x18C0;
+            player->x440 = 0x400;
+            player->x442 = 0;
+            player->x444 = 0;
+            player->goalFineX = player->fineX = player->goalX << 16;
+            player->goalFineY = player->fineY = player->goalY << 16;
+            player->goalFineZ = player->fineZ = player->goalZ << 16;
+        }
+        break;
+    case 9:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            D_801129A0->xC = 0;
+            Sound_call2(0x17B, &D_801129A0->x);
+            work[5]++;
+            func_8001F158();
+        }
+        break;
+    case 10:
+        if (work[6] == 0) {
+            work[5]++;
+        } else {
+            work[6]--;
+        }
+        break;
+    case 11:
+        Sound_call2(0x17D, &D_801129A0->x);
+        func_80042314(&Player_work);
+        Obj_work_flag_change(8, 2);
+        D_800A395C = 1;
+        func_8003A264();
+        work[0] = 0;
+        break;
+    }
+    func_8001EC0C();
+    func_8001F070();
+    if (func_8001DE84() && work[5] >= 2) {
+        Sound_call2(0x188, &D_801129A0->x);
+        func_80053AA4(0);
+        D_800A395C = 1;
+        func_80039820();
+        work[4] = 2;
+        work[5] = 0;
+    }
+}
 /* Scene script: waits, sets the camera and fade, then restores the player once the fade is done. */
 void func_801008FC(u8 *actor) {
     extern u8 Moji_flag[8];
@@ -59,7 +358,59 @@ void func_801008FC(u8 *actor) {
     func_8001F070();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0CB/../../../asm/ST0CB/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100A40);
+/* Places the player and a second object for the scene, then switches this object off. */
+void func_80100A40(u8 *actor) {
+    extern u8 D_800B51C4[];
+    extern s16 D_800B51C6;
+    extern s16 D_800B51C8;
+    extern s32 D_800B51CC;
+    extern s32 D_800B51D0;
+    extern s32 D_800B51D4;
+    extern s32 D_800B55D8;
+    extern s32 D_800B55DC;
+    extern s32 D_800B55E0;
+    extern s16 D_800B55E8;
+    extern s16 D_800B55EA;
+    extern s16 D_800B55EC;
+    extern s16 D_800B55F0;
+    extern s16 D_800B55F2;
+    extern s16 D_800B55F4;
+    extern u8 *D_801129A0;
+    extern struct PL_WORK2 Player_work;
+    void Obj_work_flag_change(s32, s32);
+    s32 func_80042314();
+    u8 *object = D_801129A0;
+    s16 value = -1;
+
+    D_800B55E8 = *(s16 *)D_800B51C4 = -0x188C;
+    D_800B55EA = D_800B51C6 = value;
+    D_800B55EC = D_800B51C8 = 0x18C0;
+    D_800B55D8 = D_800B51CC = 0xE7740000;
+    D_800B55DC = D_800B51D0 = 0xFFFF0000;
+    D_800B55E0 = D_800B51D4 = 0x18C00000;
+    D_800B55F0 = 0x400;
+    D_800B55F2 = 0;
+    D_800B55F4 = 0;
+    object[0] |= 6;
+    D_801129A0[9] = 3;
+    D_801129A0[0xC] = 0;
+    *(s16 *)(D_801129A0 + 0x14) = -0x1ADA;
+    *(s16 *)(D_801129A0 + 0x16) = value;
+    *(s16 *)(D_801129A0 + 0x18) = 0x149B;
+    *(s16 *)(D_801129A0 + 0x54) = 0;
+    value = *(s16 *)(D_801129A0 + 0x14);
+    *(s32 *)(D_801129A0 + 0x1C) = value << 16;
+    *(s32 *)(D_801129A0 + 0x20) = *(s16 *)(D_801129A0 + 0x16) << 16;
+    value = *(s16 *)(D_801129A0 + 0x18);
+    *(s32 *)(D_801129A0 + 0x24) = value << 16;
+    *(s16 *)(D_801129A0 + 0x56) = 0x5B;
+    *(s16 *)(D_801129A0 + 0x58) = 0;
+    object[0xEC] = 2;
+    *(s16 *)(D_801129A0 + 0x44) = 0x140;
+    ((void (*)(void *))func_80042314)(&Player_work);
+    Obj_work_flag_change(8, 2);
+    actor[0] = 0;
+}
 
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
