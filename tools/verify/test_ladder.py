@@ -144,6 +144,13 @@ class Merging(unittest.TestCase):
         text = "\n".join([o, *one, c, o, *two, c])
         self.assertEqual(ladder.clean(text).split("\n"), one + two)
 
+    def test_clean_keeps_old_style_parameters(self):
+        o, c = ladder.OPEN, ladder.CLOSE
+        one = ["void h(void);", "s32 f(actor)", "u8 *actor;", "{", "    actor[0] = 1;", "}"]
+        two = ["s32 g(actor, n)", "u8 *actor;", "s32 n;", "{", "    actor[0] = n;", "}"]
+        text = "\n".join([o, *one, c, o, *two, "void h(void);", c])
+        self.assertEqual(ladder.clean(text).split("\n"), one + two)
+
     def test_hoist_helper(self):
         text = '#include "common.h"\n\nint a;\n#include "auto_draft.h"\nint b;\n#include "auto_draft.h"\n'
         self.assertEqual(

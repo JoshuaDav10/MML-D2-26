@@ -50,6 +50,8 @@ USED = re.compile(r"\bjal\s+(\w+)|%(?:hi|lo)\((\w+)")
 GUARD = re.compile(r"(?ms)^#ifndef (STAGE_\w+_H)\n#define \1\n(.*?)^#endif[^\n]*\n")
 TYPEDEF = re.compile(r"(?ms)^typedef\b[^;{]*(?:\{.*?^\}[^;\n]*)?;\n")
 ONE_LINE = re.compile(r"^(?!typedef|return|#)[A-Za-z_][^{}=]*;$")
+# The name line of an old-style definition: `s32 f(a, b)` with nothing after it.
+OLD_STYLE = re.compile(r"^[A-Za-z_][\w \*]*\b\w+\((?:\w+(?:, ?\w+)*)?\)$")
 TABLE_CALL = re.compile(r"\*\(&(D_[0-9A-F]{8}) \+ \((.+?) \* 4\)\)\(")
 CONTEXT_TAIL = "\ntypedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;\n"
 # Translator settings to try, in order. Measured on 300 functions the plain
@@ -820,7 +822,7 @@ def lift_headers(text, written):
 
 def clean(text):
     """Strip batch markers and declarations that repeat an earlier line."""
-    out, seen, inside = [], set(), False
+    out, seen, inside, parameters = [], set(), False, False
     for line in text.split("\n"):
         if line == OPEN:
             inside = True
@@ -829,6 +831,12 @@ def clean(text):
             inside = False
             continue
         key = re.sub(r"\s+", " ", line.rstrip())
+        # An old-style definition lists its parameter types between the name
+        # line and the brace. They are part of the function, not declarations.
+        if parameters and not key.startswith("{"):
+            out.append(line)
+            continue
+        parameters = bool(OLD_STYLE.match(key))
         # only lines that start in the first column. Locals are indented.
         repeat = ONE_LINE.match(key) or key.startswith('#include "')
         if repeat and key in seen and inside:
