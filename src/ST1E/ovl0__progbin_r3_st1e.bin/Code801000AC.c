@@ -449,8 +449,53 @@ void func_80102134(void *actor) {
     func_8010200C(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010227C);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801022F0);
+void func_8002F9C4(s32, s32);
+extern FaceCue D_80104CFC;
+extern FaceCue D_80104D8C;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010227C(u8 *work) {
+    func_8002F9C4((s32)work, 0);
+    M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
+    M2C_FIELD(work, s32 *, 0x15C) = 0x42100200;
+    D_801098F8 = &D_80104CFC;
+    D_801098FC = &D_80104D8C;
+    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
+}
+
+typedef struct {
+    u8 pad0[0xA];
+    u8 step;
+    u8 padB[2];
+    u8 active;
+    u8 padE[0x98 - 0xE];
+    u8 *command;
+} StageSequenceStep;
+
+/* Start a sequence, then wait for command 9 before advancing again. */
+void func_801022F0(StageSequenceStep *work) {
+    switch (work->step) {
+    case 0:
+        func_800322A8(work, 0x10, 0);
+        work->active = 1;
+        work->step++;
+        break;
+    case 2:
+        work->active = 0;
+        if (*work->command == 9) {
+            work->active = 1;
+            work->step++;
+        }
+        break;
+    case 1:
+    case 3:
+        break;
+    case 4:
+        work->active = 0;
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010238C);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102468);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010258C);
@@ -527,7 +572,19 @@ void func_80102940(void *actor) {
     func_80102818(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102A88);
+extern FaceCue D_80105164;
+extern FaceCue D_801051E8;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80102A88(u8 *work) {
+    func_8002F9C4((s32)work, 0);
+    M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
+    M2C_FIELD(work, s32 *, 0x15C) = 0x42100200;
+    D_80109910 = &D_80105164;
+    D_80109914 = &D_801051E8;
+    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102AFC);
 
 /* On the first step, starts animation 1 and advances. */

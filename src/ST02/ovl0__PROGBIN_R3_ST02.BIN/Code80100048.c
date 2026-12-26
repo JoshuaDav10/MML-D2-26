@@ -646,7 +646,21 @@ M2C_UNK func_80102C44(u8 *actor) {
     return func_80102ADC(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102D54);
+void func_8002F9C4(s32, s32);
+extern CueEntry D_80107644;
+extern CueEntry D_80107688;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80102D54(u8 *work) {
+    func_8002F9C4((s32)work, 0);
+    func_800322A8(work, 0x10, 0);
+    M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
+    M2C_FIELD(work, s32 *, 0x15C) = 0x42100200;
+    D_8010A608 = &D_80107644;
+    D_8010A60C = &D_80107688;
+    M2C_FIELD(work, s16 *, 0x56) = 0x800;
+    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102DDC(void *arg0) {

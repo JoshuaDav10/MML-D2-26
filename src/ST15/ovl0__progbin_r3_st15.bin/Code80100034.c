@@ -223,7 +223,19 @@ void func_80100EA8(void *actor) {
     func_80100D80(actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80100FF0);
+void func_8002F9C4(s32, s32);
+extern FaceCue D_80102C54;
+extern FaceCue D_80102C8C;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100FF0(u8 *work) {
+    func_8002F9C4((s32)work, 0);
+    M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
+    M2C_FIELD(work, s32 *, 0x15C) = 0x42100200;
+    D_80108504 = &D_80102C54;
+    D_80108508 = &D_80102C8C;
+    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
+}
 
 void func_800322A8(void *, s32, s32);
 

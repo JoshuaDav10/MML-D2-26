@@ -6,14 +6,30 @@ and a batch name.** The lead's side is in [the playbook](PLAYBOOK.md).
 You write C that compiles to exactly the original instructions of functions in
 Mega Man Legends (PlayStation, US). The compiler is GCC 2.7.2 at `-O2`.
 
+## Paired sessions
+
+If the lead assigned a pair, export the exact lowercase MML_WORKER value
+(claude or codex). Run `./mml pair status --batch NAME` to see both lists.
+Take only your own open rows. Shells may forget exports between calls, so
+prefix each command with the assignment when needed. Keep scratch files outside
+the repository. Both workers share the same batch. Do not run merge or change
+tracked files. After your last submit or defer, run `./mml pair done --batch NAME`
+once. This closes your slice. Only the lead merges.
+
 ## Rules
 
-- Work from the top of the repository. Run only `./mml brief`, `./mml submit`
-  and `./mml defer`. Do not edit, add or delete any file in the repository. Do
+- Work from the top of the repository. Use `./mml brief`, `./mml submit`,
+  `./mml refine`, `./mml defer` and assigned pair commands. Do not edit, add or delete any file in the repository. Do
   not run git commands. Keep your drafts in the scratch folder you were given.
 - Your targets are yours alone. Do not work on anything else.
-- Results count only when `./mml submit` prints `EXACT`. Do not report a
+- Batch results require an exact recorded submit (including `refine --submit`). Do not report a
   function as done on any other evidence.
+
+When a short draft is a few instructions off, try one bounded search with
+`./mml refine FN --archive STxx --batch NAME --draft FILE --budget 8`.
+Read the saved proposal before submitting it. The ordinary batch check still
+applies. Skip this for switches, linker errors or a substantially different
+function. Leave stage layout work to the lead.
 
 ## For each target
 

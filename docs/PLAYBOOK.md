@@ -165,24 +165,102 @@ reader. Blind variation does not close the gap.
   `Machine translation. Byte-exact, not yet read or named by a person.` and
   reach fields by raw offset through `include/auto_draft.h`. Count them with
   `grep -rc "Machine translation" src`. Naming them is separate, cheaper work.
-- A function with a jump table cannot be checked by `./mml try`, because its
-  data needs a new line in the stage's yaml. Those stay with the lead. See the
-  jump-table section in `notes/LESSONS.md`.
-- `map-first` rows sit in files not yet split into functions. `./mml map-stages`
-  is the tool for that.
+- For a jump table use the scratch switch check below. Ordinary linked trials
+  reuse the old data layout.
 - A copy is made by swapping symbol names and changed numbers. When a look-alike
   uses a named struct field at a different offset, the copy fails and `submit`
   lists it. Write a second draft for one of the listed ones and it is copied on.
 
-## Levers not built yet
+## Two workers on one verified checkout
 
-- A scored search over statement order and local declaration order for a
-  near-miss draft, run inside `submit`. One worker did this by hand with a
-  script and it paid.
-- When a copy fails because a look-alike uses another struct offset, rewrite
-  the named field by offset. Today that needs a second draft.
-- Feed jump tables to the translator. It refuses about 320 functions only
-  because the table is missing from its input. The table can be read from the
-  stage program and written out as a small listing.
-- A naming pass over machine translations by a small model, checked by the same
-  `submit`, since a renamed function must still be exact.
+Run `./mml setup` after updating from an older checkout. It upgrades only the
+known previous maspx hash and verifies the new one. A clean build is required
+before starting a queue. The division patch preserves spacing after mflo/mfhi
+and lets signed division go through the normal zero and overflow checks.
+
+For a shared machine, the lead starts a fresh batch on a verified commit.
+
+```sh
+./mml queue
+./mml pair start --batch duo1 --each 20
+./mml pair status --batch duo1
+```
+
+The assignment file is `.mml/batches/duo1/pair.csv`. Families are assigned as
+units. A worker may try another copy within its own family. Each worker uses
+a different scratch directory and the same batch. See WORKER_BRIEF.md.
+The snippets below illustrate the two shells. Set the role in each shell.
+
+```sh
+export MML_WORKER=claude  # use codex in the other shell
+./mml pair status --batch duo1
+# brief, refine, submit or defer assigned targets
+./mml pair done --batch duo1
+```
+
+The shared source copies are replaced atomically. Concurrent changes to one
+file force another linked check under the file lock. The lead leaves
+MML_WORKER unset, inspects open and deferred work, then runs these commands
+after both workers signal completion. Stop on a failed check.
+
+```sh
+./mml pair status --batch duo1
+./mml batch spread duo1 && ./mml batch check duo1 && ./mml batch merge duo1
+```
+
+Review the diff and stage only the intended files. Run `./mml verify --staged`,
+commit, then run `./mml verify`, `./mml test --linked` and `./mml queue`.
+Keep HEAD, the queue and tracked inputs fixed while workers are active.
+A done signal means the worker stopped. It does not certify every row.
+The files and locks live under the ignored .mml directory. A second machine
+cannot join this pair via Git alone.
+
+## Bounded near-miss search
+
+```sh
+./mml refine FN --archive STxx --batch NAME --draft /tmp/attempt.c --budget 12
+```
+
+Omit --draft for an m2c seed. The budget includes the first compilation.
+The search moves nearby declarations or simple stores and tests an omitted
+first pointer argument when the main executable has a known two-integer
+callee. It scores differing instructions and uses the complete linked image
+for acceptance. Results stay in the batch's refined directory. Read best.c.
+Use submit for an approved draft or --submit to record and spread a linked
+match directly. Exit 1 means the best draft still differs. Try this selectively.
+In the first sample, ordering alone closed no previous misses. Combining
+argument recovery with ordering closed ST02/80102D54 and ST15/80100FF0
+in four trials each. For a function already in C, test an edited complete
+source file with `./mml try FN --archive STxx --file FILE`. Submit accepts stubs.
+
+## Switches
+
+```sh
+./mml switches --batch survey --copies
+./mml switches --batch survey --drafts --limit 10
+./mml switches 80111524 --archive ST03 --batch survey
+./mml switches 80111524 --archive ST03 --batch survey --check /tmp/attempt.c
+```
+
+The first command decodes tables without running m2c. By default only
+non-reuse rows are selected. --copies includes remaining distinct siblings.
+The named form writes one draft. The survey lives in
+`.mml/batches/NAME/switches/COMMIT/`. Treat these files as generated.
+The scanner checks the address calculation, bounds test and in-function
+labels against a verified image. Repeated case destinations are preserved.
+On 2daaac2 all 458 candidates decoded and 439 produced drafts. Drafts carry
+zero progress credit. The normal auto pass skips computed jumps.
+
+For a single contiguous stage table, --check rebuilds the program in scratch,
+compares the address, size and whole program, and writes exact.diff only on
+success. The report prints the log directory. Review the patch before applying
+it on a clean checkout outside worker rounds. The full verification sequence
+above is still required. Main-game checks, multiple tables, disjoint data
+owned by the same file and extra constants may require a manual split.
+Use the jump-table notes in notes/LESSONS.md. Keep the surrounding data in
+place. Never change a reference or the verifier to accept a miss.
+
+## Further experiments
+
+- Improve copy adaptation across different field layouts.
+- Name and type machine translations in small, independently checked batches.

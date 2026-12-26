@@ -34,10 +34,13 @@ from pathlib import Path
 
 import focus
 import workqueue
+import switches
+import refine
+import pairing
 from toolchain import HERE, PYTHON, ROOT, STATE
 
 BATCHES = STATE / "batches"
-COMMANDS = ("auto", "brief", "submit", "defer", "batch")
+COMMANDS = ("pair", "switches", "refine", "auto", "brief", "submit", "defer", "batch")
 OPEN, CLOSE = "/*<batch*/", "/*batch>*/"
 MACHINE = "/* Machine translation. Byte-exact, not yet read or named by a person. */"
 SYMBOL = re.compile(r"\b(?:func|D|jtbl)_[0-9A-Fa-f]{8}\b")
@@ -62,7 +65,7 @@ class Batch:
     """A private folder of recorded drafts. Safe for several writers at once."""
 
     def __init__(self, name):
-        if not re.fullmatch(r"[\w.-]+", name):
+        if name in (".", "..") or not re.fullmatch(r"[\w.-]+", name):
             raise ValueError("Batch names use letters, digits, dot, dash, underscore.")
         self.name = name
         self.dir = BATCHES / name
@@ -96,7 +99,10 @@ class Batch:
             mark.parent.mkdir(parents=True, exist_ok=True)
             mark.write_text(hashlib.sha1((ROOT / source).read_bytes()).hexdigest())
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text)
+        # Readers see the old or the new source, never a partially written file.
+        tmp = path.with_suffix(f".{os.getpid()}.{time.monotonic_ns()}")
+        tmp.write_text(text)
+        tmp.replace(path)
 
     @contextlib.contextmanager
     def lock(self, key):
@@ -112,7 +118,7 @@ class Batch:
         path = self.dir / (table + ".csv")
         if not path.is_file():
             return []
-        with path.open() as f:
+        with self.lock(table), path.open() as f:
             return list(csv.DictReader(f))
 
     def append(self, table, row):
@@ -461,7 +467,7 @@ def tidy_machine(body):
     return re.sub(r"(?m)^(?=[A-Za-z_][^;=\n]*\)\s*\{\s*$)", MACHINE + "\n", body, count=1)
 
 
-def machine_draft(world, batch, label, flags=(), committed=False, above=None):
+def machine_draft(world, batch, label, flags=(), committed=False, above=None, listing=None):
     """Translate one function with no person or model. None if it cannot.
 
     With committed, the translator sees the file as committed, not as the batch
@@ -469,7 +475,7 @@ def machine_draft(world, batch, label, flags=(), committed=False, above=None):
     file serves every function in it, but it misses declarations added by
     drafts recorded since.
     """
-    listing = world.listing(label)
+    listing = listing or world.listing(label)
     if not listing or not (ROOT / "tools/m2c/m2c.py").is_file():
         return None
     source = world.rows[label]["source"]
@@ -486,7 +492,10 @@ def machine_draft(world, batch, label, flags=(), committed=False, above=None):
     if p.returncode or not body or "M2C_ERROR" in body:
         return None
     head = '#include "auto_draft.h"\n' if "M2C_" in body or "NULL" in body else ""
-    return head + tidy_machine(body) + "\n"
+    result = head + tidy_machine(body) + "\n"
+    if int(world.task.get(label, {}).get("Computed jumps", 0)):
+        result = result.replace(MACHINE, "/* Machine draft. Unverified switch and field types. */")
+    return result
 
 
 def auto(args, world, batch):
@@ -497,6 +506,7 @@ def auto(args, world, batch):
     tasks = [
         t for t in world.tasks
         if t["Tier"] in tiers and t["Target"] in world.rows
+        and not int(t["Computed jumps"])
         and t["Source"].endswith(".c") and t["Target"] not in skip
         and (not args.archive or t["Target"].split("/")[0].lower() == args.archive.lower())
     ][: args.limit]  # fmt: skip
@@ -668,9 +678,26 @@ def brief(args, world, batch):
             print(f"  {m[1][-4:]}  {re.sub(r'  +', ' ', m[2])}")
         elif line.strip().startswith((".L", "glabel")) or line.strip().endswith(":"):
             print(line.strip())
-    draft = machine_draft(world, batch, label, above=above)
+    jump = int(task.get("Computed jumps", 0))
+    if jump:
+        try:
+            augmented, tables = switches.recover(world, label)
+            print("\n== Switch tables (program offsets) ==")
+            print(switches.describe(tables))
+            with tempfile.TemporaryDirectory() as d:
+                asm = Path(d) / "switch.s"
+                asm.write_text(augmented)
+                draft = machine_draft(world, batch, label, above=above, listing=asm)
+        except ValueError as error:
+            print(f"No safe switch listing: {error}")
+            draft = None
+    else:
+        draft = machine_draft(world, batch, label, above=above)
     if draft:
-        status, lines = trial(row, focus.insert(text, row["name"], wrap(draft)))
+        if jump:
+            status, lines = "UNVERIFIED", ["Test the table layout with ./mml switches --check."]
+        else:
+            status, lines = trial(row, focus.insert(text, row["name"], wrap(draft)))
         print(f"\n== Machine draft: {status} ==")
         print(draft.strip())
         print("-- result --")
@@ -892,6 +919,23 @@ def register(sub):
         cmd.add_argument("--batch", default="current", help="batch name")
         return cmd
 
+    pair = sub.add_parser("pair", help="assign two workers disjoint families in a shared batch")
+    pair.add_argument("action", choices=("start", "status", "done"))
+    pair.add_argument("--batch", required=True)
+    pair.add_argument("--each", type=focus.positive, default=20)
+    r = common(sub.add_parser("refine", help="score nearby declaration and store orders"))
+    r.add_argument("--draft", type=Path, help="default: fresh machine draft")
+    r.add_argument("--budget", type=focus.positive, default=16)
+    r.add_argument("--submit", action="store_true", help="record only an exact linked result")
+    r.add_argument("--no-copy", action="store_true")
+    j = common(sub.add_parser("switches", help="recover verified jump tables for m2c"), False)
+    j.add_argument("function", nargs="?")
+    j.add_argument("--archive")
+    j.add_argument("--check", type=Path, metavar="DRAFT", help="scratch-build one stage switch and compare the whole linked program")
+    j.add_argument("--drafts", action="store_true", help="run m2c on recovered listings")
+    j.add_argument("--copies", action="store_true", help="include reuse targets")
+    j.add_argument("--limit", type=focus.positive, default=100000)
+    j.add_argument("-j", "--jobs", type=focus.positive, default=4)
     a = common(sub.add_parser("auto", help="machine-translate the queue, keep what is exact"), False)  # fmt: skip
     a.add_argument("--tier", default="standard,hard")
     a.add_argument("--archive", help="only this archive, such as ST11 or rock_neo")
@@ -917,7 +961,8 @@ def main(args, git):
     focus.check_trial_inputs(git, world.head, world.report)
     batch = Batch(args.batch)
     run = {
-        "auto": auto, "brief": brief, "submit": submit_command,
+        "pair": pairing.run, "refine": refine.run, "switches": switches.scan, "auto": auto, "brief": brief, "submit": submit_command,
         "defer": defer, "batch": batch_command,
     }  # fmt: skip
-    return run[args.cmd](args, world, batch)
+    with pairing.session(args, world, batch, who()):
+        return run[args.cmd](args, world, batch)

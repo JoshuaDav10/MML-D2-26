@@ -199,13 +199,7 @@ def preprocess(tmp, run, row, source):
     return run(["cpp", *options, row["source"]])
 
 
-def compile_object(run, name, stage, pp):
-    """Shared by linked trials and preprocessed permuter candidates."""
-
-    def options(key):
-        return flags(key, stage, ROOT)
-
-    cc = run([ROOT / "bin/cc1-27", *options("CC_FLAGS")], pp)
+def require_c_body(cc, name):
     body = re.findall(
         r"^\s*\.ent\s+"
         + re.escape(name)
@@ -223,6 +217,16 @@ def compile_object(run, name, stage, pp):
         raise ValueError(
             f"{name} has no independent C body. Replace its stub or use --draft."
         )
+
+
+def compile_object(run, name, stage, pp):
+    """Shared by linked trials and preprocessed permuter candidates."""
+
+    def options(key):
+        return flags(key, stage, ROOT)
+
+    cc = run([ROOT / "bin/cc1-27", *options("CC_FLAGS")], pp)
+    require_c_body(cc, name)
     asm = run(
         [PYTHON, ROOT / "tools/maspx/maspsx.py", "--no-macro-inc", "--expand-div"], cc
     )
