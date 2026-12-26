@@ -3,6 +3,7 @@
 #include "stage_flyer_update.h"
 #include "stage_actor_update.h"
 #include "stage_npc_actor.h"
+#include "auto_draft.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -18,7 +19,31 @@ INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_S
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A8D4);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A8F4);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A914);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A9A8);
+M2C_UNK Sce_flag_off(M2C_UNK);
+s32 Sce_flag_test(M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010A9A8(void *arg0) {
+    s32 temp_v1;
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xA);
+    temp_v1 = temp_v0 & 0xFF;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (temp_v0 + 1);
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0;
+        /* fallthrough */
+    case 1:
+        if (Sce_flag_test(0x609) != 0) {
+            Sce_flag_off(0x609);
+            M2C_FIELD(arg0, s8 *, 0xAC) = 0x10;
+            M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+        }
+        return;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AA28);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AB8C);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010ACFC);
@@ -29,8 +54,45 @@ INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_S
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B444);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B63C);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B6D0);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B7DC);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B858);
+M2C_UNK func_8001DDE4(M2C_UNK);
+extern s16 D_800B51C8;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010B7DC(UpdateActor *arg0) {
+    if (D_800B51C8 < -0x5153) {
+        func_8001DDE4(0x1F);
+        arg0->routine += 1;
+    }
+    func_80032488(arg0);
+    func_8002C8CC(arg0, 0x30, 0x200, 0);
+    func_80051B68(arg0, 1, -1, 0);
+}
+
+M2C_UNK func_8002FEA4(u8 *, s16, M2C_UNK, M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010B858(u8 *arg0) {
+    s16 temp_v0;
+
+    if (M2C_FIELD(arg0, s16 *, 0x44) != 0) {
+        if (!(*(u16 *)0x1F800002 & 7)) {
+            Sound_call2(0x10D, arg0 + 0x14);
+        }
+        func_8002FEA4(arg0, M2C_FIELD(arg0, s16 *, 0x44), 0, 0);
+        temp_v0 = func_80048E6C(arg0);
+        M2C_FIELD(arg0, s16 *, 0x16) = temp_v0;
+        M2C_FIELD(arg0, s32 *, 0x20) = (s32) (temp_v0 << 0x10);
+    } else {
+        func_80051B68((UpdateActor *) arg0, 1, -1, 0);
+    }
+    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+        func_80032488((UpdateActor *) arg0);
+    } else {
+        func_800322A8(arg0, (s32) M2C_FIELD(arg0, s8 *, 0xE), 0);
+        M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    }
+    func_8002C8CC((UpdateActor *) arg0, 0x30, 0x200, 0);
+}
 
 void func_8010B930(u8 *work) {
     D_801170B8[work[0x8]](work);

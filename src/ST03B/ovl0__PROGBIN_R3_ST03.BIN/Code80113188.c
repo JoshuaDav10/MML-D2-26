@@ -1,6 +1,7 @@
 #include "common.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
+#include "auto_draft.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -71,7 +72,16 @@ s32 func_801136E8(PaletteAnim *anim) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_8011379C);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801137E4);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113894);
+s32 Sce_flag_test(M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80113894(void *arg0) {
+    if (Sce_flag_test(0x60D) != 0) {
+        M2C_FIELD(arg0, s8 *, 9) = 0;
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801138D8);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113A30);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113C50);
@@ -89,5 +99,14 @@ void func_801140BC(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801140F8);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80114104);
+s32 Sce_flag_test(M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80114104(void *arg0) {
+    if (Sce_flag_test(0x60C) != 0) {
+        M2C_FIELD(arg0, s8 *, 8) = 2;
+        M2C_FIELD(arg0, s8 *, 9) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80114140);

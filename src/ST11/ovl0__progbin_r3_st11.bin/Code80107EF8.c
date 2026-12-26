@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stage_effect_init.h"
+#include "auto_draft.h"
 
 /* Split from Code801000B4.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
@@ -79,7 +80,16 @@ void func_80108394(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801083D0);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108688);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80108688(void *arg0) {
+    s32 temp_s0;
+
+    temp_s0 = func_80048C60(arg0 + 0x38);
+    if ((temp_s0 == func_80048C60(D_800B51C4)) && (Sce_flag_test(0x7B1) != 0)) {
+        M2C_FIELD(arg0, s8 *, 0xB) = 0x18;
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801086F4);
 
@@ -98,7 +108,13 @@ void func_801089AC(EVE_WORK *evp) {
 }
 void func_801089B4(EVE_WORK *evp) {
 }
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801089BC);
+extern s32 (*D_8010E178[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801089BC(void *arg0) {
+    D_8010E178[M2C_FIELD(arg0, u8 *, 8)]();
+    M2C_FIELD(arg0, s32 *, 0x48) = 0;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108A08);
 
@@ -106,12 +122,21 @@ INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108DA4);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80109034);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80109034(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
+}
 
 void func_80109050(u8 *work) {
     D_8010E26C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_8010908C);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010908C(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 9) = 0;
+    M2C_FIELD(arg0, s8 *, 0xA) = 0;
+    M2C_FIELD(arg0, s8 *, 0xB) = 0;
+    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801090A8);

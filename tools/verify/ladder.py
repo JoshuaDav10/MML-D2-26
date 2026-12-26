@@ -367,7 +367,9 @@ def tidy_machine(body):
         body = re.sub(
             rf"(?m)^extern \S+ {table};$", f"extern s32 (*{table}[])();", body
         )
-    return body
+    body = re.sub(r"(?m)[ \t]+/\* extern \*/$", "", body)
+    # the marker sits on the function, below the declarations it needs
+    return re.sub(r"(?m)^(?=[A-Za-z_][^;=\n]*\)\s*\{\s*$)", MACHINE + "\n", body, 1)
 
 
 def machine_draft(world, batch, label, flags=(), committed=False):
@@ -392,7 +394,7 @@ def machine_draft(world, batch, label, flags=(), committed=False):
     if p.returncode or not body or "M2C_ERROR" in body:
         return None
     head = '#include "auto_draft.h"\n' if "M2C_" in body or "NULL" in body else ""
-    return head + MACHINE + "\n" + tidy_machine(body) + "\n"
+    return head + tidy_machine(body) + "\n"
 
 
 def auto(args, world, batch):

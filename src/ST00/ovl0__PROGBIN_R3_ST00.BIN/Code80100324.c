@@ -5,6 +5,7 @@
 #include "stage_thrown_object.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
+#include "auto_draft.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -63,32 +64,240 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100614);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100738);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801007F0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010086C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010086C(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x1E) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 2;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010089C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801008A4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801008D4);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801008A4(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801008D4(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x24);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(temp_a1, s8 *, 9) = 2;
+        M2C_FIELD(temp_a1, s32 *, 0x20) = 0xFEF00000;
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+        M2C_FIELD(temp_a1, s32 *, 0x1C) = 0;
+        M2C_FIELD(temp_a1, s32 *, 0x24) = 0x0D590000;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x14) {
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+        M2C_FIELD(temp_a1, s8 *, 9) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100920);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801009B0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100A3C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100A70);
+extern s8 D_800A2D0B;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801009B0(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x24);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(temp_a1, s8 *, 9) = 4;
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x78) {
+        D_800A2D0B = 1;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0xD2) {
+        M2C_FIELD(temp_a1, s8 *, 9) = 5;
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x136) {
+        M2C_FIELD(temp_a1, s8 *, 9) = 7;
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x172) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x2C), s8 *, 9) = 1;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100A3C(void *arg0) {
+    void *temp_a0;
+
+    temp_a0 = M2C_FIELD(arg0, void **, 0x24);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x32) {
+        M2C_FIELD(temp_a0, s8 *, 9) = 8;
+        M2C_FIELD(temp_a0, s8 *, 0xA) = 0;
+        M2C_FIELD(temp_a0, s32 *, 0x20) = (s32) (M2C_FIELD(temp_a0, s32 *, 0x20) + 0x500000);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100A70(void *arg0) {
+    void *temp_a0;
+
+    temp_a0 = M2C_FIELD(arg0, void **, 0x2C);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x3C) {
+        M2C_FIELD(temp_a0, s8 *, 9) = 2;
+        M2C_FIELD(temp_a0, s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100A94);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100BE8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100C30);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100D04);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100D34);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100BE8(void *arg0) {
+    u8 *temp_v1;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        temp_v1 = M2C_FIELD(arg0, u8 **, 0x2C);
+        *temp_v1 &= 0xFD;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 0xA;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100C30(void *arg0) {
+    void *temp_v0;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        temp_v0 = M2C_FIELD(arg0, void **, 0x24);
+        M2C_FIELD(temp_v0, s8 *, 9) = 0xB;
+        M2C_FIELD(temp_v0, s8 *, 0xA) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x1C) = 0;
+        M2C_FIELD(temp_v0, s32 *, 0x20) = 0;
+        M2C_FIELD(temp_v0, s16 *, 0x56) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 1) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x34), s8 *, 9) = 1;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x34), s8 *, 0xA) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0xD) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x38), s8 *, 9) = 1;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x38), s8 *, 0xA) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x19) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x3C), s8 *, 9) = 1;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x3C), s8 *, 0xA) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x44) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), s8 *, 9) = 3;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100D04(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), s8 *, 9) = 3;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100D34(void *arg0) {
+    void *temp_a0;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        temp_a0 = M2C_FIELD(arg0, void **, 0x24);
+        M2C_FIELD(temp_a0, s8 *, 9) = 0xC;
+        M2C_FIELD(temp_a0, s8 *, 0xA) = 0;
+        M2C_FIELD(temp_a0, s32 *, 0x24) = (s32) (M2C_FIELD(temp_a0, s32 *, 0x24) + 0xC80000);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100D6C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100E9C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100ECC);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100E9C(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80100ECC(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 11;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80100EFC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010102C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801010C4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101364);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010141C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010148C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801014BC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801014EC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101528);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101598);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010148C(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 4;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801014BC(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 5;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801014EC(void *arg0) {
+    void *temp_v1;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        temp_v1 = M2C_FIELD(arg0, void **, 0x28);
+        M2C_FIELD(temp_v1, s32 *, 0x1C) = 0x01F40000;
+        M2C_FIELD(temp_v1, s32 *, 0x20) = 0xE3FF0000;
+        M2C_FIELD(temp_v1, s32 *, 0x24) = 0x01800000;
+        M2C_FIELD(temp_v1, s16 *, 0x15E) = 0x4210;
+    }
+}
+
+void *func_80031618();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101528(void *arg0) {
+    void *temp_v0;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        temp_v0 = func_80031618();
+        if (temp_v0 != NULL) {
+            M2C_FIELD(temp_v0, s8 *, 0) = 1;
+            M2C_FIELD(temp_v0, s8 *, 2) = 5;
+            M2C_FIELD(temp_v0, s8 *, 0xC) = 5;
+            M2C_FIELD(temp_v0, s8 *, 0xE) = 2;
+            M2C_FIELD(temp_v0, s16 *, 0x1C) = 0x1F4;
+            M2C_FIELD(temp_v0, s16 *, 0x1E) = -0x1D50;
+            M2C_FIELD(temp_v0, s8 *, 0xD) = 0;
+            M2C_FIELD(temp_v0, s16 *, 0x20) = 0xEC;
+        }
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101598(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 6;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801015C8);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101618);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101620);
@@ -96,29 +305,175 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101668);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101670);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101678);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101680);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801016B0);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101680(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x1E) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 9;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801016B0(void *arg0) {
+    void *temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, void **, 0x28);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(temp_a1, s8 *, 9) = 3;
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+        M2C_FIELD(temp_a1, s32 *, 0x24) = 0;
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x3C) {
+        M2C_FIELD(temp_a1, s8 *, 9) = 0;
+        M2C_FIELD(temp_a1, s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801016EC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101764);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101764(void *arg0) {
+    void *temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, void **, 0x24);
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(temp_v1, s32 *, 0x24) = 0xFC380000;
+        M2C_FIELD(temp_v1, s8 *, 9) = 0xA;
+        M2C_FIELD(temp_v1, s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010178C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101794);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801017E8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010180C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101794(void *arg0) {
+    void *temp_v1;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x3C) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 0xB;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+        temp_v1 = M2C_FIELD(arg0, void **, 0x34);
+        M2C_FIELD(temp_v1, u8 *, 0) = (u8) (M2C_FIELD(temp_v1, u8 *, 0) | 2);
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x34), s8 *, 9) = 1;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801017E8(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s32 *, 0x24) = 0xFE400000;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010180C(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 9) = 2;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010183C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101844);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101844(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 9) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0xA) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x34), s8 *, 0xA) = 2;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101880);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101888);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010190C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010194C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101B6C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101B6C(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0xf) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 9) = 1;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101B9C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101D80);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101D88);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101DAC);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101D88(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x23) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0x128) = 0xC;
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101DAC(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 1;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101DDC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101DE4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101EF0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101F44);
+void *func_80031618();
+extern void *D_8012243C;
+extern void *D_80122440;
+extern void *D_80122444;
+extern void *D_80122448;
+extern void *D_8012244C;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101DE4(void *arg0) {
+    void *temp_v0;
+
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 9) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0xA) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+        func_80031988(D_8012243C);
+        func_80031988(D_80122440);
+        func_80031988(D_80122444);
+        func_80031988(D_80122448);
+        func_80031988(D_8012244C);
+    }
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0x3C) {
+        temp_v0 = func_80031618();
+        if (temp_v0 != NULL) {
+            M2C_FIELD(temp_v0, s8 *, 0) = 1;
+            M2C_FIELD(temp_v0, s8 *, 2) = 5;
+            M2C_FIELD(temp_v0, s8 *, 0xC) = 5;
+            M2C_FIELD(temp_v0, s8 *, 0xE) = 2;
+            M2C_FIELD(temp_v0, s16 *, 0x1C) = -0x100;
+            M2C_FIELD(temp_v0, s16 *, 0x1E) = -0x2D8;
+            M2C_FIELD(temp_v0, s8 *, 0xD) = 0;
+            M2C_FIELD(temp_v0, s16 *, 0x20) = -0x370;
+        }
+    }
+}
+
+M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101EF0(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 9) = 2;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0xA) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x28), s8 *, 0x128) = 0xD;
+        Obj_work_flag_change(0x40, 0x80);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80101F44(void *arg0) {
+    if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 9) = 0;
+        M2C_FIELD(M2C_FIELD(arg0, void **, 0x24), s8 *, 0xA) = 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101F74);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80101F7C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80102018);
@@ -141,14 +496,36 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80103FAC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104078);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801041B0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104474);
+M2C_UNK func_801044B4();
+M2C_UNK func_80104808();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80104474(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_80104808();
+        return;
+    }
+    func_801044B4();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801044B4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104524);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010452C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010452C(void *arg0) {
+    M2C_FIELD(arg0, s16 *, 0xC) = 0x1F4;
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104544);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801045EC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104730);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104764);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80104764(s32 arg0) {
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010478C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104808);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80104864);
@@ -163,7 +540,18 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80105974);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80105D10);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80105DEC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010602C);
+M2C_UNK func_8010606C();
+M2C_UNK func_80106218();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010602C(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_80106218();
+        return;
+    }
+    func_8010606C();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010606C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80106218);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801062EC);
@@ -191,7 +579,32 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80106B10);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80106F48);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107060);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801071C0);
+M2C_UNK func_80107488();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801071C0(void *arg0) {
+    s32 temp_v1;
+    u8 temp_v0;
+    u8 temp_v0_2;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 9);
+    temp_v1 = temp_v0 & 0xFF;
+    switch (temp_v1) {                              /* irregular */
+    case 0:
+        M2C_FIELD(arg0, u8 *, 9) = (u8) (temp_v0 + 1);
+        /* fallthrough */
+    case 1:
+        temp_v0_2 = M2C_FIELD(arg0, u8 *, 0xA) - 1;
+        M2C_FIELD(arg0, u8 *, 0xA) = temp_v0_2;
+        if (!(temp_v0_2 & 0xFF)) {
+            M2C_FIELD(arg0, s8 *, 8) = 3;
+            M2C_FIELD(arg0, u8 *, 9) = 0U;
+        }
+        break;
+    }
+    func_80107488();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107230);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010730C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107384);
@@ -204,7 +617,15 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801078B8);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107B48);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107D04);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107F00);
+M2C_UNK func_800318D8(s32);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80107F00(void *arg0) {
+    func_8003187C();
+    func_800318D8(M2C_FIELD(arg0, s32 *, 0x514));
+    func_800318D8(M2C_FIELD(arg0, s32 *, 0x518));
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107F40);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107FAC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80108220);
@@ -224,7 +645,13 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010A68C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010A844);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010A9C8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010ACE8);
+M2C_UNK func_8003187C();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010ACE8(void) {
+    func_8003187C();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010AD08);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010AE00);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010AFF8);
@@ -274,31 +701,195 @@ void func_8010C644(u8 *actor, s32 index) {
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010C6B8);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010C820);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010C930);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010C9C8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CA18);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CA64);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CACC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CAFC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CB4C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CB7C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CBB0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CBF4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CC58);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CC88);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CD04);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CD60);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010C9C8(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0;
+        func_800322A8(arg0, 0, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CA18(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 0xAC) = 0x10U;
+    M2C_FIELD(arg0, s8 *, 0xE) = 0;
+    func_800322A8(arg0, (s32) M2C_FIELD(arg0, u8 *, 0xAC), 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+extern void *D_800C4C78;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CA64(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x32) {
+        M2C_FIELD(D_800C4C78, s8 *, 9) = 1;
+        M2C_FIELD(D_800C4C78, s8 *, 0xA) = 0;
+    }
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x3D) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CACC(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x3D) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CAFC(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 0xAC) = 0x11U;
+    M2C_FIELD(arg0, s8 *, 0xE) = 1;
+    func_800322A8(arg0, (s32) M2C_FIELD(arg0, u8 *, 0xAC), 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CB4C(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x17) {
+        M2C_FIELD(arg0, s8 *, 0xC) = 0x1E;
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CB7C(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xC) - 1;
+    M2C_FIELD(arg0, u8 *, 0xC) = temp_v0;
+    if ((temp_v0 << 0x18) == 0) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CBB0(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x15D17);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x2C) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CBF4(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x3D) {
+        M2C_FIELD(arg0, u8 *, 0xAC) = 0x12U;
+        M2C_FIELD(arg0, s8 *, 0xE) = 2;
+        func_800322A8(arg0, (s32) M2C_FIELD(arg0, u8 *, 0xAC), 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CC58(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x20) {
+        M2C_FIELD(arg0, s8 *, 0xd) = 0x1E;
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CC88(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xD) - 1;
+    M2C_FIELD(arg0, u8 *, 0xD) = temp_v0;
+    if ((temp_v0 << 0x18) == 0) {
+        M2C_FIELD(D_800C4C78, s8 *, 9) = 0;
+        M2C_FIELD(D_800C4C78, s8 *, 0xA) = 0;
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x13;
+        func_800322A8(arg0, 0x13, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CD04(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x2D) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x14;
+        func_800322A8(arg0, 0x14, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CD60(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x30000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x3B) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CDA0);
 
 void func_8010CDA8(u8 *work) {
     D_8011C440[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CDE4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CE2C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CE40);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CEB8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CF0C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010CF60);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CDE4(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x15;
+    func_800322A8(arg0, 0x15, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CE2C(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x50000);
+}
+
+M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+extern s32 (*D_8011C474[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CE40(void *arg0) {
+    u8 temp_v1;
+
+    D_8011C474[M2C_FIELD(arg0, u8 *, 0xA)]();
+    temp_v1 = *M2C_FIELD(arg0, u8 **, 0x98);
+    if ((temp_v1 == 2) || (temp_v1 == 0x16)) {
+        Sound_call(0x90, 0, 0x64);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CEB8(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x16;
+        func_800322A8(arg0, 0x16, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CF0C(u8 *work) {
+    M2C_FIELD(work, s8 *, 0xAC) = 0x17;
+    func_800322A8(work, 0x17, 0);
+    M2C_FIELD(work, s8 *, 0x108) = 0x14;
+    M2C_FIELD(work, s8 *, 0x114) = 0x15;
+    M2C_FIELD(work, u8 *, 0xA) = (u8) (M2C_FIELD(work, u8 *, 0xA) + 1);
+}
+
+extern void *D_800C4C70;
+extern void *D_800C4CA8;
+extern void *D_800C4CAC;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010CF60(u8 *work) {
+    if (*M2C_FIELD(work, u8 **, 0x98) == 0x78) {
+        M2C_FIELD(D_800C4C70, s8 *, 9) = 1;
+        M2C_FIELD(D_800C4CA8, s8 *, 9) = 1;
+        func_80031988(D_800C4CAC);
+    }
+    if (*M2C_FIELD(work, u8 **, 0x98) == 0x7F) {
+        M2C_FIELD(work, s8 *, 0xAC) = 0x18;
+        func_800322A8(work, 0x18, 0);
+    }
+}
 
 void func_8010CF0C(u8 *work);
 void func_8010CF60(u8 *work);
@@ -312,52 +903,214 @@ void func_8010CFF8(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D038);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D09C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D0E4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D144);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D038(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x19;
+        func_800322A8(arg0, 0x19, 0);
+        M2C_FIELD(D_800C4C70, s8 *, 9) = 2;
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D09C(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x30;
+    func_800322A8(arg0, 0x30, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D0E4(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x26) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x22;
+        func_800322A8(arg0, 0x22, 0);
+        M2C_FIELD(arg0, s8 *, 0xD) = 0x2F;
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D144(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xD) - 1;
+    M2C_FIELD(arg0, u8 *, 0xD) = temp_v0;
+    if ((temp_v0 << 0x18) == 0) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    M2C_FIELD(arg0, s32 *, 0x1C) = (s32) (M2C_FIELD(arg0, s32 *, 0x1C) + 0xFFFE4C42);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D184);
 
 void func_8010D18C(u8 *work) {
     D_8011C47C[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D1C8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D210);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D1C8(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x1a;
+    func_800322A8(arg0, 0x1a, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D210(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xfff8db6e);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x15) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D254);
 
 void func_8010D25C(u8 *work) {
     D_8011C48C[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D298);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D2EC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D334);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D364);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D298(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x1b;
+        func_800322A8(arg0, 0x1b, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D2EC(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x1c;
+    func_800322A8(arg0, 0x1c, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D334(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x9) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D364(void *arg0) {
+    s32 temp_a1;
+
+    temp_a1 = M2C_FIELD(arg0, s32 *, 0x1C);
+    M2C_FIELD(arg0, s32 *, 0x1C) = (s32) (temp_a1 + 0xFFFD8000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x20) {
+        M2C_FIELD(arg0, s32 *, 0x1C) = temp_a1;
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D3A4);
 
 void func_8010D3AC(u8 *work) {
     D_8011C498[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D3E8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D430);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D460);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D4A0);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D3E8(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x1d;
+    func_800322A8(arg0, 0x1d, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D430(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x8) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D460(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xfff70000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0xd) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D4A0(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xFFF70000);
+    M2C_FIELD(arg0, s32 *, 0x20) = (s32) (M2C_FIELD(arg0, s32 *, 0x20) + 0x73333);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x26) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D4F4);
 
 void func_8010D4FC(u8 *work) {
     D_8011C4A8[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D538);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D590);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D5A4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D61C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D664);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D6A8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D6E8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D718);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D538(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x1E;
+    func_800322A8(arg0, 0x1E, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    M2C_FIELD(D_800C4C70, s8 *, 9) = 3;
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D590(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xffe00000);
+}
+
+M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+extern s32 (*D_8011C4BC[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D5A4(void *arg0) {
+    u8 temp_v1;
+
+    D_8011C4BC[M2C_FIELD(arg0, u8 *, 0xA)]();
+    temp_v1 = *M2C_FIELD(arg0, u8 **, 0x98);
+    if ((temp_v1 == 3) || (temp_v1 == 0xb)) {
+        Sound_call(0x91, 0, 0x64);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D61C(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x1f;
+    func_800322A8(arg0, 0x1f, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D664(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xffdf8000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x28) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D6A8(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xffec0000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x3c) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D6E8(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x3f) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D718(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x20;
+    func_800322A8(arg0, 0x20, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D760);
 
 void func_8010D768(u8 *work) {
@@ -365,7 +1118,31 @@ void func_8010D768(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D7A4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D824);
+M2C_UNK func_8010C820(void *);
+M2C_UNK func_8010C930(void *);
+M2C_UNK func_8010D7A4();
+extern u16 D_800B51C4;
+extern u16 D_800B51C6;
+extern u16 D_800B51C8;
+extern u16 D_800B51DC;
+extern u16 D_800B51DE;
+extern u16 D_800B51E0;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010D824(void *arg0) {
+    D_800B51DC = M2C_FIELD(arg0, u16 *, 0x14);
+    D_800B51DE = M2C_FIELD(arg0, u16 *, 0x16);
+    D_800B51E0 = M2C_FIELD(arg0, u16 *, 0x18);
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_8010D7A4();
+        func_8010C820(arg0);
+    } else {
+        func_8010C930(arg0);
+    }
+    D_800B51C4 = M2C_FIELD(arg0, u16 *, 0x14);
+    D_800B51C6 = M2C_FIELD(arg0, u16 *, 0x16);
+    D_800B51C8 = M2C_FIELD(arg0, u16 *, 0x18);
+}
 
 extern u8 *D_8011C5CC[];
 
@@ -398,44 +1175,251 @@ void func_8010D934(u8 *actor, s32 index) {
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010D9A8);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DAE0);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DBF0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DC84);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DCAC);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DC84(s32 arg0) {
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DCAC(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 0xAC) = 2U;
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    func_800322A8(arg0, (s32) M2C_FIELD(arg0, u8 *, 0xAC), 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DD04);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DD2C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DDA4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DDFC);
+M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+extern s32 (*D_8011C6EC[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DD2C(void *arg0) {
+    u8 temp_v1;
+
+    D_8011C6EC[M2C_FIELD(arg0, u8 *, 0xA)]();
+    temp_v1 = *M2C_FIELD(arg0, u8 **, 0x98);
+    if ((temp_v1 == 6) || (temp_v1 == 0x16)) {
+        Sound_call(0x90, 0, 0x64);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DDA4(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 0xAC) = 0x12U;
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    func_800322A8(arg0, (s32) M2C_FIELD(arg0, u8 *, 0xAC), 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DDFC(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 5) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0;
+        func_800322A8(arg0, 0, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DE60);
 
 void func_8010DE68(u8 *work) {
     D_8011C6F4[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DEA4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DEEC);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DEA4(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x13;
+    func_800322A8(arg0, 0x13, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DEEC(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x59) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x14;
+        func_800322A8(arg0, 0x14, 0);
+        M2C_FIELD(arg0, s8 *, 0xE) = 9;
+        M2C_FIELD(arg0, s8 *, 0xF) = 5;
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DF54);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DF5C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010DFB0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E004);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E058);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E0AC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E144);
+extern s32 (*D_8011C700[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DF5C(void *arg0) {
+    D_8011C700[M2C_FIELD(arg0, u8 *, 0xA)]();
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010DFB0(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x15;
+        func_800322A8(arg0, 0x15, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E004(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x16;
+        func_800322A8(arg0, 0x16, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E058(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x17;
+        func_800322A8(arg0, 0x17, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK func_8002FEA4(void *, M2C_UNK, M2C_UNK, M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E0AC(void *arg0) {
+    u8 temp_v1;
+
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x18;
+        func_800322A8(arg0, 0x18, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    func_8002FEA4(arg0, -0x17, 0, 0);
+    temp_v1 = *M2C_FIELD(arg0, u8 **, 0x98);
+    if ((temp_v1 == 2) || (temp_v1 == 0x25)) {
+        Sound_call(0x90, 0, 0x64);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E144(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x19;
+    func_800322A8(arg0, 0x19, 0);
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E198);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E1E4);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E1E4(s32 arg0) {
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
 
 void func_8010E20C(u8 *work) {
     D_8011C70C[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E248);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E29C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E2E8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E31C);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E248(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x1c;
+        func_800322A8(arg0, 0x1c, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E29C(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xAC) = 0x1A;
+    func_800322A8(arg0, 0x1A, 0);
+    M2C_FIELD(arg0, s8 *, 0xC) = 0x2C;
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E2E8(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xC) - 1;
+    M2C_FIELD(arg0, u8 *, 0xC) = temp_v0;
+    if ((temp_v0 << 0x18) == 0) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E31C(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0xf) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E34C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E394);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E3A8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E3FC);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E394(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x20) = (s32) (M2C_FIELD(arg0, s32 *, 0x20) + 0x300000);
+}
+
+extern s32 (*D_8011C718[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E3A8(void *arg0) {
+    D_8011C718[M2C_FIELD(arg0, u8 *, 0xA)]();
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E3FC(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        M2C_FIELD(arg0, s32 *, 0x1C) = 0x01F40000;
+        M2C_FIELD(arg0, s32 *, 0x20) = 0xE5EA0000;
+        M2C_FIELD(arg0, s32 *, 0x24) = 0xFB2C0000;
+        M2C_FIELD(arg0, s8 *, 0xAC) = 0x1B;
+        func_800322A8(arg0, 0x1B, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E474);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E500);
+M2C_UNK func_8010DAE0(void *);
+M2C_UNK func_8010DBF0(void *);
+M2C_UNK func_8010E474();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E500(void *arg0) {
+    u16 temp_v0_2;
+    u8 temp_v0;
+    u8 temp_v1;
+
+    D_800B51DC = M2C_FIELD(arg0, u16 *, 0x14);
+    D_800B51DE = M2C_FIELD(arg0, u16 *, 0x16);
+    D_800B51E0 = M2C_FIELD(arg0, u16 *, 0x18);
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_8010E474();
+        func_8010DAE0(arg0);
+    } else {
+        func_8010DBF0(arg0);
+    }
+    temp_v1 = M2C_FIELD(arg0, u8 *, 0xB);
+    if ((temp_v1 != 0) && (temp_v1 == 1)) {
+        temp_v0 = M2C_FIELD(arg0, u8 *, 0xD) + 1;
+        M2C_FIELD(arg0, u8 *, 0xD) = temp_v0;
+        if ((s8) temp_v0 == 4) {
+            M2C_FIELD(arg0, u8 *, 0xD) = 0U;
+            temp_v0_2 = M2C_FIELD(arg0, u16 *, 0x15E) + 0x421;
+            M2C_FIELD(arg0, u16 *, 0x15E) = temp_v0_2;
+            if ((s16) temp_v0_2 == 0x4210) {
+                M2C_FIELD(arg0, u8 *, 0xB) = 0U;
+            }
+        }
+    }
+    D_800B51C4 = M2C_FIELD(arg0, u16 *, 0x14);
+    D_800B51C6 = M2C_FIELD(arg0, u16 *, 0x16);
+    D_800B51C8 = M2C_FIELD(arg0, u16 *, 0x18);
+}
 
 extern u8 *D_8011C784[];
 
@@ -469,31 +1453,124 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E818);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E928);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E9BC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010E9C4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EA04);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010E9C4(void *arg0) {
+    func_800322A8(arg0, 0x10, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EA04(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x18) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EA34);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EAA0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EAE0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EB44);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EAA0(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x50000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0xe) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EAE0(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x200000);
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x1C) {
+        func_800322A8(arg0, 1, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EB44(void *arg0) {
+    u8 temp_v1;
+
+    temp_v1 = *M2C_FIELD(arg0, u8 **, 0x98);
+    if ((temp_v1 == 4) || (temp_v1 == 0xC)) {
+        Sound_call(0x91, 0, 0x64);
+    }
+    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x200000);
+}
 
 void func_8010EBA8(u8 *work) {
     D_8011C7C4[work[0xa]](work);
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EBE4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EC54);
+M2C_UNK func_8010E818(void *);
+M2C_UNK func_8010E928(void *);
+M2C_UNK func_8010EBE4();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EC54(void *arg0) {
+    D_800B51DC = M2C_FIELD(arg0, u16 *, 0x14);
+    D_800B51DE = M2C_FIELD(arg0, u16 *, 0x16);
+    D_800B51E0 = M2C_FIELD(arg0, u16 *, 0x18);
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_8010EBE4();
+    } else {
+        func_8010E928(arg0);
+    }
+    func_8010E818(arg0);
+    D_800B51C4 = M2C_FIELD(arg0, u16 *, 0x14);
+    D_800B51C6 = M2C_FIELD(arg0, u16 *, 0x16);
+    D_800B51C8 = M2C_FIELD(arg0, u16 *, 0x18);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010ECF0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010ED88);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EDD4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EE14);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010ED88(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        func_800322A8(arg0, 0, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EDD4(void *arg0) {
+    func_800322A8(arg0, 0x10, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+M2C_UNK func_8002FEA4(void *, M2C_UNK, M2C_UNK, M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EE14(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x12) {
+        func_800322A8(arg0, 0x11, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    func_8002FEA4(arg0, 0x17, 0, 0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EE7C);
 
 void func_8010EEA4(u8 *work) {
     D_8011C7E4[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EEE0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EF20);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EEE0(void *arg0) {
+    func_800322A8(arg0, 0x12, 0);
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010EF20(void *arg0) {
+    if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x77) {
+        func_800322A8(arg0, 0x14, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010EF74);
 
 void func_8010EF7C(u8 *work) {
@@ -509,14 +1586,44 @@ void func_8010EFB8(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F004);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F074);
+M2C_UNK func_8010ECF0();
+M2C_UNK func_8010F004();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010F074(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_8010F004();
+        return;
+    }
+    func_8010ECF0();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F0B4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F140);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F1A0);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F200);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F260);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010F260(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        func_800322A8(arg0, 0, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F2AC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F314);
+M2C_UNK func_8010F0B4();
+M2C_UNK func_8010F2AC();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010F314(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_8010F2AC();
+        return;
+    }
+    func_8010F0B4();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010F354);
 
 extern TextureOffset D_8011C81C[], D_8011C834[];
@@ -579,7 +1686,14 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80110070);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80110164);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801101BC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801101F8);
+extern s32 (*D_8011C860[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801101F8(void *arg0) {
+    D_8011C860[M2C_FIELD(arg0, u8 *, 8)]();
+    M2C_FIELD(arg0, s32 *, 0xD0) = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80110244);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011032C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80110834);
@@ -604,17 +1718,93 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801127A0);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801128CC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112968);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112994);
+M2C_UNK func_801129D4();
+M2C_UNK func_80112B28();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112994(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_80112B28();
+        return;
+    }
+    func_801129D4();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801129D4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112AB4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112AC0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112AF4);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112AB4(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg0, u8 *, 0xC);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112AC0(void *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
+    if (temp_v1 != 0xA) {
+        M2C_FIELD(arg0, s8 *, 0xD) = (s8) (temp_v1 - 1);
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 9) = 0;
+    M2C_FIELD(arg0, s8 *, 0xC) = 0;
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112AF4(void *arg0) {
+    s8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, s8 *, 0xD);
+    if (temp_v1 == 0x64) {
+        M2C_FIELD(arg0, s8 *, 9) = 0;
+        M2C_FIELD(arg0, s8 *, 0xC) = 0;
+        return;
+    }
+    M2C_FIELD(arg0, s8 *, 0xD) = (s8) (temp_v1 + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112B28);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112B9C);
+M2C_UNK func_80112BDC();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112B9C(u8 *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) != 0) {
+        func_80113EA4(arg0);
+        return;
+    }
+    func_80112BDC();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112BDC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112C70);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112C84);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112C9C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112C70(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x44) = 0;
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112C84(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x44) = (s32) (M2C_FIELD(arg0, s32 *, 0x44) + 0x91A2B);
+}
+
+M2C_UNK RotMatrixY(s16, void *);
+extern s32 (*D_8011CA08[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80112C9C(void *arg0) {
+    D_8011CA08[M2C_FIELD(arg0, u8 *, 0xA)]();
+    M2C_FIELD(arg0, s32 *, 0x18) = 0x1000;
+    M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x20) = 0x1000;
+    M2C_FIELD(arg0, s32 *, 0x24) = 0;
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x1000;
+    M2C_FIELD(arg0, s32 *, 0x2C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x30) = 0;
+    M2C_FIELD(arg0, s32 *, 0x34) = 0;
+    RotMatrixY(M2C_FIELD(arg0, s16 *, 0x46), arg0 + 0x18);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112D14);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112E80);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80112F70);
@@ -624,16 +1814,44 @@ void func_80113010(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011304C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113054);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80113054(void *arg0) {
+    u16 var_v0;
+
+    if (*(u16 *)0x1F800002 & 1) {
+        var_v0 = M2C_FIELD(arg0, u16 *, 0x3A) + 2;
+    } else {
+        var_v0 = M2C_FIELD(arg0, u16 *, 0x3A) - 2;
+    }
+    M2C_FIELD(arg0, u16 *, 0x3A) = var_v0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011308C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801130A8);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801130A8(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x44) = (s32) (M2C_FIELD(arg0, s32 *, 0x44) + 0x1999a);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801130C0);
 
 void func_80113130(u8 *work) {
     D_8011CA28[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011316C);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8011316C(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0x18) = 0x1000;
+    M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x20) = 0x1000;
+    M2C_FIELD(arg0, s32 *, 0x24) = 0;
+    M2C_FIELD(arg0, s32 *, 0x28) = 0x1000;
+    M2C_FIELD(arg0, s32 *, 0x2C) = 0;
+    M2C_FIELD(arg0, s32 *, 0x30) = 0;
+    M2C_FIELD(arg0, s32 *, 0x34) = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113194);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801131D8);
 
@@ -641,7 +1859,16 @@ void func_80113280(u8 *work) {
     D_8011CA34[work[0xa]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801132BC);
+extern void *D_800C4C94;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801132BC(void *arg0) {
+    M2C_FIELD(arg0, s32 *, 0xC) = 0;
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    M2C_FIELD(D_800C4C94, s8 *, 9) = 1;
+    M2C_FIELD(D_800C4C94, s8 *, 0xA) = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801132EC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011334C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113354);
@@ -660,7 +1887,15 @@ void func_801134E4(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113520);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113528);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113544);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80113544(void *arg0) {
+    s32 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, s32 *, 0x44) + 0xFFFD8000;
+    M2C_FIELD(arg0, s32 *, 0x44) = temp_v0;
+    M2C_FIELD(arg0, s16 *, 0x3C) = (s16) (temp_v0 >> 0x10);
+}
 
 void func_80113564(u8 *work) {
     D_8011CA68[work[0xa]](work);
@@ -671,7 +1906,14 @@ void func_801135A0(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801135DC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801135E4);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801135E4(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xC) = 0x12;
+    M2C_FIELD(arg0, s32 *, 0x44) = 0;
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113600);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801136A4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801136D0);
@@ -685,13 +1927,48 @@ void func_80113768(u8 *work) {
     D_8011CA8C[work[0x9]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801137A4);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801137A4(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xC) != 0) {
+        M2C_FIELD(arg0, s32 *, 0x18) = 0x1000;
+        M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+        M2C_FIELD(arg0, s32 *, 0x20) = 0x1000;
+        M2C_FIELD(arg0, s32 *, 0x24) = 0;
+        M2C_FIELD(arg0, s32 *, 0x28) = 0x1000;
+        M2C_FIELD(arg0, s32 *, 0x2C) = 0;
+        M2C_FIELD(arg0, s32 *, 0x30) = 0;
+        M2C_FIELD(arg0, s32 *, 0x34) = 0;
+        M2C_FIELD(arg0, s32 *, 0x40) = 0x808080;
+        M2C_FIELD(arg0, s8 *, 0xC) = 0;
+        M2C_FIELD(arg0, u8 *, 0) = (u8) (M2C_FIELD(arg0, u8 *, 0) | 6);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801137FC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113804);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80113804(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0xE) = 0;
+    M2C_FIELD(arg0, s8 *, 0xD) = 0;
+    M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011381C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113A6C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113B00);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113B2C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80113B2C(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xD) + 1;
+    M2C_FIELD(arg0, u8 *, 0xD) = temp_v0;
+    if ((s8) temp_v0 == 2) {
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    M2C_FIELD(arg0, u16 *, 0x3C) = (u16) (M2C_FIELD(arg0, u16 *, 0x3C) + 0x20);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113B70);
 
 void func_80113B78(u8 *work) {
@@ -713,10 +1990,23 @@ void func_80113EA4(u8 *work) {
     D_8011CAC0[work[0x3]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113EE0);
+extern s32 (*D_8011CAE4[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80113EE0(void *arg0) {
+    D_8011CAE4[M2C_FIELD(arg0, u8 *, 8)]();
+    M2C_FIELD(arg0, s32 *, 0x30) = 0;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113F2C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80113FEC);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114148);
+M2C_UNK func_80031A4C();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80114148(void) {
+    func_80031A4C();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114168);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114170);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114370);
@@ -727,11 +2017,74 @@ void func_80114424(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114460);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114504);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801145D4);
+M2C_UNK func_80031A4C();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801145D4(void) {
+    func_80031A4C();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801145F4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011466C);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114774);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114838);
+M2C_UNK MojiTaskExec2(M2C_UNK, s8);
+M2C_UNK Sce_flag_on(M2C_UNK);
+s32 Sce_flag_test(M2C_UNK);
+M2C_UNK func_8001D648(M2C_UNK);
+s32 func_801159F8(s32, void *);
+extern s32 Moji_flag;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80114774(s32 arg0, void *arg1) {
+    s8 temp_v1;
+
+    if ((Sce_flag_test(0x622) == 0) && (Sce_flag_test(0x612) == 0)) {
+        temp_v1 = M2C_FIELD(arg1, s8 *, 8);
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            if (func_801159F8(arg0, arg1) != 0) {
+                M2C_FIELD(arg1, s8 *, 8) = 1;
+                MojiTaskExec2(0, M2C_FIELD(arg1, s8 *, 1));
+                return;
+            }
+            break;
+        case 1:
+            if (!(Moji_flag & 0x08000000)) {
+                func_8001D648(6);
+                Sce_flag_on(0x612);
+            }
+            break;
+        }
+    }
+}
+
+M2C_UNK MojiTaskExec2(M2C_UNK, s8);
+M2C_UNK Sce_flag_on(M2C_UNK);
+s32 Sce_flag_test(M2C_UNK);
+s32 func_801159F8(s32, void *);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80114838(s32 arg0, void *arg1) {
+    s8 temp_v1;
+
+    if ((Sce_flag_test(0x622) == 0) && (Sce_flag_test(0x613) == 0)) {
+        temp_v1 = M2C_FIELD(arg1, s8 *, 8);
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            if (func_801159F8(arg0, arg1) != 0) {
+                M2C_FIELD(arg1, s8 *, 8) = 1;
+                MojiTaskExec2(0, M2C_FIELD(arg1, s8 *, 1));
+                return;
+            }
+            break;
+        case 1:
+            if (!(Moji_flag & 0x08000000)) {
+                Sce_flag_on(0x613);
+            }
+            break;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801148F4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114A34);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80114AAC);
@@ -742,8 +2095,73 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801150CC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115210);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115330);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115480);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801155A4);
+M2C_UNK MojiTaskExec2(M2C_UNK, s8);
+M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
+M2C_UNK Sce_flag_off(M2C_UNK);
+M2C_UNK Sce_flag_on(M2C_UNK);
+s32 Sce_flag_test(M2C_UNK);
+extern u8 D_800B526D;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80115480(u8 *arg0, void *arg1) {
+    s8 temp_v1;
+
+    if ((Sce_flag_test(0x622) == 0) && (Sce_flag_test(0x61D) == 0)) {
+        temp_v1 = M2C_FIELD(arg1, s8 *, 8);
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            if (Sce_flag_test(0x60E) != 0) {
+                M2C_FIELD(arg1, s8 *, 8) = 1;
+                MojiTaskExec2(0, M2C_FIELD(arg1, s8 *, 1));
+                D_800B526D |= 0x40;
+                Obj_work_flag_change(0x27E, 1);
+                *arg0 |= 1;
+                Sce_flag_off(0x60E);
+                return;
+            }
+            break;
+        case 1:
+            if (!(Moji_flag & 0x08000000)) {
+                Sce_flag_on(0x61D);
+                D_800B526D &= 0xBF;
+                Obj_work_flag_change(0x27E, 2);
+                *arg0 |= 1;
+            }
+            break;
+        }
+    }
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801155A4(u8 *arg0, void *arg1) {
+    s8 temp_v1;
+
+    if ((Sce_flag_test(0x622) == 0) && (Sce_flag_test(0x61E) == 0)) {
+        temp_v1 = M2C_FIELD(arg1, s8 *, 8);
+        switch (temp_v1) {                          /* irregular */
+        case 0:
+            if (func_801159F8((s32) arg0, arg1) != 0) {
+                M2C_FIELD(arg1, s8 *, 8) = 1;
+                MojiTaskExec2(0, M2C_FIELD(arg1, s8 *, 1));
+                D_800B526D |= 0x40;
+                Obj_work_flag_change(0x27E, 1);
+                *arg0 |= 1;
+                return;
+            }
+            break;
+        case 1:
+            if (!(Moji_flag & 0x08000000)) {
+                Sce_flag_on(0x61E);
+                D_800B526D &= 0xBF;
+                Obj_work_flag_change(0x27E, 2);
+                *arg0 |= 1;
+                Sce_flag_on(0x622);
+            }
+            break;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801156C8);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115848);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801159F8);
@@ -754,14 +2172,64 @@ void func_80115A4C(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115A88);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115B64);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115BD8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115C4C);
+M2C_UNK Sound_call2(M2C_UNK, void *);
+M2C_UNK func_800398E0(M2C_UNK);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80115BD8(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xB) - 1;
+    M2C_FIELD(arg0, u8 *, 0xB) = temp_v0;
+    if (!(temp_v0 & 0xFF)) {
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+        func_800398E0(0x1E);
+        Sound_call2(0x118, arg0 + 0x38);
+    }
+    M2C_FIELD(arg0, s16 *, 0x20) = (s16) ((8 - M2C_FIELD(arg0, u8 *, 0xB)) << 9);
+}
+
+M2C_UNK Sce_flag_on(M2C_UNK);
+s32 Sce_flag_test(M2C_UNK);
+M2C_UNK Sound_call2(M2C_UNK, void *);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80115C4C(void *arg0) {
+    if (Sce_flag_test(0x61F) != 0) {
+        M2C_FIELD(arg0, s8 *, 0xB) = 0x40;
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+        Sce_flag_on(0x60A);
+        Sound_call2(0x119, arg0 + 0x38);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115CA4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115D38);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115DF4);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115E34);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80115DF4(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xB) - 1;
+    M2C_FIELD(arg0, u8 *, 0xB) = temp_v0;
+    if (!(temp_v0 & 0xFF)) {
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+    }
+    M2C_FIELD(arg0, s16 *, 0x20) = (s16) (M2C_FIELD(arg0, u8 *, 0xB) << 8);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80115E34(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115E48);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115E50);
+M2C_UNK func_80031A4C();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80115E50(void) {
+    func_80031A4C();
+}
 
 void func_80115E70(u8 *work) {
     D_8011CD2C[work[0x8]](work);
@@ -770,13 +2238,39 @@ void func_80115E70(u8 *work) {
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80115EAC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801161D4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801164A8);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116658);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80116658(void *arg0) {
+    u8 temp_v0;
+
+    temp_v0 = M2C_FIELD(arg0, u8 *, 0xB) - 1;
+    M2C_FIELD(arg0, u8 *, 0xB) = temp_v0;
+    if (!(temp_v0 & 0xFF)) {
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011668C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116750);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116A08);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116A54);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116A68);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116A7C);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80116A54(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+}
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80116A68(void *arg0) {
+    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+}
+
+M2C_UNK func_80031A4C();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80116A7C(void) {
+    func_80031A4C();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116A9C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116B28);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80116B5C);
@@ -815,7 +2309,20 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801174CC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117538);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117558);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801175C4);
+M2C_UNK func_80117740();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801175C4(void *arg0) {
+    if (!(M2C_FIELD(arg0, u8 *, 9) & 3)) {
+        func_80117740();
+    }
+    if ((u8) M2C_FIELD(arg0, u8 *, 9) >= 4U) {
+        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+        M2C_FIELD(arg0, u8 *, 0xD) = (u8) (M2C_FIELD(arg0, u8 *, 0xD) + 1);
+    }
+    M2C_FIELD(arg0, u8 *, 9) = (u8) (M2C_FIELD(arg0, u8 *, 9) + 1);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117640);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117720);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117740);
@@ -827,24 +2334,95 @@ INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117CCC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117D14);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117D80);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117F94);
+M2C_UNK func_80117CCC(void *);
+M2C_UNK func_80117D14();
+M2C_UNK func_80117D80(void *);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80117F94(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(arg0, u8 *, 8) == 0) {
+            func_80117D14();
+        }
+        func_80117D80(arg0);
+        return;
+    }
+    func_80117CCC(arg0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80117FF8);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118050);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118190);
+M2C_UNK func_80117FF8();
+M2C_UNK func_80118050(void *);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80118190(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(arg0, u8 *, 8) == 0) {
+            func_80117FF8();
+        }
+        func_80118050(arg0);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801181E4);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118264);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801182AC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801182C0);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801184B4);
+M2C_UNK func_80118264(void *);
+M2C_UNK func_801182AC();
+M2C_UNK func_801182C0(void *);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801184B4(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(arg0, u8 *, 8) == 0) {
+            func_801182AC();
+        }
+        func_801182C0(arg0);
+        return;
+    }
+    func_80118264(arg0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118518);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118520);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118560);
+M2C_UNK func_80118518();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80118520(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+        func_80118518();
+        return;
+    }
+    func_80118264(arg0);
+}
+
+extern s32 (*D_8011CE50[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80118560(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 8) == 2) {
+        func_80031988(arg0);
+        return;
+    }
+    D_8011CE50[M2C_FIELD(arg0, u8 *, 3)]();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801185BC);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118648);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011877C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118814);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118960);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80118AA0);
+M2C_UNK func_80118960();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_80118AA0(void *arg0) {
+    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+        func_80118960();
+        return;
+    }
+    func_80118814(arg0);
+}
 
 void func_80118AE0(u8 *work) {
     D_8011CE60[work[0x8]](work);

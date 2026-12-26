@@ -75,6 +75,14 @@ static int table[2] = { 1, 2 };
         fixed = ladder.tidy_machine(body)
         self.assertIn("extern s32 (*D_8011C84C[])();", fixed)
         self.assertIn("D_8011C84C[a->routine](a);", fixed)
+        self.assertIn(ladder.MACHINE + "\nvoid f(A *a) {", fixed)
+
+    def test_marker_and_extern_notes(self):
+        body = "s32 g(s32);                 /* extern */\n\ns32 f(void) {\n    return g(1);\n}"
+        self.assertEqual(
+            ladder.tidy_machine(body),
+            "s32 g(s32);\n\n" + ladder.MACHINE + "\ns32 f(void) {\n    return g(1);\n}",
+        )
 
 
 class Merging(unittest.TestCase):

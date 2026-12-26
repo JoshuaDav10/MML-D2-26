@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stage_effect_init.h"
+#include "auto_draft.h"
 
 /* Split from Code80100BB0.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
@@ -50,7 +51,21 @@ INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A048);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A0B4);
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010A0B4(void *arg0) {
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0xCC), u8 *, 2) != 0x33) {
+        M2C_FIELD(arg0, u8 *, 0xEE) = (u8) (M2C_FIELD(arg0, u8 *, 0xEE) & 0xFE);
+    }
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0xD0), u8 *, 2) != 0x33) {
+        M2C_FIELD(arg0, u8 *, 0xEE) = (u8) (M2C_FIELD(arg0, u8 *, 0xEE) & 0xFD);
+    }
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0xD4), u8 *, 2) != 0x33) {
+        M2C_FIELD(arg0, u8 *, 0xEE) = (u8) (M2C_FIELD(arg0, u8 *, 0xEE) & 0xFB);
+    }
+    if (M2C_FIELD(M2C_FIELD(arg0, void **, 0xD8), u8 *, 2) != 0x33) {
+        M2C_FIELD(arg0, u8 *, 0xEE) = (u8) (M2C_FIELD(arg0, u8 *, 0xEE) & 0xF7);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A15C);
 
@@ -64,7 +79,14 @@ void func_8010A570(void) {
     func_800318D8();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A590);
+M2C_UNK func_80051BAC(void *);
+extern s32 (*D_8010D7D0[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010A590(void *arg0) {
+    D_8010D7D0[M2C_FIELD(arg0, u8 *, 8)]();
+    func_80051BAC(arg0);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A5E0);
 
@@ -196,7 +218,13 @@ void func_8010B698(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B6D8);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B7EC);
+extern s32 (*D_8010D848[])();
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010B7EC(void *arg0) {
+    D_8010D848[M2C_FIELD(arg0, u8 *, 8)]();
+    M2C_FIELD(arg0, s32 *, 0x48) = 0;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B838);
 
@@ -210,4 +238,9 @@ INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0
  * so splat never added it to undefined_syms_auto. A raw-address deref builds the
  * address in a register instead and costs a word (8 vs 7). Needs a symbol added
  * to this chunk's linker inputs; not worth destabilising the build for one fn. */
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010BE64);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_8010BE64(void *arg0) {
+    M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
+}
+
