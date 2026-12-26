@@ -55,7 +55,9 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    `./mml batch replay NEW --from A --from B`, then check and merge `NEW`.
 8. **Verify, then push. Never the other way round.**
    `./mml batch merge NAME`, `git add -A && ./mml verify --staged`, commit,
-   `./mml verify`, `./mml test --linked`, `./mml queue`. A merge that fails
+   `./mml verify`, `./mml test --linked`, `./mml queue`. The queue also
+   rewrites the progress page `.mml/report.html`: the timeline of every
+   verified commit and each open function with a difficulty. A merge that fails
    its recheck is undone with `git checkout -- src`, then `git clean -n --
    include` to see the new headers and `-f` to remove them.
 9. **Close the round in writing.** Each worker reports any new compiler habit

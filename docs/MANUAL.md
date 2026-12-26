@@ -18,6 +18,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Find unfinished functions | `./mml targets` |
 | Find repeated stage dispatchers | `./mml patterns` |
 | Sort what is left into work tiers | `./mml queue` |
+| See progress over time and what is left, with a difficulty for each function | `./mml report`, then open `.mml/report.html` |
 | Solve what a machine can, with no model | `./mml auto --batch r1` |
 | Get one page on a function before writing it | `./mml brief func_80108B9C --archive ST03` |
 | Test a draft, record it and copy it to look-alikes | `./mml submit func_80108B9C --archive ST03 --draft my.c` |
@@ -268,7 +269,8 @@ git add -A && ./mml verify --staged
 ```
 
 `./mml queue` writes `.mml/queue.csv`, one row per distinct unmatched function,
-with a tier and a leverage score. `./mml auto` translates each one by machine
+with a tier and a leverage score. It then writes the progress report, described
+under [The progress report](#the-progress-report). `./mml auto` translates each one by machine
 and keeps the exact results. `./mml brief` and `./mml submit` are for the rest,
 by hand or by a worker model following [the worker instructions](WORKER_BRIEF.md).
 Each exact draft is copied to every function with the same instruction shape.
@@ -336,6 +338,31 @@ Git keeps three versions in play. Your **working copy** is what you have saved. 
 | `./mml verify --staged` | A fresh build of Git's staged snapshot | No |
 | `./mml verify` | A fresh build of the current commit in a clean checkout | Yes, on success |
 | `./mml status` | The saved report and current Git state | No |
+| `./mml report` | The saved report, the work queue and the record of earlier verified commits | No |
+
+### The progress report
+
+`./mml report` writes one page, `.mml/report.html`. Open it in any browser. It
+is a single file and loads nothing from the web. `./mml queue` runs it too, so
+the page is current after every round.
+
+- **How we got here.** A timeline with one step for each verified commit. Drag
+  across the chart, use the slider or press Play to see what was matched and
+  when, with the commit messages of each step and a total for each day.
+- **What is left.** Every open function with a difficulty from free to very
+  hard, a kind and a note. The list can be searched, filtered and sorted.
+  `.mml/report.csv` holds the same list for a spreadsheet.
+- **Work the numbers do not show**, such as machine-translated functions that
+  nobody has read yet.
+
+The difficulty is a judgment, not a forecast of time. The rules are printed at
+the bottom of the page and live in `tools/verify/difficulty.py`. Change the
+rules and their printed text together.
+
+The timeline comes from the records `./mml verify` keeps on this machine. Its
+numbers are copied to `.mml/history.csv`, which is small, so the timeline
+survives when old folders under `.mml/runs` are deleted. A fresh clone starts
+its timeline at its first verified commit.
 
 ### Review and stage
 
@@ -439,6 +466,7 @@ All commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. R
 | `./mml extract [TRACK]` | Optional US Track 1 image. Default is `disks/mml1.us.track1.bin`. |
 | `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
 | `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |
+| `./mml report` | No options. Needs a verified commit and its work queue. Writes `.mml/report.html`, `.mml/report.csv` and `.mml/history.csv`. Compiles nothing. |
 | `./mml targets [--archive ARCHIVE] [--min-words N] [--limit N]` | Positive integers. Defaults to one word minimum and twelve rows, shortest first. |
 | `./mml map-stages [--archive ARCHIVE] [--patch]` | Locate eligible assembly segments or prepare a private mapping patch. |
 | `./mml patterns [--test]` | List stage dispatchers. Add `--test` to generate and link private drafts for each copy and file. |

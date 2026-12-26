@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progress and what is left</title>
+<!-- Written by ./mml report (tools/verify/report.py). One file. It loads nothing from anywhere. -->
+<style>
+:root {
+  color-scheme: light;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --hair: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10); --wash: rgba(11,11,11,0.04);
+  --done: #c2c2c2; --done-t: #0b0b0b;
+  --lv1: #84b9f3; --lv2: #519ced; --lv3: #257de0; --lv4: #1b64be; --lv5: #0e3d7e;
+  --lv1t: #0b0b0b; --lv2t: #0b0b0b; --lv3t: #ffffff; --lv4t: #ffffff; --lv5t: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --hair: #303030; --axis: #474747; --border: rgba(255,255,255,0.10); --wash: rgba(255,255,255,0.06);
+    --done: #474747; --done-t: #ffffff;
+    --lv1: #1757ac; --lv2: #2370cd; --lv3: #338ced; --lv4: #6aabf1; --lv5: #b6d5f8;
+    --lv1t: #ffffff; --lv2t: #ffffff; --lv3t: #0b0b0b; --lv4t: #0b0b0b; --lv5t: #0b0b0b;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--plane); }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--plane); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; font-weight: 650; }
+h2 { font-size: 17px; margin: 0 0 4px; font-weight: 650; }
+h3 { font-size: 14px; margin: 18px 0 2px; font-weight: 650; }
+.sub { color: var(--ink2); margin: 0 0 14px; max-width: 78ch; }
+.lede { color: var(--ink2); margin: 0 0 22px; max-width: 86ch; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 16px; margin: 0 0 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile .label { color: var(--ink2); font-size: 13px; }
+.tile .value { font-size: 26px; font-weight: 650; line-height: 1.15; margin-top: 2px; }
+.tile.hero .value { font-size: 52px; }
+.tile .foot { color: var(--ink2); font-size: 12.5px; margin-top: 4px; }
+.seg { display: flex; gap: 2px; height: 28px; margin: 10px 0 8px; }
+.seg > div { min-width: 0; border-radius: 4px; display: flex; align-items: center; padding: 0 7px; font-size: 12px; font-weight: 600; white-space: nowrap; outline-offset: 2px; overflow: visible; }
+.seg > div > span { visibility: hidden; }
+.seg > div.fits > span { visibility: visible; }
+.seg > div:hover, .seg > div:focus-visible, .pbar > i:hover, .pbar > i:focus-visible { filter: brightness(1.12); }
+.seg.live > div { transition: flex-grow .18s ease-out; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink2); font-size: 12.5px; margin: 0 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+.sw.l0 { border: 1.5px solid var(--axis); }
+.bartitle { font-weight: 600; margin-top: 14px; }
+.bartitle small { color: var(--ink2); font-weight: 400; font-size: 12.5px; margin-left: 6px; }
+details { margin-top: 8px; }
+summary { cursor: pointer; color: var(--ink2); font-size: 12.5px; width: fit-content; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th { font-size: 12px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.nowrap { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+.scroll { overflow-x: auto; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kt { font-weight: 600; }
+.kd { color: var(--ink2); font-size: 12.5px; margin-top: 2px; max-width: 46ch; }
+.takes { max-width: 44ch; }
+.meter { height: 6px; border-radius: 0 3px 3px 0; margin-top: 5px; min-width: 2px; }
+button, select, input { font: inherit; color: inherit; }
+.linkbtn { border: 1px solid var(--border); background: transparent; border-radius: 6px; padding: 3px 9px; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.linkbtn:hover { background: var(--wash); }
+.linkbtn:disabled { opacity: .45; cursor: default; }
+.textbtn { border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); text-decoration: underline; text-decoration-color: var(--axis); text-underline-offset: 3px; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.prow { display: flex; align-items: center; gap: 8px; height: 24px; }
+.plabel { flex: 0 0 104px; text-align: right; border: 0; background: none; padding: 0 2px; cursor: pointer; color: var(--ink); font-size: 12.5px; white-space: nowrap; }
+.plabel:hover { text-decoration: underline; }
+.ptrack { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; border-left: 1px solid var(--axis); height: 24px; }
+.pbar { display: flex; gap: 2px; height: 16px; min-width: 0; }
+.pbar > i { display: block; min-width: 1px; outline-offset: 2px; }
+.pbar > i:last-child { border-radius: 0 4px 4px 0; }
+.pval { color: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 10px; }
+.filters input, .filters select { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; max-width: 100%; }
+.filters input { width: 220px; }
+.count { color: var(--ink2); font-size: 12.5px; margin-left: auto; }
+.list th { cursor: pointer; user-select: none; }
+.list th.sorted::after { content: " \25BE"; }
+.list th.sorted.asc::after { content: " \25B4"; }
+.list td.note { min-width: 300px; color: var(--ink); }
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; color: var(--ink2); font-size: 12.5px; }
+.rules li { margin: 4px 0; max-width: 92ch; }
+.rules { padding-left: 20px; margin: 8px 0 0; }
+/* the timeline */
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 10px 0 2px; }
+.mini { border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; min-width: 0; }
+.mini .label { color: var(--ink2); font-size: 12.5px; }
+.mini .value { font-size: 19px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mini .foot { color: var(--ink2); font-size: 12px; min-height: 1.45em; font-variant-numeric: tabular-nums; }
+#chart { width: 100%; height: 250px; margin-top: 4px; }
+#chart svg { display: block; width: 100%; height: 250px; overflow: visible; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+#chart text { font-size: 12px; fill: var(--ink2); font-variant-numeric: tabular-nums; }
+#chart text.end { fill: var(--ink); font-weight: 600; font-size: 12.5px; }
+.controls { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; flex-wrap: wrap; }
+.controls input[type=range] { flex: 1 1 220px; min-width: 0; height: 22px; margin: 0; background: transparent; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+.controls input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--axis); }
+.controls input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--axis); }
+.controls input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface); }
+.controls input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface); }
+.controls input[type=range]:focus-visible { outline: 2px solid var(--lv3); outline-offset: 2px; border-radius: 4px; }
+.controls .count { margin-left: 0; font-variant-numeric: tabular-nums; min-width: 96px; text-align: right; }
+.what { min-height: 4.4em; max-width: 96ch; }
+.what .label { color: var(--ink2); font-size: 12.5px; }
+.what li { margin: 1px 0; }
+.what ul { margin: 2px 0 0; padding-left: 18px; }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--surface); border-radius: 6px; padding: 7px 10px; font-size: 12.5px; line-height: 1.35; max-width: 300px; display: none; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+#tip b { display: block; font-size: 14px; }
+#tip span { opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .seg.live > div { transition: none; } }
+@media (forced-colors: active) { .seg > div, .pbar > i, .sw, .meter { forced-color-adjust: none; outline: 1px solid CanvasText; } }
+@media (max-width: 560px) { .plabel { flex-basis: 78px; } .tile.hero .value { font-size: 44px; } .count { margin-left: 0; width: 100%; } .controls .count { width: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Progress and what is left</h1>
+  <p class="sub" id="asof"></p>
+  <p class="lede">When each part was matched, and every function that is not yet rewritten as matching C, with a difficulty and a note. Difficulty is a judgment from each function's shape and from what earlier rounds measured, following the rules at the bottom. It is not a forecast of hours.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card" id="history">
+    <h2>How we got here</h2>
+    <p class="sub" id="histsub"></p>
+    <div class="readout" id="readout"></div>
+    <div class="seg live" id="hbar" role="img"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--done)"></i>Matched</span><span><i class="sw" style="background:var(--lv3)"></i>Left</span></div>
+    <div id="chart"></div>
+    <div class="controls" id="controls">
+      <button class="linkbtn" id="hplay" type="button">Play</button>
+      <button class="linkbtn" id="hprev" type="button" aria-label="Previous step">&#9664;</button>
+      <input id="hrange" type="range" min="0" step="1" aria-label="Step through the verified commits">
+      <button class="linkbtn" id="hnext" type="button" aria-label="Next step">&#9654;</button>
+      <span class="count" id="hpos"></span>
+    </div>
+    <div class="what" id="hwhat"></div>
+    <h3>By day</h3>
+    <div class="scroll"><table id="daytable"></table></div>
+    <details><summary>Show every step as a table</summary><div class="scroll"><table id="steptable"></table></div></details>
+  </div>
+
+  <div class="card" id="whole">
+    <h2>The whole game, and what is left by difficulty</h2>
+    <p class="sub">Grey is done. The five blues are what is left, lightest for free and darkest for very hard.</p>
+    <div id="bars"></div>
+    <p class="sub" id="twinnote" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card" id="levels">
+    <h2>The five levels</h2>
+    <div class="scroll"><table id="leveltable"></table></div>
+  </div>
+
+  <div class="card" id="kinds">
+    <h2>The work, kind by kind</h2>
+    <p class="sub">Every open function belongs to exactly one kind. Sorted from easiest to hardest, then by size.</p>
+    <div class="scroll"><table id="kindtable"></table></div>
+  </div>
+
+  <div class="card" id="where">
+    <h2>Where it sits</h2>
+    <p class="sub">Bytes left in each program, split by difficulty. ST names are the stage programs. Select a name to list its functions.</p>
+    <div class="legend" id="plegend"></div>
+    <div id="progs"></div>
+    <details><summary>Show as table</summary><div class="scroll"><table id="progtable"></table></div></details>
+  </div>
+
+  <div class="card" id="list">
+    <h2>Every open function</h2>
+    <p class="sub">Search by name or by words in the note. Select a column heading to sort.</p>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search name or note" aria-label="Search name or note">
+      <select id="flevel" aria-label="Difficulty"></select>
+      <select id="fkind" aria-label="Kind"></select>
+      <select id="fprog" aria-label="Program"></select>
+      <button class="linkbtn" id="reset" type="button">Clear</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="scroll"><table class="list" id="listtable"></table></div>
+    <div class="pager"><button class="linkbtn" id="prev" type="button">Previous</button><span id="pageno"></span><button class="linkbtn" id="next" type="button">Next</button></div>
+  </div>
+
+  <div class="card" id="other">
+    <h2>Work that these numbers do not show</h2>
+    <p class="sub">Groundwork and clean-up that sit beside the function count.</p>
+    <div class="scroll"><table id="othertable"></table></div>
+  </div>
+
+  <div class="card" id="rules">
+    <h2>How difficulty was assigned</h2>
+    <p class="sub">Each function is tested against these rules in order and takes the first that fits.</p>
+    <ol class="rules" id="rulelist"></ol>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+const D = /*DATA*/null;
+const LV = {0: "Not rated", 1: "Free", 2: "Easy", 3: "Moderate", 4: "Hard", 5: "Very hard"};
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const signed = n => (n > 0 ? "+" : "") + fmt(n);
+const share = (a, b) => { const p = 100 * a / b; return (p < 10 ? p.toFixed(1) : Math.round(p)) + "%"; };
+const progName = p => p === "rock_neo" ? "Main program" : p;
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "class") e.className = props[k];
+    else if (k === "style") e.style.cssText = props[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), props[k]);
+    else e.setAttribute(k, props[k]);
+  }
+  for (const kid of kids) if (kid != null) e.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return e;
+}
+const sw = lv => el("i", {class: "sw l" + lv, style: lv ? "background:var(--lv" + lv + ")" : ""});
+const chip = lv => el("span", {class: "chip"}, sw(lv), LV[lv]);
+
+/* one tooltip for every mark; the same text is the mark's accessible name */
+const tipBox = $("tip");
+function showTip(x, y, value, label, extra) {
+  tipBox.replaceChildren(el("b", null, value), el("div", null, label), extra ? el("span", null, extra) : null);
+  tipBox.style.display = "block";
+  const r = tipBox.getBoundingClientRect();
+  tipBox.style.left = Math.max(6, Math.min(x + 12, innerWidth - r.width - 6)) + "px";
+  tipBox.style.top = Math.max(6, (y + 16 + r.height > innerHeight ? y - r.height - 10 : y + 16)) + "px";
+}
+const hideTip = () => { tipBox.style.display = "none"; };
+function tip(node, value, label, extra) {
+  node.setAttribute("tabindex", "0");
+  node.setAttribute("aria-label", label + ": " + value + (extra ? ", " + extra : ""));
+  node.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, value, label, extra));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const r = node.getBoundingClientRect(); showTip(r.left + r.width / 2, r.bottom, value, label, extra); });
+  node.addEventListener("blur", hideTip);
+}
+
+/* header and tiles */
+const T = D.total, leftF = T.functions - T.done_functions, leftB = T.bytes - T.done_bytes;
+$("asof").textContent = "Mega Man Legends (PlayStation, US). Verified commit " + D.commit + ", checked " + D.verified + ". Page made " + D.made + " by ./mml report.";
+const tile = (label, value, foot, hero) => el("div", {class: "tile" + (hero ? " hero" : "")},
+  el("div", {class: "label"}, label), el("div", {class: "value"}, value), el("div", {class: "foot"}, foot));
+$("tiles").append(
+  tile("Functions left to match", fmt(leftF), fmt(leftB) + " bytes of code", true),
+  tile("Done so far", fmt(T.done_functions) + " of " + fmt(T.functions), (100 * T.done_bytes / T.bytes).toFixed(2) + "% of the code by size"),
+  tile("Need real writing", fmt(D.need), "The other " + fmt(leftF - D.need) + " are free twins"),
+  tile("Main program / stage programs", share(D.main.done_bytes, D.main.total_bytes) + " / " + share(D.stage.done_bytes, D.stage.total_bytes),
+       "Share of each already matched, by size"));
+
+/* the timeline */
+const H = D.history;
+const clock = iso => MONTHS[+iso.slice(5, 7) - 1] + " " + (+iso.slice(8, 10)) + ", " + iso.slice(11, 16);
+const dayName = d => MONTHS[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + ", " + d.slice(0, 4);
+const pct = s => 100 * s.bytes / s.total_bytes;
+const pctText = s => pct(s).toFixed(2) + "%";
+const SVG = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+if (!H.length) $("history").remove(); else (function timeline() {
+  let step = H.length - 1, playing = null, geom = null;
+  const first = H[0], last = H[step];
+  $("histsub").textContent = "Share of the code matched at each verified commit, by size. Drag across the chart or use the slider to step through. " +
+    "The records start on " + clock(first.when) + " with " + fmt(first.functions) + " functions already matched.";
+  const mini = label => { const v = el("div", {class: "value"}), f = el("div", {class: "foot"});
+    $("readout").append(el("div", {class: "mini"}, el("div", {class: "label"}, label), v, f)); return [v, f]; };
+  const [rWhen, rWhenFoot] = mini("When"), [rFn, rFnFoot] = mini("Functions matched"),
+        [rShare, rShareFoot] = mini("Share of the code"), [rAdd, rAddFoot] = mini("Added at this step");
+  const bDone = el("div", {style: "background:var(--done);color:var(--done-t)"}, el("span")),
+        bLeft = el("div", {style: "background:var(--lv3);color:var(--lv3t)"}, el("span"));
+  $("hbar").append(bDone, bLeft);
+  const range = $("hrange");
+  range.max = H.length - 1;
+  if (H.length < 2) $("controls").remove();
+
+  function added(s) {
+    if (s.added_functions === null) return ["Records start here", ""];
+    if (!s.added_functions && !s.added_bytes) return ["No new functions", "Tools or notes only"];
+    return [signed(s.added_functions) + " functions", signed(s.added_bytes) + " bytes"];
+  }
+  function show() {
+    const s = H[step], p = pct(s);
+    rWhen.textContent = clock(s.when); rWhenFoot.textContent = "Commit " + s.commit;
+    rFn.textContent = fmt(s.functions); rFnFoot.textContent = "of " + fmt(s.total_functions);
+    rShare.textContent = pctText(s); rShareFoot.textContent = fmt(s.bytes) + " of " + fmt(s.total_bytes) + " bytes";
+    [rAdd.textContent, rAddFoot.textContent] = added(s);
+    bDone.style.flex = p + " 1 0"; bLeft.style.flex = (100 - p) + " 1 0";
+    bDone.firstChild.textContent = pctText(s); bLeft.firstChild.textContent = (100 - p).toFixed(2) + "%";
+    const room = $("hbar").clientWidth - 2;
+    bDone.classList.toggle("fits", room * p / 100 >= 62); bLeft.classList.toggle("fits", room * (100 - p) / 100 >= 62);
+    $("hbar").setAttribute("aria-label", pctText(s) + " of the code matched on " + clock(s.when));
+    const list = el("ul");
+    for (const line of s.subjects.slice(-6)) list.append(el("li", null, line));
+    if (s.subjects.length > 6) list.prepend(el("li", null, "and " + (s.subjects.length - 6) + " earlier commits"));
+    $("hwhat").replaceChildren(el("div", {class: "label"}, "What was done"), list);
+    if (H.length > 1) {
+      range.value = step;
+      range.setAttribute("aria-valuetext", clock(s.when) + ", " + pctText(s) + " matched, " + added(s)[0]);
+      $("hpos").textContent = "Step " + (step + 1) + " of " + H.length;
+      $("hprev").disabled = step === 0; $("hnext").disabled = step === H.length - 1;
+    }
+    if (geom) {
+      const x = geom.x(geom.t[step]), y = geom.y(pct(s));
+      geom.rule.setAttribute("x1", x); geom.rule.setAttribute("x2", x);
+      geom.dot.setAttribute("cx", x); geom.dot.setAttribute("cy", y);
+    }
+  }
+  function stop() { clearInterval(playing); playing = null; if ($("hplay")) $("hplay").textContent = "Play"; }
+  function go(i, keepPlaying) { if (!keepPlaying) stop(); step = Math.max(0, Math.min(H.length - 1, i)); show(); }
+
+  function plot() {
+    const box = $("chart"), W = Math.max(280, box.clientWidth), HT = 250, m = {l: 46, r: 62, t: 14, b: 28};
+    const pw = W - m.l - m.r, ph = HT - m.t - m.b, t = H.map(s => Date.parse(s.when));
+    let t0 = t[0], t1 = t[t.length - 1];
+    if (t1 - t0 < 3600e3) { t0 -= 12 * 3600e3; t1 += 12 * 3600e3; }
+    const x = v => m.l + pw * (v - t0) / (t1 - t0), y = v => m.t + ph * (1 - v / 100);
+    const root = svg("svg", {viewBox: "0 0 " + W + " " + HT, role: "img",
+      "aria-label": "Share of the code matched over time, from " + pctText(first) + " to " + pctText(last) + ". The table below the chart lists every step."});
+    for (const v of [0, 25, 50, 75, 100]) {
+      root.append(svg("line", {x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), stroke: v ? "var(--hair)" : "var(--axis)", "stroke-width": 1}));
+      root.append(svg("text", {x: m.l - 8, y: y(v) + 4, "text-anchor": "end"}, v + "%"));
+    }
+    /* time ticks on the clock of the commits themselves */
+    const zone = /([+-])(\d\d):(\d\d)$/.exec(last.when), off = zone ? (zone[1] === "-" ? -1 : 1) * (zone[2] * 60 + +zone[3]) * 60e3 : 0;
+    const sizes = [1, 3, 6, 12, 24, 48, 168, 336, 720, 2160, 8760].map(h => h * 3600e3);
+    const size = sizes.find(v => (t1 - t0) / v <= Math.max(2, Math.floor(pw / 110))) || sizes[sizes.length - 1];
+    let named = false;  /* the first tick always says which day it is */
+    for (let w = Math.ceil((t0 + off) / size) * size; w <= t1 + off; w += size) {
+      const d = new Date(w), date = MONTHS[d.getUTCMonth()] + " " + d.getUTCDate(), hour = String(d.getUTCHours()).padStart(2, "0") + ":00";
+      const day = size >= 86400e3 || d.getUTCHours() === 0;
+      root.append(svg("line", {x1: x(w - off), x2: x(w - off), y1: y(0), y2: y(0) + 5, stroke: "var(--axis)", "stroke-width": 1}));
+      root.append(svg("text", {x: x(w - off), y: y(0) + 19, "text-anchor": "middle"}, day ? date : named ? hour : date + ", " + hour));
+      named = true;
+    }
+    let path = "M" + x(t[0]) + "," + y(pct(H[0]));
+    for (let i = 1; i < H.length; i++) path += "H" + x(t[i]) + "V" + y(pct(H[i]));
+    root.append(svg("path", {d: path + "V" + y(0) + "H" + x(t[0]) + "Z", fill: "var(--ink)", "fill-opacity": 0.08}));
+    root.append(svg("path", {d: path, fill: "none", stroke: "var(--ink)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
+    root.append(svg("text", {class: "end", x: x(t[t.length - 1]) + 9, y: y(pct(last)) + 4}, pctText(last)));
+    const cross = svg("line", {y1: m.t, y2: y(0), stroke: "var(--ink2)", "stroke-width": 1, visibility: "hidden"});
+    const rule = svg("line", {y1: m.t, y2: y(0), stroke: "var(--axis)", "stroke-width": 1});
+    const dot = svg("circle", {r: 5, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2});
+    const over = svg("rect", {x: 0, y: 0, width: W, height: HT, fill: "transparent"});
+    root.append(rule, cross, dot, over);
+    const near = e => { const px = e.clientX - root.getBoundingClientRect().left; let best = 0;
+      for (let i = 1; i < t.length; i++) if (Math.abs(x(t[i]) - px) <= Math.abs(x(t[best]) - px)) best = i; return best; };
+    over.addEventListener("pointermove", e => {
+      const i = near(e), s = H[i];
+      cross.setAttribute("x1", x(t[i])); cross.setAttribute("x2", x(t[i])); cross.setAttribute("visibility", "visible");
+      showTip(e.clientX, e.clientY, pctText(s), clock(s.when), fmt(s.functions) + " functions. " + added(s)[0]);
+      if (e.buttons & 1) go(i);
+    });
+    over.addEventListener("pointerdown", e => { over.setPointerCapture(e.pointerId); go(near(e)); });
+    over.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+    box.replaceChildren(root);
+    geom = {x, y, t, rule, dot};
+    show();
+  }
+  new ResizeObserver(plot).observe($("chart"));
+  plot();
+
+  if (H.length > 1) {
+    range.addEventListener("input", () => go(+range.value));
+    $("hprev").addEventListener("click", () => go(step - 1));
+    $("hnext").addEventListener("click", () => go(step + 1));
+    $("hplay").addEventListener("click", () => {
+      if (playing) return stop();
+      if (step >= H.length - 1) go(0);
+      $("hplay").textContent = "Pause";
+      playing = setInterval(() => { if (step >= H.length - 1) stop(); else go(step + 1, true); },
+        Math.max(60, Math.min(400, 12000 / H.length)));
+    });
+  }
+
+  const dt = $("daytable");
+  dt.append(el("tr", null, el("th", null, "Day"), el("th", {class: "num"}, "Functions matched"), el("th", {class: "num"}, "Bytes"),
+    el("th", {class: "num"}, "Verified commits"), el("th", {class: "num"}, "Share at the end of the day")));
+  for (const d of D.days) dt.append(el("tr", null,
+    el("td", null, el("button", {class: "textbtn", type: "button", title: "Move the timeline to the end of this day", onclick: () => go(d.last)}, dayName(d.day))),
+    el("td", {class: "num"}, signed(d.functions)), el("td", {class: "num"}, signed(d.bytes)), el("td", {class: "num"}, fmt(d.steps)),
+    el("td", {class: "num"}, pctText(H[d.last]))));
+  if (!D.days.length) dt.append(el("tr", null, el("td", {colspan: "5"}, "Only one verified commit is on record so far.")));
+  const st = $("steptable");
+  st.append(el("tr", null, el("th", null, "When"), el("th", null, "Commit"), el("th", null, "What was done"), el("th", {class: "num"}, "Functions added"),
+    el("th", {class: "num"}, "Bytes added"), el("th", {class: "num"}, "Matched in all"), el("th", {class: "num"}, "Share")));
+  for (const s of H) st.append(el("tr", null, el("td", {class: "nowrap"}, clock(s.when)), el("td", {class: "mono"}, s.commit), el("td", null, s.subjects.join("; ")),
+    el("td", {class: "num"}, s.added_functions === null ? "" : signed(s.added_functions)), el("td", {class: "num"}, s.added_bytes === null ? "" : signed(s.added_bytes)),
+    el("td", {class: "num"}, fmt(s.functions)), el("td", {class: "num"}, pctText(s))));
+})();
+
+/* tall segmented bars */
+function segbar(host, title, unit, parts) {
+  const total = parts.reduce((s, p) => s + p.value, 0);
+  host.append(el("div", {class: "bartitle"}, title, el("small", null, fmt(total) + " " + unit + " in all")));
+  const bar = el("div", {class: "seg", role: "group", "aria-label": title});
+  for (const p of parts) {
+    if (!p.value) continue;
+    const b = el("div", {style: "flex:" + p.value + " 1 0;background:var(--" + p.color + ");color:var(--" + p.color + (p.color === "done" ? "-t" : "t") + ")"},
+      el("span", null, share(p.value, total)));
+    tip(b, fmt(p.value) + " " + unit, p.name, share(p.value, total) + " of the whole");
+    bar.append(b);
+  }
+  host.append(bar);
+  const fit = () => { for (const b of bar.children) b.classList.toggle("fits", b.firstChild.scrollWidth + 14 <= b.clientWidth); };
+  new ResizeObserver(fit).observe(bar); fit();
+  const lg = el("div", {class: "legend"});
+  for (const p of parts) lg.append(el("span", null, el("i", {class: "sw", style: "background:var(--" + p.color + ")"}), p.name));
+  host.append(lg);
+  const t = el("table");
+  t.append(el("tr", null, el("th", null, "Part"), el("th", {class: "num"}, unit[0].toUpperCase() + unit.slice(1)), el("th", {class: "num"}, "Share")));
+  for (const p of parts) t.append(el("tr", null, el("td", null, p.name), el("td", {class: "num"}, fmt(p.value)), el("td", {class: "num"}, share(p.value, total))));
+  host.append(el("details", null, el("summary", null, "Show as table"), el("div", {class: "scroll"}, t)));
+}
+segbar($("bars"), "By size", "bytes", [{name: "Done", value: T.done_bytes, color: "done"}].concat(D.levels.map(l => ({name: l.name, value: l.bytes, color: "lv" + l.level}))));
+segbar($("bars"), "By number of functions", "functions", [{name: "Done", value: T.done_functions, color: "done"}].concat(D.levels.map(l => ({name: l.name, value: l.n, color: "lv" + l.level}))));
+$("twinnote").textContent = "Free means no writing, not no waiting. Of the " + fmt(D.twins.near + D.twins.far) + " free twins, " + fmt(D.twins.near) +
+  " ride on an easy or moderate function and " + fmt(D.twins.far) + " on a hard or very hard one.";
+
+/* the five levels */
+const lt = $("leveltable");
+lt.append(el("tr", null, el("th", null, "Difficulty"), el("th", null, "What it takes"), el("th", {class: "num"}, "Functions"), el("th", {class: "num"}, "Bytes"), el("th", {class: "num"}, "Share of what is left")));
+for (const l of D.levels) lt.append(el("tr", null, el("td", null, chip(l.level)), el("td", null, l.takes),
+  el("td", {class: "num"}, fmt(l.n)), el("td", {class: "num"}, fmt(l.bytes)), el("td", {class: "num"}, share(l.bytes, leftB))));
+
+/* kinds */
+const kt = $("kindtable");
+kt.append(el("tr", null, el("th", null, "Kind of work"), el("th", null, "Difficulty"), el("th", {class: "num"}, "Functions"), el("th", {class: "num"}, "Bytes"), el("th", null, "What it takes"), el("th", null, "")));
+const maxKind = Math.max(...D.kinds.map(k => k.bytes));
+for (const k of D.kinds) {
+  const size = el("td", {class: "num"}, fmt(k.bytes), el("div", {class: "meter", style: "width:" + (100 * k.bytes / maxKind) + "%;background:var(--lv" + k.level + ")"}));
+  kt.append(el("tr", null, el("td", null, el("div", {class: "kt"}, k.title), el("div", {class: "kd"}, k.what)),
+    el("td", null, chip(k.level)), el("td", {class: "num"}, fmt(k.n)), size, el("td", {class: "takes"}, k.takes),
+    el("td", null, el("button", {class: "linkbtn", type: "button", onclick: () => { clearFilters(); state.kind = String(D.kind_order.indexOf(k.id)); syncControls(); draw(); jump(); }}, "List them"))));
+}
+
+/* programs */
+for (let lv = 1; lv <= 5; lv++) $("plegend").append(el("span", null, sw(lv), LV[lv]));
+const maxProg = Math.max(...D.programs.map(p => p.bytes));
+for (const p of D.programs) {
+  const bar = el("div", {class: "pbar", style: "flex:0 0 calc((100% - 74px) * " + (p.bytes / maxProg) + ")"});
+  for (let lv = 1; lv <= 5; lv++) {
+    if (!p.lv[lv]) continue;
+    const s = el("i", {style: "flex:" + p.lv[lv] + " 1 0;background:var(--lv" + lv + ")"});
+    tip(s, fmt(p.lv[lv]) + " bytes", progName(p.id) + ", " + LV[lv].toLowerCase(), fmt(p.ln[lv]) + " functions");
+    bar.append(s);
+  }
+  $("progs").append(el("div", {class: "prow"},
+    el("button", {class: "plabel", type: "button", title: "List the functions of " + progName(p.id), onclick: () => { clearFilters(); state.prog = p.id; syncControls(); draw(); jump(); }}, progName(p.id)),
+    el("div", {class: "ptrack"}, bar, el("span", {class: "pval"}, fmt(p.bytes)))));
+}
+const pt = $("progtable");
+pt.append(el("tr", null, el("th", null, "Program"), el("th", {class: "num"}, "Functions"), el("th", {class: "num"}, "Bytes"), ...[1, 2, 3, 4, 5].map(lv => el("th", {class: "num"}, LV[lv]))));
+for (const p of D.programs) pt.append(el("tr", null, el("td", null, progName(p.id)), el("td", {class: "num"}, fmt(p.n)), el("td", {class: "num"}, fmt(p.bytes)), ...[1, 2, 3, 4, 5].map(lv => el("td", {class: "num"}, fmt(p.lv[lv])))));
+
+/* the full list */
+const kindTitle = D.kind_order.map(id => (D.kinds.find(k => k.id === id) || {title: id}).title);
+const state = {q: "", level: "", kind: "", prog: "", sort: 4, asc: true, page: 0};
+const PER = 50, COLS = [["Function", 0], ["Program", 1], ["Bytes", 2], ["Instructions", 3], ["Difficulty", 4], ["Kind", 5], ["Note", 6]];
+function options(sel, first, list) { sel.append(el("option", {value: ""}, first)); for (const [v, t] of list) sel.append(el("option", {value: v}, t)); }
+options($("flevel"), "Any difficulty", [1, 2, 3, 4, 5].map(lv => [lv, LV[lv]]));
+options($("fkind"), "Any kind", D.kind_order.map((id, i) => [i, kindTitle[i]]).filter(([i]) => D.kinds.some(k => k.id === D.kind_order[i])));
+options($("fprog"), "Any program", D.programs.map(p => p.id).sort().map(p => [p, progName(p)]));
+function clearFilters() { state.q = state.level = state.kind = state.prog = ""; state.page = 0; }
+function syncControls() { $("q").value = state.q; $("flevel").value = state.level; $("fkind").value = state.kind; $("fprog").value = state.prog; }
+function jump() { $("list").scrollIntoView({behavior: "smooth", block: "start"}); }
+$("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); state.page = 0; draw(); });
+for (const [id, key] of [["flevel", "level"], ["fkind", "kind"], ["fprog", "prog"]]) $(id).addEventListener("change", e => { state[key] = e.target.value; state.page = 0; draw(); });
+$("reset").addEventListener("click", () => { clearFilters(); syncControls(); draw(); });
+$("prev").addEventListener("click", () => { state.page--; draw(); });
+$("next").addEventListener("click", () => { state.page++; draw(); });
+function draw() {
+  let rows = D.rows.filter(r =>
+    (!state.level || r[4] === +state.level) && (state.kind === "" || r[5] === +state.kind) && (!state.prog || r[1] === state.prog) &&
+    (!state.q || r[0].toLowerCase().includes(state.q) || r[6].toLowerCase().includes(state.q)));
+  const c = state.sort, dir = state.asc ? 1 : -1;
+  rows.sort((a, b) => (typeof a[c] === "number" ? a[c] - b[c] : String(a[c]).localeCompare(String(b[c]))) * dir || b[2] - a[2]);
+  const pages = Math.max(1, Math.ceil(rows.length / PER));
+  state.page = Math.min(Math.max(0, state.page), pages - 1);
+  const head = el("tr");
+  COLS.forEach(([name, i]) => head.append(el("th", {class: (i === 2 || i === 3 ? "num " : "") + (state.sort === i ? "sorted" + (state.asc ? " asc" : "") : ""), tabindex: "0", role: "button",
+    onclick: () => { state.asc = state.sort === i ? !state.asc : !(i === 2 || i === 3); state.sort = i; state.page = 0; draw(); },
+    onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } }}, name)));
+  const body = [head];
+  for (const r of rows.slice(state.page * PER, state.page * PER + PER)) body.push(el("tr", null,
+    el("td", {class: "mono nowrap"}, r[0]), el("td", null, progName(r[1])), el("td", {class: "num"}, fmt(r[2])), el("td", {class: "num"}, fmt(r[3])),
+    el("td", null, chip(r[4])), el("td", null, kindTitle[r[5]]), el("td", {class: "note"}, r[6])));
+  if (rows.length === 0) body.push(el("tr", null, el("td", {colspan: "7"}, "Nothing matches these filters.")));
+  $("listtable").replaceChildren(...body);
+  $("count").textContent = "Showing " + fmt(rows.length) + " of " + fmt(D.rows.length) + " functions, " + fmt(rows.reduce((s, r) => s + r[2], 0)) + " bytes";
+  $("pageno").textContent = "Page " + (state.page + 1) + " of " + pages;
+  $("prev").disabled = state.page === 0; $("next").disabled = state.page >= pages - 1;
+}
+draw();
+
+/* other work and the rules */
+const ot = $("othertable");
+ot.append(el("tr", null, el("th", null, "Task"), el("th", null, "Difficulty"), el("th", null, "Size"), el("th", null, "Note")));
+for (const o of D.other) ot.append(el("tr", null, el("td", {class: "kt"}, o.title), el("td", null, chip(o.level)), el("td", null, o.size), el("td", {class: "takes", style: "max-width:60ch"}, o.note)));
+for (const [title, text] of D.rules) $("rulelist").append(el("li", null, el("b", null, title + ". "), text));
+</script>
+</body>
+</html>

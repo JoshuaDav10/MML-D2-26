@@ -18,6 +18,7 @@ import lab
 import ladder
 import patterns
 import permute
+import report
 import stage_map
 import workqueue
 from compare import compare, coverage
@@ -383,9 +384,13 @@ def main():
     workqueue.register(sub)
     ladder.register(sub)
     lab.register(sub)
+    report.register(sub)
     args = p.parse_args()
     if args.cmd == "queue":
-        return workqueue.main(args, git)
+        # The report is made from the queue, so it follows every new queue.
+        return workqueue.main(args, git) or report.main(args, git)
+    if args.cmd == "report":
+        return report.main(args, git)
     if args.cmd == "lab":
         return lab.main(args)
     if args.cmd in ladder.COMMANDS:
