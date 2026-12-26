@@ -15,6 +15,7 @@ from pathlib import Path
 
 import focus
 import lab
+import twins
 import ladder
 import patterns
 import permute
@@ -384,6 +385,7 @@ def main():
     workqueue.register(sub)
     ladder.register(sub)
     lab.register(sub)
+    twins.register(sub)
     report.register(sub)
     args = p.parse_args()
     if args.cmd == "queue":
@@ -393,6 +395,8 @@ def main():
         return report.main(args, git)
     if args.cmd == "lab":
         return lab.main(args)
+    if args.cmd == "twins":
+        return twins.main(args)
     if args.cmd in ladder.COMMANDS:
         return ladder.main(args, git)
     if args.cmd == "map-stages":

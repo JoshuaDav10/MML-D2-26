@@ -162,12 +162,51 @@ It is a starting point with known flaws.
   brief's "Headers this file includes". The actor you need may already exist.
 - Field names you are not sure of are fine. Mark padding as `padNN`.
 
+## A draft that fits every copy
+
+When your target has look-alikes, write the draft so that it does not depend
+on the file it is in. Then one draft serves every copy.
+
+- Your own struct types and macros carry the function's address as a suffix:
+  `Actor_80109664`, `AIM_801099DC`. Undefine each macro after the function.
+- Call every function through a cast: `((s32 (*)(void *))func_8004B414)(actor)`.
+- Reach data through a cast of its address: `*(u16 *)&D_800B5206`,
+  `(void *)&D_800B51C4`.
+- Take the argument as `void *arg` and give it a type inside:
+  `Actor_80109664 *actor = arg;`.
+- A table that the listing reads as `lui at; addu at,at,idx; lw` must be a
+  plain typed array. Declare it inside the body.
+
+`./mml twins` then fits the draft to each copy, tries it and records it:
+
+```sh
+./mml brief func_801099DC --archive ST0A --batch NAME > lead_brief.txt   # before anything is recorded
+./mml twins spec.json --batch NAME --show ST0A/func_801099DC             # try, with the differences
+./mml twins spec.json --batch NAME --submit --family ST0A/func_801099DC  # record it and every copy
+```
+
+`spec.json` is `{"leader": "ST0A/func_801099DC", "draft": "/path/draft.c",
+"decl": {"Sound_call2": "s32 Sound_call2();", "D_800B51C4": "extern u16
+D_800B51C4;"}}`. Give `decl` one line for every shared name the draft uses. A
+line is added only where a file has no declaration above the function. For a
+function with a narrow parameter, such as `s8`, give the full prototype. The
+last line of the output, "missing after:", must be empty before you report the
+family as done. If a copy is left because a name is "undeclared" or has
+"conflicting types", put that declaration as the first line inside the body of
+that copy's draft and submit it yourself.
+
+`./mml try` builds from the checkout and `./mml submit` from the batch's copy
+of the file, which also holds the other workers' drafts. A draft can pass one
+and fail the other on a declaration. The message says which name.
+
 ## Things this compiler does
 
-Read the last three sections of `notes/LESSONS.md` once. The last one, "WHAT TO
-WRITE WHEN A DRAFT IS A FEW INSTRUCTIONS OFF", is arranged by what the
-difference list shows: wrong registers, wrong order, branches, arithmetic. Look
-your difference up there before a second guess. The habits that come up most:
+Read two sections of `notes/LESSONS.md` once: "WHAT TO WRITE WHEN A DRAFT IS A
+FEW INSTRUCTIONS OFF" and the last one, "A LOOK-UP TABLE FROM WHAT THE LISTING
+SHOWS TO WHAT TO WRITE". Both are arranged by what the difference list shows:
+wrong registers, wrong base pointer, wrong order, branches, arithmetic, frame
+size. Look your difference up there before a second guess. The habits that
+come up most:
 
 - The order of local declarations changes the order of the first instructions.
 - A stack frame 8 bytes too small wants an unused local, such as `s32 unused[2];`.
@@ -199,6 +238,14 @@ your difference up there before a second guess. The habits that come up most:
   function is `void`.
 - A frame the wrong size with the right code is a local array of the wrong
   length.
+- Values that share a register in the listing are one variable. Values in
+  different registers are different variables, even when they mean the same.
+- A field reached as `OFFSET(actor)` in one place and `OFFSET(work)` in
+  another: write `work->field` in both. The compiler uses the actor on the
+  first straight path and the work pointer after a join. `x = 0; if (c) { x =
+  f(); }` is not a join. `if (c) { x = f(); } else { x = 0; }` is.
+- Many wrong registers near the top can come from one swapped operand far
+  below. Check the order of every subtraction before anything else.
 - Colour words built with OR: the grouping decides the order. Try
   `K | (hi << 16) | (mid << 8) | lo` and its regroupings first.
 

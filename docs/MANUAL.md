@@ -31,6 +31,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Ask the compiler how it treats a small C file | `./mml lab question.c` |
 | See the compiler's instruction order after each pass | `./mml lab question.c --passes /tmp/passes` |
+| Fit one exact draft to every look-alike in other stage files and record them | `./mml twins spec.json --batch NAME --submit --family ST0A/func_801099DC` |
 | Test a saved edit | `./mml try func_8001D878` |
 | Specify a stage | `./mml try func_80101B70 --archive ST11` |
 | Rehearse the files selected for a commit | `./mml verify --staged` |
@@ -467,6 +468,7 @@ All commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. R
 | `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
 | `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |
 | `./mml report` | No options. Needs a verified commit and its work queue. Writes `.mml/report.html`, `.mml/report.csv` and `.mml/history.csv`. Compiles nothing. |
+| `./mml twins SPEC.json --batch NAME [--show] [--submit] [--strict] [--family] [--plain NAME] [--dir DIR] [ARCHIVE/FUNCTION ...]` | Needs an open batch. `SPEC.json` holds `leader`, `draft`, `decl` and optionally `ret` and `force`. Tries each copy with `./mml try`. Records with `./mml submit` only with `--submit`. Keeps briefs and generated drafts in `.mml/twins/NAME`. See docs/WORKER_BRIEF.md, "A draft that fits every copy". |
 | `./mml targets [--archive ARCHIVE] [--min-words N] [--limit N]` | Positive integers. Defaults to one word minimum and twelve rows, shortest first. |
 | `./mml map-stages [--archive ARCHIVE] [--patch]` | Locate eligible assembly segments or prepare a private mapping patch. |
 | `./mml patterns [--test]` | List stage dispatchers. Add `--test` to generate and link private drafts for each copy and file. |

@@ -47,6 +47,11 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    parked drafts in `.mml/batches/NAME/deferred`, their notes and the last
    section of `notes/LESSONS.md`. This landed 27 of 28. It is the best value
    in a round, so never skip it.
+   **Then a strong model on the families with the most open copies.** Give
+   each worker about eight families of two or more copies, shortest first, the
+   note of whoever parked them, and `./mml twins` (see "Second split round").
+   Measured at 8,150 tokens a copy for functions of 300 to 1,300 bytes, with
+   every family exact. It is cheaper per byte than the first pass.
 6. Before merging, `./mml pair status` or `./mml batch status`. A group is
    finished when every look-alike copy is recorded, not when its first row
    says exact. Then `./mml batch spread NAME && ./mml batch check NAME`.
@@ -366,6 +371,98 @@ Still open, so a worker should know them:
   `./mml lab` for a change of return type.
 - `./mml brief` fails on a function another worker has already recorded.
 - The compiler build writes `double` constants wrongly (see notes/LESSONS.md).
+
+### Second split round, 2026-12-26
+
+Batch `split2`, from `9a5afc9` to `161590d`. Same split as the round before,
+plus a third kind of worker that had not been tried: a strong model given
+whole families of look-alikes, with a helper that fits one draft to every
+copy.
+
+| Who | Given | Exact | Recorded copies | Bytes of copies | Tokens | Tokens per copy | Tokens per byte |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 12 mid workers (Sonnet 5.6), first pass | 480 leaders | 466 | 605 | 148,568 | 3,529,410 | 5,830 | 23.8 |
+| 3 strong workers (Opus 5.6) on what was parked | 15 functions | 14 | 22 | 5,936 | 689,327 | 31,300 | 116 |
+| 2 strong workers on many-copy families, with the helper | 11 families | 11 | 100 | 28,508 | 305,604 | 3,060 | 10.7 |
+| 6 strong workers, second wave of the same | 48 families | 48 | 160 | 118,764 | 1,304,402 | 8,150 | 11.0 |
+| Lead (Fable 5.2) | 21 long families | 21 | 134 | 88,128 | not measured | | |
+
+**Verified gain: 795 distinct functions, 318,100 bytes, 1,022 locations.** The
+total went from 54.53% to 68.85% of the bytes. "Bytes of copies" counts every
+location. The verified figure counts each distinct function once.
+
+What the round says:
+
+- **Families of look-alikes are the cheapest bytes there are, and a strong
+  model should take them.** The second wave matched 48 of 48 families of 300
+  to 1,300 bytes each in 4 to 12 minutes a worker, at half the first pass's
+  cost per byte. Several of these had been parked by the first pass or judged
+  too risky by the lead (ST09/func_8011A09C, nine spilled loop variables). Do
+  not hold such families back for the lead.
+- **The first pass is no longer the cheap part.** 5,830 tokens a copy against
+  3,900 in the round before and 1,170 in the one before that. What is left for
+  it is longer and has fewer look-alikes. For the next round, give the first
+  pass to the strong model with the helper too, and compare.
+- **A second pass on single parked functions is the dearest work** (116
+  tokens a byte). It is still right for a function with many copies. For a
+  single short function that two models have parked, leave it.
+- **The strong workers hardly ever sent a wrong draft.** 2 of their 363
+  submits were different, because they tried each draft with `./mml try`
+  first. The mid workers sent 278 different drafts for 605 exact.
+- **The lead's 21 families were 23% of the bytes.** Two were exact on the
+  first draft (ST00/func_80103B58, ST00/func_801041B0). The rest were register
+  and ordering puzzles, and what settled each is in notes/LESSONS.md, the last
+  section.
+- **One merge.** 1,021 recorded copies went into 50 files with one command and
+  were all exact in the checkout. By hand afterwards: five macros left defined
+  by drafts got their `#undef`, and ST06/func_801189B4, parked because a
+  caller's draft had declared it `void`, went in with an `s32` declaration.
+- **The merge refused at first** because batch `split1` still holds one
+  recorded function in a shared file: ST02/func_801020B0, which cannot link
+  until the `double` defect is fixed. `--alone` was the right answer here. It
+  will be asked again at every merge until that function is settled.
+
+The helper is now a command. It began as a script in the lead's scratch
+folder, and six workers patched their own copies of it during the round:
+
+```sh
+./mml twins SPEC.json --batch NAME --show ARCHIVE/FUNCTION      # try one copy
+./mml twins SPEC.json --batch NAME --submit --family LEADER      # record the leader and every copy
+./mml twins SPEC.json --batch NAME --submit --family --plain Sound_call2 LEADER
+```
+
+`SPEC.json` names the leader, the file with its draft, and a declaration for
+each shared name a file might lack. The command renames the stage's own
+functions and data by their position in the two listings, gives each copy the
+return type and first parameter its file declares, works out which
+declarations that file needs, tries the result and records it. `--plain NAME`
+retries what is left with `NAME` called without a cast, for files that declare
+it only by use. Fetch the leader's brief before recording the leader:
+`./mml brief` refuses a recorded function, and the command keeps its own copy.
+
+Fixed in the command from the workers' reports, each with a test:
+
+- A later prototype or definition with a narrow parameter (`s8 set`) was
+  answered with empty brackets, which clash. It is now copied whole.
+- An optional `ret` in the spec sets the return type of every copy, for trying
+  a function as `void`. An optional `force` list always adds a declaration.
+- A failed submit printed nothing. It now prints the error.
+
+Still open:
+
+- A name that an earlier function declares only inside its own body counts as
+  declared, and the copy then fails with "undeclared". Put the declaration as
+  the first line of the draft's body for that copy.
+- A file that declares one function with two prototypes (ScaleMatrix in ST09)
+  refuses any declaration above the draft. Declare it inside the body.
+- `./mml try` builds from the checkout and `./mml submit` from the batch's
+  copy, so a name another worker's draft declared can pass one and fail the
+  other.
+- A draft of the wrong length shows every later position as different. One
+  worker's script lined the two listings up by instruction first. That belongs
+  in `./mml try`.
+- The first pass still parks a function whose only difference is its return
+  type when a caller's draft declared it first.
 
 ## Known limits
 

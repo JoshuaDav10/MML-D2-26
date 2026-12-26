@@ -2093,3 +2093,273 @@ Its only matching draft passed the constant's bits in a pinned register, and
 that is not source. The helpers it calls are the compiler's own
 (`func_80069630` converts a whole number to a double, `func_80069038`
 multiplies, `func_80069530` converts back).
+
+## 2026-12-26 — SECOND SPLIT ROUND: A LOOK-UP TABLE FROM WHAT THE LISTING SHOWS TO WHAT TO WRITE
+
+Batch `split2`, verified at `161590d`. 795 distinct functions, 1,022
+locations. The figures are in docs/PLAYBOOK.md ("Second split round"). This
+section is arranged by what the difference list shows. Each line names the
+function it was proved on. Lines marked (lead) came from the lead's 21
+families, the others from the worker named.
+
+**Start here: write the draft so that it fits every copy.** Own struct types
+with the function's address as a suffix (`Actor_80109664`). Every call through
+a function-pointer cast (`((s32 (*)(void *))func_8004B414)(actor)`). Data
+through a cast of the symbol's address (`*(u16 *)&D_800B5206`). Macros
+undefined after the function. Such a draft does not depend on what the file
+declares, so `./mml twins` can fit it to every look-alike. The exceptions are
+in the two groups on tables and globals below, where the plain declaration is
+what matches.
+
+### Which register a value is in
+
+- **A value used in one stretch of straight code and a value used across
+  branches are allotted registers at different times.** The first call's result
+  sat in `s0` in the original and in `s2` in the draft, with four other saved
+  registers moved. The draft reused that variable for an unrelated result in
+  another branch. Give each value its own variable: `turn` for the first,
+  `hit` for the later one (lead, ST0A/func_801099DC).
+- **Values in one register in the listing are one variable. Values in
+  different registers are different variables.** One `person` reused for the
+  pointer loaded at the top and the later reloads (p9, ST03/func_80103578; p13,
+  ST03/func_80102DBC). The other way round, `squareX` and `squareZ` instead of
+  one `square` set twice: the reused one is allotted its register first and
+  takes the lower one (lead, ST05/func_8012A3A8).
+- **Order of the pointer initialisations at the top sets the order of the
+  first instructions and of the saved registers.** The last one initialised
+  sits next to the first load. Try both orders (lead, ST03/func_8010F474; p11,
+  ST00/func_80109F6C: `work` before `player`). The same for counters: declare
+  and zero the Z count before the X count (p9, ST09/func_8010F51C).
+- **A pointer declared inside each block, not once for the function.** `a0`
+  and `v1` were swapped in two like blocks (p12, ST00/func_80109180). A second
+  pointer to the same thing in an inner block, `Actor *door = actor;`, when the
+  last stores go through another register than the first ones (p11,
+  ST0E/func_80109DEC).
+- **`#define actor ((Actor *)arg)` instead of a typed local copy** when the
+  local copy adds a saved register or the first loads go through `a0` (p6,
+  ST03/func_8010E820; p12, ST05/func_8012CFDC).
+- **Two registers swapped and nothing else:** `do { mine->gap = n; } while
+  (0);` round one use (p8, ST05/func_8012A16C). `do { height = theirs->height;
+  } while (0);` followed by the compare puts two loads in the other order
+  (same function). `do { ceiling = ground - 0x190; } while (0);` with one `s16
+  ground` swaps `a0` and `a1` (w12).
+- **Operand order.** `addu v0,s1,v0` against `addu v0,v0,s1` is the order in
+  the source: `(work->turn + angle)` (p10, ST09/func_80106FCC). `if (work->rise
+  > work->top)` and `top < rise` put the two loads in different registers
+  (lead, ST03/func_801125F8). In a range test put the player's angle on the
+  left of the first compare (p11, ST0E/func_8010A2A4).
+- **Many wrong registers near the top can come from one operand far below.**
+  The original was `((b * b) >> 7) - b + 0x400`. The draft had `speed - ((b *
+  b) >> 7) + 0x400`, and its temporary took `v1` while another value was alive.
+  Check the operand order of every `subu` first (p8, ST05/func_801214A0).
+- **A result reused as its own input:** `brake = actor->speed; brake = ((brake
+  * ((brake >> 4) + 6)) >> 4) + 0x180;` keeps the speed in `a0` (same
+  function).
+- **A small local of the right width.** `s16 side` loaded from a byte field
+  gives `lbu s1` and a `move v1,s1` before each compare. `u8 side` gives `andi
+  v1,s1,0xff` and `s32 side` compares `s1` itself (lead, ST05/func_8012A3A8).
+  An `s32` local with `(s16)` at each use removes a `move v1,v0` that an `s16`
+  local adds after a call (p9, ST09/func_8010E480). Two `s16` locals for two
+  turn results that are multiplied and tested as 16-bit (lead,
+  ST0A/func_801099DC).
+- **A yes or no value that shares its register with the value tested, zeroed
+  in the delay slot:** write the zero arm first. `if (player->holding == 0) {
+  held = 0; } else { held = player->held == actor; } if (!held) {`. With `&&`
+  the result is in `v1`. With the compare first there is a `j` (lead,
+  ST0A/func_80109664).
+
+### Through which pointer a field is reached
+
+- **`work->field`, with `work = &actor->work` set at the top, comes out as
+  `OFFSET(actor)` on the first straight path from the entry and as
+  `OFFSET(work)` after a join.** Compare-tree cases reached by one branch count
+  as the straight path. A jump-table case, a `default` and everything after an
+  if/else count as after a join. Write `work->field` everywhere. To force the
+  work register, move the statement behind a join (p5, ST09/func_8010F780).
+- **"Zero unless" decides whether what follows is a join.** `body = 0; if
+  (!(state & 8)) { body = aim(); ... }` and `if (!(state & 8)) { body = aim();
+  ... } else { body = 0; }` give the same instructions for the block. After
+  the first form the compiler still knows `work` is `actor + 0x2E8` and writes
+  `0x32C(actor)`. After the second it writes `0x44(work)`. The label after an
+  `if` with no `else` has one way in, and the compiler carries what it knows
+  across it (lead, ST0A/func_801099DC).
+- **Follow the base register.** One pointer for each vector, `fixed =
+  &place->fixed; fixed->x += dx; fixed->z += dz;`, where the listing has x
+  through a register and z through its own symbol (p12, ST0B/func_80112004).
+  `pos = &actor->pos;` as its own statement at the start of a case gives the
+  saved copy the later calls use (lead, ST00/func_80103B58).
+- **No pointer at all:** `work->legs[work->leg].field` at each use where the
+  listing has `addu a2,v0,v1` (p9, ST00/func_801087D0). A new object reached
+  through `work->shot` at every use (p10, ST09/func_801017F0).
+- **The element pointer assigned inside the loop,** `spark =
+  &jets->sparks[i][j];`. A row pointer set before the loop gives the wrong
+  order, and indexing at each use comes out one instruction short (p10,
+  ST0A/func_80108794; p13, ST0A/func_80108958 with `slot = (Slot *)(arg1 + ((i
+  << 7) + 0x14) + (j << 4))`).
+- **Index, do not walk.** `props[n]` with `n++` where the listing has `addu
+  at,s4,at` after `move s4,v0`. The compiler makes the walking pointer itself
+  (p9, ST09/func_8011A09C). `(cells + (x - left))[(y - top) * width]` gives the
+  order of that sum (same function).
+
+### Tables and globals
+
+- **A table read as `lui at; addu at,at,idx; lw lo(at)` is a typed array
+  declared plainly,** `extern void (*D_801161A0[])();` or
+  `D_8015C008[cell].value`, declared inside the body when the file has it with
+  another type. Any cast puts the base in a register (lead; p9,
+  ST09/func_8011A09C).
+- **A global pointer reloaded after each store, or not reloaded where the
+  listing reloads it:** three forms, three results. Plain scalar externs merge
+  the reloads. Array indexing, `((T **)D_8011CB30)[5]`, keeps the entry's
+  address in a register. Fields of a struct laid over the table,
+  `((Cast *)D_8011CB30)->target->angle`, reload each time (p12,
+  ST03/func_8010263C). Declared as an array of pointers and read as `[0]`
+  keeps three reloads behind the stores (p9, ST03/func_80102224). Declare
+  scalar pointer globals with their real type inside the body instead of
+  casting their address (p13, ST03/func_80102DBC).
+- **One global held in a register:** read it through a one-member struct cast,
+  `((Request *)&D_800C356C)->mode` (p10, ST0B/func_80118D40). A byte store that
+  must stay before the next table load: `((Flag *)&D_800B55FE)->on = 1` (p13,
+  ST0A/func_8010037C).
+- **Two symbols one byte apart are one record:** `T[0].a` and `T[i].b` (w9).
+  Two neighbouring `s8` fields compared together fold into one halfword load
+  only when the struct has 2-byte alignment, so give it an `s16` member (p11,
+  ST0E/func_8010A2A4).
+- **A byte offset computed once for three arguments:** `n = i * 8 + (kind & 3)
+  * 32;` read as `(*(Vec *)(n + (u8 *)TABLE)).x` (p8, ST03/func_801107FC).
+  `(Node *)(index * sizeof(Node) + (s32)path)` for `sll a0; addu a0,a0,v0`
+  (p8, ST05/func_801214A0).
+
+### Order of loads and stores
+
+- **The order of two stores to different fields is the order in the source,
+  and it is often not the order you would guess.** `work->rest = table[...];
+  work->flags |= 1;` (lead, ST00/func_80102FC0). `work->timer = ...;
+  work->flags |= 8;` (lead, ST00/func_8010388C). The table statement before
+  `work->flags &= ~0x20` (p10, ST00/func_80105974). Bytes first, then
+  halfwords (p6). `leap->flags &= 0xFFF7` straight after three halfword stores
+  and before the byte stores (p12, ST03/func_80106BBC). `actor->routine++`
+  last, just before the call (p11, ST03/func_8010C560).
+- **Read a table byte right after storing the table pointer:** `work->steps =
+  D; work->timer = work->steps[0]; work->count = 7;`. With the count store in
+  between, the pointer is reloaded (lead, ST00/func_8010388C).
+- **Two `lhu` of one field:** `p->before = p->life; p->life -= damage;` (lead,
+  ST00/func_801041B0; p12, ST1A/func_801101F4).
+- **`sb v0,AC; lbu a1,AC; sb v0,AD`** is `actor->shown = actor->action = K;
+  f(actor, actor->action, 0);` (p8, ST1A/func_80110778). `a = b = v;` stores b,
+  then a.
+- **A store and a call inside `do { } while (0);`, with the value computed
+  before it,** keeps the call's argument set-up out of a load delay slot
+  (lead, ST05/func_8010A9EC).
+- **An extra copy after a call:** `fixed.y = (pos.y = ground(actor)) << 16`
+  (p9, ST00/func_801087D0).
+- **Argument order in a call sets the stack slots of two constants:** `color |
+  0x4880000, 0x800000, 0` (p12, ST09/func_80100DF4).
+- **Locals and spilled values are laid out on the stack in declaration order,
+  from low addresses up** (lead; p9, ST09/func_8011A09C).
+
+### Branches and shared code
+
+- **A statement written in both arms of an if/else is folded into one after
+  scheduling. One copy written after the join is scheduled in among the stores
+  that follow.** Where the listing has the instruction once, after both arms'
+  own code, write it in each arm (lead).
+- **Calls written in each arm are folded into one call, with the differing
+  constant loaded in the branch delay slots.** `Sound_call2(0xA0, &actor->pos)`
+  in one arm and `Sound_call2(0xA2, ...)` in the other is what gives `j; li
+  a0,0xA2` (lead, ST0A/func_80109664). A whole call written in each arm of a
+  speed choice, not a variable for the differing argument (lead,
+  ST0A/func_801099DC).
+- **Nested if/else whose inner endings look alike are not folded when they
+  jump to different labels.** Natural nested source gives the listing's layout
+  (lead, ST00/func_801041B0).
+- **A constant choice.** `if (stage == 6) next = 0; else next = stage + 2;`
+  with two `s32` variables. A `?:` on constants loads the default early. An
+  if/else storing a constant in each arm gives `j; li A / li B / store` (lead,
+  ST00/func_8010388C). `if (step >= 2) step = 0x10; else step = 0x11;` with
+  the store in both arms puts the value in `v0` (p13, ST03/func_80102DBC).
+  State 6 or 5 is an if/else with a store in each arm (p9,
+  ST03/func_80102224).
+- **Plus or minus a constant:** hold it in a variable. `if (d < 0) step = -5;
+  else step = 5; x += step;` gives `bgez; li a0,5; li a0,-5`. `+= 5` and `+=
+  -5` arms, or a `?:`, give other shapes (lead, ST03/func_801125F8).
+- **A shared statement once after the switch, with plain breaks,** where
+  copies in each arm would keep `li; sb; j` pairs apart. Both copies of a test
+  must have the same form: if only one is inverted, the whole test is folded
+  (p11, ST03/func_80105694).
+- **The shared call at the end, not in the middle:** `if (!flag) { whole body
+  } else { remove(actor); }` instead of an early return (p10,
+  ST0E/func_8010C6B4).
+- **`a == 0x14 || a == 0x13` became a range test:** write two else-if arms
+  with the same store (p11, ST0E/func_80109DEC).
+- **Nested switches for a shared exit with signed `slti`:** `switch (action) {
+  case 1: switch (phase) { case 4: case 5: case 8: return 1; } break; ... }
+  return 0;` (w9).
+- **Falling into the next case.** `case 1: if (--timer < 0) { set up } else {
+  ...; break; }` runs into case 2 (p10, ST00/func_80105974). Each case falls
+  into the next from the if arm and the else arm ends in `break` (p11,
+  ST00/func_80109F6C). `goto` to a label at the start of the next case for
+  three cases that leave the same way (p10, ST03/func_80101D54; p9,
+  ST00/func_801087D0).
+- **`switch (x[n]) { case 0: x[n]++;` keeps the state in its register.** `u8
+  step = actor[9]; switch (step) { case 0: actor[9] = step + 1;` with an empty
+  `case 2:` (w-workers).
+- **Empty delay slots after compares:** the function is `void` (p8,
+  ST05/func_8012A16C). `li v0,1` in the delay slot of a NULL test can be the
+  constant of a store, with the function `void` (p7).
+
+### Arithmetic and widths
+
+- **`|= 0x8000` on an `s16` field gives `li -0x8000; or`. On a `u16` field it
+  gives `ori`** (lead, ST09/func_8010CDEC; p11, ST09/func_8010C4A4). `&= ~4` on
+  an `s8` flags field gives `li a0,-5; and`, on a `u8` field `andi` (p11,
+  ST00/func_80109F6C; p8, ST00/func_80109BD8).
+- **`lhu; sra 12` against `lh; sra 16`:** `speedY = (3 - work->timer) << 4`, a
+  shift and not `* 0x10`, then pass `actor->speedY * 0x10` (p13,
+  ST09/func_80102050; ST03/func_801065F8 with `<< 2`; p8, ST03/func_80106E54
+  with `<< 1`). `(x * 0x10) >> 12` for `lh; sra 8` (p6).
+- **`lh` kept where a folded expression gives `lhu`:** put the sum in its own
+  statement into an `s32` local (lead). `lhu` where the draft has `lh`: the
+  field is `u16` (p13, ST09/func_80102B4C).
+- **`(u32)-x >> 7` gives `negu; srl`** (lead, ST00/func_8010324C). `(u32)(rsin(a)
+  * k) >> 12` for `srl`. A `u32` local with `f <<= 16; f >> 10` (p7).
+- **`__builtin_abs(x)` gives `bgez; nop; negu` in place. `((x) < 0 ? -(x) :
+  (x))` carries the compare that follows into each arm** (lead,
+  ST0C/func_80109974, ST03/func_8010F248).
+- **`lb; negu` where `x = -x` gives `lbu`:** `turn *= -1` (p11,
+  ST0E/func_8010A2A4).
+- **`if (x) x--;`** on an `s16` field gives `lh v0; beqz; move v1,v0; addiu
+  v0,v1,-1; sh`. On a `u16` field it gives `lhu; beqz; addiu v0,v0,-1` in the
+  delay slot (lead).
+- **`s32 count = x - 1; x = count; if ((count << 24) == 0)`** for a byte
+  counter tested after its store. `(u16)(angle - 0x10) - ((s8)actor[0xD] <<
+  2)`. `((u16 *)p)[off / 2]++`. Store -1 through `*(s8 *)` (w-workers).
+- **The box test is two `u32` locals, x and z, computed before the `if`** (p9,
+  ST00/func_801087D0).
+- **Three field-by-field `s16` copies give three `lhu`/`sh`. Struct assignment
+  gives `lwl/lwr`** (lead).
+- **Typed `s8` colour fields:** `actor->blue++; actor->color |= 0x8000;` and
+  `if (actor->red != 0x10) actor->red += 4;` on the field itself (p7,
+  ST09/func_8010C8BC).
+- **A scratchpad store through a constant address:** `*(s32 *)0x1F80004C =
+  v;`.
+
+### Frame size
+
+- **Check the frame before adding a dummy local.** ST00/func_80102600 needed
+  none: the draft's `s32 unused[6]` was the only difference. ST03/func_801125F8
+  needed `s32 unused[4]`. ST04/func_801061D8 was closed with `s32 unused[4]`
+  and the real local was not found (lead; p9).
+- **A frame 16 bytes too small with a lost `lh v0; move v1,v0`:** take the
+  local out and write `if (D != 0) { pos.y = D; kind = ...; }` in full in each
+  arm (p11, ST0E/func_80109DEC). 8 bytes more with `lh a0; move v1,a0` is an
+  `s16` local (p12, ST0B/func_80112004).
+
+### What did not match as source
+
+- Seventeen symbols in the tree, sixteen of them data, carry a second, typed name through `asm`
+  (`extern Slot slots[] asm("D_8015C008");`). One was added this round
+  (ST06/func_80101A60). They match and they are not what the original wrote.
+  Giving those symbols one real type is open work. Do not add more.
+- `props = (Prop *)1` in ST09/func_8011A09C is what the listing does. The list
+  pointer really starts at 1.
