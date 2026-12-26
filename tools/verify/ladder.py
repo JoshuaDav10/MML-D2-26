@@ -743,7 +743,10 @@ def brief(args, world, batch):
         for name in sorted(later):
             for line in later[name][:2]:
                 print("  " + line[:160])
-    missing = sorted(names - set(known) - set(later) - {row["name"]})
+    # A jump table is made by the compiler from the switch. It is never declared.
+    missing = sorted(
+        n for n in names - set(known) - set(later) - {row["name"]} if not n.startswith("jtbl_")
+    )
     if missing:
         print("== Not declared yet. Declare in your draft ==")
         print("  " + " ".join(missing))

@@ -28,6 +28,8 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Lay out jump tables after new stage C files are made | `./mml switches --own` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
+| Ask the compiler how it treats a small C file | `./mml lab question.c` |
+| See the compiler's instruction order after each pass | `./mml lab question.c --passes /tmp/passes` |
 | Test a saved edit | `./mml try func_8001D878` |
 | Specify a stage | `./mml try func_80101B70 --archive ST11` |
 | Rehearse the files selected for a commit | `./mml verify --staged` |

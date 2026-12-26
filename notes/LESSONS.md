@@ -1821,6 +1821,8 @@ list shows before trying anything else. All of it is GCC 2.7.2 at `-O2 -G0`.
 
 ## 2026-12-26 — A STAGE C FILE OWNS THE JUMP TABLES OF ITS FUNCTIONS: A SWITCH IS AN ORDINARY TARGET NOW
 
+CORRECTION 2026-12-25: this section was written on 2026-12-25. The date in its title is a day ahead.
+
 **What was blocked.** Every stage function with a `switch`: 299 leaders and 132
 look-alike copies in the queue at a8f3c80. The jump tables of a stage program sit in
 read-only data ahead of the code, in the order of the functions that use them. They
@@ -1887,3 +1889,71 @@ identical. `./mml verify` agrees.
 **The general lesson.** 431 queue rows had one cause. It was found by asking what a
 whole tier had in common, and removed by changing the layout once. Before working
 down a tier function by function, check whether its reason column is one reason.
+
+## 2026-12-25 — THE FIRST 43 SWITCH FUNCTIONS IN C, AND TWO WAYS TO ASK THE COMPILER INSTEAD OF GUESSING
+
+**Result.** Batch `sw1`, verified at 69ee2ce: 43 distinct switch functions, 49
+locations, 11,348 bytes. 21 written by hand, 27 copied to look-alikes, 1 from the
+machine pass. `./mml batch status sw1` counted 30 drafts submitted for the 21 exact.
+The machine pass over the whole hard tier landed 1 of 554. A machine draft of a switch
+function is something to read, not something that lands.
+
+**A local variable the original did not have moves loads and stores.** ST04/func_801094D8
+fills a matrix with eight stores and then calls a function with a value read from the
+same object. Seven hand drafts all came out ten instructions off: the read sat below
+the first three stores instead of above all of them, in the wrong register. Every one
+of those drafts had `matrix = part->matrix;` and passed `matrix` to the two calls. The
+exact form has no such local. It writes `part->matrix` at each use, and the compiler
+keeps it in a saved register by itself.
+
+Why, from the compiler's own record of its passes: before registers are chosen, the
+first scheduling pass moves every instruction that sets a variable which is assigned
+once in the whole function down to just above its first use. A local pointer is such a
+variable. Moving it changes which values are alive at the same time, and with that
+their registers and the order of everything nearby.
+
+- When a read or an address calculation sits on the wrong side of a run of stores,
+  first remove locals that only hold an expression. Write the expression at each use.
+- The opposite also holds. A local assigned in two places is left where the source
+  put it.
+- `./mml refine` could not find this. It reorders stores and moves declarations. In
+  300 trials it went from 10 differing instructions to 8.
+
+**A global whose address the original holds in a register.** The listing has
+`lui`/`addiu` once and then `lb 0($a1)` twice. The global must be read as part of an
+array or a struct. Reading a plain scalar, with any cast, gives `lb SYMBOL` each time.
+
+- No declaration of it above in the file: declare it inside the function as an array
+  and read element 0 (`extern s8 D_800C1B60[];`, ST00/func_80111718).
+- The file already declares it as a scalar of another type: read it through a
+  one-member struct, `((AreaByte *)&D_800C1B60)->number`, with
+  `typedef struct { s8 number; } AreaByte;` in the draft (ST09/func_801178B4).
+  This is why a copy of an exact draft can fail to compile in the look-alike's file.
+  `submit` lists those. Write them from the brief's declaration lists.
+
+**Sweep source shapes by script before a tenth hand attempt.** `./mml try FN
+--archive STxx --draft FILE` takes under a second and prints the number of differing
+instructions. For func_801094D8 a short script wrote 125 drafts from four choices
+(a local for the value or not, of which type, read at which point, a local for the
+pointer or not), tried each and sorted by that number. It took 70 seconds and seven
+of the 125 were exact. Choose the axes from what the diff shows. This is a search
+over a few named choices, not blind variation.
+
+**Ask the compiler directly: `./mml lab FILE.c`.** It compiles one small C file that
+stands on its own, with the real flags, and prints the assembly. Nothing is linked
+or recorded and it takes milliseconds. Use it for "does form A or form B make the
+compiler do X". The struct rule above came from seven forms tried in one command.
+`./mml lab FILE.c --passes DIR` also keeps the compiler's record of every pass and
+prints the instruction order after each scheduling pass. That record is how the
+rule about single-assignment locals was found, after reasoning about it had failed.
+
+**More habits for switch functions**, on top of the list in the section above:
+
+- When two case bodies differ only in a sign or a constant, write each one out. A
+  copy to a mirrored look-alike fails on exactly those constants
+  (ST1A/func_80124BE4 and func_80124CBC).
+- A value read before the switch and used in several cases is one local read at the
+  top (`u8 *other = D_80138038[0];`, ST05/func_8010573C).
+- Sparse case numbers (0, 9, 14, 19, 20, 26, 29) are still one plain switch. The
+  table has 30 entries and the gaps point at the end.
+

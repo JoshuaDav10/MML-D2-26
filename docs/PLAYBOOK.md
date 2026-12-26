@@ -289,6 +289,8 @@ reader. Blind variation does not close the gap.
 
 ### Jump tables, 2026-12-26
 
+(Written on 2026-12-25. The date in the heading is a day ahead.)
+
 One cause blocked every stage function with a `switch`: 299 leaders and 132
 look-alike copies in the queue at a8f3c80, 221,340 bytes of leaders. A table
 made by the compiler landed in the wrong place and moved every later table.
@@ -300,6 +302,9 @@ The fix was a layout change, not 431 separate fixes:
 | File boundaries marked (`RODATA_FILE`) | 159 |
 | Runs of words kept between tables (`RODATA_WORDS`) | 26 |
 | Hand-written switch functions tried in a scratch tree | 12, 11 exact on the first draft |
+| Switch functions verified in C afterwards (batch `sw1`, 69ee2ce) | 43 distinct, 49 locations, 11,348 bytes |
+| How they were made | 21 by hand from 30 submitted drafts, 27 copies, 1 from the machine pass |
+| Machine pass over the hard tier | 1 exact of 554 |
 
 What made it cheap: the question was asked of the whole queue ("what single
 cause blocks the most functions?") and answered in a throwaway build tree
@@ -387,6 +392,27 @@ In the first sample, ordering alone closed no previous misses. Combining
 argument recovery with ordering closed ST02/80102D54 and ST15/80100FF0
 in four trials each. For a function already in C, test an edited complete
 source file with `./mml try FN --archive STxx --file FILE`. Submit accepts stubs.
+
+## When a draft is a few instructions off
+
+In this order. Each step is cheaper than the next hand attempt.
+
+1. Look for a local that only holds an expression, and write the expression at
+   each use instead. A variable assigned once is moved by the compiler to just
+   above its first use, which reorders loads and stores around it.
+2. Ask the compiler a narrow question with `./mml lab FILE.c`: a small C file
+   that stands on its own, compiled with the real flags, assembly printed in
+   milliseconds. Add `--passes DIR` to see the instruction order after each
+   scheduling pass when the question is "why is this above that".
+3. Sweep a few named choices by script. `./mml try FN --archive STxx --draft
+   FILE` takes under a second and prints the number of differing instructions.
+   Write the draft once as a template with three or four choices, try every
+   combination and sort. 125 drafts took 70 seconds for ST04/func_801094D8
+   and seven were exact, after seven hand attempts had failed.
+4. `./mml refine` (above) only when the difference is the order of plain
+   stores or declarations.
+
+The measured cases are in the last section of notes/LESSONS.md.
 
 ## Switches
 

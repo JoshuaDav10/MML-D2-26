@@ -102,6 +102,21 @@ Leave stage layout work to the lead. Never move or delete a `RODATA_FILE` or
    off, find the cause in the section of `notes/LESSONS.md` named below, then
    change one thing.
 
+   Two cheap checks before deferring a draft that is a few instructions off:
+
+   - Remove any local that only holds an expression (`matrix = part->matrix;`)
+     and write the expression at each use. Such a local reorders the loads and
+     stores around it.
+   - Ask the compiler a narrow question with `./mml lab FILE.c`. It compiles a
+     small C file that stands on its own and prints the assembly in
+     milliseconds. It records nothing and does not count as a draft.
+
+   A bounded sweep is different from scripted variants and is allowed with
+   `./mml try`, never with `submit`: one template, three or four named choices
+   taken from what the diff shows, at most 200 drafts, sorted by the number of
+   differing instructions. Submit only an exact one. `docs/PLAYBOOK.md`,
+   "When a draft is a few instructions off", has the measured case.
+
 ## Reading the machine draft
 
 It is a starting point with known flaws.

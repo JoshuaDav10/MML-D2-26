@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import focus
+import lab
 import ladder
 import patterns
 import permute
@@ -381,9 +382,12 @@ def main():
     focus.register(sub)
     workqueue.register(sub)
     ladder.register(sub)
+    lab.register(sub)
     args = p.parse_args()
     if args.cmd == "queue":
         return workqueue.main(args, git)
+    if args.cmd == "lab":
+        return lab.main(args)
     if args.cmd in ladder.COMMANDS:
         return ladder.main(args, git)
     if args.cmd == "map-stages":
