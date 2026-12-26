@@ -1,13 +1,137 @@
 #include "common.h"
+#include "auto_draft.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010021C);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80100224);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010022C);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010026C);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80100378);
+/* Does nothing. */
+void func_8010021C(void *arg) {
+}
+
+/* Does nothing. */
+void func_80100224(void *arg) {
+}
+
+/* Runs the actor's second behaviour function unless its state byte is 0xFF. */
+void func_8010022C(void *arg) {
+    u8 *work = arg;
+    if (work[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+    }
+}
+
+/* Scene start: waits, raises a scene flag, then sets up a screen fade and switches this object off. */
+void func_8010026C(u8 *actor) {
+    extern s16 D_80098A72;
+    extern s16 D_800C3560;
+    extern s16 D_800C3562;
+    extern s16 D_800C3564;
+    extern s16 D_800C356A;
+    extern s8 D_800C356C;
+    extern s8 D_800C356D;
+    extern s8 D_800C356E;
+    extern s8 D_800C356F;
+    extern u8 D_800C3570;
+    extern u8 D_800C3571;
+    s32 Sce_flag_on(s32);
+    s32 func_80017C30(s32);
+
+    switch (actor[4]) {
+    case 0:
+        func_80017C30(0xA);
+        actor[4]++;
+        break;
+    case 1:
+        if (D_80098A72 == 0) {
+            Sce_flag_on(0x22D);
+            actor[4]++;
+        }
+        break;
+    case 2:
+        D_800C356C = 2;
+        D_800C356E = 8;
+        D_800C356F = 1;
+        D_800C3560 = -0x100;
+        D_800C3562 = -1;
+        D_800C3564 = 0x80;
+        D_800C356A = 0;
+        D_800C356D = 0;
+        D_800C3571 = 0xFF;
+        D_800C3570 = 2;
+        actor[0] = 0;
+        break;
+    }
+}
+
+/* Once the player is ready, saves the player position, starts the scene and sets its camera values. */
+void func_80100378(u8 *work) {
+    extern struct PL_WORK2 Player_work;
+    extern s8 D_800B51B8;
+    extern s8 D_800B51B9;
+    extern u16 D_800B51C6;
+    extern u16 D_800B51C8;
+    extern u8 D_800B526D;
+    extern s32 D_800B55D8;
+    extern s32 D_800B55DC;
+    extern s32 D_800B55E0;
+    extern u16 D_800B55E8;
+    extern u16 D_800B55EA;
+    extern u16 D_800B55EC;
+    extern s16 D_800B55F0;
+    extern s16 D_800B55F2;
+    extern s16 D_800B55F4;
+    extern s32 D_800BC740;
+    extern s32 D_800BC744;
+    extern s32 D_800BC748;
+    extern s32 D_800BC770;
+    extern s32 D_800BC774;
+    extern s32 D_800BC778;
+    extern s32 D_800B51C4;
+    s32 func_80042238();
+    void func_8001E6C0(s32, s32, s32);
+
+    if (func_80042238(&Player_work) != 0) {
+        D_800B51B8 = 3;
+        D_800B51B9 = 1;
+        D_800B55F2 = 0xB2C;
+        D_800B55F0 = 0;
+        D_800B55F4 = 0;
+        D_800B526D |= 0x10;
+        D_800B55E8 = *(u16 *)&D_800B51C4;
+        D_800B55EA = D_800B51C6;
+        D_800B55EC = D_800B51C8;
+        D_800B55D8 = D_800B55E8 << 16;
+        D_800B55DC = D_800B55EA << 16;
+        D_800B55E0 = D_800B55EC << 16;
+        func_8001E6C0(0, 0, 0);
+        D_800BC740 = 0xFFEE0000;
+        D_800BC744 = 0xFF690000;
+        D_800BC748 = 0xFFCC0000;
+        D_800BC770 = 0x10000000;
+        D_800BC774 = 0;
+        D_800BC778 = 0;
+        work[5] = 0;
+        work[6] = 0;
+        work[7] = 0;
+        work[4]++;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801004B4);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80100724);
-INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010076C);
+/* Resets the player, issues a system request, then clears the caller's flag. */
+void func_80100724(u8 *flag) {
+    extern struct PL_WORK2 Player_work;
+    void func_80042314();
+    void func_8001D494();
+
+    ((void (*)(void *))func_80042314)(&Player_work);
+    func_8001D494(0, 1, 0);
+    *flag = 0;
+}
+
+/* Calls the handler for the object's current step. */
+void func_8010076C(void *arg) {
+    extern void (*D_8010C574[])();
+    u8 *work = arg;
+    D_8010C574[work[4]]();
+}
 
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
@@ -21,7 +145,6 @@ INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_path_actor.h"
-#include "auto_draft.h"
 
 typedef struct EVE_WORK {
     u8  pad0[0x4];

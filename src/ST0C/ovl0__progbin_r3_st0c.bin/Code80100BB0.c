@@ -1,8 +1,64 @@
 #include "common.h"
+#include "auto_draft.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_8010012C);
+/* Calls the handler for the object's current step. */
+void func_8010012C(void *arg) {
+    extern void (*D_8010BE80[])();
+    u8 *work = arg;
+    D_8010BE80[work[4]]();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100168);
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_801008FC);
+/* Scene script: waits, sets the camera and fade, then restores the player once the fade is done. */
+void func_801008FC(u8 *actor) {
+    extern u8 Moji_flag[8];
+    extern struct PL_WORK2 Player_work;
+    extern s16 D_80098A72;
+    extern u8 D_800C1B89;
+    extern u8 D_800C1B8A;
+    extern s16 D_800C3560;
+    extern s16 D_800C3562;
+    extern s16 D_800C3564;
+    extern s16 D_800C356A;
+    extern s8 D_800C356C;
+    extern u8 D_800C356D;
+    extern u8 D_800C356E;
+    extern u8 D_800C356F;
+    extern u8 D_800C3570;
+    extern u8 D_800C3571;
+    s32 func_80017C30();
+    void func_8001EC0C();
+    void func_8001F070();
+    s32 func_80042314();
+
+    if (!(*(s32 *)Moji_flag & 0x08000000)) {
+        if (actor[5] == 0) {
+            func_80017C30(0xA);
+            actor[5]++;
+        } else if (actor[5] == 1) {
+            D_800C356C = 1;
+            D_800C356E = 3;
+            D_800C356F = 1;
+            D_800C356D = 0;
+            D_800C3560 = -0xCA0;
+            D_800C3562 = -1;
+            D_800C3564 = 0x600;
+            D_800C356A = 0xC00;
+            D_800C3571 = 0xFF;
+            D_800C3570 = 2;
+            D_800C1B89 = 3;
+            D_800C1B8A = 1;
+            actor[5]++;
+        } else if (D_800C356C == 2 && D_80098A72 == 0) {
+            D_800C356C++;
+            actor[0] = 0;
+            ((void (*)(void *))func_80042314)(&Player_work);
+        }
+    }
+    func_8001EC0C();
+    func_8001F070();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80100BB0", func_80100A40);
 
 #include "stage_actor_update.h"
@@ -16,7 +72,6 @@ INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0
 #include "stage_spinning_actor.h"
 #include "stage_hazard.h"
 #include "stage_path_actor.h"
-#include "auto_draft.h"
 
 extern void (*D_8010D414[])(void);
 extern void (*D_8010D444[])(void);

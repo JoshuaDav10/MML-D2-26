@@ -6996,7 +6996,7 @@ void func_8010C70C(u8 *actor) {
     *(u32 *)(actor + 0x50) = 0;
 }
 
-M2C_UNK func_8010D984(s32, s32);
+M2C_UNK func_8010D984();
 void func_8010DB28(void *arg);
 M2C_UNK func_8010DEF8(s32);
 extern s32 (*D_80115C2C[])();
@@ -7641,7 +7641,36 @@ s32 func_8010D8FC(void *actor) {
     return Sound_call2(0x193, actor + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST14/../../../asm/ST14/ovl0__progbin_r3_st14.bin/nonmatchings/Code801001E8", func_8010D984);
+M2C_UNK func_8010D984(actor, side)
+    u8 *actor;
+    u8 side;
+{
+    u8 *effect = (u8 *)func_80031618();
+    u8 *pos;
+
+    if (effect) {
+        effect[0] = 5;
+        effect[2] = 0x17;
+        effect[3] = 0;
+        effect[0xC] = side;
+        /* The pointer goes through a second variable on both arms. The
+           compiler then places the copy of `side` after the call, as the
+           original does. The loop that runs once keeps `actor` in s0. */
+        if (side & 2) {
+            *(u16 *)(effect + 0x38) = 0;
+            pos = effect;
+        } else {
+            *(s16 *)(effect + 0x38) = -0x400;
+            pos = effect;
+        }
+        effect = pos;
+        *(u16 *)(effect + 0x3A) = *(u16 *)(actor + 0x16) - 0x80;
+        do {
+            *(u16 *)(effect + 0x3C) = *(u16 *)(actor + 0x18);
+        } while (0);
+    }
+    Sound_call2(!(side & 1) ? 0x192 : 0x195, actor + 0x14);
+}
 extern PairPos D_800B5274;
 extern PairPos D_800B5558;
 s32 func_80030418();
