@@ -101,7 +101,47 @@ void func_8010DAA4(u8 *work) {
     D_801251A4[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DAE0);
+#include "stage_actor_history_8010dae0.h"
+void func_8002F9C4(s32, s32);
+
+/* Initialises the actor and records its starting position. */
+void func_8010DAE0(u8 *work) {
+    Actor8010DAE0 *actor = (Actor8010DAE0 *)work;
+
+    actor->flags |= 2;
+    func_8002F9C4((s32)work, 0);
+    *(s32 *)(work + 0x158) = 0x2000200;
+    *(s32 *)(work + 0x15C) = 0x200;
+    actor->rx = 0;
+    actor->rz = 0;
+    actor->link = 0;
+    actor->timer = 0;
+    actor->speed = 0;
+    actor->accel = 0;
+    actor->fx = actor->x << 16;
+    actor->fy = actor->y << 16;
+    actor->fz = actor->z << 16;
+    *(s16 *)(work + 0x15E) = 0x4210;
+    actor->oldY = actor->y;
+    actor->oldZ = actor->z;
+    actor->oldRx = actor->rx;
+    actor->oldRy = actor->ry;
+    actor->oldRz = actor->rz;
+    actor->oldFx = actor->fx;
+    actor->oldFy = actor->fy;
+    actor->oldFz = actor->fz;
+    actor->oldX = actor->x;
+    actor->turn48 = 0;
+    actor->v4C = 0;
+    actor->v4E = 0;
+    actor->v50 = 0;
+    actor->state9 = 0;
+    actor->scale = 0x80;
+    func_800322A8(work, actor->anim, 0);
+    actor->stateD = 0;
+    work[8]++;
+}
+
 extern u8 D_800B526D;
 extern s16 D_8012BA30;
 
@@ -247,7 +287,20 @@ void func_8010DF94(UpdateActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010E048);
+extern s32 (*D_801251E0[])();
+
+void func_8010E048(UpdateActor *actor) {
+    actor->x15E = 0x4210;
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0x30, 0x200, 0);
+    }
+    D_801251E0[actor->pad3[0] & 0xF](actor);
+    if (actor->padA[1] != 0) {
+        func_80051B68(actor, 3, -1, 0);
+    } else {
+        func_80051B68(actor, 1, -1, 0);
+    }
+}
 
 void func_8010E0E0(u8 *work) {
     D_801251CC[work[0x8]](work);
@@ -341,4 +394,45 @@ void func_8010E234(u8 *arg) {
     obj->routine++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010E34C);
+s32 Sce_flag_test(s32);
+s32 func_80031D5C(s16, s16, s16);
+s16 func_8010EB68();
+// Turns toward the target; once facing it, opens the matching talk and starts the talk motion.
+void func_8010E34C(UpdateActor *actor) {
+    s32 turn = func_80031D5C(D_8012BA38, actor->rot.y, actor->turnRate);
+
+    actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+    if ((s16)turn == 0 && func_8003A13C() == 0) {
+        if (((u8 *)actor)[3] & 0x80) {
+            if (func_8010EB68() != 0) {
+                MojiTaskExec2(0, 0x48);
+                actor->step = 0xA;
+            } else {
+                MojiTaskExec2(0, 0x7C);
+                actor->step = 0xFF;
+            }
+        } else if (func_8010EB68() != 0) {
+            if (Sce_flag_test(0x232) != 0 && Sce_flag_test(0x233) == 0) {
+                MojiTaskExec2(0, 0x66);
+            } else {
+                MojiTaskExec2(0, 0x65);
+            }
+            actor->step = 0;
+        } else {
+            if (Sce_flag_test(0x232) != 0 && Sce_flag_test(0x233) == 0) {
+                MojiTaskExec2(0, 0x61);
+            } else {
+                MojiTaskExec2(0, 0x60);
+            }
+            actor->step = 8;
+        }
+        func_800322A8(actor, 8, 0);
+        ((u8 *)actor)[0xE] = 8;
+        actor->options = 1;
+        ((u8 *)actor)[0xB] = 1;
+        actor->routine++;
+    } else {
+        func_80032488(actor);
+    }
+}
+

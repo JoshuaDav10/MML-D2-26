@@ -758,7 +758,37 @@ void func_80109608(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80107F3C", func_801096AC);
+typedef struct {
+    u8 pad0[0xA];
+    u8 phase;
+    u8 padB[0x34A - 0xB];
+    u8 savedAction;
+} Actor_801096AC;
+
+/* Tells whether the saved action is at a step that counts as busy: steps
+   4, 5 and 8 of action 1, or steps 4 and 5 of action 3. */
+u8 func_801096AC(NpcActor *arg) {
+    Actor_801096AC *actor = (void *)arg;
+
+    switch (actor->savedAction) {
+    case 1:
+        switch (actor->phase) {
+        case 4:
+        case 5:
+        case 8:
+            return 1;
+        }
+        break;
+    case 3:
+        switch (actor->phase) {
+        case 4:
+        case 5:
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 u8 func_801096AC(NpcActor *actor);
 

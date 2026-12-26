@@ -406,7 +406,7 @@ void func_8010A590(void *arg0) {
 }
 
 s32 func_8010AB60(void *arg);
-s32 func_8010ACA4(void *, s32);
+void func_8010ACA4(void *arg, s32 variant);
 void ApplyMatrix(void *, void *, void *);
 extern s8 D_800B56B7, D_800B56B8;
 extern u8 D_8010D7C4[];
@@ -548,7 +548,7 @@ typedef struct { s32 x, y, z, pad; } ShotFixed;
 typedef struct { s16 x, y, z, pad; } ShotVector;
 s32 func_80037694(void *, s32);
 s32 func_8010AB60(void *);
-s32 func_8010ACA4(void *, s32);
+void func_8010ACA4(void *arg, s32 variant);
 
 /* Move the shot until it hits something or its lifetime runs out. */
 void func_8010A9E8(u8 *work) {
@@ -611,7 +611,53 @@ s32 func_8010AB60(void *arg) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010ACA4);
+void *func_80031618();
+typedef struct {
+    u8 state, pad1, kind, variant;
+    u8 pad4[0x10];
+    s16 x, y, z, pad1A;
+    s16 startX, startY, startZ, pad22;
+    u8 pad24[0xC];
+    s16 childX, childY, childZ, pad36;
+    u8 pad38[8];
+    s32 angle;
+    s16 speedX, speedY, speedZ, pad4A;
+    u8 pad4C[0x18];
+    s16 heading;
+} Actor_8010ACA4;
+
+/* Spawns effect 0x85 at the actor. It copies the position and the speed and
+   turns the effect a quarter circle to the side given by the actor's variant;
+   variant 0x42 has no direction. */
+void func_8010ACA4(void *arg, s32 variant) {
+#define actor ((Actor_8010ACA4 *)arg)
+    Actor_8010ACA4 *child = ((void *(*)(void))func_80031618)();
+
+    if (child != NULL) {
+        child->state = 1;
+        child->kind = 0x85;
+        child->startX = actor->x;
+        child->startY = actor->y;
+        child->startZ = actor->z;
+        child->childX = actor->speedX;
+        child->childY = actor->speedY;
+        child->childZ = actor->speedZ;
+        if (actor->variant == 0x40) {
+            child->angle = (actor->heading + 0x400) & 0xFFF;
+            child->variant = variant + 0x10;
+        } else if (actor->variant == 0x41) {
+            child->angle = (actor->heading - 0x400) & 0xFFF;
+            child->variant = variant + 0x10;
+        } else if (actor->variant == 0x42) {
+            child->angle = 0xFFFF;
+            child->variant = variant + 0x10;
+        } else {
+            child->angle = (actor->heading + 0x400) & 0xFFF;
+            child->variant = variant;
+        }
+    }
+}
+#undef actor
 
 extern void (*D_8010D7D8[])();
 extern void (*D_8010D7E0[])();
@@ -979,7 +1025,126 @@ void func_8010BAE8(u8 *actor) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010BBD4);
+void RotMatrixY();
+void Sce_flag_on();
+s32 func_80042238();
+void func_80042314();
+void func_8005C150();
+
+typedef struct {
+    u8 flags;
+    u8 pad1[2];
+    u8 kind;
+    u8 pad4[5];
+    u8 step, count;
+    u8 padB[0xD];
+    s32 matrix[8];
+    s16 x, y, z;
+} Actor_8010BBD4;
+
+typedef struct {
+    u8 flags;
+    u8 pad1[7];
+    u8 state, step;
+    u8 padA[2];
+    s32 mode;
+    u8 pad10[4];
+    s16 x, y, z;
+    u8 pad1A[0xA7 - 0x1A];
+    s8 frame;
+    u8 padA8[0x184 - 0xA8];
+    s32 held;
+    u8 pad188[0x448 - 0x188];
+    u8 action;
+} Player_8010BBD4;
+
+/* The scene of picking up a story item: takes hold of the player, plays the
+   raise and the message, shows the item turning above the player's head while
+   the message is up, then sets the item's flag and lets the player go. */
+void func_8010BBD4(void *arg) {
+    s32 scale[4];
+    Actor_8010BBD4 *actor = arg;
+    Player_8010BBD4 *player = (Player_8010BBD4 *)&Player_work;
+    extern s32 D_8010D8F0[];
+    extern s32 D_8010D8B0[];
+
+    switch (actor->step) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(player)) {
+            player->state = 3;
+            player->step = 0;
+            player->mode = 0;
+            actor->step++;
+        }
+        break;
+    case 1:
+        player->action = 0x34;
+        actor->count = 0;
+        actor->step++;
+        break;
+    case 2:
+        if (actor->count > 0x10) {
+            actor->count = 0;
+            actor->flags &= ~2;
+            actor->step++;
+        } else {
+            actor->count++;
+        }
+        break;
+    case 3:
+        if (player->frame < 0) {
+            ((void (*)(s32, s32, s32, s32))func_8005C150)(2, 0, D_8010D8F0[actor->kind], 0);
+            if (actor->kind == 0) {
+                actor->flags |= 2;
+                actor->x = player->x;
+                actor->y = player->y - 0xC8;
+                actor->z = player->z;
+            }
+            actor->step++;
+        }
+        break;
+    case 4:
+        if (*(s32 *)&Moji_flag & 0x8000000) {
+            if (actor->kind == 0) {
+                actor->matrix[0] = 0x1000;
+                actor->matrix[1] = 0;
+                actor->matrix[2] = 0x1000;
+                actor->matrix[3] = 0;
+                actor->matrix[4] = 0x1000;
+                actor->matrix[5] = 0;
+                actor->matrix[6] = 0;
+                actor->matrix[7] = 0;
+                scale[0] = scale[1] = scale[2] = 0x400;
+                ((void (*)(void *, s32 *))ScaleMatrix)(actor->matrix, scale);
+                ((void (*)(s32, void *))func_8007BE08)(0, actor->matrix);
+                ((void (*)(s32, void *))RotMatrixY)(actor->count << 4, actor->matrix);
+                ((void (*)(s32, void *))func_8007BAC8)(0, actor->matrix);
+            }
+            actor->count += 10;
+        } else {
+            if (actor->kind == 0) {
+                player->action = 0x35;
+                actor->step++;
+            } else {
+                actor->step = 10;
+            }
+            actor->flags &= ~2;
+        }
+        break;
+    case 5:
+        if (player->frame < 0) {
+            actor->step = 10;
+        }
+        break;
+    case 10:
+        ((void (*)(s32))Sce_flag_on)(D_8010D8B0[actor->kind]);
+        ((void (*)(void *))func_80042314)(player);
+        player->held = 0;
+        player->flags |= 2;
+        ((void (*)(void *))func_80031A4C)(actor);
+        break;
+    }
+}
 
 /* PARKED: the C form needs a symbol reference (lui %hi + lhu %lo folded) to
  * reproduce the target's 7 words, but ST0C ovl0's linker inputs do not define

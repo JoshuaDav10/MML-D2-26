@@ -139,11 +139,1178 @@ void func_80101D18(u8 *work) {
     D_80115370[work[0x4]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80101D54);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80102224);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_8010263C);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80102DBC);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103578);
+extern M2C_UNK Player_work;
+extern s8 D_800A395C;
+extern M2C_UNK *D_800BC7F0;
+extern u8 *D_8011CB30[];
+extern u8 *D_8011CB34[];
+extern s32 Moji_flag;
+extern s8 D_800C1B11;
+extern u8 D_80115FB4[];
+extern u8 D_80115FC4[];
+extern u8 D_8011600C[];
+extern u8 D_80116034[];
+s32 func_80042238(M2C_UNK *);
+s32 func_8001DE84(void);
+void MojiTaskExec2(s32, s32);
+void MojiTaskKill();
+void Sound_call();
+void func_8001B314();
+void func_8001D494();
+void func_8001F158();
+void func_8001F1DC();
+void func_80063BA8();
+M2C_UNK func_8001E6C0(M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK func_80030150(void *, void *);
+M2C_UNK func_80042314(M2C_UNK *);
+void func_80103AB0(s8 set);
+void func_80103BA0();
+
+typedef struct {
+    u8 cmd, sub;
+    u8 pad2[2];
+    void (*run)(void *);
+} Line_80101D54;
+
+typedef struct {
+    u8 active;
+    u8 pad1[5];
+    u8 step, seen;
+    u8 pad8[4];
+    s32 timer;
+    u8 pad10[0x94];
+    Line_80101D54 *line;
+} Scene_80101D54;
+
+typedef struct {
+    u8 pad0[4];
+    u8 kind;
+    u8 pad5[3];
+    u8 state, pose;
+    s16 step;
+    u8 padC[0x4A];
+    s16 angle;
+} Npc_80101D54;
+
+typedef struct {
+    u8 pad0[8];
+    u8 state, step;
+    u8 padA[0xB3];
+    u8 lock;
+    u8 padBE[0x36A];
+    s32 walkTo[4];
+    s16 walkPos[4];
+    s16 turnX, turnY, turnZ, turnPad;
+    u8 action;
+} Player_80101D54;
+
+#define TALKING_80101D54 (*(s32 *)&Moji_flag & 0x8000000)
+
+/* Plays a story scene: takes hold of the player, places the two other
+   people, steps through four messages and lets the player go. The skip
+   button cuts the scene short at any point once it is under way. */
+void func_80101D54(void *arg) {
+    Scene_80101D54 *scene = arg;
+    Player_80101D54 *player = (Player_80101D54 *)&Player_work;
+    Npc_80101D54 *npc;
+
+    switch (scene->step) {
+    case 0:
+        scene->step++;
+    case 1:
+        if (!((s32 (*)(void *))func_80042238)(player)) {
+            break;
+        }
+        ((void (*)(void))func_8001F1DC)();
+        ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+        *(void **)&D_800BC7F0 = &D_80115FC4;
+        scene->line = (Line_80101D54 *)&D_80115FB4;
+        scene->step++;
+    case 2:
+        player->state = 3;
+        player->step = 1;
+        player->walkTo[0] = 0xEE180000;
+        player->walkTo[1] = 0xFFFF0000;
+        player->walkTo[2] = 0x5970000;
+        player->lock |= 0x10;
+        ((void (*)(void *, void *))func_80030150)(player->walkTo, player->walkPos);
+        player->action = 0x30;
+        player->turnX = 0;
+        player->turnY = 0;
+        player->turnZ = 0;
+        npc = *(Npc_80101D54 **)&D_8011CB30;
+        npc->kind = 2;
+        npc->state = 0;
+        npc->angle = 0xE77;
+        npc = *(Npc_80101D54 **)&D_8011CB34;
+        npc->kind = 1;
+        npc->state = 0;
+        npc->angle = 0xECE;
+        scene->step++;
+        break;
+    case 3:
+        if (*(s8 *)&D_800C1B11 != 2) {
+            break;
+        }
+        scene->seen = 1;
+        scene->step++;
+        ((void (*)(void))func_8001F1DC)();
+        ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+        *(void **)&D_800BC7F0 = &D_80116034;
+        scene->line = (Line_80101D54 *)&D_8011600C;
+    case 4:
+        if (scene->line->sub == 1) {
+            scene->step++;
+            player->walkTo[0] = 0xEE180000;
+            player->walkTo[1] = 0xFFFF0000;
+            player->walkTo[2] = 0x5970000;
+            ((void (*)(void *, void *))func_80030150)(player->walkTo, player->walkPos);
+            player->turnY = 0x4E7;
+            scene->timer = 0xF;
+        }
+        break;
+    case 5:
+        if (--scene->timer < 0) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 1);
+            scene->step++;
+            npc = *(Npc_80101D54 **)&D_8011CB34;
+            npc->pose = 3;
+            npc->step = 0;
+        }
+        break;
+    case 6:
+        if (TALKING_80101D54) {
+            goto wait;
+        }
+        ((void (*)(s32, s32))MojiTaskExec2)(0, 2);
+        scene->step++;
+        npc = *(Npc_80101D54 **)&D_8011CB30;
+        npc->pose = 1;
+        npc->step = 0;
+        npc = *(Npc_80101D54 **)&D_8011CB34;
+        npc->pose = 0;
+        npc->step = 0;
+    case 7:
+        if (TALKING_80101D54) {
+            goto wait;
+        }
+        ((void (*)(void))func_8001F158)();
+        ((void (*)(s32, s32))MojiTaskExec2)(0, 3);
+        scene->step++;
+        npc = *(Npc_80101D54 **)&D_8011CB30;
+        npc->pose = 0;
+        npc->step = 0;
+        npc = *(Npc_80101D54 **)&D_8011CB34;
+        npc->pose = 3;
+        npc->step = 0;
+    case 8:
+        if (TALKING_80101D54) {
+            goto wait;
+        }
+        ((void (*)(void))func_8001F158)();
+        scene->step++;
+        npc = *(Npc_80101D54 **)&D_8011CB34;
+        npc->pose = 4;
+        npc->step = 0;
+    case 9:
+    wait:
+        if (scene->line->cmd == 0xFF) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 4);
+            scene->step++;
+        }
+        break;
+    case 10:
+        if (!TALKING_80101D54) {
+            scene->timer = 8;
+            scene->step++;
+        }
+        break;
+    case 11:
+        if (--scene->timer == 0) {
+            ((void (*)(void *))func_80042314)(player);
+            scene->active = 0;
+            *(u8 *)&D_800A395C = 1;
+            ((void (*)(s32))Sce_flag_on)(3);
+            ((void (*)(void))func_80103BA0)();
+            ((void (*)(s32))func_80103AB0)(0);
+        }
+        break;
+    }
+    if (scene->step >= 2 && scene->line->cmd != 0xFF) {
+        scene->line->run(scene);
+    }
+    if (scene->step >= 3 && scene->step < 11 && ((s32 (*)(void))func_8001DE84)()) {
+        ((void (*)(void))MojiTaskKill)();
+        ((void (*)(void))func_80063BA8)();
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(void))func_8001B314)();
+        ((void (*)(s32, s32, s32))Sound_call)(0x108, 0, 0);
+        scene->step = 11;
+        scene->timer = 1;
+        ((void (*)(s32))Sce_flag_on)(10);
+        player->walkTo[0] = 0xEE180000;
+        player->walkTo[1] = 0xFFFF0000;
+        player->walkTo[2] = 0x5970000;
+        ((void (*)(void *, void *))func_80030150)(player->walkTo, player->walkPos);
+        player->turnY = 0x4E7;
+    }
+}
+#undef TALKING_80101D54
+
+s32 func_80031BEC();
+s32 func_80048E6C();
+extern u8 D_8011614C[];
+extern u8 D_80116164[];
+extern u8 D_801164DC[];
+
+typedef struct { s16 x, y, z, pad; } Vec16_80102224;
+typedef struct { s32 x, y, z, pad; } Vec32_80102224;
+
+/* One step of the event's cue list. */
+typedef struct {
+    u8 kind, wait;
+    u8 pad2[2];
+    void (*run)();
+} Cue_80102224;
+
+typedef struct {
+    u8 active;
+    u8 pad1[5];
+    u8 state, timer;
+    u8 pad8[0xA4 - 8];
+    Cue_80102224 *cue;
+} Event_80102224;
+
+typedef struct {
+    u8 pad0[8];
+    u8 routine, step;
+    u8 padA[0xA];
+    Vec16_80102224 pos;
+    Vec32_80102224 fixed;
+    u8 pad2C[0x28];
+    Vec16_80102224 rot;
+    u8 pad5C[0xBD - 0x5C];
+    u8 options;
+    u8 padBE[0x428 - 0xBE];
+    Vec32_80102224 goalFixed;
+    Vec16_80102224 goalPos;
+    Vec16_80102224 goalRot;
+    u8 turnTime;
+} Player_80102224;
+
+typedef struct {
+    u8 pad0[9];
+    u8 step;
+    s16 timer;
+    u8 padC[0x4A];
+    s16 angle;
+} Partner_80102224;
+
+#define event ((Event_80102224 *)arg)
+#define PLACE_80102224 ((void (*)(void *, void *))func_80030150)
+#define SOUND_80102224 ((void (*)(s32, s32, s32))Sound_call)
+#define SAY_80102224 ((void (*)(s32, s32))MojiTaskExec2)
+
+/* Runs the scene that takes over the player: waits for a landing, turns the
+   player, shows a line, moves the player to the marked spot, plays the cue
+   list and hands control back. The scene can be skipped (func_8001DE84). */
+void func_80102224(void *arg) {
+    extern Partner_80102224 *D_8011CB3C[];
+    Player_80102224 *player = (Player_80102224 *)&Player_work;
+    s16 turn;
+
+    switch (event->state) {
+    case 0:
+    case 1:
+        if (((s32 (*)(void *))func_80042238)(player) == 0) {
+            break;
+        }
+        event->timer = 10;
+        event->state += 2;
+        player->routine = 3;
+        player->step = 1;
+        player->options |= 0x10;
+        player->goalPos = player->pos;
+        player->goalFixed = player->fixed;
+        player->goalRot = player->rot;
+        player->turnTime = 0x30;
+    case 2:
+        if (event->timer == 0) {
+            if (player->pos.y == ((s32 (*)(void *))func_80048E6C)(player)) {
+                turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(&player->pos, (void *)&D_801164DC, player->rot.y, 0x20);
+                if (turn == 0) {
+                    player->turnTime = 0x30;
+                    event->state++;
+                    SAY_80102224(0, 0x1F);
+                } else {
+                    player->turnTime = 0xD;
+                    player->goalRot.y = (player->goalRot.y + turn) & 0xFFF;
+                }
+            }
+        } else {
+            event->timer--;
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)&Moji_flag & 0x08000000)) {
+            SOUND_80102224(0x10E, 0, 0);
+            ((void (*)(void))func_8001F1DC)();
+            ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+            *(void **)&D_800BC7F0 = (void *)&D_80116164;
+            event->cue = (Cue_80102224 *)&D_8011614C;
+            player->goalFixed.x = 0xF6400000;
+            player->goalFixed.y = 0xFFFF0000;
+            player->goalFixed.z = 0x13C90000;
+            PLACE_80102224(&player->goalFixed, &player->goalPos);
+            player->goalRot.y = 0x8C0;
+            D_8011CB3C[0]->step = 1;
+            D_8011CB3C[0]->timer = 0;
+            D_8011CB3C[0]->angle = 0x600;
+            event->timer = 10;
+            event->state++;
+        }
+        break;
+    case 4:
+        if (event->cue->wait == 1) {
+            if (event->timer == 0) {
+                player->goalRot.y = (player->goalRot.y + 0x20) & 0xFFF;
+            } else {
+                event->timer--;
+            }
+        } else if (event->cue->kind == 0xFF) {
+            event->state++;
+            SAY_80102224(0, 0x20);
+        }
+        break;
+    case 5:
+        if (!(*(s32 *)&Moji_flag & 0x08000000)) {
+            event->state += 2;
+            player->goalRot.y = 0;
+            *(u8 *)&D_800A395C = 1;
+            Sce_flag_on(4);
+            ((void (*)(void))func_80103BA0)();
+            ((void (*)(s32))func_80103AB0)(1);
+        }
+        break;
+    case 6:
+        event->state++;
+        player->goalRot.y = 0;
+        Sce_flag_on(4);
+        ((void (*)(void))func_80103BA0)();
+        ((void (*)(s32))func_80103AB0)(1);
+        break;
+    case 7:
+        event->active = 0;
+        ((void (*)(void *))func_80042314)(player);
+        break;
+    }
+    if (event->state == 4 && event->cue->kind != 0xFF) {
+        event->cue->run(event);
+    }
+    if (event->state >= 2 && event->state < 6 && ((s32 (*)(void))func_8001DE84)() != 0) {
+        ((void (*)(void))MojiTaskKill)();
+        ((void (*)(void))func_80063BA8)();
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(void))func_8001B314)();
+        SOUND_80102224(0x108, 0, 0);
+        if (event->state < 4) {
+            event->state = 6;
+        } else {
+            event->state = 5;
+        }
+        player->goalFixed.x = 0xF6400000;
+        player->goalFixed.y = 0xFFFF0000;
+        player->goalFixed.z = 0x13C90000;
+        PLACE_80102224(&player->goalFixed, &player->goalPos);
+    }
+}
+#undef event
+#undef PLACE_80102224
+#undef SOUND_80102224
+#undef SAY_80102224
+
+M2C_UNK func_80039820();
+s32 func_80039E50();
+s32 func_80039FFC();
+void func_80103CC4();
+s16 func_80031198(u8 *, void *);
+s32 func_8003A13C();
+extern s32 D_800A396C;
+extern u8 D_801161D0[];
+extern u8 D_801161F8[];
+
+typedef struct { s16 x, y, z, pad; } Vec16_8010263C;
+typedef struct { s32 x, y, z, pad; } Vec32_8010263C;
+
+typedef struct {
+    u8 code;
+    u8 pad1[3];
+    void (*run)();
+} Cue_8010263C;
+
+typedef struct {
+    u8 active;
+    u8 pad1[5];
+    u8 step;
+    u8 pad7[5];
+    s32 timer;
+    u8 pad10[0xA4 - 0x10];
+    Cue_8010263C *cue;
+} Work_8010263C;
+
+typedef struct {
+    u8 flags;
+    u8 slot;
+    u8 pad2[2];
+    u8 active;
+    u8 pad5[3];
+    u8 routine;
+    u8 stage;
+    union {
+        s16 both;
+        struct { u8 step, count; } part;
+    } state;
+    u8 target;
+    u8 other;
+    u8 padE;
+    u8 marks;
+    u8 pad10[4];
+    Vec16_8010263C pos;
+    u8 pad1C[0x56 - 0x1C];
+    s16 angle;
+    u8 pad58[0xBD - 0x58];
+    u8 locks;
+    u8 padBE[0x428 - 0xBE];
+    Vec32_8010263C camera;
+    Vec16_8010263C cameraPos;
+    Vec16_8010263C cameraRot;
+    u8 cameraTime;
+} Actor_8010263C;
+
+typedef struct {
+    Actor_8010263C *none, *speaker, *unused, *first, *second, *target;
+} Cast_8010263C;
+
+#define work ((Work_8010263C *)arg)
+#define cast ((Cast_8010263C *)D_8011CB30)
+/* The scene with four actors: the player turns to the speaker, the view
+   changes, the dialogue pages move the actors along, and the scene ends by
+   itself (11) or is skipped with a button (12). */
+void func_8010263C(void *arg) {
+    Actor_8010263C *player = (Actor_8010263C *)&Player_work;
+    Actor_8010263C *obj;
+    Vec32_8010263C focus;
+    Vec16_8010263C pos;
+
+    switch (work->step) {
+    case 0:
+        obj = cast->speaker;
+        pos = obj->pos;
+        focus.x = obj->pos.x;
+        focus.y = obj->pos.y - 0x50;
+        focus.z = obj->pos.z;
+        ((void (*)(void *, s32, s32, s32))func_80039FFC)(
+            &focus, 0x12C, ((s32 (*)(void *, void *))func_80031198)(&pos, &player->pos) + 0x20, *(s32 *)&D_800A396C + 0x61);
+        player->locks |= 0x40;
+        player->flags &= 0xFD;
+        work->step++;
+        break;
+    case 1:
+        if (((s32 (*)(void))func_8003A13C)() == 0) {
+            work->step++;
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x2D);
+        }
+        break;
+    case 2:
+        if (!(*(s32 *)&Moji_flag & 0x8000000) && ((s32 (*)(void *))func_80042238)(player) != 0) {
+            ((void (*)(void))func_80039E50)();
+            player->locks &= 0xBF;
+            work->step++;
+            ((void (*)(void))func_8001F1DC)();
+            ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+            *(void **)&D_800BC7F0 = &D_801161F8;
+            work->cue = (Cue_8010263C *)&D_801161D0;
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x2E);
+            player->routine = 3;
+            player->stage = 1;
+            player->camera.x = 0xF4940000;
+            player->camera.y = 0xFFFF0000;
+            player->camera.z = 0x48C0000;
+            player->locks |= 0x10;
+            ((void (*)(void *, void *))func_80030150)(&player->camera, &player->cameraPos);
+            player->cameraRot.x = 0;
+            player->cameraRot.y = 0x82C;
+            player->cameraRot.z = 0;
+            player->cameraTime = 0x30;
+            ((void (*)(void))func_80103BA0)();
+            ((void (*)(s32))func_80103AB0)(1);
+            ((void (*)(s32))Sce_flag_off)(0x606);
+            ((void (*)(s32))Sce_flag_off)(0x607);
+            obj = cast->first;
+            obj->active = 1;
+            obj->routine = 0;
+            obj = cast->second;
+            obj->active = 1;
+            obj->routine = 0;
+            obj = cast->speaker;
+            obj->active = 1;
+            obj->routine = 0;
+        }
+        break;
+    case 3:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            work->step++;
+            player->flags |= 2;
+            ((void (*)(void))func_8001F158)();
+            obj = cast->first;
+            obj->stage = 1;
+            obj->state.both = 0;
+            obj = cast->speaker;
+            obj->stage = 2;
+            obj->state.both = 0;
+            obj->target = cast->first->slot;
+        }
+        break;
+    case 4:
+        if (((s32 (*)(s32))Sce_flag_test)(0x606) != 0) {
+            ((void (*)(s32))Sce_flag_off)(0x606);
+            work->step++;
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x2F);
+            obj = cast->first;
+            obj->stage = 3;
+            obj->state.both = 0;
+            obj = cast->speaker;
+            obj->stage = 0;
+            obj->state.both = 0;
+        }
+        break;
+    case 5:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            work->step++;
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x31);
+            obj = cast->first;
+            obj->stage = 0;
+            obj->state.both = 0;
+            obj = cast->second;
+            obj->stage = 2;
+            obj->state.both = 0;
+        }
+        break;
+    case 6:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            work->step++;
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x33);
+            obj = cast->first;
+            obj->stage = 3;
+            obj->state.both = 0;
+            obj = cast->second;
+            obj->stage = 0;
+            obj->state.both = 0;
+        }
+        break;
+    case 7:
+        if (!(*(s32 *)&Moji_flag & 0x8000000)) {
+            work->step++;
+            obj = cast->first;
+            obj->stage = 2;
+            obj->state.both = 0;
+            obj->target = cast->second->slot;
+            obj->other = cast->target->slot;
+            work->timer = 0xC8;
+        }
+        break;
+    case 8:
+        if (--work->timer == 0x8C) {
+            obj = cast->speaker;
+            obj->stage = 1;
+            obj->state.both = 0;
+            obj->target = cast->target->slot;
+        }
+        if (work->timer == 0x50) {
+            work->step++;
+            obj = cast->second;
+            obj->stage = 1;
+            obj->state.both = 0;
+            obj->target = cast->target->slot;
+        }
+        break;
+    case 9:
+        if (--work->timer < 0) {
+            ((void (*)(void))func_8001F158)();
+            work->step++;
+            player->camera.x = 0xF5D70000;
+            player->camera.y = 0xFFFF0000;
+            player->camera.z = 0x4540000;
+            ((void (*)(void *, void *))func_80030150)(&player->camera, &player->cameraPos);
+            player->angle = 0x6CC;
+            ((void (*)(s32))func_80103CC4)(3);
+            ((void (*)(s32))func_80103CC4)(4);
+            ((void (*)(s32))func_80103CC4)(1);
+            work->timer = 0xB4;
+            ((void (*)(s32, s32, s32))Sound_call)(0x10F, 0, 0);
+            cast->target->angle = 0x800;
+            cast->target->marks |= 0x40;
+            cast->target->stage = 1;
+            cast->target->state.part.step = 0;
+            cast->target->state.part.count = 0;
+        }
+        break;
+    case 10:
+        if (--work->timer < 0) {
+            player->cameraRot.y = 0x800;
+            work->step++;
+        }
+        break;
+    case 11:
+        ((void (*)(void *))func_80042314)(player);
+        *(s8 *)&D_800A395C = 1;
+        ((void (*)(void))func_80039820)();
+        ((void (*)(s32))func_80103CC4)(5);
+        work->active = 0;
+        ((void (*)(s32))Sce_flag_on)(0);
+        break;
+    case 12:
+        ((void (*)(void))func_80039E50)();
+        ((void (*)(void *))func_80042314)(player);
+        work->active = 0;
+        ((void (*)(s32))Sce_flag_on)(0);
+        player->locks &= 0xBF;
+        player->flags |= 2;
+        break;
+    }
+    if ((u32)(work->step - 3) < 8 && work->cue->code != 0xFF) {
+        work->cue->run(work);
+    }
+    if (work->step < 11 && ((s32 (*)(void))func_8001DE84)() != 0) {
+        ((void (*)(s32))func_80103CC4)(3);
+        ((void (*)(s32))func_80103CC4)(4);
+        ((void (*)(s32))func_80103CC4)(1);
+        ((void (*)(s32))func_80103CC4)(5);
+        ((void (*)(void))MojiTaskKill)();
+        ((void (*)(void))func_80063BA8)();
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(void))func_8001B314)();
+        ((void (*)(s32, s32, s32))Sound_call)(0x108, 0, 0);
+        if (work->step < 2) {
+            work->step = 12;
+        } else {
+            work->step = 11;
+        }
+        player->routine = 3;
+        player->stage = 1;
+        player->camera.x = 0xF5D70000;
+        player->camera.y = 0xFFFF0000;
+        player->camera.z = 0x4540000;
+        player->locks |= 0x10;
+        ((void (*)(void *, void *))func_80030150)(&player->camera, &player->cameraPos);
+        player->cameraRot.x = 0;
+        player->cameraRot.y = 0x800;
+        player->cameraRot.z = 0;
+        player->cameraTime = 0;
+    }
+}
+#undef work
+#undef cast
+
+extern u8 D_8011642C[];
+extern u8 D_8011644C[];
+extern u8 D_801164E4[];
+extern s16 D_8011CA84;
+s32 Sound_call2();
+s32 func_8002FF34();
+
+typedef struct { s16 x, y, z, w; } Vec16_80102DBC;
+typedef struct { s32 x, y, z, w; } Vec32_80102DBC;
+typedef struct { s16 time, sound; } Cue_80102DBC;
+typedef struct { u8 kind; u8 pad1[3]; void (*run)(); } Script_80102DBC;
+typedef struct {
+    u8 flags;
+    u8 pad1[7];
+    u8 routine, stage;
+    s16 step;
+    u8 padC[8];
+    Vec16_80102DBC pos;
+    u8 pad1C[0xBD - 0x1C];
+    u8 state;
+    u8 padBE[0x428 - 0xBE];
+    s32 cameraPos[4];
+    u8 view[8];
+    s16 rotX, rotY, rotZ;
+    u8 pad446[2];
+    u8 speed;
+} Actor_80102DBC;
+typedef struct {
+    u8 active;
+    u8 pad1[5];
+    u8 step;
+    u8 pad7[5];
+    s32 timer;
+    u8 pad10[0x94];
+    Script_80102DBC *script;
+} Event_80102DBC;
+#define MOJI_BUSY_80102DBC (*(s32 *)&Moji_flag & 0x8000000)
+#define ACTOR_80102DBC(name) (*(Actor_80102DBC **)&name)
+
+/* Runs a cutscene step by step: camera, messages, timed sounds and the other
+   actors' poses. The player can skip it, which jumps to the last steps. */
+void func_80102DBC(void *arg) {
+    extern Actor_80102DBC *D_8011CB38, *D_8011CB3C;
+    extern Cue_80102DBC *D_8011CA80;
+    Event_80102DBC *event = arg;
+    Actor_80102DBC *player = (Actor_80102DBC *)&Player_work;
+    Vec32_80102DBC target;
+    Vec16_80102DBC from;
+    Actor_80102DBC *guide, *other;
+
+    switch (event->step) {
+    case 0:
+        guide = ACTOR_80102DBC(D_8011CB30);
+        from = guide->pos;
+        target.x = guide->pos.x;
+        target.y = guide->pos.y - 0x80;
+        target.z = guide->pos.z;
+        ((void (*)(void *, s32, s32, s32))func_80039FFC)(&target, 0x140,
+            ((s32 (*)(void *, void *))func_80031198)(&from, &player->pos), *(s32 *)&D_800A396C - 0x30);
+        player->state |= 0x40;
+        player->flags &= ~2;
+        event->step++;
+        break;
+    case 1:
+        if (((s32 (*)(void))func_8003A13C)() == 0) {
+            event->step++;
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x5F);
+        }
+        break;
+    case 2:
+        if (!MOJI_BUSY_80102DBC && ((s32 (*)(void *))func_80042238)(player)) {
+            ((void (*)(void))func_80039E50)();
+            ((void (*)(void))func_8001F1DC)();
+            ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+            *(void **)&D_800BC7F0 = &D_8011644C;
+            event->script = (Script_80102DBC *)&D_8011642C;
+            player->routine = 3;
+            player->stage = 1;
+            player->cameraPos[0] = 0x18BD0000;
+            player->cameraPos[1] = 0xFFFF0000;
+            player->cameraPos[2] = 0x50290000;
+            player->flags |= 2;
+            player->state |= 0x10;
+            ((void (*)(void *, void *))func_80030150)(player->cameraPos, player->view);
+            player->rotY = 0xDE8;
+            player->rotX = 0;
+            player->rotZ = 0;
+            player->speed = 0x30;
+            ((void (*)(void))func_80103BA0)();
+            ((void (*)(s32))func_80103AB0)(0xD);
+            event->step++;
+        }
+        break;
+    case 3:
+        other = ACTOR_80102DBC(D_8011CB34);
+        other->stage = 2;
+        other->step = 0;
+        ((void (*)(s32, s32, s32))Sound_call)(0x150, 0, 0);
+        event->timer = 0x5A;
+        event->step++;
+    case 4:
+        if (--event->timer < 0) {
+            ((void (*)(s32, s32, s32))Sound_call)(0x150, 0, 0);
+            event->timer = 0x28;
+            event->step++;
+        }
+        break;
+    case 5:
+        if (--event->timer < 0) {
+            other = D_8011CB38;
+            other->stage = 2;
+            other->step = 0;
+            Sce_flag_on(0x609);
+            event->timer = 0x14;
+            event->step++;
+        }
+        break;
+    case 6:
+        if (--event->timer < 0) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x35);
+            event->step++;
+        }
+        break;
+    case 7:
+        if (!MOJI_BUSY_80102DBC) {
+            player->cameraPos[0] = 0x18220000;
+            player->cameraPos[1] = 0xFFFF0000;
+            player->cameraPos[2] = 0x4F7C0000;
+            player->flags &= ~2;
+            ((void (*)(void *, void *))func_80030150)(player->cameraPos, player->view);
+            player->rotY = 0x9B2;
+            ((void (*)(void))func_8001F158)();
+            ((void (*)(s32, s32, s32))Sound_call)(0x150, 0, 0);
+            ((void (*)(s32, s32, s32))Sound_call)(0x150, 0, 0);
+            ((void (*)(void))func_80103BA0)();
+            ((void (*)(s32))func_80103AB0)(0xE);
+            event->step++;
+        }
+        break;
+    case 8:
+        other = ACTOR_80102DBC(D_8011CB34);
+        other->stage = 2;
+        other->step = 0;
+        other = D_8011CB38;
+        other->stage = 2;
+        other->step = 0;
+        other = D_8011CB3C;
+        other->stage = 2;
+        other->step = 0;
+        event->timer = 0x14;
+        event->step++;
+        break;
+    case 9:
+        if (--event->timer < 0) {
+            Sce_flag_on(0x609);
+            event->timer = 0x168;
+            event->step++;
+            D_8011CA80 = (Cue_80102DBC *)&D_801164E4;
+        }
+        break;
+    case 10:
+        if (event->timer != 0 && --event->timer != 0) {
+            if (event->timer == D_8011CA80->time) {
+                ((void (*)(s32, void *))Sound_call2)(D_8011CA80->sound, &player->pos);
+                D_8011CA80++;
+            }
+        }
+        if (event->timer == 0x96) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x36);
+            Sce_flag_on(0x609);
+            ((void (*)(s32, s32, s32))Sound_call)(0x15, 0, 0);
+        }
+        if (event->timer <= 0x5A && !MOJI_BUSY_80102DBC) {
+            event->step++;
+            Sce_flag_on(0x609);
+        }
+        break;
+    case 11:
+        if (Sce_flag_test(0x607)) {
+            Sce_flag_off(0x607);
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x37);
+            event->step++;
+        }
+        break;
+    case 12:
+        if (!MOJI_BUSY_80102DBC) {
+            ((void (*)(void))func_8001F158)();
+            ((void (*)(void))func_80103BA0)();
+            ((void (*)(s32))func_80103AB0)(0xF);
+            event->timer = 0x1E;
+            event->step++;
+            player->flags |= 2;
+        }
+        break;
+    case 13:
+        if (--event->timer < 0) {
+            Sce_flag_on(0x609);
+            event->timer = 0x14;
+            event->step++;
+        }
+        break;
+    case 14:
+        if (--event->timer < 0) {
+            player->speed = 1;
+            event->timer = 0xC;
+            event->step++;
+        }
+        break;
+    case 15:
+        guide = ACTOR_80102DBC(D_8011CB30);
+        *(s16 *)&D_8011CA84 = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(player->view, &guide->pos, player->rotY, 0x50);
+        player->rotY = (player->rotY + *(s16 *)&D_8011CA84) & 0xFFF;
+        ((void (*)(void *, s32, s32, s32))func_8002FF34)(player, 0x200, 0, 0);
+        if (--event->timer < 0) {
+            ((void (*)(s32, s32))MojiTaskExec2)(0, 0x39);
+            player->speed = 0x32;
+            player->rotY = 0x800;
+            event->step++;
+        }
+        break;
+    case 16:
+        if (Sce_flag_test(0x607)) {
+            Sce_flag_off(0x607);
+            ((void (*)(void *))func_80042314)(player);
+            event->active = 0;
+            *(s8 *)&D_800A395C = 1;
+            ((void (*)(void))func_80039820)();
+            ((void (*)(void))func_80103BA0)();
+            Sce_flag_on(6);
+            Sce_flag_on(0xB);
+            ((void (*)(s32))func_80103AB0)(0x10);
+        }
+        break;
+    case 17:
+        if (Sce_flag_test(0x607)) {
+            Sce_flag_off(0x607);
+            ((void (*)(void))func_80039E50)();
+            ((void (*)(void *))func_80042314)(player);
+            event->active = 0;
+            ((void (*)(void))func_80103BA0)();
+            Sce_flag_on(6);
+            Sce_flag_on(0xB);
+            ((void (*)(s32))func_80103AB0)(0x10);
+        }
+        break;
+    }
+    if (event->step >= 3 && event->step < 0x10 && event->script->kind != 0xFF) {
+        event->script->run(event);
+    }
+    if (event->step < 0x10 && ((s32 (*)(void))func_8001DE84)()) {
+        Sce_flag_on(0x607);
+        ((void (*)(void))MojiTaskKill)();
+        ((void (*)(void))func_80063BA8)();
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(void))func_8001B314)();
+        ((void (*)(s32, s32, s32))Sound_call)(0x108, 0, 0);
+        if (event->step >= 2) {
+            event->step = 0x10;
+        } else {
+            event->step = 0x11;
+        }
+        player->routine = 3;
+        player->stage = 1;
+        player->cameraPos[0] = 0x18820000;
+        player->cameraPos[1] = 0xFFFF0000;
+        player->cameraPos[2] = 0x510A0000;
+        player->state |= 0x10;
+        ((void (*)(void *, void *))func_80030150)(player->cameraPos, player->view);
+        player->rotX = 0;
+        player->rotY = 0x800;
+        player->rotZ = 0;
+    }
+}
+#undef MOJI_BUSY_80102DBC
+#undef ACTOR_80102DBC
+
+extern u8 D_801162EC[];
+extern u8 D_8011630C[];
+extern u8 D_8011639C[];
+
+typedef struct { s16 x, y, z, pad; } Vec16_80103578;
+typedef struct { s32 x, y, z, pad; } Vec32_80103578;
+
+/* One step of the event's cue list. */
+typedef struct {
+    u8 kind, wait;
+    u8 pad2[2];
+    void (*run)();
+} Cue_80103578;
+
+typedef struct {
+    u8 active;
+    u8 pad1[5];
+    u8 state;
+    u8 pad7[5];
+    s32 timer;
+    u8 pad10[0xA4 - 0x10];
+    Cue_80103578 *cue;
+} Event_80103578;
+
+typedef struct {
+    u8 pad0[8];
+    u8 routine, step;
+    u8 padA[0xBD - 0xA];
+    u8 options;
+    u8 padBE[0x428 - 0xBE];
+    Vec32_80103578 goalFixed;
+    Vec16_80103578 goalPos;
+    Vec16_80103578 goalRot;
+    u8 action;
+} Player_80103578;
+
+typedef struct {
+    u8 pad0[9];
+    u8 step;
+    s16 timer;
+    u8 padC[8];
+    Vec16_80103578 pos;
+    u8 pad1C[0x3A];
+    s16 angle;
+} Person_80103578;
+
+#define event ((Event_80103578 *)arg)
+#define PERSON_80103578(n) ((Person_80103578 *)D_8011CB30[n])
+#define PLACE_80103578 ((void (*)(void *, void *))func_80030150)
+#define SAY_80103578 ((void (*)(s32, s32))MojiTaskExec2)
+#define SHOW_80103578 ((void (*)(s32))func_80103AB0)
+
+/* Runs the meeting scene: takes over the player, places and walks them to the
+   two people waiting, plays the cue list, turns the player toward the first
+   person and hands control back. Flag 0x16 picks which of two spots is used.
+   The scene can be skipped (func_8001DE84). */
+void func_80103578(void *arg) {
+    Person_80103578 *person = PERSON_80103578(0);
+    Person_80103578 *partner = PERSON_80103578(0);
+    Player_80103578 *player = (Player_80103578 *)&Player_work;
+    s16 turn;
+
+    switch (event->state) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(player) == 0) {
+            break;
+        }
+        SHOW_80103578(0xB);
+        ((void (*)(void))func_8001F1DC)();
+        ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+        if (Sce_flag_test(0x16) != 0) {
+            *(void **)&D_800BC7F0 = (void *)&D_8011639C;
+        } else {
+            *(void **)&D_800BC7F0 = (void *)&D_8011630C;
+        }
+        event->cue = (Cue_80103578 *)&D_801162EC;
+        event->state++;
+        SAY_80103578(0, 0x5E);
+    case 1:
+        player->routine = 3;
+        player->step = 1;
+        player->options |= 0x10;
+        if (Sce_flag_test(0x16) != 0) {
+            player->goalFixed.x = 0x1CDC0000;
+            player->goalFixed.y = 0xFFFF0000;
+            player->goalFixed.z = 0x50400000;
+            PLACE_80103578(&player->goalFixed, &player->goalPos);
+            player->goalRot.y = 0x59C;
+            player->goalRot.x = 0;
+            player->goalRot.z = 0;
+            event->timer = 10;
+        } else {
+            player->goalFixed.x = 0x170B0000;
+            player->goalFixed.y = 0xFFFF0000;
+            player->goalFixed.z = 0x5E9F0000;
+            PLACE_80103578(&player->goalFixed, &player->goalPos);
+            player->goalRot.y = 0x1D1;
+            player->goalRot.x = 0;
+            player->goalRot.z = 0;
+            event->timer = 12;
+        }
+        player->action = 0x30;
+        event->state++;
+        break;
+    case 2:
+        if (*(s8 *)&D_800C1B11 != 2) {
+            break;
+        }
+        event->state++;
+        player->action = 1;
+    case 3:
+        ((void (*)(void *, s32, s32, s32))func_8002FF34)(player, 0x200, 0, 0);
+        if (event->timer == 5) {
+            ((void (*)(void))func_8001F158)();
+            partner->step = 3;
+            partner->timer = 0;
+        }
+        if (--event->timer == 0) {
+            player->action = 0x30;
+            event->state++;
+        }
+        break;
+    case 4:
+        if (event->cue->kind == 0xFF) {
+            SAY_80103578(0, 0x47);
+            ((void (*)(void))func_80103BA0)();
+            SHOW_80103578(0xC);
+            person = PERSON_80103578(0);
+            if (Sce_flag_test(0x16) != 0) {
+                person->angle = 0xBB8;
+            } else {
+                person->angle = 0x767;
+            }
+            person = PERSON_80103578(1);
+            if (Sce_flag_test(0x16) != 0) {
+                person->angle = 0x800;
+            } else {
+                person->angle = 0x727;
+            }
+            *(u8 *)&D_800A395C = 1;
+            event->timer = 0x1E;
+            event->state++;
+        }
+        break;
+    case 5:
+        if (--event->timer == 0) {
+            player->action = 0xD;
+            event->state++;
+        }
+        break;
+    case 6:
+        turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(&player->goalPos, &person->pos, player->goalRot.y, 0x20);
+        player->goalRot.y = (player->goalRot.y + turn) & 0xFFF;
+        if (turn == 0) {
+            player->action = 0x31;
+            event->timer = 0x1E;
+            event->state++;
+        }
+        break;
+    case 7:
+        if (event->timer == 0 || --event->timer == 0) {
+            if (!(*(s32 *)&Moji_flag & 0x08000000)) {
+                ((void (*)(void *))func_80042314)(player);
+                event->active = 0;
+                Sce_flag_on(0x17);
+            }
+        }
+        break;
+    }
+    if (event->state != 0 && event->state < 5 && event->cue->kind != 0xFF) {
+        event->cue->run(event);
+    }
+    if (event->state != 0 && event->state < 7 && ((s32 (*)(void))func_8001DE84)() != 0) {
+        if (event->state < 5) {
+            *(u8 *)&D_800A395C = 1;
+        }
+        ((void (*)(void))MojiTaskKill)();
+        ((void (*)(void))func_80063BA8)();
+        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(void))func_8001B314)();
+        ((void (*)(s32, s32, s32))Sound_call)(0x108, 0, 0);
+        event->state = 7;
+        event->timer = 0;
+        player->routine = 3;
+        player->step = 1;
+        player->options |= 0x10;
+        if (Sce_flag_test(0x16) != 0) {
+            player->goalFixed.x = 0x1BDA0000;
+            player->goalFixed.y = 0xFFFF0000;
+            player->goalFixed.z = 0x50FD0000;
+            PLACE_80103578(&player->goalFixed, &player->goalPos);
+            player->goalRot.y = 0x315;
+        } else {
+            player->goalFixed.x = 0x16100000;
+            player->goalFixed.y = 0xFFFF0000;
+            player->goalFixed.z = 0x5D7D0000;
+            PLACE_80103578(&player->goalFixed, &player->goalPos);
+            player->goalRot.y = 0xFCF;
+        }
+        player->goalRot.x = 0;
+        player->goalRot.z = 0;
+        ((void (*)(void))func_80103BA0)();
+        SHOW_80103578(0xC);
+        person = PERSON_80103578(0);
+        if (Sce_flag_test(0x16) != 0) {
+            person->angle = 0xBB8;
+        } else {
+            person->angle = 0x767;
+        }
+        person = PERSON_80103578(1);
+        if (Sce_flag_test(0x16) != 0) {
+            person->angle = 0x800;
+        } else {
+            person->angle = 0x727;
+        }
+    }
+}
+#undef event
+#undef PERSON_80103578
+#undef PLACE_80103578
+#undef SAY_80103578
+#undef SHOW_80103578
+
 M2C_UNK func_8001EC0C();
 M2C_UNK func_8001F070();
 

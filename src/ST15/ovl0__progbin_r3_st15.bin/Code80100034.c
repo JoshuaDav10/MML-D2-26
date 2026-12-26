@@ -388,7 +388,33 @@ void func_80100D24(u8 *actor) {
     func_8002D320(*(void **)(actor + 0x88), 0x120011, value);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80100D80);
+typedef struct { s16 value, frames; } Entry_801031F0;
+
+#define FRAMES_801031F0(track) (((Entry_801031F0 *)(track).entry)->frames)
+
+/* Steps two animation tracks. A negative frame count jumps back in the list,
+   zero stops the track, and otherwise the entry is held for that many frames. */
+void func_80100D80(void *actor) {
+    if (FRAMES_801031F0(D_801084F4) != 0) {
+        if (FRAMES_801031F0(D_801084F4) < 0) {
+            D_801084F4.entry += FRAMES_801031F0(D_801084F4) * 4;
+            ((void (*)(void *))func_80100CC8)(actor);
+        } else if (++D_801084F4.frame == FRAMES_801031F0(D_801084F4)) {
+            D_801084F4.entry += 4;
+            ((void (*)(void *))func_80100CC8)(actor);
+        }
+    }
+    if (FRAMES_801031F0(D_801084FC) != 0) {
+        if (FRAMES_801031F0(D_801084FC) < 0) {
+            D_801084FC.entry += FRAMES_801031F0(D_801084FC) * 4;
+            ((void (*)(void *))func_80100D24)(actor);
+        } else if (++D_801084FC.frame == FRAMES_801031F0(D_801084FC)) {
+            D_801084FC.entry += 4;
+            ((void (*)(void *))func_80100D24)(actor);
+        }
+    }
+}
+#undef FRAMES_801031F0
 
 struct SCENE_WORK;
 extern struct SCENE_WORK Scene_work;
@@ -501,7 +527,33 @@ void func_80101258(u8 *actor) {
     func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_801012B4);
+typedef struct { s16 value, frames; } Entry_80103C6C;
+
+#define FRAMES_80103C6C(track) (((Entry_80103C6C *)(track).entry)->frames)
+
+/* Steps two animation tracks. A negative frame count jumps back in the list,
+   zero stops the track, and otherwise the entry is held for that many frames. */
+void func_801012B4(void *actor) {
+    if (FRAMES_80103C6C(D_8010850C) != 0) {
+        if (FRAMES_80103C6C(D_8010850C) < 0) {
+            D_8010850C.entry += FRAMES_80103C6C(D_8010850C) * 4;
+            ((void (*)(void *))func_801011FC)(actor);
+        } else if (++D_8010850C.frame == FRAMES_80103C6C(D_8010850C)) {
+            D_8010850C.entry += 4;
+            ((void (*)(void *))func_801011FC)(actor);
+        }
+    }
+    if (FRAMES_80103C6C(D_80108514) != 0) {
+        if (FRAMES_80103C6C(D_80108514) < 0) {
+            D_80108514.entry += FRAMES_80103C6C(D_80108514) * 4;
+            ((void (*)(void *))func_80101258)(actor);
+        } else if (++D_80108514.frame == FRAMES_80103C6C(D_80108514)) {
+            D_80108514.entry += 4;
+            ((void (*)(void *))func_80101258)(actor);
+        }
+    }
+}
+#undef FRAMES_80103C6C
 
 struct SCENE_WORK;
 extern struct SCENE_WORK Scene_work;

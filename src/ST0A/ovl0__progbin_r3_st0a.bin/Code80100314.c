@@ -57,7 +57,64 @@ void func_80100314(void) {
     *(u8 **)0x1F80006C = D_80114950;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_8010037C);
+extern s8 D_800C1B61;
+extern u8 D_800B55FE[];
+extern u8 D_800C356D;
+s32 func_80022FD4();
+s32 func_8002EA50();
+s32 func_800371A0();
+s32 func_8005DC10();
+void func_801004E4(void);
+
+typedef struct { u8 x, y, w, h; u32 *data; } TexRect_8010037C;
+typedef struct {
+    u8 x, y, right, bottom;
+    s16 w, h;
+    void *data;
+    u32 buffer;
+    void *table;
+} TexSlot_8010037C;
+typedef struct { u8 b[0x28]; } Panel_8010037C;
+typedef struct { u8 b[8]; } Part_8010037C;
+typedef struct { u8 on; } Flag_8010037C;
+#define SLOT_8010037C ((TexSlot_8010037C *)0x1F800040)
+
+/* Loads the selected screen: fills the texture slot in scratch memory from the
+   screen's rectangle, uploads it, then sets up its panel. */
+void func_8010037C(void) {
+    extern s32 D_8011499C[];
+    extern void *D_801149C8[];
+    extern void *D_80114A14[];
+    extern Panel_8010037C D_80114A18[];
+    extern Part_8010037C D_80114A40[];
+    extern s32 D_80114AD8[];
+    extern TexRect_8010037C D_80164004[];
+    s8 *room = (s8 *)&D_800C1B61;
+    s32 i;
+    void *tex;
+    void *data;
+
+    ((void (*)(s32))func_80022FD4)(D_8011499C[*room]);
+    i = *room;
+    SLOT_8010037C->w = D_80164004[i].w;
+    SLOT_8010037C->h = D_80164004[i].h;
+    SLOT_8010037C->x = D_80164004[i].x;
+    SLOT_8010037C->y = D_80164004[i].y;
+    SLOT_8010037C->right = SLOT_8010037C->w + SLOT_8010037C->x;
+    SLOT_8010037C->bottom = SLOT_8010037C->h + SLOT_8010037C->y;
+    data = D_80164004[i].data;
+    ((Flag_8010037C *)&D_800B55FE)->on = 1;
+    tex = D_801149C8[i];
+    SLOT_8010037C->buffer = 0x8015C000;
+    SLOT_8010037C->data = data;
+    SLOT_8010037C->table = D_80114A14[i];
+    ((void (*)(void *, s32))func_8002EA50)(tex, *(s8 *)&D_800C356D);
+    ((void (*)(void *, void *))func_800371A0)(&D_80114A40[D_80114AD8[*room]], &D_80114A18[*room]);
+    ((void (*)(s32))func_8005DC10)(0);
+    func_801004E4();
+}
+#undef SLOT_8010037C
+
 /* Sets up the stage's table entry for the current area. */
 extern void func_8001DEE4(void);
 extern void func_8001E4C4(void *, void *);
@@ -883,7 +940,117 @@ void func_80101DF4(u8 *work) {
     func_80101F80(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80101F80);
+s32 func_80102B50(u8 *work);
+void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+extern void (*D_80115900[])(void *);
+
+typedef struct { s16 x, y, z, pad; } Vec16_8010A9EC;
+typedef struct { s32 x, y, z, pad; } Vec32_8010A9EC;
+
+typedef struct {
+    u16 flags;
+    s16 chance;
+    s16 tick;
+    u8 pad6[4];
+    s16 wait;
+    Vec16_8010A9EC mark;
+    s32 markWork;
+    u8 pad18[0x36 - 0x18];
+    u16 rest;
+} State_8010A9EC;
+
+typedef struct {
+    u8 state, slot;
+    u8 pad2[4];
+    u8 x6;
+    u8 pad7[2];
+    u8 routine, stage, sub;
+    u8 padC[8];
+    Vec16_8010A9EC pos;
+    Vec32_8010A9EC fixed;
+    Vec16_8010A9EC prevPos;
+    Vec32_8010A9EC prevFixed;
+    u8 pad44[0x54 - 0x44];
+    Vec16_8010A9EC turn;
+    Vec16_8010A9EC prevTurn;
+    u8 pad64[0x80 - 0x64];
+    u32 distance;
+    u8 pad84[0xAC - 0x84];
+    u8 action, prevAction;
+    u8 padAE[0x15E - 0xAE];
+    s16 x15E;
+    u8 pad160[0x348 - 0x160];
+    State_8010A9EC work;
+} Actor_8010A9EC;
+
+/* The per-frame routine of the large enemy. It keeps last frame's position,
+   heading and action, runs the routine for its current state from the table,
+   and handles what is common to all states: being knocked out of a state
+   (bit 1 of the flags), the two countdowns, the change of animation, drawing,
+   and the marker shown 40 above it while bit 2 is set.
+   The marker's height is worked out before a `do { } while (0)` that holds
+   the store and the call. That is not how the original read, but it is the
+   only form found that gives its order: nothing from the call's arguments is
+   moved above the store, which leaves the empty slot after the load. A loop
+   start makes the next instruction a barrier for this compiler's scheduler.
+   The original probably had a macro here that ended in such a loop. */
+s32 func_80101F80(void *arg) {
+    Actor_8010A9EC *actor = arg;
+    State_8010A9EC *work;
+    s32 y;
+
+    actor->prevAction = actor->action;
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevTurn = actor->turn;
+    actor->x15E = 0x4210;
+    actor->work.chance = rand();
+    work = &actor->work;
+    if ((actor->work.flags & 0x104) == 0x104) {
+        func_80102B50((u8 *)actor);
+    }
+    D_80115900[actor->routine](actor);
+    if (actor->work.flags & 1) {
+        switch (actor->routine) {
+        case 0:
+        case 1:
+        case 2:
+        case 4:
+            actor->routine = 4;
+            break;
+        }
+        *(s16 *)&actor->stage = 0;
+        work->flags &= 0xFFFE;
+    }
+    if (work->rest == 0 && actor->distance > 0x800000 && !(actor->x6 & 0x80)) {
+        func_80031824(actor);
+    }
+    if (work->wait != 0) {
+        work->wait--;
+    }
+    if (work->rest != 0) {
+        work->rest--;
+    }
+    if (actor->prevAction != actor->action) {
+        func_800322A8(actor, actor->action, 0);
+    } else {
+        func_80032488((UpdateActor *)actor);
+    }
+    if (actor->state & 2) {
+        func_8002C8CC((UpdateActor *)actor, 0x30, 0x200, 0);
+    }
+    if (actor->state & 1) {
+        if (work->flags & 2) {
+            work->mark = actor->pos;
+            y = (u16)work->mark.y - 0x28;
+            do {
+                work->mark.y = y;
+                func_800341BC(&work->mark, 0x28, 0, 0x8000, actor->slot, &work->markWork, 0x04000000, 0x800000, 0x80);
+            } while (0);
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80102204);
 #include "stage_bits_state.h"
 /* Latch the request bit while the counter is non-zero. */
@@ -958,7 +1125,96 @@ void func_80102290(HopActor *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80102460);
+typedef struct {
+    u16 flags;
+    u8 pad2[2];
+    s16 tick;
+    u8 pad6[2];
+    s16 x8;
+} State_8010AECC;
+
+typedef struct {
+    u8 pad0[0xA];
+    u8 stage;
+    u8 padB[0x44 - 0xB];
+    s16 speed, rise;
+    u8 pad48[0xAC - 0x48];
+    u8 action;
+    u8 padAD[0x110 - 0xAD];
+    u8 x110;
+    u8 pad111[0x348 - 0x111];
+    State_8010AECC state;
+} Actor_8010AECC;
+
+/* A jump back: the actor crouches for four frames, leaps (the rise grows by
+   8 a frame from a negative start), lands, waits, and then gets up.
+   In stage 2 the new count is kept in a whole-number local, read without its
+   sign: the original subtracts it from 8 as it stands. Reading the field back
+   after `tick--` extends the sign first, two instructions more. */
+void func_80102460(Actor_8010AECC *actor) {
+    State_8010AECC *state = &actor->state;
+    s32 hit;
+    s32 n;
+
+    switch (actor->stage) {
+    case 0:
+        actor->action = 0x25;
+        actor->speed = -0xB;
+        actor->rise = -0x18;
+        actor->x110 = 7;
+        actor->stage++;
+        state->tick = 4;
+        state->x8 = 0;
+        state->flags &= 0xFFF7;
+    case 1:
+        state->tick--;
+        if (state->tick >= 0) {
+            if (state->tick < 2) {
+                func_8002FEA4(actor, actor->speed, actor->rise, 0);
+                func_8004B414(actor);
+            }
+            break;
+        }
+        state->tick = 0xB;
+        actor->action = 0x26;
+        actor->stage++;
+    case 2:
+        n = (u16)state->tick - 1;
+        state->tick = n;
+        actor->rise = (8 - n) * 8;
+        func_8002FEA4(actor, actor->speed << 4, actor->rise << 4, 0);
+        hit = func_8004B414(actor);
+        if (hit != 0) {
+            if (hit & 0xF00) {
+                actor->speed = 0;
+            }
+            if (hit & 0x1000) {
+                if (state->tick <= 0) {
+                    state->tick = 0x26;
+                    actor->action = 0x27;
+                    actor->stage++;
+                }
+            }
+        }
+        break;
+    case 3:
+        state->tick--;
+        if (state->tick >= 0) {
+            break;
+        }
+        state->tick = 0x11;
+        actor->action = 0x28;
+        actor->stage++;
+    case 4:
+        state->tick--;
+        if (state->tick < 0) {
+            state->flags |= 0x109;
+            actor->x110 = 6;
+        }
+        break;
+    }
+}
+
 s32 func_80031F84(void *, void *, s16, s32);
 extern u8 D_80115920[];
 extern u8 D_80115924[][4];
@@ -2208,7 +2464,37 @@ void func_8010649C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80106540);
+typedef struct {
+    u8 pad0[0xA];
+    u8 phase;
+    u8 padB[0x34A - 0xB];
+    u8 savedAction;
+} Actor_801096AC;
+
+/* Tells whether the saved action is at a step that counts as busy: steps
+   4, 5 and 8 of action 1, or steps 4 and 5 of action 3. */
+u8 func_80106540(NpcActor *arg) {
+    Actor_801096AC *actor = (void *)arg;
+
+    switch (actor->savedAction) {
+    case 1:
+        switch (actor->phase) {
+        case 4:
+        case 5:
+        case 8:
+            return 1;
+        }
+        break;
+    case 3:
+        switch (actor->phase) {
+        case 4:
+        case 5:
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 u8 func_80106540(NpcActor *actor);
 
@@ -2732,7 +3018,39 @@ void func_8010818C(u8 *actor) {
     D_80116130[actor[8]](actor);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80108228);
+void func_800322A8();
+
+typedef struct { s16 x, y, z, pad; } Vec16_8010C560;
+typedef struct { s32 x, y, z, pad; } Vec32_8010C560;
+
+typedef struct {
+    u8 pad0[8];
+    u8 routine;
+    u8 pad9[0xB];
+    Vec16_8010C560 pos;
+    Vec32_8010C560 fixed;
+    u8 pad2C[0x1A];
+    s16 speedY;
+    u8 pad48[0x2C];
+    u8 airborne;
+} Actor_8010C560;
+
+/* Starts a hop: picks one of four animations at random, lifts the actor a
+   little, gives it an upward speed, plays a sound and moves on. */
+void func_80108228(void *arg) {
+    Actor_8010C560 *actor = arg;
+
+    ((void (*)(void *))func_80107700)(actor);
+    ((void (*)(void *, s32, s32))func_800322A8)(actor, 3, ((s32 (*)(void))rand)() & 3);
+    ((void (*)(void *, s32))func_80107EEC)(actor, 1);
+    ((void (*)(void *, s32))func_80107ECC)(actor, 0);
+    actor->speedY = -0x10;
+    actor->airborne = 1;
+    actor->pos.y -= 0x50;
+    actor->fixed.y = actor->pos.y << 16;
+    actor->routine++;
+    ((void (*)(s32, void *))Sound_call2)(0x109, &actor->pos);
+}
 
 /* Removes the actor when it falls too far below the ground. Otherwise applies
  * gravity, moves it and updates its animation unless the move removed it. */

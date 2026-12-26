@@ -201,7 +201,50 @@ void func_80100450(u8 *scene) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80100524);
+extern s32 D_800BBA98;
+extern s32 D_800BBAD0;
+extern s32 D_8010A5D8;
+extern u32 D_8010A5DC;
+
+typedef struct { s32 y; } LayerPos80100524;
+
+/* Run the lift-off: set up on the first frame, then scroll and fade in. */
+void func_80100524(u8 *actor) {
+    u8 *other;
+    LayerPos80100524 *layer;
+    u32 height;
+
+    if (*(s32 *) (actor + 0x10) == 0) {
+        D_800BBA90 = 3;
+        D_800BBAC8 = 3;
+        D_800BBB00 = 0;
+        D_800BBA98 = 0xF00000;
+        D_800BBAD0 = 0xF00000;
+        other = *(u8 **) (actor + 0x30);
+        D_8010A5D8 = 0x500000;
+        D_8010A5DC = 0xFF060000;
+        other[9] = 6;
+        *(s32 *) (other + 0x1C) = 0;
+        *(s32 *) (other + 0x20) = 0;
+        *(s32 *) (other + 0x24) = 0;
+        other[0xA] = 0;
+        *(s16 *) (other + 0x15E) = 0x4210;
+        D_8010A5D4[0xD] = 1;
+        D_8010A5E4 = 1;
+    }
+    if (*(s32 *) (actor + 0x10) < 0xB4) {
+        layer = (LayerPos80100524 *) &D_800BBA98;
+        layer->y -= 0x15555;
+        D_800BBAD0 -= 0x15555;
+        height = D_8010A5DC + 0x15555;
+        *(s16 *) (D_8010A5D4 + 0x1E) = height >> 16;
+        D_8010A5DC = height;
+        D_8010A5E4 = 1;
+        D_8010A5F4 = 1;
+        D_8010A5E8 = D_8010A5EC = D_8010A5F0 = ((s32 *) actor)[4] * 0x60 / 180;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010068C);
 /* Resets the screen setup and sends the linked actor walking. */
 void func_80100694(u8 *script) {
@@ -742,7 +785,24 @@ void func_801014BC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80101500);
+extern s8 D_800BBC50;
+extern s8 D_800BBC88;
+extern u8 D_8010A5E0;
+extern s32 D_800BBC54, D_800BBC58, D_800BBC8C, D_800BBC90;
+extern s16 D_800BBC72, D_800BBCAA;
+
+/* Set up the two layers on the first frame and change mode later. */
+void func_80101500(u8 *actor) {
+s8 m; s32 y;
+    if (*(s32 *)(actor + 0x10) == 0) {
+        m = 3; do { y = 0xAE0000; } while (0);
+        D_800BBC72 = 0x18; D_800BBBE0 = 0;D_800BBC50 = m; D_800BBC54 = 0; D_800BBC58 = y;D_800BBC88 = m; D_800BBC8C = 0; D_800BBC90 = y;D_800BBCAA = 0x10;
+    }
+    if (*(s32 *)(actor + 0x10) == 0x28) {
+        D_8010A5E0 = 2;
+    }
+}
+
 extern s8 D_800BBC50;
 extern s8 D_800BBC88;
 
@@ -2671,7 +2731,37 @@ M2C_UNK func_80105884(u8 *owner, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
     return (M2C_UNK)work;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010592C);
+/* Queue the textured quad of one burst frame. */
+void func_8010592C(Burst80105618 *burst) {
+    W5Quad *quad;
+    u32 *ot;
+    s32 x;
+    s32 y;
+    s32 u;
+
+    quad = *(W5Quad **)0x1F800070;
+    *(W5Quad **)0x1F800070 = quad + 1;
+    *((u8 *)&quad->tag + 3) = 9;
+    quad->code = 0x2E;
+    quad->r0 = quad->g0 = quad->b0 = 0x20;
+    x = burst->x - ((s16)burst->height >> 1);
+    quad->x0 = quad->x2 = x;
+    quad->x1 = quad->x3 = x + burst->height;
+    y = burst->y - ((s16)burst->width >> 1);
+    quad->y0 = quad->y1 = y;
+    quad->y2 = quad->y3 = y + burst->width;
+    u = burst->kind << 5;
+    quad->v2 = quad->v3 = 0x1F;
+    quad->clut = 0x3C48;
+    quad->v0 = quad->v1 = 0;
+    quad->tpage = 0x2E;
+    quad->u0 = quad->u2 = u + 0x20;
+    quad->u1 = quad->u3 = u + 0x3F;
+    ot = (u32 *)(D_80098934 + 0x78);
+    ((W5Tag *)quad)->addr = ((W5Tag *)ot)->addr;
+    ((W5Tag *)ot)->addr = (u32)quad;
+}
+
 void *func_80031618();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

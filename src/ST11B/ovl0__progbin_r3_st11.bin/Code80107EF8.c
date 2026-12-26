@@ -354,7 +354,128 @@ void func_80108CB8(u8 *actor) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108DA4);
+extern u8 Player_work[];
+extern s32 Moji_flag;
+void Sce_flag_on();
+s32 func_80042238();
+void func_80042314();
+void func_8005C150();
+void func_8007BE08();
+
+typedef struct {
+    u8 flags;
+    u8 pad1[2];
+    u8 kind;
+    u8 pad4[5];
+    u8 step, count;
+    u8 padB[0xD];
+    s32 matrix[8];
+    s16 x, y, z;
+} Actor_80108DA4;
+
+typedef struct {
+    u8 flags;
+    u8 pad1[7];
+    u8 state, step;
+    u8 padA[2];
+    s32 mode;
+    u8 pad10[4];
+    s16 x, y, z;
+    u8 pad1A[0xA7 - 0x1A];
+    s8 frame;
+    u8 padA8[0x184 - 0xA8];
+    s32 held;
+    u8 pad188[0x448 - 0x188];
+    u8 action;
+} Player_80108DA4;
+
+/* The scene of picking up a story item: takes hold of the player, plays the
+   raise and the message, shows the item turning above the player's head while
+   the message is up, then sets the item's flag and lets the player go. */
+void func_80108DA4(void *arg) {
+    s32 scale[4];
+    Actor_80108DA4 *actor = arg;
+    Player_80108DA4 *player = (Player_80108DA4 *)&Player_work;
+    extern s32 D_8010E220[];
+    extern s32 D_8010E1E0[];
+
+    switch (actor->step) {
+    case 0:
+        if (((s32 (*)(void *))func_80042238)(player)) {
+            player->state = 3;
+            player->step = 0;
+            player->mode = 0;
+            actor->step++;
+        }
+        break;
+    case 1:
+        player->action = 0x34;
+        actor->count = 0;
+        actor->step++;
+        break;
+    case 2:
+        if (actor->count > 0x10) {
+            actor->count = 0;
+            actor->flags &= ~2;
+            actor->step++;
+        } else {
+            actor->count++;
+        }
+        break;
+    case 3:
+        if (player->frame < 0) {
+            ((void (*)(s32, s32, s32, s32))func_8005C150)(2, 0, D_8010E220[actor->kind], 0);
+            if (actor->kind == 0) {
+                actor->flags |= 2;
+                actor->x = player->x;
+                actor->y = player->y - 0xC8;
+                actor->z = player->z;
+            }
+            actor->step++;
+        }
+        break;
+    case 4:
+        if (*(s32 *)&Moji_flag & 0x8000000) {
+            if (actor->kind == 0) {
+                actor->matrix[0] = 0x1000;
+                actor->matrix[1] = 0;
+                actor->matrix[2] = 0x1000;
+                actor->matrix[3] = 0;
+                actor->matrix[4] = 0x1000;
+                actor->matrix[5] = 0;
+                actor->matrix[6] = 0;
+                actor->matrix[7] = 0;
+                scale[0] = scale[1] = scale[2] = 0x400;
+                ((void (*)(void *, s32 *))ScaleMatrix)(actor->matrix, scale);
+                ((void (*)(s32, void *))func_8007BE08)(0, actor->matrix);
+                ((void (*)(s32, void *))RotMatrixY)(actor->count << 4, actor->matrix);
+                ((void (*)(s32, void *))func_8007BAC8)(0, actor->matrix);
+            }
+            actor->count += 10;
+        } else {
+            if (actor->kind == 0) {
+                player->action = 0x35;
+                actor->step++;
+            } else {
+                actor->step = 10;
+            }
+            actor->flags &= ~2;
+        }
+        break;
+    case 5:
+        if (player->frame < 0) {
+            actor->step = 10;
+        }
+        break;
+    case 10:
+        ((void (*)(s32))Sce_flag_on)(D_8010E1E0[actor->kind]);
+        ((void (*)(void *))func_80042314)(player);
+        player->held = 0;
+        player->flags |= 2;
+        ((void (*)(void *))func_80031A4C)(actor);
+        break;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80109034(void *arg0) {
