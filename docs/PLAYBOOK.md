@@ -126,6 +126,12 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    order. notes/LESSONS.md has the three rules found this way.
 19. **For a run of constant stores in the wrong order, try the statements in
    field order first** (x, y, z), before variables or dummy blocks.
+20. **Before anyone says "done", measure what the list leaves out.**
+   `tools/verify/scan_unlisted.py` scans the original files for code that no
+   listed function covers. A 100% figure is 100% of the list. On 2026-12-26
+   the list was complete and 13 programs of the game's own code (weapons and
+   support, about 134 functions) were not on it. The README had named them
+   as excluded and nobody had sized them. docs/AUDIT-2026-12-26.md.
 
 ## One round, step by step
 
