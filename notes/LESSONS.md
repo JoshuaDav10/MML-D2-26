@@ -3855,6 +3855,13 @@ things to look at again in a readability pass.
   member the target's type lacks (`routine_0`, 20 of them), defines
   `struct WORK` a second time (8), or differs by one to three instructions
   (12).
+- **Added after that: the 55 are placed too** (`cbff0b5`, batch `split10`,
+  one cheap worker). A copy that clashes with a shared type does not need the
+  type: `*(s8 *)&Game_work == 3` for `Game_work.routine_0`,
+  `work[0x34B]--` for a named field, the number for an undeclared constant,
+  and `void f(void *arg) { u8 *work = arg; ...` where the file declares the
+  function another way. All 13 functions were exact at every location with
+  such a draft.
 
 ### What is left
 

@@ -773,10 +773,17 @@ What the round says:
   set. Seven stage rows are wrong in this way, and five blocks of stage code
   are filed as data and not in the list at all (notes/LESSONS.md, "Function
   boundaries" and "What is left").
-- The verified stage figure counts distinct functions. 55 stage locations
-  whose bytes are matched elsewhere are still assembly, because the copied C
-  clashes with a type in that stage's file (20 on a struct member
-  `routine_0`, 8 on `struct WORK` defined twice). They need a draft by hand.
+- The verified stage figure counts distinct functions. Since `cbff0b5` every
+  stage location that holds the bytes of a matched function is C as well
+  (10,098 of 10,107 locations; the other 9 are the rows with a wrong
+  boundary). Keep it so: run `tools/verify/twinfill.py` after each merge. The
+  last 55 locations, 13 small functions that clashed with a shared type in
+  the target file, took one cheap worker about 107,000 tokens with drafts
+  that reach fields by offset.
+- `./mml submit --all` did not copy an exact draft on to the other stage
+  locations with the same bytes in batch `split10`, and its output named
+  neither copies nor misses. The worker submitted the draft at each location.
+  Not looked into yet.
 - `bin/cc1-27` carries one 13-byte fix for a crash of its 64-bit build
   (`tools/verify/toolchain.py`). Other calls without a declaration may still
   cut a pointer: a segfault of the compiler is to be reported, not written
