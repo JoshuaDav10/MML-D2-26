@@ -183,3 +183,5 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_80031EF0);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_80031F84);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_800320B8);
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8003187C", func_800321C8);
+
+RODATA_WORDS(D_80010AE0, "0x00000000");

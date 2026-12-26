@@ -281,3 +281,4 @@ void func_800392CC(void) {
     }
 }
 
+RODATA_WORDS(D_80010B4C, "0x00000000");

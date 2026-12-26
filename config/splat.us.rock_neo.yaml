@@ -33,14 +33,38 @@ segments:
     vram: 0x80010000
     subalign: 4
     subsegments:
+      # Read-only data ahead of the code. Each C file owns the jump tables of its
+      # functions, in function order. See tools/verify/stage_rodata.py. These lines
+      # are written by ./mml switches --own: run it again instead of editing them.
       - [0x800, rodata]
-      # 0x10C0-0x113F = jtbl_800108C0/800108F0/80010920, emitted by scene.c's
-      # func_8001F8DC/F9AC/FCE4 switches (cc1 .rdata) — linked from
-      # scene.c.o(.rodata) in function order, not extracted. NOTE: the
-      # checked-out rock_neo.ld was hand-edited to match (splat is not re-run
-      # here); verify the generated ld if re-extracting.
+      - [0x870, .rodata, Code800133D8]
+      - [0x8B4, .rodata, Code80014AC0]
+      - [0x938, .rodata, game]
+      - [0x9E4, .rodata, Code8001786C]
+      - [0xA44, .rodata, cd]
+      - [0xAB0, rodata]
       - [0x10C0, .rodata, scene]
-      - [0x1140, rodata]
+      - [0x1140, .rodata, Code8001FE38]
+      - [0x1210, .rodata, Code800203A8]
+      - [0x1294, .rodata, Code8003187C]
+      - [0x12E4, .rodata, Code80032538]
+      - [0x1330, .rodata, Code80037C50]
+      - [0x1350, .rodata, Code80039A60]
+      - [0x136C, .rodata, player]
+      - [0x1474, .rodata, Code80042238]
+      - [0x14D0, .rodata, Code80042770]
+      - [0x1514, .rodata, Code80043F70]
+      - [0x1530, .rodata, Code80047354]
+      - [0x156C, .rodata, Code80048620]
+      - [0x15A4, .rodata, Code80049470]
+      - [0x1834, .rodata, Code80050C2C]
+      - [0x19C4, .rodata, Code80051BE4]
+      - [0x19E4, .rodata, Code8005C258]
+      - [0x19FC, .rodata, Code8005DF4C]
+      - [0x1A4C, .rodata, sub_scrn]
+      - [0x1BD8, .rodata, Code80063F28]
+      - [0x1C10, .rodata, Code80066764]
+      - [0x1CA0, rodata]
       - [0x2490, c, main]
       - [0x3BD8, c, Code800133D8]
       - [0x52C0, c, Code80014AC0]
