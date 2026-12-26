@@ -2363,3 +2363,303 @@ what matches.
   Giving those symbols one real type is open work. Do not add more.
 - `props = (Prop *)1` in ST09/func_8011A09C is what the listing does. The list
   pointer really starts at 1.
+
+## 2026-12-26 — THIRD SPLIT ROUND: SWITCHES ARE ROUTINE, AND MORE LINES FOR THE LOOK-UP TABLE
+
+Batch `split3`, verified at `993641d`. 707 distinct functions, 786 locations,
+249,744 bytes. The figures are in docs/PLAYBOOK.md ("Third split round"). Read
+this section together with the look-up table of the second split round above:
+it adds lines, it does not replace them. Each line names the function it was
+proved on and the worker. Everything here is a worker's report of what made
+its draft exact; the "why" in a line is the worker's reading unless it says
+the pass records were checked.
+
+**Start here.**
+- **A function with a jump table is ordinary work now.** 113 of 113 single
+  switch functions were exact, 7 of them between 1,500 and 2,700 bytes, and
+  about two in three on the first draft that compiled. The form: a plain
+  `switch` with every case written in full in listing order, including empty
+  `case N: break;` for table entries that do nothing (j1 to j8, b1, b2).
+- **Identical case bodies stay written out.** The compiler joins only the
+  last statement or two of each case with ONE other case (the first it finds
+  with two matching instructions), never whole bodies with their real twin.
+  Five cases with the same 27 instructions stay five copies in the listing
+  (lead, ST1A/func_8011DE9C; n1, ST17/func_8010A1B4). Stacking labels on one
+  body instead changes the use counts and swaps saved registers (j7,
+  ST1A/func_8011C870).
+- **Try inside the batch with `./mml submit ... --dry`.** It is submit's own
+  test in the batch's copy of the file and records nothing. `./mml try`
+  builds from the checkout, which lacks what other workers recorded, and that
+  difference caused most failed submits of this round ("conflicting types"
+  after an exact try) and most "the brief says declared, try says
+  undeclared" reports.
+- **A name whose declaration you are unsure of goes inside your function
+  body.** `extern T D_X;` or `void f();` in the body compiles whatever the
+  file declares further down or other workers add (o9, o8, o6, j2, j3, n2).
+
+### Which register a value is in
+
+- **Extra saved register, extra `move` of the argument, first loads through
+  `a0`, or two saved registers swapped: reach the argument through a macro.**
+  `#define actor ((Actor_X *)arg)` in place of `Actor_X *actor = arg;`, with
+  the `#undef` after the function. Reported nine times (h1 ST03/func_8010A914,
+  h2 ST04/func_80106F90 and ST00/func_8010C35C, h3 ST09/func_8010BFE4, j3
+  ST05/func_8011E334, o6 ST17/func_80104900, o7 ST1B/func_801064E4, n5
+  ST1A/func_8011C260, s2).
+- **A pointer or constant in `v0` where the listing has `v1` (or the other
+  way round) in repeated object blocks.** Two fixes, and which one applies
+  shows in the listing. Every block uses the same register: one function-level
+  variable reused for all the objects (o7 ST12/func_80100A84, s2, s3, h6
+  ST03/func_80104FF4). The registers differ from block to block: a variable
+  declared inside each block (j4 ST0A/func_8010162C, o7 ST19/func_80104954, o8
+  ST1E/func_8010043C, s1).
+- **`s32 turn` declared inside each case** removes an extra `move a0,v0`
+  after a call (j5, ST0A/func_8010CE0C).
+- **A use that the compiler later deletes still counts.** It counts a
+  variable's uses before it folds a load and its sign extension into one
+  `lb`. Using the same `s16 age` for an earlier range test and setting it
+  again inside raised its priority and put it in the right saved register
+  (n4, ST1A/func_8011BDD8, an earlier 12-word miss).
+- **`move a1,v1; negu a1,v1` coming out as `negu a1,a1`:** mention the source
+  value again after the last use of the result (o5, ST17/func_80113234).
+- **A pointer to a global in a scratch register and set up again in each
+  case, where the listing keeps it in a saved register:** initialise it in
+  its declaration, above the first call (b1, ST0B/func_80116A88). The opposite
+  case, `lui/addiu` of a global a few instructions too early: assign it as its
+  own statement after the opening struct copies (b1, ST19/func_801158C4).
+- **Order of the initialisations at the top**, again: `work` before `player`
+  fixed a wrong first-instruction order four more times (j2, j4, j5, n3).
+
+### Through which pointer or address a field is reached
+
+- **A global's address kept in a register across calls or stores:** read it
+  through a one-member struct cast, `((Clock *)&D_800C4C58)->frame` (o5, j1
+  ST15/func_80100B34, j5 ST15/func_801008BC), or declare it as an array in the
+  body and use `[0]` (j5 ST01/func_8010049C, j4 ST1E/func_80100ED4), or
+  `s32 *cue = &D_X;` (s1).
+- **A store to a global through a register where the listing has `lui at`:**
+  reach it as a field at a non-zero offset of the struct below it
+  (`D_800B51C4` as `&Player_work + 0x14`) (s2).
+- **Negative offsets from a base register are one symbol:** write
+  `D_800BBAA8 - 0xC + off` (s4).
+- **`lui; ori` of a table base in a saved register beside `D_80164006(s0)`
+  loads:** a pointer made from the literal address for the first field,
+  `(Rect *)0x80164004 + area`, and the plain symbol array for the others (o6
+  ST1E/func_8010011C, o7 ST19/func_801005CC).
+- **One field reached through the actor and another through the work
+  pointer** is what the source did: write each store through the pointer the
+  listing uses (n4, ST1A/func_8010BF50). A field store after an if/else that
+  the listing reaches through the work register is ONE store after the
+  if/else, not one in each arm (n5, ST17/func_80103108).
+
+### Tables and globals
+
+- **One table read as `lui at; addu at,at,idx` in one place and through a
+  register base in another:** the register one is a pointer variable set
+  before the loop, the other the plain array (lead, ST1A/func_8011DE9C: `s16
+  *table = D_800BBCF8;` beside `D_800BAEB0[n]`). In o6's case a flat `u8 T[]`
+  indexed `T[k * 4 + n]` gave the mix and `T[][4]` put the base in a register
+  everywhere.
+- **`addu` operands the wrong way round on an indexed access.** Make the
+  array a member of the actor struct (`actor->joints[n]`), or its elements a
+  one-member struct (`struct { s16 life; } armor[4]`), or write the sum
+  yourself `((u8 *)(i + (s32)actor))[0x14]` (o5, o8 ST19/func_80104B80, h2
+  ST05/func_80129ACC, s1, s2, s4).
+- **Several symbols a few bytes apart are one array.** `D_8011C20C` to
+  `D_8011C2CC` are elements of `D_8011C204`, walked by an index that starts at
+  1, 4, 7, 10 (b1, ST0B/func_80116A88).
+- **An 8-byte or 64-byte copy from a read-only constant at the top** is a
+  local struct initialised from a global: `Spots spots = D_801000B8;`. Keep
+  the file's `RODATA_WORDS` line, which supplies the bytes (j8
+  ST0B/func_80101FB4; h1 ST03/func_8010AFC0; h5 ST03/func_801048E0).
+- **Register saves mixed in with stores to a local pointer array:** a brace
+  initialiser, `zones[5] = {...}` (n5, ST0B/func_80106550).
+- **`lui/lhu/sll/or` pairs that pack two halfwords into each argument
+  register:** an 8-byte struct of four `s16` passed by value (o9
+  ST19/func_80108270, o6 ST19/func_80108DB4, n3 ST19/func_80107DD4).
+
+### Order of loads and stores
+
+- **This compiler moves an independent instruction into the gap after a
+  load.** A table address, a constant or the next statement's load can appear
+  in the middle of the statement before it. Do not chase it with source
+  order first: get types and expression shapes right, and it usually falls
+  into place (lead, ST1A/func_8011DE9C, where a loop's table address sits
+  between the `lhu` and `addiu` of `count++`).
+- **`v0` and `v1` swapped in two neighbouring read-modify-writes:** swap the
+  two statements. The usual order is flags first, `step++` last (j1, j2, b2,
+  h6 ST10/func_80100E68, h4 ST00/func_80116B28).
+- **`lw v0; lw v1; sb v0; sb v1` is one chained assignment,**
+  `a->p->kind = a->q[2]->kind = 1;`. It took one function from 373
+  differences to 16 (b2, ST06/func_80105D20). Chains also give doubled stores
+  in a fixed order: `v[0] = v[2] = v[1] = x;` stores 1, 2, 0 (s2, j7, n5).
+- **A load that the compiler moves above earlier stores, or stores that sink
+  below a copy:** make the neighbouring stores fields of one struct laid over
+  the first global (o7 ST19/func_80111B1C, h3 ST0B/func_8011285C, o9
+  ST17/func_8010F0D8), or store through a struct field in place of a scalar
+  cast (h5, n3 ST05/func_801137AC, s2, s3). The other direction, a load that
+  must NOT move: read through a raw cast (o9 ST19/func_80104D38, n4
+  ST1A/func_801066A0).
+- **A value loaded after stores that the listing loads before them:** read it
+  into a local first (`u16 ground`, `roll`, `dim`, the last call argument)
+  (h5 ST00/func_8010B4B0, j6 ST14/func_8010CB98, n3 ST0B/func_8010CEE0, n1
+  ST05/func_80118DE0).
+- **`do { } while (0);` moves a boundary without new code.** Around a call it
+  keeps argument set-up below the stores before it (s3). Between a call and
+  the next statement it keeps a `lui` out of the load gap (s4). Around the
+  whole body of an `if` it changed two saved pointers (o5,
+  ST19/func_8010601C).
+- **Two counters stepped side by side:** `life = p->life - 1; p->frame++;
+  p->life = life;` with a `u16` local (o9 ST17/func_801064E4, h3
+  ST0A/func_80108D90).
+- **A position changed by two amounts is two statements:** `x -= 0xC;
+  x -= r & 7;`, `f -= 2; f -= r;` (h3, h6 ST0A/func_80108C88, s1). A colour
+  word built in three statements on the field itself (n5,
+  ST1A/func_8012A374). `hit |= K; hit |= damage;` (b2).
+
+### Branches, switches and shared code
+
+- **Table entries that share the out-of-range path** are `default: case A:
+  case B:` on one body (lead, ST1A/func_8011DE9C).
+- **A store shared by several arms: once after the switch, or in every arm?**
+  Look at how the arms end. Several `j`s after a one-instruction store, with
+  `default` entering on the next store in its delay slot: write that next
+  store ONCE after the switch (n2, ST0B/func_8010B914 and func_8010D288).
+  Every arm ending in its own copy: write it in every arm.
+- **Arms merged into one shared `sb`, 12 bytes short, or the arms of the last
+  if/else inverted:** write the short case BEFORE the `default` whose arm ends
+  the same way (`case 5: routine = 3; break; default: ...`). The earlier copy
+  becomes a jump into the later one (h3 ST00/func_8010A9C8, h4
+  ST00/func_80107B48).
+- **A whole case folded into another, 16 bytes short:** write the test in
+  each of those cases with the same sense (n3, ST05/func_80119188).
+- **Two labels of a table that share the END of another case**
+  (10 jumps into the middle of 20, 11 and 21 share its tail): write two like
+  pairs, `case 10: ...; case 11: count++; break;` and `case 20: ...; case 21:
+  count++; break;`. The compiler joins them (j2, ST05/func_8012656C).
+- **Entry 0 of the table pointing straight at a shared increment at the
+  end:** one increment after the switch, `case 0: break;`, and `return` in
+  each failed test (j5, ST05/func_80104E08).
+- **The compare tree has one test too many or too few:** add or separate
+  empty cases. `case 0xFF: break;` moved the tree's start from 0 to 11 (h1
+  ST04/func_80100594); `case 2: break;` (s3, s1); two labels on one body for
+  `slti; beqz; bltz` (h2 ST04/func_801055F0); `switch (i) { case 1: case 2:
+  case 3: }` where `i > 0 && i < 4` folds to one range test (o5); nested
+  `if (x != 5) if (x != 6)` for two `beq`s where `&&` gives `addiu -5;
+  sltiu 2` (s3); `if (k >= 0) { if (k < 2) ... }` for `bltz; slti` (s3).
+- **A sparse choice tested value by value in ascending order** is an else-if
+  chain with the call in each arm, not a switch (j8 ST17/func_8010761C, b1
+  ST1A/func_80114E90).
+- **`beqz`/`bnez` with the two constants the wrong way round:** invert the
+  test. `x = side == 0 ? -1 : 1`, `!(flags & 0x400) ? 8 : 0x18` (j8, n2, j2,
+  h2). `heading = 0xC00; if (bit) heading = 0x400;` in an `s16` local where
+  both `?:` and if/else load the other constant first (n5,
+  ST14/func_8010D374).
+- **A global loaded twice where the draft loads it once:** `!(flags & 0x80)
+  && (flags & 1)` in place of `(flags & 0x81) == 1`. The compiler folds the
+  tests to the same mask and compare and still reloads for the next statement
+  (n1 ST1A/func_8010358C, n2 ST1A/func_80104CE8).
+- **`return 1` inside, `return 0` at the end** in place of a `result`
+  variable fixed wrong registers in a five-copy family (h5,
+  ST05/func_8012897C). A plain `switch (kind) { case A: case B: case C: return
+  0; } return 1;` fixed the branch layout of 24 copies (h3,
+  ST03/func_8010A45C).
+
+### Loops
+
+- **A branch to the continue point whose delay slot is filled from the
+  target (`addiu v0,i,1`), or a function one instruction too long:** write
+  `i = 0; do { ...; i++; } while (i < N);` in place of `for`. A `for` leaves
+  a loop-test note after the continue label and the delay-slot pass then
+  treats every branch there as taken (n3 ST05/func_80115E98, the worker read
+  reorg.c; j1 ST17/func_8011606C).
+- **A constant hoisted out of retry loops, with extra saved registers:** a
+  label and `if (tries < 16) goto again;` in place of `do/while` (n5,
+  ST1A/func_8011CB80). A rotated loop where the listing tests at the top and
+  jumps back is also a `goto` loop (s3, o8 ST17/func_8010A7E4).
+- **A constant loaded too late at a loop start, or in the wrong order with
+  another:** hold it in a local set just before the loop (n4
+  ST0B/func_80105118, b2, n5 ST1A/func_8011C260).
+- **Counters zeroed or stepped in the wrong order:** `for (i = 0, count = 0;
+  ...)`, `zone++, i++`, `object++, i++` (j2, n3, o8, n2).
+- **A separate walking pointer in a short loop:** `for (i = 0, ray =
+  work->rays; ...; i++, ray++)` (o7, n4, n2).
+
+### Arithmetic and widths
+
+- **`lh; sra N` on a table entry or field, where the draft gives `lhu; sll
+  16; sra 16+N`:** the source is a fixed-point product, `(x * 0x100) >> 12`
+  for `sra 4`, `(x * 0x40) >> 12` for `sra 6`, `(x * 0x10) >> 12` for
+  `sra 8`. Plain `x >> N` is narrowed to a 16-bit shift when the result is
+  stored in an `s16`. Reported five times (lead ST1A/func_8011DE9C, b2
+  ST1A/func_8011A8A8, o9, n2, j8, all on sine and cosine tables).
+- **The compiler moves a constant across a sum.** `(a - K) + b` in the
+  source comes out as `a + (b - K)`, and `a + (b - K)` comes out as
+  `(a - K) + b`. So `addiu` on the loaded field and then `addu` with the call
+  result is written `angle += f() - 0x40;` (lead, ST1A/func_8011DE9C, 30
+  instructions in ten cases).
+- **An extra `sll/sra` or `move` after a call that returns `s16`:** call it
+  through a cast to an `s32`-returning type, into an `s32` (j4
+  ST1A/func_8011DCD8, s1, s3). The same for an argument narrowed by an `s8` or
+  `u8` prototype: call through a cast with `s32` parameters (n2, n1, s4).
+- **A negative byte constant as `li 160` where the listing has `li -96`,** or
+  `andi 0xfd` where it has `li -3; and`: the field is `s8`. Store through
+  `*(s8 *)`, `*(s8 *)p &= ~2`, `-= 0x80` on an `s8` field (j2, j4, j5, s1, s2).
+  The other way round, `li 255` where a machine draft gave `li -1`: store
+  through `u8 *` (s4, s3).
+- **`lhu` where the listing has `lh` (or the reverse) before a shift or in a
+  call argument:** `(a - b) << 4`, not `* 16` (b2); the sum in its own `s32`
+  local and the mask in the call (j2); a `u16` local for `lhu`, since `s32`
+  gives `lh` (h5).
+- **`sra` and later `sltiu` on one register:** one `s32` variable compared
+  with an unsigned constant, `n < 4u` (o6). A cast to `u32` before `>>` gives
+  `srl` (n3).
+- **`__builtin_abs(wanted - current) > 0x20` on two `s16` parameters** gives
+  `move a3,a1; sll a1; sra a1`. `if (d < 0) d = -d` does not (h2,
+  ST0A/func_8010B710, 16 copies).
+- **`*Moji_flag & 0x200000` on a `u8[8]` declaration is always 0** and the
+  block is dropped. Read it as `*(s32 *)&Moji_flag` (h1, ST03/func_8010A914, 11
+  copies; the earlier note "a switch adds a frame" on this family was wrong).
+
+### Frame size
+
+- **A frame 8 or 16 bytes larger than the locals explain, together with
+  `lh v0; move v1,v0`,** is an `s16` field tested and changed in one `if`:
+  `if (x != 0) x--;`, `if (*timer < K) (*timer)++;`. Each costs 8 bytes. No
+  dummy local is needed (j5 ST05/func_80111F80 and ST0A/func_80103C58, j7
+  ST0A/func_80103A3C). Two `s8` locals did the same in h3's
+  ST09/func_8010BFE4.
+- **Still carrying `s32 unused[4]`:** ST03/func_8010AFC0 (h1),
+  ST03/func_8010CD68 (h3), ST03/func_8010B444 (h4), ST1A/func_8011DCD8 (j4),
+  ST06/func_80105D20 (b2). Try the line above on them.
+
+### Source that leaves no instructions
+
+- **A shift pair the compiler should have simplified, in two different
+  registers,** was an if/else whose two arms are identical. The test computes
+  the first shift in an earlier block, the compiler folds the arms and deletes
+  the test, and nothing of the `if` shows in the listing (n5,
+  ST06/func_8011EEBC, parked twice before).
+- **A function that must be `void`.** `li v0,1` missing from a delay slot, or
+  a `nop` where the draft has `lui v0`, means the draft returns a value the
+  original does not (h6 ST00/func_80113FEC, s4, j8 ST0B/func_80101FB4, n5).
+  The other way round, `li v0,1` in the delay slot of a loop-end branch means
+  it returns 1 (n5).
+- **`move a0,s0` where the listing has a `nop` before a call:** the original
+  called it with no arguments (h3, ST03/func_8010CD68 and ST03/func_8010E198).
+
+### Still open after this round
+
+- ST17/func_80114060 (o7) and ST19/func_8010FCD4 (s1) keep a zero in `s7` and
+  OR it into primitive words; every `page = 0` the workers tried was folded
+  away. One puzzle, two functions. The line on deleted source above is the
+  first thing to try.
+- Wrong function boundaries: ST13/func_8010D928 and ST13/func_8010D9F8 (same
+  defect as ST14/func_8010D984 and func_8010D9F8). ST13/func_801138C0 needs a
+  link symbol `D_800B5321` that ST13 does not have.
+- Parked without a finding: ST0D/func_80100F00, ST17/func_8011696C,
+  ST19/func_80104124.
+- Two exact drafts whose form may not be the original's: ST17/func_80113234
+  ends with `amount = z; ... pos.z += amount;` only to keep a register copy,
+  and ST1D/func_80102B54 casts one of two equal indexes to `u8` to keep them
+  apart.

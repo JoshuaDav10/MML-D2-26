@@ -36,8 +36,9 @@ def program(archive, part):
     return image
 
 
-def find_segments(rows, archive=None):
-    """Keep complete containing segments. Only unmapped hashes drive selection."""
+def find_segments(rows, archive=None, everything=False):
+    """Keep complete containing segments. Only unmapped hashes drive selection,
+    unless everything is asked for: then every unnamed assembly block is kept."""
     known = set()
     modules = defaultdict(list)
     for row in rows:
@@ -72,7 +73,10 @@ def find_segments(rows, archive=None):
             match = patterns.decode(body, ORIGIN, image, functions)
             if match:
                 hits[source].append((row, match))
-    return {path: segments[path] for path in sorted(hits)}, hits
+    chosen = sorted(hits)
+    if everything:
+        chosen = sorted(p for p in segments if re.fullmatch(r"[0-9a-fA-F]+\.s", Path(p).name))
+    return {path: segments[path] for path in chosen}, hits
 
 
 def split_segment(source, rows, text):
@@ -140,13 +144,13 @@ def make_patch(segments):
 def main(args, git):
     head, report, _, rows = focus.verified_inputs(git)
     focus.check_trial_inputs(git, head, report)
-    segments, hits = find_segments(rows, args.archive)
+    segments, hits = find_segments(rows, args.archive, getattr(args, "all", False))
     unique = {r["sha256"] for copies in hits.values() for r, _ in copies}
     print(f"{len(unique)} unmapped dispatchers, {sum(map(len, hits.values()))} copies, "
           f"{len(segments)} segments at {head[:12]}.")
     if not args.patch:
         for path, entries in segments.items():
-            print(f"{len(hits[path]):3} dispatchers in {len(entries):4} routines  {path}")
+            print(f"{len(hits.get(path, [])):3} dispatchers in {len(entries):4} routines  {path}")
         return 0
     if not segments:
         return 0

@@ -47,7 +47,7 @@ def register(sub):
     p.add_argument("--submit", action="store_true", help="record each copy with ./mml submit")
     p.add_argument(
         "--strict", action="store_true",
-        help="submit only after an exact trial. Without it a trial that gave no result is submitted too",
+        help="kept for old command lines. A copy is always submitted only after an exact trial",
     )
     p.add_argument(
         "--family", action="store_true",
@@ -145,7 +145,8 @@ def declarations(source, name, spec, rename, have, from_drafts, for_trial):
             if re.match(r"[A-Za-z_][\w \*]*\b" + re.escape(symbol) + r"\s*\([^;{}]*\)\s*\{\s*$", line):
                 line = line.rstrip().rstrip("{").rstrip() + ";"
             top = re.match(r"[A-Za-z_]", line) or re.match(r"\s+extern\b", line)
-            if not top or not line.rstrip().endswith(";") or line.startswith("INCLUDE_ASM"):
+            # A RODATA_WORDS line supplies the bytes of a name. It does not declare it.
+            if not top or not line.rstrip().endswith(";") or line.startswith(("INCLUDE_ASM", "RODATA_")):
                 continue
             if re.search(r"\b" + re.escape(symbol) + r"\b", line):
                 found.append((i, line.strip() if line[:1].isspace() else line))
@@ -167,7 +168,10 @@ def declarations(source, name, spec, rename, have, from_drafts, for_trial):
         if in_brief and not later and not (for_trial and local in from_drafts):
             continue  # comes from a header
         if later:
-            joined = "\n".join(later)
+            # A declaration inside another function's body cannot be copied to
+            # file level: the file may declare the name another way further on.
+            outer = [text for i, text in hits if i > stub and not lines[i][:1].isspace()]
+            joined = "\n".join(outer or later)
             if line.startswith("extern"):
                 m = re.search(r"^\s*(extern [^;]*\b" + re.escape(local) + r"\b[^;]*;)", joined, re.M)
                 if m:
@@ -274,7 +278,10 @@ def main(args):
         trial_file = folder / f"tw_{arch}_{name}_try.c"
         record_file.write_text(record)
         trial_file.write_text(trial)
-        result = run("try", name, "--archive", arch, "--draft", str(trial_file), "--all")
+        # The trial is submit's own test in the batch's copy of the file, so
+        # the trial and the submit cannot disagree about a declaration.
+        result = run("submit", name, "--archive", arch, "--draft", str(record_file),
+                     "--batch", batch, "--all", "--dry")
         m = re.search(r"(EXACT TRIAL|DIFFERENT\s+\d+ instruction positions differ[^\n]*)", result)
         if m:
             print(target, m[1])
@@ -289,11 +296,12 @@ def main(args):
             ]  # fmt: skip
             print(target, "NO RESULT", [e[-150:] for e in errors[:3]] or result[-300:])
         exact = bool(m) and "EXACT" in m[1]
-        if args.submit and (exact or (not m and not args.strict)):
+        if args.submit and exact:
             result = run("submit", name, "--archive", arch, "--draft", str(record_file), "--batch", batch, "--all")
             keep = [
                 x for x in result.splitlines()
-                if re.search(r"EXACT|Copied|left:|DIFFERENT|FAIL|ERROR", x) and "redefined" not in x
+                if re.search(r"EXACT|Copied|left:|DIFFERENT|FAIL|ERROR|error|conflict|undeclared", x)
+                and "redefined" not in x
             ]  # fmt: skip
             print("   submit:", " | ".join(k.strip()[:400] for k in keep[:8]) or result[-300:].strip())
 
@@ -305,5 +313,6 @@ def main(args):
         if args.plain:
             for target in family_missing(spec["leader"], recorded()):
                 one(target, plain=args.plain)
-        print("missing after:", " ".join(family_missing(spec["leader"], recorded())))
+        left = " ".join(family_missing(spec["leader"], recorded()))
+        print("missing after:" if args.submit else "not recorded yet (no --submit):", left)
     return 0

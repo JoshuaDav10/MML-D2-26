@@ -197,13 +197,35 @@ that copy's draft and submit it yourself.
 
 `./mml try` builds from the checkout and `./mml submit` from the batch's copy
 of the file, which also holds the other workers' drafts. A draft can pass one
-and fail the other on a declaration. The message says which name.
+and fail the other on a declaration. **Inside a round, try a draft with
+`./mml submit ... --dry` instead.** It is submit's own test in the batch's
+copy, it records nothing and it does not count as a failed draft:
+
+```sh
+./mml submit func_801099DC --archive ST0A --draft draft.c --batch NAME --all --dry
+```
+
+`./mml twins` tries every copy this way and records a copy only after an exact
+trial. Three more things that cost drafts in the third split round:
+
+- **A name you are unsure of is declared inside your function body**
+  (`extern s16 D_800BAEB0[];`, `void func_8011F208();`). That compiles
+  whatever the file or another worker's draft declares elsewhere. The brief's
+  "Already declared" list can name something that is declared only inside
+  another function's body, and such a name is not visible to you.
+- **The brief does not tell you that a function is already recorded.** Before
+  you start a function, look for it in `.mml/batches/NAME/results.csv`.
+- **A switch is written in full.** Every case in listing order, identical
+  bodies written out each time, empty `case N: break;` for table entries that
+  do nothing. The compiler shares only the last statement or two between
+  cases, and that is what the listing shows.
 
 ## Things this compiler does
 
-Read two sections of `notes/LESSONS.md` once: "WHAT TO WRITE WHEN A DRAFT IS A
-FEW INSTRUCTIONS OFF" and the last one, "A LOOK-UP TABLE FROM WHAT THE LISTING
-SHOWS TO WHAT TO WRITE". Both are arranged by what the difference list shows:
+Read three sections of `notes/LESSONS.md` once: "WHAT TO WRITE WHEN A DRAFT IS
+A FEW INSTRUCTIONS OFF", "A LOOK-UP TABLE FROM WHAT THE LISTING SHOWS TO WHAT
+TO WRITE" and the last one, "SWITCHES ARE ROUTINE, AND MORE LINES FOR THE
+LOOK-UP TABLE". All are arranged by what the difference list shows:
 wrong registers, wrong base pointer, wrong order, branches, arithmetic, frame
 size. Look your difference up there before a second guess. The habits that
 come up most:

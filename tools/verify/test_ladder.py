@@ -147,6 +147,45 @@ class Submitting(unittest.TestCase):
         old_style = "void func_8011C060(actor)\n    u8 *actor;\n{\n}\n"
         self.assertEqual(ladder.retype_prototype(base, "func_8011C060", old_style), both)
 
+    def test_dry_submit_tests_in_the_batch_copy_and_records_nothing(self):
+        class Batch:
+            def __init__(self):
+                self.calls = []
+
+            def recorded(self):
+                return set()
+
+            def text(self, source):
+                return 'INCLUDE_ASM("x", func_80100000);\n'
+
+            def write(self, *a):
+                self.calls.append("write")
+
+            def append(self, *a):
+                self.calls.append("append")
+
+            def lock(self, key):
+                raise AssertionError("a dry run must not take the file lock")
+
+        class World:
+            rows = {"ST01/func_80100000": dict(source="src/a.c", name="func_80100000", bytes="8", sha256="s")}
+            task = {}
+
+        seen = []
+
+        def trial(row, text):
+            seen.append(text)
+            return "EXACT", ["EXACT TRIAL"]
+
+        batch = Batch()
+        with patch.object(ladder, "trial", trial):
+            status, lines = ladder.submit(
+                World, batch, "ST01/func_80100000", "void func_80100000(void) {\n}\n", "draft", dry=True
+            )
+        self.assertEqual((status, lines), ("EXACT", ["EXACT TRIAL"]))
+        self.assertEqual(batch.calls, [])
+        self.assertIn("void func_80100000(void) {", seen[0])
+
     def test_main_error_looks_past_macro_warnings(self):
         lines = [
             'src/a.c:10: warning: "W4A" redefined',

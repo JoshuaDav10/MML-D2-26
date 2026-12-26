@@ -96,6 +96,22 @@ class TwinsTests(unittest.TestCase):
             "s32 func_8004B414();",          # declared nowhere
         ])  # fmt: skip
 
+    def test_declarations_skip_a_rodata_line_and_prefer_the_file_level_line_below(self):
+        source = "\n".join([
+            "RODATA_WORDS(D_80100108, 0x1, 0x2);",
+            'INCLUDE_ASM("asm/ST03/nonmatchings/Code", func_8010F474);',
+            "void func_80110000(void) {",
+            "    extern s8 D_800C1B60;",
+            "}",
+            "extern u8 D_800C1B60;",
+        ])  # fmt: skip
+        spec = {"decl": {"D_80100108": "extern s32 D_80100108[2];", "D_800C1B60": "extern s16 D_800C1B60;"}}
+        lines = twins.declarations(source, "func_8010F474", spec, {}, "", set(), False)
+        self.assertEqual(lines, [
+            "extern s32 D_80100108[2];",   # the RODATA_WORDS line above is not a declaration
+            "extern u8 D_800C1B60;",       # the file's own line, not the one inside a body
+        ])  # fmt: skip
+
     def test_common_prototype_allows_parameter_names_and_refuses_other_types(self):
         self.assertTrue(twins.common_prototype("void func_1(s8 set);", "func_1"))
         self.assertTrue(twins.common_prototype("s32 func_1(u8 *, unsigned char c, s16 *box);", "func_1"))

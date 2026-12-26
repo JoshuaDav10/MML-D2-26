@@ -52,6 +52,10 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    note of whoever parked them, and `./mml twins` (see "Second split round").
    Measured at 8,150 tokens a copy for functions of 300 to 1,300 bytes, with
    every family exact. It is cheaper per byte than the first pass.
+   **Give the strong model the switch functions and the long singles too, in
+   lists of 12 to 14, and the largest ones in lists of 3 or 4.** In the third
+   split round 173 of 173 such functions were exact (see "Third split round").
+   Hold nothing back for the lead because it is large or has a jump table.
 6. Before merging, `./mml pair status` or `./mml batch status`. A group is
    finished when every look-alike copy is recorded, not when its first row
    says exact. Then `./mml batch spread NAME && ./mml batch check NAME`.
@@ -65,7 +69,13 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    verified commit and each open function with a difficulty. A merge that fails
    its recheck is undone with `git checkout -- src`, then `git clean -n --
    include` to see the new headers and `-f` to remove them.
-9. **Close the round in writing.** Each worker reports any new compiler habit
+9. **Save each worker's report to a file under `.mml/` the moment it
+   arrives**, and the lists you have dealt but not started. A usage limit ended
+   nine workers in the middle of the third split round. Every one was resumed
+   from its own notes and the batch's records, and nothing was lost, because a
+   batch keeps every exact submit. The reports are the one thing that lives
+   only in the conversation.
+10. **Close the round in writing.** Each worker reports any new compiler habit
    as "this difference, fixed by this source form". Add those to the last
    section of `notes/LESSONS.md`, the round's figures to "What is measured so
    far" below, and anything the tool should have stopped to the tool, with a
@@ -463,6 +473,87 @@ Still open:
   in `./mml try`.
 - The first pass still parks a function whose only difference is its return
   type when a caller's draft declared it first.
+
+### Third split round, 2026-12-26
+
+Batch `split3`, from `ed4c0a0` to `993641d`. The standard lists went to both
+models side by side, and the strong model got everything the queue calls hard:
+families, switch functions, long singles.
+
+| Who | Given | Exact | Recorded copies | Bytes of copies | Tokens | Tokens per byte |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 mid workers (Sonnet 5.6), standard lists | 160 leaders | 153 | 160 | 41,440 | 703,982 | 17.0 |
+| 5 strong workers (Opus 5.6), standard lists | 200 leaders | 199 | 216 | 54,808 | 1,465,030 | 26.7 |
+| 6 strong workers on hard families, with the helper | 64 families | 64 | 236 | 72,628 | 1,031,918 | 14.2 |
+| 8 strong workers on single switch functions | 106 functions | 106 | 106 | 49,144 | 1,400,567 | 28.5 |
+| 5 strong workers on single many-path functions | 60 functions | 60 | 60 | 35,144 | 1,125,257 | 32.0 |
+| 2 strong workers on the 7 largest switch functions | 7 functions | 7 | 7 | 15,404 | 354,466 | 23.0 |
+| Lead (Fable 5.2) | 1 function | 1 | 1 | 2,868 | not measured | |
+
+**Verified gain: 707 distinct functions, 249,744 bytes, 786 locations.** The
+total went from 68.85% to 80.10% of the bytes. Stage code alone is at 91.31%.
+About 6.1 million worker tokens, 66 failed submits in 852. Eight functions were
+parked. Nine workers were cut off by a usage limit and resumed (s1 to s4, o5
+to o8, h1). For four of them (s1, s3, s4, h1) the token count is the one in
+the notice after the resume and may leave out the part before it, so the mid
+model's 17.0 is too low by an unknown amount. Do not read a ranking of the two
+models into the first two rows.
+
+What the round says:
+
+- **Nothing in the stage code is "lead only" any more.** The lists called
+  hard came back 237 of 237: every family, every switch function, every long
+  single, and 7 functions of 1,500 to 2,700 bytes in about four minutes a
+  list. The lead had held 14 large switch functions back and spent most of an
+  hour on one. Two workers did seven of them for 354,466 tokens. Deal the
+  large ones like the rest.
+- **On standard lists the strong model parked 1 of 200 and the mid model 7 of
+  160.** Both are good enough for a first pass. What decides between them is
+  the second pass the parked ones need, at 116 tokens a byte last round.
+- **Families are still the cheapest bytes** (14.2 tokens a byte), and the
+  pool is now empty: no family of two or more open copies is left in the
+  stage code.
+- **Failed submits were not about the code.** 63 of the 66 did not compile
+  in the batch's copy of the file and only 3 were a wrong draft. 40 of the 63
+  were in the family lists, where the helper submitted copies whose trial had
+  given no result (25 from one worker). Most of the rest passed `./mml try`
+  in the checkout and met another declaration in the batch. Both causes are
+  closed in the tool now (below).
+- **The lead's time went to groundwork instead**, which is the right use: the
+  patch that splits the main program's 500 unnamed functions into files was
+  built and tested while the workers ran, and is the next thing to commit.
+
+Fixed in the tools from the workers' reports, each with a test where the code
+can be tested without game files:
+
+- **`./mml submit ... --dry`** runs submit's own test in the batch's copy of
+  the file and records nothing. Use it in place of `./mml try` inside a
+  round. It also handles a function that must become `void`, which `try`
+  refused with "conflicting types".
+- **`./mml twins` tries each copy that way,** so its trial and its submit can
+  no longer disagree, and it submits a copy only after an exact trial.
+  `--strict` is accepted and does nothing.
+- `./mml twins` no longer takes a `RODATA_WORDS` line for a declaration, no
+  longer copies a declaration from inside another function's body to file
+  level when the file has one of its own, prints the compiler's message when
+  a submit fails, and heads its last line "not recorded yet" when it was run
+  without `--submit`.
+- **`./mml map-main`** lists or prepares the split of the main program's
+  unnamed assembly blocks into one stub per function, and `./mml map-stages
+  --all` does the same for stage blocks that have no dispatcher in them.
+
+Still open in the tools:
+
+- `./mml brief` lists a name as "Already declared" when the only declaration
+  is inside another function's body. Declare such a name inside your own
+  body.
+- `./mml brief` on a function that is already recorded does not say so. Look
+  in `.mml/batches/NAME/results.csv`.
+- A draft of a different length shows every later position as different.
+  `--all` and a look at the first differing line is still the way.
+- Copies made by submit keep the leader's address in their type names.
+- `./mml twins` does not carry a changed constant from one copy to the next.
+  Such a copy is left for a draft of its own.
 
 ## Known limits
 

@@ -58,6 +58,15 @@ class StageMap(unittest.TestCase):
                 stage_map.make_patch(parts)
             self.assertEqual(dest.read_text(), "local")
 
+    def test_everything_keeps_unnamed_blocks_that_have_no_dispatcher(self):
+        plain = dict(self.row, bytes="8")
+        named = dict(self.row, source="asm/ST01/ovl0__progBIN.bin/libgte.s", vram="80100040", name="func_80100040", bytes="8")
+        with patch.object(stage_map, "program", return_value=bytes(0x900)):
+            self.assertEqual(stage_map.find_segments([plain, named])[0], {})
+            segments, hits = stage_map.find_segments([plain, named], everything=True)
+        self.assertEqual(segments, {self.source: [plain]})
+        self.assertFalse(hits)
+
     def test_find_only_unmapped_and_preserve_neighbors(self):
         words = list(patterns.DISPATCH)
         words[2] |= 8

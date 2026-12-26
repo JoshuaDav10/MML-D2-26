@@ -21,6 +21,7 @@ import patterns
 import permute
 import report
 import stage_map
+import main_map
 import workqueue
 from compare import compare, coverage
 from toolchain import (
@@ -380,6 +381,11 @@ def main():
     mapping.add_argument(
         "--patch", action="store_true", help="prepare a private patch without changing sources"
     )
+    mapping.add_argument(
+        "--all", action="store_true",
+        help="take every unnamed stage assembly block, not only those with a dispatcher",
+    )
+    main_map.register(sub)
     permute.register(sub)
     focus.register(sub)
     workqueue.register(sub)
@@ -401,6 +407,8 @@ def main():
         return ladder.main(args, git)
     if args.cmd == "map-stages":
         return stage_map.main(args, git)
+    if args.cmd == "map-main":
+        return main_map.main(args, git)
     if args.cmd == "patterns":
         return patterns.main(args, git)
     if args.cmd == "permute":

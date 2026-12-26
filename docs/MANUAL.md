@@ -22,6 +22,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Solve what a machine can, with no model | `./mml auto --batch r1` |
 | Get one page on a function before writing it | `./mml brief func_80108B9C --archive ST03` |
 | Test a draft, record it and copy it to look-alikes | `./mml submit func_80108B9C --archive ST03 --draft my.c` |
+| Test a draft the way submit would, in the batch's copy of the file, and record nothing | `./mml submit func_80108B9C --archive ST03 --draft my.c --batch NAME --dry` |
 | Hand a function to a stronger worker | `./mml defer func_80108B9C --archive ST03 --note "…"` |
 | Review, recheck, re-copy or merge recorded drafts | `./mml batch status`, `check`, `spread` or `merge` |
 | Join batches that changed the same files | `./mml batch replay NEW --from A --from B` |
@@ -468,9 +469,10 @@ All commands accept `--help`. Paths such as `/path/to/snippet.c` are examples. R
 | `./mml doctor` | Checks the compiler, host commands, Python environment, patched tools and original inputs. |
 | `./mml status` | Reads saved results. A missing, stale or interrupted result returns a nonzero exit status. |
 | `./mml report` | No options. Needs a verified commit and its work queue. Writes `.mml/report.html`, `.mml/report.csv` and `.mml/history.csv`. Compiles nothing. |
-| `./mml twins SPEC.json --batch NAME [--show] [--submit] [--strict] [--family] [--plain NAME] [--dir DIR] [ARCHIVE/FUNCTION ...]` | Needs an open batch. `SPEC.json` holds `leader`, `draft`, `decl` and optionally `ret` and `force`. Tries each copy with `./mml try`. Records with `./mml submit` only with `--submit`. Keeps briefs and generated drafts in `.mml/twins/NAME`. See docs/WORKER_BRIEF.md, "A draft that fits every copy". |
+| `./mml twins SPEC.json --batch NAME [--show] [--submit] [--family] [--plain NAME] [--dir DIR] [ARCHIVE/FUNCTION ...]` | Needs an open batch. `SPEC.json` holds `leader`, `draft`, `decl` and optionally `ret` and `force`. Tries each copy with `./mml submit --dry`, in the batch's copy of its file. Records with `./mml submit` only with `--submit`, and only a copy whose trial was exact. Keeps briefs and generated drafts in `.mml/twins/NAME`. See docs/WORKER_BRIEF.md, "A draft that fits every copy". |
 | `./mml targets [--archive ARCHIVE] [--min-words N] [--limit N]` | Positive integers. Defaults to one word minimum and twelve rows, shortest first. |
-| `./mml map-stages [--archive ARCHIVE] [--patch]` | Locate eligible assembly segments or prepare a private mapping patch. |
+| `./mml map-stages [--archive ARCHIVE] [--patch] [--all]` | Locate eligible assembly segments or prepare a private mapping patch. `--all` takes every unnamed stage assembly block, not only those with a dispatcher in them. |
+| `./mml map-main [--patch]` | List the main program's unnamed assembly blocks and the functions in each, or prepare a private patch that gives every function a stub in a C file. The patch adds no C code: verify it staged and expect no change in matched bytes. |
 | `./mml patterns [--test]` | List stage dispatchers. Add `--test` to generate and link private drafts for each copy and file. |
 | `./mml show NAME [--archive ARCHIVE]` | Accepts a function name or hex address. Shows the verified state and original instructions. |
 | `./mml try NAME [--archive ARCHIVE]` | Optionally add either `--draft FILE` or `--file FILE`. Only an exact trial returns success. |

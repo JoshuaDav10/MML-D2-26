@@ -292,8 +292,13 @@ def main_error(lines):
     return lines[0] if lines else ""
 
 
-def submit(world, batch, label, draft, how, spread=True, quiet=False):
-    """Test a draft in its file as the batch has it. Record it when exact."""
+def submit(world, batch, label, draft, how, spread=True, quiet=False, dry=False):
+    """Test a draft in its file as the batch has it. Record it when exact.
+
+    With dry, nothing is written and nothing is counted: the same test, as a
+    trial. ./mml try builds from the checkout, which lacks what other workers
+    have recorded, so the two can disagree about a declaration.
+    """
     row = world.rows[label]
     source, name = row["source"], row["name"]
     if label in batch.recorded():
@@ -329,7 +334,7 @@ def submit(world, batch, label, draft, how, spread=True, quiet=False):
                     note.append("An earlier declaration of it was changed to match.")
             else:
                 draft, retype = original, False
-        if status == "EXACT":
+        if status == "EXACT" and not dry:
             with batch.lock(source):
                 current = batch.text(source)
                 text = place(current, retype)
@@ -339,6 +344,8 @@ def submit(world, batch, label, draft, how, spread=True, quiet=False):
                     batch.write(source, text)
     except ValueError as error:
         status, lines = "ERROR", [str(error)]
+    if dry:
+        return status, lines + (note if status == "EXACT" else [])
     differing = lines[0].split()[1] if status == "DIFFERENT" else ""
     batch.append(
         "attempts",
@@ -822,6 +829,12 @@ def submit_command(args, world, batch):
     if label not in world.rows or row["form"] != "stub":
         raise ValueError("Not an unmatched stage function. See ./mml queue.")
     cap, failed = submit_cap(), failed_drafts(batch.rows("attempts"), label, who())
+    if args.dry:
+        status, lines = submit(world, batch, label, args.draft.read_text(), "draft", dry=True)
+        print(f"{label}  {status}")
+        print("\n".join(lines if args.all or status != "DIFFERENT" else lines[:25]))
+        print("Dry run in the batch's copy of the file. Nothing recorded, nothing counted.")
+        return 0 if status in ("EXACT", "RECORDED") else 1
     if cap and failed >= cap:
         print(
             f"{label}  STOP\n"
@@ -1180,6 +1193,10 @@ def register(sub):
     s.add_argument("--draft", type=Path, required=True)
     s.add_argument("--no-copy", action="store_true", help="do not copy to look-alikes")
     s.add_argument("--all", action="store_true", help="print every difference")
+    s.add_argument(
+        "--dry", action="store_true",
+        help="test exactly as submit would, in the batch's copy of the file, and record nothing",
+    )
     d = common(sub.add_parser("defer", help="pass a function to a stronger worker"))
     d.add_argument("--note", required=True, help="what was tried and where it misses")
     d.add_argument("--draft", type=Path, help="best draft so far")
