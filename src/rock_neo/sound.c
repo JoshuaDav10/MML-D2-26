@@ -19,9 +19,7 @@ void func_8001B33C(void);
 
 extern u8 D_80098AFD[];
 
-
 extern u8 D_8008241C[];
-
 
 void func_8001AEF0(void);
 
@@ -228,7 +226,29 @@ void func_80019AE0(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_80019B14);
+extern u16 D_80082314[];
+
+/* Picks this slot's area sound code, or silences it once the flag is set. */
+void func_80019B14(s32 useSaved) {
+    s8 slot;
+
+    if (useSaved == 0) {
+        slot = GWB(0x51, u8);
+    } else {
+        slot = D_800C356F;
+    }
+    switch ((s8)(slot % 3)) {
+    case 0:
+        D_80082314[slot] = Sce_flag_test(0x616) ? 0xFFFF : 0x3A;
+        break;
+    case 1:
+        D_80082314[slot] = Sce_flag_test(0x617) ? 0xFFFF : 0x3B;
+        break;
+    case 2:
+        D_80082314[slot] = Sce_flag_test(0x68) ? 0xFFFF : 0x3C;
+        break;
+    }
+}
 
 void func_80019C20(void) {
     void (*fn)(s32);
@@ -430,7 +450,14 @@ s32 func_8001A63C(s32 arg0) {
     return a1 >> 16;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001A6DC);
+/* Linear interpolation between two adjacent table values, 7-bit fraction. */
+s32 func_8001A6DC(s32 index, s32 fraction) {
+    s32 base = func_8001A63C(index);
+
+    do {
+    } while (0);
+    return base + (func_8001A63C(index + 1) - base) * fraction / 128;
+}
 
 void func_8001A744(s32 vabId, SND_VOICE *v, VagAtr *tone, void *src) {
     SpuVoiceAttr attr;
@@ -449,13 +476,171 @@ void func_8001A744(s32 vabId, SND_VOICE *v, VagAtr *tone, void *src) {
     SpuSetKeyOnWithAttr(&attr);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001A834);
+s32 SpuGetKeyStatus(u32);
+s32 SquareRoot0(s32);
+extern u8 *p_Player_work;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001A968);
+/* Decides whether a positional sound may take its voice, and records its distance. */
+s32 func_8001A834(u8 *tone, u8 *source) {
+    s32 voice = tone[3] & 0x1F;
+    s32 status = SpuGetKeyStatus(1 << voice);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001AA8C);
+    if (status == 1 && (tone[2] & 0xF) < D_80098B48[voice]) {
+        return 0;
+    }
+    if (source[0] == 1) {
+        s32 dx = *(s16 *)(p_Player_work + 0x14) - *(s16 *)(source + 4);
+        s32 dz;
+        s32 distance;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sound", func_8001AC58);
+        dx *= dx;
+        dz = *(s16 *)(p_Player_work + 0x18) - *(s16 *)(source + 8);
+        dz *= dz;
+        distance = SquareRoot0(dx + dz);
+
+        if (distance >= 0x1388 ||
+            (status == 1 && D_80098B48[voice] >= (tone[2] & 0xF) && distance >= 0xBB9)) {
+            return 0;
+        }
+        ((s16 *)(Game_work + 0x1E0))[voice] = distance;
+    }
+    return 1;
+}
+
+/* Keys on every layer of a sound effect's tone block that may take a voice. */
+void func_8001A968(u8 *source) {
+    SND_VOICE *entry = &((SND_VOICE *)D_8008241C)[*(s16 *)(source + 2)];
+    s32 vab = func_8001A1FC(entry->x0 & 0x3F);
+
+    if (vab != -1) {
+        u16 voice = entry->x3 & 0x1F;
+        VagAtr *tone = &((VagAtr (*)[0xC1])0x8014B820)[vab][(entry->x2 >> 4) + (entry->x1 & 0x7F) * 16];
+        s32 layers = (entry->x3 & 0x60) >> 5;
+        u16 vabId = *(u16 *)(Game_work + 0x1B8 + vab * 8);
+
+        for (; layers >= 0; tone++, layers--, voice++) {
+            if (voice >= 0x18) {
+                break;
+            }
+            if (func_8001A834((u8 *)entry, source)) {
+                func_8001A744(vabId, entry, tone, source);
+            }
+        }
+    }
+}
+
+#include "stage_seq_slot.h"
+
+void SsSeqClose(s16);
+void SsSepClose(s16);
+s16 SsSeqOpen(s32, s16);
+void SsSeqPlay(s16, s32, s32);
+extern s32 D_80098AD4[];
+extern u8 D_800AD140[];
+
+/* Opens and plays the sequence for a music request unless a stronger one holds its slot. */
+void func_8001AA8C(u8 *source) {
+    SND_VOICE *entry = &((SND_VOICE *)D_8008241C)[*(s16 *)(source + 2)];
+    s32 vab = func_8001A1FC(entry->x0 & 0x3F);
+    s32 seq;
+    StageSeqSlot *slot;
+    u8 layer;
+
+    if (vab == -1) {
+        return;
+    }
+    seq = func_8001A238(entry->x1 & 0x7F);
+    if (seq == -1) {
+        return;
+    }
+    slot = &((StageSeqSlot *)D_80098AF8)[entry->x2 >> 4];
+    if (*(s32 *)(source + 4) == 0 && slot->keep != 0 && slot->code == *(s16 *)(source + 2)) {
+        return;
+    }
+    if ((entry->x2 & 0xF) < slot->priority) {
+        return;
+    }
+    if (slot->handle != -1 && slot->kind != -1) {
+        if (slot->kind == 0) {
+            func_80070114(slot->handle);
+            SsSeqClose(slot->handle);
+        } else {
+            func_8007013C(slot->handle, slot->sepIndex);
+            SsSepClose(slot->handle);
+        }
+    }
+    slot->handle = SsSeqOpen(D_80098AD4[seq * 2], *(s16 *)(Game_work + 0x1B8 + vab * 8));
+    layer = entry->x2;
+    slot->kind = 0;
+    slot->priority = layer & 0xF;
+    if (slot->handle != -1) {
+        u8 *state = D_800AD140;
+
+        if (entry->x1 != 0) {
+            SsSeqPlay(slot->handle, 1, 0);
+        } else {
+            SsSeqPlay(slot->handle, 1, 1);
+        }
+        *(s16 *)(state + 0x12) = 0x7F;
+        slot->code = *(u16 *)(source + 2);
+    }
+}
+
+s16 SsSepOpen(s32, s16, s32);
+void SsSepPlay(s16, s32, s32, s32);
+extern u8 D_80098AD1[];
+extern s16 D_800AD152;
+
+/* Opens and plays one SEP track for a request unless a stronger one holds its slot. */
+void func_8001AC58(u8 *source) {
+    SND_VOICE *entry = &((SND_VOICE *)D_8008241C)[*(s16 *)(source + 2)];
+    u8 *state = D_800AD140;
+    s32 vab = func_8001A1FC(entry->x0 & 0x3F);
+    s32 seq;
+    StageSeqSlot *slot;
+
+    if (vab == -1) {
+        return;
+    }
+    seq = func_8001A238(entry->x1 & 0x7F);
+    if (seq == -1) {
+        return;
+    }
+    slot = &((StageSeqSlot *)D_80098AF8)[entry->x2 >> 4];
+    if (*(s32 *)(source + 4) == 0 && slot->keep != 0 && slot->code == *(s16 *)(source + 2)) {
+        D_800AD152 = 0x7F;
+        return;
+    }
+    if ((entry->x2 & 0xF) < slot->priority) {
+        return;
+    }
+    if (slot->handle != -1 && slot->kind != -1) {
+        if (slot->kind == 0) {
+            func_80070114(slot->handle);
+            SsSeqClose(slot->handle);
+        } else {
+            func_8007013C(slot->handle, slot->sepIndex);
+            SsSepClose(slot->handle);
+        }
+    }
+    slot->handle = SsSepOpen(D_80098AD4[seq * 2], *(s16 *)(Game_work + 0x1B8 + vab * 8), D_80098AD1[seq * 8]);
+    {
+        u8 layer = entry->x2;
+
+        slot->kind = 1;
+        slot->priority = layer & 0xF;
+    }
+    if (slot->handle != -1) {
+        slot->sepIndex = entry->x3 & 0x1F;
+        if (entry->x1 & 0x80) {
+            SsSepPlay(slot->handle, slot->sepIndex, 1, 0);
+        } else {
+            SsSepPlay(slot->handle, slot->sepIndex, 1, 1);
+        }
+        *(s16 *)(state + 0x12) = 0x7F;
+        slot->code = *(u16 *)(source + 2);
+    }
+}
 
 s32 func_8001AE6C(s32 arg0, s16 *arg1) {
     s32 ret = 0;

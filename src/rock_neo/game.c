@@ -32,7 +32,45 @@ void func_800155A4(void) {
 }
 
 // https://decomp.me/scratch/OFeoF
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015634);
+extern u8 D_800C356C;
+
+/* Resets the game work and the subsystems for a new scene. */
+void func_80015634(GAME_WORK* gw) {
+    s32 flag;
+    s32 i;
+
+    flag = gw->x82 & 1;
+    gw->x4 = 0;
+    *(s32*)&gw->x8 = 0;
+    gw->x68 = -1;
+    gw->x6A = -1;
+    gw->x6C = -1;
+    gw->x81 = 0;
+    gw->x83 = 0;
+    D_800C356C = 0;
+    func_8002E7A8(1);
+    if (flag == 0) {
+        func_800664BC();
+    } else {
+        func_80065AA8();
+    }
+    func_8003BE40(flag);
+    func_8001D8C0(flag);
+    func_8003B278(flag);
+    func_8005DBB4(flag);
+    func_80067E6C(flag);
+    func_80063BA8();
+    func_80019FB4();
+    gw->routine_0 = 1;
+    gw->x1 = 0;
+    for (i = 15; i >= 0; i--) {
+        ((s32*)((u8*)gw + 0x174))[i] = 0;
+    }
+    func_8006471C();
+    Sce_flag_on(0x1FE);
+    Sce_flag_on(0x38A);
+    Sce_flag_on(0x3C7);
+}
 
 #ifndef ACCEPT_REORDERING_BULLSHIT
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015734);
@@ -100,7 +138,30 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_800158F0);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015DB4);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015EE8);
+#include "stage_spawn_point.h"
+
+/* Places the player at a spawn point and, in state 3, saves the position. */
+unknown_t func_80015EE8(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) {
+    SpawnPoint* sp = (SpawnPoint*)arg1;
+    u8* p = (u8*)pl;
+
+    *(s16*)(p + 0x14) = *(s16*)(p + 0x2C) = sp->x;
+    *(s16*)(p + 0x16) = *(s16*)(p + 0x2E) = sp->y;
+    *(s16*)(p + 0x18) = *(s16*)(p + 0x30) = sp->z;
+    *(s32*)(p + 0x1C) = *(s32*)(p + 0x34) = sp->x << 16;
+    *(s32*)(p + 0x20) = *(s32*)(p + 0x38) = sp->y << 16;
+    *(s32*)(p + 0x24) = *(s32*)(p + 0x3C) = sp->z << 16;
+    pl->x56 = *(u16*)(p + 0x5E) = sp->angle;
+    if (reset != 0) {
+        pl->x75 = 0;
+        pl->x74 = 0;
+    }
+    if (p[8] == 3) {
+        *(ShortVec4*)(p + 0x438) = *(ShortVec4*)(p + 0x14);
+        *(LongVec4*)(p + 0x428) = *(LongVec4*)(p + 0x1C);
+        *(ShortVec4*)(p + 0x440) = *(ShortVec4*)(p + 0x54);
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015FE8);
 
@@ -192,7 +253,6 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80016798);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_800169AC);
 
-
 // clang-format on
 void func_80016BC0(void) {
     if (++Game_work.time > 10799999u)
@@ -243,9 +303,6 @@ s32 func_80016D64(void) {
         func_80012E98(1);
     return func_8001B314();
 }
-
-
-
 
 void func_80016DAC(void) {
     POLY_FT4* v0;

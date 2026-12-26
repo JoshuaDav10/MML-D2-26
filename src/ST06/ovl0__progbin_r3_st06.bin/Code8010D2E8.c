@@ -50,7 +50,19 @@ s32 func_8010D8A4(UpdateActor *update) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010D9D4);
+extern void (*D_801251B8[])(UpdateActor *);
+void func_8010D9D4(UpdateActor *arg0) {
+    arg0->x15E = 0x4210;
+    if (arg0->flags & 2) {
+        func_8002C8CC(arg0, 0x30, 0x200, 0);
+    }
+    D_801251B8[arg0->pad3[0]](arg0);
+    if (arg0->step != 0) {
+        func_80051B68(arg0, 3, -1, 0);
+    } else {
+        func_80051B68(arg0, 1, -1, 0);
+    }
+}
 
 void func_8010DA68(u8 *work) {
     D_80125198[work[0x8]](work);

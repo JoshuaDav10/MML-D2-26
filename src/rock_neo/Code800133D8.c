@@ -12,7 +12,6 @@ extern u8 D_800979EC[];
 
 void func_800175D8(void);
 
-
 void func_80016FD4(void);
 
 void func_80038370(void*, void*);
@@ -117,7 +116,49 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_8001389C);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013CA0);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013E0C);
+extern u8 Moji_flag[];
+extern u16 D_800C0C2A;
+extern s32 D_8008CB64;
+s32 MojiTaskExec();
+s32 MojiTaskKill();
+void Sound_call(s32, s32, s32);
+void Sub_screen_back_ground_set(void);
+void func_800137D4(void);
+void func_80013FB8(void);
+void func_8001456C(s32);
+
+/* Runs the message screen: draws it, shows the text and waits for a button. */
+void func_80013E0C(s8 *work) {
+    switch (work[1]) {
+    case 0:
+        if (D_80098A72 != 0) {
+            func_80013FB8();
+            func_8001456C(work[0xC]);
+            break;
+        }
+        func_80017C30(1);
+        work[1]++;
+    case 1:
+        MojiTaskKill();
+        MojiTaskExec(0, D_8008CB64, -1);
+        *(s16 *)(work + 4) = 0x384;
+        work[1]++;
+        func_800137D4();
+        break;
+    case 2:
+        if ((*(u32 *)Moji_flag & 0x40000000) || (D_800C0C2A & 8)) {
+            if (D_800C0C2A & 8) {
+                Sound_call(0x83, 1, 0);
+            }
+            func_80017C30(9);
+            work[0] = 4;
+            work[1] = 0;
+        }
+        func_800137D4();
+        break;
+    }
+    Sub_screen_back_ground_set();
+}
 
 void func_80013F60(GAME_WORK* arg0) {
     if (D_80098A72 == 0) {
@@ -132,8 +173,216 @@ void func_80013F8C(GAME_WORK* arg0) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80013FB8);
+extern u8 D_800A4F50[];
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_80014394);
+/* Draws the title-screen backdrop: a banner, two half-screen pictures and shaded bands. */
+void func_80013FB8(void) {
+    POLY_FT4 *p;
+    POLY_G4 *q;
+    DR_MODE *mode;
+
+    p = *(POLY_FT4 **)0x1F800070;
+    ((u8 *)p)[3] = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(1, 0, 0x140, 0x100);
+    p->clut = GetClut(0, 0x1F0);
+    p->x0 = 0x20;
+    p->y0 = 8;
+    p->x1 = 0x11F;
+    p->y1 = 8;
+    p->x2 = 0x20;
+    p->y2 = 0xA8;
+    p->x3 = 0x11F;
+    p->y3 = 0xA8;
+    p->u0 = 0;
+    p->v0 = 0;
+    p->u1 = 0xFF;
+    p->v1 = 0;
+    p->u2 = 0;
+    p->v2 = 0xA0;
+    p->u3 = 0xFF;
+    p->v3 = 0xA0;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= ~2;
+    AddPrim(&D_800A4F50[*(u8 *)0x1F800000 * 0x4000], p);
+    p++;
+
+    ((u8 *)p)[3] = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(1, 2, 0x240, 0x100);
+    p->clut = GetClut(0, 0x1F2);
+    p->x0 = 0;
+    p->y0 = 0;
+    p->x1 = 0xA0;
+    p->y1 = 0;
+    p->x2 = 0;
+    p->y2 = 0xA0;
+    p->x3 = 0xA0;
+    p->y3 = 0xA0;
+    p->u0 = 0;
+    p->v0 = 0;
+    p->u1 = 0xA0;
+    p->v1 = 0;
+    p->u2 = 0;
+    p->v2 = 0xA0;
+    p->u3 = 0xA0;
+    p->v3 = 0xA0;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= ~2;
+    AddPrim((u8 *)D_80098934 + 0x8C, p);
+    p++;
+
+    ((u8 *)p)[3] = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(1, 2, 0x240, 0x100);
+    p->clut = GetClut(0, 0x1F2);
+    p->x0 = 0xA0;
+    p->y0 = 0;
+    p->x1 = 0x140;
+    p->y1 = 0;
+    p->x2 = 0xA0;
+    p->y2 = 0xA0;
+    p->x3 = 0x140;
+    p->y3 = 0xA0;
+    p->u0 = 0xA0;
+    p->v0 = 0;
+    p->u1 = 0;
+    p->v1 = 0;
+    p->u2 = 0xA0;
+    p->v2 = 0xA0;
+    p->u3 = 0;
+    p->v3 = 0xA0;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= ~2;
+    AddPrim((u8 *)D_80098934 + 0x8C, p);
+    p++;
+
+    q = (POLY_G4 *)p;
+    ((u8 *)q)[3] = 8;
+    q->code = 0x38;
+    q->x0 = 0;
+    q->y0 = 0x90;
+    q->x1 = 0x140;
+    q->y1 = 0x90;
+    q->x2 = 0;
+    q->y2 = 0xA0;
+    q->x3 = 0x140;
+    q->y3 = 0xA0;
+    q->r0 = 0;
+    q->g0 = 0;
+    q->b0 = 0;
+    q->r1 = 0;
+    q->g1 = 0;
+    q->b1 = 0;
+    q->r2 = 0xFF;
+    q->g2 = 0xFF;
+    q->b2 = 0xFF;
+    q->r3 = 0xFF;
+    q->g3 = 0xFF;
+    q->b3 = 0xFF;
+    q->code |= 2;
+    AddPrim((u8 *)D_80098934 + 0x88, q);
+    p++;
+
+    mode = (DR_MODE *)p;
+    SetDrawMode(mode, 0, 0, GetTPage(1, 2, 0, 0), 0);
+    AddPrim((u8 *)D_80098934 + 0x88, mode);
+    p++;
+
+    q = (POLY_G4 *)p;
+    ((u8 *)q)[3] = 8;
+    q->code = 0x38;
+    q->x0 = 0;
+    q->y0 = 0xA2;
+    q->x1 = 0x140;
+    q->y1 = 0xA2;
+    q->x2 = 0;
+    q->y2 = 0xF0;
+    q->x3 = 0x140;
+    q->y3 = 0xF0;
+    q->r0 = 0;
+    q->g0 = 0;
+    q->b0 = 0;
+    q->r1 = 0;
+    q->g1 = 0;
+    q->b1 = 0;
+    q->r2 = 0xC0;
+    q->g2 = 0xFF;
+    q->b2 = 0xE0;
+    q->r3 = 0xC0;
+    q->g3 = 0xFF;
+    q->b3 = 0xE0;
+    q->code &= ~2;
+    AddPrim((u8 *)D_80098934 + 0x8C, q);
+    p++;
+
+    *(POLY_FT4 **)0x1F800070 = p;
+    func_800137D4();
+}
+
+/* Adds the two button prompt sprites to the ordering table. */
+void func_80014394(void) {
+    POLY_FT4 *p = *(POLY_FT4 **)0x1F800070;
+
+    *((u8 *)p + 3) = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(0, 0, 0x140, 0x100);
+    p->clut = GetClut(0, 0x1F1);
+    p->x0 = 0x38;
+    p->y0 = 0xB0;
+    p->x1 = 0x108;
+    p->y1 = 0xB0;
+    p->x2 = 0x38;
+    p->y2 = 0xC0;
+    p->x3 = 0x108;
+    p->y3 = 0xC0;
+    p->u0 = 0;
+    p->v0 = 0xA0;
+    p->u1 = 0xD0;
+    p->v1 = 0xA0;
+    p->u2 = 0;
+    p->v2 = 0xB0;
+    p->u3 = 0xD0;
+    p->v3 = 0xB0;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= 0xFD;
+    AddPrim(&D_80098934->x70[2], p);
+    p++;
+    *((u8 *)p + 3) = 9;
+    p->code = 0x2C;
+    p->tpage = GetTPage(0, 0, 0x140, 0x100);
+    p->clut = GetClut(0, 0x1F1);
+    p->x0 = 0x20;
+    p->y0 = 0xD0;
+    p->x1 = 0x120;
+    p->y1 = 0xD0;
+    p->x2 = 0x20;
+    p->y2 = 0xE8;
+    p->x3 = 0x120;
+    p->y3 = 0xE8;
+    p->u0 = 0;
+    p->v0 = 0xB0;
+    p->u1 = 0xFF;
+    p->v1 = 0xB0;
+    p->u2 = 0;
+    p->v2 = 0xC8;
+    p->u3 = 0xFF;
+    p->v3 = 0xC8;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
+    p->code &= 0xFD;
+    AddPrim(&D_80098934->x70[2], p);
+    p++;
+    *(POLY_FT4 **)0x1F800070 = p;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800133D8", func_8001456C);

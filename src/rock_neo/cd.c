@@ -91,7 +91,42 @@ void func_8001B3E4(void) {
 
 void func_8001B4C4(void) {}
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001B4CC);
+void func_8001CC7C(s32 track, s32 arg);
+void func_8001D324(u8 com);
+extern u8 D_8009896C;
+
+/* Steps a CD stream restart: pause, wait, start again, then time out. */
+void func_8001B4CC(void) {
+    switch ((u32)D_800989C4) {
+    case 0:
+        if (D_80098964 == 0) {
+            func_8001CB7C();
+        }
+        D_800989C4++;
+    case 1:
+        if (D_80098964 == 0) {
+            break;
+        }
+        func_8001D324(0xA0);
+        D_800989C4++;
+    case 2:
+        if (D_80098828 != 0) {
+            D_80098828--;
+            break;
+        }
+        func_8001CC7C(*(s32 *)&D_80098A84->p[4], D_80098A84->x8);
+        D_800988D0 = 0;
+        D_80098828 = 0;
+        D_800989C4++;
+    case 3:
+        if (++D_80098828 == 0x96) {
+            D_8009896C |= 2;
+        } else if (D_800988C0 == 0) {
+            func_8001CAAC();
+        }
+        break;
+    }
+}
 
 void func_8001B63C(void) {}
 
@@ -175,7 +210,70 @@ void func_8001B858(void) {
     D_80087670[D_80098A84->x8]();
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001B89C);
+extern s32 D_800989B0;
+extern u8 D_80098AB8;
+extern s16 D_800AD14E;
+
+/* Steps the start of an XA voice stream: set filter, position and volume. */
+void func_8001B89C(void) {
+    u8 loc[8];
+    u8 filter[8];
+
+    switch ((u32)D_800989C4) {
+    case 0:
+        if (D_80098964 == 0) {
+            func_8001CB7C();
+        }
+        D_800988D0 = 2;
+        D_800989C4++;
+    case 1:
+        if (D_80098964 == 0) {
+            break;
+        }
+        D_800AD14E = 0x7F;
+        func_8001D324(0xC8);
+        D_800989C4++;
+    case 2:
+        if (D_80098828 != 0) {
+            D_80098828--;
+            break;
+        }
+        D_800988C0 = 0;
+        D_8009896C = 0;
+        D_80098964 = *(volatile u8 *)&D_800988C0;
+        if (D_80098B42 != 2) {
+            s32 pos;
+
+            filter[0] = 1;
+            filter[1] = *((u8 *)D_80098A84 + 0xB) & 0x1F;
+            pos = D_80082CD0[*(s32 *)&D_80098A84->p[4]][0] + (D_80098A84->x8 & 0xFFFFFF);
+            D_800989B0 = D_80082CD0[*(volatile s32 *)&D_80098A84->p[4]][0] + (*(s32 *)((u8 *)D_80098A84 + 0xC) & 0xFFFFFF);
+            CdIntToPos(pos, loc);
+            func_8001D2BC(0xD, filter, &D_80098A98_b);
+            func_8001D2BC(2, loc, &D_80098A98_b);
+            func_8001D2BC(0x1B, 0, &D_80098A98_b);
+            D_80098828 = 0;
+            D_80098AB8 = D_80098A98[0];
+        }
+        D_800989C4++;
+    case 3:
+        if (!(D_80098AB8 & 0x20)) {
+            if ((u32)++D_80098828 >= 0x96) {
+                D_8009896C |= 0x10;
+            }
+        } else {
+            s16 i;
+
+            for (i = 0; i < 0x7F; i++) {
+                func_8001D394(i);
+            }
+            D_80098B42 = 0;
+            D_800AD142[0] &= 0x7FFF;
+            func_8001CAAC();
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001BB4C);
 
@@ -184,7 +282,38 @@ void func_8001C7F0(void) {
     CdSyncCallback(0);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001C824);
+void func_8001D254(u8, u8 *, u8 *);
+
+/* Steps a CD seek to the stream position, with a timeout. */
+void func_8001C824(void) {
+    u8 pos[8];
+
+    switch ((u32)D_800989C4) {
+    case 0:
+        if (D_80098964 == 0) {
+            func_8001CB7C();
+        }
+        D_800989C4++;
+    case 1:
+        if (D_80098964 == 0) {
+            break;
+        }
+        D_800988D0 = 0;
+        CdSyncCallback((s32)func_8001C7F0);
+        CdIntToPos(D_80098A84->x8, pos);
+        func_8001D254(0x16, pos, D_80098A98);
+        D_80098828 = 0;
+        D_800989C4++;
+    case 2:
+        if (++D_80098828 == 0x96) {
+            D_8009896C |= 2;
+        }
+        break;
+    case 3:
+        func_8001CAAC();
+        break;
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001C95C);
 
@@ -287,7 +416,67 @@ void func_8001CC7C(s32 arg0, s32 arg1) {
     func_8001D2BC(6, 0, &D_80098A98_b);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001CD60);
+extern u8 D_800B5DB0[];
+void CdGetSector(void *, s32);
+s32 CdPosToInt(void *);
+
+/* CD ready callback: copies each streamed sector to its destination. */
+void func_8001CD60(status)
+u8 status;
+{
+    s32 flags;
+
+    D_80098828 = 0;
+    if (status == 1) {
+        s32 pos;
+
+        CdGetSector(D_800B5DB0, 3);
+        pos = CdPosToInt(D_800B5DB0);
+        if (pos != D_80098A7C) {
+            flags = D_8009896C | 0x40;
+            goto fail;
+        }
+        D_80098A7C = pos + 1;
+        if (D_8009881C >= 0x800) {
+            CdGetSector((u8 *)D_800987A4, 0x200);
+            if (D_800989C8 == 0) {
+                if (D_80082CD0[*(s32 *)&D_80098A84->p[4]][2] != *(s32 *)D_800987A4) {
+                    flags = D_8009896C | 0x20;
+            goto fail;
+                }
+                D_800989C8 = status;
+            }
+            D_8009881C -= 0x800;
+            if (D_8009881C == 0) {
+                CdReadyCallback(0);
+                CdSyncCallback((s32)func_8001CC08);
+                func_8001D254(9, 0, D_80098A98);
+            } else {
+                D_800987A4 += 0x800;
+            }
+        } else {
+            u8 *src;
+            s32 count;
+
+            CdGetSector(D_800B5DB0, 0x200);
+            src = D_800B5DB0;
+            for (count = D_8009881C; count != 0; count--) {
+                *(u8 *)D_800987A4 = *src++;
+                D_800987A4++;
+            }
+            CdSyncCallback((s32)func_8001CC08);
+            func_8001D254(9, 0, D_80098A98);
+            goto stop;
+        }
+    } else {
+        flags = D_8009896C | 4;
+    fail:
+        D_8009896C = flags;
+        D_800988C0 = 0x80;
+    stop:
+        CdReadyCallback(0);
+    }
+}
 
 extern void func_8001D078();
 extern u8 D_80098B41, D_80098B42, D_80098814;
@@ -312,7 +501,54 @@ void func_8001CF98(s32 arg) {
     func_8001D2BC(6, &D_80098814, D_80098A98);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/cd", func_8001D078);
+extern u8 D_80098B38[];
+
+/* CD ready callback: queues streamed sectors into a ten-slot ring. */
+void func_8001D078(status)
+u8 status;
+{
+    s32 flags;
+
+    D_80098828 = 0;
+    if (status == 1) {
+        if (D_80098B38[D_80098998] == 0) {
+            s32 pos;
+
+            CdGetSector(&D_800B5DB0[D_80098998 << 11], 3);
+            pos = CdPosToInt(&D_800B5DB0[D_80098998 << 11]);
+            if (pos != D_80098A7C) {
+                flags = D_8009896C | 0x40;
+                goto fail;
+            }
+            D_80098A7C = pos + 1;
+            CdGetSector(&D_800B5DB0[D_80098998 << 11], 0x200);
+            D_80098B38[D_80098998] = 1;
+            D_80098998++;
+            if (D_80098998 == 10) {
+                D_80098998 = 0;
+            }
+            D_8009881C -= 0x800;
+            if (D_8009881C <= 0) {
+                CdReadyCallback(0);
+                func_8001D254(9, 0, D_80098A98);
+                CdSyncCallback((s32)func_8001CC08);
+            }
+        } else {
+            D_800988C0 = 0x80;
+            D_8009896C |= 1;
+            goto stop;
+        }
+    } else {
+        flags = D_8009896C | 4;
+    fail:
+        D_8009896C = flags;
+        D_800988C0 = 0x80;
+    stop:
+        CdReadyCallback(0);
+        CdSyncCallback((s32)func_8001CC08);
+        func_8001D254(9, 0, D_80098A98);
+    }
+}
 
 s32 CdSync(s32, u8 *);
 s32 CdControl(u8, u8 *, u8 *);
@@ -327,7 +563,6 @@ void func_8001D2BC(u8 com, u8 *param, u8 *result) {
     while (CdSync(1, result) == 0) {}
     while (CdControlB(com, param, result) == 0) {}
 }
-
 
 void func_8001D324(u8 com) {
     u8 old = D_800988EC;

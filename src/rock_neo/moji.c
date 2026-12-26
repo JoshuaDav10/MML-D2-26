@@ -229,7 +229,38 @@ s32 func_80054424(u8 *p) {
     return p[0] + (p[1] << 8) + (p[2] << 16) + (p[3] << 24);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80054450);
+extern s32 (*D_8008AAC0[])();
+
+/* Script command: waits the given number of frames, then moves on. */
+s32 func_80054450(MOJI_TASK* m) {
+    s16 wait;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->x4 = func_80054410(m->script2 + 1);
+    }
+    m->flags |= 0x10000000;
+    wait = m->x4;
+    if (wait <= 0) {
+        m->flags |= 0x20000;
+        if (m->flags & 0x4000000) {
+            m->flags |= 0x100000;
+            D_8008AAC0[m->x7C](m);
+        } else {
+            m->flags &= ~0x20000;
+            m->flags &= ~0x81000000;
+            m->script2 += 3;
+            if (m->flags & 0x40000) {
+                func_8001D494(0, 1, 0);
+            }
+            m->flags &= ~0x40000;
+            m->xC2 = 0xFF;
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    return 0;
+}
 
 s32 func_8005457C(MOJI_TASK *m) {
     m->x3B += 1;
@@ -474,7 +505,33 @@ s32 func_80055438(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800554E4);
+/* Script command: scrolls the text up over several frames. */
+s32 func_800554E4(MOJI_TASK* m) {
+    s32 height;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->x4 = func_80054410(m->script2 + 1);
+        m->x3B++;
+    }
+    m->flags |= 0x10000000;
+    height = (s8)m->x3B * 12;
+    if ((s16)--m->x4 < 0) {
+        if ((s16)m->x4 * (s8)m->x3A < -height) {
+            m->x71 = 0;
+            m->x72 = 0;
+            m->x73 = 0;
+            m->x3B = 0;
+            m->x38 += height;
+            m->flags &= ~0x1000000;
+            m->x48 = m->script2 = m->script2 + 3;
+            m->x3C = m->x3E;
+        } else {
+            m->x38 -= (s8)m->x3A;
+        }
+    }
+    return 0;
+}
 
 void func_800555F4(MOJI_TASK *m) {
     m->x10 += func_80054410(m->script + 1);
@@ -493,7 +550,38 @@ s32 func_80055660(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80055688);
+void func_8001FE38(s32, void*, ...);
+extern u8 D_80097F60[];
+extern u8 D_800987D4;
+
+/* Script command: waits for a button, blinking the continue mark. */
+s32 func_80055688(MOJI_TASK* m) {
+    s16 wait;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->x4 = 10;
+    }
+    m->flags |= 0x10000000;
+    wait = m->x4;
+    if (wait <= 0) {
+        if (!(m->flags & 0x40000) && !(m->xB8 & 0xF000)) {
+            if (((u32)D_80098960 & 0xF) < 8) {
+                D_800987D4 = 0;
+                func_8001FE38(((s16)m->x8 + m->x7E * 12 - 4) |
+                                  (((s16)m->xA + m->x7F * 12 - 4) << 9),
+                              D_80097F60);
+            }
+        } else {
+            *(u32*)Moji_flag |= 0x80000;
+            m->flags &= ~0x1000000;
+            m->script2 += 1;
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    return 0;
+}
 
 s32 func_800557B8(MOJI_TASK *m) {
     s16 cnt;
@@ -514,7 +602,50 @@ s32 func_800557B8(MOJI_TASK *m) {
     return 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80055868);
+#include "stage_moji_pos.h"
+
+extern u8 D_800987B0[];
+extern MojiShortVec* D_800987B8;
+extern s32 D_800A396C;
+extern u8 Scene_work[];
+s32 func_80031198(MojiShortVec*, u8*);
+void func_80039FAC(MojiLongVec*, s32, s32, s32);
+void func_80039FFC(MojiLongVec*, s32, s32, s32);
+s32 func_8003A13C(void);
+
+/* Script command: opens an effect at a camera position and waits until it closes. */
+s32 func_80055868(MOJI_TASK* m) {
+    MojiLongVec pos;
+    MojiShortVec sv;
+    u8* state = D_800987B0;
+    u8* pl = (u8*)&Player_work;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        sv = *D_800987B8;
+        pos.x = D_800987B8->x;
+        pos.y = D_800987B8->y + (s16)func_80054410(m->script2 + 9);
+        pos.z = D_800987B8->z;
+        if (Scene_work[0] == 0) {
+            func_80039FAC(&pos, (u16)func_80054410(m->script2 + 3),
+                          func_80031198(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
+                          D_800A396C + (u16)func_80054410(m->script2 + 7));
+        } else {
+            func_80039FFC(&pos, (u16)func_80054410(m->script2 + 3),
+                          func_80031198(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
+                          D_800A396C + (u16)func_80054410(m->script2 + 7));
+        }
+        m->flags |= 0x10000;
+        state[1] = func_80054410(m->script2 + 1);
+    }
+    m->flags |= 0x10000000;
+    if (func_8003A13C() == 0) {
+        m->flags &= 0xEEFFFFFF;
+        m->script2 += 0xB;
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_80055A78(MOJI_TASK *m) {
     u8 *s = m->script2;
@@ -642,7 +773,48 @@ s32 func_80056234(MOJI_TASK *m) {
     return 0;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80056280);
+/* Script command: branches to one of four entries depending on two button results. */
+s32 func_80056280(MOJI_TASK* m) {
+    u8 a;
+    u8 b;
+    u8 entry;
+    u8* base;
+
+    a = func_8005DA1C(0);
+    b = func_8005DAEC(0);
+    if (a == 0) {
+        if (b == 0) {
+            entry = m->script2[1];
+            m->x4 = 5;
+        } else {
+            entry = m->script2[2];
+            m->x4 = 5;
+        }
+    } else {
+        if (b == 0) {
+            entry = m->script2[3];
+            m->x4 = 5;
+        } else {
+            entry = m->script2[4];
+            m->x4 = 5;
+        }
+    }
+    if (entry == 0xFF) {
+        m->script2 += 5;
+    } else {
+        base = m->x44;
+        m->xC2 = entry;
+        if (base != 0) {
+            m->script2 = m->x48 = base + ((u16*)base)[entry];
+        } else {
+            m->script2 = m->x48 = D_8008CACC[entry];
+        }
+        m->x3E = 0;
+        m->x3C = 0;
+        m->x72 = 0;
+    }
+    return 1;
+}
 
 extern u8 D_80098850;
 extern u8 D_80098830;
@@ -723,7 +895,29 @@ void func_800566CC(MOJI_TASK *m) {
     m->script += 3;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80056778);
+extern u8 D_800987F8;
+
+/* Script command: patches the stream with a saved byte and picks a remapped glyph set. */
+s32 func_80056778(MOJI_TASK* m) {
+    u8 c;
+    u32 f;
+    u8* s;
+
+    m->script2[5] = D_800987F8;
+    if (D_80098850 == 0) {
+        D_80098830 = D_800BE2F8[D_8009899C + (s8)m->x72];
+    } else {
+        D_80098830 = D_800BE2F8[D_8009899C + (s8)m->x72] + 0x20;
+    }
+    c = m->x72 + 1;
+    f = m->flags | 0x402000;
+    s = m->script2 + 3;
+    m->xBC = 0;
+    m->flags = f;
+    m->x72 = c;
+    m->script2 = s;
+    return 1;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80056820);
 
@@ -790,9 +984,63 @@ s32 func_8005721C(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800572C8);
+void Sub_screen_rb_parts_set(void);
+s32 func_80043294(s32, s32, s32);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80057408);
+/* Script command: buys or refuses the selected shop item and applies its bonus. */
+s32 func_800572C8(MOJI_TASK* m) {
+    if (Sce_flag_test(0x2EE)) {
+        func_80043294(D_8008FD3C[D_80098930] >> 2, 0, 0);
+        Sce_flag_off(D_80098930 | 0x500);
+        Sub_screen_rb_parts_set();
+    } else {
+        func_80043294(-D_8008FD3C[D_80098930], 0, 0);
+        if (D_80098930 == 0x23) {
+            *(u16*)((u8*)&Player_work + 0x6E) = *(u16*)((u8*)&Player_work + 0xB0) += 0x10;
+            func_8005DA78(1);
+        } else if (D_80098930 == 0x24) {
+            Game_work.x7C = 3;
+            Game_work.x7D = 3;
+        } else if (D_80098930 == 0x25) {
+            u8* p = &Game_work.x7D;
+            Game_work.x7C = ++*p;
+        }
+        Sce_flag_on(D_80098930 | 0x500);
+    }
+    m->script2 += 1;
+    return 1;
+}
+
+/* Script command: jumps to a random or fixed script entry. */
+s32 func_80057408(MOJI_TASK* m) {
+    u8 entry;
+    u8* base;
+
+    if (m->script2[0] == 0xD5) {
+        entry = m->script2[rand() % m->script2[1] + 2];
+    } else {
+        entry = m->script2[2];
+    }
+    if (entry == 0xFF) {
+        if (m->script2[0] == 0xD5) {
+            m->script2 += m->script2[1] + 2;
+        } else {
+            m->script2 += 3;
+        }
+    } else {
+        base = m->x44;
+        m->xC2 = entry;
+        if (base != 0) {
+            m->script2 = m->x48 = base + ((u16*)base)[entry];
+        } else {
+            m->script2 = m->x48 = D_8008CACC[entry];
+        }
+        m->x3E = 0;
+        m->x3C = 0;
+        m->x72 = 0;
+    }
+    return 1;
+}
 
 void func_8005753C(MOJI_TASK *m) {
     u8 *p = m->script;
@@ -803,7 +1051,29 @@ void func_8005753C(MOJI_TASK *m) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80057574);
+extern u16 D_8008FD7C[];
+
+/* Script command: prints the price of the selected item. */
+s32 func_80057574(MOJI_TASK* m) {
+    if (Sce_flag_test(0x2EE)) {
+        if (D_80098850 == 0) {
+            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]] >> 2,
+                          m->script + 1);
+        } else {
+            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]] >> 2,
+                          m->script + 1);
+        }
+    } else {
+        if (D_80098850 == 0) {
+            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]],
+                          m->script + 1);
+        } else {
+            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]],
+                          m->script + 1);
+        }
+    }
+    m->script += 1;
+}
 
 extern u8 D_80098830;
 extern u8 *D_8008CBA4[];
@@ -848,7 +1118,34 @@ s32 func_80057744(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800577FC);
+/* Script command: branches on whether a refill is affordable. */
+s32 func_800577FC(MOJI_TASK* m) {
+    u8 entry;
+    u8* base;
+
+    if (func_8004327C(-((Game_work.x7D - Game_work.x7C) * 10)) == 0) {
+        entry = m->script2[1];
+    } else if ((s16)Game_work.x60 >= 0x80 && func_8004327C(-1) == 0) {
+        entry = m->script2[3];
+    } else {
+        entry = m->script2[2];
+    }
+    if (entry == 0xFF) {
+        m->script2 += 4;
+    } else {
+        base = m->x44;
+        m->xC2 = entry;
+        if (base != 0) {
+            m->script2 = m->x48 = base + ((u16*)base)[entry];
+        } else {
+            m->script2 = m->x48 = D_8008CACC[entry];
+        }
+        m->x3E = 0;
+        m->x3C = 0;
+        m->x72 = 0;
+    }
+    return 1;
+}
 
 s32 func_80043294(s32, s32, s32);
 
@@ -987,13 +1284,115 @@ s32 func_80057DF4(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80057E50);
+extern u8 D_80097FF4[];
+extern s32 D_800989E0;
+extern s32 D_800989EC;
+void func_8005BFC0(s32, u8*);
+void func_8005C0E4(s32, u8*);
+
+/* Script command: writes a number or name into the text stream. */
+void func_80057E50(MOJI_TASK* m) {
+    s32 kind = m->script[1];
+
+    if (kind == 0) {
+        func_8005BFC0(D_800989E0, m->script + 3);
+    } else if (kind == 1) {
+        func_8005BFC0(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 3);
+    } else if (kind == 2) {
+        func_8005C0E4(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 8);
+        m->script[3] = 0xC6;
+        m->script[4] = 0xC6;
+        m->script[5] = 0xC6;
+        m->script[6] = 0xC6;
+        m->script[7] = 0xC6;
+    } else if (kind == 3) {
+        func_8005C0E4(D_800989EC, m->script + 8);
+        m->script[3] = 0xC6;
+        m->script[4] = 0xC6;
+        m->script[5] = 0xC6;
+        m->script[6] = 0xC6;
+        m->script[7] = 0xC6;
+    } else if (kind == 4) {
+        m->script[3] = D_80097FF4[0];
+        m->script[4] = D_80097FF4[1];
+        m->script[5] = D_80097FF4[2];
+        m->script[6] = D_80097FF4[3];
+        m->script[7] = D_80097FF4[4];
+        m->script[8] = D_80097FF4[5];
+        m->script[9] = D_80097FF4[6];
+        m->script[10] = D_80097FF4[7];
+    }
+    m->script += 3;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80057FF8);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005851C);
+extern u16 D_8008D8EC[][5][4];
+extern u8 D_8008D029[];
+extern u8 D_80097FDC[];
+extern u8 D_80097FE2;
+extern u8 D_80097FE4[];
+extern u8 D_80097FEC[];
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005861C);
+/* Script command: copies the name of the selected part into the text stream. */
+s32 func_8005851C(MOJI_TASK* m) {
+    u8 slot = m->script2[1];
+    u16* row = D_8008D8EC[D_800989D4][slot];
+    s8* sel;
+    u8* str;
+    s32 i;
+
+    if (D_800989D4 != 0) {
+        sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[D_800989D4][slot];
+    } else {
+        sel = (s8*)((u8*)&Player_work + 0x4F4 + slot);
+    }
+    if (row[0] == 0) {
+        str = D_80097FEC;
+    } else if (row[*sel] == 0) {
+        str = D_80097FE4;
+    } else {
+        D_80097FE2 = D_8008D029[*sel];
+        str = D_80097FDC;
+    }
+    for (i = 0; i < 8; i++) {
+        m->script2[i + 2] = str[i];
+    }
+    m->script2 += 2;
+    return 1;
+}
+
+/* Script command: calls a sub-script chosen by the state of the selected part. */
+s32 func_8005861C(MOJI_TASK* m) {
+    u8 slot;
+    u16* row;
+    s8* sel;
+    u8 entry;
+    u8* base;
+
+    m->stack2[m->xC0++] = m->script2 + 5;
+    slot = m->script2[1];
+    row = D_8008D8EC[D_800989D4][slot];
+    if (D_800989D4 != 0) {
+        sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[D_800989D4][slot];
+    } else {
+        sel = (s8*)((u8*)&Player_work + 0x4F4 + slot);
+    }
+    if (row[0] == 0) {
+        entry = m->script2[2];
+        *(u32*)Moji_flag &= ~0x20000;
+    } else if (row[*sel] == 0) {
+        entry = m->script2[3];
+        *(u32*)Moji_flag &= ~0x20000;
+    } else {
+        entry = m->script2[4];
+        *(u32*)Moji_flag |= 0x20000;
+    }
+    base = m->x44;
+    m->xC2 = entry;
+    m->script2 = base + ((u16*)base)[entry];
+    return 1;
+}
 
 void func_80058740(MOJI_TASK *m) {
     u8 *base;
@@ -1018,7 +1417,36 @@ s32 func_80058788(MOJI_TASK *m) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800587F8);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80058AEC);
+/* Script command: waits for a yes or no button and records the answer. */
+s32 func_80058AEC(MOJI_TASK* m) {
+    s16 wait;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->flags &= ~0x8000;
+        m->x4 = 5;
+    }
+    m->flags &= ~0x400000;
+    if (*(u32*)Moji_flag & 0x8000000) {
+        *(u32*)Moji_flag |= 0x20000;
+    } else {
+        *(u32*)Moji_flag &= ~0x20000;
+    }
+    wait = m->x4;
+    if (wait <= 0) {
+        if (m->xBA & 0x4000) {
+            *(s32*)Moji_flag &= ~0xFF;
+            *(s32*)Moji_flag |= 0x40000000 | m->x71;
+        } else if (m->xBA & 0x1000) {
+            *(u32*)Moji_flag &= ~0xFF;
+            *(u32*)Moji_flag |= 0x20000000 | ((m->x72 - 1) & 0xFF);
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    m->x78 = 0x80;
+    return 0;
+}
 
 s32 func_80058C08(MOJI_TASK *m) {
     m->x3D = m->script2[1];
@@ -1109,7 +1537,51 @@ s32 func_80058EA0(MOJI_TASK *m) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80058F18);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800592FC);
+/* Script command: handles the yes/no answer for the selected list entry. */
+s32 func_800592FC(MOJI_TASK* m) {
+    s16 wait;
+    u8 entry;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->flags &= ~0x8000;
+        m->x4 = 5;
+    }
+    m->flags &= ~0x400000;
+    wait = m->x4;
+    if (wait <= 0) {
+        Game_logo_kill(0);
+        Game_logo_kill(1);
+        if (m->xBA & 0x4000) {
+            *(u32*)Moji_flag &= ~0xFF;
+            entry = D_800BE2F8[D_8009899C + (s8)m->x71];
+            if (entry != 0xFF) {
+                *(u32*)Moji_flag |= 0x40000000 | ((entry + 0x40) & 0xFF);
+            } else {
+                *(u32*)Moji_flag |= 0x400000FF;
+            }
+        } else {
+            if (D_8009899C != 0 && D_8009899C < D_800989D4) {
+                func_80063FC0(0, 0x2001A);
+                func_80063FC0(1, 0x2001B);
+            } else if (D_8009899C != 0) {
+                func_80063FC0(0, 0x2001A);
+            } else if (D_8009899C < D_800989D4) {
+                func_80063FC0(0, 0x2001B);
+            }
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    entry = D_800BE2F8[D_8009899C + (s8)m->x71];
+    if (entry != 0xFF) {
+        Moji_flag3 = (entry + 0x40) & 0xFF;
+    } else {
+        Moji_flag3 = entry;
+    }
+    m->x78 = 0x80;
+    return 0;
+}
 
 s32 func_800594CC(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 1;
@@ -1161,13 +1633,168 @@ void func_80059660(MOJI_TASK *m) {
     m->script = D_8008CBA0[idx];
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80059728);
+/* Script command: confirms or cancels equipping the highlighted part. */
+s32 func_80059728(MOJI_TASK* m) {
+    s16 wait;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_800598C8);
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->flags &= ~0x8000;
+        m->x4 = 5;
+        m->x71 = m->x79[0];
+    }
+    m->x78 = 0x80;
+    m->flags &= ~0x400000;
+    Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].x71];
+    Moji_flag3 = Moji_flag3 |
+                 (Player_work.remap454[D_8009899C + Moji_work[2].x79[0]] << 8) | 0x10000;
+    wait = m->x4;
+    if (wait <= 0) {
+        if (*(u32*)&m->xB8 & 0x10080000) {
+            Sound_call(0x83, 1, 0);
+            m->flags &= ~0x1000000;
+            m->x79[0] = m->x71;
+            MojiTaskExec(m->script2[3], m->x44, m->script2[4]);
+            return 0;
+        }
+        if (m->xBA & 0x4000) {
+            Sound_call(0x82, 1, 0);
+            m->flags &= ~0x1000000;
+            MojiTaskExec(m->script2[1], m->x44, m->script2[2]);
+            *(u32*)Moji_flag |= 0x28000;
+            m->x79[0] = m->x71;
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80059B44);
+extern u8 D_80098B2D;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_80059D20);
+/* Script command: swaps the equipped part with the highlighted one, or scrolls. */
+s32 func_800598C8(MOJI_TASK* m) {
+    s16 wait;
+    u8* slot;
+    u8 part;
+    u8* base;
+    u8 first;
+    u8 second;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->flags &= ~0x8000;
+        m->x4 = 5;
+        m->x71 = m->x79[0];
+    }
+    m->flags &= ~0x400000;
+    Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].x71];
+    Moji_flag3 = Moji_flag3 |
+                 (Player_work.remap454[D_8009899C + (s8)Moji_work[2].x71] << 8);
+    wait = m->x4;
+    if (wait <= 0) {
+        Game_logo_kill(0);
+        Game_logo_kill(1);
+        if (*(u32*)&m->xB8 & 0x10080000) {
+            Sound_call(0x83, 1, 0);
+            base = m->x44;
+            m->x79[0] = m->x71;
+            m->flags &= ~0x1000000;
+            *(u32*)Moji_flag &= 0xFFFD7FFF;
+            second = m->script2[4];
+            first = m->script2[3];
+            m->xC2 = second;
+            MojiTaskExec(m->script2[1], base, m->script2[2]);
+            MojiTaskExec(first, base, second);
+        } else if (m->xBA & 0x4000) {
+            Sound_call(0x82, 1, 0);
+            slot = &Player_work.remap454[(s8)m->x71 + D_8009899C];
+            part = *slot;
+            *slot = Player_work.remap450[D_80098B2D];
+            Player_work.remap450[D_80098B2D] = part;
+            Sub_screen_rb_parts_set();
+            base = m->x44;
+            m->x79[0] = m->x71;
+            m->flags &= ~0x1000000;
+            *(u32*)Moji_flag &= 0xFFFD7FFF;
+            second = m->script2[4];
+            first = m->script2[3];
+            m->xC2 = second;
+            MojiTaskExec(m->script2[1], base, m->script2[2]);
+            MojiTaskExec(first, base, second);
+        } else {
+            if (D_8009899C != 0 && D_8009899C < D_800989D4) {
+                func_80063FC0(0, 0x20018);
+                func_80063FC0(1, 0x20019);
+            } else if (D_8009899C != 0) {
+                func_80063FC0(0, 0x20018);
+            } else if (D_8009899C < D_800989D4) {
+                func_80063FC0(0, 0x20019);
+            }
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    return 0;
+}
+
+/* Script command: builds the list of unfinished projects and jumps to its entry. */
+s32 func_80059B44(MOJI_TASK* m) {
+    s32 n = 0;
+    u8 entry;
+    u8* base;
+
+    if (Sce_flag_test(0x23D) && *(s32*)&Game_work.x20[8] != 500) {
+        D_800BE2F8[n++] = 0;
+    }
+    if (Sce_flag_test(0x23E) && *(s32*)&Game_work.x20[12] != 200) {
+        D_800BE2F8[n++] = 1;
+    }
+    if (Sce_flag_test(0x23F) && *(s32*)&Game_work.x20[16] != 250) {
+        D_800BE2F8[n++] = 2;
+    }
+    if (Sce_flag_test(0x240) && *(s32*)&Game_work.x20[20] != 200) {
+        D_800BE2F8[n++] = 3;
+    }
+    if (Game_work.x62[4] * 150 != *(s32*)&Game_work.x20[24]) {
+        D_800BE2F8[n++] = 5;
+    }
+    if (Game_work.x62[5] * 180 != *(s32*)&Game_work.x20[28]) {
+        D_800BE2F8[n++] = 4;
+    }
+    D_800BE2F8[n] = 6;
+    entry = m->script2[1] + 6;
+    entry -= n;
+    m->xC2 = entry;
+    base = m->x44;
+    m->script2 = m->x48 = base + ((u16*)base)[entry];
+    m->x3E = 0;
+    m->x3C = 0;
+    m->x72 = 0;
+    return 1;
+}
+
+extern s32 D_8008AF00[];
+
+/* Script command: prints what a project still costs and calls its description. */
+s32 func_80059D20(MOJI_TASK* m) {
+    s32 slot = m->script2[1];
+    u32 item = D_800BE2F8[slot];
+    s32 cost = D_8008AF00[item];
+
+    if (item < 4) {
+        func_8005BF10(0, cost - *(s32*)&Game_work.x20[8 + item * 4], m->script2 + 7);
+    } else {
+        func_8005BF10(0, *((u8*)&Game_work + 0x6B - item) * cost -
+                             *(s32*)((u8*)&Game_work + 0x4C - item * 4),
+                      m->script2 + 7);
+    }
+    m->stack2[m->xC0++] = m->script2 + 2;
+    do {
+        m->script2 = D_8008CE5C[D_800BE2F8[slot]];
+    } while (0);
+    return 1;
+}
 
 void func_80059E24(MOJI_TASK *m) {
     s32 i = m->script[1];
@@ -1197,26 +1824,280 @@ s32 func_8005A598(MOJI_TASK *m) {
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005A634);
+/* Script command: moves an equipped part between slots from the list menu. */
+s32 func_8005A634(MOJI_TASK* m) {
+    s16 wait;
+    u8* slot;
+    u8 part;
+    u8* base;
+
+    if (!(m->flags & 0x1000000)) {
+        m->flags |= 0x1000000;
+        m->flags &= ~0x8000;
+        m->x4 = 5;
+        m->x71 = m->x79[0];
+        D_80098851 = 0xFF;
+    }
+    m->flags &= ~0x400000;
+    wait = m->x4;
+    if (wait <= 0) {
+        Game_logo_kill(0);
+        Game_logo_kill(1);
+        if (*(u32*)&m->xB8 & 0x10080000) {
+            Sound_call(0x83, 1, 0);
+            m->x79[0] = m->x71;
+            m->flags &= ~0x1000000;
+            MojiTaskExec(m->script2[1], m->x44, m->script2[2]);
+            D_80098851 = 0xFF;
+        } else if (m->xBA & 0x4000) {
+            Sound_call(0x82, 1, 0);
+            if (D_80098851 != 0xFF) {
+                base = Player_work.remap454;
+                slot = &base[(s8)m->x71 + D_8009899C];
+                part = *slot;
+                *slot = Player_work.remap454[D_80098851];
+                Player_work.remap454[D_80098851] = part;
+                Sub_screen_rb_parts_set();
+                m->x79[0] = m->x71;
+                D_80098851 = 0xFF;
+            } else {
+                D_80098851 = m->x71 + D_8009899C;
+            }
+        } else {
+            if (D_8009899C != 0 && D_8009899C < D_800989D4) {
+                func_80063FC0(0, 0x20018);
+                func_80063FC0(1, 0x20019);
+            } else if (D_8009899C != 0) {
+                func_80063FC0(0, 0x20018);
+            } else if (D_8009899C < D_800989D4) {
+                func_80063FC0(0, 0x20019);
+            }
+        }
+    } else {
+        m->x4 = wait - 1;
+    }
+    return 0;
+}
 
 void func_8005A858(MOJI_TASK *m) {
     m->x10 += 0xC;
     m->script += 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005A874);
+#include "stage_moji_window.h"
+
+/* Script command: opens a text window with a sliding animation. */
+void func_8005A874(MOJI_TASK* m) {
+    MojiWindow* w = (MojiWindow*)m;
+    s32 margin;
+
+    switch (w->state) {
+    case 0:
+        w->speed = 8;
+        w->flags |= 0x14000000;
+        w->saved = w->flags & 0x8000000;
+        w->flags |= 0x8000000;
+        margin = w->script2[2];
+        w->state++;
+        w->y0 = w->rows * 6;
+        w->marginX = margin;
+        w->y1 = w->rows * 6;
+        w->y2 = w->rows * 6;
+        w->y3 = w->rows * 6;
+        w->x0 = -w->marginX;
+        w->marginY = margin;
+        w->x1 = w->marginX + w->cols * 12;
+        w->x2 = -w->marginX;
+        w->x3 = w->marginX + w->cols * 12;
+        break;
+    case 1:
+        w->flags |= 0x10000000;
+        w->y0 -= w->speed;
+        w->y1 -= w->speed;
+        w->y2 += w->speed;
+        w->y3 += w->speed;
+        if (w->y + (s16)w->y0 <= w->y - w->marginY) {
+            *(u32*)Moji_flag |= 0x200000;
+            w->x0 = -w->marginX;
+            w->y0 = -w->marginY;
+            w->x1 = w->marginX + w->cols * 12;
+            w->y1 = -w->marginY;
+            w->x2 = -w->marginX;
+            w->flags |= 0x12000000;
+            w->flags = (w->flags & 0xF7FFFFFF) | w->saved;
+            w->script2 += 3;
+            w->y2 = w->marginY + w->rows * 12;
+            w->x3 = w->marginX + w->cols * 12;
+            w->y3 = w->marginY + w->rows * 12;
+            w->state++;
+        }
+        break;
+    case 2:
+        w->flags |= 0x10000000;
+        w->y0 += w->speed;
+        w->y1 += w->speed;
+        w->y2 -= w->speed;
+        w->y3 -= w->speed;
+        if ((s16)w->y0 > (s16)w->y2) {
+            w->flags &= 0xF9FFFFFF;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005AB78);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005ACA8);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005B454);
+#include "stage_moji_fade.h"
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005B5D8);
+/* Script command: fades a full-screen backdrop in or out. */
+void func_8005B454(MOJI_TASK* m) {
+    MojiFade* w = (MojiFade*)m;
+
+    switch (w->state) {
+    case 0:
+        w->r = 0;
+        w->g = 0;
+        w->b = 0;
+        w->x0 = 0;
+        w->y0 = 0;
+        w->x1 = 320;
+        w->y1 = 0;
+        w->x2 = 0;
+        w->y2 = 240;
+        w->x3 = 320;
+        w->y3 = 240;
+        w->flags |= 0x14000000;
+        w->saved = w->flags & 0x8000000;
+        w->flags |= 0x8000000;
+        w->state++;
+        break;
+    case 1:
+        w->flags |= 0x10000000;
+        w->r += 8;
+        w->g += 8;
+        w->b += 8;
+        if (w->r == 0x80) {
+            w->flags |= 0x12000000;
+            w->flags = (w->flags & 0xF7FFFFFF) | w->saved;
+            w->script2 += 3;
+            w->state++;
+        }
+        break;
+    case 2:
+        w->flags |= 0x10000000;
+        w->r -= 8;
+        w->g -= 8;
+        w->b -= 8;
+        if (w->r == 0) {
+            w->flags &= 0xF9FFFFFF;
+        }
+        break;
+    }
+}
+
+#define setlen(p, _len) (((P_TAG*)(p))->len = (u8)(_len))
+#define setcode(p, _code) (((P_TAG*)(p))->code = (u8)(_code))
+#define setPolyF4(p) setlen(p, 5), setcode(p, 0x28)
+#define setPolyG4(p) setlen(p, 8), setcode(p, 0x38)
+#define setSemiTrans(p, abe) ((abe) ? setcode(p, ((P_TAG*)(p))->code | 0x02) : setcode(p, ((P_TAG*)(p))->code & ~0x02))
+#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
+
+/* Queues the backdrop quad with its two draw-mode packets. */
+void func_8005B5D8(MOJI_TASK* m) {
+    MojiFade* w = (MojiFade*)m;
+    DR_MODE* mode;
+    DR_MODE* mode2;
+    u8* prim;
+
+    prim = *(u8**)0x1F800070;
+    *(u8**)0x1F800070 = prim + sizeof(POLY_F4);
+    w->panel[0] = prim;
+    setPolyF4((POLY_F4*)w->panel[0]);
+    setSemiTrans((POLY_F4*)w->panel[0], 1);
+    ((POLY_F4*)w->panel[0])->r0 = w->r;
+    ((POLY_F4*)w->panel[0])->g0 = w->g;
+    ((POLY_F4*)w->panel[0])->b0 = w->b;
+    mode = *(DR_MODE**)0x1F800070;
+    *(u8**)0x1F800070 = (u8*)mode + sizeof(DR_MODE);
+    SetDrawMode(mode, 0, 0, GetTPage(0, 0, 0x3C0, 0x100), 0);
+    addPrim(&D_80098934->x70[w->layer], mode);
+    ((POLY_F4*)w->panel[0])->x0 = w->x0;
+    ((POLY_F4*)w->panel[0])->y0 = w->y0;
+    ((POLY_F4*)w->panel[0])->x1 = w->x1;
+    ((POLY_F4*)w->panel[0])->y1 = w->y1;
+    ((POLY_F4*)w->panel[0])->x2 = w->x2;
+    ((POLY_F4*)w->panel[0])->y2 = w->y2;
+    ((POLY_F4*)w->panel[0])->x3 = w->x3;
+    ((POLY_F4*)w->panel[0])->y3 = w->y3;
+    addPrim(&D_80098934->x70[w->layer], w->panel[0]);
+    mode2 = *(DR_MODE**)0x1F800070;
+    *(u8**)0x1F800070 = (u8*)mode2 + sizeof(DR_MODE);
+    SetDrawMode(mode2, 0, 0, GetTPage(0, 2, 0x3C0, 0x100), 0);
+    addPrim(&D_80098934->x70[w->layer], mode2);
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005B85C);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005B98C);
+/* Script command: opens a text window with a sliding animation. */
+void func_8005B98C(MOJI_TASK* m) {
+    MojiWindow* w = (MojiWindow*)m;
+    s32 margin;
+
+    switch (w->state) {
+    case 0:
+        w->speed = 8;
+        w->flags |= 0x14000000;
+        w->saved = w->flags & 0x8000000;
+        w->flags |= 0x8000000;
+        margin = w->script2[2];
+        w->state++;
+        w->y0 = w->rows * 6;
+        w->marginX = margin;
+        w->y1 = w->rows * 6;
+        w->y2 = w->rows * 6;
+        w->y3 = w->rows * 6;
+        w->x0 = -w->marginX;
+        w->marginY = margin;
+        w->x1 = w->marginX + w->cols * 12;
+        w->x2 = -w->marginX;
+        w->x3 = w->marginX + w->cols * 12;
+        break;
+    case 1:
+        w->flags |= 0x10000000;
+        w->y0 -= w->speed;
+        w->y1 -= w->speed;
+        w->y2 += w->speed;
+        w->y3 += w->speed;
+        if (w->y + (s16)w->y0 <= w->y - w->marginY) {
+            *(u32*)Moji_flag |= 0x200000;
+            w->x0 = -w->marginX;
+            w->y0 = -w->marginY;
+            w->x1 = w->marginX + w->cols * 12;
+            w->y1 = -w->marginY;
+            w->x2 = -w->marginX;
+            w->flags |= 0x12000000;
+            w->flags = (w->flags & 0xF7FFFFFF) | w->saved;
+            w->script2 += 3;
+            w->y2 = w->marginY + w->rows * 12;
+            w->x3 = w->marginX + w->cols * 12;
+            w->y3 = w->marginY + w->rows * 12;
+            w->state++;
+        }
+        break;
+    case 2:
+        w->flags |= 0x10000000;
+        w->y0 += w->speed;
+        w->y1 += w->speed;
+        w->y2 -= w->speed;
+        w->y3 -= w->speed;
+        if ((s16)w->y0 > (s16)w->y2) {
+            w->flags &= 0xF9FFFFFF;
+        }
+        break;
+    }
+}
 
 void func_8005BC90(MOJI_TASK *m) {
     if (D_80098912[0] == 1) {
@@ -1228,4 +2109,58 @@ void func_8005BC90(MOJI_TASK *m) {
     m->x7C = 7;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/moji", func_8005BCE4);
+#define setlen(p, _len) (((P_TAG*)(p))->len = (u8)(_len))
+#define setcode(p, _code) (((P_TAG*)(p))->code = (u8)(_code))
+#define setPolyF4(p) setlen(p, 5), setcode(p, 0x28)
+#define setPolyG4(p) setlen(p, 8), setcode(p, 0x38)
+#define setSemiTrans(p, abe) ((abe) ? setcode(p, ((P_TAG*)(p))->code | 0x02) : setcode(p, ((P_TAG*)(p))->code & ~0x02))
+#define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
+extern u8 D_80097F6C[][6];
+extern u8 D_80097F79[][4];
+extern u8 D_80097F7A[][4];
+extern u8 D_80097F7B[][4];
+
+/* Builds the two flat panels and four shaded quads of a window. */
+void func_8005BCE4(MOJI_TASK* m, s32 colour) {
+    MojiFade* w = (MojiFade*)m;
+    s32 i;
+    u8* prim0;
+    u8* prim1;
+    u8* prim;
+
+    prim0 = *(u8**)0x1F800070;
+    *(u8**)0x1F800070 = prim0 + sizeof(POLY_F4);
+    w->panel[0] = prim0;
+    prim1 = *(u8**)0x1F800070;
+    *(u8**)0x1F800070 = prim1 + sizeof(POLY_F4);
+    w->panel[1] = prim1;
+    setPolyF4((POLY_F4*)w->panel[0]);
+    setSemiTrans((POLY_F4*)w->panel[0], 1);
+    ((POLY_F4*)w->panel[0])->r0 = D_80097F6C[colour][0];
+    ((POLY_F4*)w->panel[0])->g0 = D_80097F6C[colour][1];
+    ((POLY_F4*)w->panel[0])->b0 = D_80097F6C[colour][2];
+    setPolyF4((POLY_F4*)w->panel[1]);
+    setSemiTrans((POLY_F4*)w->panel[1], 1);
+    ((POLY_F4*)w->panel[1])->r0 = D_80097F6C[colour][3];
+    ((POLY_F4*)w->panel[1])->g0 = D_80097F6C[colour][4];
+    ((POLY_F4*)w->panel[1])->b0 = D_80097F6C[colour][5];
+    for (i = 0; i < 4; i++) {
+        prim = *(u8**)0x1F800070;
+        *(u8**)0x1F800070 = prim + sizeof(POLY_G4);
+        w->shade[i] = prim;
+        setPolyG4((POLY_G4*)w->shade[i]);
+        ((POLY_G4*)w->shade[i])->r0 = D_80097F7B[i][-3];
+        ((POLY_G4*)w->shade[i])->g0 = D_80097F7B[i][-3];
+        ((POLY_G4*)w->shade[i])->b0 = D_80097F7B[i][-3];
+        ((POLY_G4*)w->shade[i])->r1 = D_80097F79[i][0];
+        ((POLY_G4*)w->shade[i])->g1 = D_80097F79[i][0];
+        ((POLY_G4*)w->shade[i])->b1 = D_80097F79[i][0];
+        ((POLY_G4*)w->shade[i])->r2 = D_80097F7A[i][0];
+        ((POLY_G4*)w->shade[i])->g2 = D_80097F7A[i][0];
+        ((POLY_G4*)w->shade[i])->b2 = D_80097F7A[i][0];
+        ((POLY_G4*)w->shade[i])->r3 = D_80097F7B[i][0];
+        ((POLY_G4*)w->shade[i])->g3 = D_80097F7B[i][0];
+        ((POLY_G4*)w->shade[i])->b3 = D_80097F7B[i][0];
+    }
+}
+

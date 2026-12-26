@@ -65,11 +65,165 @@ void func_8003BE40(s32 arg0) {
     func_8003BE6C(&Player_work, arg0);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003BE6C);
+extern s32 D_8009888C;
+extern u8 D_800B5DB0[];
+extern u8 D_80097D90[];
+void func_800425FC(PL_WORK*, s32);
+void func_800177CC(u8*, u8*);
+void func_800176DC(u8*, u8*, s32);
+void func_80037534(PL_WORK*);
+void func_80037594(void);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003C07C);
+/* Initialises the player work, restoring saved values when continuing. */
+void func_8003BE6C(PL_WORK* pl, s32 restore) {
+    u8* save;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003C2D8);
+    D_8009888C = 0x80000000;
+    save = D_800B5DB0;
+    if (*(s8*)&Game_work.x82 & 0x80) {
+        ((u8*)pl)[0] = 0;
+        ((u8*)pl)[6] = 0;
+    } else {
+        ((u8*)pl)[0] = 3;
+        ((u8*)pl)[6] = 3;
+        *(u16*)((u8*)pl + 2) = 0;
+        *(u16*)((u8*)pl + 4) = 0;
+        *(s32*)((u8*)pl + 0xC) = 0;
+        *(s32*)((u8*)pl + 8) = 0;
+    }
+    *(u8**)((u8*)pl + 0x78) = D_80097D90;
+    pl->xBD = 0;
+    pl->x75 = 0;
+    pl->x74 = 0;
+    ((u8*)pl)[0x77] = 0;
+    ((u8*)pl)[0x76] = 0;
+    *(s32*)((u8*)pl + 0x184) = 0;
+    pl->x110 = 0;
+    pl->x111 = 0;
+    pl->x449 = 0;
+    if (pl == &Player_work) {
+        Player_work.x0[2] = 0;
+    } else {
+        pl->x0[2] = 1;
+    }
+    func_800425FC(pl, Game_work.x54[0]);
+    if (restore == 0) {
+        pl->life = *(u16*)((u8*)pl + 0xB0) = 0x50;
+        ((u8*)pl)[0x16A] = 0;
+        pl->x16B = 0;
+        ((u8*)pl)[0x16C] = 0;
+        pl->weapon_right_no = 0;
+        ((u8*)pl)[0x172] = 0;
+        pl->x171 = 0;
+        ((u8*)pl)[0x173] = 1;
+        ((u8*)pl)[0x44C] = 0;
+        ((u8*)pl)[0x44E] = 0;
+        *(s32*)((u8*)pl + 0x450) = 0;
+        func_800177CC((u8*)pl + 0x454, (u8*)pl + 0x458);
+        func_800177CC((u8*)pl + 0x474, (u8*)pl + 0x4B0);
+        func_80037534(pl);
+    } else {
+        pl->life = *(u16*)((u8*)pl + 0xB0) = *(u16*)(save + 0x1CE);
+        ((u8*)pl)[0x16A] = save[0x1D4];
+        pl->x16B = save[0x1D5];
+        ((u8*)pl)[0x16C] = save[0x1D6];
+        pl->weapon_right_no = save[0x1D8];
+        pl->x171 = save[0x1D9];
+        ((u8*)pl)[0x172] = save[0x1DA];
+        ((u8*)pl)[0x173] = save[0x1DB];
+        ((u8*)pl)[0x44C] = save[0x1DC];
+        ((u8*)pl)[0x44E] = save[0x1DE];
+        ((u8*)pl)[0x44F] = save[0x1DF];
+        *(s32*)((u8*)pl + 0x450) = *(s32*)(save + 0x208);
+        func_800176DC(save + 0x20C, (u8*)pl + 0x454, 1);
+        func_800176DC(save + 0x1C80, (u8*)pl + 0x474, 4);
+        func_800176DC(save + 0x22C, (u8*)pl + 0x4F4, 8);
+        func_80037594();
+    }
+}
+
+#include "stage_pad_state.h"
+
+extern PL_WORK Player_work2;
+extern u16 D_800C0C26, D_800C0C2A, D_800C0C2C, D_800C0C2E;
+extern u16 D_800C0F96, D_800C0F9A, D_800C0F9C, D_800C0F9E;
+extern u16 D_800C0FE6, D_800C0FEA, D_800C0FEC, D_800C0FEE;
+void func_8003C418(PL_WORK*);
+
+/* Latches the pad state into each active player and updates them. */
+void func_8003C07C(void) {
+    u8 f;
+
+    if ((s8)Player_work.x0[0] & Player_work.x0[6] & 1) {
+        f = Player_work.xBD;
+        if (!(f & 0x40)) {
+            if (!(f & 0x20)) {
+                Player_work.x11C = D_800C0C26;
+                Player_work.x11E = D_800C0C2A;
+                *(u16*)((u8*)&Player_work + 0x120) = D_800C0C2C;
+                *(u16*)((u8*)&Player_work + 0x122) = D_800C0C2E;
+            } else {
+                Player_work.x11C = D_800C0F96;
+                Player_work.x11E = D_800C0F9A;
+                *(u16*)((u8*)&Player_work + 0x120) = D_800C0F9C;
+                *(u16*)((u8*)&Player_work + 0x122) = D_800C0F9E;
+            if (f & 0x10) {
+                *(PadShortVec*)((u8*)&Player_work + 0x14) = *(PadShortVec*)((u8*)&Player_work + 0x438);
+                *(PadLongVec*)((u8*)&Player_work + 0x1C) = *(PadLongVec*)((u8*)&Player_work + 0x428);
+                *(PadShortVec*)((u8*)&Player_work + 0x54) = *(PadShortVec*)((u8*)&Player_work + 0x440);
+                Player_work.xBD &= 0xEF;
+            }
+            }
+        } else {
+            *(s32*)((u8*)&Player_work + 0x11C) = 0;
+            *(s32*)((u8*)&Player_work + 0x120) = 0;
+            if (f & 0x10) {
+                *(PadShortVec*)((u8*)&Player_work + 0x14) = *(PadShortVec*)((u8*)&Player_work + 0x438);
+                *(PadLongVec*)((u8*)&Player_work + 0x1C) = *(PadLongVec*)((u8*)&Player_work + 0x428);
+                *(PadShortVec*)((u8*)&Player_work + 0x54) = *(PadShortVec*)((u8*)&Player_work + 0x440);
+                Player_work.xBD &= 0xEF;
+            }
+        }
+        func_8003C418(&Player_work);
+    }
+    if ((s8)Player_work2.x0[0] & Player_work2.x0[6] & 1) {
+        if (!(Player_work2.xBD & 0x40)) {
+            Player_work2.x11C = D_800C0FE6;
+            Player_work2.x11E = D_800C0FEA;
+            *(u16*)((u8*)&Player_work2 + 0x120) = D_800C0FEC;
+            *(u16*)((u8*)&Player_work2 + 0x122) = D_800C0FEE;
+        } else {
+            *(s32*)((u8*)&Player_work2 + 0x11C) = 0;
+            *(s32*)((u8*)&Player_work2 + 0x120) = 0;
+        }
+        func_8003C418(&Player_work2);
+    }
+}
+
+void func_8003C4EC(PL_WORK*);
+void func_800341BC(u8*, s32, s32, s32, s32, u8*, s32, s32, s32);
+
+/* Updates both players and submits their shadows. */
+void func_8003C2D8(void) {
+    PL_WORK* pl;
+
+    pl = &Player_work;
+    if ((s8)pl->x0[0] & Player_work.x0[6] & 1) {
+        func_8003C4EC(pl);
+        if ((s8)Player_work.x449 == 0 && Player_work.x110 == 0) {
+            func_800341BC((u8*)pl + 0x3E8, 0x20, 0, 0, Player_work.x0[1], (u8*)pl + 0x188,
+                          0x2000000, 0x800000, 0);
+        }
+    }
+    pl = &Player_work2;
+    if ((s8)pl->x0[0] & Player_work2.x0[6] & 1) {
+        func_8003C4EC(pl);
+        if ((s8)Player_work2.x449 == 0 && Player_work2.x110 == 0) {
+            func_800341BC((u8*)pl + 0x3E8, 0x20, 0, 0x2000, Player_work2.x0[1], (u8*)pl + 0x188,
+                          0x2000000, 0x800000, 0);
+        }
+    }
+}
 
 void func_8003C418(PL_WORK* pl) {
     D_80089F94[((u8*)pl)[0x8]]();
@@ -162,7 +316,42 @@ void func_8003CB20(PL_WORK* pl) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003CBF8);
+/* Player action: starts and runs the side-step move. */
+void func_8003CBF8(PL_WORK* pl) {
+    u8 f;
+
+    if (((u8*)pl)[0xA] == 0) {
+        ((u8*)pl)[0xA] = 1;
+        *(u16*)((u8*)pl + 0x48) = 0;
+        if (((u8*)pl)[0xB] == 0) {
+            *(s16*)((u8*)pl + 0x44) = 0x50;
+        } else {
+            *(s16*)((u8*)pl + 0x44) = -0x50;
+        }
+        f = *(u8*)&pl->x174 |= 4;
+        if ((f & 0xC0) || *(s8*)((u8*)pl + 0x177) != 0) {
+            if (f & 0x40) {
+                func_80041DDC(pl, 0x40, pl->x100, 0);
+            } else {
+                func_80041DDC(pl, 0x60, pl->x100, 0);
+            }
+            return;
+        }
+    }
+    if (!(pl->x174 & 0xC0) && *(s8*)((u8*)pl + 0x177) == 0) {
+        if (((u8*)pl)[0xB] == 0) {
+            func_80041DDC(pl, 0xC, 0, 0);
+            func_80042044(pl, 0x20, 0x20);
+        } else {
+            func_80041DDC(pl, 0xD, 0, 0);
+            func_80042044(pl, 0x40, 0x40);
+        }
+        if (*(s8*)((u8*)pl + 0xA6) & 0x80) {
+            Sound_call(0x90, 0, 0);
+        }
+        func_80041E90(pl, *(s16*)((u8*)pl + 0x44), 0, 0);
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003CD4C);
 
@@ -263,7 +452,54 @@ void func_8003D6DC(PL_WORK *pl) {
     func_80042044(pl, a, b);
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003D7D4);
+/* Player action: turns through a quarter or half spin. */
+void func_8003D7D4(PL_WORK* pl) {
+    u16 pad;
+
+    switch (((u8*)pl)[0xA]) {
+    case 0:
+        switch (*(s8*)((u8*)pl + 0x112)) {
+        case 1:
+            *(s16*)((u8*)pl + 0x10E) = -0x80;
+            *(u16*)((u8*)pl + 0x164) = *(u16*)((u8*)pl + 0x12C);
+            break;
+        case 2:
+            *(s16*)((u8*)pl + 0x10E) = 0x100;
+            *(u16*)((u8*)pl + 0x164) = *(u16*)((u8*)pl + 0x126);
+            break;
+        case 3:
+            *(s16*)((u8*)pl + 0x10E) = 0x80;
+            *(u16*)((u8*)pl + 0x164) = *(u16*)((u8*)pl + 0x12E);
+            break;
+        }
+        ((u8*)pl)[0xA]++;
+    case 1:
+        pad = pl->x11C;
+        if (!(pad & *(s16*)((u8*)pl + 0x164))
+            || (pad & ((*(u16*)((u8*)pl + 0x124) | *(u16*)((u8*)pl + 0x126))
+                       | (*(u16*)((u8*)pl + 0x12C) | *(u16*)((u8*)pl + 0x12E)))
+                & ~*(s16*)((u8*)pl + 0x164))) {
+            *(u16*)((u8*)pl + 0x164) = 0;
+        }
+        *(u16*)((u8*)pl + 0x56) = (*(u16*)((u8*)pl + 0x56) + *(u16*)((u8*)pl + 0x10E)) & 0xFFF;
+        *(u16*)((u8*)pl + 0x116) = (*(u16*)((u8*)pl + 0x116) + *(u16*)((u8*)pl + 0x10E)) & 0xFFF;
+        if (*(u16*)((u8*)pl + 0x116) == 0) {
+            *((u8*)pl + 0x112) = 0;
+            ((u8*)pl)[9] = 0;
+            if (*(s16*)((u8*)pl + 0x164) != 0) {
+                *(u16*)((u8*)pl + 0xA) = 0x100;
+            } else {
+                *(u16*)((u8*)pl + 0xA) = 0;
+            }
+            Pl00_shot_enable_on(pl);
+        }
+        break;
+    }
+    if (!(pl->x174 & 0xC0) && *(s8*)((u8*)pl + 0x177) == 0) {
+        *(u16*)((u8*)pl + 0xB4) = 0;
+        func_80041DDC(pl, 0, 0, 0);
+    }
+}
 
 /* x48/xA4 fall inside PL_WORK pad arrays -> byte-offset form.
    `u16 k = pl->x11C;` up top is what schedules the lhu above the first branch
@@ -307,13 +543,115 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003DA34);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003DC5C);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003E068);
+/* Player action: steers the airborne move from the pad masks. */
+void func_8003E068(PL_WORK* pl, s16 n) {
+    u16 pad;
+    s32 both;
+    s32 neg;
+
+    pad = pl->x11C;
+    both = *(u16*)((u8*)pl + n * 8 + 0x144);
+    neg = *(u16*)((u8*)pl + n * 8 + 0x146);
+    if ((pad & both) && (pad & both) != both) {
+        if (pad & neg) {
+            if ((*(s16*)((u8*)pl + 0x44) += 0x28) > 0x280) {
+                *(s16*)((u8*)pl + 0x44) = 0x280;
+            }
+        } else {
+            if ((*(s16*)((u8*)pl + 0x44) -= 0x28) < -0x280) {
+                *(s16*)((u8*)pl + 0x44) = -0x280;
+            }
+        }
+    }
+    both = *(u16*)((u8*)pl + (n << 3) + 0x148);
+    neg = *(u16*)((u8*)pl + (n << 3) + 0x14A);
+    if (pad & both) {
+        if ((pad & both) != both) {
+            if (pad & neg) {
+                if ((*(s16*)((u8*)pl + 0x48) -= 0x20) < -0x100) {
+                    *(s16*)((u8*)pl + 0x48) = -0x100;
+                }
+            } else {
+                if ((*(s16*)((u8*)pl + 0x48) += 0x20) > 0x100) {
+                    *(s16*)((u8*)pl + 0x48) = 0x100;
+                }
+            }
+        } else {
+            *(s16*)((u8*)pl + 0x48) = 0;
+        }
+    }
+    func_80042044(pl, 4, 0x20);
+    func_80041E90(pl, *(s16*)((u8*)pl + 0x44), *(s16*)((u8*)pl + 0x46), *(s16*)((u8*)pl + 0x48));
+    if (*(s8*)&pl->x74 == 0) {
+        if (((u8*)pl)[9] == 7) {
+            func_80041DDC(pl, 0x13, 0, 1);
+        } else {
+            func_80041DDC(pl, 0x16, 0, 1);
+        }
+        Sound_call(0x93, 0, 0);
+        ((u8*)pl)[9] = 8;
+        ((u8*)pl)[0xA] = 6;
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003E224);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003E4A8);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003E6B0);
+void func_800395E8(void);
+
+/* Player action: the dodge roll. */
+void func_8003E6B0(PL_WORK* pl) {
+    switch (((u8*)pl)[0xA]) {
+    case 0:
+        if (((u8*)pl)[0xB] == 0) {
+            func_80041DDC(pl, 0x20, 0, 1);
+            *(s16*)((u8*)pl + 0x44) = -0x200;
+        } else {
+            func_80041DDC(pl, 0x21, 0, 1);
+            *(s16*)((u8*)pl + 0x44) = 0x200;
+        }
+        *(s16*)((u8*)pl + 0x46) = 0;
+        *(s16*)((u8*)pl + 0x48) = 0;
+        ((u8*)pl)[0x168] = 1;
+        ((u8*)pl)[0x169] = 1;
+        ((u8*)pl)[0x44A] = 0;
+        Pl00_shot_enable_off(pl);
+        func_80041E90(pl, *(s16*)((u8*)pl + 0x44), *(s16*)((u8*)pl + 0x46), *(s16*)((u8*)pl + 0x48));
+        func_8001B2F0(0x16);
+        Sound_call(0x97, 0, 0);
+        func_800395E8();
+        *(u16*)((u8*)pl + 0x108) = 0;
+        ((u8*)pl)[0xA]++;
+        break;
+    case 1:
+        if (*(s8*)((u8*)pl + 0xA6) == 1) {
+            ((u8*)pl)[0xA]++;
+        }
+    case 2:
+        if (((u8*)pl)[0xB] == 0) {
+            *(u16*)((u8*)pl + 0x44) += 0x40;
+        } else {
+            *(u16*)((u8*)pl + 0x44) -= 0x40;
+        }
+        if (*(s16*)((u8*)pl + 0x44) != 0) {
+            func_80041E90(pl, *(s16*)((u8*)pl + 0x44), *(s16*)((u8*)pl + 0x46), *(s16*)((u8*)pl + 0x48));
+        } else {
+            *(u16*)((u8*)pl + 0x44) = 0;
+            ((u8*)pl)[0xA]++;
+        }
+        break;
+    case 3:
+        if (*(s8*)((u8*)pl + 0xA7) == -1) {
+            ((u8*)pl)[9] = 8;
+            ((u8*)pl)[0xA] = 6;
+            ((u8*)pl)[0x71] = 0;
+            ((u8*)pl)[0x168] = 0;
+            ((u8*)pl)[0x169] = 0;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003E860);
 
@@ -376,7 +714,28 @@ one:
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003F288);
+/* Player action: saves the pose, then restores the queued one. */
+void func_8003F288(PL_WORK* pl) {
+    switch (((u8*)pl)[0xA]) {
+    case 0:
+        func_80041DDC(pl, 0x80, 0, 1);
+        ((u8*)pl)[0xA]++;
+        break;
+    case 1:
+        *(PadShortVec*)((u8*)pl + 0x2C) = *(PadShortVec*)((u8*)pl + 0x14);
+        *(PadLongVec*)((u8*)pl + 0x34) = *(PadLongVec*)((u8*)pl + 0x1C);
+        *(PadShortVec*)((u8*)pl + 0x5C) = *(PadShortVec*)((u8*)pl + 0x54);
+        ((u8*)pl)[0xAD] = ((u8*)pl)[0xAC];
+        *(PadShortVec*)((u8*)pl + 0x14) = *(PadShortVec*)((u8*)pl + 0x438);
+        *(PadLongVec*)((u8*)pl + 0x1C) = *(PadLongVec*)((u8*)pl + 0x428);
+        *(PadShortVec*)((u8*)pl + 0x54) = *(PadShortVec*)((u8*)pl + 0x440);
+        break;
+    case 2:
+        ((u8*)pl)[9] = 0xC;
+        ((u8*)pl)[0xA] = 0;
+        break;
+    }
+}
 
 void func_8003F3E8(PL_WORK* pl) {
     switch (*(u8*)&pl->xA) {
@@ -429,7 +788,59 @@ void func_8003F588(PL_WORK* pl) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003F5D8);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003F7F0);
+s32 func_800402C4(PL_WORK*);
+s32 func_8004030C(PL_WORK*, s32);
+s32 func_80040380(PL_WORK*);
+s32 func_800404FC(PL_WORK*, s32);
+void func_80040B68(PL_WORK*, s32);
+s32 func_800411DC(PL_WORK*);
+
+/* Player action: keeps running while the direction is held. */
+void func_8003F7F0(PL_WORK* pl) {
+    u16 pad = pl->x11C;
+
+    if (func_800411DC(pl)) {
+        return;
+    }
+    if (pad & (((*(u16*)((u8*)pl + 0x124) | *(u16*)((u8*)pl + 0x126))
+                | (*(u16*)((u8*)pl + 0x12C) | *(u16*)((u8*)pl + 0x12E)))
+               | *(u16*)((u8*)pl + 0x138)
+               | (*(u16*)((u8*)pl + 0x13A) | *(u16*)((u8*)pl + 0x13C)))) {
+        if (!((s32 (*)(PL_WORK*, s32))func_80040B68)(pl, 0)) {
+            if (func_800406A8(pl) || func_80040380(pl) || func_800404FC(pl, 0)) {
+                return;
+            }
+            if (!(pl->x174 & 0xC0) && *(s8*)((u8*)pl + 0x177) == 0) {
+                if (func_800402C4(pl) || func_8004030C(pl, 0)) {
+                    return;
+                }
+                if (((u8*)pl)[0xB] != 0) {
+                    if (pad & *(u16*)((u8*)pl + 0x124)) {
+                        if (pad & *(u16*)((u8*)pl + 0x134)) {
+                            return;
+                        }
+                        ((u8*)pl)[9] = 2;
+                        *(u16*)((u8*)pl + 0xA) = 0;
+                        ((u8*)pl)[0x112] = 0;
+                        return;
+                    }
+                } else {
+                    if (pad & *(u16*)((u8*)pl + 0x126)) {
+                        if (pad & *(u16*)((u8*)pl + 0x134)) {
+                            return;
+                        }
+                        ((u8*)pl)[9] = 2;
+                        *(u16*)((u8*)pl + 0xA) = 0;
+                        ((u8*)pl)[0x112] = 2;
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    ((u8*)pl)[9] = 0;
+    *(u16*)((u8*)pl + 0xA) = 0;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003F97C);
 
@@ -451,7 +862,30 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003FE1C);
 
 void func_8003FFA8(void) {}
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8003FFB0);
+/* Player action: stops unless the diagonal input is still complete. */
+void func_8003FFB0(PL_WORK* pl) {
+    u16 pad;
+    s32 both;
+
+    if ((((*(u16*)((u8*)pl + 0x124) | *(u16*)((u8*)pl + 0x126))
+          | (*(u16*)((u8*)pl + 0x12C) | *(u16*)((u8*)pl + 0x12E)))
+         | *(u16*)((u8*)pl + 0x138)
+         | (*(u16*)((u8*)pl + 0x13A) | *(u16*)((u8*)pl + 0x13C))
+         | (*(u16*)((u8*)pl + 0x130) | *(u16*)((u8*)pl + 0x132)))
+        & (pad = pl->x11C)) {
+        if (!((s32 (*)(PL_WORK*, s32))func_80040B68)(pl, 0)) {
+            if (func_800406A8(pl) || func_800402C4(pl) || func_8004030C(pl, 0) || func_800404FC(pl, 0)) {
+                return;
+            }
+            both = *(u16*)((u8*)pl + 0x130) | *(u16*)((u8*)pl + 0x132);
+            if ((pad & both) != both && (pad & *(u16*)((u8*)pl + 0x134))) {
+                return;
+            }
+        }
+    }
+    ((u8*)pl)[9] = 0;
+    *(u16*)((u8*)pl + 0xA) = 0;
+}
 
 s32 func_80040818(PL_WORK*);
 s32 func_80040710(PL_WORK*);
@@ -766,7 +1200,92 @@ PL_WORK *pl;
     return 1;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_80040818);
+extern s32 D_80097D9C[];
+s32 func_80048EA4(PadShortVec*, s32, s32, s32);
+s32 func_8004976C(PL_WORK*);
+void func_80039A38(s32*);
+
+/* Grabs a ledge in front of the player when one is in reach. */
+s32 func_80040818(PL_WORK* pl) {
+    PadShortVec w;
+    PadShortVec v;
+    PadShortVec d;
+    s32 dist;
+    s32 dir;
+    s32 quad;
+    s32 h;
+    s32 top;
+    u16 n;
+    s32 y;
+
+    v = *(PadShortVec*)((u8*)pl + 0x14);
+    w = v;
+    if (*(s8*)((u8*)pl + 0x74) != 0 && *(s16*)((u8*)pl + 0x46) > 0) {
+        y = *(s16*)((u8*)pl + 0x16);
+        top = ((s32 (*)(PL_WORK*))func_80048E6C)(pl) - 0x30;
+
+        if (top - *(s16*)(*(u8**)((u8*)pl + 0x78) + 0xA) >= y) {
+            dist = func_8004976C(pl);
+            dir = (*(s16*)((u8*)pl + 0x56) - *(s16*)((u8*)pl + 0x116) + 0x200) >> 10;
+            quad = dir & 3;
+            if (dir & 1) {
+                dist -= *(s16*)0x1F8000C0;
+                w.vz += *(u16*)((*(u8**)((u8*)pl + 0x78)) + 4);
+                v.vz += *(u16*)((*(u8**)((u8*)pl + 0x78)) + 6);
+                d.vx = dist;
+                d.vz = 0;
+                if (dir & 2) {
+                    n = v.vx + 1;
+                    n += (*(u16*)((*(u8**)((u8*)pl + 0x78)) + 2) + dist);
+                    w.vx = v.vx = n;
+                } else {
+                    n = v.vx - 1;
+                    n += (*(u16*)((*(u8**)((u8*)pl + 0x78)) + 0) + dist);
+                    w.vx = v.vx = n;
+                }
+            } else {
+                dist -= *(s16*)0x1F8000C4;
+                w.vx += *(u16*)((*(u8**)((u8*)pl + 0x78)) + 0);
+                v.vx += *(u16*)((*(u8**)((u8*)pl + 0x78)) + 2);
+                d.vx = 0;
+                d.vz = dist;
+                if (dir & 2) {
+                    n = v.vz + 1;
+                    n += (*(u16*)((*(u8**)((u8*)pl + 0x78)) + 6) + dist);
+                    w.vz = v.vz = n;
+                } else {
+                    n = v.vz - 1;
+                    n += (*(u16*)((*(u8**)((u8*)pl + 0x78)) + 4) + dist);
+                    w.vz = v.vz = n;
+                }
+            }
+            if ((dist >= 0 ? dist : -dist) <= 0x40) {
+                w.vy -= 0x98;
+                v.vy -= 0x98;
+                h = func_80048EA4(&w, 0, 0, ((u8*)pl)[1]);
+                if (h == func_80048EA4(&v, 0, 0, ((u8*)pl)[1])) {
+                    if (h < *(s16*)((u8*)pl + 0x16) - 0x68) {
+                        if (h <= *(s16*)((u8*)pl + 0x16) - 0x98) {
+                            return 0;
+                        }
+                        *(u16*)((u8*)pl + 0x14) += d.vx;
+                        *(u16*)((u8*)pl + 0x18) += d.vz;
+                        *(s16*)((u8*)pl + 0x16) = h + 0x98;
+                        *(s32*)((u8*)pl + 0x20) = (h + 0x98) << 16;
+                        *(s16*)((u8*)pl + 0x56) = quad << 10;
+                        *(s16*)((u8*)pl + 0x116) = 0;
+                        ((u8*)pl)[0x112] = 0;
+                        func_80039A38(D_80097D9C);
+                        ((u8*)pl)[9] = 0xD;
+                        *(u16*)((u8*)pl + 0xA) = quad << 8;
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 s32 func_80040AEC(PL_WORK* pl) {
     u16 k = pl->x11C;
@@ -906,7 +1425,53 @@ s32 func_80041158(PL_WORK* pl) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_800411DC);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_800414F0);
+#include "stage_hit_vec.h"
+
+void RotMatrixYXZ(HitShortVec*, HitMatrix*);
+void func_800301A8(HitMatrix*, HitLongVec*, HitLongVec*);
+s32 func_80030374(u8*, HitShortVec*);
+
+/* Pushes the player out of a rotated box, testing three probe radii. */
+s32 func_800414F0(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
+    HitShortVec v;
+    HitShortVec u;
+    HitLongVec a;
+    HitLongVec b;
+    HitMatrix m;
+    s32 x0, x1, z0, z1, mid;
+    s32 i;
+    s32 r;
+    s32 d;
+
+    b.vx = pos[0] << 16;
+    a.vx = b.vx + ((box[0] + box[1]) << 15);
+    b.vz = pos[2] << 16;
+    a.vz = b.vz + ((box[2] + box[3]) << 15);
+    a.vy = b.vy = pos[1] << 16;
+    mid = (box[0] + box[1]) / 2;
+    x0 = box[0] - mid;
+    x1 = box[1] - mid;
+    mid = (box[2] + box[3]) / 2;
+    z0 = box[2] - mid;
+    z1 = box[3] - mid;
+    RotMatrixYXZ(rot, &m);
+    func_800301A8(&m, &a, &b);
+    for (i = 0, r = 12, d = 0x50; i < 3; r += 12, i++, d += 0x30) {
+
+        v.vx = *(u16*)((u8*)pl + 0x14) - (*(s16*)0x1F800100 * d) / 4096;
+        v.vz = *(u16*)((u8*)pl + 0x18) - (*(s16*)0x1F800102 * d) / 4096;
+        v.vy = *(u16*)((u8*)pl + 0x16);
+        u.vx = a.vx >> 16;
+        u.vy = a.vy >> 16;
+        u.vz = a.vz >> 16;
+        if (u.vx >= v.vx - r - x1 && v.vx + r - x0 >= u.vx
+            && u.vz >= v.vz - r - z1 && v.vz + r - z0 >= u.vz
+            && u.vy >= v.vy - box[5] && v.vy - box[4] >= u.vy) {
+            return func_80030374((u8*)pl + 0x14, &u);
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_8004174C);
 
@@ -947,7 +1512,56 @@ void func_80041AB0(PL_WORK* pl) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_80041B8C);
+void func_80051BAC(PL_WORK*);
+
+/* Player state: saves the pose and holds it while knocked out. */
+void func_80041B8C(PL_WORK* pl) {
+    switch (((u8*)pl)[9]) {
+    case 0:
+        *(PadShortVec*)((u8*)pl + 0x438) = *(PadShortVec*)((u8*)pl + 0x14);
+        *(PadLongVec*)((u8*)pl + 0x428) = *(PadLongVec*)((u8*)pl + 0x1C);
+        *(PadShortVec*)((u8*)pl + 0x440) = *(PadShortVec*)((u8*)pl + 0x54);
+        ((u8*)pl)[0x448] = 0xFF;
+    case 1:
+        Pl00_shot_enable_off(pl);
+        ((u8*)pl)[0xBD] = 0x40;
+        ((u8*)pl)[9] = 2;
+    case 2:
+        *(PadShortVec*)((u8*)pl + 0x2C) = *(PadShortVec*)((u8*)pl + 0x14);
+        *(PadLongVec*)((u8*)pl + 0x34) = *(PadLongVec*)((u8*)pl + 0x1C);
+        *(PadShortVec*)((u8*)pl + 0x5C) = *(PadShortVec*)((u8*)pl + 0x54);
+        ((u8*)pl)[0xAD] = ((u8*)pl)[0xAC];
+        *(PadShortVec*)((u8*)pl + 0x14) = *(PadShortVec*)((u8*)pl + 0x438);
+        *(PadLongVec*)((u8*)pl + 0x1C) = *(PadLongVec*)((u8*)pl + 0x428);
+        *(PadShortVec*)((u8*)pl + 0x54) = *(PadShortVec*)((u8*)pl + 0x440);
+        ((u8*)pl)[0xBD] &= 0xF7;
+        {
+            u8 next = ((u8*)pl)[0x448];
+            u8 now;
+
+            if (next != 0xFF) {
+                now = ((u8*)pl)[0xAC];
+                if (now != next) {
+                    func_80041DDC(pl, next, 0, 1);
+                    ((u8*)pl)[0x448] = 0xFF;
+                } else if (*(s8*)((u8*)pl + 0xA7) == -1) {
+                    func_80041DDC(pl, now, 0, 1);
+                    ((u8*)pl)[0x448] = 0xFF;
+                }
+            }
+        }
+        if (*(s8*)((u8*)pl + 0xA6) & 0x80) {
+            Sound_call(0x90, 0, 0);
+        }
+        break;
+    case 3:
+        Pl00_shot_enable_on(pl);
+        *(s32*)((u8*)pl + 8) = 1;
+        ((u8*)pl)[0xBD] = 8;
+        break;
+    }
+    func_80051BAC(pl);
+}
 
 /* xA4/xAC/xAD fall inside PL_WORK pad arrays -> byte-offset form.
    K&R definition: the narrow declared types are load-bearing -- `u8 a3` gives the
@@ -999,7 +1613,19 @@ void func_80041E90(PL_WORK *pl, s16 x, s16 y, s16 z) {
     pl->x56 += pl->x116;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_80041EF4);
+void func_80041F54(PL_WORK*, s32, s32, s32);
+
+/* Moves with the pad when a direction is held. */
+void func_80041EF4(PL_WORK* pl, s32 a1, s32 a2) {
+    u16 left = *(u16*)((u8*)pl + 0x124);
+    u16 right = *(u16*)((u8*)pl + 0x126);
+
+    if (pl->x11C & (left | right)) {
+        func_80041F54(pl, a1, a2, Game_work.x54[1] ? right : left);
+    } else {
+        *(u16*)((u8*)pl + 0x10C) = 0;
+    }
+}
 
 /* Sibling of func_80042154 (same file, already matched) - identical skeleton on
    x10C/x108 instead of xB4/x56, no return value, and a +-0x200 clamp instead of
@@ -1055,7 +1681,24 @@ void func_80041F54(PL_WORK *pl, s32 a1, s32 a2, s32 a3) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/player", func_80042044);
+/* Turns the player toward a single held direction and returns the result. */
+s32 func_80042044_value(PL_WORK* pl, s32 a1, s32 a2) __asm__("func_80042044");
+
+s32 func_80042044_value(PL_WORK* pl, s32 a1, s32 a2) {
+    s32 left = *(u16*)((u8*)pl + 0x128);
+    s32 right = *(u16*)((u8*)pl + 0x12A);
+    s32 ret = 0;
+    s32 held;
+
+    left |= right;
+    held = pl->x11C & left;
+    if (held && held != left) {
+        ret = func_80042154(pl, a1, a2, right);
+    } else {
+        *(u16*)((u8*)pl + 0xB4) = 0;
+    }
+    return ret;
+}
 
 /* `pl->xB4 = k >> 16` IS A WRITE OF ZERO -- k is u16, so the promoted shift is
    identically 0 and cc1's combine pass folds it to `sh $zero,0xB4($s0)`.  The

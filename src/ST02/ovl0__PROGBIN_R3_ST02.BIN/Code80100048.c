@@ -34,7 +34,44 @@ void func_80100048(void) {
     *(u8 **)0x1F80006C = D_801068A8;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801000B0);
+#include "stage_screen_setup.h"
+
+extern s8 D_800C1B61;
+extern u8 D_800C356D;
+extern s32 D_801068E0[];
+extern void *D_80106940[];
+extern void *D_80106968[];
+extern StageScreenEntry D_80106978[];
+extern StageScreenPart D_80106A18[];
+extern s32 D_80106C18[];
+extern StageTexRect D_80164004[];
+void func_80022FD4(s32);
+void func_8002EA50(void *, s32);
+void func_800371A0(void *, void *);
+void func_8005DC10(s32);
+
+void func_801000B0(void) {
+    s8 *room = &D_800C1B61;
+    s32 i;
+    void *tex;
+
+    func_80022FD4(D_801068E0[*room]);
+    i = *room;
+    tex = D_80106940[i];
+    STAGE_TEX_SLOT->w = D_80164004[i].w;
+    STAGE_TEX_SLOT->h = D_80164004[i].h;
+    STAGE_TEX_SLOT->x = D_80164004[i].x;
+    STAGE_TEX_SLOT->y = D_80164004[i].y;
+    STAGE_TEX_SLOT->right = STAGE_TEX_SLOT->w + STAGE_TEX_SLOT->x;
+    STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
+    STAGE_TEX_SLOT->data = D_80164004[i].data;
+    STAGE_TEX_SLOT->buffer = 0x8015C000;
+    STAGE_TEX_SLOT->table = D_80106968[i];
+    func_8002EA50(tex, *(s8 *)&D_800C356D);
+    func_800371A0(&D_80106A18[D_80106C18[*room]], &D_80106978[*room]);
+    func_8005DC10(0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80100204);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80100238);
 
@@ -622,7 +659,45 @@ void func_80102A68(u8 *actor, s32 index) {
     func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102ADC);
+/* Steps the actor's two looping scripts. An entry is four bytes: a value and
+ * the number of frames to hold it. A hold of zero or less means "go back that
+ * many entries". When the hold runs out the script moves to the next entry
+ * and sends its value to the actor's model (one target per script).
+ * It is typed s32 without a return because the file's callers pass its
+ * result on. */
+s32 func_80102ADC(void *actor) {
+    s16 *timer;
+    u8 *entry;
+    s16 frames;
+
+    frames = *(s16 *)(D_8010A5F8.entry + 2);
+    if (frames <= 0) {
+        D_8010A5F8.entry += frames * 4;
+        D_8010A5F8.frame = 0;
+    }
+    timer = &D_8010A5F8.frame;
+    (*timer)++;
+    entry = D_8010A5F8.entry;
+    if (*timer == *(s16 *)(entry + 2)) {
+        D_8010A5F8.entry = entry + 4;
+        *timer = 0;
+        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x110010, func_8002D404(entry[4], 0x2A, 0x33, 6));
+    }
+    frames = *(s16 *)(D_8010A600.entry + 2);
+    if (frames <= 0) {
+        D_8010A600.entry += frames * 4;
+        D_8010A600.frame = 0;
+    }
+    timer = &D_8010A600.frame;
+    (*timer)++;
+    entry = D_8010A600.entry;
+    if (*timer == *(s16 *)(entry + 2)) {
+        D_8010A600.entry = entry + 4;
+        *timer = 0;
+        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x130012, func_8002D404(entry[4], 0x2A, 0x33, 6));
+    }
+}
+
 #include "stage_cue_entry.h"
 s32 func_80102ADC(void *);
 extern u16 D_800C4C50;
@@ -860,7 +935,45 @@ void func_80103418(u8 *actor, s32 index) {
     func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010348C);
+/* Steps the actor's two looping scripts. An entry is four bytes: a value and
+ * the number of frames to hold it. A hold of zero or less means "go back that
+ * many entries". When the hold runs out the script moves to the next entry
+ * and sends its value to the actor's model (one target per script).
+ * It is typed s32 without a return because the file's callers pass its
+ * result on. */
+s32 func_8010348C(void *actor) {
+    s16 *timer;
+    u8 *entry;
+    s16 frames;
+
+    frames = *(s16 *)(D_8010A610.entry + 2);
+    if (frames <= 0) {
+        D_8010A610.entry += frames * 4;
+        D_8010A610.frame = 0;
+    }
+    timer = &D_8010A610.frame;
+    (*timer)++;
+    entry = D_8010A610.entry;
+    if (*timer == *(s16 *)(entry + 2)) {
+        D_8010A610.entry = entry + 4;
+        *timer = 0;
+        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x110010, func_8002D404(entry[4], 0x33, 0x37, 5));
+    }
+    frames = *(s16 *)(D_8010A618.entry + 2);
+    if (frames <= 0) {
+        D_8010A618.entry += frames * 4;
+        D_8010A618.frame = 0;
+    }
+    timer = &D_8010A618.frame;
+    (*timer)++;
+    entry = D_8010A618.entry;
+    if (*timer == *(s16 *)(entry + 2)) {
+        D_8010A618.entry = entry + 4;
+        *timer = 0;
+        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x130012, func_8002D404(entry[4], 0x33, 0x37, 5));
+    }
+}
+
 s32 func_8010348C(void *);
 extern CueEntry *D_8010A620;
 extern CueEntry *D_8010A624;
@@ -1233,10 +1346,154 @@ void func_80104870(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801048C0);
+#include "stage_effect_vec.h"
+s32 rcos(s32);
+M2C_UNK RotMatrixY(s16, void *);
+void ApplyMatrixSV(void *matrix, EffectVecS *in, EffectVecS *out);
+
+/* A piece thrown out from its parent. Each frame its distance shrinks by a
+ * falling speed and its angle advances; it removes itself once the distance
+ * goes below zero. Otherwise the offset is turned to the parent's heading
+ * and added to the parent's position. */
+void func_801048C0(u8 *work) {
+    s32 matrix[8];
+    EffectVecS offset;
+    EffectVecS turned;
+    s32 angle;
+    s32 turn;
+    s32 heading;
+
+    *(s32 *)(work + 0x34) += 0x8000;
+    *(s32 *)(work + 0x38) -= 0x147A;
+    *(s16 *)(work + 0x2E) += *(s32 *)(work + 0x38) >> 16;
+    turn = *(s16 *)(work + 0x36);
+    angle = (*(u16 *)(work + 0x2C) + turn) & 0xFFF;
+    *(s16 *)(work + 0x2C) = angle;
+    if (*(s16 *)(work + 0x2E) < 0) {
+        func_80031988(work);
+        return;
+    }
+    offset.x = (rcos(angle) * *(s16 *)(work + 0x2E)) >> 12;
+    offset.y = (rsin(*(s16 *)(work + 0x2C)) * *(s16 *)(work + 0x2E)) >> 12;
+    offset.z = 0;
+    matrix[1] = 0;
+    matrix[3] = 0;
+    matrix[5] = 0;
+    matrix[6] = 0;
+    matrix[7] = 0;
+    matrix[2] = 0x1000;
+    matrix[4] = 0x1000;
+    heading = *(s16 *)(work + 0x30);
+    matrix[0] = 0x1000;
+    RotMatrixY(heading, matrix);
+    ApplyMatrixSV(matrix, &offset, &turned);
+    *(s16 *)(work + 0x1C) = *(s16 *)(*(u8 **)(work + 0x28) + 0x1C) + turned.x;
+    *(s16 *)(work + 0x1E) = *(s16 *)(*(u8 **)(work + 0x28) + 0x1E) + turned.y;
+    *(s16 *)(work + 0x20) = *(s16 *)(*(u8 **)(work + 0x28) + 0x20) + turned.z;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104A04);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104A4C);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104AB8);
+extern s8 D_800C1B60;
+
+/* Screen overlay, first step: shows it, picks the texture page for this
+ * stage, sets grey colour and the start size, then moves to the next step. */
+/* Old-style definition: the caller in this file passes its own argument
+ * straight through and is recorded as calling this with none. */
+M2C_UNK func_80104A4C(work)
+    u8 *work;
+{
+    work[0xE] = 0;
+    work[0] |= 2;
+    if (D_800C1B60 == 0x16) {
+        *(s32 *)(work + 0x14) = 0x3CC80027;
+    } else {
+        *(s32 *)(work + 0x14) = 0x3C880026;
+    }
+    *(s32 *)(work + 0x18) = 0x2E808080;
+    *(s32 *)(work + 0x38) = 0xA0000;
+    *(s16 *)(work + 0x26) = 0;
+    *(s32 *)(work + 0x34) = 0;
+    *(s32 *)(work + 0x3C) = 0xFFFF0000;
+    work[8]++;
+}
+
+#include "stage_spin_frame.h"
+extern SpinFrame D_80107AC4[];
+void *func_80031618();
+s32 rand(void);
+
+/* The thing that throws the pieces. It sits at a fixed offset from its
+ * parent, turned to the parent's heading, and speeds up until it reaches
+ * full speed. Its picture cycles through four frames, and every fourth
+ * frame it throws one new piece at a random angle and distance. */
+#define work ((u8 *)arg)
+M2C_UNK func_80104AB8(void *arg) {
+    s32 matrix[8];
+    EffectVecS offset;
+    EffectVecS turned;
+    u8 *parent;
+    u8 *piece;
+    s16 heading;
+    s16 angle;
+    s16 radius;
+    s32 spin;
+
+    parent = *(u8 **)(work + 0x28);
+    heading = *(s16 *)(parent + 0x56);
+    offset.x = *(s16 *)(work + 0x2C);
+    offset.y = *(s16 *)(work + 0x2E);
+    matrix[0] = 0x1000;
+    offset.z = *(s16 *)(work + 0x30);
+    matrix[1] = 0;
+    matrix[2] = 0x1000;
+    matrix[3] = 0;
+    matrix[4] = 0x1000;
+    matrix[5] = 0;
+    matrix[6] = 0;
+    matrix[7] = 0;
+    RotMatrixY(heading, matrix);
+    ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
+    *(s16 *)(work + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
+    *(s16 *)(work + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
+    *(s16 *)(work + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
+    if (*(s32 *)(work + 0x34) < 0x900000) {
+        *(s32 *)(work + 0x34) += 0x170A3;
+        *(s32 *)(work + 0x38) += 0x8000;
+        *(s32 *)(work + 0x3C) -= 0x147A;
+    }
+    *(u16 *)(work + 0x26) = (*(u16 *)(work + 0x26) + 1) & 3;
+    spin = *(s16 *)(work + 0x36);
+    *(s16 *)(work + 0x24) = spin;
+    work[0x22] = D_80107AC4[*(u16 *)(work + 0x26)].u;
+    work[0x23] = D_80107AC4[*(u16 *)(work + 0x26)].v;
+    work[0xE]++;
+    if ((s8)work[0xE] == 4) {
+        piece = func_80031618();
+        if (piece != NULL) {
+            piece[0] = 1;
+            piece[2] = 6;
+            piece[3] = 0;
+            piece[0xC] = 6;
+            piece[0xD] = 1;
+            angle = rand() & 0xFFF;
+            radius = (rand() & 0x1F) + 0x64;
+            *(s32 *)(piece + 0x14) = 0x3C48002E;
+            *(s16 *)(piece + 0x24) = 0x12;
+            piece[0x22] = 0x80;
+            *(s32 *)(piece + 0x18) = 0x2E202020;
+            piece[0x23] = 0xA0;
+            *(u8 **)(piece + 0x28) = work;
+            *(s16 *)(piece + 0x2C) = angle;
+            *(s16 *)(piece + 0x2E) = radius;
+            *(s16 *)(piece + 0x30) = heading;
+            *(s32 *)(piece + 0x34) = *(s32 *)(work + 0x38);
+            *(s32 *)(piece + 0x38) = *(s32 *)(work + 0x3C);
+        }
+        work[0xE] = 0;
+    }
+}
+#undef work
+
 M2C_UNK func_80104A04(void *);
 M2C_UNK func_80104A4C();
 M2C_UNK func_80104AB8(void *);
@@ -1253,10 +1510,66 @@ void func_80104CCC(void *arg0) {
     func_80104A04(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104D30);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104D88);
+/* Second overlay, first step: shows it, picks the texture page for this
+ * stage, sets grey colour and moves to the next step. */
+/* Old-style definition: the caller in this file passes its own argument
+ * straight through and is recorded as calling this with none. */
+M2C_UNK func_80104D30(work)
+    u8 *work;
+{
+    work[0] |= 2;
+    if (D_800C1B60 == 0x16) {
+        *(s32 *)(work + 0x14) = 0x3CC80027;
+    } else {
+        *(s32 *)(work + 0x14) = 0x3C880026;
+    }
+    *(s32 *)(work + 0x18) = 0x2E808080;
+    *(s16 *)(work + 0x26) = 0;
+    work[8]++;
+}
+
+#include "stage_glow_frame.h"
+extern GlowFrame D_80107AD4[];
+
+/* A glow that rides on its parent. It sits at a fixed offset turned to the
+ * parent's heading, and its picture steps through four frames, taking its
+ * texture corner and size from a table. */
+void func_80104D88(u8 *work) {
+    s32 matrix[8];
+    EffectVecS offset;
+    EffectVecS turned;
+    u8 *parent;
+    s16 heading;
+
+    parent = *(u8 **)(work + 0x28);
+    heading = *(s16 *)(parent + 0x56);
+    offset.x = *(s16 *)(work + 0x2C);
+    offset.y = *(s16 *)(work + 0x2E);
+    matrix[0] = 0x1000;
+    offset.z = *(s16 *)(work + 0x30);
+    matrix[1] = 0;
+    matrix[2] = 0x1000;
+    matrix[3] = 0;
+    matrix[4] = 0x1000;
+    matrix[5] = 0;
+    matrix[6] = 0;
+    matrix[7] = 0;
+    RotMatrixY(heading, matrix);
+    ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
+    *(s16 *)(work + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
+    *(s16 *)(work + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
+    *(s16 *)(work + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
+    (*(u16 *)(work + 0x26))++;
+    if (*(u16 *)(work + 0x26) == 4) {
+        *(u16 *)(work + 0x26) = 0;
+    }
+    work[0x22] = D_80107AD4[*(u16 *)(work + 0x26)].u;
+    work[0x23] = D_80107AD4[*(u16 *)(work + 0x26)].v;
+    *(s16 *)(work + 0x24) = D_80107AD4[*(u16 *)(work + 0x26)].size;
+}
+
 M2C_UNK func_80104D30();
-M2C_UNK func_80104D88(void *);
+void func_80104D88(u8 *work);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80104EC8(void *arg0) {
@@ -1268,13 +1581,101 @@ void func_80104EC8(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104F1C);
+extern s32 D_80107AE4[];
+
+/* Overlay opening. Each frame takes the next colour from the table and
+ * widens by 16, up to 288. On the eighth frame it is released. */
+void func_80104F1C(s8 *work) {
+    work[0xF]++;
+    if (work[0xF] == 8) {
+        func_80031988(work);
+    } else {
+        *(s32 *)(work + 0x18) = D_80107AE4[work[0xF]];
+        *(u16 *)(work + 0x24) += 0x10;
+        if (*(u16 *)(work + 0x24) > 0x120) {
+            *(u16 *)(work + 0x24) = 0x120;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104F9C);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104FE4);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104FF8);
+
+/* Puts two overlay pieces at a fixed offset from the parent, turned to the
+ * parent's heading. Both get the stage's texture page and grey colour; they
+ * differ in their kind (0 and 1) and size. */
+void func_80104FF8(u8 *work) {
+    s32 matrix[8];
+    EffectVecS offset;
+    EffectVecS turned;
+    u8 *parent;
+    u8 *piece;
+    s16 heading;
+
+    parent = *(u8 **)(work + 0x28);
+    heading = *(s16 *)(parent + 0x56);
+    offset.x = *(s16 *)(work + 0x2C);
+    offset.y = *(s16 *)(work + 0x2E);
+    matrix[0] = 0x1000;
+    offset.z = *(s16 *)(work + 0x30);
+    matrix[1] = 0;
+    matrix[2] = 0x1000;
+    matrix[3] = 0;
+    matrix[4] = 0x1000;
+    matrix[5] = 0;
+    matrix[6] = 0;
+    matrix[7] = 0;
+    RotMatrixY(heading, matrix);
+    ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
+    piece = func_80031618();
+    if (piece != NULL) {
+        piece[0] = 1;
+        piece[2] = 6;
+        piece[3] = 2;
+        piece[0xC] = 6;
+        piece[0xD] = 1;
+        piece[0xE] = 0;
+        piece[0xF] = 0;
+        if (D_800C1B60 == 0x16) {
+            *(s32 *)(piece + 0x14) = 0x3CC80027;
+        } else {
+            *(s32 *)(piece + 0x14) = 0x3C880026;
+        }
+        *(s16 *)(piece + 0x24) = 0x90;
+        piece[0x22] = 0xA0;
+        piece[0x23] = 0x20;
+        *(s16 *)(piece + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
+        *(s16 *)(piece + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
+        *(s16 *)(piece + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
+        *(s32 *)(piece + 0x18) = 0x2E808080;
+    }
+    piece = func_80031618();
+    if (piece != NULL) {
+        piece[0] = 1;
+        piece[2] = 6;
+        piece[3] = 2;
+        piece[0xC] = 6;
+        piece[0xD] = 1;
+        piece[0xE] = 1;
+        piece[0xF] = 0;
+        if (D_800C1B60 == 0x16) {
+            *(s32 *)(piece + 0x14) = 0x3CC80027;
+        } else {
+            *(s32 *)(piece + 0x14) = 0x3C880026;
+        }
+        *(s16 *)(piece + 0x24) = 0x24;
+        piece[0x22] = 0xA0;
+        piece[0x23] = 0x20;
+        *(s16 *)(piece + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
+        *(s16 *)(piece + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
+        *(s16 *)(piece + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
+        *(s32 *)(piece + 0x18) = 0x2E808080;
+    }
+}
+
 M2C_UNK func_80104F9C(void *);
 M2C_UNK func_80104FE4();
-M2C_UNK func_80104FF8(void *);
+void func_80104FF8(u8 *work);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801051EC(void *arg0) {
@@ -1311,7 +1712,24 @@ void func_80105298(void *arg0) {
     D_80107B04[M2C_FIELD(arg0, u8 *, 3)]();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801052F4);
+/* Starts effect type 6 of the given kind, tied to `owner` at an offset.
+ * Returns the effect, or NULL when none is free. */
+void *func_801052F4(s32 owner, s16 x, s16 y, s16 z, u8 kind) {
+    u8 *effect = func_80031618();
+    if (effect != NULL) {
+    effect[0] = 1;
+    effect[2] = 6;
+    effect[3] = kind;
+    effect[0xD] = 0;
+    *(s32 *)(effect + 0x28) = owner;
+    *(s16 *)(effect + 0x2C) = x;
+    *(s16 *)(effect + 0x2E) = y;
+    *(s16 *)(effect + 0x30) = z;
+        return effect;
+    }
+    return NULL;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80105380);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80105464);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010554C);
@@ -1418,10 +1836,109 @@ s32 func_80106054(PaletteAnim *anim) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80106108);
+extern s32 D_80107E24[];
+void *func_800316BC(void);
+s32 func_8003AC24(s32 id);
+
+/* Starts five overlay pieces and then closes this event. Each piece gets
+ * its picture from a table of five; a second set of five is used on every
+ * stage variant except number 2. Pieces inherit this event's hidden flag. */
+/* Old-style definition: the caller in this file passes its own argument
+ * straight through and is recorded as calling this with none. */
+M2C_UNK func_80106108(work)
+    u8 *work;
+{
+    u8 *piece;
+    s32 i;
+    s32 first;
+
+    first = (D_800C1B60 != 2) ? 5 : 0;
+    for (i = 0; i < 5; i++) {
+        piece = func_800316BC();
+        if (piece != NULL) {
+            piece[0] = 1;
+            piece[2] = 6;
+            piece[3] = i;
+            piece[0xD] = 0;
+            piece[0xC] = 0;
+            piece[0xF] = 1;
+            *(s32 *)(piece + 0x1C) = func_8003AC24(D_80107E24[i + first]);
+            if (work[6] & 0x20) {
+                piece[6] |= 0x20;
+            }
+        }
+    }
+    Close_EVE_WORK(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80106200);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010628C);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010636C);
+typedef struct {
+    u8 frame; /* which 48-wide cell of the texture strip to show */
+    u8 hold;  /* frames to stay on it */
+} StripStep;
+
+extern StripStep D_80107E4C[];
+
+void func_8002DC84(s32 *out, s32 id, s32 arg2, s32 count);
+void func_8002DD1C(u8 *out, s32 table, s32 index);
+void func_8002DE04(s32 table, s32 index, s32 *src);
+
+/* Animates a 14-step texture strip. Counts frames on the current step, moves
+ * to the next when its hold runs out, and rewrites the left and right
+ * texture edges of the first quad for the cell now showing. */
+void func_8010628C(s8 *work) {
+    u8 uv[8];
+    s32 info[4];
+    s32 left;
+
+    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 4);
+    func_8002DD1C(uv, info[2], 0);
+    work[0xC]++;
+    if (work[0xC] == D_80107E4C[work[0xD]].hold) {
+        work[0xD]++;
+        work[0xC] = 0;
+        if (work[0xD] == 0xE) {
+            work[0xD] = 0;
+        }
+    }
+    left = D_80107E4C[work[0xD]].frame * 0x30;
+    uv[0] = left + 1;
+    uv[2] = left + 0x2E;
+    uv[4] = left + 1;
+    uv[6] = left + 0x2E;
+    func_8002DE04(info[2], 0, (s32 *)uv);
+}
+
+/* Hold times of the 5-step strip: the second byte of each two-byte step,
+ * stored straight after the 14 steps of the first strip. */
+extern u8 D_80107E69[];
+
+/* Animates the second, 5-step texture strip. Counts frames on the current
+ * step, moves on when its hold runs out, and rewrites the texture edges of
+ * the first quad (mirrored) for the cell now showing. */
+void func_8010636C(s8 *work) {
+    u8 uv[8];
+    s32 info[4];
+    s32 left;
+
+    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 5);
+    func_8002DD1C(uv, info[2], 0);
+    work[0xC]++;
+    if (work[0xC] == D_80107E69[work[0xD] * 2]) {
+        work[0xD]++;
+        work[0xC] = 0;
+        if (work[0xD] == 5) {
+            work[0xD] = 0;
+        }
+    }
+    left = D_80107E4C[work[0xD]].frame * 0x30;
+    uv[0] = left + 0x2E;
+    uv[2] = left + 0x2E;
+    uv[4] = left + 1;
+    uv[6] = left + 1;
+    func_8002DE04(info[2], 0, (s32 *)uv);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010644C);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010652C);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801066DC);

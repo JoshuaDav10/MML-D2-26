@@ -733,10 +733,110 @@ s32 func_801036AC(PaletteAnim *anim) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103760);
+extern s8 D_800C1B60;
+extern s32 D_80105BB8[];
+void *func_800316BC(void);
+s32 func_8003AC24(s32 id);
+
+/* Starts five overlay pieces and then closes this event. Each piece gets
+ * its picture from a table of five; a second set of five is used on every
+ * stage variant except number 2. Pieces inherit this event's hidden flag. */
+/* Old-style definition: the caller in this file passes its own argument
+ * straight through and is recorded as calling this with none. */
+M2C_UNK func_80103760(work)
+    u8 *work;
+{
+    u8 *piece;
+    s32 i;
+    s32 first;
+
+    first = (D_800C1B60 != 2) ? 5 : 0;
+    for (i = 0; i < 5; i++) {
+        piece = func_800316BC();
+        if (piece != NULL) {
+            piece[0] = 1;
+            piece[2] = 6;
+            piece[3] = i;
+            piece[0xD] = 0;
+            piece[0xC] = 0;
+            piece[0xF] = 1;
+            *(s32 *)(piece + 0x1C) = func_8003AC24(D_80105BB8[i + first]);
+            if (work[6] & 0x20) {
+                piece[6] |= 0x20;
+            }
+        }
+    }
+    Close_EVE_WORK(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103858);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801038E4);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801039C4);
+typedef struct {
+    u8 frame; /* which 48-wide cell of the texture strip to show */
+    u8 hold;  /* frames to stay on it */
+} StripStep;
+
+extern StripStep D_80105BE0[];
+
+void func_8002DC84(s32 *out, s32 id, s32 arg2, s32 count);
+void func_8002DD1C(u8 *out, s32 table, s32 index);
+void func_8002DE04(s32 table, s32 index, s32 *src);
+
+/* Animates a 14-step texture strip. Counts frames on the current step, moves
+ * to the next when its hold runs out, and rewrites the left and right
+ * texture edges of the first quad for the cell now showing. */
+void func_801038E4(s8 *work) {
+    u8 uv[8];
+    s32 info[4];
+    s32 left;
+
+    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 4);
+    func_8002DD1C(uv, info[2], 0);
+    work[0xC]++;
+    if (work[0xC] == D_80105BE0[work[0xD]].hold) {
+        work[0xD]++;
+        work[0xC] = 0;
+        if (work[0xD] == 0xE) {
+            work[0xD] = 0;
+        }
+    }
+    left = D_80105BE0[work[0xD]].frame * 0x30;
+    uv[0] = left + 1;
+    uv[2] = left + 0x2E;
+    uv[4] = left + 1;
+    uv[6] = left + 0x2E;
+    func_8002DE04(info[2], 0, (s32 *)uv);
+}
+
+/* Hold times of the 5-step strip: the second byte of each two-byte step,
+ * stored straight after the 14 steps of the first strip. */
+extern u8 D_80105BFD[];
+
+/* Animates the second, 5-step texture strip. Counts frames on the current
+ * step, moves on when its hold runs out, and rewrites the texture edges of
+ * the first quad (mirrored) for the cell now showing. */
+void func_801039C4(s8 *work) {
+    u8 uv[8];
+    s32 info[4];
+    s32 left;
+
+    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 5);
+    func_8002DD1C(uv, info[2], 0);
+    work[0xC]++;
+    if (work[0xC] == D_80105BFD[work[0xD] * 2]) {
+        work[0xD]++;
+        work[0xC] = 0;
+        if (work[0xD] == 5) {
+            work[0xD] = 0;
+        }
+    }
+    left = D_80105BE0[work[0xD]].frame * 0x30;
+    uv[0] = left + 0x2E;
+    uv[2] = left + 0x2E;
+    uv[4] = left + 1;
+    uv[6] = left + 1;
+    func_8002DE04(info[2], 0, (s32 *)uv);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103AA4);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103B84);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80103D34);

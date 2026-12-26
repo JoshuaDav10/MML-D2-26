@@ -49,7 +49,32 @@ void func_801132BC(u8 *work) {
     D_8011748C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801132F8);
+void ScaleMatrix(void *, s32 *);
+void func_8002F9C4(void *, void *);
+
+/* Initialises an effect actor: unit matrix scaled down and turned about Y. */
+void func_801132F8(u8 *actor) {
+    s32 scale[4];
+
+    actor[0] |= 6;
+    func_8002F9C4(actor, actor + 3);
+    M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x1C) = 0;
+    M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x24) = 0;
+    M2C_FIELD(actor, s32 *, 0x28) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x2C) = 0;
+    M2C_FIELD(actor, s32 *, 0x30) = 0;
+    M2C_FIELD(actor, s32 *, 0x34) = 0;
+    scale[0] = scale[1] = scale[2] = 0x200;
+    ScaleMatrix(actor + 0x18, scale);
+    RotMatrixY(M2C_FIELD(actor, s8 *, 0xC) << 5, actor + 0x18);
+    M2C_FIELD(actor, s32 *, 0x40) = 0x808080;
+    M2C_FIELD(actor, s32 *, 0x48) = 0;
+    M2C_FIELD(actor, s32 *, 0x4C) = 0;
+    actor[8]++;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801133AC);
 
 void func_801133B4(u8 *work) {
@@ -125,8 +150,38 @@ s32 func_801136E8(PaletteAnim *anim) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_8011379C);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801137E4);
+extern void (**D_8011C8E4[])(u8 *);
+
+/* Dispatches to the handler for this object's kind and routine. */
+void func_8011379C(u8 *actor) {
+    D_8011C8E4[actor[3]][actor[8]](actor);
+}
+
+extern s32 D_8011C804[];
+extern u8 *D_8011C8C0[];
+u8 *func_8003AC24(s32);
+
+/* Loads the script resource and selects the sequence for this kind. */
+void func_801137E4(u8 *actor) {
+    u8 *res = func_8003AC24(D_8011C804[actor[3]]);
+
+    *(u8 **)(actor + 0x20) = res;
+    if (res == 0) {
+        Close_EVE_WORK(actor);
+        return;
+    }
+    if (actor[3] == 0) {
+        actor[0xC] = 0;
+    } else if (actor[3] == 2) {
+        actor[0xC] = 3;
+    } else {
+        actor[0xC] = 1;
+    }
+    actor[0xD] = 0;
+    actor[0xE] = D_8011C8C0[*(s8 *)(actor + 0xC)][0];
+    actor[8]++;
+}
+
 s32 Sce_flag_test(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -138,16 +193,155 @@ void func_80113894(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801138D8);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113A30);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113C50);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113CF8);
+#include "stage_st03_panel.h"
+extern u8 D_8011C910[];
+extern St03PanelRect D_8011C810[];
+
+/* Plays one step of a panel animation script. */
+void func_80113A30(u8 *actor) {
+    St03PanelRect rect;
+    St03Panel panel;
+    u8 *step;
+
+    step = D_8011C8C0[*(s8 *)(actor + 0xC)] + *(s8 *)(actor + 0xD) * 2;
+    if (step[0] == 0) {
+        return;
+    }
+    func_8002DC84(&panel, *(void **)(actor + 0x20), 0, D_8011C910[actor[3]]);
+    if (--*(s8 *)(actor + 0xE) == 0) {
+        step += 2;
+        actor[0xD]++;
+        if (step[0] == 0xFF) {
+            actor[0xD] = 0;
+            step = D_8011C8C0[*(s8 *)(actor + 0xC)];
+        } else if (step[0] == 0) {
+            return;
+        }
+        actor[0xE] = D_8011C8C0[*(s8 *)(actor + 0xC)][0];
+    }
+    func_8002DD1C(&rect, panel.data, 0);
+    rect.b0 = D_8011C810[((s8 *)step)[1]].b0;
+    rect.b1 = D_8011C810[((s8 *)step)[1]].b1;
+    rect.b2 = D_8011C810[((s8 *)step)[1]].b2;
+    rect.b3 = D_8011C810[((s8 *)step)[1]].b3;
+    rect.b4 = D_8011C810[((s8 *)step)[1]].b4;
+    rect.b5 = D_8011C810[((s8 *)step)[1]].b5;
+    rect.b6 = D_8011C810[((s8 *)step)[1]].b6;
+    rect.b7 = D_8011C810[((s8 *)step)[1]].b7;
+    func_8002DE04(panel.data, 0, &rect);
+}
+
+extern u8 D_800C1B88;
+u8 func_80113CF8(void);
+void Sce_flag_on(s32);
+void func_80063BC8(s32, s32, s32, s32);
+
+/* Picks which event message to show and records the first visit. */
+void func_80113C50(void) {
+    if (func_80113CF8()) {
+        if (!Sce_flag_test(0x235)) {
+            func_80063BC8(0, 2, 0, 1);
+            Sce_flag_on(0x7E5);
+            Sce_flag_on(0x7E6);
+            Sce_flag_on(0x7E7);
+            Sce_flag_on(0x235);
+            Sce_flag_on(0x212);
+            D_800C1B88 = 0;
+        } else {
+            func_80063BC8(0, 2, 0, 2);
+        }
+    } else {
+        func_80063BC8(0, 2, 0, 0x22);
+    }
+}
+
+extern s8 D_800C1B60;
+s32 func_8003B2D4(s32, s32);
+
+/* Reports whether the story has reached the point that unlocks this event. */
+u8 func_80113CF8(void) {
+    if (D_800C1B60 == 0x13) {
+        goto none;
+    }
+    if (Sce_flag_test(0x214)) {
+        return 0;
+    }
+    if (!Sce_flag_test(0x52)) {
+        return 0;
+    }
+    if (!Sce_flag_test(0x522) || func_8003B2D4(6, 0xFC) != 3) {
+    none:
+        return 0;
+    }
+    return func_8003B2D4(6, 0x120) == 3;
+}
 
 void func_80113D7C(u8 *work) {
     D_8011CA5C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113DB8);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_80113EA4);
+extern u8 D_8011C915[];
+extern u8 D_8011C94F[];
+extern u8 D_8011C989[];
+extern u8 D_8011C9C3[];
+extern u8 D_8011C9FD[];
+
+/* Loads both resources and resets the five animation tracks. */
+void func_80113DB8(u8 *actor) {
+    if ((*(u8 **)(actor + 0x1C) = func_8003AC24(0x130000)) == 0
+        || (*(u8 **)(actor + 0x20) = func_8003AC24(0x130200)) == 0) {
+        Close_EVE_WORK(actor);
+        return;
+    }
+    actor[0xD] = 0;
+    actor[0x10] = 0;
+    actor[0xF] = 0;
+    actor[0xE] = 0;
+    actor[0xC] = 0;
+    actor[0x11] = D_8011C915[0];
+    actor[0x12] = D_8011C94F[actor[0xD] * 2];
+    actor[0x13] = D_8011C989[actor[0xE] * 2];
+    actor[0x14] = D_8011C9C3[actor[0xF] * 2];
+    actor[0x15] = D_8011C9FD[actor[0x10] * 2];
+    actor[8]++;
+}
+
+#include "stage_st03_track.h"
+extern St03TrackStep D_8011C914[][29];
+extern u8 D_8011CA38[][4];
+extern u8 D_8011CA39[][4];
+extern u8 D_8011CA3A[][4];
+extern u8 D_8011CA3B[][4];
+extern u8 D_8011CA4C[];
+extern u8 D_8011CA54[];
+void func_8002DC84(St03TrackWork *, void *, s32, s32);
+void func_8002DD1C(u8 *, void *, s32);
+void func_8002DE04(void *, s32, u8 *);
+
+/* Advances the five texture animation tracks. */
+void func_80113EA4(u8 *actor) {
+    u8 rect[8];
+    St03TrackWork work;
+    u8 *track;
+    s16 i;
+
+    for (i = 0; i < 5; i++) {
+        track = actor + i;
+        if (--track[0x11] == 0) {
+            if (D_8011C914[i][++track[0xC]].frame == 0xFF) {
+                track[0xC] = 0;
+            }
+            track[0x11] = D_8011C914[i][track[0xC]].time;
+            func_8002DC84(&work, *(void **)(actor + D_8011CA54[i] * 4 + 0x1C), 0, 2);
+            func_8002DD1C(rect, work.data, D_8011CA4C[i]);
+            rect[0] = D_8011CA38[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
+            rect[2] = D_8011CA39[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
+            rect[4] = D_8011CA3A[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
+            rect[6] = D_8011CA3B[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
+            func_8002DE04(work.data, D_8011CA4C[i], rect);
+        }
+    }
+}
 
 void func_801140BC(u8 *work) {
     D_8011CA64[work[0x8]](work);

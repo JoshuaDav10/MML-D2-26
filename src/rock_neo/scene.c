@@ -248,7 +248,29 @@ s32 func_8001DDC0(u8 *arg0) {
     return *(s16*)&D_80098198;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001DDE4);
+/* Starts a scene: clears the scene work block unless the player state is negative. */
+void func_8001DDE4(u8 scene) {
+    s32 i;
+
+    if (*(s16 *)(Player_work + 0x6E) >= 0) {
+        Scene_work.x0 = 1;
+        Scene_work.x9 = 0;
+        Scene_work.x8 = 0;
+        Scene_work.x1 = scene;
+        Scene_work.x10 = 0;
+        *(s32 *)&Scene_work.xA[2] = 0;
+        Scene_work.x1C = 0;
+        Scene_work.x18 = 0;
+        *(s32 *)&Scene_work.x14[0] = 0;
+        *(s32 *)&Scene_work.x2[2] = 0;
+        Scene_work.xA[1] = 0;
+        Scene_work.xA[0] = 0;
+        Scene_work.xA4 = 0;
+        for (i = 0xF; i >= 0; i--) {
+            ((SCENE_WORK *)((u8 *)&Scene_work + i * 4))->x24[0] = 0;
+        }
+    }
+}
 
 extern u16 D_800C0C2A; // Joy1.trg, lui-accessed
 
@@ -406,9 +428,87 @@ void func_8001E4C4(u8 *arg0, u8 *arg1) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E550);
+#include "stage_vec4.h"
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E6C0);
+extern u8 D_800BC730;
+extern u8 D_800BC733;
+extern u8 D_800BC739;
+extern s32 D_800BC7D0;
+extern s32 D_800BC7D4;
+extern s32 D_800BC7D8;
+extern s32 D_800BC7E0;
+extern s32 D_800BC7E4;
+extern s32 D_800BC7E8;
+void func_80038324(StageVec4 *, s16, s16, s16);
+void func_800384A4(StageVec4 *, StageVec4 *);
+
+/* Updates the camera eye point (optionally following a slot's actor) and applies it. */
+void func_8001E550(void) {
+    u8 *camera = &D_800BC730;
+    StageVec4 eye;
+    StageVec4 target;
+
+    if (D_800BC733 == 0) {
+        eye.x = (D_800BC740 + D_800BC7D0) >> 16;
+        eye.y = (D_800BC744 + D_800BC7D4) >> 16;
+        eye.z = (D_800BC748 + D_800BC7D8) >> 16;
+    } else {
+        u8 *actor = Scene_work.x24[D_800BC739];
+
+        D_800BC740 = *(s32 *)(actor + 0x1C) + D_800BC7E0;
+        D_800BC744 = *(s32 *)(actor + 0x20) + D_800BC7E4;
+        D_800BC748 = *(s32 *)(actor + 0x24) + D_800BC7E8;
+        eye.x = D_800BC740 >> 16;
+        eye.y = D_800BC744 >> 16;
+        eye.z = D_800BC748 >> 16;
+    }
+    if (camera[8] == 0) {
+        func_80038324(&eye, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
+    } else {
+        target.x = (*(s32 *)(camera + 0x70) + *(s32 *)(camera + 0xA0)) >> 16;
+        target.y = (*(s32 *)(camera + 0x74) + *(s32 *)(camera + 0xA4)) >> 16;
+        target.z = (*(s32 *)(camera + 0x78) + *(s32 *)(camera + 0xA8)) >> 16;
+        func_800384A4(&eye, &target);
+    }
+}
+
+extern s8 D_800A395C;
+extern s32 D_800A3964;
+extern s32 D_800A3968;
+extern s32 D_800A396C;
+extern s32 D_800A39A0;
+extern s32 D_800A39A4;
+extern s32 D_800A39A8;
+extern s8 D_800BC738;
+extern s32 D_800BC750;
+extern s32 D_800BC754;
+extern s32 D_800BC758;
+extern s32 D_800BC780;
+extern s32 D_800BC784;
+extern s32 D_800BC788;
+extern s32 D_800BC7B0;
+extern s32 D_800BC7B4;
+extern s32 D_800BC7B8;
+void func_800398E0(s32);
+
+/* Resets the camera to a fixed position taken from the scene's saved values. */
+void func_8001E6C0(s16 x, s16 y, s16 z) {
+    D_800BC7D0 = x << 16;
+    D_800A395C = 3;
+    D_800BC7D4 = y << 16;
+    D_800BC7D8 = z << 16;
+    D_800BC740 = D_800A39A0 << 16;
+    D_800BC744 = D_800A39A4 << 16;
+    D_800BC748 = D_800A39A8 << 16;
+    D_800BC770 = (D_800A3968 & 0xFFF) << 16;
+    D_800BC774 = (D_800A396C & 0xFFF) << 16;
+    D_800BC778 = (D_800A3964 & 0xFFF) << 16;
+    D_800BC750 = D_800BC754 = D_800BC758 = 0;
+    D_800BC780 = D_800BC784 = D_800BC788 = 0;
+    D_800BC7B0 = D_800BC7B4 = D_800BC7B8 = 0;
+    D_800BC738 = 0;
+    func_800398E0(0);
+}
 
 void func_8001E7E4(s32 arg0, s32 arg1, s32 arg2) {
     D_800BC740 = arg0 << 16;
@@ -422,9 +522,85 @@ void func_8001E810(s32 arg0, s32 arg1, s32 arg2) {
     D_800BC778 = arg2 << 16;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E83C);
+extern s32 D_800891F0[];
+s32 catan(s32);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001E968);
+/* Angle from point (x1, y1) to point (x2, y2), by quadrant. */
+s32 func_8001E83C(s16 x1, s16 y1, s16 x2, s16 y2) {
+    s32 dx = x2 - x1;
+    s32 dy = (y2 - y1) << 12;
+    s32 quadrant = 0;
+
+    if (dx < 0) {
+        dx = -dx;
+        quadrant = 2;
+    }
+    if (dy < 0) {
+        dy = -dy;
+        quadrant++;
+    }
+    if (dx == 0) {
+        return (1 - quadrant) << 11;
+    }
+    if (quadrant == 0 || quadrant == 3) {
+        return D_800891F0[quadrant] - catan(dy / dx);
+    }
+    return catan(dy / dx) + D_800891F0[quadrant];
+}
+
+u8 *func_80031418();
+u8 *func_80031498();
+u8 *func_80031518();
+u8 *func_80031734();
+
+/* Spawns a scene actor of the given kind from a position record into a slot. */
+u8 *func_8001E968(s32 slot, s32 id, s32 kind, u8 *data) {
+    u8 *result = 0;
+    u8 *actor;
+
+    switch (kind) {
+    case 0x20:
+        actor = func_80031418();
+        goto setup;
+    case 0x40:
+        actor = func_80031498();
+        goto setup;
+    case 0xE0:
+        actor = func_80031734();
+        if (actor == 0) {
+            break;
+        }
+        actor[0] = 1;
+        actor[2] = id;
+        actor[6] |= 0x20;
+        *(s32 *)(actor + 0x38) = *(s32 *)data;
+        result = actor;
+        *(s32 *)(result + 0x3C) = *(s32 *)(data + 4);
+        goto store;
+    case 0x60:
+        actor = func_80031518();
+    setup:
+        if (actor == 0) {
+            break;
+        }
+        actor[0] = 1;
+        actor[2] = id;
+        actor[6] |= 0x20;
+        *(s32 *)(actor + 0x14) = *(s32 *)data;
+        *(u16 *)(actor + 0x18) = *(u16 *)(data + 4);
+        *(s16 *)(actor + 0x54) = 0;
+        *(s16 *)(actor + 0x58) = 0;
+        *(u16 *)(actor + 0x56) = *(u16 *)(data + 6);
+        *(s32 *)(actor + 0x1C) = *(s16 *)data << 16;
+        *(s32 *)(actor + 0x20) = *(s16 *)(data + 2) << 16;
+        result = actor;
+        *(s32 *)(result + 0x24) = *(s16 *)(data + 4) << 16;
+    store:
+        Scene_work.x24[slot] = result;
+        break;
+    }
+    return result;
+}
 
 /* Old-style definition ON PURPOSE: an ANSI prototype here makes
    func_8001EB98's zero-arg `func_8001EAE8()` call a hard error. */
@@ -689,7 +865,42 @@ void func_8001F798(s32 n) {
 
 void func_8001F820(void) {}
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/scene", func_8001F828);
+extern s16 D_800981BC;
+extern s16 D_800981BE;
+extern s16 D_800981C0;
+extern s16 D_800981C2;
+s32 Sce_flag_test(s32 flagno);
+
+/* Picks the four file numbers for the current game stage variant. */
+void func_8001F828(void) {
+    s32 file;
+
+    switch (*((s8 *)&Game_work + 0x52)) {
+    case 0:
+        if (Sce_flag_test(0xC)) {
+            D_800981BC = 0x32;
+        } else {
+            D_800981BC = 0x31;
+        }
+        return;
+    case 1:
+        D_800981BC = 0x32;
+        file = 0x36;
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        D_800981BC = 0x32;
+        file = 0x34;
+        break;
+    default:
+        D_800981BC = 0x32;
+        file = 0x35;
+        break;
+    }
+    D_800981BE = D_800981C0 = D_800981C2 = file;
+}
 
 /* Jump-table function (jtbl_800108C0). Case 0's flag test written as a
    || ternary: an if/else there makes cc1 precompute the else-value before

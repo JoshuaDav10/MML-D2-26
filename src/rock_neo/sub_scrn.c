@@ -42,7 +42,30 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F3D0);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F608);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005F9E8);
+/* Item-use step: shows one of two messages alternately once the item is owned. */
+void func_8005F9E8(SUB_SCREEN_WORK *subp) {
+    switch (((s8 *)subp)[2]) {
+    case 0:
+        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520)) {
+            if (Player_work.x16B & 2) {
+                MojiTaskExec(0, 0x801F2000, 0x3F);
+            } else {
+                MojiTaskExec(0, 0x801F2000, 0x3E);
+            }
+            Player_work.x16B ^= 2;
+        } else {
+            Sound_call(0x83, 1, 0);
+        }
+        ((s8 *)subp)[2]++;
+        break;
+    case 1:
+        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+            ((s8 *)subp)[1] = 2;
+            ((s8 *)subp)[2] = 0;
+        }
+        break;
+    }
+}
 
 void func_8005FAE4(SUB_SCREEN_WORK* subp) {
     switch (((s8*)subp)[2]) {
@@ -68,7 +91,28 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005FBB4);
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005FDE4);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_8005FFBC);
+/* Item-use step: shows the message that matches the story progress of this entry. */
+void func_8005FFBC(SUB_SCREEN_WORK *subp) {
+    switch (((s8 *)subp)[2]) {
+    case 0:
+        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520) ||
+            Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x521) ||
+            Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x522)) {
+            Sound_call(0x82, 1, 0);
+            MojiTaskExec(0, 0x801F2000, 0x47);
+        } else {
+            Sound_call(0x83, 1, 0);
+        }
+        ((s8 *)subp)[2]++;
+        break;
+    case 1:
+        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+            ((s8 *)subp)[1] = 2;
+            ((s8 *)subp)[2] = 0;
+        }
+        break;
+    }
+}
 
 // clang-format on
 
@@ -156,7 +200,59 @@ void func_80060248(SUB_SCREEN_WORK* s) {
     ((u8 *)s)[0x33] = j;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_800602A4);
+void Sub_screen_gauge_set2(s32 x0, s32 y0, s32 power, s32 infi);
+void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 flag);
+void Sub_screen_status_param_set(s32 weapon);
+
+/* Eases the shown weapon stats toward their targets and draws the gauges. */
+void func_800602A4(SUB_SCREEN_WORK *subp, s32 mode) {
+    u8 *p = (u8 *)subp;
+
+    if (((s8 *)p)[6] != 0) {
+        p[0x12] = p[0x11] - (((p[0x11] - p[0x10]) * ((s8 *)p)[6]) >> 2);
+        p[0x15] = p[0x14] - (((p[0x14] - p[0x13]) * ((s8 *)p)[6]) >> 2);
+        p[0x1A] = p[0x19] - (((p[0x19] - p[0x18]) * ((s8 *)p)[6]) >> 2);
+        p[0x1D] = p[0x1C] - (((p[0x1C] - p[0x1B]) * ((s8 *)p)[6]) >> 2);
+        p[0x22] = p[0x21] - (((p[0x21] - p[0x20]) * ((s8 *)p)[6]) >> 2);
+        p[0x25] = p[0x24] - (((p[0x24] - p[0x23]) * ((s8 *)p)[6]) >> 2);
+        p[0x2A] = p[0x29] - (((p[0x29] - p[0x28]) * ((s8 *)p)[6]) >> 2);
+        p[0x2D] = p[0x2C] - (((p[0x2C] - p[0x2B]) * ((s8 *)p)[6]) >> 2);
+        p[0x32] = p[0x31] - (((p[0x31] - p[0x30]) * ((s8 *)p)[6]) >> 2);
+        p[0x35] = p[0x34] - (((p[0x34] - p[0x33]) * ((s8 *)p)[6]) >> 2);
+        p[6]--;
+    } else {
+        p[0x12] = p[0x11];
+        p[0x15] = p[0x14];
+        p[0x1A] = p[0x19];
+        p[0x1D] = p[0x1C];
+        p[0x22] = p[0x21];
+        p[0x25] = p[0x24];
+        p[0x2A] = p[0x29];
+        p[0x2D] = p[0x2C];
+        p[0x32] = p[0x31];
+        p[0x35] = p[0x34];
+    }
+
+    if (mode == 0) {
+        Sub_screen_gauge_set(0xCB, 0x28, p[0x12], 0);
+        Sub_screen_gauge_set(0xCB, 0x28, p[0x15], 1);
+        Sub_screen_gauge_set(0xCB, 0x32, p[0x1A], 0);
+        Sub_screen_gauge_set(0xCB, 0x32, p[0x1D], 1);
+        Sub_screen_gauge_set(0xCB, 0x3C, p[0x22], 0);
+        Sub_screen_gauge_set(0xCB, 0x3C, p[0x25], 1);
+        Sub_screen_gauge_set(0xCB, 0x46, p[0x2A], 0);
+        Sub_screen_gauge_set(0xCB, 0x46, p[0x2D], 1);
+    } else {
+        Sub_screen_gauge_set2(0xA4, 0x9E, p[0x12], p[0x16]);
+        Sub_screen_gauge_set2(0xA4, 0xA8, p[0x1A], p[0x1E]);
+        Sub_screen_gauge_set2(0xA4, 0xB2, p[0x22], p[0x26]);
+        Sub_screen_gauge_set2(0xA4, 0xBC, p[0x2A], p[0x2E]);
+        Sub_screen_gauge_set2(0xA4, 0xC6, p[0x32], p[0x36]);
+        if (p[5] != 0) {
+            Sub_screen_status_param_set(p[5]);
+        }
+    }
+}
 
 void func_800602A4(SUB_SCREEN_WORK*, s32);
 
@@ -167,9 +263,97 @@ void func_800605DC(void) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_80060618);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_80060B00);
+s32 func_800425FC(PL_WORK *, s32);
+extern s32 D_8008CB64;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_80060C70);
+/* Runs the key-item screen: loads its data, waits for the cancel button and returns. */
+s32 func_80060B00(SUB_SCREEN_WORK *subp) {
+    switch (subp->routine_1) {
+    case 0:
+        MojiTaskKill();
+        Game_logo_kill(-1);
+        Cd_read_comb((CD_COMB)0xCC);
+        subp->routine_1++;
+        break;
+    case 1:
+        if (Cd_read_sync2() != 0) {
+            break;
+        }
+        func_8001D7AC(0x16);
+        MojiTaskExec(0, D_8008CB64, -1);
+        subp->routine_1++;
+        break;
+    case 2:
+        if (((*(u32 *)0x80098A58) & 0x40000000) || (D_800C0C2A & 8)) {
+            if (D_800C0C2A & 8) {
+                Sound_call(0x83, 1, 0);
+            }
+            MojiTaskKill();
+            func_800425FC(&Player_work, Game_work.x54[0]);
+            Cd_read_comb((CD_COMB)0x16);
+            subp->routine_1++;
+        } else {
+            Sub_screen_shift_check(subp);
+        }
+        break;
+    case 3:
+        if (Cd_read_sync2() == 0) {
+            *(s32 *)subp = 0;
+        }
+        break;
+    }
+    return 0;
+}
+
+void func_80012F78(void *);
+extern s16 Code800133D8_work;
+extern s32 D_8008CE78;
+extern s32 D_8008CE84;
+void func_80013420(void);
+
+/* Runs the quit prompt: asks twice, then either closes the menu or restarts the game. */
+s32 func_80060C70(SUB_SCREEN_WORK *subp) {
+    u32 flags;
+
+    Sub_screen_basic_param_set();
+    switch (subp->routine_1) {
+    case 0:
+        MojiTaskExec(0, D_8008CE78, -1);
+        subp->routine_1++;
+        break;
+    case 1:
+        flags = *(u32 *)0x80098A58;
+        if (flags & 0x40000000) {
+            if (!(flags & 0xFF)) {
+                MojiTaskExec(0, D_8008CE84, -1);
+                subp->routine_1++;
+            } else {
+                *(s32 *)subp = 0;
+            }
+        }
+        break;
+    case 2:
+        flags = *(u32 *)0x80098A58;
+        if (flags & 0x40000000) {
+            if (flags & 0xFF) {
+                *(s32 *)subp = 0;
+            } else {
+                MojiTaskKill();
+                func_80063BA8();
+                func_80063EF0();
+                func_800665E8();
+                func_8001B314();
+                func_8001B33C();
+                func_8001D494(0, 1, 0);
+                Sce_flag_off(0x1FE);
+                Code800133D8_work = 1;
+                func_80012F78(func_80013420);
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
 // clang-format on
 
@@ -446,11 +630,102 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK* subp) {
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_rb_parts_calc);
 #endif
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_rb_parts_calc_sub00);
+/* Adds one buster part's bonuses to the four weapon stats and caps them. */
+void Sub_screen_rb_parts_calc_sub00(SUB_SCREEN_WORK *subp, s32 part) {
+    subp->attack_end_0 += Rock_buster_parts_tbl[part].attack_level * 10;
+    subp->bullet_end_0 += Rock_buster_parts_tbl[part].bullet_level * 10;
+    subp->dist_end_0 += Rock_buster_parts_tbl[part].dist_level * 10;
+    subp->repeat_end_0 += Rock_buster_parts_tbl[part].repeat_level * 10;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_rb_parts_calc_sub01);
+    if (subp->attack_end_0 > 70) {
+        subp->attack_end_0 = 70;
+    }
+    if (subp->bullet_end_0 > 70) {
+        subp->bullet_end_0 = 70;
+    }
+    if (subp->dist_end_0 > 70) {
+        subp->dist_end_0 = 70;
+    }
+    if (subp->repeat_end_0 > 40) {
+        subp->repeat_end_0 = 40;
+    }
+}
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_status_calc);
+/* Adds one buster part's bonuses to the four weapon stats and caps them. */
+void Sub_screen_rb_parts_calc_sub01(SUB_SCREEN_WORK *subp, s32 part) {
+    subp->attack_end_1 += Rock_buster_parts_tbl[part].attack_level * 10;
+    subp->bullet_end_1 += Rock_buster_parts_tbl[part].bullet_level * 10;
+    subp->dist_end_1 += Rock_buster_parts_tbl[part].dist_level * 10;
+    subp->repeat_end_1 += Rock_buster_parts_tbl[part].repeat_level * 10;
+
+    if (subp->attack_end_1 > 70) {
+        subp->attack_end_1 = 70;
+    }
+    if (subp->bullet_end_1 > 70) {
+        subp->bullet_end_1 = 70;
+    }
+    if (subp->dist_end_1 > 70) {
+        subp->dist_end_1 = 70;
+    }
+    if (subp->repeat_end_1 > 40) {
+        subp->repeat_end_1 = 40;
+    }
+}
+
+extern u8 D_8008D7E8[][5][4];
+extern u16 D_8008DB08[];
+
+/* Looks up a weapon's five stat values for the status screen; 0xFF marks "unlimited". */
+void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon) {
+    u8 *p = (u8 *)subp;
+    PL_WORK *pl = &Player_work;
+
+    if (weapon < 0) {
+        p[0x11] = p[0x16] = 0;
+        p[0x19] = p[0x1E] = 0;
+        p[0x21] = p[0x26] = 0;
+        p[0x29] = p[0x2E] = 0;
+        p[0x31] = p[0x36] = 0;
+        return;
+    }
+
+    p[0x11] = D_8008D7E8[D_8008DB08[weapon]][0][pl->weapon_data[weapon].attack_level];
+    p[0x19] = D_8008D7E8[D_8008DB08[weapon]][1][pl->weapon_data[weapon].bullet_level];
+    p[0x21] = D_8008D7E8[D_8008DB08[weapon]][2][pl->weapon_data[weapon].dist_level];
+    p[0x29] = D_8008D7E8[D_8008DB08[weapon]][3][pl->weapon_data[weapon].repeat_level];
+    p[0x31] = D_8008D7E8[D_8008DB08[weapon]][4][pl->weapon_data[weapon].unk[0]];
+
+    if (p[0x11] == 0xFF) {
+        p[0x11] = 0x58;
+        p[0x16] = 1;
+    } else {
+        p[0x16] = 0;
+    }
+    if (p[0x19] == 0xFF) {
+        p[0x19] = 0x58;
+        p[0x1E] = 1;
+    } else {
+        p[0x1E] = 0;
+    }
+    if (p[0x21] == 0xFF) {
+        p[0x21] = 0x58;
+        p[0x26] = 1;
+    } else {
+        p[0x26] = 0;
+    }
+    if (p[0x29] == 0xFF) {
+        p[0x29] = 0x58;
+        p[0x2E] = 1;
+    } else {
+        p[0x2E] = 0;
+    }
+    if (p[0x31] == 0xFF) {
+        p[0x31] = 0x58;
+        p[0x36] = 1;
+    } else {
+        p[0x36] = 0;
+    }
+}
 
 void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 flag) {
     POLY_FT4 *ft4_buff_ptr1, *ft4_buff_ptr2;
@@ -563,7 +838,50 @@ void Sub_screen_gauge_set2(s32 x0, s32 y0, s32 power, s32 infi) {
     PRIM_PTR(POLY_FT4) = ft4_buff_ptr2;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_basic_param_set);
+SPRT *Sub_screen_basic_param_set_sub(SPRT *ptr, u32 pos, s32 num, s32 flag);
+
+/* Draws the life gauge, the zenny count and the play time on the sub screen. */
+s32 Sub_screen_basic_param_set(void) {
+    SPRT *ptr, *first;
+    s32 last;
+    s32 life;
+    s32 i;
+    u32 uv;
+
+    first = ptr = PRIM_PTR(SPRT);
+    last = (*(s16 *)((u8 *)&Player_work + 0xB0) - 1) >> 4;
+    life = *(s16 *)((u8 *)&Player_work + 0x6E);
+    *(u32 *)ptr = 0x02000000;
+    ((u32 *)ptr)[1] = 0xE100000D;
+    ((u32 *)ptr)[2] = 0;
+    *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x02000000;
+    ptr++;
+
+    for (i = 0; i <= last; i++) {
+        *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x04000000;
+        *(u32 *)&ptr->r0 = 0x64808080;
+        *(u32 *)&ptr->x0 = (i * 5 + 0x31) | 0x00240000;
+        *(u32 *)&ptr->w = 0x00080008;
+        if (i * 16 < life) {
+            if (i * 16 < life - 16 || !(life & 0xF)) {
+                uv = 0x3E75B870;
+            } else {
+                uv = 0x3E75B878;
+            }
+        } else {
+            uv = 0x3E75B880;
+        }
+        *(u32 *)&ptr->u0 = uv;
+        ptr++;
+    }
+
+    ptr = Sub_screen_basic_param_set_sub(ptr, 0x2400A4, Game_work.zennyCount, 0x306);
+    ptr = Sub_screen_basic_param_set_sub(ptr, 0x240106, (u32)Game_work.time / 108000, 2);
+    ptr = Sub_screen_basic_param_set_sub(ptr, 0x24011A, (u32)Game_work.time / 1800 % 60, 2);
+
+    addPrims(&D_80098934->x70[2], first, ptr - 1);
+    PRIM_PTR(SPRT) = ptr;
+}
 
 SPRT* Sub_screen_basic_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
     s32 d0, d1;
@@ -584,7 +902,39 @@ SPRT* Sub_screen_basic_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
     return ptr;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_status_param_set);
+s32 func_80037604(PL_WORK *arg0, s32 arg1);
+SPRT *Sub_screen_status_param_set_sub(SPRT *ptr, u32 pos, s32 num, s32 flag);
+
+/* Draws a weapon's current and maximum ammunition on the status screen. */
+void Sub_screen_status_param_set(s32 weapon) {
+    SPRT *ptr, *first;
+    s32 max;
+    s32 value;
+
+    first = ptr = PRIM_PTR(SPRT);
+    max = *(s16 *)&Player_work.weapon_data[weapon].unk[2];
+    value = func_80037604(&Player_work, weapon);
+    if (value < 0x7FFF) {
+        *(u32 *)ptr = 0x02000000;
+        ((u32 *)ptr)[1] = 0xE100000C;
+        ((u32 *)ptr)[2] = 0;
+        *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x02000000;
+        ptr++;
+
+        *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x04000000;
+        *(u32 *)&ptr->r0 = 0x64808080;
+        *(u32 *)&ptr->x0 = 0x8C00D1;
+        *(u32 *)&ptr->w = 0x00080006;
+        *(u32 *)&ptr->u0 = 0x3E82F040;
+        ptr++;
+
+        ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00B4, max, 4);
+        ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00D8, value, 4);
+
+        addPrims(&D_80098934->x70[2], first, ptr - 1);
+        PRIM_PTR(SPRT) = ptr;
+    }
+}
 
 SPRT* Sub_screen_status_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
     s32 d0, d1;
@@ -605,7 +955,39 @@ SPRT* Sub_screen_status_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
     return ptr;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_back_ground_set);
+/* Draws the scrolling tiled background of the sub screen. */
+void Sub_screen_back_ground_set(void) {
+    SPRT *ptr, *first;
+    s32 row;
+    s32 col;
+    s32 scroll;
+    s32 x;
+    s32 y;
+
+    first = ptr = PRIM_PTR(SPRT);
+    *(u32 *)ptr = 0x02000000;
+    ((u32 *)ptr)[1] = 0xE100000D;
+    ((u32 *)ptr)[2] = 0;
+    *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x02000000;
+    ptr++;
+
+    for (row = 0; row < 5; row++) {
+        for (col = 0; col < 7; col++) {
+            *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x04000000;
+            *(u32 *)&ptr->r0 = 0x64808080;
+            scroll = *(u16 *)0x1F800002 & 0x3F;
+            x = col * 0x40 - 0x40;
+            y = row * 0x40 - 0x40;
+            *(u32 *)&ptr->u0 = 0x3E7788C0;
+            *(u32 *)&ptr->w = 0x00400040;
+            *(u32 *)&ptr->x0 = ((x + scroll) & 0xFFFF) | ((y + scroll) << 16);
+            ptr++;
+        }
+    }
+
+    addPrims(&D_80098934->x70[7], first, ptr - 1);
+    PRIM_PTR(SPRT) = ptr;
+}
 
 M2C_UNK Sound_call2(M2C_UNK, u8 *);
 
@@ -650,7 +1032,58 @@ void Map_screen_init(void) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Map_screen_task);
+void map_cursor_set(void);
+void map_screen_set(void);
+extern s16 D_8008DB28[];
+extern s16 D_8008DB2C[];
+extern s8 D_800987F5;
+
+/* Runs the map screen: lets the player page between floors and closes it. */
+s32 Map_screen_task(void) {
+    u16 pad = D_800C0C2A;
+    s8 *work = (s8 *)&Map_screen_work;
+    s32 next;
+
+    switch (work[0]) {
+    case 0:
+        map_cursor_set();
+        map_screen_set();
+        if (pad & 0x1009) {
+            Sound_call(0x83, 1, 0);
+            return 1;
+        }
+        if (!(pad & 0x4828) != !(pad & 0x480)) {
+            if (pad & 0x480) {
+                D_800987F5--;
+                if (D_800987F5 < 0) {
+                    D_800987F5 = (*(s8 *)D_800987F4 > 0) ? 2 : 1;
+                }
+            } else {
+                next = ++D_800987F5;
+                if (*(s8 *)D_800987F4 > 0 ? next >= 3 : next >= 2) {
+                    work[5] = 0;
+                }
+            }
+            Sound_call(0x82, 1, 0);
+            work[0]++;
+        }
+        break;
+    case 1:
+        if (*(s8 *)D_800987F4 == 0) {
+            Cd_read_comb((CD_COMB)D_8008DB28[D_800987F5]);
+        } else {
+            Cd_read_comb((CD_COMB)D_8008DB2C[D_800987F5]);
+        }
+        work[0]++;
+        break;
+    case 2:
+        if (Cd_read_sync2() == 0) {
+            *(s8 *)&Map_screen_work = 0;
+        }
+        break;
+    }
+    return 0;
+}
 
 void map_screen_set(void) {
     POLY_FT4* ft4_buff_ptr;

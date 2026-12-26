@@ -59,7 +59,54 @@ void func_8010005C(void) {
     D_800B5320 = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_801000CC);
+#include "stage_st0f_tables.h"
+
+extern s8 D_800C1B61;
+extern s8 D_800C356D;
+extern u8 D_800B55FE[];
+extern RectSt0F D_80164004[];
+extern s32 D_80104B24[];
+extern s32 D_80104C54[];
+extern LayoutSt0F D_80104C64[];
+extern EntrySt0F D_80104D04[];
+extern s32 D_80104D14[];
+void func_8002EA50(s32, s32);
+void func_800371A0(void *, void *);
+void func_8005DC10(s32);
+void func_80100210(void);
+
+// Loads the current area's texture window and layout, then starts the screen.
+void func_801000CC(void) {
+    s8 *area = &D_800C1B61;
+    s32 i = *area;
+    s32 handle;
+    PictureScratch *scratch = (PictureScratch *)0x1F800040;
+    u8 width, height, u, v;
+    s32 image;
+    s32 address = 0x8015C000;
+
+    width = D_80164004[i].w;
+    scratch->width = width;
+    height = D_80164004[i].h;
+    scratch->height = height;
+    u = D_80164004[i].u;
+    scratch->u0 = u;
+    v = D_80164004[i].v;
+    scratch->u1 = width + u;
+    scratch->v0 = v;
+    scratch->v1 = height + v;
+    image = D_80164004[i].data;
+    D_800B55FE[0] = 0;
+    handle = D_80104B24[i];
+    scratch->address = address;
+    scratch->image = image;
+    scratch->data = D_80104C54[i];
+    func_8002EA50(handle, D_800C356D);
+    func_800371A0(&D_80104D04[D_80104D14[*area]], &D_80104C64[*area]);
+    func_8005DC10(0);
+    func_80100210();
+}
+
 void func_8001DEE4(void);
 void func_8001E4C4(void *, void *);
 extern u8 D_801058F8[];
@@ -148,7 +195,15 @@ void func_80100460(EVE_WORK *evp) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_801004AC);
+/* Retires the actor once it is in state 0 or 1. */
+void func_801004AC(u8 *actor) {
+    switch (actor[4]) {
+    case 0:
+    case 1:
+        actor[4] = 0xFF;
+        break;
+    }
+}
 
 extern SCE_TBL D_801058A0;
 
@@ -470,7 +525,42 @@ s32 func_80100DD0(void) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80100E3C);
+extern u8 D_800B526D;
+extern s32 D_80106118;
+extern s32 D_80106144;
+
+/* Starts the stage's entry event once, then reports whether it is still active. */
+s32 func_80100E3C(u8 *actor) {
+    u8 *task;
+
+    switch (actor[4]) {
+    case 0:
+        if (D_800C1B62 < 2) {
+            goto reset;
+        }
+        task = (u8 *)func_8001EB98(&D_80106144);
+        actor[4]++;
+        if (Sce_flag_test(0x212) && !Sce_flag_test(0x214)) {
+            u8 *flags = &D_800B526D;
+
+            *flags |= 0x40;
+            task[3] = 2;
+            return 1;
+        }
+        if (Sce_flag_test(0x209) && !Sce_flag_test(0x211) && Sce_flag_test(0x545)) {
+            func_8001EB98(&D_80106118);
+        }
+    case 1:
+        return 1;
+    case 2:
+    default:
+    reset:
+        actor[4] = 0;
+        Sce_flag_on(0x1FF);
+        return 0;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80100F54);
 
 void func_80100F74(u8 *work) {
@@ -1468,7 +1558,22 @@ s32 func_80103CD8(UpdateActor *update) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80103E08);
+/* Picks the message number for the current event progress. */
+s32 func_80103E08(void) {
+    s32 message;
+
+    if (Sce_flag_test(0x211)) {
+        message = 0xA;
+    } else if (Sce_flag_test(0x545)) {
+        message = 8;
+    } else if (Sce_flag_test(0x209)) {
+        message = 7;
+        Sce_flag_on(0x20A);
+    } else {
+        message = 5;
+    }
+    return message;
+}
 
 extern void (*D_8010612C[])(AnimActor *);
 
@@ -1548,6 +1653,91 @@ s32 func_80104490(UpdateActor *update) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_801045C0);
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_80104798);
-INCLUDE_ASM("config/overlay/splat.us.ST0F/../../../asm/ST0F/ovl0__progbin_r3_st0f.bin/nonmatchings/Code8010005C", func_801047D8);
+extern s8 D_800C1B88;
+M2C_UNK func_8001E390(M2C_UNK);
+M2C_UNK func_8001E3F0(M2C_UNK);
+
+/* Advances the event flags and returns the message number to show. */
+s32 func_801045C0(void) {
+    s32 message = 0x23;
+
+    if (!Sce_flag_test(0x222)) {
+        Sce_flag_on(0x222);
+        return 0x22;
+    }
+    if (!(u8)func_80104798()) {
+        return message;
+    }
+    if (Sce_flag_test(0x207)) {
+        if (Sce_flag_test(0x223)) {
+            return 0x24;
+        }
+    } else {
+        if (Sce_flag_test(0x206)) {
+            if (Sce_flag_test(0x205)) {
+                message = 4;
+            } else {
+                message = 3;
+                Sce_flag_on(0x24B);
+            }
+            Sce_flag_on(0x207);
+            Sce_flag_on(0x223);
+            return message;
+        }
+        if (!Sce_flag_test(0x204)) {
+            Sce_flag_on(0x204);
+            Sce_flag_on(0x236);
+            D_800C1B88 = 0;
+            return 1;
+        }
+        return 2;
+    }
+    if (!(u8)func_801047D8()) {
+        return message;
+    }
+    if (Sce_flag_test(0x211)) {
+        if (Sce_flag_test(0x223)) {
+            return 0xB;
+        }
+    } else {
+        if (Sce_flag_test(0x545)) {
+            Sce_flag_off(0x20A);
+            Sce_flag_off(0x20B);
+            Sce_flag_off(0x20C);
+            Sce_flag_off(0x20D);
+            Sce_flag_off(0x20E);
+            Sce_flag_off(0x545);
+            func_8001E390(0x2E7);
+            func_8001E3F0(9);
+            Sce_flag_on(0x211);
+            Sce_flag_on(0x223);
+            Sce_flag_on(0x568);
+            return 9;
+        }
+        Sce_flag_on(0x209);
+        return 6;
+    }
+    if (Sce_flag_test(0x214) && Sce_flag_test(0x223)) {
+        message = 0xB;
+    }
+    return message;
+}
+
+s32 func_8003B2D4(s32, s32);
+
+// True when flag 0x1E is set and query 6 reports state 3.
+s32 func_80104798(void) {
+    if (Sce_flag_test(0x1E)) {
+        return func_8003B2D4(6, 0x120) == 3;
+    }
+    return 0;
+}
+
+// True when flag 0x27 is set and query 5 reports state 3.
+s32 func_801047D8(void) {
+    if (Sce_flag_test(0x27)) {
+        return func_8003B2D4(5, 0x26) == 3;
+    }
+    return 0;
+}
+

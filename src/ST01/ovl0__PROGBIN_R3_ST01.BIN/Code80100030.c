@@ -22,7 +22,45 @@ void func_80100030(void) {
     *(u8 **)0x1F80006C = D_80100D58;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100098);
+#include "stage_screen_setup.h"
+
+extern s8 D_800C1B61;
+extern s8 D_800C356D;
+extern s32 D_80100D5C[];
+extern void *D_80100D88[];
+extern void *D_80100DA4[];
+extern StageScreenEntry D_80100DA8[];
+extern StageScreenPart D_80100E20[];
+extern s32 D_80100EF8[];
+extern StageTexRect D_80164004[];
+void func_80022FD4(s32);
+void func_8002EA50(void *, s32);
+void func_800371A0(void *, void *);
+void func_8005DC10(s32);
+
+void func_80100098(void) {
+    s8 *room = &D_800C1B61;
+    s32 i;
+    void *tex;
+    StageTexRect *rect;
+
+    func_80022FD4(D_80100D5C[*room]);
+    i = *room;
+    tex = D_80100D88[i];
+    STAGE_TEX_SLOT->w = D_80164004[i].w;
+    STAGE_TEX_SLOT->h = D_80164004[i].h;
+    STAGE_TEX_SLOT->x = D_80164004[i].x;
+    STAGE_TEX_SLOT->y = D_80164004[i].y;
+    STAGE_TEX_SLOT->right = STAGE_TEX_SLOT->w + STAGE_TEX_SLOT->x;
+    STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
+    STAGE_TEX_SLOT->data = D_80164004[i].data;
+    STAGE_TEX_SLOT->buffer = 0x8015C000;
+    STAGE_TEX_SLOT->table = D_80100DA4[i];
+    func_8002EA50(tex, D_800C356D);
+    func_800371A0(&D_80100E20[D_80100EF8[*room]], &D_80100DA8[*room]);
+    func_8005DC10(0);
+}
+
 extern M2C_UNK D_800989F8;
 extern s8 D_800C1B61;
 extern s32 (*D_80100F08[])();
@@ -32,13 +70,67 @@ void func_801001EC(void) {
     D_80100F08[D_800C1B61](&D_800989F8);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010022C);
+M2C_UNK func_80017C30(M2C_UNK);
+M2C_UNK func_8001DDE4(M2C_UNK);
+extern s16 D_80098A72;
+extern s8 D_80098A8C;
+
+// Sets up, then waits for the busy flag to clear before starting sound/event 0x47.
+void func_8010022C(void *actor) {
+    switch (*((u8 *)actor + 4)) {
+    case 0:
+        func_80017C30(8);
+        (*((u8 *)actor + 4))++;
+    case 1:
+        if (D_80098A72 == 0) {
+            func_8001DDE4(0x47);
+            D_80098A8C = 0;
+            (*((u8 *)actor + 4))++;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801002BC);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801002C4);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801002CC);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801002D4);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801002DC);
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801002E4);
+extern u8 D_800BBA90[];
+extern u16 D_800BBA9C[];
+extern u16 D_800BBAE8;
+extern u16 D_800BBB20;
+
+// Scrolls the scene down after a delay, driven by the actor's frame counter.
+void func_801002E4(u8 *a) {
+
+    if (*(s32 *)(a + 0x10) == 0) {
+        D_800BBA9C[0] = 0x82;
+        D_800BBA90[0] &= 0xFD;
+        D_800BBB20 -= 0x38;
+        D_800BBAE8 -= 0x10;
+        {
+            u8 *obj = *(u8 **)(a + 0x24);
+            obj[9] = 1;
+            obj[0xA] = 0;
+        }
+        *(s32 *)(a + 0xC) = 3;
+    }
+    if (*(s32 *)(a + 0x10) == 0x898) {
+        D_800BBA90[0] |= 2;
+    }
+    if (a[6] == 0 && *(s32 *)(a + 0x10) >= 0x899) {
+        if (--*(s32 *)(a + 0xC) == 0) {
+            *(s32 *)(a + 0xC) = 3;
+            if ((s16)--D_800BBA9C[0] == -0xB) {
+                a[6]++;
+            }
+        }
+    }
+}
+
 M2C_UNK func_8001E6C0(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_8001EAE8(M2C_UNK *);
 extern M2C_UNK *D_800BC7F0;
@@ -57,8 +149,69 @@ void func_80100400(void *arg0) {
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010045C);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010049C);
 INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801006A0);
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_801006A8);
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_8010080C);
+#include "stage_st01_scroller.h"
+
+M2C_UNK func_80031824();
+
+// Scripted scroll: moves y down, then x left, then ends the effect.
+void func_801006A8(ScrollerSt01 *obj) {
+    switch (obj->state) {
+    case 0:
+        obj->timerA = 4;
+        obj->timerB = 5;
+        obj->state++;
+        break;
+    case 1:
+        if (--obj->timerA <= 0) {
+            obj->timerA = 4;
+            obj->x--;
+        }
+        if (--obj->timerB <= 0) {
+            obj->y++;
+            obj->timerB = 5;
+            if (obj->y >= 0xDC) {
+                obj->state++;
+            }
+        }
+        break;
+    case 2:
+        if (--obj->timerA <= 0) {
+            obj->x--;
+            obj->timerA = 4;
+            if (obj->x < -0x121) {
+                obj->timerA = 0x1E;
+                obj->state++;
+            }
+        }
+        break;
+    case 3:
+        if (--obj->timerA <= 0) {
+            func_80031824();
+        }
+        break;
+    }
+}
+
+M2C_UNK func_8002F9C4(void *, M2C_UNK);
+M2C_UNK func_800322A8(void *, M2C_UNK, M2C_UNK);
+extern void (*D_80100F8C[])(void *);
+
+// Initialises the object once, then runs its current sub-state and draws it.
+void func_8010080C(u8 *obj) {
+    if (obj[8] == 0) {
+        func_8002F9C4(obj, 0);
+        *(s32 *)(obj + 0x158) = 0x200020;
+        *(s32 *)(obj + 0x15C) = 0x20;
+        *(s16 *)(obj + 0x15E) = 0x4210;
+        *(s16 *)(obj + 0x56) = 0x400;
+        *(s32 *)(obj + 0x78) = 0;
+        *(s32 *)(obj + 0x10) = 0;
+        obj[0] |= 2;
+        obj[8]++;
+    }
+    D_80100F8C[obj[9]](obj);
+    func_800322A8(obj, 0, 0);
+}
 
 void func_801008C0(u8 *work) {
     D_80101094[work[0x8]](work);
@@ -73,5 +226,67 @@ void func_801008FC(void *arg0) {
     M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100920);
-INCLUDE_ASM("config/overlay/splat.us.ST01/../../../asm/ST01/ovl0__PROGBIN_R3_ST01.BIN/nonmatchings/Code80100030", func_80100A70);
+M2C_UNK Close_EVE_WORK(void *);
+void func_80100A70(void *, s32, s32, s32);
+
+// Draws a fading band of scanlines scrolling upward, closing the event past 0x400.
+void func_80100920(u8 *obj) {
+    s32 i;
+    s32 r;
+    s32 top = *(s16 *)(obj + 0x1A);
+
+    for (i = 0; i < 0x10; i++) {
+        s32 code;
+        r = i << 3;
+        code = 0x02000000;
+        func_80100A70(obj, i + 0x20, top + i, (i << 19) | ((i << 11) | code) | r);
+    }
+    for (i = 0; i < 0x90; i++) {
+        s32 row = i + 0x10;
+        func_80100A70(obj, i + 0x30, top + row, 0x02808080);
+    }
+    for (i = 0; i < 0x10; i++) {
+        s32 j = 0x10 - i;
+        s32 row = i + 0xA0;
+        s32 code;
+        r = j << 3;
+        code = 0x02000000;
+        func_80100A70(obj, i + 0xC0, top + row, (j << 19) | ((j << 11) | code) | r);
+    }
+    if (++obj[0xB] >= 3) {
+        obj[0xB] = 0;
+        (*(s16 *)(obj + 0x1A))++;
+    }
+    if (*(s16 *)(obj + 0x1A) >= 0x400) {
+        Close_EVE_WORK(obj);
+    }
+}
+
+#include "stage_st01_linequad.h"
+
+extern u8 *D_80098934;
+
+// Queues a one-pixel-high textured quad showing texture row `row` at screen line `y`.
+void func_80100A70(void *obj, s32 y, s32 row, s32 color) {
+    LineQuadSt01 *p;
+
+    if (row >= 0) if (row < 0x400) {
+        p = *(LineQuadSt01 **)0x1F800070;
+        *(LineQuadSt01 **)0x1F800070 = p + 1;
+        p->tag = 0x09000000;
+        p->rgbc = color | 0x2C000000;
+        p->clut = 0x7C00;
+        p->tpage = ((row >> 8) + 0x15) | 0x20;
+        p->u1 = p->u3 = 0xFF;
+        p->u0 = p->u2 = 0;
+        p->v0 = p->v1 = row;
+        p->v2 = p->v3 = row;
+        p->x0 = p->x2 = 0x20;
+        p->x1 = p->x3 = 0x11F;
+        p->y2 = p->y3 = y + 1;
+        p->y0 = p->y1 = y;
+        ((PrimTagSt01 *)p)->addr = ((PrimTagSt01 *)(D_80098934 + 0x78))->addr;
+        ((PrimTagSt01 *)(D_80098934 + 0x78))->addr = (u32)p;
+    }
+}
+

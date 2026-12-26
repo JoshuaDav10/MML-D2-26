@@ -125,7 +125,54 @@ void func_8010A2A4(u8 *actor) {
     *(s32 *)(actor + 0xB4) = 0x808080;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A35C);
+#include "stage_npc_actor.h"
+
+extern NpcActor *D_800B5334;
+extern u8 Moji_flag[8];
+extern u8 Player_work[];
+void func_80063BC8(void *, s32, s32, s32);
+extern s16 D_800B5206;
+extern u16 D_800C1B60;
+extern u8 D_800C1B91;
+
+/* Notices the player addressing this actor from in front. In area 0x1B it
+ * opens message 0xD2 first and reports once the reply is in; anywhere else it
+ * reports at once. */
+void func_8010A35C(NpcActor *actor) {
+    s32 flag;
+    s32 diff;
+
+    if (*(s8 *)&D_800C1B60 == 0x1B) {
+        if (actor->phase == 0) {
+            if (D_800B5334 == actor) {
+                D_800B5334 = NULL;
+                diff = ((D_800B5206 & 0xFFF) - (*(u16 *)&actor->rot.y & 0xFFF) + 0x180) & 0xFFF;
+                if (diff < 0x300 && !(*(u32 *)&Moji_flag & 0x08000000)) {
+                    func_80063BC8(Player_work, 0, 0, 0xD2);
+                    actor->phase = 1;
+                }
+            }
+        } else {
+            flag = *(u32 *)&Moji_flag;
+            if (!(flag & 0x08000000)) {
+                if ((flag & 0xFF) == 0) {
+                    D_800C1B91 = 1;
+                    actor->phase = 0;
+                } else if ((flag & 0xFF) == 1) {
+                    actor->phase = 0;
+                }
+            }
+        }
+    } else {
+        if (D_800B5334 == actor) {
+            D_800B5334 = NULL;
+            diff = ((D_800B5206 & 0xFFF) - (*(u16 *)&actor->rot.y & 0xFFF) + 0x180) & 0xFFF;
+            if (diff < 0x300) {
+                D_800C1B91 = 1;
+            }
+        }
+    }
+}
 
 extern u8 Player_work[];
 void func_80063BC8(void *, s32, s32, s32);

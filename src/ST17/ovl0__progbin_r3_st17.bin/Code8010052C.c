@@ -316,8 +316,66 @@ void func_80102598(s32 unused, Spark_80108EB8 *spark) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801026C0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801027B0);
+/* Rising spark. A fresh spark starts near its origin with a random life and
+ * size; a live one drifts up, grows, and frees its slot when life runs out. */
+void func_801026C0(s32 unused, Spark_80108EB8 *spark) {
+    s16 r = rand();
+
+    if (spark->state == 0) {
+        spark->state++;
+        spark->life = 0x40 - (r & 7);
+        spark->size = 0x40 - ((r >> 2) & 7);
+        spark->frame = 0;
+        spark->x = spark->origin->x - ((r >> 4) & 0x1F);
+        spark->y = spark->origin->y;
+        spark->z = spark->origin->z - ((r >> 6) & 0x1F);
+    } else {
+        spark->frame += 2;
+        spark->life--;
+        spark->size += 2;
+        spark->y -= 8;
+        spark->y -= r & 7;
+        if (spark->life == 0) {
+            spark->state = 0;
+        }
+    }
+}
+
+void func_801027B0(void *arg0, void *arg1) {
+    s32 randomValue;
+    s32 bits;
+    s32 step;
+    u8 oldStep;
+
+    randomValue = rand();
+    oldStep = M2C_FIELD(arg1, u8 *, 4);
+    step = oldStep & 0xFF;
+    if (step == 0) {
+        M2C_FIELD(arg1, u8 *, 4) = (u8) (oldStep + 1);
+        bits = randomValue << 0x10;
+        M2C_FIELD(arg1, s16 *, 6) = (u16) (0x40 - (randomValue & 3));
+        M2C_FIELD(arg1, s16 *, 8) = (s16) (7 - ((bits >> 0x12) & 1));
+        M2C_FIELD(arg1, u8 *, 5) = 0U;
+        M2C_FIELD(arg1, s16 *, 0xA) = (s16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 0) - ((bits >> 0x14) & 3));
+        M2C_FIELD(arg1, u16 *, 0xC) = (u16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 2) - ((bits >> 0x16) & 3));
+        M2C_FIELD(arg1, s16 *, 0xE) = (s16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 4) - ((bits >> 0x18) & 3));
+        return;
+    } else if (step == 1) {
+        M2C_FIELD(arg1, u8 *, 5) = (u8) (M2C_FIELD(arg1, u8 *, 5) + 1);
+        M2C_FIELD(arg1, s16 *, 6) = (u16) (M2C_FIELD(arg1, s16 *, 6) - 1);
+        M2C_FIELD(arg1, u16 *, 0xC) = (u16) (M2C_FIELD(arg1, u16 *, 0xC) - 1);
+        if ((s16) M2C_FIELD(arg1, s16 *, 6) == 0) {
+            if (M2C_FIELD(arg0, s32 *, 0xC) >= 0x12D) {
+                M2C_FIELD(arg1, u8 *, 4) = 2U;
+                return;
+            }
+            M2C_FIELD(arg1, u8 *, 4) = 0U;
+        } else {
+            return;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801028D0);
 extern u8 D_8011AF44[];
 s32 *func_8002D464();
@@ -1747,13 +1805,173 @@ void func_80110C7C(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110CB8);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110DAC);
+ActorVector func_8011134C(u8 *actor);
+void func_801114E4(u8 *actor);
+
+/* Leaper, step 0 of its jump. Counts the frame and keeps the last position.
+ * On the first pass it picks where to land and plays the launch sound; after
+ * that it flies. */
+void func_80110DAC(u8 *actor) {
+    *(s32 *)(actor + 0xCC) += 1;
+    *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14);
+    *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16);
+    *(u16 *)(actor + 0x94) = *(u16 *)(actor + 0x18);
+    if (actor[0xB] == 0) {
+        actor[0xC] = 1;
+        actor[0x8]++;
+        *(ActorVector *)(actor + 0xA4) = func_8011134C(actor);
+        Sound_call2(0xF1, actor + 0x14);
+    } else {
+        func_801114E4(actor);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80110E58);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80111298);
+void func_80111780(u8 *actor);
+
+/* One frame of the leap flash. For the first four frames its colour fades
+ * from bright green; after that it goes dark and stops being drawn. Ends
+ * itself once every spark has finished, otherwise draws the sparks. */
+void func_80111298(u8 *actor) {
+    u8 red;
+    u8 green;
+    u8 blue;
+
+    if (*(u32 *)(actor + 0xCC) < 4) {
+        red = 0x40 - *(u32 *)(actor + 0xCC) * 0x10;
+        green = 0xE0 - *(u32 *)(actor + 0xCC) * 0x38;
+        blue = red;
+        *(s32 *)(actor + 0x8C) = 0x2E000000 | (blue << 16) | (green << 8) | red;
+    } else {
+        *(s32 *)(actor + 0x8C) = 0x2E000000;
+        actor[0] &= ~2;
+    }
+    (*(s32 *)(actor + 0xCC))++;
+    if (actor[0xB] == 0) {
+        func_800318D8(actor);
+    } else {
+        func_80111780(actor);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011134C);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011142C);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801114E4);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80111780);
+typedef struct {
+    s16 start;  /* frame on which this spark appears */
+    s16 radius; /* distance from the body at that frame */
+    u16 angle;
+    s16 height;
+} LeapSpark;
+
+extern LeapSpark D_8011C138[24];
+
+/* Leaper in flight: draws its ring of 24 sparks. Each spark lives for 16
+ * frames from its own start frame, closing in on the body while it turns
+ * and brightens. When a spark ends, one pending step is used up. */
+void func_801114E4(u8 *actor) {
+    ActorVector pos;
+    s32 *prim;
+    s16 angle;
+    s16 frame;
+    s16 rise;
+    s16 radius;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 i;
+
+    for (i = 0; i < 24; i++) {
+        frame = *(s32 *)(actor + 0xCC);
+        if (D_8011C138[i].start < frame && frame < D_8011C138[i].start + 0x10) {
+            prim = func_8002D464();
+            frame = *(s32 *)(actor + 0xCC) - D_8011C138[i].start;
+            angle = (D_8011C138[i].angle + frame * 0x18) & 0xFFF;
+            rise = D_8011C138[i].height - frame * (D_8011C138[i].height / 16);
+            radius = D_8011C138[i].radius - frame * (D_8011C138[i].radius / 16);
+            if (frame < 8) {
+                red = (frame + 1) * 12;
+                green = (frame + 1) * 28;
+                blue = red;
+            } else {
+                red = 0x60;
+                green = 0xE0;
+                blue = 0x60;
+            }
+            pos.x = *(s16 *)(actor + 0x14) + ((rsin(angle) * radius) >> 12);
+            pos.z = *(s16 *)(actor + 0x18) + ((rcos(angle) * radius) >> 12);
+            pos.y = *(s16 *)(actor + 0x16) + rise;
+            prim[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
+            prim[2] = (pos.y << 16) + pos.x;
+            prim[4] = pos.z;
+            prim[3] = 0x3D482040;
+            prim[5] = 0x2E205F;
+            prim[7] = 0x3F40;
+            prim[9] = 0x3F5F;
+            prim[6] = 0x40;
+            prim[8] = 0;
+        }
+        if (frame == D_8011C138[i].start + 0x10) {
+            actor[0xB]--;
+            *(u16 *)(actor + 0x98) += 8;
+        }
+    }
+}
+
+/* Draws the 24 leap sparks. Each one waits for its start frame, growing
+ * slowly; for the 16 frames after that it grows at half the rate and fades.
+ * A spark that reaches its last frame is counted off. */
+void func_80111780(u8 *actor) {
+    ActorVector pos;
+    s32 *prim;
+    s16 angle;
+    s16 elapsed;
+    s16 rise;
+    s16 radius;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 i;
+
+    for (i = 0; i < 24; i++) {
+        if (*(u32 *)(actor + 0xCC) < D_8011C138[i].start + 0x10) {
+            prim = func_8002D464();
+            if (*(u32 *)(actor + 0xCC) < D_8011C138[i].start) {
+                red = 0x60;
+                green = 0xE0;
+                blue = 0x60;
+                angle = D_8011C138[i].angle;
+                rise = (D_8011C138[i].height / 16) * *(u32 *)(actor + 0xCC);
+                radius = (D_8011C138[i].radius / 16) * *(u32 *)(actor + 0xCC);
+            } else {
+                elapsed = *(u32 *)(actor + 0xCC) - D_8011C138[i].start;
+                red = 0x60 - elapsed * 6;
+                green = 0xE0 - elapsed * 14;
+                blue = red;
+                angle = D_8011C138[i].angle;
+                rise = D_8011C138[i].start * (D_8011C138[i].height / 16);
+                radius = D_8011C138[i].start * (D_8011C138[i].radius / 16);
+                rise += elapsed * (D_8011C138[i].height / 32);
+                radius += elapsed * (D_8011C138[i].radius / 32);
+            }
+            pos.x = *(s16 *)(actor + 0x14) + ((rsin(angle) * radius) >> 12);
+            pos.z = *(s16 *)(actor + 0x18) + ((rcos(angle) * radius) >> 12);
+            pos.y = *(s16 *)(actor + 0x16) + rise;
+            prim[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
+            prim[2] = (pos.y << 16) + pos.x;
+            prim[4] = pos.z;
+            prim[3] = 0x3D482040;
+            prim[5] = 0x2E205F;
+            prim[7] = 0x3F40;
+            prim[9] = 0x3F5F;
+            prim[6] = 0x30;
+            prim[8] = 0;
+        }
+        if (*(u32 *)(actor + 0xCC) == D_8011C138[i].start + 0x10) {
+            actor[0xB]--;
+        }
+    }
+}
+
 /* Calls the handler selected by byte 8, passing the actor and its sub-block at 0x88. */
 extern s32 (*D_8011C1F8[])();
 
@@ -1976,10 +2194,110 @@ s32 func_801146A8(PaletteAnim *anim) {
     return 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_8011475C);
+extern s8 D_800C1B60;
+extern s32 D_8011C590[];
+void *func_800316BC(void);
+s32 func_8003AC24(s32 id);
+
+/* Starts five overlay pieces and then closes this event. Each piece gets
+ * its picture from a table of five; a second set of five is used on every
+ * stage variant except number 2. Pieces inherit this event's hidden flag. */
+/* Old-style definition: the caller in this file passes its own argument
+ * straight through and is recorded as calling this with none. */
+M2C_UNK func_8011475C(work)
+    u8 *work;
+{
+    u8 *piece;
+    s32 i;
+    s32 first;
+
+    first = (D_800C1B60 != 2) ? 5 : 0;
+    for (i = 0; i < 5; i++) {
+        piece = func_800316BC();
+        if (piece != NULL) {
+            piece[0] = 1;
+            piece[2] = 6;
+            piece[3] = i;
+            piece[0xD] = 0;
+            piece[0xC] = 0;
+            piece[0xF] = 1;
+            *(s32 *)(piece + 0x1C) = func_8003AC24(D_8011C590[i + first]);
+            if (work[6] & 0x20) {
+                piece[6] |= 0x20;
+            }
+        }
+    }
+    Close_EVE_WORK(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114854);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801148E0);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_801149C0);
+typedef struct {
+    u8 frame; /* which 48-wide cell of the texture strip to show */
+    u8 hold;  /* frames to stay on it */
+} StripStep;
+
+extern StripStep D_8011C5B8[];
+
+void func_8002DC84(s32 *out, s32 id, s32 arg2, s32 count);
+void func_8002DD1C(u8 *out, s32 table, s32 index);
+void func_8002DE04(s32 table, s32 index, s32 *src);
+
+/* Animates a 14-step texture strip. Counts frames on the current step, moves
+ * to the next when its hold runs out, and rewrites the left and right
+ * texture edges of the first quad for the cell now showing. */
+void func_801148E0(s8 *work) {
+    u8 uv[8];
+    s32 info[4];
+    s32 left;
+
+    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 4);
+    func_8002DD1C(uv, info[2], 0);
+    work[0xC]++;
+    if (work[0xC] == D_8011C5B8[work[0xD]].hold) {
+        work[0xD]++;
+        work[0xC] = 0;
+        if (work[0xD] == 0xE) {
+            work[0xD] = 0;
+        }
+    }
+    left = D_8011C5B8[work[0xD]].frame * 0x30;
+    uv[0] = left + 1;
+    uv[2] = left + 0x2E;
+    uv[4] = left + 1;
+    uv[6] = left + 0x2E;
+    func_8002DE04(info[2], 0, (s32 *)uv);
+}
+
+/* Hold times of the 5-step strip: the second byte of each two-byte step,
+ * stored straight after the 14 steps of the first strip. */
+extern u8 D_8011C5D5[];
+
+/* Animates the second, 5-step texture strip. Counts frames on the current
+ * step, moves on when its hold runs out, and rewrites the texture edges of
+ * the first quad (mirrored) for the cell now showing. */
+void func_801149C0(s8 *work) {
+    u8 uv[8];
+    s32 info[4];
+    s32 left;
+
+    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 5);
+    func_8002DD1C(uv, info[2], 0);
+    work[0xC]++;
+    if (work[0xC] == D_8011C5D5[work[0xD] * 2]) {
+        work[0xD]++;
+        work[0xC] = 0;
+        if (work[0xD] == 5) {
+            work[0xD] = 0;
+        }
+    }
+    left = D_8011C5B8[work[0xD]].frame * 0x30;
+    uv[0] = left + 0x2E;
+    uv[2] = left + 0x2E;
+    uv[4] = left + 1;
+    uv[6] = left + 1;
+    func_8002DE04(info[2], 0, (s32 *)uv);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114AA0);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114B80);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80114D30);

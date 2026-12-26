@@ -215,7 +215,23 @@ void func_801016C0(EVE_WORK *evp) {
 /* PARKED: the x4==0xFF arm returns with $v0 still holding the 0xFF
  * comparison constant, and the li $v0,1 in the beq delay slot is dead.
  * No clean source shape reproduces that; revisit with ./diff.py. */
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101064", func_80101704);
+// Sets the follow-up story flags once flag 0x235 is set; returns 1 when already finished.
+s32 func_80101704(u8 *actor) {
+    switch (actor[4]) {
+    case 0:
+        if (Sce_flag_test(0x235)) {
+            Sce_flag_on(0x7E2);
+            Sce_flag_on(0x7E3);
+            Sce_flag_on(0x7E4);
+            Sce_flag_on(0x7E8);
+        }
+    default:
+        Sce_flag_on(0x1FF);
+        return 0;
+    case 0xFF:
+        return 1;
+    }
+}
 
 s32 func_80101778(EVE_WORK *evp) {
     if (evp->x4 == 0) {

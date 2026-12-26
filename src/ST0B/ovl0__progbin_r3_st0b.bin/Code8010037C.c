@@ -1961,8 +1961,66 @@ void func_8010A834(s32 unused, Spark_80108EB8 *spark) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010A95C);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010AA4C);
+/* Rising spark. A fresh spark starts near its origin with a random life and
+ * size; a live one drifts up, grows, and frees its slot when life runs out. */
+void func_8010A95C(s32 unused, Spark_80108EB8 *spark) {
+    s16 r = rand();
+
+    if (spark->state == 0) {
+        spark->state++;
+        spark->life = 0x40 - (r & 7);
+        spark->size = 0x40 - ((r >> 2) & 7);
+        spark->frame = 0;
+        spark->x = spark->origin->x - ((r >> 4) & 0x1F);
+        spark->y = spark->origin->y;
+        spark->z = spark->origin->z - ((r >> 6) & 0x1F);
+    } else {
+        spark->frame += 2;
+        spark->life--;
+        spark->size += 2;
+        spark->y -= 8;
+        spark->y -= r & 7;
+        if (spark->life == 0) {
+            spark->state = 0;
+        }
+    }
+}
+
+void func_8010AA4C(void *arg0, void *arg1) {
+    s32 randomValue;
+    s32 bits;
+    s32 step;
+    u8 oldStep;
+
+    randomValue = rand();
+    oldStep = M2C_FIELD(arg1, u8 *, 4);
+    step = oldStep & 0xFF;
+    if (step == 0) {
+        M2C_FIELD(arg1, u8 *, 4) = (u8) (oldStep + 1);
+        bits = randomValue << 0x10;
+        M2C_FIELD(arg1, s16 *, 6) = (u16) (0x40 - (randomValue & 3));
+        M2C_FIELD(arg1, s16 *, 8) = (s16) (7 - ((bits >> 0x12) & 1));
+        M2C_FIELD(arg1, u8 *, 5) = 0U;
+        M2C_FIELD(arg1, s16 *, 0xA) = (s16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 0) - ((bits >> 0x14) & 3));
+        M2C_FIELD(arg1, u16 *, 0xC) = (u16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 2) - ((bits >> 0x16) & 3));
+        M2C_FIELD(arg1, s16 *, 0xE) = (s16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 4) - ((bits >> 0x18) & 3));
+        return;
+    } else if (step == 1) {
+        M2C_FIELD(arg1, u8 *, 5) = (u8) (M2C_FIELD(arg1, u8 *, 5) + 1);
+        M2C_FIELD(arg1, s16 *, 6) = (u16) (M2C_FIELD(arg1, s16 *, 6) - 1);
+        M2C_FIELD(arg1, u16 *, 0xC) = (u16) (M2C_FIELD(arg1, u16 *, 0xC) - 1);
+        if ((s16) M2C_FIELD(arg1, s16 *, 6) == 0) {
+            if (M2C_FIELD(arg0, s32 *, 0xC) >= 0x12D) {
+                M2C_FIELD(arg1, u8 *, 4) = 2U;
+                return;
+            }
+            M2C_FIELD(arg1, u8 *, 4) = 0U;
+        } else {
+            return;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010AB6C);
 extern u8 D_8011B3D8[];
     s32 y;
@@ -2402,13 +2460,173 @@ void func_8010FA3C(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010FA78);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010FB6C);
+ActorVector func_8011010C(u8 *actor);
+void func_801102A4(u8 *actor);
+
+/* Leaper, step 0 of its jump. Counts the frame and keeps the last position.
+ * On the first pass it picks where to land and plays the launch sound; after
+ * that it flies. */
+void func_8010FB6C(u8 *actor) {
+    *(s32 *)(actor + 0xCC) += 1;
+    *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14);
+    *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16);
+    *(u16 *)(actor + 0x94) = *(u16 *)(actor + 0x18);
+    if (actor[0xB] == 0) {
+        actor[0xC] = 1;
+        actor[0x8]++;
+        *(ActorVector *)(actor + 0xA4) = func_8011010C(actor);
+        Sound_call2(0xF1, actor + 0x14);
+    } else {
+        func_801102A4(actor);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010FC18);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80110058);
+void func_80110540(u8 *actor);
+
+/* One frame of the leap flash. For the first four frames its colour fades
+ * from bright green; after that it goes dark and stops being drawn. Ends
+ * itself once every spark has finished, otherwise draws the sparks. */
+void func_80110058(u8 *actor) {
+    u8 red;
+    u8 green;
+    u8 blue;
+
+    if (*(u32 *)(actor + 0xCC) < 4) {
+        red = 0x40 - *(u32 *)(actor + 0xCC) * 0x10;
+        green = 0xE0 - *(u32 *)(actor + 0xCC) * 0x38;
+        blue = red;
+        *(s32 *)(actor + 0x8C) = 0x2E000000 | (blue << 16) | (green << 8) | red;
+    } else {
+        *(s32 *)(actor + 0x8C) = 0x2E000000;
+        actor[0] &= ~2;
+    }
+    (*(s32 *)(actor + 0xCC))++;
+    if (actor[0xB] == 0) {
+        func_800318D8(actor);
+    } else {
+        func_80110540(actor);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8011010C);
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801101EC);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801102A4);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80110540);
+typedef struct {
+    s16 start;  /* frame on which this spark appears */
+    s16 radius; /* distance from the body at that frame */
+    u16 angle;
+    s16 height;
+} LeapSpark;
+
+extern LeapSpark D_8011B668[24];
+
+/* Leaper in flight: draws its ring of 24 sparks. Each spark lives for 16
+ * frames from its own start frame, closing in on the body while it turns
+ * and brightens. When a spark ends, one pending step is used up. */
+void func_801102A4(u8 *actor) {
+    ActorVector pos;
+    s32 *prim;
+    s16 angle;
+    s16 frame;
+    s16 rise;
+    s16 radius;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 i;
+
+    for (i = 0; i < 24; i++) {
+        frame = *(s32 *)(actor + 0xCC);
+        if (D_8011B668[i].start < frame && frame < D_8011B668[i].start + 0x10) {
+            prim = func_8002D464();
+            frame = *(s32 *)(actor + 0xCC) - D_8011B668[i].start;
+            angle = (D_8011B668[i].angle + frame * 0x18) & 0xFFF;
+            rise = D_8011B668[i].height - frame * (D_8011B668[i].height / 16);
+            radius = D_8011B668[i].radius - frame * (D_8011B668[i].radius / 16);
+            if (frame < 8) {
+                red = (frame + 1) * 12;
+                green = (frame + 1) * 28;
+                blue = red;
+            } else {
+                red = 0x60;
+                green = 0xE0;
+                blue = 0x60;
+            }
+            pos.x = *(s16 *)(actor + 0x14) + ((rsin(angle) * radius) >> 12);
+            pos.z = *(s16 *)(actor + 0x18) + ((rcos(angle) * radius) >> 12);
+            pos.y = *(s16 *)(actor + 0x16) + rise;
+            prim[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
+            prim[2] = (pos.y << 16) + pos.x;
+            prim[4] = pos.z;
+            prim[3] = 0x3D482040;
+            prim[5] = 0x2E205F;
+            prim[7] = 0x3F40;
+            prim[9] = 0x3F5F;
+            prim[6] = 0x40;
+            prim[8] = 0;
+        }
+        if (frame == D_8011B668[i].start + 0x10) {
+            actor[0xB]--;
+            *(u16 *)(actor + 0x98) += 8;
+        }
+    }
+}
+
+/* Draws the 24 leap sparks. Each one waits for its start frame, growing
+ * slowly; for the 16 frames after that it grows at half the rate and fades.
+ * A spark that reaches its last frame is counted off. */
+void func_80110540(u8 *actor) {
+    ActorVector pos;
+    s32 *prim;
+    s16 angle;
+    s16 elapsed;
+    s16 rise;
+    s16 radius;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 i;
+
+    for (i = 0; i < 24; i++) {
+        if (*(u32 *)(actor + 0xCC) < D_8011B668[i].start + 0x10) {
+            prim = func_8002D464();
+            if (*(u32 *)(actor + 0xCC) < D_8011B668[i].start) {
+                red = 0x60;
+                green = 0xE0;
+                blue = 0x60;
+                angle = D_8011B668[i].angle;
+                rise = (D_8011B668[i].height / 16) * *(u32 *)(actor + 0xCC);
+                radius = (D_8011B668[i].radius / 16) * *(u32 *)(actor + 0xCC);
+            } else {
+                elapsed = *(u32 *)(actor + 0xCC) - D_8011B668[i].start;
+                red = 0x60 - elapsed * 6;
+                green = 0xE0 - elapsed * 14;
+                blue = red;
+                angle = D_8011B668[i].angle;
+                rise = D_8011B668[i].start * (D_8011B668[i].height / 16);
+                radius = D_8011B668[i].start * (D_8011B668[i].radius / 16);
+                rise += elapsed * (D_8011B668[i].height / 32);
+                radius += elapsed * (D_8011B668[i].radius / 32);
+            }
+            pos.x = *(s16 *)(actor + 0x14) + ((rsin(angle) * radius) >> 12);
+            pos.z = *(s16 *)(actor + 0x18) + ((rcos(angle) * radius) >> 12);
+            pos.y = *(s16 *)(actor + 0x16) + rise;
+            prim[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
+            prim[2] = (pos.y << 16) + pos.x;
+            prim[4] = pos.z;
+            prim[3] = 0x3D482040;
+            prim[5] = 0x2E205F;
+            prim[7] = 0x3F40;
+            prim[9] = 0x3F5F;
+            prim[6] = 0x30;
+            prim[8] = 0;
+        }
+        if (*(u32 *)(actor + 0xCC) == D_8011B668[i].start + 0x10) {
+            actor[0xB]--;
+        }
+    }
+}
+
 extern void (*D_8011B758[])(UpdateActor *);
 /* Run the current routine, animate, and test the hit box at the old position. */
 void func_8011083C(UpdateActor *actor) {

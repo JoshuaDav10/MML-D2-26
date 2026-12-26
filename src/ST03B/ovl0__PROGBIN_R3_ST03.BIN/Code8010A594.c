@@ -15,7 +15,29 @@ void func_8010A594(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A5D0);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A788);
+extern void (*D_8011706C[])(UpdateActor *);
+
+// Per-frame update: save the previous pose, run the current step, then animate and draw.
+void func_8010A788(UpdateActor *actor) {
+    saveActorPose(actor);
+    *(s16 *)((u8 *)actor + 0x34A) = rand();
+    D_8011706C[actor->step](actor);
+    if (actor->state.flags & 1) {
+        actor->step = 0;
+        *(s16 *)((u8 *)actor + 0xA) = 0;
+        actor->state.flags &= 0xFFFE;
+    }
+    if (actor->prevAction != actor->action) {
+        func_800322A8(actor, actor->action, 0);
+    } else {
+        func_80032488(actor);
+    }
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0x30, 0x200, 0);
+    }
+    func_80051B68(actor, 1, -1, 0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A8D4);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A8F4);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A914);
@@ -45,15 +67,162 @@ void func_8010A9A8(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AA28);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AB8C);
+M2C_UNK Sce_flag_on(M2C_UNK);
+M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK func_8002FEA4(u8 *, s16, M2C_UNK, M2C_UNK);
+M2C_UNK func_8004B414(void *);
+extern ActorVector D_801170A4;
+
+// Waits for flag 0x609, then walks the actor to a fixed spot and raises flag 0x607.
+void func_8010AB8C(UpdateActor *actor) {
+    u8 *work = (u8 *)actor + 0x348;
+    s32 dx, dz;
+
+    switch (((u8 *)actor)[0xA]) {
+    case 0:
+        ((u8 *)actor)[0xA]++;
+    case 1:
+        if (Sce_flag_test(0x609) != 0) {
+            Sce_flag_off(0x609);
+            actor->action = 2;
+            ((u8 *)actor)[0xA]++;
+            *(s16 *)(work + 4) = 0x5A;
+        }
+        break;
+    case 2:
+        actor->rot.y = (actor->rot.y + func_80031BEC(&actor->pos, &D_801170A4, actor->rot.y, 0x50)) & 0xFFF;
+        func_8002FEA4((u8 *)actor, 0x140, 0, 0);
+        func_8004B414(actor);
+        dx = actor->pos.x - D_801170A4.x;
+        dz = actor->pos.z - D_801170A4.z;
+        if (dx * dx + dz * dz < 0x800) {
+            Sce_flag_on(0x607);
+            ((u8 *)actor)[0xA]++;
+        }
+        if (((s8 *)actor)[0xA6] == 1) {
+            Sound_call(0x10B, 0, 0);
+        }
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010ACFC);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AEEC);
+void func_8010AFC0(UpdateActor *);
+
+// Per-frame update: save the previous pose, run the behaviour, then animate.
+void func_8010AEEC(UpdateActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    func_8010AFC0(actor);
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0x30, 0x200, 0);
+    }
+    if (actor->step != 0) {
+        func_80032488(actor);
+    } else {
+        actor->step++;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AFC0);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B2CC);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B370);
+void func_8002F9C4(s32, s32);
+extern u8 D_801170AC[];
+
+// Initialises the actor's model and height, then resets its step and phase.
+void func_8010B2CC(u8 *actor) {
+    s32 y;
+
+    *(s16 *)(actor + 0x64) = 0x80;
+    actor[0] |= 2;
+    func_8002F9C4((s32)actor, (s32)(actor + 3));
+    *(s32 *)(actor + 0x158) = 0x02000200;
+    *(s32 *)(actor + 0x15C) = 0x200;
+    *(s16 *)(actor + 0x15E) = 0x4210;
+    *(s32 *)(actor + 0x78) = 0;
+    y = func_80048E6C(actor);
+    *(s16 *)(actor + 0x16) = y;
+    *(s32 *)(actor + 0x20) = y << 16;
+    *(s16 *)(actor + 0x6E) = 0;
+    *(s16 *)(actor + 0xB0) = 0;
+    *(s16 *)(actor + 0xB2) = 0;
+    *(u8 **)(actor + 0x10) = D_801170AC;
+    func_800322A8(actor, 0, 0);
+    actor[9] = 0;
+    actor[0xA] = 0;
+}
+
+void func_8010B444(UpdateActor *);
+
+// Per-frame update: save the previous pose, run the behaviour, then animate.
+void func_8010B370(UpdateActor *actor) {
+    actor->prevPos = actor->pos;
+    actor->prevFixed = actor->fixed;
+    actor->prevRot = actor->rot;
+    func_8010B444(actor);
+    if (actor->flags & 2) {
+        func_8002C8CC(actor, 0x30, 0x200, 0);
+    }
+    if (actor->step != 0) {
+        func_80032488(actor);
+    } else {
+        actor->step++;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B444);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B63C);
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B6D0);
+
+// Initialises the actor's model and height, then resets its step.
+void func_8010B63C(u8 *actor) {
+    s32 y;
+
+    *(s16 *)(actor + 0x64) = 0x80;
+    actor[0] |= 2;
+    func_8002F9C4((s32)actor, (s32)(actor + 3));
+    *(s32 *)(actor + 0x158) = 0x02000200;
+    *(s32 *)(actor + 0x15C) = 0x200;
+    *(s16 *)(actor + 0x15E) = 0x4210;
+    *(s32 *)(actor + 0x78) = 0;
+    y = func_80048E6C(actor);
+    *(s16 *)(actor + 0x16) = y;
+    *(s32 *)(actor + 0x20) = y << 16;
+    *(s16 *)(actor + 0x6E) = 0;
+    *(s16 *)(actor + 0xB0) = 0;
+    *(s16 *)(actor + 0xB2) = 0;
+    func_800322A8(actor, 0, 0);
+    actor[9] = 0;
+}
+
+// Places the actor at its fixed starting spot and starts its first animation.
+void func_8010B6D0(UpdateActor *actor) {
+    u8 *a = (u8 *)actor;
+
+    a[3] = 1;
+    *(s32 *)(a + 0x158) = 0x02000200;
+    *(s32 *)(a + 0x15C) = 0x200;
+    *(s32 *)(a + 0x64) = 0;
+    *(s32 *)(a + 0x54) = 0;
+    *(s32 *)(a + 0x58) = 0;
+    *(s32 *)(a + 0x44) = 0;
+    *(s32 *)(a + 0x48) = 0;
+    *(s32 *)(a + 0x64) = 0;
+    *(s32 *)(a + 0x70) = 0;
+    *(s32 *)(a + 0x74) = 0;
+    actor->rot.y = 0x800;
+    actor->flags |= 2;
+    actor->prevRot = actor->rot;
+    actor->pos.x = -0x9C0;
+    actor->pos.y = -1;
+    actor->pos.z = -0x5277;
+    actor->x15E = 0x4210;
+    actor->fixed.x = actor->prevFixed.x = actor->pos.x << 16;
+    actor->fixed.z = actor->prevFixed.z = actor->pos.z << 16;
+    actor->fixed.y = actor->prevFixed.y = actor->pos.y << 16;
+    func_8002F9C4((s32)actor, (s32)(a + 3));
+    func_800322A8(actor, 0, 0);
+    actor->routine++;
+}
+
 M2C_UNK func_8001DDE4(M2C_UNK);
 extern s16 D_800B51C8;
 

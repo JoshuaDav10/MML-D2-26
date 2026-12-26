@@ -56,9 +56,149 @@ extern u16 *D_801F8300;
 
 // clang-format off
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/main", main);
+void func_80012938(void);
+void idk_Init_system_maybe(void);
+void func_80012E10(s32, s32);
+void func_800131FC(void);
+int VSync(int mode);
+void func_80017734(void);
+void func_80012298(void);
+void func_80012C80(void);
+void func_8001A110(void);
+void func_8001C95C(void);
+void func_800203A8(void);
+void func_80053B40(void);
+void func_80064060(void);
+void func_80017B24(void);
+void func_800178FC(void);
+extern s32 D_800806EC[][2];
+extern s32 D_80097864;
+extern s32 D_80098810;
+extern s32 D_80098864;
+extern u8 D_80098A8C;
+extern volatile s32 D_80098A90;
+extern u32 D_8009AE48[2][0x200];
+extern u32 D_8009BF88[2][0x200];
+extern u32 D_800A4D40[2][0x1000];
+extern s32 D_800D9BCC;
+extern s32 D_800D9BD0;
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/main", idk_Init_system_maybe);
+/* Program entry point: initialises the system, then runs the frame loop forever. */
+void main(void) {
+    s32 buf;
+
+    if (D_80097864 == 0) {
+        func_80012938();
+    }
+    idk_Init_system_maybe();
+    func_80012E10(0, (s32)func_800131FC);
+    while (1) {
+        while ((u32)idk_framecounter_maybe < *(u8*)0x1F800001) {
+        }
+        idk_framecounter_maybe = 0;
+        D_800D9BCC = D_800D9BD0 = VSync(1);
+        D_80098A90 = DrawSync(1);
+        DrawSync(0);
+        ResetGraph(1);
+        if (D_80098A8C == 0) {
+            PutDispEnv((DISPENV*)D_80098934);
+            PutDrawEnv((DRAWENV*)((u8*)D_80098934 + 0x14));
+        }
+        func_80017734();
+        if (D_80098810 == 0) {
+            DrawOTag((unsigned long*)((u8*)D_80098934 + 0x8C));
+        }
+        func_80012298();
+        buf = *(u8*)0x1F800000 ^ 1;
+        *(u8*)0x1F800000 = buf;
+        D_80098934 = (UnkStruc_80098934*)&D_800C0C48[buf];
+        *(u32**)0x1F80003C = D_800A4D40[buf];
+        ClearOTagR(((DB*)D_80098934)->ot, 8);
+        ClearOTagR((unsigned long*)D_800A4D40[*(u8*)0x1F800000], 0x1000);
+        ClearOTagR((unsigned long*)D_8009BF88[*(u8*)0x1F800000], 0x200);
+        ClearOTagR((unsigned long*)D_8009AE48[*(u8*)0x1F800000], 0x200);
+        *(s32*)0x1F800070 = D_800806EC[D_80098864][*(u8*)0x1F800000];
+        func_80012C80();
+        func_8001A110();
+        func_8001C95C();
+        func_800203A8();
+        func_80053B40();
+        func_80064060();
+        DrawSync(0);
+        func_80017B24();
+        func_800178FC();
+        if (D_80097864 != 0) {
+            __asm__ volatile(".word 0x0001000D");
+        }
+        *(u16*)0x1F800002 += 1;
+    }
+}
+
+void ResetCallback(void);
+void func_8001B3E4(void);
+void func_80077748(s32);
+void InitGeom(void);
+void func_8007B118(s32, s32);
+void func_8007B138(s32);
+void func_800177CC(u8*, u8*);
+void InitPAD(u8*, s32, u8*, s32);
+void StartPAD(void);
+void func_8006479C(void);
+void func_80019DE0(void);
+void func_800120A8(void);
+void func_80012BC4(void);
+void VSyncCallback(void*);
+void func_8002037C(void);
+s32 vsync_cb(void);
+s32 rcos(s32);
+s32 rsin(s32);
+extern u8 D_800C0C00[];
+extern u8 D_800C0D68[];
+extern u8 D_800C0FC0[];
+extern s32 D_800C0C34;
+extern s32 D_800C0D9C;
+extern s32 D_800D9B00;
+extern s16 D_800BAEB0[];
+extern s16 D_800BBCF8[];
+extern s32 D_80098824;
+
+/* Initialises the hardware, pads, display buffers and the sine and cosine tables. */
+void idk_Init_system_maybe(void) {
+    s32 i;
+
+    ResetCallback();
+    func_8001B3E4();
+    ResetGraph(3);
+    D_80098A8C = 1;
+    func_80077748(0);
+    InitGeom();
+    func_8007B118(0xA0, 0x78);
+    func_8007B138(0x180);
+    func_800177CC(D_800C0C00, D_800C0C00 + 0x4C8);
+    func_800177CC(D_800C0D68, D_800C0D68 + 0x4C8);
+    func_800177CC(D_800C0FC0, D_800C0FC0 + 0x4C8);
+    InitPAD(D_800C0C00, 8, D_800C0D68, 8);
+    D_800C0C34 = 0x4001;
+    D_800C0D9C = 0x4001;
+    StartPAD();
+    func_8006479C();
+    func_80019DE0();
+    ChangeClearPAD(0);
+    func_800120A8();
+    func_80012BC4();
+    D_80098934 = (UnkStruc_80098934*)D_800C0C48;
+    D_800D9B00 = 0;
+    *(u8*)0x1F800000 = 0;
+    *(u8*)0x1F800001 = 2;
+    VSyncCallback(vsync_cb);
+    D_80098824 = 0;
+    D_80098864 = 0;
+    for (i = 0; i < 0x1000; i += 0x40) {
+        D_800BAEB0[i >> 6] = rcos(i);
+        D_800BBCF8[i >> 6] = rsin(i);
+    }
+    func_8002037C();
+}
 
 void func_800120A8(void) {
     SetDefDrawEnv(&D_800C0C48[0].draw, 0, 0, 320, 240);
@@ -231,7 +371,40 @@ void func_80012988(s32 *p) {
     *p = orig;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/main", func_80012A5C);
+void func_8001FE38(s32, void*, ...);
+extern u8 D_80010040[];
+extern u8 D_800979AC[];
+extern u8 D_800979BC[];
+extern u8 D_800987D4;
+
+/* Prints a sixteen-row hex dump of a buffer as words, halfwords or bytes. */
+void func_80012A5C(u8* data, u32 mode) {
+    u32 i;
+
+    D_800987D4 = 0;
+    switch (mode) {
+    case 0:
+        for (i = 0; i < 16; i++) {
+            func_8001FE38((i * 0x1000 + 0x5000) | 0x10, D_800979AC, &data[i * 8],
+                          *(s32*)&data[i * 8], *(s32*)&data[i * 8 + 4]);
+        }
+        break;
+    case 1:
+        for (i = 0; i < 16; i++) {
+            func_8001FE38((i * 0x1000 + 0x5000) | 0x10, D_800979BC, &data[i * 8],
+                          *(u16*)&data[i * 8], *(u16*)&data[i * 8 + 2],
+                          *(u16*)&data[i * 8 + 4], *(u16*)&data[i * 8 + 6]);
+        }
+        break;
+    case 2:
+        for (i = 0; i < 16; i++) {
+            func_8001FE38((i * 0x1000 + 0x5000) | 0x10, D_80010040, &data[i * 8],
+                          data[i * 8], data[i * 8 + 1], data[i * 8 + 2], data[i * 8 + 3],
+                          data[i * 8 + 4], data[i * 8 + 5], data[i * 8 + 6], data[i * 8 + 7]);
+        }
+        break;
+    }
+}
 
 /* Thread-slot table init: 4 slots of 0x80 at 0x801F8100.
    ktab = the PSX kernel "table of tables" at 0x100; ktab[4] (= *(u32*)0x110)
@@ -284,7 +457,45 @@ void func_80012BC4(void) {
     D_801F8300 = (u16 *)0x801F8100;
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/main", func_80012C80);
+void* OpenTh(s32, s32, s32);
+void StopCallback(void);
+
+#include "stage_task_slot.h"
+#define CUR_TASK (*(TaskSlot**)0x801F8300)
+
+/* Walks the task slots and restarts or closes the ones that asked for it. */
+void func_80012C80(void) {
+    D_801F8300 = (u16*)0x801F8100;
+    do {
+        switch (D_801F8300[0]) {
+        case 1:
+            if (--*(s16*)&D_801F8300[1] != 0) {
+                break;
+            }
+        case 2:
+        case 4:
+        case 0x7F:
+            if (CUR_TASK->callbacks != 0) {
+                StopCallback();
+            }
+            CUR_TASK->state = 0x7F;
+            ChangeTh(CUR_TASK->thread);
+            if (CUR_TASK->callbacks != 0) {
+                ResetCallback();
+                VSyncCallback(vsync_cb);
+                CUR_TASK->callbacks = 0;
+            }
+            if (D_800979D8 != 0) {
+                D_800979D8 = 0;
+                func_8007FF70();
+                CloseTh(CUR_TASK->thread);
+                CUR_TASK->thread = (u32)OpenTh(D_80098158, CUR_TASK->stack, CUR_TASK->gp);
+                func_8007FF80();
+            }
+            break;
+        }
+    } while ((u32)++CUR_TASK <= 0x801F82FF);
+}
 
 void func_80012E10(s32 n, s32 fn) {
     u16 *p;

@@ -48,7 +48,30 @@ void func_80104EBC(void *arg0) {
     func_80030150(arg0 + 0x1C, arg0 + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104B40", func_80104F1C);
+M2C_UNK func_8001E6C0(M2C_UNK, M2C_UNK, M2C_UNK);
+void *func_8001EAE8(u8 *);
+extern s8 D_800B51B8;
+extern s8 D_800B51B9;
+extern s32 D_800B51BC;
+extern u8 *D_800BC7F0;
+extern u8 D_80116794[];
+extern u8 D_801167E8[];
+extern u8 D_80116810[];
+
+// Sets up the scene's display data and spawns its two objects.
+void func_80104F1C(u8 *actor) {
+    u8 *obj;
+
+    func_8001E6C0(0, 0, 0);
+    D_800BC7F0 = D_80116794;
+    *(u8 **)(actor + 0xA4) = D_80116810;
+    obj = func_8001EAE8(D_801167E8);
+    obj[6] &= 0xDF;
+    func_8001EAE8(D_801167E8 + 0x14);
+    D_800B51B8 = 3;
+    D_800B51B9 = 0;
+    D_800B51BC = 0;
+}
 
 void func_80104FB4(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {

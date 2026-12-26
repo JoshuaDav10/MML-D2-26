@@ -112,7 +112,24 @@ void func_80100BF0(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80100D14);
+/* Fires a pending actor event once and clears its slot bit. */
+M2C_UNK func_80100D14(slot)
+    s8 slot;
+{
+    u8 *actor;
+    s32 kind;
+
+    if (D_8011DD60 & (0x80000000U >> slot)) {
+        actor = D_8011EA60[slot];
+        kind = func_8002FE74(actor[1]);
+        if (kind == 0x20 || kind == 0x60) {
+            actor[8] = 2;
+            (*(void (****)(u8 *))0x1F800058)[actor[2]][actor[4]](actor);
+        }
+        D_8011DD60 &= ~(0x80000000U >> slot);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80100DF4);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_8010116C);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_801012B4);
@@ -126,7 +143,24 @@ void func_80101740(void *arg0) {
     func_80031988(M2C_FIELD(arg0, void **, 0x370));
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80101780);
+/* Holds still for thirty frames, then raises the done flag. */
+void func_80101780(u8 *actor) {
+    u16 *state = (u16 *)(actor + 0x328);
+
+    switch (actor[0xA]) {
+    case 0:
+        actor[0xA] = 1;
+        actor[0xAC] = 0;
+        *(s16 *)(actor + 0x32c) = 0x1E;
+        *(s16 *)(actor + 0x330) = 0;
+    case 1:
+        if (--*(s16 *)&state[2] < 0) {
+            state[0] |= 1;
+        }
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_801017F0);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80101C3C);
 
@@ -1638,7 +1672,41 @@ INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st0
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_801110E8);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80111218);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80111450);
-INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80111508);
+/* Walker settling onto the ground. Step 0 sets a 28-frame wait. Step 1 counts
+ * it down, moves forward, snaps to the floor height, and goes back to its
+ * last good position if the floor is more than 32 units above or below it. */
+void func_80111508(u8 *actor) {
+    u16 *wait = (u16 *)(actor + 0x4E0);
+    s32 floor;
+
+    switch (actor[0xA]) {
+    case 0:
+        actor[0xA] = 1;
+        actor[0xAC] = 4;
+        *(s16 *)(actor + 0x44) = 0;
+        wait[2] = 0x1C;
+        wait[4] = 0;
+        wait[0] &= ~4;
+        /* fall through */
+    case 1:
+        if ((s16)--wait[2] <= 0) {
+            wait[0] |= 5;
+        }
+        func_8002FEA4(actor, *(s16 *)(actor + 0x44) << 3, 0, 0);
+        func_8004B414(actor);
+        floor = func_80048E6C(actor);
+        *(s16 *)(actor + 0x16) = floor;
+        *(s32 *)(actor + 0x20) = floor << 16;
+        if (((*(s16 *)(actor + 0x16) - *(s16 *)(actor + 0x2E) < 0)
+                 ? *(s16 *)(actor + 0x2E) - *(s16 *)(actor + 0x16)
+                 : *(s16 *)(actor + 0x16) - *(s16 *)(actor + 0x2E)) > 0x20) {
+            *(ActorVector *)(actor + 0x14) = *(ActorVector *)(actor + 0x2C);
+            *(ActorFixed *)(actor + 0x1C) = *(ActorFixed *)(actor + 0x34);
+        }
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80111650);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80111B08);
 INCLUDE_ASM("config/overlay/splat.us.ST09/../../../asm/ST09/ovl0__progbin_r3_st09.bin/nonmatchings/Code80100330", func_80111DC0);
