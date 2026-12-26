@@ -1,5 +1,6 @@
 """Checks for the ladder's text handling. No game files needed."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -64,6 +65,18 @@ static int table[2] = { 1, 2 };
         self.assertEqual(found["func_8010A44C"], ["int func_8010A44C(int kind);"])
         self.assertNotIn("table", found)
 
+    def test_declared_below(self):
+        below = (
+            "\n/* a note; with a semicolon */\n#include \"other.h\"\n"
+            "extern s16 D_80116FBC[];\nvoid func_80031988(T *actor, int n);\n"
+            'INCLUDE_ASM("asm/x", func_8010A44C);\n'
+            "s32 later(void) {\n    extern int D_80116FBC;\n    return 0;\n}\n"
+        )
+        known = {"func_80031988": ["void func_80031988(T *actor, int n);"]}
+        found = ladder.declared_below(below, {"func_80031988", "D_80116FBC", "func_8010A44C"}, known)
+        self.assertEqual(found, {"D_80116FBC": ["extern s16 D_80116FBC[];"]})
+        self.assertEqual(ladder.declared_below("", {"D_80116FBC"}, {}), {})
+
     def test_function_text(self):
         body = ladder.function_text(self.TEXT, "func_8010A44C")
         self.assertTrue(body.startswith("int func_8010A44C(int kind) {"))
@@ -122,6 +135,97 @@ class Submitting(unittest.TestCase):
         self.assertIsNone(ladder.retype_prototype("int x;\n", "func_8010491C", draft))
         same = "s32 func_8010491C(Actor *actor, s32 n);\n"
         self.assertIsNone(ladder.retype_prototype(same, "func_8010491C", draft))
+
+
+class Rounds(unittest.TestCase):
+    """What the round of 2026-12-25 taught, kept as behaviour."""
+
+    def test_failed_drafts_counts_one_worker_one_function(self):
+        rows = [
+            dict(label="ST03/f", who="w1", how="draft", status="DIFFERENT"),
+            dict(label="ST03/f", who="w1", how="draft", status="ERROR"),
+            dict(label="ST03/f", who="w1", how="draft", status="EXACT"),
+            dict(label="ST03/f", who="w1", how="copy", status="DIFFERENT"),
+            dict(label="ST03/f", who="w2", how="draft", status="DIFFERENT"),
+            dict(label="ST03/g", who="w1", how="draft", status="DIFFERENT"),
+        ]
+        self.assertEqual(ladder.failed_drafts(rows, "ST03/f", "w1"), 2)
+        self.assertEqual(ladder.failed_drafts(rows, "ST03/f", "w2"), 1)
+        self.assertEqual(ladder.failed_drafts(rows, "ST03/f", "w3"), 0)
+
+    def test_submit_cap_from_environment(self):
+        old = os.environ.pop("MML_SUBMIT_CAP", None)
+        try:
+            self.assertEqual(ladder.submit_cap(), ladder.CAP)
+            os.environ["MML_SUBMIT_CAP"] = "0"
+            self.assertEqual(ladder.submit_cap(), 0)
+            os.environ["MML_SUBMIT_CAP"] = "35"
+            self.assertEqual(ladder.submit_cap(), 35)
+            os.environ["MML_SUBMIT_CAP"] = "many"
+            self.assertEqual(ladder.submit_cap(), ladder.CAP)
+        finally:
+            os.environ.pop("MML_SUBMIT_CAP", None)
+            if old is not None:
+                os.environ["MML_SUBMIT_CAP"] = old
+
+    def test_replay_plan_keeps_order_and_leaves_out_copies(self):
+        rows = [
+            dict(label="ST03/a", how="draft", draft="a.c"),
+            dict(label="ST04/a2", how="copy", draft="a2.c"),
+            dict(label="ST03/b", how="refine", draft="b.c"),
+            dict(label="ST05/c", how="draft", draft=None),
+            dict(label="ST03/a", how="draft", draft="again.c"),
+            dict(label="ST06/d", how="replay", draft="d.c"),
+            dict(label="ST07/gone", how="draft", draft="gone.c"),
+            dict(label="ST03/have", how="draft", draft="have.c"),
+        ]
+        files = {"ST03/a": "three.c", "ST03/b": "three.c", "ST05/c": "five.c", "ST06/d": "six.c"}
+        plan, skipped = ladder.replay_plan(rows, {"ST03/have"}, files.get)
+        self.assertEqual(
+            plan, {"three.c": [("ST03/a", "a.c"), ("ST03/b", "b.c")], "six.c": [("ST06/d", "d.c")]}
+        )
+        self.assertEqual(skipped, ["ST05/c", "ST07/gone"])
+
+    def test_shared_files_names_the_batch_a_merge_would_strand(self):
+        class World:
+            rows = {
+                "ST03/a": dict(form="stub", source="three.c"),
+                "ST03/b": dict(form="stub", source="three.c"),
+                "ST03/done": dict(form="C", source="three.c"),
+                "ST04/c": dict(form="stub", source="four.c"),
+            }
+
+        old = ladder.BATCHES
+        with tempfile.TemporaryDirectory() as folder:
+            ladder.BATCHES = Path(folder)
+            try:
+                for name, labels in (("mine", ["ST03/a"]), ("other", ["ST03/a", "ST03/b", "ST03/done", "ST04/c"]), ("apart", ["ST04/c"])):  # fmt: skip
+                    (Path(folder) / name).mkdir()
+                    text = "label,how\n" + "".join(f"{x},draft\n" for x in labels)
+                    (Path(folder) / name / "results.csv").write_text(text)
+                found = ladder.shared_files(World, "mine", {"ST03/a"}, {"three.c"})
+                self.assertEqual(found, [("other", 1, 1)])
+                both = ladder.shared_files(World, "mine", {"ST03/a", "ST03/b"}, {"three.c"})
+                self.assertEqual(both, [])
+            finally:
+                ladder.BATCHES = old
+
+    def test_keep_clear_holds_back_a_family_with_one_look_alike_in_the_way(self):
+        tasks = [
+            dict(Target="ST03/a", Leader="ST03/a", Locations="ST03/a"),
+            dict(Target="ST05/a2", Leader="ST03/a", Locations="ST05/a2 ST06/a2"),
+            dict(Target="ST03/b", Leader="ST03/b", Locations="ST03/b ST04/b"),
+        ]
+        files = {"ST03/a": "three.c", "ST03/b": "three.c", "ST04/b": "four.c",
+                 "ST05/a2": "five.c", "ST06/a2": "six.c"}  # fmt: skip
+        wanted = [tasks[0], tasks[2]]
+        self.assertEqual(workqueue.keep_clear(tasks, wanted, files, {"six.c"}), [tasks[2]])
+        self.assertEqual(workqueue.keep_clear(tasks, wanted, files, {"four.c"}), [tasks[0]])
+        self.assertEqual(workqueue.keep_clear(tasks, wanted, files, set()), wanted)
+
+    def test_error_with_only_a_fail_line_is_not_blank(self):
+        source = Path(ladder.__file__).read_text()
+        self.assertIn('kept or [x[:300] for x in lines if x.startswith("FAIL:")]', source)
 
 
 class Merging(unittest.TestCase):

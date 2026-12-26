@@ -55,8 +55,8 @@ def authorize(args, world, batch, worker):
         raise ValueError("This pair belongs to another commit.")
     pending = [w for w in WORKERS if not (batch.dir / (w + ".done")).exists()]
     if args.cmd == "batch":
-        if args.action in ("spread", "merge") and (pending or worker != "lead"):
-            raise ValueError("Both workers must finish before the lead spreads or merges.")
+        if args.action in ("spread", "merge", "replay") and (pending or worker != "lead"):
+            raise ValueError("Both workers must finish before the lead spreads, replays or merges.")
         return
     if args.cmd == "auto":
         raise ValueError("Run auto in a separate batch before making assignments.")
@@ -90,6 +90,14 @@ def session(args, world, batch, worker):
         yield
 
 
+def copies(world, recorded, target):
+    """How many of a group's look-alikes are recorded. A group is finished at all of them."""
+    group = [target, *world.family(target)]
+    left = sum(x not in recorded for x in group)
+    done = f"{len(group) - left}/{len(group)} copies"
+    return done if not left or left == len(group) else done + f", {left} LEFT"
+
+
 def run(args, world, batch):
     if args.action == "start":
         return create(world, batch, args.each)
@@ -101,5 +109,5 @@ def run(args, world, batch):
         for row in batch.rows("pair"):
             target = row["target"]
             status = "exact" if target in recorded else "deferred" if target in deferred else "open"
-            print(row["worker"], target, status, row["unlocks"])
+            print(row["worker"], target, status, row["unlocks"], copies(world, recorded, target))
     return 0

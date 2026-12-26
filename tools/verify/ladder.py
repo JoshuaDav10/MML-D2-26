@@ -49,6 +49,12 @@ LITERAL = re.compile(r"(?<![\w.])(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.xX])")
 USED = re.compile(r"\bjal\s+(\w+)|%(?:hi|lo)\((\w+)")
 GUARD = re.compile(r"(?ms)^#ifndef (STAGE_\w+_H)\n#define \1\n(.*?)^#endif[^\n]*\n")
 TYPEDEF = re.compile(r"(?ms)^typedef\b[^;{]*(?:\{.*?^\}[^;\n]*)?;\n")
+# Failed drafts of one function by one worker before `submit` says stop. Measured on
+# 2026-12-25 from a batch's own attempts.csv: of 611 hand drafts that ended exact, 99%
+# needed at most 20 failed ones first, while the 11 cases past 20 held two thirds of
+# all failed submits. The longest, 1,714 scripted variants, never matched. A second
+# worker recorded that function after one failed submit. See docs/PLAYBOOK.md.
+CAP = 20
 ONE_LINE = re.compile(r"^(?!typedef|return|#)[A-Za-z_][^{}=]*;$")
 # The name line of an old-style definition: `s32 f(a, b)` with nothing after it.
 OLD_STYLE = re.compile(r"^[A-Za-z_][\w \*]*\b\w+\((?:\w+(?:, ?\w+)*)?\)$")
@@ -205,7 +211,9 @@ def trial(row, text):
         word = line.split(" ")[0]
         if word in ("EXACT", "DIFFERENT", "CHECK"):
             return word, [x for x in lines[i:] if "Only ./mml verify" not in x]
-    return "ERROR", [x for x in lines if not x.startswith(("Testing this", "FAIL:"))][1:]
+    kept = [x for x in lines if not x.startswith(("Testing this", "FAIL:"))][1:]
+    # a draft that never reached the compiler has only the FAIL line to show
+    return "ERROR", kept or [x[:300] for x in lines if x.startswith("FAIL:")][:2]
 
 
 def wrap(draft):
@@ -618,6 +626,23 @@ def declarations(text, wanted):
     return found
 
 
+def declared_below(below, wanted, known):
+    """Declarations after the stub that the list from above does not show.
+
+    A draft is pasted at the stub. A later declaration of the same name in
+    another form stops the compile just as an earlier one does, and it was the
+    most common reason for a failed draft on 2026-12-25.
+    """
+    plain = re.sub(r"(?s)/\*.*?\*/", "", below)
+    plain = re.sub(r"(?m)^[ \t]*#.*$", "", plain)
+    out = {}
+    for name, lines in declarations(plain, wanted).items():
+        fresh = [x for x in lines if x not in known.get(name, []) and "INCLUDE_ASM" not in x]
+        if fresh:
+            out[name] = fresh
+    return out
+
+
 def function_text(text, name):
     m = re.search(
         r"(?m)^[A-Za-z_][^\n;{}()]*\b" + re.escape(name) + r"\s*\([^;{}]*\)\s*\{", text
@@ -710,7 +735,13 @@ def brief(args, world, batch):
     for name in sorted(known):
         for line in known[name][:2]:
             print("  " + line[:160])
-    missing = sorted(names - set(known) - {row["name"]})
+    later = declared_below(text[stub.end() :] if stub else "", names, known)
+    if later:
+        print("== Declared further down this file. Your draft must agree with these too ==")
+        for name in sorted(later):
+            for line in later[name][:2]:
+                print("  " + line[:160])
+    missing = sorted(names - set(known) - set(later) - {row["name"]})
     if missing:
         print("== Not declared yet. Declare in your draft ==")
         print("  " + " ".join(missing))
@@ -728,12 +759,31 @@ def brief(args, world, batch):
             print(body)
     print(
         f"\n== Submit ==\n./mml submit {row['name']} --archive {row['archive']} "
-        f"--draft YOUR_FILE.c --batch {batch.name}"
+        f"--draft YOUR_FILE.c --batch {batch.name} --all"
     )
+    cap, failed = submit_cap(), failed_drafts(batch.rows("attempts"), label, who())
+    if cap:
+        print(f"You have sent {failed} of at most {cap} failed drafts of this function.")
     return 0
 
 
 # ---------------------------------------------------------- submit and defer
+
+
+def submit_cap():
+    """How many failed drafts of one function a worker may send. 0 means no cap."""
+    try:
+        return max(0, int(os.environ.get("MML_SUBMIT_CAP", CAP)))
+    except ValueError:
+        return CAP
+
+
+def failed_drafts(attempts, label, name):
+    """Drafts of this function by this worker that were not exact."""
+    return sum(
+        a["label"] == label and a["who"] == name and a["how"] == "draft" and a["status"] != "EXACT"
+        for a in attempts
+    )
 
 
 def submit_command(args, world, batch):
@@ -741,6 +791,16 @@ def submit_command(args, world, batch):
     label = workqueue.label(row)
     if label not in world.rows or row["form"] != "stub":
         raise ValueError("Not an unmatched stage function. See ./mml queue.")
+    cap, failed = submit_cap(), failed_drafts(batch.rows("attempts"), label, who())
+    if cap and failed >= cap:
+        print(
+            f"{label}  STOP\n"
+            f"{failed} drafts of this function were not exact. More variations rarely close it.\n"
+            "Park it: ./mml defer with your best draft and one sentence on what still differs.\n"
+            "A second pass by a stronger worker starts from that note and usually lands it.\n"
+            "The lead can raise the limit with MML_SUBMIT_CAP."
+        )
+        return 1
     status, lines = submit(
         world, batch, label, args.draft.read_text(), "draft", spread=not args.no_copy
     )
@@ -881,7 +941,8 @@ def batch_command(args, world, batch):
                 by[a["who"]][1] += a["status"] == "EXACT"
         for name, (tries, exact) in sorted(by.items()):
             print(f"  {name}: {tries} drafts submitted, {exact} exact")
-        print(f"  deferred: {len(batch.rows('deferred'))}")
+        parked = {d["label"] for d in batch.rows("deferred")} - set(done)
+        print(f"  deferred and still open: {len(parked)}")
         return 0
     if args.action == "spread":
         before = len(done)
@@ -896,7 +957,22 @@ def batch_command(args, world, batch):
         total, bad = recheck(world, batch, batch.text, args.jobs)
         print(f"{total - len(bad)} of {total} recorded copies are exact in the batch files.")
         return 1 if bad else 0
+    if args.action == "replay":
+        return replay(args, world, batch)
     sources = sorted({world.rows[label]["source"] for label in done})
+    stranded = shared_files(world, batch.name, set(done), set(sources))
+    if stranded and not args.alone:
+        for name, count, files in stranded:
+            print(
+                f"Batch {name} also holds {count} recorded functions in {files} of these "
+                "files that this batch does not."
+            )
+        names = " ".join(f"--from {n}" for n in [batch.name] + [x[0] for x in stranded])
+        raise ValueError(
+            "A merge writes whole files, so merging this batch alone would leave the other "
+            f"unmergeable. Record them in one batch and merge that: ./mml batch replay NEW {names}. "
+            "To merge this batch anyway, add --alone."
+        )
     if world.git("status", "--porcelain", "--", *sources):
         raise ValueError("Merge needs the files it will write to be unchanged.")
     if any(batch.stale(source) for source in sources):
@@ -913,6 +989,124 @@ def batch_command(args, world, batch):
         print("Fix those or restore them with git checkout, then check again.")
         return 1
     print("Next: git add -A && ./mml verify --staged, then commit and ./mml verify.")
+    return 0
+
+
+def recorded_rows(name):
+    """The results of a batch, read without creating anything."""
+    path = BATCHES / name / "results.csv"
+    if not path.is_file():
+        return []
+    with path.open() as f:
+        return list(csv.DictReader(f))
+
+
+def shared_files(world, name, mine, sources):
+    """Other batches with unmerged functions in the files this one will write.
+
+    Returns (batch, functions, files) for each. A function counts only while it
+    is still unmatched at the verified commit and this batch does not hold it too.
+    """
+    out = []
+    for folder in sorted(BATCHES.iterdir()) if BATCHES.is_dir() else []:
+        if folder.name == name:
+            continue
+        files, count = set(), 0
+        for r in recorded_rows(folder.name):
+            row = world.rows.get(r["label"])
+            if row and row["form"] == "stub" and row["source"] in sources and r["label"] not in mine:
+                files.add(row["source"])
+                count += 1
+        if count:
+            out.append((folder.name, count, len(files)))
+    return out
+
+
+def replay_plan(rows, have, source_of):
+    """Which saved drafts to submit again, by source file, in first-recorded order.
+
+    rows: results rows of the source batches in order, each with `draft`, the
+    path of its saved text or None. Copies are left out because submitting
+    their leader makes them again. Returns (plan, skipped): plan maps a source
+    file to [(label, path)], skipped lists labels with no saved text.
+    """
+    plan, skipped, seen = {}, [], set(have)
+    for r in rows:
+        label = r["label"]
+        if r["how"].startswith("copy") or label in seen:
+            continue
+        seen.add(label)
+        source = source_of(label)
+        if r["draft"] is None or source is None:
+            skipped.append(label)
+            continue
+        plan.setdefault(source, []).append((label, r["draft"]))
+    return plan, skipped
+
+
+def replay(args, world, batch):
+    """Record the saved drafts of other batches again in this one.
+
+    Each draft goes through the ordinary submit, so it is tested next to every
+    draft already here and copied to its look-alikes. Nothing is trusted from
+    the old batch except the draft text.
+    """
+    if not args.source:
+        raise ValueError("Name the batches to take drafts from: --from NAME, once for each.")
+    rows = []
+    for name in args.source:
+        found = recorded_rows(name)
+        if not found:
+            raise ValueError(f"Batch {name} has no recorded drafts.")
+        for r in found:
+            path = BATCHES / name / "drafts" / (r["label"] + ".c")
+            tidy = args.override / (r["label"] + ".c") if args.override else None
+            if tidy and tidy.is_file():
+                path = tidy
+            rows.append(dict(r, draft=path if path.is_file() else None))
+
+    def source_of(label):
+        row = world.rows.get(label)
+        return row["source"] if row and row["form"] == "stub" else None
+
+    plan, skipped = replay_plan(rows, batch.recorded(), source_of)
+
+    def one_file(items):
+        out = []
+        for label, path in items:
+            status, lines = submit(world, batch, label, path.read_text(), "replay", quiet=True)
+            out.append((label, path, status, lines[0][:160] if lines else ""))
+        return out
+
+    # Files run side by side. Drafts in one file keep their order, because a
+    # later draft may use a type block an earlier one added.
+    with ThreadPoolExecutor(args.jobs) as pool:
+        results = [x for part in pool.map(one_file, plan.values()) for x in part]
+    good = ("EXACT", "RECORDED")
+    bad = [x for x in results if x[2] not in good]
+    if bad:
+        # a draft can lean on a declaration that arrives as a copy from another
+        # file's draft, which may not have landed yet. One more try, one by one.
+        results = [x for x in results if x[2] in good] + one_file([x[:2] for x in bad])
+        bad = [x for x in results if x[2] not in good]
+    names = ", ".join(args.source)
+    print(
+        f"Replayed {len(results)} drafts from {names} into {batch.name}: "
+        f"{len(results) - len(bad)} exact, {len(bad)} not."
+    )
+    for label, _, status, why in bad:
+        print(f"  {label}  {status}  {why}")
+    if skipped:
+        print(f"{len(skipped)} recorded drafts were skipped: no saved text, or no longer unmatched.")
+    wanted = {r["label"] for r in rows if source_of(r["label"])}
+    now = set(batch.recorded())
+    print(f"{len(wanted & now)} of {len(wanted)} functions from {names} are recorded in {batch.name}.")
+    for label in sorted(wanted - now)[:40]:
+        print(f"  missing: {label}")
+    if wanted - now:
+        print("Fix those drafts and run the same command again. It only adds what is missing.")
+        return 1
+    print(f"Next: ./mml batch check {batch.name} && ./mml batch merge {batch.name}")
     return 0
 
 
@@ -959,8 +1153,14 @@ def register(sub):
     d.add_argument("--note", required=True, help="what was tried and where it misses")
     d.add_argument("--draft", type=Path, help="best draft so far")
     b = sub.add_parser("batch", help="inspect, recheck or merge recorded drafts")
-    b.add_argument("action", choices=("status", "check", "spread", "merge"))
+    b.add_argument("action", choices=("status", "check", "spread", "merge", "replay"))
     b.add_argument("batch", nargs="?", default="current")
+    b.add_argument("--from", dest="source", action="append", default=[], metavar="BATCH",
+                   help="replay: a batch to take saved drafts from. Repeat for more")  # fmt: skip
+    b.add_argument("--override", type=Path, metavar="FOLDER",
+                   help="replay: ARCHIVE/FUNCTION.c files to use instead of the saved drafts")  # fmt: skip
+    b.add_argument("--alone", action="store_true",
+                   help="merge: go ahead although another batch changed the same files")  # fmt: skip
     b.add_argument("-j", "--jobs", type=int, default=min(os.cpu_count() or 1, 10))
 
 

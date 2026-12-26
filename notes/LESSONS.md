@@ -1638,3 +1638,176 @@ the work itself:
 - A data symbol 4 bytes off from the one in the listing is a field of a struct
   that starts lower. One struct declaration covers both.
 
+
+## 2026-12-25 — PAIRED ROUND PLUS SEVENTEEN BACKGROUND WORKERS: WHAT TO WRITE WHEN A DRAFT IS A FEW INSTRUCTIONS OFF
+
+The round itself (870 functions, commit `9b435ec`) and how it was run are in
+`docs/PLAYBOOK.md`. This section is the compiler side. Every line was needed by
+at least one function that then matched exactly. Look up what your difference
+list shows before trying anything else. All of it is GCC 2.7.2 at `-O2 -G0`.
+
+**Declarations. The main cause of a failed submit, not the code.**
+
+- A draft is pasted at the stub's line. Its declarations must agree with every
+  declaration of the same name in the file, **below the stub as well as above
+  it**, and in the headers. A clash below still reports `conflicting types`.
+- When the file declares a name with a type you do not want, keep the file's
+  type and convert where you use it: `*(s8 *)&D_800C1B60`, `(u8 *)&Player_work`,
+  `((s32 (*)(void *, void *, s32, s32))func_80031BEC)(...)`.
+- `conflicting types` on the function you are defining only means the retried
+  trial was not exact. The tool rewrites an earlier one-line declaration of
+  your function by itself, but keeps that change only for an exact draft. So
+  first define it exactly as the file declares it, for example
+  `M2C_UNK f(void *arg)` with `#define work ((u8 *)arg)` above it, read the
+  difference list, get the body exact, then submit the clean signature.
+- A caller already in the file that calls you with no arguments
+  (`M2C_UNK f();` then `f();`) needs an old-style definition:
+  `M2C_UNK f(work) u8 *work; { ... }`.
+- A caller that uses your result (`return f(x);`) needs you to stay
+  value-returning. Define it `s32` and write no `return` statement.
+- A branch delay slot filled with a write to the return register near the end
+  means the function is `void`. A function that returns a value keeps that
+  register busy and changes the last branch.
+- A parameter prototyped `s16` narrows what you pass. When the original
+  computes the value at full width, compute it into an `s32` local first.
+- A copy to a look-alike fails when the other file lacks a type or declares a
+  symbol another way. Write a draft for one of the listed ones against that
+  file's declarations. It is copied to the rest of the group. Type-only headers
+  such as `stage_effect_vec.h` are safe to include anywhere. A header that
+  declares functions is not.
+
+**The right instructions in the wrong registers.**
+
+- Two pointers set up side by side come out in the wrong registers whatever
+  order you assign them. Declare them with their initial values at the top, in
+  the order the original numbers its saved registers:
+  `u8 *body = actor + 0x308; s16 *pos = (s16 *)(actor + 0x14);`.
+- Saved-register copies of the arguments out of order (the fourth saved before
+  the first three): the parameters copied late are narrow (`s16`, `u8`), the
+  early one is `s32`.
+- A value set in both arms of an `if` gets a different register from one
+  declared separately inside each arm. Two locals giving the wrong scratch
+  register: try one variable for both.
+- A value stored to two places and then used: the chained form
+  `to = *b = *a = EXPR;` gives a register copy that separate statements do
+  not. Try the chain orders early.
+- An extra saved register from naming one struct global's fields several
+  times: separate scalar externs for the fields avoid it.
+- A flag computed with a compare, copied to a saved register and tested later:
+  make it an `s8` tested directly. `u8` adds a mask and `s32` loses the copy.
+- To keep `work + 0x88` and that plus 4 in two registers when the compiler
+  folds them into one: `self = work; do { stores } while (0); work = self;
+  matrix = base + 4;`. The loop must not end right after an `if`.
+- Result in the return register with temporaries in the other one, as in a box
+  test: `if (A && B && ...) return 1; return 0;`. An accumulator or
+  `return A && B;` does not do it. `(u16)` bounds give the register copy of
+  the argument.
+- Use the parameter itself when the original has no copy of it in a local.
+- A 16-bit local passed to `rsin` or `rcos` and kept for later is `s16`, not
+  `s32`, when the original holds it in the argument register up to the call.
+
+**The right instructions in the wrong order.**
+
+- Source order decides load order. `(A + C) + B` comes out as `A + (B + C)`.
+- A load the original does before some stores: read it into its own local
+  just before them.
+- A load the original keeps after some byte stores to globals: declare those
+  bytes as fields of one struct. The compiler moves a table read above scalar
+  stores but not above struct-field stores. A read through a cast,
+  `*(u16 *)&actor->rot.y`, also stays where it is.
+- A pointer the original reads again after a store, or a load it will not
+  move above a store: keep the address in one function-level pointer variable
+  that is assigned again later (`timer = &A.frame; (*timer)++; ...
+  timer = &B.frame;`). The compiler can then no longer prove the two apart.
+  Also swap the two independent statements next to it.
+- A store to a stack array stays after a load through a pointer that comes
+  before it in the source. So `heading = *(s16 *)(work + 0x30); matrix[0] =
+  0x1000;` puts that store last before the call.
+- Only the order or the registers of constants differ: move whole independent
+  stores in the source, first into natural x, y, z field order. The order of
+  stores in the output is not the order in the source.
+- Two sums built in step come out that way only as four statements:
+  `a = p * q; b = p * r; a += s * t; b += s * u;`.
+- `do { x = ...; } while (0);` is a scheduling barrier. Constants stay below it.
+- An address held in a register for a read-modify-write comes from a local
+  pointer assigned just before its use.
+
+**Branches, returns and loops.**
+
+- `x = c ? A : B;` loads B first and overwrites it. For a branch and a jump
+  around two loads write `if/else` with the store in both arms.
+- An early `return 0` the original keeps inline near the top
+  (`bnez; j end; move v0,zero`): write the body first,
+  `if (p != NULL) { ...; return p; } return 0;`, with one pointer variable and
+  no `result` copy. `if (p == NULL) return 0;` moves that exit to the end.
+- Several `return 0;` and `return 1;` tails the original shares: one
+  `goto none;` exit.
+- A register copy before a call, or a table address loaded late, that you
+  lose: repeat the shared tail in both arms (`x = K; flag = v;` in each). The
+  compiler merges the copies late.
+- Two similar range tests that get merged: write one as `> K` with `goto` and
+  the other as `<= K`. The opposite branch sense stops the merge. Two opposite
+  clamps that share one compare: write both plainly, one per arm.
+- A two-case `switch` that tests case 1 first needs an empty `case 2: break;`.
+  A compare order that is off elsewhere: an extra empty case such as
+  `case 0xFF: break;` moves the root of the compare tree.
+- `do { ... } while (--i >= 0);` and a `for` loop give different delay slots.
+
+**Arithmetic and constants.**
+
+- A signed 16-bit read used in 32-bit arithmetic (`lh` where you get `lhu`):
+  read it into an `s32` local first. An `s16` local passed on to an `s16`
+  parameter is narrowed a second time (`sll; sra`).
+- `lh; sra 5` where you get `lhu; sll 16; sra 21`: write `(x * 0x80) >> 12`,
+  not `x >> 5`.
+- Colour words built with OR: the grouping decides the order of the `or`s.
+  Forms that have each matched: `K | (hi << 16) | (mid << 8) | lo`,
+  `((hi << 16) | K | (mid << 8)) | lo`, `(lo | K | (mid << 8)) | (hi << 16)`.
+  Try them before anything else. Three `u8` locals for the parts fix the
+  register order.
+- An OR with a register that holds zero is dropped. Regroup as
+  `((v << 8) | K) | u`.
+- Table symbols a few bytes apart indexed by the same scaled index are one
+  record struct. Declare the real layout and index it. But a symbol that sits
+  inside another table, such as hold times stored after the frames, is
+  declared on its own (`extern u8 D_xxx[];`), not reached by an offset index.
+- The size of a local array sets the frame. A frame 8 bytes too large or too
+  small with the right code is a local array of the wrong length.
+
+**When nothing above fits.**
+
+- Read the compiler's own dumps. Run `bin/cc1-27` on a scratch copy of the
+  draft outside the checkout. On the hard ones this is cheaper than guessing
+  from submit differences. The second-pass worker that did it landed 11 of 11.
+- Known dead end: a call's first argument register set up twice in one
+  function while the original still reads through the saved register after
+  the copy. No statement order fixes it. Defer it.
+- Arithmetic on a `double` constant calls the soft-float helpers at
+  0x80069xxx. The stage files lack their linker names. Defer it and say so.
+- A miss of exactly one leading or trailing `nop`, or a function that falls
+  through into the next, is a wrong function boundary. No draft fixes it.
+- A listing that sets the stack pointer or uses a `break` is hand-written
+  assembly. The one exception met so far: the SDK's `pollhost()`, which is
+  `break 1024` inside ordinary C.
+
+**About the work itself.**
+
+- **Reasoning beat variation, measured.** One worker sent 1,714 scripted
+  variants of ST15/func_8010009C through `./mml submit` and none was exact.
+  The second-pass worker read the compiler's own dumps and recorded it after
+  one failed submit. Of 611 hand-written drafts that ended exact, 95% got
+  there within six failed drafts and 99% within twenty, while the eleven cases
+  that went past twenty used two thirds of all failed submits. `submit` now
+  stops a worker at 20 failed drafts of one function.
+- **A second pass on parked functions is the best value in the round.** A
+  strong model given the parked draft, the note and these lessons landed 27
+  of 28. Write the parking note for that reader: one specific sentence on
+  what differs and what was ruled out.
+- **A recorded draft cannot be replaced.** If you generate variants by
+  script, every variant must already carry the function's comment.
+- **`pair status` marks a group exact when its first function is recorded.**
+  Look-alike copies can still have failed. Three groups in this round had 18
+  missing copies behind an "exact" row.
+- **Old-style parameter lines belong indented.** The merge once dropped an
+  unindented `u8 *actor;` as a repeated declaration. That is fixed, with a
+  test, but indented lines were never at risk.

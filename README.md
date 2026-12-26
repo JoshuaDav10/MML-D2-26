@@ -11,7 +11,8 @@ original assembly and disc data. Code and data still depend on fixed addresses.
 [troubleshooting](docs/MANUAL.md#troubleshooting).
 
 To match many functions at once, with or without model workers, follow
-**[the playbook](docs/PLAYBOOK.md)**.
+**[the playbook](docs/PLAYBOOK.md)**. Start with its
+[round checklist](docs/PLAYBOOK.md#round-checklist).
 
 On a prepared checkout, run these from the project folder.
 

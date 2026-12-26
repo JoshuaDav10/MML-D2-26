@@ -116,6 +116,12 @@ class PairedWork(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pairing.authorize(merge, world, b, "lead")
 
+    def test_copies_show_what_an_exact_row_hides(self):
+        world = NS(family=lambda target: ["ST1/B", "ST2/B"])
+        self.assertEqual(pairing.copies(world, {"ST0/B", "ST1/B", "ST2/B"}, "ST0/B"), "3/3 copies")
+        self.assertEqual(pairing.copies(world, {"ST0/B"}, "ST0/B"), "1/3 copies, 2 LEFT")
+        self.assertEqual(pairing.copies(world, set(), "ST0/B"), "0/3 copies")
+
     def test_directory_traversal(self):
         with self.assertRaises(ValueError):
             ladder.Batch("..")

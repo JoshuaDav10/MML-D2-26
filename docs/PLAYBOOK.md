@@ -25,6 +25,45 @@ Two rules make it work.
    code with different addresses and numbers. An exact draft is copied to every
    look-alike and each copy is tested. Nobody stamps them out by hand.
 
+## Round checklist
+
+Every line is here because skipping it cost time on 2026-12-25. The tool
+enforces the ones marked **tool**. The rest are the lead's to do.
+
+1. Start from a clean checkout whose `./mml status` says **VERIFIED**. Run
+   `./mml queue`, then `./mml auto` if nothing has run it at this commit.
+2. **Start background workers at once, not when asked.** While any batch is
+   open, deal lists that cannot collide with it:
+   `./mml queue --deal 4 --each 40 --avoid OPENBATCH`. Give each worker
+   [the worker instructions](WORKER_BRIEF.md), one list, a role name and a
+   scratch folder outside the checkout. Keep four or more running until your
+   own part is done, and post progress without being asked.
+3. First pass with a mid model. It is the measured default. A list of about
+   40 leaders is one worker's sitting.
+4. **tool** A worker gets at most 20 failed drafts of one function, then
+   `submit` says to park it with `./mml defer`. Do not raise the limit for a
+   first-pass worker. Do not let anyone loop variants through `submit`.
+5. **Second pass with a strong model on everything parked.** Give it the
+   parked drafts in `.mml/batches/NAME/deferred`, their notes and the last
+   section of `notes/LESSONS.md`. This landed 27 of 28. It is the best value
+   in a round, so never skip it.
+6. Before merging, `./mml pair status` or `./mml batch status`. A group is
+   finished when every look-alike copy is recorded, not when its first row
+   says exact. Then `./mml batch spread NAME && ./mml batch check NAME`.
+7. **tool** One merge per set of files. If two batches changed the same
+   files, the merge refuses and prints the fix:
+   `./mml batch replay NEW --from A --from B`, then check and merge `NEW`.
+8. **Verify, then push. Never the other way round.**
+   `./mml batch merge NAME`, `git add -A && ./mml verify --staged`, commit,
+   `./mml verify`, `./mml test --linked`, `./mml queue`. A merge that fails
+   its recheck is undone with `git checkout -- src`, then `git clean -n --
+   include` to see the new headers and `-f` to remove them.
+9. **Close the round in writing.** Each worker reports any new compiler habit
+   as "this difference, fixed by this source form". Add those to the last
+   section of `notes/LESSONS.md`, the round's figures to "What is measured so
+   far" below, and anything the tool should have stopped to the tool, with a
+   test. A lesson that lives only in a chat or in `.mml/` is lost.
+
 ## One round, step by step
 
 Start from a clean checkout whose `./mml status` says **VERIFIED**.
@@ -63,6 +102,25 @@ of it with other types, that declaration is rewritten to match. Both are safe
 because a trial compares the whole stage program, not one function.
 
 Two batches that touch different files can be merged one after the other.
+Two batches that changed the **same** file cannot, because a merge writes whole
+files and the second one would find its files changed. This happens easily: an
+exact draft is copied to look-alikes in other files, so two worker lists with
+no function in common still meet. In the round of 2026-12-25 a paired batch
+and a background batch shared 18 files. `./mml batch merge` now refuses in that
+case and names the other batch. The way through is to record both sets of
+drafts again in one batch:
+
+```sh
+./mml batch replay all1 --from duo1 --from bg1     # about 7 minutes for 654 drafts
+./mml batch check all1 && ./mml batch merge all1
+```
+
+Replay sends every saved draft through the ordinary `submit`, in the order it
+was first recorded, files side by side. Nothing is trusted from the old batches
+except the draft text, and copies are made again. Run it again after fixing a
+draft and it only adds what is missing. `--override FOLDER` takes tidied drafts
+from `FOLDER/ARCHIVE/FUNCTION.c` in place of the saved ones. Better still, do
+not get there: deal background lists with `--avoid OPENBATCH`.
 
 While a batch is open, nobody edits tracked files. `./mml try` refuses to run
 when build inputs differ from the verified commit, which would stop every worker.
@@ -78,7 +136,12 @@ the top. A 20-instruction function with 20 look-alikes is worth more than a
 - Do not hand out `reuse` rows. They are filled when their leader is solved.
 - A worker stops after about six failed drafts of one function and runs
   `./mml defer` with a note. Deferred functions become `hard` in the next queue.
-  Grinding on one function is the main way tokens are wasted.
+  Grinding on one function is the main way tokens are wasted. A written rule
+  did not hold, so `submit` now refuses a 21st failed draft of one function
+  from one worker. `MML_SUBMIT_CAP=N` changes the limit for a shell, and 0
+  removes it. That is for a lead with a reason, not for a first-pass worker.
+- While another batch is open, add `--avoid THATBATCH` to `./mml queue --deal`.
+  It holds back every target with a look-alike in a file that batch changed.
 - Set `MML_WORKER=name` for each worker. `./mml batch status` then shows drafts
   submitted and exact per worker, which is how the tiers below were measured.
 
@@ -141,8 +204,70 @@ What the table says:
   about 200 of its 410 drafts, against the six-draft rule. It finished with the
   fewest tokens. That is worth a proper tool: a local search over statement
   order costs CPU, not tokens.
+  **CORRECTION, later the same day:** the next round tested this at scale and
+  it did not hold. See "Scripted variation" under the third round below.
 - **Leverage ordering did most of the work.** These 160 leaders were 8% of the
   standard tier and held about a third of its unlockable bytes.
+
+**Third round: a paired batch plus seventeen background workers, commit
+`9b435ec`.** Two lead models shared one batch of 40 groups (`./mml pair`).
+One ran out of usage part way and the other finished both lists. Meanwhile
+seventeen background workers took lists of about 40 leaders from the standard
+tier into a second batch: fifteen mid-model first passes and two strong-model
+second passes on what those parked. The two batches were replayed into one and
+merged with one command.
+
+| | Paired batch | Background batch |
+| --- | --- | --- |
+| Hand-written drafts that were exact | 56 | 612 (one through `refine`) |
+| Copies to look-alikes | 146 | 302 |
+| Distinct functions | 146 | 724 |
+| Bytes | 49,376 | 209,212 |
+| Failed drafts sent | 265 | 3,662 |
+
+**Verified gain: 870 distinct functions, 258,588 bytes.** The project went
+from 4,170 to 5,040 of 8,186 functions. Background workers used about 4.75
+million tokens by the harness's count, 4.05 million for the fifteen first
+passes and 0.70 million for the two second passes. The lead's own tokens were
+not measured. Wall clock was about two and a quarter hours.
+
+What this round says:
+
+- **Leverage is nearly used up.** One exact draft became 6.1 functions in the
+  second round and 1.5 in the background batch here. Tokens per exact draft
+  rose by about a third, from about 5,700 to about 7,800. Tokens per function
+  rose more than five times, from about 1,170 to about 6,600. Of the 1,325
+  functions left in the standard tier, 105 have a look-alike. Plan the next
+  rounds as one function per draft.
+- **A first-pass list of about 40 gave 33 to 46 exact drafts** per mid-model
+  worker, counting second drafts for look-alikes the copy could not fit.
+- **The second pass is the best value.** Two strong-model workers were given
+  the parked drafts, the notes and the lessons so far. They landed 27 of 28
+  for 0.70 million tokens. The one that read the compiler's own dumps, by
+  running `bin/cc1-27` on scratch copies outside the checkout, landed 11 of 11.
+- **Scripted variation.** Of the 611 hand drafts in the background batch that
+  ended exact, half needed no failed draft at all, 95% needed at most six and
+  99% at most twenty. Eleven cases went past twenty and used 2,412 of the
+  3,662 failed drafts. The longest was 1,714 scripted variants of
+  ST15/func_8010009C by one worker. None was exact. A second-pass worker
+  recorded that function after one failed submit. Another loop of 141 variants
+  also failed, and the second pass needed 23. A failed draft costs about a
+  second of CPU and few tokens, so the loops were cheap in tokens, but one
+  worker spent 35 minutes in one and learned nothing the next worker could
+  use. Hence the limit in `submit`.
+- **Declarations, not code, caused most failed drafts**: a draft declaring a
+  symbol the file declares another way further down. `brief` now lists those
+  under "Declared further down this file".
+- **Two open batches meet through look-alike copies.** 122 of the background
+  batch's copies landed in files the paired batch had also changed. See the
+  replay command above.
+- **The merge had one bug**, found only because the merge rechecks every
+  recorded copy in the checkout: it dropped unindented old-style parameter
+  lines as repeated declarations (fixed in `9f3ecd5`, with a test). One file
+  of 67 failed, the checkout was restored and the second merge was clean.
+  Keep that recheck.
+- **A `pair status` row said exact while 18 look-alike copies were missing.**
+  The row now counts copies.
 
 Things that were tried and did **not** pay, so nobody needs to try them again:
 
@@ -155,6 +280,9 @@ Things that were tried and did **not** pay, so nobody needs to try them again:
 - **Looking for a near-identical solved function.** Only about one remaining
   function in eight has a solved function more than 70% alike. `brief` shows
   the closest one when it is close enough, and it is a help, not a method.
+
+- **Looping source variants through `submit`.** Measured in the third round
+  above. Two thirds of all failed drafts went into eleven functions.
 
 The pattern: a draft is either exact from the plain translation or it needs a
 reader. Blind variation does not close the gap.
@@ -207,6 +335,13 @@ after both workers signal completion. Stop on a failed check.
 ./mml pair status --batch duo1
 ./mml batch spread duo1 && ./mml batch check duo1 && ./mml batch merge duo1
 ```
+
+The last column of `pair status` counts the look-alike copies of each group.
+`exact` with copies `LEFT` means someone still has to write a draft for one of
+the left ones. If one worker stops early, the other may take over its role
+name and finish its rows. Background workers on other functions use a second
+batch, dealt with `--avoid duo1`. If that batch still ends up in the same
+files, replay both into one before merging.
 
 Review the diff and stage only the intended files. Run `./mml verify --staged`,
 commit, then run `./mml verify`, `./mml test --linked` and `./mml queue`.
@@ -264,3 +399,10 @@ place. Never change a reference or the verifier to accept a miss.
 
 - Improve copy adaptation across different field layouts.
 - Name and type machine translations in small, independently checked batches.
+- Put the compiler's own dumps in `brief` for a near miss. The worker that
+  read them by hand had the best record of the third round.
+- `./mml refine` ran one trial where several were expected. Check it before
+  relying on it again.
+- Let a recorded draft be replaced by a tidier one that is also exact. Today
+  the first exact draft is final within its batch, and replay's `--override`
+  is the only way round it.

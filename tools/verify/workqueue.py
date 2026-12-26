@@ -226,14 +226,40 @@ def main(args, git):
         print(f"  {tier:<10} {len(batch):>5} functions  {size:>9,} bytes")
     print("Leverage is bytes unlocked across the family per instruction to write.")
     if args.deal:
-        deal(tasks, args.deal, args.each)
+        avoid = set().union(*(changed_files(name) for name in args.avoid)) if args.avoid else set()
+        deal(tasks, args.deal, args.each, {label(r): r["source"] for r in rows}, avoid)
     return 0
 
 
-def deal(tasks, workers, each):
+def changed_files(batch):
+    """Source files an open batch holds its own copy of."""
+    folder = STATE / "batches" / batch / "files"
+    if not folder.is_dir():
+        raise ValueError(f"No batch named {batch}.")
+    return {str(p.relative_to(folder)) for p in folder.rglob("*.c")}
+
+
+def keep_clear(tasks, wanted, source_of, avoid):
+    """The wanted tasks whose whole family stays out of the files to avoid.
+
+    An exact draft is copied to every look-alike, so one look-alike in a file
+    another batch changed is enough to make the two batches collide at merge.
+    """
+    family = collections.defaultdict(list)
+    for t in tasks:
+        family[t["Leader"]] += t["Locations"].split()
+    return [t for t in wanted if not any(source_of.get(x) in avoid for x in family[t["Leader"]])]
+
+
+def deal(tasks, workers, each, source_of=None, avoid=()):
     """Split the top of the standard tier into equal, comparable slices."""
     top = [t for t in tasks if t["Tier"] == "standard" and t["Source"].endswith(".c")]
-    top = [t for t in top if not t["Target"].startswith("rock_neo/")][: workers * each]
+    top = [t for t in top if not t["Target"].startswith("rock_neo/")]
+    if avoid:
+        clear = keep_clear(tasks, top, source_of or {}, avoid)
+        print(f"  Held back {len(top) - len(clear)} targets with a look-alike in a file to avoid.")
+        top = clear
+    top = top[: workers * each]
     folder = STATE / "slices"
     folder.mkdir(exist_ok=True)
     for i in range(workers):
@@ -255,3 +281,5 @@ def register(sub):
     q = sub.add_parser("queue", help="sort unmatched functions into work tiers")
     q.add_argument("--deal", type=int, default=0, help="write this many worker slices")
     q.add_argument("--each", type=int, default=40, help="targets per slice")
+    q.add_argument("--avoid", action="append", default=[], metavar="BATCH",
+                   help="with --deal: leave out targets with a look-alike in a file this open batch changed")  # fmt: skip

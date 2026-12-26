@@ -6,6 +6,10 @@ Matching decompilation of Mega Man Legends (PSX, US), binary ROCK_NEO.EXE.
 Goal: C source that recompiles to a byte-for-byte identical binary.
 
 ## Session start — required reading
+0. Before leading or joining a round of matching work on this branch: the
+   round checklist in `docs/PLAYBOOK.md`, and the last section of
+   `notes/LESSONS.md` before writing any C. Both were written from measured
+   mistakes of the 2026-12-25 rounds.
 1. `HANDOFF.md` — current state and where to pick up.
 2. `notes/LESSONS.md` — compiler idioms proven against the hash; read
    BEFORE writing any C.

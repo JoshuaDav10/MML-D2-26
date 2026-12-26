@@ -23,6 +23,8 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Test a draft, record it and copy it to look-alikes | `./mml submit func_80108B9C --archive ST03 --draft my.c` |
 | Hand a function to a stronger worker | `./mml defer func_80108B9C --archive ST03 --note "…"` |
 | Review, recheck, re-copy or merge recorded drafts | `./mml batch status`, `check`, `spread` or `merge` |
+| Join batches that changed the same files | `./mml batch replay NEW --from A --from B` |
+| Deal worker lists that stay clear of an open batch | `./mml queue --deal 4 --each 40 --avoid OPENBATCH` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Test a saved edit | `./mml try func_8001D878` |
@@ -270,6 +272,13 @@ Each exact draft is copied to every function with the same instruction shape.
 
 Recorded drafts wait in `.mml/batches/NAME`. Nothing in the checkout changes
 until `./mml batch merge`, and nothing counts until `./mml verify` passes.
+
+Three guards come from the rounds run so far. `submit` stops one worker after
+20 failed drafts of one function and says to `defer` it. `batch merge` refuses
+when another batch holds unmerged functions in the same files, and prints the
+`batch replay` command that joins them. `brief` lists declarations further
+down the file as well as above the function. Before leading a round, read the
+[round checklist](PLAYBOOK.md#round-checklist).
 
 ## Optional main-game searches
 

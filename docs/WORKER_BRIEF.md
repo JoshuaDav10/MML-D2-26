@@ -10,7 +10,8 @@ Mega Man Legends (PlayStation, US). The compiler is GCC 2.7.2 at `-O2`.
 
 If the lead assigned a pair, export the exact lowercase MML_WORKER value
 (claude or codex). Run `./mml pair status --batch NAME` to see both lists.
-Take only your own open rows. Shells may forget exports between calls, so
+Take only your own open rows. The last column counts look-alike copies. A row
+that says `exact` with copies `LEFT` is not finished: see step 4. Shells may forget exports between calls, so
 prefix each command with the assignment when needed. Keep scratch files outside
 the repository. Both workers share the same batch. Do not run merge or change
 tracked files. After your last submit or defer, run `./mml pair done --batch NAME`
@@ -45,25 +46,40 @@ function. Leave stage layout work to the lead.
    the similar function when one is shown.
 
 2. **Write one C function** in a file of your own. Declare only what the brief
-   lists under "Not declared yet". For anything under "Already declared", use
-   that declaration as it is. If its types do not suit you, cast where you use
-   it. A second declaration with other types will not compile.
+   lists under "Not declared yet". For anything under "Already declared" or
+   "Declared further down this file", use that declaration as it is. Your
+   draft is pasted at the stub, so a declaration below it clashes just like
+   one above. If its types do not suit you, cast where you use it, as in
+   `*(s8 *)&D_800C1B60` or `(u8 *)&Player_work`. A second declaration with
+   other types will not compile. This was the most common cause of a failed
+   draft in the last round, ahead of anything about the code.
 
 3. **Submit.**
 
    ```sh
-   ./mml submit func_80108B9C --archive ST03 --draft my/func.c --batch BATCH
+   ./mml submit func_80108B9C --archive ST03 --draft my/func.c --batch BATCH --all
    ```
 
    - `EXACT`: recorded. It is also copied to every function with the same
      shape, and the output says how many. You do not write those.
    - `DIFFERENT`: the lines show original instruction, then yours. Change the
-     draft and submit again. Add `--all` to see every difference.
+     draft and submit again. `--all` prints every difference.
    - `ERROR`: the compiler message follows. Usually a declaration clash.
+   - `conflicting types` for the function you are defining: the file declares
+     it another way. First define it exactly as the file does, for example
+     `M2C_UNK f(void *arg)` with `#define work ((u8 *)arg)` above it, so that
+     you can see the differences. Once the body is exact, submit it with the
+     signature you want. The tool then rewrites the old declaration.
+   - `too few arguments` from a caller that passes nothing: define yours
+     old-style, `M2C_UNK f(work) u8 *work; { ... }`.
+
+   A recorded draft cannot be replaced. Put the comment and the names in
+   before the draft that might be exact, not after.
 
 4. **If look-alikes are listed as left**, the copy did not fit them, usually
-   because a number or a field differs. Write a draft for one of the listed
-   ones and submit it. It is copied to the rest.
+   because the other file declares a symbol another way or lacks a type. Write
+   a draft for one of the listed ones against that file's declarations and
+   submit it. It is copied to the rest. The group is done when none is left.
 
 5. **Stop after about six failed drafts of one function.** Run
 
@@ -72,8 +88,18 @@ function. Leave stage layout work to the lead.
        --draft my/best.c --note "what differs and what you tried"
    ```
 
-   and move on. A stronger worker picks it up with your note. Moving on is the
-   right call. Do not keep trying variations.
+   and move on. A stronger worker picks it up with your note, and in the last
+   round that second pass landed 27 of 28. Write the note for that reader:
+   one specific sentence on what still differs and what you ruled out.
+
+   **Do not generate variants by script.** `submit` refuses a 21st failed
+   draft of one function from one worker. That limit is not a target. About
+   nineteen in twenty drafts that end up exact get there within six failed ones. One
+   worker sent 1,714 scripted variants of one function and none was exact. The
+   next worker worked out why the compiler produced the difference and
+   recorded it after one failed submit. When a draft is a few instructions
+   off, find the cause in the section of `notes/LESSONS.md` named below, then
+   change one thing.
 
 ## Reading the machine draft
 
@@ -108,8 +134,10 @@ It is a starting point with known flaws.
 
 ## Things this compiler does
 
-Read the last three sections of `notes/LESSONS.md` once. The habits that come
-up most:
+Read the last three sections of `notes/LESSONS.md` once. The last one, "WHAT TO
+WRITE WHEN A DRAFT IS A FEW INSTRUCTIONS OFF", is arranged by what the
+difference list shows: wrong registers, wrong order, branches, arithmetic. Look
+your difference up there before a second guess. The habits that come up most:
 
 - The order of local declarations changes the order of the first instructions.
 - A stack frame 8 bytes too small wants an unused local, such as `s32 unused[2];`.
@@ -123,9 +151,22 @@ up most:
 - A call shared by several `switch` cases may need one call site and `goto`.
 - `(s16)` and `(u8)` casts decide between `sll/sra`, `andi` and nothing.
 - `x * 8` and `x << 3` differ when the result is stored in a 16-bit field.
+- Two pointers in the wrong registers: declare them with their initial values
+  at the top, in the order the original numbers its saved registers.
+- A load on the wrong side of some stores: read it into its own local where
+  the original has it. To keep it after stores to globals, make those globals
+  fields of one struct.
+- A branch delay slot that writes the return register near the end means the
+  function is `void`.
+- A frame the wrong size with the right code is a local array of the wrong
+  length.
+- Colour words built with OR: the grouping decides the order. Try
+  `K | (hi << 16) | (mid << 8) | lo` and its regroupings first.
 
 ## When you finish
 
-Report in a few lines: how many targets were exact, how many deferred, and
-anything about the tools that slowed you down. `./mml batch status BATCH` has
-the counts.
+Report in a few lines: how many targets were exact, how many deferred, how
+many failed drafts you sent, and anything about the tools that slowed you down.
+`./mml batch status BATCH` has the counts. If you learned something about the
+compiler that is not in `notes/LESSONS.md`, say it in one line as "this
+difference, fixed by this source form". The lead adds it for the next worker.
