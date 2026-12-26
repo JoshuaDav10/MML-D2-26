@@ -198,6 +198,21 @@ class OtherTests(unittest.TestCase):
                 else:
                     os.environ["MASPSX_OTHER"] = before
 
+    def test_the_list_is_found_from_any_folder(self):
+        # a trial runs the step from a temporary folder, the build from the project root
+        import os
+        import maspsx
+        self.assertEqual(Path(maspsx.OTHER_LIST).resolve(), (ROOT / "config/other_assembler.txt").resolve())
+        before, here = os.environ.pop("MASPSX_OTHER", None), os.getcwd()
+        with tempfile.TemporaryDirectory() as d:
+            os.chdir(d)
+            try:
+                self.assertEqual(maspsx.other_functions(), {"func_8002DE5C", "func_8002DEEC"})
+            finally:
+                os.chdir(here)
+                if before is not None:
+                    os.environ["MASPSX_OTHER"] = before
+
     def test_the_project_list_names_only_functions_that_exist(self):
         names = [x.split("#")[0].strip() for x in (ROOT / "config/other_assembler.txt").read_text().splitlines()]
         names = [x for x in names if x]

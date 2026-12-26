@@ -1,0 +1,14 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -48,7 +48,10 @@
+     return inst.startswith(("mult\t", "multu\t") + DIVIDE_MACROS)
+ 
+ 
+-OTHER_LIST = "config/other_assembler.txt"
++# In the project this copy is installed in, whatever folder the step runs from.
++OTHER_LIST = os.path.join(
++    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "config", "other_assembler.txt"
++)
+ 
+ 
+ def other_functions():
