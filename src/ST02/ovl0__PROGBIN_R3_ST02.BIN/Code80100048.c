@@ -623,7 +623,29 @@ void func_80102A68(u8 *actor, s32 index) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102ADC);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102C44);
+#include "stage_cue_entry.h"
+s32 func_80102ADC(void *);
+extern u16 D_800C4C50;
+extern s32 D_800C4C64;
+extern CueEntry *D_8010A608;
+extern CueEntry *D_8010A60C;
+extern u8 Scene_work[];
+/* Fire the scripted cues whose scene and time have come. */
+M2C_UNK func_80102C44(u8 *actor) {
+    u8 *scene = Scene_work;
+
+    if (*(u8 *) &D_8010A608->scene != 0xFF && D_8010A608->scene == D_800C4C50 && D_8010A608->time == D_800C4C64) {
+        func_801029F4(actor, D_8010A608->index);
+        D_8010A608++;
+    }
+    if (*(u8 *) &D_8010A60C->scene != 0xFF && D_8010A60C->scene == *(u16 *) (scene + 8) &&
+        D_8010A60C->time == *(s32 *) (scene + 0x1C)) {
+        func_80102A68(actor, D_8010A60C->index);
+        D_8010A60C++;
+    }
+    return func_80102ADC(actor);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80102D54);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -825,7 +847,25 @@ void func_80103418(u8 *actor, s32 index) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010348C);
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801035F4);
+s32 func_8010348C(void *);
+extern CueEntry *D_8010A620;
+extern CueEntry *D_8010A624;
+/* Fire the scripted cues whose scene and time have come. */
+M2C_UNK func_801035F4(u8 *actor) {
+    u8 *scene = Scene_work;
+
+    if (*(u8 *) &D_8010A620->scene != 0xFF && D_8010A620->scene == D_800C4C50 && D_8010A620->time == D_800C4C64) {
+        func_801033A4(actor, D_8010A620->index);
+        D_8010A620++;
+    }
+    if (*(u8 *) &D_8010A624->scene != 0xFF && D_8010A624->scene == *(u16 *) (scene + 8) &&
+        D_8010A624->time == *(s32 *) (scene + 0x1C)) {
+        func_80103418(actor, D_8010A624->index);
+        D_8010A624++;
+    }
+    return func_8010348C(actor);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103704);
 
 /* On the first step, starts animation 1 and advances. */
@@ -1086,7 +1126,38 @@ void func_80104264(u8 *work) {
     D_80107AB8[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_801042A0);
+/* Every eighth tick, throw a randomised debris piece and step it forward. */
+void func_801042A0(u8 *work) {
+    s32 unused[1];
+    s32 i;
+    u8 *part;
+
+    if (++work[0xB] == 8) {
+        part = func_80031618();
+        if (part != NULL) {
+            part[0] = 1;
+            part[3] = 1;
+            part[6] = work[6];
+            part[0xC] = 0;
+            part[0xD] = (rand() & 7) * 2 + 0x40;
+            M2C_FIELD(part, u16 *, 0x1C) = M2C_FIELD(work, u16 *, 0x1C) + (rand() & 0xF);
+            M2C_FIELD(part, u16 *, 0x1E) = M2C_FIELD(work, u16 *, 0x1E);
+            M2C_FIELD(part, u16 *, 0x20) = M2C_FIELD(work, u16 *, 0x20) + (rand() & 0xF);
+            M2C_FIELD(part, s32 *, 0x14) = 0x3D48004E;
+            part[0x22] = ((rand() & 3) << 5) + 0x20;
+            part[0x23] = 0;
+            M2C_FIELD(part, s16 *, 0x24) = (s8)work[0xE];
+            part[0xF] = work[0xF];
+            M2C_FIELD(part, s32 *, 0x28) = M2C_FIELD(work, s32 *, 0x28);
+            M2C_FIELD(part, u8 **, 0x2C) = work;
+            for (i = 0; i < M2C_FIELD(work, u16 *, 0x26); i++) {
+                func_80104264(part);
+            }
+            M2C_FIELD(work, u16 *, 0x26) = 0;
+            work[0xB] = rand() & 3;
+        }
+    }
+}
 
 void func_80031988(void *work);
 void func_801042A0(u8 *work);
@@ -1102,7 +1173,36 @@ void func_801043E8(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104448);
+/* Allocates an effect object at the given position and pre-runs it for a few frames. */
+u8 *func_80104448(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag) {
+    s32 pad[1];
+    s32 i;
+    u8 *work = func_80031618();
+
+    if (work != NULL) {
+        work[0] = 1;
+        work[2] = 0;
+        work[3] = 0;
+        work[0xC] = 0;
+        work[0xE] = type;
+        work[0xF] = variant;
+        *(u16 *)(work + 0x1C) = position[0];
+        *(u16 *)(work + 0x1E) = position[1];
+        *(u16 *)(work + 0x20) = position[2];
+        *(s16 *)(work + 0x26) = frames;
+        if (flag != 0) {
+            work[6] |= 0x20;
+        } else {
+            work[6] &= 0xDF;
+        }
+        *(s32 *)(work + 0x28) = param;
+        for (i = 0; i < frames; i++) {
+            func_801042A0(work);
+        }
+    }
+    return work;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104550);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_8010469C);
 M2C_UNK func_80104550();
@@ -1235,7 +1335,23 @@ void func_80105D20(u8 *work) {
     D_80107E1C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80105D5C);
+extern u16 D_800AD168[];
+extern PaletteStep *D_80107D0C[];
+
+/* Starts the palette animation chosen by the actor kind. */
+void func_80105D5C(PaletteAnim *anim) {
+    PaletteStep *step;
+
+    anim->steps = anim->step = D_80107D0C[anim->kind];
+    anim->duration = anim->step->duration;
+    step = anim->steps;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    if (func_80106054(anim) != 0) {
+        Close_EVE_WORK(anim);
+    }
+    anim->pad4[4] = 1;
+}
 
 s32 func_80106054(PaletteAnim *anim);
 void func_80105E60(SequenceWork *work);

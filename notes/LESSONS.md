@@ -1613,9 +1613,9 @@ the work itself:
   output is usually treated as a rough draft to rewrite. Test it before reading it.
 - **A translation is exact or it needs a reader.** Other m2c settings and
   scripted repairs of its known mistakes solved 3 of 300 misses. Do not tune it.
-- **Order work by what it unlocks.** The 160 highest-leverage leaders unlocked
-  about as many bytes as the 1,500 lowest. Sort by bytes across look-alikes per
-  instruction to write, not by size or by address.
+- **Order work by what it unlocks.** The 160 highest-leverage leaders, 8% of
+  the standard tier, held about a third of its unlockable bytes. Sort by bytes
+  across look-alikes per instruction to write, not by size or by address.
 - **Test a draft where it will live, next to the drafts already accepted.**
   The batch keeps a full copy of each changed file, so a clash between two
   workers appears when the second one submits and is fixed by its author.

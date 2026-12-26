@@ -2,6 +2,7 @@
 #include "stage_talk_update.h"
 #include "stage_npc_actor.h"
 #include "stage_actor_update.h"
+#include "auto_draft.h"
 
 /* Split from Code801004B4.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
@@ -60,10 +61,121 @@ void func_8010DAA4(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DAE0);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DBF4);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DD0C);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DD70);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DE88);
+extern u8 D_800B526D;
+extern s16 D_8012BA30;
+
+/* When this actor is the talk partner, frame the player and start talking. */
+void func_8010DBF4(UpdateActor *actor) {
+    u8 *player = (u8 *)&Player_work;
+    ActorFixed target;
+
+    if ((u8 *)D_800B5334 == (u8 *)actor) {
+        D_800B5334 = 0;
+        player[0] &= 0xFD;
+        D_800B526D |= 0x80;
+        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
+        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        func_80039FAC(&target, 0x100, func_80031198((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
+        func_800322A8(actor, 1, 0);
+        D_8012BA30 = func_80031198(&actor->pos, (ActorVector *)(player + 0x14));
+        actor->routine = 2;
+    } else if ((s8)actor->options == 0) {
+        func_80032488(actor);
+    } else {
+        func_800322A8(actor, (s8)actor->padE[0], 0);
+        actor->options = 0;
+    }
+}
+
+void func_8002FEA4(void *, s32, s32, s32);
+/* Move, then end the actor or start the queued animation. */
+void func_8010DD0C(UpdateActor *actor) {
+    func_8002FEA4(actor, actor->forward, 0, 0);
+    if (*(s8 *) ((u8 *) actor + 0xD) == 0) {
+        func_80032488(actor);
+        return;
+    }
+    func_800322A8(actor, *(s8 *) ((u8 *) actor + 0xE), 0);
+    *(s8 *) ((u8 *) actor + 0xD) = 0;
+}
+
+extern u8 D_801251C0[];
+typedef struct {
+    u8 flags;
+    u8 pad1[7];
+    u8 routine;
+    u8 pad9[4];
+    s8 done, kind;
+    u8 padF;
+    void *table;
+    s16 x, y, z, pad1A;
+    s32 fx, fy, fz, pad28;
+    s16 homeX, homeY, homeZ, pad32;
+    s32 homeFx, homeFy, homeFz, pad40;
+    s16 speed, sink, x48, pad4A;
+    s16 x4C, x4E, x50, pad52;
+    u16 rx, ry, rz, pad5A;
+    u16 homeRx, homeRy, homeRz, pad62;
+    s16 radius;
+    u8 pad66[0x78 - 0x66];
+    s32 x78;
+    u8 pad7C[0x158 - 0x7C];
+    s32 scaleXY, scaleZ_pad;
+} Spawned_8010C0F4;
+
+/* Saves the spawn pose as the home pose and starts the idle motion. */
+void func_8010DD70(u8 *arg) {
+    Spawned_8010C0F4 *obj = (Spawned_8010C0F4 *)arg;
+
+    obj->flags |= 2;
+    func_8002F9C4((s32)obj, 0);
+    obj->table = D_801251C0;
+    *(s32 *)(arg + 0x158) = 0x02000200;
+    *(s32 *)(arg + 0x15C) = 0x200;
+    obj->rx = 0;
+    obj->rz = 0;
+    obj->x78 = 0;
+    obj->speed = 0;
+    obj->sink = 0;
+    obj->fx = obj->x << 16;
+    obj->fy = obj->y << 16;
+    obj->fz = obj->z << 16;
+    *(s16 *)(arg + 0x15E) = 0x4210;
+    obj->homeFz = obj->fz;
+    obj->homeX = obj->x;
+    obj->homeY = obj->y;
+    obj->homeZ = obj->z;
+    obj->homeRx = obj->rx;
+    obj->homeRy = obj->ry;
+    obj->homeRz = obj->rz;
+    obj->homeFx = obj->fx;
+    obj->homeFy = obj->fy;
+    obj->x48 = 0;
+    obj->x4C = 0;
+    obj->x4E = 0;
+    obj->x50 = 0;
+    obj->radius = 0x80;
+    func_800322A8(obj, obj->kind, 0);
+    obj->done = 0;
+    obj->routine++;
+}
+
+/* Turn to face the target; once aligned and idle, start the next action. */
+void func_8010DE88(UpdateActor *actor) {
+    s16 turn = func_80031D5C(D_8012BA30, actor->rot.y, actor->turnRate);
+
+    actor->rot.y = ((u16)actor->rot.y + turn) & 0xFFF;
+    if (turn == 0 && func_8003A13C() == 0) {
+        func_80063BC8(&actor->pos, 3, 0, (s8)actor->padA[2]);
+        func_800322A8(actor, 8, 0);
+        actor->step = 1;
+        actor->routine++;
+    } else {
+        func_80032488(actor);
+    }
+}
+
 extern s8 D_800987B0;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -77,13 +189,115 @@ void func_8010DF30(UpdateActor *arg0) {
     func_80032488(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010DF94);
+/* Turns toward the saved heading, then hands control back to the player. */
+void func_8010DF94(UpdateActor *actor) {
+    u8 *player = (u8 *)&Player_work;
+    s16 turn = func_80031D5C(actor->prevRot.y, actor->rot.y, actor->turnRate);
+
+    actor->rot.y = (actor->rot.y + turn) & 0xFFF;
+    if (turn == 0 && func_8003A13C() == 0) {
+        func_800322A8(actor, 0, 0);
+        actor->step = 0;
+        D_800B526D &= 0x7F;
+        player[0] |= 2;
+        actor->routine = 1;
+    } else {
+        func_80032488(actor);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010E048);
 
 void func_8010E0E0(u8 *work) {
     D_801251CC[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010E11C);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010E234);
+extern s16 D_8012BA38;
+
+/* When this actor is the talk partner, frame the player and start talking. */
+void func_8010E11C(UpdateActor *actor) {
+    u8 *player = (u8 *)&Player_work;
+    ActorFixed target;
+
+    if ((u8 *)D_800B5334 == (u8 *)actor) {
+        D_800B5334 = 0;
+        player[0] &= 0xFD;
+        D_800B526D |= 0x80;
+        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
+        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        func_80039FAC(&target, 0x100, func_80031198((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
+        func_800322A8(actor, 1, 0);
+        D_8012BA38 = func_80031198(&actor->pos, (ActorVector *)(player + 0x14));
+        actor->routine = 2;
+    } else if ((s8)actor->options == 0) {
+        func_80032488(actor);
+    } else {
+        func_800322A8(actor, (s8)actor->padE[0], 0);
+        actor->options = 0;
+    }
+}
+
+void func_8002F9C4(s32, s32);
+extern u8 D_801251E4[];
+typedef struct {
+    u8 flags;
+    u8 pad1[7];
+    u8 routine;
+    u8 pad9[4];
+    s8 done, kind;
+    u8 padF;
+    void *table;
+    s16 x, y, z, pad1A;
+    s32 fx, fy, fz, pad28;
+    s16 homeX, homeY, homeZ, pad32;
+    s32 homeFx, homeFy, homeFz, pad40;
+    s16 speed, sink, x48, pad4A;
+    s16 x4C, x4E, x50, pad52;
+    u16 rx, ry, rz, pad5A;
+    u16 homeRx, homeRy, homeRz, pad62;
+    s16 radius;
+    u8 pad66[0x78 - 0x66];
+    s32 x78;
+    u8 pad7C[0x158 - 0x7C];
+    s32 scaleXY, scaleZ_pad;
+} Spawned_8010E234;
+
+/* Saves the spawn pose as the home pose and starts the idle motion. */
+void func_8010E234(u8 *arg) {
+    Spawned_8010E234 *obj = (Spawned_8010E234 *)arg;
+
+    obj->flags |= 2;
+    func_8002F9C4((s32)obj, 0);
+    obj->table = D_801251E4;
+    *(s32 *)(arg + 0x158) = 0x02000200;
+    *(s32 *)(arg + 0x15C) = 0x200;
+    obj->rx = 0;
+    obj->rz = 0;
+    obj->x78 = 0;
+    obj->speed = 0;
+    obj->sink = 0;
+    obj->fx = obj->x << 16;
+    obj->fy = obj->y << 16;
+    obj->fz = obj->z << 16;
+    *(s16 *)(arg + 0x15E) = 0x4210;
+    obj->homeFz = obj->fz;
+    obj->homeX = obj->x;
+    obj->homeY = obj->y;
+    obj->homeZ = obj->z;
+    obj->homeRx = obj->rx;
+    obj->homeRy = obj->ry;
+    obj->homeRz = obj->rz;
+    obj->homeFx = obj->fx;
+    obj->homeFy = obj->fy;
+    obj->x48 = 0;
+    obj->x4C = 0;
+    obj->x4E = 0;
+    obj->x50 = 0;
+    obj->radius = 0x80;
+    func_800322A8(obj, obj->kind, 0);
+    obj->done = 0;
+    obj->routine++;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010E34C);

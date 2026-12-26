@@ -1,3 +1,4 @@
+#include "auto_draft.h"
 #define ACCEPT_REORDERING_BULLSHIT
 #include "common.h"
 
@@ -606,7 +607,35 @@ SPRT* Sub_screen_status_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_back_ground_set);
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_sound_reinit);
+M2C_UNK Sound_call2(M2C_UNK, u8 *);
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void Sub_screen_sound_reinit(PL_WORK *arg0) {
+    s32 temp_v1;
+
+    if ((M2C_FIELD(arg0, s32 *, 8) & 0xFFFF00) == 0x40300) {
+        Sound_call(0x8C, 0, 0);
+    }
+    temp_v1 = arg0->x174 & 0xC0;
+    if ((temp_v1 != 0) && (temp_v1 == 0x40)) {
+        if (arg0->weapon_right_no == 4) {
+            if ((s8) arg0->x175[3] == 2) {
+                Sound_call2(0x123, &arg0->x175[0x253]);
+            }
+        }
+        if ((arg0->weapon_right_no == 7) && ((s8) arg0->x175[3] == 2)) {
+            Sound_call2(0x12B, &arg0->x175[0x253]);
+        }
+        if (arg0->weapon_right_no == 0xC) {
+            if ((s8) arg0->x175[3] == 2) {
+                Sound_call2(0x134, &arg0->x175[0x253]);
+            }
+        }
+        if ((arg0->weapon_right_no == 0xD) && ((s8) arg0->x175[3] == 2)) {
+            Sound_call2(0x136, &arg0->x175[0x253]);
+        }
+    }
+}
 
 extern s32 Map_screen_work; // sdata ($gp)
 extern u8 D_800987F4[4];    // word-cleared, then byte flag set (lui-accessed)

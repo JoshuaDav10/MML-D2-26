@@ -43,7 +43,15 @@ void func_8010020C(void) {
     D_800989FC = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_8010021C);
+extern s8 D_800C1B62;
+extern s8 D_800C1B61;
+extern u8 D_800989F8[];
+extern void (**D_80105B40[])(void *);
+/* Run the current script step. */
+void func_8010021C(void) {
+    D_80105B40[D_800C1B62][D_800C1B61](&D_800989F8);
+}
+
 M2C_UNK func_8001DDE4(M2C_UNK);
 extern s8 D_800C1B92;
 
@@ -233,7 +241,24 @@ void func_801012A0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_8010136C);
+void func_8001E6C0(s32, s32, s32);
+void func_8001EAE8(void *);
+extern u8 *D_800BC7F0;
+extern u8 D_80106164[];
+extern u8 D_8010622C[];
+extern u8 D_80106354[];
+/* Load the stage's tables and register its ten sound entries. */
+void func_8010136C(u8 *actor) {
+    s32 i;
+
+    func_8001E6C0(0, 0, 0);
+    D_800BC7F0 = D_8010622C;
+    *(u8 **) (actor + 0xA4) = D_80106354;
+    for (i = 0; i < 10; i++) {
+        func_8001EAE8(&D_80106164[i * 0x14]);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801013F0);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101430);
 
@@ -303,7 +328,21 @@ void func_80101C08(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101C30);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101D5C);
+extern u8 D_80106394[];
+extern u8 D_80106448[];
+extern u8 D_801065E4[];
+/* Load the stage's tables and register its ten sound entries. */
+void func_80101D5C(u8 *actor) {
+    s32 i;
+
+    func_8001E6C0(0, 0, 0);
+    D_800BC7F0 = D_80106448;
+    *(u8 **) (actor + 0xA4) = D_801065E4;
+    for (i = 0; i < 10; i++) {
+        func_8001EAE8(&D_80106394[i * 0x14]);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101DE0);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101E20);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_8010205C);
@@ -905,7 +944,21 @@ void func_80104520(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_8010453C);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801046A0);
+extern void (*D_80106C1C[])();
+extern void (*D_80106C14[])();
+
+/* Run the handler for the actor's state, or its start-up handler by kind. */
+void func_801046A0(u8 *work) {
+    void (*handler)();
+
+    if (M2C_FIELD(work, s8 *, 0xD) == 0) {
+        handler = D_80106C14[work[3]];
+    } else {
+        handler = D_80106C1C[work[3]];
+    }
+    handler();
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_8010470C);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801047E0);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80104904);
@@ -947,7 +1000,23 @@ void func_80104EF4(u8 *work) {
     D_80106F04[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80104F30);
+extern u16 D_800AD168[];
+extern PaletteStep *D_80106DF4[];
+
+/* Starts the palette animation chosen by the actor kind. */
+void func_80104F30(PaletteAnim *anim) {
+    PaletteStep *step;
+
+    anim->steps = anim->step = D_80106DF4[anim->kind];
+    anim->duration = anim->step->duration;
+    step = anim->steps;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    if (func_80105228(anim) != 0) {
+        Close_EVE_WORK(anim);
+    }
+    anim->pad4[4] = 1;
+}
 
 s32 func_80105228(PaletteAnim *anim);
 void func_80105034(SequenceWork *work);

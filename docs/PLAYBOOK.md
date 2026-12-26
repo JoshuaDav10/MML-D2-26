@@ -111,6 +111,39 @@ workers who wrote drafts by hand and copied them with a private script. It
 gained 852 functions for about 1.7 million tokens, and the lead then spent
 longer reconciling declarations than the workers spent writing.
 
+**Rungs 1 and 2, the round after it.** Four workers, each given 40 leaders
+dealt from the top of the queue by `./mml queue --deal 4 --each 40`, so the
+slices are comparable. Each used `brief`, `submit` and `defer` and nothing else.
+Tokens are the totals the agent harness reported for each worker.
+
+| Worker model | Targets exact | Deferred | Drafts sent | Functions with copies | Bytes | Tokens | Tokens per function |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Small (Haiku 5.5) | 16 of 40 | 24 | 102 | 91 | 15,504 | 343,073 | 3,770 |
+| Mid (Sonnet 5.6) | 35 of 40 | 5 | 137 | 263 | 62,180 | 309,536 | 1,176 |
+| Mid (Sonnet 5.6) | 37 of 40 | 3 | 410 | 269 | 68,324 | 131,060 | 487 |
+| Strong (Opus 5.6) | 39 of 40 | 1 | 111 | 286 | 75,976 | 294,820 | 1,030 |
+
+A last `./mml batch spread` added 14 functions. **Verified gain: 923 distinct
+stage functions, 224,876 bytes, for 1,078,489 worker tokens.** That is 188
+exact drafts turned into 1,149 copies, at about 1,170 tokens per function. The
+round before it came to about 2,000, and its merge needed a custom script and
+several passes of declaration fixes. This merge was one command.
+
+What the table says:
+
+- **The small model is not the cheap rung.** It spent the most tokens, solved
+  under half its list and unlocked a third of what the others did. Its
+  deferrals still need a second worker. One row is thin evidence, but nothing
+  here argues for giving it first drafts.
+- **Mid and strong models were close on results.** The mid model is the default
+  for rung 1. The strong model is for what the mid one defers.
+- **One mid worker ran scripted statement-order variations through `submit`**,
+  about 200 of its 410 drafts, against the six-draft rule. It finished with the
+  fewest tokens. That is worth a proper tool: a local search over statement
+  order costs CPU, not tokens.
+- **Leverage ordering did most of the work.** These 160 leaders were 8% of the
+  standard tier and held about a third of its unlockable bytes.
+
 Things that were tried and did **not** pay, so nobody needs to try them again:
 
 - **More translator settings.** On 300 functions the plain setting missed,
@@ -143,6 +176,11 @@ reader. Blind variation does not close the gap.
 
 ## Levers not built yet
 
+- A scored search over statement order and local declaration order for a
+  near-miss draft, run inside `submit`. One worker did this by hand with a
+  script and it paid.
+- When a copy fails because a look-alike uses another struct offset, rewrite
+  the named field by offset. Today that needs a second draft.
 - Feed jump tables to the translator. It refuses about 320 functions only
   because the table is missing from its input. The table can be read from the
   stage program and written out as a small listing.

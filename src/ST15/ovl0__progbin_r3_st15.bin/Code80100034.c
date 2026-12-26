@@ -41,7 +41,14 @@ void func_80100200(void) {
     D_800989FC = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80100210);
+extern s8 D_800C1B62;
+extern s8 D_800C1B61;
+extern u8 D_800989F8[];
+extern void (**D_80102778[])(void *);
+/* Run the current script step. */
+void func_80100210(void) {
+    D_80102778[D_800C1B62][D_800C1B61](&D_800989F8);
+}
 
 void func_80100264(EVE_WORK *evp) {
     if (evp->x4 == 0) {
@@ -459,7 +466,11 @@ void func_80101B20(u8 *work) {
     func_80101AB8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80101B64);
+/* Move the actor forward at a fixed speed. */
+void func_80101B64(void *work) {
+    func_8002FEA4(work, 0x100, 0, 0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80101B8C);
 INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80101B94);
 INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_80101C40);
@@ -555,7 +566,23 @@ void func_80102080(u8 *work) {
     D_8010318C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST15/../../../asm/ST15/ovl0__progbin_r3_st15.bin/nonmatchings/Code80100034", func_801020BC);
+extern u16 D_800AD168[];
+extern PaletteStep *D_8010307C[];
+
+/* Starts the palette animation chosen by the actor kind. */
+void func_801020BC(PaletteAnim *anim) {
+    PaletteStep *step;
+
+    anim->steps = anim->step = D_8010307C[anim->kind];
+    anim->duration = anim->step->duration;
+    step = anim->steps;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    if (func_801023B4(anim) != 0) {
+        Close_EVE_WORK(anim);
+    }
+    anim->pad4[4] = 1;
+}
 
 s32 func_801023B4(PaletteAnim *anim);
 void func_801021C0(SequenceWork *work);

@@ -30,7 +30,36 @@ void func_80103A88(void) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103AB0);
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103BA0);
+extern u32 D_8011536C;
+extern u8 *D_8011CB30[];
+s32 func_8002FE74(u8);
+typedef void (*QueuedFn_80103BA0)(u8 *);
+
+/* Runs the handler of every object queued in the bit mask. */
+void func_80103BA0(void) {
+    s32 i;
+    u8 *obj;
+    s32 kind;
+
+    for (i = 0; D_8011536C != 0; i++) {
+        if (D_8011536C & (0x80000000 >> i)) {
+            obj = D_8011CB30[i];
+            kind = func_8002FE74(obj[1]);
+            switch (kind) {
+            case 0x20:
+                obj[8] = 2;
+                (*(QueuedFn_80103BA0 ***)0x1F800058)[obj[2]][obj[4]](obj);
+                break;
+            case 0x60:
+                obj[8] = 2;
+                (*(QueuedFn_80103BA0 **)0x1F800060)[obj[2]](obj);
+                break;
+            }
+            D_8011536C &= ~(0x80000000 >> i);
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103CC4);
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103DC4);
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_80103EBC);

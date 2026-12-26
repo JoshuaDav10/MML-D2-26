@@ -44,7 +44,14 @@ void func_8010028C(void) {
     D_800989FC = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010029C);
+extern s8 D_800C1B62;
+extern s8 D_800C1B61;
+extern u8 D_800989F8[];
+extern void (**D_8010440C[])(void *);
+/* Run the current script step. */
+void func_8010029C(void) {
+    D_8010440C[D_800C1B62][D_800C1B61](&D_800989F8);
+}
 
 void func_801002F0(EVE_WORK *evp) {
     if (evp->x4 == 0) {
@@ -287,8 +294,16 @@ INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801019C0);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80101AF0);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80101B54);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80101B5C);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80101B84);
+/* Move the actor forward at a fixed speed. */
+void func_80101B5C(void *work) {
+    func_8002FEA4(work, 0x80, 0, 0);
+}
+
+/* Move the actor forward at a fixed speed. */
+void func_80101B84(void *work) {
+    func_8002FEA4(work, 0x100, 0, 0);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80101BAC);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -592,7 +607,23 @@ void func_80103378(u8 *work) {
     D_80105BB0[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_801033B4);
+extern u16 D_800AD168[];
+extern PaletteStep *D_80105AA0[];
+
+/* Starts the palette animation chosen by the actor kind. */
+void func_801033B4(PaletteAnim *anim) {
+    PaletteStep *step;
+
+    anim->steps = anim->step = D_80105AA0[anim->kind];
+    anim->duration = anim->step->duration;
+    step = anim->steps;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    if (func_801036AC(anim) != 0) {
+        Close_EVE_WORK(anim);
+    }
+    anim->pad4[4] = 1;
+}
 
 s32 func_801036AC(PaletteAnim *anim);
 void func_801034B8(SequenceWork *work);

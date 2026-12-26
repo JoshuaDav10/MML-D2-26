@@ -45,7 +45,14 @@ void func_80100270(void) {
     D_800989FC = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80100280);
+extern s8 D_800C1B62;
+extern s8 D_800C1B61;
+extern u8 D_800989F8[];
+extern void (**D_801036BC[])(void *);
+/* Run the current script step. */
+void func_80100280(void) {
+    D_801036BC[D_800C1B62][D_800C1B61](&D_800989F8);
+}
 
 void func_801002D4(EVE_WORK *evp) {
     if (evp->x4 == 0) {
@@ -137,7 +144,24 @@ void func_80100560(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_801005E4);
+void func_8001E6C0(s32, s32, s32);
+void func_8001EAE8(void *);
+extern u8 *D_800BC7F0;
+extern u8 D_801036FC[];
+extern u8 D_80103738[];
+extern u8 D_801038C8[];
+/* Load the stage's tables and register its ten sound entries. */
+void func_801005E4(u8 *actor) {
+    s32 i;
+
+    func_8001E6C0(0, 0, 0);
+    D_800BC7F0 = D_80103738;
+    *(u8 **) (actor + 0xA4) = D_801038C8;
+    for (i = 0; i < 3; i++) {
+        func_8001EAE8(&D_801036FC[i * 0x14]);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80100668);
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_801006A8);
 
@@ -494,7 +518,23 @@ void func_80102D80(u8 *work) {
     D_80103F88[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80102DBC);
+extern u16 D_800AD168[];
+extern PaletteStep *D_80103E78[];
+
+/* Starts the palette animation chosen by the actor kind. */
+void func_80102DBC(PaletteAnim *anim) {
+    PaletteStep *step;
+
+    anim->steps = anim->step = D_80103E78[anim->kind];
+    anim->duration = anim->step->duration;
+    step = anim->steps;
+    anim->timer = 0;
+    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    if (func_801030B4(anim) != 0) {
+        Close_EVE_WORK(anim);
+    }
+    anim->pad4[4] = 1;
+}
 
 s32 func_801030B4(PaletteAnim *anim);
 void func_80102EC0(SequenceWork *work);

@@ -49,7 +49,40 @@ void func_80108188(StageEffect *effect) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801081EC);
+#include "stage_color_fade.h"
+
+/* Brightens a primitive colour in the channel chosen by kind. */
+void func_801081EC(ColorFade *fade) {
+    switch (fade->state) {
+    case 0:
+        fade->state = 1;
+        switch (fade->kind) {
+        case 0:
+            fade->color = 0x2E000080;
+            fade->step = 8;
+            break;
+        case 1:
+            fade->color = 0x2E008000;
+            fade->step = 0x800;
+            break;
+        case 2:
+            fade->color = 0x2E008080;
+            fade->step = 0x808;
+            break;
+        }
+    case 1:
+        if (fade->level >= 0x20) {
+            fade->state = 2;
+            fade->level = 0;
+        } else {
+            fade->level += 6;
+            fade->color += fade->step;
+        }
+        break;
+    case 2:
+        break;
+    }
+}
 
 /* Shrinks and fades the effect, and closes it once its size reaches zero. */
 void func_801082D0(StageEffect *effect) {
@@ -78,7 +111,68 @@ void func_80108394(u8 *work) {
     D_8010E14C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801083D0);
+void RotMatrixY(s32, void *);
+s32 *func_8002D22C(s32, s32);
+#define PRIM M2C_FIELD(actor, s32 **, 0x44)
+/* Allocate the glow sprite and pick its corner colours by variant. */
+void func_801083D0(u8 *actor) {
+    s32 *prim;
+
+    M2C_FIELD(actor, u8 *, 0) |= 6;
+    func_8002F9C4((s32) actor, (s32) (actor + 3));
+    M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x1C) = 0;
+    M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x24) = 0;
+    M2C_FIELD(actor, s32 *, 0x28) = 0x1000;
+    RotMatrixY(M2C_FIELD(actor, s8 *, 0xC) << 0xA, actor + 0x18);
+    M2C_FIELD(actor, s32 *, 0x40) = 0x808080;
+    M2C_FIELD(actor, u8 *, 8)++;
+    prim = func_8002D22C(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
+    PRIM = prim;
+    switch (M2C_FIELD(actor, u8 *, 3)) {
+    case 0:
+        *prim = 0xB7D0B7E7;
+        PRIM[1] = 0xA0D0A0E7;
+        PRIM[3] = 0xA0FFA0E8;
+        PRIM[4] = 0xB7FFB7E8;
+        PRIM[6] = 0xCFD0CFE7;
+        PRIM[7] = 0xB8D0B8E7;
+        PRIM[9] = 0xB8FFB8E8;
+        PRIM[10] = 0xCFFFCFE8;
+        break;
+    case 1:
+        *prim = 0xE7D0E7E7;
+        PRIM[1] = 0xD0D0D0E7;
+        PRIM[3] = 0xD0FFD0E8;
+        PRIM[4] = 0xE7FFE7E8;
+        PRIM[6] = 0xFFD0FFE7;
+        PRIM[7] = 0xE8D0E8E7;
+        PRIM[9] = 0xE8FFE8E8;
+        PRIM[10] = 0xFFFFFFE8;
+        break;
+    case 2:
+        *prim = 0xA7A0A7B7;
+        PRIM[1] = 0x90A090B7;
+        PRIM[3] = 0x90CF90B8;
+        PRIM[4] = 0xA7CFA7B8;
+        PRIM[6] = 0xBFA0BFB7;
+        PRIM[7] = 0xA8A0A8B7;
+        PRIM[9] = 0xA8CFA8B8;
+        PRIM[10] = 0xBFCFBFB8;
+        break;
+    case 3:
+        *prim = 0x87D087E7;
+        PRIM[1] = 0x70D070E7;
+        PRIM[3] = 0x70FF70E8;
+        PRIM[4] = 0x87FF87E8;
+        PRIM[6] = 0x9FD09FE7;
+        PRIM[7] = 0x88D088E7;
+        PRIM[9] = 0x88FF88E8;
+        PRIM[10] = 0x9FFF9FE8;
+        break;
+    }
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80108688(void *arg0) {
@@ -91,7 +185,34 @@ void func_80108688(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801086F4);
+extern u8 D_8010E168[4][4];
+
+/* Shrink the part along its depth and scroll its four texture quads. */
+void func_801086F4(u8 *work) {
+    s32 unused[4];
+    s32 i;
+    u8 *prim;
+
+    if (work[0xB] != 0) {
+        work[0xB]--;
+        M2C_FIELD(work, s32 *, 0x18) = 0x1000;
+        M2C_FIELD(work, s32 *, 0x1C) = 0;
+        M2C_FIELD(work, s32 *, 0x20) = 0x1000;
+        M2C_FIELD(work, s32 *, 0x24) = 0;
+        M2C_FIELD(work, s32 *, 0x28) = 0x1000;
+        M2C_FIELD(work, s16 *, 0x20) = (work[0xB] << 0xC) / 24;
+        RotMatrixY(M2C_FIELD(work, s8 *, 0xC) << 0xA, work + 0x18);
+        for (i = 0; i < 4; i++) {
+            prim = M2C_FIELD(work, u8 **, 0x44) + i * 0xC;
+            prim[1] += D_8010E168[i][0];
+            prim[3] += D_8010E168[i][1];
+            prim[5] += D_8010E168[i][2];
+            prim[7] += D_8010E168[i][3];
+        }
+    } else {
+        work[8]++;
+    }
+}
 
 void func_8010881C(ENEMY_WORK *work) {
     if (func_80048C60(work->name) == func_80048C60(D_800B51C4)) {
@@ -102,7 +223,36 @@ void func_8010881C(ENEMY_WORK *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108888);
+#include "stage_sink_effect.h"
+
+extern u8 D_8010E168[][4];
+
+/* Grows the height matrix for 24 frames and scrolls the four primitives. */
+void func_80108888(SinkEffect *fx) {
+    s32 pad[4];
+    s32 i;
+
+    if (fx->count < 0x18) {
+        fx->count++;
+        fx->matrix[0] = 0x1000;
+        fx->matrix[1] = 0;
+        fx->matrix[2] = 0x1000;
+        fx->matrix[3] = 0;
+        fx->matrix[4] = 0x1000;
+        *(s16 *)&fx->matrix[2] = (fx->count << 12) / 24;
+        RotMatrixY(fx->dir << 10, fx->matrix);
+        for (i = 0; i < 4; i++) {
+            SinkPrim *p = &fx->prims[i];
+
+            p->u0 -= D_8010E168[i][0];
+            p->v0 -= D_8010E168[i][1];
+            p->u1 -= D_8010E168[i][2];
+            p->v1 -= D_8010E168[i][3];
+        }
+    } else {
+        fx->mode = 1;
+    }
+}
 
 void func_801089AC(EVE_WORK *evp) {
 }
@@ -139,4 +289,62 @@ void func_8010908C(void *arg0) {
     M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_801090A8);
+#include "stage_texture_scroll.h"
+extern ScrollEntry D_8010E230[];
+extern u8 *D_80098934;
+s32 func_8007C8A8(void *, ScrollRect *, s32, s32);
+
+/* Scroll a wrapping texture, at full and half size, by moving video memory. */
+void func_801090A8(u8 *work) {
+    ScrollRect rect;
+    s32 kind = work[3];
+    s32 scroll = work[0xA];
+    ScrollMovePrim *prim;
+
+    if (Sce_flag_test(D_8010E230[kind].flag) == 0) {
+        return;
+    }
+    if (M2C_FIELD(work, s8 *, 0xC) != 2) {
+        prim = (*(ScrollMovePrim **)0x1F800070)++;
+        
+        rect.x = D_8010E230[kind].bigX;
+        rect.y = D_8010E230[kind].bigY + scroll;
+        rect.w = 0x10;
+        rect.h = 0x40 - scroll;
+        func_8007C8A8(prim, &rect, D_8010E230[kind].bigX, D_8010E230[kind].bigY - 0x40);
+        SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+        if (scroll != 0) {
+            prim = (*(ScrollMovePrim **)0x1F800070)++;
+            
+            rect.y = D_8010E230[kind].bigY;
+            rect.h = scroll;
+            func_8007C8A8(prim, &rect, D_8010E230[kind].bigX, D_8010E230[kind].bigY - scroll);
+            SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+        }
+    }
+    scroll >>= 1;
+    if (M2C_FIELD(work, s8 *, 0xC) != 1) {
+        prim = (*(ScrollMovePrim **)0x1F800070)++;
+        
+        rect.x = D_8010E230[kind].smallX;
+        rect.y = D_8010E230[kind].smallY + scroll;
+        rect.w = 8;
+        rect.h = 0x20 - scroll;
+        func_8007C8A8(prim, &rect, D_8010E230[kind].smallX, D_8010E230[kind].smallY - 0x20);
+        SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+        if (scroll != 0) {
+            prim = (*(ScrollMovePrim **)0x1F800070)++;
+            
+            rect.y = D_8010E230[kind].smallY;
+            rect.h = scroll;
+            func_8007C8A8(prim, &rect, D_8010E230[kind].smallX, D_8010E230[kind].smallY - scroll);
+            SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+        }
+    }
+    if (work[0xB] != 0) {
+        work[0xA] = (work[0xA] + D_8010E230[kind].speed) & 0x3F;
+    } else {
+        work[0xA] = (work[0xA] - D_8010E230[kind].speed) & 0x3F;
+    }
+}
+
