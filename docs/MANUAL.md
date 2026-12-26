@@ -15,6 +15,8 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Extract my own US disc image | `./mml extract "/path/to/Track 1.bin"` |
 | Check tools and disc inputs | `./mml doctor` |
 | Test the verification rules | `./mml test` |
+| Look for code on the disc that the function list leaves out | `tools/verify/scan_unlisted.py .mml/runs/COMMIT-*/audit.csv` |
+| Check that counted functions are built from their C, by changing a sample | `tools/verify/probe_mutations.py .mml/runs/COMMIT-*/audit.csv` |
 | Find unfinished functions | `./mml targets` |
 | Find repeated stage dispatchers | `./mml patterns` |
 | Sort what is left into work tiers | `./mml queue` |

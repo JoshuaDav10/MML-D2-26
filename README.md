@@ -136,7 +136,8 @@ Use this workflow for current measurements.
 - **Coverage** counts the main engine and each distinct stage machine-code
   body once. Identical stage bytes can appear in several archives. The
   location count is reported separately. SDK, boot, weapons and support
-  code outside this map are excluded. Percentages by bytes account for
+  code outside this map are excluded. [The audit of 2026-12-26](docs/AUDIT-2026-12-26.md)
+  measures each of them. Percentages by bytes account for
   function size. These numbers cannot predict the amount of time remaining.
   Functions that were assembly in the original game stay assembly and are
   counted apart from these figures. `tools/verify/baseline/by_hand.csv` names
