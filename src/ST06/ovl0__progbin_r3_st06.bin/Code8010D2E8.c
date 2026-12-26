@@ -22,7 +22,36 @@ void func_8010D680(UpdateActor *actor) {
     updateTalkingActor(actor, func_8010D7E8, func_8010D8A4, 0x48);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010D2E8", func_8010D7E8);
+extern u8 D_8012518C[];
+
+/* Sets up the actor's starting pose, position and behaviour table. */
+void func_8010D7E8(UpdateActor *arg0) {
+    u8 *work = (u8 *)arg0;
+    s16 height;
+
+    *(s16 *)(work + 0x56) = -0xC8;
+    *(s16 *)(work + 0x54) = 0;
+    *(s16 *)(work + 0x58) = 0;
+    *(s16 *)(work + 0x64) = 0x80;
+    *(s16 *)(work + 0x48) = 0;
+    *(s16 *)(work + 0x46) = 0;
+    *(s16 *)(work + 0x44) = 0;
+    work[0] |= 2;
+    func_8002F9C4((s32)work, 0);
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x200;
+    *(s16 *)(work + 0x15E) = 0x4210;
+    *(s32 *)(work + 0x78) = 0;
+    height = func_80048E6C(work);
+    *(s16 *)(work + 0x16) = height;
+    *(s32 *)(work + 0x20) = height << 16;
+    *(s16 *)(work + 0x6E) = 0;
+    *(s16 *)(work + 0xB0) = 0;
+    *(s16 *)(work + 0xB2) = 0;
+    *(u8 **)(work + 0x10) = D_8012518C;
+    func_800322A8(work, 0, 0);
+    work[9] = 0;
+}
 
 extern NpcActor *D_800B5334;
 extern s32 D_800A396C;

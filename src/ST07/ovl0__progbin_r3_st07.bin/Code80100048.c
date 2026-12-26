@@ -162,7 +162,25 @@ void func_80100D38(u8 index) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80100D9C);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80100ED0);
+extern s8 D_800BBB00;
+extern s8 D_800BBB70;
+extern s8 D_800BBBA8;
+extern s8 D_800BBBE0;
+typedef struct { s8 bits; } FlagByte80100ED0;
+
+/* When the actor is idle, plays cue 5 and clears the two low flag bits. */
+void func_80100ED0(u8 *work) {
+    if (*(s32 *)(work + 0x10) == 0) {
+        func_80100D38(5);
+        **(u8 **)(work + 0x24) &= 0xFD;
+        ((FlagByte80100ED0 *)&D_800BBA90)->bits &= ~3;
+        D_800BBB00 &= ~3;
+        D_800BBB70 &= ~3;
+        D_800BBBA8 &= ~3;
+        D_800BBBE0 &= ~3;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80100F8C);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -288,7 +306,20 @@ void func_80101678(u8 index) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801016DC);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101810);
+
+/* When the actor is idle, plays cue 5 and clears the two low flag bits. */
+void func_80101810(u8 *work) {
+    if (*(s32 *)(work + 0x10) == 0) {
+        func_80101678(5);
+        **(u8 **)(work + 0x24) &= 0xFD;
+        ((struct { s8 bits; } *)&D_800BBA90)->bits &= ~3;
+        D_800BBB00 &= ~3;
+        D_800BBB70 &= ~3;
+        D_800BBBA8 &= ~3;
+        D_800BBBE0 &= ~3;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801018CC);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101A54);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101A98);
@@ -403,7 +434,21 @@ void func_801022B8(void *arg0) {
     func_8002C8CC(arg0, 0x28, 0x200, 0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_8010239C);
+void func_8002FEA4(void *, s32, s32, s32);
+void func_800322A8(void *, s32, s32);
+
+/* Moves the actor and starts or advances its animation. */
+void func_8010239C(u8 *actor) {
+    func_8002FEA4(actor, 0x80, 0, 0);
+    if (actor[9] == 0) {
+        func_800322A8(actor, *(s8 *)(actor + 0xD), 0);
+        actor[9]++;
+    } else {
+        func_80032488(actor);
+    }
+    func_8002C8CC(actor, 0x28, 0x200, 0);
+}
+
 M2C_UNK func_8002C8CC(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK func_80032488(void *);
 
@@ -429,8 +474,30 @@ void func_8010241C(void *arg0) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102500);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102590);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102678);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_801026F8);
+
+/* Moves the actor and starts or advances its animation. */
+void func_80102678(u8 *actor) {
+    func_8002FEA4(actor, 0x40, 0, 0);
+    if (actor[9] == 0) {
+        func_800322A8(actor, *(s8 *)(actor + 0xD), 0);
+        actor[9]++;
+    } else {
+        func_80032488(actor);
+    }
+    func_8002C8CC(actor, 0x28, 0x200, 0);
+}
+
+/* Resets the actor's model and colour words, then advances its state. */
+void func_801026F8(void *arg0) {
+    u8 *work = arg0;
+
+    func_8002F9C4(work, 0);
+    func_800322A8(work, 0, 0);
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x42100200;
+    work[8]++;
+    func_80102A24(work);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102760(void *arg0) {
@@ -532,8 +599,39 @@ void func_80102AEC(u8 *work) {
     D_801066D0[work[0x3]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102B28);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102C18);
+#include "stage_kept_transform.h"
+
+void func_8002F9C4(void *, s32);
+
+/* Sets the actor's colours once, then keeps its previous transform current. */
+void func_80102B28(u8 *actor) {
+    if (actor[8] == 0) {
+        actor[0] |= 2;
+        func_8002F9C4(actor, 0);
+        *(s32 *)(actor + 0x158) = 0x02000200;
+        *(s32 *)(actor + 0x15C) = 0x200;
+        *(u16 *)(actor + 0x15E) = 0x4210;
+        func_800322A8(actor, 0, 0);
+        actor[8]++;
+    } else {
+        *(KeptPos *)(actor + 0x2C) = *(KeptPos *)(actor + 0x14);
+        *(KeptFixed *)(actor + 0x34) = *(KeptFixed *)(actor + 0x1C);
+        *(KeptPos *)(actor + 0x5C) = *(KeptPos *)(actor + 0x54);
+        func_80032488(actor);
+    }
+}
+
+/* Resets the actor's model and colour words, then advances its state. */
+void func_80102C18(void *arg0) {
+    u8 *work = arg0;
+
+    func_8002F9C4(work, 0);
+    func_800322A8(work, 0, 0);
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x42100200;
+    work[8]++;
+    func_80102CCC(work);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102C80(void *arg0) {
@@ -565,7 +663,17 @@ void func_80102D48(u8 *work) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102D84);
 INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102EA8);
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80102FCC);
+/* Resets the actor's model and colour words, then advances its state. */
+void func_80102FCC(void *arg0) {
+    u8 *work = arg0;
+
+    func_8002F9C4(work, 0);
+    func_800322A8(work, 0, 0);
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x42100200;
+    work[8]++;
+    func_80103080(work);
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80103034(void *arg0) {

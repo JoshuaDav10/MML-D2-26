@@ -266,9 +266,92 @@ void func_801089BC(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x48) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108A08);
+#include "stage_area_sprite.h"
+extern u8 D_8010E184[];
+extern AreaSpriteImage D_8010E1F0[];
+extern AreaSpriteSize D_8010E210[];
+M2C_UNK func_80031A4C();
+M2C_UNK func_8007BAC8();
 
-INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108CB8);
+/* Sets up a sprite whose picture depends on the current area. */
+extern u16 D_800C1B60;
+void ScaleMatrix(void *, s32 *);
+void func_8002F9C4(s32, s32);
+void func_80108A08(u8 *obj) {
+    s32 scale[4];
+    u8 i;
+
+    obj[0] |= 2;
+    if (obj[3] == 0) {
+        obj[0] |= 4;
+        func_8002F9C4((s32)obj, (s32)(obj + 3));
+        *(s32 *)(obj + 0x18) = 0x1000;
+        *(s32 *)(obj + 0x20) = 0x1000;
+        *(s32 *)(obj + 0x28) = 0x1000;
+        *(s32 *)(obj + 0x1C) = 0;
+        *(s32 *)(obj + 0x24) = 0;
+        *(s32 *)(obj + 0x2C) = 0;
+        *(s32 *)(obj + 0x30) = 0;
+        *(s32 *)(obj + 0x34) = 0;
+        scale[0] = scale[1] = scale[2] = 0x300;
+        ScaleMatrix(obj + 0x18, scale);
+        func_8007BAC8(0x400, obj + 0x18);
+        *(s32 *)(obj + 0x40) = 0x808080;
+    } else {
+        for (i = 0; D_8010E1F0[i].area != *(s8 *)&D_800C1B60; i++) {
+            if (D_8010E1F0[i].area < 0) {
+                func_80031A4C(obj);
+                return;
+            }
+        }
+        obj[0] |= 0x28;
+        obj[0x22] = D_8010E210[obj[3]].width;
+        obj[0x23] = D_8010E210[obj[3]].height;
+        *(s16 *)(obj + 0x24) = D_8010E210[obj[3]].offsetY;
+        *(s16 *)(obj + 0x26) = D_8010E210[obj[3]].offsetX;
+        *(s32 *)(obj + 0x18) = 0x808080;
+        *(s16 *)(obj + 0x1C) = *(u16 *)(obj + 0x38);
+        *(s16 *)(obj + 0x1E) = *(u16 *)(obj + 0x3A);
+        *(s16 *)(obj + 0x20) = *(u16 *)(obj + 0x3C);
+        if (obj[3] != 3) {
+            *(s32 *)(obj + 0x14) = (((D_8010E1F0[i].clutY << 6) | (D_8010E1F0[i].clutX / 16)) << 16)
+                | ((D_8010E1F0[i].page << 7) | (D_8010E1F0[i].column << 5) | D_8010E1F0[i].row);
+        } else {
+            *(s32 *)(obj + 0x14) = (D_8010E1F0[i].page << 7) | (D_8010E1F0[i].column << 5) | D_8010E1F0[i].row | 0x3EC00000;
+            *(u16 *)(obj + 0x1E) -= *(u16 *)(obj + 0x24);
+        }
+    }
+    *(u8 **)(obj + 0x10) = D_8010E184;
+    *(s32 *)(obj + 0x48) = 0;
+    *(s32 *)(obj + 0x4C) = 0;
+    obj[8]++;
+}
+
+#include "stage_effect_pos.h"
+void func_80109034(void *arg0);
+extern u8 *D_800B5334;
+void func_800341BC(void *, s32, s32, s32, s32, void *, s32, s32, s32);
+
+/* Places the actor's effect at its own or its anchor position. */
+void func_80108CB8(u8 *actor) {
+    EffectPos pos;
+
+    if (D_800B5334 == actor) {
+        actor[8]++;
+    }
+    if (actor[3] == 0) {
+        pos = *(EffectPos *)(actor + 0x38);
+    } else {
+        pos.x = *(u16 *)(actor + 0x1C);
+        pos.y = *(u16 *)(actor + 0x1E);
+        pos.z = *(u16 *)(actor + 0x20);
+        pos.pad = 0;
+        if (actor[3] != 3) {
+            func_80109034(actor);
+        }
+    }
+    func_800341BC(&pos, 0x28, 0, 0x8000, actor[1], actor + 0x48, 0x4000000, 0, 0x80);
+}
 
 RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108DA4);

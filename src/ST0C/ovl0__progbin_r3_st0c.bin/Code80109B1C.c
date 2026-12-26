@@ -44,7 +44,167 @@ s16 xE;
 void func_800318D8(void);
 void func_80031988(void);
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_80109B1C);
+extern u8 D_800C1B89, D_800C1B8A;
+void func_8001D648(s32);
+extern u8 Moji_flag[8];
+s32 MojiTaskExec2(s32, s32);
+void Sound_call2(s32, s16 *);
+void func_8002FEA4(void *, s16, s16, s16);
+s32 func_800302E4(void *, void *);
+void func_8010979C(void *);
+
+/* A point of the path. The table starts one point before the path itself. */
+typedef struct {
+    s16 x, y, z, pad;
+} PathPoint_80109B1C;
+extern PathPoint_80109B1C D_8010D730[];
+
+/* The part of the actor that follows the scripted path, at actor + 0xCC. */
+typedef struct {
+    u8 pad0[0x10];
+    s32 distance, remaining;
+    u8 pad18[0x20 - 0x18];
+    u8 pathIndex;
+    s8 wait;
+    u8 blocked; /* one bit for each place on the path where it has to wait */
+    u8 warned;
+} PathScript_80109B1C;
+
+typedef struct {
+    u8 pad0[3];
+    u8 x3;
+    u8 pad4[4];
+    u8 routine, step, stage;
+    u8 padB[0x14 - 0xB];
+    PathPoint_80109B1C pos;
+    u8 pad1C[0x44 - 0x1C];
+    s16 speed;
+    u8 pad46[0x4C - 0x46];
+    s16 slowdown;
+    u8 pad4E[0xCC - 0x4E];
+    PathScript_80109B1C script;
+} ScriptedActor_80109B1C;
+
+#define TALKING_80109B1C (*(s32 *)&Moji_flag & 0x08000000)
+
+/* Waits at a path point while its bit is set, sounding the horn once, and
+   moves on to the next point as soon as it is clear. */
+#define WAIT_WHILE_BLOCKED_80109B1C(bit) \
+    if (!(script->blocked & (bit))) { \
+        actor->stage++; \
+    } else { \
+        if (script->warned == 0) { \
+            Sound_call2(0x17D, (void *)&actor->pos); \
+            script->warned = 1; \
+        } \
+        actor->speed = 0; \
+    } \
+    if (actor->stage != 0) { \
+        actor->step = 0; \
+        if (actor->speed == 0) { \
+            Sound_call2(0x17C, (void *)&actor->pos); \
+        } \
+        script->warned = 0; \
+        func_8010979C((void *)actor); \
+        actor->stage = 0
+
+/* Drives an actor along its scripted path: `pathIndex` is the point it is
+   heading for and `stage` counts the steps taken at that point. At some points
+   it talks first, at some it waits while the way is blocked, and at the last
+   one it slows to a stop and hands over to the next routine.
+   The three waits are the same statements written out three times, as the
+   original has them: the compiler folds the first two together by itself, and
+   it can not fold the third, which has one more call at the end. */
+void func_80109B1C(ScriptedActor_80109B1C *actor) {
+    PathScript_80109B1C *script = &actor->script;
+
+    switch (actor->script.pathIndex) {
+    case 2:
+        if (actor->stage == 0) {
+            if (!TALKING_80109B1C) {
+                MojiTaskExec2(0, 0x17);
+                actor->speed = 0;
+                actor->stage++;
+            }
+        } else if (actor->stage == 1) {
+            if (!(script->blocked & 1) && !TALKING_80109B1C) {
+                actor->stage++;
+                func_8001D648(0x140006);
+            }
+        } else if (actor->stage == 2) {
+            MojiTaskExec2(0, 0x16);
+            actor->stage++;
+        } else if (actor->stage == 3) {
+            if (!TALKING_80109B1C) {
+                actor->step = 0;
+                Sound_call2(0x17C, (void *)&actor->pos);
+                actor->speed = 0;
+                func_8010979C((void *)actor);
+                actor->stage = 0;
+            }
+        }
+        break;
+    case 5:
+        WAIT_WHILE_BLOCKED_80109B1C(2);
+        }
+        break;
+    case 7:
+        WAIT_WHILE_BLOCKED_80109B1C(4);
+        }
+        break;
+    case 10:
+        WAIT_WHILE_BLOCKED_80109B1C(8);
+            func_8001D648(0x140009);
+        }
+        break;
+    case 12:
+        if (actor->stage == 0) {
+            if (script->warned == 0) {
+                Sound_call2(0x17D, (void *)&actor->pos);
+                script->warned = 1;
+            }
+            if (!TALKING_80109B1C) {
+                actor->stage++;
+                MojiTaskExec2(0, 0x18);
+                script->remaining = script->distance =
+                    func_800302E4((void *)&D_8010D730[script->pathIndex], (void *)&D_8010D730[script->pathIndex + 2]);
+                actor->speed = 0;
+            }
+        } else if (actor->stage == 1) {
+            if (!TALKING_80109B1C) {
+                actor->step = 4;
+                Sound_call2(0x17B, (void *)&actor->pos);
+                actor->stage++;
+            }
+        } else if (script->wait != 0) {
+            script->wait--;
+        } else {
+            actor->step = 1;
+            actor->slowdown = 0xF;
+            Sound_call2(0x17E, (void *)&actor->pos);
+            actor->stage = 0;
+        }
+        break;
+    case 13:
+        if (actor->speed > 0) {
+            func_8002FEA4((void *)actor, actor->speed, 0, 0);
+            actor->speed -= actor->slowdown;
+        } else {
+            actor->x3 = 1;
+            actor->speed = 0;
+            actor->routine = 0;
+            actor->step = 0;
+            actor->stage = 0;
+            D_800C1B89 = 0xC;
+            D_800C1B8A = 0;
+        }
+        break;
+    default:
+        actor->step = 0;
+        func_8010979C((void *)actor);
+        break;
+    }
+}
 
 s32 func_8002FFC4(void *, void *, s32, s16, s32, s32);
 extern u8 D_8010D740[][8];
@@ -94,7 +254,40 @@ void func_8010A0B4(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A15C);
+#ifndef STAGE_VEC_PAIR_H
+#define STAGE_VEC_PAIR_H
+#include "types.h"
+typedef struct { s16 x, y, z, pad; } StepVec16;
+typedef struct { s32 x, y, z, pad; } StepVec32;
+#endif
+
+#include "stage_actor_update.h"
+
+extern void (*D_8010D728[])(u8 *);
+void RotMatrixYXZ(void *, void *);
+void ScaleMatrix(void *, s32 *);
+
+/* Saves the previous transform, runs the current routine and rebuilds the matrix. */
+void func_8010A15C(u8 *actor) {
+    s32 scale[3];
+
+    *(StepVec16 *)(actor + 0x2C) = *(StepVec16 *)(actor + 0x14);
+    *(StepVec32 *)(actor + 0x34) = *(StepVec32 *)(actor + 0x1C);
+    *(StepVec16 *)(actor + 0x5C) = *(StepVec16 *)(actor + 0x54);
+    D_8010D728[actor[8]](actor);
+    RotMatrixYXZ(actor + 0x54, actor + 0x8C);
+    scale[0] = 0x200;
+    scale[1] = 0x200;
+    scale[2] = 0x200;
+    ScaleMatrix(actor + 0x8C, scale);
+    *(StepVec16 *)(actor + 0xAC) = *(StepVec16 *)(actor + 0x14);
+    if (actor[0] & 1) {
+        func_80051B68((UpdateActor *)actor, 1, -1, 0x20000008);
+    }
+    if (actor[0] & 2) {
+        func_8002C8CC((UpdateActor *)actor, 0x104, 0x200, 1);
+    }
+}
 
 extern u8 D_8010D7AC[];
 extern u8 D_8010D7B8[];
@@ -212,7 +405,144 @@ void func_8010A590(void *arg0) {
     func_80051BAC(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010A5E0);
+s32 func_8010AB60(void *arg);
+s32 func_8010ACA4(void *, s32);
+void ApplyMatrix(void *, void *, void *);
+extern s8 D_800B56B7, D_800B56B8;
+extern u8 D_8010D7C4[];
+void func_800354E0(s32);
+s32 func_80037634(void *, s32);
+s32 func_80039B80(void);
+
+typedef struct { s16 x, y, z, pad; } Vec16_80126990;
+typedef struct { s32 x, y, z, pad; } Vec32_80126990;
+typedef struct { u16 lo; s16 hi; } Halves_80126990;
+
+typedef struct {
+    u8 flags, x1, kind, opts;
+    u8 pad4[2];
+    u8 x6;
+    u8 pad7;
+    u8 routine;
+    u8 pad9[2];
+    u8 xB;
+    u8 padC;
+    s8 aim;
+    u8 padE[6];
+    Vec16_80126990 pos;
+    Vec32_80126990 fixed;
+    Vec16_80126990 prevPos;
+    Vec32_80126990 prevFixed;
+    s16 speedX, speedY, speedZ;
+    u8 pad4A[2];
+    s16 accelX, accelY, accelZ;
+    u8 pad52[0x64 - 0x52];
+    u16 yaw, pitch;
+    u8 pad68[0x78 - 0x68];
+    u8 *x78;
+    s16 x7C;
+    u8 pad7E[0x8C - 0x7E];
+    u8 matrix[0x20];
+    s16 drawX, drawY, drawZ;
+    u8 padB2[2];
+    u32 color;
+    u8 padB8[0xC4 - 0xB8];
+    s32 xC4, xC8;
+} Shot_80126990;
+
+/* Turns the aim a little off, by a random even number on each of two axes. */
+#define SPREAD_80126990(mask, half) \
+    rot.x += ((rand() & (mask)) - (half)) * 2; \
+    rot.y += ((rand() & (mask)) - (half)) * 2
+
+/* Starts a shot. It aims along the shooter's heading, or at the player when
+   bit 0x40 of `opts` is clear; the aim is then spread at random, more widely
+   on a harder setting (D_800B56B8). The speed comes from turning a unit vector
+   by that aim, and is higher from the third level of D_800B56B7 on. Last, the
+   position words are filled in and the shot is handed to the engine.
+   The switch has a `case 2` beside `default`: with only two case values the
+   compiler tests them one after the other, and the original has the three-way
+   tree (the middle value first).
+   The order of the first five statements and of the three stores into `dir`
+   is the original's: both show in the order of the instructions. */
+void func_8010A5E0(Shot_80126990 *shot) {
+    Vec16_80126990 rot;
+    Vec32_80126990 dir;
+    u8 *matrix;
+
+    shot->flags |= 6;
+    shot->xC4 = 0;
+    shot->xC8 = 0;
+    shot->x78 = D_8010D7C4;
+    shot->x6 |= 0x20;
+    if (shot->opts & 0x40) {
+        rot.x = shot->pitch;
+    } else {
+        func_800354E0(shot->aim);
+        rot.x = func_80039B80();
+    }
+    rot.y = shot->yaw & 0xFFF;
+    rot.z = 0;
+    if (shot->opts & 0x40) {
+        SPREAD_80126990(7, 4);
+    } else {
+        switch (D_800B56B8) {
+        case 0:
+            SPREAD_80126990(3, 2);
+            break;
+        case 1:
+            SPREAD_80126990(7, 4);
+            break;
+        case 2:
+        default:
+            SPREAD_80126990(0xF, 8);
+            break;
+        }
+    }
+    matrix = shot->matrix;
+    RotMatrixYXZ(&rot, matrix);
+    dir.y = 0x1000;
+    dir.z = 0x1000;
+    dir.x = 0x1000;
+    ScaleMatrix(matrix, (s32 *)&dir);
+    rot.x = 0;
+    rot.y = 0;
+    rot.z = -0x1000;
+    ApplyMatrix(matrix, &rot, &dir);
+    if (!(shot->opts & 0x40) && D_800B56B7 >= 3) {
+        shot->speedX = (u32)(dir.x * 15) >> 1;
+        shot->speedY = (u32)(dir.y * 15) >> 1;
+        shot->speedZ = (u32)(dir.z * 15) >> 1;
+    } else {
+        shot->speedX = (u32)(dir.x * 25) >> 2;
+        shot->speedY = (u32)(dir.y * 25) >> 2;
+        shot->speedZ = (u32)(dir.z * 25) >> 2;
+    }
+    shot->accelX = 0;
+    shot->accelY = 0;
+    shot->accelZ = 0;
+    shot->x7C = 0;
+    if (shot->opts & 0x40) {
+        shot->fixed.x += shot->speedX * 0x1C0;
+        shot->fixed.y += shot->speedY * 0x1C0;
+        shot->fixed.z += shot->speedZ * 0x1C0;
+    }
+    shot->drawX = shot->pos.x = ((Halves_80126990 *)&shot->fixed.x)->hi;
+    shot->drawY = shot->pos.y = ((Halves_80126990 *)&shot->fixed.y)->hi;
+    shot->drawZ = shot->pos.z = ((Halves_80126990 *)&shot->fixed.z)->hi;
+    shot->prevFixed = shot->fixed;
+    shot->prevPos = shot->pos;
+    shot->color = 0x02808080;
+    shot->kind = 0x82;
+    func_8002F9C4((s32)shot, 0);
+    shot->kind = 0x2E;
+    shot->xB = func_80037634(&Player_work, 2);
+    shot->routine++;
+    func_8010ACA4(shot, 0);
+    func_8010AB60(shot);
+    Sound_call2(0x120, (s16 *)&shot->pos);
+}
+#undef SPREAD_80126990
 
 typedef struct { s32 x, y, z, pad; } ShotFixed;
 typedef struct { s16 x, y, z, pad; } ShotVector;
@@ -515,7 +845,47 @@ void func_8010B698(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B6D8);
+void MulMatrix(void *, void *);
+void func_8007BE08(s32, void *);
+extern void (*D_8010D83C[])(u8 *);
+
+#define W4M(p, n) (*(s32 *)((u8 *)(p) + (n)))
+/* Sets up once, runs its action, then rebuilds the scale and turn matrix. */
+void func_8010B6D8(u8 *actor) {
+    s32 scale[4];
+    s16 spare[4];
+    s32 turn[8];
+    s32 unused[16];
+
+    if (actor[8] == 0) {
+        actor[0] |= 4;
+        func_8002F9C4((s32)actor, (s32)actor + 3);
+        *(s16 *)(actor + 0x10) = 0;
+        *(s32 *)(actor + 0x40) = 0x808080;
+        actor[8]++;
+    }
+    D_8010D83C[actor[3]](actor);
+    W4M(actor, 0x18) = 0x1000;
+    W4M(actor, 0x1C) = 0;
+    W4M(actor, 0x20) = 0x1000;
+    W4M(actor, 0x24) = 0;
+    W4M(actor, 0x28) = 0x1000;
+    W4M(actor, 0x2C) = 0;
+    W4M(actor, 0x30) = 0;
+    W4M(actor, 0x34) = 0;
+    scale[0] = scale[1] = scale[2] = 0x1000;
+    ScaleMatrix(actor + 0x18, scale);
+    turn[0] = 0x1000;
+    turn[1] = 0;
+    turn[2] = 0x1000;
+    turn[3] = 0;
+    turn[4] = 0x1000;
+    turn[5] = 0;
+    turn[6] = 0;
+    turn[7] = 0;
+    func_8007BE08(*(s16 *)(actor + 0xC), turn);
+    MulMatrix(actor + 0x18, turn);
+}
 
 extern s32 (*D_8010D848[])();
 
@@ -525,9 +895,88 @@ void func_8010B7EC(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x48) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010B838);
+#include "stage_area_sprite.h"
+extern u8 D_8010D854[];
+extern AreaSpriteImage D_8010D8C0[];
+extern AreaSpriteSize D_8010D8E0[];
+M2C_UNK func_80031A4C();
+M2C_UNK func_8007BAC8();
 
-INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010BAE8);
+/* Sets up a sprite whose picture depends on the current area. */
+void func_8010B838(u8 *obj) {
+    s32 scale[4];
+    u8 i;
+
+    obj[0] |= 2;
+    if (obj[3] == 0) {
+        obj[0] |= 4;
+        func_8002F9C4((s32)obj, (s32)(obj + 3));
+        *(s32 *)(obj + 0x18) = 0x1000;
+        *(s32 *)(obj + 0x20) = 0x1000;
+        *(s32 *)(obj + 0x28) = 0x1000;
+        *(s32 *)(obj + 0x1C) = 0;
+        *(s32 *)(obj + 0x24) = 0;
+        *(s32 *)(obj + 0x2C) = 0;
+        *(s32 *)(obj + 0x30) = 0;
+        *(s32 *)(obj + 0x34) = 0;
+        scale[0] = scale[1] = scale[2] = 0x300;
+        ScaleMatrix(obj + 0x18, scale);
+        func_8007BAC8(0x400, obj + 0x18);
+        *(s32 *)(obj + 0x40) = 0x808080;
+    } else {
+        for (i = 0; D_8010D8C0[i].area != *(s8 *)&D_800C1B60; i++) {
+            if (D_8010D8C0[i].area < 0) {
+                func_80031A4C(obj);
+                return;
+            }
+        }
+        obj[0] |= 0x28;
+        obj[0x22] = D_8010D8E0[obj[3]].width;
+        obj[0x23] = D_8010D8E0[obj[3]].height;
+        *(s16 *)(obj + 0x24) = D_8010D8E0[obj[3]].offsetY;
+        *(s16 *)(obj + 0x26) = D_8010D8E0[obj[3]].offsetX;
+        *(s32 *)(obj + 0x18) = 0x808080;
+        *(s16 *)(obj + 0x1C) = *(u16 *)(obj + 0x38);
+        *(s16 *)(obj + 0x1E) = *(u16 *)(obj + 0x3A);
+        *(s16 *)(obj + 0x20) = *(u16 *)(obj + 0x3C);
+        if (obj[3] != 3) {
+            *(s32 *)(obj + 0x14) = (((D_8010D8C0[i].clutY << 6) | (D_8010D8C0[i].clutX / 16)) << 16)
+                | ((D_8010D8C0[i].page << 7) | (D_8010D8C0[i].column << 5) | D_8010D8C0[i].row);
+        } else {
+            *(s32 *)(obj + 0x14) = (D_8010D8C0[i].page << 7) | (D_8010D8C0[i].column << 5) | D_8010D8C0[i].row | 0x3EC00000;
+            *(u16 *)(obj + 0x1E) -= *(u16 *)(obj + 0x24);
+        }
+    }
+    *(u8 **)(obj + 0x10) = D_8010D854;
+    *(s32 *)(obj + 0x48) = 0;
+    *(s32 *)(obj + 0x4C) = 0;
+    obj[8]++;
+}
+
+#include "stage_effect_pos.h"
+void func_8010BE64(void *arg0);
+void func_800341BC(void *, s32, s32, s32, s32, void *, s32, s32, s32);
+
+/* Places the actor's effect at its own or its anchor position. */
+void func_8010BAE8(u8 *actor) {
+    EffectPos pos;
+
+    if ((u8 *)D_800B5334 == actor) {
+        actor[8]++;
+    }
+    if (actor[3] == 0) {
+        pos = *(EffectPos *)(actor + 0x38);
+    } else {
+        pos.x = *(u16 *)(actor + 0x1C);
+        pos.y = *(u16 *)(actor + 0x1E);
+        pos.z = *(u16 *)(actor + 0x20);
+        pos.pad = 0;
+        if (actor[3] != 3) {
+            func_8010BE64(actor);
+        }
+    }
+    func_800341BC(&pos, 0x28, 0, 0x8000, actor[1], actor + 0x48, 0x4000000, 0, 0x80);
+}
 
 RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010BBD4);

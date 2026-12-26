@@ -301,7 +301,16 @@ void func_801010D4(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_801011B4);
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80101210);
+M2C_UNK func_80032488(void *);
+
+// Start the animation on the first frame, then keep stepping it.
+void func_80101210(void *arg0) {
+    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
+        func_800322A8(arg0, 1, 0);
+        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    }
+    func_80032488(arg0);
+}
 
 void func_80101264(u8 *work) {
     D_80103BAC[work[0x9]](work);
@@ -365,7 +374,23 @@ void func_801014F4(u8 *actor, FaceAnim *face) {
     face->track[1].prevFrame = face->track[1].frame;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_8010163C);
+void func_801016B0(void *);
+
+/* Starts the actor off and gives it its lifetime. */
+void func_8010163C(u8 *work) {
+    work[0] |= 3;
+    work[8]++;
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x200;
+    *(s16 *)(work + 0x15E) = 0x4210;
+    *(s16 *)(work + 0x58) = 0;
+    *(s16 *)(work + 0x54) = 0;
+    *(s16 *)(work + 0x56) = 0;
+    *(s32 *)(work + 0x78) = 0;
+    func_801016B0(work);
+    *(s16 *)(work + 0x58) = 0xB4;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_801016B0);
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80101770);
 M2C_UNK func_80032538(void *);
@@ -465,7 +490,23 @@ void func_80101FD4(u8 *actor, FaceAnim *face) {
     face->track[1].prevFrame = face->track[1].frame;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_8010211C);
+void func_80102190(void *);
+
+/* Starts the actor off and gives it its lifetime. */
+void func_8010211C(u8 *work) {
+    work[0] |= 3;
+    work[8]++;
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x200;
+    *(s16 *)(work + 0x15E) = 0x4210;
+    *(s16 *)(work + 0x58) = 0;
+    *(s16 *)(work + 0x54) = 0;
+    *(s16 *)(work + 0x56) = 0;
+    *(s32 *)(work + 0x78) = 0;
+    func_80102190(work);
+    *(s16 *)(work + 0x58) = 0xB4;
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80102190);
 INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_8010223C);
 M2C_UNK func_80032538(void *);

@@ -539,7 +539,142 @@ void func_80100ADC(HopActor *actor) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80100CAC);
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_80100EA4);
+s32 func_80031F84(void *, void *, s16, s32);
+extern u8 D_80109C48[];
+extern u8 D_80109C4C[][4];
+void func_80047228(void *, void *, s32);
+
+typedef struct { s16 x, y, z, pad; } Vec16_8010B0C4;
+
+typedef struct {
+    u16 flags;
+    u8 pad2[2];
+    s16 tick;
+    u8 pad6[2];
+    s16 x8;
+    u8 padA[0x14 - 0xA];
+    s32 hit;
+    u8 pad18[4];
+    u8 from[0x18];
+    s16 dropped;
+} State_8010B0C4;
+
+typedef struct {
+    u8 pad0[0xA];
+    u8 stage, sub;
+    u8 padC[8];
+    Vec16_8010B0C4 pos;
+    u8 pad1C[0x44 - 0x1C];
+    s16 speed, rise;
+    u8 pad48[6];
+    s16 fall;
+    u8 pad50[6];
+    s16 angle;
+    u8 pad58[0xA4 - 0x58];
+    u8 xA4;
+    u8 padA5[7];
+    u8 action;
+    u8 padAD[0x110 - 0xAD];
+    u8 x110;
+    u8 pad111[0x15E - 0x111];
+    s16 x15E;
+    u8 pad160[0x180 - 0x160];
+    Vec16_8010B0C4 parts[57];
+    State_8010B0C4 state;
+} Actor_8010B0C4;
+
+/* One of the routines of a large enemy: it drops things from four of its
+   parts (stage 4), then hops away (stages 0 to 2) and waits for the animation
+   to end (stage 3).
+   Stage 4: every 64 ticks, at the tick listed for the current set, an effect
+   is started at each of the set's four parts, each 12 lower than the one
+   before. A hit with bit 0x20000000 turns it to face away from where the hit
+   came from and starts the hop.
+   Stage 0 writes the speed twice, as the original does: the first two stores
+   are dead and the old compiler leaves them in. */
+void func_80100EA4(Actor_8010B0C4 *actor) {
+    State_8010B0C4 *state = &actor->state;
+    s32 i;
+    u8 *effect;
+    s32 hit;
+
+    switch (actor->stage) {
+    case 4:
+        if (!(state->hit & 0x20000000)) {
+            if (state->tick == D_80109C48[actor->sub] && state->dropped < 3) {
+                for (i = 0; i < 4; i++) {
+                    effect = func_80031618();
+                    if (effect == NULL) {
+                        break;
+                    }
+                    effect[0] = 3;
+                    effect[2] = 0x83;
+                    effect[3] = 0;
+                    *(s16 *)(effect + 0x1C) = actor->parts[D_80109C4C[actor->sub][i]].x;
+                    *(s16 *)(effect + 0x1E) = actor->parts[D_80109C4C[actor->sub][i]].y - i * 0xC;
+                    *(s16 *)(effect + 0x20) = actor->parts[D_80109C4C[actor->sub][i]].z;
+                }
+                actor->sub = (actor->sub + 1) & 3;
+            }
+            state->tick = (state->tick + 1) & 0x3F;
+            break;
+        }
+        hit = func_80031F84(&actor->pos, state->from, actor->angle, 0);
+        if (hit & 0xFFFF0000) {
+            actor->angle = (hit + 0x800) & 0xFFF;
+        } else {
+            actor->angle = hit;
+        }
+        *(s16 *)&actor->stage = 0;
+    case 0:
+        actor->action = 4;
+        actor->speed = -0x100;
+        actor->rise = 0x300;
+        actor->sub = 0;
+        actor->x110 = 7;
+        actor->stage++;
+        state->x8 = 0;
+        state->tick = 0;
+        state->flags = (state->flags | 0x20) & 0xFFB3;
+        actor->speed = 0x100;
+        actor->rise = -0x300;
+        actor->fall = 0x80;
+        Sound_call2(0xA2, (s16 *)&actor->pos);
+    case 1:
+    case 2:
+        func_8002FEA4(actor, actor->speed, actor->rise, 0);
+        actor->rise += actor->fall;
+        hit = func_8004B414(actor);
+        if (hit != 0) {
+            if (hit & 0xF00) {
+                actor->angle = (actor->angle + 0x800) & 0xFFF;
+            }
+            if (hit & 0x1000) {
+                if (!(state->flags & 0x40)) {
+                    state->flags |= 0x40;
+                    if ((state->flags & 0x80) && state->dropped < 3) {
+                        state->dropped++;
+                        func_80047228(actor, &actor->pos, 1);
+                    }
+                    state->flags |= 0x80;
+                }
+                Sound_call2(0xDA, (s16 *)&actor->pos);
+                actor->speed = 0x60;
+                actor->rise = -0x200;
+                actor->stage++;
+            }
+        }
+        break;
+    case 3:
+        if (actor->xA4 == 0) {
+            actor->sub = 0;
+            actor->action = 5;
+            actor->stage++;
+        }
+        break;
+    }
+    actor->x15E = 0x190C;
+}
 
 typedef struct { u8 b[8]; } Bytes8_8010B438;
 typedef struct { s32 w[4]; } Words4_8010B438;
@@ -2785,7 +2920,145 @@ void func_801076A8(void *arg0) {
     func_80051BAC(arg0);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST11/../../../asm/ST11/ovl0__progbin_r3_st11.bin/nonmatchings/Code801000B4", func_801076F8);
+extern struct PL_WORK2 Player_work;
+s32 func_80107C78(void *arg);
+s32 func_80107DBC(void *, s32);
+void ApplyMatrix(void *, void *, void *);
+extern s8 D_800B56B7, D_800B56B8;
+extern u8 D_8010A484[];
+void func_800354E0(s32);
+s32 func_80037634(void *, s32);
+s32 func_80039B80(void);
+
+typedef struct { s16 x, y, z, pad; } Vec16_80126990;
+typedef struct { s32 x, y, z, pad; } Vec32_80126990;
+typedef struct { u16 lo; s16 hi; } Halves_80126990;
+
+typedef struct {
+    u8 flags, x1, kind, opts;
+    u8 pad4[2];
+    u8 x6;
+    u8 pad7;
+    u8 routine;
+    u8 pad9[2];
+    u8 xB;
+    u8 padC;
+    s8 aim;
+    u8 padE[6];
+    Vec16_80126990 pos;
+    Vec32_80126990 fixed;
+    Vec16_80126990 prevPos;
+    Vec32_80126990 prevFixed;
+    s16 speedX, speedY, speedZ;
+    u8 pad4A[2];
+    s16 accelX, accelY, accelZ;
+    u8 pad52[0x64 - 0x52];
+    u16 yaw, pitch;
+    u8 pad68[0x78 - 0x68];
+    u8 *x78;
+    s16 x7C;
+    u8 pad7E[0x8C - 0x7E];
+    u8 matrix[0x20];
+    s16 drawX, drawY, drawZ;
+    u8 padB2[2];
+    u32 color;
+    u8 padB8[0xC4 - 0xB8];
+    s32 xC4, xC8;
+} Shot_80126990;
+
+/* Turns the aim a little off, by a random even number on each of two axes. */
+#define SPREAD_80126990(mask, half) \
+    rot.x += ((rand() & (mask)) - (half)) * 2; \
+    rot.y += ((rand() & (mask)) - (half)) * 2
+
+/* Starts a shot. It aims along the shooter's heading, or at the player when
+   bit 0x40 of `opts` is clear; the aim is then spread at random, more widely
+   on a harder setting (D_800B56B8). The speed comes from turning a unit vector
+   by that aim, and is higher from the third level of D_800B56B7 on. Last, the
+   position words are filled in and the shot is handed to the engine.
+   The switch has a `case 2` beside `default`: with only two case values the
+   compiler tests them one after the other, and the original has the three-way
+   tree (the middle value first).
+   The order of the first five statements and of the three stores into `dir`
+   is the original's: both show in the order of the instructions. */
+void func_801076F8(Shot_80126990 *shot) {
+    Vec16_80126990 rot;
+    Vec32_80126990 dir;
+    u8 *matrix;
+
+    shot->flags |= 6;
+    shot->xC4 = 0;
+    shot->xC8 = 0;
+    shot->x78 = D_8010A484;
+    shot->x6 |= 0x20;
+    if (shot->opts & 0x40) {
+        rot.x = shot->pitch;
+    } else {
+        func_800354E0(shot->aim);
+        rot.x = func_80039B80();
+    }
+    rot.y = shot->yaw & 0xFFF;
+    rot.z = 0;
+    if (shot->opts & 0x40) {
+        SPREAD_80126990(7, 4);
+    } else {
+        switch (D_800B56B8) {
+        case 0:
+            SPREAD_80126990(3, 2);
+            break;
+        case 1:
+            SPREAD_80126990(7, 4);
+            break;
+        case 2:
+        default:
+            SPREAD_80126990(0xF, 8);
+            break;
+        }
+    }
+    matrix = shot->matrix;
+    RotMatrixYXZ(&rot, matrix);
+    dir.y = 0x1000;
+    dir.z = 0x1000;
+    dir.x = 0x1000;
+    ScaleMatrix(matrix, (s32 *)&dir);
+    rot.x = 0;
+    rot.y = 0;
+    rot.z = -0x1000;
+    ApplyMatrix(matrix, &rot, &dir);
+    if (!(shot->opts & 0x40) && D_800B56B7 >= 3) {
+        shot->speedX = (u32)(dir.x * 15) >> 1;
+        shot->speedY = (u32)(dir.y * 15) >> 1;
+        shot->speedZ = (u32)(dir.z * 15) >> 1;
+    } else {
+        shot->speedX = (u32)(dir.x * 25) >> 2;
+        shot->speedY = (u32)(dir.y * 25) >> 2;
+        shot->speedZ = (u32)(dir.z * 25) >> 2;
+    }
+    shot->accelX = 0;
+    shot->accelY = 0;
+    shot->accelZ = 0;
+    shot->x7C = 0;
+    if (shot->opts & 0x40) {
+        shot->fixed.x += shot->speedX * 0x1C0;
+        shot->fixed.y += shot->speedY * 0x1C0;
+        shot->fixed.z += shot->speedZ * 0x1C0;
+    }
+    shot->drawX = shot->pos.x = ((Halves_80126990 *)&shot->fixed.x)->hi;
+    shot->drawY = shot->pos.y = ((Halves_80126990 *)&shot->fixed.y)->hi;
+    shot->drawZ = shot->pos.z = ((Halves_80126990 *)&shot->fixed.z)->hi;
+    shot->prevFixed = shot->fixed;
+    shot->prevPos = shot->pos;
+    shot->color = 0x02808080;
+    shot->kind = 0x82;
+    func_8002F9C4((s32)shot, 0);
+    shot->kind = 0x2E;
+    shot->xB = func_80037634(&Player_work, 2);
+    shot->routine++;
+    func_80107DBC(shot, 0);
+    func_80107C78(shot);
+    Sound_call2(0x120, (s16 *)&shot->pos);
+}
+#undef SPREAD_80126990
 
 typedef struct { s32 x, y, z, pad; } ShotFixed;
 typedef struct { s16 x, y, z, pad; } ShotVector;
