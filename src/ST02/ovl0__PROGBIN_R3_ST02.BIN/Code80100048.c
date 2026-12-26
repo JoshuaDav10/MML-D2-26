@@ -2893,7 +2893,12 @@ M2C_UNK func_80104F9C(void *arg) {
 }
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80104FE4);
+/* Advances the object's routine. */
+M2C_UNK func_80104FE4(work)
+u8 *work;
+{
+    work[8]++;
+}
 
 /* Puts two overlay pieces at a fixed offset from the parent, turned to the
  * parent's heading. Both get the stage's texture page and grey colour; they

@@ -240,7 +240,14 @@ void func_801005E4(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80100668);
+/* Runs the object's act handler unless the object is dead. */
+void func_80100668(void *arg) {
+    u8 *work = arg;
+    if (work[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+    }
+}
+
 typedef struct {
     u8 active;
     u8 pad01[3];
@@ -460,7 +467,14 @@ void func_80100BDC(u8 *actor) {
     } while (i < 3);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_80100C44);
+/* Runs the object's act handler unless the object is dead. */
+void func_80100C44(void *arg) {
+    u8 *work = arg;
+    if (work[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+    }
+}
+
 RODATA_FILE(01);
 typedef struct {
     u8 active;
@@ -1652,7 +1666,12 @@ M2C_UNK func_8010299C(void *arg) {
 }
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST16/../../../asm/ST16/ovl0__progbin_r3_st16.bin/nonmatchings/Code8010009C", func_801029E4);
+/* Advances the object's routine. */
+M2C_UNK func_801029E4(work)
+u8 *work;
+{
+    work[8]++;
+}
 
 /* Puts two overlay pieces at a fixed offset from the parent, turned to the
  * parent's heading. Both get the stage's texture page and grey colour; they

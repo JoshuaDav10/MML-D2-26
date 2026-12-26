@@ -937,7 +937,14 @@ void func_80101888(u8 *actor) {
     *(u8 **)(actor + 0xA4) = D_8011BA4C;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010190C);
+/* Runs the object's act handler unless the object is dead. */
+void func_8010190C(void *arg) {
+    u8 *work = arg;
+    if (work[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+    }
+}
+
 typedef struct {
     u8 active;
     u8 pad1[3];
@@ -12506,7 +12513,12 @@ M2C_UNK func_80118264(void *arg) {
 }
 #undef actor
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801182AC);
+/* Advances the object's routine. */
+M2C_UNK func_801182AC(work)
+u8 *work;
+{
+    work[8]++;
+}
 
 /* Puts two overlay pieces at a fixed offset from the parent, turned to the
  * parent's heading. Both get the stage's texture page and grey colour; they

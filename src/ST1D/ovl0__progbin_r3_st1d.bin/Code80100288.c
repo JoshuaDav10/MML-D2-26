@@ -9525,7 +9525,11 @@ void func_80111D4C(void) {
     func_80031A4C();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80111D6C);
+/* Marks the object's first routine byte as ended. */
+void func_80111D6C(void *arg) {
+    *(s8 *)((u8 *)arg + 8) = 1;
+}
+
 typedef struct {
     s32 image;
     s32 replacement;

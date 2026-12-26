@@ -4674,7 +4674,16 @@ void func_80109638(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801096F0);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_801096F0(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_80109748(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
@@ -4805,7 +4814,29 @@ s32 func_80109BB8(void *arg, s32 mode) {
     return D_8011B0F4[actor->kind];
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80109C08);
+/* Tests whether the point ahead of the object is within range of the player. */
+s32 func_80109C08(struct ACTOR_WORK *arg0, s16 arg1, s32 range) {
+    extern void func_80030058(void *, s32, s32, s32, s32);
+    extern s16 D_800B51C8;
+    u8 *work = (u8 *)arg0;
+    struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
+    s32 ox;
+    s32 oz;
+    s32 dx;
+    s32 dz;
+
+    func_80030058(&ofs, *(s16 *)(work + 0x56), (s16)(arg1 << 4), 0, 0);
+    ox = ofs.x2;
+    oz = ofs.xA;
+    dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&D_800B51C4);
+    dz = range + (*(u16 *)(work + 0x18) + oz - *(u16 *)&D_800B51C8);
+    if ((u16)dx < (u16)range * 2) {
+        if ((u16)dz < (u16)range * 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #include "stage_trail_work.h"
 
@@ -7719,8 +7750,24 @@ void func_8010F960(u8 *work) {
     func_800318D8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010F9CC);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010FA0C);
+/* Fills in the effect request of kind 7 at the object's position. */
+void func_8010F9CC(u8 *work, u8 *spawned) {
+    typedef struct { s16 x, y, z, w; } Pos_801209F8;
+    spawned[0] = 7;
+    spawned[2] = 0x80;
+    spawned[3] = 0x42;
+    *(Pos_801209F8 *)(spawned + 0x38) = *(Pos_801209F8 *)(work + 0x14);
+}
+
+/* Fills in the effect request of kind 3 at the object's position. */
+void func_8010FA0C(u8 *work, u8 *spawned) {
+    spawned[0] = 3;
+    spawned[2] = 0x83;
+    spawned[3] = 0;
+    *(s16 *)(spawned + 0x1C) = *(u16 *)(work + 0x14);
+    *(s16 *)(spawned + 0x1E) = -1;
+    *(s16 *)(spawned + 0x20) = *(u16 *)(work + 0x18);
+}
 
 void func_8010FA3C(u8 *work) {
     D_8011B658[work[0x8]](work);
@@ -11662,7 +11709,16 @@ void func_801185D4(u8 *actor) {
     MulMatrix(actor + 0x18, turn);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801186E8);
+/* Resets the fade state with the given value. */
+void func_801186E8(s32 arg0) {
+    *(s8 *)&D_800C356C = -1;
+    D_800C356F = arg0;
+    D_800C356D = 0;
+    D_800C3571 = 0xFF;
+    D_800C3570 = 0xFF;
+    D_800C356E = *(u8 *)&D_800C1B60;
+}
+
 typedef struct LATCH_WORK {
     u8  pad0[0xD];
     s8  xD;                      /* 0x00D pending-next-routine */

@@ -1384,7 +1384,16 @@ void func_8010320C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801032C4);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_801032C4(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_8010331C(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
@@ -1515,7 +1524,30 @@ s32 func_8010378C(void *arg, s32 mode) {
     return D_80117718[actor->kind];
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801037DC);
+/* Tests whether the point ahead of the object is within range of the player. */
+s32 func_801037DC(struct ACTOR_WORK *arg0, s16 arg1, s32 range) {
+    extern void func_80030058(void *, s32, s32, s32, s32);
+    extern s16 D_800B51C8;
+    u8 *work = (u8 *)arg0;
+    struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
+    s32 ox;
+    s32 oz;
+    s32 dx;
+    s32 dz;
+
+    func_80030058(&ofs, *(s16 *)(work + 0x56), (s16)(arg1 << 4), 0, 0);
+    ox = ofs.x2;
+    oz = ofs.xA;
+    dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&D_800B51C4);
+    dz = range + (*(u16 *)(work + 0x18) + oz - *(u16 *)&D_800B51C8);
+    if ((u16)dx < (u16)range * 2) {
+        if ((u16)dz < (u16)range * 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 #include "stage_colors_80103884.h"
 /* Saves the old transform, tints the five parts (normal or flash) and runs the current routine. */
 void func_80103884(UpdateActor *actor) {
@@ -3668,7 +3700,10 @@ void func_80108018(void) {
     func_80031824();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80108038);
+/* Marks the object's first routine byte as ended. */
+void func_80108038(void *arg) {
+    *(s8 *)((u8 *)arg + 8) = 1;
+}
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80108044(void *arg0) {
@@ -4542,8 +4577,24 @@ void func_80109FE0(u8 *work) {
     func_800318D8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010A04C);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010A08C);
+/* Fills in the effect request of kind 7 at the object's position. */
+void func_8010A04C(u8 *work, u8 *spawned) {
+    typedef struct { s16 x, y, z, w; } Pos_801209F8;
+    spawned[0] = 7;
+    spawned[2] = 0x80;
+    spawned[3] = 0x42;
+    *(Pos_801209F8 *)(spawned + 0x38) = *(Pos_801209F8 *)(work + 0x14);
+}
+
+/* Fills in the effect request of kind 3 at the object's position. */
+void func_8010A08C(u8 *work, u8 *spawned) {
+    spawned[0] = 3;
+    spawned[2] = 0x83;
+    spawned[3] = 0;
+    *(s16 *)(spawned + 0x1C) = *(u16 *)(work + 0x14);
+    *(s16 *)(spawned + 0x1E) = -1;
+    *(s16 *)(spawned + 0x20) = *(u16 *)(work + 0x18);
+}
 
 void func_8010A0BC(u8 *work) {
     D_80118094[work[0x8]](work);
@@ -5653,7 +5704,17 @@ void func_8010C5C8(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010C6F0);
+/* Advances the routine once the name matches and event flag 0x7B1 is off. */
+void func_8010C6F0(void *arg) {
+    u8 *work = arg;
+    if (func_80048C60((void *)(work + 0x38)) == func_80048C60((void *)&D_800B51C4)) {
+        if (!Sce_flag_test(0x7B1)) {
+            work[8]++;
+            work[0xB] = 0;
+        }
+    }
+}
+
 #include "stage_sink_effect.h"
 
 extern u8 D_80118248[][4];

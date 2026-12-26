@@ -3673,7 +3673,16 @@ void func_80106DB0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80106E68);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_80106E68(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_80106EC0(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);

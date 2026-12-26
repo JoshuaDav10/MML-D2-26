@@ -3214,7 +3214,16 @@ void func_80106834(void) {
 }
 /* Warning: struct PL_WORK2 is not defined (only forward-declared) */
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8010688C);
+/* When messages are not blocked, sets the state, plays a sound and starts a task. */
+void func_8010688C(void *arg) {
+    u8 *work = arg;
+    if (!(*(s32 *)Moji_flag & 0x08000000)) {
+        work[0xE] = 4;
+        work[9] = 2;
+        Sound_call2(0x176, work + 0x38);
+        MojiTaskExec2(0, 0x1B);
+    }
+}
 
 void func_801068E4(u8 *work) {
     D_80117764[work[0x8]](work);
@@ -5490,7 +5499,16 @@ void func_8010B2AC(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8010B364);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_8010B364(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_8010B3BC(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
@@ -10626,7 +10644,11 @@ void func_80114960(u8 *work) {
     D_80118C3C[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8011499C);
+/* Marks the object's first routine byte as ended. */
+void func_8011499C(void *arg) {
+    *(s8 *)((u8 *)arg + 8) = 1;
+}
+
 s32 Sce_flag_test(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

@@ -5559,7 +5559,17 @@ void func_80119210(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code8010E4C4", func_80119338);
+/* Advances the routine once the name matches and event flag 0x7B1 is off. */
+void func_80119338(void *arg) {
+    u8 *work = arg;
+    if (func_80048C60((void *)(work + 0x38)) == func_80048C60((void *)&D_800B51C4)) {
+        if (!Sce_flag_test(0x7B1)) {
+            work[8]++;
+            work[0xB] = 0;
+        }
+    }
+}
+
 #include "stage_sink_effect.h"
 
 extern u8 D_80125904[][4];

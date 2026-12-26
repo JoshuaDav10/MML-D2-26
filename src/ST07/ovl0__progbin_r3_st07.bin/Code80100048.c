@@ -1177,7 +1177,14 @@ void func_80101D5C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST07/../../../asm/ST07/ovl0__progbin_r3_st07.bin/nonmatchings/Code80100048", func_80101DE0);
+/* Runs the object's act handler unless the object is dead. */
+void func_80101DE0(void *arg) {
+    u8 *work = arg;
+    if (work[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+    }
+}
+
 typedef struct {
     u8 active;
     u8 pad1[3];

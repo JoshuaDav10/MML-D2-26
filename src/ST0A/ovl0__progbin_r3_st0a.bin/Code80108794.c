@@ -1730,8 +1730,35 @@ void func_8010B768(arg, wanted, current)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010B7C0);
-INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010B804);
+/* Keeps the target near the wanted value when they are far apart. */
+void func_8010B7C0(void *arg, s32 a1, s32 a2) {
+    s16 want = a1;
+    s16 cur = a2;
+    s32 diff;
+
+    diff = want - cur;
+    if (diff < 0) {
+        diff = -diff;
+    }
+    if (diff >= 0x21) {
+        *(s16 *)((u8 *)arg + 0x328) = (cur < want) ? want + 0x20 : want - 0x20;
+    }
+}
+
+/* Keeps the target near the wanted value when they are far apart. */
+void func_8010B804(void *arg, s32 a1, s32 a2) {
+    s16 want = a1;
+    s16 cur = a2;
+    s32 diff;
+
+    diff = want - cur;
+    if (diff < 0) {
+        diff = -diff;
+    }
+    if (diff >= 0x21) {
+        *(s16 *)((u8 *)arg + 0x328) = (cur < want) ? want - 0x20 : want + 0x20;
+    }
+}
 
 extern void (*D_801161D8[])(AnimActor *);
 

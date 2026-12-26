@@ -6146,7 +6146,16 @@ void func_8010B8D8(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010B990);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_8010B990(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_8010B9E8(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
@@ -16489,8 +16498,25 @@ void func_8011F9A4(u8 *work) {
     func_800318D8(work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8011FA10);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8011FA50);
+/* Fills in the effect request of kind 7 at the object's position. */
+void func_8011FA10(u8 *work, u8 *spawned) {
+    typedef struct { s16 x, y, z, w; } Pos_801209F8;
+    spawned[0] = 7;
+    spawned[2] = 0x80;
+    spawned[3] = 0x42;
+    *(Pos_801209F8 *)(spawned + 0x38) = *(Pos_801209F8 *)(work + 0x14);
+}
+
+/* Fills in the effect request of kind 3 at the object's position. */
+void func_8011FA50(u8 *work, u8 *spawned) {
+    spawned[0] = 3;
+    spawned[2] = 0x83;
+    spawned[3] = 0;
+    *(s16 *)(spawned + 0x1C) = *(u16 *)(work + 0x14);
+    *(s16 *)(spawned + 0x1E) = -1;
+    *(s16 *)(spawned + 0x20) = *(u16 *)(work + 0x18);
+}
+
 void func_8011FA80(u8 *work) {
     D_80133084[work[0x8]](work);
 }

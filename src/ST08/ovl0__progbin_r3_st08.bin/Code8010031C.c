@@ -2565,7 +2565,16 @@ void func_80104F2C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80104FE4);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_80104FE4(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_8010503C(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
@@ -6445,7 +6454,17 @@ void func_8010CED8(u8 *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010D000);
+/* Advances the routine once the name matches and event flag 0x7B1 is off. */
+void func_8010D000(void *arg) {
+    u8 *work = arg;
+    if (func_80048C60((void *)(work + 0x38)) == func_80048C60((void *)&D_800B51C4)) {
+        if (!Sce_flag_test(0x7B1)) {
+            work[8]++;
+            work[0xB] = 0;
+        }
+    }
+}
+
 #include "stage_sink_effect.h"
 
 extern u8 D_80114118[][4];

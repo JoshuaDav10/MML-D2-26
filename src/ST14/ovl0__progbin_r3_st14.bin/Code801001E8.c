@@ -4757,7 +4757,25 @@ used:
     return 1;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST14/../../../asm/ST14/ovl0__progbin_r3_st14.bin/nonmatchings/Code801001E8", func_80108B70);
+/* Records the positions and reports whether the probe around the player is clear. */
+#include "stage_vec_pair.h"
+s32 func_80108B70(u8 *actor) {
+    extern PairPos D_800B5274;
+    s32 func_80030418();
+    u8 out[16];
+    s16 size[4];
+
+    *(PairPos *)(actor + 0xC4) = *(PairPos *)(actor + 0x180);
+    D_800B5274 = *(PairPos *)&D_800B51C4;
+    size[0] = 2;
+    size[1] = 9;
+    size[2] = 4;
+    if (((s32 (*)(u8 *, void *, s16 *, u8 *))func_80030418)(actor, &Player_work, size, out) & 0x10) {
+        return 0;
+    }
+    return 1;
+}
+
 /* Takes the damage of a hit and starts the death step when empty. */
 M2C_UNK func_80108C08(u8 *actor) {
     s32 hit = *(s32 *)(actor + 0x320);

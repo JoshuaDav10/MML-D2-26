@@ -429,7 +429,11 @@ void func_801140BC(u8 *work) {
     D_8011CA64[work[0x8]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80113188", func_801140F8);
+/* Marks the object's first routine byte as ended. */
+void func_801140F8(void *arg) {
+    *(s8 *)((u8 *)arg + 8) = 1;
+}
+
 s32 Sce_flag_test(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

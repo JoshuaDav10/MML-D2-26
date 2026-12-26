@@ -6007,7 +6007,16 @@ void func_8010B6E0(void *arg0) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010B798);
+/* In main mode 3, restarts the message task and steps the counter back. */
+void func_8010B798(void *arg) {
+    u8 *work = arg;
+    if (*(s8 *)&Game_work == 3) {
+        MojiTaskKill();
+        MojiTaskExec2(0, 0xDC);
+        work[0x34B]--;
+    }
+}
+
 void func_8010B7F0(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
     s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
@@ -6138,7 +6147,30 @@ s32 func_8010BC60(void *arg, s32 mode) {
     return D_80124E7C[actor->kind];
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010BCB0);
+/* Tests whether the point ahead of the object is within range of the player. */
+s32 func_8010BCB0(struct ACTOR_WORK *arg0, s16 arg1, s32 range) {
+    extern void func_80030058(void *, s32, s32, s32, s32);
+    extern s16 D_800B51C8;
+    u8 *work = (u8 *)arg0;
+    struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
+    s32 ox;
+    s32 oz;
+    s32 dx;
+    s32 dz;
+
+    func_80030058(&ofs, *(s16 *)(work + 0x56), (s16)(arg1 << 4), 0, 0);
+    ox = ofs.x2;
+    oz = ofs.xA;
+    dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&D_800B51C4);
+    dz = range + (*(u16 *)(work + 0x18) + oz - *(u16 *)&D_800B51C8);
+    if ((u16)dx < (u16)range * 2) {
+        if ((u16)dz < (u16)range * 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 extern void (*D_80125150[])(UpdateActor *);
 void func_8010BD58(UpdateActor *arg0) {
     arg0->x15E = 0x4210;
