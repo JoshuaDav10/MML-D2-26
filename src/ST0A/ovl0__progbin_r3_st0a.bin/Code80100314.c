@@ -1145,6 +1145,7 @@ void func_80103098(u8 *actor, u8 *partner, s16 *work) {
     }
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80100314", func_80103168);
 /* Plays two short movement phases, then signals the partner. */
 void func_80103384(u8 *actor, u8 *partner, s16 *timer) {
@@ -2442,6 +2443,7 @@ void func_80107D7C(UpdateActor *, u32);
 void func_80107E04(UpdateActor *);
 void func_80108044(UpdateActor *, u32);
 
+RODATA_FILE(02);
 void func_801077D4(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_80107700, func_80107EEC, func_80107ECC,
                          func_801080B8, func_80107D7C, func_80107E04,

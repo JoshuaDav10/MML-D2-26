@@ -494,6 +494,7 @@ void func_80102328(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_801023A4);
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_80102498);
 M2C_UNK Sce_flag_off(M2C_UNK);
 M2C_UNK func_8001D494(M2C_UNK, M2C_UNK, M2C_UNK);
@@ -1774,6 +1775,7 @@ void func_801076BC(AnimActor *actor) {
     }
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_801077AC);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -2326,6 +2328,7 @@ void func_8010AF40(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010B0A0);
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010B248);
 s32 func_8002FFC4(void *, void *, s32, s16, s32, s32);
 extern u8 D_8011403C[][8];
@@ -2790,6 +2793,7 @@ void func_8010D4B0(u8 *actor) {
     }
 }
 
+RODATA_WORDS(D_801001D8, "0x02400300, 0x673A0180");
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010D600);
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_8010D908);
 s32 func_80031EF0(void *, s32, M2C_UNK, void *, s32, s32);
@@ -3343,6 +3347,7 @@ void func_801104C8(void *arg0) {
         break;
     }
 }
+RODATA_FILE(04);
 /* Warning: struct PL_WORK2 is not defined (only forward-declared) */
 
 INCLUDE_ASM("config/overlay/splat.us.ST08/../../../asm/ST08/ovl0__progbin_r3_st08.bin/nonmatchings/Code8010031C", func_801105AC);

@@ -337,6 +337,7 @@ void func_80101A38(void) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80101A60);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80101AF4);
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80101DAC);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80101F1C);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010205C);
@@ -375,6 +376,7 @@ void func_80102430(u8 *work) {
     D_801231D4[work[0x4]](work);
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_8010246C);
 s32 func_8001DE84();
 M2C_UNK func_8001F070();
@@ -554,6 +556,7 @@ void func_8010338C(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_801033F8);
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80103438);
 
 void func_80103710(u8 *work) {
@@ -914,7 +917,9 @@ void func_80105C3C(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80105CE0);
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80105D20);
+RODATA_FILE(05);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80106618);
 M2C_UNK func_80030150(void *, void *);
 extern s32 (*D_801245AC[])();
@@ -1019,6 +1024,7 @@ void func_80107AF0(void *arg0) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80107B54);
+RODATA_FILE(06);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80107B94);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80107DB0);
 
@@ -2454,6 +2460,7 @@ void func_8010CC40(UpdateActor *, u32);
 void func_8010CCC8(UpdateActor *);
 void func_8010CF08(UpdateActor *, u32);
 
+RODATA_FILE(07);
 void func_8010C698(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_8010C5C4, func_8010CDB0, func_8010CD90,
                          func_8010CF7C, func_8010CC40, func_8010CCC8,

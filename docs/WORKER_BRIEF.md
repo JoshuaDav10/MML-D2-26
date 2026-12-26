@@ -29,8 +29,9 @@ once. This closes your slice. Only the lead merges.
 When a short draft is a few instructions off, try one bounded search with
 `./mml refine FN --archive STxx --batch NAME --draft FILE --budget 8`.
 Read the saved proposal before submitting it. The ordinary batch check still
-applies. Skip this for switches, linker errors or a substantially different
-function. Leave stage layout work to the lead.
+applies. Skip this for linker errors or a substantially different function.
+Leave stage layout work to the lead. Never move or delete a `RODATA_FILE` or
+`RODATA_WORDS` line in a source file.
 
 ## For each target
 
@@ -162,6 +163,21 @@ your difference up there before a second guess. The habits that come up most:
   length.
 - Colour words built with OR: the grouping decides the order. Try
   `K | (hi << 16) | (mid << 8) | lo` and its regroupings first.
+
+For a function with a jump table, `brief` prints the table: entry 0 is case 0.
+
+- Write a plain `switch`. The compiler makes the table and `submit` checks
+  where it lands. Do not write the table yourself.
+- The table has one entry for every value up to the highest `case` you write.
+  When the last entries point at the end of the switch, they still need their
+  cases: `case 4: case 5: break;`.
+- Case bodies come out in the order you write them. Follow the listing, also
+  when it is not ascending.
+- Write every case in full, with its own call and stores. The compiler joins
+  equal endings by itself, which is what the shared tail in the listing is.
+- A body that runs into the next one with no jump is a fall through.
+- CHECK LAYOUT on a switch function, with a module a few bytes longer or
+  shorter, means the table has the wrong number of entries.
 
 ## When you finish
 

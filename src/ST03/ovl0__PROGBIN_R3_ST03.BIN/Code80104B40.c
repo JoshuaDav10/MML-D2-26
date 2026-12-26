@@ -78,3 +78,5 @@ void func_80104FB4(ENTITY_WORK *work) {
         work->funcs->act(work);
     }
 }
+
+RODATA_WORDS(D_80100174, "0x00000000");

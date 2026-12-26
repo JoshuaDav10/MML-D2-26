@@ -1,5 +1,4 @@
 #include "common.h"
-#include "stage_effect_init.h"
 #include "auto_draft.h"
 
 /* Split from Code80100BB0.c. Jump tables are aligned to 8 bytes from the
@@ -376,6 +375,7 @@ void func_8010B028(u8 *o) {
     D_8010D808[o[0x8]]();
 }
 
+#include "stage_effect_init.h"
 void func_8010B064(StageEffect *effect) {
     initStageEffect(effect);
 }
@@ -529,6 +529,7 @@ INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0
 
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010BAE8);
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST0C/../../../asm/ST0C/ovl0__progbin_r3_st0c.bin/nonmatchings/Code80109B1C", func_8010BBD4);
 
 /* PARKED: the C form needs a symbol reference (lui %hi + lhu %lo folded) to

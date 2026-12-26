@@ -25,6 +25,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Review, recheck, re-copy or merge recorded drafts | `./mml batch status`, `check`, `spread` or `merge` |
 | Join batches that changed the same files | `./mml batch replay NEW --from A --from B` |
 | Deal worker lists that stay clear of an open batch | `./mml queue --deal 4 --each 40 --avoid OPENBATCH` |
+| Lay out jump tables after new stage C files are made | `./mml switches --own` |
 | Inspect original instructions | `./mml show func_8001D878` |
 | Score a local permuter experiment | `./mml permute score mml_DDE4` |
 | Test a saved edit | `./mml try func_8001D878` |

@@ -31,11 +31,11 @@ segments:
     
     subalign: 4
     subsegments:
+      # Read-only data ahead of the code. Each C file owns the jump tables of its
+      # functions, in function order. See tools/verify/stage_rodata.py. These lines
+      # are written by ./mml switches --own: run it again instead of editing them.
       - [0x800, rodata]
-      # Flyer update: nine-entry jump table and four bytes of padding.
-      # Talking actor update: five-entry jump table.
-      - [0xBF8, .rodata, Code8010088C]
-      - [0xC34, rodata]
+      - [0x804, .rodata, Code8010088C]
       - [0x108C, c, Code8010088C]
       - [0x2E0C4, data]
   - [0x388C4]

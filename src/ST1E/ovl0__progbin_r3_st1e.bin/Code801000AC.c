@@ -585,6 +585,7 @@ void func_80102A88(u8 *work) {
     M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102AFC);
 
 /* On the first step, starts animation 1 and advances. */

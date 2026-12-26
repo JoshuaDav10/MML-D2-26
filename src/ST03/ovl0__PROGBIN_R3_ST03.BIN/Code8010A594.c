@@ -14,6 +14,7 @@ void func_8010A594(u8 *work) {
     D_80117060[work[0x8]](work);
 }
 
+RODATA_WORDS(D_80100244, "0x00000000, 0x00000000");
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A5D0);
 extern void (*D_8011706C[])(UpdateActor *);
 
@@ -125,6 +126,7 @@ void func_8010AEEC(UpdateActor *actor) {
     }
 }
 
+RODATA_WORDS(D_80100294, "0xFFFF1637, 0x00004E3A");
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010AFC0);
 void func_8002F9C4(s32, s32);
 extern u8 D_801170AC[];
@@ -170,6 +172,7 @@ void func_8010B370(UpdateActor *actor) {
     }
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST03/../../../asm/ST03/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010B444);
 
 // Initialises the actor's model and height, then resets its step.
@@ -325,6 +328,7 @@ void func_8010C0B4(UpdateActor *, u32);
 void func_8010C13C(UpdateActor *);
 void func_8010C37C(UpdateActor *, u32);
 
+RODATA_FILE(02);
 void func_8010BB0C(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_8010BA38, func_8010C224, func_8010C204,
                          func_8010C3F0, func_8010C0B4, func_8010C13C,

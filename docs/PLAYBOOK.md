@@ -16,7 +16,7 @@ than the one below, and each one starts from what the rung below produced.
 | 0 | Copy to look-alikes | CPU only | automatic, inside `auto` and `submit` |
 | 1 | Small or mid model, or a newcomer | low | `./mml brief`, `./mml submit` |
 | 2 | Strong model or experienced person | high | same, on what rung 1 deferred |
-| 3 | The lead | highest | hard tier: jump tables, layout changes |
+| 3 | The lead | highest | hard tier, layout changes |
 
 Two rules make it work.
 
@@ -287,14 +287,34 @@ Things that were tried and did **not** pay, so nobody needs to try them again:
 The pattern: a draft is either exact from the plain translation or it needs a
 reader. Blind variation does not close the gap.
 
+### Jump tables, 2026-12-26
+
+One cause blocked every stage function with a `switch`: 299 leaders and 132
+look-alike copies in the queue at a8f3c80, 221,340 bytes of leaders. A table
+made by the compiler landed in the wrong place and moved every later table.
+The fix was a layout change, not 431 separate fixes:
+
+| | |
+|---|---|
+| Stage programs laid out by `./mml switches --own` | 36 of 36, each byte-identical afterwards |
+| File boundaries marked (`RODATA_FILE`) | 159 |
+| Runs of words kept between tables (`RODATA_WORDS`) | 26 |
+| Hand-written switch functions tried in a scratch tree | 12, 11 exact on the first draft |
+
+What made it cheap: the question was asked of the whole queue ("what single
+cause blocks the most functions?") and answered in a throwaway build tree
+where one stage rebuilds in two seconds. Every stage was rebuilt there before
+anything was changed in the checkout.
+
 ## Known limits
 
 - Machine-translated functions are byte-exact but unread. They carry the line
   `Machine translation. Byte-exact, not yet read or named by a person.` and
   reach fields by raw offset through `include/auto_draft.h`. Count them with
   `grep -rc "Machine translation" src`. Naming them is separate, cheaper work.
-- For a jump table use the scratch switch check below. Ordinary linked trials
-  reuse the old data layout.
+- A switch function in a stage file is an ordinary target since 2026-12-26
+  (see Switches below). In the main executable a jump table still needs its
+  own data piece, laid out by hand as notes/LESSONS.md describes.
 - A copy is made by swapping symbol names and changed numbers. When a look-alike
   uses a named struct field at a different offset, the copy fails and `submit`
   lists it. Write a second draft for one of the listed ones and it is copied on.
@@ -370,30 +390,43 @@ source file with `./mml try FN --archive STxx --file FILE`. Submit accepts stubs
 
 ## Switches
 
+A function with a `switch` is written, tested and merged like any other
+function. `brief` prints its jump tables, `submit` checks that the table the
+compiler makes lands where the original has it, and the machine pass tries it.
+
+This works because each stage C file owns the jump tables of its own
+functions. Before every build, an unmatched function gets its tables written
+at the top of its own listing, so stubs and C functions put their tables in
+the same place, in source order. Two macros in the sources keep the rest of
+the read-only data in place. Leave both where they are:
+
+- `RODATA_FILE(01);` marks where a file of the original program began. Tables
+  below it are aligned from a new start.
+- `RODATA_WORDS(D_80100244, "0x..., 0x...");` holds words between two tables
+  that no listing accounts for. Delete one only when C code emits those bytes.
+
+The design and its rules are in `tools/verify/stage_rodata.py`.
+
 ```sh
-./mml switches --batch survey --copies
-./mml switches --batch survey --drafts --limit 10
-./mml switches 80111524 --archive ST03 --batch survey
-./mml switches 80111524 --archive ST03 --batch survey --check /tmp/attempt.c
+./mml switches --own                                  # lead: lay out the tables
+./mml switches --batch survey --copies                # decode every table
+./mml switches --batch survey --drafts --limit 10     # machine drafts to read
 ```
 
-The first command decodes tables without running m2c. By default only
-non-reuse rows are selected. --copies includes remaining distinct siblings.
-The named form writes one draft. The survey lives in
-`.mml/batches/NAME/switches/COMMIT/`. Treat these files as generated.
-The scanner checks the address calculation, bounds test and in-function
-labels against a verified image. Repeated case destinations are preserved.
-On 2daaac2 all 458 candidates decoded and 439 produced drafts. Drafts carry
-zero progress credit. The normal auto pass skips computed jumps.
+**Run `./mml switches --own` after new C files are made in a stage**, for
+example with `./mml stage-map`. It needs a clean, verified checkout, changes
+the stage configurations and sources, and prints the next command
+(`git add -A && ./mml verify --staged`). On a stage that is already laid out
+it changes nothing. A new stage C file whose tables are not laid out yet still
+builds. Its switch functions report CHECK LAYOUT until the command is run.
 
-For a single contiguous stage table, --check rebuilds the program in scratch,
-compares the address, size and whole program, and writes exact.diff only on
-success. The report prints the log directory. Review the patch before applying
-it on a clean checkout outside worker rounds. The full verification sequence
-above is still required. Main-game checks, multiple tables, disjoint data
-owned by the same file and extra constants may require a manual split.
-Use the jump-table notes in notes/LESSONS.md. Keep the surrounding data in
-place. Never change a reference or the verifier to accept a miss.
+The survey commands decode tables against the verified image: the address
+calculation, the bounds test and the labels inside the function. The survey
+lives in `.mml/batches/NAME/switches/COMMIT/`. Treat those files as generated.
+
+Not covered: the main executable, where a C file's table still needs a data
+piece of its own (see the jump-table notes in notes/LESSONS.md). Never change
+a reference or the verifier to accept a miss.
 
 ## Further experiments
 

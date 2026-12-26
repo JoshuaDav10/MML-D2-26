@@ -467,6 +467,8 @@ void func_8010489C(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_801048D8);
+RODATA_FILE(01);
+RODATA_WORDS(D_80100108, "0xFFFF1637, 0x00004E3A");
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80101918", func_801048E0);
 M2C_UNK func_80030150(void *, void *);
 extern s32 (*D_80116790[])();

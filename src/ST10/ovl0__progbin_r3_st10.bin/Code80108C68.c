@@ -1,5 +1,4 @@
 #include "common.h"
-#include "stage_effect_init.h"
 #include "stage_hazard.h"
 #include "stage_actor_update.h"
 #include "stage_falling_part.h"
@@ -904,6 +903,7 @@ void func_8010C098(u8 *actor) {
     }
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010C1E8);
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010C4F0);
@@ -1394,6 +1394,7 @@ INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st1
 
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010DECC);
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010DFB8);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1575,6 +1576,8 @@ void func_8010EB28(u8 *work) {
     D_80114A80[work[0x8]](work);
 }
 
+RODATA_FILE(03);
+#include "stage_effect_init.h"
 void func_8010EB64(StageEffect *effect) {
     initStageEffect(effect);
 }

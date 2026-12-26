@@ -1117,6 +1117,7 @@ void func_80104F54(u8 *work) {
     D_80117670[work[0x8]](work);
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80104F90);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80105088);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80105548);
@@ -3866,6 +3867,7 @@ void func_80110870(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_801109F0);
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80110A10);
 void func_80110D6C(UpdateActor *arg0) {
     u32 distance;
@@ -4002,6 +4004,7 @@ s32 func_801116A4(NpcActor *actor) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80111814);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_801119CC);
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_80111B50);
 M2C_UNK func_8003187C();
 
@@ -4223,6 +4226,7 @@ void func_80114138(void *arg0) {
     }
 }
 
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST13/../../../asm/ST13/ovl0__progbin_r3_st13.bin/nonmatchings/Code801002E8", func_8011417C);
 #include "stage_st03_panel.h"
 extern u8 D_80118AE8[];

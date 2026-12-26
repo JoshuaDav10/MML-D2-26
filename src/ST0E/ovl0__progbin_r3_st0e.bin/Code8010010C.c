@@ -625,6 +625,7 @@ void func_801012F0(u8 *actor) {
     *(s16 *)(actor + 0xB2) = value;
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010148C);
 /* Actor update: records the previous action, runs the state routine, then sends the sprite and clears a timer. */
 extern s32 (*D_8011029C[])();
@@ -2535,6 +2536,7 @@ void func_80109058(u8 *work) {
     D_80110538[work[0x8]](work);
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_80109094);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010918C);
 INCLUDE_ASM("config/overlay/splat.us.ST0E/../../../asm/ST0E/ovl0__progbin_r3_st0e.bin/nonmatchings/Code8010010C", func_8010964C);

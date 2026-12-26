@@ -1,5 +1,4 @@
 #include "common.h"
-#include "stage_effect_init.h"
 #include "stage_hazard.h"
 #include "stage_actor_update.h"
 #include "stage_projectile.h"
@@ -498,6 +497,7 @@ void func_80102EC0(OrbitActor *actor) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80102F24);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010329C);
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801033E4);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801036B0);
 M2C_UNK func_80031824();
@@ -734,6 +734,7 @@ void func_80105DF4(u8 *actor) {
     }
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80105FB0);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801062D4);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80106560);
@@ -1416,6 +1417,7 @@ void func_8010A500(void *arg0) {
     }
 }
 
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010A570);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010A844);
 extern s32 (*D_80114D3C[])();
@@ -2562,6 +2564,7 @@ void func_8010F110(void *arg0) {
     }
 }
 
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010F180);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_8010F454);
 extern s32 (*D_80114ED0[])();
@@ -3020,6 +3023,7 @@ void func_80110870(u8 *work) {
     D_80114F24[work[0x8]](work);
 }
 
+RODATA_FILE(05);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801108AC);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801109A4);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80110E64);
@@ -3161,6 +3165,7 @@ void func_80112258(u8 *work) {
     D_801152A0[work[0x8]](work);
 }
 
+#include "stage_effect_init.h"
 void func_80112294(StageEffect *effect) {
     initStageEffect(effect);
 }
@@ -3317,6 +3322,7 @@ void func_80112B54(u8 *work) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80112B90);
+RODATA_FILE(06);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80112BB0);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80112D3C);
 extern u8 D_80098788;
@@ -3413,6 +3419,7 @@ void func_8011309C(u8 *actor) {
     *(s16 *)(actor + 0xB2) = value;
 }
 
+RODATA_FILE(07);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80113238);
 /* Actor update: records the previous action, runs the state routine, then sends the sprite and clears a timer. */
 s32 func_8003648C(void *, UpdateActor *);

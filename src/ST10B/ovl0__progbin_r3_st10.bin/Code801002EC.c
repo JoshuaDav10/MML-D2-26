@@ -1968,6 +1968,7 @@ void func_80105B34(UpdateActor *, u32);
 void func_80105BBC(UpdateActor *);
 void func_80105DFC(ENEMY_WORK *work, s32 enable);
 
+RODATA_FILE(01);
 void func_8010558C(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_801054B8, func_80105CA4, func_80105C84,
                          func_80105E70, func_80105B34, func_80105BBC,

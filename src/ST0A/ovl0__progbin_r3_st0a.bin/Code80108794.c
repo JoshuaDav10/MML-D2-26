@@ -1,5 +1,4 @@
 #include "common.h"
-#include "stage_effect_init.h"
 #include "stage_anim_actor.h"
 #include "stage_spinning_actor.h"
 #include "stage_face_track.h"
@@ -1087,6 +1086,7 @@ void func_8010F0D4(void) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010F0F4);
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010F1F0);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010F774);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_8010FA0C);
@@ -2028,6 +2028,8 @@ void func_80113D54(u8 *work) {
     D_80116580[work[0x8]](work);
 }
 
+RODATA_FILE(02);
+#include "stage_effect_init.h"
 void func_80113D90(StageEffect *effect) {
     initStageEffect(effect);
 }
@@ -2104,6 +2106,7 @@ void func_8011422C(u8 *work) {
     D_80116594[work[0x3]](work);
 }
 
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_80114268);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_801143F8);
 INCLUDE_ASM("config/overlay/splat.us.ST0A/../../../asm/ST0A/ovl0__progbin_r3_st0a.bin/nonmatchings/Code80108794", func_80114580);

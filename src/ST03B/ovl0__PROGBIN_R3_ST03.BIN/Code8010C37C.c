@@ -719,6 +719,7 @@ void func_8010DC74(u8 *actor) {
     }
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010DE18);
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E014);
@@ -743,6 +744,7 @@ void func_8010E0A8(AnimActor *actor) {
     }
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010E198);
 
 extern M2C_UNK D_8011716C;
@@ -983,6 +985,7 @@ void func_8010EAB4(u8 *actor) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010EC34);
 
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8010EC54);
 
 /* Phase-based update: waits for the player's score, then advances the step or resets the actor. */
@@ -1632,6 +1635,7 @@ void func_8011121C(FlyingActor *actor) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_8011137C);
 
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010C37C", func_80111524);
 
 s32 func_8002FFC4(void *, void *, s32, s16, s32, s32);

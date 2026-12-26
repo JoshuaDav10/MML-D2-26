@@ -1529,6 +1529,13 @@ declaration its functions use, and cc1 will not always complain when one is miss
 (see the unknown-struct-member entry above). Compare the object before and after
 rather than trusting a clean compile.
 
+**CORRECTION 2026-12-26.** For stage programs, "The fix" and the first and third of
+the "three more facts" above no longer apply. A stage C file now owns the tables of
+all its functions, a file boundary is marked with `RODATA_FILE` instead of splitting
+the file, and `./mml try` and `submit` do check where a table lands. See "A STAGE C
+FILE OWNS THE JUMP TABLES OF ITS FUNCTIONS" at the end of this file. The alignment
+rule itself and the note on headers that write constants still hold.
+
 ## 2026-12-25 — PARALLEL WORKERS ON THE STANDARD QUEUE: 852 FUNCTIONS IN ONE PASS
 
 Three worker agents took 54 groups of short and mid-sized stage functions while
@@ -1811,3 +1818,72 @@ list shows before trying anything else. All of it is GCC 2.7.2 at `-O2 -G0`.
 - **Old-style parameter lines belong indented.** The merge once dropped an
   unindented `u8 *actor;` as a repeated declaration. That is fixed, with a
   test, but indented lines were never at risk.
+
+## 2026-12-26 — A STAGE C FILE OWNS THE JUMP TABLES OF ITS FUNCTIONS: A SWITCH IS AN ORDINARY TARGET NOW
+
+**What was blocked.** Every stage function with a `switch`: 299 leaders and 132
+look-alike copies in the queue at a8f3c80. The jump tables of a stage program sit in
+read-only data ahead of the code, in the order of the functions that use them. They
+were all in one assembly data file. Write one function in C and the compiler emits its
+table into the C file's own data, somewhere else, and every later table moves. Each
+earlier switch match had needed its own change to the stage layout.
+
+**What changed.** One layout for all of them (`tools/verify/stage_rodata.py`):
+
+- Each C file owns the whole run of tables of its functions (`.rodata` lines in the
+  stage yaml, written by `./mml switches --own`).
+- Before every build, an unmatched function gets its tables written at the top of its
+  own listing. A stub and a C function therefore put their tables in the same place,
+  in source order, and replacing one by the other needs no layout change.
+- `tools/patchasm.py` sends the compiler's `.rdata` through an assembler macro,
+  `rodata_here`. `RODATA_FILE(01);` in the source redefines it, so that the tables
+  below go to a section of their own. That is how one of our files holds several
+  files of the original program, each 8-aligned from its own start (the rule in the
+  2026-12-25 jump-table section above). The linker script gets
+  `SORT_BY_NAME(.rodata*)` for each C file.
+- `RODATA_WORDS(D_..., "...");` holds words between two tables that no listing
+  accounts for. They are constants of functions not yet in C, or padding.
+
+**How it was proven.** In a throwaway tree, all 36 stage programs were rebuilt after
+the change and each was byte-identical. Then stubs were replaced by hand-written C:
+twelve switch functions, eleven exact on the first draft, each with the whole program
+identical. `./mml verify` agrees.
+
+**What to write for a switch function.** All from those twelve:
+
+- A plain `switch` on the byte or word the listing loads before `sltiu`. The number
+  in `sltiu` is the highest case plus one.
+- **The last entries need their cases.** A table of six entries whose entries 4 and 5
+  point at the end of the switch is `case 4: case 5: break;`. Leave them out and the
+  table is shorter, the bound in `sltiu` changes and the trial says CHECK LAYOUT.
+- Entries in the middle that point at the end need nothing. They are the default.
+- **Bodies come out in the order of the source.** If the listing has case 5 first and
+  case 0 last, write them in that order (ST04/func_80106A24).
+- **Write each case in full.** Repeat the call and the stores in every case. The
+  compiler joins equal endings itself. The shared tail in the listing, reached by a
+  `j` from each case, is that joining, not a `goto` in the source.
+- A body that runs into the next with no `j` is a fall through.
+- A value set before the switch and returned after it (`s32 message = 0;`) is what
+  an early `addu $s0, $zero, $zero` means.
+- Inside a case, the arm of an `if` that the listing puts last is the `else`. When the
+  listing branches away on non-zero and has that arm at the end, write
+  `if (!test) { A } else { B }` (ST04/func_801053BC).
+
+**Limits and traps.**
+
+- Not the main executable. There a C file's table still needs its own data piece.
+- A header whose inline function has initialized local arrays writes those bytes where
+  it is first included. In a file with tables it must be included right above the
+  function that uses it, not at the top. `./mml switches --own` moved
+  `stage_effect_init.h` down in 13 files for this reason. Leave it there.
+- String and array constants of a C function are written just before its tables, as
+  the original compiler did. If a trial says CHECK LAYOUT and the table has the right
+  length, look for a constant the draft adds or lacks.
+- After new C files are made in a stage, run `./mml switches --own` again. Until
+  then their switch functions report CHECK LAYOUT.
+- A C file that already has `RODATA_FILE` marks and gains tables outside its piece is
+  refused by the command and must be laid out by hand.
+
+**The general lesson.** 431 queue rows had one cause. It was found by asking what a
+whole tier had in common, and removed by changing the layout once. Before working
+down a tier function by function, check whether its reason column is one reason.

@@ -420,6 +420,7 @@ void func_801017AC(SinkEffect *fx) {
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801018D0);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801018D8);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801018E0);
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801018E8);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801019E4);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801019EC);
@@ -1399,6 +1400,7 @@ void func_80104C60(UpdateActor *, u32);
 void func_80104CE8(UpdateActor *);
 void func_80104F28(UpdateActor *, u32);
 
+RODATA_FILE(02);
 void func_801046B8(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_801045E4, func_80104DD0, func_80104DB0,
                          func_80104F9C, func_80104C60, func_80104CE8,
@@ -1733,6 +1735,7 @@ void func_801057F4(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80105974);
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80105994);
 void func_80105CF0(UpdateActor *arg0) {
     u32 distance;
@@ -1997,6 +2000,7 @@ void func_80106DC8(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_80106F28);
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST12/../../../asm/ST12/ovl0__progbin_r3_st12.bin/nonmatchings/Code801001D4", func_801070D0);
 s32 func_8002FFC4(void *, void *, s32, s16, s32, s32);
 extern u8 D_80109438[][8];

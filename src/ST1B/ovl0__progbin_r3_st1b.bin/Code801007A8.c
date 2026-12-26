@@ -505,6 +505,7 @@ void func_8010218C(void *arg0) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801021BC);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80102294);
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801022D4);
 
 void func_801024E4(u8 *work) {
@@ -1541,6 +1542,7 @@ void func_80105A84(UpdateActor *, u32);
 void func_80105B0C(UpdateActor *);
 void func_80105D4C(UpdateActor *, u32);
 
+RODATA_FILE(02);
 void func_801054DC(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_80105408, func_80105BF4, func_80105BD4,
                          func_80105DC0, func_80105A84, func_80105B0C,
@@ -1843,6 +1845,7 @@ void func_80106604(AnimActor *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801066F4);
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80106810);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80106A34);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80106A54);
@@ -1929,6 +1932,7 @@ void func_80106E14(AnimActor *actor) {
     }
 }
 
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80106F04);
 extern M2C_UNK D_8010E7B4;
 
@@ -2160,6 +2164,7 @@ void func_80107820(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801079A0);
+RODATA_FILE(05);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_801079C0);
 void func_80107D1C(UpdateActor *arg0) {
     u32 distance;
@@ -2588,6 +2593,7 @@ void func_8010993C(u8 *actor) {
     }
 }
 
+RODATA_FILE(06);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_80109988);
 
 /* On the first step, starts animation 6 and advances. */
@@ -2755,6 +2761,7 @@ void func_8010A220(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010A380);
+RODATA_FILE(07);
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010A528);
 s32 func_8002FFC4(void *, void *, s32, s16, s32, s32);
 extern u8 D_8010EAA0[][8];
@@ -3109,6 +3116,7 @@ void func_8010B998(void *arg0) {
     }
 }
 
+RODATA_WORDS(D_801001D8, "0x00000200, 0x00000200, 0x00000200, 0x00000000");
 INCLUDE_ASM("config/overlay/splat.us.ST1B/../../../asm/ST1B/ovl0__progbin_r3_st1b.bin/nonmatchings/Code801007A8", func_8010B9DC);
 #include "stage_st03_panel.h"
 extern u8 D_80113CFC[];

@@ -2107,6 +2107,7 @@ void func_801060E8(AnimActor *actor) {
     }
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST04B/../../../asm/ST04B/ovl0__PROGBIN_R3_ST04.BIN/nonmatchings/Code80100200", func_801061D8);
 
 // Initialises the actor's model and height, then resets its step.
@@ -3166,6 +3167,7 @@ void func_801092F8(u8 *event) {
     }
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST04B/../../../asm/ST04B/ovl0__PROGBIN_R3_ST04.BIN/nonmatchings/Code80100200", func_801094D8);
 u8 *func_80031734(void);
 
@@ -3472,6 +3474,7 @@ void func_80109FE8(u8 *actor) {
     }
 }
 
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST04B/../../../asm/ST04B/ovl0__PROGBIN_R3_ST04.BIN/nonmatchings/Code80100200", func_8010A044);
 
 void func_8010A248(u8 *work) {
@@ -3504,6 +3507,7 @@ void func_8010A2D4(void *arg0) {
     }
 }
 
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST04B/../../../asm/ST04B/ovl0__PROGBIN_R3_ST04.BIN/nonmatchings/Code80100200", func_8010A32C);
 extern s16 D_80111D40;
 extern s16 D_80111D42;

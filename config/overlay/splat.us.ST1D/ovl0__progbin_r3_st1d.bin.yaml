@@ -31,10 +31,11 @@ segments:
     
     subalign: 4
     subsegments:
+      # Read-only data ahead of the code. Each C file owns the jump tables of its
+      # functions, in function order. See tools/verify/stage_rodata.py. These lines
+      # are written by ./mml switches --own: run it again instead of editing them.
       - [0x800, rodata]
-      # Effect initializer: two 3-byte arrays with padding and a five-entry jump table.
-      - [0x9D8, .rodata, Code80100288]
-      - [0x9F4, rodata]
+      - [0x804, .rodata, Code80100288]
       - [0xA88, c, Code80100288]
       - [0x14610, data]
   - [0x1AF5C]

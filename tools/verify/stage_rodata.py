@@ -35,6 +35,11 @@ USES = re.compile(r"%(?:hi|lo)\(jtbl_([0-9A-Fa-f]{8})\)")
 MARK = "/* Jump tables of this function. Added by tools/verify/stage_rodata.py before each build. */"
 LAST = "    .section .text\n"
 TEXT = ("asm", "c")
+NOTE = (
+    "# Read-only data ahead of the code. Each C file owns the jump tables of its",
+    "# functions, in function order. See tools/verify/stage_rodata.py. These lines",
+    "# are written by ./mml switches --own: run it again instead of editing them.",
+)
 # include/stage_effect_init.h writes these bytes wherever it is first included
 EFFECT = '#include "stage_effect_init.h"'
 EFFECT_BYTES = bytes([0x20, 0x20, 0x08, 0x00, 0x08, 0x08, 0x02, 0x00])
@@ -367,9 +372,12 @@ def migrate(root, fs, named, symbols):
         f"{indent}- [0x{off:X}, {kind}" + (f", {stem}]" if stem else "]") + "\n"
         for off, kind, stem in wanted
     ]
-    span = config[found[0].start() : found[-1].end()]
-    kept = "".join(x for x in span.splitlines(True) if x.lstrip().startswith("#"))
-    cfg_path.write_text(config[: found[0].start()] + kept + "".join(lines) + config[found[-1].end() :])
+    # comments between the old pieces described the old layout: one note replaces them
+    head = config[: found[0].start()]
+    note = "".join(f"{indent}{x}\n" for x in NOTE)
+    if head.endswith(note):
+        note = ""
+    cfg_path.write_text(head + note + "".join(lines) + config[found[-1].end() :])
 
     def drop_include(text, limit):
         top = text.find(EFFECT + "\n")

@@ -18,8 +18,9 @@ segments:
   - name: prog
     vram: 0x80100000
     subsegments:
-      # the tables
       - [0x800, rodata]
+      # the tables
+      - [0x808, rodata]
       - [0x82C, c, A]
       - [0x86C, c, B]
       - [0x88C, data]
@@ -98,10 +99,12 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(done, "2 C pieces, 1 file marks, 2 word blocks, 0 moved includes")
             text = config.read_text()
             self.assertIn(
-                "      # the tables\n      - [0x800, rodata]\n      - [0x808, .rodata, A]\n"
+                "run it again instead of editing them.\n"
+                "      - [0x800, rodata]\n      - [0x808, .rodata, A]\n"
                 "      - [0x818, .rodata, B]\n      - [0x828, rodata]\n      - [0x82C, c, A]\n",
                 text,
             )
+            self.assertNotIn("# the tables", text)
             a = (root / "src/ST99/prog/A.c").read_text()
             self.assertIn(
                 '// first\nINCLUDE_ASM("asm/nonmatchings/A", f1);\n'

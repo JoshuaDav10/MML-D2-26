@@ -270,6 +270,7 @@ INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_s
 
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108CB8);
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST11B/../../../asm/ST11B/ovl0__progbin_r3_st11.bin/nonmatchings/Code80107EF8", func_80108DA4);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

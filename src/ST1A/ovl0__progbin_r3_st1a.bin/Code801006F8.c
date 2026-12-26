@@ -1,5 +1,4 @@
 #include "common.h"
-#include "stage_effect_init.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
 #include "stage_npc.h"
@@ -1886,6 +1885,7 @@ void func_80103B9C(s32 shade) {
     ((PrimLink *)(D_80098934 + 0x74))->addr = (u32)mode;
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80103CB8);
 void *func_8012B320(void *, s32, s32, s32, s32, s32, s32);
 u8 *func_8012B440(s16 x, s16 y, u8 kind, s32 vx, s32 vy, s32 vz);
@@ -2374,6 +2374,7 @@ void func_8010523C(u8 *work) {
     D_80130514[work[0x4]](work);
 }
 
+RODATA_FILE(02);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80105278);
 M2C_UNK func_80017C30(M2C_UNK);
 s32 func_8001DE84();
@@ -3440,6 +3441,7 @@ void func_80107BAC(u8 *actor) {
     }
 }
 
+RODATA_FILE(03);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80107D68);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010808C);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80108318);
@@ -4677,6 +4679,7 @@ void func_8010C484(u8 *obj, u8 *owner, s16 *state) {
     }
 }
 
+RODATA_FILE(04);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010C530);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010C688);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010C784);
@@ -6102,6 +6105,7 @@ void func_8011318C(u8 *actor) {
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_801131DC);
+RODATA_FILE(05);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80113460);
 /* Sets up the actor, its parts and its companion state record. */
 void func_80113E04(u8 *actor, s32 unused, u8 *state) {
@@ -6770,6 +6774,7 @@ void func_80117B58(void *arg0, M2C_UNK arg1) {
     }
 }
 
+RODATA_FILE(06);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80117BCC);
 
 /* Steps the actor's animation sequence and reacts to scene frame cues. */
@@ -7423,6 +7428,7 @@ void func_8011C790(UpdateActor *actor) {
     func_8011EAFC(actor, control->effectLevel);
 }
 
+RODATA_FILE(07);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8011C870);
 /* Spawns the flash effect, then waits out its timer before the next step. */
 void func_8011CAB4(u8 *actor) {
@@ -9084,6 +9090,7 @@ void func_80123A64(u8 *work) {
     }
 }
 
+RODATA_FILE(08);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80123C00);
 extern u8 D_80133198[];
 /* Set up the floor marker on the first frame, then keep its matrix current. */
@@ -9113,6 +9120,7 @@ void func_80124024(u8 *work) {
     D_801331A8[work[0x8]](work);
 }
 
+RODATA_FILE(09);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124060);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124158);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124618);
@@ -10019,6 +10027,7 @@ void func_80127AA8(u8 *work) {
     D_80133690[work[0x3]](work);
 }
 
+RODATA_FILE(10);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80127AE4);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -10254,6 +10263,8 @@ void func_801284A4(u8 *work) {
     D_80138CC8[work[0x8]](work);
 }
 
+RODATA_WORDS(D_8010069C, "0x00002000, 0x00002000, 0x00002000, 0x00000000");
+#include "stage_effect_init.h"
 void func_801284E0(StageEffect *effect) {
     initStageEffect(effect);
 }

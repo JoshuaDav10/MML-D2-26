@@ -1168,6 +1168,7 @@ void func_80103D18(u8 *arg0) {
     func_80103D8C(arg0);
 }
 
+RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103D8C);
 INCLUDE_ASM("config/overlay/splat.us.ST02/../../../asm/ST02/ovl0__PROGBIN_R3_ST02.BIN/nonmatchings/Code80100048", func_80103F08);
 
