@@ -2094,6 +2094,12 @@ that is not source. The helpers it calls are the compiler's own
 (`func_80069630` converts a whole number to a double, `func_80069038`
 multiplies, `func_80069530` converts back).
 
+CORRECTION 2026-12-26, fourth split round: `func_80069038` adds. It does not
+multiply. And this no longer blocks a function: ST02/func_801020B0 and three
+more matched with explicit calls of these helpers and each constant given as a
+`long long`, with no pinned register. See "Source that leaves no instructions"
+and "Still open after this round" in the fourth-round section below.
+
 ## 2026-12-26 — SECOND SPLIT ROUND: A LOOK-UP TABLE FROM WHAT THE LISTING SHOWS TO WHAT TO WRITE
 
 Batch `split2`, verified at `161590d`. 795 distinct functions, 1,022
@@ -2663,3 +2669,814 @@ the pass records were checked.
   ends with `amount = z; ... pos.z += amount;` only to keep a register copy,
   and ST1D/func_80102B54 casts one of two equal indexes to `u8` to keep them
   apart.
+
+## 2026-12-26 — FOURTH SPLIT ROUND: THE MAIN PROGRAM, THE ASSEMBLER STEP, AND MORE LINES FOR THE LOOK-UP TABLE
+
+Batch `split4`, verified at `d31cdee`. 534 distinct functions, 548 locations,
+250,796 bytes, 344 of the locations in the main program (rock_neo). The
+figures are in docs/PLAYBOOK.md ("Fourth split round"). 24 workers. Read this
+section together with the look-up tables of the second and third rounds
+above: it adds lines, it does not replace them. A line with
+"Again" is an older lesson with new examples. Each line names the function it
+was proved on. Where a report names no function, the worker's tag is given
+instead: m1 to m7, mh1 and mh2 worked on the main program, all others on stage
+programs. Everything here is a worker's report of what made its draft exact,
+except "The assembler step", the list of command words and the note on
+`rawwords.py`, which come from the lead.
+
+**Start here.**
+- **Run `./mml submit ... --dry` before every real submit.** 8 of 472 real
+  submits failed in this round. `./mml try` tests without the batch's recorded
+  drafts, so it can say EXACT where submit reports "conflicting types"
+  (rock_neo/func_8003B540).
+- **Before declaring another unmatched function inside your body, grep how the
+  other functions in the file declare it, and use the same return type.**
+  A wrong type compiles as long as the other function is a stub, so the draft
+  was recorded as EXACT and blocked the other function later. Two finished
+  functions were blocked this way (ST17/func_80105A0C, rock_neo/func_8003B540)
+  and went in by hand after the merge. `submit` now refuses such a draft when
+  the other function is a stub in the same file, and names the type to use.
+- **In the main program a scalar of 8 bytes or less is small data.** Listing
+  holds its address in a register: declare it as an array or a larger type.
+  Listing uses gp: declare it as a plain scalar. See "The main program".
+- **The declared return type of a call changes later register choices.**
+  Declare the real return type even when the result is unused. See "Calls and
+  declarations".
+- **A switch table needs every table entry written as a case,** also the empty
+  ones and the ones that share the default path. See "Branches, switches and
+  shared code".
+- **An odd register is usually one variable reused for two meanings.** Look
+  for a value that dies before the other one starts, and give both the same
+  variable. See "Which register a value is in".
+- **Get the length right first.** With a wrong length every later data address
+  is listed as different, and one inserted instruction shows as about 200
+  differences when lines are compared by position. Use the lined-up view (j11,
+  j15; ST1E/func_8010320C).
+- **Right length, and the only differences are the operand order of an
+  `addu at` or a nop beside mflo/mfhi/mult/div: stop.** That is the assembler
+  step, not the C. See "The assembler step".
+
+### The main program
+
+- **`sh sym` or another direct access where the listing has the address of a
+  small global in a register** (seen 3 times): with -G8 a global of 8 bytes or
+  less is small data and its address folds into the access. Declare it as an
+  incomplete array, `extern u16 D[];`, or as a large type (rock_neo; m4, m6,
+  mh1).
+- **A gp-relative access where the listing has none:** a table pointer that is
+  not gp-relative in the original must be an array, `extern T *D_X[];` and
+  then `D_X[0]`. The reverse also holds: a global that the listing reaches
+  through gp, such as D_800986D0, is a plain scalar, `extern s32 D_X;`
+  (rock_neo; m5).
+- **Later loads move past the store of a gp-relative word:** declare the word
+  as a one-member struct (rock_neo; m3).
+- **8 extra frame bytes with an `s8` global read inside arithmetic:** read it
+  through a one-member struct or as `D[0]` (rock_neo/func_80019210).
+- **An address such as `&Player_work+0x6E` folds where the listing builds it
+  in a register:** look for a small type declared earlier in the file. An
+  automatic draft's `extern M2C_UNK Player_work;` changes how later functions
+  form addresses. With a large struct declaration a lab compile gave the
+  listing exactly (rock_neo/func_8005DA78, parked until that declaration is
+  retyped).
+- **Game_work and Player_work are not declared in most files:** declare them
+  inside the body (rock_neo; m7).
+- **Stores or copies in camera code in the wrong order, or extra stores:** the
+  camera work struct is at D_800A3958 and its fields show up as separate `D_`
+  symbols. Declare the whole work area as one struct (rock_neo; m4). A camera
+  field reached at a negative offset from another field also means one large
+  extern struct (rock_neo; mh2).
+- **Record tables at constant addresses** (0x8013A004, 0x801F6048, 0x8015C012)
+  come out right as literal addresses (rock_neo; m4).
+- **`addu $at,reg,$at` on a symbol access:** the assembler step expands some
+  symbols register-first (D_8015C, D_801F8, D_8013A, D_80164, D_800D,
+  STAGE_IDX_LOAD_ADDRESS). Those need an extern symbol array in the draft, not
+  a cast of a constant address (rock_neo; m3).
+- **Drawing code keeps its working struct in scratchpad RAM.** The base is
+  0x1F800100 in rock_neo/func_80023EA8, func_8002466C, func_80024F30 and
+  func_80025900, and 0x1F800130 in func_80021B14, func_8002235C and
+  func_80022A94. Shared words: 0x1F800070 is the next primitive, 0x1F800074
+  the shift (u8), 0x1F80003C the ordering table.
+- **Work memory at 0x1F800000 is written partly through a struct pointer and
+  partly through constant addresses,** even for the same field. Follow the
+  listing (rock_neo; mh1).
+- **A scratchpad copy loop is strength-reduced the wrong way round:** go
+  through a struct at the fixed address, `((Scratch *)0x1F800100)->v[i]`
+  (rock_neo/func_80024E94, func_80024D4C).
+- **Missing reloads of scratchpad values:** read them through a struct
+  pointer's members (rock_neo/func_8004B414).
+- **The machine drafts in the brief often do not compile here.** Seen: "called
+  object is not a function" for function tables, `sp` undeclared, and a parse
+  error for a function that is only a nop (rock_neo; m1).
+- **Look for an already matched sibling in the same file first.**
+  rock_neo/func_80021B14 supplied most of the source forms for func_8002235C.
+
+### The assembler step
+
+The project's copy of the assembler emulator (tools/maspx) differed from the
+original assembler in six ways. All six are fixed by one patch,
+`tools/verify/patches/maspx-pause.patch`, which `./mml setup` applies to an
+installed copy. The proof is the full build: with the patched step everything
+that matched before is still identical, and the parked drafts named below
+became exact in dry tests. The tests are in `tools/verify/test_division.py`.
+
+- **(1) A store to a plain numeric address above 32767 with a base register**
+  adds the base register first, `addu at,reg,at` (ST05/func_80111898).
+- **(2) A load from such an address** does the same, whatever the registers
+  (rock_neo/func_80023EA8, func_80024F30, func_80025900, func_80026B04).
+- **(3) Two instructions must pass between mflo/mfhi and the next multiply or
+  divide,** also when that is multu or divu (rock_neo/func_800640F0; the
+  original listing of rock_neo/func_8005BFC0 shows `mfhi; nop; nop; multu`).
+- **(4) The same pause applies after the mflo/mfhi that a divide ends with**
+  (rock_neo/func_8005DF4C, func_8002D404, Swing_Camera2). There is no extra
+  nop after a divide when the next instruction is a load or store by name,
+  because that starts with `lui $at` (rock_neo/Swing_Camera2 ends
+  `mflo v0; lui at; sb v0`).
+- **(5) Unsigned remainder is written out like unsigned divide,** with mfhi
+  (rock_neo/func_8005BF10).
+- **(6) `lwl`, the left half of an unaligned load,** from a symbol that is
+  expanded base-register-first uses the same order as its `lwr`
+  (rock_neo/func_80037890).
+- **Rule for workers.** When a draft has the right length and the only
+  differences are `addu at,X,at` against `addu at,at,X`, or a missing or extra
+  nop next to mflo/mfhi/mult/div, it is the assembler step, not the C. Stop,
+  park the draft with a note, and tell the lead. Workers found all six this
+  way.
+
+### Geometry instructions
+
+- **A listing made of raw `.word` lines is a function that uses the geometry
+  unit.** The split leaves it that way because the pinned splitter reads plain
+  R3000 only. The brief now reads the words again (`tools/verify/rawwords.py`)
+  and shows instructions, names and labels.
+- **Write the geometry instructions in C as the SDK's inline macros:**
+  `__asm__ volatile` blocks with `lwc2`, `swc2`, `ctc2` and a `.word` for each
+  command. Macros written this way: gte_SetRotMatrix, gte_SetTransMatrix,
+  gte_ldv0, gte_rt, gte_rtps, gte_stlvnl, gte_stsxy (n9). They assemble and
+  match in stage programs and in the main program (n9, mh1).
+- **Command words used in the game's own code:** rtps 0x4A180001, rtpt
+  0x4A280030, mvmva forms 0x4A480012, 0x4A486012 and 0x4A49E012, dpcs
+  0x4A780010, nclip 0x4B400006, avsz3 0x4B58002D, avsz4 0x4B68002E.
+- **An extra `nop` between two asm blocks:** put "\n", not ";", between the
+  instructions inside one asm string. The assembler step reads a joined line
+  as one load (n9).
+- **Nops before a command word:** some places have two and some have none.
+  Follow the listing (mh1).
+- **Guard each macro with `#ifndef`,** because several drafts land in one file
+  (mh1). Each draft still carries its own copy of the macros. One shared
+  header is still to do.
+- **"Undefined reference" on data that only such functions use:** that data
+  has no link name (D_80139F04, D_800BBE50). Use a named neighbour plus an
+  offset, and put the offset on the symbol: `(Type *)(D_8013A004 - 0x100)`
+  with D_8013A004 as `u8[]`, or `(D_800BBE48 + 2)[i]` with D_800BBE48 as
+  `u32[]`. An offset inside the index, `[i - 32]`, compiles to a real
+  subtraction (mh1; the nearest-symbol rule also from mh2).
+- **A routine table whose own address has no link name** (D_8011E914,
+  D_8011E5CC, D_8011C928): reach it through the data symbol 16 or 32 bytes
+  below it, for example `struct { s16 offsets[2][4]; void (*routines[6])(); }
+  D_8011E904` or `D_8011C918[0x10 + routine * 4]`, with a comment (n9, eight
+  stage functions).
+
+### Calls and declarations
+
+- **A product or another value lands in the wrong register after a call** (two
+  reports): change the declared return type of the call. `mflo` reloaded into
+  the wrong register was fixed by declaring `Swing_Camera2` as returning
+  `s32`, not `void` (n7). `mflo t1; addu v0,a2,t1` where the draft had
+  `mflo v0` was fixed by calling the earlier function through an
+  `s32`-returning cast although its result is unused (j12). In the main
+  program a local prototype also fixes the return type for later drafts in the
+  file (m4).
+- **"Conflicting types" from a declaration inside the body:** the body form
+  does not compile when a declaration of the same name with another type is
+  already visible above the function, for example `Moji_flag` in
+  stage_talk_update.h (b3, j12; j12 counts it as the third report). This
+  corrects the third round's "whatever the file declares further down": it
+  holds for declarations below, not above.
+- **"Conflicting types" or "too few arguments" on a call in a main-program
+  file:** call through a cast, `((s32 (*)())ratan2)(a, b)`. The batch's copy
+  of the file already holds other drafts' declarations (rock_neo; m2).
+- **A name the brief lists under "Declared further down this file" is
+  undeclared at the stub,** even through a cast. Each needs a declaration
+  inside the body (j9). A type that the file includes only below the stub is
+  not visible either. Declaring the symbol in the body with your own struct
+  type compiled (n6). A prototype further down the file also binds the draft
+  (rock_neo; m6).
+- **An exact dry run turns into "too few arguments" on the real submit:** a
+  recorded look-alike in the same file calls the function with no arguments.
+  Use an old-style definition (ST18/func_80101644, ST18/func_801019CC). An
+  old-style `M2C_UNK` definition also made a draft agree with an
+  empty-parameter declaration (ST1A/func_8012AE60).
+- **A draft whose return type is its own struct** works before that function's
+  definition in the file and gives "conflicting types" after it. Drop the
+  declaration and cast the result (rock_neo; mh2, on the look-alike
+  func_800267AC).
+- **`submit --dry` prints only the conflicting-types error and no
+  differences** when the return type clashes and the draft is not yet exact.
+  Test with the file's own return type first (j12).
+- **`'W4A' redefined` or `'W4S' redefined` on every trial:** drafts in the
+  file define the same macro without `#undef` (ST09/Code80100330.c;
+  ST00/Code80100324.c defines W4S twice, a harmless warning).
+- **The `andi` of a masked argument should land in the call's delay slot:**
+  give the callee a `u16` prototype, pass the unmasked value, and test
+  `(hit & 0xFFFF) <= 0x7FFF`, not `(u16)hit` (rock_neo; m3).
+- **A filled delay slot where the original has a `nop`:** pass the argument,
+  `Close_EVE_WORK(actor)`. A call that shows no argument set-up can still be
+  `f(actor)` in the source, because the incoming `a0` is still there
+  (ST18/func_80101CE8). Parameters still in a0 to a3 at a call are passed
+  straight through (rock_neo; mh2).
+- **A first argument returned in `v0`:** the function returns a struct
+  (rock_neo; m2).
+- **A stack `s32` parameter read with `lhu`:** copy it to an `s16` local
+  (rock_neo; m2).
+- **The doubled call of an absolute value** is a macro around the call,
+  `(x) < 0 ? -(x) : (x)` (ST0A/func_8010D2F4). With a shift:
+  `(TURN < 0 ? -TURN : TURN) >> 3` with TURN a macro for the call
+  (ST0D/func_80108040).
+- Again: no arguments in the source when the delay slot of the call has a
+  `nop` (ST1A/func_8011D240, the call of func_80031518).
+- Again: call an `s16` function through an `s32`-returning cast to remove an
+  extra `sll` or a late `move a0,v0` (ST05/func_801126CC, into an `s16` local;
+  j13, for a result only tested `< 0`).
+
+### Which register a value is in
+
+- **The same odd or saved register holds two unrelated values** (seen 6
+  times): one variable is reused. Examples: the reach, the cell and the block
+  number are one `s32` whose last use is the third call argument
+  (rock_neo/func_80020BB4); a value in a saved register in a case with no
+  calls is the loop counter of another case (rock_neo/func_80019210); one
+  `s32` local for the message number and the saved yaw (n6); one variable as
+  signed and then unsigned halfword (rock_neo; m2); one `s16 angle` also for
+  the final turn value (ST0A/func_8010DD20); a parameter variable that later
+  holds another pointer (rock_neo; mh2).
+- **A value computed too late, next to its use:** compute it into a variable
+  that is also a later loop index. A variable assigned twice is not moved down
+  to its use (ST0B/func_801058E4).
+- **Extra `move a0,v0` after each call, or `move s0,v0` after a turn call.**
+  Again: declare `turn` inside each case (ST0A/func_8010E590 as `s32`,
+  ST08/func_80102498 as `s16`).
+- **`move a0,v0; ...; move a1,a0` after `rand()`:** one `s16 roll = rand();`.
+  A 32-bit local collapses to one register (j9).
+- **`lhu` or `move` against `lh` plus `slt` on a height value:** make the
+  local and the callee's return `s32`, not `s16` (rock_neo; m1).
+- **`lbu t3; move v0,t3` on a spilled flag:** make the flag `s8`
+  (ST1D/func_80111D78). `move v0,s1` before `bnez`: an `s8 done` flag set in
+  each arm and tested directly (n8).
+- **`lbu v1; bnez v1; li v0,2` in the wrong register:** a switch with
+  `case 0`, an explicit `case 2` and a `default` whose body is identical to
+  case 2. The deleted test still moves the register (n8).
+- **The switch value in the wrong register or sign-extended in place:**
+  `s8 state = ...;` with `s32 kind = ...;` (rock_neo; m4). `andi` copy before
+  a switch on a flag byte: hold the value in an `s16` local (rock_neo; m7).
+- **One angle read twice, as `lhu` and `lh`, and merged by the draft:** a
+  `u16 angle` local built in three statements beside a second plain read of
+  the `s16` global (j13). A byte read in case 2 needed its own `u8` local
+  (ST19/func_80107898).
+- **An angle changed in place in one saved register:** three statements,
+  `angle += a; angle -= b; angle &= 0xFFF;`, with `b` a `u16` field
+  (ST0A/func_8010CFE8).
+- **Two saved registers swapped (actor and position):** nest `if (whole) { if
+  (hit) {...} else Sound(pos); } else Sound(pos);` in place of `&&` with one
+  else. The extra copy is folded later but its use of `pos` still counts
+  (ST17/func_8010DD10).
+- **Two long-lived variables with swapped registers (t9 and s0):** they tie on
+  allocation priority. Assign the one that should lose earlier (rock_neo;
+  mh1).
+- **The product or first colour part in the wrong register:** build the colour
+  in separate statements, `color = a; color |= b; color |= c;`
+  (ST1A/func_80123260).
+- **`v0` and `v1` swapped, address against value, in six equal cases:** one
+  function-level `total`, used as `total = X; total += paid; X = total;`
+  (ST06/func_8010E4C4).
+- **`v0` and `v1` swapped on a table look-up:** declare the table pointer
+  local before the index local (rock_neo; m2). A table index in the wrong
+  register: a local declared inside the block (ST17/func_801121CC).
+- **Wrong registers and 8 bytes too long:** remove the `hit` local and write
+  `work->hits[i].hit` at each use (ST05/func_8011DA0C).
+- **Constants 1 and 3 in swapped registers:** write shape, kind, colour, count
+  in that order in every case (ST17/func_80105A0C).
+- **Extra saved registers or a hoisted address:** declare both pointers with
+  initial values at the top (rock_neo/func_80047DD8).
+- **An extra saved register from a typed copy of the argument.** Again:
+  `#define actor ((T *)arg)` (rock_neo; m5).
+- **One `nop` too many and register saves out of order at the top.** Again:
+  declare `work = &actor->work` before `player = &Player_work`
+  (ST0A/func_801043F8).
+- **A dead `move v1,v0` before a return:**
+  `if (result == 0) { return result; } return result;` (rock_neo; m5).
+- **`lw v0; lw v1; move a1,v0; slt v0,a1,v1` for a maximum:**
+  `m = b <= a ? a : b`. An `if`, or `a >= b ? a : b`, loses the move
+  (rock_neo; mh1).
+- **The yaw and limit registers swapped in one arm:** read the yaw into a
+  local inside a doubled
+  `do { do { yaw = actor->yaw; } while (0); } while (0);`, then
+  `diff = yaw - (s16)(angle - 0x1000);`. This may not be the original form
+  (n6).
+
+### Through which pointer or address a field is reached
+
+- **A global's address in a register, a load that moves above a store, or a
+  mode byte read again after stores.** Again: go through a one-member struct
+  cast, `((Pad *)&D_800C0F96)->held = 0` (ST17/func_801161C8,
+  ST1A/func_80119CA0, ST1A/func_8011A488, ST1A/func_80127AE4,
+  ST17/func_80114060; also mh1 for a global reloaded after a store into the
+  ordering table, and m4 for a store through a parameter pointer).
+- **The byte D_800B51B9 kept in a saved register and used as `s1 - 9`:** index
+  from the struct below it, `((u8 *)&Player_work)[9]++`, not the separate
+  symbol (ST05/func_80101420). The same with all three bytes as
+  `((u8 *)&Player_work)[n]` and `[0] &= 0xFC` before `[0x76] = 0`
+  (ST06/func_80103438).
+- **`&Player_work` set up again in `a0` at each call:** write `&Player_work`
+  directly in the calls and use a `player` local for the fields only
+  (ST19/func_80112D00).
+- **`lui/addiu` of a global's address into a saved register around repeated
+  calls (an abs macro):** declare it as an array and use `D[0]` or `D[1]`. A
+  struct field gives `lui/lh` each time (rock_neo; mh1).
+- **A global reached through a pointer in the listing:**
+  `u8 *count = &D_800C4C4D;` (ST1E/func_801031D8). An address load in the
+  wrong place: a block-local `count` pointer in each arm with
+  `next = *count - 1` (n7).
+- **An extra pointer register for `elem->field` passed to a call:**
+  `elem = &D[i]` inside the loop, not `elem++`, and the flags byte in an
+  `s32 flags` local (rock_neo/func_80029B10, func_80029A38).
+- **A child pointer in its own register where the original advances the
+  argument's register:** `node += ...` on the parameter itself, with the count
+  read into a local first (rock_neo/func_80023CF0, func_80024D4C).
+- **One address word loaded twice, or its address held across a loop:** write
+  the full `*(u32 **)0x1F80003C + ...` expression at each use (rock_neo; mh2).
+- **Missing `addiu a1,a0,0x20; addu a1,s0,a1`:** set
+  `point = &work->points[i];` inside the loop (ST17/func_8010C994).
+- **A 16-byte copy that should use only two data registers:** copy through
+  `*(Vec *)&scalar_s32` (rock_neo; m4). When the source address of a struct
+  copy and later stores must not share a register, declare the three targets
+  as separate scalars and copy from `*(Vec *)&D_first` (rock_neo; m3).
+- **Reads through `a0` where the listing uses `s0`:** the compiler renames
+  actor to `a0` when actor dies at the call. Keep it alive with
+  `if (actor != NULL) { blast = NULL; }` right after the call. This does
+  nothing at run time and is probably not the original form
+  (ST0A/func_8010B444, 8 locations).
+
+### Tables and globals
+
+- **Neighbouring pointer globals loaded above stores to the work struct**
+  (seen 3 times): they are one array. `extern u16 *D_80131B84[];`, read as
+  `[0]` to `[3]` (ST05/func_8011EC1C) and as elements 2 to 4
+  (ST05/func_8011EFF8). As fields of one struct laid over D_800B51C4
+  (ST1A/func_8011D240).
+- **`addu` operands the wrong way round on an indexed access** (seen 7 times).
+  Again: make the array a member of the actor struct, `obj->pos[i]` (rock_neo;
+  m2, m3). New forms: index the global array directly,
+  `D_80131A74[cue * 2 - 1]`, with no pointer local (ST05/func_8011DFD4);
+  `((Actor *)((u8 *)body + (side << 5)))->hands[0]`, where `* 32` swaps the
+  operands (ST1D/func_8010AF10); put the scaled index in a local, then
+  `base + offset` (rock_neo/func_8005C8A4);
+  `(u32 *)((id >> 4) * 4 + (s32)base)` (rock_neo; m4); `(slot + j)[0x101]`,
+  not `slot[0x101 + j]` (rock_neo; m7).
+- **`sll 7` on `side - 1` where the draft has `sll 4; addu; sll 3`:** a
+  two-dimensional table `T[][16]` read as `T[side - 1][i]`
+  (ST0E/func_8010C1C0).
+- **`D_8015C000` does not link in ST1D,** and the machine draft and brief use
+  STAGE_IDX_LOAD_ADDRESS for 0x8015C000 (n8).
+- **Separate walking pointers for a table of 4-byte rows:** a real 2D array or
+  struct member, `T[i][k]` (rock_neo/func_80018534).
+- **Table rows where element 0 goes through a pointer and the rest are
+  absolute:** `(*out)[k] = ...; out++;`, and reuse that pointer variable in
+  the following loop (rock_neo; m5).
+- **Loads indexed by `n * 8` off several symbols:** `u8 n = ++actor[9];` and
+  `(&D_X)[n * 8]`-style access to each symbol (rock_neo; m5).
+- **8 extra frame bytes with no visible spill at a two-word table entry:**
+  read `D[i].first` and `D[i].second` of a struct, not `D[i * 2]` and
+  `D[i * 2 + 1]` (rock_neo; mh1).
+- **A table's address constant built separately in each arm:** write the whole
+  statement in both arms, with no pointer variable (rock_neo; mh1).
+- **`symbol(reg)` addressing after a search loop:** `goto found;` out of the
+  loop and the field stores on `A[i+2]` after the label. One reduced index
+  reused after the loop: `n = i + 2` set in the loop and `((s32 *)&D[n])[k]`
+  (rock_neo; m7).
+- **`lwl/lwr` copy of 8 or 12 bytes:** assign a struct that holds a `u8` array
+  (rock_neo; m2). A 7-byte copy done with `lw/lh/lb`:
+  `__builtin_memcpy(&dst, src, 7)` (rock_neo; m7).
+- **"Claim bit" helpers over a pool:** read the flags into a local before the
+  loop, index the entry as base + i inside the loop, and write
+  `((T *)&D)->bits = D | (0x80000000U >> i)`. The release helper is
+  `(u32)(ptr - base) / size` with `u32` flag words, which gives the `multu`
+  sequence (rock_neo; m2).
+- **A read-modify-write of a table word with the wrong register order:**
+  `saved = table[bank]; saved[i] = (saved[i] & ~mask) | bits;` with the shift
+  expression repeated inline (rock_neo; m4).
+
+### Order of loads and stores
+
+- **The masks 0xFF000000 and 0xFFFFFF loaded in the wrong order when linking a
+  primitive** (seen 3 times): use a 24/8 bit field struct,
+  `{unsigned next:24; unsigned length:8;}`, not explicit masks
+  (ST1A/func_8012AE60; rock_neo, mh1 and mh2). A tag stored twice,
+  `sw length; sw next|length`: the plain length store first, then the bit
+  field assignment (rock_neo; mh2).
+- **A global load hoisted above a tag store or out of a loop:** write the tag
+  as `*(u32 *)prim = tag`, not through the struct field (rock_neo; m7, mh2).
+- **A fixed-point block with one coordinate computed too early** (seen 3
+  times): try the order of the assignments. x, z, y was right in
+  ST1A/func_8011D240 and ST08/func_80105718. In ST05/func_8011B0B4 it was x,
+  y, z with the zero stores before the last constant store.
+- **A constant loaded ahead of a run of global stores belongs to the first
+  store in the source.** Make `D_800C356C = 2;` the first store although the
+  listing shows it in the middle (ST00/func_801010C4, ST12/func_80100D88). The
+  same for a constant 2 loaded too late (ST05/func_801060D4).
+- **Two stores swapped:** follow the listing's store order
+  (ST17/func_8010C36C). Before a call, `timer = 0xB` before `actor[0xAC] = 0`
+  (ST09/func_80105F58). Two pairs in rock_neo/func_80047EC8 needed the reverse
+  of the output order.
+- **Two byte stores of -1 swapped:** in a chain the last name is stored first,
+  `x147 = x143 = -1` (ST0D/func_80102C00). Another chain:
+  `lifeMax = lifeShown = life = ...` (ST05/func_801139EC).
+- **Constants shared across two groups of stores:** store all four `next`
+  fields, then all four current fields, not `a = b = K` pairs (j10).
+- **`v0` and `v1` swapped in two neighbouring read-modify-writes.** Again:
+  flags first, step or routine last (ST0D/func_80101644, ST1A/func_8011A080;
+  `actor->step++` last in case 11 of ST1A/func_80115B48). The reverse was
+  right once, `step++` before the two `options` statements
+  (ST1A/func_8011A488). On two bytes, the `&=` before the `y++` (rock_neo;
+  m4).
+- **Field stores in the wrong order around a global `count++`:** the order
+  that matched was z, angle, kind, height, `count++`
+  (rock_neo/Model_Shadow_Trans, func_8002C8CC). A queue push stores the
+  element first: `arr[count] = v; count++;`, not `arr[count++] = v;`
+  (rock_neo; m3).
+- **`lbu` of a counter before `lw` of the frame pointer:**
+  `count = x[n]; frame = ..; count--; x[n] = count;` (rock_neo; m3). `sb`
+  scheduled after a following shift: `do { step = --D.count; } while (0);`,
+  then use `step` (rock_neo; mh1).
+- **A load scheduled after `or`/`sh` that should come before:** read it into a
+  local before the statement that precedes its store (rock_neo/func_8002CA10).
+  A table load before the player load: put the table field in a local before
+  the subtraction (rock_neo; m7).
+- **`lhu v1` before `sh v0` after a call:**
+  `angle = f(); from.w = actor->angle; to.w = angle;` (ST05/func_8011D1E0).
+- **The second of two loads moved above a scratchpad store.** Again: read that
+  field through a raw cast, `*(u16 *)((u8 *)actor + 0x332)`
+  (ST19/func_80103B3C, ST19/func_80105818).
+- **Loads of the next global pointer moved above `sh zero,0xA(p)`:** make the
+  field `u8 step, phase` and store through `*(s16 *)&p->step = 0`. With an
+  `s16` field the same cast is folded away (j15).
+- **Stores at constant addresses with loads that must not be hoisted.** Again:
+  wrap the first stores in `do { } while (0);` (rock_neo/func_8004B3C0).
+- **A store in the `jal` delay slot:** write `work->delay = 5;` before the
+  sound call (ST05/func_80112B58).
+- **`li s3,1` three instructions too early:** set the flag after the call that
+  it follows in the listing (ST1C/func_80103178). A global pointer loaded
+  before the compares: a local set before the switch, `shown = D_800C4C78;`
+  (n9).
+- **`0x20 - t` computed too early:** write the expression at each use, with no
+  local (j10).
+- **`sllv` not ahead of `blez`:** `mask = (1 << shift) - 1;` in its own local
+  before the `if` (rock_neo/func_8005D0FC, func_8005CEFC). `sra` once in the
+  `blez` delay slot where the draft had it in both arms: `near = gap >> 6;`
+  before the `if (gap > 0)` (j12).
+- **`lw` of an indexed word landing after the shift-count math:**
+  `word = saved[id >> 4];` before the switch (rock_neo; m4).
+- **The life value reloaded too late in the last test:** `life <= unit * 57`,
+  not `unit * 57 >= life` (ST1A/func_8011ED6C). Timer load order:
+  `--work->timer * from + (span - timer) * to` (ST14/func_8010CDB0).
+- **`u16` field loads not grouped:** `++`/`--` in place of `+= 1` (rock_neo;
+  m5).
+- **Loads before a stack store at a loop start:** read the bounds into locals
+  first, then the store, then `for (z = startZ; ...)` (rock_neo; mh1).
+- **Primitive words in this order matched:** 1, 2, 4, 6, 3, 5, 7, 8, 9, with
+  the colour as `0x2E404040 - shade * 0x40404 - (fade / 8) * 0x10101`
+  (ST06/func_801216D8).
+
+### Branches, switches and shared code
+
+- **A table that is short, a compare tree where a table should be, or an extra
+  test** (seen 5 times). Again: write every table entry, also the empty ones.
+  Empty `case 0: break;` for `addiu v1,v0,-1` before `sltiu` (j11);
+  `case 1: break;` (ST17/func_80109334); `case 2: break;`
+  (ST18/func_80100CF0); `case 20: break;` (ST05/func_8012AB24). A frame switch
+  had all ten cases ascending with identical bodies written out
+  (ST17/func_80103E6C).
+- **A compare tree in the listing where the draft makes a table:** an extra
+  `case 0xFF: break;`. The far value makes the range sparse
+  (ST03/func_80100BF8).
+- **Table entries that share the out-of-range path.** Again: `default:` with
+  those cases on one body (ST06/func_80117290 with 2, 3 and 5;
+  ST1A/func_8011CE4C with 0; ST1A/func_8011DA38 with 0, and
+  `case 6: case 7: case 8: break;` at the end). In the main program
+  `case 0: default:` placed first also fixed a tree rooted at the wrong value
+  (rock_neo; m5) and the order of the cases (rock_neo; m4).
+- **Cases that fall into each other:** `case 100` into `case 30`
+  (ST1A/func_801146D8), case 3 first and into `case 0: 1: 4: 5: 6:`
+  (ST06/func_801107A0), and `if (!ready) break;` before falling into the next
+  case (ST05/func_801052D8).
+- **`beq 1; beqz; beq 2` where the draft has an extra `slti`:** the switch
+  value must be unsigned, `*(u32 *)&Moji_flag & 0xFF` (j15) or a `u32`
+  parameter (rock_neo/func_8005C150).
+- **The zero arm first** (seen 3 times): `bgtz` where the listing has `blez`
+  with the arms swapped is `if (timer <= 0) { timer = 0; substep = 4; } else {
+  timer--; }` (ST05/func_8011A194), and `if (x == 0) {...} else x--;`
+  (rock_neo/func_80015428, func_80017ED0).
+  `if (!Sce_flag_test(0x1A)) p[0x44E] = 0; else p[0x44E] = 1;` kept an arm
+  from taking the shared zero store (ST03/func_80100524).
+- **`beqz`/`bnez` with two constants swapped.** Again: invert the test.
+  `side != 4 ? 0x300 : 0x200` (ST1A/func_8012751C), `high == 0 ? 0x1C : 0x38`
+  (ST05/func_8011B8F8).
+- **A two-valued call argument with the wrong branch sense or delay slot:**
+  two calls, `if (x == 0) f(0, ..); else f(4, ..);` (rock_neo; m3), or both
+  calls with `port == 0` first (rock_neo; m7).
+- **`move a0,s2` in both arms before a shared call:** write the call in each
+  arm (ST0B/func_801048FC). Two arms sharing one call and a shared tail: write
+  the following code in both arms with an early return, so that the compiler
+  merges it (rock_neo; m5).
+- **One instruction short at an if/else, a constant in `v1` where `v0` is
+  wanted, or a table offset computed again after the arms join** (seen 4
+  times): write the following store in both arms, not once after them and not
+  with `?:` (ST17/func_80104498, ST17/func_80111AB8, ST05/func_80113E6C;
+  rock_neo, m1). For ST17/func_80111AB8, 5 of 10 tested forms were exact, so
+  the original spelling is not certain.
+- **The same two constants stored in two arms come out wrong from a
+  variable:** `if { a = b = 0x6208; } else { a = b = 0x4208; }` (rock_neo;
+  m5).
+- **Fields reached through the actor where the listing uses the work pointer,
+  and a frame 8 bytes too big:** if/else with a store in each arm in place of
+  `?:`, with `s16 hit` (n8).
+- **Two `beq`s in a row where the listing has `bne` to the next test:**
+  `if (x == 1) ... else if (x == 0x1E)` in place of an inner switch
+  (ST17/func_80106B70). A row of separate `if (scene->clock == N)` tests in
+  each case (ST19/func_801141F4).
+- **A field loaded in each arm instead of once before the branch:**
+  `heading += slow == 1 ? 2 : 8;` (ST0B/func_8010BBA0).
+- **A shared `event[4]++` laid out in the middle:** in case 2,
+  `if (test == 0) { ... } else { event[4]++; }` (ST03/func_80100990).
+- **Walk and arrive halves inverted:** put the walk arm first
+  (ST1D/func_80101904). A kind that is reloaded: an else-if chain on
+  `TABLE[point].kind` with the full block in each arm, one arm joining its
+  position test with `&&` (ST1D/func_8010101C).
+- **An odd `j / j; li` pair after the texture-scroll block:**
+  `if (scroll == 0) x = K; else x -= n;`, tested again after the draw
+  (ST0B/func_80117F30).
+- **A failure exit or return tail in the wrong place** (seen 3 times): use
+  `goto`. `goto done` after each failure (ST06/func_8010F8B0);
+  `goto check; ... goto none;` with `return 0` last (rock_neo/func_800482A8);
+  `if (x < w) { ...; if (z < h) goto found; } return 0; found:`
+  (rock_neo/func_80048BEC, func_80048C60, func_80048D08); `goto none;` to a
+  label after `return -1;` (rock_neo; m4).
+- **`beqz; andi (delay); j; move v1,0`:** `if (!(f & 2)) r &= 1; else r = 0;`
+  (rock_neo/func_80050808, func_80050A24).
+- **A range test:** `step >= 2 && step < 5` for `addiu -2; sltiu 3`
+  (ST05/func_80103B10). `(u32)k >= 7 || (u32)k < 4` folds into one test: write
+  `if ((u32)k > 6) goto x; if ((u32)k <= 3) { x: ... }` (rock_neo; m5).
+- **`face = 0` in the wrong delay slot:** `case 0: face = 0; break;` first in
+  the switch (rock_neo/func_8005C9BC).
+- **All vertex stores in a drawing switch:** write all eight in every arm,
+  `case 2:` stacked on `default`, and the tpage store right after clut. The
+  compiler merged only the common suffix (ST1E/func_8010320C). In
+  ST1E/func_80102FD8, `line++; wait = 0;` is written out in both arms.
+- **Two copies of `step = default` that do not merge:** one assignment after
+  the if/else and a `goto` past it from the arm that set the value (rock_neo;
+  mh1). Two identical arm tails that do get merged and should not:
+  `do { } while (0)` round the statement in one arm only prevented it partly
+  (rock_neo; m3).
+- **One store after the switch.** Again: `sub-step = 0` once after it, with
+  `case 6: case 9:` before `default` (ST09/func_801059D4).
+
+### Loops
+
+- **One instruction too long, or a delay slot filled from the continue
+  point.** Again: `i = 3; do { ...; i++; } while (i < 9);`, not `for`
+  (ST17/func_8010E164; j15 with `s16 i = 0;`).
+- **Two loop-start constants in the wrong order.** Again: set one in a local
+  just before the loop, `white = 0x4210;` (ST1A/func_80119714; n6). An OR with
+  a constant kept outside the inner loop: assign it to a variable in the outer
+  loop body (rock_neo; mh2).
+- **A loop counter replaced by a pointer compare:** set `n = 0;` before the
+  `if (a || b)` that guards the loop, then
+  `do { ...; n += 2; } while (n < 4);` (n8). A walking pointer set up before
+  the guard: `cells[j]` indexing and `j = 0; found = 0;` before the loop
+  (rock_neo/func_8004B1E0).
+- **An extra walking pointer in a short loop:** lengthen the source with a
+  store repeated in both arms before it. The loop of 114 instructions was just
+  short enough for the compiler to make the pointer, and the duplicate is
+  folded later (ST05/func_80113E6C).
+- **Pointers strength-reduced from a counter:** `base + i * 0x200` in the call
+  arguments, not walking pointers (rock_neo/func_8001786C). A quad pointer
+  turned into a `ptr+0x22` register: `next = quad + 1; ... quad = next;`
+  (rock_neo/func_80018534).
+- **A palette loop constant placed before the pointer set-up:** index as
+  `D[i - 0x2000]` with a separate counter (rock_neo/func_80017944).
+- **A loop pointer split into two registers, p and p-4:** repeat the pointer
+  increments with `continue` on one early path, not `goto next`. This also
+  fixed swapped saved registers of loop pointers (rock_neo; mh2).
+- **An out-of-line "skip" block at the end of a loop:** `goto skip` to a label
+  after the main body (rock_neo; mh2).
+- **A loop that tests at the top:** `for (;;) { if (cond) break; ... }`.
+  Constants hoisted into saved registers. Again: a `goto` retry in place of
+  `for (;;)` (rock_neo; m7).
+- **A loop end computed again inside the loop:**
+  `while ((s32)&table[i] < (s32)&table[0x10])` (rock_neo; mh2).
+- **An extra `mflo` and move in a digit loop:** a separate quotient local,
+  assigned back at the end of the loop (rock_neo; mh1).
+- **A loop with a per-step angle:** `i * step - jitter`, not an accumulator
+  (rock_neo; m3).
+- **Pointer and counter increments in the wrong order at a loop's end.**
+  Again: both in the `for` step, `x++, column++` (rock_neo; mh1).
+
+### Arithmetic and widths
+
+- **The compiler moves a constant across a sum** (seen 8 times). Again: write
+  the grouping that is not in the listing, `y - (f() - 0x400)`
+  (ST06/func_801180F8), `x - (t - 0x200)` (n8),
+  `((facing << 10) + 0x800) + (side << 11)` (ST00/func_8011216C,
+  ST09/func_80119074). Or stop the regrouping: the part with the constant as
+  its own statement in a local, `height = f() - 0x200;` (n6),
+  `spread = (rand() & 0x3FF) + 0x800;` (ST0A/func_8010D6C0), `b - 0x1000` in a
+  local (rock_neo; m4), `x + 1` in a local, which helped only partly
+  (rock_neo; m5). An `(s16)` cast on the inner part also worked (n6).
+- **`(y + 0x40)` regrouped as -0x40, where a `(u16)` cast did not stop it:**
+  `height = y + 0x40; rise = playerY - height;` with a `u16` local. An `s32`
+  local gives `lh`, not `lhu` (ST06/func_801177D0). `(roll & 0xF) + 0x1900`
+  regrouped: an `s16` local for the sum, set in each arm (j9).
+- **`lh; sra N` on a table entry.** Again: a fixed-point product,
+  `(table[n] * 0x10) >> 12` or `* 0x40` (reported by j11, j12 and n7, no
+  function named).
+- **`lbu; sll 24; sra 18` where the listing has `lb; sll 6`:** `side * 64`,
+  not `side << 6` (ST05/func_8011B534, ST17/func_801039E0). The other way
+  round, `lbu; sll 24; sra 20` where the draft gives `lb; sll 4`:
+  `(s32)(*work->ip++ << 24) >> 20` (j14).
+- **`lhu; sll 16; sra 25`:** `(pos.x >> 9) >= table[i].left` written inline
+  (ST05/func_8011A9EC). `lhu; sll; sra` round a division by 10:
+  `(s16)(life / 10) * 9` (ST1A/func_80119320).
+- **`sltiu` where the listing has `lhu; andi 0xFFF; slti`:** read the angle as
+  `*(s16 *)` before the mask (ST05/func_8010301C).
+- **Three `lh` reads of position fields:** `*(s32 *)(actor + 0x34) >> 16`, in
+  the order 0x34, 0x38, 0x30 (ST07/func_80104B34).
+- **`lb` where the listing has `lbu`:** `(u8)actor->glow * 0x421`
+  (ST18/func_801010FC). The `lh` plus `lw` pair: `s32 hit` tested as
+  `(s16)hit` (ST1D/func_80100920). `lh` of a high half: `x = y >> 16` on an
+  `s32`; a cast gives `lhu` (rock_neo; mh2).
+- **`andi` where `sll 24` is wanted:**
+  `count = x - 1; x = count; if ((count << 24) == 0)` (ST18/func_80100EFC,
+  ST18/func_80101014).
+- **`lhu` where `lh` is wanted, with `a1` and `v1` swapped:**
+  `switch (actor[0xA])` with no local, a position struct, and `s32` x and z
+  temporaries read before the stores (ST18/func_80101A40).
+- **`sll 24; bgez` and `sll 3; bgez`:** `(s32)(id << 24) < 0` with a `u16`
+  local copied from an `s32` parameter, and `(s32)(x << 3) < 0` (rock_neo;
+  mh1).
+- **`lui/ori 0x7FFFFFFF; sltu` where the draft gives `bgez`** (two reports):
+  write the sign tests as unsigned compares, `(u32)(x << 24) < 0x80000000`,
+  both of two neighbouring ones (rock_neo; mh1, mh2).
+- **`srl n; andi 1` where a one-bit field test gives `andi mask`:**
+  `!((said >> n) & 1)` and `said |= 1 << n` (n6). `srl` where the draft has
+  `sra`: `(u32)value >> 14` (rock_neo; m2).
+- **Operands of `mult` swapped:** `time * 0x70000 * time`, not
+  `time * (time * 0x70000)` (ST1A/func_8011D240). Two products in the wrong
+  order: `t * -K2 + a * K1`, not `a * K1 - t * K2` (ST05/func_801032A0). A
+  constant multiply and then a shift: hold the constant in a variable,
+  multiply in one statement, shift and OR in another (rock_neo; m2).
+- **Operands of `and` or of a compare swapped:** swap them in the source
+  (rock_neo/func_80051970). `a[1] > b[1]` and `b[1] < a[1]` differ, and
+  `limit > 0x1000 - turn` is not `0x1000 - turn < limit` (rock_neo; m2).
+- **`x` updated in place and recomputed wrongly:** pass `x - len + 1` and
+  `x - len` as expressions, not `x -= len` (rock_neo/func_8005CEFC).
+- **12 bytes short:** `(options << 9) & 0xE00`, not `(options & 7) << 9`, and
+  `variant &= 0x1F` before the rot.y store (ST05/func_801139EC).
+- **`rsin((s8)phase << 6)`** was the form in ST18/func_80101AE4. `rsin`/`rcos`
+  called with the result unused, with `lh/sh` of the same field, is
+  `pos.x += rsin(a) * 0;` (ST05/func_80125880).
+- **A clamp with the wrong branch sense:** `x = x > 8 ? 0x80 : x << 4` (n6).
+  `negu` in a branch delay slot: `return (turn > 0x800) ? -step : step;`
+  (rock_neo; m2).
+- **`li 255` or `lbu` where the original has `li -1` or `lb`** (seen 3 times).
+  Again: the byte is `s8`, `*(s8 *)p = -1` (rock_neo; m2, m4, m7).
+
+### Frame size
+
+- **Extra frame bytes from an `s16` field tested and changed** (seen 4 times).
+  Again: 8 bytes each, no dummy local. 24 bytes are three fields
+  (ST05/func_8011A194), 56 bytes are seven (ST1A/func_8011B4B4).
+  `if (rise > 8) rise -= 4;` does it too (ST06/func_80116DD4), and so does
+  `<<= 4` on the field in place of `*= 16`, with `lh v0; move v1,v0`
+  (ST06/func_8011837C).
+- **`s16` locals** gave the 0x48 frame in ST1E/func_80102FD8.
+- **Stack words that also live in registers:** separate scalars whose
+  addresses are taken, not an array (rock_neo; mh1). Their stack order is the
+  order in which the addresses are first taken. Arrays take their place at
+  their declaration (rock_neo; mh1, mh2).
+- **An unused gap in the frame:** check for an extra split pointer or a
+  caller-saved register before adding an unused array (rock_neo; mh2). One
+  function was made exact with an unused `s32 unused[2];`
+  (rock_neo/func_80027678).
+
+### Source that leaves no instructions
+
+- **Seven of the nine second-pass functions hold source that does nothing at
+  run time:** a dead `if`, an if/else with identical arms, or a
+  `do { } while (0)`. They are byte-exact and commented, but probably not what
+  the original author wrote. Only ST19/func_8010FCD4 and ST17/func_80114060
+  are free of it (p1).
+- **`double` constants, which cc1 writes wrongly:** call the soft-float
+  helpers explicitly and give each constant as a `long long`,
+  `func_80069530(func_80069038(func_80069630(x), bits))` (ST06/func_80106B98,
+  ST02/func_801020B0, ST07/func_80104B34, ST1A/func_80102CC8). To get the
+  constant loaded before `move a0,v0`, hold it in a local and put a dead
+  `if (actor != NULL) { left = 0; }` between the assignment and the call. The
+  dead variable must be really used elsewhere. With only one constant that is
+  not enough: use an if/else with identical arms of two statements each,
+  `player = NULL; amount = K;`. These tests do nothing at run time.
+- **Zero in `s7` ORed into primitive words:** `u8 u = 0x40, v = 0;` before a
+  real do/while loop, and words written as `(v << 8) | 0x3D480000 | u`. This
+  closes the two-function puzzle of the third round (ST19/func_8010FCD4,
+  ST17/func_80114060). In the same work, a kept `andi 0xffff` came from a
+  value computed from an `s32` variable that is reassigned later
+  (ST19/func_8010FCD4).
+- **`li a0; ori; move a1; jal; sb` in that order:** if/else with identical
+  arms, `exit = 1; marked = flags | 1; param = 0;`, then
+  `actor[0xA] = marked; func_80101548(exit, param);`. Probably not the
+  original form (ST0D/func_80100F00).
+- **An extra `addu a0,v0`:** set `offset = &D_800C1C86` in both arms of an
+  identical if/else, then `scroll = offset`. Probably not the original form
+  (ST17/func_8011696C).
+- **`s2` and `s3` swapped:** `do { ... } while (0)` round only the aiming
+  block, `if (actor[0xB] == 0) {...}`. Uses inside a loop count double, which
+  lifts actor above work. Probably not the original form (ST19/func_80104124).
+- **An `if (source[3] == 0)` whose two arms are the same statement,**
+  `actor->pos.y = -0x400;`, made ST17/func_80115C24 exact.
+  `actor->variant == 1` as the condition also matches, so the original form is
+  not known.
+- **The Player_work address loaded after the next `lbu`:**
+  `do { player = ...; } while (0);`. This may not be the original form (n6).
+- **`li v0,K` missing from branch delay slots.** Again: the function is `void`
+  (ST0D/func_8010390C).
+
+### Still open after this round
+
+- **The type of `Moji_flag`** (four reports). stage_talk_update.h declares
+  `u8 Moji_flag[8]`, and the original most likely had a word. Four exact
+  functions carry a workaround: `s32 slot = 0;` at the top and
+  `Moji_flag[slot]` (ST08/func_801018CC, ST08/func_801105AC), an if/else with
+  identical arms (ST05/func_80104774), and a struct laid over D_800989FC
+  (ST06/func_8010E4C4). Change the declaration and test these four again.
+- **Hand-written assembly in the original, not to be dealt again:**
+  rock_neo/func_80017618 (switches sp to a scratchpad stack and jumps into
+  func_800176DC), func_800176A4 (branches back to its own entry),
+  func_800176DC (an eight-register copy loop, entered by a jump from
+  func_80017618), func_80017734 (a leaf that saves ra and uses t6 to t9).
+  rock_neo/func_800175F8, just before them, is a lone nop with no `jr ra`:
+  padding or a wrong boundary, not a function.
+- **cc1-27 crashes on rock_neo/func_80028DE0.** The second loop needs
+  `i--; actor = &D[i];` at the top of the loop with code after the loop, and
+  that form gives a segfault. There is no crash with `-fno-delayed-branch`. In
+  `submit --dry` the crash shows only as "died with <Sig...". Another worker
+  got round a cc1 crash by changing the source form (m2).
+- **`ori reg,zero,N` for two loop counts** in rock_neo/func_8002DE5C, where
+  the draft gives `addiu`. It is not known whether this is a source form or an
+  assembler rule.
+- **Wrong boundary at ST18/func_80100B60.** It is only an epilogue and belongs
+  to the routine before it.
+- **Parked with register or order puzzles, m1 and m2:** rock_neo/func_80017B24
+  (9 words), func_800194C4 (35 words), func_80023E1C (`s0` and `s1` swapped;
+  two look-alikes), func_800272D0 (5 words short), func_8002D320
+  (`andi a2,t0,0xff` before `srl a0,t0,8`), func_80031DCC (18 positions, pitch
+  in `s0` and range in `s1`).
+- **Parked, m3:** rock_neo/func_80031E60 (register puzzle), func_80031F84 (4
+  words), func_80033F04 (692 against 696), func_8003545C (20 words),
+  func_80035724 (448 of 452, unmerged tails of if-arms, frame 0x38),
+  func_80037534 (two walking pointers).
+- **Parked, m4:** rock_neo/func_80038648 (4 words), func_800399EC (13 words,
+  order of the return-0 arm), func_80039E50 (6 words), func_8003A264 (5 words,
+  gp load hoisted), func_80039FAC (8 words; the original holds Scene_work+1 in
+  a register and the draft folds it because Scene_work is small data;
+  D_800C4C49 does not link).
+- **Parked, m5:** rock_neo/func_80045CE8 (argument copies at the top,
+  `a2,a3,a1` into `s5,s0,s7`), func_80046438 and its near-twin func_800465C8
+  (`slt v1,v1,v0; beqz v1` for posY < floor), func_80047228 (`addu v1,v1,v0`,
+  row pointer plus line*16, before the last load).
+- **Parked, m6:** rock_neo/func_8004E304 and func_8004EF90 (registers of four
+  edge values; the original loads `a3`, `a2`, `a1`, `v1`, then subtracts and
+  sign-extends in place), func_8005BFC0 (288 of 292, constant-divide
+  multiplies in another order; the 4 bytes may be the pause of assembler
+  point 3, so test it again with the patched step before changing the draft), func_8005CCF4 (516 of 520; the original loads
+  the D_80089EAC address and 0x7FFF into `a2` and `a3` before reading the
+  weapon number).
+- **Parked, m7:** rock_neo/func_80063BC8 (first byte stored through the symbol
+  although `&D_800987B0` is in `t0`), func_800679B8 and func_80067B7C (the missing
+  nops between mfhi and multu were the assembler step: with the patch the
+  lengths agree, 452 and 404 bytes, and 86 and 51 positions still differ, the
+  registers of the time total and the 0x88888889 constant), func_80067E6C (46 positions, walking pointers of
+  the second loop). func_8005DA78 waits for the Player_work declaration.
+- **rock_neo/func_80030EE8** was parked for the assembler step: no nops
+  between an expanded div's mflo and the following div, where the original has
+  two. Tested again with the patch it is 480 of 484 bytes: one nop is still
+  missing, after the last divide and before the stores of the results. It is
+  not known yet whether that one is the assembler step or the draft.
+- **rock_neo/func_80029B94** is a look-alike of func_80029B10 that differs by
+  1 word (m1).
+- **func_80069038 adds.** The first-round lesson above says it multiplies.
+  The three exact functions that call it only make sense as an addition: each
+  constant is a step in 16.16 fixed point (-233016.888918016 is -3.5556), and a
+  product would not fit the field. The helper's own instructions were not
+  read. A CORRECTION line is added under the old lesson.
+- **Three drafts were found by scripted sweeps of dry runs,** against the
+  rules: rock_neo/func_80066764, func_80067884 and func_80067D10 (m7). The
+  lead read them after the merge. They are ordinary C. func_80067D10 keeps an
+  unused `s32 unused[2];` for the frame size.

@@ -75,7 +75,17 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    from its own notes and the batch's records, and nothing was lost, because a
    batch keeps every exact submit. The reports are the one thing that lives
    only in the conversation.
-10. **Close the round in writing.** Each worker reports any new compiler habit
+10. **A draft of the right length that differs only by a `nop` beside a
+   multiply or divide, or by the operand order of one `addu` with `$at`, is
+   not the worker's to fix.** It is the assembler step. Have workers park it
+   with that note, and fix `tools/maspx` through a patch in
+   `tools/verify/patches`, with a test and a full build. Six such cases were
+   found and fixed in the fourth split round.
+11. **Say the small rules in the prompt, one line each:** only the targets on
+   the list, no scripted sweeps of drafts (dry runs included), no git command
+   at all (not even `git status`), and before declaring another unmatched
+   function, use the return type the file's other functions give it.
+12. **Close the round in writing.** Each worker reports any new compiler habit
    as "this difference, fixed by this source form". Add those to the last
    section of `notes/LESSONS.md`, the round's figures to "What is measured so
    far" below, and anything the tool should have stopped to the tool, with a
@@ -555,6 +565,98 @@ Still open in the tools:
 - `./mml twins` does not carry a changed constant from one copy to the next.
   Such a copy is left for a draft of its own.
 
+### Fourth split round, 2026-12-26
+
+Batch `split4`, from `b500346` to `d31cdee`. Two things were new: the main
+program was dealt for the first time, to the mid model in lists of 42, and
+the last stage functions went to the strong model whatever the queue called
+them.
+
+| Who | Given | Exact | Recorded copies | Bytes, distinct functions | Tokens | Tokens per byte |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7 strong workers (Opus 5.6) on single stage switch functions | 89 | 88 | 88 | 84,980 | 1,957,306 | 23.0 |
+| 2 strong workers on the 6 largest stage switch functions | 6 | 6 | 6 | 12,652 | 387,275 | 30.6 |
+| 3 strong workers on single many-path stage functions | 38 | 37 | 37 | 43,120 | at least 743,044 | |
+| 1 strong worker on stage leftovers, 9 locations with geometry instructions | 7 | 7 | 14 | 8,716 | 233,625 | 26.8 |
+| 1 strong worker, second pass on parked stage functions | 9 | 9 | 16 | 4,416 | 176,296 | 39.9 |
+| 1 mid worker (Sonnet 5.6) on short functions in newly mapped stage blocks | 30 | 29 | 41 | 5,768 | 285,493 | 49.5 |
+| 7 mid workers on the main program | 294 | 249 | 280 | 64,152 | at least 1,064,979 | |
+| 2 strong workers on long main-program functions | 26 | 23 | 25 | 21,992 | at least 294,421 | |
+| Machine translation of the main program, no model | 534 | 37 | 39 | 4,136 | none | |
+
+**Verified gain: 534 distinct functions, 250,796 bytes, 548 locations.** The
+total went from 80.10% to 91.40% of the bytes. Stage code is at 99.90%, with 9
+functions left. The main program went from 20.85% to 46.45%. At least 5.1
+million worker tokens, 8 failed submits in 472. 53 functions were parked. Two
+of the 534 went in by hand after the merge (see the first point under "What
+the round says"). "At least" marks a count taken from the notice after a
+worker was resumed, which may leave out the part before it. Do not read a
+price per byte into those rows.
+
+What the round says:
+
+- **The mid model does the main program at about the rate it did stage
+  code.** 249 of 294 exact on the first pass, 45 not done, 6 failed submits.
+  Most of the parked ones are 2 to 20 words off with a register or order
+  puzzle and are second-pass work for the strong model.
+- **The stage code is finished as far as workers go.** 147 of 149 stage
+  functions given to the strong model were exact, including the six largest
+  switch functions, both functions that had waited on the compiler's `double`
+  constants, and the first functions with geometry instructions. What is left
+  in the stages is one wrong boundary and a few functions that wait for a
+  link name or a layout fix.
+- **Failed submits are close to gone.** 8 in 472, against 66 in 852 in the
+  third round. `submit --dry` did that.
+- **Two finished functions were blocked by a neighbour's draft.** A draft
+  that declared a still unmatched function with the wrong return type was
+  recorded as exact and stopped that function from being recorded later. Both
+  were fixed by hand after the merge. `submit` now refuses such a draft.
+- **Several workers found the same kind of difference that no source form
+  could fix,** a nop next to a multiply or divide, or the operand order of one
+  `addu`. It was the assembler step. The lead fixed it while the workers ran.
+  In dry tests nine parked drafts then were exact with no change to their
+  source, and two more after a small change. A draft of the right length with
+  only such differences is a tool problem: park it and say so.
+- **Workers break the rules in small ways when a list is long.** One ran
+  scripted sweeps of dry runs, two submitted look-alikes that were not on
+  their lists, two ran a read-only `git status`. Nothing was damaged. The
+  prompts for the next round say each of these in one line.
+- **The lead's time went to groundwork again:** the main program's jump-table
+  layout, the assembler step, the reader for geometry functions and the two
+  tool guards below.
+
+Fixed in the tools from the workers' reports, each with a test:
+
+- **The assembler step** matches the original assembler in six more cases
+  (`tools/verify/patches/maspx-pause.patch`, applied by `./mml setup`). The
+  list is in notes/LESSONS.md, "The assembler step".
+- **`./mml switches --own` lays out the main program's jump tables too.** A
+  switch function there is now ordinary work, as in the stages.
+- **`./mml brief` reads a function that uses the geometry unit.** The split
+  leaves such a function as raw `.word` lines. The brief shows instructions,
+  names and labels again, and lists the data that has no link name with its
+  nearest named neighbour.
+- **`./mml submit` refuses a draft that declares a stub in the same file with
+  another return type,** and names the type the file uses.
+- **A result of another length is also shown lined up by instruction,** so
+  one added instruction is one place and not every position after it. Four
+  workers had written their own script for this.
+
+Still open in the tools:
+
+- Each draft with geometry instructions carries its own guarded copy of the
+  macros. One shared header should replace them.
+- `stage_talk_update.h` declares `Moji_flag` as bytes. Four exact functions
+  carry a workaround for it (notes/LESSONS.md, "Still open after this round").
+- Data used only by geometry functions has no link name. A draft reaches it
+  through a named neighbour plus an offset.
+- A machine draft in a main-program brief often does not compile as it is.
+- The queue does not yet mark the four functions that are hand-written
+  assembly in the original. Do not deal them: rock_neo/func_80017618,
+  func_800176A4, func_800176DC, func_80017734.
+- `./mml twins` cannot map the copies of a function with geometry
+  instructions.
+
 ## Known limits
 
 - Machine-translated functions are byte-exact but unread. They carry the line
@@ -683,9 +785,10 @@ The design and its rules are in `tools/verify/stage_rodata.py`.
 ./mml switches --batch survey --drafts --limit 10     # machine drafts to read
 ```
 
-**Run `./mml switches --own` after new C files are made in a stage**, for
-example with `./mml stage-map`. It needs a clean, verified checkout, changes
-the stage configurations and sources, and prints the next command
+**Run `./mml switches --own` after new C files are made in a stage or in the
+main program**, for example with `./mml stage-map` or `./mml map-main`. It
+needs a clean, verified checkout and a work queue from the same commit,
+changes the configurations and sources, and prints the next command
 (`git add -A && ./mml verify --staged`). On a stage that is already laid out
 it changes nothing. A new stage C file whose tables are not laid out yet still
 builds. Its switch functions report CHECK LAYOUT until the command is run.
@@ -694,9 +797,10 @@ The survey commands decode tables against the verified image: the address
 calculation, the bounds test and the labels inside the function. The survey
 lives in `.mml/batches/NAME/switches/COMMIT/`. Treat those files as generated.
 
-Not covered: the main executable, where a C file's table still needs a data
-piece of its own (see the jump-table notes in notes/LESSONS.md). Never change
-a reference or the verifier to accept a miss.
+The main executable is laid out the same way since the fourth split round
+(`./mml switches --own --archive rock_neo`). Its configuration keeps the
+`header` line first, and its own functions share one read-only data area with
+the library's. Never change a reference or the verifier to accept a miss.
 
 ## Further experiments
 

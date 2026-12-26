@@ -210,9 +210,17 @@ trial. Three more things that cost drafts in the third split round:
 
 - **A name you are unsure of is declared inside your function body**
   (`extern s16 D_800BAEB0[];`, `void func_8011F208();`). That compiles
-  whatever the file or another worker's draft declares elsewhere. The brief's
-  "Already declared" list can name something that is declared only inside
-  another function's body, and such a name is not visible to you.
+  whatever the file or another worker's draft declares further down. The
+  brief's "Already declared" list can name something that is declared only
+  inside another function's body, and such a name is not visible to you.
+  Two limits, both from the fourth split round:
+  - It does not compile when a declaration of the same name with another type
+    is already visible above your function, in a header or in the file. Then
+    leave the declaration out and go through a cast, as shown above.
+  - When the name is another function that nobody has matched yet, grep how
+    the other functions in the file declare it and use the same return type.
+    `submit` refuses a different one. A wrong one would block that function
+    for whoever writes it.
 - **The brief does not tell you that a function is already recorded.** Before
   you start a function, look for it in `.mml/batches/NAME/results.csv`.
 - **A switch is written in full.** Every case in listing order, identical
@@ -222,9 +230,10 @@ trial. Three more things that cost drafts in the third split round:
 
 ## Things this compiler does
 
-Read three sections of `notes/LESSONS.md` once: "WHAT TO WRITE WHEN A DRAFT IS
+Read four sections of `notes/LESSONS.md` once: "WHAT TO WRITE WHEN A DRAFT IS
 A FEW INSTRUCTIONS OFF", "A LOOK-UP TABLE FROM WHAT THE LISTING SHOWS TO WHAT
-TO WRITE" and the last one, "SWITCHES ARE ROUTINE, AND MORE LINES FOR THE
+TO WRITE", "SWITCHES ARE ROUTINE, AND MORE LINES FOR THE LOOK-UP TABLE" and
+the last one, "THE MAIN PROGRAM, THE ASSEMBLER STEP, AND MORE LINES FOR THE
 LOOK-UP TABLE". All are arranged by what the difference list shows:
 wrong registers, wrong base pointer, wrong order, branches, arithmetic, frame
 size. Look your difference up there before a second guess. The habits that
@@ -285,6 +294,55 @@ For a function with a jump table, `brief` prints the table: entry 0 is case 0.
 - A body that runs into the next one with no jump is a fall through.
 - CHECK LAYOUT on a switch function, with a module a few bytes longer or
   shorter, means the table has the wrong number of entries.
+
+## The main program
+
+Functions of the main program (`--archive rock_neo`) are written the same
+way. What differs:
+
+- Most of its files include only `common.h`. Declare every function and data
+  symbol you use inside your function body.
+- **A global of 8 bytes or less is small data there.** The compiler reaches it
+  through `gp` and folds its address into the access. When the listing holds
+  the address in a register (`lui`/`addiu`, then an offset), declare the
+  global as an array with no size, `extern u16 D_80098A04[];`, or as a larger
+  struct, and use `D[0]`. When the listing uses `gp`, declare a plain scalar.
+- Never write a string literal or a `float` or `double` constant. Their bytes
+  are already in the program's data: use the `D_` symbol from the listing.
+- The declared return type of a call changes register choices after it.
+  Declare what the callee really returns, also when the result is unused.
+- Functions next to each other usually work on one structure. Read the
+  matched neighbours in the same file before the first draft.
+- Four functions are hand-written assembly in the original and have no C
+  form: `func_80017618`, `func_800176A4`, `func_800176DC`, `func_80017734`.
+  Defer them if they are on your list.
+
+## Geometry instructions
+
+A function that uses the PlayStation's geometry unit has instructions such as
+`lwc2`, `swc2`, `ctc2`, `mtc2`, `mfc2` and command words (`rtps`, `rtpt`,
+`nclip`, `avsz3`, `mvmva`). The brief says so at the top of its listing.
+
+- Write them as the SDK's inline macros: an `__asm__ volatile` block for each,
+  with `lwc2`/`swc2`/`ctc2` for the moves and a `.word` for the command.
+  `src/ST13/ovl0__progbin_r3_st13.bin/Code801002E8.c` and the main program's
+  drawing files hold matched examples: grep `gte_`.
+- Guard each macro with `#ifndef NAME`, because other drafts in the file
+  define the same ones.
+- Inside one asm string put `\n` between instructions, not `;`.
+- Some places have two `nop`s before a command word and some have none. Follow
+  the listing.
+- The brief lists data that has "no link name". A draft that declares one of
+  those does not link. Reach it through the named neighbour the brief gives,
+  with the offset on the symbol: `(Type *)(D_8013A004 - 0x100)`.
+
+## When it is not your C
+
+When a draft has the right length and the only differences are a `nop` beside
+`mflo`, `mfhi`, a multiply or a divide, or the operand order of one `addu`
+with `$at`, stop. That is the assembler step and no source form changes it.
+Defer the function with that note. Six such cases were found by workers and
+fixed in the tool.
 
 ## When you finish
 
