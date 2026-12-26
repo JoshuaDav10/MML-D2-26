@@ -86,6 +86,17 @@ def other(rated, result, unread):
             "Stack swaps, break instructions and hand-tuned loops that C cannot produce. "
             "The likely end state is to keep them as documented assembly.",
         ))  # fmt: skip
+    apart = result["coverage"].get("by_hand")
+    if apart:
+        n = apart["written"]["functions"] + apart["tuned"]["functions"]
+        size_ = apart["written"]["bytes"] + apart["tuned"]["bytes"]
+        rows.append((
+            "Assembly in the original game", 0, f"{n} functions, {size_:,} bytes",
+            f"{apart['written']['functions']} routines the original programmers wrote in "
+            f"assembly and {apart['tuned']['functions']} that no C reproduces without pinning "
+            "registers. They stay assembly, rebuild byte for byte, and are counted apart from "
+            "the percentage. The evidence for each is in tools/verify/baseline/AMENDMENTS.md.",
+        ))  # fmt: skip
     places, distinct = result["coverage"]["stage_occurrences"], result["coverage"]["unique_stages"]
     extra = (places["total_functions"] - places["functions"]) - (
         distinct["total_functions"] - distinct["functions"]

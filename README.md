@@ -138,6 +138,9 @@ Use this workflow for current measurements.
   location count is reported separately. SDK, boot, weapons and support
   code outside this map are excluded. Percentages by bytes account for
   function size. These numbers cannot predict the amount of time remaining.
+  Functions that were assembly in the original game stay assembly and are
+  counted apart from these figures. `tools/verify/baseline/by_hand.csv` names
+  them and `tools/verify/baseline/AMENDMENTS.md` gives the evidence for each.
 - The fixed July reference comes from the audited dev revision `32f68d5`.
   The checked-in compressed CSVs contain metadata. Changes to addresses,
   lengths or hashes require a reviewed map update. Lost C credit is an error.

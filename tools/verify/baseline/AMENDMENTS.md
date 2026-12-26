@@ -41,3 +41,38 @@ compiles to half a function, so the rows could never be matched as listed.
 The false starts stay in each stage's symbol list as plain addresses
 (`// ignore:true`), because the stage build hands every line of that list to
 the linker and the calls still need the address.
+
+## 2026-12-26: seventeen functions that were assembly in the original
+
+Approved by the owner on 2026-12-26. These rows stay in the list and stay
+assembly. `by_hand.csv` names them, and the verified figures count them
+apart: they are in neither side of "functions in C out of functions", and
+`./mml status` prints them on a line of their own. The checker refuses a
+listed row whose bytes differ from the list or that a build produced from C.
+If a C form is ever found for one, take it off the list.
+
+**Sixteen routines written in assembly** (`written`, 628 bytes),
+0x800175D8 to 0x8001786B in the main program, one source file by the look
+of it. This compiler cannot have produced them:
+
+| Functions | Evidence |
+| --- | --- |
+| func_800175D8, func_800175FC, func_80017618, func_80017668 | They save and replace `sp`. C has no way to say that. |
+| func_800176A4, func_800176DC, func_80017734 | Loops that copy memory, branch back to their own entry and change the argument registers in place. |
+| func_8001782C, func_800177F8 | Leaf routines that use registers in an order this compiler never picks. |
+| func_80017820, func_800177CC, func_800177E0 | A nop sits in a delay slot this compiler always fills. The nearest C, `do { *p = 0; } while (p++ != end);`, gives one more instruction and the branch operands the other way round. |
+| func_80017860 | `break 1,6` followed by `jr ra`. |
+| func_800175F8, func_80017614, func_80017680 | A lone nop between two of the routines above, listed as a function. |
+
+**One function no C form reproduces** (`tuned`, 984 bytes): func_8002E3D0.
+It adds `0x200` to a register where this compiler folds the constant, no
+loop has a walking pointer, and it sets `t8 = clut << 16` and never reads
+it, which this compiler deletes for every ordinary variable. Either the
+compiler's output was tuned by hand, or the file had register variables at
+file scope (`register ... asm("$15")`). The project rule against pinning a
+register forbids the second, and a trial with such variables was close but
+not exact, so which of the two it was is not known. The owner chose to keep
+the rule and leave the function as assembly.
+
+Effect on the figures: the main program goes from 1,105 of 1,122 functions
+to 1,105 of 1,105, with 17 functions (1,612 bytes) counted apart.
