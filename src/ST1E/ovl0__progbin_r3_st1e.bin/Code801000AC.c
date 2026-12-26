@@ -496,9 +496,64 @@ void func_801022F0(StageSequenceStep *work) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010238C);
+// Plays an animation and follows its commands, moving forward during the last part.
+void func_8010238C(u8 *work) {
+    switch (work[0xA]) {
+    case 0:
+        func_800322A8(work, 0x11, 0);
+        work[0xD] = 0;
+        work[0xA]++;
+        break;
+    case 1:
+        if (*M2C_FIELD(work, u8 **, 0x98) == 9) {
+            work[0xD] = 1;
+            work[0xA]++;
+        }
+        break;
+    case 3:
+        work[0xD] = 0;
+        if (*M2C_FIELD(work, u8 **, 0x98) == 0x14) {
+            work[0xA]++;
+        }
+        break;
+    case 4:
+        M2C_FIELD(work, s32 *, 0x1C) += 0x28000;
+        if (*M2C_FIELD(work, u8 **, 0x98) == 0x3D) {
+            work[0xA]++;
+        }
+        break;
+    case 2:
+    case 5:
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102468);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_8010258C);
+// Plays three animations in turn. The second and third wait for the animation command to reach a value.
+void func_8010258C(u8 *work) {
+    switch (work[0xA]) {
+    case 0:
+        func_800322A8(work, 0x13, 0);
+        work[0xD] = 0;
+        work[0xA]++;
+        break;
+    case 1:
+        if (*M2C_FIELD(work, u8 **, 0x98) == 0x18) {
+            func_800322A8(work, 0x14, 0);
+            work[0xA]++;
+        }
+        break;
+    case 3:
+        if (*M2C_FIELD(work, u8 **, 0x98) == 0xB) {
+            func_800322A8(work, 0x15, 0);
+            work[0xA]++;
+        }
+        break;
+    case 2:
+    case 4:
+        break;
+    }
+}
 
 /* On the first step, starts animation 22 and advances. */
 void func_8010264C(u8 *actor) {
@@ -586,7 +641,30 @@ void func_80102A88(u8 *work) {
 }
 
 RODATA_FILE(01);
-INCLUDE_ASM("config/overlay/splat.us.ST1E/../../../asm/ST1E/ovl0__progbin_r3_st1e.bin/nonmatchings/Code801000AC", func_80102AFC);
+// Plays three animations in turn. The second and third wait for the animation command to reach a value.
+void func_80102AFC(u8 *work) {
+    switch (work[0xA]) {
+    case 0:
+        func_800322A8(work, 1, 0);
+        work[0xA]++;
+        break;
+    case 2:
+        if (*M2C_FIELD(work, u8 **, 0x98) == 0) {
+            func_800322A8(work, 2, 0);
+            work[0xA]++;
+        }
+        break;
+    case 3:
+        if (*M2C_FIELD(work, u8 **, 0x98) == 0x22) {
+            func_800322A8(work, 3, 0x23);
+            work[0xA]++;
+        }
+        break;
+    case 1:
+    case 4:
+        break;
+    }
+}
 
 /* On the first step, starts animation 1 and advances. */
 void func_80102BB8(u8 *actor) {

@@ -1093,7 +1093,55 @@ void func_8010CF28(u8 *event) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST10/../../../asm/ST10/ovl0__progbin_r3_st10.bin/nonmatchings/Code80108C68", func_8010D108);
+extern s16 D_8011497C[];
+void func_8007BE08(s32, void *);
+
+// A part that swings round by sixteen steps, with a sound at the start and a voice at the end.
+void func_8010D108(FallingPart *part) {
+
+    switch (part->xA) {
+    case 0:
+        if (M2C_FIELD(part, s8 *, 0xD) != 1) {
+            Sound_call2(0x13C, (u8 *)part + 0x38);
+        }
+        M2C_FIELD(part, u8 *, 0xF) = (part->count + 0x10) & 0x3F;
+        part->xA++;
+        /* fall through */
+    case 1:
+        part->xA++;
+        /* fall through */
+    case 2:
+        if (M2C_FIELD(part, s8 *, 0xF) != part->count) {
+            part->matrix[0] = 0x1000;
+            part->matrix[1] = 0;
+            part->matrix[2] = 0x1000;
+            part->matrix[3] = 0;
+            part->matrix[4] = 0x1000;
+            part->matrix[5] = 0;
+            part->matrix[6] = 0;
+            part->matrix[7] = 0;
+            func_8007BE08((s16)((u16 *)D_8011497C)[part->count & 7] >> 2, part->matrix);
+            RotMatrixY(part->count << 6, part->matrix);
+            part->count = (part->count + 1) & 0x3F;
+        } else if (part->xA == 2) {
+            part->xA++;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(part, s8 *, 0xD) == 1 && M2C_FIELD(part, s8 *, 0xE) != -1) {
+            func_80063BC8((u8 *)part + 0x38, 2, 0, M2C_FIELD(part, s8 *, 0xE));
+        }
+        part->xA++;
+        break;
+    case 4:
+        if (!(*(s32 *)Moji_flag & 0x08000000)) {
+            part->step = 0;
+            part->xA = 0;
+            M2C_FIELD(part, s32 *, 0x48) = 0;
+        }
+        break;
+    }
+}
 
 u8 *func_80031734(void);
 

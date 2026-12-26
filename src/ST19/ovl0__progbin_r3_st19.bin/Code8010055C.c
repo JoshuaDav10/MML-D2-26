@@ -2726,7 +2726,56 @@ void func_8010DA30(u8 *event) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_8010DC10);
+extern s16 D_801182C0[];
+void func_8007BE08(s32, void *);
+
+// A part that swings round by sixteen steps, with a sound at the start and a voice at the end.
+void func_8010DC10(FallingPart *part) {
+
+    switch (part->xA) {
+    case 0:
+        if (M2C_FIELD(part, s8 *, 0xD) != 1) {
+            Sound_call2(0x13C, (u8 *)part + 0x38);
+        }
+        M2C_FIELD(part, u8 *, 0xF) = (part->count + 0x10) & 0x3F;
+        part->xA++;
+        /* fall through */
+    case 1:
+        part->xA++;
+        /* fall through */
+    case 2:
+        if (M2C_FIELD(part, s8 *, 0xF) != part->count) {
+            part->matrix[0] = 0x1000;
+            part->matrix[1] = 0;
+            part->matrix[2] = 0x1000;
+            part->matrix[3] = 0;
+            part->matrix[4] = 0x1000;
+            part->matrix[5] = 0;
+            part->matrix[6] = 0;
+            part->matrix[7] = 0;
+            func_8007BE08((s16)((u16 *)D_801182C0)[part->count & 7] >> 2, part->matrix);
+            RotMatrixY(part->count << 6, part->matrix);
+            part->count = (part->count + 1) & 0x3F;
+        } else if (part->xA == 2) {
+            part->xA++;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(part, s8 *, 0xD) == 1 && M2C_FIELD(part, s8 *, 0xE) != -1) {
+            func_80063BC8((u8 *)part + 0x38, 2, 0, M2C_FIELD(part, s8 *, 0xE));
+        }
+        part->xA++;
+        break;
+    case 4:
+        if (!(*(s32 *)Moji_flag & 0x08000000)) {
+            part->step = 0;
+            part->xA = 0;
+            M2C_FIELD(part, s32 *, 0x48) = 0;
+        }
+        break;
+    }
+}
+
 u8 *func_80031734(void);
 
 /* Splits off a copy above the actor and re-initialises the actor's own model. */
@@ -4567,7 +4616,37 @@ INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st1
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115310);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115318);
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115320);
-INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_80115328);
+// Start the animation for the current step, then run the animation tick.
+void func_80115328(UpdateActor *actor) {
+    switch (actor->padA[0]) {
+    case 0:
+        func_800322A8(actor, 5, 0);
+        actor->padA[0] = 1;
+        break;
+    case 2:
+        func_800322A8(actor, 6, 0);
+        actor->padA[0] = 1;
+        break;
+    case 3:
+        func_800322A8(actor, 7, 0);
+        actor->padA[0] = 1;
+        break;
+    case 4:
+        func_800322A8(actor, 8, 0);
+        actor->padA[0] = 1;
+        break;
+    case 5:
+        func_800322A8(actor, 9, 0);
+        actor->padA[0] = 1;
+        break;
+    case 6:
+        func_800322A8(actor, 10, 0);
+        actor->padA[0] = 1;
+        break;
+    }
+    func_80032488(actor);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST19/../../../asm/ST19/ovl0__progbin_r3_st19.bin/nonmatchings/Code8010055C", func_801153D4);
 M2C_UNK func_8003346C(UpdateActor *);
 

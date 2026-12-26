@@ -4832,7 +4832,41 @@ void func_8010D284(void *arg0) {
     func_8010D54C();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010D2F4);
+// Three rounds of: wait for the check to pass, then count four frames down. Then back to routine 1.
+void func_8010D2F4(u8 *work) {
+    u16 *state = (u16 *)(work + 0x308);
+
+    switch (work[9]) {
+    case 0:
+        if (*state & 1) {
+            work[9]++;
+        }
+        break;
+    case 1:
+    case 3:
+    case 5:
+        if (func_8010D694(work) & 0xFF) {
+            work[0xA] = 4;
+            work[9]++;
+        }
+        break;
+    case 2:
+    case 4:
+    case 6:
+        work[0xA]--;
+        if (work[0xA] == 0) {
+            work[9]++;
+        }
+        break;
+    case 7:
+        work[8] = 1;
+        work[9] = 0;
+        work[0xA] = 0x1E;
+        break;
+    }
+    func_8010D54C(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010D3D0);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010D448);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8010D468);
@@ -6775,7 +6809,33 @@ void func_80117B58(void *arg0, M2C_UNK arg1) {
 }
 
 RODATA_FILE(06);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80117BCC);
+s32 func_80117910(s32, s32);
+s32 func_80117930(s32, s32);
+
+// One step of a short sequence on a second object, with the animation tick.
+void func_80117BCC(UpdateActor *actor, s32 other) {
+    switch (actor->step) {
+    case 0:
+        func_800322A8(actor, 0x11, 0);
+        actor->step++;
+        break;
+    case 1:
+        func_80032488(actor);
+        actor->step++;
+        break;
+    case 3:
+        func_80117930(other, 9);
+        func_80117910(other, 5);
+        actor->step++;
+        /* fall through */
+    case 4:
+        func_80032488(actor);
+        break;
+    case 2:
+    case 5:
+        break;
+    }
+}
 
 /* Steps the actor's animation sequence and reacts to scene frame cues. */
 void func_80117C8C(u8 *actor, u8 *state) {
@@ -9121,7 +9181,50 @@ void func_80124024(u8 *work) {
 }
 
 RODATA_FILE(09);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124060);
+extern s32 *D_801331B4[];
+extern s8 D_8013975C;
+extern u8 D_8013975D;
+s32 Sce_flag_off(s32);
+
+// Set-up: take this area's table entry, then clear the scenario flag that belongs to the stage.
+void func_80124060(u8 *work) {
+    /* The original reads the area number through its address, as an array element. */
+    extern s8 D_800C1B60[];
+
+    work[0] = 1;
+    M2C_FIELD(work, s8 *, 0x1D) = -1;
+    M2C_FIELD(work, s8 *, 0x1C) = -1;
+    M2C_FIELD(work, s32 *, 0x14) = D_801331B4[D_800C1B60[0]][D_800C1B61];
+    M2C_FIELD(work, s32 *, 0x18) = 0;
+    D_8013975C = -1;
+    D_8013975D = 0xFF;
+    switch (D_800C1B60[0]) {
+    case 0:
+        Sce_flag_off(0x630);
+        break;
+    case 9:
+        Sce_flag_off(0x610);
+        break;
+    case 14:
+        Sce_flag_off(0x610);
+        break;
+    case 19:
+        Sce_flag_off(0x620);
+        break;
+    case 20:
+        Sce_flag_off(0x609);
+        break;
+    case 26:
+        Sce_flag_off(0x605);
+        break;
+    case 29:
+        Sce_flag_off(0x604);
+        break;
+    }
+    work[8] = 1;
+    func_80124158(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124158);
 INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124618);
 /* Runs the actor's routine and then updates its child work area. */
@@ -9152,8 +9255,66 @@ void func_80124BA8(u8 *work) {
     D_8013323C[work[0x3]](work);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124BE4);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124CBC);
+// Advances a four-step sequence: wait for the second object, raise a value to 0x500, wait again, lower it to 0.
+void func_80124BE4(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x3C) {
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 4) += 10;
+        if (M2C_FIELD(level, s16 *, 4) == 0x500) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 0xD && M2C_FIELD(other, s32 *, 0x10) == 0x14) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 4) -= 10;
+        if (M2C_FIELD(level, s16 *, 4) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+// Advances a four-step sequence: wait for the second object, lower a value to -0x500, wait again, raise it to 0.
+void func_80124CBC(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x3C) {
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 4) -= 10;
+        if (M2C_FIELD(level, s16 *, 4) == -0x500) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 0xD && M2C_FIELD(other, s32 *, 0x10) == 0x14) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 4) += 10;
+        if (M2C_FIELD(level, s16 *, 4) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
 void func_801254E8();
 /* Wait for the parent's pose to reach its mark, then open the sprite. */
 void func_80124D94(u8 *work, u8 *parent, u16 *sprite) {
@@ -9178,12 +9339,192 @@ void func_80124D94(u8 *work, u8 *parent, u16 *sprite) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124E50);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80124F4C);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80125048);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80125144);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_80125240);
-INCLUDE_ASM("config/overlay/splat.us.ST1A/../../../asm/ST1A/ovl0__progbin_r3_st1a.bin/nonmatchings/Code801006F8", func_8012533C);
+// Advances a four-step sequence: wait for the second object, turn a value down to 0x800, wait again, turn it down to 0.
+void func_80124E50(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0xE) {
+            func_801255CC(work);
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 2) -= 0x400;
+        if (M2C_FIELD(level, s16 *, 2) == 0x800) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x1E) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 2) -= 0x80;
+        if (M2C_FIELD(level, s16 *, 2) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+// Advances a four-step sequence: wait for the second object, turn a value down to 0x800, wait again, turn it down to 0.
+void func_80124F4C(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0xa) {
+            func_801255CC(work);
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 2) -= 0x400;
+        if (M2C_FIELD(level, s16 *, 2) == 0x800) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x1E) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 2) -= 0x80;
+        if (M2C_FIELD(level, s16 *, 2) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+// Advances a four-step sequence: wait for the second object, turn a value down to 0x800, wait again, turn it down to 0.
+void func_80125048(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 5 && M2C_FIELD(other, s32 *, 0x10) == 8) {
+            func_801255CC(work);
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 2) -= 0x400;
+        if (M2C_FIELD(level, s16 *, 2) == 0x800) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x1E) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 2) -= 0x80;
+        if (M2C_FIELD(level, s16 *, 2) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+// Advances a four-step sequence: wait for the second object, turn a value down to 0x800, wait again, turn it down to 0.
+void func_80125144(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0xc) {
+            func_801255CC(work);
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 2) -= 0x400;
+        if (M2C_FIELD(level, s16 *, 2) == 0x800) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x1E) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 2) -= 0x80;
+        if (M2C_FIELD(level, s16 *, 2) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+// Advances a four-step sequence: wait for the second object, turn a value down to 0x800, wait again, turn it down to 0.
+void func_80125240(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x8) {
+            func_801255CC(work);
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 2) -= 0x400;
+        if (M2C_FIELD(level, s16 *, 2) == 0x800) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x1E) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 2) -= 0x80;
+        if (M2C_FIELD(level, s16 *, 2) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
+// Advances a four-step sequence: wait for the second object, turn a value down to 0x800, wait again, turn it down to 0.
+void func_8012533C(u8 *work, u8 *other, u8 *level) {
+    switch (work[9]) {
+    case 0:
+        if (other[9] == 4 && M2C_FIELD(other, s32 *, 0x10) == 8) {
+            func_801255CC(work);
+            work[9]++;
+        }
+        break;
+    case 1:
+        M2C_FIELD(level, s16 *, 2) -= 0x400;
+        if (M2C_FIELD(level, s16 *, 2) == 0x800) {
+            work[9]++;
+        }
+        break;
+    case 2:
+        if (other[9] == 6 && M2C_FIELD(other, s32 *, 0x10) == 0x1E) {
+            work[9]++;
+        }
+        break;
+    case 3:
+        M2C_FIELD(level, s16 *, 2) -= 0x80;
+        if (M2C_FIELD(level, s16 *, 2) == 0) {
+            work[9]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
 /* Build the sprite's matrix from its current scale and angles. */
 void func_80125438(u8 *work, u8 *state) {
     StageBeamVec scale;

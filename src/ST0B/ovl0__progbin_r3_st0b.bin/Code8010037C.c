@@ -228,7 +228,37 @@ RODATA_FILE(01);
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80101270);
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80101480);
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_80101524);
-INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_801016A4);
+extern s16 D_8011A2C0[];
+extern s32 D_800BC7D4;
+
+// Follows the animation frame counter: frame 0x1E ends three parts and starts a shake, later frames flash the screen.
+void func_801016A4(u8 *work) {
+    switch (M2C_FIELD(work, s32 *, 0x10)) {
+    case 0x1E:
+        M2C_FIELD(work, u8 **, 0x24)[0xD] = 0;
+        M2C_FIELD(work, u8 **, 0x28)[0xD] = 0;
+        M2C_FIELD(work, u8 **, 0x3C)[0xD] = 0;
+        work[6]++;
+        break;
+    case 0x23:
+    case 0x3A:
+    case 0x3E:
+        work[7]++;
+        break;
+    case 0x37:
+    case 0x3B:
+    case 0x3F:
+        work[7] = 0;
+        break;
+    }
+    if (work[6] != 0) {
+        D_800BC7D4 = D_8011A2C0[*(u16 *)0x1F800002 & 3] << 16;
+    }
+    if (work[7] != 0) {
+        func_80101E90(0x80, 0x80, 0x80, 2);
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST0B/../../../asm/ST0B/ovl0__progbin_r3_st0b.bin/nonmatchings/Code8010037C", func_8010179C);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

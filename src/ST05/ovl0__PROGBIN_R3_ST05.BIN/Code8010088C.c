@@ -449,7 +449,52 @@ INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST0
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80104FFC);
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80105220);
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_801052D8);
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010573C);
+extern u8 *D_80138038[];
+s32 Sce_flag_off(s32);
+s32 Sce_flag_test(s32);
+
+// Each time scenario flag 0x606 is raised, clear it and send the other object to its next step.
+void func_8010573C(u8 *work) {
+    u8 *other = D_80138038[0];
+
+    switch (M2C_FIELD(work, s8 *, 2)) {
+    case 0:
+        if (Sce_flag_test(0x606)) {
+            Sce_flag_off(0x606);
+            other[9] = 1;
+            M2C_FIELD(other, s16 *, 0xA) = 0;
+            work[2]++;
+        }
+        break;
+    case 1:
+        if (Sce_flag_test(0x606)) {
+            Sce_flag_off(0x606);
+            other[9] = 0;
+            M2C_FIELD(other, s16 *, 0xA) = 0;
+            work[2]++;
+        }
+        break;
+    case 2:
+        if (Sce_flag_test(0x606)) {
+            Sce_flag_off(0x606);
+            other[9] = 2;
+            M2C_FIELD(other, s16 *, 0xA) = 0;
+            work[2]++;
+        }
+        break;
+    case 3:
+        if (Sce_flag_test(0x606)) {
+            Sce_flag_off(0x606);
+            other[9] = 3;
+            M2C_FIELD(other, s16 *, 0xA) = 0;
+            work[2]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_8010582C);
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80105944);
 INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80105AA8);
@@ -1529,7 +1574,48 @@ void func_80109E70(u8 *arg0) {
     *arg0 &= 0xFD;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80109E84);
+// Sinks for eight frames, waits, then rises for eight frames and stops being drawn as solid.
+void func_80109E84(UpdateActor *actor) {
+    UpdateState *state = &actor->state;
+
+    switch (actor->padA[0]) {
+    case 1:
+        actor->padA[0] = 2;
+        actor->action = 0x11;
+        actor->flags |= 2;
+        M2C_FIELD(state, s16 *, 4) = 8;
+        M2C_FIELD(state, s16 *, 8) = 0;
+        M2C_FIELD(actor, s8 *, 0x10B) = -1;
+        M2C_FIELD(actor, s8 *, 0x10F) = -1;
+        /* fall through */
+    case 2:
+        M2C_FIELD(state, s16 *, 4)--;
+        if (M2C_FIELD(state, s16 *, 4) < 0) {
+            actor->padA[0] = 3;
+            actor->action = 10;
+        } else {
+            actor->pos.y -= 4;
+        }
+        break;
+    case 4:
+        actor->padA[0] = 5;
+        actor->action = 0x11;
+        M2C_FIELD(state, s16 *, 4) = 8;
+        /* fall through */
+    case 5:
+        M2C_FIELD(state, s16 *, 4)--;
+        if (M2C_FIELD(state, s16 *, 4) < 0) {
+            actor->padA[0] = 6;
+            actor->flags &= ~2;
+        } else {
+            actor->pos.y += 8;
+        }
+        break;
+    case 0:
+    case 3:
+        break;
+    }
+}
 
 /* Spawns a carried object, turns toward the target with it, then throws it. */
 void func_80109F84(UpdateActor *actor) {
@@ -5496,7 +5582,56 @@ void func_80128DE8(u8 *event) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST05/../../../asm/ST05/ovl0__PROGBIN_R3_ST05.BIN/nonmatchings/Code8010088C", func_80128FC8);
+extern s16 D_801376C0[];
+void func_8007BE08(s32, void *);
+
+// A part that swings round by sixteen steps, with a sound at the start and a voice at the end.
+void func_80128FC8(FallingPart *part) {
+
+    switch (part->xA) {
+    case 0:
+        if (M2C_FIELD(part, s8 *, 0xD) != 1) {
+            Sound_call2(0x13C, (u8 *)part + 0x38);
+        }
+        M2C_FIELD(part, u8 *, 0xF) = (part->count + 0x10) & 0x3F;
+        part->xA++;
+        /* fall through */
+    case 1:
+        part->xA++;
+        /* fall through */
+    case 2:
+        if (M2C_FIELD(part, s8 *, 0xF) != part->count) {
+            part->matrix[0] = 0x1000;
+            part->matrix[1] = 0;
+            part->matrix[2] = 0x1000;
+            part->matrix[3] = 0;
+            part->matrix[4] = 0x1000;
+            part->matrix[5] = 0;
+            part->matrix[6] = 0;
+            part->matrix[7] = 0;
+            func_8007BE08((s16)((u16 *)D_801376C0)[part->count & 7] >> 2, part->matrix);
+            RotMatrixY(part->count << 6, part->matrix);
+            part->count = (part->count + 1) & 0x3F;
+        } else if (part->xA == 2) {
+            part->xA++;
+        }
+        break;
+    case 3:
+        if (M2C_FIELD(part, s8 *, 0xD) == 1 && M2C_FIELD(part, s8 *, 0xE) != -1) {
+            func_80063BC8((u8 *)part + 0x38, 2, 0, M2C_FIELD(part, s8 *, 0xE));
+        }
+        part->xA++;
+        break;
+    case 4:
+        if (!(*(s32 *)Moji_flag & 0x08000000)) {
+            part->step = 0;
+            part->xA = 0;
+            M2C_FIELD(part, s32 *, 0x48) = 0;
+        }
+        break;
+    }
+}
+
 u8 *func_80031734(void);
 
 /* Splits off a copy above the actor and re-initialises the actor's own model. */

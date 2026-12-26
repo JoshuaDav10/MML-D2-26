@@ -1078,7 +1078,66 @@ void func_80108074(void *arg0) {
 
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_801080D4);
 INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_80108170);
-INCLUDE_ASM("config/overlay/splat.us.ST06/../../../asm/ST06/ovl0__progbin_r3_st06.bin/nonmatchings/Code801004B4", func_801081B0);
+s32 func_80042238(struct PL_WORK2 *);
+M2C_UNK func_80053AA4(M2C_UNK);
+M2C_UNK func_801080D4(void *);
+M2C_UNK func_80108170(void *);
+extern s8 D_800989FC;
+
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801081B0(void *arg0) {
+    u8 temp_v1;
+
+    temp_v1 = M2C_FIELD(arg0, u8 *, 4);
+    switch (temp_v1) {
+    case 0:
+        if (func_80042238(&Player_work) != 0) {
+            func_801080D4(arg0);
+            func_8001EC0C();
+            M2C_FIELD(arg0, u8 *, 4) = (u8) (M2C_FIELD(arg0, u8 *, 4) + 1);
+            return;
+        }
+    default:
+        return;
+    case 1:
+        if (*M2C_FIELD(arg0, u8 **, 0xA4) == 0xFF) {
+            M2C_FIELD(arg0, u8 *, 4) = (u8) (M2C_FIELD(arg0, u8 *, 4) + 1);
+        }
+        if (func_8001DE84() != 0) {
+            M2C_FIELD(arg0, u8 *, 4) = 0xAU;
+        }
+        /* fallthrough */
+    case 2:
+        func_80108170(arg0);
+        func_80108074(&Player_work);
+        func_8001EC0C();
+        func_8001F070();
+        if (M2C_FIELD(arg0, u8 *, 4) == 2) {
+            M2C_FIELD(arg0, u8 *, 4) = 0xBU;
+            return;
+        }
+        break;
+    case 10:
+        func_80053AA4(0);
+        func_8001D494(0, 1, 0);
+        func_8003697C();
+        M2C_FIELD(arg0, u8 *, 4) = (u8) (M2C_FIELD(arg0, u8 *, 4) + 1);
+        func_80031824(M2C_FIELD(arg0, void **, 0x24));
+        func_80031824(M2C_FIELD(arg0, void **, 0x28));
+        return;
+    case 11:
+        func_80031824(M2C_FIELD(arg0, void **, 0x2C));
+        func_80031824(M2C_FIELD(arg0, void **, 0x30));
+        func_80042314(&Player_work);
+        D_800A395C = 1;
+        func_80039820();
+        M2C_FIELD(arg0, s8 *, 0) = 0;
+        D_800989FC = 0;
+        break;
+    }
+}
+/* Warning: struct PL_WORK2 is not defined (only forward-declared) */
+
 extern s32 (*D_80124958[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */

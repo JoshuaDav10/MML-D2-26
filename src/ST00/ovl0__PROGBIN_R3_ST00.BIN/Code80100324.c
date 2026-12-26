@@ -1103,7 +1103,41 @@ void func_801071C0(void *arg0) {
     func_80107488();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107230);
+// Three rounds of: wait for the check to pass, then count four frames down. Then back to routine 1.
+void func_80107230(u8 *work) {
+    u16 *state = (u16 *)(work + 0x308);
+
+    switch (work[9]) {
+    case 0:
+        if (*state & 1) {
+            work[9]++;
+        }
+        break;
+    case 1:
+    case 3:
+    case 5:
+        if (func_801075D0(work) & 0xFF) {
+            work[0xA] = 4;
+            work[9]++;
+        }
+        break;
+    case 2:
+    case 4:
+    case 6:
+        work[0xA]--;
+        if (work[0xA] == 0) {
+            work[9]++;
+        }
+        break;
+    case 7:
+        work[8] = 1;
+        work[9] = 0;
+        work[0xA] = 0x1E;
+        break;
+    }
+    func_80107488(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8010730C);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80107384);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_801073A4);
@@ -2500,7 +2534,51 @@ void func_801116DC(u8 *work) {
 }
 
 RODATA_FILE(06);
-INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80111718);
+extern s8 D_800C1B61;
+extern s32 *D_8011C898[];
+extern s8 D_801224EC;
+extern u8 D_801224ED;
+s32 Sce_flag_off(s32);
+
+// Set-up: take this area's table entry, then clear the scenario flag that belongs to the stage.
+void func_80111718(u8 *work) {
+    /* The original reads the area number through its address, as an array element. */
+    extern s8 D_800C1B60[];
+
+    work[0] = 1;
+    M2C_FIELD(work, s8 *, 0x1D) = -1;
+    M2C_FIELD(work, s8 *, 0x1C) = -1;
+    M2C_FIELD(work, s32 *, 0x14) = D_8011C898[D_800C1B60[0]][D_800C1B61];
+    M2C_FIELD(work, s32 *, 0x18) = 0;
+    D_801224EC = -1;
+    D_801224ED = 0xFF;
+    switch (D_800C1B60[0]) {
+    case 0:
+        Sce_flag_off(0x630);
+        break;
+    case 9:
+        Sce_flag_off(0x610);
+        break;
+    case 14:
+        Sce_flag_off(0x610);
+        break;
+    case 19:
+        Sce_flag_off(0x620);
+        break;
+    case 20:
+        Sce_flag_off(0x609);
+        break;
+    case 26:
+        Sce_flag_off(0x605);
+        break;
+    case 29:
+        Sce_flag_off(0x604);
+        break;
+    }
+    work[8] = 1;
+    func_80111810(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80111810);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_80111CD0);
 INCLUDE_ASM("config/overlay/splat.us.ST00/../../../asm/ST00/ovl0__PROGBIN_R3_ST00.BIN/nonmatchings/Code80100324", func_8011216C);

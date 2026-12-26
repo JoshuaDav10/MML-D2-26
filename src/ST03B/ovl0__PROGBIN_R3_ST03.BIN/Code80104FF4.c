@@ -583,7 +583,48 @@ void func_801071E0(u8 *arg0) {
     *arg0 &= 0xFD;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code80104FF4", func_801071F4);
+// Sinks for eight frames, waits, then rises for eight frames and stops being drawn as solid.
+void func_801071F4(UpdateActor *actor) {
+    UpdateState *state = &actor->state;
+
+    switch (actor->padA[0]) {
+    case 1:
+        actor->padA[0] = 2;
+        actor->action = 0x11;
+        actor->flags |= 2;
+        M2C_FIELD(state, s16 *, 4) = 8;
+        M2C_FIELD(state, s16 *, 8) = 0;
+        M2C_FIELD(actor, s8 *, 0x10B) = -1;
+        M2C_FIELD(actor, s8 *, 0x10F) = -1;
+        /* fall through */
+    case 2:
+        M2C_FIELD(state, s16 *, 4)--;
+        if (M2C_FIELD(state, s16 *, 4) < 0) {
+            actor->padA[0] = 3;
+            actor->action = 10;
+        } else {
+            actor->pos.y -= 4;
+        }
+        break;
+    case 4:
+        actor->padA[0] = 5;
+        actor->action = 0x11;
+        M2C_FIELD(state, s16 *, 4) = 8;
+        /* fall through */
+    case 5:
+        M2C_FIELD(state, s16 *, 4)--;
+        if (M2C_FIELD(state, s16 *, 4) < 0) {
+            actor->padA[0] = 6;
+            actor->flags &= ~2;
+        } else {
+            actor->pos.y += 8;
+        }
+        break;
+    case 0:
+    case 3:
+        break;
+    }
+}
 
 /* Spawns a carried object, turns toward the target with it, then throws it. */
 void func_801072F4(UpdateActor *actor) {

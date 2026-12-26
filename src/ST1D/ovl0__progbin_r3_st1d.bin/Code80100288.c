@@ -3024,7 +3024,53 @@ void func_80110870(u8 *work) {
 }
 
 RODATA_FILE(05);
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801108AC);
+extern s32 *D_80114F30[];
+extern s8 D_8011A6D8;
+extern u8 D_8011A6D9;
+s32 Sce_flag_off(s32);
+
+/* This file declares the area number as a 16-bit value. Here it is read as a signed byte
+   through its address, which is how the original holds that address in a register. */
+typedef struct {
+    s8 number;
+} AreaByte78B4;
+
+// Set-up: take this area's table entry, then clear the scenario flag that belongs to the stage.
+void func_801108AC(u8 *work) {
+    work[0] = 1;
+    M2C_FIELD(work, s8 *, 0x1D) = -1;
+    M2C_FIELD(work, s8 *, 0x1C) = -1;
+    M2C_FIELD(work, s32 *, 0x14) = D_80114F30[((AreaByte78B4 *)&D_800C1B60)->number][D_800C1B61];
+    M2C_FIELD(work, s32 *, 0x18) = 0;
+    D_8011A6D8 = -1;
+    D_8011A6D9 = 0xFF;
+    switch (((AreaByte78B4 *)&D_800C1B60)->number) {
+    case 0:
+        Sce_flag_off(0x630);
+        break;
+    case 9:
+        Sce_flag_off(0x610);
+        break;
+    case 14:
+        Sce_flag_off(0x610);
+        break;
+    case 19:
+        Sce_flag_off(0x620);
+        break;
+    case 20:
+        Sce_flag_off(0x609);
+        break;
+    case 26:
+        Sce_flag_off(0x605);
+        break;
+    case 29:
+        Sce_flag_off(0x604);
+        break;
+    }
+    work[8] = 1;
+    func_801109A4(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801109A4);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80110E64);
 M2C_UNK func_80031A4C();
@@ -3078,7 +3124,38 @@ void func_8011174C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80111830);
+extern s32 D_80115294;
+
+// Set-up. The first variant shows or hides itself by the scenario flag of the current area.
+void func_80111830(u8 *work) {
+    s32 flag = 0;
+
+    work[8] = 7;
+    M2C_FIELD(work, s32 **, 0x10) = &D_80115294;
+    work[0] |= 2;
+    if (work[3] == 0) {
+        switch (D_800C1B61) {
+        case 0:
+        case 3:
+            flag = 0x66;
+            break;
+        case 1:
+        case 4:
+            flag = 0x67;
+            break;
+        case 2:
+        case 5:
+            flag = 0x68;
+            break;
+        }
+        if (Sce_flag_test(flag)) {
+            work[0xE] = 0;
+        } else {
+            work[0xE] = 10;
+        }
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_801118E0);
 #include "stage_st1d_slot.h"
 
@@ -3479,7 +3556,41 @@ void func_801138E8(void *arg0) {
     func_80113BB0();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80113958);
+// Three rounds of: wait for the check to pass, then count four frames down. Then back to routine 1.
+void func_80113958(u8 *work) {
+    u16 *state = (u16 *)(work + 0x308);
+
+    switch (work[9]) {
+    case 0:
+        if (*state & 1) {
+            work[9]++;
+        }
+        break;
+    case 1:
+    case 3:
+    case 5:
+        if (func_80113CF8(work) & 0xFF) {
+            work[0xA] = 4;
+            work[9]++;
+        }
+        break;
+    case 2:
+    case 4:
+    case 6:
+        work[0xA]--;
+        if (work[0xA] == 0) {
+            work[9]++;
+        }
+        break;
+    case 7:
+        work[8] = 1;
+        work[9] = 0;
+        work[0xA] = 0x1E;
+        break;
+    }
+    func_80113BB0(work);
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80113A34);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80113AAC);
 INCLUDE_ASM("config/overlay/splat.us.ST1D/../../../asm/ST1D/ovl0__progbin_r3_st1d.bin/nonmatchings/Code80100288", func_80113ACC);

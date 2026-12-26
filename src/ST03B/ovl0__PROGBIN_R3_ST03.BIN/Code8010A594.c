@@ -15,7 +15,69 @@ void func_8010A594(u8 *work) {
 }
 
 RODATA_WORDS(D_80100244, "0x00000000, 0x00000000");
-INCLUDE_ASM("config/overlay/splat.us.ST03B/../../../asm/ST03B/ovl0__PROGBIN_R3_ST03.BIN/nonmatchings/Code8010A594", func_8010A5D0);
+void func_8002F9C4(s32, s32);
+void func_8002FFC4(void *, ActorFixed *, s32, s32, s32, s32);
+void func_8010A788(UpdateActor *actor);
+extern ActorFixed D_8011CA98;
+extern s32 D_80117084;
+extern s32 D_80117090;
+
+// Set-up: place the actor, then choose its first step and animation from its variant byte.
+void func_8010A5D0(UpdateActor *actor) {
+    actor->flags |= 2;
+    func_8002F9C4((s32)actor, 0);
+    M2C_FIELD(actor, s32 *, 0x158) = 0x01D701D7;
+    M2C_FIELD(actor, s32 *, 0x15C) = 0x1D7;
+    actor->x15E = 0x4210;
+    actor->state.flags = 0;
+    M2C_FIELD(actor, s32 *, 0x34C) = 0;
+    D_8011CA98 = actor->fixed;
+    M2C_FIELD(actor, ActorVector *, 0x354) = actor->pos;
+    func_8002FFC4((u8 *)actor + 0x354, &D_8011CA98, actor->rot.y, 0x100, 0, 0);
+    M2C_FIELD(actor, s16 *, 0x6E) = 0x80;
+    M2C_FIELD(actor, s16 *, 0xB0) = 0x80;
+    M2C_FIELD(actor, s16 *, 0xB2) = 0x80;
+    M2C_FIELD(actor, s32 **, 0x78) = &D_80117084;
+    actor->rot.x = 0;
+    actor->rot.z = 0;
+    M2C_FIELD(actor, s32 *, 0x44) = 0;
+    M2C_FIELD(actor, s32 *, 0x48) = 0;
+    M2C_FIELD(actor, s32 **, 0x10) = &D_80117090;
+    switch (actor->pad3[0]) {
+    case 0:
+        actor->routine = 1;
+        actor->step = 0;
+        M2C_FIELD(actor, s16 *, 0xA) = 0;
+        func_800322A8(actor, 0, 0);
+        break;
+    case 1:
+        actor->routine = 1;
+        actor->step = 2;
+        M2C_FIELD(actor, s16 *, 0xA) = 0;
+        func_800322A8(actor, 0, 0);
+        break;
+    case 2:
+        actor->routine = 1;
+        actor->step = 3;
+        M2C_FIELD(actor, s16 *, 0xA) = 0;
+        func_800322A8(actor, 0x10, 0x1D);
+        break;
+    case 3:
+        actor->routine = 1;
+        actor->step = 4;
+        M2C_FIELD(actor, s16 *, 0xA) = 0;
+        func_800322A8(actor, 0, 0);
+        break;
+    case 4:
+        actor->routine = 1;
+        actor->step = 5;
+        M2C_FIELD(actor, s16 *, 0xA) = 0;
+        func_800322A8(actor, 0, 0);
+        break;
+    }
+    func_8010A788(actor);
+}
+
 extern void (*D_8011706C[])(UpdateActor *);
 
 // Per-frame update: save the previous pose, run the current step, then animate and draw.

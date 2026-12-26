@@ -65,7 +65,39 @@ void func_8010070C(void) {
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100760);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100768);
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100770);
-INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100778);
+s32 Sce_flag_test(s32);
+void func_8001DDE4(s32);
+
+// Steps through four messages. The last three wait for their scenario flag.
+void func_80100778(u8 *work) {
+    switch (work[4]) {
+    case 0:
+        func_8001DDE4(0x34);
+        work[4]++;
+        break;
+    case 1:
+        if (Sce_flag_test(0x605)) {
+            func_8001DDE4(0x35);
+            work[4]++;
+        }
+        break;
+    case 2:
+        if (Sce_flag_test(0x606)) {
+            func_8001DDE4(0x36);
+            work[4]++;
+        }
+        break;
+    case 3:
+        if (Sce_flag_test(0x607)) {
+            func_8001DDE4(0x37);
+            work[4]++;
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+
 INCLUDE_ASM("config/overlay/splat.us.ST17/../../../asm/ST17/ovl0__progbin_r3_st17.bin/nonmatchings/Code8010052C", func_80100828);
 
 void func_8010093C(u8 *work) {
