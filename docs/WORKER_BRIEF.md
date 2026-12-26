@@ -73,6 +73,15 @@ Leave stage layout work to the lead. Never move or delete a `RODATA_FILE` or
      signature you want. The tool then rewrites the old declaration.
    - `too few arguments` from a caller that passes nothing: define yours
      old-style, `M2C_UNK f(work) u8 *work; { ... }`.
+   - The tool rewrites an old declaration only when it starts in column 0.
+     When the clash is with a declaration inside another function's body, or
+     the message is "argument `x' doesn't match prototype", you cannot fix
+     it from a draft. Defer the function with the exact draft and one line
+     naming the declaration and what it must become. The lead changes it
+     after the merge.
+   - If `conflicting types` stays although your body should be right, the
+     tool may be hiding the differences (docs/PLAYBOOK.md, "Known limits").
+     Say so in your report.
 
    A recorded draft cannot be replaced. Put the comment and the names in
    before the draft that might be exact, not after.

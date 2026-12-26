@@ -113,6 +113,19 @@ enforces the ones marked **tool**. The rest are the lead's to do.
    the target file's declarations (806 of 861 placed over two runs). The
    verified figure counts distinct functions and does not show these: read
    "new stage occurrences" in the verify output.
+17. **Sort the leftovers by kind before anyone tries to match them.** A wrong
+   cut point, a routine that was assembly in the original, and code the
+   list does not have are list questions, not matching problems. Each has a
+   recorded answer once the owner approves it
+   (`tools/verify/baseline/AMENDMENTS.md`, and
+   `tools/verify/propose_amendment.py` to write the rows).
+18. **When forms stop helping, read the pass dumps against the compiler's
+   source.** `./mml lab --passes DIR FILE` writes them. The scheduler's log
+   (`lab.i.sched`, `lab.i.sched2`) says which instruction was picked at each
+   step and why, and `lab.i.lreg` gives the numbers behind the register
+   order. notes/LESSONS.md has the three rules found this way.
+19. **For a run of constant stores in the wrong order, try the statements in
+   field order first** (x, y, z), before variables or dummy blocks.
 
 ## One round, step by step
 
@@ -755,6 +768,51 @@ What the round says:
   forbid. notes/LESSONS.md, "What is left", has each one. All three kinds
   are questions about the fixed function list, and the owner decides them.
 
+### Close-out of the list, 2026-12-26
+
+From `cbff0b5` to `55f0b39`. The owner approved three changes to the fixed
+list, and the functions they opened up were matched in batch `split11`.
+
+| Step | Who | Result |
+| --- | --- | --- |
+| Four wrong cut points corrected (`117f333`) | lead | 3 functions matched at once from prepared C |
+| Seventeen functions that were assembly in the original counted apart (`a40b9e8`) | lead | main program complete |
+| Five blocks of stage code that were filed as data listed (`06ff06b`) | lead | 41 new rows, 25 distinct functions to write |
+| Copies of matched functions placed in the new rows | `tools/verify/twinfill.py` | 5 placed, 3 failed on types |
+| 16 short stage 18 functions | 2 cheap workers (Sonnet) | 15 exact, 1 parked on a declaration |
+| 10 short stage 1B and 0C functions | 1 cheap worker (Sonnet), 177,000 tokens | 9 exact, 1 parked |
+| 2 long switch functions (624 and 1,940 bytes) | 1 strong worker (Opus), 209,000 tokens | both drafts exact once the tables were laid out |
+| The parked ones, the tables and ST14 func_8010D984 | lead | all exact |
+
+**Verified at `55f0b39`: every listed function is C** (8,190 of 8,190,
+2,225,448 bytes), and all 10,145 stage locations. The 17 counted apart stay
+assembly (1,612 bytes). `./mml test --linked` passes and `./mml queue` is
+empty.
+
+What the round says:
+
+- **Ask what kind of thing each leftover is before trying to match it.** The
+  24 leftovers of the round before were three kinds of list question, not
+  matching problems: wrong cut points, routines that were never C, and code
+  the list did not have. Each got its own recorded answer
+  (`tools/verify/baseline/AMENDMENTS.md`).
+- **Listing more code lowers the percentage first.** It fell from 99.99% to
+  99.68% when the five blocks were listed and came back as they were
+  matched. Say so before the owner sees the lower figure.
+- **The last three puzzles fell to reading the compiler, not to more forms.**
+  ST14 func_8010D984 had 22 forms tried before. Reading `adjust_priority`
+  and `allocno_compare` named the cause, and fourteen more forms confirmed
+  it and settled the registers. notes/LESSONS.md, "Three compiler rules,
+  read from the scheduler's source".
+- **A worker's "one instruction pair sits too low" is a statement-order
+  question first.** ST0C func_80100A40 needed x, y, z in field order.
+- **Where `./mml switches --own` declines** ("has file marks, and tables
+  outside its piece. Lay it out by hand."), the hand layout was one line a
+  stage: start the C file's `.rodata` piece at the first table of its first
+  function, and leave anything before that as `rodata`. Check that the next
+  table is still a multiple of 8 bytes from the new start. Then
+  `./mml verify --staged`; `./mml try` refuses once a yaml has changed.
+
 ## Known limits
 
 - Machine-translated functions are byte-exact but unread. They carry the line
@@ -767,19 +825,20 @@ What the round says:
 - A copy is made by swapping symbol names and changed numbers. When a look-alike
   uses a named struct field at a different offset, the copy fails and `submit`
   lists it. Write a second draft for one of the listed ones and it is copied on.
-- The function list the percentage is measured against is fixed
-  (`tools/verify/baseline/july.csv.gz`, 11,675 rows). A wrong boundary in it
-  cannot be corrected by a round: `./mml verify` refuses a changed address
-  set. Seven stage rows are wrong in this way, and five blocks of stage code
-  are filed as data and not in the list at all (notes/LESSONS.md, "Function
-  boundaries" and "What is left").
-- The verified stage figure counts distinct functions. Since `cbff0b5` every
-  stage location that holds the bytes of a matched function is C as well
-  (10,098 of 10,107 locations; the other 9 are the rows with a wrong
-  boundary). Keep it so: run `tools/verify/twinfill.py` after each merge. The
-  last 55 locations, 13 small functions that clashed with a shared type in
-  the target file, took one cheap worker about 107,000 tokens with drafts
-  that reach fields by offset.
+- The function list the percentage is measured against is the July list
+  (`tools/verify/baseline/july.csv.gz`, never edited) with recorded
+  corrections on top (`amendments.csv`, `by_hand.csv`, and `AMENDMENTS.md`
+  for the reason, evidence and approval of each). `./mml verify` still
+  refuses any other change to the address set. A correction needs the
+  owner's approval.
+- Seventeen functions in the main program were assembly in the original and
+  stay assembly (`by_hand.csv`). func_8002E3D0 would likely compile with
+  file-scope register variables, which the rule against pinning forbids.
+- Coverage excludes the SDK, boot, weapons and support code. The list has
+  only what `./mml status` names.
+- The verified stage figure counts distinct functions. Every stage location
+  is C as well since `55f0b39`. Keep it so if code is ever listed again: run
+  `tools/verify/twinfill.py` after each merge.
 - `./mml submit --all` did not copy an exact draft on to the other stage
   locations with the same bytes in batch `split10`, and its output named
   neither copies nor misses. The worker submitted the draft at each location.
@@ -788,6 +847,20 @@ What the round says:
   (`tools/verify/toolchain.py`). Other calls without a declaration may still
   cut a pointer: a segfault of the compiler is to be reported, not written
   around.
+- `./mml submit` hides the comparison in one case. When the first compile
+  fails on "conflicting types" and the retry with the declaration changed
+  compiles and differs, it prints the first error, not the differences.
+  Until fixed: build a whole file with the declaration changed and use
+  `./mml try FUNC --archive X --file FILE --all`.
+- `./mml submit` does not retry on "argument `x' doesn't match prototype"
+  (an old-style definition under a full prototype), and it rewrites an old
+  declaration only when it starts in column 0. A declaration inside another
+  function's body is missed. The lead changes the declaration after the
+  merge and places the draft by hand.
+- `./mml submit --dry` shows no instruction comparison when the link fails
+  for a jump table that is still in a data file. Lay the table out first.
+- None of these three has a test, and no unmatched function is left to try
+  a fix on. Fix them when code is next listed.
 
 ## Two workers on one verified checkout
 

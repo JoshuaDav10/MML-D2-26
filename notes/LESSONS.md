@@ -3901,3 +3901,111 @@ things to look at again in a readability pass.
   geometry macros; D_80098AC4 is declared two ways (func_80052674,
   func_80051F08) because `tools/gprel.py` turns `D_80098AC0+4` into a gp
   form (h5, r5).
+
+## 2026-12-26 — CLOSE-OUT: THE LIST CORRECTED, CODE THAT WAS FILED AS DATA, AND THREE COMPILER RULES THAT ENDED THE LAST PUZZLES
+
+From `06ff06b` to `55f0b39`, batch `split11` and lead work. Every function on
+the corrected list is C at `55f0b39`. Seventeen functions that were assembly
+in the original are counted apart (`tools/verify/baseline/by_hand.csv`).
+`./mml status` gives the figures.
+
+### The fixed list can be corrected, with a record
+
+- **The July list stays as it is. Corrections sit on top of it**, one row
+  each, in `tools/verify/baseline/amendments.csv`. The reason, the evidence
+  and the owner's approval for each are in
+  `tools/verify/baseline/AMENDMENTS.md`. A correction cannot drop a listed
+  address, overlap another row, remove verified C or count anything as C.
+  `tools/verify/test_compare.py` holds those rules.
+- **How to prepare one:** make the change in a private build, run
+  `./mml verify --staged` (it fails at the list check and still leaves
+  `audit.csv` in the newest `.mml/runs/` folder), then
+  `tools/verify/propose_amendment.py AUDIT.csv ID` prints the rows.
+- **A function that was assembly in the original is not a decompilation
+  target.** It goes in `by_hand.csv` with the evidence, keeps its bytes, and
+  is reported on its own line. It must not be built from C.
+
+### Code that was filed as data
+
+- **Five stage programs began with code that the layout called read-only
+  data** (ST18, ST1B, ST0C and its two copies). The sign: the "data" starts
+  with a jump table whose targets lie inside the block itself, and words such
+  as `27bdffe8` (`addiu sp,sp,-0x18`) follow it.
+- **Listing it:** change the block to `c` in the stage's yaml, add the
+  function symbols, put `INCLUDE_ASM` lines in the C file, and add the rows as
+  a correction. A private build with the blocks typed `asm` shows the new rows
+  before anything tracked changes.
+- **Placeholders went above the file's own type definitions**, so drafts for
+  them had to stand alone (their own typedefs, access by offset). The twin
+  fill failed there for the same reason ("parse error before `*'").
+
+### Three compiler rules, read from the scheduler's source
+
+Each was found by reading `sched.c` and `global.c` of GCC 2.7.2 next to the
+pass dumps (`./mml lab --passes DIR FILE`), not by trying forms.
+
+- **First scheduling pass: an instruction that starts the life of a register
+  set once is placed directly above its first user.** `adjust_priority` gives
+  it the block's top priority the moment it becomes ready. A register that is
+  set twice does not get this, and keeps its source position among its
+  equals. In `lab.i.sched` the line reads
+  `ready list at T-2: 8 (7f000001) 16 (7f000001)`: both raised, so the later
+  one in the source wins.
+  *ST14 func_8010D984:* the original copies the `u8` parameter after the
+  call's result is taken (`move v1,v0; beqz v1; move s2,s1`). That needs the
+  result variable to be set twice. Source: hand the pointer to a second
+  variable at the end of both arms of the inner `if`, and take it back after
+  the join. A copy and its return inside one run of code are removed as
+  doing nothing. Across a join they survive until allocation, where both
+  variables get the same register and the copies vanish.
+- **Which saved register a value gets: the order is `floor(log2(refs)) *
+  refs / length`**, highest first, where length is the number of
+  instructions the value lives across (`lab.i.lreg`: "Register 72 used 4
+  times across 30 insns"). References inside a loop count double. When two
+  values are a few percent apart and come out swapped (`s0` and `s1`
+  exchanged everywhere, nothing else wrong), put one statement that uses the
+  right one inside `do { } while (0);`. ST14 func_8010D984 needed this after
+  the three copies above lengthened `actor`'s life from 27 to 30.
+- **Second scheduling pass: among ready instructions of equal priority it
+  takes stores first, then loads, then the rest, and a load is never placed
+  directly above a store.** Bottom-up, so "takes first" means "ends up
+  lowest". A constant load or a pointer load whose users come late therefore
+  floats up past whole runs of `li; store; store`, and stops at the first
+  pair whose `li` came before it after the first pass.
+  *ST0C func_80100A40:* `lw a2,D_801129A0; li a1,-1` sat five lines too low.
+  The cure was the statement order: assign x, then y (the `-1`), then z, as a
+  person would write a position. Before trying anything else on a run of
+  constant stores, put the statements in field order.
+
+### Smaller rules from this round
+
+- **A `u8` parameter whose caller does not narrow the argument:** define the
+  function old-style (`f(actor, side) u8 *actor; u8 side; {`) and declare it
+  with empty brackets. A prototype with `u8` makes the caller add
+  `andi a1,a1,0xff`. An `s32` parameter with a local `u8 side = arg1;` swaps
+  the two parameter copies at the top.
+- **Three halfword fields copied to three word fields shifted left 16:** read
+  them into `s32 x, y, z` first, then store (s1, ST18 func_801004C8).
+- **A constant loaded before a multiply and held in an argument register
+  until a `jal` slot:** hold it in a variable and pass it as one more
+  argument (s1, ST18 func_80100318). The source then says something the
+  original likely did not: flagged for the readability pass.
+- **A constant shared by two stores is loaded too late or into the wrong
+  register:** move the first store that uses it to the top of its block. The
+  scheduler still emits the store where it was (o1).
+- **A `beqz` slot takes the `i - 1` from the loop's end:** write
+  `i = 3; do { } while (--i >= 0);` in place of `for` (o1).
+- **`D_800C356C++` matched where `D_800C356C += 1` did not** (s3, ST0C
+  func_801008FC). Try the other spelling before anything larger.
+
+### Source flagged for the readability pass
+
+Exact, and written in a way the original authors likely did not. Both say
+so in a comment in the source:
+ST14 func_8010D984 (second pointer variable, loop that runs once) and
+ST18 func_80100318 (three tests of `actor`, an empty `if`/`else`, one extra
+argument to `RotMatrixY`).
+
+ST18 func_8010081C got its C and its comment as a copy of func_801007C0. The
+comment says "first face animation script" and may mean the second. Nobody
+has checked.
