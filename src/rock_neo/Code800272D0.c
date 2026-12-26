@@ -1053,7 +1053,61 @@ void func_800289A0(Mesh_800289A0 *mesh) {
     }
 }
 
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code800272D0", func_80028DE0);
+/* Draws the shadows of the live actors in both pools and records how long each pool took. */
+void func_80028DE0(void)
+{
+    typedef struct { u8 b[0x5A4]; } A_80028DE0;
+    typedef struct { u8 b[0x3C0]; } B_80028DE0;
+    extern s32 D_80098824;
+    extern A_80028DE0 D_800C3580[];
+    extern B_80028DE0 D_8009F108[];
+    extern u8 Game_work[];
+    extern s32 D_800D9BE4;
+    extern s32 D_800D9BFC;
+    extern s32 D_800D9C00;
+    extern s32 VSync();
+    extern void func_8002831C();
+    extern void func_80028F90();
+    s32 i;
+    u8 *actor;
+
+    if (D_80098824 != 0) {
+        return;
+    }
+    D_800D9BE4 = VSync(1);
+    i = 4;
+    do {
+        i -= 1;
+        actor = D_800C3580[i].b;
+        if ((s8)Game_work[0x50] == 0x17) {
+            if (*(s8 *)actor & actor[6] & 2) {
+                func_8002831C(actor);
+            }
+        } else {
+            if (*(s8 *)actor & actor[6] & 2) {
+                func_80028F90(actor);
+            }
+        }
+    } while (i);
+    D_800D9BFC = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    *(s32 *)0x800D9BE4 = VSync(1);
+    i = 16;
+    do {
+        i -= 1;
+        actor = D_8009F108[i].b;
+        if ((s8)Game_work[0x50] == 0x17) {
+            if (*(s8 *)actor & actor[6] & 2) {
+                func_8002831C(actor);
+            }
+        } else {
+            if (*(s8 *)actor & actor[6] & 2) {
+                func_80028F90(actor);
+            }
+        }
+    } while (i);
+    D_800D9C00 = (VSync(1) - D_800D9BE4) & 0xFFFF;
+}
+
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
 #ifndef gte_SetRotMatrix
 #define gte_SetRotMatrix(m)                                                    \
