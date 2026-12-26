@@ -41,7 +41,7 @@ segments:
       - [0xA44, .rodata, Code8010A594]
       - [0xB38, .rodata, Code8010C37C]
       - [0xC88, .rodata, Code80113188]
-      - [0xCBC, asm]
+      - [0xCBC, c, Code801004BC]
       # Mirror of ST03: the code chunk is byte-identical to ST03's, so the same
       # C matches here. rom = vram - 0x800FF800.
       - [0x1864, c, Code80101064]

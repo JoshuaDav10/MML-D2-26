@@ -39,6 +39,6 @@ segments:
       - [0xEC8, .rodata, eve19]
       - [0xEF8, c, Code801006F8]
       - [0x2C0E4, c, eve19]
-      - [0x2CAEC, asm]
+      - [0x2CAEC, c, Code8012C2EC]
       - [0x2CB58, data]
   - [0x39FE4]

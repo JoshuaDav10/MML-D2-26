@@ -41,7 +41,7 @@ segments:
       - [0xA44, .rodata, Code8010A594]
       - [0xB38, .rodata, Code8010C37C]
       - [0xC88, .rodata, Code80113188]
-      - [0xCBC, asm]
+      - [0xCBC, c, Code801004BC]
       # 32-function run, all <=30 insns, NO rodata/jump tables in range.
       # rom = vram - 0x800FF800 (overlay constant; the main exe uses 0x8000F800).
       # first fn func_80101064 -> 0x1864; last fn func_801018F8 +0x20 -> 0x2118.
