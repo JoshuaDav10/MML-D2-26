@@ -38,26 +38,29 @@ void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 
+/* Sets up the area being entered: background layers from the area's table, the map grid record at
+ * 0x1F800040 (cells and block records), the objects of its placement list and its block looks.
+ * The last call, with 0, disarms the map display. */
 void Stage_area_enter(void) {
-    s8 *room = &Game_area_no;
-    s32 i;
-    void *tex;
+    s8 *area_no = &Game_area_no;
+    s32 area;
+    void *list;
     StageTexRect *rect;
 
-    Bg_init(D_80100D5C[*room]);
-    i = *room;
-    tex = D_80100D88[i];
-    STAGE_TEX_SLOT->w = Map_area_grids[i].w;
-    STAGE_TEX_SLOT->h = Map_area_grids[i].h;
-    STAGE_TEX_SLOT->x = Map_area_grids[i].x;
-    STAGE_TEX_SLOT->y = Map_area_grids[i].y;
+    Bg_init(D_80100D5C[*area_no]);
+    area = *area_no;
+    list = D_80100D88[area];
+    STAGE_TEX_SLOT->w = Map_area_grids[area].w;
+    STAGE_TEX_SLOT->h = Map_area_grids[area].h;
+    STAGE_TEX_SLOT->x = Map_area_grids[area].x;
+    STAGE_TEX_SLOT->y = Map_area_grids[area].y;
     STAGE_TEX_SLOT->right = STAGE_TEX_SLOT->w + STAGE_TEX_SLOT->x;
     STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
-    STAGE_TEX_SLOT->data = Map_area_grids[i].data;
+    STAGE_TEX_SLOT->data = Map_area_grids[area].data;
     STAGE_TEX_SLOT->buffer = 0x8015C000;
-    STAGE_TEX_SLOT->table = D_80100DA4[i];
-    Obj_list_create(tex, Area_change_pos_from_list);
-    Area_look_load(&D_80100E20[D_80100EF8[*room]], &D_80100DA8[*room]);
+    STAGE_TEX_SLOT->table = D_80100DA4[area];
+    Obj_list_create(list, Area_change_pos_from_list);
+    Area_look_load(&D_80100E20[D_80100EF8[*area_no]], &D_80100DA8[*area_no]);
     func_8005DC10(0);
 }
 
@@ -65,7 +68,7 @@ extern M2C_UNK Sce_area_work;
 extern s8 Game_area_no;
 extern s32 (*D_80100F08[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Runs the routine of the current area, picked by area number, on the area routine's work. */
 void Stage_event_check(void) {
     D_80100F08[Game_area_no](&Sce_area_work);
 }
@@ -75,17 +78,19 @@ M2C_UNK Sce_event_start(M2C_UNK);
 extern s16 Screen_fade_state;
 extern s8 D_80098A8C;
 
-// Sets up, then waits for the busy flag to clear before starting sound/event 0x47.
-void func_8010022C(void *actor) {
-    switch (*((u8 *)actor + 4)) {
+/* Area routine that starts scene 0x47: starts fade 8, waits for it to end, starts the scene and
+ * clears the flag that keeps the main loop from setting the display and draw environments.
+ * Step 2 does nothing more. */
+void func_8010022C(void *area_work) {
+    switch (*((u8 *)area_work + 4)) {
     case 0:
         Screen_fade_start(8);
-        (*((u8 *)actor + 4))++;
+        (*((u8 *)area_work + 4))++;
     case 1:
         if (Screen_fade_state == 0) {
             Sce_event_start(0x47);
             D_80098A8C = 0;
-            (*((u8 *)actor + 4))++;
+            (*((u8 *)area_work + 4))++;
         }
         break;
     case 2:
@@ -118,29 +123,32 @@ extern u16 D_800BBA9C[];
 extern u16 D_800BBAE8;
 extern u16 D_800BBB20;
 
-// Scrolls the scene down after a delay, driven by the actor's frame counter.
-void func_801002E4(u8 *a) {
+/* Routine that scene 0x47's cue runs each frame; the frame count is the cue's clock.
+ * At 0: puts background layer 0 at x 0x82 and stops drawing it, lowers the automatic x speed of
+ * layers 1 and 2 (by 0x10 and 0x38) and sets the actor of scene slot 0 to action 1.
+ * At 0x898: draws layer 0 again; after that moves it 1 pixel every 3 frames down to x -0xB. */
+void func_801002E4(u8 *scene) {
 
-    if (*(s32 *)(a + 0x10) == 0) {
+    if (*(s32 *)(scene + 0x10) == 0) {
         D_800BBA9C[0] = 0x82;
         Bg_layers[0] &= 0xFD;
         D_800BBB20 -= 0x38;
         D_800BBAE8 -= 0x10;
         {
-            u8 *obj = *(u8 **)(a + 0x24);
-            obj[9] = 1;
-            obj[0xA] = 0;
+            u8 *actor = *(u8 **)(scene + 0x24);
+            actor[9] = 1;
+            actor[0xA] = 0;
         }
-        *(s32 *)(a + 0xC) = 3;
+        *(s32 *)(scene + 0xC) = 3;
     }
-    if (*(s32 *)(a + 0x10) == 0x898) {
+    if (*(s32 *)(scene + 0x10) == 0x898) {
         Bg_layers[0] |= 2;
     }
-    if (a[6] == 0 && *(s32 *)(a + 0x10) >= 0x899) {
-        if (--*(s32 *)(a + 0xC) == 0) {
-            *(s32 *)(a + 0xC) = 3;
+    if (scene[6] == 0 && *(s32 *)(scene + 0x10) >= 0x899) {
+        if (--*(s32 *)(scene + 0xC) == 0) {
+            *(s32 *)(scene + 0xC) = 3;
             if ((s16)--D_800BBA9C[0] == -0xB) {
-                a[6]++;
+                scene[6]++;
             }
         }
     }
@@ -153,11 +161,12 @@ extern M2C_UNK D_80100F1C;
 extern M2C_UNK D_80100F30;
 extern M2C_UNK D_80100F7C;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80100400(void *arg0) {
+/* Starts what scene 0x47 shows: the scripted camera and its script, the cue list (its first cue
+ * carries the routine run each frame) and the scene's actor from a spawn entry. */
+void func_80100400(void *scene) {
     Sce_camera_start(0, 0, 0);
     Sce_camera_script = &D_80100F30;
-    M2C_FIELD(arg0, M2C_UNK **, 0xA4) = &D_80100F7C;
+    M2C_FIELD(scene, M2C_UNK **, 0xA4) = &D_80100F7C;
     Sce_actor_spawn(&D_80100F1C);
 }
 
@@ -189,8 +198,11 @@ s32 func_8010045C(ENTITY_WORK *work) {
     }
 }
 
-/* Runs the picture scene: loads it, shows it until its script or the player ends it, then restores play. */
-void Scene47_main(u8 *work) {
+/* Scene 0x47. Takes hold of the player, stops the music, plays a streamed XA clip, then starts the
+ * camera, cues and actor. It runs until the cue list reaches shot 0xFF or the scene is skipped,
+ * fades out, frees actors, big actors, shots and stage effects (not event works), stops the clip
+ * and ends in the title task, one title state further on. */
+void Scene47_main(u8 *scene) {
     extern u8 Player_work[];
     extern u8 D_800C1B92[];
     extern u8 Code800133D8_work[];
@@ -211,52 +223,52 @@ void Scene47_main(u8 *work) {
     M2C_UNK func_8010045C();
     M2C_UNK Obj_work_flag_change();
 
-    switch (work[4]) {
+    switch (scene[4]) {
     case 0:
         if (func_80042238(Player_work) != 0) {
             Sce_camera_start(0, 0, 0);
-            work[4]++;
+            scene[4]++;
         }
         break;
     case 1:
         Sound_seq_stop_all();
         Cd_xa_play(0x2000001E);
-        work[4]++;
+        scene[4]++;
         break;
     case 2:
         if (Cd_reading_check() != 0) {
-            *(s32 *)(work + 0xC) = 5;
-            work[4]++;
+            *(s32 *)(scene + 0xC) = 5;
+            scene[4]++;
         }
         break;
     case 3:
-        if (--*(s32 *)(work + 0xC) == 0) {
-            work[4]++;
+        if (--*(s32 *)(scene + 0xC) == 0) {
+            scene[4]++;
         }
         break;
     case 4:
         Screen_fade_start(2);
-        func_80100400(work);
-        work[4]++;
+        func_80100400(scene);
+        scene[4]++;
         /* fallthrough */
     case 5:
-        if (Screen_fade_state == 0 && (**(u8 **)(work + 0xA4) == 0xFF || Sce_skip_check() != 0)) {
+        if (Screen_fade_state == 0 && (**(u8 **)(scene + 0xA4) == 0xFF || Sce_skip_check() != 0)) {
             Screen_fade_start(0xA);
-            work[4] = 0xA;
+            scene[4] = 0xA;
         }
         /* fallthrough */
     case 10:
-        func_8010045C(work);
+        func_8010045C(scene);
         Sce_camera_move();
         Sce_cue_update();
-        if (work[4] == 0xA && Screen_fade_state == 0) {
+        if (scene[4] == 0xA && Screen_fade_state == 0) {
             Obj_work_flag_change(0x56, 0x80);
             Cd_xa_control(0, 1, 0);
             func_80042314(Player_work);
             Camera_mode = 1;
             Camera_reset();
             D_800C1B92[0] &= 0x7F;
-            work[0] = 0;
+            scene[0] = 0;
             D_80098AA9 = 0;
             Code800133D8_work[0]++;
             Task_chain(Title_task);
@@ -273,39 +285,41 @@ void func_801006A0(void) {
 
 M2C_UNK Actor_free();
 
-// Scripted scroll: moves y down, then x left, then ends the effect.
-void func_801006A8(ScrollerSt01 *obj) {
-    switch (obj->state) {
+/* Action 1 of this actor: moves its position in steps. x goes down 1 every 4 frames and y up 1
+ * every 5 until y reaches 0xDC; then x alone goes on until it is below -0x121; 30 frames later
+ * the actor is freed. */
+void func_801006A8(ScrollerSt01 *actor) {
+    switch (actor->state) {
     case 0:
-        obj->timerA = 4;
-        obj->timerB = 5;
-        obj->state++;
+        actor->timerA = 4;
+        actor->timerB = 5;
+        actor->state++;
         break;
     case 1:
-        if (--obj->timerA <= 0) {
-            obj->timerA = 4;
-            obj->x--;
+        if (--actor->timerA <= 0) {
+            actor->timerA = 4;
+            actor->x--;
         }
-        if (--obj->timerB <= 0) {
-            obj->y++;
-            obj->timerB = 5;
-            if (obj->y >= 0xDC) {
-                obj->state++;
+        if (--actor->timerB <= 0) {
+            actor->y++;
+            actor->timerB = 5;
+            if (actor->y >= 0xDC) {
+                actor->state++;
             }
         }
         break;
     case 2:
-        if (--obj->timerA <= 0) {
-            obj->x--;
-            obj->timerA = 4;
-            if (obj->x < -0x121) {
-                obj->timerA = 0x1E;
-                obj->state++;
+        if (--actor->timerA <= 0) {
+            actor->x--;
+            actor->timerA = 4;
+            if (actor->x < -0x121) {
+                actor->timerA = 0x1E;
+                actor->state++;
             }
         }
         break;
     case 3:
-        if (--obj->timerA <= 0) {
+        if (--actor->timerA <= 0) {
             Actor_free();
         }
         break;
@@ -316,69 +330,74 @@ M2C_UNK Obj_model_set(void *, M2C_UNK);
 M2C_UNK Obj_anim_set(void *, M2C_UNK, M2C_UNK);
 extern void (*D_80100F8C[])(void *);
 
-// Initialises the object once, then runs its current sub-state and draws it.
-void Actor0A_r71_main(u8 *obj) {
-    if (obj[8] == 0) {
-        Obj_model_set(obj, 0);
-        *(s32 *)(obj + 0x158) = 0x200020;
-        *(s32 *)(obj + 0x15C) = 0x20;
-        *(s16 *)(obj + 0x15E) = 0x4210;
-        *(s16 *)(obj + 0x56) = 0x400;
-        *(s32 *)(obj + 0x78) = 0;
-        *(s32 *)(obj + 0x10) = 0;
-        obj[0] |= 2;
-        obj[8]++;
+/* Actor kind 0x0A, routine 71. First frame: model variant 0, scale 0x20 on each axis, colour
+ * 0x4210, heading a quarter turn, draw bit set. Each frame: runs the action picked by byte 9 and
+ * the animation call. */
+void Actor0A_r71_main(u8 *actor) {
+    if (actor[8] == 0) {
+        Obj_model_set(actor, 0);
+        *(s32 *)(actor + 0x158) = 0x200020;
+        *(s32 *)(actor + 0x15C) = 0x20;
+        *(s16 *)(actor + 0x15E) = 0x4210;
+        *(s16 *)(actor + 0x56) = 0x400;
+        *(s32 *)(actor + 0x78) = 0;
+        *(s32 *)(actor + 0x10) = 0;
+        actor[0] |= 2;
+        actor[8]++;
     }
-    D_80100F8C[obj[9]](obj);
-    Obj_anim_set(obj, 0, 0);
+    D_80100F8C[actor[9]](actor);
+    Obj_anim_set(actor, 0, 0);
 }
 
 void Eve_work20_main(u8 *work) {
     Eve_work20_mode_tbl[work[0x8]](work);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Eve_work20_init(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 9) = 0;
-    M2C_FIELD(arg0, s8 *, 0xA) = 0;
-    M2C_FIELD(arg0, s8 *, 0xB) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1A) = -0xBE;
-    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+/* Mode 0: clears bytes 9 to 0xB, starts the picture row at -0xBE (above the picture) and goes
+ * to mode 1. */
+void Eve_work20_init(void *work) {
+    M2C_FIELD(work, s8 *, 9) = 0;
+    M2C_FIELD(work, s8 *, 0xA) = 0;
+    M2C_FIELD(work, s8 *, 0xB) = 0;
+    M2C_FIELD(work, s16 *, 0x1A) = -0xBE;
+    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
 }
 
 M2C_UNK Close_EVE_WORK(void *);
 void func_80100A70(void *, s32, s32, s32);
 
-// Draws a fading band of scanlines scrolling upward, closing the event past 0x400.
-void Eve_work20_play(u8 *obj) {
-    s32 i;
-    s32 r;
-    s32 top = *(s16 *)(obj + 0x1A);
+/* Draws a 176-line window on a picture 0x400 rows high, one quad for each screen line: 16 lines
+ * fading in, 0x90 at full brightness, 16 fading out. The picture moves up 1 row every 3 frames
+ * (byte 0xB counts them); the event work is closed when the top row reaches 0x400. */
+void Eve_work20_play(u8 *work) {
+    s32 line;
+    s32 level;
+    s32 top_row = *(s16 *)(work + 0x1A);
 
-    for (i = 0; i < 0x10; i++) {
-        s32 code;
-        r = i << 3;
-        code = 0x02000000;
-        func_80100A70(obj, i + 0x20, top + i, (i << 19) | ((i << 11) | code) | r);
+    for (line = 0; line < 0x10; line++) {
+        s32 semi_trans;
+        level = line << 3;
+        semi_trans = 0x02000000;
+        func_80100A70(work, line + 0x20, top_row + line, (line << 19) | ((line << 11) | semi_trans) | level);
     }
-    for (i = 0; i < 0x90; i++) {
-        s32 row = i + 0x10;
-        func_80100A70(obj, i + 0x30, top + row, 0x02808080);
+    for (line = 0; line < 0x90; line++) {
+        s32 offset = line + 0x10;
+        func_80100A70(work, line + 0x30, top_row + offset, 0x02808080);
     }
-    for (i = 0; i < 0x10; i++) {
-        s32 j = 0x10 - i;
-        s32 row = i + 0xA0;
-        s32 code;
-        r = j << 3;
-        code = 0x02000000;
-        func_80100A70(obj, i + 0xC0, top + row, (j << 19) | ((j << 11) | code) | r);
+    for (line = 0; line < 0x10; line++) {
+        s32 fade = 0x10 - line;
+        s32 offset = line + 0xA0;
+        s32 semi_trans;
+        level = fade << 3;
+        semi_trans = 0x02000000;
+        func_80100A70(work, line + 0xC0, top_row + offset, (fade << 19) | ((fade << 11) | semi_trans) | level);
     }
-    if (++obj[0xB] >= 3) {
-        obj[0xB] = 0;
-        (*(s16 *)(obj + 0x1A))++;
+    if (++work[0xB] >= 3) {
+        work[0xB] = 0;
+        (*(s16 *)(work + 0x1A))++;
     }
-    if (*(s16 *)(obj + 0x1A) >= 0x400) {
-        Close_EVE_WORK(obj);
+    if (*(s16 *)(work + 0x1A) >= 0x400) {
+        Close_EVE_WORK(work);
     }
 }
 
@@ -386,25 +405,27 @@ void Eve_work20_play(u8 *obj) {
 
 extern u8 *Draw_buf_now;
 
-// Queues a one-pixel-high textured quad showing texture row `row` at screen line `y`.
-void func_80100A70(void *obj, s32 y, s32 row, s32 color) {
+/* Queues a textured quad one line high and 0xFF wide at screen line `screen_y`, showing row
+ * `tex_row` (0 to 0x3FF, else nothing) of a picture that spans four texture pages of 256 rows.
+ * `color` carries the brightness and the semi-transparency bit. `work` is not used. */
+void func_80100A70(void *work, s32 screen_y, s32 tex_row, s32 color) {
     LineQuadSt01 *p;
 
-    if (row >= 0) if (row < 0x400) {
+    if (tex_row >= 0) if (tex_row < 0x400) {
         p = *(LineQuadSt01 **)0x1F800070;
         *(LineQuadSt01 **)0x1F800070 = p + 1;
         p->tag = 0x09000000;
         p->rgbc = color | 0x2C000000;
         p->clut = 0x7C00;
-        p->tpage = ((row >> 8) + 0x15) | 0x20;
+        p->tpage = ((tex_row >> 8) + 0x15) | 0x20;
         p->u1 = p->u3 = 0xFF;
         p->u0 = p->u2 = 0;
-        p->v0 = p->v1 = row;
-        p->v2 = p->v3 = row;
+        p->v0 = p->v1 = tex_row;
+        p->v2 = p->v3 = tex_row;
         p->x0 = p->x2 = 0x20;
         p->x1 = p->x3 = 0x11F;
-        p->y2 = p->y3 = y + 1;
-        p->y0 = p->y1 = y;
+        p->y2 = p->y3 = screen_y + 1;
+        p->y0 = p->y1 = screen_y;
         ((PrimTagSt01 *)p)->addr = ((PrimTagSt01 *)(Draw_buf_now + 0x78))->addr;
         ((PrimTagSt01 *)(Draw_buf_now + 0x78))->addr = (u32)p;
     }
