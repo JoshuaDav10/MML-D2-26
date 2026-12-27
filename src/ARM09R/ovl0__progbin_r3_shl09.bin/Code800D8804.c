@@ -9,7 +9,12 @@ void func_800D8804(u8 *shot)
     W_800D9730[shot[3]](shot);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8848);
+/* Run the state handler picked by the byte at 8 of the work area. */
+void func_800D8848(u8 *work) {
+    extern void (*W_800D973C[])();
+
+    W_800D973C[work[8]](work);
+}
 
 typedef struct { s32 x, y, z, w; } Fix_800D8884;
 typedef struct { s16 x, y, z, w; } Pos_800D8884;
@@ -80,7 +85,12 @@ void func_800D896C(u8 *shot) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8A5C);
+/* Run the state handler picked by the byte at 8 of the work area. */
+void func_800D8A5C(u8 *work) {
+    extern void (*W_800D9744[])();
+
+    W_800D9744[work[8]](work);
+}
 
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
@@ -185,7 +195,12 @@ void func_800D8D68(u8 *shot) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8E2C);
+/* Run the state handler picked by the byte at 8 of the work area. */
+void func_800D8E2C(u8 *work) {
+    extern void (*W_800D9750[])();
+
+    W_800D9750[work[8]](work);
+}
 
 /* Starts an object's second stage: flags, colour, two bytes from the pair table chosen by the byte at 0xD (cleared here), and two timers. */
 void func_800D8E68(u8 *obj)
@@ -313,7 +328,18 @@ void func_800D922C(u8 *shot)
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D9398);
+/* Draw the shot's trail from 0x14 to 0x2C through func_8003430C, in the colour
+   W_800D9704 gives for D_800B56EC, then clear the two words at 0xC4. */
+void func_800D9398(u8 *shot) {
+    extern s32 W_800D9704[];
+    void func_8003430C();
+    s8 level = *(u8 *)&D_800B56EC;
+
+    func_8003430C(shot + 0x14, 8, shot + 0x2C, 0x5C, 0x200, 0x4000, shot[1], shot + 0xC4,
+                  W_800D9704[level] | 0x08000000, 0, 0x80);
+    *(s32 *)(shot + 0xC4) = 0;
+    *(s32 *)(shot + 0xC8) = 0;
+}
 
 /* Spawns an effect of this object's type, linked to its byte at 0x1. */
 void func_800D942C(u8 *shot) {

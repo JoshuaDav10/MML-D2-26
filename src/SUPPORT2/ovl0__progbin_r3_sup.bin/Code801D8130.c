@@ -142,7 +142,27 @@ void func_801D8448(void) {
     func_801D8490();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT2/../../../asm/SUPPORT2/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D8490);
+typedef struct { u32 addr : 24; u32 len : 8; } A3Tag;
+void func_801D8524(void);
+void func_801D8564(void);
+void func_801D8594(void);
+void func_801D86C4(void);
+
+/* Draws the menu's four layers, then links the packet list at D_80098934+0x80 into the ordering table of the current buffer. */
+M2C_UNK func_801D8490()
+{
+    extern u8 *D_80098934;
+    extern u32 D_800A4D40[][0x1000];
+    s32 length;
+
+    func_801D8594();
+    func_801D86C4();
+    func_801D8524();
+    func_801D8564();
+    length = 0x1000; /* entries in one ordering table */
+    ((A3Tag *)D_800A4D40[*(u8 *)0x1F800000])->addr = ((A3Tag *)(D_80098934 + 0x80))->addr;
+    ((A3Tag *)(D_80098934 + 0x80))->addr = (u32)&D_800A4D40[*(u8 *)0x1F800000][length - 1];
+}
 
 M2C_UNK func_80023728(M2C_UNK *, s32, s32, s32);
 extern M2C_UNK D_801DC214;
@@ -321,7 +341,6 @@ void func_801D8824(void) {
     }
 }
 
-
 extern s16 D_801DC212;
 extern s32 D_801DC214;
 extern s32 D_801DC218;
@@ -440,7 +459,6 @@ void func_801D8E84(void) {
     }
 }
 
-
 /* Runs the item panel in which one item is picked, one step for each call:
    0 and 1 move the camera in over 16 frames and turn the figure at 0x801EE800,
    2 and 3 slide the panel in and open its text, 4 waits for the disc and for
@@ -553,7 +571,57 @@ void func_801D8F68(void) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT2/../../../asm/SUPPORT2/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D9388);
+#include "stage_a3_menu.h"
+extern u32 D_801DC268;
+s32 Sce_flag_test(M2C_UNK);
+
+/* Sets up the 40 parts of the menu at 0x801EF000: place and model from the table at D_801DBF48, an eighth of full size, plain grey. Parts 13 to 25 stand for the 13 items of D_801DC0C8 and get model 5 while the item's flag is not set. */
+void func_801D9388(void)
+{
+    extern void func_8002FA10();
+    extern struct { s16 x, y, z; u16 model; } D_801DBF48[];
+    extern u16 D_801DC0C8[];
+    extern u16 D_801DC0A4[];
+    extern s16 D_801DC29A;
+    extern s8 D_800B5322;
+    A3MenuObj *objects = (A3MenuObj *)0x801EF000;
+    A3MenuObj *object;
+    s32 model;
+    s32 i;
+
+    for (i = 0; i < 40; i++) {
+        object = &objects[i];
+        object->kind = 7;
+        object->b1 = 0xE0;
+        object->b2 = 0x11;
+        model = D_801DBF48[i].model;
+        object->model = model;
+        if (i >= 13 && i < 26) {
+            if (Sce_flag_test(D_801DC0C8[i - 13] + 0x4C0)) {
+                model = D_801DBF48[i].model;
+                object->model = model;
+            } else {
+                object->model = 5;
+            }
+        } else {
+            model = D_801DBF48[i].model;
+            object->model = model;
+        }
+        *(s32 *)&object->count = 0;
+        object->pos = *(A3Pos *)&D_801DBF48[i];
+        object->color = 0x808080;
+        object->matrix[0] = 0x200;
+        object->matrix[1] = 0;
+        object->matrix[2] = 0x200;
+        object->matrix[3] = 0;
+        object->matrix[4] = 0x200;
+        func_8002FA10(object, &object->model);
+        object->count++;
+    }
+    D_801DC212 = 0;
+    D_801DC29A = 0;
+    D_801DC268 = D_801DC0A4[D_800B5322];
+}
 
 void func_801D9C74(void);
 
@@ -1018,7 +1086,57 @@ void func_801D9C74(void) {
 #undef PANEL_QUAD_801D9C74
 #undef SMALL_MATRIX_801D9C74
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT2/../../../asm/SUPPORT2/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801DA7DC);
+/* Takes the next free packet of the frame. */
+#define NEW_QUAD_801DA7DC() \
+    quad = (*(Quad_801D9C74 **)0x1F800070)++; \
+    quad->tag = 0x09000000
+
+/* Links an 8 high rectangle at a place relative to the panel into the panel's drawing list. */
+#define BAR_QUAD_801DA7DC(left, right, top, u_left, u_right, v_top, v_bottom) \
+    quad->color = 0x2C808080; \
+    quad->x0 = quad->x2 = SUPPORT_CELL(s16, panel_x) + left; \
+    quad->x1 = quad->x3 = SUPPORT_CELL(s16, panel_x) + right; \
+    quad->y0 = quad->y1 = SUPPORT_MENU.panel_y + (top); \
+    quad->y2 = quad->y3 = SUPPORT_MENU.panel_y + (top) + 8; \
+    quad->u0 = quad->u2 = (u_left); \
+    quad->u1 = quad->u3 = (u_right); \
+    quad->v0 = quad->v1 = (v_top); \
+    quad->v2 = quad->v3 = (v_bottom); \
+    quad->clut = 0x3D09; \
+    quad->tpage = 0xC; \
+    ((Link_801D9C74 *)quad)->next = ((Link_801D9C74 *)(D_80098934 + 0x78))->next; \
+    ((Link_801D9C74 *)(D_80098934 + 0x78))->next = (u32)quad
+
+/* Draws one of the item's value bars: `width` long on line `y`, in the colours
+   of texture row `row`, with an end cap. A width of 0xFF is a full bar, and the
+   first row's gets its label too. The bar shrinks while the panel scrolls. */
+void func_801DA7DC(s32 width, s32 y, s32 row)
+{
+    extern u8 *D_80098934;
+    Quad_801D9C74 *quad;
+
+    if (width == 0xFF) {
+        if (SUPPORT_MENU.timer == 0 && row == 0) {
+            s32 top = y + 0x60;
+
+            NEW_QUAD_801DA7DC();
+            BAR_QUAD_801DA7DC(0x4E, 0x76, top, 0, 0x28, 0xE8, 0xF0);
+        }
+        width = 0x58;
+    }
+    width = width * (SUPPORT_MENU.timer < 0 ? SUPPORT_MENU.timer + 16 : 16 - SUPPORT_MENU.timer) / 16;
+    if (width >= 4) {
+        s32 right = width + 0x36;
+        s32 top = y + 0x60;
+
+        NEW_QUAD_801DA7DC();
+        BAR_QUAD_801DA7DC(0x36, right - 2, top, 0x88, 0xB8, row * 8, row * 8 + 8);
+        NEW_QUAD_801DA7DC();
+        BAR_QUAD_801DA7DC(right - 2, right, top, 0xB8, 0xBA, row * 8, row * 8 + 8);
+    }
+}
+#undef NEW_QUAD_801DA7DC
+#undef BAR_QUAD_801DA7DC
 
 /* Runs the item panel in which the shown item is improved, one step for each
    call. 0 to 3 and 10 to 12 open and close it as func_801D8F68 does. 4 waits

@@ -10,7 +10,6 @@ void func_800D8804(void *arg0) {
     func_80051BAC(obj);
 }
 
-
 #include "types.h"
 typedef struct { s32 x, y, z, w; } Fixed4_800D8854;
 typedef struct { s16 x, y, z, w; } Short4_800D8854;
@@ -84,7 +83,49 @@ void func_800D8854(u8 *shot) {
     Sound_call2(0x12F, shot + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM13R/../../../asm/ARM13R/ovl0__progbin_r3_shl0a.bin/nonmatchings/Code800D8804", func_800D8A88);
+#include "stage_a3_vec.h"
+s32 func_80037694();
+void func_800D8BE8();
+void Sound_call2();
+void func_80031930();
+void func_800D8E48();
+
+/* One frame of a shot: bursts with a sound on a hit; else moves it, changes its two bytes at 0x96/0x97 from an eight-entry table and draws it. */
+void func_800D8A88(u8 *shot)
+{
+    extern struct { u8 first; u8 second; } W_800D8F40[];
+    s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
+    s32 hit;
+    s32 step;
+
+    hit = func_80037694(shot, 0x40);
+    if (hit != 0 || *(s16 *)(shot + 0x7C) != 0) {
+        /* Both arms are the same call. The original keeps the hit result in a
+           register of its own, which this second test of it gives. */
+        if (hit == 0x7FFF) {
+            func_800D8BE8(shot);
+        } else {
+            func_800D8BE8(shot);
+        }
+        Sound_call2(0x130, shot + 0x14);
+        func_80031930(shot);
+        return;
+    }
+    *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
+    *(A3SVec *)(shot + 0x2C) = *(A3SVec *)(shot + 0x14);
+    *(u16 *)(shot + 0x46) += *(u16 *)(shot + 0x4E);
+    *(s32 *)(shot + 0x1C) += *(s16 *)(shot + 0x44) << 8;
+    *(s32 *)(shot + 0x24) += *(s16 *)(shot + 0x48) << 8;
+    *(s32 *)(shot + 0x20) += *(s16 *)(shot + 0x46) << 8;
+    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    step = ++shot[0xB] & 7;
+    hit = W_800D8F40[step].first;
+    shot[0x96] = hit;
+    shot[0x97] = W_800D8F40[step].second;
+    func_800D8E48(shot);
+}
 
 typedef struct { s16 x, y, z, w; } Pos_800D8BE8;
 

@@ -1,6 +1,14 @@
 #include "common.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ARM12R/../../../asm/ARM12R/ovl0__progbin_r3_shl0b.bin/nonmatchings/Code800D8804", func_800D8804);
+/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
+void func_800D8804(void *arg0) {
+    extern s32 W_800D8F88[];
+    void func_80051BAC();
+    u8 *obj = arg0;
+
+    ((void (*)())W_800D8F88[obj[8]])(obj);
+    func_80051BAC(obj);
+}
 
 #include "types.h"
 typedef struct { s32 x, y, z, w; } Fixed4_800D8854;
@@ -156,7 +164,69 @@ void func_800D8C1C(u8 *shot) {
     func_800D8E64(shot, 0x6000);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM12R/../../../asm/ARM12R/ovl0__progbin_r3_shl0b.bin/nonmatchings/Code800D8804", func_800D8D14);
+typedef struct { s32 x, y, z, w; } Fixed4_800D8D14;
+typedef struct { s16 x, y, z, w; } Short4_800D8D14;
+typedef struct {
+    u8 pad00[0x14];
+    Short4_800D8D14 pos;       /* 0x14: whole part of the position */
+    Fixed4_800D8D14 fine;      /* 0x1C: position in 1/65536 */
+    Short4_800D8D14 last;      /* 0x2C: pos of the frame before */
+    Fixed4_800D8D14 lastFine;  /* 0x34 */
+    u8 pad44[0xAC - 0x44];
+    Short4_800D8D14 drawPos;   /* 0xAC */
+    u32 colour;                /* 0xB4 */
+    u8 padB8[0xCC - 0xB8];
+    s32 timer;                 /* 0xCC */
+    s32 xD0;                   /* 0xD0: picks between the two dim colours */
+} Shot_800D8D14;
+
+/*
+ * Runs the shot each frame: follows the height func_80048E6C gives, picks its
+ * colour, and ends when the count at 0xCC runs out or on a 0x7FFF hit result.
+ */
+void func_800D8D14(Shot_800D8D14 *shot) {
+    void func_80050C2C();
+    s32 func_80048E6C();
+    void Sound_call2();
+    s32 *timer;
+    s32 height;
+    u16 frame;
+    s32 hit;
+
+    hit = func_80037694(shot, 0);
+    timer = &shot->timer;
+    if (hit == 0x7FFF) {
+        goto end;
+    }
+    shot->lastFine = shot->fine;
+    shot->last = shot->pos;
+    func_80050C2C(shot);
+    func_8004B414(shot);
+    height = func_80048E6C(shot);
+    shot->pos.y = height;
+    shot->fine.y = height << 16;
+    shot->drawPos.x = shot->pos.x;
+    shot->drawPos.y = shot->pos.y;
+    shot->drawPos.z = shot->pos.z;
+    frame = *(u16 *)0x1F800002;
+    if (frame & 2) {
+        if (frame & 1) {
+            Sound_call2(0x133, &shot->pos);
+        }
+        shot->colour = 0xE0E0E0;
+    } else if (shot->xD0 != 0) {
+        shot->colour = 0x8080C0;
+    } else {
+        shot->colour = 0x808080;
+    }
+    if (--*timer == 0) {
+    end:
+        func_800D8EF4(shot);
+        func_80031930(shot);
+        return;
+    }
+    func_800D8E64(shot, 0x6000);
+}
 
 void func_800341BC();
 

@@ -1,6 +1,14 @@
 #include "common.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ARM06R/../../../asm/ARM06R/ovl0__progbin_r3_shl06.bin/nonmatchings/Code800D8804", func_800D8804);
+/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
+void func_800D8804(void *arg0) {
+    extern s32 W_800D90CC[];
+    void func_80051BAC();
+    u8 *obj = arg0;
+
+    ((void (*)())W_800D90CC[obj[8]])(obj);
+    func_80051BAC(obj);
+}
 
 #include "types.h"
 typedef struct { s16 x, y, z, w; } Short4_800D8854;

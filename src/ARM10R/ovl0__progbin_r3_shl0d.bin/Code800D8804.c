@@ -1,6 +1,11 @@
 #include "common.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ARM10R/../../../asm/ARM10R/ovl0__progbin_r3_shl0d.bin/nonmatchings/Code800D8804", func_800D8804);
+/* Run the state handler picked by the byte at 8 of the work area. */
+void func_800D8804(u8 *work) {
+    extern void (*W_800D92B4[])();
+
+    W_800D92B4[work[8]](work);
+}
 
 extern u8 Player_work[];
 void func_800354E0();
