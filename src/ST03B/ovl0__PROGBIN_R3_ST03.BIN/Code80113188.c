@@ -43,13 +43,11 @@ void Small_obj0B_mode4(SinkEffect *obj) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void Small_obj0B_mode5(void) {
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void Small_obj0B_mode6(void) {
 }
 
@@ -85,8 +83,7 @@ void Small_obj38_init(u8 *obj) {
     obj[8]++;
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void Small_obj38_play(void) {
 }
 
@@ -98,7 +95,7 @@ void Eve_work04_main(u8 *obj) {
 extern u16 Palette_buf[];
 extern PaletteStep *D_8011C6EC[];
 
-/* Starts the palette animation for this variant and goes to mode 1. */
+/* Starts the palette animation chosen by byte 3, the variant. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 

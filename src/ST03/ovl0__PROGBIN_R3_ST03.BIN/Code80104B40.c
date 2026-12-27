@@ -13,9 +13,7 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
-/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
-   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
-   routine at +4. */
+/* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
 void func_80104B40(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -204,9 +202,7 @@ void func_80104F1C(u8 *actor) {
     D_800B51BC = 0;
 }
 
-/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
-   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
-   routine at +4. */
+/* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
 void func_80104FB4(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);

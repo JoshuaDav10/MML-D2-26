@@ -1828,8 +1828,7 @@ void Scene1F_main(u8 *scene) {
     D_801166B4[scene[0x4]](scene);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801048D8(void) {
 }
 

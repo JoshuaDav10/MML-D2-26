@@ -42,9 +42,10 @@ typedef struct {
     u8 left, right;
 } Switches_80108794;
 
-/* Runs six jets, three on each side. A jet whose switch bit is on grows hotter
-   up to 0x40 and draws one spark for every eight steps of heat; when it is
-   switched off its heat falls to 7 and its sparks are cleared. */
+/* Variant 1: six sources, switched by bits 0 to 2 of the actor's bytes 0xC and 0xD. It writes 1 or 2 to
+ * byte 0 of the block before each source, which picks that side's particle motion (the struct calls the
+ * byte `delay`). A source that is on grows to level 0x40 with one particle for every 8; one switched off
+ * drops to 7 and its particles are cleared. */
 void func_80108794(void *arg, void *arg1) {
     Switches_80108794 *switches = arg;
     Jets_80108794 *jets = arg1;
@@ -105,8 +106,8 @@ typedef struct {
 typedef struct { u8 pad0[0xC]; u8 buttons; } Input_80108958;
 #define WORK_80108958 ((Work_80108958 *)arg1)
 
-/* For each row whose bit is set in the input, updates its active slots and
-   raises its level; a row whose bit is clear drops back and is wiped. */
+/* Variant 2: each source runs while its bit in the actor's byte 0xC is set, growing to level 0x40 with one
+ * particle for every 8. A source switched off drops to level 7 and its particles are cleared. */
 void func_80108958(void *arg, u8 *arg1) {
     u8 on = 0;
     u8 i;
@@ -146,32 +147,34 @@ void func_80108958(void *arg, u8 *arg1) {
 
 typedef struct { u8 pad0[4]; u8 length[8]; s32 ticks; } Trails_80108B14;
 
-/* Draws each of six growing trails and lengthens them. */
-void func_80108B14(s32 unused, u8 *trail) {
+/* Variant 3: all six sources always run, each growing to level 0x40 with one particle for every 8, and
+ * the block's frame count at 0xC goes up by one. */
+void func_80108B14(s32 unused, u8 *emitter) {
     u8 i;
     u8 j;
     u32 count;
 
     for (i = 0; i < 6; i++) {
         j = 0;
-        if (((Trails_80108B14 *)trail)->length[i] >> 3) {
-            count = ((Trails_80108B14 *)trail)->length[i] >> 3;
+        if (((Trails_80108B14 *)emitter)->length[i] >> 3) {
+            count = ((Trails_80108B14 *)emitter)->length[i] >> 3;
             do {
-                func_80108BDC(trail, i, j);
+                func_80108BDC(emitter, i, j);
                 j++;
             } while (j < count);
         }
-        if (((Trails_80108B14 *)trail)->length[i] < 0x40) {
-            ((Trails_80108B14 *)trail)->length[i]++;
+        if (((Trails_80108B14 *)emitter)->length[i] < 0x40) {
+            ((Trails_80108B14 *)emitter)->length[i]++;
         }
     }
-    *(s32 *)(trail + 0xC) += 1;
+    *(s32 *)(emitter + 0xC) += 1;
 }
 
-/* Two-stage draw: the first handler gets the actor and the slot pointer; the second runs when bit slot of byte 1 is set. */
 extern s32 (*D_80116154[])();
 extern s32 (*D_80116168[])();
 
+/* Updates particle `arg2` of source `arg1`: moves it by the routine that block byte 0 picks, and draws it
+ * with the routine of byte 0xB if the source's bit in byte 1 is set. */
 void func_80108BDC(u8 *arg0, s32 arg1, s32 arg2) {
     u8 *s2;
     s32 s0;
@@ -194,8 +197,8 @@ typedef struct {
     u16 size, x, y, z;
 } Spark_80108C88;
 
-/* Starts a spark at a random offset from its origin, then lets it rise and
-   drift away until its life runs out. */
+/* Particle motion: starts near its source point, then rises and drifts toward +Z, growing, until its
+ * life of about 0x40 frames ends and it starts again. */
 void func_80108C88(s32 unused, Spark_80108C88 *spark) {
     s16 r = ((s32 (*)(void))rand)();
 
@@ -234,7 +237,8 @@ typedef struct {
     s16 x, y, z;
 } Spark_80108D90;
 
-/* Start a drifting spark at its source, or move it until it expires. */
+/* Particle motion: starts near its source point, then rises and drifts toward -X and +Z, growing, and
+ * starts again when its life ends. */
 void func_80108D90(s32 unused, void *arg) {
 #define spark ((Spark_80108D90 *)arg)
     s16 r = ((s32 (*)(void))rand)();
@@ -275,7 +279,8 @@ typedef struct {
     u16 size, x, y, z;
 } Spark_80108EB8;
 
-/* Spawns a spark beside its origin, then drifts it with random jitter. */
+/* Particle motion: the mirror of the -X one; starts near its source point, rises and drifts toward +X and
+ * +Z, growing, and starts again when its life ends. */
 void func_80108EB8(s32 unused, Spark_80108EB8 *spark) {
     s16 r = rand();
     u16 life;
@@ -305,8 +310,8 @@ void func_80108EB8(s32 unused, Spark_80108EB8 *spark) {
     }
 }
 
-/* Rising spark. A fresh spark starts near its origin with a random life and
- * size; a live one drifts up, grows, and frees its slot when life runs out. */
+/* Particle motion: starts near its source point, then rises straight up, growing, and starts again when
+ * its life ends. */
 void func_80108FE0(s32 unused, Spark_80108EB8 *spark) {
     s16 r = rand();
 
@@ -330,35 +335,37 @@ void func_80108FE0(s32 unused, Spark_80108EB8 *spark) {
     }
 }
 
-void func_801090D0(void *arg0, void *arg1) {
-    s32 randomValue;
+/* Particle motion: small and slow, rising one unit a frame. When its life ends it starts again, or stops
+ * for good (state 2) once the block's frame count at 0xC is past 300. */
+void func_801090D0(void *emitter, void *particle) {
+    s32 random;
     s32 bits;
-    s32 step;
-    u8 oldStep;
+    s32 state;
+    u8 oldState;
 
-    randomValue = rand();
-    oldStep = M2C_FIELD(arg1, u8 *, 4);
-    step = oldStep & 0xFF;
-    if (step == 0) {
-        M2C_FIELD(arg1, u8 *, 4) = (u8) (oldStep + 1);
-        bits = randomValue << 0x10;
-        M2C_FIELD(arg1, s16 *, 6) = (u16) (0x40 - (randomValue & 3));
-        M2C_FIELD(arg1, s16 *, 8) = (s16) (7 - ((bits >> 0x12) & 1));
-        M2C_FIELD(arg1, u8 *, 5) = 0U;
-        M2C_FIELD(arg1, s16 *, 0xA) = (s16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 0) - ((bits >> 0x14) & 3));
-        M2C_FIELD(arg1, u16 *, 0xC) = (u16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 2) - ((bits >> 0x16) & 3));
-        M2C_FIELD(arg1, s16 *, 0xE) = (s16) (M2C_FIELD(M2C_FIELD(arg1, void **, 0), u16 *, 4) - ((bits >> 0x18) & 3));
+    random = rand();
+    oldState = M2C_FIELD(particle, u8 *, 4);
+    state = oldState & 0xFF;
+    if (state == 0) {
+        M2C_FIELD(particle, u8 *, 4) = (u8) (oldState + 1);
+        bits = random << 0x10;
+        M2C_FIELD(particle, s16 *, 6) = (u16) (0x40 - (random & 3));
+        M2C_FIELD(particle, s16 *, 8) = (s16) (7 - ((bits >> 0x12) & 1));
+        M2C_FIELD(particle, u8 *, 5) = 0U;
+        M2C_FIELD(particle, s16 *, 0xA) = (s16) (M2C_FIELD(M2C_FIELD(particle, void **, 0), u16 *, 0) - ((bits >> 0x14) & 3));
+        M2C_FIELD(particle, u16 *, 0xC) = (u16) (M2C_FIELD(M2C_FIELD(particle, void **, 0), u16 *, 2) - ((bits >> 0x16) & 3));
+        M2C_FIELD(particle, s16 *, 0xE) = (s16) (M2C_FIELD(M2C_FIELD(particle, void **, 0), u16 *, 4) - ((bits >> 0x18) & 3));
         return;
-    } else if (step == 1) {
-        M2C_FIELD(arg1, u8 *, 5) = (u8) (M2C_FIELD(arg1, u8 *, 5) + 1);
-        M2C_FIELD(arg1, s16 *, 6) = (u16) (M2C_FIELD(arg1, s16 *, 6) - 1);
-        M2C_FIELD(arg1, u16 *, 0xC) = (u16) (M2C_FIELD(arg1, u16 *, 0xC) - 1);
-        if ((s16) M2C_FIELD(arg1, s16 *, 6) == 0) {
-            if (M2C_FIELD(arg0, s32 *, 0xC) >= 0x12D) {
-                M2C_FIELD(arg1, u8 *, 4) = 2U;
+    } else if (state == 1) {
+        M2C_FIELD(particle, u8 *, 5) = (u8) (M2C_FIELD(particle, u8 *, 5) + 1);
+        M2C_FIELD(particle, s16 *, 6) = (u16) (M2C_FIELD(particle, s16 *, 6) - 1);
+        M2C_FIELD(particle, u16 *, 0xC) = (u16) (M2C_FIELD(particle, u16 *, 0xC) - 1);
+        if ((s16) M2C_FIELD(particle, s16 *, 6) == 0) {
+            if (M2C_FIELD(emitter, s32 *, 0xC) >= 0x12D) {
+                M2C_FIELD(particle, u8 *, 4) = 2U;
                 return;
             }
-            M2C_FIELD(arg1, u8 *, 4) = 0U;
+            M2C_FIELD(particle, u8 *, 4) = 0U;
         } else {
             return;
         }
@@ -367,60 +374,63 @@ void func_801090D0(void *arg0, void *arg1) {
 
 s32 *Sprite_queue_alloc();
 
-/* Queues a primitive record built from the actor's settings. */
-void func_801091F0(u8 *actor, s32 colour) {
-    s32 *record = Sprite_queue_alloc();
+/* Particle drawing: queues a sprite with one fixed 32-pixel picture at the particle's position and size,
+ * darker the older it is. */
+void func_801091F0(u8 *particle, s32 color) {
+    s32 *sprite = Sprite_queue_alloc();
 
-    record[1] = colour - actor[5] * 0x10101;
-    record[2] = *(u16 *)(actor + 0xA) | (*(s16 *)(actor + 0xC) << 16);
-    record[4] = *(s16 *)(actor + 0xE);
-    record[7] = 0x1F40;
-    record[3] = 0x3D480040;
-    record[5] = 0x4E005F;
-    record[9] = 0x1F5F;
-    record[6] = *(u16 *)(actor + 8);
-    record[8] = 8;
+    sprite[1] = color - particle[5] * 0x10101;
+    sprite[2] = *(u16 *)(particle + 0xA) | (*(s16 *)(particle + 0xC) << 16);
+    sprite[4] = *(s16 *)(particle + 0xE);
+    sprite[7] = 0x1F40;
+    sprite[3] = 0x3D480040;
+    sprite[5] = 0x4E005F;
+    sprite[9] = 0x1F5F;
+    sprite[6] = *(u16 *)(particle + 8);
+    sprite[8] = 8;
 }
 
 extern u8 D_80116174[];
 s32 *Sprite_queue_alloc();
     s32 y;
 
-/* Draw the particle's 32-pixel animation frame, fading with its age. */
-void func_80109294(u8 *part, s32 color) {
-    s32 u = D_80116174[(s16)M2C_FIELD(part, u16 *, 6) >> 2];
-    s32 *prim = Sprite_queue_alloc();
+/* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
+ * it is. */
+void func_80109294(u8 *particle, s32 color) {
+    s32 u = D_80116174[(s16)M2C_FIELD(particle, u16 *, 6) >> 2];
+    s32 *sprite = Sprite_queue_alloc();
     s32 y;
 
-    prim[1] = color - part[5] * 0x10101;
-    y = M2C_FIELD(part, s16 *, 0xC) << 16;
-    prim[2] = M2C_FIELD(part, u16 *, 0xA) | y;
-    prim[4] = M2C_FIELD(part, s16 *, 0xE);
-    prim[3] = u | 0x3D480000;
-    prim[5] = (u + 0x1F) | 0x4E0000;
-    prim[7] = u | 0x1F00;
-    prim[9] = (u + 0x1F) | 0x1F00;
-    prim[6] = M2C_FIELD(part, u16 *, 8);
-    prim[8] = 8;
+    sprite[1] = color - particle[5] * 0x10101;
+    y = M2C_FIELD(particle, s16 *, 0xC) << 16;
+    sprite[2] = M2C_FIELD(particle, u16 *, 0xA) | y;
+    sprite[4] = M2C_FIELD(particle, s16 *, 0xE);
+    sprite[3] = u | 0x3D480000;
+    sprite[5] = (u + 0x1F) | 0x4E0000;
+    sprite[7] = u | 0x1F00;
+    sprite[9] = (u + 0x1F) | 0x1F00;
+    sprite[6] = M2C_FIELD(particle, u16 *, 8);
+    sprite[8] = 8;
 }
 
-/* Builds the textured primitive for one glyph-like sprite record. */
-void func_80109364(u8 *record, s32 color) {
-    s32 *prim;
+/* Particle drawing: like the picture-by-life sprite but with another palette, and nothing is drawn for a
+ * stopped particle (state 2 or more). */
+void func_80109364(u8 *particle, s32 color) {
+    s32 *sprite;
     s32 uv;
 
-    if (record[4] < 2) {
-        uv = D_80116174[*(s16 *)(record + 6) >> 2];
-        prim = Sprite_queue_alloc();
-        prim[1] = color - record[5] * 0x10101;
-        prim[2] = *(u16 *)(record + 0xA) | (*(s16 *)(record + 0xC) << 16);
-        prim[4] = *(s16 *)(record + 0xE);
-        prim[3] = uv | 0x3D480000;
-        prim[5] = (uv + 0x1F) | 0x2E0000;
-        prim[7] = uv | 0x1F00;
-        prim[9] = (uv + 0x1F) | 0x1F00;
-        prim[6] = *(u16 *)(record + 8);
-        prim[8] = 8;
+    if (particle[4] < 2) {
+        uv = D_80116174[*(s16 *)(particle + 6) >> 2];
+        sprite = Sprite_queue_alloc();
+        sprite[1] = color - particle[5] * 0x10101;
+        sprite[2] = *(u16 *)(particle + 0xA) | (*(s16 *)(particle + 0xC) << 16);
+        sprite[4] = *(s16 *)(particle + 0xE);
+        sprite[3] = uv | 0x3D480000;
+        sprite[5] = (uv + 0x1F) | 0x2E0000;
+        sprite[7] = uv | 0x1F00;
+        sprite[9] = (uv + 0x1F) | 0x1F00;
+        sprite[6] = *(u16 *)(particle + 8);
+        sprite[8] = 8;
     }
 }
 
@@ -443,7 +453,8 @@ typedef struct {
     s32 found;
 } Actor_80104D04;
 
-/* Keeps last frame's position and turn, sets the colour, runs the actor's routine and clears its result word. */
+/* Saves last frame's position and angles, sets the colour word to 0x4210, runs the
+   routine for the actor's mode, then clears the hit word of its hit sphere. */
 void Actor33_main(void *arg) {
     extern void (*Actor33_mode_tbl[])();
     Actor_80104D04 *actor = arg;
@@ -465,8 +476,9 @@ extern u8 **Actor_param_tbl;
 extern u16 Game_stage_no;
 extern u8 D_80116188[];
 
-/* Sets up a walking enemy: model, collision block at 0x2E8, hit box size from
- * the per-kind table, then its first animation. Variant 1 moves at 0xA0. */
+/* Mode 0: loads the model (from the second model list in stage 0xA), sets the hit
+   and sight work at 0x2E8, takes its life from the parameter table, sets the body
+   box and starts the first animation. Variant 1 also gets speed 0xA0. */
 void Actor33_init(u8 *actor) {
     u8 *body;
     s16 reach;
@@ -573,11 +585,11 @@ typedef struct {
     Work_80109664 work;
 } Actor_80109664;
 
-/* An enemy's update. It notes whether it can see the player (flag 0x10),
-   takes damage, and when enough damage has built up it is knocked over:
-   the side the hit came from picks how it falls. Then it runs its current
-   routine (unless the scene is paused), draws, and keeps its lock-on mark
-   over its head while flag 8 is set. */
+/* Mode 1: notes whether the player is in sight, then takes any damage. Life at 0
+   starts action 6; otherwise, unless the player stands on it (player 0x76 and 0xC0), damage adds up
+   and past a per-kind limit starts action 5, reacting to the side the hit came from.
+   Runs the action (not while a scene runs), turns the model's turret, queues itself
+   for the solid-object test, draws the shadow and adds its hit sphere. */
 void Actor33_play(Actor_80109664 *actor) {
     extern void (*Actor33_act_tbl[])();
     Work_80109664 *work = &actor->work;
@@ -796,15 +808,16 @@ void Actor33_free(void) {
     Actor_free();
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor33_act0(void *arg0) {
-    if (!(M2C_FIELD(arg0, u8 *, 3) & 0xF0)) {
-        if (M2C_FIELD(arg0, u8 *, 0x332) & 0x10) {
-            M2C_FIELD(arg0, s8 *, 9) = 1;
+/* Action 0: waits until the player is in sight. Then starts action 1, or, when the
+   variant's high digit is set, action 2 with a timer of byte 0xD times 60 frames. */
+void Actor33_act0(void *actor) {
+    if (!(M2C_FIELD(actor, u8 *, 3) & 0xF0)) {
+        if (M2C_FIELD(actor, u8 *, 0x332) & 0x10) {
+            M2C_FIELD(actor, s8 *, 9) = 1;
         }
-    } else if (M2C_FIELD(arg0, u8 *, 0x332) & 0x10) {
-        M2C_FIELD(arg0, s8 *, 9) = 2;
-        M2C_FIELD(arg0, s16 *, 0x32E) = (s16) (M2C_FIELD(arg0, s8 *, 0xD) * 0x3C);
+    } else if (M2C_FIELD(actor, u8 *, 0x332) & 0x10) {
+        M2C_FIELD(actor, s8 *, 9) = 2;
+        M2C_FIELD(actor, s16 *, 0x32E) = (s16) (M2C_FIELD(actor, s8 *, 0xD) * 0x3C);
     }
 }
 
@@ -864,11 +877,11 @@ typedef struct {
         aim = AIM_801099DC(actor->angle + work->head, 0x18); \
     }
 
-/* Turns a tank-like enemy and its head toward the player while it can see
-   the player. Kind 0 turns on the spot, kind 1 also drives forward and
-   stops for a while when it meets a wall, kind 2 turns at a fixed lean
-   while driving. The tread and the head each have a sound with its own
-   repeat count. */
+/* Action 1: turns the body and the turret toward the player and runs the weapons.
+   The variant's low digit picks the movement: 0 turns on the spot, 1 also drives
+   forward and starts action 4 when it meets a wall, 2 drives while turning by byte
+   0xE each frame. Variants 0 and 1 do nothing while the player is out of sight. The
+   tread and the turret each have a sound with its own repeat count. */
 M2C_UNK Actor33_act1(void *arg) {
     Actor_801099DC *actor = arg;
     Work_801099DC *work = &actor->work;
@@ -964,29 +977,32 @@ s32 Vec_turn_step(void *, void *, s32, M2C_UNK);
 M2C_UNK Actor33_act1(void *);
 extern M2C_UNK Player_pos;
 
-void Actor33_act2(void *arg0) {
-    s32 temp_v0;
-    s32 temp_v1;
+/* Action 2: turns and drives toward the player until the timer set by action 0 runs
+   out, going over to action 1 as soon as the player is in sight. When the timer is 0
+   it returns to action 0. */
+void Actor33_act2(void *actor) {
+    s32 turretStep;
+    s32 heading;
 
-    if (M2C_FIELD(arg0, s16 *, 0x32E) != 0) {
-        if ((M2C_FIELD(arg0, u8 *, 0x333) & 0x18) == 0x18) {
-            Sound_call2(0xDB, arg0 + 0x14);
+    if (M2C_FIELD(actor, s16 *, 0x32E) != 0) {
+        if ((M2C_FIELD(actor, u8 *, 0x333) & 0x18) == 0x18) {
+            Sound_call2(0xDB, actor + 0x14);
         }
-        temp_v1 = (M2C_FIELD(arg0, u16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &Player_pos, M2C_FIELD(arg0, u16 *, 0x56) & 0xFFF, 0xC)) & 0xFFF;
-        M2C_FIELD(arg0, u16 *, 0x56) = temp_v1;
-        temp_v0 = Vec_turn_step(arg0 + 0x14, &Player_pos, (temp_v1 + M2C_FIELD(arg0, s16 *, 0x32C)) & 0xFFF, 0xC);
-        M2C_FIELD(arg0, s16 *, 0x44) = 0xA0;
-        M2C_FIELD(arg0, s16 *, 0x32C) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x32C) + temp_v0) & 0xFFF);
-        Obj_move_by_heading(arg0, 0xA0, 0, 0);
-        M2C_FIELD(arg0, s16 *, 0x32E) = (s16) ((u16) M2C_FIELD(arg0, s16 *, 0x32E) - 1);
-        if (M2C_FIELD(arg0, u8 *, 0x332) & 0x10) {
-            M2C_FIELD(arg0, s8 *, 9) = 1;
-            Actor33_act1(arg0);
+        heading = (M2C_FIELD(actor, u16 *, 0x56) + Vec_turn_step(actor + 0x14, &Player_pos, M2C_FIELD(actor, u16 *, 0x56) & 0xFFF, 0xC)) & 0xFFF;
+        M2C_FIELD(actor, u16 *, 0x56) = heading;
+        turretStep = Vec_turn_step(actor + 0x14, &Player_pos, (heading + M2C_FIELD(actor, s16 *, 0x32C)) & 0xFFF, 0xC);
+        M2C_FIELD(actor, s16 *, 0x44) = 0xA0;
+        M2C_FIELD(actor, s16 *, 0x32C) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x32C) + turretStep) & 0xFFF);
+        Obj_move_by_heading(actor, 0xA0, 0, 0);
+        M2C_FIELD(actor, s16 *, 0x32E) = (s16) ((u16) M2C_FIELD(actor, s16 *, 0x32E) - 1);
+        if (M2C_FIELD(actor, u8 *, 0x332) & 0x10) {
+            M2C_FIELD(actor, s8 *, 9) = 1;
+            Actor33_act1(actor);
         }
     } else {
-        M2C_FIELD(arg0, s8 *, 9) = 0;
-        M2C_FIELD(arg0, s8 *, 0x330) = 0;
-        Actor33_act0(arg0);
+        M2C_FIELD(actor, s8 *, 9) = 0;
+        M2C_FIELD(actor, s8 *, 0x330) = 0;
+        Actor33_act0(actor);
     }
 }
 
@@ -999,11 +1015,11 @@ void Obj_aim_velocity(void *, void *, s32);
 u8 *Shot_alloc(void);
 void *Effect_alloc(void);
 
-/* Firing step of the walking enemy. When its animation changes it launches a
- * shot from the muzzle toward a point ahead of the player, with a flash. While
- * the cooldown at body 0x53 runs, or once the firing animation has ended, it
- * checks the line of fire and either fires again or returns to the step and
- * phase saved at body 0x4C. */
+/* Action 3, the cannon. On an animation change it launches one shot from the muzzle,
+   straight ahead along the turret's heading, with a flash. When the animation ends it
+   returns to the action and step saved at body 0x4C and sets a 30 frame cooldown.
+   The test for firing again needs body 0x52 to be 0, but it is set to 3 on the way in,
+   so the repeat does not seem to happen. */
 void Actor33_act3(void *arg) {
     u8 *actor = arg;
     u8 *body = actor + 0x2E8;
@@ -1081,37 +1097,39 @@ void Actor33_act3(void *arg) {
 M2C_UNK Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
 s32 func_8004B414(u8 *);
 
-void Actor33_act4(u8 *arg0) {
-    s16 temp_v0_2;
-    s8 temp_v0;
-    u8 *state = arg0 + 0x2E8;
+/* Action 4, after running into a wall: drives backward while the timer lasts, with
+   the tread sound, keeping to the floor. Then returns to action 1. */
+void Actor33_act4(u8 *actor) {
+    s16 floorY;
+    s8 soundTimer;
+    u8 *body = actor + 0x2E8;
 
-    if (M2C_FIELD(arg0, s16 *, 0x32E) != 0) {
-        temp_v0 = M2C_FIELD(arg0, s8 *, 0x330);
-        if (temp_v0 == 0) {
-            Sound_call2(0xDB, arg0 + 0x14);
-            M2C_FIELD(arg0, s8 *, 0x330) = 0x30;
+    if (M2C_FIELD(actor, s16 *, 0x32E) != 0) {
+        soundTimer = M2C_FIELD(actor, s8 *, 0x330);
+        if (soundTimer == 0) {
+            Sound_call2(0xDB, actor + 0x14);
+            M2C_FIELD(actor, s8 *, 0x330) = 0x30;
         } else {
-            M2C_FIELD(arg0, s8 *, 0x330) = temp_v0 - 1;
+            M2C_FIELD(actor, s8 *, 0x330) = soundTimer - 1;
         }
-        Vec_move_by_heading(arg0 + 0x14, arg0 + 0x1C, M2C_FIELD(arg0, s16 *, 0x56) + 0x800, M2C_FIELD(arg0, s16 *, 0x44), 0, 0);
-        if (!(func_8004B414(arg0) & 0x3000)) {
-            temp_v0_2 = func_80048E6C(arg0);
-            M2C_FIELD(arg0, s16 *, 0x16) = temp_v0_2;
-            M2C_FIELD(arg0, s32 *, 0x20) = (s32) (temp_v0_2 << 0x10);
+        Vec_move_by_heading(actor + 0x14, actor + 0x1C, M2C_FIELD(actor, s16 *, 0x56) + 0x800, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
+        if (!(func_8004B414(actor) & 0x3000)) {
+            floorY = func_80048E6C(actor);
+            M2C_FIELD(actor, s16 *, 0x16) = floorY;
+            M2C_FIELD(actor, s32 *, 0x20) = (s32) (floorY << 0x10);
         }
-        M2C_FIELD(state, s16 *, 0x46) = (s16) (M2C_FIELD(state, u16 *, 0x46) - 1);
+        M2C_FIELD(body, s16 *, 0x46) = (s16) (M2C_FIELD(body, u16 *, 0x46) - 1);
         return;
     }
-    M2C_FIELD(arg0, s8 *, 9) = 1;
-    M2C_FIELD(arg0, s8 *, 0x336) = 0;
-    M2C_FIELD(arg0, s8 *, 0x33B) = 0;
+    M2C_FIELD(actor, s8 *, 9) = 1;
+    M2C_FIELD(actor, s8 *, 0x336) = 0;
+    M2C_FIELD(actor, s8 *, 0x33B) = 0;
 }
 
-/* Recoil step of the walking enemy. Phases 0 and 1 slide it for the frames
- * counted at body 0x4B, backward or forward, losing speed as it goes. Phase 2
- * waits for the recovery animation. Each of them ends by going back to step 1.
- * Afterward the enemy is put on the ground unless it is over a ledge. */
+/* Action 5, the reaction to heavy damage. Steps 0 and 1 slide it backward or forward
+   for the frames counted at body 0x4B, losing speed; step 2 waits for its animation
+   to end. Each then goes back to action 1. The actor is put on the floor unless the
+   map test reports an up or down push. */
 void Actor33_act5(u8 *actor) {
     u8 *body = actor + 0x2E8;
     s32 y;
@@ -1168,7 +1186,9 @@ void Actor33_act5(u8 *actor) {
 void func_80047148(u8 *, u8 *, u8 *);
 void func_80052528(u8 *);
 
-/* Leaves a burst behind and restarts the actor from its home position. */
+/* Action 6, death: leaves a blast at its centre and throws out its pickups. Then it
+   turns its own record into actor kind 0, variant 1, routine 1, placed at the point
+   at 0x190 and moved back and up from there. */
 void Actor33_act6(u8 *actor) {
     u8 *effect = Effect_alloc();
 
@@ -1199,59 +1219,63 @@ void Actor33_act3(void *arg);
 M2C_UNK func_8010A8B8(void *);
 extern ActorVector Player_aim_point;
 
-void func_8010A6C0(void *arg0) {
-    u8 temp_a0;
-    u8 temp_v1;
-    void *state;
+/* Picks the attack for this frame. With the player ahead of the turret, the actor on
+   screen and no cooldown, saves the action and step and starts the cannon (action 3).
+   Outside action 3, a player ahead of the body queues a gun burst, which is then
+   counted down and fired here. */
+void func_8010A6C0(void *actor) {
+    u8 action;
+    u8 gunFlags;
+    void *body;
     u8 *player;
 
     Player_aim_point = *(ActorVector *)&Player_pos;
-    M2C_FIELD(arg0, ActorVector *, 0xC4) = M2C_FIELD(arg0, ActorVector *, 0x188);
-    state = arg0 + 0x2E8;
+    M2C_FIELD(actor, ActorVector *, 0xC4) = M2C_FIELD(actor, ActorVector *, 0x188);
+    body = actor + 0x2E8;
     player = Player_work;
-    if (((u32) M2C_FIELD(arg0, u32 *, 0x80) <= 0x7FFFFFU) && (M2C_FIELD(arg0, u8 *, 6) & 0x80)) {
-        if (Obj_bearing_flags_heading(arg0, player, arg0 + 0x310, arg0 + 0x318, M2C_FIELD(arg0, s16 *, 0x56) + M2C_FIELD(arg0, s16 *, 0x32C)) & 2) {
-            if (M2C_FIELD(arg0, u8 *, 0x33B) == 0) {
-                temp_a0 = M2C_FIELD(arg0, u8 *, 9);
-                M2C_FIELD(arg0, u8 *, 9) = 3U;
-                M2C_FIELD(arg0, u8 *, 0x334) = temp_a0;
-                M2C_FIELD(arg0, u8 *, 0x335) = (u8) M2C_FIELD(arg0, u8 *, 0xA);
-                M2C_FIELD(arg0, u8 *, 0x336) = (u8) (M2C_FIELD(arg0, u8 *, 0x336) | 4);
+    if (((u32) M2C_FIELD(actor, u32 *, 0x80) <= 0x7FFFFFU) && (M2C_FIELD(actor, u8 *, 6) & 0x80)) {
+        if (Obj_bearing_flags_heading(actor, player, actor + 0x310, actor + 0x318, M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(actor, s16 *, 0x32C)) & 2) {
+            if (M2C_FIELD(actor, u8 *, 0x33B) == 0) {
+                action = M2C_FIELD(actor, u8 *, 9);
+                M2C_FIELD(actor, u8 *, 9) = 3U;
+                M2C_FIELD(actor, u8 *, 0x334) = action;
+                M2C_FIELD(actor, u8 *, 0x335) = (u8) M2C_FIELD(actor, u8 *, 0xA);
+                M2C_FIELD(actor, u8 *, 0x336) = (u8) (M2C_FIELD(actor, u8 *, 0x336) | 4);
             } else {
                 goto block_6;
             }
-        } else if (M2C_FIELD(arg0, u8 *, 0x33B) != 0) {
+        } else if (M2C_FIELD(actor, u8 *, 0x33B) != 0) {
 block_6:
-            M2C_FIELD(state, u8 *, 0x53) = (u8) (M2C_FIELD(state, u8 *, 0x53) - 1);
+            M2C_FIELD(body, u8 *, 0x53) = (u8) (M2C_FIELD(body, u8 *, 0x53) - 1);
         }
     }
-    if (M2C_FIELD(arg0, u8 *, 9) != 3) {
-        M2C_FIELD(arg0, ActorVector *, 0xC4) = M2C_FIELD(arg0, ActorVector *, 0x180);
-        if (Obj_aim_bearing_flags(arg0, player, state + 0x28, state + 0x30) & 2) {
-            temp_v1 = M2C_FIELD(state, u8 *, 0x4E);
-            if (!(temp_v1 & 0xA)) {
-                M2C_FIELD(state, u8 *, 0x4E) = (u8) (temp_v1 | 2);
-                M2C_FIELD(state, s8 *, 0x50) = 0x14;
-                M2C_FIELD(state, s8 *, 0x4F) = 3;
-                M2C_FIELD(state, s8 *, 0x51) = 0;
+    if (M2C_FIELD(actor, u8 *, 9) != 3) {
+        M2C_FIELD(actor, ActorVector *, 0xC4) = M2C_FIELD(actor, ActorVector *, 0x180);
+        if (Obj_aim_bearing_flags(actor, player, body + 0x28, body + 0x30) & 2) {
+            gunFlags = M2C_FIELD(body, u8 *, 0x4E);
+            if (!(gunFlags & 0xA)) {
+                M2C_FIELD(body, u8 *, 0x4E) = (u8) (gunFlags | 2);
+                M2C_FIELD(body, s8 *, 0x50) = 0x14;
+                M2C_FIELD(body, s8 *, 0x4F) = 3;
+                M2C_FIELD(body, s8 *, 0x51) = 0;
             }
         }
     }
-    if (M2C_FIELD(arg0, u8 *, 9) == 3) {
-        M2C_FIELD(arg0, s8 *, 0xAC) = 1;
-        M2C_FIELD(state, s8 *, 0x52) = 3;
-        M2C_FIELD(state, u8 *, 0x53) = 0U;
-        M2C_FIELD(state, u8 *, 0x4E) = (u8) (M2C_FIELD(state, u8 *, 0x4E) & 0xF5);
-        Actor33_act3(arg0);
+    if (M2C_FIELD(actor, u8 *, 9) == 3) {
+        M2C_FIELD(actor, s8 *, 0xAC) = 1;
+        M2C_FIELD(body, s8 *, 0x52) = 3;
+        M2C_FIELD(body, u8 *, 0x53) = 0U;
+        M2C_FIELD(body, u8 *, 0x4E) = (u8) (M2C_FIELD(body, u8 *, 0x4E) & 0xF5);
+        Actor33_act3(actor);
     } else {
-        func_8010A8B8(arg0);
+        func_8010A8B8(actor);
     }
 }
 
-/* Burst fire of the walking enemy. While bit 1 or 3 of the body flags at 0x4E
- * is set it waits out two counters, then launches a pair of shots from the
- * muzzle, one to each side, and uses up one burst from the count at 0x4F.
- * A target closer than 0x200000 makes it aim low. */
+/* The gun burst. While bit 1 or 3 of the gun flags at body 0x4E is set it waits out
+   two counters, then spawns a pair of shots, one to each side, and counts down the
+   bursts at body 0x4F. When the player is near, the pair starts lower and closer
+   together and shot field 0x66 is 0 instead of 0x80. */
 s32 func_8010A8B8(void *arg) {
     u8 *actor = arg;
     u8 *body = actor + 0x2E8;
@@ -1324,9 +1348,10 @@ extern void (*D_801161BC[])(u8 *);
 void Mem_copy_words(void *, void *, s32);
 void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 
-/* Per-frame update of the second walker type. Keeps last frame's position,
- * runs the current step, then handles being hit and, while its beam is on,
- * the beam's sound and its damage area. */
+/* Entry of the second turret actor. Saves last frame's position and turret angles,
+   runs the routine for its mode, builds the model and draws the shadow. While flag 8
+   at 0x36A is set it plays a sound as the turret turns, adds its hit sphere and
+   clears the hit word. */
 void func_8010AAD8(u8 *actor) {
     u8 *body = actor + 0x308;
     s16 *pos = (s16 *)(actor + 0x14);
@@ -1359,7 +1384,9 @@ void func_8010AAD8(u8 *actor) {
     *(s32 *)(body + 0x28) = 0;
 }
 
-/* Sets up the enemy's sizes, shadow and health. */
+/* Mode 0 of the second turret actor: loads the model, clears the turret angles and
+   work at 0x308, takes its contact attack and life from the parameter table and sets
+   up its sight probe. */
 void func_8010AC9C(u8 *actor) {
     u8 value;
     s32 link;
@@ -1409,10 +1436,9 @@ void func_8010AC9C(u8 *actor) {
 s32 Sight_probe_check_heading(void *, void *, s32);
 extern void (*D_801161C8[])(u8 *);
 
-/* Per-frame update of the second walker type, whose private block is at 0x308.
- * Notes whether the player is in view, takes off any damage received (low 24
- * bits of the hit word), switches to step 3 when its health runs out, and
- * then runs the current step. */
+/* Mode 1 of the second turret actor. Notes whether the player is in sight along the
+   turret's heading, takes off any damage (low 24 bits of the hit word), starts action
+   3 when life is gone, then runs the action. */
 void func_8010ADD8(u8 *actor) {
     u8 *body = actor + 0x308;
     s32 damage;
@@ -1471,43 +1497,47 @@ void func_8010AEE4(void) {
 
 void func_8010B548(void *);
 
-void func_8010AF04(void *arg0) {
-    s8 temp_v0;
-    u8 temp_a0;
-    u8 temp_v1;
-    void *state;
+/* Action 0 of the second turret actor: waits. The player stays noticed for 180 frames
+   after leaving sight. While in sight, in range, ahead of the turret and with no
+   cooldown, it gets 3 shots and starts action 1. While noticed or hit, it turns the
+   turret and aims the gun. */
+void func_8010AF04(void *actor) {
+    s8 cooldown;
+    u8 flags;
+    u8 memory;
+    void *body;
     u8 *player;
 
-    state = arg0 + 0x308;
+    body = actor + 0x308;
     player = Player_work;
-    temp_v0 = M2C_FIELD(arg0, s8 *, 0x36C);
-    if (temp_v0 != 0) {
-        M2C_FIELD(arg0, s8 *, 0x36C) = (s8) (temp_v0 - 1);
+    cooldown = M2C_FIELD(actor, s8 *, 0x36C);
+    if (cooldown != 0) {
+        M2C_FIELD(actor, s8 *, 0x36C) = (s8) (cooldown - 1);
     }
-    temp_a0 = M2C_FIELD(arg0, u8 *, 0x36A);
-    if (!(temp_a0 & 0x10)) {
-        temp_v1 = M2C_FIELD(arg0, u8 *, 0x36B);
-        if (temp_v1 == 0) {
-            M2C_FIELD(arg0, u8 *, 0x36A) = (u8) (temp_a0 & 0xEF);
+    flags = M2C_FIELD(actor, u8 *, 0x36A);
+    if (!(flags & 0x10)) {
+        memory = M2C_FIELD(actor, u8 *, 0x36B);
+        if (memory == 0) {
+            M2C_FIELD(actor, u8 *, 0x36A) = (u8) (flags & 0xEF);
         } else {
-            M2C_FIELD(arg0, u8 *, 0x36B) = (u8) (temp_v1 - 1);
-            M2C_FIELD(arg0, u8 *, 0x36A) = (u8) (M2C_FIELD(arg0, u8 *, 0x36A) | 0x10);
+            M2C_FIELD(actor, u8 *, 0x36B) = (u8) (memory - 1);
+            M2C_FIELD(actor, u8 *, 0x36A) = (u8) (M2C_FIELD(actor, u8 *, 0x36A) | 0x10);
         }
     } else {
-        M2C_FIELD(arg0, u8 *, 0x36B) = 0xB4U;
-        if ((u32) (M2C_FIELD(arg0, s32 *, 0x80) + 0xFFFF7FFF) <= 0xA17FFEU) {
+        M2C_FIELD(actor, u8 *, 0x36B) = 0xB4U;
+        if ((u32) (M2C_FIELD(actor, s32 *, 0x80) + 0xFFFF7FFF) <= 0xA17FFEU) {
             Player_aim_point = *(ActorVector *)&Player_pos;
-            M2C_FIELD(arg0, ActorVector *, 0xC4) = M2C_FIELD(arg0, ActorVector *, 0x190);
-            if ((Obj_bearing_flags_heading(arg0, player, arg0 + 0x34C, arg0 + 0x354, M2C_FIELD(arg0, s16 *, 0x56) + M2C_FIELD(arg0, s16 *, 0x322)) & 2) && (M2C_FIELD(arg0, s8 *, 0x36C) == 0)) {
-                M2C_FIELD(arg0, s8 *, 9) = 1;
-                M2C_FIELD(arg0, s8 *, 0x36E) = 0;
-                M2C_FIELD(arg0, s8 *, 0x36D) = 3;
+            M2C_FIELD(actor, ActorVector *, 0xC4) = M2C_FIELD(actor, ActorVector *, 0x190);
+            if ((Obj_bearing_flags_heading(actor, player, actor + 0x34C, actor + 0x354, M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(actor, s16 *, 0x322)) & 2) && (M2C_FIELD(actor, s8 *, 0x36C) == 0)) {
+                M2C_FIELD(actor, s8 *, 9) = 1;
+                M2C_FIELD(actor, s8 *, 0x36E) = 0;
+                M2C_FIELD(actor, s8 *, 0x36D) = 3;
             }
         }
     }
-    if (M2C_FIELD(state, u8 *, 0x62) & 0x14) {
-        M2C_FIELD(state, s16 *, 0x1A) = (s16) (((u16) M2C_FIELD(state, s16 *, 0x1A) + Vec_turn_step(arg0 + 0x14, player + 0x14, (M2C_FIELD(arg0, s16 *, 0x56) + M2C_FIELD(state, s16 *, 0x1A)) & 0xFFF, 0x10)) & 0xFFF);
-        func_8010B548(arg0);
+    if (M2C_FIELD(body, u8 *, 0x62) & 0x14) {
+        M2C_FIELD(body, s16 *, 0x1A) = (s16) (((u16) M2C_FIELD(body, s16 *, 0x1A) + Vec_turn_step(actor + 0x14, player + 0x14, (M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(body, s16 *, 0x1A)) & 0xFFF, 0x10)) & 0xFFF);
+        func_8010B548(actor);
     }
 }
 
@@ -1518,11 +1548,10 @@ void Obj_throw_at_gravity(void *, void *, s32, s32, s32);
 s32 rcos(s32);
 s32 rsin(s32);
 
-/* Firing step of the second walker type. Turns its gun a little toward the
- * player, launches a homing shot from the muzzle with a flash, and picks the
- * shot's target: the player if the line of fire is clear, otherwise a point
- * straight behind itself at the player's distance. Then it uses up one shot
- * and moves to step 2. */
+/* Action 1 of the second turret actor: turns the turret a little toward the player
+   and lobs a shot from the muzzle with a puff. The aim point is the player if ahead
+   of the turret, otherwise a point straight ahead at the player's distance. Then it
+   uses up one shot and starts action 2. */
 void func_8010B0A8(u8 *actor) {
     u8 *body = actor + 0x308;
     u8 *player = Player_work;
@@ -1576,36 +1605,40 @@ void func_8010B0A8(u8 *actor) {
     }
 }
 
-void func_8010B374(void *arg0) {
-    u8 temp_v0;
-    void *state;
+/* Action 2 of the second turret actor: the pause after a shot. Once the timer is
+   below 60 it turns and aims again while it notices the player. At 0 it starts action
+   1 if shots are left, else reloads 3, sets a 60 frame cooldown and starts action 0. */
+void func_8010B374(void *actor) {
+    u8 timer;
+    void *body;
     u8 *player;
 
-    state = arg0 + 0x308;
+    body = actor + 0x308;
     player = Player_work;
-    if ((M2C_FIELD(arg0, u8 *, 0x36A) & 0x14) && ((u8) M2C_FIELD(arg0, u8 *, 0x36E) < 0x3CU)) {
-        M2C_FIELD(arg0, s16 *, 0x322) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x322) + Vec_turn_step(arg0 + 0x14, player + 0x14, (M2C_FIELD(arg0, s16 *, 0x56) + M2C_FIELD(arg0, s16 *, 0x322)) & 0xFFF, 0x10)) & 0xFFF);
-        func_8010B548(arg0);
+    if ((M2C_FIELD(actor, u8 *, 0x36A) & 0x14) && ((u8) M2C_FIELD(actor, u8 *, 0x36E) < 0x3CU)) {
+        M2C_FIELD(actor, s16 *, 0x322) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x322) + Vec_turn_step(actor + 0x14, player + 0x14, (M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(actor, s16 *, 0x322)) & 0xFFF, 0x10)) & 0xFFF);
+        func_8010B548(actor);
     }
-    temp_v0 = M2C_FIELD(state, u8 *, 0x66);
-    if (temp_v0 == 0) {
-        if (M2C_FIELD(state, s8 *, 0x65) != 0) {
-            M2C_FIELD(arg0, s8 *, 9) = 1;
+    timer = M2C_FIELD(body, u8 *, 0x66);
+    if (timer == 0) {
+        if (M2C_FIELD(body, s8 *, 0x65) != 0) {
+            M2C_FIELD(actor, s8 *, 9) = 1;
             return;
         }
-        M2C_FIELD(state, s8 *, 0x65) = 3;
-        M2C_FIELD(state, s8 *, 0x64) = 0x3C;
-        M2C_FIELD(arg0, s8 *, 9) = 0;
+        M2C_FIELD(body, s8 *, 0x65) = 3;
+        M2C_FIELD(body, s8 *, 0x64) = 0x3C;
+        M2C_FIELD(actor, s8 *, 9) = 0;
         return;
     }
-    M2C_FIELD(state, u8 *, 0x66) = (u8) (temp_v0 - 1);
+    M2C_FIELD(body, u8 *, 0x66) = (u8) (timer - 1);
 }
 
-/* Destroys the second walker type. Leaves a blast at its body point. The
- * first variant then becomes a piece of wreckage thrown from that point;
- * the others go to routine 2.
- * The test of actor after the throw does nothing. It only keeps actor in use past the call, as
- * the original must have, so that the lines before it read through the saved register. */
+/* Action 3 of the second turret actor, death: leaves a blast at its body point and
+   throws out its pickups. Variant 0 then turns its own record into actor kind 0,
+   variant 1, routine 1 at that point; other variants go to mode 2.
+   The test of actor after the move does nothing. It keeps actor in use past the call,
+   as the original must have, so that the lines before it read through the saved
+   register. */
 void func_8010B444(u8 *actor) {
     u8 *blast = Effect_alloc();
 
@@ -1642,11 +1675,9 @@ void func_8010B768(void *, s32, s32);
 void func_8010B7C0(void *, s32, s32);
 void func_8010B804(void *, s32, s32);
 
-/* Turns the second walker's head toward the player. On a frame where the
- * head angle was not yet refreshed it takes a new aim angle; otherwise it
- * works from the stored one. Either way, when the old and new angles lie in
- * opposite halves of the circle it picks the routine for crossing the
- * front or the back. */
+/* Aims the gun's pitch at the player. A new launch pitch is worked out only when the
+   distance to the player has changed; otherwise the pitch keeps stepping toward the
+   stored one. A change that crosses the 0 angle is stepped through 0. */
 void func_8010B548(void *arg) {
     u8 *actor = arg;
     u8 *body = actor + 0x308;
@@ -1695,8 +1726,8 @@ void func_8010B548(void *arg) {
     *(s32 *)(body + 0x40) = *(s32 *)(actor + 0x80);
 }
 
-/* While the two are more than 0x20 apart, steps the actor's angle 0x20 AWAY from the wanted one
-   (the twin below steps toward it). Otherwise sets it to the wanted one. */
+/* Steps the pitch toward the wanted one by 0x20 the way round through 0, or sets it
+   when the two are within 0x20 as numbers. */
 void func_8010B710(void *arg, s16 wanted, s16 current) {
     typedef struct { u8 pad0[0x328]; s16 angle; } Actor_8010B710;
     Actor_8010B710 *actor = arg;
@@ -1712,7 +1743,8 @@ void func_8010B710(void *arg, s16 wanted, s16 current) {
     }
 }
 
-/* Moves the actor's angle toward the wanted one, by at most 0x20 each call. */
+/* Steps the pitch toward the wanted one by 0x20 without passing through 0, or sets it
+   when the two are within 0x20. */
 void func_8010B768(arg, wanted, current)
     void *arg;
     s16 wanted;
@@ -1732,7 +1764,9 @@ void func_8010B768(arg, wanted, current)
     }
 }
 
-/* Keeps the target near the wanted value when they are far apart. */
+/* For a new aim across the 0 angle: the caller has already stored the new pitch; if
+   it is more than 0x20 from the old one (a1), puts the pitch 0x20 from the old one,
+   toward the new one through 0. */
 void func_8010B7C0(void *arg, s32 a1, s32 a2) {
     s16 want = a1;
     s16 cur = a2;
@@ -1747,7 +1781,8 @@ void func_8010B7C0(void *arg, s32 a1, s32 a2) {
     }
 }
 
-/* Keeps the target near the wanted value when they are far apart. */
+/* For a new aim that does not cross 0: if the new pitch is more than 0x20 from the old
+   one (a1), puts the pitch 0x20 from the old one toward the new one. */
 void func_8010B804(void *arg, s32 a1, s32 a2) {
     s16 want = a1;
     s16 cur = a2;
@@ -1961,7 +1996,9 @@ void func_8010BC6C(BOSS_WORK *actor) {
     actor->targetPitch = (rand() & 0xF) - 8;
 }
 
-/* Steps the sliding door through its opening states. */
+/* Big actor 0x01. Mode 0 sets it up; mode 1 holds the start of the animation; mode 2
+   only animates; mode 3 moves it 4 units down x and turns it by 0x20 a frame for 64
+   frames. What sets the mode after init is not known. */
 void Big_actor01_main(UpdateActor *actor)
 {
     actor->prevPos = actor->pos;
@@ -2004,28 +2041,30 @@ void Big_actor01_main(UpdateActor *actor)
 
 extern s32 (*Big_actor01_r1_mode_tbl[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Big_actor01_r1_main(void *arg0) {
-    s32 var_v1;
-    void *var_v0;
+/* Entry of big actor 0x01, routine 1: runs the mode by byte 8, then clears the hit words that the
+   spheres registered during the frame have filled (0x454, 0x490, 0x4A0 and six from 0x4D0). */
+void Big_actor01_r1_main(void *actor) {
+    s32 i;
+    void *hit_row;
 
-    Big_actor01_r1_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
-    var_v1 = 5;
-    var_v0 = arg0 + 0x490;
-    M2C_FIELD(arg0, s32 *, 0x454) = 0;
-    M2C_FIELD(arg0, s32 *, 0x490) = 0;
-    M2C_FIELD(arg0, s32 *, 0x4A0) = 0;
+    Big_actor01_r1_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
+    i = 5;
+    hit_row = actor + 0x490;
+    M2C_FIELD(actor, s32 *, 0x454) = 0;
+    M2C_FIELD(actor, s32 *, 0x490) = 0;
+    M2C_FIELD(actor, s32 *, 0x4A0) = 0;
     do {
-        M2C_FIELD(var_v0, s32 *, 0x90) = 0;
-        var_v1 -= 1;
-        var_v0 -= 0x10;
-    } while (var_v1 >= 0);
+        M2C_FIELD(hit_row, s32 *, 0x90) = 0;
+        i -= 1;
+        hit_row -= 0x10;
+    } while (i >= 0);
 }
 
-/* Sets up the large enemy and its work area. */
 extern u8 **Big_actor_param_tbl;
 void Big_actor01_r1_play(u8 *actor);
 
+/* Mode 0: model, scale, angles and the work block at 0x440; life and the separate pool of the six side
+   spheres come from the actor's parameter row (bytes 8 and 0xE). Runs the play mode once at the end. */
 void Big_actor01_r1_init(u8 *actor) {
     u8 *work = actor + 0x440;
     s32 i;
@@ -2087,7 +2126,9 @@ void Big_actor01_r1_init(u8 *actor) {
 
 #include "stage_walker_8010c0a0.h"
 
-/* Updates the walker: damage, state, animation, hit areas and the voice notices for lost life and armor. */
+/* Mode 1: takes pending damage, runs the action by byte 9 and, when the action says it is done (work flag 1),
+   moves on: to the action picked, to 5, to 7 (player standing on it) or to 6. Then animation, hit spheres, shadow,
+   the driving sound and one-time messages 1 to 6 as the side pool and the life drop. */
 void Big_actor01_r1_play(u8 *arg) {
     extern void (*Big_actor01_r1_act_tbl[])();
     extern Vec_8010C0A0 D_80116260[];
@@ -2305,7 +2346,8 @@ void Big_actor01_r1_play(u8 *arg) {
 void Shot_free(void *work);
 void Big_actor_free(void *work);
 
-/* Stops the two parts, removes the attached effects and frees the actor. */
+/* Mode 2: sets byte 0xA of the two effects made when the side pool ran out to 2 (they test byte 8 for
+   that, so this does not close them), frees the two shots it may still hold, then frees the actor. */
 M2C_UNK Big_actor01_r1_free(actor)
     u8 *actor;
 {
@@ -2326,8 +2368,7 @@ M2C_UNK Big_actor01_r1_free(actor)
     Big_actor_free(actor);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void Big_actor01_r1_mode3(void) {
 }
 
@@ -2352,7 +2393,9 @@ typedef struct {
 
 #define ABS_8010CBBC(x) ((x) < 0 ? -(x) : (x))
 
-/* Waits up to a second, then picks the next attack from where the player stands and how far away they are. */
+/* Action 0: after animation 0, waits up to 60 frames and puts the next action in byte 0xD: 3 or 4 when the
+   time runs out; earlier, with no delay running: 1 (player at another height), 2 or 0xB (ahead, near or farther).
+   While the player stands on the actor it only waits out the time. */
 void Big_actor01_r1_act0(u8 *actor) {
     s32 func_8010E95C(u8 *actor);
     Work_8010CBBC *work = (Work_8010CBBC *)(actor + 0x440);
@@ -2401,7 +2444,8 @@ void Big_actor01_r1_act0(u8 *actor) {
 }
 #undef ABS_8010CBBC
 
-/* Turns to the player, grabs a thrown object, holds it while it is active, then releases it and ends the action. */
+/* Action 1: turns toward the player, makes a homing shot at joint 3, waits until the shot's byte 0xC is
+   set and 14 frames more, then lets it go. Ends with a 120 frame delay before the next pick. */
 void Big_actor01_r1_act1(u8 *actor) {
     u8 *work = actor + 0x440;
     u8 *player = Player_work;
@@ -2498,7 +2542,9 @@ typedef struct {
     u16 bits;
 } Work_8010CFE8;
 
-/* Moves the actor out from its spot toward its heading and plays a swing: turn right, sweep left, turn back. */
+/* Action 2: keeps going round the circle (radius 0x5000 about a fixed point) while it swings: the hit
+   sphere of joint 8 is on first, then that of joint 3, and the heading turns one way and back. Ends with a
+   90 frame delay before the next pick. */
 void Big_actor01_r1_act2(void *arg) {
     extern Vec_8010CFE8 D_80116248;
     extern Fixed_8010CFE8 D_80116250;
@@ -2607,7 +2653,10 @@ typedef struct {
     u8 pad77[0x49];
     void *holder;
 } Player_8010D2F4;
-/* Swallows the player: turns to them, opens the mouth, fires one shot forward, waits, then closes and ends the action. */
+/* Action 3: turns its back to the player, opens the hatch (work flag 2 puts on the sphere through which
+   life is taken) and sends one actor of kind 0 (routine 6) out of it, facing backward; waits for that actor to
+   set the 0x2 bit of byte 0xF, then closes. No turning while the player stands on it. With no actor slot free
+   nothing is sent and the hatch stays open. */
 void Big_actor01_r1_act3(void *arg) {
 #define actor ((Actor_8010D2F4 *)arg)
 #define ABS_8010D2F4(x) ((x) < 0 ? -(x) : (x))
@@ -2739,7 +2788,8 @@ typedef struct {
     u8 pad77[0x49];
     void *holder;
 } Player_8010D6C0;
-/* Swallows the player: turns to them, opens the mouth, fires four shots at random angles, waits, then closes and ends the action. */
+/* Action 4: turns its back to the player, opens the hatch (work flag 2), puts four shots of kind 3 out of it
+   at random angles from 0x200 to one side to 0x1FF to the other of straight behind, waits and closes. */
 void Big_actor01_r1_act4(void *arg) {
 #define actor ((Actor_8010D6C0 *)arg)
 #define ABS_8010D6C0(x) ((x) < 0 ? -(x) : (x))
@@ -2834,7 +2884,9 @@ void Big_actor01_r1_act4(void *arg) {
 #undef actor
 }
 
-/* Attack sequence: rise, slam with a shake, then recover. */
+/* Action 5, entered after action 3 when the 0x4 bit of byte 0xF was set, that is when the actor it sent was
+   driven back still holding its load. Takes the life of parameter byte 0xB (work flag 0x400), flashes white and shakes the
+   camera, then sets a 120 frame delay. */
 void Big_actor01_r1_act5(u8 *actor) {
     s32 i;
     s32 color;
@@ -2879,41 +2931,42 @@ void Big_actor01_r1_act5(u8 *actor) {
 M2C_UNK Sound_call2(M2C_UNK, void *);
 M2C_UNK Swing_Camera2(M2C_UNK, M2C_UNK, M2C_UNK, void *);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Big_actor01_r1_act10(void *arg0) {
-    s32 temp_v1;
-    u8 temp_a0;
-    void *temp_s0;
+/* Action 10, set when the pool of the six side spheres runs out: the same animations as action 5 with the
+   step sound and camera shake, but no flash and no delay set. */
+void Big_actor01_r1_act10(void *actor) {
+    s32 step_no;
+    u8 step;
+    void *pos;
 
-    temp_a0 = M2C_FIELD(arg0, u8 *, 0xA);
-    temp_v1 = temp_a0 & 0xFF;
-    switch (temp_v1) {                              /* irregular */
+    step = M2C_FIELD(actor, u8 *, 0xA);
+    step_no = step & 0xFF;
+    switch (step_no) {                              /* irregular */
     case 0:
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (temp_a0 + 1);
-        M2C_FIELD(arg0, s8 *, 0xAC) = 0xC;
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (step + 1);
+        M2C_FIELD(actor, s8 *, 0xAC) = 0xC;
         return;
     case 1:
-        if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
-            M2C_FIELD(arg0, u8 *, 0xA) = (u8) (temp_a0 + 1);
-            M2C_FIELD(arg0, s8 *, 0xAC) = 8;
+        if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
+            M2C_FIELD(actor, u8 *, 0xA) = (u8) (step + 1);
+            M2C_FIELD(actor, s8 *, 0xAC) = 8;
             return;
         }
         return;
     case 2:
-        if (M2C_FIELD(arg0, s8 *, 0xA6) != 0) {
-            temp_s0 = arg0 + 0x14;
-            Sound_call2(0x151, temp_s0);
-            Swing_Camera2(0x10, 0x400, 0x2000, temp_s0);
+        if (M2C_FIELD(actor, s8 *, 0xA6) != 0) {
+            pos = actor + 0x14;
+            Sound_call2(0x151, pos);
+            Swing_Camera2(0x10, 0x400, 0x2000, pos);
         }
-        if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
-            M2C_FIELD(arg0, s8 *, 0xAC) = 0xB;
-            M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+        if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
+            M2C_FIELD(actor, s8 *, 0xAC) = 0xB;
+            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
             return;
         }
         break;
     case 3:
-        if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
-            M2C_FIELD(arg0, u16 *, 0x440) = (u16) (M2C_FIELD(arg0, u16 *, 0x440) | 1);
+        if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
+            M2C_FIELD(actor, u16 *, 0x440) = (u16) (M2C_FIELD(actor, u16 *, 0x440) | 1);
         }
         break;
     }
@@ -2971,7 +3024,9 @@ typedef struct {
 
 #define ABS_8010DD20(x) ((x) < 0 ? -(x) : (x))
 
-/* Circles the middle of the room while facing the player, then chooses the next attack from the distance and the direction, or when the time is up. */
+/* Action 6: drives round a circle (radius 0x5000 about a fixed point), the model turned along the path and
+   the heading easing toward it; picks the next action as action 0 does, after at most 120 frames.
+   Work flag 0x80 reverses the direction on entry. */
 void Big_actor01_r1_act6(void *arg) {
     extern Pos_8010DD20 D_80116248;
     extern Fixed_8010DD20 D_80116250;
@@ -3051,7 +3106,9 @@ void Big_actor01_r1_act6(void *arg) {
 s32 Vec_facing_check_fixed(void *, s32, s32, void *, s32, s32);
 extern s16 Player_heading;
 
-/* Picks the side step by whether the player is in view, then waits for it to end. */
+/* Action 7, chosen when an action ends with the player standing on the actor after it took a hit through the
+   hatch: swings on one side, animation 6 with the sphere of joint 3 or animation 7 with that of joint 8, by
+   where the player is. */
 void Big_actor01_r1_act7(u8 *actor) {
     u8 step = actor[0xA];
     u8 *player = Player_work;
@@ -3083,7 +3140,9 @@ M2C_UNK MojiTaskExec2(M2C_UNK, M2C_UNK);
 M2C_UNK Sce_flag_on(M2C_UNK);
 M2C_UNK func_8005D6E8(u8 *);
 
-/* Run the turret's volley: aim, fire several shots, then recover. */
+/* Action 8, the death: shows message 8, spawns 32 blasts in four rings of eight, turns the hit spheres
+   off, and when the message has closed goes to action 9, sets story flag 0x604 and removes the life gauge.
+   The actor's colour flashes all the while. */
 void Big_actor01_r1_act8(u8 *actor) {
     u8 *work = actor + 0x440;
     u8 *effect;
@@ -3157,9 +3216,9 @@ void Big_actor01_r1_act8(u8 *actor) {
     *(u16 *)(work + 0xF6) = (*(u16 *)(work + 0xF6) + 1) & 0xF;
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Big_actor01_r1_act9(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 172) = 10;
+/* Action 9, after the death: only asks for animation 10 each frame. */
+void Big_actor01_r1_act9(void *actor) {
+    M2C_FIELD(actor, s8 *, 172) = 10;
 }
 
 typedef struct {
@@ -3185,7 +3244,8 @@ typedef struct {
     s8 *right;
 } Work_8010E590;
 
-/* Turns to the player, makes the two arm objects, waits until each one is ready and then lets them go. */
+/* Action 11: turns toward the player, makes a homing shot at each of joints 3 and 8, waits until each
+   one that exists has byte 0xC set, then lets them go. Ends with a 120 frame delay before the next pick. */
 void Big_actor01_r1_act11(void *arg) {
     s32 func_8010EE60(u8 *actor, s32 index);
     Actor_8010E590 *actor = arg;
@@ -3280,23 +3340,27 @@ void Big_actor01_r1_act11(void *arg) {
 extern s8 D_800B5226;
 extern u8 *D_800B5270;
 
-/* Turns the actor away when it cannot reach the player. */
-s32 func_8010E8A0(u8 *work) {
-    u16 *flags = (u16 *)(work + 0x440);
+/* Called as an attack ends, before action 6: unless the player stands on the actor or is in front of the
+   angle kept at 0x484, sets work flag 0x80 (action 6 then circles the other way) and adds half a turn to the
+   model's turn at 0x482. Always returns 1. */
+s32 func_8010E8A0(u8 *actor) {
+    u16 *flags = (u16 *)(actor + 0x440);
     u8 *player = Player_work;
 
-    if ((D_800B5226 != 0 && D_800B5270 == work) ||
-        Vec_facing_check_fixed(work + 0x1C, *(u16 *)(work + 0x484), 0x400, player + 0x1C, Player_heading, 0x800) != 0) {
+    if ((D_800B5226 != 0 && D_800B5270 == actor) ||
+        Vec_facing_check_fixed(actor + 0x1C, *(u16 *)(actor + 0x484), 0x400, player + 0x1C, Player_heading, 0x800) != 0) {
         *flags &= 0xFF7F;
     } else {
-        *(u16 *)(work + 0x440) |= 0x80;
-        *(u16 *)(work + 0x482) = (*(u16 *)(work + 0x482) + 0x800) & 0xFFF;
+        *(u16 *)(actor + 0x440) |= 0x80;
+        *(u16 *)(actor + 0x482) = (*(u16 *)(actor + 0x482) + 0x800) & 0xFFF;
     }
     return 1;
 }
 
+/* Picks the hatch attack at random: returns 3 or 4. 4 comes 6 times in 16 while the player stands on the
+   actor, 9 in 16 otherwise. */
 s32 func_8010E95C(u8 *actor) {
-    u8 *state = actor + 0x440;
+    u8 *work = actor + 0x440;
 
     if (D_800B5226 != 0 && D_800B5270 == actor) {
         if ((*(u16 *)(D_800B5270 + 0x442) & 0xF) < 6) {
@@ -3304,7 +3368,7 @@ s32 func_8010E95C(u8 *actor) {
         }
         return 3;
     }
-    if ((*(u16 *)(state + 2) & 0xF) < 9) {
+    if ((*(u16 *)(work + 2) & 0xF) < 9) {
         return 4;
     }
     return 3;
@@ -3312,8 +3376,9 @@ s32 func_8010E95C(u8 *actor) {
 
 u8 *Model_face_get(s32, s32);
 u8 *Model_vertex_get(s32, s32);
-// Fetches the three parts of each of three limbs and shifts them out or in.
-void func_8010E9C8(u8 *actor, s32 side) {
+/* One frame of the hatch: in each of the three detail lists, moves two vertices of part 0xE and the v
+   of two corners of one face. closing 0 opens, any other value shuts. */
+void func_8010E9C8(u8 *actor, s32 closing) {
     u8 *work = actor + 0x440;
     s16 i;
     u8 *part;
@@ -3322,7 +3387,7 @@ void func_8010E9C8(u8 *actor, s32 side) {
         *(u8 **)(work + 0x34) = Model_face_get(*(s32 *)(actor + 0x88), (i << 24) | 0x10E01);
         *(u8 **)(work + 0x38) = Model_vertex_get(*(s32 *)(actor + 0x88), (i << 24) | 0x10E04);
         *(u8 **)(work + 0x3C) = Model_vertex_get(*(s32 *)(actor + 0x88), (i << 24) | 0x10E05);
-        if (side == 0) {
+        if (closing == 0) {
             part = *(u8 **)(work + 0x38);
             *(u16 *)(part + 2) -= 0x58;
             part = *(u8 **)(work + 0x3C);
@@ -3348,26 +3413,27 @@ u8 *Big_actor_alloc();
 void Vec_fixed_to_short(void *, void *);
 void func_8005D620();
 
-/* Spawns the falling light; returns 1 when no slot is free. */
+/* Spawns a big actor of kind 1, routine 1, at a fixed place and gives it a HUD bar of kind
+   0x50. Returns 1 when no slot is free. */
 s32 func_8010EB40(void) {
-    u8 *light = Big_actor_alloc();
+    u8 *big = Big_actor_alloc();
 
-    if (light != 0) {
-        light[0] = 1;
-        light[2] = 1;
-        light[3] = 0;
-        light[4] = 1;
-        light[0xC] = 1;
-        light[0xD] = 0;
-        light[0xE] = 0;
-        light[0xF] = 1;
-        *(s32 *)(light + 0x1C) = 0xEB000000;
-        *(s32 *)(light + 0x20) = 0xFFFF0000;
-        *(s32 *)(light + 0x24) = 0x1A000000;
-        Vec_fixed_to_short(light + 0x1C, light + 0x14);
-        *(u16 *)(light + 0xB0) = 0;
-        *(u16 *)(light + 0x6E) = 0;
-        func_8005D620(light, 0, 0, 0x50, 0x208080);
+    if (big != 0) {
+        big[0] = 1;
+        big[2] = 1;
+        big[3] = 0;
+        big[4] = 1;
+        big[0xC] = 1;
+        big[0xD] = 0;
+        big[0xE] = 0;
+        big[0xF] = 1;
+        *(s32 *)(big + 0x1C) = 0xEB000000;
+        *(s32 *)(big + 0x20) = 0xFFFF0000;
+        *(s32 *)(big + 0x24) = 0x1A000000;
+        Vec_fixed_to_short(big + 0x1C, big + 0x14);
+        *(u16 *)(big + 0xB0) = 0;
+        *(u16 *)(big + 0x6E) = 0;
+        func_8005D620(big, 0, 0, 0x50, 0x208080);
         return 0;
     }
     return 1;
@@ -3376,7 +3442,9 @@ s32 func_8010EB40(void) {
 #include "stage_w5_hurt_8010ebe8.h"
 s32 Pl_invincible_on();
 
-/* Applies the damage recorded at 0x454 and reacts to it. */
+/* Takes the life for the hit word at 0x454 (only with bits 0x18000000; other hits just sound). At 0 life
+   sets action 8 if Pl_invincible_on agrees, else keeps 1. Damage adds up toward a second sound, and the
+   joints flash white. Always returns 1. */
 s32 func_8010EBE8(u8 *actor) {
     Part_8010EBE8 *part = (Part_8010EBE8 *)(actor + 0x440);
     s32 hit = *(s32 *)(actor + 0x454);
@@ -3423,68 +3491,72 @@ s32 func_8010EBE8(u8 *actor) {
 
 void ApplyMatrix(void *, void *, void *);
 
-/* Hangs a piece below one of the actor's joints. */
+/* Keeps an unfired shot at its joint: writes the shot's position from the joint's matrix and place,
+   0x7D0 along the joint's own y axis. */
 void func_8010ED90(u8 *actor, s32 joint) {
-    u8 *part = *(u8 **)((s32)actor + ((joint >> 3) << 2) + 0x4C0);
+    u8 *shot = *(u8 **)((s32)actor + ((joint >> 3) << 2) + 0x4C0);
 
-    *(s16 *)(part + 0x14) = 0;
-    *(s16 *)(part + 0x16) = 0x7D0;
-    *(s16 *)(part + 0x18) = 0;
-    ApplyMatrix(actor + 0x240 + joint * 32, part + 0x14, part + 0x1C);
+    *(s16 *)(shot + 0x14) = 0;
+    *(s16 *)(shot + 0x16) = 0x7D0;
+    *(s16 *)(shot + 0x18) = 0;
+    ApplyMatrix(actor + 0x240 + joint * 32, shot + 0x14, shot + 0x1C);
     actor += joint * 8;
-    *(s16 *)(part + 0x14) = *(u16 *)(actor + 0x180) + *(s32 *)(part + 0x1C);
-    *(s16 *)(part + 0x16) = *(u16 *)(actor + 0x182) + *(s32 *)(part + 0x20);
-    *(s16 *)(part + 0x18) = *(u16 *)(actor + 0x184) + *(s32 *)(part + 0x24);
-    *(s32 *)(part + 0x1C) = *(s16 *)(part + 0x14) << 16;
-    *(s32 *)(part + 0x20) = *(s16 *)(part + 0x16) << 16;
-    *(s32 *)(part + 0x24) = *(s16 *)(part + 0x18) << 16;
+    *(s16 *)(shot + 0x14) = *(u16 *)(actor + 0x180) + *(s32 *)(shot + 0x1C);
+    *(s16 *)(shot + 0x16) = *(u16 *)(actor + 0x182) + *(s32 *)(shot + 0x20);
+    *(s16 *)(shot + 0x18) = *(u16 *)(actor + 0x184) + *(s32 *)(shot + 0x24);
+    *(s32 *)(shot + 0x1C) = *(s16 *)(shot + 0x14) << 16;
+    *(s32 *)(shot + 0x20) = *(s16 *)(shot + 0x16) << 16;
+    *(s32 *)(shot + 0x24) = *(s16 *)(shot + 0x18) << 16;
 }
 
 #include "stage_w7_8010ee60.h"
 
-/* Spawns a child actor at one of the actor's stored points. */
-s32 func_8010EE60(u8 *actor, s32 index)
+/* Makes a shot of kind 2 at a joint's position and keeps it at 0x4C0 (joint 3) or 0x4C4 (joint 8).
+   Returns 1, or 0 when no shot slot is free. */
+s32 func_8010EE60(u8 *actor, s32 joint)
 {
     UpdateActor *child;
     Work8010EE60 *work = (Work8010EE60 *)(actor + 0x440);
 
     child = (UpdateActor *)Shot_alloc();
     if (child) {
-        work->child[index >> 3] = child;
+        work->child[joint >> 3] = child;
         child->flags = 1;
         child->kind = 2;
         child->pad3[1] = 0;
         child->pad3[0] = 0;
         child->options = 0;
-        child->pos = *(ActorVector *)(actor + index * 8 + 0x180);
+        child->pos = *(ActorVector *)(actor + joint * 8 + 0x180);
         child->fixed.x = child->pos.x << 16;
         child->fixed.y = child->pos.y << 16;
         child->fixed.z = child->pos.z << 16;
         return 1;
     }
-    work->child[index >> 3] = 0;
+    work->child[joint >> 3] = 0;
     return 0;
 }
 
-/* Applies the hits on every part and starts the collapse when out of life. */
 #include "stage_drop_8010ef3c.h"
 extern Drop8010EF3C D_801161F8[];
 u8 *func_80113C4C(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag);
 s32 MojiTaskExec2(s32, s32);
 
+/* Adds up the hits on the six side spheres and takes them from their own pool (kept at 1 while work flag
+   0x2000 is set). When it runs out: half the circling speed, two effects, action 10, message 7 and the life
+   of parameter byte 0xF (work flag 0x4000). Always returns 1. */
 s32 func_8010EF3C(u8 *actor) {
     u8 *work = actor + 0x440;
-    s32 flags = 0;
+    s32 kinds = 0;
     s32 damage = 0;
     s32 i;
     Drop8010EF3C *drop;
 
     for (i = 0; i < 6; i++) {
         damage += ((Slot8010EF3C *)(work + 0x90))[i].hit & 0xFFFFFF;
-        flags |= ((Slot8010EF3C *)(work + 0x90))[i].hit & 0x38000000;
+        kinds |= ((Slot8010EF3C *)(work + 0x90))[i].hit & 0x38000000;
     }
     if (damage != 0) {
-        if (flags & 0x38000000) {
+        if (kinds & 0x38000000) {
             *(s16 *)(work + 0x46) -= damage;
             if (*(s16 *)(work + 0x46) <= 0) {
                 if (*(u16 *)work & 0x2000) {
@@ -3525,7 +3597,8 @@ void func_8010F0D4(void) {
 extern void (*D_801162B0[])(UpdateActor *, void *, void *);
 void func_8010FA88();
 
-/* Runs the state handler and keeps the face and animation in step. */
+/* Entry of big actor 0x0B: runs the routine of its variant (byte 3) with Scene_work and the block at
+   0x480, steps the face, and sets or steps the animation. */
 void Big_actor0B_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
@@ -3541,11 +3614,12 @@ void Big_actor0B_main(UpdateActor *actor) {
 }
 
 RODATA_FILE(01);
-/* Plays one person's part in the scene, routine by routine: walks, changes face and action at set times of the scene clock. */
-void func_8010F1F0(void *arg, void *arg1, void *face) {
-#define actor ((UpdateActor *)arg)
-#define CLOCK_PAGE (((u8 *)arg1)[9])
-#define CLOCK_TIMER (*(s32 *)((u8 *)arg1 + 0x10))
+/* Variant 0 of the scene actor: byte 8 counts its steps. At set parts and times of the scene it changes
+   face and animation and walks; the last step turns it while it moves backward. */
+void func_8010F1F0(void *self, void *scene, void *face) {
+#define actor ((UpdateActor *)self)
+#define CLOCK_PAGE (((u8 *)scene)[9])
+#define CLOCK_TIMER (*(s32 *)((u8 *)scene + 0x10))
 #define FACE(index) ((void (*)(void *, void *, s32))func_8010FA0C)(actor, face, index)
 #define WALK(speed) ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, speed, 0, 0)
     void func_8010FA0C(u8 *actor_, s8 *slot, s32 index);
@@ -3554,16 +3628,16 @@ void func_8010F1F0(void *arg, void *arg1, void *face) {
     case 0:
         actor->flags |= 2;
         Obj_model_set(actor, 0);
-        *(s32 *)((u8 *)arg + 0x158) = 0x1400140;
-        *(s32 *)((u8 *)arg + 0x15C) = 0x140;
+        *(s32 *)((u8 *)self + 0x158) = 0x1400140;
+        *(s32 *)((u8 *)self + 0x15C) = 0x140;
         actor->x15E = 0x4210;
         actor->action = 1;
-        *(s32 *)((u8 *)arg + 0x78) = 0;
+        *(s32 *)((u8 *)self + 0x78) = 0;
         actor->prevAction = 0xFF;
         FACE(0);
         actor->step = 0;
-        ((u8 *)arg)[0xA] = 0;
-        ((u8 *)arg)[0xB] = 0;
+        ((u8 *)self)[0xA] = 0;
+        ((u8 *)self)[0xB] = 0;
         actor->routine++;
         break;
     case 1:
@@ -3707,8 +3781,10 @@ void func_8010F1F0(void *arg, void *arg1, void *face) {
 #undef WALK
 }
 
-/* Drives a scene character by the event's cues: changes its face, walks it off and frees its prop. */
-void func_8010F774(u8 *actor, u8 *event, u8 *slot) {
+/* Variant 1 of the scene actor, byte 8 its step: faces by the scene's cue time, then animations 0x11 to
+   0x13 as byte 7 of the scene reaches 1 and 2; it sets that byte to 3 itself, backs off and frees its particle
+   emitter. Casts a shadow up to step 5. */
+void func_8010F774(u8 *actor, u8 *scene, u8 *work) {
     void func_8010FA0C();
     void func_8010FBD0();
 
@@ -3722,28 +3798,28 @@ void func_8010F774(u8 *actor, u8 *event, u8 *slot) {
         *(s32 *)(actor + 0x78) = 0;
         actor[0xAC] = 0x10;
         actor[0xAD] = 0xFF;
-        func_8010FA0C(actor, slot, 1);
-        func_8010FBD0(actor, slot);
+        func_8010FA0C(actor, work, 1);
+        func_8010FBD0(actor, work);
         actor[9] = 0;
         actor[0xA] = 0;
         actor[0xB] = 0;
         actor[8]++;
         break;
     case 1:
-        if (event[9] == 0) {
-            switch (*(s32 *)(event + 0x10)) {
+        if (scene[9] == 0) {
+            switch (*(s32 *)(scene + 0x10)) {
             case 0x2D:
             case 0x5F:
-                func_8010FA0C(actor, slot, 0);
+                func_8010FA0C(actor, work, 0);
                 break;
             case 0x41:
             case 0xEB:
-                func_8010FA0C(actor, slot, 1);
+                func_8010FA0C(actor, work, 1);
                 break;
             }
-        } else if (event[9] == 1 && event[7] == 1) {
-            func_8010FA0C(actor, slot, 0);
-            *(s16 *)slot = 0;
+        } else if (scene[9] == 1 && scene[7] == 1) {
+            func_8010FA0C(actor, work, 0);
+            *(s16 *)work = 0;
             actor[8]++;
         }
         break;
@@ -3751,20 +3827,20 @@ void func_8010F774(u8 *actor, u8 *event, u8 *slot) {
         actor[0xAC] = 0x11;
         actor[8]++;
     case 3:
-        if (event[7] == 2) {
+        if (scene[7] == 2) {
             actor[8]++;
         }
         break;
     case 4:
-        *(s16 *)slot = 0;
+        *(s16 *)work = 0;
         actor[0xAC] = 0x12;
         actor[8]++;
         break;
     case 5:
-        if (*(s16 *)slot >= 0x1F) {
-            event[7] = 3;
+        if (*(s16 *)work >= 0x1F) {
+            scene[7] = 3;
         }
-        (*(s16 *)slot)++;
+        (*(s16 *)work)++;
         if (*(s8 *)(actor + 0xA7) == -1) {
             actor[8]++;
         }
@@ -3774,11 +3850,11 @@ void func_8010F774(u8 *actor, u8 *event, u8 *slot) {
         break;
     case 6:
         actor[0xAC] = 0x13;
-        func_8010FA0C(actor, slot, 2);
+        func_8010FA0C(actor, work, 2);
         actor[8]++;
         break;
     case 7:
-        Actor_free(*(void **)(slot + 0x14));
+        Actor_free(*(void **)(work + 0x14));
         actor[8]++;
         break;
     case 8:
@@ -3794,27 +3870,28 @@ extern s32 D_80116360[];
 extern s32 D_8011638C[];
 extern s32 D_80116398[];
 
-/* Resets a slot and picks its pair of data pointers by kind. */
-void func_8010FA0C(u8 *actor, s8 *slot, s32 index) {
-    slot[0xE] = 0;
-    slot[0xC] = 0;
-    slot[0x11] = 0;
-    slot[0xF] = 0;
-    slot[0x10] = -1;
-    slot[0xD] = -1;
+/* Starts face pattern index: rewinds both face tracks and points them at the variant's two frame lists. */
+void func_8010FA0C(u8 *actor, s8 *face, s32 index) {
+    face[0xE] = 0;
+    face[0xC] = 0;
+    face[0x11] = 0;
+    face[0xF] = 0;
+    face[0x10] = -1;
+    face[0xD] = -1;
     if (actor[3] == 0) {
-        *(s32 *)(slot + 4) = D_80116334[index];
-        *(s32 *)(slot + 8) = D_80116360[index];
+        *(s32 *)(face + 4) = D_80116334[index];
+        *(s32 *)(face + 8) = D_80116360[index];
     } else {
-        *(s32 *)(slot + 4) = D_8011638C[index];
-        *(s32 *)(slot + 8) = D_80116398[index];
+        *(s32 *)(face + 4) = D_8011638C[index];
+        *(s32 *)(face + 8) = D_80116398[index];
     }
 }
 
 s32 Uv_cell_offset(s32, s32, s32, s32);
 void Model_part_uv_copy(void *, s32, s32);
 
-/* Advance both frame lists of a face and load the texture of each one that changed. */
+/* Steps the two looping frame lists of a face (0x7E holds, 0x7F restarts) and copies the picture of a
+   track whose frame changed onto its model part. */
 void func_8010FA88(u8 *actor, FaceAnim *face) {
     s8 next;
 
@@ -3853,7 +3930,8 @@ void func_8010FA88(u8 *actor, FaceAnim *face) {
 u8 *func_80108478(u8 *, s32, Vec16_8010FBD0 *);
 extern Vec16_8010FBD0 D_801163A4[];
 
-/* Creates the effect and places its six points around the actor. */
+/* Makes a particle emitter of variant 3 with six sources, keeps it in the block, and places the source points
+   around the actor from a table of offsets. Does not test whether the emitter was made. */
 void func_8010FBD0(u8 *actor, Spokes_8010FBD0 *data) {
     u8 *effect;
     s8 i = 0;
@@ -4032,27 +4110,29 @@ typedef struct EFFECT_REQ {
     u8      pad22[0x38 - 0x22];
     PosXYZ  pos;                 /* 0x038 */
 } EFFECT_REQ;
+/* Fills an allocated effect as a blast (kind 0x80, variant 0x42) at the shot. */
 void func_801101EC(u8 * arg0_, u8 * arg1_) {
-    WORK * work = (WORK *)arg0_;
-    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
-    req->x0 = 7;
-    req->x2 = 0x80;
-    req->x3 = 0x42;
-    req->pos = work->pos;
+    WORK * shot = (WORK *)arg0_;
+    EFFECT_REQ * effect = (EFFECT_REQ *)arg1_;
+    effect->x0 = 7;
+    effect->x2 = 0x80;
+    effect->x3 = 0x42;
+    effect->pos = shot->pos;
 }
 
+/* Fills an allocated effect as a puff (kind 0x83) at height -1 under the shot. */
 void func_8011022C(u8 * arg0_, u8 * arg1_) {
-    WORK * work = (WORK *)arg0_;
-    EFFECT_REQ * req = (EFFECT_REQ *)arg1_;
-    req->x0 = 3;
-    req->x2 = 0x83;
-    req->x3 = 0;
+    WORK * shot = (WORK *)arg0_;
+    EFFECT_REQ * effect = (EFFECT_REQ *)arg1_;
+    effect->x0 = 3;
+    effect->x2 = 0x83;
+    effect->x3 = 0;
     /* Field order (x1C then x1E) is load-bearing even though the target STORES
      * x1E first -- the scheduler does that swap; source order decides which
      * register the lhu gets. See LESSONS. */
-    req->x1C = work->pos.x;
-    req->x1E = -1;
-    req->x20 = work->pos.z;
+    effect->x1C = shot->pos.x;
+    effect->x1E = -1;
+    effect->x20 = shot->pos.z;
 }
 
 /* Entry: runs the mode routine. */
@@ -4062,49 +4142,49 @@ void Shot02_main(u8 *obj) {
 
 #include "stage_pos_110298.h"
 
-/* Set up the falling object and play its sound. */
-void Shot02_init(u8 *actor) {
-    actor[8] = 1;
-    actor[0xB] = 0x18;
-    actor[0x96] = 0x60;
-    actor[0x97] = 0x20;
-    *(s16 *)(actor + 0x98) = 8;
-    actor[0] |= 2;
-    *(s32 *)(actor + 0x88) = 0x3D48002E;
-    *(s32 *)(actor + 0x8C) = 0x2E40E040;
-    actor[9] = 0;
-    actor[0xA] = 0;
-    actor[0xC] = 0;
-    actor[0xE] = 0;
-    actor[0xF] = 0;
-    *(s32 *)(actor + 0xCC) = 0;
-    *(s16 *)(actor + 0x90) = *(s16 *)(actor + 0x14) = *(u16 *)(actor + 0x1E);
-    *(s16 *)(actor + 0x92) = *(s16 *)(actor + 0x16) = *(u16 *)(actor + 0x22);
-    *(s16 *)(actor + 0x94) = *(s16 *)(actor + 0x18) = *(u16 *)(actor + 0x26);
-    *(Long110298 *)(actor + 0x34) = *(Long110298 *)(actor + 0x1C);
-    *(Pos110298 *)(actor + 0x2C) = *(Pos110298 *)(actor + 0x14);
-    *(s32 *)(actor + 0x9C) = 0;
-    Sound_call2(0xF0, actor + 0x14);
+/* Mode 0 of shot kind 0x02, a homing shot that first charges where its holder keeps it: sets
+   the sprite, clears the frame clock, counts 24 sparks still to gather and plays sound 0xF0. */
+void Shot02_init(u8 *shot) {
+    shot[8] = 1;
+    shot[0xB] = 0x18;
+    shot[0x96] = 0x60;
+    shot[0x97] = 0x20;
+    *(s16 *)(shot + 0x98) = 8;
+    shot[0] |= 2;
+    *(s32 *)(shot + 0x88) = 0x3D48002E;
+    *(s32 *)(shot + 0x8C) = 0x2E40E040;
+    shot[9] = 0;
+    shot[0xA] = 0;
+    shot[0xC] = 0;
+    shot[0xE] = 0;
+    shot[0xF] = 0;
+    *(s32 *)(shot + 0xCC) = 0;
+    *(s16 *)(shot + 0x90) = *(s16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+    *(s16 *)(shot + 0x92) = *(s16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+    *(s16 *)(shot + 0x94) = *(s16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    *(Long110298 *)(shot + 0x34) = *(Long110298 *)(shot + 0x1C);
+    *(Pos110298 *)(shot + 0x2C) = *(Pos110298 *)(shot + 0x14);
+    *(s32 *)(shot + 0x9C) = 0;
+    Sound_call2(0xF0, shot + 0x14);
 }
 
 ActorVector func_8011092C(u8 *actor);
 void func_80110AC4(u8 *actor);
 
-/* Leaper, step 0 of its jump. Counts the frame and keeps the last position.
- * On the first pass it picks where to land and plays the launch sound; after
- * that it flies. */
-void Shot02_play(u8 *actor) {
-    *(s32 *)(actor + 0xCC) += 1;
-    *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14);
-    *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16);
-    *(u16 *)(actor + 0x94) = *(u16 *)(actor + 0x18);
-    if (actor[0xB] == 0) {
-        actor[0xC] = 1;
-        actor[0x8]++;
-        *(ActorVector *)(actor + 0xA4) = func_8011092C(actor);
-        Sound_call2(0xF1, actor + 0x14);
+/* Mode 1: the charge. Draws the gathering sparks until all 24 are in (byte 0xB is 0), then marks
+   itself charged (byte 0xC = 1), aims at the player and goes on to the flight. */
+void Shot02_play(u8 *shot) {
+    *(s32 *)(shot + 0xCC) += 1;
+    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14);
+    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16);
+    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18);
+    if (shot[0xB] == 0) {
+        shot[0xC] = 1;
+        shot[0x8]++;
+        *(ActorVector *)(shot + 0xA4) = func_8011092C(shot);
+        Sound_call2(0xF1, shot + 0x14);
     } else {
-        func_80110AC4(actor);
+        func_80110AC4(shot);
     }
 }
 
@@ -4139,142 +4219,142 @@ typedef struct {
     Vec16_80110438 trail[6];
 } Actor_80110438;
 
-/* Moves a homing shot. It bursts when it hits something. Until its delay has
-   run out it stays put with its whole trail on one point. After that it turns
-   toward its target a little each frame, moves on and shifts the trail. */
+/* Mode 2: the flight. A map hit (which can break a block) or a hit on a target starts the burst.
+   While byte 0xC is not negative the holder still has it and the trail stays on one point;
+   once released it turns toward the player, moves, shifts its trail and lasts 256 frames. */
 void Shot02_mode2(void *arg) {
     extern s32 D_80116404[], D_801163F8[];
-    Actor_80110438 *actor = arg;
+    Actor_80110438 *shot = arg;
     Vec32_80110438 *fixed;
     Vec16_80110438 *pos;
     Vec16_80110438 heading;
-    Vec16_80110438 target;
+    Vec16_80110438 wanted;
     s32 hit;
 
-    hit = ((s32 (*)(void *))func_80049C24)(actor);
+    hit = ((s32 (*)(void *))func_80049C24)(shot);
     if (hit != 0) {
-        ((void (*)(s32, s32))Map_break_hit)(hit, D_80116404[actor->kind]);
-        actor->timer = 0x18;
-        actor->unkCC = 0;
-        actor->step++;
-        ((void (*)(s32, void *))Sound_call2)(0xF2, &actor->pos);
+        ((void (*)(s32, s32))Map_break_hit)(hit, D_80116404[shot->kind]);
+        shot->timer = 0x18;
+        shot->unkCC = 0;
+        shot->step++;
+        ((void (*)(s32, void *))Sound_call2)(0xF2, &shot->pos);
         return;
     }
-    if (actor->hitFlags & 0x2000000) {
-        actor->timer = 0x18;
-        actor->unkCC = 0;
-        actor->step++;
-        ((void (*)(s32, void *))Sound_call2)(0xF2, &actor->pos);
+    if (shot->hitFlags & 0x2000000) {
+        shot->timer = 0x18;
+        shot->unkCC = 0;
+        shot->step++;
+        ((void (*)(s32, void *))Sound_call2)(0xF2, &shot->pos);
         return;
     }
-    actor->prevFixed = actor->fixed;
-    actor->prevPos = actor->pos;
-    fixed = &actor->fixed;
-    pos = &actor->pos;
-    if (actor->delay >= 0) {
-        actor->hitX = actor->pos.x;
-        actor->hitY = actor->pos.y;
-        actor->hitZ = actor->pos.z;
-        actor->trail[0] = actor->pos;
-        actor->trail[1] = actor->trail[0];
-        actor->trail[2] = actor->trail[1];
-        actor->trail[3] = actor->trail[2];
-        actor->trail[4] = actor->trail[3];
-        actor->trail[5] = actor->trail[4];
+    shot->prevFixed = shot->fixed;
+    shot->prevPos = shot->pos;
+    fixed = &shot->fixed;
+    pos = &shot->pos;
+    if (shot->delay >= 0) {
+        shot->hitX = shot->pos.x;
+        shot->hitY = shot->pos.y;
+        shot->hitZ = shot->pos.z;
+        shot->trail[0] = shot->pos;
+        shot->trail[1] = shot->trail[0];
+        shot->trail[2] = shot->trail[1];
+        shot->trail[3] = shot->trail[2];
+        shot->trail[4] = shot->trail[3];
+        shot->trail[5] = shot->trail[4];
         return;
     }
-    if (--actor->timer == 0) {
-        ((void (*)(void *))Shot_free)(actor);
+    if (--shot->timer == 0) {
+        ((void (*)(void *))Shot_free)(shot);
     } else {
-        target = ((Vec16_80110438 (*)(void *))func_8011092C)(actor);
-        heading = ((Vec16_80110438 (*)(void *, void *, s32, s32))Vec_turn_toward)(&target, &actor->heading, 0x32, 0xFFFB10B);
-        actor->heading = heading;
-        actor->speedX = (heading.x * 25) >> 2;
-        actor->speedY = (heading.y * 25) >> 2;
-        actor->speedZ = (heading.z * 25) >> 2;
-        actor->fixed.x += actor->speedX << 8;
-        actor->fixed.y += actor->speedY << 8;
-        actor->fixed.z += actor->speedZ << 8;
+        wanted = ((Vec16_80110438 (*)(void *))func_8011092C)(shot);
+        heading = ((Vec16_80110438 (*)(void *, void *, s32, s32))Vec_turn_toward)(&wanted, &shot->heading, 0x32, 0xFFFB10B);
+        shot->heading = heading;
+        shot->speedX = (heading.x * 25) >> 2;
+        shot->speedY = (heading.y * 25) >> 2;
+        shot->speedZ = (heading.z * 25) >> 2;
+        shot->fixed.x += shot->speedX << 8;
+        shot->fixed.y += shot->speedY << 8;
+        shot->fixed.z += shot->speedZ << 8;
         ((void (*)(void *, void *))Vec_fixed_to_short)(fixed, pos);
-        ((void (*)(void *))func_80110A0C)(actor);
-        actor->trail[5] = actor->trail[4];
-        actor->trail[4] = actor->trail[3];
-        actor->trail[3] = actor->trail[2];
-        actor->trail[2] = actor->trail[1];
-        actor->trail[1] = actor->trail[0];
-        actor->trail[0] = actor->pos;
-        actor->hitX = actor->pos.x;
-        actor->hitY = actor->pos.y;
-        actor->hitZ = actor->pos.z;
+        ((void (*)(void *))func_80110A0C)(shot);
+        shot->trail[5] = shot->trail[4];
+        shot->trail[4] = shot->trail[3];
+        shot->trail[3] = shot->trail[2];
+        shot->trail[2] = shot->trail[1];
+        shot->trail[1] = shot->trail[0];
+        shot->trail[0] = shot->pos;
+        shot->hitX = shot->pos.x;
+        shot->hitY = shot->pos.y;
+        shot->hitZ = shot->pos.z;
     }
-    if (actor->flags & 1) {
-        ((void (*)(void *, s32, s32, s32, s32, void *, s32, s32, s32))Hit_sphere_add)(&actor->pos, 0xC0, 0, 0xA000, actor->layer, &actor->hitFlags,
-            D_801163F8[actor->kind] | 0x49000000, 0, 0x80);
+    if (shot->flags & 1) {
+        ((void (*)(void *, s32, s32, s32, s32, void *, s32, s32, s32))Hit_sphere_add)(&shot->pos, 0xC0, 0, 0xA000, shot->layer, &shot->hitFlags,
+            D_801163F8[shot->kind] | 0x49000000, 0, 0x80);
     }
-    actor->hitFlags = 0;
+    shot->hitFlags = 0;
 }
 
 void func_80110D60(u8 *actor);
 
-/* One frame of the leap flash. For the first four frames its colour fades
- * from bright green; after that it goes dark and stops being drawn. Ends
- * itself once every spark has finished, otherwise draws the sparks. */
-void Shot02_mode3(u8 *actor) {
+/* Mode 3: the burst. The sprite colour fades for four frames and the shot stops being drawn;
+   the sparks fly out and the shot is freed when the last of the 24 has ended. */
+void Shot02_mode3(u8 *shot) {
     u8 red;
     u8 green;
     u8 blue;
 
-    if (*(u32 *)(actor + 0xCC) < 4) {
-        red = 0x40 - *(u32 *)(actor + 0xCC) * 0x10;
-        green = 0xE0 - *(u32 *)(actor + 0xCC) * 0x38;
+    if (*(u32 *)(shot + 0xCC) < 4) {
+        red = 0x40 - *(u32 *)(shot + 0xCC) * 0x10;
+        green = 0xE0 - *(u32 *)(shot + 0xCC) * 0x38;
         blue = red;
-        *(s32 *)(actor + 0x8C) = 0x2E000000 | (blue << 16) | (green << 8) | red;
+        *(s32 *)(shot + 0x8C) = 0x2E000000 | (blue << 16) | (green << 8) | red;
     } else {
-        *(s32 *)(actor + 0x8C) = 0x2E000000;
-        actor[0] &= ~2;
+        *(s32 *)(shot + 0x8C) = 0x2E000000;
+        shot[0] &= ~2;
     }
-    (*(s32 *)(actor + 0xCC))++;
-    if (actor[0xB] == 0) {
-        Shot_free(actor);
+    (*(s32 *)(shot + 0xCC))++;
+    if (shot[0xB] == 0) {
+        Shot_free(shot);
     } else {
-        func_80110D60(actor);
+        func_80110D60(shot);
     }
 }
 
 void VectorNormalS(void *, void *);
 
-/* Returns the unit vector from the actor towards the camera point. */
-ActorVector func_8011092C(u8 *actor) {
-    ActorVector out;
-    s32 d[4];
+/* Returns the unit vector from the shot to the player's position. */
+ActorVector func_8011092C(u8 *shot) {
+    ActorVector dir;
+    s32 delta[4];
 
-    d[0] = *(s16 *)&Player_pos - *(s16 *)(actor + 0x14);
-    d[1] = Player_pos_y - *(s16 *)(actor + 0x16);
-    d[2] = Player_pos_z - *(s16 *)(actor + 0x18);
-    if (d[0] < -0x687E || d[0] > 0x687E || d[1] < -0x687E || d[1] > 0x687E || d[2] < -0x687E || d[2] > 0x687E) {
-        d[0] >>= 2;
-        d[1] >>= 2;
-        d[2] >>= 2;
+    delta[0] = *(s16 *)&Player_pos - *(s16 *)(shot + 0x14);
+    delta[1] = Player_pos_y - *(s16 *)(shot + 0x16);
+    delta[2] = Player_pos_z - *(s16 *)(shot + 0x18);
+    if (delta[0] < -0x687E || delta[0] > 0x687E || delta[1] < -0x687E || delta[1] > 0x687E || delta[2] < -0x687E || delta[2] > 0x687E) {
+        delta[0] >>= 2;
+        delta[1] >>= 2;
+        delta[2] >>= 2;
     }
-    VectorNormalS(d, &out);
-    return out;
+    VectorNormalS(delta, &dir);
+    return dir;
 }
 
-void func_80110A0C(u8 *actor) {
+/* Queues the shot's trail: six sprites at the kept positions, each smaller than the one before. */
+void func_80110A0C(u8 *shot) {
     u8 i;
 
     for (i = 0; i < 6; i++) {
-        s32 *prim = Sprite_queue_alloc();
+        s32 *sprite = Sprite_queue_alloc();
 
-        prim[1] = 0x2E80C080;
-        prim[2] = *(s32 *)(actor + 0xD4 + i * 8);
-        prim[4] = *(s32 *)(actor + 0xD8 + i * 8);
-        prim[3] = 0x3D482080;
-        prim[5] = 0x2E209F;
-        prim[7] = 0x3F80;
-        prim[9] = 0x3F9F;
-        prim[6] = 0xC0 - i * 24;
-        prim[8] = 0;
+        sprite[1] = 0x2E80C080;
+        sprite[2] = *(s32 *)(shot + 0xD4 + i * 8);
+        sprite[4] = *(s32 *)(shot + 0xD8 + i * 8);
+        sprite[3] = 0x3D482080;
+        sprite[5] = 0x2E209F;
+        sprite[7] = 0x3F80;
+        sprite[9] = 0x3F9F;
+        sprite[6] = 0xC0 - i * 24;
+        sprite[8] = 0;
     }
 }
 
@@ -4287,12 +4367,11 @@ typedef struct {
 
 extern LeapSpark D_80116420[24];
 
-/* Leaper in flight: draws its ring of 24 sparks. Each spark lives for 16
- * frames from its own start frame, closing in on the body while it turns
- * and brightens. When a spark ends, one pending step is used up. */
-void func_80110AC4(u8 *actor) {
+/* Draws the 24 charging sparks. Each lives 16 frames from its own start frame, spiralling in on
+   the shot and brightening; as one ends, byte 0xB counts down and the word at 0x98 grows by 8. */
+void func_80110AC4(u8 *shot) {
     ActorVector pos;
-    s32 *prim;
+    s32 *sprite;
     s16 angle;
     s16 frame;
     s16 rise;
@@ -4303,10 +4382,10 @@ void func_80110AC4(u8 *actor) {
     u8 i;
 
     for (i = 0; i < 24; i++) {
-        frame = *(s32 *)(actor + 0xCC);
+        frame = *(s32 *)(shot + 0xCC);
         if (D_80116420[i].start < frame && frame < D_80116420[i].start + 0x10) {
-            prim = Sprite_queue_alloc();
-            frame = *(s32 *)(actor + 0xCC) - D_80116420[i].start;
+            sprite = Sprite_queue_alloc();
+            frame = *(s32 *)(shot + 0xCC) - D_80116420[i].start;
             angle = (D_80116420[i].angle + frame * 0x18) & 0xFFF;
             rise = D_80116420[i].height - frame * (D_80116420[i].height / 16);
             radius = D_80116420[i].radius - frame * (D_80116420[i].radius / 16);
@@ -4319,32 +4398,31 @@ void func_80110AC4(u8 *actor) {
                 green = 0xE0;
                 blue = 0x60;
             }
-            pos.x = *(s16 *)(actor + 0x14) + ((rsin(angle) * radius) >> 12);
-            pos.z = *(s16 *)(actor + 0x18) + ((rcos(angle) * radius) >> 12);
-            pos.y = *(s16 *)(actor + 0x16) + rise;
-            prim[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
-            prim[2] = (pos.y << 16) + pos.x;
-            prim[4] = pos.z;
-            prim[3] = 0x3D482040;
-            prim[5] = 0x2E205F;
-            prim[7] = 0x3F40;
-            prim[9] = 0x3F5F;
-            prim[6] = 0x40;
-            prim[8] = 0;
+            pos.x = *(s16 *)(shot + 0x14) + ((rsin(angle) * radius) >> 12);
+            pos.z = *(s16 *)(shot + 0x18) + ((rcos(angle) * radius) >> 12);
+            pos.y = *(s16 *)(shot + 0x16) + rise;
+            sprite[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
+            sprite[2] = (pos.y << 16) + pos.x;
+            sprite[4] = pos.z;
+            sprite[3] = 0x3D482040;
+            sprite[5] = 0x2E205F;
+            sprite[7] = 0x3F40;
+            sprite[9] = 0x3F5F;
+            sprite[6] = 0x40;
+            sprite[8] = 0;
         }
         if (frame == D_80116420[i].start + 0x10) {
-            actor[0xB]--;
-            *(u16 *)(actor + 0x98) += 8;
+            shot[0xB]--;
+            *(u16 *)(shot + 0x98) += 8;
         }
     }
 }
 
-/* Draws the 24 leap sparks. Each one waits for its start frame, growing
- * slowly; for the 16 frames after that it grows at half the rate and fades.
- * A spark that reaches its last frame is counted off. */
-void func_80110D60(u8 *actor) {
+/* Draws the 24 sparks of the burst. Until its start frame a spark moves out from the shot; for
+   16 frames after that it moves at half the pace and fades, then byte 0xB counts it off. */
+void func_80110D60(u8 *shot) {
     ActorVector pos;
-    s32 *prim;
+    s32 *sprite;
     s16 angle;
     s16 elapsed;
     s16 rise;
@@ -4355,17 +4433,17 @@ void func_80110D60(u8 *actor) {
     u8 i;
 
     for (i = 0; i < 24; i++) {
-        if (*(u32 *)(actor + 0xCC) < D_80116420[i].start + 0x10) {
-            prim = Sprite_queue_alloc();
-            if (*(u32 *)(actor + 0xCC) < D_80116420[i].start) {
+        if (*(u32 *)(shot + 0xCC) < D_80116420[i].start + 0x10) {
+            sprite = Sprite_queue_alloc();
+            if (*(u32 *)(shot + 0xCC) < D_80116420[i].start) {
                 red = 0x60;
                 green = 0xE0;
                 blue = 0x60;
                 angle = D_80116420[i].angle;
-                rise = (D_80116420[i].height / 16) * *(u32 *)(actor + 0xCC);
-                radius = (D_80116420[i].radius / 16) * *(u32 *)(actor + 0xCC);
+                rise = (D_80116420[i].height / 16) * *(u32 *)(shot + 0xCC);
+                radius = (D_80116420[i].radius / 16) * *(u32 *)(shot + 0xCC);
             } else {
-                elapsed = *(u32 *)(actor + 0xCC) - D_80116420[i].start;
+                elapsed = *(u32 *)(shot + 0xCC) - D_80116420[i].start;
                 red = 0x60 - elapsed * 6;
                 green = 0xE0 - elapsed * 14;
                 blue = red;
@@ -4375,21 +4453,21 @@ void func_80110D60(u8 *actor) {
                 rise += elapsed * (D_80116420[i].height / 32);
                 radius += elapsed * (D_80116420[i].radius / 32);
             }
-            pos.x = *(s16 *)(actor + 0x14) + ((rsin(angle) * radius) >> 12);
-            pos.z = *(s16 *)(actor + 0x18) + ((rcos(angle) * radius) >> 12);
-            pos.y = *(s16 *)(actor + 0x16) + rise;
-            prim[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
-            prim[2] = (pos.y << 16) + pos.x;
-            prim[4] = pos.z;
-            prim[3] = 0x3D482040;
-            prim[5] = 0x2E205F;
-            prim[7] = 0x3F40;
-            prim[9] = 0x3F5F;
-            prim[6] = 0x30;
-            prim[8] = 0;
+            pos.x = *(s16 *)(shot + 0x14) + ((rsin(angle) * radius) >> 12);
+            pos.z = *(s16 *)(shot + 0x18) + ((rcos(angle) * radius) >> 12);
+            pos.y = *(s16 *)(shot + 0x16) + rise;
+            sprite[1] = 0x2E000000 | (blue << 16) | (green << 8) | red;
+            sprite[2] = (pos.y << 16) + pos.x;
+            sprite[4] = pos.z;
+            sprite[3] = 0x3D482040;
+            sprite[5] = 0x2E205F;
+            sprite[7] = 0x3F40;
+            sprite[9] = 0x3F5F;
+            sprite[6] = 0x30;
+            sprite[8] = 0;
         }
-        if (*(u32 *)(actor + 0xCC) == D_80116420[i].start + 0x10) {
-            actor[0xB]--;
+        if (*(u32 *)(shot + 0xCC) == D_80116420[i].start + 0x10) {
+            shot[0xB]--;
         }
     }
 }
@@ -4397,19 +4475,21 @@ void func_80110D60(u8 *actor) {
 extern void (*Shot03_mode_tbl[])(u8 *);
 void func_80111788(u8 *);
 void func_80111864(void *arg0);
-// Runs the state handler, picks the current model and draws a glow above the object.
-void Shot03_main(u8 *actor) {
-    ActorVector pos;
+/* Entry of shot kind 0x03, which flies, homes on the player and then falls: once launched tests for an
+   impact, runs the mode, adds the hit sphere, picks the model for the animation frame (byte 0xA) and queues
+   the shadow. */
+void Shot03_main(u8 *shot) {
+    ActorVector shadowPos;
 
-    if (actor[8] != 0) {
-        func_80111788(actor);
+    if (shot[8] != 0) {
+        func_80111788(shot);
     }
-    Shot03_mode_tbl[actor[8]](actor);
-    func_80111864(actor);
-    *(s32 *)(actor + 0x88) = ((s32 *)(actor + 0xCC))[actor[0xA]];
-    pos = *(ActorVector *)(actor + 0x14);
-    pos.y += 0x320;
-    Shadow_queue_pos(&pos, 0x20, 0x200, 0);
+    Shot03_mode_tbl[shot[8]](shot);
+    func_80111864(shot);
+    *(s32 *)(shot + 0x88) = ((s32 *)(shot + 0xCC))[shot[0xA]];
+    shadowPos = *(ActorVector *)(shot + 0x14);
+    shadowPos.y += 0x320;
+    Shadow_queue_pos(&shadowPos, 0x20, 0x200, 0);
 }
 
 #include "stage_vec_111118.h"
@@ -4417,48 +4497,50 @@ extern u8 D_801164E0[];
 void RotMatrixYXZ();
 void ScaleMatrix();
 
-/* Sets up a thrown piece: matrices, velocity and random spin. */
-void Shot03_init(u8 *actor) {
-    u8 *part = actor + 0x88;
+/* Mode 0: loads four models, sets 1/8 scale, a forward speed and an upward pull, and a
+   random launch time (byte 0xB) and nearness limit (byte 0xC); plays sound 0xF9. */
+void Shot03_init(u8 *shot) {
+    u8 *body = shot + 0x88;
     s32 scale[4];
     u8 i;
 
-    *(s32 *)(actor + 0xC4) = 0;
-    *(s32 *)(actor + 0xC8) = 0;
-    *(u8 **)(actor + 0x78) = D_801164E0;
-    actor[0] |= 6;
+    *(s32 *)(shot + 0xC4) = 0;
+    *(s32 *)(shot + 0xC8) = 0;
+    *(u8 **)(shot + 0x78) = D_801164E0;
+    shot[0] |= 6;
     for (i = 0; i < 4; i++) {
-        actor[3] = i;
-        Obj_model_set(actor, (s32)&i);
-        *(s32 *)(actor + 0xCC + i * 4) = *(s32 *)part;
+        shot[3] = i;
+        Obj_model_set(shot, (s32)&i);
+        *(s32 *)(shot + 0xCC + i * 4) = *(s32 *)body;
     }
-    *(u16 *)(actor + 0x1A) = 0;
-    *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x14) << 16;
-    *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
-    *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x18) << 16;
-    *(SVec111118 *)(part + 0x24) = *(SVec111118 *)(actor + 0x14);
-    *(u32 *)(part + 0x2C) = 0x808080;
-    RotMatrixYXZ(actor + 0x54, part + 4);
+    *(u16 *)(shot + 0x1A) = 0;
+    *(s32 *)(shot + 0x1C) = *(s16 *)(shot + 0x14) << 16;
+    *(s32 *)(shot + 0x20) = *(s16 *)(shot + 0x16) << 16;
+    *(s32 *)(shot + 0x24) = *(s16 *)(shot + 0x18) << 16;
+    *(SVec111118 *)(body + 0x24) = *(SVec111118 *)(shot + 0x14);
+    *(u32 *)(body + 0x2C) = 0x808080;
+    RotMatrixYXZ(shot + 0x54, body + 4);
     scale[0] = scale[1] = scale[2] = 0x200;
-    ScaleMatrix(actor + 0x8C, scale);
-    *(u16 *)(actor + 0x44) = (u32)(-rsin(*(s16 *)(actor + 0x56)) * 5) >> 2;
-    *(u16 *)(actor + 0x46) = 0;
-    *(u16 *)(actor + 0x48) = (u32)(-rcos(*(s16 *)(actor + 0x56)) * 5) >> 2;
-    *(u16 *)(actor + 0x4C) = 0;
-    *(s16 *)(actor + 0x4E) = -0x180;
-    *(u16 *)(actor + 0x50) = 0;
-    actor[0xA] = 0;
-    actor[8]++;
-    actor[0xB] = (rand() & 7) + 0x14;
-    actor[0xC] = (rand() & 0x1F) + 0xA;
-    *(u16 *)(actor + 0x7C) = 0;
-    func_80111864(actor);
-    Sound_call2(0xF9, actor + 0x14);
+    ScaleMatrix(shot + 0x8C, scale);
+    *(u16 *)(shot + 0x44) = (u32)(-rsin(*(s16 *)(shot + 0x56)) * 5) >> 2;
+    *(u16 *)(shot + 0x46) = 0;
+    *(u16 *)(shot + 0x48) = (u32)(-rcos(*(s16 *)(shot + 0x56)) * 5) >> 2;
+    *(u16 *)(shot + 0x4C) = 0;
+    *(s16 *)(shot + 0x4E) = -0x180;
+    *(u16 *)(shot + 0x50) = 0;
+    shot[0xA] = 0;
+    shot[8]++;
+    shot[0xB] = (rand() & 7) + 0x14;
+    shot[0xC] = (rand() & 0x1F) + 0xA;
+    *(u16 *)(shot + 0x7C) = 0;
+    func_80111864(shot);
+    Sound_call2(0xF9, shot + 0x14);
 }
 
 #include "stage_w5_mover_801112c0.h"
 
-/* Moves the piece under its acceleration until its time runs out. */
+/* Mode 1: the launch. Moves by its speed and acceleration and cycles three animation frames;
+   when the time runs out goes to mode 2 with a random aiming time. */
 void Shot03_play(u8 *work) {
 #define actor ((Mover_801112C0 *)work)
 
@@ -4484,59 +4566,61 @@ void Shot03_play(u8 *work) {
 
 extern u8 D_800B5558[];
 
-/* Turns toward the target, picking a new delay when the old one runs out. */
-void Shot03_mode2(u8 *actor) {
-    s16 *pos = (s16 *)(actor + 0x14);
+/* Mode 2: stays in place and turns toward the player's first body part; after the aiming time snaps
+   the heading on it and starts the chase. Sound 0xFA while flying. */
+void Shot03_mode2(u8 *shot) {
+    s16 *pos = (s16 *)(shot + 0x14);
 
-    *(u16 *)(actor + 0x56) += Vec_turn_step(pos, D_800B5558, *(u16 *)(actor + 0x56) & 0xFFF, 0x40);
-    if (--actor[0xB] == 0) {
-        actor[8]++;
-        actor[0xB] = (rand() & 0x1F) + 0x64;
-        *(u16 *)(actor + 0x56) += Vec_turn_step(pos, D_800B5558, *(u16 *)(actor + 0x56) & 0xFFF, 0x800);
+    *(u16 *)(shot + 0x56) += Vec_turn_step(pos, D_800B5558, *(u16 *)(shot + 0x56) & 0xFFF, 0x40);
+    if (--shot[0xB] == 0) {
+        shot[8]++;
+        shot[0xB] = (rand() & 0x1F) + 0x64;
+        *(u16 *)(shot + 0x56) += Vec_turn_step(pos, D_800B5558, *(u16 *)(shot + 0x56) & 0xFFF, 0x800);
     }
-    actor[0xA]++;
-    if (actor[0xA] >= 3) {
-        actor[0xA] = 0;
+    shot[0xA]++;
+    if (shot[0xA] >= 3) {
+        shot[0xA] = 0;
     }
     if (*(u16 *)0x1F800002 & 2) {
         Sound_call2(0xFA, pos);
     }
 }
 
-/* Homes on the player and bursts when close or out of time. */
-void Shot03_mode3(u8 *actor)
+/* Mode 3: the chase. Flies forward, turning slowly toward the player; when near enough or out
+   of time it stops, gets a downward pull and starts to fall, with sound 0xFB. */
+void Shot03_mode3(u8 *shot)
 {
     s16 heading;
-    u8 *pos = actor + 0x14;
-    s32 radius;
+    u8 *pos = shot + 0x14;
+    s32 limit;
 
-    *(u16 *)(actor + 0x56) += Vec_turn_step(pos, D_800B5558, *(u16 *)(actor + 0x56) & 0xFFF, 0x20);
-    *(s16 *)(actor + 0x44) = (u32)(-rsin(*(s16 *)(actor + 0x56)) * 5) >> 2;
-    *(s16 *)(actor + 0x46) = 0;
-    *(s16 *)(actor + 0x48) = (u32)(-rcos(*(s16 *)(actor + 0x56)) * 5) >> 2;
-    *(s32 *)(actor + 0x1C) += *(s16 *)(actor + 0x44) << 8;
-    *(s32 *)(actor + 0x20) += *(s16 *)(actor + 0x46) << 8;
-    *(s32 *)(actor + 0x24) += *(s16 *)(actor + 0x48) << 8;
-    *(u16 *)(actor + 0xAC) = *(u16 *)(actor + 0x14) = *(u16 *)(actor + 0x1E);
-    *(u16 *)(actor + 0xAE) = *(u16 *)(actor + 0x16) = *(u16 *)(actor + 0x22);
-    *(u16 *)(actor + 0xB0) = *(u16 *)(actor + 0x18) = *(u16 *)(actor + 0x26);
-    radius = *(s8 *)(actor + 0xC) * 4;
-    if (--actor[0xB] == 0 || *(u32 *)(actor + 0x80) < (u32)(radius * radius)) {
-        actor[0xB] = 0xF0;
-        *(s16 *)(actor + 0x44) = 0;
-        *(s16 *)(actor + 0x46) = 0;
-        *(s16 *)(actor + 0x48) = 0;
-        *(s16 *)(actor + 0x4C) = 0;
-        *(s16 *)(actor + 0x4E) = 0x180;
-        *(s16 *)(actor + 0x50) = 0;
-        actor[8]++;
+    *(u16 *)(shot + 0x56) += Vec_turn_step(pos, D_800B5558, *(u16 *)(shot + 0x56) & 0xFFF, 0x20);
+    *(s16 *)(shot + 0x44) = (u32)(-rsin(*(s16 *)(shot + 0x56)) * 5) >> 2;
+    *(s16 *)(shot + 0x46) = 0;
+    *(s16 *)(shot + 0x48) = (u32)(-rcos(*(s16 *)(shot + 0x56)) * 5) >> 2;
+    *(s32 *)(shot + 0x1C) += *(s16 *)(shot + 0x44) << 8;
+    *(s32 *)(shot + 0x20) += *(s16 *)(shot + 0x46) << 8;
+    *(s32 *)(shot + 0x24) += *(s16 *)(shot + 0x48) << 8;
+    *(u16 *)(shot + 0xAC) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+    *(u16 *)(shot + 0xAE) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+    *(u16 *)(shot + 0xB0) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    limit = *(s8 *)(shot + 0xC) * 4;
+    if (--shot[0xB] == 0 || *(u32 *)(shot + 0x80) < (u32)(limit * limit)) {
+        shot[0xB] = 0xF0;
+        *(s16 *)(shot + 0x44) = 0;
+        *(s16 *)(shot + 0x46) = 0;
+        *(s16 *)(shot + 0x48) = 0;
+        *(s16 *)(shot + 0x4C) = 0;
+        *(s16 *)(shot + 0x4E) = 0x180;
+        *(s16 *)(shot + 0x50) = 0;
+        shot[8]++;
         Sound_call2(0xFB, pos);
     }
-    if (++actor[0xA] >= 3) {
-        actor[0xA] = 0;
+    if (++shot[0xA] >= 3) {
+        shot[0xA] = 0;
     }
     if (*(u16 *)0x1F800002 & 2) {
-        Sound_call2(0xFA, actor + 0x14);
+        Sound_call2(0xFA, shot + 0x14);
     }
 }
 
@@ -4554,68 +4638,70 @@ typedef struct {
 } Piece_80111680;
 M2C_UNK func_80051BAC(void *);
 void func_801118B4(u8 *actor);
-/* Moves the falling piece and bursts it when its life ends. */
-void Shot03_mode4(Piece_80111680 *actor) {
+/* Mode 4: the fall, with the fall speed capped. Bursts when its time ends; otherwise queues
+   itself for the test against solid objects. */
+void Shot03_mode4(Piece_80111680 *shot) {
     s32 limit;
 
-    actor->fx.word += actor->vx << 8;
-    actor->fy.word += actor->vy << 8;
-    actor->fz.word += actor->vz << 8;
-    actor->hx = actor->x = actor->fx.half.high;
-    actor->hy = actor->y = actor->fy.half.high;
-    actor->hz = actor->z = actor->fz.half.high;
-    actor->vx += actor->ax;
-    actor->vy += actor->ay;
-    actor->vz += actor->az;
+    shot->fx.word += shot->vx << 8;
+    shot->fy.word += shot->vy << 8;
+    shot->fz.word += shot->vz << 8;
+    shot->hx = shot->x = shot->fx.half.high;
+    shot->hy = shot->y = shot->fy.half.high;
+    shot->hz = shot->z = shot->fz.half.high;
+    shot->vx += shot->ax;
+    shot->vy += shot->ay;
+    shot->vz += shot->az;
     limit = 0x3200;
-    if (actor->vy > limit) {
-        actor->vy = limit;
+    if (shot->vy > limit) {
+        shot->vy = limit;
     }
-    if (--actor->life == 0) {
-        func_801118B4((u8 *)actor);
-        Shot_free(actor);
+    if (--shot->life == 0) {
+        func_801118B4((u8 *)shot);
+        Shot_free(shot);
     } else {
-        actor->stage = 3;
-        func_80051BAC(actor);
+        shot->stage = 3;
+        func_80051BAC(shot);
     }
 }
 
 #include "stage_shell_80111788.h"
 
-/* Bursts on impact, otherwise rebuilds its matrix. */
-void func_80111788(u8 *actor) {
+/* Bursts and frees the shot on a hit, a map hit or a touch with a solid object; otherwise keeps
+   the last position and rebuilds its scaled matrix for this frame. */
+void func_80111788(u8 *shot) {
     s32 scale[4];
 
-    if ((*(s32 *)(actor + 0xC4) & 0x1A000000) || func_80049C24(actor) != 0 ||
-        *(s16 *)(actor + 0x7C) != 0) {
-        func_801118B4(actor);
-        Shot_free(actor);
+    if ((*(s32 *)(shot + 0xC4) & 0x1A000000) || func_80049C24(shot) != 0 ||
+        *(s16 *)(shot + 0x7C) != 0) {
+        func_801118B4(shot);
+        Shot_free(shot);
     } else {
-        ((Actor_80111788 *)actor)->prevFixed = ((Actor_80111788 *)actor)->fixed;
-        ((Actor_80111788 *)actor)->prevPos = ((Actor_80111788 *)actor)->pos;
-        RotMatrixYXZ(actor + 0x54, actor + 0x8C);
-        actor += 0x8C;
+        ((Actor_80111788 *)shot)->prevFixed = ((Actor_80111788 *)shot)->fixed;
+        ((Actor_80111788 *)shot)->prevPos = ((Actor_80111788 *)shot)->pos;
+        RotMatrixYXZ(shot + 0x54, shot + 0x8C);
+        shot += 0x8C;
         scale[0] = scale[1] = scale[2] = 0x200;
-        ScaleMatrix(actor, scale);
+        ScaleMatrix(shot, scale);
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80111864(void *arg0) {
-    Hit_sphere_add(arg0 + 0x14, 0x20, 0, 0x8000, (s32) M2C_FIELD(arg0, u8 *, 1), arg0 + 0xC4, 0x04000005, 0, 0);
+/* Adds the flying shot's hit sphere for this frame. */
+void func_80111864(void *shot) {
+    Hit_sphere_add(shot + 0x14, 0x20, 0, 0x8000, (s32) M2C_FIELD(shot, u8 *, 1), shot + 0xC4, 0x04000005, 0, 0);
 }
 
 typedef struct { s16 x, y, z, pad; } Vec_801118B4;
 
-/* Spawns an effect at the actor's position. */
-void func_801118B4(u8 *actor) {
+/* Makes a blast (effect kind 0x80, variant 0x42) at the shot. */
+void func_801118B4(u8 *shot) {
     u8 *effect = Effect_alloc();
 
     if (effect != 0) {
         effect[0] = 5;
         effect[2] = 0x80;
         effect[3] = 0x42;
-        *(Vec_801118B4 *)(effect + 0x38) = *(Vec_801118B4 *)(actor + 0x14);
+        *(Vec_801118B4 *)(effect + 0x38) = *(Vec_801118B4 *)(shot + 0x14);
     }
 }
 
@@ -5533,24 +5619,26 @@ s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, s32);
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
 
-/* Registers the actor's hit sphere, mirrored around its anchor point. */
+/* Adds the shot's attack capsule, from its position to the point one frame's move ahead. The
+   attack is weapon 2's, or 0x1000 while the player's byte 0x171 is 0; variant bit 0x40 gives
+   0x8000005 instead. */
 s32 func_80113744(void *arg) {
-    Vec_80126F10 mirrored;
-    s32 mode = Weapon_attack_get(Player_work, 2);
+    Vec_80126F10 ahead;
+    s32 attack = Weapon_attack_get(Player_work, 2);
 
-    mirrored.x = *(s16 *)(((u8 *)arg) + 0x14) * 2 - *(u16 *)(((u8 *)arg) + 0x2C);
-    mirrored.y = *(s16 *)(((u8 *)arg) + 0x16) * 2 - *(u16 *)(((u8 *)arg) + 0x2E);
-    mirrored.z = *(s16 *)(((u8 *)arg) + 0x18) * 2 - *(u16 *)(((u8 *)arg) + 0x30);
+    ahead.x = *(s16 *)(((u8 *)arg) + 0x14) * 2 - *(u16 *)(((u8 *)arg) + 0x2C);
+    ahead.y = *(s16 *)(((u8 *)arg) + 0x16) * 2 - *(u16 *)(((u8 *)arg) + 0x2E);
+    ahead.z = *(s16 *)(((u8 *)arg) + 0x18) * 2 - *(u16 *)(((u8 *)arg) + 0x30);
     if (D_800B5321 == 0) {
-        mode = 0x1000;
+        attack = 0x1000;
     }
     if (((u8 *)arg)[3] & 0x40) {
-        mode = 0x8000005;
-        Hit_capsule_add(&mirrored, 0x20, ((u8 *)arg) + 0x14, 0x20, 0x200, 0xA000, ((u8 *)arg)[1], ((u8 *)arg) + 0xC4, mode, 0, 0x80);
+        attack = 0x8000005;
+        Hit_capsule_add(&ahead, 0x20, ((u8 *)arg) + 0x14, 0x20, 0x200, 0xA000, ((u8 *)arg)[1], ((u8 *)arg) + 0xC4, attack, 0, 0x80);
     } else if (*(s8 *)(((u8 *)arg) + 0xC) != 0) {
-        Hit_capsule_add(&mirrored, 0x20, ((u8 *)arg) + 0x14, 0x20, 0x200, 0x6000, ((u8 *)arg)[1], ((u8 *)arg) + 0xC4, mode | 0x8000000, 0, 0x80);
+        Hit_capsule_add(&ahead, 0x20, ((u8 *)arg) + 0x14, 0x20, 0x200, 0x6000, ((u8 *)arg)[1], ((u8 *)arg) + 0xC4, attack | 0x8000000, 0, 0x80);
     } else {
-        Hit_capsule_add(&mirrored, 0x20, ((u8 *)arg) + 0x14, 0x20, 0x200, 0x4000, ((u8 *)arg)[1], ((u8 *)arg) + 0xC4, mode | 0x8000000, 0, 0x80);
+        Hit_capsule_add(&ahead, 0x20, ((u8 *)arg) + 0x14, 0x20, 0x200, 0x4000, ((u8 *)arg)[1], ((u8 *)arg) + 0xC4, attack | 0x8000000, 0, 0x80);
     }
 }
 
@@ -5817,7 +5905,10 @@ void Sound_call();
 void Screen_fade_start();
 void Sound_fade_request();
 
-/* Event: once the player passes x -0x900, starts the talk, sounds an alarm every five frames, then sets flag 0x10 and closes. */
+/* Event work 0x0D, variant 0: when the player is left of x -0x900, holds them and sets flag 0x26, on which
+   the area's routine starts a scene; waits for flag 0x604, which the big actor's death sets; then closes the
+   message, fades the screen with sound 0xA1 every fifth frame for 46 frames, sets flag 0x10 (the area's next
+   scene) and closes itself. */
 void func_80114268(u8 *event) {
     u8 *player = Player_work;
 
@@ -5866,7 +5957,8 @@ void func_80114268(u8 *event) {
     }
 }
 
-/* Stops the player at the area's edge, shows message 11, then asks for the change to area 2-7. */
+/* Event work 0x0D, variant 1: when the player has come to x -0x7CF or beyond, takes control,
+   shows message 11, fades out and asks for the change to stage 7, area 5. */
 void func_801143F8(void *arg) {
     typedef struct {
         u8 pad0[0x8];
@@ -5949,28 +6041,29 @@ void func_801143F8(void *arg) {
 extern Scale_80114580 D_80100304;
 void ScaleMatrix(void *, Scale_80114580 *);
 
-/* Rebuilds the scaled matrix each frame and draws the object. */
-void Small_obj12_main(u8 *actor) {
+/* Small object 0x12: takes its model from the second list on the first frame, rebuilds a 1/8
+   scale matrix every frame and, for variant 0, queues a shadow under it. */
+void Small_obj12_main(u8 *obj) {
     Scale_80114580 scale;
 
     scale = D_80100304;
-    if (actor[8] == 0) {
-        actor[0] |= 6;
-        Obj_model_set_extra(actor, actor + 3);
-        *(s32 *)(actor + 0x40) = 0x808080;
-        actor[8]++;
+    if (obj[8] == 0) {
+        obj[0] |= 6;
+        Obj_model_set_extra(obj, obj + 3);
+        *(s32 *)(obj + 0x40) = 0x808080;
+        obj[8]++;
     }
-    *(s32 *)(actor + 0x18) = 0x1000;
-    *(s32 *)(actor + 0x1C) = 0;
-    *(s32 *)(actor + 0x20) = 0x1000;
-    *(s32 *)(actor + 0x24) = 0;
-    *(s32 *)(actor + 0x28) = 0x1000;
-    *(s32 *)(actor + 0x2C) = 0;
-    *(s32 *)(actor + 0x30) = 0;
-    *(s32 *)(actor + 0x34) = 0;
-    ScaleMatrix(actor + 0x18, &scale);
-    if (actor[3] == 0) {
-        Shadow_queue_pos(actor + 0x38, 0x140, 0x200, 0);
+    *(s32 *)(obj + 0x18) = 0x1000;
+    *(s32 *)(obj + 0x1C) = 0;
+    *(s32 *)(obj + 0x20) = 0x1000;
+    *(s32 *)(obj + 0x24) = 0;
+    *(s32 *)(obj + 0x28) = 0x1000;
+    *(s32 *)(obj + 0x2C) = 0;
+    *(s32 *)(obj + 0x30) = 0;
+    *(s32 *)(obj + 0x34) = 0;
+    ScaleMatrix(obj + 0x18, &scale);
+    if (obj[3] == 0) {
+        Shadow_queue_pos(obj + 0x38, 0x140, 0x200, 0);
     }
 }
 

@@ -165,8 +165,8 @@ typedef struct {
     u8 airborne;
 } Actor_8010C560;
 
-/* Take-off for good: runs the setup, starts animation 3 at a random step, shows parts 1 and 2 and hides
- * part 3, lifts the actor 0x50, gives it an upward speed, plays sound 0x109 and goes to the next mode. */
+/* Take-off for good: runs the setup, starts animation 3 at a random step (0 to 3), changes which model
+ * parts show, lifts the actor 0x50, gives it an upward speed, plays sound 0x109 and goes to the next mode. */
 void func_8010C560(void *arg) {
     Actor_8010C560 *actor = arg;
 
@@ -188,13 +188,13 @@ s32 func_80048E6C(u8 *actor);
 /* Climbs away: the upward speed grows by 0x10 each frame, and the actor is freed once it is more than
  * 2000 above the floor. The comparison is unsigned, so a y of 0 or more may also pass it. */
 void func_8010C5F4(FlyingActor *actor) {
-    u32 limit = (s16)func_80048E6C((u8 *)actor) - 2000;
+    u32 height = (s16)func_80048E6C((u8 *)actor) - 2000;
 
-    if (actor->y < limit) {
+    if (actor->y < height) {
         Actor_free(actor);
     }
     actor->speedY -= 0x10;
-    if (!func_8010C3F0(actor, &limit)) {
+    if (!func_8010C3F0(actor, &height)) {
         Obj_anim_step(actor);
     }
 }
@@ -2522,8 +2522,7 @@ void Shot0C_act0(u8 *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void Shot0C_act1(void) {
 }
 
@@ -2854,6 +2853,8 @@ void func_80110E88(u8 *actor);
 
 typedef struct { u8 b[8]; } Bytes8_80110D70;
 
+/* Part of the init below: sets top speed, animation and box pointers, mode 1 and grey tint, marks all
+   four places blocked and runs the play routine once. The name says fade, but nothing fades. */
 static inline void StartFade_80110D70(u8 *p) {
     *(s16 *)(p + 0x6E) = 0x400;
     *(void **)(p + 0x78) = D_801173FC;

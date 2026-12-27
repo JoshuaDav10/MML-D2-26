@@ -242,7 +242,7 @@ void func_8010086C(void *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010089C(void) {
 }
 
@@ -826,7 +826,7 @@ void func_801015C8(u8 *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101618(void) {
 }
 
@@ -847,15 +847,15 @@ void func_80101620(u8 *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101660(void) {
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101668(void) {
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101670(void) {
 }
 
@@ -922,7 +922,7 @@ void func_80101764(void *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010178C(void) {
 }
 
@@ -958,7 +958,7 @@ void func_8010180C(void *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010183C(void) {
 }
 
@@ -973,7 +973,7 @@ void func_80101844(void *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101880(void) {
 }
 
@@ -994,12 +994,11 @@ void func_80101888(u8 *scene) {
     *(u8 **)(scene + 0xA4) = D_8011BA4C;
 }
 
-/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) unless the shot
-   number at byte 8 is 0xFF. No argument is set up here; the routine gets the one passed in. */
-void func_8010190C(void *scene_arg) {
-    u8 *scene = scene_arg;
-    if (scene[8] != 0xFF) {
-        (*(void (**)())(*(u8 **)(scene + 0xA4) + 4))();
+/* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
+void func_8010190C(void *arg) {
+    u8 *work = arg;
+    if (work[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
     }
 }
 
@@ -1167,7 +1166,7 @@ void func_80101B9C(u8 *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101D80(void) {
 }
 
@@ -1189,7 +1188,7 @@ void func_80101DAC(void *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101DDC(void) {
 }
 
@@ -1254,7 +1253,7 @@ void func_80101F44(void *scene) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80101F74(void) {
 }
 
@@ -1294,8 +1293,9 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
-/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) with the scene record,
-   unless the byte at 8 (the cue's shot number) is 0xFF. Declared s32 but returns nothing. */
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 s32 func_80102018(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -2821,7 +2821,7 @@ M2C_UNK func_801044B4(actor)
     actor[8]++;
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80104524(void) {
 }
 
@@ -7280,7 +7280,7 @@ void func_8010CD60(void *actor) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010CDA0(void) {
 }
 
@@ -7402,7 +7402,7 @@ void func_8010D144(void *actor) {
     M2C_FIELD(actor, s32 *, 0x1C) = (s32) (M2C_FIELD(actor, s32 *, 0x1C) + 0xFFFE4C42);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010D184(void) {
 }
 
@@ -7426,7 +7426,7 @@ void func_8010D210(void *actor) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010D254(void) {
 }
 
@@ -7470,7 +7470,7 @@ void func_8010D364(void *actor) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010D3A4(void) {
 }
 
@@ -7510,7 +7510,7 @@ void func_8010D4A0(void *actor) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010D4F4(void) {
 }
 
@@ -7583,7 +7583,7 @@ void func_8010D718(void *actor) {
     M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010D760(void) {
 }
 
@@ -7776,7 +7776,7 @@ void func_8010DDFC(void *actor) {
     Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010DE60(void) {
 }
 
@@ -7804,7 +7804,7 @@ void func_8010DEEC(void *actor) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010DF54(void) {
 }
 
@@ -8111,7 +8111,7 @@ M2C_UNK func_8010E928(void *arg) {
     actor[8]++;
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010E9BC(void) {
 }
 
@@ -8277,7 +8277,7 @@ void func_8010EF20(void *actor) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8010EF74(void) {
 }
 
@@ -9012,7 +9012,7 @@ void Shot0A_free(void) {
     ((void (*)())Shot_free)();
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void Shot0A_act0(void) {
 }
 
@@ -9930,37 +9930,38 @@ void Small_obj01_mode2(u8 *obj) {
 
 s32 func_80048C60(u16 *);
 
-/* Open door: starts to close when the player leaves its map block, or, with story flag 0x7B0,
-   once flag 0x7B1 is clear. */
-void Small_obj01_mode3(u8 *obj) {
+/* Mode 3, door open: starts closing when story flag 0x7B0 is set and 0x7B1 is clear, or, with 0x7B0 clear, when
+   the player has left this door's map block (then also clears 0x7B1). Shows the half again at zero width with a
+   16-frame count, sets flag 0x7B2 ("door moving"), plays sound 0x106 and goes to mode 4. */
+void Small_obj01_mode3(u8 *work) {
     if (Sce_flag_test(0x7B0) != 0) {
         if (Sce_flag_test(0x7B1) == 0) {
-        obj[0xB] = 0x10;
-        M2C_FIELD(obj, s32 *, 0x18) = 0x1000;
-        M2C_FIELD(obj, s32 *, 0x1C) = 0;
-        M2C_FIELD(obj, s32 *, 0x20) = 0x1000;
-        M2C_FIELD(obj, s32 *, 0x24) = 0;
-        M2C_FIELD(obj, s32 *, 0x28) = 0x1000;
-        M2C_FIELD(obj, s16 *, 0x18) = 0;
-        obj[8]++;
-        RotMatrixY(M2C_FIELD(obj, s8 *, 0xC) << 0xA, obj + 0x18);
-        obj[0] |= 2;
+        work[0xB] = 0x10;
+        M2C_FIELD(work, s32 *, 0x18) = 0x1000;
+        M2C_FIELD(work, s32 *, 0x1C) = 0;
+        M2C_FIELD(work, s32 *, 0x20) = 0x1000;
+        M2C_FIELD(work, s32 *, 0x24) = 0;
+        M2C_FIELD(work, s32 *, 0x28) = 0x1000;
+        M2C_FIELD(work, s16 *, 0x18) = 0;
+        work[8]++;
+        RotMatrixY(M2C_FIELD(work, s8 *, 0xC) << 0xA, work + 0x18);
+        work[0] |= 2;
         Sce_flag_on(0x7B2);
-        Sound_call2(0x106, obj + 0x38);
+        Sound_call2(0x106, work + 0x38);
         }
-    } else if (M2C_FIELD(obj, s32 *, 0x44) != func_80048C60(&Player_pos)) {
-        obj[0xB] = 0x10;
-        M2C_FIELD(obj, s32 *, 0x18) = 0x1000;
-        M2C_FIELD(obj, s32 *, 0x1C) = 0;
-        M2C_FIELD(obj, s32 *, 0x20) = 0x1000;
-        M2C_FIELD(obj, s32 *, 0x24) = 0;
-        M2C_FIELD(obj, s32 *, 0x28) = 0x1000;
-        M2C_FIELD(obj, s16 *, 0x18) = 0;
-        obj[8]++;
-        RotMatrixY(M2C_FIELD(obj, s8 *, 0xC) << 0xA, obj + 0x18);
-        obj[0] |= 2;
+    } else if (M2C_FIELD(work, s32 *, 0x44) != func_80048C60(&Player_pos)) {
+        work[0xB] = 0x10;
+        M2C_FIELD(work, s32 *, 0x18) = 0x1000;
+        M2C_FIELD(work, s32 *, 0x1C) = 0;
+        M2C_FIELD(work, s32 *, 0x20) = 0x1000;
+        M2C_FIELD(work, s32 *, 0x24) = 0;
+        M2C_FIELD(work, s32 *, 0x28) = 0x1000;
+        M2C_FIELD(work, s16 *, 0x18) = 0;
+        work[8]++;
+        RotMatrixY(M2C_FIELD(work, s8 *, 0xC) << 0xA, work + 0x18);
+        work[0] |= 2;
         Sce_flag_on(0x7B2);
-        Sound_call2(0x106, obj + 0x38);
+        Sound_call2(0x106, work + 0x38);
         Sce_flag_off(0x7B1);
     }
 }
@@ -10238,7 +10239,7 @@ void func_80113010(u8 *obj) {
     D_8011CA10[obj[0x9]](obj);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8011304C(void) {
 }
 
@@ -10371,7 +10372,7 @@ void func_801132EC(u8 *obj) {
     *(u16 *)(obj + 0x3A) = height >> 16;
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_8011334C(void) {
 }
 
@@ -10416,7 +10417,7 @@ void func_8011344C(u8 *obj) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_801134A0(void) {
 }
 
@@ -10430,7 +10431,7 @@ void func_801134E4(u8 *obj) {
     D_8011CA58[obj[0x9]](obj);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80113520(void) {
 }
 
@@ -10461,7 +10462,7 @@ void func_801135A0(u8 *obj) {
     D_8011CA70[obj[0x9]](obj);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_801135DC(void) {
 }
 
@@ -10507,7 +10508,7 @@ void func_801136D0(u8 *obj) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80113724(void) {
 }
 
@@ -10538,7 +10539,7 @@ void func_801137A4(void *obj) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_801137FC(void) {
 }
 
@@ -10617,7 +10618,7 @@ void func_80113B2C(void *obj) {
     M2C_FIELD(obj, u16 *, 0x3C) = (u16) (M2C_FIELD(obj, u16 *, 0x3C) + 0x20);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80113B70(void) {
 }
 
@@ -10728,7 +10729,7 @@ void func_80113E10(u8 *obj) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_80113E9C(void) {
 }
 
@@ -10836,7 +10837,7 @@ void Small_obj05_free(void) {
     Small_obj_free();
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void Small_obj05_act0(void) {
 }
 
@@ -11729,7 +11730,7 @@ void Small_obj07_mode7(void *obj) {
     M2C_FIELD(obj, u8 *, 8) = (u8) (M2C_FIELD(obj, u8 *, 8) + 1);
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void Small_obj07_mode8(void) {
 }
 
@@ -12261,7 +12262,7 @@ void func_80117094(u8 *emitter) {
     }
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_801171C4(void) {
 }
 
@@ -12355,11 +12356,11 @@ void func_80117368(u8 *emitter) {
     emitter[9]++;
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_801174BC(void) {
 }
 
-/* Does nothing: an empty routine that fills its place in a table. */
+/* Does nothing. */
 void func_801174C4(void) {
 }
 
@@ -13449,7 +13450,7 @@ void Eve_work04_main(u8 *obj) {
 
 extern PaletteStep *D_8011D10C[];
 
-/* Starts the palette animation for this variant and goes to mode 1. */
+/* Starts the palette animation chosen by byte 3, the variant. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 

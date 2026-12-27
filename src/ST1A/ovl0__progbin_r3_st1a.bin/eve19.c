@@ -77,18 +77,24 @@ s32  MojiTaskExec2(s32 task_no, s32 mess_no);
 #define R0_MAIN 0
 #define R0_END  1
 
+/* Entry of event work 0x19: runs the routine of its mode (byte 8). */
 void StXX_eve19_move(EVE_WORK *evp) {
     eve19_move_tbl[evp->routine_0](evp);
 }
 
+/* Mode 0: runs the routine its variant (byte 3) picks; they are named by area number. */
 void eve19_main(EVE_WORK *evp) {
     eve19_main_tbl[evp->type](evp);
 }
 
-void eve19_end(EVE_WORK *evp) {
-    Close_EVE_WORK(evp);
+/* Closes the event work. */
+void eve19_end(EVE_WORK *work) {
+    Close_EVE_WORK(work);
 }
 
+/* Unless story flag 0x56 is set: when check flag 0x40 is raised, stops the player and shows
+ * message 1. If flag 0x56 is set when it closes, shakes the screen with sound 0x208 and shows
+ * message 0x1D; if not, gives control back and waits again. */
 void eve19_main_area_00(EVE_WORK *evp) {
     switch (evp->routine_1) {
     case 0:
@@ -146,6 +152,8 @@ void eve19_main_area_00(EVE_WORK *evp) {
     }
 }
 
+/* Raises check flag 1 once the player stands in the box (or at once if flag 0x35 is set); on
+ * entering the box it also sets story flag 0x604. */
 void eve19_main_area_01(EVE_WORK *evp) {
     CHECK_BLOCK check_block_data = {0xfe, 0xfe, 0x04, 0x01};
 
@@ -161,6 +169,8 @@ void eve19_main_area_01(EVE_WORK *evp) {
     }
 }
 
+/* Once only (story flag 0x6D): when the player stays in the box until no message is up, shows
+ * message 0x1B with the player stopped. */
 void eve19_main_area_02(EVE_WORK *evp) {
     CHECK_BLOCK check_block_data = {0x0a, 0xfa, 0x03, 0x01};
 
@@ -198,6 +208,7 @@ void eve19_main_area_02(EVE_WORK *evp) {
     }
 }
 
+/* Shows message 6 once when the player is in the box; not if flag 0x56 is set. */
 void eve19_main_area_05(EVE_WORK *evp) {
     CHECK_BLOCK check_block_data = {0xfb, 0xea, 0x01, 0x01};
 
@@ -234,6 +245,7 @@ void eve19_main_area_05(EVE_WORK *evp) {
     }
 }
 
+/* Shows message 8 once when the player is in the box; not if flag 0x56 is set. */
 void eve19_main_area_06(EVE_WORK *evp) {
     CHECK_BLOCK check_block_data = {0x01, 0xfa, 0x01, 0x01};
 
@@ -270,6 +282,8 @@ void eve19_main_area_06(EVE_WORK *evp) {
     }
 }
 
+/* Shows message 7 once when the player is in the box; with flag 0x56 set it only marks the
+ * message as shown, together with check flag 4. */
 void eve19_main_area_09(EVE_WORK *evp) {
     CHECK_BLOCK check_block_data = {0xfb, 0x24, 0x01, 0x01};
 
@@ -309,10 +323,13 @@ void eve19_main_area_09(EVE_WORK *evp) {
     }
 }
 
+/* For variants with nothing to do: goes to mode 1. */
 void eve19_main_dummy(EVE_WORK *evp) {
     evp->routine_0 = R0_END;
 }
 
+/* 1 when the player's map cell (x and z divided by 0x200) is inside the box: corner x and z and
+ * size dx and dz. */
 s32 check_block(EVE_WORK *evp, CHECK_BLOCK *cbp) {
     if (((u16)((s8)(Player_work[0].pos.vx >> 9) - cbp->x) < (u16)cbp->dx) &&
         ((u16)((s8)(Player_work[0].pos.vz >> 9) - cbp->z) < (u16)cbp->dz)) {
@@ -322,6 +339,8 @@ s32 check_block(EVE_WORK *evp, CHECK_BLOCK *cbp) {
     }
 }
 
+/* Shakes the camera at the player, starting again each time the swing dies out until 90 frames
+ * have passed; then returns 1. */
 s32 check_swing_camera(EVE_WORK *evp) {
     s32 ret = 0;
 

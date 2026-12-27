@@ -9,7 +9,8 @@ extern u8 Stage_eve_work_tbl[];
 extern u8 Stage_small_obj_tbl[];
 extern s8 Player_weapon_right_no;
 
-/* Points the scene system's scratchpad slots at this stage's tables. */
+/* Points the six kind tables in the scratchpad at this stage's own and takes the weapon off the
+ * right arm. */
 void Stage_tables_set(void) {
     *(u8 **)0x1F800058 = Stage_actor_tbl;
     *(u8 **)0x1F80005C = Stage_big_actor_tbl;
@@ -38,7 +39,8 @@ void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 void func_801001D8(void);
 
-/* Loads the current room's texture window and screen tables. */
+/* Sets up the area that is entered: background layers, the map grid's box and cells, the object list,
+   the block looks, no on-screen map, and the area routine back at step 0. */
 void Stage_area_enter(void) {
     s8 *room = &Game_area_no;
     s32 i;
@@ -67,7 +69,7 @@ void Stage_area_enter(void) {
 
 extern s32 Sce_area_step;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Puts the area routine back at step 0. */
 void func_801001D8(void) {
     Sce_area_step = 0;
 }
@@ -76,44 +78,45 @@ extern s8 Game_story_phase;
 extern u8 Sce_area_work[];
 extern void (**D_801020E8[])(void *);
 
-/* Runs the current script step. */
+/* Runs the area's own routine, picked by story phase and then area, on the area
+   routine's work record. */
 void Stage_event_check(void) {
     D_801020E8[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
 void Sce_event_start(s32);
 
-/* On the first step, calls Sce_event_start with 0x30 and advances. */
-void func_8010023C(u8 *actor) {
-    if (actor[4] == 0) {
+/* Routine of one area, run while no scene runs: starts scene 0x30 once. Byte 4 of
+   the area work is its step. */
+void func_8010023C(u8 *area) {
+    if (area[4] == 0) {
         Sce_event_start(0x30);
-        actor[4]++;
+        area[4]++;
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80100288(void) {
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80100290(void) {
 }
 
 void func_801004C8(u8 *actor);
 s32 rand();
 
-/* Sets up the actor's look and picks a random frame set, then updates it once. */
+/* Mode 0 of a piece: picks one of four picture cycles at random, sets colour and
+   size fields, then runs mode 1 once. */
 void func_80100298(u8 *actor) {
-    s32 random;
+    s32 roll;
 
     *(s8 *)(actor + 0xE) = 0;
     *(s8 *)(actor + 0xD) = 0;
     actor[0] |= 0x22;
-    random = rand();
+    roll = rand();
     *(s32 *)(actor + 0x14) = 0x3CC00028;
-    *(s8 *)(actor + 0xF) = random & 3;
+    *(s8 *)(actor + 0xF) = roll & 3;
     *(s32 *)(actor + 0x18) = 0x2C808080;
     *(s16 *)(actor + 0x24) = 0x20;
     *(s16 *)(actor + 0x26) = 0;
@@ -122,8 +125,11 @@ void func_80100298(u8 *actor) {
     func_801004C8(actor);
 }
 
-/* Shrinks 0x3C, circles the parent actor, then slows 0x30 (double constants as bits: 128.0, 2621440.0).
- * The tests of actor do nothing: they only split the block, so constants are loaded as in the original. */
+/* A piece's action, by the step in byte 0xA. Step 0, 16 frames: grows (0x3C up 128
+   a frame), rises 40 units a frame and moves out from the parent along its own heading:
+   to the distance at 0x40 it adds up to 500 units on a quarter sine wave. Step 1: rises
+   16 frames more, then goes to the next mode. The empty tests of actor are for the
+   match. */
 void func_80100318(u8 *actor) {
     s32 rsin();
     double func_80069630(s32);
@@ -196,7 +202,8 @@ extern void (*D_80102128[])(u8 *);
 extern u8 *D_80102164[];
 extern u8 D_80102174[];
 
-/* Runs the actor's state, copies its position and size for drawing and steps its animation. */
+/* Mode 1 of a piece: runs its action, copies the position and size to the drawn
+   fields and steps the picture cycle chosen by byte 0xF. */
 void func_801004C8(u8 *actor) {
     u8 *frames;
     s32 x, y, z;
@@ -223,21 +230,22 @@ void func_801005B0(void) {
     Effect_free();
 }
 
-/* Sets the value at 0xD to 5 and advances the step. */
+/* Mode 0 of the sender: first wait 5 frames. */
 void func_801005D0(u8 *actor) {
     *(s8 *)(actor + 0xD) = 5;
     actor[8]++;
 }
 
-/* Counts down, then spawns effect 0x0E that follows the actor and restarts the count. */
+/* Mode 1 of the sender: every 5 frames creates a piece (effect 0x0E with byte 0xC =
+   1) with a random heading, starting at the sender's height and distance. */
 void func_801005E8(u8 *actor) {
     u8 *Effect_alloc();
     s32 rand();
     u8 *effect;
-    s32 count = actor[0xD] - 1;
+    s32 wait = actor[0xD] - 1;
 
-    actor[0xD] = count;
-    if ((count << 24) == 0) {
+    actor[0xD] = wait;
+    if ((wait << 24) == 0) {
         effect = Effect_alloc();
         if (effect != 0) {
             effect[0] = 1;
@@ -259,7 +267,8 @@ void func_801006A0(void) {
     Effect_free();
 }
 
-/* Calls the handler for the current state, from one of two tables chosen by the flag at 0xC. */
+/* Entry. Runs the mode in byte 8 from one of two tables: byte 0xC = 0 is the sender
+   of pieces, else a piece. */
 void Effect0E_main(u8 *actor) {
     extern void (*D_80102178[])();
     extern void (*D_80102184[])();
@@ -273,8 +282,10 @@ void Effect0E_main(u8 *actor) {
     handler();
 }
 
-/* Creates effect 0x0E at a position; returns it, or 0 if none is free. */
-u8 *func_8010072C(u16 *pos, s32 value, s32 kind) {
+/* Creates an effect 0x0E with byte 0xC = 0, the kind that sends out pieces, at a
+   position; radius (kept at 0x28) is their starting distance and kind goes to byte 3.
+   Returns it, or 0 if no slot is free. */
+u8 *func_8010072C(u16 *pos, s32 radius, s32 kind) {
     u8 *Effect_alloc();
     u8 *effect = Effect_alloc();
 
@@ -287,7 +298,7 @@ u8 *func_8010072C(u16 *pos, s32 value, s32 kind) {
         effect[0xC] = 0;
         effect[3] = kind;
         effect[6] |= 0x20;
-        *(s16 *)(effect + 0x28) = value;
+        *(s16 *)(effect + 0x28) = radius;
         return effect;
     }
     return 0;
@@ -296,7 +307,8 @@ u8 *func_8010072C(u16 *pos, s32 value, s32 kind) {
 
 extern ScriptState D_801078B4;
 
-/* Restarts the first face animation script and applies its first entry. */
+/* Restarts the current entry of the first texture script: puts its picture on model
+   part 0x10. */
 void func_801007C0(u8 *actor) {
     s32 Uv_cell_offset();
     void Model_part_uv_copy();
@@ -309,7 +321,8 @@ void func_801007C0(u8 *actor) {
 
 extern ScriptState D_801078BC;
 
-/* Restarts the first face animation script and applies its first entry. */
+/* Restarts the current entry of the second texture script: puts its picture on model
+   part 0x12. */
 void func_8010081C(u8 *actor) {
     s32 Uv_cell_offset();
     void Model_part_uv_copy();
@@ -323,7 +336,8 @@ void func_8010081C(u8 *actor) {
 typedef struct { s16 value, frames; } Entry_80100878;
 #define FRAMES_80100878(track) (((Entry_80100878 *)(track).entry)->frames)
 
-/* Advances both face animation scripts, applying each new entry. */
+/* One frame of both texture scripts. An entry's second number is how many frames it
+   lasts: 0 holds it for good, a negative one jumps back that many entries. */
 void func_80100878(u8 *actor) {
     void func_801007C0();
     void func_8010081C();
@@ -353,7 +367,8 @@ void func_80100878(u8 *actor) {
 
 extern FaceCue *D_801078C4, *D_801078C8;
 
-/* Starts the face animations whose cue matches the scene time, then advances them. */
+/* When the scene clock (shot, part, frames of the cue) reaches the next cue of
+   either list, starts that texture script; then steps both scripts. */
 void func_801009A0(u8 *actor) {
     extern u8 Scene_work[];
     extern u8 *D_80102348[], *D_80102378[];
@@ -377,7 +392,8 @@ void func_801009A0(u8 *actor) {
     func_80100878(actor);
 }
 
-/* Sets up the model, picks the face cue lists and fills 24 palette words. */
+/* Mode 0: sets up the model and its scale words, points both cue lists at their
+   start and sets 24 colour halfwords (every 8 bytes from 0x186) to 0x4210. */
 void func_80100AE8(actor)
     u8 *actor;
 {
@@ -399,7 +415,7 @@ void func_80100AE8(actor)
     actor[8]++;
 }
 
-/* On the first step, starts animation 16 and advances. */
+/* Action 0: starts animation 16 once. */
 void func_80100B74(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 16, 0);
@@ -407,7 +423,7 @@ void func_80100B74(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 17 and advances. */
+/* Action: starts animation 17 once. */
 void func_80100BC0(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 17, 0);
@@ -441,7 +457,8 @@ void func_80100CA4(u8 *actor) {
     }
 }
 
-/* Starts an animation and moves on to the next one when the partner reaches state 0x35. */
+/* Action: starts animation 0x1B, and when the pose frame of the current animation
+   step reaches 0x35 starts animation 0x15. */
 void func_80100CF0(u8 *actor) {
     void Obj_anim_set();
 
@@ -461,7 +478,7 @@ void func_80100CF0(u8 *actor) {
     }
 }
 
-/* On the first step, saves the position and starts animation 0x16. */
+/* Action: on its first frame rounds the position and starts animation 0x16. */
 void func_80100D70(u8 *actor) {
     void Vec_fixed_to_short();
     void Obj_anim_set();
@@ -497,7 +514,7 @@ void func_80100E64(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 26 and advances. */
+/* Action: starts animation 26 once. */
 void func_80100EB0(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 26, 0);
@@ -505,7 +522,8 @@ void func_80100EB0(u8 *actor) {
     }
 }
 
-/* Runs a three step timed motion and updates the model every frame. */
+/* Action: walks forward from a fixed place with animation 0x10, speed 0x50: 20
+   frames straight, 28 frames turning +0x14 a frame, then straight. */
 void func_80100EFC(u8 *actor) {
     void Obj_move_by_heading();
     void Obj_anim_set();
@@ -541,7 +559,8 @@ void func_80100EFC(u8 *actor) {
     Obj_move_by_heading(actor, 0x50, 0, 0);
 }
 
-/* Runs a three step timed motion and updates the model every frame. */
+/* Action: walks forward from a fixed place with animation 2, speed 0x50: 20 frames
+   straight, then turns -0x14 a frame for as long as the action lasts. */
 void func_80101014(u8 *actor) {
     void Obj_move_by_heading();
     void Obj_anim_set();
@@ -598,7 +617,11 @@ typedef struct {
     u16 height;
 } Shown_801010FC;
 
-/* Runs the actor's action, sets the shown part's height from its animation frame and pulses its glow. */
+/* The big actor's frame: runs the action, moves and animates unless byte 0xD is set,
+   and runs the texture cues. In actions 1, 2 and 5 writes the halfword at 0xC of the
+   scene's slot 3 object from a table by pose frame; in scene 0x30 that is small object
+   0x1B, which turns by it about z. Unless byte 0x14B is -1, pulses the colour of model
+   part 20 (0x226) up and down in 15 steps. */
 void func_801010FC(void *arg) {
     extern void (*D_801024A8[])();
     extern Shown_801010FC *D_800C4C78;
@@ -609,7 +632,7 @@ void func_801010FC(void *arg) {
     void Obj_anim_step();
     void func_801009A0();
     Actor_801010FC *actor = arg;
-    Shown_801010FC *shown;
+    Shown_801010FC *other;
 
     D_801024A8[actor->action]();
     if (actor->held == 0) {
@@ -617,21 +640,21 @@ void func_801010FC(void *arg) {
         Obj_anim_step(actor);
     }
     func_801009A0(actor);
-    shown = D_800C4C78;
+    other = D_800C4C78;
     switch (actor->action) {
     case 1:
         if (*actor->frame >= 0x22) {
-            shown->height = D_8010214C[*actor->frame];
+            other->height = D_8010214C[*actor->frame];
         }
         break;
     case 2:
         if (*actor->frame < 5) {
-            shown->height = D_801021C8[*actor->frame];
+            other->height = D_801021C8[*actor->frame];
         }
         break;
     case 5:
         if (actor->motion == 0x15 && *actor->frame >= 0x1B) {
-            shown->height = D_8010219E[*actor->frame];
+            other->height = D_8010219E[*actor->frame];
         }
         break;
     }
@@ -649,7 +672,8 @@ void func_801010FC(void *arg) {
     }
 }
 
-/* On the first state, runs the setup routine, then updates the actor. */
+/* Entry. In mode 0 runs the set-up first; every frame runs the big actor's frame
+   routine. */
 void Big_actor05_main(u8 *actor) {
     void func_80100AE8();
     void func_801010FC();
@@ -662,7 +686,8 @@ void Big_actor05_main(u8 *actor) {
 
 #include "stage_script_state.h"
 
-/* Restarts the first animation script and applies its first entry. */
+/* Restarts the current entry of the first texture script: puts its picture on model
+   part 0x10. */
 void func_8010131C(u8 *actor) {
     extern ScriptState D_801078CC;
     s32 Uv_cell_offset();
@@ -674,7 +699,8 @@ void func_8010131C(u8 *actor) {
     Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, value);
 }
 
-/* Restarts the first animation script and applies its first entry. */
+/* Restarts the current entry of the second texture script: puts its picture on model
+   part 0x12. */
 void func_80101378(u8 *actor) {
     extern ScriptState D_801078D4;
     s32 Uv_cell_offset();
@@ -690,8 +716,8 @@ typedef struct { s16 value, frames; } Entry_801013D4;
 
 #define FRAMES_801013D4(track) (((Entry_801013D4 *)(track).entry)->frames)
 
-/* Steps two animation tracks. A negative frame count jumps back in the list,
-   zero stops the track, and otherwise the entry is held for that many frames. */
+/* One frame of both texture scripts. An entry's second number is how many frames it
+   lasts: 0 holds it for good, a negative one jumps back that many entries. */
 void func_801013D4(u8 *actor) {
     extern ScriptState D_801078CC;
     extern ScriptState D_801078D4;
@@ -721,7 +747,8 @@ void func_801013D4(u8 *actor) {
 
 #include "stage_face_cue.h"
 
-/* Start the next frame list of either track when its cue comes up, then update the face. */
+/* When the scene clock (shot, part, frames of the cue) reaches the next cue of
+   either list, starts that texture script; then steps both scripts. */
 void func_801014FC(u8 *actor) {
     extern FaceCue *D_801078DC, *D_801078E0;
     extern u8 *D_80102618[], *D_8010264C[];
@@ -748,7 +775,8 @@ void func_801014FC(u8 *actor) {
     func_801013D4(actor);
 }
 
-/* Sets up the model and picks the face cue lists. */
+/* Mode 0: sets up the model and its scale words and points both cue lists at their
+   start. */
 void func_80101644(actor)
     u8 *actor;
 {
@@ -828,7 +856,8 @@ void func_801018CC(u8 *actor) {
     }
 }
 
-/* Runs the current state handler, moves the actor unless frozen, then updates the face. */
+/* The big actor's frame: runs the action in byte 9, rounds the position and steps
+   the animation unless byte 0xD is set, then runs the texture cues. */
 void func_80101918(u8 *actor) {
     extern void (*D_801027C8[])();
     void Vec_fixed_to_short();
@@ -843,7 +872,8 @@ void func_80101918(u8 *actor) {
     func_801014FC(actor);
 }
 
-/* On the first state, runs the setup routine, then updates the actor. */
+/* Entry. In mode 0 runs the set-up first; every frame runs the big actor's frame
+   routine. */
 void Big_actor06_main(u8 *actor) {
     void func_80101644();
     void func_80101918();
@@ -854,7 +884,8 @@ void Big_actor06_main(u8 *actor) {
     func_80101918(actor);
 }
 
-/* Sets up the model, gives it a starting speed and animation 0. */
+/* Mode 0: sets up the model and the scale words, puts the actor at height -400 and
+   starts animation 0. */
 void func_801019CC(actor)
     u8 *actor;
 {
@@ -869,12 +900,13 @@ void func_801019CC(actor)
     actor[8]++;
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80101A38(void) {
 }
 
-/* Fires an effect at the actor's position, then lets it rise ever more slowly. */
+/* Action 1, by the step in byte 0xA: step 0 creates an effect 0x0E (piece sender,
+   distance 500) at the actor's x and z, height 0; steps 1 and 2 move the actor up 1
+   or 2 units a frame. */
 void func_80101A40(u8 *actor) {
     u8 *func_8010072C();
     struct { s16 x, y, z, pad; } pos;
@@ -899,7 +931,8 @@ void func_80101A40(u8 *actor) {
     }
 }
 
-/* Bobs the actor up and down on a sine wave. */
+/* Action 2: bobs the actor 20 units either way about height -1000 on a sine, a full
+   wave every 64 frames. */
 void func_80101AE4(u8 *actor) {
     s32 rsin();
 
@@ -914,7 +947,8 @@ void func_80101AE4(u8 *actor) {
     }
 }
 
-/* Runs the current state handler, then moves and draws the actor. */
+/* The actor's frame: runs the action in byte 9, rounds the position, steps the
+   animation and builds the model. */
 void func_80101B60(u8 *actor) {
     extern void (*D_801027E8[])();
     void Vec_fixed_to_short();
@@ -927,7 +961,8 @@ void func_80101B60(u8 *actor) {
     Obj_model_build_rot(actor);
 }
 
-/* On the first state, runs the setup routine, then updates the actor. */
+/* Entry. In mode 0 runs the set-up first; every frame runs the big actor's frame
+   routine. */
 void Actor0A_main(u8 *actor) {
     void func_801019CC();
     void func_80101B60();
@@ -938,7 +973,9 @@ void Actor0A_main(u8 *actor) {
     func_80101B60(actor);
 }
 
-/* Sets the colour from the brightness and builds the model's rotation matrix. */
+/* Sets up the model on the first frame. Every frame: grey colour from byte 0xE, and
+   the model matrix turned half round in y and by the angle at 0xC in z (a big actor
+   of this stage writes that angle). */
 void Small_obj1B_main(u8 *actor) {
     typedef struct { s32 m[8]; } Matrix_80101C08;
     typedef struct { s16 x, y, z, pad; } Angle_80101C08;
@@ -978,7 +1015,8 @@ void Small_obj1B_main(u8 *actor) {
     MulMatrix(actor + 0x18, &matrix);
 }
 
-/* Steps the four frame animation, closing after four loops, and draws the current frame. */
+/* Animates the texture of a quad of its model: writes one of four sets of texture
+   coordinates, the next every 4 frames, and closes the work after the fourth. */
 void Eve_work0B_main(u8 *actor) {
     typedef struct { u8 pad0[8]; s32 image; u8 padC[0xC]; } Sprite_80101CE8;
     extern u8 D_801027F4[][8];
@@ -998,18 +1036,19 @@ void Eve_work0B_main(u8 *actor) {
     Quad_uv_set(sprite.image, 0, D_801027F4[*(s8 *)(actor + 0xD)]);
 }
 
-/* Spawns an effect object of type 0xB with its own sound buffer. */
+/* Creates an event work of kind 0x0B and gives it the model 0xC0000. No caller found
+   in the C source. */
 void func_80101D94(void) {
     u8 *Eve_work_alloc();
     s32 Model_find();
-    u8 *effect = Eve_work_alloc();
+    u8 *work = Eve_work_alloc();
 
-    if (effect != 0) {
-        effect[0] = 1;
-        effect[2] = 0xB;
-        effect[0xD] = 0;
-        effect[0xC] = 0;
-        *(s32 *)(effect + 0x1C) = Model_find(0xC0000);
+    if (work != 0) {
+        work[0] = 1;
+        work[2] = 0xB;
+        work[0xD] = 0;
+        work[0xC] = 0;
+        *(s32 *)(work + 0x1C) = Model_find(0xC0000);
     }
 }
 

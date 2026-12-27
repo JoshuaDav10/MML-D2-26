@@ -1,7 +1,8 @@
 #include "common.h"
 #include "auto_draft.h"
 
-/* Clears the work area at 0x801EF000 and the 0xA0 bytes at Support_menu_work. */
+/* Zeroes the panel parts at 0x801EF000 and the menu work (0xA0 bytes). The main program calls it
+ * once, when this program's file has been read. */
 void func_801D8130(void) {
     void func_800177CC();
     extern u8 Support_menu_work;
@@ -14,7 +15,9 @@ extern s32 (*D_801DC174[])();
 extern u8 Support_menu_work;
 extern s16 D_801DC210;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* The program's frame: runs the routine of the state in the first byte of Support_menu_work and
+ * returns the exit code. 0 keeps the menu open, a positive number leaves it, and -1 makes the main
+ * program read the file again (set after a ride to another area). */
 s16 func_801D816C(void) {
     D_801DC174[Support_menu_work]();
     return D_801DC210;
@@ -35,7 +38,9 @@ void Sound_call();
 void Sound_effect_off_all();
 void func_801DBC5C();
 
-/* First menu step: sets up the camera-like values at 0x801DC214 and the data at 0x801EE000 once, then waits for Sound_fade_bits to clear before advancing with a sound. */
+/* State 0. Its first step places the two figures' records and the view, puts the player on the
+ * spot listed for this stage and stops the sound effects. The next waits for the sound fade to end
+ * and goes to state 1. */
 void func_801D81B0(void)
 {
     extern s32 D_801EE000;
@@ -75,8 +80,8 @@ void func_801D81B0(void)
     }
 }
 
-/* Menu step: unless flag 0x24 picks entry 5 at once, show the text once and take
-   the next state from the table D_801DC190 while Moji_flag is not negative. */
+/* State 1. With story flag 0x24 set it clears the flag and goes to state 5. Otherwise it shows
+ * message 1, the choice of whom to talk to, and takes the next state from the answer: 3, 4 or 2. */
 void func_801D82DC(void)
 {
     extern s32 D_801DC190[];
@@ -102,10 +107,7 @@ done:
     func_801D8490();
 }
 
-/*
- * Steps the text loading: starts a text task, waits for Moji_flag to stay
- * non-negative, then sets D_801DC210; func_801D8490 runs every time.
- */
+/* State 2: shows the farewell message 0x1C, waits for it and then sets exit code 1. */
 void func_801D8390(void) {
     M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK func_801D8490();
@@ -134,7 +136,8 @@ M2C_UNK func_801D8490();
 extern u8 D_801DC2A8;
 extern s32 Moji_flag;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* State 6: once the text is done, takes the exit code from the byte a message script stored.
+ * Message 0xB5 sets both this state and the code 2. */
 void func_801D8448(void) {
     if (Moji_flag >= 0) {
         D_801DC210 = (s16) (s8) D_801DC2A8;
@@ -148,7 +151,8 @@ void func_801D8564(void);
 void func_801D8594(void);
 void func_801D86C4(void);
 
-/* Draws the menu's four layers, then links the packet list at Draw_buf_now+0x80 into the ordering table of the current buffer. */
+/* Draws one frame of the scene: runs both figures, draws the fixed model and the figures, then
+ * links the packet list at Draw_buf_now+0x80 into the ordering table of the current buffer. */
 M2C_UNK func_801D8490()
 {
     extern u8 *Draw_buf_now;
@@ -170,14 +174,14 @@ extern s32 D_801DC224;
 extern s32 D_801DC228;
 extern s32 D_801DC22C;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Draws the fixed model, seen from the menu's camera. */
 void func_801D8524(void) {
     Map_fixed_model_draw(&D_801DC214, D_801DC224, D_801DC228, D_801DC22C);
 }
 
 M2C_UNK func_80028F90(M2C_UNK);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Draws the two figures. */
 void func_801D8564(void) {
     func_80028F90(0x801EE000);
     func_80028F90(0x801EE800);
@@ -186,7 +190,8 @@ void func_801D8564(void) {
 extern s32 (*D_801DC19C[])();
 extern u8 D_801EE008;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Runs the first figure's routine for its mode. This is the figure the camera turns to for the
+ * menu of state 4. */
 void func_801D8594(void) {
     D_801DC19C[D_801EE008](0x801EE000);
 }
@@ -207,8 +212,8 @@ typedef struct {
     s32 x158, x15C;            /* 0x158: drawing words */
 } Object_801D85D4;
 
-/* Put the object at (-0x30, -0x48, 0x22), give it the turn -0x150 at 0x56 and
-   its drawing words, start its model and go to the next state. */
+/* Mode 0 of the first figure: puts it at (-0x30, -0x48, 0x22) with heading -0x150, sets its
+ * model, scale and animation 1, and goes to mode 1. */
 void func_801D85D4(Object_801D85D4 *object)
 {
     void Obj_model_set();
@@ -231,25 +236,26 @@ void func_801D85D4(Object_801D85D4 *object)
 }
 
 #include "stage_actor_update.h"
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Steps the object's animation by one frame. */
 void func_801D869C(UpdateActor *arg0) {
     Obj_anim_step(arg0);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801D86BC(void) {
 }
 
 extern s32 (*D_801DC1A8[])();
 extern u8 D_801EE808;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Runs the second figure's routine for its mode. This is the figure the camera turns to for the
+ * menu of state 3. */
 void func_801D86C4(void) {
     D_801DC1A8[D_801EE808](0x801ee800);
 }
 
-/* Puts the object at (0x40, 0, 0x60), starts its model and clears D_801DC29C. */
+/* Mode 0 of the second figure: puts it at (0x40, 0, 0x60), sets its model, scale and animation 0,
+ * clears the animation request and goes to mode 1. */
 void func_801D8704(u8 *obj) {
     void Obj_model_set();
     void Obj_anim_set();
@@ -276,21 +282,21 @@ extern s16 D_801DC29C;
 void Obj_anim_set();
 void Obj_anim_step();
 
-/* Releases the pending item in D_801DC29C if there is one, else runs the idle routine. */
-void func_801D87CC(s32 first)
+/* Mode 1 of the second figure: starts the animation that the menu asked for and clears the
+ * request, or else steps the running one. */
+void func_801D87CC(s32 figure)
 {
-    s16 *pending = &D_801DC29C;
+    s16 *anim = &D_801DC29C;
 
-    if (*pending != 0) {
-        Obj_anim_set(first, *pending, 0);
-        *pending = 0;
+    if (*anim != 0) {
+        Obj_anim_set(figure, *anim, 0);
+        *anim = 0;
     } else {
-        Obj_anim_step(first);
+        Obj_anim_step(figure);
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801D881C(void) {
 }
 
@@ -298,11 +304,10 @@ void func_801D881C(void) {
 
 M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
 
-/* The top menu of the support program, one step for each call. 0 and 1 move
-   the camera in over 16 frames, 2 opens the text and 3 waits for a choice.
-   4 to 7 run the chosen part: 4 func_801D8DC0, 5 func_801D8E84, 6
-   func_801DB1E0, 7 func_801DB5B8, which is passed over in area 0x13, room
-   0xB. 9 and 10 move the camera back and 11 leaves. */
+/* State 3, one step for each call. 0 and 1 move the camera to the second figure over 16 frames,
+ * 2 opens message 5 and 3 waits for a choice. 4 to 7 run the chosen part: talk, the weapon menu,
+ * item development and the support car, which is passed over in stage 0x13, area 0xB. 9 and 10
+ * move the camera back and 11 goes to state 1. */
 void func_801D8824(void) {
     extern void func_801D8B68(void);
     extern void func_801D8DC0();
@@ -405,25 +410,26 @@ extern s32 D_801DC25C;
 extern s32 D_801DC260;
 extern s32 D_801DC264;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* One frame of a camera move: sets the six values of the view (the point looked at, then distance, pitch
+ * and yaw) between the saved start and the end, by the frames left of 16. The caller counts the timer down. */
 void func_801D8B68(void) {
-    s32 temp_a0;
+    s32 left;
 
-    temp_a0 = 0x10 - D_801DC212;
-    D_801DC214 = (s32) ((D_801DC230 * D_801DC212) + (D_801DC24C * temp_a0)) >> 4;
-    D_801DC218 = (s32) ((D_801DC234 * D_801DC212) + (D_801DC250 * temp_a0)) >> 4;
-    D_801DC21C = (s32) ((D_801DC238 * D_801DC212) + (D_801DC254 * temp_a0)) >> 4;
-    D_801DC224 = (s32) ((D_801DC240 * D_801DC212) + (D_801DC25C * temp_a0)) >> 4;
-    D_801DC228 = (s32) ((D_801DC244 * D_801DC212) + (D_801DC260 * temp_a0)) >> 4;
-    D_801DC22C = (s32) ((D_801DC248 * D_801DC212) + (D_801DC264 * temp_a0)) >> 4;
+    left = 0x10 - D_801DC212;
+    D_801DC214 = (s32) ((D_801DC230 * D_801DC212) + (D_801DC24C * left)) >> 4;
+    D_801DC218 = (s32) ((D_801DC234 * D_801DC212) + (D_801DC250 * left)) >> 4;
+    D_801DC21C = (s32) ((D_801DC238 * D_801DC212) + (D_801DC254 * left)) >> 4;
+    D_801DC224 = (s32) ((D_801DC240 * D_801DC212) + (D_801DC25C * left)) >> 4;
+    D_801DC228 = (s32) ((D_801DC244 * D_801DC212) + (D_801DC260 * left)) >> 4;
+    D_801DC22C = (s32) ((D_801DC248 * D_801DC212) + (D_801DC264 * left)) >> 4;
 }
 
 typedef struct { s32 x, y, z, w; } Vec_801D8CC8;
 typedef struct { s32 x, y, z, a, b, c, pad, d, e, f; } Work_801D8CC8;
 typedef struct { s16 v[6]; } Row_801D8CC8;
 
-/* Reset the working view from the saved one and load the six values of row
-   `index` of the table D_801DC1B4, with a count of 16 at D_801DC212. */
+/* Starts a camera move of 16 frames from the present view to row `index` of the view table: the point
+ * looked at, then distance, pitch and yaw. No call to it was found. */
 void func_801D8CC8(s32 index)
 {
     extern Row_801D8CC8 D_801DC1B4[];
@@ -444,10 +450,8 @@ void func_801D8CC8(s32 index)
     ((Work_801D8CC8 *)&D_801DC240)->f = D_801DC1B4[index].v[5];
 }
 
-/*
- * Steps the text loading: starts text 0xA, waits for Moji_flag to stay
- * non-negative, takes one more step, then sets the menu steps to 0x203.
- */
+/* The talk part of state 3: shows message 0xA with animation 8, waits for the text, then reopens
+ * the menu of state 3. */
 void func_801D8DC0(void) {
     M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
     extern u8 D_801DC20A;
@@ -478,9 +482,8 @@ void func_801D8F68(void);
 void func_801DAB58(void);
 extern u8 D_801DC20A;
 
-/* Runs the step at D_801DC20A: opens messages 0xF and 0x10, waits for the
-   player's answer, then runs the screen that answer picked (step 2 or 3) or
-   leaves by setting the state word at Support_menu_work (step 4). */
+/* The weapon menu of state 3: shows messages 0xF and 0x10 and waits for the answer. It then runs
+ * the change panel or the enhance panel, or goes back to the menu of state 3. */
 void func_801D8E84(void) {
     switch (D_801DC20A) {
     case 0:
@@ -506,11 +509,10 @@ void func_801D8E84(void) {
     }
 }
 
-/* Runs the item panel in which one item is picked, one step for each call:
-   0 and 1 move the camera in over 16 frames and turn the figure at 0x801EE800,
-   2 and 3 slide the panel in and open its text, 4 waits for the disc and for
-   a choice, 5 and 6 wait for the text to end, 7 and 8 move the camera back,
-   and 9 sets the first two step counters and clears the other two. */
+/* The panel for changing the special weapon, one step for each call: 0 and 1 move the camera in
+ * over 16 frames and turn the second figure, 2 and 3 slide the panel in and open its text, 4 waits
+ * for the disc and takes input, 6 waits for the text to end after a weapon was picked, 7 and 8 move the
+ * camera back, and 9 returns to the weapon menu. Nothing sets step 5. */
 void func_801D8F68(void) {
     extern s32 Cd_read_sync2();
     extern void func_801D9388();
@@ -622,7 +624,9 @@ void func_801D8F68(void) {
 extern u32 D_801DC268;
 s32 Sce_flag_test(M2C_UNK);
 
-/* Sets up the 40 parts of the menu at 0x801EF000: place and model from the table at D_801DBF48, an eighth of full size, plain grey. Parts 13 to 25 stand for the 13 items of Support_weapon_tbl and get model 5 while the item's flag is not set. */
+/* Sets up the panel's 40 parts at 0x801EF000: place and model from a table, a matrix of an eighth
+ * of full size, plain grey. Parts 13 to 25 stand for the 13 weapons of the list and get model 5
+ * while the weapon is not owned. Also clears the list's scroll and shows the equipped weapon. */
 void func_801D9388(void)
 {
     extern void Obj_model_set_menu();
@@ -672,23 +676,21 @@ void func_801D9388(void)
 
 void func_801D9C74(void);
 
-/* Has no code of its own: only calls func_801D9C74. */
+/* Moves and draws the panel. */
 void func_801D9504(void) {
     func_801D9C74();
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801D9524(void) {
 }
 
 typedef struct { s16 value; } Cell_801D952C;
 #define MENU_801D952C(type, offset) (*(type *)(&Support_menu_work + (offset)))
 #include "stage_pad_801d9794.h"
-/*
- * Item list input while no slide runs: left and right step through the items,
- * sliding the panel; one button backs out, another equips the item.
- */
+/* Input of the weapon list, while it is not scrolling. Up and down step through the 13 weapons and
+ * pass over those not owned. Triangle chooses to go back. Cross or Start equips the shown weapon
+ * and refills its ammo; if the player has a special weapon ready, its file is loaded at once. */
 void func_801D952C(void) {
     extern void func_80053AA4();
     extern void Pl_equip_file_load();
@@ -756,10 +758,9 @@ void func_801D952C(void) {
 }
 
 #define MENU_801D9794(type, offset) (*(type *)(&Support_menu_work + (offset)))
-/*
- * Item list input while no slide runs: left and right step through the items,
- * sliding the panel; one button opens the line menu, another goes on.
- */
+/* Input of the weapon list in the enhance panel, while it is not scrolling. Up and down step
+ * through the owned weapons. Triangle goes back. Cross or Start goes on to the weapon's lines and
+ * states the price of its first line. */
 void func_801D9794(void) {
     extern void func_80053AA4();
     extern void func_8005C224(s32);
@@ -824,11 +825,10 @@ typedef struct {
 } LineCell_801D99CC;
 #define LINE (((LineCell_801D99CC *)&D_801DC29E)->value)
 
-/* Handles the pad while one of the item's five lines is being chosen. Buttons
-   0x10 and 0x40 move the chosen line up and down, and a move shows that line's
-   price and text. Button 0x1000 goes back (choice 2). Buttons 0x4008 pick the
-   line once its text is ready: the answer is choice 1 when the money is short
-   and choice 3, with the price kept, when it is enough. */
+/* Input while one of the weapon's five lines is being picked. Up and down move the line, and a
+ * move shows that line's price and text. Triangle goes back (choice 2). Cross or Start picks the
+ * line, but only while text flag 0x20000 is set: the text clears it for a line that cannot be raised or is
+ * at its highest level. Choice 1 when the money is short, choice 3, with the price kept, when it is enough. */
 void func_801D99CC(void) {
     extern void func_80053AA4();
     extern s32 func_8004327C(s32);
@@ -993,14 +993,11 @@ typedef struct {
     (m)[3] = 0; \
     (m)[4] = 0x200
 
-/* Moves and draws the item panel. In order: counts the scroll timer down (or
-   up, when negative) to 0, with a sound at the end; while a line is being
-   picked (steps 5 to 9 of func_801DAB58), the marker beside it; for an item
-   the player owns, its five values and its label, dimmed while scrolling;
-   the value the picked line would have one level higher; three pieces of the
-   panel's frame; the turning model of the item on show; the list of 13 items,
-   which wraps around; all 40 parts at the panel's scale; and a dark backdrop
-   in another drawing list. */
+/* Moves and draws the weapon panel. In order: counts the scroll timer toward 0, with a sound at the
+ * end; while a line is being picked, a marker beside it; for an owned weapon, its five value bars
+ * and its label; the value the picked line would have one level higher; three pieces of the
+ * panel's frame; the turning model of the weapon on show; the list of 13, which wraps around; all
+ * 40 parts at the panel's scale; and a dark backdrop in another drawing list. */
 void func_801D9C74(void) {
     extern s32 Sce_flag_test();
     extern void Sound_call();
@@ -1157,9 +1154,9 @@ void func_801D9C74(void) {
     ((Link_801D9C74 *)quad)->next = ((Link_801D9C74 *)(Draw_buf_now + 0x78))->next; \
     ((Link_801D9C74 *)(Draw_buf_now + 0x78))->next = (u32)quad
 
-/* Draws one of the item's value bars: `width` long on line `y`, in the colours
-   of texture row `row`, with an end cap. A width of 0xFF is a full bar, and the
-   first row's gets its label too. The bar shrinks while the panel scrolls. */
+/* Draws one value bar of the panel: `width` long on line `y`, in the colours of texture row `row`,
+ * with an end cap. A width of 0xFF is a full bar, which in row 0 gets a label too once the panel is
+ * still. The bar is shorter while the list scrolls. */
 void func_801DA7DC(s32 width, s32 y, s32 row)
 {
     extern u8 *Draw_buf_now;
@@ -1188,12 +1185,9 @@ void func_801DA7DC(s32 width, s32 y, s32 row)
 #undef NEW_QUAD_801DA7DC
 #undef BAR_QUAD_801DA7DC
 
-/* Runs the item panel in which the shown item is improved, one step for each
-   call. 0 to 3 and 10 to 12 open and close it as func_801D8F68 does. 4 waits
-   for a choice on the first page, 5 for one of the item's lines, 6 shows
-   that the money is short, 7 asks yes or no. 8 raises the level of the chosen
-   line by one, takes the price and refills the equipped weapon, and 9 waits
-   for the text to end. */
+/* The panel for enhancing a weapon, one step for each call. 0 to 3 open it and 10 to 12 close it.
+ * 4 picks a weapon, 5 one of its lines, 7 asks yes or no. 8 raises the level of the picked line by
+ * one, takes the price and refills ammo. 6 and 9 wait for the text to end and go back to 5. */
 void func_801DAB58(void) {
     extern void func_8005C24C();
     extern void func_80053AA4();
@@ -1364,13 +1358,13 @@ void func_801DAB58(void) {
     }
 }
 
-/* Has no code of its own: only calls func_801D9C74. */
+/* Moves and draws the panel. */
 void func_801DB1C0(void) {
     func_801D9C74();
 }
 
-/* One menu screen by its step at D_801DC20A: show the text, take the choice from
-   Moji_flag, run the chosen step, then go to menu state 0x203. */
+/* The item development part of state 3: shows message 0x14 and runs the development if the player
+ * agrees, else reopens the menu of state 3. */
 void func_801DB1E0(void)
 {
     extern s32 Moji_flag;
@@ -1415,10 +1409,8 @@ typedef struct {
 #define STEP (((Step_801DB2AC *)&D_801DC20B)->value)
 #define TIMER (((Timer_801DB2AC *)&D_801DC2A9)->value)
 
-/* Runs the step at D_801DC20B: calls Screen_fade_start(9), waits for Screen_fade_state
-   to clear, counts 60 frames, keeps the result of func_801DB43C, then shows
-   message 0x15 or 0x17 by that result, waits for it to close and leaves by
-   setting the state word at Support_menu_work. */
+/* Develops items: fades out, waits 60 frames, combines what can be combined, fades in, shows
+ * message 0x15 if something was made or 0x17 if nothing was, and reopens the menu of state 3. */
 void func_801DB2AC(void) {
     switch (D_801DC20B) {
     case 0:
@@ -1468,11 +1460,9 @@ void func_801DB2AC(void) {
 #undef STEP
 #undef TIMER
 
-/*
- * Goes through the table of item combinations (up to three flags in the 0x500
- * group each): when all are set, clears them and sets the result flag.
- * Returns 1 if any combination was made.
- */
+/* Goes through the table of combinations of up to three story flags from 0x500. Where all are set
+ * it clears them and sets the result's flag from 0x2F4. Plays one of two sounds and returns 1 if
+ * anything was made. */
 s8 func_801DB43C(void) {
     extern s32 D_801DBE90[][2];
     extern s32 D_801DBE94[][2];
@@ -1516,10 +1506,9 @@ extern u8 Game_exit_stage_no;
 extern u8 Game_exit_area_no;
 extern u32 D_801DC268;
 
-/* Destination menu, run by the step at D_801DC20A. Hides the entry for the
-   area the player is in, opens message 0x19 and waits for a choice. Entry 8
-   leaves; any other entry sets the area (Game_stage_no) and the entry point in it
-   (Game_area_no), copies both and calls func_801DB800. */
+/* The support car part of state 3: shows message 0x19, the list of destinations, without the one
+ * for the present stage. Entry 8 goes back; another entry sets the stage and area, records them as
+ * the dungeon exit too, and loads that place. */
 void func_801DB5B8(void) {
     u8 *step = &D_801DC20A;
 
@@ -1601,7 +1590,8 @@ void Sound_area_music_leave();
 void Sce_stage_load();
 void Sce_area_enter();
 
-/* Menu loading step: requests the files, then copies the two bytes at 0x800C1B60 across and reloads the screen. */
+/* Leaves for the stage and area just chosen: fades out, then loads the stage and area, places the
+ * player and sets exit code -1, so that the main program reads this program in again. */
 M2C_UNK func_801DB800()
 {
     extern s32 Sound_flags;
@@ -1649,10 +1639,9 @@ typedef struct {
     s16 value;
 } Timer_801DB8F8;
 
-/* Runs the step at D_801DC209. Steps 0 and 9 save the current view and set the
-   view to move to, 16 frames long; steps 1 and 10 count those frames and move
-   the view (func_801D8B68). Steps 2 and 3 show message 0x8F and act on the
-   answer, step 4 runs func_801DBBE0 and step 11 leaves. */
+/* State 4, the menu of the first figure. It moves the camera to that figure, shows message 0x8F and
+ * acts on the answer: 1 opens the memory card menu, 3 moves the camera back and goes to state 1,
+ * and any other answer shows the message again. */
 void func_801DB8F8(void) {
     switch (D_801DC209) {
     case 0:
@@ -1719,8 +1708,7 @@ void func_801DB8F8(void) {
     func_801D8490();
 }
 
-/* Wait on func_800665FC(1), then end the text task and set the menu step at
-   D_801DC209 to 2. */
+/* Runs the memory card menu until it is done, then removes the text and reopens message 0x8F. */
 M2C_UNK func_801DBBE0(void)
 {
     s32 func_800665FC();
@@ -1740,7 +1728,8 @@ M2C_UNK func_801DBBE0(void)
 }
 
 #include "stage_spot_801dbc5c.h"
-/* Places the player at spot `index` of D_801DC0E8 (areas 0xB13 and 0x61B use spot 9). */
+/* Puts the player at spot `index` of the spot table: position, previous position and heading. In
+ * stage 0x13 area 0xB and stage 0x1B area 6 the spot is always 9. */
 void func_801DBC5C(index) s32 index; {
     extern Spot_801DBC5C D_801DC0E8[];
     extern u16 Player_pos[], Player_pos_y[], Player_pos_z[], D_800B51DC[], D_800B51DE[], D_800B51E0[];
@@ -1775,7 +1764,9 @@ void func_801DBC5C(index) s32 index; {
 void Pl_equip_file_load();
 void Weapon_ammo_refill();
 
-/* Menu step that shows a message, waits for it to finish, sets the two bytes at 0x800B5320/22 to 0xB and moves on; draws the menu every frame. */
+/* State 5, entered from state 1 when story flag 0x24 was set: shows message 0x1E, puts the player on
+ * spot 8, equips weapon 0xB with full ammo and goes to state 2. The message itself marks the weapon as
+ * owned (flag 0x4CB). */
 void func_801DBD78(void)
 {
     extern u8 Player_weapon_right_no;

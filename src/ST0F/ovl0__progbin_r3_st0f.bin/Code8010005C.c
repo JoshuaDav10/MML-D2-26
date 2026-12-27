@@ -48,7 +48,8 @@ extern u8 Stage_eve_work_tbl[];
 extern u8 Stage_small_obj_tbl[];
 extern u8 Player_weapon_right_no;
 
-/* Points the scene system's scratchpad slots at this stage's tables. */
+/* Points the six kind tables in the scratchpad at this stage's own and takes the weapon off the
+ * right arm. */
 void Stage_tables_set(void) {
     *(u8 **)0x1F800058 = Stage_actor_tbl;
     *(u8 **)0x1F80005C = Stage_big_actor_tbl;
@@ -75,33 +76,35 @@ void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 void func_80100210(void);
 
-// Loads the current area's texture window and layout, then starts the screen.
+/* Sets up the area: copies its map grid into the scratchpad, takes the weapons off, creates the
+ * objects of its placement list, loads its block looks and then sets the exit locks and restarts the area
+ * routine. */
 void Stage_area_enter(void) {
     s8 *area = &Game_area_no;
-    s32 i = *area;
-    s32 handle;
+    s32 areaNo = *area;
+    s32 objList;
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
     u8 width, height, u, v;
     s32 image;
     s32 address = 0x8015C000;
 
-    width = Map_area_grids[i].w;
+    width = Map_area_grids[areaNo].w;
     scratch->width = width;
-    height = Map_area_grids[i].h;
+    height = Map_area_grids[areaNo].h;
     scratch->height = height;
-    u = Map_area_grids[i].u;
+    u = Map_area_grids[areaNo].u;
     scratch->u0 = u;
-    v = Map_area_grids[i].v;
+    v = Map_area_grids[areaNo].v;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = Map_area_grids[i].data;
+    image = Map_area_grids[areaNo].data;
     Player_weapon_mode[0] = 0;
-    handle = D_80104B24[i];
+    objList = D_80104B24[areaNo];
     scratch->address = address;
     scratch->image = image;
-    scratch->data = D_80104C54[i];
-    Obj_list_create(handle, Area_change_pos_from_list);
+    scratch->data = D_80104C54[areaNo];
+    Obj_list_create(objList, Area_change_pos_from_list);
     Area_look_load(&D_80104D04[D_80104D14[*area]], &D_80104C64[*area]);
     func_8005DC10(0);
     func_80100210();
@@ -113,7 +116,8 @@ extern u8 D_801058F8[];
 extern u8 D_80105900[];
 extern s8 Game_story_phase;
 extern u8 Sce_area_step;
-/* Set up the stage's data for the current area. */
+/* Empties the scene actor slots, sets the exit locks from a common list and the list of the
+ * story phase, and clears the area routine's step. */
 void func_80100210(void) {
     Sce_actor_tbl_clear();
     Sce_exit_lock_set_list(D_801058F8, D_80105900 + Game_story_phase * 8);
@@ -143,7 +147,7 @@ void Stage_event_check(void) {
 
 extern SCE_TBL D_80105860;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_801002FC(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -158,6 +162,7 @@ void func_801002FC(EVE_WORK *event) {
 void func_80100354(EVE_WORK *work) {
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_8010035C(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105848);
@@ -167,7 +172,7 @@ void func_8010035C(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105868;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_801003A8(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -180,7 +185,7 @@ void func_801003A8(EVE_WORK *event) {
 
 extern SCE_TBL D_80105888;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_80100400(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -195,6 +200,7 @@ void func_80100400(EVE_WORK *event) {
 void func_80100458(EVE_WORK *work) {
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100460(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105850);
@@ -202,19 +208,19 @@ void func_80100460(EVE_WORK *evp) {
     }
 }
 
-/* Retires the actor once it is in state 0 or 1. */
-void func_801004AC(u8 *actor) {
-    switch (actor[4]) {
+/* Area routine that does nothing but set the area step to 0xFF. */
+void func_801004AC(u8 *work) {
+    switch (work[4]) {
     case 0:
     case 1:
-        actor[4] = 0xFF;
+        work[4] = 0xFF;
         break;
     }
 }
 
 extern SCE_TBL D_801058A0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_801004D4(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -229,6 +235,7 @@ void func_801004D4(EVE_WORK *event) {
 void func_8010052C(EVE_WORK *work) {
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100534(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105858);
@@ -238,7 +245,7 @@ void func_80100534(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105870;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100580(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -251,7 +258,7 @@ void func_80100580(EVE_WORK *event) {
 
 extern SCE_TBL D_801058A0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_801005D8(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -266,6 +273,7 @@ void func_801005D8(EVE_WORK *event) {
 void func_80100630(EVE_WORK *work) {
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100638(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105858);
@@ -275,7 +283,7 @@ void func_80100638(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105870;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100684(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -288,7 +296,7 @@ void func_80100684(EVE_WORK *event) {
 
 extern SCE_TBL D_801058A0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_801006DC(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -303,6 +311,7 @@ void func_801006DC(EVE_WORK *event) {
 void func_80100734(EVE_WORK *work) {
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_8010073C(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105890);
@@ -312,7 +321,7 @@ void func_8010073C(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105878;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100788(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -325,7 +334,7 @@ void func_80100788(EVE_WORK *event) {
 
 extern SCE_TBL D_801058A0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_801007E0(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -340,6 +349,7 @@ void func_801007E0(EVE_WORK *event) {
 void func_80100838(EVE_WORK *work) {
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100840(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105890);
@@ -349,7 +359,7 @@ void func_80100840(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105878;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_8010088C(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -362,7 +372,7 @@ void func_8010088C(EVE_WORK *event) {
 
 extern SCE_TBL D_801058A8;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_801008E4(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -373,6 +383,7 @@ void func_801008E4(EVE_WORK *event) {
     }
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_8010093C(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105898);
@@ -382,7 +393,7 @@ void func_8010093C(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105880;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100988(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -395,7 +406,7 @@ void func_80100988(EVE_WORK *event) {
 
 extern SCE_TBL D_801058A8;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_801009E0(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -406,6 +417,7 @@ void func_801009E0(EVE_WORK *event) {
     }
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100A38(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_80105898);
@@ -415,7 +427,7 @@ void func_80100A38(EVE_WORK *evp) {
 
 extern SCE_TBL D_80105880;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100A84(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -428,7 +440,7 @@ void func_80100A84(EVE_WORK *event) {
 
 extern SCE_TBL D_801058B0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_80100ADC(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -439,6 +451,7 @@ void func_80100ADC(EVE_WORK *event) {
     }
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100B34(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_801058C8);
@@ -448,7 +461,7 @@ void func_80100B34(EVE_WORK *evp) {
 
 extern SCE_TBL D_801058E0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100B80(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -461,7 +474,7 @@ void func_80100B80(EVE_WORK *event) {
 
 extern SCE_TBL D_801058B8;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_80100BD8(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -472,6 +485,7 @@ void func_80100BD8(EVE_WORK *event) {
     }
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100C30(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_801058D0);
@@ -481,7 +495,7 @@ void func_80100C30(EVE_WORK *evp) {
 
 extern SCE_TBL D_801058E8;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100C7C(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -494,7 +508,7 @@ void func_80100C7C(EVE_WORK *event) {
 
 extern SCE_TBL D_801058C0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xE1. */
 void func_80100CD4(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -505,6 +519,7 @@ void func_80100CD4(EVE_WORK *event) {
     }
 }
 
+/* Area routine: spawns the area's table of actors once. */
 void func_80100D2C(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&D_801058D8);
@@ -514,7 +529,7 @@ void func_80100D2C(EVE_WORK *evp) {
 
 extern SCE_TBL D_801058F0;
 
-/* Runs the event script once, then marks the event as finished. */
+/* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
 void func_80100D78(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
@@ -531,7 +546,8 @@ M2C_UNK Sce_actor_spawn_unslotted(M2C_UNK *);
 extern u8 Sce_area_step;
 extern M2C_UNK D_80106104;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Area routine run while story flag 0x1FF is clear: on step 0, with flags 0x27 and 0x207 set and
+ * 0x545 clear, spawns one actor; then sets 0x1FF. */
 s32 func_80100DD0(void) {
     if ((Sce_area_step == 0) && (Sce_flag_test(0x27) != 0) && (Sce_flag_test(0x207) != 0) && (Sce_flag_test(0x545) == 0)) {
         Sce_actor_spawn_unslotted(&D_80106104);
@@ -544,22 +560,24 @@ extern u8 Player_status_flag;
 extern s32 D_80106118;
 extern s32 D_80106144;
 
-/* Starts the stage's entry event once, then reports whether it is still active. */
-s32 func_80100E3C(u8 *actor) {
-    u8 *task;
+/* Area routine run while story flag 0x1FF is clear. From story phase 2 it spawns a talking actor,
+ * as the reward variant with the pad off when flag 0x212 is set and 0x214 is not (else a second actor may be
+ * spawned too), and stays at step 1 without setting 0x1FF. Before phase 2 it only sets 0x1FF. */
+s32 func_80100E3C(u8 *work) {
+    u8 *spawned;
 
-    switch (actor[4]) {
+    switch (work[4]) {
     case 0:
         if (Game_story_phase < 2) {
             goto reset;
         }
-        task = (u8 *)Sce_actor_spawn_unslotted(&D_80106144);
-        actor[4]++;
+        spawned = (u8 *)Sce_actor_spawn_unslotted(&D_80106144);
+        work[4]++;
         if (Sce_flag_test(0x212) && !Sce_flag_test(0x214)) {
             u8 *flags = &Player_status_flag;
 
             *flags |= 0x40;
-            task[3] = 2;
+            spawned[3] = 2;
             return 1;
         }
         if (Sce_flag_test(0x209) && !Sce_flag_test(0x211) && Sce_flag_test(0x545)) {
@@ -570,7 +588,7 @@ s32 func_80100E3C(u8 *actor) {
     case 2:
     default:
     reset:
-        actor[4] = 0;
+        work[4] = 0;
         Sce_flag_on(0x1FF);
         return 0;
     }
@@ -1067,7 +1085,6 @@ void func_80101AF4(struct ACTOR_WORK *actor) {
         M2C_FIELD(actor, s8 *, 0xA) = 1;
     }
 }
-/* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
 /* Patrol, step 10: when the animation ends, goes on to the turn in step 8. */
 void func_80101B98(StageNpc *npc) {
@@ -1241,7 +1258,6 @@ void func_8010218C(struct ACTOR_WORK *actor) {
         M2C_FIELD(actor, s8 *, 0xA) = 1;
     }
 }
-/* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act3(u8 *work) {
@@ -1398,7 +1414,6 @@ void func_801026A0(struct ACTOR_WORK *actor) {
     Obj_move_by_heading((NpcActor *) actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
     M2C_FIELD(actor, u16 *, 0x56) = (u16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x80) & 0xFFF);
 }
-/* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
 /* Wander, step 5: turns to the target angle and then goes to the step held at 0x366. */
 void func_80102748(WORK *actor) {
@@ -1889,8 +1904,8 @@ s32 func_801038DC(ACTOR_WORK *actor, s16 ahead, s32 range) {
 
 extern void (*Actor13_r3_mode_tbl[])(AnimActor *);
 
-/* Saves the previous pose, runs the current routine, then draws the shadow and
- * steps the animation. The first call only counts itself and does not animate. */
+/* Entry, once a frame: keeps the last position and angles, runs the mode (byte 8), queues the
+   shadow and steps the animation (not on the first frame). */
 void Actor13_r3_main(AnimActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
@@ -1910,9 +1925,11 @@ void func_80103C28(u8 *arg0);
 s32 func_80103CD8(UpdateActor *update);
 s32 func_80103E08(void);
 
-/* Actor that turns to the player, shows its message, then turns back to its own angle. */
+/* An actor the player can talk to (mode 0 does everything, by byte 9): sets itself up, waits
+ * to be examined, turns to the player and shows a line picked by story flags, then turns back to its own
+ * heading, gives control back and waits again. */
 void Actor13_r3_mode0(UpdateActor *actor) {
-    s16 *homeAngle = (s16 *)&actor->state;
+    s16 *homeHeading = (s16 *)&actor->state;
     TalkPlayer *player = (TalkPlayer *)&Player_work;
     s16 turn;
 
@@ -1943,7 +1960,7 @@ void Actor13_r3_mode0(UpdateActor *actor) {
         }
         break;
     case 4:
-        turn = Angle_turn_step(*homeAngle, actor->rot.y, actor->turnRate);
+        turn = Angle_turn_step(*homeHeading, actor->rot.y, actor->turnRate);
         actor->rot.y = (actor->rot.y + turn) & 0xFFF;
         if (turn == 0 && !Camera_in_move()) {
             player->xBD &= ~0x40;
@@ -1957,29 +1974,30 @@ void Actor13_r3_mode0(UpdateActor *actor) {
 
 extern M2C_UNK D_801060F8;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80103C28(u8 *arg0) {
-    s16 temp_v0;
+/* Sets up the talking actor: turn rate, model, size and colour, height from the floor, animation 0.
+ * Keeps the starting heading at 0x348 to turn back to after a talk. */
+void func_80103C28(u8 *actor) {
+    s16 floorY;
 
-    M2C_FIELD(arg0, s16 *, 0x64) = 0x80;
-    M2C_FIELD(arg0, s16 *, 0x58) = 0;
-    M2C_FIELD(arg0, s16 *, 0x54) = 0;
-    M2C_FIELD(arg0, u8 *, 0) |= 2;
-    M2C_FIELD(arg0, u16 *, 0x348) = (u16) M2C_FIELD(arg0, u16 *, 0x56);
-    Obj_model_set((s32) arg0, 0);
-    M2C_FIELD(arg0, s32 *, 0x158) = 0x02000200;
-    M2C_FIELD(arg0, s32 *, 0x15C) = 0x200;
-    M2C_FIELD(arg0, s16 *, 0x15E) = 0x4210;
-    M2C_FIELD(arg0, s32 *, 0x78) = 0;
-    temp_v0 = func_80048E6C(arg0);
-    M2C_FIELD(arg0, s16 *, 0x16) = temp_v0;
-    M2C_FIELD(arg0, s32 *, 0x20) = (s32) (temp_v0 << 0x10);
-    M2C_FIELD(arg0, s16 *, 0x6E) = 0;
-    M2C_FIELD(arg0, s16 *, 0xB0) = 0;
-    M2C_FIELD(arg0, s16 *, 0xB2) = 0;
-    M2C_FIELD(arg0, M2C_UNK **, 0x10) = &D_801060F8;
-    Obj_anim_set(arg0, 0, 0);
-    M2C_FIELD(arg0, s8 *, 0xA) = 0;
+    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    M2C_FIELD(actor, s16 *, 0x58) = 0;
+    M2C_FIELD(actor, s16 *, 0x54) = 0;
+    M2C_FIELD(actor, u8 *, 0) |= 2;
+    M2C_FIELD(actor, u16 *, 0x348) = (u16) M2C_FIELD(actor, u16 *, 0x56);
+    Obj_model_set((s32) actor, 0);
+    M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
+    M2C_FIELD(actor, s32 *, 0x15C) = 0x200;
+    M2C_FIELD(actor, s16 *, 0x15E) = 0x4210;
+    M2C_FIELD(actor, s32 *, 0x78) = 0;
+    floorY = func_80048E6C(actor);
+    M2C_FIELD(actor, s16 *, 0x16) = floorY;
+    M2C_FIELD(actor, s32 *, 0x20) = (s32) (floorY << 0x10);
+    M2C_FIELD(actor, s16 *, 0x6E) = 0;
+    M2C_FIELD(actor, s16 *, 0xB0) = 0;
+    M2C_FIELD(actor, s16 *, 0xB2) = 0;
+    M2C_FIELD(actor, M2C_UNK **, 0x10) = &D_801060F8;
+    Obj_anim_set(actor, 0, 0);
+    M2C_FIELD(actor, s8 *, 0xA) = 0;
 }
 
 extern NpcActor *Player_examine_obj;
@@ -2006,7 +2024,8 @@ s32 func_80103CD8(UpdateActor *base) {
     return 0;
 }
 
-/* Picks the message number for the current event progress. */
+/* Picks the message number from story flags: 0x211 gives 0xA, else 0x545 gives 8, else 0x209
+ * gives 7 (and sets 0x20A), else 5. */
 s32 func_80103E08(void) {
     s32 message;
 
@@ -2115,11 +2134,12 @@ void func_80103F60(void *arg) {
     ((void (*)(void *, s32, s32, s32))func_80051B68)(actor, 1, -1, 0);
 }
 
-/* Turns the actor to face the player, plays its line and lets the player go when the talk is over. */
+/* Actor variant: waits to be examined, turns to the player and shows message 1; then
+ * gives control back, sets byte 3 (the variant) to 0 and sets story flag 0x204. */
 void func_801040E0(void *arg) {
     typedef struct {
         u8 pad0[0x3];
-        u8 kind;
+        u8 variant;
         u8 pad4[0x8 - 0x4];
         u8 routine, step;
         u8 padA[0x14 - 0xA];
@@ -2171,7 +2191,7 @@ void func_801040E0(void *arg) {
             player->hold &= 0xBF;
             player->flags |= 2;
             actor->routine = 1;
-            actor->kind = 0;
+            actor->variant = 0;
             Sce_flag_on(0x204);
         }
         break;
@@ -2191,7 +2211,9 @@ M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
 M2C_UNK Sce_karma_add(M2C_UNK);
 M2C_UNK func_8005C224(M2C_UNK);
 
-/* Runs a reward actor: waits for the player, plays its sound, shows the message, then sets the story flags. */
+/* Actor variant that hands out a reward: once no screen fade runs, puts 2000 in the message's
+ * money value and shows message 0x21. After it closes: sets flags 0x223, 0x214, 0x24C and 0x2E3, lets the exit
+ * item be used, adds karma entry 0xA and turns back into variant 0. */
 void func_80104264(UpdateActor *actor) {
     Player_80104264 *player = (Player_80104264 *)&Player_work;
 
@@ -2239,33 +2261,34 @@ void func_80104264(UpdateActor *actor) {
 M2C_UNK Sce_flag_off(M2C_UNK);
 extern M2C_UNK D_80106138;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801043CC(u8 *arg0) {
-    s16 temp_v0;
+/* Sets up the talking actor facing 0xC00: turn rate, model, size and colour, height from the
+ * floor, animation 0; clears story flag 0x223 and the action. */
+void func_801043CC(u8 *actor) {
+    s16 floorY;
 
-    M2C_FIELD(arg0, s16 *, 0x56) = 0xC00;
-    M2C_FIELD(arg0, s16 *, 0x54) = 0;
-    M2C_FIELD(arg0, s16 *, 0x58) = 0;
-    M2C_FIELD(arg0, s16 *, 0x64) = 0x80;
-    M2C_FIELD(arg0, s16 *, 0x48) = 0;
-    M2C_FIELD(arg0, s16 *, 0x46) = 0;
-    M2C_FIELD(arg0, s16 *, 0x44) = 0;
-    M2C_FIELD(arg0, u8 *, 0) |= 2;
-    Obj_model_set((s32) arg0, 0);
-    M2C_FIELD(arg0, s32 *, 0x158) = 0x01D701D7;
-    M2C_FIELD(arg0, s32 *, 0x15C) = 0x1D7;
-    M2C_FIELD(arg0, s16 *, 0x15E) = 0x4210;
-    M2C_FIELD(arg0, s32 *, 0x78) = 0;
-    temp_v0 = func_80048E6C(arg0);
-    M2C_FIELD(arg0, s16 *, 0x16) = temp_v0;
-    M2C_FIELD(arg0, s32 *, 0x20) = (s32) (temp_v0 << 0x10);
-    M2C_FIELD(arg0, s16 *, 0x6E) = 0;
-    M2C_FIELD(arg0, s16 *, 0xB0) = 0;
-    M2C_FIELD(arg0, s16 *, 0xB2) = 0;
-    M2C_FIELD(arg0, M2C_UNK **, 0x10) = &D_80106138;
+    M2C_FIELD(actor, s16 *, 0x56) = 0xC00;
+    M2C_FIELD(actor, s16 *, 0x54) = 0;
+    M2C_FIELD(actor, s16 *, 0x58) = 0;
+    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    M2C_FIELD(actor, s16 *, 0x48) = 0;
+    M2C_FIELD(actor, s16 *, 0x46) = 0;
+    M2C_FIELD(actor, s16 *, 0x44) = 0;
+    M2C_FIELD(actor, u8 *, 0) |= 2;
+    Obj_model_set((s32) actor, 0);
+    M2C_FIELD(actor, s32 *, 0x158) = 0x01D701D7;
+    M2C_FIELD(actor, s32 *, 0x15C) = 0x1D7;
+    M2C_FIELD(actor, s16 *, 0x15E) = 0x4210;
+    M2C_FIELD(actor, s32 *, 0x78) = 0;
+    floorY = func_80048E6C(actor);
+    M2C_FIELD(actor, s16 *, 0x16) = floorY;
+    M2C_FIELD(actor, s32 *, 0x20) = (s32) (floorY << 0x10);
+    M2C_FIELD(actor, s16 *, 0x6E) = 0;
+    M2C_FIELD(actor, s16 *, 0xB0) = 0;
+    M2C_FIELD(actor, s16 *, 0xB2) = 0;
+    M2C_FIELD(actor, M2C_UNK **, 0x10) = &D_80106138;
     Sce_flag_off(0x223);
-    Obj_anim_set(arg0, 0, 0);
-    M2C_FIELD(arg0, s8 *, 9) = 0;
+    Obj_anim_set(actor, 0, 0);
+    M2C_FIELD(actor, s8 *, 9) = 0;
 }
 
 extern NpcActor *Player_examine_obj;
@@ -2296,7 +2319,9 @@ extern s8 D_800C1B88;
 M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
 M2C_UNK Sce_karma_add(M2C_UNK);
 
-/* Advances the event flags and returns the message number to show. */
+/* Picks the message number for a talk from the story flags and moves the story on: it can set and
+ * clear flags, add to the karma meter and forbid the exit item. Flag 0x223 (cleared by this actor's
+ * set-up) marks that a step was already given. */
 s32 func_801045C0(void) {
     s32 message = 0x23;
 
@@ -2364,7 +2389,7 @@ s32 func_801045C0(void) {
 
 s32 Map_state_get(s32, s32);
 
-// True when flag 0x1E is set and query 6 reports state 3.
+/* True when story flag 0x1E is set and map block 0x120 of area 6 is saved as whole. */
 s32 func_80104798(void) {
     if (Sce_flag_test(0x1E)) {
         return Map_state_get(6, 0x120) == 3;
@@ -2372,7 +2397,7 @@ s32 func_80104798(void) {
     return 0;
 }
 
-// True when flag 0x27 is set and query 5 reports state 3.
+/* True when story flag 0x27 is set and map block 0x26 of area 5 is saved as whole. */
 s32 func_801047D8(void) {
     if (Sce_flag_test(0x27)) {
         return Map_state_get(5, 0x26) == 3;

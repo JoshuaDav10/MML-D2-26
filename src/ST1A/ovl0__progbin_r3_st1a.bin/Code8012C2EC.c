@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these stage routines in link order. */
-/* Sets up the first free effect object as type 0, then closes this work. */
+/* Takes the highest numbered small object slot it can get for a small object of kind 0, then
+ * closes this event work. */
 void Eve_work21_main(u8 *work) {
     u8 *Small_obj_alloc_at();
     void Close_EVE_WORK();

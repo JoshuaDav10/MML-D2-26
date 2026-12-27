@@ -432,9 +432,7 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
-/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
-   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
-   routine at +4. */
+/* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
 void func_801013E0(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -794,9 +792,7 @@ void func_80101A70(u8 *scene) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
-/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
-   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
-   routine at +4. */
+/* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
 void func_80101BE4(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -3716,9 +3712,7 @@ void func_8010651C(EVE_WORK *work) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
-/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
-   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
-   routine at +4. */
+/* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
 void func_80106524(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -3869,8 +3863,9 @@ void func_801068A4(void *scene) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
-/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) with the scene record,
-   unless the byte at 8 (the cue's shot number) is 0xFF. Declared s32 but returns nothing. */
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 s32 func_801068F4(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -9535,8 +9530,8 @@ typedef struct {
     u8 airborne;
 } Actor_8010C560;
 
-/* Take-off for good: runs the setup, starts animation 3 at a random step, shows parts 1 and 2 and hides
- * part 3, lifts the actor 0x50, gives it an upward speed, plays sound 0x109 and goes to the next mode. */
+/* Take-off for good: runs the setup, starts animation 3 at a random step (0 to 3), changes which model
+ * parts show, lifts the actor 0x50, gives it an upward speed, plays sound 0x109 and goes to the next mode. */
 void func_8011178C(void *arg) {
     Actor_8010C560 *actor = arg;
 
@@ -9555,13 +9550,13 @@ void func_8011178C(void *arg) {
 /* Climbs away: the upward speed grows by 0x10 each frame, and the actor is freed once it is more than
  * 2000 above the floor. The comparison is unsigned, so a y of 0 or more may also pass it. */
 void func_80111820(FlyingActor *actor) {
-    u32 limit = (s16)func_80048E6C((u8 *)actor) - 2000;
+    u32 height = (s16)func_80048E6C((u8 *)actor) - 2000;
 
-    if (actor->y < limit) {
+    if (actor->y < height) {
         Actor_free(actor);
     }
     actor->speedY -= 0x10;
-    if (!func_8011161C(actor, &limit)) {
+    if (!func_8011161C(actor, &height)) {
         Obj_anim_step(actor);
     }
 }
@@ -14103,8 +14098,8 @@ void func_8011A87C(UpdateActor *actor) {
     actor->routine++;
 }
 
-/* Mode 1: moves forward at the actor's speed. When byte 0xD is set it starts the animation at byte
-   0xE and clears byte 0xD; otherwise it steps the animation. Who writes these has not been traced. */
+/* Mode 2: moves forward at the actor's speed and animates, or starts the animation in byte 0xE when
+   byte 0xD asks for it. */
 void func_8011A988(UpdateActor *actor) {
     Obj_move_by_heading(actor, actor->forward, 0, 0);
     if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
@@ -18307,6 +18302,8 @@ void func_80123384(void *);
 
 typedef struct { u8 b[8]; } Bytes8_80110D70;
 
+/* Part of the init below: sets top speed, animation and box pointers, mode 1 and grey tint, marks all
+   four places blocked and runs the play routine once. The name says fade, but nothing fades. */
 static inline void StartFade_80110D70(u8 *p) {
     *(s16 *)(p + 0x6E) = 0x400;
     *(void **)(p + 0x78) = D_80132264;
@@ -19654,9 +19651,10 @@ s16 func_80125F34(u8 *shot) {
     return 0;
 }
 
-/* Runs the routine picked by byte 0xB from a table. */
-void func_80125FBC(u8 *shot) {
-    D_801323CC[shot[0xb]](shot);
+/* Routine 1 of byte 0x43B, the rush, taken after much damage: runs the rush step by byte
+   0xB. */
+void func_80125FBC(u8 *work) {
+    D_801323CC[work[0xb]](work);
 }
 
 extern s32 (*D_801323E4[])();
@@ -23463,7 +23461,7 @@ void Eve_work04_main(u8 *obj) {
 extern u16 Palette_buf[];
 extern PaletteStep *D_80137C88[];
 
-/* Starts the palette animation for this variant and goes to mode 1. */
+/* Starts the palette animation chosen by byte 3, the variant. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 

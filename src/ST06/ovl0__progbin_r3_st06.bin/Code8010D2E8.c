@@ -27,12 +27,14 @@ typedef struct {
     ActorVector pos;
 } Player_8010D2E8;
 
-/* Runs the conversation scene: the actor turns to the player, shows each message in turn and waits for it to close. */
-void func_8010D2E8(void *arg) {
+/* The conversation of a scene (messages 0x2A to 0x2F, 0x32 to 0x36 and 0x59). The actor waits for the
+   scene's steps, turns to the player before some messages, waits for each to close and moves the
+   scene's cues on. When no scene is running it turns itself into routine 2 of kind 0x14 with variant 0x80. */
+void func_8010D2E8(void *param) {
     extern Scene_8010D2E8 Scene_work;
     void Sce_cue_next();
     void func_8010D7E8(UpdateActor *);
-    UpdateActor *actor = arg;
+    UpdateActor *actor = param;
     Scene_8010D2E8 *scene = &Scene_work;
     Player_8010D2E8 *player = (Player_8010D2E8 *)&Player_work;
     s16 turn;
@@ -189,16 +191,19 @@ void func_8010D2E8(void *arg) {
 void func_8010D7E8(UpdateActor *);
 s32 func_8010D8A4(UpdateActor *);
 
+/* A talk when examined, with message 0x48: the shared talking steps with this actor's set-up and
+ * its own test for being examined. */
 void func_8010D680(UpdateActor *actor) {
     updateTalkingActor(actor, func_8010D7E8, func_8010D8A4, 0x48);
 }
 
 extern u8 D_8012518C[];
 
-/* Sets up the actor's starting pose, position and behaviour table. */
-void func_8010D7E8(UpdateActor *arg0) {
-    u8 *work = (u8 *)arg0;
-    s16 height;
+/* Set-up: heading, turn rate, model, colour and scale; puts the actor on the floor, gives it its
+ * pointer at 0x10 and starts animation 0. */
+void func_8010D7E8(UpdateActor *actor) {
+    u8 *work = (u8 *)actor;
+    s16 floor_y;
 
     *(s16 *)(work + 0x56) = -0xC8;
     *(s16 *)(work + 0x54) = 0;
@@ -213,9 +218,9 @@ void func_8010D7E8(UpdateActor *arg0) {
     *(s32 *)(work + 0x15C) = 0x200;
     *(s16 *)(work + 0x15E) = 0x4210;
     *(s32 *)(work + 0x78) = 0;
-    height = func_80048E6C(work);
-    *(s16 *)(work + 0x16) = height;
-    *(s32 *)(work + 0x20) = height << 16;
+    floor_y = func_80048E6C(work);
+    *(s16 *)(work + 0x16) = floor_y;
+    *(s32 *)(work + 0x20) = floor_y << 16;
     *(s16 *)(work + 0x6E) = 0;
     *(s16 *)(work + 0xB0) = 0;
     *(s16 *)(work + 0xB2) = 0;
@@ -251,16 +256,18 @@ s32 func_8010D8A4(UpdateActor *base) {
 }
 
 extern void (*D_801251B8[])(UpdateActor *);
-void Actor14_r1_main(UpdateActor *arg0) {
-    arg0->x15E = 0x4210;
-    if (arg0->flags & 2) {
-        Shadow_queue_obj(arg0, 0x30, 0x200, 0);
+/* Entry of an actor routine: sets the colour, draws the shadow if flag 2 is set, runs the variant
+ * (byte 3) and queues the actor as solid, with shape kind 3 while byte 9 is set and 1 otherwise. */
+void Actor14_r1_main(UpdateActor *actor) {
+    actor->x15E = 0x4210;
+    if (actor->flags & 2) {
+        Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
-    D_801251B8[arg0->pad3[0]](arg0);
-    if (arg0->step != 0) {
-        func_80051B68(arg0, 3, -1, 0);
+    D_801251B8[actor->pad3[0]](actor);
+    if (actor->step != 0) {
+        func_80051B68(actor, 3, -1, 0);
     } else {
-        func_80051B68(arg0, 1, -1, 0);
+        func_80051B68(actor, 1, -1, 0);
     }
 }
 
@@ -277,7 +284,8 @@ void func_8010DAA4(u8 *obj) {
 #include "stage_actor_history_8010dae0.h"
 void Obj_model_set(s32, s32);
 
-/* Initialises the actor and records its starting position. */
+/* Mode 0: sets the model, colour and scale, stops the actor, keeps its starting position and angles
+ * as home, starts its animation and goes to mode 1. */
 void func_8010DAE0(u8 *work) {
     Actor8010DAE0 *actor = (Actor8010DAE0 *)work;
 
@@ -318,7 +326,9 @@ void func_8010DAE0(u8 *work) {
 extern u8 Player_status_flag;
 extern s16 D_8012BA30;
 
-/* When this actor is the talk partner, frame the player and start talking. */
+/* Mode 1: waits to be examined. Then hides the player, suspends the player's routine, points the
+ * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
+ * animates, or starts the animation in byte 0xE when byte 0xD asks for it. */
 void func_8010DBF4(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed target;
@@ -343,7 +353,8 @@ void func_8010DBF4(UpdateActor *actor) {
 }
 
 void Obj_move_by_heading(void *, s32, s32, s32);
-/* Move, then end the actor or start the queued animation. */
+/* Moves forward at the actor's speed and animates, or starts the animation in byte 0xE when byte
+ * 0xD asks for it. */
 void func_8010DD0C(UpdateActor *actor) {
     Obj_move_by_heading(actor, actor->forward, 0, 0);
     if (*(s8 *) ((u8 *) actor + 0xD) == 0) {
@@ -378,44 +389,46 @@ typedef struct {
     s32 scaleXY, scaleZ_pad;
 } Spawned_8010C0F4;
 
-/* Saves the spawn pose as the home pose and starts the idle motion. */
-void func_8010DD70(u8 *arg) {
-    Spawned_8010C0F4 *obj = (Spawned_8010C0F4 *)arg;
+/* Mode 0: as the plain set-up (model, colour, scale, home position and angles, animation from
+ * byte 0xE), and also gives the actor its pointer at 0x10. Goes to mode 1. */
+void func_8010DD70(u8 *work) {
+    Spawned_8010C0F4 *actor = (Spawned_8010C0F4 *)work;
 
-    obj->flags |= 2;
-    Obj_model_set((s32)obj, 0);
-    obj->table = D_801251C0;
-    *(s32 *)(arg + 0x158) = 0x02000200;
-    *(s32 *)(arg + 0x15C) = 0x200;
-    obj->rx = 0;
-    obj->rz = 0;
-    obj->x78 = 0;
-    obj->speed = 0;
-    obj->sink = 0;
-    obj->fx = obj->x << 16;
-    obj->fy = obj->y << 16;
-    obj->fz = obj->z << 16;
-    *(s16 *)(arg + 0x15E) = 0x4210;
-    obj->homeFz = obj->fz;
-    obj->homeX = obj->x;
-    obj->homeY = obj->y;
-    obj->homeZ = obj->z;
-    obj->homeRx = obj->rx;
-    obj->homeRy = obj->ry;
-    obj->homeRz = obj->rz;
-    obj->homeFx = obj->fx;
-    obj->homeFy = obj->fy;
-    obj->x48 = 0;
-    obj->x4C = 0;
-    obj->x4E = 0;
-    obj->x50 = 0;
-    obj->radius = 0x80;
-    Obj_anim_set(obj, obj->kind, 0);
-    obj->done = 0;
-    obj->routine++;
+    actor->flags |= 2;
+    Obj_model_set((s32)actor, 0);
+    actor->table = D_801251C0;
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x200;
+    actor->rx = 0;
+    actor->rz = 0;
+    actor->x78 = 0;
+    actor->speed = 0;
+    actor->sink = 0;
+    actor->fx = actor->x << 16;
+    actor->fy = actor->y << 16;
+    actor->fz = actor->z << 16;
+    *(s16 *)(work + 0x15E) = 0x4210;
+    actor->homeFz = actor->fz;
+    actor->homeX = actor->x;
+    actor->homeY = actor->y;
+    actor->homeZ = actor->z;
+    actor->homeRx = actor->rx;
+    actor->homeRy = actor->ry;
+    actor->homeRz = actor->rz;
+    actor->homeFx = actor->fx;
+    actor->homeFy = actor->fy;
+    actor->x48 = 0;
+    actor->x4C = 0;
+    actor->x4E = 0;
+    actor->x50 = 0;
+    actor->radius = 0x80;
+    Obj_anim_set(actor, actor->kind, 0);
+    actor->done = 0;
+    actor->routine++;
 }
 
-/* Turn to face the target; once aligned and idle, start the next action. */
+/* Turns to the heading kept when the actor was examined. Once there and the camera has arrived,
+ * starts the message numbered by byte 0xC, plays animation 8 and goes to the next mode. */
 void func_8010DE88(UpdateActor *actor) {
     s16 turn = Angle_turn_step(D_8012BA30, actor->rot.y, actor->turnRate);
 
@@ -432,18 +445,20 @@ void func_8010DE88(UpdateActor *actor) {
 
 extern s8 Talk_work;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010DF30(UpdateActor *arg0) {
+/* Waits for the message to end, then ends the camera shot, returns to animation 1 and goes to the
+ * next mode. */
+void func_8010DF30(UpdateActor *actor) {
     if (Talk_work == 0) {
         Camera_shot_end();
-        Obj_anim_set(arg0, 1, 0);
-        arg0->routine += 1;
+        Obj_anim_set(actor, 1, 0);
+        actor->routine += 1;
         return;
     }
-    Obj_anim_step(arg0);
+    Obj_anim_step(actor);
 }
 
-/* Turns toward the saved heading, then hands control back to the player. */
+/* Turns back to the home angle. Once there and the camera has arrived, returns to animation 0,
+ * lets the player move and be drawn again and goes back to mode 1. */
 void func_8010DF94(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     s16 turn = Angle_turn_step(actor->prevRot.y, actor->rot.y, actor->turnRate);
@@ -462,6 +477,9 @@ void func_8010DF94(UpdateActor *actor) {
 
 extern s32 (*D_801251E0[])();
 
+/* Entry of routine 2: sets the colour, draws the shadow if flag 2 is set, runs the variant (low 4
+ * bits of byte 3; bit 0x80 is an option) and queues the actor as solid, with shape kind 3 while
+ * byte 0xB is set and 1 otherwise. */
 void Actor14_r2_main(UpdateActor *actor) {
     actor->x15E = 0x4210;
     if (actor->flags & 2) {
@@ -482,7 +500,9 @@ void func_8010E0E0(u8 *obj) {
 
 extern s16 D_8012BA38;
 
-/* When this actor is the talk partner, frame the player and start talking. */
+/* Mode 1: waits to be examined. Then hides the player, suspends the player's routine, points the
+ * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
+ * animates, or starts the animation in byte 0xE when byte 0xD asks for it. */
 void func_8010E11C(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed target;
@@ -531,47 +551,52 @@ typedef struct {
     s32 scaleXY, scaleZ_pad;
 } Spawned_8010E234;
 
-/* Saves the spawn pose as the home pose and starts the idle motion. */
-void func_8010E234(u8 *arg) {
-    Spawned_8010E234 *obj = (Spawned_8010E234 *)arg;
+/* Mode 0: as the plain set-up (model, colour, scale, home position and angles, animation from
+ * byte 0xE), and also gives the actor its pointer at 0x10. Goes to mode 1. */
+void func_8010E234(u8 *work) {
+    Spawned_8010E234 *actor = (Spawned_8010E234 *)work;
 
-    obj->flags |= 2;
-    Obj_model_set((s32)obj, 0);
-    obj->table = D_801251E4;
-    *(s32 *)(arg + 0x158) = 0x02000200;
-    *(s32 *)(arg + 0x15C) = 0x200;
-    obj->rx = 0;
-    obj->rz = 0;
-    obj->x78 = 0;
-    obj->speed = 0;
-    obj->sink = 0;
-    obj->fx = obj->x << 16;
-    obj->fy = obj->y << 16;
-    obj->fz = obj->z << 16;
-    *(s16 *)(arg + 0x15E) = 0x4210;
-    obj->homeFz = obj->fz;
-    obj->homeX = obj->x;
-    obj->homeY = obj->y;
-    obj->homeZ = obj->z;
-    obj->homeRx = obj->rx;
-    obj->homeRy = obj->ry;
-    obj->homeRz = obj->rz;
-    obj->homeFx = obj->fx;
-    obj->homeFy = obj->fy;
-    obj->x48 = 0;
-    obj->x4C = 0;
-    obj->x4E = 0;
-    obj->x50 = 0;
-    obj->radius = 0x80;
-    Obj_anim_set(obj, obj->kind, 0);
-    obj->done = 0;
-    obj->routine++;
+    actor->flags |= 2;
+    Obj_model_set((s32)actor, 0);
+    actor->table = D_801251E4;
+    *(s32 *)(work + 0x158) = 0x02000200;
+    *(s32 *)(work + 0x15C) = 0x200;
+    actor->rx = 0;
+    actor->rz = 0;
+    actor->x78 = 0;
+    actor->speed = 0;
+    actor->sink = 0;
+    actor->fx = actor->x << 16;
+    actor->fy = actor->y << 16;
+    actor->fz = actor->z << 16;
+    *(s16 *)(work + 0x15E) = 0x4210;
+    actor->homeFz = actor->fz;
+    actor->homeX = actor->x;
+    actor->homeY = actor->y;
+    actor->homeZ = actor->z;
+    actor->homeRx = actor->rx;
+    actor->homeRy = actor->ry;
+    actor->homeRz = actor->rz;
+    actor->homeFx = actor->fx;
+    actor->homeFy = actor->fy;
+    actor->x48 = 0;
+    actor->x4C = 0;
+    actor->x4E = 0;
+    actor->x50 = 0;
+    actor->radius = 0x80;
+    Obj_anim_set(actor, actor->kind, 0);
+    actor->done = 0;
+    actor->routine++;
 }
 
 s32 Sce_flag_test(s32);
 s32 Angle_turn_step(s16, s16, s16);
 s16 func_8010EB68();
-// Turns toward the target; once facing it, opens the matching talk and starts the talk motion.
+/* Mode 2 of the talk about donations: turns to the player, then opens the message that fits and
+ * sets the talk's first step (byte 9). With variant bit 0x80 it asks for a donation, or says that
+ * nothing needs repair. Without it the player is offered a menu, which has a donation choice only
+ * while something needs repair and one more choice while story flag 0x232 is set and 0x233 is not.
+ * Goes to mode 3. */
 void func_8010E34C(UpdateActor *actor) {
     s32 turn = Angle_turn_step(D_8012BA38, actor->rot.y, actor->turnRate);
 

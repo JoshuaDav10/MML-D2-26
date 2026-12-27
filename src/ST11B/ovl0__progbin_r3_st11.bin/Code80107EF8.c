@@ -288,6 +288,8 @@ M2C_UNK func_8007BAC8();
 extern u16 Game_stage_no;
 void ScaleMatrix(void *, s32 *);
 void Obj_model_set(s32, s32);
+/* Init of small object 0x28. Variant 0 gets a model; the others a sprite whose picture is looked
+ * up by stage number (freed if the stage has none) and whose size by variant. */
 void Small_obj28_init(u8 *obj) {
     s32 scale[4];
     u8 i;
@@ -343,7 +345,9 @@ void func_80109034(void *arg0);
 extern u8 *Player_examine_obj;
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
-/* Places the actor's effect at its own or its anchor position. */
+/* Mode 1 of small object 0x28: goes to mode 2 when the player examines it. Keeps a hit sphere of radius 0x28 on
+   it, at 0x38 for variant 0 and else at 0x1C; variants other than 0 and 3 also have byte 0x22 stepped by the
+   frame counter. */
 void Small_obj28_play(u8 *actor) {
     EffectPos pos;
 
@@ -400,9 +404,9 @@ typedef struct {
     u8 action;
 } Player_80108DA4;
 
-/* The scene of picking up a story item: takes hold of the player, plays the
-   raise and the message, shows the item turning above the player's head while
-   the message is up, then sets the item's flag and lets the player go. */
+/* Picking up a story item: takes hold of the player, plays the raise and the message (variant 0
+ * shows its model turning above the player), then sets the item's story flag, lets the player go
+ * and frees the object. */
 void Small_obj28_mode2(void *arg) {
     s32 scale[4];
     Actor_80108DA4 *actor = arg;
@@ -488,9 +492,9 @@ void Small_obj28_mode2(void *arg) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80109034(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
+/* Sets byte 0x22 of the sprite from the frame counter, stepping through four values 0x20 apart. */
+void func_80109034(void *obj) {
+    M2C_FIELD(obj, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 
 /* Entry: runs the mode routine. */
