@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Puts the loaded area's fog back: far colour, fog distance and the depth shading block.
    No caller found in the C. */
-void func_80036B40(void) {
+void Fog_restore(void) {
     typedef struct { u8 b[0x28]; } Light_80036B40;
     extern u8 D_800BC818[];
     extern u8 D_800BC819, D_800BC81A;
@@ -19,7 +19,7 @@ void func_80036B40(void) {
 
 /* Asks for a line of sight check from the player to a target object, unless one for that id is already
    flying. Four checks can run at once. `value` is the target's hit words. */
-void func_80036C50(s32 id, s32 hitWords) {
+void Target_sight_queue(s32 id, s32 hitWords) {
     typedef struct { u8 id; u8 pad1[8]; s8 toggle; u8 pad10[10]; } Slot_80036C50;
     typedef struct { s32 v; u8 pad[0x10]; } Value_80036C50;
     extern Slot_80036C50 D_8009A306[];
@@ -58,7 +58,7 @@ void func_80036C50(s32 id, s32 hitWords) {
 
 /* Runs one of the four player sight probes for a frame. When it reaches its target without hitting
    the map it sets bit 0 of the target's state word (the target can now be picked) and returns 1. */
-s32 func_80036D40(void *slot) {
+s32 Target_sight_step(void *slot) {
     typedef struct { s16 vx, vy, vz; } Pos_80036D40;
     typedef struct { s16 vx, vy, vz, pad; } SVec_80036D40;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80036D40;
@@ -69,10 +69,10 @@ s32 func_80036D40(void *slot) {
     extern s32 D_800A39F0, D_800A39F4, D_800A39F8;
     extern s32 D_80097D18;
     extern u32 D_80098560;
-    void *func_80036294(s32 id);
-    s32 func_8003081C();
+    void *Obj_work_get(s32 id);
+    s32 Vec_bearing_flags();
     void VectorNormalS();
-    void *func_80033F04();
+    void *Vec_turn_toward();
     s32 func_80049C54();
     SVec_80036D40 dir;
     SVec_80036D40 prev;
@@ -85,7 +85,7 @@ s32 func_80036D40(void *slot) {
     if (probe->id == 0) {
         return 0;
     }
-    target = func_80036294(probe->id);
+    target = Obj_work_get(probe->id);
     if (target->flags == 0) {
         goto release;
     }
@@ -100,7 +100,7 @@ s32 func_80036D40(void *slot) {
         prev.vx = D_800A39F0;
         prev.vy = D_800A39F4;
         prev.vz = D_800A39F8;
-        if (!(func_8003081C(&prev, &target->pos, &dir, Player_work.heading) & 2)) {
+        if (!(Vec_bearing_flags(&prev, &target->pos, &dir, Player_work.heading) & 2)) {
             return 0;
         }
         if (!(target->option & 0x80) && target->kind < 0x60) {
@@ -137,7 +137,7 @@ s32 func_80036D40(void *slot) {
             goto reset;
         }
         VectorNormalS(&delta, &prev);
-        func_80033F04(&dir, &prev, &probe->vel, 0x424, 0xF746EA4);
+        Vec_turn_toward(&dir, &prev, &probe->vel, 0x424, 0xF746EA4);
         probe->vel.vx = dir.vx;
         probe->vel.vy = dir.vy;
         probe->vel.vz = dir.vz;
@@ -183,7 +183,7 @@ s32 func_80036D40(void *slot) {
 
 /* Loads an area's look: 32 block looks (8 bytes each), then 0x28 bytes of depth shading (a palette
    choice per depth slice, far colour, mode byte and fog distance). */
-void func_800371A0(u8 *blockLooks, u8 *settings) {
+void Area_look_load(u8 *blockLooks, u8 *settings) {
     typedef struct { s16 m[16]; u8 r, g, b, mode; u16 fogNear; u16 pad26; } Light_800371A0;
     extern u8 D_800BADB0[];
     extern Light_800371A0 D_800BC7F8, D_8009A350, D_800C0DC0;
@@ -204,7 +204,7 @@ void func_800371A0(u8 *blockLooks, u8 *settings) {
 
 /* Counts the live shots of each weapon and returns whether the weapon at 0x170 is still under its
    limit, which depends on one of its upgrade levels. */
-s32 func_80037440(void) {
+s32 Shot_weapon_ready(void) {
     typedef struct { s32 w[4]; } Counts_80037440;
     typedef struct { u8 flags; u8 pad1; u8 kind; u8 pad3[0x109]; } Shot_80037440;
     extern u8 Player_work[];
@@ -242,7 +242,7 @@ s32 func_80037440(void) {
 
 /* Clears all sixteen weapon slots (not owned, level and upgrades 0) and fills each one's ammo from the
    first row of its level table. */
-void func_80037534(u8 *actor) {
+void Weapon_slots_reset(u8 *actor) {
     typedef struct { u8 owned; s8 level; u8 upgrades[3]; u8 pad5; u16 ammo; } Slot_80037534;
     typedef struct { u16 unk0; u16 ammo; u16 unk4[2]; } Level_80037534;
     extern u8 *D_80089EAC[];
@@ -261,7 +261,7 @@ void func_80037534(u8 *actor) {
 
 /* Refills the ammo of the weapon whose number is at player 0x172, from its current level's row.
    The support programs call it on a weapon change, and the player setup after loading a save. */
-void func_80037594(void) {
+void Weapon_ammo_refill(void) {
     typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;
     extern u8 Player_work[];
     extern u8 *D_80089EAC[];

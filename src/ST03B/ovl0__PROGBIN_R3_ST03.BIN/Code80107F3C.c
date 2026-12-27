@@ -69,8 +69,8 @@ typedef struct WORK {
     s16     x366;                /* 0x366 swing limit / target step */
 } WORK;
 
-void func_80031824(void);
-s16  func_80031D5C(s16 target, s16 current, s16 step);
+void Actor_free(void);
+s16  Angle_turn_step(s16 target, s16 current, s16 step);
 
 /* A second object genus in this cluster: actor/NPC handlers that talk to the
  * player. Kept as its own typedef because its 0x14 block is three u16 world
@@ -130,16 +130,16 @@ typedef struct OFS {
  * alias a struct store and hoists the load above it. See LESSONS. */
 extern s8 D_800987B0[];
 
-s32  func_8003A13C(void);
+s32  Camera_in_move(void);
 s32  func_80063BC8(void *, s32, s32, s32);
-s16  func_80031BEC(void *, void *, s16, s16);
-s16  func_80031D5C(s16, s16, s16);
-void func_80030058(OFS *, s16, s16, s32, s32);
+s16  Vec_turn_step(void *, void *, s16, s16);
+s16  Angle_turn_step(s16, s16, s16);
+void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
 void func_80107F3C(void) {
-    func_80031824();
+    Actor_free();
 }
 
 void func_80107F5C(u8 *o) {
@@ -256,7 +256,7 @@ void func_80108194(NpcActor *actor) {
 
 /* Patrol update: count down, turn around or pick the next action. */
 void func_801082F8(NpcActor *actor) {
-    func_8002FEA4(actor, actor->speed, 0, 0);
+    Obj_move_by_heading(actor, actor->speed, 0, 0);
     if (--actor->state.patrol.lane == 0) {
         if (actor->state.patrol.returning != 0) {
             actor->targetAngle = (actor->padE[1] & 0xF) << 8;
@@ -280,7 +280,7 @@ void func_801083DC(WORK *p) {
 }
 
 void func_80108404(WORK *w) {
-    s16 turn = func_80031D5C(w->targetAngle, w->angle, 0x40);
+    s16 turn = Angle_turn_step(w->targetAngle, w->angle, 0x40);
 
     if (turn == 0) {
         w->xA = 1;
@@ -292,7 +292,7 @@ void func_80108404(WORK *w) {
 
 /* Turns towards the target angle, then waits 20 frames in the idle action. */
 void func_80108480(StageNpc *npc) {
-    s16 turn = func_80031D5C(npc->targetAngle, npc->angle, 0x40);
+    s16 turn = Angle_turn_step(npc->targetAngle, npc->angle, 0x40);
 
     if (turn == 0) {
         npc->timer = 20;
@@ -346,7 +346,7 @@ void func_80108560(void *arg0) {
 }
 
 void func_80108648(WORK *w) {
-    s16 turn = func_80031D5C(w->targetAngle, w->angle, 0x40);
+    s16 turn = Angle_turn_step(w->targetAngle, w->angle, 0x40);
 
     w->angle = (w->angle + turn) & 0xFFF;
     if (turn == 0) {
@@ -445,7 +445,7 @@ void func_8010885C(NpcActor *actor) {
     state->timer = delays[rand() & 0xF];
 }
 
-void func_8002FEA4(NpcActor *, s16, s16, s16);
+void Obj_move_by_heading(NpcActor *, s16, s16, s16);
 s32 func_8010A4EC(ACTOR_WORK *work, s16 arg1, s32 range);
 
 /* Walks one step of a patrol. The position is reset at either end of the line so
@@ -466,7 +466,7 @@ void func_801089C8(NpcActor *actor) {
         actor->fixed.y = actor->pos.y << 16;
         actor->fixed.z = actor->pos.z << 16;
     }
-    func_8002FEA4(actor, actor->speed, 0, 0);
+    Obj_move_by_heading(actor, actor->speed, 0, 0);
     if (--state->stepsLeft == 0) {
         actor->targetAngle = (actor->rot.y + 0x800) & 0xFFF;
         state->lane = 1 - state->lane;
@@ -485,7 +485,7 @@ void func_80108B9C(u8 *work) {
     u8 *st = work + 0x348;
     s16 turn;
 
-    turn = func_80031D5C(M2C_FIELD(work, s16 *, 0x64), M2C_FIELD(work, s16 *, 0x56), M2C_FIELD(work, s8 *, 0xF));
+    turn = Angle_turn_step(M2C_FIELD(work, s16 *, 0x64), M2C_FIELD(work, s16 *, 0x56), M2C_FIELD(work, s8 *, 0xF));
     if ((M2C_FIELD(work, s16 *, 0x362) == 0 && turn < 0) || (M2C_FIELD(work, s16 *, 0x362) != 0 && turn > 0)) {
         turn = -turn;
     }
@@ -505,7 +505,7 @@ void func_80108B9C(u8 *work) {
         work[0xA] = 1;
     }
     M2C_FIELD(work, s16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + turn) & 0xFFF;
-    func_8002FEA4((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
+    Obj_move_by_heading((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
 }
 
 void func_80108CCC(WORK *p) {
@@ -515,7 +515,7 @@ void func_80108CCC(WORK *p) {
 }
 
 void func_80108CF4(WORK *w) {
-    s16 turn = func_80031D5C(w->x364, w->angle, w->x350);
+    s16 turn = Angle_turn_step(w->x364, w->angle, w->x350);
 
     if (turn == 0) {
         if (w->x35E != 0) {
@@ -633,7 +633,7 @@ void func_801090E8(NpcActor *actor) {
         }
         return;
     }
-    func_8002FEA4(actor, actor->speed, 0, 0);
+    Obj_move_by_heading(actor, actor->speed, 0, 0);
     if (actor->pos.x > state->home.x + state->width) {
         actor->pos.x = state->home.x + state->width;
         actor->phase = 5;
@@ -692,12 +692,12 @@ void func_801092B0(ACTOR_WORK *arg0) {
     if ((temp_v0_2 << 0x10) == 0) {
         arg0->padA[0] = 1;
     }
-    func_8002FEA4((NpcActor *) arg0, M2C_FIELD(arg0, s16 *, 0x44), 0, 0);
+    Obj_move_by_heading((NpcActor *) arg0, M2C_FIELD(arg0, s16 *, 0x44), 0, 0);
     arg0->x56 = (arg0->x56 + 0x80) & 0xFFF;
 }
 
 void func_80109358(WORK *w) {
-    s16 turn = func_80031D5C(w->targetAngle, w->angle, 0x40);
+    s16 turn = Angle_turn_step(w->targetAngle, w->angle, 0x40);
 
     if (turn == 0) {
         w->xA = w->x366;
@@ -727,7 +727,7 @@ void func_80109448(NpcActor *actor) {
     state->savedAngle = actor->rot.y;
     state->savedAction = actor->action;
     actor->action = func_8010A44C(actor->kind);
-    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+    state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
@@ -737,7 +737,7 @@ void func_80109534(u8 *actor) {
     u8 *pl = (u8 *)&Player_work;
 
     if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, pl + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, pl + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
             actor[0xAC] = func_8010A3AC(actor[2]);
             st[3] = st[3] + 1;
@@ -754,7 +754,7 @@ extern M2C_UNK D_800B51C4;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80109608(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + func_80031BEC(arg0 + 0x14, &D_800B51C4, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
+    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &D_800B51C4, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
     if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
         M2C_FIELD(arg0, s8 *, 0xAC) = func_8010A44C(M2C_FIELD(arg0, u8 *, 2));
         M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) - 1);
@@ -804,7 +804,7 @@ u8 func_801096AC(NpcActor *actor);
  * action and routine. */
 void func_80109730(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
-    s16 turn = func_80031D5C(state->savedAngle, actor->rot.y, state->turnRate);
+    s16 turn = Angle_turn_step(state->savedAngle, actor->rot.y, state->turnRate);
 
     if (turn == 0 || (actor->options & 0x80) || func_801096AC(actor)) {
         actor->action = state->savedAction;
@@ -829,7 +829,7 @@ void func_80109830(NpcActor *actor) {
     state->savedAngle = actor->rot.y;
     state->savedAction = actor->action;
     actor->action = func_8010A44C(actor->kind);
-    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+    state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
@@ -839,7 +839,7 @@ void func_8010991C(u8 *actor) {
     u8 *pl = (u8 *)&Player_work;
 
     if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, pl + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, pl + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
             actor[0xAC] = func_8010A3AC(actor[2]);
             st[3] = st[3] + 1;
@@ -856,7 +856,7 @@ void func_8010991C(u8 *actor) {
  * action and routine. */
 void func_801099F0(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
-    s16 turn = func_80031D5C(state->savedAngle, actor->rot.y, state->turnRate);
+    s16 turn = Angle_turn_step(state->savedAngle, actor->rot.y, state->turnRate);
 
     if (turn == 0 || (actor->options & 0x80) || func_801096AC(actor)) {
         actor->action = state->savedAction;
@@ -882,12 +882,12 @@ void func_80109AF0(NpcActor *actor) {
     state->savedAction = actor->action;
     if ((u8)func_8010A4EC((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
         actor->action = func_8010A44C(actor->kind);
-        state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+        state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         state->step++;
         voice = actor->voice;
     } else {
         /* This keeps the result of the comparison, not the turn itself. */
-        if ((state->turnRate = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x20) > 0)) {
+        if ((state->turnRate = Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x20) > 0)) {
             actor->action = 3;
         } else {
             actor->action = 4;
@@ -928,8 +928,8 @@ void func_80109CF8(u8 *o) {
 }
 
 extern s32 D_800A396C;
-s32 func_80031198(ActorVector *, ActorVector *);
-void func_80039FAC(ActorFixed *, s32, s32, s32);
+s32 Vec_heading(ActorVector *, ActorVector *);
+void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
 /* Starts a conversation with the player held still and the camera aimed at the
  * speaker. */
@@ -949,30 +949,30 @@ void func_80109D34(NpcActor *actor) {
     target.x = actor->pos.x;
     target.y = actor->pos.y - 0x30;
     target.z = actor->pos.z;
-    func_80039FAC(&target, 0x100, func_80031198(&pos, &player->pos), D_800A396C + 0x6C);
+    Camera_shot_start(&target, 0x100, Vec_heading(&pos, &player->pos), D_800A396C + 0x6C);
     actor->action = func_8010A44C(actor->kind);
-    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+    state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
     state->step++;
 }
 
 void func_80109E94(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
 
-    if (func_8003A13C() == 0) {
+    if (Camera_in_move() == 0) {
         func_80063BC8(&work->x14, 0xD, 0, work->xC);
         work->x34B++;
     }
-    work->x56 = (work->x56 + func_80031BEC(&work->x14, &pl->x14, work->x56, work->x34E)) & 0xFFF;
+    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &pl->x14, work->x56, work->x34E)) & 0xFFF;
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80109F1C(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + func_80031BEC(arg0 + 0x14, &D_800B51C4, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
+    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &D_800B51C4, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
     if (*D_800987B0 == 0) {
         M2C_FIELD(arg0, u16 *, 0x348) = (u16) (M2C_FIELD(arg0, u16 *, 0x348) & 0xFFFB);
         M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) + 2);
         M2C_FIELD(arg0, s8 *, 0xAC) = func_8010A44C(M2C_FIELD(arg0, u8 *, 2));
-        func_80039E18();
+        Camera_shot_end();
         return;
     }
     if (Game_work.routine_0 == 6) {
@@ -990,10 +990,10 @@ void func_80109FD4(ACTOR_WORK *work) {
 
 void func_8010A02C(ACTOR_WORK *work) {
     PL_WORK2 *pl = &Player_work;
-    s16 turn = func_80031D5C(work->x34C, work->x56, work->x34E);
+    s16 turn = Angle_turn_step(work->x34C, work->x56, work->x34E);
 
     if ((turn == 0) || (work->xD & 0x80)) {
-        if (func_8003A13C() == 0) {
+        if (Camera_in_move() == 0) {
             pl->x0 |= 2;
             Player_work.x9 = 0;
             Player_work.xA = 0;
@@ -1018,12 +1018,12 @@ void func_8010A13C(NpcActor *actor) {
     state->step++;
     state->savedAngle = actor->rot.y;
     state->savedAction = old;
-    state->turnRate = NPC_ABS(func_80031BEC(&actor->pos, &D_800B51C4, actor->rot.y, 0x800)) >> 3;
+    state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &D_800B51C4, actor->rot.y, 0x800)) >> 3;
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
 void func_8010A224(ACTOR_WORK *work) {
-    work->x56 = (work->x56 + func_80031BEC(&work->x14, &Player_work.x14, work->x56, work->x34E)) & 0xFFF;
+    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &Player_work.x14, work->x56, work->x34E)) & 0xFFF;
     if (D_800987B0[0] == 0) {
         work->xAC = 9;
         work->x348 &= ~4;
@@ -1035,7 +1035,7 @@ void func_8010A224(ACTOR_WORK *work) {
 void func_8010A2A4(void *arg0) {
     s16 temp_s1;
 
-    temp_s1 = func_80031D5C(M2C_FIELD(arg0, s16 *, 0x34C), M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E));
+    temp_s1 = Angle_turn_step(M2C_FIELD(arg0, s16 *, 0x34C), M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E));
     if ((M2C_FIELD(arg0, s8 *, 0xA7) < 0) && ((temp_s1 << 0x10) == 0)) {
         M2C_FIELD(arg0, u8 *, 0xAC) = func_8010A44C(M2C_FIELD(arg0, u8 *, 2));
         M2C_FIELD(arg0, u8 *, 0xAC) = (u8) M2C_FIELD(arg0, u8 *, 0x34A);
@@ -1124,7 +1124,7 @@ s32 func_8010A4EC(ACTOR_WORK *work, s16 arg1, s32 range) {
     s32 dx;
     s32 dz;
 
-    func_80030058(&ofs, work->x56, arg1 << 4, 0, 0);
+    Vec_offset_by_heading(&ofs, work->x56, arg1 << 4, 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
     dx = range + (work->x14 + ox - Player_work.x14);

@@ -35,14 +35,14 @@ void Sound_call();
 void func_8001B314();
 void func_801DBC5C();
 
-/* First menu step: sets up the camera-like values at 0x801DC214 and the data at 0x801EE000 once, then waits for D_80098788 to clear before advancing with a sound. */
+/* First menu step: sets up the camera-like values at 0x801DC214 and the data at 0x801EE000 once, then waits for Sound_fade_bits to clear before advancing with a sound. */
 void func_801D81B0(void)
 {
     extern s32 D_801EE000;
     extern s32 D_801EE004;
     extern s32 D_801EE800;
     extern s32 D_801EE804;
-    extern u8 D_80098788;
+    extern u8 Sound_fade_bits;
 
     u8 *step = &D_801DC209;
 
@@ -66,7 +66,7 @@ void func_801D81B0(void)
         func_8001B314();
         break;
     case 1:
-        if (D_80098788 == 0) {
+        if (Sound_fade_bits == 0) {
             *step = 0;
             D_801DC208++;
             Sound_call(0x2B, 1, 0);
@@ -211,8 +211,8 @@ typedef struct {
    its drawing words, start its model and go to the next state. */
 void func_801D85D4(Object_801D85D4 *object)
 {
-    void func_8002F9C4();
-    void func_800322A8();
+    void Obj_model_set();
+    void Obj_anim_set();
 
     object->pos.x = object->last.x = -0x30;
     object->pos.y = object->last.y = -0x48;
@@ -223,17 +223,17 @@ void func_801D85D4(Object_801D85D4 *object)
     object->fine.x = object->lastFine.x = object->pos.x << 16;
     object->fine.y = object->lastFine.y = object->pos.y << 16;
     object->fine.z = object->lastFine.z = object->pos.z << 16;
-    func_8002F9C4(object, 0);
+    Obj_model_set(object, 0);
     object->x158 = 0x2000200;
     object->x15C = 0x42100200;
-    func_800322A8(object, 1, 0);
+    Obj_anim_set(object, 1, 0);
     object->state++;
 }
 
 #include "stage_actor_update.h"
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801D869C(UpdateActor *arg0) {
-    func_80032488(arg0);
+    Obj_anim_step(arg0);
 }
 
 /* Empty. This 2-instruction body is the single most duplicated function in
@@ -251,8 +251,8 @@ void func_801D86C4(void) {
 
 /* Puts the object at (0x40, 0, 0x60), starts its model and clears D_801DC29C. */
 void func_801D8704(u8 *obj) {
-    void func_8002F9C4();
-    void func_800322A8();
+    void Obj_model_set();
+    void Obj_anim_set();
     extern s16 D_801DC29C;
 
     *(s16 *)(obj + 0x2C) = *(s16 *)(obj + 0x14) = 0x40;
@@ -264,17 +264,17 @@ void func_801D8704(u8 *obj) {
     *(s32 *)(obj + 0x1C) = *(s32 *)(obj + 0x34) = *(s16 *)(obj + 0x14) << 16;
     *(s32 *)(obj + 0x20) = *(s32 *)(obj + 0x38) = *(s16 *)(obj + 0x16) << 16;
     *(s32 *)(obj + 0x24) = *(s32 *)(obj + 0x3C) = *(s16 *)(obj + 0x18) << 16;
-    func_8002F9C4(obj, 0);
+    Obj_model_set(obj, 0);
     *(u32 *)(obj + 0x158) = 0x2000200;
     *(u32 *)(obj + 0x15C) = 0x42100200;
-    func_800322A8(obj, 0, 0);
+    Obj_anim_set(obj, 0, 0);
     obj[8]++;
     D_801DC29C = 0;
 }
 
 extern s16 D_801DC29C;
-void func_800322A8();
-void func_80032488();
+void Obj_anim_set();
+void Obj_anim_step();
 
 /* Releases the pending item in D_801DC29C if there is one, else runs the idle routine. */
 void func_801D87CC(s32 first)
@@ -282,10 +282,10 @@ void func_801D87CC(s32 first)
     s16 *pending = &D_801DC29C;
 
     if (*pending != 0) {
-        func_800322A8(first, *pending, 0);
+        Obj_anim_set(first, *pending, 0);
         *pending = 0;
     } else {
-        func_80032488(first);
+        Obj_anim_step(first);
     }
 }
 
@@ -691,8 +691,8 @@ typedef struct { s16 value; } Cell_801D952C;
  */
 void func_801D952C(void) {
     extern void func_80053AA4();
-    extern void func_8001F5E4();
-    extern void func_80037594();
+    extern void Pl_equip_file_load();
+    extern void Weapon_ammo_refill();
     extern void Obj_work_flag_change();
     s32 Sce_flag_test();
     extern Pad_801D9794 D_800C0C26;
@@ -740,7 +740,7 @@ void func_801D952C(void) {
             MENU_801D952C(s16, 0x94) = 8;
             ((Cell_801D952C *)&MENU_801D952C(s16, 0x90))->value = 1;
             D_800B5322[0] = D_801DC0C8[D_801DC268];
-            func_80037594();
+            Weapon_ammo_refill();
             if (D_800B55FE > 0) {
                 Obj_work_flag_change(8, 0x80);
                 D_800B5320 = D_800B5322[0];
@@ -749,7 +749,7 @@ void func_801D952C(void) {
                 } else {
                     D_800B55FF = 0;
                 }
-                func_8001F5E4();
+                Pl_equip_file_load();
             }
         }
     }
@@ -1198,7 +1198,7 @@ void func_801DAB58(void) {
     extern void func_8005C24C();
     extern void func_80053AA4();
     extern void func_80043294();
-    extern void func_80037594();
+    extern void Weapon_ammo_refill();
     extern void Sound_call();
     extern void func_801D9388();
     extern void func_801D9794();
@@ -1322,7 +1322,7 @@ void func_801DAB58(void) {
         D_800B56A4[D_801DC0C8[SUPPORT_MENU.item] * 8 + SUPPORT_MENU.line]++;
         func_80043294(-SUPPORT_MENU.price, 0, 0);
         func_801DB1C0();
-        func_80037594();
+        Weapon_ammo_refill();
         MojiTaskExec(0, 0x801E4000, 0x87);
         Sound_call(0x89, 0, 0);
         SUPPORT_MENU.step[3]++;
@@ -1594,12 +1594,12 @@ void func_801DB5B8(void) {
     }
 }
 
-void func_8001D854();
+void Sound_fade_request();
 void func_80016D64();
 void func_8001B33C();
 void func_80019C20();
-void func_8001F23C();
-void func_8001F3C8();
+void Sce_stage_load();
+void Sce_area_enter();
 
 /* Menu loading step: requests the files, then copies the two bytes at 0x800C1B60 across and reloads the screen. */
 M2C_UNK func_801DB800()
@@ -1613,7 +1613,7 @@ M2C_UNK func_801DB800()
     switch (*step) {
     case 0:
         func_80017C30(0x17);
-        func_8001D854(0x10);
+        Sound_fade_request(0x10);
         (*step)++;
         break;
     case 1:
@@ -1625,8 +1625,8 @@ M2C_UNK func_801DB800()
         D_800C356E = *(u8 *)choice;
         D_800C356F = D_800C1B61;
         func_80019C20();
-        func_8001F23C();
-        func_8001F3C8();
+        Sce_stage_load();
+        Sce_area_enter();
         func_801DBC5C(D_801DC138[*choice]);
         D_801DC210 = -1;
         break;
@@ -1744,7 +1744,7 @@ M2C_UNK func_801DBBE0(void)
 void func_801DBC5C(index) s32 index; {
     extern Spot_801DBC5C D_801DC0E8[];
     extern u16 D_800B51C4[], D_800B51C6[], D_800B51C8[], D_800B51DC[], D_800B51DE[], D_800B51E0[];
-    extern u16 D_800B5204[], D_800B5206[], D_800B5208[], D_800B520C[], D_800B520E[], D_800B5210[];
+    extern u16 D_800B5204[], Player_heading[], D_800B5208[], D_800B520C[], D_800B520E[], D_800B5210[];
     extern s32 D_800B51CC[], D_800B51D0[], D_800B51D4[], D_800B51E4[], D_800B51E8[], D_800B51EC[];
     extern u8 D_800B5224[], D_800B5225[], D_800B5226[], D_800B5227[];
     u16 value;
@@ -1769,11 +1769,11 @@ void func_801DBC5C(index) s32 index; {
     D_800B5208[0] = D_800B5210[0] = 0;
     D_800B5224[0] = D_800B5225[0] = 0;
     D_800B5226[0] = D_800B5227[0] = 0;
-    D_800B5206[0] = D_800B520E[0] = value;
+    Player_heading[0] = D_800B520E[0] = value;
 }
 
-void func_8001F5E4();
-void func_80037594();
+void Pl_equip_file_load();
+void Weapon_ammo_refill();
 
 /* Menu step that shows a message, waits for it to finish, sets the two bytes at 0x800B5320/22 to 0xB and moves on; draws the menu every frame. */
 void func_801DBD78(void)
@@ -1808,8 +1808,8 @@ void func_801DBD78(void)
         D_800B5321 = 1;
         D_800B55FE = 1;
         D_800B55FF = 1;
-        func_8001F5E4();
-        func_80037594();
+        Pl_equip_file_load();
+        Weapon_ammo_refill();
         *(s32 *)&D_801DC208 = 2;
         break;
     }

@@ -3,7 +3,7 @@
 
 /* Keep these routines in link order. */
 M2C_UNK Sound_call2(M2C_UNK, void *);
-M2C_UNK func_8002F9C4(void *, void *);
+M2C_UNK Obj_model_set(void *, void *);
 M2C_UNK func_80045AB4(void *);
 M2C_UNK func_80045BC8(void *);
 s32 rand();
@@ -13,7 +13,7 @@ void func_800456D8(void *arg0) {
     if (rand() & 1) {
         M2C_FIELD(arg0, u8 *, 0) = (u8) (M2C_FIELD(arg0, u8 *, 0) | 2);
     }
-    func_8002F9C4(arg0, arg0 + 3);
+    Obj_model_set(arg0, arg0 + 3);
     M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
     Sound_call2(0x9B, arg0 + 0x38);
     func_80045AB4(arg0);

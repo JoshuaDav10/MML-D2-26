@@ -12,7 +12,7 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
     typedef struct { s16 x0, x1, z0, z1, top, bottom; } Box_80048EA4;
     typedef struct { u16 x, y, z, pad; } Origin_80048EA4;
     extern s32 (*D_8008AA24[])();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_80048BEC();
     s32 func_80048CEC();
     void func_8004A060();
@@ -38,7 +38,7 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
     *(Pos_80048EA4 *)0x1F8000C0 = *(Pos_80048EA4 *)pos;
     cells = func_8004B1E0(0x1F8000C0, 0);
     func_8004B3C0(offset);
-    flat = (func_8002FE74(kind) == 0) << 15;
+    flat = (Obj_class_from_id(kind) == 0) << 15;
     do {
         before = best;
         i = cells;

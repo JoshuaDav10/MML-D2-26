@@ -37,12 +37,12 @@ void func_80107EF8(StageEffect *effect) {
     initStageEffect(effect);
 }
 
-void func_80031988(void *work);
+void Effect_free(void *work);
 
 /* Fades and grows the effect until its counter runs out, then closes it. */
 void func_80108188(StageEffect *effect) {
     if (--effect->xA.bytes.high == 0) {
-        func_80031988(effect);
+        Effect_free(effect);
     } else {
         effect->color += 0xFFDFDFE0;
         effect->x24 += 8;
@@ -89,7 +89,7 @@ void func_801082D0(StageEffect *effect) {
     s16 size = effect->x24;
 
     if (size <= 0) {
-        func_80031988(effect);
+        Effect_free(effect);
     } else {
         effect->x24 = size - 8;
         effect->color -= effect->x26;
@@ -99,7 +99,7 @@ void func_801082D0(StageEffect *effect) {
 /* Fades and resizes the effect until its counter runs out, then closes it. */
 void func_80108324(StageEffect *effect) {
     if (effect->x9 == 0) {
-        func_80031988(effect);
+        Effect_free(effect);
     } else {
         effect->color += 0xFFF5F5F6;
         effect->x24 += effect->variant;
@@ -119,7 +119,7 @@ void func_801083D0(u8 *actor) {
     s32 *prim;
 
     M2C_FIELD(actor, u8 *, 0) |= 6;
-    func_8002F9C4((s32) actor, (s32) (actor + 3));
+    Obj_model_set((s32) actor, (s32) (actor + 3));
     M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
     M2C_FIELD(actor, s32 *, 0x1C) = 0;
     M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
@@ -270,13 +270,13 @@ void func_801089BC(void *arg0) {
 extern u8 D_8010E184[];
 extern AreaSpriteImage D_8010E1F0[];
 extern AreaSpriteSize D_8010E210[];
-M2C_UNK func_80031A4C();
+M2C_UNK Small_obj_free();
 M2C_UNK func_8007BAC8();
 
 /* Sets up a sprite whose picture depends on the current area. */
 extern u16 D_800C1B60;
 void ScaleMatrix(void *, s32 *);
-void func_8002F9C4(s32, s32);
+void Obj_model_set(s32, s32);
 void func_80108A08(u8 *obj) {
     s32 scale[4];
     u8 i;
@@ -284,7 +284,7 @@ void func_80108A08(u8 *obj) {
     obj[0] |= 2;
     if (obj[3] == 0) {
         obj[0] |= 4;
-        func_8002F9C4((s32)obj, (s32)(obj + 3));
+        Obj_model_set((s32)obj, (s32)(obj + 3));
         *(s32 *)(obj + 0x18) = 0x1000;
         *(s32 *)(obj + 0x20) = 0x1000;
         *(s32 *)(obj + 0x28) = 0x1000;
@@ -300,7 +300,7 @@ void func_80108A08(u8 *obj) {
     } else {
         for (i = 0; D_8010E1F0[i].area != *(s8 *)&D_800C1B60; i++) {
             if (D_8010E1F0[i].area < 0) {
-                func_80031A4C(obj);
+                Small_obj_free(obj);
                 return;
             }
         }
@@ -330,7 +330,7 @@ void func_80108A08(u8 *obj) {
 #include "stage_effect_pos.h"
 void func_80109034(void *arg0);
 extern u8 *D_800B5334;
-void func_800341BC(void *, s32, s32, s32, s32, void *, s32, s32, s32);
+void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
 /* Places the actor's effect at its own or its anchor position. */
 void func_80108CB8(u8 *actor) {
@@ -350,7 +350,7 @@ void func_80108CB8(u8 *actor) {
             func_80109034(actor);
         }
     }
-    func_800341BC(&pos, 0x28, 0, 0x8000, actor[1], actor + 0x48, 0x4000000, 0, 0x80);
+    Hit_sphere_add(&pos, 0x28, 0, 0x8000, actor[1], actor + 0x48, 0x4000000, 0, 0x80);
 }
 
 RODATA_FILE(01);
@@ -472,7 +472,7 @@ void func_80108DA4(void *arg) {
         ((void (*)(void *))func_80042314)(player);
         player->held = 0;
         player->flags |= 2;
-        ((void (*)(void *))func_80031A4C)(actor);
+        ((void (*)(void *))Small_obj_free)(actor);
         break;
     }
 }

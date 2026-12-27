@@ -34,7 +34,7 @@ typedef struct {
     u32 x37C_pad;
 } St03Walker;
 
-void func_8002FEA4(void *, s32, s32, s32);
+void Obj_move_by_heading(void *, s32, s32, s32);
 s32 func_8004B414(void *);
 s32 func_80048E6C(u8 *);
 

@@ -8,7 +8,7 @@ void func_80039A60(void) {
     extern s32 D_80097D70;
     extern u32 *D_8009869C[];
     extern Camera_80039A60 D_8009A478;
-    extern Camera_80039A60 D_800A3958;
+    extern Camera_80039A60 Camera_work;
     u32 *command;
 
     if (D_80097D70 != 0) {
@@ -18,16 +18,16 @@ void func_80039A60(void) {
         case 0:
             break;
         case 1:
-            D_800A3958.mode = 0;
+            Camera_work.mode = 0;
             break;
         case 3:
-            D_8009A478 = D_800A3958;
-            D_800A3958.mode = 6;
+            D_8009A478 = Camera_work;
+            Camera_work.mode = 6;
             break;
         case 4:
-            D_800A3958 = D_8009A478;
+            Camera_work = D_8009A478;
         case 2:
-            D_800A3958.mode = 4;
+            Camera_work.mode = 4;
             break;
         case 5:
         case 6:

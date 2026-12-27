@@ -3,11 +3,11 @@
 /* Keep these routines in link order. */
 /* Initialises the effect: sets its colour and takes its model from the owner. */
 void func_80044998(u8 *actor) {
-    void func_8002F9C4();
+    void Obj_model_set();
     s32 model;
 
     actor[0] |= 2;
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x40) = 0x2808080;
     model = *(s32 *)(*(u8 **)(*(u8 **)(actor + 0x14) + 0x70) + 0x10);
     actor[8]++;

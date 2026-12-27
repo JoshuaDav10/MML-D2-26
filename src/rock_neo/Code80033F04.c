@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Turns the direction `vel` toward `wanted` by at most one step, given as its sine (4096 is 1) and its
    cosine (scaled by 2^28). Writes `wanted` itself to `out` when it is already within the step. */
-void *func_80033F04(void *out, void *wanted, void *vel, s32 turnSin, s32 turnCos) {
+void *Vec_turn_toward(void *out, void *wanted, void *vel, s32 turnSin, s32 turnCos) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80033F04;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80033F04;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_80033F04;
@@ -58,31 +58,31 @@ void *func_80033F04(void *out, void *wanted, void *vel, s32 turnSin, s32 turnCos
 /* Adds this frame's hit sphere. `owner` is the adder's two hit words (hits received, then state bits),
    `attack` is what it does to whatever it touches. Returns 0 when the 64-entry list is full.
    Homing shots listed in the owner's bits get `pos` as their aim point. */
-s32 func_800341BC(void *pos, u32 radius, s32 sweep, s32 group, s32 id, void *owner, s32 attack, s32 flags, s32 state) {
+s32 Hit_sphere_add(void *pos, u32 radius, s32 sweep, s32 group, s32 id, void *owner, s32 attack, s32 flags, s32 state) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800341BC;
     typedef struct { SVec_800341BC pos; s32 attr; } Rec_800341BC;
-    extern u32 D_800988E0;
-    extern s32 D_80098798;
-    extern Rec_800341BC D_800A2F48[];
-    extern s32 D_800A32E0[];
-    extern u8 *D_800BE478[];
+    extern u32 Hit_count;
+    extern s32 Homing_slots_used;
+    extern Rec_800341BC Hit_list[];
+    extern s32 Hit_attack[];
+    extern u8 *Homing_shot_tbl[];
     u32 mask;
     u32 count;
     u32 i;
     Rec_800341BC *rec;
 
-    count = D_800988E0;
+    count = Hit_count;
     if (count >= 0x40) {
         return 0;
     }
-    rec = &D_800A2F48[count];
+    rec = &Hit_list[count];
     rec->pos = *(SVec_800341BC *)pos;
     rec->pos.pad = (radius >> 2) | sweep | group;
     rec->attr = (id << 24) | ((s32)owner & 0x7FFFFF) | flags;
-    D_800A32E0[count] = attack;
+    Hit_attack[count] = attack;
     i = *(u32 *)((u8 *)owner + 4);
-    mask = i & D_80098798;
-    D_800988E0++;
+    mask = i & Homing_slots_used;
+    Hit_count++;
     if (mask & 0x80) {
         mask &= ~0xFF;
     }
@@ -90,7 +90,7 @@ s32 func_800341BC(void *pos, u32 radius, s32 sweep, s32 group, s32 id, void *own
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
             if (mask > 0x7FFFFFFF) {
-                *(SVec_800341BC *)(D_800BE478[i] + 0xBC) = *(SVec_800341BC *)pos;
+                *(SVec_800341BC *)(Homing_shot_tbl[i] + 0xBC) = *(SVec_800341BC *)pos;
             }
             mask <<= 1;
         }
@@ -100,38 +100,38 @@ s32 func_800341BC(void *pos, u32 radius, s32 sweep, s32 group, s32 id, void *own
 
 /* Adds a hit capsule: two spheres, one at each end, in consecutive entries of the hit list (`sweep`
    tells the hit pass to join them). Homing shots on the owner aim at the midpoint. */
-s32 func_8003430C(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s32 group, s32 id, void *owner, s32 attack, s32 flags, s32 state) {
+s32 Hit_capsule_add(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s32 group, s32 id, void *owner, s32 attack, s32 flags, s32 state) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003430C;
     typedef struct { SVec_8003430C pos; s32 attr; } Rec_8003430C;
-    extern u32 D_800988E0;
-    extern s32 D_80098798;
-    extern Rec_8003430C D_800A2F48[];
-    extern s32 D_800A32E0[];
-    extern u8 *D_800BE478[];
+    extern u32 Hit_count;
+    extern s32 Homing_slots_used;
+    extern Rec_8003430C Hit_list[];
+    extern s32 Hit_attack[];
+    extern u8 *Homing_shot_tbl[];
     SVec_8003430C mid;
     u32 count;
     u32 mask;
     u32 i;
     Rec_8003430C *rec;
 
-    count = D_800988E0;
+    count = Hit_count;
     if (count >= 0x3F) {
         return 0;
     }
-    rec = &D_800A2F48[count];
+    rec = &Hit_list[count];
     rec->pos = *(SVec_8003430C *)pos;
     rec->pos.pad = (radius >> 2) | sweep | group;
     rec->attr = (id << 24) | ((s32)owner & 0x7FFFFF) | flags;
-    D_800A32E0[count] = attack;
+    Hit_attack[count] = attack;
     count++;
-    rec = &D_800A2F48[count];
+    rec = &Hit_list[count];
     rec->pos = *(SVec_8003430C *)pos2;
     rec->pos.pad = (radius2 >> 2) | sweep | group;
     rec->attr = (id << 24) | ((s32)owner & 0x7FFFFF) | flags;
-    D_800A32E0[count] = attack;
+    Hit_attack[count] = attack;
     i = *(u32 *)((u8 *)owner + 4);
-    mask = i & D_80098798;
-    D_800988E0 += 2;
+    mask = i & Homing_slots_used;
+    Hit_count += 2;
     *(s32 *)((u8 *)owner + 4) = mask | state;
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
@@ -139,7 +139,7 @@ s32 func_8003430C(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s32
                 mid.vx = (((SVec_8003430C *)pos)->vx + ((SVec_8003430C *)pos2)->vx) >> 1;
                 mid.vy = (((SVec_8003430C *)pos)->vy + ((SVec_8003430C *)pos2)->vy) >> 1;
                 mid.vz = (((SVec_8003430C *)pos)->vz + ((SVec_8003430C *)pos2)->vz) >> 1;
-                *(SVec_8003430C *)(D_800BE478[i] + 0xBC) = mid;
+                *(SVec_8003430C *)(Homing_shot_tbl[i] + 0xBC) = mid;
             }
             mask <<= 1;
         }
@@ -149,37 +149,37 @@ s32 func_8003430C(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s32
 
 /* The frame's hit pass: first fires requested shots and picks the player's nearest target, then tests every
    pair of hit spheres whose groups and object ids allow it, and empties the list. */
-void func_8003450C(void) {
+void Hit_run(void) {
     typedef struct { s16 vx, vy, vz; u16 pad; } SVec_8003450C;
     typedef struct { SVec_8003450C pos; s32 attr; } Rec_8003450C;
-    extern u32 D_800988E0;
+    extern u32 Hit_count;
     extern s32 D_80097D08;
     extern u8 D_80097D00[];
-    extern Rec_8003450C D_800A2F48[];
+    extern Rec_8003450C Hit_list[];
     extern u8 D_800A2F4E[];
     extern u8 Player_work[];
     s32 VSync();
-    void func_80034EB8();
-    s32 func_800358F0();
-    void func_800346AC();
+    void Shot_fire_update();
+    s32 Target_nearest();
+    void Hit_pair_check();
     u32 i;
     u32 j;
     u32 n;
     u32 group;
 
     *(s32 *)0x800D9BE4 = VSync(1);
-    func_80034EB8();
-    D_80097D08 = func_800358F0(Player_work);
+    Shot_fire_update();
+    D_80097D08 = Target_nearest(Player_work);
     group = 0xFF000000;
-    n = D_800988E0;
-    D_800988E0 = 0;
+    n = Hit_count;
+    Hit_count = 0;
     if (n >= 2) {
         *(s32 *)0x800D9BF4 = (u16)(VSync(1) - *(s32 *)0x800D9BE4);
         for (i = 0; i < n - 1; i++) {
             for (j = i + 1; j < n; j++) {
                 if ((D_80097D00[*(u16 *)(D_800A2F4E + i * 12) >> 13] << (*(u16 *)(D_800A2F4E + j * 12) >> 13)) & 0x80) {
-                    if ((D_800A2F48[i].attr ^ D_800A2F48[j].attr) & group) {
-                        func_800346AC(&i, &j);
+                    if ((Hit_list[i].attr ^ Hit_list[j].attr) & group) {
+                        Hit_pair_check(&i, &j);
                     }
                 }
             }
@@ -190,12 +190,12 @@ void func_8003450C(void) {
 
 /* Tests two hit entries, stepping along capsules in eighths. When they touch, each owner gets the
    other's attack flags and damage, and the contact point if it asked for one (flag 0x800000). */
-void func_800346AC(s32 *first, s32 *second) {
+void Hit_pair_check(s32 *first, s32 *second) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800346AC;
     typedef struct { SVec_800346AC pos; s32 attr; } Rec_800346AC;
     typedef struct { s32 hits; s32 bits; s16 x, y, z, moving; } Owner_800346AC;
-    extern Rec_800346AC D_800A2F48[];
-    extern s32 D_800A32E0[];
+    extern Rec_800346AC Hit_list[];
+    extern s32 Hit_attack[];
     SVec_800346AC a;
     SVec_800346AC aEnd;
     SVec_800346AC b;
@@ -219,8 +219,8 @@ void func_800346AC(s32 *first, s32 *second) {
     s32 hits;
     Owner_800346AC *owner;
 
-    a = D_800A2F48[*first].pos;
-    b = D_800A2F48[*second].pos;
+    a = Hit_list[*first].pos;
+    b = Hit_list[*second].pos;
     aRadius = a.pad & 0x1FF;
     bRadius = b.pad & 0x1FF;
     /* i and hits first hold the reach of the two spheres and twice that reach. */
@@ -247,18 +247,18 @@ void func_800346AC(s32 *first, s32 *second) {
     bStep = 9;
     aStep = 9;
     if (aPaired != 0) {
-        aEnd.vx = D_800A2F48[*first + 1].pos.vx;
-        aEnd.vy = D_800A2F48[*first + 1].pos.vy;
-        aEnd.vz = D_800A2F48[*first + 1].pos.vz;
-        aEnd.pad = (D_800A2F48[*first + 1].pos.pad & 0x1FF) * 4;
+        aEnd.vx = Hit_list[*first + 1].pos.vx;
+        aEnd.vy = Hit_list[*first + 1].pos.vy;
+        aEnd.vz = Hit_list[*first + 1].pos.vz;
+        aEnd.pad = (Hit_list[*first + 1].pos.pad & 0x1FF) * 4;
         aStep = 8 >> aPaired;
         (*first)++;
     }
     if (bPaired != 0) {
-        bEnd.vx = D_800A2F48[*second + 1].pos.vx;
-        bEnd.vy = D_800A2F48[*second + 1].pos.vy;
-        bEnd.vz = D_800A2F48[*second + 1].pos.vz;
-        bEnd.pad = (D_800A2F48[*second + 1].pos.pad & 0x1FF) * 4;
+        bEnd.vx = Hit_list[*second + 1].pos.vx;
+        bEnd.vy = Hit_list[*second + 1].pos.vy;
+        bEnd.vz = Hit_list[*second + 1].pos.vz;
+        bEnd.pad = (Hit_list[*second + 1].pos.pad & 0x1FF) * 4;
         bStep = 8 >> bPaired;
         (*second)++;
     }
@@ -269,13 +269,13 @@ void func_800346AC(s32 *first, s32 *second) {
             dz = ((a.vz * (8 - i) + aEnd.vz * i) - (b.vz * (8 - j) + bEnd.vz * j)) / 8;
             radius = (a.pad * (8 - i) + aEnd.pad * i + b.pad * (8 - j) + bEnd.pad * j) / 8;
             if (dx * dx + dy * dy + dz * dz <= radius * radius) {
-                attr = D_800A2F48[*first].attr;
-                extra = D_800A32E0[*second];
-                firstGroups = D_800A32E0[*first];
+                attr = Hit_list[*first].attr;
+                extra = Hit_attack[*second];
+                firstGroups = Hit_attack[*first];
                 owner = (Owner_800346AC *)(attr & 0x7FFFFF);
                 hits = owner->hits;
                 hits |= extra & 0xFF000000;
-                if ((s32)((firstGroups & 0xFF0000) << ((*(u16 *)&D_800A2F48[*second].pos.pad >> 13) + 8)) >= 0) {
+                if ((s32)((firstGroups & 0xFF0000) << ((*(u16 *)&Hit_list[*second].pos.pad >> 13) + 8)) >= 0) {
                     hits += extra & 0xFFFF;
                 }
                 owner->hits = hits;
@@ -297,13 +297,13 @@ void func_800346AC(s32 *first, s32 *second) {
                     }
                     } while (0);
                 }
-                attr = D_800A2F48[*second].attr;
-                extra = D_800A32E0[*first];
-                secondGroups = D_800A32E0[*second];
+                attr = Hit_list[*second].attr;
+                extra = Hit_attack[*first];
+                secondGroups = Hit_attack[*second];
                 owner = (Owner_800346AC *)(attr & 0x7FFFFF);
                 hits = owner->hits;
                 hits |= extra & 0xFF000000;
-                if ((s32)((secondGroups & 0xFF0000) << ((*(u16 *)&D_800A2F48[*first].pos.pad >> 13) + 8)) >= 0) {
+                if ((s32)((secondGroups & 0xFF0000) << ((*(u16 *)&Hit_list[*first].pos.pad >> 13) + 8)) >= 0) {
                     hits += extra & 0xFFFF;
                 }
                 owner->hits = hits;
@@ -372,7 +372,7 @@ void func_800346AC(s32 *first, s32 *second) {
 #define ABS_80034EB8(x) ((x) < 0 ? -(x) : (x))
 /* For each weapon the player has asked to fire, picks the queued hit sphere in that weapon's screen
    window that is nearest the middle column, and spawns the shot locked onto it (or unlocked). */
-void func_80034EB8(void) {
+void Shot_fire_update(void) {
     typedef struct { s16 x, y, z, flags; } SVec_80034EB8;
     typedef struct { SVec_80034EB8 pos; u32 attr; } Rec_80034EB8;
     typedef struct { s16 far, left, right, top, bottom, pad; } Window_80034EB8;
@@ -385,9 +385,9 @@ void func_80034EB8(void) {
         s8 level; u8 pad539[0xBB];
     } Player_80034EB8;
     extern Player_80034EB8 Player_work[];
-    extern Rec_80034EB8 D_800A2F48[];
+    extern Rec_80034EB8 Hit_list[];
     extern Tables_80034EB8 D_800898D0; /* the window table has no name of its own */
-    extern u32 D_800988E0;
+    extern u32 Hit_count;
     extern u8 D_80097D02, D_80097D03;
     void func_80035508();
     void func_80035724();
@@ -409,7 +409,7 @@ void func_80034EB8(void) {
     u8 groups;
 
     func_80035508();
-    count = D_800988E0;
+    count = Hit_count;
     if (Player_work[0].weapon == 8) {
         level = Player_work[0].level;
     } else {
@@ -435,18 +435,18 @@ void func_80034EB8(void) {
         gte_stszotz(&reach);
         reach += 0x32;
         for (n = 0; n < count; n++) {
-            if (!((groups << (*(u16 *)&D_800A2F48[n].pos.flags >> 13)) & 0x80)) {
+            if (!((groups << (*(u16 *)&Hit_list[n].pos.flags >> 13)) & 0x80)) {
                 continue;
             }
-            if (D_800A2F48[n].pos.flags & 0x600) {
-                point.x = (D_800A2F48[n].pos.x + D_800A2F48[n + 1].pos.x) >> 1;
-                point.y = (D_800A2F48[n].pos.y + D_800A2F48[n + 1].pos.y) >> 1;
-                point.z = (D_800A2F48[n].pos.z + D_800A2F48[n + 1].pos.z) >> 1;
+            if (Hit_list[n].pos.flags & 0x600) {
+                point.x = (Hit_list[n].pos.x + Hit_list[n + 1].pos.x) >> 1;
+                point.y = (Hit_list[n].pos.y + Hit_list[n + 1].pos.y) >> 1;
+                point.z = (Hit_list[n].pos.z + Hit_list[n + 1].pos.z) >> 1;
                 n++;
             } else {
-                point = D_800A2F48[n].pos;
+                point = Hit_list[n].pos;
             }
-            if (*(s32 *)((D_800A2F48[n].attr & 0x7FFFFF) + 4) & 0x80) {
+            if (*(s32 *)((Hit_list[n].attr & 0x7FFFFF) + 4) & 0x80) {
                 continue;
             }
             gte_ldv0(&point);
@@ -500,22 +500,22 @@ typedef struct {
 
 /* Claims one of 24 homing slots for a shot and sets the slot's bit in the target's state word, so the
    target keeps sending the shot its position. Returns the slot, or -1 when all are taken. */
-s32 func_8003545C(void *shot, SlotOwner_8003545C *target) {
-    extern u32 D_80098798;
-    extern void *D_800BE478[];
+s32 Homing_slot_alloc(void *shot, SlotOwner_8003545C *target) {
+    extern u32 Homing_slots_used;
+    extern void *Homing_shot_tbl[];
     u32 bit;
     s32 i;
     s32 slot;
 
-    if (D_80098798 >= 0xFFFFFF00) {
+    if (Homing_slots_used >= 0xFFFFFF00) {
         return -1;
     }
     for (i = 0, bit = 0x80000000; i < 0x18; i++, bit >>= 1) {
-        if (!(D_80098798 & bit)) {
+        if (!(Homing_slots_used & bit)) {
             slot = i;
-            D_80098798 |= bit;
+            Homing_slots_used |= bit;
             target->slots |= bit;
-            D_800BE478[slot] = shot;
+            Homing_shot_tbl[slot] = shot;
             return slot;
         }
     }

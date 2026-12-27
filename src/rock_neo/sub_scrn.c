@@ -73,7 +73,7 @@ s32 func_8005ECE0(s32 *next) {
 /* Development screen: picks an upgrade or refill, asks to pay, then applies it. */
 s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
     s32 Sub_screen_cancel_check(void);
-    void func_80037594(void);
+    void Weapon_ammo_refill(void);
     s32 func_80037604(PL_WORK *, s32);
     s32 func_8005D95C();
     void func_8005D9C4(void);
@@ -171,7 +171,7 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
                     break;
                 case 0x41:
                     TEXT_8005ED9C(0, 0x53);
-                    func_80037594();
+                    Weapon_ammo_refill();
                     *(u16 *)&subp->xC[0] = 0x541;
                     break;
                 case 0x42:
@@ -488,7 +488,7 @@ void func_8005FAE4(SUB_SCREEN_WORK* subp) {
 void func_8005FBB4(SUB_SCREEN_WORK *subp) {
     s32 func_8005FDE4(GAME_WORK *);
     void func_8003B140(void);
-    void func_8001D854(u8);
+    void Sound_fade_request(u8);
     void func_80019C20(void);
     extern s32 D_80098958;
     GAME_WORK *game = &Game_work;
@@ -533,7 +533,7 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
             game->stage_no = game->x78[1];
             game->area_no = game->x78[2];
             func_80017C30(0x17);
-            func_8001D854(0x10);
+            Sound_fade_request(0x10);
             ((s8 *)subp)[2]++;
         }
         break;
@@ -543,8 +543,8 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
         func_8001B314();
         D_80098958 |= 0x800;
         func_80019C20();
-        func_8001F23C();
-        func_8001F3C8();
+        Sce_stage_load();
+        Sce_area_enter();
         Game_work.routine_0 = 5;
         Game_work.x1 = 2;
         break;

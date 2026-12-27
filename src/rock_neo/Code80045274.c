@@ -26,10 +26,10 @@ void func_80045274(u8 *actor) {
 
 /* Pulls the particle back along its velocity and shrinks it, or removes it. */
 void func_80045338(u8 *actor) {
-    void func_80031988();
+    void Effect_free();
 
     if (*(s32 *)(actor + 0x40) == 0xFFFF) {
-        func_80031988(actor);
+        Effect_free(actor);
     } else {
         actor[0x22] = 0xA0;
         actor[0x23] = 0x40;

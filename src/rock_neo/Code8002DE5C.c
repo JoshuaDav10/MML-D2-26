@@ -383,12 +383,12 @@ void func_8002EA50(void *list, s32 withPlayers) {
         u8 pad7C[0x40];
     } Game_8002EA50;
     extern Game_8002EA50 Game_work;
-    void *func_80031418();
-    void *func_80031498();
-    void *func_80031518();
-    void *func_80031618();
-    void *func_800316BC();
-    void *func_80031734();
+    void *Actor_alloc();
+    void *Big_actor_alloc();
+    void *Shot_alloc();
+    void *Effect_alloc();
+    void *Eve_work_alloc();
+    void *Small_obj_alloc();
     Object_8002EA50 *object;
     Small_8002EA50 *small;
     Object_8002EA50 *player;
@@ -425,10 +425,10 @@ void func_8002EA50(void *list, s32 withPlayers) {
             }
             break;
         case 0x20:
-            object = func_80031418();
+            object = Actor_alloc();
             goto place;
         case 0x40:
-            object = func_80031498();
+            object = Big_actor_alloc();
             goto place;
         case 0x60:
             if (record->id.bytes[0] == 0x11) {
@@ -440,7 +440,7 @@ void func_8002EA50(void *list, s32 withPlayers) {
                     break;
                 }
             }
-            object = func_80031518();
+            object = Shot_alloc();
 place:
             if (object != NULL) {
                 PLACE_8002EA50(object);
@@ -449,10 +449,10 @@ place:
             }
             break;
         case 0x80:
-            small = func_80031618();
+            small = Effect_alloc();
             goto place_small;
         case 0xC0:
-            small = func_800316BC();
+            small = Eve_work_alloc();
             if (small != NULL) {
                 PLACE_8002EA50(small);
                 small->script = record->script;
@@ -460,7 +460,7 @@ place:
             }
             break;
         case 0xE0:
-            small = func_80031734();
+            small = Small_obj_alloc();
 place_small:
             if (small != NULL) {
                 PLACE_8002EA50(small);
@@ -487,12 +487,12 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
     extern s32 D_800987EC, D_800989CC;
     extern s32 D_80098838[];
     void func_80052528();
-    void func_80031824();
-    void func_8003187C();
-    void func_80031930();
-    void func_800318D8();
-    void func_80031988();
-    void func_80031A4C();
+    void Actor_free();
+    void Big_actor_free();
+    void Pl_shot_free();
+    void Shot_free();
+    void Effect_free();
+    void Small_obj_free();
     void Close_EVE_WORK();
     u8 *object;
     u8 *slot;
@@ -522,7 +522,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
-                    func_80031824(object);
+                    Actor_free(object);
                 } else {
                     func_8002F3A8(object, command);
                 }
@@ -536,7 +536,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
-                    func_8003187C(object);
+                    Big_actor_free(object);
                 } else {
                     func_8002F3A8(object, command);
                 }
@@ -550,7 +550,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
-                    func_80031930(object);
+                    Pl_shot_free(object);
                 } else {
                     func_8002F3A8(object, command);
                 }
@@ -564,7 +564,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             if ((flags << i) < 0 || (object[0] & 3)) {
                 if (command & 0x80) {
                     func_80052528(object);
-                    func_800318D8(object);
+                    Shot_free(object);
                 } else {
                     func_8002F3A8(object, command);
                 }
@@ -578,7 +578,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             for (j = 0; j < 0x20; j++, slot += 0x48) {
                 if ((flags << j) < 0 && slot[2] >= 0x80) {
                     if (command & 0x80) {
-                        func_80031988(slot);
+                        Effect_free(slot);
                     } else {
                         func_8002F3A8(slot, command);
                     }
@@ -593,7 +593,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             for (j = 0; j < 0x20; j++, slot += 0x48) {
                 if ((flags << j) < 0 && slot[2] < 0x80) {
                     if (command & 0x80) {
-                        func_80031988(slot);
+                        Effect_free(slot);
                     } else {
                         func_8002F3A8(slot, command);
                     }
@@ -621,7 +621,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
-                    func_80031A4C(object);
+                    Small_obj_free(object);
                 } else {
                     func_8002F3A8(object, command);
                 }
@@ -679,12 +679,12 @@ void func_8002F420(s32 kinds, void *shift) {
     void func_8002F884();
     void func_8002F928();
     void func_8002F998();
-    void func_80031824();
-    void func_8003187C();
-    void func_80031930();
-    void func_800318D8();
-    void func_80031988();
-    void func_80031A4C();
+    void Actor_free();
+    void Big_actor_free();
+    void Pl_shot_free();
+    void Shot_free();
+    void Effect_free();
+    void Small_obj_free();
     void Close_EVE_WORK();
     u8 *slot;
     s32 flags;
@@ -702,7 +702,7 @@ void func_8002F420(s32 kinds, void *shift) {
                         func_8002F884(object, shift);
                     }
                 } else {
-                    func_80031824(object);
+                    Actor_free(object);
                 }
             }
         }
@@ -718,7 +718,7 @@ void func_8002F420(s32 kinds, void *shift) {
                         func_8002F884(object, shift);
                     }
                 } else {
-                    func_8003187C(object);
+                    Big_actor_free(object);
                 }
             }
         }
@@ -734,7 +734,7 @@ void func_8002F420(s32 kinds, void *shift) {
                         func_8002F884(object, shift);
                     }
                 } else {
-                    func_80031930(object);
+                    Pl_shot_free(object);
                 }
             }
         }
@@ -750,7 +750,7 @@ void func_8002F420(s32 kinds, void *shift) {
                         func_8002F884(object, shift);
                     }
                 } else {
-                    func_800318D8(object);
+                    Shot_free(object);
                 }
             }
         }
@@ -766,7 +766,7 @@ void func_8002F420(s32 kinds, void *shift) {
                             func_8002F928(slot, shift);
                         }
                     } else {
-                        func_80031988(slot);
+                        Effect_free(slot);
                     }
                 }
             }
@@ -783,7 +783,7 @@ void func_8002F420(s32 kinds, void *shift) {
                             func_8002F928(slot, shift);
                         }
                     } else {
-                        func_80031988(slot);
+                        Effect_free(slot);
                     }
                 }
             }
@@ -816,7 +816,7 @@ void func_8002F420(s32 kinds, void *shift) {
                         func_8002F928(object, shift);
                     }
                 } else {
-                    func_80031A4C(object);
+                    Small_obj_free(object);
                 }
             }
         }

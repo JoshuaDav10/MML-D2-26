@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s32 D_800988E0;
-extern s32 D_80098798;
+extern s32 Hit_count;
+extern s32 Homing_slots_used;
 extern s8 D_8009A306;
 extern s8 D_8009A31A;
 extern s8 D_8009A32E;
@@ -11,8 +11,8 @@ extern s32 D_80098564;
 extern s32 D_80098568;
 
 void func_80033EBC(void) {
-    D_800988E0 = 0;
-    D_80098798 = 0xFF;
+    Hit_count = 0;
+    Homing_slots_used = 0xFF;
     D_8009A306 = 0;
     D_8009A31A = 0;
     D_8009A32E = 0;

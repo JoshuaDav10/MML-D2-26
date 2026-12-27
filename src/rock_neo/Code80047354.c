@@ -9,8 +9,8 @@ void func_80047354(u8 *actor) {
     typedef struct { u8 pad[0x14]; s16 pos[4]; u8 rest[0x100]; } Player_80047354;
     extern Player_80047354 Player_work;
     void Sound_call2();
-    void func_8002F9C4();
-    extern u8 *func_80031618();
+    void Obj_model_set();
+    extern u8 *Effect_alloc();
     void func_800398E0();
     void func_80045CE8();
     void func_80047C84();
@@ -110,19 +110,19 @@ void func_80047354(u8 *actor) {
     ((Mat_80047354 *)(actor + 0x18))->m[0][0] = ((Mat_80047354 *)(actor + 0x18))->m[1][1] = ((Mat_80047354 *)(actor + 0x18))->m[2][2] = 0;
     if (actor[3] & 0x80) {
         kind = 0;
-        func_8002F9C4(actor, &kind);
+        Obj_model_set(actor, &kind);
     } else if (actor[3] & 0x20) {
         kind = 2;
-        func_8002F9C4(actor, &kind);
+        Obj_model_set(actor, &kind);
         func_800398E0(0x1E);
-        child = func_80031618();
+        child = Effect_alloc();
         if (child != 0) {
             child[0] = 5;
             child[2] = 0x80;
             child[3] = 5;
             *(Vec_80047354 *)(child + 0x38) = *(Vec_80047354 *)(actor + 0x38);
         }
-        child = func_80031618();
+        child = Effect_alloc();
         if (child != 0) {
             child[0] = 5;
             child[2] = 0x80;
@@ -133,23 +133,23 @@ void func_80047354(u8 *actor) {
         switch (actor[3] & 0xF) {
         case 4:
             kind = 4;
-            func_8002F9C4(actor, &kind);
+            Obj_model_set(actor, &kind);
             break;
         case 5:
             kind = 5;
-            func_8002F9C4(actor, &kind);
+            Obj_model_set(actor, &kind);
             break;
         case 6:
             kind = 6;
-            func_8002F9C4(actor, &kind);
+            Obj_model_set(actor, &kind);
             break;
         default:
             if (func_8004920C(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
                 kind = 0;
-                func_8002F9C4(actor, &kind);
+                Obj_model_set(actor, &kind);
             } else {
                 kind = 1;
-                func_8002F9C4(actor, &kind);
+                Obj_model_set(actor, &kind);
             }
             break;
         }
@@ -167,17 +167,17 @@ void func_80047354(u8 *actor) {
 void func_800476A4(u8 *actor) {
     extern void (*D_8008A718[])();
     extern u8 D_800986D8[];
-    void func_800341BC();
+    void Hit_sphere_add();
     u8 flags;
 
     D_8008A718[actor[9]](actor);
     flags = actor[3];
     if (flags & 0x40) {
-        func_800341BC(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xA000, actor[1], D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xA000, actor[1], D_800986D8, 0x10000008, 0, 0x80);
     } else if (flags == 6) {
-        func_800341BC(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xC000, actor[1], D_800986D8, 0x30000000, 0, 0x80);
+        Hit_sphere_add(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xC000, actor[1], D_800986D8, 0x30000000, 0, 0x80);
     } else {
-        func_800341BC(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xC000, actor[1], D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xC000, actor[1], D_800986D8, 0x10000008, 0, 0x80);
     }
 }
 

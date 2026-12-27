@@ -20,13 +20,13 @@ void func_80047C84(void *arg0) {
 
 /* Steps the effect to its next animation frame, removing it after the last. */
 void func_80047CD8(u8 *actor) {
-    void func_80031988();
+    void Effect_free();
     u8 frame;
 
     if (--actor[0xA] == 0) {
         frame = ++actor[9];
         if ((actor[0xA] = *(u8 *)((s32)&D_8008A6CD + frame * 8)) == 0) {
-            func_80031988(actor);
+            Effect_free(actor);
         } else {
             *(s32 *)(actor + 0x14) = *(s32 *)((s32)&D_8008A6C8 + frame * 8);
             actor[0x22] = *(u8 *)((s32)&D_8008A6CE + frame * 8);

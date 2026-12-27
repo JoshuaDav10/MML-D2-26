@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Returns the camera's next angle as it turns toward `target`: at most `maxTurn` closer, the short way
    round. A gap over `maxGap` is cut to `maxGap` at once. 0x1000 is a full turn. */
-s32 func_8003A154(s32 target, s32 maxTurn, s32 maxGap) {
+s32 Camera_angle_follow(s32 target, s32 maxTurn, s32 maxGap) {
     extern s32 D_800A3968;
     s32 center = D_800A3968 & 0xFFF;
     s32 diff;
@@ -57,7 +57,7 @@ s32 func_8003A154(s32 target, s32 maxTurn, s32 maxGap) {
 }
 
 /* Returns how far an angle is from the camera angle, the short way round (0 to 0x800). */
-s32 func_8003A218(s32 angle) {
+s32 Camera_angle_gap(s32 angle) {
     extern s32 D_800A3968;
     s32 center = D_800A3968 & 0xFFF;
     s32 diff;
@@ -80,10 +80,10 @@ s32 func_8003A218(s32 angle) {
     return diff;
 }
 
-/* Like func_80039E50, but the move starts from the last view drawn (D_80098678 onward, rewritten each
+/* Like Camera_return, but the move starts from the last view drawn (D_80098678 onward, rewritten each
    time func_80037FB4 builds the view) instead of the game camera's own values. Used after a scripted
    camera: a blend from its last view back behind the player. */
-void func_8003A264(void) {
+void Camera_return_from_last(void) {
     typedef struct { s32 x, y, z, pad; } Vector_8003A264;
     typedef struct {
         u8 active;          /* 00 */
@@ -119,57 +119,57 @@ void func_8003A264(void) {
     } Camera_8003A264;
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; u8 pad58[0x3F5]; u8 flag; } Player_8003A264;
     extern Player_8003A264 Player_work;
-    extern Camera_8003A264 D_800A3958;
+    extern Camera_8003A264 Camera_work;
     extern s32 D_80097D2C;
     extern Vector_8003A264 D_80098678;
     extern s32 D_80098688;
     extern s32 D_8009868C;
     extern s32 D_80098690;
 
-    D_800A3958.lock = 2;
-    D_800A3958.blend = 0x40;
-    D_800A3958.oldTarget = D_80098678;
+    Camera_work.lock = 2;
+    Camera_work.blend = 0x40;
+    Camera_work.oldTarget = D_80098678;
     D_80097D2C = 0x200;
-    D_800A3958.height = 0x96;
-    D_800A3958.newDistance = 0x200;
-    D_800A3958.newPitch = 0x30;
-    D_800A3958.modeStep = -4;
-    D_800A3958.oldDistance = D_80098688;
-    D_800A3958.newTarget.x = Player_work.x;
-    D_800A3958.oldAngle = D_8009868C & 0xFFF;
+    Camera_work.height = 0x96;
+    Camera_work.newDistance = 0x200;
+    Camera_work.newPitch = 0x30;
+    Camera_work.modeStep = -4;
+    Camera_work.oldDistance = D_80098688;
+    Camera_work.newTarget.x = Player_work.x;
+    Camera_work.oldAngle = D_8009868C & 0xFFF;
     Player_work.flag = 0;
-    D_800A3958.oldPitch = D_80098690;
-    D_800A3958.newTarget.y = Player_work.y - 0x96;
-    D_800A3958.newTarget.z = Player_work.z;
-    D_800A3958.newAngle = (Player_work.angle + 0x800) & 0xFFF;
-    if (D_800A3958.newAngle < D_800A3958.oldAngle) {
-        s32 diff = D_800A3958.oldAngle - D_800A3958.newAngle;
-        s32 wrapped = D_800A3958.oldAngle - 0x1000;
+    Camera_work.oldPitch = D_80098690;
+    Camera_work.newTarget.y = Player_work.y - 0x96;
+    Camera_work.newTarget.z = Player_work.z;
+    Camera_work.newAngle = (Player_work.angle + 0x800) & 0xFFF;
+    if (Camera_work.newAngle < Camera_work.oldAngle) {
+        s32 diff = Camera_work.oldAngle - Camera_work.newAngle;
+        s32 wrapped = Camera_work.oldAngle - 0x1000;
 
-        if (D_800A3958.newAngle - wrapped < diff) {
-            D_800A3958.newAngle += 0x1000;
+        if (Camera_work.newAngle - wrapped < diff) {
+            Camera_work.newAngle += 0x1000;
         }
     } else {
-        s32 diff = D_800A3958.newAngle - D_800A3958.oldAngle;
-        s32 wrapped = D_800A3958.newAngle - 0x1000;
+        s32 diff = Camera_work.newAngle - Camera_work.oldAngle;
+        s32 wrapped = Camera_work.newAngle - 0x1000;
 
-        if (D_800A3958.oldAngle - wrapped < diff) {
-            D_800A3958.oldAngle += 0x1000;
+        if (Camera_work.oldAngle - wrapped < diff) {
+            Camera_work.oldAngle += 0x1000;
         }
     }
 }
 
 /* After a map is loaded: gives every map block its starting life word from its model, then lights
    all the models. */
-void func_8003A3B4(void) {
+void Map_blocks_init(void) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003A3B4;
     typedef struct { u16 id; u16 pad[5]; } Id_8003A3B4;
     typedef struct { u32 model; u32 pad; } Model_8003A3B4;
     extern Entry_8003A3B4 D_8015C008[];
     extern Id_8003A3B4 D_8015C006[];
     extern Model_8003A3B4 D_8013A004[];
-    void func_8003A480();
-    void func_8003A538();
+    void Light_bake_defaults();
+    void Light_bake_map();
     s32 i;
     s32 j;
 
@@ -186,12 +186,12 @@ void func_8003A3B4(void) {
             }
         }
     }
-    func_8003A480();
-    func_8003A538();
+    Light_bake_defaults();
+    Light_bake_map();
 }
 
 /* Sets the default baked lighting: light directions, light colours and back colour. */
-void func_8003A480(void) {
+void Light_bake_defaults(void) {
     extern s16 D_80098870;
     extern s16 D_80098872;
     extern s16 D_80098874;
@@ -238,7 +238,7 @@ void func_8003A480(void) {
 }
 
 /* Bakes the current lighting into the face colours of every loaded model (parts 6 to 11 of each). */
-void func_8003A538(void) {
+void Light_bake_map(void) {
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_8003A538;
     typedef struct { u32 model; u32 pad; } Model_8003A538;
     extern u16 D_80098870;
@@ -265,7 +265,7 @@ void func_8003A538(void) {
     void SetBackColor();
     void SetLightMatrix();
     void SetColorMatrix();
-    void func_8003A918();
+    void Light_bake_faces();
     Matrix_8003A538 matrix;
     s32 i;
     u32 *list;
@@ -304,7 +304,7 @@ void func_8003A538(void) {
             face += (header & 0xFF) * 4 + 4;
             count = (header & 0x3F00) >> 7;
             for (j = 0; j < count; j += 2) {
-                func_8003A918(face + j * 4);
+                Light_bake_faces(face + j * 4);
             }
         }
     }
@@ -312,7 +312,7 @@ void func_8003A538(void) {
 
 /* Bakes the current lighting into the model at the fixed address 0x801F6030 only. The game calls it
    after loading a support program's file; which model that is is unknown. */
-void func_8003A744(void) {
+void Light_bake_fixed_model(void) {
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_8003A744;
     typedef struct { u32 model; u32 pad; } Model_8003A744;
     extern u16 D_80098870;
@@ -339,7 +339,7 @@ void func_8003A744(void) {
     void SetBackColor();
     void SetLightMatrix();
     void SetColorMatrix();
-    void func_8003A918();
+    void Light_bake_faces();
     Matrix_8003A744 matrix;
     u8 *face;
     u32 *list;
@@ -378,7 +378,7 @@ void func_8003A744(void) {
         face += (header & 0xFF) * 4 + 4;
         count = (header & 0x3F00) >> 7;
         for (j = 0; j < count; j += 2) {
-            func_8003A918(face + j * 4);
+            Light_bake_faces(face + j * 4);
         }
     }
 }
@@ -387,7 +387,7 @@ void func_8003A744(void) {
 #define LARGER_8003A918(a, b) (ABS_8003A918(a) > ABS_8003A918(b) ? (a) : (b))
 /* Bakes light into a face list: rebuilds each face's normal from its packed corners and stores the
    lit colour in the face. */
-void func_8003A918(u8 *list) {
+void Light_bake_faces(u8 *list) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003A918;
     typedef struct { s32 vx, vy, vz, pad; } Vec_8003A918;
     typedef struct { u8 r, g, b, cd; } Color_8003A918;
@@ -465,7 +465,7 @@ void func_8003A918(u8 *list) {
 #undef ABS_8003A918
 
 /* Returns the address of the loaded model with this id, or 0. */
-u32 func_8003AC24(u32 id) {
+u32 Model_find(u32 id) {
     typedef struct { u32 model; u32 pad; } Model_8003AC24;
     extern Model_8003AC24 D_8013A004[];
     u32 i;
@@ -482,13 +482,13 @@ u32 func_8003AC24(u32 id) {
 }
 
 /* Gives a map block the model with this id and returns the model it had. */
-u32 func_8003AC9C(s32 block, u32 id) {
+u32 Map_block_model_set(s32 block, u32 id) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003AC9C;
     extern Entry_8003AC9C D_8015C008[];
-    u32 func_8003AC24();
+    u32 Model_find();
     u32 old = D_8015C008[block].model;
 
-    D_8015C008[block].model = func_8003AC24(id);
+    D_8015C008[block].model = Model_find(id);
     return old;
 }
 

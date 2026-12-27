@@ -25,7 +25,7 @@ void func_800D8854(u8 *shot) {
     void RotMatrixYXZ();
     void ScaleMatrix();
     void ApplyMatrix();
-    void func_8002F9C4();
+    void Obj_model_set();
     void Sound_call2();
     extern u8 Player_work[];
     extern u8 W_800D8F7C[];
@@ -86,18 +86,18 @@ void func_800D8854(u8 *shot) {
     } else {
         *(u32 *)(shot + 0xB4) = 0x808080;
     }
-    func_8002F9C4(shot, 0);
+    Obj_model_set(shot, 0);
     func_800D8E64(shot, 0x4000);
     Sound_call2(0x132, shot + 0x14);
     shot[8] = 1;
 }
 
 #include "stage_a3_vec.h"
-s32 func_80037694();
+s32 Shot_hit_check();
 s32 func_80048C60();
 s32 func_8004B414();
 void func_8004AC8C();
-void func_80031930();
+void Pl_shot_free();
 void func_800D8EF4();
 void func_800D8E64();
 
@@ -106,9 +106,9 @@ void func_800D8AAC(u8 *shot)
 {
     s32 floor;
 
-    if (func_80037694(shot, 0) == 0x7FFF || *(s16 *)(shot + 0x7C) != 0 || func_80048C60(shot + 0x14) == 0) {
+    if (Shot_hit_check(shot, 0) == 0x7FFF || *(s16 *)(shot + 0x7C) != 0 || func_80048C60(shot + 0x14) == 0) {
         func_800D8EF4(shot);
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
@@ -143,9 +143,9 @@ void func_800D8C1C(u8 *shot) {
     extern s32 func_80048E6C();
     extern void func_80050C2C();
 
-    if (func_80037694(shot, 0) == 0x7FFF) {
+    if (Shot_hit_check(shot, 0) == 0x7FFF) {
         func_800D8EF4(shot);
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     *(Fix_800D8C1C *)(shot + 0x34) = *(Fix_800D8C1C *)(shot + 0x1C);
@@ -193,7 +193,7 @@ void func_800D8D14(Shot_800D8D14 *shot) {
     u16 frame;
     s32 hit;
 
-    hit = func_80037694(shot, 0);
+    hit = Shot_hit_check(shot, 0);
     timer = &shot->timer;
     if (hit == 0x7FFF) {
         goto end;
@@ -222,13 +222,13 @@ void func_800D8D14(Shot_800D8D14 *shot) {
     if (--*timer == 0) {
     end:
         func_800D8EF4(shot);
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     func_800D8E64(shot, 0x6000);
 }
 
-void func_800341BC();
+void Hit_sphere_add();
 
 /* Draws the shot a little above its position at the width given, with the colour kept at 0xD4, then clears the four words at 0xBC. */
 void func_800D8E64(u8 *shot, s32 width)
@@ -238,7 +238,7 @@ void func_800D8E64(u8 *shot, s32 width)
     point[0] = *(u16 *)(shot + 0x14);
     point[1] = *(u16 *)(shot + 0x16) - 0x28;
     point[2] = *(u16 *)(shot + 0x18);
-    func_800341BC(point, 0x30, 0, width & 0xFFFF, shot[1], shot + 0xC4, *(s32 *)(shot + 0xD4) | 0x8000000, 0, 0x80);
+    Hit_sphere_add(point, 0x30, 0, width & 0xFFFF, shot[1], shot + 0xC4, *(s32 *)(shot + 0xD4) | 0x8000000, 0, 0x80);
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
     *(s32 *)(shot + 0xC4) = 0;
@@ -250,9 +250,9 @@ typedef struct { s16 x, y, z, w; } Pos_800D8EF4;
 /* Spawn an effect (type 0x80, variant 2) at the shot's position; its byte at 0xD
    comes from the table W_800D8F98, picked by the word at 0xD0. */
 void func_800D8EF4(u8 *shot) {
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern u8 W_800D8F98[];
-    u8 *effect = func_80031618();
+    u8 *effect = Effect_alloc();
 
     if (effect != 0) {
         effect[0] = 5;

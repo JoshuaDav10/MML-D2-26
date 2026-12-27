@@ -11,14 +11,14 @@
 unknown_t func_80063FC0(unknown_t, unknown_t);
 unknown_t func_8001D7AC(unknown_t);
 unknown_t func_80012E98(unknown_t);
-unknown_t func_80031AA4();
+unknown_t Obj_free_commit();
 unknown_t func_80016D64();
 /* Sce_flag_on is not declared here: scene.c defines it void, and the other files
    were compiled as if it returned a value (no prototype in sight). */
-unknown_t func_8001F23C();
+unknown_t Sce_stage_load();
 extern unknown_t D_8008CB94; // may be in sub_scrn.c
 extern s32 D_80098B2C;
-unknown_t func_8001F3C8();
+unknown_t Sce_area_enter();
 unknown_t func_80038648();
 extern u8 D_800C356F[];
 unknown_t func_80017C30(unknown_t);
@@ -38,7 +38,7 @@ extern u16 D_80098910[];
 extern DR_MODE D_80098A10[];
 extern s16 D_80098A70;
 extern s16 D_80098A72;
-extern u8 D_80098788;
+extern u8 Sound_fade_bits;
 
 #define GET_PARTS_NO(x) ((u8*)&Moji_flag3)[x]
 #define GET_SELECT_NO(x) ((u8*)&D_80098B2C)[x]

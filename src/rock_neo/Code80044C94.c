@@ -131,7 +131,7 @@ void func_80044F44(Actor_80044F44 *actor) {
     }
 }
 
-M2C_UNK func_80031988();
+M2C_UNK Effect_free();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80045038(void *arg0) {
@@ -141,7 +141,7 @@ void func_80045038(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0xB) = temp_v0;
     if (!(temp_v0 & 0xFF)) {
         M2C_FIELD(arg0, s8 *, 0) = 0;
-        func_80031988();
+        Effect_free();
     }
 }
 

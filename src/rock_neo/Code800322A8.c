@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* Animation/sequence actor. Layout derived from this function plus func_80032488,
- * func_80033A28 and func_8003346C, which share it. No header type exists yet; both
+/* Animation/sequence actor. Layout derived from this function plus Obj_anim_step,
+ * Obj_pose_unpack and Obj_model_build_yaw, which share it. No header type exists yet; both
  * single-function TUs declare it locally rather than couple through include/. */
 typedef struct {
     u8 b0;
@@ -12,7 +12,7 @@ typedef struct {
 } SEQ_CMD; /* 8 bytes */
 
 /* The 0xA5 tick counter overlaps byte 1 of the 0xA4 command word — the union is
- * mandatory, not stylistic: func_80032488 decrements 0xA5 while this function stores
+ * mandatory, not stylistic: Obj_anim_step decrements 0xA5 while this function stores
  * the whole word at 0xA4. */
 typedef union {
     u32 w;
@@ -35,12 +35,12 @@ typedef struct {
     u8 idx;         /* 0xAC — current sequence index   */
 } SEQ_WORK;
 
-void func_80033A28(SEQ_WORK *);
-void func_8003346C(SEQ_WORK *);
+void Obj_pose_unpack(SEQ_WORK *);
+void Obj_model_build_yaw(SEQ_WORK *);
 
 /* Starts animation `anim` of an object at step `step` and shows it at once: unpacks the
  * pose and builds the joint matrices from the object's heading. */
-void func_800322A8(SEQ_WORK *actor, s32 anim, s32 step) {
+void Obj_anim_set(SEQ_WORK *actor, s32 anim, s32 step) {
     SEQ_CMD *steps;
 
     /* Store order is load-bearing: base must be written before anim, and `steps + step` must be
@@ -50,6 +50,6 @@ void func_800322A8(SEQ_WORK *actor, s32 anim, s32 step) {
     actor->cur = steps + step;
     actor->cc.w = *(u32 *)(steps + step);
 
-    func_80033A28(actor);
-    func_8003346C(actor);
+    Obj_pose_unpack(actor);
+    Obj_model_build_yaw(actor);
 }

@@ -166,13 +166,13 @@ void func_80047EC8(void *arg) {
 }
 
 M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK func_80031988(s8 *);
+M2C_UNK Effect_free(s8 *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80048268(s8 *arg0) {
     Sound_call(0x8F, 0, 0);
     *arg0 = 0;
-    func_80031988(arg0);
+    Effect_free(arg0);
 }
 
 /* Ends the effect (state 2) unless the player is still firing the matching hand; returns 0 while it is. */

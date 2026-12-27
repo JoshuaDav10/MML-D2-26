@@ -10,7 +10,7 @@ void func_80037890(s32 big, s32 small, u16 id) {
     extern Ref_80037890 D_8015C008[];
     extern Rec_80037890 STAGE_IDX_LOAD_ADDRESS[];
     void Swing_Camera2();
-    u8 *func_80031618();
+    u8 *Effect_alloc();
     s32 rand();
     s32 rcos();
     s32 rsin();
@@ -44,7 +44,7 @@ void func_80037890(s32 big, s32 small, u16 id) {
     countSmall = 1 << (small - 1);
     if (big != 0) {
         for (i = 0; i < countBig; i++) {
-            spark = func_80031618();
+            spark = Effect_alloc();
             if (spark != 0) {
                 spark[0] = 5;
                 spark[2] = 0x80;
@@ -62,7 +62,7 @@ void func_80037890(s32 big, s32 small, u16 id) {
     }
     if (small != 0) {
         for (i = 0; i < countSmall; i++) {
-            spark = func_80031618();
+            spark = Effect_alloc();
             if (spark != 0) {
                 spark[2] = 0x83;
                 spark[0] = 1;

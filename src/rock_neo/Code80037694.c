@@ -4,9 +4,9 @@
 /* A shot's hit test for one frame, which also does the damage to the map. Returns 0x7FFF if the shot
    touched an object; else tests its move against the map, takes `power` off a breakable block it
    struck, and returns the map's hit code (0 for none). */
-s32 func_80037694(u8 *shot, s32 power) {
+s32 Shot_hit_check(u8 *shot, s32 power) {
     s32 func_80049C24();
-    void func_8003777C(u16, s32);
+    void Map_break_damage(u16, s32);
     void func_8004B414();
     s32 hit;
 
@@ -16,7 +16,7 @@ s32 func_80037694(u8 *shot, s32 power) {
     hit = func_80049C24(shot);
     if (hit != 0) {
         if (hit > 0 && (hit & 0xFFFF) <= 0x7FFF && (hit & 0xF0000)) {
-            func_8003777C(hit, power);
+            Map_break_damage(hit, power);
         }
         func_8004B414(shot);
         return hit;
@@ -25,21 +25,21 @@ s32 func_80037694(u8 *shot, s32 power) {
 }
 
 /* If a map hit code names a breakable block, damages that block. */
-void func_80037738(s32 hit, s32 power) {
-    void func_8003777C(u16, s32);
+void Map_break_hit(s32 hit, s32 power) {
+    void Map_break_damage(u16, s32);
 
     if (hit > 0 && (hit & 0xFFFF) <= 0x7FFF && (hit & 0xF0000)) {
-        func_8003777C(hit, power);
+        Map_break_damage(hit, power);
     }
 }
 
 /* Damages a breakable map block. Its life word holds the life in the low 12 bits and a toughness in
    the top 4 that halves the damage that many times; at 0 the block bursts or collapses. */
-void func_8003777C(u16 block, u32 power) {
+void Map_break_damage(u16 block, u32 power) {
     typedef struct { u16 life; u16 pad[5]; } Life_8003777C;
     typedef struct { s32 *info; s32 pad[2]; } Ref_8003777C;
     extern Ref_8003777C D_8015C008[];
-    void func_80037818();
+    void Map_break_burst();
     void func_80037C50();
     Life_8003777C *rec;
     u32 life;
@@ -50,7 +50,7 @@ void func_8003777C(u16 block, u32 power) {
     left = (life & 0xFFF) - (power >> (life >> 12));
     if (left <= 0) {
         if (*D_8015C008[block].info < 0) {
-            func_80037818(block);
+            Map_break_burst(block);
         } else {
             func_80037C50(block);
         }
@@ -60,7 +60,7 @@ void func_8003777C(u16 block, u32 power) {
 }
 
 /* Destroys a breakable block with debris: the small burst for toughness 0, the big one otherwise. */
-void func_80037818(u16 block) {
+void Map_break_burst(u16 block) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037818;
     void func_80037890();
     Life_80037818 *rec;

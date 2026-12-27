@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_80031988(void *);
+void Effect_free(void *);
 
 void func_800485C4(void *o) {
-    func_80031988(o);
+    Effect_free(o);
 }

@@ -17,7 +17,7 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
     } Entry_8002FA38;
     extern s32 D_87654321;
     void func_80017684();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 count;
     s32 kind;
     s32 i;
@@ -25,7 +25,7 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
     s32 unused[2]; /* only for the size of the stack frame */
 
     count = *list++;
-    kind = func_8002FE74(object[1]);
+    kind = Obj_class_from_id(object[1]);
     entry = (Entry_8002FA38 *)list;
     if (kind == 0x60 && object[2] >= 0x80) {
         kind = 0x10;
@@ -70,12 +70,12 @@ void func_8002FBF4(void) {
     extern s32 D_800987E8, D_80098B20, D_800989F0, D_800987CC, D_800989CC;
     extern s32 D_80098838[];
     void func_80052528();
-    void func_80031824();
-    void func_8003187C();
-    void func_80031930();
-    void func_800318D8();
-    void func_80031988();
-    void func_80031A4C();
+    void Actor_free();
+    void Big_actor_free();
+    void Pl_shot_free();
+    void Shot_free();
+    void Effect_free();
+    void Small_obj_free();
     u8 *object;
     u8 *slot;
     s32 flags;
@@ -87,7 +87,7 @@ void func_8002FBF4(void) {
     for (i = 0; i < 0x10; i++, object += 0x3c0) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
-            func_80031824(object);
+            Actor_free(object);
         }
     }
 
@@ -96,7 +96,7 @@ void func_8002FBF4(void) {
     for (i = 0; i < 4; i++, object += 0x5a4) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
-            func_8003187C(object);
+            Big_actor_free(object);
         }
     }
 
@@ -105,7 +105,7 @@ void func_8002FBF4(void) {
     for (i = 0; i < 0x10; i++, object += 0x10c) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
-            func_80031930(object);
+            Pl_shot_free(object);
         }
     }
 
@@ -114,7 +114,7 @@ void func_8002FBF4(void) {
     for (i = 0; i < 0x20; i++, object += 0x10c) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
-            func_800318D8(object);
+            Shot_free(object);
         }
     }
 
@@ -123,7 +123,7 @@ void func_8002FBF4(void) {
         flags = D_80098838[i];
         for (j = 0; j < 0x20; j++, slot += 0x48) {
             if ((flags << j) < 0 && *(u32 *)(slot + 0x14) < 0x80190000) {
-                func_80031988(slot);
+                Effect_free(slot);
             }
         }
     }
@@ -133,7 +133,7 @@ void func_8002FBF4(void) {
     for (i = 0; i < 0x20; i++, object += 0x50) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x14) < 0x80190000) {
             func_80052528(object);
-            func_80031A4C(object);
+            Small_obj_free(object);
         }
     }
 }

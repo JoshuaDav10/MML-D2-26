@@ -69,7 +69,7 @@ s32 func_80050C2C(void *arg) {
     s32 Sce_flag_test();
     void Sce_flag_on();
     void Obj_work_flag_change();
-    void func_8001F6C4();
+    void Sce_next_area_seek();
     void func_80063BC8();
     Trigger_80050C2C hit;
     Exit_80050C2C *exit;
@@ -133,7 +133,7 @@ s32 func_80050C2C(void *arg) {
                     D_800C3558.step = 0;
                     D_800C3558.effect = 0x15;
                     D_800C3558.fade = 2;
-                    func_8001F6C4();
+                    Sce_next_area_seek();
                     break;
                 }
                 exit++;
@@ -169,7 +169,7 @@ s32 func_80050C2C(void *arg) {
                                 D_800C3558.fade = 2;
                                 Obj_work_flag_change(0x56, 5);
                                 Sce_flag_on(0x7B0);
-                                func_8001F6C4();
+                                Sce_next_area_seek();
                                 break;
                             }
                             Sce_flag_on(0x7B1);
@@ -197,7 +197,7 @@ s32 func_80050C2C(void *arg) {
                     D_800C3558.step = 0;
                     D_800C3558.effect = 0x15;
                     D_800C3558.fade = 2;
-                    func_8001F6C4();
+                    Sce_next_area_seek();
                     break;
                 }
                 exit++;
@@ -484,7 +484,7 @@ s32 func_80051A78(s16 *trigger) {
     extern Game_80051A78 Game_work;
     s32 Sce_flag_test();
     void Sce_flag_on();
-    void func_8001DDE4();
+    void Sce_event_start();
 
     switch (trigger[1]) {
     case 0:
@@ -492,7 +492,7 @@ s32 func_80051A78(s16 *trigger) {
     case 1:
         if (Game_work.busy == 0) {
             if (Sce_flag_test(0x2C) != 0) {
-                func_8001DDE4(0x1B);
+                Sce_event_start(0x1B);
                 return 1;
             }
             return 0;
@@ -501,14 +501,14 @@ s32 func_80051A78(s16 *trigger) {
     case 2:
         if (Sce_flag_test(0x28) == 0) {
             Sce_flag_on(0x28);
-            func_8001DDE4(0x18);
+            Sce_event_start(0x18);
             return 1;
         }
         break;
     case 3:
         if (Sce_flag_test(0x29) == 0) {
             Sce_flag_on(0x29);
-            func_8001DDE4(0x27);
+            Sce_event_start(0x27);
             return 1;
         }
         break;

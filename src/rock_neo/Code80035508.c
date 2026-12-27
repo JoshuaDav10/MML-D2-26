@@ -43,8 +43,8 @@
 
 /* Projects the aim point of every body whose bit is set in the mask, and clears the point it read. */
 void func_80035508(void) {
-    extern u32 D_80098798[];
-    extern u8 *D_800BE478[];
+    extern u32 Homing_slots_used[];
+    extern u8 *Homing_shot_tbl[];
     s32 screen[2];
     s32 depth[2];
     u32 mask;
@@ -52,14 +52,14 @@ void func_80035508(void) {
 
     gte_SetRotMatrix(0x1F800008);
     gte_SetTransMatrix(0x1F800008);
-    mask = D_80098798[0] & ~0xFF;
+    mask = Homing_slots_used[0] & ~0xFF;
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
             if (mask > 0x7FFFFFFF) {
-                gte_ldv0(D_800BE478[i] + 0xBC);
+                gte_ldv0(Homing_shot_tbl[i] + 0xBC);
                 gte_rtps();
-                *(s32 *)(D_800BE478[i] + 0xBC) = 0;
-                *(s32 *)(D_800BE478[i] + 0xC0) = 0;
+                *(s32 *)(Homing_shot_tbl[i] + 0xBC) = 0;
+                *(s32 *)(Homing_shot_tbl[i] + 0xC0) = 0;
                 gte_stszotz(depth);
                 gte_stsxy(screen);
             }
@@ -118,18 +118,18 @@ void func_80035724(s32 unused0, s32 unused1, void *arg, s32 index, s32 first) {
     typedef struct { u8 type; u8 pad[11]; } Weapon_80035724;
     extern Attr_80035724 D_800A2F50[];
     extern Weapon_80035724 D_80089A8B[];
-    Shot_80035724 *func_80031598();
-    s32 func_8003545C();
+    Shot_80035724 *Pl_shot_alloc();
+    s32 Homing_slot_alloc();
 #define actor ((Actor_80035724 *)arg)
     Shot_80035724 *shot;
     s32 weapon;
     s32 slot;
 
-    shot = func_80031598();
+    shot = Pl_shot_alloc();
     if (shot != 0) {
         shot->flags = 0;
         if (index >= 0) {
-            slot = func_8003545C(shot, D_800A2F50[index].attr & 0x7FFFFF);
+            slot = Homing_slot_alloc(shot, D_800A2F50[index].attr & 0x7FFFFF);
             shot->slot = slot;
             if ((s8)slot >= 0) {
                 shot->flags = 0x80;

@@ -22,7 +22,7 @@ void func_800D8854(u8 *shot) {
     extern void RotMatrixYXZ();
     extern void ApplyMatrix();
     extern void ScaleMatrix();
-    extern void func_8002F9C4();
+    extern void Obj_model_set();
     extern void func_800354E0();
     extern s32 func_80037634();
     extern void Sound_call2();
@@ -69,7 +69,7 @@ void func_800D8854(u8 *shot) {
     *(Sv_800D8854 *)(shot + 0xE4) = *(Sv_800D8854 *)(shot + 0xDC);
     *(Sv_800D8854 *)(shot + 0xEC) = *(Sv_800D8854 *)(shot + 0xE4);
     *(s32 *)(shot + 0xB4) = 0x808080;
-    func_8002F9C4(shot, 0);
+    Obj_model_set(shot, 0);
     if (shot[3] >= 0x80 && (*(s32 *)(shot + 0xBC) | *(s32 *)(shot + 0xC0)) == 0) {
         func_800354E0(*(s8 *)(shot + 0xD));
         shot[3] = 0;
@@ -92,13 +92,13 @@ typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
  * and ends when the life byte at 0xB runs out.
  */
 void func_800D8AE0(u8 *shot) {
-    s32 func_80037694();
-    void func_80031930();
+    s32 Shot_hit_check();
+    void Pl_shot_free();
     void func_800354E0();
     void func_800D8F0C();
     void func_800D8F98();
     void VectorNormalS();
-    void func_80033F04();
+    void Vec_turn_toward();
     extern s8 D_800B56E6;
     extern u16 W_800D90D8[];
     Fixed4_800D8AE0 diff;
@@ -108,8 +108,8 @@ void func_800D8AE0(u8 *shot) {
     u8 life;
     s32 speed;
 
-    if (func_80037694(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
-        func_80031930(shot);
+    if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
+        Pl_shot_free(shot);
         if (shot[3] >= 0x80) {
             func_800354E0(*(s8 *)(shot + 0xD));
         }
@@ -136,7 +136,7 @@ void func_800D8AE0(u8 *shot) {
                     diff.z >>= 2;
                 }
                 VectorNormalS(&diff, &unit);
-                func_80033F04(&dir, &unit, shot + 0x44, 0x424, 0xF746EA4);
+                Vec_turn_toward(&dir, &unit, shot + 0x44, 0x424, 0xF746EA4);
                 *(Short4_800D8AE0 *)(shot + 0x44) = dir;
             } else {
                 func_800354E0(*(s8 *)(shot + 0xD));
@@ -151,7 +151,7 @@ void func_800D8AE0(u8 *shot) {
         *(u16 *)(draw + 0x26) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
         *(u16 *)(draw + 0x28) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
     } else {
-        func_80031930(shot);
+        Pl_shot_free(shot);
         if (shot[3] >= 0x80) {
             func_800354E0(*(s8 *)(shot + 0xD));
         }
@@ -163,7 +163,7 @@ void func_800D8AE0(u8 *shot) {
 
 extern u8 Player_work[];
 s32 func_800375D4(void *, s32);
-void func_8003430C();
+void Hit_capsule_add();
 
 /* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
 void func_800D8E38(u8 *shot)
@@ -175,19 +175,19 @@ void func_800D8E38(u8 *shot)
     start[1] = *(u16 *)(shot + 0x2E);
     start[2] = *(u16 *)(shot + 0x30);
     if (*(s8 *)(shot + 0xC) != 0) {
-        func_8003430C(shot + 0x14, 0x30, start, 0x30, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, 0x30, start, 0x30, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
     } else {
-        func_8003430C(shot + 0x14, 0x30, start, 0x30, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, 0x30, start, 0x30, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
     }
 }
 
 /* Spawn an effect (type 0x80, variant 2) at the actor's position; its byte at 0xD
    comes from the table W_800D90F0, picked by D_800B56E4. */
 void func_800D8F0C(u8 *actor) {
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern s8 D_800B56E4;
     extern u8 W_800D90F0[];
-    u8 *effect = func_80031618();
+    u8 *effect = Effect_alloc();
 
     if (effect != 0) {
         effect[0] = 5;

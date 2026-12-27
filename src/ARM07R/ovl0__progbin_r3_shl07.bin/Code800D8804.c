@@ -24,11 +24,11 @@ void func_800D8840(u8 *shot) {
 extern u8 Player_work[];
 extern s8 D_800B56E0;
 extern u8 D_80089ADA;
-u8 *func_80036294(s32);
+u8 *Obj_work_get(s32);
 s32 func_80037634(void *, s32);
 void VectorNormalS();
 void func_8004B5CC();
-void func_80031930();
+void Pl_shot_free();
 void Sound_call();
 s32 rand();
 
@@ -47,7 +47,7 @@ void func_800D888C(u8 *shot)
     s16 left;
 
     shot[0xB]++;
-    owner = func_80036294(*(s8 *)(shot + 0xC));
+    owner = Obj_work_get(*(s8 *)(shot + 0xC));
     center = *(A3SVec *)(owner + 0x14);
     reach = func_80037634(Player_work, 7);
     strength = W_800D8C30[D_800B56E0];
@@ -102,7 +102,7 @@ void func_800D888C(u8 *shot)
             Sound_call(0x12C, 0, 0);
         }
     }
-    func_80031930(shot);
+    Pl_shot_free(shot);
 }
 
 /* Empty. This 2-instruction body is the single most duplicated function in

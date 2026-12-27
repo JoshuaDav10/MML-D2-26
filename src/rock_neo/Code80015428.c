@@ -5,7 +5,7 @@
 void func_80015428(u8 *work)
 {
     extern s16 D_80098A72;
-    extern u8 *func_80031418();
+    extern u8 *Actor_alloc();
     extern void Obj_work_flag_change();
     s32 i;
     u8 *obj;
@@ -14,7 +14,7 @@ void func_80015428(u8 *work)
     case 0:
         if (D_80098A72 == 0) {
             for (i = 0; i < 0x10; i++) {
-                obj = func_80031418();
+                obj = Actor_alloc();
                 if (obj != 0) {
                     obj[0] = 1;
                     obj[3] = i;

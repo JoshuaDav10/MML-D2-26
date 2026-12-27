@@ -26,11 +26,11 @@ typedef struct GAME_WORK {
     s8 stage_no, area_no;
     s8 x52, x53;
     s8 x54[0x5A - 0x54];
-    s8 x5A;       // gates func_8001DE84's Sce_flag_test check
+    s8 x5A;       // gates Sce_skip_check's Sce_flag_test check
 
     s8 x5B;
     s8 x5C[0x60 - 0x5C];
-    u16 x60;      // func_8001E3F0 accumulates D_800891B4[n], clamps to 0..0xFF
+    u16 x60;      // Sce_karma_add accumulates Sce_karma_tbl[n], clamps to 0..0xFF
     u8 x62[0x68 - 0x62];
     s16 x68, x6A, x6C;
     u8 x6E[0x70 - 0x6E];

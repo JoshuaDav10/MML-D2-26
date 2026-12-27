@@ -38,27 +38,27 @@ void func_800394AC(void) {
     } Camera_800394AC;
     typedef struct { u8 pad[0x14]; s16 x, y, z; } Player_800394AC;
     extern Player_800394AC Player_work;
-    extern Camera_800394AC D_800A3958;
+    extern Camera_800394AC Camera_work;
     extern u8 D_800A3960;
     extern u8 D_800A3962;
 
     if (D_800A3960 != 0) {
-        D_800A3958.blend = 0x40 - D_800A3962;
-        D_800A3958.oldDistance = D_800A3958.distance;
-        D_800A3958.oldPitch = D_800A3958.pitch;
-        D_800A3958.oldTarget = D_800A3958.target;
-        D_800A3958.newDistance = 0x200;
-        D_800A3958.newPitch = 0x30;
-        D_800A3958.newTarget = D_800A3958.target;
-        D_800A3958.height = 0x96;
-        D_800A3958.newTarget.y = Player_work.y - 0x96;
-        D_800A3958.mode = 0;
-        D_800A3958.modeStep = -8;
-        D_800A3958.oldAngle = D_800A3958.newAngle = D_800A3958.angle;
+        Camera_work.blend = 0x40 - D_800A3962;
+        Camera_work.oldDistance = Camera_work.distance;
+        Camera_work.oldPitch = Camera_work.pitch;
+        Camera_work.oldTarget = Camera_work.target;
+        Camera_work.newDistance = 0x200;
+        Camera_work.newPitch = 0x30;
+        Camera_work.newTarget = Camera_work.target;
+        Camera_work.height = 0x96;
+        Camera_work.newTarget.y = Player_work.y - 0x96;
+        Camera_work.mode = 0;
+        Camera_work.modeStep = -8;
+        Camera_work.oldAngle = Camera_work.newAngle = Camera_work.angle;
     } else {
-        D_800A3958.pitch = 0x30;
-        D_800A3958.distance = 0x200;
-        D_800A3958.blend = 0;
+        Camera_work.pitch = 0x30;
+        Camera_work.distance = 0x200;
+        Camera_work.blend = 0;
     }
 }
 

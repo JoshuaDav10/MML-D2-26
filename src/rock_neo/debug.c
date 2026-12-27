@@ -180,7 +180,7 @@ s32 func_80062CF0(void *arg) {
     extern u32 D_80098700;
     extern s8 D_800987D4;
     void func_8001FE38(s32, void *, ...);
-    void func_8001F5E4();
+    void Pl_equip_file_load();
     void func_8001D7E4();
     Work_80062CF0 *work = arg;
     Line_80062CF0 *line = &work->lines[0];
@@ -250,7 +250,7 @@ s32 func_80062CF0(void *arg) {
             if (player->weapon != 0) {
                 player->armed = 1;
             }
-            func_8001F5E4();
+            Pl_equip_file_load();
             func_8001D7E4();
         }
         break;
@@ -296,7 +296,7 @@ s32 func_80063058(void *arg) {
     extern Player_80063058 Player_work;
     extern s8 D_800987D4;
     void func_8001FE38(s32, void *, ...);
-    void func_8001F5E4();
+    void Pl_equip_file_load();
     void func_8001D7E4();
     Work_80063058 *work = arg;
     Line_80063058 *line = &work->lines[1];
@@ -352,7 +352,7 @@ s32 func_80063058(void *arg) {
     case 3:
         if (line->chosen != player->item) {
             player->item = player->itemShown = line->chosen;
-            func_8001F5E4();
+            Pl_equip_file_load();
             func_8001D7E4();
         }
         break;
@@ -386,7 +386,7 @@ s32 func_80063334(void *arg) {
     extern u8 Player_work[];
     extern s8 D_800987D4;
     void func_8001FE38(s32, void *, ...);
-    void func_8001F5E4(void);
+    void Pl_equip_file_load(void);
     void func_8001D7E4(void);
     Menu_80063334 *menu = arg;
     Line_80063334 *line = (Line_80063334 *)((u8 *)arg + 0x20);
@@ -444,7 +444,7 @@ s32 func_80063334(void *arg) {
     case 3:
         if (line->chosen != *(s8 *)&Player_work[0x16A]) {
             Player_work[0x16A] = line->chosen;
-            func_8001F5E4();
+            Pl_equip_file_load();
             func_8001D7E4();
         }
         return 0;
@@ -571,7 +571,7 @@ s32 func_800638D8(void *arg) {
     extern u8 Player_work[];
     extern s8 D_800987D4;
     void func_8001FE38(s32, void *, ...);
-    void func_8001F5E4(void);
+    void Pl_equip_file_load(void);
     void func_8001D7E4(void);
     Menu_800638D8 *menu = arg;
     Line_800638D8 *line = (Line_800638D8 *)((u8 *)arg + 0x30);
@@ -629,7 +629,7 @@ s32 func_800638D8(void *arg) {
     case 3:
         if (line->chosen != *(s8 *)&Player_work[0x16B]) {
             Player_work[0x16B] = line->chosen;
-            func_8001F5E4();
+            Pl_equip_file_load();
             func_8001D7E4();
         }
         return 0;

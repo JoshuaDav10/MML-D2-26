@@ -22,7 +22,7 @@ extern M2C_UNK Player_work;
 
 /* Snaps the game camera to its normal view behind the player, with no move in progress: the current,
    old and new targets all become the player's position. */
-void func_80039820(void) {
+void Camera_reset(void) {
     D_800A396C = 0x30;
     D_80097D2C = 0x200;
     D_800A3964 = 0x200;

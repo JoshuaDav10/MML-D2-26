@@ -3,13 +3,13 @@
 /* Keep these routines in link order. */
 #include "stage_anim_32538.h"
 
-/* func_80032488 without the matrices: advances the animation one frame and unpacks the
- * pose. Callers build the matrices themselves, e.g. with func_800334C4. */
-void func_80032538(u8 *actor, s16 unused) {
+/* Obj_anim_step without the matrices: advances the animation one frame and unpacks the
+ * pose. Callers build the matrices themselves, e.g. with Obj_model_build_rot. */
+void Obj_anim_step_pose(u8 *actor, s16 unused) {
     Frame_80032538 *frame = *(Frame_80032538 **)(actor + 0x98);
     s8 next;
     s32 count;
-    void func_80033A28();
+    void Obj_pose_unpack();
 
     count = actor[0xA5] - 1;
     actor[0xA5] = count;
@@ -28,7 +28,7 @@ void func_80032538(u8 *actor, s16 unused) {
             *(s32 *)(actor + 0xA4) = *(s32 *)(frame + 1);
         }
     }
-    func_80033A28(actor);
+    Obj_pose_unpack(actor);
 }
 
 /* Builds the matrices and positions of the player's fifteen parts from the poses in the
@@ -36,14 +36,14 @@ void func_80032538(u8 *actor, s16 unused) {
  * take the body (parts 0 and 1) from the second track, with parts 2-4 (1), parts 5-7 (2)
  * or both groups (3). Any other value uses the main track. Parts 8-14 and the root offset
  * always come from the main track. */
-void func_800325D4(u8 *obj) {
+void Pl_model_build(u8 *obj) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800325D4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800325D4;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800325D4;
     void func_800333A0();
-    void func_800333B4();
-    void func_8003340C();
-    void func_800331A0();
+    void Mtx_stack_push();
+    void Mtx_stack_pop();
+    void Pl_part_build();
     void RotMatrix();
     void ApplyMatrix();
     extern SVec_800325D4 *D_800DD600;
@@ -66,18 +66,18 @@ void func_800325D4(u8 *obj) {
     *(Matrix_800325D4 *)(obj + 0x1A8) = *(Matrix_800325D4 *)0x1F8000C0;
     pose = (SVec_800325D4 *)0x1F800120;
     offsets = D_800DD600;
-    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
-    func_800331A0(obj, 0, &pose[1], &pose[0]);
-    func_800331A0(obj, 8, &pose[9], &offsets[8]);
-    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
-    func_800331A0(obj, 9, &pose[10], &offsets[9]);
-    func_800331A0(obj, 10, &pose[11], &offsets[10]);
-    func_800331A0(obj, 11, &pose[12], &offsets[11]);
-    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
-    func_800331A0(obj, 12, &pose[13], &offsets[12]);
-    func_800331A0(obj, 13, &pose[14], &offsets[13]);
-    func_800331A0(obj, 14, &pose[15], &offsets[14]);
-    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+    Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
+    Pl_part_build(obj, 0, &pose[1], &pose[0]);
+    Pl_part_build(obj, 8, &pose[9], &offsets[8]);
+    Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
+    Pl_part_build(obj, 9, &pose[10], &offsets[9]);
+    Pl_part_build(obj, 10, &pose[11], &offsets[10]);
+    Pl_part_build(obj, 11, &pose[12], &offsets[11]);
+    Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
+    Pl_part_build(obj, 12, &pose[13], &offsets[12]);
+    Pl_part_build(obj, 13, &pose[14], &offsets[13]);
+    Pl_part_build(obj, 14, &pose[15], &offsets[14]);
+    Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
 
     switch (*(u16 *)(obj + 0x106)) {
     case 0:
@@ -102,11 +102,11 @@ void func_800325D4(u8 *obj) {
         right = (SVec_800325D4 *)0x1F8001A0;
         break;
     }
-    func_800331A0(obj, 0, &body[1], &pose[0]);
-    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
+    Pl_part_build(obj, 0, &body[1], &pose[0]);
+    Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
     rot = body[2];
     rot.vy += *(s16 *)(obj + 0xB4) * 5;
-    func_800331A0(obj, 1, &rot, &offsets[1]);
+    Pl_part_build(obj, 1, &rot, &offsets[1]);
     rot.vx = 0;
     rot.vy = -0x96;
     rot.vz = 0;
@@ -114,23 +114,23 @@ void func_800325D4(u8 *obj) {
     *(s16 *)(obj + 0x420) = ((Matrix_800325D4 *)0x1F8000C0)->t[0] + moved.vx;
     *(s16 *)(obj + 0x422) = ((Matrix_800325D4 *)0x1F8000C0)->t[1] + moved.vy;
     *(s16 *)(obj + 0x424) = ((Matrix_800325D4 *)0x1F8000C0)->t[2] + moved.vz;
-    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
-    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
-    func_800331A0(obj, 2, &left[3], &offsets[2]);
-    func_800331A0(obj, 3, &left[4], &offsets[3]);
-    func_800331A0(obj, 4, &left[5], &offsets[4]);
-    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
-    func_800333B4((Matrix_800325D4 *)0x1F8000C0);
-    func_800331A0(obj, 5, &right[6], &offsets[5]);
-    func_800331A0(obj, 6, &right[7], &offsets[6]);
-    func_800331A0(obj, 7, &right[8], &offsets[7]);
-    func_8003340C((Matrix_800325D4 *)0x1F8000C0);
+    Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
+    Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
+    Pl_part_build(obj, 2, &left[3], &offsets[2]);
+    Pl_part_build(obj, 3, &left[4], &offsets[3]);
+    Pl_part_build(obj, 4, &left[5], &offsets[4]);
+    Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
+    Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
+    Pl_part_build(obj, 5, &right[6], &offsets[5]);
+    Pl_part_build(obj, 6, &right[7], &offsets[6]);
+    Pl_part_build(obj, 7, &right[8], &offsets[7]);
+    Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
 }
 
 /* Unpacks the current frames of the player's two animation tracks from 12-bit packed
  * triples into the two poses in the scratchpad. Joints that store only some angles get
  * zero for the rest. The first triple is the root's offset, not a rotation. */
-void func_800329D4(u8 *obj) {
+void Pl_pose_unpack(u8 *obj) {
     void func_80017684();
     s8 main_index;
     s8 second_index;
@@ -342,7 +342,7 @@ void func_800329D4(u8 *obj) {
 /* Builds one player part: moves the parent matrix in the scratchpad by `offset`, turns it
  * by `rot`, and stores the part's matrix and a position (7/8 the object's, 1/8 the
  * joint's). */
-void func_800331A0(u8 *obj, s32 index, void *rot, s16 *offset) {
+void Pl_part_build(u8 *obj, s32 index, void *rot, s16 *offset) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_800331A0;
     typedef struct { s16 vx, vy, vz, pad; } SVec_800331A0;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800331A0;

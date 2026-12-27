@@ -30,7 +30,7 @@ void func_80037CD8(u16 cell) {
     extern u16 D_80097D24;
     extern Life_80037CD8 D_8015C006[];
     s32 n;
-    void func_80037818();
+    void Map_break_burst();
     u32 cx;
     u32 cz;
     u32 x;
@@ -56,7 +56,7 @@ void func_80037CD8(u16 cell) {
                 }
             }
         }
-        func_80037818(id);
+        Map_break_burst(id);
     } else {
         D_80097D24--;
         for (; i < 4; i++) {
@@ -256,7 +256,7 @@ void func_80038648(void) {
     } Camera_80038648;
     typedef struct { u8 pad[0x14]; s16 x, y, z; } Player_80038648;
     extern Player_80038648 Player_work;
-    extern Camera_80038648 D_800A3958;
+    extern Camera_80038648 Camera_work;
     extern s32 D_8009A598[];
     extern u8 D_80097D58[];
     extern s32 D_800A39F0;
@@ -294,36 +294,36 @@ void func_80038648(void) {
     s32 *slot;
     s32 i;
     s32 x, y, z;
-    Camera_80038648 *camera = &D_800A3958;
+    Camera_80038648 *camera = &Camera_work;
 
     func_800177CC(camera, (u8 *)camera + 0xE0);
     camera->active = 1;
     x = Player_work.x;
     y = Player_work.y;
     z = Player_work.z;
-    D_800A3958.distance = D_800A3958.oldDistance = D_800A3958.newDistance = 0x200;
-    D_800A3958.pitch = D_800A3958.oldPitch = D_800A3958.newPitch = 0x30;
-    D_800A3958.height = 0x96;
-    D_800A3958.lock = 0;
-    D_800A3958.unk2 = 0;
-    D_800A3958.unk3 = 0;
-    *(s32 *)&D_800A3958.unk4 = 0;
-    *(s32 *)&D_800A3958.mode = 0;
-    D_800A3958.unk18 = 0;
-    D_800A3958.unk20 = 0;
-    D_800A3958.unk1C = 0;
-    D_800A3958.newAngle = 0;
-    D_800A3958.oldAngle = 0;
-    D_800A3958.angle = 0;
+    Camera_work.distance = Camera_work.oldDistance = Camera_work.newDistance = 0x200;
+    Camera_work.pitch = Camera_work.oldPitch = Camera_work.newPitch = 0x30;
+    Camera_work.height = 0x96;
+    Camera_work.lock = 0;
+    Camera_work.unk2 = 0;
+    Camera_work.unk3 = 0;
+    *(s32 *)&Camera_work.unk4 = 0;
+    *(s32 *)&Camera_work.mode = 0;
+    Camera_work.unk18 = 0;
+    Camera_work.unk20 = 0;
+    Camera_work.unk1C = 0;
+    Camera_work.newAngle = 0;
+    Camera_work.oldAngle = 0;
+    Camera_work.angle = 0;
     *(s32 *)((u8 *)camera + 0xE0) = 0;
-    D_800A39F0 = D_800A3958.target.x = D_800A3958.oldTarget.x = D_800A3958.newTarget.x = x;
-    D_800A39F4 = D_800A3958.target.y = D_800A3958.oldTarget.y = D_800A3958.newTarget.y = y;
-    D_800A39F8 = D_800A3958.target.z = D_800A3958.oldTarget.z = D_800A3958.newTarget.z = z;
-    D_800A3958.unk5 = 0;
-    D_800A3958.zoomStep = 0;
-    D_800A3958.drop = 0;
-    D_800A3958.unk4 = 1;
-    D_800A3958.blend = -1;
+    D_800A39F0 = Camera_work.target.x = Camera_work.oldTarget.x = Camera_work.newTarget.x = x;
+    D_800A39F4 = Camera_work.target.y = Camera_work.oldTarget.y = Camera_work.newTarget.y = y;
+    D_800A39F8 = Camera_work.target.z = Camera_work.oldTarget.z = Camera_work.newTarget.z = z;
+    Camera_work.unk5 = 0;
+    Camera_work.zoomStep = 0;
+    Camera_work.drop = 0;
+    Camera_work.unk4 = 1;
+    Camera_work.blend = -1;
     D_80098668 = 0;
     D_8009866C = 0;
     D_80098670 = 0;
@@ -394,7 +394,7 @@ void func_80038894(void) {
         Player_80038894 *actor;
     } Camera_80038894;
     typedef struct { u8 paused; u8 pad[0x1F]; } Scene_80038894;
-    extern Camera_80038894 D_800A3958;
+    extern Camera_80038894 Camera_work;
     extern u8 D_800A395C;
     extern u8 D_800A395D;
     extern u8 D_800A395E;
@@ -411,13 +411,13 @@ void func_80038894(void) {
     extern s32 D_80097D60;
     extern SVec_80038894 D_80098660;
     void func_80039A60();
-    void func_8001E550();
+    void Sce_camera_apply();
     void func_800392CC();
     void func_80039A38();
-    s32 func_8003A218();
-    s32 func_8003A154();
+    s32 Camera_angle_gap();
+    s32 Camera_angle_follow();
     s32 func_80049C54();
-    Camera_80038894 *camera = &D_800A3958;
+    Camera_80038894 *camera = &Camera_work;
     Vec_80038894 point;
     Vec_80038894 unused; /* never used: only the stack frame shows it */
     s32 current;
@@ -433,7 +433,7 @@ void func_80038894(void) {
 
     func_80039A60();
     if (D_800A395C != 1) {
-        func_8001E550();
+        Sce_camera_apply();
         D_80098668 = 0;
         return;
     }
@@ -505,7 +505,7 @@ void func_80038894(void) {
                             D_80097D28 = D_80098694 * 7 / 8;
                         }
                     } else {
-                        s32 behind = func_8003A218(Player_work.angle + 0x800, camera->pitch);
+                        s32 behind = Camera_angle_gap(Player_work.angle + 0x800, camera->pitch);
 
                         if (behind >= 0x200) {
                             D_80097D28 = 0x80;
@@ -516,7 +516,7 @@ void func_80038894(void) {
                             }
                         }
                     }
-                    camera->pitch = func_8003A154(Player_work.angle + 0x800, D_80097D28, 0x200);
+                    camera->pitch = Camera_angle_follow(Player_work.angle + 0x800, D_80097D28, 0x200);
                 }
                 if (Player_work.inside == 1) {
                     D_80098660.x = camera->eye.x;
@@ -684,7 +684,7 @@ void func_80038894(void) {
 void func_800392CC(void) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; } Player_800392CC;
     extern Player_800392CC Player_work;
-    extern u8 D_800A3958[];
+    extern u8 Camera_work[];
     extern s32 D_800A3964;
     extern s32 D_800A3968;
     extern s32 D_800A39A0;
@@ -697,7 +697,7 @@ void func_800392CC(void) {
     extern s32 D_80097D50;
     extern s32 D_80097D54;
     void func_80037FB4();
-    u8 *camera = D_800A3958;
+    u8 *camera = Camera_work;
     s32 count;
 
     D_800A39A0 = Player_work.x;

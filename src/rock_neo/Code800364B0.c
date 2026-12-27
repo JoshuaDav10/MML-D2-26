@@ -5,19 +5,19 @@
 /* Enemy sight check, called each frame: flies an unseen homing probe from the enemy's eye to the
    player, stopped by the map. Returns 1 when it arrives, and keeps returning 1 while the player stays
    in front of `heading` (with a short grace time). */
-s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
+s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
     typedef struct { s16 vx, vy, vz; } Pos_800364B0;
     typedef struct { s16 vx, vy, vz, pad; } SVec_800364B0;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800364B0;
     typedef struct { Pos_800364B0 pos; u8 kind; u8 state; Pos_800364B0 vel; u8 timer; s8 height; } Probe_800364B0;
     typedef struct { u8 pad0[0x14]; SVec_800364B0 pos; u8 pad1c[0x64]; u32 dist; } Actor_800364B0;
     typedef struct { u8 life, hold, range, pad; } Kind_800364B0;
-    extern Kind_800364B0 D_800899AC[];
+    extern Kind_800364B0 Sight_probe_table[];
     extern s32 D_80097D0C;
     extern Actor_800364B0 Player_work;
-    u32 func_80030628();
+    u32 Obj_bearing_flags_heading();
     void VectorNormalS();
-    void *func_80033F04();
+    void *Vec_turn_toward();
     s32 func_80049C54();
     void func_8005D4C0();
     s32 func_8005EBD4();
@@ -29,7 +29,7 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
 #define probe ((Probe_800364B0 *)probeMem)
 #define actor ((Actor_800364B0 *)actorMem)
 
-    if (actor->dist >= D_800899AC[probe->kind].range << 20) {
+    if (actor->dist >= Sight_probe_table[probe->kind].range << 20) {
     reset:
         probe->state = 0;
         return 0;
@@ -38,7 +38,7 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
     case 0:
     default:
         dir.vx = dir.vy = dir.vz = 0;
-        if (func_80030628(actor, &Player_work, &dir, &delta, heading) & 0x10) {
+        if (Obj_bearing_flags_heading(actor, &Player_work, &dir, &delta, heading) & 0x10) {
             return 0;
         }
         probe->state = 1;
@@ -48,7 +48,7 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
         probe->vel.vx = Player_work.pos.vx - probe->pos.vx;
         probe->vel.vy = Player_work.pos.vy - probe->pos.vy;
         probe->vel.vz = Player_work.pos.vz - probe->pos.vz;
-        probe->timer = D_800899AC[probe->kind].life;
+        probe->timer = Sight_probe_table[probe->kind].life;
         break;
     case 1:
         there = Player_work.pos;
@@ -65,7 +65,7 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
             goto reset;
         }
         VectorNormalS(&delta, &prev);
-        func_80033F04(&dir, &prev, &probe->vel, 0x165, 0xFF069DA);
+        Vec_turn_toward(&dir, &prev, &probe->vel, 0x165, 0xFF069DA);
         probe->vel.vx = dir.vx;
         probe->vel.vy = dir.vy;
         probe->vel.vz = dir.vz;
@@ -96,7 +96,7 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
                 Sound_call(0x9C, 0, 0);
             }
             probe->state = 2;
-            probe->timer = D_800899AC[probe->kind].hold;
+            probe->timer = Sight_probe_table[probe->kind].hold;
             return func_8005EBD4() <= 0;
         }
         break;
@@ -108,13 +108,13 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
         }
         func_8005D4C0();
         dir.vx = dir.vy = dir.vz = 9;
-        if (func_80030628(actor, &Player_work, &dir, &delta, heading) & 0x10) {
+        if (Obj_bearing_flags_heading(actor, &Player_work, &dir, &delta, heading) & 0x10) {
             if (--probe->timer == 0) {
             goto reset;
         }
             return 1;
         }
-        probe->timer = D_800899AC[probe->kind].hold;
+        probe->timer = Sight_probe_table[probe->kind].hold;
         return 1;
     }
     return 0;
@@ -127,7 +127,7 @@ extern u16 D_800BC81C;
 
 /* World scale 1: coordinates are drawn unshifted, with draw limits of 0xE00 and the area's own fog
    distance. */
-void func_8003697C(void) {
+void Draw_scale_1(void) {
     *(s8 *)0x1F800074 = 0;
     *(s16 *)0x1F800006 = 0xE00;
     *(s16 *)0x1F800076 = 0xE00;
@@ -136,7 +136,7 @@ void func_8003697C(void) {
 
 /* World scale 2: the renderer doubles coordinates (0x1F800074 is the shift), with draw limits of
    0x680 and the fog distance doubled, unless that would reach 0x3333. */
-void func_800369C0(void) {
+void Draw_scale_2(void) {
     s32 near;
 
     *(u8 *)0x1F800074 = 1;
@@ -150,7 +150,7 @@ void func_800369C0(void) {
 }
 
 /* World scale 4: as scale 2, with draw limits of 0x300 and the fog distance times 4. */
-void func_80036A1C(void) {
+void Draw_scale_4(void) {
     s32 near;
 
     *(u8 *)0x1F800074 = 2;

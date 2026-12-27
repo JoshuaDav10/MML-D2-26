@@ -58,8 +58,8 @@ typedef struct {
 
 struct ACTOR_WORK;
 s32 func_80048E6C(u8 *);
-void func_800322A8(void *, s32, s32);
-void func_80032488(UpdateActor *);
+void Obj_anim_set(void *, s32, s32);
+void Obj_anim_step(UpdateActor *);
 void func_8002C8CC(UpdateActor *, s32, s32, s32);
 void func_80051B68(UpdateActor *, s32, s32, s32);
 
@@ -80,9 +80,9 @@ static inline void finishActorUpdate(UpdateActor *actor, UpdateState *state, Act
         actor->fixed.y = (u32)y << 16;
     }
     if (actor->prevAction != actor->action) {
-        func_800322A8(actor, actor->action, 0);
+        Obj_anim_set(actor, actor->action, 0);
     } else {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     }
     if (actor->flags & 2) {
         func_8002C8CC(actor, params->a, params->b, params->c);

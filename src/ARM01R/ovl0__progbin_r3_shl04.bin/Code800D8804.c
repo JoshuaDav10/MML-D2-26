@@ -23,9 +23,9 @@ void func_800D8840(u8 *work) {
 }
 
 void Sound_call();
-void func_80031930();
-u8 *func_80036294();
-s32 func_80037694();
+void Pl_shot_free();
+u8 *Obj_work_get();
+s32 Shot_hit_check();
 void func_800D89F8();
 void func_800D8ADC();
 void func_800D8AE4();
@@ -34,7 +34,7 @@ extern u8 D_80089AB6;
 /*
  * Places the object ahead of the linked actor (one point extrapolated from a
  * second, per axis), then either steps the actor's counter at 0x51A and
- * launches again, or plays sound 0x124 and calls func_80031930.
+ * launches again, or plays sound 0x124 and calls Pl_shot_free.
  */
 void func_800D8894(u8 *obj) {
     u8 pad0[32];
@@ -42,11 +42,11 @@ void func_800D8894(u8 *obj) {
     u8 *owner;
     s16 timer;
 
-    owner = func_80036294(*(s8 *)(obj + 0xC));
+    owner = Obj_work_get(*(s8 *)(obj + 0xC));
     *(s16 *)(obj + 0x14) = *(s16 *)(owner + 0x3C8) + (*(s16 *)(owner + 0x3C8) - *(s16 *)(owner + 0x3C0)) * 4;
     *(s16 *)(obj + 0x16) = *(s16 *)(owner + 0x3CA) + (*(s16 *)(owner + 0x3CA) - *(s16 *)(owner + 0x3C2)) * 4;
     *(s16 *)(obj + 0x18) = *(s16 *)(owner + 0x3CC) + (*(s16 *)(owner + 0x3CC) - *(s16 *)(owner + 0x3C4)) * 4;
-    if (func_80037694(obj, 0x80) != 0) {
+    if (Shot_hit_check(obj, 0x80) != 0) {
         func_800D8ADC(obj, 1);
         Sound_call(0x125, 0, 0);
     }
@@ -62,7 +62,7 @@ void func_800D8894(u8 *obj) {
         }
         Sound_call(0x124, 0, 0);
     }
-    func_80031930(obj);
+    Pl_shot_free(obj);
     return;
 launch:
     rot[0] = 0;
@@ -75,20 +75,20 @@ launch:
 
 extern u8 Player_work[];
 s32 func_800375D4(void *, s32);
-void func_8003430C();
-u8 *func_80036294(s32);
+void Hit_capsule_add();
+u8 *Obj_work_get(s32);
 
 /* Draws an effect from the points at 0x3C8 of the object named by the byte at 0xC, towards a point extrapolated past them, then clears 0xC4 and 0xC8. */
 void func_800D89F8(u8 *shot)
 {
     s32 color = func_800375D4(Player_work, 4);
-    u8 *target = func_80036294(*(s8 *)(shot + 0xC));
+    u8 *target = Obj_work_get(*(s8 *)(shot + 0xC));
     s16 end[4];
 
     end[0] = *(s16 *)(target + 0x3C8) + (*(s16 *)(target + 0x3C8) - *(s16 *)(target + 0x3C0)) * 4;
     end[1] = *(s16 *)(target + 0x3CA) + (*(s16 *)(target + 0x3CA) - *(s16 *)(target + 0x3C2)) * 4;
     end[2] = *(s16 *)(target + 0x3CC) + (*(s16 *)(target + 0x3CC) - *(s16 *)(target + 0x3C4)) * 4;
-    func_8003430C(target + 0x3C8, 0x14, end, 8, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+    Hit_capsule_add(target + 0x3C8, 0x14, end, 8, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
 }

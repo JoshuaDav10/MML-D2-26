@@ -47,7 +47,7 @@ extern s32 D_80106C18[];
 extern StageTexRect D_80164004[];
 void func_80022FD4(s32);
 void func_8002EA50(void *, s32);
-void func_800371A0(void *, void *);
+void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 
 void func_801000B0(void) {
@@ -68,7 +68,7 @@ void func_801000B0(void) {
     STAGE_TEX_SLOT->buffer = 0x8015C000;
     STAGE_TEX_SLOT->table = D_80106968[i];
     func_8002EA50(tex, *(s8 *)&D_800C356D);
-    func_800371A0(&D_80106A18[D_80106C18[*room]], &D_80106978[*room]);
+    Area_look_load(&D_80106A18[D_80106C18[*room]], &D_80106978[*room]);
     func_8005DC10(0);
 }
 
@@ -86,7 +86,7 @@ void func_80100204(void) {
 typedef struct { u16 flag; u8 id, pad; } Event100238;
 extern Event100238 D_80106C28[];
 extern s32 Sce_flag_test(s32);
-extern void func_8001DDE4(s32);
+extern void Sce_event_start(s32);
 extern void func_80100204(void);
 
 /* Runs the handler of the first listed event whose flag is set. */
@@ -98,7 +98,7 @@ void func_80100238(void) {
     }
     for (entry = D_80106C28; entry->flag != 0xFFFF; entry++) {
         if (Sce_flag_test(entry->flag) != 0) {
-            func_8001DDE4(entry->id);
+            Sce_event_start(entry->id);
             break;
         }
     }
@@ -1006,10 +1006,10 @@ void func_801019DC(u8 *work) {
     D_8010A5F4 = 2;
 }
 
-void func_8001E6C0(s32, s32, s32);
-void func_8001EAE8(u8 *);
-void *func_80031618();
-void *func_800316BC(void);
+void Sce_camera_start(s32, s32, s32);
+void Sce_actor_spawn(u8 *);
+void *Effect_alloc();
+void *Eve_work_alloc(void);
 extern u8 *D_800BC7F0;
 extern u8 D_80106C30[];
 extern u8 D_80107328[];
@@ -1022,14 +1022,14 @@ void func_80101B2C(u8 *actor) {
     s32 i;
     s32 unused[2];
 
-    func_8001E6C0(0, 0, 0);
+    Sce_camera_start(0, 0, 0);
     D_800BC7F0 = D_80106C30;
-    func_8001EAE8(D_80107328);
-    func_8001EAE8(D_80107328 + 0x14);
-    func_8001EAE8(D_80107328 + 0x28);
-    func_8001EAE8(D_80107328 + 0x3C);
-    func_8001EAE8(D_80107328 + 0x50);
-    effect = func_80031618();
+    Sce_actor_spawn(D_80107328);
+    Sce_actor_spawn(D_80107328 + 0x14);
+    Sce_actor_spawn(D_80107328 + 0x28);
+    Sce_actor_spawn(D_80107328 + 0x3C);
+    Sce_actor_spawn(D_80107328 + 0x50);
+    effect = Effect_alloc();
     if (effect != 0) {
         D_8010A5D4 = effect;
         effect[0] = 1;
@@ -1039,7 +1039,7 @@ void func_80101B2C(u8 *actor) {
         *(s16 *)(effect + 0x1C) = 0x50;
         *(s16 *)(effect + 0x1E) = 0x40;
     }
-    spark = func_800316BC();
+    spark = Eve_work_alloc();
     if (spark != 0) {
         spark[0] = 1;
         spark[2] = 6;
@@ -1047,7 +1047,7 @@ void func_80101B2C(u8 *actor) {
         spark[6] |= 0x20;
     }
     for (i = 0; i < 4; i++) {
-        spark = func_800316BC();
+        spark = Eve_work_alloc();
         if (spark != 0) {
             spark[0] = 1;
             spark[2] = 4;
@@ -1109,10 +1109,10 @@ void func_80101CC0(void *arg) {
     void func_80017C30();
     void func_8001D494();
     void func_8001D58C(s32);
-    s32 func_8001D878(void);
-    s32 func_8001DE84(void);
-    void func_8001EC0C();
-    void func_8001F070();
+    s32 Cd_reading_check(void);
+    s32 Sce_skip_check(void);
+    void Sce_camera_move();
+    void Sce_cue_update();
     s32 func_80042238();
     void func_80042314();
     void func_80101C80();
@@ -1130,7 +1130,7 @@ void func_80101CC0(void *arg) {
         scene->step++;
         break;
     case 2:
-        if (func_8001D878()) {
+        if (Cd_reading_check()) {
             scene->timer = 0x14;
             scene->step++;
         }
@@ -1145,13 +1145,13 @@ void func_80101CC0(void *arg) {
         func_80101B2C((u8 *)scene);
         scene->step++;
     case 5:
-        if (D_80098A72 == 0 && (*scene->script == 0xFF || func_8001DE84())) {
+        if (D_80098A72 == 0 && (*scene->script == 0xFF || Sce_skip_check())) {
             func_80017C30(10);
             scene->step++;
         }
     case 6:
         func_80101C80(scene);
-        func_8001EC0C();
+        Sce_camera_move();
         if (*(u8 *)&D_8010A5E4 != 0) {
             func_8010032C(*(u8 *)&D_8010A5E8, *(u8 *)&D_8010A5EC, *(u8 *)&D_8010A5F0, *(u8 *)&D_8010A5F4);
         }
@@ -1166,7 +1166,7 @@ void func_80101CC0(void *arg) {
             D_800BC7D0 = D_801074BC[*(u16 *)0x1F800002 & 1] << 16;
             break;
         }
-        func_8001F070();
+        Sce_cue_update();
         if (scene->step == 6 && D_80098A72 == 0) {
             D_800C356C = 2;
             D_800C356E = 3;
@@ -1191,19 +1191,19 @@ void func_80101CC0(void *arg) {
 
 /* Sets up the model and colours, then advances the state. */
 void func_80101FD8(u8 *work) {
-    func_8002F9C4((s32)work, 0);
+    Obj_model_set((s32)work, 0);
     *(s32 *)(work + 0x158) = 0x02000200;
     *(s32 *)(work + 0x15C) = 0x21080200;
     *(s32 *)(work + 0x78) = 0;
-    func_800322A8(work, 0, 0);
+    Obj_anim_set(work, 0, 0);
     work[8]++;
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102040(void *arg0) {
-    func_80030150(arg0 + 0x1C, arg0 + 0x14);
-    func_80032538(arg0);
-    func_800334C4(arg0);
+    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
+    Obj_anim_step_pose(arg0);
+    Obj_model_build_rot(arg0);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1277,7 +1277,7 @@ void func_801021D8(u8 *actor) {
     *(s16 *)(actor + 0x54) = x;
     *(s16 *)(actor + 0x56) = y;
     *(s16 *)(actor + 0x58) = z;
-    func_80030150(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1300,7 +1300,7 @@ extern s32 (*D_801074CC[])();
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102278(void *arg0) {
     D_801074CC[M2C_FIELD(arg0, u8 *, 0xA)]();
-    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1329,13 +1329,13 @@ void func_801022F0(void *arg0) {
 void func_80102330(void) {
 }
 
-M2C_UNK func_8002FEA4(void *, M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 extern s32 (*D_801074D8[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102338(void *arg0) {
     D_801074D8[M2C_FIELD(arg0, u8 *, 0xA)]();
-    func_8002FEA4(arg0, 0x100, 0, 0);
+    Obj_move_by_heading(arg0, 0x100, 0, 0);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1391,7 +1391,7 @@ void func_80102458(u8 *actor) {
     *(s16 *)(actor + 0x54) = x;
     *(s16 *)(actor + 0x56) = y;
     *(s16 *)(actor + 0x58) = z;
-    func_80030150(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
     if ((*(u16 *)0x1F800002 & 3) == 3) {
         func_80105724(actor, 0x190, -0x64, 0, 1);
         func_80105724(actor, -0x190, -0x64, 0xC8, 1);
@@ -1454,7 +1454,7 @@ void func_801026E0(void) {
 }
 
 extern void (*D_801074F4[])(u8 *);
-M2C_UNK func_80030150(u8 *, u8 *);
+M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 
 /* Runs the current step, spawns sparks now and then and builds the matrix. */
 void func_801026E8(u8 *actor) {
@@ -1473,7 +1473,7 @@ void func_801026E8(u8 *actor) {
     *(s16 *)(actor + 0x54) = x;
     *(s16 *)(actor + 0x56) = y;
     *(s16 *)(actor + 0x58) = z;
-    func_80030150(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
 }
 
 s32 rsin(s32);
@@ -1490,7 +1490,7 @@ void func_801027A8(void *arg0) {
         M2C_FIELD(arg0, u8 *, 0xC) = temp_v0;
         M2C_FIELD(arg0, s32 *, 0x20) = (s32) (rsin((s32) (temp_v0 << 0x18) >> 0x12) * 0x320);
     }
-    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
 }
 
 extern s32 (*D_80107504[])();
@@ -1498,8 +1498,8 @@ extern s32 (*D_80107504[])();
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102830(u8 *work) {
     D_80107504[M2C_FIELD(work, u8 *, 9)]();
-    func_80032538(work);
-    func_800334C4(work);
+    Obj_anim_step_pose(work);
+    Obj_model_build_rot(work);
 }
 
 void func_80101FD8(u8 *work);
@@ -1529,12 +1529,12 @@ void func_801028C8(u8 *work) {
 
 /* Reloads the model when the wanted variant changes. */
 void func_80102914(u8 *work) {
-    void func_8002F9C4(s32, s32);
-    void func_800322A8(void *, s32, s32);
+    void Obj_model_set(s32, s32);
+    void Obj_anim_set(void *, s32, s32);
 
     if (*(s8 *)(work + 0xC) != *(s8 *)(work + 0xD)) {
-        func_8002F9C4((s32)work, (s32)(work + 0xC));
-        func_800322A8(work, 0, 0);
+        Obj_model_set((s32)work, (s32)(work + 0xC));
+        Obj_anim_set(work, 0, 0);
     }
     work[0xD] = work[0xC];
 }
@@ -1603,8 +1603,8 @@ typedef struct WORK {
     s16     x366;                /* 0x366 swing limit / target step */
 } WORK;
 
-void func_80031824(void);
-s16  func_80031D5C(s16 target, s16 current, s16 step);
+void Actor_free(void);
+s16  Angle_turn_step(s16 target, s16 current, s16 step);
 
 /* A second object genus in this cluster: actor/NPC handlers that talk to the
  * player. Kept as its own typedef because its 0x14 block is three u16 world
@@ -1664,28 +1664,28 @@ typedef struct OFS {
  * alias a struct store and hoists the load above it. See LESSONS. */
 extern s8 D_800987B0[];
 
-s32  func_8003A13C(void);
+s32  Camera_in_move(void);
 s32  func_80063BC8(void *, s32, s32, s32);
-s16  func_80031BEC(void *, void *, s16, s16);
-s16  func_80031D5C(s16, s16, s16);
-void func_80030058(OFS *, s16, s16, s32, s32);
+s16  Vec_turn_step(void *, void *, s16, s16);
+s16  Angle_turn_step(s16, s16, s16);
+void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
 void func_80102970(void) {
-    func_80031824();
+    Actor_free();
 }
 
-M2C_UNK func_80032538(void *);
-M2C_UNK func_800334C4(void *);
+M2C_UNK Obj_anim_step_pose(void *);
+M2C_UNK Obj_model_build_rot(void *);
 extern s32 (*D_80107520[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102990(void *arg0) {
     D_80107520[M2C_FIELD(arg0, u8 *, 8)]();
-    func_80030150(arg0 + 0x1C, arg0 + 0x14);
-    func_80032538(arg0);
-    func_800334C4(arg0);
+    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
+    Obj_anim_step_pose(arg0);
+    Obj_model_build_rot(arg0);
 }
 
 extern u8 *D_801075F0[];
@@ -1781,14 +1781,14 @@ M2C_UNK func_80102C44(u8 *actor) {
     return func_80102ADC(actor);
 }
 
-void func_8002F9C4(s32, s32);
+void Obj_model_set(s32, s32);
 extern CueEntry D_80107644;
 extern CueEntry D_80107688;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102D54(u8 *work) {
-    func_8002F9C4((s32)work, 0);
-    func_800322A8(work, 0x10, 0);
+    Obj_model_set((s32)work, 0);
+    Obj_anim_set(work, 0x10, 0);
     M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
     M2C_FIELD(work, s32 *, 0x15C) = 0x42100200;
     D_8010A608 = &D_80107644;
@@ -1799,7 +1799,7 @@ void func_80102D54(u8 *work) {
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102DDC(void *arg0) {
-    func_800322A8(arg0, 0x10, 0);
+    Obj_anim_set(arg0, 0x10, 0);
     M2C_FIELD(arg0, s8 *, 0xB) = 0;
     M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
 }
@@ -1811,7 +1811,7 @@ void func_80102E1C(void *arg0) {
         M2C_FIELD(arg0, u8 *, 0xB) = (u8) (M2C_FIELD(arg0, u8 *, 0xB) + 1);
     }
     if (M2C_FIELD(arg0, u8 *, 0xB) == 4) {
-        func_800322A8(arg0, 0x11, 0);
+        Obj_anim_set(arg0, 0x11, 0);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     }
 }
@@ -1840,12 +1840,12 @@ void func_80102F1C(u8 *work) {
     D_801076FC[work[0xa]](work);
 }
 
-void func_800322A8(void *, s32, s32);
+void Obj_anim_set(void *, s32, s32);
 
 /* On the first step, starts animation 18 and advances. */
 void func_80102F58(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 18, 0);
+        Obj_anim_set(actor, 18, 0);
         actor[0xA]++;
     }
 }
@@ -1853,7 +1853,7 @@ void func_80102F58(u8 *actor) {
 /* On the first step, starts animation 19 and advances. */
 void func_80102FA4(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 19, 0);
+        Obj_anim_set(actor, 19, 0);
         actor[0xA]++;
     }
 }
@@ -1861,7 +1861,7 @@ void func_80102FA4(u8 *actor) {
 /* On the first step, starts animation 20 and advances. */
 void func_80102FF0(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 20, 0);
+        Obj_anim_set(actor, 20, 0);
         actor[0xA]++;
     }
 }
@@ -1869,7 +1869,7 @@ void func_80102FF0(u8 *actor) {
 /* On the first step, starts animation 21 and advances. */
 void func_8010303C(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 21, 0);
+        Obj_anim_set(actor, 21, 0);
         actor[0xA]++;
     }
 }
@@ -1877,7 +1877,7 @@ void func_8010303C(u8 *actor) {
 /* On the first step, starts animation 22 and advances. */
 void func_80103088(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 22, 0);
+        Obj_anim_set(actor, 22, 0);
         actor[0xA]++;
     }
 }
@@ -1885,7 +1885,7 @@ void func_80103088(u8 *actor) {
 /* On the first step, starts animation 23 and advances. */
 void func_801030D4(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 23, 0);
+        Obj_anim_set(actor, 23, 0);
         actor[0xA]++;
     }
 }
@@ -1893,7 +1893,7 @@ void func_801030D4(u8 *actor) {
 /* On the first step, starts animation 24 and advances. */
 void func_80103120(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 24, 0);
+        Obj_anim_set(actor, 24, 0);
         actor[0xA]++;
     }
 }
@@ -1901,14 +1901,14 @@ void func_80103120(u8 *actor) {
 /* On the first step, starts animation 25 and advances. */
 void func_8010316C(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 25, 0);
+        Obj_anim_set(actor, 25, 0);
         actor[0xA]++;
     }
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801031B8(void *arg0) {
-    func_800322A8(arg0, 0x1a, 0);
+    Obj_anim_set(arg0, 0x1a, 0);
     M2C_FIELD(arg0, s8 *, 0xc) = 0;
     M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
 }
@@ -1938,16 +1938,16 @@ void func_8010327C(u8 *work) {
     D_80107710[work[0xa]](work);
 }
 
-M2C_UNK func_80030150(u8 *, u8 *);
-M2C_UNK func_80032488(u8 *);
+M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80107720[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801032B8(u8 *work) {
     D_80107720[M2C_FIELD(work, u8 *, 9)]();
     if (M2C_FIELD(work, s8 *, 0xD) == 0) {
-        func_80030150(work + 0x1C, work + 0x14);
-        func_80032488(work);
+        Vec_fixed_to_short(work + 0x1C, work + 0x14);
+        Obj_anim_step(work);
     }
 }
 
@@ -2066,7 +2066,7 @@ extern CueEntry D_801078D0;
 M2C_UNK func_80103704(work)
     u8 *work;
 {
-    ((void (*)(s32, s32, s32))func_8002F9C4)((s32)work, 0, 0);
+    ((void (*)(s32, s32, s32))Obj_model_set)((s32)work, 0, 0);
     *(s32 *)(work + 0x158) = 0x02000200;
     *(s32 *)(work + 0x15C) = 0x42100200;
     *(s8 *)(work + 0x143) = *(s8 *)(work + 0x147) = -1;
@@ -2078,14 +2078,14 @@ M2C_UNK func_80103704(work)
 /* On the first step, starts animation 1 and advances. */
 void func_80103788(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 1, 0);
+        Obj_anim_set(actor, 1, 0);
         actor[0xA]++;
     }
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801037D4(void *arg0) {
-    func_800322A8(arg0, 7, 0);
+    Obj_anim_set(arg0, 7, 0);
     M2C_FIELD(arg0, s8 *, 0xC) = 0x5A;
     M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
 }
@@ -2119,7 +2119,7 @@ void func_8010388C(void) {
 /* On the first step, starts animation 7 and advances. */
 void func_80103894(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 7, 0);
+        Obj_anim_set(actor, 7, 0);
         actor[0xA]++;
     }
 }
@@ -2127,7 +2127,7 @@ void func_80103894(u8 *actor) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801038E0(void *arg0) {
     if (*M2C_FIELD(arg0, u8 **, 0x98) == 0) {
-        func_800322A8(arg0, 2, 0);
+        Obj_anim_set(arg0, 2, 0);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     }
 }
@@ -2135,7 +2135,7 @@ void func_801038E0(void *arg0) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80103934(void *arg0) {
     if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x22) {
-        func_800322A8(arg0, 0x4, 0);
+        Obj_anim_set(arg0, 0x4, 0);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     }
 }
@@ -2152,7 +2152,7 @@ void func_80103990(u8 *work) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801039CC(void *arg0) {
     if (*M2C_FIELD(arg0, u8 **, 0x98) == 0) {
-        func_800322A8(arg0, 3, 0);
+        Obj_anim_set(arg0, 3, 0);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     }
 }
@@ -2160,7 +2160,7 @@ void func_801039CC(void *arg0) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80103A20(void *arg0) {
     if (*M2C_FIELD(arg0, u8 **, 0x98) == 0) {
-        func_800322A8(arg0, 1, 0);
+        Obj_anim_set(arg0, 1, 0);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     }
 }
@@ -2177,7 +2177,7 @@ void func_80103A7C(u8 *work) {
 /* On the first step, starts animation 5 and advances. */
 void func_80103AB8(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 5, 0);
+        Obj_anim_set(actor, 5, 0);
         actor[0xA]++;
     }
 }
@@ -2185,7 +2185,7 @@ void func_80103AB8(u8 *actor) {
 /* On the first step, starts animation 6 and advances. */
 void func_80103B04(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 6, 0);
+        Obj_anim_set(actor, 6, 0);
         actor[0xA]++;
     }
 }
@@ -2193,7 +2193,7 @@ void func_80103B04(u8 *actor) {
 /* On the first step, starts animation 7 and advances. */
 void func_80103B50(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 7, 0);
+        Obj_anim_set(actor, 7, 0);
         actor[0xA]++;
     }
 }
@@ -2201,14 +2201,14 @@ void func_80103B50(u8 *actor) {
 /* On the first step, starts animation 8 and advances. */
 void func_80103B9C(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor[0xA]++;
     }
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80103BE8(void *arg0) {
-    func_800322A8(arg0, 0x9, 0);
+    Obj_anim_set(arg0, 0x9, 0);
     M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
 }
 
@@ -2240,8 +2240,8 @@ void func_80103CDC(u8 *work) {
     D_801079BC[work[0x9]](work);
 }
 
-M2C_UNK func_80030150(u8 *, u8 *);
-M2C_UNK func_80032488(u8 *);
+M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+M2C_UNK Obj_anim_step(u8 *);
 M2C_UNK func_801035F4(u8 *);
 M2C_UNK func_80103704();
 M2C_UNK func_80103D8C(u8 *);
@@ -2253,8 +2253,8 @@ void func_80103D18(u8 *arg0) {
     }
     func_80103CDC(arg0);
     if (M2C_FIELD(arg0, s8 *, 0xC) == 0) {
-        func_80030150(arg0 + 0x1C, arg0 + 0x14);
-        func_80032488(arg0);
+        Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
+        Obj_anim_step(arg0);
     }
     func_801035F4(arg0);
     func_80103D8C(arg0);
@@ -2343,7 +2343,7 @@ M2C_UNK func_80103D8C(u8 *arg0) {
 
 /* Sets up the sprite colours and moves to the next routine. */
 void func_80103F08(u8 *work) {
-    ((void (*)(s32, s32, s32))func_8002F9C4)((s32)work, 0, 0);
+    ((void (*)(s32, s32, s32))Obj_model_set)((s32)work, 0, 0);
     *(s32 *)(work + 0x158) = 0x02000200;
     *(s32 *)(work + 0x15C) = 0x42100200;
     work[8]++;
@@ -2354,7 +2354,7 @@ void func_80103F5C(u8 *arg0) {
     u8 temp_v0;
 
     if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        func_800322A8(arg0, 1, 0);
+        Obj_anim_set(arg0, 1, 0);
         M2C_FIELD(arg0, u8 *, 0xC) = 0U;
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     } else {
@@ -2364,9 +2364,9 @@ void func_80103F5C(u8 *arg0) {
             M2C_FIELD(arg0, s8 *, 9) = 1;
             M2C_FIELD(arg0, u8 *, 0xA) = 0U;
         }
-        func_80032488(arg0);
+        Obj_anim_step(arg0);
     }
-    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -2374,11 +2374,11 @@ void func_80103FEC(u8 *arg0) {
     u8 *var_a0;
 
     if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        func_800322A8(arg0, 2, 0);
+        Obj_anim_set(arg0, 2, 0);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
         goto block_4;
     }
-    func_80032488(arg0);
+    Obj_anim_step(arg0);
     var_a0 = arg0 + 0x1C;
     if (*M2C_FIELD(arg0, u8 **, 0x98) == 0x47) {
         M2C_FIELD(arg0, s8 *, 9) = 0;
@@ -2386,19 +2386,19 @@ void func_80103FEC(u8 *arg0) {
 block_4:
         var_a0 = arg0 + 0x1C;
     }
-    func_80030150(var_a0, arg0 + 0x14);
+    Vec_fixed_to_short(var_a0, arg0 + 0x14);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80104070(u8 *arg0) {
-    func_80030150(arg0 + 0x1C, arg0 + 0x14);
+    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
     if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        func_800322A8(arg0, 3, 0);
+        Obj_anim_set(arg0, 3, 0);
         M2C_FIELD(arg0, s8 *, 0xC) = 0;
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
         return;
     }
-    func_80032488(arg0);
+    Obj_anim_step(arg0);
 }
 
 void func_801040D8(u8 *work) {
@@ -2450,7 +2450,7 @@ void func_80104210(void *arg) {
 }
 
 void func_80104244(void) {
-    func_80031988();
+    Effect_free();
 }
 
 void func_80104264(u8 *work) {
@@ -2464,7 +2464,7 @@ void func_801042A0(u8 *work) {
     u8 *part;
 
     if (++work[0xB] == 8) {
-        part = func_80031618();
+        part = Effect_alloc();
         if (part != NULL) {
             part[0] = 1;
             part[3] = 1;
@@ -2490,7 +2490,7 @@ void func_801042A0(u8 *work) {
     }
 }
 
-void func_80031988(void *work);
+void Effect_free(void *work);
 void func_801042A0(u8 *work);
 
 /* Kind 1 has its own update. Other kinds update until step 2 closes them. */
@@ -2500,7 +2500,7 @@ void func_801043E8(u8 *work) {
     } else if (work[0x8] != 2) {
         func_801042A0(work);
     } else {
-        func_80031988(work);
+        Effect_free(work);
     }
 }
 
@@ -2508,7 +2508,7 @@ void func_801043E8(u8 *work) {
 u8 *func_80104448(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag) {
     s32 pad[1];
     s32 i;
-    u8 *work = func_80031618();
+    u8 *work = Effect_alloc();
 
     if (work != NULL) {
         work[0] = 1;
@@ -2642,7 +2642,7 @@ void func_801048C0(u8 *work) {
     angle = (*(u16 *)(work + 0x2C) + turn) & 0xFFF;
     *(s16 *)(work + 0x2C) = angle;
     if (*(s16 *)(work + 0x2E) < 0) {
-        func_80031988(work);
+        Effect_free(work);
         return;
     }
     offset.x = (rcos(angle) * *(s16 *)(work + 0x2E)) >> 12;
@@ -2702,7 +2702,7 @@ M2C_UNK func_80104A4C(work)
 
 #include "stage_spin_frame.h"
 extern SpinFrame D_80107AC4[];
-void *func_80031618();
+void *Effect_alloc();
 s32 rand(void);
 
 /* The thing that throws the pieces. It sits at a fixed offset from its
@@ -2751,7 +2751,7 @@ M2C_UNK func_80104AB8(void *arg) {
     work[0x23] = D_80107AC4[*(u16 *)(work + 0x26)].v;
     work[0xE]++;
     if ((s8)work[0xE] == 4) {
-        piece = func_80031618();
+        piece = Effect_alloc();
         if (piece != NULL) {
             piece[0] = 1;
             piece[2] = 6;
@@ -2871,7 +2871,7 @@ extern s32 D_80107AE4[];
 void func_80104F1C(s8 *work) {
     work[0xF]++;
     if (work[0xF] == 8) {
-        func_80031988(work);
+        Effect_free(work);
     } else {
         *(s32 *)(work + 0x18) = D_80107AE4[work[0xF]];
         *(u16 *)(work + 0x24) += 0x10;
@@ -2926,7 +2926,7 @@ void func_80104FF8(u8 *work) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    piece = func_80031618();
+    piece = Effect_alloc();
     if (piece != NULL) {
         piece[0] = 1;
         piece[2] = 6;
@@ -2948,7 +2948,7 @@ void func_80104FF8(u8 *work) {
         *(s16 *)(piece + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
         *(s32 *)(piece + 0x18) = 0x2E808080;
     }
-    piece = func_80031618();
+    piece = Effect_alloc();
     if (piece != NULL) {
         piece[0] = 1;
         piece[2] = 6;
@@ -3009,7 +3009,7 @@ extern s32 (*D_80107B04[])();
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80105298(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 8) == 2) {
-        func_80031988(arg0);
+        Effect_free(arg0);
         return;
     }
     D_80107B04[M2C_FIELD(arg0, u8 *, 3)]();
@@ -3018,7 +3018,7 @@ void func_80105298(void *arg0) {
 /* Starts effect type 6 of the given kind, tied to `owner` at an offset.
  * Returns the effect, or NULL when none is free. */
 void *func_801052F4(s32 owner, s16 x, s16 y, s16 z, u8 kind) {
-    u8 *effect = func_80031618();
+    u8 *effect = Effect_alloc();
     if (effect != NULL) {
     effect[0] = 1;
     effect[2] = 6;
@@ -3051,7 +3051,7 @@ void func_80105380(u8 *actor) {
     life = *(u16 *)(actor + 0x26);
     life -= 0x80;
     if ((s16)life == 0) {
-        func_80031988(actor);
+        Effect_free(actor);
     } else {
         level = (s16)life >> 8;
         *(s32 *)(actor + 0x18) = (((level << 8) + level) << 8) + level | 0x2E000000;
@@ -3080,7 +3080,7 @@ void func_80105464(u8 *actor) {
     *(u16 *)(actor + 0x24) += 8;
     *(u16 *)(actor + 0x1E) -= 8;
     if (level == 0) {
-        func_80031988(actor);
+        Effect_free(actor);
     } else {
         *(u16 *)(actor + 0x26) = level;
         shade = level >> 8;
@@ -3102,7 +3102,7 @@ void func_8010554C(u8 *actor) {
         actor[8]++;
     }
     if (actor[8] == 2) {
-        func_80031988(actor);
+        Effect_free(actor);
     } else {
         source = *(u8 **)(actor + 0x28);
         *(s16 *)(actor + 0x1C) = (*(s32 *)(source + 0x1C) >> 16) + *(s32 *)(actor + 0x2C);
@@ -3121,7 +3121,7 @@ void func_80105618(u8 *actor) {
     Burst80105618 *rec;
 
     if ((s16)--*(u16 *)(actor + 0x1E) <= 0) {
-        func_80031988(actor);
+        Effect_free(actor);
     } else {
         rec = D_80107B14;
         for (i = 0; i < 4; rec++, i++) {
@@ -3154,7 +3154,7 @@ M2C_UNK func_80105724(owner, x, y, z, kind)
     s32 heading;
     s32 base;
 
-    spark = func_80031618();
+    spark = Effect_alloc();
     if (spark != NULL) {
         spark[0] = 1;
         spark[2] = 7;
@@ -3194,7 +3194,7 @@ M2C_UNK func_80105724(owner, x, y, z, kind)
 
 /* Spawns a spark attached to the owner. */
 M2C_UNK func_80105884(u8 *owner, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
-    u8 *work = func_80031618();
+    u8 *work = Effect_alloc();
 
     if (work != 0) {
         work[0] = 1;
@@ -3241,13 +3241,13 @@ void func_8010592C(Burst80105618 *burst) {
     ((W5Tag *)ot)->addr = (u32)quad;
 }
 
-void *func_80031618();
+void *Effect_alloc();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80105A48(s16 arg0, s16 arg1, s16 arg2) {
     void *temp_v0;
 
-    temp_v0 = func_80031618();
+    temp_v0 = Effect_alloc();
     if (temp_v0 != NULL) {
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
         M2C_FIELD(temp_v0, s8 *, 2) = 7;
@@ -3276,7 +3276,7 @@ void func_80105AB8(u8 *work) {
     if (work[8] == 0) {
         work[0] |= 6;
         variant[0] = 0;
-        func_8002F9C4((s32)work, (s32)variant);
+        Obj_model_set((s32)work, (s32)variant);
         *(s16 *)(work + 0xE) = 0x800;
         *(s16 *)(work + 0x10) = 0;
         *(s32 *)(work + 0x44) = 0xFFF00000;
@@ -3305,7 +3305,7 @@ void func_80105AB8(u8 *work) {
     func_8002CA10(work + 0x38, 0x1F4, 0x200, 0);
 }
 
-u8 *func_80031734(void);
+u8 *Small_obj_alloc(void);
 
 /* Spawns an effect offset from the actor along its facing. */
 void func_80105C28(u8 *work, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
@@ -3315,7 +3315,7 @@ void func_80105C28(u8 *work, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
     s32 delta1;
     s32 delta2;
     EffectVecS offset;
-    u8 *effect = func_80031734();
+    u8 *effect = Small_obj_alloc();
 
     if (effect != NULL) {
         effect[0] = 1;
@@ -3418,8 +3418,8 @@ s32 func_80106054(PaletteAnim *anim) {
 }
 
 extern s32 D_80107E24[];
-void *func_800316BC(void);
-s32 func_8003AC24(s32 id);
+void *Eve_work_alloc(void);
+s32 Model_find(s32 id);
 
 /* Starts five overlay pieces and then closes this event. Each piece gets
  * its picture from a table of five; a second set of five is used on every
@@ -3435,7 +3435,7 @@ M2C_UNK func_80106108(work)
 
     first = (D_800C1B60 != 2) ? 5 : 0;
     for (i = 0; i < 5; i++) {
-        piece = func_800316BC();
+        piece = Eve_work_alloc();
         if (piece != NULL) {
             piece[0] = 1;
             piece[2] = 6;
@@ -3443,7 +3443,7 @@ M2C_UNK func_80106108(work)
             piece[0xD] = 0;
             piece[0xC] = 0;
             piece[0xF] = 1;
-            *(s32 *)(piece + 0x1C) = func_8003AC24(D_80107E24[i + first]);
+            *(s32 *)(piece + 0x1C) = Model_find(D_80107E24[i + first]);
             if (work[6] & 0x20) {
                 piece[6] |= 0x20;
             }

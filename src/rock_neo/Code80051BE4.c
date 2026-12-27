@@ -191,13 +191,13 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
     extern s32 D_80098AC4[];
     void func_800536B0();
     void func_8004B3C0();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_80052674();
     void RotMatrixYXZ();
-    void func_800301A8();
+    void Vec_rotate_about();
     void func_800534E0();
     s32 func_80052B04();
-    void func_80030150();
+    void Vec_fixed_to_short();
     s32 matrix[8];
     Vec_80051F08 now;
     Vec_80051F08 before;
@@ -217,7 +217,7 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
     wasAirborne = actor->airborne;
     func_800536B0(arg0, &from, &to, index);
     func_8004B3C0(actor->offset);
-    flat = (func_8002FE74(actor->kind) == 0) << 15;
+    flat = (Obj_class_from_id(actor->kind) == 0) << 15;
     if (func_80052674(actor, arg0, &from, flags, flat) == 0) {
         if (actor->riding != 0 && owner == actor->carriedBy) {
             throw.x = carrier->speed.x;
@@ -236,7 +236,7 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
                 centre.x = 0;
                 centre.y = 0;
                 centre.z = 0;
-                func_800301A8(matrix, &throw, &centre);
+                Vec_rotate_about(matrix, &throw, &centre);
             } else if (actor->kind == 0) {
                 turn.x = actor->lean.x;
                 turn.y = actor->lean.y;
@@ -245,7 +245,7 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
                 centre.x = 0;
                 centre.y = 0;
                 centre.z = 0;
-                func_800301A8(matrix, &throw, &centre);
+                Vec_rotate_about(matrix, &throw, &centre);
             }
             actor->speed.x += throw.x;
             actor->speed.z += throw.z;
@@ -308,7 +308,7 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
             actor->carriedBy = 0;
         }
     }
-    func_80030150(&actor->fine, actor->pos);
+    Vec_fixed_to_short(&actor->fine, actor->pos);
     return hit;
 }
 #undef carrier

@@ -34,7 +34,7 @@ extern s32 D_801020C4[];
 extern StageTexRect D_80164004[];
 void func_80022FD4(s32);
 void func_8002EA50(void *, s32);
-void func_800371A0(void *, void *);
+void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 void func_801001D8(void);
 
@@ -60,7 +60,7 @@ void func_80100074(void) {
     STAGE_TEX_SLOT->data = data;
     STAGE_TEX_SLOT->table = D_80101FC0[i];
     func_8002EA50(tex, *(s8 *)&D_800C356D);
-    func_800371A0(&D_80102044[D_801020C4[*room]], &D_80101FCC[*room]);
+    Area_look_load(&D_80102044[D_801020C4[*room]], &D_80101FCC[*room]);
     func_8005DC10(0);
     func_801001D8();
 }
@@ -81,12 +81,12 @@ void func_801001E8(void) {
     D_801020E8[D_800C1B62][D_800C1B61](&D_800989F8);
 }
 
-void func_8001DDE4(s32);
+void Sce_event_start(s32);
 
-/* On the first step, calls func_8001DDE4 with 0x30 and advances. */
+/* On the first step, calls Sce_event_start with 0x30 and advances. */
 void func_8010023C(u8 *actor) {
     if (actor[4] == 0) {
-        func_8001DDE4(0x30);
+        Sce_event_start(0x30);
         actor[4]++;
     }
 }
@@ -219,7 +219,7 @@ void func_801004C8(u8 *actor) {
 }
 
 void func_801005B0(void) {
-    func_80031988();
+    Effect_free();
 }
 
 /* Sets the value at 0xD to 5 and advances the step. */
@@ -230,14 +230,14 @@ void func_801005D0(u8 *actor) {
 
 /* Counts down, then spawns effect 0x0E that follows the actor and restarts the count. */
 void func_801005E8(u8 *actor) {
-    u8 *func_80031618();
+    u8 *Effect_alloc();
     s32 rand();
     u8 *effect;
     s32 count = actor[0xD] - 1;
 
     actor[0xD] = count;
     if ((count << 24) == 0) {
-        effect = func_80031618();
+        effect = Effect_alloc();
         if (effect != 0) {
             effect[0] = 1;
             effect[2] = 0xE;
@@ -254,7 +254,7 @@ void func_801005E8(u8 *actor) {
 }
 
 void func_801006A0(void) {
-    func_80031988();
+    Effect_free();
 }
 
 /* Calls the handler for the current state, from one of two tables chosen by the flag at 0xC. */
@@ -273,8 +273,8 @@ void func_801006C0(u8 *actor) {
 
 /* Creates effect 0x0E at a position; returns it, or 0 if none is free. */
 u8 *func_8010072C(u16 *pos, s32 value, s32 kind) {
-    u8 *func_80031618();
-    u8 *effect = func_80031618();
+    u8 *Effect_alloc();
+    u8 *effect = Effect_alloc();
 
     if (effect != 0) {
         effect[0] = 1;
@@ -380,11 +380,11 @@ void func_80100AE8(actor)
     u8 *actor;
 {
     extern FaceCue D_801023C8[], D_80102418[];
-    void func_8002F9C4();
+    void Obj_model_set();
     s32 i;
     s32 color;
 
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x200;
     D_801078C4 = D_801023C8;
@@ -400,7 +400,7 @@ void func_80100AE8(actor)
 /* On the first step, starts animation 16 and advances. */
 void func_80100B74(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 16, 0);
+        Obj_anim_set(actor, 16, 0);
         actor[0xA]++;
     }
 }
@@ -408,17 +408,17 @@ void func_80100B74(u8 *actor) {
 /* On the first step, starts animation 17 and advances. */
 void func_80100BC0(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 17, 0);
+        Obj_anim_set(actor, 17, 0);
         actor[0xA]++;
     }
 }
 
-void func_800322A8(void *, s32, s32);
+void Obj_anim_set(void *, s32, s32);
 
 /* On the first step, starts animation 18 and advances. */
 void func_80100C0C(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 18, 0);
+        Obj_anim_set(actor, 18, 0);
         actor[0xA]++;
     }
 }
@@ -426,7 +426,7 @@ void func_80100C0C(u8 *actor) {
 /* On the first step, starts animation 19 and advances. */
 void func_80100C58(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 19, 0);
+        Obj_anim_set(actor, 19, 0);
         actor[0xA]++;
     }
 }
@@ -434,23 +434,23 @@ void func_80100C58(u8 *actor) {
 /* On the first step, starts animation 20 and advances. */
 void func_80100CA4(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 20, 0);
+        Obj_anim_set(actor, 20, 0);
         actor[0xA]++;
     }
 }
 
 /* Starts an animation and moves on to the next one when the partner reaches state 0x35. */
 void func_80100CF0(u8 *actor) {
-    void func_800322A8();
+    void Obj_anim_set();
 
     switch (actor[0xA]) {
     case 0:
-        func_800322A8(actor, 0x1B, 0);
+        Obj_anim_set(actor, 0x1B, 0);
         actor[0xA]++;
         break;
     case 1:
         if (**(u8 **)(actor + 0x98) == 0x35) {
-            func_800322A8(actor, 0x15, 0);
+            Obj_anim_set(actor, 0x15, 0);
             actor[0xA]++;
         }
         break;
@@ -461,12 +461,12 @@ void func_80100CF0(u8 *actor) {
 
 /* On the first step, saves the position and starts animation 0x16. */
 void func_80100D70(u8 *actor) {
-    void func_80030150();
-    void func_800322A8();
+    void Vec_fixed_to_short();
+    void Obj_anim_set();
 
     if (actor[0xA] == 0) {
-        func_80030150(actor + 0x1C, actor + 0x14);
-        func_800322A8(actor, 0x16, 0);
+        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+        Obj_anim_set(actor, 0x16, 0);
         actor[0xA]++;
     }
 }
@@ -474,7 +474,7 @@ void func_80100D70(u8 *actor) {
 /* On the first step, starts animation 23 and advances. */
 void func_80100DCC(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 23, 0);
+        Obj_anim_set(actor, 23, 0);
         actor[0xA]++;
     }
 }
@@ -482,7 +482,7 @@ void func_80100DCC(u8 *actor) {
 /* On the first step, starts animation 24 and advances. */
 void func_80100E18(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 24, 0);
+        Obj_anim_set(actor, 24, 0);
         actor[0xA]++;
     }
 }
@@ -490,7 +490,7 @@ void func_80100E18(u8 *actor) {
 /* On the first step, starts animation 25 and advances. */
 void func_80100E64(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 25, 0);
+        Obj_anim_set(actor, 25, 0);
         actor[0xA]++;
     }
 }
@@ -498,21 +498,21 @@ void func_80100E64(u8 *actor) {
 /* On the first step, starts animation 26 and advances. */
 void func_80100EB0(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 26, 0);
+        Obj_anim_set(actor, 26, 0);
         actor[0xA]++;
     }
 }
 
 /* Runs a three step timed motion and updates the model every frame. */
 void func_80100EFC(u8 *actor) {
-    void func_8002FEA4();
-    void func_800322A8();
+    void Obj_move_by_heading();
+    void Obj_anim_set();
 
     s32 count;
 
     switch (actor[0xA]) {
     case 0:
-        func_800322A8(actor, 0x10, 0);
+        Obj_anim_set(actor, 0x10, 0);
         actor[0xC] = 0x14;
         *(s16 *)(actor + 0x56) = 0x5DC;
         *(s32 *)(actor + 0x1C) = 0xFEB60000;
@@ -536,19 +536,19 @@ void func_80100EFC(u8 *actor) {
         *(u16 *)(actor + 0x56) += 0x14;
         break;
     }
-    func_8002FEA4(actor, 0x50, 0, 0);
+    Obj_move_by_heading(actor, 0x50, 0, 0);
 }
 
 /* Runs a three step timed motion and updates the model every frame. */
 void func_80101014(u8 *actor) {
-    void func_8002FEA4();
-    void func_800322A8();
+    void Obj_move_by_heading();
+    void Obj_anim_set();
 
     s32 count;
 
     switch (actor[0xA]) {
     case 0:
-        func_800322A8(actor, 2, 0);
+        Obj_anim_set(actor, 2, 0);
         actor[0xC] = 0x14;
         *(s32 *)(actor + 0x1C) = 0xFE5C0000;
         *(s16 *)(actor + 0x56) = 0;
@@ -567,7 +567,7 @@ void func_80101014(u8 *actor) {
         *(u16 *)(actor + 0x56) -= 0x14;
         break;
     }
-    func_8002FEA4(actor, 0x50, 0, 0);
+    Obj_move_by_heading(actor, 0x50, 0, 0);
 }
 
 #include "types.h"
@@ -603,16 +603,16 @@ void func_801010FC(void *arg) {
     extern u16 D_8010214C[];
     extern u16 D_801021C8[];
     extern u16 D_8010219E[];
-    void func_80030150();
-    void func_80032488();
+    void Vec_fixed_to_short();
+    void Obj_anim_step();
     void func_801009A0();
     Actor_801010FC *actor = arg;
     Shown_801010FC *shown;
 
     D_801024A8[actor->action]();
     if (actor->held == 0) {
-        func_80030150(actor->fixed, actor->pos);
-        func_80032488(actor);
+        Vec_fixed_to_short(actor->fixed, actor->pos);
+        Obj_anim_step(actor);
     }
     func_801009A0(actor);
     shown = D_800C4C78;
@@ -752,9 +752,9 @@ void func_80101644(actor)
 {
     extern FaceCue *D_801078DC, *D_801078E0;
     extern FaceCue D_80102688[], D_801026DC[];
-    void func_8002F9C4();
+    void Obj_model_set();
 
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
     D_801078DC = D_80102688;
@@ -765,7 +765,7 @@ void func_80101644(actor)
 /* On the first step, starts animation 1 and advances. */
 void func_801016B8(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 1, 0);
+        Obj_anim_set(actor, 1, 0);
         actor[0xA]++;
     }
 }
@@ -773,7 +773,7 @@ void func_801016B8(u8 *actor) {
 /* On the first step, starts animation 2 and advances. */
 void func_80101704(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 2, 0);
+        Obj_anim_set(actor, 2, 0);
         actor[0xA]++;
     }
 }
@@ -781,7 +781,7 @@ void func_80101704(u8 *actor) {
 /* On the first step, starts animation 3 and advances. */
 void func_80101750(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 3, 0);
+        Obj_anim_set(actor, 3, 0);
         actor[0xA]++;
     }
 }
@@ -789,7 +789,7 @@ void func_80101750(u8 *actor) {
 /* On the first step, starts animation 4 and advances. */
 void func_8010179C(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 4, 0);
+        Obj_anim_set(actor, 4, 0);
         actor[0xA]++;
     }
 }
@@ -797,7 +797,7 @@ void func_8010179C(u8 *actor) {
 /* On the first step, starts animation 5 and advances. */
 void func_801017E8(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 5, 0);
+        Obj_anim_set(actor, 5, 0);
         actor[0xA]++;
     }
 }
@@ -805,7 +805,7 @@ void func_801017E8(u8 *actor) {
 /* On the first step, starts animation 6 and advances. */
 void func_80101834(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 6, 0);
+        Obj_anim_set(actor, 6, 0);
         actor[0xA]++;
     }
 }
@@ -813,7 +813,7 @@ void func_80101834(u8 *actor) {
 /* On the first step, starts animation 7 and advances. */
 void func_80101880(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 7, 0);
+        Obj_anim_set(actor, 7, 0);
         actor[0xA]++;
     }
 }
@@ -821,7 +821,7 @@ void func_80101880(u8 *actor) {
 /* On the first step, starts animation 8 and advances. */
 void func_801018CC(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor[0xA]++;
     }
 }
@@ -829,14 +829,14 @@ void func_801018CC(u8 *actor) {
 /* Runs the current state handler, moves the actor unless frozen, then updates the face. */
 void func_80101918(u8 *actor) {
     extern void (*D_801027C8[])();
-    void func_80030150();
-    void func_80032488();
+    void Vec_fixed_to_short();
+    void Obj_anim_step();
     void func_801014FC();
 
     D_801027C8[actor[9]]();
     if (*(s8 *)(actor + 0xD) == 0) {
-        func_80030150(actor + 0x1C, actor + 0x14);
-        func_80032488(actor);
+        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+        Obj_anim_step(actor);
     }
     func_801014FC(actor);
 }
@@ -856,14 +856,14 @@ void func_80101988(u8 *actor) {
 void func_801019CC(actor)
     u8 *actor;
 {
-    void func_8002F9C4();
-    void func_800322A8();
+    void Obj_model_set();
+    void Obj_anim_set();
 
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
     *(s32 *)(actor + 0x20) = 0xFE700000;
-    func_800322A8(actor, 0, 0);
+    Obj_anim_set(actor, 0, 0);
     actor[8]++;
 }
 
@@ -915,14 +915,14 @@ void func_80101AE4(u8 *actor) {
 /* Runs the current state handler, then moves and draws the actor. */
 void func_80101B60(u8 *actor) {
     extern void (*D_801027E8[])();
-    void func_80030150();
-    void func_80032538();
-    void func_800334C4();
+    void Vec_fixed_to_short();
+    void Obj_anim_step_pose();
+    void Obj_model_build_rot();
 
     D_801027E8[actor[9]]();
-    func_80030150(actor + 0x1C, actor + 0x14);
-    func_80032538(actor);
-    func_800334C4(actor);
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Obj_anim_step_pose(actor);
+    Obj_model_build_rot(actor);
 }
 
 /* On the first state, runs the setup routine, then updates the actor. */
@@ -940,7 +940,7 @@ void func_80101BC4(u8 *actor) {
 void func_80101C08(u8 *actor) {
     typedef struct { s32 m[8]; } Matrix_80101C08;
     typedef struct { s16 x, y, z, pad; } Angle_80101C08;
-    void func_8002F9C4();
+    void Obj_model_set();
     void RotMatrix();
     void MulMatrix();
     Matrix_80101C08 matrix;
@@ -948,7 +948,7 @@ void func_80101C08(u8 *actor) {
 
     if (actor[8] == 0) {
         actor[0] |= 4;
-        func_8002F9C4(actor, 0);
+        Obj_model_set(actor, 0);
         *(s16 *)(actor + 0xC) = 0;
         actor[8]++;
     }
@@ -998,16 +998,16 @@ void func_80101CE8(u8 *actor) {
 
 /* Spawns an effect object of type 0xB with its own sound buffer. */
 void func_80101D94(void) {
-    u8 *func_800316BC();
-    s32 func_8003AC24();
-    u8 *effect = func_800316BC();
+    u8 *Eve_work_alloc();
+    s32 Model_find();
+    u8 *effect = Eve_work_alloc();
 
     if (effect != 0) {
         effect[0] = 1;
         effect[2] = 0xB;
         effect[0xD] = 0;
         effect[0xC] = 0;
-        *(s32 *)(effect + 0x1C) = func_8003AC24(0xC0000);
+        *(s32 *)(effect + 0x1C) = Model_find(0xC0000);
     }
 }
 

@@ -9,8 +9,8 @@ void func_80043F70(u8 *actor) {
     extern Size_80043F70 D_8008A138[][4];
     extern u8 D_80097DE0[];
     void Sound_call2();
-    void func_8002F9C4();
-    extern u8 *func_80031618();
+    void Obj_model_set();
+    extern u8 *Effect_alloc();
     void func_800398E0();
     extern s32 func_8004920C();
     s32 kind;
@@ -50,14 +50,14 @@ void func_80043F70(u8 *actor) {
             actor[0xC] = 0;
             kind = 2;
             func_800398E0(0x1E);
-            child = func_80031618();
+            child = Effect_alloc();
             if (child != 0) {
                 child[0] = 5;
                 child[2] = 0x80;
                 child[3] = 5;
                 *(Vec_80043F70 *)(child + 0x38) = *(Vec_80043F70 *)(actor + 0x38);
             }
-            child = func_80031618();
+            child = Effect_alloc();
             if (child != 0) {
                 child[0] = 0x45;
                 child[2] = 0x80;
@@ -81,7 +81,7 @@ void func_80043F70(u8 *actor) {
         goto none;
     }
     actor[2] = D_80097DE0[*(s8 *)(actor + 0xE)];
-    func_8002F9C4(actor, &kind);
+    Obj_model_set(actor, &kind);
     actor[2] = 0x80;
     actor[0xB] = 0;
     actor[8]++;
@@ -114,7 +114,7 @@ void func_800441CC(u8 *arg) {
     extern u8 D_80097DDC[];
     extern u8 D_800986C0[];
     extern Player_800441CC Player_work;
-    s32 func_800341BC();
+    s32 Hit_sphere_add();
 #define ring ((Ring_800441CC *)arg)
     s32 dx, dy; /* later the ring's radius and its square */
     s32 dz;
@@ -126,7 +126,7 @@ void func_800441CC(u8 *arg) {
     switch (ring->state) {
     case 0:
         if (ring->kind & 0x40) {
-            func_800341BC(&ring->pos, ring->size / 2, 0, 0xA000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+            Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xA000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
         } else if (ring->kind == 6) {
             if (ring->burn != 0) {
                 dx = Player_work.pos.x - ring->pos.x;
@@ -154,14 +154,14 @@ void func_800441CC(u8 *arg) {
                     }
                 }
             } else {
-                func_800341BC(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, 0x31000000, 0, 0x80);
+                Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, 0x31000000, 0, 0x80);
             }
         } else {
-            func_800341BC(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+            Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
         }
         break;
     case 1:
-        func_800341BC(&ring->pos, ring->size / 2, 0, 0x4000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+        Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0x4000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
         break;
     case 2:
         break;

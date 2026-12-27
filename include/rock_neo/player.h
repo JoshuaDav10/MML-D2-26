@@ -18,7 +18,7 @@ typedef struct PL_WORK {
     u8 x9;        // routine/state id (func_800406A8 family sets 5/7/8)
     u16 xA;       // sub-state counter (low byte checked by func_80040140)
     u8 xC[0x56 - 0xC];
-    u16 x56;      // func_80041E90 -=/+= x116 around func_8002FEA4
+    u16 x56;      // func_80041E90 -=/+= x116 around Obj_move_by_heading
     u8 x58[0x6E - 0x58];
     u16 life;
     u8 x70[0x74 - 0x70];

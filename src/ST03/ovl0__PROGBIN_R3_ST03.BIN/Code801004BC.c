@@ -32,7 +32,7 @@ void func_80100524(void) {
     s32 Sce_flag_test();
     void func_80022FD4();
     void func_8002EA50();
-    void func_800371A0();
+    void Area_look_load();
     void func_8005DC10();
     void func_801007B4();
     s8 *room = &D_800C1B61;
@@ -102,7 +102,7 @@ void func_80100524(void) {
     room = &D_800C1B61;
     *(void **)0x1F800050 = D_80114B7C[*room];
     func_8002EA50(D_80114918[*room], D_800C356D);
-    func_800371A0(&D_80114D08[D_80114F08[*room]], &D_80114BA0[*room]);
+    Area_look_load(&D_80114D08[D_80114F08[*room]], &D_80114BA0[*room]);
     func_8005DC10(0);
     func_801007B4();
 }
@@ -116,23 +116,23 @@ void func_801007B4(void) {
     extern s32 D_800989FC;
     extern s8 D_800C1B62;
     s32 Sce_flag_test();
-    void func_8001DEE4();
-    void func_8001E4C4();
+    void Sce_actor_tbl_clear();
+    void Sce_exit_lock_set_list();
     void func_80101B2C();
     u8 *script;
     s8 *room;
 
-    func_8001DEE4();
+    Sce_actor_tbl_clear();
     script = D_801152E4;
     room = &D_800C1B62;
-    func_8001E4C4(script, &D_801152EC[*room]);
+    Sce_exit_lock_set_list(script, &D_801152EC[*room]);
     if (*room == 0) {
         if (Sce_flag_test(2) != 0) {
-            func_8001E4C4(script, &D_801152EC[14]);
+            Sce_exit_lock_set_list(script, &D_801152EC[14]);
         } else if (Sce_flag_test(0xE) != 0) {
-            func_8001E4C4(script, &D_801152EC[13]);
+            Sce_exit_lock_set_list(script, &D_801152EC[13]);
         } else if (Sce_flag_test(0) != 0) {
-            func_8001E4C4(script, &D_801152EC[12]);
+            Sce_exit_lock_set_list(script, &D_801152EC[12]);
         }
     }
     D_800989FC = 0;
@@ -180,7 +180,7 @@ void func_80100990(u8 *event) {
     s32 Sce_flag_test();
     void Sce_flag_on();
     void Sce_flag_off();
-    void func_8001DDE4();
+    void Sce_event_start();
     void func_80101918();
     void func_80103AB0();
 
@@ -211,7 +211,7 @@ void func_80100990(u8 *event) {
             func_80101918(0);
         } else {
             func_80103AB0(0);
-            func_8001DDE4(8);
+            Sce_event_start(8);
             D_800C4C4C = 0;
             event[4] = 1;
             func_80101918(0);
@@ -226,7 +226,7 @@ void func_80100990(u8 *event) {
                 u32 z = ((s16)D_800B51C8 >> 9) - D_80114F2C.z;
 
                 if (x < D_80114F2C.width && z < D_80114F2C.depth) {
-                    func_8001DDE4(8);
+                    Sce_event_start(8);
                     D_800C4C4C = 1;
                     Sce_flag_on(0x605);
                 }
@@ -237,7 +237,7 @@ void func_80100990(u8 *event) {
         if (Sce_flag_test(0) == 0) {
             if (Sce_flag_test(0x604) != 0) {
                 Sce_flag_off(0x604);
-                func_8001DDE4(8);
+                Sce_event_start(8);
                 D_800C4C4C = 2;
             }
         } else {
@@ -256,9 +256,9 @@ void func_80100BF8(u8 *event) {
     void Sce_flag_on();
     void Sce_flag_off();
     void MojiTaskExec2();
-    void func_8001DDE4();
-    void *func_8001EAE8();
-    void func_80031824();
+    void Sce_event_start();
+    void *Sce_actor_spawn();
+    void Actor_free();
     void func_80103AB0();
     void func_80103BA0();
     void func_80103CC4();
@@ -274,7 +274,7 @@ void func_80100BF8(u8 *event) {
             event[4] = 2;
         } else if (Sce_flag_test(1) != 0 && Sce_flag_test(2) != 0) {
             event[4] = 2;
-            func_8001DDE4(8);
+            Sce_event_start(8);
             D_800C4C4C = 3;
         } else if (Sce_flag_test(0x1A) != 0) {
             func_80103AB0(0xA);
@@ -283,7 +283,7 @@ void func_80100BF8(u8 *event) {
             func_80103AB0(9);
             if (Sce_flag_test(0x22) != 0 && Sce_flag_test(0x45) == 0) {
                 func_80103CC4(0);
-                object = func_8001EAE8(D_80116754);
+                object = Sce_actor_spawn(D_80116754);
                 object[6] &= 0xDF;
             }
             event[4] = 0xFF;
@@ -309,7 +309,7 @@ void func_80100BF8(u8 *event) {
             event[4] = 0xFF;
         } else if (Sce_flag_test(0x604) != 0) {
             Sce_flag_off(0x604);
-            func_8001DDE4(8);
+            Sce_event_start(8);
             D_800C4C4C = 4;
         }
         break;
@@ -323,16 +323,16 @@ void func_80100BF8(u8 *event) {
         break;
     case 4:
         object = D_800C4C6C;
-        func_8001DDE4(0x60);
+        Sce_event_start(0x60);
         D_800C4C6C = object;
         event[4] = 5;
         break;
     case 5:
         if (Sce_flag_test(0x45) != 0) {
             if (*(s8 *)D_800C4C6C != 0) {
-                func_80031824(D_800C4C6C);
+                Actor_free(D_800C4C6C);
             }
-            func_8001DDE4(0x61);
+            Sce_event_start(0x61);
             Sce_flag_on(0x46);
             event[4] = 0xFF;
         }
@@ -369,7 +369,7 @@ void func_80100F54(u8 *event) {
     extern u16 D_800B51C4, D_800B51C8;
     s32 Sce_flag_test();
     void Sce_flag_on();
-    void func_8001DDE4();
+    void Sce_event_start();
     void func_80103AB0();
 
     switch (event[4]) {
@@ -383,7 +383,7 @@ void func_80100F54(u8 *event) {
             u32 z = ((s16)D_800B51C8 >> 8) - D_80114F30.z;
 
             if (x < D_80114F30.width && z < D_80114F30.depth) {
-                func_8001DDE4(0x1C);
+                Sce_event_start(0x1C);
                 Sce_flag_on(0x2E);
             }
         } else {

@@ -14,7 +14,7 @@ void func_800D8804(void *arg0) {
 extern u8 Player_work[];
 void RotMatrixYXZ(void *, void *);
 void ScaleMatrix(void *, void *);
-void func_8002F9C4(void *, s32);
+void Obj_model_set(void *, s32);
 void Sound_call2(s32, void *);
 s32 rand(void);
 void func_800D8F08(u8 *actor, s32 variant);
@@ -144,7 +144,7 @@ void func_800D8854(Shot_800D8854 *shot) {
     shot->prevFixed = shot->fixed;
     shot->prevPos = shot->pos;
     shot->color = 0x02808080;
-    func_8002F9C4(shot, 0);
+    Obj_model_set(shot, 0);
     shot->xB = func_80037634(Player_work, 2);
     shot->routine++;
     func_800D8F08(shot, 0);
@@ -161,16 +161,16 @@ typedef struct { s16 x, y, z, w; } Short4_800D8C4C;
  * 0x44 to the fixed-point position and copies the whole part out.
  */
 void func_800D8C4C(u8 *shot) {
-    s32 func_80037694();
-    void func_800318D8();
-    void func_80031930();
+    s32 Shot_hit_check();
+    void Shot_free();
+    void Pl_shot_free();
     u8 life;
 
-    if (func_80037694(shot, 0) || *(s16 *)(shot + 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0) || *(s16 *)(shot + 0x7C) != 0) {
         if (shot[3] & 0x40) {
-            func_800318D8(shot);
+            Shot_free(shot);
         } else {
-            func_80031930(shot);
+            Pl_shot_free(shot);
         }
         func_800D8F08(shot, 1);
         return;
@@ -188,9 +188,9 @@ void func_800D8C4C(u8 *shot) {
         *(u16 *)(shot + 0xB0) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
     } else {
         if (shot[3] & 0x40) {
-            func_800318D8(shot);
+            Shot_free(shot);
         } else {
-            func_80031930(shot);
+            Pl_shot_free(shot);
         }
         return;
     }
@@ -199,7 +199,7 @@ void func_800D8C4C(u8 *shot) {
 
 extern s8 D_800B5321;
 s32 func_800375D4(void *, s32);
-void func_8003430C();
+void Hit_capsule_add();
 
 /* Draws the effect from the point at 0x14 to its mirror image through the point at 0x2C; flags at 3 and the byte at 0xC pick the size and colour. */
 void func_800D8DC4(u8 *shot)
@@ -215,19 +215,19 @@ void func_800D8DC4(u8 *shot)
     }
     if (shot[3] & 0x40) {
         color = 0x8000005;
-        func_8003430C(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0xA000, shot[1], shot + 0xC4, color, 0, 0x80);
+        Hit_capsule_add(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0xA000, shot[1], shot + 0xC4, color, 0, 0x80);
     } else if (*(s8 *)(shot + 0xC) != 0) {
-        func_8003430C(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x8000000, 0, 0x80);
+        Hit_capsule_add(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x8000000, 0, 0x80);
     } else {
-        func_8003430C(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x8000000, 0, 0x80);
+        Hit_capsule_add(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x8000000, 0, 0x80);
     }
 }
 
 /* Spawn a shot (object type 0x85) at the actor's position with its speed; the
    actor's kind at 3 decides the shot's variant and which side it is angled to. */
 void func_800D8F08(u8 *actor, s32 variant) {
-    extern u8 *func_80031618();
-    u8 *shot = func_80031618();
+    extern u8 *Effect_alloc();
+    u8 *shot = Effect_alloc();
 
     if (shot != 0) {
         shot[0] = 1;

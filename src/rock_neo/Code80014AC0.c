@@ -4,14 +4,14 @@
 /* Sets up an actor's collision sizes and model data, then starts it, or marks it dead when it has no model. */
 void func_80014AC0(u8 *actor, u8 *model)
 {
-    extern void func_8002F9C4();
+    extern void Obj_model_set();
     extern void func_800150E0();
     extern u8 D_800979FC[];
     extern s32 *D_800820E0[];
     s32 data;
 
     actor[0] |= 2;
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x04000400;
     *(s32 *)(actor + 0x15C) = 0x42100400;
     *(u8 **)(actor + 0x78) = D_800979FC;
@@ -266,9 +266,9 @@ typedef struct {
 void func_800150E0(Actor_800150E0 *actor, Work_800150E0 *work) {
     void Sound_call(s32, s32, s32);
     void func_80014BCC();
-    void func_8002FEA4(void *, s16, s16, s16);
-    void func_800322A8();
-    void func_80032488();
+    void Obj_move_by_heading(void *, s16, s16, s16);
+    void Obj_anim_set();
+    void Obj_anim_step();
 
     actor->oldAction = actor->action;
     work->oldFace = work->face;
@@ -291,7 +291,7 @@ void func_800150E0(Actor_800150E0 *actor, Work_800150E0 *work) {
         actor->pos.y = actor->fixed.y >> 16;
         actor->pos.z = actor->fixed.z >> 16;
     } else {
-        func_8002FEA4(actor, actor->speedX, actor->speedY, actor->speedZ);
+        Obj_move_by_heading(actor, actor->speedX, actor->speedY, actor->speedZ);
     }
     actor->angle.y += work->turn;
     actor->scaleX += work->growX;
@@ -337,9 +337,9 @@ void func_800150E0(Actor_800150E0 *actor, Work_800150E0 *work) {
         actor->face = work->face;
     }
     if (actor->oldAction != actor->action) {
-        func_800322A8(actor, actor->action, 0);
+        Obj_anim_set(actor, actor->action, 0);
     } else {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     }
 }
 

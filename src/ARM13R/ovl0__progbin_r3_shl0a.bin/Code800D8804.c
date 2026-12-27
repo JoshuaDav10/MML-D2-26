@@ -84,10 +84,10 @@ void func_800D8854(u8 *shot) {
 }
 
 #include "stage_a3_vec.h"
-s32 func_80037694();
+s32 Shot_hit_check();
 void func_800D8BE8();
 void Sound_call2();
-void func_80031930();
+void Pl_shot_free();
 void func_800D8E48();
 
 /* One frame of a shot: bursts with a sound on a hit; else moves it, changes its two bytes at 0x96/0x97 from an eight-entry table and draws it. */
@@ -98,7 +98,7 @@ void func_800D8A88(u8 *shot)
     s32 hit;
     s32 step;
 
-    hit = func_80037694(shot, 0x40);
+    hit = Shot_hit_check(shot, 0x40);
     if (hit != 0 || *(s16 *)(shot + 0x7C) != 0) {
         /* Both arms are the same call. The original keeps the hit result in a
            register of its own, which this second test of it gives. */
@@ -108,7 +108,7 @@ void func_800D8A88(u8 *shot)
             func_800D8BE8(shot);
         }
         Sound_call2(0x130, shot + 0x14);
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
@@ -132,7 +132,7 @@ typedef struct { s16 x, y, z, w; } Pos_800D8BE8;
 /* Spawn a burst of effects at the shot's position: one in the middle and a ring
    of 4, or of 8 and wider when D_800B56F4 is not zero. */
 void func_800D8BE8(u8 *shot) {
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern s32 rcos();
     extern s32 rsin();
     extern s8 D_800B56F4;
@@ -140,7 +140,7 @@ void func_800D8BE8(u8 *shot) {
     s32 i;
 
     if (D_800B56F4 == 0) {
-        effect = func_80031618();
+        effect = Effect_alloc();
         if (effect != 0) {
             effect[0] = 5;
             effect[2] = 0x80;
@@ -150,7 +150,7 @@ void func_800D8BE8(u8 *shot) {
             *(Pos_800D8BE8 *)(effect + 0x38) = *(Pos_800D8BE8 *)(shot + 0x14);
         }
         for (i = 0; i < 4; i++) {
-            effect = func_80031618();
+            effect = Effect_alloc();
             if (effect != 0) {
                 effect[0] = 5;
                 effect[2] = 0x80;
@@ -163,7 +163,7 @@ void func_800D8BE8(u8 *shot) {
             }
         }
     } else {
-        effect = func_80031618();
+        effect = Effect_alloc();
         if (effect != 0) {
             effect[0] = 5;
             effect[2] = 0x80;
@@ -173,7 +173,7 @@ void func_800D8BE8(u8 *shot) {
             *(Pos_800D8BE8 *)(effect + 0x38) = *(Pos_800D8BE8 *)(shot + 0x14);
         }
         for (i = 0; i < 8; i++) {
-            effect = func_80031618();
+            effect = Effect_alloc();
             if (effect != 0) {
                 effect[0] = 5;
                 effect[2] = 0x80;
@@ -190,7 +190,7 @@ void func_800D8BE8(u8 *shot) {
 
 extern u8 Player_work[];
 s32 func_800375D4(void *, s32);
-void func_8003430C();
+void Hit_capsule_add();
 
 /* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
 void func_800D8E48(u8 *shot)
@@ -199,9 +199,9 @@ void func_800D8E48(u8 *shot)
     s32 color = func_800375D4(Player_work, 1);
 
     if (*(s8 *)(shot + 0xC) != 0) {
-        func_8003430C(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
     } else {
-        func_8003430C(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
     }
 }
 

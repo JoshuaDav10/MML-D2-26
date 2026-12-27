@@ -30,7 +30,7 @@ typedef struct {
 /* Runs the conversation scene: the actor turns to the player, shows each message in turn and waits for it to close. */
 void func_8010D2E8(void *arg) {
     extern Scene_8010D2E8 Scene_work;
-    void func_8001F158();
+    void Sce_cue_next();
     void func_8010D7E8(UpdateActor *);
     UpdateActor *actor = arg;
     Scene_8010D2E8 *scene = &Scene_work;
@@ -52,11 +52,11 @@ void func_8010D2E8(void *arg) {
         }
         break;
     case 2:
-        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        turn = Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
         actor->rot.y = (actor->rot.y + turn) & 0xFFF;
-        if (turn == 0 && func_8003A13C() == 0) {
+        if (turn == 0 && Camera_in_move() == 0) {
             MojiTaskExec2(0, 0x2A);
-            func_800322A8(actor, 8, 0);
+            Obj_anim_set(actor, 8, 0);
             actor->step = 0;
             actor->routine++;
         }
@@ -75,13 +75,13 @@ void func_8010D2E8(void *arg) {
         break;
     case 4:
         MojiTaskExec2(0, 0x2B);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
     case 6:
         MojiTaskExec2(0, 0x2C);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
@@ -89,24 +89,24 @@ void func_8010D2E8(void *arg) {
     case 13:
     case 26:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
-            func_8001F158();
+            Sce_cue_next();
             player->flags |= 2;
             actor->routine++;
         }
         break;
     case 8:
-        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        turn = Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
         actor->rot.y = (actor->rot.y + turn) & 0xFFF;
-        if (turn == 0 && func_8003A13C() == 0) {
+        if (turn == 0 && Camera_in_move() == 0) {
             MojiTaskExec2(0, 0x2D);
-            func_800322A8(actor, 8, 0);
+            Obj_anim_set(actor, 8, 0);
             actor->step = 0;
             actor->routine++;
         }
         break;
     case 10:
         MojiTaskExec2(0, 0x2E);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
@@ -114,7 +114,7 @@ void func_8010D2E8(void *arg) {
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             if (scene->clock >= 0x103) {
                 actor->routine++;
-                func_8001F158();
+                Sce_cue_next();
                 player->flags |= 2;
             } else if (scene->clock < 0x100) {
                 scene->clock = 0x100;
@@ -122,12 +122,12 @@ void func_8010D2E8(void *arg) {
         }
         break;
     case 12:
-        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        turn = Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
         actor->rot.y = (actor->rot.y + turn) & 0xFFF;
-        if (turn == 0 && func_8003A13C() == 0) {
+        if (turn == 0 && Camera_in_move() == 0) {
             player->flags &= 0xFD;
             MojiTaskExec2(0, 0x2F);
-            func_800322A8(actor, 8, 0);
+            Obj_anim_set(actor, 8, 0);
             actor->step = 0;
             actor->routine++;
         }
@@ -138,12 +138,12 @@ void func_8010D2E8(void *arg) {
         }
         break;
     case 15:
-        turn = func_80031BEC(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
+        turn = Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, actor->turnRate);
         actor->rot.y = (actor->rot.y + turn) & 0xFFF;
-        if (turn == 0 && func_8003A13C() == 0) {
+        if (turn == 0 && Camera_in_move() == 0) {
             MojiTaskExec2(0, 0x32);
             player->flags &= 0xFD;
-            func_800322A8(actor, 8, 0);
+            Obj_anim_set(actor, 8, 0);
             actor->step = 0;
             actor->routine++;
         }
@@ -154,25 +154,25 @@ void func_8010D2E8(void *arg) {
         break;
     case 19:
         MojiTaskExec2(0, 0x33);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
     case 21:
         MojiTaskExec2(0, 0x34);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
     case 23:
         MojiTaskExec2(0, 0x35);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
     case 25:
         MojiTaskExec2(0, 0x36);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 0;
         actor->routine++;
         break;
@@ -208,7 +208,7 @@ void func_8010D7E8(UpdateActor *arg0) {
     *(s16 *)(work + 0x46) = 0;
     *(s16 *)(work + 0x44) = 0;
     work[0] |= 2;
-    func_8002F9C4((s32)work, 0);
+    Obj_model_set((s32)work, 0);
     *(s32 *)(work + 0x158) = 0x02000200;
     *(s32 *)(work + 0x15C) = 0x200;
     *(s16 *)(work + 0x15E) = 0x4210;
@@ -220,15 +220,15 @@ void func_8010D7E8(UpdateActor *arg0) {
     *(s16 *)(work + 0xB0) = 0;
     *(s16 *)(work + 0xB2) = 0;
     *(u8 **)(work + 0x10) = D_8012518C;
-    func_800322A8(work, 0, 0);
+    Obj_anim_set(work, 0, 0);
     work[9] = 0;
 }
 
 extern NpcActor *D_800B5334;
 extern s32 D_800A396C;
 extern ActorFixed D_8012BA20;
-s32 func_80031198(ActorVector *, ActorVector *);
-void func_80039FAC(ActorFixed *, s32, s32, s32);
+s32 Vec_heading(ActorVector *, ActorVector *);
+void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
 /* If this is the actor the player is talking to, holds the player still, aims the
  * camera at the actor's head and returns 1. */
@@ -237,14 +237,14 @@ s32 func_8010D8A4(UpdateActor *update) {
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
     if (D_800B5334 == actor) {
-        actor->targetAngle = NPC_ABS(func_80031BEC(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
+        actor->targetAngle = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         player->flags &= ~2;
         player->xBD |= 0x40;
         player->x184 = 0;
         D_8012BA20.x = actor->head.x;
         D_8012BA20.y = actor->head.y - 0x20;
         D_8012BA20.z = actor->head.z;
-        func_80039FAC(&D_8012BA20, 0x100, func_80031198(&player->pos, &actor->pos) + 0x800, D_800A396C);
+        Camera_shot_start(&D_8012BA20, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, D_800A396C);
         return 1;
     }
     return 0;
@@ -273,14 +273,14 @@ void func_8010DAA4(u8 *work) {
 }
 
 #include "stage_actor_history_8010dae0.h"
-void func_8002F9C4(s32, s32);
+void Obj_model_set(s32, s32);
 
 /* Initialises the actor and records its starting position. */
 void func_8010DAE0(u8 *work) {
     Actor8010DAE0 *actor = (Actor8010DAE0 *)work;
 
     actor->flags |= 2;
-    func_8002F9C4((s32)work, 0);
+    Obj_model_set((s32)work, 0);
     *(s32 *)(work + 0x158) = 0x2000200;
     *(s32 *)(work + 0x15C) = 0x200;
     actor->rx = 0;
@@ -308,7 +308,7 @@ void func_8010DAE0(u8 *work) {
     actor->v50 = 0;
     actor->state9 = 0;
     actor->scale = 0x80;
-    func_800322A8(work, actor->anim, 0);
+    Obj_anim_set(work, actor->anim, 0);
     actor->stateD = 0;
     work[8]++;
 }
@@ -328,27 +328,27 @@ void func_8010DBF4(UpdateActor *actor) {
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
         target.z = M2C_FIELD(actor, s16 *, 0x184);
-        func_80039FAC(&target, 0x100, func_80031198((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
-        func_800322A8(actor, 1, 0);
-        D_8012BA30 = func_80031198(&actor->pos, (ActorVector *)(player + 0x14));
+        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
+        Obj_anim_set(actor, 1, 0);
+        D_8012BA30 = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
         actor->routine = 2;
     } else if ((s8)actor->options == 0) {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     } else {
-        func_800322A8(actor, (s8)actor->padE[0], 0);
+        Obj_anim_set(actor, (s8)actor->padE[0], 0);
         actor->options = 0;
     }
 }
 
-void func_8002FEA4(void *, s32, s32, s32);
+void Obj_move_by_heading(void *, s32, s32, s32);
 /* Move, then end the actor or start the queued animation. */
 void func_8010DD0C(UpdateActor *actor) {
-    func_8002FEA4(actor, actor->forward, 0, 0);
+    Obj_move_by_heading(actor, actor->forward, 0, 0);
     if (*(s8 *) ((u8 *) actor + 0xD) == 0) {
-        func_80032488(actor);
+        Obj_anim_step(actor);
         return;
     }
-    func_800322A8(actor, *(s8 *) ((u8 *) actor + 0xE), 0);
+    Obj_anim_set(actor, *(s8 *) ((u8 *) actor + 0xE), 0);
     *(s8 *) ((u8 *) actor + 0xD) = 0;
 }
 
@@ -381,7 +381,7 @@ void func_8010DD70(u8 *arg) {
     Spawned_8010C0F4 *obj = (Spawned_8010C0F4 *)arg;
 
     obj->flags |= 2;
-    func_8002F9C4((s32)obj, 0);
+    Obj_model_set((s32)obj, 0);
     obj->table = D_801251C0;
     *(s32 *)(arg + 0x158) = 0x02000200;
     *(s32 *)(arg + 0x15C) = 0x200;
@@ -408,23 +408,23 @@ void func_8010DD70(u8 *arg) {
     obj->x4E = 0;
     obj->x50 = 0;
     obj->radius = 0x80;
-    func_800322A8(obj, obj->kind, 0);
+    Obj_anim_set(obj, obj->kind, 0);
     obj->done = 0;
     obj->routine++;
 }
 
 /* Turn to face the target; once aligned and idle, start the next action. */
 void func_8010DE88(UpdateActor *actor) {
-    s16 turn = func_80031D5C(D_8012BA30, actor->rot.y, actor->turnRate);
+    s16 turn = Angle_turn_step(D_8012BA30, actor->rot.y, actor->turnRate);
 
     actor->rot.y = ((u16)actor->rot.y + turn) & 0xFFF;
-    if (turn == 0 && func_8003A13C() == 0) {
+    if (turn == 0 && Camera_in_move() == 0) {
         func_80063BC8(&actor->pos, 3, 0, (s8)actor->padA[2]);
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         actor->step = 1;
         actor->routine++;
     } else {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     }
 }
 
@@ -433,28 +433,28 @@ extern s8 D_800987B0;
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010DF30(UpdateActor *arg0) {
     if (D_800987B0 == 0) {
-        func_80039E18();
-        func_800322A8(arg0, 1, 0);
+        Camera_shot_end();
+        Obj_anim_set(arg0, 1, 0);
         arg0->routine += 1;
         return;
     }
-    func_80032488(arg0);
+    Obj_anim_step(arg0);
 }
 
 /* Turns toward the saved heading, then hands control back to the player. */
 void func_8010DF94(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
-    s16 turn = func_80031D5C(actor->prevRot.y, actor->rot.y, actor->turnRate);
+    s16 turn = Angle_turn_step(actor->prevRot.y, actor->rot.y, actor->turnRate);
 
     actor->rot.y = (actor->rot.y + turn) & 0xFFF;
-    if (turn == 0 && func_8003A13C() == 0) {
-        func_800322A8(actor, 0, 0);
+    if (turn == 0 && Camera_in_move() == 0) {
+        Obj_anim_set(actor, 0, 0);
         actor->step = 0;
         D_800B526D &= 0x7F;
         player[0] |= 2;
         actor->routine = 1;
     } else {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     }
 }
 
@@ -491,19 +491,19 @@ void func_8010E11C(UpdateActor *actor) {
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
         target.z = M2C_FIELD(actor, s16 *, 0x184);
-        func_80039FAC(&target, 0x100, func_80031198((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
-        func_800322A8(actor, 1, 0);
-        D_8012BA38 = func_80031198(&actor->pos, (ActorVector *)(player + 0x14));
+        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
+        Obj_anim_set(actor, 1, 0);
+        D_8012BA38 = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
         actor->routine = 2;
     } else if ((s8)actor->options == 0) {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     } else {
-        func_800322A8(actor, (s8)actor->padE[0], 0);
+        Obj_anim_set(actor, (s8)actor->padE[0], 0);
         actor->options = 0;
     }
 }
 
-void func_8002F9C4(s32, s32);
+void Obj_model_set(s32, s32);
 extern u8 D_801251E4[];
 typedef struct {
     u8 flags;
@@ -533,7 +533,7 @@ void func_8010E234(u8 *arg) {
     Spawned_8010E234 *obj = (Spawned_8010E234 *)arg;
 
     obj->flags |= 2;
-    func_8002F9C4((s32)obj, 0);
+    Obj_model_set((s32)obj, 0);
     obj->table = D_801251E4;
     *(s32 *)(arg + 0x158) = 0x02000200;
     *(s32 *)(arg + 0x15C) = 0x200;
@@ -560,20 +560,20 @@ void func_8010E234(u8 *arg) {
     obj->x4E = 0;
     obj->x50 = 0;
     obj->radius = 0x80;
-    func_800322A8(obj, obj->kind, 0);
+    Obj_anim_set(obj, obj->kind, 0);
     obj->done = 0;
     obj->routine++;
 }
 
 s32 Sce_flag_test(s32);
-s32 func_80031D5C(s16, s16, s16);
+s32 Angle_turn_step(s16, s16, s16);
 s16 func_8010EB68();
 // Turns toward the target; once facing it, opens the matching talk and starts the talk motion.
 void func_8010E34C(UpdateActor *actor) {
-    s32 turn = func_80031D5C(D_8012BA38, actor->rot.y, actor->turnRate);
+    s32 turn = Angle_turn_step(D_8012BA38, actor->rot.y, actor->turnRate);
 
     actor->rot.y = (actor->rot.y + turn) & 0xFFF;
-    if ((s16)turn == 0 && func_8003A13C() == 0) {
+    if ((s16)turn == 0 && Camera_in_move() == 0) {
         if (((u8 *)actor)[3] & 0x80) {
             if (func_8010EB68() != 0) {
                 MojiTaskExec2(0, 0x48);
@@ -597,13 +597,13 @@ void func_8010E34C(UpdateActor *actor) {
             }
             actor->step = 8;
         }
-        func_800322A8(actor, 8, 0);
+        Obj_anim_set(actor, 8, 0);
         ((u8 *)actor)[0xE] = 8;
         actor->options = 1;
         ((u8 *)actor)[0xB] = 1;
         actor->routine++;
     } else {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     }
 }
 

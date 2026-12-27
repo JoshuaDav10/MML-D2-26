@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern void func_800364B0(s32, void *, s16);
+extern void Sight_probe_check_heading(s32, void *, s16);
 
-/* The sight check looking along the actor's own heading. Callers use the result of func_800364B0,
+/* The sight check looking along the actor's own heading. Callers use the result of Sight_probe_check_heading,
    which is left in the return register although this is declared void. */
-void func_8003648C(s32 probe, void *actor) {
-    func_800364B0(probe, actor, *(s16 *)((u8 *)actor + 0x56));
+void Sight_probe_check(s32 probe, void *actor) {
+    Sight_probe_check_heading(probe, actor, *(s16 *)((u8 *)actor + 0x56));
 }

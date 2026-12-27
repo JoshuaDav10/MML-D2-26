@@ -24,8 +24,8 @@ void func_80101B70(void);
 /* --- engine --- */
 s32  Sce_flag_test(s32 id);
 void Sce_flag_on(s32 id);
-u8  *func_80031418(void);
-void func_8001EB98(u8 *p);
+u8  *Actor_alloc(void);
+void Sce_actor_spawn_unslotted(u8 *p);
 
 extern u8 D_801151DC[];
 
@@ -33,7 +33,7 @@ void func_80101064(EVE_WORK *evp) {
     u8 *p;
 
     if (evp->x4 == 0) {
-        p = func_80031418();
+        p = Actor_alloc();
         if (p != 0) {
             p[0] = 1;
             p[2] = 9;
@@ -266,7 +266,7 @@ s32 func_80101838(EVE_WORK *evp) {
                 func_80101B70();
             } else {
                 Sce_flag_on(0x239);
-                func_8001EB98(D_801151DC);
+                Sce_actor_spawn_unslotted(D_801151DC);
             }
         }
     }

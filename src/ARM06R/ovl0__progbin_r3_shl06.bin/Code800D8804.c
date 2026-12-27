@@ -22,7 +22,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 void func_800D8854(u8 *shot) {
     void func_800354E0();
     s32 func_80039B80();
-    u8 *func_80031598();
+    u8 *Pl_shot_alloc();
     s32 rand();
     void func_800D8E44();
     void Sound_call2();
@@ -37,35 +37,35 @@ void func_800D8854(u8 *shot) {
     func_800354E0(*(s8 *)(shot + 0xD));
     angle.x = func_80039B80();
     func_800D8E44(shot, angle.x, *(s16 *)(shot + 0x64));
-    child = func_80031598();
+    child = Pl_shot_alloc();
     if (child != 0) {
         func_800D8DD8(shot, child);
         func_800D8E44(child, angle.x, *(s16 *)(shot + 0x64) + 0x80 + (rand() & 0x1F));
     }
-    child = func_80031598();
+    child = Pl_shot_alloc();
     if (child != 0) {
         func_800D8DD8(shot, child);
         func_800D8E44(child, angle.x, *(s16 *)(shot + 0x64) - 0x80 + (rand() & 0x1F));
     }
     level = &D_800B56D8;
     if (*level > 0) {
-        child = func_80031598();
+        child = Pl_shot_alloc();
         if (child != 0) {
             func_800D8DD8(shot, child);
             func_800D8E44(child, angle.x, *(s16 *)(shot + 0x64) + 0x100 + (rand() & 0x1F));
         }
-        child = func_80031598();
+        child = Pl_shot_alloc();
         if (child != 0) {
             func_800D8DD8(shot, child);
             func_800D8E44(child, angle.x, *(s16 *)(shot + 0x64) - 0x100 + (rand() & 0x1F));
         }
         if (*level >= 2) {
-            child = func_80031598();
+            child = Pl_shot_alloc();
             if (child != 0) {
                 func_800D8DD8(shot, child);
                 func_800D8E44(child, angle.x, *(s16 *)(shot + 0x64) + 0x180 + (rand() & 0x1F));
             }
-            child = func_80031598();
+            child = Pl_shot_alloc();
             if (child != 0) {
                 func_800D8DD8(shot, child);
                 func_800D8E44(child, angle.x, *(s16 *)(shot + 0x64) - 0x180 + (rand() & 0x1F));
@@ -76,8 +76,8 @@ void func_800D8854(u8 *shot) {
 }
 
 #include "stage_a3_vec.h"
-s32 func_80037694();
-void func_80031930();
+s32 Shot_hit_check();
+void Pl_shot_free();
 void func_800D8C2C();
 void func_800D8D28();
 
@@ -88,9 +88,9 @@ void func_800D8A6C(u8 *shot)
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
     u8 life;
 
-    if (func_80037694(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
         func_800D8C2C(shot);
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
@@ -110,7 +110,7 @@ void func_800D8A6C(u8 *shot)
         *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
         *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
     } else {
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     func_800D8D28(shot);
@@ -126,9 +126,9 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C2C;
 /* Spawn an effect (type 0x80, variant 2) at the actor's position, with
    D_800B56D4 held at 2 or less as its byte at 0xD. */
 void func_800D8C2C(u8 *actor) {
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern s8 D_800B56D4;
-    u8 *effect = func_80031618();
+    u8 *effect = Effect_alloc();
     s32 level;
 
     if (effect != 0) {
@@ -151,8 +151,8 @@ void func_800D8CB8() {
 
 /* Spawns an effect of type 0x83 at this object's position. */
 void func_800D8CC0(u8 *obj) {
-    u8 *func_80031618();
-    u8 *child = func_80031618();
+    u8 *Effect_alloc();
+    u8 *child = Effect_alloc();
 
     if (child != 0) {
         child[0] = 1;
@@ -165,20 +165,20 @@ void func_800D8CC0(u8 *obj) {
 }
 
 /*
- * Draws the shot's trail from 0x14 to 0x2C through func_8003430C, in the
+ * Draws the shot's trail from 0x14 to 0x2C through Hit_capsule_add, in the
  * colour func_800375D4 gives; a set byte at 0xC changes one size value.
  */
 void func_800D8D28(u8 *shot) {
     s32 func_800375D4();
-    void func_8003430C();
+    void Hit_capsule_add();
     extern u8 Player_work[];
     s32 color = func_800375D4(Player_work, 6);
 
     if (*(s8 *)(shot + 0xC) != 0) {
-        func_8003430C(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4,
+        Hit_capsule_add(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4,
                       color | 0x88000000, 0, 0x80);
     } else {
-        func_8003430C(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4,
+        Hit_capsule_add(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4,
                       color | 0x88000000, 0, 0x80);
     }
 }

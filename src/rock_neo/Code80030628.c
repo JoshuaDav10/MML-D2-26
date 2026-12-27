@@ -4,11 +4,11 @@
 /* Keep these routines in link order. */
 #define ABS_80030628(x) ((x) < 0 ? -(x) : (x))
 
-/* The angle test of func_80030418, but between the object positions at 0x14 and facing a
+/* The angle test of Obj_aim_bearing_flags, but between the object positions at 0x14 and facing a
    heading the caller passes (often the actor's 0x56 plus a head turn). Same result bits:
    2 means the target is ahead, inside the sideways angle. Angles only: nothing tests
    whether something blocks the view. */
-u32 func_80030628(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s16 heading) {
+u32 Obj_bearing_flags_heading(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s16 heading) {
     typedef struct {
         s32 m[8];
     } Matrix_80030628;
@@ -70,7 +70,7 @@ u32 func_80030628(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s16 heading) 
 /* The same angle test between two s16 points, behind and sideways only: returns 0x10 when
    the point is behind the heading, 2 when it is ahead with tangent below
    2^(shifts[0] - 9), else 0. It does not test whether something blocks the view. */
-u32 func_8003081C(u16 *from, u16 *to, s16 *shifts, s16 heading) {
+u32 Vec_bearing_flags(u16 *from, u16 *to, s16 *shifts, s16 heading) {
     typedef struct {
         s32 m[8];
     } Matrix_8003081C;
@@ -122,22 +122,22 @@ u32 func_8003081C(u16 *from, u16 *to, s16 *shifts, s16 heading) {
 }
 #undef ABS_8003081C
 
-/* func_80030968 with the default gravity, 0x100. It too aims at the point at target + 0xC4,
+/* Obj_throw_at_gravity with the default gravity, 0x100. It too aims at the point at target + 0xC4,
    which the caller fills first. */
-void func_80030934(s32 from, s32 to, s16 speed, s16 limit) {
-    void func_80030968();
+void Obj_throw_at(s32 from, s32 to, s16 speed, s16 limit) {
+    void Obj_throw_at_gravity();
 
-    func_80030968(from, to, speed, limit, 0x100);
+    Obj_throw_at_gravity(from, to, speed, limit, 0x100);
 }
 
 /* Throws actor at the point at target + 0xC4, which callers fill first; the target's own
    position (0x14) is not read. Velocity goes into 0x44, acceleration (0x4C) is cleared but
    for gravity in y (0x4E). The flight time goes to target + 0xCA, not the thrower's 0x4A;
    that is what the game does, the reason is unknown. */
-void func_80030968(u8 *actor, u8 *target, s16 speed, s16 limit, s16 gravity) {
-    void func_800309E0();
+void Obj_throw_at_gravity(u8 *actor, u8 *target, s16 speed, s16 limit, s16 gravity) {
+    void Vec_throw_velocity();
 
-    func_800309E0(actor + 0x14, target + 0xC4, actor + 0x44, target + 0xCA, speed, limit, gravity);
+    Vec_throw_velocity(actor + 0x14, target + 0xC4, actor + 0x44, target + 0xCA, speed, limit, gravity);
     *(s16 *)(actor + 0x50) = 0;
     *(s16 *)(actor + 0x4C) = 0;
     *(s16 *)(actor + 0x4E) = gravity;
@@ -146,7 +146,7 @@ void func_80030968(u8 *actor, u8 *target, s16 speed, s16 limit, s16 gravity) {
 /* Velocity (8.8 per frame) that carries an object from one point to another at the given
    speed while gravity is added to y each frame, and the flight time in frames. A non-zero
    limit caps the ground distance used for the arc. */
-void func_800309E0(s16 *from, s16 *to, s16 *velocity, s16 *time, s16 speed, s32 limit, s16 gravity) {
+void Vec_throw_velocity(s16 *from, s16 *to, s16 *velocity, s16 *time, s16 speed, s32 limit, s16 gravity) {
     typedef struct {
         s32 x;
         s32 y;
@@ -187,24 +187,24 @@ void func_800309E0(s16 *from, s16 *to, s16 *velocity, s16 *time, s16 speed, s32 
     }
 }
 
-/* func_80030CF0 with the default gravity, 0x100. */
-s16 func_80030CB8(s32 from, s32 to, s16 speed, s16 limit) {
-    s16 func_80030CF0();
+/* Obj_throw_pitch_gravity with the default gravity, 0x100. */
+s16 Obj_throw_pitch(s32 from, s32 to, s16 speed, s16 limit) {
+    s16 Obj_throw_pitch_gravity();
 
-    return ((s16 (*)())func_80030CF0)(from, to, speed, limit, 0x100);
+    return ((s16 (*)())Obj_throw_pitch_gravity)(from, to, speed, limit, 0x100);
 }
 
-s16 func_80030D30(s32, s32, s16, s16, s32);
+s16 Vec_throw_pitch(s32, s32, s16, s16, s32);
 
 /* Launch pitch for a throw from one object's position (0x14) to another's 0xC4 point. */
-s16 func_80030CF0(s32 from, s32 to, s16 speed, s16 limit, s16 gravity) {
-    return func_80030D30(from + 0x14, to + 0xC4, speed, limit, (s32) gravity);
+s16 Obj_throw_pitch_gravity(s32 from, s32 to, s16 speed, s16 limit, s16 gravity) {
+    return Vec_throw_pitch(from + 0x14, to + 0xC4, speed, limit, (s32) gravity);
 }
 
 /* Launch pitch to hit target from source, two s16 points, at the given speed under
    gravity. Here 0 is level, positive is downward and 0x400 straight down, unlike
-   func_8003129C, where 0xC00 is level. Returns 0 when speed is 0. */
-s16 func_80030D30(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
+   Vec_pitch, where 0xC00 is level. Returns 0 when speed is 0. */
+s16 Vec_throw_pitch(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
     typedef struct {
         s32 x;
         s32 y;
@@ -242,7 +242,7 @@ s16 func_80030D30(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
 
 /* Aims an object straight at an s16 point: velocity (0x44, 8.8 per frame) at the given
    speed, frames to get there in 0x4A, acceleration (0x4C to 0x50) cleared. */
-void func_80030EE8(u8 *object, s16 *target, s16 speed) {
+void Obj_aim_velocity(u8 *object, s16 *target, s16 speed) {
     typedef struct {
         s32 x;
         s32 y;
@@ -283,7 +283,7 @@ s32 catan(s32, s32);
 
 /* Heading (0x1000 a full turn, 0 faces -Z) from one 16.16 position toward another on the
    ground plane. */
-s32 func_800310CC(void *from, void *to) {
+s32 Vec_heading_fixed(void *from, void *to) {
     s32 to_x;
     s32 dx;
     s32 dz;
@@ -305,8 +305,8 @@ s32 func_800310CC(void *from, void *to) {
     return heading;
 }
 
-/* The same heading as func_800310CC, from one s16 point to another. */
-s32 func_80031198(s16 *from, s16 *to) {
+/* The same heading as Vec_heading_fixed, from one s16 point to another. */
+s32 Vec_heading(s16 *from, s16 *to) {
     s32 dz = (to[2] - from[2]) << 4;
     s32 dx = (to[0] - from[0]) << 16;
     s32 heading;
@@ -328,7 +328,7 @@ s32 ratan2(s32, s32, s16);
 
 /* The same heading again for s16 points, by ratan2. The result is not masked and can be
    0x1000; callers mask it. catan/ratan2's extra arguments are leftovers. */
-s32 func_80031268(void *from, void *to) {
+s32 Vec_heading_ratan(void *from, void *to) {
     s16 to_x;
 
     to_x = M2C_FIELD(to, s16 *, 0);
@@ -336,8 +336,8 @@ s32 func_80031268(void *from, void *to) {
 }
 
 /* Pitch from one s16 point toward another. Here 0xC00 is level, less is upward (y points
-   down) and more is downward, unlike func_80030D30, where 0 is level. */
-s32 func_8003129C(s16 *from, s16 *to) {
+   down) and more is downward, unlike Vec_throw_pitch, where 0 is level. */
+s32 Vec_pitch(s16 *from, s16 *to) {
     s32 SquareRoot0();
     s32 dx = to[0] - from[0];
     s32 dz = to[2] - from[2];
@@ -350,7 +350,7 @@ s32 func_8003129C(s16 *from, s16 *to) {
    the part's matrix, position and model, records the actor as parent, and hides the part
    on the actor (0xF9 + index * 4 becomes -1). Only large actors keep their part matrices
    at 0x240, where this reads them. No caller found in the C. */
-void func_80031324(u8 *actor, u8 *piece, s16 index) {
+void Obj_part_break_off(u8 *actor, u8 *piece, s16 index) {
     typedef struct {
         s32 w[4];
     } Block_80031324;
@@ -376,7 +376,7 @@ void func_80031324(u8 *actor, u8 *piece, s16 index) {
 
 /* Takes a free actor slot (16 of 0x3C0 bytes, class 0x20) and clears its state, or returns
    0. The caller then sets byte 0 (in use) and byte 2 (which handler runs it). */
-void *func_80031418(void) {
+void *Actor_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -415,8 +415,8 @@ void *func_80031418(void) {
 }
 
 /* Takes a free large-actor slot (4 of 0x5A4 bytes, class 0x40), cleared like
-   func_80031418, or returns 0. */
-void *func_80031498(void) {
+   Actor_alloc, or returns 0. */
+void *Big_actor_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -456,7 +456,7 @@ void *func_80031498(void) {
 
 /* Takes a free slot of the shot pool (32 of 0x10C bytes, class 0x60), or returns 0. Stage
    code builds enemy shots in these, and also flashes, shadows and thrown objects. */
-void *func_80031518(void) {
+void *Shot_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -496,7 +496,7 @@ void *func_80031518(void) {
 
 /* Takes a free slot of the 16-entry 0x10C-byte pool used for the player's shots (class
    0x10), or returns 0. */
-void *func_80031598(void) {
+void *Pl_shot_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -536,7 +536,7 @@ void *func_80031598(void) {
 
 /* Takes a free slot of the effect pool (64 of 0x48 bytes, class 0x80; two bit words record
    which are taken), or returns 0. Used for particles, small effects and some shots. */
-void *func_80031618(void) {
+void *Effect_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -575,7 +575,7 @@ void *func_80031618(void) {
 
 /* Takes a free event-work slot (16 of 0x24 bytes, class 0xC0), or returns 0. Stage code
    uses them for script controllers and spawners; Close_EVE_WORK frees one. */
-void *func_800316BC(void) {
+void *Eve_work_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -611,7 +611,7 @@ void *func_800316BC(void) {
 /* Takes a free slot of the small object pool (32 of 0x50 bytes, class 0xE0), or returns 0.
    Stage code puts effects, props and child parts in these; the game's name for them is
    unknown. */
-void *func_80031734(void) {
+void *Small_obj_alloc(void) {
     typedef struct {
         u8 pad0[2];
         s16 kind;
@@ -644,9 +644,9 @@ void *func_80031734(void) {
     return 0;
 }
 
-/* Takes slot number slot of the small object pool (see func_80031734), or returns 0 if it
+/* Takes slot number slot of the small object pool (see Small_obj_alloc), or returns 0 if it
    is taken or out of range. */
-void *func_800317AC(s32 slot) {
+void *Small_obj_alloc_at(s32 slot) {
     typedef struct {
         u8 pad0[2];
         s16 kind;

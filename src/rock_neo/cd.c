@@ -211,7 +211,7 @@ void func_8001B858(void) {
 }
 
 extern s32 D_800989B0;
-extern u8 D_80098AB8;
+extern u8 Cd_status;
 extern s16 D_800AD14E;
 
 /* Steps the start of an XA voice stream: set filter, position and volume. */
@@ -253,11 +253,11 @@ void func_8001B89C(void) {
             func_8001D2BC(2, loc, &D_80098A98_b);
             func_8001D2BC(0x1B, 0, &D_80098A98_b);
             D_80098828 = 0;
-            D_80098AB8 = D_80098A98[0];
+            Cd_status = D_80098A98[0];
         }
         D_800989C4++;
     case 3:
-        if (!(D_80098AB8 & 0x20)) {
+        if (!(Cd_status & 0x20)) {
             if ((u32)++D_80098828 >= 0x96) {
                 D_8009896C |= 0x10;
             }
@@ -677,8 +677,8 @@ void func_8001C95C(void) {
     }
     if (D_800988D0 == 2) {
         func_8001D2BC(1, 0, &D_80098A98_b);
-        D_80098AB8 = D_80098A98[0];
-        if (D_80098AB8 & 0x20) {
+        Cd_status = D_80098A98[0];
+        if (Cd_status & 0x20) {
             func_8001D2BC(0x11, 0, &D_80098A98_b);
             D_800989D8 = CdPosToInt(&D_80098A9D);
             if (D_800989D8 >= (u32)D_800989B0) {
@@ -718,7 +718,7 @@ void func_8001CAAC(void) {
 extern u8 D_8009896C;
 extern u16 D_800AD142[];
 extern u8 D_800988D0;
-extern u8 D_80098AB8;
+extern u8 Cd_status;
 void func_8001D394(u8);
 void CdReadyCallback(s32);
 void func_8001CC08();
@@ -745,7 +745,7 @@ void func_8001CB7C(void) {
     CdSyncCallback((s32)func_8001CC08);
     func_8001D254(9, 0, D_80098A98);
     D_800988D0 = 0;
-    D_80098AB8 = 0;
+    Cd_status = 0;
 }
 
 extern u8 D_80098964;

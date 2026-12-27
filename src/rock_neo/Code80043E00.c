@@ -3,8 +3,8 @@
 /* Keep these routines in link order. */
 /* Spawns a hit effect of the given kind at the actor's position. */
 void func_80043E00(u8 *actor, s32 kind) {
-    extern u8 *func_80031618();
-    u8 *child = func_80031618();
+    extern u8 *Effect_alloc();
+    u8 *child = Effect_alloc();
 
     if (child != 0) {
         child[0] = 9;
@@ -21,16 +21,16 @@ void func_80043E00(u8 *actor, s32 kind) {
 void func_80043E78(u8 *actor) {
     extern u8 Player_work[];
     extern s32 func_800375D4();
-    void func_8003430C();
+    void Hit_capsule_add();
     s32 width;
     s32 color;
 
     width = *(u16 *)(actor + 0x98);
     color = func_800375D4(Player_work, 1);
     if (*(s8 *)(actor + 0xC) != 0) {
-        func_8003430C(actor + 0x14, width, actor + 0x2C, width, 0x200, 0x6000, actor[1], actor + 0xC4, color | 0x8000000, 0, 0x80);
+        Hit_capsule_add(actor + 0x14, width, actor + 0x2C, width, 0x200, 0x6000, actor[1], actor + 0xC4, color | 0x8000000, 0, 0x80);
     } else {
-        func_8003430C(actor + 0x14, width, actor + 0x2C, width, 0x200, 0x4000, actor[1], actor + 0xC4, color | 0x8000000, 0, 0x80);
+        Hit_capsule_add(actor + 0x14, width, actor + 0x2C, width, 0x200, 0x4000, actor[1], actor + 0xC4, color | 0x8000000, 0, 0x80);
     }
 }
 

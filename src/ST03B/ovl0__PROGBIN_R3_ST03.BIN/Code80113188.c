@@ -57,14 +57,14 @@ void func_801132BC(u8 *work) {
 }
 
 void ScaleMatrix(void *, s32 *);
-void func_8002F9C4(void *, void *);
+void Obj_model_set(void *, void *);
 
 /* Initialises an effect actor: unit matrix scaled down and turned about Y. */
 void func_801132F8(u8 *actor) {
     s32 scale[4];
 
     actor[0] |= 6;
-    func_8002F9C4(actor, actor + 3);
+    Obj_model_set(actor, actor + 3);
     M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
     M2C_FIELD(actor, s32 *, 0x1C) = 0;
     M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
@@ -169,11 +169,11 @@ void func_8011379C(u8 *actor) {
 
 extern s32 D_8011C804[];
 extern u8 *D_8011C8C0[];
-u8 *func_8003AC24(s32);
+u8 *Model_find(s32);
 
 /* Loads the script resource and selects the sequence for this kind. */
 void func_801137E4(u8 *actor) {
-    u8 *res = func_8003AC24(D_8011C804[actor[3]]);
+    u8 *res = Model_find(D_8011C804[actor[3]]);
 
     *(u8 **)(actor + 0x20) = res;
     if (res == 0) {
@@ -370,8 +370,8 @@ extern u8 D_8011C9FD[];
 
 /* Loads both resources and resets the five animation tracks. */
 void func_80113DB8(u8 *actor) {
-    if ((*(u8 **)(actor + 0x1C) = func_8003AC24(0x130000)) == 0
-        || (*(u8 **)(actor + 0x20) = func_8003AC24(0x130200)) == 0) {
+    if ((*(u8 **)(actor + 0x1C) = Model_find(0x130000)) == 0
+        || (*(u8 **)(actor + 0x20) = Model_find(0x130200)) == 0) {
         Close_EVE_WORK(actor);
         return;
     }
@@ -449,7 +449,7 @@ extern s32 D_8008CE04;
 extern s32 D_8008CE3C;
 s32 Sound_call();
 s32 func_80043340();
-s32 func_8003A13C();
+s32 Camera_in_move();
 
 typedef struct {
     u8 state;
@@ -513,7 +513,7 @@ void func_80114140(void *arg) {
         }
         break;
     case 6:
-        if (((s32 (*)())func_8003A13C)() == 0) {
+        if (((s32 (*)())Camera_in_move)() == 0) {
             ((void (*)(void *))func_80042314)((void *)&Player_work);
             player->talkTo = 0;
             player->state |= 2;

@@ -2,7 +2,7 @@
 
 extern s16 D_80089C6C[][4];
 extern s8 D_800B56CC;
-void func_800341BC();
+void Hit_sphere_add();
 void func_8002C8CC();
 void func_80051BAC();
 
@@ -17,9 +17,9 @@ void func_800D8804(u8 *shot)
     pos[1] = *(u16 *)(shot + 0x92);
     pos[2] = *(u16 *)(shot + 0x94);
     if (*(s8 *)(shot + 0xC) != 0) {
-        func_800341BC(pos, 8, 0, 0x6000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(pos, 8, 0, 0x6000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
     } else {
-        func_800341BC(pos, 8, 0, 0x4000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(pos, 8, 0, 0x4000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
     }
     func_8002C8CC(shot, 0x18, 0x200, 0);
     func_80051BAC(shot);
@@ -38,7 +38,7 @@ void func_800D8928(u8 *shot) {
     extern s16 func_80039B80();
     extern void RotMatrixYXZ();
     extern void ApplyMatrix();
-    extern void func_80030150();
+    extern void Vec_fixed_to_short();
     extern void func_800D94C0();
     extern s16 func_800D90B0();
     extern void Sound_call2();
@@ -80,11 +80,11 @@ void func_800D8928(u8 *shot) {
     *(s32 *)(shot + 0x88) = 0x3D48000E;
     *(s32 *)(shot + 0x8C) = 0x2C808080;
     *(s16 *)(shot + 0x4E) = 0x200;
-    func_80030150(shot + 0x1C, shot + 0x14);
+    Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
     *(s32 *)(shot + 0x34) = *(s32 *)(shot + 0x1C) - (*(s16 *)(shot + 0x44) << 10);
     *(s32 *)(shot + 0x38) = *(s32 *)(shot + 0x20);
     *(s32 *)(shot + 0x3C) = *(s32 *)(shot + 0x24) - (*(s16 *)(shot + 0x48) << 10);
-    func_80030150(shot + 0x34, shot + 0x2C);
+    Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
     *(u8 **)(shot + 0x78) = W_800D95B0;
     shot[0x96] = W_800D95BC[0].first;
     shot[0x97] = W_800D95BC[0].second;
@@ -114,12 +114,12 @@ typedef struct { s16 x, y, z, w; } Short4_800D8B90;
  */
 void func_800D8B90(u8 *shot) {
     void func_800D94C0();
-    s32 func_80037694();
-    u8 *func_80031618();
-    void func_80031930();
+    s32 Shot_hit_check();
+    u8 *Effect_alloc();
+    void Pl_shot_free();
     void func_800D9450();
     void func_800D935C();
-    void func_80030150();
+    void Vec_fixed_to_short();
     s16 func_800D90B0();
     extern u8 D_800C1B60;
     extern s32 W_800D95BC[][2];
@@ -129,25 +129,25 @@ void func_800D8B90(u8 *shot) {
     s32 unused[2];
 
     func_800D94C0(shot);
-    if (func_80037694(shot, 0) || *(s16 *)(shot + 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0) || *(s16 *)(shot + 0x7C) != 0) {
         *(s32 *)(shot + 0x9C) = 0;
-        child = func_80031618();
+        child = Effect_alloc();
         if (child != 0) {
             func_800D9450(shot, child);
         }
         shot[0] = 0;
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     *(Fixed4_800D8B90 *)(shot + 0x34) = *(Fixed4_800D8B90 *)(shot + 0x1C);
     *(Short4_800D8B90 *)(shot + 0x2C) = *(Short4_800D8B90 *)(shot + 0x14);
     *(u32 *)(shot + 0x8C) = 0x2C808080;
     func_800D935C(shot);
-    func_80030150(shot + 0x34, shot + 0x2C);
-    func_80030150(shot + 0x1C, shot + 0x14);
+    Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
+    Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
     if ((u32)(D_800C1B60 - 0x10) < 2 && *(s16 *)(shot + 0x16) >= -1) {
         shot[0] = 0;
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
 
@@ -172,8 +172,8 @@ void func_800D8B90(u8 *shot) {
     shot[0x97] = W_800D95C0[shot[9]][0];
 }
 
-u8 *func_80031618();
-void func_80031930();
+u8 *Effect_alloc();
+void Pl_shot_free();
 void func_800D9450();
 
 /* Sets the colour and end point of a finishing shot, spawns a follow-up object if a slot is free, and removes the shot. */
@@ -189,12 +189,12 @@ void func_800D8D60(u8 *shot)
     *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    child = func_80031618();
+    child = Effect_alloc();
     if (child != 0) {
         func_800D9450(shot, child);
     }
     shot[0] = 0;
-    func_80031930(shot);
+    Pl_shot_free(shot);
 }
 
 typedef struct { s32 x, y, z, w; } Fix_800D8DF4;
@@ -204,27 +204,27 @@ typedef struct { s32 first, second; } Frame_800D8DF4;
 /* One frame of a flying shot: move it, pick the next animation frame and blink it
    for 30 frames; then, or when it is stopped, spawn the follow-up and remove it. */
 void func_800D8DF4(u8 *shot) {
-    extern s32 func_80037694();
+    extern s32 Shot_hit_check();
     extern void func_800D935C();
-    extern void func_80030150();
+    extern void Vec_fixed_to_short();
     extern s16 func_800D90B0();
     extern void func_800D94C0();
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern void func_800D9450();
-    extern void func_80031930();
+    extern void Pl_shot_free();
     extern u8 D_800C1B60;
     extern Frame_800D8DF4 W_800D95BC[];
     u8 *burst;
     s16 mask;
 
-    if (func_80037694(shot, 0) != 0 || *(s16 *)(shot + 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0) != 0 || *(s16 *)(shot + 0x7C) != 0) {
         *(s32 *)(shot + 0x9C) = 0;
     } else {
         *(Fix_800D8DF4 *)(shot + 0x34) = *(Fix_800D8DF4 *)(shot + 0x1C);
         *(Pos_800D8DF4 *)(shot + 0x2C) = *(Pos_800D8DF4 *)(shot + 0x14);
         func_800D935C(shot);
-        func_80030150(shot + 0x34, shot + 0x2C);
-        func_80030150(shot + 0x1C, shot + 0x14);
+        Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
+        Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
         if ((D_800C1B60 == 0x10 || D_800C1B60 == 0x11) && *(s16 *)(shot + 0x16) >= -1) {
             goto remove;
         }
@@ -256,13 +256,13 @@ void func_800D8DF4(u8 *shot) {
             return;
         }
     }
-    burst = func_80031618();
+    burst = Effect_alloc();
     if (burst != 0) {
         func_800D9450(shot, burst);
     }
 remove:
     shot[0] = 0;
-    func_80031930(shot);
+    Pl_shot_free(shot);
 }
 
 #include "types.h"
@@ -271,11 +271,11 @@ typedef struct { s16 x, y, z, w; } Short4_800D8FEC;
 
 /* Sets up a shot's colour words and copies its position into the drawing fields. */
 void func_800D8FEC(u8 *shot) {
-    void func_80030150();
+    void Vec_fixed_to_short();
 
     *(u32 *)(shot + 0x88) = 0x3D48000E;
     *(u32 *)(shot + 0x8C) = 0x2C808080;
-    func_80030150(shot + 0x1C, shot + 0x14);
+    Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
     *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14);
     *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 0x10;
     *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18);
@@ -329,16 +329,16 @@ s32 func_800D90B0(ThrownObject *shot) {
                 shot->speedZ >>= 1;
             }
             if (D_800C1B60 == 0xB && shot->pos.y == -1) {
-                func_80031930(shot);
+                Pl_shot_free(shot);
                 Sound_call2(0x102, &shot->pos);
-                effect = (LandingEffect *)func_80031618();
+                effect = (LandingEffect *)Effect_alloc();
                 if (effect != 0) {
                     effect->sprite = *(SpriteWords *)&shot->texture;
                 }
                 func_800D9574(shot, effect);
             } else {
                 Sound_call2(0x129, &shot->pos);
-                effect = (LandingEffect *)func_80031618();
+                effect = (LandingEffect *)Effect_alloc();
                 if (effect != 0) {
                     effect->active = 1;
                     effect->kind = 0x83;
@@ -350,7 +350,7 @@ s32 func_800D90B0(ThrownObject *shot) {
             if (D_800C1B60 != 0xB || shot->pos.y != -1) {
                 Sound_call2(0x129, &shot->pos);
             }
-            effect = (LandingEffect *)func_80031618();
+            effect = (LandingEffect *)Effect_alloc();
             if (effect != 0) {
                 effect->active = 1;
                 effect->kind = 0x83;

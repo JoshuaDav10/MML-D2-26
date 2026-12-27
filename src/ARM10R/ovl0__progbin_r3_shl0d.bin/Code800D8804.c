@@ -11,7 +11,7 @@ extern u8 Player_work[];
 void func_800354E0();
 s32 func_800375D4(void *, s32);
 void func_800D8AB8();
-void func_8002F9C4();
+void Obj_model_set();
 void func_800D8D08();
 void Sound_call2();
 
@@ -46,7 +46,7 @@ void func_800D8840(u8 *shot)
     *(s32 *)(shot + 0xC8) = W_800D9288[level];
     func_800D8AB8(shot);
     *(s32 *)(shot + 0xB4) = 0x2808080;
-    func_8002F9C4(shot, 0);
+    Obj_model_set(shot, 0);
     for (i = 0; i < 16; i++) {
         *(s32 *)(shot + i * 4 + 0xCC) = 0;
     }
@@ -62,7 +62,7 @@ void func_800D8988(u8 *shot) {
     extern s32 func_800D9010();
     void func_800D8D08();
     extern void Sound_call2();
-    extern void func_80031930();
+    extern void Pl_shot_free();
     extern s16 D_800B5712[];
     u8 *trail;
 
@@ -82,7 +82,7 @@ void func_800D8988(u8 *shot) {
         if (D_800B5712[0] == 0) {
         remove:
             Sound_call2(0x137, shot + 0x14);
-            func_80031930(shot);
+            Pl_shot_free(shot);
             return;
         }
         if (D_800B5712[0] != 0x7FFF) {
@@ -110,7 +110,7 @@ s32 func_800D8A6C(void) {
 }
 
 #include "stage_a3_vec.h"
-extern u16 D_800B5206;
+extern u16 Player_heading;
 extern A3SVec D_800B5578;
 s32 func_80039B80();
 void RotMatrixYXZ();
@@ -124,7 +124,7 @@ void func_800D8AB8(u8 *shot)
     A3SVec rotation, base;
 
     rotation.x = func_80039B80();
-    rotation.y = D_800B5206 & 0xFFF;
+    rotation.y = Player_heading & 0xFFF;
     rotation.z = (*(u16 *)0x1F800002 & 0xF) << 8;
     RotMatrixYXZ(&rotation, shot + 0x8C);
     scale.x = scale.y = scale.z = 0x1000;
@@ -160,7 +160,7 @@ typedef struct { u8 pad0; u8 length; u8 pad2[2]; s32 width; s32 color; } Trail_8
 /* Draw the shot's trail as segments ahead of its position, one per 8 units of the
    length at 0xBD and a shorter one for the rest, then clear each segment's words. */
 void func_800D8D08(u8 *shot) {
-    void func_8003430C();
+    void Hit_capsule_add();
     Vec_800D8D08 step;
     Sv_800D8D08 a;
     Sv_800D8D08 b;
@@ -181,7 +181,7 @@ void func_800D8D08(u8 *shot) {
         b.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)end) >> 16;
         b.y = (*(s32 *)(shot + 0x20) + step.y * (u8)end) >> 16;
         b.z = (*(s32 *)(shot + 0x24) + step.z * (u8)end) >> 16;
-        func_8003430C(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
+        Hit_capsule_add(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
                       shot + 0xCC + i * 4, trail->color | 0x08000000, 0, 0x80);
         *(s32 *)(shot + i * 8 + 0xCC) = 0;
         *(s32 *)(shot + i * 8 + 0xD0) = 0;
@@ -194,7 +194,7 @@ void func_800D8D08(u8 *shot) {
         b.x = (*(s32 *)(shot + 0x1C) + step.x * ((i * 8) & 0xF8)) >> 16;
         b.y = (*(s32 *)(shot + 0x20) + step.y * ((i * 8) & 0xF8)) >> 16;
         b.z = (*(s32 *)(shot + 0x24) + step.z * ((i * 8) & 0xF8)) >> 16;
-        func_8003430C(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
+        Hit_capsule_add(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
                       shot + 0xCC + i * 4, trail->color | 0x08000000, 0, 0x80);
         *(s32 *)(shot + i * 8 + 0xCC) = 0;
         *(s32 *)(shot + i * 8 + 0xD0) = 0;
@@ -213,7 +213,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D9010;
  */
 s32 func_800D9010(u8 *shot) {
     s32 func_80049C54();
-    u8 *func_80031618();
+    u8 *Effect_alloc();
     extern u8 W_800D92A8[];
     Vector_800D9010 velocity;
     Short4_800D9010 next;
@@ -234,7 +234,7 @@ s32 func_800D9010(u8 *shot) {
         point.z = (*(s32 *)(shot + 0x24) + velocity.z * i) >> 16;
         if (func_80049C54(&next, &point, W_800D92A8, 0xFFFF) != 0) {
             if ((*(u16 *)0x1F800002 & 3) == 0) {
-                child = func_80031618();
+                child = Effect_alloc();
                 if (child != 0) {
                     child[0] = 1;
                     child[2] = 0x8A;

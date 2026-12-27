@@ -32,7 +32,7 @@ void func_80044BA0(u8 *actor) {
     extern u8 D_8008A235[];
     extern u8 D_8008A240[];
     extern u8 D_8008A248[];
-    void func_80031988();
+    void Effect_free();
     s32 unused[2];
     u8 frame;
 
@@ -40,7 +40,7 @@ void func_80044BA0(u8 *actor) {
     if (--actor[0xB] == 0) {
         frame = ++actor[0xA];
         if (frame >= 6) {
-            func_80031988(actor);
+            Effect_free(actor);
         } else {
             actor[0xB] = D_8008A240[frame];
             actor[0x22] = D_8008A234[frame * 2];

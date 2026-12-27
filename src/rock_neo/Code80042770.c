@@ -9,8 +9,8 @@ void func_80042770(u8 *actor) {
     typedef struct { u8 pad[0x4F8]; Slot_80042770 slots[2]; } Actor_80042770;
     extern Game_80042770 Game_work;
     extern Frames_80042770 D_80089A84[];
-    void func_800320B8();
-    void func_800321C8();
+    void Pl_anim_set();
+    void Pl_anim2_set();
     s32 func_80037664();
     s32 func_80042458();
     void func_80041E90();
@@ -28,10 +28,10 @@ void func_80042770(u8 *actor) {
         break;
     case 1:
         if (!(actor[0x174] & 4)) {
-            func_800320B8(actor, actor[0xAC], D_80089A84[kind].ready);
+            Pl_anim_set(actor, actor[0xAC], D_80089A84[kind].ready);
         }
         actor[0x104] = func_80042458(actor);
-        func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].ready);
+        Pl_anim2_set(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].ready);
         actor[0x178]++;
         actor[0x174] |= 0x10;
         break;
@@ -136,8 +136,8 @@ void func_80042B58(u8 *actor) {
     typedef struct { u8 pad[0x4F8]; Slot_80042B58 slots[2]; } Actor_80042B58;
     extern Game_80042B58 Game_work;
     extern Frames_80042B58 D_80089A84[];
-    void func_800320B8();
-    void func_800321C8();
+    void Pl_anim_set();
+    void Pl_anim2_set();
     void func_80041E90();
     void Pl00_shot_enable_off();
     s8 state = *(s8 *)(actor + 0x178);
@@ -155,8 +155,8 @@ void func_80042B58(u8 *actor) {
     case 2:
         actor[0x174] &= 0xCF;
         if (actor[0x100] >= D_80089A84[kind].cool) {
-            func_800320B8(actor, actor[0xAC], D_80089A84[kind].fire);
-            func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].fire);
+            Pl_anim_set(actor, actor[0xAC], D_80089A84[kind].fire);
+            Pl_anim2_set(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].fire);
         }
         if ((pressed & *(u16 *)(actor + 0x13C)) && ((Actor_80042B58 *)actor)->slots[kind].ammo > 0) {
             break;
@@ -165,8 +165,8 @@ void func_80042B58(u8 *actor) {
         actor[0x110] = 0;
         break;
     case 3:
-        func_800320B8(actor, actor[0xAC], D_80089A84[kind].cool);
-        func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].cool);
+        Pl_anim_set(actor, actor[0xAC], D_80089A84[kind].cool);
+        Pl_anim2_set(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].cool);
         actor[0x178]++;
         actor[0x110] = 0;
         break;
@@ -265,8 +265,8 @@ void func_80042F78(u8 *actor) {
     typedef struct { u8 pad[0x4F8]; Slot_80042F78 slots[2]; } Actor_80042F78;
     extern Game_80042F78 Game_work;
     extern Frames_80042F78 D_80089A84[];
-    void func_800320B8();
-    void func_800321C8();
+    void Pl_anim_set();
+    void Pl_anim2_set();
     s32 func_80037664();
     s32 func_800423DC();
     void func_80041E90();
@@ -284,10 +284,10 @@ void func_80042F78(u8 *actor) {
         break;
     case 1:
         if (!(actor[0x174] & 4)) {
-            func_800320B8(actor, actor[0xAC], D_80089A84[kind].ready);
+            Pl_anim_set(actor, actor[0xAC], D_80089A84[kind].ready);
         }
         actor[0x104] = func_800423DC(actor);
-        func_800321C8(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].ready);
+        Pl_anim2_set(actor, actor[0x174] & 3, actor[0x104], D_80089A84[kind].ready);
         actor[0x178]++;
         actor[0x174] |= 0x20;
         break;

@@ -2,9 +2,9 @@
 
 /* Keep these routines in link order. */
 /* Starts animation `index` of an object at step `step` and unpacks its pose. Unlike
- * func_800322A8 it leaves the matrices to the caller. */
-void func_80032304(u8 *actor, s32 index, s32 step) {
-    void func_80033A28();
+ * Obj_anim_set it leaves the matrices to the caller. */
+void Obj_anim_set_pose(u8 *actor, s32 index, s32 step) {
+    void Obj_pose_unpack();
     u8 *steps;
 
     steps = (*(u8 ***)(actor + 0x90))[index];
@@ -13,19 +13,19 @@ void func_80032304(u8 *actor, s32 index, s32 step) {
     steps += step * 8;
     *(u8 **)(actor + 0x98) = steps;
     *(s32 *)(actor + 0xA4) = *(s32 *)steps;
-    func_80033A28(actor);
+    Obj_pose_unpack(actor);
 }
 
 #include "stage_anim_step.h"
 
-void func_800329D4(StageAnimActor *actor);
-void func_800325D4(StageAnimActor *actor);
+void Pl_pose_unpack(StageAnimActor *actor);
+void Pl_model_build(StageAnimActor *actor);
 
 /* One frame of the player's main animation track, shown at once. When the step's time runs
  * out: go to the next step, or for a negative `next` either hold (-1) or jump to step
- * next & 0x7F. Every frame it then unpacks the pose of both tracks (func_800329D4) and
- * builds the player's part matrices (func_800325D4). */
-void func_8003234C(StageAnimActor *actor) {
+ * next & 0x7F. Every frame it then unpacks the pose of both tracks (Pl_pose_unpack) and
+ * builds the player's part matrices (Pl_model_build). */
+void Pl_anim_step(StageAnimActor *actor) {
     StageAnimStep *step = actor->step;
 
     if (--*((s8 *)actor + 0xA5) == 0) {
@@ -44,15 +44,15 @@ void func_8003234C(StageAnimActor *actor) {
             actor->current = *(s32 *)actor->step;
         }
     }
-    func_800329D4(actor);
-    func_800325D4(actor);
+    Pl_pose_unpack(actor);
+    Pl_model_build(actor);
 }
 
 #include "stage_anim_323fc.h"
 
-/* One frame of the player's second animation track, stepping as func_8003234C does.
- * `parts` (kept at +0x106) says which parts func_800325D4 takes from this track. */
-void func_800323FC(u8 *actor, s16 parts) {
+/* One frame of the player's second animation track, stepping as Pl_anim_step does.
+ * `parts` (kept at +0x106) says which parts Pl_model_build takes from this track. */
+void Pl_anim2_step(u8 *actor, s16 parts) {
     Frame_800323FC *frame;
     s8 next;
     s32 count;

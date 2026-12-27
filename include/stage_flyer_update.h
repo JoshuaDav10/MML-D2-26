@@ -11,8 +11,8 @@ typedef struct {
     ActorVector spin;
 } FlyerState;
 
-s16 func_80031D5C(s16 target, s16 current, s16 step);
-/* The flyer uses the whole result word of func_80031D5C. Other code in the
+s16 Angle_turn_step(s16 target, s16 current, s16 step);
+/* The flyer uses the whole result word of Angle_turn_step. Other code in the
  * same stage files needs the 16-bit result declared above, so the flyer calls
  * it through this type. */
 typedef s32 (*WordTurnStep)(s16 target, s16 current, s16 step);
@@ -50,7 +50,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
     switch (actor->routine) {
     case 0:
         setup(actor);
-        func_800322A8(actor, 1, 0);
+        Obj_anim_set(actor, 1, 0);
         setFlagsFF(actor, 0);
         setFlag107(actor, 1);
         actor->routine = 1;
@@ -70,7 +70,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
             pickSpin(actor, temp);
         }
         watchPlayer(actor);
-        func_80032488(actor);
+        Obj_anim_step(actor);
         if (actor->step == 0) {
             actor->routine = 2;
         } else {
@@ -89,7 +89,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         break;
     case 3:
         /* The player is near: walk with the back turned to the player. */
-        temp = func_80031BEC(&player->pos, &actor->pos, actor->rot.y,
+        temp = Vec_turn_step(&player->pos, &actor->pos, actor->rot.y,
                              actor->turnRate);
         actor->rot.y = (actor->rot.y + temp) & 0xFFF;
         if (move(actor, &temp)) {
@@ -107,14 +107,14 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         /* The player is nearer: take off at the right point of the animation. */
         if (actor->seq0 == 0 || actor->seq0 == 8) {
             Sound_call2(0x109, &actor->pos.x);
-            func_800322A8(actor, 4, 0);
+            Obj_anim_set(actor, 4, 0);
             setFlagsFF(actor, 1);
             setFlag107(actor, 1);
             actor->rise = -0x100;
             actor->x74 = 1;
             actor->routine++;
         } else {
-            func_80032488(actor);
+            Obj_anim_step(actor);
         }
         if (move(actor, &temp)) {
             return;
@@ -129,12 +129,12 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
     case 5:
         /* Climb until the take-off animation ends. */
         if (actor->seqCode < 0) {
-            func_800322A8(actor, 3, 0);
+            Obj_anim_set(actor, 3, 0);
             setFlagsFF(actor, 1);
             setFlag107(actor, 0);
             actor->routine++;
         } else {
-            func_80032488(actor);
+            Obj_anim_step(actor);
         }
         if (move(actor, &temp)) {
             return;
@@ -165,7 +165,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         goto animate;
     case 8:
         /* Turn to the new heading, then go back to circling. */
-        temp = ((WordTurnStep)func_80031D5C)(actor->targetAngle, actor->rot.y,
+        temp = ((WordTurnStep)Angle_turn_step)(actor->targetAngle, actor->rot.y,
                                              actor->turnRate);
         actor->rot.y = (actor->rot.y + temp) & 0xFFF;
         if (temp == 0) {
@@ -173,7 +173,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         }
     /* Written out in each of the three cases, this call compiles differently. */
     animate:
-        func_80032488(actor);
+        Obj_anim_step(actor);
         break;
     }
     state->x0 = 0;

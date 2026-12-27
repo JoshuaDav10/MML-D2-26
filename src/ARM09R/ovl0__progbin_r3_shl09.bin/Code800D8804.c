@@ -24,7 +24,7 @@ void func_800D8884(u8 *shot) {
     extern u8 W_800D96F8[];
     extern void func_800354E0();
     extern void func_800D9570();
-    void func_8002F9C4();
+    void Obj_model_set();
     extern void func_800D8F50();
     extern void Sound_call2();
 
@@ -40,7 +40,7 @@ void func_800D8884(u8 *shot) {
     *(Fix_800D8884 *)(shot + 0x34) = *(Fix_800D8884 *)(shot + 0x1C);
     *(Pos_800D8884 *)(shot + 0x2C) = *(Pos_800D8884 *)(shot + 0x14);
     *(s32 *)(shot + 0xB4) = 0x2808080;
-    func_8002F9C4(shot, shot + 3);
+    Obj_model_set(shot, shot + 3);
     func_800D8F50(shot);
     Sound_call2(0x12E, shot + 0x14);
     shot[0xF] = 0xD;
@@ -57,7 +57,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D896C;
  * set-up routines, and for counts 8 to 10 it calls func_800D922C.
  */
 void func_800D896C(u8 *shot) {
-    void func_80031930();
+    void Pl_shot_free();
     void func_800D942C();
     void func_800D9570();
     void func_800D8F50();
@@ -67,7 +67,7 @@ void func_800D896C(u8 *shot) {
 
     timer = --shot[0xF];
     if (timer == 0) {
-        func_80031930(shot);
+        Pl_shot_free(shot);
         return;
     }
     if (timer == 9) {
@@ -98,7 +98,7 @@ extern A3SVec D_800B5578;
 s32 func_80039B80();
 void RotMatrixYXZ();
 void ScaleMatrix();
-void func_8002F9C4();
+void Obj_model_set();
 s32 func_80037634(void *, s32);
 void func_800D9398();
 void func_800D9608();
@@ -131,7 +131,7 @@ void func_800D8A98(u8 *shot)
     *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
     *(A3SVec *)(shot + 0x2C) = *(A3SVec *)(shot + 0x14);
     *(s32 *)(shot + 0xB4) = 0x2808080;
-    func_8002F9C4(shot, shot + 3);
+    Obj_model_set(shot, shot + 3);
     func_800D9398(shot);
     shot[0xE] = 4;
     stat = func_80037634(Player_work, 9);
@@ -143,14 +143,14 @@ typedef struct { s32 x, y, z, w; } Fix_800D8C64;
 typedef struct { s16 x, y, z, w; } Pos_800D8C64;
 
 /* One frame of a flying shot: count down its timer and move it by its speed;
-   when the timer runs out or func_80037694 reports a stop, go to state 2. */
+   when the timer runs out or Shot_hit_check reports a stop, go to state 2. */
 void func_800D8C64(u8 *shot) {
-    extern s32 func_80037694();
+    extern s32 Shot_hit_check();
     void func_800D9398();
 
     if (--*(s8 *)(shot + 0xF) == 0) {
         shot[8] = 2;
-    } else if (func_80037694(shot, 0) != 0) {
+    } else if (Shot_hit_check(shot, 0) != 0) {
         shot[8] = 2;
     } else {
         *(Fix_800D8C64 *)(shot + 0x34) = *(Fix_800D8C64 *)(shot + 0x1C);
@@ -173,7 +173,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8D68;
  * colour word at 0xB4 by the count at 0xE, then counts it down.
  */
 void func_800D8D68(u8 *shot) {
-    void func_80031930();
+    void Pl_shot_free();
     u8 *matrix = shot + 0x8C;
     Short4_800D8D68 angle;
     Vector_800D8D68 scale;
@@ -191,7 +191,7 @@ void func_800D8D68(u8 *shot) {
     ScaleMatrix(matrix, &scale);
     timer = --shot[0xE];
     if (timer == 0) {
-        func_80031930(shot);
+        Pl_shot_free(shot);
     }
 }
 
@@ -224,13 +224,13 @@ typedef struct { u8 first, second; } Frame_800D8EDC;
    after the sixth. */
 void func_800D8EDC(u8 *shot) {
     extern Frame_800D8EDC W_800D9724[];
-    extern void func_80031930();
+    extern void Pl_shot_free();
 
     shot[0xD]++;
     shot[0x96] = W_800D9724[*(s8 *)(shot + 0xD)].first;
     shot[0x97] = W_800D9724[*(s8 *)(shot + 0xD)].second;
     if (*(s8 *)(shot + 0xD) >= 6) {
-        func_80031930(shot);
+        Pl_shot_free(shot);
     }
 }
 
@@ -245,7 +245,7 @@ void func_800D8F50(u8 *shot) {
     s32 func_800375D4();
     void func_8007AC28();
     void ApplyMatrix();
-    void func_8003430C();
+    void Hit_capsule_add();
     extern u8 Player_work[];
     extern Matrix_800D8F50 D_800B53F8;
     extern s32 W_800D9758[];
@@ -293,7 +293,7 @@ void func_800D8F50(u8 *shot) {
     vec.z = W_800D979C[level][0] + 0x1000;
     vec.y = W_800D9798[level][0] + 0x1000;
     ScaleMatrix(matrix, &vec);
-    func_8003430C(&point, W_800D9778[level], shot + 0x14, W_800D9778[level], 0x200, 0x4000, shot[1],
+    Hit_capsule_add(&point, W_800D9778[level], shot + 0x14, W_800D9778[level], 0x200, 0x4000, shot[1],
                   shot + 0xBC, color | 0x28000000, 0, 0x80);
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
@@ -301,7 +301,7 @@ void func_800D8F50(u8 *shot) {
 
 extern s8 D_800B56EC;
 s32 func_800375D4(void *, s32);
-void func_8003430C();
+void Hit_capsule_add();
 
 /* Draws an effect between two points a short way from the player, raised, in a random direction. */
 void func_800D922C(u8 *shot)
@@ -323,19 +323,19 @@ void func_800D922C(u8 *shot)
     start.x = (origin.x + (direction.x << 8)) >> 16;
     start.y = (origin.y + (direction.y << 8)) >> 16;
     start.z = (origin.z + (direction.z << 8)) >> 16;
-    func_8003430C(&end, width, &start, width, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x28000000, 0, 0x80);
+    Hit_capsule_add(&end, width, &start, width, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x28000000, 0, 0x80);
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-/* Draw the shot's trail from 0x14 to 0x2C through func_8003430C, in the colour
+/* Draw the shot's trail from 0x14 to 0x2C through Hit_capsule_add, in the colour
    W_800D9704 gives for D_800B56EC, then clear the two words at 0xC4. */
 void func_800D9398(u8 *shot) {
     extern s32 W_800D9704[];
-    void func_8003430C();
+    void Hit_capsule_add();
     s8 level = *(u8 *)&D_800B56EC;
 
-    func_8003430C(shot + 0x14, 8, shot + 0x2C, 0x5C, 0x200, 0x4000, shot[1], shot + 0xC4,
+    Hit_capsule_add(shot + 0x14, 8, shot + 0x2C, 0x5C, 0x200, 0x4000, shot[1], shot + 0xC4,
                   W_800D9704[level] | 0x08000000, 0, 0x80);
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
@@ -343,8 +343,8 @@ void func_800D9398(u8 *shot) {
 
 /* Spawns an effect of this object's type, linked to its byte at 0x1. */
 void func_800D942C(u8 *shot) {
-    u8 *func_80031598();
-    u8 *child = func_80031598();
+    u8 *Pl_shot_alloc();
+    u8 *child = Pl_shot_alloc();
 
     if (child != 0) {
         child[0] = 1;
@@ -355,7 +355,7 @@ void func_800D942C(u8 *shot) {
 }
 
 extern A3SVec D_800B5558;
-u8 *func_80031598();
+u8 *Pl_shot_alloc();
 
 /* Spawns an object a short random step from the point D_800B5558, handing on the shot's two owner bytes. */
 void func_800D947C(u8 *shot)
@@ -369,7 +369,7 @@ void func_800D947C(u8 *shot)
     position.x = (base.x << 16) + (direction.x << 8);
     position.y = (base.y << 16) + (direction.y << 8);
     position.z = (base.z << 16) + (direction.z << 8);
-    child = func_80031598();
+    child = Pl_shot_alloc();
     if (child != 0) {
         child[0] = 1;
         child[2] = shot[2];
@@ -401,16 +401,16 @@ typedef struct { s16 x, y, z, w; } Short4_800D9608;
 typedef struct { s32 x, y, z, w; } Vector_800D9608;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D9608;
 
-/* Gives a velocity of the given speed in a random pitch along the yaw at D_800B5206. */
+/* Gives a velocity of the given speed in a random pitch along the yaw at Player_heading. */
 void func_800D9608(s16 *velocity, s32 speed) {
     void ApplyMatrix();
-    extern u16 D_800B5206;
+    extern u16 Player_heading;
     Matrix_800D9608 matrix;
     Short4_800D9608 dir;
     Vector_800D9608 vec;
 
     dir.x = func_80039B80();
-    dir.y = D_800B5206;
+    dir.y = Player_heading;
     dir.z = 0;
     RotMatrixYXZ(&dir, &matrix);
     vec.x = vec.y = vec.z = 0x1000;

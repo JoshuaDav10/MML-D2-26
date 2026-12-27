@@ -57,8 +57,8 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
     extern Word_80052674 D_80098AC8;
     void RotMatrix();
     void RotMatrixYXZ();
-    void func_800301A8();
-    void func_80030150();
+    void Vec_rotate_about();
+    void Vec_fixed_to_short();
     void func_8004A060();
     Box_80052674 box;
     s32 matrix[8];
@@ -78,12 +78,12 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
         turn.y = -base->angle.y;
         turn.z = -base->angle.z;
         RotMatrix(&turn, matrix);
-        func_800301A8(matrix, &D_80098AC0, arg2);
-        func_80030150(&D_80098AC0, 0x1F8000C0);
+        Vec_rotate_about(matrix, &D_80098AC0, arg2);
+        Vec_fixed_to_short(&D_80098AC0, 0x1F8000C0);
     } else {
         *(Copy_80052674 *)0x1F8000C0 = *(Copy_80052674 *)&actor->pos;
     }
-    func_80030150(arg2, 0x1F8000E0);
+    Vec_fixed_to_short(arg2, 0x1F8000E0);
     for (cell = *base->shape; cell->slabs != 0; cell++) {
         /* The one-pass loop does nothing at run time; it only sets the register order. */
         do {
@@ -117,7 +117,7 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
         turn.y = -turn.y;
         turn.z = -turn.z;
         RotMatrixYXZ(&turn, matrix);
-        func_800301A8(matrix, height - 1, arg2);
+        Vec_rotate_about(matrix, height - 1, arg2);
     }
     return 1;
 }
@@ -145,11 +145,11 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
     } Actor_80052970;
     void func_800536B0();
     void func_8004B3C0();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_80052674();
     void func_800534E0();
     s32 func_80052B04();
-    void func_80030150();
+    void Vec_fixed_to_short();
     Actor_80052970 *actor = arg1;
     s32 unused[8];
     Vec_80052970 now;
@@ -163,7 +163,7 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
     func_800536B0(arg0, &from, &to, index);
     func_8004B3C0(actor->offset);
     hit = 0;
-    flat = (func_8002FE74(actor->kind) == 0) << 15;
+    flat = (Obj_class_from_id(actor->kind) == 0) << 15;
     if (func_80052674(actor, arg0, &from, flags, flat) != 0) {
         now = actor->fine;
         before = actor->prevFine;
@@ -179,7 +179,7 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
             if (hit & 0x3000) {
                 actor->fine.y = now.y;
             }
-            func_80030150(&actor->fine, actor->pos);
+            Vec_fixed_to_short(&actor->fine, actor->pos);
         }
     }
     return hit;
@@ -235,8 +235,8 @@ s32 func_80052B04(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32
     extern s32 (*D_8008AA24[])();
     void RotMatrix();
     void RotMatrixYXZ();
-    void func_800301A8();
-    void func_80030150();
+    void Vec_rotate_about();
+    void Vec_fixed_to_short();
     s32 func_8004BDC8();
     s32 matrix[8];
     Pos_80052B04 turn;
@@ -262,12 +262,12 @@ s32 func_80052B04(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32
         turn.y = -base->angle.y;
         turn.z = -base->angle.z;
         RotMatrix(&turn, matrix);
-        func_800301A8(matrix, arg3, arg1);
-        func_800301A8(matrix, arg2, arg1);
+        Vec_rotate_about(matrix, arg3, arg1);
+        Vec_rotate_about(matrix, arg2, arg1);
     }
-    func_80030150(arg1, 0x1F8000E0);
-    func_80030150(arg3, 0x1F8000C8);
-    func_80030150(arg2, 0x1F8000C0);
+    Vec_fixed_to_short(arg1, 0x1F8000E0);
+    Vec_fixed_to_short(arg3, 0x1F8000C8);
+    Vec_fixed_to_short(arg2, 0x1F8000C0);
     start = *(Pos_80052B04 *)0x1F8000C0;
     PAD_80052B04(0x1F800100) = 0;
     PAD_80052B04(0x1F800102) = 0;
@@ -419,7 +419,7 @@ clear:
         turn.y = -turn.y;
         turn.z = -turn.z;
         RotMatrixYXZ(&turn, matrix);
-        func_800301A8(matrix, arg2, arg1);
+        Vec_rotate_about(matrix, arg2, arg1);
     }
     return result;
 }
@@ -457,8 +457,8 @@ void func_80053158(void *arg0, void *arg1) {
     } Actor_80053158;
     void RotMatrix();
     void RotMatrixYXZ();
-    void func_800301A8();
-    void func_80030150();
+    void Vec_rotate_about();
+    void Vec_fixed_to_short();
     Actor_80053158 *rider = arg0;
     Actor_80053158 *base = arg1;
     s32 matrix[8];
@@ -477,17 +477,17 @@ void func_80053158(void *arg0, void *arg1) {
             inverse.y = -base->prevAngle.y;
             inverse.z = -base->prevAngle.z;
             RotMatrix(&inverse, matrix);
-            func_800301A8(matrix, &spot, &before);
+            Vec_rotate_about(matrix, &spot, &before);
             rot.x = base->angle.x;
             rot.y = base->angle.y;
             rot.z = base->angle.z;
             RotMatrixYXZ(&rot, matrix);
-            func_800301A8(matrix, &spot, &before);
+            Vec_rotate_about(matrix, &spot, &before);
         }
         rider->fine.x = spot.x + now.x - before.x;
         rider->fine.y = spot.y + now.y - before.y;
         rider->fine.z = spot.z + now.z - before.z;
-        func_80030150(&rider->fine, rider->pos);
+        Vec_fixed_to_short(&rider->fine, rider->pos);
         *(u16 *)((u8 *)rider + 0x56) += *(u16 *)&base->angle.y - *(u16 *)&base->prevAngle.y;
     }
 }
@@ -527,8 +527,8 @@ void func_8005331C(void *arg0, void *arg1) {
     } Rider_8005331C;
     void RotMatrix();
     void RotMatrixYXZ();
-    void func_800301A8();
-    void func_80030150();
+    void Vec_rotate_about();
+    void Vec_fixed_to_short();
     Rider_8005331C *rider = arg0;
     Actor_8005331C *base = arg1;
     s32 matrix[8];
@@ -547,17 +547,17 @@ void func_8005331C(void *arg0, void *arg1) {
             inverse.y = -base->prevAngle.y;
             inverse.z = -base->prevAngle.z;
             RotMatrix(&inverse, matrix);
-            func_800301A8(matrix, &spot, &before);
+            Vec_rotate_about(matrix, &spot, &before);
             rot.x = base->angle.x;
             rot.y = base->angle.y;
             rot.z = base->angle.z;
             RotMatrixYXZ(&rot, matrix);
-            func_800301A8(matrix, &spot, &before);
+            Vec_rotate_about(matrix, &spot, &before);
         }
         rider->fine.x = spot.x + now.x - before.x;
         rider->fine.y = spot.y + now.y - before.y;
         rider->fine.z = spot.z + now.z - before.z;
-        func_80030150(&rider->fine, rider->pos);
+        Vec_fixed_to_short(&rider->fine, rider->pos);
         rider->heading += *(u16 *)&base->angle.y - *(u16 *)&base->prevAngle.y;
     }
 }
@@ -585,7 +585,7 @@ void func_800534E0(void *arg0, void *unused, void *now, void *before, void *star
     } Actor_800534E0;
     void RotMatrix();
     void RotMatrixYXZ();
-    void func_800301A8();
+    void Vec_rotate_about();
     Actor_800534E0 *base = arg0;
     Vec_800534E0 *q = before;
     Vec_800534E0 *r = start;
@@ -607,9 +607,9 @@ void func_800534E0(void *arg0, void *unused, void *now, void *before, void *star
         if (inverse.x != -rot.x || inverse.y != -rot.y || inverse.z != -rot.z) {
             spot = *r;
             RotMatrix(&inverse, matrix);
-            func_800301A8(matrix, &spot, p);
+            Vec_rotate_about(matrix, &spot, p);
             RotMatrixYXZ(&rot, matrix);
-            func_800301A8(matrix, &spot, p);
+            Vec_rotate_about(matrix, &spot, p);
             s->x += spot.x - r->x;
             s->y += spot.y - r->y;
             s->z += spot.z - r->z;

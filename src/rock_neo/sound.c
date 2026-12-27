@@ -88,7 +88,7 @@ extern u8 D_800C356E;
 
 extern u8 D_800C356F;
 
-void func_8001D854(u8);
+void Sound_fade_request(u8);
 
 /* --- decls: parallel grind wave 1, 2026-07-26 --- */
 /* func_8001AE6C */
@@ -275,7 +275,7 @@ void func_80019C20(void) {
         }
     }
     if (chg != 0) {
-        func_8001D854(0x10);
+        Sound_fade_request(0x10);
         D_80098958 |= 0x800;
     }
 }
@@ -322,7 +322,7 @@ void func_80019DE0(void) {
     extern u8 D_800C1010[];
     extern u8 D_800BE4F8[];
     extern u8 *D_80098938;
-    extern u8 D_80098788;
+    extern u8 Sound_fade_bits;
     extern s16 D_800AD144, D_800AD146, D_800AD148, D_800AD14A;
     extern s16 D_800AD14C, D_800AD14E, D_800AD150, D_800AD152;
     extern u8 D_800AD158, D_800AD159, D_800AD15A;
@@ -339,7 +339,7 @@ void func_80019DE0(void) {
     SsSetTableSize(D_800C1010, 4, 4);
     SsSetTickMode(1);
     D_80098938 = D_800BE4F8;
-    D_80098788 = 0;
+    Sound_fade_bits = 0;
     D_80098958 = 0;
     D_800AD144 = 0x7F;
     D_800AD146 = 0x7F;
@@ -505,7 +505,7 @@ void func_8001A274(void *arg0, u16 volume, s16 *arg2, s16 *arg3, s16 distance) {
         s32 pan;  /* 0x4, or the source's x */
         s32 away; /* 0x8, or the source's z */
     } Source_8001A274;
-    s32 func_8001E83C(s16, s16, s16, s16);
+    s32 Vec_heading_coords(s16, s16, s16, s16);
     s32 ccos(s32);
     extern u8 *p_Player_work;
     extern u8 D_800AD140[];
@@ -542,7 +542,7 @@ void func_8001A274(void *arg0, u16 volume, s16 *arg2, s16 *arg3, s16 distance) {
             return;
         }
         angle = (*(s16 *)(p_Player_work + 0x56)
-                 - func_8001E83C(*(s16 *)(p_Player_work + 0x14), *(s16 *)(p_Player_work + 0x18),
+                 - Vec_heading_coords(*(s16 *)(p_Player_work + 0x14), *(s16 *)(p_Player_work + 0x18),
                                  source->pan, source->away));
         angle &= 0xFFF;
         gain = (ccos(angle) << 7) >> 12;
@@ -829,7 +829,7 @@ void func_8001AEF0(void) {
         u8 *reverb;           /* 0x1C, type, return volume, depth */
         u8 *reverbSet;        /* 0x20 */
     } SoundState_8001AEF0;
-    extern u8 D_80098788;
+    extern u8 Sound_fade_bits;
     void func_8001D494(s32, s32, s32);
     void SsSetMVol(s16, s16);
     void SsSetSerialVol(s16, s16, s16);
@@ -852,22 +852,22 @@ void func_8001AEF0(void) {
     s16 volume;
     s32 bits;             /* scratch: the CD fade bits, later the mask that ends the busy flag */
 
-    if (func_8001AE6C(D_80098788 & 3, &state->masterFade) == 0) {
-        D_80098788 &= 0xFC;
+    if (func_8001AE6C(Sound_fade_bits & 3, &state->masterFade) == 0) {
+        Sound_fade_bits &= 0xFC;
     }
-    if (func_8001AE6C((D_80098788 & 0xC) >> 2, &state->effectFade) == 0) {
-        D_80098788 &= 0xF3;
+    if (func_8001AE6C((Sound_fade_bits & 0xC) >> 2, &state->effectFade) == 0) {
+        Sound_fade_bits &= 0xF3;
     }
-    if (func_8001AE6C((D_80098788 & 0x30) >> 4, &state->seqFade) == 0) {
-        D_80098788 &= 0xCF;
+    if (func_8001AE6C((Sound_fade_bits & 0x30) >> 4, &state->seqFade) == 0) {
+        Sound_fade_bits &= 0xCF;
     }
-    bits = D_80098788 & 0xC0;
+    bits = Sound_fade_bits & 0xC0;
     D_80098958 |= 0x400;
     if (func_8001AE6C(bits >> 6, &state->cdFade) == 0) {
-        if (D_80098788 & 0x40) {
+        if (Sound_fade_bits & 0x40) {
             func_8001D494(0, 1, 0);
         }
-        D_80098788 &= 0x3F;
+        Sound_fade_bits &= 0x3F;
     }
     volume = state->masterVolume * state->masterFade / 127;
     SsSetMVol(volume, volume);

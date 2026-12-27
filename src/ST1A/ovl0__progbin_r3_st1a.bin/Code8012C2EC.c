@@ -3,13 +3,13 @@
 /* Keep these stage routines in link order. */
 /* Sets up the first free effect object as type 0, then closes this work. */
 void func_8012C2EC(u8 *work) {
-    u8 *func_800317AC();
+    u8 *Small_obj_alloc_at();
     void Close_EVE_WORK();
     s32 i;
     u8 *slot;
 
     for (i = 0x1F; i >= 0; i--) {
-        slot = func_800317AC(i);
+        slot = Small_obj_alloc_at(i);
         if (slot != 0) {
             slot[0] = 1;
             slot[2] = 0;

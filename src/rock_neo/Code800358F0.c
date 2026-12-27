@@ -3,18 +3,18 @@
 /* Keep these routines in link order. */
 /* Runs the sight probes, then returns the work record of the nearest target the player has seen (within
    2000 units), or 0; unseen ones are queued for a probe. A new choice is kept for 0x18 frames. */
-s32 func_800358F0(u8 *player) {
+s32 Target_nearest(u8 *player) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800358F0;
     typedef struct { SVec_800358F0 pos; u32 attr; } Rec_800358F0;
     typedef struct { u8 b[0x14]; } Slot_800358F0;
     extern Slot_800358F0 D_8009A300[];
-    extern Rec_800358F0 D_800A2F48[];
-    extern u32 D_800988E0;
+    extern Rec_800358F0 Hit_list[];
+    extern u32 Hit_count;
     extern u8 D_80097D02, D_80097D03;
     extern s32 D_80098564, D_80098568;
-    void func_80036D40();
-    void func_80036C50(s32 id, s32 value);
-    void *func_80036294(s32 id);
+    void Target_sight_step();
+    void Target_sight_queue(s32 id, s32 value);
+    void *Obj_work_get(s32 id);
     SVec_800358F0 there;
     SVec_800358F0 here;
     u32 i;
@@ -31,12 +31,12 @@ s32 func_800358F0(u8 *player) {
     u8 groups;
 
     for (i = 0; i < 4; i++) {
-        func_80036D40(&D_8009A300[i]);
+        Target_sight_step(&D_8009A300[i]);
     }
     nearestDist = 0x3D0900;
     nearest = -1;
     side = player[1];
-    count = D_800988E0;
+    count = Hit_count;
     if (side != 0) {
         groups = D_80097D03;
     } else {
@@ -44,16 +44,16 @@ s32 func_800358F0(u8 *player) {
     }
     here = *(SVec_800358F0 *)(player + 0x14);
     for (i = 0; i < count; i++) {
-        if ((groups << (*(u16 *)&D_800A2F48[i].pos.pad >> 13)) & 0x80) {
-            bits = *(s32 *)((D_800A2F48[i].attr & 0x7FFFFF) + 4);
-            if (!(bits & 0x80) && (id = D_800A2F48[i].attr >> 24) < 0x80) {
-                if (D_800A2F48[i].pos.pad & 0x600) {
-                    there.vx = (D_800A2F48[i].pos.vx + D_800A2F48[i + 1].pos.vx) >> 1;
-                    there.vy = (D_800A2F48[i].pos.vy + D_800A2F48[i + 1].pos.vy) >> 1;
-                    there.vz = (D_800A2F48[i].pos.vz + D_800A2F48[i + 1].pos.vz) >> 1;
+        if ((groups << (*(u16 *)&Hit_list[i].pos.pad >> 13)) & 0x80) {
+            bits = *(s32 *)((Hit_list[i].attr & 0x7FFFFF) + 4);
+            if (!(bits & 0x80) && (id = Hit_list[i].attr >> 24) < 0x80) {
+                if (Hit_list[i].pos.pad & 0x600) {
+                    there.vx = (Hit_list[i].pos.vx + Hit_list[i + 1].pos.vx) >> 1;
+                    there.vy = (Hit_list[i].pos.vy + Hit_list[i + 1].pos.vy) >> 1;
+                    there.vz = (Hit_list[i].pos.vz + Hit_list[i + 1].pos.vz) >> 1;
                     i++;
                 } else {
-                    there = D_800A2F48[i].pos;
+                    there = Hit_list[i].pos;
                 }
                 dx = here.vx - there.vx;
                 if ((u32)(dx + 2000) <= 4000) {
@@ -64,7 +64,7 @@ s32 func_800358F0(u8 *player) {
                             dist = dx * dx + dy * dy + dz * dz;
                             if (dist <= 0x3D0900) {
                                 if (!(bits & (side + 1))) {
-                                    func_80036C50(D_800A2F48[i].attr >> 24, D_800A2F48[i].attr & 0x7FFFFF);
+                                    Target_sight_queue(Hit_list[i].attr >> 24, Hit_list[i].attr & 0x7FFFFF);
                                 } else if (dist < nearestDist) {
                                     nearest = i;
                                     nearestDist = dist;
@@ -80,17 +80,17 @@ s32 func_800358F0(u8 *player) {
         D_80098568--;
     }
     if (nearest >= 0) {
-        id = D_800A2F48[nearest].attr >> 24;
+        id = Hit_list[nearest].attr >> 24;
         if (id < 0x80) {
             if (D_80098568 == 0) {
                 if (id != D_80098564) {
                     D_80098568 = 0x18;
                     D_80098564 = id;
                 }
-                return (s32)func_80036294(id);
+                return (s32)Obj_work_get(id);
             }
             if (id == D_80098564) {
-                return (s32)func_80036294(id);
+                return (s32)Obj_work_get(id);
             }
         }
     }
@@ -99,7 +99,7 @@ s32 func_800358F0(u8 *player) {
 
 /* Among actors within `range`, returns the one best in line with the object's aim (heading plus the
    turn at 0x116): dot product at least `limit`. A big actor that beats it wins. Or 0. */
-void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
+void *Target_find_ahead(u8 *self, s32 turn, u32 range, s32 limit) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80035C90;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80035C90;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_80035C90 pos; u8 pad1c[0x64]; u32 reach; u8 pad84[0x33C]; } Enemy_80035C90;
@@ -191,7 +191,7 @@ void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
 /* Each frame, stores in every actor, big actor and object of the shot pool at D_8009CF88
    (enemy shots and other small things) its squared distance along the ground, height ignored, to each of the two
    player records, or -1 when too far. */
-void func_8003606C(void) {
+void Obj_player_dist_update(void) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003606C;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x5D8]; } Player_8003606C;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x64]; u32 dist[2]; } Body_8003606C;
@@ -261,7 +261,7 @@ void func_8003606C(void) {
 /* Returns the work record of an object id (the byte at offset 1 of a record), or 0. The id's high bits
    give the pool: players, player shots, actors, big actors, shots, effects, event works and small
    objects (docs/readability/GLOSSARY.md). */
-void *func_80036294(s32 id) {
+void *Obj_work_get(s32 id) {
     typedef struct { u8 b[0x5F4]; } Pl_80036294;
     typedef struct { u8 b[0x10C]; } R10C_80036294;
     typedef struct { u8 b[0x3C0]; } R3C0_80036294;
@@ -276,9 +276,9 @@ void *func_80036294(s32 id) {
     extern R48_80036294 D_800A3B40[];
     extern R24_80036294 D_800A2D08[];
     extern R50_80036294 D_800BF118[];
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
 
-    switch (func_8002FE74(id & 0xFF)) {
+    switch (Obj_class_from_id(id & 0xFF)) {
     case 0:
         return &Player_work[id & 0xF];
     case 0x10:

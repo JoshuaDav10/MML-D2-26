@@ -25,7 +25,7 @@ void func_8004678C(u8 *arg) {
 }
 
 M2C_UNK Sound_call2(M2C_UNK, void *);
-M2C_UNK func_80031988(void *);
+M2C_UNK Effect_free(void *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80046848(void *arg0) {
@@ -36,7 +36,7 @@ void func_80046848(void *arg0) {
         var_a0 = 0x9E;
     }
     Sound_call2(var_a0, arg0 + 0x38);
-    func_80031988(arg0);
+    Effect_free(arg0);
 }
 
 /* Tumbles the piece's matrix by a random step and rescales it. */
@@ -140,7 +140,7 @@ void func_80046B34(void *where, u32 packed) {
     extern u16 D_80097F24[];
     extern u32 D_8009A6C0[][5];
     extern u32 D_8009A710[][4];
-    void *func_80031618();
+    void *Effect_alloc();
     extern int rand();
     extern int rcos();
     extern int rsin();
@@ -164,7 +164,7 @@ void func_80046B34(void *where, u32 packed) {
     step = D_80097EFA[count];
     angle = rand() & 0xFFF;
     for (i = 0; i < count; i++, angle += step) {
-        piece = func_80031618();
+        piece = Effect_alloc();
         if (piece != NULL) {
             piece->kind = 0x15;
             piece->group = 0;
@@ -176,7 +176,7 @@ void func_80046B34(void *where, u32 packed) {
             roll = rand();
             size = D_8008A5A8[row][roll & 0xF];
             if (size >= 5) {
-                func_80031988(piece);
+                Effect_free(piece);
                 continue;
             }
             piece->size = size;
@@ -203,7 +203,7 @@ void func_80046B34(void *where, u32 packed) {
     step = D_80097EFA[count];
     angle = (angle + 0x800) & 0xFFF;
     for (i = 0; i < count; i++, angle += step) {
-        piece = func_80031618();
+        piece = Effect_alloc();
         if (piece != NULL) {
             piece->kind = 0x19;
             piece->group = 1;
@@ -215,7 +215,7 @@ void func_80046B34(void *where, u32 packed) {
             roll = rand();
             size = D_8008A5A8[row2][roll & 0xF];
             if (size >= 5) {
-                func_80031988(piece);
+                Effect_free(piece);
                 continue;
             }
             piece->size = size;
@@ -293,10 +293,10 @@ void func_80047148(u8 *actor, void *window) {
     extern Line_80047148 **D_8009884C[];
     extern Line_80047148 **D_80098928[];
     extern Line_80047148 **D_8009892C[];
-    extern u32 func_8002FE74();
+    extern u32 Obj_class_from_id();
     void func_80046B34();
 
-    switch (func_8002FE74(actor[1])) {
+    switch (Obj_class_from_id(actor[1])) {
     case 0x40:
         func_80046B34(window, D_8009884C[0][actor[2]]->f[0]);
         break;
@@ -335,10 +335,10 @@ void func_80047228(u8 *actor, void *window, s32 line) {
     extern Line_80047228 **D_8009884C[];
     extern Line_80047228 **D_80098928[];
     extern Line_80047228 **D_8009892C[];
-    extern u32 func_8002FE74();
+    extern u32 Obj_class_from_id();
     void func_80046B34();
 
-    switch (func_8002FE74(actor[1])) {
+    switch (Obj_class_from_id(actor[1])) {
     case 0x40:
         SHOW_LINE_80047228(D_8009884C);
         break;

@@ -12,30 +12,30 @@ typedef struct {
 /* Moves an actor forward/up/sideways relative to its heading (0x56): adds the offset to
    the 16.16 position at 0x1C and refreshes the s16 position at 0x14. The three
    distances are in 1/16 of a position unit. */
-void func_8002FEA4(u8 *actor, s16 forward, s16 up, s16 side) {
-    Offset_8002FEA4 func_80030058();
-    void func_80030150();
+void Obj_move_by_heading(u8 *actor, s16 forward, s16 up, s16 side) {
+    Offset_8002FEA4 Vec_offset_by_heading();
+    void Vec_fixed_to_short();
     Offset_8002FEA4 offset;
 
-    offset = func_80030058(*(s16 *)(actor + 0x56), forward, up, side);
+    offset = Vec_offset_by_heading(*(s16 *)(actor + 0x56), forward, up, side);
     *(s32 *)(actor + 0x1C) += offset.x;
     *(s32 *)(actor + 0x20) += offset.y;
     *(s32 *)(actor + 0x24) += offset.z;
-    func_80030150(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
 }
 
-/* The same move as func_8002FEA4 applied to the player's saved position (0x428, rounded
+/* The same move as Obj_move_by_heading applied to the player's saved position (0x428, rounded
    into 0x438), which the player code copies from and back to 0x1C and 0x14. */
-void func_8002FF34(u8 *actor, s16 forward, s16 up, s16 side) {
-    Offset_8002FEA4 func_80030058();
-    void func_80030150();
+void Pl_move_saved_pos(u8 *actor, s16 forward, s16 up, s16 side) {
+    Offset_8002FEA4 Vec_offset_by_heading();
+    void Vec_fixed_to_short();
     Offset_8002FEA4 offset;
 
-    offset = func_80030058(*(s16 *)(actor + 0x56), forward, up, side);
+    offset = Vec_offset_by_heading(*(s16 *)(actor + 0x56), forward, up, side);
     *(s32 *)(actor + 0x428) += offset.x;
     *(s32 *)(actor + 0x42c) += offset.y;
     *(s32 *)(actor + 0x430) += offset.z;
-    func_80030150(actor + 0x428, actor + 0x438);
+    Vec_fixed_to_short(actor + 0x428, actor + 0x438);
 }
 
 typedef struct {
@@ -47,16 +47,16 @@ typedef struct {
 
 /* The same move for any 16.16 position and any heading: moves position, then writes it
    rounded to the three s16 at shortPos. */
-void func_8002FFC4(void *shortPos, Offset_8002FFC4 *position, s32 heading, s16 forward, s16 up, s16 side) {
-    Offset_8002FFC4 func_80030058();
-    void func_80030150();
+void Vec_move_by_heading(void *shortPos, Offset_8002FFC4 *position, s32 heading, s16 forward, s16 up, s16 side) {
+    Offset_8002FFC4 Vec_offset_by_heading();
+    void Vec_fixed_to_short();
     Offset_8002FFC4 offset;
 
-    offset = func_80030058(heading, forward, up, side);
+    offset = Vec_offset_by_heading(heading, forward, up, side);
     position->x += offset.x;
     position->y += offset.y;
     position->z += offset.z;
-    func_80030150(position, shortPos);
+    Vec_fixed_to_short(position, shortPos);
 }
 
 typedef struct {
@@ -68,7 +68,7 @@ typedef struct {
 
 /* Returns (forward, up, side) turned to a heading (0x1000 is a full turn; heading 0 faces
    -Z) as a 16.16 world offset. The inputs are in 1/16 of a world unit. */
-Offset_80030058 func_80030058(s32 heading, s16 forward, s16 up, s16 side) {
+Offset_80030058 Vec_offset_by_heading(s32 heading, s16 forward, s16 up, s16 side) {
     typedef struct {
         s32 m[8];
     } Matrix_80030058;
@@ -101,7 +101,7 @@ Offset_80030058 func_80030058(s32 heading, s16 forward, s16 up, s16 side) {
 
 /* Rounds a 16.16 fixed-point x, y, z to three s16, halves upward. Used all over to
    refresh an object's s16 position (0x14) from its fine one (0x1C). */
-void func_80030150(void *fixed, void *out) {
+void Vec_fixed_to_short(void *fixed, void *out) {
     s32 x;
     s32 y;
     s32 z;
@@ -115,7 +115,7 @@ void func_80030150(void *fixed, void *out) {
 }
 
 /* Turns a 32-bit position about a centre point by the given rotation matrix, in place. */
-void func_800301A8(void *matrix, s32 *position, s32 *centre) {
+void Vec_rotate_about(void *matrix, s32 *position, s32 *centre) {
     typedef struct {
         s32 x;
         s32 y;
@@ -136,7 +136,7 @@ void func_800301A8(void *matrix, s32 *position, s32 *centre) {
 }
 
 /* Returns the 3D distance between the s16 positions (0x14) of two objects. */
-s32 func_80030254(u8 *from, u8 *to) {
+s32 Obj_distance(u8 *from, u8 *to) {
     typedef struct {
         s16 x;
         s16 y;
@@ -154,7 +154,7 @@ s32 func_80030254(u8 *from, u8 *to) {
 
 /* Returns the 3D distance between two s16 x, y, z points; stage code uses it to
    measure path segments. */
-s32 func_800302E4(u8 *from, u8 *to) {
+s32 Vec_distance(u8 *from, u8 *to) {
     typedef struct {
         s16 x;
         s16 y;
@@ -171,7 +171,7 @@ s32 func_800302E4(u8 *from, u8 *to) {
 }
 
 /* Returns the distance between two s16 points on the ground plane (y ignored). */
-s32 func_80030374(s16 *from, s16 *to) {
+s32 Vec_distance_xz(s16 *from, s16 *to) {
     typedef struct {
         s32 x;
         s32 y;
@@ -187,7 +187,7 @@ s32 func_80030374(s16 *from, s16 *to) {
 }
 
 /* Returns that ground-plane distance squared, for range tests without a square root. */
-s32 func_800303CC(s16 *from, s16 *to) {
+s32 Vec_distance_xz_sq(s16 *from, s16 *to) {
     typedef struct {
         s32 x;
         s32 y;
@@ -209,7 +209,7 @@ s32 func_800303CC(s16 *from, s16 *to) {
    negative (higher), 0x10 behind; 2 ahead and within the sideways angle, 8 within the
    vertical angle of the forward axis, 0x20 within an angle of the side axis. Each angle
    has tangent 2^(shifts[i] - 9). */
-u32 func_80030418(u8 *viewer, u8 *target, s16 *shifts, s32 *local) {
+u32 Obj_aim_bearing_flags(u8 *viewer, u8 *target, s16 *shifts, s32 *local) {
     typedef struct {
         s32 m[8];
     } Matrix_80030418;

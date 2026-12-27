@@ -63,7 +63,7 @@ extern u8 D_80114E84[][40];
 extern u8 D_80114F4C[][8];
 extern s32 D_80114F7C[];
 M2C_UNK func_8002EA50();
-M2C_UNK func_800371A0();
+M2C_UNK Area_look_load();
 M2C_UNK func_8005DC10();
 M2C_UNK func_801003B0();
 
@@ -96,7 +96,7 @@ void func_80100250(void) {
     scratch->image = image;
     scratch->data = D_80114E70[*stage];
     func_8002EA50(handle, D_800C356D);
-    func_800371A0(D_80114F4C[D_80114F7C[*stage]], D_80114E84[*stage]);
+    Area_look_load(D_80114F4C[D_80114F7C[*stage]], D_80114E84[*stage]);
     func_8005DC10(D_80113F94[*stage]);
     func_801003B0();
 }
@@ -108,7 +108,7 @@ extern u8 D_80115004[];
 
 // Load the pair of tables picked by the current area.
 M2C_UNK func_801003B0(void) {
-    func_8001E4C4(&D_80114FFC, D_800C1B62 * 8 + D_80115004);
+    Sce_exit_lock_set_list(&D_80114FFC, D_800C1B62 * 8 + D_80115004);
     D_800989FC = 0;
 }
 
@@ -122,7 +122,7 @@ void func_801003F4(void) {
 }
 
 s32 Sce_flag_test(M2C_UNK);
-M2C_UNK func_8001DDE4(M2C_UNK);
+M2C_UNK Sce_event_start(M2C_UNK);
 extern s16 D_800C1CA4;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -137,34 +137,34 @@ void func_80100448(void *arg0) {
         return;
     case 1:
         if (Sce_flag_test(0x7B0) != 0) {
-            func_8001DDE4(0);
+            Sce_event_start(0);
         }
         return;
     }
 }
 
 s32 Sce_flag_test(M2C_UNK);
-M2C_UNK func_8001DDE4(M2C_UNK);
+M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801004B4(void) {
     if (Sce_flag_test(0x7B0) != 0) {
-        func_8001DDE4(0);
+        Sce_event_start(0);
     }
 }
 
 s32 Sce_flag_test(M2C_UNK);
-M2C_UNK func_8001DDE4(M2C_UNK);
+M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801004E4(void) {
     if (Sce_flag_test(0x7B0) != 0) {
-        func_8001DDE4(0);
+        Sce_event_start(0);
     }
 }
 
 s32 Sce_flag_test(M2C_UNK);
-M2C_UNK func_8001DDE4(M2C_UNK);
+M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80100514(void *arg0) {
@@ -178,7 +178,7 @@ void func_80100514(void *arg0) {
         return;
     case 1:
         if (Sce_flag_test(0x7B0) != 0) {
-            func_8001DDE4(0);
+            Sce_event_start(0);
         }
         return;
     }
@@ -193,19 +193,19 @@ extern s32 D_8011506C;
 extern s32 D_80115074;
 M2C_UNK MojiTaskExec2(M2C_UNK, M2C_UNK);
 M2C_UNK Sce_flag_on(M2C_UNK);
-M2C_UNK func_8001E4C4();
-M2C_UNK func_8001EAE8();
+M2C_UNK Sce_exit_lock_set_list();
+M2C_UNK Sce_actor_spawn();
 
 /* Drives the area's scripted event through its stages. */
 void func_80100580(u8 *actor) {
     if (Sce_flag_test(0x7B0)) {
-        func_8001DDE4(0);
+        Sce_event_start(0);
         return;
     }
     switch (actor[4]) {
     case 0:
         if (!Sce_flag_test(0x50)) {
-            func_8001EAE8(&D_80115074);
+            Sce_actor_spawn(&D_80115074);
             actor[4]++;
         } else {
             actor[4] = 0xFF;
@@ -213,22 +213,22 @@ void func_80100580(u8 *actor) {
         break;
     case 1:
         if (Sce_flag_test(0x27)) {
-            func_8001DDE4(0x25);
+            Sce_event_start(0x25);
             actor[4]++;
         }
         break;
     case 2:
         if (func_801006DC((CellBox *)&D_80114FF8)) {
             Sce_flag_on(0x41);
-            func_8001DDE4(0x28);
-            func_8001E4C4(&D_80114FFC, &D_80115064);
+            Sce_event_start(0x28);
+            Sce_exit_lock_set_list(&D_80114FFC, &D_80115064);
             actor[4]++;
         }
         break;
     case 3:
         if (Sce_flag_test(0x50)) {
             MojiTaskExec2(4, 0x10);
-            func_8001E4C4(&D_80114FFC, &D_8011506C);
+            Sce_exit_lock_set_list(&D_80114FFC, &D_8011506C);
             actor[4] = 0xFF;
         }
         break;
@@ -254,7 +254,7 @@ void func_80100748(u8 *work) {
     D_80115088[work[0x4]](work);
 }
 
-extern u8 D_80098788;
+extern u8 Sound_fade_bits;
 extern s16 D_80098A72;
 extern void *D_800BC7F0;
 extern u8 D_80115094[][0x14];
@@ -265,15 +265,15 @@ extern u8 D_80115224[];
 extern M2C_UNK Player_work;
 M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
 void func_80017C30();
-M2C_UNK func_8001D854(M2C_UNK);
-s32 func_8001DE84();
-void func_8001EC0C();
-void func_8001F070();
+M2C_UNK Sound_fade_request(M2C_UNK);
+s32 Sce_skip_check();
+void Sce_camera_move();
+void Sce_cue_update();
 s32 func_80042238(void *);
 void func_8001D58C();
-s32 func_8001D878();
-void func_8001E6C0();
-void func_8001F1DC();
+s32 Cd_reading_check();
+void Sce_camera_start();
+void Sce_cue_reset();
 
 /* Runs the stage's opening scene: waits, loads its sprites and script, then hands over to the next routine. */
 void func_80100784(void *arg) {
@@ -282,24 +282,24 @@ void func_80100784(void *arg) {
     switch (task[5]) {
     case 0:
         if (((s32 (*)(void *))func_80042238)((void *)&Player_work) != 0) {
-            ((void (*)(s32))func_8001D854)(0x10);
+            ((void (*)(s32))Sound_fade_request)(0x10);
             task[5]++;
         }
         break;
     case 1:
-        if (*(u8 *)&D_80098788 == 0) {
+        if (*(u8 *)&Sound_fade_bits == 0) {
             *(u8 *)&Player_work &= 0xFC;
             ((void (*)(s32, s32))Obj_work_flag_change)(0x56, 5);
             ((void (*)(s32, s32))Obj_work_flag_change)(0x28, 0x80);
-            ((void (*)(s32, s32, s32))func_8001E6C0)(0, 0, 0);
+            ((void (*)(s32, s32, s32))Sce_camera_start)(0, 0, 0);
             task[0xA] = 2;
             *(s32 *)(task + 0xC) = 0;
             *(void **)&D_800BC7F0 = D_801150BC;
             *(void **)(task + 0xA4) = D_80115214;
-            ((void (*)(void *))func_8001EAE8)(&D_80115094[0]);
-            ((void (*)(void *))func_8001EAE8)(&D_80115094[1]);
-            ((void (*)(void))func_8001EC0C)();
-            ((void (*)(void))func_8001F070)();
+            ((void (*)(void *))Sce_actor_spawn)(&D_80115094[0]);
+            ((void (*)(void *))Sce_actor_spawn)(&D_80115094[1]);
+            ((void (*)(void))Sce_camera_move)();
+            ((void (*)(void))Sce_cue_update)();
             task[5]++;
         }
         break;
@@ -307,39 +307,39 @@ void func_80100784(void *arg) {
         if (*(s16 *)&D_80098A72 == 0) {
             task[5]++;
         }
-        ((void (*)(void))func_8001EC0C)();
-        ((void (*)(void))func_8001F070)();
+        ((void (*)(void))Sce_camera_move)();
+        ((void (*)(void))Sce_cue_update)();
         break;
     case 3:
         ((void (*)(s32))func_8001D58C)(0x2001000C);
         ((void (*)(s32))func_80017C30)(1);
-        ((void (*)(void))func_8001EC0C)();
-        ((void (*)(void))func_8001F070)();
+        ((void (*)(void))Sce_camera_move)();
+        ((void (*)(void))Sce_cue_update)();
         task[5]++;
         break;
     case 4:
-        if (((s32 (*)(void))func_8001D878)() != 0 && *(s16 *)&D_80098A72 == 0) {
-            ((void (*)(void))func_8001F1DC)();
+        if (((s32 (*)(void))Cd_reading_check)() != 0 && *(s16 *)&D_80098A72 == 0) {
+            ((void (*)(void))Sce_cue_reset)();
             *(void **)&D_800BC7F0 = D_8011510C;
             *(void **)(task + 0xA4) = D_80115224;
             task[5] = 0;
             task[0xA] &= 3;
             task[4]++;
         }
-        ((void (*)(void))func_8001EC0C)();
-        ((void (*)(void))func_8001F070)();
+        ((void (*)(void))Sce_camera_move)();
+        ((void (*)(void))Sce_cue_update)();
         break;
     }
-    if (((s32 (*)(void))func_8001DE84)() != 0) {
+    if (((s32 (*)(void))Sce_skip_check)() != 0) {
         task[0xA] |= 1;
     }
 }
 
 #include "types.h"
 void func_80017C30();
-s32 func_8001DE84();
-void func_8001EC0C();
-void func_8001F070();
+s32 Sce_skip_check();
+void Sce_camera_move();
+void Sce_cue_update();
 
 /* Runs the actor's handler and advances its step once the motion it waits for ends. */
 void func_8010098C(u8 *actor) {
@@ -354,7 +354,7 @@ void func_8010098C(u8 *actor) {
             func_80017C30(8);
             actor[5] = 0;
             actor[4]++;
-        } else if (func_8001DE84()) {
+        } else if (Sce_skip_check()) {
             if (actor[0xA] & 2) {
                 (*(u8 **)(actor + 0x28))[8] = 2;
             }
@@ -363,8 +363,8 @@ void func_8010098C(u8 *actor) {
             actor[4]++;
         }
     }
-    func_8001EC0C();
-    func_8001F070();
+    Sce_camera_move();
+    Sce_cue_update();
 }
 
 extern s16 D_80098A72;
@@ -372,23 +372,23 @@ extern s8 D_800A395C;
 extern M2C_UNK Player_work;
 M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
 M2C_UNK func_8001D494(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK func_8001E3F0(M2C_UNK);
-M2C_UNK func_8003697C();
-M2C_UNK func_80039820();
+M2C_UNK Sce_karma_add(M2C_UNK);
+M2C_UNK Draw_scale_1();
+M2C_UNK Camera_reset();
 
 /* Plays the event's three steps once the screen is idle. */
 void func_80100A54(u8 *actor) {
     if (D_80098A72 == 0) {
         switch (actor[5]) {
         case 0:
-            func_8003187C(*(void **)(actor + 0x24));
+            Big_actor_free(*(void **)(actor + 0x24));
             actor[5]++;
             break;
         case 1:
             func_8001D494(0, 1, 0);
-            func_8003697C();
+            Draw_scale_1();
             D_800A395C = 1;
-            func_80039820();
+            Camera_reset();
             func_80042314(&Player_work);
             *(u8 *)&Player_work |= 3;
             actor[5]++;
@@ -396,16 +396,16 @@ void func_80100A54(u8 *actor) {
         case 2:
             Obj_work_flag_change(0x56, 0xA);
             Sce_flag_on(0x529);
-            func_8001E3F0(0xE);
-            func_8001D854(0x20);
+            Sce_karma_add(0xE);
+            Sound_fade_request(0x20);
             actor[0] = 0;
             func_80017C30(2);
             break;
         }
     }
     if (actor[0xA]) {
-        func_8001EC0C();
-        func_8001F070();
+        Sce_camera_move();
+        Sce_cue_update();
     }
 }
 
@@ -471,7 +471,7 @@ RODATA_FILE(01);
 /* Runs the scene start: waits for the player, sets up the text and palette lists, loads the next area and passes control on. */
 void func_80100D00(u8 *work) {
     typedef struct { u8 bits; } PlayerFlags;
-    extern u8 D_80098788;
+    extern u8 Sound_fade_bits;
     extern s16 D_80098A72;
     extern void *D_800BC7F0;
     extern M2C_UNK D_80115250[];
@@ -484,23 +484,23 @@ void func_80100D00(u8 *work) {
     case 0:
         if (func_80042238(&Player_work) != 0) {
             work[0xA] = 0x80;
-            func_8001D854(0x10);
+            Sound_fade_request(0x10);
             work[5]++;
         }
         break;
     case 1:
-        if (D_80098788 == 0) {
+        if (Sound_fade_bits == 0) {
             ((PlayerFlags *)&Player_work)->bits &= 0xFC;
             Obj_work_flag_change(0x10, 0x80);
             Obj_work_flag_change(0x56, 5);
             Obj_work_flag_change(0x28, 0x80);
-            func_8001E6C0(0, 0, 0);
+            Sce_camera_start(0, 0, 0);
             *(s32 *)(work + 0xC) = 0;
             D_800BC7F0 = D_80115264;
             *(M2C_UNK **)(work + 0xA4) = D_801153E4;
-            func_8001EAE8(D_80115250);
-            func_8001EC0C();
-            func_8001F070();
+            Sce_actor_spawn(D_80115250);
+            Sce_camera_move();
+            Sce_cue_update();
             work[5]++;
         }
         break;
@@ -509,30 +509,30 @@ void func_80100D00(u8 *work) {
             func_8001D58C(0x2000001B);
             work[5]++;
         }
-        func_8001EC0C();
-        func_8001F070();
+        Sce_camera_move();
+        Sce_cue_update();
         break;
     case 3:
-        if (func_8001D878() != 0) {
+        if (Cd_reading_check() != 0) {
             work[5]++;
         }
-        func_8001EC0C();
-        func_8001F070();
+        Sce_camera_move();
+        Sce_cue_update();
         break;
     case 4:
         if (D_80098A72 == 0) {
-            func_8001F1DC();
+            Sce_cue_reset();
             D_800BC7F0 = D_801152B4;
             *(M2C_UNK **)(work + 0xA4) = D_801153F4;
             work[5] = 0;
             work[0xA] &= 1;
             work[4]++;
         }
-        func_8001EC0C();
-        func_8001F070();
+        Sce_camera_move();
+        Sce_cue_update();
         break;
     }
-    if (func_8001DE84() != 0) {
+    if (Sce_skip_check() != 0) {
         work[0xA] |= 1;
     }
 }
@@ -544,30 +544,30 @@ void func_80100EF0(u8 *actor) {
         actor[4]++;
     } else {
         (*(void (**)(u8 *))(*(u8 **)(actor + 0xA4) + 4))(actor);
-        if (func_8001DE84() != 0 || actor[0xA] == 1) {
+        if (Sce_skip_check() != 0 || actor[0xA] == 1) {
             actor[5] = 0;
             actor[4]++;
         }
     }
-    func_8001EC0C();
-    func_8001F070();
+    Sce_camera_move();
+    Sce_cue_update();
 }
 
 M2C_UNK func_80042314(M2C_UNK *);
 M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK func_8003187C(void *);
+M2C_UNK Big_actor_free(void *);
 
 /* Hands control back to the player and removes this event actor. */
 void func_80100F7C(u8 *actor) {
     func_8001D494(0, 1, 0);
     Obj_work_flag_change(0x56, 0xA);
-    func_8003187C(*(void **)(actor + 0x24));
+    Big_actor_free(*(void **)(actor + 0x24));
     func_801010F4();
     func_80042314(&Player_work);
     *(u8 *)&Player_work |= 3;
-    func_8003697C();
+    Draw_scale_1();
     D_800A395C = 1;
-    func_80039820();
+    Camera_reset();
     Sound_call(0x28, 0, 0);
     actor[0] = 0;
 }
@@ -617,14 +617,14 @@ void func_801010A8(u8 *actor) {
     }
 }
 
-void *func_80031498();
+void *Big_actor_alloc();
 M2C_UNK func_8005D620(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801010F4(void) {
     void *temp_v0;
 
-    temp_v0 = func_80031498();
+    temp_v0 = Big_actor_alloc();
     if (temp_v0 != NULL) {
         M2C_FIELD(temp_v0, s8 *, 0) = 1;
         M2C_FIELD(temp_v0, s8 *, 2) = 0x17;
@@ -695,7 +695,7 @@ void func_801011D4(u8 *work) {
 
 extern s32 D_800987CC, D_800987E8, D_800989CC, D_80098B20;
 extern s32 D_80116250, D_80116254, D_80116258, D_8011625C;
-s32 func_8002FE74(u8);
+s32 Obj_class_from_id(u8);
 
 /* What an area switches on when a watched object is gone: one record per object. */
 typedef struct {
@@ -731,7 +731,7 @@ typedef void (*AreaHandler_80111810)(u8 *);
    variable of its own for each value, the object pointer is copied out of v0
    too early and `m` and `n` land in other registers. */
 #define LOOK_UP_80111810(now, before) \
-    found = func_80036294(watch->object); \
+    found = Obj_work_get(watch->object); \
     m = (now); \
     obj = (u8 *)(before); \
     m ^= (u32)obj; \
@@ -769,7 +769,7 @@ void func_801012CC(u8 *actor) {
             if ((u32)n < area->width && (u32)z < area->height) {
                 if ((s8)work[8] != -1) {
                     for (watch = WATCHED_80111810; watch->object != 0xFF; watch++) {
-                        switch (func_8002FE74(watch->object)) {
+                        switch (Obj_class_from_id(watch->object)) {
                         case 0x20:
                             LOOK_UP_80111810(D_800987E8, D_80116254);
                             if (m & (0x80000000U >> n)) {
@@ -814,7 +814,7 @@ void func_801012CC(u8 *actor) {
             }
         } else {
             for (watch = WATCHED_80111810; watch->object != 0xFF; watch++) {
-                switch (func_8002FE74(watch->object)) {
+                switch (Obj_class_from_id(watch->object)) {
                 case 0x20:
                     GONE_80111810(D_800987E8, D_80116254);
                     if (m & (0x80000000U >> n)) {
@@ -849,8 +849,8 @@ void func_801012CC(u8 *actor) {
     D_8011625C = D_800989CC;
 }
 
-u8 *func_80031418();
-u8 *func_80031734();
+u8 *Actor_alloc();
+u8 *Small_obj_alloc();
 
 /* One thing an area creates when the player walks in. The list ends at id == -1. */
 typedef struct {
@@ -908,7 +908,7 @@ void func_8010178C(u8 *actor) {
         if (Sce_flag_test(spawn->flag) == 0) {
             switch (spawn->kind) {
             case 0x20:
-                obj = (UpdateActor *)func_80031418();
+                obj = (UpdateActor *)Actor_alloc();
                 if (obj != NULL) {
                     BYTES_80111CD0[0] = spawn->id;
                     BYTES_80111CD0[2] = spawn->x2;
@@ -921,7 +921,7 @@ void func_8010178C(u8 *actor) {
                 }
                 break;
             case 0x40:
-                obj = (UpdateActor *)func_80031498();
+                obj = (UpdateActor *)Big_actor_alloc();
                 if (obj != NULL) {
                     BYTES_80111CD0[0] = spawn->id;
                     BYTES_80111CD0[2] = spawn->x2;
@@ -934,7 +934,7 @@ void func_8010178C(u8 *actor) {
                 }
                 break;
             case 0x60:
-                obj = (UpdateActor *)func_80031518();
+                obj = (UpdateActor *)Shot_alloc();
                 if (obj != NULL) {
                     BYTES_80111CD0[0] = spawn->id;
                     BYTES_80111CD0[2] = spawn->x2;
@@ -945,7 +945,7 @@ void func_8010178C(u8 *actor) {
                 }
                 break;
             case 0xE0:
-                obj = (UpdateActor *)func_80031734();
+                obj = (UpdateActor *)Small_obj_alloc();
                 if (obj != NULL) {
                     BYTES_80111CD0[0] = spawn->id;
                     BYTES_80111CD0[2] = spawn->x2;
@@ -973,8 +973,8 @@ void func_80101C28(u8 *work) {
 }
 
 #include "stage_part.h"
-void func_8002F9C4(u8 *, s32);
-u8 *func_80031734();
+void Obj_model_set(u8 *, s32);
+u8 *Small_obj_alloc();
 extern u8 *D_801162E0[];
 
 /* Sets up the actor, allocating its seven trail parts and a shadow child. */
@@ -985,12 +985,12 @@ void func_80101C64(u8 *actor) {
     u8 kind;
 
     actor[0] |= 6;
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     *(s32 *)(actor + 0x40) = 0x02808080;
     *(s32 *)(actor + 0x4C) = 0;
     if (actor[3] == 0) {
         for (i = 0; i < 7; i++) {
-            part = func_80031618();
+            part = Effect_alloc();
             if (part != 0) {
                 D_801162E0[i] = part;
                 part[0] = 1;
@@ -1000,7 +1000,7 @@ void func_80101C64(u8 *actor) {
             }
         }
     }
-    child = func_80031734();
+    child = Small_obj_alloc();
     if (child != 0) {
         child[0] = actor[0];
         kind = actor[2];
@@ -1013,7 +1013,7 @@ void func_80101C64(u8 *actor) {
         *(u16 *)(child + 0x38) = *(u16 *)(actor + 0x38);
         *(u16 *)(child + 0x3A) = *(u16 *)(actor + 0x3A);
         *(u16 *)(child + 0x3C) = *(u16 *)(actor + 0x3C);
-        func_8002F9C4(child, (s32)(child + 3));
+        Obj_model_set(child, (s32)(child + 3));
         *(s32 *)(child + 0x40) = 0x2C808080;
         *(s32 *)(child + 0x4C) = 0;
         child[8]++;
@@ -1045,19 +1045,19 @@ void func_80101DCC(void *arg0) {
     ScaleMatrix(temp_s0, &D_801154A0);
 }
 
-M2C_UNK func_80031A4C();
-void func_80031988();
+M2C_UNK Small_obj_free();
+void Effect_free();
 
 /* Frees the actor, its child and its seven trail parts. */
 void func_80101E40(u8 *actor) {
     u32 i;
 
-    func_80031A4C();
+    Small_obj_free();
     if (((s8 *)actor)[0xD] != 0) {
-        func_80031A4C(*(u8 **)(actor + 0x48));
+        Small_obj_free(*(u8 **)(actor + 0x48));
     }
     for (i = 0; i < 7; i++) {
-        func_80031988(D_801162E0[i]);
+        Effect_free(D_801162E0[i]);
     }
 }
 
@@ -1147,9 +1147,9 @@ void func_80101F2C(void *arg) {
     player = (Player_80101F2C *)&Player_work;
     part = &actor->part;
     if (*(s8 *)&D_800C1B60 == 0xE) {
-        ((void (*)(void *, s32))func_8002F9C4)(actor, 0);
+        ((void (*)(void *, s32))Obj_model_set)(actor, 0);
     } else {
-        ((void (*)(void *, s32))func_8002F9C4)(actor, (s32)&actor->padC);
+        ((void (*)(void *, s32))Obj_model_set)(actor, (s32)&actor->padC);
     }
     actor->side = actor->timer;
     if (((Area_80101F2C *)&D_800C1B60)->number == 0xE || ((Area_80101F2C *)&D_800C1B60)->number == 0x14
@@ -1260,11 +1260,11 @@ void func_80102368(UpdateActor *arg0) {
     func_80051B68(arg0, 5, -1, 0);
 }
 
-M2C_UNK func_80031A4C();
+M2C_UNK Small_obj_free();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801023C4(void) {
-    func_80031A4C();
+    Small_obj_free();
 }
 
 extern s32 Moji_flag;
@@ -1455,7 +1455,7 @@ void func_80102718(u8 *actor) {
     }
 }
 
-extern s16 D_800B5206;
+extern s16 Player_heading;
 extern s32 D_800B55DC;
 extern u16 D_800B55EA;
 
@@ -1496,7 +1496,7 @@ void func_801028D8(u8 *actor) {
             }
         }
     } else {
-        if (D_800B5206 == 0x7FF) {
+        if (Player_heading == 0x7FF) {
             *(u16 *)(actor + 0x3A) += *(s8 *)(actor + 0xE);
             D_800B55EA += *(s8 *)(actor + 0xE);
             D_800B55DC = D_800B55EA << 16;
@@ -1612,7 +1612,7 @@ void func_80102DF0(u8 *actor) {
     *(s16 *)(actor + 0x34) = 0;
     actor[0] |= 6;
     RotMatrixYXZ(actor + 0x30, actor + 0x18);
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     actor[8] = 1;
     actor[9] = 0;
     *(s32 *)(actor + 0x40) = 0x2C808080;
@@ -1623,11 +1623,11 @@ void func_80102E88(u8 *work) {
     D_80115530[work[0x9]](work);
 }
 
-M2C_UNK func_80031A4C();
+M2C_UNK Small_obj_free();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80102EC4(void) {
-    func_80031A4C();
+    Small_obj_free();
 }
 
 extern s8 D_800B5226;
@@ -1639,7 +1639,7 @@ void func_80102EE4(u8 *actor) {
         actor[9] = 1;
         actor[3] = 2;
         Sound_call2(0x113, actor + 0x38);
-        func_8002F9C4(actor, (s32)(actor + 3));
+        Obj_model_set(actor, (s32)(actor + 3));
         actor[0xD] = 0x1E;
     }
     func_80051B68((UpdateActor *)actor, 5, -1, 0);
@@ -1747,7 +1747,7 @@ void func_8010335C(u8 *actor) {
     *(s16 *)(actor + 0x32) = 0;
     *(s16 *)(actor + 0x34) = 0;
     actor[0] |= 6;
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     value = 0x2C808080;
     *(s32 *)(actor + 0x40) = value;
     value = *(s8 *)(actor + 0xC);
@@ -1759,12 +1759,12 @@ void func_8010335C(u8 *actor) {
         pos[0] = -0x900;
         pos[1] = -0x12B;
         pos[2] = -0x2300;
-        func_8003AC9C(func_80048D08(2, pos), 0x61302);
+        Map_block_model_set(func_80048D08(2, pos), 0x61302);
     } else {
         pos[0] = -0x1700;
         pos[1] = -0x2AB;
         pos[2] = -0x2300;
-        func_8003AC9C(func_80048D08(2, pos), 0x61402);
+        Map_block_model_set(func_80048D08(2, pos), 0x61402);
     }
 }
 
@@ -1772,9 +1772,9 @@ void func_8010343C(u8 *work) {
     D_80115544[work[0x9]](work);
 }
 
-extern s32 func_800302E4(void *, void *);
-extern s32 func_80031DCC(void *, s32, s32, void *, s32, s32);
-extern void func_8003AC9C();
+extern s32 Vec_distance(void *, void *);
+extern s32 Vec_facing_check_fixed(void *, s32, s32, void *, s32, s32);
+extern void Map_block_model_set();
 extern s32 func_80048D08();
 
 /* Breaks the piece when the player's swing reaches it. */
@@ -1783,22 +1783,22 @@ void func_80103478(u8 *actor) {
     s16 pos[4];
     u8 *player = (u8 *)&Player_work;
 
-    if (func_800302E4(player + 0x14, actor + 0x38) < 0x384) {
+    if (Vec_distance(player + 0x14, actor + 0x38) < 0x384) {
         centre[0] = *(s16 *)(actor + 0x38) << 16;
         centre[1] = *(s16 *)(actor + 0x3A) << 16;
         centre[2] = *(s16 *)(actor + 0x3C) << 16;
-        if (func_80031DCC(centre, *(s16 *)(actor + 0x32) + 0x400, 0x100, player + 0x1C, D_800B5206, 0x800) != 0) {
+        if (Vec_facing_check_fixed(centre, *(s16 *)(actor + 0x32) + 0x400, 0x100, player + 0x1C, Player_heading, 0x800) != 0) {
             actor[9] = 1;
             if (*(s8 *)(actor + 0xC) == 0) {
                 pos[0] = -0x900;
                 pos[1] = -0x12B;
                 pos[2] = -0x2300;
-                func_8003AC9C(func_80048D08(2, pos), 0x60302);
+                Map_block_model_set(func_80048D08(2, pos), 0x60302);
             } else {
                 pos[0] = -0x1700;
                 pos[1] = -0x2AB;
                 pos[2] = -0x2300;
-                func_8003AC9C(func_80048D08(2, pos), 0x60402);
+                Map_block_model_set(func_80048D08(2, pos), 0x60402);
             }
             Sound_call2(0x175, actor + 0x38);
         }
@@ -1821,11 +1821,11 @@ void func_801035A8(u8 *actor) {
 void func_801035DC(void) {
 }
 
-M2C_UNK func_80031A4C();
+M2C_UNK Small_obj_free();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801035E4(void) {
-    func_80031A4C();
+    Small_obj_free();
 }
 
 /* Empty. This 2-instruction body is the single most duplicated function in
@@ -1862,7 +1862,7 @@ void func_80103694(u8 *actor) {
     *(s32 *)(actor + 0x30) = 0;
     *(s32 *)(actor + 0x34) = 0;
     actor[0] |= 6;
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     actor[8] = 1;
     actor[9] = 0;
     actor[10] = 0;
@@ -1885,16 +1885,16 @@ void func_80103718(u8 *actor) {
     pos = *(PiecePos *)(actor + 0x38);
     pos.y -= 0x28;
     pos.z -= 0x80;
-    func_800341BC(&pos, 0x3C, 0, 0xC000, actor[1], hit, 0x4000000, 0, 0x80);
+    Hit_sphere_add(&pos, 0x3C, 0, 0xC000, actor[1], hit, 0x4000000, 0, 0x80);
     D_8011555C[actor[9]](actor);
     *(s32 *)(actor + 0x48) = 0;
 }
 
-M2C_UNK func_80031A4C();
+M2C_UNK Small_obj_free();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801037E8(void) {
-    func_80031A4C();
+    Small_obj_free();
 }
 
 /* Empty. This 2-instruction body is the single most duplicated function in
@@ -1964,7 +1964,7 @@ void func_80103950(u8 *actor) {
     ScaleMatrix((s32)(actor + 0x18), scale);
 }
 
-extern u8 *func_80031734();
+extern u8 *Small_obj_alloc();
 extern void func_80103B10(u8 *);
 
 /* Sets up the barrier piece and the glow that sits on it. */
@@ -1983,16 +1983,16 @@ void func_801039DC(u8 *actor) {
     actor[0] |= 6;
     height = (s32 *)(actor + 0x2C);
     if (*(s8 *)&D_800C1B60 == 0xE) {
-        func_8002F9C4(actor, (s32)(actor + 3));
+        Obj_model_set(actor, (s32)(actor + 3));
     } else {
-        func_8002F9C4(actor, (s32)(actor + 0xC));
+        Obj_model_set(actor, (s32)(actor + 0xC));
     }
     *(s32 *)(actor + 0x40) = 0x2E808080;
     actor[8] = 1;
     actor[9] = 0;
     actor[0xA] = 0;
     *height = 0x1000;
-    part = func_80031734();
+    part = Small_obj_alloc();
     if (part != 0) {
         part[0] = 1;
         part[2] = 0x16;
@@ -2032,7 +2032,7 @@ void func_80103B10(u8 *actor) {
 
     pos = *(PiecePos *)(actor + 0x38);
     pos.y -= 0x96;
-    func_800341BC(&pos, 0x96, 0, 0x8000, actor[1], (s32 *)(actor + 0x30), 0x4000001, 0, 0x80);
+    Hit_sphere_add(&pos, 0x96, 0, 0x8000, actor[1], (s32 *)(actor + 0x30), 0x4000001, 0, 0x80);
     player = (u8 *)&Player_work;
     height = (s32 *)(actor + 0x2C);
     if (actor[0xA] == 0) {
@@ -2095,11 +2095,11 @@ void func_80103B10(u8 *actor) {
     }
 }
 
-M2C_UNK func_80031A4C();
+M2C_UNK Small_obj_free();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80103D84(void) {
-    func_80031A4C();
+    Small_obj_free();
 }
 
 void func_80104058();
@@ -2185,7 +2185,7 @@ void func_80103DA4(void *arg) {
         }
         if (*(s8 *)&D_800C1B60 == 0xE) {
             ((void (*)(void *, void *))func_80104058)(actor, entry);
-            ((void (*)(void *))func_80031A4C)(actor);
+            ((void (*)(void *))Small_obj_free)(actor);
         } else if (*(s8 *)&D_800C1B60 == 0x14) {
             if (actor->opened == 0) {
                 ((void (*)(void *, void *))func_80104314)(actor, entry);
@@ -2193,7 +2193,7 @@ void func_80103DA4(void *arg) {
             }
         }
     } else {
-        ((void (*)(void *))func_80031A4C)(actor);
+        ((void (*)(void *))Small_obj_free)(actor);
     }
 }
 
@@ -2215,7 +2215,7 @@ void func_80104058(u8 *actor, RoomSpawn *entry) {
                 if (Sce_flag_test(0x60C) != 0) {
                     Sce_flag_off(0x60C);
                 }
-                work = func_80031418();
+                work = Actor_alloc();
                 if (work != 0) {
                     work[0] = entry->flags;
                     work[2] = entry->type;
@@ -2246,7 +2246,7 @@ void func_80104058(u8 *actor, RoomSpawn *entry) {
                     }
                 }
                 if (skip == 0) {
-                    work = func_80031518();
+                    work = Shot_alloc();
                     if (work != 0) {
                         work[0] = entry->flags;
                         work[2] = entry->type;
@@ -2267,7 +2267,7 @@ void func_80104058(u8 *actor, RoomSpawn *entry) {
                     }
                 }
             } else if (entry->kind == 0xE0) {
-                part = func_80031734();
+                part = Small_obj_alloc();
                 if (part != 0) {
                     part[0] = entry->flags;
                     part[2] = entry->type;
@@ -2295,7 +2295,7 @@ void func_80104314(u8 *actor, RoomSpawn *entry) {
 
     while (entry->flags != -1) {
         if (entry->kind == 0x20) {
-            work = func_80031418();
+            work = Actor_alloc();
             if (work != 0) {
                 work[0] = entry->flags;
                 work[2] = entry->type;
@@ -2315,7 +2315,7 @@ void func_80104314(u8 *actor, RoomSpawn *entry) {
                 ((RoomActor *)work)->posZ = ((RoomActor *)work)->z << 16;
             }
         } else if (entry->kind == 0xE0) {
-            part = func_80031734();
+            part = Small_obj_alloc();
             if (part != 0) {
                 part[0] = entry->flags;
                 part[2] = entry->type;
@@ -2379,7 +2379,7 @@ void func_801044F8(void *arg) {
 
     if (actor->side == 0xFF) {
         ((void (*)(void))func_80104B38)();
-        ((void (*)(void *))func_80031A4C)(actor);
+        ((void (*)(void *))Small_obj_free)(actor);
         return;
     }
     D_801159B8.routines[actor->routine](actor);
@@ -2529,7 +2529,7 @@ void func_80104B0C(u8 *work) {
 }
 
 s32 RotMatrixY();
-u8 *func_8003AC24(s32);
+u8 *Model_find(s32);
 extern u8 D_800C1B8E;
 extern s16 D_8015C002[][6];
 extern s16 D_8015C004[][6];
@@ -2607,12 +2607,12 @@ void func_80104B38(void) {
                     do {
                         if (props[n].model == model) {
                             for (i = 0; i < 2; i++) {
-                                object = ((Object_80108B70 *(*)(void))func_80031734)();
+                                object = ((Object_80108B70 *(*)(void))Small_obj_alloc)();
                                 if (object != NULL) {
                                     object->kind = 5;
                                     object->routine = 0x2F;
                                     object->stage = props[n].parts[i] >> 4;
-                                    ((void (*)(void *, void *))func_8002F9C4)(object, &object->stage);
+                                    ((void (*)(void *, void *))Obj_model_set)(object, &object->stage);
                                     object->side = props[n].parts[i] & 0xF;
                                     object->group = group;
                                     pos = *(Vec16_80108B70 *)(0x8015C000 + cell * 12);
@@ -2627,7 +2627,7 @@ void func_80104B38(void) {
                                     ((void (*)(s32, void *))RotMatrixY)(object->side << 10, object->matrix);
                                     object->cell = cell;
                                     object->model = ((s32 *)D_8015C008[cell].value);
-                                    object->image = ((s32 (*)(s32))func_8003AC24)(props[n].image);
+                                    object->image = ((s32 (*)(s32))Model_find)(props[n].image);
                                 }
                             }
                             group++;
@@ -2651,12 +2651,12 @@ void func_80104F18(StageEffect *effect) {
     initStageEffect(effect);
 }
 
-void func_80031988(void *work);
+void Effect_free(void *work);
 
 /* Fades and grows the effect until its counter runs out, then closes it. */
 void func_801051A8(StageEffect *effect) {
     if (--effect->xA.bytes.high == 0) {
-        func_80031988(effect);
+        Effect_free(effect);
     } else {
         effect->color += 0xFFDFDFE0;
         effect->x24 += 8;
@@ -2703,7 +2703,7 @@ void func_801052F0(StageEffect *effect) {
     s16 size = effect->x24;
 
     if (size <= 0) {
-        func_80031988(effect);
+        Effect_free(effect);
     } else {
         effect->x24 = size - 8;
         effect->color -= effect->x26;
@@ -2713,7 +2713,7 @@ void func_801052F0(StageEffect *effect) {
 /* Fades and resizes the effect until its counter runs out, then closes it. */
 void func_80105344(StageEffect *effect) {
     if (effect->x9 == 0) {
-        func_80031988(effect);
+        Effect_free(effect);
     } else {
         effect->color += 0xFFF5F5F6;
         effect->x24 += effect->variant;
@@ -2749,7 +2749,7 @@ void func_801053F0(u8 *actor) {
     motion[3] = D_80115A24[actor[3]][0];
     motion[4] = D_80115A3C[actor[3]][0];
     motion[5] = 0;
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     rot[0] = 0;
     rot[1] = ((actor[0xC] << 10) & 0x800) - 0x400;
     rot[2] = 0;
@@ -2764,7 +2764,7 @@ void func_801053F0(u8 *actor) {
 }
 
 #include "stage_ring_pos.h"
-TrailEffect *func_80031618(void);
+TrailEffect *Effect_alloc(void);
 
 /* Grows and fades a ring effect, removing it once spent. */
 void func_80105578(u8 *actor) {
@@ -2798,7 +2798,7 @@ void func_80105578(u8 *actor) {
                 } else {
                     *(u16 *)(actor + 0x2E) = *(s16 *)(actor + 0x36) / 2;
                 }
-                spark = (u8 *)func_80031618();
+                spark = (u8 *)Effect_alloc();
                 if (spark) {
                     spark[0] = 5;
                     spark[2] = 0x17;
@@ -2832,7 +2832,7 @@ void func_80105578(u8 *actor) {
             goto draw;
         }
     kill:
-        func_80031988(actor);
+        Effect_free(actor);
         return;
     }
 draw:
@@ -2844,7 +2844,7 @@ draw:
 }
 
 void func_8010583C(void) {
-    ((void (*)())func_80031988)();
+    ((void (*)())Effect_free)();
 }
 
 void func_8010585C(u8 *work) {
@@ -2879,7 +2879,7 @@ void func_80105898(u8 *actor) {
 
 #include "stage_spark_point.h"
 /* Draws the four sparks around the parent actor and respawns the spent ones. */
-extern u8 *func_80036294(s32);
+extern u8 *Obj_work_get(s32);
 extern void func_80105D28(SparkPoint, SparkPoint, u8);
 extern s32 rcos(s32);
 void func_801059A8(u8 *actor) {
@@ -2896,7 +2896,7 @@ void func_801059A8(u8 *actor) {
     u8 width;
     u8 i;
 
-    parent = func_80036294(*(s8 *) (actor + 0xC));
+    parent = Obj_work_get(*(s8 *) (actor + 0xC));
     for (i = 0; i < 4; i++) {
         if (*(s8 *) &sparks[i].timer == 0) {
             pitch = sparks[i].y << 8;
@@ -2935,7 +2935,7 @@ void func_801059A8(u8 *actor) {
 }
 
 void func_80105D08(void) {
-    ((void (*)())func_80031988)();
+    ((void (*)())Effect_free)();
 }
 
 u8 *func_8002D4B8();
@@ -2971,16 +2971,16 @@ void func_80105E20(UpdateActor *actor) {
     D_80115A80[actor->routine](actor);
     st = (u8 *)actor + 0x328;
     if (actor->prevAction != actor->action) {
-        func_800322A8(actor, actor->action, 0);
+        Obj_anim_set(actor, actor->action, 0);
     } else {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     }
     if (actor->flags & 2) {
         func_8002C8CC(actor, 0x30, 0x200, 0);
     }
     if ((actor->flags & 1) && (M2C_FIELD(st, u16 *, 0) & 4)) {
         M2C_FIELD(st, ActorVector *, 0xC) = M2C_FIELD(actor, ActorVector *, 0x180);
-        func_800341BC(st + 0xC, 0x50, 0, 0x8000, actor->x1, st + 0x14, M2C_FIELD(st, u16 *, 8) | 0x04880000, 0x800000, 0);
+        Hit_sphere_add(st + 0xC, 0x50, 0, 0x8000, actor->x1, st + 0x14, M2C_FIELD(st, u16 *, 8) | 0x04880000, 0x800000, 0);
     }
     M2C_FIELD(st, s32 *, 0x14) = 0;
 }
@@ -3000,7 +3000,7 @@ void func_80105FC4(u8 *work) {
     M2C_FIELD(work, s32 *, 0x64) = 0;
     M2C_FIELD(work, s32 *, 0x44) = 0;
     M2C_FIELD(work, s32 *, 0x48) = 0;
-    func_8002F9C4(work, 0);
+    Obj_model_set(work, 0);
     M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
     M2C_FIELD(work, s32 *, 0x15C) = 0x200;
     if (work[3] & 0x20) {
@@ -3015,7 +3015,7 @@ void func_80105FC4(u8 *work) {
     M2C_FIELD(st, s32 *, 8) = 0;
     M2C_FIELD(st, s32 *, 0x14) = 0;
     M2C_FIELD(st, s32 *, 0x18) = 0;
-    func_80036478(st + 0x24, ((u8 (*)[16])D_80098844[work[2]])[M2C_FIELD(st, s16 *, 6)][0xF], -0x60);
+    Sight_probe_init(st + 0x24, ((u8 (*)[16])D_80098844[work[2]])[M2C_FIELD(st, s16 *, 6)][0xF], -0x60);
     M2C_FIELD(st, s16 *, 0x34) = 0;
     M2C_FIELD(st, s16 *, 0x36) = 0;
     M2C_FIELD(st, s16 *, 0x38) = 4;
@@ -3033,7 +3033,7 @@ void func_80105FC4(u8 *work) {
         M2C_FIELD(work, s16 *, 0xA) = 0;
         M2C_FIELD(work, u16 *, 0x16) += 0x20;
         M2C_FIELD(work, s32 *, 0x20) = M2C_FIELD(work, u16 *, 0x16) << 16;
-        func_800322A8(work, 0xC, 0);
+        Obj_anim_set(work, 0xC, 0);
     } else {
         y = func_80048E6C(work);
         M2C_FIELD(work, s16 *, 0x16) = y;
@@ -3041,14 +3041,14 @@ void func_80105FC4(u8 *work) {
         work[8] = 1;
         work[9] = 0;
         M2C_FIELD(work, s16 *, 0xA) = 0;
-        func_800322A8(work, 0, 0);
+        Obj_anim_set(work, 0, 0);
     }
     M2C_FIELD(work, s16 *, 0x15E) = 0x4210;
 }
 
 M2C_UNK Sound_call2();
-s32 func_8003648C();
-void func_80031824();
+s32 Sight_probe_check();
+void Actor_free();
 void func_80047228(void *, void *, s32);
 s32 func_80107B60();
 s32 func_80107D64();
@@ -3097,7 +3097,7 @@ void func_801061B4(Actor_80102600 *actor) {
     extern void (*D_80115A8C[])();
     Work_80102600 *work = &actor->work;
 
-    if (!(actor->kind & 0x20) && ((s32 (*)(void *, void *))func_8003648C)(work->sight, actor) != 0) {
+    if (!(actor->kind & 0x20) && ((s32 (*)(void *, void *))Sight_probe_check)(work->sight, actor) != 0) {
         work->flags |= 0x10;
     } else {
         work->flags &= ~0x10;
@@ -3142,14 +3142,14 @@ void func_801061B4(Actor_80102600 *actor) {
         work->total--;
     }
     if ((work->flags & 0x40) && --work->fuse < 0) {
-        work->effect = ((void *(*)(void))func_80031618)();
+        work->effect = ((void *(*)(void))Effect_alloc)();
         if (work->effect != 0) {
             work->effect->kind = 5;
             work->effect->size = 0x80;
             work->effect->look = 0x41;
             work->effect->pos = actor->pos;
         }
-        ((void (*)(void *))func_80031824)(actor);
+        ((void (*)(void *))Actor_free)(actor);
         ((void (*)(void *, void *, s32))func_80047228)(actor, &actor->centre, work->move);
         ((void (*)(s32, void *))Sound_call2)(0xA1, &actor->centre);
     }
@@ -3219,7 +3219,7 @@ typedef struct WORK {
     s16     x366;                /* 0x366 swing limit / target step */
 } WORK;
 
-s16  func_80031D5C(s16 target, s16 current, s16 step);
+s16  Angle_turn_step(s16 target, s16 current, s16 step);
 
 /* A second object genus in this cluster: actor/NPC handlers that talk to the
  * player. Kept as its own typedef because its 0x14 block is three u16 world
@@ -3277,13 +3277,13 @@ typedef struct OFS {
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
  * alias a struct store and hoists the load above it. See LESSONS. */
 
-s32  func_8003A13C(void);
-s16  func_80031D5C(s16, s16, s16);
-void func_80030058(OFS *, s16, s16, s32, s32);
+s32  Camera_in_move(void);
+s16  Angle_turn_step(s16, s16, s16);
+void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskExec2(s32, s32);
 
 void func_80106418(void) {
-    func_80031824();
+    Actor_free();
 }
 
 /* Waits out a delay or a story flag, then moves to the next routine. */
@@ -3325,7 +3325,7 @@ void func_80106438(u8 *actor) {
     }
 }
 
-s32 func_80031BEC(s32, s32, s16, M2C_UNK);
+s32 Vec_turn_step(s32, s32, s16, M2C_UNK);
 
 /* Turning state: on the first call works out a turn speed from the angle to the target, then counts a timer down and turns the actor each call. */
 void func_80106568(void *arg) {
@@ -3359,16 +3359,16 @@ void func_80106568(void *arg) {
     case 0:
         actor->step = 1;
         actor->action = 1;
-        actor->speed = (u32)(((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, actor->angle, 0x800) < 0
-            ? -((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, actor->angle, 0x800)
-            : ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, actor->angle, 0x800)) >> 3;
+        actor->speed = (u32)(((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, actor->angle, 0x800) < 0
+            ? -((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, actor->angle, 0x800)
+            : ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, actor->angle, 0x800)) >> 3;
         work->timer = 8;
         work->count = 0;
     case 1:
         if (--work->timer < 0) {
             work->flags |= 1;
         }
-        work->turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, actor->angle, actor->speed);
+        work->turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, actor->angle, actor->speed);
         actor->angle = (actor->angle + work->turn) & 0xFFF;
         break;
     }
@@ -3394,7 +3394,7 @@ void func_80106694(u8 *actor) {
             Sound_call2(0xB0, actor + 0x14);
         }
         *(u16 *) (actor + 0x56) = (*(u16 *) (actor + 0x56) + *(u16 *) (actor + 0x66)) & 0xFFF;
-        func_8002FEA4(actor, 0x34, 0, 0);
+        Obj_move_by_heading(actor, 0x34, 0, 0);
         state->hit = func_8004B414(actor);
         height = func_80048E6C(actor);
         *(s16 *) (actor + 0x16) = height;
@@ -3425,10 +3425,10 @@ void func_80106694(u8 *actor) {
 }
 
 RODATA_FILE(03);
-s32 func_80031BEC(s32, s32, s16, M2C_UNK);
-void func_8002FEA4(void *, s32, s32, s32);
+s32 Vec_turn_step(s32, s32, s16, M2C_UNK);
+void Obj_move_by_heading(void *, s32, s32, s32);
 s32 func_8004B414();
-void func_80031824(u8 *);
+void Actor_free(u8 *);
 
 typedef struct { s16 x, y, z, pad; } Vec16_80106850;
 typedef struct { s32 x, y, z, pad; } Vec32_80106850;
@@ -3531,9 +3531,9 @@ void func_80106850(Actor_80106850 *actor) {
                 *(s16 *)&actor->stage = 0;
                 break;
             }
-            work->turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(&actor->pos, &D_800B51C4, actor->angle, actor->turnRate);
+            work->turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, &D_800B51C4, actor->angle, actor->turnRate);
             actor->angle = (actor->angle + work->turn) & 0xFFF;
-            ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, 0x300, 0, 0);
+            ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, 0x300, 0, 0);
             work->ground = ((s32 (*)(void *))func_8004B414)(actor);
             actor->pos.y = ((s32 (*)(void *))func_80048E6C)(actor);
             actor->fixed.y = actor->pos.y << 16;
@@ -3552,7 +3552,7 @@ void func_80106850(Actor_80106850 *actor) {
         }
     case 5:
         if (actor->bits & 0x20) {
-            ((void (*)(void *))func_80031824)(actor);
+            ((void (*)(void *))Actor_free)(actor);
         }
         if (--work->timer < 0) {
             work->rest = 0x1E;
@@ -3604,7 +3604,7 @@ typedef struct {
    it back where it was if the ground changed height by more than 32. It is
    written out at each of its three uses, as the original's layout shows. */
 #define SLIDE_80102FC0(actor, speed) \
-    ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, speed, 0, 0); \
+    ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, speed, 0, 0); \
     ((s32 (*)(void *))func_8004B414)(actor); \
     actor->pos.y = ((s32 (*)(void *))func_80048E6C)(actor); \
     actor->fixed.y = actor->pos.y << 16; \
@@ -3667,7 +3667,7 @@ void func_80106B74(Actor_80102FC0 *actor) {
 #undef SLIDE_80102FC0
 #undef ABS_80102FC0
 
-void func_80030150(void *, void *);
+void Vec_fixed_to_short(void *, void *);
 s32 rsin(s32);
 s32 rcos(s32);
 
@@ -3761,7 +3761,7 @@ void func_80106E00(Actor_8010324C *actor) {
                     actor->speedY = 0x20;
                 }
                 actor->fixed.z += actor->speedZ << 16;
-                ((void (*)(void *, void *))func_80030150)(&actor->fixed, &actor->pos);
+                ((void (*)(void *, void *))Vec_fixed_to_short)(&actor->fixed, &actor->pos);
             }
             if ((work->ground = ((s32 (*)(void *))func_8004B414)(actor)) != 0) {
                 if (work->ground & 0xF00) {
@@ -3809,7 +3809,7 @@ void func_80107108(u8 *work) {
         }
         /* fallthrough */
     case 2:
-        func_8002FEA4(work, 0, M2C_FIELD(work, s16 *, 0x46) << 7, 0);
+        Obj_move_by_heading(work, 0, M2C_FIELD(work, s16 *, 0x46) << 7, 0);
         if ((func_8004B414(work) & 0x1000) && M2C_FIELD(st, s16 *, 4) < 0) {
             M2C_FIELD(st, u16 *, 0) |= 1;
         }
@@ -3850,7 +3850,7 @@ void func_80107208(u8 *actor) {
     case 2:
         state->timer--;
         *(s16 *)(actor + 0x46) = (D_80115AC5[actor[0xB]] - state->timer) << 3;
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44) << 4, *(s16 *)(actor + 0x46) << 4, 0);
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44) << 4, *(s16 *)(actor + 0x46) << 4, 0);
         state->hit = func_8004B414(actor);
         if (state->hit) {
             if (state->hit & 0xF00) {
@@ -3879,7 +3879,7 @@ void func_80107208(u8 *actor) {
         if ((s16)--*(u16 *)(actor + 0x32C) < 0) {
             *(u16 *)(actor + 0x328) |= 9;
         } else {
-            turn = func_80031BEC(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), 0x80);
+            turn = Vec_turn_step(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), 0x80);
             *(s16 *)(actor + 0x36C) = turn;
             *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + turn) & 0xFFF;
         }
@@ -3963,7 +3963,7 @@ void func_80107440(Actor_8010388C *actor) {
     case 2:
         work->timer--;
         actor->climb = (work->steps[actor->step + 1] - work->timer) << 3;
-        ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, actor->speed << 4, actor->climb << 4, 0);
+        ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, actor->speed << 4, actor->climb << 4, 0);
         work->hit = ((s32 (*)(void *))func_8004B414)(actor);
         if (work->hit == 0) {
             break;
@@ -3997,14 +3997,14 @@ void func_80107440(Actor_8010388C *actor) {
         if (--work->timer < 0) {
             work->flags |= 9;
         } else {
-            work->turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(&actor->pos, (void *)&D_800B51C4, actor->angle, 0x80);
+            work->turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, (void *)&D_800B51C4, actor->angle, 0x80);
             actor->angle = (actor->angle + work->turn) & 0xFFF;
         }
         break;
     }
 }
 
-s32 func_80031198(void *, void *);
+s32 Vec_heading(void *, void *);
 
 typedef struct { s16 x, y, z, pad; } Vec16_80103B58;
 typedef struct { s32 x, y, z, pad; } Vec32_80103B58;
@@ -4053,7 +4053,7 @@ void func_8010770C(Actor_80103B58 *actor) {
     Work_80103B58 *work = &actor->work;
     Vec16_80103B58 *pos;
 
-    work->aim = ((s32 (*)(void *, void *))func_80031198)((void *)&D_800B51C4, &actor->pos) - *(u16 *)&D_800B5206;
+    work->aim = ((s32 (*)(void *, void *))Vec_heading)((void *)&D_800B51C4, &actor->pos) - *(u16 *)&Player_heading;
     switch (actor->stage) {
     case 0:
         actor->stage = 1;
@@ -4067,9 +4067,9 @@ void func_8010770C(Actor_80103B58 *actor) {
             *(s16 *)&actor->stage = 0;
             break;
         }
-        work->turn = ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(pos, (void *)&D_800B51C4, actor->angle, 0x20);
+        work->turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(pos, (void *)&D_800B51C4, actor->angle, 0x20);
         actor->angle = (actor->angle + work->turn) & 0xFFF;
-        ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, 0x34, 0, 0);
+        ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, 0x34, 0, 0);
         work->hit = ((s32 (*)(void *))func_8004B414)(actor);
         if (actor->frame == 1) {
             ((void (*)(s32, void *))Sound_call2)(0xB0, pos);
@@ -4113,7 +4113,7 @@ void func_8010770C(Actor_80103B58 *actor) {
 #ifndef ABS
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #endif
-s32 func_80031BEC(s32, s32, s16, M2C_UNK);
+s32 Vec_turn_step(s32, s32, s16, M2C_UNK);
 /* Chase the player for a while, staying on level ground. */
 void func_801079B0(u8 *actor) {
     GuardState *state = (GuardState *) (actor + 0x328);
@@ -4134,10 +4134,10 @@ void func_801079B0(u8 *actor) {
             state->reload = 0x2D;
             state->flags |= 1;
         }
-        turn = ((s32 (*)(void *, void *, s32, s32)) func_80031BEC)(actor + 0x14, &D_800B51C4, *(s16 *) (actor + 0x56), 0x20);
+        turn = ((s32 (*)(void *, void *, s32, s32)) Vec_turn_step)(actor + 0x14, &D_800B51C4, *(s16 *) (actor + 0x56), 0x20);
         state->turn = turn;
         *(u16 *) (actor + 0x56) = (*(u16 *) (actor + 0x56) + turn) & 0xFFF;
-        func_8002FEA4(actor, 0x34, 0, 0);
+        Obj_move_by_heading(actor, 0x34, 0, 0);
         state->hit = func_8004B414(actor);
         height = func_80048E6C(actor);
         *(s16 *) (actor + 0x16) = height;
@@ -4183,8 +4183,8 @@ s32 func_80107B60(u8 *work) {
     return 1;
 }
 
-M2C_UNK func_8002FFC4(void *, void *, s16, M2C_UNK, s32, s32);
-s8 *func_80031518();
+M2C_UNK Vec_move_by_heading(void *, void *, s16, M2C_UNK, s32, s32);
+s8 *Shot_alloc();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80107C2C(void *arg0) {
@@ -4193,7 +4193,7 @@ void func_80107C2C(void *arg0) {
     void *temp_a1_2;
     void *temp_s1;
 
-    temp_v0 = func_80031518();
+    temp_v0 = Shot_alloc();
     temp_s1 = arg0 + 0x328;
     M2C_FIELD(arg0, s8 **, 0x374) = temp_v0;
     if (temp_v0 != NULL) {
@@ -4214,9 +4214,9 @@ void func_80107C2C(void *arg0) {
         M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x4C), s32 *, 0x24) = (s32) M2C_FIELD(arg0, s32 *, 0x24);
         M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x4C), u16 *, 0x64) = (u16) M2C_FIELD(arg0, u16 *, 0x56);
         temp_a1 = M2C_FIELD(temp_s1, void **, 0x4C);
-        func_80030150(temp_a1 + 0x1C, temp_a1 + 0x14);
+        Vec_fixed_to_short(temp_a1 + 0x1C, temp_a1 + 0x14);
         temp_a1_2 = M2C_FIELD(temp_s1, void **, 0x4C);
-        func_8002FFC4(temp_a1_2 + 0x14, temp_a1_2 + 0x1C, (s16) M2C_FIELD(temp_a1_2, u16 *, 0x64), 0x6E0, 0, 0);
+        Vec_move_by_heading(temp_a1_2 + 0x14, temp_a1_2 + 0x1C, (s16) M2C_FIELD(temp_a1_2, u16 *, 0x64), 0x6E0, 0, 0);
     }
 }
 
@@ -4297,7 +4297,7 @@ s32 func_80107D64(Actor_801041B0 *actor) {
                     pos = &actor->pos;
                     ((void (*)(s32, void *))Sound_call2)(0xA2, pos);
                     if (work->from.flag & 1) {
-                        work->turn = ((s32 (*)(void *, void *))func_80031198)(pos, &work->from);
+                        work->turn = ((s32 (*)(void *, void *))Vec_heading)(pos, &work->from);
                         if (((actor->angle - work->turn + 0x400) & 0xFFF) < 0x800) {
                             actor->routine = 7;
                             actor->angle = work->turn;
@@ -4306,7 +4306,7 @@ s32 func_80107D64(Actor_801041B0 *actor) {
                             actor->angle = (work->turn + 0x800) & 0xFFF;
                         }
                     } else {
-                        work->turn = ((s32 (*)(void *, void *))func_80031198)((void *)&D_80115AEC, &work->from);
+                        work->turn = ((s32 (*)(void *, void *))Vec_heading)((void *)&D_80115AEC, &work->from);
                         if (((work->turn - actor->angle + 0x400) & 0xFFF) < 0x800) {
                             actor->routine = 8;
                             actor->angle = work->turn;
@@ -4348,8 +4348,8 @@ void func_80108028(UpdateActor *actor) {
     }
 }
 
-void func_8002F9C4(u8 *, s32);
-void func_80036478(u8 *, s32, s32);
+void Obj_model_set(u8 *, s32);
+void Sight_probe_init(u8 *, s32, s32);
 typedef struct { u8 b[8]; } Bytes8_80106974;
 Bytes8_80106974 *func_80108C70(Bytes8_80106974 *, s32, s32, s32, s32);
 extern u8 D_80115B10[];
@@ -4364,7 +4364,7 @@ void func_801080F4(u8 *actor) {
     *(s16 *)(actor + 0x58) = 0;
     *(s16 *)(actor + 0x64) = 0x40;
     actor[0] |= 6;
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x200;
     *(s16 *)(actor + 0x15E) = 0x4210;
@@ -4383,7 +4383,7 @@ void func_801080F4(u8 *actor) {
     *(s16 *)(actor + 0x31C) = 0;
     *(s32 *)(actor + 0x30C) = 0x08880000;
     *(s16 *)(actor + 0x30A) = 0;
-    func_80036478(actor + 0x328, 0, -0x60);
+    Sight_probe_init(actor + 0x328, 0, -0x60);
     func_80108C70(&out, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x318), *(s16 *)(actor + 0x31A), *(s16 *)(actor + 0x31C));
     *(Bytes8_80106974 *)(actor + 0x310) = out;
     *(u16 *)(actor + 0x310) += *(u16 *)(actor + 0x14);
@@ -4397,7 +4397,7 @@ void func_801080F4(u8 *actor) {
 }
 
 RODATA_FILE(04);
-void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 s32 func_80042238(void *);
 void func_80063BC8(void *, s32, s32, s32);
 s32 func_80108B24(void *arg0);
@@ -4436,9 +4436,9 @@ void func_80108290(u8 *actor) {
         actor[8]++;
     case 1:
         if (func_80108B24(actor) & 0xFF) {
-            func_800322A8(actor, 0, 0);
+            Obj_anim_set(actor, 0, 0);
         } else {
-            func_800322A8(actor, 2, 0x10);
+            Obj_anim_set(actor, 2, 0x10);
             state->flags |= 2;
         }
         actor[8]++;
@@ -4468,7 +4468,7 @@ void func_80108290(u8 *actor) {
         break;
     case 5:
         if (!(state->flags & 2)) {
-            func_800322A8(actor, 1, 0);
+            Obj_anim_set(actor, 1, 0);
             Sound_call2(0x103, actor + 0x14);
         } else {
             actor[8]++;
@@ -4510,7 +4510,7 @@ void func_80108290(u8 *actor) {
     case 8:
         if (!(*(s32 *)&Moji_flag & 0x08000000)) {
             if (!(state->flags & 2)) {
-                func_800322A8(actor, 2, 0);
+                Obj_anim_set(actor, 2, 0);
                 Sound_call2(0x104, actor + 0x14);
             } else {
                 actor[8]++;
@@ -4523,7 +4523,7 @@ void func_80108290(u8 *actor) {
         if ((s8)actor[0xA7] < 0) {
             actor[8]++;
         }
-        func_80032488((void *)actor);
+        Obj_anim_step((void *)actor);
         break;
     case 10:
         Obj_work_flag_change(0x3FE, 2);
@@ -4535,7 +4535,7 @@ void func_80108290(u8 *actor) {
         break;
     }
     func_80051B68((void *)actor, 1, 0, 0);
-    func_800341BC(actor + 0x14, 0x28, 0, 0x8000, actor[1], &state->hit, 0x04000000, 0, 0x80);
+    Hit_sphere_add(actor + 0x14, 0x28, 0, 0x8000, actor[1], &state->hit, 0x04000000, 0, 0x80);
     state->hit = 0;
 }
 
@@ -4550,7 +4550,7 @@ void func_801086C8(UpdateActor *arg0) {
     s1 = (u8 *)arg0 + 0x308;
     arg0->x15E = 0x4210;
     if (arg0->routine != 0) {
-        if (func_8003648C((u8 *)arg0 + 0x328, arg0) != 0) {
+        if (Sight_probe_check((u8 *)arg0 + 0x328, arg0) != 0) {
             flags = *(u16 *)s1 | 1;
         } else {
             flags = *(u16 *)s1 & 0xFFFE;
@@ -4561,10 +4561,10 @@ void func_801086C8(UpdateActor *arg0) {
     if (arg0->routine == 0) {
         func_80051B68(arg0, 1, -1, 0x01000000);
     } else {
-        func_800341BC(s1 + 8, *(s16 *)(s1 + 0x16), 0, 0x8000, arg0->x1, s1 + 0x18, *(s32 *)(s1 + 4), 0, 0);
+        Hit_sphere_add(s1 + 8, *(s16 *)(s1 + 0x16), 0, 0x8000, arg0->x1, s1 + 0x18, *(s32 *)(s1 + 4), 0, 0);
     }
     if (arg0->prevAction == arg0->action) {
-        func_80032488(arg0);
+        Obj_anim_step(arg0);
     }
     *(s32 *)(s1 + 0x18) = 0;
 }
@@ -4602,7 +4602,7 @@ void func_801087E0(Actor_80107060 *actor) {
     switch (actor->step) {
     case 0:
         ((void (*)(void *))func_801080F4)(actor);
-        ((void (*)(void *, s32, s32))func_800322A8)(actor, 0, 0);
+        ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 0, 0);
         actor->step++;
         break;
     case 1:
@@ -4619,7 +4619,7 @@ void func_801087E0(Actor_80107060 *actor) {
         break;
     case 3:
         ((void (*)(s32, s32, s32))MojiTaskExec)(4, *(s32 *)&D_8008CE74, -1);
-        ((void (*)(void *, s32, s32))func_800322A8)(actor, 1, 0);
+        ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 1, 0);
         ((s32 (*)(s32, void *))Sound_call2)(0x103, actor->pos);
         actor->step++;
     case 4:
@@ -4704,7 +4704,7 @@ void func_80047148(void *, void *);
 
 /* Leaves an effect at the actor's anchor and removes the actor. */
 void func_80108A8C(u8 *actor) {
-    u8 *effect = func_80031618();
+    u8 *effect = Effect_alloc();
 
     if (effect != NULL) {
         effect[0] = 5;
@@ -4712,7 +4712,7 @@ void func_80108A8C(u8 *actor) {
         effect[3] = 0;
         *(ActorVector *)(effect + 0x38) = *(ActorVector *)(actor + 0x310);
         func_80047148(actor, actor + 0x14);
-        func_80031824(actor);
+        Actor_free(actor);
     }
 }
 
@@ -4742,7 +4742,7 @@ void func_80108A8C(u8 *actor) {
  * alias a struct store and hoists the load above it. See LESSONS. */
 
 void func_80108B04(void) {
-    ((void (*)())func_80031824)();
+    ((void (*)())Actor_free)();
 }
 
 /* True while the flag is clear and the slot is used. */
@@ -4761,7 +4761,7 @@ used:
 #include "stage_vec_pair.h"
 s32 func_80108B70(u8 *actor) {
     extern PairPos D_800B5274;
-    s32 func_80030418();
+    s32 Obj_aim_bearing_flags();
     u8 out[16];
     s16 size[4];
 
@@ -4770,7 +4770,7 @@ s32 func_80108B70(u8 *actor) {
     size[0] = 2;
     size[1] = 9;
     size[2] = 4;
-    if (((s32 (*)(u8 *, void *, s16 *, u8 *))func_80030418)(actor, &Player_work, size, out) & 0x10) {
+    if (((s32 (*)(u8 *, void *, s16 *, u8 *))Obj_aim_bearing_flags)(actor, &Player_work, size, out) & 0x10) {
         return 0;
     }
     return 1;
@@ -4834,12 +4834,12 @@ s32 func_80108D50(u8 *work) {
     M2C_UNK Sound_call2(M2C_UNK, void *);
     s8 *item;
 
-    item = func_80031518();
+    item = Shot_alloc();
     if (item != NULL) {
         item[0] = 3;
         item[2] = 6;
         item[3] = 0;
-        func_8002FEA4(work, 0x6E, 0, 0);
+        Obj_move_by_heading(work, 0x6E, 0, 0);
         *(u16 *)(work + 0x16) -= 0x3C;
         *(HomeShortVec *)(item + 0x14) = *(HomeShortVec *)(work + 0x14);
         *(s32 *)(item + 0x1C) = *(s16 *)(item + 0x14) << 16;
@@ -4927,18 +4927,18 @@ void func_80108E68(Actor_8010AD14 *actor) {
 }
 
 extern u8 D_80115B28[];
-void func_8003354C(void *);
+void Obj_part_scale_init(void *);
 void func_801091D8(void *);
 
 /* Initialises the enemy from its kind table and picks its opening routine. */
 void func_80109040(u8 *actor) {
     u8 *state;
 
-    func_8003354C(actor);
+    Obj_part_scale_init(actor);
     *(s16 *)(actor + 0x54) = 0;
     *(s16 *)(actor + 0x58) = 0;
     actor[0] |= 2;
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x01000100;
     *(s32 *)(actor + 0x15C) = 0x100;
     *(void **)(actor + 0x78) = D_80115B28;
@@ -4953,7 +4953,7 @@ void func_80109040(u8 *actor) {
     actor[0x1DD] = 0x1E;
     actor[0x67] = 0;
     actor[0xCA] = 0;
-    func_80036478(actor + 0x368, 5, -0x60);
+    Sight_probe_init(actor + 0x368, 5, -0x60);
     state = actor + 0x348;
     *(s16 *)(actor + 0xB2) = *(s16 *)(actor + 0xB0) = *(s16 *)(actor + 0x6E) = D_80098844[actor[2]][8] << 4;
     actor[8] = 1;
@@ -4974,15 +4974,15 @@ void func_80109040(u8 *actor) {
     }
     *(s16 *)(actor + 0x15E) = 0x4210;
     *(s16 *)(actor + 0x4E) = 0x30;
-    func_800322A8(actor, actor[0xAC], 0);
+    Obj_anim_set(actor, actor[0xAC], 0);
     *(s32 *)(state + 8) = 0;
     func_801091D8(actor);
 }
 
-s32 func_80031DCC(void *, s32, s32, void *, s32, s32);
-s32 func_8003648C(s32, s32);
+s32 Vec_facing_check_fixed(void *, s32, s32, void *, s32, s32);
+s32 Sight_probe_check(s32, s32);
 void func_8010B650(UpdateActor *arg0);
-s32 func_80031F84(void *, void *, s32, s32);
+s32 Hit_side_calc(void *, void *, s32, s32);
 void ApplyMatrix(void *, void *, void *);
 extern void (*D_80115B44[])(void *);
 
@@ -5097,7 +5097,7 @@ void func_801091D8(void *arg) {
     Vec32_801028BC out;
 
     actor->body.flags &= 0xF7;
-    if (((s32 (*)(void *, void *))func_8003648C)(actor->touch.x20, actor) != 0) {
+    if (((s32 (*)(void *, void *))Sight_probe_check)(actor->touch.x20, actor) != 0) {
         actor->body.flags |= 8;
     }
     if (actor->hurt.cooldown != 0) {
@@ -5128,7 +5128,7 @@ void func_801091D8(void *arg) {
                     hurt->hits = 0;
                     hurt->cooldown = 0x1E;
                     actor->step = 6;
-                    angle = func_80031F84(&actor->pos, touch->x10, actor->angle, 0);
+                    angle = Hit_side_calc(&actor->pos, touch->x10, actor->angle, 0);
                     actor->speed = 0xC0;
                     actor->rise = -0xC0;
                     body->flags &= 0xFD;
@@ -5136,11 +5136,11 @@ void func_801091D8(void *arg) {
                     if (!(angle & 0xFFFF0000)) {
                         actor->stage = 0;
                         actor->action = 8;
-                        func_800322A8(actor, 8, 0);
+                        Obj_anim_set(actor, 8, 0);
                     } else {
                         actor->stage = 1;
                         actor->action = 0xA;
-                        func_800322A8(actor, 0xA, 0);
+                        Obj_anim_set(actor, 0xA, 0);
                     }
                 }
             } else {
@@ -5150,19 +5150,19 @@ void func_801091D8(void *arg) {
                         actor->step = 5;
                         actor->stage = 0;
                         actor->action = 6;
-                        func_800322A8(actor, 6, 0);
+                        Obj_anim_set(actor, 6, 0);
                         actor->body.flags |= 0x40;
                     }
                 } else {
                     actor->hurt.cooldown = 0x1E;
                     actor->hurt.hits = 0;
-                    if (func_80031DCC(&actor->fixed, actor->angle, 0x400, player + 0x1C, D_800B5206, 0x400) == 0 &&
+                    if (Vec_facing_check_fixed(&actor->fixed, actor->angle, 0x400, player + 0x1C, Player_heading, 0x400) == 0 &&
                         actor->step != 8) {
                         actor->step = 6;
                         actor->stage = 4;
-                        ((s32 (*)(void *, void *, s16, s32))func_80031BEC)(&actor->pos, player + 0x14, actor->angle, actor->touch.x3A);
+                        ((s32 (*)(void *, void *, s16, s32))Vec_turn_step)(&actor->pos, player + 0x14, actor->angle, actor->touch.x3A);
                         actor->action = 0xD;
-                        func_800322A8(actor, 0xD, 0);
+                        Obj_anim_set(actor, 0xD, 0);
                     }
                 }
             }
@@ -5174,7 +5174,7 @@ void func_801091D8(void *arg) {
         }
         if (actor->body.flags & 8) {
             if (actor->step != 1) {
-                if (func_80031DCC(&actor->fixed, actor->angle, 0x400, player + 0x1C, D_800B5206, 0x400) != 0) {
+                if (Vec_facing_check_fixed(&actor->fixed, actor->angle, 0x400, player + 0x1C, Player_heading, 0x400) != 0) {
                     if (actor->distance > 0x80000) {
                         actor->step = 1;
                         actor->stage = 0;
@@ -5202,7 +5202,7 @@ void func_801091D8(void *arg) {
                             actor->step = 4;
                             actor->action = 5;
                             body->flags = (body->flags | 3) & 0x7F;
-                            func_800322A8(actor, actor->action, 0);
+                            Obj_anim_set(actor, actor->action, 0);
                         }
                     }
                 } else {
@@ -5231,7 +5231,7 @@ void func_801091D8(void *arg) {
             }
             if (actor->step == 0 && actor->stage == 6 && actor->action != 1) {
                 actor->action = 1;
-                func_800322A8(actor, 1, 0);
+                Obj_anim_set(actor, 1, 0);
             }
         } else if (actor->step == 0) {
             if (actor->stage == 6) {
@@ -5259,14 +5259,14 @@ void func_801091D8(void *arg) {
         }
         if (!(actor->flags & 2)) {
             touch->pos = actor->x180;
-            func_800341BC(touch, 0x50, 0, 0x8000, actor->x1, &touch->hit, actor->x73 | 0x04080000, 0x800000, 0x80);
+            Hit_sphere_add(touch, 0x50, 0, 0x8000, actor->x1, &touch->hit, actor->x73 | 0x04080000, 0x800000, 0x80);
         } else {
             touch->pos = actor->x180;
-            func_800341BC(touch, 0x50, 0, 0x8000, actor->x1, &touch->hit, actor->x73 | 0x04080000, 0x800000, 0);
+            Hit_sphere_add(touch, 0x50, 0, 0x8000, actor->x1, &touch->hit, actor->x73 | 0x04080000, 0x800000, 0);
         }
     } else {
         touch->pos = actor->x180;
-        func_800341BC(touch, 0x50, 0, 0x8000, actor->x1, &touch->hit, actor->x73 | 0x04080000, 0x800000, 0);
+        Hit_sphere_add(touch, 0x50, 0, 0x8000, actor->x1, &touch->hit, actor->x73 | 0x04080000, 0x800000, 0);
     }
     if (body->flags & 2) {
         in.x = 0;
@@ -5276,12 +5276,12 @@ void func_801091D8(void *arg) {
         touch->pos.x = actor->part1.x + out.x;
         touch->pos.y = actor->part1.y + out.y;
         touch->pos.z = actor->part1.z + out.z;
-        func_800341BC(touch, 0x28, 0, 0x8000, actor->x1, &touch->x18, body->x4 | 0x05080000, 0, 0x80);
+        Hit_sphere_add(touch, 0x28, 0, 0x8000, actor->x1, &touch->x18, body->x4 | 0x05080000, 0, 0x80);
         ApplyMatrix(actor->m268, &in, &out);
         touch->pos.x = actor->part2.x + out.x;
         touch->pos.y = actor->part2.y + out.y;
         touch->pos.z = actor->part2.z + out.z;
-        func_800341BC(touch, 0x28, 0, 0x8000, actor->x1, &touch->x18, body->x4 | 0x05080000, 0, 0x80);
+        Hit_sphere_add(touch, 0x28, 0, 0x8000, actor->x1, &touch->x18, body->x4 | 0x05080000, 0, 0x80);
     }
     if (actor->variant != 2 && (actor->flags & 2)) {
         func_8002C8CC((void *)actor, 0xA0, 0x200, 0);
@@ -5314,7 +5314,7 @@ void func_801091D8(void *arg) {
  * alias a struct store and hoists the load above it. See LESSONS. */
 
 void func_80109AEC(void) {
-    ((void (*)())func_80031824)();
+    ((void (*)())Actor_free)();
 }
 
 /* Mode check: reset to the held state when the timer is low or the mode is 0x21D, else run the common update; a type-2 actor clears its flag. */
@@ -5329,10 +5329,10 @@ void func_80109B0C(UpdateActor *arg0) {
         *((u8 *)arg0 + 0x9) = 5;
         *((u8 *)arg0 + 0xA) = 0;
         *((u8 *)arg0 + 0xAC) = 6;
-        func_800322A8(arg0, 6, 0);
+        Obj_anim_set(arg0, 6, 0);
         *((u8 *)arg0 + 0xCA) = *((u8 *)arg0 + 0xCA) | 0x40;
     } else {
-        func_80032488(arg0);
+        Obj_anim_step(arg0);
     }
     if (*((u8 *)arg0 + 0x3) == 2) {
         *(s16 *)((u8 *)arg0 + 0x15E) = -0x8000;
@@ -5384,11 +5384,11 @@ void func_80109CB4(u8 *work) {
         } else {
             work[0xAC] = 0xD;
         }
-        func_800322A8(work, work[0xAC], 0);
+        Obj_anim_set(work, work[0xAC], 0);
         func_80109F90(work);
         return;
     }
-    func_8002FEA4((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
+    Obj_move_by_heading((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
     if (M2C_FIELD(work, s8 *, 0x385) == 0) {
         if (M2C_FIELD(work, s8 *, 0xA6) == 1) {
             if (!(M2C_FIELD(work, u16 *, 0x1DA) & 1)) {
@@ -5454,7 +5454,7 @@ void func_80109EA4(void *arg0) {
         M2C_FIELD(arg0, s8 *, 0xA) = 0;
         M2C_FIELD(arg0, s8 *, 0xAC) = 1;
         M2C_FIELD(arg0, u8 *, 0xCA) = (u8) (M2C_FIELD(arg0, u8 *, 0xCA) & 0xFE);
-        func_800322A8(arg0, 1, 0);
+        Obj_anim_set(arg0, 1, 0);
     }
 }
 
@@ -5469,7 +5469,7 @@ void func_80109F08(u8 *actor) {
         actor[0xE] = 1;
         actor[0xAC] = 0xE;
     }
-    func_800322A8(actor, actor[0xAC], 0);
+    Obj_anim_set(actor, actor[0xAC], 0);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -5497,7 +5497,7 @@ s32 func_80109F90(void *arg) {
         actor[0x384] = 0;
         actor[0xAC] = 1;
         actor[0xCA] &= 0xFE;
-        ((void (*)(void *, s32, s32))func_800322A8)(actor, 1, 0);
+        ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 1, 0);
     } else if (target < heading) {
         *(s16 *)(actor + 0x56) = heading - 0x80;
     } else {
@@ -5533,8 +5533,8 @@ void func_8010A02C(void *arg) {
 
     if (actor->kind == 2 && (actor->id & 0xFFFF00) == 0x60000) {
         if (actor->count < 0xB4) {
-            actor->angle = (actor->angle + ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, *(s16 *)&actor->angle, work->turn)) & 0xFFF;
-            ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, actor->speed, 0, 0);
+            actor->angle = (actor->angle + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, *(s16 *)&actor->angle, work->turn)) & 0xFFF;
+            ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, actor->speed, 0, 0);
             actor->count++;
         } else {
             actor->count = 0;
@@ -5543,8 +5543,8 @@ void func_8010A02C(void *arg) {
             actor->flags &= 0x7F;
         }
     } else {
-        actor->angle = (actor->angle + ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, *(s16 *)&actor->angle, work->turn)) & 0xFFF;
-        ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, actor->speed, 0, 0);
+        actor->angle = (actor->angle + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, *(s16 *)&actor->angle, work->turn)) & 0xFFF;
+        ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, actor->speed, 0, 0);
     }
 }
 
@@ -5599,7 +5599,7 @@ void func_8010A138(void *arg) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010A248(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xAC) = 0;
-    func_800322A8(arg0, 0, 0);
+    Obj_anim_set(arg0, 0, 0);
     M2C_FIELD(arg0, s8 *, 0x385) = 0xA;
     M2C_FIELD(arg0, s8 *, 0x1DE) = 0x5A;
     M2C_FIELD(arg0, s8 *, 0xA) = 1;
@@ -5613,11 +5613,11 @@ void func_8010A298(u8 *work) {
     M2C_FIELD(work, s8 *, 0x387) = 1;
     if (M2C_FIELD(work, s8 *, 0x385) != 0) {
         M2C_FIELD(work, s8 *, 0x385)--;
-        M2C_FIELD(work, u16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + func_80031BEC(work + 0x14, &D_800B51C4, M2C_FIELD(work, s16 *, 0x56), 0x80)) & 0xFFF;
+        M2C_FIELD(work, u16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + Vec_turn_step(work + 0x14, &D_800B51C4, M2C_FIELD(work, s16 *, 0x56), 0x80)) & 0xFFF;
     } else {
         state = 2;
         work[0xAC] = state;
-        func_800322A8(work, 2, 0);
+        Obj_anim_set(work, 2, 0);
         if (work[3] == 2) {
             work[0x387] = 7;
             work[0x64] = 0;
@@ -5630,21 +5630,21 @@ void func_8010A298(u8 *work) {
     }
 }
 
-s32 func_80031DCC(void *, s32, s32, void *, s32, s32);
+s32 Vec_facing_check_fixed(void *, s32, s32, void *, s32, s32);
 void func_8010A02C(void *);
 void func_8010A4D0(u8 *);
 void func_8010A5F8(void *);
 extern u8 D_800B51CC[];
-extern s16 D_800B5206;
+extern s16 Player_heading;
 /* Watch for the player and pick the attack while the timer runs. */
 void func_8010A360(u8 *actor) {
-    if ((func_80031DCC(actor + 0x1C, *(s16 *) (actor + 0x56), 0x400, D_800B51CC, D_800B5206, 0x400) == 0 ||
+    if ((Vec_facing_check_fixed(actor + 0x1C, *(s16 *) (actor + 0x56), 0x400, D_800B51CC, Player_heading, 0x400) == 0 ||
          actor[0x1DE] == 0)) {
         if (actor[3] == 2 && actor[0x1DE] == 0) {
             actor[9] = 5;
             actor[0xA] = 0;
             actor[0xAC] = 6;
-            func_800322A8(actor, 6, 0);
+            Obj_anim_set(actor, 6, 0);
             actor[0xCA] |= 0x40;
         } else {
             actor[0xA] = 3;
@@ -5659,7 +5659,7 @@ void func_8010A360(u8 *actor) {
             actor[0xAC] = 4;
             actor[9] = 2;
             actor[0xCA] |= 2;
-            func_800322A8(actor, actor[0xAC], 0);
+            Obj_anim_set(actor, actor[0xAC], 0);
             Sound_call2(0x15B, actor + 0x14);
             *(u16 *) (actor + 0xC8) = D_80098844[actor[2]][0xC];
             func_8010A5F8(actor);
@@ -5681,13 +5681,13 @@ void func_8010A4D0(u8 *actor) {
         } else {
             actor[0xAC] = 0xD;
         }
-        func_800322A8(actor, actor[0xAC], 0);
+        Obj_anim_set(actor, actor[0xAC], 0);
         func_80109F90(actor);
     } else if (*(s8 *)(actor + 0x385) != 0) {
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), 0, 0);
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
         actor[0x385]--;
     } else if (*(s8 *)(actor + 0xA6) != 1) {
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), 0, 0);
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
     } else {
         actor[9] = 0;
         *(s16 *)(actor + 0x44) = 0x50;
@@ -5787,12 +5787,12 @@ void func_8010A788(u8 *actor)
 {
     s16 delta;
 
-    delta = func_80031BEC(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x382));
+    delta = Vec_turn_step(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x382));
     *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + delta) & 0xFFF;
     if (delta == 0) {
         actor[0xAC] = 3;
         actor[0xCA] |= 2;
-        func_800322A8(actor, actor[0xAC], 0);
+        Obj_anim_set(actor, actor[0xAC], 0);
         *(u16 *)(actor + 0xC8) = D_80098844[actor[2]][0xB];
         actor[0xA] = 1;
     }
@@ -5845,7 +5845,7 @@ void func_8010A8AC(u8 *actor) {
         }
         *(s16 *) (state + 0x3A) = 0x10;
         actor[0xAC] = 1;
-        func_800322A8(actor, 1, 0);
+        Obj_anim_set(actor, 1, 0);
     }
 }
 
@@ -5865,7 +5865,7 @@ void func_8010A948(Actor_8010C7F4 *actor) {
     s8 red;
 
     actor->action = 5;
-    func_800322A8(actor, 5, 0);
+    Obj_anim_set(actor, 5, 0);
     actor->stage = 6;
     actor->colour = (actor->red & 0x1F) | ((actor->green & 0x1F) << 5) | ((actor->blue & 0x1F) << 10);
     actor->blue++;
@@ -5901,7 +5901,7 @@ typedef struct {
 /* Turns towards the player and fades its colour up. */
 void func_8010AA10(Actor_8010C8BC *actor) {
     actor->angle = (actor->angle
-        + ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(actor->pos, (void *)&D_800B51C4, actor->angle, actor->turnSpeed)) & 0xFFF;
+        + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor->pos, (void *)&D_800B51C4, actor->angle, actor->turnSpeed)) & 0xFFF;
     if (actor->frame == -1) {
         actor->step = 0;
     }
@@ -5924,7 +5924,7 @@ void func_8010AAFC(u8 *actor) {
     u16 g;
     u16 b;
 
-    *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x382))) & 0xFFF;
+    *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x382))) & 0xFFF;
     if (*(s8 *)(actor + 0xA7) == -1) {
         actor[9] = 1;
         actor[0xA] = 0;
@@ -6014,7 +6014,7 @@ void func_8010AC08(Actor_8010CAB4 *actor) {
             }
         }
     }
-    ((void (*)(void *))func_80032488)(actor);
+    ((void (*)(void *))Obj_anim_step)(actor);
     ground->hit = ((s32 (*)(void *))func_8004B414)(actor);
     y = ((s32 (*)(void *))func_80048E6C)(actor);
     if (!(ground->flags & 0x40)) {
@@ -6023,13 +6023,13 @@ void func_8010AC08(Actor_8010CAB4 *actor) {
                 actor->routine = 5;
                 actor->step = 0;
                 actor->action = 6;
-                ((void (*)(void *, s32, s32))func_800322A8)(actor, 6, 0);
+                ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 6, 0);
             }
         } else {
             if (actor->routine == 5 && actor->step != 2) {
                 actor->step = 2;
                 actor->action = 7;
-                ((void (*)(void *, s32, s32))func_800322A8)(actor, 7, 0);
+                ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 7, 0);
                 actor->unk74 = 0;
             }
             actor->pos.y = y;
@@ -6052,11 +6052,11 @@ void func_8010ADEC(void *arg0) {
 
 /* Falls with gravity, turning toward the target until it starts to drop. */
 void func_8010AE34(u8 *actor) {
-    func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), 0);
+    Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), 0);
     *(u16 *)(actor + 0x46) += *(u16 *)(actor + 0x4E);
     if (*(s16 *)(actor + 0x46) >= 0) {
         if (actor[0x1DC] == 2) {
-            *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + func_80031BEC(actor + 0x14, (M2C_UNK *)&D_800B51C4, *(s16 *)(actor + 0x56), 0x10)) & 0xFFF;
+            *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, (M2C_UNK *)&D_800B51C4, *(s16 *)(actor + 0x56), 0x10)) & 0xFFF;
         }
         actor[0xCA] &= 0xBF;
     }
@@ -6066,7 +6066,7 @@ void func_8010AE34(u8 *actor) {
 void func_8010AED0(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0xA7) == -1) {
         M2C_FIELD(arg0, s8 *, 0xAC) = 1;
-        func_800322A8(arg0, 1, 0);
+        Obj_anim_set(arg0, 1, 0);
         M2C_FIELD(arg0, s16 *, 0x44) = 0x50;
         M2C_FIELD(arg0, s8 *, 9) = 0;
         M2C_FIELD(arg0, s8 *, 0xA) = 0;
@@ -6158,17 +6158,17 @@ void func_8010AF40(Actor_8010CDEC *actor) {
     switch (actor->stage) {
     case 0:
         angle = actor->angle + 0x800;
-        func_8002FFC4(&actor->pos, &actor->fixed, angle & 0xFFF, actor->speed, actor->rise, 0);
+        Vec_move_by_heading(&actor->pos, &actor->fixed, angle & 0xFFF, actor->speed, actor->rise, 0);
         actor->rise += actor->fall;
         break;
     case 1:
-        func_8002FFC4(&actor->pos, &actor->fixed, actor->angle & 0xFFF, actor->speed, actor->rise, 0);
+        Vec_move_by_heading(&actor->pos, &actor->fixed, actor->angle & 0xFFF, actor->speed, actor->rise, 0);
         actor->rise += actor->fall;
         break;
     case 2:
         if (actor->animEnd == -1) {
             actor->action = 0xC;
-            func_800322A8(actor, 0xC, 0);
+            Obj_anim_set(actor, 0xC, 0);
             actor->stage = 3;
         }
         break;
@@ -6180,7 +6180,7 @@ void func_8010AF40(Actor_8010CDEC *actor) {
                 actor->stage = 0;
             } else {
                 actor->action = 1;
-                func_800322A8(actor, 1, 0);
+                Obj_anim_set(actor, 1, 0);
                 actor->routine = 0;
                 actor->stage = 0;
             }
@@ -6192,20 +6192,20 @@ void func_8010AF40(Actor_8010CDEC *actor) {
             actor->state.x4D = 0x20;
         }
         if (actor->stage == 4) {
-            actor->angle = (actor->angle + func_80031BEC(&actor->pos, &D_800B51C4, actor->angle, 0x80)) & 0xFFF;
+            actor->angle = (actor->angle + Vec_turn_step(&actor->pos, &D_800B51C4, actor->angle, 0x80)) & 0xFFF;
         }
         break;
     }
-    func_80032488((UpdateActor *)actor);
+    Obj_anim_step((UpdateActor *)actor);
     body->ground = func_8004B414((UpdateActor *)actor);
     ground = func_80048E6C((u8 *)actor);
     if ((body->touch.word & 0x300000) == 0x100000 && ground == actor->pos.y) {
         if (actor->stage == 0) {
             actor->action = 9;
-            func_800322A8(actor, 9, 0);
+            Obj_anim_set(actor, 9, 0);
         } else {
             actor->action = 0xB;
-            func_800322A8(actor, 0xB, 0);
+            Obj_anim_set(actor, 0xB, 0);
         }
         actor->stage = 2;
         body->touch.b.flags |= 0x20;
@@ -6216,7 +6216,7 @@ void func_8010AF40(Actor_8010CDEC *actor) {
 
 /* Burst into an effect and retire the actor. */
 void func_8010B214(u8 *actor) {
-    u8 *effect = (u8 *)func_80031618();
+    u8 *effect = (u8 *)Effect_alloc();
 
     if (effect != NULL) {
         effect[0] = 5;
@@ -6264,12 +6264,12 @@ void func_8010B39C(u8 *actor) {
 
     if (*(u16 *)(actor + 0x1DA) & 1) {
         actor[0xAC] = 0xD;
-        func_800322A8(actor, 0xD, 0);
+        Obj_anim_set(actor, 0xD, 0);
         actor[0xE] = 0;
         *(u16 *)(actor + 0x380) = *(u16 *)(actor + 0x56);
     } else {
         actor[0xAC] = 0xE;
-        func_800322A8(actor, 0xE, 0);
+        Obj_anim_set(actor, 0xE, 0);
         actor[0xE] = 1;
         *(u16 *)(actor + 0x380) = *(u16 *)(actor + 0x56);
     }
@@ -6292,7 +6292,7 @@ void func_8010B450(void *arg0) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010B490(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0xAC) = 2;
-    func_800322A8(arg0, 2, 0);
+    Obj_anim_set(arg0, 2, 0);
     M2C_FIELD(arg0, s8 *, 0xA) = 3;
     M2C_FIELD(arg0, s16 *, 0x44) = 0x1E0;
     M2C_FIELD(arg0, s16 *, 0x382) = 0x10;
@@ -6333,11 +6333,11 @@ void func_8010B4F8(void *arg) {
         } else {
             actor->action = 0xD;
         }
-        ((void (*)(void *, s32, s32))func_800322A8)(actor, actor->action, 0);
+        ((void (*)(void *, s32, s32))Obj_anim_set)(actor, actor->action, 0);
         actor->step = 4;
         work->goal = (actor->angle + 0x800) & 0xFFF;
     } else {
-        ((void (*)(void *, s32, s32, s32))func_8002FEA4)(actor, actor->speed, 0, 0);
+        ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, actor->speed, 0, 0);
     }
 }
 
@@ -6354,7 +6354,7 @@ void func_8010B5B0(u8 *actor) {
         actor[0x384] = 0;
         actor[0xAC] = 1;
         actor[0xCA] &= 0xFE;
-        func_800322A8(actor, 1, 0);
+        Obj_anim_set(actor, 1, 0);
     } else if (target < heading) {
         *(s16 *) (actor + 0x56) = heading - 0x80;
     } else {
@@ -6369,14 +6369,14 @@ s32 func_8004B414(UpdateActor *);
 void func_8010B650(UpdateActor *arg0) {
     s32 temp_v0;
 
-    func_80032488(arg0);
+    Obj_anim_step(arg0);
     M2C_FIELD(arg0, s32 *, 0xC4) = func_8004B414(arg0);
     temp_v0 = func_80048E6C(&arg0->flags);
     if ((temp_v0 - arg0->prevPos.y) >= 0x10) {
         arg0->step = 5;
         arg0->padA[0] = 0;
         arg0->action = 6;
-        func_800322A8(arg0, 6, 0);
+        Obj_anim_set(arg0, 6, 0);
         return;
     }
     arg0->pos.y = (s16) temp_v0;
@@ -6409,8 +6409,8 @@ void func_8010B714(u8 *actor) {
     ((s16 *)actor)[0x4E / 2] = 0;
     ((s16 *)actor)[0x4C / 2] = 0;
     actor[0] |= 2;
-    func_8002F9C4(actor, 0);
-    func_80036478(actor + 0x348, 4, -0x60);
+    Obj_model_set(actor, 0);
+    Sight_probe_init(actor + 0x348, 4, -0x60);
     ((u8 * *)actor)[0x78 / 4] = D_80115BE0;
     ((s16 *)actor)[0x6E / 2] = ((s16 *)actor)[0xB0 / 2] = D_80098844[actor[2]][8] * 16;
     actor[0x74] = 0;
@@ -6424,7 +6424,7 @@ void func_8010B714(u8 *actor) {
     ((s16 *)actor)[0x37C / 2] = 0x100;
     ((s16 *)actor)[0x37E / 2] = 0x40;
     ((s32 *)actor)[0x378 / 4] = sound | 0x1000000;
-    func_800322A8(actor, 0, 0);
+    Obj_anim_set(actor, 0, 0);
     actor[8] = 1;
     actor[9] = 0;
     actor[0xA] = 0;
@@ -6447,12 +6447,12 @@ M2C_UNK func_8010B840(void *arg0) {
     func_8010B98C(actor);
     if (actor->routine != 2) {
         state = &actor->state;
-        *(s32 *)((u8 *)actor + 0x358) = func_8003648C(state, actor);
+        *(s32 *)((u8 *)actor + 0x358) = Sight_probe_check(state, actor);
         D_80115BEC[actor->step](actor);
         if (actor->action != actor->prevAction) {
-            func_800322A8(actor, actor->action, 0);
+            Obj_anim_set(actor, actor->action, 0);
         } else {
-            func_80032488(actor);
+            Obj_anim_step(actor);
         }
         func_8010BCD8(actor);
         if (state != NULL) {
@@ -6493,7 +6493,7 @@ void func_8010B98C(u8 *actor) {
                 Sound_call2(0xA0, actor + 0x14);
                 *(s16 *)(actor + 0x15E) = 0x7FFF;
                 if (*(s16 *)(actor + 0x6E) <= 0) {
-                    effect = func_80031618();
+                    effect = Effect_alloc();
                     if (effect != NULL) {
                         effect->flags = 5;
                         effect->type = 0x80;
@@ -6540,7 +6540,7 @@ void func_8010BBBC(u8 *actor) {
     s32 angle;
 
     Sound_call2(0x197, actor + 0x14);
-    angle = func_80031F84(actor + 0x14, actor + 0x370, *(s16 *)(actor + 0x56), 0);
+    angle = Hit_side_calc(actor + 0x14, actor + 0x370, *(s16 *)(actor + 0x56), 0);
     if (angle & 0xFFFF0000) {
         *(s16 *)(actor + 0x56) = (angle + 0x800) & 0xFFF;
     } else {
@@ -6560,7 +6560,7 @@ void func_8010BC50(UpdateActor *actor) {
     *(s32 *)(work + 0x368) = 0;
     *(SVec8010DAFC *)(work + 0x360) = *(SVec8010DAFC *)(work + 0x14);
     *(u16 *)(work + 0x362) -= 0x50;
-    func_800341BC(work + 0x360, 0x50, 0, 0x8000, work[1], (s32 *)(work + 0x368),
+    Hit_sphere_add(work + 0x360, 0x50, 0, 0x8000, work[1], (s32 *)(work + 0x368),
                   *(s32 *)(work + 0x378) | 0x4080000, 0x800000, 0);
 }
 
@@ -6637,7 +6637,7 @@ void func_8010BE54(void *arg0) {
         func_8010C50C(arg0);
         return;
     }
-    func_8002FEA4(arg0, (s32) M2C_FIELD(arg0, s16 *, 0x44), (s32) M2C_FIELD(arg0, s16 *, 0x46), (s32) M2C_FIELD(arg0, s16 *, 0x48));
+    Obj_move_by_heading(arg0, (s32) M2C_FIELD(arg0, s16 *, 0x44), (s32) M2C_FIELD(arg0, s16 *, 0x46), (s32) M2C_FIELD(arg0, s16 *, 0x48));
     func_8010BDD0(arg0);
 }
 
@@ -6662,15 +6662,15 @@ void func_8010BEE4(u8 *actor) {
 }
 
 /* Turns toward the player and switches to the attack state when in view. */
-void func_8002FEA4(void *, s32, s32, s32);
+void Obj_move_by_heading(void *, s32, s32, s32);
 void func_8010BF48(u8 *actor) {
     u8 *player = (u8 *)&Player_work;
     if (*(s32 *)(actor + 0x35C) & 5) {
         func_8010C550(actor);
     } else {
-        *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + ((s16 (*)(void *, void *, s16, s32))func_80031BEC)(actor + 0x14, (M2C_UNK *)(player + 0x14), *(s16 *)(actor + 0x56), 0x40)) & 0xFFF;
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
-        if (func_80031DCC(actor + 0x1C, *(s16 *)(actor + 0x56), 0x400, player + 0x1C, D_800B5206, 0x800) != 0
+        *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + ((s16 (*)(void *, void *, s16, s32))Vec_turn_step)(actor + 0x14, (M2C_UNK *)(player + 0x14), *(s16 *)(actor + 0x56), 0x40)) & 0xFFF;
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+        if (Vec_facing_check_fixed(actor + 0x1C, *(s16 *)(actor + 0x56), 0x400, player + 0x1C, Player_heading, 0x800) != 0
             && *(u32 *)(actor + 0x80) <= 0xF4240) {
             *(s16 *)(actor + 0x380) = 0x10;
             actor[0xAC] = 2;
@@ -6687,7 +6687,7 @@ void func_8010C02C(u8 *work) {
 // Turns toward the target with a step sound, then reloads the attack on a timer.
 void func_8010C068(u8 *actor) {
     u8 *pos = actor + 0x14;
-    s16 turn = func_80031BEC(pos, &D_800B51C4, *(s16 *)(actor + 0x56), 0x40);
+    s16 turn = Vec_turn_step(pos, &D_800B51C4, *(s16 *)(actor + 0x56), 0x40);
     s32 step;
 
     *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + turn) & 0xFFF;
@@ -6741,7 +6741,7 @@ void func_8010C148(u8 *actor) {
         *(u16 *)(part + 0x38) = 0x30;
         actor[0xA]++;
     } else {
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
     }
 }
 
@@ -6769,8 +6769,8 @@ void func_8010C2BC(u8 *actor) {
         func_8010C524(actor);
     } else {
         *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) +
-            ((s16 (*)(void *, void *, s16, s32))func_80031BEC)(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), 0x80)) & 0xFFF;
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+            ((s16 (*)(void *, void *, s16, s32))Vec_turn_step)(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), 0x80)) & 0xFFF;
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
     }
 }
 
@@ -6842,7 +6842,7 @@ s32 func_8010C490(void *arg0) {
 /* Moves the piece and applies its vertical speed. */
 void func_8010C4B4(u8 *actor) {
     actor[0x74] = 1;
-    func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+    Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
     *(u16 *)(actor + 0x46) += *(u16 *)(actor + 0x4E);
 }
 
@@ -6924,12 +6924,12 @@ M2C_UNK func_8010C584(u8 *actor)
  * alias a struct store and hoists the load above it. See LESSONS. */
 
 void func_8010C5B4(void) {
-    ((void (*)())func_80031824)();
+    ((void (*)())Actor_free)();
 }
 
 #include "stage_vec_pair.h"
 extern void (*D_80115C1C[])(u8 *);
-void func_80032488();
+void Obj_anim_step();
 
 /* Saves the previous transform, runs the state handler and updates the animation. */
 void func_8010C5D4(u8 *actor) {
@@ -6944,11 +6944,11 @@ void func_8010C5D4(u8 *actor) {
     D_80115C1C[actor[8]](actor);
     work = actor + 0x328;
     if (actor[0xAD] != actor[0xAC]) {
-        func_800322A8(actor, actor[0xAC], 0);
+        Obj_anim_set(actor, actor[0xAC], 0);
     } else if (*(u16 *)(actor + 0x32C) & 0x10) {
-        func_80032488(actor);
+        Obj_anim_step(actor);
     } else {
-        func_800322A8(actor, actor[0xAD], actor[0xA4]);
+        Obj_anim_set(actor, actor[0xAD], actor[0xA4]);
     }
     if (*(u16 *)(work + 4) & 8) {
         func_8010DDD0(actor);
@@ -6968,13 +6968,13 @@ void func_8010C70C(u8 *actor) {
     *(u16 *)(actor + 0x58) = 0;
     *(u32 *)(actor + 0x64) = 0;
     actor[0] |= 2;
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     *(u32 *)(actor + 0x158) = 0x02000200;
     *(u32 *)(actor + 0x15C) = 0x200;
     *(u16 *)(actor + 0x32C) = 0x5A;
     *(u32 *)(actor + 0x330) = 0;
     *(u32 *)(actor + 0x334) = 0;
-    func_80036478(actor + 0x350, D_80098844[actor[2]][0xF], -0x60);
+    Sight_probe_init(actor + 0x350, D_80098844[actor[2]][0xF], -0x60);
     fields->unk340 = 0;
     fields->unk344 = 0;
     fields->unk354 = 0;
@@ -6987,7 +6987,7 @@ void func_8010C70C(u8 *actor) {
     *(u16 *)(actor + 0x6E) = value << 4;
     *(u16 *)(actor + 0xB0) = value << 4;
     *(u16 *)(actor + 0xB2) = value << 4;
-    func_800322A8(actor, 1, 0);
+    Obj_anim_set(actor, 1, 0);
     *(u16 *)(actor + 0x15E) = 0x4210;
     *(u16 *)(actor + 0x44) = 0x180;
     *(u16 *)(actor + 0x48) = 0;
@@ -7010,7 +7010,7 @@ void func_8010C830(s32 arg0) {
     void *temp_s1;
 
     temp_s1 = arg0 + 0x328;
-    if (func_8003648C(arg0 + 0x350, arg0) != 0) {
+    if (Sight_probe_check(arg0 + 0x350, arg0) != 0) {
         var_v0 = M2C_FIELD(arg0, u16 *, 0x32C) | 0x20;
     } else {
         var_v0 = M2C_FIELD(arg0, u16 *, 0x32C) & 0xFFDF;
@@ -7049,8 +7049,8 @@ void func_8010C830(s32 arg0) {
     M2C_FIELD(temp_s1, s32 *, 0x18) = 0;
 }
 
-void func_8002FEA4(void *, s32, s32, s32);
-void func_80031824(u8 *);
+void Obj_move_by_heading(void *, s32, s32, s32);
+void Actor_free(u8 *);
 void func_80047148(void *, void *);
 void func_8010D890(u16 *pos);
 
@@ -7068,7 +7068,7 @@ void func_8010C9CC(u8 *actor) {
         break;
     case 1:
         *(u16 *)(actor + 0x46) += 0x40;
-        func_8002FEA4(actor, 0, *(s16 *)(actor + 0x46), 0);
+        Obj_move_by_heading(actor, 0, *(s16 *)(actor + 0x46), 0);
         if (*(s16 *)(actor + 0x16) >= -1) {
             parts = actor + 0x180;
             func_8010D890(parts);
@@ -7076,7 +7076,7 @@ void func_8010C9CC(u8 *actor) {
             func_8010D890(actor + 0x1B8);
             func_8010D890(actor + 0x1C0);
             func_80047148(actor, parts);
-            func_80031824(actor);
+            Actor_free(actor);
         }
         break;
     }
@@ -7188,7 +7188,7 @@ void func_8010CB98(void *arg) {
         break;
     }
     actor->angle = (actor->angle + work->turn) & 0xFFF;
-    func_8002FEA4(actor, actor->speed, 0, 0);
+    Obj_move_by_heading(actor, actor->speed, 0, 0);
     if ((s16)func_8010DCCC((u8 *)actor) != 0) {
         actor->pos = actor->prevPos;
         actor->fixed = actor->prevFixed;
@@ -7230,7 +7230,7 @@ typedef struct {
 /* Turns the actor to the nearer end of the room, walks it there, makes it jump off the edge and lets it slide to a stop. */
 void func_8010CDB0(void *arg) {
 #define actor ((Actor_8010CDB0 *)arg)
-#define MOVE_8010CDB0 ((s32 (*)(void *, s32, s32, s32))func_8002FEA4)
+#define MOVE_8010CDB0 ((s32 (*)(void *, s32, s32, s32))Obj_move_by_heading)
     Work_8010CDB0 *work = (Work_8010CDB0 *)((u8 *)actor + 0x328);
 
     switch (actor->step) {
@@ -7398,7 +7398,7 @@ void func_8010D1E4(void *arg) {
         break;
     case 2:
         state->timer--;
-        func_8002FEA4(actor, actor->forward, actor->rise, 0);
+        Obj_move_by_heading(actor, actor->forward, actor->rise, 0);
         actor->rise += 0x40;
         if (state->timer == 0) {
             actor->action = 0xE;
@@ -7407,7 +7407,7 @@ void func_8010D1E4(void *arg) {
         break;
     case 3:
         actor->rise = 0;
-        func_8002FEA4(actor, actor->forward, 0, 0);
+        Obj_move_by_heading(actor, actor->forward, 0, 0);
         if (actor->animCode == -1) {
             actor->forward = 0x180;
             actor->rise = 0;
@@ -7416,7 +7416,7 @@ void func_8010D1E4(void *arg) {
         }
         break;
     case 4:
-        func_8002FEA4(actor, actor->forward, 0, 0);
+        Obj_move_by_heading(actor, actor->forward, 0, 0);
         if (actor->animCode == -1) {
             func_80036470(state->effect);
             actor->action = 1;
@@ -7480,7 +7480,7 @@ void func_8010D374(Actor_8010D374 *actor) {
         work->from = work->to;
         work->fromHeading = actor->rot.y;
         if ((work->flags & 0x80) && work->count < 3) {
-            work->toHeading = func_80031198(&work->to, &player->pos);
+            work->toHeading = Vec_heading(&work->to, &player->pos);
         } else {
             heading = 0xC00;
             if (work->random & 1) {
@@ -7511,7 +7511,7 @@ void func_8010D374(Actor_8010D374 *actor) {
             actor->action = 0x12;
         }
         work->timer--;
-        func_8002FEA4(actor, 0, actor->rise += 0x40, 0);
+        Obj_move_by_heading(actor, 0, actor->rise += 0x40, 0);
         actor->pos.x = (work->timer * work->from.x + (work->duration - work->timer) * work->to.x) / work->duration;
         actor->rot.y = (work->timer * work->fromHeading + (work->duration - work->timer) * work->toHeading) / work->duration;
         if (work->timer == 0) {
@@ -7613,7 +7613,7 @@ void func_8010D834(void *arg0) {
 
 /* Spawns a child effect at the given position. */
 void func_8010D890(u16 *pos) {
-    u8 *child = func_80031618();
+    u8 *child = Effect_alloc();
 
     if (child != 0) {
         child[0] = 5;
@@ -7629,7 +7629,7 @@ void func_8010D890(u16 *pos) {
 s32 func_8010D8FC(void *actor) {
     u8 *effect;
 
-    effect = (u8 *)func_80031518();
+    effect = (u8 *)Shot_alloc();
     if (effect) {
         effect[0] = 5;
         effect[2] = 0x28;
@@ -7645,7 +7645,7 @@ M2C_UNK func_8010D984(actor, side)
     u8 *actor;
     u8 side;
 {
-    u8 *effect = (u8 *)func_80031618();
+    u8 *effect = (u8 *)Effect_alloc();
     u8 *pos;
 
     if (effect) {
@@ -7673,7 +7673,7 @@ M2C_UNK func_8010D984(actor, side)
 }
 extern PairPos D_800B5274;
 extern PairPos D_800B5558;
-s32 func_80030418();
+s32 Obj_aim_bearing_flags();
 
 /* Checks the reach toward the player and turns the actor toward them. */
 M2C_UNK func_8010DA30(void *actor, M2C_UNK range, M2C_UNK speed) {
@@ -7686,7 +7686,7 @@ M2C_UNK func_8010DA30(void *actor, M2C_UNK range, M2C_UNK speed) {
     box.x = range;
     box.y = 9;
     box.z = 4;
-    hit = func_80030418(actor, &Player_work, &box, out);
+    hit = Obj_aim_bearing_flags(actor, &Player_work, &box, out);
     if (!(hit & 2)) {
         if (hit & 1) {
             *(u16 *)((u8 *)actor + 0x56) -= speed;
@@ -7815,7 +7815,7 @@ s32 func_8010DCCC(u8 *actor) {
     return blocked;
 }
 
-void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 
 /* Picks the part's palette and attach points from its kind, then spawns the effect. */
 s32 func_8010DDD0(u8 *actor) {
@@ -7824,12 +7824,12 @@ s32 func_8010DDD0(u8 *actor) {
     if ((*(u32 *)(actor + 8) & 0xFF00FF00) == 0x01000600) {
         *(u16 *)(actor + 0x334) = D_80098844[actor[2]][0xB];
         *(Vec8 *)(actor + 0x338) = *(Vec8 *)(actor + 0x1C0);
-        func_800341BC(actor + 0x338, 0x80, 0, 0x8000, actor[1], (s32 *)(actor + 0x340),
+        Hit_sphere_add(actor + 0x338, 0x80, 0, 0x8000, actor[1], (s32 *)(actor + 0x340),
                       *(u16 *)(actor + 0x334) | 0x05880000, 0x800000, 0);
     } else {
         *(u16 *)(actor + 0x334) = D_80098844[actor[2]][0xA];
         *(Vec8 *)(actor + 0x338) = *(Vec8 *)(actor + 0x180);
-        func_800341BC(actor + 0x338, 0x80, 0, 0x8000, actor[1], (s32 *)(actor + 0x340),
+        Hit_sphere_add(actor + 0x338, 0x80, 0, 0x8000, actor[1], (s32 *)(actor + 0x340),
                       *(u16 *)(actor + 0x334) | 0x04880000, 0x800000, 0);
     }
     return 1;
@@ -7879,12 +7879,12 @@ void func_8010E03C(u8 *actor) {
 
     D_80115C58[actor[9]](actor);
     if (*(s8 *)(actor + 0xD) == 0) {
-        func_80032488((UpdateActor *)actor);
+        Obj_anim_step((UpdateActor *)actor);
     }
     func_8010E5DC(actor, face);
 }
 
-void func_800322A8(void *, s32, s32);
+void Obj_anim_set(void *, s32, s32);
 
 /* Sets up the actor's placement, size, palette entries and first animation. */
 void func_8010E0B0(u8 *actor) {
@@ -7906,8 +7906,8 @@ void func_8010E0B0(u8 *actor) {
         *(s16 *)(actor + i * 8 + 0x186) = 0x4210;
     }
     *(u16 *)(actor + 0x22E) |= 0x8000;
-    func_8002F9C4(actor, 0);
-    func_800322A8(actor, 0, 0);
+    Obj_model_set(actor, 0);
+    Obj_anim_set(actor, 0, 0);
     func_8010E594((s32)actor, channels, 0);
     actor[0x10B] = 0;
     actor[0x117] = 0;
@@ -7924,7 +7924,7 @@ void func_8010E0B0(u8 *actor) {
 /* Slides the actor along one axis and mirrors its placement into the draw copy. */
 void func_8010E1AC(u8 *actor) {
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 2, 0);
+        Obj_anim_set(actor, 2, 0);
         actor[0xD] = 0;
         actor[0xA]++;
     }
@@ -7945,7 +7945,7 @@ void func_8010E28C(u8 *actor) {
     ChannelPair *channels = (ChannelPair *)(actor + 0x500);
 
     if (actor[0xA] == 0) {
-        func_800322A8(actor, 0x10, 0);
+        Obj_anim_set(actor, 0x10, 0);
         actor[0xA]++;
     }
     if (D_800C4C58 == 0x4B) {
@@ -7961,7 +7961,7 @@ void func_8010E304(void *arg0) {
 
     temp_s1 = arg0 + 0x500;
     if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        func_800322A8(arg0, 0x11, 0);
+        Obj_anim_set(arg0, 0x11, 0);
         M2C_FIELD(arg0, s8 *, 0x10B) = -1;
         M2C_FIELD(arg0, s8 *, 0x117) = -1;
         M2C_FIELD(arg0, s8 *, 0x143) = 0;
@@ -7988,7 +7988,7 @@ void func_8010E3EC(u8 *work) {
     ChannelPair *channels = (ChannelPair *)(work + 0x500);
 
     if (work[0xA] == 0) {
-        func_800322A8(work, 0x12, 0);
+        Obj_anim_set(work, 0x12, 0);
         func_8010E594((s32)work, channels, 5);
         work[0xA]++;
     }
@@ -8007,7 +8007,7 @@ void func_8010E454(u8 *actor) {
         } else {
             *(s16 *)(actor + 0x56) = 0x400;
         }
-        func_800322A8(actor, 0x14, 0);
+        Obj_anim_set(actor, 0x14, 0);
         actor[0x117] = 0;
         actor[0x10B] = 0;
         ((s8 *)actor)[0x14B] = -1;
@@ -8088,8 +8088,8 @@ void func_8010E5DC(u8 *actor, WideFaceAnim *face) {
 
 #include "stage_st14_pose.h"
 extern void (*D_80115D9C[])(u8 *);
-void func_80033A28(void *);
-void func_8003346C(void *);
+void Obj_pose_unpack(void *);
+void Obj_model_build_yaw(void *);
 
 /* Runs the current step, saves the pose and advances the animation. */
 void func_8010E728(u8 *actor) {
@@ -8098,10 +8098,10 @@ void func_8010E728(u8 *actor) {
     *(St14Fix *)(actor + 0x34) = *(St14Fix *)(actor + 0x1C);
     *(St14Vec *)(actor + 0x5C) = *(St14Vec *)(actor + 0x54);
     if (*(s8 *)(actor + 0xD) == 0) {
-        func_80032488((void *)actor);
+        Obj_anim_step((void *)actor);
     } else {
-        func_80033A28(actor);
-        func_8003346C(actor);
+        Obj_pose_unpack(actor);
+        Obj_model_build_yaw(actor);
     }
 }
 
@@ -8118,12 +8118,12 @@ void func_8010E800(u8 *actor) {
 
     if (part->state == 0) {
         actor[0] |= 2;
-        func_8002F9C4(actor, (s32)(actor + 3));
+        Obj_model_set(actor, (s32)(actor + 3));
         *(s32 *)(actor + 0x158) = 0x02000200;
         *(s32 *)(actor + 0x15C) = 0x200;
         *(s16 *)(actor + 0x15E) = 0x4210;
         *(s16 *)(actor + 0x56) = 0x800;
-        func_800322A8(actor, 0, 0);
+        Obj_anim_set(actor, 0, 0);
         part->countD++;
         part->countE++;
         part->state++;
@@ -8140,7 +8140,7 @@ void func_8010E8A0(void *arg0) {
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010E8C8(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        func_800322A8(arg0, 1, 0);
+        Obj_anim_set(arg0, 1, 0);
         M2C_FIELD(arg0, u8 *, 0xD) = 0U;
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
     }
@@ -8218,7 +8218,7 @@ void func_8010EA18(u8 *actor) {
     ground = func_80048E6C(actor);
     *(s32 *)(actor + 0x20) = ground;
     *(s16 *)(actor + 0x16) = ground >> 16;
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     part = actor + 0x4E0;
     func_8005D4D4();
     *(u8 **)(actor + 0x78) = D_80115DBC;
@@ -8241,7 +8241,7 @@ void func_8010EA18(u8 *actor) {
     *(s16 *)(part + 8) = -0x1700;
     *(s16 *)(part + 0x8A) = 0;
     *(s16 *)(part + 6) = -1;
-    func_800322A8(actor, 0, 0);
+    Obj_anim_set(actor, 0, 0);
     actor[8] = 1;
     actor[9] = 0;
     actor[0xA] = 0;
@@ -8281,13 +8281,13 @@ void func_8010EB70(UpdateActor *actor) {
             work->level++;
         }
     }
-    work->distance = func_800302E4(&actor->pos, work->target);
+    work->distance = Vec_distance(&actor->pos, work->target);
     D_80115DC8[actor->step](actor);
     if (actor->routine != 2) {
         if (actor->action != actor->prevAction) {
-            func_800322A8(actor, actor->action, 0);
+            Obj_anim_set(actor, actor->action, 0);
         } else {
-            func_80032488(actor);
+            Obj_anim_step(actor);
         }
         func_8010EFF8(actor);
         func_8010EE98((u8 *)actor);
@@ -8367,10 +8367,10 @@ void func_8010EE98(u8 *actor) {
         *(s32 *)(part + i * 8 + 0x3C) = 0;
         *(Vec8 *)(part + i * 8 + 0xC) = *(Vec8 *)(actor + D_80115DFC[i] * 8 + 0x180);
         if (i == 0) {
-            func_800341BC(part + 0xC, D_80115E04[0], 0, 0x8000, actor[1], (s32 *)(part + 0x3C),
+            Hit_sphere_add(part + 0xC, D_80115E04[0], 0, 0x8000, actor[1], (s32 *)(part + 0x3C),
                           *(s32 *)(part + 0x6C) | 0x04080000, 0, 0);
         } else {
-            func_800341BC(part + (i * 8 + 0xC), D_80115E04[i], 0, 0x8000, actor[1], (s32 *)(part + (i * 8 + 0x3C)),
+            Hit_sphere_add(part + (i * 8 + 0xC), D_80115E04[i], 0, 0x8000, actor[1], (s32 *)(part + (i * 8 + 0x3C)),
                           *(s32 *)(part + i * 4 + 0x6C) | 0x04080000, 0, 0x80);
         }
     }
@@ -8421,7 +8421,7 @@ void func_8010F110(u8 *actor) {
         return;
     }
     *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) +
-        func_80031BEC((s32)(actor + 0x14), (s32)(player + 0x14), *(s16 *)(actor + 0x56), 0x10)) & 0xFFF;
+        Vec_turn_step((s32)(actor + 0x14), (s32)(player + 0x14), *(s16 *)(actor + 0x56), 0x10)) & 0xFFF;
     if (*(u32 *)(actor + 0x564) >= 0x600) {
         func_8010F900(actor);
         return;
@@ -8450,7 +8450,7 @@ void func_8010F110(u8 *actor) {
         Swing_Camera2(0x1E, 0x64, 0xFA0, actor + 0x14);
         Sound_call2(0x198, actor + 0x14);
     }
-    func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+    Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
 }
 
 /* Charging state: sets speed and attack power from the animation and steers at the player. */
@@ -8491,9 +8491,9 @@ void func_8010F268(u8 *actor) {
         *(s32 *)(part + 0x70) = 0;
     }
     if (*(s16 *)(actor + 0x44) != 0) {
-        turn = func_80031BEC((s32)(actor + 0x14), (s32)(player + 0x14), *(s16 *)(actor + 0x56), 0x30);
+        turn = Vec_turn_step((s32)(actor + 0x14), (s32)(player + 0x14), *(s16 *)(actor + 0x56), 0x30);
         *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + turn) & 0xFFF;
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
     }
 }
 
@@ -8530,7 +8530,7 @@ void func_8010F4F4(u8 *actor) {
     u8 *effect;
 
     if (*(s8 *)(actor + 0xA7) != 0) {
-        effect = (u8 *)func_80031618();
+        effect = (u8 *)Effect_alloc();
         if (effect != 0) {
             effect[0] = 5;
             effect[2] = 0x80;
@@ -8588,7 +8588,7 @@ M2C_UNK func_8010F9AC();
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010F660(void *arg0) {
     func_8010F9AC();
-    func_8002FEA4(arg0, (s32) M2C_FIELD(arg0, s16 *, 0x44), (s32) M2C_FIELD(arg0, s16 *, 0x46), (s32) M2C_FIELD(arg0, s16 *, 0x48));
+    Obj_move_by_heading(arg0, (s32) M2C_FIELD(arg0, s16 *, 0x44), (s32) M2C_FIELD(arg0, s16 *, 0x46), (s32) M2C_FIELD(arg0, s16 *, 0x48));
     M2C_FIELD(arg0, s16 *, 0x46) = (s16) ((u16) M2C_FIELD(arg0, s16 *, 0x46) + M2C_FIELD(arg0, u16 *, 0x4E));
     if (M2C_FIELD(arg0, s8 *, 0xA7) != 0) {
         M2C_FIELD(arg0, s8 *, 0xAC) = 8;
@@ -8608,7 +8608,7 @@ void func_8010F6C8(u8 *actor) {
         *(s16 *)(actor + 0x568) = 0;
         *(s16 *)(actor + 0x56A) = 3;
         Sound_call2(0x19B, actor + 0x14);
-        effect = (u8 *)func_80031618();
+        effect = (u8 *)Effect_alloc();
         if (effect != 0) {
             effect[0] = 5;
             effect[2] = 0x80;
@@ -8622,7 +8622,7 @@ void func_8010F6C8(u8 *actor) {
         }
         actor[0xA]++;
     } else {
-        func_8002FEA4(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
+        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
         *(u16 *)(actor + 0x46) += *(u16 *)(actor + 0x4E);
     }
 }
@@ -8723,38 +8723,38 @@ s32 func_8010F934(u8 *actor) {
     return 1;
 }
 
-s32 func_80031BEC(s32, s32, s16, M2C_UNK);
+s32 Vec_turn_step(s32, s32, s16, M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 s32 func_8010F9AC(void *arg0) {
     s32 temp_v0;
 
-    temp_v0 = func_80031BEC(arg0 + 0x14, arg0 + 0x4E4, M2C_FIELD(arg0, s16 *, 0x56), 0x80);
+    temp_v0 = Vec_turn_step(arg0 + 0x14, arg0 + 0x4E4, M2C_FIELD(arg0, s16 *, 0x56), 0x80);
     M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + temp_v0) & 0xFFF);
     return temp_v0;
 }
 
 M2C_UNK Sce_flag_on(M2C_UNK);
 M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK func_8001D854(M2C_UNK);
-M2C_UNK func_8003187C(void *);
-extern u8 D_80098788;
+M2C_UNK Sound_fade_request(M2C_UNK);
+M2C_UNK Big_actor_free(void *);
+extern u8 Sound_fade_bits;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010F9F8(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 9) == 0) {
-        if (D_80098788 == 0) {
-            func_8001D854(0x10);
+        if (Sound_fade_bits == 0) {
+            Sound_fade_request(0x10);
             M2C_FIELD(arg0, u8 *, 9) = (u8) (M2C_FIELD(arg0, u8 *, 9) + 1);
         }
-    } else if (D_80098788 == 0) {
+    } else if (Sound_fade_bits == 0) {
         Sce_flag_on(0x50);
         Sound_call(0x27, 0, 0);
-        func_8003187C(arg0);
+        Big_actor_free(arg0);
     }
 }
 
-void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 extern void (*D_80115E60[])(UpdateActor *);
 /* Run the current routine, animate, and test the hit box at the old position. */
 void func_8010FA90(UpdateActor *actor) {
@@ -8772,9 +8772,9 @@ void func_8010FA90(UpdateActor *actor) {
     pos[2] = M2C_FIELD(actor, u16 *, 0x94);
     if (!(actor->pad3[0] & 1)) {
         if (actor->padA[0] != 0) {
-            func_800341BC(pos, 0x20, 0, 0x4000, actor->x1, (s32 *) ((u8 *) actor + 0x9C), 0x08000000, 0, 0x80);
+            Hit_sphere_add(pos, 0x20, 0, 0x4000, actor->x1, (s32 *) ((u8 *) actor + 0x9C), 0x08000000, 0, 0x80);
         } else {
-            func_800341BC(pos, 0x20, 0, 0x8000, actor->x1, (s32 *) ((u8 *) actor + 0x9C), 0x08000000, 0, 0x80);
+            Hit_sphere_add(pos, 0x20, 0, 0x8000, actor->x1, (s32 *) ((u8 *) actor + 0x9C), 0x08000000, 0, 0x80);
         }
         func_80051BAC(actor);
     }
@@ -8784,7 +8784,7 @@ void func_8010FA90(UpdateActor *actor) {
 extern TextureOffset D_80115E30[], D_80115E48[];
 s32 rsin(s32);
 s32 rcos(s32);
-void func_80030150(void *, void *);
+void Vec_fixed_to_short(void *, void *);
 s16 func_80110510(ThrownObject *);
 
 /* Launch an object: set its speed from the facing angle and prepare its sprite. */
@@ -8806,11 +8806,11 @@ void func_8010FBB8(ThrownObject *object) {
     object->launchSpeed = 0;
     object->texture = 0x3D48000E;
     object->color = 0x2C808080;
-    func_80030150(&object->fixed, &object->pos);
+    Vec_fixed_to_short(&object->fixed, &object->pos);
     object->prevFixed.x = object->fixed.x - (object->speedX << 10);
     object->prevFixed.y = object->fixed.y;
     object->prevFixed.z = object->fixed.z - (object->speedZ << 10);
-    func_80030150(&object->prevFixed, &object->prevPos);
+    Vec_fixed_to_short(&object->prevFixed, &object->prevPos);
     object->x78 = 0;
     if (object->kind & 0x80) {
         object->u = D_80115E48[object->frame].u;
@@ -8843,7 +8843,7 @@ void func_8010FDB0(ThrownObject *obj) {
     void *effect;
 
     if (obj->launchSpeed & 0x20000000) {
-        facing = &D_800B5206;
+        facing = &Player_heading;
         obj->speedX = (-rsin(*facing) * 32) >> 4;
         obj->speedY = -0x1000;
         obj->speedZ = (-rcos(*facing) * 32) >> 4;
@@ -8865,12 +8865,12 @@ alive:
         }
 burst:
         obj->launchSpeed = 0;
-        effect = func_80031618();
+        effect = Effect_alloc();
         if (effect != NULL) {
             func_801108A0(obj, effect);
         }
         obj->flags = 0;
-        func_800318D8((s32)obj);
+        Shot_free((s32)obj);
         return;
     }
     obj->x7C = 0;
@@ -8886,8 +8886,8 @@ move:
         obj->v = D_80115E30[obj->frame].v;
     }
     func_801107AC(obj);
-    func_80030150(&obj->prevFixed, &obj->prevPos);
-    func_80030150(&obj->fixed, &obj->pos);
+    Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
+    Vec_fixed_to_short(&obj->fixed, &obj->pos);
     if (func_80110510(obj)) {
         obj->routine = 3;
         obj->xD = 0;
@@ -8922,12 +8922,12 @@ void func_80110024(ThrownObject *obj) {
         obj->v = D_80115E30[obj->frame].v;
     }
     obj->radius = 0x20;
-    work = func_80031618();
+    work = Effect_alloc();
     if (work != NULL) {
         func_801108A0(obj, work);
     }
     obj->flags = 0;
-    func_800318D8((s32)obj);
+    Shot_free((s32)obj);
 }
 
 /* Bursts a thrown object: hands its sprite to a free effect and removes it.
@@ -8935,12 +8935,12 @@ void func_80110024(ThrownObject *obj) {
    merges the copies, and the way it merges them is what gives the original
    layout. One shared `goto` target merges the other way round and does not match. */
 #define BURST_THROWN_OBJECT(obj, effect) \
-    effect = func_80031618(); \
+    effect = Effect_alloc(); \
     if (effect != NULL) { \
         func_801108A0(obj, effect); \
     } \
     obj->flags = 0; \
-    func_800318D8((s32)obj)
+    Shot_free((s32)obj)
 
 /* A thrown object lying on the ground. A hit sends it flying away from the
    player again; a destroying hit, or the end of its time, bursts it. Near the
@@ -8953,7 +8953,7 @@ void func_80110130(ThrownObject *obj) {
     s16 every;
 
     if (obj->launchSpeed & 0x20000000) {
-        facing = &D_800B5206;
+        facing = &Player_heading;
         obj->speedX = (-rsin(*facing) * 32) >> 4;
         obj->speedY = -0x1000;
         obj->speedZ = (-rcos(*facing) * 32) >> 4;
@@ -8987,8 +8987,8 @@ void func_80110130(ThrownObject *obj) {
     obj->prevFixed = obj->fixed;
     obj->prevPos = obj->pos;
     func_801107AC(obj);
-    func_80030150(&obj->prevFixed, &obj->prevPos);
-    func_80030150(&obj->fixed, &obj->pos);
+    Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
+    Vec_fixed_to_short(&obj->fixed, &obj->pos);
     func_80110510(obj);
     obj->drawX = obj->pos.x;
     obj->drawY = obj->pos.y - 0x10;
@@ -9020,7 +9020,7 @@ void func_801103C4(u8 *actor) {
     M2C_FIELD(actor, s32 *, 0x8C) = 0x2C808080;
     M2C_FIELD(actor, s16 *, 0x7C) = 0;
     M2C_FIELD(actor, s8 *, 0x76) = 0;
-    func_80030150(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
     pos = (EffectVecS *) (actor + 0x14);
     old = (EffectVecS *) (actor + 0x90);
     old->x = pos->x;
@@ -9041,7 +9041,7 @@ void func_801103C4(u8 *actor) {
 
 #include "stage_landing_effect.h"
 
-void func_80031930(void *);
+void Pl_shot_free(void *);
 void func_8004AC8C(void *, s32);
 void func_801108F8(ThrownObject *, void *);
 
@@ -9069,16 +9069,16 @@ s16 func_80110510(ThrownObject *object) {
                 object->speedZ >>= 1;
             }
             if (*(s8 *)&D_800C1B60 == 0xB && object->pos.y == -1) {
-                func_80031930(object);
+                Pl_shot_free(object);
                 Sound_call2(0x102, &object->pos);
-                effect = (LandingEffect *)func_80031618();
+                effect = (LandingEffect *)Effect_alloc();
                 if (effect != 0) {
                     effect->sprite = *(SpriteWords *)&object->texture;
                 }
                 func_801108F8(object, effect);
             } else {
                 Sound_call2(0xB3, &object->pos);
-                effect = (LandingEffect *)func_80031618();
+                effect = (LandingEffect *)Effect_alloc();
                 if (effect != 0) {
                     effect->active = 1;
                     effect->kind = 0x83;
@@ -9090,7 +9090,7 @@ s16 func_80110510(ThrownObject *object) {
             if (*(s8 *)&D_800C1B60 != 0xB || object->pos.y != -1) {
                 Sound_call2(0xB3, &object->pos);
             }
-            effect = (LandingEffect *)func_80031618();
+            effect = (LandingEffect *)Effect_alloc();
             if (effect != 0) {
                 effect->active = 1;
                 effect->kind = 0x83;
@@ -9169,7 +9169,7 @@ void func_80110934(u8 *work) {
     D_80115E74[work[0x8]](work);
 }
 
-s32 func_80030254(void *, void *);
+s32 Obj_distance(void *, void *);
 typedef struct { u8 b[8]; } Bytes8_80110970;
 typedef struct { s32 w[4]; } Words4_80110970;
 
@@ -9204,7 +9204,7 @@ void func_80110970(u8 *obj) {
         obj[0xB] = 0x78;
         obj[0xE] = 0;
         *(s16 *)(obj + 0x44) = (u32)(-rsin(*(s16 *)(obj + 0x64)) * 9) >> 10;
-        *(s16 *)(obj + 0x46) = (*(s16 *)(player + 0x3EA) - *(s16 *)(obj + 0x16)) / ((func_80030254(obj, player) + 0x24) / 36);
+        *(s16 *)(obj + 0x46) = (*(s16 *)(player + 0x3EA) - *(s16 *)(obj + 0x16)) / ((Obj_distance(obj, player) + 0x24) / 36);
         *(s16 *)(obj + 0x48) = (u32)(-rcos(*(s16 *)(obj + 0x64)) * 9) >> 10;
         *(s16 *)(obj + 0x4C) = 0;
         *(s16 *)(obj + 0x4E) = 0;
@@ -9244,14 +9244,14 @@ void func_80110970(u8 *obj) {
         break;
     }
     if (func_80049C24(obj)) {
-        func_800318D8(obj);
+        Shot_free(obj);
     }
     *(s32 *)(obj + 0x9C) = 0;
     Sound_call2(0x1AF, obj + 0x14);
 }
 
 extern u8 D_80115E88[];
-void func_800318D8(void *);
+void Shot_free(void *);
 s32 func_80049C24(void *);
 
 typedef struct { s16 x, y, z; } Point_80113D08;
@@ -9302,7 +9302,7 @@ void func_80110C3C(Shot_80113D08 *shot) {
     shot->prevFixed = shot->fixed;
     shot->prevPos = shot->pos;
     if (--shot->life == 0) {
-        ((void (*)(void *))func_800318D8)(shot);
+        ((void (*)(void *))Shot_free)(shot);
     } else {
         stage = shot->stage;
         if (stage == 6) {
@@ -9317,9 +9317,9 @@ void func_80110C3C(Shot_80113D08 *shot) {
         shot->fixed.x += (shot->speedX + shot->pushX) << 16;
         shot->fixed.y += shot->speedY << 16;
         shot->fixed.z += (shot->speedZ + shot->pushZ) << 16;
-        ((void (*)(void *, void *))func_80030150)(&shot->fixed, &shot->pos);
+        ((void (*)(void *, void *))Vec_fixed_to_short)(&shot->fixed, &shot->pos);
         if (shot->trailWait == 0 || --shot->trailWait == 0) {
-            trail = ((Trail_80113D08 *(*)(void))func_80031618)();
+            trail = ((Trail_80113D08 *(*)(void))Effect_alloc)();
             if (trail != 0) {
                 trail->state = 1;
                 trail->kind = 0xF;
@@ -9340,18 +9340,18 @@ void func_80110C3C(Shot_80113D08 *shot) {
         shot->frameU = 0;
         shot->frameV = 0x40;
     } else if (shot->flags & 1) {
-        ((void (*)(void *, s32, s32, s32, s32, s32 *, s32, s32, s32))func_800341BC)(
+        ((void (*)(void *, s32, s32, s32, s32, s32 *, s32, s32, s32))Hit_sphere_add)(
             &shot->pos, shot->size + 0x10, 0, 0xA000, shot->slot, &shot->hit, shot->team | 0x08000000, 0, 0x80);
     }
     shot->hit = 0;
 }
 
 extern u8 D_80115E88[];
-void func_800318D8(void *);
-void func_8002FEA4(void *, s32, s32, s32);
-TrailEffect *func_80031618(void);
+void Shot_free(void *);
+void Obj_move_by_heading(void *, s32, s32, s32);
+TrailEffect *Effect_alloc(void);
 s32 func_80049C24(void *);
-void func_800341BC(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
+void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 
 /* Move a shot, animate it, leave a trail and check whether it hit something. */
 void func_80110E98(Projectile *shot) {
@@ -9362,7 +9362,7 @@ void func_80110E98(Projectile *shot) {
     shot->prevFixed = shot->fixed;
     shot->prevPos = shot->pos;
     if (--shot->lifetime == 0) {
-        func_800318D8(shot);
+        Shot_free(shot);
     } else {
         frame = shot->frame;
         next = frame == 6 ? 0 : frame + 2;
@@ -9370,9 +9370,9 @@ void func_80110E98(Projectile *shot) {
         shot->u = D_80115E88[shot->frame];
         shot->v = D_80115E88[shot->frame + 1];
         shot->spin = (shot->spin + 8) & 0x3F;
-        func_8002FEA4(shot, shot->speedX, shot->speedY, shot->speedZ);
+        Obj_move_by_heading(shot, shot->speedX, shot->speedY, shot->speedZ);
         if (shot->trailTimer == 0 || --shot->trailTimer == 0) {
-            trail = func_80031618();
+            trail = Effect_alloc();
             if (trail) {
                 trail->flags = 1;
                 trail->type = 15;
@@ -9393,7 +9393,7 @@ void func_80110E98(Projectile *shot) {
         shot->u = 0;
         shot->v = 0x40;
     } else if (shot->flags & 1) {
-        func_800341BC(&shot->pos, shot->radius + 0x10, 0, 0xA000, shot->x1, &shot->hit,
+        Hit_sphere_add(&shot->pos, shot->radius + 0x10, 0, 0xA000, shot->x1, &shot->hit,
                       shot->power | 0x8000000, 0, 0x80);
     }
     shot->hit = 0;
@@ -9410,7 +9410,7 @@ void func_801110B0(Projectile *shot) {
     shot->prevFixed = shot->fixed;
     shot->prevPos = shot->pos;
     if (--shot->lifetime == 0) {
-        func_800318D8(shot);
+        Shot_free(shot);
     } else {
         frame = shot->frame;
         next = frame == 6 ? 0 : frame + 2;
@@ -9418,9 +9418,9 @@ void func_801110B0(Projectile *shot) {
         shot->u = D_80115E88[shot->frame];
         shot->v = D_80115E88[shot->frame + 1];
         shot->spin = (shot->spin + 8) & 0x3F;
-        func_8002FEA4(shot, shot->speedX, shot->speedY, shot->speedZ);
+        Obj_move_by_heading(shot, shot->speedX, shot->speedY, shot->speedZ);
         if (shot->trailTimer == 0 || --shot->trailTimer == 0) {
-            trail = func_80031618();
+            trail = Effect_alloc();
             if (trail) {
                 trail->flags = 1;
                 trail->type = 15;
@@ -9441,28 +9441,28 @@ void func_801110B0(Projectile *shot) {
         shot->u = 0;
         shot->v = 0x40;
     } else if (shot->flags & 1) {
-        func_800341BC(&shot->pos, shot->radius + 0x10, 0, 0xA000, shot->x1, &shot->hit,
+        Hit_sphere_add(&shot->pos, shot->radius + 0x10, 0, 0xA000, shot->x1, &shot->hit,
                       shot->power | 0x8000000, 0, 0x80);
     }
     shot->hit = 0;
 }
 
 void func_801112C8(void) {
-    ((void (*)())func_800318D8)();
+    ((void (*)())Shot_free)();
 }
 
-s32 func_8003648C(s32, s32);
+s32 Sight_probe_check(s32, s32);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 s32 func_801112E8(s32 arg0) {
-    return func_8003648C(arg0 + 0xCC, arg0) != 0;
+    return Sight_probe_check(arg0 + 0xCC, arg0) != 0;
 }
 
-s32 func_8003648C(s32, s32);
+s32 Sight_probe_check(s32, s32);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 s32 func_8011130C(s32 arg0) {
-    return func_8003648C(arg0 + 0xCC, arg0) == 0;
+    return Sight_probe_check(arg0 + 0xCC, arg0) == 0;
 }
 
 extern u8 D_80115E90[];
@@ -9472,7 +9472,7 @@ void func_80111330(u8 *actor) {
     s32 ground;
 
     actor[0] |= 6;
-    func_8002F9C4((s32) actor, 0);
+    Obj_model_set((s32) actor, 0);
     *(u8 **) (actor + 0x78) = D_80115E90;
     actor[0x74] = 1;
     actor[0xC] = 0;
@@ -9480,7 +9480,7 @@ void func_80111330(u8 *actor) {
     *(s16 *) (actor + 0x56) = rand() & 0xFFF;
     *(s32 *) (actor + 0xB4) = 0x808080;
     *(s32 *) (actor + 0xE4) = 0x02000000;
-    ((void (*)(void *, s32, s32)) func_80036478)(part, 1, -0x60);
+    ((void (*)(void *, s32, s32)) Sight_probe_init)(part, 1, -0x60);
     *(s32 *) (actor + 0xEC) = 0;
     *(s32 *) (actor + 0xE8) = 0;
     *(s16 *) (actor + 0xDC) = rand() & 0xFFF;
@@ -9514,7 +9514,7 @@ void func_80111430(u8 *work) {
     if (M2C_FIELD(work, s16 *, 0x44) < 0) {
         M2C_FIELD(work, s16 *, 0x44) = 0;
     }
-    func_8002FFC4(work + 0x14, work + 0x1C, M2C_FIELD(work, s16 *, 0x66), M2C_FIELD(work, s16 *, 0x44), 0, 0);
+    Vec_move_by_heading(work + 0x14, work + 0x1C, M2C_FIELD(work, s16 *, 0x66), M2C_FIELD(work, s16 *, 0x44), 0, 0);
     if (func_8004B414((void *)work) == 0) {
         floor = func_80048E6C(work);
         diff = floor - M2C_FIELD(work, u16 *, 0xDE);
@@ -9528,7 +9528,7 @@ void func_80111430(u8 *work) {
             M2C_FIELD(st, u16 *, 0x12) = floor;
         }
         M2C_FIELD(work, s32 *, 0x20) = ((M2C_FIELD(st, s16 *, 0x12) + M2C_FIELD(st, s16 *, 0x14)) << 16) + rsin(M2C_FIELD(st, s16 *, 0x10)) * 0x190;
-        func_80030150(work + 0x1C, work + 0x14);
+        Vec_fixed_to_short(work + 0x1C, work + 0x14);
     }
 }
 
@@ -9613,12 +9613,12 @@ void func_801115E0(Actor_801125F8 *actor) {
     here.x = actor->fixed.x >> 16;
     here.y = actor->fixed.y >> 16;
     here.z = actor->fixed.z >> 16;
-    actor->heading = (actor->heading + ((s32 (*)(void *, void *, s32, s32))func_80031BEC)(pos, &player->pos, actor->heading, 0x20)) & 0xFFF;
+    actor->heading = (actor->heading + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(pos, &player->pos, actor->heading, 0x20)) & 0xFFF;
     actor->speed += 5;
     if (actor->speed > 0xA0) {
         actor->speed = 0xA0;
     }
-    ((void (*)(void *, void *, s32, s32, s32, s32))func_8002FFC4)(pos, &actor->fixed, actor->heading, actor->speed, 0, 0);
+    ((void (*)(void *, void *, s32, s32, s32, s32))Vec_move_by_heading)(pos, &actor->fixed, actor->heading, actor->speed, 0, 0);
     hit = ((s32 (*)(void *))func_8004B414)(actor);
     if (hit == 0) {
         ground = ((s32 (*)(void *))func_80048E6C)(actor);
@@ -9635,7 +9635,7 @@ void func_801115E0(Actor_801125F8 *actor) {
             }
             actor->fixed.y = (work->base + work->rise) << 16;
             actor->fixed.y += ((s32 (*)(s32))rsin)(work->phase) * 400;
-            ((void (*)(void *, void *))func_80030150)(&actor->fixed, &actor->pos);
+            ((void (*)(void *, void *))Vec_fixed_to_short)(&actor->fixed, &actor->pos);
         }
     } else {
         ((void (*)(void *, s32))func_8004AE88)(&actor->heading, hit);
@@ -9652,10 +9652,10 @@ void func_801118E4(u8 *actor) {
     if (*(s8 *)(actor + 0xC) == 1) {
         *(s16 *)(actor + 0x56) += 0x190;
         *(s16 *)(actor + 0x54) += 0x190;
-        func_8002FFC4(actor + 0x14, actor + 0x1C, *(s16 *)(actor + 0x66), 0x200, 0, 0);
+        Vec_move_by_heading(actor + 0x14, actor + 0x1C, *(s16 *)(actor + 0x66), 0x200, 0, 0);
     }
     if ((*(s32 *)(actor + 0xE4) += 0x330000) > 0x2FFFFFF) {
-        splash = (u8 *)func_80031618();
+        splash = (u8 *)Effect_alloc();
         if (splash != 0) {
             splash[0] = 5;
             splash[2] = 0x80;
@@ -9668,7 +9668,7 @@ void func_801118E4(u8 *actor) {
     func_8004B414((void *)actor);
 }
 
-s16 func_8001E83C(M2C_UNK, M2C_UNK, s16, s16);
+s16 Vec_heading_coords(M2C_UNK, M2C_UNK, s16, s16);
 extern s32 (*D_80115E9C[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -9683,7 +9683,7 @@ void func_801119D0(void *arg0) {
         if (temp_v1 & 0x20000000) {
             M2C_FIELD(arg0, s8 *, 0xC) = 1;
             M2C_FIELD(arg0, u8 *, 9) = 2U;
-            M2C_FIELD(arg0, s16 *, 0x66) = func_8001E83C(0, 0, M2C_FIELD(arg0, s16 *, 0xF0), M2C_FIELD(arg0, s16 *, 0xF4));
+            M2C_FIELD(arg0, s16 *, 0x66) = Vec_heading_coords(0, 0, M2C_FIELD(arg0, s16 *, 0xF0), M2C_FIELD(arg0, s16 *, 0xF4));
         }
         if (M2C_FIELD(arg0, s32 *, 0xE8) & 0x02000000) {
             M2C_FIELD(arg0, u8 *, 9) = 2U;
@@ -9694,12 +9694,12 @@ void func_801119D0(void *arg0) {
         }
     }
     D_80115E9C[M2C_FIELD(arg0, u8 *, 9)](arg0);
-    func_800341BC(arg0 + 0x14, 0x20, 0, 0x8000, (s32) M2C_FIELD(arg0, u8 *, 1), temp_s1 + 0x1C, 0x04080000, 0x800000, 0);
+    Hit_sphere_add(arg0 + 0x14, 0x20, 0, 0x8000, (s32) M2C_FIELD(arg0, u8 *, 1), temp_s1 + 0x1C, 0x04080000, 0x800000, 0);
     M2C_FIELD(temp_s1, s32 *, 0x1C) = 0;
 }
 
 void func_80111AE0(void) {
-    ((void (*)())func_800318D8)();
+    ((void (*)())Shot_free)();
 }
 
 void RotMatrix(void *, void *);
@@ -9800,7 +9800,7 @@ void func_80111D48(u8 *actor) {
     scale[2] = 0x200;
     ScaleMatrix((s32)matrix, scale);
     *(s32 *)(actor + 0xB4) = 0x808080;
-    func_8002F9C4(actor, (s32)(actor + 3));
+    Obj_model_set(actor, (s32)(actor + 3));
     *(s32 *)(actor + 0x78) = 0;
     *(u8 **)(actor + 0x10) = D_80115EB4;
     actor[8]++;
@@ -9827,8 +9827,8 @@ extern u8 D_800B51B8;
 extern u8 D_800B51B9;
 extern s32 D_800B51BC;
 extern u8 D_800B55F8;
-void func_80039E18(void);
-s32 func_8003A13C(void);
+void Camera_shot_end(void);
+s32 Camera_in_move(void);
 s32 func_80042238(void *);
 void func_80063BC8(void *, s32, s32, s32);
 
@@ -9853,12 +9853,12 @@ void func_80111E7C(u8 *actor) {
         break;
     case 2:
         if (D_800987B0 == 0) {
-            func_80039E18();
+            Camera_shot_end();
             actor[9]++;
         }
         break;
     case 3:
-        if (func_8003A13C() == 0) {
+        if (Camera_in_move() == 0) {
             func_80042314((M2C_UNK *)player);
             player[0] |= 2;
             actor[8] = 1;
@@ -9915,13 +9915,13 @@ void func_80111FF4(u8 *actor) {
     *(Pos *)(actor + 0x34) = *(Pos *)(actor + 0x1C);
     *(Vec8 *)(actor + 0x2C) = *(Vec8 *)(actor + 0x14);
     *(s32 *)(actor + 0xB4) = 0x02808080;
-    func_8002F9C4(actor, 0);
+    Obj_model_set(actor, 0);
     func_801123AC(actor);
     actor[0xF] = 0;
     actor[8]++;
 }
 
-s32 func_80037694(void *, s32);
+s32 Shot_hit_check(void *, s32);
 
 /* Flies the debris piece, fading and growing until it hits something or times out. */
 void func_801121D0(u8 *actor) {
@@ -9936,8 +9936,8 @@ void func_801121D0(u8 *actor) {
     s32 color;
     s32 size;
 
-    if (func_80037694(actor, 0) != 0 || ++*(s8 *)(actor + 0xF) == 0x40) {
-        func_800318D8(actor);
+    if (Shot_hit_check(actor, 0) != 0 || ++*(s8 *)(actor + 0xF) == 0x40) {
+        Shot_free(actor);
         return;
     }
     if (*(s8 *)(actor + 0xF) < 0x30) {
@@ -9976,7 +9976,7 @@ void func_801121D0(u8 *actor) {
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801123AC(void *arg0) {
-    func_800341BC(arg0 + 0x14, (M2C_FIELD(arg0, s8 *, 0xF) * 3) + 0x40, 0, 0xA000, (s32) M2C_FIELD(arg0, u8 *, 1), arg0 + 0xBC, 0x08000020, 0, 0x80);
+    Hit_sphere_add(arg0 + 0x14, (M2C_FIELD(arg0, s8 *, 0xF) * 3) + 0x40, 0, 0xA000, (s32) M2C_FIELD(arg0, u8 *, 1), arg0 + 0xBC, 0x08000020, 0, 0x80);
     M2C_FIELD(arg0, s32 *, 0xBC) = 0;
     M2C_FIELD(arg0, s32 *, 0xC0) = 0;
     M2C_FIELD(arg0, s32 *, 0xC4) = 0;
@@ -10320,14 +10320,14 @@ s32 func_80113330(void) {
     return 1;
 }
 
-void *func_800317AC(s32);
+void *Small_obj_alloc_at(s32);
 /* Spawn a follow-up effect in a free slot, then close this one. */
 void func_80113338(void *work) {
     s32 i;
     u8 *slot;
 
     for (i = 0x1F; i >= 0; i--) {
-        slot = func_800317AC(i);
+        slot = Small_obj_alloc_at(i);
         if (slot != NULL) {
             slot[0] = 1;
             slot[2] = 0;

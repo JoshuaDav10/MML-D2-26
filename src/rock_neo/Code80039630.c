@@ -38,7 +38,7 @@ void func_80039630(s32 distance) {
     } Camera_80039630;
     typedef struct { u8 pad[0x14]; s16 x, y, z; } Player_80039630;
     extern Player_80039630 Player_work;
-    extern Camera_80039630 D_800A3958;
+    extern Camera_80039630 Camera_work;
     extern s32 D_80097D2C;
     extern u8 D_800A3959;
     extern u8 D_800A395E;
@@ -46,33 +46,33 @@ void func_80039630(s32 distance) {
     extern s8 D_800A3962;
 
     if (D_800A395E != 0) {
-        D_800A3958.pitch = distance;
+        Camera_work.pitch = distance;
         return;
     }
     if (D_800A3959 != 0) {
         return;
     }
     if (D_800A3960 == 0) {
-        D_800A3958.blend = 0x40;
+        Camera_work.blend = 0x40;
         D_80097D2C = 0x200;
-        D_800A3958.oldDistance = D_800A3958.distance;
-        D_800A3958.oldPitch = D_800A3958.pitch;
-        D_800A3958.oldTarget = D_800A3958.target;
-        D_800A3958.newDistance = 400;
-        D_800A3958.newPitch = distance;
-        D_800A3958.newTarget = D_800A3958.target;
-        D_800A3958.height = 0xD2;
-        D_800A3958.newTarget.y = Player_work.y - 0xD2;
-        D_800A3958.mode = 3;
-        D_800A3958.modeStep = -8;
-        D_800A3958.oldAngle = D_800A3958.newAngle = D_800A3958.angle;
+        Camera_work.oldDistance = Camera_work.distance;
+        Camera_work.oldPitch = Camera_work.pitch;
+        Camera_work.oldTarget = Camera_work.target;
+        Camera_work.newDistance = 400;
+        Camera_work.newPitch = distance;
+        Camera_work.newTarget = Camera_work.target;
+        Camera_work.height = 0xD2;
+        Camera_work.newTarget.y = Player_work.y - 0xD2;
+        Camera_work.mode = 3;
+        Camera_work.modeStep = -8;
+        Camera_work.oldAngle = Camera_work.newAngle = Camera_work.angle;
     } else if (D_800A3960 == 3) {
-        D_800A3958.pitch = distance;
-        D_800A3958.newPitch = distance;
+        Camera_work.pitch = distance;
+        Camera_work.newPitch = distance;
         if (D_800A3962 <= 0) {
-            D_800A3958.target.x = Player_work.x;
-            D_800A3958.target.y = Player_work.y - D_800A3958.height;
-            D_800A3958.target.z = Player_work.z;
+            Camera_work.target.x = Player_work.x;
+            Camera_work.target.y = Player_work.y - Camera_work.height;
+            Camera_work.target.z = Player_work.z;
         }
     }
 }

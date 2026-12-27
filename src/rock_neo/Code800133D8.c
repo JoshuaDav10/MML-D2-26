@@ -49,11 +49,11 @@ extern u8 D_800808D0[];
 
 void func_8002E7A8(s32);
 
-void func_8003697C(void);
+void Draw_scale_1(void);
 
 void func_8002CFA4(void);
 
-void func_800371A0(u8*, u8*);
+void Area_look_load(u8*, u8*);
 
 void func_80015428(GAME_WORK*);
 
@@ -83,7 +83,7 @@ void func_80013420(void) {
     void Cd_read_comb();
     void func_80017994();
     void func_80019FB4();
-    void func_8001D888();
+    void Cd_read_wait();
     void func_8005C258();
     s8 *work = (s8 *)Code800133D8_work;
 
@@ -94,7 +94,7 @@ void func_80013420(void) {
     Game_work.x82 = 0;
     func_8005C258();
     Cd_read_comb(0x14);
-    func_8001D888(1);
+    Cd_read_wait(1);
     func_80019FB4();
     MojiTaskKill();
     func_80063BA8();
@@ -111,7 +111,7 @@ void func_80013420(void) {
             work[0] = 4;
         }
         Code800133D8_main_tbl[work[0]](work);
-        func_80031AA4();
+        Obj_free_commit();
         func_80012E98(1);
     }
 }
@@ -138,9 +138,9 @@ void func_800135DC(GAME_WORK* arg0) {
             D_80098810 = 1;
             D_80098864 = 0;
             func_8002E7A8(1);
-            func_8003697C();
+            Draw_scale_1();
             func_8002CFA4();
-            func_800371A0(D_800808D0, D_800808A8);
+            Area_look_load(D_800808D0, D_800808A8);
             *(u8**)0x1F800058 = D_800808A4;
             arg0->x1++;
         }

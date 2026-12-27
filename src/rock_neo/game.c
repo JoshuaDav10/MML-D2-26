@@ -24,7 +24,7 @@ void func_800155A4(void) {
     *(s32*)&gp->routine_0 = 0;
     while (1) {
         Game_main_tbl[gp->routine_0](gp);
-        func_80031AA4();
+        Obj_free_commit();
         func_80016BC0();
         func_80016BF4();
         func_80012E98(1);
@@ -55,7 +55,7 @@ void func_80015634(GAME_WORK* gw) {
         func_80065AA8();
     }
     func_8003BE40(flag);
-    func_8001D8C0(flag);
+    Sce_flag_init(flag);
     func_8003B278(flag);
     func_8005DBB4(flag);
     func_80067E6C(flag);
@@ -99,7 +99,7 @@ void func_80015734(GAME_WORK* gw) {
         gw->x52 = gw->x53;
         func_80015EE8(&Player_work, temp_v1, 1);
     }
-    func_8001F23C();
+    Sce_stage_load();
     gw->routine_0 = 2; // queue up next routine
     gw->x1 = 1;
     gw->x82 = (u8)gw->x82 & 0xFE;
@@ -124,7 +124,7 @@ void func_80015840(GAME_WORK* arg0) {
         /* fallthrough */
     case 1:
         func_80038648();
-        func_8001F3C8();
+        Sce_area_enter();
         temp_v1->x14 = 0;
         arg0->routine_0 = 3;
         arg0->x1 = 0;
@@ -157,7 +157,7 @@ void func_800158F0(GAME_WORK* gw) {
     void func_80016D38(GAME_WORK*);
     void func_80019C20();
     void func_80019D18();
-    void func_8001D990();
+    void Sce_event_update();
     void func_8002F420();
     void func_80039D38();
     void func_8003B140();
@@ -166,7 +166,7 @@ void func_800158F0(GAME_WORK* gw) {
     PL_WORK* player;
     Offset_800158F0 offset;
 
-    func_8001D990();
+    Sce_event_update();
     func_80063C30();
     request = (Request_800158F0*)&D_800C3558;
     player = &Player_work;
@@ -207,7 +207,7 @@ void func_800158F0(GAME_WORK* gw) {
                 gw->area_no = request->area;
                 gw->x52 = gw->x53;
                 func_80015EE8(player, (_unkstruc_800C3558*)request, 0);
-                func_8001F3C8();
+                Sce_area_enter();
                 request->state = 0;
             } else {
                 gw->x1++;
@@ -304,7 +304,7 @@ void func_80015DB4(void) {
     func_800679B8();
     func_80017478();
     func_8003C07C();
-    func_8003606C();
+    Obj_player_dist_update();
     func_8005C2B8();
     func_80017094();
     func_80016FD4();
@@ -316,7 +316,7 @@ void func_80015DB4(void) {
     func_80017154();
     func_800173B4();
     func_80038894();
-    func_8003450C();
+    Hit_run();
     func_80037F60();
     func_8005DCB4();
     func_800238B4();
@@ -357,7 +357,7 @@ unknown_t func_80015EE8(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) 
 void func_80015FE8(GAME_WORK* gw) {
     extern s32 D_80098810;
     extern s32 D_80098864;
-    void func_8001F5E4();
+    void Pl_equip_file_load();
     void func_8005EBE4();
     PL_WORK* player = &Player_work;
 
@@ -387,7 +387,7 @@ void func_80015FE8(GAME_WORK* gw) {
     case 3:
         D_80098810 = 1;
         D_80098864 = 0;
-        func_8001F5E4();
+        Pl_equip_file_load();
         gw->x1++;
         break;
     case 4:
@@ -410,8 +410,8 @@ void func_80016160(GAME_WORK* gw) {
     void func_80015DB4(void);
     void func_80016434(s32);
     void func_80019D18();
-    void func_8001D854();
-    void func_8003A744();
+    void Sound_fade_request();
+    void Light_bake_fixed_model();
     void func_801D8130();
     s32 func_801D816C();
 #define AREA_80016160 (*(u16*)&Game_work.stage_no)
@@ -421,14 +421,14 @@ void func_80016160(GAME_WORK* gw) {
     switch (gw->x1) {
     case 0:
         player->xBD |= 0x40;
-        if (D_80098788 == 0) {
+        if (Sound_fade_bits == 0) {
             if (AREA_80016160 == 0x603 || AREA_80016160 == 0xB13 || AREA_80016160 == 0x61B) {
                 func_8001D7AC(0xCF);
             } else {
                 func_8001D7AC(0xCE);
             }
             func_80017C30(0x17);
-            func_8001D854(0x10);
+            Sound_fade_request(0x10);
             gw->x1++;
         }
         func_80015DB4();
@@ -441,7 +441,7 @@ void func_80016160(GAME_WORK* gw) {
         }
         break;
     case 2:
-        if (D_80098788 == 0) {
+        if (Sound_fade_bits == 0) {
             func_8001B33C();
             func_8001B314();
             MojiTaskKill();
@@ -453,7 +453,7 @@ void func_80016160(GAME_WORK* gw) {
     case 3:
         if (Cd_read_sync2() == 0) {
             func_801D8130();
-            func_8003A744();
+            Light_bake_fixed_model();
             gw->x1++;
         }
         break;
@@ -469,7 +469,7 @@ void func_80016160(GAME_WORK* gw) {
             if (choice > 0) {
                 func_8001D7AC(0x17);
                 func_80016434(choice);
-                func_8001D854(0x10);
+                Sound_fade_request(0x10);
                 func_80017C30(0x15);
                 gw->x1++;
             } else {
@@ -478,7 +478,7 @@ void func_80016160(GAME_WORK* gw) {
         }
         break;
     case 6:
-        if (D_80098788 == 0) {
+        if (Sound_fade_bits == 0) {
             MojiTaskKill();
             Game_logo_kill(-1);
             Cd_read_comb(0x17);
@@ -638,7 +638,7 @@ void func_80016798(GAME_WORK* gw) {
     void func_80016E90(void);
     s32 func_8001A0A8();
     void func_8001D7E4();
-    void func_8001D854();
+    void Sound_fade_request();
 
     switch (gw->x1) {
     case 0:
@@ -656,7 +656,7 @@ void func_80016798(GAME_WORK* gw) {
         if (gw->x8 < 0) {
             gw->x8 = 0;
         }
-        if (D_80098A72 == 0 && D_80098788 == 0) {
+        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
@@ -685,13 +685,13 @@ void func_80016798(GAME_WORK* gw) {
         func_80016DAC();
         if ((D_800C0C2A & 8) || func_8001A0A8(0) == 0) {
             gw->x1++;
-            func_8001D854(0x10);
+            Sound_fade_request(0x10);
             func_80017C30(0xA);
         }
         break;
     case 5:
         func_80016DAC();
-        if (D_80098A72 == 0 && D_80098788 == 0) {
+        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
@@ -711,7 +711,7 @@ void func_800169AC(GAME_WORK* gw) {
     void func_80016E90(void);
     s32 func_8001A0A8();
     void func_8001D7E4();
-    void func_8001D854();
+    void Sound_fade_request();
 
     switch (gw->x1) {
     case 0:
@@ -729,7 +729,7 @@ void func_800169AC(GAME_WORK* gw) {
         if (gw->x8 < 0) {
             gw->x8 = 0;
         }
-        if (D_80098A72 == 0 && D_80098788 == 0) {
+        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
@@ -758,13 +758,13 @@ void func_800169AC(GAME_WORK* gw) {
         func_80016DAC();
         if ((D_800C0C2A & 8) || func_8001A0A8(0) == 0) {
             gw->x1++;
-            func_8001D854(0x10);
+            Sound_fade_request(0x10);
             func_80017C30(0xA);
         }
         break;
     case 5:
         func_80016DAC();
-        if (D_80098A72 == 0 && D_80098788 == 0) {
+        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
@@ -822,7 +822,7 @@ void func_80016D38(GAME_WORK* arg0) { // lol, duplicate function
 
 // clang-format on
 s32 func_80016D64(void) {
-    while (D_80098788)
+    while (Sound_fade_bits)
         func_80012E98(1);
     return func_8001B314();
 }

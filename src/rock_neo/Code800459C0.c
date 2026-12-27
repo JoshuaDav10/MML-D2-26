@@ -25,12 +25,12 @@ void func_800459C0(u8 *arg) {
 }
 
 M2C_UNK Sound_call2(M2C_UNK, s32);
-M2C_UNK func_80031988(s32);
+M2C_UNK Effect_free(s32);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80045A7C(s32 arg0) {
     Sound_call2(0xCF, arg0 + 0x38);
-    func_80031988(arg0);
+    Effect_free(arg0);
 }
 
 /* Tumbles the piece's matrix by a random step and rescales it. */
@@ -96,7 +96,7 @@ void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
     extern u8 D_8009A600[];
     extern u8 D_8009A630[];
     extern u8 D_8009A660[];
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern int rand();
     extern int rcos();
     extern int rsin();
@@ -120,7 +120,7 @@ void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
     step = D_80097E7A[pieces];
     angle = rand() & 0xFFF;
     for (i = 0; i < pieces; i++, angle += step) {
-        piece = func_80031618();
+        piece = Effect_alloc();
         if (piece != 0) {
             piece[0] = 5;
             piece[3] = 0;
@@ -186,8 +186,8 @@ void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
 
 /* Returns the result of the lookup for the actor's group. */
 s32 func_80045FE4(u8 *actor) {
-    extern s32 func_8002FE74();
-    s32 result = func_8002FE74(actor[1]);
+    extern s32 Obj_class_from_id();
+    s32 result = Obj_class_from_id(actor[1]);
 
     if (result == 0) {
         return result;
@@ -197,8 +197,8 @@ s32 func_80045FE4(u8 *actor) {
 
 /* Returns the result of the lookup for the actor's group. */
 s32 func_80046008(u8 *actor) {
-    extern s32 func_8002FE74();
-    s32 result = func_8002FE74(actor[1]);
+    extern s32 Obj_class_from_id();
+    s32 result = Obj_class_from_id(actor[1]);
 
     if (result == 0) {
         return result;
@@ -250,13 +250,13 @@ void func_8004602C(u8 *actor) {
 
 /* Initialises the pickup according to its kind and plays its sound. */
 void func_800461A4(u8 *actor) {
-    void func_8002F9C4();
+    void Obj_model_set();
     void func_80046890();
     void func_800469A4();
     void func_80046A0C();
 
     actor[0] |= 2;
-    func_8002F9C4(actor, actor + 3);
+    Obj_model_set(actor, actor + 3);
     actor[8]++;
     Sound_call2(0x9B, (s32)(actor + 0x38));
     if (actor[3] != 0) {

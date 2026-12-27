@@ -20,7 +20,7 @@ extern u8 *D_8008D0D4[];
 extern u8 *D_8008CCA4[];
 extern u8 *D_8008CACC[];
 extern s8 D_800BE2F7[];
-s32 func_80039E18(void); // s32 (not void) is load-bearing in func_80055C1C:
+s32 Camera_shot_end(void); // s32 (not void) is load-bearing in func_80055C1C:
                          // reserving $v0 across the call moves script2 to $v1
                          // and lets `return 1` fill the load-delay slot
 extern u8 D_800BE2F8[];
@@ -175,7 +175,7 @@ void func_80053B40(void) {
     extern u16 D_80097F30[];
     extern RECT D_80097F50[];
     extern struct { u8 pad00[0x26]; u16 held; u16 pad28; u16 pressed; u8 pad2C[8]; } D_800C0C00;
-    s32 func_8001D878(void);
+    s32 Cd_reading_check(void);
     void SetDrawArea(void *, RECT *);
     typedef struct { u32 tag; u32 code[2]; } Area_80053B40;
     typedef struct {
@@ -210,7 +210,7 @@ void func_80053B40(void) {
                 m->xBA = 0;
             }
             if (!(m->flags & 0x8000000) && (m->xB8 & 0x1000) && (m->flags & 0x40000) &&
-                func_8001D878()) {
+                Cd_reading_check()) {
                 m->flags &= ~0x40000;
                 func_8001D494(0, 1, 0);
             }
@@ -492,14 +492,14 @@ s32 func_80054874(MOJI_TASK *m) {
 }
 
 s32 func_8001D58C(s32);
-s32 func_8001D878(void);
+s32 Cd_reading_check(void);
 
 s32 func_800548C4(MOJI_TASK *m) {
     u32 f = m->flags;
     if (!(f & 0x1000000)) {
         m->flags = f | 0x1000000;
         func_8001D58C(func_80054424(m->script2 + 1));
-    } else if (func_8001D878()) {
+    } else if (Cd_reading_check()) {
         m->x4 = 5;
         *(u32 *)Moji_flag |= 0x100000;
         m->flags = (m->flags | 0x40000) & 0xFEFFFFFF;
@@ -963,10 +963,10 @@ extern u8 D_800987B0[];
 extern MojiShortVec* D_800987B8;
 extern s32 D_800A396C;
 extern u8 Scene_work[];
-s32 func_80031198(MojiShortVec*, u8*);
-void func_80039FAC(MojiLongVec*, s32, s32, s32);
-void func_80039FFC(MojiLongVec*, s32, s32, s32);
-s32 func_8003A13C(void);
+s32 Vec_heading(MojiShortVec*, u8*);
+void Camera_shot_start(MojiLongVec*, s32, s32, s32);
+void Camera_move_to(MojiLongVec*, s32, s32, s32);
+s32 Camera_in_move(void);
 
 /* Script command: opens an effect at a camera position and waits until it closes. */
 s32 func_80055868(MOJI_TASK* m) {
@@ -982,19 +982,19 @@ s32 func_80055868(MOJI_TASK* m) {
         pos.y = D_800987B8->y + (s16)func_80054410(m->script2 + 9);
         pos.z = D_800987B8->z;
         if (Scene_work[0] == 0) {
-            func_80039FAC(&pos, (u16)func_80054410(m->script2 + 3),
-                          func_80031198(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
+            Camera_shot_start(&pos, (u16)func_80054410(m->script2 + 3),
+                          Vec_heading(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
                           D_800A396C + (u16)func_80054410(m->script2 + 7));
         } else {
-            func_80039FFC(&pos, (u16)func_80054410(m->script2 + 3),
-                          func_80031198(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
+            Camera_move_to(&pos, (u16)func_80054410(m->script2 + 3),
+                          Vec_heading(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
                           D_800A396C + (u16)func_80054410(m->script2 + 7));
         }
         m->flags |= 0x10000;
         state[1] = func_80054410(m->script2 + 1);
     }
     m->flags |= 0x10000000;
-    if (func_8003A13C() == 0) {
+    if (Camera_in_move() == 0) {
         m->flags &= 0xEEFFFFFF;
         m->script2 += 0xB;
         return 1;
@@ -1047,7 +1047,7 @@ s32 func_80055BB0(MOJI_TASK *m) {
 
 s32 func_80055C1C(MOJI_TASK *m) {
     if (m->flags & 0x10000) {
-        func_80039E18();
+        Camera_shot_end();
         m->flags &= ~0x10000;
     }
     m->script2 += 1;

@@ -35,7 +35,7 @@ extern s32 D_80100EF8[];
 extern StageTexRect D_80164004[];
 void func_80022FD4(s32);
 void func_8002EA50(void *, s32);
-void func_800371A0(void *, void *);
+void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 
 void func_80100098(void) {
@@ -57,7 +57,7 @@ void func_80100098(void) {
     STAGE_TEX_SLOT->buffer = 0x8015C000;
     STAGE_TEX_SLOT->table = D_80100DA4[i];
     func_8002EA50(tex, D_800C356D);
-    func_800371A0(&D_80100E20[D_80100EF8[*room]], &D_80100DA8[*room]);
+    Area_look_load(&D_80100E20[D_80100EF8[*room]], &D_80100DA8[*room]);
     func_8005DC10(0);
 }
 
@@ -71,7 +71,7 @@ void func_801001EC(void) {
 }
 
 M2C_UNK func_80017C30(M2C_UNK);
-M2C_UNK func_8001DDE4(M2C_UNK);
+M2C_UNK Sce_event_start(M2C_UNK);
 extern s16 D_80098A72;
 extern s8 D_80098A8C;
 
@@ -83,7 +83,7 @@ void func_8010022C(void *actor) {
         (*((u8 *)actor + 4))++;
     case 1:
         if (D_80098A72 == 0) {
-            func_8001DDE4(0x47);
+            Sce_event_start(0x47);
             D_80098A8C = 0;
             (*((u8 *)actor + 4))++;
         }
@@ -151,8 +151,8 @@ void func_801002E4(u8 *a) {
     }
 }
 
-M2C_UNK func_8001E6C0(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK func_8001EAE8(M2C_UNK *);
+M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
+M2C_UNK Sce_actor_spawn(M2C_UNK *);
 extern M2C_UNK *D_800BC7F0;
 extern M2C_UNK D_80100F1C;
 extern M2C_UNK D_80100F30;
@@ -160,10 +160,10 @@ extern M2C_UNK D_80100F7C;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80100400(void *arg0) {
-    func_8001E6C0(0, 0, 0);
+    Sce_camera_start(0, 0, 0);
     D_800BC7F0 = &D_80100F30;
     M2C_FIELD(arg0, M2C_UNK **, 0xA4) = &D_80100F7C;
-    func_8001EAE8(&D_80100F1C);
+    Sce_actor_spawn(&D_80100F1C);
 }
 
 /* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
@@ -207,11 +207,11 @@ void func_8010049C(u8 *work) {
     M2C_UNK func_8001B33C();
     M2C_UNK func_8001D494();
     M2C_UNK func_8001D58C();
-    s32 func_8001D878();
-    s32 func_8001DE84();
-    M2C_UNK func_8001EC0C();
-    M2C_UNK func_8001F070();
-    M2C_UNK func_80039820();
+    s32 Cd_reading_check();
+    s32 Sce_skip_check();
+    M2C_UNK Sce_camera_move();
+    M2C_UNK Sce_cue_update();
+    M2C_UNK Camera_reset();
     M2C_UNK func_80012F78();
     M2C_UNK func_8010045C();
     M2C_UNK Obj_work_flag_change();
@@ -219,7 +219,7 @@ void func_8010049C(u8 *work) {
     switch (work[4]) {
     case 0:
         if (func_80042238(Player_work) != 0) {
-            func_8001E6C0(0, 0, 0);
+            Sce_camera_start(0, 0, 0);
             work[4]++;
         }
         break;
@@ -229,7 +229,7 @@ void func_8010049C(u8 *work) {
         work[4]++;
         break;
     case 2:
-        if (func_8001D878() != 0) {
+        if (Cd_reading_check() != 0) {
             *(s32 *)(work + 0xC) = 5;
             work[4]++;
         }
@@ -245,21 +245,21 @@ void func_8010049C(u8 *work) {
         work[4]++;
         /* fallthrough */
     case 5:
-        if (D_80098A72 == 0 && (**(u8 **)(work + 0xA4) == 0xFF || func_8001DE84() != 0)) {
+        if (D_80098A72 == 0 && (**(u8 **)(work + 0xA4) == 0xFF || Sce_skip_check() != 0)) {
             func_80017C30(0xA);
             work[4] = 0xA;
         }
         /* fallthrough */
     case 10:
         func_8010045C(work);
-        func_8001EC0C();
-        func_8001F070();
+        Sce_camera_move();
+        Sce_cue_update();
         if (work[4] == 0xA && D_80098A72 == 0) {
             Obj_work_flag_change(0x56, 0x80);
             func_8001D494(0, 1, 0);
             func_80042314(Player_work);
             D_800A395C = 1;
-            func_80039820();
+            Camera_reset();
             D_800C1B92[0] &= 0x7F;
             work[0] = 0;
             D_80098AA9 = 0;
@@ -277,7 +277,7 @@ void func_801006A0(void) {
 
 #include "stage_st01_scroller.h"
 
-M2C_UNK func_80031824();
+M2C_UNK Actor_free();
 
 // Scripted scroll: moves y down, then x left, then ends the effect.
 void func_801006A8(ScrollerSt01 *obj) {
@@ -312,20 +312,20 @@ void func_801006A8(ScrollerSt01 *obj) {
         break;
     case 3:
         if (--obj->timerA <= 0) {
-            func_80031824();
+            Actor_free();
         }
         break;
     }
 }
 
-M2C_UNK func_8002F9C4(void *, M2C_UNK);
-M2C_UNK func_800322A8(void *, M2C_UNK, M2C_UNK);
+M2C_UNK Obj_model_set(void *, M2C_UNK);
+M2C_UNK Obj_anim_set(void *, M2C_UNK, M2C_UNK);
 extern void (*D_80100F8C[])(void *);
 
 // Initialises the object once, then runs its current sub-state and draws it.
 void func_8010080C(u8 *obj) {
     if (obj[8] == 0) {
-        func_8002F9C4(obj, 0);
+        Obj_model_set(obj, 0);
         *(s32 *)(obj + 0x158) = 0x200020;
         *(s32 *)(obj + 0x15C) = 0x20;
         *(s16 *)(obj + 0x15E) = 0x4210;
@@ -336,7 +336,7 @@ void func_8010080C(u8 *obj) {
         obj[8]++;
     }
     D_80100F8C[obj[9]](obj);
-    func_800322A8(obj, 0, 0);
+    Obj_anim_set(obj, 0, 0);
 }
 
 void func_801008C0(u8 *work) {

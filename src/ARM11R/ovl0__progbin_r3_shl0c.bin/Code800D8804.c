@@ -12,7 +12,7 @@ typedef struct { s16 vx, vy, vz, pad; } Sv_800D8840;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8840;
 typedef struct { s32 x, y, z, w; } Fix_800D8840;
 
-/* Set up a shot: aim it by func_80039B80 and D_800B5206, take its size from the
+/* Set up a shot: aim it by func_80039B80 and Player_heading, take its size from the
    table W_800D908C, start it just ahead of D_800B5578 and play its sound. */
 void func_800D8840(u8 *shot) {
     extern void func_800354E0();
@@ -20,11 +20,11 @@ void func_800D8840(u8 *shot) {
     extern void RotMatrixYXZ();
     extern void ScaleMatrix();
     extern void ApplyMatrix();
-    extern void func_8002F9C4();
+    extern void Obj_model_set();
     extern void func_800D8D74();
     extern void Sound_call2();
     extern u8 D_800B5708;
-    extern u16 D_800B5206;
+    extern u16 Player_heading;
     extern Sv_800D8840 D_800B5578;
     extern u8 W_800D9080[];
     extern s32 W_800D908C[];
@@ -44,7 +44,7 @@ void func_800D8840(u8 *shot) {
     shot[0xF] = D_800B5708;
     dir.vx = func_80039B80();
     matrix = shot + 0x8C;
-    dir.vy = D_800B5206 & 0xFFF;
+    dir.vy = Player_heading & 0xFFF;
     dir.vz = 0;
     RotMatrixYXZ(&dir, matrix);
     aimed.vx = aimed.vy = aimed.vz = W_800D908C[*(s8 *)(shot + 0xF)];
@@ -66,7 +66,7 @@ void func_800D8840(u8 *shot) {
     *(Fix_800D8840 *)(shot + 0x34) = *(Fix_800D8840 *)(shot + 0x1C);
     *(Sv_800D8840 *)(shot + 0x2C) = *(Sv_800D8840 *)(shot + 0x14);
     *(s32 *)(shot + 0xB4) = 0x2808080;
-    func_8002F9C4(shot, 0);
+    Obj_model_set(shot, 0);
     func_800D8D74(shot);
     Sound_call2(0x134, shot + 0x14);
     shot[8]++;
@@ -79,14 +79,14 @@ typedef struct { s32 x, y, z, w; } Vector_800D8A88;
 
 /*
  * Restarts the flame stream while the timer at D_800B570A lasts: a random
- * pitch along the yaw at D_800B5206, a velocity from it and a start position
+ * pitch along the yaw at Player_heading, a velocity from it and a start position
  * from D_800B5578; otherwise sounds 0x135 and ends.
  */
 void func_800D8A88(u8 *shot) {
     u8 func_800D8D28();
     u8 func_800D8E8C();
     void Sound_call2();
-    void func_80031930();
+    void Pl_shot_free();
     s32 func_80039B80();
     void RotMatrixYXZ();
     void ScaleMatrix();
@@ -94,7 +94,7 @@ void func_800D8A88(u8 *shot) {
     void func_800D8D74();
     extern u8 D_800B55FC[];
     extern s16 D_800B570A[];
-    extern u16 D_800B5206;
+    extern u16 Player_heading;
     extern Short4_800D8A88 D_800B5578;
     extern s32 W_800D908C[];
     Short4_800D8A88 angle;
@@ -119,7 +119,7 @@ void func_800D8A88(u8 *shot) {
         }
     }
     Sound_call2(0x135, shot + 0x14);
-    func_80031930(shot);
+    Pl_shot_free(shot);
     return;
 running:
     if (timer != 0x7FFF) {
@@ -127,7 +127,7 @@ running:
     }
     matrix = shot + 0x8C;
     angle.x = func_80039B80();
-    angle.y = D_800B5206 & 0xFFF;
+    angle.y = Player_heading & 0xFFF;
     angle.z = 0;
     RotMatrixYXZ(&angle, matrix);
     vec.x = vec.y = vec.z = W_800D908C[*(s8 *)(shot + 0xF)];
@@ -167,7 +167,7 @@ s32 func_800D8D28(void) {
     return 1;
 }
 
-void func_800341BC();
+void Hit_sphere_add();
 
 /* Draws the shot twice a little ahead of its position, at a width taken from a table by the byte at 0xF, then clears the four words at 0xBC. */
 void func_800D8D74(u8 *shot)
@@ -178,8 +178,8 @@ void func_800D8D74(u8 *shot)
     point[0] = (*(s32 *)(shot + 0x1C) + (*(s16 *)(shot + 0x44) << 10)) >> 16;
     point[1] = (*(s32 *)(shot + 0x20) + (*(s16 *)(shot + 0x46) << 10)) >> 16;
     point[2] = (*(s32 *)(shot + 0x24) + (*(s16 *)(shot + 0x48) << 10)) >> 16;
-    func_800341BC(point, W_800D90AC[*(s8 *)(shot + 0xF)], 0, 0, shot[1], shot + 0xC4, 0x2000001, 0, 0x80);
-    func_800341BC(point, W_800D90AC[*(s8 *)(shot + 0xF)], 0, 0x4000, shot[1], shot + 0xBC, 0x28000001, 0, 0x80);
+    Hit_sphere_add(point, W_800D90AC[*(s8 *)(shot + 0xF)], 0, 0, shot[1], shot + 0xC4, 0x2000001, 0, 0x80);
+    Hit_sphere_add(point, W_800D90AC[*(s8 *)(shot + 0xF)], 0, 0x4000, shot[1], shot + 0xBC, 0x28000001, 0, 0x80);
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
     *(s32 *)(shot + 0xC4) = 0;

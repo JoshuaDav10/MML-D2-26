@@ -13,7 +13,7 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
     typedef struct { u16 x, y, z, pad; } Origin_80049470;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_80049470;
     extern s32 (*D_8008AA24[])();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_80048BEC();
     s32 func_80048CEC();
     s32 func_8004B1E0();
@@ -36,7 +36,7 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
     *(Pos_80049470 *)0x1F8000C0 = *(Pos_80049470 *)pos;
     i = func_8004B1E0(0x1F8000C0, 0);
     func_8004B3C0(offset);
-    flat = (func_8002FE74(kind) == 0) << 15;
+    flat = (Obj_class_from_id(kind) == 0) << 15;
     while (i-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
@@ -91,12 +91,12 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
 
 /* Picks which of four facing sprites to show from the camera angle relative to the actor. */
 void func_8004976C(void *arg) {
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     void func_800497CC();
     u8 *actor = arg;
     s32 offset;
 
-    offset = func_8002FE74(actor[1]);
+    offset = Obj_class_from_id(actor[1]);
     if (offset != 0) {
         offset = 0;
     } else {
@@ -118,7 +118,7 @@ s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_800497CC;
 #define PROBE_800497CC ((Pos_800497CC *)0x1F8000C0)
 #define MARGIN_800497CC ((Margin_800497CC *)0x1F800124)
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_80048CEC();
     void func_8004A060();
     s32 func_8004B1E0();
@@ -142,7 +142,7 @@ s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
     *PROBE_800497CC = *(Pos_800497CC *)pos;
     i = func_8004B1E0(0x1F8000C0, 0);
     func_8004B3C0(offset);
-    flat = (func_8002FE74(kind) == 0) << 15;
+    flat = (Obj_class_from_id(kind) == 0) << 15;
     while (i-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
@@ -243,7 +243,7 @@ s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
 #define PROBE_80049C54 ((Pos_80049C54 *)0x1F8000C0)
 #define BEFORE_80049C54 ((Pos_80049C54 *)0x1F8000C8)
     extern s32 (*D_8008AA24[])();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_80048BEC();
     s32 func_80048C60();
     s32 func_80048CEC();
@@ -283,7 +283,7 @@ s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
     }
     i = func_8004B1E0(0x1F8000C0, 1);
     func_8004B3C0(offset);
-    flat = (func_8002FE74(kind) == 0) << 15;
+    flat = (Obj_class_from_id(kind) == 0) << 15;
     while (i-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
@@ -849,14 +849,14 @@ s32 func_8004B414(void *arg) {
         s32 offset;
     } Actor_8004B414;
     void func_8004B3C0();
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     s32 func_8004B6AC();
     s32 flat;
     s32 hit;
 #define actor ((Actor_8004B414 *)arg)
 
     func_8004B3C0(actor->offset);
-    flat = (func_8002FE74(actor->kind) == 0) << 15;
+    flat = (Obj_class_from_id(actor->kind) == 0) << 15;
     hit = func_8004B6AC(&actor->pos, &actor->prev, actor->floor, flat);
     if (hit != 0) {
         if (hit > 0) {

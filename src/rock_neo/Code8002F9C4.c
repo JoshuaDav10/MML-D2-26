@@ -6,6 +6,6 @@ void func_8002FA38(s32, s32, s32);
    (from byte 1) and its kind (byte 2) in the model list at 0x8016C000, and sets the
    model pointer; actors also get their joint table and motion pointers. variant points at
    a variant byte the entry must also match (often object + 3), or 0 to take any. */
-void func_8002F9C4(s32 object, s32 variant) {
+void Obj_model_set(s32 object, s32 variant) {
     func_8002FA38(object, 0x8016C000, variant);
 }

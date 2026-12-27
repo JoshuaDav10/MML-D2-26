@@ -20,13 +20,13 @@ extern void (*D_80089F94[])();
 
 s32 func_8004324C(PL_WORK*);
 
-void func_800321C8(PL_WORK*, s32, s32, s32);
+void Pl_anim2_set(PL_WORK*, s32, s32, s32);
 
-void func_800323FC(PL_WORK*, s32);
+void Pl_anim2_step(PL_WORK*, s32);
 
-void func_800320B8(PL_WORK*, s32, s32);
+void Pl_anim_set(PL_WORK*, s32, s32);
 
-void func_8003234C(PL_WORK*);
+void Pl_anim_step(PL_WORK*);
 
 /* forward decl for the definition further down player.c (line ~723);
 
@@ -71,8 +71,8 @@ extern u8 D_80097D90[];
 void func_800425FC(PL_WORK*, s32);
 void func_800177CC(u8*, u8*);
 void func_800176DC(u8*, u8*, s32);
-void func_80037534(PL_WORK*);
-void func_80037594(void);
+void Weapon_slots_reset(PL_WORK*);
+void Weapon_ammo_refill(void);
 
 /* Initialises the player work, restoring saved values when continuing. */
 void func_8003BE6C(PL_WORK* pl, s32 restore) {
@@ -121,7 +121,7 @@ void func_8003BE6C(PL_WORK* pl, s32 restore) {
         *(s32*)((u8*)pl + 0x450) = 0;
         func_800177CC((u8*)pl + 0x454, (u8*)pl + 0x458);
         func_800177CC((u8*)pl + 0x474, (u8*)pl + 0x4B0);
-        func_80037534(pl);
+        Weapon_slots_reset(pl);
     } else {
         pl->life = *(u16*)((u8*)pl + 0xB0) = *(u16*)(save + 0x1CE);
         ((u8*)pl)[0x16A] = save[0x1D4];
@@ -138,7 +138,7 @@ void func_8003BE6C(PL_WORK* pl, s32 restore) {
         func_800176DC(save + 0x20C, (u8*)pl + 0x454, 1);
         func_800176DC(save + 0x1C80, (u8*)pl + 0x474, 4);
         func_800176DC(save + 0x22C, (u8*)pl + 0x4F4, 8);
-        func_80037594();
+        Weapon_ammo_refill();
     }
 }
 
@@ -201,7 +201,7 @@ void func_8003C07C(void) {
 }
 
 void func_8003C4EC(PL_WORK*);
-void func_800341BC(u8*, s32, s32, s32, s32, u8*, s32, s32, s32);
+void Hit_sphere_add(u8*, s32, s32, s32, s32, u8*, s32, s32, s32);
 
 /* Updates both players and submits their shadows. */
 void func_8003C2D8(void) {
@@ -211,7 +211,7 @@ void func_8003C2D8(void) {
     if ((s8)pl->x0[0] & Player_work.x0[6] & 1) {
         func_8003C4EC(pl);
         if ((s8)Player_work.x449 == 0 && Player_work.x110 == 0) {
-            func_800341BC((u8*)pl + 0x3E8, 0x20, 0, 0, Player_work.x0[1], (u8*)pl + 0x188,
+            Hit_sphere_add((u8*)pl + 0x3E8, 0x20, 0, 0, Player_work.x0[1], (u8*)pl + 0x188,
                           0x2000000, 0x800000, 0);
         }
     }
@@ -219,7 +219,7 @@ void func_8003C2D8(void) {
     if ((s8)pl->x0[0] & Player_work2.x0[6] & 1) {
         func_8003C4EC(pl);
         if ((s8)Player_work2.x449 == 0 && Player_work2.x110 == 0) {
-            func_800341BC((u8*)pl + 0x3E8, 0x20, 0, 0x2000, Player_work2.x0[1], (u8*)pl + 0x188,
+            Hit_sphere_add((u8*)pl + 0x3E8, 0x20, 0, 0x2000, Player_work2.x0[1], (u8*)pl + 0x188,
                           0x2000000, 0x800000, 0);
         }
     }
@@ -232,16 +232,16 @@ void func_8003C418(PL_WORK* pl) {
         ((u8*)pl)[0x100] = ((u8*)pl)[0xA4];
     }
     if (((u8*)pl)[0x104] != ((u8*)pl)[0x105]) {
-        func_800321C8(pl, ((u8*)pl)[0x174] & 3, ((u8*)pl)[0x104],
+        Pl_anim2_set(pl, ((u8*)pl)[0x174] & 3, ((u8*)pl)[0x104],
                       ((u8*)pl)[0x100]);
         ((u8*)pl)[0x105] = ((u8*)pl)[0x104];
     } else {
-        func_800323FC(pl, ((u8*)pl)[0x174] & 3);
+        Pl_anim2_step(pl, ((u8*)pl)[0x174] & 3);
     }
     if (((u8*)pl)[0xAC] != ((u8*)pl)[0xAD]) {
-        func_800320B8(pl, ((u8*)pl)[0xAC], ((u8*)pl)[0xA4]);
+        Pl_anim_set(pl, ((u8*)pl)[0xAC], ((u8*)pl)[0xA4]);
     } else {
-        func_8003234C(pl);
+        Pl_anim_step(pl);
     }
 }
 
@@ -309,7 +309,7 @@ void func_8003C4EC(PL_WORK* pl) {
     extern s32 func_80050C2C();
     extern s32 func_80048E6C();
     extern void func_80053158(), func_8005331C(), func_800394AC();
-    extern void func_8002D004(), func_800329D4(), func_800325D4();
+    extern void func_8002D004(), Pl_pose_unpack(), Pl_model_build();
     extern void Model_Shadow_Trans();
     s32 floor;
 
@@ -369,8 +369,8 @@ void func_8003C4EC(PL_WORK* pl) {
         }
     }
     func_8002D004(w, w->tiltX, w->tiltY);
-    func_800329D4(w);
-    func_800325D4(w);
+    Pl_pose_unpack(w);
+    Pl_model_build(w);
     if (w->flags & 2) {
         Model_Shadow_Trans(w, 0x32, 0x2AB, 0);
     }
@@ -412,7 +412,7 @@ void func_8003C7B0(PL_WORK* pl) {
     *(s32*)((u8*)pl + 0x184) = 0;
     *((u8*)pl + 0x6) |= 3;
     func_80041DDC(pl, 0, 0, 1);
-    func_800321C8(pl, 0, 5, 0);
+    Pl_anim2_set(pl, 0, 5, 0);
 }
 
 typedef struct { s16 x, y, z, pad; } PlayerShortVec_8003C88C;
@@ -801,7 +801,7 @@ void func_8003D124(PL_WORK *pl, s16 no) {
 #define mv ((PlayerMove *)pl)
 /* Player action: the dash, from its start through the run to the stop. */
 void func_8003D1E0(PL_WORK *pl) {
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern void func_80042528();
     u16 held = mv->held;
     u16 pressed = mv->pressed;
@@ -818,7 +818,7 @@ void func_8003D1E0(PL_WORK *pl) {
         break;
     case 1:
         if (mv->keyTurnA & held) {
-            effect = func_80031618();
+            effect = Effect_alloc();
             if (effect != 0) {
                 effect[0] = 1;
                 effect[2] = 0x89;
@@ -826,7 +826,7 @@ void func_8003D1E0(PL_WORK *pl) {
             }
         }
         if (mv->keyTurnB & held) {
-            effect = func_80031618();
+            effect = Effect_alloc();
             if (effect != 0) {
                 effect[0] = 1;
                 effect[2] = 0x89;
@@ -858,11 +858,11 @@ void func_8003D1E0(PL_WORK *pl) {
                 turned = ((s32 (*)(PL_WORK *, s32, s32))func_80042044)(pl, 0x20, 0x20);
                 mv->speedX = 0x280;
                 mv->speedZ = 0x140;
-                effect = func_80031618();
+                effect = Effect_alloc();
                 if (effect != 0) {
                     func_80042528(pl, effect, 1);
                 }
-                effect = func_80031618();
+                effect = Effect_alloc();
                 if (effect != 0) {
                     func_80042528(pl, effect, 2);
                 }
@@ -934,7 +934,7 @@ void func_8003D1E0(PL_WORK *pl) {
     }
     if (mv->step == 3 || mv->step == 4) {
         if (mv->keyTurnB & pressed) {
-            effect = func_80031618();
+            effect = Effect_alloc();
             if (effect != 0) {
                 effect[0] = 1;
                 effect[2] = 0x89;
@@ -942,7 +942,7 @@ void func_8003D1E0(PL_WORK *pl) {
             }
         }
         if (mv->keyTurnA & pressed) {
-            effect = func_80031618();
+            effect = Effect_alloc();
             if (effect != 0) {
                 effect[0] = 1;
                 effect[2] = 0x89;
@@ -1432,9 +1432,9 @@ void func_8003E224(PL_WORK *pl) {
 #define mv ((PlayerMove *)pl)
 /* Player action: steps off a ledge or ladder in one of eight directions. */
 void func_8003E4A8(PL_WORK *pl) {
-    extern u8 *func_80031618();
+    extern u8 *Effect_alloc();
     extern void func_80042528();
-    extern void func_80030150();
+    extern void Vec_fixed_to_short();
     u8 *effect;
 
     switch (mv->step) {
@@ -1477,11 +1477,11 @@ void func_8003E4A8(PL_WORK *pl) {
             mv->fixedY += 0x200000;
             break;
         }
-        effect = func_80031618();
+        effect = Effect_alloc();
         if (effect != 0) {
             func_80042528(pl, effect, 0);
         }
-        func_80030150(&mv->fixedX, &mv->pos);
+        Vec_fixed_to_short(&mv->fixedX, &mv->pos);
         func_80041DDC(pl, 0x12, 0, 0);
         mv->speedX = mv->speedY = mv->speedZ = 0;
         break;
@@ -1806,8 +1806,8 @@ typedef struct {
 void func_8003EEC0(PL_WORK* pl) {
     extern u8* D_80097D08[];
     extern s32 D_80098B18[];
-    extern s32 func_80031268();
-    extern s32 func_8003129C();
+    extern s32 Vec_heading_ratan();
+    extern s32 Vec_pitch();
     extern void func_80039630();
     void func_8003F188(PL_WORK*, s32, s32);
     s32 func_8003F224(PL_WORK*);
@@ -1840,7 +1840,7 @@ void func_8003EEC0(PL_WORK* pl) {
             w->turnRate = 0;
         }
     } else {
-        w->wantedYaw = func_80031268(w->pos, target + 0x14) & 0xFFF;
+        w->wantedYaw = Vec_heading_ratan(w->pos, target + 0x14) & 0xFFF;
         diff = w->yaw - w->wantedYaw;
         if (diff > 0x800) {
             diff -= 0x1000;
@@ -1853,7 +1853,7 @@ void func_8003EEC0(PL_WORK* pl) {
         } else if (func_80041044(pl) == 0) {
             func_8003F188(pl, diff, 0);
         }
-        diff = func_8003129C(w->pos, target + 0x14) - 0xC00;
+        diff = Vec_pitch(w->pos, target + 0x14) - 0xC00;
         if (diff == w->pitch) {
             w->pitchSpeed = 0;
         } else if (diff - w->pitch > 0) {
@@ -1925,7 +1925,7 @@ s32 func_8003F224(PL_WORK *pl) {
 
     if (Game_work.x54[2] != 0) goto one;
     /* the shared return-1 label keeps the tail a branch (separate returns
-       collapse to a setcc/sltiu) — same trick as scene func_8001DE84 */
+       collapse to a setcc/sltiu) — same trick as scene Sce_skip_check */
     g = ((u8 *)&Game_work)[0x83];
     if (g == 0) {
         if (pl->x13E & k) {
@@ -2776,7 +2776,7 @@ s32 func_80040B68(PL_WORK* pl, s32 arg1) {
     } WeaponStat_80040B68;
     extern WeaponStat_80040B68 D_80089A88[];
     s32 func_80040E00(PL_WORK*, s16, s16, s16);
-    s32 func_80037440();
+    s32 Shot_weapon_ready();
     u16 pad = pl->x11C;
     s16 mode = arg1;
     s32 right = D_80089A88[pl->weapon_right_no].kind;
@@ -2790,7 +2790,7 @@ s32 func_80040B68(PL_WORK* pl, s32 arg1) {
             || (*(s8*)((u8*)pl + 0x177) == 2
                 && ((pad & pl->x13C) || (((u8*)pl)[0x176] & 3) == 1)
                 && (((u8*)pl)[0x175] & 3) == 3
-                && func_80037440()
+                && Shot_weapon_ready()
                 && func_80040E00(pl, 2, mode, right))) {
             *(s16*)((u8*)pl + 0x178) = 1;
             ((u8*)pl)[0x177] = 0;
@@ -2806,7 +2806,7 @@ s32 func_80040B68(PL_WORK* pl, s32 arg1) {
         if (((pad & pl->x13C) || (((u8*)pl)[0x176] & 3) == 1)
             && ((Arms_80040B68*)pl)->weapons[pl->weapon_right_no].shots > 0
             && (((u8*)pl)[0x175] & 3) == 3
-            && func_80037440()) {
+            && Shot_weapon_ready()) {
             ((u8*)pl)[0x176] = 0;
             return func_80040E00(pl, 6, mode, right);
         }
@@ -3006,7 +3006,7 @@ s32 func_800411DC(PL_WORK* pl) {
     extern Actor10C_800411DC D_8009CF88[];
     extern Part_800411DC D_800BF118[];
     s32 func_800414F0(PL_WORK*, s16*, HitShortVec*, s16*);
-    s32 func_8003A13C(void);
+    s32 Camera_in_move(void);
     s32 rsin();
     s32 rcos();
     s16 pos[4];
@@ -3021,7 +3021,7 @@ s32 func_800411DC(PL_WORK* pl) {
 
 #define RUNNER ((Runner_800411DC*)pl)
 #define SOLID ((Solid_800411DC*)object)
-    if (func_8003A13C()) {
+    if (Camera_in_move()) {
         return 0;
     }
     if (pl->x174 & 0xC0) {
@@ -3098,8 +3098,8 @@ s32 func_800411DC(PL_WORK* pl) {
 #include "stage_hit_vec.h"
 
 void RotMatrixYXZ(HitShortVec*, HitMatrix*);
-void func_800301A8(HitMatrix*, HitLongVec*, HitLongVec*);
-s32 func_80030374(u8*, HitShortVec*);
+void Vec_rotate_about(HitMatrix*, HitLongVec*, HitLongVec*);
+s32 Vec_distance_xz(u8*, HitShortVec*);
 
 /* Pushes the player out of a rotated box, testing three probe radii. */
 s32 func_800414F0(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
@@ -3125,7 +3125,7 @@ s32 func_800414F0(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
     z0 = box[2] - mid;
     z1 = box[3] - mid;
     RotMatrixYXZ(rot, &m);
-    func_800301A8(&m, &a, &b);
+    Vec_rotate_about(&m, &a, &b);
     for (i = 0, r = 12, d = 0x50; i < 3; r += 12, i++, d += 0x30) {
 
         v.vx = *(u16*)((u8*)pl + 0x14) - (*(s16*)0x1F800100 * d) / 4096;
@@ -3137,7 +3137,7 @@ s32 func_800414F0(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
         if (u.vx >= v.vx - r - x1 && v.vx + r - x0 >= u.vx
             && u.vz >= v.vz - r - z1 && v.vz + r - z0 >= u.vz
             && u.vy >= v.vy - box[5] && v.vy - box[4] >= u.vy) {
-            return func_80030374((u8*)pl + 0x14, &u);
+            return Vec_distance_xz((u8*)pl + 0x14, &u);
         }
     }
     return 0;
@@ -3145,7 +3145,7 @@ s32 func_800414F0(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
 
 /* Applies the hit the player took this frame: life, stagger, facing and the knock-down action. */
 void func_8004174C(PL_WORK* pl) {
-    s32 func_80031198(s16*, s16*);
+    s32 Vec_heading(s16*, s16*);
     s32 ratan2();
     s32 func_8005D8C4(s32);
     s32 func_8005D938(void);
@@ -3178,7 +3178,7 @@ void func_8004174C(PL_WORK* pl) {
         if (*(s8*)((u8*)pl + 0x71) <= 0) {
             if (*(s8*)((u8*)pl + 0x71) == 0) {
                 if (from[3] != 0) {
-                    angle = func_80031198(from, (s16*)((u8*)pl + 0x14));
+                    angle = Vec_heading(from, (s16*)((u8*)pl + 0x14));
                 } else {
                     angle = ratan2(from[0], from[2]) + 0x800;
                 }
@@ -3378,11 +3378,11 @@ u8 a3;
     *(u8 *)((u8 *)pl + 0xA4) = a2;
 }
 
-void func_8002FEA4(PL_WORK *, s16, s16, s16);
+void Obj_move_by_heading(PL_WORK *, s16, s16, s16);
 
 void func_80041E90(PL_WORK *pl, s16 x, s16 y, s16 z) {
     pl->x56 -= pl->x116;
-    func_8002FEA4(pl, x, y, z);
+    Obj_move_by_heading(pl, x, y, z);
     pl->x56 += pl->x116;
 }
 

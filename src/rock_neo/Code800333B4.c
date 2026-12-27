@@ -2,30 +2,30 @@
 
 /* Keep these routines in link order. */
 /* Push a matrix onto the matrix stack. */
-void func_800333B4(void *mtx) {
+void Mtx_stack_push(void *mtx) {
     typedef struct { s32 w[8]; } Matrix_800333B4;
-    extern Matrix_800333B4 *D_80098A80;
+    extern Matrix_800333B4 *Mtx_stack_ptr;
 
-    D_80098A80--;
-    *D_80098A80 = *(Matrix_800333B4 *)mtx;
+    Mtx_stack_ptr--;
+    *Mtx_stack_ptr = *(Matrix_800333B4 *)mtx;
 }
 
 /* Pop the top of the matrix stack into a matrix. */
-void func_8003340C(void *mtx) {
+void Mtx_stack_pop(void *mtx) {
     typedef struct { s32 w[8]; } Matrix_8003340C;
-    extern Matrix_8003340C *D_80098A80;
+    extern Matrix_8003340C *Mtx_stack_ptr;
 
-    *(Matrix_8003340C *)mtx = *D_80098A80;
-    D_80098A80++;
+    *(Matrix_8003340C *)mtx = *Mtx_stack_ptr;
+    Mtx_stack_ptr++;
 }
 
 /* Builds an object's joint matrices and positions with a root turned only about the
  * vertical axis, by its heading (+0x56). */
-void func_8003346C(u8 *obj) {
+void Obj_model_build_yaw(u8 *obj) {
     typedef struct { s16 vx, vy, vz, pad; } Rot_8003346C;
     typedef struct { s32 w[8]; } Matrix_8003346C;
     void RotMatrix();
-    void func_80033598();
+    void Obj_model_build();
     Rot_8003346C rot;
     Matrix_8003346C mtx;
 
@@ -33,25 +33,25 @@ void func_8003346C(u8 *obj) {
     rot.vy = *(u16 *)(obj + 0x56);
     rot.vz = 0;
     RotMatrix(&rot, &mtx);
-    func_80033598(obj, &mtx);
+    Obj_model_build(obj, &mtx);
 }
 
-/* The same as func_8003346C, with the root turned by all three angles at +0x54 (Y, X, Z
+/* The same as Obj_model_build_yaw, with the root turned by all three angles at +0x54 (Y, X, Z
  * order). */
-void func_800334C4(u8 *obj) {
+void Obj_model_build_rot(u8 *obj) {
     typedef struct { s32 w[8]; } Matrix_800334C4;
     void RotMatrixYXZ();
-    void func_80033598();
+    void Obj_model_build();
     Matrix_800334C4 mtx;
 
     RotMatrixYXZ(obj + 0x54, &mtx);
-    func_80033598(obj, &mtx);
+    Obj_model_build(obj, &mtx);
 }
 
 /* Switches per-part scaling on for a large (24-part) object: sets flag 0x40, which makes
- * func_80033598 apply these scales, and sets the whole-object scale and each part's scale
+ * Obj_model_build apply these scales, and sets the whole-object scale and each part's scale
  * to 1.0 (0x20). */
-void func_80033500(u8 *obj) {
+void Obj_part_scale_init_big(u8 *obj) {
     s32 i;
 
     obj[0x540] = obj[0x541] = obj[0x542] = 0x20;
@@ -61,9 +61,9 @@ void func_80033500(u8 *obj) {
     obj[6] |= 0x40;
 }
 
-/* func_80033500 for a 13-part object: switches per-part scaling on (flag 0x40) and sets the
+/* Obj_part_scale_init_big for a 13-part object: switches per-part scaling on (flag 0x40) and sets the
  * whole-object and per-part scales to 1.0 (0x20). */
-void func_8003354C(u8 *obj) {
+void Obj_part_scale_init(u8 *obj) {
     s32 i;
 
     obj[0x388] = obj[0x389] = obj[0x38a] = 0x20;
@@ -76,7 +76,7 @@ void func_8003354C(u8 *obj) {
 /* Works out the matrix and position of every joint of an object from its rotation
    matrix, the unpacked pose in the scratchpad and the joint table, with the
    object's scale and, when flag 0x40 is set, a scale for each joint. */
-void func_80033598(u8 *arg, void *base) {
+void Obj_model_build(u8 *arg, void *base) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80033598;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80033598;
     typedef struct { s32 w[5]; } Turn_80033598;
@@ -98,7 +98,7 @@ void func_80033598(u8 *arg, void *base) {
         SVec_80033598 places[1];
     } Object_80033598;
 #define obj ((Object_80033598 *)arg)
-    s32 func_8002FE74();
+    s32 Obj_class_from_id();
     void RotMatrix();
     void MulMatrix0();
     void ScaleMatrix();
@@ -116,7 +116,7 @@ void func_80033598(u8 *arg, void *base) {
     s32 parent;
     s32 id;
 
-    if (func_8002FE74(obj->kind) == 0x40) {
+    if (Obj_class_from_id(obj->kind) == 0x40) {
         matrices = (Matrix_80033598 *)(arg + 0x240);
     } else {
         matrices = (Matrix_80033598 *)(arg + 0x1E8);
@@ -144,7 +144,7 @@ void func_80033598(u8 *arg, void *base) {
         }
     }
     if (obj->flags & 0x40) {
-        if (func_8002FE74(obj->kind) == 0x40) {
+        if (Obj_class_from_id(obj->kind) == 0x40) {
             scales = (Scale_80033598 *)(arg + 0x540);
         } else {
             scales = (Scale_80033598 *)(arg + 0x388);
@@ -197,7 +197,7 @@ void func_80033598(u8 *arg, void *base) {
 
 /* Unpacks the current frame of an object's animation from 12-bit packed triples into the
  * pose at 0x1F800120. The first triple is the root's offset and is sign-extended. */
-void func_80033A28(u8 *obj) {
+void Obj_pose_unpack(u8 *obj) {
     typedef struct { u16 vx, vy, vz, pad; } SV_80033A28;
     void func_80017684();
     s16 *out;
@@ -260,7 +260,7 @@ void func_80033A28(u8 *obj) {
 
 /* Writes to `out` the parent matrix moved by `offset` and then turned by `rot`.
  * No caller has been found in the C. */
-void func_80033D80(void *parent, void *out, void *rot, void *offset) {
+void Mtx_child_build(void *parent, void *out, void *rot, void *offset) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_80033D80;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_80033D80;
     void ApplyMatrix();

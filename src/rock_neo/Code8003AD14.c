@@ -13,7 +13,7 @@ void func_8003AD14(void) {
     extern Entry_8003AD14 D_8015C008[];
     extern s16 D_8015D554, D_8015D556, D_8015D558;
     extern s16 D_8015D7A0, D_8015D7A2, D_8015D7A4;
-    u32 func_8003AC24();
+    u32 Model_find();
     s32 func_8003B2D4();
     void func_8003B5B4();
     u32 *models[2][2][4];
@@ -35,7 +35,7 @@ void func_8003AD14(void) {
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 for (k = 0; k < 4; k++) {
-                    models[i][j][k] = (u32 *)func_8003AC24(D_80089F24[i][j][k]);
+                    models[i][j][k] = (u32 *)Model_find(D_80089F24[i][j][k]);
                 }
             }
         }

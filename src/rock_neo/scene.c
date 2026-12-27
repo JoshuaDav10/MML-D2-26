@@ -7,19 +7,19 @@ void Sce_flag_on(s32 flagno);
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
 extern s8 D_800C356C;
 
-extern void (*D_80088FA8[])(void);
+extern void (*Sce_event_check_tbl[])(void);
 
-extern void (*D_80089024[])(SCENE_WORK *);
+extern void (*Sce_event_tbl[])(SCENE_WORK *);
 
-extern u8 *D_800ACD40[];
+extern u8 *Sce_actor_tbl[];
 
-u8 *func_8001EAE8(); /* unprototyped: func_8001EB98 must call it with no arg setup */
+u8 *Sce_actor_spawn(); /* unprototyped: Sce_actor_spawn_unslotted must call it with no arg setup */
 
-/* func_8001DF10's argument: {count, base} of the same 0x14-stride entry table
+/* Sce_actor_spawn_table's argument: {count, base} of the same 0x14-stride entry table
    that func_8001DFEC indexes one element of.  It MUST be a struct pointer, not
    the `u8 **st` view func_8001DFEC uses: GCC 2.7.2 true_dependence() only lets
    the loop-bound reload (`lw $v0,0($s2)`) hop above the plain-scalar store to
-   D_800988E8 when the reload is MEM_IN_STRUCT_P with a varying address, i.e. a
+   Sce_actor_live_bits when the reload is MEM_IN_STRUCT_P with a varying address, i.e. a
    COMPONENT_REF.  With `st[0]` it is an INDIRECT_REF on a scalar and the two
    stay ordered (+2 mismatches at the loop tail). */
 typedef struct {
@@ -34,7 +34,7 @@ extern s16 D_80089204[];
 extern s16 D_80089208[];
 
 /* --- decls: parallel grind wave 1, 2026-07-26 --- */
-/* func_8001F158 */
+/* Sce_cue_next */
 extern u8 Scene_work_b __asm__("Scene_work");
 #define SW(off, type) (*(type *)((u8 *)&Scene_work_b + (off)))
 /* 0x80089248: per stage, {count, default file list, live file list}. It MUST be
@@ -45,12 +45,12 @@ typedef struct {
     u16 *dst;
 } SCE_COPY;
 
-extern SCE_COPY D_80089248[];
-/* func_8001FA94 */
+extern SCE_COPY Sce_file_copy_tbl[];
+/* Sce_file_list_st06 */
 extern s16 D_800981EE; // sdata ($gp)
 extern s16 D_800981F2;
-/* func_8001EAE8 */
-u8 *func_8001E968(s32, s32, s32, u8 *);
+/* Sce_actor_spawn */
+u8 *Sce_actor_alloc(s32, s32, s32, u8 *);
 /* Sce_flag_off */
 /* 0x800B51B0; +0x450 rb_parts_equip_data[4], +0x454 rb_parts_sort_data[0x20]
    (names from include/rock_neo/player.h).  Declared flat here on purpose:
@@ -62,14 +62,14 @@ extern u8 Player_work[];
 extern u8 D_80098198;
 extern u8 D_80098199;
 extern u8 D_800C356E[];
-extern s16 *D_800893BC[];
+extern s16 *Sce_file_list_tbl[];
 
-extern u8 D_80098AB8[];
+extern u8 Cd_status[];
 extern s32 D_800BE438[];
 extern s32 D_800989F8; // lui-accessed (not sdata)
 extern s32 D_800989FC; // lui-accessed (not sdata)
 extern s32 D_80098A00; // lui-accessed (not sdata)
-extern s32 D_800988E8;    // lui-accessed (not sdata)
+extern s32 Sce_actor_live_bits;    // lui-accessed (not sdata)
 extern s32 D_800ACDBC[];
 extern s32 D_800BC740;
 extern s32 D_800BC744;
@@ -98,9 +98,9 @@ extern s16 D_800981E2;
 
 /* Asks the sound driver for fades: two bits each for master, effects, music and
  * CD (read by func_8001AEF0). Ignored while an earlier request is pending. */
-void func_8001D854(u8 fades) {
-    if (D_80098788 == 0) {
-        D_80098788 = fades;
+void Sound_fade_request(u8 fades) {
+    if (Sound_fade_bits == 0) {
+        Sound_fade_bits = fades;
     }
 }
 
@@ -108,8 +108,8 @@ void func_8001D854(u8 fades) {
  * Scenes wait on this after starting a voice or movie track. The status byte is
  * refreshed only while such a track is streaming, so this is no test for an
  * ordinary file load. */
-s32 func_8001D878(void) {
-    return D_80098AB8[0] & 0x20;
+s32 Cd_reading_check(void) {
+    return Cd_status[0] & 0x20;
 }
 
 s32 Cd_read_sync2();
@@ -117,7 +117,7 @@ s32 func_80012E98(s32);
 
 /* Waits, a frame at a time, until the disc queue is empty.
  * Callers pass either 0 or 1. This version ignores the flag. */
-void func_8001D888(s32 unused) {
+void Cd_read_wait(s32 unused) {
     while (Cd_read_sync2()) {
         func_80012E98(1);
     }
@@ -131,7 +131,7 @@ void func_800176DC(u8 *, u8 *, s32);
 
 /* Sets up the story flags when a game begins: a new game clears all 0x100 bytes
  * (and calls two further resets), a loaded game copies them from the save. */
-void func_8001D8C0(s32 loaded) {
+void Sce_flag_init(s32 loaded) {
     s32 *word;
     s32 i;
 
@@ -151,7 +151,7 @@ void func_8001D8C0(s32 loaded) {
  * scene number among them) and the three words at D_800989F8, the first of which
  * stages hand to their area routines. Unless this is a loaded game, also clears
  * the 16 words at D_800BE438 (meaning unknown). */
-void func_8001D928(s32 loaded) {
+void Sce_work_reset(s32 loaded) {
     s32 *word;
     s32 i;
 
@@ -169,14 +169,14 @@ void func_8001D928(s32 loaded) {
 
 /* Moves the story on one phase. Game_work.x53 is the pending phase; it is copied
  * into x52 (which picks stage files) when the game changes area. */
-void func_8001D974(void) {
+void Sce_phase_advance(void) {
     Game_work.x53++;
 }
 
 /* Once a frame: with no scene running, lets the stage decide whether to start
  * one; runs the running scene's routine, and when it ends sets its "seen" flag
  * (0x380 + scene number). */
-void func_8001D990(void) {
+void Sce_event_update(void) {
     /* the local base pointer is load-bearing: with bare `Scene_work.xN` refs
        cc1 re-materialises the base as &Scene_work+1 after the first call,
        costing a second lui/addiu pair and an `addiu $a0,$s0,-1` (+3 insns). */
@@ -184,14 +184,14 @@ void func_8001D990(void) {
 
     if (sw->x0 == 0) {
         if (D_800C356C == 0) {
-            D_80088FA8[Game_work.stage_no]();
+            Sce_event_check_tbl[Game_work.stage_no]();
         }
         if (sw->x0 == 0) {
             return;
         }
     }
     if (sw->x1 != 0xFF) {
-        D_80089024[sw->x1](sw);
+        Sce_event_tbl[sw->x1](sw);
     }
     if (sw->x0 == 0) {
         Sce_flag_on(sw->x1 + 0x380);
@@ -341,7 +341,7 @@ s32 func_8001DDC0(u8 *bytes) {
 /* Starts scene number `scene`: marks a scene as running and clears its clocks,
  * cues and the 16 actor slots of Scene_work. Does nothing when the player's life
  * is negative. */
-void func_8001DDE4(u8 scene) {
+void Sce_event_start(u8 scene) {
     s32 i;
 
     if (*(s16 *)(Player_work + 0x6E) >= 0) {
@@ -369,7 +369,7 @@ extern u16 D_800C0C2A; // Joy1.trg, lui-accessed
 /* True when the player asks to skip the running scene: skipping is allowed
  * (Game_work.x5A, or the scene's "seen" flag 0x380 + number) and the skip
  * button (bit 3 of the pad's new presses) is down. */
-s32 func_8001DE84(void) {
+s32 Sce_skip_check(void) {
     if (Game_work.x5A == 0) {
         if (Sce_flag_test(Scene_work.x1 + 0x380) == 0) goto zero;
     }
@@ -385,14 +385,14 @@ zero:
 /* Does nothing. No caller found in the C source. */
 void func_8001DEDC(void) {}
 
-/* Empties the 32 scene actor slots (D_800ACD40, cleared from the last one down)
- * and the mask of slots whose actor can still be removed (D_800988E8). It only
+/* Empties the 32 scene actor slots (Sce_actor_tbl, cleared from the last one down)
+ * and the mask of slots whose actor can still be removed (Sce_actor_live_bits). It only
  * forgets the actors, it does not release them. Stages call it as they set up. */
-void func_8001DEE4(void) {
+void Sce_actor_tbl_clear(void) {
     s32 *slot;
     s32 i;
 
-    D_800988E8 = 0;
+    Sce_actor_live_bits = 0;
     i = 0x1F;
     slot = &D_800ACDBC[0];
     for (; i >= 0; i--) {
@@ -401,10 +401,10 @@ void func_8001DEE4(void) {
 }
 
 /* Spawns every actor in a table of scene entries, records each in the actor
- * table (D_800ACD40), clears the bit 0x20 of actor[6] that spawning set, and
- * marks its slot in D_800988E8, so that func_8001E20C or func_8001E068 can remove
+ * table (Sce_actor_tbl), clears the bit 0x20 of actor[6] that spawning set, and
+ * marks its slot in Sce_actor_live_bits, so that Sce_actor_remove or Sce_actor_remove_all can remove
  * the actor later. */
-void func_8001DF10(SCE_TBL *table) {
+void Sce_actor_spawn_table(SCE_TBL *table) {
     s16 i;
     u8 *entry;
     s32 slot;
@@ -412,46 +412,46 @@ void func_8001DF10(SCE_TBL *table) {
     for (i = 0; (u32)i < table->num; i++) {
         entry = (u8 *)(i * 0x14 + (s32)table->list); /* integer add keeps the scaled index in $rs */
         slot = entry[0];
-        func_8001EAE8(entry);
-        /* D_800ACD40 must be NAMED TWICE: that is what makes loop-invariant
+        Sce_actor_spawn(entry);
+        /* Sce_actor_tbl must be NAMED TWICE: that is what makes loop-invariant
            motion park its address in $s3 (lui+addiu in the preheader).  With a
            single use cc1 hoists the OTHER symbol (Scene_work+0x24) instead and
            folds this one into the store -- the mirror image of the target. */
-        D_800ACD40[slot] = Scene_work.x24[slot];
-        D_800ACD40[slot][6] &= 0xDF;
-        D_800988E8 |= 0x80000000 >> slot;
+        Sce_actor_tbl[slot] = Scene_work.x24[slot];
+        Sce_actor_tbl[slot][6] &= 0xDF;
+        Sce_actor_live_bits |= 0x80000000 >> slot;
     }
 }
 
-u8 *func_8001EAE8(); /* unprototyped: func_8001EB98 must call it with no arg setup */
+u8 *Sce_actor_spawn(); /* unprototyped: Sce_actor_spawn_unslotted must call it with no arg setup */
 
-/* Like func_8001DF10 for entry n alone, except that actor[6] is left as it is.
+/* Like Sce_actor_spawn_table for entry n alone, except that actor[6] is left as it is.
  * No caller found in the C source. */
 void func_8001DFEC(u8 **table, s32 n) {
     u8 *entry = (u8 *)(n * 0x14 + (s32)table[1]); /* integer add keeps the scaled index in $rs */
     s32 slot = entry[0];
 
-    func_8001EAE8(entry);
-    D_800ACD40[slot] = Scene_work.x24[slot];
-    D_800988E8 |= 0x80000000 >> slot;
+    Sce_actor_spawn(entry);
+    Sce_actor_tbl[slot] = Scene_work.x24[slot];
+    Sce_actor_live_bits |= 0x80000000 >> slot;
 }
 
-/* Removes every actor still marked in D_800988E8 (those spawned from a table): sets
+/* Removes every actor still marked in Sce_actor_live_bits (those spawned from a table): sets
  * its state (actor[8]) to 2, calls its own routine from the stage's tables once,
  * and unmarks the slot. In the four class 0x20 actors checked (ST08, ST12, ST19)
- * state 2 only releases the slot (func_80031824); the other classes were not
+ * state 2 only releases the slot (Actor_free); the other classes were not
  * checked. Class 0x20 kind 0x10 is released directly. */
-void func_8001E068(void) {
+void Sce_actor_remove_all(void) {
     typedef void (*Handler_8001E068)(u8 *);
-    s32 func_8002FE74(u32);
-    void func_80031824(u8 *);
+    s32 Obj_class_from_id(u32);
+    void Actor_free(u8 *);
     s32 slot;
     u8 *actor;
 
-    for (slot = 0; D_800988E8 != 0; slot++) {
-        if (D_800988E8 & (0x80000000U >> slot)) {
-            actor = D_800ACD40[slot];
-            switch (func_8002FE74(actor[1])) {
+    for (slot = 0; Sce_actor_live_bits != 0; slot++) {
+        if (Sce_actor_live_bits & (0x80000000U >> slot)) {
+            actor = Sce_actor_tbl[slot];
+            switch (Obj_class_from_id(actor[1])) {
             case 0x40:
                 actor[8] = 2;
                 (*(Handler_8001E068 ***)0x1F80005C)[actor[2]][actor[4]](actor);
@@ -461,7 +461,7 @@ void func_8001E068(void) {
                     actor[8] = 2;
                     (*(Handler_8001E068 ***)0x1F800058)[actor[2]][actor[4]](actor);
                 } else {
-                    func_80031824(actor);
+                    Actor_free(actor);
                 }
                 break;
             case 0x60:
@@ -473,26 +473,26 @@ void func_8001E068(void) {
                 (*(Handler_8001E068 **)0x1F80006C)[actor[2]](actor);
                 break;
             }
-            D_800988E8 &= ~(0x80000000U >> slot);
+            Sce_actor_live_bits &= ~(0x80000000U >> slot);
         }
     }
 }
 
-s32 func_8002FE74(u32);
-void func_80031824(u8 *);
+s32 Obj_class_from_id(u32);
+void Actor_free(u8 *);
 
 /* Scratchpad holds handler tables. Types 0x40 and 0x20 use a second index. */
 typedef void (*SceneHandler)(u8 *);
 
-/* Removes the table-spawned actor of one slot, as func_8001E068 does for all;
+/* Removes the table-spawned actor of one slot, as Sce_actor_remove_all does for all;
  * nothing happens if the slot is not marked. Stages use it to drop actors that the
  * story no longer needs. Scratchpad 0x1F800058-6C holds the stage's routine tables. */
-void func_8001E20C(s8 slot) {
+void Sce_actor_remove(s8 slot) {
     u8 *actor;
 
-    if (D_800988E8 & (0x80000000U >> slot)) {
-        actor = D_800ACD40[slot];
-        switch (func_8002FE74(actor[1])) {
+    if (Sce_actor_live_bits & (0x80000000U >> slot)) {
+        actor = Sce_actor_tbl[slot];
+        switch (Obj_class_from_id(actor[1])) {
         case 0x40:
             actor[8] = 2;
             (*(SceneHandler ***)0x1F80005C)[actor[2]][actor[4]](actor);
@@ -502,7 +502,7 @@ void func_8001E20C(s8 slot) {
                 actor[8] = 2;
                 (*(SceneHandler ***)0x1F800058)[actor[2]][actor[4]](actor);
             } else {
-                func_80031824(actor);
+                Actor_free(actor);
             }
             break;
         case 0x60:
@@ -514,13 +514,13 @@ void func_8001E20C(s8 slot) {
             (*(SceneHandler **)0x1F80006C)[actor[2]](actor);
             break;
         }
-        D_800988E8 &= ~(0x80000000U >> slot);
+        Sce_actor_live_bits &= ~(0x80000000U >> slot);
     }
 }
 
 /* Turns flag n on and every other flag of the group 0x2E0-0x2EB off, so at most
  * one is set. What the group records is unknown. */
-void func_8001E390(s32 flagno) {
+void Sce_flag_pick_2E0(s32 flagno) {
     u32 flag;
 
     for (flag = 0x2E0; flag < 0x2EC; flag++) {
@@ -532,15 +532,15 @@ void func_8001E390(s32 flagno) {
     }
 }
 
-extern u16 D_800891B4[];
+extern u16 Sce_karma_tbl[];
 void func_800179FC();
 
-/* Adds entry n of D_800891B4 to the meter at Game_work.x60 (kept in 0..0xFF) and
+/* Adds entry n of Sce_karma_tbl to the meter at Game_work.x60 (kept in 0..0xFF) and
  * redraws two palette rows, darker when it is low: it looks like the hidden
  * good/bad deeds meter. */
-void func_8001E3F0(s16 deed) {
+void Sce_karma_add(s16 deed) {
     u16 *meter = &Game_work.x60;
-    s16 value = *meter + D_800891B4[deed];
+    s16 value = *meter + Sce_karma_tbl[deed];
     *meter = value;
     if (value < 0) {
         *meter = 0;
@@ -553,7 +553,7 @@ void func_8001E3F0(s16 deed) {
 /* Sets the lock flags of exit n of a stage: 0x7E0+n locked, and 0x7C0+n locked
  * with no message. Unlocking clears both. func_800519E4 tests them when the player
  * tries an exit, and also tests number 0, so `object` 0 locks every exit. */
-void func_8001E460(s32 object, s32 locked, s32 silent) {
+void Sce_exit_lock_set(s32 object, s32 locked, s32 silent) {
     if (locked != 0) {
         Sce_flag_on(object + 0x7E0);
         if (silent != 0) {
@@ -569,7 +569,7 @@ void func_8001E460(s32 object, s32 locked, s32 silent) {
 /* Applies a list of up to 8 exit lock states: exit numbers (0 ends the list) and,
  * for each, bit 0 locked, bit 1 silent, or 0xFF to leave it alone.
  * The two-armed `if (i)` is there for the match. */
-void func_8001E4C4(u8 *objects, u8 *states) {
+void Sce_exit_lock_set_list(u8 *objects, u8 *states) {
     s32 i;
     long object;
     for (i = 0; i < 8; i++, states++, objects++) {
@@ -582,7 +582,7 @@ void func_8001E4C4(u8 *objects, u8 *states) {
             break;
         }
         if (*states != 0xFF) {
-            func_8001E460(object, *states & 1, (*states >> 1) & 1);
+            Sce_exit_lock_set(object, *states & 1, (*states >> 1) & 1);
         }
     }
 }
@@ -604,7 +604,7 @@ void func_800384A4(StageVec4 *, StageVec4 *);
 /* Places the view for the scripted camera: the eye is either its own position
  * plus the origin, or an actor's position plus an offset; it then looks along
  * its angles, or at the target when the look-at byte is set. */
-void func_8001E550(void) {
+void Sce_camera_apply(void) {
     u8 *camera = &D_800BC730;
     StageVec4 eye;
     StageVec4 target;
@@ -655,7 +655,7 @@ void func_800398E0(s32);
 /* Takes the camera over for a scene: (x, y, z) becomes the origin the scene's
  * camera works from, eye and angles start from the current view, all speeds
  * are zeroed. */
-void func_8001E6C0(s16 x, s16 y, s16 z) {
+void Sce_camera_start(s16 x, s16 y, s16 z) {
     D_800BC7D0 = x << 16;
     D_800A395C = 3;
     D_800BC7D4 = y << 16;
@@ -674,14 +674,14 @@ void func_8001E6C0(s16 x, s16 y, s16 z) {
 }
 
 /* Sets the scripted camera's eye position. No caller found in the C source. */
-void func_8001E7E4(s32 x, s32 y, s32 z) {
+void Sce_camera_eye_set(s32 x, s32 y, s32 z) {
     D_800BC740 = x << 16;
     D_800BC744 = y << 16;
     D_800BC748 = z << 16;
 }
 
 /* Sets the scripted camera's three angles. No caller found in the C source. */
-void func_8001E810(s32 x, s32 y, s32 z) {
+void Sce_camera_angle_set(s32 x, s32 y, s32 z) {
     D_800BC770 = x << 16;
     D_800BC774 = y << 16;
     D_800BC778 = z << 16;
@@ -692,7 +692,7 @@ s32 catan(s32);
 
 /* Angle from point (x1, y1) to point (x2, y2), 0x1000 to a full turn, worked
  * out by quadrant from catan of the slope. */
-s32 func_8001E83C(s16 x1, s16 y1, s16 x2, s16 y2) {
+s32 Vec_heading_coords(s16 x1, s16 y1, s16 x2, s16 y2) {
     s32 dx = x2 - x1;
     s32 dy = (y2 - y1) << 12;
     s32 quadrant = 0;
@@ -714,27 +714,27 @@ s32 func_8001E83C(s16 x1, s16 y1, s16 x2, s16 y2) {
     return catan(dy / dx) + D_800891F0[quadrant];
 }
 
-u8 *func_80031418();
-u8 *func_80031498();
-u8 *func_80031518();
-u8 *func_80031734();
+u8 *Actor_alloc();
+u8 *Big_actor_alloc();
+u8 *Shot_alloc();
+u8 *Small_obj_alloc();
 
 /* Takes a free actor of the given class (0x20, 0x40, 0x60 or 0xE0), gives it its
  * id and position from `data`, and records it in scene slot `slot`. Returns 0
  * if the pool is full. */
-u8 *func_8001E968(s32 slot, s32 id, s32 kind, u8 *data) {
+u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, u8 *data) {
     u8 *result = 0;
     u8 *actor;
 
     switch (kind) {
     case 0x20:
-        actor = func_80031418();
+        actor = Actor_alloc();
         goto setup;
     case 0x40:
-        actor = func_80031498();
+        actor = Big_actor_alloc();
         goto setup;
     case 0xE0:
-        actor = func_80031734();
+        actor = Small_obj_alloc();
         if (actor == 0) {
             break;
         }
@@ -746,7 +746,7 @@ u8 *func_8001E968(s32 slot, s32 id, s32 kind, u8 *data) {
         *(s32 *)(result + 0x3C) = *(s32 *)(data + 4);
         goto store;
     case 0x60:
-        actor = func_80031518();
+        actor = Shot_alloc();
     setup:
         if (actor == 0) {
             break;
@@ -772,11 +772,11 @@ u8 *func_8001E968(s32 slot, s32 id, s32 kind, u8 *data) {
 
 /* Spawns the actor described by one 0x14-byte scene entry: slot, id, two bytes
  * for actor[4] and [3], kind, a word for actor[0xC], position. 0 if no room.
- * Old-style definition ON PURPOSE: func_8001EB98 calls it with no argument. */
-u8 *func_8001EAE8(entry)
+ * Old-style definition ON PURPOSE: Sce_actor_spawn_unslotted calls it with no argument. */
+u8 *Sce_actor_spawn(entry)
 u8 *entry;
 {
-    u8 *actor = func_8001E968(entry[0], entry[1], entry[3], entry + 0xC);
+    u8 *actor = Sce_actor_alloc(entry[0], entry[1], entry[3], entry + 0xC);
 
     if (actor == 0) {
         return 0;
@@ -796,10 +796,10 @@ u8 *entry;
 
 /* Spawns a scene entry as an ordinary actor: the slot it would take keeps its
  * old pointer, and bit 0x20 of actor[6] is cleared. */
-void func_8001EB98(u8 *entry) {
+void Sce_actor_spawn_unslotted(u8 *entry) {
     u8 pad[8]; /* dead frame space, present in the original */
     u8 *saved = Scene_work.x24[entry[0]];
-    u8 *actor = func_8001EAE8();
+    u8 *actor = Sce_actor_spawn();
     u32 value;
 
     value = actor[6] & 0xDF;
@@ -812,7 +812,7 @@ void func_8001EB98(u8 *entry) {
 /* Once a frame in a scene: runs the camera script until a command has to wait
  * (on the scene, shot or part clock), then adds the camera's speeds to its eye,
  * angle and target. */
-void func_8001EC0C(void) {
+void Sce_camera_move(void) {
     typedef struct {
         s32 x, y, z, w;
     } Vec_8001EC0C;
@@ -836,9 +836,9 @@ void func_8001EC0C(void) {
         Vec_8001EC0C offset;      /* 0xB0 */
         u32 *script;           /* 0xC0 */
     } Camera_8001EC0C;
-    void func_8003697C(void);
-    void func_800369C0(void);
-    void func_80036A1C(void);
+    void Draw_scale_1(void);
+    void Draw_scale_2(void);
+    void Draw_scale_4(void);
     SCENE_WORK *scene = &Scene_work;
     Camera_8001EC0C *camera = (Camera_8001EC0C *)&D_800BC730;
     s32 done;
@@ -930,15 +930,15 @@ void func_8001EC0C(void) {
                 camera->script += 4;
                 break;
             case 0x20:
-                func_8003697C();
+                Draw_scale_1();
                 camera->script++;
                 break;
             case 0x21:
-                func_800369C0();
+                Draw_scale_2();
                 camera->script++;
                 break;
             case 0x22:
-                func_80036A1C();
+                Draw_scale_4();
                 camera->script++;
                 break;
             case 0xFF:
@@ -960,8 +960,8 @@ void func_8001EC0C(void) {
 
 /* Once a frame in a scene: advances the scene clocks and, when the current cue
  * has lasted its time (-1: never ends), takes the next 8-byte cue. A cue sets
- * the shot (x8) and part (x9) numbers. Uses the SW alias like func_8001F158. */
-void func_8001F070(void) {
+ * the shot (x8) and part (x9) numbers. Uses the SW alias like Sce_cue_next. */
+void Sce_cue_update(void) {
     u8 *cue;
     s32 duration;
 
@@ -1003,7 +1003,7 @@ extern u8 Scene_work_b __asm__("Scene_work");
 
 /* Moves on to the next cue at once, without waiting for the current one's time:
  * new shot and part numbers, cue clock back to 0. Uses the SW alias (above). */
-void func_8001F158(void) {
+void Sce_cue_next(void) {
     u8 *cue = SW(0xA4, u8 *); /* Scene_work.xA4 */
 
     SW(0xA4, u8 *) = cue + 8;
@@ -1021,7 +1021,7 @@ void func_8001F158(void) {
 
 /* Sets the cue, shot and part clocks and the shot and part numbers back to 0.
  * The whole-scene clock (x14) keeps running. */
-void func_8001F1DC(void) {
+void Sce_cue_reset(void) {
     Scene_work.x10 = 0;
     Scene_work.x18 = 0;
     Scene_work.x1C = 0;
@@ -1031,7 +1031,7 @@ void func_8001F1DC(void) {
 
 /* Gives a scene its two scripts: the list of 8-byte cues and the camera script.
  * The first cue's shot and part numbers take effect at once. */
-void func_8001F20C(u8 *cues, s32 cameraScript) {
+void Sce_script_set(u8 *cues, s32 cameraScript) {
     D_800BC7F0 = cameraScript;
     Scene_work.xA4 = cues;
     Scene_work.x8 = cues[0];
@@ -1043,9 +1043,9 @@ extern void (*D_80089714[])(void);
 void func_80019F94(s32);
 void func_800177CC(u32, u32);
 void Cd_read_comb(s32);
-void func_8001F740(void);
+void Sce_file_list_set(void);
 void func_80017944(void);
-void func_8003A3B4(void);
+void Map_blocks_init(void);
 void func_8003AD14(void);
 
 /* The scene reset also touches eight words beyond the partial GAME_WORK
@@ -1063,7 +1063,7 @@ extern SCENE_GAME_WORK Scene_game __asm__("Game_work");
 
 /* Loads the current stage: its file list, the stage file (if not already in) and
  * area file, then the stage's own setup and a reset of per-stage state. */
-s32 func_8001F23C(void) {
+s32 Sce_stage_load(void) {
     s32 stage = Game_work.stage_no;
     s32 area = Game_work.area_no;
     s16 **table;
@@ -1071,11 +1071,11 @@ s32 func_8001F23C(void) {
     s32 extra;
     SCENE_GAME_WORK *g = &Scene_game;
 
-    func_8001F740();
+    Sce_file_list_set();
     file = D_800896D4[stage];
     func_80019F94(file);
     {
-        s16 **base = D_800893BC;
+        s16 **base = Sce_file_list_tbl;
         table = base + stage;
     }
     if (Game_work.x68 != (file = **table)) {
@@ -1087,13 +1087,13 @@ s32 func_8001F23C(void) {
         if (extra >= 0) {
             Cd_read_comb(extra);
         }
-        func_8001D888(0);
-        func_8003A3B4();
+        Cd_read_wait(0);
+        Map_blocks_init();
         func_8003AD14();
     }
 
     D_80089714[stage]();
-    func_8001D928(Game_work.x82 & 1);
+    Sce_work_reset(Game_work.x82 & 1);
     g->x62++;
     if (g->stage != 5 && g->stage != 6 && g->stage != 15) {
         g->x65 = 1;
@@ -1108,9 +1108,9 @@ s32 func_8001F23C(void) {
 
 /* Enters an area of the loaded stage: loads the area's file, runs the stage's
  * setup for it, gives the player the chosen weapons and restarts the systems. */
-unknown_t func_8001F3C8(void) {
+unknown_t Sce_area_enter(void) {
     extern void (*D_80089790[])();
-    void func_8001F5E4(void);
+    void Pl_equip_file_load(void);
     void Obj_work_flag_change();
     void func_8002CFA4(void);
     void func_80051B40(void);
@@ -1122,17 +1122,17 @@ unknown_t func_8001F3C8(void) {
     s32 file;
     u8 *player = Player_work;
 
-    func_8001F740();
+    Sce_file_list_set();
     if (D_800C356C != -1) {
-        file = D_800893BC[stage][area + 1];
+        file = Sce_file_list_tbl[stage][area + 1];
         if (file >= 0 && Game_work.x6A != file) {
             Cd_read_comb(file);
             Game_work.x6A = file;
         }
-        func_8001F5E4();
-        func_8001D888(0);
+        Pl_equip_file_load();
+        Cd_read_wait(0);
         Obj_work_flag_change(0x3FE, 0x80);
-        func_80031AA4();
+        Obj_free_commit();
     }
     D_80089790[stage]();
     if (Scene_work.x0 == 0) {
@@ -1170,7 +1170,7 @@ void func_8002FBF4(void);
 /* Loads disc file `no`; on request first closes the live objects whose model data
  * lies below 0x80190000 (func_8002FBF4), and records the file as the loaded area
  * file. */
-void func_8001F580(u16 no, s32 clear, s32 record) {
+void Sce_file_load(u16 no, s32 clear, s32 record) {
     u16 keep = no; /* the distinct u16 copy is load-bearing: s32 keep gets
                       merged back into no's register (one callee-save short) */
 
@@ -1185,7 +1185,7 @@ void func_8001F580(u16 no, s32 clear, s32 record) {
 
 /* Loads the files that go with the player's equipment (PL_WORK 0x16A, 0x16B and
  * 0x172) when they differ from the ones already in. */
-void func_8001F5E4(void) {
+void Pl_equip_file_load(void) {
     /* `file` MUST be s32, not s16: with s16 cc1 re-loads the table element for the
        store (lhu) and spills 8 bytes of frame (vars=8 -> frame 0x20). With s32
        the value stays in $a0 for compare + store + call arg, and cc1 emits the
@@ -1219,8 +1219,8 @@ void func_8001F5E4(void) {
 
 /* Called as the player takes an exit: queues the drive towards the file the
  * destination will need (its stage file, or its area file). */
-void func_8001F6C4(void) {
-    s16 *list = D_800893BC[D_800C356E[0]];
+void Sce_next_area_seek(void) {
+    s16 *list = Sce_file_list_tbl[D_800C356E[0]];
     s32 file = list[0];
     s32 area = D_800C356F[0];
     if (Game_work.x68 == file) {
@@ -1236,28 +1236,28 @@ void func_8001F6C4(void) {
 }
 
 extern void (*D_8008980C[])(void);
-void func_8001F798(s32);
+void Sce_file_list_reset(s32);
 
 /* Builds the current stage's list of disc files: the defaults, then the changes
  * that the stage makes for the story so far. */
-void func_8001F740(void) {
+void Sce_file_list_set(void) {
     s8 *stage = &Game_work.stage_no;
 
-    func_8001F798(*stage);
+    Sce_file_list_reset(*stage);
     D_8008980C[*stage]();
 }
 
 /* Copies stage n's default file list into its live one. */
-void func_8001F798(s32 stage) {
+void Sce_file_list_reset(s32 stage) {
     s32 i;
 
-    for (i = 0; i < D_80089248[stage].num; i++) {
-        D_80089248[stage].dst[i] = D_80089248[stage].src[i];
+    for (i = 0; i < Sce_file_copy_tbl[stage].num; i++) {
+        Sce_file_copy_tbl[stage].dst[i] = Sce_file_copy_tbl[stage].src[i];
     }
 }
 
 /* For stages whose file list never changes. */
-void func_8001F820(void) {}
+void Sce_file_list_keep(void) {}
 
 extern s16 D_800981BC;
 extern s16 D_800981BE;
@@ -1267,7 +1267,7 @@ s32 Sce_flag_test(s32 flagno);
 
 /* Stage 0x03's file list: the stage file and three area files, by story phase. In
  * phase 0 flag 0xC picks the stage file and the area files keep their defaults. */
-void func_8001F828(void) {
+void Sce_file_list_st03(void) {
     s32 file;
 
     switch (*((s8 *)&Game_work + 0x52)) {
@@ -1299,7 +1299,7 @@ void func_8001F828(void) {
 
 /* Stage 0x04's stage file and first area file, by story phase and flags.
  * Case 0 keeps its gotos for the match (jump table jtbl_800108C0). */
-void func_8001F8DC(void) {
+void Sce_file_list_st04(void) {
     s8 v = Game_work.x52;
     s16 out;
     switch (v) {
@@ -1339,7 +1339,7 @@ void func_8001F8DC(void) {
 
 /* Stage 0x05's first area file, by flags, then story phase. The || ternary is
  * needed for the match: it keeps `out` in $v0 (jump table jtbl_800108F0). */
-void func_8001F9AC(void) {
+void Sce_file_list_st05(void) {
     s8 v;
     s16 out;
     if (Sce_flag_test(0x204) != 0 && Sce_flag_test(0x206) == 0) {
@@ -1380,7 +1380,7 @@ void func_8001F9AC(void) {
 
 /* Stage 0x06's first area file, by story phase; in phase 0 also the third one, by
  * flag 0x630. */
-void func_8001FA94(void) {
+void Sce_file_list_st06(void) {
     s8 v = Game_work.x52;
     s16 out;
 
@@ -1410,7 +1410,7 @@ void func_8001FA94(void) {
 }
 
 /* Stage 0x07's files for areas 5 to 8: a different one in story phase 6. */
-void func_8001FB24(void) {
+void Sce_file_list_st07(void) {
     if (Game_work.x52 == 6) {
         D_8009820E = 0x67;
         D_8009820C = 0x67;
@@ -1427,7 +1427,7 @@ void func_8001FB24(void) {
 extern s16 D_80098212; // sdata ($gp)
 
 /* Stage 0x08's first area file, by story phase. */
-void func_8001FB54(void) {
+void Sce_file_list_st08(void) {
     s8 v = Game_work.x52;
     D_80098212 = (v < 0) ? 0x6B : (v < 6) ? 0x69 : (v < 8) ? 0x6A : 0x6B;
 }
@@ -1435,7 +1435,7 @@ void func_8001FB54(void) {
 extern s16 D_80098236; // sdata ($gp)
 
 /* Stage 0x0A's first area file, by story phase. */
-void func_8001FB8C(void) {
+void Sce_file_list_st0A(void) {
     s8 v = Game_work.x52;
     D_80098236 = (v < 0) ? 0x78 : (v < 2) ? 0x76 : (v < 6) ? 0x77 : 0x78;
 }
@@ -1446,7 +1446,7 @@ extern s16 D_80098240;
 
 /* Stage 0x0B's files for areas 0, 2 and 3, by story phase and flags 0x1B and
  * 0x1C; -1 means the area has no file. */
-void func_8001FBC4(void) {
+void Sce_file_list_st0B(void) {
     s16 v;
 
     if (Game_work.x52 == 5) {
@@ -1472,7 +1472,7 @@ void func_8001FBC4(void) {
 
 /* Stage 0x0C's stage file, by story phase and flag 0x30. The switch shape is
  * needed for the match. */
-void func_8001FC50(void) {
+void Sce_file_list_st0C(void) {
     s8 v = Game_work.x52;
     s16 out;
     switch (v) { /* switch keeps the case tree + un-cross-jumped 0x81 legs */
@@ -1494,7 +1494,7 @@ void func_8001FC50(void) {
 
 /* Stage 0x0D's first area file, by story phase. The switch is needed for the
  * match (if/else inverts a branch). */
-void func_8001FCA4(void) {
+void Sce_file_list_st0D(void) {
     s8 v = Game_work.x52;
     s16 out;
     switch (v) { /* irregular — switch keeps ==5 leg beqz+j shape; if/else inverts */
@@ -1517,7 +1517,7 @@ void func_8001FCA4(void) {
 
 /* Stage 0x0F's third area file, by story phase. Its jump table sits in .rodata
  * at 0x80010920. */
-void func_8001FCE4(void) {
+void Sce_file_list_st0F(void) {
     s8 v = Game_work.x52;
     s16 out;
     switch (v) {
@@ -1543,7 +1543,7 @@ void func_8001FCE4(void) {
 }
 
 /* Stage 0x10's stage file and first area file, by story phase. */
-void func_8001FD3C(void) {
+void Sce_file_list_st10(void) {
     s8 x;
 
     if (Game_work.x52 == 1) {
@@ -1556,7 +1556,7 @@ void func_8001FD3C(void) {
 }
 
 /* Stage 0x11's stage file and first area file, by story phase. */
-void func_8001FD90(void) {
+void Sce_file_list_st11(void) {
     s8 x;
 
     if (Game_work.x52 == 1) {
@@ -1569,7 +1569,7 @@ void func_8001FD90(void) {
 }
 
 /* Stage 0x1B's files for areas 0 to 2, in story phases 0 to 5 and 0xB only. */
-void func_8001FDE4(void) {
+void Sce_file_list_st1B(void) {
     s8 v = Game_work.x52;
     s16 out;
     switch (v) {
