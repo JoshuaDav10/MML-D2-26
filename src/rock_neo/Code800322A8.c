@@ -38,17 +38,18 @@ typedef struct {
 void func_80033A28(SEQ_WORK *);
 void func_8003346C(SEQ_WORK *);
 
-/* Select sequence `idx` and seek to command `sub`. */
-void func_800322A8(SEQ_WORK *m, s32 idx, s32 sub) {
-    SEQ_CMD *b;
+/* Starts animation `anim` of an object at step `step` and shows it at once: unpacks the
+ * pose and builds the joint matrices from the object's heading. */
+void func_800322A8(SEQ_WORK *actor, s32 anim, s32 step) {
+    SEQ_CMD *steps;
 
-    /* Store order is load-bearing: base must be written before idx, and `b + sub` must be
-     * recomputed rather than read back from m->base, or a reload of 0x94 appears. */
-    m->base = b = m->tbl[idx];
-    m->idx = idx;
-    m->cur = b + sub;
-    m->cc.w = *(u32 *)(b + sub);
+    /* Store order is load-bearing: base must be written before anim, and `steps + step` must be
+     * recomputed rather than read back from actor->base, or a reload of 0x94 appears. */
+    actor->base = steps = actor->tbl[anim];
+    actor->idx = anim;
+    actor->cur = steps + step;
+    actor->cc.w = *(u32 *)(steps + step);
 
-    func_80033A28(m);
-    func_8003346C(m);
+    func_80033A28(actor);
+    func_8003346C(actor);
 }

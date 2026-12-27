@@ -2,8 +2,10 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Steer an enemy's sight probe towards the player. Returns 1 once the probe has found the player. */
-s32 func_800364B0(void *arg0, void *arg1, s16 heading) {
+/* Enemy sight check, called each frame: flies an unseen homing probe from the enemy's eye to the
+   player, stopped by the map. Returns 1 when it arrives, and keeps returning 1 while the player stays
+   in front of `heading` (with a short grace time). */
+s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
     typedef struct { s16 vx, vy, vz; } Pos_800364B0;
     typedef struct { s16 vx, vy, vz, pad; } SVec_800364B0;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800364B0;
@@ -24,8 +26,8 @@ s32 func_800364B0(void *arg0, void *arg1, s16 heading) {
     SVec_800364B0 prev;
     SVec_800364B0 there;
     Vec_800364B0 delta;
-#define probe ((Probe_800364B0 *)arg0)
-#define actor ((Actor_800364B0 *)arg1)
+#define probe ((Probe_800364B0 *)probeMem)
+#define actor ((Actor_800364B0 *)actorMem)
 
     if (actor->dist >= D_800899AC[probe->kind].range << 20) {
     reset:
@@ -123,7 +125,8 @@ s32 func_800364B0(void *arg0, void *arg1, s16 heading) {
 M2C_UNK SetFogNear(u16, M2C_UNK);
 extern u16 D_800BC81C;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* World scale 1: coordinates are drawn unshifted, with draw limits of 0xE00 and the room's own fog
+   distance. */
 void func_8003697C(void) {
     *(s8 *)0x1F800074 = 0;
     *(s16 *)0x1F800006 = 0xE00;
@@ -131,7 +134,8 @@ void func_8003697C(void) {
     SetFogNear(D_800BC81C, 0x180);
 }
 
-/* Set up fog depth for render mode 1. */
+/* World scale 2: the renderer doubles coordinates (0x1F800074 is the shift), with draw limits of
+   0x680 and the fog distance doubled, unless that would reach 0x3333. */
 void func_800369C0(void) {
     s32 near;
 
@@ -145,7 +149,7 @@ void func_800369C0(void) {
     ((void (*)(s32, s32))SetFogNear)(near, 0x180);
 }
 
-/* Set up fog depth for render mode 2. */
+/* World scale 4: as scale 2, with draw limits of 0x300 and the fog distance times 4. */
 void func_80036A1C(void) {
     s32 near;
 

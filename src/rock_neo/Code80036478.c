@@ -1,7 +1,9 @@
 #include "common.h"
 
-void func_80036478(u8 *p, s8 a, u32 b) {
-    p[6] = a;
-    p[0xF] = b >> 4;
-    p[7] = 0;
+/* Sets up an enemy's sight probe: which row of the sight table it uses and how high above the enemy
+   its eye is (given in units, stored divided by 16). */
+void func_80036478(u8 *probe, s8 kind, u32 height) {
+    probe[6] = kind;
+    probe[0xF] = height >> 4;
+    probe[7] = 0;
 }

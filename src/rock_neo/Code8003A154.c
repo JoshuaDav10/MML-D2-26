@@ -1,61 +1,62 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Steps an angle toward the given one, limited to a range around the camera. */
-s32 func_8003A154(s32 angle, s32 limit, s32 step) {
+/* Returns the camera's next angle as it turns toward `target`: at most `maxTurn` closer, the short way
+   round. A gap over `maxGap` is cut to `maxGap` at once. 0x1000 is a full turn. */
+s32 func_8003A154(s32 target, s32 maxTurn, s32 maxGap) {
     extern s32 D_800A3968;
     s32 center = D_800A3968 & 0xFFF;
     s32 diff;
     s32 other;
     s32 wrapped;
 
-    angle &= 0xFFF;
-    if (angle < center) {
-        diff = center - angle;
+    target &= 0xFFF;
+    if (target < center) {
+        diff = center - target;
         {
             s32 low = center - 0x1000;
 
-            other = angle - low;
+            other = target - low;
         }
         if (other < diff) {
-            if (step < other) {
-                return angle - step;
+            if (maxGap < other) {
+                return target - maxGap;
             }
-            if (angle + 0x1000 < center + limit) {
-                return angle;
+            if (target + 0x1000 < center + maxTurn) {
+                return target;
             }
-            return center + limit;
+            return center + maxTurn;
         }
-        if (step < diff) {
-            return angle + step;
+        if (maxGap < diff) {
+            return target + maxGap;
         }
-        if (center - limit < angle) {
-            return angle;
+        if (center - maxTurn < target) {
+            return target;
         }
-        return center - limit;
+        return center - maxTurn;
     }
-    diff = angle - center;
-    wrapped = angle - 0x1000;
+    diff = target - center;
+    wrapped = target - 0x1000;
     other = center - wrapped;
     if (other < diff) {
-        if (step < other) {
-            return angle + step;
+        if (maxGap < other) {
+            return target + maxGap;
         }
-        if (center - limit < wrapped) {
-            return angle;
+        if (center - maxTurn < wrapped) {
+            return target;
         }
-        return center - limit;
+        return center - maxTurn;
     }
-    if (step < diff) {
-        return angle - step;
+    if (maxGap < diff) {
+        return target - maxGap;
     }
-    if (angle < center + limit) {
-        return angle;
+    if (target < center + maxTurn) {
+        return target;
     }
-    return center + limit;
+    return center + maxTurn;
 }
 
-/* Returns how far an angle is from the camera angle, the short way round. */
+/* Returns how far an angle is from the camera angle, the short way round (0 to 0x800). */
 s32 func_8003A218(s32 angle) {
     extern s32 D_800A3968;
     s32 center = D_800A3968 & 0xFFF;
@@ -79,7 +80,8 @@ s32 func_8003A218(s32 angle) {
     return diff;
 }
 
-/* Returns toward the stored camera settings and aims behind the player. */
+/* Like func_80039E50, but the move starts from the saved view (D_80098678 onward) instead of the
+   current one: a blend from there back behind the player. */
 void func_8003A264(void) {
     typedef struct { s32 x, y, z, pad; } Vector_8003A264;
     typedef struct {
@@ -156,7 +158,8 @@ void func_8003A264(void) {
     }
 }
 
-/* Links every live object entry to its model's id, then sets up the lighting. */
+/* After a map is loaded: gives every map block its starting life word from its model, then lights
+   all the models. */
 void func_8003A3B4(void) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003A3B4;
     typedef struct { u16 id; u16 pad[5]; } Id_8003A3B4;
@@ -186,7 +189,7 @@ void func_8003A3B4(void) {
     func_8003A538();
 }
 
-/* Sets the default light directions, light colours and back colour. */
+/* Sets the default baked lighting: light directions, light colours and back colour. */
 void func_8003A480(void) {
     extern s16 D_80098870;
     extern s16 D_80098872;
@@ -233,7 +236,7 @@ void func_8003A480(void) {
     D_80098908 = 0xA0;
 }
 
-/* Loads the lighting matrices and relights every model's faces. */
+/* Bakes the current lighting into the face colours of every loaded model (parts 6 to 11 of each). */
 void func_8003A538(void) {
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_8003A538;
     typedef struct { u32 model; u32 pad; } Model_8003A538;
@@ -306,7 +309,8 @@ void func_8003A538(void) {
     }
 }
 
-/* Loads the lighting matrices and relights the faces of one model's parts. */
+/* Bakes the current lighting into the model at the fixed address 0x801F6030 only. The game calls it
+   after loading a support program's file; which model that is is unknown. */
 void func_8003A744(void) {
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_8003A744;
     typedef struct { u32 model; u32 pad; } Model_8003A744;
@@ -380,7 +384,8 @@ void func_8003A744(void) {
 
 #define ABS_8003A918(x) ((x) < 0 ? -(x) : (x))
 #define LARGER_8003A918(a, b) (ABS_8003A918(a) > ABS_8003A918(b) ? (a) : (b))
-/* Relight each face of a list: rebuild its normal from the packed corners and store the lit colour. */
+/* Bakes light into a face list: rebuilds each face's normal from its packed corners and stores the
+   lit colour in the face. */
 void func_8003A918(u8 *list) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003A918;
     typedef struct { s32 vx, vy, vz, pad; } Vec_8003A918;
@@ -458,7 +463,7 @@ void func_8003A918(u8 *list) {
 #undef LARGER_8003A918
 #undef ABS_8003A918
 
-/* Looks up the model loaded under the given id, or 0. */
+/* Returns the address of the loaded model with this id, or 0. */
 u32 func_8003AC24(u32 id) {
     typedef struct { u32 model; u32 pad; } Model_8003AC24;
     extern Model_8003AC24 D_8013A004[];
@@ -475,14 +480,14 @@ u32 func_8003AC24(u32 id) {
     return 0;
 }
 
-/* Gives an object entry the model with the given id and returns the old one. */
-u32 func_8003AC9C(s32 slot, u32 id) {
+/* Gives a map block the model with this id and returns the model it had. */
+u32 func_8003AC9C(s32 block, u32 id) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003AC9C;
     extern Entry_8003AC9C D_8015C008[];
     u32 func_8003AC24();
-    u32 old = D_8015C008[slot].model;
+    u32 old = D_8015C008[block].model;
 
-    D_8015C008[slot].model = func_8003AC24(id);
+    D_8015C008[block].model = func_8003AC24(id);
     return old;
 }
 

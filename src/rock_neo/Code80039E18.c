@@ -7,14 +7,16 @@ extern s32 D_80098670;
 extern s32 D_80098674;
 extern M2C_UNK Scene_work;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Ends a scripted camera shot begun by func_80039FAC: restores the two scene bytes it saved and
+   sends the camera back behind the player. */
 void func_80039E18(void) {
     M2C_FIELD(&Scene_work, s8 *, 1) = (s8) D_80098674;
     M2C_FIELD(&Scene_work, s8 *, 0) = (s8) D_80098670;
     func_80039E50();
 }
 
-/* Saves the camera settings and aims the return camera behind the player. */
+/* Starts a camera move from the current view to the normal one behind the player, turning the short
+   way round; the camera is released when the move ends (lock 2). */
 M2C_UNK func_80039E50() {
     typedef struct { s32 x, y, z, pad; } Vector_80039E50;
     typedef struct {
@@ -87,7 +89,8 @@ M2C_UNK func_80039E50() {
     }
 }
 
-/* Marks the scene busy, remembering its previous state, and starts the camera move. */
+/* Starts a scripted camera shot: saves and sets two scene bytes (0 = 1, 1 = 0xFF), then moves the
+   camera to look at `target` from the given distance, angle and pitch. */
 void func_80039FAC(void *target, s32 distance, s32 angle, s32 pitch) {
     /* The flag is Scene_work[1]. The original declares Scene_work as an array or a large struct. This
        file declares it as one word above, which would fold the address into each access, so the byte is
@@ -110,7 +113,8 @@ void func_80039FAC(void *target, s32 distance, s32 angle, s32 pitch) {
     func_80039FFC(target, distance, angle, pitch);
 }
 
-/* Saves the camera settings and starts a move to the given target and view. */
+/* Starts a camera move to look at `target` from the given distance, angle and pitch, turning the short
+   way round, and holds that view (lock 1). */
 void func_80039FFC(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039FFC;
     typedef struct {

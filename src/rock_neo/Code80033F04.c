@@ -1,8 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Deflect a velocity against a surface normal, unless it already points away enough. */
-void *func_80033F04(void *out, void *vel, void *normal, s32 angle, s32 limit) {
+/* Turns the direction `vel` toward `wanted` by at most one step, given as its sine (4096 is 1) and its
+   cosine (scaled by 2^28). Writes `wanted` itself to `out` when it is already within the step. */
+void *func_80033F04(void *out, void *wanted, void *vel, s32 turnSin, s32 turnCos) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80033F04;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80033F04;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_80033F04;
@@ -14,11 +15,11 @@ void *func_80033F04(void *out, void *vel, void *normal, s32 angle, s32 limit) {
     extern H_80033F04 D_8009857C, D_8009857E, D_80098580, D_80098582, D_80098584, D_80098586, D_80098588, D_8009858A, D_8009858C, D_800985FC, D_800985FE;
     extern H_80033F04 D_80098600, D_80098604, D_80098606, D_80098608;
     extern W_80033F04 D_8009860C, D_80098610, D_80098614, D_8009861C, D_80098620, D_80098624, D_8009863C, D_80098640, D_80098644, D_8009864C, D_80098650, D_80098654;
-    SVec_80033F04 *v = vel;
-    SVec_80033F04 *n = normal;
+    SVec_80033F04 *v = wanted;
+    SVec_80033F04 *n = vel;
     s32 dot;
 
-    if ((v->vx * n->vx + v->vy * n->vy + v->vz * n->vz) * 16 >= limit) {
+    if ((v->vx * n->vx + v->vy * n->vy + v->vz * n->vz) * 16 >= turnCos) {
         *(SVec_80033F04 *)out = *v;
     } else {
         D_80098580.v = n->vx;
@@ -31,10 +32,10 @@ void *func_80033F04(void *out, void *vel, void *normal, s32 angle, s32 limit) {
            from the assembler step (tools/gprel.py). */
         D_8009861C.v = n->vx; D_80098620.v = n->vy; D_80098624.v = n->vz; OuterProduct12((Vec_80033F04 *)&D_8009860C, (Vec_80033F04 *)&D_8009861C, (Vec_80033F04 *)&D_8009863C);
         OuterProduct12((Vec_80033F04 *)&D_8009861C, (Vec_80033F04 *)&D_8009863C, (Vec_80033F04 *)&D_8009864C);
-        D_800985FC.v = angle;
-        D_80098604.v = -angle;
+        D_800985FC.v = turnSin;
+        D_80098604.v = -turnSin;
         D_800985FE.v = D_80098606.v = 0;
-        D_80098600.v = D_80098608.v = (u32)limit >> 16;
+        D_80098600.v = D_80098608.v = (u32)turnCos >> 16;
         D_8009857E.v = D_8009863C.v;
         D_80098584.v = D_80098640.v;
         D_8009858A.v = D_80098644.v;
@@ -54,8 +55,10 @@ void *func_80033F04(void *out, void *vel, void *normal, s32 angle, s32 limit) {
     return out;
 }
 
-/* Queue a light or effect record and hand its position to the flagged objects. */
-s32 func_800341BC(void *pos, u32 kind, s32 bits, s32 mode, s32 type, void *owner, s32 extra, s32 color, s32 mark) {
+/* Adds this frame's hit sphere. `owner` is the adder's two hit words (hits received, then state bits),
+   `attack` is what it does to whatever it touches. Returns 0 when the 64-entry list is full.
+   Homing shots listed in the owner's bits get `pos` as their aim point. */
+s32 func_800341BC(void *pos, u32 radius, s32 sweep, s32 group, s32 id, void *owner, s32 attack, s32 flags, s32 state) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800341BC;
     typedef struct { SVec_800341BC pos; s32 attr; } Rec_800341BC;
     extern u32 D_800988E0;
@@ -64,26 +67,26 @@ s32 func_800341BC(void *pos, u32 kind, s32 bits, s32 mode, s32 type, void *owner
     extern s32 D_800A32E0[];
     extern u8 *D_800BE478[];
     u32 mask;
-    u32 n;
+    u32 count;
     u32 i;
     Rec_800341BC *rec;
 
-    n = D_800988E0;
-    if (n >= 0x40) {
+    count = D_800988E0;
+    if (count >= 0x40) {
         return 0;
     }
-    rec = &D_800A2F48[n];
+    rec = &D_800A2F48[count];
     rec->pos = *(SVec_800341BC *)pos;
-    rec->pos.pad = (kind >> 2) | bits | mode;
-    rec->attr = (type << 24) | ((s32)owner & 0x7FFFFF) | color;
-    D_800A32E0[n] = extra;
+    rec->pos.pad = (radius >> 2) | sweep | group;
+    rec->attr = (id << 24) | ((s32)owner & 0x7FFFFF) | flags;
+    D_800A32E0[count] = attack;
     i = *(u32 *)((u8 *)owner + 4);
     mask = i & D_80098798;
     D_800988E0++;
     if (mask & 0x80) {
         mask &= ~0xFF;
     }
-    *(s32 *)((u8 *)owner + 4) = mask | mark;
+    *(s32 *)((u8 *)owner + 4) = mask | state;
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
             if (mask > 0x7FFFFFFF) {
@@ -95,8 +98,9 @@ s32 func_800341BC(void *pos, u32 kind, s32 bits, s32 mode, s32 type, void *owner
     return 1;
 }
 
-/* Queue a two-ended effect record pair and hand the midpoint to the flagged objects. */
-s32 func_8003430C(void *pos, u32 kind, void *pos2, u32 kind2, s32 bits, s32 mode, s32 type, void *owner, s32 extra, s32 color, s32 mark) {
+/* Adds a hit capsule: two spheres, one at each end, in consecutive entries of the hit list (`sweep`
+   tells the hit pass to join them). Homing shots on the owner aim at the midpoint. */
+s32 func_8003430C(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s32 group, s32 id, void *owner, s32 attack, s32 flags, s32 state) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003430C;
     typedef struct { SVec_8003430C pos; s32 attr; } Rec_8003430C;
     extern u32 D_800988E0;
@@ -105,30 +109,30 @@ s32 func_8003430C(void *pos, u32 kind, void *pos2, u32 kind2, s32 bits, s32 mode
     extern s32 D_800A32E0[];
     extern u8 *D_800BE478[];
     SVec_8003430C mid;
-    u32 n;
+    u32 count;
     u32 mask;
     u32 i;
     Rec_8003430C *rec;
 
-    n = D_800988E0;
-    if (n >= 0x3F) {
+    count = D_800988E0;
+    if (count >= 0x3F) {
         return 0;
     }
-    rec = &D_800A2F48[n];
+    rec = &D_800A2F48[count];
     rec->pos = *(SVec_8003430C *)pos;
-    rec->pos.pad = (kind >> 2) | bits | mode;
-    rec->attr = (type << 24) | ((s32)owner & 0x7FFFFF) | color;
-    D_800A32E0[n] = extra;
-    n++;
-    rec = &D_800A2F48[n];
+    rec->pos.pad = (radius >> 2) | sweep | group;
+    rec->attr = (id << 24) | ((s32)owner & 0x7FFFFF) | flags;
+    D_800A32E0[count] = attack;
+    count++;
+    rec = &D_800A2F48[count];
     rec->pos = *(SVec_8003430C *)pos2;
-    rec->pos.pad = (kind2 >> 2) | bits | mode;
-    rec->attr = (type << 24) | ((s32)owner & 0x7FFFFF) | color;
-    D_800A32E0[n] = extra;
+    rec->pos.pad = (radius2 >> 2) | sweep | group;
+    rec->attr = (id << 24) | ((s32)owner & 0x7FFFFF) | flags;
+    D_800A32E0[count] = attack;
     i = *(u32 *)((u8 *)owner + 4);
     mask = i & D_80098798;
     D_800988E0 += 2;
-    *(s32 *)((u8 *)owner + 4) = mask | mark;
+    *(s32 *)((u8 *)owner + 4) = mask | state;
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
             if (mask > 0x7FFFFFFF) {
@@ -143,7 +147,8 @@ s32 func_8003430C(void *pos, u32 kind, void *pos2, u32 kind2, s32 bits, s32 mode
     return 1;
 }
 
-/* Run the frame's collision pass over the queued records, timing it. */
+/* The frame's hit pass: fires requested shots, picks the player's nearest target, then tests every
+   pair of hit spheres whose groups and object ids allow it, and empties the list. */
 void func_8003450C(void) {
     typedef struct { s16 vx, vy, vz; u16 pad; } SVec_8003450C;
     typedef struct { SVec_8003450C pos; s32 attr; } Rec_8003450C;
@@ -183,7 +188,8 @@ void func_8003450C(void) {
     }
 }
 
-/* Sweep two queued collision spheres along their paths in eighths and mark both owners when they touch. */
+/* Tests two hit entries, stepping along capsules in eighths. When they touch, each owner gets the
+   other's attack flags and damage, and the contact point if it asked for one (flag 0x800000). */
 void func_800346AC(s32 *first, s32 *second) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800346AC;
     typedef struct { SVec_800346AC pos; s32 attr; } Rec_800346AC;
@@ -364,7 +370,8 @@ void func_800346AC(s32 *first, s32 *second) {
 #endif
 
 #define ABS_80034EB8(x) ((x) < 0 ? -(x) : (x))
-/* Finds, among the queued targets in front of the player, the one nearest the middle of the screen for each of the two weapons, and fires. */
+/* For each weapon the player has asked to fire, picks the queued hit sphere in that weapon's screen
+   window that is nearest the middle column, and spawns the shot locked onto it (or unlocked). */
 void func_80034EB8(void) {
     typedef struct { s16 x, y, z, flags; } SVec_80034EB8;
     typedef struct { SVec_80034EB8 pos; u32 attr; } Rec_80034EB8;
@@ -491,8 +498,9 @@ typedef struct {
     u32 slots;
 } SlotOwner_8003545C;
 
-/* Claims a free slot bit for an owner and remembers the object in that slot. Returns the slot, or -1. */
-s32 func_8003545C(void *object, SlotOwner_8003545C *owner) {
+/* Claims one of 24 homing slots for a shot and sets the slot's bit in the target's state word, so the
+   target keeps sending the shot its position. Returns the slot, or -1 when all are taken. */
+s32 func_8003545C(void *shot, SlotOwner_8003545C *target) {
     extern u32 D_80098798;
     extern void *D_800BE478[];
     u32 bit;
@@ -506,8 +514,8 @@ s32 func_8003545C(void *object, SlotOwner_8003545C *owner) {
         if (!(D_80098798 & bit)) {
             slot = i;
             D_80098798 |= bit;
-            owner->slots |= bit;
-            D_800BE478[slot] = object;
+            target->slots |= bit;
+            D_800BE478[slot] = shot;
             return slot;
         }
     }

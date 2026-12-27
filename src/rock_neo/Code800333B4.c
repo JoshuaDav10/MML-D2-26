@@ -19,7 +19,8 @@ void func_8003340C(void *mtx) {
     D_80098A80++;
 }
 
-/* Build a yaw rotation matrix from the object's heading and apply it. */
+/* Builds an object's joint matrices and positions with a root turned only about the
+ * vertical axis, by its heading (+0x56). */
 void func_8003346C(u8 *obj) {
     typedef struct { s16 vx, vy, vz, pad; } Rot_8003346C;
     typedef struct { s32 w[8]; } Matrix_8003346C;
@@ -35,7 +36,8 @@ void func_8003346C(u8 *obj) {
     func_80033598(obj, &mtx);
 }
 
-/* Build the object's rotation matrix in YXZ order and apply it. */
+/* The same as func_8003346C, with the root turned by all three angles at +0x54 (Y, X, Z
+ * order). */
 void func_800334C4(u8 *obj) {
     typedef struct { s32 w[8]; } Matrix_800334C4;
     void RotMatrixYXZ();
@@ -46,7 +48,8 @@ void func_800334C4(u8 *obj) {
     func_80033598(obj, &mtx);
 }
 
-/* Reset the object's tint colours to neutral grey and flag them for update. */
+/* Sets the scale of a large (24-part) object and of each of its parts back to 1.0 (0x20)
+ * and sets flag 0x40 so that func_80033598 applies them. */
 void func_80033500(u8 *obj) {
     s32 i;
 
@@ -57,7 +60,8 @@ void func_80033500(u8 *obj) {
     obj[6] |= 0x40;
 }
 
-/* Reset the object's tint colours to neutral grey and flag them for update. */
+/* func_80033500 for a 13-part object: whole-object and per-part scales back to 1.0 (0x20),
+ * flag 0x40 set so that they are applied. */
 void func_8003354C(u8 *obj) {
     s32 i;
 
@@ -190,7 +194,8 @@ void func_80033598(u8 *arg, void *base) {
 #undef obj
 }
 
-/* Unpack one frame of 12-bit packed rotations into the scratchpad. */
+/* Unpacks the current frame of an object's animation from 12-bit packed triples into the
+ * pose at 0x1F800120. The first triple is the root's offset and is sign-extended. */
 void func_80033A28(u8 *obj) {
     typedef struct { u16 vx, vy, vz, pad; } SV_80033A28;
     void func_80017684();
@@ -252,7 +257,8 @@ void func_80033A28(u8 *obj) {
     ((SV_80033A28 *)0x1F800120)->vz = (s32)(((SV_80033A28 *)0x1F800120)->vz << 20) >> 20;
 }
 
-/* Compose a child matrix from a parent matrix, an offset and a rotation. */
+/* Writes to `out` the parent matrix moved by `offset` and then turned by `rot`.
+ * No caller has been found in the C. */
 void func_80033D80(void *parent, void *out, void *rot, void *offset) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_80033D80;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_80033D80;

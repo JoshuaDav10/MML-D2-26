@@ -1,17 +1,18 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Start animation `index` of an object at frame `step`. */
+/* Starts animation `index` of an object at step `step` and unpacks its pose. Unlike
+ * func_800322A8 it leaves the matrices to the caller. */
 void func_80032304(u8 *actor, s32 index, s32 step) {
     void func_80033A28();
-    u8 *frames;
+    u8 *steps;
 
-    frames = (*(u8 ***)(actor + 0x90))[index];
+    steps = (*(u8 ***)(actor + 0x90))[index];
     actor[0xAC] = index;
-    *(u8 **)(actor + 0x94) = frames;
-    frames += step * 8;
-    *(u8 **)(actor + 0x98) = frames;
-    *(s32 *)(actor + 0xA4) = *(s32 *)frames;
+    *(u8 **)(actor + 0x94) = steps;
+    steps += step * 8;
+    *(u8 **)(actor + 0x98) = steps;
+    *(s32 *)(actor + 0xA4) = *(s32 *)steps;
     func_80033A28(actor);
 }
 
@@ -20,7 +21,9 @@ void func_80032304(u8 *actor, s32 index, s32 step) {
 void func_800329D4(StageAnimActor *actor);
 void func_800325D4(StageAnimActor *actor);
 
-/* Counts down the current animation step and moves to the next one. */
+/* One frame of the player's main animation track. When the step's time runs out: go to
+ * the next step, or for a negative `next` either hold (-1) or jump to step next & 0x7F.
+ * Then unpacks the pose and builds the player model. */
 void func_8003234C(StageAnimActor *actor) {
     StageAnimStep *step = actor->step;
 
@@ -46,15 +49,16 @@ void func_8003234C(StageAnimActor *actor) {
 
 #include "stage_anim_323fc.h"
 
-/* Advance the second animation track of an object by one tick. */
-void func_800323FC(u8 *actor, s16 arg1) {
+/* One frame of the player's second animation track, stepping as func_8003234C does.
+ * `parts` (kept at +0x106) says which parts func_800325D4 takes from this track. */
+void func_800323FC(u8 *actor, s16 parts) {
     Frame_800323FC *frame;
     s8 next;
     s32 count;
 
     count = actor[0x101];
     frame = *(Frame_800323FC **)(actor + 0xFC);
-    *(s16 *)(actor + 0x106) = arg1;
+    *(s16 *)(actor + 0x106) = parts;
     count--;
     actor[0x101] = count;
     if ((count << 24) == 0) {
