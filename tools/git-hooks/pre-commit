@@ -2,6 +2,7 @@
 # Check the reporting rules without requiring a cached build in the checkout.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+python3 -B tools/git-hooks/private_check.py staged
 while IFS= read -r -d '' path; do
     case "$path" in
         disks/README.md) ;;

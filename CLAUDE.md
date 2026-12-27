@@ -51,6 +51,16 @@ Goal: C source that recompiles to a byte-for-byte identical binary.
 - Preprocessor: system `cpp` via the `CPP=cpp` override (required on every make invocation).
 - include/macro.inc has added no-op macros (nonmatching/enddlabel/alabel) for modern spimdisasm.
 
+## Private information never goes into Git (owner's rule, 2026-12-27)
+- No personal email, real name, chat or transcript, network detail, key or
+  password in a file, a commit message or a commit's author. The repository is
+  public. Commit with GitHub's no-reply address.
+- No new handoffs, plans or session notes: they go in `.mml/`, which Git ignores.
+- No game files and no dumps of the game's code or data.
+- The hooks in `tools/git-hooks/` check this. Never pass `--no-verify`. If a
+  check stops you, remove the value; do not reword around the check.
+- Look at what a push would send before pushing.
+
 ## Workflow rules
 - ALL commits go to the `dev` working branch. NEVER commit to or merge into
   `main` — only the user promotes confirmed work to main.
