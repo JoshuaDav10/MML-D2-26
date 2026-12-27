@@ -153,7 +153,54 @@ void func_800D8AB8(u8 *shot)
     ScaleMatrix(shot + 0x8C, &scale);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM10R/../../../asm/ARM10R/ovl0__progbin_r3_shl0d.bin/nonmatchings/Code800D8804", func_800D8D08);
+typedef struct { s16 x, y, z, pad; } Sv_800D8D08;
+typedef struct { s32 x, y, z, pad; } Vec_800D8D08;
+typedef struct { u8 pad0; u8 length; u8 pad2[2]; s32 width; s32 color; } Trail_800D8D08;
+
+/* Draw the shot's trail as segments ahead of its position, one per 8 units of the
+   length at 0xBD and a shorter one for the rest, then clear each segment's words. */
+void func_800D8D08(u8 *shot) {
+    void func_8003430C();
+    Vec_800D8D08 step;
+    Sv_800D8D08 a;
+    Sv_800D8D08 b;
+    Trail_800D8D08 *trail = (Trail_800D8D08 *)(shot + 0xBC);
+    u8 i;
+    s32 rest;
+    s32 end;
+
+    step.x = *(s16 *)(shot + 0x44) << 8;
+    step.y = *(s16 *)(shot + 0x46) << 8;
+    step.z = *(s16 *)(shot + 0x48) << 8;
+    for (i = 0; i < (trail->length >> 3); i++) {
+        end = i * 8 | 6;
+        a.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)end) >> 16;
+        a.y = (*(s32 *)(shot + 0x20) + step.y * (u8)end) >> 16;
+        a.z = (*(s32 *)(shot + 0x24) + step.z * (u8)end) >> 16;
+        end = i * 8 | 1;
+        b.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)end) >> 16;
+        b.y = (*(s32 *)(shot + 0x20) + step.y * (u8)end) >> 16;
+        b.z = (*(s32 *)(shot + 0x24) + step.z * (u8)end) >> 16;
+        func_8003430C(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
+                      shot + 0xCC + i * 4, trail->color | 0x08000000, 0, 0x80);
+        *(s32 *)(shot + i * 8 + 0xCC) = 0;
+        *(s32 *)(shot + i * 8 + 0xD0) = 0;
+    }
+    rest = trail->length & 7;
+    if (rest != 0 && i < 8) {
+        a.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)(i * 8 | rest)) >> 16;
+        a.y = (*(s32 *)(shot + 0x20) + step.y * (u8)(i * 8 | rest)) >> 16;
+        a.z = (*(s32 *)(shot + 0x24) + step.z * (u8)(i * 8 | rest)) >> 16;
+        b.x = (*(s32 *)(shot + 0x1C) + step.x * ((i * 8) & 0xF8)) >> 16;
+        b.y = (*(s32 *)(shot + 0x20) + step.y * ((i * 8) & 0xF8)) >> 16;
+        b.z = (*(s32 *)(shot + 0x24) + step.z * ((i * 8) & 0xF8)) >> 16;
+        func_8003430C(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
+                      shot + 0xCC + i * 4, trail->color | 0x08000000, 0, 0x80);
+        *(s32 *)(shot + i * 8 + 0xCC) = 0;
+        *(s32 *)(shot + i * 8 + 0xD0) = 0;
+    }
+}
+
 
 #include "types.h"
 typedef struct { s32 x, y, z, w; } Vector_800D9010;

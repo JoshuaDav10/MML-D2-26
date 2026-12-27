@@ -134,7 +134,9 @@ def check_tools():
 
 
 # Later changes to maspx, in the order they are applied on top of maspx.patch.
-MASPX_STEPS = ("maspx-div.patch", "maspx-pause.patch", "maspx-other.patch", "maspx-root.patch")
+MASPX_STEPS = (
+    "maspx-div.patch", "maspx-pause.patch", "maspx-other.patch", "maspx-root.patch", "maspx-load.patch",
+)
 # The only installed trees eligible for the in-place, offline upgrade, and
 # how many of those steps each already has.
 OLD_MASPX = {
@@ -142,6 +144,7 @@ OLD_MASPX = {
     "35f8b4b2a35cb84ec68b1989a447082323bb7226f55b00d9a876735dda9bdd84": 1,
     "4f3bea4e42cf4a6c7bf23090e0cea675b5a464557a92df96f3c15ba64ce88e1b": 2,
     "cf2b187da65dcfa276e971236ca617cc0b366df53178029f4e8638919585aab2": 3,
+    "5f0f40a30a83ac1cb09a72763cf56e057906a38b4437fe532aee154a0c7ac84f": 4,
 }
 
 

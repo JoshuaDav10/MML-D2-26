@@ -1,0 +1,35 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -266,6 +266,7 @@
+     def process_lines(self):
+         self.is_reorder = True
+         self.skip_instructions = 0
++        self.pause_after_load = ""
+         self.file_num = 1
+ 
+         res = []
+@@ -341,7 +342,9 @@
+                 if inst == next_instruction:
+                     op, *_ = inst.strip().split()
+                     if op in load_mnemonics:
+-                        # allow for $at handling later in the script
++                        # allow for $at handling later in the script, which
++                        # also adds the pause a plain load still needs
++                        self.pause_after_load = inst
+                         skip = 0
+                         break
+                     else:
+@@ -718,6 +721,13 @@
+                     )
+             else:
+                 res.append(line)
++                if self.pause_after_load == line:
++                    # A plain load is one instruction, and the multiply or
++                    # divide after it does not read what it loads, so no
++                    # load-delay nop follows: the pause after mflo/mfhi is
++                    # one short (ARM10R/func_800D8D08: mflo; lw; nop; mult).
++                    res.append("nop  # DEBUG: mflo/mfhi, one plain load, then mult/div")
++            self.pause_after_load = ""
+ 
+         elif op in ("sb", "sh", "sw", "swl", "swr"):
+             # Stores need no load-delay handling, but bare-symbol+reg

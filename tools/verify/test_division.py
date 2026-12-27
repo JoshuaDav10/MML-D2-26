@@ -88,6 +88,26 @@ class PauseTests(unittest.TestCase):
                 out = run([op + "\t$3,$4,$5", "mult\t$3,$6"])
                 self.assertEqual(out[out.index(move + "\t$3") + 1 :], ["nop", "nop", "mult\t$3,$6"])
 
+    def test_a_plain_load_before_the_next_multiply_is_followed_by_one_nop(self):
+        # ARM10R/func_800D8D08: mflo a0; lw v0,28(s1); nop; mult a2,v1. The
+        # multiply does not read the load, so no load-delay nop fills the pause.
+        # All 112 such places in the original programs have exactly one nop.
+        src = ["mult\t$4,$3", "mflo\t$4", "lw\t$2,28($17)", "mult\t$6,$3"]
+        out = run(src)
+        self.assertEqual(out[out.index("mflo\t$4") + 1 :], ["lw\t$2,28($17)", "nop", "mult\t$6,$3"])
+        # The multiply reads the load: the load-delay nop is the pause. Still one.
+        src = ["mult\t$4,$3", "mflo\t$11", "lw\t$6,52($sp)", "mult\t$6,$2"]
+        out = run(src)
+        self.assertEqual(out[out.index("mflo\t$11") + 1 :], ["lw\t$6,52($sp)", "nop", "mult\t$6,$2"])
+
+    def test_the_pause_after_a_load_is_for_that_load_only(self):
+        # Two instructions already stand between: no nop. A later plain load gets none either.
+        src = ["mflo\t$4", "lw\t$2,28($17)", "addu\t$5,$5,$7", "mult\t$6,$3", "lw\t$2,28($17)", "addu\t$5,$5,$7"]
+        self.assertEqual(run(src), src)
+        # A load through a symbol is two instructions (lui, lw) and needs no nop.
+        out = run(["mflo\t$4", "lw\t$2,D_800A395C", "mult\t$6,$3"])
+        self.assertNotIn("nop", [line.split("#")[0].strip() for line in out])
+
     def test_unsigned_remainder_is_written_out_like_the_divide(self):
         self.assertEqual(run(["remu\t$2,$3,$4"]), [
             "divu\t$zero,$3,$4", "bnez\t$4,.L_NOT_DIV_BY_ZERO_0", "nop", "break\t0x7",
