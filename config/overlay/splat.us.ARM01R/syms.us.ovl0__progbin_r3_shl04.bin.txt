@@ -1,0 +1,5 @@
+// Data inside this weapon program is named W_ADDRESS, not D_ADDRESS. The assembler step
+// (tools/maspx, ASPSX_REGFIRST_SYM_PREFIXES) orders the operands of an indexed load by the
+// symbol's name, and D_800D is on its list for the main program's sake. In a weapon
+// program every such load has the other order. Real names replace these in time.
+W_800D8C44 = 0x800D8C44;

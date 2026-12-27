@@ -9,14 +9,14 @@ typedef struct { s16 x, y, z, w; } Pos_800D8884;
 
 /* Set up a shot: play its sound and give it its first state, position copies and timer. */
 void func_800D8884(u8 *shot) {
-    extern u8 D_800D96F8[];
+    extern u8 W_800D96F8[];
     extern void func_800354E0();
     extern void func_800D9570();
     void func_8002F9C4();
     extern void func_800D8F50();
     extern void Sound_call2();
 
-    *(u8 **)(shot + 0x78) = D_800D96F8;
+    *(u8 **)(shot + 0x78) = W_800D96F8;
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
     *(s32 *)(shot + 0xC4) = 0;
@@ -89,12 +89,12 @@ void func_800D9608();
 /* Sets up a shot: its matrix from the player's heading, its start position from D_800B5578, and a counter from weapon stat 9. */
 void func_800D8A98(u8 *shot)
 {
-    extern u8 D_800D96F8[];
+    extern u8 W_800D96F8[];
     A3SVec rotation;
     A3Vec scale;
     s32 stat;
 
-    *(u8 **)(shot + 0x78) = D_800D96F8;
+    *(u8 **)(shot + 0x78) = W_800D96F8;
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;

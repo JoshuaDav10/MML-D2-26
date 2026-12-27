@@ -116,7 +116,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D9010;
 s32 func_800D9010(u8 *shot) {
     s32 func_80049C54();
     u8 *func_80031618();
-    extern u8 D_800D92A8[];
+    extern u8 W_800D92A8[];
     Vector_800D9010 velocity;
     Short4_800D9010 next;
     Short4_800D9010 point;
@@ -134,7 +134,7 @@ s32 func_800D9010(u8 *shot) {
         point.x = (*(s32 *)(shot + 0x1C) + velocity.x * i) >> 16;
         point.y = (*(s32 *)(shot + 0x20) + velocity.y * i) >> 16;
         point.z = (*(s32 *)(shot + 0x24) + velocity.z * i) >> 16;
-        if (func_80049C54(&next, &point, D_800D92A8, 0xFFFF) != 0) {
+        if (func_80049C54(&next, &point, W_800D92A8, 0xFFFF) != 0) {
             if ((*(u16 *)0x1F800002 & 3) == 0) {
                 child = func_80031618();
                 if (child != 0) {

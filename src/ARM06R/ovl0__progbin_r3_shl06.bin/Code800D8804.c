@@ -155,8 +155,8 @@ void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     extern void ApplyMatrix();
     extern s32 func_80037634();
     extern void func_800D8CB8();
-    extern u8 D_800D9090[];
-    extern Frame_800D8E44 D_800D909C[];
+    extern u8 W_800D9090[];
+    extern Frame_800D8E44 W_800D909C[];
     extern u8 Player_work[];
     Sv_800D8E44 dir;
     Sv_800D8E44 angles;
@@ -165,7 +165,7 @@ void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     u32 speed;
     s32 drop;
 
-    *(u8 **)(shot + 0x78) = D_800D9090;
+    *(u8 **)(shot + 0x78) = W_800D9090;
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 2;
@@ -198,8 +198,8 @@ void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     *(s16 *)(shot + 0x94) = *(s16 *)(shot + 0x18) = *(s16 *)(shot + 0x26);
     *(Vec_800D8E44 *)(shot + 0x34) = *(Vec_800D8E44 *)(shot + 0x1C);
     *(Sv_800D8E44 *)(shot + 0x2C) = *(Sv_800D8E44 *)(shot + 0x14);
-    shot[0x96] = D_800D909C[0].first;
-    shot[0x97] = D_800D909C[0].second;
+    shot[0x96] = W_800D909C[0].first;
+    shot[0x97] = W_800D909C[0].second;
     *(s16 *)(shot + 0x98) = 0x18;
     shot[0xB] = 0;
     func_800D8CB8(shot, &matrix);

@@ -20,7 +20,7 @@ void func_800D8854(u8 *shot) {
     void func_8002F9C4();
     void Sound_call2();
     extern u8 Player_work[];
-    extern u8 D_800D8F7C[];
+    extern u8 W_800D8F7C[];
     u8 *matrix = shot + 0x8C;
     Short4_800D8854 angle;
     Vector_800D8854 vec;
@@ -28,7 +28,7 @@ void func_800D8854(u8 *shot) {
     s32 x, y, z;
 
     func_800354E0(*(s8 *)(shot + 0xD));
-    *(u8 **)(shot + 0x78) = D_800D8F7C;
+    *(u8 **)(shot + 0x78) = W_800D8F7C;
     shot[0x74] = 1;
     *(s32 *)(shot + 0xCC) = 0xF0;
     shot[0] |= 6;

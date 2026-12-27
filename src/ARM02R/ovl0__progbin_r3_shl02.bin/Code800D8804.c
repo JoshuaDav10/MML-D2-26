@@ -12,7 +12,7 @@ s32 rand(void);
 void func_800D8F08(u8 *actor, s32 variant);
 void ApplyMatrix(void *, void *, void *);
 extern s8 D_800B56B7, D_800B56B8;
-extern u8 D_800D9008[];
+extern u8 W_800D9008[];
 void func_800354E0(s32);
 s32 func_80037634(void *, s32);
 s32 func_80039B80(void);
@@ -76,7 +76,7 @@ void func_800D8854(Shot_800D8854 *shot) {
     shot->flags |= 6;
     shot->xC4 = 0;
     shot->xC8 = 0;
-    shot->x78 = D_800D9008;
+    shot->x78 = W_800D9008;
     shot->x6 |= 0x20;
     if (shot->opts & 0x40) {
         rot.x = shot->pitch;

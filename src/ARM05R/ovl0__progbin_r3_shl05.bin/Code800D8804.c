@@ -21,8 +21,8 @@ void func_800D8928(u8 *shot) {
     extern void Sound_call2();
     extern s8 D_800B56CE[];
     extern Row_800D8928 D_80089C70[];
-    extern u8 D_800D95B0[];
-    extern Frame_800D8928 D_800D95BC[];
+    extern u8 W_800D95B0[];
+    extern Frame_800D8928 W_800D95BC[];
     Sv_800D8928 dir;
     Sv_800D8928 angles;
     Vec_800D8928 aimed;
@@ -62,9 +62,9 @@ void func_800D8928(u8 *shot) {
     *(s32 *)(shot + 0x38) = *(s32 *)(shot + 0x20);
     *(s32 *)(shot + 0x3C) = *(s32 *)(shot + 0x24) - (*(s16 *)(shot + 0x48) << 10);
     func_80030150(shot + 0x34, shot + 0x2C);
-    *(u8 **)(shot + 0x78) = D_800D95B0;
-    shot[0x96] = D_800D95BC[0].first;
-    shot[0x97] = D_800D95BC[0].second;
+    *(u8 **)(shot + 0x78) = W_800D95B0;
+    shot[0x96] = W_800D95BC[0].first;
+    shot[0x97] = W_800D95BC[0].second;
     *(s16 *)(shot + 0x98) = 0x18;
     shot[0] |= 2;
     shot[0x74] = 1;
@@ -228,15 +228,15 @@ void func_800D9450(u8 *shot, u8 *child)
     *(A3SVec *)(child + 0x38) = *(A3SVec *)(shot + 0x14);
 }
 
-/* Set D_800D9600 from func_800D9508 of the shot's position against D_800B51C4:
+/* Set W_800D9600 from func_800D9508 of the shot's position against D_800B51C4:
    its result over 64, held at 0x80 from 0x1C00 up. */
 void func_800D94C0(u8 *shot) {
     extern u32 func_800D9508();
     extern u8 D_800B51C4[];
-    extern u32 D_800D9600;
+    extern u32 W_800D9600;
     u32 distance = func_800D9508(D_800B51C4, shot + 0x14);
 
-    D_800D9600 = (distance < 0x1C00) ? (distance >> 6) : 0x80;
+    W_800D9600 = (distance < 0x1C00) ? (distance >> 6) : 0x80;
 }
 
 INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D9508);

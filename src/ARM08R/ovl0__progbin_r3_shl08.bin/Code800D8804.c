@@ -18,14 +18,14 @@ void func_800D8854(u8 *shot) {
     extern void func_800354E0();
     extern s32 func_80037634();
     extern void Sound_call2();
-    extern u8 D_800D90CC[];
+    extern u8 W_800D90CC[];
     extern u8 Player_work[];
     Sv_800D8854 dir;
     Vec_800D8854 aimed;
     u8 *matrix;
     s32 heading;
 
-    *(u8 **)(shot + 0x78) = D_800D90CC;
+    *(u8 **)(shot + 0x78) = W_800D90CC;
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
@@ -99,22 +99,22 @@ INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3
 #include "types.h"
 /*
  * Draws the shot's trail as four line packets: from the position through the
- * four stored ones at 0xD4, with a colour pair per segment from D_800D90F8.
+ * four stored ones at 0xD4, with a colour pair per segment from W_800D90F8.
  */
 void func_800D8F98(u8 *shot) {
     u32 *func_8002D4B8();
-    extern u32 D_800D90F8[];
-    extern u32 D_800D90FC[];
-    extern u32 D_800D9100[];
+    extern u32 W_800D90F8[];
+    extern u32 W_800D90FC[];
+    extern u32 W_800D9100[];
     u32 *line;
     s32 i;
 
     line = func_8002D4B8();
     if (line != 0) {
         line[0] = *(u32 *)(shot + 0x14);
-        line[1] = D_800D90FC[0] | 0x52000000;
+        line[1] = W_800D90FC[0] | 0x52000000;
         line[2] = *(u32 *)(shot + 0xD4);
-        line[3] = D_800D90F8[0];
+        line[3] = W_800D90F8[0];
         line[4] = (*(s16 *)(shot + 0x18) << 16) | *(u16 *)(shot + 0xD8);
         line[6] = 0xE1000020;
     }
@@ -122,9 +122,9 @@ void func_800D8F98(u8 *shot) {
         line = func_8002D4B8();
         if (line != 0) {
             line[0] = *(u32 *)(shot + i * 8 + 0xD4);
-            line[1] = D_800D9100[i] | 0x52000000;
+            line[1] = W_800D9100[i] | 0x52000000;
             line[2] = *(u32 *)(shot + i * 8 + 0xDC);
-            line[3] = D_800D9100[i - 1];
+            line[3] = W_800D9100[i - 1];
             line[4] = (*(s16 *)(shot + i * 8 + 0xD8) << 16) | *(u16 *)(shot + i * 8 + 0xE0);
             line[6] = 0xE1000020;
         }
