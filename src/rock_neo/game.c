@@ -157,11 +157,11 @@ void Game_play_step(GAME_WORK* gw) {
         u8 step, stage, area, fadeIn, fadeOut;
     } Request_800158F0;
     extern s32 Area_map_flags[];
-    extern s32 D_800A39F0[];
-    extern s32 D_800A39F4;
-    extern s32 D_800A39F8;
-    extern Vec_800158F0 D_800A3A00;
-    extern u8 D_800C0C24;
+    extern s32 Camera_eye_x[];
+    extern s32 Camera_eye_y;
+    extern s32 Camera_eye_z;
+    extern Vec_800158F0 Camera_eye_prev;
+    extern u8 Pad_type;
     extern u8 Scene_work;
     void Game_frame_step(void);
     void Game_step_after_fade(GAME_WORK*);
@@ -191,7 +191,7 @@ void Game_play_step(GAME_WORK* gw) {
                 gw->x1++;
             }
             Game_frame_step();
-            D_800A3A00 = *(Vec_800158F0*)D_800A39F0;
+            Camera_eye_prev = *(Vec_800158F0*)Camera_eye_x;
             Sound_area_music_start();
         }
         break;
@@ -206,9 +206,9 @@ void Game_play_step(GAME_WORK* gw) {
                     offset.y = 0;
                     offset.x = request->x - *(u16*)((u8*)player + 0x14);
                     offset.z = request->z - *(u16*)((u8*)player + 0x18);
-                    D_800A39F0[0] += offset.x;
-                    D_800A39F4 += offset.y;
-                    D_800A39F8 += offset.z;
+                    Camera_eye_x[0] += offset.x;
+                    Camera_eye_y += offset.y;
+                    Camera_eye_z += offset.z;
                     Camera_move_shift(&offset);
                     Obj_work_flag_change(0x200, 0x80);
                     Obj_area_carry(0x1FE, &offset);
@@ -228,7 +228,7 @@ void Game_play_step(GAME_WORK* gw) {
                the original loads its address, as sub_scrn.c does. */
         } else if (Scene_work == 0 && Screen_fade_state == 0 && !(*(u32*)0x80098A58 & 0xF000000) &&
                    (s16)player->life >= 0 && (s8)player->xBD == 0 && player->x0[8] == 1) {
-            if ((Pad_pressed & 8) || D_800C0C24 == 0xFF) {
+            if ((Pad_pressed & 8) || Pad_type == 0xFF) {
                 *(s32*)&gw->routine_0 = 4;
                 break;
             }
@@ -305,7 +305,7 @@ void Game_play_step(GAME_WORK* gw) {
     }
 }
 
-extern u32 D_800A4D40[2][0x1000];
+extern u32 Main_ot_tbl[2][0x1000];
 
 /* One frame of the world, with the stack in the scratchpad. In order: play time digits; updates of
    event works, players, player distances, status display, big actors, actors, shots, effects with
@@ -341,7 +341,7 @@ void Game_frame_step(void) {
     func_800175FC();
     Actor_draw_all();
     length = 0x1000; /* entries in one ordering table */
-    addPrims((u8*)Draw_buf_now + 0x80, &D_800A4D40[*(u8*)0x1F800000][length - 1], D_800A4D40[*(u8*)0x1F800000]);
+    addPrims((u8*)Draw_buf_now + 0x80, &Main_ot_tbl[*(u8*)0x1F800000][length - 1], Main_ot_tbl[*(u8*)0x1F800000]);
 }
 
 #include "stage_spawn_point.h"
@@ -373,8 +373,8 @@ unknown_t Pl_pos_set(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) {
 /* Game routine 4, the sub screen: stops drawing the old frame, fades, runs the sub screen until it
    reports done, reloads changed equipment and returns to play. */
 void Game_sub_screen_step(GAME_WORK* gw) {
-    extern s32 D_80098810;
-    extern s32 D_80098864;
+    extern s32 Draw_stop_flag;
+    extern s32 Prim_buf_set;
     void Pl_equip_file_load();
     void Sub_screen_work_init();
     PL_WORK* player = &Player_work;
@@ -382,8 +382,8 @@ void Game_sub_screen_step(GAME_WORK* gw) {
     switch (gw->x1) {
     case 0:
         if (*(u8*)0x1F800000 != 0) {
-            D_80098810 = 1;
-            D_80098864 = 1;
+            Draw_stop_flag = 1;
+            Prim_buf_set = 1;
             MojiTaskKill();
             Game_logo_init();
             Sound_voice_off(0x10);
@@ -394,7 +394,7 @@ void Game_sub_screen_step(GAME_WORK* gw) {
         }
         break;
     case 1:
-        D_80098810 = 0;
+        Draw_stop_flag = 0;
         Sub_screen_work_init();
         Cd_xa_control(0, 1, 0);
         gw->x1++;
@@ -403,14 +403,14 @@ void Game_sub_screen_step(GAME_WORK* gw) {
         *(u8*)&gw->x1 += ((s32 (*)(void))Sub_screen_run)();
         break;
     case 3:
-        D_80098810 = 1;
-        D_80098864 = 0;
+        Draw_stop_flag = 1;
+        Prim_buf_set = 0;
         Pl_equip_file_load();
         gw->x1++;
         break;
     case 4:
         if (Cd_read_sync2() == 0) {
-            D_80098810 = 0;
+            Draw_stop_flag = 0;
             Sub_screen_sound_reinit(player);
             player->xBD &= 0xBF;
             MojiTaskKill();
@@ -425,7 +425,7 @@ void Game_sub_screen_step(GAME_WORK* gw) {
 /* Game routine 5: fades out, loads the SUPPORT program (one of two files, by stage and area) and
    runs its menu, then reloads and returns to play or to the area change the menu queued. */
 void Game_support_step(GAME_WORK* gw) {
-    extern s32 D_80098810;
+    extern s32 Draw_stop_flag;
     void Game_frame_step(void);
     void Game_support_exit_set(s32);
     void Sound_area_music_start();
@@ -453,7 +453,7 @@ void Game_support_step(GAME_WORK* gw) {
         Game_frame_step();
         break;
     case 1:
-        if (D_80098810 == 0) {
+        if (Draw_stop_flag == 0) {
             Game_frame_step();
         } else {
             gw->x1++;

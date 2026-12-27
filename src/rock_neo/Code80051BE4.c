@@ -195,7 +195,7 @@ s32 Obj_solid_collide(void *arg0, void *arg1, void *owner, s32 index, s32 damage
         u8 pad11C[0x188 - 0x11C];
         s32 damage;
     } Actor_80051F08;
-    extern s32 D_80098AC4[];
+    extern s32 Obj_floor_point_y[];
     void Obj_point_get_fixed();
     void Map_body_box_set();
     s32 Obj_class_from_id();
@@ -299,9 +299,9 @@ s32 Obj_solid_collide(void *arg0, void *arg1, void *owner, s32 index, s32 damage
     actor->fine.x = now.x;
     actor->fine.z = now.z;
     if (Obj_boxes_floor_find(actor, arg0, &from, flags, flat) != 0) {
-        if (D_80098AC4[0] - 0x40000 < actor->fine.y && actor->fine.y < D_80098AC4[0] + 0x200000
+        if (Obj_floor_point_y[0] - 0x40000 < actor->fine.y && actor->fine.y < Obj_floor_point_y[0] + 0x200000
             && actor->airborne == 0) {
-            actor->fine.y = D_80098AC4[0];
+            actor->fine.y = Obj_floor_point_y[0];
             actor->riding = 1;
             actor->carriedBy = owner;
         } else {

@@ -15,7 +15,7 @@ void Sound_call(s32 code, s32 arg1, s32 arg2);
 
 void Sound_seq_stop_all(void);
 
-extern u8 D_80098AFD[];
+extern u8 Sound_slot_playing[];
 
 extern u8 Sound_code_tbl[];
 
@@ -95,18 +95,18 @@ s32 SsUtKeyOffV();
 void SpuSetKey(s32, u32);
 
 extern s32 Sound_reverb_tbl[];
-extern s32 *D_800AD15C[];
-extern s16 D_80082274;
-extern s16 D_800822D6;
-extern s16 D_80082218;
+extern s32 *Sound_reverb_now[];
+extern s16 Sound_song_st0a_area0;
+extern s16 Sound_song_st13_area11;
+extern s16 Sound_song_st1b_area6;
 s32 Sce_flag_test(s32);
 extern void (*Unk_stage_func_tbl[])(s32);
 extern s32 Sound_flags; // lui-accessed (not sdata)
 extern s8 Game_work[]; // this TU only reads byte x53; full type in game.h
 
-extern s16 D_8008222A;
-extern s16 D_8008222C;
-extern s16 D_80082278;
+extern s16 Sound_song_st04_area5;
+extern s16 Sound_song_st05_area0;
+extern s16 Sound_song_st0c_area0;
 
 /* Stage 0x04's entry in Unk_stage_func_tbl: sets the song of its areas 0-5 to 7
  * or 2 by story flags 6 and 0x2C. */
@@ -117,7 +117,7 @@ void func_800198C0(void) {
 
     a = (Sce_flag_test(6) == 0 || Sce_flag_test(0x2C) != 0) ? 7 : 2;
     i = 5;
-    p = &D_8008222A;
+    p = &Sound_song_st04_area5;
     do {
         *p-- = a;
     } while (--i >= 0);
@@ -141,16 +141,16 @@ void func_80019918(void) {
     if (v != 0) v = 0x7;
     else v = 0x39;
 done:
-    D_8008222C = v;
+    Sound_song_st05_area0 = v;
 }
 
 /* Stage 0x0A's song fixup: area 0 gets 0x29 when Game_work byte 0x53 is 1, else
  * 0x108. What that byte records is unknown. */
 void func_8001997C(void) {
     if (Game_work[0x53] == 1) {
-        D_80082274 = 0x29;
+        Sound_song_st0a_area0 = 0x29;
     } else {
-        D_80082274 = 0x108;
+        Sound_song_st0a_area0 = 0x108;
     }
 }
 
@@ -172,10 +172,10 @@ void func_800199A4(void) {
         out = 0x108;
         break;
     }
-    D_80082278 = out;
+    Sound_song_st0c_area0 = out;
 }
 
-extern s16 D_800822A6;
+extern s16 Sound_song_st10_area5;
 
 /* Stage 0x10's song fixup: areas 0-5 get 0x17 when Game_work byte 0x53 is 1,
  * else 0x108. */
@@ -184,13 +184,13 @@ void func_800199F8(void) {
     s32 i;
     s16 v = (Game_work[0x53] == 1) ? 0x17 : 0x108;
     i = 5;
-    p = &D_800822A6;
+    p = &Sound_song_st10_area5;
     for (; i >= 0; i--) {
         *p-- = v;
     }
 }
 
-extern s16 D_800822B0;
+extern s16 Sound_song_st11_area4;
 
 /* Stage 0x11's song fixup: areas 0-4 get 0x17 when Game_work byte 0x53 is 1,
  * else 0x108. */
@@ -199,7 +199,7 @@ void func_80019A34(void) {
     s32 i;
     s16 v = (Game_work[0x53] == 1) ? 0x17 : 0x108;
     i = 4;
-    p = &D_800822B0;
+    p = &Sound_song_st11_area4;
     for (; i >= 0; i--) {
         *p-- = v;
     }
@@ -209,14 +209,14 @@ void func_80019A34(void) {
  * 0x30. */
 void func_80019A70(void) {
     if (Sce_flag_test(0x1E1)) {
-        D_800822D6 = 0x25;
+        Sound_song_st13_area11 = 0x25;
     } else {
-        D_800822D6 = 0x30;
+        Sound_song_st13_area11 = 0x30;
     }
 }
 
-extern u16 D_800822F2;
-extern u16 D_800822F4;
+extern u16 Sound_song_st1a_area1;
+extern u16 Sound_song_st1a_area2;
 
 /* Stage 0x1A's song fixup: areas 1 and 2 get 0x2D when story flag 0x35 is set,
  * else no song. */
@@ -224,21 +224,21 @@ void func_80019AA4(void) {
     s32 v = Sce_flag_test(0x35);
     if (v != 0) v = 0x2D;
     else v = 0xFFFF;
-    D_800822F2 = v;
-    D_800822F4 = v;
+    Sound_song_st1a_area1 = v;
+    Sound_song_st1a_area2 = v;
 }
 
 /* Stage 0x1B's song fixup: area 6 gets 0x25 once story flag 0x1E1 is set, else
  * 0x30. */
 void func_80019AE0(void) {
     if (Sce_flag_test(0x1E1)) {
-        D_80082218 = 0x25;
+        Sound_song_st1b_area6 = 0x25;
     } else {
-        D_80082218 = 0x30;
+        Sound_song_st1b_area6 = 0x30;
     }
 }
 
-extern u16 D_80082314[];
+extern u16 Sound_song_st1d_tbl[];
 
 /* Stage 0x1D's song fixup, for one area: the current one, or with `incoming` the
  * one being entered. Its song is 0x3A, 0x3B or 0x3C by area number modulo 3, or
@@ -253,13 +253,13 @@ void func_80019B14(s32 incoming) {
     }
     switch ((s8)(area % 3)) {
     case 0:
-        D_80082314[area] = Sce_flag_test(0x616) ? 0xFFFF : 0x3A;
+        Sound_song_st1d_tbl[area] = Sce_flag_test(0x616) ? 0xFFFF : 0x3A;
         break;
     case 1:
-        D_80082314[area] = Sce_flag_test(0x617) ? 0xFFFF : 0x3B;
+        Sound_song_st1d_tbl[area] = Sce_flag_test(0x617) ? 0xFFFF : 0x3B;
         break;
     case 2:
-        D_80082314[area] = Sce_flag_test(0x68) ? 0xFFFF : 0x3C;
+        Sound_song_st1d_tbl[area] = Sce_flag_test(0x68) ? 0xFFFF : 0x3C;
         break;
     }
 }
@@ -340,15 +340,15 @@ void Sound_init(void) {
     void SsSetSerialVol(s32, s32, s32);
     void SpuSetEnv(SpuEnv_80019DE0 *);
     void SsStart(void);
-    extern u8 D_800C1010[];
+    extern u8 Sound_seq_table[];
     extern u8 Sound_queue[];
     extern u8 *Sound_queue_end;
     extern u8 Sound_fade_bits;
-    extern s16 D_800AD144, D_800AD146, D_800AD148, D_800AD14A;
-    extern s16 D_800AD14C, D_800AD14E, D_800AD150, D_800AD152;
-    extern u8 D_800AD158, D_800AD159, D_800AD15A;
-    extern s32 D_800AD160;
-    extern s8 D_80098AFA[];
+    extern s16 Sound_master_volume, Sound_cd_volume, Sound_effect_volume, Sound_seq_volume;
+    extern s16 Sound_master_fade, Sound_cd_fade, Sound_effect_fade, Sound_seq_fade;
+    extern u8 Sound_reserved_voices, Sound_reserved_voices_set, Sound_reverb_step;
+    extern s32 Sound_reverb_applied;
+    extern s8 Sound_slot_kind[];
     extern u8 Sound_seq_files[];
     extern u8 Player_work[];
     extern u8 *p_Player_work;
@@ -357,27 +357,27 @@ void Sound_init(void) {
     s32 offset;
 
     SsInit();
-    SsSetTableSize(D_800C1010, 4, 4);
+    SsSetTableSize(Sound_seq_table, 4, 4);
     SsSetTickMode(1);
     Sound_queue_end = Sound_queue;
     Sound_fade_bits = 0;
     Sound_flags = 0;
-    D_800AD144 = 0x7F;
-    D_800AD146 = 0x7F;
-    D_800AD148 = 0x40;
-    D_800AD14A = 0x64;
+    Sound_master_volume = 0x7F;
+    Sound_cd_volume = 0x7F;
+    Sound_effect_volume = 0x40;
+    Sound_seq_volume = 0x64;
     Sound_fade_speed = 4;
-    D_800AD152 = 0x7F;
-    D_800AD150 = 0x7F;
-    D_800AD14E = 0x7F;
-    D_800AD14C = 0x7F;
-    D_800AD158 = 0xF;
-    D_800AD159 = 0;
+    Sound_seq_fade = 0x7F;
+    Sound_effect_fade = 0x7F;
+    Sound_cd_fade = 0x7F;
+    Sound_master_fade = 0x7F;
+    Sound_reserved_voices = 0xF;
+    Sound_reserved_voices_set = 0;
     SsSetSerialAttr(0, 0, 1);
     SsSetSerialVol(0, 0x7F, 0x7F);
-    D_800AD15A = 0;
-    D_800AD160 = 0;
-    D_800AD15C[0] = Sound_reverb_tbl;
+    Sound_reverb_step = 0;
+    Sound_reverb_applied = 0;
+    Sound_reverb_now[0] = Sound_reverb_tbl;
     for (i = 0; i < 5; i++) {
         offset = i * 8;
         *(s16 *)&Game_work[0x1B8 + offset] = -1;
@@ -385,7 +385,7 @@ void Sound_init(void) {
     }
     for (i = 0; i < 4; i++) {
         offset = i * 8;
-        D_80098AFA[offset] = -1;
+        Sound_slot_kind[offset] = -1;
         Sound_seq_files[offset] = 0xFF;
     }
     p_Player_work = Player_work;
@@ -397,10 +397,10 @@ void Sound_init(void) {
 }
 
 /* Picks one of the two reverb settings (type, return volume, depth): 0 is no
- * reverb, 1 is type 2. Sce_stage_load passes the stage's entry of D_800896D4,
+ * reverb, 1 is type 2. Sce_stage_load passes the stage's entry of Sound_stage_reverb_tbl,
  * which is always 0 or 1. Sound_mix_step applies it. */
 void Sound_reverb_set(s32 index) {
-    D_800AD15C[0] = &Sound_reverb_tbl[index];
+    Sound_reverb_now[0] = &Sound_reverb_tbl[index];
 }
 
 /* Sets bit 0x800 of Sound_flags and runs the current stage's song fixup. */
@@ -462,18 +462,18 @@ void Sound_call2(s32 code, s32 *pos) {
 }
 
 extern s16 Sound_seq_slots[]; // 4 StageSeqSlot records; AFA, AFC, AFD are their kind, sepIndex, keep
-extern s8 D_80098AFA[];
-extern u8 D_80098AFC[];
+extern s8 Sound_slot_kind[];
+extern u8 Sound_slot_track[];
 s16 SsIsEos(s16, s16);
 
 /* Whether the sequence in music `slot` (0-3) is playing; 0 for an empty slot. */
 s32 Sound_seq_playing_check(s32 slot) {
     s32 playing = 0;
 
-    if (D_80098AFA[slot << 3] != -1) {
+    if (Sound_slot_kind[slot << 3] != -1) {
         s16 seq = Sound_seq_slots[slot << 2];
         if (seq != -1) {
-            playing = SsIsEos(seq, D_80098AFC[slot << 3]);
+            playing = SsIsEos(seq, Sound_slot_track[slot << 3]);
         }
     }
     return playing;
@@ -482,7 +482,7 @@ s32 Sound_seq_playing_check(s32 slot) {
 /* Sound, once a frame: applies volumes and reverb, notes which music slots are
  * playing, then hands each queued command to the player for its code's type.
  * Does nothing before Sound_init. Type 3 has no player in the table. */
-// Two IVs (i and off) keep the D_80098AFD store in the symbol-indexed
+// Two IVs (i and off) keep the Sound_slot_playing store in the symbol-indexed
 // lui/$at + addu + sb form (COMPILER_IDIOMS s4: one IV would pointer-march).
 void Sound_run(void) {
     SND_CMD *q;
@@ -491,7 +491,7 @@ void Sound_run(void) {
     if (Sound_flags != 0) {
         Sound_mix_step();
         for (i = 0, off = 0; i < 4; i++, off += 8) {
-            D_80098AFD[off] = Sound_seq_playing_check(i);
+            Sound_slot_playing[off] = Sound_seq_playing_check(i);
         }
         q = Sound_queue;
         if (Sound_queue_end != q) {
@@ -612,8 +612,8 @@ void Sound_volume_pan(void *request, u16 volume, s16 *outLeft, s16 *outRight, s1
 #undef right
 }
 
-extern s32 D_80082C70[];
-extern s32 D_80082CA0[];
+extern s32 Sound_pitch_up_tbl[];
+extern s32 Sound_pitch_down_tbl[];
 
 /* SPU pitch for a note `semitones` away from the sample's own: 0x1000 times
  * 2^(semitones/12), from the two 16.16 tables of one octave up and down. */
@@ -621,11 +621,11 @@ s32 Sound_note_pitch(s32 semitones) {
     s32 pitch = 0x1000;
     s32 ratio;
     if (semitones >= 0) {
-        ratio = D_80082C70[semitones % 12];
+        ratio = Sound_pitch_up_tbl[semitones % 12];
         pitch <<= semitones / 12;
     } else {
         semitones = -semitones;
-        ratio = D_80082CA0[semitones % 12];
+        ratio = Sound_pitch_down_tbl[semitones % 12];
         pitch >>= semitones / 12;
     }
     pitch = pitch * ratio;
@@ -724,7 +724,7 @@ void SsSeqClose(s16);
 void SsSepClose(s16);
 s16 SsSeqOpen(s32, s16);
 void SsSeqPlay(s16, s32, s32);
-extern s32 D_80098AD4[];
+extern s32 Sound_seq_data_tbl[];
 extern u8 Sound_work[];
 
 /* Command type 0, music from a SEQ file: opens it in the entry's music slot and
@@ -760,7 +760,7 @@ void Sound_seq_play(u8 *request) {
             SsSepClose(slot->handle);
         }
     }
-    slot->handle = SsSeqOpen(D_80098AD4[seq * 2], *(s16 *)(Game_work + 0x1B8 + vab * 8));
+    slot->handle = SsSeqOpen(Sound_seq_data_tbl[seq * 2], *(s16 *)(Game_work + 0x1B8 + vab * 8));
     layer = entry->tone_priority;
     slot->kind = 0;
     slot->priority = layer & 0xF;
@@ -779,8 +779,8 @@ void Sound_seq_play(u8 *request) {
 
 s16 SsSepOpen(s32, s16, s32);
 void SsSepPlay(s16, s32, s32, s32);
-extern u8 D_80098AD1[];
-extern s16 D_800AD152;
+extern u8 Sound_sep_track_count_tbl[];
+extern s16 Sound_seq_fade;
 
 /* Command type 1, music from one track of a SEP file: as Sound_seq_play, looping
  * when bit 7 of the program byte is set. A repeat of the playing song only puts
@@ -801,7 +801,7 @@ void Sound_sep_play(u8 *request) {
     }
     slot = &((StageSeqSlot *)Sound_seq_slots)[entry->tone_priority >> 4];
     if (*(s32 *)(request + 4) == 0 && slot->keep != 0 && slot->code == *(s16 *)(request + 2)) {
-        D_800AD152 = 0x7F;
+        Sound_seq_fade = 0x7F;
         return;
     }
     if ((entry->tone_priority & 0xF) < slot->priority) {
@@ -816,7 +816,7 @@ void Sound_sep_play(u8 *request) {
             SsSepClose(slot->handle);
         }
     }
-    slot->handle = SsSepOpen(D_80098AD4[seq * 2], *(s16 *)(Game_work + 0x1B8 + vab * 8), D_80098AD1[seq * 8]);
+    slot->handle = SsSepOpen(Sound_seq_data_tbl[seq * 2], *(s16 *)(Game_work + 0x1B8 + vab * 8), Sound_sep_track_count_tbl[seq * 8]);
     {
         u8 layer = entry->tone_priority;
 
@@ -946,7 +946,7 @@ void Sound_mix_step(void) {
         SsSetStereo();
     }
     handle = Sound_seq_slots;
-    slot = (StageSeqSlot *)(D_80098AFC - 4); /* the same table, walked beside its handles */
+    slot = (StageSeqSlot *)(Sound_slot_track - 4); /* the same table, walked beside its handles */
     for (i = 0; i < 4; slot++, i++, handle += 4) {
         if (*handle != -1 && slot->kind != -1) {
             volume = state->seqVolume * state->seqFade / 127;
@@ -1008,7 +1008,7 @@ void Sound_seq_stop_all(void) {
 
     handlep = Sound_seq_slots;
     for (i = 0; i < 4; i++, handlep += 4) {
-        trackp = &D_80098AFC[i * 8];
+        trackp = &Sound_slot_track[i * 8];
         handle = *handlep;
         if (handle != -1) {
             kind = ((s8 *)trackp)[-2];

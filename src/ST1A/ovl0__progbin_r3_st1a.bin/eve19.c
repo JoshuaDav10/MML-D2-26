@@ -24,7 +24,7 @@ typedef struct CHECK_BLOCK {
 typedef struct SVECTOR_ { s16 vx, vy, vz, pad; } SVECTOR_;
 
 extern struct { u8 pad0[0x14]; SVECTOR_ pos; } Player_work[]; /* base 0x800B51B0, pos @ +0x14 = 0x800B51C4 */
-extern u8 D_800A395F; /* byte 7 of the camera record at Camera_work: its routine_3 (splat name) */
+extern u8 Camera_swing; /* byte 7 of the camera record at Camera_work: its routine_3 (splat name) */
 void Swing_Camera2(s32 a, s32 b, s32 c, SVECTOR_ *p);
 
 extern void (*eve19_move_tbl[])(EVE_WORK *evp);
@@ -37,7 +37,7 @@ extern u32 Moji_flag;                 /* engine, 0x80098A58 */
 extern u16 D_800C1C8A[];              /* eve19_check_flag — ARRAY extern: target
                                          materializes the address (lui+addiu), which per
                                          LESSONS means unsized array, not scalar */
-extern u16 D_800C1C8C;                /* st1a_console_flag */
+extern u16 Small_obj36_open_request;                /* st1a_console_flag */
 extern u8  Player_status_flag[];              /* Player_work[0].status_flag (base+0xBD) */
 s32  Sce_flag_test(s32 id);
 void Sce_flag_on(s32 id);
@@ -45,7 +45,7 @@ void Sound_call(s32 req_no, s32 pos_xy, s32 pos_z);
 s32  MojiTaskExec2(s32 task_no, s32 mess_no);
 
 #define eve19_check_flag   D_800C1C8A[0]
-#define st1a_console_flag  D_800C1C8C
+#define st1a_console_flag  Small_obj36_open_request
 #define pl_status_flag     Player_status_flag[0]
 
 #define MOJI_TASK0_ON 0x8000000
@@ -350,7 +350,7 @@ s32 check_swing_camera(EVE_WORK *evp) {
         evp->routine_2++;
         break;
     case 1:
-        if (D_800A395F == 0) {
+        if (Camera_swing == 0) {
             if (evp->eve_free[0] >= 90) {
                 ret = 1;
             } else {

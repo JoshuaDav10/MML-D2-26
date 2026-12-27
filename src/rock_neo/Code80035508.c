@@ -120,8 +120,8 @@ void Pl_shot_fire(s32 ignored_a, s32 ignored_b, void *arg, s32 index, s32 first)
     } Shot_80035724;
     typedef struct { s32 attr; s32 pad[2]; } Attr_80035724;
     typedef struct { u8 type; u8 pad[11]; } Weapon_80035724;
-    extern Attr_80035724 D_800A2F50[];
-    extern Weapon_80035724 D_80089A8B[];
+    extern Attr_80035724 Hit_list_attr[];
+    extern Weapon_80035724 Weapon_shot_type_tbl[];
     Shot_80035724 *Pl_shot_alloc();
     s32 Homing_slot_alloc();
 #define actor ((Actor_80035724 *)arg)
@@ -133,7 +133,7 @@ void Pl_shot_fire(s32 ignored_a, s32 ignored_b, void *arg, s32 index, s32 first)
     if (shot != 0) {
         shot->flags = 0;
         if (index >= 0) {
-            slot = Homing_slot_alloc(shot, D_800A2F50[index].attr & 0x7FFFFF);
+            slot = Homing_slot_alloc(shot, Hit_list_attr[index].attr & 0x7FFFFF);
             shot->slot = slot;
             if ((s8)slot >= 0) {
                 shot->flags = 0x80;
@@ -142,7 +142,7 @@ void Pl_shot_fire(s32 ignored_a, s32 ignored_b, void *arg, s32 index, s32 first)
         shot->active = 1;
         if (first != 0) {
             weapon = actor->weapons[0];
-            shot->type = D_80089A8B[weapon].type;
+            shot->type = Weapon_shot_type_tbl[weapon].type;
             shot->pos[0] = actor->muzzle1[0];
             shot->pos[1] = actor->muzzle1[1];
             shot->pos[2] = actor->muzzle1[2];
@@ -151,7 +151,7 @@ void Pl_shot_fire(s32 ignored_a, s32 ignored_b, void *arg, s32 index, s32 first)
             }
         } else {
             weapon = actor->weapons[1];
-            shot->type = D_80089A8B[weapon].type;
+            shot->type = Weapon_shot_type_tbl[weapon].type;
             shot->pos[0] = actor->muzzle2[0];
             shot->pos[1] = actor->muzzle2[1];
             shot->pos[2] = actor->muzzle2[2];

@@ -21,51 +21,51 @@ void func_8001786C(void)
     }
 }
 
-/* Sends the palette copy at D_800B1168 to video memory: two blocks of 16 rows of
+/* Sends the palette copy at Palette_upload_buf to video memory: two blocks of 16 rows of
  * 256 colours, at y 240 and y 496. The main loop does this every frame. */
 void Palette_upload(void)
 {
-    extern u8 D_80097A28[];
-    extern u8 D_80097A30[];
-    extern u8 D_800B1168[];
+    extern u8 Palette_upload_rect[];
+    extern u8 Palette_upload_rect_1[];
+    extern u8 Palette_upload_buf[];
     extern void LoadImage();
-    u8 *buffer = D_800B1168;
+    u8 *buffer = Palette_upload_buf;
 
-    LoadImage(D_80097A28, buffer);
-    LoadImage(D_80097A30, buffer + 0x2000);
+    LoadImage(Palette_upload_rect, buffer);
+    LoadImage(Palette_upload_rect_1, buffer + 0x2000);
 }
 
-/* Goes through the whole palette copy at D_800B1168: sets the semi-transparency
+/* Goes through the whole palette copy at Palette_upload_buf: sets the semi-transparency
  * bit (0x8000) of every non-zero colour, except that a colour of exactly 0x8000
  * becomes 0. Run when a stage has been loaded. */
 void Palette_semi_on(void)
 {
-    extern u16 D_800B1168[];
+    extern u16 Palette_upload_buf[];
     s32 i;
     u16 color;
 
     for (i = 0x2000; i < 0x4000; i++) {
-        color = D_800B1168[i - 0x2000];
+        color = Palette_upload_buf[i - 0x2000];
         if (color != 0) {
             if (color == 0x8000) {
-                D_800B1168[i - 0x2000] = 0;
+                Palette_upload_buf[i - 0x2000] = 0;
             } else {
-                D_800B1168[i - 0x2000] = color | 0x8000;
+                Palette_upload_buf[i - 0x2000] = color | 0x8000;
             }
         }
     }
 }
 
 /* Copies three runs of 128 colours (byte offsets 0, 0x100 and 0x1300 of the
- * palette at Palette_buf) to D_80098B70, one after another. Who reads them there
+ * palette at Palette_buf) to Palette_saved_colors, one after another. Who reads them there
  * is unknown; the title task calls this as it starts. */
 void func_80017994(void)
 {
     extern u8 Palette_buf[];
-    extern u8 D_80098B70[];
+    extern u8 Palette_saved_colors[];
     extern void func_800176DC();
     u8 *src = Palette_buf;
-    u8 *dst = D_80098B70;
+    u8 *dst = Palette_saved_colors;
 
     func_800176DC(src, dst, 8);
     func_800176DC(src + 0x100, dst + 0x100, 8);
@@ -79,7 +79,7 @@ void Palette_dim_set(void)
 {
     typedef struct { u16 x; u16 y; } Row_800179FC;
     extern u8 Game_work[];
-    extern Row_800179FC D_80097A38[];
+    extern Row_800179FC Palette_dim_pos_tbl[];
     extern u16 D_8008F168[];
     u32 i;
     u32 col;
@@ -89,7 +89,7 @@ void Palette_dim_set(void)
 
     for (i = 0; i < 2; i++) {
         for (col = 0; col < 0x80; col++) {
-            color = D_8008F168[(D_80097A38[i].y << 8) + (col + D_80097A38[i].x)];
+            color = D_8008F168[(Palette_dim_pos_tbl[i].y << 8) + (col + Palette_dim_pos_tbl[i].x)];
             r = color & 0x1F;
             g = (color >> 5) & 0x1F;
             b = (color >> 10) & 0x1F;
@@ -115,7 +115,7 @@ void Palette_dim_set(void)
                 }
                 color = stp | (b << 10) | (g << 5) | r;
             }
-            (D_8008F168 + 0x2000)[(D_80097A38[i].y << 8) + (col + D_80097A38[i].x)] = color;
+            (D_8008F168 + 0x2000)[(Palette_dim_pos_tbl[i].y << 8) + (col + Palette_dim_pos_tbl[i].x)] = color;
         }
     }
 }
@@ -130,25 +130,25 @@ void Screen_fade_draw(void)
     typedef struct { u32 tag; u32 code[2]; } Mode_80017B24;
     extern s16 Screen_fade_cover;
     extern s16 Screen_fade_level;
-    extern Tile_80017B24 D_80098A28[];
-    extern Mode_80017B24 D_80098A10[];
+    extern Tile_80017B24 Screen_fade_tile[];
+    extern Mode_80017B24 Screen_fade_draw_mode[];
     extern u8 *Draw_buf_now;
 
 #define BUF_80017B24 (*(u8 *)0x1F800000)
 #define ADD_80017B24(ot, p) \
     (((Tag_80017B24 *)(p))->addr = ((Tag_80017B24 *)(ot))->addr, ((Tag_80017B24 *)(ot))->addr = (u32)(p))
     if (Screen_fade_cover != 0) {
-        { Tile_80017B24 *tile = &D_80098A28[BUF_80017B24]; tile->r0 = Screen_fade_level; }
-        { Tile_80017B24 *tile = &D_80098A28[BUF_80017B24]; tile->g0 = Screen_fade_level; }
-        { Tile_80017B24 *tile = &D_80098A28[BUF_80017B24]; tile->b0 = Screen_fade_level; }
-        ADD_80017B24(Draw_buf_now + 0x74, &D_80098A28[BUF_80017B24]);
-        ADD_80017B24(Draw_buf_now + 0x74, &D_80098A10[BUF_80017B24]);
+        { Tile_80017B24 *tile = &Screen_fade_tile[BUF_80017B24]; tile->r0 = Screen_fade_level; }
+        { Tile_80017B24 *tile = &Screen_fade_tile[BUF_80017B24]; tile->g0 = Screen_fade_level; }
+        { Tile_80017B24 *tile = &Screen_fade_tile[BUF_80017B24]; tile->b0 = Screen_fade_level; }
+        ADD_80017B24(Draw_buf_now + 0x74, &Screen_fade_tile[BUF_80017B24]);
+        ADD_80017B24(Draw_buf_now + 0x74, &Screen_fade_draw_mode[BUF_80017B24]);
     }
 #undef BUF_80017B24
 #undef ADD_80017B24
 }
 
-#define FADE (*(Fade_80017C30 *)&D_80098A68)
+#define FADE (*(Fade_80017C30 *)&Screen_fade_type)
 /* Starts screen transition `number`; does nothing while one is still running.
  * 0-3 fade in from black, 5-7 in from white, 8-11 out to black, 13-15 out to
  * white; number & 3 sets the step per frame (0xFF, 0x40, 0x10, 4). 16-23 run a
@@ -171,11 +171,11 @@ void Screen_fade_start(s32 number) {
         s16 covered;
         s16 direction, speed, level;
     } Fade_80017C30;
-    extern u16 D_80097A44[];
-    extern u16 D_80097A48[];
-    extern Mode_80017C30 D_80098A10[];
-    extern Tile_80017C30 D_80098A28[];
-    extern s8 D_80098A68;
+    extern u16 Screen_fade_direction_tbl[];
+    extern u16 Screen_fade_speed_tbl[];
+    extern Mode_80017C30 Screen_fade_draw_mode[];
+    extern Tile_80017C30 Screen_fade_tile[];
+    extern s8 Screen_fade_type;
     extern u16 GetTPage();
     extern void SetDrawMode();
     extern void Task_start();
@@ -197,8 +197,8 @@ void Screen_fade_start(s32 number) {
     case 10:
     case 11:
         FADE.routine = 0;
-        FADE.direction = D_80097A44[number >> 3];
-        FADE.speed = D_80097A48[number & 3];
+        FADE.direction = Screen_fade_direction_tbl[number >> 3];
+        FADE.speed = Screen_fade_speed_tbl[number & 3];
         break;
     case 5:
     case 6:
@@ -207,8 +207,8 @@ void Screen_fade_start(s32 number) {
     case 14:
     case 15:
         FADE.routine = 1;
-        FADE.direction = D_80097A44[number >> 3];
-        FADE.speed = D_80097A48[number & 3];
+        FADE.direction = Screen_fade_direction_tbl[number >> 3];
+        FADE.speed = Screen_fade_speed_tbl[number & 3];
         break;
     case 16:
     case 17:
@@ -271,7 +271,7 @@ void Screen_fade_start(s32 number) {
         FADE.direction = -1;
         break;
     }
-    tiles = D_80098A28;
+    tiles = Screen_fade_tile;
     for (i = 0; i < 2; i++) {
         tile = &tiles[i];
         ((u8 *)tile)[3] = 3;
@@ -280,19 +280,19 @@ void Screen_fade_start(s32 number) {
         tile->y = 0;
         tile->w = 0x140;
         tile->h = 0xF0;
-        SetDrawMode(&D_80098A10[i], 0, 0, GetTPage(2, 2 - (FADE.routine & 1), 0, 0), 0);
+        SetDrawMode(&Screen_fade_draw_mode[i], 0, 0, GetTPage(2, 2 - (FADE.routine & 1), 0, 0), 0);
     }
     Task_start(2, Screen_fade_task);
 }
 #undef FADE
 
 extern s32 (*Screen_fade_tbl[])();
-extern s8 D_80098A68;
+extern s8 Screen_fade_type;
 
 /* The task that Screen_fade_start starts: calls the routine of the transition's
  * type from Screen_fade_tbl (0 and 1 the fade, 2 the sequence of effects). */
 void Screen_fade_task(void) {
-    Screen_fade_tbl[D_80098A68]();
+    Screen_fade_tbl[Screen_fade_type]();
 }
 
 /* The fade task. Fading in (direction 1) takes the level down from 0xFF to 0,
@@ -300,19 +300,19 @@ void Screen_fade_task(void) {
  * ends. After a fade in the cover is switched off; after a fade out it stays. */
 void Screen_fade_run(void)
 {
-    extern s8 D_80098A68;
-    extern u8 D_80098A69;
+    extern s8 Screen_fade_type;
+    extern u8 Screen_wipe_number;
     extern s16 Screen_fade_state;
     extern u16 Screen_fade_level;
     extern void Task_sleep();
     extern void Task_exit();
-    u8 *fade = (u8 *)&D_80098A68;
+    u8 *fade = (u8 *)&Screen_fade_type;
 
     if (Screen_fade_state > 0) {
-        D_80098A69 = 0;
+        Screen_wipe_number = 0;
         Screen_fade_level = 0xFF;
     } else {
-        D_80098A69 = 1;
+        Screen_wipe_number = 1;
         Screen_fade_level = 0;
     }
     fade[4] = 0;
@@ -349,70 +349,70 @@ void Screen_fade_run(void)
     }
 }
 
-/* The effect task: every frame calls one handler of D_800821BC, chosen by the
- * sequence number (D_80098A69) and the place in it (D_80098A6A) through
- * D_800821E0. A handler ends the task. */
+/* The effect task: every frame calls one handler of Screen_fade_func_tbl, chosen by the
+ * sequence number (Screen_wipe_number) and the place in it (Screen_wipe_part) through
+ * Screen_fade_seq_tbl. A handler ends the task. */
 void Screen_fade_seq_run(void)
 {
-    extern void (*D_800821BC[])();
-    extern u8 D_800821E0[][4];
-    extern s8 D_80098A69;
-    extern u8 D_80098A6A;
+    extern void (*Screen_fade_func_tbl[])();
+    extern u8 Screen_fade_seq_tbl[][4];
+    extern s8 Screen_wipe_number;
+    extern u8 Screen_wipe_part;
     extern void Task_sleep();
 
     for (;;) {
-        D_800821BC[D_800821E0[D_80098A69][*(s8 *)&D_80098A6A]]();
+        Screen_fade_func_tbl[Screen_fade_seq_tbl[Screen_wipe_number][*(s8 *)&Screen_wipe_part]]();
         Task_sleep(1);
     }
 }
 
 M2C_UNK MojiTaskKill();
 s32 func_800196A0();
-extern s32 D_80098810;
-extern s32 D_80098824;
-extern s32 D_80098864;
-extern u8 D_80098A6A;
-extern s8 D_80098A6B;
-extern s16 D_800C0C4A;
-extern s16 D_800C0C5E;
-extern s16 D_800C0C66;
-extern s8 D_800C0C73;
-extern s8 D_800C0C74;
-extern s16 D_800C0CDA;
-extern s16 D_800C0CEE;
-extern s16 D_800C0CF6;
-extern s8 D_800C0D03;
-extern s8 D_800C0D04;
+extern s32 Draw_stop_flag;
+extern s32 Screen_freeze_flag;
+extern s32 Prim_buf_set;
+extern u8 Screen_wipe_part;
+extern s8 Screen_wipe_step;
+extern s16 Disp_buf0_disp_y;
+extern s16 Disp_buf0_clip_y;
+extern s16 Disp_buf0_ofs_y;
+extern s8 Disp_buf0_dfe;
+extern s8 Disp_buf0_isbg;
+extern s16 Disp_buf1_disp_y;
+extern s16 Disp_buf1_clip_y;
+extern s16 Disp_buf1_ofs_y;
+extern s8 Disp_buf1_dfe;
+extern s8 Disp_buf1_isbg;
 
 /* First step of a wipe: on the second display buffer, moves both buffers'
  * drawing and display to y 0 with no clearing, so effects draw over the picture
- * on screen; freezes (D_80098824) and prepares the picture quads. */
+ * on screen; freezes (Screen_freeze_flag) and prepares the picture quads. */
 void func_800180D4(void) {
-    switch (D_80098A6B) {                           /* irregular */
+    switch (Screen_wipe_step) {                           /* irregular */
     case 0:
         if (*(u8 *)0x1F800000 != 0) {
-            D_800C0C66 = 0;
-            D_800C0C5E = 0;
-            D_800C0C4A = 0;
-            D_800C0C74 = 0;
-            D_800C0C73 = 0;
-            D_800C0CF6 = 0;
-            D_800C0CEE = 0;
-            D_800C0CDA = 0;
-            D_800C0D04 = 0;
-            D_800C0D03 = 0;
+            Disp_buf0_ofs_y = 0;
+            Disp_buf0_clip_y = 0;
+            Disp_buf0_disp_y = 0;
+            Disp_buf0_isbg = 0;
+            Disp_buf0_dfe = 0;
+            Disp_buf1_ofs_y = 0;
+            Disp_buf1_clip_y = 0;
+            Disp_buf1_disp_y = 0;
+            Disp_buf1_isbg = 0;
+            Disp_buf1_dfe = 0;
             MojiTaskKill();
-            D_80098810 = 1;
-            D_80098824 = 1;
-            D_80098864 = 1;
-            D_80098A6B = (u8) D_80098A6B + 1;
+            Draw_stop_flag = 1;
+            Screen_freeze_flag = 1;
+            Prim_buf_set = 1;
+            Screen_wipe_step = (u8) Screen_wipe_step + 1;
             func_800196A0();
             return;
         }
         return;
     case 1:
-        D_80098A6B = 0;
-        D_80098A6A += 1;
+        Screen_wipe_step = 0;
+        Screen_wipe_part += 1;
         break;
     }
 }
@@ -420,31 +420,31 @@ void func_800180D4(void) {
 /* The same code as func_800180D4, as the first step of sequence 5 (transition
  * 23). */
 void func_800181D4(void) {
-    switch (D_80098A6B) {                           /* irregular */
+    switch (Screen_wipe_step) {                           /* irregular */
     case 0:
         if (*(u8 *)0x1F800000 != 0) {
-            D_800C0C66 = 0;
-            D_800C0C5E = 0;
-            D_800C0C4A = 0;
-            D_800C0C74 = 0;
-            D_800C0C73 = 0;
-            D_800C0CF6 = 0;
-            D_800C0CEE = 0;
-            D_800C0CDA = 0;
-            D_800C0D04 = 0;
-            D_800C0D03 = 0;
+            Disp_buf0_ofs_y = 0;
+            Disp_buf0_clip_y = 0;
+            Disp_buf0_disp_y = 0;
+            Disp_buf0_isbg = 0;
+            Disp_buf0_dfe = 0;
+            Disp_buf1_ofs_y = 0;
+            Disp_buf1_clip_y = 0;
+            Disp_buf1_disp_y = 0;
+            Disp_buf1_isbg = 0;
+            Disp_buf1_dfe = 0;
             MojiTaskKill();
-            D_80098810 = 1;
-            D_80098824 = 1;
-            D_80098864 = 1;
-            D_80098A6B = (u8) D_80098A6B + 1;
+            Draw_stop_flag = 1;
+            Screen_freeze_flag = 1;
+            Prim_buf_set = 1;
+            Screen_wipe_step = (u8) Screen_wipe_step + 1;
             func_800196A0();
             return;
         }
         return;
     case 1:
-        D_80098A6B = 0;
-        D_80098A6A += 1;
+        Screen_wipe_step = 0;
+        Screen_wipe_part += 1;
         break;
     }
 }
@@ -454,53 +454,53 @@ void func_800181D4(void) {
  * running and ends the task. */
 void func_800182D4(void)
 {
-    extern s32 D_80098810;
-    extern s32 D_80098824;
-    extern s32 D_80098864;
+    extern s32 Draw_stop_flag;
+    extern s32 Screen_freeze_flag;
+    extern s32 Prim_buf_set;
     extern s16 Screen_fade_state;
-    extern s8 D_80098A6B;
-    extern s16 D_800C0C4A;
-    extern s16 D_800C0C5E;
-    extern s16 D_800C0C66;
-    extern s8 D_800C0C72;
-    extern s8 D_800C0C73;
-    extern s8 D_800C0C74;
-    extern s16 D_800C0CDA;
-    extern s16 D_800C0CEE;
-    extern s16 D_800C0CF6;
-    extern s8 D_800C0D02;
-    extern s8 D_800C0D03;
-    extern s8 D_800C0D04;
+    extern s8 Screen_wipe_step;
+    extern s16 Disp_buf0_disp_y;
+    extern s16 Disp_buf0_clip_y;
+    extern s16 Disp_buf0_ofs_y;
+    extern s8 Disp_buf0_dtd;
+    extern s8 Disp_buf0_dfe;
+    extern s8 Disp_buf0_isbg;
+    extern s16 Disp_buf1_disp_y;
+    extern s16 Disp_buf1_clip_y;
+    extern s16 Disp_buf1_ofs_y;
+    extern s8 Disp_buf1_dtd;
+    extern s8 Disp_buf1_dfe;
+    extern s8 Disp_buf1_isbg;
     extern void Task_exit();
 
-    switch (D_80098A6B) {
+    switch (Screen_wipe_step) {
     case 0:
         if (*(u8 *)0x1F800000 == 0) {
-            if (D_80098824 != 0) {
-                D_80098824 = 0;
-                D_80098864 = 0;
+            if (Screen_freeze_flag != 0) {
+                Screen_freeze_flag = 0;
+                Prim_buf_set = 0;
             }
-        } else if (D_80098824 == 0) {
-            D_800C0C66 = 0;
-            D_800C0C5E = 0;
-            D_800C0C4A = 0x100;
-            D_800C0C74 = 1;
-            D_800C0C72 = 0;
-            D_800C0C73 = 1;
-            D_800C0CF6 = 0x100;
-            D_800C0CEE = 0x100;
-            D_800C0CDA = 0;
-            D_800C0D04 = 1;
-            D_800C0D02 = 0;
-            D_800C0D03 = 1;
-            D_80098810 = 0;
-            D_80098824 = 0;
-            D_80098864 = 0;
-            D_80098A6B++;
+        } else if (Screen_freeze_flag == 0) {
+            Disp_buf0_ofs_y = 0;
+            Disp_buf0_clip_y = 0;
+            Disp_buf0_disp_y = 0x100;
+            Disp_buf0_isbg = 1;
+            Disp_buf0_dtd = 0;
+            Disp_buf0_dfe = 1;
+            Disp_buf1_ofs_y = 0x100;
+            Disp_buf1_clip_y = 0x100;
+            Disp_buf1_disp_y = 0;
+            Disp_buf1_isbg = 1;
+            Disp_buf1_dtd = 0;
+            Disp_buf1_dfe = 1;
+            Draw_stop_flag = 0;
+            Screen_freeze_flag = 0;
+            Prim_buf_set = 0;
+            Screen_wipe_step++;
         }
         break;
     case 1:
-        D_80098810 = 0;
+        Draw_stop_flag = 0;
         Screen_fade_state = 0;
         Task_exit();
         break;
@@ -508,53 +508,53 @@ void func_800182D4(void)
 }
 
 /* Last step of sequence 5: the same as func_800182D4 except that it leaves
- * D_80098864 as it is. */
+ * Prim_buf_set as it is. */
 void func_8001840C(void)
 {
-    extern s32 D_80098810;
-    extern s32 D_80098824;
+    extern s32 Draw_stop_flag;
+    extern s32 Screen_freeze_flag;
     extern s16 Screen_fade_state;
-    extern s8 D_80098A6B;
-    extern s16 D_800C0C4A;
-    extern s16 D_800C0C5E;
-    extern s16 D_800C0C66;
-    extern s8 D_800C0C72;
-    extern s8 D_800C0C73;
-    extern s8 D_800C0C74;
-    extern s16 D_800C0CDA;
-    extern s16 D_800C0CEE;
-    extern s16 D_800C0CF6;
-    extern s8 D_800C0D02;
-    extern s8 D_800C0D03;
-    extern s8 D_800C0D04;
+    extern s8 Screen_wipe_step;
+    extern s16 Disp_buf0_disp_y;
+    extern s16 Disp_buf0_clip_y;
+    extern s16 Disp_buf0_ofs_y;
+    extern s8 Disp_buf0_dtd;
+    extern s8 Disp_buf0_dfe;
+    extern s8 Disp_buf0_isbg;
+    extern s16 Disp_buf1_disp_y;
+    extern s16 Disp_buf1_clip_y;
+    extern s16 Disp_buf1_ofs_y;
+    extern s8 Disp_buf1_dtd;
+    extern s8 Disp_buf1_dfe;
+    extern s8 Disp_buf1_isbg;
     extern void Task_exit();
 
-    switch (D_80098A6B) {
+    switch (Screen_wipe_step) {
     case 0:
         if (*(u8 *)0x1F800000 == 0) {
-            if (D_80098824 != 0) {
-                D_80098824 = 0;
+            if (Screen_freeze_flag != 0) {
+                Screen_freeze_flag = 0;
             }
-        } else if (D_80098824 == 0) {
-            D_800C0C66 = 0;
-            D_800C0C5E = 0;
-            D_800C0C4A = 0x100;
-            D_800C0C74 = 1;
-            D_800C0C72 = 0;
-            D_800C0C73 = 1;
-            D_800C0CF6 = 0x100;
-            D_800C0CEE = 0x100;
-            D_800C0CDA = 0;
-            D_800C0D04 = 1;
-            D_800C0D02 = 0;
-            D_800C0D03 = 1;
-            D_80098810 = 0;
-            D_80098824 = 0;
-            D_80098A6B++;
+        } else if (Screen_freeze_flag == 0) {
+            Disp_buf0_ofs_y = 0;
+            Disp_buf0_clip_y = 0;
+            Disp_buf0_disp_y = 0x100;
+            Disp_buf0_isbg = 1;
+            Disp_buf0_dtd = 0;
+            Disp_buf0_dfe = 1;
+            Disp_buf1_ofs_y = 0x100;
+            Disp_buf1_clip_y = 0x100;
+            Disp_buf1_disp_y = 0;
+            Disp_buf1_isbg = 1;
+            Disp_buf1_dtd = 0;
+            Disp_buf1_dfe = 1;
+            Draw_stop_flag = 0;
+            Screen_freeze_flag = 0;
+            Screen_wipe_step++;
         }
         break;
     case 1:
-        D_80098810 = 0;
+        Draw_stop_flag = 0;
         Screen_fade_state = 0;
         Task_exit();
         break;
@@ -571,20 +571,20 @@ void func_80018534(void)
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80018534;
     typedef struct { u32 tag; u32 color; s16 x0, y0; u16 uv0, clut; s16 x1, y1; u16 uv1, tpage; s16 x2, y2; u16 uv2, pad2; s16 x3, y3; u16 uv3, pad3; } Quad_80018534;
     typedef struct { u16 x, y; } Point_80018534;
-    extern Quad_80018534 D_80098E70[2][10];
-    extern Point_80018534 D_80099190[];
+    extern Quad_80018534 Wipe_picture_quads[2][10];
+    extern Point_80018534 Wipe_grid_points[];
     typedef struct { u8 points[0x48]; u8 index[10][4]; } Grid_80018534;
-    extern Grid_80018534 D_8008214C;
-    extern u32 D_80097A60[][2];
-    extern u32 D_80097A64[][2];
-    extern s32 D_80097A78[];
+    extern Grid_80018534 Screen_fade_grid_tbl;
+    extern u32 Wipe_flash_color_tbl[][2];
+    extern u32 Wipe_picture_color_tbl[][2];
+    extern s32 Wipe_texture_page_tbl[];
     extern s32 GetClut();
     extern void Screen_fade_grid_set();
-    extern s32 D_80098810;
-    extern s8 D_80098A68;
-    extern u8 D_80098A6A;
-    extern s8 D_80098A6B;
-    extern u8 D_80098A6C;
+    extern s32 Draw_stop_flag;
+    extern s8 Screen_fade_type;
+    extern u8 Screen_wipe_part;
+    extern s8 Screen_wipe_step;
+    extern u8 Screen_wipe_count;
     extern s16 Screen_fade_cover;
     extern u16 Screen_fade_level;
     extern u8 *Draw_buf_now;
@@ -598,16 +598,16 @@ void func_80018534(void)
     s32 mode;
     s32 size;
 
-    D_80098810 = 0;
-    quad = D_80098E70[*(u8 *)0x1F800000];
-    count = ((B_80018534 *)&D_80098A6C)->v;
-    mode = D_80098A6B;
+    Draw_stop_flag = 0;
+    quad = Wipe_picture_quads[*(u8 *)0x1F800000];
+    count = ((B_80018534 *)&Screen_wipe_count)->v;
+    mode = Screen_wipe_step;
     if (!(count & 3)) {
-        color = D_80097A60[mode][0];
+        color = Wipe_flash_color_tbl[mode][0];
     } else {
-        color = D_80097A64[mode][0];
+        color = Wipe_picture_color_tbl[mode][0];
     }
-    page = D_80097A78[mode];
+    page = Wipe_texture_page_tbl[mode];
     size = count * 200 + 0x100;
     if (mode == 1) {
         Screen_fade_grid_set(0xA0, 0x78, 0, (s16)size);
@@ -619,24 +619,24 @@ void func_80018534(void)
         quad->color = color;
         quad->tpage = (quad->tpage & 0x7F) | page;
         quad->clut = GetClut(0, 0x1F0);
-        quad->x0 = D_80099190[D_8008214C.index[i][0]].x;
-        quad->y0 = D_80099190[D_8008214C.index[i][0]].y;
-        quad->x1 = D_80099190[D_8008214C.index[i][1]].x;
-        quad->y1 = D_80099190[D_8008214C.index[i][1]].y;
-        quad->x2 = D_80099190[D_8008214C.index[i][2]].x;
-        quad->y2 = D_80099190[D_8008214C.index[i][2]].y;
-        quad->x3 = D_80099190[D_8008214C.index[i][3]].x;
-        quad->y3 = D_80099190[D_8008214C.index[i][3]].y;
+        quad->x0 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][0]].x;
+        quad->y0 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][0]].y;
+        quad->x1 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][1]].x;
+        quad->y1 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][1]].y;
+        quad->x2 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][2]].x;
+        quad->y2 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][2]].y;
+        quad->x3 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][3]].x;
+        quad->y3 = Wipe_grid_points[Screen_fade_grid_tbl.index[i][3]].y;
         next = quad + 1;
         ADD_80018534(Draw_buf_now + 0x78, quad);
         quad = next;
     }
-    if ((s8)++D_80098A6C >= 0x40) {
+    if ((s8)++Screen_wipe_count >= 0x40) {
         Screen_fade_cover = 1;
-        D_80098A68 = 0;
-        D_80098A6B = 0;
+        Screen_fade_type = 0;
+        Screen_wipe_step = 0;
         Screen_fade_level = 0xFF;
-        D_80098A6A++;
+        Screen_wipe_part++;
     }
 }
 #undef ADD_80018534
@@ -690,11 +690,11 @@ typedef struct {
 /* Wipe of sequence 1: a black disc of 32 soft-edged wedges (subtractive) grows
  * from the screen centre for 64 frames; then the screen is marked covered. */
 void func_80018850(void) {
-    extern WipeMode_80018850 D_80098160[2];
-    extern WipePoly_80018850 D_800991D8[2][32];
-    extern WipePoint_80018850 D_80099AD8[32];
+    extern WipeMode_80018850 Wipe_draw_mode[2];
+    extern WipePoly_80018850 Wipe_polys[2][32];
+    extern WipePoint_80018850 Wipe_circle_points[32];
     extern WipeTable_80018850 *Draw_buf_now;
-    extern WipeStep_80018850 D_80098A6C;
+    extern WipeStep_80018850 Screen_wipe_count;
     extern s16 Screen_fade_cover;
     extern s16 Screen_fade_level;
     void SetDrawMode();
@@ -705,15 +705,15 @@ void func_80018850(void) {
     s32 radius;
     WipePoly_80018850 *poly;
 
-    switch (D_80098A6B) {
+    switch (Screen_wipe_step) {
     case 0:
         for (i = 0; i < 32; i++) {
-            D_80099AD8[i].x = rcos(i << 7);
-            D_80099AD8[i].y = rsin(i << 7);
+            Wipe_circle_points[i].x = rcos(i << 7);
+            Wipe_circle_points[i].y = rsin(i << 7);
         }
         for (radius = 0; radius < 2; radius++) {
             for (i = 0; i < 32; i++) {
-                WipePoly_80018850 *fill = &D_800991D8[radius][i];
+                WipePoly_80018850 *fill = &Wipe_polys[radius][i];
 
                 fill->tag = 0x08000000;
                 fill->rgb0 = 0x3AFFFFFF;
@@ -721,33 +721,33 @@ void func_80018850(void) {
                 fill->rgb2 = 0;
                 fill->rgb3 = 0;
             }
-            SetDrawMode(&D_80098160[radius], 1, 1, 0x140, 0);
+            SetDrawMode(&Wipe_draw_mode[radius], 1, 1, 0x140, 0);
         }
-        D_80098A6B++;
+        Screen_wipe_step++;
         break;
     case 1:
-        D_80098810 = 0;
-        radius = D_80098A6C.count * 4;
+        Draw_stop_flag = 0;
+        radius = Screen_wipe_count.count * 4;
         for (i = 0; i < 32; i++) {
             buffer = *(u8 *)0x1F800000;
-            poly = &D_800991D8[buffer][i];
+            poly = &Wipe_polys[buffer][i];
             poly->x0 = 0xA0;
             poly->y0 = 0x78;
             poly->x1 = 0xA0;
             poly->y1 = 0x78;
-            poly->x2 = ((D_80099AD8[i].x * radius) >> 12) + 0xA0;
-            poly->y2 = ((D_80099AD8[i].y * radius) >> 12) + 0x78;
-            poly->x3 = ((D_80099AD8[(i + 1) & 0x1F].x * radius) >> 12) + 0xA0;
-            poly->y3 = ((D_80099AD8[(i + 1) & 0x1F].y * radius) >> 12) + 0x78;
+            poly->x2 = ((Wipe_circle_points[i].x * radius) >> 12) + 0xA0;
+            poly->y2 = ((Wipe_circle_points[i].y * radius) >> 12) + 0x78;
+            poly->x3 = ((Wipe_circle_points[(i + 1) & 0x1F].x * radius) >> 12) + 0xA0;
+            poly->y3 = ((Wipe_circle_points[(i + 1) & 0x1F].y * radius) >> 12) + 0x78;
             LINK_80018850(poly);
         }
-        LINK_80018850(&D_80098160[buffer]);
-        if (++D_80098A6C.count >= 0x40) {
+        LINK_80018850(&Wipe_draw_mode[buffer]);
+        if (++Screen_wipe_count.count >= 0x40) {
             Screen_fade_cover = 1;
-            D_80098A68 = 0;
-            D_80098A6B = 0;
+            Screen_fade_type = 0;
+            Screen_wipe_step = 0;
             Screen_fade_level = 0xFF;
-            D_80098A6A++;
+            Screen_wipe_part++;
         }
         break;
     }
@@ -805,11 +805,11 @@ typedef struct {
  * screen for 60 frames, then a small ring shrinks to the centre in 5 more; then
  * the screen is marked covered. */
 void func_80018BB8(void) {
-    extern WipeMode_80018BB8 D_80098160[2];
-    extern WipePoly_80018BB8 D_800991D8[2][32];
-    extern WipePoint_80018BB8 D_80099AD8[32];
+    extern WipeMode_80018BB8 Wipe_draw_mode[2];
+    extern WipePoly_80018BB8 Wipe_polys[2][32];
+    extern WipePoint_80018BB8 Wipe_circle_points[32];
     extern WipeTable_80018BB8 *Draw_buf_now;
-    extern WipeStep_80018BB8 D_80098A6C;
+    extern WipeStep_80018BB8 Screen_wipe_count;
     extern s16 Screen_fade_cover;
     extern s16 Screen_fade_level;
     void SetDrawMode();
@@ -822,15 +822,15 @@ void func_80018BB8(void) {
     s32 outer;
     s32 step;
 
-    switch (D_80098A6B) {
+    switch (Screen_wipe_step) {
     case 0:
         for (i = 0; i < 32; i++) {
-            D_80099AD8[i].x = rcos(i << 7);
-            D_80099AD8[i].y = rsin(i << 7);
+            Wipe_circle_points[i].x = rcos(i << 7);
+            Wipe_circle_points[i].y = rsin(i << 7);
         }
         for (radius = 0; radius < 2; radius++) {
             for (i = 0; i < 32; i++) {
-                WipePoly_80018BB8 *fill = &D_800991D8[radius][i];
+                WipePoly_80018BB8 *fill = &Wipe_polys[radius][i];
 
                 fill->tag = 0x08000000;
                 fill->rgb0 = 0x3A000000;
@@ -838,60 +838,60 @@ void func_80018BB8(void) {
                 fill->rgb2 = 0xFFFFFF;
                 fill->rgb3 = 0xFFFFFF;
             }
-            SetDrawMode(&D_80098160[radius], 1, 1, 0x140, 0);
+            SetDrawMode(&Wipe_draw_mode[radius], 1, 1, 0x140, 0);
         }
-        D_80098A6C.count = 0x3C;
-        D_80098A6B++;
+        Screen_wipe_count.count = 0x3C;
+        Screen_wipe_step++;
         break;
     case 1:
-        D_80098810 = 0;
-        radius = D_80098A6C.count * 4;
+        Draw_stop_flag = 0;
+        radius = Screen_wipe_count.count * 4;
         for (i = 0; i < 32; i++) {
             buffer = *(u8 *)0x1F800000;
-            poly = &D_800991D8[buffer][i];
-            poly->x0 = ((D_80099AD8[i].x * radius) >> 12) + 0xA0;
-            poly->y0 = ((D_80099AD8[i].y * radius) >> 12) + 0x78;
-            poly->x1 = ((D_80099AD8[(i + 1) & 0x1F].x * radius) >> 12) + 0xA0;
-            poly->y1 = ((D_80099AD8[(i + 1) & 0x1F].y * radius) >> 12) + 0x78;
-            poly->x2 = ((D_80099AD8[i].x * 105) >> 11) + 0xA0;
-            poly->y2 = ((D_80099AD8[i].y * 105) >> 11) + 0x78;
-            poly->x3 = ((D_80099AD8[(i + 1) & 0x1F].x * 105) >> 11) + 0xA0;
-            poly->y3 = ((D_80099AD8[(i + 1) & 0x1F].y * 105) >> 11) + 0x78;
+            poly = &Wipe_polys[buffer][i];
+            poly->x0 = ((Wipe_circle_points[i].x * radius) >> 12) + 0xA0;
+            poly->y0 = ((Wipe_circle_points[i].y * radius) >> 12) + 0x78;
+            poly->x1 = ((Wipe_circle_points[(i + 1) & 0x1F].x * radius) >> 12) + 0xA0;
+            poly->y1 = ((Wipe_circle_points[(i + 1) & 0x1F].y * radius) >> 12) + 0x78;
+            poly->x2 = ((Wipe_circle_points[i].x * 105) >> 11) + 0xA0;
+            poly->y2 = ((Wipe_circle_points[i].y * 105) >> 11) + 0x78;
+            poly->x3 = ((Wipe_circle_points[(i + 1) & 0x1F].x * 105) >> 11) + 0xA0;
+            poly->y3 = ((Wipe_circle_points[(i + 1) & 0x1F].y * 105) >> 11) + 0x78;
             LINK_80018BB8(poly);
         }
-        LINK_80018BB8(&D_80098160[buffer]);
-        if (--D_80098A6C.count == 0) {
-            D_80098A6C.count = 5;
-            D_80098A6B++;
+        LINK_80018BB8(&Wipe_draw_mode[buffer]);
+        if (--Screen_wipe_count.count == 0) {
+            Screen_wipe_count.count = 5;
+            Screen_wipe_step++;
         }
         break;
     case 2:
         do {
-            step = --D_80098A6C.count;
+            step = --Screen_wipe_count.count;
         } while (0);
         radius = step * 4;
         if (step == 0) {
             Screen_fade_cover = 1;
-            D_80098A68 = 0;
-            D_80098A6B = 0;
+            Screen_fade_type = 0;
+            Screen_wipe_step = 0;
             Screen_fade_level = 0xFF;
-            D_80098A6A++;
+            Screen_wipe_part++;
         }
         outer = step * 0x10 + 0x10;
         for (i = 0; i < 32; i++) {
             buffer = *(u8 *)0x1F800000;
-            poly = &D_800991D8[buffer][i];
-            poly->x0 = ((D_80099AD8[i].x * radius) >> 12) + 0xA0;
-            poly->y0 = ((D_80099AD8[i].y * radius) >> 12) + 0x78;
-            poly->x1 = ((D_80099AD8[(i + 1) & 0x1F].x * radius) >> 12) + 0xA0;
-            poly->y1 = ((D_80099AD8[(i + 1) & 0x1F].y * radius) >> 12) + 0x78;
-            poly->x2 = ((D_80099AD8[i].x * outer) >> 12) + 0xA0;
-            poly->y2 = ((D_80099AD8[i].y * outer) >> 12) + 0x78;
-            poly->x3 = ((D_80099AD8[(i + 1) & 0x1F].x * outer) >> 12) + 0xA0;
-            poly->y3 = ((D_80099AD8[(i + 1) & 0x1F].y * outer) >> 12) + 0x78;
+            poly = &Wipe_polys[buffer][i];
+            poly->x0 = ((Wipe_circle_points[i].x * radius) >> 12) + 0xA0;
+            poly->y0 = ((Wipe_circle_points[i].y * radius) >> 12) + 0x78;
+            poly->x1 = ((Wipe_circle_points[(i + 1) & 0x1F].x * radius) >> 12) + 0xA0;
+            poly->y1 = ((Wipe_circle_points[(i + 1) & 0x1F].y * radius) >> 12) + 0x78;
+            poly->x2 = ((Wipe_circle_points[i].x * outer) >> 12) + 0xA0;
+            poly->y2 = ((Wipe_circle_points[i].y * outer) >> 12) + 0x78;
+            poly->x3 = ((Wipe_circle_points[(i + 1) & 0x1F].x * outer) >> 12) + 0xA0;
+            poly->y3 = ((Wipe_circle_points[(i + 1) & 0x1F].y * outer) >> 12) + 0x78;
             LINK_80018BB8(poly);
         }
-        LINK_80018BB8(&D_80098160[buffer]);
+        LINK_80018BB8(&Wipe_draw_mode[buffer]);
         break;
     }
 }
@@ -908,44 +908,44 @@ void func_80019210(void)
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80019210;
     typedef struct { u32 tag; u32 c0; s16 x0, y0; u32 c1; s16 x1, y1; u32 c2; s16 x2, y2; u32 c3; s16 x3, y3; } Poly_80019210;
     typedef struct { u32 tag; u32 code[2]; } Mode_80019210;
-    extern Poly_80019210 D_800991D8[2][32];
-    extern Mode_80019210 D_80098160[];
+    extern Poly_80019210 Wipe_polys[2][32];
+    extern Mode_80019210 Wipe_draw_mode[];
     extern void SetDrawMode();
-    extern s32 D_80098810;
-    extern s8 D_80098A68;
-    extern u8 D_80098A6A;
-    extern s8 D_80098A6B;
-    extern s8 D_80098A6C;
+    extern s32 Draw_stop_flag;
+    extern s8 Screen_fade_type;
+    extern u8 Screen_wipe_part;
+    extern s8 Screen_wipe_step;
+    extern s8 Screen_wipe_count;
     extern s16 Screen_fade_cover;
     extern u16 Screen_fade_level;
     extern u8 *Draw_buf_now;
     s32 i, j;
     Poly_80019210 *prim;
 
-    switch (D_80098A6B) {
+    switch (Screen_wipe_step) {
     case 0:
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
-                prim = &D_800991D8[i][j];
+                prim = &Wipe_polys[i][j];
                 prim->tag = 0x8000000;
                 prim->c0 = 0x3A000000;
                 prim->c1 = 0;
                 prim->c2 = 0x303030;
                 prim->c3 = 0x303030;
             }
-            SetDrawMode(&D_80098160[i], 1, 1, 0x140, 0);
+            SetDrawMode(&Wipe_draw_mode[i], 1, 1, 0x140, 0);
         }
-        D_80098A6C = 0x3C;
-        D_80098A6B++;
+        Screen_wipe_count = 0x3C;
+        Screen_wipe_step++;
         break;
     case 1: {
         typedef struct { s8 v; } B_80019210;
     s32 buf = *(u8 *)0x1F800000;
         Poly_80019210 *poly;
 
-        i =         (0x3C - ((B_80019210 *)&D_80098A6C)->v) * 3;
-        D_80098810 = 0;
-        poly = &D_800991D8[buf][0];
+        i =         (0x3C - ((B_80019210 *)&Screen_wipe_count)->v) * 3;
+        Draw_stop_flag = 0;
+        poly = &Wipe_polys[buf][0];
         poly->x0 = 0;
         poly->y0 = i;
         poly->x1 = 0x140;
@@ -955,7 +955,7 @@ void func_80019210(void)
         poly->x3 = 0x140;
         poly->y3 = 0;
         ADD_80019210(Draw_buf_now + 0x78, poly);
-        poly = &D_800991D8[buf][1];
+        poly = &Wipe_polys[buf][1];
         poly->x0 = 0;
         poly->y0 = 0xF0 - i;
         poly->x1 = 0x140;
@@ -965,13 +965,13 @@ void func_80019210(void)
         poly->x3 = 0x140;
         poly->y3 = 0xF0;
         ADD_80019210(Draw_buf_now + 0x78, poly);
-        ADD_80019210(Draw_buf_now + 0x78, &D_80098160[buf]);
-        if (--D_80098A6C == 0) {
+        ADD_80019210(Draw_buf_now + 0x78, &Wipe_draw_mode[buf]);
+        if (--Screen_wipe_count == 0) {
             Screen_fade_cover = 1;
-            D_80098A68 = 0;
-            D_80098A6B = 0;
+            Screen_fade_type = 0;
+            Screen_wipe_step = 0;
             Screen_fade_level = 0xFF;
-            D_80098A6A++;
+            Screen_wipe_part++;
         }
         break;
     }
@@ -989,45 +989,45 @@ void func_800194C4(void)
     typedef struct { u32 tag; u32 color; u32 xy; u32 wh; } Tile_800194C4;
     typedef struct { u32 tag; u32 code[2]; } Mode_800194C4;
     typedef struct { s8 count; } Step_800194C4;
-    extern Tile_800194C4 D_80098178[];
-    extern Mode_800194C4 D_80098160[];
+    extern Tile_800194C4 Wipe_fade_tile[];
+    extern Mode_800194C4 Wipe_draw_mode[];
     extern void SetDrawMode();
-    extern s32 D_80098810;
-    extern s8 D_80098A68;
-    extern u8 D_80098A6A;
-    extern s8 D_80098A6B;
-    extern Step_800194C4 D_80098A6C;
+    extern s32 Draw_stop_flag;
+    extern s8 Screen_fade_type;
+    extern u8 Screen_wipe_part;
+    extern s8 Screen_wipe_step;
+    extern Step_800194C4 Screen_wipe_count;
     extern s16 Screen_fade_cover;
     extern u16 Screen_fade_level;
     extern u8 *Draw_buf_now;
         s32 i;
     Tile_800194C4 *tile;
 
-    switch (D_80098A6B) {
+    switch (Screen_wipe_step) {
     case 0:
         for (i = 0; i < 2; i++) {
-            tile = &D_80098178[i];
+            tile = &Wipe_fade_tile[i];
             tile->tag = 0x3000000;
             tile->color = 0x62080808;
             tile->xy = 0;
             tile->wh = 0xF00140;
-            SetDrawMode(&D_80098160[i], 1, 1, 0x140, 0);
+            SetDrawMode(&Wipe_draw_mode[i], 1, 1, 0x140, 0);
         }
-        D_80098A6C.count = 0x3F;
-        D_80098A6B++;
+        Screen_wipe_count.count = 0x3F;
+        Screen_wipe_step++;
         break;
     case 1: {
         s32 buf = *(u8 *)0x1F800000;
 
-        D_80098810 = 0;
-        ADD_800194C4(Draw_buf_now + 0x78, &D_80098178[buf]);
-        ADD_800194C4(Draw_buf_now + 0x78, &D_80098160[buf]);
-        if (--D_80098A6C.count == 0) {
+        Draw_stop_flag = 0;
+        ADD_800194C4(Draw_buf_now + 0x78, &Wipe_fade_tile[buf]);
+        ADD_800194C4(Draw_buf_now + 0x78, &Wipe_draw_mode[buf]);
+        if (--Screen_wipe_count.count == 0) {
             Screen_fade_cover = 1;
-            D_80098A68 = 0;
-            D_80098A6B = 0;
+            Screen_fade_type = 0;
+            Screen_wipe_step = 0;
             Screen_fade_level = 0xFF;
-            D_80098A6A++;
+            Screen_wipe_part++;
         }
         break;
     }
@@ -1041,13 +1041,13 @@ void func_800194C4(void)
 s32 func_800196A0()
 {
     typedef struct { u32 tag; u8 rgb[4]; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad2; s16 x3, y3; u8 u3, v3; u16 pad3; } Quad_800196A0;
-    extern Quad_800196A0 D_80098E70[2][10];
+    extern Quad_800196A0 Wipe_picture_quads[2][10];
     Quad_800196A0 *quad;
     s32 buf, i, page, base;
 
     for (buf = 0; buf < 2; buf++) {
         for (i = 0; i < 10; i++) {
-            quad = &D_80098E70[buf][i];
+            quad = &Wipe_picture_quads[buf][i];
             if (i < 5) {
                 base = 0;
                 page = i;
@@ -1079,22 +1079,22 @@ s32 func_800196A0()
     }
 }
 
-/* Turns the 18 grid points of D_8008214C by angle about (x, y), scales them by
- * scale / 0x1000 and writes the result to D_80099190. */
+/* Turns the 18 grid points of Screen_fade_grid_tbl by angle about (x, y), scales them by
+ * scale / 0x1000 and writes the result to Wipe_grid_points. */
 void Screen_fade_grid_set(s16 x, s16 y, s16 angle, s16 scale)
 {
     typedef struct { s16 x, y; } Point_80019760;
-    extern Point_80019760 D_8008214C[];
-    extern Point_80019760 D_80099190[];
+    extern Point_80019760 Screen_fade_grid_tbl[];
+    extern Point_80019760 Wipe_grid_points[];
     extern s32 rcos();
     extern s32 rsin();
     s32 i, dx, dy;
 
     for (i = 0; i < 18; i++) {
-        dx = D_8008214C[i].x - x;
-        dy = D_8008214C[i].y - y;
-        D_80099190[i].x = x + ((scale * ((dx * rcos(angle) - dy * rsin(angle)) >> 8)) >> 16);
-        D_80099190[i].y = y + ((scale * ((dx * rsin(angle) + dy * rcos(angle)) >> 8)) >> 16);
+        dx = Screen_fade_grid_tbl[i].x - x;
+        dy = Screen_fade_grid_tbl[i].y - y;
+        Wipe_grid_points[i].x = x + ((scale * ((dx * rcos(angle) - dy * rsin(angle)) >> 8)) >> 16);
+        Wipe_grid_points[i].y = y + ((scale * ((dx * rsin(angle) + dy * rcos(angle)) >> 8)) >> 16);
     }
 }
 

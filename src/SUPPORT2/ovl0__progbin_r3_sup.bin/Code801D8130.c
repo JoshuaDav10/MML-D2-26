@@ -27,13 +27,13 @@ extern u8 Support_menu_step;
 extern s8 Game_stage_no;
 extern s8 Support_stage_place_tbl[];
 extern s32 Support_camera_target;
-extern s32 D_801DC218;
-extern s32 D_801DC21C;
-extern s32 D_801DC224;
-extern s32 D_801DC228;
-extern s32 D_801DC22C;
-extern u8 D_801EE008;
-extern u8 D_801EE808;
+extern s32 Support_camera_target_y;
+extern s32 Support_camera_target_z;
+extern s32 Support_camera_distance;
+extern s32 Support_camera_pitch;
+extern s32 Support_camera_yaw;
+extern u8 Support_figure1_mode;
+extern u8 Support_figure2_mode;
 void Sound_call();
 void Sound_effect_off_all();
 void Support_player_place();
@@ -43,9 +43,9 @@ void Support_player_place();
  * and goes to state 1. */
 void Support_state_start(void)
 {
-    extern s32 D_801EE000;
+    extern s32 Support_figure1_work;
     extern s32 D_801EE004;
-    extern s32 D_801EE800;
+    extern s32 Support_figure2_work;
     extern s32 D_801EE804;
     extern u8 Sound_fade_bits;
 
@@ -55,17 +55,17 @@ void Support_state_start(void)
     case 0:
     default:
         (*step)++;
-        D_801EE000 = 0x112003;
-        D_801DC224 = 0x180;
-        D_801DC22C = 0x80;
+        Support_figure1_work = 0x112003;
+        Support_camera_distance = 0x180;
+        Support_camera_yaw = 0x80;
         Support_camera_target = 0x40;
-        D_801DC218 = -0x96;
-        D_801DC228 = 0;
-        D_801DC21C = 0;
-        *(s32 *)&D_801EE008 = 0;
+        Support_camera_target_y = -0x96;
+        Support_camera_pitch = 0;
+        Support_camera_target_z = 0;
+        *(s32 *)&Support_figure1_mode = 0;
         D_801EE004 = 0x30000;
-        *(s32 *)&D_801EE808 = 0;
-        D_801EE800 = 0x52003;
+        *(s32 *)&Support_figure2_mode = 0;
+        Support_figure2_work = 0x52003;
         D_801EE804 = 0x30000;
         Support_player_place(Support_stage_place_tbl[Game_stage_no]);
         Sound_effect_off_all();
@@ -156,7 +156,7 @@ void Support_figure2_run(void);
 M2C_UNK Support_draw()
 {
     extern u8 *Draw_buf_now;
-    extern u32 D_800A4D40[][0x1000];
+    extern u32 Main_ot_tbl[][0x1000];
     s32 length;
 
     Support_figure1_run();
@@ -164,19 +164,19 @@ M2C_UNK Support_draw()
     Support_fixed_model_draw();
     Support_figures_draw();
     length = 0x1000; /* entries in one ordering table */
-    ((A3Tag *)D_800A4D40[*(u8 *)0x1F800000])->addr = ((A3Tag *)(Draw_buf_now + 0x80))->addr;
-    ((A3Tag *)(Draw_buf_now + 0x80))->addr = (u32)&D_800A4D40[*(u8 *)0x1F800000][length - 1];
+    ((A3Tag *)Main_ot_tbl[*(u8 *)0x1F800000])->addr = ((A3Tag *)(Draw_buf_now + 0x80))->addr;
+    ((A3Tag *)(Draw_buf_now + 0x80))->addr = (u32)&Main_ot_tbl[*(u8 *)0x1F800000][length - 1];
 }
 
 M2C_UNK Map_fixed_model_draw(M2C_UNK *, s32, s32, s32);
 extern M2C_UNK Support_camera_target;
-extern s32 D_801DC224;
-extern s32 D_801DC228;
-extern s32 D_801DC22C;
+extern s32 Support_camera_distance;
+extern s32 Support_camera_pitch;
+extern s32 Support_camera_yaw;
 
 /* Draws the fixed model, seen from the menu's camera. */
 void Support_fixed_model_draw(void) {
-    Map_fixed_model_draw(&Support_camera_target, D_801DC224, D_801DC228, D_801DC22C);
+    Map_fixed_model_draw(&Support_camera_target, Support_camera_distance, Support_camera_pitch, Support_camera_yaw);
 }
 
 M2C_UNK func_80028F90(M2C_UNK);
@@ -188,12 +188,12 @@ void Support_figures_draw(void) {
 }
 
 extern s32 (*Support_figure1_mode_tbl[])();
-extern u8 D_801EE008;
+extern u8 Support_figure1_mode;
 
 /* Runs the first figure's routine for its mode. This is the figure the camera turns to for the
  * menu of state 4. */
 void Support_figure1_run(void) {
-    Support_figure1_mode_tbl[D_801EE008](0x801EE000);
+    Support_figure1_mode_tbl[Support_figure1_mode](0x801EE000);
 }
 
 typedef struct { s16 x, y, z, w; } Short4_801D85D4;
@@ -246,12 +246,12 @@ void Support_figure1_mode2(void) {
 }
 
 extern s32 (*Support_figure2_mode_tbl[])();
-extern u8 D_801EE808;
+extern u8 Support_figure2_mode;
 
 /* Runs the second figure's routine for its mode. This is the figure the camera turns to for the
  * menu of state 3. */
 void Support_figure2_run(void) {
-    Support_figure2_mode_tbl[D_801EE808](0x801ee800);
+    Support_figure2_mode_tbl[Support_figure2_mode](0x801ee800);
 }
 
 /* Mode 0 of the second figure: puts it at (0x40, 0, 0x60), sets its model, scale and animation 0,
@@ -316,7 +316,7 @@ void Support_state_figure2_menu(void) {
     extern void Support_car_menu(void);
     extern s8 Game_stage_no;
     extern u8 Support_menu_step;
-    extern s16 D_801EE814, D_801EE816, D_801EE818;
+    extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
 
     switch (SUPPORT_MENU.step[1]) {
     case 0:
@@ -324,9 +324,9 @@ void Support_state_figure2_menu(void) {
         SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
         SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
-        SUPPORT_MENU.to_eye.x = D_801EE814;
-        SUPPORT_MENU.to_eye.y = D_801EE816 - 0x76;
-        SUPPORT_MENU.to_eye.z = D_801EE818;
+        SUPPORT_MENU.to_eye.x = Support_figure2_x;
+        SUPPORT_MENU.to_eye.y = Support_figure2_y - 0x76;
+        SUPPORT_MENU.to_eye.z = Support_figure2_z;
         SUPPORT_MENU.to_x = 0x100;
         SUPPORT_MENU.to_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.to_z = SUPPORT_MENU.view_z;
@@ -395,20 +395,20 @@ void Support_state_figure2_menu(void) {
 
 extern s16 Support_timer;
 extern s32 Support_camera_target;
-extern s32 D_801DC218;
-extern s32 D_801DC21C;
-extern s32 D_801DC230;
-extern s32 D_801DC234;
-extern s32 D_801DC238;
-extern s32 D_801DC240;
-extern s32 D_801DC244;
-extern s32 D_801DC248;
-extern s32 D_801DC24C;
-extern s32 D_801DC250;
-extern s32 D_801DC254;
-extern s32 D_801DC25C;
-extern s32 D_801DC260;
-extern s32 D_801DC264;
+extern s32 Support_camera_target_y;
+extern s32 Support_camera_target_z;
+extern s32 Support_camera_from_x;
+extern s32 Support_camera_from_y;
+extern s32 Support_camera_from_z;
+extern s32 Support_camera_from_distance;
+extern s32 Support_camera_from_pitch;
+extern s32 Support_camera_from_yaw;
+extern s32 Support_camera_to_x;
+extern s32 Support_camera_to_y;
+extern s32 Support_camera_to_z;
+extern s32 Support_camera_to_distance;
+extern s32 Support_camera_to_pitch;
+extern s32 Support_camera_to_yaw;
 
 /* One frame of a camera move: sets the six values of the view (the point looked at, then distance, pitch
  * and yaw) between the saved start and the end, by the frames left of 16. The caller counts the timer down. */
@@ -416,12 +416,12 @@ void Support_camera_move(void) {
     s32 left;
 
     left = 0x10 - Support_timer;
-    Support_camera_target = (s32) ((D_801DC230 * Support_timer) + (D_801DC24C * left)) >> 4;
-    D_801DC218 = (s32) ((D_801DC234 * Support_timer) + (D_801DC250 * left)) >> 4;
-    D_801DC21C = (s32) ((D_801DC238 * Support_timer) + (D_801DC254 * left)) >> 4;
-    D_801DC224 = (s32) ((D_801DC240 * Support_timer) + (D_801DC25C * left)) >> 4;
-    D_801DC228 = (s32) ((D_801DC244 * Support_timer) + (D_801DC260 * left)) >> 4;
-    D_801DC22C = (s32) ((D_801DC248 * Support_timer) + (D_801DC264 * left)) >> 4;
+    Support_camera_target = (s32) ((Support_camera_from_x * Support_timer) + (Support_camera_to_x * left)) >> 4;
+    Support_camera_target_y = (s32) ((Support_camera_from_y * Support_timer) + (Support_camera_to_y * left)) >> 4;
+    Support_camera_target_z = (s32) ((Support_camera_from_z * Support_timer) + (Support_camera_to_z * left)) >> 4;
+    Support_camera_distance = (s32) ((Support_camera_from_distance * Support_timer) + (Support_camera_to_distance * left)) >> 4;
+    Support_camera_pitch = (s32) ((Support_camera_from_pitch * Support_timer) + (Support_camera_to_pitch * left)) >> 4;
+    Support_camera_yaw = (s32) ((Support_camera_from_yaw * Support_timer) + (Support_camera_to_yaw * left)) >> 4;
 }
 
 typedef struct { s32 x, y, z, w; } Vec_801D8CC8;
@@ -435,19 +435,19 @@ void Support_camera_move_set(s32 index)
     extern Row_801D8CC8 Support_view_tbl[];
     extern s16 Support_timer;
 
-    *(Vec_801D8CC8 *)&D_801DC230 = *(Vec_801D8CC8 *)&Support_camera_target;
+    *(Vec_801D8CC8 *)&Support_camera_from_x = *(Vec_801D8CC8 *)&Support_camera_target;
     do {
     } while (0);
-    ((Work_801D8CC8 *)&D_801DC240)->x = D_801DC224;
-    ((Work_801D8CC8 *)&D_801DC240)->y = D_801DC228;
-    ((Work_801D8CC8 *)&D_801DC240)->z = D_801DC22C;
-    ((Work_801D8CC8 *)&D_801DC240)->a = Support_view_tbl[index].v[0];
-    ((Work_801D8CC8 *)&D_801DC240)->b = Support_view_tbl[index].v[1];
-    ((Work_801D8CC8 *)&D_801DC240)->c = Support_view_tbl[index].v[2];
-    ((Work_801D8CC8 *)&D_801DC240)->d = Support_view_tbl[index].v[3];
-    ((Work_801D8CC8 *)&D_801DC240)->e = Support_view_tbl[index].v[4];
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->x = Support_camera_distance;
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->y = Support_camera_pitch;
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->z = Support_camera_yaw;
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->a = Support_view_tbl[index].v[0];
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->b = Support_view_tbl[index].v[1];
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->c = Support_view_tbl[index].v[2];
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->d = Support_view_tbl[index].v[3];
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->e = Support_view_tbl[index].v[4];
     Support_timer = 0x10;
-    ((Work_801D8CC8 *)&D_801DC240)->f = Support_view_tbl[index].v[5];
+    ((Work_801D8CC8 *)&Support_camera_from_distance)->f = Support_view_tbl[index].v[5];
 }
 
 /* The talk part of state 3: shows message 0xA with animation 8, waits for the text, then reopens
@@ -517,7 +517,7 @@ void Support_weapon_change(void) {
     extern s32 Cd_read_sync2();
     extern void Support_panel_init();
     extern void Support_weapon_change_input();
-    extern s16 D_801EE814, D_801EE816, D_801EE818;
+    extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
     u8 *object = (u8 *)0x801EE800;
 
     switch (SUPPORT_MENU.step[3]) {
@@ -526,9 +526,9 @@ void Support_weapon_change(void) {
         SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
         SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
-        SUPPORT_MENU.to_eye.x = D_801EE814 - 0x40;
-        SUPPORT_MENU.to_eye.y = D_801EE816 - 0x76;
-        SUPPORT_MENU.to_eye.z = D_801EE818;
+        SUPPORT_MENU.to_eye.x = Support_figure2_x - 0x40;
+        SUPPORT_MENU.to_eye.y = Support_figure2_y - 0x76;
+        SUPPORT_MENU.to_eye.z = Support_figure2_z;
         SUPPORT_MENU.to_x = 0xE0;
         SUPPORT_MENU.to_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.to_z = SUPPORT_MENU.view_z;
@@ -598,9 +598,9 @@ void Support_weapon_change(void) {
         SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
         SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
-        SUPPORT_MENU.to_eye.x = D_801EE814;
-        SUPPORT_MENU.to_eye.y = D_801EE816 - 0x76;
-        SUPPORT_MENU.to_eye.z = D_801EE818;
+        SUPPORT_MENU.to_eye.x = Support_figure2_x;
+        SUPPORT_MENU.to_eye.y = Support_figure2_y - 0x76;
+        SUPPORT_MENU.to_eye.z = Support_figure2_z;
         SUPPORT_MENU.to_x = 0x100;
         SUPPORT_MENU.to_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.to_z = SUPPORT_MENU.view_z;
@@ -634,7 +634,7 @@ void Support_panel_init(void)
     extern u16 Support_weapon_tbl[];
     extern u16 Support_weapon_row_tbl[];
     extern s16 D_801DC29A;
-    extern s8 D_800B5322;
+    extern s8 Player_weapon_special_no;
     A3MenuObj *objects = (A3MenuObj *)0x801EF000;
     A3MenuObj *object;
     s32 model;
@@ -671,7 +671,7 @@ void Support_panel_init(void)
     }
     Support_timer = 0;
     D_801DC29A = 0;
-    Support_item_no = Support_weapon_row_tbl[D_800B5322];
+    Support_item_no = Support_weapon_row_tbl[Player_weapon_special_no];
 }
 
 void Support_panel_run(void);
@@ -702,8 +702,8 @@ void Support_weapon_change_input(void) {
     extern u16 Support_weapon_tbl[];
     extern u32 Support_item_no;
     extern u8 Player_weapon_right_no;
-    extern u8 D_800B5322[];
-    extern u8 D_800B55FF;
+    extern u8 Player_weapon_special_no[];
+    extern u8 Player_weapon_on;
     extern s8 Player_weapon_mode;
 
     if (MENU_801D952C(s16, 0x0A) == 0) {
@@ -741,15 +741,15 @@ void Support_weapon_change_input(void) {
             Sound_call(0x88, 0, 0);
             MENU_801D952C(s16, 0x94) = 8;
             ((Cell_801D952C *)&MENU_801D952C(s16, 0x90))->value = 1;
-            D_800B5322[0] = Support_weapon_tbl[Support_item_no];
+            Player_weapon_special_no[0] = Support_weapon_tbl[Support_item_no];
             Weapon_ammo_refill();
             if (Player_weapon_mode > 0) {
                 Obj_work_flag_change(8, 0x80);
-                Player_weapon_right_no = D_800B5322[0];
+                Player_weapon_right_no = Player_weapon_special_no[0];
                 if ((s8)Player_weapon_right_no > 0) {
-                    D_800B55FF = 1;
+                    Player_weapon_on = 1;
                 } else {
-                    D_800B55FF = 0;
+                    Player_weapon_on = 0;
                 }
                 Pl_equip_file_load();
             }
@@ -766,8 +766,8 @@ void Support_weapon_enhance_input(void) {
     extern void Text_arg_money_set(s32);
     void Text_arg_index_set();
     s32 Sce_flag_test();
-    extern u8 D_800B56A4[];
-    extern u16 D_8008D8EC[];
+    extern u8 Player_weapon_level_tbl[];
+    extern u16 Weapon_enhance_price_tbl[];
     extern Pad_801D9794 Pad_held;
     extern u16 Support_weapon_tbl[];
     extern u32 Support_item_no;
@@ -806,7 +806,7 @@ void Support_weapon_enhance_input(void) {
         }
         if (Pad_held.pressed & 0x4008) {
             Moji_task_kill(0);
-            Text_arg_money_set(((u16 (*)[20])D_8008D8EC)[Support_item_no][D_800B56A4[Support_weapon_tbl[Support_item_no] * 8]] * 10);
+            Text_arg_money_set(((u16 (*)[20])Weapon_enhance_price_tbl)[Support_item_no][Player_weapon_level_tbl[Support_weapon_tbl[Support_item_no] * 8]] * 10);
             MojiTaskExec(0, 0x801E4000, 0x99);
             MENU_801D9794(s16, 0x94) = 8;
             MENU_801D9794(s16, 0x90) = 1;
@@ -833,8 +833,8 @@ void Support_weapon_enhance_line_input(void) {
     extern void Moji_task_kill();
     extern s32 Game_money_short_check(s32);
     extern void Text_arg_money_set(s32);
-    extern u16 D_8008D8EC[];
-    extern u8 D_800B56A4[];
+    extern u16 Weapon_enhance_price_tbl[];
+    extern u8 Player_weapon_level_tbl[];
     extern u16 Pad_pressed[];
     extern u16 Support_weapon_tbl[];
     extern u8 Support_menu_step3;
@@ -866,10 +866,10 @@ void Support_weapon_enhance_line_input(void) {
     }
     /* Byte offset of the price: five lines for each item, four levels of two
        bytes for each line. */
-    offset = D_800B56A4[Support_weapon_tbl[SUPPORT_MENU.item] * 8 + LINE];
+    offset = Player_weapon_level_tbl[Support_weapon_tbl[SUPPORT_MENU.item] * 8 + LINE];
     offset <<= 1;
     offset += (LINE + SUPPORT_MENU.item * 5) << 3;
-    price = *(u16 *)((u8 *)D_8008D8EC + offset) * 10;
+    price = *(u16 *)((u8 *)Weapon_enhance_price_tbl + offset) * 10;
     if (redraw) {
         Moji_task_kill(0);
         switch (LINE) {
@@ -1008,7 +1008,7 @@ void Support_panel_run(void) {
     extern void ScaleMatrix();
     extern u8 Weapon_gauge_tbl[][5][4];
     extern u8 *Draw_buf_now;
-    extern s8 D_800B56A4[][8];
+    extern s8 Player_weapon_level_tbl[][8];
     extern s16 Sin64_tbl[][2];
     extern u16 Support_weapon_tbl[];
     extern u8 Support_label_uv_tbl[][2];
@@ -1038,11 +1038,11 @@ void Support_panel_run(void) {
                             0, 8, 0xF8, 0xFF, 0x3D09);
     }
     if (Sce_flag_test(Support_weapon_tbl[SUPPORT_MENU.item] + 0x4C0)) {
-        Support_value_bar_draw(Weapon_gauge_tbl[item][0][D_800B56A4[Support_weapon_tbl[item]][0]], 0, 0);
-        Support_value_bar_draw(Weapon_gauge_tbl[item][1][D_800B56A4[Support_weapon_tbl[item]][1]], 12, 0);
-        Support_value_bar_draw(Weapon_gauge_tbl[item][2][D_800B56A4[Support_weapon_tbl[item]][2]], 24, 0);
-        Support_value_bar_draw(Weapon_gauge_tbl[item][3][D_800B56A4[Support_weapon_tbl[item]][3]], 36, 0);
-        Support_value_bar_draw(Weapon_gauge_tbl[item][4][D_800B56A4[Support_weapon_tbl[item]][4]], 48, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][0][Player_weapon_level_tbl[Support_weapon_tbl[item]][0]], 0, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][1][Player_weapon_level_tbl[Support_weapon_tbl[item]][1]], 12, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][2][Player_weapon_level_tbl[Support_weapon_tbl[item]][2]], 24, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][3][Player_weapon_level_tbl[Support_weapon_tbl[item]][3]], 36, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][4][Player_weapon_level_tbl[Support_weapon_tbl[item]][4]], 48, 0);
         NEW_QUAD_801D9C74();
         i = (SUPPORT_MENU.timer < 0 ? SUPPORT_MENU.timer + 16 : 16 - SUPPORT_MENU.timer) * 8;
         PANEL_QUAD_801D9C74(Draw_buf_now + 0x78, GREY_801D9C74(0x2C000000, i), 0x1A, 0x62, 0x51, 0x58,
@@ -1050,7 +1050,7 @@ void Support_panel_run(void) {
                             Support_label_uv_tbl[SUPPORT_MENU.item][1], Support_label_uv_tbl[SUPPORT_MENU.item][1] + 7, 0x3D08);
     }
     if (SUPPORT_MENU.step[2] == 3 && SUPPORT_MENU.step[3] >= 5 && SUPPORT_MENU.step[3] < 8) {
-        u8 level = ((u8 *)D_800B56A4)[Support_weapon_tbl[item] * 8 + SUPPORT_MENU.line];
+        u8 level = ((u8 *)Player_weapon_level_tbl)[Support_weapon_tbl[item] * 8 + SUPPORT_MENU.line];
 
         /* The entry after this level's in Weapon_gauge_tbl[item][line]. */
         i = ((u8 *)Weapon_gauge_tbl)[SUPPORT_MENU.line * 4 + item * 20 + level + 1];
@@ -1198,9 +1198,9 @@ void Support_weapon_enhance(void) {
     extern void Support_weapon_enhance_input();
     extern void Support_weapon_enhance_line_input();
     extern void Support_panel_run_enhance(void);
-    extern u8 D_800B56A4[];
+    extern u8 Player_weapon_level_tbl[];
     extern u16 Support_weapon_tbl[];
-    extern s16 D_801EE814, D_801EE816, D_801EE818;
+    extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
     u8 *object = (u8 *)0x801EE800;
 
     switch (SUPPORT_MENU.step[3]) {
@@ -1209,9 +1209,9 @@ void Support_weapon_enhance(void) {
         SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
         SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
-        SUPPORT_MENU.to_eye.x = D_801EE814 - 0x40;
-        SUPPORT_MENU.to_eye.y = D_801EE816 - 0x76;
-        SUPPORT_MENU.to_eye.z = D_801EE818;
+        SUPPORT_MENU.to_eye.x = Support_figure2_x - 0x40;
+        SUPPORT_MENU.to_eye.y = Support_figure2_y - 0x76;
+        SUPPORT_MENU.to_eye.z = Support_figure2_z;
         SUPPORT_MENU.to_x = 0xE0;
         SUPPORT_MENU.to_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.to_z = SUPPORT_MENU.view_z;
@@ -1313,7 +1313,7 @@ void Support_weapon_enhance(void) {
         }
         break;
     case 8:
-        D_800B56A4[Support_weapon_tbl[SUPPORT_MENU.item] * 8 + SUPPORT_MENU.line]++;
+        Player_weapon_level_tbl[Support_weapon_tbl[SUPPORT_MENU.item] * 8 + SUPPORT_MENU.line]++;
         Game_money_add(-SUPPORT_MENU.price, 0, 0);
         Support_panel_run_enhance();
         Weapon_ammo_refill();
@@ -1336,9 +1336,9 @@ void Support_weapon_enhance(void) {
         SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
         SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
-        SUPPORT_MENU.to_eye.x = D_801EE814;
-        SUPPORT_MENU.to_eye.y = D_801EE816 - 0x76;
-        SUPPORT_MENU.to_eye.z = D_801EE818;
+        SUPPORT_MENU.to_eye.x = Support_figure2_x;
+        SUPPORT_MENU.to_eye.y = Support_figure2_y - 0x76;
+        SUPPORT_MENU.to_eye.z = Support_figure2_z;
         SUPPORT_MENU.to_x = 0x100;
         SUPPORT_MENU.to_y = SUPPORT_MENU.view_y;
         SUPPORT_MENU.to_z = SUPPORT_MENU.view_z;
@@ -1395,8 +1395,8 @@ M2C_UNK Screen_fade_start(M2C_UNK);
 s8 Support_develop_combine();
 extern s16 Screen_fade_state;
 extern u8 Support_menu_step3;
-extern u8 D_801DC2A9;
-extern s8 D_801DC2AA;
+extern u8 Support_develop_timer;
+extern s8 Support_develop_made;
 
 /* Views a byte global as a one-member struct. The compiler then holds its
    address in a register, as the original does. */
@@ -1407,7 +1407,7 @@ typedef struct {
     s8 value;
 } Timer_801DB2AC;
 #define STEP (((Step_801DB2AC *)&Support_menu_step3)->value)
-#define TIMER (((Timer_801DB2AC *)&D_801DC2A9)->value)
+#define TIMER (((Timer_801DB2AC *)&Support_develop_timer)->value)
 
 /* Develops items: fades out, waits 60 frames, combines what can be combined, fades in, shows
  * message 0x15 if something was made or 0x17 if nothing was, and reopens the menu of state 3. */
@@ -1419,7 +1419,7 @@ void Support_develop_run(void) {
         break;
     case 1:
         if (Screen_fade_state == 0) {
-            D_801DC2A9 = 60;
+            Support_develop_timer = 60;
             STEP++;
         }
         break;
@@ -1429,7 +1429,7 @@ void Support_develop_run(void) {
         }
         break;
     case 3:
-        D_801DC2AA = Support_develop_combine();
+        Support_develop_made = Support_develop_combine();
         Screen_fade_start(1);
         Support_menu_step3 += 1;
         break;
@@ -1439,7 +1439,7 @@ void Support_develop_run(void) {
         }
         break;
     case 5:
-        if (D_801DC2AA != 0) {
+        if (Support_develop_made != 0) {
             MojiTaskExec(0, 0x801E4000, 0x15);
         } else {
             MojiTaskExec(0, 0x801E4000, 0x17);
@@ -1465,7 +1465,7 @@ void Support_develop_run(void) {
  * anything was made. */
 s8 Support_develop_combine(void) {
     extern s32 Support_develop_tbl[][2];
-    extern s32 D_801DBE94[][2];
+    extern s32 Support_develop_result_tbl[][2];
     struct {
         u8 flag[4];
     } parts;
@@ -1488,7 +1488,7 @@ s8 Support_develop_combine(void) {
             Sce_flag_off(parts.flag[1] | 0x500);
         clear_first:
             Sce_flag_off(parts.flag[0] | 0x500);
-            Sce_flag_on(D_801DBE94[i][0] + 0x2F4);
+            Sce_flag_on(Support_develop_result_tbl[i][0] + 0x2F4);
             made = 1;
         }
     }
@@ -1624,8 +1624,8 @@ M2C_UNK Support_car_area_load()
 }
 
 M2C_UNK Support_card_menu();
-extern s16 D_801EE014;
-extern s16 D_801EE018;
+extern s16 Support_figure1_x;
+extern s16 Support_figure1_z;
 
 typedef struct {
     s32 x, y, z, w;
@@ -1645,16 +1645,16 @@ typedef struct {
 void Support_state_figure1_menu(void) {
     switch (Support_menu_step) {
     case 0:
-        *(Vector_801DB8F8 *)&D_801DC230 = *(Vector_801DB8F8 *)&Support_camera_target;
-        D_801DC240 = D_801DC224;
-        D_801DC244 = D_801DC228;
-        D_801DC248 = D_801DC22C;
-        D_801DC24C = D_801EE014;
-        D_801DC250 = -0x96;
-        D_801DC254 = D_801EE018;
-        D_801DC25C = 0x100;
-        D_801DC260 = -0x150;
-        D_801DC264 = -0x20;
+        *(Vector_801DB8F8 *)&Support_camera_from_x = *(Vector_801DB8F8 *)&Support_camera_target;
+        Support_camera_from_distance = Support_camera_distance;
+        Support_camera_from_pitch = Support_camera_pitch;
+        Support_camera_from_yaw = Support_camera_yaw;
+        Support_camera_to_x = Support_figure1_x;
+        Support_camera_to_y = -0x96;
+        Support_camera_to_z = Support_figure1_z;
+        Support_camera_to_distance = 0x100;
+        Support_camera_to_pitch = -0x150;
+        Support_camera_to_yaw = -0x20;
         Support_timer = 16;
         Support_menu_step++;
         break;
@@ -1681,16 +1681,16 @@ void Support_state_figure1_menu(void) {
         Support_card_menu();
         break;
     case 9:
-        *(Vector_801DB8F8 *)&D_801DC230 = *(Vector_801DB8F8 *)&Support_camera_target;
-        D_801DC240 = D_801DC224;
-        D_801DC244 = D_801DC228;
-        D_801DC248 = D_801DC22C;
-        D_801DC24C = 0x40;
-        D_801DC250 = -0x96;
-        D_801DC254 = 0;
-        D_801DC25C = 0x180;
-        D_801DC260 = 0;
-        D_801DC264 = 0x80;
+        *(Vector_801DB8F8 *)&Support_camera_from_x = *(Vector_801DB8F8 *)&Support_camera_target;
+        Support_camera_from_distance = Support_camera_distance;
+        Support_camera_from_pitch = Support_camera_pitch;
+        Support_camera_from_yaw = Support_camera_yaw;
+        Support_camera_to_x = 0x40;
+        Support_camera_to_y = -0x96;
+        Support_camera_to_z = 0;
+        Support_camera_to_distance = 0x180;
+        Support_camera_to_pitch = 0;
+        Support_camera_to_yaw = 0x80;
         Support_timer = 16;
         Support_menu_step++;
         break;
@@ -1732,10 +1732,10 @@ M2C_UNK Support_card_menu(void)
  * stage 0x13 area 0xB and stage 0x1B area 6 the spot is always 9. */
 void Support_player_place(index) s32 index; {
     extern Spot_801DBC5C Support_spot_tbl[];
-    extern u16 Player_pos[], Player_pos_y[], Player_pos_z[], D_800B51DC[], D_800B51DE[], D_800B51E0[];
-    extern u16 D_800B5204[], Player_heading[], D_800B5208[], D_800B520C[], D_800B520E[], D_800B5210[];
-    extern s32 Player_pos_fixed[], D_800B51D0[], D_800B51D4[], D_800B51E4[], D_800B51E8[], D_800B51EC[];
-    extern u8 D_800B5224[], D_800B5225[], D_800B5226[], D_800B5227[];
+    extern u16 Player_pos[], Player_pos_y[], Player_pos_z[], Player_prev_pos[], Player_prev_pos_y[], Player_prev_pos_z[];
+    extern u16 Player_pitch[], Player_heading[], Player_roll[], Player_prev_pitch[], D_800B520E[], D_800B5210[];
+    extern s32 Player_pos_fixed[], Player_pos_fixed_y[], Player_pos_fixed_z[], Player_prev_pos_fixed[], D_800B51E8[], D_800B51EC[];
+    extern u8 Player_airborne[], D_800B5225[], Player_on_carrier[], D_800B5227[];
     u16 value;
 
     if (*(u16 *)&Game_stage_no == 0xB13) {
@@ -1745,19 +1745,19 @@ void Support_player_place(index) s32 index; {
         index = 9;
     }
     value = Support_spot_tbl[index].x;
-    Player_pos[0] = D_800B51DC[0] = value;
-    Player_pos_fixed[0] = D_800B51E4[0] = value << 16;
+    Player_pos[0] = Player_prev_pos[0] = value;
+    Player_pos_fixed[0] = Player_prev_pos_fixed[0] = value << 16;
     value = Support_spot_tbl[index].y;
-    Player_pos_y[0] = D_800B51DE[0] = value;
-    D_800B51D0[0] = D_800B51E8[0] = value << 16;
+    Player_pos_y[0] = Player_prev_pos_y[0] = value;
+    Player_pos_fixed_y[0] = D_800B51E8[0] = value << 16;
     value = Support_spot_tbl[index].z;
-    D_800B5204[0] = D_800B520C[0] = 0;
-    Player_pos_z[0] = D_800B51E0[0] = value;
-    D_800B51D4[0] = D_800B51EC[0] = value << 16;
+    Player_pitch[0] = Player_prev_pitch[0] = 0;
+    Player_pos_z[0] = Player_prev_pos_z[0] = value;
+    Player_pos_fixed_z[0] = D_800B51EC[0] = value << 16;
     value = Support_spot_tbl[index].angle;
-    D_800B5208[0] = D_800B5210[0] = 0;
-    D_800B5224[0] = D_800B5225[0] = 0;
-    D_800B5226[0] = D_800B5227[0] = 0;
+    Player_roll[0] = D_800B5210[0] = 0;
+    Player_airborne[0] = D_800B5225[0] = 0;
+    Player_on_carrier[0] = D_800B5227[0] = 0;
     Player_heading[0] = D_800B520E[0] = value;
 }
 
@@ -1770,11 +1770,11 @@ void Weapon_ammo_refill();
 void Support_state_weapon11_give(void)
 {
     extern u8 Player_weapon_right_no;
-    extern u8 D_800B5321;
-    extern u8 D_800B5322;
+    extern u8 Player_weapon_left_no;
+    extern u8 Player_weapon_special_no;
     extern u8 D_800B5323;
     extern u8 Player_weapon_mode;
-    extern u8 D_800B55FF;
+    extern u8 Player_weapon_on;
     u8 *step = &Support_menu_step;
 
     u8 state = *step;
@@ -1793,12 +1793,12 @@ void Support_state_weapon11_give(void)
         break;
     case 3:
         Support_player_place(8);
-        D_800B5322 = 0xB;
+        Player_weapon_special_no = 0xB;
         Player_weapon_right_no = 0xB;
         D_800B5323 = 1;
-        D_800B5321 = 1;
+        Player_weapon_left_no = 1;
         Player_weapon_mode = 1;
-        D_800B55FF = 1;
+        Player_weapon_on = 1;
         Pl_equip_file_load();
         Weapon_ammo_refill();
         *(s32 *)&Support_menu_work = 2;

@@ -12,9 +12,9 @@ void *Vec_turn_toward(void *out, void *wanted, void *vel, s32 turnSin, s32 turnC
     void VectorNormalS();
     typedef struct { s16 v; } H_80033F04;
     typedef struct { s32 v; } W_80033F04;
-    extern H_80033F04 D_8009857C, D_8009857E, D_80098580, D_80098582, D_80098584, D_80098586, D_80098588, D_8009858A, D_8009858C, D_800985FC, D_800985FE;
-    extern H_80033F04 D_80098600, D_80098604, D_80098606, D_80098608;
-    extern W_80033F04 D_8009860C, D_80098610, D_80098614, D_8009861C, D_80098620, D_80098624, D_8009863C, D_80098640, D_80098644, D_8009864C, D_80098650, D_80098654;
+    extern H_80033F04 Vec_turn_matrix_00, Vec_turn_matrix_01, Vec_turn_matrix_02, Vec_turn_matrix_10, Vec_turn_matrix_11, Vec_turn_matrix_12, Vec_turn_matrix_20, Vec_turn_matrix_21, Vec_turn_matrix_22, Vec_turn_left_x, Vec_turn_left_y;
+    extern H_80033F04 Vec_turn_left_z, Vec_turn_right_x, Vec_turn_right_y, Vec_turn_right_z;
+    extern W_80033F04 Vec_turn_from_x, Vec_turn_from_y, Vec_turn_from_z, Vec_turn_to_x, Vec_turn_to_y, Vec_turn_to_z, Vec_turn_normal_x, Vec_turn_normal_y, Vec_turn_normal_z, Vec_turn_side_x, Vec_turn_side_y, Vec_turn_side_z;
     SVec_80033F04 *v = wanted;
     SVec_80033F04 *n = vel;
     s32 dot;
@@ -22,35 +22,35 @@ void *Vec_turn_toward(void *out, void *wanted, void *vel, s32 turnSin, s32 turnC
     if ((v->vx * n->vx + v->vy * n->vy + v->vz * n->vz) * 16 >= turnCos) {
         *(SVec_80033F04 *)out = *v;
     } else {
-        D_80098580.v = n->vx;
-        D_80098586.v = n->vy;
-        D_8009858C.v = n->vz;
-        D_8009860C.v = v->vx;
-        D_80098610.v = v->vy;
-        D_80098614.v = v->vz;
+        Vec_turn_matrix_02.v = n->vx;
+        Vec_turn_matrix_12.v = n->vy;
+        Vec_turn_matrix_22.v = n->vz;
+        Vec_turn_from_x.v = v->vx;
+        Vec_turn_from_y.v = v->vy;
+        Vec_turn_from_z.v = v->vz;
         /* Kept on one line: a line record between a load and its store hides the pause between them
            from the assembler step (tools/gprel.py). */
-        D_8009861C.v = n->vx; D_80098620.v = n->vy; D_80098624.v = n->vz; OuterProduct12((Vec_80033F04 *)&D_8009860C, (Vec_80033F04 *)&D_8009861C, (Vec_80033F04 *)&D_8009863C);
-        OuterProduct12((Vec_80033F04 *)&D_8009861C, (Vec_80033F04 *)&D_8009863C, (Vec_80033F04 *)&D_8009864C);
-        D_800985FC.v = turnSin;
-        D_80098604.v = -turnSin;
-        D_800985FE.v = D_80098606.v = 0;
-        D_80098600.v = D_80098608.v = (u32)turnCos >> 16;
-        D_8009857E.v = D_8009863C.v;
-        D_80098584.v = D_80098640.v;
-        D_8009858A.v = D_80098644.v;
-        D_8009857C.v = D_8009864C.v;
-        D_80098582.v = D_80098650.v;
-        D_80098588.v = D_80098654.v;
-        ApplyMatrix(&D_8009857C, &D_800985FC, (Vec_80033F04 *)&D_8009860C);
-        dot = v->vx * D_8009860C.v + v->vy * D_80098610.v + v->vz * D_80098614.v;
-        ApplyMatrix(&D_8009857C, &D_80098604, (Vec_80033F04 *)&D_8009861C);
-        if (v->vx * D_8009861C.v + v->vy * D_80098620.v + v->vz * D_80098624.v >= dot) {
-            VectorNormalS(&D_8009861C, &D_800985FC);
+        Vec_turn_to_x.v = n->vx; Vec_turn_to_y.v = n->vy; Vec_turn_to_z.v = n->vz; OuterProduct12((Vec_80033F04 *)&Vec_turn_from_x, (Vec_80033F04 *)&Vec_turn_to_x, (Vec_80033F04 *)&Vec_turn_normal_x);
+        OuterProduct12((Vec_80033F04 *)&Vec_turn_to_x, (Vec_80033F04 *)&Vec_turn_normal_x, (Vec_80033F04 *)&Vec_turn_side_x);
+        Vec_turn_left_x.v = turnSin;
+        Vec_turn_right_x.v = -turnSin;
+        Vec_turn_left_y.v = Vec_turn_right_y.v = 0;
+        Vec_turn_left_z.v = Vec_turn_right_z.v = (u32)turnCos >> 16;
+        Vec_turn_matrix_01.v = Vec_turn_normal_x.v;
+        Vec_turn_matrix_11.v = Vec_turn_normal_y.v;
+        Vec_turn_matrix_21.v = Vec_turn_normal_z.v;
+        Vec_turn_matrix_00.v = Vec_turn_side_x.v;
+        Vec_turn_matrix_10.v = Vec_turn_side_y.v;
+        Vec_turn_matrix_20.v = Vec_turn_side_z.v;
+        ApplyMatrix(&Vec_turn_matrix_00, &Vec_turn_left_x, (Vec_80033F04 *)&Vec_turn_from_x);
+        dot = v->vx * Vec_turn_from_x.v + v->vy * Vec_turn_from_y.v + v->vz * Vec_turn_from_z.v;
+        ApplyMatrix(&Vec_turn_matrix_00, &Vec_turn_right_x, (Vec_80033F04 *)&Vec_turn_to_x);
+        if (v->vx * Vec_turn_to_x.v + v->vy * Vec_turn_to_y.v + v->vz * Vec_turn_to_z.v >= dot) {
+            VectorNormalS(&Vec_turn_to_x, &Vec_turn_left_x);
         } else {
-            VectorNormalS(&D_8009860C, &D_800985FC);
+            VectorNormalS(&Vec_turn_from_x, &Vec_turn_left_x);
         }
-        *(SVec_80033F04 *)out = *(SVec_80033F04 *)&D_800985FC;
+        *(SVec_80033F04 *)out = *(SVec_80033F04 *)&Vec_turn_left_x;
     }
     return out;
 }
@@ -153,10 +153,10 @@ void Hit_run(void) {
     typedef struct { s16 vx, vy, vz; u16 pad; } SVec_8003450C;
     typedef struct { SVec_8003450C pos; s32 attr; } Rec_8003450C;
     extern u32 Hit_count;
-    extern s32 D_80097D08;
-    extern u8 D_80097D00[];
+    extern s32 Target_current;
+    extern u8 Hit_group_pair_tbl[];
     extern Rec_8003450C Hit_list[];
-    extern u8 D_800A2F4E[];
+    extern u8 Hit_list_group[];
     extern u8 Player_work[];
     s32 VSync();
     void Shot_fire_update();
@@ -169,7 +169,7 @@ void Hit_run(void) {
 
     *(s32 *)0x800D9BE4 = VSync(1);
     Shot_fire_update();
-    D_80097D08 = Target_nearest(Player_work);
+    Target_current = Target_nearest(Player_work);
     group = 0xFF000000;
     n = Hit_count;
     Hit_count = 0;
@@ -177,7 +177,7 @@ void Hit_run(void) {
         *(s32 *)0x800D9BF4 = (u16)(VSync(1) - *(s32 *)0x800D9BE4);
         for (i = 0; i < n - 1; i++) {
             for (j = i + 1; j < n; j++) {
-                if ((D_80097D00[*(u16 *)(D_800A2F4E + i * 12) >> 13] << (*(u16 *)(D_800A2F4E + j * 12) >> 13)) & 0x80) {
+                if ((Hit_group_pair_tbl[*(u16 *)(Hit_list_group + i * 12) >> 13] << (*(u16 *)(Hit_list_group + j * 12) >> 13)) & 0x80) {
                     if ((Hit_list[i].attr ^ Hit_list[j].attr) & group) {
                         Hit_pair_check(&i, &j);
                     }
@@ -388,7 +388,7 @@ void Shot_fire_update(void) {
     extern Rec_80034EB8 Hit_list[];
     extern Tables_80034EB8 Obj_draw_tbl; /* the window table has no name of its own */
     extern u32 Hit_count;
-    extern u8 D_80097D02, D_80097D03;
+    extern u8 Target_group_mask, Target_group_mask_1;
     void Homing_points_clear();
     void Pl_shot_fire();
     s32 unused[8];
@@ -426,9 +426,9 @@ void Shot_fire_update(void) {
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
         if (i != 0) {
-            groups = D_80097D03;
+            groups = Target_group_mask_1;
         } else {
-            groups = D_80097D02;
+            groups = Target_group_mask;
         }
         gte_ldv0(&Player_work[i].pos);
         gte_rtps();

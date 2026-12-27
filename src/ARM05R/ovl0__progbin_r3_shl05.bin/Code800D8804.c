@@ -5,7 +5,7 @@
 #include "auto_draft.h"
 
 extern s16 Weapon5_level_tbl[][4];
-extern s8 D_800B56CC;
+extern s8 Player_weapon5_attack_level;
 void Hit_sphere_add();
 void Shadow_queue_obj();
 void Obj_mover_add();
@@ -26,9 +26,9 @@ void Weapon5_shot_run(WEAPON5_WORK *shot)
     centre[1] = (u16)shot->draw_y;
     centre[2] = (u16)shot->draw_z;
     if (shot->owner != 0) {
-        Hit_sphere_add(centre, 8, 0, 0x6000, shot->id, &shot->hit_word, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(centre, 8, 0, 0x6000, shot->id, &shot->hit_word, Weapon5_level_tbl[Player_weapon5_attack_level][0] | 0x8000000, 0, 0x80);
     } else {
-        Hit_sphere_add(centre, 8, 0, 0x4000, shot->id, &shot->hit_word, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(centre, 8, 0, 0x4000, shot->id, &shot->hit_word, Weapon5_level_tbl[Player_weapon5_attack_level][0] | 0x8000000, 0, 0x80);
     }
     Shadow_queue_obj(shot, 0x18, 0x200, 0);
     Obj_mover_add(shot);
@@ -59,8 +59,8 @@ void Weapon5_shot_init(WEAPON5_WORK *shot) {
     extern void Weapon5_player_distance_store();
     extern s16 Weapon5_shot_bounce();
     extern void Sound_call2();
-    extern s8 D_800B56CE[];
-    extern Row_800D8928 D_80089C70[];
+    extern s8 Player_weapon5_dist_level[];
+    extern Row_800D8928 Weapon5_speed_tbl[];
     extern u8 Weapon5_shot_box[];
     extern Frame_800D8928 Weapon5_frame_uv_tbl[];
     Sv_800D8928 dir;
@@ -88,9 +88,9 @@ void Weapon5_shot_init(WEAPON5_WORK *shot) {
     dir.vx = aimed.vx;
     dir.vy = aimed.vy;
     dir.vz = aimed.vz;
-    shot->speed_x = (dir.vx * D_80089C70[D_800B56CE[0]].scale) >> 4;
-    shot->speed_y = (dir.vy * D_80089C70[D_800B56CE[0]].scale) >> 4;
-    shot->speed_z = (dir.vz * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    shot->speed_x = (dir.vx * Weapon5_speed_tbl[Player_weapon5_dist_level[0]].scale) >> 4;
+    shot->speed_y = (dir.vy * Weapon5_speed_tbl[Player_weapon5_dist_level[0]].scale) >> 4;
+    shot->speed_z = (dir.vz * Weapon5_speed_tbl[Player_weapon5_dist_level[0]].scale) >> 4;
     shot->accel_x = 0;
     shot->accel_z = 0;
     shot->solid_hit = 0;
@@ -426,7 +426,7 @@ s32 Obj_move_accel_limited(ThrownObject *object) {
 }
 
 #include "stage_a3_vec.h"
-extern s8 D_800B56CC;
+extern s8 Player_weapon5_attack_level;
 
 /* Fills an effect slot as weapon 5's blast (kind 0x80, variant 2, set to
    attack) at the shot's position; the byte at 0xD, the row of the blast's
@@ -437,7 +437,7 @@ void Weapon5_blast_fill(SHOT_WORK *shot, u8 *blast)
     blast[2] = 0x80;
     blast[3] = 2;
     blast[0xE] = 1;
-    if (D_800B56CC == 0) {
+    if (Player_weapon5_attack_level == 0) {
         blast[0xD] = 1;
     } else {
         blast[0xD] = 2;

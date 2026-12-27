@@ -25,7 +25,7 @@ void Sound_call2(s32, void *);
 s32 rand(void);
 void Weapon2_shot_effect_spawn(WEAPON2_WORK *actor, s32 variant);
 void ApplyMatrix(void *, void *, void *);
-extern s8 D_800B56B7, D_800B56B8;
+extern s8 Player_weapon2_repeat_level, Player_weapon2_special_level;
 extern u8 Weapon2_shot_box[];
 void Homing_slot_free(s32);
 s32 Weapon_range_get(void *, s32);
@@ -76,8 +76,8 @@ typedef struct {
    `opts` clear it is the player's: the homing slot is given back and the pitch is
    the aiming camera's; with the bit set it was fired by other code with its own
    pitch. Yaw and pitch are then thrown off at random: more at a higher special
-   level of the weapon (D_800B56B8) for the player's, a fixed amount otherwise.
-   From repeat level 3 (D_800B56B7) the player's shot is faster. A shot with the
+   level of the weapon (Player_weapon2_special_level) for the player's, a fixed amount otherwise.
+   From repeat level 3 (Player_weapon2_repeat_level) the player's shot is faster. A shot with the
    bit set also starts 1.75 frames of travel ahead. It sets the hit box, the life
    from the distance level, makes the effect and the first attack and starts
    sound 0x120.
@@ -107,7 +107,7 @@ void Weapon2_shot_init(Shot_800D8854 *shot) {
     if (shot->opts & 0x40) {
         SPREAD_800D8854(7, 4);
     } else {
-        switch (D_800B56B8) {
+        switch (Player_weapon2_special_level) {
         case 0:
             SPREAD_800D8854(3, 2);
             break;
@@ -130,7 +130,7 @@ void Weapon2_shot_init(Shot_800D8854 *shot) {
     rot.y = 0;
     rot.z = -0x1000;
     ApplyMatrix(matrix, &rot, &dir);
-    if (!(shot->opts & 0x40) && D_800B56B7 >= 3) {
+    if (!(shot->opts & 0x40) && Player_weapon2_repeat_level >= 3) {
         shot->speedX = (u32)(dir.x * 15) >> 1;
         shot->speedY = (u32)(dir.y * 15) >> 1;
         shot->speedZ = (u32)(dir.z * 15) >> 1;
@@ -207,14 +207,14 @@ void Weapon2_shot_fly(WEAPON2_WORK *shot) {
     Weapon2_shot_hit_add(shot);
 }
 
-extern s8 D_800B5321;
+extern s8 Player_weapon_left_no;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
 /* Adds this frame's attack of a weapon 2 shot: a capsule of radius 0x20 from
    the position (0x14) to the point as far ahead of it as the old position (0x2C)
    is behind. The value is the weapon's attack, or 0x1000 while the weapon number
-   at D_800B5321 is 0. A shot with bit 0x40 of byte 3 uses its own value and hit
+   at Player_weapon_left_no is 0. A shot with bit 0x40 of byte 3 uses its own value and hit
    mask; else the mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
    when it is. */
 void Weapon2_shot_hit_add(WEAPON2_WORK *shot)
@@ -225,7 +225,7 @@ void Weapon2_shot_hit_add(WEAPON2_WORK *shot)
     ahead[0] = shot->x * 2 - (u16)shot->prev_x;
     ahead[1] = shot->y * 2 - (u16)shot->prev_y;
     ahead[2] = shot->z * 2 - (u16)shot->prev_z;
-    if (D_800B5321 == 0) {
+    if (Player_weapon_left_no == 0) {
         attack = 0x1000;
     }
     if (shot->variant & 0x40) {

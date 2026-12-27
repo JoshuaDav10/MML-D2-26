@@ -9,7 +9,7 @@ void Title_actor_init(u8 *actor, u8 *work)
     extern void Obj_model_set();
     extern void Title_actor_update();
     extern u8 D_800979FC[];
-    extern s32 *D_800820E0[];
+    extern s32 *Title_actor_script_tbl[];
     s32 script;
 
     actor[0] |= 2;
@@ -27,7 +27,7 @@ void Title_actor_init(u8 *actor, u8 *work)
     *(s32 *)(actor + 0x54) = 0;
     *(s32 *)(actor + 0x58) = 0;
     *(s32 *)(actor + 0x10) = 0;
-    script = D_800820E0[*(s8 *)(actor + 0xC)][actor[3]];
+    script = Title_actor_script_tbl[*(s8 *)(actor + 0xC)][actor[3]];
     *(s32 *)work = script;
     if (script == 0) {
         actor[8] = 2;

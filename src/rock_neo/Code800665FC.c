@@ -7,18 +7,18 @@
 void Card_menu_run(s32 arg)
 {
     extern u8 Card_menu_work[];
-    extern u16 D_80098912[];
-    extern s8 D_80098914[];
-    extern u16 D_80098918[];
-    extern u16 D_8009891A[];
+    extern u16 Card_menu_kind[];
+    extern s8 Card_menu_mode[];
+    extern u16 Card_menu_pad_held[];
+    extern u16 Card_menu_pad_pressed[];
     extern u16 Pad_held;
     extern u16 Pad_pressed;
     extern void (*Card_menu_mode_tbl[])();
 
-    D_80098912[0] = arg;
-    D_8009891A[0] = Pad_pressed;
-    D_80098918[0] = Pad_held;
-    Card_menu_mode_tbl[D_80098914[0]](Card_menu_work);
+    Card_menu_kind[0] = arg;
+    Card_menu_pad_pressed[0] = Pad_pressed;
+    Card_menu_pad_held[0] = Pad_held;
+    Card_menu_mode_tbl[Card_menu_mode[0]](Card_menu_work);
 }
 
 M2C_UNK Card_menu_save_run(void *);

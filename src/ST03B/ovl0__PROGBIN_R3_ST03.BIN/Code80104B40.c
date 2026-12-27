@@ -53,7 +53,7 @@ typedef struct {
    work) and setting flag 0x45. */
 void Scene60_main(void *arg) {
     extern s8 Camera_mode;
-    extern s8 D_800C1B91;
+    extern s8 Game_support_menu_request;
     Scene_80104B80 *scene = arg;
 
     switch (scene->step) {
@@ -90,7 +90,7 @@ void Scene60_main(void *arg) {
         break;
     case 11:
         ((void (*)(void *))Pl_control_return)(Player_work);
-        D_800C1B91 = 1;
+        Game_support_menu_request = 1;
         scene->active = 0;
         ((void (*)(s32))Sce_flag_on)(0x45);
         break;
@@ -102,7 +102,7 @@ void func_80104CFC(void) {
 }
 
 extern u8 *Scene_actors;
-extern u8 *D_800C4C70;
+extern u8 *Scene_actor_slot1;
 s32 MojiTaskExec2();
 extern u8 Moji_flag[8];
 extern u8 Scene_work[];
@@ -134,7 +134,7 @@ void Scene61_player_talk(void *arg) {
         actor[0xD]++;
         break;
     case 1:
-        *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&D_800C4C70)) & 0xFFF;
+        *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&Scene_actor_slot1)) & 0xFFF;
         actor[0xD]++;
     case 2:
         if (scene[9] == 1) {
@@ -166,12 +166,12 @@ void Scene61_player_talk(void *arg) {
 #undef TURN_80104D04
 
 M2C_UNK Vec_fixed_to_short(void *, void *);
-extern s32 (*D_80116860[])();
+extern s32 (*Scene61_player_script_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
    then rounds the scripted place and the position into their s16 copies. */
 void Scene61_player_run(PLAYER_WORK *player) {
-    D_80116860[(s8)player->script_no]();
+    Scene61_player_script_tbl[(s8)player->script_no]();
     Vec_fixed_to_short(&player->saved_x_fixed, &player->saved_x);
     Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
@@ -180,7 +180,7 @@ M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
 void *Sce_actor_spawn(u8 *);
 extern s8 Player_mode;
 extern s8 Player_action;
-extern s32 D_800B51BC;
+extern s32 Player_script_step;
 extern u8 *Sce_camera_script;
 extern u8 Scene61_camera_script[];
 extern u8 Scene61_actor_entry_tbl[];
@@ -200,7 +200,7 @@ void Scene61_cue_start(u8 *actor) {
     Sce_actor_spawn(Scene61_actor_entry_tbl + 0x14);
     Player_mode = 3;
     Player_action = 0;
-    D_800B51BC = 0;
+    Player_script_step = 0;
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */

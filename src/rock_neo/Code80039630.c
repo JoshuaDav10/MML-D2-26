@@ -41,22 +41,22 @@ void Camera_aim_on(s32 pitch) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; } Player_80039630;
     extern Player_80039630 Player_work;
     extern Camera_80039630 Camera_work;
-    extern s32 D_80097D2C;
-    extern u8 D_800A3959;
-    extern u8 D_800A395E;
-    extern u8 D_800A3960;
-    extern s8 D_800A3962;
+    extern s32 Camera_follow_distance;
+    extern u8 Camera_locked;
+    extern u8 Camera_zoom_step;
+    extern u8 Camera_aim_state;
+    extern s8 Camera_blend;
 
-    if (D_800A395E != 0) {
+    if (Camera_zoom_step != 0) {
         Camera_work.pitch = pitch;
         return;
     }
-    if (D_800A3959 != 0) {
+    if (Camera_locked != 0) {
         return;
     }
-    if (D_800A3960 == 0) {
+    if (Camera_aim_state == 0) {
         Camera_work.blend = 0x40;
-        D_80097D2C = 0x200;
+        Camera_follow_distance = 0x200;
         Camera_work.oldDistance = Camera_work.distance;
         Camera_work.oldPitch = Camera_work.pitch;
         Camera_work.oldTarget = Camera_work.target;
@@ -68,10 +68,10 @@ void Camera_aim_on(s32 pitch) {
         Camera_work.aim = 3;
         Camera_work.blendStep = -8;
         Camera_work.oldAngle = Camera_work.newAngle = Camera_work.angle;
-    } else if (D_800A3960 == 3) {
+    } else if (Camera_aim_state == 3) {
         Camera_work.pitch = pitch;
         Camera_work.newPitch = pitch;
-        if (D_800A3962 <= 0) {
+        if (Camera_blend <= 0) {
             Camera_work.target.x = Player_work.x;
             Camera_work.target.y = Player_work.y - Camera_work.height;
             Camera_work.target.z = Player_work.z;

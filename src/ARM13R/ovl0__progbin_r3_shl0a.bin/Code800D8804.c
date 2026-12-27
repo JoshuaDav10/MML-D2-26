@@ -39,7 +39,7 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     extern u8 Weapon10_bomb_box[];
     extern u16 Weapon10_radius_tbl[];
     extern s32 W_800D8F20[];
-    extern s8 D_800B56F4;
+    extern s8 Player_weapon10_attack_level;
     Short4_800D8854 dir;
     Vector_800D8854 vec;
     Matrix_800D8854 matrix;
@@ -71,7 +71,7 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     M2C_FIELD(shot, s16 *, 0x4C) = 0;
     M2C_FIELD(shot, s16 *, 0x4E) = 0x200;
     M2C_FIELD(shot, s16 *, 0x50) = 0;
-    colour = W_800D8F20[D_800B56F4];
+    colour = W_800D8F20[Player_weapon10_attack_level];
     shot->color_word = 0x2C808080;
     shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
     shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
@@ -81,7 +81,7 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     *(Short4_800D8854 *)&shot->prev_x = *(Short4_800D8854 *)&shot->x;
     shot->tex_u = 0;
     shot->tex_v = 0;
-    shot->hit_radius = Weapon10_radius_tbl[D_800B56F4];
+    shot->hit_radius = Weapon10_radius_tbl[Player_weapon10_attack_level];
     shot->blow_request = 0;
     shot->xB = 0;
     shot->act = 0;
@@ -143,11 +143,11 @@ void Weapon10_blast_ring_spawn(SHOT_WORK *shot) {
     extern u8 *Effect_alloc();
     extern s32 rcos();
     extern s32 rsin();
-    extern s8 D_800B56F4;
+    extern s8 Player_weapon10_attack_level;
     EFFECT_WORK *effect;
     s32 i;
 
-    if (D_800B56F4 == 0) {
+    if (Player_weapon10_attack_level == 0) {
         effect = Effect_alloc();
         if (effect != 0) {
             effect->flags = 5;

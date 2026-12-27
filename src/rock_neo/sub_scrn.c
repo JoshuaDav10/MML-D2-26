@@ -27,7 +27,7 @@ void Sub_screen_run(void) {
    Special Weapons, Options, Close), opens screen sprite slot 0 and goes to page 1. */
 s32 Sub_screen_menu_init(s32* arg0) {
     MojiTaskKill();
-    MojiTaskExec(0, D_8008CB94, -1);
+    MojiTaskExec(0, Sub_screen_top_menu_script, -1);
     Game_logo_open(0, 0x20006); // sus second parameter, looks like an enum
     Sub_screen_basic_param_set();
     *arg0 = 1;
@@ -79,7 +79,7 @@ s32 Sub_screen_menu_select(s32 *next) {
 #define TEXT_8005ED9C(slot, line) MojiTaskExec(slot, 0x801F2000, line)
 /* Page 2, Normal Items: loads the page, lets an item (number 0x40 and up) be picked and asks before
    using it. 0x40 repairs the shield, 0x41 refills the weapon's ammo, 0x42 and 0x43 start the two
-   timers at D_800BBD96 and D_800BBD94 (the messages call them camouflage barrier and temporary
+   timers at Pl_camouflage_timer and Pl_invulnerable_timer (the messages call them camouflage barrier and temporary
    invulnerability). A used item's story flag (0x540 to 0x543) is cleared.
    Other numbers only show a message. */
 s32 Sub_screen_item_run(SUB_SCREEN_WORK *subp) {
@@ -831,7 +831,7 @@ void Sub_screen_rb_parts_draw(void) {
    and gauges of each owned weapon under the cursor, and its text on confirm. */
 /* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
 s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
-    extern u8 D_80098B2D;
+    extern u8 Sub_screen_parts_slot;
     void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon);
     void Text_arg_item_set();
     PL_WORK *player = &Player_work;
@@ -911,7 +911,7 @@ s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
         Sub_screen_gauge_draw(subp, 1);
         break;
     case 3:
-        selected = D_80098B2D;
+        selected = Sub_screen_parts_slot;
         subp->x4[0] = selected;
         if ((subp->x4[1] = selected) != 0) {
             subp->x4[1] = selected + 1;
@@ -977,9 +977,9 @@ s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
 }
 
 s32 Pl_pad_layout_set(PL_WORK *, s32);
-extern s32 D_8008CB64;
+extern s32 Option_menu_script;
 
-/* Page 6, Options: runs the options menu text (D_8008CB64) until it answers or Start is pressed,
+/* Page 6, Options: runs the options menu text (Option_menu_script) until it answers or Start is pressed,
    then loads the chosen pad button layout and goes back to the top menu. */
 s32 Sub_screen_option_run(SUB_SCREEN_WORK *subp) {
     switch (subp->routine_1) {
@@ -994,7 +994,7 @@ s32 Sub_screen_option_run(SUB_SCREEN_WORK *subp) {
             break;
         }
         Cd_file_seek(0x16);
-        MojiTaskExec(0, D_8008CB64, -1);
+        MojiTaskExec(0, Option_menu_script, -1);
         subp->routine_1++;
         break;
     case 2:
@@ -1021,8 +1021,8 @@ s32 Sub_screen_option_run(SUB_SCREEN_WORK *subp) {
 
 void Task_chain(void *);
 extern s16 Code800133D8_work;
-extern s32 D_8008CE78;
-extern s32 D_8008CE84;
+extern s32 Sub_screen_reset_ask_script;
+extern s32 Sub_screen_reset_confirm_script;
 void Title_task(void);
 
 /* Page 7, the reset prompt: asks, then asks again. Yes both times stops the sound, clears story flag
@@ -1033,14 +1033,14 @@ s32 Sub_screen_reset_run(SUB_SCREEN_WORK *subp) {
     Sub_screen_basic_param_set();
     switch (subp->routine_1) {
     case 0:
-        MojiTaskExec(0, D_8008CE78, -1);
+        MojiTaskExec(0, Sub_screen_reset_ask_script, -1);
         subp->routine_1++;
         break;
     case 1:
         flags = *(u32 *)0x80098A58;
         if (flags & 0x40000000) {
             if (!(flags & 0xFF)) {
-                MojiTaskExec(0, D_8008CE84, -1);
+                MojiTaskExec(0, Sub_screen_reset_confirm_script, -1);
                 subp->routine_1++;
             } else {
                 *(s32 *)subp = 0;
@@ -1364,8 +1364,8 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK* subp) {
  * the second the same while message task 0 runs, else without the selected slot's part
  * (cursor in the equipped slots) or with the part under the parts list's cursor put in it. */
 void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
-    extern u8 D_80098B2D;
-    extern u8 D_80098B31;
+    extern u8 Sub_screen_parts_slot;
+    extern u8 Sub_screen_try_part;
     void Sub_screen_rb_parts_calc_sub00(SUB_SCREEN_WORK *subp, s32 part);
     void Sub_screen_rb_parts_calc_sub01(SUB_SCREEN_WORK *subp, s32 part);
     s32 slots;
@@ -1403,7 +1403,7 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
             if (part != 0) {
                 Sub_screen_rb_parts_calc_sub00(subp, part - 1);
             }
-            if (slot != D_80098B2D && part != 0) {
+            if (slot != Sub_screen_parts_slot && part != 0) {
                 Sub_screen_rb_parts_calc_sub01(subp, part - 1);
             }
         }
@@ -1413,8 +1413,8 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
             if (part != 0) {
                 Sub_screen_rb_parts_calc_sub00(subp, part - 1);
             }
-            if (slot == D_80098B2D) {
-                part = D_80098B31;
+            if (slot == Sub_screen_parts_slot) {
+                part = Sub_screen_try_part;
             }
             if (part != 0) {
                 Sub_screen_rb_parts_calc_sub01(subp, part - 1);
@@ -1831,24 +1831,24 @@ void Sub_screen_sound_reinit(PL_WORK *player) {
 }
 
 extern s32 Map_screen_work; // sdata ($gp)
-extern u8 D_800987F4[4];    // word-cleared, then byte flag set (lui-accessed)
+extern u8 Map_third_page_flag[4];    // word-cleared, then byte flag set (lui-accessed)
 
 /* Resets the map screen's state and records whether the third map page is available (Game_work.x52
    is 9 or more). */
 void Map_screen_init(void) {
     Map_screen_work = 0;
-    *(u32*)D_800987F4 = 0;
+    *(u32*)Map_third_page_flag = 0;
     if (Game_work.x52 < 9) {
-        D_800987F4[0] = 0;
+        Map_third_page_flag[0] = 0;
     } else {
-        D_800987F4[0] = 1;
+        Map_third_page_flag[0] = 1;
     }
 }
 
 void map_cursor_set(void);
 void map_screen_set(void);
-extern s16 D_8008DB28[];
-extern s16 D_8008DB2C[];
+extern s16 Map_screen_page_file_tbl[];
+extern s16 Map_screen_alt_file_tbl[];
 extern s8 Map_screen_page;
 
 /* One frame of the map screen: draws it and the cursor; left or L1 and right, R1 or cross change
@@ -1870,11 +1870,11 @@ s32 Map_screen_task(void) {
             if (pad & 0x480) {
                 Map_screen_page--;
                 if (Map_screen_page < 0) {
-                    Map_screen_page = (*(s8 *)D_800987F4 > 0) ? 2 : 1;
+                    Map_screen_page = (*(s8 *)Map_third_page_flag > 0) ? 2 : 1;
                 }
             } else {
                 next = ++Map_screen_page;
-                if (*(s8 *)D_800987F4 > 0 ? next >= 3 : next >= 2) {
+                if (*(s8 *)Map_third_page_flag > 0 ? next >= 3 : next >= 2) {
                     work[5] = 0;
                 }
             }
@@ -1883,10 +1883,10 @@ s32 Map_screen_task(void) {
         }
         break;
     case 1:
-        if (*(s8 *)D_800987F4 == 0) {
-            Cd_read_comb((CD_COMB)D_8008DB28[Map_screen_page]);
+        if (*(s8 *)Map_third_page_flag == 0) {
+            Cd_read_comb((CD_COMB)Map_screen_page_file_tbl[Map_screen_page]);
         } else {
-            Cd_read_comb((CD_COMB)D_8008DB2C[Map_screen_page]);
+            Cd_read_comb((CD_COMB)Map_screen_alt_file_tbl[Map_screen_page]);
         }
         work[0]++;
         break;

@@ -25,7 +25,7 @@ void Weapon7_shot_init(SHOT_WORK *shot) {
 
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
-extern s8 D_800B56E0;
+extern s8 Player_weapon7_special_level;
 extern u8 D_80089ADA;
 u8 *Obj_work_get(s32);
 s32 Weapon_range_get(void *, s32);
@@ -37,7 +37,7 @@ s32 rand();
 
 /* One frame of the Vacuum Arm (weapon 7). Every live pickup (effect kind 0x87, mode
    below 5) within the distance level's reach of the player is drawn in: along X
-   and Z by the pull of the special level (D_800B56E0), stopped by the map; where
+   and Z by the pull of the special level (Player_weapon7_special_level), stopped by the map; where
    the table gives 0 or less the pickup is put beside the player at once, and no
    further pickup is looked at that frame. The vacuum runs on while the weapon
    stays fitted, has ammo (one unit a frame) and the arm's frame has not passed
@@ -60,7 +60,7 @@ void Weapon7_pickups_pull(SHOT_WORK *shot)
     owner = Obj_work_get((s8)shot->xC);
     mouth = *(A3SVec *)(owner + 0x14);
     reach = Weapon_range_get(Player_work, 7);
-    pull = Weapon7_pull_tbl[D_800B56E0];
+    pull = Weapon7_pull_tbl[Player_weapon7_special_level];
     for (i = 0; i < 0x40; i++) {
         u8 *pickup = Effect_pool[i].bytes;
 

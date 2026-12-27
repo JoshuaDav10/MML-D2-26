@@ -14,7 +14,7 @@ extern void (*Eve_work14_mode_tbl[])(u8 *);
 
 #include "stage_sink_effect.h"
 
-extern u8 D_8011747C[][4];
+extern u8 Small_obj0B_face_v_step_tbl[][4];
 void RotMatrixY(s32, void *);
 
 /* Growing back: takes the Y scale from 0 up to 1 over 24 frames, moving the V texture coordinates
@@ -35,10 +35,10 @@ void Small_obj0B_grow(SinkEffect *obj) {
         for (i = 0; i < 4; i++) {
             SinkPrim *face = &obj->prims[i];
 
-            face->u0 -= D_8011747C[i][0];
-            face->v0 -= D_8011747C[i][1];
-            face->u1 -= D_8011747C[i][2];
-            face->v1 -= D_8011747C[i][3];
+            face->u0 -= Small_obj0B_face_v_step_tbl[i][0];
+            face->v0 -= Small_obj0B_face_v_step_tbl[i][1];
+            face->u1 -= Small_obj0B_face_v_step_tbl[i][2];
+            face->v1 -= Small_obj0B_face_v_step_tbl[i][3];
         }
     } else {
         obj->mode = 1;
@@ -166,11 +166,11 @@ s32 Palette_anim_next(PaletteAnim *anim) {
     return 0;
 }
 
-extern void (**D_8011C8E4[])(u8 *);
+extern void (**Eve_work10_variant_mode_tbl[])(u8 *);
 
 /* Event work 0x10: runs the routine that its variant and mode pick. */
 void Eve_work10_main(EVE_OBJ_WORK *work) {
-    D_8011C8E4[work->variant][work->mode](work);
+    Eve_work10_variant_mode_tbl[work->variant][work->mode](work);
 }
 
 extern s32 Eve_work10_model_id_tbl[];
@@ -324,7 +324,7 @@ void Eve_work10_anim_move(EVE_WORK10_OBJ_WORK *work) {
     Quad_uv_set(panel.data, 0, &rect);
 }
 
-extern u8 D_800C1B88;
+extern u8 Game_exit_item_on;
 u8 Eve_work10_ready_check(void);
 void Sce_flag_on(s32);
 void Talk_start(s32, s32, s32, s32);
@@ -340,7 +340,7 @@ void Eve_work10_message_show(void) {
             Sce_flag_on(0x7E7);
             Sce_flag_on(0x235);
             Sce_flag_on(0x212);
-            D_800C1B88 = 0;
+            Game_exit_item_on = 0;
         } else {
             Talk_start(0, 2, 0, 2);
         }
@@ -376,11 +376,11 @@ void Eve_work11_main(EVE_OBJ_WORK *obj) {
     Eve_work11_mode_tbl[obj->mode](obj);
 }
 
-extern u8 D_8011C915[];
-extern u8 D_8011C94F[];
-extern u8 D_8011C989[];
-extern u8 D_8011C9C3[];
-extern u8 D_8011C9FD[];
+extern u8 Eve_work11_track0_time_tbl[];
+extern u8 Eve_work11_track1_time_tbl[];
+extern u8 Eve_work11_track2_time_tbl[];
+extern u8 Eve_work11_track3_time_tbl[];
+extern u8 Eve_work11_track4_time_tbl[];
 
 /* Sets up event work 0x11: finds models 0x130000 and 0x130200 (frees itself if either is missing)
  * and starts five texture animations at their first step. */
@@ -395,22 +395,22 @@ void Eve_work11_init(EVE_WORK11_OBJ_WORK *work) {
     work->tex_step_4 = 0;
     work->tex_step_3 = 0;
     work->tex_step_1 = 0;
-    M2C_FIELD(work, u8 *, 0x11) = D_8011C915[0];
-    M2C_FIELD(work, u8 *, 0x12) = D_8011C94F[work->tex_step_2 * 2];
-    M2C_FIELD(work, u8 *, 0x13) = D_8011C989[work->tex_step_3 * 2];
-    work->tex_wait_4 = D_8011C9C3[work->tex_step_4 * 2];
-    work->tex_wait_5 = D_8011C9FD[*(u8 *)&work->examine_box * 2];
+    M2C_FIELD(work, u8 *, 0x11) = Eve_work11_track0_time_tbl[0];
+    M2C_FIELD(work, u8 *, 0x12) = Eve_work11_track1_time_tbl[work->tex_step_2 * 2];
+    M2C_FIELD(work, u8 *, 0x13) = Eve_work11_track2_time_tbl[work->tex_step_3 * 2];
+    work->tex_wait_4 = Eve_work11_track3_time_tbl[work->tex_step_4 * 2];
+    work->tex_wait_5 = Eve_work11_track4_time_tbl[*(u8 *)&work->examine_box * 2];
     work->mode++;
 }
 
 #include "stage_st03_track.h"
-extern St03TrackStep D_8011C914[][29];
-extern u8 D_8011CA38[][4];
-extern u8 D_8011CA39[][4];
-extern u8 D_8011CA3A[][4];
-extern u8 D_8011CA3B[][4];
-extern u8 D_8011CA4C[];
-extern u8 D_8011CA54[];
+extern St03TrackStep Eve_work11_track_tbl[][29];
+extern u8 Eve_work11_u0_tbl[][4];
+extern u8 Eve_work11_u1_tbl[][4];
+extern u8 Eve_work11_u2_tbl[][4];
+extern u8 Eve_work11_u3_tbl[][4];
+extern u8 Eve_work11_quad_tbl[];
+extern u8 Eve_work11_model_tbl[];
 void Model_quads_get(St03TrackWork *, void *, s32, s32);
 void Quad_uv_get(u8 *, void *, s32);
 void Quad_uv_set(void *, s32, u8 *);
@@ -426,17 +426,17 @@ void Eve_work11_play(u8 *eve) {
     for (i = 0; i < 5; i++) {
         track = eve + i;
         if (--track[0x11] == 0) {
-            if (D_8011C914[i][++track[0xC]].frame == 0xFF) {
+            if (Eve_work11_track_tbl[i][++track[0xC]].frame == 0xFF) {
                 track[0xC] = 0;
             }
-            track[0x11] = D_8011C914[i][track[0xC]].time;
-            Model_quads_get(&work, *(void **)(eve + D_8011CA54[i] * 4 + 0x1C), 0, 2);
-            Quad_uv_get(rect, work.data, D_8011CA4C[i]);
-            rect[0] = D_8011CA38[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
-            rect[2] = D_8011CA39[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
-            rect[4] = D_8011CA3A[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
-            rect[6] = D_8011CA3B[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
-            Quad_uv_set(work.data, D_8011CA4C[i], rect);
+            track[0x11] = Eve_work11_track_tbl[i][track[0xC]].time;
+            Model_quads_get(&work, *(void **)(eve + Eve_work11_model_tbl[i] * 4 + 0x1C), 0, 2);
+            Quad_uv_get(rect, work.data, Eve_work11_quad_tbl[i]);
+            rect[0] = Eve_work11_u0_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
+            rect[2] = Eve_work11_u1_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
+            rect[4] = Eve_work11_u2_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
+            rect[6] = Eve_work11_u3_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
+            Quad_uv_set(work.data, Eve_work11_quad_tbl[i], rect);
         }
     }
 }
@@ -462,7 +462,7 @@ void Eve_work14_play(EVE_OBJ_WORK *work) {
 }
 
 s32 MojiTaskExec();
-extern s32 D_8008CE04;
+extern s32 Life_restore_msg_script;
 extern s32 D_8008CE3C;
 s32 Sound_call();
 s32 Pl_life_add();
@@ -508,7 +508,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
     case 2:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             player->pose = 0x36;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE04, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
             ((void (*)(s32, s32, s32))Sound_call)(0x13F, 0, 0);
             actor->act++;
         }

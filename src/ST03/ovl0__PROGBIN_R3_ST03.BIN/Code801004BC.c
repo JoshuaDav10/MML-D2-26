@@ -22,14 +22,14 @@ void Stage_tables_set(void) {
    and then the exit locks. */
 void Stage_area_enter(void) {
     extern TexRect_80100524 Map_area_grids[];
-    extern s32 D_801146C4[];
-    extern void *D_80114918[];
-    extern void *D_80114B7C[];
-    extern Panel_80100524 D_80114BA0[];
-    extern Part_80100524 D_80114D08[];
-    extern s32 D_80114F08[];
+    extern s32 Stage_area_bg_tbl[];
+    extern void *Stage_obj_list_tbl[];
+    extern void *Stage_area_exit_tbl[];
+    extern Panel_80100524 Stage_area_light_tbl[];
+    extern Part_80100524 Stage_block_look_tbl[];
+    extern s32 Stage_area_block_look_index_tbl[];
     extern s8 Game_area_no, Game_story_phase, Area_change_pos_from_list;
-    extern u8 Game_exit_stage_no, Game_exit_area_no, D_800C1B8B;
+    extern u8 Game_exit_stage_no, Game_exit_area_no, Game_lift_route;
     extern u8 Player_weapon_mode;
     extern u8 Player_work[];
     s32 Sce_flag_test();
@@ -46,7 +46,7 @@ void Stage_area_enter(void) {
     void *data;
     u32 buffer = 0x8015C000;
 
-    Bg_init(D_801146C4[*area]);
+    Bg_init(Stage_area_bg_tbl[*area]);
     areaNo = *area;
     width = Map_area_grids[areaNo].w;
     grid->w = width;
@@ -76,7 +76,7 @@ void Stage_area_enter(void) {
             if (Sce_flag_test(0x1A) != 0) {
                 Game_exit_stage_no = 3;
                 Game_exit_area_no = 1;
-                D_800C1B8B = 0;
+                Game_lift_route = 0;
                 Player_weapon_mode = 1;
             } else if (Sce_flag_test(3) == 0) {
                 Player_weapon_mode = 0;
@@ -92,7 +92,7 @@ void Stage_area_enter(void) {
         case 1:
             Game_exit_stage_no = 3;
             Game_exit_area_no = 1;
-            D_800C1B8B = 0;
+            Game_lift_route = 0;
         case 0:
         case 2:
             player->weapon_mode = 1;
@@ -103,9 +103,9 @@ void Stage_area_enter(void) {
         }
     }
     area = &Game_area_no;
-    *(void **)0x1F800050 = D_80114B7C[*area];
-    Obj_list_create(D_80114918[*area], Area_change_pos_from_list);
-    Area_look_load(&D_80114D08[D_80114F08[*area]], &D_80114BA0[*area]);
+    *(void **)0x1F800050 = Stage_area_exit_tbl[*area];
+    Obj_list_create(Stage_obj_list_tbl[*area], Area_change_pos_from_list);
+    Area_look_load(&Stage_block_look_tbl[Stage_area_block_look_index_tbl[*area]], &Stage_area_light_tbl[*area]);
     Area_map_set(0);
     St03_exit_locks_set();
 }
@@ -114,9 +114,9 @@ void Stage_area_enter(void) {
    or 0 override), restarts the area routine and removes the four emitters if they are still up. */
 void St03_exit_locks_set(void) {
     typedef struct { u8 b[8]; } Script_801007B4;
-    extern u8 D_801152E4[];
-    extern Script_801007B4 D_801152EC[];
-    extern s32 D_801152E0;
+    extern u8 St03_exit_lock_number_list[];
+    extern Script_801007B4 St03_exit_lock_state_tbl[];
+    extern s32 St03_emitters_up_flag;
     extern s32 Sce_area_step;
     extern s8 Game_story_phase;
     s32 Sce_flag_test();
@@ -127,40 +127,40 @@ void St03_exit_locks_set(void) {
     s8 *phase;
 
     Sce_actor_tbl_clear();
-    exits = D_801152E4;
+    exits = St03_exit_lock_number_list;
     phase = &Game_story_phase;
-    Sce_exit_lock_set_list(exits, &D_801152EC[*phase]);
+    Sce_exit_lock_set_list(exits, &St03_exit_lock_state_tbl[*phase]);
     if (*phase == 0) {
         if (Sce_flag_test(2) != 0) {
-            Sce_exit_lock_set_list(exits, &D_801152EC[14]);
+            Sce_exit_lock_set_list(exits, &St03_exit_lock_state_tbl[14]);
         } else if (Sce_flag_test(0xE) != 0) {
-            Sce_exit_lock_set_list(exits, &D_801152EC[13]);
+            Sce_exit_lock_set_list(exits, &St03_exit_lock_state_tbl[13]);
         } else if (Sce_flag_test(0) != 0) {
-            Sce_exit_lock_set_list(exits, &D_801152EC[12]);
+            Sce_exit_lock_set_list(exits, &St03_exit_lock_state_tbl[12]);
         }
     }
     Sce_area_step = 0;
-    if (D_801152E0 == 1) {
+    if (St03_emitters_up_flag == 1) {
         St03_emitter_set_remove();
     }
-    D_801152E0 = 0;
+    St03_emitters_up_flag = 0;
 }
 
 /* Each frame: runs the area's own routine while story flag 0x1FF is off, then (tested again) the
    routine for this story phase and area while it is on. */
 void Stage_event_check(void) {
-    extern void (*D_80115124[])();
-    extern void (**D_801150E4[])();
+    extern void (*Stage_area_prep_tbl[])();
+    extern void (**Stage_area_phase_tbl[])();
     extern u8 Sce_area_work[];
     extern s8 Game_area_no, Game_story_phase;
     s32 Sce_flag_test();
     void (**row)();
 
     if (Sce_flag_test(0x1FF) == 0) {
-        D_80115124[Game_area_no](Sce_area_work);
+        Stage_area_prep_tbl[Game_area_no](Sce_area_work);
     }
     if (Sce_flag_test(0x1FF) != 0) {
-        row = D_801150E4[Game_story_phase];
+        row = Stage_area_phase_tbl[Game_story_phase];
         row[Game_area_no](Sce_area_work);
     }
 }
@@ -183,7 +183,7 @@ void St03_area0_phase0_run(SCE_AREA_WORK *work) {
  * (once), 2 when flag 0x604 is set. */
 void St03_area1_phase0_run(SCE_AREA_WORK *work) {
     typedef struct { s8 x, z; u8 width, depth; } Box_80100990;
-    extern Box_80100990 D_80114F2C;
+    extern Box_80100990 St03_area1_scene08_box;
     extern u16 Player_pos, Player_pos_z;
     extern s8 Scene_step;
     s32 Sce_flag_test();
@@ -231,10 +231,10 @@ void St03_area1_phase0_run(SCE_AREA_WORK *work) {
             if (Sce_flag_test(4) != 0) {
                 work->step++;
             } else if (Sce_flag_test(0x605) == 0) {
-                u32 x = ((s16)Player_pos >> 9) - D_80114F2C.x;
-                u32 z = ((s16)Player_pos_z >> 9) - D_80114F2C.z;
+                u32 x = ((s16)Player_pos >> 9) - St03_area1_scene08_box.x;
+                u32 z = ((s16)Player_pos_z >> 9) - St03_area1_scene08_box.z;
 
-                if (x < D_80114F2C.width && z < D_80114F2C.depth) {
+                if (x < St03_area1_scene08_box.width && z < St03_area1_scene08_box.depth) {
                     Sce_event_start(8);
                     Scene_step = 1;
                     Sce_flag_on(0x605);
@@ -262,7 +262,7 @@ void St03_area1_phase0_run(SCE_AREA_WORK *work) {
 void St03_area2_phase0_run(SCE_AREA_WORK *work) {
     extern s8 Scene_step;
     extern u8 *Scene_actors;
-    extern u8 D_80116754[];
+    extern u8 St03_area2_phase0_run_spawn[];
     s32 Sce_flag_test();
     void Sce_flag_on();
     void Sce_flag_off();
@@ -294,7 +294,7 @@ void St03_area2_phase0_run(SCE_AREA_WORK *work) {
             Sce_actor_set_spawn(9);
             if (Sce_flag_test(0x22) != 0 && Sce_flag_test(0x45) == 0) {
                 Sce_actor_set_remove_one(0);
-                object = Sce_actor_spawn(D_80116754);
+                object = Sce_actor_spawn(St03_area2_phase0_run_spawn);
                 object[6] &= 0xDF;
             }
             work->step = 0xFF;
@@ -377,7 +377,7 @@ void St03_area1_phase1_run(SCE_AREA_WORK *work) {
  * flags 0x2D, 0x26 and 0x2E are not, starts scene 0x1C when the player enters a box. */
 void St03_area2_phase1_run(SCE_AREA_WORK *work) {
     typedef struct { s8 x, z; u8 width, depth; } Box_80100F54;
-    extern Box_80100F54 D_80114F30;
+    extern Box_80100F54 St03_area2_scene1C_box;
     extern u16 Player_pos, Player_pos_z;
     s32 Sce_flag_test();
     void Sce_flag_on();
@@ -391,10 +391,10 @@ void St03_area2_phase1_run(SCE_AREA_WORK *work) {
     case 1:
         if (Sce_flag_test(0x2C) != 0 && Sce_flag_test(0x2D) == 0 &&
             Sce_flag_test(0x26) == 0 && Sce_flag_test(0x2E) == 0) {
-            u32 x = ((s16)Player_pos >> 8) - D_80114F30.x;
-            u32 z = ((s16)Player_pos_z >> 8) - D_80114F30.z;
+            u32 x = ((s16)Player_pos >> 8) - St03_area2_scene1C_box.x;
+            u32 z = ((s16)Player_pos_z >> 8) - St03_area2_scene1C_box.z;
 
-            if (x < D_80114F30.width && z < D_80114F30.depth) {
+            if (x < St03_area2_scene1C_box.width && z < St03_area2_scene1C_box.depth) {
                 Sce_event_start(0x1C);
                 Sce_flag_on(0x2E);
             }

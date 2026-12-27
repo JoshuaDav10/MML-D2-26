@@ -178,7 +178,7 @@ typedef struct { u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3; } Packe
 void Prim_queue_draw(void) {
     extern u32 Prim_queue_count;
     extern Packet_8002D50C *Prim_queue[];
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     Vec_8002D50C pos; /* for a line, the depths of its ends */
     SVec_8002D50C corner[3];
     SVec_8002D50C screen[2];
@@ -236,7 +236,7 @@ void Prim_queue_draw(void) {
                 packet->tag = *order | 0x9000000;
                 *order = (u32)packet & 0xFFFFFF;
             } else {
-                *(u32 *)0x1F8000E0 = D_800C0DC0[(pos.z / 512) & 0x1F] << 16;
+                *(u32 *)0x1F8000E0 = Draw_depth_shade_tbl[(pos.z / 512) & 0x1F] << 16;
                 gte_ldrgb(&packet->color);
                 gte_dpcs();
                 packet->tag = *order | 0x9000000;
@@ -353,8 +353,8 @@ typedef struct { u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3; } Packe
 void Sprite_queue_draw(void) {
     extern u32 Prim_queue_count;
     extern Packet_8002D9A0 *Prim_queue[];
-    extern u8 D_80097C84[];
-    extern u8 D_800C0DC0[];
+    extern u8 Map_far_limit_alt_tbl[];
+    extern u8 Draw_depth_shade_tbl[];
     Vec_8002D9A0 pos;
     SVec_8002D9A0 corner[3];
     SVec_8002D9A0 screen[2];
@@ -377,8 +377,8 @@ void Sprite_queue_draw(void) {
         if (pos.z > *(u16 *)0x1F800006 * 4 || pos.z < 0xC0) {
             continue;
         }
-        gte_SetRotMatrix(D_80097C84 + 0x50);
-        gte_SetTransMatrix(D_80097C84 + 0x50);
+        gte_SetRotMatrix(Map_far_limit_alt_tbl + 0x50);
+        gte_SetTransMatrix(Map_far_limit_alt_tbl + 0x50);
         packet = Prim_queue[i];
         size = packet->xy2;
         corner[2].x = pos.x;
@@ -395,7 +395,7 @@ void Sprite_queue_draw(void) {
             packet->tag = *order | 0x9000000;
             *order = (u32)packet & 0xFFFFFF;
         } else {
-            *(u32 *)0x1F8000E0 = D_800C0DC0[(pos.z / 512) & 0x1F] << 16;
+            *(u32 *)0x1F8000E0 = Draw_depth_shade_tbl[(pos.z / 512) & 0x1F] << 16;
             gte_ldrgb(&Prim_queue[i]->color);
             gte_dpcs();
             packet->tag = *order | 0x9000000;

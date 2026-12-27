@@ -110,9 +110,9 @@ typedef struct EFFECT_REQ {
 s32  Sce_flag_test(s32 id);
 extern void (*Shot00_mode_tbl[])(u8 *);
 extern void (*Small_obj0B_mode_tbl[])(u8 *);
-extern void (*D_80114920[])(u8 *);
+extern void (*Small_obj18_mode2_act_tbl[])(u8 *);
 extern void (*Small_obj19_mode_tbl[])(u8 *);
-extern void (*D_80114964[])(u8 *);
+extern void (*Small_obj19_act_tbl[])(u8 *);
 extern void (*Effect0F_mode_tbl[])(u8 *);
 extern s32  rand(void);
 extern s32  Map_cell_get(void *);
@@ -1028,14 +1028,14 @@ void func_8010A3A0(void) {
 }
 
 void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
-extern u8 D_80114767[];
-extern u8 D_80114769[];
+extern u8 Shot00_hit_radius_tbl[];
+extern u8 Shot00_hit_attack_tbl[];
 /* Adds the shot's hit sphere for this frame, with the radius and attack of its
    variant's record, then clears the shot's hit word. */
 void Shot00_hit_add(SHOT00_WORK *shot) {
     ((void (*)(void *, s32, s32, s32, s32, void *, s32, s32, s32)) Hit_sphere_add)(
-        &shot->x, D_80114767[shot->variant * 0x2C], 0, 0x8000, shot->id, &shot->hit_word,
-        D_80114769[shot->variant * 0x2C] | 0x040A0000, 0, 0x80);
+        &shot->x, Shot00_hit_radius_tbl[shot->variant * 0x2C], 0, 0x8000, shot->id, &shot->hit_word,
+        Shot00_hit_attack_tbl[shot->variant * 0x2C] | 0x040A0000, 0, 0x80);
     shot->hit_word = 0;
 }
 
@@ -1178,7 +1178,7 @@ void Shot01_init(Hazard *hazard) {
 
 void Shadow_queue_pos(void *, s32, s32, s32);
 void Map_break_hit(s32, s32);
-extern u8 D_801148A9[], D_801148B5[];
+extern u8 Shot01_v_tbl[], Shot01_v2_tbl[];
 /* Moves the thrown shot by its speed and acceleration, turning it or cycling six frames. Frees it when its time ends
    or it reaches height 0; a hit or the map sends it to removal, and unless byte 0xF has 0x4 the block is damaged.
    After the free it still goes on to the hit tests. */
@@ -1193,10 +1193,10 @@ void Shot01_play(SHOT01_WORK *actor) {
         frame = (0xF0 - actor->life_timer) % 6;
         if (!(actor->options & 8)) {
             actor->sprite_u = Shot01_uv_tbl[frame * 2];
-            actor->sprite_v = D_801148A9[frame * 2];
+            actor->sprite_v = Shot01_v_tbl[frame * 2];
         } else {
             actor->sprite_u = Shot01_uv2_tbl[frame * 2];
-            actor->sprite_v = D_801148B5[frame * 2];
+            actor->sprite_v = Shot01_v2_tbl[frame * 2];
         }
         actor->sprite_color = 0x2C808080;
         Shadow_queue_pos(&actor->x, 0x30, 0x200, 0);
@@ -1392,7 +1392,7 @@ void Shot2E_main(SHOT_WORK *shot) {
 s32 Shot2E_hit_add(void *arg);
 void Shot2E_effect_spawn(void *arg, s32 variant);
 void ApplyMatrix(void *, void *, void *);
-extern s8 D_800B56B7, D_800B56B8;
+extern s8 Player_weapon2_repeat_level, Player_weapon2_special_level;
 extern u8 Shot2E_body_box[];
 void Homing_slot_free(s32);
 s32 Weapon_range_get(void *, s32);
@@ -1466,7 +1466,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     if (shot->opts & 0x40) {
         SPREAD_80126990(7, 4);
     } else {
-        switch (D_800B56B8) {
+        switch (Player_weapon2_special_level) {
         case 0:
             SPREAD_80126990(3, 2);
             break;
@@ -1489,7 +1489,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     rot.y = 0;
     rot.z = -0x1000;
     ApplyMatrix(matrix, &rot, &dir);
-    if (!(shot->opts & 0x40) && D_800B56B7 >= 3) {
+    if (!(shot->opts & 0x40) && Player_weapon2_repeat_level >= 3) {
         shot->speedX = (u32)(dir.x * 15) >> 1;
         shot->speedY = (u32)(dir.y * 15) >> 1;
         shot->speedZ = (u32)(dir.z * 15) >> 1;
@@ -1565,7 +1565,7 @@ void Shot2E_play(SHOT2E_WORK *shot) {
     Shot2E_hit_add(shot);
 }
 
-extern s8 D_800B5321;
+extern s8 Player_weapon_left_no;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, s32);
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
@@ -1581,7 +1581,7 @@ s32 Shot2E_hit_add(void *arg) {
     ahead.x = *(s16 *)(((u8 *)arg) + 0x14) * 2 - *(u16 *)(((u8 *)arg) + 0x2C);
     ahead.y = *(s16 *)(((u8 *)arg) + 0x16) * 2 - *(u16 *)(((u8 *)arg) + 0x2E);
     ahead.z = *(s16 *)(((u8 *)arg) + 0x18) * 2 - *(u16 *)(((u8 *)arg) + 0x30);
-    if (D_800B5321 == 0) {
+    if (Player_weapon_left_no == 0) {
         attack = 0x1000;
     }
     if (((u8 *)arg)[3] & 0x40) {
@@ -1721,7 +1721,7 @@ void Small_obj0B_play(SMALL_OBJ0B_WORK *obj) {
     }
 }
 
-extern u8 D_80114904[4][4];
+extern u8 Small_obj0B_face_v_step_tbl[4][4];
 
 /* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
    coordinates of the first four quads, then goes to mode 3. */
@@ -1741,10 +1741,10 @@ void Small_obj0B_shrink(SMALL_OBJ0B_WORK *obj) {
         RotMatrixY(obj->quarter_turns << 0xA, obj->rotation);
         for (i = 0; i < 4; i++) {
             face = obj->first_face + i * 0xC;
-            face[1] += D_80114904[i][0];
-            face[3] += D_80114904[i][1];
-            face[5] += D_80114904[i][2];
-            face[7] += D_80114904[i][3];
+            face[1] += Small_obj0B_face_v_step_tbl[i][0];
+            face[3] += Small_obj0B_face_v_step_tbl[i][1];
+            face[5] += Small_obj0B_face_v_step_tbl[i][2];
+            face[7] += Small_obj0B_face_v_step_tbl[i][3];
         }
     } else {
         obj->mode++;
@@ -1764,7 +1764,7 @@ void Small_obj0B_hidden(ENEMY_WORK *obj) {
 
 #include "stage_sink_effect.h"
 
-extern u8 D_80114904[][4];
+extern u8 Small_obj0B_face_v_step_tbl[][4];
 
 /* Growing back: takes the Y scale from 0 up to 1 over 24 frames, moving the V texture coordinates
    back, then returns to mode 1. */
@@ -1784,10 +1784,10 @@ void Small_obj0B_grow(SinkEffect *obj) {
         for (i = 0; i < 4; i++) {
             SinkPrim *face = &obj->prims[i];
 
-            face->u0 -= D_80114904[i][0];
-            face->v0 -= D_80114904[i][1];
-            face->u1 -= D_80114904[i][2];
-            face->v1 -= D_80114904[i][3];
+            face->u0 -= Small_obj0B_face_v_step_tbl[i][0];
+            face->v0 -= Small_obj0B_face_v_step_tbl[i][1];
+            face->u1 -= Small_obj0B_face_v_step_tbl[i][2];
+            face->v1 -= Small_obj0B_face_v_step_tbl[i][3];
         }
     } else {
         obj->mode = 1;
@@ -1819,7 +1819,7 @@ void Small_obj18_main(UpdateActor *machine) {
 }
 
 extern u16 Game_stage_no;
-extern u8 D_80114930[];
+extern u8 Small_obj18_examine_box[];
 /* Sets up the vending machine, turned by the low two bits of byte 3. In stage 5 area 1 it applies the three story
    flags of this machine (byte 0xD): 0x681 gone, 0x682 broken (model variant + 4, bit 2 of byte 0xC),
    0x683 sold out (bit 1 of byte 0xC). */
@@ -1839,7 +1839,7 @@ void Small_obj18_init(SMALL_OBJ18_WORK *machine) {
     M2C_FIELD(machine, s32 *, 0x34) = 0;
     RotMatrixY((machine->variant & 3) << 0xA, machine->rotation);
     machine->color = 0x808080;
-    machine->examine_box = D_80114930;
+    machine->examine_box = Small_obj18_examine_box;
     machine->hit_word = 0;
     M2C_FIELD(machine, s32 *, 0x4C) = 0;
     machine->act = 0;
@@ -1886,11 +1886,11 @@ void Small_obj18_play(SMALL_OBJ18_WORK *machine) {
 
 /* Runs the routine for the action byte. */
 void Small_obj18_mode2(SMALL_OBJ_WORK *obj) {
-    D_80114920[obj->act](obj);
+    Small_obj18_mode2_act_tbl[obj->act](obj);
 }
 
 extern s8 Player_action;
-extern s8 D_800B51BA;
+extern s8 Player_action_step;
 extern s32 Moji_script_tbl[];
 void MojiTaskExec(s32, s32, s32);
 void MojiTaskKill(void);
@@ -1904,7 +1904,7 @@ void Small_obj18_act_message(SMALL_OBJ18_WORK *machine) {
     switch (step) {
     case 0:
         Player_action = 0x10;
-        D_800B51BA = 0;
+        Player_action_step = 0;
         machine->step++;
         break;
     case 1:
@@ -1920,7 +1920,7 @@ void Small_obj18_act_message(SMALL_OBJ18_WORK *machine) {
         if (Camera_in_move() == 0) {
             Player_examine_obj = 0;
             Player_action = 0;
-            D_800B51BA = 0;
+            Player_action_step = 0;
             machine->mode = 1;
             machine->act = 0;
             machine->step = 0;
@@ -1937,8 +1937,8 @@ void Small_obj18_act_message(SMALL_OBJ18_WORK *machine) {
 }
 
 RODATA_FILE(01);
-extern s32 D_8008CE00, D_8008CE04, D_8008CE0C, D_8008CE3C;
-extern s32 D_8008CE08;
+extern s32 D_8008CE00, Life_restore_msg_script, Vending_broken_script, D_8008CE3C;
+extern s32 Vending_no_money_script;
 void Pl_life_add(s32, s32);
 void Small_obj18_flag_set(s32, s32);
 s32 Game_money_short_check();
@@ -1992,7 +1992,7 @@ void Small_obj18_act_buy(void *machineArg) {
         break;
     case 3:
         if (((s32 (*)(s32))Game_money_short_check)(-0xA) < 0) {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE08, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Vending_no_money_script, -1);
             machine->step = 0x14;
         } else {
             ((void (*)(s32, s32, s32))Game_money_add)(-0xA, 0, 0);
@@ -2032,7 +2032,7 @@ void Small_obj18_act_buy(void *machineArg) {
         if (!MOJI_BUSY_801280A8) {
             player->stage = 0x14;
             player->step = 0;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE04, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
             ((void (*)(s32, void *))Sound_call2)(0x13F, machine->pos);
             ((void (*)(s32, s32))Pl_life_add)(player->room, 0);
             machine->flags |= 1;
@@ -2086,14 +2086,14 @@ void Small_obj18_act_buy(void *machineArg) {
 
 void Small_obj_free(void *);
 void Small_obj18_destroy_count(void);
-extern s32 D_8008CE00, D_8008CE04, D_8008CE0C, D_8008CE3C;
+extern s32 D_8008CE00, Life_restore_msg_script, Vending_broken_script, D_8008CE3C;
 s32 Pl_arm_busy_check(void *);
 void Pl_life_add(s32, s32);
 void Small_obj18_flag_set(s32, s32);
 
 typedef struct { s16 x, y, z, pad; } Vec16_801283B0;
 typedef struct { s16 x, z; } Offset_801283B0;
-extern Offset_801283B0 D_8011493C[];
+extern Offset_801283B0 Small_obj18_blast_offset_tbl[];
 
 typedef struct {
     s8 active;
@@ -2190,7 +2190,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         if (!TALKING_801283B0) {
             player->routine = 0x14;
             player->stage = 0;
-            MojiTaskExec(0, D_8008CE04, -1);
+            MojiTaskExec(0, Life_restore_msg_script, -1);
             Sound_call2(0x13F, (s16 *)&machine->pos);
             Pl_life_add(player->xB0, 0);
             machine->stage++;
@@ -2255,7 +2255,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         effect->xC = 0;
         effect->xD = 0;
         effect->xF = 8;
-        effect->x = machine->pos.x + D_8011493C[machine->facing & 3].x;
+        effect->x = machine->pos.x + Small_obj18_blast_offset_tbl[machine->facing & 3].x;
         effect->y = machine->pos.y - 0xC8;
         effect->z = machine->pos.z;
         effect->x9 = 4;
@@ -2276,7 +2276,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         machine->stage++;
         break;
     case 23:
-        MojiTaskExec(0, D_8008CE0C, -1);
+        MojiTaskExec(0, Vending_broken_script, -1);
         machine->stage++;
         break;
     case 24:
@@ -2482,7 +2482,7 @@ void Small_obj19_break(SMALL_OBJ_WORK *obj) {
 
 /* Runs the routine for the action byte. */
 void func_8010CE48(u8 *obj) {
-    D_80114964[obj[0x9]](obj);
+    Small_obj19_act_tbl[obj[0x9]](obj);
 }
 
 M2C_UNK Sound_call2(M2C_UNK, void *);
@@ -2957,7 +2957,7 @@ void Small_obj28_main(SMALL_OBJ28_WORK *bomb) {
 }
 
 #include "stage_area_sprite.h"
-extern u8 D_801149B4[];
+extern u8 Small_obj28_examine_box[];
 extern AreaSpriteImage Small_obj28_image_tbl[];
 extern AreaSpriteSize Small_obj28_size_tbl[];
 
@@ -3007,7 +3007,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
             M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
         }
     }
-    obj->examine_box = D_801149B4;
+    obj->examine_box = Small_obj28_examine_box;
     obj->hit_word = 0;
     M2C_FIELD(obj, s32 *, 0x4C) = 0;
     obj->mode++;
@@ -3161,8 +3161,8 @@ void Small_obj28_anim_set(void *obj) {
     M2C_FIELD(obj, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 
-extern void (*D_80114A70[])();
-extern void (*D_80114A60[])();
+extern void (*Effect0B_particle_tbl[])();
+extern void (*Effect0B_emitter_tbl[])();
 
 /* Effect 0x0B: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
  * drawn; otherwise it is one of the drawn particles that an emitter made. */
@@ -3170,9 +3170,9 @@ void Effect0B_main(EFFECT0B_WORK *work) {
     void (*handler)();
 
     if (work->is_particle == 0) {
-        handler = D_80114A60[work->variant];
+        handler = Effect0B_emitter_tbl[work->variant];
     } else {
-        handler = D_80114A70[work->variant];
+        handler = Effect0B_particle_tbl[work->variant];
     }
     handler();
 }

@@ -6,15 +6,15 @@
 void Map_collapse_start(u16 block) {
     typedef struct { s16 x, y, z, pad; s32 pad2; } Rec_80037C50;
     extern Rec_80037C50 STAGE_IDX_LOAD_ADDRESS[];
-    extern u16 D_8009A378[];
-    extern u16 D_80097D24;
+    extern u16 Map_collapse_stack[];
+    extern u16 Map_collapse_count;
     s32 n;
     s32 v;
 
     if (block < 0x800) {
-        D_8009A378[D_80097D24] = (((STAGE_IDX_LOAD_ADDRESS[block].x + 0x8000) >> 9) - *(u8 *)0x1F800040) +
+        Map_collapse_stack[Map_collapse_count] = (((STAGE_IDX_LOAD_ADDRESS[block].x + 0x8000) >> 9) - *(u8 *)0x1F800040) +
             ((((STAGE_IDX_LOAD_ADDRESS[block].z + 0x8000) >> 9) - *(u8 *)0x1F800041) << 8);
-        D_80097D24++;
+        Map_collapse_count++;
     }
 }
 
@@ -25,12 +25,12 @@ void Map_collapse_cell(u16 cell) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037CD8;
     typedef struct { u16 *info; s32 pad[2]; } Ref_80037CD8;
     extern Ref_80037CD8 Map_block_models[];
-    extern s8 D_80089EEC[];
-    extern s8 D_80089EF4[];
-    extern s8 D_80089EFC[];
-    extern s8 D_80089F00[];
-    extern u16 D_8009A378[];
-    extern u16 D_80097D24;
+    extern s8 Map_collapse_around_x_tbl[];
+    extern s8 Map_collapse_around_z_tbl[];
+    extern s8 Map_collapse_side_x_tbl[];
+    extern s8 Map_collapse_side_z_tbl[];
+    extern u16 Map_collapse_stack[];
+    extern u16 Map_collapse_count;
     extern Life_80037CD8 D_8015C006[];
     s32 n;
     void Map_break_burst();
@@ -49,29 +49,29 @@ void Map_collapse_cell(u16 cell) {
     i = 0;
     if (D_8015C006[block].life & 0xFFF) {
         for (; i < 8; i++) {
-            x = cellX + D_80089EEC[i];
-            z = cellZ + D_80089EF4[i];
+            x = cellX + Map_collapse_around_x_tbl[i];
+            z = cellZ + Map_collapse_around_z_tbl[i];
             if (x < *(u16 *)0x1F800044 && z < *(u16 *)0x1F800046) {
                 neighbour = *(*(s16 **)0x1F800048 + x + z * *(u16 *)0x1F800044);
                 if ((u32)(neighbour - 1) < 0x7FF && neighbour == block) {
-                    D_8009A378[D_80097D24] = x + (z << 8);
-                    D_80097D24++;
+                    Map_collapse_stack[Map_collapse_count] = x + (z << 8);
+                    Map_collapse_count++;
                 }
             }
         }
         Map_break_burst(block);
     } else {
-        D_80097D24--;
+        Map_collapse_count--;
         for (; i < 4; i++) {
-            x = cellX + D_80089EFC[i];
-            z = cellZ + D_80089F00[i];
+            x = cellX + Map_collapse_side_x_tbl[i];
+            z = cellZ + Map_collapse_side_z_tbl[i];
             if (x < *(u16 *)0x1F800044 && z < *(u16 *)0x1F800046) {
                 neighbour = *(*(s16 **)0x1F800048 + x + z * *(u16 *)0x1F800044);
                 if ((u32)(neighbour - 1) < 0x7FF && neighbour != block &&
                     Map_block_models[neighbour].info[1] == Map_block_models[block].info[1] &&
                     (D_8015C006[neighbour].life & 0xFFF)) {
-                    D_8009A378[D_80097D24] = x + (z << 8);
-                    D_80097D24++;
+                    Map_collapse_stack[Map_collapse_count] = x + (z << 8);
+                    Map_collapse_count++;
                 }
             }
         }
@@ -81,34 +81,34 @@ void Map_collapse_cell(u16 cell) {
 /* Spreads the map collapse until the cell stack is empty, all in one call. Called once a frame from
    the game loop. */
 void Map_collapse_run(void) {
-    extern u16 D_8009A376[];
-    extern u16 D_80097D24;
+    extern u16 Map_collapse_stack_top[];
+    extern u16 Map_collapse_count;
     void Map_collapse_cell(u16);
 
-    while (D_80097D24 != 0) {
-        Map_collapse_cell(D_8009A376[D_80097D24]);
+    while (Map_collapse_count != 0) {
+        Map_collapse_cell(Map_collapse_stack_top[Map_collapse_count]);
     }
 }
 
 /* Builds the view from a camera `distance` away from `target`, looking at it along `angle`
    (heading) and `pitch`. Writes the view matrix and camera position to the scratchpad, the position
-   also to D_800A39F0 (the one before goes to D_800A3A00), and keeps its four arguments in
-   D_80098678 onward. */
+   also to Camera_eye_x (the one before goes to Camera_eye_prev), and keeps its four arguments in
+   Camera_last_target onward. */
 void Camera_orbit_build(s32 *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vec_80037FB4;
     typedef struct { s32 m[8]; } Mat_80037FB4;
     typedef struct { s32 x, y, z; } Pos_80037FB4;
-    extern Vec_80037FB4 D_80098678;
-    extern s32 D_80098688;
-    extern s32 D_8009868C;
-    extern s32 D_80098690;
-    extern s16 D_800A3A10[];
-    extern s16 D_800A3A12;
-    extern s16 D_800A3A14;
-    extern s32 D_800A39F0;
-    extern s32 D_800A39F4;
-    extern s32 D_800A39F8;
-    extern Vec_80037FB4 D_800A3A00;
+    extern Vec_80037FB4 Camera_last_target;
+    extern s32 Camera_last_distance;
+    extern s32 Camera_last_angle;
+    extern s32 Camera_last_pitch;
+    extern s16 Camera_rot[];
+    extern s16 Camera_rot_y;
+    extern s16 Camera_rot_z;
+    extern s32 Camera_eye_x;
+    extern s32 Camera_eye_y;
+    extern s32 Camera_eye_z;
+    extern Vec_80037FB4 Camera_eye_prev;
     void RotMatrixYXZ();
     void TransposeMatrix();
     void ApplyMatrixLV();
@@ -117,14 +117,14 @@ void Camera_orbit_build(s32 *target, s32 distance, s32 angle, s32 pitch) {
     Vec_80037FB4 vec;
     s32 scaled;
 
-    D_80098678 = *(Vec_80037FB4 *)target;
-    D_800A3A10[0] = -pitch & 0xFFF;
-    D_80098688 = distance;
-    D_8009868C = angle;
-    D_80098690 = pitch;
-    D_800A3A12 = angle & 0xFFF;
-    D_800A3A14 = 0;
-    RotMatrixYXZ(D_800A3A10, 0x1F8000C0);
+    Camera_last_target = *(Vec_80037FB4 *)target;
+    Camera_rot[0] = -pitch & 0xFFF;
+    Camera_last_distance = distance;
+    Camera_last_angle = angle;
+    Camera_last_pitch = pitch;
+    Camera_rot_y = angle & 0xFFF;
+    Camera_rot_z = 0;
+    RotMatrixYXZ(Camera_rot, 0x1F8000C0);
     TransposeMatrix(0x1F8000C0, 0x1F8000E0);
     scaled = distance << *(u8 *)0x1F800074;
     vec.x = (-target[0] << *(u8 *)0x1F800074) + ((((scaled * rsin(angle)) >> 12) * rcos(pitch)) >> 12);
@@ -135,10 +135,10 @@ void Camera_orbit_build(s32 *target, s32 distance, s32 angle, s32 pitch) {
     vec.x = ((((distance * rsin(angle)) >> 12) * rcos(pitch)) >> 12) - target[0];
     vec.y = ((distance * rsin(pitch)) >> 12) - target[1];
     vec.z = ((((distance * rcos(angle)) >> 12) * rcos(pitch)) >> 12) - target[2];
-    D_800A3A00 = *(Vec_80037FB4 *)&D_800A39F0;
-    D_800A39F0 = *(s16 *)0x1F800028 = -vec.x;
-    D_800A39F4 = *(s16 *)0x1F80002A = -vec.y;
-    D_800A39F8 = *(s16 *)0x1F80002C = -vec.z;
+    Camera_eye_prev = *(Vec_80037FB4 *)&Camera_eye_x;
+    Camera_eye_x = *(s16 *)0x1F800028 = -vec.x;
+    Camera_eye_y = *(s16 *)0x1F80002A = -vec.y;
+    Camera_eye_z = *(s16 *)0x1F80002C = -vec.z;
     ApplyMatrixLV(0x1F8000E0, &vec, &vec);
     *(s32 *)0x1F800030 = vec.x;
     *(s32 *)0x1F800034 = vec.y;
@@ -149,10 +149,10 @@ void Camera_orbit_build(s32 *target, s32 distance, s32 angle, s32 pitch) {
    angle and pitch. The camera record's own distance and angles are not changed. */
 void Camera_orbit_set(s32 *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vec_80038324;
-    extern Vec_80038324 D_800A39A0;
+    extern Vec_80038324 Camera_target;
     void Camera_orbit_build();
 
-    D_800A39A0 = *(Vec_80038324 *)target;
+    Camera_target = *(Vec_80038324 *)target;
     Camera_orbit_build(target, distance, angle, pitch);
 }
 
@@ -160,7 +160,7 @@ void Camera_orbit_set(s32 *target, s32 distance, s32 angle, s32 pitch) {
    ground, the heading and the pitch, and builds the view. `target` becomes the camera's target. */
 void Camera_look_from(s32 *target, s32 *from) {
     typedef struct { s32 x, y, z, pad; } Vec_80038370;
-    extern Vec_80038370 D_800A39A0;
+    extern Vec_80038370 Camera_target;
     s32 SquareRoot0();
     s32 ratan2();
     void Camera_orbit_build();
@@ -171,7 +171,7 @@ void Camera_look_from(s32 *target, s32 *from) {
     s32 distance;
     s32 angle;
 
-    D_800A39A0 = *(Vec_80038370 *)target;
+    Camera_target = *(Vec_80038370 *)target;
     dx = target[0] - from[0];
     dz = target[2] - from[2];
     sq = dx * dx + dz * dz;
@@ -187,10 +187,10 @@ void Camera_look_from(s32 *target, s32 *from) {
    Camera_look_from makes again. The scripted camera uses it when it has a look-at point. */
 void Camera_look_from_set(void *target, void *from) {
     typedef struct { s32 x, y, z, pad; } Vector_800384A4;
-    extern Vector_800384A4 D_800A39A0;
+    extern Vector_800384A4 Camera_target;
     void Camera_look_from();
 
-    D_800A39A0 = *(Vector_800384A4 *)target;
+    Camera_target = *(Vector_800384A4 *)target;
     Camera_look_from(target, from);
 }
 
@@ -199,20 +199,20 @@ void Camera_look_from_set(void *target, void *from) {
 void Camera_pos_build(void *position, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vec_800384F0;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800384F0;
-    extern s16 D_800A3A10[];
-    extern s32 D_800A39F0;
-    extern s32 D_800A39F4;
-    extern s32 D_800A39F8;
+    extern s16 Camera_rot[];
+    extern s32 Camera_eye_x;
+    extern s32 Camera_eye_y;
+    extern s32 Camera_eye_z;
     void RotMatrixYXZ();
     void TransposeMatrix();
     void ApplyMatrixLV();
     Vec_800384F0 offset;
     s32 x, y, z;
 
-    D_800A3A10[0] = -pitch & 0xFFF;
-    D_800A3A10[1] = angle & 0xFFF;
-    D_800A3A10[2] = 0;
-    RotMatrixYXZ(D_800A3A10, (Matrix_800384F0 *)0x1F8000C0);
+    Camera_rot[0] = -pitch & 0xFFF;
+    Camera_rot[1] = angle & 0xFFF;
+    Camera_rot[2] = 0;
+    RotMatrixYXZ(Camera_rot, (Matrix_800384F0 *)0x1F8000C0);
     TransposeMatrix((Matrix_800384F0 *)0x1F8000C0, (Matrix_800384F0 *)0x1F8000E0);
     offset.x = -((Vec_800384F0 *)position)->x;
     offset.y = -((Vec_800384F0 *)position)->y;
@@ -225,14 +225,14 @@ void Camera_pos_build(void *position, s32 angle, s32 pitch) {
     *(s16 *)0x1F80002A = y;
     *(s16 *)0x1F80002C = z;
     *(Matrix_800384F0 *)0x1F800008 = *(Matrix_800384F0 *)0x1F8000E0;
-    D_800A39F0 = (s16)x;
-    D_800A39F4 = (s16)y;
-    D_800A39F8 = (s16)z;
+    Camera_eye_x = (s16)x;
+    Camera_eye_y = (s16)y;
+    Camera_eye_z = (s16)z;
 }
 
 /* Sets up the game camera before play starts or resumes (two routines of game.c): clears the camera record, puts its targets on
    the player at distance 0x200, pitch 0x30, angle 0, resets the tuning globals, builds the view and
-   queues command D_80097D58 (follow normally). */
+   queues command Camera_command_init (follow normally). */
 void Camera_init(void) {
     typedef struct { s32 x, y, z, pad; } Vector_80038648;
     typedef struct {
@@ -271,33 +271,33 @@ void Camera_init(void) {
     extern Player_80038648 Player_work;
     extern Camera_80038648 Camera_work;
     extern s32 D_8009A598[];
-    extern u8 D_80097D58[];
-    extern s32 D_800A39F0;
-    extern s32 D_800A39F4;
-    extern s32 D_800A39F8;
-    extern s32 D_80097D28;
-    extern s32 D_80097D2C;
+    extern u8 Camera_command_init[];
+    extern s32 Camera_eye_x;
+    extern s32 Camera_eye_y;
+    extern s32 Camera_eye_z;
+    extern s32 Camera_turn_step;
+    extern s32 Camera_follow_distance;
     extern s32 D_80097D30;
     extern s32 D_80097D34;
     extern s32 D_80097D38;
     extern s32 D_80097D3C;
     extern s32 D_80097D40;
     extern s32 D_80097D44;
-    extern s32 D_80097D48;
-    extern s32 D_80097D4C;
-    extern s32 D_80097D50;
-    extern s32 D_80097D54;
-    extern s32 D_80098668;
-    extern s32 D_8009866C;
-    extern s32 D_80098670;
-    extern s32 D_80098674;
-    extern s32 D_80098678;
-    extern s32 D_8009867C;
-    extern s32 D_80098680;
-    extern s32 D_80098688;
-    extern s32 D_8009868C;
-    extern s32 D_80098690;
-    extern s32 D_80098694;
+    extern s32 Camera_blocked_timer;
+    extern s32 Camera_zoom_moving;
+    extern s32 Camera_zoom_frames_left;
+    extern s32 Camera_zoom_distance;
+    extern s32 Camera_follow_frames;
+    extern s32 Camera_zoom_step_last;
+    extern s32 Camera_shot_saved_active;
+    extern s32 Camera_shot_saved_number;
+    extern s32 Camera_last_target;
+    extern s32 Camera_last_target_y;
+    extern s32 Camera_last_target_z;
+    extern s32 Camera_last_distance;
+    extern s32 Camera_last_angle;
+    extern s32 Camera_last_pitch;
+    extern s32 Camera_player_turn;
     extern s32 D_80098698;
 
     void func_800177CC();
@@ -329,45 +329,45 @@ void Camera_init(void) {
     Camera_work.oldAngle = 0;
     Camera_work.angle = 0;
     *(s32 *)((u8 *)camera + 0xE0) = 0;
-    D_800A39F0 = Camera_work.target.x = Camera_work.oldTarget.x = Camera_work.newTarget.x = x;
-    D_800A39F4 = Camera_work.target.y = Camera_work.oldTarget.y = Camera_work.newTarget.y = y;
-    D_800A39F8 = Camera_work.target.z = Camera_work.oldTarget.z = Camera_work.newTarget.z = z;
+    Camera_eye_x = Camera_work.target.x = Camera_work.oldTarget.x = Camera_work.newTarget.x = x;
+    Camera_eye_y = Camera_work.target.y = Camera_work.oldTarget.y = Camera_work.newTarget.y = y;
+    Camera_eye_z = Camera_work.target.z = Camera_work.oldTarget.z = Camera_work.newTarget.z = z;
     Camera_work.follow = 0;
     Camera_work.zoomStep = 0;
     Camera_work.jolt = 0;
     Camera_work.gameCamera = 1;
     Camera_work.blend = -1;
-    D_80098668 = 0;
-    D_8009866C = 0;
-    D_80098670 = 0;
-    D_80098674 = 0;
-    D_80098680 = 0;
-    D_8009867C = 0;
-    D_80098678 = 0;
-    D_80098690 = 0;
-    D_8009868C = 0;
-    D_80098688 = 0;
-    D_80098694 = 0;
-    D_80097D28 = 0;
+    Camera_follow_frames = 0;
+    Camera_zoom_step_last = 0;
+    Camera_shot_saved_active = 0;
+    Camera_shot_saved_number = 0;
+    Camera_last_target_z = 0;
+    Camera_last_target_y = 0;
+    Camera_last_target = 0;
+    Camera_last_pitch = 0;
+    Camera_last_angle = 0;
+    Camera_last_distance = 0;
+    Camera_player_turn = 0;
+    Camera_turn_step = 0;
     i = 15;
     slot = D_8009A598;
     for (; i >= 0; i--) {
         *slot-- = 0;
     }
     D_80098698 = 0;
-    D_80097D2C = 0x200;
+    Camera_follow_distance = 0x200;
     D_80097D30 = 0x30;
     D_80097D34 = 0x200;
     D_80097D38 = 0x300;
     D_80097D3C = 10;
     D_80097D40 = 20;
     D_80097D44 = 3;
-    D_80097D48 = 60;
-    D_80097D4C = 1;
-    D_80097D50 = 1;
-    D_80097D54 = 1200;
+    Camera_blocked_timer = 60;
+    Camera_zoom_moving = 1;
+    Camera_zoom_frames_left = 1;
+    Camera_zoom_distance = 1200;
     Camera_orbit_build(&camera->target, camera->distance, camera->angle, camera->pitch);
-    Camera_command_set(D_80097D58);
+    Camera_command_set(Camera_command_init);
     Camera_distance_reset();
 }
 
@@ -412,20 +412,20 @@ void Camera_run(void) {
     typedef struct { u8 paused; u8 pad[0x1F]; } Scene_80038894;
     extern Camera_80038894 Camera_work;
     extern u8 Camera_mode;
-    extern u8 D_800A395D;
-    extern u8 D_800A395E;
+    extern u8 Camera_follow_mode;
+    extern u8 Camera_zoom_step;
     extern Player_80038894 Player_work;
     extern Scene_80038894 Scene_work;
-    extern u16 D_800C0D92;
-    extern s32 D_80098668;
-    extern s32 D_8009866C;
-    extern s32 D_80098694;
-    extern s32 D_80097D28;
-    extern s32 D_80097D2C;
-    extern s32 D_80097D48;
-    extern s32 D_80097D5C;
-    extern s32 D_80097D60;
-    extern SVec_80038894 D_80098660;
+    extern u16 Pad2_pressed;
+    extern s32 Camera_follow_frames;
+    extern s32 Camera_zoom_step_last;
+    extern s32 Camera_player_turn;
+    extern s32 Camera_turn_step;
+    extern s32 Camera_follow_distance;
+    extern s32 Camera_blocked_timer;
+    extern s32 Camera_command_turn_done;
+    extern s32 Camera_map_hit;
+    extern SVec_80038894 Camera_eye_probe;
     void Camera_command_run();
     void Sce_camera_apply();
     void Camera_zoom_run();
@@ -450,16 +450,16 @@ void Camera_run(void) {
     Camera_command_run();
     if (Camera_mode != 1) {
         Sce_camera_apply();
-        D_80098668 = 0;
+        Camera_follow_frames = 0;
         return;
     }
-    D_80098668++;
-    if (D_800A395E != 0) {
+    Camera_follow_frames++;
+    if (Camera_zoom_step != 0) {
         Camera_zoom_run();
-        D_8009866C = D_800A395E;
+        Camera_zoom_step_last = Camera_zoom_step;
         return;
     }
-    switch (D_800A395D) {
+    switch (Camera_follow_mode) {
     case 0:
         if (camera->blend >= 0) {
             if (Scene_work.paused == 0 &&
@@ -507,67 +507,67 @@ void Camera_run(void) {
                 camera->target.x = Player_work.x;
                 camera->target.y = Player_work.y - camera->offset.y;
                 camera->target.z = Player_work.z;
-                if (D_80098668 == 1) {
+                if (Camera_follow_frames == 1) {
                     camera->angle = Player_work.angle + 0x800;
                 } else {
-                    D_80098694 = __builtin_abs(Player_work.turn);
-                    if (D_80098694 != 0) {
-                        if (D_80098694 >= 0x48) {
-                            D_80097D28 += 6;
-                            if (D_80097D28 >= 0x48) {
-                                D_80097D28 = 0x48;
+                    Camera_player_turn = __builtin_abs(Player_work.turn);
+                    if (Camera_player_turn != 0) {
+                        if (Camera_player_turn >= 0x48) {
+                            Camera_turn_step += 6;
+                            if (Camera_turn_step >= 0x48) {
+                                Camera_turn_step = 0x48;
                             }
                         } else {
-                            D_80097D28 = D_80098694 * 7 / 8;
+                            Camera_turn_step = Camera_player_turn * 7 / 8;
                         }
                     } else {
                         s32 behind = Camera_angle_gap(Player_work.angle + 0x800, camera->angle);
 
                         if (behind >= 0x200) {
-                            D_80097D28 = 0x80;
+                            Camera_turn_step = 0x80;
                         } else {
-                            D_80097D28 = behind / 4;
-                            if (D_80097D28 < 0x18) {
-                                D_80097D28 = 0x18;
+                            Camera_turn_step = behind / 4;
+                            if (Camera_turn_step < 0x18) {
+                                Camera_turn_step = 0x18;
                             }
                         }
                     }
-                    camera->angle = Camera_angle_follow(Player_work.angle + 0x800, D_80097D28, 0x200);
+                    camera->angle = Camera_angle_follow(Player_work.angle + 0x800, Camera_turn_step, 0x200);
                 }
                 if (Player_work.inside == 1) {
-                    D_80098660.x = camera->eye.x;
-                    D_80098660.y = camera->eye.y;
-                    D_80098660.z = camera->eye.z;
-                    if (Map_move_check(&D_80098660, &D_80098660, &D_80097D60, 0xFFFF) == 0) {
-                        D_80097D48 = 0x3C;
-                        D_80097D2C += 0xA;
-                    } else if (D_80097D48 == 0) {
-                        D_80097D2C -= 0xA;
+                    Camera_eye_probe.x = camera->eye.x;
+                    Camera_eye_probe.y = camera->eye.y;
+                    Camera_eye_probe.z = camera->eye.z;
+                    if (Map_move_check(&Camera_eye_probe, &Camera_eye_probe, &Camera_map_hit, 0xFFFF) == 0) {
+                        Camera_blocked_timer = 0x3C;
+                        Camera_follow_distance += 0xA;
+                    } else if (Camera_blocked_timer == 0) {
+                        Camera_follow_distance -= 0xA;
                     } else {
-                        D_80097D48--;
+                        Camera_blocked_timer--;
                     }
-                } else if (D_80097D48 == 0) {
-                    D_80097D2C -= 0xA;
+                } else if (Camera_blocked_timer == 0) {
+                    Camera_follow_distance -= 0xA;
                 } else {
-                    D_80097D48--;
+                    Camera_blocked_timer--;
                 }
-                if (D_80097D2C > 0x300) {
-                    D_80097D2C = 0x300;
+                if (Camera_follow_distance > 0x300) {
+                    Camera_follow_distance = 0x300;
                 }
-                if (D_80097D2C < 0x200) {
-                    D_80097D2C = 0x200;
+                if (Camera_follow_distance < 0x200) {
+                    Camera_follow_distance = 0x200;
                 }
-                camera->distance = D_80097D2C;
+                camera->distance = Camera_follow_distance;
             }
         }
         break;
     case 1:
-        if (D_800C0D92 & 0x400) {
+        if (Pad2_pressed & 0x400) {
             camera->follow = 2;
         }
         break;
     case 2:
-        if (D_800C0D92 & 0x400) {
+        if (Pad2_pressed & 0x400) {
             camera->follow = 3;
         }
         if (camera->actor != 0) {
@@ -578,7 +578,7 @@ void Camera_run(void) {
         }
         break;
     case 3:
-        if (D_800C0D92 & 0x400) {
+        if (Pad2_pressed & 0x400) {
             camera->follow = 5;
             goto behind;
         } else if (camera->actor != 0) {
@@ -624,7 +624,7 @@ void Camera_run(void) {
         goto turn;
     arrived:
         camera->angle = goal;
-        Camera_command_set(&D_80097D5C);
+        Camera_command_set(&Camera_command_turn_done);
         goto follow;
     turn:
         camera->angle += step;
@@ -635,7 +635,7 @@ void Camera_run(void) {
         break;
     case 5:
     default:
-        if (D_800C0D92 & 0x400) {
+        if (Pad2_pressed & 0x400) {
             camera->follow = 0;
         }
     behind:
@@ -703,50 +703,50 @@ void Camera_zoom_run(void) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; } Player_800392CC;
     extern Player_800392CC Player_work;
     extern u8 Camera_work[];
-    extern s32 D_800A3964;
-    extern s32 D_800A3968;
-    extern s32 D_800A39A0;
-    extern s32 D_800A39A4;
-    extern s32 D_800A39A8;
-    extern s8 D_800A3960;
-    extern u8 D_800A395E;
+    extern s32 Camera_distance;
+    extern s32 Camera_angle;
+    extern s32 Camera_target;
+    extern s32 Camera_target_y;
+    extern s32 Camera_target_z;
+    extern s8 Camera_aim_state;
+    extern u8 Camera_zoom_step;
     extern u16 Pad_pressed;
-    extern s32 D_80097D4C;
-    extern s32 D_80097D50;
-    extern s32 D_80097D54;
+    extern s32 Camera_zoom_moving;
+    extern s32 Camera_zoom_frames_left;
+    extern s32 Camera_zoom_distance;
     void Camera_orbit_build();
     u8 *camera = Camera_work;
     s32 framesLeft;
 
-    D_800A39A0 = Player_work.x;
-    D_800A39A4 = Player_work.y - 0xD2;
-    D_800A39A8 = Player_work.z;
-    D_800A3968 = Player_work.angle + 0x800;
-    if (D_80097D4C != 0) {
-        framesLeft = --D_80097D50;
+    Camera_target = Player_work.x;
+    Camera_target_y = Player_work.y - 0xD2;
+    Camera_target_z = Player_work.z;
+    Camera_angle = Player_work.angle + 0x800;
+    if (Camera_zoom_moving != 0) {
+        framesLeft = --Camera_zoom_frames_left;
         if (framesLeft == 0) {
-            D_80097D4C = 0;
+            Camera_zoom_moving = 0;
         }
-        D_800A3964 = (D_800A3964 * framesLeft + D_80097D54 * (16 - framesLeft)) >> 4;
+        Camera_distance = (Camera_distance * framesLeft + Camera_zoom_distance * (16 - framesLeft)) >> 4;
     } else if (Pad_pressed & 1) {
-        D_800A395E++;
-        if (D_800A395E >= 3) {
-            D_800A395E = 1;
+        Camera_zoom_step++;
+        if (Camera_zoom_step >= 3) {
+            Camera_zoom_step = 1;
         }
-        switch (D_800A395E - 1) {
+        switch (Camera_zoom_step - 1) {
         case 0:
-            D_80097D54 = 1200;
-            D_80097D50 = 16;
-            D_80097D4C = 1;
+            Camera_zoom_distance = 1200;
+            Camera_zoom_frames_left = 16;
+            Camera_zoom_moving = 1;
             break;
         case 1:
-            D_80097D54 = 400;
-            D_80097D50 = 16;
-            D_80097D4C = 1;
+            Camera_zoom_distance = 400;
+            Camera_zoom_frames_left = 16;
+            Camera_zoom_moving = 1;
             break;
         }
     }
-    D_800A3960 = 1;
+    Camera_aim_state = 1;
     *(s32 *)(camera + 0x4C) -= camera[7];
     Camera_orbit_build(camera + 0x48, *(s32 *)(camera + 0xC), *(s32 *)(camera + 0x10), *(s32 *)(camera + 0x14));
     if (camera[7] != 0) {

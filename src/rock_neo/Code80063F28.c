@@ -59,17 +59,17 @@ void Game_logo_open(s32 id, s32 request)
 }
 
 /* Draws every open screen sprite slot through the routine for its type (0 plain list, 1 icon list);
-   does nothing while D_80098824 is set. */
+   does nothing while Screen_freeze_flag is set. */
 void Game_logo_run(void)
 {
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80064060;
     extern Logo_80064060 Game_logo_work[];
     extern void (*Game_logo_type_tbl[])();
-    extern s32 D_80098824[];
+    extern s32 Screen_freeze_flag[];
     Logo_80064060 *slot;
     s32 i;
 
-    if (D_80098824[0] == 0) {
+    if (Screen_freeze_flag[0] == 0) {
         slot = Game_logo_work;
         for (i = 0; i < 4; i++, slot++) {
             if (slot->active != 0) {
@@ -288,19 +288,19 @@ void Game_logo_icon_draw(void *arg)
 void Obj_param_tbl_set(void)
 {
     extern u8 Game_work[];
-    extern s32 D_8008EDC4[], D_8008EF64[], D_8008EFC4[], D_8008F048[], D_8008F060[], D_8008F200[], D_8008F260[], D_8008F2E4[];
+    extern s32 Actor_param_normal_tbl[], Big_actor_param_normal_tbl[], Shot_param_normal_tbl[], Small_obj_param_normal_tbl[], Actor_param_hard_tbl[], Big_actor_param_hard_tbl[], Shot_param_hard_tbl[], Small_obj_param_hard_tbl[];
     extern s32 *Actor_param_tbl, *Big_actor_param_tbl, *Shot_param_tbl, *Small_obj_param_tbl;
 
     if ((s8)Game_work[0x5B] == 2) {
-        Actor_param_tbl = D_8008F060;
-        Big_actor_param_tbl = D_8008F200;
-        Shot_param_tbl = D_8008F260;
-        Small_obj_param_tbl = D_8008F2E4;
+        Actor_param_tbl = Actor_param_hard_tbl;
+        Big_actor_param_tbl = Big_actor_param_hard_tbl;
+        Shot_param_tbl = Shot_param_hard_tbl;
+        Small_obj_param_tbl = Small_obj_param_hard_tbl;
     } else {
-        Actor_param_tbl = D_8008EDC4;
-        Big_actor_param_tbl = D_8008EF64;
-        Shot_param_tbl = D_8008EFC4;
-        Small_obj_param_tbl = D_8008F048;
+        Actor_param_tbl = Actor_param_normal_tbl;
+        Big_actor_param_tbl = Big_actor_param_normal_tbl;
+        Shot_param_tbl = Shot_param_normal_tbl;
+        Small_obj_param_tbl = Small_obj_param_normal_tbl;
     }
 }
 
@@ -311,36 +311,36 @@ M2C_UNK func_8007FC88(M2C_UNK);
 M2C_UNK func_8007FCE0();
 M2C_UNK func_8007FF70();
 M2C_UNK func_8007FF80();
-extern s32 D_80098708;
-extern s32 D_8009870C;
-extern s32 D_80098710;
-extern s32 D_80098714;
-extern s32 D_80098718;
-extern s32 D_8009871C;
-extern s32 D_80098720;
-extern s32 D_80098724;
+extern s32 Card_sw_event_done;
+extern s32 Card_sw_event_error;
+extern s32 Card_sw_event_timeout;
+extern s32 Card_sw_event_new;
+extern s32 Card_hw_event_done;
+extern s32 Card_hw_event_error;
+extern s32 Card_hw_event_timeout;
+extern s32 Card_hw_event_new;
 
 /* Opens and enables the memory card events (four of class SwCARD, four of HwCARD) and starts the
    card system. */
 void Card_init(void) {
     func_8007FF70();
-    D_80098708 = OpenEvent(0xF4000001, 4, 0x2000, 0);
-    D_8009870C = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
-    D_80098710 = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
-    D_80098714 = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
-    D_80098718 = OpenEvent(0xF0000011, 4, 0x2000, 0);
-    D_8009871C = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
-    D_80098720 = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
-    D_80098724 = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
+    Card_sw_event_done = OpenEvent(0xF4000001, 4, 0x2000, 0);
+    Card_sw_event_error = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
+    Card_sw_event_timeout = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
+    Card_sw_event_new = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
+    Card_hw_event_done = OpenEvent(0xF0000011, 4, 0x2000, 0);
+    Card_hw_event_error = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
+    Card_hw_event_timeout = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
+    Card_hw_event_new = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
     func_8007FF80();
-    EnableEvent(D_80098708);
-    EnableEvent(D_8009870C);
-    EnableEvent(D_80098710);
-    EnableEvent(D_80098714);
-    EnableEvent(D_80098718);
-    EnableEvent(D_8009871C);
-    EnableEvent(D_80098720);
-    EnableEvent(D_80098724);
+    EnableEvent(Card_sw_event_done);
+    EnableEvent(Card_sw_event_error);
+    EnableEvent(Card_sw_event_timeout);
+    EnableEvent(Card_sw_event_new);
+    EnableEvent(Card_hw_event_done);
+    EnableEvent(Card_hw_event_error);
+    EnableEvent(Card_hw_event_timeout);
+    EnableEvent(Card_hw_event_new);
     func_8007FC88(1);
     func_8007FCE0();
     _bu_init();
@@ -349,19 +349,19 @@ void Card_init(void) {
 /* Waits for a software card event: 0 done, 1 time-out (no card), 2 new card, 3 error. */
 s32 Card_event_wait(void)
 {
-    extern s32 D_80098708, D_80098710, D_80098714, D_8009870C;
+    extern s32 Card_sw_event_done, Card_sw_event_timeout, Card_sw_event_new, Card_sw_event_error;
 
     for (;;) {
-        if (TestEvent(D_80098708) != 0) {
+        if (TestEvent(Card_sw_event_done) != 0) {
             return 0;
         }
-        if (TestEvent(D_80098710) != 0) {
+        if (TestEvent(Card_sw_event_timeout) != 0) {
             return 1;
         }
-        if (TestEvent(D_80098714) != 0) {
+        if (TestEvent(Card_sw_event_new) != 0) {
             return 2;
         }
-        if (TestEvent(D_8009870C) != 0) {
+        if (TestEvent(Card_sw_event_error) != 0) {
             return 3;
         }
     }
@@ -371,19 +371,19 @@ s32 Card_event_wait(void)
    the other way round in Card_event_wait; the callers only test for 0. */
 s32 Card_hw_event_wait(void)
 {
-    extern s32 D_80098718, D_80098720, D_8009871C, D_80098724;
+    extern s32 Card_hw_event_done, Card_hw_event_timeout, Card_hw_event_error, Card_hw_event_new;
 
     for (;;) {
-        if (TestEvent(D_80098718) != 0) {
+        if (TestEvent(Card_hw_event_done) != 0) {
             return 0;
         }
-        if (TestEvent(D_80098720) != 0) {
+        if (TestEvent(Card_hw_event_timeout) != 0) {
             return 1;
         }
-        if (TestEvent(D_8009871C) != 0) {
+        if (TestEvent(Card_hw_event_error) != 0) {
             return 2;
         }
-        if (TestEvent(D_80098724) != 0) {
+        if (TestEvent(Card_hw_event_new) != 0) {
             return 3;
         }
     }
@@ -393,18 +393,18 @@ M2C_UNK TestEvent(s32);
 
 /* Tests the four software card events once, which clears any that are pending. */
 void Card_events_clear(void) {
-    TestEvent(D_80098708);
-    TestEvent(D_80098710);
-    TestEvent(D_8009870C);
-    TestEvent(D_80098714);
+    TestEvent(Card_sw_event_done);
+    TestEvent(Card_sw_event_timeout);
+    TestEvent(Card_sw_event_error);
+    TestEvent(Card_sw_event_new);
 }
 
 /* Tests the four hardware card events once, which clears any that are pending. */
 void Card_hw_events_clear(void) {
-    TestEvent(D_80098718);
-    TestEvent(D_80098720);
-    TestEvent(D_8009871C);
-    TestEvent(D_80098724);
+    TestEvent(Card_hw_event_done);
+    TestEvent(Card_hw_event_timeout);
+    TestEvent(Card_hw_event_error);
+    TestEvent(Card_hw_event_new);
 }
 
 /* Checks the card in a port and loads its directory; a new card is cleared first.
@@ -493,7 +493,7 @@ u32 Card_free_blocks_get(s32 port)
 {
     typedef struct { char name[20]; s32 attr; s32 size; s32 next; s32 head; char system[4]; } Dir_80064C08;
     typedef struct { s32 word[6]; } Path_80064C08;
-    extern s32 D_8009808C[2], D_80098094[2];
+    extern s32 Card_search_path[2], Card_search_path_1[2];
     Dir_80064C08 *firstfile();
     Dir_80064C08 *nextfile();
     Dir_80064C08 dir;
@@ -501,9 +501,9 @@ u32 Card_free_blocks_get(s32 port)
     s32 left = 0x1E000;
 
     if (port == 0) {
-        __builtin_memcpy(&path, D_8009808C, 7);
+        __builtin_memcpy(&path, Card_search_path, 7);
     } else {
-        __builtin_memcpy(&path, D_80098094, 7);
+        __builtin_memcpy(&path, Card_search_path_1, 7);
     }
     if (firstfile(&path, &dir) == &dir) {
         left -= dir.size;
@@ -657,19 +657,19 @@ s32 Card_format(s32 port)
    unformatted. Returns 1 when the write finishes. No caller is known. */
 s32 Card_unformat(s32 port)
 {
-    extern u8 D_8009AB30[];
+    extern u8 Card_unformat_buf[];
     void _new_card();
     void _card_write();
-    extern u8 D_8009AB31;
+    extern u8 Card_unformat_buf_1;
 
-    D_8009AB31 = 0xFF;
-    D_8009AB30[0] = 0xFF;
+    Card_unformat_buf_1 = 0xFF;
+    Card_unformat_buf[0] = 0xFF;
     Card_hw_events_clear();
     _new_card();
     if (port == 0) {
-        _card_write(0, 0, D_8009AB30);
+        _card_write(0, 0, Card_unformat_buf);
     } else {
-        _card_write(0x10, 0, D_8009AB30);
+        _card_write(0x10, 0, Card_unformat_buf);
     }
     return Card_hw_event_wait() == 0;
 }
@@ -686,11 +686,11 @@ void Save_data_pack(void)
     extern u8 Player_work[];
     extern u8 Sce_flag[];
     extern u8 Io_buf[];
-    extern u8 D_800B5EB0;
-    extern u8 D_800BD3B8[];
+    extern u8 Save_stage_no;
+    extern u8 Map_block_state_tbl[];
     extern u8 Area_map_fog_bits[];
     extern u8 Card_save_title[];
-    extern u8 D_80097FD4[];
+    extern u8 Game_time_text[];
     void Card_title_set();
     void Card_header_set();
     void Map_state_save();
@@ -704,9 +704,9 @@ void Save_data_pack(void)
     Card_title_set();
     save = (Save_80065064 *)Io_buf;
     Card_header_set(save, Card_save_title);
-    D_800B5EB0 = ((Game_80065064 *)Game_work)->x50;
+    Save_stage_no = ((Game_80065064 *)Game_work)->x50;
     for (i = 0; i < 8; i++) {
-        save->x101[i] = D_80097FD4[i];
+        save->x101[i] = Game_time_text[i];
     }
     Map_state_save();
     save->x10 = game->x10;
@@ -769,7 +769,7 @@ void Save_data_pack(void)
     func_800176DC(player->list4, save->list4, 4);
     func_800176DC(player->list8, save->list8, 8);
     func_800176DC(Sce_flag, save->flags, 8);
-    func_800176DC(D_800BD3B8, save->big, 0x70);
+    func_800176DC(Map_block_state_tbl, save->big, 0x70);
     func_800176DC(Area_map_fog_bits, save->mid, 0x50);
     func_800176A4(&game->x84, save->tail, 0xF);
 }
@@ -860,9 +860,9 @@ void Save_data_game_restore(void)
     typedef struct { u8 pad0[0x101]; u8 x101[0x8]; u8 pad109[0x1f]; s32 x10; s32 x14; u16 x18; u16 x1A; u8 pad134[0x4c]; s32 time; s32 x1C; s32 x20; s32 x24; s32 x4C; u8 x50; u8 x51; u8 x52; u8 x53; u8 x54; u8 x55; u8 x56; u8 pad19B[0x1]; u8 x58; u8 x59; u8 x5A; u8 x5B; u8 flag; u8 pad1A1[0x1f]; Vec_80065AA8 pos; u16 p56; u8 pad1CA[0x2]; u16 p6E; u16 pB0; u16 x60; u16 x62; u8 p16A; u8 p16B; u8 p16C; u8 pad1D7[0x1]; u8 p170; u8 p171; u8 p172; u8 p173; u8 p44C; u8 pad1DD[0x1]; u8 p44E; u8 p44F; s32 x64; u8 pad1E4[0x1c]; u8 x7C; u8 x7D; u8 pad202[0x2]; u8 x78; u8 x79; u8 x7A; u8 x7B; s32 p450; u8 list1[0x20]; u8 list8[0x154]; u8 flags[0x100]; u8 big[0xe00]; u8 mid[0xa00]; u8 list4[0x80]; s32 x28; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; u16 x40; u16 x42; u16 x44; u16 x46; u16 x48; u16 x4A; u8 pad1D24[0x1c]; u8 tail[0x4]; } Save_80065AA8;
     extern u8 Game_work[];
     extern u8 Io_buf[];
-    extern Block_80065AA8 D_800B5F70;
+    extern Block_80065AA8 Save_place_pos;
     extern Block_80065AA8 Area_change_pos;
-    extern u16 D_800B5F78;
+    extern u16 Save_place_heading;
     extern u16 Area_change_heading;
     extern s8 Area_change_pos_from_list;
     extern u8 Area_change_stage_no;
@@ -910,7 +910,7 @@ void Save_data_game_restore(void)
     if (((u8 *)Game_work)[0x67] >= 6) {
         ((u8 *)Game_work)[0x67] = 0;
     }
-    Area_change_pos = D_800B5F70;
+    Area_change_pos = Save_place_pos;
     Area_change_fade_in = 2;
     Area_change_pos_from_list = 0;
     ((Game_80065AA8 *)Game_work)->x54 = ((Save_80065AA8 *)Io_buf)->x54;
@@ -920,7 +920,7 @@ void Save_data_game_restore(void)
     ((Game_80065AA8 *)Game_work)->x59 = ((Save_80065AA8 *)Io_buf)->x59;
     ((Game_80065AA8 *)Game_work)->x5A = ((Save_80065AA8 *)Io_buf)->x5A;
     ((Game_80065AA8 *)Game_work)->x5B = ((Save_80065AA8 *)Io_buf)->x5B;
-    Area_change_heading = D_800B5F78;
+    Area_change_heading = Save_place_heading;
 }
 
 /* Clears the three running sums. */

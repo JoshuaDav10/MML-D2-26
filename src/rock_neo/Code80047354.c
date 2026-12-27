@@ -172,19 +172,19 @@ void Effect88_init(EFFECT88_WORK *actor) {
 /* Mode 1 of effect kind 0x88: runs the routine for byte 9 and adds a hit sphere
    of half the size. Variant bit 0x40 and variant 6 use other hit values. */
 void Effect88_play(EFFECT88_WORK *effect) {
-    extern void (*D_8008A718[])();
-    extern u8 D_800986D8[];
+    extern void (*Effect88_act_tbl[])();
+    extern u8 Effect88_hit_words[];
     void Hit_sphere_add();
     u8 flags;
 
-    D_8008A718[effect->act](effect);
+    Effect88_act_tbl[effect->act](effect);
     flags = effect->variant;
     if (flags & 0x40) {
-        Hit_sphere_add(&effect->pos_x, effect->size / 2, 0, 0xA000, effect->id, D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add(&effect->pos_x, effect->size / 2, 0, 0xA000, effect->id, Effect88_hit_words, 0x10000008, 0, 0x80);
     } else if (flags == 6) {
-        Hit_sphere_add(&effect->pos_x, effect->size / 2, 0, 0xC000, effect->id, D_800986D8, 0x30000000, 0, 0x80);
+        Hit_sphere_add(&effect->pos_x, effect->size / 2, 0, 0xC000, effect->id, Effect88_hit_words, 0x30000000, 0, 0x80);
     } else {
-        Hit_sphere_add(&effect->pos_x, effect->size / 2, 0, 0xC000, effect->id, D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add(&effect->pos_x, effect->size / 2, 0, 0xC000, effect->id, Effect88_hit_words, 0x10000008, 0, 0x80);
     }
 }
 

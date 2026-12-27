@@ -3,15 +3,15 @@
 
 /* Keep these routines in link order. */
 s32 Camera_return();
-extern s32 D_80098670;
-extern s32 D_80098674;
+extern s32 Camera_shot_saved_active;
+extern s32 Camera_shot_saved_number;
 extern M2C_UNK Scene_work;
 
 /* Ends a scripted camera shot begun by Camera_shot_start: restores the two scene bytes it saved and
    sends the camera back behind the player. */
 void Camera_shot_end(void) {
-    M2C_FIELD(&Scene_work, s8 *, 1) = (s8) D_80098674;
-    M2C_FIELD(&Scene_work, s8 *, 0) = (s8) D_80098670;
+    M2C_FIELD(&Scene_work, s8 *, 1) = (s8) Camera_shot_saved_number;
+    M2C_FIELD(&Scene_work, s8 *, 0) = (s8) Camera_shot_saved_active;
     Camera_return();
 }
 
@@ -54,12 +54,12 @@ s32 Camera_return() {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; u8 pad58[0x3F5]; u8 flag; } Player_80039E50;
     extern Player_80039E50 Player_work;
     extern Camera_80039E50 Camera_work;
-    extern s32 D_80097D2C;
+    extern s32 Camera_follow_distance;
 
     Camera_work.lock = 2;
     Camera_work.blend = 0x40;
     Camera_work.oldTarget = Camera_work.target;
-    D_80097D2C = 0x200;
+    Camera_follow_distance = 0x200;
     Camera_work.height = 0x96;
     Camera_work.newDistance = 0x200;
     Camera_work.newPitch = 0x30;
@@ -98,8 +98,8 @@ void Camera_shot_start(void *target, s32 distance, s32 angle, s32 pitch) {
        reached from the end of the block in front of it. With "extern u8 Scene_work[];" at the top of the
        file, &Scene_work[1] gives the same instructions. */
     extern u8 Debug_work[];
-    extern s32 D_80098670;
-    extern s32 D_80098674;
+    extern s32 Camera_shot_saved_active;
+    extern s32 Camera_shot_saved_number;
     void Camera_move_to();
     u8 *flag = &Debug_work[0x39];
     s32 sub;
@@ -109,8 +109,8 @@ void Camera_shot_start(void *target, s32 distance, s32 angle, s32 pitch) {
     *flag = 0xFF;
     mode = *(u8 *)&Scene_work;
     *(u8 *)&Scene_work = 1;
-    D_80098674 = sub;
-    D_80098670 = mode;
+    Camera_shot_saved_number = sub;
+    Camera_shot_saved_active = mode;
     Camera_move_to(target, distance, angle, pitch);
 }
 
@@ -153,13 +153,13 @@ void Camera_move_to(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; u8 pad58[0x3F5]; u8 flag; } Player_80039FFC;
     extern Player_80039FFC Player_work;
     extern Camera_80039FFC Camera_work;
-    extern s32 D_80097D2C;
+    extern s32 Camera_follow_distance;
 
     Camera_work.lock = 1;
     Camera_work.blend = 0x40;
     Camera_work.oldTarget = Camera_work.target;
     Camera_work.oldDistance = Camera_work.distance;
-    D_80097D2C = 0x200;
+    Camera_follow_distance = 0x200;
     Camera_work.oldAngle = Camera_work.angle & 0xFFF;
     angle &= 0xFFF;
     Player_work.flag = 0;

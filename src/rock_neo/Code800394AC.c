@@ -41,11 +41,11 @@ void Camera_aim_off(void) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; } Player_800394AC;
     extern Player_800394AC Player_work;
     extern Camera_800394AC Camera_work;
-    extern u8 D_800A3960;
-    extern u8 D_800A3962;
+    extern u8 Camera_aim_state;
+    extern u8 Camera_blend;
 
-    if (D_800A3960 != 0) {
-        Camera_work.blend = 0x40 - D_800A3962;
+    if (Camera_aim_state != 0) {
+        Camera_work.blend = 0x40 - Camera_blend;
         Camera_work.oldDistance = Camera_work.distance;
         Camera_work.oldPitch = Camera_work.pitch;
         Camera_work.oldTarget = Camera_work.target;

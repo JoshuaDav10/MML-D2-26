@@ -23,7 +23,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
 /* Fires weapon 6 (the Spread Buster), its first frame: this shot goes straight
    ahead and two more are made 0x80 to each side, plus a random 0 to 0x1F. A
-   special level (D_800B56D8) of 1 adds a pair at 0x100, of 2 or more another at
+   special level (Player_weapon6_special_level) of 1 adds a pair at 0x100, of 2 or more another at
    0x180. The pitch is the aiming camera's. Gives back the homing slot and
    starts sound 0x12A. */
 void Weapon6_spread_fire(WEAPON6_WORK *shot) {
@@ -33,7 +33,7 @@ void Weapon6_spread_fire(WEAPON6_WORK *shot) {
     s32 rand();
     void Weapon6_shot_init();
     void Sound_call2();
-    extern s8 D_800B56D8;
+    extern s8 Player_weapon6_special_level;
     s8 *level;
     Short4_800D8854 dir;
     Short4_800D8854 angle;
@@ -54,7 +54,7 @@ void Weapon6_spread_fire(WEAPON6_WORK *shot) {
         Weapon6_shot_copy(shot, child);
         Weapon6_shot_init(child, angle.x, shot->aim_yaw - 0x80 + (rand() & 0x1F));
     }
-    level = &D_800B56D8;
+    level = &Player_weapon6_special_level;
     if (*level > 0) {
         child = Pl_shot_alloc();
         if (child != 0) {
@@ -134,10 +134,10 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C2C;
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
    position; the byte at 0xD, the row of the blast's size and attack in the main
-   program, is the weapon's attack level (D_800B56D4) held at 2 or less. */
+   program, is the weapon's attack level (Player_weapon6_attack_level) held at 2 or less. */
 void Weapon6_blast_spawn(SHOT_WORK *shot) {
     extern u8 *Effect_alloc();
-    extern s8 D_800B56D4;
+    extern s8 Player_weapon6_attack_level;
     EFFECT_WORK *blast = Effect_alloc();
     s32 size;
 
@@ -145,7 +145,7 @@ void Weapon6_blast_spawn(SHOT_WORK *shot) {
         blast->flags = 5;
         blast->kind = 0x80;
         blast->variant = 2;
-        size = D_800B56D4;
+        size = Player_weapon6_attack_level;
         if (size >= 3) {
             size = 2;
         }

@@ -5,19 +5,19 @@
 /* Mode 0 of effect kind 0x82: starts an animation at its first frame with a random spin. A non-zero byte
  * 0xC plays sound 0x9B. */
 void Effect82_init(u8 *effect) {
-    extern u8 D_8008A234;
-    extern u8 D_8008A235;
+    extern u8 Effect82_frame_u_tbl;
+    extern u8 Effect82_frame_v_tbl;
     extern u8 D_8008A240;
-    extern u8 D_8008A248;
+    extern u8 Effect82_size_tbl;
     void Sound_call2();
     extern int rand();
 
     *(s32 *)(effect + 0x14) = 0x3D48002E;
     *(s32 *)(effect + 0x18) = 0x2E808080;
     effect[0] |= 0x22;
-    effect[0x22] = D_8008A234;
-    effect[0x23] = D_8008A235;
-    *(u16 *)(effect + 0x24) = D_8008A248;
+    effect[0x22] = Effect82_frame_u_tbl;
+    effect[0x23] = Effect82_frame_v_tbl;
+    *(u16 *)(effect + 0x24) = Effect82_size_tbl;
     *(u16 *)(effect + 0x26) = rand() & 0x3F;
     effect[0xB] = D_8008A240;
     effect[0xA] = 0;
@@ -30,10 +30,10 @@ void Effect82_init(u8 *effect) {
 
 /* Mode 1 of effect kind 0x82: steps the animation and frees the effect after six frames. */
 void Effect82_play(EFFECT_WORK *effect) {
-    extern u8 D_8008A234[];
-    extern u8 D_8008A235[];
+    extern u8 Effect82_frame_u_tbl[];
+    extern u8 Effect82_frame_v_tbl[];
     extern u8 D_8008A240[];
-    extern u8 D_8008A248[];
+    extern u8 Effect82_size_tbl[];
     void Effect_free();
     s32 unused[2];
     u8 frame;
@@ -45,9 +45,9 @@ void Effect82_play(EFFECT_WORK *effect) {
             Effect_free(effect);
         } else {
             effect->xB = D_8008A240[frame];
-            effect->sprite_u = D_8008A234[frame * 2];
-            effect->sprite_v = D_8008A235[frame * 2];
-            effect->sprite_size = D_8008A248[effect->act];
+            effect->sprite_u = Effect82_frame_u_tbl[frame * 2];
+            effect->sprite_v = Effect82_frame_v_tbl[frame * 2];
+            effect->sprite_size = Effect82_size_tbl[effect->act];
         }
     }
 }

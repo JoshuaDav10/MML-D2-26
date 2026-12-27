@@ -91,7 +91,7 @@ typedef struct { u32 clut; } Scratch_8002AB70;
  * else the near, middle or far version is picked by depth and placed. Flag 0x20 draws mesh number `part`,
  * not mesh 0. Entry 4 of the draw table Obj_draw_tbl, which is its only use found. */
 void func_8002AB70(Object_8002AB70 *object, s32 flags) {
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void func_8002AEE4();
     Vec_8002AB70 move;
     s32 depth;
@@ -111,7 +111,7 @@ void func_8002AB70(Object_8002AB70 *object, s32 flags) {
     } else {
         *(u8 **)0x1F8000E8 = object->model->detail[0] + 0x14;
     }
-    ((Scratch_8002AB70 *)0x1F8000E0)->clut = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+    ((Scratch_8002AB70 *)0x1F8000E0)->clut = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     gte_SetRotMatrix(0x1F800008);
     gte_ldclmv(&object->m[0][0]);
     gte_rtir();
@@ -386,7 +386,7 @@ typedef struct { u32 clut; } Scratch_8002B2C8;
  * then func_8002B644 with the tint at 0x2C. Flag 0x20 draws mesh number `part`, not mesh 0.
  * Entry 5 of the draw table Obj_draw_tbl, which is its only use found. */
 void func_8002B2C8(Object_8002B2C8 *object, s32 flags) {
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void func_8002B644();
     Vec_8002B2C8 move;
     s32 depth;
@@ -406,7 +406,7 @@ void func_8002B2C8(Object_8002B2C8 *object, s32 flags) {
     } else {
         *(u8 **)0x1F8000E8 = object->model->detail[0] + 0x14;
     }
-    ((Scratch_8002B2C8 *)0x1F8000E0)->clut = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+    ((Scratch_8002B2C8 *)0x1F8000E0)->clut = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     gte_SetRotMatrix(0x1F800008);
     gte_ldclmv(&object->m[0][0]);
     gte_rtir();
@@ -716,7 +716,7 @@ typedef struct { u32 clut; } Scratch_8002BD48;
 /* The same as func_8002B2C8 but draws with func_8002C0C4, which makes the faces semi-transparent.
  * Entry 6 of the draw table Obj_draw_tbl, which is its only use found. */
 void func_8002BD48(Object_8002BD48 *object, s32 flags) {
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void func_8002C0C4();
     Vec_8002BD48 move;
     s32 depth;
@@ -736,7 +736,7 @@ void func_8002BD48(Object_8002BD48 *object, s32 flags) {
     } else {
         *(u8 **)0x1F8000E8 = object->model->detail[0] + 0x14;
     }
-    ((Scratch_8002BD48 *)0x1F8000E0)->clut = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+    ((Scratch_8002BD48 *)0x1F8000E0)->clut = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     gte_SetRotMatrix(0x1F800008);
     gte_ldclmv(&object->m[0][0]);
     gte_rtir();

@@ -6,8 +6,8 @@
    3 is a larger size with the timing of 0. */
 void Puff_init(u8 *actor) {
     extern u8 Puff_time_tbl;
-    extern u8 D_80097DE8;
-    extern u8 D_80097DEC;
+    extern u8 Puff_time_kind_1;
+    extern u8 Puff_time_kind_2;
 
     *(s32 *)(actor + 0x14) = 0x3D48002E;
     *(s32 *)(actor + 0x18) = 0x2E404040;
@@ -24,12 +24,12 @@ void Puff_init(u8 *actor) {
         break;
     case 1:
         *(u16 *)(actor + 0x24) = 0x20;
-        actor[0xB] = D_80097DE8;
+        actor[0xB] = Puff_time_kind_1;
         actor[3] = 1;
         break;
     case 2:
         *(u16 *)(actor + 0x24) = 0x40;
-        actor[0xB] = D_80097DEC;
+        actor[0xB] = Puff_time_kind_2;
         actor[3] = 2;
         break;
     case 3:
@@ -47,7 +47,7 @@ typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer;
 /* Puff, first picture: changes size and colour by variant and rises (variant 1 does not); when the timer
    ends, moves the sprite's texture column to 0x40 and starts the next mode. */
 void Puff_frame1(Actor_80044D5C *actor) {
-    extern u8 D_80097DE5[][4];
+    extern u8 Puff_time_1_tbl[][4];
 
     switch (actor->kind) {
     case 0:
@@ -67,7 +67,7 @@ void Puff_frame1(Actor_80044D5C *actor) {
         break;
     }
     if (--actor->timer == 0) {
-        actor->timer = D_80097DE5[actor->kind][0];
+        actor->timer = Puff_time_1_tbl[actor->kind][0];
         actor->step++;
         actor->b22 = 0x40;
     }
@@ -77,7 +77,7 @@ typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer;
 
 /* Puff, second picture: as the first, then the texture column 0x60. */
 void Puff_frame2(Actor_80044E50 *actor) {
-    extern u8 D_80097DE6[][4];
+    extern u8 Puff_time_2_tbl[][4];
 
     switch (actor->kind) {
     case 0:
@@ -97,7 +97,7 @@ void Puff_frame2(Actor_80044E50 *actor) {
         break;
     }
     if (--actor->timer == 0) {
-        actor->timer = D_80097DE6[actor->kind][0];
+        actor->timer = Puff_time_2_tbl[actor->kind][0];
         actor->step++;
         actor->b22 = 0x60;
     }
@@ -107,7 +107,7 @@ typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer;
 
 /* Puff, third picture: as the others, then the texture column 0x80. */
 void Puff_frame3(Actor_80044F44 *actor) {
-    extern u8 D_80097DE7[][4];
+    extern u8 Puff_time_3_tbl[][4];
 
     switch (actor->kind) {
     case 0:
@@ -127,7 +127,7 @@ void Puff_frame3(Actor_80044F44 *actor) {
         break;
     }
     if (--actor->timer == 0) {
-        actor->timer = D_80097DE7[actor->kind][0];
+        actor->timer = Puff_time_3_tbl[actor->kind][0];
         actor->step++;
         actor->b22 = 0x80;
     }

@@ -31,17 +31,17 @@ void Hud_life_draw(void *panel) {
         u8 pad70[0x40];
         s16 lifeMax;
     } Player_8005C9BC;
-    extern s32 D_80098B18;
-    extern u8 D_80098020[];
-    extern u8 D_8009802C[];
-    extern u8 D_8008D7C8[];
+    extern s32 Hud_drawn_bits;
+    extern u8 Hud_life_warn_sprite_tbl[];
+    extern u8 Hud_life_face_tbl[];
+    extern u8 Hud_life_face_anim_tbl[];
     extern Player_8005C9BC Player_work;
-    extern Sprite_8005C9BC D_8008D37C[][5];
-    extern Size_8005C9BC D_8008D398[];
-    extern Sprite_8005C9BC D_8008D3CC[][5];
-    extern Sprite_8005C9BC D_8008D570[];
-    extern Sprite_8005C9BC D_8008D5E8[];
-    extern Sprite_8005C9BC D_8008D5FC[];
+    extern Sprite_8005C9BC Hud_life_frame_tbl[][5];
+    extern Size_8005C9BC Hud_life_frame_size_tbl[];
+    extern Sprite_8005C9BC Hud_life_top_sprite_tbl[][5];
+    extern Sprite_8005C9BC Hud_life_warn_tbl[];
+    extern Sprite_8005C9BC Hud_life_mark_sprite[];
+    extern Sprite_8005C9BC Hud_life_part_sprite[];
     void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005C9BC *gauge = panel;
     s32 x;
@@ -54,7 +54,7 @@ void Hud_life_draw(void *panel) {
     u32 i;
     u8 state;
 
-    D_80098B18 |= 1;
+    Hud_drawn_bits |= 1;
     if (gauge->placed) {
         x = gauge->x;
         y = gauge->y;
@@ -66,7 +66,7 @@ void Hud_life_draw(void *panel) {
         gauge->frame = 0;
     }
     if (gauge->warn) {
-        Hud_sprite_draw(&D_8008D570[D_80098020[gauge->frame]], x, y, 0);
+        Hud_sprite_draw(&Hud_life_warn_tbl[Hud_life_warn_sprite_tbl[gauge->frame]], x, y, 0);
     }
     if (gauge->warn == 1) {
         gauge->warn = 0;
@@ -79,13 +79,13 @@ void Hud_life_draw(void *panel) {
         face = 4;
         break;
     case 2:
-        face = D_8008D7C8[gauge->timer];
+        face = Hud_life_face_anim_tbl[gauge->timer];
         if (--gauge->timer == 0) {
             gauge->state = 1;
         }
         break;
     case 3:
-        face = D_8009802C[gauge->timer];
+        face = Hud_life_face_tbl[gauge->timer];
         if (--gauge->timer == 0) {
             gauge->state = 0;
         }
@@ -95,22 +95,22 @@ void Hud_life_draw(void *panel) {
         break;
     }
     fill = (Player_work.lifeMax >> 4) * 5 - 10;
-    Hud_sprite_draw(&D_8008D37C[face][0], (s16)x, (s16)(y - fill), 0);
-    Hud_sprite_draw(&D_8008D37C[face][2], (s16)x, (s16)y, 0);
-    Hud_sprite_draw(&D_8008D37C[face][1], (s16)x, (s16)(y - fill), D_8008D398[face].size | (fill << 8));
-    Hud_sprite_draw(&D_8008D37C[face][3], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&Hud_life_frame_tbl[face][0], (s16)x, (s16)(y - fill), 0);
+    Hud_sprite_draw(&Hud_life_frame_tbl[face][2], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&Hud_life_frame_tbl[face][1], (s16)x, (s16)(y - fill), Hud_life_frame_size_tbl[face].size | (fill << 8));
+    Hud_sprite_draw(&Hud_life_frame_tbl[face][3], (s16)x, (s16)y, 0);
     life = Player_work.life;
     units = life >> 4;
     if (life > 0) {
         rest = life - units * 16;
         for (i = 0; i < units; i++) {
-            Hud_sprite_draw(D_8008D5E8, (s16)x, (s16)(y - i * 5), 0);
+            Hud_sprite_draw(Hud_life_mark_sprite, (s16)x, (s16)(y - i * 5), 0);
         }
         if (rest != 0) {
-            Hud_sprite_draw(D_8008D5FC, x, (s16)(y - units * 5), 0);
+            Hud_sprite_draw(Hud_life_part_sprite, x, (s16)(y - units * 5), 0);
         }
     }
-    Hud_sprite_draw(D_8008D3CC[face], x, (s16)(y - fill), ((fill + 0x10) << 8) | 0x10);
+    Hud_sprite_draw(Hud_life_top_sprite_tbl[face], x, (s16)(y - fill), ((fill + 0x10) << 8) | 0x10);
 }
 
 /* Draws the ammo gauge of the equipped weapon (player 0x170): the maximum for its ammo level and the
@@ -139,17 +139,17 @@ void Hud_ammo_draw(void *panel) {
         s16 full;
         u8 pad4[4];
     } Level_8005CCF4;
-    extern s32 D_80098B18;
+    extern s32 Hud_drawn_bits;
     extern s32 Player_work;
-    extern Weapon_8005CCF4 D_80089A8C[];
+    extern Weapon_8005CCF4 Weapon_ammo_shift_tbl[];
     extern Level_8005CCF4 *Weapon_level_tbl[];
-    extern Sprite_8005CCF4 D_8008D610[];
-    extern Sprite_8005CCF4 D_8008D624[];
-    extern Sprite_8005CCF4 D_8008D638[];
-    extern u16 D_8008D640[];
-    extern Sprite_8005CCF4 D_8008D660[];
-    extern u16 D_8008D668[];
-    extern Sprite_8005CCF4 D_8008D674[];
+    extern Sprite_8005CCF4 Hud_ammo_base_sprite[];
+    extern Sprite_8005CCF4 Hud_ammo_top_sprite[];
+    extern Sprite_8005CCF4 Hud_ammo_fill_tbl[];
+    extern u16 Hud_ammo_fill_size_tbl[];
+    extern Sprite_8005CCF4 Hud_ammo_frame_sprite[];
+    extern u16 Hud_ammo_frame_size_tbl[];
+    extern Sprite_8005CCF4 Hud_ammo_unlimited_sprite[];
     void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005CCF4 *gauge = panel;
     u8 *player = (u8 *)&Player_work;
@@ -167,7 +167,7 @@ void Hud_ammo_draw(void *panel) {
     s32 ammo;
     s32 unused[2]; /* never used: only gives the original's frame size */
 
-    D_80098B18 |= 2;
+    Hud_drawn_bits |= 2;
     if (gauge->placed) {
         x = gauge->x;
         y = gauge->y;
@@ -180,7 +180,7 @@ void Hud_ammo_draw(void *panel) {
         shake = gauge->shakeY;
     }
     left = (s16)x;
-    Hud_sprite_draw(D_8008D610, left, (s16)y, 0);
+    Hud_sprite_draw(Hud_ammo_base_sprite, left, (s16)y, 0);
     /* Both arms are the same. The test leaves no instructions and only keeps the two
        constants in registers of their own, ahead of the weapon number. */
     if (left != 0) {
@@ -193,11 +193,11 @@ void Hud_ammo_draw(void *panel) {
     weapon = *(s8 *)(player + 0x170);
     slot = player + weapon * 8;
     full = table[weapon][*(s8 *)(slot + 0x4F5)].full;
-    shift = D_80089A8C[weapon].shift;
+    shift = Weapon_ammo_shift_tbl[weapon].shift;
     ammo = *(s16 *)(slot + 0x4FA) - 1;
     filled = (ammo + ((1 << shift) >> 16)) << 16 >> shift;
     if (full == none) {
-        Hud_sprite_draw(D_8008D674, left, (s16)(y + shake), 0);
+        Hud_sprite_draw(Hud_ammo_unlimited_sprite, left, (s16)(y + shake), 0);
     } else {
         /* Equal arms again: the test only keeps table in use up to here, which picks its register. */
         if ((s32)table != full) {
@@ -206,12 +206,12 @@ void Hud_ammo_draw(void *panel) {
             full = full << 16 >> shift;
         }
         if (filled != 0) {
-            Hud_sprite_draw(&D_8008D638[0], left, (s16)(y + shake - filled + 1), D_8008D640[0] | ((filled - 1) << 8));
-            Hud_sprite_draw(&D_8008D638[1], left, (s16)(y + shake - filled), 0);
+            Hud_sprite_draw(&Hud_ammo_fill_tbl[0], left, (s16)(y + shake - filled + 1), Hud_ammo_fill_size_tbl[0] | ((filled - 1) << 8));
+            Hud_sprite_draw(&Hud_ammo_fill_tbl[1], left, (s16)(y + shake - filled), 0);
         }
-        Hud_sprite_draw(D_8008D660, left, (s16)(y + shake - full), D_8008D668[0] | (full << 8));
+        Hud_sprite_draw(Hud_ammo_frame_sprite, left, (s16)(y + shake - full), Hud_ammo_frame_size_tbl[0] | (full << 8));
     }
-    Hud_sprite_draw(D_8008D624, x, (s16)(y + shake - full), 0);
+    Hud_sprite_draw(Hud_ammo_top_sprite, x, (s16)(y + shake - full), 0);
 }
 
 /* Draws a life bar that grows leftward for the panel's owner: the frame is sized by the maximum (owner
@@ -245,11 +245,11 @@ void Hud_bar_draw(void *panel) {
         u16 size;
         u8 pad2[0x62];
     } Size_8005CEFC;
-    extern s32 D_80098B18;
-    extern Sprite_8005CEFC D_8008D688[][5];
-    extern Size_8005CEFC D_8008D6BA[];
-    extern Size_8005CEFC D_8008D6CE[];
-    extern Size_8005CEFC D_8008D6E2[];
+    extern s32 Hud_drawn_bits;
+    extern Sprite_8005CEFC Hud_bar_sprite_tbl[][5];
+    extern Size_8005CEFC Hud_bar_frame_size_tbl[];
+    extern Size_8005CEFC Hud_bar_fill_size_tbl[];
+    extern Size_8005CEFC Hud_bar_end_size_tbl[];
     void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     void Hud_sprite_color_draw(void *panel, s32 x, s32 y, u16 size, u32 color);
     Gauge_8005CEFC *gauge = panel;
@@ -263,7 +263,7 @@ void Hud_bar_draw(void *panel) {
     s16 left;
     s32 y;
 
-    D_80098B18 |= 4;
+    Hud_drawn_bits |= 4;
     current = gauge->owner->current;
     shift = gauge->style >> 4;
     step = (1 << shift) - 1;
@@ -285,14 +285,14 @@ void Hud_bar_draw(void *panel) {
         x += gauge->shakeX;
         y += gauge->shakeY;
     }
-    Hud_sprite_draw(&D_8008D688[kind][0], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&Hud_bar_sprite_tbl[kind][0], (s16)x, (s16)y, 0);
     left = x - fill;
-    Hud_sprite_draw(&D_8008D688[kind][1], left, (s16)y, 0);
+    Hud_sprite_draw(&Hud_bar_sprite_tbl[kind][1], left, (s16)y, 0);
     if (length > 0) {
-        Hud_sprite_color_draw(&D_8008D688[kind][3], (s16)(x - length + 1), (s16)y, (D_8008D6CE[kind].size << 8) | length, gauge->color);
-        Hud_sprite_color_draw(&D_8008D688[kind][4], (s16)(x - length), (s16)y, (D_8008D6E2[kind].size << 8) | 1, gauge->color);
+        Hud_sprite_color_draw(&Hud_bar_sprite_tbl[kind][3], (s16)(x - length + 1), (s16)y, (Hud_bar_fill_size_tbl[kind].size << 8) | length, gauge->color);
+        Hud_sprite_color_draw(&Hud_bar_sprite_tbl[kind][4], (s16)(x - length), (s16)y, (Hud_bar_end_size_tbl[kind].size << 8) | 1, gauge->color);
     }
-    Hud_sprite_draw(&D_8008D688[kind][2], left, (s16)y, (D_8008D6BA[kind].size << 8) | fill);
+    Hud_sprite_draw(&Hud_bar_sprite_tbl[kind][2], left, (s16)y, (Hud_bar_frame_size_tbl[kind].size << 8) | fill);
 }
 
 /* Draws a bar that grows rightward for the pair in Game_work 0x5C (amount now) and 0x5E (maximum),
@@ -318,12 +318,12 @@ void Hud_stage_gauge_draw(void *panel) {
     typedef struct {
         u8 pad0[0x14];
     } Sprite_8005D0FC;
-    extern s32 D_80098B18;
+    extern s32 Hud_drawn_bits;
     extern Game_8005D0FC Game_work;
-    extern Sprite_8005D0FC D_8008D750[];
-    extern u16 D_8008D782[];
-    extern u16 D_8008D796[];
-    extern u16 D_8008D7AA[];
+    extern Sprite_8005D0FC Hud_stage_gauge_sprite_tbl[];
+    extern u16 Hud_stage_gauge_frame_size_tbl[];
+    extern u16 Hud_stage_gauge_fill_size_tbl[];
+    extern u16 Hud_stage_gauge_end_size_tbl[];
     void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005D0FC *gauge = panel;
     s32 length;
@@ -333,7 +333,7 @@ void Hud_stage_gauge_draw(void *panel) {
     s32 x;
     s32 y;
 
-    D_80098B18 |= 4;
+    Hud_drawn_bits |= 4;
     shift = gauge->shift;
     step = (1 << shift) - 1;
     if (Game_work.current > 0) {
@@ -353,13 +353,13 @@ void Hud_stage_gauge_draw(void *panel) {
         x += gauge->shakeX;
         y += gauge->shakeY;
     }
-    Hud_sprite_draw(&D_8008D750[0], (s16)x, (s16)y, 0);
-    Hud_sprite_draw(&D_8008D750[1], (s16)(x + fill), (s16)y, 0);
+    Hud_sprite_draw(&Hud_stage_gauge_sprite_tbl[0], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&Hud_stage_gauge_sprite_tbl[1], (s16)(x + fill), (s16)y, 0);
     if (length > 0) {
-        Hud_sprite_draw(&D_8008D750[3], (s16)(x - 1), (s16)y, (D_8008D796[0] << 8) | length);
-        Hud_sprite_draw(&D_8008D750[4], (s16)(x + length - 1), (s16)y, (D_8008D7AA[0] << 8) | 1);
+        Hud_sprite_draw(&Hud_stage_gauge_sprite_tbl[3], (s16)(x - 1), (s16)y, (Hud_stage_gauge_fill_size_tbl[0] << 8) | length);
+        Hud_sprite_draw(&Hud_stage_gauge_sprite_tbl[4], (s16)(x + length - 1), (s16)y, (Hud_stage_gauge_end_size_tbl[0] << 8) | 1);
     }
-    Hud_sprite_draw(&D_8008D750[2], (s16)x, (s16)y, (D_8008D782[0] << 8) | fill);
+    Hud_sprite_draw(&Hud_stage_gauge_sprite_tbl[2], (s16)x, (s16)y, (Hud_stage_gauge_frame_size_tbl[0] << 8) | fill);
 }
 
 /* Queues one textured rectangle of the status display at (x, y) plus the record's offset. A size that

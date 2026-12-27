@@ -23,9 +23,9 @@
 
 extern void (*Shot02_mode_tbl[])(u8 *);
 extern void (*Shot09_mode_tbl[])(u8 *);
-extern void (*D_80116574[])(u8 *);
+extern void (*Effect00_piece_mode_tbl[])(u8 *);
 extern void (*Effect0F_mode_tbl[])(u8 *);
-extern void (*D_80116594[])(u8 *);
+extern void (*Eve_work0D_variant_tbl[])(u8 *);
 
 void Actor12_particle_run();
 
@@ -1015,7 +1015,7 @@ void Actor33_act_chase(ACTOR33_WORK *actor) {
 
 extern u8 Player_work[];
 extern s16 Player_aim_point_y;
-extern s16 D_800B5278;
+extern s16 Player_aim_point_z;
 s32 Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
 s32 Obj_bearing_flags_heading(void *, void *, void *, void *, s32);
 void Obj_aim_velocity(void *, void *, s32);
@@ -1058,7 +1058,7 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
                 aim = player + 0xC4;
                 *(s32 *)(body + 0x30) = *(s16 *)(player + 0xC4) << 16;
                 *(s32 *)(body + 0x34) = Player_aim_point_y << 16;
-                *(s32 *)(body + 0x38) = D_800B5278 << 16;
+                *(s32 *)(body + 0x38) = Player_aim_point_z << 16;
                 Vec_move_by_heading(aim, body + 0x30, (actor->heading + *(s16 *)(body + 0x44)) & 0xFFF, 0x2000, 0, 0);
                 Player_aim_point_y += 0x50;
                 Obj_aim_velocity(shot, aim, 0x30);
@@ -1586,13 +1586,13 @@ void Actor3B_act_shoot(u8 *actor) {
             if (Obj_bearing_flags_heading(actor, player, body + 0x44, body + 0x4C, *(s16 *)(actor + 0x56) + *(s16 *)(body + 0x1A)) & 2) {
                 Player_aim_point.x = *(s16 *)(player + 0x14);
                 Player_aim_point_y = Player_pos_y - 0x50;
-                D_800B5278 = Player_pos_z;
+                Player_aim_point_z = Player_pos_z;
             } else {
                 *(u32 *)(actor + 0x80) = SquareRoot0(*(u32 *)(actor + 0x80));
                 c = rcos(*(s16 *)(actor + 0x56) + 0x800 + *(s16 *)(body + 0x1A));
                 Player_aim_point.x = *(s16 *)(actor + 0x14) + ((rsin(*(s16 *)(actor + 0x56) + 0x800 + *(s16 *)(body + 0x1A)) * *(u32 *)(actor + 0x80)) >> 12);
                 Player_aim_point_y = Player_pos_y - 0x50;
-                D_800B5278 = *(s16 *)(actor + 0x18) + ((c * *(u32 *)(actor + 0x80)) >> 12);
+                Player_aim_point_z = *(s16 *)(actor + 0x18) + ((c * *(u32 *)(actor + 0x80)) >> 12);
             }
             Obj_throw_at_gravity(shot, player, *(s16 *)(body + 0x5E), 0, 0xAC);
             Actor3B_gun_pitch_move(actor);
@@ -3344,8 +3344,8 @@ void Big_actor01_r1_act_shoot_pair(void *arg) {
     }
 }
 
-extern s8 D_800B5226;
-extern u8 *D_800B5270;
+extern s8 Player_on_carrier;
+extern u8 *Player_carrier;
 
 /* Called as an attack ends, before action 6: unless the player stands on the actor or is in front of the
    angle kept at 0x484, sets work flag 0x80 (action 6 then circles the other way) and adds half a turn to the
@@ -3354,7 +3354,7 @@ s32 Big_actor01_r1_circle_side_set(BIG_ACTOR01_R1_WORK *actor) {
     u16 *flags = (u16 *)(&actor->state.work_flags);
     u8 *player = Player_work;
 
-    if ((D_800B5226 != 0 && D_800B5270 == actor) ||
+    if ((Player_on_carrier != 0 && Player_carrier == actor) ||
         Vec_facing_check_fixed(&actor->x_fixed, actor->state.face_heading, 0x400, player + 0x1C, Player_heading, 0x800) != 0) {
         *flags &= 0xFF7F;
     } else {
@@ -3369,8 +3369,8 @@ s32 Big_actor01_r1_circle_side_set(BIG_ACTOR01_R1_WORK *actor) {
 s32 Big_actor01_r1_attack_pick(BIG_ACTOR01_R1_WORK *actor) {
     BIG_ACTOR01_R1_STATE *work = &actor->state;
 
-    if (D_800B5226 != 0 && D_800B5270 == actor) {
-        if ((*(u16 *)(D_800B5270 + 0x442) & 0xF) < 6) {
+    if (Player_on_carrier != 0 && Player_carrier == actor) {
+        if ((*(u16 *)(Player_carrier + 0x442) & 0xF) < 6) {
             return 4;
         }
         return 3;
@@ -4030,7 +4030,7 @@ void Shot01_init(Hazard *hazard) {
 
 void Shadow_queue_pos(void *, s32, s32, s32);
 void Map_break_hit(s32, s32);
-extern u8 D_801163D5[], D_801163E1[];
+extern u8 Shot01_v_tbl[], Shot01_v2_tbl[];
 /* Moves the thrown shot by its speed and acceleration, turning it or cycling six frames. Frees it when its time ends
    or it reaches height 0; a hit or the map sends it to removal, and unless byte 0xF has 0x4 the block is damaged.
    After the free it still goes on to the hit tests. */
@@ -4045,10 +4045,10 @@ void Shot01_play(SHOT01_WORK *actor) {
         frame = (0xF0 - actor->life_timer) % 6;
         if (!(actor->options & 8)) {
             actor->sprite_u = Shot01_uv_tbl[frame * 2];
-            actor->sprite_v = D_801163D5[frame * 2];
+            actor->sprite_v = Shot01_v_tbl[frame * 2];
         } else {
             actor->sprite_u = Shot01_uv2_tbl[frame * 2];
-            actor->sprite_v = D_801163E1[frame * 2];
+            actor->sprite_v = Shot01_v2_tbl[frame * 2];
         }
         actor->sprite_color = 0x2C808080;
         Shadow_queue_pos(&actor->x, 0x30, 0x200, 0);
@@ -4571,18 +4571,18 @@ void Shot03_launch(u8 *work) {
 #undef actor
 }
 
-extern u8 D_800B5558[];
+extern u8 Player_body_pos[];
 
 /* Mode 2: stays in place and turns toward the player's first body part; after the aiming time snaps
    the heading on it and starts the chase. Sound 0xFA while flying. */
 void Shot03_aim(SHOT_WORK *shot) {
     s16 *pos = (s16 *)(&shot->x);
 
-    shot->heading += Vec_turn_step(pos, D_800B5558, (u16)shot->heading & 0xFFF, 0x40);
+    shot->heading += Vec_turn_step(pos, Player_body_pos, (u16)shot->heading & 0xFFF, 0x40);
     if (--shot->xB == 0) {
         shot->mode++;
         shot->xB = (rand() & 0x1F) + 0x64;
-        shot->heading += Vec_turn_step(pos, D_800B5558, (u16)shot->heading & 0xFFF, 0x800);
+        shot->heading += Vec_turn_step(pos, Player_body_pos, (u16)shot->heading & 0xFFF, 0x800);
     }
     shot->step++;
     if (shot->step >= 3) {
@@ -4601,7 +4601,7 @@ void Shot03_chase(SHOT_WORK *shot)
     u8 *pos = &shot->x;
     s32 limit;
 
-    shot->heading += Vec_turn_step(pos, D_800B5558, (u16)shot->heading & 0xFFF, 0x20);
+    shot->heading += Vec_turn_step(pos, Player_body_pos, (u16)shot->heading & 0xFFF, 0x20);
     shot->speed_x = (u32)(-rsin(shot->heading) * 5) >> 2;
     shot->speed_y = 0;
     shot->speed_z = (u32)(-rcos(shot->heading) * 5) >> 2;
@@ -5230,7 +5230,7 @@ void Shot09_init(SHOT09_WORK *shot) {
     Sound_call2(0x1AF, &shot->x);
 }
 
-extern u8 D_80116558[];
+extern u8 Shot09_frame_uv_tbl[];
 void Shot_free(void *);
 
 typedef struct { s16 x, y, z; } Point_80113D08;
@@ -5290,8 +5290,8 @@ void Shot09_play(Shot_80113D08 *shot) {
             next = stage + 2;
         }
         shot->stage = next;
-        shot->frameU = ((u8 *)&D_80116558)[shot->stage];
-        shot->frameV = ((u8 *)&D_80116558)[shot->stage + 1];
+        shot->frameU = ((u8 *)&Shot09_frame_uv_tbl)[shot->stage];
+        shot->frameV = ((u8 *)&Shot09_frame_uv_tbl)[shot->stage + 1];
         shot->spin = (shot->spin + 8) & 0x3F;
         shot->fixed.x += (shot->speedX + shot->pushX) << 16;
         shot->fixed.y += shot->speedY << 16;
@@ -5325,7 +5325,7 @@ void Shot09_play(Shot_80113D08 *shot) {
     shot->hit = 0;
 }
 
-extern u8 D_80116558[];
+extern u8 Shot09_frame_uv_tbl[];
 void Obj_move_by_heading(void *, s32, s32, s32);
 
 /* A flying shot whose three speeds are taken relative to its heading. Each frame
@@ -5346,8 +5346,8 @@ void Shot09_mode2(Projectile *shot) {
         frame = shot->frame;
         next = frame == 6 ? 0 : frame + 2;
         shot->frame = next;
-        shot->u = D_80116558[shot->frame];
-        shot->v = D_80116558[shot->frame + 1];
+        shot->u = Shot09_frame_uv_tbl[shot->frame];
+        shot->v = Shot09_frame_uv_tbl[shot->frame + 1];
         shot->spin = (shot->spin + 8) & 0x3F;
         Obj_move_by_heading(shot, shot->speedX, shot->speedY, shot->speedZ);
         if (shot->trailTimer == 0 || --shot->trailTimer == 0) {
@@ -5378,7 +5378,7 @@ void Shot09_mode2(Projectile *shot) {
     shot->hit = 0;
 }
 
-extern u8 D_80116558[];
+extern u8 Shot09_frame_uv_tbl[];
 
 /* A flying shot whose three speeds are taken relative to its heading. Each frame
    it steps its four-frame picture and moves, and every second frame leaves a
@@ -5398,8 +5398,8 @@ void Shot09_mode3(Projectile *shot) {
         frame = shot->frame;
         next = frame == 6 ? 0 : frame + 2;
         shot->frame = next;
-        shot->u = D_80116558[shot->frame];
-        shot->v = D_80116558[shot->frame + 1];
+        shot->u = Shot09_frame_uv_tbl[shot->frame];
+        shot->v = Shot09_frame_uv_tbl[shot->frame + 1];
         shot->spin = (shot->spin + 8) & 0x3F;
         Obj_move_by_heading(shot, shot->speedX, shot->speedY, shot->speedZ);
         if (shot->trailTimer == 0 || --shot->trailTimer == 0) {
@@ -5448,7 +5448,7 @@ void Shot2E_main(SHOT_WORK *shot) {
 s32 Shot2E_hit_add(void *arg);
 void Shot2E_effect_spawn(void *arg, s32 variant);
 void ApplyMatrix(void *, void *, void *);
-extern s8 D_800B56B7, D_800B56B8;
+extern s8 Player_weapon2_repeat_level, Player_weapon2_special_level;
 extern u8 Shot2E_body_box[];
 void Homing_slot_free(s32);
 s32 Weapon_range_get(void *, s32);
@@ -5522,7 +5522,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     if (shot->opts & 0x40) {
         SPREAD_80126990(7, 4);
     } else {
-        switch (D_800B56B8) {
+        switch (Player_weapon2_special_level) {
         case 0:
             SPREAD_80126990(3, 2);
             break;
@@ -5545,7 +5545,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     rot.y = 0;
     rot.z = -0x1000;
     ApplyMatrix(matrix, &rot, &dir);
-    if (!(shot->opts & 0x40) && D_800B56B7 >= 3) {
+    if (!(shot->opts & 0x40) && Player_weapon2_repeat_level >= 3) {
         shot->speedX = (u32)(dir.x * 15) >> 1;
         shot->speedY = (u32)(dir.y * 15) >> 1;
         shot->speedZ = (u32)(dir.z * 15) >> 1;
@@ -5621,7 +5621,7 @@ void Shot2E_play(SHOT2E_WORK *shot) {
     Shot2E_hit_add(shot);
 }
 
-extern s8 D_800B5321;
+extern s8 Player_weapon_left_no;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, s32);
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
@@ -5636,7 +5636,7 @@ s32 Shot2E_hit_add(void *arg) {
     ahead.x = *(s16 *)(((u8 *)arg) + 0x14) * 2 - *(u16 *)(((u8 *)arg) + 0x2C);
     ahead.y = *(s16 *)(((u8 *)arg) + 0x16) * 2 - *(u16 *)(((u8 *)arg) + 0x2E);
     ahead.z = *(s16 *)(((u8 *)arg) + 0x18) * 2 - *(u16 *)(((u8 *)arg) + 0x30);
-    if (D_800B5321 == 0) {
+    if (Player_weapon_left_no == 0) {
         attack = 0x1000;
     }
     if (((u8 *)arg)[3] & 0x40) {
@@ -5730,7 +5730,7 @@ void func_80113A48(void) {
 
 /* Entry: runs the mode routine. */
 void func_80113A68(EFFECT_WORK *obj) {
-    D_80116574[obj->mode](obj);
+    Effect00_piece_mode_tbl[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect
@@ -5899,7 +5899,7 @@ void Effect0F_resize_fade(StageEffect *effect) {
 
 /* Runs the routine for the variant byte. */
 void Eve_work0D_main(EVE_OBJ_WORK *obj) {
-    D_80116594[obj->variant](obj);
+    Eve_work0D_variant_tbl[obj->variant](obj);
 }
 
 RODATA_FILE(03);
@@ -6045,7 +6045,7 @@ void Eve_work0D_area_leave(EVE_OBJ_WORK *arg) {
 }
 
 #include "stage_w11_scale.h"
-extern Scale_80114580 D_80100304;
+extern Scale_80114580 Small_obj12_scale;
 void ScaleMatrix(void *, Scale_80114580 *);
 
 /* Small object 0x12: takes its model from the second list on the first frame, rebuilds a 1/8
@@ -6053,7 +6053,7 @@ void ScaleMatrix(void *, Scale_80114580 *);
 void Small_obj12_main(SMALL_OBJ_WORK *obj) {
     Scale_80114580 scale;
 
-    scale = D_80100304;
+    scale = Small_obj12_scale;
     if (obj->mode == 0) {
         obj->flags |= 6;
         Obj_model_set_extra(obj, &obj->variant);

@@ -150,9 +150,9 @@ void Pl_work_init(PL_WORK* pl, s32 restore) {
 #include "stage_pad_state.h"
 
 extern PL_WORK Player_work2;
-extern u16 Pad_held, Pad_pressed, D_800C0C2C, D_800C0C2E;
-extern u16 Pad_script_held, D_800C0F9A, D_800C0F9C, D_800C0F9E;
-extern u16 D_800C0FE6, D_800C0FEA, D_800C0FEC, D_800C0FEE;
+extern u16 Pad_held, Pad_pressed, Pad_released, Pad_double_tapped;
+extern u16 Pad_script_held, Pad_script_pressed, Pad_script_released, Pad_script_double_tapped;
+extern u16 Pad_player2_held, Pad_player2_pressed, Pad_player2_released, Pad_player2_double_tapped;
 void Pl_update(PL_WORK*);
 
 /* Once a frame: gives each active player its held and pressed buttons and runs
@@ -168,13 +168,13 @@ void Pl_update_all(void) {
             if (!(flags & 0x20)) {
                 Player_work.x11C = Pad_held;
                 Player_work.x11E = Pad_pressed;
-                *(u16*)((u8*)&Player_work + 0x120) = D_800C0C2C;
-                *(u16*)((u8*)&Player_work + 0x122) = D_800C0C2E;
+                *(u16*)((u8*)&Player_work + 0x120) = Pad_released;
+                *(u16*)((u8*)&Player_work + 0x122) = Pad_double_tapped;
             } else {
                 Player_work.x11C = Pad_script_held;
-                Player_work.x11E = D_800C0F9A;
-                *(u16*)((u8*)&Player_work + 0x120) = D_800C0F9C;
-                *(u16*)((u8*)&Player_work + 0x122) = D_800C0F9E;
+                Player_work.x11E = Pad_script_pressed;
+                *(u16*)((u8*)&Player_work + 0x120) = Pad_script_released;
+                *(u16*)((u8*)&Player_work + 0x122) = Pad_script_double_tapped;
             if (flags & 0x10) {
                 *(PadShortVec*)((u8*)&Player_work + 0x14) = *(PadShortVec*)((u8*)&Player_work + 0x438);
                 *(PadLongVec*)((u8*)&Player_work + 0x1C) = *(PadLongVec*)((u8*)&Player_work + 0x428);
@@ -196,10 +196,10 @@ void Pl_update_all(void) {
     }
     if ((s8)Player_work2.x0[0] & Player_work2.x0[6] & 1) {
         if (!(Player_work2.xBD & 0x40)) {
-            Player_work2.x11C = D_800C0FE6;
-            Player_work2.x11E = D_800C0FEA;
-            *(u16*)((u8*)&Player_work2 + 0x120) = D_800C0FEC;
-            *(u16*)((u8*)&Player_work2 + 0x122) = D_800C0FEE;
+            Player_work2.x11C = Pad_player2_held;
+            Player_work2.x11E = Pad_player2_pressed;
+            *(u16*)((u8*)&Player_work2 + 0x120) = Pad_player2_released;
+            *(u16*)((u8*)&Player_work2 + 0x122) = Pad_player2_double_tapped;
         } else {
             *(s32*)((u8*)&Player_work2 + 0x11C) = 0;
             *(s32*)((u8*)&Player_work2 + 0x120) = 0;
@@ -1613,7 +1613,7 @@ void Pl_act_flinch(PL_WORK* pl) {
    shakes the camera and, without the item at 0x16A, costs 8 more life. Then gets
    up with a blink of invulnerability, or goes to mode 2 if life is below 0. */
 void Pl_act_knockdown(PL_WORK *pl) {
-    extern s32 D_80097D9C[];
+    extern s32 Pl_camera_command[];
     extern s32 Pl_shield_drop_try();
     extern void Pl_shield_restore();
     extern void Swing_Camera2();
@@ -1659,7 +1659,7 @@ void Pl_act_knockdown(PL_WORK *pl) {
                 mv->heading = 0;
                 mv->yaw -= mv->headingYaw;
                 mv->headingYaw = 0;
-                Camera_command_set(D_80097D9C);
+                Camera_command_set(Pl_camera_command);
                 Pl_shield_restore();
                 mv->action = 8;
                 mv->step = 6;
@@ -1697,7 +1697,7 @@ void Pl_act_knockdown(PL_WORK *pl) {
                 mv->heading = 0;
                 mv->yaw -= mv->headingYaw;
                 mv->headingYaw = 0;
-                Camera_command_set(D_80097D9C);
+                Camera_command_set(Pl_camera_command);
                 Pl_shield_restore();
                 mv->action = 8;
                 mv->step = 6;
@@ -1863,12 +1863,12 @@ typedef struct {
 } AimPlayer_8003EEC0;
 #define w ((AimPlayer_8003EEC0*)pl)
 
-/* Action 0xE, the aim mode: the player stands and aims. With a target (D_80097D08) and
+/* Action 0xE, the aim mode: the player stands and aims. With a target (Target_current) and
  * no manual aiming, turns and pitches toward it; otherwise the keys turn and pitch.
  * Keeps the raised camera view (Camera_aim_on) going. */
 void Pl_act_aim(PL_WORK* pl) {
-    extern u8* D_80097D08[];
-    extern s32 D_80098B18[];
+    extern u8* Target_current[];
+    extern s32 Hud_drawn_bits[];
     extern s32 Vec_heading_ratan();
     extern s32 Vec_pitch();
     extern void Camera_aim_on();
@@ -1890,8 +1890,8 @@ void Pl_act_aim(PL_WORK* pl) {
         w->wantedYaw = 0;
         w->pitchSpeed = 0;
     }
-    target = D_80097D08[0];
-    if (target == 0 || !(D_80098B18[0] & 2) || Pl_aim_manual_check(pl)) {
+    target = Target_current[0];
+    if (target == 0 || !(Hud_drawn_bits[0] & 2) || Pl_aim_manual_check(pl)) {
         Pl_aim_pitch_keys(pl, 2, 0x40);
         Camera_aim_on(w->pitch, 0x15E);
         w->pitchSpeed = 0;
@@ -2803,7 +2803,7 @@ PL_WORK *pl;
     return 1;
 }
 
-extern s32 D_80097D9C[];
+extern s32 Pl_camera_command[];
 s32 Map_ground_height_box_get(PadShortVec*, s32, s32, s32);
 s32 Obj_wall_ahead_get(PL_WORK*);
 void Camera_command_set(s32*);
@@ -2880,7 +2880,7 @@ s32 Pl_ledge_try(PL_WORK* pl) {
                         *(s16*)((u8*)pl + 0x56) = quad << 10;
                         *(s16*)((u8*)pl + 0x116) = 0;
                         ((u8*)pl)[0x112] = 0;
-                        Camera_command_set(D_80097D9C);
+                        Camera_command_set(Pl_camera_command);
                         ((u8*)pl)[9] = 0xD;
                         *(u16*)((u8*)pl + 0xA) = quad << 8;
                         return 1;
@@ -2929,13 +2929,13 @@ s32 Pl_fire_try(PL_WORK* pl, s32 movement) {
         u8 kind;
         u8 x1[11];
     } WeaponStat_80040B68;
-    extern WeaponStat_80040B68 D_80089A88[];
+    extern WeaponStat_80040B68 Weapon_stat_tbl[];
     s32 Pl_arm_fire_start(PL_WORK*, s16, s16, s16);
     s32 Shot_weapon_ready();
     u16 pad = pl->x11C;
     s16 moving = movement;
-    s32 right = D_80089A88[pl->weapon_right_no].kind;
-    s32 left = D_80089A88[pl->x171].kind;
+    s32 right = Weapon_stat_tbl[pl->weapon_right_no].kind;
+    s32 left = Weapon_stat_tbl[pl->x171].kind;
 
     if (!(pl->x174 & 0xC0)) {
         if ((*(s8*)((u8*)pl + 0x177) == 1
@@ -3073,7 +3073,7 @@ s32 Pl_arm_run_check(PL_WORK* pl) {
     return 0;
 }
 
-extern u8 D_80089A88[]; // weapon stride-12 stat table, +4 column
+extern u8 Weapon_stat_tbl[]; // weapon stride-12 stat table, +4 column
 
 /* Whether a held weapon key belongs to a weapon that cannot be used on the move (stat
  * byte +4 is 0), so no movement may start. */
@@ -3081,56 +3081,56 @@ s32 Pl_trigger_halts_move(PL_WORK* pl) {
     u16 k = pl->x11C;
 
     if (k & pl->x13C) {
-        if (D_80089A88[pl->weapon_right_no * 12] == 0) {
+        if (Weapon_stat_tbl[pl->weapon_right_no * 12] == 0) {
             goto ret1;
         }
     }
     if (!(k & pl->x13A)) {
         return 0;
     }
-    if (D_80089A88[pl->x171 * 12] == 0) {
+    if (Weapon_stat_tbl[pl->x171 * 12] == 0) {
     ret1:
         return 1;
     }
     return 0;
 }
 
-extern u8 D_80089A89[]; // weapon stride-12 stat table, +5 column
+extern u8 Weapon_arm_move_tbl[]; // weapon stride-12 stat table, +5 column
 
 /* Whether the busy weapon arm holds the player in place (stat byte +5 of its weapon is 0). */
 s32 Pl_arm_halts_move(PL_WORK* pl) {
     s32 c = pl->x174 & 0xC0;
 
     if (c == 0x40) {
-        if (D_80089A89[pl->weapon_right_no * 12] == 0) {
+        if (Weapon_arm_move_tbl[pl->weapon_right_no * 12] == 0) {
             goto ret1;
         }
     }
     if (c != 0x80) {
         return 0;
     }
-    if (D_80089A89[pl->x171 * 12] == 0) {
+    if (Weapon_arm_move_tbl[pl->x171 * 12] == 0) {
     ret1:
         return 1;
     }
     return 0;
 }
 
-extern u8 D_80089A8A[]; // weapon stride-12 stat table, +6 column
+extern u8 Weapon_arm_turn_tbl[]; // weapon stride-12 stat table, +6 column
 
 /* Whether the busy weapon arm stops the player turning (stat byte +6 of its weapon is 0). */
 s32 Pl_arm_halts_turn(PL_WORK* pl) {
     s32 c = pl->x174 & 0xC0;
 
     if (c == 0x40) {
-        if (D_80089A8A[pl->weapon_right_no * 12] == 0) {
+        if (Weapon_arm_turn_tbl[pl->weapon_right_no * 12] == 0) {
             goto ret1;
         }
     }
     if (c != 0x80) {
         return 0;
     }
-    if (D_80089A8A[pl->x171 * 12] == 0) {
+    if (Weapon_arm_turn_tbl[pl->x171 * 12] == 0) {
     ret1:
         return 1;
     }

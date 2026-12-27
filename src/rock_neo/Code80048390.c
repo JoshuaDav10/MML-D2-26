@@ -6,8 +6,8 @@
  * frame table. */
 void Effect8A_init(EFFECT_WORK *arg) {
     typedef struct { u16 u; u16 v; u8 hold; u8 pad; } Frame_80048390;
-    extern Frame_80048390 D_8008A730[];
-    extern Frame_80048390 D_8008A748[];
+    extern Frame_80048390 Effect8A_frame_tbl[];
+    extern Frame_80048390 Effect8A_grow_frame_tbl[];
     EFFECT_WORK *effect = arg;
 
     effect->sprite_size = 0x20;
@@ -17,13 +17,13 @@ void Effect8A_init(EFFECT_WORK *arg) {
     effect->xD = 0;
     effect->flags |= 0x22;
     if (effect->variant != 0) {
-        effect->xE = D_8008A748[0].hold;
-        effect->sprite_u = D_8008A748[(s8)effect->xD].u;
-        effect->sprite_v = D_8008A748[(s8)effect->xD].v;
+        effect->xE = Effect8A_grow_frame_tbl[0].hold;
+        effect->sprite_u = Effect8A_grow_frame_tbl[(s8)effect->xD].u;
+        effect->sprite_v = Effect8A_grow_frame_tbl[(s8)effect->xD].v;
     } else {
-        effect->xE = D_8008A730[0].hold;
-        effect->sprite_u = D_8008A730[(s8)effect->xD].u;
-        effect->sprite_v = D_8008A730[(s8)effect->xD].v;
+        effect->xE = Effect8A_frame_tbl[0].hold;
+        effect->sprite_u = Effect8A_frame_tbl[(s8)effect->xD].u;
+        effect->sprite_v = Effect8A_frame_tbl[(s8)effect->xD].v;
     }
     effect->mode = 1;
     effect->xB = 0;
@@ -33,22 +33,22 @@ void Effect8A_init(EFFECT_WORK *arg) {
  * animation). A hold of 0x80 goes to mode 2, which frees the effect. */
 void Effect8A_play(EFFECT_WORK *arg) {
     typedef struct { u16 u; u16 v; u8 hold; u8 pad; } Frame_80048484;
-    extern Frame_80048484 D_8008A730[];
-    extern Frame_80048484 D_8008A748[];
+    extern Frame_80048484 Effect8A_frame_tbl[];
+    extern Frame_80048484 Effect8A_grow_frame_tbl[];
     EFFECT_WORK *effect = arg;
 
     if (--*(s8 *)&effect->xE == 0) {
         if (effect->variant != 0) {
             effect->sprite_size += 8;
             effect->xD++;
-            effect->xE = D_8008A748[(s8)effect->xD].hold;
-            effect->sprite_u = D_8008A748[(s8)effect->xD].u;
-            effect->sprite_v = D_8008A748[(s8)effect->xD].v;
+            effect->xE = Effect8A_grow_frame_tbl[(s8)effect->xD].hold;
+            effect->sprite_u = Effect8A_grow_frame_tbl[(s8)effect->xD].u;
+            effect->sprite_v = Effect8A_grow_frame_tbl[(s8)effect->xD].v;
         } else {
             effect->xD++;
-            effect->xE = D_8008A730[(s8)effect->xD].hold;
-            effect->sprite_u = D_8008A730[(s8)effect->xD].u;
-            effect->sprite_v = D_8008A730[(s8)effect->xD].v;
+            effect->xE = Effect8A_frame_tbl[(s8)effect->xD].hold;
+            effect->sprite_u = Effect8A_frame_tbl[(s8)effect->xD].u;
+            effect->sprite_v = Effect8A_frame_tbl[(s8)effect->xD].v;
         }
     }
     if (effect->xE == 0x80) {

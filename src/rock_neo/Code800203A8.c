@@ -21,19 +21,19 @@ void Debug_text_draw(void) {
         Tag_800203A8 front;
     } Table_800203A8;
     extern u8 Moji_flag[];
-    extern s32 D_80098824;
-    extern u16 D_800C0D8E;
-    extern u16 D_800C0D92;
+    extern s32 Screen_freeze_flag;
+    extern u16 Pad2_held;
+    extern u16 Pad2_pressed;
     extern s8 Debug_page_shown;
-    extern s8 D_80097C40;
-    extern s8 D_80098340;
-    extern s8 D_80098344;
-    extern s8 D_80098348;
-    extern s8 D_8009834C;
+    extern s8 Debug_page_hold_count;
+    extern s8 Debug_text_rainbow;
+    extern s8 Debug_text_rainbow_index;
+    extern s8 Debug_text_rainbow_timer;
+    extern s8 Debug_text_rainbow_start;
     extern u8 *Debug_text_end;
     extern u8 Debug_text_buf[];
     extern u8 D_80089888[];
-    extern u16 D_80097C44[];
+    extern u16 Debug_text_clut_tbl[];
     extern Table_800203A8 *Draw_buf_now;
     extern void SetDrawMode();
     Sprite_800203A8 *sprite;
@@ -49,27 +49,27 @@ void Debug_text_draw(void) {
     if (*(s32 *)Moji_flag & 0x400000) {
         return;
     }
-    if (D_80098824 != 0) {
+    if (Screen_freeze_flag != 0) {
         return;
     }
-    if (D_800C0D8E & 1) {
-        if (D_800C0D92 & 0x10) {
-            D_80097C40 = 0;
+    if (Pad2_held & 1) {
+        if (Pad2_pressed & 0x10) {
+            Debug_page_hold_count = 0;
             Debug_page_shown++;
-        } else if (D_800C0D8E & 0x10) {
-            if (D_80097C40 >= 0x10) {
+        } else if (Pad2_held & 0x10) {
+            if (Debug_page_hold_count >= 0x10) {
                 Debug_page_shown++;
             } else {
-                D_80097C40++;
+                Debug_page_hold_count++;
             }
-        } else if (D_800C0D92 & 0x40) {
-            D_80097C40 = 0;
+        } else if (Pad2_pressed & 0x40) {
+            Debug_page_hold_count = 0;
             Debug_page_shown--;
-        } else if (D_800C0D8E & 0x40) {
-            if (D_80097C40 >= 0x10) {
+        } else if (Pad2_held & 0x40) {
+            if (Debug_page_hold_count >= 0x10) {
                 Debug_page_shown--;
             } else {
-                D_80097C40++;
+                Debug_page_hold_count++;
             }
         }
         if (Debug_page_shown >= 0x1F) {
@@ -82,10 +82,10 @@ void Debug_text_draw(void) {
     if (Debug_text_end == Debug_text_buf) {
         return;
     }
-    if (++D_80098348 == 10) {
-        D_80098348 = 0;
-        if (++D_8009834C == 5) {
-            D_8009834C = 0;
+    if (++Debug_text_rainbow_timer == 10) {
+        Debug_text_rainbow_timer = 0;
+        if (++Debug_text_rainbow_start == 5) {
+            Debug_text_rainbow_start = 0;
         }
     }
     text = Debug_text_buf;
@@ -98,12 +98,12 @@ void Debug_text_draw(void) {
         for (;;) {
             switch (*text) {
             case 0:
-                D_80098340 = 0;
+                Debug_text_rainbow = 0;
                 text++;
                 goto next;
             case 7:
-                D_80098340 ^= 1;
-                D_80098344 = D_8009834C;
+                Debug_text_rainbow ^= 1;
+                Debug_text_rainbow_index = Debug_text_rainbow_start;
                 break;
             case 8:
                 x -= 8;
@@ -123,12 +123,12 @@ void Debug_text_draw(void) {
                 x += 8;
                 break;
             default:
-                if (D_80098340 == 0) {
+                if (Debug_text_rainbow == 0) {
                     shade = color;
                 } else {
-                    shade = D_80089888[D_80098344];
-                    if (++D_80098344 == 5) {
-                        D_80098344 = 0;
+                    shade = D_80089888[Debug_text_rainbow_index];
+                    if (++Debug_text_rainbow_index == 5) {
+                        Debug_text_rainbow_index = 0;
                     }
                 }
                 if (*text >= 0x5F) {
@@ -147,7 +147,7 @@ void Debug_text_draw(void) {
                 sprite->y = y;
                 sprite->u = (*text & 1) * 8 - 0x10;
                 sprite->v = (*text & 0xFE) * 4;
-                sprite->clut = D_80097C44[shade];
+                sprite->clut = Debug_text_clut_tbl[shade];
                 sprite->tag.next = Draw_buf_now->front.next;
                 Draw_buf_now->front.next = (u32)sprite;
                 x += 8;
@@ -169,7 +169,7 @@ void Debug_text_draw(void) {
    flags: low 4 bits base - 1, bits 4-11 a prefix character, 0x04000000 prefix before the zeros,
    0x08000000 signed (the caller supplies the '-'), 0x40000000 pad with zeros, 0x80000000 left aligned. */
 s32 Debug_number_format(u32 flags, s32 value, u8 *out, s32 width) {
-    extern u8 D_80097C64[];
+    extern u8 Debug_digit_tbl[];
     u8 digits[0x20];
     s16 count;
     s16 pad;
@@ -185,7 +185,7 @@ s32 Debug_number_format(u32 flags, s32 value, u8 *out, s32 width) {
     do {
         quotient = (u32)value / base;
         digit = (u32)value % base;
-        digits[count++] = D_80097C64[digit];
+        digits[count++] = Debug_digit_tbl[digit];
         value = quotient;
     } while (value != 0);
     if (flags & 0xFF0) {

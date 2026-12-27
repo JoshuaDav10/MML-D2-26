@@ -196,15 +196,15 @@ extern u8 D_801151DC[];
 /* Byte-indexed handlers receive the same work pointer as the dispatcher. */
 extern void (*Scene1D_step_tbl[])(u8 *);
 extern void (*Npc_mode_tbl[])(u8 *);
-extern void (*D_80114454[])(WORK *);
-extern void (*D_801144A4[])(WORK *);
-extern void (*D_80114540[])(WORK *);
-extern void (*D_8011459C[])(WORK *);
-extern void (*D_80114608[])(ACTOR_WORK *);
-extern void (*D_80114618[])(ACTOR_WORK *);
-extern void (*D_80114624[])(ACTOR_WORK *);
-extern void (*D_8011463C[])(ACTOR_WORK *);
-extern void (*D_80114650[])(ACTOR_WORK *);
+extern void (*Npc_act_stand_step_tbl[])(WORK *);
+extern void (*Npc_act_patrol_step_tbl[])(WORK *);
+extern void (*Npc_act_circuit_step_tbl[])(WORK *);
+extern void (*Npc_act_wander_step_tbl[])(WORK *);
+extern void (*Npc_act_talk_talk_step_tbl[])(ACTOR_WORK *);
+extern void (*Npc_act_talk2_talk_step_tbl[])(ACTOR_WORK *);
+extern void (*Npc_act_talk_side_talk_step_tbl[])(ACTOR_WORK *);
+extern void (*Npc_act_talk_save_talk_step_tbl[])(ACTOR_WORK *);
+extern void (*Npc_act_talk_anim8_talk_step_tbl[])(ACTOR_WORK *);
 extern void (*Actor09_r4_mode_tbl[])(u8 *);
 
 extern void (*D_80116F44[])(void);
@@ -263,14 +263,14 @@ extern void (*D_8010D6FC[])(void);
 void Sce_actor_spawn_table(SCE_TBL *st);
 extern SCE_TBL D_8010CB40;
 extern SCE_TBL D_8010CB48;
-extern SCE_TBL D_8011005C;
-extern SCE_TBL D_80110084;
-extern SCE_TBL D_80110054;
-extern SCE_TBL D_80110064;
-extern SCE_TBL D_8011008C;
-extern SCE_TBL D_8011006C;
-extern SCE_TBL D_80110074;
-extern SCE_TBL D_8011007C;
+extern SCE_TBL St10_area4_phase1_actor_tbl;
+extern SCE_TBL St10_area5_phase1_actor_tbl;
+extern SCE_TBL St10_area0_phase2_actor_tbl;
+extern SCE_TBL St10_area0_phase6_actor_tbl;
+extern SCE_TBL St10_area4_phase6_actor_tbl;
+extern SCE_TBL St10_area0_phase8_actor_tbl;
+extern SCE_TBL St10_area0_phase9_actor_tbl;
+extern SCE_TBL St10_area0_phase10_actor_tbl;
 void Map_block_life_clear(s32 id);
 extern u8 Game_stage_no;
 extern s8 Area_change_state;
@@ -327,9 +327,9 @@ typedef struct {
  * 11 stage loads are counted it sets story flag 0x21B (with 0x21A) and 0x218 (with 0x217). In area 0 flag 0x21B,
  * or else 0x218, replaces a door record and a map block's model. */
 void Stage_area_enter(void) {
-    extern s32 D_8010F394[], D_8010F58C[], D_8010F754[], D_8010F8F4[];
-    extern AreaDoor_80100354 D_8010F5D4, D_8010F5EC, D_8010F604;
-    extern u8 D_8010F76C[][0x28], D_8010F85C[][8], D_8010F90C[];
+    extern s32 Stage_area_bg_tbl[], Stage_obj_list_tbl[], Stage_area_exit_tbl[], Stage_area_block_look_index_tbl[];
+    extern AreaDoor_80100354 Stage_door_record, Stage_door_record_flag218, Stage_door_record_flag21B;
+    extern u8 Stage_area_light_tbl[][0x28], Stage_block_look_tbl[][8], Stage_door_block_pos[];
     extern AreaPicture_80100354 Map_area_grids[];
     PictureScratch_80100354 *scratch = (PictureScratch_80100354 *)0x1F800040;
     Player_80100354 *player;
@@ -339,7 +339,7 @@ void Stage_area_enter(void) {
     s32 image;
     s32 address = 0x8015C000;
 
-    ((void (*)(s32))Bg_init)(D_8010F394[*areaPtr]);
+    ((void (*)(s32))Bg_init)(Stage_area_bg_tbl[*areaPtr]);
     areaNo = *areaPtr;
     width = Map_area_grids[areaNo].w;
     scratch->width = width;
@@ -363,11 +363,11 @@ void Stage_area_enter(void) {
     }
     if (Game_area_no == 0) {
         if (Sce_flag_test(0x21B) != 0) {
-            D_8010F5D4 = D_8010F604;
-            ((void (*)(s32, s32))Map_block_model_set)(((s32 (*)(void *))Map_cell_get)(D_8010F90C), 0x180300);
+            Stage_door_record = Stage_door_record_flag21B;
+            ((void (*)(s32, s32))Map_block_model_set)(((s32 (*)(void *))Map_cell_get)(Stage_door_block_pos), 0x180300);
         } else if (Sce_flag_test(0x218) != 0) {
-            D_8010F5D4 = D_8010F5EC;
-            ((void (*)(s32, s32))Map_block_model_set)(((s32 (*)(void *))Map_cell_get)(D_8010F90C), 0x180200);
+            Stage_door_record = Stage_door_record_flag218;
+            ((void (*)(s32, s32))Map_block_model_set)(((s32 (*)(void *))Map_cell_get)(Stage_door_block_pos), 0x180200);
         }
         player->inTown = 1;
     } else {
@@ -376,10 +376,10 @@ void Stage_area_enter(void) {
     areaPtr = &Game_area_no;
     posFromList = *(s8 *)&Area_change_pos_from_list;
     listNo = *areaPtr;
-    objList = D_8010F58C[listNo];
-    *(s32 *)0x1F800050 = D_8010F754[listNo];
+    objList = Stage_obj_list_tbl[listNo];
+    *(s32 *)0x1F800050 = Stage_area_exit_tbl[listNo];
     ((void (*)(s32, s32))Obj_list_create)(objList, posFromList);
-    ((void (*)(void *, void *))Area_look_load)(D_8010F85C[D_8010F8F4[*areaPtr]], D_8010F76C[*areaPtr]);
+    ((void (*)(void *, void *))Area_look_load)(Stage_block_look_tbl[Stage_area_block_look_index_tbl[*areaPtr]], Stage_area_light_tbl[*areaPtr]);
     ((void (*)(s32))Area_map_set)(0);
     ((void (*)(void))St10_exit_locks_set)();
 }
@@ -388,20 +388,20 @@ extern u8 Sce_area_step;
 extern s8 Game_story_phase;
 void Sce_actor_tbl_clear();
 void Sce_exit_lock_set_list(void *, void *);
-extern u8 D_80110094[];
-extern u8 D_8011009C[];
+extern u8 St10_exit_no_tbl[];
+extern u8 St10_exit_state_tbl[];
 
 /* Restarts the area routine, empties the scene actor slots and sets the exit locks: the stage's list of
  * exit numbers with the eight lock states of the story phase. */
 void St10_exit_locks_set(void) {
     *(s32 *)&Sce_area_step = 0;
     Sce_actor_tbl_clear();
-    Sce_exit_lock_set_list(D_80110094, D_8011009C + Game_story_phase * 8);
+    Sce_exit_lock_set_list(St10_exit_no_tbl, St10_exit_state_tbl + Game_story_phase * 8);
 }
 
 /* Runs the first event handler when flag 0x1FF is clear, else the table handler for the pair of indices. */
-extern s32 (*D_8010FA44[])();
-extern s32 *D_8010FA04[];
+extern s32 (*Stage_area_prep_tbl[])();
+extern s32 *Stage_area_phase_tbl[];
 extern s32 Sce_area_work[];
 extern s8 Game_area_no;
 extern s8 Game_story_phase;
@@ -413,17 +413,17 @@ void Stage_event_check(void) {
     s32 *row;
 
     if (Sce_flag_test(0x1FF) == 0) {
-        D_8010FA44[Game_area_no]((void *)Sce_area_work);
+        Stage_area_prep_tbl[Game_area_no]((void *)Sce_area_work);
     }
     if (Sce_flag_test(0x1FF) != 0) {
-        row = D_8010FA04[Game_story_phase];
+        row = Stage_area_phase_tbl[Game_story_phase];
         ((void (*)(void *))row[Game_area_no])((void *)Sce_area_work);
     }
 }
 
 void *Sce_actor_spawn(M2C_UNK *);
-extern SCE_TBL D_8011004C;
-extern M2C_UNK D_801101B4;
+extern SCE_TBL St10_area0_phase1_actor_tbl;
+extern M2C_UNK St10_area0_phase1_shot_actor;
 
 /* Area routine, step 0: spawns the area's actor table; the first time (story flag 0x48 clear) starts scene
  * 0x63, later spawns one shot of the scene and clears bit 0x20 of its byte 6. */
@@ -431,12 +431,12 @@ void St10_area0_phase1_run(SCE_AREA_WORK *work) {
     void *spawned;
 
     if (work->step == 0) {
-        Sce_actor_spawn_table(&D_8011004C);
+        Sce_actor_spawn_table(&St10_area0_phase1_actor_tbl);
         if (Sce_flag_test(0x48) == 0) {
             Sce_event_start(0x63);
             Sce_flag_on(0x48);
         } else {
-            spawned = Sce_actor_spawn(&D_801101B4);
+            spawned = Sce_actor_spawn(&St10_area0_phase1_shot_actor);
             M2C_FIELD(spawned, u8 *, 6) = (u8) (M2C_FIELD(spawned, u8 *, 6) & 0xDF);
         }
         work->step++;
@@ -450,7 +450,7 @@ void func_80100838(EVE_WORK *work) {
 /* Area routine: spawns its actor table once. */
 void func_80100840(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_8011005C);
+        Sce_actor_spawn_table(&St10_area4_phase1_actor_tbl);
         evp->x4++;
     }
 }
@@ -458,7 +458,7 @@ void func_80100840(EVE_WORK *evp) {
 /* Area routine: spawns its actor table once. */
 void func_80100894(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_80110084);
+        Sce_actor_spawn_table(&St10_area5_phase1_actor_tbl);
         evp->x4++;
     }
 }
@@ -466,7 +466,7 @@ void func_80100894(EVE_WORK *evp) {
 /* Area routine: spawns its actor table once. */
 void func_801008E8(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_80110054);
+        Sce_actor_spawn_table(&St10_area0_phase2_actor_tbl);
         evp->x4++;
     }
 }
@@ -478,7 +478,7 @@ void func_8010093C(EVE_WORK *work) {
 /* Area routine: spawns the area's table of actors once. */
 void func_80100944(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_80110064);
+        Sce_actor_spawn_table(&St10_area0_phase6_actor_tbl);
         evp->x4 = 0xFF;
     }
 }
@@ -486,7 +486,7 @@ void func_80100944(EVE_WORK *evp) {
 /* Area routine: spawns the area's table of actors once. */
 void func_80100990(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_8011008C);
+        Sce_actor_spawn_table(&St10_area4_phase6_actor_tbl);
         evp->x4 = 0xFF;
     }
 }
@@ -494,7 +494,7 @@ void func_80100990(EVE_WORK *evp) {
 /* Area routine: spawns the area's table of actors once. */
 void func_801009DC(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_8011006C);
+        Sce_actor_spawn_table(&St10_area0_phase8_actor_tbl);
         evp->x4 = 0xFF;
     }
 }
@@ -509,7 +509,7 @@ void func_80100A28(void *work) {
 /* Area routine: spawns the area's table of actors once. */
 void func_80100A44(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_80110074);
+        Sce_actor_spawn_table(&St10_area0_phase9_actor_tbl);
         evp->x4 = 0xFF;
     }
 }
@@ -517,33 +517,33 @@ void func_80100A44(EVE_WORK *evp) {
 /* Area routine: spawns the area's table of actors once. */
 void func_80100A90(EVE_WORK *evp) {
     if (evp->x4 == 0) {
-        Sce_actor_spawn_table(&D_8011007C);
+        Sce_actor_spawn_table(&St10_area0_phase10_actor_tbl);
         evp->x4 = 0xFF;
     }
 }
 
 extern u8 Sce_area_step;
-extern u8 D_801149C0;
+extern u8 St10_area0_prep_actor;
 
 /* Area routine run while story flag 0x1FF is clear: on step 0, with flag 0x21B set and 0x229 clear,
  * spawns one actor; then sets 0x1FF. */
 s32 St10_area0_prep_run(void) {
     if ((Sce_area_step == 0) && (Sce_flag_test(0x21B) != 0) && (Sce_flag_test(0x229) == 0)) {
-        Sce_actor_spawn_unslotted(&D_801149C0);
+        Sce_actor_spawn_unslotted(&St10_area0_prep_actor);
     }
     Sce_flag_on(0x1FF);
     return 0;
 }
 
-extern u8 D_801100FC;
+extern u8 St10_area1_prep_actor_tbl;
 
 /* Area routine run while story flag 0x1FF is clear: with flag 0x1E set spawns three actors; then
  * sets 0x1FF. */
 s32 St10_area1_prep_run(void) {
     if (Sce_flag_test(0x1E) != 0) {
-        Sce_actor_spawn_unslotted(&D_801100FC);
-        Sce_actor_spawn_unslotted(&D_801100FC + 0x14);
-        Sce_actor_spawn_unslotted(&D_801100FC + 0x28);
+        Sce_actor_spawn_unslotted(&St10_area1_prep_actor_tbl);
+        Sce_actor_spawn_unslotted(&St10_area1_prep_actor_tbl + 0x14);
+        Sce_actor_spawn_unslotted(&St10_area1_prep_actor_tbl + 0x28);
     }
     Sce_flag_on(0x1FF);
     return 0;
@@ -571,7 +571,7 @@ extern u8 Player_mode;
 extern u8 Player_action;
 extern u8 *Sce_camera_script;
 extern u8 Camera_mode;
-extern s8 D_800B5257;
+extern s8 Player_anim_end;
 extern u8 Player_status_flag;
 extern s32 Player_place_x_fixed;
 extern s32 Player_place_y_fixed;
@@ -580,8 +580,8 @@ extern s16 Player_place_rot_x;
 extern s16 Player_place_heading;
 extern s16 Player_place_rot_z;
 extern s8 Player_place_anim;
-extern u8 D_8011013C[];
-extern u8 D_8011014C[];
+extern u8 Scene1D_script[];
+extern u8 Scene1D_camera_script[];
 s32 Sce_cue_reset();
 s32 Pl_control_take_try();
 void Pl_control_return();
@@ -615,8 +615,8 @@ void Scene1D_step0(void *arg) {
         if (((s32 (*)(void *))Pl_control_take_try)(player) != 0) {
             ((void (*)(void))Sce_cue_reset)();
             ((void (*)(s32, s32, s32))Sce_camera_start)(0, 0, 0);
-            Sce_camera_script = (u8 *)&D_8011014C;
-            scene->script = (Script_80100C10 *)&D_8011013C;
+            Sce_camera_script = (u8 *)&Scene1D_camera_script;
+            scene->script = (Script_80100C10 *)&Scene1D_script;
             *(u8 *)&Player_mode = 3;
             *(u8 *)&Player_action = 1;
             Player_place_x_fixed = 0xFF000000;
@@ -645,7 +645,7 @@ void Scene1D_step0(void *arg) {
         }
         break;
     case 2:
-        if (D_800B5257 < 0) {
+        if (Player_anim_end < 0) {
             scene->timer = (((s32 (*)(void))rand)() & 0x1F) + 0x10;
             scene->step--;
         }
@@ -779,36 +779,36 @@ void Scene63_player_run(void *arg) {
 }
 
 M2C_UNK Vec_fixed_to_short(void *, void *);
-extern s32 (*D_801101E0[])();
+extern s32 (*Stage_player_script_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
    then rounds the scripted place and the position into their s16 copies. */
 void func_80101068(PLAYER_WORK *player) {
-    D_801101E0[(s8)player->script_no]();
+    Stage_player_script_tbl[(s8)player->script_no]();
     Vec_fixed_to_short(&player->saved_x_fixed, &player->saved_x);
     Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
 
-extern s32 D_800B51BC;
+extern s32 Player_script_step;
 /* Starts the scene's camera script and cue list, spawns its two objects and puts the player in scripted
  * mode. */
 void Scene63_cue_start(void *arg) {
-    extern u8 D_80110174[];
-    extern u8 D_801101A0[];
-    extern u8 D_801101C8[];
+    extern u8 Scene63_camera_script[];
+    extern u8 Scene63_actor_tbl[];
+    extern u8 Scene63_cue_tbl[];
     SCENE_WORK *scene = arg;
     u8 *spawned;
 
     ((void (*)(s32, s32, s32))Sce_camera_start)(0, 0, 0);
-    *(u8 **)&Sce_camera_script = D_80110174;
-    scene->cue = D_801101C8;
-    spawned = ((u8 *(*)(void *))Sce_actor_spawn)(D_801101A0);
+    *(u8 **)&Sce_camera_script = Scene63_camera_script;
+    scene->cue = Scene63_cue_tbl;
+    spawned = ((u8 *(*)(void *))Sce_actor_spawn)(Scene63_actor_tbl);
     spawned[6] &= 0xDF;
-    spawned = ((u8 *(*)(void *))Sce_actor_spawn)(D_801101A0 + 0x14);
+    spawned = ((u8 *(*)(void *))Sce_actor_spawn)(Scene63_actor_tbl + 0x14);
     spawned[6] &= 0xDF;
     *(u8 *)&Player_mode = 3;
     *(u8 *)&Player_action = 0;
-    *(s32 *)&D_800B51BC = 0;
+    *(s32 *)&Player_script_step = 0;
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
@@ -884,7 +884,7 @@ void Actor00_r1_main(ACTOR00_R1_WORK *actor) {
 }
 
 extern u8 **Actor_param_tbl;
-extern u8 D_80113EA4[];
+extern u8 Actor00_r1_body_box[];
 s32 Sight_probe_init(void *, s32, s32);
 s32 Actor00_r1_play(void *);
 
@@ -911,7 +911,7 @@ void Actor00_r1_init(ACTOR00_R1_WORK *work) {
     Sight_probe_init((u8 *)work + 0x36C, 0, -0x60);
     work->state.keep_timer = 0x12C;
     work->life_before = work->life_max = work->life = Actor_param_tbl[work->kind][0x18];
-    work->body_box = D_80113EA4;
+    work->body_box = Actor00_r1_body_box;
     work->examine_box = 0;
     switch (work->variant) {
     case 0:
@@ -1215,8 +1215,8 @@ void Actor00_r1_act_leap_back(Actor_8010AECC *actor) {
 }
 
 s32 Hit_side_calc(void *, void *, s16, s32);
-extern u8 D_80113EB0[];
-extern u8 D_80113EB4[][4];
+extern u8 Actor00_r1_die_drop_tick_tbl[];
+extern u8 Actor00_r1_die_part_tbl[][4];
 void Obj_drops_row_spawn(void *, void *, s32);
 
 typedef struct { s16 x, y, z, pad; } Vec16_8010B0C4;
@@ -1272,7 +1272,7 @@ void Actor00_r1_act_die(Actor_8010B0C4 *actor) {
     switch (actor->stage) {
     case 4:
         if (!(state->hit & 0x20000000)) {
-            if (state->tick == D_80113EB0[actor->sub] && state->dropped < 3) {
+            if (state->tick == Actor00_r1_die_drop_tick_tbl[actor->sub] && state->dropped < 3) {
                 for (i = 0; i < 4; i++) {
                     effect = Effect_alloc();
                     if (effect == NULL) {
@@ -1281,9 +1281,9 @@ void Actor00_r1_act_die(Actor_8010B0C4 *actor) {
                     effect->flags = 3;
                     effect->kind = 0x83;
                     effect->variant = 0;
-                    M2C_FIELD(effect, s16 *, 0x1C) = actor->parts[D_80113EB4[actor->sub][i]].x;
-                    M2C_FIELD(effect, s16 *, 0x1E) = actor->parts[D_80113EB4[actor->sub][i]].y - i * 0xC;
-                    M2C_FIELD(effect, s16 *, 0x20) = actor->parts[D_80113EB4[actor->sub][i]].z;
+                    M2C_FIELD(effect, s16 *, 0x1C) = actor->parts[Actor00_r1_die_part_tbl[actor->sub][i]].x;
+                    M2C_FIELD(effect, s16 *, 0x1E) = actor->parts[Actor00_r1_die_part_tbl[actor->sub][i]].y - i * 0xC;
+                    M2C_FIELD(effect, s16 *, 0x20) = actor->parts[Actor00_r1_die_part_tbl[actor->sub][i]].z;
                 }
                 actor->sub = (actor->sub + 1) & 3;
             }
@@ -1382,7 +1382,7 @@ void Actor00_r1_act_back_away(ACTOR00_R1_WORK *actor) {
     }
 }
 
-extern u8 D_80113EC4[];
+extern u8 Actor00_r1_damage_part_tbl[];
 s32 Hit_side_calc(void *, void *, s16, s32);
 
 /* Takes the damage in the hit word; only hits with a bit of 0x38000000 lower the life. At no life
@@ -1415,11 +1415,11 @@ s32 Actor00_r1_damage_take(ACTOR00_R1_WORK *work) {
                     part->flags = 1;
                     part->kind = 0x83;
                     part->variant = 3;
-                    joint1 = (u8 *)work + D_80113EC4[i] * 8;
+                    joint1 = (u8 *)work + Actor00_r1_damage_part_tbl[i] * 8;
                     M2C_FIELD(part, u16 *, 0x1C) = M2C_FIELD(joint1, u16 *, 0x180);
-                    joint2 = (u8 *)work + D_80113EC4[i] * 8;
+                    joint2 = (u8 *)work + Actor00_r1_damage_part_tbl[i] * 8;
                     M2C_FIELD(part, u16 *, 0x1E) = M2C_FIELD(joint2, u16 *, 0x182) - i * 12;
-                    joint3 = (u8 *)work + D_80113EC4[i] * 8;
+                    joint3 = (u8 *)work + Actor00_r1_damage_part_tbl[i] * 8;
                     M2C_FIELD(part, u16 *, 0x20) = M2C_FIELD(joint3, u16 *, 0x184);
                 }
                 work->act = 3;
@@ -1544,7 +1544,7 @@ void Npc_free(void) {
 
 /* Action 0 (stand) of the townsperson code: runs the routine of the current step, byte 0xA. */
 void Npc_act_stand(NPC_WORK *work) {
-    D_80114454[work->step](work);
+    Npc_act_stand_step_tbl[work->step](work);
 }
 
 extern u8 Npc_stand_wait_tbl[][16];
@@ -1603,7 +1603,7 @@ void Npc_act_stand_after(NPC_WORK *actor) {
 
 /* Action 0 (stand) of the townsperson code: runs the routine of the current step, byte 0xA. */
 void Npc_act_patrol(NPC_WORK *work) {
-    D_801144A4[work->step](work);
+    Npc_act_patrol_step_tbl[work->step](work);
 }
 
 s32 Npc_speed_get(void *, s32);
@@ -1807,7 +1807,7 @@ void Npc_act_patrol_end_anim(StageNpc *npc) {
 
 /* Action 0 (stand) of the townsperson code: runs the routine of the current step, byte 0xA. */
 void Npc_act_circuit(NPC_WORK *work) {
-    D_80114540[work->step](work);
+    Npc_act_circuit_step_tbl[work->step](work);
 }
 
 /* Circuit, step 0: the course is two straight sides of (byte 0xE) * 8 frames joined by
@@ -1968,7 +1968,7 @@ void Npc_act_circuit_blocked(ACTOR_WORK *actor) {
 
 /* Action 0 (stand) of the townsperson code: runs the routine of the current step, byte 0xA. */
 void Npc_act_wander(NPC_WORK *work) {
-    D_8011459C[work->step](work);
+    Npc_act_wander_step_tbl[work->step](work);
 }
 
 /* Wander, step 0: the area reaches (byte 0xE) * 16 in x and (byte 0xF) * 16 in z to
@@ -2140,7 +2140,7 @@ void Npc_act_wander_half_turn(StageNpc *npc) {
 
 /* Action 4 (talk) of the townsperson code: runs the routine of the talk step, byte 0x34B. */
 void Npc_act_talk(NPC_WORK *work) {
-    D_80114608[work->talk_step](work);
+    Npc_act_talk_talk_step_tbl[work->talk_step](work);
 }
 
 /* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
@@ -2245,7 +2245,7 @@ void Npc_act_talk_return(NpcActor *actor) {
 
 /* Action 4 (talk) of the townsperson code: runs the routine of the talk step, byte 0x34B. */
 void Npc_act_talk2(NPC_WORK *work) {
-    D_80114618[work->talk_step](work);
+    Npc_act_talk2_talk_step_tbl[work->talk_step](work);
 }
 
 /* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
@@ -2299,7 +2299,7 @@ void Npc_act_talk2_return(NpcActor *actor) {
 
 /* Action 4 (talk) of the townsperson code: runs the routine of the talk step, byte 0x34B. */
 void Npc_act_talk_side(NPC_WORK *work) {
-    D_80114624[work->talk_step](work);
+    Npc_act_talk_side_talk_step_tbl[work->talk_step](work);
 }
 
 /* Talk, first step: with the player in front, the usual talk. If not, plays animation
@@ -2358,7 +2358,7 @@ void Npc_act_talk_side_return(StageNpc *npc) {
 
 /* Action 4 (talk) of the townsperson code: runs the routine of the talk step, byte 0x34B. */
 void Npc_act_talk_save(NPC_WORK *work) {
-    D_8011463C[work->talk_step](work);
+    Npc_act_talk_save_talk_step_tbl[work->talk_step](work);
 }
 
 extern s32 Camera_pitch;
@@ -2448,7 +2448,7 @@ void Npc_act_talk_save_return(NPC_WORK *actor) {
 
 /* Action 4 (talk) of the townsperson code: runs the routine of the talk step, byte 0x34B. */
 void Npc_act_talk_anim8(NPC_WORK *work) {
-    D_80114650[work->talk_step](work);
+    Npc_act_talk_anim8_talk_step_tbl[work->talk_step](work);
 }
 
 /* Talk with animation 8, first step: starts the animation and the message and keeps the
@@ -2596,7 +2596,7 @@ void Actor09_r4_main(OBJ_WORK *obj) {
 }
 
 #include "stage_st04_box.h"
-extern u8 D_80114670[];
+extern u8 Actor09_r4_examine_box[];
 void Obj_anim_set(void *, s32, s32);
 void Actor09_r4_play(u8 *);
 
@@ -2624,7 +2624,7 @@ void Actor09_r4_init(ACTOR09_R4_WORK *actor) {
     actor->life = 0x80;
     actor->life_max = 0x80;
     actor->life_before = 0x80;
-    actor->examine_box = D_80114670;
+    actor->examine_box = Actor09_r4_examine_box;
     actor->body_box = 0;
     actor->speed_x = 0;
     actor->speed_y = 0;
@@ -2824,7 +2824,7 @@ void Actor10_main(UpdateActor *actor) {
     }
 }
 
-extern u8 D_8011468C[];
+extern u8 Actor10_body_box[];
 /* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no life,
  * step 0. The spin starts as 10 about x and 0 about y and z. */
 void Actor10_setup(UpdateActor *actor) {
@@ -2838,7 +2838,7 @@ void Actor10_setup(UpdateActor *actor) {
     M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
     M2C_FIELD(actor, s32 *, 0x15C) = 0x200;
     actor->x15E = 0x4210;
-    M2C_FIELD(actor, u8 **, 0x78) = D_8011468C;
+    M2C_FIELD(actor, u8 **, 0x78) = Actor10_body_box;
     floorY = Obj_ground_height_get(&actor->flags);
     actor->pos.y = floorY;
     actor->fixed.y = floorY << 0x10;
@@ -2961,7 +2961,7 @@ void Actor10_parts12_show_set(ACTOR10_WORK *actor, s32 shown) {
 
 extern NpcActor *Player_examine_obj;
 extern s32 Camera_pitch;
-extern ActorFixed D_80114A94;
+extern ActorFixed Actor10_talk_look_pos;
 
 /* If the player has examined this actor: sets its turn rate to 1/8 of the gap to the player, holds the
  * player (clears flag 2, sets bit 0x40 of 0xBD), starts a camera shot of the head and returns 1. */
@@ -2974,10 +2974,10 @@ s32 Actor10_talk_try(UpdateActor *base) {
         player->flags &= ~2;
         player->xBD |= 0x40;
         player->x184 = 0;
-        D_80114A94.x = actor->head.x;
-        D_80114A94.y = actor->head.y - 0x20;
-        D_80114A94.z = actor->head.z;
-        Camera_shot_start(&D_80114A94, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
+        Actor10_talk_look_pos.x = actor->head.x;
+        Actor10_talk_look_pos.y = actor->head.y - 0x20;
+        Actor10_talk_look_pos.z = actor->head.z;
+        Camera_shot_start(&Actor10_talk_look_pos, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -3516,7 +3516,7 @@ void Actor33_act_chase(ACTOR33_WORK *actor) {
 }
 
 extern s16 Player_aim_point_y;
-extern s16 D_800B5278;
+extern s16 Player_aim_point_z;
 M2C_UNK Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
 s32 Obj_bearing_flags_heading(void *, void *, void *, void *, s32);
 void Obj_aim_velocity(void *, void *, s32);
@@ -3560,7 +3560,7 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
                 aim = player + 0xC4;
                 *(s32 *)(body + 0x30) = *(s16 *)(player + 0xC4) << 16;
                 *(s32 *)(body + 0x34) = Player_aim_point_y << 16;
-                *(s32 *)(body + 0x38) = D_800B5278 << 16;
+                *(s32 *)(body + 0x38) = Player_aim_point_z << 16;
                 Vec_move_by_heading(aim, body + 0x30, (actor->heading + *(s16 *)(body + 0x44)) & 0xFFF, 0x2000, 0, 0);
                 Player_aim_point_y += 0x50;
                 Obj_aim_velocity(shot, aim, 0x30);
@@ -4061,13 +4061,13 @@ void Actor3B_act_shoot(u8 *actor) {
             if (Obj_bearing_flags_heading(actor, player, body + 0x44, body + 0x4C, *(s16 *)(actor + 0x56) + *(s16 *)(body + 0x1A)) & 2) {
                 Player_aim_point.x = *(s16 *)(player + 0x14);
                 Player_aim_point_y = Player_pos_y - 0x50;
-                D_800B5278 = Player_pos_z;
+                Player_aim_point_z = Player_pos_z;
             } else {
                 *(u32 *)(actor + 0x80) = SquareRoot0(*(u32 *)(actor + 0x80));
                 cosine = rcos(*(s16 *)(actor + 0x56) + 0x800 + *(s16 *)(body + 0x1A));
                 Player_aim_point.x = *(s16 *)(actor + 0x14) + ((rsin(*(s16 *)(actor + 0x56) + 0x800 + *(s16 *)(body + 0x1A)) * *(u32 *)(actor + 0x80)) >> 12);
                 Player_aim_point_y = Player_pos_y - 0x50;
-                D_800B5278 = *(s16 *)(actor + 0x18) + ((cosine * *(u32 *)(actor + 0x80)) >> 12);
+                Player_aim_point_z = *(s16 *)(actor + 0x18) + ((cosine * *(u32 *)(actor + 0x80)) >> 12);
             }
             Obj_throw_at_gravity(shot, player, *(s16 *)(body + 0x5E), 0, 0xAC);
             Actor3B_gun_pitch_move(actor);
@@ -4456,8 +4456,8 @@ void Actor62_main(AnimActor *actor) {
     M2C_FIELD(st, s32 *, 0xC) = 0;
 }
 
-extern u8 D_80114728[];
-extern u8 D_80114734[];
+extern u8 Actor62_examine_box[];
+extern u8 Actor62_body_box[];
 extern u16 Actor62_scale_tbl[];
 typedef struct { u8 b[8]; } Bytes8_8010876C;
 
@@ -4472,10 +4472,10 @@ void Actor62_init(ACTOR62_WORK *actor) {
     Obj_model_set((s32)actor, 0);
     actor->scale_x = actor->scale_y = actor->scale_z = Actor62_scale_tbl[actor->scale_no];
     actor->color = 0x4210;
-    actor->body_box = D_80114734;
+    actor->body_box = Actor62_body_box;
     actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
     *(Bytes8_8010876C *)&actor->home_pos[0] = *(Bytes8_8010876C *)&actor->x;
-    actor->examine_box = D_80114728;
+    actor->examine_box = Actor62_examine_box;
     actor->player_range = 0x7FFFFFFF;
     actor->life = 0;
     actor->life_max = 0;

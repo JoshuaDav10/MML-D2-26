@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s32 D_80097D6C;
-extern s32 D_80097D70;
+extern s32 Camera_command_head;
+extern s32 Camera_command_count;
 
 void Camera_command_push(void);
 
@@ -9,7 +9,7 @@ void Camera_command_push(void);
    command pointer callers pass is handed straight on to Camera_command_push, though the C does not show
    it. */
 void Camera_command_set(void) {
-    D_80097D6C = 0;
-    D_80097D70 = 0;
+    Camera_command_head = 0;
+    Camera_command_count = 0;
     Camera_command_push();
 }

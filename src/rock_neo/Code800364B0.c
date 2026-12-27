@@ -13,7 +13,7 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
     typedef struct { u8 pad0[0x14]; SVec_800364B0 pos; u8 pad1c[0x64]; u32 dist; } Actor_800364B0;
     typedef struct { u8 life, hold, range, pad; } Kind_800364B0;
     extern Kind_800364B0 Sight_probe_table[];
-    extern s32 D_80097D0C;
+    extern s32 Sight_probe_map_hit;
     extern Actor_800364B0 Player_work;
     u32 Obj_bearing_flags_heading();
     void VectorNormalS();
@@ -78,13 +78,13 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
         probe->pos.vx = prev.vx + dir.vx;
         probe->pos.vy = prev.vy + dir.vy;
         probe->pos.vz = prev.vz + dir.vz;
-        if (Map_move_check(probe, probe, &D_80097D0C, 0xFFFF)) {
+        if (Map_move_check(probe, probe, &Sight_probe_map_hit, 0xFFFF)) {
             goto reset;
         }
         prev.vx += dir.vx >> 1;
         prev.vy += dir.vy >> 1;
         prev.vz += dir.vz >> 1;
-        if (Map_move_check(&prev, &prev, &D_80097D0C, 0xFFFF)) {
+        if (Map_move_check(&prev, &prev, &Sight_probe_map_hit, 0xFFFF)) {
             goto reset;
         }
         if (--probe->timer == 0) {
@@ -123,7 +123,7 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
 }
 
 M2C_UNK SetFogNear(u16, M2C_UNK);
-extern u16 D_800BC81C;
+extern u16 Area_fog_near;
 
 /* World scale 1: coordinates are drawn unshifted, with draw limits of 0xE00 and the area's own fog
    distance. */
@@ -131,7 +131,7 @@ void Draw_scale_1(void) {
     *(s8 *)0x1F800074 = 0;
     *(s16 *)0x1F800006 = 0xE00;
     *(s16 *)0x1F800076 = 0xE00;
-    SetFogNear(D_800BC81C, 0x180);
+    SetFogNear(Area_fog_near, 0x180);
 }
 
 /* World scale 2: the renderer doubles coordinates (0x1F800074 is the shift), with draw limits of
@@ -142,9 +142,9 @@ void Draw_scale_2(void) {
     *(u8 *)0x1F800074 = 1;
     *(u16 *)0x1F800006 = 0x680;
     *(u16 *)0x1F800076 = 0x680;
-    near = D_800BC81C * 2;
+    near = Area_fog_near * 2;
     if ((u32)near >= 0x3333) {
-        near = D_800BC81C;
+        near = Area_fog_near;
     }
     ((void (*)(s32, s32))SetFogNear)(near, 0x180);
 }
@@ -156,9 +156,9 @@ void Draw_scale_4(void) {
     *(u8 *)0x1F800074 = 2;
     *(u16 *)0x1F800006 = 0x300;
     *(u16 *)0x1F800076 = 0x300;
-    near = D_800BC81C * 4;
+    near = Area_fog_near * 4;
     if ((u32)near >= 0x3333) {
-        near = D_800BC81C;
+        near = Area_fog_near;
     }
     ((void (*)(s32, s32))SetFogNear)(near, 0x180);
 }

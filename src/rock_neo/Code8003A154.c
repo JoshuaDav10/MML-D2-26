@@ -4,8 +4,8 @@
 /* Returns the camera's next angle as it turns toward `target`: at most `maxTurn` closer, the short way
    round. A gap over `maxGap` is cut to `maxGap` at once. 0x1000 is a full turn. */
 s32 Camera_angle_follow(s32 target, s32 maxTurn, s32 maxGap) {
-    extern s32 D_800A3968;
-    s32 center = D_800A3968 & 0xFFF;
+    extern s32 Camera_angle;
+    s32 center = Camera_angle & 0xFFF;
     s32 diff;
     s32 other;
     s32 wrapped;
@@ -58,8 +58,8 @@ s32 Camera_angle_follow(s32 target, s32 maxTurn, s32 maxGap) {
 
 /* Returns how far an angle is from the camera angle, the short way round (0 to 0x800). */
 s32 Camera_angle_gap(s32 angle) {
-    extern s32 D_800A3968;
-    s32 center = D_800A3968 & 0xFFF;
+    extern s32 Camera_angle;
+    s32 center = Camera_angle & 0xFFF;
     s32 diff;
     s32 other;
     s32 wrapped;
@@ -80,7 +80,7 @@ s32 Camera_angle_gap(s32 angle) {
     return diff;
 }
 
-/* Like Camera_return, but the move starts from the last view drawn (D_80098678 onward, rewritten each
+/* Like Camera_return, but the move starts from the last view drawn (Camera_last_target onward, rewritten each
    time Camera_orbit_build builds the view) instead of the game camera's own values. Used after a scripted
    camera: a blend from its last view back behind the player. */
 void Camera_return_from_last(void) {
@@ -120,25 +120,25 @@ void Camera_return_from_last(void) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; u8 pad58[0x3F5]; u8 flag; } Player_8003A264;
     extern Player_8003A264 Player_work;
     extern Camera_8003A264 Camera_work;
-    extern s32 D_80097D2C;
-    extern Vector_8003A264 D_80098678;
-    extern s32 D_80098688;
-    extern s32 D_8009868C;
-    extern s32 D_80098690;
+    extern s32 Camera_follow_distance;
+    extern Vector_8003A264 Camera_last_target;
+    extern s32 Camera_last_distance;
+    extern s32 Camera_last_angle;
+    extern s32 Camera_last_pitch;
 
     Camera_work.lock = 2;
     Camera_work.blend = 0x40;
-    Camera_work.oldTarget = D_80098678;
-    D_80097D2C = 0x200;
+    Camera_work.oldTarget = Camera_last_target;
+    Camera_follow_distance = 0x200;
     Camera_work.height = 0x96;
     Camera_work.newDistance = 0x200;
     Camera_work.newPitch = 0x30;
     Camera_work.modeStep = -4;
-    Camera_work.oldDistance = D_80098688;
+    Camera_work.oldDistance = Camera_last_distance;
     Camera_work.newTarget.x = Player_work.x;
-    Camera_work.oldAngle = D_8009868C & 0xFFF;
+    Camera_work.oldAngle = Camera_last_angle & 0xFFF;
     Player_work.flag = 0;
-    Camera_work.oldPitch = D_80098690;
+    Camera_work.oldPitch = Camera_last_pitch;
     Camera_work.newTarget.y = Player_work.y - 0x96;
     Camera_work.newTarget.z = Player_work.z;
     Camera_work.newAngle = (Player_work.angle + 0x800) & 0xFFF;
@@ -192,76 +192,76 @@ void Map_blocks_init(void) {
 
 /* Sets the default baked lighting: light directions, light colours and back colour. */
 void Light_bake_defaults(void) {
-    extern s16 D_80098870;
-    extern s16 D_80098872;
-    extern s16 D_80098874;
-    extern s16 D_80098878;
-    extern s16 D_8009887A;
-    extern s16 D_8009887C;
-    extern s16 D_80098880;
-    extern s16 D_80098882;
-    extern s16 D_80098884;
-    extern u8 D_80098858;
-    extern u8 D_80098859;
-    extern u8 D_8009885A;
-    extern u8 D_8009885C;
-    extern u8 D_8009885D;
-    extern u8 D_8009885E;
-    extern u8 D_80098860;
-    extern u8 D_80098861;
-    extern u8 D_80098862;
-    extern s32 D_80098900;
-    extern s32 D_80098904;
-    extern s32 D_80098908;
+    extern s16 Light_bake_dir1_x;
+    extern s16 Light_bake_dir1_y;
+    extern s16 Light_bake_dir1_z;
+    extern s16 Light_bake_dir2_x;
+    extern s16 Light_bake_dir2_y;
+    extern s16 Light_bake_dir2_z;
+    extern s16 Light_bake_dir3_x;
+    extern s16 Light_bake_dir3_y;
+    extern s16 Light_bake_dir3_z;
+    extern u8 Light_bake_color1_r;
+    extern u8 Light_bake_color1_g;
+    extern u8 Light_bake_color1_b;
+    extern u8 Light_bake_color2_r;
+    extern u8 Light_bake_color2_g;
+    extern u8 Light_bake_color2_b;
+    extern u8 Light_bake_color3_r;
+    extern u8 Light_bake_color3_g;
+    extern u8 Light_bake_color3_b;
+    extern s32 Light_back_color_r;
+    extern s32 Light_back_color_g;
+    extern s32 Light_back_color_b;
 
-    D_80098870 = 2364;
-    D_80098872 = 2364;
-    D_80098874 = 2364;
-    D_80098878 = 2364;
-    D_8009887A = 2364;
-    D_8009887C = -2364;
-    D_80098880 = 0;
-    D_80098882 = 0;
-    D_80098884 = 0;
-    D_80098858 = 0xA0;
-    D_80098859 = 0xA0;
-    D_8009885A = 0xA0;
-    D_8009885C = 0x60;
-    D_8009885D = 0x60;
-    D_8009885E = 0x60;
-    D_80098860 = 0x0;
-    D_80098861 = 0x0;
-    D_80098862 = 0x0;
-    D_80098900 = 0xA0;
-    D_80098904 = 0xA0;
-    D_80098908 = 0xA0;
+    Light_bake_dir1_x = 2364;
+    Light_bake_dir1_y = 2364;
+    Light_bake_dir1_z = 2364;
+    Light_bake_dir2_x = 2364;
+    Light_bake_dir2_y = 2364;
+    Light_bake_dir2_z = -2364;
+    Light_bake_dir3_x = 0;
+    Light_bake_dir3_y = 0;
+    Light_bake_dir3_z = 0;
+    Light_bake_color1_r = 0xA0;
+    Light_bake_color1_g = 0xA0;
+    Light_bake_color1_b = 0xA0;
+    Light_bake_color2_r = 0x60;
+    Light_bake_color2_g = 0x60;
+    Light_bake_color2_b = 0x60;
+    Light_bake_color3_r = 0x0;
+    Light_bake_color3_g = 0x0;
+    Light_bake_color3_b = 0x0;
+    Light_back_color_r = 0xA0;
+    Light_back_color_g = 0xA0;
+    Light_back_color_b = 0xA0;
 }
 
 /* Bakes the current lighting into the face colours of every loaded model (parts 6 to 11 of each). */
 void Light_bake_map(void) {
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_8003A538;
     typedef struct { u32 model; u32 pad; } Model_8003A538;
-    extern u16 D_80098870;
-    extern u16 D_80098872;
-    extern u16 D_80098874;
-    extern u16 D_80098878;
-    extern u16 D_8009887A;
-    extern u16 D_8009887C;
-    extern u16 D_80098880;
-    extern u16 D_80098882;
-    extern u16 D_80098884;
-    extern u8 D_80098858;
-    extern u8 D_80098859;
-    extern u8 D_8009885A;
-    extern u8 D_8009885C;
-    extern u8 D_8009885D;
-    extern u8 D_8009885E;
-    extern u8 D_80098860;
-    extern u8 D_80098861;
-    extern u8 D_80098862;
-    extern s32 D_80098900;
-    extern s32 D_80098904;
-    extern s32 D_80098908;
+    extern u16 Light_bake_dir1_x;
+    extern u16 Light_bake_dir1_y;
+    extern u16 Light_bake_dir1_z;
+    extern u16 Light_bake_dir2_x;
+    extern u16 Light_bake_dir2_y;
+    extern u16 Light_bake_dir2_z;
+    extern u16 Light_bake_dir3_x;
+    extern u16 Light_bake_dir3_y;
+    extern u16 Light_bake_dir3_z;
+    extern u8 Light_bake_color1_r;
+    extern u8 Light_bake_color1_g;
+    extern u8 Light_bake_color1_b;
+    extern u8 Light_bake_color2_r;
+    extern u8 Light_bake_color2_g;
+    extern u8 Light_bake_color2_b;
+    extern u8 Light_bake_color3_r;
+    extern u8 Light_bake_color3_g;
+    extern u8 Light_bake_color3_b;
+    extern s32 Light_back_color_r;
+    extern s32 Light_back_color_g;
+    extern s32 Light_back_color_b;
     void SetBackColor();
     void SetLightMatrix();
     void SetColorMatrix();
@@ -275,26 +275,26 @@ void Light_bake_map(void) {
     u32 j;
     u32 part;
 
-    SetBackColor(D_80098900, D_80098904, D_80098908);
-    matrix.m[0][0] = D_80098870;
-    matrix.m[0][1] = D_80098872;
-    matrix.m[0][2] = D_80098874;
-    matrix.m[1][0] = D_80098878;
-    matrix.m[1][1] = D_8009887A;
-    matrix.m[1][2] = D_8009887C;
-    matrix.m[2][0] = D_80098880;
-    matrix.m[2][1] = D_80098882;
-    matrix.m[2][2] = D_80098884;
+    SetBackColor(Light_back_color_r, Light_back_color_g, Light_back_color_b);
+    matrix.m[0][0] = Light_bake_dir1_x;
+    matrix.m[0][1] = Light_bake_dir1_y;
+    matrix.m[0][2] = Light_bake_dir1_z;
+    matrix.m[1][0] = Light_bake_dir2_x;
+    matrix.m[1][1] = Light_bake_dir2_y;
+    matrix.m[1][2] = Light_bake_dir2_z;
+    matrix.m[2][0] = Light_bake_dir3_x;
+    matrix.m[2][1] = Light_bake_dir3_y;
+    matrix.m[2][2] = Light_bake_dir3_z;
     SetLightMatrix(&matrix);
-    matrix.m[0][0] = D_80098858 << 4;
-    matrix.m[1][0] = D_80098859 << 4;
-    matrix.m[2][0] = D_8009885A << 4;
-    matrix.m[0][1] = D_8009885C << 4;
-    matrix.m[1][1] = D_8009885D << 4;
-    matrix.m[2][1] = D_8009885E << 4;
-    matrix.m[0][2] = D_80098860 << 4;
-    matrix.m[1][2] = D_80098861 << 4;
-    matrix.m[2][2] = D_80098862 << 4;
+    matrix.m[0][0] = Light_bake_color1_r << 4;
+    matrix.m[1][0] = Light_bake_color1_g << 4;
+    matrix.m[2][0] = Light_bake_color1_b << 4;
+    matrix.m[0][1] = Light_bake_color2_r << 4;
+    matrix.m[1][1] = Light_bake_color2_g << 4;
+    matrix.m[2][1] = Light_bake_color2_b << 4;
+    matrix.m[0][2] = Light_bake_color3_r << 4;
+    matrix.m[1][2] = Light_bake_color3_g << 4;
+    matrix.m[2][2] = Light_bake_color3_b << 4;
     SetColorMatrix(&matrix);
     for (i = 0; ((Model_8003A538 *)0x8013A004)[i].model != 0; i++) {
         list = (u32 *)((((Model_8003A538 *)0x8013A004)[i].model & 0xFFFFFF) + 0x18);
@@ -315,27 +315,27 @@ void Light_bake_map(void) {
 void Light_bake_fixed_model(void) {
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_8003A744;
     typedef struct { u32 model; u32 pad; } Model_8003A744;
-    extern u16 D_80098870;
-    extern u16 D_80098872;
-    extern u16 D_80098874;
-    extern u16 D_80098878;
-    extern u16 D_8009887A;
-    extern u16 D_8009887C;
-    extern u16 D_80098880;
-    extern u16 D_80098882;
-    extern u16 D_80098884;
-    extern u8 D_80098858;
-    extern u8 D_80098859;
-    extern u8 D_8009885A;
-    extern u8 D_8009885C;
-    extern u8 D_8009885D;
-    extern u8 D_8009885E;
-    extern u8 D_80098860;
-    extern u8 D_80098861;
-    extern u8 D_80098862;
-    extern s32 D_80098900;
-    extern s32 D_80098904;
-    extern s32 D_80098908;
+    extern u16 Light_bake_dir1_x;
+    extern u16 Light_bake_dir1_y;
+    extern u16 Light_bake_dir1_z;
+    extern u16 Light_bake_dir2_x;
+    extern u16 Light_bake_dir2_y;
+    extern u16 Light_bake_dir2_z;
+    extern u16 Light_bake_dir3_x;
+    extern u16 Light_bake_dir3_y;
+    extern u16 Light_bake_dir3_z;
+    extern u8 Light_bake_color1_r;
+    extern u8 Light_bake_color1_g;
+    extern u8 Light_bake_color1_b;
+    extern u8 Light_bake_color2_r;
+    extern u8 Light_bake_color2_g;
+    extern u8 Light_bake_color2_b;
+    extern u8 Light_bake_color3_r;
+    extern u8 Light_bake_color3_g;
+    extern u8 Light_bake_color3_b;
+    extern s32 Light_back_color_r;
+    extern s32 Light_back_color_g;
+    extern s32 Light_back_color_b;
     void SetBackColor();
     void SetLightMatrix();
     void SetColorMatrix();
@@ -349,26 +349,26 @@ void Light_bake_fixed_model(void) {
     u32 j;
     u32 part;
 
-    SetBackColor(D_80098900, D_80098904, D_80098908);
-    matrix.m[0][0] = D_80098870;
-    matrix.m[0][1] = D_80098872;
-    matrix.m[0][2] = D_80098874;
-    matrix.m[1][0] = D_80098878;
-    matrix.m[1][1] = D_8009887A;
-    matrix.m[1][2] = D_8009887C;
-    matrix.m[2][0] = D_80098880;
-    matrix.m[2][1] = D_80098882;
-    matrix.m[2][2] = D_80098884;
+    SetBackColor(Light_back_color_r, Light_back_color_g, Light_back_color_b);
+    matrix.m[0][0] = Light_bake_dir1_x;
+    matrix.m[0][1] = Light_bake_dir1_y;
+    matrix.m[0][2] = Light_bake_dir1_z;
+    matrix.m[1][0] = Light_bake_dir2_x;
+    matrix.m[1][1] = Light_bake_dir2_y;
+    matrix.m[1][2] = Light_bake_dir2_z;
+    matrix.m[2][0] = Light_bake_dir3_x;
+    matrix.m[2][1] = Light_bake_dir3_y;
+    matrix.m[2][2] = Light_bake_dir3_z;
     SetLightMatrix(&matrix);
-    matrix.m[0][0] = D_80098858 << 4;
-    matrix.m[1][0] = D_80098859 << 4;
-    matrix.m[2][0] = D_8009885A << 4;
-    matrix.m[0][1] = D_8009885C << 4;
-    matrix.m[1][1] = D_8009885D << 4;
-    matrix.m[2][1] = D_8009885E << 4;
-    matrix.m[0][2] = D_80098860 << 4;
-    matrix.m[1][2] = D_80098861 << 4;
-    matrix.m[2][2] = D_80098862 << 4;
+    matrix.m[0][0] = Light_bake_color1_r << 4;
+    matrix.m[1][0] = Light_bake_color1_g << 4;
+    matrix.m[2][0] = Light_bake_color1_b << 4;
+    matrix.m[0][1] = Light_bake_color2_r << 4;
+    matrix.m[1][1] = Light_bake_color2_g << 4;
+    matrix.m[2][1] = Light_bake_color2_b << 4;
+    matrix.m[0][2] = Light_bake_color3_r << 4;
+    matrix.m[1][2] = Light_bake_color3_g << 4;
+    matrix.m[2][2] = Light_bake_color3_b << 4;
     SetColorMatrix(&matrix);
     part = 6;
     mask = 0xFFFFFF;

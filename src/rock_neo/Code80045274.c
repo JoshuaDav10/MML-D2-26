@@ -8,7 +8,7 @@
  * Row 0 starts mode 1 and row 1 starts mode 5. */
 void Effect85_init(EFFECT_WORK *effect) {
     typedef struct { s32 tpage; s32 color; u8 width, height, size, state; } Look_80045274;
-    extern Look_80045274 D_80097DF0[];
+    extern Look_80045274 Effect85_look_tbl[];
 
     s32 row;
     effect->flags |= 0x22;
@@ -17,14 +17,14 @@ void Effect85_init(EFFECT_WORK *effect) {
         row = effect->variant -= 0x10;
     } else {
         row = effect->variant;
-        effect->sprite_size = D_80097DF0[row].size;
+        effect->sprite_size = Effect85_look_tbl[row].size;
     }
-    effect->sprite_texture = D_80097DF0[row].tpage;
-    effect->sprite_color = D_80097DF0[row].color;
-    effect->sprite_u = D_80097DF0[row].width;
-    effect->sprite_v = D_80097DF0[row].height;
+    effect->sprite_texture = Effect85_look_tbl[row].tpage;
+    effect->sprite_color = Effect85_look_tbl[row].color;
+    effect->sprite_u = Effect85_look_tbl[row].width;
+    effect->sprite_v = Effect85_look_tbl[row].height;
     effect->step = 0;
-    effect->mode = D_80097DF0[row].state;
+    effect->mode = Effect85_look_tbl[row].state;
 }
 
 /* Mode 1 of effect kind 0x85: shows another texture cell, steps back along the velocity (only while the scale is

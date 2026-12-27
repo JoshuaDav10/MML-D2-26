@@ -28,9 +28,9 @@ void Weapon12_shield_init(WEAPON12_WORK *shot) {
     extern void Obj_model_set();
     extern void Weapon12_shield_hit_add();
     extern void Sound_call2();
-    extern u8 D_800B5708;
+    extern u8 Player_weapon12_special_level;
     extern u16 Player_heading;
-    extern Sv_800D8840 D_800B5578;
+    extern Sv_800D8840 Player_muzzle_pos;
     extern u8 Weapon12_shield_box[];
     extern s32 Weapon12_shield_scale_tbl[];
     Sv_800D8840 dir;
@@ -46,7 +46,7 @@ void Weapon12_shield_init(WEAPON12_WORK *shot) {
     shot->flags |= 6;
     shot->enable |= 0x20;
     Homing_slot_free(shot->homing_slot);
-    shot->special_level = D_800B5708;
+    shot->special_level = Player_weapon12_special_level;
     dir.vx = Camera_aim_pitch();
     matrix = &shot->draw_matrix[0];
     dir.vy = Player_heading & 0xFFF;
@@ -61,7 +61,7 @@ void Weapon12_shield_init(WEAPON12_WORK *shot) {
     shot->speed_x = (u32)(vec.vx * 5) >> 1;
     shot->speed_y = (u32)(vec.vy * 5) >> 1;
     shot->speed_z = (u32)(vec.vz * 5) >> 1;
-    muzzle = D_800B5578;
+    muzzle = Player_muzzle_pos;
     shot->x_fixed = (muzzle.vx << 16) + (shot->speed_x << 10);
     shot->y_fixed = (muzzle.vy << 16) + (shot->speed_y << 10);
     shot->z_fixed = (muzzle.vz << 16) + (shot->speed_z << 10);
@@ -98,10 +98,10 @@ void Weapon12_shield_step(WEAPON12_WORK *shot) {
     void ScaleMatrix();
     void ApplyMatrix();
     void Weapon12_shield_hit_add();
-    extern u8 D_800B55FC[];
-    extern s16 D_800B570A[];
+    extern u8 Player_shield_request[];
+    extern s16 Player_weapon12_ammo[];
     extern u16 Player_heading;
-    extern Short4_800D8A88 D_800B5578;
+    extern Short4_800D8A88 Player_muzzle_pos;
     extern s32 Weapon12_shield_scale_tbl[];
     Short4_800D8A88 angle;
     Short4_800D8A88 muzzle;
@@ -115,11 +115,11 @@ void Weapon12_shield_step(WEAPON12_WORK *shot) {
         shot->draw_color = 0x2808080;
         if ((u32)shot->hit_word & 0x0C000000) {
             shot->draw_color = 0x2E0E0E0;
-            D_800B55FC[0] |= 3;
+            Player_shield_request[0] |= 3;
         } else if (Weapon12_shot_near_check(shot) != 0) {
-            D_800B55FC[0] |= 1;
+            Player_shield_request[0] |= 1;
         }
-        ammo = D_800B570A[0];
+        ammo = Player_weapon12_ammo[0];
         if (ammo != 0) {
             goto running;
         }
@@ -129,7 +129,7 @@ void Weapon12_shield_step(WEAPON12_WORK *shot) {
     return;
 running:
     if (ammo != 0x7FFF) {
-        D_800B570A[0] = ammo - 1;
+        Player_weapon12_ammo[0] = ammo - 1;
     }
     matrix = &shot->draw_matrix[0];
     angle.x = Camera_aim_pitch();
@@ -145,7 +145,7 @@ running:
     shot->speed_x = (u32)(vec.x * 5) >> 1;
     shot->speed_y = (u32)(vec.y * 5) >> 1;
     shot->speed_z = (u32)(vec.z * 5) >> 1;
-    muzzle = D_800B5578;
+    muzzle = Player_muzzle_pos;
     shot->x_fixed = (muzzle.x << 16) + (shot->speed_x << 10);
     shot->y_fixed = (muzzle.y << 16) + (shot->speed_y << 10);
     shot->z_fixed = (muzzle.z << 16) + (shot->speed_z << 10);
@@ -164,10 +164,10 @@ running:
 s32 Weapon_fire_stop_check(void) {
     s32 Pl_arm_busy_check();
     extern u8 Player_work[];
-    extern u16 D_800B52CC;
-    extern u16 D_800B52EC;
+    extern u16 Player_keys_held;
+    extern u16 Player_key_weapon_right;
 
-    if ((D_800B52CC & D_800B52EC) && Pl_arm_busy_check(Player_work) != 0) {
+    if ((Player_keys_held & Player_key_weapon_right) && Pl_arm_busy_check(Player_work) != 0) {
         return 0;
     }
     return 1;
@@ -202,7 +202,7 @@ typedef struct { s8 active; u8 pad1[0x13]; Sv_800D8E8C pos; u8 pad1C[0xF0]; } Ob
 s32 Weapon12_shot_near_check(WEAPON12_WORK *shot) {
     extern Object_800D8E8C Shot_pool[];
     extern Sv_800D8E8C Player_pos;
-    extern Sv_800D8E8C D_800B5204;
+    extern Sv_800D8E8C Player_pitch;
     extern s32 Weapon12_shield_arc_tbl[];
     extern s32 ratan2();
     Sv_800D8E8C player_pos;
@@ -217,7 +217,7 @@ s32 Weapon12_shot_near_check(WEAPON12_WORK *shot) {
     u32 low;
 
     player_pos = Player_pos;
-    player_rot = D_800B5204;
+    player_rot = Player_pitch;
     half_arc = Weapon12_shield_arc_tbl[shot->special_level];
     for (i = 0; i < 0x20; i++) {
         object = &Shot_pool[i];

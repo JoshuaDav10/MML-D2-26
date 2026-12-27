@@ -7,9 +7,9 @@
 s32 Card_menu_port_pick(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066764;
-    extern s32 D_8008CAEC[], D_8008CAF0[], D_8008CAF4[], D_8008CB40[], D_8008CB44[], D_8008CB48[];
+    extern s32 Card_msg_save_head[], Card_msg_save_port_ask[], Card_msg_save_port_choice[], Card_msg_load_head[], Card_msg_load_port_ask[], Card_msg_load_port_choice[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A48;
+    extern u8 Card_port_pick;
     void MojiTaskKill();
     void MojiTaskExec();
     Menu_80066764 *menu = arg;
@@ -19,13 +19,13 @@ s32 Card_menu_port_pick(void *arg)
     case 0:
         MojiTaskKill();
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
-            MojiTaskExec(1, D_8008CAF0[0], -1);
-            MojiTaskExec(2, D_8008CAF4[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
+            MojiTaskExec(1, Card_msg_save_port_ask[0], -1);
+            MojiTaskExec(2, Card_msg_save_port_choice[0], -1);
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
-            MojiTaskExec(1, D_8008CB44[0], -1);
-            MojiTaskExec(2, D_8008CB48[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
+            MojiTaskExec(1, Card_msg_load_port_ask[0], -1);
+            MojiTaskExec(2, Card_msg_load_port_choice[0], -1);
         }
         menu->state.b++;
     case 1:
@@ -36,7 +36,7 @@ s32 Card_menu_port_pick(void *arg)
             case 1:
                 menu->step = 1;
                 menu->state.h = 0;
-                D_80098A48 = answer;
+                Card_port_pick = answer;
                 break;
             case 2:
                 menu->mode = 3;
@@ -63,17 +63,17 @@ s32 Card_menu_scan(void *arg)
         s32 delay;
     } Menu_8006689C;
     typedef struct { u8 pad0[0x100]; u8 place; u8 time[8]; u8 status; u8 pad10A[0x76]; } Slot_8006689C;
-    extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CB00[], D_8008CB38[];
+    extern s32 Card_msg_save_head[], Card_msg_load_head[], Card_msg_port_tbl[], Card_msg_checking[], Card_msg_damaged_file[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A48;
-    extern u8 D_8008CE94[][13];
-    extern u8 *D_8008D168[];
-    extern u8 *D_8008D184[];
-    extern u8 D_80097FAC[];
-    extern u8 D_80097FC0[];
-    extern u8 D_80097FFC[];
-    extern char *D_800980AC[];
-    extern Slot_8006689C D_800BAF38[];
+    extern u8 Card_port_pick;
+    extern u8 Card_place_name_tbl[][13];
+    extern u8 *Card_row_place_text_tbl[];
+    extern u8 *Card_row_time_text_tbl[];
+    extern u8 Card_no_room_name_text[];
+    extern u8 Card_damaged_name_text[];
+    extern u8 Card_default_time_text[];
+    extern char *Card_file_name_tbl[];
+    extern Slot_8006689C Card_file_head_tbl[];
     void MojiTaskKill();
     void MojiTaskExec();
     s32 Card_file_read();
@@ -90,12 +90,12 @@ s32 Card_menu_scan(void *arg)
     case 0:
         MojiTaskKill();
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
         }
-        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
-        MojiTaskExec(2, D_8008CB00[0], -1);
+        MojiTaskExec(1, Card_msg_port_tbl[Card_port_pick], -1);
+        MojiTaskExec(2, Card_msg_checking[0], -1);
         menu->delay = 0xF;
         menu->state.s.b++;
         Card_menu_rows_init();
@@ -105,8 +105,8 @@ s32 Card_menu_scan(void *arg)
             noRoom = 0;
             empty = 0;
             for (i = 0; i < 5; i++) {
-                slot = &D_800BAF38[i];
-                result = Card_file_read(D_80098A48, D_800980AC[i], slot, 0x180);
+                slot = &Card_file_head_tbl[i];
+                result = Card_file_read(Card_port_pick, Card_file_name_tbl[i], slot, 0x180);
                 switch (result) {
                 case -1:
                     slot->status = 1;
@@ -114,10 +114,10 @@ s32 Card_menu_scan(void *arg)
                     break;
                 case 0:
                     for (j = 0; j < 13; j++) {
-                        D_8008D168[i][j] = D_8008CE94[slot->place][j];
+                        Card_row_place_text_tbl[i][j] = Card_place_name_tbl[slot->place][j];
                     }
                     for (j = 0; j < 8; j++) {
-                        D_8008D184[i][j] = slot->time[j];
+                        Card_row_time_text_tbl[i][j] = slot->time[j];
                     }
                     slot->status = 0;
                     break;
@@ -133,10 +133,10 @@ s32 Card_menu_scan(void *arg)
                         return 0;
                     }
                     for (j = 0; j < 13; j++) {
-                        D_8008D168[i][j] = D_80097FAC[j];
+                        Card_row_place_text_tbl[i][j] = Card_no_room_name_text[j];
                     }
                     for (j = 0; j < 8; j++) {
-                        D_8008D184[i][j] = slot->time[j] = D_80097FFC[j];
+                        Card_row_time_text_tbl[i][j] = slot->time[j] = Card_default_time_text[j];
                     }
                     slot->status = 2;
                     slot->place = 0;
@@ -144,10 +144,10 @@ s32 Card_menu_scan(void *arg)
                 case 3:
                 default:
                     for (j = 0; j < 13; j++) {
-                        D_8008D168[i][j] = D_80097FC0[j];
+                        Card_row_place_text_tbl[i][j] = Card_damaged_name_text[j];
                     }
                     for (j = 0; j < 8; j++) {
-                        D_8008D184[i][j] = slot->time[j] = D_80097FFC[j];
+                        Card_row_time_text_tbl[i][j] = slot->time[j] = Card_default_time_text[j];
                     }
                     menu->state.s.damaged = 1;
                     slot->status = 3;
@@ -168,7 +168,7 @@ s32 Card_menu_scan(void *arg)
         break;
     case 2:
         if (menu->state.s.damaged != 0) {
-            MojiTaskExec(2, D_8008CB38[0], -1);
+            MojiTaskExec(2, Card_msg_damaged_file[0], -1);
             menu->state.s.b++;
         } else {
             menu->step = 5;
@@ -190,9 +190,9 @@ s32 Card_menu_scan(void *arg)
 s32 Card_menu_no_card(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066D60;
-    extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CB04[];
+    extern s32 Card_msg_save_head[], Card_msg_load_head[], Card_msg_port_tbl[], Card_msg_no_card[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A48;
+    extern u8 Card_port_pick;
     void MojiTaskKill();
     void MojiTaskExec();
     Menu_80066D60 *menu = arg;
@@ -201,12 +201,12 @@ s32 Card_menu_no_card(void *arg)
     case 0:
         MojiTaskKill();
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
         }
-        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
-        MojiTaskExec(2, D_8008CB04[0], -1);
+        MojiTaskExec(1, Card_msg_port_tbl[Card_port_pick], -1);
+        MojiTaskExec(2, Card_msg_no_card[0], -1);
         menu->state.b++;
         break;
     case 1:
@@ -224,9 +224,9 @@ s32 Card_menu_no_card(void *arg)
 s32 Card_menu_no_room(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066E48;
-    extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CB08[], D_8008CADC[];
+    extern s32 Card_msg_save_head[], Card_msg_load_head[], Card_msg_port_tbl[], Card_msg_no_room_save[], Card_msg_no_room_load[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A48;
+    extern u8 Card_port_pick;
     void MojiTaskKill();
     void MojiTaskExec();
     Menu_80066E48 *menu = arg;
@@ -235,13 +235,13 @@ s32 Card_menu_no_room(void *arg)
     case 0:
         MojiTaskKill();
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
-            MojiTaskExec(2, D_8008CB08[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
+            MojiTaskExec(2, Card_msg_no_room_save[0], -1);
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
-            MojiTaskExec(2, D_8008CADC[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
+            MojiTaskExec(2, Card_msg_no_room_load[0], -1);
         }
-        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
+        MojiTaskExec(1, Card_msg_port_tbl[Card_port_pick], -1);
         menu->state.b++;
         break;
     case 1:
@@ -268,11 +268,11 @@ s32 Card_menu_unformatted(void *arg)
         s32 delay;
         s32 poll;
     } Menu_80066F40;
-    extern s32 D_8008CAEC[], D_8008CAF8[], D_8008CB10[], D_8008CB14[], D_8008CB18[], D_8008CB1C[];
-    extern s32 D_8008CB40[], D_8008CB5C[];
+    extern s32 Card_msg_save_head[], Card_msg_port_tbl[], Card_msg_format_ask[], Card_msg_formatting[], Card_msg_format_done[], Card_msg_format_failed[];
+    extern s32 Card_msg_load_head[], Card_msg_unformatted[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A48;
-    extern s16 D_80098728;
+    extern u8 Card_port_pick;
+    extern s16 Card_format_answer;
     void MojiTaskKill();
     void MojiTaskExec();
     s32 Card_present_check();
@@ -282,23 +282,23 @@ s32 Card_menu_unformatted(void *arg)
     switch (menu->state.b) {
     case 0:
         MojiTaskKill();
-        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
+        MojiTaskExec(1, Card_msg_port_tbl[Card_port_pick], -1);
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
-            MojiTaskExec(2, D_8008CB10[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
+            MojiTaskExec(2, Card_msg_format_ask[0], -1);
             menu->state.b++;
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
-            MojiTaskExec(2, D_8008CB5C[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
+            MojiTaskExec(2, Card_msg_unformatted[0], -1);
             menu->state.b = 5;
         }
         menu->poll = 0x1E;
         break;
     case 1:
         if (Moji_flag[0] & 0x40000000) {
-            D_80098728 = Moji_flag[0] & 0xFF;
-            if (D_80098728 == 0) {
-                MojiTaskExec(2, D_8008CB14[0], -1);
+            Card_format_answer = Moji_flag[0] & 0xFF;
+            if (Card_format_answer == 0) {
+                MojiTaskExec(2, Card_msg_formatting[0], -1);
                 menu->delay = 0xF;
                 menu->state.b++;
             } else {
@@ -309,7 +309,7 @@ s32 Card_menu_unformatted(void *arg)
             menu->poll--;
         } else {
             menu->poll = 0x1E;
-            if (Card_present_check(D_80098A48) == 0) {
+            if (Card_present_check(Card_port_pick) == 0) {
                 menu->step = 2;
                 menu->state.h = 0;
             }
@@ -317,15 +317,15 @@ s32 Card_menu_unformatted(void *arg)
         break;
     case 2:
         if (--menu->delay == 0) {
-            menu->state.b += Card_format(D_80098A48) + 2;
+            menu->state.b += Card_format(Card_port_pick) + 2;
         }
         break;
     case 3:
-        MojiTaskExec(2, D_8008CB1C[0], -1);
+        MojiTaskExec(2, Card_msg_format_failed[0], -1);
         menu->state.b += 2;
         break;
     case 4:
-        MojiTaskExec(2, D_8008CB18[0], -1);
+        MojiTaskExec(2, Card_msg_format_done[0], -1);
         menu->state.b++;
         break;
     case 5:
@@ -365,19 +365,19 @@ s32 Card_menu_file(void *arg)
         u8 status;
         u8 pad10A[0x76];
     } Slot_80067174;
-    extern s32 D_8008CAEC[], D_8008CAF8[], D_8008CB20[], D_8008CB24[], D_8008CB28[], D_8008CB2C[];
-    extern s32 D_8008CB30[], D_8008CB34[], D_8008CB40[], D_8008CB4C[], D_8008CB50[], D_8008CB54[], D_8008CB58[];
-    extern u8 D_8008CE94[][13];
-    extern u8 D_8008D029[];
-    extern u8 *D_8008D17C[];
-    extern u8 *D_8008D198[];
-    extern char *D_800980AC[];
+    extern s32 Card_msg_save_head[], Card_msg_port_tbl[], Card_msg_file_pick[], Card_msg_file_picked[], Card_msg_save_ask[], Card_msg_saving[];
+    extern s32 Card_msg_save_done[], Card_msg_save_failed[], Card_msg_load_head[], Card_msg_load_ask[], Card_msg_loading[], Card_msg_load_done[], Card_msg_load_failed[];
+    extern u8 Card_place_name_tbl[][13];
+    extern u8 Moji_count_glyph_tbl[];
+    extern u8 *Card_picked_place_text_tbl[];
+    extern u8 *Card_picked_time_text_tbl[];
+    extern char *Card_file_name_tbl[];
     extern u8 Io_buf[];
-    extern Slot_80067174 D_800BAF38[];
+    extern Slot_80067174 Card_file_head_tbl[];
     extern u8 Game_work[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A04;
-    extern u8 D_80098A48;
+    extern u8 Card_file_pick;
+    extern u8 Card_port_pick;
     void MojiTaskKill();
     void MojiTaskExec();
     void Sound_call();
@@ -396,37 +396,37 @@ s32 Card_menu_file(void *arg)
     case 0:
         MojiTaskKill();
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
         }
-        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
-        MojiTaskExec(2, D_8008CB20[0], -1);
+        MojiTaskExec(1, Card_msg_port_tbl[Card_port_pick], -1);
+        MojiTaskExec(2, Card_msg_file_pick[0], -1);
         menu->poll = 0x1E;
         menu->state.b++;
         break;
     case 1:
         if (Moji_flag[0] & 0x60000000) {
-            D_80098A04 = Moji_flag[0];
-            if (D_80098A04 == 5) {
+            Card_file_pick = Moji_flag[0];
+            if (Card_file_pick == 5) {
                 menu->step = 0;
                 menu->state.h = 0;
                 Sound_call(0x83, 1, 0);
             } else {
-                slot = &D_800BAF38[D_80098A04];
+                slot = &Card_file_head_tbl[Card_file_pick];
                 if ((menu->mode == 2 && slot->status == 0) || (menu->mode == 1 && slot->status < 3)) {
                     for (i = 0; i < 13; i++) {
-                        D_8008D17C[0][i] = D_8008CE94[slot->place][i];
+                        Card_picked_place_text_tbl[0][i] = Card_place_name_tbl[slot->place][i];
                     }
                     for (i = 0; i < 8; i++) {
-                        D_8008D198[0][i] = slot->time[i];
+                        Card_picked_time_text_tbl[0][i] = slot->time[i];
                     }
-                    D_8008D17C[0][-2] = D_8008D029[D_80098A04];
-                    MojiTaskExec(2, D_8008CB24[0], -1);
+                    Card_picked_place_text_tbl[0][-2] = Moji_count_glyph_tbl[Card_file_pick];
+                    MojiTaskExec(2, Card_msg_file_picked[0], -1);
                     if (menu->mode == 1) {
-                        MojiTaskExec(3, D_8008CB28[0], -1);
+                        MojiTaskExec(3, Card_msg_save_ask[0], -1);
                     } else {
-                        MojiTaskExec(3, D_8008CB4C[0], -1);
+                        MojiTaskExec(3, Card_msg_load_ask[0], -1);
                     }
                     menu->state.b++;
                     Sound_call(0x82, 1, 0);
@@ -438,7 +438,7 @@ s32 Card_menu_file(void *arg)
             menu->poll--;
         } else {
             menu->poll = 0x1E;
-            if (Card_present_check(D_80098A48) == 0) {
+            if (Card_present_check(Card_port_pick) == 0) {
                 menu->step = 2;
                 menu->state.h = 0;
             }
@@ -448,10 +448,10 @@ s32 Card_menu_file(void *arg)
         if (Moji_flag[0] & 0x40000000) {
             if ((Moji_flag[0] & 0xFF) == 0) {
                 if (menu->mode == 1) {
-                    MojiTaskExec(3, D_8008CB2C[0], -1);
+                    MojiTaskExec(3, Card_msg_saving[0], -1);
                     menu->state.b++;
                 } else {
-                    MojiTaskExec(3, D_8008CB50[0], -1);
+                    MojiTaskExec(3, Card_msg_loading[0], -1);
                     menu->state.b = 10;
                 }
                 menu->delay = 0xF;
@@ -463,7 +463,7 @@ s32 Card_menu_file(void *arg)
             menu->poll--;
         } else {
             menu->poll = 0x1E;
-            if (Card_present_check(D_80098A48) == 0) {
+            if (Card_present_check(Card_port_pick) == 0) {
                 menu->step = 2;
                 menu->state.h = 0;
             }
@@ -474,17 +474,17 @@ s32 Card_menu_file(void *arg)
             Save_data_pack();
             Save_data_sign();
             slot = (Slot_80067174 *)Io_buf;
-            result = Card_file_write(D_80098A48, D_800980AC[D_80098A04], slot, 0x1F00);
+            result = Card_file_write(Card_port_pick, Card_file_name_tbl[Card_file_pick], slot, 0x1F00);
             switch (result) {
             case 0:
                 for (i = 0; i < 13; i++) {
-                    D_8008D17C[0][i] = D_8008CE94[slot->place][i];
+                    Card_picked_place_text_tbl[0][i] = Card_place_name_tbl[slot->place][i];
                 }
                 for (i = 0; i < 8; i++) {
-                    D_8008D198[0][i] = slot->time[i];
+                    Card_picked_time_text_tbl[0][i] = slot->time[i];
                 }
                 menu->state.b++;
-                MojiTaskExec(3, D_8008CB30[0], -1);
+                MojiTaskExec(3, Card_msg_save_done[0], -1);
                 break;
             case 1:
                 menu->step = 2;
@@ -497,7 +497,7 @@ s32 Card_menu_file(void *arg)
             default:
             case -1:
             case 3:
-                MojiTaskExec(3, D_8008CB34[0], -1);
+                MojiTaskExec(3, Card_msg_save_failed[0], -1);
                 menu->state.b++;
                 break;
             case 4:
@@ -515,14 +515,14 @@ s32 Card_menu_file(void *arg)
         break;
     case 10:
         if (--menu->delay == 0) {
-            result = Card_file_read(D_80098A48, D_800980AC[D_80098A04], Io_buf, 0x1F00);
+            result = Card_file_read(Card_port_pick, Card_file_name_tbl[Card_file_pick], Io_buf, 0x1F00);
             if (result == 0) {
                 result = Save_data_check();
             }
             switch (result) {
             case 0:
                 menu->state.b++;
-                MojiTaskExec(3, D_8008CB54[0], -1);
+                MojiTaskExec(3, Card_msg_load_done[0], -1);
                 break;
             case 1:
                 menu->step = 2;
@@ -532,7 +532,7 @@ s32 Card_menu_file(void *arg)
             case -1:
             case 2:
             case 3:
-                MojiTaskExec(3, D_8008CB58[0], -1);
+                MojiTaskExec(3, Card_msg_load_failed[0], -1);
                 menu->state.b = 4;
                 break;
             case 4:
@@ -557,9 +557,9 @@ s32 Card_menu_file(void *arg)
 s32 Card_menu_no_data(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066D60;
-    extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CAD8[];
+    extern s32 Card_msg_save_head[], Card_msg_load_head[], Card_msg_port_tbl[], Card_msg_no_data[];
     extern s32 Moji_flag[];
-    extern u8 D_80098A48;
+    extern u8 Card_port_pick;
     void MojiTaskKill();
     void MojiTaskExec();
     Menu_80066D60 *menu = arg;
@@ -568,12 +568,12 @@ s32 Card_menu_no_data(void *arg)
     case 0:
         MojiTaskKill();
         if (menu->mode == 1) {
-            MojiTaskExec(0, D_8008CAEC[0], -1);
+            MojiTaskExec(0, Card_msg_save_head[0], -1);
         } else {
-            MojiTaskExec(0, D_8008CB40[0], -1);
+            MojiTaskExec(0, Card_msg_load_head[0], -1);
         }
-        MojiTaskExec(1, D_8008CAF8[D_80098A48], -1);
-        MojiTaskExec(2, D_8008CAD8[0], -1);
+        MojiTaskExec(1, Card_msg_port_tbl[Card_port_pick], -1);
+        MojiTaskExec(2, Card_msg_no_data[0], -1);
         menu->state.b++;
         break;
     case 1:
@@ -591,77 +591,77 @@ s32 Card_menu_no_data(void *arg)
    a default time. */
 void Card_menu_rows_init(void)
 {
-    extern u8 D_8008CE94[][13];
-    extern u8 D_8008D029[];
-    extern u8 *D_8008D168[];
-    extern u8 *D_8008D184[];
+    extern u8 Card_place_name_tbl[][13];
+    extern u8 Moji_count_glyph_tbl[];
+    extern u8 *Card_row_place_text_tbl[];
+    extern u8 *Card_row_time_text_tbl[];
     extern u8 Card_save_title[];
-    extern u8 D_80097FFC[];
-    extern u8 D_800BAF38[][0x180];
+    extern u8 Card_default_time_text[];
+    extern u8 Card_file_head_tbl[][0x180];
     void Card_header_set();
     s32 i;
     s32 j;
 
     for (i = 0; i < 5; i++) {
-        u8 *slot = D_800BAF38[i];
+        u8 *slot = Card_file_head_tbl[i];
 
         Card_header_set(slot, Card_save_title);
         slot[0x109] = 0;
         slot[0x100] = 0;
         for (j = 0; j < 13; j++) {
-            D_8008D168[i][j] = D_8008CE94[slot[0x100]][j];
+            Card_row_place_text_tbl[i][j] = Card_place_name_tbl[slot[0x100]][j];
         }
         for (j = 0; j < 8; j++) {
-            D_8008D184[i][j] = (slot + j)[0x101] = D_80097FFC[j];
+            Card_row_time_text_tbl[i][j] = (slot + j)[0x101] = Card_default_time_text[j];
         }
-        D_8008D168[i][-2] = D_8008D029[i];
+        Card_row_place_text_tbl[i][-2] = Moji_count_glyph_tbl[i];
     }
 }
 
 /* Writes the play time (Game_work+0xC, frames at 30 a second) as hours, minutes and seconds:
-   glyph codes into one text and the six digit values into D_80098800 and on. Only the last two
+   glyph codes into one text and the six digit values into Game_time_hour_tens and on. Only the last two
    digits of the hours are kept. */
 void Game_time_text_set(void)
 {
     extern struct { u8 pad0[0xC]; u32 time; } Game_work;
-    extern u8 D_8008D028[];
-    extern u8 D_80097FDB[];
-    extern u8 D_80097FDA[];
-    extern u8 D_80097FD8[];
-    extern u8 D_80097FD7[];
-    extern u8 D_80097FD5[];
-    extern u8 D_80097FD4[];
-    extern u8 D_80098800[];
-    extern u8 D_80098801[];
-    extern u8 D_80098802[];
-    extern u8 D_80098803[];
-    extern u8 D_80098804[];
-    extern u8 D_80098805[];
+    extern u8 Moji_digit_glyph_tbl[];
+    extern u8 Game_time_text_second_ones[];
+    extern u8 Game_time_text_second_tens[];
+    extern u8 Game_time_text_minute_ones[];
+    extern u8 Game_time_text_minute_tens[];
+    extern u8 Game_time_text_hour_ones[];
+    extern u8 Game_time_text[];
+    extern u8 Game_time_hour_tens[];
+    extern u8 Game_time_hour_ones[];
+    extern u8 Game_time_minute_tens[];
+    extern u8 Game_time_minute_ones[];
+    extern u8 Game_time_second_tens[];
+    extern u8 Game_time_second_ones[];
     u32 total = Game_work.time / 30;
     u32 minutes;
     u32 hours;
     u32 digit;
 
     digit = total % 10;
-    D_80097FDB[0] = D_8008D028[digit];
-    D_80098805[0] = digit;
+    Game_time_text_second_ones[0] = Moji_digit_glyph_tbl[digit];
+    Game_time_second_ones[0] = digit;
     digit = total % 60 / 10;
-    D_80097FDA[0] = D_8008D028[digit];
-    D_80098804[0] = digit;
+    Game_time_text_second_tens[0] = Moji_digit_glyph_tbl[digit];
+    Game_time_second_tens[0] = digit;
     minutes = total / 60;
     digit = minutes % 10;
-    D_80097FD8[0] = D_8008D028[digit];
-    D_80098803[0] = digit;
+    Game_time_text_minute_ones[0] = Moji_digit_glyph_tbl[digit];
+    Game_time_minute_ones[0] = digit;
     digit = minutes % 60 / 10;
-    D_80097FD7[0] = D_8008D028[digit];
-    D_80098802[0] = digit;
+    Game_time_text_minute_tens[0] = Moji_digit_glyph_tbl[digit];
+    Game_time_minute_tens[0] = digit;
     hours = minutes / 60;
     digit = hours % 10;
-    D_80097FD5[0] = D_8008D028[digit];
-    D_80098801[0] = digit;
+    Game_time_text_hour_ones[0] = Moji_digit_glyph_tbl[digit];
+    Game_time_hour_ones[0] = digit;
     digit = hours % 100 / 10;
-    D_80097FD4[0] = D_8008D028[digit];
-    D_80098800[0] = digit;
+    Game_time_text[0] = Moji_digit_glyph_tbl[digit];
+    Game_time_hour_tens[0] = digit;
 }
 
 /* The same split as Game_time_text_set for the counter at Game_work+0x14, into another text; no
@@ -670,51 +670,51 @@ void Game_time_text_set(void)
 void Game_clear_time_text_set(void)
 {
     extern struct { u8 pad0[0x14]; u32 time; } Game_work;
-    extern u8 D_8008D028[];
-    extern u8 D_80097FFB[];
-    extern u8 D_80097FFA[];
-    extern u8 D_80097FF8[];
-    extern u8 D_80097FF7[];
-    extern u8 D_80097FF5[];
-    extern u8 D_80097FF4[];
+    extern u8 Moji_digit_glyph_tbl[];
+    extern u8 Game_clear_time_second_ones[];
+    extern u8 Game_clear_time_second_tens[];
+    extern u8 Game_clear_time_minute_ones[];
+    extern u8 Game_clear_time_minute_tens[];
+    extern u8 Game_clear_time_hour_ones[];
+    extern u8 Game_clear_time_text[];
     u32 total = Game_work.time / 30;
     u32 minutes;
     u32 hours;
     u32 digit;
 
     digit = total % 10;
-    D_80097FFB[0] = D_8008D028[digit];
+    Game_clear_time_second_ones[0] = Moji_digit_glyph_tbl[digit];
     digit = total % 60 / 10;
-    D_80097FFA[0] = D_8008D028[digit];
+    Game_clear_time_second_tens[0] = Moji_digit_glyph_tbl[digit];
     minutes = total / 60;
     digit = minutes % 10;
-    D_80097FF8[0] = D_8008D028[digit];
+    Game_clear_time_minute_ones[0] = Moji_digit_glyph_tbl[digit];
     digit = minutes % 60 / 10;
-    D_80097FF7[0] = D_8008D028[digit];
+    Game_clear_time_minute_tens[0] = Moji_digit_glyph_tbl[digit];
     hours = minutes / 60;
     digit = hours % 10;
-    D_80097FF5[0] = D_8008D028[digit];
+    Game_clear_time_hour_ones[0] = Moji_digit_glyph_tbl[digit];
     digit = hours % 100 / 10;
-    D_80097FF4[0] = D_8008D028[digit];
+    Game_clear_time_text[0] = Moji_digit_glyph_tbl[digit];
 }
 
 /* Puts the number of the chosen file and the play time digits, as full width characters, into
    the title of the save file (Card_save_title). unused is there for the match. */
 void Card_title_set(void)
 {
-    extern u8 D_80098A04;
-    extern u16 D_80098124[];
-    extern u16 D_80098126[];
-    extern u16 D_8008FA84[], D_8008FA88[], D_8008FA8A[], D_8008FA8E[], D_8008FA90[], D_8008FA94[], D_8008FA96[];
-    extern u8 D_80098800[], D_80098801[], D_80098802[], D_80098803[], D_80098804[], D_80098805[];
+    extern u8 Card_file_pick;
+    extern u16 Card_title_digit_tbl[];
+    extern u16 Card_title_file_number_tbl[];
+    extern u16 Card_title_file_no[], Card_title_hour_tens[], Card_title_hour_ones[], Card_title_minute_tens[], Card_title_minute_ones[], Card_title_second_tens[], Card_title_second_ones[];
+    extern u8 Game_time_hour_tens[], Game_time_hour_ones[], Game_time_minute_tens[], Game_time_minute_ones[], Game_time_second_tens[], Game_time_second_ones[];
     s32 unused[2];
 
-    D_8008FA84[0] = D_80098126[D_80098A04];
-    D_8008FA96[0] = D_80098124[D_80098805[0]];
-    D_8008FA94[0] = D_80098124[D_80098804[0]];
-    D_8008FA90[0] = D_80098124[D_80098803[0]];
-    D_8008FA8E[0] = D_80098124[D_80098802[0]];
-    D_8008FA8A[0] = D_80098124[D_80098801[0]];
-    D_8008FA88[0] = D_80098124[D_80098800[0]];
+    Card_title_file_no[0] = Card_title_file_number_tbl[Card_file_pick];
+    Card_title_second_ones[0] = Card_title_digit_tbl[Game_time_second_ones[0]];
+    Card_title_second_tens[0] = Card_title_digit_tbl[Game_time_second_tens[0]];
+    Card_title_minute_ones[0] = Card_title_digit_tbl[Game_time_minute_ones[0]];
+    Card_title_minute_tens[0] = Card_title_digit_tbl[Game_time_minute_tens[0]];
+    Card_title_hour_ones[0] = Card_title_digit_tbl[Game_time_hour_ones[0]];
+    Card_title_hour_tens[0] = Card_title_digit_tbl[Game_time_hour_tens[0]];
 }
 

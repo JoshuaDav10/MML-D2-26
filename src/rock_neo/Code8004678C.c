@@ -144,8 +144,8 @@ void Pickup_spawn(void *where, u32 drops) {
     extern u16 Pickup_angle_step_tbl[];
     extern s16 Pickup_speed_tbl[];
     extern u16 Pickup_rise_speed_tbl[];
-    extern u32 D_8009A6C0[][5];
-    extern u32 D_8009A710[][4];
+    extern u32 Pickup_money_colors[][5];
+    extern u32 Pickup_life_colors[][4];
     void *Effect_alloc();
     extern int rand();
     extern int rcos();
@@ -186,7 +186,7 @@ void Pickup_spawn(void *where, u32 drops) {
                 continue;
             }
             piece->size = size;
-            piece->colors = D_8009A6C0[size];
+            piece->colors = Pickup_money_colors[size];
             piece->pos.w = Pickup_size_tbl[size];
             piece->spinX = roll & 0xFFF;
             piece->spinY = roll >> 4;
@@ -215,7 +215,7 @@ void Pickup_spawn(void *where, u32 drops) {
             piece->group = 1;
             piece->flags = 0x87;
             rand();
-            piece->colors = (u32 *)D_8009A710;
+            piece->colors = (u32 *)Pickup_life_colors;
             piece->step = 0;
             piece->pos = *(Pos_80046B34 *)where;
             roll = rand();
@@ -242,17 +242,17 @@ void Pickup_spawn(void *where, u32 drops) {
 /* Refreshes the pickups' colours for this frame: money pickups step through four
    32-colour cycles at five offsets; life pickups take six fixed colours. */
 void Pickup_colors_set(void) {
-    extern u32 D_8008A378[][32];
-    extern u32 D_8008A578[];
-    extern u32 D_8009A6C0[][5];
-    extern u32 D_8009A710[][4];
+    extern u32 Pickup_money_color_tbl[][32];
+    extern u32 Pickup_life_color_tbl[];
+    extern u32 Pickup_money_colors[][5];
+    extern u32 Pickup_life_colors[][4];
     extern s32 Pickup_colors_frame;
     s32 frame;
     u32 i;
     s32 a, b, c, d, e;
     u32 (*out)[5];
 
-    out = D_8009A6C0;
+    out = Pickup_money_colors;
     frame = *(u16 *)0x1F800002;
     a = frame & 0x1F;
     b = (frame + 10) & 0x1F;
@@ -260,35 +260,35 @@ void Pickup_colors_set(void) {
     d = (frame + 30) & 0x1F;
     Pickup_colors_frame = frame;
     e = (frame + 40) & 0x1F;
-    (*out)[0] = D_8008A378[0][a];
-    (*out)[1] = D_8008A378[0][b];
-    (*out)[2] = D_8008A378[0][c];
-    (*out)[3] = D_8008A378[0][d];
-    (*out)[4] = D_8008A378[0][e];
+    (*out)[0] = Pickup_money_color_tbl[0][a];
+    (*out)[1] = Pickup_money_color_tbl[0][b];
+    (*out)[2] = Pickup_money_color_tbl[0][c];
+    (*out)[3] = Pickup_money_color_tbl[0][d];
+    (*out)[4] = Pickup_money_color_tbl[0][e];
     out++;
-    (*out)[0] = D_8008A378[1][a];
-    (*out)[1] = D_8008A378[1][b];
-    (*out)[2] = D_8008A378[1][c];
-    (*out)[3] = D_8008A378[1][d];
-    (*out)[4] = D_8008A378[1][e];
+    (*out)[0] = Pickup_money_color_tbl[1][a];
+    (*out)[1] = Pickup_money_color_tbl[1][b];
+    (*out)[2] = Pickup_money_color_tbl[1][c];
+    (*out)[3] = Pickup_money_color_tbl[1][d];
+    (*out)[4] = Pickup_money_color_tbl[1][e];
     out++;
-    (*out)[0] = D_8008A378[2][a];
-    (*out)[1] = D_8008A378[2][b];
-    (*out)[2] = D_8008A378[2][c];
-    (*out)[3] = D_8008A378[2][d];
-    (*out)[4] = D_8008A378[2][e];
+    (*out)[0] = Pickup_money_color_tbl[2][a];
+    (*out)[1] = Pickup_money_color_tbl[2][b];
+    (*out)[2] = Pickup_money_color_tbl[2][c];
+    (*out)[3] = Pickup_money_color_tbl[2][d];
+    (*out)[4] = Pickup_money_color_tbl[2][e];
     out++;
-    (*out)[0] = D_8008A378[3][a];
-    (*out)[1] = D_8008A378[3][b];
-    (*out)[2] = D_8008A378[3][c];
-    (*out)[3] = D_8008A378[3][d];
-    (*out)[4] = D_8008A378[3][e];
-    out = (u32 (*)[5])D_8009A710;
+    (*out)[0] = Pickup_money_color_tbl[3][a];
+    (*out)[1] = Pickup_money_color_tbl[3][b];
+    (*out)[2] = Pickup_money_color_tbl[3][c];
+    (*out)[3] = Pickup_money_color_tbl[3][d];
+    (*out)[4] = Pickup_money_color_tbl[3][e];
+    out = (u32 (*)[5])Pickup_life_colors;
     for (i = 0; i < 6; i++) {
-        ((u32 *)out)[0] = D_8008A578[i];
-        ((u32 *)out)[1] = D_8008A578[i];
-        ((u32 *)out)[2] = D_8008A578[i];
-        ((u32 *)out)[3] = D_8008A578[i];
+        ((u32 *)out)[0] = Pickup_life_color_tbl[i];
+        ((u32 *)out)[1] = Pickup_life_color_tbl[i];
+        ((u32 *)out)[2] = Pickup_life_color_tbl[i];
+        ((u32 *)out)[3] = Pickup_life_color_tbl[i];
         out = (u32 (*)[5])((u32 *)out + 4);
     }
 }

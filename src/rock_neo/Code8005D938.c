@@ -1,12 +1,12 @@
 #include "common.h"
 
-extern u8  D_800BBD87;
-extern s16 D_800BBD94;
+extern u8  Hud_shield_broken;
+extern s16 Pl_invulnerable_timer;
 
 /* Returns whether the life shield is broken; 0 while the invulnerable timer runs. */
 s32 Pl_shield_broken_check(void) {
-    if (D_800BBD94 > 0) {
+    if (Pl_invulnerable_timer > 0) {
         return 0;
     }
-    return D_800BBD87;
+    return Hud_shield_broken;
 }

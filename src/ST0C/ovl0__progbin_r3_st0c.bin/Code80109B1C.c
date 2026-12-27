@@ -10,7 +10,7 @@
  * this point are aligned differently. The original boundary lies after
  * Actor10_talker_run and no later than Shot11_path_act_point. */
 
-extern void (*D_8010D82C[])(void);
+extern void (*Small_obj15_v1_move_tbl[])(void);
 extern void (*Effect0F_mode_tbl[])(void);
 extern void (*Small_obj15_v0_act_tbl[])(void);
 
@@ -208,7 +208,7 @@ void Shot11_path_act_point(ScriptedActor_80109B1C *actor) {
 }
 
 s32 Vec_move_by_heading(void *, void *, s32, s16, s32, s32);
-extern u8 D_8010D740[][8];
+extern u8 Shot11_path_point_tbl[][8];
 
 /* Path action: reverses, swinging its heading to 0x800, until it is close to the point after the
    one it is heading for; then stops, waits 60 frames in action 3 and may drive at speed 0x400. */
@@ -228,9 +228,9 @@ void Shot11_path_act_reverse(SHOT11_WORK *work) {
     pos = &work->x;
     Vec_move_by_heading(pos, &work->x_fixed, work->heading + 0x800, work->speed_x, 0, 0);
     Shot11_block_break_try((void *)work);
-    st->point_distance = Vec_distance((void *)pos, (void *)D_8010D740[st->path_point]);
+    st->point_distance = Vec_distance((void *)pos, (void *)Shot11_path_point_tbl[st->path_point]);
     if (st->point_distance < 0x25D) {
-        st->prev_point_distance = st->point_distance = Vec_distance((void *)pos, (void *)D_8010D740[st->path_point - 1]);
+        st->prev_point_distance = st->point_distance = Vec_distance((void *)pos, (void *)Shot11_path_point_tbl[st->path_point - 1]);
         work->act = 3;
         st->wait_timer = 0x3C;
         st->speed_top = 0x400;
@@ -298,7 +298,7 @@ typedef struct { s32 x, y, z, pad; } StepVec32;
 
 #include "stage_actor_update.h"
 
-extern void (*D_8010D728[])(u8 *);
+extern void (*Shot11_examine_mode_tbl[])(u8 *);
 void RotMatrixYXZ(void *, void *);
 void ScaleMatrix(void *, s32 *);
 
@@ -311,7 +311,7 @@ void Shot11_examine_main(SHOT11_WORK *actor) {
     *(StepVec16 *)&actor->prev_x = *(StepVec16 *)&actor->x;
     *(StepVec32 *)&actor->prev_x_fixed = *(StepVec32 *)&actor->x_fixed;
     *(StepVec16 *)&actor->prev_pitch = *(StepVec16 *)&actor->pitch;
-    D_8010D728[actor->mode](actor);
+    Shot11_examine_mode_tbl[actor->mode](actor);
     RotMatrixYXZ(&actor->pitch, &actor->matrix[0]);
     scale[0] = 0x200;
     scale[1] = 0x200;
@@ -327,7 +327,7 @@ void Shot11_examine_main(SHOT11_WORK *actor) {
 }
 
 extern u8 Shot11_body_box[];
-extern u8 D_8010D7B8[];
+extern u8 Shot11_examine_box[];
 void Obj_model_set(s32, s32);
 typedef struct { u8 b[8]; } Bytes8_8010A2A4;
 
@@ -345,7 +345,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
     actor->flags |= 6;
     Obj_model_set((s32)actor, 0);
     actor->body_box = Shot11_body_box;
-    actor->examine_box = D_8010D7B8;
+    actor->examine_box = Shot11_examine_box;
     if (actor->examinable != 0) {
         actor->mode = 3;
     } else {
@@ -363,7 +363,7 @@ extern u8 Player_work[];
 void Talk_start(void *, s32, s32, s32);
 extern s16 Player_heading;
 extern u16 Game_stage_no;
-extern u8 D_800C1B91;
+extern u8 Game_support_menu_request;
 
 /* Mode 1 of shot kind 0x11, variant 1: when the player examines it from behind (the two headings
  * within 0x180), sets Game_work byte 0x81. In stage 0x1B it first shows message 0xD2 and sets the
@@ -386,7 +386,7 @@ void Shot11_examine_play(NpcActor *shot) {
             flag = *(u32 *)&Moji_flag;
             if (!(flag & 0x08000000)) {
                 if ((flag & 0xFF) == 0) {
-                    D_800C1B91 = 1;
+                    Game_support_menu_request = 1;
                     shot->phase = 0;
                 } else if ((flag & 0xFF) == 1) {
                     shot->phase = 0;
@@ -398,7 +398,7 @@ void Shot11_examine_play(NpcActor *shot) {
             Player_examine_obj = NULL;
             angle = ((Player_heading & 0xFFF) - (*(u16 *)&shot->rot.y & 0xFFF) + 0x180) & 0xFFF;
             if (angle < 0x300) {
-                D_800C1B91 = 1;
+                Game_support_menu_request = 1;
             }
         }
     }
@@ -449,7 +449,7 @@ void Shot2E_main(SHOT_WORK *shot) {
 s32 Shot2E_hit_add(void *arg);
 void Shot2E_effect_spawn(void *arg, s32 variant);
 void ApplyMatrix(void *, void *, void *);
-extern s8 D_800B56B7, D_800B56B8;
+extern s8 Player_weapon2_repeat_level, Player_weapon2_special_level;
 extern u8 Shot2E_body_box[];
 void Homing_slot_free(s32);
 s32 Weapon_range_get(void *, s32);
@@ -523,7 +523,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     if (shot->opts & 0x40) {
         SPREAD_80126990(7, 4);
     } else {
-        switch (D_800B56B8) {
+        switch (Player_weapon2_special_level) {
         case 0:
             SPREAD_80126990(3, 2);
             break;
@@ -546,7 +546,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     rot.y = 0;
     rot.z = -0x1000;
     ApplyMatrix(matrix, &rot, &dir);
-    if (!(shot->opts & 0x40) && D_800B56B7 >= 3) {
+    if (!(shot->opts & 0x40) && Player_weapon2_repeat_level >= 3) {
         shot->speedX = (u32)(dir.x * 15) >> 1;
         shot->speedY = (u32)(dir.y * 15) >> 1;
         shot->speedZ = (u32)(dir.z * 15) >> 1;
@@ -624,7 +624,7 @@ void Shot2E_play(SHOT2E_WORK *shot) {
     Shot2E_hit_add(shot);
 }
 
-extern s8 D_800B5321;
+extern s8 Player_weapon_left_no;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, s32);
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
@@ -640,7 +640,7 @@ s32 Shot2E_hit_add(void *arg) {
     ahead.x = *(s16 *)(((u8 *)arg) + 0x14) * 2 - *(u16 *)(((u8 *)arg) + 0x2C);
     ahead.y = *(s16 *)(((u8 *)arg) + 0x16) * 2 - *(u16 *)(((u8 *)arg) + 0x2E);
     ahead.z = *(s16 *)(((u8 *)arg) + 0x18) * 2 - *(u16 *)(((u8 *)arg) + 0x30);
-    if (D_800B5321 == 0) {
+    if (Player_weapon_left_no == 0) {
         attack = 0x1000;
     }
     if (((u8 *)arg)[3] & 0x40) {
@@ -931,7 +931,7 @@ void Small_obj15_v1_act_back(SMALL_OBJ_WORK *object) {
 
 /* Variant 0 of a small object: runs the routine for its action (byte 9). */
 void func_8010B640(u8 *obj) {
-    D_8010D82C[obj[0x9]]();
+    Small_obj15_v1_move_tbl[obj[0x9]]();
 }
 
 /* Does nothing. */
@@ -1004,7 +1004,7 @@ void Small_obj28_main(SMALL_OBJ28_WORK *bomb) {
 }
 
 #include "stage_area_sprite.h"
-extern u8 D_8010D854[];
+extern u8 Small_obj28_examine_box[];
 extern AreaSpriteImage Small_obj28_image_tbl[];
 extern AreaSpriteSize Small_obj28_size_tbl[];
 M2C_UNK Small_obj_free();
@@ -1056,7 +1056,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
             M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
         }
     }
-    obj->examine_box = D_8010D854;
+    obj->examine_box = Small_obj28_examine_box;
     obj->hit_word = 0;
     M2C_FIELD(obj, s32 *, 0x4C) = 0;
     obj->mode++;

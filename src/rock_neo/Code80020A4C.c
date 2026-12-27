@@ -39,7 +39,7 @@ typedef struct {
    Used instead of Map_scan_view when the area's draw mode (0x1F800075) is 1. func_8001782C takes out of the near
    list every map block that is also in the far list. */
 void Map_scan_window(void) {
-    extern s32 D_8009886C;
+    extern s32 Map_floor_near_count;
     void func_8001782C();
     void Map_cell_cull();
     void Map_floor_near_draw();
@@ -52,7 +52,7 @@ void Map_scan_window(void) {
     s32 endZ;
     s16 id;
 
-    D_8009886C = 0;
+    Map_floor_near_count = 0;
     gte_SetTransVector(0x1F800030);
     startZ = *(u8 *)0x1F800041;
     endZ = *(u8 *)0x1F800043;
@@ -111,11 +111,11 @@ typedef struct {
    a square ahead of it, then a square around the camera's look-at point. Finally draws the floor tiles listed as near.
    Also sets the far limit at 0x1F800076 from the world scale; flag 4 of 0x1F800078 picks a shorter one. */
 void Map_scan_view(void) {
-    extern s32 D_8009886C;
-    extern s32 D_80097C78[];
-    extern s32 D_80097C84[];
-    extern Place_80020BB4 D_800A39A0;
-    extern s16 D_800A3A10[];
+    extern s32 Map_floor_near_count;
+    extern s32 Map_far_limit_tbl[];
+    extern s32 Map_far_limit_alt_tbl[];
+    extern Place_80020BB4 Camera_target;
+    extern s16 Camera_rot[];
     s32 rsin();
     s32 rcos();
     void func_8001782C();
@@ -140,17 +140,17 @@ void Map_scan_view(void) {
     s32 cosLeft;
     s32 cosRight;
 
-    D_8009886C = 0;
+    Map_floor_near_count = 0;
     gte_SetTransVector(0x1F800030);
     if ((*(u8 *)0x1F800078 & 4) && *(u8 *)0x1F800074 < 3) {
-        *(s16 *)0x1F800076 = D_80097C84[*(u8 *)0x1F800074];
+        *(s16 *)0x1F800076 = Map_far_limit_alt_tbl[*(u8 *)0x1F800074];
     } else {
-        *(s16 *)0x1F800076 = D_80097C78[*(u8 *)0x1F800074];
+        *(s16 *)0x1F800076 = Map_far_limit_tbl[*(u8 *)0x1F800074];
     }
 
     /* Scan bounds for the wedge: a square centred ahead of the camera. */
-    centerX = rsin(D_800A3A10[1]);
-    centerZ = rcos(D_800A3A10[1]);
+    centerX = rsin(Camera_rot[1]);
+    centerZ = rcos(Camera_rot[1]);
     if (centerX == 0x1000) {
         centerX = 0xFFF;
     } else if (centerX == -0x1000) {
@@ -161,10 +161,10 @@ void Map_scan_view(void) {
     } else if (centerZ == -0x1000) {
         centerZ = -0xFFF;
     }
-    reach = ABS_80020BB4(rcos(D_800A3A10[0])) * 2;
+    reach = ABS_80020BB4(rcos(Camera_rot[0])) * 2;
     centerX = (*(s16 *)0x1F800028 + centerX * reach / 0x1000) / 0x200 + 0x40;
     centerZ = (*(s16 *)0x1F80002C + centerZ * reach / 0x1000) / 0x200 + 0x40;
-    reach = ABS_80020BB4(rcos(D_800A3A10[0])) / 0x100;
+    reach = ABS_80020BB4(rcos(Camera_rot[0])) / 0x100;
     startX = centerX - reach;
     if (startX < *(u8 *)0x1F800040) {
         startX = *(u8 *)0x1F800040;
@@ -183,8 +183,8 @@ void Map_scan_view(void) {
     }
 
     /* The square of cells around the camera's look-at point. */
-    centerX = ABS_80020BB4(rsin(D_800A3A10[0]) / 0x160);
-    reach = (D_800A39A0.x + 0x100) / 0x200;
+    centerX = ABS_80020BB4(rsin(Camera_rot[0]) / 0x160);
+    reach = (Camera_target.x + 0x100) / 0x200;
     *(s16 *)0x1F800100 = reach - centerX + 0x3D;
     if (*(s16 *)0x1F800100 < *(u8 *)0x1F800040) {
         *(s16 *)0x1F800100 = *(u8 *)0x1F800040;
@@ -193,7 +193,7 @@ void Map_scan_view(void) {
     if (*(s16 *)0x1F800104 > *(u8 *)0x1F800042) {
         *(s16 *)0x1F800104 = *(u8 *)0x1F800042;
     }
-    reach = (D_800A39A0.z + 0x100) / 0x200;
+    reach = (Camera_target.z + 0x100) / 0x200;
     *(s16 *)0x1F800102 = reach - centerX + 0x3D;
     if (*(s16 *)0x1F800102 < *(u8 *)0x1F800041) {
         *(s16 *)0x1F800102 = *(u8 *)0x1F800041;
@@ -204,13 +204,13 @@ void Map_scan_view(void) {
     }
 
     /* The slopes of the two sight lines, 0x100 to each side of the yaw. */
-    left = (((Angle_80020BB4 *)D_800A3A10)->y - 0x100) & 0xFFF;
-    right = (((Angle_80020BB4 *)D_800A3A10)->y + 0x100) & 0xFFF;
+    left = (((Angle_80020BB4 *)Camera_rot)->y - 0x100) & 0xFFF;
+    right = (((Angle_80020BB4 *)Camera_rot)->y + 0x100) & 0xFFF;
     sinLeft = rsin(left) + 1;
     sinRight = rsin(right) + 1;
     cosLeft = rcos(left) + 1;
     cosRight = rcos(right) + 1;
-    if (!((((Angle_80020BB4 *)D_800A3A10)->y - 0x200) & 0x400)) {
+    if (!((((Angle_80020BB4 *)Camera_rot)->y - 0x200) & 0x400)) {
         *(s16 *)0x1F800108 = (cosLeft << 12) / -sinLeft;
         *(s16 *)0x1F80010A = (cosRight << 12) / -sinRight;
         Map_wedge_scan_x(startX, endX, startZ, endZ);
@@ -250,7 +250,7 @@ typedef struct {
 /* Scans the wedge between the two sight lines, column by column, passing each filled cell to Map_cell_cull.
    Cells inside the square around the look-at point are left to the caller. */
 void Map_wedge_scan_x(s32 startX, s32 endX, s32 startZ, s32 endZ) {
-    extern s16 D_800A3A12;
+    extern s16 Camera_rot_y;
     void Map_cell_cull();
     CellPos_80021258 pos;
     s32 x;
@@ -266,7 +266,7 @@ void Map_wedge_scan_x(s32 startX, s32 endX, s32 startZ, s32 endZ) {
     s32 row;
     s16 id;
 
-    if ((D_800A3A12 - 0x200) & 0x800) {
+    if ((Camera_rot_y - 0x200) & 0x800) {
         slopeNear = *(s16 *)0x1F800108;
         slopeFar = *(s16 *)0x1F80010A;
         steps = (*(s16 *)0x1F800028 + 0x100) / 0x200 - startX + 0x41;
@@ -318,7 +318,7 @@ typedef struct {
 /* Scans the wedge between the two sight lines, row by row, passing each filled cell to Map_cell_cull.
    Cells inside the square around the look-at point are left to the caller. */
 void Map_wedge_scan_z(s32 startX, s32 endX, s32 startZ, s32 endZ) {
-    extern s16 D_800A3A12;
+    extern s16 Camera_rot_y;
     void Map_cell_cull();
     CellPos_80021548 pos;
     s32 x;
@@ -334,7 +334,7 @@ void Map_wedge_scan_z(s32 startX, s32 endX, s32 startZ, s32 endZ) {
     s32 row;
     s16 id;
 
-    if ((D_800A3A12 - 0x200) & 0x800) {
+    if ((Camera_rot_y - 0x200) & 0x800) {
         slopeNear = *(s16 *)0x1F800108;
         slopeFar = *(s16 *)0x1F80010A;
         steps = (*(s16 *)0x1F80002C + 0x100) / 0x200 - startZ + 0x3E;
@@ -517,10 +517,10 @@ typedef struct {
 void Map_floor_draw(s32 x, s32 z, s32 block) {
     /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
-    extern s32 D_8009886C;
+    extern s32 Map_floor_near_count;
     /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void Map_floor_faces_draw();
     CellPos_8002196C pos;
     CellView_8002196C view;
@@ -550,16 +550,16 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
         model = *(u8 **)(model + 0x1C);
         id &= 0x7FFF;
     } else if (depth <= 0x400) {
-        count = D_8009886C;
+        count = Map_floor_near_count;
         if (count < 0x80) {
             (D_800BBE48 + 2)[count] = (x << 24) | (z << 16) | id;
-            D_8009886C = count + 1;
+            Map_floor_near_count = count + 1;
         }
         return;
     } else {
         model = *(u8 **)(model + 0x18);
     }
-    work->shade = D_800C0DC0[(view.z / 0x200) & 0x1F] << 16;
+    work->shade = Draw_depth_shade_tbl[(view.z / 0x200) & 0x1F] << 16;
     gte_SetTransVector(0x1F80001C);
     Map_floor_faces_draw(model + 8, &pos, id);
     gte_SetTransVector(0x1F800030);
@@ -676,7 +676,7 @@ typedef struct {
 /* Draws the flat faces of one floor tile: turns and mirrors the corners by the low two bits of id, projects them,
    fades the colour by distance and links each face into the ordering table. */
 void Map_floor_faces_draw(u32 *model, CellPos_80021B14 *pos, s32 id) {
-    extern BlockLook_80021B14 D_800BADB0[];
+    extern BlockLook_80021B14 Map_block_look_tbl[];
     DrawWork_80021B14 *work = (DrawWork_80021B14 *)0x1F800130;
     s32 facing;
     s32 depth0; /* the depths also carry packed vertices and texture coordinates */
@@ -709,8 +709,8 @@ void Map_floor_faces_draw(u32 *model, CellPos_80021B14 *pos, s32 id) {
     if ((s32)(id << 24) < 0) {
         *(u32 *)0x1F80013C = model[-1];
     } else {
-        variant = D_800BADB0[(id >> 2) & 0x1F].texture;
-        *(u32 *)0x1F800180 = D_800BADB0[(id >> 2) & 0x1F].steps;
+        variant = Map_block_look_tbl[(id >> 2) & 0x1F].texture;
+        *(u32 *)0x1F800180 = Map_block_look_tbl[(id >> 2) & 0x1F].steps;
         *(u32 *)0x1F80013C = (variant & 0xFFFF0000) | 0x1D;
         variant &= 0xFF;
     }
@@ -923,15 +923,15 @@ typedef struct {
 void Map_floor_near_draw(void) {
     /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
-    extern s32 D_8009886C;
+    extern s32 Map_floor_near_count;
     /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void Map_floor_near_faces_draw();
     CellPos_800221E0 pos;
     CellView_800221E0 view;
     DrawWork_800221E0 *work = (DrawWork_800221E0 *)0x1F800130;
-    u32 count = D_8009886C;
+    u32 count = Map_floor_near_count;
     u32 i;
     u32 entry;
     s32 id;
@@ -952,7 +952,7 @@ void Map_floor_near_draw(void) {
         }
         model = *(u8 **)(model + 0x18);
         gte_stlvnl(&view);
-        work->shade = D_800C0DC0[(view.z / 0x200) & 0x1F] << 16;
+        work->shade = Draw_depth_shade_tbl[(view.z / 0x200) & 0x1F] << 16;
         gte_SetTransVector(0x1F80001C);
         Map_floor_near_faces_draw(model + 8, &pos, id);
         gte_SetTransVector(0x1F800030);
@@ -1042,7 +1042,7 @@ typedef struct {
 /* The near form of Map_floor_faces_draw: the same flat faces, but for a tile with bit 7 of its id set they are cut up
    by Map_floor_face_split. A back-facing four-cornered one-sided face ends the whole tile (a triangle is only skipped). */
 void Map_floor_near_faces_draw(u32 *model, SVec_8002235C *pos, s32 look) {
-    extern BlockLook_8002235C D_800BADB0[];
+    extern BlockLook_8002235C Map_block_look_tbl[];
     Packet_8002235C *Map_floor_face_split();
     Scratch_8002235C *scratch = (Scratch_8002235C *)0x1F800130;
     s32 opz;
@@ -1074,8 +1074,8 @@ void Map_floor_near_faces_draw(u32 *model, SVec_8002235C *pos, s32 look) {
     if (look << 24 < 0) {
         *(u32 *)0x1F80013C = model[-1];
     } else {
-        variant = D_800BADB0[(look >> 2) & 0x1F].texture;
-        *(u32 *)0x1F800180 = D_800BADB0[(look >> 2) & 0x1F].steps;
+        variant = Map_block_look_tbl[(look >> 2) & 0x1F].texture;
+        *(u32 *)0x1F800180 = Map_block_look_tbl[(look >> 2) & 0x1F].steps;
         *(u32 *)0x1F80013C = (variant & 0xFFFF0000) | 0x1D;
         variant &= 0xFF;
     }
@@ -1439,8 +1439,8 @@ void Bg_init(u16 **table)
     } Layer_80022FD4;
     extern s8 Area_change_state;
     extern u8 Scene_work[];
-    extern s32 D_80098970;
-    extern s32 D_80098A78;
+    extern s32 Bg_frame_count;
+    extern s32 Bg_camera_sway_sum;
     extern Layer_80022FD4 Bg_layers[];
     Layer_80022FD4 *layer;
     u16 *data;
@@ -1451,8 +1451,8 @@ void Bg_init(u16 **table)
             return;
         }
     } else {
-        D_80098970 = 0;
-        D_80098A78 = 0;
+        Bg_frame_count = 0;
+        Bg_camera_sway_sum = 0;
     }
     layer = Bg_layers;
     *(u16 ***)0x1F800054 = table;
@@ -1525,13 +1525,13 @@ typedef struct {
 } Camera_80023144;
 
 /* One frame of the background layers: advances each scrolling layer (by camera movement, or by its own speed)
-   and draws each visible one as 32-pixel sprites. Does nothing while D_80098824 is set. */
+   and draws each visible one as 32-pixel sprites. Does nothing while Screen_freeze_flag is set. */
 void Bg_update(void) {
-    extern s32 D_80098824;
-    extern s32 D_80098970;
-    extern s32 D_80098A78;
+    extern s32 Screen_freeze_flag;
+    extern s32 Bg_frame_count;
+    extern s32 Bg_camera_sway_sum;
     extern s32 D_800D9BD8;
-    extern Camera_80023144 D_800A39A0;
+    extern Camera_80023144 Camera_target;
     extern Layer_80023144 Bg_layers[];
     extern u8 *Draw_buf_now;
     int VSync(int mode);
@@ -1556,25 +1556,25 @@ void Bg_update(void) {
     u32 code;
     u32 tileCode;
 
-    if (D_80098824 != 0) {
+    if (Screen_freeze_flag != 0) {
         return;
     }
     D_800D9BD8 = VSync(1);
     prim = *(Sprite_80023144 **)0x1F800070;
     first = prim;
-    x = D_800A39A0.x;
-    wide = D_800A39A0.oldX;
+    x = Camera_target.x;
+    wide = Camera_target.oldX;
     dx = x - wide;
-    y = D_800A39A0.z;
-    high = D_800A39A0.oldZ;
+    y = Camera_target.z;
+    high = Camera_target.oldZ;
     dz = y - high;
     square = dx * dx + dz * dz;
     row = SquareRoot0(square);
     if (row != 0) {
         row = (square / row + row) >> 1;
     }
-    D_80098970++;
-    D_80098A78 -= row * rsin(D_800A39A0.yaw - ratan2(dx, dz)) / 24;
+    Bg_frame_count++;
+    Bg_camera_sway_sum -= row * rsin(Camera_target.yaw - ratan2(dx, dz)) / 24;
     for (layer = Bg_layers; layer < &Bg_layers[11]; layer++) {
         if (layer->flags & 1) {
             layer->oldScrollX = layer->scrollX;
@@ -1582,14 +1582,14 @@ void Bg_update(void) {
             layer->oldPixel = layer->pixel;
             wide = layer->tilesWide;
             if (!layer->free) {
-                layer->scrollX = ((((D_800A39A0.yaw + layer->baseX + D_80098A78 / (wide * wide)) * 8
-                    + ((u32)(layer->speedX * D_80098970) >> 8)) & 0x7FFF) << 5) * wide * 2;
+                layer->scrollX = ((((Camera_target.yaw + layer->baseX + Bg_camera_sway_sum / (wide * wide)) * 8
+                    + ((u32)(layer->speedX * Bg_frame_count) >> 8)) & 0x7FFF) << 5) * wide * 2;
                 column = layer->baseY << 16;
-                y = D_800A39A0.pitch;
+                y = Camera_target.pitch;
                 if (y < 0x800) {
-                    layer->scrollY = column - ((y * 240 / 13 - D_800A39A0.targetY) << 11);
+                    layer->scrollY = column - ((y * 240 / 13 - Camera_target.targetY) << 11);
                 } else {
-                    layer->scrollY = column - (((y - 0x1000) * 240 / 13 - D_800A39A0.targetY) << 11);
+                    layer->scrollY = column - (((y - 0x1000) * 240 / 13 - Camera_target.targetY) << 11);
                 }
             } else {
                 layer->scrollX += layer->speedX << 8;
@@ -1736,11 +1736,11 @@ typedef struct {
 } Player_80023728;
 
 /* Sets the camera from target, distance, pitch and yaw, then draws the fixed model at 0x801F6080 with the
-   see-through face routine. Does nothing while D_80098824 is set. The support programs call it. */
+   see-through face routine. Does nothing while Screen_freeze_flag is set. The support programs call it. */
 void Map_fixed_model_draw(void *target, s32 distance, s32 pitch, s32 yaw) {
-    extern s32 D_80098824;
-    extern ShadeTable_80023728 D_800C0DC0;
-    extern u8 D_80097C84[];
+    extern s32 Screen_freeze_flag;
+    extern ShadeTable_80023728 Draw_depth_shade_tbl;
+    extern u8 Map_far_limit_alt_tbl[];
     extern Player_80023728 Player_work;
     void Camera_orbit_build();
     void func_800176DC();
@@ -1750,8 +1750,8 @@ void Map_fixed_model_draw(void *target, s32 distance, s32 pitch, s32 yaw) {
     Scratch_80023728 *scratch = (Scratch_80023728 *)0x1F800100;
     s16 *mode;
 
-    if (D_80098824 == 0) {
-        *(u8 *)0x1F800075 = D_800C0DC0.drawMode;
+    if (Screen_freeze_flag == 0) {
+        *(u8 *)0x1F800075 = Draw_depth_shade_tbl.drawMode;
         Camera_orbit_build(target, distance, pitch, yaw);
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
@@ -1767,8 +1767,8 @@ void Map_fixed_model_draw(void *target, s32 distance, s32 pitch, s32 yaw) {
             *(s32 *)0x1F80007C = 0x2000000;
         }
         *(s32 *)0x1F8001BC = *(s32 *)0x1F8001C0 + 0x172;
-        func_800176DC(&D_800C0DC0, 0x1F800100, 1);
-        func_800176DC(D_80097C84 + 0xC, 0x1F800120, 1);
+        func_800176DC(&Draw_depth_shade_tbl, 0x1F800100, 1);
+        func_800176DC(Map_far_limit_alt_tbl + 0xC, 0x1F800120, 1);
         mode = (s16 *)0x1F800004;
         *mode = 0;
         scratch->xy = 0;
@@ -1851,12 +1851,12 @@ typedef struct {
 
 /* Draws the map for one frame: the floor tiles, a rippling ring for each shot of kind 0x33 in state 0xFE, then the
    map blocks listed as visible. Times both map parts into D_800D9BE8 and D_800D9BEC.
-   Does nothing while D_80098824 is set. */
+   Does nothing while Screen_freeze_flag is set. */
 void Map_draw(void) {
-    extern s32 D_80098824;
-    extern s32 D_80098A04[2], D_800989A8[2];
-    extern ShadeTable_800238B4 D_800C0DC0;
-    extern u8 D_80097C84[];
+    extern s32 Screen_freeze_flag;
+    extern s32 Card_file_pick[2], Moji_list_count[2];
+    extern ShadeTable_800238B4 Draw_depth_shade_tbl;
+    extern u8 Map_far_limit_alt_tbl[];
     extern s32 D_800D9BE4, D_800D9BE8, D_800D9BEC;
     extern Actor_800238B4 Shot_pool[];
     extern Player_800238B4 Player_work;
@@ -1874,14 +1874,14 @@ void Map_draw(void) {
     u8 *mode;
     s32 *start;
 
-    if (D_80098824 == 0) {
-        D_80098A04[1] = 0;
-        D_800989A8[1] = 0;
+    if (Screen_freeze_flag == 0) {
+        Card_file_pick[1] = 0;
+        Moji_list_count[1] = 0;
         mode = (u8 *)0x1F800075;
-        *mode = D_800C0DC0.drawMode;
+        *mode = Draw_depth_shade_tbl.drawMode;
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
-        func_800176DC(D_80097C84 + 0xC, 0x1F8001D0, 1);
+        func_800176DC(Map_far_limit_alt_tbl + 0xC, 0x1F8001D0, 1);
         D_800D9BE4 = VSync(1);
         if (*mode == 1) {
             Map_scan_window();
@@ -1915,8 +1915,8 @@ void Map_draw(void) {
             *(s32 *)0x1F80007C = 0x2000000;
         }
         *(s32 *)0x1F8001BC = *(s32 *)0x1F8001C0 + 0x172;
-        func_800176DC(&D_800C0DC0, 0x1F800100, 1);
-        func_800176DC(D_80097C84 + 0xC, 0x1F800120, 1);
+        func_800176DC(&Draw_depth_shade_tbl, 0x1F800100, 1);
+        func_800176DC(Map_far_limit_alt_tbl + 0xC, 0x1F800120, 1);
         start = (s32 *)0x800D9BE4;
         *start = VSync(1);
         Map_blocks_draw();

@@ -48,10 +48,10 @@ extern u8 Area_change_pos_from_list;
 extern u8 Player_weapon_mode[];
 extern s32 Stage_area_bg_tbl[];
 extern void *Stage_obj_list_tbl[];
-extern void *D_80103594[];
-extern StageScreenEntry D_801035A0[];
-extern StageScreenPart D_80103618[];
-extern s32 D_80103698[];
+extern void *Stage_area_exit_tbl[];
+extern StageScreenEntry Stage_area_light_tbl[];
+extern StageScreenPart Stage_block_look_tbl[];
+extern s32 Stage_area_block_look_index_tbl[];
 extern StageTexRect Map_area_grids[];
 void Bg_init(s32);
 void Obj_list_create(void *, s32);
@@ -80,9 +80,9 @@ void Stage_area_enter(void) {
     tex = Stage_obj_list_tbl[i];
     STAGE_TEX_SLOT->buffer = 0x8015C000;
     STAGE_TEX_SLOT->data = data;
-    STAGE_TEX_SLOT->table = D_80103594[i];
+    STAGE_TEX_SLOT->table = Stage_area_exit_tbl[i];
     Obj_list_create(tex, *(s8 *)&Area_change_pos_from_list);
-    Area_look_load(&D_80103618[D_80103698[*room]], &D_801035A0[*room]);
+    Area_look_load(&Stage_block_look_tbl[Stage_area_block_look_index_tbl[*room]], &Stage_area_light_tbl[*room]);
     Area_map_set(0);
     Stage_area_step_reset();
 }
@@ -97,11 +97,11 @@ void Stage_area_step_reset(void) {
 extern s8 Game_story_phase;
 extern s8 Game_area_no;
 extern u8 Sce_area_work[];
-extern void (**D_801036BC[])(void *);
+extern void (**St07_area_run_tbl[])(void *);
 /* Runs the area's own routine, picked by story phase and then area, on the area
    routine's work record. */
 void Stage_event_check(void) {
-    D_801036BC[Game_story_phase][Game_area_no](&Sce_area_work);
+    St07_area_run_tbl[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
 /* Routine of one area, run while no scene runs: starts scene 0x31 once. Byte 4 of
@@ -285,7 +285,7 @@ typedef struct {
 void Scene31_main(void *work) {
     extern u8 Player_work[];
     extern u8 Scene_work[];
-    extern s8 D_800C1B8B;
+    extern s8 Game_lift_route;
     extern s16 Scene31_xa_no;
     s32 rand(void);
     void Sce_flag_on(s32);
@@ -367,7 +367,7 @@ void Scene31_main(void *work) {
             Area_change_fade_out = 0xFF;
             Area_change_fade_in = 2;
             scene->active = 0;
-            D_800C1B8B = 1;
+            Game_lift_route = 1;
             Cd_xa_control(0, 1, 0);
             Pl_control_return(Player_work);
         }
@@ -522,7 +522,7 @@ typedef struct {
    chance and runs the cue list. When the list ends, or on a skip, fades out and goes
    to stage 0x17, area 3 (story phase 7 with flag 0x21) or else stage 0x1B, area 6. */
 void Scene32_main(void *work) {
-    extern s8 D_800C1B8B;
+    extern s8 Game_lift_route;
     s32 rand(void);
     void Sound_seq_stop_all();
     void Cd_xa_control();
@@ -603,7 +603,7 @@ void Scene32_main(void *work) {
             Area_change_fade_out = 0xFF;
             Area_change_fade_in = 2;
             scene->active = 0;
-            D_800C1B8B = 0;
+            Game_lift_route = 0;
             player[0] |= 1;
             Cd_xa_control(0, 1, 0);
             Pl_control_return(Player_work);
@@ -751,7 +751,7 @@ typedef struct {
 } ActorVec32_801012A0;
 extern u8 Scene_shot;
 extern u8 Scene_part;
-extern u8 D_800C4C52;
+extern u8 Scene51_score;
 void Big_actor06_r49_face_a_set();
 void Big_actor06_r49_face_b_set();
 void Big_actor06_r49_face_step();
@@ -786,7 +786,7 @@ void Big_actor06_r49_main(OBJ_WORK *actor) {
         switch (Scene_part) {
         case 0:
             if (face[0] == 0xA) {
-                if (D_800C4C52 == 0) {
+                if (Scene51_score == 0) {
                     Big_actor06_r49_face_b_set(actor, face, 1);
                     Big_actor06_r49_face_a_set(actor, face, 1);
                 } else {
@@ -1287,44 +1287,44 @@ void Big_actor06_r50_main(OBJ_WORK *actor) {
     }
 }
 
-extern s32 D_80103C3C[];
+extern s32 Big_actor06_r50_face_a_tbl[];
 
 /* Starts script N on the first face track: rewinds it and points it at the list. */
 void Big_actor06_r50_face_a_set(s32 unused, s8 *face, s32 index) {
     face[0xE] = 0;
     face[0xC] = 0;
     face[0xD] = -1;
-    *(s32 *)(face + 4) = D_80103C3C[index];
+    *(s32 *)(face + 4) = Big_actor06_r50_face_a_tbl[index];
 }
 
-extern s32 D_80103C4C[];
+extern s32 Big_actor06_r50_face_b_tbl[];
 
 /* Starts script N on the second face track: rewinds it and points it at the list. */
 void Big_actor06_r50_face_b_set(s32 unused, s8 *face, s32 index) {
     face[0x11] = 0;
     face[0xF] = 0;
     face[0x10] = -1;
-    *(s32 *)(face + 8) = D_80103C4C[index];
+    *(s32 *)(face + 8) = Big_actor06_r50_face_b_tbl[index];
 }
 
-extern s32 D_80103C44[];
+extern s32 Big_actor06_r50_face_a_alt_tbl[];
 
 /* Starts script N on the first face track: rewinds it and points it at the list. */
 void func_80101F84(s32 unused, s8 *face, s32 index) {
     face[0xE] = 0;
     face[0xC] = 0;
     face[0xD] = -1;
-    *(s32 *)(face + 4) = D_80103C44[index];
+    *(s32 *)(face + 4) = Big_actor06_r50_face_a_alt_tbl[index];
 }
 
-extern s32 D_80103C54[];
+extern s32 Big_actor06_r50_face_b_alt_tbl[];
 
 /* Starts script N on the second face track: rewinds it and points it at the list. */
 void func_80101FAC(s32 unused, s8 *face, s32 index) {
     face[0x11] = 0;
     face[0xF] = 0;
     face[0x10] = -1;
-    *(s32 *)(face + 8) = D_80103C54[index];
+    *(s32 *)(face + 8) = Big_actor06_r50_face_b_alt_tbl[index];
 }
 
 /* Steps the two face scripts (tracks on model parts 0x11 and 0x13 copied to 0x10 and

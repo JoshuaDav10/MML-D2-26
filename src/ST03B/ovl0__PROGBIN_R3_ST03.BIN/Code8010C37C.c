@@ -16,7 +16,7 @@ extern void (*Actor26_r1_mode_tbl[])(void);
 extern void (*Small_obj0B_mode_tbl[])(void);
 extern void (*Shot11_variant_tbl[])(void);
 extern void (*Actor24_r1_mode_tbl[])(void);
-extern void (*D_801171D8[])(void);
+extern void (*Effect00_v1_mode_tbl[])(void);
 
 /* ST03 ovl0, second high-duplicate cluster (119 functions).
  * 7 functions in this range use jump tables and MUST stay INCLUDE_ASM: a C
@@ -139,7 +139,7 @@ void func_8010C460(ENEMY_WORK *actor) {
 /* Save the pose (position, fixed point, rotation), then run the routine at offset 8. */
 typedef struct { s16 x, y, z, pad; } ActorVec16;
 typedef struct { s32 x, y, z, pad; } ActorVec32;
-extern void (*D_801170CC[])();
+extern void (*Actor10_r1_mode_tbl[])();
 
 /* Saves the last pose and runs the routine for mode byte 8 (the take-off, then the climb away).
  * No caller or table entry of this function was found. */
@@ -147,7 +147,7 @@ void Actor10_r1_main(OBJ_WORK *actor) {
     *(ActorVec16 *)&actor->prev_x = *(ActorVec16 *)&actor->x;
     *(ActorVec32 *)&actor->prev_x_fixed = *(ActorVec32 *)&actor->x_fixed;
     *(ActorVec16 *)&actor->prev_pitch = *(ActorVec16 *)&actor->pitch;
-    D_801170CC[actor->mode](actor);
+    Actor10_r1_mode_tbl[actor->mode](actor);
 }
 
 void Obj_anim_set();
@@ -215,8 +215,8 @@ void Obj_model_set(s32, s32);
 s32 Vec_move_by_heading(void *, void *, s32, s16, s32, s32);
 void Obj_anim_set();
 void Actor24_r1_play(AnimActor *);
-extern u8 D_801170F8[];
-extern FixSt03 D_8011CAB8;
+extern u8 Actor24_r1_body_box[];
+extern FixSt03 Actor24_r1_ahead_fixed;
 
 /* Init: loads the model (by the variant byte if it is not 0), keeps a point 0x100 ahead at 0x354, sets
  * mode 1 and action 0 and runs one frame. */
@@ -235,13 +235,13 @@ void Actor24_r1_init(ACTOR24_R1_WORK *actor) {
     actor->color = 0x4210;
     *(s16 *)work = 0;
     *(s32 *)(work + 4) = 0;
-    D_8011CAB8 = *(FixSt03 *)&actor->x_fixed;
+    Actor24_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
     *(VecSt03 *)(work + 0xC) = *(VecSt03 *)&actor->x;
-    Vec_move_by_heading(work + 0xC, &D_8011CAB8, actor->heading, 0x100, 0, 0);
+    Vec_move_by_heading(work + 0xC, &Actor24_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
     actor->life = 0x80;
     actor->life_max = 0x80;
     actor->life_before = 0x80;
-    actor->body_box = D_801170F8;
+    actor->body_box = Actor24_r1_body_box;
     actor->pitch = 0;
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
@@ -286,15 +286,15 @@ void Actor24_r1_play(AnimActor *actor) {
     Obj_solid_add(actor, 3, -1, 0);
 }
 
-extern void (*D_80116F44[])(void);
-extern void (*D_80117054[])(void);
-extern void (*D_80116EA8[])(void);
-extern void (*D_8011700C[])(void);
-extern void (*D_80116E58[])(void);
-extern void (*D_80117028[])(void);
-extern void (*D_80116FA0[])(void);
-extern void (*D_80117040[])(void);
-extern void (*D_8011701C[])(void);
+extern void (*Npc_circuit_action_step_tbl[])(void);
+extern void (*Npc_act_talk_anim8_step_tbl[])(void);
+extern void (*Npc_patrol_action_step_tbl[])(void);
+extern void (*Npc_act_talk_step_tbl[])(void);
+extern void (*Npc_stand_action_step_tbl[])(void);
+extern void (*Npc_act_talk_side_step_tbl[])(void);
+extern void (*Npc_wander_action_step_tbl[])(void);
+extern void (*Npc_act_talk_save_step_tbl[])(void);
+extern void (*Npc_act_talk2_step_tbl[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
  * These bodies recur across the whole game -- Actor24_r1_free alone has 144
@@ -730,9 +730,9 @@ void Actor25_r1_main(OBJ_WORK *actor) {
 }
 
 void Actor25_r1_play(u8 *);
-extern u8 D_80117128[];
-extern u8 D_80117134[];
-extern FixSt03 D_8011CAC8;
+extern u8 Actor25_r1_body_box[];
+extern u8 Actor25_r1_examine_box[];
+extern FixSt03 Actor25_r1_ahead_fixed;
 
 /* Init: loads model and collision data, keeps a point 0x100 ahead at 0x354, sets mode 1 with action 0
  * for variant byte 0 and action 5 otherwise, and runs one frame. */
@@ -744,18 +744,18 @@ void Actor25_r1_init(ACTOR25_R1_WORK *actor) {
     actor->color = 0x4210;
     actor->state.state_flags = 0;
     M2C_FIELD(actor, s32 *, 0x34C) = 0;
-    D_8011CAC8 = *(FixSt03 *)&actor->x_fixed;
+    Actor25_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
     *(VecSt03 *)&actor->state.target_x = *(VecSt03 *)&actor->x;
-    Vec_move_by_heading(&actor->state.target_x, &D_8011CAC8, actor->heading, 0x100, 0, 0);
+    Vec_move_by_heading(&actor->state.target_x, &Actor25_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
     actor->life = 0x80;
     actor->life_max = 0x80;
     actor->life_before = 0x80;
-    actor->body_box = D_80117128;
+    actor->body_box = Actor25_r1_body_box;
     actor->pitch = 0;
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    actor->examine_box = D_80117134;
+    actor->examine_box = Actor25_r1_examine_box;
     if (actor->variant == 0) {
         actor->mode = 1;
         actor->act = 0;
@@ -1014,8 +1014,8 @@ void Actor26_r1_main(OBJ_WORK *actor) {
 }
 
 void Actor26_r1_play(AnimActor *);
-extern u8 D_8011715C[];
-extern FixSt03 D_8011CAD8;
+extern u8 Actor26_r1_body_box[];
+extern FixSt03 Actor26_r1_ahead_fixed;
 
 /* Init: loads the model (by the variant byte if it is not 0), keeps a point 0x100 ahead at 0x354, sets
  * mode 1 and action 3 and runs one frame. */
@@ -1034,13 +1034,13 @@ void Actor26_r1_init(ACTOR26_R1_WORK *actor) {
     actor->color = 0x4210;
     *(s16 *)work = 0;
     *(s32 *)(work + 4) = 0;
-    D_8011CAD8 = *(FixSt03 *)&actor->x_fixed;
+    Actor26_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
     *(VecSt03 *)(work + 0xC) = *(VecSt03 *)&actor->x;
-    Vec_move_by_heading(work + 0xC, &D_8011CAD8, actor->heading, 0x100, 0, 0);
+    Vec_move_by_heading(work + 0xC, &Actor26_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
     actor->life = 0x80;
     actor->life_max = 0x80;
     actor->life_before = 0x80;
-    actor->body_box = D_8011715C;
+    actor->body_box = Actor26_r1_body_box;
     actor->pitch = 0;
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
@@ -1339,7 +1339,7 @@ void Actor39_r1_mode0(void *obj) {
 #undef actor
 }
 
-extern M2C_UNK D_8011716C;
+extern M2C_UNK Actor39_r1_examine_box;
 
 /* Setup: model, scale 0x200, on the floor, no body box, no life, animation 3, step 0. */
 void Actor39_r1_init(OBJ_WORK *actor) {
@@ -1360,7 +1360,7 @@ void Actor39_r1_init(OBJ_WORK *actor) {
     actor->life = 0;
     actor->life_max = 0;
     actor->life_before = 0;
-    actor->examine_box = &D_8011716C;
+    actor->examine_box = &Actor39_r1_examine_box;
     Obj_anim_set((StageActor *) actor, 3, 0);
     actor->step = 0;
 }
@@ -1370,7 +1370,7 @@ extern struct PL_WORK2 Player_work;
 s16 Vec_turn_step(void *, void *, s16, s16);
 extern CameraActor *Player_examine_obj;
 extern s32 Camera_pitch;
-extern CameraTarget D_8011CAE8;
+extern CameraTarget Actor39_r1_talk_look_pos;
 s32 Vec_heading(void *, void *);
 void Camera_shot_start(CameraTarget *, s32, s32, s32);
 
@@ -1384,10 +1384,10 @@ s32 Actor39_r1_talk_try(CameraActor *actor) {
         player->flags &= ~2;
         player->xBD |= 0x40;
         player->x184 = 0;
-        D_8011CAE8.x = actor->head.x;
-        D_8011CAE8.y = actor->head.y - 0x20;
-        D_8011CAE8.z = actor->head.z;
-        Camera_shot_start(&D_8011CAE8, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
+        Actor39_r1_talk_look_pos.x = actor->head.x;
+        Actor39_r1_talk_look_pos.y = actor->head.y - 0x20;
+        Actor39_r1_talk_look_pos.z = actor->head.z;
+        Camera_shot_start(&Actor39_r1_talk_look_pos, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -1595,8 +1595,8 @@ void Actor62_main(AnimActor *actor) {
     M2C_FIELD(st, s32 *, 0xC) = 0;
 }
 
-extern u8 D_801171B8[];
-extern u8 D_801171C4[];
+extern u8 Actor62_examine_box[];
+extern u8 Actor62_body_box[];
 extern u16 Actor62_scale_tbl[];
 typedef struct { u8 b[8]; } Bytes8_8010EAB4;
 
@@ -1612,10 +1612,10 @@ void Actor62_init(ACTOR62_WORK *actor) {
     Obj_model_set((s32)actor, 0);
     actor->scale_x = actor->scale_y = actor->scale_z = Actor62_scale_tbl[actor->scale_no];
     actor->color = 0x4210;
-    actor->body_box = D_801171C4;
+    actor->body_box = Actor62_body_box;
     actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
     *(Bytes8_8010EAB4 *)&actor->home_pos[0] = *(Bytes8_8010EAB4 *)&actor->x;
-    actor->examine_box = D_801171B8;
+    actor->examine_box = Actor62_examine_box;
     actor->player_range = 0x7FFFFFFF;
     actor->life = 0;
     actor->life_max = 0;
@@ -2176,7 +2176,7 @@ void Actor62_turn_rate_set(ACTOR62_WORK *actor, s32 flags) {
     actor->walk_turn = rate;
 }
 
-extern CameraTarget D_8011CAF8;
+extern CameraTarget Actor62_talk_look_pos;
 typedef struct { u8 flags; u8 pad1[0xBD - 1]; u8 state; } PlayerHead_8010F734;
 
 /* When this actor is the one the player is examining: hides the player, takes away control, points
@@ -2189,10 +2189,10 @@ s32 Actor62_talk_try(CameraActor *actor) {
         ((struct { CameraActor *p; } *)&Player_examine_obj)->p = 0;
         player->flags &= 0xFD;
         ((PlayerHead_8010F734 *)&Player_work)->state |= 0x40;
-        D_8011CAF8.x = target->head.x;
-        D_8011CAF8.y = target->head.y - 0x20;
-        D_8011CAF8.z = target->head.z;
-        Camera_shot_start(&D_8011CAF8, 0x100, Vec_heading((u8 *)player + 0x14, &target->pos) + 0x800, Camera_pitch);
+        Actor62_talk_look_pos.x = target->head.x;
+        Actor62_talk_look_pos.y = target->head.y - 0x20;
+        Actor62_talk_look_pos.z = target->head.z;
+        Camera_shot_start(&Actor62_talk_look_pos, 0x100, Vec_heading((u8 *)player + 0x14, &target->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -2311,7 +2311,7 @@ void func_8010FB18(void) {
 
 /* Entry: runs the mode routine of byte 8. */
 void func_8010FB38(EFFECT_WORK *actor) {
-    D_801171D8[actor->mode]();
+    Effect00_v1_mode_tbl[actor->mode]();
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect
@@ -2604,7 +2604,7 @@ void Shot0E_main(SHOT0E_WORK *actor) {
     Obj_solid_add(actor, 1, -1, 0x1000008);
 }
 
-extern u8 D_80117268[];
+extern u8 Shot0E_init_body_box[];
 
 /* Mode 0: faces the eighth turn given by byte 0xC, loads the model, sets its body box and starts
  * action 0 of play. */
@@ -2630,7 +2630,7 @@ void Shot0E_init(SHOT0E_WORK *actor) {
     scale[2] = scale[1] = scale[0] = 0x200;
     ScaleMatrix(&actor->model_matrix[0], scale);
     actor->life = 0x400;
-    actor->body_box = D_80117268;
+    actor->body_box = Shot0E_init_body_box;
     actor->examine_box = 0;
     actor->mode = 1;
     actor->act = 0;
@@ -2728,13 +2728,13 @@ typedef struct {
  * each in turn, faster when far and slower when near, and ends at the last one. Every fourth frame it
  * leaves four puffs at offsets picked at random from four sets. */
 void Shot0E_act_follow_path(void *arg) {
-    extern Area_801107FC D_80117274[];
-    extern Area_801107FC D_801172A4[];
-    extern Vec16_801107FC D_801172CC[][4];
-    extern Vec32_801107FC D_8011CB08;
-    extern Vec16_801107FC D_8011CB18;
-    extern Vec16_801107FC D_8011CB20;
-    extern u8 D_8011CB28;
+    extern Area_801107FC Shot0E_route_tbl[];
+    extern Area_801107FC Shot0E_route_alt_tbl[];
+    extern Vec16_801107FC Shot0E_puff_pos_offset_tbl[][4];
+    extern Vec32_801107FC Shot0E_puff_fixed;
+    extern Vec16_801107FC Shot0E_steer_target;
+    extern Vec16_801107FC Shot0E_puff_pos;
+    extern u8 Shot0E_last_index;
     Actor_801107FC *actor = arg;
     Work_801107FC *work = &actor->work;
     Area_801107FC *area;
@@ -2752,24 +2752,24 @@ void Shot0E_act_follow_path(void *arg) {
         actor->flags |= 2;
         if (actor->options & 0x40) {
             actor->speedX = 0;
-            D_8011CB28 = 4;
+            Shot0E_last_index = 4;
         } else {
             actor->speedX = 0x240;
-            D_8011CB28 = 5;
+            Shot0E_last_index = 5;
         }
         actor->step = 0x16;
         actor->speedZ = 0;
         work->index = 1;
     case 1:
         if (actor->options & 0x40) {
-            area = &D_801172A4[work->index];
+            area = &Shot0E_route_alt_tbl[work->index];
         } else {
-            area = &D_80117274[work->index];
+            area = &Shot0E_route_tbl[work->index];
         }
-        D_8011CB18.x = area->x;
-        D_8011CB18.y = 0;
-        D_8011CB18.z = area->z;
-        turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, &D_8011CB18, actor->angle, 0x20);
+        Shot0E_steer_target.x = area->x;
+        Shot0E_steer_target.y = 0;
+        Shot0E_steer_target.z = area->z;
+        turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, &Shot0E_steer_target, actor->angle, 0x20);
         actor->speedZ = turn * 4;
         actor->bank = (u16)(turn * 8) >> 4;
         actor->angle = (actor->angle + turn) & 0xFFF;
@@ -2777,7 +2777,7 @@ void Shot0E_act_follow_path(void *arg) {
         dx = actor->pos.x - (area->x - (area->width >> 1));
         dz = actor->pos.z - (area->z - (area->depth >> 1));
         if (dx < area->width && dz < area->depth) {
-            if (work->index == D_8011CB28) {
+            if (work->index == Shot0E_last_index) {
                 work->flags |= 1;
                 actor->speedX = 0;
                 actor->speedY = 0;
@@ -2787,9 +2787,9 @@ void Shot0E_act_follow_path(void *arg) {
             }
             work->index++;
         }
-        D_8011CB18.x -= actor->pos.x;
-        D_8011CB18.z -= actor->pos.z;
-        if (D_8011CB18.x * D_8011CB18.x + D_8011CB18.z * D_8011CB18.z > 0x4000) {
+        Shot0E_steer_target.x -= actor->pos.x;
+        Shot0E_steer_target.z -= actor->pos.z;
+        if (Shot0E_steer_target.x * Shot0E_steer_target.x + Shot0E_steer_target.z * Shot0E_steer_target.z > 0x4000) {
             if (actor->speedX < 0x320) {
                 actor->speedX += actor->step;
             }
@@ -2807,13 +2807,13 @@ void Shot0E_act_follow_path(void *arg) {
             puff->active = 1;
             puff->kind = 0x83;
             puff->mode = 1;
-            D_8011CB20 = actor->pos;
-            D_8011CB08 = actor->fixed;
+            Shot0E_puff_pos = actor->pos;
+            Shot0E_puff_fixed = actor->fixed;
             n = i * 8 + (work->kind & 3) * 32;
-            ((void (*)(void *, void *, s32, s32, s32, s32))Vec_move_by_heading)(&D_8011CB20, &D_8011CB08, actor->angle, (*(Vec16_801107FC *)(n + (u8 *)D_801172CC)).x, (*(Vec16_801107FC *)(n + (u8 *)D_801172CC)).y, (*(Vec16_801107FC *)(n + (u8 *)D_801172CC)).z);
-            puff->x = D_8011CB20.x;
-            puff->y = D_8011CB20.y;
-            puff->z = D_8011CB20.z;
+            ((void (*)(void *, void *, s32, s32, s32, s32))Vec_move_by_heading)(&Shot0E_puff_pos, &Shot0E_puff_fixed, actor->angle, (*(Vec16_801107FC *)(n + (u8 *)Shot0E_puff_pos_offset_tbl)).x, (*(Vec16_801107FC *)(n + (u8 *)Shot0E_puff_pos_offset_tbl)).y, (*(Vec16_801107FC *)(n + (u8 *)Shot0E_puff_pos_offset_tbl)).z);
+            puff->x = Shot0E_puff_pos.x;
+            puff->y = Shot0E_puff_pos.y;
+            puff->z = Shot0E_puff_pos.z;
         }
     }
 }
@@ -2853,7 +2853,7 @@ void Shot11_path_main(SHOT11_WORK *actor) {
 }
 
 extern u8 Shot11_body_box[];
-extern u8 D_80117408[];
+extern u8 Shot11_examine_box[];
 void Shot11_path_play(SHOT11_WORK *actor);
 
 typedef struct { u8 b[8]; } Bytes8_80110D70;
@@ -2863,7 +2863,7 @@ typedef struct { u8 b[8]; } Bytes8_80110D70;
 static inline void StartFade_80110D70(u8 *p) {
     *(s16 *)(p + 0x6E) = 0x400;
     *(void **)(p + 0x78) = Shot11_body_box;
-    *(void **)(p + 0x10) = D_80117408;
+    *(void **)(p + 0x10) = Shot11_examine_box;
     p[8] = 1;
     p[9] = 0;
     *(s32 *)(p + 0xB4) = 0x808080;
@@ -2904,8 +2904,8 @@ void Shot11_path_init(SHOT11_WORK *actor) {
 
 #include "stage_player_hold.h"
 
-extern s16 D_800B521E;
-extern u16 D_800B5260;
+extern s16 Player_life;
+extern u16 Player_life_max;
 extern void (*Shot11_path_act_tbl[])();
 extern u8 Shot11_hint_tbl[];
 s32 MojiTaskExec2(s32, s32);
@@ -2924,7 +2924,7 @@ void Shot11_path_play(SHOT11_WORK *actor) {
     }
     Shot11_blocked_update(actor);
     Shot11_path_act_tbl[actor->act](actor);
-    if (actor->state.low_life_warned == 0 && D_800B521E < (s16)D_800B5260 / 2 && !(Moji_flag & 0x08000000)) {
+    if (actor->state.low_life_warned == 0 && Player_life < (s16)Player_life_max / 2 && !(Moji_flag & 0x08000000)) {
         MojiTaskExec2(0, 0x15);
         actor->state.low_life_warned = 1;
     }
@@ -3277,7 +3277,7 @@ void Shot11_path_act_point(ScriptedActor_80111524 *actor) {
 }
 
 s32 Vec_move_by_heading(void *, void *, s32, s16, s32, s32);
-extern u8 D_80117390[][8];
+extern u8 Shot11_path_point_tbl[][8];
 
 /* Path action: reverses, swinging its heading to 0x800, until it is close to the point after the
    one it is heading for; then stops, waits 60 frames in action 3 and may drive at speed 0x400. */
@@ -3297,9 +3297,9 @@ void Shot11_path_act_reverse(SHOT11_WORK *work) {
     pos = &work->x;
     Vec_move_by_heading(pos, &work->x_fixed, work->heading + 0x800, work->speed_x, 0, 0);
     Shot11_block_break_try((void *)work);
-    st->point_distance = Vec_distance((void *)pos, (void *)D_80117390[st->path_point]);
+    st->point_distance = Vec_distance((void *)pos, (void *)Shot11_path_point_tbl[st->path_point]);
     if (st->point_distance < 0x25D) {
-        st->prev_point_distance = st->point_distance = Vec_distance((void *)pos, (void *)D_80117390[st->path_point - 1]);
+        st->prev_point_distance = st->point_distance = Vec_distance((void *)pos, (void *)Shot11_path_point_tbl[st->path_point - 1]);
         work->act = 3;
         st->wait_timer = 0x3C;
         st->speed_top = 0x400;
@@ -3379,7 +3379,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
     actor->flags |= 6;
     Obj_model_set((s32)actor, 0);
     actor->body_box = Shot11_body_box;
-    actor->examine_box = D_80117408;
+    actor->examine_box = Shot11_examine_box;
     if (actor->examinable != 0) {
         actor->mode = 3;
     } else {
@@ -3391,7 +3391,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
 
 extern u16 Player_heading;
 extern s8 Game_stage_no;
-extern s8 D_800C1B91;
+extern s8 Game_support_menu_request;
 extern s32 Moji_flag;
 void Talk_start(void *, s32, s32, s32);
 
@@ -3416,7 +3416,7 @@ void Shot11_examine_play(SHOT_WORK *actor) {
             flag = Moji_flag;
             if (!(flag & 0x08000000)) {
                 if ((flag & 0xFF) == 0) {
-                    D_800C1B91 = 1;
+                    Game_support_menu_request = 1;
                     actor->step = 0;
                 } else if ((flag & 0xFF) == 1) {
                     actor->step = 0;
@@ -3428,7 +3428,7 @@ void Shot11_examine_play(SHOT_WORK *actor) {
             Player_examine_obj = NULL;
             diff = ((Player_heading & 0xFFF) - (*(u16 *)&actor->heading & 0xFFF) + 0x180) & 0xFFF;
             if (diff < 0x300) {
-                D_800C1B91 = 1;
+                Game_support_menu_request = 1;
             }
         }
     }
@@ -3488,8 +3488,8 @@ void Shot15_main(AnimActor *actor) {
 }
 
 void Shot15_play(SHOT15_WORK *);
-extern u8 D_80117424[];
-extern u8 D_80117430[];
+extern u8 Shot15_body_box[];
+extern u8 Shot15_examine_box[];
 
 /* Takes a model and hit box, zeroes motion, sets life 0x400 and goes to mode 1 action 0. */
 void Shot15_init(SHOT15_WORK *actor) {
@@ -3513,8 +3513,8 @@ void Shot15_init(SHOT15_WORK *actor) {
     scale[2] = 0x200;
     ScaleMatrix(&actor->draw_matrix[0], scale);
     actor->life = 0x400;
-    actor->body_box = D_80117424;
-    actor->examine_box = D_80117430;
+    actor->body_box = Shot15_body_box;
+    actor->examine_box = Shot15_examine_box;
     actor->mode = 1;
     actor->act = 0;
     *(s16 *)&actor->step = 0;
@@ -3581,7 +3581,7 @@ s32 Shot1A_lost_check(s32 shot) {
 }
 
 void Sight_probe_init(void *, s32, s32);
-extern u8 D_8011743C[];
+extern u8 Shot1A_flyer_body_box[];
 /* Init of shot kind 0x1A, a flyer: model and hit box, random heading, sight probe, draw size 0x200,
    and records the floor height and its own height over it (at least 0x82 up).
    When it has to be lifted it stores +0x82 where up is negative: possibly a fault of the original. */
@@ -3591,7 +3591,7 @@ void Shot1A_init(SHOT1A_WORK *actor) {
 
     actor->flags |= 6;
     Obj_model_set((s32) actor, 0);
-    actor->body_box = D_8011743C;
+    actor->body_box = Shot1A_flyer_body_box;
     actor->airborne = 1;
     actor->knocked_back = 0;
     actor->speed_x = 0;
@@ -3968,7 +3968,7 @@ void Small_obj0B_play(SMALL_OBJ0B_WORK *obj) {
     }
 }
 
-extern u8 D_8011747C[4][4];
+extern u8 Small_obj0B_face_v_step_tbl[4][4];
 
 /* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
    coordinates of the first four quads, then goes to mode 3. */
@@ -3988,10 +3988,10 @@ void Small_obj0B_shrink(SMALL_OBJ0B_WORK *obj) {
         RotMatrixY(obj->quarter_turns << 0xA, obj->rotation);
         for (i = 0; i < 4; i++) {
             face = obj->first_face + i * 0xC;
-            face[1] += D_8011747C[i][0];
-            face[3] += D_8011747C[i][1];
-            face[5] += D_8011747C[i][2];
-            face[7] += D_8011747C[i][3];
+            face[1] += Small_obj0B_face_v_step_tbl[i][0];
+            face[3] += Small_obj0B_face_v_step_tbl[i][1];
+            face[5] += Small_obj0B_face_v_step_tbl[i][2];
+            face[7] += Small_obj0B_face_v_step_tbl[i][3];
         }
     } else {
         obj->mode++;

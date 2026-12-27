@@ -1,0 +1,2126 @@
+archive,old,new,what,sure
+ST00,D_801000CC,Actor19_damage_zero_point,Zero point the hit point heading is measured from,yes
+ST00,D_8011A0FC,Stage_area_map_tbl,On-screen map value passed to Area_map_set for each area,yes
+ST00,D_8011A6F0,Stage_area_bg_tbl,Background setup value passed to Bg_init for each area,yes
+ST00,D_8011AB3C,Stage_obj_list_tbl,Object placement list of each area,yes
+ST00,D_8011AC40,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST00,D_8011AC54,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST00,D_8011AD1C,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST00,D_8011ADE4,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST00,D_8011BEE1,Actor03_hurt_back_time_tbl,Byte pairs that time each bounce of the knock back,yes
+ST00,D_8011C0B4,Big_actor02_act10_box_x,Player box that starts action 10: corner x,yes
+ST00,D_8011C0B6,Big_actor02_act10_box_z,Player box that starts action 10: corner z,yes
+ST00,D_8011C0B8,Big_actor02_act10_box_w,Player box that starts action 10: width,yes
+ST00,D_8011C0BA,Big_actor02_act10_box_d,Player box that starts action 10: depth,yes
+ST00,D_8011C0C0,Big_actor02_walk_box_x,Box the walking actor must stay in: corner x,yes
+ST00,D_8011C0C2,Big_actor02_walk_box_z,Box the walking actor must stay in: corner z,yes
+ST00,D_8011C0C4,Big_actor02_walk_box_w,Box the walking actor must stay in: width,yes
+ST00,D_8011C0C6,Big_actor02_walk_box_d,Box the walking actor must stay in: depth,yes
+ST00,D_8011C0CC,Big_actor02_turn_rect0,First rectangle whose center the actor can turn toward,yes
+ST00,D_8011C0F0,Big_actor02_turn_rect1,Second rectangle whose center the actor can turn toward,yes
+ST00,D_8011C12C,Big_actor02_player_box_x,Box the player must be in for patrol: corner x,yes
+ST00,D_8011C12E,Big_actor02_player_box_z,Box the player must be in for patrol: corner z,yes
+ST00,D_8011C130,Big_actor02_player_box_w,Box the player must be in for patrol: width,yes
+ST00,D_8011C132,Big_actor02_player_box_d,Box the player must be in for patrol: depth,yes
+ST00,D_8011C138,Big_actor02_wait_box0,First box that wakes the waiting actor onto the route,yes
+ST00,D_8011C144,Big_actor02_wait_box1,Second box that wakes the waiting actor onto the route,yes
+ST00,D_8011C14C,Big_actor02_run_blast_dist_tbl,Forward distance of each footfall blast while running,yes
+ST00,D_8011C154,Big_actor02_route_blast_dist_tbl,Forward distance of each footfall blast on the route,yes
+ST00,D_8011C15C,Big_actor02_die_blast_angle_tbl,Turn added to the heading for each death blast,yes
+ST00,D_8011C168,Big_actor02_slam_blast_dist_tbl,Forward distance of each slam blast,yes
+ST00,D_8011C170,Big_actor02_slam_patrol_blast_dist_tbl,Forward distance of each patrol slam blast,yes
+ST00,D_8011C1C0,Big_actor04_stay_box_x,Box the actor is kept inside: corner x,yes
+ST00,D_8011C1C2,Big_actor04_stay_box_z,Box the actor is kept inside: corner z,yes
+ST00,D_8011C1C4,Big_actor04_stay_box_w,Box the actor is kept inside: width,yes
+ST00,D_8011C1C6,Big_actor04_stay_box_d,Box the actor is kept inside: depth,yes
+ST00,D_8011CA95,Small_obj03_face_cell_v_tbl,Texture v of each of the six face cells,yes
+ST00,D_8011CAF8,Small_obj05_sphere_attack_tbl,Attack word of the container hit sphere by variant high bits,yes
+ST00,D_8011CB00,Small_obj05_sphere_group_tbl,Group word of the container hit sphere by variant high bits,yes
+ST00,D_8011CB08,Small_obj05_swell_scale,Scale the breaking container swells with,yes
+ST00,D_8011CCE0,Small_obj06_weapon_pick_wait,Frames counted before the weapon chooser checks its box,yes
+ST00,D_8011CD0C,Small_obj08_model_id_tbl,Model number for each barrier part variant,yes
+ST00,D_8011CD14,Small_obj08_examine_box,Box that Small_obj08_init sets for examining the object,yes
+ST00,D_8011CD20,Small_obj08_target_examine_box,Box that Small_obj08_init sets for examining a target,yes
+ST00,D_8011CD54,Effect00_v1_mode_tbl,Mode routines of the variant 1 emitter piece,yes
+ST00,D_8011CF2C,Eve_work03_v1_steps_ptr,Palette step list that variant 1 restarts from,yes
+ST00,D_801224AC,Shot0A_play_temp_svec,Scratch short vector for rotation and saved position,yes
+ST00,D_801224B4,Shot0A_play_temp_lvec,Scratch long vector for scale and saved fixed position,yes
+ST00,D_801224C4,Shot0A_lob_player_pos,Player position saved while the lob target is worked out,yes
+ST00,D_801224CC,Shot0A_lob_player_pos_fixed,Player fixed position saved while the lob target is found,yes
+ST00,D_8012256C,Small_obj08_barrier_uv_tbl,Base texture coordinates of the 16 barrier faces,yes
+ST00,D_801225EC,Small_obj08_barrier_point_y,Saved y of the 25 barrier mesh points before shaking,yes
+ST00,D_80122620,Small_obj08_hit_slot_tbl,Hit word and push of each of the two targets,yes
+ST00,D_80122640,Eve_work01_uv_save,Saved first texture words of the six scrolling meshes,yes
+ST02,D_80106968,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST02,D_80106978,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST02,D_80106A18,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST02,D_80106C18,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST02,D_80107AB8,Effect00_v1_mode_tbl,Mode routines of the variant 1 emitter piece,yes
+ST02,D_80107B14,Effect07_screen_layer_tbl,Four screen quad layers of the rising effect,yes
+ST02,D_80107E4C,Eve_work06_uv1_strip_tbl,Cell and hold time of each step of the variant 1 strip,yes
+ST02,D_80107E69,Eve_work06_uv2_hold_tbl,Hold time of each step of the variant 2 strip,yes
+ST02,D_80107E75,Eve_work06_uv3_hold_tbl,Hold time of each step of the variant 3 strip,yes
+ST02,D_80107E88,Eve_work06_uv4_cell_tbl,Sheet cell of each step of the variant 4 animation,yes
+ST02,D_80107E89,Eve_work06_uv4_hold_tbl,Hold time of each step of the variant 4 animation,yes
+ST02,D_8010A608,Big_actor05_r4_face_a_cue_ptr,Next entry of the first face cue list,yes
+ST02,D_8010A60C,Big_actor05_r4_face_b_cue_ptr,Next entry of the second face cue list,yes
+ST02,D_8010A610,Big_actor06_r4_face_a_script,Current entry and frame of the first face script,yes
+ST02,D_8010A618,Big_actor06_r4_face_b_script,Current entry and frame of the second face script,yes
+ST02,D_8010A620,Big_actor06_r4_face_a_cue_ptr,Next entry of the first face cue list,yes
+ST02,D_8010A624,Big_actor06_r4_face_b_cue_ptr,Next entry of the second face cue list,yes
+ST03,D_80100108,Scene60_player_face_point,Point the player turns to face in scene 0x60,yes
+ST03,D_80100244,Actor00_hurt_zero_vec,Zero vector copied when picking the hit reaction,yes
+ST03,D_80100294,Actor00_r6_walk_goal,Goal point the actor turns and walks to,yes
+ST03,D_801146C4,Stage_area_bg_tbl,Background setup value passed to Bg_init for each area,yes
+ST03,D_80114918,Stage_obj_list_tbl,Object placement list of each area,yes
+ST03,D_80114B7C,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,yes
+ST03,D_80114BA0,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST03,D_80114D08,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST03,D_80114F08,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST03,D_80114F2C,St03_area1_scene08_box,Player box that starts scene 8 in area 1,yes
+ST03,D_80114F30,St03_area2_scene1C_box,Player box that starts scene 0x1C in area 2,yes
+ST03,D_801150E4,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST03,D_80115124,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is off,yes
+ST03,D_80115148,St03_emitter_set0_pos_tbl,Start positions of the four emitters of set 0,yes
+ST03,D_80115150,St03_emitter0_0_size,Starting piece size for emitter 0 of set 0,guess
+ST03,D_80115151,St03_emitter0_0_growth,Piece growth per frame for emitter 0 of set 0,guess
+ST03,D_80115152,St03_emitter0_0_prerun,Frames run at once on spawn for emitter 0 of set 0,yes
+ST03,D_80115154,St03_emitter0_0_y_step,Value added to piece y each frame for emitter 0 of set 0,yes
+ST03,D_80115160,St03_emitter0_1_size,Starting piece size for emitter 1 of set 0,guess
+ST03,D_80115161,St03_emitter0_1_growth,Piece growth per frame for emitter 1 of set 0,guess
+ST03,D_80115162,St03_emitter0_1_prerun,Frames run at once on spawn for emitter 1 of set 0,yes
+ST03,D_80115164,St03_emitter0_1_y_step,Value added to piece y each frame for emitter 1 of set 0,yes
+ST03,D_80115170,St03_emitter0_2_size,Starting piece size for emitter 2 of set 0,guess
+ST03,D_80115171,St03_emitter0_2_growth,Piece growth per frame for emitter 2 of set 0,guess
+ST03,D_80115172,St03_emitter0_2_prerun,Frames run at once on spawn for emitter 2 of set 0,yes
+ST03,D_80115174,St03_emitter0_2_y_step,Value added to piece y each frame for emitter 2 of set 0,yes
+ST03,D_80115180,St03_emitter0_3_size,Starting piece size for emitter 3 of set 0,guess
+ST03,D_80115181,St03_emitter0_3_growth,Piece growth per frame for emitter 3 of set 0,guess
+ST03,D_80115182,St03_emitter0_3_prerun,Frames run at once on spawn for emitter 3 of set 0,yes
+ST03,D_80115184,St03_emitter0_3_y_step,Value added to piece y each frame for emitter 3 of set 0,yes
+ST03,D_80115188,St03_emitter_set1_pos_tbl,Start positions of the four emitters of set 1,yes
+ST03,D_80115190,St03_emitter1_0_size,Starting piece size for emitter 0 of set 1,guess
+ST03,D_80115191,St03_emitter1_0_growth,Piece growth per frame for emitter 0 of set 1,guess
+ST03,D_80115192,St03_emitter1_0_prerun,Frames run at once on spawn for emitter 0 of set 1,yes
+ST03,D_80115194,St03_emitter1_0_y_step,Value added to piece y each frame for emitter 0 of set 1,yes
+ST03,D_801151A0,St03_emitter1_1_size,Starting piece size for emitter 1 of set 1,guess
+ST03,D_801151A1,St03_emitter1_1_growth,Piece growth per frame for emitter 1 of set 1,guess
+ST03,D_801151A2,St03_emitter1_1_prerun,Frames run at once on spawn for emitter 1 of set 1,yes
+ST03,D_801151A4,St03_emitter1_1_y_step,Value added to piece y each frame for emitter 1 of set 1,yes
+ST03,D_801151B0,St03_emitter1_2_size,Starting piece size for emitter 2 of set 1,guess
+ST03,D_801151B1,St03_emitter1_2_growth,Piece growth per frame for emitter 2 of set 1,guess
+ST03,D_801151B2,St03_emitter1_2_prerun,Frames run at once on spawn for emitter 2 of set 1,yes
+ST03,D_801151B4,St03_emitter1_2_y_step,Value added to piece y each frame for emitter 2 of set 1,yes
+ST03,D_801151C0,St03_emitter1_3_size,Starting piece size for emitter 3 of set 1,guess
+ST03,D_801151C1,St03_emitter1_3_growth,Piece growth per frame for emitter 3 of set 1,guess
+ST03,D_801151C2,St03_emitter1_3_prerun,Frames run at once on spawn for emitter 3 of set 1,yes
+ST03,D_801151C4,St03_emitter1_3_y_step,Value added to piece y each frame for emitter 3 of set 1,yes
+ST03,D_801151C8,Actor62_group_spawn_tbl,Scene actor entries that the group spawn puts in play,yes
+ST03,D_801151DC,St03_area7_prep_run_spawn,Scene actor entry that St03_area7_prep_run puts in play,yes
+ST03,D_801152E0,St03_emitters_up_flag,Set while the four emitters exist,yes
+ST03,D_801152E4,St03_exit_lock_number_list,Exit numbers that the exit lock states apply to,yes
+ST03,D_801152EC,St03_exit_lock_state_tbl,Exit lock states by story phase and flag override,yes
+ST03,D_80115364,Actor62_group_count_tbl,Group spawn count by level outside area 8,yes
+ST03,D_80115368,Actor62_group_count_area8_tbl,Group spawn count by level in area 8,yes
+ST03,D_80115FB4,Scene08_step0_cue_list,First cue list of scene 8 step 0,yes
+ST03,D_80115FC4,Scene08_step0_camera_script,First camera script of scene 8 step 0,yes
+ST03,D_8011600C,Scene08_step0_cue2_list,Second cue list of scene 8 step 0,yes
+ST03,D_80116034,Scene08_step0_camera2_script,Second camera script of scene 8 step 0,yes
+ST03,D_8011614C,Scene08_step1_cue_list,Cue list of scene 8 step 1,yes
+ST03,D_80116164,Scene08_step1_camera_script,Camera script of scene 8 step 1,yes
+ST03,D_801161D0,Scene08_step2_cue_list,Cue list of scene 8 step 2,yes
+ST03,D_801161F8,Scene08_step2_camera_script,Camera script of scene 8 step 2,yes
+ST03,D_801162EC,Scene08_step3_cue_list,Cue list of scene 8 step 3,yes
+ST03,D_8011630C,Scene08_step3_camera_script,Camera script of step 3 while flag 0x16 is off,yes
+ST03,D_8011639C,Scene08_step3_camera_flag16_script,Camera script of step 3 while flag 0x16 is on,yes
+ST03,D_8011642C,Scene08_step4_cue_list,Cue list of scene 8 step 4,yes
+ST03,D_8011644C,Scene08_step4_camera_script,Camera script of scene 8 step 4,yes
+ST03,D_801164DC,Scene08_step1_face_point,Point the player turns toward in step 1,yes
+ST03,D_801164E4,Scene08_step4_sound_cue_tbl,Timer values and sounds played during step 4,yes
+ST03,D_80116754,St03_area2_phase0_run_spawn,Scene actor entry that St03_area2_phase0_run puts in play,yes
+ST03,D_80117084,Actor00_r2_body_box,Body box that Actor00_r2_init sets,yes
+ST03,D_80117090,Actor00_r2_examine_box,Box that Actor00_r2_init sets for examining the object,yes
+ST03,D_801170AC,Actor00_r6_examine_box,Box that Actor00_r6_init sets for examining the object,yes
+ST03,D_801170D4,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST03,D_801170F8,Actor24_r1_body_box,Body box that Actor24_r1_init sets,yes
+ST03,D_80117128,Actor25_r1_body_box,Body box that Actor25_r1_init sets,yes
+ST03,D_80117134,Actor25_r1_examine_box,Box that Actor25_r1_init sets for examining the object,yes
+ST03,D_8011715C,Actor26_r1_body_box,Body box that Actor26_r1_init sets,yes
+ST03,D_8011716C,Actor39_r1_examine_box,Box that Actor39_r1_init sets for examining the object,yes
+ST03,D_801171B8,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST03,D_801171C4,Actor62_body_box,Body box that Actor62_init sets,yes
+ST03,D_801171D8,Effect00_v1_mode_tbl,Mode routines of the variant 1 emitter piece,yes
+ST03,D_80117390,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST03,D_80117408,Shot11_examine_box,Box set for examining the object,yes
+ST03,D_80117424,Shot15_body_box,Body box that Shot15_init sets,yes
+ST03,D_80117430,Shot15_examine_box,Box that Shot15_init sets for examining the object,yes
+ST03,D_8011743C,Shot1A_flyer_body_box,Body box that Shot1A_init sets,yes
+ST03,D_8011747C,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST03,D_8011C8E4,Eve_work10_variant_mode_tbl,Routines of event work 0x10 by variant and mode,yes
+ST03,D_8011C914,Eve_work11_track_tbl,Frame and time steps of each of the five texture animations,yes
+ST03,D_8011C915,Eve_work11_track0_time_tbl,Time byte of the first step of texture animation 0,yes
+ST03,D_8011C94F,Eve_work11_track1_time_tbl,Time bytes of the steps of texture animation 1,yes
+ST03,D_8011C989,Eve_work11_track2_time_tbl,Time bytes of the steps of texture animation 2,yes
+ST03,D_8011C9C3,Eve_work11_track3_time_tbl,Time bytes of the steps of texture animation 3,yes
+ST03,D_8011C9FD,Eve_work11_track4_time_tbl,Time bytes of the steps of texture animation 4,yes
+ST03,D_8011CA38,Eve_work11_u0_tbl,Base texture U of quad corner 0 for each animation,yes
+ST03,D_8011CA39,Eve_work11_u1_tbl,Base texture U of quad corner 1 for each animation,yes
+ST03,D_8011CA3A,Eve_work11_u2_tbl,Base texture U of quad corner 2 for each animation,yes
+ST03,D_8011CA3B,Eve_work11_u3_tbl,Base texture U of quad corner 3 for each animation,yes
+ST03,D_8011CA4C,Eve_work11_quad_tbl,Quad number rewritten by each texture animation,yes
+ST03,D_8011CA54,Eve_work11_model_tbl,Which model pointer each texture animation uses,yes
+ST03,D_8011CA80,Scene08_sound_cue_ptr,Next entry of the timed sound list,yes
+ST03,D_8011CA84,Scene08_turn_step,Heading change applied to the player this frame,yes
+ST03,D_8011CA98,Actor00_r2_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03,D_8011CAA8,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST03,D_8011CAB8,Actor24_r1_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03,D_8011CAC8,Actor25_r1_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03,D_8011CAD8,Actor26_r1_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03,D_8011CAE8,Actor39_r1_talk_look_pos,Point the talk camera shot looks at,yes
+ST03,D_8011CAF8,Actor62_talk_look_pos,Point the talk camera shot looks at,yes
+ST03,D_8011CB08,Shot0E_puff_fixed,Fixed point position used to place a puff,yes
+ST03,D_8011CB18,Shot0E_steer_target,Path point being steered to and then the offset to it,yes
+ST03,D_8011CB20,Shot0E_puff_pos,Position where the next puff is placed,yes
+ST03,D_8011CB28,Shot0E_last_index,Index of the last rectangle of the chosen path,yes
+ST03,D_8011CB34,Scene08_actor_a_ptr,Pointer to one of the characters the scene directs,guess
+ST03,D_8011CB38,Scene08_actor_b_ptr,Pointer to a second character the scene directs,guess
+ST03,D_8011CB3C,Scene08_actor_c_ptr,Pointer to a third character the scene directs,guess
+ST03,D_80138094,Actor00_thrown_shot_ptr,Existing shot that the actor lifts and throws,yes
+ST03,D_801380A0,Actor00_throw_target_tbl,Objects numbered by byte 0xE that the shot is thrown at,yes
+ST03B,D_80100108,Scene60_player_face_point,Point the player turns to face in scene 0x60,yes
+ST03B,D_80100244,Actor00_hurt_zero_vec,Zero vector copied when picking the hit reaction,yes
+ST03B,D_80100294,Actor00_r6_walk_goal,Goal point the actor turns and walks to,yes
+ST03B,D_801146C4,Stage_area_bg_tbl,Background setup value passed to Bg_init for each area,yes
+ST03B,D_80114918,Stage_obj_list_tbl,Object placement list of each area,yes
+ST03B,D_80114B7C,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,yes
+ST03B,D_80114BA0,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST03B,D_80114D08,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST03B,D_80114F08,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST03B,D_80114F2C,St03_area1_scene08_box,Player box that starts scene 8 in area 1,yes
+ST03B,D_80114F30,St03_area2_scene1C_box,Player box that starts scene 0x1C in area 2,yes
+ST03B,D_801150E4,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST03B,D_80115124,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is off,yes
+ST03B,D_80115148,St03_emitter_set0_pos_tbl,Start positions of the four emitters of set 0,yes
+ST03B,D_80115150,St03_emitter0_0_size,Starting piece size for emitter 0 of set 0,guess
+ST03B,D_80115151,St03_emitter0_0_growth,Piece growth per frame for emitter 0 of set 0,guess
+ST03B,D_80115152,St03_emitter0_0_prerun,Frames run at once on spawn for emitter 0 of set 0,yes
+ST03B,D_80115154,St03_emitter0_0_y_step,Value added to piece y each frame for emitter 0 of set 0,yes
+ST03B,D_80115160,St03_emitter0_1_size,Starting piece size for emitter 1 of set 0,guess
+ST03B,D_80115161,St03_emitter0_1_growth,Piece growth per frame for emitter 1 of set 0,guess
+ST03B,D_80115162,St03_emitter0_1_prerun,Frames run at once on spawn for emitter 1 of set 0,yes
+ST03B,D_80115164,St03_emitter0_1_y_step,Value added to piece y each frame for emitter 1 of set 0,yes
+ST03B,D_80115170,St03_emitter0_2_size,Starting piece size for emitter 2 of set 0,guess
+ST03B,D_80115171,St03_emitter0_2_growth,Piece growth per frame for emitter 2 of set 0,guess
+ST03B,D_80115172,St03_emitter0_2_prerun,Frames run at once on spawn for emitter 2 of set 0,yes
+ST03B,D_80115174,St03_emitter0_2_y_step,Value added to piece y each frame for emitter 2 of set 0,yes
+ST03B,D_80115180,St03_emitter0_3_size,Starting piece size for emitter 3 of set 0,guess
+ST03B,D_80115181,St03_emitter0_3_growth,Piece growth per frame for emitter 3 of set 0,guess
+ST03B,D_80115182,St03_emitter0_3_prerun,Frames run at once on spawn for emitter 3 of set 0,yes
+ST03B,D_80115184,St03_emitter0_3_y_step,Value added to piece y each frame for emitter 3 of set 0,yes
+ST03B,D_80115188,St03_emitter_set1_pos_tbl,Start positions of the four emitters of set 1,yes
+ST03B,D_80115190,St03_emitter1_0_size,Starting piece size for emitter 0 of set 1,guess
+ST03B,D_80115191,St03_emitter1_0_growth,Piece growth per frame for emitter 0 of set 1,guess
+ST03B,D_80115192,St03_emitter1_0_prerun,Frames run at once on spawn for emitter 0 of set 1,yes
+ST03B,D_80115194,St03_emitter1_0_y_step,Value added to piece y each frame for emitter 0 of set 1,yes
+ST03B,D_801151A0,St03_emitter1_1_size,Starting piece size for emitter 1 of set 1,guess
+ST03B,D_801151A1,St03_emitter1_1_growth,Piece growth per frame for emitter 1 of set 1,guess
+ST03B,D_801151A2,St03_emitter1_1_prerun,Frames run at once on spawn for emitter 1 of set 1,yes
+ST03B,D_801151A4,St03_emitter1_1_y_step,Value added to piece y each frame for emitter 1 of set 1,yes
+ST03B,D_801151B0,St03_emitter1_2_size,Starting piece size for emitter 2 of set 1,guess
+ST03B,D_801151B1,St03_emitter1_2_growth,Piece growth per frame for emitter 2 of set 1,guess
+ST03B,D_801151B2,St03_emitter1_2_prerun,Frames run at once on spawn for emitter 2 of set 1,yes
+ST03B,D_801151B4,St03_emitter1_2_y_step,Value added to piece y each frame for emitter 2 of set 1,yes
+ST03B,D_801151C0,St03_emitter1_3_size,Starting piece size for emitter 3 of set 1,guess
+ST03B,D_801151C1,St03_emitter1_3_growth,Piece growth per frame for emitter 3 of set 1,guess
+ST03B,D_801151C2,St03_emitter1_3_prerun,Frames run at once on spawn for emitter 3 of set 1,yes
+ST03B,D_801151C4,St03_emitter1_3_y_step,Value added to piece y each frame for emitter 3 of set 1,yes
+ST03B,D_801151C8,Actor62_group_spawn_tbl,Scene actor entries that the group spawn puts in play,yes
+ST03B,D_801151DC,St03_area7_prep_run_spawn,Scene actor entry that St03_area7_prep_run puts in play,yes
+ST03B,D_801152E0,St03_emitters_up_flag,Set while the four emitters exist,yes
+ST03B,D_801152E4,St03_exit_lock_number_list,Exit numbers that the exit lock states apply to,yes
+ST03B,D_801152EC,St03_exit_lock_state_tbl,Exit lock states by story phase and flag override,yes
+ST03B,D_80115364,Actor62_group_count_tbl,Group spawn count by level outside area 8,yes
+ST03B,D_80115368,Actor62_group_count_area8_tbl,Group spawn count by level in area 8,yes
+ST03B,D_80115370,Scene08_step_tbl,Steps of Scene08_main picked by its step,yes
+ST03B,D_80115FB4,Scene08_step0_cue_list,First cue list of scene 8 step 0,yes
+ST03B,D_80115FC4,Scene08_step0_camera_script,First camera script of scene 8 step 0,yes
+ST03B,D_8011600C,Scene08_step0_cue2_list,Second cue list of scene 8 step 0,yes
+ST03B,D_80116034,Scene08_step0_camera2_script,Second camera script of scene 8 step 0,yes
+ST03B,D_8011614C,Scene08_step1_cue_list,Cue list of scene 8 step 1,yes
+ST03B,D_80116164,Scene08_step1_camera_script,Camera script of scene 8 step 1,yes
+ST03B,D_801161D0,Scene08_step2_cue_list,Cue list of scene 8 step 2,yes
+ST03B,D_801161F8,Scene08_step2_camera_script,Camera script of scene 8 step 2,yes
+ST03B,D_801162EC,Scene08_step3_cue_list,Cue list of scene 8 step 3,yes
+ST03B,D_8011630C,Scene08_step3_camera_script,Camera script of step 3 while flag 0x16 is off,yes
+ST03B,D_8011639C,Scene08_step3_camera_flag16_script,Camera script of step 3 while flag 0x16 is on,yes
+ST03B,D_8011642C,Scene08_step4_cue_list,Cue list of scene 8 step 4,yes
+ST03B,D_8011644C,Scene08_step4_camera_script,Camera script of scene 8 step 4,yes
+ST03B,D_801164DC,Scene08_step1_face_point,Point the player turns toward in step 1,yes
+ST03B,D_801164E4,Scene08_step4_sound_cue_tbl,Timer values and sounds played during step 4,yes
+ST03B,D_801166A8,Scene1C_step_tbl,Steps of Scene1C_main picked by its step,yes
+ST03B,D_801166B4,Scene1F_step_tbl,Steps of Scene1F_main picked by its step,yes
+ST03B,D_80116754,St03_area2_phase0_run_spawn,Scene actor entry that St03_area2_phase0_run puts in play,yes
+ST03B,D_80116790,Scene60_player_script_tbl,Player scripts of the scene picked by the script number,yes
+ST03B,D_80116860,Scene61_player_script_tbl,Player scripts of the scene picked by the script number,yes
+ST03B,D_80116E58,Npc_stand_action_step_tbl,Steps of the stand action picked by the step byte,yes
+ST03B,D_80116EA8,Npc_patrol_action_step_tbl,Steps of the patrol action picked by the step byte,yes
+ST03B,D_80116F44,Npc_circuit_action_step_tbl,Steps of the circuit action picked by the step byte,yes
+ST03B,D_80116FA0,Npc_wander_action_step_tbl,Steps of the wander action picked by the step byte,yes
+ST03B,D_8011700C,Npc_act_talk_step_tbl,Talk steps of the talk action picked by the talk step,yes
+ST03B,D_8011701C,Npc_act_talk2_step_tbl,Talk steps of the talk2 action picked by the talk step,yes
+ST03B,D_80117028,Npc_act_talk_side_step_tbl,Talk steps of the talk side action picked by the talk step,yes
+ST03B,D_80117040,Npc_act_talk_save_step_tbl,Talk steps of the talk save action picked by the talk step,yes
+ST03B,D_80117054,Npc_act_talk_anim8_step_tbl,Talk steps of the talk anim8 action picked by the talk step,yes
+ST03B,D_80117060,Actor00_r2_mode_tbl,Modes of Actor00_r2_main picked by its mode,yes
+ST03B,D_80117084,Actor00_r2_body_box,Body box that Actor00_r2_init sets,yes
+ST03B,D_80117090,Actor00_r2_examine_box,Box that Actor00_r2_init sets for examining the object,yes
+ST03B,D_801170AC,Actor00_r6_examine_box,Box that Actor00_r6_init sets for examining the object,yes
+ST03B,D_801170CC,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST03B,D_801170D4,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST03B,D_801170F8,Actor24_r1_body_box,Body box that Actor24_r1_init sets,yes
+ST03B,D_80117128,Actor25_r1_body_box,Body box that Actor25_r1_init sets,yes
+ST03B,D_80117134,Actor25_r1_examine_box,Box that Actor25_r1_init sets for examining the object,yes
+ST03B,D_8011715C,Actor26_r1_body_box,Body box that Actor26_r1_init sets,yes
+ST03B,D_8011716C,Actor39_r1_examine_box,Box that Actor39_r1_init sets for examining the object,yes
+ST03B,D_801171B8,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST03B,D_801171C4,Actor62_body_box,Body box that Actor62_init sets,yes
+ST03B,D_801171D8,Effect00_v1_mode_tbl,Mode routines of the variant 1 emitter piece,yes
+ST03B,D_80117268,Shot0E_init_body_box,Body box that Shot0E_init sets,yes
+ST03B,D_80117274,Shot0E_route_tbl,Path rectangles used when options bit 0x40 is clear,yes
+ST03B,D_801172A4,Shot0E_route_alt_tbl,Path rectangles used when options bit 0x40 is set,yes
+ST03B,D_801172CC,Shot0E_puff_pos_offset_tbl,Offsets of the four puffs for each of four frame phases,yes
+ST03B,D_80117390,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST03B,D_80117408,Shot11_examine_box,Box set for examining the object,yes
+ST03B,D_80117424,Shot15_body_box,Body box that Shot15_init sets,yes
+ST03B,D_80117430,Shot15_examine_box,Box that Shot15_init sets for examining the object,yes
+ST03B,D_8011743C,Shot1A_flyer_body_box,Body box that Shot1A_init sets,yes
+ST03B,D_8011747C,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST03B,D_8011C8E4,Eve_work10_variant_mode_tbl,Routines of event work 0x10 by variant and mode,yes
+ST03B,D_8011C914,Eve_work11_track_tbl,Frame and time steps of each of the five texture animations,yes
+ST03B,D_8011C915,Eve_work11_track0_time_tbl,Time byte of the first step of texture animation 0,yes
+ST03B,D_8011C94F,Eve_work11_track1_time_tbl,Time bytes of the steps of texture animation 1,yes
+ST03B,D_8011C989,Eve_work11_track2_time_tbl,Time bytes of the steps of texture animation 2,yes
+ST03B,D_8011C9C3,Eve_work11_track3_time_tbl,Time bytes of the steps of texture animation 3,yes
+ST03B,D_8011C9FD,Eve_work11_track4_time_tbl,Time bytes of the steps of texture animation 4,yes
+ST03B,D_8011CA38,Eve_work11_u0_tbl,Base texture U of quad corner 0 for each animation,yes
+ST03B,D_8011CA39,Eve_work11_u1_tbl,Base texture U of quad corner 1 for each animation,yes
+ST03B,D_8011CA3A,Eve_work11_u2_tbl,Base texture U of quad corner 2 for each animation,yes
+ST03B,D_8011CA3B,Eve_work11_u3_tbl,Base texture U of quad corner 3 for each animation,yes
+ST03B,D_8011CA4C,Eve_work11_quad_tbl,Quad number rewritten by each texture animation,yes
+ST03B,D_8011CA54,Eve_work11_model_tbl,Which model pointer each texture animation uses,yes
+ST03B,D_8011CA80,Scene08_sound_cue_ptr,Next entry of the timed sound list,yes
+ST03B,D_8011CA84,Scene08_turn_step,Heading change applied to the player this frame,yes
+ST03B,D_8011CA98,Actor00_r2_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03B,D_8011CAA8,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST03B,D_8011CAB8,Actor24_r1_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03B,D_8011CAC8,Actor25_r1_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03B,D_8011CAD8,Actor26_r1_ahead_fixed,Fixed point copy used to make the point ahead of the actor,yes
+ST03B,D_8011CAE8,Actor39_r1_talk_look_pos,Point the talk camera shot looks at,yes
+ST03B,D_8011CAF8,Actor62_talk_look_pos,Point the talk camera shot looks at,yes
+ST03B,D_8011CB08,Shot0E_puff_fixed,Fixed point position used to place a puff,yes
+ST03B,D_8011CB18,Shot0E_steer_target,Path point being steered to and then the offset to it,yes
+ST03B,D_8011CB20,Shot0E_puff_pos,Position where the next puff is placed,yes
+ST03B,D_8011CB28,Shot0E_last_index,Index of the last rectangle of the chosen path,yes
+ST03B,D_8011CB34,Scene08_actor_a_ptr,Pointer to one of the characters the scene directs,guess
+ST03B,D_8011CB38,Scene08_actor_b_ptr,Pointer to a second character the scene directs,guess
+ST03B,D_8011CB3C,Scene08_actor_c_ptr,Pointer to a third character the scene directs,guess
+ST03B,D_80138094,Actor00_thrown_shot_ptr,Existing shot that the actor lifts and throws,yes
+ST03B,D_801380A0,Actor00_throw_target_tbl,Objects numbered by byte 0xE that the shot is thrown at,yes
+ST04,D_8010A8C8,Stage_area_bg_tbl,Background setup value for each area,yes
+ST04,D_8010AA84,Stage_obj_list_tbl,Object placement list of each area,yes
+ST04,D_8010AC4C,Stage_area_exit_tbl,Table of area changes for each area,yes
+ST04,D_8010AC64,Stage_area_light_tbl,Second block look argument of each area of 0x28 bytes,yes
+ST04,D_8010AD54,Stage_block_look_tbl,Block look sets picked by the area look index,yes
+ST04,D_8010AD9C,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST04,D_8010AEEC,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST04,D_8010AF2C,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST04,D_8010AF44,St04_exit_list_tbl,Exit list that the lock sets are applied to,yes
+ST04,D_8010AF4C,St04_exit_lock_tbl,Exit lock sets picked by the story phase,yes
+ST04,D_8010BFCC,Scene09_cue_tbl,Cue list that Scene09_cue_start gives the scene,yes
+ST04,D_8010BFD4,Scene09_cue_camera_script,Camera script started by step 0 of the scene,yes
+ST04,D_8010BFD8,Scene09_talk_cue_tbl,Cue list run during the talk step,yes
+ST04,D_8010BFE8,Scene09_talk_camera_script,Camera script of the talk step,yes
+ST04,D_8010C974,Actor00_r1_mode_entry_tbl,Mode routines picked by byte 8 of the actor,guess
+ST04,D_8010C980,Actor00_r1_step_tbl,Steps of Actor00_r1_play picked by its step,yes
+ST04,D_8010C984,Actor09_r2_type_tbl,Routines of Actor09_r2_main picked by its type,yes
+ST04,D_8010C98C,Actor_talk_examine_box,Box set for examining the talking actor,yes
+ST04,D_8010C9C0,Actor09_r4_examine_box,Box that Actor09_r4_init sets for examining the object,yes
+ST04,D_8010C9CC,Actor0D_r2_type_tbl,Routines of Actor0D_r2_main picked by its type,yes
+ST04,D_8010C9D0,Actor0D_r2_examine_box,Box set for examining the scene actor,yes
+ST04,D_8010C9DC,St04_area0_phase0_spawn_tbl,Placements of the actors the area routine adds,yes
+ST04,D_8010CA2C,Actor0F_r2_type_tbl,Routines of Actor0F_r2_main picked by its type,yes
+ST04,D_8010CA64,Actor13_r2_body_box,Body box that Actor13_r2_init sets,yes
+ST04,D_8010CA70,Actor13_r2_examine_box,Box that Actor13_r2_init sets for examining the object,yes
+ST04,D_8010CA7C,Actor13_r2_walk_area_tbl,Four rectangles the actor walks between,yes
+ST04,D_8010CA9C,Actor13_r2_pick_weight_tbl,Weights of the next action for each walk area,yes
+ST04,D_8010CAA8,Actor16_r2_type_tbl,Routines of Actor16_r2_main picked by its type,yes
+ST04,D_8010CAC0,Shot0E_init_body_box,Body box that Shot0E_init sets,yes
+ST04,D_8010CACC,Shot0E_route_tbl,Path rectangles used when options bit 0x40 is clear,yes
+ST04,D_8010CAFC,Shot0E_route_alt_tbl,Path rectangles used when options bit 0x40 is set,yes
+ST04,D_8010CB24,Shot0E_puff_pos_offset_tbl,Offsets of the four puffs for each of four frame phases,yes
+ST04,D_8010CBD4,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST04,D_80111C9C,Small_obj19_act_tbl,Container actions picked by the action byte,guess
+ST04,D_80111D0C,Eve_work15_xa_volume_tbl,Volume set for each XA clip,guess
+ST04,D_80111D2C,Eve_work16_spawn_entry,List entry of the loose object the event work spawns,yes
+ST04,D_80111D40,Eve_work16_box_max_x,Upper x of the box the object must reach,yes
+ST04,D_80111D42,Eve_work16_box_max_y,Upper y of the box the object must reach,yes
+ST04,D_80111D44,Eve_work16_box_max_z,Upper z of the box the object must reach,yes
+ST04,D_80111D48,Eve_work16_box_min_x,Lower x of the box the object must reach,yes
+ST04,D_80111D4A,Eve_work16_box_min_y,Lower y of the box the object must reach,yes
+ST04,D_80111D4C,Eve_work16_box_min_z,Lower z of the box the object must reach,yes
+ST04,D_80111D50,Actor_talk_look_pos,Point the talk camera shot looks at,yes
+ST04,D_80111D60,Actor13_r2_saved_camera_byte0,First camera byte saved during the talk,yes
+ST04,D_80111D64,Actor13_r2_saved_camera_byte1,Second camera byte saved during the talk,yes
+ST04,D_80111D68,Shot0E_puff_fixed,Fixed point position used to place a puff,yes
+ST04,D_80111D78,Shot0E_steer_target,Path point being steered to and then the offset to it,yes
+ST04,D_80111D80,Shot0E_puff_pos,Position where the next puff is placed,yes
+ST04,D_80111D88,Shot0E_last_index,Index of the last rectangle of the chosen path,yes
+ST04B,D_8010A8C8,Stage_area_bg_tbl,Background setup value for each area,yes
+ST04B,D_8010AA84,Stage_obj_list_tbl,Object placement list of each area,yes
+ST04B,D_8010AC4C,Stage_area_exit_tbl,Table of area changes for each area,yes
+ST04B,D_8010AC64,Stage_area_light_tbl,Second block look argument of each area of 0x28 bytes,yes
+ST04B,D_8010AD54,Stage_block_look_tbl,Block look sets picked by the area look index,yes
+ST04B,D_8010AD9C,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST04B,D_8010AEEC,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST04B,D_8010AF2C,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST04B,D_8010AF44,St04_exit_list_tbl,Exit list that the lock sets are applied to,yes
+ST04B,D_8010AF4C,St04_exit_lock_tbl,Exit lock sets picked by the story phase,yes
+ST04B,D_8010BFCC,Scene09_cue_tbl,Cue list that Scene09_cue_start gives the scene,yes
+ST04B,D_8010BFD4,Scene09_cue_camera_script,Camera script started by step 0 of the scene,yes
+ST04B,D_8010BFD8,Scene09_talk_cue_tbl,Cue list run during the talk step,yes
+ST04B,D_8010BFE8,Scene09_talk_camera_script,Camera script of the talk step,yes
+ST04B,D_8010C76C,Npc_act_stand_step_tbl,Steps of Npc_act_stand picked by its step,yes
+ST04B,D_8010C7BC,Npc_act_patrol_step_tbl,Steps of Npc_act_patrol picked by its step,yes
+ST04B,D_8010C858,Npc_act_circuit_step_tbl,Steps of Npc_act_circuit picked by its step,yes
+ST04B,D_8010C8B4,Npc_act_wander_step_tbl,Steps of Npc_act_wander picked by its step,yes
+ST04B,D_8010C920,Npc_act_talk_talk_step_tbl,Routines of Npc_act_talk picked by its talk step,yes
+ST04B,D_8010C930,Npc_act_talk2_talk_step_tbl,Routines of Npc_act_talk2 picked by its talk step,yes
+ST04B,D_8010C93C,Npc_act_talk_side_talk_step_tbl,Routines of Npc_act_talk_side picked by its talk step,yes
+ST04B,D_8010C954,Npc_act_talk_save_talk_step_tbl,Routines of Npc_act_talk_save picked by its talk step,yes
+ST04B,D_8010C968,Npc_act_talk_anim8_talk_step_tbl,Routines of Npc_act_talk_anim8 picked by its talk step,yes
+ST04B,D_8010C974,Actor00_r1_mode_entry_tbl,Mode routines picked by byte 8 of the actor,guess
+ST04B,D_8010C980,Actor00_r1_step_tbl,Steps of Actor00_r1_play picked by its step,yes
+ST04B,D_8010C984,Actor09_r2_type_tbl,Routines of Actor09_r2_main picked by its type,yes
+ST04B,D_8010C98C,Actor_talk_examine_box,Box set for examining the talking actor,yes
+ST04B,D_8010C9C0,Actor09_r4_examine_box,Box that Actor09_r4_init sets for examining the object,yes
+ST04B,D_8010C9CC,Actor0D_r2_type_tbl,Routines of Actor0D_r2_main picked by its type,yes
+ST04B,D_8010C9D0,Actor0D_r2_examine_box,Box set for examining the scene actor,yes
+ST04B,D_8010C9DC,St04_area0_phase0_spawn_tbl,Placements of the actors the area routine adds,yes
+ST04B,D_8010CA2C,Actor0F_r2_type_tbl,Routines of Actor0F_r2_main picked by its type,yes
+ST04B,D_8010CA64,Actor13_r2_body_box,Body box that Actor13_r2_init sets,yes
+ST04B,D_8010CA70,Actor13_r2_examine_box,Box that Actor13_r2_init sets for examining the object,yes
+ST04B,D_8010CA7C,Actor13_r2_walk_area_tbl,Four rectangles the actor walks between,yes
+ST04B,D_8010CA9C,Actor13_r2_pick_weight_tbl,Weights of the next action for each walk area,yes
+ST04B,D_8010CAA8,Actor16_r2_type_tbl,Routines of Actor16_r2_main picked by its type,yes
+ST04B,D_8010CAC0,Shot0E_init_body_box,Body box that Shot0E_init sets,yes
+ST04B,D_8010CACC,Shot0E_route_tbl,Path rectangles used when options bit 0x40 is clear,yes
+ST04B,D_8010CAFC,Shot0E_route_alt_tbl,Path rectangles used when options bit 0x40 is set,yes
+ST04B,D_8010CB24,Shot0E_puff_pos_offset_tbl,Offsets of the four puffs for each of four frame phases,yes
+ST04B,D_8010CBD4,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST04B,D_80111C9C,Small_obj19_act_tbl,Container actions picked by the action byte,guess
+ST04B,D_80111D0C,Eve_work15_xa_volume_tbl,Volume set for each XA clip,guess
+ST04B,D_80111D2C,Eve_work16_spawn_entry,List entry of the loose object the event work spawns,yes
+ST04B,D_80111D40,Eve_work16_box_max_x,Upper x of the box the object must reach,yes
+ST04B,D_80111D42,Eve_work16_box_max_y,Upper y of the box the object must reach,yes
+ST04B,D_80111D44,Eve_work16_box_max_z,Upper z of the box the object must reach,yes
+ST04B,D_80111D48,Eve_work16_box_min_x,Lower x of the box the object must reach,yes
+ST04B,D_80111D4A,Eve_work16_box_min_y,Lower y of the box the object must reach,yes
+ST04B,D_80111D4C,Eve_work16_box_min_z,Lower z of the box the object must reach,yes
+ST04B,D_80111D50,Actor_talk_look_pos,Point the talk camera shot looks at,yes
+ST04B,D_80111D60,Actor13_r2_saved_camera_byte0,First camera byte saved during the talk,yes
+ST04B,D_80111D64,Actor13_r2_saved_camera_byte1,Second camera byte saved during the talk,yes
+ST04B,D_80111D68,Shot0E_puff_fixed,Fixed point position used to place a puff,yes
+ST04B,D_80111D78,Shot0E_steer_target,Path point being steered to and then the offset to it,yes
+ST04B,D_80111D80,Shot0E_puff_pos,Position where the next puff is placed,yes
+ST04B,D_80111D88,Shot0E_last_index,Index of the last rectangle of the chosen path,yes
+ST05,D_801002E0,Map_spot_block_pos,Fixed position of the map block whose model is changed,yes
+ST05,D_80100384,Actor00_hurt_zero_vec,Zero vector copied when picking the hit reaction,yes
+ST05,D_801004E0,Actor1C_path_sides_init,Initial side list copied by the path pick routines,yes
+ST05,D_8012DCFC,Stage_area_bg_tbl,Background setup value for each area,yes
+ST05,D_8012DFB8,Stage_obj_list_tbl,Object placement list of each area,yes
+ST05,D_8012E1F4,Stage_area_exit_tbl,Table of area changes for each area,yes
+ST05,D_8012E208,Stage_area_light_tbl,Second block look argument of each area of 0x28 bytes,yes
+ST05,D_8012E2D0,Stage_block_look_tbl,Block look sets picked by the area look index,yes
+ST05,D_8012E438,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST05,D_8012E44C,Stage_swap_block_pos_tbl,Positions of the two map blocks that are swapped,yes
+ST05,D_8012E45C,Scene05_face_pair_tbl,Eye and mouth frame pairs of the slot 0 actor,yes
+ST05,D_8012E45D,Scene05_mouth_pair_tbl,Mouth half of the eye and mouth frame pairs,yes
+ST05,D_8012E45E,Scene05_anim_start_eyes,Eye frame set at cue time 0xAC,yes
+ST05,D_8012E45F,Scene05_anim_start_mouth,Mouth frame set at cue time 0xAC,yes
+ST05,D_8012E466,Scene05_talk_eyes,Eye frame set at cue time 0xF,yes
+ST05,D_8012E467,Scene05_talk_mouth,Mouth frame set at cue times 0xF and 0x89,yes
+ST05,D_8012E7E8,Scene06_part2_spawn_tbl,Placements of the objects spawned for part two,yes
+ST05,D_8012E7FC,Scene06_part1_cue_start_spawn,Scene actor entry that Scene06_part1_cue_start puts in play,yes
+ST05,D_8012E874,Scene06_part1_camera_script,Camera script of the first part,yes
+ST05,D_8012E8E8,Scene06_part2_camera_script,Camera script of the second part,yes
+ST05,D_8012EDE0,Scene06_end_camera_script,Camera script of the closing steps,yes
+ST05,D_8012EF14,Scene07_actor_placement,Placement of the slot 0 actor,yes
+ST05,D_8012EF28,Scene07_cue_effects_clear_spawn,Scene actor entry that Scene07_cue_effects_clear puts in play,yes
+ST05,D_8012EF3C,Scene07_cue_spawn_entry,Placement of the actor spawned by the cue routine,guess
+ST05,D_8012EF50,Scene07_camera_script,Camera script started by the first step,yes
+ST05,D_8012F144,Scene07_start_cue_tbl,Cue list set by the first step,yes
+ST05,D_8012F154,Scene07_talk_camera_script,Camera script of the second step,yes
+ST05,D_80130184,Scene0C_cue_tbl,Cue list run by step 0,yes
+ST05,D_80130194,Scene0C_camera_script,Camera script of step 0,yes
+ST05,D_80130224,Scene0E_cue_tbl,Cue list run by step 1,yes
+ST05,D_801302AC,Scene0E_camera_script,Camera script of step 1,yes
+ST05,D_80130774,Scene58_cue_view_start_spawn,Scene actor entry that Scene58_cue_view_start puts in play,yes
+ST05,D_80130788,Scene58_camera_script,Camera script started by the view cue,yes
+ST05,D_80130930,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST05,D_80130970,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is off,yes
+ST05,D_80130984,St05_area0_check_pos,Map position whose cell attribute is tested,yes
+ST05,D_8013098C,St05_prep_group3_tbl,Placements of the third group of the area prep routine,yes
+ST05,D_801309B4,St05_exit_list_tbl,Exit list that the lock sets are applied to,yes
+ST05,D_801309BC,St05_exit_lock_tbl,Exit lock sets of 8 bytes picked by the story phase,yes
+ST05,D_80130A24,St05_area0_lock_tbl,Exit lock set used by the area 0 routine,yes
+ST05,D_80130A2C,St05_area1_start_lock_tbl,Exit lock set used when the area 1 event starts,yes
+ST05,D_80130A34,St05_area1_end_lock_tbl,Exit lock set used at step 5 of the area 1 event,guess
+ST05,D_80130A3C,St05_area1_block_pos,Position of the map block changed by the area 1 routine,yes
+ST05,D_80130ACC,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST05,D_80130AD8,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST05,D_80130ADC,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST05,D_80130AEC,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST05,D_80130B18,Actor00_r5_body_box,Body box that Actor00_r5_init sets,yes
+ST05,D_80130B24,Actor00_r5_walk_spot_tbl,Walk target and speed for each variant,yes
+ST05,D_80130B60,Actor00_r6_init_body_box,Body box that Actor00_r6_init sets,yes
+ST05,D_80130B6C,Actor00_r6_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST05,D_80130B70,Actor00_r6_die_part_tbl,Parts where the death effects start,yes
+ST05,D_80130B88,Actor00_r6_damage_part_tbl,Joints where the four death puffs start,yes
+ST05,D_8013136C,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST05,D_80131374,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST05,D_801313BC,Actor1A_body_box,Body box that Actor1A_init sets,yes
+ST05,D_801313C8,Actor1A_fire_range_tbl,Distance within which the actor fires for each level,yes
+ST05,D_801313D4,Actor1A_turn_delay_tbl,Delay after firing in turns for each slot,yes
+ST05,D_801313D8,Actor1A_attack_time_tbl,Timer set after a single attack for each level,yes
+ST05,D_8013143C,Actor1C_body_box,Body box that Actor1C_init sets,yes
+ST05,D_801317B4,Actor1C_start_node_tbl,Start node of the path for each variant,yes
+ST05,D_801317B7,Actor1C_course_tbl,Course value for each variant,yes
+ST05,D_801317BA,Actor1C_end_node_tbl,End node of the path for each variant,yes
+ST05,D_801317CC,Actor1C_wait_bar_y_tbl,Screen y of the life bar for each variant,yes
+ST05,D_801317D0,Actor1C_wait_bar_color_tbl,Colour of the life bar for each variant,yes
+ST05,D_80131820,Actor26_r3_type_tbl,Routines of Actor26_r3_main picked by its type,yes
+ST05,D_80131824,Actor26_r3_talk_examine_box,Box that Actor26_r3_talk_init sets for examining the object,yes
+ST05,D_80131864,Actor28_r1_walk_target_z,Z of the point the actor walks to,yes
+ST05,D_80131890,Actor2A_idle_anim_tbl,Animation and frame count pairs of the idle animations,yes
+ST05,D_80131894,Actor2A_idle_frames_tbl,Frame count column of the idle animation list,yes
+ST05,D_801318A0,Actor2A_idle_anim_2,Animation number of idle animation 2,yes
+ST05,D_801318C0,Actor2A_examine_box,Box that Actor2A_init sets for examining the object,yes
+ST05,D_801318CC,Actor2A_body_box,Body box that Actor2A_init sets,yes
+ST05,D_80131A1C,Big_actor00_die_pos,Middle spot the actor moves to when it dies,yes
+ST05,D_80131A74,Big_actor09_r5_anim_tbl,Frame counts and animations of its animation list,yes
+ST05,D_80131CC5,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST05,D_80131CD1,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST05,D_801321F8,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST05,D_80132270,Shot11_examine_box,Box set for examining the object,yes
+ST05,D_801322CD,Shot22_point_z_tbl,Z bytes of the target points of the path legs,yes
+ST05,D_8013232C,St05_prep_group2_tbl,Placements of the second group of the area prep routine,yes
+ST05,D_80137634,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST05,D_80137664,Small_obj18_mode2_act_tbl,Actions of Small_obj18_mode2 picked by its act,yes
+ST05,D_80137674,Small_obj18_examine_box,Box that Small_obj18_init sets for examining the object,yes
+ST05,D_80137680,Small_obj18_blast_offset_tbl,X offset of the blast for each facing,yes
+ST05,D_801376A8,Small_obj19_act_tbl,Container actions picked by the action byte,guess
+ST05,D_80137760,Small_obj1E_examine_box,Box that Small_obj1E_init sets for examining the object,yes
+ST05,D_8013776C,St05_prep_group1_entry,Fixed placement of the first group of the area prep routine,yes
+ST05,D_80137780,St05_prep_group1_pick_a_tbl,First random set of placements of the first group,yes
+ST05,D_801377D0,St05_prep_group1_pick_b_tbl,Second random set of placements of the first group,yes
+ST05,D_80137820,Small_obj1E_bomb_pos_tbl,Map position broken by the bomb for each place,yes
+ST05,D_801378B0,Small_obj23_examine_box,Box that Small_obj23_init sets for examining the object,yes
+ST05,D_801378BC,Small_obj32_course_menu_tbl,Menu message and course choices of each menu,yes
+ST05,D_801379E4,Small_obj32_gate_list_tbl,Gates of each course,yes
+ST05,D_801379E8,Small_obj32_bonus_list_tbl,Bonus points of each course,yes
+ST05,D_801379EC,Small_obj32_time_limit_tbl,Time limits of each course by rank,yes
+ST05,D_801379F8,Small_obj32_prize_tbl,Prize money and time limit of each course,yes
+ST05,D_80137A0C,Small_obj32_prize_item_tbl,Prize item of each course,yes
+ST05,D_80137A10,Small_obj32_start_tbl,Start position and heading of each course,yes
+ST05,D_80137DA0,Scene05_player_ptr,Pointer to the player work used by the scene,yes
+ST05,D_80137DAC,Scene06_player_talk_tick,Counter that cycles the player mouth frames,yes
+ST05,D_80137DB0,Scene06_player_talking,Set while the player mouth frames cycle,yes
+ST05,D_80137DB4,Scene06_player_eyes,Player first face frame written each cue,guess
+ST05,D_80137DB8,Scene06_player_mouth,Player second face frame which cycles while talking,guess
+ST05,D_80137DC4,Scene06_dim_tile_r,Field r of the first darkening tile,yes
+ST05,D_80137DC5,Scene06_dim_tile_g,Field g of the first darkening tile,yes
+ST05,D_80137DC6,Scene06_dim_tile_b,Field b of the first darkening tile,yes
+ST05,D_80137DC7,Scene06_dim_tile_code,Field code of the first darkening tile,yes
+ST05,D_80137DC8,Scene06_dim_tile_x,Field x of the first darkening tile,yes
+ST05,D_80137DCA,Scene06_dim_tile_y,Field y of the first darkening tile,yes
+ST05,D_80137DCC,Scene06_dim_tile_w,Field w of the first darkening tile,yes
+ST05,D_80137DCE,Scene06_dim_tile_h,Field h of the first darkening tile,yes
+ST05,D_80137DD4,Scene06_dim_tile2_r,Field r of the second darkening tile,yes
+ST05,D_80137DD5,Scene06_dim_tile2_g,Field g of the second darkening tile,yes
+ST05,D_80137DD6,Scene06_dim_tile2_b,Field b of the second darkening tile,yes
+ST05,D_80137DD7,Scene06_dim_tile2_code,Field code of the second darkening tile,yes
+ST05,D_80137DD8,Scene06_dim_tile2_x,Field x of the second darkening tile,yes
+ST05,D_80137DDA,Scene06_dim_tile2_y,Field y of the second darkening tile,yes
+ST05,D_80137DDC,Scene06_dim_tile2_w,Field w of the second darkening tile,yes
+ST05,D_80137DDE,Scene06_dim_tile2_h,Field h of the second darkening tile,yes
+ST05,D_80137E78,Scene50_random_no,Random number from 0 to 23 picked after the messages,guess
+ST05,D_80137E80,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST05,D_80137E90,Actor1A_aim_matrix,Rotation matrix made from the first aim angles,yes
+ST05,D_80137EB0,Actor1A_aim_inv_matrix,Transpose of the aim matrix,yes
+ST05,D_80137ED0,Actor1A_joint_rot_matrix,Rotation matrix of the joint being aimed,yes
+ST05,D_80137EF0,Actor1A_aim_joint_matrix,Aim matrix multiplied by the joint rotation,yes
+ST05,D_80137F10,Actor1A_joint_local_matrix,Joint matrix with the aim rotation taken out,yes
+ST05,D_80137F30,Actor1A_wait_ahead_pos,Point ahead of the base that the actor turns to,yes
+ST05,D_80137F38,Actor1A_wait_ahead_fixed,Fixed point position of the base used to find the point ahead,yes
+ST05,D_80137F48,Actor1C_pair_rider_a,First rider actor of the pair being checked,yes
+ST05,D_80137F4C,Actor1C_pair_rider_b,Second rider actor of the pair being checked,yes
+ST05,D_80137F50,Actor1C_pair_first_owner,Actor 0x1C owning the first of the chosen pair,yes
+ST05,D_80137F54,Actor1C_pair_second_owner,Actor 0x1C owning the second of the chosen pair,yes
+ST05,D_80137F58,Actor24_r2_ahead_fixed_pos,Fixed-point position moved ahead of the actor at set-up,guess
+ST05,D_80137F68,Actor26_r3_talk_camera_target,Point above the actor head that the talk camera aims at,yes
+ST05,D_80137F80,Big_actor09_r6_eyes_now,Picture list copied into the old eye list each frame,guess
+ST05,D_80137F88,Big_actor09_r6_eyes_old,Copy of the eye picture list taken before the mode runs,guess
+ST05,D_80137F8C,Big_actor09_r6_mouth_old,Talk mouth table as it was before the mode ran,yes
+ST05,D_80137F98,Eve_work00_first_record,Word kept from the first of the two model records,yes
+ST05,D_80137F9C,Eve_work00_second_record,Word kept from the second of the two model records,yes
+ST05,D_80137FA4,Small_obj0F_scale_y,Scale value set to 0x400 together with the scale vector,guess
+ST05,D_80137FA8,Small_obj0F_scale_z,Scale value set to 0x400 together with the scale vector,guess
+ST05,D_80137FC8,Small_obj1D_car_tbl,Pointers to the car shots of the controller by member number,yes
+ST05,D_80138018,Small_obj32_best_time_rank,Place the finished time took in the best times with 3 or more meaning none,yes
+ST05,D_80138020,Actor1C_checked_frame,Frame byte of the last frame on which the pairs were handled,guess
+ST05,D_80138024,Actor1A_attack_turn,Variant whose turn it is to fire in the group attack,yes
+ST05,D_80138028,Actor1C_pair_distance_tbl,Squared distance between the two actors of each pair,yes
+ST05,D_80138034,Actor2A_saved_camera_bias,Camera view mix bias put back when the talk ends,guess
+ST05,D_8013803C,Scene0E_slot1_actor,Scene actor of slot 1 used by the scene tasks,yes
+ST05,D_80138040,Scene0E_slot2_actor,Scene actor of slot 2 used by the scene tasks,yes
+ST05,D_80138044,Scene0E_slot3_actor,Scene actor of slot 3 used by the scene tasks,yes
+ST05,D_80138048,Scene0E_slot4_actor,Scene actor of slot 4 used by the scene tasks,yes
+ST05,D_8013804C,Scene0E_slot5_actor,Scene actor of slot 5 used by the scene tasks,yes
+ST05,D_80138078,Actor1C_pass_running,Set while a started pair action is running so no new one is picked,guess
+ST05,D_80138080,Actor1C_pass_wait_timer,Frames to count down before a new pair may be picked,yes
+ST05,D_80138084,Actor2A_saved_camera_weight,Camera view mix weight put back when the talk ends,guess
+ST05,D_80138088,Scene05_big_actor,Big actor that stored its own address for the scene,yes
+ST05,D_8013808C,Scene05_actor2A,Actor 0x2A that stored its own address for the scene and talk,yes
+ST05,D_80138094,Actor1A_carried_shot,Shot that is carried and thrown by the group of actors,yes
+ST05,D_80138098,Actor2A_push_speed_x,X speed that pushes the player away from the actor,yes
+ST05,D_801380A0,Actor1C_rider_tbl,Actor 0x1A of each variant of actor 0x1C,yes
+ST05,D_801380AC,Actor2A_push_speed_z,Z speed that pushes the player away from the actor,yes
+ST05,D_801380B8,Actor1C_variant_actor_tbl,Actor 0x1C of each variant,yes
+ST06,D_80100474,Shot0F_matrix_scale,Scale vector used to build the shot matrix,yes
+ST06,D_80121EE4,St06_area_bg_tbl,Background number of each area,yes
+ST06,D_801220A0,St06_area_obj_list_tbl,Object list of each area,yes
+ST06,D_80122208,St06_area_exit_tbl,Per area table put at 0x1F800050 on entering,guess
+ST06,D_80122220,St06_area_light_tbl,Light and fog settings of each area,yes
+ST06,D_80122310,St06_area_block_look_tbl,Sets of block looks picked by the area index table,yes
+ST06,D_801224F0,St06_area_block_look_index_tbl,Which block look set each area uses,yes
+ST06,D_80122610,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST06,D_80122650,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST06,D_80122668,St06_area0_first_check_pos,First point tested for map attribute 0x4B to pick removed entries,yes
+ST06,D_80122678,St06_area0_phase2_check_pos,Second point tested for map attribute 0x4B in phase 2,yes
+ST06,D_80122680,St06_area0_phase6_check_pos,Second point tested for map attribute 0x4B in phase 6 and later,yes
+ST06,D_801226A4,St06_exit_lock_no_tbl,Exit numbers given to the exit lock list,yes
+ST06,D_801226AC,St06_exit_lock_state_tbl,Exit lock settings by story phase,yes
+ST06,D_8012271C,St06_actor_pair_place_tbl,Placement records of the usual pair of actors,yes
+ST06,D_80122744,Scene0B_cue_tbl,Cue list of scene 0x0B,yes
+ST06,D_80122754,Scene0B_talk_script_tbl,Talk steps that the two actors follow,yes
+ST06,D_80122894,Scene0B_camera_script_0,Camera script number 0 of the talk,yes
+ST06,D_80122898,Scene0B_camera_script_1,Camera script number 1 of the talk,yes
+ST06,D_8012289C,Scene0B_camera_script_2,Camera script number 2 of the talk,yes
+ST06,D_801228A0,Scene0B_camera_script_3,Camera script number 3 of the talk,yes
+ST06,D_80123240,Scene0F_cue_list_tbl,Cue list of scene 0x0F,yes
+ST06,D_801239F4,Scene12_cue_start_spawn,Scene actor entry that Scene12_cue_start puts in play,yes
+ST06,D_80123A08,Scene12_cue_1_0_spawn,Scene actor entry that Scene12_cue_1_0 puts in play,yes
+ST06,D_80123A1C,Scene12_slot2_actor_place,Placement record of the slot 2 actor,yes
+ST06,D_80123E70,Scene12_cue_list_tbl,Cue list of scene 0x12,yes
+ST06,D_80123EF0,Scene12_bg0_flags,Value written to the flags of background layer 0,guess
+ST06,D_80123EF2,Scene12_bg0_x,X value written for background layer 0,guess
+ST06,D_80123EF4,Scene12_bg0_y,Y value written for background layer 0,guess
+ST06,D_80123EF6,Scene12_bg_layer_tbl,Settings of background layers 1 to 4,yes
+ST06,D_80123F4C,St06_actor_pair2_place_tbl,Placement records of the second pair of actors,yes
+ST06,D_801245AC,Scene1A_player_script_tbl,Player routines of scene 0x1A by player script number,yes
+ST06,D_801245F0,Scene1B_step_tbl,Routine of each step of scene 0x1B,yes
+ST06,D_8012462C,Scene59_karma_bit0_no,Karma entry added for bit 0 of the scene byte,yes
+ST06,D_8012462E,Scene59_karma_bit1_no,Karma entry added for bit 1 of the scene byte,yes
+ST06,D_80124630,Scene59_karma_bit2_no,Karma entry added for bit 2 of the scene byte,yes
+ST06,D_801247F4,Scene59_cue_3_1_cue_tbl,Cue list that Scene59_cue_3_1 gives the scene,yes
+ST06,D_80124954,Scene62_player_script_tbl,Player routines of scene 0x62 by player script number,yes
+ST06,D_80124978,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST06,D_80124984,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST06,D_80124988,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST06,D_80124998,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST06,D_80125158,Actor05_r5_v1_examine_box,Box that Actor05_r5_v1_init sets for examining the actor,yes
+ST06,D_80125164,Actor0B_variant_tbl,Variants of Actor0B_main picked by its variant,yes
+ST06,D_80125170,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST06,D_80125178,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST06,D_80125184,Actor14_type_tbl,Routines of Actor14_main picked by its type,yes
+ST06,D_8012518C,Actor14_setup_examine_box,Box that Actor14_setup sets for examining the object,yes
+ST06,D_801251C0,Actor14_r1_v1_examine_box,Box that Actor14_r1_v1_init sets for examining the actor,yes
+ST06,D_801251E0,Actor14_r2_variant_tbl,Routine of each variant of actor 0x14 routine 2,yes
+ST06,D_801251E4,Actor14_r2_examine_box,Box that Actor14_r2_init sets for examining the actor,yes
+ST06,D_801251F0,Actor14_r11_variant_tbl,Routine of each variant of actor 0x14 routine 11,yes
+ST06,D_8012526C,Actor23_body_box,Body box of actor 0x23,yes
+ST06,D_80125384,Actor24_r3_body_box,Body box of actor 0x24 routine 3,yes
+ST06,D_80125390,Actor24_r3_examine_box,Box that Actor24_r3_init sets for examining the object,yes
+ST06,D_801253BC,Actor25_r2_type_tbl,Routines of Actor25_r2_main picked by its type,yes
+ST06,D_801253C4,Actor25_r2_setup_examine_box,Box that Actor25_r2_setup sets for examining the object,yes
+ST06,D_801253F8,Actor25_r4_examine_box,Box that the routine 4 set-ups of actor 0x25 set for examining,yes
+ST06,D_80125404,Actor25_r11_variant_tbl,Routine of each variant of actor 0x25 routine 11,yes
+ST06,D_80125440,Actor26_r4_examine_box,Box that the routine 4 set-ups of actor 0x26 set for examining,yes
+ST06,D_80125458,Actor28_r2_body_box,Body box of actor 0x28 routine 2,yes
+ST06,D_80125470,Actor2A_r1_body_box,Body box of actor 0x2A routine 1,yes
+ST06,D_8012547C,Actor2D_variant_tbl,Variants of Actor2D_main picked by its variant,yes
+ST06,D_80125480,Actor2D_v0_mode_tbl,Routine of each mode run before the mesh swap,guess
+ST06,D_80125568,Actor3F_variant_tbl,Variants of Actor3F_main picked by its variant,yes
+ST06,D_80125904,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST06,D_8012B0F7,Shot00_hit_radius_tbl,Hit sphere radius in the record of each shot variant,yes
+ST06,D_8012B0F9,Shot00_hit_attack_tbl,Attack value in the record of each shot variant,yes
+ST06,D_8012B6E8,Shot2D_body_box,Body box of shot 0x2D,yes
+ST06,D_8012B6F4,Shot2D_route_tbl,Rectangles driven through in turn when bit 0x40 is clear,yes
+ST06,D_8012B724,Shot2D_alt_route_tbl,Rectangles driven through in turn when bit 0x40 is set,yes
+ST06,D_8012B74C,Shot2D_puff_offset_tbl,Offsets of the four puffs for each of the offset sets,yes
+ST06,D_8012B838,Shot10_scale,Scale vector used to build the shot matrix,yes
+ST06,D_8012B848,Shot11_variant_tbl,Variants of Shot11_main picked by its variant,yes
+ST06,D_8012B850,Shot11_path_mode_tbl,Modes of Shot11_path_main picked by its mode,yes
+ST06,D_8012B874,Shot11_examine_mode_tbl,Modes of Shot11_examine_main picked by its mode,yes
+ST06,D_8012B88C,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST06,D_8012B904,Shot11_examine_box,Box set for examining the object,yes
+ST06,D_8012B92C,Effect0B_emitter_tbl,Routine of each emitter variant of effect 0x0B,yes
+ST06,D_8012B93C,Effect0B_particle_tbl,Routine of each drawn particle variant of effect 0x0B,yes
+ST06,D_8012BA00,Scene1B_camera_moved,Set while the scene camera still has to be returned,yes
+ST06,D_8012BA08,Actor05_r5_talk_heading,Heading toward the player kept when the actor was examined,yes
+ST06,D_8012BA10,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST06,D_8012BA20,Actor14_talk_camera_target,Point above the actor head that the talk camera aims at,yes
+ST06,D_8012BA30,Actor14_r1_talk_heading,Heading toward the player kept when the actor was examined,yes
+ST06,D_8012BA38,Actor14_r2_talk_heading,Heading toward the player kept when the actor was examined,yes
+ST06,D_8012BA40,Actor14_r11_camera_target,Point above the actor head that the talk camera aims at,yes
+ST06,D_8012BA50,Actor24_r3_ahead_fixed_pos,Fixed-point position moved ahead of the actor at set-up,guess
+ST06,D_8012BA60,Actor25_r2_camera_target,Point above the actor head that the talk camera aims at,yes
+ST06,D_8012BA70,Actor25_r4_talk_heading,Heading toward the player kept when the actor was examined,yes
+ST06,D_8012BA78,Actor25_r11_camera_target,Point above the actor head that the talk camera aims at,yes
+ST06,D_8012BA88,Actor26_r4_talk_heading,Heading toward the player kept when the actor was examined,yes
+ST06,D_8012BAA4,Small_obj13_partner_gone_count,Count of kind 0x20 members that are gone,yes
+ST06,D_8012BAA8,Small_obj13_request4_count,Count of request 4s served for the kind 0x23 members,yes
+ST06,D_8012BAC8,Small_obj1D_car_tbl,Pointers to the car shots of the controller by member number,yes
+ST06,D_8012BB24,Eve_work08_effect_1,Entry 1 of the six effect pointers of event work 0x08,yes
+ST06,D_8012BB28,Eve_work08_effect_2,Entry 2 of the six effect pointers of event work 0x08,yes
+ST06,D_8012BB2C,Eve_work08_effect_3,Entry 3 of the six effect pointers of event work 0x08,yes
+ST06,D_8012BB30,Eve_work08_effect_4,Entry 4 of the six effect pointers of event work 0x08,yes
+ST06,D_8012BB34,Eve_work08_effect_5,Entry 5 of the six effect pointers of event work 0x08,yes
+ST06,D_8012BB60,Shot2D_puff_fixed_pos,Fixed-point position used to place a puff,yes
+ST06,D_8012BB70,Shot2D_target_pos,Centre of the current route rectangle then the offset to it,yes
+ST06,D_8012BB78,Shot2D_puff_pos,Short position used to place a puff,yes
+ST06,D_8012BB80,Shot2D_route_end_no,Number of the last rectangle of the route,yes
+ST06,D_8012BE94,Scene0D_slot3_actor,Scene actor of slot 3 used by the area routine and scene task,yes
+ST06,D_8012BE98,Scene0D_slot4_actor,Scene actor of slot 4 used by the area routine and scene task,yes
+ST06,D_8012BECC,St06_actor_pair_second,Second actor remembered by the pair spawn,yes
+ST07,D_80105658,St06_area_bg_tbl,Background number of each area,yes
+ST07,D_80105728,St07_area_obj_list_tbl,Object list of each area,yes
+ST07,D_80105760,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST07,D_80105780,St07_area_light_tbl,Light and fog settings of each area,yes
+ST07,D_801058C0,St07_area_block_look_tbl,Sets of block looks picked by the area index table,yes
+ST07,D_80105B00,St07_area_block_look_index_tbl,Which block look set each area uses,yes
+ST07,D_80105B40,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST07,D_80105B8C,Scene0A_step_start_spawn,Scene actor entry that Scene0A_step_start puts in play,yes
+ST07,D_80105BA0,Scene0A_cue_1_actor_tbl,Placement records of the three actors of cue 1,yes
+ST07,D_80105BDC,Scene0A_cue_2_actor_tbl,Placement records of the three actors of cue 2,yes
+ST07,D_80105C18,Scene0A_cue_3_actor_tbl,Placement records of the five actors of cue 3,yes
+ST07,D_80105C7C,Scene0A_cue_4_actor_tbl,Placement records of the three actors of cue 4,yes
+ST07,D_80105CB8,Scene0A_cue_4_object_tbl,Records of the fourteen scene objects of cue 4,yes
+ST07,D_80106124,Scene0A_bg_layer_tbl,Flags and scroll of the eight background layers at the start,yes
+ST07,D_80106394,Scene24_actor_tbl,Placement records of the ten scene objects,yes
+ST07,D_80106448,Scene24_camera_script,Camera script of scene 0x24,yes
+ST07,D_801066D0,Actor0B_r10_variant_tbl,Variants of Actor0B_r10_main picked by its variant,yes
+ST07,D_80106720,Big_actor09_r22_face_a_list_tbl,Frame lists of the first texture animation,yes
+ST07,D_801067F4,Big_actor09_r22_face_b_list_tbl,Frame lists of the second texture animation,yes
+ST07,D_8010682C,Big_actor09_r22_face_a_cue_tbl,Cues of the first texture animation,yes
+ST07,D_80106844,Big_actor09_r22_face_b_cue_tbl,Cues of the second texture animation,yes
+ST07,D_8010687C,Big_actor09_r22_face_a_phase6_cue_tbl,Cues of the first texture animation in story phase 6,yes
+ST07,D_801068AC,Big_actor09_r22_face_b_phase6_cue_tbl,Cues of the second texture animation in story phase 6,yes
+ST07,D_80106944,Big_actor0B_r10_face_a_tbl,First frame list of each face pair,yes
+ST07,D_80106950,Big_actor0B_r10_face_b_tbl,Second frame list of each face pair,yes
+ST07,D_80106A38,Big_actor0B_r22_face_a_list_tbl,Frame lists of the first texture animation,yes
+ST07,D_80106AC8,Big_actor0B_r22_face_b_list_tbl,Frame lists of the second texture animation,yes
+ST07,D_80106B0C,Big_actor0B_r22_face_a_cue_tbl,Cues of the first texture animation,yes
+ST07,D_80106B20,Big_actor0B_r22_face_b_cue_tbl,Cues of the second texture animation,yes
+ST07,D_80106B7C,Big_actor0B_r22_face_phase6_cue_tbl,Cues used by both texture animations in story phase 6,yes
+ST07,D_80106C14,Effect08_emitter_tbl,Routine of each emitter variant of effect 0x08,yes
+ST07,D_80106C1C,Effect08_particle_tbl,Routine of each drawn particle variant of effect 0x08,yes
+ST07,D_80108C10,Big_actor09_r22_face_a,Running state of the first texture animation,yes
+ST07,D_80108C18,Big_actor09_r22_face_b,Running state of the second texture animation,yes
+ST07,D_80108C20,Big_actor09_r22_face_a_cue,Next cue of the first texture animation,yes
+ST07,D_80108C24,Big_actor09_r22_face_b_cue,Next cue of the second texture animation,yes
+ST07,D_80108C28,Big_actor0B_r22_face_a,Running state of the first texture animation,yes
+ST07,D_80108C30,Big_actor0B_r22_face_b,Running state of the second texture animation,yes
+ST07,D_80108C38,Big_actor0B_r22_face_a_cue,Next cue of the first texture animation,yes
+ST07,D_80108C3C,Big_actor0B_r22_face_b_cue,Next cue of the second texture animation,yes
+ST08,D_80100004,Map_spot_block_pos,Fixed position of the map block whose model is changed,yes
+ST08,D_80112434,St08_area_bg_tbl,Background number of each area,yes
+ST08,D_8011262C,St08_area_obj_list_tbl,Object list of each area,yes
+ST08,D_801127DC,Stage_area_exit_tbl,Table of area changes for each area,yes
+ST08,D_801127F4,St08_area_light_tbl,Light and fog settings of each area,yes
+ST08,D_801128E4,St08_area_block_look_tbl,Sets of block looks picked by the area index table,yes
+ST08,D_8011295C,St08_area_block_look_index_tbl,Which block look set each area uses,yes
+ST08,D_80112974,St08_phase5_block_pos,Point of the map block whose model is changed from story phase 5,guess
+ST08,D_8011297C,St08_flag_scene_tbl,Story flags each paired with the scene to start,yes
+ST08,D_80112F70,St08_area1_actor_tbl,Actors spawned by the area 1 routines of phases 2 to 4,yes
+ST08,D_80112F78,St08_area2_actor_tbl,Actors spawned by the area 2 routine,yes
+ST08,D_80112F80,St08_area0_phase2_actor_tbl,Actors of area 0 in story phases 2 to 4,yes
+ST08,D_80112F88,St08_area0_phase6_actor_tbl,Actors of area 0 in story phases 6 and 7,yes
+ST08,D_80112F90,St08_area5_actor_tbl,Actors spawned by the area 5 routine,yes
+ST08,D_80112F98,St08_area0_phase8_actor_tbl,Actors of area 0 in story phase 8,yes
+ST08,D_80112FA0,St08_area0_phase9_actor_tbl,Actors of area 0 in story phase 9,yes
+ST08,D_80112FA8,St08_area0_phase10_actor_tbl,Actors of area 0 in story phase 10,yes
+ST08,D_801130D0,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST08,D_80113110,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST08,D_80113128,St08_exit_lock_no_tbl,Exit numbers given to the exit lock list,yes
+ST08,D_80113130,St08_exit_lock_state_tbl,Exit lock settings by story phase,yes
+ST08,D_80113190,St08_area1_flag22E_actor_place,Actor spawned when story flags 0x22E and 0x22F are set,yes
+ST08,D_801131A4,St08_area1_flag55_actor_place,Actor spawned when flag 0x55 is set and 0x233 is clear,yes
+ST08,D_801131B8,St08_area5_first_actor_place,First actor of area 5 while flag 0x234 is clear,yes
+ST08,D_801131CC,St08_area5_flag234_actor_place,First actor of area 5 once flag 0x234 is set,yes
+ST08,D_801131E0,St08_area5_prep_actor_tbl,Two more actors spawned by the area 5 set-up,yes
+ST08,D_80113220,Scene51_prize_base,Base money of the level 3 win prize,yes
+ST08,D_80113224,Scene51_par_hit_count,Hit count that the level 3 bonus is measured from,yes
+ST08,D_80113AAC,Actor08_mode0_act_tbl,Actions of Actor08_mode0 picked by its act,yes
+ST08,D_80113AB4,Actor08_mode1_act_tbl,Actions of Actor08_mode1 picked by its act,yes
+ST08,D_80113AC4,Actor08_mode2_act_tbl,Actions of Actor08_mode2 picked by its act,yes
+ST08,D_80113AE0,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST08,D_80113AE8,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST08,D_80113B24,Actor4A_r1_examine_box,Box that Actor4A_r1_init sets for examining the object,yes
+ST08,D_80113B68,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST08,D_80113B74,Actor62_body_box,Body box that Actor62_init sets,yes
+ST08,D_80113FF8,Shot11_variant_tbl,Variants of Shot11_main picked by its variant,yes
+ST08,D_8011403C,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST08,D_801140B4,Shot11_examine_box,Box set for examining the object,yes
+ST08,D_80114118,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST08,D_80114134,Small_obj18_mode2_act_tbl,Actions of Small_obj18_mode2 picked by its act,yes
+ST08,D_80114144,Small_obj18_examine_box,Box that Small_obj18_init sets for examining the object,yes
+ST08,D_80114150,Small_obj18_blast_offset_tbl,X offset of the blast for each facing,yes
+ST08,D_80114230,Small_obj33_time_limit_tbl,Time limit of each rank of the balloon game,yes
+ST08,D_80114244,Small_obj33_prize_base,Base zenny of the rank 3 win prize,yes
+ST08,D_80114248,Small_obj33_bonus_time_limit,Time under which the rank 3 bonus is counted,yes
+ST08,D_801143A8,Small_obj39_examine_box,Box that Small_obj39_init sets for examining the object,yes
+ST08,D_80118054,Effect0B_emitter_tbl,Routine of each emitter variant of effect 0x0B,yes
+ST08,D_80118064,Effect0B_particle_tbl,Routine of each drawn particle variant of effect 0x0B,yes
+ST08,D_80118345,Eve_work0F_anim0_frame_tbl,Frame numbers of texture animation 0 read by step,yes
+ST08,D_8011837F,Eve_work0F_anim1_frame_tbl,Frame numbers of texture animation 1 read by step,yes
+ST08,D_801183B9,Eve_work0F_anim2_frame_tbl,Frame numbers of texture animation 2 read by step,yes
+ST08,D_801183F3,Eve_work0F_anim3_frame_tbl,Frame numbers of texture animation 3 read by step,yes
+ST08,D_8011842D,Eve_work0F_anim4_frame_tbl,Frame numbers of texture animation 4 read by step,yes
+ST08,D_80118469,Eve_work0F_u1_tbl,Texture u of the second corner of each quad,yes
+ST08,D_8011846A,Eve_work0F_u2_tbl,Texture u of the third corner of each quad,yes
+ST08,D_8011846B,Eve_work0F_u3_tbl,Texture u of the fourth corner of each quad,yes
+ST08,D_80118485,Eve_work12_anim0_frame_tbl,Frame numbers of texture animation 0 read by step,yes
+ST08,D_801184BF,Eve_work12_anim1_frame_tbl,Frame numbers of texture animation 1 read by step,yes
+ST08,D_801184F8,Eve_work12_u0_tbl,Texture u of corner 0 of each quad,yes
+ST08,D_801184F9,Eve_work12_u1_tbl,Texture u of corner 1 of each quad,yes
+ST08,D_801184FA,Eve_work12_u2_tbl,Texture u of corner 2 of each quad,yes
+ST08,D_801184FB,Eve_work12_u3_tbl,Texture u of corner 3 of each quad,yes
+ST08,D_80118500,Eve_work12_v0_tbl,Texture v of corner 0 of each quad,yes
+ST08,D_80118501,Eve_work12_v1_tbl,Texture v of corner 1 of each quad,yes
+ST08,D_80118502,Eve_work12_v2_tbl,Texture v of corner 2 of each quad,yes
+ST08,D_80118503,Eve_work12_v3_tbl,Texture v of corner 3 of each quad,yes
+ST08,D_80118518,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST08,D_80118528,Actor62_talk_camera_target,Point above the actor that the talk camera aims at,yes
+ST08,D_80118548,Small_obj1D_car_tbl,Pointers to the car shots of the controller by member number,yes
+ST09,D_8010014C,Actor04_hit_dir_origin,Starting point from which the heading of a hit is measured,guess
+ST09,D_80100180,Actor19_damage_zero_point,Zero point the hit point heading is measured from,yes
+ST09,D_8011C9A0,Actor0E_place_tbl,Placement records of the second actor picked by script byte,yes
+ST09,D_8011DAD0,St09_area_light_tbl,Light and fog settings of each area,yes
+ST09,D_8011DC38,St09_area_block_look_tbl,Sets of block looks picked by the area index table,yes
+ST09,D_8011DC90,St09_area_block_look_index_tbl,Which block look set each area uses,yes
+ST09,D_8011DD20,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST09,D_8011DE34,Actor02_hit_dir_origin,Point from which the heading of a hit direction is measured,guess
+ST09,D_8011DE81,Actor03_hurt_back_time_tbl,Byte pairs that time each bounce of the knock back,yes
+ST09,D_8011DEE4,Actor04_anim_tbl,Animation data pointer given to actor 0x04 at set-up,guess
+ST09,D_8011DF58,Actor13_r1_examine_box,Box that Actor13_r1_init sets for examining the object,yes
+ST09,D_8011DFBC,Actor35_main_variant_tbl,Routine of each variant of actor 0x35,yes
+ST09,D_8011DFF0,Actor37_body_box,Body box of actor 0x37,yes
+ST09,D_8011E030,Actor37_act_walk_step_tbl,Steps of Actor37_act_walk picked by its step,yes
+ST09,D_8011E04C,Actor37_act_chase_step_tbl,Steps of Actor37_act_chase picked by its step,yes
+ST09,D_8011E060,Actor37_act_stand_attack_step_tbl,Steps of Actor37_act_stand_attack picked by its step,yes
+ST09,D_8011E07C,Actor37_act_jump_step_tbl,Routine of each step of the jump action,yes
+ST09,D_8011E088,Actor37_act_fade_step_tbl,Steps of Actor37_act_fade_run picked by its step,yes
+ST09,D_8011E1B4,Big_actor02_act10_box_x,Player box that starts action 10: corner x,yes
+ST09,D_8011E1B6,Big_actor02_act10_box_z,Player box that starts action 10: corner z,yes
+ST09,D_8011E1B8,Big_actor02_act10_box_w,Player box that starts action 10: width,yes
+ST09,D_8011E1BA,Big_actor02_act10_box_d,Player box that starts action 10: depth,yes
+ST09,D_8011E1C0,Big_actor02_walk_box_x,Box the walking actor must stay in: corner x,yes
+ST09,D_8011E1C2,Big_actor02_walk_box_z,Box the walking actor must stay in: corner z,yes
+ST09,D_8011E1C4,Big_actor02_walk_box_w,Box the walking actor must stay in: width,yes
+ST09,D_8011E1C6,Big_actor02_walk_box_d,Box the walking actor must stay in: depth,yes
+ST09,D_8011E1CC,Big_actor02_turn_rect0,First rectangle whose center the actor can turn toward,yes
+ST09,D_8011E1F0,Big_actor02_turn_rect1,Second rectangle whose center the actor can turn toward,yes
+ST09,D_8011E22C,Big_actor02_player_box_x,Box the player must be in for patrol: corner x,yes
+ST09,D_8011E22E,Big_actor02_player_box_z,Box the player must be in for patrol: corner z,yes
+ST09,D_8011E230,Big_actor02_player_box_w,Box the player must be in for patrol: width,yes
+ST09,D_8011E232,Big_actor02_player_box_d,Box the player must be in for patrol: depth,yes
+ST09,D_8011E238,Big_actor02_wait_box0,First box that wakes the waiting actor onto the route,yes
+ST09,D_8011E244,Big_actor02_wait_box1,Second box that wakes the waiting actor onto the route,yes
+ST09,D_8011E24C,Big_actor02_run_blast_dist_tbl,Forward distance of each footfall blast while running,yes
+ST09,D_8011E254,Big_actor02_route_blast_dist_tbl,Forward distance of each footfall blast on the route,yes
+ST09,D_8011E25C,Big_actor02_die_blast_angle_tbl,Turn added to the heading for each death blast,yes
+ST09,D_8011E268,Big_actor02_slam_blast_dist_tbl,Forward distance of each slam blast,yes
+ST09,D_8011E270,Big_actor02_slam_patrol_blast_dist_tbl,Forward distance of each patrol slam blast,yes
+ST09,D_8011E2D0,Shot09_frame_uv_tbl,Texture u and v of each of the four picture frames,yes
+ST09,D_8011E3AC,Eve_work00_scroll_mode_tbl,Mode routines of event work 0x00 picked by byte 8,guess
+ST09,D_8011E4EC,Small_obj05_sphere_attack_tbl,Attack word of the container hit sphere by variant high bits,yes
+ST09,D_8011E4F4,Small_obj05_sphere_group_tbl,Group word of the container hit sphere by variant high bits,yes
+ST09,D_8011E4FC,Small_obj05_swell_scale,Scale the breaking container swells with,yes
+ST09,D_8011E930,Actor02_saved_pos,Position of the actor kept while its two effects are placed,yes
+ST09,D_8011E938,Actor02_saved_fixed,Fixed point position kept while the two effects are placed,yes
+ST09,D_8011E949,Actor04_alarm_count_tbl,Alarm count of each group picked by byte 0xD of the actor,guess
+ST09,D_8011E950,Actor0E_saved_pos,Position of the actor kept while its two effects are placed,yes
+ST09,D_8011E958,Actor0E_saved_fine,Fine position kept while the two effects are placed,yes
+ST09,D_8011E968,Actor13_r1_trail_pos,Scratch position of the trail effect left while leaving,yes
+ST09,D_8011E96A,Actor13_r1_trail_pos_y,Y of the scratch position of the trail effect,yes
+ST09,D_8011E96C,Actor13_r1_trail_pos_z,Z of the scratch position of the trail effect,yes
+ST09,D_8011E970,Actor13_r1_trail_fixed,Scratch fixed point position of the trail effect,yes
+ST09,D_8011E988,Shot0A_play_temp_svec,Scratch short vector for rotation and saved position,yes
+ST09,D_8011E990,Shot0A_play_temp_lvec,Scratch long vector for scale and saved fixed position,yes
+ST09,D_8011E9A0,Shot0A_lob_player_pos,Player position saved while the lob target is worked out,yes
+ST09,D_8011E9A8,Shot0A_saved_player_fixed,Player fixed point block saved while working out the lob,yes
+ST09,D_8011E9B8,Shot0B_scale,Scale vector x of the shot matrix,yes
+ST09,D_8011E9BC,Shot0B_scale_y,Y of the scale vector of the shot matrix,yes
+ST09,D_8011E9C0,Shot0B_scale_z,Z of the scale vector of the shot matrix,yes
+ST09,D_8011E9C8,Eve_work00_first_record,First kept record of model 0x50000,yes
+ST09,D_8011E9CC,Eve_work00_second_record,Second kept record of model 0x50000,yes
+ST09,D_8011E9D0,Small_obj00_old_big_actor_bits,Big actor live bits of the last frame,yes
+ST09,D_8011E9D4,Small_obj00_old_actor_bits,Actor live bits of the last frame,yes
+ST09,D_8011E9D8,Small_obj00_old_shot_bits,Shot live bits of the last frame,yes
+ST09,D_8011E9DC,Small_obj00_old_small_obj_bits,Small object live bits of the last frame,yes
+ST09,D_8015C002,Stage_map_block_y_tbl,Height of each map block record,yes
+ST09,D_8015C004,Stage_map_block_z_tbl,Z of each map block record,yes
+ST0A,D_80100304,Small_obj12_scale,Scale of one eighth for the matrix of small object 0x12,yes
+ST0A,D_8011499C,Stage_area_bg_tbl,Background of each area,yes
+ST0A,D_801149C8,St07_area_obj_list_tbl,Object list of each area,yes
+ST0A,D_80114A14,Stage_area_exit_tbl,Exit table of each area,yes
+ST0A,D_80114A18,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST0A,D_80114A40,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST0A,D_80114AD8,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST0A,D_80114B08,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST0A,D_80114EB8,St0A_area0_phase1_actor_tbl,Actors spawned by the area 0 phase 1 routine,yes
+ST0A,D_80114EC8,St0A_area0_phase6_actor_tbl,Actors spawned once by the area 0 routine of phase 6,guess
+ST0A,D_80114ED0,St0A_area0_phase7_actor_tbl,Actors spawned once by the area 0 routine of phase 7,guess
+ST0A,D_80114ED8,St0A_area0_phase8_actor_tbl,Actors spawned once by the area 0 routine of phase 8,guess
+ST0A,D_80114EE0,St0A_area0_phase9_actor_tbl,Actors spawned once by the area 0 routine of phase 9,guess
+ST0A,D_80114EE8,St0A_exit_lock_tbl,Exit lock list common to all story phases,yes
+ST0A,D_80114EF0,St0A_phase_exit_lock_tbl,Exit lock list of 8 bytes for each story phase,yes
+ST0A,D_80114FE8,Scene14_start_camera,Camera script set by the first step of scene 0x14,yes
+ST0A,D_80115034,Scene14_start_cue_list,First cue list of scene 0x14,yes
+ST0A,D_80115044,Scene14_run_camera,Camera script of the run step of scene 0x14,yes
+ST0A,D_80115508,Scene15_cue_0_2_actor_tbl,Actor records spawned by cue 0 2 of scene 0x15,yes
+ST0A,D_8011551C,Scene15_cue_0_1_actor_tbl,Actor records spawned by cue 0 1 of scene 0x15,yes
+ST0A,D_80115558,Scene15_start_camera,Camera script set by the first step of scene 0x15,yes
+ST0A,D_801155A4,Scene15_start_cue_list,First cue list of scene 0x15,yes
+ST0A,D_801155B4,Scene15_run_camera,Camera script of the run step of scene 0x15,yes
+ST0A,D_80115914,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST0A,D_80115920,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST0A,D_80115924,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST0A,D_80115934,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST0A,D_80116130,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST0A,D_80116138,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST0A,D_801163D5,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST0A,D_801163E1,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST0A,D_80116558,Shot09_frame_uv_tbl,Texture u and v of each of the four picture frames,yes
+ST0A,D_80116574,Effect00_piece_mode_tbl,Mode routines of an emitter piece,yes
+ST0A,D_80116594,Eve_work0D_variant_tbl,Variants of Eve_work0D_main picked by its variant,yes
+ST0A,D_8011B608,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST0B,D_801000B8,Scene23_blast_spot_tbl,Eight places the random blasts of scene 0x23 pick from,yes
+ST0B,D_80100284,Shot12_scale,Scale of the model matrix of shot 0x12,yes
+ST0B,D_80119354,Stage_area_bg_tbl,Background setup value for each area,yes
+ST0B,D_80119554,Stage_obj_list_tbl,Placement list of each area,yes
+ST0B,D_801195EC,Stage_area_exit_tbl,Table of area changes of each area,yes
+ST0B,D_8011960C,Stage_area_light_tbl,Second block look argument of each area of 0x28 bytes,yes
+ST0B,D_8011974C,Stage_block_look_tbl,Block look sets picked by the area look index,yes
+ST0B,D_80119774,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST0B,D_80119814,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST0B,D_80119890,St0B_area2_phase6_actor_tbl,First actor table of area 2 in story phase 6,yes
+ST0B,D_80119898,St0B_area2_phase6_alt_actor_tbl,Actor table used when flag 0x27 is on and 0x54 is off,yes
+ST0B,D_801198FC,Scene21_cue_1_2_actor_tbl,Five actor records spawned by cue 1 2 of scene 0x21,yes
+ST0B,D_80119960,Scene21_start_camera,Camera script set by the first step of scene 0x21,yes
+ST0B,D_801199B0,Scene21_run_camera,Camera script of the run step of scene 0x21,yes
+ST0B,D_80119C9C,Scene21_start_cue_list,First cue list of scene 0x21,yes
+ST0B,D_80119D14,Scene23_start_actor_tbl,Actor records spawned at the start of scene 0x23,yes
+ST0B,D_80119D28,Scene23_cue_3_0_spawn,Scene actor entry that Scene23_cue_3_0 puts in play,yes
+ST0B,D_80119D3C,Scene23_cue_6_0_actor_tbl,Actor records spawned by cue 6 0 and cue 2 0,guess
+ST0B,D_80119D50,Scene23_cue_1_0_spawn,Scene actor entry that Scene23_cue_1_0 puts in play,yes
+ST0B,D_80119D64,Scene23_cue_4_0_actor_tbl,Actor records spawned by cue 4 0 and cue 2 0,guess
+ST0B,D_80119DDC,Scene23_start_camera,Camera script set by the first step of scene 0x23,yes
+ST0B,D_8011A2F8,Scene26_start_shot,Spawn record of the shot made at the start of scene 0x26,yes
+ST0B,D_8011A3C4,Scene26_start_camera,Camera script of the first view of scene 0x26,yes
+ST0B,D_8011A410,Scene26_start_cue_list,First cue list of scene 0x26,yes
+ST0B,D_8011A520,Big_actor09_r8_first_face_tbl,First face script of each script pair,yes
+ST0B,D_8011A548,Big_actor09_r8_second_face_tbl,Second face script of each script pair,yes
+ST0B,D_8011A6E4,Big_actor09_r9_first_face_tbl,First face script of each script pair,yes
+ST0B,D_8011A720,Big_actor09_r9_second_face_tbl,Second face script of each script pair,yes
+ST0B,D_8011A8D0,Big_actor0B_r5_first_face_tbl,First face script of each script pair,yes
+ST0B,D_8011A904,Big_actor0B_r5_second_face_tbl,Second face script of each script pair,yes
+ST0B,D_8011AA90,Big_actor0B_r6_first_face_tbl,First face script of each script pair,yes
+ST0B,D_8011AAC0,Big_actor0B_r6_second_face_tbl,Second face script of each script pair,yes
+ST0B,D_8011AB24,Big_actor0C_route_tbl,Route waypoints of each area,yes
+ST0B,D_8011AB48,Big_actor0C_body_box,Body box of big actor 0x0C,guess
+ST0B,D_8011AB54,Big_actor0C_partner_offset_x,X offset of the part actor from the body,yes
+ST0B,D_8011AB56,Big_actor0C_partner_offset_y,Y offset of the part actor from the body,yes
+ST0B,D_8011AB58,Big_actor0C_partner_offset_z,Z offset of the part actor from the body,yes
+ST0B,D_8011AB5C,Big_actor0C_rise_start,Start position and heading of the rise action,yes
+ST0B,D_8011ABA4,Big_actor0C_show_delay_tbl,Delay before each group of hidden parts is shown,yes
+ST0B,D_8011ABA6,Big_actor0C_show_part_tbl,Parts shown in each group ended by 0xFF,yes
+ST0B,D_8011ABC4,Big_actor0C_gun_sweep_tbl,Sweep speeds of a gun picked at random,yes
+ST0B,D_8011ABCC,Big_actor0C_gun_offset_x,X offset of a gun shot from its joint,yes
+ST0B,D_8011ABCE,Big_actor0C_gun_offset_y,Y offset of a gun shot from its joint,yes
+ST0B,D_8011ABD0,Big_actor0C_gun_offset_z,Z offset of a gun shot from its joint,yes
+ST0B,D_8011ABD4,Big_actor0C_homing_offset_x,X offset of the held homing shot,yes
+ST0B,D_8011ABD6,Big_actor0C_homing_offset_y,Y offset of the held homing shot,yes
+ST0B,D_8011ABD8,Big_actor0C_homing_offset_z,Z offset of the held homing shot,yes
+ST0B,D_8011ABDC,Big_actor0C_zone_part_tbl,Model part flashed for each hit zone,yes
+ST0B,D_8011ABE4,Big_actor0C_shot_offset_x,X offset of a fired shot from joint 2,yes
+ST0B,D_8011ABE6,Big_actor0C_shot_offset_y,Y offset of a fired shot from joint 2,yes
+ST0B,D_8011ABE8,Big_actor0C_shot_offset_z,Z offset of a fired shot from joint 2,yes
+ST0B,D_8011ABFC,Big_actor0C_trail_mask,Mask passed to the spawn of the three row trail,guess
+ST0B,D_8011B3A8,Actor12_variant_tbl,Variants of Actor12_main picked by its variant,yes
+ST0B,D_8011B4DB,Shot00_hit_radius_tbl,Hit sphere radius in the record of each shot variant,yes
+ST0B,D_8011B4DD,Shot00_hit_attack_tbl,Attack value in the record of each shot variant,yes
+ST0B,D_8011B61D,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST0B,D_8011B629,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST0B,D_8011B778,Shot10_scale,Scale vector used to build the shot matrix,yes
+ST0B,D_8011BBC0,Shot12_v3_examine_box,Box that Shot12_v3_init sets for examining the object,yes
+ST0B,D_8011BC4C,Shot20_u_tbl,Texture u of each trail quad of shot 0x20,yes
+ST0B,D_8011BC4D,Shot20_v_tbl,Texture v of each trail quad of shot 0x20,yes
+ST0B,D_8011BC60,Effect00_piece_mode_tbl,Mode routines of an emitter piece,yes
+ST0B,D_8011BC9C,Effect0B_emitter_tbl,Routine of each emitter variant of effect 0x0B,yes
+ST0B,D_8011BCAC,Effect0B_particle_tbl,Routine of each drawn particle variant of effect 0x0B,yes
+ST0B,D_8011BCD0,Effect10_width_speed_tbl,Width growth speed by variant and row,yes
+ST0B,D_8011BCE8,Effect10_width_accel_tbl,Width growth acceleration by variant and row,yes
+ST0B,D_8011BD00,Effect10_height_speed_tbl,Height growth speed of each row,yes
+ST0B,D_8011BD18,Effect10_height_accel_tbl,Height growth acceleration by variant and row,yes
+ST0B,D_8011BD30,Effect10_length_tbl,Model length for each of 32 frames of variant 5,yes
+ST0B,D_8011BD6C,Effect11_burst_tbl,Speed and picture rows used when kind is 0,yes
+ST0B,D_8011BE0C,Effect11_burst_alt_tbl,Speed and picture rows used when kind is not 0,yes
+ST0B,D_8011BE30,Effect15_rear_distance_tbl,Distance behind the owner for each size row,yes
+ST0B,D_8011BE38,Effect15_rear_size_tbl,Starting sprite size for each size row,yes
+ST0B,D_8011BE40,Effect15_rear_height_tbl,Height above the owner for each size row,yes
+ST0B,D_8011BE48,Effect15_variant_tbl,Variants of Effect15_main picked by its variant,yes
+ST0B,D_8011BE54,Effect15_rear_mode_tbl,Mode routines of the rear trail form,yes
+ST0B,D_8011BE60,Effect15_front_mode_tbl,Mode routines of the front trail form,yes
+ST0B,D_8011BE6C,Effect15_front_small_mode_tbl,Mode routines of the small front trail form,yes
+ST0B,D_8011BE78,Effect19_u_tbl,Texture u of each of the six frames,yes
+ST0B,D_8011BE79,Effect19_v_tbl,Texture v of each of the six frames,yes
+ST0B,D_8011BE84,Effect19_frame_time_tbl,Time of each of the six frames,yes
+ST0B,D_8011BE8C,Effect19_size_tbl,Sprite size of each frame,yes
+ST0B,D_8011C190,Eve_work09_first_line_tbl,Boundary lines of list 0,yes
+ST0B,D_8011C1E4,Eve_work09_second_line_tbl,Boundary lines of list 1,yes
+ST0B,D_8011C1F0,Eve_work09_third_line_tbl,Boundary lines of the other lists,yes
+ST0B,D_8011C204,Eve_work09_kind2C_pos_tbl,Spawn position and heading of each kind 0x2C actor,yes
+ST0B,D_8011C2D4,Eve_work09_kind32_pos_tbl,Spawn position and heading of each kind 0x32 actor,yes
+ST0B,D_8011C314,Eve_work09_kind32_set_tbl,Settings of each kind 0x32 actor,yes
+ST0B,D_8011C334,Eve_work09_kind2C_set_tbl,Variant and settings of each kind 0x2C actor,yes
+ST0B,D_80120350,Actor31_ahead_fixed,Fixed point position of the point 0x100 ahead,yes
+ST0B,D_8012036C,Eve_work09_kind2C_actors,Pointers to the spawned kind 0x2C actors,yes
+ST0B,D_801203D4,Eve_work09_kind32_actors,Pointers to the spawned kind 0x32 actors,yes
+ST0C,D_8010BF2C,Scene1E_start_camera,Camera script set at the start of scene 0x1E,yes
+ST0C,D_8010BF78,Scene1E_shot_camera,Second camera script of scene 0x1E set with the shot,guess
+ST0C,D_8010C078,Scene1E_play_cue_tbl,Cue list that Scene1E_play gives the scene,yes
+ST0C,D_8010C088,Scene1E_shot_cue_list,Second cue list of scene 0x1E,yes
+ST0C,D_8010C3A4,Stage_area_bg_tbl,Background of each area,yes
+ST0C,D_8010C468,Stage_obj_list_tbl,Placement list of each area,yes
+ST0C,D_8010C47E,Stage_exit_dest_stage,Stage number one exit leads to set by story phase,yes
+ST0C,D_8010C4D8,Stage_area_exit_tbl,Exit table of each area,yes
+ST0C,D_8010C4E8,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST0C,D_8010C588,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST0C,D_8010C788,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST0C,D_8010C848,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST0C,D_8010C888,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST0C,D_8010CB40,St0C_area0_phase1_actor_tbl,Actors spawned by the area 0 routines of phases 1 and 2,yes
+ST0C,D_8010CB48,St0C_area0_phase4_actor_tbl,Scene actors of the area 0 routine of phase 4,yes
+ST0C,D_8010CB50,St0C_area0_phase6_actor_tbl,Scene actors of the area 0 routine of phase 6,yes
+ST0C,D_8010CB58,St0C_area0_phase8_actor_tbl,Scene actors of the area 0 routine of phase 8,yes
+ST0C,D_8010CB60,St0C_area0_phase9_actor_tbl,Scene actors of the area 0 routine of phase 9,yes
+ST0C,D_8010CB68,St0C_area0_phase10_actor_tbl,Scene actors of the area 0 routine of phase 10,yes
+ST0C,D_8010CB70,St0C_area0_phase0_actor,Spawn record of the scene entry of area 0 phase 0,yes
+ST0C,D_8010CB98,St0C_exit_lock_tbl,Exit lock list common to all story phases,yes
+ST0C,D_8010CBA0,St0C_phase_exit_lock_tbl,Exit lock list of 8 bytes for each story phase,yes
+ST0C,D_8010CBC0,St0C_area0_phase3_lock_tbl,Exit locks set after flag 0x30 in area 0 phase 3,yes
+ST0C,D_8010CC3C,Scene18_other_stage_camera,Camera script of scene 0x18 for stages other than 0x0B,yes
+ST0C,D_8010CD3C,Scene18_st0B_camera,Camera script of scene 0x18 for stage 0x0B,yes
+ST0C,D_8010CE94,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST0C,D_8010CEA0,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST0C,D_8010CEA4,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST0C,D_8010CEB4,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST0C,D_8010D65C,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST0C,D_8010D6D9,Shot01_v_tbl,Texture v of each frame of shot 0x01,yes
+ST0C,D_8010D6E5,Shot01_v2_tbl,Texture v of each frame of the second look of shot 0x01,yes
+ST0C,D_8010D728,Shot11_examine_mode_tbl,Modes of Shot11_examine_main picked by its mode,yes
+ST0C,D_8010D740,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST0C,D_8010D7B8,Shot11_examine_box,Box set for examining the object,yes
+ST0C,D_8010D82C,Small_obj15_v1_move_tbl,Action routines of small object 0x15 variant 1,guess
+ST0C,D_8010D854,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST0C,D_8010D874,St0C_area0_prep_actor,Spawn record of the entry made while flag 0x1FF is clear,yes
+ST0C,D_801129B0,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST0CB,D_8010BE80,Scene1E_step_tbl,Steps of Scene1E_main picked by its step,yes
+ST0CB,D_8010BF2C,Scene1E_start_camera,Camera script set at the start of scene 0x1E,yes
+ST0CB,D_8010BF78,Scene1E_shot_camera,Second camera script of scene 0x1E set with the shot,guess
+ST0CB,D_8010C078,Scene1E_play_cue_tbl,Cue list that Scene1E_play gives the scene,yes
+ST0CB,D_8010C088,Scene1E_shot_cue_list,Second cue list of scene 0x1E,yes
+ST0CB,D_8010C3A4,Stage_area_bg_tbl,Background of each area,yes
+ST0CB,D_8010C468,Stage_obj_list_tbl,Placement list of each area,yes
+ST0CB,D_8010C47E,Stage_exit_dest_stage,Stage number one exit leads to set by story phase,yes
+ST0CB,D_8010C4D8,Stage_area_exit_tbl,Exit table of each area,yes
+ST0CB,D_8010C4E8,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST0CB,D_8010C588,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST0CB,D_8010C788,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST0CB,D_8010C848,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST0CB,D_8010C888,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST0CB,D_8010CB40,St0C_area0_phase1_actor_tbl,Actors spawned by the area 0 routines of phases 1 and 2,yes
+ST0CB,D_8010CB48,St0C_area0_phase4_actor_tbl,Scene actors of the area 0 routine of phase 4,yes
+ST0CB,D_8010CB50,St0C_area0_phase6_actor_tbl,Scene actors of the area 0 routine of phase 6,yes
+ST0CB,D_8010CB58,St0C_area0_phase8_actor_tbl,Scene actors of the area 0 routine of phase 8,yes
+ST0CB,D_8010CB60,St0C_area0_phase9_actor_tbl,Scene actors of the area 0 routine of phase 9,yes
+ST0CB,D_8010CB68,St0C_area0_phase10_actor_tbl,Scene actors of the area 0 routine of phase 10,yes
+ST0CB,D_8010CB70,St0C_area0_phase0_actor,Spawn record of the scene entry of area 0 phase 0,yes
+ST0CB,D_8010CB98,St0C_exit_lock_tbl,Exit lock list common to all story phases,yes
+ST0CB,D_8010CBA0,St0C_phase_exit_lock_tbl,Exit lock list of 8 bytes for each story phase,yes
+ST0CB,D_8010CBC0,St0C_area0_phase3_lock_tbl,Exit locks set after flag 0x30 in area 0 phase 3,yes
+ST0CB,D_8010CC3C,Scene18_other_stage_camera,Camera script of scene 0x18 for stages other than 0x0B,yes
+ST0CB,D_8010CD3C,Scene18_st0B_camera,Camera script of scene 0x18 for stage 0x0B,yes
+ST0CB,D_8010CE3C,Sce_pl_script_no_tbl,Player script routines picked by byte 0xC,yes
+ST0CB,D_8010CE94,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST0CB,D_8010CEA0,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST0CB,D_8010CEA4,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST0CB,D_8010CEB4,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST0CB,D_8010D444,Npc_stand_action_step_tbl,Steps of the stand action picked by the step byte,yes
+ST0CB,D_8010D494,Npc_patrol_action_step_tbl,Steps of the patrol action picked by the step byte,yes
+ST0CB,D_8010D530,Npc_circuit_action_step_tbl,Steps of the circuit action picked by the step byte,yes
+ST0CB,D_8010D58C,Npc_wander_action_step_tbl,Steps of the wander action picked by the step byte,yes
+ST0CB,D_8010D5F8,Npc_act_talk_step_tbl,Talk steps of the talk action picked by the talk step,yes
+ST0CB,D_8010D608,Npc_act_talk2_step_tbl,Talk steps of the talk2 action picked by the talk step,yes
+ST0CB,D_8010D614,Npc_act_talk_side_step_tbl,Talk steps of the talk side action picked by the talk step,yes
+ST0CB,D_8010D62C,Npc_act_talk_save_step_tbl,Talk steps of the talk save action picked by the talk step,yes
+ST0CB,D_8010D640,Npc_act_talk_anim8_step_tbl,Talk steps of the talk anim8 action picked by the talk step,yes
+ST0CB,D_8010D654,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST0CB,D_8010D65C,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST0CB,D_8010D6D9,Shot01_v_tbl,Texture v of each frame of shot 0x01,yes
+ST0CB,D_8010D6E5,Shot01_v2_tbl,Texture v of each frame of the second look of shot 0x01,yes
+ST0CB,D_8010D728,Shot11_examine_mode_tbl,Modes of Shot11_examine_main picked by its mode,yes
+ST0CB,D_8010D740,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST0CB,D_8010D7B8,Shot11_examine_box,Box set for examining the object,yes
+ST0CB,D_8010D81C,Small_obj15_v0_act_tbl,Actions of Small_obj15_v0_main picked by its act,yes
+ST0CB,D_8010D82C,Small_obj15_v1_move_tbl,Action routines of small object 0x15 variant 1,guess
+ST0CB,D_8010D854,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST0CB,D_8010D874,St0C_area0_prep_actor,Spawn record of the entry made while flag 0x1FF is clear,yes
+ST0CB,D_801129B0,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST0CC,D_8010BE80,Scene1E_step_tbl,Steps of Scene1E_main picked by its step,yes
+ST0CC,D_8010BF2C,Scene1E_start_camera,Camera script set at the start of scene 0x1E,yes
+ST0CC,D_8010BF78,Scene1E_shot_camera,Second camera script of scene 0x1E set with the shot,guess
+ST0CC,D_8010C078,Scene1E_play_cue_tbl,Cue list that Scene1E_play gives the scene,yes
+ST0CC,D_8010C088,Scene1E_shot_cue_list,Second cue list of scene 0x1E,yes
+ST0CC,D_8010C3A4,Stage_area_bg_tbl,Background of each area,yes
+ST0CC,D_8010C468,Stage_obj_list_tbl,Placement list of each area,yes
+ST0CC,D_8010C47E,Stage_exit_dest_stage,Stage number one exit leads to set by story phase,yes
+ST0CC,D_8010C4D8,Stage_area_exit_tbl,Exit table of each area,yes
+ST0CC,D_8010C4E8,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST0CC,D_8010C588,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST0CC,D_8010C788,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST0CC,D_8010C848,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST0CC,D_8010C888,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST0CC,D_8010CB40,St0C_area0_phase1_actor_tbl,Actors spawned by the area 0 routines of phases 1 and 2,yes
+ST0CC,D_8010CB48,St0C_area0_phase4_actor_tbl,Scene actors of the area 0 routine of phase 4,yes
+ST0CC,D_8010CB50,St0C_area0_phase6_actor_tbl,Scene actors of the area 0 routine of phase 6,yes
+ST0CC,D_8010CB58,St0C_area0_phase8_actor_tbl,Scene actors of the area 0 routine of phase 8,yes
+ST0CC,D_8010CB60,St0C_area0_phase9_actor_tbl,Scene actors of the area 0 routine of phase 9,yes
+ST0CC,D_8010CB68,St0C_area0_phase10_actor_tbl,Scene actors of the area 0 routine of phase 10,yes
+ST0CC,D_8010CB70,St0C_area0_phase0_actor,Spawn record of the scene entry of area 0 phase 0,yes
+ST0CC,D_8010CB98,St0C_exit_lock_tbl,Exit lock list common to all story phases,yes
+ST0CC,D_8010CBA0,St0C_phase_exit_lock_tbl,Exit lock list of 8 bytes for each story phase,yes
+ST0CC,D_8010CBC0,St0C_area0_phase3_lock_tbl,Exit locks set after flag 0x30 in area 0 phase 3,yes
+ST0CC,D_8010CC3C,Scene18_other_stage_camera,Camera script of scene 0x18 for stages other than 0x0B,yes
+ST0CC,D_8010CD3C,Scene18_st0B_camera,Camera script of scene 0x18 for stage 0x0B,yes
+ST0CC,D_8010CE3C,Sce_pl_script_no_tbl,Player script routines picked by byte 0xC,yes
+ST0CC,D_8010CE94,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST0CC,D_8010CEA0,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST0CC,D_8010CEA4,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST0CC,D_8010CEB4,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST0CC,D_8010D444,Npc_stand_action_step_tbl,Steps of the stand action picked by the step byte,yes
+ST0CC,D_8010D494,Npc_patrol_action_step_tbl,Steps of the patrol action picked by the step byte,yes
+ST0CC,D_8010D530,Npc_circuit_action_step_tbl,Steps of the circuit action picked by the step byte,yes
+ST0CC,D_8010D58C,Npc_wander_action_step_tbl,Steps of the wander action picked by the step byte,yes
+ST0CC,D_8010D5F8,Npc_act_talk_step_tbl,Talk steps of the talk action picked by the talk step,yes
+ST0CC,D_8010D608,Npc_act_talk2_step_tbl,Talk steps of the talk2 action picked by the talk step,yes
+ST0CC,D_8010D614,Npc_act_talk_side_step_tbl,Talk steps of the talk side action picked by the talk step,yes
+ST0CC,D_8010D62C,Npc_act_talk_save_step_tbl,Talk steps of the talk save action picked by the talk step,yes
+ST0CC,D_8010D640,Npc_act_talk_anim8_step_tbl,Talk steps of the talk anim8 action picked by the talk step,yes
+ST0CC,D_8010D654,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST0CC,D_8010D65C,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST0CC,D_8010D6D9,Shot01_v_tbl,Texture v of each frame of shot 0x01,yes
+ST0CC,D_8010D6E5,Shot01_v2_tbl,Texture v of each frame of the second look of shot 0x01,yes
+ST0CC,D_8010D728,Shot11_examine_mode_tbl,Modes of Shot11_examine_main picked by its mode,yes
+ST0CC,D_8010D740,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST0CC,D_8010D7B8,Shot11_examine_box,Box set for examining the object,yes
+ST0CC,D_8010D81C,Small_obj15_v0_act_tbl,Actions of Small_obj15_v0_main picked by its act,yes
+ST0CC,D_8010D82C,Small_obj15_v1_move_tbl,Action routines of small object 0x15 variant 1,guess
+ST0CC,D_8010D854,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST0CC,D_8010D874,St0C_area0_prep_actor,Spawn record of the entry made while flag 0x1FF is clear,yes
+ST0CC,D_801129B0,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST0D,D_80100004,St0D_area0_block_pos,Fixed point of the map block whose model is set,yes
+ST0D,D_801000F0,Shot12_scale,Scale of the model matrix of shot 0x12,yes
+ST0D,D_80100118,Shot14_scale,Scale of the matrix of shot 0x14,yes
+ST0D,D_8010BFA4,Stage_area_bg_tbl,Background of each area,yes
+ST0D,D_8010C0D4,Stage_obj_list_tbl,Placement list of each area,yes
+ST0D,D_8010C1DC,Stage_area_exit_tbl,Exit table of each area,yes
+ST0D,D_8010C1F4,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST0D,D_8010C2E4,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST0D,D_8010C2F4,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST0D,D_8010C3FC,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST0D,D_8010C770,St0D_area0_phase2_actor_tbl,Actor table spawned by area 0 from story phase 2,yes
+ST0D,D_8010C778,St0D_area1_phase2_actor_tbl,Actor table spawned by area 1 from story phase 2,yes
+ST0D,D_8010C780,St0D_area0_phase4_actor_tbl,Actor table spawned by area 0 from story phase 4,yes
+ST0D,D_8010C788,St0D_area0_phase5_actor_tbl,Actor table spawned by area 0 from story phase 5,yes
+ST0D,D_8010C790,St0D_area1_phase5_actor_tbl,Actor table spawned by area 1 from story phase 5,yes
+ST0D,D_8010C798,St0D_area0_phase6_actor_tbl,Actor table spawned by area 0 from story phase 6,yes
+ST0D,D_8010C7A0,St0D_area1_phase6_actor_tbl,Actor table spawned by area 1 from story phase 6,yes
+ST0D,D_8010C7A8,St0D_area0_phase8_actor_tbl,Actor table spawned by area 0 from story phase 8,yes
+ST0D,D_8010C7B0,St0D_area1_phase8_actor_tbl,Actor table spawned by area 1 from story phase 8,yes
+ST0D,D_8010C7B8,St0D_area0_phase9_actor_tbl,Actor table spawned by area 0 from story phase 9,yes
+ST0D,D_8010C7C0,St0D_area1_phase9_actor_tbl,Actor table spawned by area 1 from story phase 9,yes
+ST0D,D_8010C7C8,St0D_area0_phase10_actor_tbl,Actor table spawned by area 0 from story phase 10,yes
+ST0D,D_8010C7D0,St0D_area1_phase10_actor_tbl,Actor table spawned by area 1 from story phase 10,yes
+ST0D,D_8010C7D8,St0D_exit_lock_tbl,Exit lock list common to all story phases,yes
+ST0D,D_8010C7E0,St0D_phase_exit_lock_tbl,Exit lock list of 8 bytes for each story phase,yes
+ST0D,D_8010C84C,Scene20_start_actor_tbl,Two actor records spawned at the start of scene 0x20,yes
+ST0D,D_8010C874,Scene20_cue_0_4_spawn,Scene actor entry that Scene20_cue_0_4 puts in play,yes
+ST0D,D_8010C888,Scene20_cue_1_0_spawn,Scene actor entry that Scene20_cue_1_0 puts in play,yes
+ST0D,D_8010C89C,Scene20_cue_0_4_actor,Actor record spawned at frame 90 of cue 0 4,yes
+ST0D,D_8010C8B0,Scene20_start_camera,Camera script set by the first step of scene 0x20,yes
+ST0D,D_8010C8FC,Scene20_start_cue_list,First cue list of scene 0x20,yes
+ST0D,D_8010C90C,Scene20_run_camera,Camera script of the run step of scene 0x20,yes
+ST0D,D_8010CF60,Scene22_cue_start_spawn,Scene actor entry that Scene22_cue_start puts in play,yes
+ST0D,D_8010CF74,Scene22_cue_0_1_spawn,Scene actor entry that Scene22_cue_0_1 puts in play,yes
+ST0D,D_8010CF88,Scene22_start_actor_tbl,Actor records spawned by the first version of scene 0x22,yes
+ST0D,D_8010CFB0,Scene22_cue_start_actor_tbl,Two actor records spawned at the first frame of the cue,yes
+ST0D,D_8010CFD8,Scene22_cue_late_actor_tbl,Two actor records spawned at frame 0x5A of the cue,yes
+ST0D,D_8010D000,Scene22_start_camera,Camera script of the first version at the start,yes
+ST0D,D_8010D04C,Scene22_start_cue_list,Cue list set at the start by both versions,yes
+ST0D,D_8010D05C,Scene22_run_camera,Camera script of the first version in the run step,yes
+ST0D,D_8010D258,Scene22_run_cue_list,Cue list of the first version in the run step,yes
+ST0D,D_8010D278,Scene22_repeat_start_camera,Camera script of the repeat version at the start,yes
+ST0D,D_8010D2C4,Scene22_repeat_run_camera,Camera script of the repeat version in the run step,yes
+ST0D,D_8010D430,Scene22_repeat_run_cue_list,Cue list of the repeat version in the run step,yes
+ST0D,D_8010DBF0,Shot12_v3_mode_tbl,Modes of Shot12_v3_main picked by its mode,yes
+ST0D,D_8010DBF8,Shot12_v4_mode_tbl,Modes of Shot12_v4_main picked by its mode,yes
+ST0D,D_8010DC08,Shot12_v3_examine_box,Box that Shot12_v3_init sets for examining the object,yes
+ST0D,D_8010E428,Actor00_r4_message_tbl,Message of the talk block picked by byte 0xD,yes
+ST0D,D_8010E43C,Actor00_r4_done_flag_tbl,Done story flag of the talk block picked by byte 0xD,yes
+ST0D,D_8010E468,Actor00_r4_exit_tbl,Exit of the talk block picked by byte 0xD,yes
+ST0D,D_8010E47C,Actor00_r4_test_flag_tbl,Tested story flag of the talk block picked by byte 0xD,yes
+ST0D,D_8010E490,Actor12_variant_tbl,Variants of Actor12_main picked by its variant,yes
+ST0D,D_80112464,Small_obj19_act_tbl,Action routines of small object 0x19,yes
+ST0D,D_801124A8,Effect15_rear_distance_tbl,Distance behind the owner for each size row,yes
+ST0D,D_801124B0,Effect15_rear_size_tbl,Starting sprite size for each size row,yes
+ST0D,D_801124B8,Effect15_rear_height_tbl,Height above the owner for each size row,yes
+ST0D,D_801124C0,Effect15_variant_tbl,Variants of Effect15_main picked by its variant,yes
+ST0D,D_801124CC,Effect15_rear_mode_tbl,Mode routines of the rear trail form,yes
+ST0D,D_801124D8,Effect15_front_mode_tbl,Mode routines of the front trail form,yes
+ST0D,D_801124E4,Effect15_front_small_mode_tbl,Mode routines of the small front trail form,yes
+ST0E,D_8010F294,Stage_area_map_tbl,On screen map setting of each area,yes
+ST0E,D_8010FC8C,Stage_obj_list_tbl,Object placement list of each area,yes
+ST0E,D_8010FE18,Stage_area_exit_tbl,Exit table of each area,yes
+ST0E,D_8010FE24,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST0E,D_8010FE9C,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST0E,D_8010FED4,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST0E,D_8010FF04,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST0E,D_8010FF50,Scene19_start_actor_tbl,Big actor and small object records of scene 0x19,yes
+ST0E,D_8010FF78,Scene19_start_camera,Camera script set by the first step of scene 0x19,yes
+ST0E,D_8010FFC8,Scene19_run_camera,Camera script of the main part of scene 0x19,yes
+ST0E,D_80110118,Scene19_cue_tbl,Cue list that Scene19_cue_start gives the scene,yes
+ST0E,D_80110128,Scene19_run_cue_list,Main cue list of scene 0x19,yes
+ST0E,D_8011024C,Big_actor05_r6_first_face_tbl,First face script of each script pair,yes
+ST0E,D_80110270,Big_actor05_r6_second_face_tbl,Second face script of each script pair,yes
+ST0E,D_80110294,Actor35_main_variant_tbl,Routine of each variant of actor 0x35,yes
+ST0E,D_801102C8,Actor35_r1_body_box,Body box and examine box of actor 0x35 routine 1,yes
+ST0E,D_801102D4,Actor35_trigger_box,Box set on the examinable object only while the map trigger test runs,guess
+ST0E,D_801102EC,Actor37_body_box,Body box of actor 0x37,yes
+ST0E,D_8011032C,Actor37_act_walk_step_tbl,Steps of Actor37_act_walk picked by its step,yes
+ST0E,D_80110348,Actor37_act_chase_step_tbl,Steps of Actor37_act_chase picked by its step,yes
+ST0E,D_80110378,Actor37_act_jump_step_tbl,Routine of each step of the jump action,yes
+ST0E,D_80110384,Actor37_act_fade_step_tbl,Steps of Actor37_act_fade_run picked by its step,yes
+ST0E,D_801105E0,Small_obj17_lift_ground_box,Box used to find the floor height under an arriving lift,yes
+ST0E,D_801105EC,Small_obj17_lift_box_dir0,Box given to the lift when its direction byte is 0 or it arrives,guess
+ST0E,D_801105F8,Small_obj17_lift_box_dir1,Box given to the lift when its direction byte is not 0,guess
+ST0E,D_80110604,Small_obj17_variant_tbl,Variants of Small_obj17_main picked by its variant,yes
+ST0E,D_80110624,Small_obj17_lift_mode_tbl,Mode routines of the lift,yes
+ST0E,D_80110648,Small_obj17_floor_mode_tbl,Mode routines of the floor that gives way,yes
+ST0E,D_80110654,Small_obj17_floor_act_tbl,Action routines of the floor that gives way,yes
+ST0E,D_80110668,Small_obj17_swing_act_tbl,Action routines of the object that turns when the player comes near,yes
+ST0E,D_80110698,Small_obj08_panel_model_key,Value passed to Model_find to get the panel model,guess
+ST0E,D_801106A0,Small_obj08_variant_tbl,Variants of Small_obj08_main picked by its variant,yes
+ST0E,D_801106B0,Small_obj08_signal_mode_tbl,Mode routines of the signal object,yes
+ST0E,D_801106C4,Small_obj08_panel_mode_tbl,Mode routines of the panel,yes
+ST0E,D_801107D4,Small_obj2C_st0E_list_tbl,Per area lists spawned when the stage is 0x0E,yes
+ST0E,D_801107E0,Small_obj2C_st14_list_tbl,Per area lists spawned when the stage is 0x14,yes
+ST0E,D_801109D4,Small_obj2F_door_list_tbl,Door model lists for each stage and area,yes
+ST0E,D_80110B3C,Effect11_burst_tbl,Speed and picture rows used when kind is 0,yes
+ST0E,D_80110BDC,Effect11_burst_alt_tbl,Speed and picture rows used when kind is not 0,yes
+ST0E,D_80110CC8,Small_obj00_old_big_actor_bits,Big actor live bits of the last frame,yes
+ST0E,D_80110CCC,Small_obj00_old_actor_bits,Actor live bits of the last frame,yes
+ST0E,D_80110CD0,Small_obj00_old_shot_bits,Shot live bits of the last frame,yes
+ST0E,D_80110CD4,Small_obj00_old_small_obj_bits,Small object live bits of the last frame,yes
+ST0E,D_80110EF4,Small_obj08_panel_uv_tbl,Base texture corners of the 16 panel faces,yes
+ST0E,D_8015C002,Stage_map_block_y_tbl,Y position of each map block used to place doors,yes
+ST0E,D_8015C004,Stage_map_block_z_tbl,Z position of each map block used to place doors,yes
+ST0F,D_80104B24,Stage_obj_list_tbl,Object placement list of each area,yes
+ST0F,D_80104C54,Stage_area_exit_tbl,Exit data of each area put in the scratchpad,guess
+ST0F,D_80104C64,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST0F,D_80104D04,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST0F,D_80104D14,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST0F,D_80104DE4,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST0F,D_80104E24,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST0F,D_80105848,St0F_area2_phase0_actor_tbl,Scene actors spawned in area 2 from story phase 0,yes
+ST0F,D_80105850,St0F_area2_phase1_actor_tbl,Scene actors spawned in area 2 from story phase 1,yes
+ST0F,D_80105858,St0F_area2_phase2_actor_tbl,Scene actors spawned in area 2 from story phase 2,yes
+ST0F,D_80105860,St0F_area0_phase0_actor_tbl,Scene actors spawned in area 0 from story phase 0,yes
+ST0F,D_80105868,St0F_area3_phase0_actor_tbl,Scene actors spawned in area 3 from story phase 0,yes
+ST0F,D_80105870,St0F_area3_phase2_actor_tbl,Scene actors spawned in area 3 from story phase 2,yes
+ST0F,D_80105878,St0F_area3_phase4_actor_tbl,Scene actors spawned in area 3 from story phase 4,yes
+ST0F,D_80105880,St0F_area3_phase6_actor_tbl,Scene actors spawned in area 3 from story phase 6,yes
+ST0F,D_80105888,St0F_area0_phase1_actor_tbl,Scene actors spawned in area 0 from story phase 1,yes
+ST0F,D_80105890,St0F_area2_phase4_actor_tbl,Scene actors spawned in area 2 from story phase 4,yes
+ST0F,D_80105898,St0F_area2_phase6_actor_tbl,Scene actors spawned in area 2 from story phase 6,yes
+ST0F,D_801058A0,St0F_area0_phase2_actor_tbl,Scene actors spawned in area 0 from story phase 2,yes
+ST0F,D_801058A8,St0F_area0_phase6_actor_tbl,Scene actors spawned in area 0 from story phase 6,yes
+ST0F,D_801058B0,St0F_area0_phase8_actor_tbl,Scene actors spawned in area 0 from story phase 8,yes
+ST0F,D_801058B8,St0F_area0_phase9_actor_tbl,Scene actors spawned in area 0 from story phase 9,yes
+ST0F,D_801058C0,St0F_area0_phase10_actor_tbl,Scene actors spawned in area 0 from story phase 10,yes
+ST0F,D_801058C8,St0F_area2_phase8_actor_tbl,Scene actors spawned in area 2 from story phase 8,yes
+ST0F,D_801058D0,St0F_area2_phase9_actor_tbl,Scene actors spawned in area 2 from story phase 9,yes
+ST0F,D_801058D8,St0F_area2_phase10_actor_tbl,Scene actors spawned in area 2 from story phase 10,yes
+ST0F,D_801058E0,St0F_area3_phase8_actor_tbl,Scene actors spawned in area 3 from story phase 8,yes
+ST0F,D_801058E8,St0F_area3_phase9_actor_tbl,Scene actors spawned in area 3 from story phase 9,yes
+ST0F,D_801058F0,St0F_area3_phase10_actor_tbl,Scene actors spawned in area 3 from story phase 10,yes
+ST0F,D_801058F8,St0F_exit_no_tbl,Exit numbers whose locks are set,yes
+ST0F,D_80105900,St0F_exit_state_tbl,Eight exit lock states for each story phase,yes
+ST0F,D_801060F8,Actor13_r3_talk_examine_box,Box that Actor13_r3_talk_init sets for examining the object,yes
+ST0F,D_80106104,St0F_area0_prep_actor,Actor record spawned by the area 0 preparation routine,yes
+ST0F,D_80106118,St0F_area1_prep_extra_actor,Second actor record the area 1 preparation may spawn,yes
+ST0F,D_8010612C,Actor26_r2_type_tbl,Routines of Actor26_r2_main picked by its type,yes
+ST0F,D_80106138,Actor26_r2_talk_examine_box,Box that Actor26_r2_talk_init sets for examining the object,yes
+ST0F,D_80106144,St0F_area1_prep_talk_actor,Talking actor record spawned from story phase 2,yes
+ST0F,D_801061A0,Stage_examine_camera_pos,Camera target at the examined head for the first actor routine,yes
+ST0F,D_801061B0,Stage_examine2_camera_pos,Camera target at the examined head for the second actor routine,yes
+ST10,D_8010F394,Stage_area_bg_tbl,Background number of each area,yes
+ST10,D_8010F58C,Stage_obj_list_tbl,Object placement list of each area,yes
+ST10,D_8010F5D4,Stage_door_record,Area door record in use which story flags overwrite,yes
+ST10,D_8010F5EC,Stage_door_record_flag218,Door record copied in when story flag 0x218 is set,yes
+ST10,D_8010F604,Stage_door_record_flag21B,Door record copied in when story flag 0x21B is set,yes
+ST10,D_8010F754,Stage_area_exit_tbl,Exit data of each area put in the scratchpad,guess
+ST10,D_8010F76C,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST10,D_8010F85C,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST10,D_8010F8F4,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST10,D_8010F90C,Stage_door_block_pos,Position of the map block whose model the door flags change,yes
+ST10,D_8010FA04,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST10,D_8010FA44,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST10,D_8011004C,St10_area0_phase1_actor_tbl,Scene actors spawned in area 0 from story phase 1,yes
+ST10,D_80110054,St10_area0_phase2_actor_tbl,Scene actors spawned in area 0 from story phase 2,yes
+ST10,D_8011005C,St10_area4_phase1_actor_tbl,Scene actors spawned in area 4 from story phase 1,yes
+ST10,D_80110064,St10_area0_phase6_actor_tbl,Scene actors spawned in area 0 from story phase 6,yes
+ST10,D_8011006C,St10_area0_phase8_actor_tbl,Scene actors spawned in area 0 from story phase 8,yes
+ST10,D_80110074,St10_area0_phase9_actor_tbl,Scene actors spawned in area 0 from story phase 9,yes
+ST10,D_8011007C,St10_area0_phase10_actor_tbl,Scene actors spawned in area 0 from story phase 10,yes
+ST10,D_80110084,St10_area5_phase1_actor_tbl,Scene actors spawned in area 5 from story phase 1,yes
+ST10,D_8011008C,St10_area4_phase6_actor_tbl,Scene actors spawned in area 4 from story phase 6,yes
+ST10,D_80110094,St10_exit_no_tbl,Exit numbers whose locks are set,yes
+ST10,D_8011009C,St10_exit_state_tbl,Eight exit lock states for each story phase,yes
+ST10,D_801100FC,St10_area1_prep_actor_tbl,Three actor records spawned by the area 1 preparation routine,yes
+ST10,D_8011013C,Scene1D_script,Script the scene step points the scene work at,guess
+ST10,D_8011014C,Scene1D_camera_script,Camera script of the scene,yes
+ST10,D_80110174,Scene63_camera_script,Camera script of the scene,yes
+ST10,D_801101A0,Scene63_actor_tbl,Two actor records spawned at the start of the scene,yes
+ST10,D_801101B4,St10_area0_phase1_shot_actor,Actor record spawned when story flag 0x48 is already set,yes
+ST10,D_801101C8,Scene63_cue_tbl,Cue list that Scene63_cue_start gives the scene,yes
+ST10,D_801101E0,Stage_player_script_tbl,Scene script routines for the player picked by byte 0x0C,yes
+ST10,D_80113EA4,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST10,D_80113EB0,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST10,D_80113EB4,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST10,D_80113EC4,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST10,D_80114670,Actor09_r4_examine_box,Box that Actor09_r4_init sets for examining the object,yes
+ST10,D_8011468C,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST10,D_80114728,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST10,D_80114734,Actor62_body_box,Body box that Actor62_init sets,yes
+ST10,D_80114767,Shot00_hit_radius_tbl,Hit sphere radius in the record of each shot variant,yes
+ST10,D_80114769,Shot00_hit_attack_tbl,Attack value in the record of each shot variant,yes
+ST10,D_801148A9,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST10,D_801148B5,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST10,D_80114904,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST10,D_80114920,Small_obj18_mode2_act_tbl,Actions of Small_obj18_mode2 picked by its act,yes
+ST10,D_80114930,Small_obj18_examine_box,Box that Small_obj18_init sets for examining the object,yes
+ST10,D_8011493C,Small_obj18_blast_offset_tbl,X offset of the blast for each facing,yes
+ST10,D_80114964,Small_obj19_act_tbl,Action routines of the container,yes
+ST10,D_801149B4,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST10,D_801149C0,St10_area0_prep_actor,Actor record spawned by the area 0 preparation routine,yes
+ST10,D_80114A60,Effect0B_emitter_tbl,Routine of each emitter variant of effect 0x0B,yes
+ST10,D_80114A70,Effect0B_particle_tbl,Routine of each drawn particle variant of effect 0x0B,yes
+ST10,D_80114A94,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST10B,D_8010F394,Stage_area_bg_tbl,Background number of each area,yes
+ST10B,D_8010F58C,Stage_obj_list_tbl,Object placement list of each area,yes
+ST10B,D_8010F5D4,Stage_door_record,Area door record in use which story flags overwrite,yes
+ST10B,D_8010F5EC,Stage_door_record_flag218,Door record copied in when story flag 0x218 is set,yes
+ST10B,D_8010F604,Stage_door_record_flag21B,Door record copied in when story flag 0x21B is set,yes
+ST10B,D_8010F754,Stage_area_exit_tbl,Exit data of each area put in the scratchpad,guess
+ST10B,D_8010F76C,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST10B,D_8010F85C,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST10B,D_8010F8F4,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST10B,D_8010F90C,Stage_door_block_pos,Position of the map block whose model the door flags change,yes
+ST10B,D_8010FA04,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST10B,D_8010FA44,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST10B,D_8011004C,St10_area0_phase1_actor_tbl,Scene actors spawned in area 0 from story phase 1,yes
+ST10B,D_80110054,St10_area0_phase2_actor_tbl,Scene actors spawned in area 0 from story phase 2,yes
+ST10B,D_8011005C,St10_area4_phase1_actor_tbl,Scene actors spawned in area 4 from story phase 1,yes
+ST10B,D_80110064,St10_area0_phase6_actor_tbl,Scene actors spawned in area 0 from story phase 6,yes
+ST10B,D_8011006C,St10_area0_phase8_actor_tbl,Scene actors spawned in area 0 from story phase 8,yes
+ST10B,D_80110074,St10_area0_phase9_actor_tbl,Scene actors spawned in area 0 from story phase 9,yes
+ST10B,D_8011007C,St10_area0_phase10_actor_tbl,Scene actors spawned in area 0 from story phase 10,yes
+ST10B,D_80110084,St10_area5_phase1_actor_tbl,Scene actors spawned in area 5 from story phase 1,yes
+ST10B,D_8011008C,St10_area4_phase6_actor_tbl,Scene actors spawned in area 4 from story phase 6,yes
+ST10B,D_80110094,St10_exit_no_tbl,Exit numbers whose locks are set,yes
+ST10B,D_8011009C,St10_exit_state_tbl,Eight exit lock states for each story phase,yes
+ST10B,D_801100FC,St10_area1_prep_actor_tbl,Three actor records spawned by the area 1 preparation routine,yes
+ST10B,D_8011013C,Scene1D_script,Script the scene step points the scene work at,guess
+ST10B,D_8011014C,Scene1D_camera_script,Camera script of the scene,yes
+ST10B,D_80110174,Scene63_camera_script,Camera script of the scene,yes
+ST10B,D_801101A0,Scene63_actor_tbl,Two actor records spawned at the start of the scene,yes
+ST10B,D_801101B4,St10_area0_phase1_shot_actor,Actor record spawned when story flag 0x48 is already set,yes
+ST10B,D_801101C8,Scene63_cue_tbl,Cue list that Scene63_cue_start gives the scene,yes
+ST10B,D_801101E0,Stage_player_script_tbl,Scene script routines for the player picked by byte 0x0C,yes
+ST10B,D_80113EA4,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST10B,D_80113EB0,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST10B,D_80113EB4,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST10B,D_80113EC4,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST10B,D_80114454,Npc_act_stand_step_tbl,Steps of Npc_act_stand picked by its step,yes
+ST10B,D_801144A4,Npc_act_patrol_step_tbl,Steps of Npc_act_patrol picked by its step,yes
+ST10B,D_80114540,Npc_act_circuit_step_tbl,Steps of Npc_act_circuit picked by its step,yes
+ST10B,D_8011459C,Npc_act_wander_step_tbl,Steps of Npc_act_wander picked by its step,yes
+ST10B,D_80114608,Npc_act_talk_talk_step_tbl,Routines of Npc_act_talk picked by its talk step,yes
+ST10B,D_80114618,Npc_act_talk2_talk_step_tbl,Routines of Npc_act_talk2 picked by its talk step,yes
+ST10B,D_80114624,Npc_act_talk_side_talk_step_tbl,Routines of Npc_act_talk_side picked by its talk step,yes
+ST10B,D_8011463C,Npc_act_talk_save_talk_step_tbl,Routines of Npc_act_talk_save picked by its talk step,yes
+ST10B,D_80114650,Npc_act_talk_anim8_talk_step_tbl,Routines of Npc_act_talk_anim8 picked by its talk step,yes
+ST10B,D_80114670,Actor09_r4_examine_box,Box that Actor09_r4_init sets for examining the object,yes
+ST10B,D_8011468C,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST10B,D_80114728,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST10B,D_80114734,Actor62_body_box,Body box that Actor62_init sets,yes
+ST10B,D_80114767,Shot00_hit_radius_tbl,Hit sphere radius in the record of each shot variant,yes
+ST10B,D_80114769,Shot00_hit_attack_tbl,Attack value in the record of each shot variant,yes
+ST10B,D_801148A9,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST10B,D_801148B5,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST10B,D_80114904,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST10B,D_80114920,Small_obj18_mode2_act_tbl,Actions of Small_obj18_mode2 picked by its act,yes
+ST10B,D_80114930,Small_obj18_examine_box,Box that Small_obj18_init sets for examining the object,yes
+ST10B,D_8011493C,Small_obj18_blast_offset_tbl,X offset of the blast for each facing,yes
+ST10B,D_80114964,Small_obj19_act_tbl,Action routines of the container,yes
+ST10B,D_801149B4,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST10B,D_801149C0,St10_area0_prep_actor,Actor record spawned by the area 0 preparation routine,yes
+ST10B,D_80114A60,Effect0B_emitter_tbl,Routine of each emitter variant of effect 0x0B,yes
+ST10B,D_80114A70,Effect0B_particle_tbl,Routine of each drawn particle variant of effect 0x0B,yes
+ST10B,D_80114A94,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST11,D_80109768,Stage_area_bg_tbl,Background of each area,yes
+ST11,D_801097BC,St07_area_obj_list_tbl,Object list of each area,yes
+ST11,D_80109820,Stage_area_exit_tbl,Exit table of each area,yes
+ST11,D_80109824,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST11,D_8010984C,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST11,D_801098E4,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST11,D_80109904,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST11,D_80109944,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST11,D_80109B8C,St11_area0_phase1_actor_tbl,Scene actors spawned in area 0 from story phase 1,yes
+ST11,D_80109B94,St11_area0_phase6_actor_tbl,Scene actors spawned in area 0 from story phase 6,yes
+ST11,D_80109B9C,St11_area0_phase8_actor_tbl,Scene actors spawned in area 0 from story phase 8,yes
+ST11,D_80109BA4,St11_area0_phase9_actor_tbl,Scene actors spawned in area 0 from story phase 9,yes
+ST11,D_80109BAC,St11_area0_phase10_actor_tbl,Scene actors spawned in area 0 from story phase 10,yes
+ST11,D_80109BB4,St11_exit_no_tbl,Exit numbers whose locks are set,yes
+ST11,D_80109BBC,St11_exit_state_tbl,Eight exit lock states for each story phase,yes
+ST11,D_80109C3C,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST11,D_80109C48,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST11,D_80109C4C,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST11,D_80109C5C,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST11,D_8010A3FC,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST11,D_8010A404,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST11,D_8010A461,Shot01_v_tbl,Texture v of each frame of shot 0x01,yes
+ST11,D_8010A46D,Shot01_v2_tbl,Texture v of each frame of the second look of shot 0x01,yes
+ST11,D_8010E168,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST11,D_8010E184,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST11,D_8010E1B8,St11_area0_prep_actor_a,Actor record spawned while flag 0x21B is set and 0x22B clear,yes
+ST11,D_8010E1CC,St11_area0_prep_actor_b,Actor record spawned while story flag 0x23C is clear,yes
+ST11,D_8010E274,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST11B,D_80109768,Stage_area_bg_tbl,Background of each area,yes
+ST11B,D_801097BC,St07_area_obj_list_tbl,Object list of each area,yes
+ST11B,D_80109820,Stage_area_exit_tbl,Exit table of each area,yes
+ST11B,D_80109824,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST11B,D_8010984C,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST11B,D_801098E4,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST11B,D_80109904,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST11B,D_80109944,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST11B,D_80109B8C,St11_area0_phase1_actor_tbl,Scene actors spawned in area 0 from story phase 1,yes
+ST11B,D_80109B94,St11_area0_phase6_actor_tbl,Scene actors spawned in area 0 from story phase 6,yes
+ST11B,D_80109B9C,St11_area0_phase8_actor_tbl,Scene actors spawned in area 0 from story phase 8,yes
+ST11B,D_80109BA4,St11_area0_phase9_actor_tbl,Scene actors spawned in area 0 from story phase 9,yes
+ST11B,D_80109BAC,St11_area0_phase10_actor_tbl,Scene actors spawned in area 0 from story phase 10,yes
+ST11B,D_80109BB4,St11_exit_no_tbl,Exit numbers whose locks are set,yes
+ST11B,D_80109BBC,St11_exit_state_tbl,Eight exit lock states for each story phase,yes
+ST11B,D_80109C3C,Actor00_r1_body_box,Body box that Actor00_r1_init sets,yes
+ST11B,D_80109C48,Actor00_r1_die_drop_tick_tbl,Tick at which pickups drop for each drop count,yes
+ST11B,D_80109C4C,Actor00_r1_die_part_tbl,Parts where the death effects start,yes
+ST11B,D_80109C5C,Actor00_r1_damage_part_tbl,Joints where the four death puffs start,yes
+ST11B,D_8010A1EC,Npc_stand_action_step_tbl,Steps of the stand action picked by the step byte,yes
+ST11B,D_8010A23C,Npc_patrol_action_step_tbl,Steps of the patrol action picked by the step byte,yes
+ST11B,D_8010A2D8,Npc_circuit_action_step_tbl,Steps of the circuit action picked by the step byte,yes
+ST11B,D_8010A334,Npc_wander_action_step_tbl,Steps of the wander action picked by the step byte,yes
+ST11B,D_8010A3A0,Npc_act_talk_step_tbl,Talk steps of the talk action picked by the talk step,yes
+ST11B,D_8010A3B0,Npc_act_talk2_step_tbl,Talk steps of the talk2 action picked by the talk step,yes
+ST11B,D_8010A3BC,Npc_act_talk_side_talk_step_tbl,Routines of Npc_act_talk_side picked by its talk step,yes
+ST11B,D_8010A3D4,Npc_act_talk_save_talk_step_tbl,Routines of Npc_act_talk_save picked by its talk step,yes
+ST11B,D_8010A3E8,Npc_act_talk_anim8_talk_step_tbl,Routines of Npc_act_talk_anim8 picked by its talk step,yes
+ST11B,D_8010A3FC,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST11B,D_8010A404,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST11B,D_8010A461,Shot01_v_tbl,Texture v of each frame of shot 0x01,yes
+ST11B,D_8010A46D,Shot01_v2_tbl,Texture v of each frame of the second look of shot 0x01,yes
+ST11B,D_8010E168,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST11B,D_8010E184,Small_obj28_examine_box,Box that Small_obj28_init sets for examining the object,yes
+ST11B,D_8010E1B8,St11_area0_prep_actor_a,Actor record spawned while flag 0x21B is set and 0x22B clear,yes
+ST11B,D_8010E1CC,St11_area0_prep_actor_b,Actor record spawned while story flag 0x23C is clear,yes
+ST11B,D_8010E274,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST12,D_801001C4,Shot14_scale,Scale of the matrix of shot 0x14,yes
+ST12,D_801080D4,Stage_area_bg_tbl,Background setup value passed to Bg_init for each area,yes
+ST12,D_80108160,Stage_obj_list_tbl,Object placement list of each area,yes
+ST12,D_801081D4,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST12,D_801081E8,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST12,D_801082B0,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST12,D_80108330,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST12,D_801083D0,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST12,D_80108410,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST12,D_80108798,St12_area0_phase2_actor_tbl,Scene actors spawned in area 0 from story phase 2,yes
+ST12,D_801087A0,St12_area0_phase6_actor_tbl,Scene actors spawned in area 0 from story phase 6,yes
+ST12,D_801087A8,St12_area0_phase8_actor_tbl,Scene actors spawned in area 0 from story phase 8,yes
+ST12,D_801087B0,St12_area0_phase9_actor_tbl,Scene actors spawned in area 0 from story phase 9,yes
+ST12,D_801087B8,St12_area0_phase10_actor_tbl,Scene actors spawned in area 0 from story phase 10,yes
+ST12,D_801087C0,St12_block_pos_tbl,Positions of the four map blocks whose models are set,yes
+ST12,D_801087E0,St12_block_model_tbl,Models given to the four map blocks,yes
+ST12,D_801087F0,St12_area0_prep_actor,Actor record spawned by the area 0 preparation routine,yes
+ST12,D_80108804,Scene33_actor_tbl,Twelve actor records spawned by the scene,yes
+ST12,D_801088F4,Scene33_camera_script,Camera script of the scene,yes
+ST12,D_80108AC0,Scene33_end_block_pos_tbl,Positions of the four map blocks changed at the end,yes
+ST12,D_80108AE0,Scene33_end_block_model_tbl,Models given to the four map blocks at the end,yes
+ST12,D_80108B84,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST12,D_80109380,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST12,D_80109388,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST12,D_801093D4,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST12,D_801093E0,Actor62_body_box,Body box that Actor62_init sets,yes
+ST12,D_801093F4,Shot11_variant_tbl,Variants of Shot11_main picked by its variant,yes
+ST12,D_80109438,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST12,D_801094B0,Shot11_examine_box,Box set for examining the object,yes
+ST12,D_8010E55C,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST12,D_8010E56C,Actor62_talk_camera_target,Point above the actor that the talk camera aims at,yes
+ST13,D_80115C64,Stage_area_map_tbl,Value passed to Area_map_set for each area,yes
+ST13,D_80116AF0,Stage_obj_list_tbl,Object placement list of each area,yes
+ST13,D_80116F78,Stage_area_exit_tbl,Exit table of each area,yes
+ST13,D_80116FB0,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST13,D_801171E0,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST13,D_80117220,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST13,D_80117294,St13_area11_actor_tbl,Scene actors spawned once in area 11,yes
+ST13,D_8011729C,St13_area12_actor_tbl,Scene actors spawned once in area 12,yes
+ST13,D_80117314,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST13,D_80117354,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is clear,yes
+ST13,D_801175A4,Shot09_frame_uv_tbl,Texture u and v of each of the four picture frames,yes
+ST13,D_80117645,Effect13_v_tbl,Texture v of each spray picture,yes
+ST13,D_80117660,Effect13_variant_tbl,Variants of Effect13_main picked by its variant,yes
+ST13,D_801176FC,Small_obj27_lift_ground_box,Box used to find the floor height under an arriving lift,yes
+ST13,D_80117708,Small_obj27_lift_box_dir0,Box given to the lift when its direction byte is 0 or it arrives,guess
+ST13,D_80117714,Small_obj27_lift_box_dir1,Box given to the lift when its direction byte is not 0,guess
+ST13,D_80117720,Small_obj27_variant_tbl,Variants of Small_obj27_main picked by its variant,yes
+ST13,D_80117740,Small_obj27_lift_mode_tbl,Mode routines of the lift,yes
+ST13,D_80117764,Small_obj27_floor_mode_tbl,Mode routines of the floor that gives way,yes
+ST13,D_80117770,Small_obj27_floor_act_tbl,Action routines of the floor that gives way,yes
+ST13,D_80117784,Small_obj27_swing_act_tbl,Action routines of the object that turns when the player comes near,yes
+ST13,D_80117944,Small_obj2C_st0E_list_tbl,Per area lists spawned when the stage is 0x0E,yes
+ST13,D_80117950,Small_obj2C_st14_list_tbl,Per area lists spawned when the stage is 0x14,yes
+ST13,D_80118440,Actor35_main_variant_tbl,Routine of each variant of actor 0x35,yes
+ST13,D_80118474,Actor37_body_box,Body box of actor 0x37,yes
+ST13,D_801184B4,Actor37_act_walk_step_tbl,Steps of Actor37_act_walk picked by its step,yes
+ST13,D_801184D0,Actor37_act_chase_step_tbl,Steps of Actor37_act_chase picked by its step,yes
+ST13,D_801184E4,Actor37_act_stand_attack_step_tbl,Steps of Actor37_act_stand_attack picked by its step,yes
+ST13,D_80118500,Actor37_act_jump_step_tbl,Routine of each step of the jump action,yes
+ST13,D_8011850C,Actor37_act_fade_step_tbl,Steps of Actor37_act_fade_run picked by its step,yes
+ST13,D_80118570,Actor43_hurt_act_tbl,Actions of Actor43_hurt picked by its act,yes
+ST13,D_801185B0,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST13,D_801185BC,Actor62_body_box,Body box that Actor62_init sets,yes
+ST13,D_80118618,Big_actor04_stay_box_x,Box the actor is kept inside: corner x,yes
+ST13,D_8011861A,Big_actor04_stay_box_z,Box the actor is kept inside: corner z,yes
+ST13,D_8011861C,Big_actor04_stay_box_w,Box the actor is kept inside: width,yes
+ST13,D_8011861E,Big_actor04_stay_box_d,Box the actor is kept inside: depth,yes
+ST13,D_80118ABC,Eve_work10_variant_mode_tbl,Routines of event work 0x10 by variant and mode,yes
+ST13,D_80118AEC,Eve_work11_track_tbl,Frame and time steps of each of the five texture animations,yes
+ST13,D_80118AED,Eve_work11_track0_time_tbl,Time byte of the first step of texture animation 0,yes
+ST13,D_80118B27,Eve_work11_track1_time_tbl,Time bytes of the steps of texture animation 1,yes
+ST13,D_80118B61,Eve_work11_track2_time_tbl,Time bytes of the steps of texture animation 2,yes
+ST13,D_80118B9B,Eve_work11_track3_time_tbl,Time bytes of the steps of texture animation 3,yes
+ST13,D_80118BD5,Eve_work11_track4_time_tbl,Time bytes of the steps of texture animation 4,yes
+ST13,D_80118C10,Eve_work11_u0_tbl,Base texture U of quad corner 0 for each animation,yes
+ST13,D_80118C11,Eve_work11_u1_tbl,Base texture U of quad corner 1 for each animation,yes
+ST13,D_80118C12,Eve_work11_u2_tbl,Base texture U of quad corner 2 for each animation,yes
+ST13,D_80118C13,Eve_work11_u3_tbl,Base texture U of quad corner 3 for each animation,yes
+ST13,D_80118C24,Eve_work11_quad_tbl,Quad number rewritten by each texture animation,yes
+ST13,D_80118C2C,Eve_work11_model_tbl,Which model pointer each texture animation uses,yes
+ST13,D_80118C74,Eve_work18_bar_color_0,Colour of the life bar of fight actor 0,yes
+ST13,D_80118C78,Eve_work18_bar_color_1,Colour of the life bar of fight actor 1,yes
+ST13,D_80118C7C,Eve_work18_bar_color_2,Colour of the life bar of fight actor 2,yes
+ST13,D_80118C8C,Small_obj00_old_big_actor_bits,Big actor live bits of the last frame,yes
+ST13,D_80118C90,Small_obj00_old_actor_bits,Actor live bits of the last frame,yes
+ST13,D_80118C94,Small_obj00_old_shot_bits,Shot live bits of the last frame,yes
+ST13,D_80118C98,Small_obj00_old_small_obj_bits,Small object live bits of the last frame,yes
+ST13,D_80118D1C,Actor62_talk_camera_target,Point above the actor that the talk camera aims at,yes
+ST13,D_80118D38,Scene38_face_a_reader,Play state of the face script tracks,yes
+ST13,D_8015C002,Stage_map_block_y_tbl,Y position of each map block used to place doors,yes
+ST13,D_8015C004,Stage_map_block_z_tbl,Z position of each map block used to place doors,yes
+ST14,D_80114E70,Stage_area_exit_tbl,Exit data of each area put in the scratchpad,guess
+ST14,D_80114E84,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST14,D_80114F4C,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST14,D_80114F7C,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST14,D_80114FB8,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST14,D_80114FF8,St14_area4_cell_box,Box of map cells that starts scene 0x28 when the player enters,yes
+ST14,D_80115064,St14_area4_event_exit_state_tbl,Exit lock states set when the player enters the box,yes
+ST14,D_8011506C,St14_area4_done_exit_state_tbl,Exit lock states set once story flag 0x50 is on,yes
+ST14,D_80115074,St14_area4_run_spawn,Scene actor entry that St14_area4_run puts in play,yes
+ST14,D_801154BC,Small_obj2D_lift_ground_box,Box used to find the floor height under an arriving lift,yes
+ST14,D_801154C8,Small_obj2D_lift_box_dir0,Box given to the lift when its direction byte is 0 or it arrives,guess
+ST14,D_801154D4,Small_obj2D_lift_box_dir1,Box given to the lift when its direction byte is not 0,guess
+ST14,D_801154E0,Small_obj2D_variant_tbl,Variants of Small_obj2D_main picked by its variant,yes
+ST14,D_80115500,Small_obj2D_lift_mode_tbl,Mode routines of the lift,yes
+ST14,D_80115524,Small_obj2D_floor_mode_tbl,Mode routines of the floor that gives way,yes
+ST14,D_80115530,Small_obj2D_floor_act_tbl,Action routines of the floor that gives way,yes
+ST14,D_80115544,Small_obj2D_swing_act_tbl,Action routines of the object that turns when the player comes near,yes
+ST14,D_80115678,Small_obj2C_st0E_list_tbl,Per area lists spawned when the stage is 0x0E,yes
+ST14,D_80115684,Small_obj2C_list_tbl,Per area lists spawned when the stage is 0x14,yes
+ST14,D_801159F4,Effect17_grow_speed_tbl,Start growth of the size for each variant,yes
+ST14,D_801159F6,Effect17_grow_speed_alt_tbl,Start growth used when bit 0 of the side bits is set,yes
+ST14,D_80115A0C,Effect17_grow_accel_tbl,Change of the size growth for each variant,yes
+ST14,D_80115A24,Effect17_length_speed_tbl,Start growth of the length for each variant,yes
+ST14,D_80115A3C,Effect17_length_accel_tbl,Change of the length growth for each variant,yes
+ST14,D_80115A54,Effect17_brightness_tbl,Start brightness for each variant,yes
+ST14,D_80115AC5,Actor03_hurt_back_time_tbl,Byte pairs that time each bounce of the knock back,yes
+ST14,D_80115AF4,Actor35_main_variant_tbl,Routine of each variant of actor 0x35,yes
+ST14,D_80115B28,Actor37_body_box,Body box of actor 0x37,yes
+ST14,D_80115B68,Actor37_act_walk_step_tbl,Steps of Actor37_act_walk picked by its step,yes
+ST14,D_80115B84,Actor37_act_chase_step_tbl,Steps of Actor37_act_chase picked by its step,yes
+ST14,D_80115B98,Actor37_act_stand_attack_step_tbl,Steps of Actor37_act_stand_attack picked by its step,yes
+ST14,D_80115BB4,Actor37_act_jump_step_tbl,Routine of each step of the jump action,yes
+ST14,D_80115BC0,Actor37_act_fade_step_tbl,Steps of Actor37_act_fade_run picked by its step,yes
+ST14,D_80115C10,Actor3D_act_attack_step_tbl,Steps of Actor3D_act_attack picked by its step,yes
+ST14,D_80115D54,Stage_face_first_script_tbl,First track script of each face script pair,yes
+ST14,D_80115D78,Stage_face_second_script_tbl,Second track script of each face script pair,yes
+ST14,D_80115D9C,Big_actor15_act_tbl,Actions of Big_actor15_main picked by its act,yes
+ST14,D_80115DBC,Big_actor17_body_box,Body box of the big actor,yes
+ST14,D_80115DE4,Big_actor17_dist_band_tbl,Player distance limits that set the distance band,yes
+ST14,D_80115DFC,Big_actor17_hit_joint_tbl,Joint of each of the six hit spheres,yes
+ST14,D_80115E04,Big_actor17_hit_radius_tbl,Radius of each of the six hit spheres,yes
+ST14,D_80115E0E,Big_actor17_hit_radius_5,Radius of hit sphere 5 which grows while its attack is set,yes
+ST14,D_80115E10,Big_actor17_act_jump_home_step_tbl,Steps of Big_actor17_act_jump_home picked by its step,yes
+ST14,D_80115E20,Big_actor17_shake_power_tbl,Strength of each camera jolt after the jump home,guess
+ST14,D_80115E28,Big_actor17_shake_wait_tbl,Frames waited after each camera jolt,yes
+ST14,D_80115E88,Shot09_frame_uv_tbl,Texture u and v of each of the four picture frames,yes
+ST14,D_80115EB4,Shot23_examine_box,Box that Shot23_init sets for examining the object,yes
+ST14,D_8015C002,Stage_map_block_y_tbl,Y position of each map block used to place doors,yes
+ST14,D_8015C004,Stage_map_block_z_tbl,Z position of each map block used to place doors,yes
+ST15,D_801026E0,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST15,D_801026E8,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST15,D_80102738,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST15,D_80102760,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST15,D_80102778,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST15,D_80102BFC,Big_actor09_face_a_list_tbl,Frame lists of the first texture animation,yes
+ST15,D_80102C20,Big_actor09_face_b_list_tbl,Frame lists of the second texture animation,yes
+ST15,D_80102CE8,Big_actor09_act_tbl,Actions of Big_actor09_play picked by its act,yes
+ST15,D_80102DD0,Big_actor0B_face_list_tbl,Frame lists used by both face tracks,yes
+ST15,D_80102EAC,Actor00_play_act_tbl,Action routines of actor 0x00,yes
+ST15,D_80102EBC,Actor5F_act_tbl,Action routines of actor 0x5F,yes
+ST15,D_80102EC0,Actor60_act_tbl,Action routines of actor 0x60,yes
+ST15,D_801084F4,Big_actor09_face_a_state,Current list and frame count of the first texture animation,yes
+ST15,D_801084FC,Big_actor09_face_b_state,Current list and frame count of the second texture animation,yes
+ST15,D_80108504,Big_actor09_face_a_cue_ptr,Next cue of the first texture animation,yes
+ST15,D_80108508,Big_actor09_face_b_cue_ptr,Next cue of the second texture animation,yes
+ST15,D_8010850C,Big_actor0B_face_a_state,Current list and frame count of the first face track,yes
+ST15,D_80108514,Big_actor0B_face_b_state,Current list and frame count of the second face track,yes
+ST15,D_8010851C,Big_actor0B_face_a_cue_ptr,Next cue of the first face track,yes
+ST15,D_80108520,Big_actor0B_face_b_cue_ptr,Next cue of the second face track,yes
+ST16,D_80103594,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST16,D_801035A0,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST16,D_80103618,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST16,D_80103698,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST16,D_801036BC,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST16,D_80103C3C,Big_actor06_r50_face_a_tbl,Scripts of the first face track,yes
+ST16,D_80103C44,Big_actor06_r50_face_a_alt_tbl,Second set of scripts for the first face track,yes
+ST16,D_80103C4C,Big_actor06_r50_face_b_tbl,Scripts of the second face track,yes
+ST16,D_80103C54,Big_actor06_r50_face_b_alt_tbl,Second set of scripts for the second face track,yes
+ST17,D_801003B0,Big_actor12_r2_points_scale,Scale applied to the eighteen point offsets,yes
+ST17,D_801003C0,Big_actor12_r3_start_places,Three start places picked by the scene shot,yes
+ST17,D_8011ABB8,Stage_area_bg_tbl,Background of each area,yes
+ST17,D_8011AD1C,St07_area_obj_list_tbl,Object list of each area,yes
+ST17,D_8011AD44,Stage_area_exit_tbl,Exit table of each area,yes
+ST17,D_8011AD54,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST17,D_8011ADF4,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST17,D_8011AE74,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST17,D_8011AEA4,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST17,D_8011AF14,Actor12_variant_tbl,Variants of Actor12_main picked by its variant,yes
+ST17,D_8011B0AC,Effect00_emitter_mode_tbl,Mode routines of the effect 0x00 emitter,guess
+ST17,D_8011B0B8,Effect12_flake_tbl,Places and drift speeds of the thirty two sprites,yes
+ST17,D_8011B3B8,Effect16_path_tbl,Start and motion of each debris piece,yes
+ST17,D_8011BFAB,Shot00_hit_radius_tbl,Hit sphere radius in the record of each shot variant,yes
+ST17,D_8011BFAD,Shot00_hit_attack_tbl,Attack value in the record of each shot variant,yes
+ST17,D_8011C0ED,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST17,D_8011C0F9,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST17,D_8011C211,Shot07_v0_v_tbl,Texture v for the variant 0 sprite,yes
+ST17,D_8011C21D,Shot07_v2_v_tbl,Texture v of each variant 2 sprite picture,yes
+ST17,D_8011C270,Effect1A_v0_uv_tbl,Texture place of each sprite picture,yes
+ST17,D_8011C288,Effect1A_variant_tbl,Variants of Effect1A_main picked by its variant,yes
+ST17,D_8011C290,Effect1A_v0_mode_tbl,Mode routines of effect 0x1A variant 0,yes
+ST17,D_8011C2A4,Effect1A_v0_offset_tbl,Offset from each owner part where the glow sits,yes
+ST17,D_8011C2B0,Effect1A_v1_mode_tbl,Mode routines of effect 0x1A variant 1,yes
+ST17,D_8011C5B8,Eve_work06_uv1_strip_tbl,Cell and hold time of each step of the variant 1 strip,yes
+ST17,D_8011C5D5,Eve_work06_uv2_hold_tbl,Hold time of each step of the variant 2 strip,yes
+ST17,D_8011C5E1,Eve_work06_uv3_hold_tbl,Hold time of each step of the variant 3 strip,yes
+ST17,D_8011C5F4,Eve_work06_uv4_cell_tbl,Sheet cell of each step of the variant 4 animation,yes
+ST17,D_8011C5F5,Eve_work06_uv4_hold_tbl,Hold time of each step of the variant 4 animation,yes
+ST17,D_8011C630,Eve_work0A_init_variant_tbl,Variants of Eve_work0A_init picked by its variant,yes
+ST17,D_8011C63C,Eve_work0A_mode1_variant_tbl,Variants of Eve_work0A_mode1 picked by its variant,yes
+ST17,D_8011C648,Eve_work1B_variant_tbl,Variants of Eve_work1B_main picked by its variant,yes
+ST17,D_80121230,Scene34_step_tbl,Steps of Scene34_main picked by its step,yes
+ST17,D_8012123C,Scene34_actor_a,Scene actor record spawned at the start and in cues 5 and 7,yes
+ST17,D_80121250,Scene34_actor_b,Scene actor record spawned in cues 9 and 10,yes
+ST17,D_80121278,Scene34_actor_c,Scene actor record spawned in cues 2 and 4 and 8,yes
+ST17,D_801212DC,Scene34_cue_3_0_spawn,Scene actor entry that Scene34_cue_3_0 puts in play,yes
+ST17,D_801212F0,Scene34_cue6_actor_tbl,Two actor records spawned by the shot 6 cue,yes
+ST17,D_80121318,Scene34_intro_camera_script,Camera script used before the sound clip plays,yes
+ST17,D_80121368,Scene34_camera_script,Camera script used after the sound clip starts,yes
+ST17,D_801218D0,Scene34_intro_cue_tbl,Cue list used before the sound clip plays,yes
+ST17,D_80121978,Scene34_shake_y_tbl,Camera origin heights cycled to shake the view,yes
+ST17,D_801219B0,Pl_face_script_a_tbl,First face picture script of each pair,yes
+ST17,D_801219BC,Pl_face_script_b_tbl,Second face picture script of each pair,yes
+ST17,D_80121A44,Scene35_start_actor_tbl,Two actor records spawned at the start,yes
+ST17,D_80121A6C,Scene35_cue0_actor_tbl,Two actor records spawned by cue 0 part 3,yes
+ST17,D_80121A94,Scene35_cue_1_0_spawn,Scene actor entry that Scene35_cue_1_0 puts in play,yes
+ST17,D_80121AA8,Scene35_cue_1_3_spawn,Scene actor entry that Scene35_cue_1_3 puts in play,yes
+ST17,D_80121ABC,Scene35_intro_camera_script,Camera script of the lead in,yes
+ST17,D_80121B08,Scene35_intro_cue_tbl,Cue list set at the start of the scene,yes
+ST17,D_80121FE8,Scene36_start_actor,First actor record spawned at the start,yes
+ST17,D_80121FFC,Scene36_step1_actor,Actor record spawned at substep 1,yes
+ST17,D_80122010,Scene36_cue0_actor_tbl,Two actor records spawned by cue 0 part 2,yes
+ST17,D_80122038,Scene36_cue_1_0_spawn,Scene actor entry that Scene36_cue_1_0 puts in play,yes
+ST17,D_8012204C,Scene36_cue_1_1_spawn,Scene actor entry that Scene36_cue_1_1 puts in play,yes
+ST17,D_80122060,Scene36_cue_1_3_spawn,Scene actor entry that Scene36_cue_1_3 puts in play,yes
+ST17,D_80122074,Scene36_cue_1_2_spawn,Scene actor entry that Scene36_cue_1_2 puts in play,yes
+ST17,D_80122088,Scene36_intro_camera_script,Camera script of the lead in,yes
+ST17,D_801220D4,Scene36_intro_cue_tbl,Cue list set at the start of the scene,yes
+ST17,D_801226DC,Scene37_cue_start_spawn,Scene actor entry that Scene37_cue_start puts in play,yes
+ST17,D_801226F0,Scene37_cue_0_1_spawn,Scene actor entry that Scene37_cue_0_1 puts in play,yes
+ST17,D_80122704,Scene37_cue_0_2_actor,Actor record spawned by cue 0 part 2,yes
+ST17,D_80122718,Scene37_cue_0_3_spawn,Scene actor entry that Scene37_cue_0_3 puts in play,yes
+ST17,D_80122740,Scene37_cue_0_4_actor_tbl,Two actor records spawned by cue 0 part 4,yes
+ST17,D_80122768,Scene37_intro_camera_script,Camera script set at the start of the scene,yes
+ST17,D_801227C4,Scene37_intro_cue_tbl,Cue list set at the start of the scene,yes
+ST17,D_80122A04,Scene37_cue_0_1_emit_tbl,Three effect emitter places of cue 0 part 1,yes
+ST17,D_80122A1C,Scene37_cue_0_2_emit_tbl,Two effect emitter places of cue 0 part 2,yes
+ST17,D_80122A2C,Scene37_cue_0_3_emit_pos,Effect emitter place of cue 0 part 3,yes
+ST17,D_80122B48,Eve_work0A_ship_actor,Pointer to actor 0x0A of the fight that the player stands on,yes
+ST17,D_80122B4C,Eve_work0A_actor66_ptr,Pointer to actor 0x66 made in part 0 of the fight,yes
+ST17,D_80122B50,Eve_work0A_big_actor_ptr,Pointer to the big actor fought in parts 1 and 2,yes
+ST17,D_80122B54,Eve_work0A_squad_ptr_tbl,Pointers to the five actors of kind 0x32,yes
+ST17,D_80122B68,Pl_face_script_state,Cursors of the two face picture scripts,yes
+ST17,D_80122B78,Scene35_face_a_track,State of the first face track,yes
+ST17,D_80122B7C,Scene35_face_b_track,State of the second face track,yes
+ST17,D_80122B88,Scene37_face_a_pos,Picture and position bytes of the first face track,yes
+ST17,D_80122B8B,Scene37_face_b_pos,Picture and position bytes of the second face track,yes
+ST17,D_80122B90,Scene37_face_a_script,Script of the first face track,yes
+ST17,D_80122B94,Scene37_face_b_script,Script of the second face track,yes
+ST19,D_80116820,Stage_area_bg_tbl,Background number of each area,yes
+ST19,D_80116970,Stage_obj_list_tbl,Object placement list of each area,yes
+ST19,D_80116A88,Stage_area_exit_tbl,Exit records of each area,yes
+ST19,D_80116A98,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST19,D_80116B38,Stage_block_look_tbl,Sets of block looks picked by look number,yes
+ST19,D_80116B90,Stage_area_block_look_index_tbl,Block look set number of each area,yes
+ST19,D_80116C20,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST19,D_80117188,St19_area3_phase2_actor_tbl,Scene actors spawned in area 3 from story phase 2,yes
+ST19,D_80117190,St19_area3_phase6_actor_tbl,Scene actors spawned in area 3 from story phase 6,yes
+ST19,D_80117198,St19_area3_phase8_actor_tbl,Scene actors spawned in area 3 from story phase 8,yes
+ST19,D_801171A0,St19_area3_phase10_actor_tbl,Scene actors spawned in area 3 from story phase 10,yes
+ST19,D_801171A8,St19_area2_phase2_actor_tbl,Scene actors spawned in area 2 from story phase 2,yes
+ST19,D_801171B0,St19_area2_phase6_actor_tbl,Scene actors spawned in area 2 from story phase 6,yes
+ST19,D_801171B8,St19_area2_phase8_actor_tbl,Scene actors spawned in area 2 from story phase 8,yes
+ST19,D_801171C0,St19_area2_phase9_flag52_actor_tbl,Actor table used in phase 9 when story flag 0x52 is set,yes
+ST19,D_801171C8,St19_area2_phase10_actor_tbl,Scene actors spawned in area 2 from story phase 10,yes
+ST19,D_801171D0,St19_exit_no_tbl,Exit numbers whose locks are set,yes
+ST19,D_801171D8,St19_exit_state_tbl,Eight exit lock states for each story phase,yes
+ST19,D_80117A44,Actor40_turn_rate_tbl,Turn rate taken at each stage of the turn,yes
+ST19,D_80117A50,Actor40_turn_time_tbl,Frame at which each stage of the turn starts,yes
+ST19,D_80117A5C,Actor40_gun_smoke_size,Start size of the smoke pieces on a broken gun,guess
+ST19,D_80117A5D,Actor40_gun_smoke_growth,Growth of the smoke pieces on a broken gun,guess
+ST19,D_80117A5E,Actor40_gun_smoke_frames,Times the smoke emitter is run when made,yes
+ST19,D_80117A60,Actor40_gun_smoke_rise,Amount added to each smoke piece height every frame,yes
+ST19,D_80117A64,Actor40_die_blast_offset_tbl,Joint and offset pairs where the dying actor makes blasts,yes
+ST19,D_80117B84,Actor41_die_blast_offset_tbl,Joint and offset pairs where the dying actor makes blasts,yes
+ST19,D_80117CA4,Actor63_notice_move_tbl,Move data by kind used with the notice script,yes
+ST19,D_80117CB4,Actor63_hit_move_tbl,Move data by variant used with the hit script,yes
+ST19,D_80117CC4,Actor63_home_box_x_tbl,First half size of the home box by variant,yes
+ST19,D_80117CC6,Actor63_home_box_z_tbl,Second half size of the home box by variant,yes
+ST19,D_80117CC8,Actor63_near_box_x_tbl,First half size of the box for a player near the actor by variant,yes
+ST19,D_80117CCA,Actor63_near_box_z_tbl,Second half size of the box for a player near the actor by variant,yes
+ST19,D_80117F17,Shot00_hit_radius_tbl,Hit sphere radius in the record of each shot variant,yes
+ST19,D_80117F19,Shot00_hit_attack_tbl,Attack value in the record of each shot variant,yes
+ST19,D_80118059,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST19,D_80118065,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST19,D_80118164,Shot11_variant_tbl,Variants of Shot11_main picked by its variant,yes
+ST19,D_801181A8,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST19,D_80118220,Shot11_examine_box,Box set for examining the object,yes
+ST19,D_80118248,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST19,D_80118264,Small_obj18_mode2_act_tbl,Actions of Small_obj18_mode2 picked by its act,yes
+ST19,D_80118274,Small_obj18_examine_box,Box that Small_obj18_init sets for examining the object,yes
+ST19,D_80118280,Small_obj18_blast_offset_tbl,X offset of the blast for each facing,yes
+ST19,D_801182A8,Small_obj19_act_tbl,Container routines picked by the action byte,yes
+ST19,D_801182EC,Effect00_piece_mode_tbl,Routines of the emitter piece picked by the mode byte,yes
+ST19,D_80118328,Effect0B_emitter_tbl,Routine of each emitter variant of effect 0x0B,yes
+ST19,D_80118338,Effect0B_particle_tbl,Routine of each drawn particle variant of effect 0x0B,yes
+ST19,D_8011835D,Effect1B_v0_end_shot_tbl,Scene shot at which each variant 0 effect number is freed,yes
+ST19,D_80118371,Effect1B_v1_end_shot_tbl,Scene shot at which each variant 1 effect number is freed,yes
+ST19,D_80118480,Effect1B_variant_tbl,Variants of Effect1B_main picked by its variant,yes
+ST19,D_80118488,Effect1B_v0_mode_tbl,Modes of Effect1B_v0_main picked by its mode,yes
+ST19,D_80118494,Effect1B_v1_mode_tbl,Modes of Effect1B_v1_main picked by its mode,yes
+ST19,D_801184A0,Effect1F_emitter_mode_tbl,Emitter routines picked by the mode byte,yes
+ST19,D_801184A8,Effect1F_particle_mode_tbl,Particle routines picked by the mode byte,yes
+ST19,D_801184B9,Effect1F_particle_drift_tbl,Per row step and random mask and size change of a particle,yes
+ST19,D_80118FCC,Pl_face_script_a_tbl,First face picture script of each pair,yes
+ST19,D_80119034,Pl_face_script_b_tbl,Second face picture script of each pair,yes
+ST19,D_80119AE0,Big_actor09_r12_face_pair_a_tbl,First track script of each face script pair,yes
+ST19,D_80119B60,Big_actor09_r12_face_pair_b_tbl,Second track script of each face script pair,yes
+ST19,D_80119CCC,Big_actor09_r66_face_a_tbl,Scripts for the first face track,yes
+ST19,D_80119D00,Big_actor09_r66_face_b_tbl,Scripts for the second face track,yes
+ST19,D_8011A308,Big_actor0B_r66_face_b_tbl,Scripts for the second face track,yes
+ST19,D_8011A378,Big_actor0B_r66_face_a_tbl,Scripts for the first face track,yes
+ST19,D_8011F4B8,Pl_face_script_state,Cursors of the two face picture scripts,yes
+ST19,D_8011F4CC,Scene42_face_reader,The scene pair of face picture script readers,yes
+ST1A,D_80100004,St1A_area1_block_pos,Fixed point of the map block whose model is changed,yes
+ST1A,D_8010069C,Small_obj3B_scale,Scale used to build the object matrix at twice the size,yes
+ST1A,D_8012CF28,Stage_area_map_tbl,On-screen map value passed to Area_map_set for each area,yes
+ST1A,D_8012DAFC,Stage_area_bg_tbl,Background setup value passed to Bg_init for each area,yes
+ST1A,D_8012E0E0,Stage_obj_list_tbl,Object list of each area,yes
+ST1A,D_8012E4CC,Stage_area_exit_tbl,Exit table pointer of each area put in scratchpad memory,guess
+ST1A,D_8012E510,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST1A,D_8012E7B8,Stage_block_look_tbl,Sets of block looks,yes
+ST1A,D_8012E810,Stage_area_block_look_index_tbl,Block look set used by each area,yes
+ST1A,D_8012E8DC,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST1A,D_8012E944,St1A_area2_actor_tbl,Scene actors spawned by the area 2 routine,yes
+ST1A,D_8012F74C,Scene44_face_a_tbl,Scripts for the first face track,yes
+ST1A,D_8012F794,Scene44_face_b_tbl,Scripts for the second face track,yes
+ST1A,D_8012FF0C,Scene45_face_a_tbl,Scripts for the first face track,yes
+ST1A,D_8012FF50,Scene45_face_b_tbl,Scripts for the second face track,yes
+ST1A,D_80130514,Scene46_step_tbl,Steps of Scene46_main picked by its step,yes
+ST1A,D_80130534,Scene46_cue_0_3_spawn,Scene actor entry that Scene46_cue_0_3 puts in play,yes
+ST1A,D_801305FC,Scene46_cue_0_6_spawn,Scene actor entry that Scene46_cue_0_6 puts in play,yes
+ST1A,D_80130610,Scene46_cue_0_14_spawn,Scene actor entry that Scene46_cue_0_14 puts in play,yes
+ST1A,D_80130624,Scene46_cue_0_20_spawn,Scene actor entry that Scene46_cue_0_20 puts in play,yes
+ST1A,D_80130638,Scene46_cue_0_21_spawn,Scene actor entry that Scene46_cue_0_21 puts in play,yes
+ST1A,D_8013064C,Scene46_cue_actor_tbl,Spawn records of the two actors made at shot 0 part 27,yes
+ST1A,D_80131605,Actor03_hurt_back_time_tbl,Byte pairs that time each bounce of the knock back,yes
+ST1A,D_80131DFC,Actor30_shadow_size_tbl,Shadow size by variant,yes
+ST1A,D_80131E10,Actor35_main_variant_tbl,Routine of each variant of actor 0x35,yes
+ST1A,D_80131E80,Actor3D_act_attack_step_tbl,Steps of Actor3D_act_attack picked by its step,yes
+ST1A,D_80131EDC,Actor43_hurt_act_tbl,Actions of Actor43_hurt picked by its act,yes
+ST1A,D_80131EFD,Actor49_variant_tbl,Model variant picked by the script byte,yes
+ST1A,D_80131EFE,Actor49_shadow_size_tbl,Shadow size picked by the script byte,yes
+ST1A,D_801320F0,Actor58_face_a_tbl,Scripts for the first face track,yes
+ST1A,D_80132100,Actor58_face_b_tbl,Scripts for the second face track,yes
+ST1A,D_80132A58,Big_actor0B_r11_face_a_tbl,Scripts for the first face track,yes
+ST1A,D_80132A98,Big_actor0B_r11_face_b_tbl,Scripts for the second face track,yes
+ST1A,D_80132B08,Big_actor11_act_hurt_step_tbl,Steps of Big_actor11_act_hurt picked by its step,yes
+ST1A,D_80132B2C,Big_actor13_face_a_tbl,Scripts for the first face track,yes
+ST1A,D_80132BAC,Big_actor13_face_b_tbl,Scripts for the second face track,yes
+ST1A,D_80132D38,Big_actor13_r1_face_a_tbl,Scripts for the first face track,yes
+ST1A,D_80132D64,Big_actor13_r1_face_b_tbl,Scripts for the second face track,yes
+ST1A,D_80132ED4,Big_actor13_r2_pick_weight_tbl,Working weights of the actions for the weighted pick,yes
+ST1A,D_80133020,Big_actor16_hit_first_attack_tbl,Attack word of the first eight hit spheres,yes
+ST1A,D_80133040,Big_actor16_hit_rest_attack_tbl,Attack word of the last ten hit spheres,yes
+ST1A,D_80133061,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST1A,D_8013306D,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST1A,D_801330A4,Shot09_frame_uv_tbl,Texture u and v of each of the four picture frames,yes
+ST1A,D_80133108,Shot32_model_id,Model variant and kind bytes used to set the shot model,guess
+ST1A,D_8013318C,Shot34_body_box,Body box of the carried piece shot,yes
+ST1A,D_80133198,Shot35_scale,Scale vector applied to the shot matrix,yes
+ST1A,D_8013323C,Small_obj26_variant_tbl,Variants of Small_obj26_play picked by its variant,yes
+ST1A,D_80133264,Small_obj26_turn_z_tbl,Turn about Z by variant,yes
+ST1A,D_80133458,Small_obj2F_door_list_tbl,Door model lists for each stage and area,yes
+ST1A,D_801335C8,Small_obj31_variant_tbl,Variants of Small_obj31_play picked by its variant,yes
+ST1A,D_801335DC,Small_obj36_mode0_variant_tbl,Variants of Small_obj36_mode0 picked by its variant,yes
+ST1A,D_801335FC,Small_obj36_mode1_variant_tbl,Variants of Small_obj36_mode1 picked by its variant,yes
+ST1A,D_8013361C,Small_obj36_v0_block_pos,Position used to find the two map blocks of door variant 0,yes
+ST1A,D_80133624,Small_obj36_v1_block_pos,Position used to find the two map blocks of door variant 1,yes
+ST1A,D_8013362C,Small_obj36_v2_block_pos,Position used to find the two map blocks of door variant 2,yes
+ST1A,D_80133634,Small_obj36_reclose_block_pos,Position used to find the two map blocks of the reclosing door,yes
+ST1A,D_8013363C,Small_obj36_v4_block_pos,Position used to find the two map blocks of door variant 4,yes
+ST1A,D_80133678,Small_obj37_mode0_variant_tbl,Variants of Small_obj37_mode0 picked by its variant,yes
+ST1A,D_80133690,Small_obj37_mode1_variant_tbl,Variants of Small_obj37_mode1 picked by its variant,yes
+ST1A,D_801336A8,Small_obj37_door_block_pos,Position used to find the two map blocks of the door,yes
+ST1A,D_80138CDD,Effect13_v_tbl,Texture v of each spray picture,yes
+ST1A,D_80138CF8,Effect13_variant_tbl,Variants of Effect13_main picked by its variant,yes
+ST1A,D_80138CFC,Effect13_spray_mode_tbl,Routines of the spray piece picked by the mode byte,yes
+ST1A,D_80138D24,Effect1C_once_offset_tbl,Offsets of the one time sprite from its owner,yes
+ST1A,D_80138D48,Effect1C_loop_offset_tbl,Offsets of the looping sprite from its owner,yes
+ST1A,D_80138D54,Effect1C_loop_kind_tbl,Lifetime and size of each looping sprite,yes
+ST1A,D_80138D5C,Effect1C_uv_tbl,Texture corner of each sprite frame,yes
+ST1A,D_80138D6C,Effect1C_toward_uv_tbl,Texture corner of each frame of the sprite facing slot 0,yes
+ST1A,D_80138D74,Effect1C_variant_tbl,Variants of Effect1C_main picked by its variant,yes
+ST1A,D_80138D88,Effect1C_once_mode_tbl,Variant 0 routines picked by the mode byte,yes
+ST1A,D_80138D94,Effect1C_band_mode_tbl,Variant 1 routines picked by the mode byte,yes
+ST1A,D_80138DA4,Effect1C_loop_mode_tbl,Variant 2 routines picked by the mode byte,yes
+ST1A,D_80138DB0,Effect1C_above_mode_tbl,Variant 3 routines picked by the mode byte,yes
+ST1A,D_80138DBC,Effect1C_toward_mode_tbl,Variant 4 routines picked by the mode byte,yes
+ST1A,D_80138DC8,Effect1C_toward_order_tbl,Value put at 0x26 by byte 0xD which is probably a draw order offset,guess
+ST1A,D_80138DD8,Effect1C_toward_cue_order_tbl,Draw offset used during shot 0 parts 27 and 28,yes
+ST1A,D_80138DE8,Effect1C_toward_orbit_tbl,Distance and drop and size of the sprite beside its owner,yes
+ST1A,D_80139700,Scene44_face_a_state,Position and picture bytes of the first face track,yes
+ST1A,D_80139703,Scene44_face_b_state,Position and picture bytes of the second face track,yes
+ST1A,D_80139708,Scene44_face_a_script,Script now running on the first face track,yes
+ST1A,D_8013970C,Scene44_face_b_script,Script now running on the second face track,yes
+ST1A,D_80139714,Scene45_face_a_state,Position and picture bytes of the first face track,yes
+ST1A,D_80139717,Scene45_face_b_state,Position and picture bytes of the second face track,yes
+ST1A,D_8013971C,Scene45_face_a_script,Script now running on the first face track,yes
+ST1A,D_80139720,Scene45_face_b_script,Script now running on the second face track,yes
+ST1A,D_80139728,Scene46_face_b_state,Script and position bytes of face picture list B,yes
+ST1A,D_8013972E,Scene46_face_a_pos,Current position in face picture list A,yes
+ST1A,D_80139738,Big_actor13_r2_life_limit_tbl,Life limits at which the boss plays a sound,yes
+ST1A,D_8013974C,Small_obj00_old_big_actor_bits,Big actor live bits of the last frame,yes
+ST1A,D_80139750,Small_obj00_old_actor_bits,Actor live bits of the last frame,yes
+ST1A,D_80139754,Small_obj00_old_shot_bits,Shot live bits of the last frame,yes
+ST1A,D_80139758,Small_obj00_old_small_obj_bits,Small object live bits of the last frame,yes
+ST1A,D_8015C002,Stage_map_block_y_tbl,Height of each map block in the loaded map,yes
+ST1A,D_8015C004,Stage_map_block_z_tbl,Z position of each map block used to place doors,yes
+ST1B,D_801001D8,Shot14_scale,Scale of the matrix of shot 0x14,yes
+ST1B,D_8010C8C4,Stage_area_bg_tbl,Background of each area,yes
+ST1B,D_8010CB18,Stage_obj_list_tbl,Object list of each area,yes
+ST1B,D_8010CD7C,Stage_area_exit_tbl,Exit list of each area,yes
+ST1B,D_8010CDA0,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST1B,D_8010CF08,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST1B,D_8010D108,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST1B,D_8010D204,Stage_area_phase_tbl,Area routines by story phase and area,yes
+ST1B,D_8010D8C0,St1B_area0_phase7_actor_tbl,Scene actors spawned in area 0 from story phase 7,yes
+ST1B,D_8010D8C8,Stage_area0_phase8_actor_tbl,Actors of area 0 in story phase 8,yes
+ST1B,D_8010D8D0,Stage_area0_phase9_actor_tbl,Actors of area 0 in story phase 9,yes
+ST1B,D_8010D8D8,Stage_area0_phase10_actor_tbl,Actors of area 0 in story phase 10,yes
+ST1B,D_8010D8E0,Stage_area1_phase7_actor_tbl,Actors of area 1 in story phase 7,yes
+ST1B,D_8010D8E8,Stage_area1_phase8_actor_tbl,Actors of area 1 in story phase 8,yes
+ST1B,D_8010D8F0,Stage_area1_phase9_actor_tbl,Actors of area 1 in story phase 9,yes
+ST1B,D_8010D8F8,Stage_area1_phase10_actor_tbl,Actors of area 1 in story phase 10,yes
+ST1B,D_8010D900,Stage_area2_phase7_actor_tbl,Actors of area 2 in story phase 7,yes
+ST1B,D_8010D908,Stage_area2_phase8_actor_tbl,Actors of area 2 in story phase 8,yes
+ST1B,D_8010D910,Stage_area2_phase9_actor_tbl,Actors of area 2 in story phase 9,yes
+ST1B,D_8010D918,Stage_area2_phase10_actor_tbl,Actors of area 2 in story phase 10,yes
+ST1B,D_8010D920,St1B_area6_phase7_actor_tbl,Actors of area 6 in story phase 7,yes
+ST1B,D_8010D928,Stage_area7_actor_tbl,Actors of area 7 shared by several story phases,yes
+ST1B,D_8010D938,Stage_area0_phase4_actor_tbl,Actors spawned by the routine that area 0 uses in phase 4,guess
+ST1B,D_8010D940,St1B_area1_phase4_actor_tbl,Actors of area 1 in story phase 4,yes
+ST1B,D_8010D948,St1B_area2_phase4_actor_tbl,Actors of area 2 in story phase 4,yes
+ST1B,D_8010D950,Stage_area_prep_tbl,Area routines run while story flag 0x1FF is off,yes
+ST1B,D_8010D974,Actor62_group_spawn_tbl,Actor spawn records used one at a time or in groups,yes
+ST1B,D_8010D988,St1B_area7_flag239_actor,Actor spawned when story flag 0x239 is first set,yes
+ST1B,D_8010DA8C,St1B_area7_flag249_actor,Actor spawned when story flag 0x249 is first set,yes
+ST1B,D_8010DAA0,Stage_exit_lock_common_tbl,Exit lock list used in every story phase,yes
+ST1B,D_8010DAA8,Stage_exit_lock_phase_tbl,Exit lock list of each story phase,yes
+ST1B,D_8010DB08,Actor62_group_size_tbl,Number of actors spawned at each level,yes
+ST1B,D_8010DB0C,Actor62_area8_group_size_tbl,Number of actors spawned at each level in area 8,yes
+ST1B,D_8010DDC8,Scene49_camera_script,Camera script of the scene,yes
+ST1B,D_8010DEB0,Scene49_actor_tbl,Spawn records of the six scene actors,yes
+ST1B,D_8010DF28,Scene49_cue_tbl,Cue list of the scene,yes
+ST1B,D_8010E6F8,Actor0A_act_tbl,Actions of Actor0A_play picked by its act,yes
+ST1B,D_8010E708,Actor10_r1_mode_tbl,Modes of Actor10_r1_main picked by its mode,yes
+ST1B,D_8010E710,Actor10_body_box,Body box that Actor10_setup sets,yes
+ST1B,D_8010E71C,Actor11_act_tbl,Actions of Actor11_play picked by its act,yes
+ST1B,D_8010E724,Actor14_mesh_cycle_tbl,Mesh numbers of model part 1 cycled while byte 0xC is set,yes
+ST1B,D_8010E764,Actor14_mesh_tbl,Mesh number of model part 1 while byte 0xC is clear,yes
+ST1B,D_8010E768,Actor14_act_tbl,Actions picked by byte 9,yes
+ST1B,D_8010E794,Actor25_act_tbl,Actions of Actor25_play picked by its act,yes
+ST1B,D_8010E7B4,Actor39_r1_setup_examine_box,Box that Actor39_r1_setup sets for examining the object,yes
+ST1B,D_8010E800,Actor62_examine_box,Box that Actor62_init sets for examining the object,yes
+ST1B,D_8010E80C,Actor62_body_box,Body box that Actor62_init sets,yes
+ST1B,D_8010E864,Big_actor05_face_a_tbl,First face scripts picked by a cue,yes
+ST1B,D_8010E870,Big_actor05_face_b_tbl,Second face scripts picked by a cue,yes
+ST1B,D_8010E87C,Big_actor05_scene48_face_a_cue_tbl,First face cue list for scene 0x48,yes
+ST1B,D_8010E89C,Big_actor05_scene48_face_b_cue_tbl,Second face cue list for scene 0x48,yes
+ST1B,D_8010E8C0,Big_actor05_face_a_cue_tbl,First face cue list outside scene 0x48,yes
+ST1B,D_8010E8CC,Big_actor05_face_b_cue_tbl,Second face cue list outside scene 0x48,yes
+ST1B,D_8010E8E0,Big_actor05_act_tbl,Actions of Big_actor05_play picked by its act,yes
+ST1B,D_8010E8F0,Big_actor06_r1_examine_box,Box that Big_actor06_r1_init sets for examining the object,yes
+ST1B,D_8010E910,Big_actor06_r1_act_wait_step_tbl,Steps of Big_actor06_r1_act_wait picked by its step,yes
+ST1B,D_8010E91C,Big_actor06_r1_wait_time_tbl,Random wait lengths of 30 to 150 frames,yes
+ST1B,D_8010E92C,Big_actor06_r1_act_talk_step_tbl,Steps of the talk action picked by byte 0x4E3,yes
+ST1B,D_8010E990,Big_actor06_face_a_tbl,First face scripts picked by a cue,yes
+ST1B,D_8010E9A0,Big_actor06_face_b_tbl,Second face scripts picked by a cue,yes
+ST1B,D_8010EA40,Big_actor06_act_tbl,Actions of Big_actor06_play picked by its act,yes
+ST1B,D_8010EA5C,Shot11_variant_tbl,Variants of Shot11_main picked by its variant,yes
+ST1B,D_8010EAA0,Shot11_path_point_tbl,Points of the path the shot drives along,yes
+ST1B,D_8010EB18,Shot11_examine_box,Box set for examining the object,yes
+ST1B,D_8010EB40,Small_obj0B_face_v_step_tbl,Texture v steps of four quads while shrinking or growing,yes
+ST1B,D_80113CD0,Eve_work10_variant_mode_tbl,Routines of event work 0x10 by variant and mode,yes
+ST1B,D_80113D00,Eve_work11_track_tbl,Frame and time steps of each of the five texture animations,yes
+ST1B,D_80113D01,Eve_work11_track0_time_tbl,Time byte of the first step of texture animation 0,yes
+ST1B,D_80113D3B,Eve_work11_track1_time_tbl,Time bytes of the steps of texture animation 1,yes
+ST1B,D_80113D75,Eve_work11_track2_time_tbl,Time bytes of the steps of texture animation 2,yes
+ST1B,D_80113DAF,Eve_work11_track3_time_tbl,Time bytes of the steps of texture animation 3,yes
+ST1B,D_80113DE9,Eve_work11_track4_time_tbl,Time bytes of the steps of texture animation 4,yes
+ST1B,D_80113E24,Eve_work11_u0_tbl,Base texture U of quad corner 0 for each animation,yes
+ST1B,D_80113E25,Eve_work11_u1_tbl,Base texture U of quad corner 1 for each animation,yes
+ST1B,D_80113E26,Eve_work11_u2_tbl,Base texture U of quad corner 2 for each animation,yes
+ST1B,D_80113E27,Eve_work11_u3_tbl,Base texture U of quad corner 3 for each animation,yes
+ST1B,D_80113E38,Eve_work11_quad_tbl,Quad number rewritten by each texture animation,yes
+ST1B,D_80113E40,Eve_work11_model_tbl,Which model pointer each texture animation uses,yes
+ST1B,D_80113E5C,Eve_work1C_flag_tbl,Story flag waited for by variant,yes
+ST1B,D_80113E64,Actor10_talk_look_pos,Point the talk camera shot looks at,yes
+ST1B,D_80113E74,Stage_examine_camera_pos,Point the camera looks at when the actor is examined,yes
+ST1B,D_80113E84,Actor62_talk_camera_target,Point above the actor that the talk camera aims at,yes
+ST1B,D_80113E94,Big_actor05_face_a_script,Running state of the first face script,yes
+ST1B,D_80113E9C,Big_actor05_face_b_script,Running state of the second face script,yes
+ST1B,D_80113EA4,Big_actor05_face_a_cue,Next cue of the first face track,yes
+ST1B,D_80113EA8,Big_actor05_face_b_cue,Next cue of the second face track,yes
+ST1B,D_80113EAC,Big_actor06_face_a_script,Running state of the first face script,yes
+ST1B,D_80113EB4,Big_actor06_face_b_script,Running state of the second face script,yes
+ST1B,D_80113EBC,Big_actor06_face_a_cue,Next cue of the first face track,yes
+ST1B,D_80113EC0,Big_actor06_face_b_cue,Next cue of the second face track,yes
+ST1C,D_801038C0,Stage_obj_list_tbl,Object placement list of each area,yes
+ST1C,D_80103940,Stage_area_exit_tbl,Exit data of each area put in the scratchpad,guess
+ST1C,D_80103948,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST1C,D_80103998,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST1C,D_80103A18,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST1C,D_80103C84,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST1C,D_80103C8C,St1C_level_flag_value_tbl,Value added for each of story flags 0x38 to 0x3F,yes
+ST1C,D_80104460,Actor4A_r2_examine_box,Box that Actor4A_r2_init sets for examining the object,yes
+ST1C,D_801044CC,Small_obj22_examine_box,Box that Small_obj22_main sets for examining the object,yes
+ST1D,D_80113FC0,Actor0E_place_tbl,Placement records of the second actor picked by script byte,yes
+ST1D,D_80114474,Stage_area_bg_tbl,Background of each area,yes
+ST1D,D_80114798,St07_area_obj_list_tbl,Object list of each area,yes
+ST1D,D_80114858,Stage_area_exit_tbl,Exit table of each area,yes
+ST1D,D_80114870,Stage_area_light_tbl,Depth shading settings of each area,yes
+ST1D,D_80114960,Stage_block_look_tbl,Block look lists of 8 byte entries,yes
+ST1D,D_801149E0,Stage_area_block_look_index_tbl,Block look list number of each area,yes
+ST1D,D_80114A28,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST1D,D_80114A74,Big_actor14_routine_tbl,Routines picked by byte 0x43B,yes
+ST1D,D_80114A94,Big_actor14_normal_step_tbl,Steps of Big_actor14_normal picked by its step,yes
+ST1D,D_80114AA8,Big_actor14_act_tbl,Movement actions picked by byte 9,yes
+ST1D,D_80114AB8,Big_actor14_point_kind_tbl,Kind of each orbit point which sets the end angle,yes
+ST1D,D_80114BEC,Actor02_body_box,Body box of the actor,yes
+ST1D,D_80114C00,Actor02_hit_dir_origin,Point from which the heading of a hit direction is measured,guess
+ST1D,D_80114C4D,Actor03_hurt_back_time_tbl,Byte pairs that time each bounce of the knock back,yes
+ST1D,D_80114CA4,Actor37_body_box,Body box of actor 0x37,yes
+ST1D,D_80114CE4,Actor37_act_walk_step_tbl,Steps of Actor37_act_walk picked by its step,yes
+ST1D,D_80114D00,Actor37_act_chase_step_tbl,Steps of Actor37_act_chase picked by its step,yes
+ST1D,D_80114D14,Actor37_act_stand_attack_step_tbl,Steps of Actor37_act_stand_attack picked by its step,yes
+ST1D,D_80114D30,Actor37_act_jump_step_tbl,Routine of each step of the jump action,yes
+ST1D,D_80114D3C,Actor37_act_fade_step_tbl,Steps of Actor37_act_fade_run picked by its step,yes
+ST1D,D_80114D68,Actor48_act_close_step_tbl,Steps of Actor48_act_close picked by its step,yes
+ST1D,D_80114E38,Actor67_body_box,Body box of the actor,yes
+ST1D,D_80114E78,Actor67_act_walk_step_tbl,Steps of Actor67_act_walk picked by its step,yes
+ST1D,D_80114E94,Actor67_act_chase_step_tbl,Steps of Actor67_act_chase picked by its step,yes
+ST1D,D_80114EA8,Actor67_act_stand_attack_step_tbl,Steps of Actor67_act_stand_attack picked by its step,yes
+ST1D,D_80114EC4,Actor67_act_jump_step_tbl,Steps of the jump action,yes
+ST1D,D_80114ED0,Actor67_act_fade_step_tbl,Steps of Actor67_act_fade_run picked by its step,yes
+ST1D,D_80114EE5,Shot01_v_tbl,Texture V of each frame of the thrown shot,yes
+ST1D,D_80114EF1,Shot01_v2_tbl,Texture V of each frame when options bit 8 is set,yes
+ST1D,D_80114F1C,Shot09_frame_uv_tbl,Texture u and v of each of the four picture frames,yes
+ST1D,D_80114FF0,Small_obj34_door_offset_tbl,Offset of each door half from its map block,yes
+ST1D,D_80115294,Small_obj35_examine_box,Box that Small_obj35_init sets for examining the object,yes
+ST1D,D_8011558C,Eve_work1A_mode0_variant_tbl,Variants of Eve_work1A_mode0 picked by its variant,yes
+ST1D,D_80115598,Eve_work1A_area_line_z_tbl,Player z line of each area below which message 1 shows,yes
+ST1D,D_801155A0,Eve_work1A_area_flag_tbl,Story flag of each area that marks its door open,yes
+ST1D,D_801155AC,Eve_work1A_key_flag_tbl,Story flags of the three keys,yes
+ST1D,D_801155B8,Eve_work1A_sound_flag_tbl,Story flag of each area that starts the sound fade,yes
+ST1D,D_801155C4,Actor35_main_variant_tbl,Routine of each variant of actor 0x35,yes
+ST1D,D_8011A698,Actor02_saved_pos,Position of the actor kept while its two effects are placed,yes
+ST1D,D_8011A6A0,Actor02_saved_fixed,Fixed point position kept while the two effects are placed,yes
+ST1D,D_8011A6B0,Actor0E_saved_pos,Position of the actor kept while its two effects are placed,yes
+ST1D,D_8011A6B8,Actor0E_saved_fine,Fine position kept while the two effects are placed,yes
+ST1D,D_8011A6C8,Small_obj00_old_big_actor_bits,Big actor live bits of the last frame,yes
+ST1D,D_8011A6CC,Small_obj00_old_actor_bits,Actor live bits of the last frame,yes
+ST1D,D_8011A6D0,Small_obj00_old_shot_bits,Shot live bits of the last frame,yes
+ST1D,D_8011A6D4,Small_obj00_old_small_obj_bits,Small object live bits of the last frame,yes
+ST1D,D_8011A758,Small_obj35_block_image,Model image of the map block now being checked,yes
+ST1D,D_8015C002,Stage_map_block_y_tbl,Height of each map block in the loaded map,yes
+ST1D,D_8015C004,Stage_map_block_z_tbl,Z of each map block in the loaded map,yes
+ST1E,D_80104190,Stage_area_bg_tbl,Background of each area,yes
+ST1E,D_80104238,Stage_obj_list_tbl,Object list of each area,yes
+ST1E,D_8010426C,Stage_area_exit_tbl,Exit list of each area,yes
+ST1E,D_80104288,Stage_area_light_tbl,Light and fog settings of each area,yes
+ST1E,D_801043A0,Stage_block_look_tbl,Block look records picked through the per area index,yes
+ST1E,D_801043B8,Stage_area_block_look_index_tbl,Which block look record each area uses,yes
+ST1E,D_8010440C,St07_area_run_tbl,Area routines by story phase and then area,yes
+ST1E,D_80104A24,Actor0A_act_tbl,Actions of Actor0A_play picked by its act,yes
+ST1E,D_80104C54,Big_actor05_face_a_tbl,First face scripts picked by a cue,yes
+ST1E,D_80104CA8,Big_actor05_face_b_tbl,Second face scripts picked by a cue,yes
+ST1E,D_80104CFC,Big_actor05_face_a_cue_tbl,Cue list of the first face track,yes
+ST1E,D_80104D8C,Big_actor05_face_b_cue_tbl,Cue list of the second face track,yes
+ST1E,D_80104E1C,Big_actor05_act_tbl,Actions of Big_actor05_play picked by its act,yes
+ST1E,D_80105098,Big_actor06_face_a_tbl,First face scripts picked by a cue,yes
+ST1E,D_801050EC,Big_actor06_face_b_tbl,Second face scripts picked by a cue,yes
+ST1E,D_80105164,Big_actor06_face_a_cue_tbl,Cue list of the first face track,yes
+ST1E,D_801051E8,Big_actor06_face_b_cue_tbl,Cue list of the second face track,yes
+ST1E,D_801052D4,Big_actor06_act_tbl,Actions of Big_actor06_play picked by its act,yes
+ST1E,D_80105BE0,Eve_work06_uv1_strip_tbl,Cell and hold time of each step of the variant 1 strip,yes
+ST1E,D_80105BFD,Eve_work06_uv2_hold_tbl,Hold time of each step of the variant 2 strip,yes
+ST1E,D_80105C09,Eve_work06_uv3_hold_tbl,Hold time of each step of the variant 3 strip,yes
+ST1E,D_80105C1C,Eve_work06_uv4_cell_tbl,Sheet cell of each step of the variant 4 animation,yes
+ST1E,D_80105C1D,Eve_work06_uv4_hold_tbl,Hold time of each step of the variant 4 animation,yes
+ST1E,D_801098E8,Big_actor05_face_a_script,Running state of the first face script,yes
+ST1E,D_801098F0,Big_actor05_face_b_script,Running state of the second face script,yes
+ST1E,D_801098F8,Big_actor05_face_a_cue,Next cue of the first face track,yes
+ST1E,D_801098FC,Big_actor05_face_b_cue,Next cue of the second face track,yes
+ST1E,D_80109900,Big_actor06_face_a_script,Running state of the first face script,yes
+ST1E,D_80109908,Big_actor06_face_b_script,Running state of the second face script,yes
+ST1E,D_80109910,Big_actor06_face_a_cue,Next cue of the first face track,yes
+ST1E,D_80109914,Big_actor06_face_b_cue,Next cue of the second face track,yes
+SUPPORT,D_801DBE94,Support_develop_result_tbl,Result flag number of each item combination,yes
+SUPPORT,D_801DC218,Support_camera_target_y,Y of the point the menu camera looks at,yes
+SUPPORT,D_801DC21C,Support_camera_target_z,Z of the point the menu camera looks at,yes
+SUPPORT,D_801DC224,Support_camera_distance,Distance of the menu camera,yes
+SUPPORT,D_801DC228,Support_camera_pitch,Pitch of the menu camera,yes
+SUPPORT,D_801DC22C,Support_camera_yaw,Yaw of the menu camera,yes
+SUPPORT,D_801DC230,Support_camera_from_x,Looked at X at the start of a camera move,yes
+SUPPORT,D_801DC234,Support_camera_from_y,Looked at Y at the start of a camera move,yes
+SUPPORT,D_801DC238,Support_camera_from_z,Looked at Z at the start of a camera move,yes
+SUPPORT,D_801DC240,Support_camera_from_distance,Camera distance at the start of a camera move,yes
+SUPPORT,D_801DC244,Support_camera_from_pitch,Camera pitch at the start of a camera move,yes
+SUPPORT,D_801DC248,Support_camera_from_yaw,Camera yaw at the start of a camera move,yes
+SUPPORT,D_801DC24C,Support_camera_to_x,Looked at X at the end of a camera move,yes
+SUPPORT,D_801DC250,Support_camera_to_y,Looked at Y at the end of a camera move,yes
+SUPPORT,D_801DC254,Support_camera_to_z,Looked at Z at the end of a camera move,yes
+SUPPORT,D_801DC25C,Support_camera_to_distance,Camera distance at the end of a camera move,yes
+SUPPORT,D_801DC260,Support_camera_to_pitch,Camera pitch at the end of a camera move,yes
+SUPPORT,D_801DC264,Support_camera_to_yaw,Camera yaw at the end of a camera move,yes
+SUPPORT,D_801DC2A9,Support_develop_timer,Frames left to wait before items are combined,yes
+SUPPORT,D_801DC2AA,Support_develop_made,Whether the last combining made anything,yes
+SUPPORT,D_801EE000,Support_figure1_work,Start of the first figure record,yes
+SUPPORT,D_801EE008,Support_figure1_mode,Mode byte of the first figure,yes
+SUPPORT,D_801EE014,Support_figure1_x,X of the first figure,yes
+SUPPORT,D_801EE018,Support_figure1_z,Z of the first figure,yes
+SUPPORT,D_801EE800,Support_figure2_work,Start of the second figure record,yes
+SUPPORT,D_801EE808,Support_figure2_mode,Mode byte of the second figure,yes
+SUPPORT,D_801EE814,Support_figure2_x,X of the second figure,yes
+SUPPORT,D_801EE816,Support_figure2_y,Y of the second figure,yes
+SUPPORT,D_801EE818,Support_figure2_z,Z of the second figure,yes
+SUPPORT2,D_801DBE94,Support_develop_result_tbl,Result flag number of each item combination,yes
+SUPPORT2,D_801DC218,Support_camera_target_y,Y of the point the menu camera looks at,yes
+SUPPORT2,D_801DC21C,Support_camera_target_z,Z of the point the menu camera looks at,yes
+SUPPORT2,D_801DC224,Support_camera_distance,Distance of the menu camera,yes
+SUPPORT2,D_801DC228,Support_camera_pitch,Pitch of the menu camera,yes
+SUPPORT2,D_801DC22C,Support_camera_yaw,Yaw of the menu camera,yes
+SUPPORT2,D_801DC230,Support_camera_from_x,Looked at X at the start of a camera move,yes
+SUPPORT2,D_801DC234,Support_camera_from_y,Looked at Y at the start of a camera move,yes
+SUPPORT2,D_801DC238,Support_camera_from_z,Looked at Z at the start of a camera move,yes
+SUPPORT2,D_801DC240,Support_camera_from_distance,Camera distance at the start of a camera move,yes
+SUPPORT2,D_801DC244,Support_camera_from_pitch,Camera pitch at the start of a camera move,yes
+SUPPORT2,D_801DC248,Support_camera_from_yaw,Camera yaw at the start of a camera move,yes
+SUPPORT2,D_801DC24C,Support_camera_to_x,Looked at X at the end of a camera move,yes
+SUPPORT2,D_801DC250,Support_camera_to_y,Looked at Y at the end of a camera move,yes
+SUPPORT2,D_801DC254,Support_camera_to_z,Looked at Z at the end of a camera move,yes
+SUPPORT2,D_801DC25C,Support_camera_to_distance,Camera distance at the end of a camera move,yes
+SUPPORT2,D_801DC260,Support_camera_to_pitch,Camera pitch at the end of a camera move,yes
+SUPPORT2,D_801DC264,Support_camera_to_yaw,Camera yaw at the end of a camera move,yes
+SUPPORT2,D_801DC2A9,Support_develop_timer,Frames left to wait before items are combined,yes
+SUPPORT2,D_801DC2AA,Support_develop_made,Whether the last combining made anything,yes
+SUPPORT2,D_801EE000,Support_figure1_work,Start of the first figure record,yes
+SUPPORT2,D_801EE008,Support_figure1_mode,Mode byte of the first figure,yes
+SUPPORT2,D_801EE014,Support_figure1_x,X of the first figure,yes
+SUPPORT2,D_801EE018,Support_figure1_z,Z of the first figure,yes
+SUPPORT2,D_801EE800,Support_figure2_work,Start of the second figure record,yes
+SUPPORT2,D_801EE808,Support_figure2_mode,Mode byte of the second figure,yes
+SUPPORT2,D_801EE814,Support_figure2_x,X of the second figure,yes
+SUPPORT2,D_801EE816,Support_figure2_y,Y of the second figure,yes
+SUPPORT2,D_801EE818,Support_figure2_z,Z of the second figure,yes

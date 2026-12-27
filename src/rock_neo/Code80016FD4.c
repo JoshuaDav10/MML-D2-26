@@ -8,12 +8,12 @@
  * update bit, which Obj_work_flag_change can clear). */
 void Actor_run_all(void)
 {
-    extern u8 *D_80098820;
+    extern u8 *Actor_run_ptr;
     extern u8 Actor_pool[];
 
-    for (D_80098820 = Actor_pool; D_80098820 < Actor_pool + 0x3C00; D_80098820 += 0x3C0) {
-        if (*(s8 *)D_80098820 & D_80098820[6] & 1) {
-            (*(void (****)())0x1F800058)[D_80098820[2]][D_80098820[4]]();
+    for (Actor_run_ptr = Actor_pool; Actor_run_ptr < Actor_pool + 0x3C00; Actor_run_ptr += 0x3C0) {
+        if (*(s8 *)Actor_run_ptr & Actor_run_ptr[6] & 1) {
+            (*(void (****)())0x1F800058)[Actor_run_ptr[2]][Actor_run_ptr[4]]();
         }
     }
 }
@@ -22,29 +22,29 @@ void Actor_run_all(void)
  * table for the record's kind and routine. */
 void Big_actor_run_all(void)
 {
-    extern u8 *D_800989D0;
+    extern u8 *Big_actor_run_ptr;
     extern u8 Big_actor_pool[];
 
-    for (D_800989D0 = Big_actor_pool; D_800989D0 < Big_actor_pool + 0x1690; D_800989D0 += 0x5a4) {
-        if (*(s8 *)D_800989D0 & D_800989D0[6] & 1) {
-            (*(void (****)())0x1f80005c)[D_800989D0[2]][D_800989D0[4]]();
+    for (Big_actor_run_ptr = Big_actor_pool; Big_actor_run_ptr < Big_actor_pool + 0x1690; Big_actor_run_ptr += 0x5a4) {
+        if (*(s8 *)Big_actor_run_ptr & Big_actor_run_ptr[6] & 1) {
+            (*(void (****)())0x1f80005c)[Big_actor_run_ptr[2]][Big_actor_run_ptr[4]]();
         }
     }
 }
 
 /* Once a frame: runs every live player shot (16 slots) through the main
  * program's handler for its kind. The kind is used as it is, and the handlers
- * are the entries from 0x80 on (0x80089A20): what lies at D_80089820 itself
+ * are the entries from 0x80 on (0x80089A20): what lies at Pl_shot_kind_tbl itself
  * belongs to another table. */
 void Pl_shot_run_all(void)
 {
-    extern u8 *D_800988F8;
+    extern u8 *Shot_run_ptr;
     extern u8 Pl_shot_pool[];
-    extern void (*D_80089820[])();
+    extern void (*Pl_shot_kind_tbl[])();
 
-    for (D_800988F8 = Pl_shot_pool; D_800988F8 < Pl_shot_pool + 0x10C0; D_800988F8 += 0x10C) {
-        if (*(s8 *)D_800988F8 & D_800988F8[6] & 1) {
-            D_80089820[D_800988F8[2]]();
+    for (Shot_run_ptr = Pl_shot_pool; Shot_run_ptr < Pl_shot_pool + 0x10C0; Shot_run_ptr += 0x10C) {
+        if (*(s8 *)Shot_run_ptr & Shot_run_ptr[6] & 1) {
+            Pl_shot_kind_tbl[Shot_run_ptr[2]]();
         }
     }
 }
@@ -53,16 +53,16 @@ void Pl_shot_run_all(void)
  * stage's table and get the record; 0x80 and up use the player shots' table. */
 void Shot_run_all(void)
 {
-    extern u8 *D_800988F8;
+    extern u8 *Shot_run_ptr;
     extern u8 Shot_pool[];
-    extern void (*D_80089820[])();
+    extern void (*Pl_shot_kind_tbl[])();
 
-    for (D_800988F8 = Shot_pool; D_800988F8 < Shot_pool + 0x2180; D_800988F8 += 0x10C) {
-        if (*(s8 *)D_800988F8 & D_800988F8[6] & 1) {
-            if (D_800988F8[2] < 0x80) {
-                (*(void (***)())0x1F800060)[D_800988F8[2]](D_800988F8);
+    for (Shot_run_ptr = Shot_pool; Shot_run_ptr < Shot_pool + 0x2180; Shot_run_ptr += 0x10C) {
+        if (*(s8 *)Shot_run_ptr & Shot_run_ptr[6] & 1) {
+            if (Shot_run_ptr[2] < 0x80) {
+                (*(void (***)())0x1F800060)[Shot_run_ptr[2]](Shot_run_ptr);
             } else {
-                D_80089820[D_800988F8[2]]();
+                Pl_shot_kind_tbl[Shot_run_ptr[2]]();
             }
         }
     }
@@ -72,13 +72,13 @@ void Shot_run_all(void)
  * the stage's table. Effect_run_main_all runs the other kinds, later in the frame. */
 void Effect_run_stage_all(void)
 {
-    extern u8 *D_800988E4;
+    extern u8 *Effect_run_ptr;
     extern u8 Effect_pool[];
 
-    for (D_800988E4 = Effect_pool; D_800988E4 < Effect_pool + 0x1200; D_800988E4 += 0x48) {
-        if (*(s8 *)D_800988E4 & D_800988E4[6] & 1) {
-            if (D_800988E4[2] < 0x80) {
-                (*(void (***)())0x1F800064)[D_800988E4[2]](D_800988E4);
+    for (Effect_run_ptr = Effect_pool; Effect_run_ptr < Effect_pool + 0x1200; Effect_run_ptr += 0x48) {
+        if (*(s8 *)Effect_run_ptr & Effect_run_ptr[6] & 1) {
+            if (Effect_run_ptr[2] < 0x80) {
+                (*(void (***)())0x1F800064)[Effect_run_ptr[2]](Effect_run_ptr);
             }
         }
     }
@@ -89,13 +89,13 @@ void Effect_run_stage_all(void)
  * other half of Effect_run_stage_all. */
 void Effect_run_main_all(void)
 {
-    extern u8 *D_800988E4;
+    extern u8 *Effect_run_ptr;
     extern u8 Effect_pool[];
-    extern void (*D_80089858[])();
-    for (D_800988E4 = Effect_pool; D_800988E4 < Effect_pool + 0x1200; D_800988E4 += 0x48) {
-        if (*(s8 *)D_800988E4 & D_800988E4[6] & 1) {
-            if (D_800988E4[2] >= 0x80) {
-                D_80089858[D_800988E4[2]]();
+    extern void (*Effect_main_kind_tbl[])();
+    for (Effect_run_ptr = Effect_pool; Effect_run_ptr < Effect_pool + 0x1200; Effect_run_ptr += 0x48) {
+        if (*(s8 *)Effect_run_ptr & Effect_run_ptr[6] & 1) {
+            if (Effect_run_ptr[2] >= 0x80) {
+                Effect_main_kind_tbl[Effect_run_ptr[2]]();
             }
         }
     }
@@ -105,12 +105,12 @@ void Effect_run_main_all(void)
  * for its kind. */
 void Eve_work_run_all(void)
 {
-    extern u8 *D_800988F0;
+    extern u8 *Eve_work_run_ptr;
     extern u8 Eve_work_pool[];
 
-    for (D_800988F0 = Eve_work_pool; D_800988F0 < Eve_work_pool + 0x240; D_800988F0 += 0x24) {
-        if (*(s8 *)D_800988F0 & D_800988F0[6] & 1) {
-            (*(void (***)())0x1F800068)[D_800988F0[2]](D_800988F0);
+    for (Eve_work_run_ptr = Eve_work_pool; Eve_work_run_ptr < Eve_work_pool + 0x240; Eve_work_run_ptr += 0x24) {
+        if (*(s8 *)Eve_work_run_ptr & Eve_work_run_ptr[6] & 1) {
+            (*(void (***)())0x1F800068)[Eve_work_run_ptr[2]](Eve_work_run_ptr);
         }
     }
 }
@@ -119,12 +119,12 @@ void Eve_work_run_all(void)
  * table for its kind. */
 void Small_obj_run_all(void)
 {
-    extern u8 *D_80098924;
+    extern u8 *Small_obj_run_ptr;
     extern u8 Small_obj_pool[];
 
-    for (D_80098924 = Small_obj_pool; D_80098924 < Small_obj_pool + 0xa00; D_80098924 += 0x50) {
-        if (*(s8 *)D_80098924 & D_80098924[6] & 1) {
-            (*(void (***)())0x1f80006c)[D_80098924[2]](D_80098924);
+    for (Small_obj_run_ptr = Small_obj_pool; Small_obj_run_ptr < Small_obj_pool + 0xa00; Small_obj_run_ptr += 0x50) {
+        if (*(s8 *)Small_obj_run_ptr & Small_obj_run_ptr[6] & 1) {
+            (*(void (***)())0x1f80006c)[Small_obj_run_ptr[2]](Small_obj_run_ptr);
         }
     }
 }

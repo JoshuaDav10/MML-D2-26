@@ -71,7 +71,7 @@ void Weapon13_beam_step(WEAPON13_WORK *shot) {
     void Weapon13_beam_hit_add();
     extern void Sound_call2();
     extern void Pl_shot_free();
-    extern s16 D_800B5712[];
+    extern s16 Player_weapon13_ammo[];
     u8 *beam;
 
     beam = (u8 *)shot + 0xBC;
@@ -87,14 +87,14 @@ void Weapon13_beam_step(WEAPON13_WORK *shot) {
         if (Weapon13_beam_touch_check(shot) != 0) {
             shot->draw_color = 0x2808080;
         }
-        if (D_800B5712[0] == 0) {
+        if (Player_weapon13_ammo[0] == 0) {
         remove:
             Sound_call2(0x137, &shot->x);
             Pl_shot_free(shot);
             return;
         }
-        if (D_800B5712[0] != 0x7FFF) {
-            D_800B5712[0]--;
+        if (Player_weapon13_ammo[0] != 0x7FFF) {
+            Player_weapon13_ammo[0]--;
         }
         Weapon13_beam_aim(shot);
         Weapon13_beam_hit_add(shot);
@@ -108,10 +108,10 @@ void Weapon13_beam_step(WEAPON13_WORK *shot) {
 s32 Weapon_fire_stop_check(void) {
     s32 Pl_arm_busy_check();
     extern u8 Player_work[];
-    extern u16 D_800B52CC;
-    extern u16 D_800B52EC;
+    extern u16 Player_keys_held;
+    extern u16 Player_key_weapon_right;
 
-    if ((D_800B52CC & D_800B52EC) && Pl_arm_busy_check(Player_work) != 0) {
+    if ((Player_keys_held & Player_key_weapon_right) && Pl_arm_busy_check(Player_work) != 0) {
         return 0;
     }
     return 1;
@@ -119,7 +119,7 @@ s32 Weapon_fire_stop_check(void) {
 
 #include "stage_a3_vec.h"
 extern u16 Player_heading;
-extern A3SVec D_800B5578;
+extern A3SVec Player_muzzle_pos;
 s32 Camera_aim_pitch();
 void RotMatrixYXZ();
 void ScaleMatrix();
@@ -146,7 +146,7 @@ void Weapon13_beam_aim(WEAPON13_WORK *shot)
     shot->speed_x = (u32)(scale.x * 15) >> 3;
     shot->speed_y = (u32)(scale.y * 15) >> 3;
     shot->speed_z = (u32)(scale.z * 15) >> 3;
-    muzzle = D_800B5578;
+    muzzle = Player_muzzle_pos;
     shot->x_fixed = (muzzle.x << 16) + (shot->speed_x << 8);
     shot->y_fixed = (muzzle.y << 16) + (shot->speed_y << 8);
     shot->z_fixed = (muzzle.z << 16) + (shot->speed_z << 8);

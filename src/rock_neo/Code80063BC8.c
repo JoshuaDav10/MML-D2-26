@@ -9,18 +9,18 @@ void Talk_start(s32 data, s32 options, s32 slot, s32 message)
     typedef struct { s8 active; s8 options; s16 step; s8 slot; s8 message; s16 count; s32 data; } Req_80063BC8;
     /* The slot three fields are also globals of their own in the listing. */
     extern s8 Talk_work;
-    extern s8 D_800987B1;
-    extern s16 D_800987B2;
+    extern s8 Talk_options;
+    extern s16 Talk_start_step;
     extern u8 Game_work[];
     Req_80063BC8 *req = (Req_80063BC8 *)&Talk_work;
 
     if ((s8)Game_work[0] == 3) {
         Talk_work = 1;
-        D_800987B1 = options;
+        Talk_options = options;
         if (options & 2) {
-            D_800987B2 = 2;
+            Talk_start_step = 2;
         } else {
-            D_800987B2 = 0;
+            Talk_start_step = 0;
         }
         req->slot = slot;
         req->message = message;
@@ -57,7 +57,7 @@ void Talk_run(void) {
     extern Talk_80063C30 Talk_work;
     extern Player_80063C30 Player_work;
     extern s32 Moji_flag[];
-    extern s32 D_8008DD54[];
+    extern s32 Talk_slot_flag_tbl[];
     void MojiTaskExec2();
     void MojiTaskKill();
     Player_80063C30 *player = &Player_work;
@@ -85,7 +85,7 @@ void Talk_run(void) {
             if (player->action == 0xB || player->action == 0xC) {
                 MojiTaskKill();
             }
-            if (!(Moji_flag[0] & D_8008DD54[talk->slot])) {
+            if (!(Moji_flag[0] & Talk_slot_flag_tbl[talk->slot])) {
                 if (!(talk->options & 4)) {
                     player->flags |= 2;
                 }
@@ -113,7 +113,7 @@ void Talk_run(void) {
             if (player->action == 0xB || player->action == 0xC) {
                 MojiTaskKill();
             }
-            if (!(Moji_flag[0] & D_8008DD54[talk->slot])) {
+            if (!(Moji_flag[0] & Talk_slot_flag_tbl[talk->slot])) {
                 talk->active = 0;
                 player->flags |= 2;
             }

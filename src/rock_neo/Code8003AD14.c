@@ -9,9 +9,9 @@ void Map_state_load(void) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003AD14;
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003AD14;
     extern Game_8003AD14 Game_work;
-    extern s8 D_80089F04[];
-    extern u32 D_80089F24[2][2][4];
-    extern u8 D_800BD3B8[];
+    extern s8 Map_state_bank_tbl[];
+    extern u32 Map_state_model_id_tbl[2][2][4];
+    extern u8 Map_block_state_tbl[];
     extern Entry_8003AD14 Map_block_models[];
     extern s16 D_8015D554, D_8015D556, D_8015D558;
     extern s16 D_8015D7A0, D_8015D7A2, D_8015D7A4;
@@ -31,13 +31,13 @@ void Map_state_load(void) {
         Map_repair_apply();
     }
     area = Game_work.area;
-    bank = D_80089F04[area];
+    bank = Map_state_bank_tbl[area];
     if (bank >= 0) {
         Map_block_models[0].model = (u32 *)1;
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 for (k = 0; k < 4; k++) {
-                    models[i][j][k] = (u32 *)Model_find(D_80089F24[i][j][k]);
+                    models[i][j][k] = (u32 *)Model_find(Map_state_model_id_tbl[i][j][k]);
                 }
             }
         }
@@ -63,7 +63,7 @@ void Map_state_load(void) {
                 D_8015D7A4 = 0xE10;
             }
         }
-        saved = (u32 *)(D_800BD3B8 + bank * 0x200);
+        saved = (u32 *)(Map_block_state_tbl + bank * 0x200);
         for (k = 0; k < 0x800; k += 16) {
             bits = saved[k >> 4];
             for (j = 0; j < 16; j++) {
@@ -106,10 +106,10 @@ void Map_state_save(void) {
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003B140;
     typedef struct { u8 pad[0x50]; s8 area; } Game_8003B140;
     extern Game_8003B140 Game_work;
-    extern s8 D_80089F04[];
+    extern s8 Map_state_bank_tbl[];
     extern Entry_8003B140 Map_block_models[];
     extern Flags_8003B140 D_8015C006[];
-    extern u8 D_800BD3B8[];
+    extern u8 Map_block_state_tbl[];
     void Map_repair_check();
     s32 bank;
     u32 *saved;
@@ -118,10 +118,10 @@ void Map_state_save(void) {
     s32 j;
 
     Map_repair_check();
-    bank = D_80089F04[Game_work.area];
+    bank = Map_state_bank_tbl[Game_work.area];
     if (bank >= 0) {
         Map_block_models[0].model = 1;
-        saved = (u32 *)(D_800BD3B8 + bank * 0x200);
+        saved = (u32 *)(Map_block_state_tbl + bank * 0x200);
         for (i = 0; i < 0x800; i += 16) {
             bits = saved[i >> 4];
             for (j = 0; j < 16; j++) {
@@ -148,8 +148,8 @@ void Map_state_save(void) {
 /* Sets up the saved block states of all areas: all 3 (whole) for a new game, or, if `restore` is
    not 0, copied from the loaded save. */
 void Map_state_init(s32 restore) {
-    extern u8 D_800B6230[];
-    extern s32 D_800BD3B8[];
+    extern u8 Save_map_state[];
+    extern s32 Map_block_state_tbl[];
     void func_800176DC();
     s32 i;
     s32 none;
@@ -157,26 +157,26 @@ void Map_state_init(s32 restore) {
     if (restore == 0) {
         none = -1;
         for (i = 0x37F; i >= 0; i--) {
-            D_800BD3B8[i] = none;
+            Map_block_state_tbl[i] = none;
         }
     } else {
-        func_800176DC(D_800B6230, D_800BD3B8, 0x70);
+        func_800176DC(Save_map_state, Map_block_state_tbl, 0x70);
     }
 }
 
 /* Returns the saved state (0 to 3; 3 is whole) of a map block of the given area, or -1 if the block
    number is negative or the area keeps none. It does not look at the block's life now. */
 s32 Map_state_get(s32 area, s32 id) {
-    extern s8 D_80089F04[];
-    extern u32 D_800BD3B8[][0x80];
+    extern s8 Map_state_bank_tbl[];
+    extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
     u32 *saved;
     u32 word;
 
     if (id >= 0) {
-        bank = D_80089F04[area];
+        bank = Map_state_bank_tbl[area];
         if (bank >= 0) {
-            saved = D_800BD3B8[bank];
+            saved = Map_block_state_tbl[bank];
             word = saved[id >> 4];
             switch ((word >> ((id & 0xF) * 2)) & 3) {
         case 0:
@@ -202,17 +202,17 @@ s32 Map_state_now(s32 id) {
     extern Flags_8003B360 D_8015C006[];
     typedef struct { u8 pad[0x50]; s8 area; } Game_8003B360;
     extern Game_8003B360 Game_work;
-    extern s8 D_80089F04[];
-    extern u32 D_800BD3B8[][0x80];
+    extern s8 Map_state_bank_tbl[];
+    extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
     u32 *saved;
     u32 word;
 
     if (id >= 0) {
-        bank = D_80089F04[Game_work.area];
+        bank = Map_state_bank_tbl[Game_work.area];
         if (bank >= 0) {
             if (D_8015C006[id].flags & 0xFFF) {
-                saved = D_800BD3B8[bank];
+                saved = Map_block_state_tbl[bank];
             word = saved[id >> 4];
         switch ((word >> ((id & 0xF) * 2)) & 3) {
         case 0:
@@ -239,16 +239,16 @@ none:
 s32 Map_state_get_here(s32 id) {
     typedef struct { u8 pad[0x50]; s8 area; } Game_8003B420;
     extern Game_8003B420 Game_work;
-    extern s8 D_80089F04[];
-    extern u32 D_800BD3B8[][0x80];
+    extern s8 Map_state_bank_tbl[];
+    extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
     u32 *saved;
     u32 word;
 
     if (id >= 0) {
-        bank = D_80089F04[Game_work.area];
+        bank = Map_state_bank_tbl[Game_work.area];
         if (bank >= 0) {
-            saved = D_800BD3B8[bank];
+            saved = Map_block_state_tbl[bank];
             word = saved[id >> 4];
         switch ((word >> ((id & 0xF) * 2)) & 3) {
         case 0:
@@ -270,8 +270,8 @@ s32 Map_state_get_here(s32 id) {
 /* Raises a block's saved state by one. Returns 1, or 0 if it was already 3, or -1 as in
    Map_state_get. Nothing found calls it. */
 s32 Map_state_raise(s32 area, s32 id) {
-    extern s8 D_80089F04[];
-    extern u32 D_800BD3B8[][0x80];
+    extern s8 Map_state_bank_tbl[];
+    extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
     u32 *saved;
     u32 *cell;
@@ -280,9 +280,9 @@ s32 Map_state_raise(s32 area, s32 id) {
     s32 state;
 
     if (id >= 0) {
-        bank = D_80089F04[area];
+        bank = Map_state_bank_tbl[area];
         if (bank >= 0) {
-            saved = D_800BD3B8[bank];
+            saved = Map_block_state_tbl[bank];
             cell = (u32 *)((id >> 4) * 4 + (s32)saved);
             shift = (id & 0xF) * 2;
             word = *cell;
@@ -300,16 +300,16 @@ s32 Map_state_raise(s32 area, s32 id) {
 
 /* Sets a block's saved state to `value` (0 to 3). Returns 1, or -1 as in Map_state_get. */
 s32 Map_state_set(s32 area, s32 id, s32 value) {
-    extern s8 D_80089F04[];
-    extern u32 D_800BD3B8[][0x80];
+    extern s8 Map_state_bank_tbl[];
+    extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
     u32 *saved;
     s32 shift;
 
     if (id >= 0) {
-        bank = D_80089F04[area];
+        bank = Map_state_bank_tbl[area];
         if (bank >= 0) {
-            saved = D_800BD3B8[bank];
+            saved = Map_block_state_tbl[bank];
             saved[id >> 4] = (saved[id >> 4] & ~(3 << ((id & 0xF) * 2))) | (value << ((id & 0xF) * 2));
             return 1;
         }
@@ -332,12 +332,12 @@ void Map_repair_apply(void) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B5B4;
     extern Game_8003B5B4 Game_work;
     extern Entry_8003B5B4 Map_block_models[];
-    extern u32 D_80089F64;
-    extern u32 D_80089F68;
-    extern u32 D_80089F6C;
-    extern u32 D_80089F70;
-    extern u32 D_80089F74;
-    extern u32 D_80089F78;
+    extern u32 Map_repair_st5_house_id;
+    extern u32 Map_repair_st5_block_id;
+    extern u32 Map_repair_st6_seven_id;
+    extern u32 Map_repair_st6_house1_id;
+    extern u32 Map_repair_st6_house2_id;
+    extern u32 Map_repair_st6_block_id;
     void Map_repair_building();
     void Map_repair_seven();
     u32 i;
@@ -348,8 +348,8 @@ void Map_repair_apply(void) {
     if (Game_work.area == 5 || Game_work.area == 6) {
         if (Game_work.area == 5 && Game_work.update64 != 0) {
             Game_work.update64 = 0;
-            Map_repair_building(&Game_work.paid34, 200, D_80089F64, 5, 0x240);
-            kind = D_80089F68;
+            Map_repair_building(&Game_work.paid34, 200, Map_repair_st5_house_id, 5, 0x240);
+            kind = Map_repair_st5_block_id;
             raises = Game_work.pool38 / 150;
             for (i = 1; i < 0x800; i++) {
                 if (Map_block_models[i].model == 0) {
@@ -381,10 +381,10 @@ void Map_repair_apply(void) {
         }
         if (Game_work.area == 6 && Game_work.update65 != 0) {
             Game_work.update65 = 0;
-            Map_repair_seven(&Game_work.paid28, 500, D_80089F6C, 6);
-            Map_repair_building(&Game_work.paid2C, 200, D_80089F70, 6, 0x23E);
-            Map_repair_building(&Game_work.paid30, 250, D_80089F74, 6, 0x23F);
-            kind = D_80089F78;
+            Map_repair_seven(&Game_work.paid28, 500, Map_repair_st6_seven_id, 6);
+            Map_repair_building(&Game_work.paid2C, 200, Map_repair_st6_house1_id, 6, 0x23E);
+            Map_repair_building(&Game_work.paid30, 250, Map_repair_st6_house2_id, 6, 0x23F);
+            kind = Map_repair_st6_block_id;
             raises = Game_work.pool3C / 180;
             for (i = 1; i < 0x800; i++) {
                 if (Map_block_models[i].model == 0) {
@@ -483,10 +483,10 @@ void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
 }
 
 /* Map_repair_building for the area 6 building made of seven blocks: the block with model 0x40400 is
-   judged, and D_80097D74 gives each of the seven its state for the level reached. Flags 0x23D
+   judged, and Map_repair_seven_state_tbl gives each of the seven its state for the level reached. Flags 0x23D
    (still damaged) and 0x243 (completed). */
 void Map_repair_seven(u32 *paid, u32 total, u32 kind) {
-    extern u8 D_80097D74[][7];
+    extern u8 Map_repair_seven_state_tbl[][7];
     s32 Map_state_now();
     s32 Map_state_set();
     void Sce_flag_on();
@@ -542,7 +542,7 @@ void Map_repair_seven(u32 *paid, u32 total, u32 kind) {
         }
     }
     for (i = 0; i < 7; i++) {
-        Map_state_set(6, ids[i], D_80097D74[level][i]);
+        Map_state_set(6, ids[i], Map_repair_seven_state_tbl[level][i]);
     }
     if (level < 3) {
         Sce_flag_on(0x23D);
@@ -563,25 +563,25 @@ void Map_repair_check(void) {
         u8 ruined66, ruined67;
     } Game_8003BC44;
     extern Game_8003BC44 Game_work;
-    extern u32 D_80089F7C;
-    extern u32 D_80089F80;
-    extern u32 D_80089F84;
-    extern u32 D_80089F88;
-    extern u32 D_80089F8C;
-    extern u32 D_80089F90;
+    extern u32 Map_check_st5_house_id;
+    extern u32 Map_check_st5_block_id;
+    extern u32 Map_check_st6_seven_id;
+    extern u32 Map_check_st6_house1_id;
+    extern u32 Map_check_st6_house2_id;
+    extern u32 Map_check_st6_block_id;
     void Map_repair_forfeit();
     void Map_ruin_count();
 
     if (Game_work.area == 5 || Game_work.area == 6) {
         if (Game_work.area == 5) {
-            Map_repair_forfeit(&Game_work.paid34, D_80089F7C);
-            Map_ruin_count(&Game_work.ruined66, D_80089F80, 0x8FFF0000);
+            Map_repair_forfeit(&Game_work.paid34, Map_check_st5_house_id);
+            Map_ruin_count(&Game_work.ruined66, Map_check_st5_block_id, 0x8FFF0000);
         }
         if (Game_work.area == 6) {
-            Map_repair_forfeit(&Game_work.paid28, D_80089F84);
-            Map_repair_forfeit(&Game_work.paid2C, D_80089F88);
-            Map_repair_forfeit(&Game_work.paid30, D_80089F8C);
-            Map_ruin_count(&Game_work.ruined67, D_80089F90, 0x8FFF0000);
+            Map_repair_forfeit(&Game_work.paid28, Map_check_st6_seven_id);
+            Map_repair_forfeit(&Game_work.paid2C, Map_check_st6_house1_id);
+            Map_repair_forfeit(&Game_work.paid30, Map_check_st6_house2_id);
+            Map_ruin_count(&Game_work.ruined67, Map_check_st6_block_id, 0x8FFF0000);
         }
     }
 }

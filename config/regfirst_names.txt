@@ -4,4 +4,6 @@
 Map_area_grids
 Map_block_models
 Pl_joint_offsets
+Stage_map_block_y_tbl
+Stage_map_block_z_tbl
 Task_now

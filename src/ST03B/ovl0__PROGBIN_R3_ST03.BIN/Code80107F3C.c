@@ -6,15 +6,15 @@
 #include "stage_talk_update.h"
 #include "auto_draft.h"
 
-extern void (*D_80116F44[])(void);
-extern void (*D_80117054[])(void);
-extern void (*D_80116EA8[])(void);
-extern void (*D_8011700C[])(void);
-extern void (*D_80116E58[])(void);
-extern void (*D_80117028[])(void);
-extern void (*D_80116FA0[])(void);
-extern void (*D_80117040[])(void);
-extern void (*D_8011701C[])(void);
+extern void (*Npc_circuit_action_step_tbl[])(void);
+extern void (*Npc_act_talk_anim8_step_tbl[])(void);
+extern void (*Npc_patrol_action_step_tbl[])(void);
+extern void (*Npc_act_talk_step_tbl[])(void);
+extern void (*Npc_stand_action_step_tbl[])(void);
+extern void (*Npc_act_talk_side_step_tbl[])(void);
+extern void (*Npc_wander_action_step_tbl[])(void);
+extern void (*Npc_act_talk_save_step_tbl[])(void);
+extern void (*Npc_act_talk2_step_tbl[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
  * These bodies recur across the whole game -- Npc_free alone has 144
@@ -146,7 +146,7 @@ void Npc_free(void) {
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act_stand(u8 *o) {
-    D_80116E58[o[0xA]]();
+    Npc_stand_action_step_tbl[o[0xA]]();
 }
 
 extern u8 Npc_stand_wait_tbl[][16];
@@ -206,7 +206,7 @@ void Npc_act_stand_after(NPC_WORK *actor) {
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act_patrol(u8 *o) {
-    D_80116EA8[o[0xA]]();
+    Npc_patrol_action_step_tbl[o[0xA]]();
 }
 
 s32 Npc_speed_get(void *, s32);
@@ -410,7 +410,7 @@ void Npc_act_patrol_end_anim(StageNpc *npc) {
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act_circuit(u8 *o) {
-    D_80116F44[o[0xA]]();
+    Npc_circuit_action_step_tbl[o[0xA]]();
 }
 
 /* Circuit, step 0: the course is two straight sides of (byte 0xE) * 8 frames joined by
@@ -574,7 +574,7 @@ void Npc_act_circuit_blocked(ACTOR_WORK *actor) {
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act_wander(u8 *o) {
-    D_80116FA0[o[0xA]]();
+    Npc_wander_action_step_tbl[o[0xA]]();
 }
 
 /* Wander, step 0: the area reaches (byte 0xE) * 16 in x and (byte 0xF) * 16 in z to
@@ -746,7 +746,7 @@ void Npc_act_wander_half_turn(StageNpc *npc) {
 
 /* Talking to the player: runs the routine for the talk step (byte 0x34B). */
 void Npc_act_talk(u8 *o) {
-    D_8011700C[o[0x34B]]();
+    Npc_act_talk_step_tbl[o[0x34B]]();
 }
 
 /* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
@@ -851,7 +851,7 @@ void Npc_act_talk_return(NpcActor *actor) {
 
 /* Talking to the player: runs the routine for the talk step (byte 0x34B). */
 void Npc_act_talk2(u8 *o) {
-    D_8011701C[o[0x34B]]();
+    Npc_act_talk2_step_tbl[o[0x34B]]();
 }
 
 /* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
@@ -905,7 +905,7 @@ void Npc_act_talk2_return(NpcActor *actor) {
 
 /* Talking to the player: runs the routine for the talk step (byte 0x34B). */
 void Npc_act_talk_side(u8 *o) {
-    D_80117028[o[0x34B]]();
+    Npc_act_talk_side_step_tbl[o[0x34B]]();
 }
 
 /* Talk, first step: with the player in front, the usual talk. If not, plays animation
@@ -964,7 +964,7 @@ void Npc_act_talk_side_return(StageNpc *npc) {
 
 /* Talking to the player: runs the routine for the talk step (byte 0x34B). */
 void Npc_act_talk_save(u8 *o) {
-    D_80117040[o[0x34B]]();
+    Npc_act_talk_save_step_tbl[o[0x34B]]();
 }
 
 extern s32 Camera_pitch;
@@ -1054,7 +1054,7 @@ void Npc_act_talk_save_return(NPC_WORK *actor) {
 
 /* Talking to the player: runs the routine for the talk step (byte 0x34B). */
 void Npc_act_talk_anim8(u8 *o) {
-    D_80117054[o[0x34B]]();
+    Npc_act_talk_anim8_step_tbl[o[0x34B]]();
 }
 
 /* Talk with animation 8, first step: starts the animation and the message and keeps the

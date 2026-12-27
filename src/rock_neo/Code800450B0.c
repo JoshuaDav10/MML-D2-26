@@ -5,21 +5,21 @@
 /* Mode 0 of effect kind 0x84 (a sparkle): first frame and random spin. The scale comes from byte 0xC in
  * sixteenths; variant 0 sets it to 12. */
 void Effect84_init(u8 *effect) {
-    extern u8 D_8008A26C;
-    extern u8 D_8008A26D;
+    extern u8 Effect84_frame_u_tbl;
+    extern u8 Effect84_frame_v_tbl;
     extern u8 D_8008A278;
-    extern u8 D_8008A280;
+    extern u8 Effect84_size_tbl;
     extern int rand();
 
     *(s32 *)(effect + 0x14) = 0x3D48002E;
     *(s32 *)(effect + 0x18) = 0x2E208080;
     effect[0] |= 0x22;
-    effect[0x22] = D_8008A26C;
-    effect[0x23] = D_8008A26D;
+    effect[0x22] = Effect84_frame_u_tbl;
+    effect[0x23] = Effect84_frame_v_tbl;
     if (effect[3] == 0) {
         effect[0xC] = 0xC;
     }
-    *(u16 *)(effect + 0x24) = (D_8008A280 * *(s8 *)(effect + 0xC)) >> 4;
+    *(u16 *)(effect + 0x24) = (Effect84_size_tbl * *(s8 *)(effect + 0xC)) >> 4;
     *(u16 *)(effect + 0x26) = rand() & 0x3F;
     effect[0xB] = D_8008A278;
     effect[0xA] = 0;
@@ -29,10 +29,10 @@ void Effect84_init(u8 *effect) {
 
 /* Mode 1 of effect kind 0x84: steps the sparkle and frees it after six frames. */
 void Effect84_play(EFFECT_WORK *effect) {
-    extern u8 D_8008A26C[];
-    extern u8 D_8008A26D[];
+    extern u8 Effect84_frame_u_tbl[];
+    extern u8 Effect84_frame_v_tbl[];
     extern u8 D_8008A278[];
-    extern u8 D_8008A280[];
+    extern u8 Effect84_size_tbl[];
     void Effect_free();
     s32 unused[2];
     u8 frame;
@@ -44,9 +44,9 @@ void Effect84_play(EFFECT_WORK *effect) {
             Effect_free(effect);
         } else {
             effect->xB = D_8008A278[frame];
-            effect->sprite_u = D_8008A26C[frame * 2];
-            effect->sprite_v = D_8008A26D[frame * 2];
-            effect->sprite_size = (D_8008A280[effect->act] * (s8)effect->xC) >> 4;
+            effect->sprite_u = Effect84_frame_u_tbl[frame * 2];
+            effect->sprite_v = Effect84_frame_v_tbl[frame * 2];
+            effect->sprite_size = (Effect84_size_tbl[effect->act] * (s8)effect->xC) >> 4;
         }
     }
 }

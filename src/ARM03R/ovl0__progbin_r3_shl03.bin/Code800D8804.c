@@ -25,7 +25,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 /* First frame of a weapon 3 shot (the Powered Buster): it points along the
    aiming camera's pitch and the yaw at 0x64, starts at rest and keeps half the
    unit direction as its acceleration. It sets the hit box, the sprite and the
-   attack radius (by the weapon's attack level, D_800B56BC), gives back the
+   attack radius (by the weapon's attack level, Player_weapon3_attack_level), gives back the
    homing slot and starts sound 0x122. */
 void Weapon3_shot_init(WEAPON3_WORK *shot) {
     void Homing_slot_free();
@@ -35,7 +35,7 @@ void Weapon3_shot_init(WEAPON3_WORK *shot) {
     void Sound_call2();
     extern u8 Weapon3_shot_box[];
     extern u8 Weapon3_radius_tbl[];
-    extern s8 D_800B56BC;
+    extern s8 Player_weapon3_attack_level;
     Short4_800D8854 dir;
     Short4_800D8854 angle;
     Vector_800D8854 aimed;
@@ -74,7 +74,7 @@ void Weapon3_shot_init(WEAPON3_WORK *shot) {
     *(Short4_800D8854 *)&shot->prev_x = *(Short4_800D8854 *)&shot->x;
     shot->sprite_scale_x = 0x80;
     shot->sprite_scale_y = 0x80;
-    shot->hit_radius = Weapon3_radius_tbl[D_800B56BC];
+    shot->hit_radius = Weapon3_radius_tbl[Player_weapon3_attack_level];
     shot->impact_flag = 0;
     shot->age = 0;
     shot->act = 0;
@@ -150,11 +150,11 @@ void Weapon3_shot_fly(WEAPON3_WORK *shot)
 typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
-   position; the weapon's attack level (D_800B56BC) picks from Weapon3_blast_row_tbl the
+   position; the weapon's attack level (Player_weapon3_attack_level) picks from Weapon3_blast_row_tbl the
    byte at 0xD, the row of the blast's size and attack in the main program. */
 void Weapon3_blast_spawn(SHOT_WORK *shot) {
     extern u8 *Effect_alloc();
-    extern s8 D_800B56BC;
+    extern s8 Player_weapon3_attack_level;
     extern u8 Weapon3_blast_row_tbl[];
     EFFECT_WORK *blast = Effect_alloc();
 
@@ -162,7 +162,7 @@ void Weapon3_blast_spawn(SHOT_WORK *shot) {
         blast->flags = 5;
         blast->kind = 0x80;
         blast->variant = 2;
-        blast->xD = Weapon3_blast_row_tbl[D_800B56BC];
+        blast->xD = Weapon3_blast_row_tbl[Player_weapon3_attack_level];
         blast->xE = 1;
         M2C_FIELD(blast, Pos_800D8C6C *, 0x38) = *(Pos_800D8C6C *)&shot->x;
     }

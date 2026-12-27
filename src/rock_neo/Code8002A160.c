@@ -106,7 +106,7 @@ typedef struct {
  * Mesh_draw, both sides drawn), 0x80 shade palettes are laid out four to a row.
  * Entries 1 and 3 of the draw table Obj_draw_tbl; the support programs also call it directly. */
 void Model_draw(Object_8002A160 *object, s32 flags) {
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void Mesh_draw();
     Vec_8002A160 move;
     SVec_8002A160 pos;
@@ -162,9 +162,9 @@ void Model_draw(Object_8002A160 *object, s32 flags) {
     if (flags & 8) {
         *(s32 *)0x1F8000E0 = 0;
     } else if (flags & 0x80) {
-        *(s32 *)0x1F8000E0 = (((D_800C0DC0[(depth / 0x80) & 0x1F] >> 2) << 6) + (D_800C0DC0[(depth / 0x80) & 0x1F] & 3)) << 16;
+        *(s32 *)0x1F8000E0 = (((Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] >> 2) << 6) + (Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] & 3)) << 16;
     } else {
-        *(s32 *)0x1F8000E0 = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+        *(s32 *)0x1F8000E0 = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     }
     gte_SetRotMatrix(0x1F800008);
     gte_ldclmv(&matrix.m[0][0]);

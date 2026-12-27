@@ -1,24 +1,24 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-extern s32 D_800BBE2C;
+extern s32 Hud_stage_gauge_state;
 extern s32 D_800BBE30;
 extern s32 D_800BBE34;
-extern s32 D_800BBE38;
+extern s32 Hud_stage_gauge_shift;
 extern s32 D_800BBE3C;
 extern s32 D_800BBE40;
-extern s32 D_800BBE44;
+extern s32 Hud_stage_gauge_x;
 extern s32 D_800BBE48;
 
 /* Takes the boss life gauge off the screen: clears the status display's sixth panel. */
 void Hud_stage_gauge_off(void) {
-    D_800BBE2C = 0;
+    Hud_stage_gauge_state = 0;
     D_800BBE30 = 0;
     D_800BBE34 = 0;
-    D_800BBE38 = 0;
+    Hud_stage_gauge_shift = 0;
     D_800BBE3C = 0;
     D_800BBE40 = 0;
-    D_800BBE44 = 0;
+    Hud_stage_gauge_x = 0;
     D_800BBE48 = 0;
 }
 
@@ -30,14 +30,14 @@ s32 Pl_shield_drop_try(s32 raise)
     extern s8 D_800BBD82;
     extern s8 D_800BBD83;
     extern s16 D_800BBD90;
-    extern s16 D_800BBD94;
+    extern s16 Pl_invulnerable_timer;
     void Pl_shield_drop();
-    extern u8 D_800BBD85;
+    extern u8 Hud_shield_state;
 
-    if (D_800BBD94 > 0) {
+    if (Pl_invulnerable_timer > 0) {
         return 0;
     }
-    if (D_800BBD85 == 0 || D_800BBD85 == 3) {
+    if (Hud_shield_state == 0 || Hud_shield_state == 3) {
         if (raise != 0) {
             Pl_shield_drop();
             D_800BBD82 = 0;

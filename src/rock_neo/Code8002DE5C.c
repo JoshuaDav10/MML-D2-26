@@ -250,9 +250,9 @@ void Obj_pools_clear(s32 clearPlayers) {
     extern Slot50_8002E7A8 Small_obj_pool[];
     extern u8 Bg_layers[];
     void func_800177CC();
-    extern s32 Pl_shot_live_bits, D_80098A60, Actor_live_bits, D_8009880C, Big_actor_live_bits, D_80098B64;
-    extern s32 Shot_live_bits, D_80098808, Effect_live_bits, Effect_live_bits_second, D_800988C8, D_800988CC;
-    extern s32 Eve_work_live_bits, D_80098818, Small_obj_live_bits, D_80098A4C;
+    extern s32 Pl_shot_live_bits, Pl_shot_free_bits, Actor_live_bits, Actor_free_bits, Big_actor_live_bits, Big_actor_free_bits;
+    extern s32 Shot_live_bits, Shot_free_bits, Effect_live_bits, Effect_live_bits_second, Effect_free_bits, Effect_free_bits_second;
+    extern s32 Eve_work_live_bits, Eve_work_free_bits, Small_obj_live_bits, Small_obj_free_bits;
     s32 pool;
     u32 i;
 
@@ -267,7 +267,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     pool = 0x10;
     func_800177CC(Pl_shot_pool, (u8 *)Pl_shot_pool + 0x10BC);
     Pl_shot_live_bits = 0;
-    D_80098A60 = 0;
+    Pl_shot_free_bits = 0;
     for (i = 0; i < 0x10; i++) {
         Pl_shot_pool[i].id = pool | i;
     }
@@ -275,7 +275,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     pool = 0x20;
     func_800177CC(Actor_pool, (u8 *)Actor_pool + 0x3BFC);
     Actor_live_bits = 0;
-    D_8009880C = 0;
+    Actor_free_bits = 0;
     for (i = 0; i < 0x10; i++) {
         Actor_pool[i].id = pool | i;
     }
@@ -283,7 +283,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     pool = 0x40;
     func_800177CC(Big_actor_pool, (u8 *)Big_actor_pool + 0x168C);
     Big_actor_live_bits = 0;
-    D_80098B64 = 0;
+    Big_actor_free_bits = 0;
     for (i = 0; i < 0x4; i++) {
         Big_actor_pool[i].id = pool | i;
     }
@@ -291,7 +291,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     pool = 0x60;
     func_800177CC(Shot_pool, (u8 *)Shot_pool + 0x217C);
     Shot_live_bits = 0;
-    D_80098808 = 0;
+    Shot_free_bits = 0;
     for (i = 0; i < 0x20; i++) {
         Shot_pool[i].id = pool | i;
     }
@@ -300,8 +300,8 @@ void Obj_pools_clear(s32 clearPlayers) {
     func_800177CC(Effect_pool, (u8 *)Effect_pool + 0x11FC);
     Effect_live_bits = 0;
     Effect_live_bits_second = 0;
-    D_800988C8 = 0;
-    D_800988CC = 0;
+    Effect_free_bits = 0;
+    Effect_free_bits_second = 0;
     for (i = 0; i < 0x40; i++) {
         Effect_pool[i].id = pool | i;
     }
@@ -309,7 +309,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     pool = 0xC0;
     func_800177CC(Eve_work_pool, (u8 *)Eve_work_pool + 0x23C);
     Eve_work_live_bits = 0;
-    D_80098818 = 0;
+    Eve_work_free_bits = 0;
     for (i = 0; i < 0x10; i++) {
         Eve_work_pool[i].id = pool | i;
     }
@@ -317,7 +317,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     pool = 0xE0;
     func_800177CC(Small_obj_pool, (u8 *)Small_obj_pool + 0x9FC);
     Small_obj_live_bits = 0;
-    D_80098A4C = 0;
+    Small_obj_free_bits = 0;
     for (i = 0; i < 0x20; i++) {
         Small_obj_pool[i].id = pool | i;
     }

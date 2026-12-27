@@ -1,16 +1,16 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Releases one of the 4 big actor slots (0x5A4 bytes each): marks it in D_80098B64 for
+/* Releases one of the 4 big actor slots (0x5A4 bytes each): marks it in Big_actor_free_bits for
  * Obj_free_commit to free, and clears its state byte. A slot that is not live is not marked. */
 void Big_actor_free(u8 *slot) {
     extern u8 Big_actor_pool[];
-    extern u32 D_80098B64;
+    extern u32 Big_actor_free_bits;
     extern u32 Big_actor_live_bits;
     u32 index = (u32)(slot - Big_actor_pool) / 0x5A4;
 
-    D_80098B64 |= 0x80000000U >> index;
-    D_80098B64 &= Big_actor_live_bits;
+    Big_actor_free_bits |= 0x80000000U >> index;
+    Big_actor_free_bits &= Big_actor_live_bits;
     *slot = 0;
 }
 
@@ -18,12 +18,12 @@ void Big_actor_free(u8 *slot) {
  * shots, thrown objects and other small things). Freed for reuse by Obj_free_commit. */
 void Shot_free(u8 *slot) {
     extern u8 Shot_pool[];
-    extern u32 D_80098808;
+    extern u32 Shot_free_bits;
     extern u32 Shot_live_bits;
     u32 index = (u32)(slot - Shot_pool) / 0x10C;
 
-    D_80098808 |= 0x80000000U >> index;
-    D_80098808 &= Shot_live_bits;
+    Shot_free_bits |= 0x80000000U >> index;
+    Shot_free_bits &= Shot_live_bits;
     *slot = 0;
 }
 
@@ -31,12 +31,12 @@ void Shot_free(u8 *slot) {
  * programs use it for the player's shots). Freed for reuse by Obj_free_commit. */
 void Pl_shot_free(u8 *slot) {
     extern u8 Pl_shot_pool[];
-    extern u32 D_80098A60;
+    extern u32 Pl_shot_free_bits;
     extern u32 Pl_shot_live_bits;
     u32 index = (u32)(slot - Pl_shot_pool) / 0x10C;
 
-    D_80098A60 |= 0x80000000U >> index;
-    D_80098A60 &= Pl_shot_live_bits;
+    Pl_shot_free_bits |= 0x80000000U >> index;
+    Pl_shot_free_bits &= Pl_shot_live_bits;
     *slot = 0;
 }
 
@@ -44,24 +44,24 @@ void Pl_shot_free(u8 *slot) {
  * of 32), taken with Effect_alloc. The slot is freed for reuse by Obj_free_commit. */
 void Effect_free(u8 *slot) {
     extern u8 Effect_pool[];
-    extern u32 D_800988C8[];
+    extern u32 Effect_free_bits[];
     extern u32 Effect_live_bits[];
     u32 index = (u32)(slot - Effect_pool) / 72;
 
-    D_800988C8[index >> 5] |= 0x80000000U >> (index & 0x1F);
-    D_800988C8[index >> 5] &= Effect_live_bits[index >> 5];
+    Effect_free_bits[index >> 5] |= 0x80000000U >> (index & 0x1F);
+    Effect_free_bits[index >> 5] &= Effect_live_bits[index >> 5];
     *slot = 0;
 }
 
 /* Releases one of the 0x24-byte event work slots. Freed for reuse by Obj_free_commit. */
 void Close_EVE_WORK(u8 *slot) {
     extern u8 Eve_work_pool[];
-    extern u32 D_80098818;
+    extern u32 Eve_work_free_bits;
     extern u32 Eve_work_live_bits;
     u32 index = (u32)(slot - Eve_work_pool) / 36;
 
-    D_80098818 |= 0x80000000U >> index;
-    D_80098818 &= Eve_work_live_bits;
+    Eve_work_free_bits |= 0x80000000U >> index;
+    Eve_work_free_bits &= Eve_work_live_bits;
     *slot = 0;
 }
 
@@ -69,31 +69,31 @@ void Close_EVE_WORK(u8 *slot) {
  * what they have in common is unknown). Freed for reuse by Obj_free_commit. */
 void Small_obj_free(u8 *slot) {
     extern u8 Small_obj_pool[];
-    extern u32 D_80098A4C;
+    extern u32 Small_obj_free_bits;
     extern u32 Small_obj_live_bits;
     u32 index = (u32)(slot - Small_obj_pool) / 0x50;
 
-    D_80098A4C |= 0x80000000U >> index;
-    D_80098A4C &= Small_obj_live_bits;
+    Small_obj_free_bits |= 0x80000000U >> index;
+    Small_obj_free_bits &= Small_obj_live_bits;
     *slot = 0;
 }
 
 extern s32 Shot_live_bits;
 extern s32 Actor_live_bits;
 extern s32 Eve_work_live_bits;
-extern s32 D_80098808;
-extern s32 D_8009880C;
-extern s32 D_80098818;
+extern s32 Shot_free_bits;
+extern s32 Actor_free_bits;
+extern s32 Eve_work_free_bits;
 extern s32 Effect_live_bits;
 extern s32 Effect_live_bits_second;
-extern s32 D_800988C8;
-extern s32 D_800988CC;
+extern s32 Effect_free_bits;
+extern s32 Effect_free_bits_second;
 extern s32 Small_obj_live_bits;
 extern s32 Pl_shot_live_bits;
-extern s32 D_80098A4C;
-extern s32 D_80098A60;
+extern s32 Small_obj_free_bits;
+extern s32 Pl_shot_free_bits;
 extern s32 Big_actor_live_bits;
-extern s32 D_80098B64;
+extern s32 Big_actor_free_bits;
 
 /* Carries out the releases asked for since the last call: takes each pool's pending bits
  * out of its live mask and empties the pending words. Called from the main loop and on
@@ -108,22 +108,22 @@ void Obj_free_commit(void) {
     s32 small;
     s32 pl_shots;
 
-    pl_shots = D_80098A60;
-    actors = D_8009880C;
-    big = D_80098B64;
-    shots = D_80098808;
-    effects0 = D_800988C8;
-    effects1 = D_800988CC;
-    events = D_80098818;
-    small = D_80098A4C;
-    D_80098A60 = 0;
-    D_8009880C = 0;
-    D_80098B64 = 0;
-    D_80098808 = 0;
-    D_800988C8 = 0;
-    D_800988CC = 0;
-    D_80098818 = 0;
-    D_80098A4C = 0;
+    pl_shots = Pl_shot_free_bits;
+    actors = Actor_free_bits;
+    big = Big_actor_free_bits;
+    shots = Shot_free_bits;
+    effects0 = Effect_free_bits;
+    effects1 = Effect_free_bits_second;
+    events = Eve_work_free_bits;
+    small = Small_obj_free_bits;
+    Pl_shot_free_bits = 0;
+    Actor_free_bits = 0;
+    Big_actor_free_bits = 0;
+    Shot_free_bits = 0;
+    Effect_free_bits = 0;
+    Effect_free_bits_second = 0;
+    Eve_work_free_bits = 0;
+    Small_obj_free_bits = 0;
     Pl_shot_live_bits &= ~pl_shots;
     Actor_live_bits &= ~actors;
     Big_actor_live_bits &= ~big;
@@ -246,9 +246,9 @@ s32 Vec_facing_check(void *from, s32 heading, s32 range, void *to, s32 heading2,
  * side. So for a front hit they point away from the source, for a back hit toward it, and
  * for the sides a quarter turn from it.
  * If bit 0 of `other`+6 is set, `other` is the source's position; if not, the direction is
- * taken from `other` to D_80097CF4, a zero vector (`other` is probably then a velocity). */
+ * taken from `other` to Vec_zero, a zero vector (`other` is probably then a velocity). */
 s32 Hit_side_calc(void *self, void *other, s16 heading, u16 mode) {
-    extern u8 D_80097CF4[];
+    extern u8 Vec_zero[];
     s32 Vec_heading();
     s32 code = 0;
     s32 angle;
@@ -256,7 +256,7 @@ s32 Hit_side_calc(void *self, void *other, s16 heading, u16 mode) {
     if (((u16 *)other)[3] & 1) {
         angle = Vec_heading(self, other);
     } else {
-        angle = Vec_heading(other, D_80097CF4);
+        angle = Vec_heading(other, Vec_zero);
     }
     if (mode == 0) {
         if (((((s16)angle - heading) + 0x400) & 0xFFF) < 0x800) {

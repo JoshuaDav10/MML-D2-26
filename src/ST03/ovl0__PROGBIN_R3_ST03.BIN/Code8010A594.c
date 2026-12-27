@@ -17,13 +17,13 @@ void Actor00_r2_main(OBJ_WORK *obj) {
     Actor00_r2_mode_tbl[obj->mode](obj);
 }
 
-RODATA_WORDS(D_80100244, "0x00000000, 0x00000000");
+RODATA_WORDS(Actor00_hurt_zero_vec, "0x00000000, 0x00000000");
 void Obj_model_set(s32, s32);
 void Vec_move_by_heading(void *, ActorFixed *, s32, s32, s32, s32);
 void Actor00_r2_play(UpdateActor *actor);
-extern ActorFixed D_8011CA98;
-extern s32 D_80117084;
-extern s32 D_80117090;
+extern ActorFixed Actor00_r2_ahead_fixed;
+extern s32 Actor00_r2_body_box;
+extern s32 Actor00_r2_examine_box;
 
 /* Init: loads the model and collision data, then picks the first action (0, 2, 3, 4 or 5) from the
  * variant byte 3, 0 to 4, sets mode 1 and runs one frame of it. Also keeps a point 0x100 ahead at 0x354. */
@@ -35,18 +35,18 @@ void Actor00_r2_init(UpdateActor *actor) {
     actor->x15E = 0x4210;
     actor->state.flags = 0;
     M2C_FIELD(actor, s32 *, 0x34C) = 0;
-    D_8011CA98 = actor->fixed;
+    Actor00_r2_ahead_fixed = actor->fixed;
     M2C_FIELD(actor, ActorVector *, 0x354) = actor->pos;
-    Vec_move_by_heading((u8 *)actor + 0x354, &D_8011CA98, actor->rot.y, 0x100, 0, 0);
+    Vec_move_by_heading((u8 *)actor + 0x354, &Actor00_r2_ahead_fixed, actor->rot.y, 0x100, 0, 0);
     M2C_FIELD(actor, s16 *, 0x6E) = 0x80;
     M2C_FIELD(actor, s16 *, 0xB0) = 0x80;
     M2C_FIELD(actor, s16 *, 0xB2) = 0x80;
-    M2C_FIELD(actor, s32 **, 0x78) = &D_80117084;
+    M2C_FIELD(actor, s32 **, 0x78) = &Actor00_r2_body_box;
     actor->rot.x = 0;
     actor->rot.z = 0;
     M2C_FIELD(actor, s32 *, 0x44) = 0;
     M2C_FIELD(actor, s32 *, 0x48) = 0;
-    M2C_FIELD(actor, s32 **, 0x10) = &D_80117090;
+    M2C_FIELD(actor, s32 **, 0x10) = &Actor00_r2_examine_box;
     switch (actor->pad3[0]) {
     case 0:
         actor->routine = 1;
@@ -501,7 +501,7 @@ void Actor00_r6_main(UpdateActor *actor) {
     }
 }
 
-RODATA_WORDS(D_80100294, "0xFFFF1637, 0x00004E3A");
+RODATA_WORDS(Actor00_r6_walk_goal, "0xFFFF1637, 0x00004E3A");
 void Actor00_r6_init(OBJ_WORK *actor);
 extern u8 Sce_area_step;
 s32 Sce_cue_next();
@@ -533,7 +533,7 @@ typedef struct {
  * messages 13 to 17, moving the scene cue between some of them; then turns to a fixed goal and walks.
  * The actor is freed whenever story or scene flag 0x1A is set. */
 void Actor00_r6_talk(UpdateActor *arg) {
-    extern Vec_8010AFC0 D_80100294;
+    extern Vec_8010AFC0 Actor00_r6_walk_goal;
     Actor_8010AFC0 *actor = arg;
     Player_8010AFC0 *player = (Player_8010AFC0 *)&Player_work;
     s32 unused[4]; /* Never used, but the original stack frame has room for it. */
@@ -618,7 +618,7 @@ void Actor00_r6_talk(UpdateActor *arg) {
         }
         break;
     case 13: {
-        Vec_8010AFC0 goal = D_80100294;
+        Vec_8010AFC0 goal = Actor00_r6_walk_goal;
 
         turn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, &goal, actor->angle, actor->turn);
         actor->angle = (actor->angle + turn) & 0xFFF;
@@ -645,7 +645,7 @@ void Actor00_r6_talk(UpdateActor *arg) {
 }
 
 void Obj_model_set(s32, s32);
-extern u8 D_801170AC[];
+extern u8 Actor00_r6_examine_box[];
 
 /* Init: model by the variant byte, scale 0x200, on the floor, no body box, life words 0, animation 0. */
 void Actor00_r6_init(OBJ_WORK *actor) {
@@ -664,7 +664,7 @@ void Actor00_r6_init(OBJ_WORK *actor) {
     actor->life = 0;
     actor->life_max = 0;
     actor->life_before = 0;
-    actor->examine_box = D_801170AC;
+    actor->examine_box = Actor00_r6_examine_box;
     Obj_anim_set(actor, 0, 0);
     actor->act = 0;
     actor->step = 0;
@@ -868,7 +868,7 @@ void Actor10_main(UpdateActor *actor) {
     }
 }
 
-extern u8 D_801170D4[];
+extern u8 Actor10_body_box[];
 void Obj_model_set(s32, s32);
 /* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no life,
  * step 0. The spin starts as 10 about x and 0 about y and z. */
@@ -883,7 +883,7 @@ void Actor10_setup(UpdateActor *actor) {
     M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
     M2C_FIELD(actor, s32 *, 0x15C) = 0x200;
     actor->x15E = 0x4210;
-    M2C_FIELD(actor, u8 **, 0x78) = D_801170D4;
+    M2C_FIELD(actor, u8 **, 0x78) = Actor10_body_box;
     floorY = Obj_ground_height_get(&actor->flags);
     actor->pos.y = floorY;
     actor->fixed.y = floorY << 0x10;
@@ -1006,7 +1006,7 @@ void Actor10_parts12_show_set(ACTOR10_WORK *actor, s32 shown) {
 
 extern NpcActor *Player_examine_obj;
 extern s32 Camera_pitch;
-extern ActorFixed D_8011CAA8;
+extern ActorFixed Actor10_talk_look_pos;
 s32 Vec_heading(ActorVector *, ActorVector *);
 void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
@@ -1021,10 +1021,10 @@ s32 Actor10_talk_try(UpdateActor *base) {
         player->flags &= ~2;
         player->xBD |= 0x40;
         player->x184 = 0;
-        D_8011CAA8.x = actor->head.x;
-        D_8011CAA8.y = actor->head.y - 0x20;
-        D_8011CAA8.z = actor->head.z;
-        Camera_shot_start(&D_8011CAA8, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
+        Actor10_talk_look_pos.x = actor->head.x;
+        Actor10_talk_look_pos.y = actor->head.y - 0x20;
+        Actor10_talk_look_pos.z = actor->head.z;
+        Camera_shot_start(&Actor10_talk_look_pos, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;

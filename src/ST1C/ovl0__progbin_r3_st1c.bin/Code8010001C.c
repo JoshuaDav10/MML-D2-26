@@ -48,11 +48,11 @@ extern s8 Game_area_no;
 extern s8 Area_change_pos_from_list;
 extern u8 Player_weapon_mode[];
 extern RectSt0F Map_area_grids[];
-extern s32 D_801038C0[];
-extern s32 D_80103940[];
-extern LayoutSt0F D_80103948[];
-extern EntrySt0F D_80103998[];
-extern s32 D_80103A18[];
+extern s32 Stage_obj_list_tbl[];
+extern s32 Stage_area_exit_tbl[];
+extern LayoutSt0F Stage_area_light_tbl[];
+extern EntrySt0F Stage_block_look_tbl[];
+extern s32 Stage_area_block_look_index_tbl[];
 void Obj_list_create(s32, s32);
 void Area_look_load(void *, void *);
 void Area_map_set(s32);
@@ -82,12 +82,12 @@ void Stage_area_enter(void) {
     scratch->v1 = height + v;
     image = Map_area_grids[areaNo].data;
     Player_weapon_mode[0] = 0;
-    objList = D_801038C0[areaNo];
+    objList = Stage_obj_list_tbl[areaNo];
     scratch->address = address;
     scratch->image = image;
-    scratch->data = D_80103940[areaNo];
+    scratch->data = Stage_area_exit_tbl[areaNo];
     Obj_list_create(objList, Area_change_pos_from_list);
-    Area_look_load(&D_80103998[D_80103A18[*area]], &D_80103948[*area]);
+    Area_look_load(&Stage_block_look_tbl[Stage_area_block_look_index_tbl[*area]], &Stage_area_light_tbl[*area]);
     Area_map_set(0);
     Stage_area_step_reset();
 }
@@ -102,11 +102,11 @@ void Stage_area_step_reset(void) {
 extern s8 Game_story_phase;
 extern s8 Game_area_no;
 extern u8 Sce_area_work[];
-extern void (**D_80103C84[])(void *);
+extern void (**St07_area_run_tbl[])(void *);
 /* Runs the area's own routine, picked by story phase and then area, on the area
    routine's work record. */
 void Stage_event_check(void) {
-    D_80103C84[Game_story_phase][Game_area_no](&Sce_area_work);
+    St07_area_run_tbl[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
 extern u8 St1C_area0_spawn_tbl[][8];
@@ -155,7 +155,7 @@ void St1C_area1_run(SCE_AREA_WORK *work) {
     }
 }
 
-extern u8 D_80103C8C[];
+extern u8 St1C_level_flag_value_tbl[];
 
 /* Adds up a table value for each of story flags 0x38 to 0x3F that is set and returns the level: 3
  * from 0x2E, 2 from 0x19, 1 from 10, else 0. */
@@ -166,7 +166,7 @@ s32 St1C_level_pick(void) {
 
     for (i = 0x38; i < 0x40; i++) {
         if (Sce_flag_test(i) != 0) {
-            total += D_80103C8C[i];
+            total += St1C_level_flag_value_tbl[i];
         }
     }
     if (total >= 0x2E) {
@@ -1493,7 +1493,7 @@ u8 Actor4A_r2_item_find(void) {
     return 0xFF;
 }
 
-extern u8 D_80104460[];
+extern u8 Actor4A_r2_examine_box[];
 
 /* Mode 0: model, cleared motion, position copied to the 16.16 words, animation 0; then mode 1. */
 void Actor4A_r2_init(UpdateActor *actor) {
@@ -1520,7 +1520,7 @@ void Actor4A_r2_init(UpdateActor *actor) {
     actor->fixed.y = actor->prevFixed.y = actor->pos.y << 16;
     Obj_anim_set(actor, 0, 0);
     bytes->body_box = 0;
-    bytes->examine_box = D_80104460;
+    bytes->examine_box = Actor4A_r2_examine_box;
     actor->routine++;
 }
 
@@ -1727,7 +1727,7 @@ void Actor4A_r2_main(UpdateActor *actor) {
 
 extern PropSpawn Small_obj22_place_tbl[];
 extern u8 Small_obj22_model_tbl[];
-extern u8 D_801044CC[];
+extern u8 Small_obj22_examine_box[];
 void RotMatrixYXZ(void *, void *);
 void ScaleMatrix(void *, void *);
 
@@ -1751,7 +1751,7 @@ void Small_obj22_main(SMALL_OBJ_WORK *obj) {
         obj->x = Small_obj22_place_tbl[(s8)obj->xC].x;
         obj->y = Small_obj22_place_tbl[(s8)obj->xC].y;
         obj->z = Small_obj22_place_tbl[(s8)obj->xC].z;
-        obj->examine_box = D_801044CC;
+        obj->examine_box = Small_obj22_examine_box;
         obj->mode++;
         /* fallthrough */
     case 1:

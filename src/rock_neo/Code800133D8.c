@@ -3,12 +3,12 @@
 
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
 /* Double-buffered 0x1000-entry reverse ordering tables (2 * 0x4000 bytes).
-   Debug_exception_screen does ClearOTagR(D_800A4D40 + (buf << 14), 0x1000) on each. */
-extern u32 D_800A4D40[2][0x1000];
+   Debug_exception_screen does ClearOTagR(Main_ot_tbl + (buf << 14), 0x1000) on each. */
+extern u32 Main_ot_tbl[2][0x1000];
 
-extern u8 D_800979DC[];
+extern u8 Title_camera_eye[];
 
-extern u8 D_800979EC[];
+extern u8 Title_camera_target[];
 
 void func_800175D8(void);
 
@@ -37,9 +37,9 @@ typedef struct {
 #define OT_ADDPRIMS(ot, p0, p1) (OT_SETADDR(p1, OT_GETADDR(ot)), OT_SETADDR(ot, p0))
 #define OT_LENGTH 0x1000
 
-extern s32 D_80098810;
+extern s32 Draw_stop_flag;
 
-extern s32 D_80098864;
+extern s32 Prim_buf_set;
 
 extern u8 D_800808A4[];
 
@@ -65,7 +65,7 @@ extern s32 Code800133D8_work[3];
 void Task_chain(void (*)());
 void Title_task();
 
-/* Boot step 1 (table D_80080894): clears the title screen's 12 bytes of work and
+/* Boot step 1 (table Boot_step_tbl): clears the title screen's 12 bytes of work and
  * replaces the current task with the title task. */
 void Title_start(void) {
     Code800133D8_work[0] = 0;
@@ -74,7 +74,7 @@ void Title_start(void) {
     Task_chain(Title_task);
 }
 
-/* An empty function: boot step 2 of D_80080894, never reached because step 1
+/* An empty function: boot step 2 of Boot_step_tbl, never reached because step 1
  * replaces the boot task. */
 void func_80013418(void) {}
 
@@ -146,8 +146,8 @@ void Title_scene_init(GAME_WORK* title) {
     switch (title->x1) {
     case 0:
         if (Screen_fade_state == 0) {
-            D_80098810 = 1;
-            D_80098864 = 0;
+            Draw_stop_flag = 1;
+            Prim_buf_set = 0;
             Obj_pools_clear(1);
             Draw_scale_1();
             Draw_queues_init();
@@ -157,7 +157,7 @@ void Title_scene_init(GAME_WORK* title) {
         }
         break;
     case 1:
-        D_80098810 = 0;
+        Draw_stop_flag = 0;
         title->xA = 0;
         Title_show_update(title);
         Screen_fade_start(2);
@@ -217,10 +217,10 @@ void Title_scene_draw(void) {
     func_800175D8();
     Title_show_update((GAME_WORK *)Code800133D8_work);
     Actor_run_all();
-    Camera_look_from(D_800979DC, D_800979EC);
+    Camera_look_from(Title_camera_eye, Title_camera_target);
     func_800175FC();
     Actor_draw_all();
-    addPrims(&Draw_buf_now->x70[4], &D_800A4D40[*(u8 *)0x1F800000][length - 1], D_800A4D40[*(u8 *)0x1F800000]);
+    addPrims(&Draw_buf_now->x70[4], &Main_ot_tbl[*(u8 *)0x1F800000][length - 1], Main_ot_tbl[*(u8 *)0x1F800000]);
 }
 
 /* Title state 3: back to state 0, step 0. */
@@ -407,7 +407,7 @@ void Title_load_game(s8 *work) {
 
 extern u8 Moji_flag[];
 extern u16 Pad_pressed;
-extern s32 D_8008CB64;
+extern s32 Option_menu_script;
 s32 MojiTaskExec();
 s32 MojiTaskKill();
 void Sound_call(s32, s32, s32);
@@ -416,7 +416,7 @@ void Title_scene_draw(void);
 void Title_bg_draw(void);
 void Title_menu_draw(s32);
 
-/* Title state 6, the options: runs the message at D_8008CB64, whose text is the
+/* Title state 6, the options: runs the message at Option_menu_script, whose text is the
  * Options menu (Turn, Free Look, Sound, Map, Lock-On, Close), until Start is
  * pressed or Moji_flag bit 0x40000000 is set (the text is done, a guess), then
  * returns to the title menu. */
@@ -432,7 +432,7 @@ void Title_options(s8 *work) {
         work[1]++;
     case 1:
         MojiTaskKill();
-        MojiTaskExec(0, D_8008CB64, -1);
+        MojiTaskExec(0, Option_menu_script, -1);
         *(s16 *)(work + 4) = 0x384;
         work[1]++;
         Title_scene_draw();
@@ -467,7 +467,7 @@ void func_80013F8C(GAME_WORK* title) {
     }
 }
 
-extern u8 D_800A4F50[];
+extern u8 Title_bg_ot_entry[];
 
 /* Draws the title picture (the logo at the top, a mirrored two-half background
  * and two shaded bands below), then runs the scene behind it (Title_scene_draw). */
@@ -501,7 +501,7 @@ void Title_bg_draw(void) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= ~2;
-    AddPrim(&D_800A4F50[*(u8 *)0x1F800000 * 0x4000], p);
+    AddPrim(&Title_bg_ot_entry[*(u8 *)0x1F800000 * 0x4000], p);
     p++;
 
     ((u8 *)p)[3] = 9;

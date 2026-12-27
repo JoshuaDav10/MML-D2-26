@@ -9,11 +9,11 @@
    Debug_page_write names a page other than the one shown; the room left is tested only before writing. */
 void Debug_print(u32 place, const u8 *format, ...) {
     extern u8 Moji_flag[];
-    extern s32 D_80098824;
+    extern s32 Screen_freeze_flag;
     extern s8 Debug_page_write;
     extern s8 Debug_page_shown;
     extern u8 *Debug_text_end;
-    extern u8 D_800BEF88[];
+    extern u8 Debug_text_buf_end[];
     extern s32 Debug_number_format();
     s8 *args;
     u32 flags;
@@ -26,13 +26,13 @@ void Debug_print(u32 place, const u8 *format, ...) {
     if (*(s32 *)Moji_flag & 0x400000) {
         return;
     }
-    if (D_80098824 != 0) {
+    if (Screen_freeze_flag != 0) {
         return;
     }
     if (Debug_page_write != 0 && Debug_page_write != Debug_page_shown) {
         return;
     }
-    if (Debug_text_end >= D_800BEF88) {
+    if (Debug_text_end >= Debug_text_buf_end) {
         return;
     }
     *Debug_text_end++ = (place & 0x100) >> 8;

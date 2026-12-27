@@ -47,8 +47,8 @@ typedef struct {
 
 extern SCE_COPY Sce_file_copy_tbl[];
 /* Sce_file_list_st06 */
-extern s16 D_800981EE; // sdata ($gp)
-extern s16 D_800981F2;
+extern s16 Sce_st06_area_file; // sdata ($gp)
+extern s16 Sce_st06_area_file_2;
 /* Sce_actor_spawn */
 u8 *Sce_actor_alloc(s32, s32, s32, u8 *);
 /* Sce_flag_off */
@@ -59,8 +59,8 @@ u8 *Sce_actor_alloc(s32, s32, s32, u8 *);
    file.  Same local-extern style scene.c already uses for Sce_flag. */
 extern u8 Player_work[];
 
-extern u8 D_80098198;
-extern u8 D_80098199;
+extern u8 Stream_word_low;
+extern u8 Stream_word_high;
 extern u8 Area_change_stage_no[];
 extern s16 *Sce_file_list_tbl[];
 
@@ -70,31 +70,31 @@ extern s32 Sce_area_work; // lui-accessed (not sdata)
 extern s32 Sce_area_step; // lui-accessed (not sdata)
 extern s32 D_80098A00; // lui-accessed (not sdata)
 extern s32 Sce_actor_live_bits;    // lui-accessed (not sdata)
-extern s32 D_800ACDBC[];
+extern s32 Sce_actor_tbl_last[];
 extern s32 Sce_camera_target_x;
 extern s32 Sce_camera_target_y;
 extern s32 Sce_camera_target_z;
-extern s32 D_800BC770;
-extern s32 D_800BC774;
-extern s32 D_800BC778;
+extern s32 Sce_camera_heading;
+extern s32 Sce_camera_pitch;
+extern s32 Sce_camera_distance;
 extern s32 Sce_camera_script;
-extern s16 D_8009827C; // sdata ($gp)
-extern s16 D_8009827E;
-extern s16 D_8009828C;
-extern s16 D_8009828E;
-extern s16 D_80098208; // sdata ($gp), stored as a block of four
-extern s16 D_8009820A;
-extern s16 D_8009820C;
-extern s16 D_8009820E;
-extern s16 D_8009825A;
-extern s16 D_8009824C;
-extern s16 D_800982FA;
-extern s16 D_800982FC;
-extern s16 D_800982FE;
-extern s16 D_80098276;
-extern s16 D_800981D0;
-extern s16 D_800981D2;
-extern s16 D_800981E2;
+extern s16 Sce_st10_stage_file; // sdata ($gp)
+extern s16 Sce_st10_area_file;
+extern s16 Sce_st11_stage_file;
+extern s16 Sce_st11_area_file;
+extern s16 Sce_st07_area5_file; // sdata ($gp), stored as a block of four
+extern s16 Sce_st07_area6_file;
+extern s16 Sce_st07_area7_file;
+extern s16 Sce_st07_area8_file;
+extern s16 Sce_st0D_area_file;
+extern s16 Sce_st0C_stage_file;
+extern s16 Sce_st1B_area0_file;
+extern s16 Sce_st1B_area1_file;
+extern s16 Sce_st1B_area2_file;
+extern s16 Sce_st0F_area_file_2;
+extern s16 Sce_st04_stage_file;
+extern s16 Sce_st04_area_file;
+extern s16 Sce_st05_area_file;
 
 /* Asks the sound driver for fades: two bits each for master, effects, music and
  * CD (read by Sound_mix_step). Ignored while an earlier request is pending. */
@@ -124,7 +124,7 @@ void Cd_read_wait(s32 unused) {
 }
 
 extern u8 Sce_flag[];
-extern u8 D_800B6130[];
+extern u8 Save_sce_flags[];
 void func_80067E18(void);
 void Pl_start_weapon_give(void);
 void func_800176DC(u8 *, u8 *, s32);
@@ -143,7 +143,7 @@ void Sce_flag_init(s32 loaded) {
         func_80067E18();
         Pl_start_weapon_give();
     } else {
-        func_800176DC(D_800B6130, Sce_flag, 8);
+        func_800176DC(Save_sce_flags, Sce_flag, 8);
     }
 }
 
@@ -316,26 +316,26 @@ unknown_t Sce_flag_off(unknown_t flagno) {
     }
 }
 
-extern u8 *D_80098B60;
+extern u8 *Stream_read_ptr;
 
-/* Reads the next little-endian s16 from the byte stream at D_80098B60 and steps
+/* Reads the next little-endian s16 from the byte stream at Stream_read_ptr and steps
  * past it. No caller found in the C source. */
 s32 func_8001DD88(void) {
-    u8 *stream = D_80098B60;
-    D_80098198 = stream[0];
-    D_80098199 = stream[1];
-    D_80098B60 = stream + 2;
-    // read via D_80098199-1 (same address as D_80098198): forces the lh to
-    // alias the D_80098199 store so it schedules after it, as in the original
-    return *(s16*)(&D_80098199 - 1);
+    u8 *stream = Stream_read_ptr;
+    Stream_word_low = stream[0];
+    Stream_word_high = stream[1];
+    Stream_read_ptr = stream + 2;
+    // read via Stream_word_high-1 (same address as Stream_word_low): forces the lh to
+    // alias the Stream_word_high store so it schedules after it, as in the original
+    return *(s16*)(&Stream_word_high - 1);
 }
 
 /* Reads a little-endian s16 from two bytes that may be unaligned. No caller
  * found in the C source. */
 s32 func_8001DDC0(u8 *bytes) {
-    D_80098198 = bytes[0];
-    D_80098199 = bytes[1];
-    return *(s16*)&D_80098198;
+    Stream_word_low = bytes[0];
+    Stream_word_high = bytes[1];
+    return *(s16*)&Stream_word_low;
 }
 
 /* Starts scene number `scene`: marks a scene as running and clears its clocks,
@@ -394,7 +394,7 @@ void Sce_actor_tbl_clear(void) {
 
     Sce_actor_live_bits = 0;
     i = 0x1F;
-    slot = &D_800ACDBC[0];
+    slot = &Sce_actor_tbl_last[0];
     for (; i >= 0; i--) {
         *slot-- = 0;
     }
@@ -636,22 +636,22 @@ void Sce_camera_apply(void) {
 }
 
 extern s8 Camera_mode;
-extern s32 D_800A3964;
-extern s32 D_800A3968;
+extern s32 Camera_distance;
+extern s32 Camera_angle;
 extern s32 Camera_pitch;
-extern s32 D_800A39A0;
-extern s32 D_800A39A4;
-extern s32 D_800A39A8;
-extern s8 D_800BC738;
-extern s32 D_800BC750;
-extern s32 D_800BC754;
-extern s32 D_800BC758;
-extern s32 D_800BC780;
-extern s32 D_800BC784;
-extern s32 D_800BC788;
-extern s32 D_800BC7B0;
-extern s32 D_800BC7B4;
-extern s32 D_800BC7B8;
+extern s32 Camera_target;
+extern s32 Camera_target_y;
+extern s32 Camera_target_z;
+extern s8 Sce_camera_use_eye;
+extern s32 Sce_camera_target_speed_x;
+extern s32 Sce_camera_target_speed_y;
+extern s32 Sce_camera_target_speed_z;
+extern s32 Sce_camera_heading_speed;
+extern s32 Sce_camera_pitch_speed;
+extern s32 Sce_camera_distance_speed;
+extern s32 Sce_camera_eye_speed_x;
+extern s32 Sce_camera_eye_speed_y;
+extern s32 Sce_camera_eye_speed_z;
 void Camera_swing_set(s32);
 
 /* Takes the camera over for a scene: (x, y, z) becomes the origin the scene's
@@ -662,16 +662,16 @@ void Sce_camera_start(s16 x, s16 y, s16 z) {
     Camera_mode = 3;
     Sce_camera_origin_y = y << 16;
     Sce_camera_origin_z = z << 16;
-    Sce_camera_target_x = D_800A39A0 << 16;
-    Sce_camera_target_y = D_800A39A4 << 16;
-    Sce_camera_target_z = D_800A39A8 << 16;
-    D_800BC770 = (D_800A3968 & 0xFFF) << 16;
-    D_800BC774 = (Camera_pitch & 0xFFF) << 16;
-    D_800BC778 = (D_800A3964 & 0xFFF) << 16;
-    D_800BC750 = D_800BC754 = D_800BC758 = 0;
-    D_800BC780 = D_800BC784 = D_800BC788 = 0;
-    D_800BC7B0 = D_800BC7B4 = D_800BC7B8 = 0;
-    D_800BC738 = 0;
+    Sce_camera_target_x = Camera_target << 16;
+    Sce_camera_target_y = Camera_target_y << 16;
+    Sce_camera_target_z = Camera_target_z << 16;
+    Sce_camera_heading = (Camera_angle & 0xFFF) << 16;
+    Sce_camera_pitch = (Camera_pitch & 0xFFF) << 16;
+    Sce_camera_distance = (Camera_distance & 0xFFF) << 16;
+    Sce_camera_target_speed_x = Sce_camera_target_speed_y = Sce_camera_target_speed_z = 0;
+    Sce_camera_heading_speed = Sce_camera_pitch_speed = Sce_camera_distance_speed = 0;
+    Sce_camera_eye_speed_x = Sce_camera_eye_speed_y = Sce_camera_eye_speed_z = 0;
+    Sce_camera_use_eye = 0;
     Camera_swing_set(0);
 }
 
@@ -685,12 +685,12 @@ void Sce_camera_target_set(s32 x, s32 y, s32 z) {
 /* Sets how the scripted camera stands to the point it looks at: x is the heading,
  * y the pitch and z the distance. No caller found in the C source. */
 void Sce_camera_orbit_set(s32 x, s32 y, s32 z) {
-    D_800BC770 = x << 16;
-    D_800BC774 = y << 16;
-    D_800BC778 = z << 16;
+    Sce_camera_heading = x << 16;
+    Sce_camera_pitch = y << 16;
+    Sce_camera_distance = z << 16;
 }
 
-extern s32 D_800891F0[];
+extern s32 Vec_quadrant_angle_tbl[];
 s32 catan(s32);
 
 /* Angle from point (x1, y1) to point (x2, y2), 0x1000 to a full turn, worked
@@ -712,9 +712,9 @@ s32 Vec_heading_coords(s16 x1, s16 y1, s16 x2, s16 y2) {
         return (1 - quadrant) << 11;
     }
     if (quadrant == 0 || quadrant == 3) {
-        return D_800891F0[quadrant] - catan(dy / dx);
+        return Vec_quadrant_angle_tbl[quadrant] - catan(dy / dx);
     }
-    return catan(dy / dx) + D_800891F0[quadrant];
+    return catan(dy / dx) + Vec_quadrant_angle_tbl[quadrant];
 }
 
 u8 *Actor_alloc();
@@ -1041,8 +1041,8 @@ void Sce_script_set(u8 *cues, s32 cameraScript) {
     Scene_work.part = cues[1];
 }
 
-extern u16 D_800896D4[];
-extern void (*D_80089714[])(void);
+extern u16 Sound_stage_reverb_tbl[];
+extern void (*Sce_stage_init_tbl[])(void);
 void Sound_reverb_set(s32);
 void func_800177CC(u32, u32);
 void Cd_read_comb(s32);
@@ -1075,7 +1075,7 @@ s32 Sce_stage_load(void) {
     SCENE_GAME_WORK *g = &Scene_game;
 
     Sce_file_list_set();
-    file = D_800896D4[stage];
+    file = Sound_stage_reverb_tbl[stage];
     Sound_reverb_set(file);
     {
         s16 **base = Sce_file_list_tbl;
@@ -1095,7 +1095,7 @@ s32 Sce_stage_load(void) {
         Map_state_load();
     }
 
-    D_80089714[stage]();
+    Sce_stage_init_tbl[stage]();
     Sce_work_reset(Game_work.x82 & 1);
     g->x62++;
     if (g->stage != 5 && g->stage != 6 && g->stage != 15) {
@@ -1238,7 +1238,7 @@ void Sce_next_area_seek(void) {
     Cd_file_seek(file);
 }
 
-extern void (*D_8008980C[])(void);
+extern void (*Sce_stage_file_list_tbl[])(void);
 void Sce_file_list_reset(s32);
 
 /* Builds the current stage's list of disc files: the defaults, then the changes
@@ -1247,7 +1247,7 @@ void Sce_file_list_set(void) {
     s8 *stage = &Game_work.stage_no;
 
     Sce_file_list_reset(*stage);
-    D_8008980C[*stage]();
+    Sce_stage_file_list_tbl[*stage]();
 }
 
 /* Copies stage n's default file list into its live one. */
@@ -1262,10 +1262,10 @@ void Sce_file_list_reset(s32 stage) {
 /* For stages whose file list never changes. */
 void Sce_file_list_keep(void) {}
 
-extern s16 D_800981BC;
-extern s16 D_800981BE;
-extern s16 D_800981C0;
-extern s16 D_800981C2;
+extern s16 Sce_st03_stage_file;
+extern s16 Sce_st03_area_file_0;
+extern s16 Sce_st03_area_file_1;
+extern s16 Sce_st03_area_file_2;
 s32 Sce_flag_test(s32 flagno);
 
 /* Stage 0x03's file list: the stage file and three area files, by story phase. In
@@ -1276,28 +1276,28 @@ void Sce_file_list_st03(void) {
     switch (*((s8 *)&Game_work + 0x52)) {
     case 0:
         if (Sce_flag_test(0xC)) {
-            D_800981BC = 0x32;
+            Sce_st03_stage_file = 0x32;
         } else {
-            D_800981BC = 0x31;
+            Sce_st03_stage_file = 0x31;
         }
         return;
     case 1:
-        D_800981BC = 0x32;
+        Sce_st03_stage_file = 0x32;
         file = 0x36;
         break;
     case 2:
     case 3:
     case 4:
     case 5:
-        D_800981BC = 0x32;
+        Sce_st03_stage_file = 0x32;
         file = 0x34;
         break;
     default:
-        D_800981BC = 0x32;
+        Sce_st03_stage_file = 0x32;
         file = 0x35;
         break;
     }
-    D_800981BE = D_800981C0 = D_800981C2 = file;
+    Sce_st03_area_file_0 = Sce_st03_area_file_1 = Sce_st03_area_file_2 = file;
 }
 
 /* Stage 0x04's stage file and first area file, by story phase and flags.
@@ -1309,35 +1309,35 @@ void Sce_file_list_st04(void) {
     case 0:
         if (Sce_flag_test(6) == 0) goto d0_3C;
         if (Sce_flag_test(0x59) != 0) goto d0_3C;
-        D_800981D0 = 0x3D;
+        Sce_st04_stage_file = 0x3D;
         return;
     d0_3C:
-        D_800981D0 = 0x3C;
+        Sce_st04_stage_file = 0x3C;
         return;
     case 1:
-        D_800981D0 = 0x3C;
+        Sce_st04_stage_file = 0x3C;
         out = 0x3F;
         break;
     case 2:
     case 3:
-        D_800981D0 = 0x3C;
+        Sce_st04_stage_file = 0x3C;
         out = 0x40;
         break;
     case 4:
     case 5:
-        D_800981D0 = 0x3C;
+        Sce_st04_stage_file = 0x3C;
         out = 0x41;
         break;
     case 0xB:
-        D_800981D0 = 0x3C;
+        Sce_st04_stage_file = 0x3C;
         out = 0x43;
         break;
     default:
-        D_800981D0 = 0x3C;
+        Sce_st04_stage_file = 0x3C;
         out = 0x42;
         break;
     }
-    D_800981D2 = out;
+    Sce_st04_area_file = out;
 }
 
 /* Stage 0x05's first area file, by flags, then story phase. The || ternary is
@@ -1378,7 +1378,7 @@ void Sce_file_list_st05(void) {
             break;
         }
     }
-    D_800981E2 = out;
+    Sce_st05_area_file = out;
 }
 
 /* Stage 0x06's first area file, by story phase; in phase 0 also the third one, by
@@ -1389,11 +1389,11 @@ void Sce_file_list_st06(void) {
 
     switch (v) {
     case 0:
-        D_800981EE = 0x59;
+        Sce_st06_area_file = 0x59;
         if (Sce_flag_test(0x630)) {
-            D_800981F2 = 0x61;
+            Sce_st06_area_file_2 = 0x61;
         } else {
-            D_800981F2 = 0x5F;
+            Sce_st06_area_file_2 = 0x5F;
         }
         return;
     case 1:
@@ -1409,43 +1409,43 @@ void Sce_file_list_st06(void) {
         out = 0x5C;
         break;
     }
-    D_800981EE = out;
+    Sce_st06_area_file = out;
 }
 
 /* Stage 0x07's files for areas 5 to 8: a different one in story phase 6. */
 void Sce_file_list_st07(void) {
     if (Game_work.x52 == 6) {
-        D_8009820E = 0x67;
-        D_8009820C = 0x67;
-        D_8009820A = 0x67;
-        D_80098208 = 0x67;
+        Sce_st07_area8_file = 0x67;
+        Sce_st07_area7_file = 0x67;
+        Sce_st07_area6_file = 0x67;
+        Sce_st07_area5_file = 0x67;
     } else {
-        D_8009820E = 0x66;
-        D_8009820C = 0x66;
-        D_8009820A = 0x66;
-        D_80098208 = 0x66;
+        Sce_st07_area8_file = 0x66;
+        Sce_st07_area7_file = 0x66;
+        Sce_st07_area6_file = 0x66;
+        Sce_st07_area5_file = 0x66;
     }
 }
 
-extern s16 D_80098212; // sdata ($gp)
+extern s16 Sce_st08_area_file; // sdata ($gp)
 
 /* Stage 0x08's first area file, by story phase. */
 void Sce_file_list_st08(void) {
     s8 v = Game_work.x52;
-    D_80098212 = (v < 0) ? 0x6B : (v < 6) ? 0x69 : (v < 8) ? 0x6A : 0x6B;
+    Sce_st08_area_file = (v < 0) ? 0x6B : (v < 6) ? 0x69 : (v < 8) ? 0x6A : 0x6B;
 }
 
-extern s16 D_80098236; // sdata ($gp)
+extern s16 Sce_st0A_area_file; // sdata ($gp)
 
 /* Stage 0x0A's first area file, by story phase. */
 void Sce_file_list_st0A(void) {
     s8 v = Game_work.x52;
-    D_80098236 = (v < 0) ? 0x78 : (v < 2) ? 0x76 : (v < 6) ? 0x77 : 0x78;
+    Sce_st0A_area_file = (v < 0) ? 0x78 : (v < 2) ? 0x76 : (v < 6) ? 0x77 : 0x78;
 }
 
-extern s16 D_8009823A; /* gp-accessed scalars (sdata) */
-extern s16 D_8009823E;
-extern s16 D_80098240;
+extern s16 Sce_st0B_area0_file; /* gp-accessed scalars (sdata) */
+extern s16 Sce_st0B_area2_file;
+extern s16 Sce_st0B_area3_file;
 
 /* Stage 0x0B's files for areas 0, 2 and 3, by story phase and flags 0x1B and
  * 0x1C; -1 means the area has no file. */
@@ -1454,23 +1454,23 @@ void Sce_file_list_st0B(void) {
 
     if (Game_work.x52 == 5) {
         if (Sce_flag_test(0x1C)) {
-            D_8009823A = 0x7A;
-            D_8009823E = 0x7C;
-            D_80098240 = -1;
+            Sce_st0B_area0_file = 0x7A;
+            Sce_st0B_area2_file = 0x7C;
+            Sce_st0B_area3_file = -1;
             return;
         }
         if (Sce_flag_test(0x1B)) {
-            D_80098240 = -1;
-            D_8009823E = -1;
-            D_8009823A = -1;
+            Sce_st0B_area3_file = -1;
+            Sce_st0B_area2_file = -1;
+            Sce_st0B_area0_file = -1;
             return;
         }
         v = 0x7A;
     } else {
         v = 0x7B;
     }
-    D_80098240 = v;
-    D_8009823E = v;
+    Sce_st0B_area3_file = v;
+    Sce_st0B_area2_file = v;
 }
 
 /* Stage 0x0C's stage file, by story phase and flag 0x30. The switch shape is
@@ -1492,7 +1492,7 @@ void Sce_file_list_st0C(void) {
         out = 0x81;
         break;
     }
-    D_8009824C = out;
+    Sce_st0C_stage_file = out;
 }
 
 /* Stage 0x0D's first area file, by story phase. The switch is needed for the
@@ -1515,7 +1515,7 @@ void Sce_file_list_st0D(void) {
         out = 0x87;
         break;
     }
-    D_8009825A = out;
+    Sce_st0D_area_file = out;
 }
 
 /* Stage 0x0F's third area file, by story phase. Its jump table sits in .rodata
@@ -1542,7 +1542,7 @@ void Sce_file_list_st0F(void) {
         out = 0x91;
         break;
     }
-    D_80098276 = out;
+    Sce_st0F_area_file_2 = out;
 }
 
 /* Stage 0x10's stage file and first area file, by story phase. */
@@ -1550,12 +1550,12 @@ void Sce_file_list_st10(void) {
     s8 x;
 
     if (Game_work.x52 == 1) {
-        D_8009827C = 0x93;
+        Sce_st10_stage_file = 0x93;
     } else {
-        D_8009827C = 0x94;
+        Sce_st10_stage_file = 0x94;
     }
     x = Game_work.x52;
-    D_8009827E = (x < 0) ? 0x97 : (x < 2) ? 0x95 : (x < 5) ? 0x96 : 0x97;
+    Sce_st10_area_file = (x < 0) ? 0x97 : (x < 2) ? 0x95 : (x < 5) ? 0x96 : 0x97;
 }
 
 /* Stage 0x11's stage file and first area file, by story phase. */
@@ -1563,12 +1563,12 @@ void Sce_file_list_st11(void) {
     s8 x;
 
     if (Game_work.x52 == 1) {
-        D_8009828C = 0x9D;
+        Sce_st11_stage_file = 0x9D;
     } else {
-        D_8009828C = 0x9E;
+        Sce_st11_stage_file = 0x9E;
     }
     x = Game_work.x52;
-    D_8009828E = (x < 0) ? 0xA1 : (x < 2) ? 0x9F : (x < 5) ? 0xA0 : 0xA1;
+    Sce_st11_area_file = (x < 0) ? 0xA1 : (x < 2) ? 0x9F : (x < 5) ? 0xA0 : 0xA1;
 }
 
 /* Stage 0x1B's files for areas 0 to 2, in story phases 0 to 5 and 0xB only. */
@@ -1591,7 +1591,7 @@ void Sce_file_list_st1B(void) {
     default:
         return;
     }
-    D_800982FE = out;
-    D_800982FC = out;
-    D_800982FA = out;
+    Sce_st1B_area2_file = out;
+    Sce_st1B_area1_file = out;
+    Sce_st1B_area0_file = out;
 }

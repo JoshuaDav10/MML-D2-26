@@ -8,16 +8,16 @@
 /* Task_init */
 /* 9-entry thread-API vector table (Task_start .. Task_chain_host_file), copied
    wholesale to 0x801F8000.  lui/%hi + addiu/%lo + 0(reg) => unsized array. */
-extern u32 D_80080870[];
+extern u32 Task_func_tbl[];
 
-extern u16 D_800C0D8E_a[] __asm__("D_800C0D8E");
+extern u16 D_800C0D8E_a[] __asm__("Pad2_held");
 
 void Pad_double_tap_check(s32);
 
 /* --- decls: parallel grind wave 1, 2026-07-26 --- */
 /* Disp_buffers_init */
 /* Double-buffer pair at 0x800C0C48, stride 0x90 (it lives at +0x48 inside the
-   0x168-stride screen struct that starts at D_800C0C00; D_800C0D68, already
+   0x168-stride screen struct that starts at Pad_work; Pad2_work, already
    extern'd in main.c, is the next one).  DISPENV 0x14 + DRAWENV 0x5C + OT 0x20
    = 0x90.  Layout confirmed by Disp_buffer_init_one, whose writes land exactly on
    disp.screen.y (+0xA) and draw.dtd/dfe/isbg/r0/g0/b0 (+0x2A..+0x2F). */
@@ -27,7 +27,7 @@ typedef struct DB {
     unsigned long ot[8];
 } DB;
 
-extern DB D_800C0C48[2];
+extern DB Disp_buffer_tbl[2];
 
 void SetDefDrawEnv(DRAWENV* env, int x, int y, int w, int h);
 void SetDefDispEnv(DISPENV* env, int x, int y, int w, int h);
@@ -73,13 +73,13 @@ void Screen_fade_draw(void);
 void Palette_upload(void);
 extern s32 D_800806EC[][2];
 extern s32 Debug_break_flag;
-extern s32 D_80098810;
-extern s32 D_80098864;
+extern s32 Draw_stop_flag;
+extern s32 Prim_buf_set;
 extern u8 Disp_env_hold;
-extern volatile s32 D_80098A90;
-extern u32 D_8009AE48[2][0x200];
-extern u32 D_8009BF88[2][0x200];
-extern u32 D_800A4D40[2][0x1000];
+extern volatile s32 Draw_sync_state;
+extern u32 Player2_ot_tbl[2][0x200];
+extern u32 Player_ot_tbl[2][0x200];
+extern u32 Main_ot_tbl[2][0x1000];
 extern s32 D_800D9BCC;
 extern s32 D_800D9BD0;
 
@@ -99,7 +99,7 @@ void main(void) {
         }
         Vsync_count = 0;
         D_800D9BCC = D_800D9BD0 = VSync(1);
-        D_80098A90 = DrawSync(1);
+        Draw_sync_state = DrawSync(1);
         DrawSync(0);
         ResetGraph(1);
         if (Disp_env_hold == 0) {
@@ -107,19 +107,19 @@ void main(void) {
             PutDrawEnv((DRAWENV*)((u8*)Draw_buf_now + 0x14));
         }
         func_80017734();
-        if (D_80098810 == 0) {
+        if (Draw_stop_flag == 0) {
             DrawOTag((unsigned long*)((u8*)Draw_buf_now + 0x8C));
         }
         Pad_update_all();
         buf = *(u8*)0x1F800000 ^ 1;
         *(u8*)0x1F800000 = buf;
-        Draw_buf_now = (UnkStruc_80098934*)&D_800C0C48[buf];
-        *(u32**)0x1F80003C = D_800A4D40[buf];
+        Draw_buf_now = (UnkStruc_80098934*)&Disp_buffer_tbl[buf];
+        *(u32**)0x1F80003C = Main_ot_tbl[buf];
         ClearOTagR(((DB*)Draw_buf_now)->ot, 8);
-        ClearOTagR((unsigned long*)D_800A4D40[*(u8*)0x1F800000], 0x1000);
-        ClearOTagR((unsigned long*)D_8009BF88[*(u8*)0x1F800000], 0x200);
-        ClearOTagR((unsigned long*)D_8009AE48[*(u8*)0x1F800000], 0x200);
-        *(s32*)0x1F800070 = D_800806EC[D_80098864][*(u8*)0x1F800000];
+        ClearOTagR((unsigned long*)Main_ot_tbl[*(u8*)0x1F800000], 0x1000);
+        ClearOTagR((unsigned long*)Player_ot_tbl[*(u8*)0x1F800000], 0x200);
+        ClearOTagR((unsigned long*)Player2_ot_tbl[*(u8*)0x1F800000], 0x200);
+        *(s32*)0x1F800070 = D_800806EC[Prim_buf_set][*(u8*)0x1F800000];
         Task_run_all();
         Sound_run();
         Cd_queue_update();
@@ -154,15 +154,15 @@ void Debug_text_init(void);
 s32 vsync_cb(void);
 s32 rcos(s32);
 s32 rsin(s32);
-extern u8 D_800C0C00[];
-extern u8 D_800C0D68[];
-extern u8 D_800C0FC0[];
+extern u8 Pad_work[];
+extern u8 Pad2_work[];
+extern u8 Pad_player2_work[];
 extern s32 D_800C0C34;
 extern s32 D_800C0D9C;
 extern s32 D_800D9B00;
-extern s16 D_800BAEB0[];
+extern s16 Cos64_tbl[];
 extern s16 Sin64_tbl[];
-extern s32 D_80098824;
+extern s32 Screen_freeze_flag;
 
 /* One-time setup: CD, graphics and geometry, three cleared areas from the pad records on, pads,
    memory card events, sound, display buffers, task slots, 64-entry cosine and sine tables, and the
@@ -178,10 +178,10 @@ void Sys_init(void) {
     InitGeom();
     func_8007B118(0xA0, 0x78);
     func_8007B138(0x180);
-    func_800177CC(D_800C0C00, D_800C0C00 + 0x4C8);
-    func_800177CC(D_800C0D68, D_800C0D68 + 0x4C8);
-    func_800177CC(D_800C0FC0, D_800C0FC0 + 0x4C8);
-    InitPAD(D_800C0C00, 8, D_800C0D68, 8);
+    func_800177CC(Pad_work, Pad_work + 0x4C8);
+    func_800177CC(Pad2_work, Pad2_work + 0x4C8);
+    func_800177CC(Pad_player2_work, Pad_player2_work + 0x4C8);
+    InitPAD(Pad_work, 8, Pad2_work, 8);
     D_800C0C34 = 0x4001;
     D_800C0D9C = 0x4001;
     StartPAD();
@@ -190,15 +190,15 @@ void Sys_init(void) {
     ChangeClearPAD(0);
     Disp_buffers_init();
     Task_init();
-    Draw_buf_now = (UnkStruc_80098934*)D_800C0C48;
+    Draw_buf_now = (UnkStruc_80098934*)Disp_buffer_tbl;
     D_800D9B00 = 0;
     *(u8*)0x1F800000 = 0;
     *(u8*)0x1F800001 = 2;
     VSyncCallback(vsync_cb);
-    D_80098824 = 0;
-    D_80098864 = 0;
+    Screen_freeze_flag = 0;
+    Prim_buf_set = 0;
     for (i = 0; i < 0x1000; i += 0x40) {
-        D_800BAEB0[i >> 6] = rcos(i);
+        Cos64_tbl[i >> 6] = rcos(i);
         Sin64_tbl[i >> 6] = rsin(i);
     }
     Debug_text_init();
@@ -207,12 +207,12 @@ void Sys_init(void) {
 /* Sets up the two 320x240 display and drawing buffers, one above the other in video memory, each
    drawing where the other one is shown. */
 void Disp_buffers_init(void) {
-    SetDefDrawEnv(&D_800C0C48[0].draw, 0, 0, 320, 240);
-    SetDefDispEnv(&D_800C0C48[0].disp, 0, 256, 320, 240);
-    SetDefDrawEnv(&D_800C0C48[1].draw, 0, 256, 320, 240);
-    SetDefDispEnv(&D_800C0C48[1].disp, 0, 0, 320, 240);
-    Disp_buffer_init_one((u8 *)&D_800C0C48[0]);
-    Disp_buffer_init_one((u8 *)&D_800C0C48[1]);
+    SetDefDrawEnv(&Disp_buffer_tbl[0].draw, 0, 0, 320, 240);
+    SetDefDispEnv(&Disp_buffer_tbl[0].disp, 0, 256, 320, 240);
+    SetDefDrawEnv(&Disp_buffer_tbl[1].draw, 0, 256, 320, 240);
+    SetDefDispEnv(&Disp_buffer_tbl[1].disp, 0, 0, 320, 240);
+    Disp_buffer_init_one((u8 *)&Disp_buffer_tbl[0]);
+    Disp_buffer_init_one((u8 *)&Disp_buffer_tbl[1]);
 }
 
 /* Finishes one display buffer: empties its 8-entry ordering table, sets the screen offset to 0 and
@@ -261,13 +261,13 @@ void Pad_update(u8 *pad) {
 }
 
 void Pad_update(u8 *);
-extern u8 D_800C0C00[];
-extern u8 D_800C0D68[];
+extern u8 Pad_work[];
+extern u8 Pad2_work[];
 
 /* Updates the two pad records, port 1 and port 2. */
 void Pad_update_all(void) {
-    Pad_update(D_800C0C00);
-    Pad_update(D_800C0D68);
+    Pad_update(Pad_work);
+    Pad_update(Pad2_work);
 }
 
 void Pad_double_tap_step(s32, s32, s32);
@@ -320,14 +320,14 @@ s32 vsync_cb(void) {
 }
 
 extern u16 Pad_held; // joy pad word, lui-accessed
-extern u16 D_800C0D8E;
+extern u16 Pad2_held;
 extern s32 Debug_break_flag; // sdata ($gp)
 
 /* Debug switch: with L1, L2, R1 and R2 held on pad 1, circle on pad 2 flips Debug_break_flag, which makes
    the main loop hit a break instruction. It tests held buttons, so it flips on every call while they
    are down. Nothing in the main program calls this. */
 void Debug_break_toggle(void) {
-    if ((Pad_held & 0xF00) == 0xF00 && (D_800C0D8E & 0x2000)) {
+    if ((Pad_held & 0xF00) == 0xF00 && (Pad2_held & 0x2000)) {
         Debug_break_flag ^= 1;
     }
 }
@@ -351,17 +351,17 @@ long Debug_exception_screen(void) {
         u32 reg[40];     /* 32 registers, EPC, HI, LO, SR, CAUSE, reserved */
         s32 system[6];
     } Tcb_8001246C;
-    extern Names_8001246C D_80010000;
-    extern Label_8001246C D_80080730[];
-    extern Label_8001246C D_80080858[];
-    extern char D_800979A4[8];  /* the format "%08X", small data */
+    extern Names_8001246C Debug_exception_name_tbl;
+    extern Label_8001246C Debug_exception_label_tbl[];
+    extern Label_8001246C Debug_exception_head_tbl[];
+    extern char Debug_exception_hex_format[8];  /* the format "%08X", small data */
     extern u8 Debug_page_write;
-    extern u16 D_800C0D92;
+    extern u16 Pad2_pressed;
     void Debug_address_step(s32 *);
     void Debug_dump_print(u8 *, u32);
     void Debug_print(s32, void *, ...);
     void func_80020A40(void);
-    Names_8001246C names = D_80010000;
+    Names_8001246C names = Debug_exception_name_tbl;
     s32 address[2];
     Tcb_8001246C saved;
     Tcb_8001246C *tcb;
@@ -382,19 +382,19 @@ long Debug_exception_screen(void) {
     region = 0;
     address[0] = 0x80000000;
     address[1] = 0x1F800000;
-    D_800C0C48[0].draw.ofs[1] = 0;
-    D_800C0C48[0].draw.clip.y = 0;
-    D_800C0C48[0].disp.disp.y = 0x100;
-    D_800C0C48[0].draw.isbg = 1;
-    D_800C0C48[0].draw.dtd = 0;
-    D_800C0C48[0].draw.dfe = 1;
-    D_800C0C48[1].draw.ofs[1] = 0x100;
-    D_800C0C48[1].draw.clip.y = 0x100;
-    D_800C0C48[1].disp.disp.y = 0;
-    D_800C0C48[1].draw.isbg = 1;
-    D_800C0C48[1].draw.dtd = 0;
-    D_800C0C48[1].draw.dfe = 1;
-    D_80098824 = 0;
+    Disp_buffer_tbl[0].draw.ofs[1] = 0;
+    Disp_buffer_tbl[0].draw.clip.y = 0;
+    Disp_buffer_tbl[0].disp.disp.y = 0x100;
+    Disp_buffer_tbl[0].draw.isbg = 1;
+    Disp_buffer_tbl[0].draw.dtd = 0;
+    Disp_buffer_tbl[0].draw.dfe = 1;
+    Disp_buffer_tbl[1].draw.ofs[1] = 0x100;
+    Disp_buffer_tbl[1].draw.clip.y = 0x100;
+    Disp_buffer_tbl[1].disp.disp.y = 0;
+    Disp_buffer_tbl[1].draw.isbg = 1;
+    Disp_buffer_tbl[1].draw.dtd = 0;
+    Disp_buffer_tbl[1].draw.dfe = 1;
+    Screen_freeze_flag = 0;
     page = 0;
     func_80020A40();
     code = (cause >> 2) & 0xF;
@@ -408,19 +408,19 @@ long Debug_exception_screen(void) {
         Pad_update_all();
         buf = *(u8 *)0x1F800000 ^ 1;
         *(u8 *)0x1F800000 = buf;
-        Draw_buf_now = (UnkStruc_80098934 *)&D_800C0C48[buf];
-        *(u32 **)0x1F80003C = D_800A4D40[buf];
+        Draw_buf_now = (UnkStruc_80098934 *)&Disp_buffer_tbl[buf];
+        *(u32 **)0x1F80003C = Main_ot_tbl[buf];
         ClearOTagR(((DB *)Draw_buf_now)->ot, 8);
-        ClearOTagR((unsigned long *)D_800A4D40[*(u8 *)0x1F800000], 0x1000);
+        ClearOTagR((unsigned long *)Main_ot_tbl[*(u8 *)0x1F800000], 0x1000);
         *(s32 *)0x1F800070 = (*(u8 *)0x1F800000 << 17) + 0x801B8000;
         Debug_text_draw();
         Debug_page_write = 0;
-        Debug_print((D_80080858[0].column << 3) | (D_80080858[0].row << 12) |
-                      (D_80080858[0].color << 17), D_80080858[0].text, names.text[code]);
-        if (D_800C0D92 & 1) {
+        Debug_print((Debug_exception_head_tbl[0].column << 3) | (Debug_exception_head_tbl[0].row << 12) |
+                      (Debug_exception_head_tbl[0].color << 17), Debug_exception_head_tbl[0].text, names.text[code]);
+        if (Pad2_pressed & 1) {
             page = (page + 1) & 3;
         }
-        if (D_800C0D92 & 0x1000) {
+        if (Pad2_pressed & 0x1000) {
             region ^= 1;
         }
         if (page == 0) {
@@ -428,34 +428,34 @@ long Debug_exception_screen(void) {
                 number = *epc >> 6;
                 switch (number) {
                 case 0x1C00:
-                    Debug_print((D_80080858[1].column << 3) | (D_80080858[1].row << 12) |
-                                  (D_80080858[1].color << 17), D_80080858[1].text);
+                    Debug_print((Debug_exception_head_tbl[1].column << 3) | (Debug_exception_head_tbl[1].row << 12) |
+                                  (Debug_exception_head_tbl[1].color << 17), Debug_exception_head_tbl[1].text);
                     break;
                 case 0x1800:
-                    Debug_print((D_80080858[2].column << 3) | (D_80080858[2].row << 12) |
-                                  (D_80080858[2].color << 17), D_80080858[2].text);
+                    Debug_print((Debug_exception_head_tbl[2].column << 3) | (Debug_exception_head_tbl[2].row << 12) |
+                                  (Debug_exception_head_tbl[2].color << 17), Debug_exception_head_tbl[2].text);
                     break;
                 default:
-                    Debug_print(0x3010, D_800979A4, number);
+                    Debug_print(0x3010, Debug_exception_hex_format, number);
                     break;
                 }
             }
             /* Setting the format at two places keeps it out of the frame loop's
                fixed registers, as in the original listing. */
-            format = D_800979A4;
+            format = Debug_exception_hex_format;
             Debug_print(0x20B0, format, epc);
             for (i = 0; i < 37; i++) {
-                Debug_print((D_80080730[i].column << 3) | (D_80080730[i].row << 12) |
-                              (D_80080730[i].color << 17), D_80080730[i].text);
+                Debug_print((Debug_exception_label_tbl[i].column << 3) | (Debug_exception_label_tbl[i].row << 12) |
+                              (Debug_exception_label_tbl[i].color << 17), Debug_exception_label_tbl[i].text);
             }
             for (i = 0, number = 0; i < 32; i++) {
                 if (i >= 20) {
                     number = 1;
                 }
                 Debug_print(((number * 20 + 7) << 3) | ((i - number * 20 + 4) << 12),
-                              D_800979A4, saved.reg[i]);
+                              Debug_exception_hex_format, saved.reg[i]);
             }
-            format = D_800979A4;
+            format = Debug_exception_hex_format;
             Debug_print(0x100D8, format, saved.reg[32]);
             Debug_print(0x110D8, format, saved.reg[33]);
             Debug_print(0x120D8, format, saved.reg[34]);
@@ -522,9 +522,9 @@ void Debug_address_step(s32 *address) {
 }
 
 void Debug_print(s32, void*, ...);
-extern u8 D_80010040[];
-extern u8 D_800979AC[];
-extern u8 D_800979BC[];
+extern u8 Debug_dump_byte_format[];
+extern u8 Debug_dump_word_format[];
+extern u8 Debug_dump_half_format[];
 extern u8 Debug_page_write;
 
 /* Prints sixteen rows of 8 bytes from an address as words (mode 0), halfwords (1) or bytes (2). */
@@ -535,20 +535,20 @@ void Debug_dump_print(u8* data, u32 mode) {
     switch (mode) {
     case 0:
         for (i = 0; i < 16; i++) {
-            Debug_print((i * 0x1000 + 0x5000) | 0x10, D_800979AC, &data[i * 8],
+            Debug_print((i * 0x1000 + 0x5000) | 0x10, Debug_dump_word_format, &data[i * 8],
                           *(s32*)&data[i * 8], *(s32*)&data[i * 8 + 4]);
         }
         break;
     case 1:
         for (i = 0; i < 16; i++) {
-            Debug_print((i * 0x1000 + 0x5000) | 0x10, D_800979BC, &data[i * 8],
+            Debug_print((i * 0x1000 + 0x5000) | 0x10, Debug_dump_half_format, &data[i * 8],
                           *(u16*)&data[i * 8], *(u16*)&data[i * 8 + 2],
                           *(u16*)&data[i * 8 + 4], *(u16*)&data[i * 8 + 6]);
         }
         break;
     case 2:
         for (i = 0; i < 16; i++) {
-            Debug_print((i * 0x1000 + 0x5000) | 0x10, D_80010040, &data[i * 8],
+            Debug_print((i * 0x1000 + 0x5000) | 0x10, Debug_dump_byte_format, &data[i * 8],
                           data[i * 8], data[i * 8 + 1], data[i * 8 + 2], data[i * 8 + 3],
                           data[i * 8 + 4], data[i * 8 + 5], data[i * 8 + 6], data[i * 8 + 7]);
         }
@@ -595,7 +595,7 @@ void Task_init(void) {
 
     d = (u32 *)0x801F8000;
     for (i = 0; i < 9; i++) {
-        *d++ = D_80080870[i];
+        *d++ = Task_func_tbl[i];
     }
 
     Task_now = (u16 *)0x801F8100;
@@ -769,10 +769,10 @@ void Task_work_clear(void) {
    (Title_start) replaces this task with the title task, so step 2, an empty function, is not
    reached. */
 void Boot_task(void) {
-    D_80098B1C = 0;
+    Boot_step = 0;
     D_80098B1D = 0;
     while (1) {
-        D_80080894[D_80098B1C](&D_80098B1C);
+        Boot_step_tbl[Boot_step](&Boot_step);
         Task_sleep(1);
     }
 }
@@ -784,7 +784,7 @@ void Boot_init_step(u8* step) {
     u32 i;
 
     SetDispMask(1);
-    tile = &D_80098A28;
+    tile = &Screen_fade_tile;
     for (i = 0; i < 2; i++) {
         tile[i].unk3 = 3;
         tile[i].unk7 = 98;
@@ -792,7 +792,7 @@ void Boot_init_step(u8* step) {
         tile[i].unk8 = 0;
         tile[i].unkA = 0;
         tile[i].unkE = 240;
-        SetDrawMode(&D_80098A10[i], 0, 0, GetTPage(2, 2, 0, 0), 0);
+        SetDrawMode(&Screen_fade_draw_mode[i], 0, 0, GetTPage(2, 2, 0, 0), 0);
     }
     Game_logo_init();
     Moji_init();

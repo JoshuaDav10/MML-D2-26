@@ -8,11 +8,11 @@ s32 Target_nearest(PLAYER_WORK *player) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800358F0;
     typedef struct { SVec_800358F0 pos; u32 attr; } Rec_800358F0;
     typedef struct { u8 b[0x14]; } Slot_800358F0;
-    extern Slot_800358F0 D_8009A300[];
+    extern Slot_800358F0 Target_sight_probes[];
     extern Rec_800358F0 Hit_list[];
     extern u32 Hit_count;
-    extern u8 D_80097D02, D_80097D03;
-    extern s32 D_80098564, D_80098568;
+    extern u8 Target_group_mask, Target_group_mask_1;
+    extern s32 Target_chosen_id, Target_hold_timer;
     void Target_sight_step();
     void Target_sight_queue(s32 id, s32 value);
     void *Obj_work_get(s32 id);
@@ -32,16 +32,16 @@ s32 Target_nearest(PLAYER_WORK *player) {
     u8 groups;
 
     for (i = 0; i < 4; i++) {
-        Target_sight_step(&D_8009A300[i]);
+        Target_sight_step(&Target_sight_probes[i]);
     }
     nearestDist = 0x3D0900;
     nearest = -1;
     side = player->id;
     count = Hit_count;
     if (side != 0) {
-        groups = D_80097D03;
+        groups = Target_group_mask_1;
     } else {
-        groups = D_80097D02;
+        groups = Target_group_mask;
     }
     here = *(SVec_800358F0 *)&player->x;
     for (i = 0; i < count; i++) {
@@ -77,20 +77,20 @@ s32 Target_nearest(PLAYER_WORK *player) {
             }
         }
     }
-    if (D_80098568 != 0) {
-        D_80098568--;
+    if (Target_hold_timer != 0) {
+        Target_hold_timer--;
     }
     if (nearest >= 0) {
         id = Hit_list[nearest].attr >> 24;
         if (id < 0x80) {
-            if (D_80098568 == 0) {
-                if (id != D_80098564) {
-                    D_80098568 = 0x18;
-                    D_80098564 = id;
+            if (Target_hold_timer == 0) {
+                if (id != Target_chosen_id) {
+                    Target_hold_timer = 0x18;
+                    Target_chosen_id = id;
                 }
                 return (s32)Obj_work_get(id);
             }
-            if (id == D_80098564) {
+            if (id == Target_chosen_id) {
                 return (s32)Obj_work_get(id);
             }
         }

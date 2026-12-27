@@ -29,7 +29,7 @@ void Sce_flag_on(s32 id);
 u8  *Actor_alloc(void);
 void Sce_actor_spawn_unslotted(u8 *p);
 
-extern u8 D_801151DC[];
+extern u8 St03_area7_prep_run_spawn[];
 
 /* Area routine: on its first call spawns an actor of kind 9 (routine 2) and marks itself done. */
 void St03_area0_phase2_run(SCE_AREA_WORK *work) {
@@ -300,7 +300,7 @@ s32 St03_area7_prep_run(SCE_AREA_WORK *work) {
                 Actor62_group_spawn();
             } else {
                 Sce_flag_on(0x239);
-                Sce_actor_spawn_unslotted(D_801151DC);
+                Sce_actor_spawn_unslotted(St03_area7_prep_run_spawn);
             }
         }
     }

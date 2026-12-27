@@ -62,8 +62,8 @@ s32 Map_trigger_run(void *arg) {
     } Game_80050C2C;
     extern Request_80050C2C Area_change_work;
     extern Game_80050C2C Game_work;
-    extern u8 D_8008AA44[], D_8008AA50[], D_8008AA58[], D_8008AA60[];
-    extern u8 D_8008AA68[], D_8008AA6C[], D_8008AA70[];
+    extern u8 Map_msg_kind47_tbl[], Map_msg_kind68_tbl[], Map_msg_base_tbl[], Map_msg_kind56_tbl[];
+    extern u8 Map_msg_kind59_tbl[], Map_msg_kind44_tbl[], Map_msg_kind96_tbl[];
     s32 Map_trigger_find();
     s32 Pl_talk_input_check(u8 *);
     s32 Sce_exit_lock_message(u16 *);
@@ -223,37 +223,37 @@ s32 Map_trigger_run(void *arg) {
     case 69: case 70: case 71: case 72: case 73:
     case 85:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0, 0, D_8008AA58[kind] + (param & 0xF));
+            Talk_start(0, 0, 0, Map_msg_base_tbl[kind] + (param & 0xF));
         }
         break;
     case 97: case 98: case 99: case 100:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0x10, 0, D_8008AA58[kind] + (param & 0xF));
+            Talk_start(0, 0x10, 0, Map_msg_base_tbl[kind] + (param & 0xF));
         }
         break;
     case 44: case 45:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0, 0, D_8008AA6C[param & 0xF]);
+            Talk_start(0, 0, 0, Map_msg_kind44_tbl[param & 0xF]);
         }
         break;
     case 47:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0, 0, D_8008AA44[param & 0xF]);
+            Talk_start(0, 0, 0, Map_msg_kind47_tbl[param & 0xF]);
         }
         break;
     case 56:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0, 0, D_8008AA60[param & 0xF]);
+            Talk_start(0, 0, 0, Map_msg_kind56_tbl[param & 0xF]);
         }
         break;
     case 59:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0, 0, D_8008AA68[param & 0xF]);
+            Talk_start(0, 0, 0, Map_msg_kind59_tbl[param & 0xF]);
         }
         break;
     case 68:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0, 0, D_8008AA50[param & 0xF]);
+            Talk_start(0, 0, 0, Map_msg_kind68_tbl[param & 0xF]);
         }
         break;
     case 80:
@@ -317,7 +317,7 @@ s32 Map_trigger_run(void *arg) {
         break;
     case 96:
         if (Pl_talk_input_check((u8 *)player) != 0) {
-            Talk_start(0, 0x10, 0, D_8008AA70[param & 0xF]);
+            Talk_start(0, 0x10, 0, Map_msg_kind96_tbl[param & 0xF]);
         }
         break;
     }

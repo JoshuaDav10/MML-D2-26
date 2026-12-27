@@ -1311,8 +1311,8 @@ void Actor00_act_pop_throw(UpdateActor *actor) {
 }
 
 #include "stage_st03_part_pose.h"
-extern UpdateActor *D_80138094;
-extern UpdateActor *D_801380A0[];
+extern UpdateActor *Actor00_thrown_shot_ptr;
+extern UpdateActor *Actor00_throw_target_tbl[];
 extern void Obj_throw_at(void *, void *, s32, s32);
 
 /* Action: like the pop-up throw, but what it lifts is a shot that already exists (a pointer held by the
@@ -1320,7 +1320,7 @@ extern void Obj_throw_at(void *, void *, s32, s32);
  * object's first body point and clears bit 0x40 of byte 0xF of a further object, then drops and
  * hides. */
 void Actor00_act_pop_throw_at(UpdateActor *actor) {
-    UpdateActor *thrown = D_80138094;
+    UpdateActor *thrown = Actor00_thrown_shot_ptr;
     St03CarryState *state = (St03CarryState *)((u8 *)actor + 0x348);
 
     switch (((u8 *)actor)[0xA]) {
@@ -1337,7 +1337,7 @@ void Actor00_act_pop_throw_at(UpdateActor *actor) {
         *(u16 *)((u8 *)thrown + 0xA) = 0;
     case 1:
         if (--state->timer >= 0) {
-            actor->rot.y = (actor->rot.y + Vec_turn_step(&actor->pos, &D_801380A0[((s8 *)actor)[0xE]]->pos, actor->rot.y, 0x40)) & 0xFFF;
+            actor->rot.y = (actor->rot.y + Vec_turn_step(&actor->pos, &Actor00_throw_target_tbl[((s8 *)actor)[0xE]]->pos, actor->rot.y, 0x40)) & 0xFFF;
             actor->pos.y -= 4;
             actor->fixed.y = actor->pos.y << 16;
             thrown->pos.x = actor->pos.x;
@@ -1355,12 +1355,12 @@ void Actor00_act_pop_throw_at(UpdateActor *actor) {
         thrown->step = 2;
         *(u16 *)((u8 *)thrown + 0xA) = 0;
         {
-            St03PartPose *part = (St03PartPose *)D_801380A0[((s8 *)actor)[0xE]];
+            St03PartPose *part = (St03PartPose *)Actor00_throw_target_tbl[((s8 *)actor)[0xE]];
             part->saved = part->pose;
         }
-        ((St03PartPose *)D_801380A0[((s8 *)actor)[0xE]])->saved.y -= 0x140;
-        Obj_throw_at(thrown, D_801380A0[((s8 *)actor)[0xE]], 0x18, 0);
-        *(u8 *)((u8 *)D_801380A0[((s8 *)D_801380A0[((s8 *)actor)[0xE]])[0xD]] + 0xF) &= 0xBF;
+        ((St03PartPose *)Actor00_throw_target_tbl[((s8 *)actor)[0xE]])->saved.y -= 0x140;
+        Obj_throw_at(thrown, Actor00_throw_target_tbl[((s8 *)actor)[0xE]], 0x18, 0);
+        *(u8 *)((u8 *)Actor00_throw_target_tbl[((s8 *)Actor00_throw_target_tbl[((s8 *)actor)[0xE]])[0xD]] + 0xF) &= 0xBF;
     case 2:
         if (--state->timer >= 0) {
             break;
@@ -1436,14 +1436,14 @@ s32 Actor00_wander_pick(ACTOR00_WORK *arg) {
     return 1;
 }
 
-extern ActorVector D_80100244;
+extern ActorVector Actor00_hurt_zero_vec;
 s32 Vec_heading(void *, void *);
 
 /* Picks the reaction to this frame's hit: hurt, or once the damage adds up (or on a flagged heavy
  * hit, off the floor, or with no life) a leap forward or back away from where the hit came. Flashes
  * the actor. Always returns 1. */
 s32 Actor00_hurt_pick(ACTOR00_WORK *actor) {
-    ActorVector zero = D_80100244;
+    ActorVector zero = Actor00_hurt_zero_vec;
     ACTOR00_STATE *state = &actor->state;
     u32 hit = actor->state.hit_word;
     s32 damage;

@@ -118,7 +118,7 @@ void Blast_play(u8 *arg) {
     } Player_800441CC;
     extern void (*Blast_act_tbl[])();
     extern u8 Blast_attack_tbl[];
-    extern u8 D_800986C0[];
+    extern u8 Blast_hit_words[];
     extern Player_800441CC Player_work;
     s32 Hit_sphere_add();
 #define ring ((Ring_800441CC *)arg)
@@ -132,7 +132,7 @@ void Blast_play(u8 *arg) {
     switch (ring->state) {
     case 0:
         if (ring->kind & 0x40) {
-            Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xA000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+            Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xA000, ring->layer, Blast_hit_words, tint | 0x10000000, 0, 0x80);
         } else if (ring->kind == 6) {
             if (ring->burn != 0) {
                 dx = Player_work.pos.x - ring->pos.x;
@@ -160,14 +160,14 @@ void Blast_play(u8 *arg) {
                     }
                 }
             } else {
-                Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, 0x31000000, 0, 0x80);
+                Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, Blast_hit_words, 0x31000000, 0, 0x80);
             }
         } else {
-            Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+            Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0xC000, ring->layer, Blast_hit_words, tint | 0x10000000, 0, 0x80);
         }
         break;
     case 1:
-        Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0x4000, ring->layer, D_800986C0, tint | 0x10000000, 0, 0x80);
+        Hit_sphere_add(&ring->pos, ring->size / 2, 0, 0x4000, ring->layer, Blast_hit_words, tint | 0x10000000, 0, 0x80);
         break;
     case 2:
         break;
@@ -193,8 +193,8 @@ void Blast_act_grow(u8 *arg) {
         s32 color;
         Motion_8004441C motion;
     } Ring_8004441C;
-    extern Bounce_8004441C D_8008A1A8[], D_8008A1C8[];
-    extern Fade_8004441C D_8008A1E8[];
+    extern Bounce_8004441C Blast_bounce_tbl[], Blast_shrink_tbl[];
+    extern Fade_8004441C Blast_fade_tbl[];
     void RotMatrixY();
     Ring_8004441C *ring = (Ring_8004441C *)arg;
     Motion_8004441C *motion = &ring->motion;
@@ -207,15 +207,15 @@ void Blast_act_grow(u8 *arg) {
         motion->speed += motion->accel;
         ring->size += motion->speed;
         if (motion->speed <= 0) {
-            light = D_8008A1A8[ring->slot].limit;
+            light = Blast_bounce_tbl[ring->slot].limit;
             if (ring->size < light) {
                 ring->size = 0;
                 ring->routine++;
                 return;
             }
             motion->accel = 0;
-            motion->speed = D_8008A1A8[ring->slot].speed;
-            if (ring->size <= D_8008A1A8[ring->slot].far) {
+            motion->speed = Blast_bounce_tbl[ring->slot].speed;
+            if (ring->size <= Blast_bounce_tbl[ring->slot].far) {
                 light = ((ring->size - light) << 7) / ring->size;
             } else {
                 light = 0x80;
@@ -238,7 +238,7 @@ void Blast_act_grow(u8 *arg) {
             ring->routine++;
             return;
         }
-        light = D_8008A1C8[ring->slot].limit;
+        light = Blast_shrink_tbl[ring->slot].limit;
         if (motion->speed <= 0 && ring->size <= light) {
             light = 0x60 - ((light - ring->size) << 7) / light;
         } else {
@@ -262,8 +262,8 @@ void Blast_act_grow(u8 *arg) {
             ring->routine++;
             return;
         }
-        if (ring->size > D_8008A1E8[ring->slot].limit) {
-            ring->faded += D_8008A1E8[ring->slot].rate;
+        if (ring->size > Blast_fade_tbl[ring->slot].limit) {
+            ring->faded += Blast_fade_tbl[ring->slot].rate;
             if (ring->faded <= 0x80) {
                 light = 0x80 - ring->faded;
             } else {

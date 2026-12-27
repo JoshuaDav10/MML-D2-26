@@ -7,7 +7,7 @@
 void Swing_Camera2(s32 strength, u32 near, u32 far, void *point) {
     typedef struct { s32 x, y, z, pad; } Vector_800398F8;
     typedef struct { s16 x, y, z, pad; } SVector_800398F8;
-    extern u8 D_800A395F;
+    extern u8 Camera_swing;
     s32 SquareRoot0();
     Vector_800398F8 delta;
     u32 gap;
@@ -23,7 +23,7 @@ void Swing_Camera2(s32 strength, u32 near, u32 far, void *point) {
                 delta.z = near;
             }
             scaled = (far - gap) * strength;
-            D_800A395F = scaled / (far - near);
+            Camera_swing = scaled / (far - near);
         }
     }
 }
@@ -32,14 +32,14 @@ void Swing_Camera2(s32 strength, u32 near, u32 far, void *point) {
    Camera_command_run never moves the queue's head, so only one entry is safe; Camera_command_set, the one
    caller, empties the queue first. */
 s32 Camera_command_push(s32 command) {
-    extern s32 D_80097D6C;
-    extern u32 D_80097D70;
-    extern s32 D_8009869C[];
+    extern s32 Camera_command_head;
+    extern u32 Camera_command_count;
+    extern s32 Camera_command_queue[];
 
-    if (D_80097D70 >= 8) {
+    if (Camera_command_count >= 8) {
         return 0;
     }
-    D_8009869C[(D_80097D6C + D_80097D70++) & 7] = command;
+    Camera_command_queue[(Camera_command_head + Camera_command_count++) & 7] = command;
     return 1;
 }
 

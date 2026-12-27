@@ -192,7 +192,7 @@ void Small_obj0B_play(SMALL_OBJ0B_WORK *obj) {
     }
 }
 
-extern u8 D_8010E168[4][4];
+extern u8 Small_obj0B_face_v_step_tbl[4][4];
 
 /* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
    coordinates of the first four quads, then goes to mode 3. */
@@ -212,10 +212,10 @@ void Small_obj0B_shrink(SMALL_OBJ0B_WORK *obj) {
         RotMatrixY(obj->quarter_turns << 0xA, obj->rotation);
         for (i = 0; i < 4; i++) {
             face = obj->first_face + i * 0xC;
-            face[1] += D_8010E168[i][0];
-            face[3] += D_8010E168[i][1];
-            face[5] += D_8010E168[i][2];
-            face[7] += D_8010E168[i][3];
+            face[1] += Small_obj0B_face_v_step_tbl[i][0];
+            face[3] += Small_obj0B_face_v_step_tbl[i][1];
+            face[5] += Small_obj0B_face_v_step_tbl[i][2];
+            face[7] += Small_obj0B_face_v_step_tbl[i][3];
         }
     } else {
         obj->mode++;
@@ -235,7 +235,7 @@ void Small_obj0B_hidden(ENEMY_WORK *obj) {
 
 #include "stage_sink_effect.h"
 
-extern u8 D_8010E168[][4];
+extern u8 Small_obj0B_face_v_step_tbl[][4];
 
 /* Growing back: takes the Y scale from 0 up to 1 over 24 frames, moving the V texture coordinates
    back, then returns to mode 1. */
@@ -255,10 +255,10 @@ void Small_obj0B_grow(SinkEffect *obj) {
         for (i = 0; i < 4; i++) {
             SinkPrim *face = &obj->prims[i];
 
-            face->u0 -= D_8010E168[i][0];
-            face->v0 -= D_8010E168[i][1];
-            face->u1 -= D_8010E168[i][2];
-            face->v1 -= D_8010E168[i][3];
+            face->u0 -= Small_obj0B_face_v_step_tbl[i][0];
+            face->v0 -= Small_obj0B_face_v_step_tbl[i][1];
+            face->u1 -= Small_obj0B_face_v_step_tbl[i][2];
+            face->v1 -= Small_obj0B_face_v_step_tbl[i][3];
         }
     } else {
         obj->mode = 1;
@@ -280,7 +280,7 @@ void Small_obj28_main(SMALL_OBJ28_WORK *bomb) {
 }
 
 #include "stage_area_sprite.h"
-extern u8 D_8010E184[];
+extern u8 Small_obj28_examine_box[];
 extern AreaSpriteImage Small_obj28_image_tbl[];
 extern AreaSpriteSize Small_obj28_size_tbl[];
 M2C_UNK Small_obj_free();
@@ -336,7 +336,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
             M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
         }
     }
-    obj->examine_box = D_8010E184;
+    obj->examine_box = Small_obj28_examine_box;
     obj->hit_word = 0;
     M2C_FIELD(obj, s32 *, 0x4C) = 0;
     obj->mode++;

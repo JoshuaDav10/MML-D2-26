@@ -6,7 +6,7 @@
 /* Finds the highest box top of another object (base) that the actor is over and not below.
    point is the place on base that its boxes are measured from. With flags 0 the test is done
    in base's turned frame. Returns 0 when there is none or the actor is more than 32 units
-   above it; otherwise the height is left in D_80098AC4 (16.16). y grows downwards. flat is
+   above it; otherwise the height is left in Obj_floor_point_y (16.16). y grows downwards. flat is
    not used. */
 s32 Obj_boxes_floor_find(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
     typedef struct {
@@ -56,9 +56,9 @@ s32 Obj_boxes_floor_find(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat
     typedef struct { s32 x; s32 y; } Pair_80052674;
     typedef struct { u8 b[8]; } Copy_80052674;
     extern s32 (*Map_shape_check_tbl[])();
-    extern Pair_80052674 D_80098AC0;
-    extern Word_80052674 D_80098AC4;
-    extern Word_80052674 D_80098AC8;
+    extern Pair_80052674 Obj_floor_point_x;
+    extern Word_80052674 Obj_floor_point_y;
+    extern Word_80052674 Obj_floor_point_z;
     void RotMatrix();
     void RotMatrixYXZ();
     void Vec_rotate_about();
@@ -75,15 +75,15 @@ s32 Obj_boxes_floor_find(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat
 
     floor = 0x7FFF;
     if (flags == 0) {
-        D_80098AC0.x = actor->fine.x;
-        D_80098AC4.v = actor->fine.y;
-        D_80098AC8.v = actor->fine.z;
+        Obj_floor_point_x.x = actor->fine.x;
+        Obj_floor_point_y.v = actor->fine.y;
+        Obj_floor_point_z.v = actor->fine.z;
         turn.x = -base->angle.x;
         turn.y = -base->angle.y;
         turn.z = -base->angle.z;
         RotMatrix(&turn, matrix);
-        Vec_rotate_about(matrix, &D_80098AC0, arg2);
-        Vec_fixed_to_short(&D_80098AC0, 0x1F8000C0);
+        Vec_rotate_about(matrix, &Obj_floor_point_x, arg2);
+        Vec_fixed_to_short(&Obj_floor_point_x, 0x1F8000C0);
     } else {
         *(Copy_80052674 *)0x1F8000C0 = *(Copy_80052674 *)&actor->pos;
     }
@@ -114,8 +114,8 @@ s32 Obj_boxes_floor_find(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat
     if (floor == 0x7FFF || *(s16 *)0x1F8000C2 < floor - 0x20) {
         return 0;
     }
-    D_80098AC4.v = floor << 16;
-    height = &D_80098AC0.y;
+    Obj_floor_point_y.v = floor << 16;
+    height = &Obj_floor_point_x.y;
     if (flags == 0) {
         turn.x = -turn.x;
         turn.y = -turn.y;

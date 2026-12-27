@@ -70,7 +70,7 @@ void Weapon9_blade_step(WEAPON9_WORK *shot) {
     void Weapon9_blade_pos_set();
     void Weapon9_blade_hit_add();
     void Weapon9_near_hit_add();
-    extern s8 D_800B56EE;
+    extern s8 Player_weapon9_dist_level;
     s8 left;
 
     left = --shot->life_timer;
@@ -79,7 +79,7 @@ void Weapon9_blade_step(WEAPON9_WORK *shot) {
         return;
     }
     if (left == 9) {
-        if (D_800B56EE != 0) {
+        if (Player_weapon9_dist_level != 0) {
             Weapon9_wave_spawn(shot);
         }
         Weapon9_sprite_spawn(shot);
@@ -103,7 +103,7 @@ void Weapon9_wave_run(SHOT_WORK *shot) {
 
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
-extern A3SVec D_800B5578;
+extern A3SVec Player_muzzle_pos;
 s32 Camera_aim_pitch();
 void RotMatrixYXZ();
 void ScaleMatrix();
@@ -134,7 +134,7 @@ void Weapon9_wave_init(WEAPON9_WORK *shot)
     scale.x = scale.y = scale.z = 0x200;
     ScaleMatrix((u8 *)shot + 0x8C, &scale);
     Weapon9_aim_velocity_set(&shot->speed_x, 0x32);
-    *(A3SVec *)&shot->x = D_800B5578;
+    *(A3SVec *)&shot->x = Player_muzzle_pos;
     *(A3SVec *)&shot->state.draw_x = *(A3SVec *)&shot->x;
     shot->x_fixed = shot->x << 16;
     shot->y_fixed = shot->y << 16;
@@ -260,7 +260,7 @@ void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
     void ApplyMatrix();
     void Hit_capsule_add();
     extern u8 Player_work[];
-    extern Matrix_800D8F50 D_800B53F8;
+    extern Matrix_800D8F50 Player_arm_matrix;
     extern s32 Weapon9_blade_length_tbl[];
     extern s32 Weapon9_blade_radius_tbl[];
     extern s32 W_800D9798[][2];
@@ -275,8 +275,8 @@ void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
 
     level = *(s8 *)(Player_work + 0x53C);
     attack = Weapon_attack_get(Player_work, 9);
-    arm_matrix = D_800B53F8;
-    muzzle = D_800B5578;
+    arm_matrix = Player_arm_matrix;
+    muzzle = Player_muzzle_pos;
     matrix = (u8 *)shot + 0x8C;
     M2C_FIELD(shot, s32 *, 0x8C) = 0x1000;
     M2C_FIELD(shot, s32 *, 0x90) = 0;
@@ -312,7 +312,7 @@ void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
     shot->state.hit_word_second = 0;
 }
 
-extern s8 D_800B56EC;
+extern s8 Player_weapon9_attack_level;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
@@ -328,7 +328,7 @@ void Weapon9_near_hit_add(WEAPON9_WORK *shot)
 
     origin = *(A3Vec *)(Player_work + 0x1C);
     origin.y -= 0x500000;
-    width = Weapon9_near_radius_tbl[D_800B56EC];
+    width = Weapon9_near_radius_tbl[Player_weapon9_attack_level];
     attack = Weapon_attack_get(Player_work, 9);
     Weapon9_aim_velocity_set(&direction, 0x3C);
     end.x = (origin.x + (direction.x << 9)) >> 16;
@@ -347,7 +347,7 @@ void Weapon9_near_hit_add(WEAPON9_WORK *shot)
 void Weapon9_wave_hit_add(WEAPON9_WORK *shot) {
     extern s32 Weapon9_wave_attack_tbl[];
     void Hit_capsule_add();
-    s8 level = *(u8 *)&D_800B56EC;
+    s8 level = *(u8 *)&Player_weapon9_attack_level;
 
     Hit_capsule_add(&shot->x, 8, &shot->prev_x, 0x5C, 0x200, 0x4000, shot->id, &shot->state.hit_word_third,
                   Weapon9_wave_attack_tbl[level] | 0x08000000, 0, 0x80);
@@ -369,7 +369,7 @@ void Weapon9_wave_spawn(SHOT_WORK *shot) {
     }
 }
 
-extern A3SVec D_800B5558;
+extern A3SVec Player_body_pos;
 u8 *Pl_shot_alloc();
 
 /* Takes a new player shot for the sprite (part 2), placed 100 units along the aim from the first
@@ -380,7 +380,7 @@ void Weapon9_sprite_spawn(SHOT_WORK *shot)
     A3Vec position;
     SHOT_WORK *sprite;
 
-    base = D_800B5558;
+    base = Player_body_pos;
     Weapon9_aim_velocity_set(&direction, 0x64);
     position.x = (base.x << 16) + (direction.x << 8);
     position.y = (base.y << 16) + (direction.y << 8);
@@ -404,7 +404,7 @@ typedef struct { s16 x, y, z, w; } Pos_800D9570;
 void Weapon9_blade_pos_set(WEAPON9_WORK *shot) {
     Pos_800D9570 muzzle;
 
-    muzzle = *(Pos_800D9570 *)&D_800B5578;
+    muzzle = *(Pos_800D9570 *)&Player_muzzle_pos;
     shot->x_fixed = muzzle.x << 16;
     shot->y_fixed = muzzle.y << 16;
     shot->z_fixed = muzzle.z << 16;

@@ -8,7 +8,7 @@ void Screen_ripple_draw(s32 x, s32 y, s32 inner, s32 outer)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800272D0;
     typedef struct { u32 tag; u32 color; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad2; s16 x3, y3; u8 u3, v3; u16 pad3; } Quad_800272D0;
-    extern s16 D_800BAEB0[];
+    extern s16 Cos64_tbl[];
     extern s16 Sin64_tbl[];
     extern u8 *Draw_buf_now;
     extern s32 rsin();
@@ -47,7 +47,7 @@ void Screen_ripple_draw(s32 x, s32 y, s32 inner, s32 outer)
             quad = (*(Quad_800272D0 **)0x1F800070)++;
             quad->tag = 0x9000000;
             quad->color = 0x2C808080;
-            cosine = D_800BAEB0[(i + 1) * 4];
+            cosine = Cos64_tbl[(i + 1) * 4];
             sine = Sin64_tbl[(i + 1) * 4];
             quad->x0 = ((prevCos * lastRadius) >> 12) + x;
             quad->y0 = ((prevSin * lastRadius) >> 12) + y;
@@ -105,15 +105,15 @@ void Screen_ripple_draw(s32 x, s32 y, s32 inner, s32 outer)
 }
 
 /* Draws one frame's players (both records), player shots, shots, effects, small objects, queued shadows and
- * queued sprites and lines, timing the passes with VSync. Does nothing while D_80098824 is set. */
+ * queued sprites and lines, timing the passes with VSync. Does nothing while Screen_freeze_flag is set. */
 void Obj_draw_non_actors(void)
 {
     s32 unused[2];
-    extern s32 D_80098824;
+    extern s32 Screen_freeze_flag;
     extern u8 Player_work[];
     extern u8 Player_work2[];
-    extern u8 D_8009BF88[][0x800];
-    extern u8 D_8009AE48[][0x800];
+    extern u8 Player_ot_tbl[][0x800];
+    extern u8 Player2_ot_tbl[][0x800];
     extern s32 D_800D9BE8;
     extern s32 D_800D9BEC;
     extern s32 D_800D9BF0;
@@ -128,17 +128,17 @@ void Obj_draw_non_actors(void)
     extern void Shadow_queue_draw();
     extern void Prim_queue_draw();
 
-    if (D_80098824 != 0) {
+    if (Screen_freeze_flag != 0) {
         return;
     }
     if (*(s8 *)Player_work & Player_work[6] & 2) {
-        if (Pl_draw_setup(Player_work, D_8009BF88[*(u8 *)0x1F800000]) != 0) {
-            Pl_model_draw(Player_work, D_8009BF88[*(u8 *)0x1F800000]);
+        if (Pl_draw_setup(Player_work, Player_ot_tbl[*(u8 *)0x1F800000]) != 0) {
+            Pl_model_draw(Player_work, Player_ot_tbl[*(u8 *)0x1F800000]);
         }
     }
     if (*(s8 *)Player_work2 & Player_work2[6] & 2) {
-        if (Pl_draw_setup(Player_work2, D_8009AE48[*(u8 *)0x1F800000]) != 0) {
-            Pl_model_draw(Player_work2, D_8009AE48[*(u8 *)0x1F800000]);
+        if (Pl_draw_setup(Player_work2, Player2_ot_tbl[*(u8 *)0x1F800000]) != 0) {
+            Pl_model_draw(Player_work2, Player2_ot_tbl[*(u8 *)0x1F800000]);
         }
     }
     *(s32 *)0x800D9BE4 = VSync(1);
@@ -344,10 +344,10 @@ typedef struct {
 } Mesh_80027BE0;
 
 /* Projects every triangle of a mesh and links the ones that face the camera, using the packets already built
- * (one per display buffer) and depth counted from D_8009834C[0x81].
+ * (one per display buffer) and depth counted from Debug_text_rainbow_start[0x81].
  * The first argument holds the mesh at first and then the packet being filled. */
 void func_80027BE0(void *arg, u32 *order, SVec_80027BE0 **vertices) {
-    extern s32 D_8009834C;
+    extern s32 Debug_text_rainbow_start;
     s32 opz;
     s32 otz;
     s32 count;
@@ -384,8 +384,8 @@ void func_80027BE0(void *arg, u32 *order, SVec_80027BE0 **vertices) {
             gte_avsz3();
             ((PolyFT3_80027BE0 *)arg)->uv0 = (((PolyFT3_80027BE0 *)arg)->uv0 & 0xFFF8FFFF) | ((PolyFT3_80027BE0 *)0x1F8000E0)->tag;
             gte_stotz(&otz);
-            *(u32 *)arg = length | ot[otz - (&D_8009834C)[0x81]];
-            ot[otz - (&D_8009834C)[0x81]] = (u32)arg & mask;
+            *(u32 *)arg = length | ot[otz - (&Debug_text_rainbow_start)[0x81]];
+            ot[otz - (&Debug_text_rainbow_start)[0x81]] = (u32)arg & mask;
             ((PolyFT3_80027BE0 *)arg)->color = color;
         }
         next += 17;
@@ -458,7 +458,7 @@ typedef struct {
 /* The same as func_80027BE0 for the mesh's quads.
  * The first argument holds the mesh at first and then the packet being filled. */
 void func_80027D94(void *arg, u32 *order, SVec_80027D94 **vertices) {
-    extern s32 D_8009834C;
+    extern s32 Debug_text_rainbow_start;
     s32 opz;
     s32 otz;
     s32 count;
@@ -496,8 +496,8 @@ void func_80027D94(void *arg, u32 *order, SVec_80027D94 **vertices) {
             gte_avsz4();
             ((PolyFT4_80027D94 *)arg)->uv0 = (((PolyFT4_80027D94 *)arg)->uv0 & 0xFFF8FFFF) | *(u32 *)0x1F8000E0;
             gte_stotz(&otz);
-            *(u32 *)arg = length | order[otz - (&D_8009834C)[0x81]];
-            order[otz - (&D_8009834C)[0x81]] = (u32)arg & mask;
+            *(u32 *)arg = length | order[otz - (&Debug_text_rainbow_start)[0x81]];
+            order[otz - (&Debug_text_rainbow_start)[0x81]] = (u32)arg & mask;
             ((PolyFT4_80027D94 *)arg)->color = color;
         }
         next += 21;
@@ -571,11 +571,11 @@ typedef struct { u32 clut; } Scratch_80027F78;
  * the player's own ordering table into the main one around the player's depth.
  * Returns 0, linking nothing, when the player is beyond the far limit. */
 s32 Pl_draw_setup(Body_80027F78 *body, u32 *order) {
-    extern s32 D_8009834C;
+    extern s32 Debug_text_rainbow_start;
     extern u8 Scene_work[];
     extern s16 Sin64_tbl[];
-    extern u8 D_800C0DC0[];
-    extern u32 D_800A4D40[2][0x1000];
+    extern u8 Draw_depth_shade_tbl[];
+    extern u32 Main_ot_tbl[2][0x1000];
     s32 Pl_invulnerable_time_get();
     s32 Pl_camouflage_time_get();
     SVec_80027F78 pos;
@@ -592,7 +592,7 @@ s32 Pl_draw_setup(Body_80027F78 *body, u32 *order) {
     pos.x = body->x;
     pos.y = body->y;
     pos.z = body->z;
-    (&D_8009834C)[0x82] = 0;
+    (&Debug_text_rainbow_start)[0x82] = 0;
     gte_SetRotMatrix(0x1F800008);
     gte_SetTransMatrix(0x1F800008);
     gte_ldv0(&pos);
@@ -616,25 +616,25 @@ s32 Pl_draw_setup(Body_80027F78 *body, u32 *order) {
     gte_ldrgb(0x1F8000E4);
     gte_dpcs();
     gte_strgb(0x1F8000E4);
-    ((Scratch_80027F78 *)0x1F8000E0)->clut = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+    ((Scratch_80027F78 *)0x1F8000E0)->clut = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     if (depth > *(u16 *)0x1F800006) {
         return 0;
     }
     depth -= 0x100;
-    (&D_8009834C)[0x81] = depth;
+    (&Debug_text_rainbow_start)[0x81] = depth;
     near = (depth >> 1) * 2 + 2;
     far = ((depth + 0x1FF) >> 1) * 2;
     last = far + 2;
     if (near >= 0) {
-        LINK_80027F78(&D_800A4D40[*(u8 *)0x1F800000][near >> 1], order + near - depth - 1, order);
+        LINK_80027F78(&Main_ot_tbl[*(u8 *)0x1F800000][near >> 1], order + near - depth - 1, order);
     }
     for (i = near; i < far; i += 2) {
         if (i >= 0) {
-            LINK_80027F78(&D_800A4D40[*(u8 *)0x1F800000][i >> 1], &order[i - depth + 1], &order[i - depth]);
+            LINK_80027F78(&Main_ot_tbl[*(u8 *)0x1F800000][i >> 1], &order[i - depth + 1], &order[i - depth]);
         }
     }
     if (last >= 0) {
-        LINK_80027F78(&D_800A4D40[*(u8 *)0x1F800000][last >> 1], &order[0x1FF], order + far - depth);
+        LINK_80027F78(&Main_ot_tbl[*(u8 *)0x1F800000][last >> 1], &order[0x1FF], order + far - depth);
     }
     return 1;
 }
@@ -778,7 +778,7 @@ typedef struct { u32 clut; } Scratch_8002831C;
  * limit), model picked by distance, each shown part placed on its matrix, coloured and drawn with func_800289A0.
  * Sets bit 7 of byte 6 when it is drawn. Big actors (class 0x40) keep their matrices at 0x240. */
 void func_8002831C(Object_8002831C *object) {
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void func_800289A0();
     Vec_8002831C move;
     SVec_8002831C unused; /* only fills the frame */
@@ -805,7 +805,7 @@ void func_8002831C(Object_8002831C *object) {
         }
     }
     object->drawn |= 0x80;
-    ((Scratch_8002831C *)0x1F8000E0)->clut = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+    ((Scratch_8002831C *)0x1F8000E0)->clut = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     if (depth > 0x708) {
         *(u8 **)0x1F8000E8 = object->model->detail[2] + 0x14;
     } else if (depth > 0x2BC) {
@@ -1069,7 +1069,7 @@ void Actor_draw_all(void)
 {
     typedef struct { u8 b[0x5A4]; } A_80028DE0;
     typedef struct { u8 b[0x3C0]; } B_80028DE0;
-    extern s32 D_80098824;
+    extern s32 Screen_freeze_flag;
     extern A_80028DE0 Big_actor_pool[];
     extern B_80028DE0 Actor_pool[];
     extern u8 Game_work[];
@@ -1082,7 +1082,7 @@ void Actor_draw_all(void)
     s32 i;
     u8 *actor;
 
-    if (D_80098824 != 0) {
+    if (Screen_freeze_flag != 0) {
         return;
     }
     D_800D9BE4 = VSync(1);
@@ -1253,7 +1253,7 @@ typedef struct { u32 clut; } Scratch_80028F90;
 /* The same as func_8002831C, but draws the parts with func_80029608 and leaves out the gte_lddp before each
  * part's own colour. */
 void func_80028F90(Object_80028F90 *object) {
-    extern u8 D_800C0DC0[];
+    extern u8 Draw_depth_shade_tbl[];
     void func_80029608();
     Vec_80028F90 move;
     SVec_80028F90 unused; /* only fills the frame */
@@ -1280,7 +1280,7 @@ void func_80028F90(Object_80028F90 *object) {
         }
     }
     object->drawn |= 0x80;
-    ((Scratch_80028F90 *)0x1F8000E0)->clut = D_800C0DC0[(depth / 0x80) & 0x1F] << 16;
+    ((Scratch_80028F90 *)0x1F8000E0)->clut = Draw_depth_shade_tbl[(depth / 0x80) & 0x1F] << 16;
     if (depth > 0x708) {
         *(u8 **)0x1F8000E8 = object->model->detail[2] + 0x14;
     } else if (depth > 0x2BC) {
@@ -1701,8 +1701,8 @@ typedef struct {
  * Entries 0 and 2 of the draw table Obj_draw_tbl. */
 void Sprite_draw(Sprite_80029C18 *sprite, s32 flags) {
     extern s16 Sin64_tbl[];
-    extern s16 D_800BAEB0[];
-    extern u8 D_800C0DC0[];
+    extern s16 Cos64_tbl[];
+    extern u8 Draw_depth_shade_tbl[];
     Matrix_80029C18 unit;
     Vec_80029C18 move;
     SVec_80029C18 corner[3]; /* the first also holds the scaled position */
@@ -1757,7 +1757,7 @@ void Sprite_draw(Sprite_80029C18 *sprite, s32 flags) {
     packet = (*(Packet_80029C18 **)0x1F800070)++;
     if (flags & 0x20) {
         s32 c = (u32)(Sin64_tbl[sprite->angle & 0x3F] * size) >> 12;
-        s32 s = (u32)(D_800BAEB0[sprite->angle & 0x3F] * size) >> 12;
+        s32 s = (u32)(Cos64_tbl[sprite->angle & 0x3F] * size) >> 12;
 
         corner[0].x = move.x - s + c;
         corner[0].y = move.y - s - c;
@@ -1782,7 +1782,7 @@ void Sprite_draw(Sprite_80029C18 *sprite, s32 flags) {
         packet->color = sprite->color | 0x2C000000;
         packet->uv0 = uv | (sprite->texture & 0xFFFF0000);
     } else {
-        *(u32 *)0x1F8000E0 = D_800C0DC0[(move.z / 0x200) & 0x1F] << 16;
+        *(u32 *)0x1F8000E0 = Draw_depth_shade_tbl[(move.z / 0x200) & 0x1F] << 16;
         gte_ldrgb(&sprite->color);
         gte_dpcs();
         packet->tag = *order | 0x9000000;

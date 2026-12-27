@@ -111,7 +111,7 @@ void Weapon8_shot_fly(WEAPON8_WORK *shot) {
     void Weapon8_trail_draw();
     void VectorNormalS();
     void Vec_turn_toward();
-    extern s8 D_800B56E6;
+    extern s8 Player_weapon8_dist_level;
     extern u16 Weapon8_speed_tbl[];
     Fixed4_800D8AE0 diff;
     Short4_800D8AE0 toward;
@@ -155,7 +155,7 @@ void Weapon8_shot_fly(WEAPON8_WORK *shot) {
                 shot->variant = 0;
             }
         }
-        speed = Weapon8_speed_tbl[D_800B56E6];
+        speed = Weapon8_speed_tbl[Player_weapon8_dist_level];
         shot->x_fixed += (shot->speed_x * speed) << 4;
         shot->y_fixed += (shot->speed_y * speed) << 4;
         shot->z_fixed += (shot->speed_z * speed) << 4;
@@ -198,7 +198,7 @@ void Weapon8_shot_hit_add(WEAPON8_WORK *shot)
    attack level picks the byte at 0xD, the row of the blast's size and attack in the main program. */
 void Weapon8_blast_spawn(u8 *actor) {
     extern u8 *Effect_alloc();
-    extern s8 D_800B56E4;
+    extern s8 Player_weapon8_attack_level;
     extern u8 Weapon8_blast_row_tbl[];
     EFFECT_WORK *effect = Effect_alloc();
 
@@ -206,7 +206,7 @@ void Weapon8_blast_spawn(u8 *actor) {
         effect->flags = 5;
         effect->kind = 0x80;
         effect->variant = 2;
-        effect->xD = Weapon8_blast_row_tbl[D_800B56E4];
+        effect->xD = Weapon8_blast_row_tbl[Player_weapon8_attack_level];
         effect->xE = 1;
         M2C_FIELD(effect, s16 *, 0x38) = *(s16 *)(actor + 0x14);
         M2C_FIELD(effect, s16 *, 0x3A) = *(s16 *)(actor + 0x16);

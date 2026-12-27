@@ -77,7 +77,7 @@ s32 Pl_ammo_refill(s32 fill)
 /* Sets up the fog bits of the small map: all set (nothing seen), or with restore copied from
    the loaded save. */
 void Area_map_fog_init(s32 restore) {
-    extern u8 D_800B7030[];
+    extern u8 Save_map_fog_bits[];
     extern s32 Area_map_fog_bits[];
     void func_800176DC();
     s32 i;
@@ -89,7 +89,7 @@ void Area_map_fog_init(s32 restore) {
             Area_map_fog_bits[i] = none;
         }
     } else {
-        func_800176DC(D_800B7030, Area_map_fog_bits, 0x50);
+        func_800176DC(Save_map_fog_bits, Area_map_fog_bits, 0x50);
     }
 }
 
@@ -140,13 +140,13 @@ M2C_UNK Area_map_reveal(void)
     typedef struct { s8 v[9]; } Offsets_8005DCDC;
     typedef struct { u8 area; u8 room; u8 width; u8 height; u8 *bits; s16 x; s16 z; } Map_8005DCDC;
     extern Map_8005DCDC Area_map_tbl[];
-    extern Offsets_8005DCDC D_80098038;
-    extern Offsets_8005DCDC D_80098044;
+    extern Offsets_8005DCDC Area_map_reveal_x_offsets;
+    extern Offsets_8005DCDC Area_map_reveal_z_offsets;
     extern s32 Area_map_flags;
     extern s32 Area_map_index;
     extern u8 *Area_map_fog_ptr;
-    Offsets_8005DCDC dx = D_80098038;
-    Offsets_8005DCDC dz = D_80098044;
+    Offsets_8005DCDC dx = Area_map_reveal_x_offsets;
+    Offsets_8005DCDC dz = Area_map_reveal_z_offsets;
     s32 i;
 
     if (Area_map_flags & 1) {
@@ -186,9 +186,9 @@ M2C_UNK Area_map_mini_draw(void)
     extern Map_8005DE28 Area_map_tbl[];
     extern u8 Game_work[];
     extern s32 Area_map_flags;
-    extern s32 D_80098014;
-    extern s32 D_80098018;
-    extern s32 D_8009801C;
+    extern s32 Area_map_mini_x;
+    extern s32 Area_map_mini_y;
+    extern s32 Area_map_mini_placed;
     extern s32 Area_map_cell_size;
     extern s32 Area_map_index;
     void Area_map_cells_draw();
@@ -203,14 +203,14 @@ M2C_UNK Area_map_mini_draw(void)
     s32 mapZ;
 
     if ((s8)Game_work[0x59] == 0 && (Area_map_flags & 2)) {
-        if (D_8009801C == 0) {
-            D_80098014 = 8;
-            D_80098018 = 0x60;
+        if (Area_map_mini_placed == 0) {
+            Area_map_mini_x = 8;
+            Area_map_mini_y = 0x60;
         }
-        y = D_80098018;
+        y = Area_map_mini_y;
         mapX = Area_map_tbl[Area_map_index].x;
         mapZ = Area_map_tbl[Area_map_index].z;
-        x = D_80098014;
+        x = Area_map_mini_x;
         Area_map_cell_size = 6;
         origin.x = x;
         origin.y = y;

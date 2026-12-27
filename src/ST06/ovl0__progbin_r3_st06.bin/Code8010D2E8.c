@@ -198,7 +198,7 @@ void Actor14_talk_run(UpdateActor *actor) {
     updateTalkingActor(actor, Actor14_setup, Actor14_talk_try, 0x48);
 }
 
-extern u8 D_8012518C[];
+extern u8 Actor14_setup_examine_box[];
 
 /* Set-up: heading, turn rate, model, colour and scale; puts the actor on the floor, gives it its
  * pointer at 0x10 and starts animation 0. */
@@ -225,14 +225,14 @@ void Actor14_setup(OBJ_WORK *actor) {
     work->life = 0;
     work->life_max = 0;
     work->life_before = 0;
-    work->examine_box = D_8012518C;
+    work->examine_box = Actor14_setup_examine_box;
     Obj_anim_set(work, 0, 0);
     work->act = 0;
 }
 
 extern NpcActor *Player_examine_obj;
 extern s32 Camera_pitch;
-extern ActorFixed D_8012BA20;
+extern ActorFixed Actor14_talk_camera_target;
 s32 Vec_heading(ActorVector *, ActorVector *);
 void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
@@ -247,10 +247,10 @@ s32 Actor14_talk_try(UpdateActor *base) {
         player->flags &= ~2;
         player->xBD |= 0x40;
         player->x184 = 0;
-        D_8012BA20.x = actor->head.x;
-        D_8012BA20.y = actor->head.y - 0x20;
-        D_8012BA20.z = actor->head.z;
-        Camera_shot_start(&D_8012BA20, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
+        Actor14_talk_camera_target.x = actor->head.x;
+        Actor14_talk_camera_target.y = actor->head.y - 0x20;
+        Actor14_talk_camera_target.z = actor->head.z;
+        Camera_shot_start(&Actor14_talk_camera_target, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -325,7 +325,7 @@ void Actor14_r1_v0_init(OBJ_WORK *work) {
 }
 
 extern u8 Player_status_flag;
-extern s16 D_8012BA30;
+extern s16 Actor14_r1_talk_heading;
 
 /* Mode 1: waits to be examined. Then hides the player, suspends the player's routine, points the
  * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
@@ -343,7 +343,7 @@ void Actor14_r1_play(UpdateActor *actor) {
         target.z = M2C_FIELD(actor, s16 *, 0x184);
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
-        D_8012BA30 = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
+        Actor14_r1_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
         actor->routine = 2;
     } else if ((s8)actor->options == 0) {
         Obj_anim_step(actor);
@@ -366,7 +366,7 @@ void Actor14_r1_v0_move(UpdateActor *actor) {
     *(s8 *) ((u8 *) actor + 0xD) = 0;
 }
 
-extern u8 D_801251C0[];
+extern u8 Actor14_r1_v1_examine_box[];
 typedef struct {
     u8 flags;
     u8 pad1[7];
@@ -397,7 +397,7 @@ void Actor14_r1_v1_init(OBJ_WORK *work) {
 
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
-    actor->table = D_801251C0;
+    actor->table = Actor14_r1_v1_examine_box;
     *(s32 *)&work->scale_x = 0x02000200;
     *(s32 *)&work->scale_z = 0x200;
     actor->rx = 0;
@@ -431,7 +431,7 @@ void Actor14_r1_v1_init(OBJ_WORK *work) {
 /* Turns to the heading kept when the actor was examined. Once there and the camera has arrived,
  * starts the message numbered by byte 0xC, plays animation 8 and goes to the next mode. */
 void Actor14_r1_v1_talk_turn(UpdateActor *actor) {
-    s16 turn = Angle_turn_step(D_8012BA30, actor->rot.y, actor->turnRate);
+    s16 turn = Angle_turn_step(Actor14_r1_talk_heading, actor->rot.y, actor->turnRate);
 
     actor->rot.y = ((u16)actor->rot.y + turn) & 0xFFF;
     if (turn == 0 && Camera_in_move() == 0) {
@@ -476,7 +476,7 @@ void Actor14_r1_v1_talk_turn_back(UpdateActor *actor) {
     }
 }
 
-extern s32 (*D_801251E0[])();
+extern s32 (*Actor14_r2_variant_tbl[])();
 
 /* Entry of routine 2: sets the colour, draws the shadow if flag 2 is set, runs the variant (low 4
  * bits of byte 3; bit 0x80 is an option) and queues the actor as solid, with shape kind 3 while
@@ -486,7 +486,7 @@ void Actor14_r2_main(UpdateActor *actor) {
     if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
-    D_801251E0[actor->pad3[0] & 0xF](actor);
+    Actor14_r2_variant_tbl[actor->pad3[0] & 0xF](actor);
     if (actor->padA[1] != 0) {
         Obj_solid_add(actor, 3, -1, 0);
     } else {
@@ -499,7 +499,7 @@ void func_8010E0E0(u8 *obj) {
     Actor14_r2_mode_tbl[obj[0x8]](obj);
 }
 
-extern s16 D_8012BA38;
+extern s16 Actor14_r2_talk_heading;
 
 /* Mode 1: waits to be examined. Then hides the player, suspends the player's routine, points the
  * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
@@ -517,7 +517,7 @@ void Actor14_r2_play(UpdateActor *actor) {
         target.z = M2C_FIELD(actor, s16 *, 0x184);
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
-        D_8012BA38 = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
+        Actor14_r2_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
         actor->routine = 2;
     } else if ((s8)actor->options == 0) {
         Obj_anim_step(actor);
@@ -528,7 +528,7 @@ void Actor14_r2_play(UpdateActor *actor) {
 }
 
 void Obj_model_set(s32, s32);
-extern u8 D_801251E4[];
+extern u8 Actor14_r2_examine_box[];
 typedef struct {
     u8 flags;
     u8 pad1[7];
@@ -559,7 +559,7 @@ void Actor14_r2_init(OBJ_WORK *work) {
 
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
-    actor->table = D_801251E4;
+    actor->table = Actor14_r2_examine_box;
     *(s32 *)&work->scale_x = 0x02000200;
     *(s32 *)&work->scale_z = 0x200;
     actor->rx = 0;
@@ -599,7 +599,7 @@ s16 Actor14_r2_repair_flags_set();
  * while something needs repair and one more choice while story flag 0x232 is set and 0x233 is not.
  * Goes to mode 3. */
 void Actor14_r2_talk_turn(UpdateActor *actor) {
-    s32 turn = Angle_turn_step(D_8012BA38, actor->rot.y, actor->turnRate);
+    s32 turn = Angle_turn_step(Actor14_r2_talk_heading, actor->rot.y, actor->turnRate);
 
     actor->rot.y = (actor->rot.y + turn) & 0xFFF;
     if ((s16)turn == 0 && Camera_in_move() == 0) {
