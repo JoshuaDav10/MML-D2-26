@@ -1,8 +1,9 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its shot: runs the state routine
-   picked by byte 8, then queues the shot so that this frame's attacks are tested
-   against it. */
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
 void func_800D8804(void *record) {
     extern s32 W_800D90E8[];
     void func_80051BAC();
@@ -16,10 +17,11 @@ typedef struct { s16 vx, vy, vz, pad; } Sv_800D8854;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8854;
 typedef struct { s32 x, y, z, w; } Fix_800D8854;
 
-/* First frame of the weapon's shot: aims it by the camera's pitch and its yaw at 0x64, each with a
-   small random spread, starts the five-point trail at its position, takes its life in frames from
-   the weapon's range, hits once and plays sound 0x12D. A homing shot (kind 0x80 up) with no aim
-   point yet gives up its homing slot and flies straight. */
+/* First frame of a weapon 8 shot (the Active Buster): aims it by the camera's pitch and its yaw at
+   0x64, each with a small random spread, starts the five-point trail at its position, takes its
+   life in frames from the weapon's range, adds its first attack and plays sound 0x12D. A homing
+   shot (0x80 or more in byte 3) with no aim point yet gives up its homing slot and flies
+   straight. */
 void func_800D8854(u8 *shot) {
     extern s32 Camera_aim_pitch();
     extern s32 rand();
@@ -91,10 +93,12 @@ typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
 #define TOO_FAR_800D8AE0(v) ((u32)((v) + 0x687E) > 0xD0FC)
 
 /*
- * One frame of the shot's flight. On a hit (block damage 0x20) it frees the shot and leaves a burst
- * effect, but still runs the rest of the frame. A homing shot turns toward its aim point by up to
- * 15 degrees. Speed comes from the weapon's distance level; the shot is freed when its life at 0xB
- * runs out. The four earlier positions at 0xD4 are its trail.
+ * One frame of the shot's flight. On a hit (block damage 0x20) it frees the shot and makes a blast,
+ * but still runs the rest of the frame, so a shot that hits on its last frame is freed twice; the
+ * second free changes nothing. The other flying shots stop there: a slip of the original. A homing
+ * shot turns toward its aim point by up to 15 degrees. Speed comes from the weapon's distance
+ * level; the shot is freed when its life at 0xB runs out. The four earlier positions at 0xD4 are
+ * its trail.
  */
 void func_800D8AE0(u8 *shot) {
     s32 Shot_hit_check();
@@ -187,8 +191,8 @@ void func_800D8E38(u8 *shot)
     }
 }
 
-/* Leaves a burst effect (kind 0x80, routine 2) where the shot is; which burst goes by the weapon's
-   attack level. */
+/* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's position; the weapon's
+   attack level picks the byte at 0xD, the row of the blast's size and attack in the main program. */
 void func_800D8F0C(u8 *actor) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56E4;

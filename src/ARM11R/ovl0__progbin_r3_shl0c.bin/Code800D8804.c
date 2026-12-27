@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8804(u8 *shot) {
     extern void (*W_800D90EC[])();
 
@@ -13,9 +13,9 @@ typedef struct { s16 vx, vy, vz, pad; } Sv_800D8840;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8840;
 typedef struct { s32 x, y, z, w; } Fix_800D8840;
 
-/* First frame of the weapon: aims it along the camera's pitch and the player's heading, starts it
-   4 frames of travel ahead of the muzzle, sizes it by the weapon's special level, and plays
-   sound 0x134. */
+/* First frame of weapon 12 (the Shield Arm): aims it along the camera's pitch and the player's
+   heading, starts it 4 frames of travel ahead of the muzzle, sizes it by the weapon's special
+   level, and plays sound 0x134. */
 void func_800D8840(u8 *shot) {
     extern void Homing_slot_free();
     extern s16 Camera_aim_pitch();
@@ -80,10 +80,10 @@ typedef struct { s16 x, y, z, w; } Short4_800D8A88;
 typedef struct { s32 x, y, z, w; } Vector_800D8A88;
 
 /*
- * One frame while the weapon is held: re-aims it at the muzzle and costs one unit of ammo (0x7FFF is
+ * One frame while the shield is held: re-aims it at the muzzle and costs one unit of ammo (0x7FFF is
  * unlimited). The player's byte at 0x44C gets bit 0 while a record of the shot pool is near in front
  * (the main program then makes the player invincible), and bits 0 and 1 when this shot's own hit words
- * show flags 0x0C000000 (bit 1 pushes the player back). Ends with sound 0x135. Guess: a shield.
+ * show flags 0x0C000000 (bit 1 pushes the player back). Ends with sound 0x135.
  */
 void func_800D8A88(u8 *shot) {
     u8 func_800D8D28();
@@ -155,8 +155,8 @@ running:
 }
 
 /*
- * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and the player's
- * arm is still busy firing, else 1.
+ * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and an arm of the
+ * player is still busy firing, else 1.
  */
 s32 func_800D8D28(void) {
     s32 func_8004324C();

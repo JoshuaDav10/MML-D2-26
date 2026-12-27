@@ -6,11 +6,12 @@ void Hit_sphere_add();
 void Shadow_queue_obj();
 void func_80051BAC();
 
-/* Per-frame routine of a weapon 5 shot (guess: the grenade): runs its state
-   routine, then adds an attack sphere of radius 8 at the draw position (0x90)
-   with the value for the weapon's attack level, queues a floor shadow and queues
-   the shot so that attacks are tested against it. The hit mask is 0x6000 when
-   the owner byte at 0xC is not 0 and 0x4000 when it is. */
+/* Per-frame routine of a weapon 5 shot (the Grenade Arm): runs the routine for
+   its mode (byte 8), then adds an attack sphere of radius 8 at the draw
+   position (0x90) with the value for the weapon's attack level, queues a floor
+   shadow and queues the shot to be tested against the solid objects of the
+   frame. The hit mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
+   when it is. */
 void func_800D8804(u8 *shot)
 {
     extern void (*W_800D95EC[])();
@@ -37,11 +38,13 @@ typedef struct { s32 first, second; } Frame_800D8928;
 
 /* First frame of a weapon 5 shot: throws it along the aiming camera's pitch and
    the yaw at 0x64 at a speed set by the distance level, with gravity 0x200. It
-   sets the old position four frames of travel behind, the hit box, the sprite
-   and sound 0x127, and runs the bounce test once; if the shot has already come
-   to rest it goes straight to the fuse state (3).
-   The homing slot given back is the one numbered by the byte at 0xC, which is
-   the owner; the other weapons use 0xD. `shot[0] = shot[0]` is there for the
+   sets the old position four frames of travel behind along X and Z, the hit
+   box, the sprite and sound 0x127, and runs the bounce test once; if the shot
+   has already come to rest it goes straight to the fuse (mode 3). The homing
+   slot given back is the one numbered by the byte at 0xC, which is the owner (0
+   for the player); the other weapons use 0xD. It looks like a slip of the
+   original: a grenade fired with a target keeps its slot until the next area,
+   and slot 0 is freed whoever holds it. `shot[0] = shot[0]` is there for the
    match. */
 void func_800D8928(u8 *shot) {
     extern void Homing_slot_free();
@@ -121,7 +124,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D8B90;
 /* One frame of a thrown weapon 5 shot. A hit makes a blast and frees it. Else
    it moves and bounces; in stages 0x10 and 0x11 it is freed with no blast once
    its height is -1 or more (downwards is positive). After 150 frames, or when
-   it comes to rest, it goes to the fuse state (3). It steps through six sprite
+   it comes to rest, it goes to the fuse (mode 3). It steps through six sprite
    frames. */
 void func_800D8B90(u8 *shot) {
     void func_800D94C0();
@@ -187,8 +190,8 @@ u8 *Effect_alloc();
 void Pl_shot_free();
 void func_800D9450();
 
-/* State that blows the shot up at once: sets its sprite and draw position, makes
-   the blast and frees the shot. */
+/* Mode 2, which blows the shot up at once: sets its sprite and draw position, makes
+   the blast and frees the shot. Nothing in this program sets mode 2. */
 void func_800D8D60(u8 *shot)
 {
     u8 *blast;
@@ -213,7 +216,7 @@ typedef struct { s32 x, y, z, w; } Fix_800D8DF4;
 typedef struct { s16 x, y, z, w; } Pos_800D8DF4;
 typedef struct { s32 first, second; } Frame_800D8DF4;
 
-/* The fuse state of a weapon 5 shot: it goes on moving and bouncing for 30
+/* Mode 3, the fuse of a weapon 5 shot: it goes on moving and bouncing for 30
    frames, blinking every other frame and then, in the second half, every frame.
    When the time is up, or on a hit, it makes the blast and is freed. In stages
    0x10 and 0x11 it is freed with no blast at height -1 or more. The sprite only
@@ -229,7 +232,7 @@ void func_800D8DF4(u8 *shot) {
     extern void Pl_shot_free();
     extern u8 Game_stage_no;
     extern Frame_800D8DF4 W_800D95BC[];
-    u8 *burst;
+    u8 *blast;
     s16 blink;
 
     if (Shot_hit_check(shot, 0) != 0 || *(s16 *)(shot + 0x7C) != 0) {
@@ -271,9 +274,9 @@ void func_800D8DF4(u8 *shot) {
             return;
         }
     }
-    burst = Effect_alloc();
-    if (burst != 0) {
-        func_800D9450(shot, burst);
+    blast = Effect_alloc();
+    if (blast != 0) {
+        func_800D9450(shot, blast);
     }
 remove:
     shot[0] = 0;
@@ -284,9 +287,9 @@ remove:
 typedef struct { s32 x, y, z, w; } Fixed4_800D8FEC;
 typedef struct { s16 x, y, z, w; } Short4_800D8FEC;
 
-/* State that only sets the shot up to be drawn and tested: sprite, draw position
+/* Mode 4, which only sets the shot up to be drawn and tested: sprite, draw position
    16 above its position, old position, size 0x20. It does not move on by itself;
-   what puts a shot in this state is unknown. */
+   what puts a shot in this mode is unknown. */
 void func_800D8FEC(u8 *shot) {
     void Vec_fixed_to_short();
 
@@ -322,7 +325,8 @@ extern s8 Game_stage_no;
    vertical speed and half of its other speeds. Every touch turns the velocity
    away from the surface, and makes a sound and a puff; at height -1 in stage
    0x0B the shot is instead freed with another sound and another effect (guess:
-   a splash). There the effect is filled in even if no slot was free.
+   a splash). There the effect is filled in even if no slot was free,
+   that is at address 0: a slip of the original.
    Returns 1 once the shot has stopped. */
 s32 func_800D90B0(ThrownObject *shot) {
     s32 stopped = 0;
@@ -421,8 +425,8 @@ s32 func_800D935C(ThrownObject *object) {
 extern s8 D_800B56CC;
 
 /* Fills an effect slot as weapon 5's blast (kind 0x80, variant 2, set to
-   attack) at the shot's position; the size byte is 1 at attack level 0 and 2
-   above it. */
+   attack) at the shot's position; the byte at 0xD, the row of the blast's
+   size and attack in the main program, is 1 at attack level 0 and 2 above it. */
 void func_800D9450(u8 *shot, u8 *blast)
 {
     blast[0] = 5;

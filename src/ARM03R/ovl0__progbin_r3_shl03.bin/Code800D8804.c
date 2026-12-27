@@ -1,8 +1,9 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its shot: runs the state routine
-   picked by byte 8, then queues the shot so that this frame's attacks are tested
-   against it. */
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
 void func_800D8804(void *record) {
     extern s32 W_800D8E34[];
     void func_80051BAC();
@@ -18,11 +19,11 @@ typedef struct { s16 x, y, z, w; } Short4_800D8854;
 typedef struct { s32 x, y, z, w; } Vector_800D8854;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
-/* First frame of a weapon 3 shot: it points along the aiming camera's pitch and
-   the yaw at 0x64, starts at rest and keeps half the unit direction as its
-   acceleration. It sets the hit box, the sprite and the attack radius (by the
-   weapon's attack level, D_800B56BC), gives back the homing slot and starts
-   sound 0x122. */
+/* First frame of a weapon 3 shot (the Powered Buster): it points along the
+   aiming camera's pitch and the yaw at 0x64, starts at rest and keeps half the
+   unit direction as its acceleration. It sets the hit box, the sprite and the
+   attack radius (by the weapon's attack level, D_800B56BC), gives back the
+   homing slot and starts sound 0x122. */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
@@ -146,8 +147,8 @@ void func_800D8A7C(u8 *shot)
 typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
-   position; the weapon's attack level (D_800B56BC) picks its size byte from
-   W_800D8E2C. */
+   position; the weapon's attack level (D_800B56BC) picks from W_800D8E2C the
+   byte at 0xD, the row of the blast's size and attack in the main program. */
 void func_800D8C6C(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56BC;

@@ -1,8 +1,9 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its shot: runs the state routine
-   picked by byte 8, then queues the shot so that this frame's attacks are tested
-   against it. */
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
 void func_800D8804(void *record) {
     extern s32 W_800D8F50[];
     void func_80051BAC();
@@ -19,9 +20,10 @@ typedef struct { s32 x, y, z, w; } Vector_800D8854;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
 /*
- * First frame of a lobbed shot (guess: a grenade): throws it along its yaw at 0x64, at the camera's
- * pitch less 0x80, with the weapon's range value as its speed and gravity 0x200. The weapon's attack
- * level picks its colour and radius. Hits once and plays sound 0x12F.
+ * First frame of a weapon 10 bomb (the Grand Grenade): throws it along its yaw at 0x64, at the
+ * camera's pitch less 0x80 (a smaller pitch points higher), with the weapon's range value as its
+ * speed and gravity 0x200. The weapon's attack level picks its sprite word and radius; every level
+ * has the same. Adds its first attack and plays sound 0x12F.
  */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
@@ -92,7 +94,7 @@ void Sound_call2();
 void Pl_shot_free();
 void func_800D8E48();
 
-/* One frame of the lobbed shot: bursts with sound 0x130 when it hits an object or the map; else falls
+/* One frame of the bomb: blows up with sound 0x130 when it hits an object or the map; else falls
    on, steps the sprite through eight frame byte pairs and hits along its path. */
 void func_800D8A88(u8 *shot)
 {
@@ -132,7 +134,7 @@ void func_800D8A88(u8 *shot)
 
 typedef struct { s16 x, y, z, w; } Pos_800D8BE8;
 
-/* Spawns the burst: one effect at the shot and a ring of 4 around it, or with an attack level above 0
+/* Makes the blasts: one at the shot and a ring of 4 around it, or with an attack level above 0
    a different middle one and a wider ring of 8. */
 void func_800D8BE8(u8 *shot) {
     extern u8 *Effect_alloc();
@@ -195,9 +197,10 @@ extern u8 Player_work[];
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
-/* Adds the shot's hit capsule from its position back to last frame's, with the radius at 0x98; a set
-   byte at 0xC changes the hit group to 0x6000. The attack is read for weapon 1, although this program
-   takes its range for weapon 10. It draws nothing. */
+/* Adds the shot's hit capsule from its position back to last frame's, with the radius at 0x98; a
+   set byte at 0xC changes the hit group to 0x6000. The attack is read for weapon 1 (the MegaMan
+   Buster), although this program takes its range for weapon 10: probably a slip of the original. It
+   draws nothing. */
 void func_800D8E48(u8 *shot)
 {
     s32 radius = *(u16 *)(shot + 0x98);

@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8804(u8 *shot) {
     extern void (*W_800D8C28[])();
 
@@ -9,8 +9,8 @@ void func_800D8804(u8 *shot) {
 }
 
 #include "types.h"
-/* First frame of the vacuum's shot (weapon 7): gives back the homing slot, goes
-   to state 1 and starts sound 0x12B. */
+/* First frame of the Vacuum Arm's shot (weapon 7): gives back the homing slot,
+   goes to mode 1 and starts sound 0x12B. */
 void func_800D8840(u8 *shot) {
     void Homing_slot_free();
     void Sound_call2();
@@ -34,7 +34,7 @@ void Pl_shot_free();
 void Sound_call();
 s32 rand();
 
-/* One frame of the vacuum (weapon 7). Every live pickup (effect kind 0x87, state
+/* One frame of the Vacuum Arm (weapon 7). Every live pickup (effect kind 0x87, mode
    below 5) within the distance level's reach of the player is drawn in: along X
    and Z by the pull of the special level (D_800B56E0), stopped by the map; where
    the table gives 0 or less the pickup is put beside the player at once, and no

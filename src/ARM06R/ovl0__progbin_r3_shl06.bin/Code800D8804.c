@@ -1,8 +1,9 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its shot: runs the state routine
-   picked by byte 8, then queues the shot so that this frame's attacks are tested
-   against it. */
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
 void func_800D8804(void *record) {
     extern s32 W_800D90CC[];
     void func_80051BAC();
@@ -17,11 +18,11 @@ typedef struct { s16 x, y, z, w; } Short4_800D8854;
 typedef struct { s32 x, y, z, w; } Vector_800D8854;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
-/* Fires weapon 6 (guess: the spread gun): this shot goes straight ahead and two
-   more are made 0x80 to each side, plus a random 0 to 0x1F. A special level
-   (D_800B56D8) of 1 adds a pair at 0x100, of 2 or more another at 0x180. The
-   pitch is the aiming camera's. Gives back the homing slot and starts sound
-   0x12A. */
+/* Fires weapon 6 (the Spread Buster), its first frame: this shot goes straight
+   ahead and two more are made 0x80 to each side, plus a random 0 to 0x1F. A
+   special level (D_800B56D8) of 1 adds a pair at 0x100, of 2 or more another at
+   0x180. The pitch is the aiming camera's. Gives back the homing slot and
+   starts sound 0x12A. */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
@@ -129,8 +130,8 @@ void func_800D8A6C(u8 *shot)
 typedef struct { s16 x, y, z, w; } Pos_800D8C2C;
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
-   position; its size byte is the weapon's attack level (D_800B56D4) held at 2 or
-   less. */
+   position; the byte at 0xD, the row of the blast's size and attack in the main
+   program, is the weapon's attack level (D_800B56D4) held at 2 or less. */
 void func_800D8C2C(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56D4;
@@ -207,10 +208,11 @@ typedef struct { s32 vx, vy, vz, pad; } Vec_800D8E44;
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8E44;
 typedef struct { s32 first, second; } Frame_800D8E44;
 
-/* Sets up one weapon 6 shot at the given pitch and yaw. The pitch is lowered by
-   a random 0x10 to 0x1F, the speed is the distance level's value plus 0 to 0x1F,
-   and gravity is 0x200. It also sets the hit box and the sprite, starts the old
-   position at the shot itself, goes to state 1 and adds the first attack. */
+/* Sets up one weapon 6 shot at the given pitch and yaw. The aim is raised by a
+   random 0x10 to 0x1F (a smaller pitch points higher), the speed is the
+   distance level's value plus 0 to 0x1F, and gravity is 0x200. It also sets the
+   hit box and the sprite, starts the old position at the shot itself, goes to
+   mode 1 and adds the first attack. */
 void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     extern s32 rand();
     extern void RotMatrixYXZ();
@@ -225,15 +227,15 @@ void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     Vec_800D8E44 aimed;
     Mat_800D8E44 matrix;
     u32 speed;
-    s32 drop;
+    s32 lift;
 
     *(u8 **)(shot + 0x78) = W_800D9090;
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 2;
     shot[6] |= 0x20;
-    drop = (rand() & 0xF) + 0x10;
-    angles.vx = pitch - drop;
+    lift = (rand() & 0xF) + 0x10;
+    angles.vx = pitch - lift;
     angles.vy = yaw & 0xFFF;
     angles.vz = 0;
     RotMatrixYXZ(&angles, &matrix);

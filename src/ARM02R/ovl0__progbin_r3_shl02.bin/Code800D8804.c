@@ -1,8 +1,9 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its shot: runs the state routine
-   picked by byte 8, then queues the shot so that this frame's attacks are tested
-   against it. */
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
 void func_800D8804(void *record) {
     extern s32 W_800D9014[];
     void func_80051BAC();
@@ -68,7 +69,7 @@ typedef struct {
     rot.x += ((rand() & (mask)) - (half)) * 2; \
     rot.y += ((rand() & (mask)) - (half)) * 2
 
-/* First frame of a weapon 2 shot (guess: the machine gun). With bit 0x40 of
+/* First frame of a weapon 2 shot (the Machine Buster). With bit 0x40 of
    `opts` clear it is the player's: the homing slot is given back and the pitch is
    the aiming camera's; with the bit set it was fired by other code with its own
    pitch. Yaw and pitch are then thrown off at random: more at a higher special
@@ -162,7 +163,7 @@ typedef struct { s32 x, y, z, w; } Fixed4_800D8C4C;
 typedef struct { s16 x, y, z, w; } Short4_800D8C4C;
 
 /* One frame of a weapon 2 shot. A hit (of its own test, or the word at 0x7C
-   that an incoming attack sets) frees it and makes the end effect. Else it
+   that a touch with a solid object sets) frees it and makes the end effect. Else it
    keeps the old position, counts down the life at 0xB (freed without an effect
    when that was 0), moves by its velocity and adds its attack. Bit 0x40 of
    byte 3 means the record is from the shot pool, not the player's. */

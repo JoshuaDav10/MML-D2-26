@@ -1,8 +1,8 @@
 #include "common.h"
 
-/* The program's entry: the low seven bits of the byte at 3 say which part of the weapon this shot is
-   (0 the blast on the arm; 1 a flying piece; 2 a sprite) and that part's routine runs. Clears the
-   top bit first. */
+/* The entry of weapon 9 (the Blade Arm): the low seven bits of the byte at 3 say which part of the
+   weapon this shot is (0 the blade on the arm; 1 a flying piece; 2 a sprite) and that part's
+   routine runs. Clears the top bit first. */
 void func_800D8804(u8 *shot)
 {
     extern void (*W_800D9730[])();
@@ -11,8 +11,8 @@ void func_800D8804(u8 *shot)
     W_800D9730[shot[3]](shot);
 }
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8848(u8 *shot) {
     extern void (*W_800D973C[])();
 
@@ -22,7 +22,7 @@ void func_800D8848(u8 *shot) {
 typedef struct { s32 x, y, z, w; } Fix_800D8884;
 typedef struct { s16 x, y, z, w; } Pos_800D8884;
 
-/* First frame of the blast (part 0): drops its homing slot, puts it on the right weapon's muzzle,
+/* First frame of the blade (part 0): drops its homing slot, puts it on the right weapon's muzzle,
    loads its model, adds the first hit capsule, plays sound 0x12E and gives it 13 frames. */
 void func_800D8884(u8 *shot) {
     extern u8 W_800D96F8[];
@@ -57,7 +57,7 @@ typedef struct { s32 x, y, z, w; } Fixed4_800D896C;
 typedef struct { s16 x, y, z, w; } Short4_800D896C;
 
 /*
- * One frame of the blast (part 0): stays on the muzzle and hits, and ends after its count at 0xF.
+ * One frame of the blade (part 0): stays on the muzzle and hits, and ends after its count at 0xF.
  * With 9 frames left it sets off the sprite part and, when the weapon's distance level is above 0,
  * the flying piece. With 10 to 8 left it also hits a short way ahead of the player.
  */
@@ -90,8 +90,8 @@ void func_800D896C(u8 *shot) {
     }
 }
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8A5C(u8 *shot) {
     extern void (*W_800D9744[])();
 
@@ -150,7 +150,7 @@ void func_800D8A98(u8 *shot)
 typedef struct { s32 x, y, z, w; } Fix_800D8C64;
 typedef struct { s16 x, y, z, w; } Pos_800D8C64;
 
-/* One frame of the flying piece: moves it by its velocity and hits. Goes to state 2, where it fades,
+/* One frame of the flying piece: moves it by its velocity and hits. Goes to mode 2, where it fades,
    when its frames run out or it touches an object or the map. */
 void func_800D8C64(u8 *shot) {
     extern s32 Shot_hit_check();
@@ -203,8 +203,8 @@ void func_800D8D68(u8 *shot) {
     }
 }
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8E2C(u8 *shot) {
     extern void (*W_800D9750[])();
 
@@ -247,7 +247,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8F50;
 typedef struct { s32 x, y, z, w; } Vector_800D8F50;
 
 /*
- * The blast's hit for one frame: builds the shot's matrix on the player's part 4 (guess: the weapon
+ * The blade's hit for one frame: builds the shot's matrix on the player's part 4 (guess: the weapon
  * arm) and adds a hit capsule from a point out along that matrix's y axis to the shot's position.
  * The weapon's attack level sets its length and width. It draws nothing itself.
  */

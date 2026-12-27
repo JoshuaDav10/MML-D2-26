@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8804(u8 *shot) {
     extern void (*W_800D92B4[])();
 
@@ -16,9 +16,9 @@ void Obj_model_set();
 void func_800D8D08();
 void Sound_call2();
 
-/* First frame of the beam: takes its speed, width, attack and thickness from the weapon's distance
-   level and attack value, aims it, clears its eight pairs of hit words, hits once and plays
-   sound 0x136. */
+/* First frame of weapon 13's beam (the Shining Laser): takes its speed, width, attack and thickness
+   from the weapon's distance level and attack value, aims it, clears its eight pairs of hit words,
+   adds its first attack and plays sound 0x136. */
 void func_800D8840(u8 *shot)
 {
     extern u8 W_800D9260[];
@@ -58,9 +58,10 @@ void func_800D8840(u8 *shot)
     Sound_call2(0x136, shot + 0x14);
 }
 
-/* One frame of the beam: it grows by 8 up to 0x40 and is cut short at a map hit. Each frame costs one
-   unit of ammo (0x7FFF is unlimited). When the fire key is let go or the ammo is gone it plays
-   sound 0x137 and ends. */
+/* One frame of the beam: it grows by 8 up to 0x40 and is cut short at a map hit. Each frame costs
+   one unit of ammo (0x7FFF is unlimited). When the fire key is let go, the arm is no longer busy or
+   the ammo is gone it plays sound 0x137 and ends. The colour set on a touch is the one the beam
+   already has. */
 void func_800D8988(u8 *shot) {
     extern u8 func_800D8A6C();
     extern s32 func_800D9010();
@@ -98,8 +99,8 @@ void func_800D8988(u8 *shot) {
 }
 
 /*
- * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and the player's
- * arm is still busy firing, else 1.
+ * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and an arm of the
+ * player is still busy firing, else 1.
  */
 s32 func_800D8A6C(void) {
     s32 func_8004324C();
@@ -165,7 +166,7 @@ typedef struct { u8 pad0; u8 length; u8 pad2[2]; s32 width; s32 color; } Trail_8
 
 /* Adds the beam's hit capsules, one for each full 8 units of its length and a shorter one for the
    rest, and clears hit words for each. It draws nothing. The hit words handed over step by 4 bytes
-   but the ones cleared step by 8, as in the original. */
+   but the ones cleared step by 8: a slip of the original, for each capsule needs a pair. */
 void func_800D8D08(u8 *shot) {
     void Hit_capsule_add();
     Vec_800D8D08 step;
@@ -258,7 +259,8 @@ s32 func_800D9010(u8 *shot) {
 }
 
 /* 1 if the top byte of any 8-byte slot from 0xCC, one for each 8 units of length, is set: the beam
-   touched something. */
+   touched something. The capsules get their words 4 bytes apart, so a touch of every second capsule
+   is missed. */
 s32 func_800D91FC(u8 *shot)
 {
     u8 i;

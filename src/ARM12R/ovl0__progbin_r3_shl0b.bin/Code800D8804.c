@@ -1,8 +1,9 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its shot: runs the state routine
-   picked by byte 8, then queues the shot so that this frame's attacks are tested
-   against it. */
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
 void func_800D8804(void *record) {
     extern s32 W_800D8F88[];
     void func_80051BAC();
@@ -18,9 +19,9 @@ typedef struct { s16 x, y, z, w; } Short4_800D8854;
 typedef struct { s32 x, y, z, w; } Vector_800D8854;
 
 /*
- * First frame of the weapon's shot (guess: a mine): throws it along its yaw at 0x64 with gravity
- * 0x200, gives it 240 frames for the next state, keeps the weapon's attack level and attack value,
- * loads its model, hits once and plays sound 0x132.
+ * First frame of a weapon 11 mine (the Splash Mine): throws it along its yaw at 0x64 with gravity
+ * 0x200, gives it 240 frames to lie on the floor, keeps the weapon's attack level and attack value,
+ * loads its model, adds its first attack and plays sound 0x132.
  */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
@@ -104,8 +105,8 @@ void Pl_shot_free();
 void func_800D8EF4();
 void func_800D8E64();
 
-/* State 1, the throw: falls and bounces off walls. It bursts when it touches an object or leaves the
-   map. State 2 follows once it lands (map bit 0x1000) or cannot get free of the map. */
+/* Mode 1, the throw: falls and bounces off walls. It blows up when it touches an object or leaves the
+   map. Mode 2 follows once it lands (map bit 0x1000) or cannot get free of the map. */
 void func_800D8AAC(u8 *shot)
 {
     s32 map_hit;
@@ -141,8 +142,8 @@ void func_800D8AAC(u8 *shot)
 typedef struct { s32 x, y, z, w; } Fix_800D8C1C;
 typedef struct { s16 x, y, z, w; } Pos_800D8C1C;
 
-/* State 2, lying on the floor: keeps the height of the floor under it and takes the map's trigger
-   there. It bursts when an object touches it; after the count at 0xCC it goes to state 3 for 60
+/* Mode 2, lying on the floor: keeps the height of the floor under it and takes the map's trigger
+   there. It blows up when an object touches it; after the count at 0xCC it goes to mode 3 for 60
    frames. */
 void func_800D8C1C(u8 *shot) {
     extern s32 func_80048E6C();
@@ -186,7 +187,7 @@ typedef struct {
 } Shot_800D8D14;
 
 /*
- * State 3, about to go off: flashes and sounds 0x133 on some frames, and bursts when its count at
+ * Mode 3, about to go off: flashes and sounds 0x133 on some frames, and blows up when its count at
  * 0xCC runs out or an object touches it.
  */
 void func_800D8D14(Shot_800D8D14 *shot) {
@@ -253,8 +254,8 @@ void func_800D8E64(u8 *shot, s32 group)
 
 typedef struct { s16 x, y, z, w; } Pos_800D8EF4;
 
-/* Spawns the burst effect (kind 0x80, routine 2) at the shot's position; which burst goes by the
-   weapon's attack level kept at 0xD0. */
+/* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's position; the attack level
+   kept at 0xD0 picks the byte at 0xD, the row of the blast's size and attack in the main program. */
 void func_800D8EF4(u8 *shot) {
     extern u8 *Effect_alloc();
     extern u8 W_800D8F98[];

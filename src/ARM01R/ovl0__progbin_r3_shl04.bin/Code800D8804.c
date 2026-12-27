@@ -1,16 +1,16 @@
 #include "common.h"
 
-/* A weapon program's per-frame routine for its player shot: runs the state
-   routine picked by byte 8 of the shot. */
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
 void func_800D8804(u8 *shot) {
     extern void (*W_800D8C44[])();
 
     W_800D8C44[shot[8]](shot);
 }
 
-/* First frame of the shot: gives back the homing slot named at 0xD, clears the
-   turn counter at 0xB, goes to state 1, adds the first attack capsule and starts
-   sound 0x123. */
+/* First frame of weapon 4 (the Drill Arm): gives back the homing slot named at
+   0xD, clears the turn counter at 0xB, goes to mode 1, adds the first attack
+   capsule and starts sound 0x123. */
 void func_800D8840(u8 *shot) {
     extern void Homing_slot_free();
     extern void func_800D89F8();
@@ -33,7 +33,7 @@ void func_800D8ADC();
 void func_800D8AE4();
 extern u8 D_80089AB6;
 
-/* One frame of weapon 4's shot, which stays on the arm (guess: the drill). Its
+/* One frame of weapon 4's shot, the drill, which stays on the arm. Its
    position is put ahead of the player's muzzle, at four times the step from
    0x3C0 to 0x3C8; a hit there (block damage 0x80) starts sound 0x125. While the
    weapon stays fitted and has ammo (one unit a frame, 0x7FFF never runs down),
@@ -107,10 +107,10 @@ typedef struct { s16 vx, vy, vz, pad; } Sv_800D8AE4;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8AE4;
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8AE4;
 
-/* Places the arm's turning part: turns the matrix at 0x228 of the record by
-   `angles`, puts it at the point the offset at 0x20 of D_800DD600 reaches from
-   0x3C0, and stores it at 0x248; the position is also kept at 0x3C8, which the
-   shot uses as its muzzle. */
+/* Places the drill, the turning part of the arm: turns the matrix at 0x228 of
+   the record by `angles`, puts it at the point the offset at 0x20 of D_800DD600
+   reaches from 0x3C0, and stores it at 0x248; the position is also kept at
+   0x3C8, which the shot uses as its muzzle. */
 void func_800D8AE4(u8 *owner, void *angles) {
     extern u8 *D_800DD600;
     extern void ApplyMatrix();
