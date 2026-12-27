@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/actor_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "stage_talk_update.h"
 #include "stage_flyer_update.h"
@@ -327,9 +328,9 @@ extern s16 Actor00_r2_act3_point[];
 /* Scene-driven action: each time the scene raises flag 0x609 the actor takes its next pose (animation
  * 0x14 then 0x15, 0x11 facing 0x800, 1), then turns toward a fixed point and raises flag 0x607.
  * The 0x46 stored at 0x34C is not read here. */
-void Actor00_r2_act3(OBJ_WORK *arg) {
-    OBJ_WORK *actor = arg;
-    u8 *work = (u8 *)actor + 0x348;
+void Actor00_r2_act3(ACTOR00_R2_WORK *arg) {
+    ACTOR00_R2_WORK *actor = arg;
+    ACTOR00_R2_STATE *work = &actor->state;
     s16 turn;
 
     switch (actor->step) {
@@ -340,7 +341,7 @@ void Actor00_r2_act3(OBJ_WORK *arg) {
             ((void (*)(s32))Sce_flag_off)(0x609);
             actor->anim_no = 0x14;
             actor->step++;
-            *(s16 *)(work + 4) = 0x46;
+            work->step_timer = 0x46;
         }
         break;
     case 2:
@@ -385,7 +386,7 @@ extern ActorVector Actor00_r2_act_run_point;
 /* Waits for scene flag 0x609, then moves to a fixed point (animation 2, speed 0x140, against the map)
  * and raises flag 0x607 when it is close. Sound 0x10B where the animation marks a step. */
 void Actor00_r2_act_run(UpdateActor *actor) {
-    u8 *work = (u8 *)actor + 0x348;
+    ACTOR00_R2_STATE *work = &actor->state;
     s32 dx, dz;
 
     switch (((u8 *)actor)[0xA]) {
@@ -396,7 +397,7 @@ void Actor00_r2_act_run(UpdateActor *actor) {
             Sce_flag_off(0x609);
             actor->action = 2;
             ((u8 *)actor)[0xA]++;
-            *(s16 *)(work + 4) = 0x5A;
+            work->step_timer = 0x5A;
         }
         break;
     case 2:
@@ -906,10 +907,10 @@ void Actor10_setup(UpdateActor *actor) {
 }
 
 void Actor10_setup(UpdateActor *);
-void Actor10_parts12_show_set(UpdateActor *, s32);
-void Actor10_part3_show_set(UpdateActor *, s32);
+void Actor10_parts12_show_set(ACTOR10_WORK *, s32);
+void Actor10_part3_show_set(ACTOR10_WORK *, s32);
 u8 Actor10_flyer_move(UpdateActor *, u32 *);
-void Actor10_flyer_spin_pick(UpdateActor *, u32);
+void Actor10_flyer_spin_pick(ACTOR10_WORK *, u32);
 void Actor10_flyer_player_watch(UpdateActor *);
 void Actor10_blocked_turn_try(UpdateActor *, u32);
 
@@ -932,11 +933,11 @@ void Actor10_talker_run(UpdateActor *actor) {
 /* Sets the turn per frame at 0x362 (with 0 tilt on the other two axes). With no contact bits: random,
  * -0x20 to 0x1C. With them: bit 0x1000 (floor) gives +0x10; bit 0x2000 (head) negates the value (old or
  * just set). The wall bits 0x100 to 0x800 are not looked at: the value stays. */
-void Actor10_flyer_spin_pick(UpdateActor *actor, u32 contactBits) {
-    u8 *bytes = (u8 *)actor;
+void Actor10_flyer_spin_pick(ACTOR10_WORK *actor, u32 contactBits) {
+    ACTOR10_WORK *bytes = (u8 *)actor;
     s32 contact = contactBits;
-    u8 *state = bytes + 0x348;
-    s32 rate = M2C_FIELD(bytes, u16 *, 0x362);
+    ACTOR10_STATE *state = &bytes->state;
+    s32 rate = (u16)bytes->state.spin_y;
 
     if (contact == 0) {
         rate = (((rand() * *(u16 *)0x1F800002) & 0xF) - 8) * 4;
@@ -949,9 +950,9 @@ void Actor10_flyer_spin_pick(UpdateActor *actor, u32 contactBits) {
             rate = -(s16)rate;
         }
     }
-    M2C_FIELD(state, s16 *, 0x18) = 0;
-    M2C_FIELD(state, s16 *, 0x1A) = rate;
-    M2C_FIELD(state, s16 *, 0x1C) = 0;
+    state->spin_x = 0;
+    state->spin_y = rate;
+    state->spin_z = 0;
 }
 
 u32 Obj_distance(struct PL_WORK2 *, UpdateActor *);
@@ -981,25 +982,25 @@ void Actor10_flyer_player_watch(UpdateActor *actor) {
 }
 
 /* Shows (flag nonzero) or hides model part 3: writes its shown byte at 0x107. */
-void Actor10_part3_show_set(UpdateActor *actor, s32 shown) {
+void Actor10_part3_show_set(ACTOR10_WORK *actor, s32 shown) {
     s8 hidden;
 
     if (shown & 0xFF) {
-        *(s8 *)((u8 *)actor + 0x107) = 0;
+        actor->part3_hidden = 0;
         return;
     }
     hidden = -1;
-    *(s8 *)((u8 *)actor + 0x107) = hidden;
+    actor->part3_hidden = hidden;
 }
 
 /* Shows (flag nonzero) or hides model parts 1 and 2: writes their shown bytes at 0xFF and 0x103. */
-void Actor10_parts12_show_set(UpdateActor *actor, s32 shown) {
+void Actor10_parts12_show_set(ACTOR10_WORK *actor, s32 shown) {
     if (shown & 0xFF) {
-        M2C_FIELD(actor, s8 *, 0xFF) = 0;
-        M2C_FIELD(actor, s8 *, 0x103) = 0;
+        actor->part1_hidden = 0;
+        actor->part2_hidden = 0;
     } else {
-        M2C_FIELD(actor, s8 *, 0xFF) = -1;
-        M2C_FIELD(actor, s8 *, 0x103) = -1;
+        actor->part1_hidden = -1;
+        actor->part2_hidden = -1;
     }
 }
 

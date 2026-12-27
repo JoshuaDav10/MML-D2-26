@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "stage_face_track.h"
@@ -1439,7 +1440,7 @@ void ApplyMatrixSV(void *matrix, EffectVecS *in, EffectVecS *out);
 
 /* A piece that circles its parent effect: angle and radius are stepped each frame (the radius speed keeps
  * falling), and it is freed when the radius goes below 0. The circle is turned to the stored heading. */
-void Effect06_orbit_move(u8 *piece) {
+void Effect06_orbit_move(EFFECT06_WORK *piece) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
@@ -1447,18 +1448,18 @@ void Effect06_orbit_move(u8 *piece) {
     s32 turn;
     s32 heading;
 
-    *(s32 *)(piece + 0x34) += 0x8000;
-    *(s32 *)(piece + 0x38) -= 0x147A;
-    *(s16 *)(piece + 0x2E) += *(s32 *)(piece + 0x38) >> 16;
-    turn = *(s16 *)(piece + 0x36);
-    angle = (*(u16 *)(piece + 0x2C) + turn) & 0xFFF;
-    *(s16 *)(piece + 0x2C) = angle;
-    if (*(s16 *)(piece + 0x2E) < 0) {
+    M2C_FIELD(piece, s32 *, 0x34) += 0x8000;
+    M2C_FIELD(piece, s32 *, 0x38) -= 0x147A;
+    M2C_FIELD(piece, s16 *, 0x2E) += M2C_FIELD(piece, s32 *, 0x38) >> 16;
+    turn = M2C_FIELD(piece, s16 *, 0x36);
+    angle = (M2C_FIELD(piece, u16 *, 0x2C) + turn) & 0xFFF;
+    M2C_FIELD(piece, s16 *, 0x2C) = angle;
+    if (M2C_FIELD(piece, s16 *, 0x2E) < 0) {
         Effect_free(piece);
         return;
     }
-    offset.x = (rcos(angle) * *(s16 *)(piece + 0x2E)) >> 12;
-    offset.y = (rsin(*(s16 *)(piece + 0x2C)) * *(s16 *)(piece + 0x2E)) >> 12;
+    offset.x = (rcos(angle) * M2C_FIELD(piece, s16 *, 0x2E)) >> 12;
+    offset.y = (rsin(M2C_FIELD(piece, s16 *, 0x2C)) * M2C_FIELD(piece, s16 *, 0x2E)) >> 12;
     offset.z = 0;
     matrix[1] = 0;
     matrix[3] = 0;
@@ -1467,13 +1468,13 @@ void Effect06_orbit_move(u8 *piece) {
     matrix[7] = 0;
     matrix[2] = 0x1000;
     matrix[4] = 0x1000;
-    heading = *(s16 *)(piece + 0x30);
+    heading = M2C_FIELD(piece, s16 *, 0x30);
     matrix[0] = 0x1000;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, &offset, &turned);
-    *(s16 *)(piece + 0x1C) = *(s16 *)(*(u8 **)(piece + 0x28) + 0x1C) + turned.x;
-    *(s16 *)(piece + 0x1E) = *(s16 *)(*(u8 **)(piece + 0x28) + 0x1E) + turned.y;
-    *(s16 *)(piece + 0x20) = *(s16 *)(*(u8 **)(piece + 0x28) + 0x20) + turned.z;
+    M2C_FIELD(piece, s16 *, 0x1C) = *(s16 *)(piece->owner + 0x1C) + turned.x;
+    M2C_FIELD(piece, s16 *, 0x1E) = *(s16 *)(piece->owner + 0x1E) + turned.y;
+    M2C_FIELD(piece, s16 *, 0x20) = *(s16 *)(piece->owner + 0x20) + turned.z;
 }
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
@@ -1592,8 +1593,8 @@ M2C_UNK Effect06_glow_run(EFFECT_WORK *);
 
 /* One variant of the effect. The emitter (byte 0xD is 0) is set up in mode 0 and run in the same frame; a spawned
  * piece (byte 0xD set) runs its own routine. */
-void Effect06_variant0_run(EFFECT_WORK *effect) {
-    if ((s8)effect->xD == 0) {
+void Effect06_variant0_run(EFFECT06_WORK *effect) {
+    if (effect->is_piece == 0) {
         if (effect->mode == 0) {
             Effect06_glow_init();
         }
@@ -1624,19 +1625,19 @@ extern GlowFrame Effect06_glow2_frame_tbl[];
 
 /* A glow that rides on its parent at a fixed offset turned to the parent's heading; its picture (texture
  * corner and size) cycles through four frames of a table. */
-void Effect06_glow2_run(u8 *glow) {
+void Effect06_glow2_run(EFFECT06_WORK *glow) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
     u8 *parent;
     s16 heading;
 
-    parent = *(u8 **)(glow + 0x28);
+    parent = glow->owner;
     heading = *(s16 *)(parent + 0x56);
-    offset.x = *(s16 *)(glow + 0x2C);
-    offset.y = *(s16 *)(glow + 0x2E);
+    offset.x = M2C_FIELD(glow, s16 *, 0x2C);
+    offset.y = M2C_FIELD(glow, s16 *, 0x2E);
     matrix[0] = 0x1000;
-    offset.z = *(s16 *)(glow + 0x30);
+    offset.z = M2C_FIELD(glow, s16 *, 0x30);
     matrix[1] = 0;
     matrix[2] = 0x1000;
     matrix[3] = 0;
@@ -1646,24 +1647,24 @@ void Effect06_glow2_run(u8 *glow) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    *(s16 *)(glow + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
-    *(s16 *)(glow + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
-    *(s16 *)(glow + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
-    (*(u16 *)(glow + 0x26))++;
-    if (*(u16 *)(glow + 0x26) == 4) {
-        *(u16 *)(glow + 0x26) = 0;
+    M2C_FIELD(glow, s16 *, 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
+    M2C_FIELD(glow, s16 *, 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
+    M2C_FIELD(glow, s16 *, 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
+    (glow->anim_frame)++;
+    if (glow->anim_frame == 4) {
+        glow->anim_frame = 0;
     }
-    glow[0x22] = Effect06_glow2_frame_tbl[*(u16 *)(glow + 0x26)].u;
-    glow[0x23] = Effect06_glow2_frame_tbl[*(u16 *)(glow + 0x26)].v;
-    *(s16 *)(glow + 0x24) = Effect06_glow2_frame_tbl[*(u16 *)(glow + 0x26)].size;
+    glow->tex_u = Effect06_glow2_frame_tbl[glow->anim_frame].u;
+    glow->tex_v = Effect06_glow2_frame_tbl[glow->anim_frame].v;
+    glow->size = Effect06_glow2_frame_tbl[glow->anim_frame].size;
 }
 
 M2C_UNK Effect06_glow2_init();
-void Effect06_glow2_run(u8 *work);
+void Effect06_glow2_run(EFFECT06_WORK *work);
 
 /* Variant 1: sets the glow up in mode 0 and runs it each frame; does nothing when byte 0xD is set. */
-void Effect06_variant1_run(EFFECT_WORK *effect) {
-    if ((s8)effect->xD == 0) {
+void Effect06_variant1_run(EFFECT06_WORK *effect) {
+    if (effect->is_piece == 0) {
         if (effect->mode == 0) {
             Effect06_glow2_init();
         }
@@ -1674,15 +1675,15 @@ void Effect06_variant1_run(EFFECT_WORK *effect) {
 extern s32 Effect06_flash_color_tbl[];
 
 /* Each frame takes the next colour from the table and grows by 16, up to 288; frees itself on the 8th. */
-void Effect06_flash_run(EFFECT_WORK *flash) {
-    flash->xF++;
-    if ((s8)flash->xF == 8) {
+void Effect06_flash_run(EFFECT06_WORK *flash) {
+    flash->flash_frame++;
+    if (flash->flash_frame == 8) {
         Effect_free(flash);
     } else {
-        M2C_FIELD(flash, s32 *, 0x18) = Effect06_flash_color_tbl[(s8)flash->xF];
-        M2C_FIELD(flash, u16 *, 0x24) += 0x10;
-        if (M2C_FIELD(flash, u16 *, 0x24) > 0x120) {
-            M2C_FIELD(flash, u16 *, 0x24) = 0x120;
+        flash->sprite_color = Effect06_flash_color_tbl[flash->flash_frame];
+        flash->size += 0x10;
+        if ((u16)flash->size > 0x120) {
+            flash->size = 0x120;
         }
     }
 }
@@ -1708,7 +1709,7 @@ u8 *effect;
 
 /* Spawns two variant 2 pieces (sizes 0x90 and 0x24) at the stored offset from the parent, turned to the
  * parent's heading, in the stage's texture page. Does not free the emitter here. */
-void Effect06_flash_spawn(EFFECT_WORK *emitter) {
+void Effect06_flash_spawn(EFFECT06_WORK *emitter) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
@@ -1716,7 +1717,7 @@ void Effect06_flash_spawn(EFFECT_WORK *emitter) {
     EFFECT_WORK *piece;
     s16 heading;
 
-    parent = M2C_FIELD(emitter, u8 **, 0x28);
+    parent = emitter->owner;
     heading = *(s16 *)(parent + 0x56);
     offset.x = M2C_FIELD(emitter, s16 *, 0x2C);
     offset.y = M2C_FIELD(emitter, s16 *, 0x2E);
@@ -1779,12 +1780,12 @@ void Effect06_flash_spawn(EFFECT_WORK *emitter) {
 
 M2C_UNK Effect06_flash_piece_run(void *);
 M2C_UNK Effect06_mode_next();
-void Effect06_flash_spawn(EFFECT_WORK *work);
+void Effect06_flash_spawn(EFFECT06_WORK *work);
 
 /* One variant of the effect. The emitter (byte 0xD is 0) is set up in mode 0 and run in the same frame; a spawned
  * piece (byte 0xD set) runs its own routine. */
-void Effect06_variant2_run(EFFECT_WORK *effect) {
-    if ((s8)effect->xD == 0) {
+void Effect06_variant2_run(EFFECT06_WORK *effect) {
+    if (effect->is_piece == 0) {
         if (effect->mode == 0) {
             Effect06_mode_next();
         }
@@ -1801,8 +1802,8 @@ void func_80102C50(void) {
 void func_80102C50(void);
 
 /* Runs the emitter's routine while byte 0xD is 0, else the routine of a spawned piece. */
-void Effect06_variant3_run(EFFECT_WORK *effect) {
-    if ((s8)effect->xD == 0) {
+void Effect06_variant3_run(EFFECT06_WORK *effect) {
+    if (effect->is_piece == 0) {
         func_80102C50();
         return;
     }

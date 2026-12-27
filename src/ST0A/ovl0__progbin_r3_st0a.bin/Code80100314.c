@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/actor_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
@@ -1047,9 +1048,9 @@ s32 Scene15_dim_draw(s32 mode) {
 extern s32 (*Actor00_r1_mode_tbl[])();
 
 /* Entry: runs the mode routine, then clears the hit word at 0x35C. */
-void Actor00_r1_main(OBJ_WORK *actor) {
+void Actor00_r1_main(ACTOR00_R1_WORK *actor) {
     Actor00_r1_mode_tbl[actor->mode]();
-    M2C_FIELD(actor, s32 *, 0x35C) = 0;
+    actor->state.hit_word = 0;
 }
 
 extern u8 **Actor_param_tbl;
@@ -1060,7 +1061,7 @@ s32 Actor00_r1_play(void *);
 /* Mode 0: loads the model, life (from the kind's parameter row), body box and sight probe. The
    variant picks the first action: 0 waits, 1 jumps back (with flag 0x100, which lets hits count,
    cleared until that ends), 2 starts in action 3, the one used when life is gone. */
-void Actor00_r1_init(OBJ_WORK *work) {
+void Actor00_r1_init(ACTOR00_R1_WORK *work) {
     work->flags |= 2;
     Obj_model_set((s32)work, 0);
     *(s32 *)&work->scale_x = 0x02000200;
@@ -1071,14 +1072,14 @@ void Actor00_r1_init(OBJ_WORK *work) {
     M2C_FIELD(work, s32 *, 0x64) = 0;
     *(s32 *)&work->speed_x = 0;
     *(s32 *)&work->speed_z = 0;
-    M2C_FIELD(work, u16 *, 0x348) = 0x10E;
+    work->state.work_flags = 0x10E;
     M2C_FIELD(work, s32 *, 0x34C) = 0;
     M2C_FIELD(work, s32 *, 0x350) = 0;
-    M2C_FIELD(work, s32 *, 0x35C) = 0;
+    work->state.hit_word = 0;
     M2C_FIELD(work, s32 *, 0x360) = 0;
-    M2C_FIELD(work, s16 *, 0x37C) = 0;
+    work->state.wait_timer = 0;
     Sight_probe_init((u8 *)work + 0x36C, 0, -0x60);
-    M2C_FIELD(work, s16 *, 0x37E) = 0x12C;
+    work->state.keep_timer = 0x12C;
     work->life_before = work->life_max = work->life = Actor_param_tbl[work->kind][0x18];
     work->body_box = D_80115914;
     work->examine_box = 0;
@@ -1094,7 +1095,7 @@ void Actor00_r1_init(OBJ_WORK *work) {
         work->act = 2;
         *(s16 *)&work->step = 0;
         Obj_anim_set(work, 0, 0);
-        M2C_FIELD(work, u16 *, 0x348) &= 0xFEFF;
+        work->state.work_flags &= 0xFEFF;
         break;
     case 2:
         work->mode = 1;
@@ -1106,7 +1107,7 @@ void Actor00_r1_init(OBJ_WORK *work) {
     Actor00_r1_play(work);
 }
 
-s32 Actor00_r1_damage_take(OBJ_WORK *work);
+s32 Actor00_r1_damage_take(ACTOR00_R1_WORK *work);
 void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 extern void (*Actor00_r1_act_tbl[])(void *);
 
@@ -1348,8 +1349,8 @@ void Actor00_r1_free(void) {
 #include "stage_bits_state.h"
 /* Waits, holding animation 0, until flag 0x10 is set or the hit word shows damage; then marks the
    action done. */
-void Actor00_r1_act_wait(OBJ_WORK *actor) {
-    BitsState *state = (BitsState *) ((u8 *)actor + 0x348);
+void Actor00_r1_act_wait(ACTOR00_R1_WORK *actor) {
+    BitsState *state = (BitsState *) (&actor->state.work_flags);
 
     switch (actor->step) {
     case 0:
@@ -1648,8 +1649,8 @@ typedef struct { s32 w[4]; } Words4_8010B438;
 /* Runs away from the player: turns its heading to point away from them and moves forward. On a wall or a change
    of floor height over 0x10 it goes back to its last position and turns round. On a frame where the random
    halfword is a multiple of 0x200 it changes to action 1, the leap forward. */
-void Actor00_r1_act_back_away(OBJ_WORK *actor) {
-    u8 *state = (u8 *)actor + 0x348;
+void Actor00_r1_act_back_away(ACTOR00_R1_WORK *actor) {
+    ACTOR00_R1_STATE *state = &actor->state;
     u8 *player = (u8 *)&Player_work;
     s32 hit;
 
@@ -1669,7 +1670,7 @@ void Actor00_r1_act_back_away(OBJ_WORK *actor) {
             *(Words4_8010B438 *)&actor->x_fixed = *(Words4_8010B438 *)&actor->prev_x_fixed;
             actor->heading = ((u16)actor->heading + 0x800) & 0xFFF;
         }
-        if (!(*(u16 *)(state + 2) & 0x1FF)) {
+        if (!(state->random & 0x1FF)) {
             actor->act = 1;
             *(s16 *)&actor->step = 0;
         }
@@ -1684,9 +1685,9 @@ s32 Hit_side_calc(void *, void *, s16, s32);
    left it starts four puffs and sets action 3. Otherwise, with flag 8, a hit with bit 0x20000000 or
    enough added-up damage (parameter byte 0x19) turns the actor and sets action 2 (leap back) for a hit from
    the front or action 1 (leap forward) for one from behind. Flashes the colour. Returns 1 always. */
-s32 Actor00_r1_damage_take(OBJ_WORK *work) {
-    u8 *st = (u8 *)work + 0x348;
-    s32 damage = M2C_FIELD(work, s32 *, 0x35C) & 0xFFFFFF;
+s32 Actor00_r1_damage_take(ACTOR00_R1_WORK *work) {
+    ACTOR00_R1_STATE *st = &work->state;
+    s32 damage = work->state.hit_word & 0xFFFFFF;
     s16 i;
     s32 turn;
     EFFECT_WORK *part;
@@ -1695,12 +1696,12 @@ s32 Actor00_r1_damage_take(OBJ_WORK *work) {
     u8 *joint3;
 
     if (damage != 0) {
-        if (M2C_FIELD(work, s32 *, 0x35C) & 0x38000000) {
+        if (work->state.hit_word & 0x38000000) {
             work->life_before = (u16)work->life;
             work->life -= damage;
             if (work->life <= 0) {
                 work->life = work->life_before = -1;
-                M2C_FIELD(work, u16 *, 0x348) &= 0xFFF3;
+                work->state.work_flags &= 0xFFF3;
                 damage = Actor_param_tbl[work->kind][0x19];
                 for (i = 0; i < 4; i++) {
                     part = (u8 *)Effect_alloc();
@@ -1720,18 +1721,18 @@ s32 Actor00_r1_damage_take(OBJ_WORK *work) {
                 work->act = 3;
                 *(s16 *)&work->step = 0;
             }
-            if (M2C_FIELD(st, u16 *, 0) & 8) {
-                M2C_FIELD(st, s16 *, 0xA) += damage;
-                if ((M2C_FIELD(st, s32 *, 0x14) & 0x20000000) || M2C_FIELD(st, s16 *, 0xA) >= Actor_param_tbl[work->kind][0x19]) {
+            if (st->work_flags & 8) {
+                st->damage_sum += damage;
+                if ((st->hit_word & 0x20000000) || st->damage_sum >= Actor_param_tbl[work->kind][0x19]) {
                     Sound_call2(0xA2, (void *)(&work->x));
-                    turn = Hit_side_calc(&work->x, st + 0x1C, work->heading, 0);
+                    turn = Hit_side_calc(&work->x, &st->hit_from_x, work->heading, 0);
                     work->heading = turn + 0x800;
                     if (turn & 0xFFFF0000) {
                         work->act = 1;
                     } else {
                         work->act = 2;
                     }
-                    M2C_FIELD(st, s16 *, 0xA) = 0;
+                    st->damage_sum = 0;
                 }
                 *(s16 *)&work->step = 0;
             } else {
@@ -1829,7 +1830,7 @@ void Actor00_r2_v2_run(UpdateActor *actor, s32 unused, s16 *work) {
 
 /* Script routine 0: loads the model, sets animation 0x10 with the shadow off, and goes to the next
  * routine when scene byte 6 becomes 4. Byte 9 is the step. */
-void Actor00_r2_v2_init(OBJ_WORK *actor, u8 *scene, s16 *work) {
+void Actor00_r2_v2_init(ACTOR00_R2_WORK *actor, u8 *scene, s16 *work) {
     switch (actor->act) {
     case 0:
         actor->flags |= 2;
@@ -1839,7 +1840,7 @@ void Actor00_r2_v2_init(OBJ_WORK *actor, u8 *scene, s16 *work) {
         actor->color = 0x4210;
         actor->anim_no = 0x10;
         actor->body_box = 0;
-        M2C_FIELD(actor, u8 *, 0xAD) = 0xFF;
+        actor->prev_anim = 0xFF;
         work[1] = 0;
         actor->act++;
         break;
@@ -2146,7 +2147,7 @@ void Actor00_r2_v3_run(UpdateActor *actor, s32 unused, s16 *flags) {
 
 /* Script routine 0 of variant 3: loads the model with the shadow off and spins until scene byte 6 is 3,
  * turns on to heading 0xC00, then waits for byte 6 to be 4 before the next routine. */
-void Actor00_r2_v3_init(OBJ_WORK *actor, u8 *scene, OBJ_WORK *work) {
+void Actor00_r2_v3_init(ACTOR00_R2_WORK *actor, u8 *scene, OBJ_WORK *work) {
     s32 angle;
 
     switch (actor->act) {
@@ -2157,7 +2158,7 @@ void Actor00_r2_v3_init(OBJ_WORK *actor, u8 *scene, OBJ_WORK *work) {
         *(s32 *)&actor->scale_z = 0x200;
         actor->color = 0x4210;
         actor->anim_no = 9;
-        M2C_FIELD(actor, u8 *, 0xAD) = 0xFF;
+        actor->prev_anim = 0xFF;
         actor->body_box = 0;
         M2C_FIELD(actor, u8 *, 0x110) = 7;
         *(s16 *)&work->kind = 0;
@@ -2403,9 +2404,9 @@ void Actor00_r2_v3_climb(UpdateActor *actor, s32 unused, LandingWork_80103E24 *w
 extern s32 (*Actor00_r6_mode_tbl[])();
 
 /* Runs the routine for byte 8 (init, play, free), then clears the hit word at 0x33C. */
-void Actor00_r6_main(OBJ_WORK *actor) {
+void Actor00_r6_main(ACTOR00_R6_WORK *actor) {
     Actor00_r6_mode_tbl[actor->mode]();
-    M2C_FIELD(actor, s32 *, 0x33C) = 0;
+    actor->carrier_hit_word = 0;
 }
 
 s32 Obj_work_get(s32);
@@ -2414,7 +2415,7 @@ extern u8 Actor00_r6_body_box[];
 
 /* Sets the actor up: model, life from the per-kind table, sight probe, home point (its start position)
  * and owner (the object named by script byte 0xC). Starts in action 2 and runs one frame. */
-void Actor00_r6_init(OBJ_WORK *actor) {
+void Actor00_r6_init(ACTOR00_R6_WORK *actor) {
     u8 **table;
     s32 kind;
 
@@ -2428,15 +2429,15 @@ void Actor00_r6_init(OBJ_WORK *actor) {
     M2C_FIELD(actor, s32 *, 0x64) = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    M2C_FIELD(actor, s16 *, 0x328) = 0xE;
-    M2C_FIELD(actor, s32 *, 0x32C) = 0;
+    actor->carrier_flags = 0xE;
+    *(s32 *)&actor->back_timer = 0;
     M2C_FIELD(actor, s32 *, 0x330) = 0;
-    M2C_FIELD(actor, s32 *, 0x33C) = 0;
+    actor->carrier_hit_word = 0;
     M2C_FIELD(actor, s32 *, 0x340) = 0;
     Sight_probe_init((u8 *)actor + 0x34C, 0, -0x60);
     M2C_FIELD(actor, ActorVector *, 0x35C) = *(ActorVector *)&actor->x;
-    M2C_FIELD(actor, s32 *, 0x364) = 0;
-    M2C_FIELD(actor, s32 *, 0x368) = Obj_work_get(((signed char *)actor)[0xC]);
+    actor->state.held_shot = 0;
+    actor->state.owner = Obj_work_get(((signed char *)actor)[0xC]);
     kind = actor->kind;
     table = Actor_param_tbl;
     actor->life_before = actor->life_max = actor->life = table[kind][0x28];
@@ -2465,7 +2466,7 @@ typedef struct {
  * the action for byte 9, frees the actor on flag 1 in actions 1 and 2, then animates, draws the shadow
  * and, with flag 2, adds its hit sphere (attack word 0x4000000: no damage). */
 void Actor00_r6_play(u8 *arg0) {
-    s32 Actor00_r6_hurt_try(OBJ_WORK *actor);
+    s32 Actor00_r6_hurt_try(ACTOR00_R6_WORK *actor);
     UpdateActor *actor = (UpdateActor *)arg0;
     Work_80104154 *work;
 
@@ -2715,47 +2716,47 @@ M2C_UNK Shot_free(void *);
  * shot off along the owner's heading. Backs off for as many frames as it had walked out, then frees
  * that shot and sets bit value 4 of the owner's byte 0xF. Ends by setting work flags 1 and 8 and bit
  * value 2 of that byte. */
-void Actor00_r6_act_hurt(OBJ_WORK *actor) {
+void Actor00_r6_act_hurt(ACTOR00_R6_WORK *actor) {
     s32 angle;
 
     switch (actor->step) {
     case 0:
         actor->step++;
         actor->anim_no = 0x25;
-        angle = M2C_FIELD(M2C_FIELD(actor, u8 **, 0x368), u16 *, 0x56) + 0x800;
+        angle = M2C_FIELD(actor->state.owner, u16 *, 0x56) + 0x800;
         M2C_FIELD(actor, u8 *, 0x110) = 7;
-        M2C_FIELD(actor, u16 *, 0x328) &= 0xFFF7;
-        M2C_FIELD(actor, u16 *, 0x32C) = 4;
+        actor->carrier_flags &= 0xFFF7;
+        actor->back_timer = 4;
         angle &= 0xFFF;
         actor->heading = angle;
         ((void (*)(s32, s16 *, s32))Sound_call2)(0xDA, (s16 *)(&actor->x), angle);
         break;
     case 1:
-        if ((s16)--M2C_FIELD(actor, u16 *, 0x32C) < 0) {
+        if ((s16)--actor->back_timer < 0) {
             actor->anim_no = 0x26;
             actor->step++;
-            if (M2C_FIELD(actor, u16 *, 0x328) & 0x20) {
-                M2C_FIELD(actor, u8 **, 0x364)[8] = 0;
-                M2C_FIELD(M2C_FIELD(actor, u8 **, 0x364), u16 *, 0x64) = M2C_FIELD(M2C_FIELD(actor, u8 **, 0x368), u16 *, 0x56);
-                M2C_FIELD(M2C_FIELD(actor, u8 **, 0x364), s32 *, 0x9C) = 0x20;
-                M2C_FIELD(M2C_FIELD(actor, u8 **, 0x364), s32 *, 0xA0) = 4;
+            if (actor->carrier_flags & 0x20) {
+                actor->state.held_shot[8] = 0;
+                M2C_FIELD(actor->state.held_shot, u16 *, 0x64) = M2C_FIELD(actor->state.owner, u16 *, 0x56);
+                M2C_FIELD(actor->state.held_shot, s32 *, 0x9C) = 0x20;
+                M2C_FIELD(actor->state.held_shot, s32 *, 0xA0) = 4;
             }
         }
         break;
     case 2:
-        if ((s16)--M2C_FIELD(actor, u16 *, 0x32E) < 0) {
+        if ((s16)--actor->retreat_timer < 0) {
             actor->step++;
-            if (M2C_FIELD(actor, u16 *, 0x328) & 0x20) {
-                Shot_free(M2C_FIELD(actor, u8 **, 0x364));
-                M2C_FIELD(actor, u16 *, 0x328) &= 0xFFDF;
-                M2C_FIELD(actor, u8 **, 0x368)[0xF] |= 4;
+            if (actor->carrier_flags & 0x20) {
+                Shot_free(actor->state.held_shot);
+                actor->carrier_flags &= 0xFFDF;
+                actor->state.owner[0xF] |= 4;
             }
         }
         Obj_move_by_heading(actor, -0xB0, 0, 0);
         break;
     case 3:
-        M2C_FIELD(actor, u16 *, 0x328) |= 9;
-        M2C_FIELD(actor, u8 **, 0x368)[0xF] |= 2;
+        actor->carrier_flags |= 9;
+        actor->state.owner[0xF] |= 2;
         break;
     }
 }
@@ -2763,21 +2764,21 @@ void Actor00_r6_act_hurt(OBJ_WORK *actor) {
 /* Handles this frame's hit word. While work flag 8 is set, the damage of hits with any of the bits
  * 0x38000000 adds up; past the per-kind limit (or with bit 0x20000000) the actor goes to action 1.
  * Life itself is not reduced here. Always returns 1. */
-s32 Actor00_r6_hurt_try(OBJ_WORK *actor) {
-    s32 hit = M2C_FIELD(actor, s32 *, 0x33C);
+s32 Actor00_r6_hurt_try(ACTOR00_R6_WORK *actor) {
+    s32 hit = actor->carrier_hit_word;
     s32 damage = hit & 0xFFFFFF;
     s32 angle;
 
     if (damage != 0) {
         if (hit & 0x38000000) {
-            if ((M2C_FIELD(actor, u16 *, 0x328) & 8) &&
-                ((s16)(M2C_FIELD(actor, u16 *, 0x332) += damage),
-                 (M2C_FIELD(actor, s32 *, 0x33C) & 0x20000000) || M2C_FIELD(actor, s16 *, 0x332) >= Actor_param_tbl[actor->kind][0x29])) {
+            if ((actor->carrier_flags & 8) &&
+                ((s16)(actor->damage_total += damage),
+                 (actor->carrier_hit_word & 0x20000000) || actor->damage_total >= Actor_param_tbl[actor->kind][0x29])) {
                 Sound_call2(0xA2, (s16 *)(&actor->x));
-                angle = M2C_FIELD(M2C_FIELD(actor, u8 **, 0x368), u16 *, 0x56);
+                angle = M2C_FIELD(actor->state.owner, u16 *, 0x56);
                 actor->act = 1;
                 *(s16 *)&actor->step = 0;
-                M2C_FIELD(actor, u16 *, 0x332) = 0;
+                actor->damage_total = 0;
                 actor->heading = (angle + 0x800) & 0xFFF;
             } else {
                 Sound_call2(0xA0, (s16 *)(&actor->x));
@@ -4087,10 +4088,10 @@ void Actor10_setup(UpdateActor *actor) {
 }
 
 void Actor10_setup(UpdateActor *);
-void Actor10_parts12_show_set(UpdateActor *, s32);
-void Actor10_part3_show_set(UpdateActor *, s32);
+void Actor10_parts12_show_set(ACTOR10_WORK *, s32);
+void Actor10_part3_show_set(ACTOR10_WORK *, s32);
 u8 Actor10_flyer_move(FlyingActor *actor, u32 *height);
-void Actor10_flyer_spin_pick(UpdateActor *, u32);
+void Actor10_flyer_spin_pick(ACTOR10_WORK *, u32);
 void Actor10_flyer_player_watch(UpdateActor *);
 void func_80108044(UpdateActor *, u32);
 
@@ -4113,11 +4114,11 @@ void Actor10_talker_run(UpdateActor *actor) {
 /* Sets the turn per frame at 0x362 (with 0 tilt on the other two axes). With no contact bits: random,
  * -0x20 to 0x1C. With them: bit 0x1000 (floor) gives +0x10; bit 0x2000 (head) negates the value (old or
  * just set). The wall bits 0x100 to 0x800 are not looked at: the value stays. */
-void Actor10_flyer_spin_pick(UpdateActor *actor, u32 contactBits) {
-    u8 *bytes = (u8 *)actor;
+void Actor10_flyer_spin_pick(ACTOR10_WORK *actor, u32 contactBits) {
+    ACTOR10_WORK *bytes = (u8 *)actor;
     s32 contact = contactBits;
-    u8 *state = bytes + 0x348;
-    s32 rate = M2C_FIELD(bytes, u16 *, 0x362);
+    ACTOR10_STATE *state = &bytes->state;
+    s32 rate = (u16)bytes->state.spin_y;
 
     if (contact == 0) {
         rate = (((rand() * *(u16 *)0x1F800002) & 0xF) - 8) * 4;
@@ -4130,9 +4131,9 @@ void Actor10_flyer_spin_pick(UpdateActor *actor, u32 contactBits) {
             rate = -(s16)rate;
         }
     }
-    M2C_FIELD(state, s16 *, 0x18) = 0;
-    M2C_FIELD(state, s16 *, 0x1A) = rate;
-    M2C_FIELD(state, s16 *, 0x1C) = 0;
+    state->spin_x = 0;
+    state->spin_y = rate;
+    state->spin_z = 0;
 }
 
 u32 Obj_distance(struct PL_WORK2 *, UpdateActor *);
@@ -4162,25 +4163,25 @@ void Actor10_flyer_player_watch(UpdateActor *actor) {
 }
 
 /* Shows (flag nonzero) or hides model part 3: writes its shown byte at 0x107. */
-void Actor10_part3_show_set(UpdateActor *actor, s32 shown) {
+void Actor10_part3_show_set(ACTOR10_WORK *actor, s32 shown) {
     s8 hidden;
 
     if (shown & 0xFF) {
-        *(s8 *)((u8 *)actor + 0x107) = 0;
+        actor->part3_hidden = 0;
         return;
     }
     hidden = -1;
-    *(s8 *)((u8 *)actor + 0x107) = hidden;
+    actor->part3_hidden = hidden;
 }
 
 /* Shows (flag nonzero) or hides model parts 1 and 2: writes their shown bytes at 0xFF and 0x103. */
-void Actor10_parts12_show_set(UpdateActor *actor, s32 shown) {
+void Actor10_parts12_show_set(ACTOR10_WORK *actor, s32 shown) {
     if (shown & 0xFF) {
-        M2C_FIELD(actor, s8 *, 0xFF) = 0;
-        M2C_FIELD(actor, s8 *, 0x103) = 0;
+        actor->part1_hidden = 0;
+        actor->part2_hidden = 0;
     } else {
-        M2C_FIELD(actor, s8 *, 0xFF) = -1;
-        M2C_FIELD(actor, s8 *, 0x103) = -1;
+        actor->part1_hidden = -1;
+        actor->part2_hidden = -1;
     }
 }
 

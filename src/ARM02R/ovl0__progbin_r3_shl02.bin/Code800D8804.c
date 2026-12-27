@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -22,7 +23,7 @@ void ScaleMatrix(void *, void *);
 void Obj_model_set(void *, s32);
 void Sound_call2(s32, void *);
 s32 rand(void);
-void Weapon2_shot_effect_spawn(SHOT_WORK *actor, s32 variant);
+void Weapon2_shot_effect_spawn(WEAPON2_WORK *actor, s32 variant);
 void ApplyMatrix(void *, void *, void *);
 extern s8 D_800B56B7, D_800B56B8;
 extern u8 Weapon2_shot_box[];
@@ -169,13 +170,13 @@ typedef struct { s16 x, y, z, w; } Short4_800D8C4C;
    keeps the old position, counts down the life at 0xB (freed without an effect
    when that was 0), moves by its velocity and adds its attack. Bit 0x40 of
    byte 3 means the record is from the shot pool, not the player's. */
-void Weapon2_shot_fly(SHOT_WORK *shot) {
+void Weapon2_shot_fly(WEAPON2_WORK *shot) {
     s32 Shot_hit_check();
     void Shot_free();
     void Pl_shot_free();
     u8 life;
 
-    if (Shot_hit_check(shot, 0) || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0) || shot->solid_hit != 0) {
         if (shot->variant & 0x40) {
             Shot_free(shot);
         } else {
@@ -186,15 +187,15 @@ void Weapon2_shot_fly(SHOT_WORK *shot) {
     }
     *(Fixed4_800D8C4C *)&shot->prev_x_fixed = *(Fixed4_800D8C4C *)&shot->x_fixed;
     *(Short4_800D8C4C *)&shot->prev_x = *(Short4_800D8C4C *)&shot->x;
-    life = shot->xB;
-    shot->xB = life + 0xFF;
+    life = shot->range_timer;
+    shot->range_timer = life + 0xFF;
     if (life != 0) {
         shot->x_fixed += shot->speed_x << 8;
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
-        M2C_FIELD(shot, u16 *, 0xAC) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-        M2C_FIELD(shot, u16 *, 0xAE) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-        M2C_FIELD(shot, u16 *, 0xB0) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+        shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
+        shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
+        shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
     } else {
         if (shot->variant & 0x40) {
             Shot_free(shot);
@@ -216,7 +217,7 @@ void Hit_capsule_add();
    at D_800B5321 is 0. A shot with bit 0x40 of byte 3 uses its own value and hit
    mask; else the mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
    when it is. */
-void Weapon2_shot_hit_add(SHOT_WORK *shot)
+void Weapon2_shot_hit_add(WEAPON2_WORK *shot)
 {
     s16 ahead[4];
     s32 attack = Weapon_attack_get(Player_work, 2);
@@ -229,11 +230,11 @@ void Weapon2_shot_hit_add(SHOT_WORK *shot)
     }
     if (shot->variant & 0x40) {
         attack = 0x8000005;
-        Hit_capsule_add(ahead, 0x20, &shot->x, 0x20, 0x200, 0xA000, shot->id, (u8 *)shot + 0xC4, attack, 0, 0x80);
-    } else if ((s8)shot->xC != 0) {
-        Hit_capsule_add(ahead, 0x20, &shot->x, 0x20, 0x200, 0x6000, shot->id, (u8 *)shot + 0xC4, attack | 0x8000000, 0, 0x80);
+        Hit_capsule_add(ahead, 0x20, &shot->x, 0x20, 0x200, 0xA000, shot->id, &shot->hit_word, attack, 0, 0x80);
+    } else if (shot->owner != 0) {
+        Hit_capsule_add(ahead, 0x20, &shot->x, 0x20, 0x200, 0x6000, shot->id, &shot->hit_word, attack | 0x8000000, 0, 0x80);
     } else {
-        Hit_capsule_add(ahead, 0x20, &shot->x, 0x20, 0x200, 0x4000, shot->id, (u8 *)shot + 0xC4, attack | 0x8000000, 0, 0x80);
+        Hit_capsule_add(ahead, 0x20, &shot->x, 0x20, 0x200, 0x4000, shot->id, &shot->hit_word, attack | 0x8000000, 0, 0x80);
     }
 }
 
@@ -241,7 +242,7 @@ void Weapon2_shot_hit_add(SHOT_WORK *shot)
    sideways angle (yaw plus or minus a quarter turn, or 0xFFFF for none) picked
    by byte 3 of the shot. `variant` is 0 when the shot is fired and 1 when it
    hits. Probably the ejected casing or the sparks. */
-void Weapon2_shot_effect_spawn(SHOT_WORK *shot, s32 variant) {
+void Weapon2_shot_effect_spawn(WEAPON2_WORK *shot, s32 variant) {
     extern u8 *Effect_alloc();
     EFFECT_WORK *effect = Effect_alloc();
 
@@ -255,16 +256,16 @@ void Weapon2_shot_effect_spawn(SHOT_WORK *shot, s32 variant) {
         M2C_FIELD(effect, s16 *, 0x32) = shot->speed_y;
         M2C_FIELD(effect, s16 *, 0x34) = shot->speed_z;
         if (shot->variant == 0x40) {
-            M2C_FIELD(effect, s32 *, 0x40) = (M2C_FIELD(shot, s16 *, 0x64) + 0x400) & 0xFFF;
+            M2C_FIELD(effect, s32 *, 0x40) = (shot->aim_yaw + 0x400) & 0xFFF;
             effect->variant = variant + 0x10;
         } else if (shot->variant == 0x41) {
-            M2C_FIELD(effect, s32 *, 0x40) = (M2C_FIELD(shot, s16 *, 0x64) - 0x400) & 0xFFF;
+            M2C_FIELD(effect, s32 *, 0x40) = (shot->aim_yaw - 0x400) & 0xFFF;
             effect->variant = variant + 0x10;
         } else if (shot->variant == 0x42) {
             M2C_FIELD(effect, s32 *, 0x40) = 0xFFFF;
             effect->variant = variant + 0x10;
         } else {
-            M2C_FIELD(effect, s32 *, 0x40) = (M2C_FIELD(shot, s16 *, 0x64) + 0x400) & 0xFFF;
+            M2C_FIELD(effect, s32 *, 0x40) = (shot->aim_yaw + 0x400) & 0xFFF;
             effect->variant = variant;
         }
     }

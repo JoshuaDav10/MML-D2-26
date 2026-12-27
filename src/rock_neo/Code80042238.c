@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -65,17 +66,17 @@ void Pl_control_return(u8 *player) {
 
 /* Stops the player's firing: clears the fire requests and bit 0 of 0x175, and
    puts the second animation track back on the main animation. */
-void Pl00_shot_enable_off(void *player) {
-    M2C_FIELD(player, s8 *, 0x174) = 0;
-    M2C_FIELD(player, s8 *, 0x177) = 0;
-    M2C_FIELD(player, u8 *, 0x175) = (u8) (M2C_FIELD(player, u8 *, 0x175) & 0xFE);
-    M2C_FIELD(player, u8 *, 0x104) = (u8) M2C_FIELD(player, u8 *, 0xAC);
-    M2C_FIELD(player, u8 *, 0x100) = (u8) M2C_FIELD(player, u8 *, 0xA4);
+void Pl00_shot_enable_off(PLAYER_WORK *player) {
+    player->arm_flags = 0;
+    player->fire_pending = 0;
+    player->fire_enable = (u8) (player->fire_enable & 0xFE);
+    player->anim2_no = (u8) player->anim_no;
+    player->anim2_start = (u8) player->anim_start;
 }
 
 /* Allows the player to fire again: sets bit 0 of 0x175. */
-void Pl00_shot_enable_on(void *player) {
-    M2C_FIELD(player, u8 *, 0x175) = (u8) (M2C_FIELD(player, u8 *, 0x175) | 1);
+void Pl00_shot_enable_on(PLAYER_WORK *player) {
+    player->fire_enable = (u8) (player->fire_enable | 1);
 }
 
 /* Returns the arm animation (0x60 to 0x63) for firing the weapon at 0x171; while

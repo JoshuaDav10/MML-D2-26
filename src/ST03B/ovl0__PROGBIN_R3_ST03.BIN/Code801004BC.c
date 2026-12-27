@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/scene_work.h"
 
 /* Keep these stage routines in link order. */
@@ -40,7 +41,7 @@ void Stage_area_enter(void) {
     s8 *area = &Game_area_no;
     s32 areaNo;
     TexSlot_80100524 *grid = (TexSlot_80100524 *)0x1F800040;
-    u8 *player;
+    PLAYER_WORK *player;
     u8 width, height, x, y;
     void *data;
     u32 buffer = 0x8015C000;
@@ -66,9 +67,9 @@ void Stage_area_enter(void) {
         case 0:
         case 2:
             if (Sce_flag_test(0x1A) == 0) {
-                player[0x44E] = 0;
+                player->weapon_mode = 0;
             } else {
-                player[0x44E] = 1;
+                player->weapon_mode = 1;
             }
             break;
         case 1:
@@ -79,11 +80,11 @@ void Stage_area_enter(void) {
                 Player_weapon_mode = 1;
             } else if (Sce_flag_test(3) == 0) {
                 Player_weapon_mode = 0;
-                player[0] |= 3;
+                player->flags |= 3;
             }
             break;
         default:
-            player[0x44E] = 0;
+            player->weapon_mode = 0;
             break;
         }
     } else {
@@ -94,10 +95,10 @@ void Stage_area_enter(void) {
             D_800C1B8B = 0;
         case 0:
         case 2:
-            player[0x44E] = 1;
+            player->weapon_mode = 1;
             break;
         default:
-            player[0x44E] = 0;
+            player->weapon_mode = 0;
             break;
         }
     }

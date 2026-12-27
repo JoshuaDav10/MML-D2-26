@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "stage_script_state.h"
@@ -678,13 +679,13 @@ void Scene16_cue_2_0(SCENE_WORK *scene) {
 
 /* Scene cue routine: puts the slot 1 actor in action 2, and in action 3 at frame 0x96. */
 void Scene16_cue_2_1(SCENE_WORK *scene) {
-    void *actor;
+    OBJ_WORK *actor;
     void *actor2;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[1];
-        M2C_FIELD(actor, s8 *, 9) = 2;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->act = 2;
+        actor->step = 0;
     }
     if (scene->cue_time == 0x96) {
         actor2 = (void *)scene->actors[1];
@@ -696,14 +697,14 @@ void Scene16_cue_2_1(SCENE_WORK *scene) {
 /* Scene cue routine: shows the slot 2 actor in action 1, then at set frames restarts the step of the slot 5
  * actor and changes the actions of slots 7 and 4. */
 void Scene16_cue_2_2(SCENE_WORK *scene) {
-    u8 *actor;
+    OBJ_WORK *actor;
     u8 *part;
 
     if (scene->cue_time == 0) {
         actor = scene->actors[2];
-        M2C_FIELD(actor, s8 *, 9) = 1;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
-        M2C_FIELD(actor, u8 *, 0) = (u8) (M2C_FIELD(actor, u8 *, 0) | 2);
+        actor->act = 1;
+        actor->step = 0;
+        actor->flags = (u8) (actor->flags | 2);
     }
     if (scene->cue_time == 0xA) {
         part = scene->actors[5];
@@ -723,13 +724,13 @@ void Scene16_cue_2_2(SCENE_WORK *scene) {
 
 /* Scene cue routine: puts the slot 1 actor in action 4, and in action 5 at frame 0x3C. */
 void Scene16_cue_2_3(SCENE_WORK *scene) {
-    void *actor;
+    OBJ_WORK *actor;
     void *actor2;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[1];
-        M2C_FIELD(actor, s8 *, 9) = 4;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->act = 4;
+        actor->step = 0;
     }
     if (scene->cue_time == 0x3c) {
         actor2 = (void *)scene->actors[1];
@@ -1104,34 +1105,34 @@ s32 Scene24_cue_2_3(SCENE_WORK *scene) {
 
 /* Scene cue routine: on the first frame puts the slot 2 actor in action 6. */
 void Scene24_cue_2_4(SCENE_WORK *scene) {
-    void *actor;
+    OBJ_WORK *actor;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[2];
-        M2C_FIELD(actor, s8 *, 9) = 6;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->act = 6;
+        actor->step = 0;
     }
 }
 
 /* Scene cue routine: on the first frame puts the slot 1 actor in action 9. */
 void Scene24_cue_2_5(SCENE_WORK *scene) {
-    void *actor;
+    OBJ_WORK *actor;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[1];
-        M2C_FIELD(actor, s8 *, 9) = 9;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->act = 9;
+        actor->step = 0;
     }
 }
 
 /* Scene cue routine: on the first frame puts the slot 1 actor in action 10. */
 void Scene24_cue_2_6(SCENE_WORK *scene) {
-    void *actor;
+    OBJ_WORK *actor;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[1];
-        M2C_FIELD(actor, s8 *, 9) = 10;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->act = 10;
+        actor->step = 0;
     }
 }
 
@@ -2664,20 +2665,20 @@ void Effect08_v1_run(EFFECT_WORK *sprite)
     }
 }
 
-M2C_UNK Effect0D_v1_run(EFFECT_WORK *);
+M2C_UNK Effect0D_v1_run(EFFECT0D_WORK *);
 s32 rand();
 
 /* Init of the drifting sprite: fade level 0, width 8, random byte 0x22; runs the first frame at once. */
-void Effect0D_v1_init(EFFECT_WORK *sprite) {
+void Effect0D_v1_init(EFFECT0D_WORK *sprite) {
     sprite->xD = 0;
     sprite->sprite_texture = 0x3D48002E;
     sprite->flags = (u8) (sprite->flags | 0x22);
     sprite->sprite_u = (s8) (((rand() & 3) << 5) + 0x20);
     sprite->sprite_v = 0;
-    M2C_FIELD(sprite, s16 *, 0x26) = 0;
-    M2C_FIELD(sprite, s32 *, 0x38) = 0x80000;
-    M2C_FIELD(sprite, s16 *, 0x3E) = 0;
-    M2C_FIELD(sprite, s16 *, 0x3C) = 0;
+    sprite->spin_angle = 0;
+    sprite->size_fixed = 0x80000;
+    sprite->sway_angle = 0;
+    sprite->spin_fixed = 0;
     sprite->mode++;
     Effect0D_v1_run(sprite);
 }
@@ -2688,13 +2689,13 @@ void Effect0D_v1_init(EFFECT_WORK *sprite) {
  * writes double constants wrongly, so each constant is given as the bits of the double. The tests of the
  * pointer do nothing: they only split the block, so that the constant is loaded ahead of the other
  * argument as in the original. */
-M2C_UNK Effect0D_v1_run(EFFECT_WORK *arg) {
+M2C_UNK Effect0D_v1_run(EFFECT0D_WORK *arg) {
     s32 rsin();
     double func_80069630(s32);
     double func_80069870(double, long long);
     double func_80069038(double, long long);
     s32 func_80069530(double);
-    EFFECT_WORK *sprite = arg;
+    EFFECT0D_WORK *sprite = arg;
     double value;
     long long amount;
     s32 sway;
@@ -2708,32 +2709,32 @@ M2C_UNK Effect0D_v1_run(EFFECT_WORK *arg) {
             sprite->mode++;
         }
     }
-    value = func_80069630(M2C_FIELD(sprite, s32 *, 0x30));
+    value = func_80069630(sprite->pos_fixed_y);
     amount = 0x40C3333333333333LL; /* 9830.4 */
     if (sprite != NULL) {
         sway = 0;
     }
-    M2C_FIELD(sprite, s32 *, 0x30) = func_80069530(func_80069870(value, amount));
-    value = func_80069630(M2C_FIELD(sprite, s32 *, 0x38));
+    sprite->pos_fixed_y = func_80069530(func_80069870(value, amount));
+    value = func_80069630(sprite->size_fixed);
     amount = 0x40B999999999999ALL; /* 6553.6 */
     if (sprite != NULL) {
         sway = 0;
     }
-    M2C_FIELD(sprite, s32 *, 0x38) = func_80069530(func_80069038(value, amount));
-    value = func_80069630(M2C_FIELD(sprite, s16 *, 0x3C));
+    sprite->size_fixed = func_80069530(func_80069038(value, amount));
+    value = func_80069630(sprite->spin_fixed);
     amount = 0x4060000000000000LL; /* 128.0 */
     if (sprite != NULL) {
         sway = 0;
     }
-    M2C_FIELD(sprite, s16 *, 0x3C) = func_80069530(func_80069038(value, amount));
-    M2C_FIELD(sprite, s16 *, 0x3E) += 0x89;
-    sway = rsin(M2C_FIELD(sprite, s16 *, 0x3E)) << 4;
-    sprite->x = (M2C_FIELD(sprite, s32 *, 0x2C) + sway) >> 16;
-    sprite->y = M2C_FIELD(sprite, s32 *, 0x30) >> 16;
-    sprite->z = M2C_FIELD(sprite, s32 *, 0x34) >> 16;
-    sprite->sprite_size = M2C_FIELD(sprite, s32 *, 0x38) >> 16;
+    sprite->spin_fixed = func_80069530(func_80069038(value, amount));
+    sprite->sway_angle += 0x89;
+    sway = rsin(sprite->sway_angle) << 4;
+    sprite->x = (sprite->pos_fixed_x + sway) >> 16;
+    sprite->y = sprite->pos_fixed_y >> 16;
+    sprite->z = sprite->pos_fixed_z >> 16;
+    sprite->sprite_size = sprite->size_fixed >> 16;
     sprite->sprite_color = (s8)sprite->xD * 0x10101 + 0x2E000000;
-    M2C_FIELD(sprite, s16 *, 0x26) = M2C_FIELD(sprite, s16 *, 0x3C) >> 8;
+    sprite->spin_angle = sprite->spin_fixed >> 8;
 }
 
 /* Mode 1: frees the effect. */

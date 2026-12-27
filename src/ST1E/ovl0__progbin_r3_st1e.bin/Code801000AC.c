@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/eve_work_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "stage_script_state.h"
@@ -2145,14 +2146,14 @@ void Quad_uv_get(u8 *out, s32 table, s32 index);
 void Quad_uv_set(s32 table, s32 index, s32 *src);
 
 /* Variant 0: moves the texture u of quad list entry 4 through four 64-wide columns, 8 frames each. */
-void Eve_work06_uv0_play(EVE_OBJ_WORK *work) {
+void Eve_work06_uv0_play(EVE_WORK06_OBJ_WORK *work) {
     u8 corner[8];
     s32 model[4];
     s32 offset;
 
-    Model_quads_get(model, M2C_FIELD(work, s32 *, 0x1C), 0, 4);
+    Model_quads_get(model, work->model, 0, 4);
     Quad_uv_get(corner, model[2], 0);
-    offset = (++work->xC & 0x18) << 3;
+    offset = (++work->frame_count & 0x18) << 3;
     corner[0] = offset + 6;
     corner[2] = offset + 1;
     corner[4] = offset + 0x3D;
@@ -2173,22 +2174,22 @@ void Quad_uv_set(s32 table, s32 index, s32 *src);
 
 /* Variant 1: runs a 14-step strip of {cell, hold} and sets the left and right u of the first quad of list
    entry 4 to the 48-wide cell. */
-void Eve_work06_uv1_play(EVE_OBJ_WORK *work) {
+void Eve_work06_uv1_play(EVE_WORK06_OBJ_WORK *work) {
     u8 uv[8];
     s32 info[4];
     s32 left;
 
-    Model_quads_get(info, M2C_FIELD(work, s32 *, 0x1C), 0, 4);
+    Model_quads_get(info, work->model, 0, 4);
     Quad_uv_get(uv, info[2], 0);
-    work->xC++;
-    if ((s8)work->xC == D_80105BE0[(s8)work->xD].hold) {
-        work->xD++;
-        work->xC = 0;
-        if ((s8)work->xD == 0xE) {
-            work->xD = 0;
+    work->frame_count++;
+    if (work->frame_count == D_80105BE0[work->strip_step].hold) {
+        work->strip_step++;
+        work->frame_count = 0;
+        if (work->strip_step == 0xE) {
+            work->strip_step = 0;
         }
     }
-    left = D_80105BE0[(s8)work->xD].frame * 0x30;
+    left = D_80105BE0[work->strip_step].frame * 0x30;
     uv[0] = left + 1;
     uv[2] = left + 0x2E;
     uv[4] = left + 1;
@@ -2202,22 +2203,22 @@ extern u8 D_80105BFD[];
 
 /* Variant 2: a 5-step strip on list entry 5, drawn mirrored. It takes the hold from its own table but the
    cell from the 14-step table of variant 1, which looks like a slip in the original game. */
-void Eve_work06_uv2_play(EVE_OBJ_WORK *work) {
+void Eve_work06_uv2_play(EVE_WORK06_OBJ_WORK *work) {
     u8 uv[8];
     s32 info[4];
     s32 left;
 
-    Model_quads_get(info, M2C_FIELD(work, s32 *, 0x1C), 0, 5);
+    Model_quads_get(info, work->model, 0, 5);
     Quad_uv_get(uv, info[2], 0);
-    work->xC++;
-    if ((s8)work->xC == D_80105BFD[(s8)work->xD * 2]) {
-        work->xD++;
-        work->xC = 0;
-        if ((s8)work->xD == 5) {
-            work->xD = 0;
+    work->frame_count++;
+    if (work->frame_count == D_80105BFD[work->strip_step * 2]) {
+        work->strip_step++;
+        work->frame_count = 0;
+        if (work->strip_step == 5) {
+            work->strip_step = 0;
         }
     }
-    left = D_80105BE0[(s8)work->xD].frame * 0x30;
+    left = D_80105BE0[work->strip_step].frame * 0x30;
     uv[0] = left + 0x2E;
     uv[2] = left + 0x2E;
     uv[4] = left + 1;
@@ -2227,24 +2228,24 @@ void Eve_work06_uv2_play(EVE_OBJ_WORK *work) {
 
 /* Variant 3: a 9-step strip on list entry 6. Like variant 2 it takes the hold from its own table but the
    cell from the 14-step table of variant 1. */
-void Eve_work06_uv3_play(EVE_OBJ_WORK *work) {
+void Eve_work06_uv3_play(EVE_WORK06_OBJ_WORK *work) {
     extern u8 D_80105C09[];
     u8 uv[8];
     s32 info[4];
     s16 left;
     s16 right;
 
-    Model_quads_get(info, M2C_FIELD(work, s32 *, 0x1C), 0, 6);
+    Model_quads_get(info, work->model, 0, 6);
     Quad_uv_get(uv, info[2], 0);
-    work->xC++;
-    if ((s8)work->xC == D_80105C09[(s8)work->xD * 2]) {
-        work->xD++;
-        work->xC = 0;
-        if ((s8)work->xD == 9) {
-            work->xD = 0;
+    work->frame_count++;
+    if (work->frame_count == D_80105C09[work->strip_step * 2]) {
+        work->strip_step++;
+        work->frame_count = 0;
+        if (work->strip_step == 9) {
+            work->strip_step = 0;
         }
     }
-    uv[0] = left = D_80105BE0[(s8)work->xD].frame * 0x30;
+    uv[0] = left = D_80105BE0[work->strip_step].frame * 0x30;
  uv[2] = right = left + 0x2F;
  uv[4] = left;
  uv[6] = right;
@@ -2256,7 +2257,7 @@ extern u8 D_80105C1D[];
 
 /* Variant 4: a 12-step animation. The cell picks a 40x40 square in a sheet 6 wide; rewrites the texture
    corners of the first two quads of list entry 7. */
-void Eve_work06_uv4_play(EVE_OBJ_WORK *work) {
+void Eve_work06_uv4_play(EVE_WORK06_OBJ_WORK *work) {
     s32 out[4];
     u8 uv[8];
     u8 cell;
@@ -2265,19 +2266,19 @@ void Eve_work06_uv4_play(EVE_OBJ_WORK *work) {
     s32 x;
     s32 y;
 
-    if ((s8)++work->xC == D_80105C1D[*(s8 *)&work->xD * 2]) {
-        work->xD = *(s8 *)&work->xD + 1;
-        work->xC = 0;
-        if (*(s8 *)&work->xD == 0xC) {
-            work->xD = 0;
+    if ((s8)++work->frame_count == D_80105C1D[work->strip_step * 2]) {
+        work->strip_step++;
+        work->frame_count = 0;
+        if (work->strip_step == 0xC) {
+            work->strip_step = 0;
         }
     }
-    cell = D_80105C1C[*(s8 *)&work->xD * 2];
+    cell = D_80105C1C[work->strip_step * 2];
     col = cell % 6;
     row = cell / 6;
     x = col * 40;
     y = row * 40;
-    Model_quads_get(out, M2C_FIELD(work, s32 *, 0x1C), 0, 7);
+    Model_quads_get(out, work->model, 0, 7);
     Quad_uv_get(uv, out[2], 0);
     uv[0] = x + 0x23;
     uv[2] = x + 0x26;
@@ -2309,8 +2310,8 @@ extern s32 (*Eve_work06_variant_tbl[])();
 
 /* Entry of event work kind 0x06: while byte 0xF is 0 it spawns five copies of itself and closes; a copy
    (0xF is 1) animates a texture by its variant (byte 3). */
-void Eve_work06_main(EVE_OBJ_WORK *work) {
-    if ((s8)work->xF == 0) {
+void Eve_work06_main(EVE_WORK06_OBJ_WORK *work) {
+    if (work->is_copy == 0) {
         Eve_work06_pieces_spawn();
         return;
     }

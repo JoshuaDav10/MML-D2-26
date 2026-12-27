@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -26,7 +27,7 @@ typedef struct { s16 x, y, z, w; } Pos_800D8884;
 
 /* First frame of the blade (part 0): drops its homing slot, puts it on the right weapon's muzzle,
    loads its model, adds the first hit capsule, plays sound 0x12E and gives it 13 frames. */
-void Weapon9_blade_init(SHOT_WORK *shot) {
+void Weapon9_blade_init(WEAPON9_WORK *shot) {
     extern u8 Weapon9_shot_box[];
     extern void Homing_slot_free();
     extern void Weapon9_blade_pos_set();
@@ -35,22 +36,22 @@ void Weapon9_blade_init(SHOT_WORK *shot) {
     extern void Sound_call2();
 
     shot->body_box = Weapon9_shot_box;
-    M2C_FIELD(shot, s32 *, 0xBC) = 0;
-    M2C_FIELD(shot, s32 *, 0xC0) = 0;
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->state.hit_word = 0;
+    shot->state.hit_word_second = 0;
+    shot->state.hit_word_third = 0;
+    shot->state.hit_word_fourth = 0;
     shot->flags |= 6;
     shot->enable |= 0x20;
     Homing_slot_free((s8)shot->xD);
     Weapon9_blade_pos_set(shot);
     *(Fix_800D8884 *)&shot->prev_x_fixed = *(Fix_800D8884 *)&shot->x_fixed;
     *(Pos_800D8884 *)&shot->prev_x = *(Pos_800D8884 *)&shot->x;
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x2808080;
+    shot->state.model_color = 0x2808080;
     Obj_model_set(shot, &shot->variant);
     Weapon9_blade_hit_add(shot);
     Sound_call2(0x12E, &shot->x);
-    shot->xF = 0xD;
-    shot->xE = 0;
+    shot->life_timer = 0xD;
+    shot->fade_timer = 0;
     shot->mode = 1;
 }
 
@@ -63,7 +64,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D896C;
  * With 9 frames left it sets off the sprite part and, when the weapon's distance level is above 0,
  * the flying piece. With 10 to 8 left it also hits a short way ahead of the player.
  */
-void Weapon9_blade_step(SHOT_WORK *shot) {
+void Weapon9_blade_step(WEAPON9_WORK *shot) {
     void Pl_shot_free();
     void Weapon9_wave_spawn();
     void Weapon9_blade_pos_set();
@@ -72,7 +73,7 @@ void Weapon9_blade_step(SHOT_WORK *shot) {
     extern s8 D_800B56EE;
     s8 left;
 
-    left = --shot->xF;
+    left = --shot->life_timer;
     if (left == 0) {
         Pl_shot_free(shot);
         return;
@@ -87,7 +88,7 @@ void Weapon9_blade_step(SHOT_WORK *shot) {
     *(Short4_800D896C *)&shot->prev_x = *(Short4_800D896C *)&shot->x;
     Weapon9_blade_pos_set(shot);
     Weapon9_blade_hit_add(shot);
-    if ((u32)(shot->xF - 8) < 3) {
+    if ((u32)((u8)shot->life_timer - 8) < 3) {
         Weapon9_near_hit_add(shot);
     }
 }
@@ -114,7 +115,7 @@ void Weapon9_aim_velocity_set();
 /* First frame of the flying piece (part 1): turns its model to the camera's pitch and the player's
    heading with a fixed roll, sends it from the muzzle at speed 0x32, and gives it range / 50 frames
    to fly. */
-void Weapon9_wave_init(SHOT_WORK *shot)
+void Weapon9_wave_init(WEAPON9_WORK *shot)
 {
     extern u8 Weapon9_shot_box[];
     A3SVec rotation;
@@ -122,8 +123,8 @@ void Weapon9_wave_init(SHOT_WORK *shot)
     s32 range;
 
     shot->body_box = Weapon9_shot_box;
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->state.hit_word_third = 0;
+    shot->state.hit_word_fourth = 0;
     shot->flags |= 6;
     shot->enable |= 0x20;
     rotation.x = shot->pitch = Camera_aim_pitch();
@@ -134,19 +135,19 @@ void Weapon9_wave_init(SHOT_WORK *shot)
     ScaleMatrix((u8 *)shot + 0x8C, &scale);
     Weapon9_aim_velocity_set(&shot->speed_x, 0x32);
     *(A3SVec *)&shot->x = D_800B5578;
-    M2C_FIELD(shot, A3SVec *, 0xAC) = *(A3SVec *)&shot->x;
+    *(A3SVec *)&shot->state.draw_x = *(A3SVec *)&shot->x;
     shot->x_fixed = shot->x << 16;
     shot->y_fixed = shot->y << 16;
     shot->z_fixed = shot->z << 16;
     *(A3Vec *)&shot->prev_x_fixed = *(A3Vec *)&shot->x_fixed;
     *(A3SVec *)&shot->prev_x = *(A3SVec *)&shot->x;
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x2808080;
+    shot->state.model_color = 0x2808080;
     Obj_model_set(shot, &shot->variant);
     Weapon9_wave_hit_add(shot);
-    shot->xE = 4;
+    shot->fade_timer = 4;
     range = Weapon_range_get(Player_work, 9);
     shot->mode = 1;
-    shot->xF = range / 50;
+    shot->life_timer = range / 50;
 }
 
 typedef struct { s32 x, y, z, w; } Fix_800D8C64;
@@ -154,11 +155,11 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C64;
 
 /* One frame of the flying piece: moves it by its velocity and hits. Goes to mode 2, where it fades,
    when its frames run out or it touches an object or the map. */
-void Weapon9_wave_fly(SHOT_WORK *shot) {
+void Weapon9_wave_fly(WEAPON9_WORK *shot) {
     extern s32 Shot_hit_check();
     void Weapon9_wave_hit_add();
 
-    if (--*(s8 *)&shot->xF == 0) {
+    if (--shot->life_timer == 0) {
         shot->mode = 2;
     } else if (Shot_hit_check(shot, 0) != 0) {
         shot->mode = 2;
@@ -168,9 +169,9 @@ void Weapon9_wave_fly(SHOT_WORK *shot) {
         shot->x_fixed += shot->speed_x << 8;
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
-        M2C_FIELD(shot, s16 *, 0xAC) = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
-        M2C_FIELD(shot, s16 *, 0xAE) = shot->y = M2C_FIELD(shot, s16 *, 0x22);
-        M2C_FIELD(shot, s16 *, 0xB0) = shot->z = M2C_FIELD(shot, s16 *, 0x26);
+        shot->state.draw_x = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
+        shot->state.draw_y = shot->y = M2C_FIELD(shot, s16 *, 0x22);
+        shot->state.draw_z = shot->z = M2C_FIELD(shot, s16 *, 0x26);
         Weapon9_wave_hit_add(shot);
     }
 }
@@ -182,7 +183,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8D68;
  * One frame of the flying piece fading out: it gets darker and shorter along its z axis by the count
  * at 0xE, and is freed when the count reaches 0.
  */
-void Weapon9_wave_fade(SHOT_WORK *shot) {
+void Weapon9_wave_fade(WEAPON9_WORK *shot) {
     void Pl_shot_free();
     u8 *matrix = (u8 *)shot + 0x8C;
     Short4_800D8D68 angle;
@@ -190,16 +191,16 @@ void Weapon9_wave_fade(SHOT_WORK *shot) {
     s32 step;
     s8 left;
 
-    step = (s8)shot->xE;
-    M2C_FIELD(shot, u32 *, 0xB4) = 0x2000000 | ((step << 5) << 16) | ((step << 5) << 8) | (step << 5);
+    step = shot->fade_timer;
+    shot->state.model_color = 0x2000000 | ((step << 5) << 16) | ((step << 5) << 8) | (step << 5);
     angle.x = (u16)shot->pitch;
     angle.y = (u16)shot->heading;
     angle.z = (u16)shot->roll;
     RotMatrixYXZ(&angle, matrix);
     scale.x = scale.y = 0x200;
-    scale.z = ((s8)shot->xE << 4) + 0x100;
+    scale.z = (shot->fade_timer << 4) + 0x100;
     ScaleMatrix(matrix, &scale);
-    left = --shot->xE;
+    left = --shot->fade_timer;
     if (left == 0) {
         Pl_shot_free(shot);
     }
@@ -253,7 +254,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8F50;
  * arm) and adds a hit capsule from a point out along that matrix's y axis to the shot's position.
  * The weapon's attack level sets its length and width. It draws nothing itself.
  */
-void Weapon9_blade_hit_add(SHOT_WORK *shot) {
+void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
     s32 Weapon_attack_get();
     void func_8007AC28();
     void ApplyMatrix();
@@ -306,9 +307,9 @@ void Weapon9_blade_hit_add(SHOT_WORK *shot) {
     vec.y = W_800D9798[level][0] + 0x1000;
     ScaleMatrix(matrix, &vec);
     Hit_capsule_add(&tip, Weapon9_blade_radius_tbl[level], &shot->x, Weapon9_blade_radius_tbl[level], 0x200, 0x4000, shot->id,
-                  (u8 *)shot + 0xBC, attack | 0x28000000, 0, 0x80);
-    M2C_FIELD(shot, s32 *, 0xBC) = 0;
-    M2C_FIELD(shot, s32 *, 0xC0) = 0;
+                  &shot->state.hit_word, attack | 0x28000000, 0, 0x80);
+    shot->state.hit_word = 0;
+    shot->state.hit_word_second = 0;
 }
 
 extern s8 D_800B56EC;
@@ -317,7 +318,7 @@ void Hit_capsule_add();
 
 /* An extra hit capsule for one frame, from 60 to 120 units ahead of the player along the aim and 80
    units above the player's position. The weapon's attack level sets its width. It draws nothing. */
-void Weapon9_near_hit_add(SHOT_WORK *shot)
+void Weapon9_near_hit_add(WEAPON9_WORK *shot)
 {
     extern s32 Weapon9_near_radius_tbl[];
     A3SVec direction, end, start;
@@ -336,22 +337,22 @@ void Weapon9_near_hit_add(SHOT_WORK *shot)
     start.x = (origin.x + (direction.x << 8)) >> 16;
     start.y = (origin.y + (direction.y << 8)) >> 16;
     start.z = (origin.z + (direction.z << 8)) >> 16;
-    Hit_capsule_add(&end, width, &start, width, 0x200, 0x4000, shot->id, (u8 *)shot + 0xC4, attack | 0x28000000, 0, 0x80);
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    Hit_capsule_add(&end, width, &start, width, 0x200, 0x4000, shot->id, &shot->state.hit_word_third, attack | 0x28000000, 0, 0x80);
+    shot->state.hit_word_third = 0;
+    shot->state.hit_word_fourth = 0;
 }
 
 /* Adds the flying piece's hit capsule, narrow at the front (its position) and wide at last frame's
    position, with an attack picked by the weapon's attack level. It draws nothing. */
-void Weapon9_wave_hit_add(SHOT_WORK *shot) {
+void Weapon9_wave_hit_add(WEAPON9_WORK *shot) {
     extern s32 Weapon9_wave_attack_tbl[];
     void Hit_capsule_add();
     s8 level = *(u8 *)&D_800B56EC;
 
-    Hit_capsule_add(&shot->x, 8, &shot->prev_x, 0x5C, 0x200, 0x4000, shot->id, (u8 *)shot + 0xC4,
+    Hit_capsule_add(&shot->x, 8, &shot->prev_x, 0x5C, 0x200, 0x4000, shot->id, &shot->state.hit_word_third,
                   Weapon9_wave_attack_tbl[level] | 0x08000000, 0, 0x80);
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->state.hit_word_third = 0;
+    shot->state.hit_word_fourth = 0;
 }
 
 /* Takes a new player shot for the flying piece (part 1) of this weapon and notes this shot's id in
@@ -400,16 +401,16 @@ typedef struct { s16 x, y, z, w; } Pos_800D9570;
 
 /* Puts the shot on the muzzle of the weapon at Player_work 0x170: both forms of its position and the
    copy at 0xAC. */
-void Weapon9_blade_pos_set(SHOT_WORK *shot) {
+void Weapon9_blade_pos_set(WEAPON9_WORK *shot) {
     Pos_800D9570 muzzle;
 
     muzzle = *(Pos_800D9570 *)&D_800B5578;
     shot->x_fixed = muzzle.x << 16;
     shot->y_fixed = muzzle.y << 16;
     shot->z_fixed = muzzle.z << 16;
-    M2C_FIELD(shot, s16 *, 0xAC) = shot->x = muzzle.x;
-    M2C_FIELD(shot, s16 *, 0xAE) = shot->y = muzzle.y;
-    M2C_FIELD(shot, s16 *, 0xB0) = shot->z = muzzle.z;
+    shot->state.draw_x = shot->x = muzzle.x;
+    shot->state.draw_y = shot->y = muzzle.y;
+    shot->state.draw_z = shot->z = muzzle.z;
 }
 
 typedef struct { s16 x, y, z, w; } Short4_800D9608;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "auto_draft.h"
@@ -1844,46 +1845,46 @@ typedef struct {
    for as long as the scene lasts. Step in byte 0xD, timer in byte 0xE. */
 void Scene60_player_walk(void *arg) {
     extern Spot_801048E0 D_80100108;
-    u8 *player = arg;
+    PLAYER_WORK *player = arg;
     u8 *scene = (u8 *)&Scene_work;
 
-    switch (*(s8 *)(player + 0xD)) {
+    switch ((s8)player->script_step) {
     case 0:
-        *(s16 *)(player + 0x438) = 0x174B;
-        *(s16 *)(player + 0x43A) = -1;
-        *(s16 *)(player + 0x43C) = 0x4DA0;
-        *(s16 *)(player + 0x440) = 0;
-        *(s16 *)(player + 0x442) = 0x524;
-        *(s16 *)(player + 0x444) = 0;
-        *(s32 *)(player + 0x428) = *(s16 *)(player + 0x438) << 16;
-        *(s32 *)(player + 0x42C) = *(s16 *)(player + 0x43A) << 16;
-        *(s32 *)(player + 0x430) = *(s16 *)(player + 0x43C) << 16;
-        player[0xD]++;
+        player->saved_x = 0x174B;
+        player->saved_y = -1;
+        player->saved_z = 0x4DA0;
+        M2C_FIELD(player, s16 *, 0x440) = 0;
+        M2C_FIELD(player, s16 *, 0x442) = 0x524;
+        M2C_FIELD(player, s16 *, 0x444) = 0;
+        player->saved_x_fixed = player->saved_x << 16;
+        player->saved_y_fixed = player->saved_y << 16;
+        player->saved_z_fixed = player->saved_z << 16;
+        player->script_step++;
     case 1:
-        player[0x448] = 0x30;
-        *(s32 *)(player + 0x184) = 0;
-        player[0xD]++;
+        player->script_anim = 0x30;
+        player->examine_obj = 0;
+        player->script_step++;
         break;
     case 2:
         if (scene[9] == 3) {
-            player[0xD]++;
+            player->script_step++;
         }
         break;
     case 3: {
         Spot_801048E0 point = D_80100108;
-        s16 turn = ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(player + 0x14, &point, *(s16 *)(player + 0x56), 0x40);
+        s16 turn = ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&player->x, &point, player->heading, 0x40);
 
-        *(s16 *)(player + 0x442) = (*(u16 *)(player + 0x442) + turn) & 0xFFF;
+        M2C_FIELD(player, s16 *, 0x442) = (M2C_FIELD(player, u16 *, 0x442) + turn) & 0xFFF;
         if (turn == 0) {
-            player[0x448] = 0xC;
-            player[0xE] = 0xA;
-            player[0xD]++;
+            player->script_anim = 0xC;
+            player->script_timer = 0xA;
+            player->script_step++;
         }
         break;
     }
     case 4:
-        if (--*(s8 *)(player + 0xE) == 0) {
-            player[0xD]++;
+        if (--*(s8 *)&player->script_timer == 0) {
+            player->script_step++;
         }
         break;
     case 5:
@@ -1897,10 +1898,10 @@ extern s32 (*Scene60_player_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
    then rounds the scripted place and the position into their s16 copies. */
-void Scene60_player_run(void *player) {
-    Scene60_player_tbl[M2C_FIELD(player, s8 *, 0xC)]();
-    Vec_fixed_to_short(player + 0x428, player + 0x438);
-    Vec_fixed_to_short(player + 0x1C, player + 0x14);
+void Scene60_player_run(PLAYER_WORK *player) {
+    Scene60_player_tbl[(s8)player->script_no]();
+    Vec_fixed_to_short(&player->saved_x_fixed, &player->saved_x);
+    Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
 
 M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);

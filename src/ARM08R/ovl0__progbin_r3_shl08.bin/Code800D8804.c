@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -24,7 +25,7 @@ typedef struct { s32 x, y, z, w; } Fix_800D8854;
    life in frames from the weapon's range, adds its first attack and plays sound 0x12D. A homing
    shot (0x80 or more in byte 3) with no aim point yet gives up its homing slot and flies
    straight. */
-void Weapon8_shot_init(SHOT_WORK *shot) {
+void Weapon8_shot_init(WEAPON8_WORK *shot) {
     extern s32 Camera_aim_pitch();
     extern s32 rand();
     extern void RotMatrixYXZ();
@@ -42,14 +43,14 @@ void Weapon8_shot_init(SHOT_WORK *shot) {
     s32 pitch;
 
     shot->body_box = Weapon8_shot_box;
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
+    shot->hit_word = 0;
     M2C_FIELD(shot, s32 *, 0xC8) = 0;
     shot->flags |= 6;
     shot->enable |= 0x20;
     pitch = Camera_aim_pitch();
     dir.vx = pitch + ((rand() & 7) - 4) * 2;
     matrix = (u8 *)shot + 0x8C;
-    dir.vy = (M2C_FIELD(shot, u16 *, 0x64) & 0xFFF) + ((rand() & 7) - 4) * 2;
+    dir.vy = (shot->aim_yaw & 0xFFF) + ((rand() & 7) - 4) * 2;
     dir.vz = 0;
     RotMatrixYXZ(&dir, matrix);
     dir.vx = 0;
@@ -66,23 +67,23 @@ void Weapon8_shot_init(SHOT_WORK *shot) {
     shot->accel_x = 0;
     shot->accel_y = 0;
     shot->accel_z = 0;
-    M2C_FIELD(shot, s16 *, 0x7C) = 0;
+    shot->solid_touch = 0;
     M2C_FIELD(shot, s16 *, 0xAC) = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
     M2C_FIELD(shot, s16 *, 0xAE) = shot->y = M2C_FIELD(shot, s16 *, 0x22);
     M2C_FIELD(shot, s16 *, 0xB0) = shot->z = M2C_FIELD(shot, s16 *, 0x26);
     *(Fix_800D8854 *)&shot->prev_x_fixed = *(Fix_800D8854 *)&shot->x_fixed;
     *(Sv_800D8854 *)&shot->prev_x = *(Sv_800D8854 *)&shot->x;
-    M2C_FIELD(shot, Sv_800D8854 *, 0xD4) = *(Sv_800D8854 *)&shot->x;
-    M2C_FIELD(shot, Sv_800D8854 *, 0xDC) = M2C_FIELD(shot, Sv_800D8854 *, 0xD4);
-    M2C_FIELD(shot, Sv_800D8854 *, 0xE4) = M2C_FIELD(shot, Sv_800D8854 *, 0xDC);
-    M2C_FIELD(shot, Sv_800D8854 *, 0xEC) = M2C_FIELD(shot, Sv_800D8854 *, 0xE4);
+    *(Sv_800D8854 *)&shot->trail_1[0] = *(Sv_800D8854 *)&shot->x;
+    *(Sv_800D8854 *)&shot->trail_2[0] = *(Sv_800D8854 *)&shot->trail_1[0];
+    *(Sv_800D8854 *)&shot->trail_3[0] = *(Sv_800D8854 *)&shot->trail_2[0];
+    *(Sv_800D8854 *)&shot->trail_4[0] = *(Sv_800D8854 *)&shot->trail_3[0];
     M2C_FIELD(shot, s32 *, 0xB4) = 0x808080;
     Obj_model_set(shot, 0);
-    if (shot->variant >= 0x80 && (M2C_FIELD(shot, s32 *, 0xBC) | M2C_FIELD(shot, s32 *, 0xC0)) == 0) {
-        Homing_slot_free((s8)shot->xD);
+    if (shot->variant >= 0x80 && (*(s32 *)&shot->target_x | *(s32 *)&shot->target_z) == 0) {
+        Homing_slot_free(shot->homing_slot);
         shot->variant = 0;
     }
-    shot->xB = Weapon_range_get(Player_work, 8);
+    shot->life_timer = Weapon_range_get(Player_work, 8);
     shot->mode++;
     Weapon8_shot_hit_add(shot);
     Sound_call2(0x12D, &shot->x);
@@ -102,7 +103,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
  * level; the shot is freed when its life at 0xB runs out. The four earlier positions at 0xD4 are
  * its trail.
  */
-void Weapon8_shot_fly(SHOT_WORK *shot) {
+void Weapon8_shot_fly(WEAPON8_WORK *shot) {
     s32 Shot_hit_check();
     void Pl_shot_free();
     void Homing_slot_free();
@@ -119,28 +120,28 @@ void Weapon8_shot_fly(SHOT_WORK *shot) {
     u8 left;
     s32 speed;
 
-    if (Shot_hit_check(shot, 0x20) || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0x20) || shot->solid_touch != 0) {
         Pl_shot_free(shot);
         if (shot->variant >= 0x80) {
-            Homing_slot_free((s8)shot->xD);
+            Homing_slot_free(shot->homing_slot);
         }
         Weapon8_blast_spawn(shot);
     }
     *(Fixed4_800D8AE0 *)&shot->prev_x_fixed = *(Fixed4_800D8AE0 *)&shot->x_fixed;
     *(Short4_800D8AE0 *)&shot->prev_x = *(Short4_800D8AE0 *)&shot->x;
-    M2C_FIELD(shot, Short4_800D8AE0 *, 0xEC) = M2C_FIELD(shot, Short4_800D8AE0 *, 0xE4);
-    M2C_FIELD(shot, Short4_800D8AE0 *, 0xE4) = M2C_FIELD(shot, Short4_800D8AE0 *, 0xDC);
-    M2C_FIELD(shot, Short4_800D8AE0 *, 0xDC) = M2C_FIELD(shot, Short4_800D8AE0 *, 0xD4);
-    M2C_FIELD(shot, Short4_800D8AE0 *, 0xD4) = *(Short4_800D8AE0 *)&shot->x;
-    left = shot->xB;
-    shot->xB = left + 0xFF;
+    *(Short4_800D8AE0 *)&shot->trail_4[0] = *(Short4_800D8AE0 *)&shot->trail_3[0];
+    *(Short4_800D8AE0 *)&shot->trail_3[0] = *(Short4_800D8AE0 *)&shot->trail_2[0];
+    *(Short4_800D8AE0 *)&shot->trail_2[0] = *(Short4_800D8AE0 *)&shot->trail_1[0];
+    *(Short4_800D8AE0 *)&shot->trail_1[0] = *(Short4_800D8AE0 *)&shot->x;
+    left = shot->life_timer;
+    shot->life_timer = left + 0xFF;
     model_part = (u8 *)shot + 0x88;
     if (left != 0) {
         if (shot->variant >= 0x80) {
-            if ((M2C_FIELD(shot, s32 *, 0xBC) | M2C_FIELD(shot, s32 *, 0xC0)) != 0) {
-                diff.x = M2C_FIELD(shot, s16 *, 0xBC) - shot->x;
-                diff.y = M2C_FIELD(shot, s16 *, 0xBE) - shot->y;
-                diff.z = M2C_FIELD(shot, s16 *, 0xC0) - shot->z;
+            if ((*(s32 *)&shot->target_x | *(s32 *)&shot->target_z) != 0) {
+                diff.x = shot->target_x - shot->x;
+                diff.y = shot->target_y - shot->y;
+                diff.z = shot->target_z - shot->z;
                 if (TOO_FAR_800D8AE0(diff.x) || TOO_FAR_800D8AE0(diff.y) || TOO_FAR_800D8AE0(diff.z)) {
                     diff.x >>= 2;
                     diff.y >>= 2;
@@ -150,7 +151,7 @@ void Weapon8_shot_fly(SHOT_WORK *shot) {
                 Vec_turn_toward(&turned, &toward, &shot->speed_x, 0x424, 0xF746EA4);
                 *(Short4_800D8AE0 *)&shot->speed_x = turned;
             } else {
-                Homing_slot_free((s8)shot->xD);
+                Homing_slot_free(shot->homing_slot);
                 shot->variant = 0;
             }
         }
@@ -164,7 +165,7 @@ void Weapon8_shot_fly(SHOT_WORK *shot) {
     } else {
         Pl_shot_free(shot);
         if (shot->variant >= 0x80) {
-            Homing_slot_free((s8)shot->xD);
+            Homing_slot_free(shot->homing_slot);
         }
         return;
     }
@@ -178,7 +179,7 @@ void Hit_capsule_add();
 
 /* Adds this frame's hit capsule from the shot's position back to last frame's, carrying the weapon's
    attack; a set byte at 0xC changes the hit group from 0x4000 to 0x6000. It draws nothing. */
-void Weapon8_shot_hit_add(SHOT_WORK *shot)
+void Weapon8_shot_hit_add(WEAPON8_WORK *shot)
 {
     s16 last[4];
     s32 attack = Weapon_attack_get(Player_work, 8);
@@ -186,10 +187,10 @@ void Weapon8_shot_hit_add(SHOT_WORK *shot)
     last[0] = (u16)shot->prev_x;
     last[1] = (u16)shot->prev_y;
     last[2] = (u16)shot->prev_z;
-    if ((s8)shot->xC != 0) {
-        Hit_capsule_add(&shot->x, 0x30, last, 0x30, 0x200, 0x6000, shot->id, (u8 *)shot + 0xC4, attack | 0x88000000, 0, 0x80);
+    if (shot->alt_hit_group != 0) {
+        Hit_capsule_add(&shot->x, 0x30, last, 0x30, 0x200, 0x6000, shot->id, &shot->hit_word, attack | 0x88000000, 0, 0x80);
     } else {
-        Hit_capsule_add(&shot->x, 0x30, last, 0x30, 0x200, 0x4000, shot->id, (u8 *)shot + 0xC4, attack | 0x88000000, 0, 0x80);
+        Hit_capsule_add(&shot->x, 0x30, last, 0x30, 0x200, 0x4000, shot->id, &shot->hit_word, attack | 0x88000000, 0, 0x80);
     }
 }
 
@@ -218,7 +219,7 @@ void Weapon8_blast_spawn(u8 *actor) {
  * Draws the shot's trail as four shaded, see-through 3D lines: from its position through the four
  * earlier ones kept from 0xD4, one colour at each end of a line.
  */
-void Weapon8_trail_draw(SHOT_WORK *shot) {
+void Weapon8_trail_draw(WEAPON8_WORK *shot) {
     u32 *Line_queue_alloc();
     extern u32 W_800D90F8[];
     extern u32 W_800D90FC[];
@@ -230,9 +231,9 @@ void Weapon8_trail_draw(SHOT_WORK *shot) {
     if (line != 0) {
         line[0] = *(u32 *)&shot->x;
         line[1] = W_800D90FC[0] | 0x52000000;
-        line[2] = M2C_FIELD(shot, u32 *, 0xD4);
+        line[2] = *(u32 *)&shot->trail_1[0];
         line[3] = W_800D90F8[0];
-        line[4] = (shot->z << 16) | M2C_FIELD(shot, u16 *, 0xD8);
+        line[4] = (shot->z << 16) | (u16)shot->trail_1[2];
         line[6] = 0xE1000020;
     }
     for (i = 0; i < 3; i++) {

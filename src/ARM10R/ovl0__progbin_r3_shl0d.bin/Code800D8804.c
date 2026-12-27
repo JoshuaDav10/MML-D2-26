@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -21,7 +22,7 @@ void Sound_call2();
 /* First frame of weapon 13's beam (the Shining Laser): takes its speed, width, attack and thickness
    from the weapon's distance level and attack value, aims it, clears its eight pairs of hit words,
    adds its first attack and plays sound 0x136. */
-void Weapon13_beam_init(SHOT_WORK *shot)
+void Weapon13_beam_init(WEAPON13_WORK *shot)
 {
     extern u8 W_800D9260[];
     extern u8 W_800D9258[];
@@ -43,14 +44,14 @@ void Weapon13_beam_init(SHOT_WORK *shot)
     shot->flags |= 6;
     shot->enable |= 0x20;
     level = Player_work[0x55E];
-    M2C_FIELD(shot, u8 *, 0xBD) = 8;
-    M2C_FIELD(shot, u8 *, 0xBE) = W_800D9260[level];
-    M2C_FIELD(shot, u8 *, 0xBF) = W_800D9258[level];
-    M2C_FIELD(shot, s32 *, 0xC0) = W_800D9268[level];
-    M2C_FIELD(shot, s32 *, 0xC4) = Weapon_attack_get(Player_work, 0xD);
-    M2C_FIELD(shot, s32 *, 0xC8) = W_800D9288[level];
+    shot->state.beam_length = 8;
+    shot->state.length_scale = W_800D9260[level];
+    shot->state.unit_step = W_800D9258[level];
+    shot->state.beam_width = W_800D9268[level];
+    shot->state.attack_power = Weapon_attack_get(Player_work, 0xD);
+    shot->state.beam_thickness = W_800D9288[level];
     Weapon13_beam_aim(shot);
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x2808080;
+    shot->draw_color = 0x2808080;
     Obj_model_set(shot, 0);
     for (i = 0; i < 16; i++) {
         *(s32 *)((u8 *)shot + i * 4 + 0xCC) = 0;
@@ -64,7 +65,7 @@ void Weapon13_beam_init(SHOT_WORK *shot)
    one unit of ammo (0x7FFF is unlimited). When the fire key is let go, the arm is no longer busy or
    the ammo is gone it plays sound 0x137 and ends. The colour set on a touch is the one the beam
    already has. */
-void Weapon13_beam_step(SHOT_WORK *shot) {
+void Weapon13_beam_step(WEAPON13_WORK *shot) {
     extern u8 Weapon_fire_stop_check();
     extern s32 Weapon13_beam_map_trace();
     void Weapon13_beam_hit_add();
@@ -74,7 +75,7 @@ void Weapon13_beam_step(SHOT_WORK *shot) {
     u8 *beam;
 
     beam = (u8 *)shot + 0xBC;
-    M2C_FIELD(shot, u8 *, 0xBD) = (M2C_FIELD(shot, u8 *, 0xBD) < 0x40) ? M2C_FIELD(shot, u8 *, 0xBD) + 8 : 0x40;
+    shot->state.beam_length = (shot->state.beam_length < 0x40) ? shot->state.beam_length + 8 : 0x40;
     if (Weapon_fire_stop_check(shot) != 0) {
         goto remove;
     } else {
@@ -84,7 +85,7 @@ void Weapon13_beam_step(SHOT_WORK *shot) {
             beam[1] = blocked;
         }
         if (Weapon13_beam_touch_check(shot) != 0) {
-            M2C_FIELD(shot, s32 *, 0xB4) = 0x2808080;
+            shot->draw_color = 0x2808080;
         }
         if (D_800B5712[0] == 0) {
         remove:
@@ -127,7 +128,7 @@ void ApplyMatrix();
 /* Aims the beam from the muzzle along the camera's pitch and the player's heading, with a roll that
    steps each frame. Sets the start point, the step of one length unit at 0x44, and the matrix scaled
    to the beam's length. */
-void Weapon13_beam_aim(SHOT_WORK *shot)
+void Weapon13_beam_aim(WEAPON13_WORK *shot)
 {
     A3Vec scale;
     A3SVec rotation, muzzle;
@@ -135,13 +136,13 @@ void Weapon13_beam_aim(SHOT_WORK *shot)
     rotation.x = Camera_aim_pitch();
     rotation.y = Player_heading & 0xFFF;
     rotation.z = (*(u16 *)0x1F800002 & 0xF) << 8;
-    RotMatrixYXZ(&rotation, (u8 *)shot + 0x8C);
+    RotMatrixYXZ(&rotation, &shot->draw_matrix[0]);
     scale.x = scale.y = scale.z = 0x1000;
-    ScaleMatrix((u8 *)shot + 0x8C, &scale);
+    ScaleMatrix(&shot->draw_matrix[0], &scale);
     rotation.x = 0;
     rotation.y = 0;
     rotation.z = -0x1000;
-    ApplyMatrix((u8 *)shot + 0x8C, &rotation, &scale);
+    ApplyMatrix(&shot->draw_matrix[0], &rotation, &scale);
     shot->speed_x = (u32)(scale.x * 15) >> 3;
     shot->speed_y = (u32)(scale.y * 15) >> 3;
     shot->speed_z = (u32)(scale.z * 15) >> 3;
@@ -149,17 +150,17 @@ void Weapon13_beam_aim(SHOT_WORK *shot)
     shot->x_fixed = (muzzle.x << 16) + (shot->speed_x << 8);
     shot->y_fixed = (muzzle.y << 16) + (shot->speed_y << 8);
     shot->z_fixed = (muzzle.z << 16) + (shot->speed_z << 8);
-    M2C_FIELD(shot, u16 *, 0xAC) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    M2C_FIELD(shot, u16 *, 0xAE) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    M2C_FIELD(shot, u16 *, 0xB0) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
+    shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
+    shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
     *(A3Vec *)&shot->prev_x_fixed = *(A3Vec *)&shot->x_fixed;
     *(A3SVec *)&shot->prev_x = *(A3SVec *)&shot->x;
-    shot->speed_x = (scale.x * M2C_FIELD(shot, s8 *, 0xBF)) >> 4;
-    shot->speed_y = (scale.y * M2C_FIELD(shot, s8 *, 0xBF)) >> 4;
-    shot->speed_z = (scale.z * M2C_FIELD(shot, s8 *, 0xBF)) >> 4;
-    scale.x = scale.y = M2C_FIELD(shot, s32 *, 0xC8);
-    scale.z = M2C_FIELD(shot, s8 *, 0xBE) * M2C_FIELD(shot, u8 *, 0xBD);
-    ScaleMatrix((u8 *)shot + 0x8C, &scale);
+    shot->speed_x = (scale.x * shot->state.unit_step) >> 4;
+    shot->speed_y = (scale.y * shot->state.unit_step) >> 4;
+    shot->speed_z = (scale.z * shot->state.unit_step) >> 4;
+    scale.x = scale.y = shot->state.beam_thickness;
+    scale.z = shot->state.length_scale * shot->state.beam_length;
+    ScaleMatrix(&shot->draw_matrix[0], &scale);
 }
 
 typedef struct { s16 x, y, z, pad; } Sv_800D8D08;
@@ -169,7 +170,7 @@ typedef struct { u8 pad0; u8 length; u8 pad2[2]; s32 width; s32 color; } Trail_8
 /* Adds the beam's hit capsules, one for each full 8 units of its length and a shorter one for the
    rest, and clears hit words for each. It draws nothing. The hit words handed over step by 4 bytes
    but the ones cleared step by 8: a slip of the original, for each capsule needs a pair. */
-void Weapon13_beam_hit_add(SHOT_WORK *shot) {
+void Weapon13_beam_hit_add(WEAPON13_WORK *shot) {
     void Hit_capsule_add();
     Vec_800D8D08 step;
     Sv_800D8D08 far_end;
@@ -221,21 +222,21 @@ typedef struct { s16 x, y, z, w; } Short4_800D9010;
  * returns its number (from 1) and, on one frame in four, leaves an effect of kind 0x8A there.
  * Returns 0 when the whole length is clear.
  */
-s32 Weapon13_beam_map_trace(SHOT_WORK *shot) {
+s32 Weapon13_beam_map_trace(WEAPON13_WORK *shot) {
     s32 Map_move_check();
     u8 *Effect_alloc();
     extern u8 Weapon13_beam_box[];
     Vector_800D9010 step;
     Short4_800D9010 next;
     Short4_800D9010 point;
-    u8 *beam = (u8 *)shot + 0xBC;
+    WEAPON13_STATE *beam = &shot->state;
     EFFECT_WORK *spark;
     u8 i;
 
     step.x = shot->speed_x << 8;
     step.y = shot->speed_y << 8;
     step.z = shot->speed_z << 8;
-    for (i = 0; i < beam[1]; i++) {
+    for (i = 0; i < beam->beam_length; i++) {
         next.x = (shot->x_fixed + step.x * (u8)(i + 1)) >> 16;
         next.y = (shot->y_fixed + step.y * (u8)(i + 1)) >> 16;
         next.z = (shot->z_fixed + step.z * (u8)(i + 1)) >> 16;
@@ -263,12 +264,12 @@ s32 Weapon13_beam_map_trace(SHOT_WORK *shot) {
 /* 1 if the top byte of any 8-byte slot from 0xCC, one for each 8 units of length, is set: the beam
    touched something. The capsules get their words 4 bytes apart, so a touch of every second capsule
    is missed. */
-s32 Weapon13_beam_touch_check(u8 *shot)
+s32 Weapon13_beam_touch_check(WEAPON13_WORK *shot)
 {
     u8 i;
 
-    for (i = 0; i < shot[0xBD] / 8; i++) {
-        if (*(s32 *)(shot + i * 8 + 0xCC) & 0xFF000000) {
+    for (i = 0; i < shot->state.beam_length / 8; i++) {
+        if (*(s32 *)((u8 *)shot + i * 8 + 0xCC) & 0xFF000000) {
             return 1;
         }
     }

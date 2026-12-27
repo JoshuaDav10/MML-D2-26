@@ -1,9 +1,10 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 
 /* Keep these routines in link order. */
 /* Runs the sight probes, then returns the work record of the nearest target the player has seen (within
    2000 units), or 0; unseen ones are queued for a probe. A new choice is kept for 0x18 frames. */
-s32 Target_nearest(u8 *player) {
+s32 Target_nearest(PLAYER_WORK *player) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800358F0;
     typedef struct { SVec_800358F0 pos; u32 attr; } Rec_800358F0;
     typedef struct { u8 b[0x14]; } Slot_800358F0;
@@ -35,14 +36,14 @@ s32 Target_nearest(u8 *player) {
     }
     nearestDist = 0x3D0900;
     nearest = -1;
-    side = player[1];
+    side = player->id;
     count = Hit_count;
     if (side != 0) {
         groups = D_80097D03;
     } else {
         groups = D_80097D02;
     }
-    here = *(SVec_800358F0 *)(player + 0x14);
+    here = *(SVec_800358F0 *)&player->x;
     for (i = 0; i < count; i++) {
         if ((groups << (*(u16 *)&Hit_list[i].pos.pad >> 13)) & 0x80) {
             bits = *(s32 *)((Hit_list[i].attr & 0x7FFFFF) + 4);

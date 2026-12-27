@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/eve_work_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
@@ -178,23 +179,23 @@ u8 *Model_find(s32);
 
 /* Init of event work 0x10: finds the model of its variant (frees itself if not loaded) and starts
  * the variant's texture animation. */
-void Eve_work10_init(EVE_OBJ_WORK *work) {
+void Eve_work10_init(EVE_WORK10_OBJ_WORK *work) {
     u8 *model = Model_find(Eve_work10_model_id_tbl[work->variant]);
 
-    M2C_FIELD(work, u8 **, 0x20) = model;
+    work->model = model;
     if (model == 0) {
         Close_EVE_WORK(work);
         return;
     }
     if (work->variant == 0) {
-        work->xC = 0;
+        work->anim_script = 0;
     } else if (work->variant == 2) {
-        work->xC = 3;
+        work->anim_script = 3;
     } else {
-        work->xC = 1;
+        work->anim_script = 1;
     }
-    work->xD = 0;
-    work->xE = Eve_work10_anim_tbl[(s8)work->xC][0];
+    work->anim_index = 0;
+    work->anim_timer = Eve_work10_anim_tbl[work->anim_script][0];
     work->mode++;
 }
 
@@ -213,7 +214,7 @@ extern u8 Player_work;
 void Sce_flag_off();
 s32 Pl_control_take_try();
 void Pl_control_return();
-void Eve_work10_anim_move(EVE_OBJ_WORK *actor);
+void Eve_work10_anim_move(EVE_WORK10_OBJ_WORK *actor);
 void Eve_work10_message_show(void);
 
 /* Talk of event work 0x10: takes the player into mode 3, plays texture animation 1, shows a
@@ -290,26 +291,26 @@ extern St03PanelRect Eve_work10_uv_tbl[];
 /* One frame of the texture animation of event work 0x10: counts down and, at the end of a step,
  * writes the next frame's coordinates into the first quad of its model. A step time of 0 holds,
  * 0xFF loops. Every step is given the time of the script's first step. */
-void Eve_work10_anim_move(EVE_OBJ_WORK *work) {
+void Eve_work10_anim_move(EVE_WORK10_OBJ_WORK *work) {
     St03PanelRect rect;
     St03Panel panel;
     u8 *step;
 
-    step = Eve_work10_anim_tbl[(s8)work->xC] + (s8)work->xD * 2;
+    step = Eve_work10_anim_tbl[work->anim_script] + work->anim_index * 2;
     if (step[0] == 0) {
         return;
     }
-    Model_quads_get(&panel, M2C_FIELD(work, void **, 0x20), 0, Eve_work10_quad_group_tbl[work->variant]);
-    if (--*(s8 *)&work->xE == 0) {
+    Model_quads_get(&panel, (void *)work->model, 0, Eve_work10_quad_group_tbl[work->variant]);
+    if (--work->anim_timer == 0) {
         step += 2;
-        work->xD++;
+        work->anim_index++;
         if (step[0] == 0xFF) {
-            work->xD = 0;
-            step = Eve_work10_anim_tbl[(s8)work->xC];
+            work->anim_index = 0;
+            step = Eve_work10_anim_tbl[work->anim_script];
         } else if (step[0] == 0) {
             return;
         }
-        work->xE = Eve_work10_anim_tbl[(s8)work->xC][0];
+        work->anim_timer = Eve_work10_anim_tbl[work->anim_script][0];
     }
     Quad_uv_get(&rect, panel.data, 0);
     rect.b0 = Eve_work10_uv_tbl[((s8 *)step)[1]].b0;
@@ -383,22 +384,22 @@ extern u8 D_8011C9FD[];
 
 /* Sets up event work 0x11: finds models 0x130000 and 0x130200 (frees itself if either is missing)
  * and starts five texture animations at their first step. */
-void Eve_work11_init(EVE_OBJ_WORK *work) {
-    if ((M2C_FIELD(work, u8 **, 0x1C) = Model_find(0x130000)) == 0
-        || (M2C_FIELD(work, u8 **, 0x20) = Model_find(0x130200)) == 0) {
+void Eve_work11_init(EVE_WORK11_OBJ_WORK *work) {
+    if ((work->model_1 = Model_find(0x130000)) == 0
+        || (work->model_2 = Model_find(0x130200)) == 0) {
         Close_EVE_WORK(work);
         return;
     }
-    work->xD = 0;
+    work->tex_step_2 = 0;
     *(u8 *)&work->examine_box = 0;
-    work->xF = 0;
-    work->xE = 0;
-    work->xC = 0;
+    work->tex_step_4 = 0;
+    work->tex_step_3 = 0;
+    work->tex_step_1 = 0;
     M2C_FIELD(work, u8 *, 0x11) = D_8011C915[0];
-    M2C_FIELD(work, u8 *, 0x12) = D_8011C94F[work->xD * 2];
-    M2C_FIELD(work, u8 *, 0x13) = D_8011C989[work->xE * 2];
-    M2C_FIELD(work, u8 *, 0x14) = D_8011C9C3[work->xF * 2];
-    M2C_FIELD(work, u8 *, 0x15) = D_8011C9FD[*(u8 *)&work->examine_box * 2];
+    M2C_FIELD(work, u8 *, 0x12) = D_8011C94F[work->tex_step_2 * 2];
+    M2C_FIELD(work, u8 *, 0x13) = D_8011C989[work->tex_step_3 * 2];
+    work->tex_wait_4 = D_8011C9C3[work->tex_step_4 * 2];
+    work->tex_wait_5 = D_8011C9FD[*(u8 *)&work->examine_box * 2];
     work->mode++;
 }
 

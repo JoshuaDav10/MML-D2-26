@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 typedef struct ENTITY_FUNCS {
@@ -169,10 +170,10 @@ extern s32 (*Scene61_player_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
    then rounds the scripted place and the position into their s16 copies. */
-void Scene61_player_run(void *player) {
-    Scene61_player_tbl[M2C_FIELD(player, s8 *, 0xC)]();
-    Vec_fixed_to_short(player + 0x428, player + 0x438);
-    Vec_fixed_to_short(player + 0x1C, player + 0x14);
+void Scene61_player_run(PLAYER_WORK *player) {
+    Scene61_player_tbl[(s8)player->script_no]();
+    Vec_fixed_to_short(&player->saved_x_fixed, &player->saved_x);
+    Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
 
 M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);

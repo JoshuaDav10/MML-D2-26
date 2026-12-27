@@ -1,6 +1,7 @@
 #include "common.h"
-#include "rock_neo/scene_work.h"
+#include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/scene_work.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_sequence_work.h"
@@ -799,20 +800,20 @@ void func_801015EC(u8 *actor) {
 M2C_UNK Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 
 /* Action 2: starts animation 3 and moves forward at 0x1A for 24 frames, then stays. */
-void Big_actor0B_act_walk(OBJ_WORK *actor) {
+void Big_actor0B_act_walk(BIG_ACTOR0B_WORK *actor) {
     u8 frames;
     u8 step;
 
     step = actor->step;
     switch (step) {                              /* irregular */
     case 0:
-        actor->xC = 0U;
+        actor->walk_frames = 0U;
         Obj_anim_set(actor, 3, 0);
         actor->step++;
         return;
     case 1:
-        frames = actor->xC + 1;
-        actor->xC = frames;
+        frames = actor->walk_frames + 1;
+        actor->walk_frames = frames;
         if ((s8) frames == 0x18) {
             actor->step++;
         }
@@ -891,9 +892,9 @@ extern s32 (*Big_actor0B_act_tbl[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void Big_actor0B_play(OBJ_WORK *actor) {
+void Big_actor0B_play(BIG_ACTOR0B_WORK *actor) {
     Big_actor0B_act_tbl[actor->act]();
-    if ((s8)actor->xD == 0) {
+    if ((s8)actor->anim_hold == 0) {
         Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
@@ -901,7 +902,7 @@ void Big_actor0B_play(OBJ_WORK *actor) {
 }
 
 void Big_actor0B_init(OBJ_WORK *work);
-void Big_actor0B_play(OBJ_WORK *work);
+void Big_actor0B_play(BIG_ACTOR0B_WORK *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
 void Big_actor0B_main(OBJ_WORK *actor) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -18,7 +19,7 @@ typedef struct { s32 x, y, z, w; } Fix_800D8840;
 /* First frame of weapon 12 (the Shield Arm): aims it along the camera's pitch and the player's
    heading, starts it 4 frames of travel ahead of the muzzle, sizes it by the weapon's special
    level, and plays sound 0x134. */
-void Weapon12_shield_init(SHOT_WORK *shot) {
+void Weapon12_shield_init(WEAPON12_WORK *shot) {
     extern void Homing_slot_free();
     extern s16 Camera_aim_pitch();
     extern void RotMatrixYXZ();
@@ -38,20 +39,20 @@ void Weapon12_shield_init(SHOT_WORK *shot) {
     u8 *matrix;
 
     shot->body_box = Weapon12_shield_box;
-    M2C_FIELD(shot, s32 *, 0xBC) = 0;
+    shot->guard_hit_word = 0;
     M2C_FIELD(shot, s32 *, 0xC0) = 0;
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
+    shot->hit_word = 0;
     M2C_FIELD(shot, s32 *, 0xC8) = 0;
     shot->flags |= 6;
     shot->enable |= 0x20;
-    Homing_slot_free((s8)shot->xD);
-    shot->xF = D_800B5708;
+    Homing_slot_free(shot->homing_slot);
+    shot->special_level = D_800B5708;
     dir.vx = Camera_aim_pitch();
-    matrix = (u8 *)shot + 0x8C;
+    matrix = &shot->draw_matrix[0];
     dir.vy = Player_heading & 0xFFF;
     dir.vz = 0;
     RotMatrixYXZ(&dir, matrix);
-    vec.vx = vec.vy = vec.vz = Weapon12_shield_scale_tbl[(s8)shot->xF];
+    vec.vx = vec.vy = vec.vz = Weapon12_shield_scale_tbl[shot->special_level];
     ScaleMatrix(matrix, &vec);
     dir.vx = 0;
     dir.vy = 0;
@@ -64,12 +65,12 @@ void Weapon12_shield_init(SHOT_WORK *shot) {
     shot->x_fixed = (muzzle.vx << 16) + (shot->speed_x << 10);
     shot->y_fixed = (muzzle.vy << 16) + (shot->speed_y << 10);
     shot->z_fixed = (muzzle.vz << 16) + (shot->speed_z << 10);
-    M2C_FIELD(shot, s16 *, 0xAC) = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
-    M2C_FIELD(shot, s16 *, 0xAE) = shot->y = M2C_FIELD(shot, s16 *, 0x22);
-    M2C_FIELD(shot, s16 *, 0xB0) = shot->z = M2C_FIELD(shot, s16 *, 0x26);
+    shot->draw_x = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
+    shot->draw_y = shot->y = M2C_FIELD(shot, s16 *, 0x22);
+    shot->draw_z = shot->z = M2C_FIELD(shot, s16 *, 0x26);
     *(Fix_800D8840 *)&shot->prev_x_fixed = *(Fix_800D8840 *)&shot->x_fixed;
     *(Sv_800D8840 *)&shot->prev_x = *(Sv_800D8840 *)&shot->x;
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x2808080;
+    shot->draw_color = 0x2808080;
     Obj_model_set(shot, 0);
     Weapon12_shield_hit_add(shot);
     Sound_call2(0x134, &shot->x);
@@ -87,7 +88,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8A88;
  * (the main program then makes the player invincible), and bits 0 and 1 when this shot's own hit words
  * show flags 0x0C000000 (bit 1 pushes the player back). Ends with sound 0x135.
  */
-void Weapon12_shield_step(SHOT_WORK *shot) {
+void Weapon12_shield_step(WEAPON12_WORK *shot) {
     u8 Weapon_fire_stop_check();
     u8 Weapon12_shot_near_check();
     void Sound_call2();
@@ -111,9 +112,9 @@ void Weapon12_shield_step(SHOT_WORK *shot) {
 
     model_part = (u8 *)shot + 0x88;
     if (Weapon_fire_stop_check(shot) == 0) {
-        M2C_FIELD(shot, u32 *, 0xB4) = 0x2808080;
-        if (M2C_FIELD(shot, u32 *, 0xC4) & 0x0C000000) {
-            M2C_FIELD(shot, u32 *, 0xB4) = 0x2E0E0E0;
+        shot->draw_color = 0x2808080;
+        if ((u32)shot->hit_word & 0x0C000000) {
+            shot->draw_color = 0x2E0E0E0;
             D_800B55FC[0] |= 3;
         } else if (Weapon12_shot_near_check(shot) != 0) {
             D_800B55FC[0] |= 1;
@@ -130,12 +131,12 @@ running:
     if (ammo != 0x7FFF) {
         D_800B570A[0] = ammo - 1;
     }
-    matrix = (u8 *)shot + 0x8C;
+    matrix = &shot->draw_matrix[0];
     angle.x = Camera_aim_pitch();
     angle.y = Player_heading & 0xFFF;
     angle.z = 0;
     RotMatrixYXZ(&angle, matrix);
-    vec.x = vec.y = vec.z = Weapon12_shield_scale_tbl[(s8)shot->xF];
+    vec.x = vec.y = vec.z = Weapon12_shield_scale_tbl[shot->special_level];
     ScaleMatrix(matrix, &vec);
     angle.x = 0;
     angle.y = 0;
@@ -176,7 +177,7 @@ void Hit_sphere_add();
 
 /* Adds two hit spheres at one point 4 frames of travel ahead: one in group 0 with attack value 1 and
    one in group 0x4000, sized by the byte at 0xF; then clears the hit words. It draws nothing. */
-void Weapon12_shield_hit_add(SHOT_WORK *shot)
+void Weapon12_shield_hit_add(WEAPON12_WORK *shot)
 {
     extern s32 Weapon12_shield_radius_tbl[];
     s16 point[4];
@@ -184,11 +185,11 @@ void Weapon12_shield_hit_add(SHOT_WORK *shot)
     point[0] = (shot->x_fixed + (shot->speed_x << 10)) >> 16;
     point[1] = (shot->y_fixed + (shot->speed_y << 10)) >> 16;
     point[2] = (shot->z_fixed + (shot->speed_z << 10)) >> 16;
-    Hit_sphere_add(point, Weapon12_shield_radius_tbl[(s8)shot->xF], 0, 0, shot->id, (u8 *)shot + 0xC4, 0x2000001, 0, 0x80);
-    Hit_sphere_add(point, Weapon12_shield_radius_tbl[(s8)shot->xF], 0, 0x4000, shot->id, (u8 *)shot + 0xBC, 0x28000001, 0, 0x80);
-    M2C_FIELD(shot, s32 *, 0xBC) = 0;
+    Hit_sphere_add(point, Weapon12_shield_radius_tbl[shot->special_level], 0, 0, shot->id, &shot->hit_word, 0x2000001, 0, 0x80);
+    Hit_sphere_add(point, Weapon12_shield_radius_tbl[shot->special_level], 0, 0x4000, shot->id, &shot->guard_hit_word, 0x28000001, 0, 0x80);
+    shot->guard_hit_word = 0;
     M2C_FIELD(shot, s32 *, 0xC0) = 0;
-    M2C_FIELD(shot, s32 *, 0xC4) = 0;
+    shot->hit_word = 0;
     M2C_FIELD(shot, s32 *, 0xC8) = 0;
 }
 
@@ -198,7 +199,7 @@ typedef struct { s8 active; u8 pad1[0x13]; Sv_800D8E8C pos; u8 pad1C[0xF0]; } Ob
 
 /* 1 if a live record of Shot_pool is within 1000 units of the player and inside an arc around the
    player's heading; the byte at 0xF sets how wide the arc is. */
-s32 Weapon12_shot_near_check(SHOT_WORK *shot) {
+s32 Weapon12_shot_near_check(WEAPON12_WORK *shot) {
     extern Object_800D8E8C Shot_pool[];
     extern Sv_800D8E8C Player_pos;
     extern Sv_800D8E8C D_800B5204;
@@ -217,7 +218,7 @@ s32 Weapon12_shot_near_check(SHOT_WORK *shot) {
 
     player_pos = Player_pos;
     player_rot = D_800B5204;
-    half_arc = Weapon12_shield_arc_tbl[(s8)shot->xF];
+    half_arc = Weapon12_shield_arc_tbl[shot->special_level];
     for (i = 0; i < 0x20; i++) {
         object = &Shot_pool[i];
         if (object->active == 0) {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/small_obj_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "stage_effect_init.h"
 #include "auto_draft.h"
@@ -120,7 +121,7 @@ s32 *Model_face_get(s32, s32);
 #define PRIM M2C_FIELD(actor, s32 **, 0x44)
 /* Takes the model of this variant, turns it by byte 0xC quarter turns and, for variants 0 to 3,
    writes the texture coordinates of the model's first four quads. Then mode 1. */
-void Small_obj0B_init(SMALL_OBJ_WORK *actor) {
+void Small_obj0B_init(SMALL_OBJ0B_WORK *actor) {
     s32 *face;
 
     actor->flags |= 6;
@@ -130,10 +131,10 @@ void Small_obj0B_init(SMALL_OBJ_WORK *actor) {
     actor->rotation[2] = 0x1000;
     actor->rotation[3] = 0;
     actor->rotation[4] = 0x1000;
-    RotMatrixY((s8)actor->xC << 0xA, actor->rotation);
+    RotMatrixY(actor->quarter_turns << 0xA, actor->rotation);
     actor->color = 0x808080;
     actor->mode++;
-    face = Model_face_get(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
+    face = Model_face_get((s32)actor->model_data, 0x10000);
     PRIM = face;
     switch (actor->variant) {
     case 0:
@@ -181,12 +182,12 @@ void Small_obj0B_init(SMALL_OBJ_WORK *actor) {
 
 /* Full height: when the player is on the same map cell value as this object and story flag 0x7B1 is
    set, starts the 24 frames of shrinking (mode 2). */
-void Small_obj0B_play(SMALL_OBJ_WORK *obj) {
+void Small_obj0B_play(SMALL_OBJ0B_WORK *obj) {
     s32 cell;
 
     cell = Map_cell_get(&obj->x);
     if ((cell == Map_cell_get(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
-        obj->xB = 0x18;
+        obj->shrink_timer = 0x18;
         obj->mode++;
     }
 }
@@ -195,22 +196,22 @@ extern u8 D_8010E168[4][4];
 
 /* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
    coordinates of the first four quads, then goes to mode 3. */
-void Small_obj0B_shrink(SMALL_OBJ_WORK *obj) {
+void Small_obj0B_shrink(SMALL_OBJ0B_WORK *obj) {
     s32 unused[4];
     s32 i;
     u8 *face;
 
-    if (obj->xB != 0) {
-        obj->xB--;
+    if (obj->shrink_timer != 0) {
+        obj->shrink_timer--;
         obj->rotation[0] = 0x1000;
         obj->rotation[1] = 0;
         obj->rotation[2] = 0x1000;
         obj->rotation[3] = 0;
         obj->rotation[4] = 0x1000;
-        *(s16 *)&obj->rotation[2] = (obj->xB << 0xC) / 24;
-        RotMatrixY((s8)obj->xC << 0xA, obj->rotation);
+        *(s16 *)&obj->rotation[2] = (obj->shrink_timer << 0xC) / 24;
+        RotMatrixY(obj->quarter_turns << 0xA, obj->rotation);
         for (i = 0; i < 4; i++) {
-            face = M2C_FIELD(obj, u8 **, 0x44) + i * 0xC;
+            face = obj->first_face + i * 0xC;
             face[1] += D_8010E168[i][0];
             face[3] += D_8010E168[i][1];
             face[5] += D_8010E168[i][2];
@@ -273,9 +274,9 @@ void Small_obj0B_mode6(EVE_WORK *work) {
 extern s32 (*Small_obj28_mode_tbl[])();
 
 /* Entry: runs the routine for byte 8, then clears the hit word at 0x48. */
-void Small_obj28_main(SMALL_OBJ_WORK *bomb) {
+void Small_obj28_main(SMALL_OBJ28_WORK *bomb) {
     Small_obj28_mode_tbl[bomb->mode]();
-    M2C_FIELD(bomb, s32 *, 0x48) = 0;
+    bomb->hit_word = 0;
 }
 
 #include "stage_area_sprite.h"
@@ -291,7 +292,7 @@ void ScaleMatrix(void *, s32 *);
 void Obj_model_set(s32, s32);
 /* Init of small object 0x28. Variant 0 gets a model; the others a sprite whose picture is looked
  * up by stage number (freed if the stage has none) and whose size by variant. */
-void Small_obj28_init(SMALL_OBJ_WORK *obj) {
+void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
     s32 scale[4];
     u8 i;
 
@@ -304,11 +305,11 @@ void Small_obj28_init(SMALL_OBJ_WORK *obj) {
         obj->rotation[4] = 0x1000;
         obj->rotation[1] = 0;
         obj->rotation[3] = 0;
-        M2C_FIELD(obj, s32 *, 0x2C) = 0;
-        M2C_FIELD(obj, s32 *, 0x30) = 0;
-        M2C_FIELD(obj, s32 *, 0x34) = 0;
+        obj->matrix_x = 0;
+        obj->matrix_y = 0;
+        obj->matrix_z = 0;
         scale[0] = scale[1] = scale[2] = 0x300;
-        ScaleMatrix(&obj->rotation[0], scale);
+        ScaleMatrix(obj->rotation, scale);
         func_8007BAC8(0x400, obj->rotation);
         obj->color = 0x808080;
     } else {
@@ -328,15 +329,15 @@ void Small_obj28_init(SMALL_OBJ_WORK *obj) {
         M2C_FIELD(obj, s16 *, 0x1E) = (u16)obj->y;
         *(s16 *)&obj->rotation[2] = (u16)obj->z;
         if (obj->variant != 3) {
-            M2C_FIELD(obj, s32 *, 0x14) = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
+            obj->sprite_texture = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
                 | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
-            M2C_FIELD(obj, s32 *, 0x14) = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
+            obj->sprite_texture = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
             M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
         }
     }
     obj->examine_box = D_8010E184;
-    M2C_FIELD(obj, s32 *, 0x48) = 0;
+    obj->hit_word = 0;
     M2C_FIELD(obj, s32 *, 0x4C) = 0;
     obj->mode++;
 }
@@ -349,7 +350,7 @@ void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 /* Mode 1 of small object 0x28: goes to mode 2 when the player examines it. Keeps a hit sphere of radius 0x28 on
    it, at 0x38 for variant 0 and else at 0x1C; variants other than 0 and 3 also have byte 0x22 stepped by the
    frame counter. */
-void Small_obj28_play(SMALL_OBJ_WORK *actor) {
+void Small_obj28_play(SMALL_OBJ28_WORK *actor) {
     EffectPos pos;
 
     if (Player_examine_obj == actor) {
@@ -366,7 +367,7 @@ void Small_obj28_play(SMALL_OBJ_WORK *actor) {
             Small_obj28_anim_set(actor);
         }
     }
-    Hit_sphere_add(&pos, 0x28, 0, 0x8000, actor->id, (u8 *)actor + 0x48, 0x4000000, 0, 0x80);
+    Hit_sphere_add(&pos, 0x28, 0, 0x8000, actor->id, &actor->hit_word, 0x4000000, 0, 0x80);
 }
 
 RODATA_FILE(01);
