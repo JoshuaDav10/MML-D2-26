@@ -58,6 +58,22 @@ class Measure(unittest.TestCase):
         self.assertEqual(polish.debts(FILE, "func_80013333"), ["address name", "no comment"])
         self.assertIsNone(polish.debts(FILE, "func_80012222"))
 
+    def test_a_function_renamed_since_the_last_verification_is_still_found(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a.c").write_text(FILE)
+            rows = [
+                dict(archive="rock_neo", name="func_80019999", form="C", source="a.c"),
+                dict(archive="rock_neo", name="func_80013333", form="C", source="a.c"),
+                dict(archive="rock_neo", name="func_80018888", form="C", source="a.c"),
+            ]
+            renamed = {("rock_neo", "func_80019999"): "Weapon_reload", ("rock_neo", "func_80013333"): "Unused"}
+            out = polish.measure(rows, Path(tmp), renamed)
+        # Found under its new name and judged by it; the old name wins while it is still there.
+        self.assertEqual([r["debts"] for r in out], [[], ["address name", "no comment"], ["not found"]])
+
     def test_weapon_data_named_by_address_counts_as_address_data(self):
         text = "/* Reads the spread table of the weapon. */\ns32 Spread(s32 i) {\n    return W_800D95B0[i];\n}\n"
         self.assertEqual(polish.debts(text, "Spread"), ["address data"])

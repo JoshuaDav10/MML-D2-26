@@ -117,9 +117,21 @@ def ledger():
     return report, readrows(STATE / "runs" / report["run"] / "audit.csv")
 
 
-def measure(rows, root=ROOT):
+def renames(rows):
+    """{(archive, old name): new name} from the register, copies included.
+
+    The list of functions carries the names of the last verification. A name
+    applied since then is in the C under its new name, so look there too.
+    """
+    import names
+
+    return {(r["archive"], r["old"]): r["new"] for r in names.with_copies(names.load(), rows)}
+
+
+def measure(rows, root=ROOT, renamed=None):
     """One record for each C function location: its file, its size and its debts."""
     out, texts = [], {}
+    renamed = renames(rows) if renamed is None else renamed
     for row in rows:
         if row["form"] != "C":
             continue
@@ -128,7 +140,11 @@ def measure(rows, root=ROOT):
             path = root / source
             text = path.read_text(errors="replace") if path.is_file() else ""
             texts[source] = text, definitions(text)
-        found = debts(texts[source][0], row["name"], texts[source][1])
+        text, spans = texts[source]
+        name = row["name"]
+        if name not in spans:
+            name = renamed.get((row["archive"], name), name)
+        found = debts(text, name, spans)
         out.append(dict(row, debts=found if found is not None else ["not found"]))
     return out
 
