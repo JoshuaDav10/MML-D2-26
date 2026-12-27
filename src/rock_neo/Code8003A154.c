@@ -165,7 +165,7 @@ void Map_blocks_init(void) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003A3B4;
     typedef struct { u16 id; u16 pad[5]; } Id_8003A3B4;
     typedef struct { u32 model; u32 pad; } Model_8003A3B4;
-    extern Entry_8003A3B4 D_8015C008[];
+    extern Entry_8003A3B4 Map_block_models[];
     extern Id_8003A3B4 D_8015C006[];
     extern Model_8003A3B4 D_8013A004[];
     void Light_bake_defaults();
@@ -174,13 +174,13 @@ void Map_blocks_init(void) {
     s32 j;
 
     for (i = 0; i < 0x800; i++) {
-        if (D_8015C008[i].model != 0) {
+        if (Map_block_models[i].model != 0) {
             for (j = 0; j < 0x200; j++) {
                 if (D_8013A004[j].model == 0) {
                     break;
                 }
-                if ((D_8013A004[j].model & 0xFFFFFF) == (D_8015C008[i].model & 0xFFFFFF)) {
-                    D_8015C006[i].id = *(u16 *)(*(u8 **)(D_8015C008[i].model + 0x18) + 2);
+                if ((D_8013A004[j].model & 0xFFFFFF) == (Map_block_models[i].model & 0xFFFFFF)) {
+                    D_8015C006[i].id = *(u16 *)(*(u8 **)(Map_block_models[i].model + 0x18) + 2);
                     break;
                 }
             }
@@ -484,11 +484,11 @@ u32 Model_find(u32 id) {
 /* Gives a map block the model with this id and returns the model it had. */
 u32 Map_block_model_set(s32 block, u32 id) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003AC9C;
-    extern Entry_8003AC9C D_8015C008[];
+    extern Entry_8003AC9C Map_block_models[];
     u32 Model_find();
-    u32 old = D_8015C008[block].model;
+    u32 old = Map_block_models[block].model;
 
-    D_8015C008[block].model = Model_find(id);
+    Map_block_models[block].model = Model_find(id);
     return old;
 }
 

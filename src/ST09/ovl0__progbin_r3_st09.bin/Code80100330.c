@@ -42,7 +42,7 @@ extern s8 Game_story_phase;
 extern u8 Player_work[];
 s32 Sce_flag_test(M2C_UNK);
 void func_801005F4(void);
-extern AreaPage80100398 D_80164004[];
+extern AreaPage80100398 Map_area_grids[];
 extern s8 Area_change_pos_from_list;
 extern u8 D_8011D4B2;
 extern u8 D_8011D542;
@@ -65,14 +65,14 @@ void func_80100398(void) {
     AreaByte80100398 *area;
     u8 w, h, x, y;
 
-    SP->w = w = D_80164004[Game_area_no].w;
-    SP->h = h = D_80164004[Game_area_no].h;
-    SP->u0 = x = D_80164004[Game_area_no].x;
-    y = D_80164004[Game_area_no].y;
+    SP->w = w = Map_area_grids[Game_area_no].w;
+    SP->h = h = Map_area_grids[Game_area_no].h;
+    SP->u0 = x = Map_area_grids[Game_area_no].x;
+    y = Map_area_grids[Game_area_no].y;
     SP->u1 = w + x;
     SP->v0 = y;
     SP->v1 = h + y;
-    SP->data = D_80164004[Game_area_no].data;
+    SP->data = Map_area_grids[Game_area_no].data;
     SP->clut = 0x8015C000;
     player = Player_work;
     switch (Game_area_no) {
@@ -12734,7 +12734,7 @@ typedef struct {
 /* Runs the door's routine, then draws the door dim and see-through while the player stands behind it. */
 void func_80118308(void *arg) {
     extern u8 D_8011E4B0[];
-    extern EventSlot D_8015C008[];
+    extern EventSlot Map_block_models[];
     s32 Sce_flag_test();
     M2C_UNK RotMatrixY();
     void ApplyMatrix();
@@ -12753,7 +12753,7 @@ void func_80118308(void *arg) {
     (*(void (**)())&D_8011E4B0[0x10 + actor->routine * 4])();
     if (actor->step == 0xA) {
         actor->flags &= 0xFD;
-        D_8015C008[actor->slot].value = actor->value;
+        Map_block_models[actor->slot].value = actor->value;
     }
     if (Sce_flag_test(0x606) != 0 && actor->step == 0x17) {
         actor->flags &= 0xFD;
@@ -12802,7 +12802,7 @@ void func_80118308(void *arg) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot D_8015C008[];
+extern EventSlot Map_block_models[];
 s32 Model_find(s32);
 
 /* Sets up a piece of scenery with its matrix and event handle. */
@@ -12819,7 +12819,7 @@ void func_8011864C(u8 *obj) {
     ((void (*)(s32, void *))RotMatrixY)(*(s8 *)(obj + 0xC) << 10, obj + 0x18);
     *(s32 *)(obj + 0x44) = func_80048C60((u16 *)(obj + 0x38));
     obj[8]++;
-    *(s32 *)(obj + 0x2C) = D_8015C008[*(s32 *)(obj + 0x44)].value;
+    *(s32 *)(obj + 0x2C) = Map_block_models[*(s32 *)(obj + 0x44)].value;
     *(s32 *)(obj + 0x30) = Model_find(*(s32 *)(*(s32 *)(obj + 0x2C) & 0xFFFFFF) & ~0x1000);
 }
 
@@ -12882,7 +12882,7 @@ void func_80118878(u8 *actor) {
         actor[0] &= 0xFD;
         Sound_call(0x185, 0, 0);
         Sce_flag_off(0x7B2);
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -12938,11 +12938,11 @@ void func_80118A68(u8 *actor) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot D_8015C008[];
+extern EventSlot Map_block_models[];
 
 /* Writes this event's value into its slot of the table, then marks the event finished. */
 void func_80118B04(u8 *work) {
-    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    Map_block_models[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
     work[8] = 0;
 }
 
@@ -13247,7 +13247,7 @@ void func_80119404(u8 *actor) {
         actor[0] &= 0xFD;
         Sound_call(0x185, 0, 0);
         Sce_flag_off(0x7B2);
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -13303,7 +13303,7 @@ void func_801195F4(u8 *actor) {
 
 /* Writes this event's value into its slot of the table, then marks the event finished. */
 void func_80119694(u8 *work) {
-    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    Map_block_models[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
     work[8] = 0;
 }
 
@@ -13343,7 +13343,7 @@ void func_801196C0(void) {
             for (x = left; x < right; x++) {
                 cell = (SCRATCH_801196C0->cells + (x - left))[(y - top) * SCRATCH_801196C0->width];
                 if (cell > 0) {
-                    model = *((s32 *)D_8015C008[cell].value);
+                    model = *((s32 *)Map_block_models[cell].value);
                     n = 0;
                     do {
                         if (props[n].model == model) {
@@ -13367,7 +13367,7 @@ void func_801196C0(void) {
                                     object->matrix[4] = 0x1000;
                                     ((void (*)(s32, void *))RotMatrixY)(object->side << 10, object->matrix);
                                     object->cell = cell;
-                                    object->model = ((s32 *)D_8015C008[cell].value);
+                                    object->model = ((s32 *)Map_block_models[cell].value);
                                     object->image = ((s32 (*)(s32))Model_find)(props[n].image);
                                 }
                             }
@@ -13505,7 +13505,7 @@ void func_80119DE0(u8 *actor) {
         actor[0] &= 0xFD;
         Sound_call(0x185, 0, 0);
         Sce_flag_off(0x7B2);
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -13561,7 +13561,7 @@ void func_80119FD0(u8 *actor) {
 
 /* Writes this event's value into its slot of the table, then marks the event finished. */
 void func_8011A070(u8 *work) {
-    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    Map_block_models[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
     work[8] = 0;
 }
 
@@ -13636,7 +13636,7 @@ void func_8011A09C(void) {
             for (x = left; x < right; x++) {
                 cell = (SCRATCH_8011A09C->cells + (x - left))[(y - top) * SCRATCH_8011A09C->width];
                 if (cell > 0) {
-                    model = *((s32 *)D_8015C008[cell].value);
+                    model = *((s32 *)Map_block_models[cell].value);
                     n = 0;
                     do {
                         if (props[n].model == model) {
@@ -13660,7 +13660,7 @@ void func_8011A09C(void) {
                                     object->matrix[4] = 0x1000;
                                     ((void (*)(s32, void *))RotMatrixY)(object->side << 10, object->matrix);
                                     object->cell = cell;
-                                    object->model = ((s32 *)D_8015C008[cell].value);
+                                    object->model = ((s32 *)Map_block_models[cell].value);
                                     object->image = ((s32 (*)(s32))Model_find)(props[n].image);
                                 }
                             }

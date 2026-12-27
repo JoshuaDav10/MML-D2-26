@@ -24,7 +24,7 @@ void Map_collapse_start(u16 block) {
 void Map_collapse_cell(u16 cell) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037CD8;
     typedef struct { u16 *info; s32 pad[2]; } Ref_80037CD8;
-    extern Ref_80037CD8 D_8015C008[];
+    extern Ref_80037CD8 Map_block_models[];
     extern s8 D_80089EEC[];
     extern s8 D_80089EF4[];
     extern s8 D_80089EFC[];
@@ -68,7 +68,7 @@ void Map_collapse_cell(u16 cell) {
             if (x < *(u16 *)0x1F800044 && z < *(u16 *)0x1F800046) {
                 neighbour = *(*(s16 **)0x1F800048 + x + z * *(u16 *)0x1F800044);
                 if ((u32)(neighbour - 1) < 0x7FF && neighbour != block &&
-                    D_8015C008[neighbour].info[1] == D_8015C008[block].info[1] &&
+                    Map_block_models[neighbour].info[1] == Map_block_models[block].info[1] &&
                     (D_8015C006[neighbour].life & 0xFFF)) {
                     D_8009A378[D_80097D24] = x + (z << 8);
                     D_80097D24++;

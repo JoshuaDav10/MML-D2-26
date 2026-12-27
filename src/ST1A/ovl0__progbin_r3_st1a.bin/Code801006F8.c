@@ -95,7 +95,7 @@ extern s32 D_8012E4CC[];
 extern u8 D_8012E510[][40];
 extern u8 D_8012E7B8[][8];
 extern s32 D_8012E810[];
-extern AreaImage D_80164004[];
+extern AreaImage Map_area_grids[];
 void Pl00_shot_enable_off(void *);
 void Pl00_shot_enable_on(void *);
 void Bg_init(s32);
@@ -116,17 +116,17 @@ void func_80100768(void) {
     areaPtr = &Game_area_no;
     Bg_init(D_8012DAFC[*areaPtr]);
     area = *areaPtr;
-    width = D_80164004[area].width;
+    width = Map_area_grids[area].width;
     scratch->width = width;
-    height = D_80164004[area].height;
+    height = Map_area_grids[area].height;
     scratch->height = height;
-    u = D_80164004[area].u;
+    u = Map_area_grids[area].u;
     scratch->u0 = u;
-    v = D_80164004[area].v;
+    v = Map_area_grids[area].v;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].address;
+    image = Map_area_grids[area].address;
     scratch->address = address;
     scratch->image = image;
     player = (u8 *)&Player_work;
@@ -19297,7 +19297,7 @@ void func_80125B50(u8 *actor) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot D_8015C008[];
+extern EventSlot Map_block_models[];
 
 /* Spins the object and retires it when its timer ends. */
 void func_80125BC4(u8 *actor) {
@@ -19313,7 +19313,7 @@ void func_80125BC4(u8 *actor) {
         actor[0] &= 0xFD;
         Sound_call(0x185, 0, 0);
         Sce_flag_off(0x7B2);
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -19370,11 +19370,11 @@ void func_80125DB4(u8 *actor) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot D_8015C008[];
+extern EventSlot Map_block_models[];
 
 /* Writes this event's value into its slot of the table, then marks the event finished. */
 void func_80125E54(u8 *work) {
-    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    Map_block_models[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
     work[8] = 0;
 }
 
@@ -19452,7 +19452,7 @@ void func_80125E80(void) {
             for (x = left; x < right; x++) {
                 cell = (SCRATCH_80125E80->cells + (x - left))[(y - top) * SCRATCH_80125E80->width];
                 if (cell > 0) {
-                    model = *((s32 *)D_8015C008[cell].value);
+                    model = *((s32 *)Map_block_models[cell].value);
                     n = 0;
                     do {
                         if (props[n].model == model) {
@@ -19476,7 +19476,7 @@ void func_80125E80(void) {
                                     object->matrix[4] = 0x1000;
                                     ((void (*)(s32, void *))RotMatrixY)(object->side << 10, object->matrix);
                                     object->cell = cell;
-                                    object->model = ((s32 *)D_8015C008[cell].value);
+                                    object->model = ((s32 *)Map_block_models[cell].value);
                                     object->image = ((s32 (*)(s32))Model_find)(props[n].image);
                                 }
                             }

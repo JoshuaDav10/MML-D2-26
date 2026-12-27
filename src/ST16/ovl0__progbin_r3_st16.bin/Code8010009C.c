@@ -48,7 +48,7 @@ extern void *D_80103594[];
 extern StageScreenEntry D_801035A0[];
 extern StageScreenPart D_80103618[];
 extern s32 D_80103698[];
-extern StageTexRect D_80164004[];
+extern StageTexRect Map_area_grids[];
 void Bg_init(s32);
 void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
@@ -64,13 +64,13 @@ void func_8010010C(void) {
 
     Bg_init(D_801034C4[*room]);
     i = *room;
-    STAGE_TEX_SLOT->w = D_80164004[i].w;
-    STAGE_TEX_SLOT->h = D_80164004[i].h;
-    STAGE_TEX_SLOT->x = D_80164004[i].x;
-    STAGE_TEX_SLOT->y = D_80164004[i].y;
+    STAGE_TEX_SLOT->w = Map_area_grids[i].w;
+    STAGE_TEX_SLOT->h = Map_area_grids[i].h;
+    STAGE_TEX_SLOT->x = Map_area_grids[i].x;
+    STAGE_TEX_SLOT->y = Map_area_grids[i].y;
     STAGE_TEX_SLOT->right = STAGE_TEX_SLOT->w + STAGE_TEX_SLOT->x;
     STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
-    data = D_80164004[i].data;
+    data = Map_area_grids[i].data;
     Player_weapon_mode[0] = 0;
     tex = D_80103570[i];
     STAGE_TEX_SLOT->buffer = 0x8015C000;

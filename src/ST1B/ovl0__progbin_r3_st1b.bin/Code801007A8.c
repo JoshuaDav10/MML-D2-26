@@ -362,7 +362,7 @@ void func_80100818(void) {
     extern Panel_80100818 D_8010CDA0[];
     extern Part_80100818 D_8010CF08[];
     extern s32 D_8010D108[];
-    extern TexRect_80100818 D_80164004[];
+    extern TexRect_80100818 Map_area_grids[];
     s8 *room = &Game_area_no;
     s32 i;
     TexSlot_80100818 *slot = (TexSlot_80100818 *)0x1F800040;
@@ -373,17 +373,17 @@ void func_80100818(void) {
 
     ((void (*)(s32))Bg_init)(D_8010C8C4[*room]);
     i = *room;
-    width = D_80164004[i].w;
+    width = Map_area_grids[i].w;
     slot->w = width;
-    height = D_80164004[i].h;
+    height = Map_area_grids[i].h;
     slot->h = height;
-    x = D_80164004[i].x;
+    x = Map_area_grids[i].x;
     slot->x = x;
-    y = D_80164004[i].y;
+    y = Map_area_grids[i].y;
     slot->right = width + x;
     slot->y = y;
     slot->bottom = height + y;
-    data = D_80164004[i].data;
+    data = Map_area_grids[i].data;
     slot->buffer = buffer;
     slot->data = data;
     player = (u8 *)&Player_work;

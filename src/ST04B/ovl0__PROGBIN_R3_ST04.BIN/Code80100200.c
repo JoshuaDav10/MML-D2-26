@@ -72,7 +72,7 @@ extern s32 D_8010AC4C[];
 extern u8 D_8010AC64[][0x28];
 extern u8 D_8010AD54[][8];
 extern s32 D_8010AD9C[];
-extern StageAreaPicture D_80164004[];
+extern StageAreaPicture Map_area_grids[];
 
 /* Loads the resources of the current area and sets up its picture in the scratchpad. */
 void func_80100268(void) {
@@ -89,17 +89,17 @@ void func_80100268(void) {
 
     Bg_init(D_8010A8C8[*current]);
     area = *current;
-    width = D_80164004[area].w;
+    width = Map_area_grids[area].w;
     scratch->width = width;
-    height = D_80164004[area].h;
+    height = Map_area_grids[area].h;
     scratch->height = height;
-    u = D_80164004[area].x;
+    u = Map_area_grids[area].x;
     scratch->u0 = u;
-    v = D_80164004[area].y;
+    v = Map_area_grids[area].y;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].image;
+    image = Map_area_grids[area].image;
     scratch->address = address;
     scratch->image = image;
     player = (s8 *)&Player_work;

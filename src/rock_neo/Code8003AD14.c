@@ -12,7 +12,7 @@ void Map_state_load(void) {
     extern s8 D_80089F04[];
     extern u32 D_80089F24[2][2][4];
     extern u8 D_800BD3B8[];
-    extern Entry_8003AD14 D_8015C008[];
+    extern Entry_8003AD14 Map_block_models[];
     extern s16 D_8015D554, D_8015D556, D_8015D558;
     extern s16 D_8015D7A0, D_8015D7A2, D_8015D7A4;
     u32 Model_find();
@@ -33,7 +33,7 @@ void Map_state_load(void) {
     area = Game_work.area;
     bank = D_80089F04[area];
     if (bank >= 0) {
-        D_8015C008[0].model = (u32 *)1;
+        Map_block_models[0].model = (u32 *)1;
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 for (k = 0; k < 4; k++) {
@@ -67,7 +67,7 @@ void Map_state_load(void) {
         for (k = 0; k < 0x800; k += 16) {
             bits = saved[k >> 4];
             for (j = 0; j < 16; j++) {
-                if (D_8015C008[k + j].model == 0) {
+                if (Map_block_models[k + j].model == 0) {
                     return;
                 }
                 if (k + j != 0) {
@@ -77,25 +77,25 @@ void Map_state_load(void) {
                         break;
                     case 1:
                         ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 100;
-                        if ((area == 5 || area == 6) && (*D_8015C008[k + j].model & 0xFFFF0000) == 0x81000000) {
-                            D_8015C008[k + j].model = models[0][0][(*(u32 *)(D_8015C008[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
+                        if ((area == 5 || area == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
+                            Map_block_models[k + j].model = models[0][0][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         } else {
-                            D_8015C008[k + j].model = models[1][0][(*(u32 *)(D_8015C008[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
+                            Map_block_models[k + j].model = models[1][0][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         }
                         break;
                     case 2:
                         ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 200;
-                        if ((area == 5 || area == 6) && (*D_8015C008[k + j].model & 0xFFFF0000) == 0x81000000) {
-                            D_8015C008[k + j].model = models[0][1][(*(u32 *)(D_8015C008[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
+                        if ((area == 5 || area == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
+                            Map_block_models[k + j].model = models[0][1][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         } else {
-                            D_8015C008[k + j].model = models[1][1][(*(u32 *)(D_8015C008[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
+                            Map_block_models[k + j].model = models[1][1][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         }
                         break;
                     }
                 }
             }
         }
-        D_8015C008[0].model = 0;
+        Map_block_models[0].model = 0;
     }
 }
 
@@ -107,7 +107,7 @@ void Map_state_save(void) {
     typedef struct { u8 pad[0x50]; s8 area; } Game_8003B140;
     extern Game_8003B140 Game_work;
     extern s8 D_80089F04[];
-    extern Entry_8003B140 D_8015C008[];
+    extern Entry_8003B140 Map_block_models[];
     extern Flags_8003B140 D_8015C006[];
     extern u8 D_800BD3B8[];
     void Map_repair_check();
@@ -120,13 +120,13 @@ void Map_state_save(void) {
     Map_repair_check();
     bank = D_80089F04[Game_work.area];
     if (bank >= 0) {
-        D_8015C008[0].model = 1;
+        Map_block_models[0].model = 1;
         saved = (u32 *)(D_800BD3B8 + bank * 0x200);
         for (i = 0; i < 0x800; i += 16) {
             bits = saved[i >> 4];
             for (j = 0; j < 16; j++) {
                 s32 k = i + j;
-                u32 model = D_8015C008[k].model;
+                u32 model = Map_block_models[k].model;
 
                 if (model == 0) {
                     return;
@@ -141,7 +141,7 @@ void Map_state_save(void) {
             }
             saved[i >> 4] = bits;
         }
-        D_8015C008[0].model = 0;
+        Map_block_models[0].model = 0;
     }
 }
 
@@ -331,7 +331,7 @@ void Map_repair_apply(void) {
     } Game_8003B5B4;
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B5B4;
     extern Game_8003B5B4 Game_work;
-    extern Entry_8003B5B4 D_8015C008[];
+    extern Entry_8003B5B4 Map_block_models[];
     extern u32 D_80089F64;
     extern u32 D_80089F68;
     extern u32 D_80089F6C;
@@ -352,10 +352,10 @@ void Map_repair_apply(void) {
             kind = D_80089F68;
             raises = Game_work.pool38 / 150;
             for (i = 1; i < 0x800; i++) {
-                if (D_8015C008[i].model == 0) {
+                if (Map_block_models[i].model == 0) {
                     break;
                 }
-                if ((*D_8015C008[i].model & 0xFFFF0000) == kind) {
+                if ((*Map_block_models[i].model & 0xFFFF0000) == kind) {
                     state = 0;
                     switch (Map_state_now(i)) {
                     case 0:
@@ -387,10 +387,10 @@ void Map_repair_apply(void) {
             kind = D_80089F78;
             raises = Game_work.pool3C / 180;
             for (i = 1; i < 0x800; i++) {
-                if (D_8015C008[i].model == 0) {
+                if (Map_block_models[i].model == 0) {
                     break;
                 }
-                if ((*D_8015C008[i].model & 0xFFFF0000) == kind) {
+                if ((*Map_block_models[i].model & 0xFFFF0000) == kind) {
                     state = 0;
                     switch (Map_state_now(i)) {
                     case 0:
@@ -422,7 +422,7 @@ void Map_repair_apply(void) {
    and flag `flag` + 6 is set. `flag` itself stays on while the state is below 3. */
 void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B8B0;
-    extern Entry_8003B8B0 D_8015C008[];
+    extern Entry_8003B8B0 Map_block_models[];
     s32 Map_state_now();
     s32 Map_state_set();
     void Sce_flag_on();
@@ -443,10 +443,10 @@ void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
     i = 1;
     first = 1;
     for (; i < 0x800; i++) {
-        if (D_8015C008[i].model == 0) {
+        if (Map_block_models[i].model == 0) {
             return;
         }
-        if ((*D_8015C008[i].model & 0xFFFF0000) == kind) {
+        if ((*Map_block_models[i].model & 0xFFFF0000) == kind) {
             if (first) {
                 first = 0;
                 switch (Map_state_now(i)) {

@@ -9,7 +9,7 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     typedef struct { u8 pad0[0xC]; SVec_80037890 off; u32 size; } Info_80037890;
     typedef struct { Info_80037890 *info; s32 pad[2]; } Ref_80037890;
     typedef struct { SVec_80037890 pos; s32 pad; } Rec_80037890;
-    extern Ref_80037890 D_8015C008[];
+    extern Ref_80037890 Map_block_models[];
     extern Rec_80037890 STAGE_IDX_LOAD_ADDRESS[];
     void Swing_Camera2();
     u8 *Effect_alloc();
@@ -30,7 +30,7 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     u32 i;
     Info_80037890 *info;
 
-    info = D_8015C008[id].info;
+    info = Map_block_models[id].info;
     off = info->off;
     radius = info->size;
     pos = STAGE_IDX_LOAD_ADDRESS[id].pos;

@@ -1,0 +1,6 @@
+# Names of data outside the loaded program, one a line. Written by ./mml names.
+# The assembler step writes a load from these with the base register first, as it does for
+# the address names that tools/verify/patches/maspx.patch lists by their spelling.
+Map_area_grids
+Map_block_models
+Task_now

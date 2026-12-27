@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Returns the cell value of the given map layer under a position, or 0 outside the layer. */
 s32 func_80048D08(s32 layer, s16 *pos) {
-    extern u8 D_80164004[];
+    extern u8 Map_area_grids[];
     extern u8 D_80164005[];
     extern u8 D_80164006[];
     extern u8 D_80164007[];
@@ -13,7 +13,7 @@ s32 func_80048D08(s32 layer, s16 *pos) {
     u32 z;
 
     layer *= 8;
-    x = ((pos[0] + 0x8000) >> 9) - D_80164004[layer];
+    x = ((pos[0] + 0x8000) >> 9) - Map_area_grids[layer];
     width = D_80164006[layer];
     if (x < width) {
         z = ((pos[2] + 0x8000) >> 9) - D_80164005[layer];

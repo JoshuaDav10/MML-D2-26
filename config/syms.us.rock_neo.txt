@@ -1062,3 +1062,6 @@ SsUtKeyOffV = 0x80071220; // type:func
 SsUtReverbOn = 0x800721C4; // type:func
 SsSetMono = 0x80075AA4; // type:func
 SsSetStereo = 0x80075AB8; // type:func
+Map_block_models = 0x8015C008;
+Map_area_grids = 0x80164004;
+Task_now = 0x801F8300;

@@ -69,7 +69,7 @@ void func_801002F8(void) {
     extern Panel_8010037C D_80114870[];
     extern Part_8010037C D_80114960[];
     extern s32 D_801149E0[];
-    extern TexRect_8010037C D_80164004[];
+    extern TexRect_8010037C Map_area_grids[];
     s8 *room = (s8 *)&Game_area_no;
     s32 i;
     void *tex;
@@ -77,13 +77,13 @@ void func_801002F8(void) {
 
     ((void (*)(s32))Bg_init)(D_80114474[*room]);
     i = *room;
-    SLOT_8010037C->w = D_80164004[i].w;
-    SLOT_8010037C->h = D_80164004[i].h;
-    SLOT_8010037C->x = D_80164004[i].x;
-    SLOT_8010037C->y = D_80164004[i].y;
+    SLOT_8010037C->w = Map_area_grids[i].w;
+    SLOT_8010037C->h = Map_area_grids[i].h;
+    SLOT_8010037C->x = Map_area_grids[i].x;
+    SLOT_8010037C->y = Map_area_grids[i].y;
     SLOT_8010037C->right = SLOT_8010037C->w + SLOT_8010037C->x;
     SLOT_8010037C->bottom = SLOT_8010037C->h + SLOT_8010037C->y;
-    data = D_80164004[i].data;
+    data = Map_area_grids[i].data;
     ((Flag_8010037C *)&Player_weapon_mode)->on = 1;
     tex = D_80114798[i];
     SLOT_8010037C->buffer = 0x8015C000;
@@ -9254,7 +9254,7 @@ void func_801113A4(u8 *unused) {
     extern s16 D_8015C004[][6];
     extern s32 Model_find(s32);
     extern void RotMatrixY(s32, void *);
-    extern SlotEntry_801113A4 D_8015C008[];
+    extern SlotEntry_801113A4 Map_block_models[];
     Vec16_801113A4 pos;
     s32 i, n, x, cell;
     s32 left, right, top, bottom;
@@ -9280,7 +9280,7 @@ void func_801113A4(u8 *unused) {
             for (x = left; x < right; x++) {
                 cell = (SCRATCH_801113A4->cells + (x - left))[(y - top) * SCRATCH_801113A4->width];
                 if (cell > 0) {
-                    model = *((s32 *)D_8015C008[cell].value);
+                    model = *((s32 *)Map_block_models[cell].value);
                     n = 0;
                     do {
                         if (props[n].model == model) {
@@ -9304,7 +9304,7 @@ void func_801113A4(u8 *unused) {
                                     object->matrix[4] = 0x1000;
                                     ((void (*)(s32, void *))RotMatrixY)(object->side << 10, object->matrix);
                                     object->cell = cell;
-                                    object->model = ((s32 *)D_8015C008[cell].value);
+                                    object->model = ((s32 *)Map_block_models[cell].value);
                                     object->image = ((s32 (*)(s32))Model_find)(props[n].image);
                                 }
                             }
@@ -9449,7 +9449,7 @@ void func_801118E0(void *arg) {
 
 #include "stage_st1d_slot.h"
 
-extern SlotEntry D_8015C008[];
+extern SlotEntry Map_block_models[];
 void RotMatrixY(s32, void *);
 void Sound_voice_off(s32);
 
@@ -9466,7 +9466,7 @@ void func_80111AF0(u8 *actor) {
         Sound_voice_off(0x10);
         actor[8]++;
         actor[0] &= 0xFD;
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -9481,7 +9481,7 @@ void func_80111BA8(void *arg0) {
 
 /* Writes the object's value into its slot and advances the routine. */
 void func_80111BEC(u8 *actor) {
-    D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x2C);
+    Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x2C);
     actor[8] = 2;
 }
 
@@ -9566,7 +9566,7 @@ typedef struct {
 #define LEAF_80111D78(FIRST, MADE) \
     if (swap) { \
         D_8011A758 = doors[n].image; \
-        D_8015C008[cell].value = ((s32 (*)(s32))Model_find)(doors[n].replacement); \
+        Map_block_models[cell].value = ((s32 (*)(s32))Model_find)(doors[n].replacement); \
     } \
     object = ((Object_80111D78 *(*)(void))Small_obj_alloc)(); \
     if (object != NULL) { \
@@ -9591,7 +9591,7 @@ typedef struct {
         object->y = D_8015C002[cell][0]; \
         ((void (*)(s32, void *))RotMatrixY)(object->side << 10, object->matrix); \
         object->cell = cell; \
-        object->model = (s32 *)D_8015C008[cell].value; \
+        object->model = (s32 *)Map_block_models[cell].value; \
         object->image = ((s32 (*)(s32))Model_find)(doors[n].image); \
     }
 
@@ -9632,7 +9632,7 @@ void func_80111D78(u8 *actor) {
             for (x = left; x < right; x++) {
                 cell = (SCRATCH_80111D78->cells + (x - left))[(y - top) * SCRATCH_80111D78->width];
                 if (cell > 0) {
-                    D_8011A758 = *(s32 *)D_8015C008[cell].value;
+                    D_8011A758 = *(s32 *)Map_block_models[cell].value;
                     if (!madeFirst) {
                         n = 0;
                         if (doors[0].image == D_8011A758 || doors[0].replacement == D_8011A758) {

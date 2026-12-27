@@ -476,3 +476,11 @@ Under a new name the main program came out one instruction different in
 `Map_break_damage` and the staged verification refused the commit.
 `./mml names` now refuses such a row. To name these data, that step has
 to learn the names from a list instead of from their spelling.
+
+### CORRECTION, later the same day: the three data names are applied
+
+The assembler step now reads `config/regfirst_names.txt` besides the
+spellings it knew, and `./mml names` writes a name there when it renames
+such a datum. `Map_block_models`, `Map_area_grids` and `Task_now` are in
+the register and applied. The section above this one describes the
+state before that change.

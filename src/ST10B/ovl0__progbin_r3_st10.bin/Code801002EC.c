@@ -325,7 +325,7 @@ void func_80100354(void) {
     extern s32 D_8010F394[], D_8010F58C[], D_8010F754[], D_8010F8F4[];
     extern AreaDoor_80100354 D_8010F5D4, D_8010F5EC, D_8010F604;
     extern u8 D_8010F76C[][0x28], D_8010F85C[][8], D_8010F90C[];
-    extern AreaPicture_80100354 D_80164004[];
+    extern AreaPicture_80100354 Map_area_grids[];
     PictureScratch_80100354 *scratch = (PictureScratch_80100354 *)0x1F800040;
     Player_80100354 *player;
     s8 *current = &Game_area_no;
@@ -336,17 +336,17 @@ void func_80100354(void) {
 
     ((void (*)(s32))Bg_init)(D_8010F394[*current]);
     area = *current;
-    width = D_80164004[area].w;
+    width = Map_area_grids[area].w;
     scratch->width = width;
-    height = D_80164004[area].h;
+    height = Map_area_grids[area].h;
     scratch->height = height;
-    u = D_80164004[area].x;
+    u = Map_area_grids[area].x;
     scratch->u0 = u;
-    v = D_80164004[area].y;
+    v = Map_area_grids[area].y;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].image;
+    image = Map_area_grids[area].image;
     scratch->address = address;
     scratch->image = image;
     player = (Player_80100354 *)&Player_work;

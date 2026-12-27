@@ -69,7 +69,7 @@ void func_8010023C(void) {
     extern PictureEntry_8010023C D_801081E8[];
     extern u8 D_801082B0[][8];
     extern s32 D_80108330[];
-    extern PictureRect_8010023C D_80164004[];
+    extern PictureRect_8010023C Map_area_grids[];
     M2C_UNK Sce_flag_on();
     void Bg_init(s32);
     void Obj_list_create(s32, s8);
@@ -84,17 +84,17 @@ void func_8010023C(void) {
 
     Bg_init(D_801080D4[*current]);
     area = *current;
-    width = D_80164004[area].w;
+    width = Map_area_grids[area].w;
     scratch->width = width;
-    height = D_80164004[area].h;
+    height = Map_area_grids[area].h;
     scratch->height = height;
-    u = D_80164004[area].x;
+    u = Map_area_grids[area].x;
     scratch->u0 = u;
-    v = D_80164004[area].y;
+    v = Map_area_grids[area].y;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].image;
+    image = Map_area_grids[area].image;
     scratch->address = address;
     scratch->image = image;
     if (area == 0) {

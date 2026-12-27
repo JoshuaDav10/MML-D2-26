@@ -64,7 +64,7 @@ extern AreaRow D_8010FE24[];
 typedef struct { u8 pad[8]; } AreaRect;
 extern AreaRect D_8010FE9C[];
 extern s32 D_8010FED4[];
-extern AreaTex D_80164004[];
+extern AreaTex Map_area_grids[];
 
 /* Loads the current area's texture window, tables and music on entry. */
 void func_80100174(void) {
@@ -74,17 +74,17 @@ void func_80100174(void) {
     s32 address = 0x8015C000;
     s8 *area;
 
-    width = D_80164004[Game_area_no].w;
+    width = Map_area_grids[Game_area_no].w;
     scratch->width = width;
-    height = D_80164004[Game_area_no].h;
+    height = Map_area_grids[Game_area_no].h;
     scratch->height = height;
-    u = D_80164004[Game_area_no].u;
+    u = Map_area_grids[Game_area_no].u;
     scratch->u0 = u;
-    v = D_80164004[Game_area_no].v;
+    v = Map_area_grids[Game_area_no].v;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[Game_area_no].clut;
+    image = Map_area_grids[Game_area_no].clut;
     scratch->address = address;
     Player_weapon_mode[0] = 1;
     scratch->image = image;
@@ -6717,7 +6717,7 @@ void func_8010BF78(u8 *work) {
 #include "stage_panel_quad.h"
 extern PanelVec D_80110CF4[][16];
 extern u16 D_80110F42[][25];
-extern s32 D_8015C008[];
+extern s32 Map_block_models[];
 extern void *D_80110698;
 PanelVec *Model_face_get();
 void Model_face_uv_set();
@@ -6758,7 +6758,7 @@ void func_8010BFB4(u8 *actor) {
     actor[10] = (actor[3] - 1) << 4;
     anim = func_80048C60((u16 *)(actor + 0x38));
     *(s32 *)(actor + 0x44) = anim;
-    *(s32 *)(actor + 0xC) = D_8015C008[anim * 3];
+    *(s32 *)(actor + 0xC) = Map_block_models[anim * 3];
     *(s32 *)(actor + 0x2C) = Model_find(D_80110698);
     actor[8] = 1;
     actor[9] = 0;
@@ -7228,7 +7228,7 @@ void func_8010D118(u8 *actor) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot slots[] asm("D_8015C008");
+extern EventSlot slots[] asm("Map_block_models");
 
 M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
 
@@ -7305,7 +7305,7 @@ void func_8010D37C(u8 *actor) {
 /* Writes this event's value into its slot of the table, then marks the event finished.
  * This file already sees the table as plain words, three to a record. */
 void func_8010D41C(u8 *work) {
-    D_8015C008[*(s32 *)(work + 0x44) * 3] = *(s32 *)(work + 0x2C);
+    Map_block_models[*(s32 *)(work + 0x44) * 3] = *(s32 *)(work + 0x2C);
     work[8] = 0;
 }
 

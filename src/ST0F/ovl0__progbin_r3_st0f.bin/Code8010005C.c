@@ -64,7 +64,7 @@ void func_8010005C(void) {
 extern s8 Game_area_no;
 extern s8 Area_change_pos_from_list;
 extern u8 Player_weapon_mode[];
-extern RectSt0F D_80164004[];
+extern RectSt0F Map_area_grids[];
 extern s32 D_80104B24[];
 extern s32 D_80104C54[];
 extern LayoutSt0F D_80104C64[];
@@ -85,17 +85,17 @@ void func_801000CC(void) {
     s32 image;
     s32 address = 0x8015C000;
 
-    width = D_80164004[i].w;
+    width = Map_area_grids[i].w;
     scratch->width = width;
-    height = D_80164004[i].h;
+    height = Map_area_grids[i].h;
     scratch->height = height;
-    u = D_80164004[i].u;
+    u = Map_area_grids[i].u;
     scratch->u0 = u;
-    v = D_80164004[i].v;
+    v = Map_area_grids[i].v;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[i].data;
+    image = Map_area_grids[i].data;
     Player_weapon_mode[0] = 0;
     handle = D_80104B24[i];
     scratch->address = address;

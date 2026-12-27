@@ -659,3 +659,6 @@ ST0CB,D_801129A0,St0c_event_shot,Lead object (shot pool kind 0x11; probably the 
 ST0CC,D_801129A0,St0c_event_shot,Lead object (shot pool kind 0x11; probably the support car) of the event in func_80100168,guess
 SUPPORT2,D_801DC0C8,Support_weapon_tbl,Weapon number of each of the 13 rows in the support menu; flag 0x4C0 + it means owned,guess
 SUPPORT2,D_801DC208,Support_menu_work,Work of the support program's menu (0xA0 bytes); the first four bytes are nested step counters,guess
+rock_neo,D_8015C008,Map_block_models,Model of each map block; entries are 12 bytes apart and the block's life word is 2 bytes before,yes
+rock_neo,D_80164004,Map_area_grids,Map grid of each area in the loaded stage: x z width depth in cells and a pointer to the cells,yes
+rock_neo,D_801F8300,Task_now,Slot of the running task,yes

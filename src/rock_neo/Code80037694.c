@@ -38,7 +38,7 @@ void Map_break_hit(s32 hit, s32 power) {
 void Map_break_damage(u16 block, u32 power) {
     typedef struct { u16 life; u16 pad[5]; } Life_8003777C;
     typedef struct { s32 *info; s32 pad[2]; } Ref_8003777C;
-    extern Ref_8003777C D_8015C008[];
+    extern Ref_8003777C Map_block_models[];
     void Map_break_burst();
     void Map_collapse_start();
     Life_8003777C *rec;
@@ -49,7 +49,7 @@ void Map_break_damage(u16 block, u32 power) {
     life = rec->life;
     left = (life & 0xFFF) - (power >> (life >> 12));
     if (left <= 0) {
-        if (*D_8015C008[block].info < 0) {
+        if (*Map_block_models[block].info < 0) {
             Map_break_burst(block);
         } else {
             Map_collapse_start(block);

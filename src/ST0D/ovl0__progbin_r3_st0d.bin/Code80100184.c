@@ -100,7 +100,7 @@ void func_801001EC(void) {
     extern Panel_801001EC D_8010C1F4[];
     extern Part_801001EC D_8010C2E4[];
     extern s32 D_8010C2F4[];
-    extern TexRect_801001EC D_80164004[];
+    extern TexRect_801001EC Map_area_grids[];
     s8 *room = &Game_area_no;
     s32 i;
     void *tex;
@@ -108,13 +108,13 @@ void func_801001EC(void) {
 
     ((void (*)(s32))Bg_init)(D_8010BFA4[*room]);
     i = *room;
-    SLOT_801001EC->w = D_80164004[i].w;
-    SLOT_801001EC->h = D_80164004[i].h;
-    SLOT_801001EC->x = D_80164004[i].x;
-    SLOT_801001EC->y = D_80164004[i].y;
+    SLOT_801001EC->w = Map_area_grids[i].w;
+    SLOT_801001EC->h = Map_area_grids[i].h;
+    SLOT_801001EC->x = Map_area_grids[i].x;
+    SLOT_801001EC->y = Map_area_grids[i].y;
     SLOT_801001EC->right = SLOT_801001EC->w + SLOT_801001EC->x;
     SLOT_801001EC->bottom = SLOT_801001EC->h + SLOT_801001EC->y;
-    data = D_80164004[i].data;
+    data = Map_area_grids[i].data;
     ((Flag_801001EC *)&Player_weapon_mode)->on = 0;
     tex = D_8010C0D4[i];
     SLOT_801001EC->buffer = 0x8015C000;

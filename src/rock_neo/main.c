@@ -52,7 +52,7 @@ long PCread(long, u8 *, long);
 void func_8007699C(s32);
 extern s32 D_801F8108[];
 void CloseTh(s32);
-extern u16 *D_801F8300;
+extern u16 *Task_now;
 
 // clang-format off
 
@@ -598,7 +598,7 @@ void Task_init(void) {
         *d++ = D_80080870[i];
     }
 
-    D_801F8300 = (u16 *)0x801F8100;
+    Task_now = (u16 *)0x801F8100;
 }
 
 void* OpenTh(s32, s32, s32);
@@ -610,11 +610,11 @@ void StopCallback(void);
 /* The scheduler: runs each task slot in turn until it gives the processor back. A sleeping task
    counts down first; a task that asked to chain gets a new thread at its new routine. */
 void Task_run_all(void) {
-    D_801F8300 = (u16*)0x801F8100;
+    Task_now = (u16*)0x801F8100;
     do {
-        switch (D_801F8300[0]) {
+        switch (Task_now[0]) {
         case 1:
-            if (--*(s16*)&D_801F8300[1] != 0) {
+            if (--*(s16*)&Task_now[1] != 0) {
                 break;
             }
         case 2:
@@ -655,7 +655,7 @@ void Task_start(s32 slot, s32 entry) {
 
 /* Puts the current task to sleep for `frames` passes of the main loop and hands the processor back. */
 s32 Task_sleep(s32 frames) {
-    u16 *task = D_801F8300;
+    u16 *task = Task_now;
     task[1] = frames;
     task[0] = 1;
     ChangeTh(0xFF000000);
@@ -747,7 +747,7 @@ void Task_chain_host_file(char *name) {
     FlushCache();
     /* symbol form (%hi/%lo), unlike the raw constant above -- same split as
        Task_sleep vs Task_exit in this file. */
-    Task_chain(*(s32 *)((u8 *)D_801F8300 + 0x14));
+    Task_chain(*(s32 *)((u8 *)Task_now + 0x14));
 }
 
 /* Zeroes bytes 0x60-0x6F and 0x71-0x80 of the current task slot. The last byte is the first of the

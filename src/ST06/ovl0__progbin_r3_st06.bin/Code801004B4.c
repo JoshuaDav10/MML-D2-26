@@ -58,7 +58,7 @@ extern s32 D_80122208[];
 extern s32 D_80122220[][10];
 extern u8 D_80122310[][8];
 extern s32 D_801224F0[];
-extern StageAreaPicture D_80164004[];
+extern StageAreaPicture Map_area_grids[];
 void Bg_init(s32);
 void Obj_list_create(s32, s32);
 void Area_look_load(void *, void *);
@@ -76,17 +76,17 @@ void func_8010051C(void) {
 
     Bg_init(D_80121EE4[*current]);
     area = *current;
-    width = D_80164004[area].w;
+    width = Map_area_grids[area].w;
     scratch->width = width;
-    height = D_80164004[area].h;
+    height = Map_area_grids[area].h;
     scratch->height = height;
-    u = D_80164004[area].x;
+    u = Map_area_grids[area].x;
     scratch->u0 = u;
-    v = D_80164004[area].y;
+    v = Map_area_grids[area].y;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].image;
+    image = Map_area_grids[area].image;
     scratch->address = address;
     scratch->image = image;
     if (Game_story_phase == 0 && area == 2) {

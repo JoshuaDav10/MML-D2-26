@@ -59,7 +59,7 @@ typedef struct {
 } PictureSlot_8010011C;
 typedef struct { u8 bytes[0x28]; } Lights_8010011C;
 typedef struct { u8 bytes[8]; } Colour_8010011C;
-extern Picture_8010011C D_80164004[];
+extern Picture_8010011C Map_area_grids[];
 extern Lights_8010011C D_80104288[];
 extern Colour_8010011C D_801043A0[];
 #define SLOT_8010011C ((PictureSlot_8010011C *)0x1F800040)
@@ -73,13 +73,13 @@ void func_8010011C(void) {
     void *map;
 
     Bg_init(D_80104190[i]);
-    SLOT_8010011C->w = D_80164004[i].w;
-    SLOT_8010011C->h = D_80164004[i].h;
+    SLOT_8010011C->w = Map_area_grids[i].w;
+    SLOT_8010011C->h = Map_area_grids[i].h;
     SLOT_8010011C->x = picture->x;
-    SLOT_8010011C->y = D_80164004[i].y;
+    SLOT_8010011C->y = Map_area_grids[i].y;
     SLOT_8010011C->right = SLOT_8010011C->w + SLOT_8010011C->x;
     SLOT_8010011C->bottom = SLOT_8010011C->h + SLOT_8010011C->y;
-    data = D_80164004[i].data;
+    data = Map_area_grids[i].data;
     Player_weapon_mode[0] = 0;
     map = D_80104238[*room];
     SLOT_8010011C->buffer = 0x8015C000;

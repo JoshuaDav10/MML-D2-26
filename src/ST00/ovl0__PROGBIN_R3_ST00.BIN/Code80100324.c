@@ -75,7 +75,7 @@ void func_8010038C(void) {
     extern Entry_8010038C D_8011AC54[];
     extern Pair_8010038C D_8011AD1C[];
     extern s32 D_8011ADE4[];
-    extern Picture_8010038C D_80164004[];
+    extern Picture_8010038C Map_area_grids[];
     extern M2C_UNK Sce_flag_on(M2C_UNK);
     extern s32 Bg_init();
     extern s32 Obj_list_create();
@@ -92,17 +92,17 @@ void func_8010038C(void) {
     areaPtr = &Game_area_no;
     Bg_init(D_8011A6F0[*areaPtr]);
     area = *areaPtr;
-    width = D_80164004[area].width;
+    width = Map_area_grids[area].width;
     scratch->width = width;
-    height = D_80164004[area].height;
+    height = Map_area_grids[area].height;
     scratch->height = height;
-    u = D_80164004[area].u;
+    u = Map_area_grids[area].u;
     scratch->u0 = u;
-    v = D_80164004[area].v;
+    v = Map_area_grids[area].v;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].address;
+    image = Map_area_grids[area].address;
     scratch->address = address;
     scratch->image = image;
     player = (u8 *)&Player_work;
@@ -9537,7 +9537,7 @@ typedef struct {
 /* Runs the door's routine, then draws the door dim and see-through while the player stands behind it. */
 void func_8011216C(void *arg) {
     extern u8 D_8011C918[];
-    extern EventSlot D_8015C008[];
+    extern EventSlot Map_block_models[];
     s32 Sce_flag_test();
     M2C_UNK RotMatrixY();
     void ApplyMatrix();
@@ -9556,7 +9556,7 @@ void func_8011216C(void *arg) {
     (*(void (**)())&D_8011C918[0x10 + actor->routine * 4])();
     if (actor->step == 0xA) {
         actor->flags &= 0xFD;
-        D_8015C008[actor->slot].value = actor->value;
+        Map_block_models[actor->slot].value = actor->value;
     }
     if (Sce_flag_test(0x606) != 0 && actor->step == 0x17) {
         actor->flags &= 0xFD;
@@ -9605,7 +9605,7 @@ void func_8011216C(void *arg) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot D_8015C008[];
+extern EventSlot Map_block_models[];
 s32 Model_find(s32);
 s32 func_80048C60(u16 *);
 
@@ -9623,7 +9623,7 @@ void func_801124B0(u8 *obj) {
     ((void (*)(s32, void *))RotMatrixY)(*(s8 *)(obj + 0xC) << 10, obj + 0x18);
     *(s32 *)(obj + 0x44) = func_80048C60((u16 *)(obj + 0x38));
     obj[8]++;
-    *(s32 *)(obj + 0x2C) = D_8015C008[*(s32 *)(obj + 0x44)].value;
+    *(s32 *)(obj + 0x2C) = Map_block_models[*(s32 *)(obj + 0x44)].value;
     *(s32 *)(obj + 0x30) = Model_find(*(s32 *)(*(s32 *)(obj + 0x2C) & 0xFFFFFF) & ~0x1000);
 }
 
@@ -9684,7 +9684,7 @@ void func_801126DC(u8 *actor) {
         actor[0] &= 0xFD;
         Sound_call(0x185, 0, 0);
         Sce_flag_off(0x7B2);
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -9742,11 +9742,11 @@ void func_801128CC(u8 *actor) {
 }
 
 #include "stage_event_slot.h"
-extern EventSlot D_8015C008[];
+extern EventSlot Map_block_models[];
 
 /* Writes this event's value into its slot of the table, then marks the event finished. */
 void func_80112968(u8 *work) {
-    D_8015C008[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
+    Map_block_models[*(s32 *)(work + 0x44)].value = *(s32 *)(work + 0x2C);
     work[8] = 0;
 }
 
@@ -11329,7 +11329,7 @@ void func_80115A88(u8 *actor) {
         *(s16 *)(actor + 0x20) = 0;
         slot = func_80048C60((u16 *)(actor + 0x38));
         *(s32 *)(actor + 0x44) = slot;
-        *(s32 *)(actor + 0x2C) = D_8015C008[slot].value;
+        *(s32 *)(actor + 0x2C) = Map_block_models[slot].value;
         *(s32 *)(actor + 0x30) = Model_find(0x40500);
     }
     Sce_flag_off(0x607);
@@ -11341,7 +11341,7 @@ void func_80115B64(u8 *actor) {
         actor[0xB] = 8;
         actor[8]++;
         Sound_call2((M2C_UNK)0x119, actor + 0x38);
-        D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
+        Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x30);
     }
 }
 
@@ -11387,7 +11387,7 @@ void func_80115CA4(u8 *actor) {
         Small_obj_free(actor);
     } else {
         if (time == 0x10) {
-            D_8015C008[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x2C);
+            Map_block_models[*(s32 *)(actor + 0x44)].value = *(s32 *)(actor + 0x2C);
         }
         *(s16 *)(actor + 0x20) = actor[0xB] << 6;
     }
@@ -11522,7 +11522,7 @@ void func_80115EAC(u8 *actor) {
         if (actor[3] & 0x4F) {
             slot = func_80048C60((u16 *) (actor + 0x38));
             *(s32 *) (actor + 0x44) = slot;
-            *(s32 *) (actor + 0xC) = D_8015C008[slot].value;
+            *(s32 *) (actor + 0xC) = Map_block_models[slot].value;
             *(s32 *) (actor + 0x2C) = Model_find(*(s32 *) (D_8011CD0C + (actor[3] & 0xF) * 4));
         }
     } else {
@@ -11699,7 +11699,7 @@ void func_80116750(u8 *work) {
     if (Sce_flag_test(0x608) != 0 || Sce_flag_test(0x609) != 0) {
         if (Sce_flag_test(0x608) != 0 && Sce_flag_test(0x609) != 0) {
             if (work[3] & 0x4F) {
-                *(s32 *)&D_8015C008[*(s32 *)(work + 0x44)] = *(s32 *)(work + 0x2C);
+                *(s32 *)&Map_block_models[*(s32 *)(work + 0x44)] = *(s32 *)(work + 0x2C);
             }
             work[0xB] = 8;
             work[8]++;

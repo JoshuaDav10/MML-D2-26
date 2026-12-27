@@ -89,7 +89,7 @@ extern s32 D_801195EC[];
 extern u8 D_8011960C[][0x28];
 extern u8 D_8011974C[][8];
 extern s32 D_80119774[];
-extern StageAreaPicture D_80164004[];
+extern StageAreaPicture Map_area_grids[];
 
 /* Put up the picture for the current area. */
 void func_801003E4(void) {
@@ -104,17 +104,17 @@ void func_801003E4(void) {
 
     Bg_init(D_80119354[*current]);
     area = *current;
-    width = D_80164004[area].w;
+    width = Map_area_grids[area].w;
     scratch->width = width;
-    height = D_80164004[area].h;
+    height = Map_area_grids[area].h;
     scratch->height = height;
-    u = D_80164004[area].x;
+    u = Map_area_grids[area].x;
     scratch->u0 = u;
-    v = D_80164004[area].y;
+    v = Map_area_grids[area].y;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    handle = D_80164004[area].image;
+    handle = Map_area_grids[area].image;
     *(s32 *)0x1F80004C = address;
     Player_weapon_mode = 1;
     scratch->image = handle;

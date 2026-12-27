@@ -683,7 +683,7 @@ void func_80100DE8(void);
 #endif
 /* Loads the current area's textures, fills the picture scratch block and shows it. */
 void func_80100C18(void) {
-    extern StageAreaPicture D_80164004[];
+    extern StageAreaPicture Map_area_grids[];
     extern s32 D_8010C3A4[];
     extern s32 D_8010C468[];
     extern s32 D_8010C4D8[];
@@ -700,17 +700,17 @@ void func_80100C18(void) {
 
     ((void (*)(s32))Bg_init)(D_8010C3A4[*current]);
     area = *current;
-    width = D_80164004[area].w;
+    width = Map_area_grids[area].w;
     scratch->width = width;
-    height = D_80164004[area].h;
+    height = Map_area_grids[area].h;
     scratch->height = height;
-    u = D_80164004[area].x;
+    u = Map_area_grids[area].x;
     scratch->u0 = u;
-    v = D_80164004[area].y;
+    v = Map_area_grids[area].y;
     scratch->u1 = width + u;
     scratch->v0 = v;
     scratch->v1 = height + v;
-    image = D_80164004[area].image;
+    image = Map_area_grids[area].image;
     scratch->image = image;
     scratch->address = address;
     player = (u8 *)&Player_work;

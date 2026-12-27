@@ -18,7 +18,7 @@ void func_801004BC(void) {
 /* Loads the selected screen: fills the texture slot in scratch memory, uploads it,
    sets up the player for the room, then sets up the panel and the stage data. */
 void func_80100524(void) {
-    extern TexRect_80100524 D_80164004[];
+    extern TexRect_80100524 Map_area_grids[];
     extern s32 D_801146C4[];
     extern void *D_80114918[];
     extern void *D_80114B7C[];
@@ -45,17 +45,17 @@ void func_80100524(void) {
 
     Bg_init(D_801146C4[*room]);
     i = *room;
-    width = D_80164004[i].w;
+    width = Map_area_grids[i].w;
     slot->w = width;
-    height = D_80164004[i].h;
+    height = Map_area_grids[i].h;
     slot->h = height;
-    x = D_80164004[i].x;
+    x = Map_area_grids[i].x;
     slot->x = x;
-    y = D_80164004[i].y;
+    y = Map_area_grids[i].y;
     slot->right = width + x;
     slot->y = y;
     slot->bottom = height + y;
-    data = D_80164004[i].data;
+    data = Map_area_grids[i].data;
     slot->buffer = buffer;
     slot->data = data;
     player = Player_work;

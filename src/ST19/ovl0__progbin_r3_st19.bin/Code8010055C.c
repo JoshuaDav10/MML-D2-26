@@ -114,7 +114,7 @@ void func_801005CC(void) {
     extern Panel_801005CC D_80116A98[];
     extern Part_801005CC D_80116B38[];
     extern s32 D_80116B90[];
-    extern TexRect_801005CC D_80164004[];
+    extern TexRect_801005CC Map_area_grids[];
     s8 *room = &Game_area_no;
     s32 area = *room;
     TexRect_801005CC *rect = (TexRect_801005CC *)0x80164004 + area;
@@ -123,13 +123,13 @@ void func_801005CC(void) {
     void *data;
 
     ((void (*)(s32))Bg_init)(D_80116820[area]);
-    SLOT_801005CC->w = D_80164004[area].w;
-    SLOT_801005CC->h = D_80164004[area].h;
+    SLOT_801005CC->w = Map_area_grids[area].w;
+    SLOT_801005CC->h = Map_area_grids[area].h;
     SLOT_801005CC->x = rect->x;
-    SLOT_801005CC->y = D_80164004[area].y;
+    SLOT_801005CC->y = Map_area_grids[area].y;
     SLOT_801005CC->right = SLOT_801005CC->w + SLOT_801005CC->x;
     SLOT_801005CC->bottom = SLOT_801005CC->h + SLOT_801005CC->y;
-    data = D_80164004[area].data;
+    data = Map_area_grids[area].data;
     SLOT_801005CC->buffer = 0x8015C000;
     SLOT_801005CC->data = data;
     player = (u8 *)&Player_work;
