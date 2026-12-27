@@ -63,6 +63,41 @@ thing a file can hold.
 frame from the stage loop" is a good comment. A confident wrong name is
 worse than an address, because nobody checks it again.
 
+## What the first wave got wrong
+
+A second reader went through the first 169 names and renamed 29. Each of
+these mistakes was made by a careful worker:
+
+- **A word that claims more than the code shows.** "Limited to the rate",
+  "always", "only", "reset". Test the edge before you write it: what comes
+  back when the gap is smaller than the step?
+- **Naming by the first caller.** A function called from a probe's code
+  was named `Probe_turn_toward`. It is plain vector arithmetic, and most
+  callers are homing shots. Name a function by what it does to its
+  arguments. Say who uses it in the comment.
+- **Not following a hand-over.** Three names said "run a waiting actor"
+  for code that sets the actor's state to 2 and calls the actor's own
+  routine. In every routine looked at, state 2 frees the actor. When a
+  function passes control on through a state number or a table, read what
+  that entry does in two programs before you name it.
+- **Leaving out what else it does.** If the function also frees a slot,
+  starts a sound, marks a scene as running or damages a block, the `what`
+  line says so.
+- **Trusting what was already there.** Eleven old comments in 23 files
+  were wrong, and a struct field called `texture` held the table of
+  animation steps. Check an old comment or field name like any claim.
+- **A word of your own for a shared thing.** The object pools have names:
+  actor, big actor, shot, player shot, effect, event work, small object.
+  They and the other shared words are in [GLOSSARY.md](GLOSSARY.md). Use
+  them. "Enemy", "large enemy", "pickup" and "map object" are not in it.
+- **A name that does not sit with its siblings.** Pairs are `_alloc` and
+  `_free`, `_init` and `_check`, `_set` and `_step`, `_on` and `_off`. The
+  16.16 form of a function ends in `_fixed`. The first word is the thing
+  the function works on: `Vec_` for points, `Angle_` for angles, `Obj_`
+  for any object record, `Pl_` for the player, and the subsystems the
+  game names itself (`Sce_`, `Sound_`, `Cd_`, `Camera_`, `Map_`, `Hit_`,
+  `Shot_`). `Calc_`, `Chk_` and `Math_` say nothing.
+
 ## names.csv: names for functions and data
 
 Header `archive,old,new,what,sure`. One row for each name you propose:
@@ -142,6 +177,9 @@ Count only what the check passed. A draft that does not pass is not done.
    copy, run `./mml polish check` there, read the comments and the names
    of the most-used functions yourself, and commit. Workers never commit.
 3. Put the reviewed name rows in `names/YOURLANE.csv`, and keep every
-   worker's `fields.csv` for the lead in `names/YOURLANE-fields.csv`.
+   worker's `fields.csv` for the lead in `names/fields/YOURLANE.csv`. (The
+   names tool reads every `.csv` directly inside `names/` as a register.)
+   Before you put a name in the register, have a second reader try to
+   prove it wrong: [REVIEWER-BRIEF.md](REVIEWER-BRIEF.md).
 4. `./mml polish check --all` checks every C file changed since the last
    verified commit, committed or not. Run it before you hand the lane back.

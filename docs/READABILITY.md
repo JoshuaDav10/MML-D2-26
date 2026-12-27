@@ -209,3 +209,41 @@ lanes changed by one of them.
   last verified commit for as long as the commits since then changed no
   header and no build input.
 - `--all` and `vocabulary` were added for the owner of a lane (above).
+
+## Added 2026-12-26: what the first wave of a lane showed
+
+Lane `claude`, 23 files and 173 functions of the main program, chosen
+because the most other code calls them.
+
+**How it ran.** Four workers (Sonnet) took distinct files and followed
+[readability/WORKER-BRIEF.md](readability/WORKER-BRIEF.md). The lead
+copied their drafts into the lane's copy, ran the byte check (23 of 23)
+and committed. The lead settled the words two workers had chosen
+differently, here the eight object pools, and wrote them in
+[readability/GLOSSARY.md](readability/GLOSSARY.md). Two reviewers (Opus)
+then followed [readability/REVIEWER-BRIEF.md](readability/REVIEWER-BRIEF.md)
+on the other 169 names. Only after that did the lane go to the lead for
+`./mml names apply`.
+
+**What the second reading found.** 140 names stood and 29 were renamed.
+Three of the 29 said the opposite of what the code does, and two pairs
+were one name given to two functions by two workers. 44 one-line
+descriptions and the comments of about 30 functions were corrected. None
+of this changes a byte, so no build check can catch it. A second reader
+is the only check a name gets. Do not skip it.
+
+**What it cost.** About 3,700 model tokens a function for the workers and
+about 2,900 for the reviewers. The lead's own share was not measured.
+
+**What changed in the procedure.**
+
+- A lane keeps field evidence in `names/fields/LANE.csv`. Any `.csv`
+  directly inside `names/` is read as a register.
+- A new name must not appear anywhere as a whole word, comments included.
+  One stage comment that already said `Camera_work` blocked that name
+  until the comment was reworded.
+- Shared words are decided once, by the lead, and written in the glossary
+  before the reviewers start. The workers' brief now lists the mistakes
+  the reviewers caught.
+- Raw offsets were left alone on purpose. They wait for one shared header
+  for the object record, built from every worker's field evidence.
