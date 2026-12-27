@@ -217,7 +217,7 @@ def plan(rows, audit, root=ROOT):
     if BY_HAND.is_file():
         with BY_HAND.open(newline="") as stream:
             by_hand = {r["name"] for r in csv.DictReader(stream)}
-    todo, done, problems = collections.defaultdict(dict), [], []
+    todo, done, problems, same = collections.defaultdict(dict), [], [], {}
     # A name that was applied and turned out wrong is corrected by a later row whose old is
     # that name. The first row then stands as history: it was applied, and its name has moved on.
     corrected = {(r["archive"], r["old"]) for r in rows}
@@ -237,6 +237,15 @@ def plan(rows, audit, root=ROOT):
             problems.append(f"{row['where']}: {old} stays assembly and keeps its listed name")
             continue
         todo[archive][old] = new
+        # Code outside the main program sometimes spells one of its addresses the other way:
+        # D_80013420 for func_80013420. It is the same thing and gets the same name.
+        spelled = ADDRESSED.match(old) if archive == MAIN else None
+        for other in ("func_" + spelled[1], "D_" + spelled[1]) if spelled else ():
+            if other != old and other in used[MAIN]:
+                same[other] = new
+    for other, new in same.items():
+        if todo[MAIN].get(other, new) != new:
+            problems.append(f"{other} and its other spelling get two names: {todo[MAIN][other]} and {new}")
     taken = {a: names - set(todo[a]) for a, names in used.items()}
     problems += validate([r for r in rows if r not in done], taken)
     functions = collections.defaultdict(dict)
@@ -252,10 +261,11 @@ def plan(rows, audit, root=ROOT):
                 if where in SHARED:
                     problems.append(f"{old}: its address is also inside the weapon programs. "
                                     "Name it in each program's own symbol list by hand.")
+        in_code = {**same, **mapping} if archive == MAIN else mapping
         for path in files[archive]:
             # A stage file is renamed twice: by the main program's names and by its own
             # archive's. Start from what the other pass left, or one undoes the other.
-            new = replace(out.get(path, texts[path]), mapping)
+            new = replace(out.get(path, texts[path]), in_code)
             if new != texts[path]:
                 out[path] = new
         for header, archives in sorted(shared.items()) if archive != MAIN else ():

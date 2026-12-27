@@ -185,6 +185,28 @@ class Apply(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SUPPORT2 also includes this header"):
             self.header_case([row("SUPPORT", "D_801DC208", "Support_menu_work")])
 
+    def test_the_other_spelling_of_a_main_address_gets_the_name_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src/rock_neo").mkdir(parents=True)
+            (root / "src/ST01").mkdir()
+            (root / "src/rock_neo/a.c").write_text("void func_80013420(void) {\n}\n")
+            stage = root / "src/ST01/b.c"
+            stage.write_text("extern u8 D_80013420[];\nvoid f(void) { func_80012F78(D_80013420); }\n")
+            empty = root / "list.txt"
+            empty.write_text("")
+            kept = names.MAIN_SYMS
+            names.MAIN_SYMS = empty
+            try:
+                out, done, todo = names.plan(
+                    [row("rock_neo", "func_80013420", "Title_task")],
+                    [{"realm": "engine", "archive": "rock_neo", "name": "func_80013420", "vram": "80013420"}],
+                    root)
+            finally:
+                names.MAIN_SYMS = kept
+            self.assertEqual(out[stage], "extern u8 Title_task[];\nvoid f(void) { func_80012F78(Title_task); }\n")
+            self.assertEqual(out[empty].count("Title_task"), 1)
+
     def test_data_the_assembler_step_knows_by_its_spelling_keeps_its_name(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
