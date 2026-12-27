@@ -1,6 +1,11 @@
 #include "common.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ARM01R/../../../asm/ARM01R/ovl0__progbin_r3_shl04.bin/nonmatchings/Code800D8804", func_800D8804);
+/* Run the state handler picked by the byte at 8 of the work area. */
+void func_800D8804(u8 *work) {
+    extern void (*W_800D8C44[])();
+
+    W_800D8C44[work[8]](work);
+}
 
 /* One state's setup: call func_800354E0 with the byte at 0xD, clear the byte at 0xB,
    advance the state at 8, run func_800D89F8 and play sound 0x123 at the position. */

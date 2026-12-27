@@ -45,7 +45,8 @@ BATCHES = STATE / "batches"
 COMMANDS = ("pair", "switches", "refine", "auto", "brief", "submit", "defer", "batch")
 OPEN, CLOSE = "/*<batch*/", "/*batch>*/"
 MACHINE = "/* Machine translation. Byte-exact, not yet read or named by a person. */"
-SYMBOL = re.compile(r"\b(?:func|D|jtbl)_[0-9A-Fa-f]{8}\b")
+# W_ADDRESS is data inside a weapon program (see the symbol lists under config/overlay/splat.us.ARM*).
+SYMBOL = re.compile(r"\b(?:func|D|W|jtbl)_[0-9A-Fa-f]{8}\b")
 NUMBER = re.compile(r"(?<![\w.])-?(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.])")
 LITERAL = re.compile(r"(?<![\w.])(?:0[xX][0-9A-Fa-f]+|\d+)(?![\w.xX])")
 USED = re.compile(r"\bjal\s+(\w+)|%(?:hi|lo)\((\w+)")
@@ -191,7 +192,7 @@ class World:
             folder = self.cache / "asm" / Path(row["source"]).parent.relative_to("src")
             found = set()
             for path in folder.rglob("*.s"):
-                found.update(re.findall(r"\b((?:D|func|jtbl)_([0-9A-F]{8}))\b", path.read_text()))
+                found.update(re.findall(r"\b((?:D|W|func|jtbl)_([0-9A-F]{8}))\b", path.read_text()))
             for name, value in found:
                 names[int(value, 16)] = name
         return names
@@ -519,7 +520,7 @@ def own_names(text, source_label, target_label):
     b = re.fullmatch(r"func_([0-9A-F]{8})", target_label.split("/")[1])
     if not (a and b):
         return text
-    mine = re.compile(r"\b(?!(?:func|D|jtbl)_" + a[1] + r"\b)(\w+_)" + a[1] + r"\b")
+    mine = re.compile(r"\b(?!(?:func|D|W|jtbl)_" + a[1] + r"\b)(\w+_)" + a[1] + r"\b")
     return mine.sub(lambda m: m[1] + b[1], text)
 
 

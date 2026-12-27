@@ -67,7 +67,51 @@ void func_800D8854(u8 *shot) {
     Sound_call2(0x12A, shot + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM06R/../../../asm/ARM06R/ovl0__progbin_r3_shl06.bin/nonmatchings/Code800D8804", func_800D8A6C);
+#include "stage_a3_vec.h"
+s32 func_80037694();
+void func_80031930();
+void func_800D8C2C();
+void func_800D8D28();
+
+/* One frame of a shot: runs the hit routine on a hit; else moves it, cycles its two bytes at 0x96/0x97 from a six-entry table and removes it after 90 frames. */
+void func_800D8A6C(u8 *shot)
+{
+    extern struct { s32 first; s32 second; } W_800D909C[];
+    s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
+    u8 life;
+
+    if (func_80037694(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
+        func_800D8C2C(shot);
+        func_80031930(shot);
+        return;
+    }
+    *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
+    *(A3SVec *)(shot + 0x2C) = *(A3SVec *)(shot + 0x14);
+    *(s16 *)(shot + 0x7C) = 0;
+    *(u16 *)(shot + 0x44) += *(u16 *)(shot + 0x4C);
+    *(u16 *)(shot + 0x46) += *(u16 *)(shot + 0x4E);
+    *(u16 *)(shot + 0x48) += *(u16 *)(shot + 0x50);
+    life = shot[0xB];
+    shot[0xB] = life + 1;
+    if (life < 0x5A) {
+        *(s32 *)(shot + 0x1C) += *(s16 *)(shot + 0x44) << 8;
+        *(s32 *)(shot + 0x20) += *(s16 *)(shot + 0x46) << 8;
+        *(s32 *)(shot + 0x24) += *(s16 *)(shot + 0x48) << 8;
+        *(s32 *)(shot + 0x8C) = 0x2C808080;
+        *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+        *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+        *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    } else {
+        func_80031930(shot);
+        return;
+    }
+    func_800D8D28(shot);
+    if (++shot[9] >= 6) {
+        shot[9] = 0;
+    }
+    shot[0x96] = W_800D909C[shot[9]].first;
+    shot[0x97] = W_800D909C[shot[9]].second;
+}
 
 typedef struct { s16 x, y, z, w; } Pos_800D8C2C;
 

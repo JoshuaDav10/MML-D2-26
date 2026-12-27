@@ -72,7 +72,86 @@ void func_800D8854(u8 *shot) {
     Sound_call2(0x12D, shot + 0x14);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8AE0);
+#include "types.h"
+typedef struct { s32 x, y, z, w; } Fixed4_800D8AE0;
+typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
+
+#define TOO_FAR_800D8AE0(v) ((u32)((v) + 0x687E) > 0xD0FC)
+
+/*
+ * Moves a homing shot: keeps the last four positions at 0xD4, turns the
+ * direction at 0x44 toward the target at 0xBC while there is one, advances,
+ * and ends when the life byte at 0xB runs out.
+ */
+void func_800D8AE0(u8 *shot) {
+    s32 func_80037694();
+    void func_80031930();
+    void func_800354E0();
+    void func_800D8F0C();
+    void func_800D8F98();
+    void VectorNormalS();
+    void func_80033F04();
+    extern s8 D_800B56E6;
+    extern u16 W_800D90D8[];
+    Fixed4_800D8AE0 diff;
+    Short4_800D8AE0 unit;
+    Short4_800D8AE0 dir;
+    u8 *draw;
+    u8 life;
+    s32 speed;
+
+    if (func_80037694(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
+        func_80031930(shot);
+        if (shot[3] >= 0x80) {
+            func_800354E0(*(s8 *)(shot + 0xD));
+        }
+        func_800D8F0C(shot);
+    }
+    *(Fixed4_800D8AE0 *)(shot + 0x34) = *(Fixed4_800D8AE0 *)(shot + 0x1C);
+    *(Short4_800D8AE0 *)(shot + 0x2C) = *(Short4_800D8AE0 *)(shot + 0x14);
+    *(Short4_800D8AE0 *)(shot + 0xEC) = *(Short4_800D8AE0 *)(shot + 0xE4);
+    *(Short4_800D8AE0 *)(shot + 0xE4) = *(Short4_800D8AE0 *)(shot + 0xDC);
+    *(Short4_800D8AE0 *)(shot + 0xDC) = *(Short4_800D8AE0 *)(shot + 0xD4);
+    *(Short4_800D8AE0 *)(shot + 0xD4) = *(Short4_800D8AE0 *)(shot + 0x14);
+    life = shot[0xB];
+    shot[0xB] = life + 0xFF;
+    draw = shot + 0x88;
+    if (life != 0) {
+        if (shot[3] >= 0x80) {
+            if ((*(s32 *)(shot + 0xBC) | *(s32 *)(shot + 0xC0)) != 0) {
+                diff.x = *(s16 *)(shot + 0xBC) - *(s16 *)(shot + 0x14);
+                diff.y = *(s16 *)(shot + 0xBE) - *(s16 *)(shot + 0x16);
+                diff.z = *(s16 *)(shot + 0xC0) - *(s16 *)(shot + 0x18);
+                if (TOO_FAR_800D8AE0(diff.x) || TOO_FAR_800D8AE0(diff.y) || TOO_FAR_800D8AE0(diff.z)) {
+                    diff.x >>= 2;
+                    diff.y >>= 2;
+                    diff.z >>= 2;
+                }
+                VectorNormalS(&diff, &unit);
+                func_80033F04(&dir, &unit, shot + 0x44, 0x424, 0xF746EA4);
+                *(Short4_800D8AE0 *)(shot + 0x44) = dir;
+            } else {
+                func_800354E0(*(s8 *)(shot + 0xD));
+                shot[3] = 0;
+            }
+        }
+        speed = W_800D90D8[D_800B56E6];
+        *(s32 *)(shot + 0x1C) += (*(s16 *)(shot + 0x44) * speed) << 4;
+        *(s32 *)(shot + 0x20) += (*(s16 *)(shot + 0x46) * speed) << 4;
+        *(s32 *)(shot + 0x24) += (*(s16 *)(shot + 0x48) * speed) << 4;
+        *(u16 *)(draw + 0x24) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+        *(u16 *)(draw + 0x26) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+        *(u16 *)(draw + 0x28) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    } else {
+        func_80031930(shot);
+        if (shot[3] >= 0x80) {
+            func_800354E0(*(s8 *)(shot + 0xD));
+        }
+        return;
+    }
+    func_800D8E38(shot);
+    func_800D8F98(shot);
+}
 
 extern u8 Player_work[];
 s32 func_800375D4(void *, s32);
@@ -94,7 +173,25 @@ void func_800D8E38(u8 *shot)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8F0C);
+/* Spawn an effect (type 0x80, variant 2) at the actor's position; its byte at 0xD
+   comes from the table W_800D90F0, picked by D_800B56E4. */
+void func_800D8F0C(u8 *actor) {
+    extern u8 *func_80031618();
+    extern s8 D_800B56E4;
+    extern u8 W_800D90F0[];
+    u8 *effect = func_80031618();
+
+    if (effect != 0) {
+        effect[0] = 5;
+        effect[2] = 0x80;
+        effect[3] = 2;
+        effect[0xD] = W_800D90F0[D_800B56E4];
+        effect[0xE] = 1;
+        *(s16 *)(effect + 0x38) = *(s16 *)(actor + 0x14);
+        *(s16 *)(effect + 0x3A) = *(s16 *)(actor + 0x16);
+        *(s16 *)(effect + 0x3C) = *(s16 *)(actor + 0x18);
+    }
+}
 
 #include "types.h"
 /*

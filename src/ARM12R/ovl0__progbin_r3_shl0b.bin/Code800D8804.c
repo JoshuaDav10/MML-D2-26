@@ -175,4 +175,23 @@ void func_800D8E64(u8 *shot, s32 width)
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM12R/../../../asm/ARM12R/ovl0__progbin_r3_shl0b.bin/nonmatchings/Code800D8804", func_800D8EF4);
+typedef struct { s16 x, y, z, w; } Pos_800D8EF4;
+
+/* Spawn an effect (type 0x80, variant 2) at the shot's position; its byte at 0xD
+   comes from the table W_800D8F98, picked by the word at 0xD0. */
+void func_800D8EF4(u8 *shot) {
+    extern u8 *func_80031618();
+    extern u8 W_800D8F98[];
+    u8 *effect = func_80031618();
+
+    if (effect != 0) {
+        effect[0] = 5;
+        effect[2] = 0x80;
+        effect[3] = 2;
+        effect[0xC] = 1;
+        effect[0xD] = W_800D8F98[*(s32 *)(shot + 0xD0)];
+        effect[0xE] = 1;
+        *(Pos_800D8EF4 *)(effect + 0x38) = *(Pos_800D8EF4 *)(shot + 0x14);
+    }
+}
+

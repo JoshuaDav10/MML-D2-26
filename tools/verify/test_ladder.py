@@ -29,6 +29,13 @@ class Copying(unittest.TestCase):
     def test_other_instruction_is_reported(self):
         self.assertTrue(ladder.differences(["lw $v0, 0($a0)"], ["lh $v0, 0($a0)"])[2])
 
+    def test_weapon_data_names_pair_up_like_other_symbols(self):
+        a = ["lui $at, %hi(W_800D8C44)", "jal func_800D89F8"]
+        b = ["lui $at, %hi(W_800D90EC)", "jal func_800D8D74"]
+        symbols, numbers, other = ladder.differences(a, b)
+        self.assertEqual(symbols, {"W_800D8C44": "W_800D90EC", "func_800D89F8": "func_800D8D74"})
+        self.assertEqual((numbers, other), ([], []))
+
     def test_rename_whole_words(self):
         text = ladder.rename("func_80031988(D_80116FBC, xfunc_80031988)", {"func_80031988": "f"})
         self.assertEqual(text, "f(D_80116FBC, xfunc_80031988)")

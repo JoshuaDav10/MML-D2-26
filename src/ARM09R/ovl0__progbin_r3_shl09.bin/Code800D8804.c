@@ -1,6 +1,13 @@
 #include "common.h"
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8804);
+/* Per-frame update: clears the top bit of the byte at 3 and runs the routine it selects. */
+void func_800D8804(u8 *shot)
+{
+    extern void (*W_800D9730[])();
+
+    shot[3] &= 0x7F;
+    W_800D9730[shot[3]](shot);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8848);
 
@@ -180,13 +187,131 @@ void func_800D8D68(u8 *shot) {
 
 INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8E2C);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8E68);
+/* Starts an object's second stage: flags, colour, two bytes from the pair table chosen by the byte at 0xD (cleared here), and two timers. */
+void func_800D8E68(u8 *obj)
+{
+    extern struct { u8 first; u8 second; } W_800D9724[];
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8EDC);
+    obj[8] = 1;
+    obj[0xD] = 0;
+    *(s32 *)(obj + 0x88) = 0x3D48002C;
+    *(s32 *)(obj + 0x8C) = 0x2E808080;
+    obj[0] |= 0x22;
+    obj[0x96] = W_800D9724[*(s8 *)(obj + 0xD)].first;
+    obj[0x97] = W_800D9724[*(s8 *)(obj + 0xD)].second;
+    *(s16 *)(obj + 0x98) = 0x60;
+    *(s16 *)(obj + 0x9A) = 0xB;
+}
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D8F50);
+typedef struct { u8 first, second; } Frame_800D8EDC;
 
-INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D922C);
+/* Step the animation: take the next pair of frame bytes and remove the object
+   after the sixth. */
+void func_800D8EDC(u8 *shot) {
+    extern Frame_800D8EDC W_800D9724[];
+    extern void func_80031930();
+
+    shot[0xD]++;
+    shot[0x96] = W_800D9724[*(s8 *)(shot + 0xD)].first;
+    shot[0x97] = W_800D9724[*(s8 *)(shot + 0xD)].second;
+    if (*(s8 *)(shot + 0xD) >= 6) {
+        func_80031930(shot);
+    }
+}
+
+typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8F50;
+typedef struct { s32 x, y, z, w; } Vector_800D8F50;
+
+/*
+ * Draws the shot's blast: scales and turns its matrix, moves a point out along
+ * it by the size for the level at D_800B56EC, and draws from there to 0x14.
+ */
+void func_800D8F50(u8 *shot) {
+    s32 func_800375D4();
+    void func_8007AC28();
+    void ApplyMatrix();
+    void func_8003430C();
+    extern u8 Player_work[];
+    extern Matrix_800D8F50 D_800B53F8;
+    extern s32 W_800D9758[];
+    extern s32 W_800D9778[];
+    extern s32 W_800D9798[][2];
+    extern s32 W_800D979C[][2];
+    s32 level;
+    s32 color;
+    u8 *matrix;
+    Matrix_800D8F50 turn;
+    A3SVec point;
+    A3SVec origin;
+    Vector_800D8F50 vec;
+
+    level = *(s8 *)(Player_work + 0x53C);
+    color = func_800375D4(Player_work, 9);
+    turn = D_800B53F8;
+    origin = D_800B5578;
+    matrix = shot + 0x8C;
+    *(s32 *)(shot + 0x8C) = 0x1000;
+    *(s32 *)(shot + 0x90) = 0;
+    *(s32 *)(shot + 0x94) = 0x1000;
+    *(s32 *)(shot + 0x98) = 0;
+    *(s32 *)(shot + 0x9C) = 0x1000;
+    *(s32 *)(shot + 0xA0) = 0;
+    *(s32 *)(shot + 0xA4) = 0;
+    *(s32 *)(shot + 0xA8) = 0;
+    vec.x = vec.y = vec.z = 0x1000;
+    ScaleMatrix(matrix, &vec);
+    func_8007AC28(&turn, matrix);
+    point.x = 0;
+    point.y = 0x1000;
+    point.z = 0;
+    ApplyMatrix(matrix, &point, &vec);
+    point.x = (vec.x * 0x50) >> 4;
+    point.y = (vec.y * 0x50) >> 4;
+    point.z = (vec.z * 0x50) >> 4;
+    vec.x = (origin.x << 16) + (point.x << 8) * W_800D9758[level];
+    vec.y = (origin.y << 16) + (point.y << 8) * W_800D9758[level];
+    vec.z = (origin.z << 16) + (point.z << 8) * W_800D9758[level];
+    point.x = vec.x >> 16;
+    point.y = vec.y >> 16;
+    point.z = vec.z >> 16;
+    vec.x = W_800D979C[level][0] + 0x1000;
+    vec.z = W_800D979C[level][0] + 0x1000;
+    vec.y = W_800D9798[level][0] + 0x1000;
+    ScaleMatrix(matrix, &vec);
+    func_8003430C(&point, W_800D9778[level], shot + 0x14, W_800D9778[level], 0x200, 0x4000, shot[1],
+                  shot + 0xBC, color | 0x28000000, 0, 0x80);
+    *(s32 *)(shot + 0xBC) = 0;
+    *(s32 *)(shot + 0xC0) = 0;
+}
+
+extern s8 D_800B56EC;
+s32 func_800375D4(void *, s32);
+void func_8003430C();
+
+/* Draws an effect between two points a short way from the player, raised, in a random direction. */
+void func_800D922C(u8 *shot)
+{
+    extern s32 W_800D97D8[];
+    A3SVec direction, end, start;
+    A3Vec origin;
+    s32 width;
+    s32 color;
+
+    origin = *(A3Vec *)(Player_work + 0x1C);
+    origin.y -= 0x500000;
+    width = W_800D97D8[D_800B56EC];
+    color = func_800375D4(Player_work, 9);
+    func_800D9608(&direction, 0x3C);
+    end.x = (origin.x + (direction.x << 9)) >> 16;
+    end.y = (origin.y + (direction.y << 9)) >> 16;
+    end.z = (origin.z + (direction.z << 9)) >> 16;
+    start.x = (origin.x + (direction.x << 8)) >> 16;
+    start.y = (origin.y + (direction.y << 8)) >> 16;
+    start.z = (origin.z + (direction.z << 8)) >> 16;
+    func_8003430C(&end, width, &start, width, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x28000000, 0, 0x80);
+    *(s32 *)(shot + 0xC4) = 0;
+    *(s32 *)(shot + 0xC8) = 0;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM09R/../../../asm/ARM09R/ovl0__progbin_r3_shl09.bin/nonmatchings/Code800D8804", func_800D9398);
 

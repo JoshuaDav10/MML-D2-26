@@ -227,7 +227,100 @@ void func_801D87CC(s32 first)
 
 INCLUDE_ASM("config/overlay/splat.us.SUPPORT2/../../../asm/SUPPORT2/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D881C);
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT2/../../../asm/SUPPORT2/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D8824);
+#include "stage_support_menu.h"
+
+M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
+
+/* The top menu of the support program, one step for each call. 0 and 1 move
+   the camera in over 16 frames, 2 opens the text and 3 waits for a choice.
+   4 to 7 run the chosen part: 4 func_801D8DC0, 5 func_801D8E84, 6
+   func_801DB1E0, 7 func_801DB5B8, which is passed over in area 0x13, room
+   0xB. 9 and 10 move the camera back and 11 leaves. */
+void func_801D8824(void) {
+    extern void func_801D8B68(void);
+    extern void func_801D8DC0();
+    extern void func_801D8E84(void);
+    extern void func_801DB1E0();
+    extern void func_801DB5B8(void);
+    extern s8 D_800C1B60;
+    extern u8 D_801DC209;
+    extern s16 D_801EE814, D_801EE816, D_801EE818;
+
+    switch (SUPPORT_MENU.step[1]) {
+    case 0:
+        SUPPORT_MENU.from_eye = SUPPORT_MENU.eye;
+        SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
+        SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
+        SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
+        SUPPORT_MENU.to_eye.x = D_801EE814;
+        SUPPORT_MENU.to_eye.y = D_801EE816 - 0x76;
+        SUPPORT_MENU.to_eye.z = D_801EE818;
+        SUPPORT_MENU.to_x = 0x100;
+        SUPPORT_MENU.to_y = SUPPORT_MENU.view_y;
+        SUPPORT_MENU.to_z = SUPPORT_MENU.view_z;
+        SUPPORT_MENU.timer = 0x10;
+        SUPPORT_MENU.step[1]++;
+        break;
+    case 2:
+        MojiTaskExec(0, 0x801E4000, 5);
+        SUPPORT_MENU.x94 = 8;
+        SUPPORT_MENU.step[1]++;
+        break;
+    case 3:
+        if (Moji_flag >= 0) {
+            SUPPORT_MENU.step[1] = Moji_flag + 4;
+        }
+        break;
+    case 4:
+        func_801D8DC0();
+        break;
+    case 5:
+        func_801D8E84();
+        break;
+    case 6:
+        func_801DB1E0();
+        break;
+    case 7:
+        if (*(u16 *)&D_800C1B60 == 0xB13) {
+            SUPPORT_CELL(u8, step[1]) += 2;
+        } else {
+            func_801DB5B8();
+        }
+        break;
+    case 8:
+    default:
+        SUPPORT_CELL(u8, step[1])++;
+        break;
+    case 9:
+        SUPPORT_MENU.from_eye = SUPPORT_MENU.eye;
+        SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
+        SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
+        SUPPORT_MENU.from_z = SUPPORT_MENU.view_z;
+        SUPPORT_MENU.to_eye.x = 0x40;
+        SUPPORT_MENU.to_eye.y = -0x96;
+        SUPPORT_MENU.to_eye.z = 0;
+        SUPPORT_MENU.to_x = 0x180;
+        SUPPORT_MENU.to_y = 0;
+        SUPPORT_MENU.to_z = 0x80;
+        SUPPORT_MENU.timer = 0x10;
+        SUPPORT_MENU.step[1]++;
+        break;
+    case 1:
+    case 10:
+        if (--SUPPORT_CELL(s16, timer) == 0) {
+            SUPPORT_MENU.step[1]++;
+        }
+        func_801D8B68();
+        break;
+    case 11:
+        *(s32 *)&D_801DC208 = 1;
+        break;
+    }
+    if (D_801DC210 >= 0) {
+        func_801D8490();
+    }
+}
+
 
 extern s16 D_801DC212;
 extern s32 D_801DC214;
@@ -347,7 +440,6 @@ void func_801D8E84(void) {
     }
 }
 
-#include "stage_support_menu.h"
 
 /* Runs the item panel in which one item is picked, one step for each call:
    0 and 1 move the camera in over 16 frames and turn the figure at 0x801EE800,

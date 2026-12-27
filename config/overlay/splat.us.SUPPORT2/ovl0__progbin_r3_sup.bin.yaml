@@ -35,7 +35,7 @@ segments:
       # functions, in function order. See tools/verify/stage_rodata.py. These lines
       # are written by ./mml switches --own: run it again instead of editing them.
       - [0x800, rodata]
-      - [0x830, .rodata, Code801D8130]
+      - [0x800, .rodata, Code801D8130]
       - [0x930, c, Code801D8130]
       - [0x4690, data]
   - [0x4AAC]

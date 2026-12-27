@@ -2,7 +2,76 @@
 
 INCLUDE_ASM("config/overlay/splat.us.ARM03R/../../../asm/ARM03R/ovl0__progbin_r3_shl03.bin/nonmatchings/Code800D8804", func_800D8804);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM03R/../../../asm/ARM03R/ovl0__progbin_r3_shl03.bin/nonmatchings/Code800D8804", func_800D8854);
+#include "types.h"
+typedef struct { s32 x, y, z, w; } Fixed4_800D8854;
+typedef struct { s16 x, y, z, w; } Short4_800D8854;
+typedef struct { s32 x, y, z, w; } Vector_800D8854;
+typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
+
+/*
+ * Fires a shot: takes a direction from a random pitch and the yaw at 0x64,
+ * keeps half of it at 0x4C, copies the start position, then sounds 0x122.
+ */
+void func_800D8854(u8 *shot) {
+    void func_800354E0();
+    s32 func_80039B80();
+    void RotMatrixYXZ();
+    void ApplyMatrix();
+    void Sound_call2();
+    extern u8 W_800D8E18[];
+    extern u8 W_800D8E24[];
+    extern s8 D_800B56BC;
+    Short4_800D8854 dir;
+    Short4_800D8854 angle;
+    Vector_800D8854 out;
+    Matrix_800D8854 matrix;
+
+    shot[0] |= 2;
+    shot[6] |= 0x20;
+    func_800354E0(*(s8 *)(shot + 0xD));
+    *(s32 *)(shot + 0xC4) = 0;
+    *(s32 *)(shot + 0xC8) = 0;
+    *(u8 **)(shot + 0x78) = W_800D8E18;
+    angle.x = func_80039B80();
+    angle.y = *(u16 *)(shot + 0x64) & 0xFFF;
+    angle.z = 0;
+    RotMatrixYXZ(&angle, &matrix);
+    dir.x = 0;
+    dir.y = 0;
+    dir.z = -0x1000;
+    ApplyMatrix(&matrix, &dir, &out);
+    dir.x = out.x;
+    dir.y = out.y;
+    dir.z = out.z;
+    *(s16 *)(shot + 0x44) = 0;
+    *(s16 *)(shot + 0x46) = 0;
+    *(s16 *)(shot + 0x48) = 0;
+    *(Short4_800D8854 *)(shot + 0xA4) = dir;
+    *(s16 *)(shot + 0x4C) = dir.x / 2;
+    *(s16 *)(shot + 0x4E) = dir.y / 2;
+    *(s16 *)(shot + 0x50) = dir.z / 2;
+    *(u32 *)(shot + 0x88) = 0x3D08000E;
+    *(u32 *)(shot + 0x8C) = 0x2C808080;
+    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    *(Fixed4_800D8854 *)(shot + 0x34) = *(Fixed4_800D8854 *)(shot + 0x1C);
+    *(Short4_800D8854 *)(shot + 0x2C) = *(Short4_800D8854 *)(shot + 0x14);
+    shot[0x96] = 0x80;
+    shot[0x97] = 0x80;
+    *(u16 *)(shot + 0x98) = W_800D8E24[D_800B56BC];
+    *(s16 *)(shot + 0x7C) = 0;
+    shot[0xB] = 0;
+    shot[9] = 0;
+    shot[8]++;
+    if (shot[0xA] != 0) {
+        *(u16 *)(shot + 0x32) = *(u16 *)(shot + 0x1A) = 0x6208;
+    } else {
+        *(u16 *)(shot + 0x32) = *(u16 *)(shot + 0x1A) = 0x4208;
+    }
+    func_800D8D5C(shot);
+    Sound_call2(0x122, shot + 0x14);
+}
 
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
@@ -59,7 +128,25 @@ void func_800D8A7C(u8 *shot)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM03R/../../../asm/ARM03R/ovl0__progbin_r3_shl03.bin/nonmatchings/Code800D8804", func_800D8C6C);
+typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
+
+/* Spawn an effect (type 0x80, variant 2) at the actor's position; its byte at 0xD
+   comes from the table W_800D8E2C, picked by D_800B56BC. */
+void func_800D8C6C(u8 *actor) {
+    extern u8 *func_80031618();
+    extern s8 D_800B56BC;
+    extern u8 W_800D8E2C[];
+    u8 *effect = func_80031618();
+
+    if (effect != 0) {
+        effect[0] = 5;
+        effect[2] = 0x80;
+        effect[3] = 2;
+        effect[0xD] = W_800D8E2C[D_800B56BC];
+        effect[0xE] = 1;
+        *(Pos_800D8C6C *)(effect + 0x38) = *(Pos_800D8C6C *)(actor + 0x14);
+    }
+}
 
 /* Spawns an effect of type 0x83 at this object's position. */
 void func_800D8CF4(u8 *obj) {

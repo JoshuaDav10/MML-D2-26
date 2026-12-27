@@ -2,7 +2,53 @@
 
 INCLUDE_ASM("config/overlay/splat.us.ARM10R/../../../asm/ARM10R/ovl0__progbin_r3_shl0d.bin/nonmatchings/Code800D8804", func_800D8804);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM10R/../../../asm/ARM10R/ovl0__progbin_r3_shl0d.bin/nonmatchings/Code800D8804", func_800D8840);
+extern u8 Player_work[];
+void func_800354E0();
+s32 func_800375D4(void *, s32);
+void func_800D8AB8();
+void func_8002F9C4();
+void func_800D8D08();
+void Sound_call2();
+
+/* Sets up the beam from the weapon's level: its sizes, speed and damage values, an empty trail of 16 entries, and the firing sound. */
+void func_800D8840(u8 *shot)
+{
+    extern u8 W_800D9260[];
+    extern u8 W_800D9258[];
+    extern s32 W_800D9268[];
+    extern s32 W_800D9288[];
+    extern u8 W_800D92A8[];
+    u8 level;
+    u8 i;
+
+    func_800354E0(*(s8 *)(shot + 0xD));
+    shot[8] = 1;
+    shot[9] = 0;
+    shot[0xA] = 0;
+    shot[0xB] = 0;
+    shot[0xC] = 0;
+    shot[0xD] = 0;
+    shot[0xE] = 0;
+    shot[0xF] = 0;
+    shot[0] |= 6;
+    shot[6] |= 0x20;
+    level = Player_work[0x55E];
+    shot[0xBD] = 8;
+    shot[0xBE] = W_800D9260[level];
+    shot[0xBF] = W_800D9258[level];
+    *(s32 *)(shot + 0xC0) = W_800D9268[level];
+    *(s32 *)(shot + 0xC4) = func_800375D4(Player_work, 0xD);
+    *(s32 *)(shot + 0xC8) = W_800D9288[level];
+    func_800D8AB8(shot);
+    *(s32 *)(shot + 0xB4) = 0x2808080;
+    func_8002F9C4(shot, 0);
+    for (i = 0; i < 16; i++) {
+        *(s32 *)(shot + i * 4 + 0xCC) = 0;
+    }
+    *(u8 **)(shot + 0x78) = W_800D92A8;
+    func_800D8D08(shot);
+    Sound_call2(0x136, shot + 0x14);
+}
 
 /* One frame of a shot with a trail: lengthen the trail, hit-test, count down the
    timer at D_800B5712 and draw; remove the shot when it hits or the timer is out. */
