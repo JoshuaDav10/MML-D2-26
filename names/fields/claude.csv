@@ -518,3 +518,57 @@ player,0x16C,s8,armour,Damage is cut by this many quarters; the count of story f
 player,0x177,u8,fire_repeat,1 left 2 right: the weapon key was still held as the last shot ended so the next one skips the raise of the arm. Not a special shot,func_80042770 func_80042F78 func_80040B68,re
 player,0x449,s8,invincible,Non-zero: no hit sphere and no hit handling. 1 from func_80042208; -1 from func_80042238; cleared by func_80042314. The model stays visible so it is not hidden,func_8003C2D8 func_8003C88C func_80042208,re
 player,0x4F4,WeaponSlot[16],weapons,8 bytes each: attack level; bullet level; distance level; repeat level; special level; pad; s16 ammo. Replaces the row that says owned; level; 3 upgrades,func_800375D4 func_80037604 func_80037634 func_80037664 SUPPORT:Code801D8130.c,re
+actor,0x0,u8,flags,bits 0 and 1: func_80051BAC queues the object for the test against solid objects,func_80051BAC,weapons-p1
+actor,0x78,ptr,hit_box,s16[6] x0 x1 z0 z1 y0 y1 (same shape as player body_box),ARM02R func_800D8854 ARM05R func_800D8928,weapons-p1
+actor,0x7C,s16,solid_touch_now,touch with a solid object this frame: written by the test against solid objects (push; squeeze; carry); func_80051BAC clears it on queueing,func_80051BE4 func_80051BAC,weapons-p1
+shot,0x3,u8,flags,bit 0x40: record from the shot pool not the player's; 0x40 to 0x42 pick the casing side,ARM02R func_800D8C4C func_800D8F08,weapons-p1
+shot,0xB,u8,timer,life left (weapon 2) or age (weapons 3 and 6) or turn counter (weapon 4),ARM02R ARM03R ARM06R ARM01R,weapons-p1
+shot,0xC,u8,owner_id,object id of who fired it; non-zero switches the hit mask from 0x4000 to 0x6000,func_80035724 ARM01R func_800D8894,weapons-p1
+shot,0xD,s8,homing_slot,homing slot number; weapon programs free it at once,func_80035724 ARM06R func_800D8854,weapons-p1
+shot,0x2C,s16[3],prev_pos,position of the frame before,ARM02R func_800D8C4C,weapons-p1
+shot,0x34,s32[3],prev_fine,16.16 form of 0x2C,ARM02R func_800D8C4C,weapons-p1
+shot,0x64,s16,heading,yaw the shot is fired along,ARM03R func_800D8854 ARM06R func_800D8854,weapons-p1
+shot,0x88,u32,sprite_page,guess: texture page and palette word of the sprite,ARM03R ARM05R ARM06R,weapons-p1
+shot,0x8C,u32,sprite_color,colour and GPU code 0x2C,ARM05R func_800D8DF4,weapons-p1
+shot,0x90,u16[3],draw_pos,position the sprite (and weapon 5's hit sphere) is placed at,ARM05R func_800D8804,weapons-p1
+shot,0x96,u8,sprite_u,u of the sprite frame (frame table holds 0x20 steps),ARM05R func_800D8DF4 ARM06R func_800D8A6C,weapons-p1
+shot,0x97,u8,sprite_v,v of the sprite frame,ARM05R func_800D8DF4,weapons-p1
+shot,0x98,u16,size,sprite size; weapon 3 uses it as the attack radius,ARM03R func_800D8D5C,weapons-p1
+shot,0xC4,s32,hit_taken,result words of the shot's own attack; also passed to Hit_capsule_add to be written,ARM01R func_800D89F8,weapons-p1
+player,0x170,s8,weapon_right_no,weapon 4 and 7 programs end their shot when it no longer names them,ARM01R func_800D8894 ARM07R func_800D888C,weapons-p1
+player,0x228,matrix,arm_matrix,guess: matrix of the right arm that the weapon part hangs on,ARM01R func_800D8AE4,weapons-p1
+player,0x248,matrix,arm_part_matrix,guess: matrix of the turning part of weapon 4,ARM01R func_800D8AE4,weapons-p1
+player,0x3C0,s16[3],muzzle_base,second point of the arm; 0x3C0 to 0x3C8 gives the aim line,ARM01R func_800D8894,weapons-p1
+player,0x3C8,s16[3],muzzle1,muzzle of the weapon at 0x170,ARM01R func_800D8AE4,weapons-p1
+player,0x4FA,s16[16][4],weapon_ammo,ammo left of weapon n at 0x4FA + 8n (0x51A weapon 4; 0x532 weapon 7); 0x7FFF unlimited,ARM01R func_800D8894 ARM07R func_800D888C,weapons-p1
+player,0x4F4,u8[16][8],weapon_levels,attack bullet distance repeat special levels of weapon n (D_800B56A4 + 8n),ARM02R ARM03R ARM05R ARM06R ARM07R,weapons-p1
+effect,0x3,u8,variant,for kind 0x80 variant 2 is the blast these weapons make,ARM03R func_800D8C6C,weapons-p1
+effect,0xD,u8,blast_row,row of the blast's size and attack tables,ARM05R func_800D9450 func_800441CC,weapons-p1
+effect,0xE,u8,blast_state,1: the blast attacks with mask 0x4000,func_800441CC ARM06R func_800D8C2C,weapons-p1
+effect,0x38,s16[3],pos,position of kinds 0x80 and 0x87,ARM07R func_800D888C ARM05R func_800D9450,weapons-p1
+effect,0x8,u8,state,a pickup (kind 0x87) below 5 can still be drawn in,ARM07R func_800D888C,weapons-p1
+effect,0xA,u8,size_row,pickup's row in the 12-byte box table D_8008A310,ARM07R func_800D888C,weapons-p1
+player,0x54C,s8,weapon11_attack_level,attack level of weapon 0xB (slot 0x4F4 + 8*11),ARM12R:func_800D8854,weapons-p2
+player,0x53C,s8,weapon9_attack_level,attack level of weapon 9,ARM09R:func_800D8F50,weapons-p2
+player,0x53E,s8,weapon9_distance_level,above 0 adds the flying piece of weapon 9,ARM09R:func_800D896C,weapons-p2
+player,0x534,s8,weapon8_attack_level,picks the burst of weapon 8,ARM08R:func_800D8F0C,weapons-p2
+player,0x536,s8,weapon8_distance_level,picks the speed of weapon 8's shot,ARM08R:func_800D8AE0,weapons-p2
+player,0x544,s8,weapon10_attack_level,picks colour; radius and burst of weapon 10,ARM13R:func_800D8854,weapons-p2
+player,0x558,s8,weapon12_special_level,picks size and arc of weapon 12,ARM11R:func_800D8840,weapons-p2
+player,0x55A,s16,weapon12_ammo,spent one a frame while held; 0x7FFF unlimited,ARM11R:func_800D8A88,weapons-p2
+player,0x55E,s8,weapon13_distance_level,picks the beam's size and speed,ARM10R:func_800D8840,weapons-p2
+player,0x562,s16,weapon13_ammo,spent one a frame while the beam is on; 0x7FFF unlimited,ARM10R:func_800D8988,weapons-p2
+player,0x248,matrix,part_matrix_4,guess: matrix of the right arm; weapon 9 lays its hit along it,ARM09R:func_800D8F50,weapons-p2
+player,0x3A8,s16[4],part_pos_0,weapon 9 spawns its sprite ahead of this point,ARM09R:func_800D947C,weapons-p2
+player,0x44C,u8,weapon12_flags,bit 0 asks for invincibility and bit 1 for a push back; read and cleared by the main program,ARM11R:func_800D8A88 rock_neo:func_80042B58,weapons-p2
+shot,0xB,u8,life,frames left (weapon 8); a frame counter (weapon 10),ARM08R:func_800D8AE0 ARM13R:func_800D8A88,weapons-p2
+shot,0xC,u8,owner_id,guess: id of the shot that spawned this one; in weapons 8 and 10 a non-zero byte picks hit group 0x6000,ARM09R:func_800D942C ARM08R:func_800D8E38,weapons-p2
+shot,0xF,s8,count,weapon 9: frames left; weapon 12: special level,ARM09R:func_800D896C ARM11R:func_800D8840,weapons-p2
+shot,0x64,u16,fire_yaw,yaw the shot is fired along,ARM08R:func_800D8854 ARM12R:func_800D8854 ARM13R:func_800D8854,weapons-p2
+shot,0x78,ptr,body_box,map collision box of the shot,ARM09R:func_800D8884 ARM10R:func_800D9010,weapons-p2
+shot,0xBD,u8,beam_length,weapon 13 (ARM10R): length units; grows by 8 to 0x40,ARM10R:func_800D8988,weapons-p2
+shot,0xCC,s32[16],beam_hit_words,weapon 13: hit words of the beam's segments,ARM10R:func_800D8D08 ARM10R:func_800D91FC,weapons-p2
+shot,0xCC,s32,state_timer,weapon 11: frames until the next state,ARM12R:func_800D8C1C,weapons-p2
+shot,0xD0,s32,attack_level,weapon 11: kept from the weapon slot,ARM12R:func_800D8854,weapons-p2
+shot,0xD4,s32,attack,weapon 11: attack value for its hit sphere,ARM12R:func_800D8E64,weapons-p2
+shot,0xD4,s16[4][4],trail,weapon 8: the four earlier positions,ARM08R:func_800D8AE0 ARM08R:func_800D8F98,weapons-p2

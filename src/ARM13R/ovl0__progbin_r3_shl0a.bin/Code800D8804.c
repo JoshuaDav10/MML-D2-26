@@ -1,13 +1,16 @@
 #include "common.h"
 
-/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
-void func_800D8804(void *arg0) {
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
+void func_800D8804(void *record) {
     extern s32 W_800D8F50[];
     void func_80051BAC();
-    u8 *obj = arg0;
+    u8 *shot = record;
 
-    ((void (*)())W_800D8F50[obj[8]])(obj);
-    func_80051BAC(obj);
+    ((void (*)())W_800D8F50[shot[8]])(shot);
+    func_80051BAC(shot);
 }
 
 #include "types.h"
@@ -17,9 +20,10 @@ typedef struct { s32 x, y, z, w; } Vector_800D8854;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
 /*
- * Fires a shot: a direction from a random pitch and the yaw at 0x64, scaled by
- * Weapon_range_get into the velocity, with colour and size taken by the level at
- * D_800B56F4; then sounds 0x12F.
+ * First frame of a weapon 10 bomb (the Grand Grenade): throws it along its yaw at 0x64, at the
+ * camera's pitch less 0x80 (a smaller pitch points higher), with the weapon's range value as its
+ * speed and gravity 0x200. The weapon's attack level picks its sprite word and radius; every level
+ * has the same. Adds its first attack and plays sound 0x12F.
  */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
@@ -34,10 +38,10 @@ void func_800D8854(u8 *shot) {
     extern s32 W_800D8F20[];
     extern s8 D_800B56F4;
     Short4_800D8854 dir;
-    Vector_800D8854 out;
+    Vector_800D8854 vec;
     Matrix_800D8854 matrix;
     s32 speed;
-    s32 color;
+    s32 colour;
 
     shot[0] |= 0xA;
     shot[6] |= 0x20;
@@ -52,10 +56,10 @@ void func_800D8854(u8 *shot) {
     dir.x = 0;
     dir.y = 0;
     dir.z = -0x1000;
-    ApplyMatrix(&matrix, &dir, &out);
-    dir.x = out.x;
-    dir.y = out.y;
-    dir.z = out.z;
+    ApplyMatrix(&matrix, &dir, &vec);
+    dir.x = vec.x;
+    dir.y = vec.y;
+    dir.z = vec.z;
     speed = Weapon_range_get(Player_work, 0xA);
     *(u16 *)(shot + 0x44) = (dir.x * speed) >> 4;
     *(u16 *)(shot + 0x46) = (dir.y * speed) >> 4;
@@ -64,12 +68,12 @@ void func_800D8854(u8 *shot) {
     *(s16 *)(shot + 0x4C) = 0;
     *(s16 *)(shot + 0x4E) = 0x200;
     *(s16 *)(shot + 0x50) = 0;
-    color = W_800D8F20[D_800B56F4];
+    colour = W_800D8F20[D_800B56F4];
     *(u32 *)(shot + 0x8C) = 0x2C808080;
     *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    *(u32 *)(shot + 0x88) = color;
+    *(u32 *)(shot + 0x88) = colour;
     *(Fixed4_800D8854 *)(shot + 0x34) = *(Fixed4_800D8854 *)(shot + 0x1C);
     *(Short4_800D8854 *)(shot + 0x2C) = *(Short4_800D8854 *)(shot + 0x14);
     shot[0x96] = 0;
@@ -90,13 +94,14 @@ void Sound_call2();
 void Pl_shot_free();
 void func_800D8E48();
 
-/* One frame of a shot: bursts with a sound on a hit; else moves it, changes its two bytes at 0x96/0x97 from an eight-entry table and draws it. */
+/* One frame of the bomb: blows up with sound 0x130 when it hits an object or the map; else falls
+   on, steps the sprite through eight frame byte pairs and hits along its path. */
 void func_800D8A88(u8 *shot)
 {
     extern struct { u8 first; u8 second; } W_800D8F40[];
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
     s32 hit;
-    s32 step;
+    s32 pair_no;
 
     hit = Shot_hit_check(shot, 0x40);
     if (hit != 0 || *(s16 *)(shot + 0x7C) != 0) {
@@ -120,17 +125,17 @@ void func_800D8A88(u8 *shot)
     *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    step = ++shot[0xB] & 7;
-    hit = W_800D8F40[step].first;
+    pair_no = ++shot[0xB] & 7;
+    hit = W_800D8F40[pair_no].first;
     shot[0x96] = hit;
-    shot[0x97] = W_800D8F40[step].second;
+    shot[0x97] = W_800D8F40[pair_no].second;
     func_800D8E48(shot);
 }
 
 typedef struct { s16 x, y, z, w; } Pos_800D8BE8;
 
-/* Spawn a burst of effects at the shot's position: one in the middle and a ring
-   of 4, or of 8 and wider when D_800B56F4 is not zero. */
+/* Makes the blasts: one at the shot and a ring of 4 around it, or with an attack level above 0
+   a different middle one and a wider ring of 8. */
 void func_800D8BE8(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s32 rcos();
@@ -192,16 +197,19 @@ extern u8 Player_work[];
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
-/* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
+/* Adds the shot's hit capsule from its position back to last frame's, with the radius at 0x98; a
+   set byte at 0xC changes the hit group to 0x6000. The attack is read for weapon 1 (the MegaMan
+   Buster), although this program takes its range for weapon 10: probably a slip of the original. It
+   draws nothing. */
 void func_800D8E48(u8 *shot)
 {
-    s32 type = *(u16 *)(shot + 0x98);
-    s32 color = Weapon_attack_get(Player_work, 1);
+    s32 radius = *(u16 *)(shot + 0x98);
+    s32 attack = Weapon_attack_get(Player_work, 1);
 
     if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, radius, shot + 0x2C, radius, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, attack | 0x88000000, 0, 0x80);
     } else {
-        Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, radius, shot + 0x2C, radius, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, attack | 0x88000000, 0, 0x80);
     }
 }
 

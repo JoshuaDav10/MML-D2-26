@@ -662,3 +662,136 @@ SUPPORT2,D_801DC208,Support_menu_work,Work of the support program's menu (0xA0 b
 rock_neo,D_8015C008,Map_block_models,Model of each map block; entries are 12 bytes apart and the block's life word is 2 bytes before,yes
 rock_neo,D_80164004,Map_area_grids,Map grid of each area in the loaded stage: x z width depth in cells and a pointer to the cells,yes
 rock_neo,D_801F8300,Task_now,Slot of the running task,yes
+ARM01R,func_800D8804,Weapon_shot_run,Runs one frame of a weapon's player shot: calls the routine for its mode (byte 8),yes
+ARM01R,func_800D8840,Weapon4_shot_init,First frame of weapon 4's arm shot (weapon number from Weapon_attack_get),yes
+ARM01R,func_800D8894,Weapon4_shot_hold,Keeps the shot ahead of the muzzle and attacking while ammo and arm last; frees it after,yes
+ARM01R,func_800D89F8,Weapon4_shot_hit_add,Adds the attack capsule from the muzzle forward,yes
+ARM01R,func_800D8AE4,Weapon4_drill_place,Turns the drill and places it on the arm (matrix at player 0x248) and sets the muzzle point,yes
+ARM01R,W_800D8C44,Weapon4_shot_mode_tbl,State routines of the shot by byte 8,yes
+ARM02R,func_800D8804,Weapon_shot_run_queued,Runs the shot's mode routine then queues the shot for the test against solid objects,yes
+ARM02R,func_800D8854,Weapon2_shot_init,First frame: aims with random spread and sets up one shot; bit 0x40 of byte 3 marks a shot not the player's,yes
+ARM02R,func_800D8C4C,Weapon2_shot_fly,Moves the shot and frees it on a hit or when its life ends,yes
+ARM02R,func_800D8DC4,Weapon2_shot_hit_add,Adds the shot's attack capsule,yes
+ARM02R,func_800D8F08,Weapon2_shot_effect_spawn,Makes the kind 0x85 effect at firing and at a hit,yes
+ARM02R,W_800D9008,Weapon2_shot_box,Box of the shot for the map and solid object tests (six s16),yes
+ARM02R,W_800D9014,Weapon2_shot_mode_tbl,State routines of the shot by byte 8,yes
+ARM03R,func_800D8854,Weapon3_shot_init,First frame: direction; acceleration; box and sprite,yes
+ARM03R,func_800D8A7C,Weapon3_shot_fly,Speeds up and leaves puffs; blasts and shakes the camera on a hit,yes
+ARM03R,func_800D8C6C,Weapon3_blast_spawn,Makes the blast effect; the attack level picks its row of size and attack,yes
+ARM03R,func_800D8CF4,Weapon_puff_spawn,Makes a kind 0x83 effect variant 1 at an object's position,guess
+ARM03R,func_800D8D5C,Weapon3_shot_hit_add,Adds the shot's attack capsule,yes
+ARM03R,W_800D8E18,Weapon3_shot_box,Box of the shot for the map and solid object tests (six s16),yes
+ARM03R,W_800D8E24,Weapon3_radius_tbl,Attack radius by attack level (bytes),yes
+ARM03R,W_800D8E2C,Weapon3_blast_row_tbl,Row of the blast's size and attack by attack level (bytes),yes
+ARM03R,W_800D8E34,Weapon3_shot_mode_tbl,State routines of the shot by byte 8,yes
+ARM05R,func_800D8804,Weapon5_shot_run,Runs the mode routine then adds the hit sphere and queues the shadow and the solid object test,yes
+ARM05R,func_800D8928,Weapon5_shot_init,Throws the shot with gravity at the distance level's speed,yes
+ARM05R,func_800D8B90,Weapon5_shot_fly,Flies and bounces until a hit; at rest or after 150 frames goes to the fuse,yes
+ARM05R,func_800D8D60,Weapon5_shot_blast,Mode 2: makes the blast and frees the shot at once; nothing here sets it,guess
+ARM05R,func_800D8DF4,Weapon5_shot_fuse,Blinks for 30 frames and then blasts,yes
+ARM05R,func_800D8FEC,Weapon5_shot_show,Mode 4: sets up the drawing fields only,guess
+ARM05R,func_800D90B0,Weapon5_shot_bounce,Map touch test with bounce sound and puff; returns 1 once the shot has stopped,yes
+ARM05R,func_800D935C,Obj_move_accel_limited,Adds acceleration; limits velocity to 0x6000 per axis; moves the 16.16 position but not the s16 one,yes
+ARM05R,func_800D9450,Weapon5_blast_fill,Fills a taken effect slot as this weapon's blast,yes
+ARM05R,func_800D94C0,Weapon5_player_distance_store,Stores the scaled distance from player to shot; no reader found,guess
+ARM05R,func_800D9508,Vec_distance2,3D distance between two s16 points; second copy of Vec_distance,yes
+ARM05R,func_800D9574,Effect19_fill,Fills an effect slot as effect kind 0x19 variant 0 at an object's position; the weapon uses it at height -1 in stage 0x0B (a splash is a guess); eight stage programs hold a copy,yes
+ARM05R,W_800D95B0,Weapon5_shot_box,Box of the shot for the map and solid object tests (six s16),yes
+ARM05R,W_800D95BC,Weapon5_frame_uv_tbl,Six sprite frames as {u; v} words,yes
+ARM05R,W_800D95EC,Weapon5_shot_mode_tbl,State routines of the shot by byte 8,yes
+ARM05R,W_800D9600,Weapon5_player_distance,Distance from player to shot over 64; 0x80 from 0x1C00 on; no reader found,guess
+rock_neo,D_80089C6C,Weapon5_level_tbl,Weapon 5's level rows: attack; ammo; range (throw speed); repeat,yes
+ARM06R,func_800D8854,Weapon6_spread_fire,Fires 3 or 5 or 7 shots in a fan by special level,yes
+ARM06R,func_800D8A6C,Weapon6_shot_fly,Moves a shot under gravity for 90 frames; blasts on a hit,yes
+ARM06R,func_800D8C2C,Weapon6_blast_spawn,Makes the blast effect; the attack level picks its row of size and attack,yes
+ARM06R,func_800D8D28,Weapon6_shot_hit_add,Adds the shot's attack capsule,yes
+ARM06R,func_800D8DD8,Weapon6_shot_copy,Starts another shot with this one's kind owner position and yaw,yes
+ARM06R,func_800D8E44,Weapon6_shot_init,Sets up one shot of the fan at a pitch and yaw,yes
+ARM06R,W_800D9090,Weapon6_shot_box,Box of the shot for the map and solid object tests (six s16),yes
+ARM06R,W_800D909C,Weapon6_frame_uv_tbl,Six sprite frames as {u; v} words,yes
+ARM06R,W_800D90CC,Weapon6_shot_mode_tbl,State routines of the shot by byte 8,yes
+ARM07R,func_800D8840,Weapon7_shot_init,First frame of the Vacuum Arm's shot,yes
+ARM07R,func_800D888C,Weapon7_pickups_pull,Draws nearby pickups to the player while the vacuum runs; spends ammo and ends the shot,yes
+ARM07R,W_800D8C28,Weapon7_shot_mode_tbl,State routines of the shot by byte 8,yes
+ARM07R,W_800D8C30,Weapon7_pull_tbl,Pull speed by special level: 25; 40; 60 then -1 (instant),yes
+ARM08R,func_800D8854,Weapon8_shot_init,First frame of weapon 8's shot: aim with spread; trail and life from range; sound 0x12D,yes
+ARM08R,func_800D8AE0,Weapon8_shot_fly,Flies the shot; with 0x80 in byte 3 it turns toward the aim point; frees it on a hit or at end of life,yes
+ARM08R,func_800D8E38,Weapon8_shot_hit_add,Adds the shot's hit capsule from its position back to last frame's,yes
+ARM08R,func_800D8F0C,Weapon8_blast_spawn,Makes the blast effect; the attack level picks its row of size and attack,yes
+ARM08R,func_800D8F98,Weapon8_trail_draw,Draws the shot's trail as four 3D lines,yes
+ARM09R,func_800D8804,Weapon9_run,Program entry: runs the routine of the part named by the byte at 3 (blade; flying piece; sprite),yes
+ARM09R,func_800D8884,Weapon9_blade_init,First frame of the blade on the arm: muzzle position; model; hit; sound 0x12E,yes
+ARM09R,func_800D896C,Weapon9_blade_step,Runs the blade for 13 frames; spawns the sprite and with a distance level the flying piece,yes
+ARM09R,func_800D8A98,Weapon9_wave_init,First frame of the flying piece: model; velocity along the aim; life from range,guess
+ARM09R,func_800D8C64,Weapon9_wave_fly,Moves the flying piece and hits until its frames run out or it touches something,guess
+ARM09R,func_800D8D68,Weapon9_wave_fade,Fades and shortens the flying piece and frees it,guess
+ARM09R,func_800D8E68,Weapon9_sprite_init,First frame of the sprite part,yes
+ARM09R,func_800D8EDC,Weapon9_sprite_step,Steps the sprite's frame byte pairs and frees it on the sixth,yes
+ARM09R,func_800D8F50,Weapon9_blade_hit_add,Adds the hit capsule that lies along the arm matrix; length and width by attack level,yes
+ARM09R,func_800D922C,Weapon9_near_hit_add,Adds an extra hit capsule 60 to 120 units ahead of the player,yes
+ARM09R,func_800D9398,Weapon9_wave_hit_add,Adds the flying piece's hit capsule,guess
+ARM09R,func_800D942C,Weapon9_wave_spawn,Takes a player shot for the flying piece,guess
+ARM09R,func_800D947C,Weapon9_sprite_spawn,Takes a player shot for the sprite part 100 units ahead,yes
+ARM09R,func_800D9570,Weapon9_blade_pos_set,Puts the blade's shot on the right weapon's muzzle,yes
+ARM09R,func_800D9608,Weapon9_aim_velocity_set,Writes a vector of the given length along the camera pitch and player heading; in 1/256 units,yes
+ARM10R,func_800D8840,Weapon13_beam_init,First frame of the beam: sizes by distance level; clears hit words; sound 0x136,yes
+ARM10R,func_800D8988,Weapon13_beam_step,Grows and aims the beam; spends ammo; ends on key release or idle arm or no ammo,yes
+ARM10R,func_800D8A6C,Weapon_fire_stop_check,1 when the right weapon's key is up or no arm of the player is busy firing,yes
+ARM10R,func_800D8AB8,Weapon13_beam_aim,Sets the beam's matrix; start point and step from the muzzle and the aim,yes
+ARM10R,func_800D8D08,Weapon13_beam_hit_add,Adds a hit capsule for each 8 length units of the beam,yes
+ARM10R,func_800D9010,Weapon13_beam_map_trace,Returns the first length unit blocked by the map or 0; makes a spark there one frame in four,yes
+ARM10R,func_800D91FC,Weapon13_beam_touch_check,1 if a hit word of the beam shows a touch; misses every second capsule,yes
+ARM11R,func_800D8840,Weapon12_shield_init,First frame of weapon 12: placed ahead of the muzzle; sized by special level; sound 0x134,yes
+ARM11R,func_800D8A88,Weapon12_shield_step,Keeps it ahead of the arm; spends ammo; flags the player for invincibility and push back,yes
+ARM11R,func_800D8D74,Weapon12_shield_hit_add,Adds its two hit spheres,yes
+ARM11R,func_800D8E8C,Weapon12_shot_near_check,1 if a shot pool record is within 1000 units in an arc ahead of the player,yes
+ARM12R,func_800D8854,Weapon11_mine_init,First frame of weapon 11's thrown mine; sound 0x132,yes
+ARM12R,func_800D8AAC,Weapon11_mine_fall,Falls and bounces until it lands or blows up,yes
+ARM12R,func_800D8C1C,Weapon11_mine_wait,Lies on the floor until touched or its count runs out,yes
+ARM12R,func_800D8D14,Weapon11_mine_blink,Flashes for 60 frames and blows up; at once when touched,yes
+ARM12R,func_800D8E64,Weapon11_mine_hit_add,Adds the mine's hit sphere,yes
+ARM12R,func_800D8EF4,Weapon11_blast_spawn,Makes the blast effect; the attack level picks its row of size and attack,yes
+ARM13R,func_800D8854,Weapon10_bomb_init,First frame of weapon 10's lobbed bomb; speed from range; sound 0x12F,yes
+ARM13R,func_800D8A88,Weapon10_bomb_fly,Falls under gravity and blows up on a hit,yes
+ARM13R,func_800D8BE8,Weapon10_blast_ring_spawn,Makes one blast at the bomb and a ring of 4 (8 above attack level 0) around it,yes
+ARM13R,func_800D8E48,Weapon10_bomb_hit_add,Adds the bomb's hit capsule; the attack is read for weapon 1,yes
+ARM07R,func_800D8804,Weapon_shot_run,Runs one frame of a weapon's player shot: calls the routine for its mode (byte 8),yes
+ARM10R,func_800D8804,Weapon_shot_run,Runs one frame of a weapon's player shot: calls the routine for its mode (byte 8),yes
+ARM11R,func_800D8804,Weapon_shot_run,Runs one frame of a weapon's player shot: calls the routine for its mode (byte 8),yes
+ARM03R,func_800D8804,Weapon_shot_run_queued,Runs the shot's mode routine then queues the shot for the test against solid objects,yes
+ARM06R,func_800D8804,Weapon_shot_run_queued,Runs the shot's mode routine then queues the shot for the test against solid objects,yes
+ARM08R,func_800D8804,Weapon_shot_run_queued,Runs the shot's mode routine then queues the shot for the test against solid objects,yes
+ARM12R,func_800D8804,Weapon_shot_run_queued,Runs the shot's mode routine then queues the shot for the test against solid objects,yes
+ARM13R,func_800D8804,Weapon_shot_run_queued,Runs the shot's mode routine then queues the shot for the test against solid objects,yes
+ARM09R,func_800D8848,Weapon9_blade_run,Runs the blade's routine for its mode (byte 8),yes
+ARM09R,func_800D8A5C,Weapon9_wave_run,Runs the flying piece's routine for its mode (byte 8),guess
+ARM09R,func_800D8E2C,Weapon9_sprite_run,Runs the sprite part's routine for its mode (byte 8),yes
+ARM08R,W_800D90CC,Weapon8_shot_box,Box of the shot for the map and solid object tests (six s16),yes
+ARM08R,W_800D90D8,Weapon8_speed_tbl,Speed of the shot by distance level: 100; 130; 150; 180,yes
+ARM08R,W_800D90E8,Weapon8_shot_mode_tbl,Mode routines of the shot by byte 8,yes
+ARM08R,W_800D90F0,Weapon8_blast_row_tbl,Row of the blast's size and attack by attack level (bytes),yes
+ARM09R,W_800D96F8,Weapon9_shot_box,Box of the blade and the flying piece for the map test (six s16),yes
+ARM09R,W_800D9704,Weapon9_wave_attack_tbl,Attack of the flying piece by attack level: 60; 120; 250,guess
+ARM09R,W_800D9724,Weapon9_frame_uv_tbl,Six sprite frames as {u; v} bytes,yes
+ARM09R,W_800D9730,Weapon9_part_tbl,Routines of the three parts by the byte at 3,yes
+ARM09R,W_800D973C,Weapon9_blade_mode_tbl,Mode routines of the blade by byte 8,yes
+ARM09R,W_800D9744,Weapon9_wave_mode_tbl,Mode routines of the flying piece by byte 8,guess
+ARM09R,W_800D9750,Weapon9_sprite_mode_tbl,Mode routines of the sprite part by byte 8,yes
+ARM09R,W_800D9758,Weapon9_blade_length_tbl,Length of the blade's hit capsule by attack level: 10; 12; 15,yes
+ARM09R,W_800D9778,Weapon9_blade_radius_tbl,Radius of the blade's hit capsule by attack level: 32; 48; 64,yes
+ARM09R,W_800D97D8,Weapon9_near_radius_tbl,Radius of the extra hit capsule by attack level: 80; 96; 128,yes
+ARM10R,W_800D92A8,Weapon13_beam_box,Box the beam is traced against the map with (six s16),yes
+ARM10R,W_800D92B4,Weapon13_beam_mode_tbl,Mode routines of the beam by byte 8,yes
+ARM11R,W_800D9080,Weapon12_shield_box,Box of the shield shot (six s16),yes
+ARM11R,W_800D908C,Weapon12_shield_scale_tbl,Model scale and step of the shield by special level: 640; 768,yes
+ARM11R,W_800D90AC,Weapon12_shield_radius_tbl,Radius of the shield's two hit spheres by special level: 72; 92,yes
+ARM11R,W_800D90CC,Weapon12_shield_arc_tbl,Half of the arc a shot must be in by special level: 384; 640,yes
+ARM11R,W_800D90EC,Weapon12_shield_mode_tbl,Mode routines of the shield by byte 8,yes
+ARM12R,W_800D8F7C,Weapon11_mine_box,Box of the mine for the map and solid object tests (six s16),yes
+ARM12R,W_800D8F88,Weapon11_mine_mode_tbl,Mode routines of the mine by byte 8: start; fall; wait; blink,yes
+ARM12R,W_800D8F98,Weapon11_blast_row_tbl,Row of the blast's size and attack by attack level (bytes),yes
+ARM13R,W_800D8F04,Weapon10_bomb_box,Box of the bomb for the map and solid object tests (six s16),yes
+ARM13R,W_800D8F10,Weapon10_radius_tbl,Radius of the bomb by attack level (32 at every level),yes
+ARM13R,W_800D8F40,Weapon10_frame_uv_tbl,Eight sprite frames as {u; v} bytes,yes
+ARM13R,W_800D8F50,Weapon10_bomb_mode_tbl,Mode routines of the bomb by byte 8,yes
+rock_neo,D_80089EAC,Weapon_level_tbl,Level rows of the 16 weapon numbers: 8 rows of attack; ammo; range; repeat; 14 and 15 repeat weapon 2's,yes

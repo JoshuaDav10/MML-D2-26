@@ -119,3 +119,105 @@ looked AT (the **target**). 0x40, 0x44 and 0x48 are heading, pitch and
 distance: the camera orbits the target. 0x70 is where the camera stands,
 used only when byte 8 is set. This is a different record from
 `Camera_work` (0x800A3958), the game camera.
+
+## The special weapons and their programs (added 2026-12-26)
+
+**Proven for all twelve.** The main program holds a list of 14 names for its
+debug weapon menu at `D_8008DBF4` (16 bytes a row, text at +4). The menu
+(`src/rock_neo/debug.c`, lines 143 to 260) indexes it with the weapon number at
+player + 0x170 and writes the chosen row back there, so row number = weapon
+number:
+
+0 NORMAL, 1 BUSTER, 2 M_GUN, 3 SHOT, 4 DRILL, 5 BOMB, 6 SPREAD, 7 VACUUM,
+8 HOMING, 9 BLADE, 10 BOMB2, 11 MINE, 12 SHIELD, 13 LASER
+
+The English names lie in the main program's text (0x8008C260 on) in the same
+order: Normal Arm, MegaMan Buster, Machine Buster, Powered Buster, Drill Arm,
+Grenade Arm, Spread Buster, Vacuum Arm, Active Buster, Blade Arm, Grand
+Grenade, Splash Mine, Shield Arm, Shining Laser. The code that reads that text
+was not traced; the match is by order and by meaning. The weapon screen's
+descriptions (SUB_WPN.BIN, 0xC480 on) follow the same order without weapon 1.
+
+Which program goes with which number has three witnesses that agree:
+
+- The file list at `D_80089208`, indexed by weapon in `Pl_equip_file_load`
+  (`src/rock_neo/scene.c`): 5 to 18 are ARM01R.BIN to ARM13R.BIN in `cd.h`.
+- The shot kind in the 12-byte rows at `D_80089A84` (byte 7) is 0x80 + weapon,
+  and kinds 0x82 to 0x8D all enter at 0x800D8804.
+- The weapon slot (player + 0x4F4 + 8 * weapon) or number each program reads.
+
+| Folder | Program | Weapon | How its code shows the number | What it does | Weapon of the game |
+| --- | --- | --- | --- | --- | --- |
+| ARM01R | shl04 | 4 | `Weapon_attack_get(.., 4)`; compares 0x170 with 4; ammo 0x51A | Holds a turning part and a tapering hit capsule on the arm; hits blocks for 0x80 | Drill Arm, proven |
+| ARM02R | shl02 | 2 | attack and range of 2; levels 0x507, 0x508 | Rapid straight shots with random spread | Machine Buster, proven |
+| ARM03R | shl03 | 3 | attack and range of 3 | A shot that speeds up, leaves puffs, blasts and shakes the camera | Powered Buster, proven |
+| ARM05R | shl05 | 5 | level rows `D_80089C6C` (entry 5); levels 0x51C, 0x51E | A thrown grenade that bounces, blinks and blasts | Grenade Arm, proven |
+| ARM06R | shl06 | 6 | attack and range of 6; levels 0x524, 0x528 | A fan of 3, 5 or 7 lobbed shots that blast | Spread Buster, proven |
+| ARM07R | shl07 | 7 | range of 7; compares 0x170 with 7; ammo 0x532 | Draws pickups (effect kind 0x87) to the player | Vacuum Arm, proven |
+| ARM08R | shl08 | 8 | attack and range of 8; levels 0x534, 0x536 | A fast shot with a line trail that homes on a target | Active Buster, proven |
+| ARM09R | shl09 | 9 | attack and range of 9; levels 0x53C, 0x53E | A 13-frame hit along the arm, with a flying piece from distance level 1 | Blade Arm, proven (that the piece is a wave is a guess) |
+| ARM10R | shl0d | 13 | attack of 13; level 0x55E; ammo 0x562 | A held beam that grows to 64 units and stops at the map | Shining Laser, proven |
+| ARM11R | shl0c | 12 | level 0x558; ammo 0x55A | Held ahead of the arm; the player cannot be hit while a shot is near in front | Shield Arm, proven |
+| ARM12R | shl0b | 11 | attack of 11; level 0x54C | Thrown, lies 240 frames, flashes 60, blasts when touched or at the end | Splash Mine, proven |
+| ARM13R | shl0a | 10 | range of 10; level 0x544 (its attack is read for weapon 1) | A lobbed bomb that makes a ring of blasts | Grand Grenade, proven |
+
+Weapons 0 and 1 have no program of their own: the main program runs shot kinds
+0x80 (0x800433C0) and 0x81 (`func_800437A8`). ARM04R.BIN is file 9, which the
+list gives to weapon 1.
+
+### The level rows (`Weapon_level_tbl`, the list at 0x80089EAC)
+
+16 pointers, one for each weapon slot. Each points at 8 rows of four `s16`:
+attack, ammo, range, repeat, each read at its own level. 0x7FFF ammo is
+unlimited. Rows from the last real one on are repeats.
+
+| Entry | Points at | First four rows (attack, ammo, range, repeat) |
+| --- | --- | --- |
+| 0 | 0x80089B2C | 4 max 0 0; 8 max 0 0; 12 max 0 0; 16 max 0 0 |
+| 1 | 0x80089B6C | 24 3 18 4; 32 4 22 3; 40 5 26 2; 48 6 32 1 |
+| 2 | 0x80089BAC | 16 128 25 3; 32 192 35 2; 48 288 35 1; 48 400 35 1 |
+| 3 | 0x80089BEC | 128 16 32 0; 192 32 48 0; 256 32 64 0; 256 32 80 0 |
+| 4 | 0x80089C2C | 16 1800 0 0; 24 3600 0 0; 32 max 0 0; 32 max 0 0 |
+| 5 | 0x80089C6C | 16 24 45 0; 32 32 67 0; 32 40 80 0; 32 48 80 0 |
+| 6 | 0x80089CAC | 32 16 70 0; 64 24 90 0; 96 32 90 0; 96 32 90 0 |
+| 7 | 0x80089CEC | 0 1800 2500 0; 0 max 4000 0; 0 max 6000 0; 0 max 6000 0 |
+| 8 | 0x80089D2C | 32 32 20 3; 48 56 23 2; 64 96 34 1; 80 max 45 0 |
+| 9 | 0x80089D6C | 32 32 0 0; 64 64 400 0; 96 128 600 0; 96 128 900 0 |
+| 10 | 0x80089DAC | 32 8 56 0; 64 16 72 0; 64 32 96 0; 64 32 96 0 |
+| 11 | 0x80089DEC | 64 24 0 0; 96 32 0 0; 96 48 0 0; 96 48 0 0 |
+| 12 | 0x80089E2C | 0 300 0 0; 0 450 0 0; 0 600 0 0; 0 1200 0 0 |
+| 13 | 0x80089E6C | 12 600 2500 0; 32 1000 3000 0; 64 1800 3500 0; 128 max 3500 0 |
+| 14 | 0x80089BAC | 16 128 25 3; 32 192 35 2; 48 288 35 1; 48 400 35 1 (weapon 2's rows) |
+| 15 | 0x80089BAC | 16 128 25 3; 32 192 35 2; 48 288 35 1; 48 400 35 1 (weapon 2's rows) |
+
+"max" is 0x7FFF. Weapon 1 is the only one with more than four different rows.
+
+The list is named `Weapon_level_tbl`. Only entry 5 has a name of its own in
+the C (`Weapon5_level_tbl`, which weapon 5's program reads directly), because
+`./mml names` names only what the code spells out. The table above is the
+record for the other entries. `D_80089C70` in ARM05R is the range column of
+entry 5's rows (the same rows, 4 bytes on), not a table of its own.
+
+### Words in weapon programs
+
+- A function or datum of one weapon starts with `WeaponN_`, N the weapon
+  number in decimal: ARM01R is weapon 4, so `Weapon4_shot_init`; ARM10R is
+  weapon 13, so `Weapon13_beam_init`. Never the folder's number. What
+  several weapon programs hold starts with `Weapon_` (`Weapon_shot_run`).
+- The entry the main program calls each frame ends in `_run`. Most programs
+  have one of two: `Weapon_shot_run` (runs the routine for the shot's mode)
+  and `Weapon_shot_run_queued` (the same, then queues the shot for the test
+  against solid objects).
+- The first-frame routine ends in `_init`. A routine that adds the shot's
+  attack to the hit test ends in `_hit_add`, like `Hit_capsule_add` and
+  `Hit_sphere_add` of the main program, which add attacks and draw nothing.
+- A table of routines picked by byte 8 ends in `_mode_tbl`.
+- **Blast** is effect kind 0x80 (the main program's): `Weapon8_blast_spawn`.
+  A `_blast_row_tbl` holds, for each attack level, the row of the main
+  program's blast size and attack tables. **Puff** is effect kind 0x83,
+  variant 1.
+- A second copy of a main-program function has that function's name with a
+  2: `Vec_distance2`.
+- Code that weapon programs share with stage programs is not named after
+  the weapon: `Obj_move_accel_limited` and `Effect19_fill` are in ARM05R and
+  in eight stage programs.

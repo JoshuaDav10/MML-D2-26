@@ -1,14 +1,16 @@
 #include "common.h"
 
-/* Run the state handler picked by the byte at 8 of the work area. */
-void func_800D8804(u8 *work) {
+/* Runs one frame of a weapon's player shot: calls the routine that the table
+   holds for the shot's mode (byte 8). */
+void func_800D8804(u8 *shot) {
     extern void (*W_800D8C28[])();
 
-    W_800D8C28[work[8]](work);
+    W_800D8C28[shot[8]](shot);
 }
 
 #include "types.h"
-/* Moves to the next step of the routine at 0x8 and sounds 0x12B. */
+/* First frame of the Vacuum Arm's shot (weapon 7): gives back the homing slot,
+   goes to mode 1 and starts sound 0x12B. */
 void func_800D8840(u8 *shot) {
     void Homing_slot_free();
     void Sound_call2();
@@ -32,69 +34,76 @@ void Pl_shot_free();
 void Sound_call();
 s32 rand();
 
-/* One frame of the vacuum: pushes (or, at strength 0 or less, takes in) nearby pickups around the owner, then counts down the energy and removes the shot when it is used up. */
+/* One frame of the Vacuum Arm (weapon 7). Every live pickup (effect kind 0x87, mode
+   below 5) within the distance level's reach of the player is drawn in: along X
+   and Z by the pull of the special level (D_800B56E0), stopped by the map; where
+   the table gives 0 or less the pickup is put beside the player at once, and no
+   further pickup is looked at that frame. The vacuum runs on while the weapon
+   stays fitted, has ammo (one unit a frame) and the arm's frame has not passed
+   the cool-down frame; else the shot is freed, with sound 0x12C unless the
+   weapon was changed. */
 void func_800D888C(u8 *shot)
 {
     extern s16 W_800D8C30[];
     extern struct { u8 bytes[0x48]; } D_800A3B40[];
     extern struct { u8 bytes[0xC]; } D_8008A310[];
-    A3SVec center, pos, old, moved;
-    A3Vec diff;
+    A3SVec mouth, at, before, moved;
+    A3Vec gap;
     u8 *owner;
     s32 reach;
-    s16 strength;
+    s16 pull;
     u32 i;
-    s16 left;
+    s16 ammo;
 
     shot[0xB]++;
     owner = Obj_work_get(*(s8 *)(shot + 0xC));
-    center = *(A3SVec *)(owner + 0x14);
+    mouth = *(A3SVec *)(owner + 0x14);
     reach = Weapon_range_get(Player_work, 7);
-    strength = W_800D8C30[D_800B56E0];
+    pull = W_800D8C30[D_800B56E0];
     for (i = 0; i < 0x40; i++) {
-        u8 *item = D_800A3B40[i].bytes;
+        u8 *pickup = D_800A3B40[i].bytes;
 
-        if (*(s8 *)item != 0 && item[2] == 0x87 && item[8] < 5) {
-            pos = *(A3SVec *)(item + 0x38);
-            diff.x = center.x - pos.x;
-            if ((u32)(diff.x + reach) > reach * 2) {
+        if (*(s8 *)pickup != 0 && pickup[2] == 0x87 && pickup[8] < 5) {
+            at = *(A3SVec *)(pickup + 0x38);
+            gap.x = mouth.x - at.x;
+            if ((u32)(gap.x + reach) > reach * 2) {
                 continue;
             }
-            diff.y = center.y - pos.y;
-            if ((u32)(diff.y + reach) > reach * 2) {
+            gap.y = mouth.y - at.y;
+            if ((u32)(gap.y + reach) > reach * 2) {
                 continue;
             }
-            diff.z = center.z - pos.z;
-            if ((u32)(diff.z + reach) > reach * 2) {
+            gap.z = mouth.z - at.z;
+            if ((u32)(gap.z + reach) > reach * 2) {
                 continue;
             }
-            if ((u32)(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z) < reach * reach) {
-                VectorNormalS(&diff, &pos);
-                old = *(A3SVec *)(item + 0x38);
-                if (strength > 0) {
-                    *(u16 *)(item + 0x38) += (pos.x * strength) >> 12;
-                    *(u16 *)(item + 0x3C) += (pos.z * strength) >> 12;
-                    moved = *(A3SVec *)(item + 0x38);
-                    func_8004B5CC(&moved, &old, 1, &D_8008A310[item[0xA]]);
-                    *(u16 *)(item + 0x38) = moved.x;
-                    *(u16 *)(item + 0x3A) = moved.y;
-                    *(u16 *)(item + 0x3C) = moved.z;
+            if ((u32)(gap.x * gap.x + gap.y * gap.y + gap.z * gap.z) < reach * reach) {
+                VectorNormalS(&gap, &at);
+                before = *(A3SVec *)(pickup + 0x38);
+                if (pull > 0) {
+                    *(u16 *)(pickup + 0x38) += (at.x * pull) >> 12;
+                    *(u16 *)(pickup + 0x3C) += (at.z * pull) >> 12;
+                    moved = *(A3SVec *)(pickup + 0x38);
+                    func_8004B5CC(&moved, &before, 1, &D_8008A310[pickup[0xA]]);
+                    *(u16 *)(pickup + 0x38) = moved.x;
+                    *(u16 *)(pickup + 0x3A) = moved.y;
+                    *(u16 *)(pickup + 0x3C) = moved.z;
                 } else {
-                    *(u16 *)(item + 0x38) = center.x - ((pos.x * ((rand() & 0x1F) - 0x10)) >> 12);
-                    *(u16 *)(item + 0x3A) = center.y - 0x8C;
-                    *(u16 *)(item + 0x3C) = center.z - ((pos.z * ((rand() & 0x1F) - 0x10)) >> 12);
+                    *(u16 *)(pickup + 0x38) = mouth.x - ((at.x * ((rand() & 0x1F) - 0x10)) >> 12);
+                    *(u16 *)(pickup + 0x3A) = mouth.y - 0x8C;
+                    *(u16 *)(pickup + 0x3C) = mouth.z - ((at.z * ((rand() & 0x1F) - 0x10)) >> 12);
                     break;
                 }
             }
         }
     }
     if (*(s8 *)(owner + 0x170) == 7) {
-        left = *(s16 *)(owner + 0x532);
-        if (left == 0) {
+        ammo = *(s16 *)(owner + 0x532);
+        if (ammo == 0) {
             Sound_call(0x12C, 0, 0);
         } else {
-            if (left != 0x7FFF) {
-                *(s16 *)(owner + 0x532) = left - 1;
+            if (ammo != 0x7FFF) {
+                *(s16 *)(owner + 0x532) = ammo - 1;
             }
             if (!(owner[0x100] > D_80089ADA)) {
                 return;
@@ -105,8 +114,7 @@ void func_800D888C(u8 *shot)
     Pl_shot_free(shot);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_800D8C20(void) {
 }
 

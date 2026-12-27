@@ -484,3 +484,82 @@ spellings it knew, and `./mml names` writes a name there when it renames
 such a datum. `Map_block_models`, `Map_area_grids` and `Task_now` are in
 the register and applied. The section above this one describes the
 state before that change.
+
+## Weapon programs (ARM01R to ARM13R): the pilot of reading stage code, 2026-12-26
+
+Two workers read the 78 functions that the twelve weapon programs hold the
+first copy of (one took programs 01, 02, 03, 05, 06 and 07, the other 08 to
+13). A second reader then read every proposed name against the code. Which
+weapon each program is, and the words used in them, are in
+`docs/readability/GLOSSARY.md`.
+
+### What the readers found
+
+- Each program is one special weapon, loaded at 0x800D8804. Its number is
+  the hex suffix of the program file (shl04 in ARM01R), not the folder's
+  number. Player-shot kinds 0x82 to 0x8D of the main program's table all
+  enter at 0x800D8804; the kind is 0x80 + weapon.
+- Weapon 2's shots are also fired from the shot pool by other code (byte 3
+  = 0x40 to 0x42). The stage programs hold a near copy of weapon 2's code
+  (ST0C `func_8010A5E0` and others) whose comments call `D_800B56B8` a
+  difficulty: it is weapon 2's special level.
+- Old comments that were wrong and are corrected: `Hit_capsule_add` and
+  `Hit_sphere_add` add attacks and draw nothing (their seventh or ninth
+  argument is the attack, not a colour); byte 0xC picks the hit mask, not a
+  size; the vacuum pulls, it does not push; ARM11R is not a flame.
+- Offsets of the player's record (0x800B51B0) used here: 0x3C8 muzzle of
+  the weapon at 0x170, 0x3A8, 0x54 rotation, 0x11C keys held, 0x13C the
+  right weapon's key.
+
+### What the second reader settled
+
+- All twelve weapons are identified from the program, not guessed: the
+  debug menu's list of 14 names at `D_8008DBF4` is indexed by the weapon
+  number at player + 0x170 (`debug.c`), and the file list at `D_80089208`
+  and the shot kinds agree.
+- `func_80051BAC` queues an object for the test against solid objects (the
+  list `func_80051B68` fills; that test pushes out, squeezes and carries),
+  not for the attack test. Word 0x7C of the record is a touch with a solid
+  object.
+- One word, blast, for effect kind 0x80. Weapon 9's own effect is not that
+  one and is named after the blade.
+- `Weapon3_blast_row_tbl` and its like hold row numbers (3, 0, 1) of the
+  main program's size and attack tables, not sizes.
+- Two names said the wrong thing and were changed: the beam's map routine
+  returns a length and makes sparks (`Weapon13_beam_map_trace`), and the
+  blade's routine moves the shot, not the muzzle (`Weapon9_blade_pos_set`).
+  Weapon 6's aim is raised by the random part, not lowered.
+- ARM09R holds three one-line routines that are the same C as the other
+  programs' entry. One name cannot go to three functions of a program, so
+  each has its own (`Weapon9_blade_run`, `Weapon9_wave_run`,
+  `Weapon9_sprite_run`).
+- Still guesses: that weapon 9's flying piece is a wave; weapon 5's modes 2
+  and 4 (nothing in the program sets them), its stored distance (no reader
+  found) and that effect kind 0x19 is a splash.
+
+### Possible faults of the original (left as they are)
+
+- Weapon 5's first frame frees the homing slot numbered by byte 0xC (the
+  owner's id) instead of 0xD. The real slot stays taken until the next
+  area, and slot 0 is freed whoever holds it.
+- Weapon 5 fills in an effect at address 0 when no effect slot is free
+  (stage 0x0B, height -1).
+- Weapon 13 hands the hit test words 4 bytes apart but clears and reads
+  them 8 apart, so every second capsule's touch is missed. Nothing shows:
+  the colour it would set is the one already there.
+- Weapon 10 reads weapon 1's attack. Probably a fault.
+- Weapon 8 carries on after freeing the shot on a hit, and can free it a
+  second time. Harmless.
+- Odd, not faults: `W_800D9600` is written and never read;
+  `Obj_move_accel_limited` ends by copying three values onto themselves.
+
+### What the pilot cost
+
+- Two readers: 378,768 tokens for 78 readings. `./mml polish carry` wrote
+  seven of them into 122 copies, stage programs included.
+- One second reader: 295,291 tokens for 93 names. 28 stood, 65 changed
+  (most to bring two workers' words into one), none was rejected, 44
+  descriptions were corrected, 42 guesses became certain, and 40 rows were
+  added (the entry of each program that holds a copy, and tables).
+- One reader for the primer on how stage programs are built: 278,456
+  tokens.

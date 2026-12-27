@@ -1,13 +1,16 @@
 #include "common.h"
 
-/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
-void func_800D8804(void *arg0) {
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
+void func_800D8804(void *record) {
     extern s32 W_800D8F88[];
     void func_80051BAC();
-    u8 *obj = arg0;
+    u8 *shot = record;
 
-    ((void (*)())W_800D8F88[obj[8]])(obj);
-    func_80051BAC(obj);
+    ((void (*)())W_800D8F88[shot[8]])(shot);
+    func_80051BAC(shot);
 }
 
 #include "types.h"
@@ -16,8 +19,9 @@ typedef struct { s16 x, y, z, w; } Short4_800D8854;
 typedef struct { s32 x, y, z, w; } Vector_800D8854;
 
 /*
- * Starts the shot: flags and timers, a velocity along the yaw at 0x64, a start
- * point one step back, its matrix and colour, then sounds 0x132.
+ * First frame of a weapon 11 mine (the Splash Mine): throws it along its yaw at 0x64 with gravity
+ * 0x200, gives it 240 frames to lie on the floor, keeps the weapon's attack level and attack value,
+ * loads its model, adds its first attack and plays sound 0x132.
  */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
@@ -101,10 +105,11 @@ void Pl_shot_free();
 void func_800D8EF4();
 void func_800D8E64();
 
-/* One frame of a falling shot: ends it on a hit or out of bounds; else moves it, lands or stops it from the map test, and draws it. */
+/* Mode 1, the throw: falls and bounces off walls. It blows up when it touches an object or leaves the
+   map. Mode 2 follows once it lands (map bit 0x1000) or cannot get free of the map. */
 void func_800D8AAC(u8 *shot)
 {
-    s32 floor;
+    s32 map_hit;
 
     if (Shot_hit_check(shot, 0) == 0x7FFF || *(s16 *)(shot + 0x7C) != 0 || func_80048C60(shot + 0x14) == 0) {
         func_800D8EF4(shot);
@@ -120,13 +125,13 @@ void func_800D8AAC(u8 *shot)
     *(u16 *)(shot + 0xAC) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0xAE) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0xB0) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    floor = func_8004B414(shot);
-    if (floor >= 0) {
-        if (floor & 0x1000) {
+    map_hit = func_8004B414(shot);
+    if (map_hit >= 0) {
+        if (map_hit & 0x1000) {
             shot[0x74] = 0;
             shot[8] = 2;
         }
-        func_8004AC8C(shot + 0x44, floor);
+        func_8004AC8C(shot + 0x44, map_hit);
     } else {
         shot[0x74] = 0;
         shot[8] = 2;
@@ -137,8 +142,9 @@ void func_800D8AAC(u8 *shot)
 typedef struct { s32 x, y, z, w; } Fix_800D8C1C;
 typedef struct { s16 x, y, z, w; } Pos_800D8C1C;
 
-/* One frame of a shot that stays on the ground: move it, follow the height
-   func_80048E6C gives, and go to state 3 when the timer at 0xCC runs out. */
+/* Mode 2, lying on the floor: keeps the height of the floor under it and takes the map's trigger
+   there. It blows up when an object touches it; after the count at 0xCC it goes to mode 3 for 60
+   frames. */
 void func_800D8C1C(u8 *shot) {
     extern s32 func_80048E6C();
     extern void func_80050C2C();
@@ -181,8 +187,8 @@ typedef struct {
 } Shot_800D8D14;
 
 /*
- * Runs the shot each frame: follows the height func_80048E6C gives, picks its
- * colour, and ends when the count at 0xCC runs out or on a 0x7FFF hit result.
+ * Mode 3, about to go off: flashes and sounds 0x133 on some frames, and blows up when its count at
+ * 0xCC runs out or an object touches it.
  */
 void func_800D8D14(Shot_800D8D14 *shot) {
     void func_80050C2C();
@@ -230,15 +236,16 @@ void func_800D8D14(Shot_800D8D14 *shot) {
 
 void Hit_sphere_add();
 
-/* Draws the shot a little above its position at the width given, with the colour kept at 0xD4, then clears the four words at 0xBC. */
-void func_800D8E64(u8 *shot, s32 width)
+/* Adds this frame's hit sphere 40 units above the shot, in the given hit group and with the attack
+   value kept at 0xD4; then clears the hit words. It draws nothing. */
+void func_800D8E64(u8 *shot, s32 group)
 {
     s16 point[4];
 
     point[0] = *(u16 *)(shot + 0x14);
     point[1] = *(u16 *)(shot + 0x16) - 0x28;
     point[2] = *(u16 *)(shot + 0x18);
-    Hit_sphere_add(point, 0x30, 0, width & 0xFFFF, shot[1], shot + 0xC4, *(s32 *)(shot + 0xD4) | 0x8000000, 0, 0x80);
+    Hit_sphere_add(point, 0x30, 0, group & 0xFFFF, shot[1], shot + 0xC4, *(s32 *)(shot + 0xD4) | 0x8000000, 0, 0x80);
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
     *(s32 *)(shot + 0xC4) = 0;
@@ -247,8 +254,8 @@ void func_800D8E64(u8 *shot, s32 width)
 
 typedef struct { s16 x, y, z, w; } Pos_800D8EF4;
 
-/* Spawn an effect (type 0x80, variant 2) at the shot's position; its byte at 0xD
-   comes from the table W_800D8F98, picked by the word at 0xD0. */
+/* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's position; the attack level
+   kept at 0xD0 picks the byte at 0xD, the row of the blast's size and attack in the main program. */
 void func_800D8EF4(u8 *shot) {
     extern u8 *Effect_alloc();
     extern u8 W_800D8F98[];

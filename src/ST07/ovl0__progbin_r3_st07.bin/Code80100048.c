@@ -470,8 +470,7 @@ void func_80100C4C(u8 *work)
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80100CCC(void) {
 }
 
@@ -2366,8 +2365,7 @@ void func_801043B4(u8 *work) {
     D_80106BFC[work[0x8]](work);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801043F0(void) {
 }
 

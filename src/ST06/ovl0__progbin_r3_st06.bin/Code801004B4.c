@@ -1663,8 +1663,7 @@ void func_801031C4(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103238(void) {
 }
 
@@ -1711,8 +1710,7 @@ void func_80103304(void *arg0) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103384(void) {
 }
 
@@ -1968,8 +1966,7 @@ void func_80103998(u8 *actor)
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103A84(void) {
 }
 
@@ -2039,8 +2036,7 @@ void func_80103B98(u8 *work) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103BDC(void) {
 }
 
@@ -2123,8 +2119,7 @@ void func_80103CD8(u8 *work) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103DC0(void) {
 }
 
@@ -2221,8 +2216,7 @@ void func_80103ED0(u8 index) {
     Area_change_fade_in = 0xFF;
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103F34(void) {
 }
 
@@ -2361,8 +2355,7 @@ s32 func_80104344(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801043F4(void) {
 }
 
@@ -2401,8 +2394,7 @@ void func_801043FC(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801045AC(void) {
 }
 
@@ -2581,8 +2573,7 @@ void func_80104C98(u8 *work) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80104D20(void) {
 }
 
@@ -2735,8 +2726,7 @@ void func_80105234(u8 *work) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801052E8(void) {
 }
 
@@ -2775,8 +2765,7 @@ void func_801052F0(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801054A0(void) {
 }
 
@@ -2959,8 +2948,7 @@ void func_80105C14(void) {
     Sce_cue_next();
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80105C34(void) {
 }
 
@@ -3363,13 +3351,11 @@ void func_80106780(void *arg0) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801067BC(void) {
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801067C4(void) {
 }
 
@@ -4012,8 +3998,7 @@ void func_80107908(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80107AE8(void) {
 }
 
@@ -4168,8 +4153,7 @@ void func_80107E8C(void *arg0) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80107F1C(void) {
 }
 

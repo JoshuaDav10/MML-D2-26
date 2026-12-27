@@ -1,13 +1,16 @@
 #include "common.h"
 
-/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
-void func_800D8804(void *arg0) {
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
+void func_800D8804(void *record) {
     extern s32 W_800D9014[];
     void func_80051BAC();
-    u8 *obj = arg0;
+    u8 *shot = record;
 
-    ((void (*)())W_800D9014[obj[8]])(obj);
-    func_80051BAC(obj);
+    ((void (*)())W_800D9014[shot[8]])(shot);
+    func_80051BAC(shot);
 }
 
 #include "types.h"
@@ -66,11 +69,15 @@ typedef struct {
     rot.x += ((rand() & (mask)) - (half)) * 2; \
     rot.y += ((rand() & (mask)) - (half)) * 2
 
-/* Starts a shot. It aims along the shooter's heading, or at the player when
-   bit 0x40 of `opts` is clear; the aim is then spread at random, more widely
-   on a harder setting (D_800B56B8). The speed comes from turning a unit vector
-   by that aim, and is higher from the third level of D_800B56B7 on. Last, the
-   position words are filled in and the shot is handed to the engine.
+/* First frame of a weapon 2 shot (the Machine Buster). With bit 0x40 of
+   `opts` clear it is the player's: the homing slot is given back and the pitch is
+   the aiming camera's; with the bit set it was fired by other code with its own
+   pitch. Yaw and pitch are then thrown off at random: more at a higher special
+   level of the weapon (D_800B56B8) for the player's, a fixed amount otherwise.
+   From repeat level 3 (D_800B56B7) the player's shot is faster. A shot with the
+   bit set also starts 1.75 frames of travel ahead. It sets the hit box, the life
+   from the distance level, makes the effect and the first attack and starts
+   sound 0x120.
    The switch has a `case 2` beside `default`: with only two case values the
    compiler tests them one after the other, and the original has the three-way
    tree (the middle value first).
@@ -155,11 +162,11 @@ void func_800D8854(Shot_800D8854 *shot) {
 typedef struct { s32 x, y, z, w; } Fixed4_800D8C4C;
 typedef struct { s16 x, y, z, w; } Short4_800D8C4C;
 
-/*
- * Moves a shot: ends it (variant 1) on a hit or a nonzero halfword at 0x7C,
- * ends it when the life byte at 0xB runs out, else adds the velocity at
- * 0x44 to the fixed-point position and copies the whole part out.
- */
+/* One frame of a weapon 2 shot. A hit (of its own test, or the word at 0x7C
+   that a touch with a solid object sets) frees it and makes the end effect. Else it
+   keeps the old position, counts down the life at 0xB (freed without an effect
+   when that was 0), moves by its velocity and adds its attack. Bit 0x40 of
+   byte 3 means the record is from the shot pool, not the player's. */
 void func_800D8C4C(u8 *shot) {
     s32 Shot_hit_check();
     void Shot_free();
@@ -201,55 +208,62 @@ extern s8 D_800B5321;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
-/* Draws the effect from the point at 0x14 to its mirror image through the point at 0x2C; flags at 3 and the byte at 0xC pick the size and colour. */
+/* Adds this frame's attack of a weapon 2 shot: a capsule of radius 0x20 from
+   the position (0x14) to the point as far ahead of it as the old position (0x2C)
+   is behind. The value is the weapon's attack, or 0x1000 while the weapon number
+   at D_800B5321 is 0. A shot with bit 0x40 of byte 3 uses its own value and hit
+   mask; else the mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
+   when it is. */
 void func_800D8DC4(u8 *shot)
 {
-    s16 mirrored[4];
-    s32 color = Weapon_attack_get(Player_work, 2);
+    s16 ahead[4];
+    s32 attack = Weapon_attack_get(Player_work, 2);
 
-    mirrored[0] = *(s16 *)(shot + 0x14) * 2 - *(u16 *)(shot + 0x2C);
-    mirrored[1] = *(s16 *)(shot + 0x16) * 2 - *(u16 *)(shot + 0x2E);
-    mirrored[2] = *(s16 *)(shot + 0x18) * 2 - *(u16 *)(shot + 0x30);
+    ahead[0] = *(s16 *)(shot + 0x14) * 2 - *(u16 *)(shot + 0x2C);
+    ahead[1] = *(s16 *)(shot + 0x16) * 2 - *(u16 *)(shot + 0x2E);
+    ahead[2] = *(s16 *)(shot + 0x18) * 2 - *(u16 *)(shot + 0x30);
     if (D_800B5321 == 0) {
-        color = 0x1000;
+        attack = 0x1000;
     }
     if (shot[3] & 0x40) {
-        color = 0x8000005;
-        Hit_capsule_add(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0xA000, shot[1], shot + 0xC4, color, 0, 0x80);
+        attack = 0x8000005;
+        Hit_capsule_add(ahead, 0x20, shot + 0x14, 0x20, 0x200, 0xA000, shot[1], shot + 0xC4, attack, 0, 0x80);
     } else if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_capsule_add(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x8000000, 0, 0x80);
+        Hit_capsule_add(ahead, 0x20, shot + 0x14, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4, attack | 0x8000000, 0, 0x80);
     } else {
-        Hit_capsule_add(mirrored, 0x20, shot + 0x14, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x8000000, 0, 0x80);
+        Hit_capsule_add(ahead, 0x20, shot + 0x14, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4, attack | 0x8000000, 0, 0x80);
     }
 }
 
-/* Spawn a shot (object type 0x85) at the actor's position with its speed; the
-   actor's kind at 3 decides the shot's variant and which side it is angled to. */
-void func_800D8F08(u8 *actor, s32 variant) {
+/* Makes an effect of kind 0x85 at the shot, carrying the shot's velocity and a
+   sideways angle (yaw plus or minus a quarter turn, or 0xFFFF for none) picked
+   by byte 3 of the shot. `variant` is 0 when the shot is fired and 1 when it
+   hits. Probably the ejected casing or the sparks. */
+void func_800D8F08(u8 *shot, s32 variant) {
     extern u8 *Effect_alloc();
-    u8 *shot = Effect_alloc();
+    u8 *effect = Effect_alloc();
 
-    if (shot != 0) {
-        shot[0] = 1;
-        shot[2] = 0x85;
-        *(s16 *)(shot + 0x1C) = *(s16 *)(actor + 0x14);
-        *(s16 *)(shot + 0x1E) = *(s16 *)(actor + 0x16);
-        *(s16 *)(shot + 0x20) = *(s16 *)(actor + 0x18);
-        *(s16 *)(shot + 0x30) = *(s16 *)(actor + 0x44);
-        *(s16 *)(shot + 0x32) = *(s16 *)(actor + 0x46);
-        *(s16 *)(shot + 0x34) = *(s16 *)(actor + 0x48);
-        if (actor[3] == 0x40) {
-            *(s32 *)(shot + 0x40) = (*(s16 *)(actor + 0x64) + 0x400) & 0xFFF;
-            shot[3] = variant + 0x10;
-        } else if (actor[3] == 0x41) {
-            *(s32 *)(shot + 0x40) = (*(s16 *)(actor + 0x64) - 0x400) & 0xFFF;
-            shot[3] = variant + 0x10;
-        } else if (actor[3] == 0x42) {
-            *(s32 *)(shot + 0x40) = 0xFFFF;
-            shot[3] = variant + 0x10;
+    if (effect != 0) {
+        effect[0] = 1;
+        effect[2] = 0x85;
+        *(s16 *)(effect + 0x1C) = *(s16 *)(shot + 0x14);
+        *(s16 *)(effect + 0x1E) = *(s16 *)(shot + 0x16);
+        *(s16 *)(effect + 0x20) = *(s16 *)(shot + 0x18);
+        *(s16 *)(effect + 0x30) = *(s16 *)(shot + 0x44);
+        *(s16 *)(effect + 0x32) = *(s16 *)(shot + 0x46);
+        *(s16 *)(effect + 0x34) = *(s16 *)(shot + 0x48);
+        if (shot[3] == 0x40) {
+            *(s32 *)(effect + 0x40) = (*(s16 *)(shot + 0x64) + 0x400) & 0xFFF;
+            effect[3] = variant + 0x10;
+        } else if (shot[3] == 0x41) {
+            *(s32 *)(effect + 0x40) = (*(s16 *)(shot + 0x64) - 0x400) & 0xFFF;
+            effect[3] = variant + 0x10;
+        } else if (shot[3] == 0x42) {
+            *(s32 *)(effect + 0x40) = 0xFFFF;
+            effect[3] = variant + 0x10;
         } else {
-            *(s32 *)(shot + 0x40) = (*(s16 *)(actor + 0x64) + 0x400) & 0xFFF;
-            shot[3] = variant;
+            *(s32 *)(effect + 0x40) = (*(s16 *)(shot + 0x64) + 0x400) & 0xFFF;
+            effect[3] = variant;
         }
     }
 }

@@ -1782,8 +1782,7 @@ void func_8010489C(u8 *work) {
     D_801166B4[work[0x4]](work);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801048D8(void) {
 }
 

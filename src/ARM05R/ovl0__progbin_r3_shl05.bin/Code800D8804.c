@@ -6,20 +6,25 @@ void Hit_sphere_add();
 void Shadow_queue_obj();
 void func_80051BAC();
 
-/* Per-frame update of a shot: runs its routine, then draws it at the position kept at 0x90; the byte at 0xC picks the size. */
+/* Per-frame routine of a weapon 5 shot (the Grenade Arm): runs the routine for
+   its mode (byte 8), then adds an attack sphere of radius 8 at the draw
+   position (0x90) with the value for the weapon's attack level, queues a floor
+   shadow and queues the shot to be tested against the solid objects of the
+   frame. The hit mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
+   when it is. */
 void func_800D8804(u8 *shot)
 {
     extern void (*W_800D95EC[])();
-    u16 pos[4];
+    u16 centre[4];
 
     W_800D95EC[shot[8]](shot);
-    pos[0] = *(u16 *)(shot + 0x90);
-    pos[1] = *(u16 *)(shot + 0x92);
-    pos[2] = *(u16 *)(shot + 0x94);
+    centre[0] = *(u16 *)(shot + 0x90);
+    centre[1] = *(u16 *)(shot + 0x92);
+    centre[2] = *(u16 *)(shot + 0x94);
     if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_sphere_add(pos, 8, 0, 0x6000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(centre, 8, 0, 0x6000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
     } else {
-        Hit_sphere_add(pos, 8, 0, 0x4000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(centre, 8, 0, 0x4000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
     }
     Shadow_queue_obj(shot, 0x18, 0x200, 0);
     func_80051BAC(shot);
@@ -31,8 +36,16 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8928;
 typedef struct { s16 scale; s16 pad[3]; } Row_800D8928;
 typedef struct { s32 first, second; } Frame_800D8928;
 
-/* Set up a shot: aim it from the angle at 0x64, give it a speed from the table
-   row picked by D_800B56CE, reset its two trail points and start its sound. */
+/* First frame of a weapon 5 shot: throws it along the aiming camera's pitch and
+   the yaw at 0x64 at a speed set by the distance level, with gravity 0x200. It
+   sets the old position four frames of travel behind along X and Z, the hit
+   box, the sprite and sound 0x127, and runs the bounce test once; if the shot
+   has already come to rest it goes straight to the fuse (mode 3). The homing
+   slot given back is the one numbered by the byte at 0xC, which is the owner (0
+   for the player); the other weapons use 0xD. It looks like a slip of the
+   original: a grenade fired with a target keeps its slot until the next area,
+   and slot 0 is freed whoever holds it. `shot[0] = shot[0]` is there for the
+   match. */
 void func_800D8928(u8 *shot) {
     extern void Homing_slot_free();
     extern s16 Camera_aim_pitch();
@@ -108,10 +121,11 @@ void func_800D8928(u8 *shot) {
 typedef struct { s32 x, y, z, w; } Fixed4_800D8B90;
 typedef struct { s16 x, y, z, w; } Short4_800D8B90;
 
-/*
- * Moves a shot: ends it on a hit (starting a child effect), or in areas 0x10
- * and 0x11 once below height -1; else counts its age at 0xA and animates.
- */
+/* One frame of a thrown weapon 5 shot. A hit makes a blast and frees it. Else
+   it moves and bounces; in stages 0x10 and 0x11 it is freed with no blast once
+   its height is -1 or more (downwards is positive). After 150 frames, or when
+   it comes to rest, it goes to the fuse (mode 3). It steps through six sprite
+   frames. */
 void func_800D8B90(u8 *shot) {
     void func_800D94C0();
     s32 Shot_hit_check();
@@ -124,16 +138,16 @@ void func_800D8B90(u8 *shot) {
     extern u8 Game_stage_no;
     extern s32 W_800D95BC[][2];
     extern s32 W_800D95C0[][2];
-    u8 *child;
+    u8 *blast;
     u8 age;
     s32 unused[2];
 
     func_800D94C0(shot);
     if (Shot_hit_check(shot, 0) || *(s16 *)(shot + 0x7C) != 0) {
         *(s32 *)(shot + 0x9C) = 0;
-        child = Effect_alloc();
-        if (child != 0) {
-            func_800D9450(shot, child);
+        blast = Effect_alloc();
+        if (blast != 0) {
+            func_800D9450(shot, blast);
         }
         shot[0] = 0;
         Pl_shot_free(shot);
@@ -176,10 +190,11 @@ u8 *Effect_alloc();
 void Pl_shot_free();
 void func_800D9450();
 
-/* Sets the colour and end point of a finishing shot, spawns a follow-up object if a slot is free, and removes the shot. */
+/* Mode 2, which blows the shot up at once: sets its sprite and draw position, makes
+   the blast and frees the shot. Nothing in this program sets mode 2. */
 void func_800D8D60(u8 *shot)
 {
-    u8 *child;
+    u8 *blast;
 
     *(s32 *)(shot + 0x88) = 0x3D48000E;
     *(s32 *)(shot + 0x8C) = 0x2C808080;
@@ -189,9 +204,9 @@ void func_800D8D60(u8 *shot)
     *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    child = Effect_alloc();
-    if (child != 0) {
-        func_800D9450(shot, child);
+    blast = Effect_alloc();
+    if (blast != 0) {
+        func_800D9450(shot, blast);
     }
     shot[0] = 0;
     Pl_shot_free(shot);
@@ -201,8 +216,11 @@ typedef struct { s32 x, y, z, w; } Fix_800D8DF4;
 typedef struct { s16 x, y, z, w; } Pos_800D8DF4;
 typedef struct { s32 first, second; } Frame_800D8DF4;
 
-/* One frame of a flying shot: move it, pick the next animation frame and blink it
-   for 30 frames; then, or when it is stopped, spawn the follow-up and remove it. */
+/* Mode 3, the fuse of a weapon 5 shot: it goes on moving and bouncing for 30
+   frames, blinking every other frame and then, in the second half, every frame.
+   When the time is up, or on a hit, it makes the blast and is freed. In stages
+   0x10 and 0x11 it is freed with no blast at height -1 or more. The sprite only
+   changes while the shot still moves along X. */
 void func_800D8DF4(u8 *shot) {
     extern s32 Shot_hit_check();
     extern void func_800D935C();
@@ -214,8 +232,8 @@ void func_800D8DF4(u8 *shot) {
     extern void Pl_shot_free();
     extern u8 Game_stage_no;
     extern Frame_800D8DF4 W_800D95BC[];
-    u8 *burst;
-    s16 mask;
+    u8 *blast;
+    s16 blink;
 
     if (Shot_hit_check(shot, 0) != 0 || *(s16 *)(shot + 0x7C) != 0) {
         *(s32 *)(shot + 0x9C) = 0;
@@ -241,11 +259,11 @@ void func_800D8DF4(u8 *shot) {
         }
         func_800D94C0(shot);
         if (*(s8 *)(shot + 0xD) < 0x1E) {
-            mask = -1;
+            blink = -1;
             if (*(s8 *)(shot + 0xD) < 0xF) {
-                mask = 1;
+                blink = 1;
             }
-            if (*(s8 *)(shot + 0xD) & mask) {
+            if (*(s8 *)(shot + 0xD) & blink) {
                 if (shot[0x8C] == 0xFF) {
                     *(s32 *)(shot + 0x8C) = 0x2C808080;
                 } else {
@@ -256,9 +274,9 @@ void func_800D8DF4(u8 *shot) {
             return;
         }
     }
-    burst = Effect_alloc();
-    if (burst != 0) {
-        func_800D9450(shot, burst);
+    blast = Effect_alloc();
+    if (blast != 0) {
+        func_800D9450(shot, blast);
     }
 remove:
     shot[0] = 0;
@@ -269,7 +287,9 @@ remove:
 typedef struct { s32 x, y, z, w; } Fixed4_800D8FEC;
 typedef struct { s16 x, y, z, w; } Short4_800D8FEC;
 
-/* Sets up a shot's colour words and copies its position into the drawing fields. */
+/* Mode 4, which only sets the shot up to be drawn and tested: sprite, draw position
+   16 above its position, old position, size 0x20. It does not move on by itself;
+   what puts a shot in this mode is unknown. */
 void func_800D8FEC(u8 *shot) {
     void Vec_fixed_to_short();
 
@@ -300,13 +320,16 @@ void func_800D94C0();
 void func_800D9574(void *, void *);
 extern s8 Game_stage_no;
 
-/* Calls func_800D94C0 and tests what the thrown shot touched. On flag 0x1000
-   a slow shot stops for good, and a fast one bounces with 5/8 of its vertical
-   speed and half of its other speeds. Each touch makes a sound and a landing
-   effect; at height -1 in area 0xB the sound and the effect are other ones.
+/* Calls func_800D94C0 and tests the thrown shot against the map. On a floor hit
+   (flag 0x1000) a slow shot stops for good, and a fast one keeps 5/8 of its
+   vertical speed and half of its other speeds. Every touch turns the velocity
+   away from the surface, and makes a sound and a puff; at height -1 in stage
+   0x0B the shot is instead freed with another sound and another effect (guess:
+   a splash). There the effect is filled in even if no slot was free,
+   that is at address 0: a slip of the original.
    Returns 1 once the shot has stopped. */
 s32 func_800D90B0(ThrownObject *shot) {
-    s32 landed = 0;
+    s32 stopped = 0;
     s32 touched;
     LandingEffect *effect;
 
@@ -316,7 +339,7 @@ s32 func_800D90B0(ThrownObject *shot) {
     if (touched != 0) {
         if (touched & 0x1000) {
             if (ABS_BY_SIGN(shot->speedY) <= 0x1000) {
-                landed = 1;
+                stopped = 1;
                 shot->speedX = 0;
                 shot->speedY = 0;
                 shot->speedZ = 0;
@@ -360,14 +383,17 @@ s32 func_800D90B0(ThrownObject *shot) {
         }
         func_8004AC8C(&shot->speedX, touched);
     }
-    return landed;
+    return stopped;
 }
 
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
 #undef W4S
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))
-/* Accelerates, clamps the speed and moves the object. */
+/* Adds the acceleration (0x4C) to the velocity (0x44), limits each axis to
+   0x6000 either way and moves the 16.16 position. The s16 position is not
+   updated: the last three lines copy it onto itself, as the original does.
+   Declared s32 but returns nothing. */
 s32 func_800D935C(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);
@@ -398,23 +424,26 @@ s32 func_800D935C(ThrownObject *object) {
 #include "stage_a3_vec.h"
 extern s8 D_800B56CC;
 
-/* Fills in a follow-up object at the shot's position; its byte at 0xD depends on the flag D_800B56CC. */
-void func_800D9450(u8 *shot, u8 *child)
+/* Fills an effect slot as weapon 5's blast (kind 0x80, variant 2, set to
+   attack) at the shot's position; the byte at 0xD, the row of the blast's
+   size and attack in the main program, is 1 at attack level 0 and 2 above it. */
+void func_800D9450(u8 *shot, u8 *blast)
 {
-    child[0] = 5;
-    child[2] = 0x80;
-    child[3] = 2;
-    child[0xE] = 1;
+    blast[0] = 5;
+    blast[2] = 0x80;
+    blast[3] = 2;
+    blast[0xE] = 1;
     if (D_800B56CC == 0) {
-        child[0xD] = 1;
+        blast[0xD] = 1;
     } else {
-        child[0xD] = 2;
+        blast[0xD] = 2;
     }
-    *(A3SVec *)(child + 0x38) = *(A3SVec *)(shot + 0x14);
+    *(A3SVec *)(blast + 0x38) = *(A3SVec *)(shot + 0x14);
 }
 
-/* Set W_800D9600 from func_800D9508 of the shot's position against Player_pos:
-   its result over 64, held at 0x80 from 0x1C00 up. */
+/* Stores in W_800D9600 the distance from the player to the shot over 64, or
+   0x80 when the distance is 0x1C00 or more. No reader of the value has been
+   found. */
 void func_800D94C0(u8 *shot) {
     extern u32 func_800D9508();
     extern u8 Player_pos[];
@@ -426,23 +455,24 @@ void func_800D94C0(u8 *shot) {
 
 s32 SquareRoot0(s32);
 
-/* Distance between two short vectors. */
+/* 3D distance between two s16 points. */
 s32 func_800D9508(void *a, void *b) {
-    s16 *p = a;
-    s16 *q = b;
+    s16 *first = a;
+    s16 *second = b;
 
-    return SquareRoot0((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]));
+    return SquareRoot0((first[0] - second[0]) * (first[0] - second[0]) + (first[1] - second[1]) * (first[1] - second[1]) + (first[2] - second[2]) * (first[2] - second[2]));
 }
 
 #include "stage_drop_pos.h"
 
-/* Fills an effect request at the object's position. */
-void func_800D9574(void *object, void *request) {
-    u8 *req = (u8 *)request;
+/* Fills an effect slot as a stage effect of kind 0x19, variant 0, at the
+   object's position. */
+void func_800D9574(void *object, void *effect) {
+    u8 *slot = (u8 *)effect;
 
-    req[0] = 1;
-    req[2] = 0x19;
-    req[3] = 0;
-    *(DropPos *)(req + 0x38) = *(DropPos *)((u8 *)object + 0x14);
+    slot[0] = 1;
+    slot[2] = 0x19;
+    slot[3] = 0;
+    *(DropPos *)(slot + 0x38) = *(DropPos *)((u8 *)object + 0x14);
 }
 

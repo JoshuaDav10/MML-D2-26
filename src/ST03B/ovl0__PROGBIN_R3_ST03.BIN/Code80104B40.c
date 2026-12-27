@@ -101,8 +101,7 @@ void func_80104B80(void *arg) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80104CFC(void) {
 }
 

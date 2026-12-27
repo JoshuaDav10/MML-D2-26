@@ -1,13 +1,16 @@
 #include "common.h"
 
-/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
-void func_800D8804(void *arg0) {
+/* A weapon program's entry, called each frame for its shot: runs the routine for
+   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   to be tested against the solid objects of the frame. A touch comes back in the
+   shot's word at 0x7C. */
+void func_800D8804(void *record) {
     extern s32 W_800D8E34[];
     void func_80051BAC();
-    u8 *obj = arg0;
+    u8 *shot = record;
 
-    ((void (*)())W_800D8E34[obj[8]])(obj);
-    func_80051BAC(obj);
+    ((void (*)())W_800D8E34[shot[8]])(shot);
+    func_80051BAC(shot);
 }
 
 #include "types.h"
@@ -16,10 +19,11 @@ typedef struct { s16 x, y, z, w; } Short4_800D8854;
 typedef struct { s32 x, y, z, w; } Vector_800D8854;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
-/*
- * Fires a shot: takes a direction from a random pitch and the yaw at 0x64,
- * keeps half of it at 0x4C, copies the start position, then sounds 0x122.
- */
+/* First frame of a weapon 3 shot (the Powered Buster): it points along the
+   aiming camera's pitch and the yaw at 0x64, starts at rest and keeps half the
+   unit direction as its acceleration. It sets the hit box, the sprite and the
+   attack radius (by the weapon's attack level, D_800B56BC), gives back the
+   homing slot and starts sound 0x122. */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
@@ -31,7 +35,7 @@ void func_800D8854(u8 *shot) {
     extern s8 D_800B56BC;
     Short4_800D8854 dir;
     Short4_800D8854 angle;
-    Vector_800D8854 out;
+    Vector_800D8854 aimed;
     Matrix_800D8854 matrix;
 
     shot[0] |= 2;
@@ -47,10 +51,10 @@ void func_800D8854(u8 *shot) {
     dir.x = 0;
     dir.y = 0;
     dir.z = -0x1000;
-    ApplyMatrix(&matrix, &dir, &out);
-    dir.x = out.x;
-    dir.y = out.y;
-    dir.z = out.z;
+    ApplyMatrix(&matrix, &dir, &aimed);
+    dir.x = aimed.x;
+    dir.y = aimed.y;
+    dir.z = aimed.z;
     *(s16 *)(shot + 0x44) = 0;
     *(s16 *)(shot + 0x46) = 0;
     *(s16 *)(shot + 0x48) = 0;
@@ -90,11 +94,15 @@ void Swing_Camera2();
 void func_800D8C6C();
 void func_800D8CF4();
 
-/* One frame of a shot: blasts and removes it on a hit; else moves it (slowing sideways speed for its first 15 frames) until the range stat runs out. */
+/* One frame of a weapon 3 shot. On a hit (block damage 0x20) it makes a blast,
+   shakes the camera and is freed. Else it speeds up for its first 15 frames,
+   flickers between two sprite frames, moves, adds its attack and leaves a puff
+   on every other frame. It is freed without a blast when its age reaches the
+   range from the distance level. */
 void func_800D8A7C(u8 *shot)
 {
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
-    u8 life;
+    u8 age;
 
     if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
         func_800D8C6C(shot);
@@ -109,9 +117,9 @@ void func_800D8A7C(u8 *shot)
         *(u16 *)(shot + 0x46) += *(u16 *)(shot + 0x4E);
         *(u16 *)(shot + 0x48) += *(u16 *)(shot + 0x50);
     }
-    life = shot[0xB];
-    shot[0xB] = life + 1;
-    if (life < Weapon_range_get(Player_work, 3)) {
+    age = shot[0xB];
+    shot[0xB] = age + 1;
+    if (age < Weapon_range_get(Player_work, 3)) {
         if (shot[0xB] & 1) {
             shot[0x96] = 0xA0;
             shot[0x97] = 0x60;
@@ -138,52 +146,56 @@ void func_800D8A7C(u8 *shot)
 
 typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
 
-/* Spawn an effect (type 0x80, variant 2) at the actor's position; its byte at 0xD
-   comes from the table W_800D8E2C, picked by D_800B56BC. */
-void func_800D8C6C(u8 *actor) {
+/* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
+   position; the weapon's attack level (D_800B56BC) picks from W_800D8E2C the
+   byte at 0xD, the row of the blast's size and attack in the main program. */
+void func_800D8C6C(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56BC;
     extern u8 W_800D8E2C[];
-    u8 *effect = Effect_alloc();
+    u8 *blast = Effect_alloc();
 
-    if (effect != 0) {
-        effect[0] = 5;
-        effect[2] = 0x80;
-        effect[3] = 2;
-        effect[0xD] = W_800D8E2C[D_800B56BC];
-        effect[0xE] = 1;
-        *(Pos_800D8C6C *)(effect + 0x38) = *(Pos_800D8C6C *)(actor + 0x14);
+    if (blast != 0) {
+        blast[0] = 5;
+        blast[2] = 0x80;
+        blast[3] = 2;
+        blast[0xD] = W_800D8E2C[D_800B56BC];
+        blast[0xE] = 1;
+        *(Pos_800D8C6C *)(blast + 0x38) = *(Pos_800D8C6C *)(shot + 0x14);
     }
 }
 
-/* Spawns an effect of type 0x83 at this object's position. */
-void func_800D8CF4(u8 *obj) {
+/* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
+void func_800D8CF4(u8 *shot) {
     u8 *Effect_alloc();
-    u8 *child = Effect_alloc();
+    u8 *puff = Effect_alloc();
 
-    if (child != 0) {
-        child[0] = 1;
-        child[2] = 0x83;
-        child[3] = 1;
-        *(u16 *)(child + 0x1C) = *(u16 *)(obj + 0x14);
-        *(u16 *)(child + 0x1E) = *(u16 *)(obj + 0x16);
-        *(u16 *)(child + 0x20) = *(u16 *)(obj + 0x18);
+    if (puff != 0) {
+        puff[0] = 1;
+        puff[2] = 0x83;
+        puff[3] = 1;
+        *(u16 *)(puff + 0x1C) = *(u16 *)(shot + 0x14);
+        *(u16 *)(puff + 0x1E) = *(u16 *)(shot + 0x16);
+        *(u16 *)(puff + 0x20) = *(u16 *)(shot + 0x18);
     }
 }
 
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
-/* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
+/* Adds this frame's attack of the shot: a capsule from the position (0x14) to
+   the old position (0x2C) with the radius kept at 0x98 and the weapon's attack
+   value. The hit mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
+   when it is. */
 void func_800D8D5C(u8 *shot)
 {
-    s32 type = *(u16 *)(shot + 0x98);
-    s32 color = Weapon_attack_get(Player_work, 3);
+    s32 radius = *(u16 *)(shot + 0x98);
+    s32 attack = Weapon_attack_get(Player_work, 3);
 
     if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, radius, shot + 0x2C, radius, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, attack | 0x88000000, 0, 0x80);
     } else {
-        Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, radius, shot + 0x2C, radius, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, attack | 0x88000000, 0, 0x80);
     }
 }
 
