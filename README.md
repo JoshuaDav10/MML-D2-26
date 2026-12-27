@@ -14,6 +14,10 @@ To match many functions at once, with or without model workers, follow
 **[the playbook](docs/PLAYBOOK.md)**. Start with its
 [round checklist](docs/PLAYBOOK.md#round-checklist).
 
+The code matches; most of it is not yet readable. For the work of naming and
+explaining it, and how several workers share that work, read
+**[making the source readable](docs/READABILITY.md)**.
+
 On a prepared checkout, run these from the project folder.
 
 ```sh

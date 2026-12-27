@@ -17,6 +17,8 @@ import focus
 import lab
 import twins
 import ladder
+import names
+import polish
 import patterns
 import permute
 import report
@@ -402,12 +404,18 @@ def main():
     lab.register(sub)
     twins.register(sub)
     report.register(sub)
+    polish.register(sub)
+    names.register(sub)
     args = p.parse_args()
     if args.cmd == "queue":
         # The report is made from the queue, so it follows every new queue.
         return workqueue.main(args, git) or report.main(args, git)
     if args.cmd == "report":
         return report.main(args, git)
+    if args.cmd == "polish":
+        return polish.main(args, git)
+    if args.cmd == "names":
+        return names.run(args, git)
     if args.cmd == "lab":
         return lab.main(args)
     if args.cmd == "twins":
