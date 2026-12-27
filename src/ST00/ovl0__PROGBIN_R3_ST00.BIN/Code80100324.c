@@ -7174,13 +7174,13 @@ void Big_actor05_r1_act1_step0(void *actor) {
     M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
 }
 
-extern void *D_800C4C78;
+extern void *Scene_actor_slot3;
 
 /* Action 1, step 1: at pose frame 0x32 puts the actor in scene slot 3 into action 1; at pose frame 0x3D goes on. */
 void Big_actor05_r1_act1_step1(void *actor) {
     if (*M2C_FIELD(actor, u8 **, 0x98) == 0x32) {
-        M2C_FIELD(D_800C4C78, s8 *, 9) = 1;
-        M2C_FIELD(D_800C4C78, s8 *, 0xA) = 0;
+        M2C_FIELD(Scene_actor_slot3, s8 *, 9) = 1;
+        M2C_FIELD(Scene_actor_slot3, s8 *, 0xA) = 0;
     }
     if (*M2C_FIELD(actor, u8 **, 0x98) == 0x3D) {
         M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
@@ -7255,8 +7255,8 @@ void Big_actor05_r1_act1_step9(void *actor) {
     count = M2C_FIELD(actor, u8 *, 0xD) - 1;
     M2C_FIELD(actor, u8 *, 0xD) = count;
     if ((count << 0x18) == 0) {
-        M2C_FIELD(D_800C4C78, s8 *, 9) = 0;
-        M2C_FIELD(D_800C4C78, s8 *, 0xA) = 0;
+        M2C_FIELD(Scene_actor_slot3, s8 *, 9) = 0;
+        M2C_FIELD(Scene_actor_slot3, s8 *, 0xA) = 0;
         M2C_FIELD(actor, s8 *, 0xAC) = 0x13;
         Obj_anim_set(actor, 0x13, 0);
         M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);

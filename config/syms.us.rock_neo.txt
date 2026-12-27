@@ -1647,3 +1647,4 @@ Bg_layer0_pixel_x = 0x800BBA9C;
 Bg_layer1_speed_x = 0x800BBAE8;
 Bg_layer2_speed_x = 0x800BBB20;
 Game_start_flags = 0x800C1B92;
+Scene_actor_slot3 = 0x800C4C78;

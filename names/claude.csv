@@ -5941,3 +5941,4 @@ rock_neo,D_800BBAE8,Bg_layer1_speed_x,Automatic horizontal scroll speed of backg
 rock_neo,D_800BBB20,Bg_layer2_speed_x,Automatic horizontal scroll speed of background layer 2,yes
 rock_neo,D_800C1B92,Game_start_flags,Game_work byte 0x82; bit 0 is a loaded game and bit 7 is a title demonstration,yes
 rock_neo,D_80098AA9,Title_step,Title task step within its current state,yes
+rock_neo,D_800C4C78,Scene_actor_slot3,Pointer in scene actor slot 3,yes

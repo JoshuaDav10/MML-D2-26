@@ -4871,3 +4871,25 @@ ST01,D_80100DA4,Stage_area_exit_tbl,Exit record table of each area; held in the 
 ST01,D_80100DA8,Stage_area_light_tbl,Depth shading and fog settings for each area,yes
 ST01,D_80100E20,Stage_block_look_tbl,Eight byte block look entries passed to Area_look_load,yes
 ST01,D_80100EF8,Stage_area_block_look_index_tbl,Index into the block look entries for each area,yes
+ST18,D_80101FC0,Stage_area_exit_tbl,Exit record table of each area; held in the map scratchpad,yes
+ST18,D_80101FCC,Stage_area_light_tbl,Depth shading and fog settings for each area,yes
+ST18,D_80102044,Stage_block_look_tbl,Eight byte block look entries passed to Area_look_load,yes
+ST18,D_801020C4,Stage_area_block_look_index_tbl,Index into block look entries for each area,yes
+ST18,D_801020E8,Stage_area_phase_tbl,Area event handler table indexed by story phase then current area,yes
+ST18,func_801005B0,Effect0E_piece_free,Passes the current piece effect through to Effect_free,yes
+ST18,func_801006A0,Effect0E_emitter_free,Passes the current emitter effect through to Effect_free,yes
+ST18,func_80100B74,Big_actor05_act0,Action 0: starts animation 16 once,yes
+ST18,func_80100C0C,Big_actor05_act2,Action 2: starts animation 18 once,yes
+ST18,func_80100C58,Big_actor05_act3,Action 3: starts animation 19 once,yes
+ST18,func_80100CA4,Big_actor05_act4,Action 4: starts animation 20 once,yes
+ST18,func_80100DCC,Big_actor05_act7,Action 7: starts animation 23 once,yes
+ST18,func_80100E18,Big_actor05_act8,Action 8: starts animation 24 once,yes
+ST18,func_80100E64,Big_actor05_act9,Action 9: starts animation 25 once,yes
+ST18,func_801016B8,Big_actor06_act0,Action 0: starts animation 1 once,yes
+ST18,func_80101704,Big_actor06_act1,Action 1: starts animation 2 once,yes
+ST18,func_80101750,Big_actor06_act2,Action 2: starts animation 3 once,yes
+ST18,func_8010179C,Big_actor06_act3,Action 3: starts animation 4 once,yes
+ST18,func_801017E8,Big_actor06_act4,Action 4: starts animation 5 once,yes
+ST18,func_80101834,Big_actor06_act5,Action 5: starts animation 6 once,yes
+ST18,func_80101880,Big_actor06_act6,Action 6: starts animation 7 once,yes
+ST18,func_801018CC,Big_actor06_act7,Action 7: starts animation 8 once,yes
