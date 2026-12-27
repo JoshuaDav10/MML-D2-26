@@ -60,6 +60,8 @@ SHARED = range(0x800D8800, 0x800DA000)
 # the name such a datum is given goes on a list that step reads too (maspx-names.patch).
 SPELLED = ("D_801F8", "D_8015C", "D_8013A", "D_80164", "D_800D", "STAGE_IDX_LOAD_ADDRESS")
 OUTSIDE = "config/regfirst_names.txt"
+# It also knows by name the few functions another assembler made. A renamed one moves here too.
+OTHER = "config/other_assembler.txt"
 OUTSIDE_HEAD = """# Names of data outside the loaded program, one a line. Written by ./mml names.
 # The assembler step writes a load from these with the base register first, as it does for
 # the address names that tools/verify/patches/maspx.patch lists by their spelling.
@@ -311,7 +313,7 @@ def plan(rows, audit, root=ROOT):
         with BY_HAND.open(newline="") as stream:
             by_hand = {r["name"] for r in csv.DictReader(stream)}
     todo, done, problems, same = collections.defaultdict(dict), [], [], {}
-    listed, moved, plain = outside_names(root), {}, {}
+    listed, moved, plain = outside_names(root), collections.defaultdict(set), {}
     # A name that was applied and turned out wrong is corrected by a later row whose old is
     # that name. The first row then stands as history: it was applied, and its name has moved on.
     # The correction reached every program that had the name (see with_copies), also those that
@@ -326,7 +328,7 @@ def plan(rows, audit, root=ROOT):
             )
             continue
         if old.startswith(SPELLED) or old in listed:
-            moved[old] = new
+            moved[old].add(new)  # two programs may name one address differently: both count
         else:
             plain[new] = row["where"]
         if archive == MAIN and old in by_hand:
@@ -394,12 +396,19 @@ def plan(rows, audit, root=ROOT):
             continue
         if new_text != old_text:
             out[listing] = new_text
-    after = (listed - set(moved)) | set(moved.values())
+    after = (listed - set(moved)) | set().union(*moved.values())
     for new in sorted(after & set(plain)):
         problems.append(f"{plain[new]}: {new} is also the name of data outside the loaded program "
                         f"({OUTSIDE}). The assembler step tells the two apart by name: choose another.")
     if after != listed:
         out[root / OUTSIDE] = OUTSIDE_HEAD + "".join(name + "\n" for name in sorted(after))
+    other = root / OTHER
+    if other.is_file():
+        old_text = other.read_text()
+        new_text = "".join(todo[MAIN].get(line.strip(), line.strip()) + "\n" if line.strip() in todo[MAIN] else line
+                           for line in old_text.splitlines(keepends=True))
+        if new_text != old_text:
+            out[other] = new_text
     if problems:
         raise ValueError("The register needs fixing:\n  " + "\n  ".join(dict.fromkeys(problems)))
     return out, done, todo

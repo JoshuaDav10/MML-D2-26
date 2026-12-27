@@ -369,7 +369,7 @@ class Apply(unittest.TestCase):
             self.assertEqual(out[stage], "extern u8 Title_task[];\nvoid f(void) { func_80012F78(Title_task); }\n")
             self.assertEqual(out[empty].count("Title_task"), 1)
 
-    def outside_case(self, rows, listed=""):
+    def outside_case(self, rows, listed="", want=None, files={}):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "src/rock_neo").mkdir(parents=True)
@@ -377,6 +377,9 @@ class Apply(unittest.TestCase):
             (root / "src/rock_neo/a.c").write_text("extern s32 D_8015C008[];\nextern s32 Map_block_models[];\ns32 D_800B51C4;\n")
             if listed:
                 (root / names.OUTSIDE).write_text(listed)
+            for path, text in files.items():
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(text)
             listing = root / "list.txt"
             listing.write_text("Map_block_models = 0x8015C008;\n")
             kept = names.MAIN_SYMS
@@ -385,7 +388,19 @@ class Apply(unittest.TestCase):
                 out, done, todo = names.plan(rows, [], root)
             finally:
                 names.MAIN_SYMS = kept
-            return out.get(root / names.OUTSIDE)
+            return out.get(root / (want or names.OUTSIDE))
+
+    def test_two_programs_that_name_one_outside_address_differently_both_go_on_the_list(self):
+        code = "extern s32 D_8015C002[];\n"
+        text = self.outside_case([row("ST0E", "D_8015C002", "Door_block_tbl"), row("ST09", "D_8015C002", "Map_block_y_tbl")],
+                                 files={"src/ST0E/a.c": code, "src/ST09/a.c": code})
+        self.assertEqual([l for l in text.splitlines() if not l.startswith("#")], ["Door_block_tbl", "Map_block_y_tbl"])
+
+    def test_a_renamed_function_of_the_other_assembler_moves_on_its_list(self):
+        text = self.outside_case([row("rock_neo", "func_8002DEEC", "Body_draw")], want=names.OTHER,
+                                 files={"src/rock_neo/b.c": "void func_8002DEEC(void) {\n}\n",
+                                        names.OTHER: "# head\nfunc_8002DE5C\nfunc_8002DEEC\n"})
+        self.assertEqual(text, "# head\nfunc_8002DE5C\nBody_draw\n")
 
     def test_data_the_assembler_step_knows_by_its_spelling_puts_its_new_name_on_the_list(self):
         text = self.outside_case([row("rock_neo", "D_8015C008", "Map_blocks_models")])
