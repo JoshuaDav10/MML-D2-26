@@ -12,14 +12,14 @@ it at the WORKTREE draft path above.)
 ## STEP 1 — RECONCILE VERDICT: **CASCADE, not regression** (2026-07-12)
 
 Both drafts in 53b40_draft.c history are salvage; there is no pre-salvage dev
-draft (file was born at commit d9982f6). The two salvage points measured:
+draft (file was born at commit 8e68541). The two salvage points measured:
 
 | draft | commit | Moji_flag idiom | hard mismatches |
 |-------|--------|-----------------|-----------------|
-| prior salvage | d9982f6 | `extern u32 Moji_flag[]; Moji_flag[0]` | **455** |
-| current (HEAD) | 4d77f3e (eba6103) | `extern u8 Moji_flag[8]; *(u32*)Moji_flag` | **426** |
+| prior salvage | 8e68541 | `extern u32 Moji_flag[]; Moji_flag[0]` | **455** |
+| current (HEAD) | eef30af (7ea49bb) | `extern u8 Moji_flag[8]; *(u32*)Moji_flag` | **426** |
 
-The eba6103 salvage is an IMPROVEMENT (-29), NOT a regression. The commit's
+The 7ea49bb salvage is an IMPROVEMENT (-29), NOT a regression. The commit's
 "movable set now 5; wrong by 0x1F800070<->0x40000000 swap ONLY" framing was
 describing the remaining *conceptual* blocker, NOT claiming a low count. 426 is
 the correct current baseline; keep the current draft.

@@ -229,8 +229,8 @@ This is a genuine BB4C-scale register grind; body logic is done, this is the
 sole blocker. Draft compiles clean; NOT ready to port.
 
 ### 2026-07-12 (bg/53b40-reconcile, Opus) — CORRECTION: no $fp; clean $s7 swap; reconcile = cascade
-RECONCILE VERDICT: 426 (current 4d77f3e/eba6103 draft) is NOT a regression —
-the prior d9982f6 salvage measured 455, so eba6103's `u8[8]+*(u32*)` Moji_flag
+RECONCILE VERDICT: 426 (current eef30af/7ea49bb draft) is NOT a regression —
+the prior 8e68541 salvage measured 455, so 7ea49bb's `u8[8]+*(u32*)` Moji_flag
 idiom IMPROVED the count by 29. 426 is the correct baseline; keep the draft.
 
 CORRECTION to the "6th callee-saved reg / $fp" theory in the entries BELOW: it

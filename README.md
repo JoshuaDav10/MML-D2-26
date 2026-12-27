@@ -152,7 +152,7 @@ Use this workflow for current measurements.
   Functions that were assembly in the original game stay assembly and are
   counted apart from these figures. `tools/verify/baseline/by_hand.csv` names
   them and `tools/verify/baseline/AMENDMENTS.md` gives the evidence for each.
-- The fixed July reference comes from the audited dev revision `32f68d5`.
+- The fixed July reference comes from the audited dev revision `0ebc1b6`.
   The checked-in compressed CSVs contain metadata. Changes to addresses,
   lengths or hashes require a reviewed map update. Lost C credit is an error.
   The previous local passing report is also checked when it is an ancestor.

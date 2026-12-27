@@ -55,7 +55,7 @@ Read ONLY these (keep context small):
 
 ## Phase 1 — Pilot: 53B40's `move_movables` (the ROI gate)
 
-> **SN-PATCH CAVEAT (Phase 0 finding, 6eddf71):** `cc1-27` is
+> **SN-PATCH CAVEAT (Phase 0 finding, 94e0b04):** `cc1-27` is
 > `GNU C 2.7.2.SN32.3.7` — an SN Systems / PSY-Q patched build, NOT stock. The
 > FSF source at `~/src/gcc-2.7.2/loop.c:1529` is the likely-correct baseline
 > (generic optimizer passes are usually untouched by SN, whose patches target

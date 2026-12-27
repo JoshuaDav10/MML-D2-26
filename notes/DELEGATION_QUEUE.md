@@ -73,8 +73,8 @@ which are based off an old HEAD and would revert landed matches).
 Priority order: Brief 1 > Brief 2 > Brief 4 > Brief 5 > Brief 3.
 (Brief 1 is a durability risk; the others are accelerators.)
 
-**Status (2026-07-05):** Brief 2 **DONE** (`overlay-expedition`, `cfd738a`).
-Brief 1 **PARTIAL** on `infra/submodule-patches` (`d952c39+`) — insurance
+**Status (2026-07-05):** Brief 2 **DONE** (`overlay-expedition`, `a8d6d1d`).
+Brief 1 **PARTIAL** on `infra/submodule-patches` (`aab5f57+`) — insurance
 patches + local `mml-local` submodule commits done; **blocked on `gh auth`**
 for fork/push + `.gitmodules` pin. See `notes/patches/README.md`.
 
@@ -155,11 +155,11 @@ verification outputs.
 
 ## Brief 2 — ST1A silent link failure + swallowed overlay errors
 
-**DONE** (2026-07-05, `overlay-expedition` `cfd738a`). See
+**DONE** (2026-07-05, `overlay-expedition` `a8d6d1d`). See
 `notes/OVERLAY_EXPEDITION_LESSONS.md` sprint "ST1A silent link failure fix".
 
 Already fully briefed in **`notes/OVERLAY_ST1A_FIX.md`** (on both dev and
-overlay-expedition as of f1be8f3). Work it on `overlay-expedition`. Summary:
+overlay-expedition as of 27d1771). Work it on `overlay-expedition`. Summary:
 feed the curated `syms.us.<chunk>.txt` to ld in `tools/buildoverlay.py`;
 check every `os.system` return code; make the Makefile `chunks` target
 propagate failures. Four-part verification protocol in the brief, including

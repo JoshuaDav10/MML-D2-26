@@ -226,7 +226,7 @@ round three workers described the same things three ways, and reconciling about
 All on 2026-12-25. Each figure is from a clean `./mml verify` or from the
 batch's own `results.csv` and `attempts.csv`.
 
-**Rung 0, commit `afbb62b`.** 6,079 distinct functions remained.
+**Rung 0, commit `4b1282d`.** 6,079 distinct functions remained.
 
 | Step | Result |
 | --- | --- |
@@ -238,7 +238,7 @@ batch's own `results.csv` and `attempts.csv`.
 | **Verified gain** | **1,115 distinct functions, 119,888 bytes** |
 | Cost | about 20 minutes of CPU on 12 cores, no model tokens |
 
-For comparison, the round before it (commit `78d925f`) used three strong-model
+For comparison, the round before it (commit `a360e59`) used three strong-model
 workers who wrote drafts by hand and copied them with a private script. It
 gained 852 functions for about 1.7 million tokens, and the lead then spent
 longer reconciling declarations than the workers spent writing.
@@ -279,7 +279,7 @@ What the table says:
   standard tier and held about a third of its unlockable bytes.
 
 **Third round: a paired batch plus seventeen background workers, commit
-`9b435ec`.** Two lead models shared one batch of 40 groups (`./mml pair`).
+`16a2ae4`.** Two lead models shared one batch of 40 groups (`./mml pair`).
 One ran out of usage part way and the other finished both lists. Meanwhile
 seventeen background workers took lists of about 40 leaders from the standard
 tier into a second batch: fifteen mid-model first passes and two strong-model
@@ -332,7 +332,7 @@ What this round says:
   replay command above.
 - **The merge had one bug**, found only because the merge rechecks every
   recorded copy in the checkout: it dropped unindented old-style parameter
-  lines as repeated declarations (fixed in `9f3ecd5`, with a test). One file
+  lines as repeated declarations (fixed in `7495d0e`, with a test). One file
   of 67 failed, the checkout was restored and the second merge was clean.
   Keep that recheck.
 - **A `pair status` row said exact while 18 look-alike copies were missing.**
@@ -361,7 +361,7 @@ reader. Blind variation does not close the gap.
 (Written on 2026-12-25. The date in the heading is a day ahead.)
 
 One cause blocked every stage function with a `switch`: 299 leaders and 132
-look-alike copies in the queue at a8f3c80, 221,340 bytes of leaders. A table
+look-alike copies in the queue at 9776e5a, 221,340 bytes of leaders. A table
 made by the compiler landed in the wrong place and moved every later table.
 The fix was a layout change, not 431 separate fixes:
 
@@ -371,7 +371,7 @@ The fix was a layout change, not 431 separate fixes:
 | File boundaries marked (`RODATA_FILE`) | 159 |
 | Runs of words kept between tables (`RODATA_WORDS`) | 26 |
 | Hand-written switch functions tried in a scratch tree | 12, 11 exact on the first draft |
-| Switch functions verified in C afterwards (batch `sw1`, 69ee2ce) | 43 distinct, 49 locations, 11,348 bytes |
+| Switch functions verified in C afterwards (batch `sw1`, 6ead415) | 43 distinct, 49 locations, 11,348 bytes |
 | How they were made | 21 by hand from 30 submitted drafts, 27 copies, 1 from the machine pass |
 | Machine pass over the hard tier | 1 exact of 554 |
 
@@ -382,7 +382,7 @@ anything was changed in the checkout.
 
 ### Split round, 2026-12-26
 
-Batch `split1`, from `e16af63` to `542e167`. The lead took long functions and
+Batch `split1`, from `452678d` to `d61cc90`. The lead took long functions and
 the tools. Twelve mid-model workers took 40 short leaders each, in the
 background, from `./mml queue --deal 12 --each 40`. Two strong-model workers
 then took what those had parked.
@@ -436,7 +436,7 @@ Still open, so a worker should know them:
 
 ### Second split round, 2026-12-26
 
-Batch `split2`, from `9a5afc9` to `161590d`. Same split as the round before,
+Batch `split2`, from `0b60e60` to `3818f61`. Same split as the round before,
 plus a third kind of worker that had not been tried: a strong model given
 whole families of look-alikes, with a helper that fits one draft to every
 copy.
@@ -528,7 +528,7 @@ Still open:
 
 ### Third split round, 2026-12-26
 
-Batch `split3`, from `ed4c0a0` to `993641d`. The standard lists went to both
+Batch `split3`, from `73e6392` to `57c23d4`. The standard lists went to both
 models side by side, and the strong model got everything the queue calls hard:
 families, switch functions, long singles.
 
@@ -609,7 +609,7 @@ Still open in the tools:
 
 ### Fourth split round, 2026-12-26
 
-Batch `split4`, from `b500346` to `d31cdee`. Two things were new: the main
+Batch `split4`, from `b590675` to `85ff237`. Two things were new: the main
 program was dealt for the first time, to the mid model in lists of 42, and
 the last stage functions went to the strong model whatever the queue called
 them.
@@ -701,7 +701,7 @@ Still open in the tools:
 
 ### Fifth split round, 2026-12-26
 
-Batch `split5`, from `7799636` to `7d3ec15`. The rest of the main program,
+Batch `split5`, from `bdc4667` to `d54606e`. The rest of the main program,
 dealt to the strong model in 22 lists by kind: jump tables (w), geometry
 (g), many paths (h), and a second pass on functions parked the day before
 (q). The round was stopped once at the usage limit and picked up from the
@@ -733,14 +733,14 @@ What the round says:
   compiler crash, 1 function from another assembler. The one jump-table miss
   (func_8004BDC8, 9,532 bytes) was the assembler step.
 - **Four small tool faults cost every worker a little** and were fixed after
-  the round (`39fef62`): a brief that named a callee `__gnu_compiled_c`, a
+  the round (`17ed790`): a brief that named a callee `__gnu_compiled_c`, a
   look-alike copy that kept the leader's type names, `brief` saying "found 0"
   for a function already recorded, and the lined-up view listing call targets
   as different when lengths differ.
 
 ### Sixth split round and the close-out, 2026-12-26
 
-Batches `split6` to `split8`, from `39fef62` to `c4f6831`. One function to a
+Batches `split6` to `split8`, from `17ed790` to `0d8c387`. One function to a
 worker where it was long, two or three where short. Then the lead took the
 parked ones.
 
@@ -776,21 +776,21 @@ What the round says:
 
 ### Close-out of the list, 2026-12-26
 
-From `cbff0b5` to `55f0b39`. The owner approved three changes to the fixed
+From `c953304` to `41197ae`. The owner approved three changes to the fixed
 list, and the functions they opened up were matched in batch `split11`.
 
 | Step | Who | Result |
 | --- | --- | --- |
-| Four wrong cut points corrected (`117f333`) | lead | 3 functions matched at once from prepared C |
-| Seventeen functions that were assembly in the original counted apart (`a40b9e8`) | lead | main program complete |
-| Five blocks of stage code that were filed as data listed (`06ff06b`) | lead | 41 new rows, 25 distinct functions to write |
+| Four wrong cut points corrected (`332a5bd`) | lead | 3 functions matched at once from prepared C |
+| Seventeen functions that were assembly in the original counted apart (`a8b5f73`) | lead | main program complete |
+| Five blocks of stage code that were filed as data listed (`bca8f12`) | lead | 41 new rows, 25 distinct functions to write |
 | Copies of matched functions placed in the new rows | `tools/verify/twinfill.py` | 5 placed, 3 failed on types |
 | 16 short stage 18 functions | 2 cheap workers (Sonnet) | 15 exact, 1 parked on a declaration |
 | 10 short stage 1B and 0C functions | 1 cheap worker (Sonnet), 177,000 tokens | 9 exact, 1 parked |
 | 2 long switch functions (624 and 1,940 bytes) | 1 strong worker (Opus), 209,000 tokens | both drafts exact once the tables were laid out |
 | The parked ones, the tables and ST14 func_8010D984 | lead | all exact |
 
-**Verified at `55f0b39`: every listed function is C** (8,190 of 8,190,
+**Verified at `41197ae`: every listed function is C** (8,190 of 8,190,
 2,225,448 bytes), and all 10,145 stage locations. The 17 counted apart stay
 assembly (1,612 bytes). `./mml test --linked` passes and `./mml queue` is
 empty.
@@ -821,17 +821,17 @@ What the round says:
 
 ### Weapons and support, 2026-12-26 and 27
 
-From `e91e819`. The audit of 2026-12-26 had found the game's own code in 12
+From `6cd4284`. The audit of 2026-12-26 had found the game's own code in 12
 weapon programs and the support program outside the list. The owner
 approved listing it, and it was matched in batches `arm1` to `arm5`.
 
 | Step | Who | Result |
 | --- | --- | --- |
-| Layouts, cut check, origins for three load addresses, 176 rows listed (`e91e819`) | lead | 121 distinct functions to write, 5 more already copies of matched code |
+| Layouts, cut check, origins for three load addresses, 176 rows listed (`6cd4284`) | lead | 121 distinct functions to write, 5 more already copies of matched code |
 | Machine translation (`./mml auto`, batch `arm1`) | tool | 8 distinct functions |
 | 90 short and middle functions, three lists of 30 | 3 cheap workers (Sonnet), 925,000 tokens | 59 exact, 31 parked with a note |
 | 15 long or switch functions | 2 strong workers (Opus), 508,000 tokens | 10 exact, 5 parked |
-| Weapon data named `W_ADDRESS` (`dec936e`), 27 parked weapon drafts sent in again | lead | 23 exact unchanged; the other 4 had a second difference |
+| Weapon data named `W_ADDRESS` (`454e187`), 27 parked weapon drafts sent in again | lead | 23 exact unchanged; the other 4 had a second difference |
 | The switch function with its table, 11 small look-alikes of matched functions | lead | all exact |
 | 7 parked functions, from the drafts and notes | 1 strong worker (Opus), 290,000 tokens | 6 exact, 1 parked |
 | The pause after a load in the assembler step | lead, in a second copy of the repository | 1 function exact, every other program unchanged |
@@ -886,7 +886,7 @@ What the round says:
   since 2026-12-26 and are counted with the stages. The list has only what
   `./mml status` names.
 - The verified stage figure counts distinct functions. Every stage location
-  is C as well since `55f0b39`. Keep it so if code is ever listed again: run
+  is C as well since `41197ae`. Keep it so if code is ever listed again: run
   `tools/verify/twinfill.py` after each merge.
 - `./mml submit --all` did not copy an exact draft on to the other stage
   locations with the same bytes in batch `split10`, and its output named

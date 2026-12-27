@@ -437,7 +437,7 @@ For C credit the verifier checks that the compiler emitted a function, the linke
 
 The main game and distinct stages are counted separately. A stage function appearing in five places can earn five location checks and one distinct body. If you match another copy of an already credited body, you may see a new occurrence and zero new bytes. Coverage excludes SDK, boot, weapons and support code outside the measured map. Functions that were assembly in the original game are counted apart: `tools/verify/baseline/by_hand.csv` names them, `AMENDMENTS.md` beside it gives the evidence for each, and `./mml status` prints them on their own line.
 
-**Since July** compares with the fixed baseline at `32f68d5`. A second comparison appears when a prior local passing commit is an ancestor of this one. Check the revision label. Repeating verification of the same commit can give a zero change. Byte coverage measures how much mapped machine code has verified C. It cannot predict hours remaining.
+**Since July** compares with the fixed baseline at `0ebc1b6`. A second comparison appears when a prior local passing commit is an ancestor of this one. Check the revision label. Repeating verification of the same commit can give a zero change. Byte coverage measures how much mapped machine code has verified C. It cannot predict hours remaining.
 
 ### Where the evidence lives
 

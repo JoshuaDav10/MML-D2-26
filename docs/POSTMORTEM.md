@@ -11,7 +11,7 @@ never recorded, this page says so and does not estimate it.
 
 ## In one page
 
-- **The result.** At commit `60817fe`, 8,311 of 8,311 listed functions
+- **The result.** At commit `eb32a47`, 8,311 of 8,311 listed functions
   (2,266,496 bytes) are C that rebuilds to the original bytes: the main
   program, 37 stage programs, 12 weapon programs and the support program.
   A clean rebuild from a fresh copy reproduces the main program and all 205
@@ -44,12 +44,12 @@ never recorded, this page says so and does not estimate it.
 
 | | Figure | Recorded at |
 | --- | --- | --- |
-| Listed functions that are C and match | 8,311 of 8,311 | `60817fe` |
-| Bytes of listed code | 2,266,496 | `60817fe` |
-| Main program | 1,105 of 1,105 | `5d4ac03` |
-| Stage, weapon and support programs, distinct | 7,206 of 7,206 | `5d4ac03` |
+| Listed functions that are C and match | 8,311 of 8,311 | `eb32a47` |
+| Bytes of listed code | 2,266,496 | `eb32a47` |
+| Main program | 1,105 of 1,105 | `7e6ac04` |
+| Stage, weapon and support programs, distinct | 7,206 of 7,206 | `7e6ac04` |
 | The same, counted at every place a function appears | 10,321 of 10,321 | audit record |
-| C files recompiled one by one and compared | 303, all agree | `60817fe` |
+| C files recompiled one by one and compared | 303, all agree | `eb32a47` |
 
 Outside the claim, by decision and counted apart:
 
@@ -365,7 +365,7 @@ have been offered to the owner and are not written yet.
 
 - **Readability.** The work is set up (a guide, a byte check, lanes for
   two assistants, a register for names) and started on 2026-12-26. At
-  `60817fe`, 4 of the main program's 1,105 functions have none of the five
+  `eb32a47`, 4 of the main program's 1,105 functions have none of the five
   measured faults, and 1,060 still have an address for a name. The first
   real session found a fault in the set-up at once: the byte check refused
   to run after a lane's first commit.

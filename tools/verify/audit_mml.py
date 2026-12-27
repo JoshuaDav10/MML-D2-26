@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only audit for MML-D2-26 dev 32f68d5. Run from the root AFTER a fresh
+"""Read-only audit for MML-D2-26 dev 0ebc1b6. Run from the root AFTER a fresh
 split + engine + chunks build. Redirect stdout to save the CSV. Requires the
 project toolchain. Output comparisons do not establish freshness on their own.
 Count C only when cc1 emits a frame, the linked .text input contains that

@@ -61,7 +61,7 @@ count-integrity gotcha below: verify the claim, not a proxy.)
 ## Counting matched functions — GOTCHA (2026-07-19)
 
 **`#define ACCEPT_REORDERING_BULLSHIT` at the top of game.c AND sub_scrn.c**
-(since commit 957191c) makes every `#ifndef ACCEPT_REORDERING_BULLSHIT` guard in
+(since commit df5bec5) makes every `#ifndef ACCEPT_REORDERING_BULLSHIT` guard in
 those files take the `#else` **body** branch. So a function that LOOKS stubbed
 (`INCLUDE_ASM(...)` visible under `#ifndef`) is actually compiling its C body and
 may already be matching. Consequences:
@@ -69,7 +69,7 @@ may already be matching. Consequences:
   define) and makes "un-gating" such a body look like a new match when it's a
   NO-OP. This cost a false +7 COMMITTED count (peak 280 committed, real 273; +10 counting the
 never-committed in-session 283). Audit 2026-07-25 found 5 of those 7 phantoms were
-banked EARLIER, on 2026-07-12 by 3ca4b7d and f2e025e (both pure un-gates in sub_scrn.c,
+banked EARLIER, on 2026-07-12 by 8d2f84f and 4c4c9b8 (both pure un-gates in sub_scrn.c,
 which defines the macro) — so the true count entering 07-19 was 271 while docs said 276.
 - **The ONLY authoritative matched count is `tools/audit_count.sh`** (which runs
   census AND gates on the full hash + raw cmp; census alone is NOT sufficient —
@@ -1648,7 +1648,7 @@ the work itself:
 
 ## 2026-12-25 — PAIRED ROUND PLUS SEVENTEEN BACKGROUND WORKERS: WHAT TO WRITE WHEN A DRAFT IS A FEW INSTRUCTIONS OFF
 
-The round itself (870 functions, commit `9b435ec`) and how it was run are in
+The round itself (870 functions, commit `16a2ae4`) and how it was run are in
 `docs/PLAYBOOK.md`. This section is the compiler side. Every line was needed by
 at least one function that then matched exactly. Look up what your difference
 list shows before trying anything else. All of it is GCC 2.7.2 at `-O2 -G0`.
@@ -1824,7 +1824,7 @@ list shows before trying anything else. All of it is GCC 2.7.2 at `-O2 -G0`.
 CORRECTION 2026-12-25: this section was written on 2026-12-25. The date in its title is a day ahead.
 
 **What was blocked.** Every stage function with a `switch`: 299 leaders and 132
-look-alike copies in the queue at a8f3c80. The jump tables of a stage program sit in
+look-alike copies in the queue at 9776e5a. The jump tables of a stage program sit in
 read-only data ahead of the code, in the order of the functions that use them. They
 were all in one assembly data file. Write one function in C and the compiler emits its
 table into the C file's own data, somewhere else, and every later table moves. Each
@@ -1892,7 +1892,7 @@ down a tier function by function, check whether its reason column is one reason.
 
 ## 2026-12-25 — THE FIRST 43 SWITCH FUNCTIONS IN C, AND TWO WAYS TO ASK THE COMPILER INSTEAD OF GUESSING
 
-**Result.** Batch `sw1`, verified at 69ee2ce: 43 distinct switch functions, 49
+**Result.** Batch `sw1`, verified at 6ead415: 43 distinct switch functions, 49
 locations, 11,348 bytes. 21 written by hand, 27 copied to look-alikes, 1 from the
 machine pass. `./mml batch status sw1` counted 30 drafts submitted for the 21 exact.
 The machine pass over the whole hard tier landed 1 of 554. A machine draft of a switch
@@ -1960,7 +1960,7 @@ rule about single-assignment locals was found, after reasoning about it had fail
 
 ## 2026-12-26 — THE SPLIT ROUND: WHAT THIRTEEN LONG FUNCTIONS AND 800 SHORT ONES TAUGHT
 
-Batch `split1`, verified at `542e167`. Twelve mid-model workers took short
+Batch `split1`, verified at `d61cc90`. Twelve mid-model workers took short
 functions, two strong-model workers took what those parked, and the lead took
 thirteen families of 114 to 581 instructions. The figures are in
 docs/PLAYBOOK.md. This section is what to write. Each rule names the function
@@ -2102,7 +2102,7 @@ and "Still open after this round" in the fourth-round section below.
 
 ## 2026-12-26 — SECOND SPLIT ROUND: A LOOK-UP TABLE FROM WHAT THE LISTING SHOWS TO WHAT TO WRITE
 
-Batch `split2`, verified at `161590d`. 795 distinct functions, 1,022
+Batch `split2`, verified at `3818f61`. 795 distinct functions, 1,022
 locations. The figures are in docs/PLAYBOOK.md ("Second split round"). This
 section is arranged by what the difference list shows. Each line names the
 function it was proved on. Lines marked (lead) came from the lead's 21
@@ -2372,7 +2372,7 @@ what matches.
 
 ## 2026-12-26 — THIRD SPLIT ROUND: SWITCHES ARE ROUTINE, AND MORE LINES FOR THE LOOK-UP TABLE
 
-Batch `split3`, verified at `993641d`. 707 distinct functions, 786 locations,
+Batch `split3`, verified at `57c23d4`. 707 distinct functions, 786 locations,
 249,744 bytes. The figures are in docs/PLAYBOOK.md ("Third split round"). Read
 this section together with the look-up table of the second split round above:
 it adds lines, it does not replace them. Each line names the function it was
@@ -2672,7 +2672,7 @@ the pass records were checked.
 
 ## 2026-12-26 — FOURTH SPLIT ROUND: THE MAIN PROGRAM, THE ASSEMBLER STEP, AND MORE LINES FOR THE LOOK-UP TABLE
 
-Batch `split4`, verified at `d31cdee`. 534 distinct functions, 548 locations,
+Batch `split4`, verified at `85ff237`. 534 distinct functions, 548 locations,
 250,796 bytes, 344 of the locations in the main program (rock_neo). The
 figures are in docs/PLAYBOOK.md ("Fourth split round"). 24 workers. Read this
 section together with the look-up tables of the second and third rounds
@@ -3483,7 +3483,7 @@ became exact in dry tests. The tests are in `tools/verify/test_division.py`.
 
 ## 2026-12-26 — FIFTH AND SIXTH SPLIT ROUNDS: THE REST OF THE MAIN PROGRAM, THREE TOOL FAULTS THAT LOOKED LIKE SOURCE PUZZLES, AND WHAT IS LEFT
 
-Batches `split5` to `split8`, verified at `c4f6831`. 223 distinct functions
+Batches `split5` to `split8`, verified at `0d8c387`. 223 distinct functions
 and 188,680 bytes since the fourth round, all but two of them in the main
 program (rock_neo). The figures are in docs/PLAYBOOK.md ("Fifth split round",
 "Sixth split round and the close-out"). 23 workers reported: g1 to g4 on
@@ -3855,7 +3855,7 @@ things to look at again in a readability pass.
   member the target's type lacks (`routine_0`, 20 of them), defines
   `struct WORK` a second time (8), or differs by one to three instructions
   (12).
-- **Added after that: the 55 are placed too** (`cbff0b5`, batch `split10`,
+- **Added after that: the 55 are placed too** (`c953304`, batch `split10`,
   one cheap worker). A copy that clashes with a shared type does not need the
   type: `*(s8 *)&Game_work == 3` for `Game_work.routine_0`,
   `work[0x34B]--` for a named field, the number for an undeclared constant,
@@ -3904,8 +3904,8 @@ things to look at again in a readability pass.
 
 ## 2026-12-26 — CLOSE-OUT: THE LIST CORRECTED, CODE THAT WAS FILED AS DATA, AND THREE COMPILER RULES THAT ENDED THE LAST PUZZLES
 
-From `06ff06b` to `55f0b39`, batch `split11` and lead work. Every function on
-the corrected list is C at `55f0b39`. Seventeen functions that were assembly
+From `bca8f12` to `41197ae`, batch `split11` and lead work. Every function on
+the corrected list is C at `41197ae`. Seventeen functions that were assembly
 in the original are counted apart (`tools/verify/baseline/by_hand.csv`).
 `./mml status` gives the figures.
 
@@ -4015,7 +4015,7 @@ has checked.
 (Dated by the verification records, which are in UTC. The commits carry
 local time and say 2026-12-26.)
 
-From `e91e819` to the commit that adds this section, batches `arm1` to
+From `6cd4284` to the commit that adds this section, batches `arm1` to
 `arm5`. The 12 weapon programs and the support program were listed (176
 locations, 121 distinct functions to write) and are C throughout.
 `./mml status` gives the figures.
@@ -4077,7 +4077,7 @@ name and `./mml brief` says "no named jump table".
 - **Place such a function and its table in one commit.** Until then the
   table stays in the plain `rodata` piece.
 - The lead first read those words as a table of entry points and said so in
-  commit `0619a4a`. The correction is in `ba6d9d4`. Worker h1 found it by
+  commit `34aaee0`. The correction is in `5a9d484`. Worker h1 found it by
   reading what the function does with the words.
 
 ### Statement order before barriers

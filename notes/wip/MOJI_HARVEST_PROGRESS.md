@@ -1,7 +1,7 @@
 # MOJI HARVEST PROGRESS (bg/moji-harvest)
 
 Background agent harvesting small moji.c stubs into matches.
-Branch: `bg/moji-harvest` (off dev HEAD 3fe98cf). NEVER push; foreground re-gates.
+Branch: `bg/moji-harvest` (off dev HEAD 6cc6ffc). NEVER push; foreground re-gates.
 
 ## Result summary (this session)
 8 functions MATCHED + committed (clean-rebuild full-binary sha1 OK each).

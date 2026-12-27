@@ -83,7 +83,7 @@
   - ⚠️ COUNT CORRECTION (2026-07-14): an earlier note in this session claimed
     277→280 by "un-gating" func_800155A4 (game) + func_8005EC80 (sub_scrn) and
     3 more game fns. THOSE WERE PHANTOM: game.c AND sub_scrn.c both carry
-    `#define ACCEPT_REORDERING_BULLSHIT` at the top (since commit 957191c), so
+    `#define ACCEPT_REORDERING_BULLSHIT` at the top (since commit df5bec5), so
     every `#ifndef ACCEPT_REORDERING_BULLSHIT` guard ALREADY takes the body
     branch — those bodies were compiled + matching all along. Un-gating them is a
     no-op. The naive `grep INCLUDE_ASM` stub census counts them as stubs (it can't
@@ -100,7 +100,7 @@
     `Game_work.x78[1]`/`[2]`; the trailing `=1` store lets cc1 hoist its `li`.
   - +1 (func_8001F6C4, scene): matched + mutation-tested; reused-variable call
     arg + delay-slot load hoist (see LESSONS 2026-07-12 Opus scene entry).
-  - +4 this session (f2e025e): Sub_screen_sort_{attack,energy,range,rapid} —
+  - +4 this session (4c4c9b8): Sub_screen_sort_{attack,energy,range,rapid} —
     parked drafts activated by stripping ACCEPT_REORDERING_BULLSHIT guards.
 - Volume: ~15% of ~31,300 mapped instructions
   - moji: func_800542FC + accessor family func_80054310..func_800543F8, func_80054BAC,

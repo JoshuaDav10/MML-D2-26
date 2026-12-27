@@ -18,7 +18,7 @@ not from this page.
 - **Not started:** the other half of the main program and the stage
   programs ST0A to ST1E and SUPPORT (lane `chatgpt`), and the reading of
   the stage programs ST00 to ST09 (lane `claude`).
-- **GitHub has the work up to `60817fe`.** Everything after it is local.
+- **GitHub has the work up to `eb32a47`.** Everything after it is local.
   Pushing is the owner's decision each time.
   **CORRECTION, 2026-12-27 (UTC):** the owner asked for a push after this
   was written, and GitHub then had everything up to this page, on `dev`

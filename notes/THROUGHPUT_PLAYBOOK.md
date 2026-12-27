@@ -1,7 +1,7 @@
 # Throughput playbook — how to land 40+ verified functions in a session
 
-Derived from the two highest-output waves this project has had (commits `594b814`,
-`956066b`: **+17 then +27 engine matches**, 363 → 407 in one session), and from a
+Derived from the two highest-output waves this project has had (commits `66088b8`,
+`d381fc1`: **+17 then +27 engine matches**, 363 → 407 in one session), and from a
 2026-07-29 run that managed only **+6** and taught the negative lessons.
 
 Nothing here trades away verification. Every function still passes the same gates. The
@@ -100,7 +100,7 @@ scalar (impossible in one file).
 
 ---
 
-## Known integration failures (all from `956066b` — these were the main thread's bugs,
+## Known integration failures (all from `d381fc1` — these were the main thread's bugs,
 ## not the agents' C)
 
 - **Line-level dedup destroys shared typedef openers.** Merge whole declarations, never lines.

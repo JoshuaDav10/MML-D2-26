@@ -21,7 +21,7 @@ identical binary." That sentence hides two different finish lines:
 executable) on finish line B, because that is the "unique core" and the overlays
 already satisfy line A. Do not let the overlay count stampede the plan (see §4).
 
-## 1. Verified state (from tools/audit_count.sh + tools/adversarial_audit.sh, HEAD fff5ab7)
+## 1. Verified state (from tools/audit_count.sh + tools/adversarial_audit.sh, HEAD 792d732)
 
 | slice | count | note |
 |---|---|---|

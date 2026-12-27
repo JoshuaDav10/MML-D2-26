@@ -95,7 +95,7 @@ functions may share a C segment (see §3).
 Mixed C + `INCLUDE_ASM` in an overlay C segment is **PROVEN**, not assumed:
 `git show dab7b94:src/ST1A/.../eve19.c` is the splat-generated file with **12**
 INCLUDE_ASM stubs, and the file went 12 → 11 → … → 0 stubs across four commits
-(`c5c2ca8`, `5aa48a9`, `7c54eaa`, `f592053`) with the build green throughout.
+(`114514e`, `5bbec84`, `7f502ef`, `7fb76ac`) with the build green throughout.
 So you can land ST03 one function at a time; you do **not** need the whole segment at once.
 
 Splat will not clobber your work: `tools/splat/segtypes/common/c.py:186` creates the

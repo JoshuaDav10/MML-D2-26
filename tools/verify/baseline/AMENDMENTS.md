@@ -1,7 +1,7 @@
 # Corrections to the fixed function list
 
 `july.csv.gz` is the list of functions every verified figure is measured
-against. It was written once, at `32f68d5`, and is never edited. Where the
+against. It was written once, at `0ebc1b6`, and is never edited. Where the
 list itself is wrong, the correction is recorded here and in
 `amendments.csv`, and `./mml verify` applies it on top of the July list.
 

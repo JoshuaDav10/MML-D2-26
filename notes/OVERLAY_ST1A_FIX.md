@@ -105,5 +105,5 @@ not a completed task.
 
 - Audit that found this: session notes 2026-07-05 (Fable); task chip
   "Fix ST1A silent link failure and swallowed overlay errors".
-- `tools/buildoverlay.py` line refs above are as of commit ee559d1.
+- `tools/buildoverlay.py` line refs above are as of commit a08dd66.
 - `logs/build_ST1A.log` — current failing link output.

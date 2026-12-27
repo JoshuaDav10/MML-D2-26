@@ -70,7 +70,7 @@
 ## 2026-07-14 (Opus) — harvest restart + overlay/expedition reconciliation
 - ⚠️ **COUNT CORRECTION**: I briefly claimed func_800155A4/func_8005EC80 (+3 more)
   as new matches (278→280→283). RETRACTED — all PHANTOM. game.c AND sub_scrn.c
-  carry `#define ACCEPT_REORDERING_BULLSHIT` at the top (since commit 957191c),
+  carry `#define ACCEPT_REORDERING_BULLSHIT` at the top (since commit df5bec5),
   so every `#ifndef ACCEPT_REORDERING_BULLSHIT` guard ALREADY compiles the body
   branch. Those bodies were matching all along; "un-gating" them is a no-op that
   doesn't change the binary or the count. AUTHORITATIVE `census.py --matched` =
@@ -129,7 +129,7 @@
   value-CSE wall).
 
 ## 2026-07-12 (Opus) — sub_scrn sort vein
-- **sub_scrn 271→275** (f2e025e). Sub_screen_sort_{attack,energy,range,rapid}
+- **sub_scrn 271→275** (4c4c9b8). Sub_screen_sort_{attack,energy,range,rapid}
   activated from parked drafts (stripped ACCEPT_REORDERING_BULLSHIT guards).
   Verified full-binary sha1 OK after a forced-clean rebuild (rm'd sub_scrn.c.o).
   NOTE: census.py under-counted (270) — it reads the built .c.o intermediate, so
@@ -188,7 +188,7 @@
   ACCEPT_REORDERING_BULLSHIT-parked drafts — some may now match for free.**
 - Filed the deep-research FINDINGS doc for the two giant blockers (53B40 CSE-hoist
   / BB4C pointer-fold) — notes/RESEARCH_FINDINGS_gcc272_idioms.md, candidate-only,
-  kept out of LESSONS.md until hash-gated (commit 62512b6).
+  kept out of LESSONS.md until hash-gated (commit 3d15bfd).
 
 ## 2026-07-06 (Fable, session resume) — moji small-opcode harvest (10 matches)
 - Landed 10 moji.c script-opcode handlers, each full-binary sha1 OK:
@@ -791,8 +791,8 @@
 ## 2026-07-11 — Fable (session restart: stock-take + 557B8 matched)
 - Took stock after the 3-workstream session: TaskList empty (background agents
   died with the session); audited all three agent worktrees against dev.
-  VERDICT: everything already banked — a46's ba01152 (BB4C 805/809, ~510 hard)
-  is superseded by dev's 806/809 @ 461 (commits 09e0770 + 1017bbc); aee's
+  VERDICT: everything already banked — a46's 13907cb (BB4C 805/809, ~510 hard)
+  is superseded by dev's 806/809 @ 461 (commits 3612263 + 8648d00); aee's
   dirty bb4c_draft_v2.c is the already-salvaged cbase iteration (net-neutral);
   ac12's three 53B40 commits are byte-identical to dev's notes/wip files.
   Worktrees pruned; branches kept as archival refs.
@@ -831,12 +831,12 @@
 
 ## 2026-07-12 — Opus (resume/salvage): moji func_80058CC8 landed (259)
 - Recovered a stranded bytecmp-verified match from the dead codex-moji agent's
-  branch (dc5aee9): func_80058CC8 = script-call-stack push (m->stack[m->xBE++]
+  branch (899ab7b): func_80058CC8 = script-call-stack push (m->stack[m->xBE++]
   = script+3) then Sce_flag_test-gated entry select (D_8008BAA4[k] vs D_8008CE58).
   Cherry-picked onto dev, CLEAN rebuild, sha1 OK, mutation test (xBE++ → xBE+=2
   broke it, restore OK). Needs externs D_8008BAA4[]/D_8008CE58 + sce.h include.
 - Also salvaged the two giants' advanced scratch drafts from the dead agents'
-  branches into notes/wip/ (BB4C 22266e1, 53B40 eba6103); mismatch counts
+  branches into notes/wip/ (BB4C 3e96c85, 53B40 7ea49bb); mismatch counts
   re-verified by bytecmp (numbers recorded in the salvage commit, not trusting
   the stale analysis-doc headers).
 
