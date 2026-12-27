@@ -1260,17 +1260,17 @@ void Scene0F_cue_start(SCENE_WORK *scene) {
             player[8] = 3;
             player[9] = 1;
             *(s16 *)(player + 0x438) = 0;
-            *(s16 *)(player + 0x43A) = -1;
-            *(s16 *)(player + 0x43C) = -0x2580;
+            ((PLAYER_WORK *)player)->saved_y = -1;
+            ((PLAYER_WORK *)player)->saved_z = -0x2580;
             *(s16 *)(player + 0x440) = 0;
-            *(s16 *)(player + 0x442) = 0x800;
+            ((PLAYER_WORK *)player)->saved_heading = 0x800;
             *(s16 *)(player + 0x444) = 0;
             player[0x448] = 0x30;
             Pad_script_held = 0;
             player[0xBD] |= 0x10;
-            *(s32 *)(player + 0x428) = *(s16 *)(player + 0x438) << 16;
-            *(s32 *)(player + 0x42C) = *(s16 *)(player + 0x43A) << 16;
-            *(s32 *)(player + 0x430) = *(s16 *)(player + 0x43C) << 16;
+            ((PLAYER_WORK *)player)->saved_x_fixed = ((PLAYER_WORK *)player)->saved_x << 16;
+            ((PLAYER_WORK *)player)->saved_y_fixed = ((PLAYER_WORK *)player)->saved_y << 16;
+            ((PLAYER_WORK *)player)->saved_z_fixed = ((PLAYER_WORK *)player)->saved_z << 16;
             Sce_actor_spawn(Scene0F_actor_entry);
             scene->substep++;
         }
@@ -2345,16 +2345,16 @@ void Scene13_cue_0_3(SCENE_WORK *scene) {
 /* Scene cue: puts the slot 0 actor in mode 2 (driven by the scene) and walks it forward for 90
    frames. Once no message is up it sets the player and that actor to fixed places for the next cue. */
 void Scene13_cue_1_0(u8 *work) {
-    if (*(s32 *)(work + 0x10) == 1) {
+    if (((SCENE_WORK *)work)->cue_time == 1) {
         *(s16 *)(OBJ + 0x44) = 0x140;
         OBJ[0xE] = 2;
         OBJ[0xD] = 1;
         OBJ[8] = 2;
     }
-    if (*(s32 *)(work + 0x10) == 0x5B) {
+    if (((SCENE_WORK *)work)->cue_time == 0x5B) {
         *(s16 *)(OBJ + 0x44) = 0;
     }
-    if (*(s32 *)(work + 0x10) > 0x5A && !(*(s32 *)Moji_flag & 0x08000000)) {
+    if (((SCENE_WORK *)work)->cue_time > 0x5A && !(*(s32 *)Moji_flag & 0x08000000)) {
         Player_place_x = 0x329;
         Player_place_y = -0x301;
         Player_place_z = 0x498;
@@ -2390,12 +2390,12 @@ extern s16 Player_place_heading;
 /* Scene cue: at frame 0x1F animation 8 for the slot 0 actor and message 6. After the message it
    sets the player and that actor to fixed places (actor animation 1) and moves on. */
 void Scene13_cue_1_1(u8 *work) {
-    if (*(s32 *)(work + 0x10) == 0x1F) {
+    if (((SCENE_WORK *)work)->cue_time == 0x1F) {
         W4OBJ[0xE] = 8;
         W4OBJ[0xD] = 1;
         MojiTaskExec2(0, 6);
     }
-    if (*(s32 *)(work + 0x10) > 0x32 && !(*(s32 *)Moji_flag & 0x08000000)) {
+    if (((SCENE_WORK *)work)->cue_time > 0x32 && !(*(s32 *)Moji_flag & 0x08000000)) {
         Player_place_x = 0x269;
         Player_place_y = -0x301;
         Player_place_z = 0x382;
@@ -2719,16 +2719,16 @@ void Scene13_cue_10_3(SCENE_WORK *scene) {
 /* Scene cue: puts the slot 0 actor in mode 2 (driven by the scene) and walks it forward for 90
    frames. Once no message is up it sets the player and that actor to fixed places for the next cue. */
 void Scene13_cue_11_0(u8 *work) {
-    if (*(s32 *)(work + 0x10) == 1) {
+    if (((SCENE_WORK *)work)->cue_time == 1) {
         *(s16 *)(OBJ + 0x44) = 0x140;
         OBJ[0xE] = 2;
         OBJ[0xD] = 1;
         OBJ[8] = 2;
     }
-    if (*(s32 *)(work + 0x10) == 0x5B) {
+    if (((SCENE_WORK *)work)->cue_time == 0x5B) {
         *(s16 *)(OBJ + 0x44) = 0;
     }
-    if (*(s32 *)(work + 0x10) > 0x5A && !(*(s32 *)Moji_flag & 0x08000000)) {
+    if (((SCENE_WORK *)work)->cue_time > 0x5A && !(*(s32 *)Moji_flag & 0x08000000)) {
         Player_place_x = 0x329;
         Player_place_y = -0x301;
         Player_place_z = 0x498;
@@ -2782,12 +2782,12 @@ void Scene13_cue_11_2(SCENE_WORK *work) {
 /* Scene cue: at frame 0x1F animation 0x12 for the slot 0 actor and message 0xA. After the
    message it sets the player and that actor to fixed places (actor animation 1) and moves on. */
 void Scene13_cue_11_3(u8 *work) {
-    if (*(s32 *)(work + 0x10) == 0x1F) {
+    if (((SCENE_WORK *)work)->cue_time == 0x1F) {
         W4OBJ[0xE] = 18;
         W4OBJ[0xD] = 1;
         MojiTaskExec2(0, 10);
     }
-    if (*(s32 *)(work + 0x10) > 0x32 && !(*(s32 *)Moji_flag & 0x08000000)) {
+    if (((SCENE_WORK *)work)->cue_time > 0x32 && !(*(s32 *)Moji_flag & 0x08000000)) {
         Player_place_x = 0x269;
         Player_place_y = -0x301;
         Player_place_z = 0x382;
@@ -4050,12 +4050,12 @@ void Sce_cue_next();
 /* Scene cue: message 0x4A and animation 8 for the chosen place's actor on frame 1; next cue at
    frame 0x3D. */
 void Scene59_cue_1_1(void *scene) {
-    if (M2C_FIELD(scene, s32 *, 0x10) == 1) {
+    if (((SCENE_WORK *)scene)->cue_time == 1) {
         MojiTaskExec2(0, 0x4A);
-        M2C_FIELD(M2C_FIELD(((M2C_FIELD(scene, u8 *, 6) * 4) + scene), void **, 0x24), s8 *, 0xE) = 8;
-        M2C_FIELD(M2C_FIELD(((M2C_FIELD(scene, u8 *, 6) * 4) + scene), void **, 0x24), s8 *, 0xD) = 1;
+        M2C_FIELD(M2C_FIELD(((((SCENE_WORK *)scene)->cue_step * 4) + scene), void **, 0x24), s8 *, 0xE) = 8;
+        M2C_FIELD(M2C_FIELD(((((SCENE_WORK *)scene)->cue_step * 4) + scene), void **, 0x24), s8 *, 0xD) = 1;
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x3D) {
+    if (((SCENE_WORK *)scene)->cue_time == 0x3D) {
         Sce_cue_next();
     }
 }
@@ -6424,8 +6424,8 @@ void Actor05_r5_play(UpdateActor *actor) {
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
-        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
-        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        target.y = ((ACTOR05_R5_WORK *)actor)->head_y - 0x20;
+        target.z = ((ACTOR05_R5_WORK *)actor)->head_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         Actor05_r5_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));
@@ -6571,9 +6571,9 @@ void Actor0B_v0_run(UpdateActor *actor) {
     if (actor->routine == 0) {
         actor->flags |= 2;
         Obj_model_set_extra(actor, 0);
-        *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
-        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
-        *(u16 *)((u8 *)actor + 0x15E) = 0x4210;
+        *(s32 *)&((ACTOR0B_WORK *)actor)->scale_x = 0x02000200;
+        *(s32 *)&((ACTOR0B_WORK *)actor)->scale_z = 0x200;
+        *(u16 *)&((ACTOR0B_WORK *)actor)->color = 0x4210;
         Obj_anim_set(actor, 0, 0);
         actor->routine++;
     } else {

@@ -2310,8 +2310,8 @@ void Actor40_die(u8 *actor) {
     self->fixed.z = self->right.z << 16;
     Vec_move_by_heading(&self->right, &self->fixed, self->angle & 0xFFF, 0, -0xD40, 0x698);
     Obj_anim_step_pose(actor);
-    *(u16 *)0x1F800138 = *(u16 *)(actor + 0x330);
-    *(u16 *)0x1F800148 = *(u16 *)(actor + 0x332);
+    *(u16 *)0x1F800138 = *(u16 *)&((ACTOR40_WORK *)actor)->state.gun_pitch[0];
+    *(u16 *)0x1F800148 = *(u16 *)&((ACTOR40_WORK *)actor)->state.gun_pitch[1];
     Obj_model_build_yaw(actor);
 #undef self
 }
@@ -2381,9 +2381,9 @@ void Actor40_die_blast(ACTOR40_WORK *actor) {
                 blast->kind = 0x80;
                 blast->variant = 0x40;
                 blast->xD = *(u8 *)&actor->state.random & 3;
-                M2C_FIELD(blast, s16 *, 0x38) = ((Vec_80104FE8 *)((joint << 3) + (u8 *)actor + 0x180))[0].x + (u16)actor->state.temp_point[0];
-                M2C_FIELD(blast, s16 *, 0x3A) = ((Vec_80104FE8 *)((joint << 3) + (u8 *)actor + 0x180))[0].y + (u16)actor->state.temp_point[1];
-                M2C_FIELD(blast, s16 *, 0x3C) = ((Vec_80104FE8 *)((joint << 3) + (u8 *)actor + 0x180))[0].z + (u16)actor->state.temp_point[2];
+                ((EFFECT80_WORK *)blast)->pos_x = ((Vec_80104FE8 *)((joint << 3) + (u8 *)actor + 0x180))[0].x + (u16)actor->state.temp_point[0];
+                ((EFFECT80_WORK *)blast)->pos_y = ((Vec_80104FE8 *)((joint << 3) + (u8 *)actor + 0x180))[0].y + (u16)actor->state.temp_point[1];
+                ((EFFECT80_WORK *)blast)->pos_z = ((Vec_80104FE8 *)((joint << 3) + (u8 *)actor + 0x180))[0].z + (u16)actor->state.temp_point[2];
             }
             actor->state.attack_timer = 4;
         } else {
@@ -4582,9 +4582,9 @@ void Shot00_blast_spawn(SHOT00_WORK *shot) {
         blast->flags = 5;
         blast->kind = 0x80;
         blast->variant = 0x42;
-        M2C_FIELD(blast, u16 *, 0x38) = (u16)shot->x;
-        M2C_FIELD(blast, u16 *, 0x3A) = (u16)shot->y;
-        M2C_FIELD(blast, u16 *, 0x3C) = (u16)shot->z;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_x = (u16)shot->x;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_y = (u16)shot->y;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_z = (u16)shot->z;
     }
 }
 
@@ -8522,9 +8522,9 @@ void Scene41_cue_1_0(u8 *scene) {
     extern s16 Scene41_shake_y_tbl[];
     void Scene41_area_change_set();
 
-    if (*(s32 *)(scene + 0x10) == 0) {
-        **(s8 **)(scene + 0x2C) &= ~2;
-        **(s8 **)(scene + 0x30) &= ~2;
+    if (((SCENE_WORK *)scene)->cue_time == 0) {
+        **(s8 **)&((SCENE_WORK *)scene)->actors[2] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[3] &= ~2;
         Scene41_area_change_set(0, 0);
     }
     Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
@@ -10588,10 +10588,10 @@ void Big_actor0A_r66_main(UpdateActor *actor) {
     ((u8 *)actor)[0xAD] = ((u8 *)actor)[0xAC];
     if (actor->routine == 0) {
         ((void (*)(u8 *, s32))Obj_model_set)((u8 *)actor, 0);
-        *(s32 *)((u8 *)actor + 0x158) = 0x2000200;
-        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
-        *(s16 *)((u8 *)actor + 0x15E) = 0x4210;
-        *(s32 *)((u8 *)actor + 0x78) = 0;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_x = 0x2000200;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_z = 0x200;
+        ((OBJ_WORK *)actor)->color = 0x4210;
+        *(s32 *)&((OBJ_WORK *)actor)->body_box = 0;
         ((u8 *)actor)[0xAC] = 0;
         ((u8 *)actor)[0xAD] = 0xFF;
         actor->routine++;
@@ -11014,10 +11014,10 @@ void Big_actor0B_r66_main(UpdateActor *actor) {
     scene = &Scene_work;
     if (actor->routine == 0) {
         Obj_model_set(actor, 0);
-        *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
-        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_x = 0x02000200;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_z = 0x200;
         actor->x15E = 0x4210;
-        *(s32 *)((u8 *)actor + 0x78) = 0;
+        *(s32 *)&((OBJ_WORK *)actor)->body_box = 0;
         actor->action = 0;
         actor->prevAction = 0xFF;
         face->startFrame = 0;

@@ -1021,7 +1021,7 @@ void Actor20_act_attack(UpdateActor *actor) {
             break;
         case 1:
             if (actor->seqCode == -1) {
-                *(s16 *)((u8 *)actor + 0xA) = 0;
+                *(s16 *)&((ACTOR20_WORK *)actor)->step = 0;
                 work->shots = 0;
                 work->timer = 0;
                 work->flags |= 0x801;
@@ -1297,7 +1297,7 @@ void Actor20_carried_fall(UpdateActor *actor) {
         actor->forward = 0;
         actor->routine = 2;
         actor->step = 0;
-        *(s16 *)((u8 *)actor + 0xA) = 0;
+        *(s16 *)&((ACTOR20_WORK *)actor)->step = 0;
         Swing_Camera2(0x10, 0x400, 0x2000, &actor->pos);
     }
 }
@@ -1591,7 +1591,7 @@ void Actor23_die(ACTOR23_WORK *actor)
             left->kind = 0;
             left->pad3[0] = 1;
             left->pad3[1] = 1;
-            *(s32 *)((u8 *)left + 8) = 0;
+            *(s32 *)&((OBJ_WORK *)left)->mode = 0;
             *(s32 *)((u8 *)left + 0xC) = 0;
             left->pos.x = (u16)actor->joint0_x;
             left->pos.y = (u16)actor->joint0_y - 0xC0;
@@ -2681,8 +2681,8 @@ void Actor25_r4_play(UpdateActor *actor) {
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
-        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
-        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        target.y = ((ACTOR25_R4_WORK *)actor)->joint0_y - 0x20;
+        target.z = ((ACTOR25_R4_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         Actor25_r4_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));
@@ -3024,8 +3024,8 @@ void Actor26_r4_play(UpdateActor *actor) {
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
-        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
-        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        target.y = ((ACTOR26_R4_WORK *)actor)->joint0_y - 0x20;
+        target.z = ((ACTOR26_R4_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         Actor26_r4_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));
@@ -4046,12 +4046,12 @@ void Actor42_r1_main(UpdateActor *actor) {
 void Actor42_r1_init(UpdateActor *actor) {
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
-    *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
-    *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+    *(s32 *)&((ACTOR42_R1_WORK *)actor)->scale_x = 0x02000200;
+    *(s32 *)&((ACTOR42_R1_WORK *)actor)->scale_z = 0x200;
     actor->rot.x = 0;
     actor->rot.z = 0;
-    *(s32 *)((u8 *)actor + 0x78) = 0;
-    *(s32 *)((u8 *)actor + 0x10) = 0;
+    *(s32 *)&((ACTOR42_R1_WORK *)actor)->body_box = 0;
+    *(s32 *)&((ACTOR42_R1_WORK *)actor)->examine_box = 0;
     actor->forward = 0;
     actor->rise = 0;
     actor->fixed.x = actor->pos.x << 16;
@@ -4067,12 +4067,12 @@ void Actor42_r1_init(UpdateActor *actor) {
     actor->prevFixed.z = actor->fixed.z;
     actor->prevPos.x = actor->pos.x;
     actor->x15E = 0x4210;
-    *(s16 *)((u8 *)actor + 0x48) = 0;
-    *(s16 *)((u8 *)actor + 0x4C) = 0;
-    *(s16 *)((u8 *)actor + 0x4E) = 0;
-    *(s16 *)((u8 *)actor + 0x50) = 0;
+    ((ACTOR42_R1_WORK *)actor)->speed_z = 0;
+    ((ACTOR42_R1_WORK *)actor)->accel_x = 0;
+    ((ACTOR42_R1_WORK *)actor)->accel_y = 0;
+    ((ACTOR42_R1_WORK *)actor)->accel_z = 0;
     actor->step = 0;
-    Obj_anim_set(actor, *(s8 *)((u8 *)actor + 0xE), 0);
+    Obj_anim_set(actor, ((ACTOR42_R1_WORK *)actor)->next_anim, 0);
     actor->options = 0;
     actor->routine++;
 }
@@ -6040,8 +6040,8 @@ void Small_obj13_partner_spawn(SMALL_OBJ_WORK *actor, s16 index, u8 kind) {
         child->xE = 0;
         child->xF = 1;
         ((Obj_80119B78 *)actor)->owner = (u8 *)child;
-        *(u16 *)((u8 *)child + 0x14) = M2C_FIELD(actor, u16 *, 0x14);
-        *(u16 *)((u8 *)child + 0x16) = M2C_FIELD(actor, u16 *, 0x16);
+        *(u16 *)((u8 *)child + 0x14) = *(u16 *)&((SMALL_OBJ13_WORK *)actor)->wait_frames;
+        *(u16 *)((u8 *)child + 0x16) = ((u16 *)&((SMALL_OBJ13_WORK *)actor)->wait_frames)[1];
         *(u16 *)((u8 *)child + 0x18) = *(u16 *)&actor->rotation[0];
         *(s32 *)((u8 *)child + 0x1C) = actor->rotation[1];
         *(s32 *)((u8 *)child + 0x20) = actor->rotation[2];
@@ -7165,9 +7165,9 @@ void Shot00_blast_spawn(SHOT00_WORK *shot) {
         blast->flags = 5;
         blast->kind = 0x80;
         blast->variant = 0x42;
-        M2C_FIELD(blast, u16 *, 0x38) = (u16)shot->x;
-        M2C_FIELD(blast, u16 *, 0x3A) = (u16)shot->y;
-        M2C_FIELD(blast, u16 *, 0x3C) = (u16)shot->z;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_x = (u16)shot->x;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_y = (u16)shot->y;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_z = (u16)shot->z;
     }
 }
 
@@ -7681,9 +7681,9 @@ void Shot06_main(UpdateActor *shot) {
     if ((s8) shot->padE[1] == 6) {
         shot->padE[1] = 0;
     }
-    spherePos[0] = M2C_FIELD(shot, u16 *, 0x90);
-    spherePos[1] = M2C_FIELD(shot, u16 *, 0x92);
-    spherePos[2] = M2C_FIELD(shot, u16 *, 0x94);
+    spherePos[0] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_x;
+    spherePos[1] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_y;
+    spherePos[2] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_z;
     if (!(shot->pad3[0] & 1)) {
         if (shot->padA[0] != 0) {
             Hit_sphere_add(spherePos, 0x20, 0, 0x4000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);

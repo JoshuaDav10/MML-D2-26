@@ -213,7 +213,7 @@ void Big_actor14_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->x15E = 0x4210;
-    *(s16 *)((u8 *)actor + 0x432) = rand();
+    ((BIG_ACTOR14_WORK *)actor)->state.random = rand();
     Big_actor14_mode_tbl[actor->routine](actor);
 }
 

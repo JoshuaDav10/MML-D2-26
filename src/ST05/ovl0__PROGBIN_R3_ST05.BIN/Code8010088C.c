@@ -5768,7 +5768,7 @@ void Actor00_act_pop_throw(UpdateActor *actor) {
         state->child = Shot_alloc();
         if (state->child == 0) {
             actor->step = 0xF;
-            *(u16 *)((u8 *)actor + 0xA) = 0;
+            *(u16 *)&((ACTOR00_WORK *)actor)->step = 0;
             ((u8 *)actor)[0xD] = 1;
             break;
         }
@@ -5813,7 +5813,7 @@ void Actor00_act_pop_throw(UpdateActor *actor) {
     case 3:
         if (--state->timer < 0) {
             actor->step = 0xF;
-            *(u16 *)((u8 *)actor + 0xA) = 0;
+            *(u16 *)&((ACTOR00_WORK *)actor)->step = 0;
             ((u8 *)actor)[0xD] = 1;
             actor->flags &= 0xFD;
         } else {
@@ -5885,7 +5885,7 @@ void Actor00_act_pop_throw_at(UpdateActor *actor) {
     case 3:
         if (--state->timer < 0) {
             actor->step = 0xF;
-            *(u16 *)((u8 *)actor + 0xA) = 0;
+            *(u16 *)&((ACTOR00_WORK *)actor)->step = 0;
             ((u8 *)actor)[0xD] = 1;
             actor->flags &= 0xFD;
         } else {
@@ -6844,12 +6844,12 @@ extern void (*Actor00_r5_act_tbl[])(void *);
    the shadow. */
 void Actor00_r5_play(UpdateActor *actor) {
     saveActorPose(actor);
-    *(s16 *)((u8 *)actor + 0x36A) = rand();
+    *(s16 *)&((ACTOR00_R5_WORK *)actor)->random = rand();
     Actor00_r5_act_tbl[actor->step](actor);
-    if (*(u16 *)((u8 *)actor + 0x368) & 1) {
+    if (((ACTOR00_R5_WORK *)actor)->state_flags & 1) {
         actor->step = 0;
-        *(s16 *)((u8 *)actor + 0xA) = 0;
-        *(u16 *)((u8 *)actor + 0x368) &= 0xFFFE;
+        *(s16 *)&((ACTOR00_R5_WORK *)actor)->step = 0;
+        ((ACTOR00_R5_WORK *)actor)->state_flags &= 0xFFFE;
     }
     if (actor->prevAction != actor->action) {
         Obj_anim_set(actor, actor->action, 0);
@@ -10512,7 +10512,7 @@ void Actor1C_main(UpdateActor *actor) {
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
     actor->x15E = 0x4210;
-    *(s16 *)((u8 *)actor + 0x30A) = rand();
+    *(s16 *)&((ACTOR1C_WORK *)actor)->state.frame_random = rand();
     Actor1C_mode_tbl[actor->routine](actor);
     body = (Body_801137AC *)((u8 *)actor + 0x308);
     if (actor->prevAction != actor->action) {
@@ -10533,7 +10533,7 @@ void Actor1C_main(UpdateActor *actor) {
         Shadow_queue_obj(actor, 0x80, 0x200, 1);
     }
     if ((actor->flags & 1) && (body->flags & 8)) {
-        body->shadow = *(ActorVector *)((u8 *)actor + 0x180);
+        body->shadow = *(ActorVector *)&((ACTOR1C_WORK *)actor)->joint0_x;
         body->shadow.y -= 0x40;
         Hit_sphere_add(&body->shadow, 0xC8, 0, 0x8000, actor->x1, &body->shadowWork, body->color | 0x4880000, 0x800000, 0);
     }
@@ -12424,12 +12424,12 @@ extern void (*Actor28_r1_act_tbl[])(void *);
    the shadow. */
 void Actor28_r1_play(UpdateActor *actor) {
     saveActorPose(actor);
-    *(s16 *)((u8 *)actor + 0x36A) = rand();
+    *(s16 *)&((ACTOR28_R1_WORK *)actor)->random = rand();
     Actor28_r1_act_tbl[actor->step](actor);
-    if (*(u16 *)((u8 *)actor + 0x368) & 1) {
+    if (((ACTOR28_R1_WORK *)actor)->act_flags & 1) {
         actor->step = 0;
-        *(s16 *)((u8 *)actor + 0xA) = 0;
-        *(u16 *)((u8 *)actor + 0x368) &= 0xFFFE;
+        *(s16 *)&((ACTOR28_R1_WORK *)actor)->step = 0;
+        ((ACTOR28_R1_WORK *)actor)->act_flags &= 0xFFFE;
     }
     if (actor->prevAction != actor->action) {
         Obj_anim_set(actor, actor->action, 0);
@@ -13560,7 +13560,7 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
     u8 *shot;
 
     spawned = 0;
-    Vec_offset_by_heading(forward, *(s16 *)(actor + 0x56), 0x600, 0, 0);
+    Vec_offset_by_heading(forward, ((ACTOR32_WORK *)actor)->heading, 0x600, 0, 0);
     Vec_fixed_to_short(forward, forwardShort);
     shot = (u8 *)Shot_alloc();
     if (shot != 0) {
@@ -13568,15 +13568,15 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
         shot[2] = 1;
         shot[4] = 0;
         shot[0xF] = 0x24;
-        Vec_offset_by_heading(offset, *(s16 *)(actor + 0x56), 0xC80, 0x1900, 0x480);
-        *(Fix8011986C *)(shot + 0x1C) = *(Fix8011986C *)offset;
-        *(s32 *)(shot + 0x1C) += *(s32 *)(actor + 0x1C);
-        *(s32 *)(shot + 0x20) += *(s32 *)(actor + 0x20);
-        *(s32 *)(shot + 0x24) += *(s32 *)(actor + 0x24);
+        Vec_offset_by_heading(offset, ((ACTOR32_WORK *)actor)->heading, 0xC80, 0x1900, 0x480);
+        *(Fix8011986C *)&((SHOT01_WORK *)shot)->x_fixed = *(Fix8011986C *)offset;
+        ((SHOT01_WORK *)shot)->x_fixed += ((ACTOR32_WORK *)actor)->x_fixed;
+        ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_WORK *)actor)->y_fixed;
+        ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
         *(s16 *)(shot + 0x44) = *(u16 *)&forwardShort[0] << 8;
         *(s16 *)(shot + 0x46) = 0x6000;
-        *(s16 *)(shot + 0x48) = *(u16 *)&forwardShort[2] << 8;
+        ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&forwardShort[2] << 8;
         *(s16 *)(shot + 0x4A) = 0;
         *(s16 *)(shot + 0x50) = 0;
         *(s16 *)(shot + 0x4E) = 0;
@@ -13589,15 +13589,15 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
         shot[2] = 1;
         shot[4] = 0;
         shot[0xF] = 0x24;
-        Vec_offset_by_heading(offset, *(s16 *)(actor + 0x56), 0xC80, 0x1900, -0x480);
-        *(Fix8011986C *)(shot + 0x1C) = *(Fix8011986C *)offset;
-        *(s32 *)(shot + 0x1C) += *(s32 *)(actor + 0x1C);
-        *(s32 *)(shot + 0x20) += *(s32 *)(actor + 0x20);
-        *(s32 *)(shot + 0x24) += *(s32 *)(actor + 0x24);
+        Vec_offset_by_heading(offset, ((ACTOR32_WORK *)actor)->heading, 0xC80, 0x1900, -0x480);
+        *(Fix8011986C *)&((SHOT01_WORK *)shot)->x_fixed = *(Fix8011986C *)offset;
+        ((SHOT01_WORK *)shot)->x_fixed += ((ACTOR32_WORK *)actor)->x_fixed;
+        ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_WORK *)actor)->y_fixed;
+        ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
         *(s16 *)(shot + 0x44) = *(u16 *)&forwardShort[0] << 8;
         *(s16 *)(shot + 0x46) = 0x6000;
-        *(s16 *)(shot + 0x48) = *(u16 *)&forwardShort[2] << 8;
+        ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&forwardShort[2] << 8;
         *(s16 *)(shot + 0x4A) = 0;
         *(s16 *)(shot + 0x50) = 0;
         *(s16 *)(shot + 0x4E) = 0;
@@ -14072,12 +14072,12 @@ void Actor05_r1_main(UpdateActor *actor) {
 void Actor05_r1_init(UpdateActor *actor) {
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
-    *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
-    *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+    *(s32 *)&((ACTOR05_R1_WORK *)actor)->scale_x = 0x02000200;
+    *(s32 *)&((ACTOR05_R1_WORK *)actor)->scale_z = 0x200;
     actor->rot.x = 0;
     actor->rot.z = 0;
-    *(s32 *)((u8 *)actor + 0x78) = 0;
-    *(s32 *)((u8 *)actor + 0x10) = 0;
+    *(s32 *)&((ACTOR05_R1_WORK *)actor)->body_box = 0;
+    *(s32 *)&((ACTOR05_R1_WORK *)actor)->examine_box = 0;
     actor->forward = 0;
     actor->rise = 0;
     actor->fixed.x = actor->pos.x << 16;
@@ -14093,12 +14093,12 @@ void Actor05_r1_init(UpdateActor *actor) {
     actor->prevFixed.z = actor->fixed.z;
     actor->prevPos.x = actor->pos.x;
     actor->x15E = 0x4210;
-    *(s16 *)((u8 *)actor + 0x48) = 0;
-    *(s16 *)((u8 *)actor + 0x4C) = 0;
-    *(s16 *)((u8 *)actor + 0x4E) = 0;
-    *(s16 *)((u8 *)actor + 0x50) = 0;
+    ((ACTOR05_R1_WORK *)actor)->speed_z = 0;
+    ((ACTOR05_R1_WORK *)actor)->accel_x = 0;
+    ((ACTOR05_R1_WORK *)actor)->accel_y = 0;
+    ((ACTOR05_R1_WORK *)actor)->accel_z = 0;
     actor->step = 0;
-    Obj_anim_set(actor, *(s8 *)((u8 *)actor + 0xE), 0);
+    Obj_anim_set(actor, ((ACTOR05_R1_WORK *)actor)->requested_anim, 0);
     actor->options = 0;
     actor->routine++;
 }
@@ -16133,11 +16133,11 @@ void Big_actor09_r6_main(UpdateActor *actor) {
         Obj_anim_set(actor, actor->action, actor->seq0);
     }
     if (work->leftBefore != work->left) {
-        Model_part_uv_copy(*(s32 *)((u8 *)actor + 0x88), 0x10000F,
+        Model_part_uv_copy(*(s32 *)&((BIG_ACTOR09_R6_WORK *)actor)->model, 0x10000F,
                       ((s32 (*)(s32, s32, s32, s32))Uv_cell_offset)(work->left, 0x33, 0x37, 5));
     }
     if (work->rightBefore != work->right) {
-        Model_part_uv_copy(*(s32 *)((u8 *)actor + 0x88), 0x120011,
+        Model_part_uv_copy(*(s32 *)&((BIG_ACTOR09_R6_WORK *)actor)->model, 0x120011,
                       ((s32 (*)(s32, s32, s32, s32))Uv_cell_offset)(work->right, 0x33, 0x37, 5));
     }
 }
@@ -16599,10 +16599,10 @@ void Big_actor09_r7_init(UpdateActor *actor, u8 *state) {
         if (actor->padA[0] == 0) {
             actor->flags |= 2;
             Obj_model_set((s32)actor, (s32)&actor->kind + 1);
-            *(s32 *)((u8 *)actor + 0x158) = 0x2000200;
-            *(s32 *)((u8 *)actor + 0x15C) = 0x200;
+            *(s32 *)&((BIG_ACTOR09_R7_WORK *)actor)->scale_x = 0x2000200;
+            *(s32 *)&((BIG_ACTOR09_R7_WORK *)actor)->scale_z = 0x200;
             actor->x15E = 0x4210;
-            *(s32 *)((u8 *)actor + 0x78) = 0;
+            *(s32 *)&((BIG_ACTOR09_R7_WORK *)actor)->body_box = 0;
             actor->pos.y += Obj_ground_height_get((u8 *)actor);
             actor->fixed.y = actor->pos.y << 16;
             state[0x15] = 0;
@@ -17622,9 +17622,9 @@ void Shot06_main(UpdateActor *shot) {
     if ((s8) shot->padE[1] == 6) {
         shot->padE[1] = 0;
     }
-    spherePos[0] = M2C_FIELD(shot, u16 *, 0x90);
-    spherePos[1] = M2C_FIELD(shot, u16 *, 0x92);
-    spherePos[2] = M2C_FIELD(shot, u16 *, 0x94);
+    spherePos[0] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_x;
+    spherePos[1] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_y;
+    spherePos[2] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_z;
     if (!(shot->pad3[0] & 1)) {
         if (shot->padA[0] != 0) {
             Hit_sphere_add(spherePos, 0x20, 0, 0x4000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);
@@ -18048,7 +18048,7 @@ void Shot0D_main(UpdateActor *shot) {
     shot->prevPos = shot->pos;
     shot->prevFixed = shot->fixed;
     shot->prevRot = shot->rot;
-    *(s16 *)((u8 *)shot + 0xBE) = rand();
+    ((SHOT0D_WORK *)shot)->state.random = rand();
     matrix = (u8 *)shot + 0x8C;
     Shot0D_mode_tbl[shot->routine](shot);
     RotMatrixYXZ(&shot->rot, matrix);
@@ -18058,7 +18058,7 @@ void Shot0D_main(UpdateActor *shot) {
         rollAngle = shot->rot.z;
         Shadow_queue_obj(shot, 0x32 - (rollAngle >> 6), 0x2C0 - (rollAngle >> 4) * 3, 0);
     }
-    if ((shot->flags & 1) && (*(u16 *)((u8 *)shot + 0xBC) & 2)) {
+    if ((shot->flags & 1) && (((SHOT0D_WORK *)shot)->state.work_flags & 2)) {
         shot->pos.y -= 0x20;
         shot->fixed.y = shot->pos.y << 16;
         Hit_sphere_add(&shot->pos, 0x20, 0, 0x8000, shot->x1, (s32 *)((u8 *)shot + 0xC4), 0x04880000, 0, 0x80);
@@ -19421,7 +19421,7 @@ void Shot22_main(UpdateActor *shot) {
     shot->prevPos = shot->pos;
     shot->prevRot = shot->rot;
     Shot22_mode_tbl[shot->routine](shot);
-    *(s32 *)((u8 *)shot + 0xBC) = 0;
+    ((SHOT22_WORK *)shot)->hit_word = 0;
 }
 
 typedef struct { u16 x, y, z, pad; } StartPos_80125724;
@@ -19440,21 +19440,21 @@ void Shot22_init(UpdateActor *shot) {
     shot->fixed.x = shot->pos.x << 16;
     shot->fixed.y = shot->pos.y << 16;
     shot->fixed.z = shot->pos.z << 16;
-    *(s16 *)((u8 *)shot + 0x4C) = 0x10;
+    ((SHOT22_WORK *)shot)->accel_x = 0x10;
     shot->turnRate = 0x40;
     ((s16 *)shot)[0x44 / 2] = ((s16 *)shot)[0x46 / 2] = ((s16 *)shot)[0x48 / 2] = 0;
     ((s16 *)shot)[0x4E / 2] = ((s16 *)shot)[0x50 / 2] = 0;
     shot->rot.x = 0;
     shot->rot.z = 0;
     *(s32 *)((u8 *)shot + 0xCC) = 0;
-    *(s32 *)((u8 *)shot + 0x78) = 0;
+    *(s32 *)&((SHOT22_WORK *)shot)->body_box = 0;
     shot->pos.y = Map_ground_height_get(&shot->pos);
-    *(ActorVector *)((u8 *)shot + 0xAC) = shot->pos;
+    *(ActorVector *)&((SHOT22_WORK *)shot)->floor_pos[0] = shot->pos;
     matrix = (u8 *)shot + 0x8C;
     RotMatrix(&shot->rot, matrix);
     scale[2] = scale[1] = scale[0] = 0x200;
     ScaleMatrix(matrix, scale);
-    *(s32 *)((u8 *)shot + 0xB4) = 0x808080;
+    ((SHOT22_WORK *)shot)->draw_color = 0x808080;
     Obj_model_set((s32)shot, (s32)shot + 3);
     shot->routine = 1;
     shot->step = 0;
@@ -19740,9 +19740,9 @@ void Shot22_break_burst(UpdateActor *shot) {
         model->xF = *(u8 *)&shot->rot.y >> 6;
 
         piece = (UpdateActor *)Sce_actor_spawn_unslotted(Shot22_burst_entry_tbl + 0x28);
-        piece->pos = (*(UpdateActor **)((u8 *)shot + 0xB8))->pos;
-        piece->fixed = (*(UpdateActor **)((u8 *)shot + 0xB8))->fixed;
-        piece->rot = (*(UpdateActor **)((u8 *)shot + 0xB8))->rot;
+        piece->pos = (*(UpdateActor **)&((SHOT22_WORK *)shot)->partner)->pos;
+        piece->fixed = (*(UpdateActor **)&((SHOT22_WORK *)shot)->partner)->fixed;
+        piece->rot = (*(UpdateActor **)&((SHOT22_WORK *)shot)->partner)->rot;
         Obj_move_by_heading(piece, 0, 0, -0xC80);
 
         effect = Effect_alloc();
@@ -19752,7 +19752,7 @@ void Shot22_break_burst(UpdateActor *shot) {
             effect->variant = 0x41;
             *(ActorVector *)&effect->pos_x = shot->pos;
             effect->pos_y = *(u16 *)&shot->pos.y - 0x64;
-            *(u8 **)((u8 *)shot + 0xB8) = effect;
+            ((SHOT22_WORK *)shot)->partner = effect;
             shot->forward = 0;
             shot->flags &= 0xFD;
             ((u8 *)shot)[0xB]++;

@@ -6,6 +6,7 @@
 #include "stage_actor_update.h"
 #include "stage_npc_actor.h"
 #include "auto_draft.h"
+#include "rock_neo/player_work.h"
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -88,11 +89,11 @@ extern void (*Actor00_r2_act_tbl[])(UpdateActor *);
  * (bit 0 of the flags at 0x348 sends it back to action 0), then animates, shadows and lists the actor. */
 void Actor00_r2_play(UpdateActor *actor) {
     saveActorPose(actor);
-    *(s16 *)((u8 *)actor + 0x34A) = rand();
+    ((ACTOR00_R2_WORK *)actor)->state.random = rand();
     Actor00_r2_act_tbl[actor->step](actor);
     if (actor->state.flags & 1) {
         actor->step = 0;
-        *(s16 *)((u8 *)actor + 0xA) = 0;
+        *(s16 *)&((ACTOR00_R2_WORK *)actor)->step = 0;
         actor->state.flags &= 0xFFFE;
     }
     if (actor->prevAction != actor->action) {
@@ -437,20 +438,20 @@ void Actor00_r2_act_talk(void *arg) {
             actor[0xAC] = 8;
             actor[0xA]++;
         }
-        if (*(u8 **)(player + 0x184) != actor) {
+        if (((PLAYER_WORK *)player)->examine_obj != actor) {
             break;
         }
-        *(s32 *)(player + 0x184) = 0;
+        *(s32 *)&((PLAYER_WORK *)player)->examine_obj = 0;
         actor[0xA] = 2;
     case 1:
         if (*(s8 *)(actor + 0xA7) < 0) {
             actor[0xAC] = 0;
             actor[0xA]--;
         }
-        if (*(u8 **)(player + 0x184) != actor) {
+        if (((PLAYER_WORK *)player)->examine_obj != actor) {
             break;
         }
-        *(s32 *)(player + 0x184) = 0;
+        *(s32 *)&((PLAYER_WORK *)player)->examine_obj = 0;
         actor[0xA] = 2;
     case 2:
         ((void (*)(s32))Sce_flag_on)(0x604);

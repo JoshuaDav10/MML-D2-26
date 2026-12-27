@@ -1066,9 +1066,9 @@ void Shot00_blast_spawn(SHOT00_WORK *shot) {
         blast->flags = 5;
         blast->kind = 0x80;
         blast->variant = 0x42;
-        M2C_FIELD(blast, u16 *, 0x38) = (u16)shot->x;
-        M2C_FIELD(blast, u16 *, 0x3A) = (u16)shot->y;
-        M2C_FIELD(blast, u16 *, 0x3C) = (u16)shot->z;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_x = (u16)shot->x;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_y = (u16)shot->y;
+        *(u16 *)&((EFFECT80_WORK *)blast)->pos_z = (u16)shot->z;
     }
 }
 

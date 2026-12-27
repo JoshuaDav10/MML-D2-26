@@ -478,7 +478,7 @@ s32 Effect07_follow_spawn(u8 *, s32, s32, s32);
 void Scene04_cue_4_0(u8 *work) {
     s32 hide;
 
-    if (*(s32 *)(work + 0x10) == 0) {
+    if (((SCENE_WORK *)work)->cue_time == 0) {
         St02_area_change_set(0);
         Bg_layer7_flags = 3;
         Bg_layer10_flags = 3;
@@ -663,11 +663,11 @@ void Scene04_cue_11_0(u8 *scene) {
     u8 *actor;
     s16 *speed_y;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (*(s32 *)&((SCENE_WORK *)scene)->cue_time == 0) {
         s32 hide = ~2;
 
         St02_area_change_set(0);
-        actor = *(u8 **)(scene + 0x30);
+        actor = *(u8 **)&((SCENE_WORK *)scene)->actors[3];
         actor[9] = 1;
         *(s32 *)(actor + 0x1C) = 0;
         *(s32 *)(actor + 0x20) = 0;
@@ -679,21 +679,21 @@ void Scene04_cue_11_0(u8 *scene) {
         Bg_layer6_scroll_y = 0;
         Bg_layer6_scroll_x = 0;
         Bg_layer6_speed_y = -0x200;
-        actor = *(u8 **)(scene + 0x24);
+        actor = *(u8 **)&((SCENE_WORK *)scene)->actors[0];
         actor[0] &= hide;
-        actor = *(u8 **)(scene + 0x28);
+        actor = *(u8 **)&((SCENE_WORK *)scene)->actors[1];
         actor[0] &= hide;
-        actor = *(u8 **)(scene + 0x2C);
+        actor = *(u8 **)&((SCENE_WORK *)scene)->actors[2];
         actor[0] &= hide;
-        actor = *(u8 **)(scene + 0x34);
+        actor = *(u8 **)&((SCENE_WORK *)scene)->actors[4];
         actor[0] &= hide;
-        actor = *(u8 **)(scene + 0x30);
+        actor = *(u8 **)&((SCENE_WORK *)scene)->actors[3];
         actor[0] |= 2;
     }
     speed_y = &Bg_layer6_speed_y;
     *(u16 *)speed_y -= 6;
     if ((*(u16 *)0x1F800002 & 7) == 7) {
-        Effect07_spawn(*(u8 **)(scene + 0x30), 0x190, -0x64, 0x12C, 1);
+        Effect07_spawn(*(u8 **)&((SCENE_WORK *)scene)->actors[3], 0x190, -0x64, 0x12C, 1);
     }
 }
 

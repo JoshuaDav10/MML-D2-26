@@ -6741,9 +6741,9 @@ void Actor3D_map_step(UpdateActor *actor) {
     ACTOR3D_STATE *probe = &actor->state;
     s32 floorY;
 
-    M2C_FIELD(actor, s32 *, 0x35C) = 0;
+    ((ACTOR3D_WORK *)actor)->state.map_flags = 0;
     if (Obj_map_collide(actor) & 0xF00) {
-        M2C_FIELD(actor, s32 *, 0x35C) |= 1;
+        ((ACTOR3D_WORK *)actor)->state.map_flags |= 1;
     }
     if ((s8)actor->x74 == 0) {
         floorY = Obj_ground_height_get((u8 *)actor);
@@ -6751,7 +6751,7 @@ void Actor3D_map_step(UpdateActor *actor) {
             if ((s8)actor->pad75[0] == 0) {
                 actor->pos = actor->prevPos;
                 actor->fixed = actor->prevFixed;
-                M2C_FIELD(actor, s32 *, 0x35C) |= 4;
+                ((ACTOR3D_WORK *)actor)->state.map_flags |= 4;
             }
         } else {
             actor->pos.y = floorY;
@@ -8505,7 +8505,7 @@ void Big_actor17_play(UpdateActor *actor) {
     Big_actor17_damage_take((u8 *)actor);
     work->level = 0;
     for (i = 0; i < 6; i++) {
-        if (*(u32 *)((u8 *)actor + 0x80) >= Big_actor17_dist_band_tbl[i]) {
+        if (((BIG_ACTOR17_WORK *)actor)->player_dist >= Big_actor17_dist_band_tbl[i]) {
             work->level++;
         }
     }
@@ -8613,9 +8613,9 @@ void Big_actor17_map_step(UpdateActor *actor) {
     BIG_ACTOR17_STATE *work = (BIG_ACTOR17_STATE *)((u8 *)actor + 0x4E0);
     s32 y;
 
-    M2C_FIELD(actor, s32 *, 0x4e0) = 0;
+    ((BIG_ACTOR17_WORK *)actor)->state.map_flags = 0;
     if (Obj_map_collide(actor) & 0xF00) {
-        M2C_FIELD(actor, s32 *, 0x4e0) |= 1;
+        ((BIG_ACTOR17_WORK *)actor)->state.map_flags |= 1;
     }
     if ((s8)actor->x74 == 0) {
         y = Obj_ground_height_get((u8 *)actor);
@@ -8623,7 +8623,7 @@ void Big_actor17_map_step(UpdateActor *actor) {
             if ((s8)actor->pad75[0] == 0) {
                 actor->pos = actor->prevPos;
                 actor->fixed = actor->prevFixed;
-                M2C_FIELD(actor, s32 *, 0x4e0) |= 4;
+                ((BIG_ACTOR17_WORK *)actor)->state.map_flags |= 4;
             }
         } else {
             actor->pos.y = y;
@@ -9013,9 +9013,9 @@ void Shot06_main(UpdateActor *shot) {
     if ((s8) shot->padE[1] == 6) {
         shot->padE[1] = 0;
     }
-    spherePos[0] = M2C_FIELD(shot, u16 *, 0x90);
-    spherePos[1] = M2C_FIELD(shot, u16 *, 0x92);
-    spherePos[2] = M2C_FIELD(shot, u16 *, 0x94);
+    spherePos[0] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_x;
+    spherePos[1] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_y;
+    spherePos[2] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_z;
     if (!(shot->pad3[0] & 1)) {
         if (shot->padA[0] != 0) {
             Hit_sphere_add(spherePos, 0x20, 0, 0x4000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);

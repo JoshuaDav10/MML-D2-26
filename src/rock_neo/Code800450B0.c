@@ -20,7 +20,7 @@ void Effect84_init(u8 *effect) {
     if (effect[3] == 0) {
         effect[0xC] = 0xC;
     }
-    *(u16 *)(effect + 0x24) = (Effect84_size_tbl * *(s8 *)(effect + 0xC)) >> 4;
+    *(u16 *)&((EFFECT84_WORK *)effect)->sprite_size = (Effect84_size_tbl * ((EFFECT84_WORK *)effect)->size_scale) >> 4;
     *(u16 *)(effect + 0x26) = rand() & 0x3F;
     effect[0xB] = Effect84_frame_time_tbl;
     effect[0xA] = 0;

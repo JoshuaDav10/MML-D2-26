@@ -18,13 +18,13 @@ void Effect82_init(u8 *effect) {
     effect[0] |= 0x22;
     effect[0x22] = Effect82_frame_u_tbl;
     effect[0x23] = Effect82_frame_v_tbl;
-    *(u16 *)(effect + 0x24) = Effect82_size_tbl;
+    *(u16 *)&((EFFECT82_WORK *)effect)->sprite_size = Effect82_size_tbl;
     *(u16 *)(effect + 0x26) = rand() & 0x3F;
     effect[0xB] = Effect82_frame_time_tbl;
     effect[0xA] = 0;
     effect[9] = 0;
     effect[8]++;
-    if (*(s8 *)(effect + 0xC) != 0) {
+    if (((EFFECT82_WORK *)effect)->sound_on != 0) {
         Sound_call2(0x9B, effect + 0x1C);
     }
 }

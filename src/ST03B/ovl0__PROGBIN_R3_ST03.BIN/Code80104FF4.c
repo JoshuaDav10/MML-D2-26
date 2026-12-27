@@ -1255,7 +1255,7 @@ void Actor00_act_pop_throw(UpdateActor *actor) {
         state->child = Shot_alloc();
         if (state->child == 0) {
             actor->step = 0xF;
-            *(u16 *)((u8 *)actor + 0xA) = 0;
+            *(u16 *)&((ACTOR00_WORK *)actor)->step = 0;
             ((u8 *)actor)[0xD] = 1;
             break;
         }
@@ -1300,7 +1300,7 @@ void Actor00_act_pop_throw(UpdateActor *actor) {
     case 3:
         if (--state->timer < 0) {
             actor->step = 0xF;
-            *(u16 *)((u8 *)actor + 0xA) = 0;
+            *(u16 *)&((ACTOR00_WORK *)actor)->step = 0;
             ((u8 *)actor)[0xD] = 1;
             actor->flags &= 0xFD;
         } else {
@@ -1372,7 +1372,7 @@ void Actor00_act_pop_throw_at(UpdateActor *actor) {
     case 3:
         if (--state->timer < 0) {
             actor->step = 0xF;
-            *(u16 *)((u8 *)actor + 0xA) = 0;
+            *(u16 *)&((ACTOR00_WORK *)actor)->step = 0;
             ((u8 *)actor)[0xD] = 1;
             actor->flags &= 0xFD;
         } else {

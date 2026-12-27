@@ -341,8 +341,8 @@ void Actor14_r1_play(UpdateActor *actor) {
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
-        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
-        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        target.y = ((ACTOR14_R1_WORK *)actor)->joint0_y - 0x20;
+        target.z = ((ACTOR14_R1_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         Actor14_r1_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));
@@ -515,8 +515,8 @@ void Actor14_r2_play(UpdateActor *actor) {
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
-        target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
-        target.z = M2C_FIELD(actor, s16 *, 0x184);
+        target.y = ((ACTOR14_R2_WORK *)actor)->joint0_y - 0x20;
+        target.z = ((ACTOR14_R2_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         Actor14_r2_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));

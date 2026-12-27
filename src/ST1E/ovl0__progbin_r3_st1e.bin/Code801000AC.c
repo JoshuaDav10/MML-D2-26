@@ -476,34 +476,34 @@ void Scene4C_cue_22_0(u8 *scene) {
     u8 *actor;
     u8 *slot3;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (((SCENE_WORK *)scene)->cue_time == 0) {
         Scene4C_area_change_set(1);
-        **(s8 **)(scene + 0x34) &= ~2;
-        **(s8 **)(scene + 0x38) &= ~2;
-        **(s8 **)(scene + 0x3C) &= ~2;
-        **(s8 **)(scene + 0x40) &= ~2;
-        **(s8 **)(scene + 0x48) &= ~2;
-        **(s8 **)(scene + 0x4C) &= ~2;
-        **(s8 **)(scene + 0x44) &= ~2;
-        **(s8 **)(scene + 0x50) &= ~2;
-        **(s8 **)(scene + 0x24) &= ~2;
-        actor = *(u8 **)(scene + 0x28);
+        **(s8 **)&((SCENE_WORK *)scene)->actors[4] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[5] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[6] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[7] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[9] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[10] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[8] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[11] &= ~2;
+        **(s8 **)&((SCENE_WORK *)scene)->actors[0] &= ~2;
+        actor = ((SCENE_WORK *)scene)->actors[1];
         actor[9] = 3;
         actor[0xA] = 0;
         *(s32 *)(actor + 0x1C) = -0x5F0000;
         actor[0] |= 2;
         *(s32 *)(actor + 0x20) = -0x5C0000;
-        actor = *(u8 **)(scene + 0x2C);
+        actor = ((SCENE_WORK *)scene)->actors[2];
         actor[9] = 1;
         actor[0xA] = 0;
         actor[0] |= 2;
-        slot3 = *(u8 **)(scene + 0x30);
+        slot3 = ((SCENE_WORK *)scene)->actors[3];
         slot3[9] = 2;
         slot3[0xA] = 0;
         slot3[0] |= 2;
     }
-    if (*(s32 *)(scene + 0x10) == 0x78) {
-        actor = *(u8 **)(scene + 0x28);
+    if (((SCENE_WORK *)scene)->cue_time == 0x78) {
+        actor = ((SCENE_WORK *)scene)->actors[1];
         actor[0xA] = 3;
     }
 }

@@ -4863,8 +4863,8 @@ void Big_actor02_act_patrol(u8 *work) {
         work[0xAC] = 1;
         *(s16 *)(own + 8) = 0;
     case 1:
-        dx = *(s16 *)(player + 0x14) - Big_actor02_act10_box_x;
-        dz = *(s16 *)(player + 0x18) - Big_actor02_act10_box_z;
+        dx = ((PLAYER_WORK *)player)->x - Big_actor02_act10_box_x;
+        dz = ((PLAYER_WORK *)player)->z - Big_actor02_act10_box_z;
         if ((u32)dx < (u32)Big_actor02_act10_box_w && (u32)dz < (u32)Big_actor02_act10_box_d) {
             work[9] = 0xA;
             work[0xD] = 9;
@@ -4881,7 +4881,7 @@ void Big_actor02_act_patrol(u8 *work) {
         }
         if (*(u32 *)(work + 0x80) <= 0xC7FFF) {
             work[0xAC] = work[0xAD];
-            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x80, player + 0x1C, *(s16 *)(player + 0x56), 0x800) == 0) {
+            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x80, player + 0x1C, ((PLAYER_WORK *)player)->heading, 0x800) == 0) {
                 work[9] = 3;
                 work[0xD] = 0xD;
                 *(s16 *)(work + 0xA) = 0;
@@ -4892,7 +4892,7 @@ void Big_actor02_act_patrol(u8 *work) {
             break;
         }
         if (*(s16 *)(own + 0x3C) == 0 && *(u32 *)(work + 0x80) > 0x200000) {
-            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x400, player + 0x1C, *(s16 *)(player + 0x56), 0x800) == 0) {
+            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x400, player + 0x1C, ((PLAYER_WORK *)player)->heading, 0x800) == 0) {
                 work[9] = 3;
                 work[0xD] = 0xC;
                 *(s16 *)(work + 0xA) = 0;
@@ -8429,9 +8429,9 @@ void Shot06_main(UpdateActor *actor) {
     if ((s8) actor->padE[1] == 6) {
         actor->padE[1] = 0;
     }
-    pos[0] = M2C_FIELD(actor, u16 *, 0x90);
-    pos[1] = M2C_FIELD(actor, u16 *, 0x92);
-    pos[2] = M2C_FIELD(actor, u16 *, 0x94);
+    pos[0] = *(u16 *)&((SHOT06_WORK *)actor)->sprite_x;
+    pos[1] = *(u16 *)&((SHOT06_WORK *)actor)->sprite_y;
+    pos[2] = *(u16 *)&((SHOT06_WORK *)actor)->sprite_z;
     if (!(actor->pad3[0] & 1)) {
         if (actor->padA[0] != 0) {
             Hit_sphere_add(pos, 0x20, 0, 0x4000, actor->x1, (u8 *) actor + 0x9C, 0x08000000, 0, 0x80);
@@ -12334,21 +12334,21 @@ void Effect03_emit0(u8 *emitter) {
         spark[3] = 0;
         spark[0xD] = 1;
         spark[0xE] = 0;
-        *(u16 *)(spark + 0x1C) = *(u16 *)(emitter + 0x1C) + (rand() & 7) - 3;
+        *(u16 *)&((EFFECT03_WORK *)spark)->x = *(u16 *)(emitter + 0x1C) + (rand() & 7) - 3;
         if (*(s8 *)(emitter + 0xF) == 0) {
-            *(u16 *)(spark + 0x1E) = *(u16 *)(emitter + 0x1E) + 0x30;
+            *(u16 *)&((EFFECT03_WORK *)spark)->y = *(u16 *)(emitter + 0x1E) + 0x30;
         } else {
-            *(u16 *)(spark + 0x1E) = *(u16 *)(emitter + 0x1E) + 0x18;
+            *(u16 *)&((EFFECT03_WORK *)spark)->y = *(u16 *)(emitter + 0x1E) + 0x18;
         }
-        *(u16 *)(spark + 0x20) = *(u16 *)(emitter + 0x20) + (rand() & 7) - 3;
+        *(u16 *)&((EFFECT03_WORK *)spark)->z = *(u16 *)(emitter + 0x20) + (rand() & 7) - 3;
         *(s32 *)(spark + 0x14) = 0x3D080026;
         *(s32 *)(spark + 0x18) = 0x2C804040;
         spark[0x22] = Effect03_u_tbl;
         spark[0x23] = 0;
         if (*(s8 *)(emitter + 0xF) == 0) {
-            *(u16 *)(spark + 0x24) = 0x30;
+            *(u16 *)&((EFFECT03_WORK *)spark)->sprite_size = 0x30;
         } else {
-            *(u16 *)(spark + 0x24) = 0x18;
+            *(u16 *)&((EFFECT03_WORK *)spark)->sprite_size = 0x18;
         }
         spark[8] = 0;
         spark[0xA] = 1;
@@ -13231,7 +13231,7 @@ void Eve_work01_init(u8 *actor) {
         *(s32 *)(actor + i * 4 + 0x18) = model & 0xFFFFFF;
     }
     actor[8]++;
-    *(s32 *)(actor + 0xC) = 0;
+    ((EVE_WORK01_OBJ_WORK *)actor)->scroll = 0;
     *(s32 *)(actor + 0x14) = 0;
     actor[0xB] = 0;
     func_800176DC(PART_DATA(0x18, 0x18), Eve_work01_uv_save, 1);

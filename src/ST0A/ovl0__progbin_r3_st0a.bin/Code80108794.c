@@ -1057,9 +1057,9 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
                 shot->y_fixed = shot->y << 16;
                 shot->z_fixed = shot->z << 16;
                 Vec_move_by_heading(&shot->x, &shot->x_fixed, (actor->heading + *(s16 *)(body + 0x44)) & 0xFFF, 0xC00, 0, 0);
-                *(ActorVector *)(player + 0xC4) = *(ActorVector *)&shot->x;
+                *(ActorVector *)&((PLAYER_WORK *)player)->aim_x = *(ActorVector *)&shot->x;
                 aim = player + 0xC4;
-                *(s32 *)(body + 0x30) = *(s16 *)(player + 0xC4) << 16;
+                *(s32 *)(body + 0x30) = ((PLAYER_WORK *)player)->aim_x << 16;
                 *(s32 *)(body + 0x34) = Player_aim_point_y << 16;
                 *(s32 *)(body + 0x38) = Player_aim_point_z << 16;
                 Vec_move_by_heading(aim, body + 0x30, (actor->heading + *(s16 *)(body + 0x44)) & 0xFFF, 0x2000, 0, 0);
@@ -1570,7 +1570,7 @@ void Actor3B_act_shoot(u8 *actor) {
     s32 c;
 
     if (*(s8 *)(body + 0x65) != 0) {
-        *(s16 *)(body + 0x1A) = (*(u16 *)(body + 0x1A) + Vec_turn_step(actor + 0x14, player + 0x14, (*(s16 *)(actor + 0x56) + *(s16 *)(body + 0x1A)) & 0xFFF, 0x10)) & 0xFFF;
+        *(s16 *)(body + 0x1A) = (*(u16 *)(body + 0x1A) + Vec_turn_step(actor + 0x14, player + 0x14, (((ACTOR3B_WORK *)actor)->heading + *(s16 *)(body + 0x1A)) & 0xFFF, 0x10)) & 0xFFF;
         shot = Shot_alloc();
         if (shot != NULL) {
             Sound_call2(0x148, actor + 0x14);
@@ -1578,24 +1578,24 @@ void Actor3B_act_shoot(u8 *actor) {
             shot[2] = 1;
             shot[4] = 0;
             shot[0xF] = 3;
-            *(s16 *)(shot + 0x14) = *(s16 *)(actor + 0x198);
-            *(s16 *)(shot + 0x16) = *(s16 *)(actor + 0x19A);
-            *(s16 *)(shot + 0x18) = *(s16 *)(actor + 0x19C);
-            *(s32 *)(shot + 0x1C) = *(s16 *)(shot + 0x14) << 16;
-            *(s32 *)(shot + 0x20) = *(s16 *)(shot + 0x16) << 16;
-            *(s32 *)(shot + 0x24) = *(s16 *)(shot + 0x18) << 16;
-            *(ActorVector *)(Player_work + 0xC4) = *(ActorVector *)(player + 0x14);
-            *(ActorVector *)(actor + 0xC4) = *(ActorVector *)(actor + 0x190);
-            if (Obj_bearing_flags_heading(actor, player, body + 0x44, body + 0x4C, *(s16 *)(actor + 0x56) + *(s16 *)(body + 0x1A)) & 2) {
-                Player_aim_point.x = *(s16 *)(player + 0x14);
+            ((SHOT01_WORK *)shot)->x = ((ACTOR3B_WORK *)actor)->muzzle_x;
+            ((SHOT01_WORK *)shot)->y = ((ACTOR3B_WORK *)actor)->muzzle_y;
+            ((SHOT01_WORK *)shot)->z = ((ACTOR3B_WORK *)actor)->muzzle_z;
+            ((SHOT01_WORK *)shot)->x_fixed = ((SHOT01_WORK *)shot)->x << 16;
+            ((SHOT01_WORK *)shot)->y_fixed = ((SHOT01_WORK *)shot)->y << 16;
+            ((SHOT01_WORK *)shot)->z_fixed = ((SHOT01_WORK *)shot)->z << 16;
+            *(ActorVector *)(Player_work + 0xC4) = *(ActorVector *)&((PLAYER_WORK *)player)->x;
+            *(ActorVector *)&((ACTOR3B_WORK *)actor)->aim_from[0] = *(ActorVector *)&((ACTOR3B_WORK *)actor)->body_point_x;
+            if (Obj_bearing_flags_heading(actor, player, body + 0x44, body + 0x4C, ((ACTOR3B_WORK *)actor)->heading + *(s16 *)(body + 0x1A)) & 2) {
+                Player_aim_point.x = ((PLAYER_WORK *)player)->x;
                 Player_aim_point_y = Player_pos_y - 0x50;
                 Player_aim_point_z = Player_pos_z;
             } else {
-                *(u32 *)(actor + 0x80) = SquareRoot0(*(u32 *)(actor + 0x80));
-                c = rcos(*(s16 *)(actor + 0x56) + 0x800 + *(s16 *)(body + 0x1A));
-                Player_aim_point.x = *(s16 *)(actor + 0x14) + ((rsin(*(s16 *)(actor + 0x56) + 0x800 + *(s16 *)(body + 0x1A)) * *(u32 *)(actor + 0x80)) >> 12);
+                ((ACTOR3B_WORK *)actor)->player_dist = SquareRoot0(((ACTOR3B_WORK *)actor)->player_dist);
+                c = rcos(((ACTOR3B_WORK *)actor)->heading + 0x800 + *(s16 *)(body + 0x1A));
+                Player_aim_point.x = *(s16 *)(actor + 0x14) + ((rsin(((ACTOR3B_WORK *)actor)->heading + 0x800 + *(s16 *)(body + 0x1A)) * ((ACTOR3B_WORK *)actor)->player_dist) >> 12);
                 Player_aim_point_y = Player_pos_y - 0x50;
-                Player_aim_point_z = *(s16 *)(actor + 0x18) + ((c * *(u32 *)(actor + 0x80)) >> 12);
+                Player_aim_point_z = ((ACTOR3B_WORK *)actor)->z + ((c * *(u32 *)(actor + 0x80)) >> 12);
             }
             Obj_throw_at_gravity(shot, player, *(s16 *)(body + 0x5E), 0, 0xAC);
             Actor3B_gun_pitch_move(actor);
@@ -1604,9 +1604,9 @@ void Actor3B_act_shoot(u8 *actor) {
                 flash[0] = 3;
                 flash[2] = 0x83;
                 flash[3] = 0;
-                *(s16 *)(flash + 0x1C) = *(s16 *)(actor + 0x198);
-                *(s16 *)(flash + 0x1E) = *(s16 *)(actor + 0x19A);
-                *(s16 *)(flash + 0x20) = *(s16 *)(actor + 0x19C);
+                ((EFFECT83_WORK *)flash)->pos_x = ((ACTOR3B_WORK *)actor)->muzzle_x;
+                ((EFFECT83_WORK *)flash)->pos_y = ((ACTOR3B_WORK *)actor)->muzzle_y;
+                ((EFFECT83_WORK *)flash)->pos_z = ((ACTOR3B_WORK *)actor)->muzzle_z;
             }
         }
         body[0x66] = 0x46;
@@ -2019,10 +2019,10 @@ void Big_actor01_main(UpdateActor *actor)
     case 0:
         actor->flags |= 0x42;
         Obj_model_set(actor, 0);
-        *(s32 *)((u8 *)actor + 0x158) = 0x02800280;
-        *(s32 *)((u8 *)actor + 0x15C) = 0x280;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_x = 0x02800280;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_z = 0x280;
         actor->x15E = 0x4210;
-        *(s32 *)((u8 *)actor + 0x78) = 0;
+        *(s32 *)&((OBJ_WORK *)actor)->body_box = 0;
         actor->action = 0;
         actor->prevAction = 0xFF;
         *(s16 *)((u8 *)actor + 0x500) = 0;
@@ -3182,7 +3182,7 @@ void Big_actor01_r1_act_die(BIG_ACTOR01_R1_WORK *actor) {
                 effect->variant = 0x41;
                 effect->xC = 1;
                 effect->xD = 0;
-                M2C_FIELD(effect, Pos10E254 *, 0x38) = *(Pos10E254 *)&actor->state.temp_point[0];
+                *(Pos10E254 *)&((EFFECT80_WORK *)effect)->pos_x = *(Pos10E254 *)&actor->state.temp_point[0];
             }
             if (++actor->state.ring_blast_count >= 8) {
                 if (++actor->blast_ring >= 4) {
@@ -4729,9 +4729,9 @@ void Shot06_main(UpdateActor *shot) {
     if ((s8) shot->padE[1] == 6) {
         shot->padE[1] = 0;
     }
-    spherePos[0] = M2C_FIELD(shot, u16 *, 0x90);
-    spherePos[1] = M2C_FIELD(shot, u16 *, 0x92);
-    spherePos[2] = M2C_FIELD(shot, u16 *, 0x94);
+    spherePos[0] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_x;
+    spherePos[1] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_y;
+    spherePos[2] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_z;
     if (!(shot->pad3[0] & 1)) {
         if (shot->padA[0] != 0) {
             Hit_sphere_add(spherePos, 0x20, 0, 0x4000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);

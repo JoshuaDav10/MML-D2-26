@@ -2171,11 +2171,11 @@ void Big_actor0E_run(UpdateActor *actor, u8 *arg1, void *arg2) {
     case 0:
         actor->flags |= 2;
         ((void (*)(void *, s32))Obj_model_set)(actor, 0);
-        *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
-        *(s32 *)((u8 *)actor + 0x15C) = 0x200;
-        *(s16 *)((u8 *)actor + 0x15E) = 0x4210;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_x = 0x02000200;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_z = 0x200;
+        ((OBJ_WORK *)actor)->color = 0x4210;
         actor->action = 1;
-        *(s32 *)((u8 *)actor + 0x78) = 0;
+        *(s32 *)&((OBJ_WORK *)actor)->body_box = 0;
         actor->prevAction = 0xFF;
         Big_actor0E_face_set(actor, face, 0);
         actor->routine++;
@@ -2258,7 +2258,7 @@ void Big_actor0E_run(UpdateActor *actor, u8 *arg1, void *arg2) {
         }
         break;
     case 8:
-        if (*(s8 *)((u8 *)actor + 0xA7) == -1) {
+        if (((OBJ_WORK *)actor)->anim_end == -1) {
             actor->routine++;
         }
         break;
@@ -2440,11 +2440,11 @@ void Shot12_v1_main(UpdateActor *actor) {
     matrix = (u8 *)actor + 0x8C;
     RotMatrixYXZ((u8 *)actor + 0x54, matrix);
     ScaleMatrix(matrix, (s32 *)&scale);
-    *(ActorVector *)((u8 *)actor + 0xAC) = actor->pos;
+    *(ActorVector *)&((SHOT12_WORK *)actor)->draw_pos[0] = actor->pos;
     Obj_solid_add(actor, 1, -1, 0);
     Shot12_v1_hit_add(actor, work);
-    *(s32 *)((u8 *)actor + 0xBC) = 0;
-    *(s32 *)((u8 *)actor + 0xC4) = 0;
+    ((SHOT12_WORK *)actor)->big_sphere_hit_word = 0;
+    ((SHOT12_WORK *)actor)->small_sphere_hit_word = 0;
 }
 
 #include "stage_w4_spawn_fx.h"
@@ -5173,9 +5173,9 @@ void Actor46_main(UpdateActor *actor) {
     if (actor->routine == 0) {
         actor->flags |= 2;
         Obj_model_set((s32)actor, 0);
-        *(s32 *)((u8 *)actor + 0x158) = 0x02000200;
-        *(s32 *)((u8 *)actor + 0x15C) = 0x42100200;
-        *(s32 *)((u8 *)actor + 0x78) = 0;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_x = 0x02000200;
+        *(s32 *)&((OBJ_WORK *)actor)->scale_z = 0x42100200;
+        *(s32 *)&((OBJ_WORK *)actor)->body_box = 0;
         actor->action = 0;
         actor->prevAction = 0xFF;
         actor->routine++;

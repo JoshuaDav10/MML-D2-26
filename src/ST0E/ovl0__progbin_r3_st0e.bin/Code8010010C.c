@@ -1428,7 +1428,7 @@ void Actor35_r1_play(UpdateActor *actor) {
     if (Sce_flag_test(0x60C)) {
         if (actor->step == 0) {
             Obj_move_by_heading(actor, actor->forward, actor->rise, 0);
-            actor->rise += *(u16 *)((u8 *)actor + 0x4E);
+            actor->rise += *(u16 *)&((OBJ_WORK *)actor)->accel_y;
             Obj_map_collide(actor);
             ground = Obj_ground_height_get((u8 *)actor);
             if (ground - actor->prevPos.y < 0x10) {
@@ -1444,9 +1444,9 @@ void Actor35_r1_play(UpdateActor *actor) {
         }
     }
     Obj_anim_step(actor);
-    *(void **)((u8 *)actor + 0x78) = Actor35_trigger_box;
+    ((OBJ_WORK *)actor)->body_box = Actor35_trigger_box;
     Map_trigger_run(actor);
-    *(void **)((u8 *)actor + 0x78) = Actor35_r1_body_box;
+    ((OBJ_WORK *)actor)->body_box = Actor35_r1_body_box;
     Obj_solid_add(actor, 1, 0, 0);
     if (actor->step != 0) {
         if (Obj_ground_height_get((u8 *)actor) != actor->prevPos.y) {
@@ -3133,7 +3133,7 @@ void Actor3E_play(UpdateActor *actor) {
     actor->prevRot = actor->rot;
     actor->prevAction = actor->action;
     actor->x15E = 0x4210;
-    if (*(u32 *)((u8 *)actor + 0x80) > 0x5F5E0F && !(((u8 *)actor)[6] & 0x80)) {
+    if (((ACTOR3E_WORK *)actor)->player_dist > 0x5F5E0F && !(((u8 *)actor)[6] & 0x80)) {
         actor->routine = 2;
         actor->step = 0;
         return;
@@ -3148,7 +3148,7 @@ void Actor3E_play(UpdateActor *actor) {
             Obj_anim_step(actor);
         }
         Actor3E_map_step(actor);
-        if (*(s16 *)((u8 *)actor + 0x6E) != 0) {
+        if (((ACTOR3E_WORK *)actor)->life != 0) {
             Actor3E_hit_add((u8 *)actor);
         }
         if (actor->flags & 2) {
@@ -3467,7 +3467,7 @@ void Shot0D_main(UpdateActor *shot) {
     shot->prevPos = shot->pos;
     shot->prevFixed = shot->fixed;
     shot->prevRot = shot->rot;
-    *(s16 *)((u8 *)shot + 0xBE) = rand();
+    ((SHOT0D_WORK *)shot)->state.random = rand();
     matrix = (u8 *)shot + 0x8C;
     Shot0D_mode_tbl[shot->routine](shot);
     RotMatrixYXZ(&shot->rot, matrix);
@@ -3477,7 +3477,7 @@ void Shot0D_main(UpdateActor *shot) {
         rollAngle = shot->rot.z;
         Shadow_queue_obj(shot, 0x32 - (rollAngle >> 6), 0x2C0 - (rollAngle >> 4) * 3, 0);
     }
-    if ((shot->flags & 1) && (*(u16 *)((u8 *)shot + 0xBC) & 2)) {
+    if ((shot->flags & 1) && (((SHOT0D_WORK *)shot)->state.work_flags & 2)) {
         shot->pos.y -= 0x20;
         shot->fixed.y = shot->pos.y << 16;
         Hit_sphere_add(&shot->pos, 0x20, 0, 0x8000, shot->x1, (s32 *)((u8 *)shot + 0xC4), 0x04880000, 0, 0x80);
@@ -3823,13 +3823,13 @@ void Shot13_die_try(SHOT13_WORK *actor) {
    height changed while on the ground, so the step is undone; 2 the floor was looked up (not airborne). */
 void Shot13_map_step(UpdateActor *actor) {
     SHOT13_STATE *state = (SHOT13_STATE *)((u8 *)actor + 0xCC);
-    u16 pitch = M2C_FIELD(actor, u16 *, 0x54);
+    u16 pitch = *(u16 *)&((SHOT13_WORK *)actor)->pitch;
     s32 floorY;
 
-    M2C_FIELD(actor, s16 *, 0x54) = 0;
-    M2C_FIELD(actor, s32 *, 0xEC) = 0;
+    ((SHOT13_WORK *)actor)->pitch = 0;
+    ((SHOT13_WORK *)actor)->state.map_flags = 0;
     if (Obj_map_collide(actor) & 0xF00) {
-        M2C_FIELD(actor, s32 *, 0xEC) |= 1;
+        ((SHOT13_WORK *)actor)->state.map_flags |= 1;
     }
     if ((s8)actor->x74 == 0) {
         floorY = Obj_ground_height_get((u8 *)actor);
@@ -3837,15 +3837,15 @@ void Shot13_map_step(UpdateActor *actor) {
             if ((s8)actor->pad75[0] == 0) {
                 actor->pos = actor->prevPos;
                 actor->fixed = actor->prevFixed;
-                M2C_FIELD(actor, s32 *, 0xEC) |= 4;
+                ((SHOT13_WORK *)actor)->state.map_flags |= 4;
             }
         } else {
             actor->pos.y = floorY;
-            M2C_FIELD(actor, s32 *, 0x38) = floorY << 16;
+            ((SHOT13_WORK *)actor)->prev_y_fixed = floorY << 16;
         }
         state->map_flags |= 2;
     }
-    M2C_FIELD(actor, u16 *, 0x54) = pitch;
+    *(u16 *)&((SHOT13_WORK *)actor)->pitch = pitch;
 }
 
 /* Draws the glow slightly above the actor. */

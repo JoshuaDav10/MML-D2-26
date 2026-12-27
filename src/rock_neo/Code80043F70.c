@@ -60,14 +60,14 @@ void Blast_init(EFFECT80_WORK *actor) {
                 child->flags = 5;
                 child->kind = 0x80;
                 child->variant = 5;
-                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)&actor->pos_x;
+                *(Vec_80043F70 *)&((EFFECT80_WORK *)child)->pos_x = *(Vec_80043F70 *)&actor->pos_x;
             }
             child = Effect_alloc();
             if (child != 0) {
                 child->flags = 0x45;
                 child->kind = 0x80;
                 child->variant = 6;
-                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)&actor->pos_x;
+                *(Vec_80043F70 *)&((EFFECT80_WORK *)child)->pos_x = *(Vec_80043F70 *)&actor->pos_x;
             }
         } else {
             kind = flags & 0xF;

@@ -7809,9 +7809,9 @@ void Actor3D_map_step(UpdateActor *actor) {
     ACTOR3D_STATE *probe = &actor->state;
     s32 floorY;
 
-    M2C_FIELD(actor, s32 *, 0x35C) = 0;
+    ((ACTOR3D_WORK *)actor)->state.map_flags = 0;
     if (Obj_map_collide(actor) & 0xF00) {
-        M2C_FIELD(actor, s32 *, 0x35C) |= 1;
+        ((ACTOR3D_WORK *)actor)->state.map_flags |= 1;
     }
     if ((s8)actor->x74 == 0) {
         floorY = Obj_ground_height_get((u8 *)actor);
@@ -7819,7 +7819,7 @@ void Actor3D_map_step(UpdateActor *actor) {
             if ((s8)actor->pad75[0] == 0) {
                 actor->pos = actor->prevPos;
                 actor->fixed = actor->prevFixed;
-                M2C_FIELD(actor, s32 *, 0x35C) |= 4;
+                ((ACTOR3D_WORK *)actor)->state.map_flags |= 4;
             }
         } else {
             actor->pos.y = floorY;
@@ -9333,8 +9333,8 @@ void Big_actor02_act_patrol(u8 *work) {
         work[0xAC] = 1;
         *(s16 *)(own + 8) = 0;
     case 1:
-        dx = *(s16 *)(player + 0x14) - Big_actor02_act10_box_x;
-        dz = *(s16 *)(player + 0x18) - Big_actor02_act10_box_z;
+        dx = ((PLAYER_WORK *)player)->x - Big_actor02_act10_box_x;
+        dz = ((PLAYER_WORK *)player)->z - Big_actor02_act10_box_z;
         if ((u32)dx < (u32)Big_actor02_act10_box_w && (u32)dz < (u32)Big_actor02_act10_box_d) {
             work[9] = 0xA;
             work[0xD] = 9;
@@ -9351,7 +9351,7 @@ void Big_actor02_act_patrol(u8 *work) {
         }
         if (*(u32 *)(work + 0x80) <= 0xC7FFF) {
             work[0xAC] = work[0xAD];
-            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x80, player + 0x1C, *(s16 *)(player + 0x56), 0x800) == 0) {
+            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x80, player + 0x1C, ((PLAYER_WORK *)player)->heading, 0x800) == 0) {
                 work[9] = 3;
                 work[0xD] = 0xD;
                 *(s16 *)(work + 0xA) = 0;
@@ -9362,7 +9362,7 @@ void Big_actor02_act_patrol(u8 *work) {
             break;
         }
         if (*(s16 *)(own + 0x3C) == 0 && *(u32 *)(work + 0x80) > 0x200000) {
-            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x400, player + 0x1C, *(s16 *)(player + 0x56), 0x800) == 0) {
+            if (Vec_facing_check_fixed(work + 0x1C, *(s16 *)(work + 0x56), 0x400, player + 0x1C, ((PLAYER_WORK *)player)->heading, 0x800) == 0) {
                 work[9] = 3;
                 work[0xD] = 0xC;
                 *(s16 *)(work + 0xA) = 0;
@@ -10545,9 +10545,9 @@ void Shot06_main(UpdateActor *shot) {
     if ((s8) shot->padE[1] == 6) {
         shot->padE[1] = 0;
     }
-    spherePos[0] = M2C_FIELD(shot, u16 *, 0x90);
-    spherePos[1] = M2C_FIELD(shot, u16 *, 0x92);
-    spherePos[2] = M2C_FIELD(shot, u16 *, 0x94);
+    spherePos[0] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_x;
+    spherePos[1] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_y;
+    spherePos[2] = *(u16 *)&((SHOT06_WORK *)shot)->sprite_z;
     if (!(shot->pad3[0] & 1)) {
         if (shot->padA[0] != 0) {
             Hit_sphere_add(spherePos, 0x20, 0, 0x4000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);
@@ -12122,13 +12122,13 @@ void Shot13_die_try(SHOT13_WORK *actor) {
    height changed while on the ground, so the step is undone; 2 the floor was looked up (not airborne). */
 void Shot13_map_step(UpdateActor *actor) {
     SHOT13_STATE *state = (SHOT13_STATE *)((u8 *)actor + 0xCC);
-    u16 pitch = M2C_FIELD(actor, u16 *, 0x54);
+    u16 pitch = *(u16 *)&((SHOT13_WORK *)actor)->pitch;
     s32 floorY;
 
-    M2C_FIELD(actor, s16 *, 0x54) = 0;
-    M2C_FIELD(actor, s32 *, 0xEC) = 0;
+    ((SHOT13_WORK *)actor)->pitch = 0;
+    ((SHOT13_WORK *)actor)->state.map_flags = 0;
     if (Obj_map_collide(actor) & 0xF00) {
-        M2C_FIELD(actor, s32 *, 0xEC) |= 1;
+        ((SHOT13_WORK *)actor)->state.map_flags |= 1;
     }
     if ((s8)actor->x74 == 0) {
         floorY = Obj_ground_height_get((u8 *)actor);
@@ -12136,15 +12136,15 @@ void Shot13_map_step(UpdateActor *actor) {
             if ((s8)actor->pad75[0] == 0) {
                 actor->pos = actor->prevPos;
                 actor->fixed = actor->prevFixed;
-                M2C_FIELD(actor, s32 *, 0xEC) |= 4;
+                ((SHOT13_WORK *)actor)->state.map_flags |= 4;
             }
         } else {
             actor->pos.y = floorY;
-            M2C_FIELD(actor, s32 *, 0x38) = floorY << 16;
+            ((SHOT13_WORK *)actor)->prev_y_fixed = floorY << 16;
         }
         state->map_flags |= 2;
     }
-    M2C_FIELD(actor, u16 *, 0x54) = pitch;
+    *(u16 *)&((SHOT13_WORK *)actor)->pitch = pitch;
 }
 
 #include "stage_vec_801162ec.h"
