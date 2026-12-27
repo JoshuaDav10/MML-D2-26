@@ -23,9 +23,9 @@ void Actor_run_all(void)
 void Big_actor_run_all(void)
 {
     extern u8 *D_800989D0;
-    extern u8 D_800C3580[];
+    extern u8 Big_actor_pool[];
 
-    for (D_800989D0 = D_800C3580; D_800989D0 < D_800C3580 + 0x1690; D_800989D0 += 0x5a4) {
+    for (D_800989D0 = Big_actor_pool; D_800989D0 < Big_actor_pool + 0x1690; D_800989D0 += 0x5a4) {
         if (*(s8 *)D_800989D0 & D_800989D0[6] & 1) {
             (*(void (****)())0x1f80005c)[D_800989D0[2]][D_800989D0[4]]();
         }
@@ -39,10 +39,10 @@ void Big_actor_run_all(void)
 void Pl_shot_run_all(void)
 {
     extern u8 *D_800988F8;
-    extern u8 D_800BFB20[];
+    extern u8 Pl_shot_pool[];
     extern void (*D_80089820[])();
 
-    for (D_800988F8 = D_800BFB20; D_800988F8 < D_800BFB20 + 0x10C0; D_800988F8 += 0x10C) {
+    for (D_800988F8 = Pl_shot_pool; D_800988F8 < Pl_shot_pool + 0x10C0; D_800988F8 += 0x10C) {
         if (*(s8 *)D_800988F8 & D_800988F8[6] & 1) {
             D_80089820[D_800988F8[2]]();
         }
@@ -73,9 +73,9 @@ void Shot_run_all(void)
 void Effect_run_stage_all(void)
 {
     extern u8 *D_800988E4;
-    extern u8 D_800A3B40[];
+    extern u8 Effect_pool[];
 
-    for (D_800988E4 = D_800A3B40; D_800988E4 < D_800A3B40 + 0x1200; D_800988E4 += 0x48) {
+    for (D_800988E4 = Effect_pool; D_800988E4 < Effect_pool + 0x1200; D_800988E4 += 0x48) {
         if (*(s8 *)D_800988E4 & D_800988E4[6] & 1) {
             if (D_800988E4[2] < 0x80) {
                 (*(void (***)())0x1F800064)[D_800988E4[2]](D_800988E4);
@@ -90,9 +90,9 @@ void Effect_run_stage_all(void)
 void Effect_run_main_all(void)
 {
     extern u8 *D_800988E4;
-    extern u8 D_800A3B40[];
+    extern u8 Effect_pool[];
     extern void (*D_80089858[])();
-    for (D_800988E4 = D_800A3B40; D_800988E4 < D_800A3B40 + 0x1200; D_800988E4 += 0x48) {
+    for (D_800988E4 = Effect_pool; D_800988E4 < Effect_pool + 0x1200; D_800988E4 += 0x48) {
         if (*(s8 *)D_800988E4 & D_800988E4[6] & 1) {
             if (D_800988E4[2] >= 0x80) {
                 D_80089858[D_800988E4[2]]();
@@ -106,9 +106,9 @@ void Effect_run_main_all(void)
 void Eve_work_run_all(void)
 {
     extern u8 *D_800988F0;
-    extern u8 D_800A2D08[];
+    extern u8 Eve_work_pool[];
 
-    for (D_800988F0 = D_800A2D08; D_800988F0 < D_800A2D08 + 0x240; D_800988F0 += 0x24) {
+    for (D_800988F0 = Eve_work_pool; D_800988F0 < Eve_work_pool + 0x240; D_800988F0 += 0x24) {
         if (*(s8 *)D_800988F0 & D_800988F0[6] & 1) {
             (*(void (***)())0x1F800068)[D_800988F0[2]](D_800988F0);
         }
@@ -120,9 +120,9 @@ void Eve_work_run_all(void)
 void Small_obj_run_all(void)
 {
     extern u8 *D_80098924;
-    extern u8 D_800BF118[];
+    extern u8 Small_obj_pool[];
 
-    for (D_80098924 = D_800BF118; D_80098924 < D_800BF118 + 0xa00; D_80098924 += 0x50) {
+    for (D_80098924 = Small_obj_pool; D_80098924 < Small_obj_pool + 0xa00; D_80098924 += 0x50) {
         if (*(s8 *)D_80098924 & D_80098924[6] & 1) {
             (*(void (***)())0x1f80006c)[D_80098924[2]](D_80098924);
         }

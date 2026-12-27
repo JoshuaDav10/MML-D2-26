@@ -1070,7 +1070,7 @@ void Actor_draw_all(void)
     typedef struct { u8 b[0x5A4]; } A_80028DE0;
     typedef struct { u8 b[0x3C0]; } B_80028DE0;
     extern s32 D_80098824;
-    extern A_80028DE0 D_800C3580[];
+    extern A_80028DE0 Big_actor_pool[];
     extern B_80028DE0 Actor_pool[];
     extern u8 Game_work[];
     extern s32 D_800D9BE4;
@@ -1089,7 +1089,7 @@ void Actor_draw_all(void)
     i = 4;
     do {
         i -= 1;
-        actor = D_800C3580[i].b;
+        actor = Big_actor_pool[i].b;
         if ((s8)Game_work[0x50] == 0x17) {
             if (*(s8 *)actor & actor[6] & 2) {
                 func_8002831C(actor);
@@ -1539,14 +1539,14 @@ void Shot_draw_all(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0x81]; u8 body[0x84]; } Object_80029A38;
     extern void (*Obj_draw_tbl[])();
-    extern Object_80029A38 D_800BFB20[];
+    extern Object_80029A38 Pl_shot_pool[];
     extern Object_80029A38 Shot_pool[];
     u32 i;
     Object_80029A38 *obj;
     s32 flags;
 
     for (i = 0; i < 0x10; i++) {
-        obj = &D_800BFB20[i];
+        obj = &Pl_shot_pool[i];
         flags = obj->flags;
         if (flags & obj->mask & 2) {
             Obj_draw_tbl[(flags & 0x1C) >> 2](obj->body, flags);
@@ -1566,13 +1566,13 @@ void Effect_draw_all(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x34]; } Effect_80029B10;
     extern void (*Obj_draw_tbl[])();
-    extern Effect_80029B10 D_800A3B40[];
+    extern Effect_80029B10 Effect_pool[];
     u32 i;
     Effect_80029B10 *effect;
     s32 flags;
 
     for (i = 0; i < 0x40; i++) {
-        effect = &D_800A3B40[i];
+        effect = &Effect_pool[i];
         flags = effect->flags;
         if (flags & effect->mask & 2) {
             Obj_draw_tbl[(flags & 0x1C) >> 2](effect->body, flags);
@@ -1585,13 +1585,13 @@ void Small_object_draw_all(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x3C]; } Effect_80029B94;
     extern void (*Obj_draw_tbl[])();
-    extern Effect_80029B94 D_800BF118[];
+    extern Effect_80029B94 Small_obj_pool[];
     u32 i;
     Effect_80029B94 *effect;
     s32 flags;
 
     for (i = 0; i < 0x20; i++) {
-        effect = &D_800BF118[i];
+        effect = &Small_obj_pool[i];
         flags = effect->flags;
         if (flags & effect->mask & 2) {
             Obj_draw_tbl[(flags & 0x1C) >> 2](effect->body, flags);

@@ -5942,3 +5942,38 @@ rock_neo,D_800BBB20,Bg_layer2_speed_x,Automatic horizontal scroll speed of backg
 rock_neo,D_800C1B92,Game_start_flags,Game_work byte 0x82; bit 0 is a loaded game and bit 7 is a title demonstration,yes
 rock_neo,D_80098AA9,Title_step,Title task step within its current state,yes
 rock_neo,D_800C4C78,Scene_actor_slot3,Pointer in scene actor slot 3,yes
+rock_neo,D_800C3580,Big_actor_pool,Four large actor slots of 0x5A4 bytes each,yes
+rock_neo,D_800989F0,Pl_shot_live_bits,Bit for each allocated player shot slot,yes
+rock_neo,D_800BFB20,Pl_shot_pool,16 player shot slots of 0x10C bytes each,yes
+rock_neo,D_80098838,Effect_live_bits,Two bit words recording allocated effect slots,yes
+rock_neo,D_8009883C,Effect_live_bits_second,Second word of the effect live bits for slots 32 through 63,yes
+rock_neo,D_800A3B40,Effect_pool,64 effect slots of 0x48 bytes each,yes
+rock_neo,D_800987EC,Eve_work_live_bits,Bit for each allocated event work slot,yes
+rock_neo,D_800A2D08,Eve_work_pool,16 event work slots of 0x24 bytes each,yes
+rock_neo,D_800BF118,Small_obj_pool,32 small object slots of 0x50 bytes each,yes
+rock_neo,D_800BC730,Sce_camera_work,Scripted camera work record including follow state and the fixed-point vectors,yes
+rock_neo,D_800BC733,Sce_camera_follow,Scripted camera follows an actor when nonzero,yes
+rock_neo,D_800BC739,Sce_camera_actor_slot,Scene actor slot followed by the scripted camera,yes
+rock_neo,D_800BC740,Sce_camera_target_x,Fixed-point target X component of the scripted camera,yes
+rock_neo,D_800BC744,Sce_camera_target_y,Fixed-point target Y component of the scripted camera,yes
+rock_neo,D_800BC748,Sce_camera_target_z,Fixed-point target Z component of the scripted camera,yes
+rock_neo,D_800BC7D0,Sce_camera_origin_x,Fixed-point camera origin X,yes
+rock_neo,D_800BC7D4,Sce_camera_origin_y,Fixed-point camera origin Y,yes
+rock_neo,D_800BC7D8,Sce_camera_origin_z,Fixed-point camera origin Z,yes
+rock_neo,D_800BC7E0,Sce_camera_actor_offset_x,Fixed-point offset X from the followed actor,yes
+rock_neo,D_800BC7E4,Sce_camera_actor_offset_y,Fixed-point offset Y from the followed actor,yes
+rock_neo,D_800BC7E8,Sce_camera_actor_offset_z,Fixed-point offset Z from the followed actor,yes
+rock_neo,D_80089790,Sce_stage_area_enter_tbl,Area setup routine for each stage,yes
+rock_neo,D_800DD600,Pl_joint_offsets,Pointer to player model part offset vectors,yes
+rock_neo,D_80097CFC,Pl_joint_scale,Scale applied to player joint matrices,yes
+rock_neo,D_8008A0D8,Weapon1_shot_mode_tbl,Weapon 1 shot mode function table,yes
+rock_neo,D_80097DA0,Weapon1_shot_body_box,Weapon 1 shot body box pointer target,yes
+rock_neo,D_80097DAC,Weapon1_shot_sprite_page_tbl,Weapon 1 sprite page word by attack level,yes
+rock_neo,D_80097DCC,Weapon1_shot_sprite_size_tbl,Weapon 1 sprite size by attack level,yes
+rock_neo,D_80097DD4,Weapon1_shot_speed_tbl,Weapon 1 shot speed by distance level,yes
+rock_neo,D_8009A5A0,Debris_look0,Debris model appearance selected for first colour row,yes
+rock_neo,D_8009A5D0,Debris_look1,Debris model appearance selected for second colour row,yes
+rock_neo,D_8009A600,Debris_look2,Debris model appearance selected for third colour row,yes
+rock_neo,D_8009A630,Debris_look3,Debris model appearance selected for fourth colour row,yes
+rock_neo,D_8009A660,Debris_look4,Debris model appearance selected for fifth colour row,yes
+rock_neo,D_800986D0,Pickup_colors_frame,Frame when pickup colours were last refreshed,yes

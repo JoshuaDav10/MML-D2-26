@@ -8470,7 +8470,7 @@ void Scene41_cue_0_18(SCENE_WORK *scene) {
 }
 
 extern s16 Scene41_shake_y_tbl[];
-extern s32 D_800BC7D4;
+extern s32 Sce_camera_origin_y;
 
 /* Cue of shot 0 part 19: starts action 2 of the slot 2 and 3 actors, spawns two effects of kind 5
    at frame 0xA, and from frame 0x3C shakes the scripted camera up and down. */
@@ -8513,14 +8513,14 @@ void Scene41_cue_0_19(SCENE_WORK *scene) {
         break;
     }
     if (scene->cue_step != 0) {
-        D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
+        Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
     }
 }
 
 /* Cue of shot 1: hides the slot 2 and 3 actors, asks for a seamless change to area 0 and shakes
    the camera. */
 void Scene41_cue_1_0(u8 *scene) {
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_y;
     extern s16 Scene41_shake_y_tbl[];
     void Scene41_area_change_set();
 
@@ -8529,7 +8529,7 @@ void Scene41_cue_1_0(u8 *scene) {
         **(s8 **)(scene + 0x30) &= ~2;
         Scene41_area_change_set(0, 0);
     }
-    D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
+    Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
 }
 
 /* Cue of shot 2: asks for a seamless change to area 1, changes the player's animation and face
@@ -8538,7 +8538,7 @@ void Scene41_cue_1_0(u8 *scene) {
 void Scene41_cue_2_0(void *scene) {
     void Scene41_area_change_set();
     extern u8 Player_place_anim;
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_y;
     extern s16 Scene41_shake_y_tbl[];
     u8 *bytes = scene;
     u8 *player = (u8 *)&Player_work;
@@ -8556,7 +8556,7 @@ void Scene41_cue_2_0(void *scene) {
         Player_place_anim = 0x88;
         break;
     }
-    D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
+    Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
     if (*(s32 *)(bytes + 0x10) >= 0x33) {
         *(u16 *)(player + 0x43C) += 3;
         *(s32 *)(player + 0x430) = *(s16 *)(player + 0x438) << 16;
@@ -8568,7 +8568,7 @@ void Scene41_cue_2_0(void *scene) {
 /* Cue of shot 3: shows the slot 2 and 3 actors and starts their action 1, switches the slot 2 one
    to action 3 at frame 0x3C, and shakes the camera. */
 void Scene41_cue_3_0(Scene_80111564 *scene) {
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_y;
     extern s16 Scene41_shake_y_tbl[];
     if (scene->timer == 0) {
         scene->first->flags |= 2;
@@ -8582,14 +8582,14 @@ void Scene41_cue_3_0(Scene_80111564 *scene) {
         scene->first->state = 3;
         scene->first->step = 0;
     }
-    D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
+    Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
 }
 
 /* Cue of shot 4: frees the slot 2 and 3 actors, asks for a seamless change to area 0, fades to
    white at frame 0x55, shakes the camera, plays sound 0xA1 at random after frame 0x50 and moves
    the player along +Z until frame 0x64. */
 void Scene41_cue_4_0(SCENE_WORK *scene) {
-    extern s32 Player_place_z_fixed, D_800BC7D4;
+    extern s32 Player_place_z_fixed, Sce_camera_origin_y;
     extern s16 Player_place_x, Player_place_z, Scene41_shake_y_tbl[];
     void Actor_free();
     void Sound_call();
@@ -8613,7 +8613,7 @@ void Scene41_cue_4_0(SCENE_WORK *scene) {
         ((void (*)(s32))Screen_fade_start)(0xE);
         break;
     }
-    D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
+    Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
     if (M2C_FIELD(scene, s32 *, 0x10) > 0x50 && !(rand() & 7)) {
         Sound_call(0xA1, 0, 0);
     }
@@ -8642,7 +8642,7 @@ void Scene41_cue_5_0(SCENE_WORK *scene) {
     extern s16 Player_place_x;
     extern s16 Player_place_z;
     extern s16 Player_place_heading;
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_y;
     extern s16 Scene41_shake_y_tbl[];
 
     switch (scene->substep) {
@@ -8697,7 +8697,7 @@ void Scene41_cue_5_0(SCENE_WORK *scene) {
         }
         break;
     }
-    D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
+    Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
     if (Sce_skip_check()) {
         scene->xA |= 1;
     }
@@ -8715,7 +8715,7 @@ void Scene41_cue_5_1(SCENE_WORK *scene) {
         scene->actors[3][9] = 5;
         scene->actors[3][0xA] = 0;
     }
-    D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
+    Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 17;
 }
 
 void Obj_work_flag_change();
@@ -8730,10 +8730,10 @@ void Scene41_cue_5_2(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0x46) {
         scene->cue_step = 0;
-        D_800BC7D4 = 0;
+        Sce_camera_origin_y = 0;
     }
     if (scene->cue_step != 0) {
-        D_800BC7D4 = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 15;
+        Sce_camera_origin_y = Scene41_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 15;
     }
 }
 

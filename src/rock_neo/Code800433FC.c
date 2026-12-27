@@ -112,12 +112,12 @@ void Weapon0_hit_effect_spawn(u8 *actor) {
 }
 
 M2C_UNK Obj_mover_add(void *);
-extern s32 (*D_8008A0D8[])();
+extern s32 (*Weapon1_shot_mode_tbl[])();
 
 /* Each frame of weapon 1's shot (kind 0x81): runs the routine for its mode (byte 8), then
    queues it for the test against solid objects. */
 void Weapon1_shot_run_queued(void *shot) {
-    D_8008A0D8[M2C_FIELD(shot, u8 *, 8)]();
+    Weapon1_shot_mode_tbl[M2C_FIELD(shot, u8 *, 8)]();
     Obj_mover_add(shot);
 }
 
@@ -128,10 +128,10 @@ void Weapon1_shot_init(u8 *actor) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800437F8;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800437F8;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800437F8;
-    extern u8 D_80097DA0[];
-    extern s32 D_80097DAC[];
-    extern u8 D_80097DCC[];
-    extern u8 D_80097DD4[];
+    extern u8 Weapon1_shot_body_box[];
+    extern s32 Weapon1_shot_sprite_page_tbl[];
+    extern u8 Weapon1_shot_sprite_size_tbl[];
+    extern u8 Weapon1_shot_speed_tbl[];
     extern u8 Player_work[];
     void ApplyMatrix();
     void RotMatrixYXZ();
@@ -152,7 +152,7 @@ void Weapon1_shot_init(u8 *actor) {
     Weapon1_refill_wait_reset();
     *(s32 *)(actor + 0xC4) = 0;
     *(s32 *)(actor + 0xC8) = 0;
-    *(u8 **)(actor + 0x78) = D_80097DA0;
+    *(u8 **)(actor + 0x78) = Weapon1_shot_body_box;
     rot.vx = Camera_aim_pitch();
     rot.vy = *(u16 *)(actor + 0x64) & 0xFFF;
     rot.vz = 0;
@@ -164,7 +164,7 @@ void Weapon1_shot_init(u8 *actor) {
     rot.vx = dir.vx;
     rot.vy = dir.vy;
     rot.vz = dir.vz;
-    speed = D_80097DD4[*(s8 *)(Player_work + 0x4FE)];
+    speed = Weapon1_shot_speed_tbl[*(s8 *)(Player_work + 0x4FE)];
     *(s16 *)(actor + 0x44) = (rot.vx * speed) >> 4;
     *(s16 *)(actor + 0x46) = (rot.vy * speed) >> 4;
     *(s16 *)(actor + 0x48) = (rot.vz * speed) >> 4;
@@ -173,7 +173,7 @@ void Weapon1_shot_init(u8 *actor) {
     *(s16 *)(actor + 0x4E) = 0;
     *(s16 *)(actor + 0x50) = 0;
     *(s32 *)(actor + 0x88) = 0x3D48002E;
-    model = D_80097DAC[*(s8 *)(Player_work + 0x4FC)];
+    model = Weapon1_shot_sprite_page_tbl[*(s8 *)(Player_work + 0x4FC)];
     *(s32 *)(actor + 0x8C) = 0x2E808080;
     *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14) = *(u16 *)(actor + 0x1E);
     *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16) = *(u16 *)(actor + 0x22);
@@ -183,7 +183,7 @@ void Weapon1_shot_init(u8 *actor) {
     *(SVec_800437F8 *)(actor + 0x2C) = *(SVec_800437F8 *)(actor + 0x14);
     actor[0x96] = 0xC0;
     actor[0x97] = 0x60;
-    *(s16 *)(actor + 0x98) = D_80097DCC[*(s8 *)(Player_work + 0x4FC)];
+    *(s16 *)(actor + 0x98) = Weapon1_shot_sprite_size_tbl[*(s8 *)(Player_work + 0x4FC)];
     *(s16 *)(actor + 0x7C) = 0;
     actor[0xB] = 0;
     Weapon1_fire_stub(actor, &matrix);
@@ -208,7 +208,7 @@ void Weapon1_shot_init(u8 *actor) {
 void Weapon1_shot_move(u8 *actor) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80043A8C;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80043A8C;
-    extern u8 D_80097DD4[];
+    extern u8 Weapon1_shot_speed_tbl[];
     extern u8 Player_work[];
     void VectorNormalS();
     void Vec_turn_toward();
@@ -263,7 +263,7 @@ void Weapon1_shot_move(u8 *actor) {
                     actor[3] = 0;
                 }
                 *(SVec_80043A8C *)(actor + 0xA4) = turned;
-                speed = D_80097DD4[*(s8 *)(Player_work + 0x4FE)];
+                speed = Weapon1_shot_speed_tbl[*(s8 *)(Player_work + 0x4FE)];
                 *(s16 *)(actor + 0x44) = (turned.vx * speed) >> 4;
                 *(s16 *)(actor + 0x46) = (turned.vy * speed) >> 4;
                 *(s16 *)(actor + 0x48) = (turned.vz * speed) >> 4;

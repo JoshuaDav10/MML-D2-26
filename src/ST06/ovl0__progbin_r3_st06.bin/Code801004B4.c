@@ -3680,7 +3680,7 @@ typedef struct {
    kind 0x29 that fly past; ends with the player turning and walking off. A skip goes to the next
    step. The struct names eye and zoom are the player's place record and place animation. */
 void Scene1B_step1(Scene_80106B98 *work) {
-    extern u8 D_800BC730[];
+    extern u8 Sce_camera_work[];
     void Camera_move_to();
     s32 Vec_heading();
     u8 *Shot_alloc();
@@ -3688,7 +3688,7 @@ void Scene1B_step1(Scene_80106B98 *work) {
     double func_80069038(double, long long);
     s32 func_80069530(double);
     Player_80106B98 *player = (Player_80106B98 *)&Player_work;
-    Camera_80106B98 *camera = (Camera_80106B98 *)D_800BC730;
+    Camera_80106B98 *camera = (Camera_80106B98 *)Sce_camera_work;
     Actor_80106B98 *actor = work->partner;
     Fixed_80106B98 target;
     s32 i;

@@ -208,7 +208,7 @@ s32 Shot_weapon_ready(void) {
     typedef struct { s32 w[4]; } Counts_80037440;
     typedef struct { u8 flags; u8 pad1; u8 kind; u8 pad3[0x109]; } Shot_80037440;
     extern u8 Player_work[];
-    extern Shot_80037440 D_800BFB20[];
+    extern Shot_80037440 Pl_shot_pool[];
     extern s32 D_8009856C, D_80098570, D_80098574, D_80098578;
     extern u8 D_800899E0[][16];
     s32 weapon;
@@ -222,8 +222,8 @@ s32 Shot_weapon_ready(void) {
     D_80098574 = 0;
     D_80098578 = 0;
     for (i = 0; i < 0x10; i++) {
-        if (D_800BFB20[i].flags & 1) {
-            n = D_800BFB20[i].kind - 0x80;
+        if (Pl_shot_pool[i].flags & 1) {
+            n = Pl_shot_pool[i].kind - 0x80;
             if (n < 0x10) {
                 ((u8 *)&D_8009856C)[n]++;
             }

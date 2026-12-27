@@ -822,7 +822,7 @@ void Scene23_end(SCENE_WORK *scene) {
 }
 
 extern s16 Scene23_shake_y_tbl[];
-extern s32 D_800BC7D4;
+extern s32 Sce_camera_origin_y;
 
 /* Cue 0 of shot 0 in scene 0x23. At frame 0x1E clears byte 0xD of the slot 0, 1 and 6 actors and
    starts the camera shake (scene byte 6); from frame 0x23 on, three spells (byte 7) lay a
@@ -847,7 +847,7 @@ void Scene23_cue_0_0(SCENE_WORK *scene) {
         break;
     }
     if (scene->cue_step != 0) {
-        D_800BC7D4 = Scene23_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
+        Sce_camera_origin_y = Scene23_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
     }
     if (scene->x7 != 0) {
         func_80101E90(0x80, 0x80, 0x80, 2);
@@ -864,7 +864,7 @@ void Scene23_cue_0_1(SCENE_WORK *scene) {
     switch (scene->cue_time) {
     case 0:
         scene->cue_step = 0;
-        D_800BC7D4 = 0;
+        Sce_camera_origin_y = 0;
         object = *scene->actors;
         object[9] = 2;
         object[0xA] = 0;
@@ -875,11 +875,11 @@ void Scene23_cue_0_1(SCENE_WORK *scene) {
         break;
     case 0xFA:
         scene->cue_step = 0;
-        D_800BC7D4 = 0;
+        Sce_camera_origin_y = 0;
         break;
     }
     if (scene->cue_step != 0) {
-        D_800BC7D4 = Scene23_shake_small_y_tbl[*(u16 *)0x1F800002 & 3] << 0x10;
+        Sce_camera_origin_y = Scene23_shake_small_y_tbl[*(u16 *)0x1F800002 & 3] << 0x10;
     }
 }
 

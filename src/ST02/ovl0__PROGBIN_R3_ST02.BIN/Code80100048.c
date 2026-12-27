@@ -1131,8 +1131,8 @@ typedef struct {
    is skipped it fades and asks for stage 3 area 1, clearing flags 0x600 and 0. */
 void Scene04_main(void *work) {
     extern s16 Screen_fade_state;
-    extern s32 D_800BC7D0;
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_x;
+    extern s32 Sce_camera_origin_y;
     extern s16 Scene04_shake_y_tbl[];
     extern s16 Scene04_shake_x_tbl[];
     extern u8 Player_work[];
@@ -1188,13 +1188,13 @@ void Scene04_main(void *work) {
         }
         switch (Scene04_shake_mode) {
         case 0:
-            D_800BC7D4 = 0;
+            Sce_camera_origin_y = 0;
             break;
         case 1:
-            D_800BC7D4 = Scene04_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
+            Sce_camera_origin_y = Scene04_shake_y_tbl[*(u16 *)0x1F800002 & 3] << 16;
             break;
         case 2:
-            D_800BC7D0 = Scene04_shake_x_tbl[*(u16 *)0x1F800002 & 1] << 16;
+            Sce_camera_origin_x = Scene04_shake_x_tbl[*(u16 *)0x1F800002 & 1] << 16;
             break;
         }
         Sce_cue_update();

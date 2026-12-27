@@ -80,9 +80,9 @@ void Scene56_start(SCENE_WORK *scene) {
     extern s16 Player_place_rot_x;
     extern s16 Player_place_heading;
     extern s16 Player_place_rot_z;
-    extern s32 D_800BC740;
-    extern s32 D_800BC744;
-    extern s32 D_800BC748;
+    extern s32 Sce_camera_target_x;
+    extern s32 Sce_camera_target_y;
+    extern s32 Sce_camera_target_z;
     extern s32 D_800BC770;
     extern s32 D_800BC774;
     extern s32 D_800BC778;
@@ -104,9 +104,9 @@ void Scene56_start(SCENE_WORK *scene) {
         Player_place_y_fixed = Player_place_y << 16;
         Player_place_z_fixed = Player_place_z << 16;
         Sce_camera_start(0, 0, 0);
-        D_800BC740 = 0xFFEE0000;
-        D_800BC744 = 0xFF690000;
-        D_800BC748 = 0xFFCC0000;
+        Sce_camera_target_x = 0xFFEE0000;
+        Sce_camera_target_y = 0xFF690000;
+        Sce_camera_target_z = 0xFFCC0000;
         D_800BC770 = 0x10000000;
         D_800BC774 = 0;
         D_800BC778 = 0;
@@ -151,10 +151,10 @@ typedef struct {
 void Scene56_play(SCENE_WORK *scene) {
     extern s16 Screen_fade_state;
     extern u8 Camera_mode;
-    extern Camera_801004B4 D_800BC730;
+    extern Camera_801004B4 Sce_camera_work;
     extern u8 Area_change_work[];
     void Camera_reset();
-    Camera_801004B4 *camera = &D_800BC730;
+    Camera_801004B4 *camera = &Sce_camera_work;
     Fade_801004B4 *fade = (Fade_801004B4 *)Area_change_work;
     u8 *player = (u8 *)&Player_work;
     s8 step;

@@ -4,10 +4,10 @@
 /* Releases one of the 4 big actor slots (0x5A4 bytes each): marks it in D_80098B64 for
  * Obj_free_commit to free, and clears its state byte. A slot that is not live is not marked. */
 void Big_actor_free(u8 *slot) {
-    extern u8 D_800C3580[];
+    extern u8 Big_actor_pool[];
     extern u32 D_80098B64;
     extern u32 Big_actor_live_bits;
-    u32 index = (u32)(slot - D_800C3580) / 0x5A4;
+    u32 index = (u32)(slot - Big_actor_pool) / 0x5A4;
 
     D_80098B64 |= 0x80000000U >> index;
     D_80098B64 &= Big_actor_live_bits;
@@ -27,51 +27,51 @@ void Shot_free(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 16 slots of the 0x10C-byte pool at D_800BFB20 (the weapon
+/* Releases one of the 16 slots of the 0x10C-byte pool at Pl_shot_pool (the weapon
  * programs use it for the player's shots). Freed for reuse by Obj_free_commit. */
 void Pl_shot_free(u8 *slot) {
-    extern u8 D_800BFB20[];
+    extern u8 Pl_shot_pool[];
     extern u32 D_80098A60;
-    extern u32 D_800989F0;
-    u32 index = (u32)(slot - D_800BFB20) / 0x10C;
+    extern u32 Pl_shot_live_bits;
+    u32 index = (u32)(slot - Pl_shot_pool) / 0x10C;
 
     D_80098A60 |= 0x80000000U >> index;
-    D_80098A60 &= D_800989F0;
+    D_80098A60 &= Pl_shot_live_bits;
     *slot = 0;
 }
 
 /* Releases one of the 64 effect slots (0x48 bytes each, class 0x80, two bit words
  * of 32), taken with Effect_alloc. The slot is freed for reuse by Obj_free_commit. */
 void Effect_free(u8 *slot) {
-    extern u8 D_800A3B40[];
+    extern u8 Effect_pool[];
     extern u32 D_800988C8[];
-    extern u32 D_80098838[];
-    u32 index = (u32)(slot - D_800A3B40) / 72;
+    extern u32 Effect_live_bits[];
+    u32 index = (u32)(slot - Effect_pool) / 72;
 
     D_800988C8[index >> 5] |= 0x80000000U >> (index & 0x1F);
-    D_800988C8[index >> 5] &= D_80098838[index >> 5];
+    D_800988C8[index >> 5] &= Effect_live_bits[index >> 5];
     *slot = 0;
 }
 
 /* Releases one of the 0x24-byte event work slots. Freed for reuse by Obj_free_commit. */
 void Close_EVE_WORK(u8 *slot) {
-    extern u8 D_800A2D08[];
+    extern u8 Eve_work_pool[];
     extern u32 D_80098818;
-    extern u32 D_800987EC;
-    u32 index = (u32)(slot - D_800A2D08) / 36;
+    extern u32 Eve_work_live_bits;
+    u32 index = (u32)(slot - Eve_work_pool) / 36;
 
     D_80098818 |= 0x80000000U >> index;
-    D_80098818 &= D_800987EC;
+    D_80098818 &= Eve_work_live_bits;
     *slot = 0;
 }
 
-/* Releases one of the 32 small object slots at D_800BF118 (0x50 bytes each;
+/* Releases one of the 32 small object slots at Small_obj_pool (0x50 bytes each;
  * what they have in common is unknown). Freed for reuse by Obj_free_commit. */
 void Small_obj_free(u8 *slot) {
-    extern u8 D_800BF118[];
+    extern u8 Small_obj_pool[];
     extern u32 D_80098A4C;
     extern u32 Small_obj_live_bits;
-    u32 index = (u32)(slot - D_800BF118) / 0x50;
+    u32 index = (u32)(slot - Small_obj_pool) / 0x50;
 
     D_80098A4C |= 0x80000000U >> index;
     D_80098A4C &= Small_obj_live_bits;
@@ -80,16 +80,16 @@ void Small_obj_free(u8 *slot) {
 
 extern s32 Shot_live_bits;
 extern s32 Actor_live_bits;
-extern s32 D_800987EC;
+extern s32 Eve_work_live_bits;
 extern s32 D_80098808;
 extern s32 D_8009880C;
 extern s32 D_80098818;
-extern s32 D_80098838;
-extern s32 D_8009883C;
+extern s32 Effect_live_bits;
+extern s32 Effect_live_bits_second;
 extern s32 D_800988C8;
 extern s32 D_800988CC;
 extern s32 Small_obj_live_bits;
-extern s32 D_800989F0;
+extern s32 Pl_shot_live_bits;
 extern s32 D_80098A4C;
 extern s32 D_80098A60;
 extern s32 Big_actor_live_bits;
@@ -124,13 +124,13 @@ void Obj_free_commit(void) {
     D_800988CC = 0;
     D_80098818 = 0;
     D_80098A4C = 0;
-    D_800989F0 &= ~pl_shots;
+    Pl_shot_live_bits &= ~pl_shots;
     Actor_live_bits &= ~actors;
     Big_actor_live_bits &= ~big;
     Shot_live_bits &= ~shots;
-    D_80098838 &= ~effects0;
-    D_8009883C &= ~effects1;
-    D_800987EC &= ~events;
+    Effect_live_bits &= ~effects0;
+    Effect_live_bits_second &= ~effects1;
+    Eve_work_live_bits &= ~events;
     Small_obj_live_bits &= ~small;
 }
 

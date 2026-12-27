@@ -96,11 +96,11 @@ void Debris_spawn(u8 *pos, u32 count, u32 colors, u32 type) {
     extern u16 Debris_angle_step_tbl[];
     extern s16 Debris_speed_tbl[];
     extern u16 Debris_rise_speed_tbl[];
-    extern u8 D_8009A5A0[];
-    extern u8 D_8009A5D0[];
-    extern u8 D_8009A600[];
-    extern u8 D_8009A630[];
-    extern u8 D_8009A660[];
+    extern u8 Debris_look0[];
+    extern u8 Debris_look1[];
+    extern u8 Debris_look2[];
+    extern u8 Debris_look3[];
+    extern u8 Debris_look4[];
     extern u8 *Effect_alloc();
     extern int rand();
     extern int rcos();
@@ -133,26 +133,26 @@ void Debris_spawn(u8 *pos, u32 count, u32 colors, u32 type) {
             pick = rand() & 0xFF;
             limit = colors >> 24;
             if (pick < limit) {
-                *(u8 **)(piece + 0x44) = D_8009A5A0;
+                *(u8 **)(piece + 0x44) = Debris_look0;
                 piece[9] = 0;
             } else {
                 limit += (u8)(colors >> 16);
                 if (pick < limit) {
-                    *(u8 **)(piece + 0x44) = D_8009A5D0;
+                    *(u8 **)(piece + 0x44) = Debris_look1;
                     piece[9] = 1;
                 } else {
                     limit += (u8)(colors >> 8);
                     if (pick < limit) {
-                        *(u8 **)(piece + 0x44) = D_8009A600;
+                        *(u8 **)(piece + 0x44) = Debris_look2;
                         piece[9] = 2;
                     } else {
                         limit += (u8)colors;
                         if (pick < limit) {
-                            *(u8 **)(piece + 0x44) = D_8009A630;
+                            *(u8 **)(piece + 0x44) = Debris_look3;
                             piece[9] = 3;
                         } else {
                             piece[3] = 1;
-                            *(u8 **)(piece + 0x44) = D_8009A660;
+                            *(u8 **)(piece + 0x44) = Debris_look4;
                             piece[9] = 4;
                         }
                     }
@@ -219,7 +219,7 @@ void Pickup_main(u8 *actor) {
     typedef struct {
         u32 tag; u32 color; s32 xy0; u32 uv0; s32 xy1; u32 uv1; s32 xy2; u32 uv2; s32 xy3; u32 uv3;
     } Quad_8004602C;
-    extern s32 D_800986D0;
+    extern s32 Pickup_colors_frame;
     extern void (*Pickup_mode_tbl[])();
     extern Frame_8004602C Pickup_sparkle_uv_tbl[];
     extern u8 Pickup_sparkle_size_tbl[];
@@ -229,7 +229,7 @@ void Pickup_main(u8 *actor) {
     u32 uv0, uv1, uv2, uv3;
     s32 xy;
 
-    if (D_800986D0 != *(u16 *)0x1F800002) {
+    if (Pickup_colors_frame != *(u16 *)0x1F800002) {
         Pickup_colors_set();
     }
     Pickup_mode_tbl[actor[8]](actor);

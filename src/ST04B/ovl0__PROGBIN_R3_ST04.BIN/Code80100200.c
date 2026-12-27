@@ -3217,7 +3217,7 @@ void func_80106568();
 void Camera_reset();
 void Moji_task_kill();
 s32 Sce_skip_check();
-extern u8 D_800BC730[];
+extern u8 Sce_camera_work[];
 extern u8 Camera_mode;
 
 typedef struct { s16 x, y, z, pad; } Vec16_801061D8;
@@ -3269,7 +3269,7 @@ typedef struct {
  * walks off and hands camera and player back. Skipping the scene from step 0x15 on sets
  * flags 0x618 and 0x20 and goes straight to the last step. */
 void Actor0F_r2_scene(void *arg) {
-    Camera_801061D8 *camera = (Camera_801061D8 *)&D_800BC730;
+    Camera_801061D8 *camera = (Camera_801061D8 *)&Sce_camera_work;
     Player_801061D8 *player = (Player_801061D8 *)&Player_work;
     s16 turn;
     s32 unused[4];

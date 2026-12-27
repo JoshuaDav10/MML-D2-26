@@ -105,7 +105,7 @@ void *Target_find_ahead(u8 *self, s32 turn, u32 range, s32 limit) {
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_80035C90 pos; u8 pad1c[0x64]; u32 reach; u8 pad84[0x33C]; } Enemy_80035C90;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_80035C90 pos; u8 pad1c[0x64]; u32 reach; u8 pad84[0x520]; } Big_80035C90;
     extern Enemy_80035C90 Actor_pool[];
-    extern Big_80035C90 D_800C3580[];
+    extern Big_80035C90 Big_actor_pool[];
     s32 rsin();
     s32 rcos();
     void VectorNormalS();
@@ -162,7 +162,7 @@ void *Target_find_ahead(u8 *self, s32 turn, u32 range, s32 limit) {
     }
     found = -1;
     for (i = 0; i < 4; i++) {
-        big = &D_800C3580[i];
+        big = &Big_actor_pool[i];
         if (big->flags & 3) {
             if (range >= big->reach) {
                 there = big->pos;
@@ -181,9 +181,9 @@ void *Target_find_ahead(u8 *self, s32 turn, u32 range, s32 limit) {
         }
     }
     if (found >= 0) {
-        target = D_800C3580[found].pos;
+        target = Big_actor_pool[found].pos;
         target.pad = 1;
-        result = &D_800C3580[found];
+        result = &Big_actor_pool[found];
     }
     return result;
 }
@@ -197,7 +197,7 @@ void Obj_player_dist_update(void) {
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x64]; u32 dist[2]; } Body_8003606C;
     extern Player_8003606C Player_work[];
     extern struct { u8 b[0x3C0]; } Actor_pool[];
-    extern struct { u8 b[0x5A4]; } D_800C3580[];
+    extern struct { u8 b[0x5A4]; } Big_actor_pool[];
     extern struct { u8 b[0x10C]; } Shot_pool[];
     SVec_8003606C here;
     SVec_8003606C unused;
@@ -227,7 +227,7 @@ void Obj_player_dist_update(void) {
         } while (i < 0x10);
         i = 0;
         do {
-            body = (Body_8003606C *)&D_800C3580[i];
+            body = (Body_8003606C *)&Big_actor_pool[i];
             i++;
             if ((body->flags | 1) != 0) {
                 dx = (body->pos.vx - here.vx) >> 1;
@@ -270,31 +270,31 @@ void *Obj_work_get(s32 id) {
     typedef struct { u8 b[0x24]; } R24_80036294;
     typedef struct { u8 b[0x50]; } R50_80036294;
     extern Pl_80036294 Player_work[];
-    extern R10C_80036294 D_800BFB20[], Shot_pool[];
+    extern R10C_80036294 Pl_shot_pool[], Shot_pool[];
     extern R3C0_80036294 Actor_pool[];
-    extern R5A4_80036294 D_800C3580[];
-    extern R48_80036294 D_800A3B40[];
-    extern R24_80036294 D_800A2D08[];
-    extern R50_80036294 D_800BF118[];
+    extern R5A4_80036294 Big_actor_pool[];
+    extern R48_80036294 Effect_pool[];
+    extern R24_80036294 Eve_work_pool[];
+    extern R50_80036294 Small_obj_pool[];
     s32 Obj_class_from_id();
 
     switch (Obj_class_from_id(id & 0xFF)) {
     case 0:
         return &Player_work[id & 0xF];
     case 0x10:
-        return &D_800BFB20[id & 0xF];
+        return &Pl_shot_pool[id & 0xF];
     case 0x20:
         return &Actor_pool[id & 0x1F];
     case 0x40:
-        return &D_800C3580[id & 0x1F];
+        return &Big_actor_pool[id & 0x1F];
     case 0x60:
         return &Shot_pool[id & 0x1F];
     case 0x80:
-        return &D_800A3B40[id & 0x3F];
+        return &Effect_pool[id & 0x3F];
     case 0xC0:
-        return &D_800A2D08[id & 0x1F];
+        return &Eve_work_pool[id & 0x1F];
     case 0xE0:
-        return &D_800BF118[id & 0x1F];
+        return &Small_obj_pool[id & 0x1F];
     default:
         return 0;
     }

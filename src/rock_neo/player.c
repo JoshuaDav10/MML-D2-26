@@ -3168,9 +3168,9 @@ s32 Pl_examine_check(PL_WORK* pl) {
     typedef struct { u8 b[0x10C]; } Actor10C_800411DC;
     typedef struct { u8 b[0x50]; } Part_800411DC;
     extern Actor3C0_800411DC Actor_pool[];
-    extern Actor5A4_800411DC D_800C3580[];
+    extern Actor5A4_800411DC Big_actor_pool[];
     extern Actor10C_800411DC Shot_pool[];
-    extern Part_800411DC D_800BF118[];
+    extern Part_800411DC Small_obj_pool[];
     s32 Pl_front_box_check(PL_WORK*, s16*, HitShortVec*, s16*);
     s32 Camera_in_move(void);
     s32 rsin();
@@ -3211,7 +3211,7 @@ s32 Pl_examine_check(PL_WORK* pl) {
                 }
             }
         }
-        for (object = (u8*)D_800C3580, i = 0; i < 4; i++, object += 0x5A4) {
+        for (object = (u8*)Big_actor_pool, i = 0; i < 4; i++, object += 0x5A4) {
             if ((SOLID->flags & 3) == 3 && SOLID->box != 0) {
                 distance = Pl_front_box_check(pl, SOLID->pos, &SOLID->rot, SOLID->box);
                 if (distance != 0 && distance < nearest) {
@@ -3229,7 +3229,7 @@ s32 Pl_examine_check(PL_WORK* pl) {
                 }
             }
         }
-        for (part = D_800BF118, i = 0, object = (u8*)part; i < 0x20; i++, object += 0x50, part++) {
+        for (part = Small_obj_pool, i = 0, object = (u8*)part; i < 0x20; i++, object += 0x50, part++) {
             u8 flags = part->b[0];
 
             if ((flags & 3) == 3 && SOLID->box != 0) {

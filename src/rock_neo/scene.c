@@ -71,9 +71,9 @@ extern s32 Sce_area_step; // lui-accessed (not sdata)
 extern s32 D_80098A00; // lui-accessed (not sdata)
 extern s32 Sce_actor_live_bits;    // lui-accessed (not sdata)
 extern s32 D_800ACDBC[];
-extern s32 D_800BC740;
-extern s32 D_800BC744;
-extern s32 D_800BC748;
+extern s32 Sce_camera_target_x;
+extern s32 Sce_camera_target_y;
+extern s32 Sce_camera_target_z;
 extern s32 D_800BC770;
 extern s32 D_800BC774;
 extern s32 D_800BC778;
@@ -589,15 +589,15 @@ void Sce_exit_lock_set_list(u8 *objects, u8 *states) {
 
 #include "stage_vec4.h"
 
-extern u8 D_800BC730;
-extern u8 D_800BC733;
-extern u8 D_800BC739;
-extern s32 D_800BC7D0;
-extern s32 D_800BC7D4;
-extern s32 D_800BC7D8;
-extern s32 D_800BC7E0;
-extern s32 D_800BC7E4;
-extern s32 D_800BC7E8;
+extern u8 Sce_camera_work;
+extern u8 Sce_camera_follow;
+extern u8 Sce_camera_actor_slot;
+extern s32 Sce_camera_origin_x;
+extern s32 Sce_camera_origin_y;
+extern s32 Sce_camera_origin_z;
+extern s32 Sce_camera_actor_offset_x;
+extern s32 Sce_camera_actor_offset_y;
+extern s32 Sce_camera_actor_offset_z;
 void Camera_orbit_set(StageVec4 *, s16, s16, s16);
 void Camera_look_from_set(StageVec4 *, StageVec4 *);
 
@@ -607,23 +607,23 @@ void Camera_look_from_set(StageVec4 *, StageVec4 *);
  * or, when byte 8 is set, at the point at 0x70 plus the origin. With a distance
  * near 0, which some stages set, it stands at the point at 0x10 itself. */
 void Sce_camera_apply(void) {
-    u8 *camera = &D_800BC730;
+    u8 *camera = &Sce_camera_work;
     StageVec4 target;
     StageVec4 eye;
 
-    if (D_800BC733 == 0) {
-        target.x = (D_800BC740 + D_800BC7D0) >> 16;
-        target.y = (D_800BC744 + D_800BC7D4) >> 16;
-        target.z = (D_800BC748 + D_800BC7D8) >> 16;
+    if (Sce_camera_follow == 0) {
+        target.x = (Sce_camera_target_x + Sce_camera_origin_x) >> 16;
+        target.y = (Sce_camera_target_y + Sce_camera_origin_y) >> 16;
+        target.z = (Sce_camera_target_z + Sce_camera_origin_z) >> 16;
     } else {
-        u8 *actor = Scene_work.actors[D_800BC739];
+        u8 *actor = Scene_work.actors[Sce_camera_actor_slot];
 
-        D_800BC740 = *(s32 *)(actor + 0x1C) + D_800BC7E0;
-        D_800BC744 = *(s32 *)(actor + 0x20) + D_800BC7E4;
-        D_800BC748 = *(s32 *)(actor + 0x24) + D_800BC7E8;
-        target.x = D_800BC740 >> 16;
-        target.y = D_800BC744 >> 16;
-        target.z = D_800BC748 >> 16;
+        Sce_camera_target_x = *(s32 *)(actor + 0x1C) + Sce_camera_actor_offset_x;
+        Sce_camera_target_y = *(s32 *)(actor + 0x20) + Sce_camera_actor_offset_y;
+        Sce_camera_target_z = *(s32 *)(actor + 0x24) + Sce_camera_actor_offset_z;
+        target.x = Sce_camera_target_x >> 16;
+        target.y = Sce_camera_target_y >> 16;
+        target.z = Sce_camera_target_z >> 16;
     }
     if (camera[8] == 0) {
         Camera_orbit_set(&target, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
@@ -658,13 +658,13 @@ void Camera_swing_set(s32);
  * camera works from; the point looked at, heading, pitch and distance start from
  * the game camera's; all speeds are zeroed. */
 void Sce_camera_start(s16 x, s16 y, s16 z) {
-    D_800BC7D0 = x << 16;
+    Sce_camera_origin_x = x << 16;
     Camera_mode = 3;
-    D_800BC7D4 = y << 16;
-    D_800BC7D8 = z << 16;
-    D_800BC740 = D_800A39A0 << 16;
-    D_800BC744 = D_800A39A4 << 16;
-    D_800BC748 = D_800A39A8 << 16;
+    Sce_camera_origin_y = y << 16;
+    Sce_camera_origin_z = z << 16;
+    Sce_camera_target_x = D_800A39A0 << 16;
+    Sce_camera_target_y = D_800A39A4 << 16;
+    Sce_camera_target_z = D_800A39A8 << 16;
     D_800BC770 = (D_800A3968 & 0xFFF) << 16;
     D_800BC774 = (Camera_pitch & 0xFFF) << 16;
     D_800BC778 = (D_800A3964 & 0xFFF) << 16;
@@ -677,9 +677,9 @@ void Sce_camera_start(s16 x, s16 y, s16 z) {
 
 /* Sets the point the scripted camera looks at. No caller found in the C source. */
 void Sce_camera_target_set(s32 x, s32 y, s32 z) {
-    D_800BC740 = x << 16;
-    D_800BC744 = y << 16;
-    D_800BC748 = z << 16;
+    Sce_camera_target_x = x << 16;
+    Sce_camera_target_y = y << 16;
+    Sce_camera_target_z = z << 16;
 }
 
 /* Sets how the scripted camera stands to the point it looks at: x is the heading,
@@ -843,7 +843,7 @@ void Sce_camera_move(void) {
     void Draw_scale_2(void);
     void Draw_scale_4(void);
     SCENE_WORK *scene = &Scene_work;
-    Camera_8001EC0C *camera = (Camera_8001EC0C *)&D_800BC730;
+    Camera_8001EC0C *camera = (Camera_8001EC0C *)&Sce_camera_work;
     s32 done;
 
     if (*(s32 *)Sce_camera_script != -1) {
@@ -1112,7 +1112,7 @@ s32 Sce_stage_load(void) {
 /* Enters an area of the loaded stage: loads the area's file, runs the stage's
  * setup for it, gives the player the chosen weapons and restarts the systems. */
 unknown_t Sce_area_enter(void) {
-    extern void (*D_80089790[])();
+    extern void (*Sce_stage_area_enter_tbl[])();
     void Pl_equip_file_load(void);
     void Obj_work_flag_change();
     void Draw_queues_init(void);
@@ -1137,7 +1137,7 @@ unknown_t Sce_area_enter(void) {
         Obj_work_flag_change(0x3FE, 0x80);
         Obj_free_commit();
     }
-    D_80089790[stage]();
+    Sce_stage_area_enter_tbl[stage]();
     if (Scene_work.active == 0) {
         *(u8 *)0x1F800074 = 0;
         if (Area_change_state != -1) {

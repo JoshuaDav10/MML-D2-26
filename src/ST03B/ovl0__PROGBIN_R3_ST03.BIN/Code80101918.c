@@ -1462,7 +1462,7 @@ void Scene1C_step0(SCENE_WORK *scene) {
     }
 }
 
-extern u8 D_800BC730[];
+extern u8 Sce_camera_work[];
 void Moji_task_kill(s32);
 
 /* Scene 0x1C, step 1. After message 0x6D, walks the slot 0 actor in and holds
@@ -1517,7 +1517,7 @@ void Scene1C_step1(void *arg) {
         s32 target[3];
     } Camera_80103EBC;
     Event_80103EBC *scene = arg;
-    Camera_80103EBC *camera = (Camera_80103EBC *)&D_800BC730;
+    Camera_80103EBC *camera = (Camera_80103EBC *)&Sce_camera_work;
     Player_80103EBC *player = (Player_80103EBC *)&Player_work;
 
     switch (scene->step) {
@@ -1710,9 +1710,9 @@ M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
 s16 Vec_heading(u8 *, void *);
 void Actor_free(s32);
 void Moji_task_kill(s32);
-extern s32 D_800BC740;
-extern s32 D_800BC744;
-extern s32 D_800BC748;
+extern s32 Sce_camera_target_x;
+extern s32 Sce_camera_target_y;
+extern s32 Sce_camera_target_z;
 extern s32 D_800BC770;
 extern s32 D_800BC774;
 extern s32 D_800BC778;
@@ -1742,9 +1742,9 @@ void Scene1F_step1(u8 *scene) {
         Player_place_heading = Vec_heading(player + 0x438, M2C_FIELD(scene, u8 **, 0x24) + 0x14);
         Player_place_rot_z = 0;
         Sce_camera_start(0, 0, 0);
-        D_800BC740 = 0xF6400000;
-        D_800BC744 = 0xFF7C0000;
-        D_800BC748 = 0xAEB90000;
+        Sce_camera_target_x = 0xF6400000;
+        Sce_camera_target_y = 0xFF7C0000;
+        Sce_camera_target_z = 0xAEB90000;
         D_800BC770 = 0x08000000;
         D_800BC774 = 0;
         D_800BC778 = 0;

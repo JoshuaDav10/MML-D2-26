@@ -381,7 +381,7 @@ void Scene0A_cue_1_0(SCENE_WORK *scene) {
 }
 
 #include "stage_w6_records.h"
-extern W6Slot100B98 D_800A3B40[];
+extern W6Slot100B98 Effect_pool[];
 extern W6Scene100B98 D_80105BDC[];
 u8 *Effect_alloc();
 void Effect_free(void *);
@@ -397,7 +397,7 @@ void Scene0A_cue_2_0(SCENE_WORK *scene) {
             Actor_free(*(s32 *)((u8 *)scene + 0x24 + i * 4));
         }
         for (i = 0; i < 0x40; i++) {
-            Effect_free(&D_800A3B40[i]);
+            Effect_free(&Effect_pool[i]);
         }
         for (i = 4; i < 7; i++) {
             Sce_actor_spawn(&D_80105BDC[i - 4]);
@@ -460,7 +460,7 @@ void Scene0A_cue_4_0(SCENE_WORK *scene) {
             Actor_free(*(s32 *)((u8 *)scene + 0x24 + i * 4));
         }
         for (i = 0; i < 0x40; i++) {
-            Effect_free(&D_800A3B40[i]);
+            Effect_free(&Effect_pool[i]);
         }
         Bg_layers = 3;
         for (i = 0xC; i < 0xF; i++) {

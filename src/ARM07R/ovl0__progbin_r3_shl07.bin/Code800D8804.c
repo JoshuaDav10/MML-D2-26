@@ -45,7 +45,7 @@ s32 rand();
 void Weapon7_pickups_pull(u8 *shot)
 {
     extern s16 Weapon7_pull_tbl[];
-    extern struct { u8 bytes[0x48]; } D_800A3B40[];
+    extern struct { u8 bytes[0x48]; } Effect_pool[];
     extern struct { u8 bytes[0xC]; } Debris_body_box_tbl[];
     A3SVec mouth, at, before, moved;
     A3Vec gap;
@@ -61,7 +61,7 @@ void Weapon7_pickups_pull(u8 *shot)
     reach = Weapon_range_get(Player_work, 7);
     pull = Weapon7_pull_tbl[D_800B56E0];
     for (i = 0; i < 0x40; i++) {
-        u8 *pickup = D_800A3B40[i].bytes;
+        u8 *pickup = Effect_pool[i].bytes;
 
         if (*(s8 *)pickup != 0 && pickup[2] == 0x87 && pickup[8] < 5) {
             at = *(A3SVec *)(pickup + 0x38);

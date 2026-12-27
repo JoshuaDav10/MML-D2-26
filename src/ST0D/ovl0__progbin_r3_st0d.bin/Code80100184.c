@@ -1256,9 +1256,9 @@ void Scene53_player_place(void) {
 u8 *Actor_alloc(void);
 s32 Pl_control_take_try(void *);
 void Sce_camera_start();
-extern s32 D_800BC740;
-extern s32 D_800BC744;
-extern s32 D_800BC748;
+extern s32 Sce_camera_target_x;
+extern s32 Sce_camera_target_y;
+extern s32 Sce_camera_target_z;
 extern s32 D_800BC770;
 extern s32 D_800BC774;
 extern s32 D_800BC778;
@@ -1286,9 +1286,9 @@ void Scene53_main(SCENE_WORK *scene) {
             }
             ((void (*)(void))Scene53_player_place)();
             ((void (*)(s32, s32, s32))Sce_camera_start)(0, 0, 0);
-            *(s32 *)&D_800BC740 = 0xFE610000;
-            *(s32 *)&D_800BC744 = 0xFEE90000;
-            *(s32 *)&D_800BC748 = 0xFF130000;
+            *(s32 *)&Sce_camera_target_x = 0xFE610000;
+            *(s32 *)&Sce_camera_target_y = 0xFEE90000;
+            *(s32 *)&Sce_camera_target_z = 0xFF130000;
             *(s32 *)&D_800BC770 = 0x0C000000;
             *(s32 *)&D_800BC774 = 0x01500000;
             *(s32 *)&D_800BC778 = 0x02000000;

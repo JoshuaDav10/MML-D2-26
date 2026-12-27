@@ -65,10 +65,10 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
 /* Closes every live work slot whose model data lies below 0x80190000, the memory
    that is about to be loaded over. */
 void func_8002FBF4(void) {
-    extern u8 Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
-    extern u8 D_800A3B40[], D_800BF118[];
-    extern s32 Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits, Small_obj_live_bits;
-    extern s32 D_80098838[];
+    extern u8 Actor_pool[], Big_actor_pool[], Pl_shot_pool[], Shot_pool[];
+    extern u8 Effect_pool[], Small_obj_pool[];
+    extern s32 Actor_live_bits, Big_actor_live_bits, Pl_shot_live_bits, Shot_live_bits, Small_obj_live_bits;
+    extern s32 Effect_live_bits[];
     void Obj_riders_release();
     void Actor_free();
     void Big_actor_free();
@@ -91,7 +91,7 @@ void func_8002FBF4(void) {
         }
     }
 
-    object = D_800C3580; /* big actors */
+    object = Big_actor_pool; /* big actors */
     flags = Big_actor_live_bits;
     for (i = 0; i < 4; i++, object += 0x5a4) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
@@ -100,8 +100,8 @@ void func_8002FBF4(void) {
         }
     }
 
-    object = D_800BFB20; /* player shots */
-    flags = D_800989F0;
+    object = Pl_shot_pool; /* player shots */
+    flags = Pl_shot_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x10c) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             Obj_riders_release(object);
@@ -118,9 +118,9 @@ void func_8002FBF4(void) {
         }
     }
 
-    slot = D_800A3B40; /* effects */
+    slot = Effect_pool; /* effects */
     for (i = 0; i < 2; i++) {
-        flags = D_80098838[i];
+        flags = Effect_live_bits[i];
         for (j = 0; j < 0x20; j++, slot += 0x48) {
             if ((flags << j) < 0 && *(u32 *)(slot + 0x14) < 0x80190000) {
                 Effect_free(slot);
@@ -128,7 +128,7 @@ void func_8002FBF4(void) {
         }
     }
 
-    object = D_800BF118; /* small objects */
+    object = Small_obj_pool; /* small objects */
     flags = Small_obj_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x50) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x14) < 0x80190000) {

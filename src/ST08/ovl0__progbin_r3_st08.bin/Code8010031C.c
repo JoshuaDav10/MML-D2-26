@@ -847,7 +847,7 @@ typedef struct {
 M2C_UNK Scene51_run(work)
     u8 *work;
 {
-    extern u8 D_800BC730[];
+    extern u8 Sce_camera_work[];
     extern s16 Screen_fade_state;
     extern u8 Sound_fade_bits;
     extern s8 Camera_mode;
@@ -874,7 +874,7 @@ M2C_UNK Scene51_run(work)
     M2C_UNK Text_arg_time_set();
     M2C_UNK Text_arg_count_set();
     M2C_UNK Text_arg_index_set();
-    Camera_801018CC *camera = (Camera_801018CC *)D_800BC730;
+    Camera_801018CC *camera = (Camera_801018CC *)Sce_camera_work;
 
     s32 slot = 0; /* first message task: its answer is read in case 9 */
 
@@ -1319,7 +1319,7 @@ typedef struct {
    something, praises it, thanks the player and walks away in three legs and is freed. A skip closes the text and
    marks the scene as skipped. */
 void Scene57_talk(void *work) {
-    extern Camera_80102498 D_800BC730;
+    extern Camera_80102498 Sce_camera_work;
     void Camera_return();
     void Camera_move_to();
     M2C_UNK Moji_task_kill();
@@ -1327,7 +1327,7 @@ void Scene57_talk(void *work) {
     void Actor_free();
     Scene_80102498 *scene = work;
     Player_80102498 *player = (Player_80102498 *)&Player_work;
-    Camera_80102498 *camera = &D_800BC730;
+    Camera_80102498 *camera = &Sce_camera_work;
     Person_80102498 *person = scene->person;
     void *other = scene->other;
     Fixed_80102498 eye;
@@ -3824,11 +3824,11 @@ typedef struct {
 /* A talk scene run by the actor: places the player, turns the two to each other, walks and talks. At the
    end sets flag 0x234 and sets byte 4 (routine) to 0 and byte 0xC to 0x2C. */
 void Actor1B_r1_mode0(void *arg) {
-    extern u8 D_800BC730[];
+    extern u8 Sce_camera_work[];
     void Pl_control_return();
     void Actor1B_r1_setup();
     Actor_801077AC *actor = arg;
-    Camera_801077AC *camera = (Camera_801077AC *)D_800BC730;
+    Camera_801077AC *camera = (Camera_801077AC *)Sce_camera_work;
     Player_801077AC *player = (Player_801077AC *)&Player_work;
     u16 turn, playerTurn;
 

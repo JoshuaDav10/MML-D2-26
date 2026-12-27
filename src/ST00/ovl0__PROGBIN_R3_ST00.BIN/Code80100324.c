@@ -572,7 +572,7 @@ void Scene01_cue_start(SCENE_WORK *scene) {
     scene->cue = Scene01_cue_tbl;
 }
 
-extern s32 D_800BC744[];
+extern s32 Sce_camera_target_y[];
 
 /* One frame of scene 0x01's cues: while the shake flag is 1, moves the camera's target
    2 up or down (changing every second frame); then, unless the shot is 0xFF, runs the current
@@ -580,9 +580,9 @@ extern s32 D_800BC744[];
 void Scene01_cue_run(SCENE_WORK *scene) {
     if (Scene01_shake_on == 1) {
         if (*(u16 *)0x1F800002 & 2) {
-            D_800BC744[0] += 0x20000;
+            Sce_camera_target_y[0] += 0x20000;
         } else {
-            D_800BC744[0] += -0x20000;
+            Sce_camera_target_y[0] += -0x20000;
         }
     }
     if (scene->shot != 0xFF) {
@@ -10482,7 +10482,7 @@ void Small_obj03_v3_fall_step(SMALL_OBJ_WORK *obj) {
     obj->y += M2C_FIELD(obj, s32 *, 0x44) >> 16;
     if (obj->y > 0) {
         Small_obj03_land_effect_spawn(obj);
-        D_800BC744[0] += 0x100000;
+        Sce_camera_target_y[0] += 0x100000;
         obj->step++;
     } else if ((rand() & 3) == 0) {
         Small_obj03_fall_effect_spawn(obj);
@@ -10491,9 +10491,9 @@ void Small_obj03_v3_fall_step(SMALL_OBJ_WORK *obj) {
 
 /* Moves the scripted camera's target back by 16, ending the jolt, then next step. */
 void Small_obj03_v3_fall_jolt_end(SMALL_OBJ_WORK *obj) {
-    extern s32 D_800BC744[];
+    extern s32 Sce_camera_target_y[];
 
-    D_800BC744[0] -= 0x100000;
+    Sce_camera_target_y[0] -= 0x100000;
     obj->step++;
 }
 
@@ -10592,7 +10592,7 @@ void Small_obj03_v4_push_step(u8 *obj) {
     if ((s8)++obj[0xD] == 7) {
         obj[0xD] = 0;
         obj[0xA]++;
-        D_800BC744[0] += 0x100000;
+        Sce_camera_target_y[0] += 0x100000;
     }
     *(u16 *)(obj + 0x3C) -= 0x49;
     if (!(rand() & 3)) {
@@ -10602,9 +10602,9 @@ void Small_obj03_v4_push_step(u8 *obj) {
 
 /* Moves the scripted camera's target back by 16, ending the jolt, then next step. */
 void Small_obj03_v4_push_jolt_end(SMALL_OBJ_WORK *obj) {
-    extern s32 D_800BC744[];
+    extern s32 Sce_camera_target_y[];
 
-    D_800BC744[0] -= 0x100000;
+    Sce_camera_target_y[0] -= 0x100000;
     obj->step++;
 }
 

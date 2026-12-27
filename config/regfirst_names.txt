@@ -3,4 +3,5 @@
 # the address names that tools/verify/patches/maspx.patch lists by their spelling.
 Map_area_grids
 Map_block_models
+Pl_joint_offsets
 Task_now

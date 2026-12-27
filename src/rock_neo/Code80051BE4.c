@@ -332,7 +332,7 @@ void Obj_riders_release(void *carrier) {
     extern s32 Shot_live_bits;
     extern u8 Player_work[];
     extern u8 Actor_pool[];
-    extern u8 D_800C3580[];
+    extern u8 Big_actor_pool[];
     extern u8 Shot_pool[];
     void Obj_rider_release();
     u8 *actor;
@@ -353,7 +353,7 @@ void Obj_riders_release(void *carrier) {
             Obj_rider_release(carrier, actor);
         }
     }
-    actor = D_800C3580;
+    actor = Big_actor_pool;
     used = Big_actor_live_bits;
     for (i = 0; i < 4; i++, actor += 0x5A4) {
         if ((used << i) < 0) {

@@ -615,7 +615,7 @@ void Scene06_main(void *arg) {
     extern s32 Cd_read_sync2();
     extern s8 Scene06_dim_on;
     extern s8 Scene06_shake_on;
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_y;
     extern s16 Scene06_shake_tbl[];
     extern M2C_UNK Sce_camera_move();
     extern M2C_UNK Sce_cue_update();
@@ -682,10 +682,10 @@ void Scene06_main(void *arg) {
             }
             switch (*(u8 *)&Scene06_shake_on) {
             case 0:
-                D_800BC7D4 = 0;
+                Sce_camera_origin_y = 0;
                 break;
             case 1:
-                D_800BC7D4 = Scene06_shake_tbl[*(u16 *)0x1F800002 & 3] << 16;
+                Sce_camera_origin_y = Scene06_shake_tbl[*(u16 *)0x1F800002 & 3] << 16;
                 break;
             }
             Sce_cue_update();
@@ -1877,7 +1877,7 @@ void Scene07_cue_player_hide(SCENE_WORK *scene) {
     }
 }
 
-extern u8 D_800A3B40[];
+extern u8 Effect_pool[];
 extern M2C_UNK D_8012EF28;
 
 /* Cue routine. First frame: frees all 64 effects and spawns one actor. */
@@ -1886,7 +1886,7 @@ void Scene07_cue_effects_clear(SCENE_WORK *scene) {
 
     if (scene->cue_time == 0) {
         for (i = 0; i < 0x40; i++) {
-            Effect_free(&D_800A3B40[i * 0x48]);
+            Effect_free(&Effect_pool[i * 0x48]);
         }
         Sce_actor_spawn(&D_8012EF28);
     }
@@ -3582,7 +3582,7 @@ RODATA_FILE(01);
  * is free while the camera follows, until something else sets step 7: message 0x35, then stage 8 area 2. */
 void Scene50_main(u8 *event) {
 #define MESSAGE_SHOWN (*(s32 *)Moji_flag & 0x8000000)
-    extern u8 D_800BC730[];
+    extern u8 Sce_camera_work[];
     extern s16 Player_heading;
     extern s32 Player_pos_fixed;
     extern s32 D_800B51D0;
@@ -3592,7 +3592,7 @@ void Scene50_main(u8 *event) {
     void Sce_flag_on(s32);
     s32 rsin(s32);
     s32 rcos(s32);
-    SceneCamera_801060D4 *camera = (SceneCamera_801060D4 *)D_800BC730;
+    SceneCamera_801060D4 *camera = (SceneCamera_801060D4 *)Sce_camera_work;
     u16 angle;
 
     switch (event[4]) {
@@ -19860,9 +19860,9 @@ void Shot22_scene_player_jump(SHOT_WORK *shot) {
     }
 }
 
-extern s32 D_800BC740;
-extern s32 D_800BC744;
-extern s32 D_800BC748;
+extern s32 Sce_camera_target_x;
+extern s32 Sce_camera_target_y;
+extern s32 Sce_camera_target_z;
 extern s32 D_800BC770;
 extern s32 D_800BC774;
 extern s32 D_800BC778;
@@ -19872,9 +19872,9 @@ extern s32 D_800BC778;
 void Shot22_scene_camera_start(SHOT_WORK *shot) {
     if (shot->xB >= 4) {
         Sce_camera_start(0, 0, 0);
-        D_800BC740 = shot->x << 16;
-        D_800BC744 = (M2C_FIELD(shot, s16 *, 0x16) - 0x12C) << 16;
-        D_800BC748 = M2C_FIELD(shot, s16 *, 0x18) << 16;
+        Sce_camera_target_x = shot->x << 16;
+        Sce_camera_target_y = (M2C_FIELD(shot, s16 *, 0x16) - 0x12C) << 16;
+        Sce_camera_target_z = M2C_FIELD(shot, s16 *, 0x18) << 16;
         D_800BC770 = (M2C_FIELD(shot, s16 *, 0x56) + 0x600) << 16;
         D_800BC774 = 0x1000000;
         D_800BC778 = 0x3000000;
@@ -22258,12 +22258,12 @@ typedef struct {
    there), show a message. Steps 10 to 14: the player disarms it, with a message. Byte 3 says which bomb: 1 and 2
    set flags 0x671 and 0x672 either way. Steps 7 and 15 release the player, free the bomb and clear flag 0x670. */
 void Small_obj1E_scene(void *bombArg) {
-    extern Camera_8012AB24 D_800BC730;
+    extern Camera_8012AB24 Sce_camera_work;
     extern Vec_8012AB24 D_80137820[];
     extern Vec_8012AB24 Small_obj1E_camera_tbl[][4];
     s32 Small_obj1E_all_done_try(void);
     Actor_8012AB24 *bomb = bombArg;
-    Camera_8012AB24 *camera = &D_800BC730;
+    Camera_8012AB24 *camera = &Sce_camera_work;
     Player_8012AB24 *player = (Player_8012AB24 *)&Player_work;
     Effect_8012AB24 *blast;
     Vec_8012AB24 *spot;
@@ -22770,12 +22770,12 @@ u8 Small_obj32_best_time_insert(u8 *run) {
 }
 
 extern s32 Small_obj_live_bits;
-extern u8 D_800BF118[];
+extern u8 Small_obj_pool[];
 
 /* Frees every live small object of kinds 0x0E, 0x18, 0x19 and 0x21 before the race. */
 void Small_obj32_area_clear(void) {
     s32 mask = Small_obj_live_bits;
-    u8 *object = D_800BF118;
+    u8 *object = Small_obj_pool;
     s32 i;
 
     for (i = 0; i < 0x20; i++, object += 0x50) {

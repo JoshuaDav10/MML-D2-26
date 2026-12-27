@@ -430,14 +430,14 @@ void *Big_actor_alloc(void) {
         u8 pad7C[0x528];
     } Object_80031498;
     extern s32 Big_actor_live_bits;
-    extern u8 D_800C3580[];
+    extern u8 Big_actor_pool[];
     Object_80031498 *object;
     typedef struct { s32 bits; } T80031498;
     s32 i;
     s32 used = Big_actor_live_bits;
 
     for (i = 0; i < 4; i++) {
-        object = (Object_80031498 *)D_800C3580 + i;
+        object = (Object_80031498 *)Big_actor_pool + i;
         if ((used << i) >= 0) {
             object->word10 = 0;
             object->word78 = 0;
@@ -509,19 +509,19 @@ void *Pl_shot_alloc(void) {
         s32 word78;
         u8 pad7C[0x90];
     } Object_80031518;
-    extern s32 D_800989F0;
-    extern u8 D_800BFB20[];
+    extern s32 Pl_shot_live_bits;
+    extern u8 Pl_shot_pool[];
     Object_80031518 *object;
     typedef struct { s32 bits; } T80031518;
     s32 i;
-    s32 used = D_800989F0;
+    s32 used = Pl_shot_live_bits;
 
     for (i = 0; i < 0x10; i++) {
-        object = (Object_80031518 *)D_800BFB20 + i;
+        object = (Object_80031518 *)Pl_shot_pool + i;
         if ((used << i) >= 0) {
             object->word10 = 0;
             object->word78 = 0;
-            ((T80031518 *)&D_800989F0)->bits = D_800989F0 | 0x80000000U >> i;
+            ((T80031518 *)&Pl_shot_live_bits)->bits = Pl_shot_live_bits | 0x80000000U >> i;
             object->kind = 0;
             object->step = 0;
             object->wordC = 0;
@@ -546,8 +546,8 @@ void *Effect_alloc(void) {
         s32 word10;
         u8 pad14[0x34];
     } Slot_80031618;
-    extern s32 D_80098838[];
-    extern u8 D_800A3B40[];
+    extern s32 Effect_live_bits[];
+    extern u8 Effect_pool[];
     Slot_80031618 *entry;
     typedef struct { s32 bits; } T1618;
     s32 word;
@@ -555,11 +555,11 @@ void *Effect_alloc(void) {
     s32 j;
 
     for (j = 0; j < 2; j++) {
-        word = D_80098838[j];
+        word = Effect_live_bits[j];
         for (i = 0; i < 0x20; i++) {
             if ((word << i) >= 0) {
-                ((T1618 *)&D_80098838[j])->bits = D_80098838[j] | 0x80000000U >> i;
-                entry = (Slot_80031618 *)D_800A3B40 + (i + (j << 5));
+                ((T1618 *)&Effect_live_bits[j])->bits = Effect_live_bits[j] | 0x80000000U >> i;
+                entry = (Slot_80031618 *)Effect_pool + (i + (j << 5));
                 entry->kind = 0;
                 entry->step = 0;
                 entry->wordC = 0;
@@ -585,18 +585,18 @@ void *Eve_work_alloc(void) {
         s32 word10;
         u8 pad14[0x10];
     } Slot_800316BC;
-    extern s32 D_800987EC;
-    extern u8 D_800A2D08[];
+    extern s32 Eve_work_live_bits;
+    extern u8 Eve_work_pool[];
     Slot_800316BC *entry;
     typedef struct { s32 bits; } T16BC;
     s32 i;
-    s32 used = D_800987EC;
+    s32 used = Eve_work_live_bits;
 
     for (i = 0; i < 0x10; i++) {
-        entry = (Slot_800316BC *)D_800A2D08 + i;
+        entry = (Slot_800316BC *)Eve_work_pool + i;
         if ((used << i) >= 0) {
             entry->word10 = 0;
-            ((T16BC *)&D_800987EC)->bits = D_800987EC | 0x80000000U >> i;
+            ((T16BC *)&Eve_work_live_bits)->bits = Eve_work_live_bits | 0x80000000U >> i;
             entry->kind = 0;
             entry->step = 0;
             entry->wordC = 0;
@@ -622,14 +622,14 @@ void *Small_obj_alloc(void) {
         u8 pad14[0x3C];
     } Slot_80031734;
     extern s32 Small_obj_live_bits;
-    extern u8 D_800BF118[];
+    extern u8 Small_obj_pool[];
     Slot_80031734 *entry;
     typedef struct { s32 bits; } T80031734;
     s32 i;
     s32 used = Small_obj_live_bits;
 
     for (i = 0; i < 0x20; i++) {
-        entry = (Slot_80031734 *)D_800BF118 + i;
+        entry = (Slot_80031734 *)Small_obj_pool + i;
         if ((used << i) >= 0) {
             entry->word10 = 0;
             ((T80031734 *)&Small_obj_live_bits)->bits = Small_obj_live_bits | 0x80000000U >> i;
@@ -657,12 +657,12 @@ void *Small_obj_alloc_at(s32 slot) {
         u8 pad14[0x3C];
     } Slot_800317AC;
     extern s32 Small_obj_live_bits;
-    extern u8 D_800BF118[];
+    extern u8 Small_obj_pool[];
     Slot_800317AC *entry;
 
     if (slot < 0x20) {
         if ((Small_obj_live_bits << slot) >= 0) {
-            entry = (Slot_800317AC *)D_800BF118 + slot;
+            entry = (Slot_800317AC *)Small_obj_pool + slot;
             Small_obj_live_bits |= 0x80000000U >> slot;
             entry->kind = 0;
             entry->step.whole = 0;

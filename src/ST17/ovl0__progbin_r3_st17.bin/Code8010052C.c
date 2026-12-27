@@ -12226,7 +12226,7 @@ void Scene34_cue_6_0(SCENE_WORK *scene) {
     M2C_UNK Actor_free(s32);
     M2C_UNK Scene34_area_change(M2C_UNK, M2C_UNK);
     M2C_UNK Scene34_bg_set(M2C_UNK, M2C_UNK);
-    extern s32 D_800BC7D4;
+    extern s32 Sce_camera_origin_y;
     extern u8 D_801212F0[];
     extern s16 D_80121978[];
 
@@ -12246,11 +12246,11 @@ void Scene34_cue_6_0(SCENE_WORK *scene) {
         break;
     case 0x50:
         scene->cue_step = 0;
-        D_800BC7D4 = 0;
+        Sce_camera_origin_y = 0;
         break;
     }
     if (scene->cue_step != 0) {
-        D_800BC7D4 = D_80121978[*(u16 *)0x1F800002 & 3] << 16;
+        Sce_camera_origin_y = D_80121978[*(u16 *)0x1F800002 & 3] << 16;
     }
 }
 

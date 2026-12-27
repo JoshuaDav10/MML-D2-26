@@ -246,7 +246,7 @@ void Pickup_colors_set(void) {
     extern u32 D_8008A578[];
     extern u32 D_8009A6C0[][5];
     extern u32 D_8009A710[][4];
-    extern s32 D_800986D0;
+    extern s32 Pickup_colors_frame;
     s32 frame;
     u32 i;
     s32 a, b, c, d, e;
@@ -258,7 +258,7 @@ void Pickup_colors_set(void) {
     b = (frame + 10) & 0x1F;
     c = (frame + 20) & 0x1F;
     d = (frame + 30) & 0x1F;
-    D_800986D0 = frame;
+    Pickup_colors_frame = frame;
     e = (frame + 40) & 0x1F;
     (*out)[0] = D_8008A378[0][a];
     (*out)[1] = D_8008A378[0][b];

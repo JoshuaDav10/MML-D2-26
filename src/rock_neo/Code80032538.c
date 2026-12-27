@@ -46,7 +46,7 @@ void Pl_model_build(u8 *obj) {
     void Pl_part_build();
     void RotMatrix();
     void ApplyMatrix();
-    extern SVec_800325D4 *D_800DD600;
+    extern SVec_800325D4 *Pl_joint_offsets;
     SVec_800325D4 *pose;
     SVec_800325D4 *offsets;
     SVec_800325D4 *body;
@@ -65,7 +65,7 @@ void Pl_model_build(u8 *obj) {
     RotMatrix(&rot, (Matrix_800325D4 *)0x1F8000C0);
     *(Matrix_800325D4 *)(obj + 0x1A8) = *(Matrix_800325D4 *)0x1F8000C0;
     pose = (SVec_800325D4 *)0x1F800120;
-    offsets = D_800DD600;
+    offsets = Pl_joint_offsets;
     Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
     Pl_part_build(obj, 0, &pose[1], &pose[0]);
     Pl_part_build(obj, 8, &pose[9], &offsets[8]);
@@ -351,7 +351,7 @@ void Pl_part_build(u8 *obj, s32 index, void *rot, s16 *offset) {
     void RotMatrix();
     void MulMatrix();
     void ScaleMatrix();
-    extern s32 D_80097CFC;
+    extern s32 Pl_joint_scale;
     Vec_800331A0 moved;
     Vec_800331A0 scale;
     SVec_800331A0 unused;
@@ -374,9 +374,9 @@ void Pl_part_build(u8 *obj, s32 index, void *rot, s16 *offset) {
     ((Obj_800331A0 *)obj)->pos[index].vy = (((Matrix_800331A0 *)0x1F8000C0)->t[1] + local.vy * 7 + 4) >> 3;
     ((Obj_800331A0 *)obj)->pos[index].vz = (((Matrix_800331A0 *)0x1F8000C0)->t[2] + local.vz * 7 + 4) >> 3;
     ((Matrix_800331A0 *)(obj + 0x1C8))[index] = *(Matrix_800331A0 *)0x1F8000C0;
-    scale.vx = D_80097CFC << *(u8 *)0x1F800074;
-    scale.vy = D_80097CFC << *(u8 *)0x1F800074;
-    scale.vz = D_80097CFC << *(u8 *)0x1F800074;
+    scale.vx = Pl_joint_scale << *(u8 *)0x1F800074;
+    scale.vy = Pl_joint_scale << *(u8 *)0x1F800074;
+    scale.vz = Pl_joint_scale << *(u8 *)0x1F800074;
     ScaleMatrix(&((Matrix_800331A0 *)(obj + 0x1C8))[index], &scale);
 }
 

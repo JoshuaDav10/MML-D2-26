@@ -241,18 +241,18 @@ void Obj_pools_clear(s32 clearPlayers) {
     typedef struct { u8 state, id, pad02[0x5A2]; } Slot5A4_8002E7A8;
     typedef struct { u8 state, id, pad02[0x5F2]; } Slot5F4_8002E7A8;
     extern Slot5F4_8002E7A8 Player_work[];
-    extern Slot10C_8002E7A8 D_800BFB20[];
+    extern Slot10C_8002E7A8 Pl_shot_pool[];
     extern Slot3C0_8002E7A8 Actor_pool[];
-    extern Slot5A4_8002E7A8 D_800C3580[];
+    extern Slot5A4_8002E7A8 Big_actor_pool[];
     extern Slot10C_8002E7A8 Shot_pool[];
-    extern Slot48_8002E7A8 D_800A3B40[];
-    extern Slot24_8002E7A8 D_800A2D08[];
-    extern Slot50_8002E7A8 D_800BF118[];
+    extern Slot48_8002E7A8 Effect_pool[];
+    extern Slot24_8002E7A8 Eve_work_pool[];
+    extern Slot50_8002E7A8 Small_obj_pool[];
     extern u8 Bg_layers[];
     void func_800177CC();
-    extern s32 D_800989F0, D_80098A60, Actor_live_bits, D_8009880C, Big_actor_live_bits, D_80098B64;
-    extern s32 Shot_live_bits, D_80098808, D_80098838, D_8009883C, D_800988C8, D_800988CC;
-    extern s32 D_800987EC, D_80098818, Small_obj_live_bits, D_80098A4C;
+    extern s32 Pl_shot_live_bits, D_80098A60, Actor_live_bits, D_8009880C, Big_actor_live_bits, D_80098B64;
+    extern s32 Shot_live_bits, D_80098808, Effect_live_bits, Effect_live_bits_second, D_800988C8, D_800988CC;
+    extern s32 Eve_work_live_bits, D_80098818, Small_obj_live_bits, D_80098A4C;
     s32 pool;
     u32 i;
 
@@ -265,11 +265,11 @@ void Obj_pools_clear(s32 clearPlayers) {
     }
 
     pool = 0x10;
-    func_800177CC(D_800BFB20, (u8 *)D_800BFB20 + 0x10BC);
-    D_800989F0 = 0;
+    func_800177CC(Pl_shot_pool, (u8 *)Pl_shot_pool + 0x10BC);
+    Pl_shot_live_bits = 0;
     D_80098A60 = 0;
     for (i = 0; i < 0x10; i++) {
-        D_800BFB20[i].id = pool | i;
+        Pl_shot_pool[i].id = pool | i;
     }
 
     pool = 0x20;
@@ -281,11 +281,11 @@ void Obj_pools_clear(s32 clearPlayers) {
     }
 
     pool = 0x40;
-    func_800177CC(D_800C3580, (u8 *)D_800C3580 + 0x168C);
+    func_800177CC(Big_actor_pool, (u8 *)Big_actor_pool + 0x168C);
     Big_actor_live_bits = 0;
     D_80098B64 = 0;
     for (i = 0; i < 0x4; i++) {
-        D_800C3580[i].id = pool | i;
+        Big_actor_pool[i].id = pool | i;
     }
 
     pool = 0x60;
@@ -297,29 +297,29 @@ void Obj_pools_clear(s32 clearPlayers) {
     }
 
     pool = 0x80;
-    func_800177CC(D_800A3B40, (u8 *)D_800A3B40 + 0x11FC);
-    D_80098838 = 0;
-    D_8009883C = 0;
+    func_800177CC(Effect_pool, (u8 *)Effect_pool + 0x11FC);
+    Effect_live_bits = 0;
+    Effect_live_bits_second = 0;
     D_800988C8 = 0;
     D_800988CC = 0;
     for (i = 0; i < 0x40; i++) {
-        D_800A3B40[i].id = pool | i;
+        Effect_pool[i].id = pool | i;
     }
 
     pool = 0xC0;
-    func_800177CC(D_800A2D08, (u8 *)D_800A2D08 + 0x23C);
-    D_800987EC = 0;
+    func_800177CC(Eve_work_pool, (u8 *)Eve_work_pool + 0x23C);
+    Eve_work_live_bits = 0;
     D_80098818 = 0;
     for (i = 0; i < 0x10; i++) {
-        D_800A2D08[i].id = pool | i;
+        Eve_work_pool[i].id = pool | i;
     }
 
     pool = 0xE0;
-    func_800177CC(D_800BF118, (u8 *)D_800BF118 + 0x9FC);
+    func_800177CC(Small_obj_pool, (u8 *)Small_obj_pool + 0x9FC);
     Small_obj_live_bits = 0;
     D_80098A4C = 0;
     for (i = 0; i < 0x20; i++) {
-        D_800BF118[i].id = pool | i;
+        Small_obj_pool[i].id = pool | i;
     }
 
     func_800177CC(Bg_layers, Bg_layers + 0x264);
@@ -488,11 +488,11 @@ place_small:
    records at 0x800BBA90 for bit 0x200). Command bit 0x80 frees them; otherwise the command
    changes their update and draw bits as Obj_flags_change does. */
 void Obj_work_flag_change(s32 kinds, s32 command) {
-    extern u8 Player_work[], Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
-    extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[], Bg_layers[];
-    extern s32 Player_live_bits, Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits;
-    extern s32 D_800987EC, Small_obj_live_bits;
-    extern s32 D_80098838[];
+    extern u8 Player_work[], Actor_pool[], Big_actor_pool[], Pl_shot_pool[], Shot_pool[];
+    extern u8 Effect_pool[], Eve_work_pool[], Small_obj_pool[], Bg_layers[];
+    extern s32 Player_live_bits, Actor_live_bits, Big_actor_live_bits, Pl_shot_live_bits, Shot_live_bits;
+    extern s32 Eve_work_live_bits, Small_obj_live_bits;
+    extern s32 Effect_live_bits[];
     void Obj_riders_release();
     void Actor_free();
     void Big_actor_free();
@@ -537,7 +537,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         }
     }
     if (kinds & 0x4) { /* big actors */
-        object = D_800C3580;
+        object = Big_actor_pool;
         flags = Big_actor_live_bits;
         for (i = 0; i < 4; i++, object += 0x5a4) {
             if ((flags << i) < 0) {
@@ -551,8 +551,8 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         }
     }
     if (kinds & 0x8) { /* player shots */
-        object = D_800BFB20;
-        flags = D_800989F0;
+        object = Pl_shot_pool;
+        flags = Pl_shot_live_bits;
         for (i = 0; i < 0x10; i++, object += 0x10c) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
@@ -579,9 +579,9 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         }
     }
     if (kinds & 0x20) { /* effects of kind 0x80 and up */
-        slot = D_800A3B40;
+        slot = Effect_pool;
         for (i = 0; i < 2; i++) {
-            flags = D_80098838[i];
+            flags = Effect_live_bits[i];
             for (j = 0; j < 0x20; j++, slot += 0x48) {
                 if ((flags << j) < 0 && slot[2] >= 0x80) {
                     if (command & 0x80) {
@@ -594,9 +594,9 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         }
     }
     if (kinds & 0x40) { /* effects of kind below 0x80 */
-        slot = D_800A3B40;
+        slot = Effect_pool;
         for (i = 0; i < 2; i++) {
-            flags = D_80098838[i];
+            flags = Effect_live_bits[i];
             for (j = 0; j < 0x20; j++, slot += 0x48) {
                 if ((flags << j) < 0 && slot[2] < 0x80) {
                     if (command & 0x80) {
@@ -609,8 +609,8 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         }
     }
     if (kinds & 0x80) { /* event works */
-        object = D_800A2D08;
-        flags = D_800987EC;
+        object = Eve_work_pool;
+        flags = Eve_work_live_bits;
         for (i = 0; i < 0x10; i++, object += 0x24) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
@@ -622,7 +622,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         }
     }
     if (kinds & 0x100) { /* small objects */
-        object = D_800BF118;
+        object = Small_obj_pool;
         flags = Small_obj_live_bits;
         for (i = 0; i < 0x20; i++, object += 0x50) {
             if ((flags << i) < 0) {
@@ -681,10 +681,10 @@ void Obj_flags_change(u8 *object, s32 mask) {
 /* Takes the live objects of the chosen pools into a new area: one with flag 0x20 at byte 6 stays
    and is moved by `shift` if one is given; any other is freed. Players are not handled. */
 void Obj_area_carry(s32 kinds, void *shift) {
-    extern u8 Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
-    extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[];
-    extern s32 Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits, D_800987EC, Small_obj_live_bits;
-    extern s32 D_80098838[];
+    extern u8 Actor_pool[], Big_actor_pool[], Pl_shot_pool[], Shot_pool[];
+    extern u8 Effect_pool[], Eve_work_pool[], Small_obj_pool[];
+    extern s32 Actor_live_bits, Big_actor_live_bits, Pl_shot_live_bits, Shot_live_bits, Eve_work_live_bits, Small_obj_live_bits;
+    extern s32 Effect_live_bits[];
     void Obj_shift();
     void Obj_shift_small();
     void Eve_work_shift();
@@ -717,7 +717,7 @@ void Obj_area_carry(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x4) { /* big actors */
-        u8 *object = D_800C3580;
+        u8 *object = Big_actor_pool;
 
         flags = Big_actor_live_bits;
         for (i = 0; i < 4; i++, object += 0x5a4) {
@@ -733,9 +733,9 @@ void Obj_area_carry(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x8) { /* player shots */
-        u8 *object = D_800BFB20;
+        u8 *object = Pl_shot_pool;
 
-        flags = D_800989F0;
+        flags = Pl_shot_live_bits;
         for (i = 0; i < 0x10; i++, object += 0x10c) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
@@ -765,9 +765,9 @@ void Obj_area_carry(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x20) { /* effects of kind 0x80 and up */
-        slot = D_800A3B40;
+        slot = Effect_pool;
         for (i = 0; i < 2; i++) {
-            flags = D_80098838[i];
+            flags = Effect_live_bits[i];
             for (j = 0; j < 0x20; j++, slot += 0x48) {
                 if ((flags << j) < 0 && slot[2] >= 0x80) {
                     if (slot[6] & 0x20) {
@@ -782,9 +782,9 @@ void Obj_area_carry(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x40) { /* effects of kind below 0x80 */
-        slot = D_800A3B40;
+        slot = Effect_pool;
         for (i = 0; i < 2; i++) {
-            flags = D_80098838[i];
+            flags = Effect_live_bits[i];
             for (j = 0; j < 0x20; j++, slot += 0x48) {
                 if ((flags << j) < 0 && slot[2] < 0x80) {
                     if (slot[6] & 0x20) {
@@ -799,9 +799,9 @@ void Obj_area_carry(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x80) { /* event works */
-        u8 *object = D_800A2D08;
+        u8 *object = Eve_work_pool;
 
-        flags = D_800987EC;
+        flags = Eve_work_live_bits;
         for (i = 0; i < 0x10; i++, object += 0x24) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
@@ -815,7 +815,7 @@ void Obj_area_carry(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x100) { /* small objects */
-        u8 *object = D_800BF118;
+        u8 *object = Small_obj_pool;
 
         flags = Small_obj_live_bits;
         for (i = 0; i < 0x20; i++, object += 0x50) {

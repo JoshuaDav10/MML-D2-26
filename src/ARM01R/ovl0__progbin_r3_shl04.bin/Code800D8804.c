@@ -108,11 +108,11 @@ typedef struct { s32 vx, vy, vz, pad; } Vec_800D8AE4;
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8AE4;
 
 /* Places the drill, the turning part of the arm: turns the matrix at 0x228 of
-   the record by `angles`, puts it at the point the offset at 0x20 of D_800DD600
+   the record by `angles`, puts it at the point the offset at 0x20 of Pl_joint_offsets
    reaches from 0x3C0, and stores it at 0x248; the position is also kept at
    0x3C8, which the shot uses as its muzzle. */
 void Weapon4_drill_place(u8 *owner, void *angles) {
-    extern u8 *D_800DD600;
+    extern u8 *Pl_joint_offsets;
     extern void ApplyMatrix();
     extern void RotMatrix();
     extern void MulMatrix();
@@ -122,9 +122,9 @@ void Weapon4_drill_place(u8 *owner, void *angles) {
     Mat_800D8AE4 turn;
     Mat_800D8AE4 matrix;
 
-    tip.vx = *(s16 *)(D_800DD600 + 0x20);
-    tip.vy = *(s16 *)(D_800DD600 + 0x22);
-    tip.vz = *(s16 *)(D_800DD600 + 0x24);
+    tip.vx = *(s16 *)(Pl_joint_offsets + 0x20);
+    tip.vy = *(s16 *)(Pl_joint_offsets + 0x22);
+    tip.vz = *(s16 *)(Pl_joint_offsets + 0x24);
     matrix = *(Mat_800D8AE4 *)(owner + 0x228);
     ApplyMatrix(&matrix, &tip, &reach);
     RotMatrix(angles, &turn);
