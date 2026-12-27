@@ -18,7 +18,8 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Look for code on the disc that the function list leaves out | `tools/verify/scan_unlisted.py .mml/runs/COMMIT-*/audit.csv` |
 | Check that counted functions are built from their C, by changing a sample | `tools/verify/probe_mutations.py .mml/runs/COMMIT-*/audit.csv` |
 | See how much of the code a reader can follow, by function and by file | `./mml polish status`, with `--lane NAME --worst 20` for one worker's files |
-| Check that a readability edit left every byte alone | `./mml polish check` (the C files that differ from the last commit), or `./mml polish check FILE --draft COPY` |
+| Check that a readability edit left every byte alone | `./mml polish check` (the C files that differ from the last commit), or `./mml polish check FILE --draft COPY`, or `./mml polish check --all` (every C file changed since the last verified commit) |
+| See which address names the most code would read better for, to name those first | `./mml polish vocabulary`, with `--lane NAME --top 40` |
 | See who owns which files in the readability work | `./mml polish lanes` |
 | Rename functions and data everywhere from the register in `names/` | `./mml names check`, then `./mml names apply` (the lead) |
 | Find unfinished functions | `./mml targets` |

@@ -34,6 +34,62 @@ void func_80013333(void) {
 '''
 
 
+def fake_git(head, base, ancestor=True, moved=""):
+    def git(*args):
+        if args[0] == "rev-parse":
+            return head
+        if args[0] == "merge-base":
+            return base if ancestor else "0" * 40
+        if args[0] == "diff":
+            return moved
+        raise AssertionError(args)
+    return git
+
+
+class Inputs(unittest.TestCase):
+    """The byte check leans on the last verified commit, with readability commits on top."""
+
+    def state(self, tmp, mode="VERIFIED"):
+        import json
+        from pathlib import Path
+
+        import focus
+
+        state = Path(tmp)
+        (state / "runs/r1").mkdir(parents=True)
+        (state / "runs/r1/audit.csv").write_text("realm,archive,vram,name,bytes,form,source,sha256\n")
+        (state / "latest.json").write_text(json.dumps(dict(
+            mode=mode, commit="b" * 40, run="r1",
+            july_delta=dict(ledger_sha256=focus.digest(state / "runs/r1/audit.csv")),
+        )))
+        return state
+
+    def test_head_may_be_ahead_of_the_verified_commit_by_commits_that_change_no_build_input(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            state = self.state(tmp)
+            self.assertEqual(polish.inputs(fake_git("b" * 40, "b" * 40), state)[0], "b" * 40)
+            self.assertEqual(polish.inputs(fake_git("c" * 40, "b" * 40), state)[0], "b" * 40)
+
+    def test_a_changed_header_tool_or_layout_since_then_needs_a_new_verification(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            state = self.state(tmp)
+            with self.assertRaisesRegex(ValueError, "include/common.h"):
+                polish.inputs(fake_git("c" * 40, "b" * 40, moved="include/common.h\n"), state)
+            with self.assertRaisesRegex(ValueError, "another history"):
+                polish.inputs(fake_git("c" * 40, "b" * 40, ancestor=False), state)
+
+    def test_a_preview_is_not_a_verification(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "preview"):
+                polish.inputs(fake_git("b" * 40, "b" * 40), self.state(tmp, mode="STAGED"))
+
+
 class Measure(unittest.TestCase):
     def test_every_definition_is_found_and_a_prototype_is_not_one(self):
         found = polish.definitions(FILE)
@@ -73,6 +129,24 @@ class Measure(unittest.TestCase):
             out = polish.measure(rows, Path(tmp), renamed)
         # Found under its new name and judged by it; the old name wins while it is still there.
         self.assertEqual([r["debts"] for r in out], [[], ["address name", "no comment"], ["not found"]])
+
+    def test_uses_count_calls_and_data_across_programs_but_not_the_definition(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src/rock_neo").mkdir(parents=True)
+            (root / "src/ST01").mkdir(parents=True)
+            (root / "src/rock_neo/a.c").write_text("void func_80011111(s32 a) { D_800C356C = a; }\nvoid Named(void) { func_80011111(1); }\n")
+            (root / "src/ST01/b.c").write_text("void f(void) { func_80011111(2); func_80011111(D_800C356C); Named(); }\n")
+            rows = [
+                dict(realm="engine", form="C", name="func_80011111", source="src/rock_neo/a.c"),
+                dict(realm="engine", form="C", name="Named", source="src/rock_neo/a.c"),
+            ]
+            fn, data = polish.uses(rows, root)
+        self.assertEqual(fn, {"func_80011111": [3, 2], "Named": [1, 2]})
+        self.assertEqual(data, {"D_800C356C": [2, 2]})
 
     def test_weapon_data_named_by_address_counts_as_address_data(self):
         text = "/* Reads the spread table of the weapon. */\ns32 Spread(s32 i) {\n    return W_800D95B0[i];\n}\n"

@@ -113,6 +113,12 @@ Then, for each file or small group of functions:
 git add -A && git commit -m "Read player.c: weapon select and reload"
 ```
 
+The check compares with the last verified commit. Commits made since
+then may change C files, notes and the register, and the check goes on
+working. After a header or a tool changes, run `./mml verify` once.
+`./mml polish check --all` checks every C file changed since that
+verified commit, committed or not.
+
 Commit small and often, only after `polish check` passes. Do not push, do
 not merge, do not run `./mml names apply`, do not touch `config/` or
 `tools/`. When a sitting ends, run `./mml polish status --lane NAME` and
@@ -123,6 +129,22 @@ The lead merges a lane with `git merge polish/NAME`, runs `./mml names
 apply`, `git add -A && ./mml verify --staged`, commits, runs `./mml
 verify` and `./mml test --linked`, and tells the lanes to
 `git merge modernize/verified-build` before they go on.
+
+### One lane, several hands
+
+The owner of a lane may hand files to background workers. Each worker gets
+files nobody else has and a scratch folder, edits copies there, checks
+each copy with `./mml polish check FILE --draft COPY`, and writes the
+names and struct fields it found to two small lists. Only the owner
+commits. The loop and the lists are in
+[readability/WORKER-BRIEF.md](readability/WORKER-BRIEF.md).
+
+### Which names first
+
+`./mml polish vocabulary` counts how often the C uses each function and
+each piece of data that still has an address for a name, and in how many
+programs. A few names carry most of the reading: name those first, and
+with the most care. `--lane NAME` shows one lane's share.
 
 ## Order of work
 
@@ -178,3 +200,12 @@ under its old name and called it "not found" until the next verification.
 
 Not tried yet: two lanes merged in one round, and a header shared by two
 lanes changed by one of them.
+
+## Added 2026-12-26: faults found when the first real lane started
+
+- The check refused after a lane's first commit, because it wanted a full
+  verification of exactly the commit it stood on. The trial above had
+  checked before committing and never met this. The check now leans on the
+  last verified commit for as long as the commits since then changed no
+  header and no build input.
+- `--all` and `vocabulary` were added for the owner of a lane (above).

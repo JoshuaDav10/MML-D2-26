@@ -201,8 +201,96 @@ def status(args):
     return 0
 
 
-def changed(git):
-    names = git("diff", "--name-only", "HEAD", "--", "src", "include").split()
+BUILD_INPUTS = ("Makefile", "tools", "config", "bin", "mml")
+
+
+def inputs(git, state=STATE):
+    """The cache of the last verified commit, which HEAD may be ahead of.
+
+    A lane commits after every file, and a full verification takes minutes. The verified
+    programs are the original bytes, so they stay the reference for as long as the commits
+    since then changed no build input and no header: only C files, notes and names.
+    """
+    latest = state / "latest.json"
+    if not latest.is_file():
+        raise ValueError("Run ./mml verify first.")
+    report = json.loads(latest.read_text())
+    if report.get("mode") != "VERIFIED":
+        raise ValueError("The last result is a preview. Run ./mml verify.")
+    base, head = report["commit"], git("rev-parse", "HEAD")
+    if base != head:
+        if git("merge-base", base, head) != base:
+            raise ValueError("The last verification is of another history. Run ./mml verify.")
+        moved = git("diff", "--name-only", base, head, "--", *BUILD_INPUTS, "include").split()
+        if moved:
+            raise ValueError(
+                "Build inputs or headers changed since the last verification ("
+                + ", ".join(moved[:3]) + (" ..." if len(moved) > 3 else "") + "). Run ./mml verify."
+            )
+    folder = state / "runs" / report["run"]
+    if focus.digest(folder / "audit.csv") != report["july_delta"]["ledger_sha256"]:
+        raise ValueError("Changed function ledger. Run ./mml verify.")
+    return base, report, folder / "focus", readrows(folder / "audit.csv")
+
+
+WORD = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
+
+
+def uses(rows, root=ROOT):
+    """How often the C uses each main-program function and each data name, and in how many programs.
+
+    Returns ({function: [uses, programs]}, {data name: [uses, programs]}). A function's own
+    definition is not counted. Data is what still has an address for a name.
+    """
+    functions = {r["name"]: r for r in rows if r["realm"] == "engine" and r["form"] == "C"}
+    count, where = collections.Counter(), collections.defaultdict(set)
+    for path in sorted((root / "src").rglob("*.c")):
+        program = path.relative_to(root / "src").parts[0]
+        for word in WORD.findall(path.read_text(errors="replace")):
+            if word in functions or DATA.fullmatch(word):
+                count[word] += 1
+                where[word].add(program)
+    fn = {n: [max(0, count[n] - 1), len(where[n])] for n in functions}
+    data = {n: [count[n], len(where[n])] for n in count if n not in functions}
+    return fn, data
+
+
+def vocabulary(args):
+    """The names worth settling first: the ones the most other code would read better for."""
+    report, rows = ledger()
+    lanes = read_lanes()
+    fn, data = uses(rows)
+    source = {r["name"]: r["source"] for r in rows if r["realm"] == "engine"}
+    todo = [(n, u, p) for n, (u, p) in fn.items() if ADDRESS_NAME.fullmatch(n)]
+    if args.lane:
+        todo = [x for x in todo if lanes.get(source[x[0]]) == args.lane]
+    todo.sort(key=lambda x: (-x[1], x[0]))
+    total = sum(u for _, u, _ in todo)
+    top = args.top or 30
+    print(f"Main-program functions still named by address: {len(todo):,}, used {total:,} times in the C.")
+    seen = 0
+    for name, used, programs in todo[:top]:
+        seen += used
+        print(f"  {used:>6} uses in {programs:>2} programs  {name}  {lanes.get(source[name], '-'):<8} {source[name]}")
+    if todo:
+        print(f"These {min(top, len(todo))} are {100 * seen / max(total, 1):.0f}% of those uses.")
+    names = sorted(data.items(), key=lambda kv: (-kv[1][0], kv[0]))
+    print(f"\nData still named by address: {len(names):,} names, used {sum(u for _, (u, _) in names):,} times.")
+    for name, (used, programs) in names[:top]:
+        print(f"  {used:>6} uses in {programs:>2} programs  {name}")
+    with (STATE / "vocabulary.csv").open("w", newline="") as stream:
+        out = csv.writer(stream)
+        out.writerow(["kind", "name", "uses", "programs", "lane", "file"])
+        for name, used, programs in todo:
+            out.writerow(["function", name, used, programs, lanes.get(source[name], ""), source[name]])
+        for name, (used, programs) in names:
+            out.writerow(["data", name, used, programs, "", ""])
+    print(f"All of them: {STATE / 'vocabulary.csv'}")
+    return 0
+
+
+def changed(git, since="HEAD"):
+    names = git("diff", "--name-only", since, "--", "src", "include").split()
     return [n for n in names if n.endswith(".c")], [n for n in names if not n.endswith(".c")]
 
 
@@ -220,15 +308,17 @@ def check_one(cache, row, hashes, source):
 
 
 def check(args, git):
-    head, report, cache, rows = focus.verified_inputs(git)
+    base, report, cache, rows = inputs(git)
     if "trial_images" not in report or not cache.is_dir():
         raise ValueError("Run ./mml verify to prepare fast trials.")
     focus.check_tools()
+    if git("diff", "--name-only", "HEAD", "--", *BUILD_INPUTS).split():
+        raise ValueError("Build inputs changed. Use ./mml verify --staged for changes beyond a C file.")
     first = {}
     for row in rows:
         if row["form"] == "C":
             first.setdefault(row["source"], row)
-    files, headers = changed(git)
+    files, headers = changed(git, base if args.all else "HEAD")
     if args.files:
         files = [str(Path(f).resolve().relative_to(ROOT)) if Path(f).is_absolute() else f for f in args.files]
     if args.draft and len(files) != 1:
@@ -237,7 +327,8 @@ def check(args, git):
     if unknown:
         raise ValueError("No verified C functions in: " + ", ".join(unknown))
     if not files and not headers:
-        print("Nothing to check: no C file differs from the last commit.")
+        print("Nothing to check: no C file differs from the last "
+              + ("verified commit." if args.all else "commit. --all checks every file changed since the last verification."))
         return 0
 
     def one(name):
@@ -308,9 +399,12 @@ def lanes(args):
 
 def register(sub):
     p = sub.add_parser("polish", help="readability: measure it, deal it, check an edit kept the bytes")
-    p.add_argument("action", choices=("status", "check", "lanes"))
+    p.add_argument("action", choices=("status", "check", "lanes", "vocabulary"))
     p.add_argument("files", nargs="*", help="check: C files, default the ones that differ from HEAD")
     p.add_argument("--draft", help="check: compile this copy in place of the one FILE")
+    p.add_argument("--all", action="store_true",
+                   help="check: every C file changed since the last verified commit, committed or not")
+    p.add_argument("--top", type=int, default=0, help="vocabulary: list this many names (default 30)")
     p.add_argument("--lane", help="status: only this lane's files")
     p.add_argument("--worst", type=int, default=0, help="status: list this many files with the most left")
     p.add_argument("--deal", help="lanes: deal the main program's files to these lanes")
@@ -323,4 +417,6 @@ def main(args, git):
         return status(args)
     if args.action == "check":
         return check(args, git)
+    if args.action == "vocabulary":
+        return vocabulary(args)
     return lanes(args)
