@@ -16,7 +16,7 @@ extern void (*D_80117040[])(void);
 extern void (*D_8011701C[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_80107F3C alone has 144
+ * These bodies recur across the whole game -- Npc_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -138,11 +138,11 @@ void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
-void func_80107F3C(void) {
+void Npc_free(void) {
     Actor_free();
 }
 
-void func_80107F5C(u8 *o) {
+void Npc_act0(u8 *o) {
     D_80116E58[o[0xA]]();
 }
 
@@ -197,7 +197,7 @@ void func_801080E4(WORK *p) {
     }
 }
 
-void func_80108100(u8 *o) {
+void Npc_act1(u8 *o) {
     D_80116EA8[o[0xA]]();
 }
 
@@ -391,7 +391,7 @@ void func_801087A8(StageNpc *npc) {
     }
 }
 
-void func_801087EC(u8 *o) {
+void Npc_act2(u8 *o) {
     D_80116F44[o[0xA]]();
 }
 
@@ -546,7 +546,7 @@ void func_80108D9C(ACTOR_WORK *arg0) {
     }
 }
 
-void func_80108E28(u8 *o) {
+void Npc_act3(u8 *o) {
     D_80116FA0[o[0xA]]();
 }
 
@@ -713,7 +713,7 @@ void func_801093BC(StageNpc *npc) {
     npc->step = 5;
 }
 
-void func_8010940C(u8 *o) {
+void Npc_act4(u8 *o) {
     D_8011700C[o[0x34B]]();
 }
 
@@ -815,7 +815,7 @@ void func_80109730(NpcActor *actor) {
     }
 }
 
-void func_801097F4(u8 *o) {
+void Npc_act5(u8 *o) {
     D_8011701C[o[0x34B]]();
 }
 
@@ -867,7 +867,7 @@ void func_801099F0(NpcActor *actor) {
     }
 }
 
-void func_80109AB4(u8 *o) {
+void Npc_act6(u8 *o) {
     D_80117028[o[0x34B]]();
 }
 
@@ -923,7 +923,7 @@ void func_80109C94(StageNpc *npc) {
     }
 }
 
-void func_80109CF8(u8 *o) {
+void Npc_act7(u8 *o) {
     D_80117040[o[0x34B]]();
 }
 
@@ -1005,7 +1005,7 @@ void func_8010A02C(ACTOR_WORK *work) {
     work->x56 = (work->x56 + turn) & 0xFFF;
 }
 
-void func_8010A100(u8 *o) {
+void Npc_act8(u8 *o) {
     D_80117054[o[0x34B]]();
 }
 

@@ -5,10 +5,10 @@
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_8011748C[])(u8 *);
-extern void (*D_8011C7FC[])(u8 *);
-extern void (*D_8011CA5C[])(u8 *);
-extern void (*D_8011CA64[])(u8 *);
+extern void (*Small_obj38_mode_tbl[])(u8 *);
+extern void (*Eve_work04_mode_tbl[])(u8 *);
+extern void (*Eve_work11_mode_tbl[])(u8 *);
+extern void (*Eve_work14_mode_tbl[])(u8 *);
 
 #include "stage_sink_effect.h"
 
@@ -16,7 +16,7 @@ extern u8 D_8011747C[][4];
 void RotMatrixY(s32, void *);
 
 /* Grows the height matrix for 24 frames and scrolls the four primitives. */
-void func_80113188(SinkEffect *fx) {
+void Small_obj0B_mode4(SinkEffect *fx) {
     s32 pad[4];
     s32 i;
 
@@ -43,22 +43,22 @@ void func_80113188(SinkEffect *fx) {
 }
 
 /* Does nothing. */
-void func_801132AC(void) {
+void Small_obj0B_mode5(void) {
 }
 
 /* Does nothing. */
-void func_801132B4(void) {
+void Small_obj0B_mode6(void) {
 }
 
-void func_801132BC(u8 *work) {
-    D_8011748C[work[0x8]](work);
+void Small_obj38_main(u8 *work) {
+    Small_obj38_mode_tbl[work[0x8]](work);
 }
 
 void ScaleMatrix(void *, s32 *);
 void Obj_model_set(void *, void *);
 
 /* Initialises an effect actor: unit matrix scaled down and turned about Y. */
-void func_801132F8(u8 *actor) {
+void Small_obj38_init(u8 *actor) {
     s32 scale[4];
 
     actor[0] |= 6;
@@ -81,18 +81,18 @@ void func_801132F8(u8 *actor) {
 }
 
 /* Does nothing. */
-void func_801133AC(void) {
+void Small_obj38_play(void) {
 }
 
-void func_801133B4(u8 *work) {
-    D_8011C7FC[work[0x8]](work);
+void Eve_work04_main(u8 *work) {
+    Eve_work04_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_8011C6EC[];
 
 /* Starts the palette animation chosen by the actor kind. */
-void func_801133F0(PaletteAnim *anim) {
+void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
     anim->steps = anim->step = D_8011C6EC[anim->kind];
@@ -112,7 +112,7 @@ void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_801136E8 reports the
  * end, closes the work. The per-frame update runs either way. */
-void func_8011348C(SequenceWork *work) {
+void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801136E8(work)) {
         Close_EVE_WORK(work);
@@ -160,7 +160,7 @@ s32 func_801136E8(PaletteAnim *anim) {
 extern void (**D_8011C8E4[])(u8 *);
 
 /* Dispatches to the handler for this object's kind and routine. */
-void func_8011379C(u8 *actor) {
+void Eve_work10_main(u8 *actor) {
     D_8011C8E4[actor[3]][actor[8]](actor);
 }
 
@@ -355,8 +355,8 @@ u8 func_80113CF8(void) {
     return Map_state_get(6, 0x120) == 3;
 }
 
-void func_80113D7C(u8 *work) {
-    D_8011CA5C[work[0x8]](work);
+void Eve_work11_main(u8 *work) {
+    Eve_work11_mode_tbl[work[0x8]](work);
 }
 
 extern u8 D_8011C915[];
@@ -366,7 +366,7 @@ extern u8 D_8011C9C3[];
 extern u8 D_8011C9FD[];
 
 /* Loads both resources and resets the five animation tracks. */
-void func_80113DB8(u8 *actor) {
+void Eve_work11_init(u8 *actor) {
     if ((*(u8 **)(actor + 0x1C) = Model_find(0x130000)) == 0
         || (*(u8 **)(actor + 0x20) = Model_find(0x130200)) == 0) {
         Close_EVE_WORK(actor);
@@ -398,7 +398,7 @@ void Quad_uv_get(u8 *, void *, s32);
 void Quad_uv_set(void *, s32, u8 *);
 
 /* Advances the five texture animation tracks. */
-void func_80113EA4(u8 *actor) {
+void Eve_work11_play(u8 *actor) {
     u8 rect[8];
     St03TrackWork work;
     u8 *track;
@@ -422,19 +422,19 @@ void func_80113EA4(u8 *actor) {
     }
 }
 
-void func_801140BC(u8 *work) {
-    D_8011CA64[work[0x8]](work);
+void Eve_work14_main(u8 *work) {
+    Eve_work14_mode_tbl[work[0x8]](work);
 }
 
 /* Marks the object's first routine byte as ended. */
-void func_801140F8(void *arg) {
+void Eve_work14_init(void *arg) {
     *(s8 *)((u8 *)arg + 8) = 1;
 }
 
 s32 Sce_flag_test(M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80114104(void *arg0) {
+void Eve_work14_play(void *arg0) {
     if (Sce_flag_test(0x60C) != 0) {
         M2C_FIELD(arg0, s8 *, 8) = 2;
         M2C_FIELD(arg0, s8 *, 9) = 0;
@@ -466,7 +466,7 @@ typedef struct {
 } Player_80114140;
 
 /* Item event: poses the player, shows two messages in turn, then puts the player back in control and clears flag 0x60C. */
-void func_80114140(void *arg) {
+void Eve_work14_mode2(void *arg) {
     u8 *actor = arg;
     Player_80114140 *player = (Player_80114140 *)&Player_work;
 

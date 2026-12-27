@@ -15,23 +15,23 @@ extern void (*D_801079BC[])(u8 *);
 extern void (*D_80107AAC[])(u8 *);
 extern void (*D_80107AB8[])(u8 *);
 extern void (*D_80107B44[])(u8 *);
-extern void (*D_80107E1C[])(u8 *);
+extern void (*Eve_work04_mode_tbl[])(u8 *);
 
-extern u8 D_801067A4[];
-extern u8 D_80106844[];
-extern u8 D_80106864[];
-extern u8 D_80106868[];
-extern u8 D_8010688C[];
-extern u8 D_801068A8[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_80100048(void) {
-    *(u8 **)0x1F800058 = D_801067A4;
-    *(u8 **)0x1F80005C = D_80106844;
-    *(u8 **)0x1F800060 = D_80106864;
-    *(u8 **)0x1F800064 = D_80106868;
-    *(u8 **)0x1F800068 = D_8010688C;
-    *(u8 **)0x1F80006C = D_801068A8;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
 }
 
 #include "stage_screen_setup.h"
@@ -50,7 +50,7 @@ void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 
-void func_801000B0(void) {
+void Stage_area_enter(void) {
     s8 *room = &Game_area_no;
     s32 i;
     void *tex;
@@ -90,7 +90,7 @@ extern void Sce_event_start(s32);
 extern void func_80100204(void);
 
 /* Runs the handler of the first listed event whose flag is set. */
-void func_80100238(void) {
+void Stage_event_check(void) {
     Event100238 *entry;
 
     if (Sce_area_step == 0) {
@@ -1497,7 +1497,7 @@ void func_80101FD8(u8 *work);
 void func_80102830(u8 *work);
 
 /* Runs the setup step first and the update step afterwards. */
-void func_80102888(u8 *work) {
+void Actor0A_r4_main(u8 *work) {
     if (work[0x8] == 0) {
         func_80101FD8(work);
     } else {
@@ -1505,21 +1505,21 @@ void func_80102888(u8 *work) {
     }
 }
 
-extern void func_80102914(u8 *work);
+extern void Actor27_r4_play(u8 *work);
 
 // Reset the rotation and scale words and start the next step.
-void func_801028C8(u8 *work) {
+void Actor27_r4_init(u8 *work) {
     *(s16 *) (work + 0x58) = 0;
     *(s16 *) (work + 0x54) = 0;
     *(s16 *) (work + 0x56) = 0;
     *(s32 *) (work + 0x158) = 0x02000200;
     *(s32 *) (work + 0x15C) = 0x42100200;
     work[8]++;
-    func_80102914(work);
+    Actor27_r4_play(work);
 }
 
 /* Reloads the model when the wanted variant changes. */
-void func_80102914(u8 *work) {
+void Actor27_r4_play(u8 *work) {
     void Obj_model_set(s32, s32);
     void Obj_anim_set(void *, s32, s32);
 
@@ -1541,7 +1541,7 @@ extern void (*D_80117040[])(void);
 extern void (*D_8011701C[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_80102970 alone has 144
+ * These bodies recur across the whole game -- Actor27_r4_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -1663,17 +1663,17 @@ void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
-void func_80102970(void) {
+void Actor27_r4_free(void) {
     Actor_free();
 }
 
 M2C_UNK Obj_anim_step_pose(void *);
 M2C_UNK Obj_model_build_rot(void *);
-extern s32 (*D_80107520[])();
+extern s32 (*Actor27_r4_mode_tbl[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80102990(void *arg0) {
-    D_80107520[M2C_FIELD(arg0, u8 *, 8)]();
+void Actor27_r4_main(void *arg0) {
+    Actor27_r4_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
     Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
     Obj_anim_step_pose(arg0);
     Obj_model_build_rot(arg0);
@@ -1955,7 +1955,7 @@ void func_80103320(u8 *work) {
 M2C_UNK func_80102C44(u8 *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80103360(u8 *arg0) {
+void Big_actor05_r4_main(u8 *arg0) {
     if (M2C_FIELD(arg0, u8 *, 3) == 0) {
         func_80103320(arg0);
         func_80102C44(arg0);
@@ -2232,7 +2232,7 @@ M2C_UNK func_80103704();
 M2C_UNK func_80103D8C(u8 *);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80103D18(u8 *arg0) {
+void Big_actor06_r4_main(u8 *arg0) {
     if (M2C_FIELD(arg0, u8 *, 8) == 0) {
         func_80103704();
     }
@@ -2402,7 +2402,7 @@ void func_80104114(u8 *work) {
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80104154(u8 *arg0) {
+void Big_actor07_r4_main(u8 *arg0) {
     if (M2C_FIELD(arg0, u8 *, 3) == 0) {
         func_80104114(arg0);
     }
@@ -2479,7 +2479,7 @@ void Effect_free(void *work);
 void func_801042A0(u8 *work);
 
 /* Kind 1 has its own update. Other kinds update until step 2 closes them. */
-void func_801043E8(u8 *work) {
+void Effect00_main(u8 *work) {
     if (work[0x3] == 1) {
         func_80104264(work);
     } else if (work[0x8] != 2) {
@@ -2593,7 +2593,7 @@ M2C_UNK func_80104550();
 M2C_UNK func_8010469C();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80104870(void *arg0) {
+void Effect01_main(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0xD) != 0) {
         if (M2C_FIELD(arg0, u8 *, 8) == 0) {
             func_80104550();
@@ -2991,7 +2991,7 @@ void func_80105258(void *arg0) {
 extern s32 (*D_80107B04[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80105298(void *arg0) {
+void Effect06_main(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 8) == 2) {
         Effect_free(arg0);
         return;
@@ -3119,7 +3119,7 @@ void func_80105618(u8 *actor) {
     }
 }
 
-void func_801056E8(u8 *work) {
+void Effect07_main(u8 *work) {
     D_80107B44[work[0x3]](work);
 }
 
@@ -3246,7 +3246,7 @@ void func_80105A48(s16 arg0, s16 arg1, s16 arg2) {
 #include "stage_matrix_words.h"
 
 /* Spins the flying piece along its arc and leaves a trail. */
-void func_80105AB8(u8 *work) {
+void Small_obj0D_main(u8 *work) {
     void ScaleMatrix(void *, void *);
     void Shadow_queue_pos(u8 *, s32, s32, s32);
     void func_8007BE08(s32, void *);
@@ -3328,15 +3328,15 @@ void func_80105C28(u8 *work, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
     }
 }
 
-void func_80105D20(u8 *work) {
-    D_80107E1C[work[0x8]](work);
+void Eve_work04_main(u8 *work) {
+    Eve_work04_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_80107D0C[];
 
 /* Starts the palette animation chosen by the actor kind. */
-void func_80105D5C(PaletteAnim *anim) {
+void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
     anim->steps = anim->step = D_80107D0C[anim->kind];
@@ -3356,7 +3356,7 @@ void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_80106054 reports the
  * end, closes the work. The per-frame update runs either way. */
-void func_80105DF8(SequenceWork *work) {
+void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80106054(work)) {
         Close_EVE_WORK(work);
@@ -3604,7 +3604,7 @@ M2C_UNK func_80106108();
 extern s32 (*D_80107EA0[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801066E4(void *arg0) {
+void Eve_work06_main(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0xF) == 0) {
         func_80106108();
         return;

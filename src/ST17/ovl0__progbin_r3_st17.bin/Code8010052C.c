@@ -14,17 +14,17 @@
 extern void (*D_8011AEE4[])(u8 *);
 extern void (*D_8011B028[])(u8 *);
 extern void (*D_8011B0AC[])(u8 *);
-extern void (*D_8011BCD4[])(u8 *);
+extern void (*Big_actor0F_mode_tbl[])(u8 *);
 extern void (*D_8011BD08[])(u8 *);
 extern void (*D_8011BD1C[])(u8 *);
-extern void (*D_8011C0E0[])(u8 *);
-extern void (*D_8011C128[])(u8 *);
+extern void (*Shot00_mode_tbl[])(u8 *);
+extern void (*Shot02_mode_tbl[])(u8 *);
 extern void (*D_8011C250[])(u8 *);
 extern void (*D_8011C288[])(u8 *);
 extern void (*D_8011C290[])(u8 *);
 extern void (*D_8011C2B0[])(u8 *);
-extern void (*D_8011C588[])(u8 *);
-extern void (*D_8011C620[])(u8 *);
+extern void (*Eve_work04_mode_tbl[])(u8 *);
+extern void (*Eve_work0A_mode_tbl[])(u8 *);
 extern void (*D_8011C63C[])(u8 *);
 extern void (*D_8011C648[])(u8 *);
 extern void (*D_80121230[])(u8 *);
@@ -32,22 +32,22 @@ extern void (*D_80121A38[])(u8 *);
 extern void (*D_80121FDC[])(u8 *);
 extern void (*D_80122A7C[])(u8 *);
 
-extern u8 D_8011A82C[];
-extern u8 D_8011A9CC[];
-extern u8 D_8011AA18[];
-extern u8 D_8011AAD8[];
-extern u8 D_8011AB44[];
-extern u8 D_8011ABB4[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 extern u8 Player_weapon_right_no;
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_8010052C(void) {
-    *(u8 **)0x1F800058 = D_8011A82C;
-    *(u8 **)0x1F80005C = D_8011A9CC;
-    *(u8 **)0x1F800060 = D_8011AA18;
-    *(u8 **)0x1F800064 = D_8011AAD8;
-    *(u8 **)0x1F800068 = D_8011AB44;
-    *(u8 **)0x1F80006C = D_8011ABB4;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
     Player_weapon_right_no = 0;
 }
 
@@ -75,7 +75,7 @@ typedef struct { u8 on; } Flag_8010037C;
 
 /* Loads the selected screen: fills the texture slot in scratch memory from the
    screen's rectangle, uploads it, then sets up its panel. */
-void func_8010059C(void) {
+void Stage_area_enter(void) {
     extern s32 D_8011ABB8[];
     extern void *D_8011AD1C[];
     extern void *D_8011AD44[];
@@ -118,7 +118,7 @@ extern s8 Game_area_no;
 extern u8 Sce_area_work[];
 extern void (**D_8011AEA4[])(void *);
 /* Run the current script step. */
-void func_8010070C(void) {
+void Stage_event_check(void) {
     D_8011AEA4[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
@@ -173,7 +173,7 @@ typedef struct { s16 x, y, z, pad; } Vec16_80100828;
 typedef struct { s32 x, y, z, pad; } Vec32_80100828;
 
 /* Remembers the pose, sets the actor up on its first frame, then starts or advances its action. */
-void func_80100828(u8 *actor) {
+void Actor00_r7_main(u8 *actor) {
     *(Vec16_80100828 *)(actor + 0x2C) = *(Vec16_80100828 *)(actor + 0x14);
     *(Vec32_80100828 *)(actor + 0x34) = *(Vec32_80100828 *)(actor + 0x1C);
     *(Vec16_80100828 *)(actor + 0x5C) = *(Vec16_80100828 *)(actor + 0x54);
@@ -196,7 +196,7 @@ void func_80100828(u8 *actor) {
     }
 }
 
-void func_8010093C(u8 *work) {
+void Actor00_r9_main(u8 *work) {
     D_8011AEE4[work[0x9]](work);
 }
 
@@ -228,10 +228,10 @@ void func_80100978(UpdateActor *actor) {
 }
 
 extern int rand(void);
-extern void (*D_8011AEE8[])(UpdateActor *, void *);
+extern void (*Actor0A_r1_mode_tbl[])(UpdateActor *, void *);
 
 /* Saves last frame's position, runs the actor's routine, then updates its animation and shadow. */
-void func_80100ACC(UpdateActor *actor) {
+void Actor0A_r1_main(UpdateActor *actor) {
     s16 *work;
 
     actor->prevPos = actor->pos;
@@ -239,7 +239,7 @@ void func_80100ACC(UpdateActor *actor) {
     actor->prevRot = actor->rot;
     work = (s16 *)((u8 *)actor + 0x328);
     work[3] = rand();
-    D_8011AEE8[actor->routine](actor, work);
+    Actor0A_r1_mode_tbl[actor->routine](actor, work);
     if (actor->action != actor->prevAction) {
         Obj_anim_set(actor, actor->action, ((s8 *)actor)[0xC]);
     } else {
@@ -265,7 +265,7 @@ typedef struct {
 
 /* Sets up the actor and its chain of three points, then spawns the object
  * that follows them. */
-void func_80100BD0(UpdateActor *actor, Chain_80100BD0 *chain) {
+void Actor0A_r1_init(UpdateActor *actor, Chain_80100BD0 *chain) {
     s8 i;
 
     actor->flags |= 0x42;
@@ -294,7 +294,7 @@ M2C_UNK func_80100D2C();
 M2C_UNK func_80100E5C(s32, M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80100CEC(s32 arg0, M2C_UNK arg1) {
+void Actor0A_r1_play(s32 arg0, M2C_UNK arg1) {
     func_80100D2C();
     func_80100E5C(arg0, arg1);
 }
@@ -351,7 +351,7 @@ M2C_UNK func_80100E5C(s32 arg0, M2C_UNK arg1) {
 
 RODATA_FILE(01);
 /* Updates a craft that waits, drifts sideways, or dives while it slows down and banks. */
-void func_80100F10(void *arg) {
+void Actor0A_r3_main(void *arg) {
 #define SPEED_Z(a) (*(s16 *)&(a)->pad48[0])
 #define BANK_TIME(a) (*(s8 *)&(a)->padA[2])
 #define SLOW_TIME(a) (*(s8 *)&(a)->options)
@@ -417,7 +417,7 @@ void func_80100F10(void *arg) {
 
 RODATA_FILE(02);
 /* Per-frame update: saves the last pose, then runs the routine: set up, animate, walk on, speed up and turn, or remove. */
-void func_80101130(UpdateActor *actor) {
+void Actor0A_r5_main(UpdateActor *actor) {
     M2C_UNK Obj_move_by_heading();
     M2C_UNK Obj_anim_step_pose();
     void Obj_model_build_rot();
@@ -472,7 +472,7 @@ void func_80101130(UpdateActor *actor) {
 #undef speedCount
 
 // Actor update: sets up the model, then backs it off a step while keeping the camera on it.
-void func_8010130C(UpdateActor *actor) {
+void Actor0A_r6_main(UpdateActor *actor) {
     extern s32 D_800C4C74;
     void Obj_model_set_extra();
     void func_80053158();
@@ -514,7 +514,7 @@ extern void (*D_8011AEF0[])(void *);
 void Obj_model_build_rot(void *);
 
 /* Runs the current step routine and saves the pose. */
-void func_8010147C(UpdateActor *actor) {
+void Actor0A_r7_main(UpdateActor *actor) {
     D_8011AEF0[actor->step](actor);
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
@@ -805,7 +805,7 @@ void func_80101D04(void *arg0, s32 arg1) {
 /* Calls the handler selected by byte 3, passing the actor and its sub-block at 0x88. */
 extern s32 (*D_8011AF14[])();
 
-void func_80101D10(u8 *actor) {
+void Actor12_main(u8 *actor) {
     D_8011AF14[actor[3]](actor, actor + 0x88);
 }
 
@@ -1263,7 +1263,7 @@ typedef struct {
     u8 pad7C[0x30];
     u8 action, prevAction;
 } Actor_80102B28;
-void func_80102B28(void *arg) {
+void Actor27_r1_main(void *arg) {
     extern u8 Scene_work[];
     extern M2C_UNK Obj_anim_step_pose();
     extern s32 Obj_anim_set_pose();
@@ -1335,7 +1335,7 @@ void func_80102B28(void *arg) {
 
 RODATA_FILE(04);
 /* Floats a part along a height table for its opening, then switches it to its resting animation. */
-void func_80102D3C(u8 *actor) {
+void Actor27_r2_main(u8 *actor) {
     typedef struct { s16 x, y, z, w; } Pos_80102D3C;
     typedef struct { s32 x, y, z, w; } Fixed_80102D3C;
     extern u16 D_8011AF58[];
@@ -1416,7 +1416,7 @@ void func_80102D3C(u8 *actor) {
     }
 }
 
-void func_80102FD8(u8 *work) {
+void Actor27_r5_main(u8 *work) {
     D_8011B028[work[0x9]](work);
 }
 
@@ -1457,8 +1457,8 @@ typedef struct {
 
 /* Updates a flying actor: runs its routine, leans it with its speed or sways it by a
  * table, plays its animation and tests it for hits. */
-void func_80103108(UpdateActor *actor) {
-    extern void (*D_8011B030[])();
+void Actor32_r3_main(UpdateActor *actor) {
+    extern void (*Actor32_r3_mode_tbl[])();
     extern u16 D_8011B060[];
     M2C_UNK Obj_anim_set_pose();
     M2C_UNK Obj_anim_step_pose();
@@ -1468,7 +1468,7 @@ void func_80103108(UpdateActor *actor) {
     saveActorPose(actor);
     work = (FlyWork_80103108 *)((u8 *)actor + 0x308);
     work->random = rand();
-    D_8011B030[actor->routine](actor, work);
+    Actor32_r3_mode_tbl[actor->routine](actor, work);
     if (actor->action == 0) {
         if (actor->forward == 0) {
             if (work->frame == -1) {
@@ -1523,7 +1523,7 @@ void func_80103108(UpdateActor *actor) {
 
 #include "stage_rot_801033e4.h"
 // Initialises the actor and its work block from the enemy parameter table.
-void func_801033E4(u8 *actor, u8 *state) {
+void Actor32_r3_init(u8 *actor, u8 *state) {
     extern u8 **Actor_param_tbl;
     extern u8 D_8011B054[];
     void Sight_probe_init();
@@ -1571,10 +1571,10 @@ void func_801033E4(u8 *actor, u8 *state) {
 }
 
 void func_8010483C(u8 *actor, u8 *body);
-extern s32 (*D_8011B03C[])();
+extern s32 (*Actor32_r3_act_tbl[])();
 
 /* Picks the actor's animation from its state flags, runs its current step and moves on when the step reports it is done. */
-void func_80103520(u8 *actor, u8 *body) {
+void Actor32_r3_play(u8 *actor, u8 *body) {
     if (*(u16 *)(body + 4) & 2) {
         func_8010483C(actor, body);
     }
@@ -1607,7 +1607,7 @@ void func_80103520(u8 *actor, u8 *body) {
         }
         break;
     }
-    D_8011B03C[actor[9]](actor, body);
+    Actor32_r3_act_tbl[actor[9]](actor, body);
     if (*(u16 *)(body + 4) & 1) {
         switch (actor[9]) {
         case 0:
@@ -1628,7 +1628,7 @@ void func_80103520(u8 *actor, u8 *body) {
 }
 
 /* Sets the bit for this object in its owner's flags and notifies it. */
-void func_801036B4(u8 *actor, u8 **link) {
+void Actor32_r3_free(u8 *actor, u8 **link) {
     u8 *owner = *link;
 
     owner[0xC] |= 1 << *(s8 *)(actor + 0xC);
@@ -1640,7 +1640,7 @@ M2C_UNK func_80104900(void *, void *);
 extern s32 (*D_8011B044[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801036EC(void *arg0, void *arg1) {
+void Actor32_r3_act0(void *arg0, void *arg1) {
     Sight_probe_check(arg1 + 0x30, arg0);
     D_8011B044[M2C_FIELD(arg0, u8 *, 0xA)](arg0, arg1);
     if (M2C_FIELD(arg0, u8 *, 0xAC) == 1) {
@@ -1681,7 +1681,7 @@ typedef struct {
 } Puff_801037B4;
 
 /* Fly in towards the wall, burst into smoke at it, then sink out of sight. */
-void func_801037B4(Flyer_801037B4 *actor, FlyerWork_801037B4 *work) {
+void Actor32_r3_act1(Flyer_801037B4 *actor, FlyerWork_801037B4 *work) {
     Puff_801037B4 *puff;
 
     switch (actor->step) {
@@ -2479,7 +2479,7 @@ void func_80104D78(u8 *actor, Motion_80104D78 *motion) {
 extern void (*D_8011B0A8[])(UpdateActor *);
 
 /* Runs the actor's current step, then animates it while its animation is switched on. */
-void func_80104F38(UpdateActor *actor) {
+void Actor4F_main(UpdateActor *actor) {
     D_8011B0A8[actor->step](actor);
     if (((s8 *)actor)[0xC] != 0) {
         Obj_anim_step(actor);
@@ -2519,7 +2519,7 @@ void func_80104F98(u8 *actor) {
 }
 
 /* Drifts the object along z toward its slot's resting depth, then updates its animation. */
-void func_801050C8(UpdateActor *actor) {
+void Actor66_main(UpdateActor *actor) {
     s32 slot;
 
     actor->prevPos = actor->pos;
@@ -2630,7 +2630,7 @@ void Effect_free(void *work);
 void func_80105388(u8 *work);
 
 /* Kind 1 has its own update. Other kinds update until step 2 closes them. */
-void func_801054D0(u8 *work) {
+void Effect00_main(u8 *work) {
     if (work[0x3] == 1) {
         func_8010534C(work);
     } else if (work[0x8] != 2) {
@@ -2673,7 +2673,7 @@ M2C_UNK func_80105530(M2C_UNK *position, M2C_UNK type, M2C_UNK variant, M2C_UNK 
 }
 
 /* Draws the thirty-two falling square particles of the burst and fades them out. */
-void func_80105638(void *arg0) {
+void Effect12_main(void *arg0) {
     typedef struct { s16 pos[4]; s16 vel[4]; u16 shade; s16 shadeVel; u8 tile; u8 pad15[3]; } Flake_80105638;
     extern Flake_80105638 D_8011B0B8[];
     u8 *actor = arg0;
@@ -2719,7 +2719,7 @@ void func_80105638(void *arg0) {
 
 #include "stage_debris_80105830.h"
 // Flies a debris piece along its table path, spinning and scaling it.
-void func_80105830(u8 *actor) {
+void Effect16_main(u8 *actor) {
     extern DebrisPath_80105830 D_8011B3B8[];
     DebrisPath_80105830 *path = &D_8011B3B8[*(s8 *)(actor + 0xC)];
     s16 angle[4];
@@ -2900,7 +2900,7 @@ void func_80105CF8(void *arg0, s32 arg1) {
 /* Calls the handler selected by byte 3, passing the actor and its sub-block at 0x88. */
 extern s32 (*D_8011B4FC[])();
 
-void func_80105D04(u8 *actor) {
+void Big_actor03_main(u8 *actor) {
     D_8011B4FC[actor[3]](actor, actor + 0x88);
 }
 
@@ -3321,7 +3321,7 @@ void func_80106AA0(u8 *part, s32 color) {
 
 RODATA_FILE(07);
 /* Runs a character in a scripted scene: waits for each cue, changes its face, and picks the scene's next line from its pose. */
-void func_80106B70(UpdateActor *actor) {
+void Big_actor06_r1_main(UpdateActor *actor) {
     extern u8 Scene_work[];
     extern void func_80106E94();
     extern void func_80106EBC();
@@ -3464,7 +3464,7 @@ void func_80106EE4(u8 *actor, FaceAnim *face) {
 
 RODATA_FILE(08);
 /* Plays a scene character's part: walks through its poses and changes its face at set frames of the event. */
-void func_8010702C(u8 *actor) {
+void Big_actor06_r2_main(u8 *actor) {
     typedef struct { s16 x, y, z, w; } Pos_8010702C;
     typedef struct { s32 x, y, z, w; } Fixed_8010702C;
     void func_801072E0();
@@ -3694,7 +3694,7 @@ typedef struct {
 } Scene_8010761C;
 
 /* Updates the actor of the scene and changes its face at fixed times of step 6. */
-void func_8010761C(void *arg) {
+void Big_actor06_r3_main(void *arg) {
     extern u8 Scene_work[];
     void Obj_model_set();
     void Obj_anim_set(void *, s32, s32);
@@ -3768,7 +3768,7 @@ void func_8010761C(void *arg) {
 extern void (*D_8011B648[])(u8 *);
 
 /* Runs the current step, then updates the actor and its face. */
-void func_8010787C(u8 *actor) {
+void Big_actor06_r5_main(u8 *actor) {
     WideFaceAnim *face = (WideFaceAnim *)(actor + 0x4E0);
 
     D_8011B648[actor[9]](actor);
@@ -3881,7 +3881,7 @@ void func_80107ED0(s32 unused, s8 *entry, s32 index);
 void func_80107EF8(u8 *actor, FaceAnim *face);
 
 /* Scene actor: set up once, wait for step 3, then change its face on cue. */
-void func_80107C38(UpdateActor *actor) {
+void Big_actor09_r1_main(UpdateActor *actor) {
     s8 *face;
 
     actor->prevPos = actor->pos;
@@ -3993,7 +3993,7 @@ void func_80107EF8(u8 *actor, FaceAnim *face) {
 
 /* Updates a talking actor through the ending scene: starts its face lists on the scene's
  * cues and plays its body animation. */
-void func_80108040(UpdateActor *actor) {
+void Big_actor09_r2_main(UpdateActor *actor) {
     extern u8 Scene_work[];
     extern u8 Scene_part;
     extern s32 Scene_cue_time;
@@ -4182,7 +4182,7 @@ typedef struct { s16 x, y, z, pad; } Vec16_80108668;
 typedef struct { s32 x, y, z, pad; } Vec32_80108668;
 
 /* Runs a scene actor: remembers its pose, sets it up, and opens or closes its face on marked frames. */
-void func_80108668(u8 *actor) {
+void Big_actor09_r3_main(u8 *actor) {
     u8 *scene;
     u8 *track;
 
@@ -4232,7 +4232,7 @@ void func_80108668(u8 *actor) {
 }
 
 /* Sets the actor up standing still, waits one step, then runs its animation. */
-void func_80108864(UpdateActor *actor) {
+void Big_actor0A_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
@@ -4261,7 +4261,7 @@ void func_80108864(UpdateActor *actor) {
 }
 
 /* Shows the actor and starts its idle animation, then keeps that animation running. */
-void func_80108998(UpdateActor *actor) {
+void Big_actor0A_r1_main(UpdateActor *actor) {
     if (actor->routine == 0) {
         actor->flags |= 2;
         Obj_model_set(actor, 0);
@@ -4276,9 +4276,9 @@ void func_80108998(UpdateActor *actor) {
 }
 
 extern u8 Scene_work[];
-extern void (*D_8011B844[])(UpdateActor *, u8 *, u8 *);
+extern void (*Big_actor0B_r1_mode_tbl[])(UpdateActor *, u8 *, u8 *);
 /* Updates an actor: saves its pose, runs its routine, its face and its animation. */
-void func_80108A28(UpdateActor *actor) {
+void Big_actor0B_r1_main(UpdateActor *actor) {
     u8 *face;
 
     actor->prevPos = actor->pos;
@@ -4286,7 +4286,7 @@ void func_80108A28(UpdateActor *actor) {
     actor->prevRot = actor->rot;
     actor->prevAction = actor->action;
     face = (u8 *)actor + 0x4E0;
-    D_8011B844[actor->routine](actor, Scene_work, face);
+    Big_actor0B_r1_mode_tbl[actor->routine](actor, Scene_work, face);
     func_801091EC((u8 *)actor, (FaceAnim *)face);
     if (actor->action != actor->prevAction) {
         Obj_anim_set(actor, actor->action, *(s16 *)((u8 *)actor + 0x4E2));
@@ -4299,7 +4299,7 @@ void func_8010919C();
 void func_801091C4();
 
 /* Sets up the actor's light, action and face, then starts its routine. */
-void func_80108B28(u8 *actor, s32 unused, s8 *face) {
+void Big_actor0B_r1_init(u8 *actor, s32 unused, s8 *face) {
     actor[0] |= 2;
     Obj_model_set(actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
@@ -4341,7 +4341,7 @@ typedef struct {
 } Face_80108BD4;
 
 /* Plays one actor's part of the scene: picks its animation per cut and changes its eyes and mouth at scripted frames. */
-void func_80108BD4(void *arg, void *arg1, void *arg2) {
+void Big_actor0B_r1_play(void *arg, void *arg1, void *arg2) {
     Actor_80108BD4 *actor = arg;
     Scene_80108BD4 *scene = arg1;
     Face_80108BD4 *face = arg2;
@@ -4585,7 +4585,7 @@ void func_801091EC(u8 *actor, FaceAnim *face) {
 
 RODATA_FILE(10);
 /* Plays one person's part in the scene: copies last frame's pose, then changes face and action at set times of the scene clock. */
-void func_80109334(void *arg) {
+void Big_actor0B_r2_main(void *arg) {
 #define actor ((UpdateActor *)arg)
 #define CLOCK_PAGE (clock[9])
 #define CLOCK_TIMER (*(s32 *)(clock + 0x10))
@@ -4817,7 +4817,7 @@ void func_801098F4(u8 *actor, u8 *track) {
 }
 
 /* Runs one actor of the cutscene: resets it on the first frame, then plays its mouth and eye tracks at set frames. */
-void func_80109A58(UpdateActor *actor) {
+void Big_actor0B_r3_main(UpdateActor *actor) {
     extern u8 Scene_part;
     extern s32 Scene_cue_time;
     u8 *track = (u8 *)actor + 0x4E0;
@@ -4872,7 +4872,7 @@ void func_80109A58(UpdateActor *actor) {
 extern void (*D_8011BAF4[])(u8 *);
 
 /* Runs the current step, then updates the actor and its face. */
-void func_80109CA4(u8 *actor) {
+void Big_actor0B_r4_main(u8 *actor) {
     WideFaceAnim *face = (WideFaceAnim *)(actor + 0x4E0);
 
     D_8011BAF4[actor[9]](actor);
@@ -5112,8 +5112,8 @@ void func_8010A3A8(u8 *actor, WideFaceAnim *face) {
     face->track[1].prevFrame = face->track[1].frame;
 }
 
-void func_8010A4F4(u8 *work) {
-    D_8011BCD4[work[0x8]](work);
+void Big_actor0F_main(u8 *work) {
+    Big_actor0F_mode_tbl[work[0x8]](work);
 }
 
 void func_8005D4D4();
@@ -5122,7 +5122,7 @@ typedef struct { s32 object, state; } Slot_8010A530;
 typedef struct { s16 x, y, z, pad; } Vec16_8010A530;
 
 /* Sets the boss up: colours, health from its table, home position, and its empty shot list. */
-void func_8010A530(u8 *actor) {
+void Big_actor0F_init(u8 *actor) {
     extern Slot_8010A530 D_80122AC8[];
     u8 *work;
     u32 i;
@@ -5183,19 +5183,19 @@ void func_8010A530(u8 *actor) {
     actor[0xB] = 0;
 }
 
-extern void (*D_8011BCE0[])(UpdateActor *);
+extern void (*Big_actor0F_act_tbl[])(UpdateActor *);
 void func_8010A7E4(UpdateActor *);
 void func_8010A884(u8 *actor);
 
 /* Runs the actor's current step, then its animation and its shared end. */
-void func_8010A6D0(UpdateActor *actor) {
+void Big_actor0F_play(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
     actor->prevAction = actor->action;
     actor->x15E = 0x4210;
     func_8010A7E4(actor);
-    D_8011BCE0[actor->step](actor);
+    Big_actor0F_act_tbl[actor->step](actor);
     if (actor->action != actor->prevAction) {
         Obj_anim_set(actor, actor->action, 0);
     } else {
@@ -5269,7 +5269,7 @@ void func_8010A884(u8 *actor) {
 
 #include "stage_orbit_8010a9cc.h"
 /* Circles the actor around the centre, firing in bursts and now and then changing attack. */
-void func_8010A9CC(u8 *actor) {
+void Big_actor0F_act0(u8 *actor) {
     void func_8010B58C();
     void func_8010B5DC();
     void func_8010BE04();
@@ -5311,7 +5311,7 @@ void func_8010A9CC(u8 *actor) {
     }
 }
 
-void func_8010AB3C(u8 *work) {
+void Big_actor0F_act1(u8 *work) {
     D_8011BD08[work[0xa]](work);
 }
 
@@ -5461,7 +5461,7 @@ void func_8010B094(u8 *actor) {
     }
 }
 
-void func_8010B0F4(u8 *work) {
+void Big_actor0F_act2(u8 *work) {
     D_8011BD1C[work[0xa]](work);
 }
 
@@ -5567,7 +5567,7 @@ M2C_UNK func_8010B7A4();
 extern u8 Sound_fade_bits;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010B458(void *arg0) {
+void Big_actor0F_act3(void *arg0) {
     s16 temp_v0;
     void *temp_s1;
 
@@ -5900,22 +5900,22 @@ void func_8010BE04(u8 *actor) {
 M2C_UNK func_8010B7A4();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010BEF0(void *arg0) {
+void Big_actor0F_mode2(void *arg0) {
     func_8010B7A4();
     Obj_anim_step(arg0);
 }
 
-extern void (*D_8011BDBC[])();
+extern void (*Big_actor0F_r1_mode_tbl[])();
 void func_8010C30C();
 
 /* Saves the actor's pose, runs its current routine, then advances its
  * animation and its attached parts. */
-void func_8010BF20(UpdateActor *actor) {
+void Big_actor0F_r1_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
     actor->prevAction = actor->action;
-    D_8011BDBC[actor->routine](actor, Scene_work, (u8 *)actor + 0x440);
+    Big_actor0F_r1_mode_tbl[actor->routine](actor, Scene_work, (u8 *)actor + 0x440);
     if (actor->action != actor->prevAction) {
         Obj_anim_set(actor, actor->action, *(s8 *)&actor->options);
     } else {
@@ -5925,7 +5925,7 @@ void func_8010BF20(UpdateActor *actor) {
 }
 
 /* Sets up the actor and creates its second animation channel. */
-void func_8010C014(u8 *actor, s32 unused, s32 *channels) {
+void Big_actor0F_r1_init(u8 *actor, s32 unused, s32 *channels) {
     s32 func_80105A0C();
 
     actor[0] |= 2;
@@ -5949,7 +5949,7 @@ void func_8010C014(u8 *actor, s32 unused, s32 *channels) {
 #define actor ((u8 *)arg0)
 #define other ((u8 *)arg1)
 /* Follows the linked actor through its attack and releases the held object. */
-void func_8010C0C0(void *arg0, void *arg1, void *arg2) {
+void Big_actor0F_r1_play(void *arg0, void *arg1, void *arg2) {
     M2C_UNK Big_actor_free(s32);
 
     switch (actor[9]) {
@@ -5980,7 +5980,7 @@ void func_8010C0C0(void *arg0, void *arg1, void *arg2) {
 
 #include "stage_swinger_8010c1c4.h"
 // Swing attack step: winds up, tips the actor over and settles its pitch.
-void func_8010C1C4(Swinger_8010C1C4 *actor, u8 *work) {
+void Big_actor0F_r1_mode2(Swinger_8010C1C4 *actor, u8 *work) {
     switch (actor->step) {
     case 0:
         if (actor->timer < 0x20) {
@@ -6035,7 +6035,7 @@ void func_8010C30C(u8 *actor, u8 *trail) {
 
 RODATA_FILE(11);
 /* Runs the airship in a scripted scene: waits, hovers up and down, then flies off, and keeps its seven smoke points in place. */
-void func_8010C36C(UpdateActor *actor) {
+void Big_actor0F_r2_main(UpdateActor *actor) {
     typedef struct { s16 x, y, z, pad; } Vec;
     extern u8 Scene_work[];
     extern Vec D_8011BDC8[];
@@ -6126,7 +6126,7 @@ void func_8010C36C(UpdateActor *actor) {
 /* Calls the handler selected by byte 3, passing the actor and its sub-block at 0x88. */
 extern s32 (*D_8011BE00[])();
 
-void func_8010C6A0(u8 *actor) {
+void Big_actor12_main(u8 *actor) {
     D_8011BE00[actor[3]](actor, actor + 0x3c0);
 }
 
@@ -7733,7 +7733,7 @@ void func_8010F0D8(UpdateActor *actor, UpdateActor **effects) {
 }
 
 /* Keeps the previous transform, sets the actor up once, then slides it in during step one. */
-void func_8010F23C(UpdateActor *actor) {
+void Big_actor12_r1_main(UpdateActor *actor) {
     u8 *self = (u8 *)actor;
 
     actor->prevPos = actor->pos;
@@ -7757,22 +7757,22 @@ void func_8010F23C(UpdateActor *actor) {
     }
 }
 
-extern void (*D_8011BED8[])(UpdateActor *, u8 *);
+extern void (*Big_actor12_r2_mode_tbl[])(UpdateActor *, u8 *);
 void func_8010F600(UpdateActor *actor, u8 *work);
 /* Saves an actor's pose, runs its routine and the follow-up step. */
-void func_8010F35C(UpdateActor *actor) {
+void Big_actor12_r2_main(UpdateActor *actor) {
     u8 *work;
 
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
     work = (u8 *)actor + 0x400;
-    D_8011BED8[actor->routine](actor, work);
+    Big_actor12_r2_mode_tbl[actor->routine](actor, work);
     func_8010F600(actor, work);
 }
 
 /* Sets up the actor's model and creates its two face animations. */
-void func_8010F41C(void *arg0, void *arg1) {
+void Big_actor12_r2_init(void *arg0, void *arg1) {
     M2C_UNK func_80105A0C();
     u8 *actor = arg0;
     u8 *face = arg1;
@@ -7795,7 +7795,7 @@ void func_8010F41C(void *arg0, void *arg1) {
 extern u8 Scene_part;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010F4D4(UpdateActor *arg0) {
+void Big_actor12_r2_play(UpdateActor *arg0) {
     Obj_anim_step(arg0);
     if (Scene_part == 1) {
         arg0->routine += 1;
@@ -7803,7 +7803,7 @@ void func_8010F4D4(UpdateActor *arg0) {
 }
 
 // Raises the actor during scene steps 1 and 3, and advances its routine at step 4.
-void func_8010F520(u8 *actor) {
+void Big_actor12_r2_mode2(u8 *actor) {
     void Obj_anim_step_pose();
 
     if (Scene_part == 1 || Scene_part == 3) {
@@ -7824,7 +7824,7 @@ void func_8010F520(u8 *actor) {
 M2C_UNK Obj_anim_step_pose();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010F5D0(void *arg0) {
+void Big_actor12_r2_mode3(void *arg0) {
     Obj_anim_step_pose();
     Obj_model_build_rot(arg0);
 }
@@ -7864,7 +7864,7 @@ void func_8010F600(UpdateActor *actor, u8 *work) {
 extern void (*D_8011BF78[])(void *);
 
 /* Runs the current step routine and saves the pose. */
-void func_8010F724(UpdateActor *actor) {
+void Big_actor12_r3_main(UpdateActor *actor) {
     D_8011BF78[actor->step](actor);
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
@@ -7957,8 +7957,8 @@ void func_8010FAA0(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x18) = (u16) (M2C_FIELD(arg0, u16 *, 0x18) - 0x30);
 }
 
-void func_8010FAE0(u8 *work) {
-    D_8011C0E0[work[0x8]](work);
+void Shot00_main(u8 *work) {
+    Shot00_mode_tbl[work[0x8]](work);
 }
 
 extern u8 D_8011C0C0[];
@@ -8022,7 +8022,7 @@ extern Kind_80109AA8 D_8011BF8C[];
    routine it starts with. Every remembered position starts where it is.
    One variable holds first the speed and then the push: the original keeps
    both in the same register, and two variables get two other registers. */
-void func_8010FB1C(Shot_80109AA8 *shot) {
+void Shot00_init(Shot_80109AA8 *shot) {
     SVec_80109AA8 v;
     LVec_80109AA8 unit;
     LVec_80109AA8 dir;
@@ -8144,7 +8144,7 @@ typedef struct {
    has one. For the same reason the field is read again for the sum.
    The burst is written out at each of its three places, as the original has
    it; the compiler folds the two that end in return into one. */
-void func_8010FEC4(Shot_8011B998 *shot) {
+void Shot00_play(Shot_8011B998 *shot) {
     Vec16_8011B998 dir;
     Vec16_8011B998 unit;
     Vec32_8011B998 diff;
@@ -8212,7 +8212,7 @@ void func_8010FEC4(Shot_8011B998 *shot) {
 #undef TOO_FAR_8011B998
 
 /* Does nothing. */
-void func_8011033C(void) {
+void Shot00_mode2(void) {
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -8336,13 +8336,13 @@ void func_801105F8(u8 *work) {
 /* Save the pose (position, fixed point, rotation), then run the routine at offset 8. */
 typedef struct { s16 x, y, z, pad; } ActorVec16;
 typedef struct { s32 x, y, z, pad; } ActorVec32;
-extern void (*D_8011C104[])();
+extern void (*Shot01_mode_tbl[])();
 
-void func_801106D8(u8 *actor) {
+void Shot01_main(u8 *actor) {
     *(ActorVec16 *)(actor + 0x2C) = *(ActorVec16 *)(actor + 0x14);
     *(ActorVec32 *)(actor + 0x34) = *(ActorVec32 *)(actor + 0x1C);
     *(ActorVec16 *)(actor + 0x5C) = *(ActorVec16 *)(actor + 0x54);
-    D_8011C104[actor[8]](actor);
+    Shot01_mode_tbl[actor[8]](actor);
 }
 
 extern u8 D_8011C0EC[], D_8011C0F8[];
@@ -8350,7 +8350,7 @@ s32 func_80049C24(void *);
 void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 
 /* Choose the look, size, strength and lifetime of a hazard from its options. */
-void func_80110774(Hazard *hazard) {
+void Shot01_init(Hazard *hazard) {
     hazard->flags |= 0x22;
     hazard->spin = 0;
     if (!(hazard->options & 1)) {
@@ -8408,7 +8408,7 @@ void Shadow_queue_pos(void *, s32, s32, s32);
 void Map_break_hit(s32, s32);
 extern u8 D_8011C0ED[], D_8011C0F9[];
 /* Thrown spark: spin or cycle its frames, fall, and check for hits. */
-void func_80110938(u8 *actor) {
+void Shot01_play(u8 *actor) {
     s32 frame;
     s32 hit;
 
@@ -8465,7 +8465,7 @@ void func_80110C0C(u8 *work, u8 *spawned);
 void func_80110C4C(u8 *work, u8 *spawned);
 
 /* Spawns one object, set up by the kind in the low bit of 0x0F, then closes. */
-void func_80110BA0(u8 *work) {
+void Shot01_free(u8 *work) {
     u8 *spawned = Effect_alloc();
 
     if (spawned != 0) {
@@ -8552,14 +8552,14 @@ void func_80110C4C(u8 * arg0_, u8 * arg1_) {
     req->x20 = work->pos.z;
 }
 
-void func_80110C7C(u8 *work) {
-    D_8011C128[work[0x8]](work);
+void Shot02_main(u8 *work) {
+    Shot02_mode_tbl[work[0x8]](work);
 }
 
 #include "stage_pos_110298.h"
 
 /* Set up the falling object and play its sound. */
-void func_80110CB8(u8 *actor) {
+void Shot02_init(u8 *actor) {
     actor[8] = 1;
     actor[0xB] = 0x18;
     actor[0x96] = 0x60;
@@ -8589,7 +8589,7 @@ void func_801114E4(u8 *actor);
 /* Leaper, step 0 of its jump. Counts the frame and keeps the last position.
  * On the first pass it picks where to land and plays the launch sound; after
  * that it flies. */
-void func_80110DAC(u8 *actor) {
+void Shot02_play(u8 *actor) {
     *(s32 *)(actor + 0xCC) += 1;
     *(u16 *)(actor + 0x90) = *(u16 *)(actor + 0x14);
     *(u16 *)(actor + 0x92) = *(u16 *)(actor + 0x16);
@@ -8638,7 +8638,7 @@ typedef struct {
 /* Moves a homing shot. It bursts when it hits something. Until its delay has
    run out it stays put with its whole trail on one point. After that it turns
    toward its target a little each frame, moves on and shifts the trail. */
-void func_80110E58(void *arg) {
+void Shot02_mode2(void *arg) {
     extern s32 D_8011C11C[], D_8011C110[];
     Actor_80110E58 *actor = arg;
     Vec32_80110E58 *fixed;
@@ -8715,7 +8715,7 @@ void func_80111780(u8 *actor);
 /* One frame of the leap flash. For the first four frames its colour fades
  * from bright green; after that it goes dark and stops being drawn. Ends
  * itself once every spark has finished, otherwise draws the sparks. */
-void func_80111298(u8 *actor) {
+void Shot02_mode3(u8 *actor) {
     u8 red;
     u8 green;
     u8 blue;
@@ -8893,16 +8893,16 @@ void func_80111780(u8 *actor) {
 }
 
 /* Calls the handler selected by byte 8, passing the actor and its sub-block at 0x88. */
-extern s32 (*D_8011C1F8[])();
+extern s32 (*Shot07_mode_tbl[])();
 
-void func_80111A7C(u8 *actor) {
-    D_8011C1F8[actor[8]](actor, actor + 0xd0);
+void Shot07_main(u8 *actor) {
+    Shot07_mode_tbl[actor[8]](actor, actor + 0xd0);
 }
 
 RODATA_WORDS(D_801003B0, "0x00001000, 0x00001000, 0x00001000, 0x00000000");
 RODATA_WORDS(D_801003C0, "0xDCD8C950, 0x00000FA0, 0xE0C00000, 0x00000000, 0xE0C0F060, 0x00000000");
 /* Sets up a flying spark or chip: random speed by its kind, its colour and texture, and its first frame. */
-void func_80111AB8(u8 *actor, u8 *work) {
+void Shot07_init(u8 *actor, u8 *work) {
     typedef struct { s16 x, y, z, w; } Pos_80111AB8;
     typedef struct { s32 x, y, z, w; } Fixed_80111AB8;
     extern u8 D_8011C210;
@@ -8990,7 +8990,7 @@ void func_80111AB8(u8 *actor, u8 *work) {
 extern void (*D_8011C204[])(UpdateActor *, void *);
 
 /* Saves last frame's position, runs the actor's kind handler, then updates its matrix position. */
-void func_80111D54(UpdateActor *actor, u8 *work) {
+void Shot07_play(UpdateActor *actor, u8 *work) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
@@ -9011,7 +9011,7 @@ void func_80111D54(UpdateActor *actor, u8 *work) {
 }
 
 /* Leaves one particle at the actor's position, then removes the actor. */
-void func_80111E80(UpdateActor *actor) {
+void Shot07_mode2(UpdateActor *actor) {
     u8 *part;
 
     switch (actor->step) {
@@ -9302,11 +9302,11 @@ void func_80112748(u8 *actor, u8 *work) {
 }
 
 M2C_UNK func_80051BAC(void *);
-extern s32 (*D_8011C248[])();
+extern s32 (*Shot2E_mode_tbl[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80112874(void *arg0) {
-    D_8011C248[M2C_FIELD(arg0, u8 *, 8)]();
+void Shot2E_main(void *arg0) {
+    Shot2E_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
     func_80051BAC(arg0);
 }
 
@@ -9374,7 +9374,7 @@ typedef struct {
    tree (the middle value first).
    The order of the first five statements and of the three stores into `dir`
    is the original's: both show in the order of the instructions. */
-void func_801128C4(Shot_801128C4 *shot) {
+void Shot2E_init(Shot_801128C4 *shot) {
     Vec16_801128C4 rot;
     Vec32_801128C4 dir;
     u8 *matrix;
@@ -9458,7 +9458,7 @@ s32 func_80112E44(void *);
 void func_80112F88(void *arg, s32 variant);
 
 /* Move the shot until it hits something or its lifetime runs out. */
-void func_80112CCC(u8 *work) {
+void Shot2E_play(u8 *work) {
     u8 life;
 
     if (Shot_hit_check(work, 0) || M2C_FIELD(work, s16 *, 0x7C) != 0) {
@@ -9566,7 +9566,7 @@ void func_80112F88(void *arg, s32 variant) {
 }
 #undef actor
 
-void func_80113088(u8 *work) {
+void Effect14_main(u8 *work) {
     D_8011C250[work[0x3]](work);
 }
 
@@ -9790,7 +9790,7 @@ void func_801136C4(u8 *actor) {
     }
 }
 
-void func_8011381C(u8 *work) {
+void Effect1A_main(u8 *work) {
     D_8011C288[work[0x3]](work);
 }
 
@@ -10128,15 +10128,15 @@ void func_80114250(s32 shade) {
     ((PrimLink *)(Draw_buf_now + 0x74))->addr = (u32)mode;
 }
 
-void func_80114374(u8 *work) {
-    D_8011C588[work[0x8]](work);
+void Eve_work04_main(u8 *work) {
+    Eve_work04_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_8011C478[];
 
 /* Starts the palette animation chosen by the actor kind. */
-void func_801143B0(PaletteAnim *anim) {
+void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
     anim->steps = anim->step = D_8011C478[anim->kind];
@@ -10156,7 +10156,7 @@ void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_801146A8 reports the
  * end, closes the work. The per-frame update runs either way. */
-void func_8011444C(SequenceWork *work) {
+void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801146A8(work)) {
         Close_EVE_WORK(work);
@@ -10405,7 +10405,7 @@ M2C_UNK func_8011475C();
 extern s32 (*D_8011C60C[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80114D38(void *arg0) {
+void Eve_work06_main(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0xF) == 0) {
         func_8011475C();
         return;
@@ -10413,8 +10413,8 @@ void func_80114D38(void *arg0) {
     D_8011C60C[M2C_FIELD(arg0, u8 *, 3)]();
 }
 
-void func_80114D94(u8 *work) {
-    D_8011C620[work[0x8]](work);
+void Eve_work0A_main(u8 *work) {
+    Eve_work0A_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Game_stage_vars;
@@ -10422,7 +10422,7 @@ extern u8 Sce_area_step;
 extern void (*D_8011C630[])();
 
 /* Picks the actor's behaviour from the scene's mode, then runs it. */
-void func_80114DD0(u8 *actor) {
+void Eve_work0A_mode0(u8 *actor) {
     if (actor[9] == 0) {
         if (Scene_work[0] != 0) {
             return;
@@ -10451,7 +10451,7 @@ void func_80114DD0(u8 *actor) {
     D_8011C630[actor[3]](actor);
 }
 
-void func_80114EC4(u8 *work) {
+void Eve_work0A_mode1(u8 *work) {
     D_8011C63C[work[0x3]](work);
 }
 
@@ -10470,7 +10470,7 @@ extern s32 Moji_flag;
 extern M2C_UNK Player_work;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80114F00(void *arg0) {
+void Eve_work0A_mode2(void *arg0) {
     u8 temp_v1;
 
     temp_v1 = M2C_FIELD(arg0, u8 *, 9);
@@ -10506,7 +10506,7 @@ typedef struct EVE_WORK {
     u8  pad0[0x4];
     u8  x4;       /* 0x04 - event step */
 } EVE_WORK;
-void func_80115014(EVE_WORK *evp) {
+void Eve_work0A_mode3(EVE_WORK *evp) {
     Close_EVE_WORK(evp);
 }
 
@@ -11431,7 +11431,7 @@ s32 func_80116900(void) {
     return 0;
 }
 
-void func_80116930(u8 *work) {
+void Eve_work1B_main(u8 *work) {
     D_8011C648[work[0x3]](work);
 }
 
@@ -11506,7 +11506,7 @@ next:
     Close_EVE_WORK(work);
 }
 
-void func_80116AC8(u8 *work) {
+void Scene34_main(u8 *work) {
     D_80121230[work[0x4]](work);
 }
 
@@ -12144,7 +12144,7 @@ M2C_UNK func_80117BEC(s32 presetArg, s32 slotArg) {
     *(u16 *)(D_800BBAB2 + at) = D_801219C8[preset][2];
 }
 
-void func_80117CB0(u8 *work) {
+void Scene35_main(u8 *work) {
     D_80121A38[work[0x4]](work);
 }
 
@@ -12694,7 +12694,7 @@ M2C_UNK func_80118BB4(void *arg) {
     actor[0x169] = face->track[1].frame;
 }
 
-void func_80118C94(u8 *work) {
+void Scene36_main(u8 *work) {
     D_80121FDC[work[0x4]](work);
 }
 
@@ -13630,6 +13630,6 @@ void func_8011A574(u8 *work) {
     }
 }
 
-void func_8011A710(u8 *work) {
+void Scene37_main(u8 *work) {
     D_80122A7C[work[0x4]](work);
 }

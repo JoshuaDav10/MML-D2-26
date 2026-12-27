@@ -3,23 +3,23 @@
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_80101094[])(u8 *);
+extern void (*Eve_work20_mode_tbl[])(u8 *);
 
-extern u8 D_80100C88[];
-extern u8 D_80100CC8[];
-extern u8 D_80100CCC[];
-extern u8 D_80100CD0[];
-extern u8 D_80100CD4[];
-extern u8 D_80100D58[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_80100030(void) {
-    *(u8 **)0x1F800058 = D_80100C88;
-    *(u8 **)0x1F80005C = D_80100CC8;
-    *(u8 **)0x1F800060 = D_80100CCC;
-    *(u8 **)0x1F800064 = D_80100CD0;
-    *(u8 **)0x1F800068 = D_80100CD4;
-    *(u8 **)0x1F80006C = D_80100D58;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
 }
 
 #include "stage_screen_setup.h"
@@ -38,7 +38,7 @@ void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 
-void func_80100098(void) {
+void Stage_area_enter(void) {
     s8 *room = &Game_area_no;
     s32 i;
     void *tex;
@@ -66,7 +66,7 @@ extern s8 Game_area_no;
 extern s32 (*D_80100F08[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801001EC(void) {
+void Stage_event_check(void) {
     D_80100F08[Game_area_no](&Sce_area_work);
 }
 
@@ -190,7 +190,7 @@ s32 func_8010045C(ENTITY_WORK *work) {
 }
 
 /* Runs the picture scene: loads it, shows it until its script or the player ends it, then restores play. */
-void func_8010049C(u8 *work) {
+void Scene47_main(u8 *work) {
     extern u8 Player_work[];
     extern u8 D_800C1B92[];
     extern u8 Code800133D8_work[];
@@ -317,7 +317,7 @@ M2C_UNK Obj_anim_set(void *, M2C_UNK, M2C_UNK);
 extern void (*D_80100F8C[])(void *);
 
 // Initialises the object once, then runs its current sub-state and draws it.
-void func_8010080C(u8 *obj) {
+void Actor0A_r71_main(u8 *obj) {
     if (obj[8] == 0) {
         Obj_model_set(obj, 0);
         *(s32 *)(obj + 0x158) = 0x200020;
@@ -333,12 +333,12 @@ void func_8010080C(u8 *obj) {
     Obj_anim_set(obj, 0, 0);
 }
 
-void func_801008C0(u8 *work) {
-    D_80101094[work[0x8]](work);
+void Eve_work20_main(u8 *work) {
+    Eve_work20_mode_tbl[work[0x8]](work);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801008FC(void *arg0) {
+void Eve_work20_init(void *arg0) {
     M2C_FIELD(arg0, s8 *, 9) = 0;
     M2C_FIELD(arg0, s8 *, 0xA) = 0;
     M2C_FIELD(arg0, s8 *, 0xB) = 0;
@@ -350,7 +350,7 @@ M2C_UNK Close_EVE_WORK(void *);
 void func_80100A70(void *, s32, s32, s32);
 
 // Draws a fading band of scanlines scrolling upward, closing the event past 0x400.
-void func_80100920(u8 *obj) {
+void Eve_work20_play(u8 *obj) {
     s32 i;
     s32 r;
     s32 top = *(s16 *)(obj + 0x1A);

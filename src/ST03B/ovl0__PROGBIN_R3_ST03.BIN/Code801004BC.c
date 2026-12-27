@@ -2,22 +2,22 @@
 
 /* Keep these stage routines in link order. */
 /* Publishes this stage's table addresses in scratch memory. */
-void func_801004BC(void) {
-    extern u8 D_80114350[], D_801144E4[], D_801144E8[], D_80114568[], D_8011458C[], D_801145E0[];
+void Stage_tables_set(void) {
+    extern u8 Stage_actor_tbl[], Stage_big_actor_tbl[], Stage_shot_tbl[], Stage_effect_tbl[], Stage_eve_work_tbl[], Stage_small_obj_tbl[];
 
-    *(u8 **)0x1F800058 = D_80114350;
-    *(u8 **)0x1F80005C = D_801144E4;
-    *(u8 **)0x1F800060 = D_801144E8;
-    *(u8 **)0x1F800064 = D_80114568;
-    *(u8 **)0x1F800068 = D_8011458C;
-    *(u8 **)0x1F80006C = D_801145E0;
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
 }
 
 #include "stage_screen_80100524.h"
 
 /* Loads the selected screen: fills the texture slot in scratch memory, uploads it,
    sets up the player for the room, then sets up the panel and the stage data. */
-void func_80100524(void) {
+void Stage_area_enter(void) {
     extern TexRect_80100524 Map_area_grids[];
     extern s32 D_801146C4[];
     extern void *D_80114918[];
@@ -143,7 +143,7 @@ void func_801007B4(void) {
 }
 
 /* Runs the room's event handler, then the handler for this area and room. */
-void func_8010089C(void) {
+void Stage_event_check(void) {
     extern void (*D_80115124[])();
     extern void (**D_801150E4[])();
     extern u8 Sce_area_work[];

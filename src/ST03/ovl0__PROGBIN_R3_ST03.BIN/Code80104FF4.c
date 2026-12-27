@@ -5,7 +5,7 @@
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_80116E28[])(u8 *);
+extern void (*Npc_mode_tbl[])(u8 *);
 
 s32 Sce_flag_on();
 s32 Cd_xa_control();
@@ -36,7 +36,7 @@ typedef struct {
 
 /* Runs a scripted scene: waits for the player, plays the script until it ends
    or is skipped, then sets the event flag and gives control back. */
-void func_80104FF4(void *arg) {
+void Scene61_main(void *arg) {
     extern s8 Camera_mode;
     Scene_80104FF4 *scene = arg;
     Object_80104FF4 *object;
@@ -1456,17 +1456,17 @@ s32 func_80107978(u8 *actor) {
     return 1;
 }
 
-void func_80107B84(u8 *work) {
-    D_80116E28[work[0x8]](work);
+void Npc_main(u8 *work) {
+    Npc_mode_tbl[work[0x8]](work);
 }
 
 extern u8 D_80116E1C[];
 void Obj_model_set(s32, s32);
-void func_80107D80(UpdateActor *);
+void Npc_play(UpdateActor *);
 
 /* Sets up a new townsperson: settings for its kind, home position and angle,
  * activity range and first routine, then runs one update. */
-void func_80107BC0(SpawnActor *actor) {
+void Npc_init(SpawnActor *actor) {
     SpawnState *state = &actor->state;
 
     actor->flags |= 2;
@@ -1514,15 +1514,15 @@ void func_80107BC0(SpawnActor *actor) {
     actor->xB = 0;
     actor->step = actor->options & 7;
     Obj_anim_set(actor, 0, 0);
-    func_80107D80((UpdateActor *)actor);
+    Npc_play((UpdateActor *)actor);
 }
 
 extern ActorParams D_801168CC[];
 s32 func_8010A4EC(struct ACTOR_WORK *, s16, s32);
 void func_8010A344(UpdateActor *);
-extern void (*D_80116E34[])(UpdateActor *);
+extern void (*Npc_act_tbl[])(UpdateActor *);
 
-void func_80107D80(UpdateActor *actor) {
+void Npc_play(UpdateActor *actor) {
     ActorParams *params = &D_801168CC[actor->kind];
     UpdateState *state = &actor->state;
 
@@ -1533,7 +1533,7 @@ void func_80107D80(UpdateActor *actor) {
     if (state->flags & 2) {
         func_8010A344(actor);
     }
-    D_80116E34[actor->step](actor);
+    Npc_act_tbl[actor->step](actor);
 
     finishActorUpdate(actor, state, params);
 }

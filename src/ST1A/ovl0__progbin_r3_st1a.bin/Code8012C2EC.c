@@ -2,7 +2,7 @@
 
 /* Keep these stage routines in link order. */
 /* Sets up the first free effect object as type 0, then closes this work. */
-void func_8012C2EC(u8 *work) {
+void Eve_work21_main(u8 *work) {
     u8 *Small_obj_alloc_at();
     void Close_EVE_WORK();
     s32 i;

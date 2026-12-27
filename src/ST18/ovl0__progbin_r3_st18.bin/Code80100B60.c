@@ -1,22 +1,22 @@
 #include "common.h"
 
 /* Keep these stage routines in link order. */
-extern u8 D_80101DF0[];
-extern u8 D_80101E1C[];
-extern u8 D_80101E38[];
-extern u8 D_80101E3C[];
-extern u8 D_80101E78[];
-extern u8 D_80101EA8[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 extern s8 Player_weapon_right_no;
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_80100004(void) {
-    *(u8 **)0x1F800058 = D_80101DF0;
-    *(u8 **)0x1F80005C = D_80101E1C;
-    *(u8 **)0x1F800060 = D_80101E38;
-    *(u8 **)0x1F800064 = D_80101E3C;
-    *(u8 **)0x1F800068 = D_80101E78;
-    *(u8 **)0x1F80006C = D_80101EA8;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
     Player_weapon_right_no = 0;
 }
 
@@ -39,7 +39,7 @@ void func_8005DC10(s32);
 void func_801001D8(void);
 
 /* Loads the current room's texture window and screen tables. */
-void func_80100074(void) {
+void Stage_area_enter(void) {
     s8 *room = &Game_area_no;
     s32 i;
     void *tex;
@@ -77,7 +77,7 @@ extern u8 Sce_area_work[];
 extern void (**D_801020E8[])(void *);
 
 /* Runs the current script step. */
-void func_801001E8(void) {
+void Stage_event_check(void) {
     D_801020E8[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
@@ -256,7 +256,7 @@ void func_801006A0(void) {
 }
 
 /* Calls the handler for the current state, from one of two tables chosen by the flag at 0xC. */
-void func_801006C0(u8 *actor) {
+void Effect0E_main(u8 *actor) {
     extern void (*D_80102178[])();
     extern void (*D_80102184[])();
     void (*handler)();
@@ -646,7 +646,7 @@ void func_801010FC(void *arg) {
 }
 
 /* On the first state, runs the setup routine, then updates the actor. */
-void func_801012D8(u8 *actor) {
+void Big_actor05_main(u8 *actor) {
     void func_80100AE8();
     void func_801010FC();
 
@@ -840,7 +840,7 @@ void func_80101918(u8 *actor) {
 }
 
 /* On the first state, runs the setup routine, then updates the actor. */
-void func_80101988(u8 *actor) {
+void Big_actor06_main(u8 *actor) {
     void func_80101644();
     void func_80101918();
 
@@ -923,7 +923,7 @@ void func_80101B60(u8 *actor) {
 }
 
 /* On the first state, runs the setup routine, then updates the actor. */
-void func_80101BC4(u8 *actor) {
+void Actor0A_main(u8 *actor) {
     void func_801019CC();
     void func_80101B60();
 
@@ -934,7 +934,7 @@ void func_80101BC4(u8 *actor) {
 }
 
 /* Sets the colour from the brightness and builds the model's rotation matrix. */
-void func_80101C08(u8 *actor) {
+void Small_obj1B_main(u8 *actor) {
     typedef struct { s32 m[8]; } Matrix_80101C08;
     typedef struct { s16 x, y, z, pad; } Angle_80101C08;
     void Obj_model_set();
@@ -974,7 +974,7 @@ void func_80101C08(u8 *actor) {
 }
 
 /* Steps the four frame animation, closing after four loops, and draws the current frame. */
-void func_80101CE8(u8 *actor) {
+void Eve_work0B_main(u8 *actor) {
     typedef struct { u8 pad0[8]; s32 image; u8 padC[0xC]; } Sprite_80101CE8;
     extern u8 D_801027F4[][8];
     void Close_EVE_WORK(actor);

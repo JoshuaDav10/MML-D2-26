@@ -7,7 +7,7 @@
  * func_80105CA8 and no later than func_80109B1C. */
 
 extern void (*D_8010D82C[])(void);
-extern void (*D_8010D808[])(void);
+extern void (*Effect0F_mode_tbl[])(void);
 extern void (*D_8010D81C[])(void);
 
 typedef struct EVE_WORK {
@@ -427,11 +427,11 @@ void func_8010A570(void) {
 }
 
 M2C_UNK func_80051BAC(void *);
-extern s32 (*D_8010D7D0[])();
+extern s32 (*Shot2E_mode_tbl[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010A590(void *arg0) {
-    D_8010D7D0[M2C_FIELD(arg0, u8 *, 8)]();
+void Shot2E_main(void *arg0) {
+    Shot2E_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
     func_80051BAC(arg0);
 }
 
@@ -495,7 +495,7 @@ typedef struct {
    tree (the middle value first).
    The order of the first five statements and of the three stores into `dir`
    is the original's: both show in the order of the instructions. */
-void func_8010A5E0(Shot_80126990 *shot) {
+void Shot2E_init(Shot_80126990 *shot) {
     Vec16_80126990 rot;
     Vec32_80126990 dir;
     u8 *matrix;
@@ -581,7 +581,7 @@ s32 func_8010AB60(void *);
 void func_8010ACA4(void *arg, s32 variant);
 
 /* Move the shot until it hits something or its lifetime runs out. */
-void func_8010A9E8(u8 *work) {
+void Shot2E_play(u8 *work) {
     u8 life;
 
     if (Shot_hit_check(work, 0) || M2C_FIELD(work, s16 *, 0x7C) != 0) {
@@ -689,17 +689,17 @@ void func_8010ACA4(void *arg, s32 variant) {
 }
 #undef actor
 
-extern void (*D_8010D7D8[])();
+extern void (*Effect05_mode_tbl[])();
 extern void (*D_8010D7E0[])();
 
 /* Run the handler for the actor's state, or its start-up handler by kind. */
-void func_8010ADA4(u8 *work) {
+void Effect05_main(u8 *work) {
     void (*handler)();
 
     if (M2C_FIELD(work, s8 *, 0xD) == 0) {
         handler = D_8010D7E0[work[3]];
     } else {
-        handler = D_8010D7D8[work[8]];
+        handler = Effect05_mode_tbl[work[8]];
     }
     handler();
 }
@@ -744,7 +744,7 @@ void func_8010AE10(u8 *emitter) {
 /* Moves the actor's position by a table step while its timer byte is in range, then counts the timer down and advances the state byte at zero. */
 extern s32 D_8010D7E8[];
 
-void func_8010AF34(void *arg0) {
+void Effect05_init(void *arg0) {
     u8 *a;
     u8 c;
 
@@ -773,21 +773,21 @@ add:
     }
 }
 
-void func_8010B008(void) {
+void Effect05_mode1(void) {
     Effect_free();
 }
 
-void func_8010B028(u8 *o) {
-    D_8010D808[o[0x8]]();
+void Effect0F_main(u8 *o) {
+    Effect0F_mode_tbl[o[0x8]]();
 }
 
 #include "stage_effect_init.h"
-void func_8010B064(StageEffect *effect) {
+void Effect0F_init(StageEffect *effect) {
     initStageEffect(effect);
 }
 
 /* Fades and grows the effect until its counter runs out, then closes it. */
-void func_8010B2F4(StageEffect *effect) {
+void Effect0F_play(StageEffect *effect) {
     if (--effect->xA.bytes.high == 0) {
         ((void (*)(void *))Effect_free)(effect);
     } else {
@@ -799,7 +799,7 @@ void func_8010B2F4(StageEffect *effect) {
 #include "stage_color_fade.h"
 
 /* Brightens a primitive colour in the channel chosen by kind. */
-void func_8010B358(ColorFade *fade) {
+void Effect0F_mode2(ColorFade *fade) {
     switch (fade->state) {
     case 0:
         fade->state = 1;
@@ -832,7 +832,7 @@ void func_8010B358(ColorFade *fade) {
 }
 
 /* Shrinks and fades the effect, and closes it once its size reaches zero. */
-void func_8010B43C(StageEffect *effect) {
+void Effect0F_mode3(StageEffect *effect) {
     s16 size = effect->x24;
 
     if (size <= 0) {
@@ -844,7 +844,7 @@ void func_8010B43C(StageEffect *effect) {
 }
 
 /* Fades and resizes the effect until its counter runs out, then closes it. */
-void func_8010B490(StageEffect *effect) {
+void Effect0F_mode4(StageEffect *effect) {
     if (effect->x9 == 0) {
         ((void (*)(void *))Effect_free)(effect);
     } else {
@@ -927,7 +927,7 @@ extern void (*D_8010D83C[])(u8 *);
 
 #define W4M(p, n) (*(s32 *)((u8 *)(p) + (n)))
 /* Sets up once, runs its action, then rebuilds the scale and turn matrix. */
-void func_8010B6D8(u8 *actor) {
+void Small_obj15_main(u8 *actor) {
     s32 scale[4];
     s16 spare[4];
     s32 turn[8];
@@ -963,11 +963,11 @@ void func_8010B6D8(u8 *actor) {
     MulMatrix(actor + 0x18, turn);
 }
 
-extern s32 (*D_8010D848[])();
+extern s32 (*Small_obj28_mode_tbl[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010B7EC(void *arg0) {
-    D_8010D848[M2C_FIELD(arg0, u8 *, 8)]();
+void Small_obj28_main(void *arg0) {
+    Small_obj28_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
     M2C_FIELD(arg0, s32 *, 0x48) = 0;
 }
 
@@ -979,7 +979,7 @@ M2C_UNK Small_obj_free();
 M2C_UNK func_8007BAC8();
 
 /* Sets up a sprite whose picture depends on the current area. */
-void func_8010B838(u8 *obj) {
+void Small_obj28_init(u8 *obj) {
     s32 scale[4];
     u8 i;
 
@@ -1034,7 +1034,7 @@ void func_8010BE64(void *arg0);
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
 /* Places the actor's effect at its own or its anchor position. */
-void func_8010BAE8(u8 *actor) {
+void Small_obj28_play(u8 *actor) {
     EffectPos pos;
 
     if ((u8 *)Player_examine_obj == actor) {
@@ -1091,7 +1091,7 @@ typedef struct {
 /* The scene of picking up a story item: takes hold of the player, plays the
    raise and the message, shows the item turning above the player's head while
    the message is up, then sets the item's flag and lets the player go. */
-void func_8010BBD4(void *arg) {
+void Small_obj28_mode2(void *arg) {
     s32 scale[4];
     Actor_8010BBD4 *actor = arg;
     Player_8010BBD4 *player = (Player_8010BBD4 *)&Player_work;

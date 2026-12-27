@@ -29,7 +29,7 @@ extern SCE_TBL D_801058D8;
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_80105EBC[])(u8 *);
+extern void (*Npc_mode_tbl[])(u8 *);
 extern void (*D_80105EEC[])(u8 *);
 extern void (*D_80105F3C[])(u8 *);
 extern void (*D_80105FD8[])(u8 *);
@@ -40,22 +40,22 @@ extern void (*D_801060BC[])(u8 *);
 extern void (*D_801060D4[])(u8 *);
 extern void (*D_801060E8[])(u8 *);
 
-extern u8 D_80104840[];
-extern u8 D_801049C0[];
-extern u8 D_801049DC[];
-extern u8 D_80104A24[];
-extern u8 D_80104A28[];
-extern u8 D_80104A2C[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 extern u8 Player_weapon_right_no;
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_8010005C(void) {
-    *(u8 **)0x1F800058 = D_80104840;
-    *(u8 **)0x1F80005C = D_801049C0;
-    *(u8 **)0x1F800060 = D_801049DC;
-    *(u8 **)0x1F800064 = D_80104A24;
-    *(u8 **)0x1F800068 = D_80104A28;
-    *(u8 **)0x1F80006C = D_80104A2C;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
     Player_weapon_right_no = 0;
 }
 
@@ -76,7 +76,7 @@ void func_8005DC10(s32);
 void func_80100210(void);
 
 // Loads the current area's texture window and layout, then starts the screen.
-void func_801000CC(void) {
+void Stage_area_enter(void) {
     s8 *area = &Game_area_no;
     s32 i = *area;
     s32 handle;
@@ -126,7 +126,7 @@ extern s32 *D_80104DE4[];
 extern s32 Sce_area_work[];
 extern s8 Game_area_no;
 
-void func_8010025C(void) {
+void Stage_event_check(void) {
     s32 *row;
 
     if (Sce_flag_test(0x1FF) == 0) {
@@ -572,17 +572,17 @@ s32 func_80100F54(void) {
     return 0;
 }
 
-void func_80100F74(u8 *work) {
-    D_80105EBC[work[0x8]](work);
+void Npc_main(u8 *work) {
+    Npc_mode_tbl[work[0x8]](work);
 }
 
 extern u8 D_80105EB0[];
 void Obj_model_set(s32, s32);
-void func_80101170(UpdateActor *);
+void Npc_play(UpdateActor *);
 
 /* Sets up a new townsperson: settings for its kind, home position and angle,
  * activity range and first routine, then runs one update. */
-void func_80100FB0(SpawnActor *actor) {
+void Npc_init(SpawnActor *actor) {
     SpawnState *state = &actor->state;
 
     actor->flags |= 2;
@@ -630,15 +630,15 @@ void func_80100FB0(SpawnActor *actor) {
     actor->xB = 0;
     actor->step = actor->options & 7;
     Obj_anim_set(actor, 0, 0);
-    func_80101170((UpdateActor *)actor);
+    Npc_play((UpdateActor *)actor);
 }
 
 extern ActorParams D_80105960[];
 s32 func_801038DC(struct ACTOR_WORK *, s16, s32);
 void func_80103734(UpdateActor *);
-extern void (*D_80105EC8[])(UpdateActor *);
+extern void (*Npc_act_tbl[])(UpdateActor *);
 
-void func_80101170(UpdateActor *actor) {
+void Npc_play(UpdateActor *actor) {
     ActorParams *params = &D_80105960[actor->kind];
     UpdateState *state = &actor->state;
 
@@ -649,7 +649,7 @@ void func_80101170(UpdateActor *actor) {
     if (state->flags & 2) {
         func_80103734(actor);
     }
-    D_80105EC8[actor->step](actor);
+    Npc_act_tbl[actor->step](actor);
 
     finishActorUpdate(actor, state, params);
 }
@@ -665,7 +665,7 @@ extern void (*D_80117040[])(void);
 extern void (*D_8011701C[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_8010132C alone has 144
+ * These bodies recur across the whole game -- Npc_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -786,11 +786,11 @@ void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
-void func_8010132C(void) {
+void Npc_free(void) {
     Actor_free();
 }
 
-void func_8010134C(u8 *work) {
+void Npc_act0(u8 *work) {
     D_80105EEC[work[0xa]](work);
 }
 
@@ -845,7 +845,7 @@ void func_801014D4(WORK *p) {
     }
 }
 
-void func_801014F0(u8 *work) {
+void Npc_act1(u8 *work) {
     D_80105F3C[work[0xa]](work);
 }
 
@@ -1042,7 +1042,7 @@ void func_80101B98(StageNpc *npc) {
     }
 }
 
-void func_80101BDC(u8 *work) {
+void Npc_act2(u8 *work) {
     D_80105FD8[work[0xa]](work);
 }
 
@@ -1197,7 +1197,7 @@ void func_8010218C(struct ACTOR_WORK *arg0) {
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
-void func_80102218(u8 *work) {
+void Npc_act3(u8 *work) {
     D_80106034[work[0xa]](work);
 }
 
@@ -1365,7 +1365,7 @@ void func_801027AC(StageNpc *npc) {
     npc->step = 5;
 }
 
-void func_801027FC(u8 *work) {
+void Npc_act4(u8 *work) {
     D_801060A0[work[0x34b]](work);
 }
 
@@ -1471,7 +1471,7 @@ void func_80102B20(NpcActor *actor) {
     }
 }
 
-void func_80102BE4(u8 *work) {
+void Npc_act5(u8 *work) {
     D_801060B0[work[0x34b]](work);
 }
 
@@ -1523,7 +1523,7 @@ void func_80102DE0(NpcActor *actor) {
     }
 }
 
-void func_80102EA4(u8 *work) {
+void Npc_act6(u8 *work) {
     D_801060BC[work[0x34b]](work);
 }
 
@@ -1581,7 +1581,7 @@ void func_80103084(StageNpc *npc) {
     }
 }
 
-void func_801030E8(u8 *work) {
+void Npc_act7(u8 *work) {
     D_801060D4[work[0x34b]](work);
 }
 
@@ -1668,7 +1668,7 @@ void func_8010341C(ACTOR_WORK *work) {
     work->x56 = (work->x56 + turn) & 0xFFF;
 }
 
-void func_801034F0(u8 *work) {
+void Npc_act8(u8 *work) {
     D_801060E8[work[0x34b]](work);
 }
 
@@ -1801,15 +1801,15 @@ s32 func_801038DC(ACTOR_WORK *work, s16 arg1, s32 range) {
     return 0;
 }
 
-extern void (*D_801060F4[])(AnimActor *);
+extern void (*Actor13_r3_mode_tbl[])(AnimActor *);
 
 /* Saves the previous pose, runs the current routine, then draws the shadow and
  * steps the animation. The first call only counts itself and does not animate. */
-void func_80103984(AnimActor *actor) {
+void Actor13_r3_main(AnimActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
-    D_801060F4[actor->routine](actor);
+    Actor13_r3_mode_tbl[actor->routine](actor);
     if (actor->flags & 2) {
         Shadow_queue_obj((UpdateActor *)actor, 0x30, 0x200, 0);
     }
@@ -1825,7 +1825,7 @@ s32 func_80103CD8(UpdateActor *update);
 s32 func_80103E08(void);
 
 /* Actor that turns to the player, shows its message, then turns back to its own angle. */
-void func_80103A74(UpdateActor *actor) {
+void Actor13_r3_mode0(UpdateActor *actor) {
     s16 *homeAngle = (s16 *)&actor->state;
     TalkPlayer *player = (TalkPlayer *)&Player_work;
     s16 turn;
@@ -1941,7 +1941,7 @@ extern void (*D_8010612C[])(AnimActor *);
 
 /* Saves the previous pose, runs the current routine, then draws the shadow and
  * steps the animation. The first call only counts itself and does not animate. */
-void func_80103E70(AnimActor *actor) {
+void Actor26_r2_main(AnimActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;

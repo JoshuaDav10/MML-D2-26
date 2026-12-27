@@ -135,7 +135,7 @@ void func_80101B70(void) {
     }
 }
 
-void func_80101D18(u8 *work) {
+void Scene08_main(u8 *work) {
     D_80115370[work[0x4]](work);
 }
 
@@ -1622,7 +1622,7 @@ void func_801041C8(void *arg0) {
     }
 }
 
-void func_80104328(u8 *work) {
+void Scene1C_main(u8 *work) {
     D_801166A8[work[0x4]](work);
 }
 
@@ -1778,7 +1778,7 @@ void func_80104778(u8 *actor) {
     }
 }
 
-void func_8010489C(u8 *work) {
+void Scene1F_main(u8 *work) {
     D_801166B4[work[0x4]](work);
 }
 

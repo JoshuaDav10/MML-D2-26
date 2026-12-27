@@ -55,7 +55,7 @@ typedef struct {
 
 /* Runs a scripted scene: waits for the player, plays the script until it ends
    or is skipped, then sets the event flag and gives control back. */
-void func_80104B80(void *arg) {
+void Scene60_main(void *arg) {
     extern s8 Camera_mode;
     extern s8 D_800C1B91;
     Scene_80104B80 *scene = arg;

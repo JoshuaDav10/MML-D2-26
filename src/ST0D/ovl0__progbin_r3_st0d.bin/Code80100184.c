@@ -33,7 +33,7 @@ extern SCE_TBL D_8010C7C8;
  * with the work layout used by the corresponding table. */
 extern void (*D_8010C840[])(u8 *);
 extern void (*D_8010CF54[])(u8 *);
-extern void (*D_8010E1E4[])(u8 *);
+extern void (*Npc_mode_tbl[])(u8 *);
 extern void (*D_8010E214[])(u8 *);
 extern void (*D_8010E264[])(u8 *);
 extern void (*D_8010E300[])(u8 *);
@@ -43,29 +43,29 @@ extern void (*D_8010E3D8[])(u8 *);
 extern void (*D_8010E3E4[])(u8 *);
 extern void (*D_8010E3FC[])(u8 *);
 extern void (*D_8010E410[])(u8 *);
-extern void (*D_8010E4D4[])(u8 *);
-extern void (*D_8010E7A4[])(u8 *);
-extern void (*D_8011244C[])(u8 *);
+extern void (*Actor55_mode_tbl[])(u8 *);
+extern void (*Eve_work04_mode_tbl[])(u8 *);
+extern void (*Small_obj19_mode_tbl[])(u8 *);
 extern void (*D_80112464[])(u8 *);
 extern void (*D_801124CC[])(u8 *);
 extern void (*D_801124D8[])(u8 *);
 extern void (*D_801124E4[])(u8 *);
 
-extern u8 D_8010BC98[];
-extern u8 D_8010BDF0[];
-extern u8 D_8010BE2C[];
-extern u8 D_8010BEC4[];
-extern u8 D_8010BF1C[];
-extern u8 D_8010BF30[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_80100184(void) {
-    *(u8 **)0x1F800058 = D_8010BC98;
-    *(u8 **)0x1F80005C = D_8010BDF0;
-    *(u8 **)0x1F800060 = D_8010BE2C;
-    *(u8 **)0x1F800064 = D_8010BEC4;
-    *(u8 **)0x1F800068 = D_8010BF1C;
-    *(u8 **)0x1F80006C = D_8010BF30;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
 }
 
 extern u8 Player_weapon_mode[];
@@ -93,7 +93,7 @@ typedef struct { u8 on; } Flag_801001EC;
 
 /* Loads the selected screen: fills the texture slot in scratch memory from the
    screen's rectangle, uploads it, then sets up its panel and the stage data. */
-void func_801001EC(void) {
+void Stage_area_enter(void) {
     extern s32 D_8010BFA4[];
     extern void *D_8010C0D4[];
     extern void *D_8010C1DC[];
@@ -145,7 +145,7 @@ extern s8 Game_area_no;
 extern u8 Sce_area_work[];
 extern void (**D_8010C3FC[])(void *);
 /* Run the current script step. */
-void func_801003A4(void) {
+void Stage_event_check(void) {
     D_8010C3FC[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
@@ -466,7 +466,7 @@ void func_80100D54(s8 arg0, s8 arg1) {
     Area_change_fade_in = 2;
 }
 
-void func_80100DB4(u8 *work) {
+void Scene20_main(u8 *work) {
     D_8010C840[work[0x4]](work);
 }
 
@@ -859,7 +859,7 @@ M2C_UNK func_80101548(s32 exit, s32 param) {
     request->step = 0;
 }
 
-void func_80101608(u8 *work) {
+void Scene22_main(u8 *work) {
     D_8010CF54[work[0x4]](work);
 }
 
@@ -1247,9 +1247,9 @@ void func_80101F14(u8 *actor) {
 }
 
 extern u8 Scene_work[];
-extern void (*D_8010D440[])(UpdateActor *, u8 *, u8 *);
+extern void (*Big_actor05_r5_mode_tbl[])(UpdateActor *, u8 *, u8 *);
 /* Updates an actor: saves its pose, runs its routine, its face and its animation. */
-void func_80102068(UpdateActor *actor) {
+void Big_actor05_r5_main(UpdateActor *actor) {
     u8 *face;
 
     actor->prevPos = actor->pos;
@@ -1257,7 +1257,7 @@ void func_80102068(UpdateActor *actor) {
     actor->prevRot = actor->rot;
     actor->prevAction = actor->action;
     face = (u8 *)actor + 0x4E0;
-    D_8010D440[actor->routine](actor, Scene_work, face);
+    Big_actor05_r5_mode_tbl[actor->routine](actor, Scene_work, face);
     func_8010288C((u8 *)actor, (FaceAnim *)face);
     if (actor->action != actor->prevAction) {
         Obj_anim_set(actor, actor->action, *(s16 *)((u8 *)actor + 0x4E2));
@@ -1271,7 +1271,7 @@ void func_8010283C(s32 unused, s8 *entry, s32 index);
 void func_80102864(s32 unused, s8 *entry, s32 index);
 
 /* Set the actor's colour and size, clear its face and go to the next routine. */
-void func_80102168(u8 *actor, s32 unused, s8 *face) {
+void Big_actor05_r5_init(u8 *actor, s32 unused, s8 *face) {
     actor[0] |= 2;
     Obj_model_set((s32)actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
@@ -1305,7 +1305,7 @@ typedef struct {
     u8 action, prevAction;
 } Actor_80102210;
 /* Runs the actor's part of the scene: at set frames of each shot it changes the action and both face scripts. */
-void func_80102210(void *arg0, void *arg1, void *arg2) {
+void Big_actor05_r5_play(void *arg0, void *arg1, void *arg2) {
 #define actor ((Actor_80102210 *)arg0)
 #define cutscene ((Cutscene_80102210 *)arg1)
 #define face ((Face_80102210 *)arg2)
@@ -1431,7 +1431,7 @@ void func_80102210(void *arg0, void *arg1, void *arg2) {
 }
 
 /* Follows the scene script: at each cue changes the actor's action and its two face entries. */
-void func_80102628(void *arg, void *arg1, void *arg2) {
+void Big_actor05_r5_mode2(void *arg, void *arg1, void *arg2) {
     u8 *actor = arg;
     u8 *scene = arg1;
     s8 *face = arg2;
@@ -1554,7 +1554,7 @@ void func_8010288C(u8 *actor, FaceAnim *face) {
 
 extern void (*D_8010D5D8[])(UpdateActor *, u8 *, u8 *);
 /* Updates an actor: saves its pose, runs its routine, its face and its animation. */
-void func_801029D4(UpdateActor *actor) {
+void Big_actor06_main(UpdateActor *actor) {
     u8 *face;
 
     actor->prevPos = actor->pos;
@@ -2054,7 +2054,7 @@ void func_8010390C(UpdateActor *actor, u8 *arg1, void *arg2);
 void func_80103CB8();
 
 /* Saves last frame's position and action, runs the face script, then updates the animation. */
-void func_80103828(UpdateActor *actor) {
+void Big_actor0E_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
@@ -2233,7 +2233,7 @@ void func_80103CB8(u8 *actor, FaceScript80103CB8 *face) {
 /* Calls the handler selected by byte 3, passing the actor and its sub-block at 0x88. */
 extern s32 (*D_8010DBCC[])();
 
-void func_80103D74(u8 *actor) {
+void Shot12_main(u8 *actor) {
     D_8010DBCC[actor[3]](actor, actor + 0xcc);
 }
 
@@ -2814,7 +2814,7 @@ extern s32 rcos(s32);
 extern s32 rsin(s32);
 
 /* Circles the actor around the point where it started. */
-void func_801050E8(u8 *actor) {
+void Shot14_main(u8 *actor) {
     Scale1050E8 scale = D_80100118;
     Orbit1050E8 *orbit = (Orbit1050E8 *)(actor + 0xCC);
 
@@ -2861,20 +2861,20 @@ void func_801050E8(u8 *actor) {
     *(ActorVector *)(actor + 0xAC) = *(ActorVector *)(actor + 0x14);
 }
 
-void func_801053C4(EVE_WORK *evp) {
+void Shot25_main(EVE_WORK *evp) {
 }
 
-void func_801053CC(u8 *work) {
-    D_8010E1E4[work[0x8]](work);
+void Npc_main(u8 *work) {
+    Npc_mode_tbl[work[0x8]](work);
 }
 
 extern u8 D_8010E1D8[];
 void Obj_model_set(s32, s32);
-void func_801055C8(UpdateActor *);
+void Npc_play(UpdateActor *);
 
 /* Sets up a new townsperson: settings for its kind, home position and angle,
  * activity range and first routine, then runs one update. */
-void func_80105408(SpawnActor *actor) {
+void Npc_init(SpawnActor *actor) {
     SpawnState *state = &actor->state;
 
     actor->flags |= 2;
@@ -2922,15 +2922,15 @@ void func_80105408(SpawnActor *actor) {
     actor->xB = 0;
     actor->step = actor->options & 7;
     Obj_anim_set(actor, 0, 0);
-    func_801055C8((UpdateActor *)actor);
+    Npc_play((UpdateActor *)actor);
 }
 
 extern ActorParams D_8010DC88[];
 s32 func_80107D34(struct ACTOR_WORK *, s16, s32);
 void func_80107B8C(UpdateActor *);
-extern void (*D_8010E1F0[])(UpdateActor *);
+extern void (*Npc_act_tbl[])(UpdateActor *);
 
-void func_801055C8(UpdateActor *actor) {
+void Npc_play(UpdateActor *actor) {
     ActorParams *params = &D_8010DC88[actor->kind];
     UpdateState *state = &actor->state;
 
@@ -2941,7 +2941,7 @@ void func_801055C8(UpdateActor *actor) {
     if (state->flags & 2) {
         func_80107B8C(actor);
     }
-    D_8010E1F0[actor->step](actor);
+    Npc_act_tbl[actor->step](actor);
 
     finishActorUpdate(actor, state, params);
 }
@@ -2957,7 +2957,7 @@ extern void (*D_80117040[])(void);
 extern void (*D_8011701C[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_80105784 alone has 144
+ * These bodies recur across the whole game -- Npc_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -3073,11 +3073,11 @@ s16  Angle_turn_step(s16, s16, s16);
 void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 
-void func_80105784(void) {
+void Npc_free(void) {
     ((void (*)())Actor_free)();
 }
 
-void func_801057A4(u8 *work) {
+void Npc_act0(u8 *work) {
     D_8010E214[work[0xa]](work);
 }
 
@@ -3132,7 +3132,7 @@ void func_8010592C(WORK *p) {
     }
 }
 
-void func_80105948(u8 *work) {
+void Npc_act1(u8 *work) {
     D_8010E264[work[0xa]](work);
 }
 
@@ -3329,7 +3329,7 @@ void func_80105FF0(StageNpc *npc) {
     }
 }
 
-void func_80106034(u8 *work) {
+void Npc_act2(u8 *work) {
     D_8010E300[work[0xa]](work);
 }
 
@@ -3484,7 +3484,7 @@ void func_801065E4(struct ACTOR_WORK *arg0) {
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
-void func_80106670(u8 *work) {
+void Npc_act3(u8 *work) {
     D_8010E35C[work[0xa]](work);
 }
 
@@ -3652,7 +3652,7 @@ void func_80106C04(StageNpc *npc) {
     npc->step = 5;
 }
 
-void func_80106C54(u8 *work) {
+void Npc_act4(u8 *work) {
     D_8010E3C8[work[0x34b]](work);
 }
 
@@ -3758,7 +3758,7 @@ void func_80106F78(NpcActor *actor) {
     }
 }
 
-void func_8010703C(u8 *work) {
+void Npc_act5(u8 *work) {
     D_8010E3D8[work[0x34b]](work);
 }
 
@@ -3810,7 +3810,7 @@ void func_80107238(NpcActor *actor) {
     }
 }
 
-void func_801072FC(u8 *work) {
+void Npc_act6(u8 *work) {
     D_8010E3E4[work[0x34b]](work);
 }
 
@@ -3868,7 +3868,7 @@ void func_801074DC(StageNpc *npc) {
     }
 }
 
-void func_80107540(u8 *work) {
+void Npc_act7(u8 *work) {
     D_8010E3FC[work[0x34b]](work);
 }
 
@@ -3955,7 +3955,7 @@ void func_80107874(ACTOR_WORK *work) {
     work->x56 = (work->x56 + turn) & 0xFFF;
 }
 
-void func_80107948(u8 *work) {
+void Npc_act8(u8 *work) {
     D_8010E410[work[0x34b]](work);
 }
 
@@ -4465,7 +4465,7 @@ void func_80108758(void *arg0, s32 arg1) {
 /* Calls the handler selected by byte 3, passing the actor and its sub-block at 0x88. */
 extern s32 (*D_8010E490[])();
 
-void func_80108764(u8 *actor) {
+void Actor12_main(u8 *actor) {
     D_8010E490[actor[3]](actor, actor + 0x88);
 }
 
@@ -4911,7 +4911,7 @@ extern void func_8010964C(UpdateActor *, void *);
 extern void func_80109714(UpdateActor *, void *);
 
 /* Saves the previous transform, then initializes or updates the actor. */
-void func_8010957C(UpdateActor *actor) {
+void Actor1D_r1_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
@@ -4960,7 +4960,7 @@ void func_80109714(UpdateActor *self, void *path) {
 }
 
 // Per-frame update: saves the old position, initialises on the first frame and animates.
-void func_80109834(UpdateActor *actor) {
+void Actor46_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
@@ -4983,7 +4983,7 @@ void func_80109834(UpdateActor *actor) {
 }
 
 /* Sets up the actor: stops it, puts it at its start height on the ground and starts its animation. */
-void func_80109944(u8 *actor) {
+void Actor55_init(u8 *actor) {
     s32 height;
 
     actor[0] |= 2;
@@ -5019,7 +5019,7 @@ extern u16 Pad_held;
 extern u16 Pad_pressed;
 
 /* Debug mover: one button steps the pose, the others move the actor by 10. */
-void func_80109A38(UpdateActor *actor) {
+void Actor55_play(UpdateActor *actor) {
     if (Pad_pressed & 0x2000) {
         if (++actor->state.pad2[0x16] >= 4) {
             actor->state.pad2[0x16] = 0;
@@ -5051,19 +5051,19 @@ void func_80109A38(UpdateActor *actor) {
     Obj_anim_step(actor);
 }
 
-void func_80109BB0(u8 *work) {
-    D_8010E4D4[work[0x8]](work);
+void Actor55_main(u8 *work) {
+    Actor55_mode_tbl[work[0x8]](work);
 }
 
-void func_80109BEC(u8 *work) {
-    D_8010E7A4[work[0x8]](work);
+void Eve_work04_main(u8 *work) {
+    Eve_work04_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_8010E694[];
 
 /* Starts the palette animation chosen by the actor kind. */
-void func_80109C28(PaletteAnim *anim) {
+void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
     anim->steps = anim->step = D_8010E694[anim->kind];
@@ -5083,7 +5083,7 @@ void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_80109F20 reports the
  * end, closes the work. The per-frame update runs either way. */
-void func_80109CC4(SequenceWork *work) {
+void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80109F20(work)) {
         Close_EVE_WORK(work);
@@ -5128,13 +5128,13 @@ s32 func_80109F20(PaletteAnim *anim) {
     return 0;
 }
 
-void func_80109FD4(u8 *work) {
-    D_8011244C[work[0x8]](work);
+void Small_obj19_main(u8 *work) {
+    Small_obj19_mode_tbl[work[0x8]](work);
 }
 
 extern u8 D_80112470[];
 /* Set up the model matrix, colour and data table. */
-void func_8010A010(u8 *actor) {
+void Small_obj19_init(u8 *actor) {
     s32 unused[4];
 
     actor[0] |= 6;
@@ -5164,7 +5164,7 @@ void func_8010A010(u8 *actor) {
 extern s32 (*D_80112458[])();
 
 /* Run the handler for this kind, then draw it a little above its position. */
-void func_8010A0C0(u8 *work) {
+void Small_obj19_play(u8 *work) {
     ActorVector pos;
 
     D_80112458[work[3]]();
@@ -5181,7 +5181,7 @@ u8 *Effect_alloc(void);
 void Small_obj_free(void *);
 
 /* Spawns an effect just above the actor, then removes the actor. */
-void func_8010A190(u8 *actor) {
+void Small_obj19_mode2(u8 *actor) {
     u8 *effect = Effect_alloc();
 
     if (effect != NULL) {
@@ -5500,14 +5500,14 @@ void func_8010AA54(FallingPart *arg0) {
 }
 
 /* Runs the routine, then sends a copy of the vector at prevFixed.y (minus 45) to the effect helper. */
-extern s32 (*D_8011248C[])();
+extern s32 (*Small_obj1C_mode_tbl[])();
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
-void func_8010AB1C(UpdateActor *arg0) {
+void Small_obj1C_main(UpdateActor *arg0) {
     ActorVector tmp;
 
     func_80051B68(arg0, 7, 0, 0);
-    D_8011248C[arg0->routine](arg0);
+    Small_obj1C_mode_tbl[arg0->routine](arg0);
     tmp = *(ActorVector *)&arg0->prevFixed.y;
     tmp.y -= 0x2D;
     Hit_sphere_add(&tmp, 0x32, 0, 0x8000, arg0->x1, arg0->pad48, 0x04000000, 0, 0x80);
@@ -5516,7 +5516,7 @@ void func_8010AB1C(UpdateActor *arg0) {
 
 extern u8 D_8011249C[];
 /* Set up the model matrix, colour and data table. */
-void func_8010ABDC(u8 *actor) {
+void Small_obj1C_init(u8 *actor) {
     s32 unused[4];
     u8 flags = actor[0];
     s32 param = M2C_FIELD(actor, s16 *, 0x3E);
@@ -5542,7 +5542,7 @@ void func_8010ABDC(u8 *actor) {
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010AC80(void *arg0) {
+void Small_obj1C_play(void *arg0) {
     if (Player_examine_obj == arg0) {
         M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
     }
@@ -5559,7 +5559,7 @@ s32 func_8010AF28(TreasureEvent *);
 
 /* Hold the player, hand over what the object contains (or say that it is
  * empty) and release the player when the message closes. */
-void func_8010ACC0(TreasureEvent *event) {
+void Small_obj1C_mode2(TreasureEvent *event) {
     EventPlayer *player = (EventPlayer *)&Player_work;
     s32 zenny;
 
@@ -5608,7 +5608,7 @@ void func_8010ACC0(TreasureEvent *event) {
 }
 
 /* Spawns an effect just above the actor, then removes the actor. */
-void func_8010AEAC(u8 *actor) {
+void Small_obj1C_mode3(u8 *actor) {
     u8 *effect = Effect_alloc();
 
     if (effect != NULL) {
@@ -5644,7 +5644,7 @@ extern s8 Game_stage_no;
 extern s32 (*D_801124C0[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010AF94(void *arg0) {
+void Effect15_main(void *arg0) {
     void *temp_a0;
 
     temp_a0 = Obj_work_get(M2C_FIELD(arg0, s8 *, 0xC));

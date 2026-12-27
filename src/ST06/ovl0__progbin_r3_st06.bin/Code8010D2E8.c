@@ -251,7 +251,7 @@ s32 func_8010D8A4(UpdateActor *update) {
 }
 
 extern void (*D_801251B8[])(UpdateActor *);
-void func_8010D9D4(UpdateActor *arg0) {
+void Actor14_r1_main(UpdateActor *arg0) {
     arg0->x15E = 0x4210;
     if (arg0->flags & 2) {
         Shadow_queue_obj(arg0, 0x30, 0x200, 0);
@@ -460,7 +460,7 @@ void func_8010DF94(UpdateActor *actor) {
 
 extern s32 (*D_801251E0[])();
 
-void func_8010E048(UpdateActor *actor) {
+void Actor14_r2_main(UpdateActor *actor) {
     actor->x15E = 0x4210;
     if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x30, 0x200, 0);

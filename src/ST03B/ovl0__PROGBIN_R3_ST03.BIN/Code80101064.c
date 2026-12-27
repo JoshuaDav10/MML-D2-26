@@ -5,7 +5,7 @@
  *
  * Field 0x4 is an "already fired" latch: each handler runs its body once, then
  * writes 0xFF. Named EVE_WORK after ST1A/eve19, whose main_dummy body hash is
- * identical to ST03's func_801140F8, so this is very likely Capcom's struct.
+ * identical to ST03's Eve_work14_init, so this is very likely Capcom's struct.
  * Only the fields this segment touches are typed.
  *
  * The code chunk of ST03.BIN and ST03B.BIN is byte-identical, so

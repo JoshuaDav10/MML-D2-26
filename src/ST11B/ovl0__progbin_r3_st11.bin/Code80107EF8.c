@@ -5,7 +5,7 @@
 /* Split from Code801000B4.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
  * this point are aligned differently. The original boundary lies after
- * func_801045E4 and no later than func_80107EF8. */
+ * func_801045E4 and no later than Effect0F_init. */
 
 typedef struct EVE_WORK {
     u8  pad0[0x4];
@@ -28,19 +28,19 @@ typedef struct ENEMY_WORK {
     s16     targetAngle;         /* 0x066 */
 } ENEMY_WORK;
 s32  Sce_flag_test(s32 id);
-extern void (*D_8010E14C[])(u8 *);
-extern void (*D_8010E26C[])(u8 *);
+extern void (*Small_obj0B_mode_tbl[])(u8 *);
+extern void (*Eve_work0E_mode_tbl[])(u8 *);
 extern s32  func_80048C60(void *);
 extern u8   Player_pos[];
 
-void func_80107EF8(StageEffect *effect) {
+void Effect0F_init(StageEffect *effect) {
     initStageEffect(effect);
 }
 
 void Effect_free(void *work);
 
 /* Fades and grows the effect until its counter runs out, then closes it. */
-void func_80108188(StageEffect *effect) {
+void Effect0F_play(StageEffect *effect) {
     if (--effect->xA.bytes.high == 0) {
         Effect_free(effect);
     } else {
@@ -52,7 +52,7 @@ void func_80108188(StageEffect *effect) {
 #include "stage_color_fade.h"
 
 /* Brightens a primitive colour in the channel chosen by kind. */
-void func_801081EC(ColorFade *fade) {
+void Effect0F_mode2(ColorFade *fade) {
     switch (fade->state) {
     case 0:
         fade->state = 1;
@@ -85,7 +85,7 @@ void func_801081EC(ColorFade *fade) {
 }
 
 /* Shrinks and fades the effect, and closes it once its size reaches zero. */
-void func_801082D0(StageEffect *effect) {
+void Effect0F_mode3(StageEffect *effect) {
     s16 size = effect->x24;
 
     if (size <= 0) {
@@ -97,7 +97,7 @@ void func_801082D0(StageEffect *effect) {
 }
 
 /* Fades and resizes the effect until its counter runs out, then closes it. */
-void func_80108324(StageEffect *effect) {
+void Effect0F_mode4(StageEffect *effect) {
     if (effect->x9 == 0) {
         Effect_free(effect);
     } else {
@@ -107,15 +107,15 @@ void func_80108324(StageEffect *effect) {
     }
 }
 
-void func_80108394(u8 *work) {
-    D_8010E14C[work[0x8]](work);
+void Small_obj0B_main(u8 *work) {
+    Small_obj0B_mode_tbl[work[0x8]](work);
 }
 
 void RotMatrixY(s32, void *);
 s32 *Model_face_get(s32, s32);
 #define PRIM M2C_FIELD(actor, s32 **, 0x44)
 /* Allocate the glow sprite and pick its corner colours by variant. */
-void func_801083D0(u8 *actor) {
+void Small_obj0B_init(u8 *actor) {
     s32 *prim;
 
     M2C_FIELD(actor, u8 *, 0) |= 6;
@@ -175,7 +175,7 @@ void func_801083D0(u8 *actor) {
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80108688(void *arg0) {
+void Small_obj0B_play(void *arg0) {
     s32 temp_s0;
 
     temp_s0 = func_80048C60(arg0 + 0x38);
@@ -188,7 +188,7 @@ void func_80108688(void *arg0) {
 extern u8 D_8010E168[4][4];
 
 /* Shrink the part along its depth and scroll its four texture quads. */
-void func_801086F4(u8 *work) {
+void Small_obj0B_mode2(u8 *work) {
     s32 unused[4];
     s32 i;
     u8 *prim;
@@ -214,7 +214,7 @@ void func_801086F4(u8 *work) {
     }
 }
 
-void func_8010881C(ENEMY_WORK *work) {
+void Small_obj0B_mode3(ENEMY_WORK *work) {
     if (func_80048C60(work->name) == func_80048C60(Player_pos)) {
         if (!Sce_flag_test(0x7B1)) {
             work->routine++;
@@ -228,7 +228,7 @@ void func_8010881C(ENEMY_WORK *work) {
 extern u8 D_8010E168[][4];
 
 /* Grows the height matrix for 24 frames and scrolls the four primitives. */
-void func_80108888(SinkEffect *fx) {
+void Small_obj0B_mode4(SinkEffect *fx) {
     s32 pad[4];
     s32 i;
 
@@ -254,15 +254,15 @@ void func_80108888(SinkEffect *fx) {
     }
 }
 
-void func_801089AC(EVE_WORK *evp) {
+void Small_obj0B_mode5(EVE_WORK *evp) {
 }
-void func_801089B4(EVE_WORK *evp) {
+void Small_obj0B_mode6(EVE_WORK *evp) {
 }
-extern s32 (*D_8010E178[])();
+extern s32 (*Small_obj28_mode_tbl[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801089BC(void *arg0) {
-    D_8010E178[M2C_FIELD(arg0, u8 *, 8)]();
+void Small_obj28_main(void *arg0) {
+    Small_obj28_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
     M2C_FIELD(arg0, s32 *, 0x48) = 0;
 }
 
@@ -277,7 +277,7 @@ M2C_UNK func_8007BAC8();
 extern u16 Game_stage_no;
 void ScaleMatrix(void *, s32 *);
 void Obj_model_set(s32, s32);
-void func_80108A08(u8 *obj) {
+void Small_obj28_init(u8 *obj) {
     s32 scale[4];
     u8 i;
 
@@ -333,7 +333,7 @@ extern u8 *Player_examine_obj;
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
 /* Places the actor's effect at its own or its anchor position. */
-void func_80108CB8(u8 *actor) {
+void Small_obj28_play(u8 *actor) {
     EffectPos pos;
 
     if (Player_examine_obj == actor) {
@@ -392,7 +392,7 @@ typedef struct {
 /* The scene of picking up a story item: takes hold of the player, plays the
    raise and the message, shows the item turning above the player's head while
    the message is up, then sets the item's flag and lets the player go. */
-void func_80108DA4(void *arg) {
+void Small_obj28_mode2(void *arg) {
     s32 scale[4];
     Actor_80108DA4 *actor = arg;
     Player_80108DA4 *player = (Player_80108DA4 *)&Player_work;
@@ -482,12 +482,12 @@ void func_80109034(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 
-void func_80109050(u8 *work) {
-    D_8010E26C[work[0x8]](work);
+void Eve_work0E_main(u8 *work) {
+    Eve_work0E_mode_tbl[work[0x8]](work);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010908C(void *arg0) {
+void Eve_work0E_init(void *arg0) {
     M2C_FIELD(arg0, s8 *, 9) = 0;
     M2C_FIELD(arg0, s8 *, 0xA) = 0;
     M2C_FIELD(arg0, s8 *, 0xB) = 0;
@@ -500,7 +500,7 @@ extern u8 *Draw_buf_now;
 s32 func_8007C8A8(void *, ScrollRect *, s32, s32);
 
 /* Scroll a wrapping texture, at full and half size, by moving video memory. */
-void func_801090A8(u8 *work) {
+void Eve_work0E_play(u8 *work) {
     ScrollRect rect;
     s32 kind = work[3];
     s32 scroll = work[0xA];

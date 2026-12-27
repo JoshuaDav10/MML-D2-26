@@ -8,7 +8,7 @@
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
 extern void (*D_80117060[])(u8 *);
-extern void (*D_801170B8[])(u8 *);
+extern void (*Actor09_r2_mode_tbl[])(u8 *);
 
 void func_8010A594(u8 *work) {
     D_80117060[work[0x8]](work);
@@ -760,7 +760,7 @@ void func_8010B63C(u8 *actor) {
 }
 
 // Places the actor at its fixed starting spot and starts its first animation.
-void func_8010B6D0(UpdateActor *actor) {
+void Actor09_r2_init(UpdateActor *actor) {
     u8 *a = (u8 *)actor;
 
     a[3] = 1;
@@ -793,7 +793,7 @@ M2C_UNK Sce_event_start(M2C_UNK);
 extern s16 Player_pos_z;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010B7DC(UpdateActor *arg0) {
+void Actor09_r2_play(UpdateActor *arg0) {
     if (Player_pos_z < -0x5153) {
         Sce_event_start(0x1F);
         arg0->routine += 1;
@@ -806,7 +806,7 @@ void func_8010B7DC(UpdateActor *arg0) {
 M2C_UNK Obj_move_by_heading(u8 *, s16, M2C_UNK, M2C_UNK);
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010B858(u8 *arg0) {
+void Actor09_r2_mode2(u8 *arg0) {
     s16 temp_v0;
 
     if (M2C_FIELD(arg0, s16 *, 0x44) != 0) {
@@ -829,14 +829,14 @@ void func_8010B858(u8 *arg0) {
     Shadow_queue_obj((UpdateActor *) arg0, 0x30, 0x200, 0);
 }
 
-void func_8010B930(u8 *work) {
-    D_801170B8[work[0x8]](work);
+void Actor09_r2_main(u8 *work) {
+    Actor09_r2_mode_tbl[work[0x8]](work);
 }
 
 extern void (*D_801170C4[])(UpdateActor *);
 
 /* Save the previous pose, run the handler for this kind of actor and draw its shadow. */
-void func_8010B96C(UpdateActor *actor) {
+void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;

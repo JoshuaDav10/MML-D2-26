@@ -1,0 +1,21 @@
+
+Stage_actor_tbl = 0x80102480;
+Stage_big_actor_tbl = 0x80102604;
+Stage_shot_tbl = 0x80102634;
+Stage_effect_tbl = 0x80102638;
+Stage_eve_work_tbl = 0x8010263C;
+Stage_small_obj_tbl = 0x80102650;
+Eve_work04_mode_tbl = 0x8010318C;
+Stage_tables_set = 0x80100034; // type:func
+Stage_area_enter = 0x8010009C; // type:func
+Stage_event_check = 0x80100210; // type:func
+Scene4A_main = 0x80100B34; // type:func
+Big_actor09_main = 0x801011B8; // type:func
+Big_actor0B_main = 0x8010198C; // type:func
+Actor00_main = 0x80101B20; // type:func
+Actor0A_main = 0x80101B94; // type:func
+Actor5F_main = 0x80101DB4; // type:func
+Actor60_main = 0x80101FA4; // type:func
+Eve_work04_main = 0x80102080; // type:func
+Eve_work04_init = 0x801020BC; // type:func
+Eve_work04_play = 0x80102158; // type:func

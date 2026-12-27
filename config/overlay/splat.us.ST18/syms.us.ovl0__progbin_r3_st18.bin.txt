@@ -2,3 +2,18 @@
 // bytes of it as data, which cut func_80100AE8 off 20 bytes before its end.
 func_80100AE8 = 0x80100AE8; // type:func size:0x8C
 func_80100B60 = 0x80100B60; // ignore:true
+Stage_actor_tbl = 0x80101DF0;
+Stage_big_actor_tbl = 0x80101E1C;
+Stage_shot_tbl = 0x80101E38;
+Stage_effect_tbl = 0x80101E3C;
+Stage_eve_work_tbl = 0x80101E78;
+Stage_small_obj_tbl = 0x80101EA8;
+Stage_tables_set = 0x80100004; // type:func
+Stage_area_enter = 0x80100074; // type:func
+Stage_event_check = 0x801001E8; // type:func
+Effect0E_main = 0x801006C0; // type:func
+Big_actor05_main = 0x801012D8; // type:func
+Big_actor06_main = 0x80101988; // type:func
+Actor0A_main = 0x80101BC4; // type:func
+Small_obj1B_main = 0x80101C08; // type:func
+Eve_work0B_main = 0x80101CE8; // type:func

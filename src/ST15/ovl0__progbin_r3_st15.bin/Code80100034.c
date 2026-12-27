@@ -14,23 +14,23 @@ void Sce_event_start(s32);
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_8010318C[])(u8 *);
+extern void (*Eve_work04_mode_tbl[])(u8 *);
 
-extern u8 D_80102480[];
-extern u8 D_80102604[];
-extern u8 D_80102634[];
-extern u8 D_80102638[];
-extern u8 D_8010263C[];
-extern u8 D_80102650[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_80100034(void) {
-    *(u8 **)0x1F800058 = D_80102480;
-    *(u8 **)0x1F80005C = D_80102604;
-    *(u8 **)0x1F800060 = D_80102634;
-    *(u8 **)0x1F800064 = D_80102638;
-    *(u8 **)0x1F800068 = D_8010263C;
-    *(u8 **)0x1F80006C = D_80102650;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
 }
 
 #include "stage_screen_setup.h"
@@ -52,7 +52,7 @@ void func_8005DC10(s32);
 void func_80100200(void);
 
 /* Loads the current room's texture window and screen tables. */
-void func_8010009C(void) {
+void Stage_area_enter(void) {
     s8 *room = &Game_area_no;
     s32 i;
     void *tex;
@@ -90,7 +90,7 @@ extern s8 Game_area_no;
 extern u8 Sce_area_work[];
 extern void (**D_80102778[])(void *);
 /* Run the current script step. */
-void func_80100210(void) {
+void Stage_event_check(void) {
     D_80102778[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
@@ -481,7 +481,7 @@ extern u8 D_800C1B92;
 extern u8 Player_work[];
 
 /* Runs the stage's closing event: holds the player, fades, plays the scene, then starts the next task. */
-void func_80100B34(Event_80100B34 *event) {
+void Scene4A_main(Event_80100B34 *event) {
     switch (event->step) {
     case 0:
         if (func_80042238(Player_work) != 0) {
@@ -660,7 +660,7 @@ void func_80100FF0(u8 *work);
 void func_80101148(u8 *work);
 
 /* Runs the setup on the first frame and the update on every frame. */
-void func_801011B8(u8 *work) {
+void Big_actor09_main(u8 *work) {
     if (work[0x8] == 0) {
         func_80100FF0(work);
     }
@@ -877,7 +877,7 @@ void func_80101524(u8 *work);
 void func_8010191C(u8 *work);
 
 /* Runs the setup on the first frame and the update on every frame. */
-void func_8010198C(u8 *work) {
+void Big_actor0B_main(u8 *work) {
     if (work[0x8] == 0) {
         func_80101524(work);
     }
@@ -925,7 +925,7 @@ void func_801019D0(u8 *work);
 void func_80101AB8(u8 *work);
 
 /* Runs the setup on the first frame and the update on every frame. */
-void func_80101B20(u8 *work) {
+void Actor00_main(u8 *work) {
     if (work[0x8] == 0) {
         func_801019D0(work);
     }
@@ -943,7 +943,7 @@ void func_80101B8C(EVE_WORK *evp) {
 extern s32 (*D_80102EB4[])(u8 *);
 
 /* Updates the small speaking face: one-time setup, then its state handler and drawing. */
-void func_80101B94(u8 *work) {
+void Actor0A_main(u8 *work) {
     if (work[8] == 0) {
         Obj_model_set((s32)work, 0);
         *(s32 *)(work + 0x158) = 0xC800C8;
@@ -1005,7 +1005,7 @@ void func_80101C40(u8 *work);
 void func_80101D4C(u8 *work);
 
 /* Runs the setup on the first frame and the update on every frame. */
-void func_80101DB4(u8 *work) {
+void Actor5F_main(u8 *work) {
     if (work[0x8] == 0) {
         func_80101C40(work);
     }
@@ -1073,7 +1073,7 @@ void RotMatrixY(s32, void *);
 void func_80101DF8(u8 *);
 
 /* Turns the prop: builds a yaw matrix and applies it to two of its part matrices. */
-void func_80101FA4(u8 *work) {
+void Actor60_main(u8 *work) {
     PropMatrix yaw;
     PropMatrix copy;
 
@@ -1096,15 +1096,15 @@ void func_80101FA4(u8 *work) {
     MulMatrix(work + 0x288, &yaw);
 }
 
-void func_80102080(u8 *work) {
-    D_8010318C[work[0x8]](work);
+void Eve_work04_main(u8 *work) {
+    Eve_work04_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_8010307C[];
 
 /* Starts the palette animation chosen by the actor kind. */
-void func_801020BC(PaletteAnim *anim) {
+void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
     anim->steps = anim->step = D_8010307C[anim->kind];
@@ -1124,7 +1124,7 @@ void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_801023B4 reports the
  * end, closes the work. The per-frame update runs either way. */
-void func_80102158(SequenceWork *work) {
+void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801023B4(work)) {
         Close_EVE_WORK(work);

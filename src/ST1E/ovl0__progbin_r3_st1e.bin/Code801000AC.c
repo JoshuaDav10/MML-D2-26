@@ -14,25 +14,25 @@ void Sce_event_start(s32);
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_801058DC[])(u8 *);
-extern void (*D_80105BB0[])(u8 *);
+extern void (*Effect22_mode_tbl[])(u8 *);
+extern void (*Eve_work04_mode_tbl[])(u8 *);
 
-extern u8 D_80103DC8[];
-extern u8 D_80103F3C[];
-extern u8 D_80103F58[];
-extern u8 D_8010403C[];
-extern u8 D_801040C8[];
-extern u8 D_801040E4[];
+extern u8 Stage_actor_tbl[];
+extern u8 Stage_big_actor_tbl[];
+extern u8 Stage_shot_tbl[];
+extern u8 Stage_effect_tbl[];
+extern u8 Stage_eve_work_tbl[];
+extern u8 Stage_small_obj_tbl[];
 extern u8 Player_weapon_right_no;
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
-void func_801000AC(void) {
-    *(u8 **)0x1F800058 = D_80103DC8;
-    *(u8 **)0x1F80005C = D_80103F3C;
-    *(u8 **)0x1F800060 = D_80103F58;
-    *(u8 **)0x1F800064 = D_8010403C;
-    *(u8 **)0x1F800068 = D_801040C8;
-    *(u8 **)0x1F80006C = D_801040E4;
+void Stage_tables_set(void) {
+    *(u8 **)0x1F800058 = Stage_actor_tbl;
+    *(u8 **)0x1F80005C = Stage_big_actor_tbl;
+    *(u8 **)0x1F800060 = Stage_shot_tbl;
+    *(u8 **)0x1F800064 = Stage_effect_tbl;
+    *(u8 **)0x1F800068 = Stage_eve_work_tbl;
+    *(u8 **)0x1F80006C = Stage_small_obj_tbl;
     Player_weapon_right_no = 0;
 }
 
@@ -65,7 +65,7 @@ extern Colour_8010011C D_801043A0[];
 #define SLOT_8010011C ((PictureSlot_8010011C *)0x1F800040)
 
 /* Sets the room up: its picture block, its map data and its lights. */
-void func_8010011C(void) {
+void Stage_area_enter(void) {
     s8 *room = &Game_area_no;
     s32 i = *room;
     Picture_8010011C *picture = &((Picture_8010011C *)0x80164004)[i];
@@ -104,7 +104,7 @@ extern s8 Game_area_no;
 extern u8 Sce_area_work[];
 extern void (**D_8010440C[])(void *);
 /* Run the current script step. */
-void func_8010029C(void) {
+void Stage_event_check(void) {
     D_8010440C[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
@@ -737,7 +737,7 @@ s32 func_80101118(ENTITY_WORK *work) {
 }
 
 /* Runs the picture scene: hides the player, loads, shows it until its script ends, then requests the next area. */
-void func_80101158(u8 *work) {
+void Scene4C_main(u8 *work) {
     extern u8 Player_work[];
     extern s16 Screen_fade_state;
     void func_80101078();
@@ -810,7 +810,7 @@ void func_80101158(u8 *work) {
 
 /* Sets up the actor's light and pose once, then animates it and draws its
  * shadow while it is visible. */
-void func_80101350(u8 *actor) {
+void Actor09_main(u8 *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -833,7 +833,7 @@ void func_80101350(u8 *actor) {
 
 /* Sets up the actor's light and pose once, then animates it and draws its
  * shadow while it is visible. */
-void func_801013FC(u8 *actor) {
+void Actor13_main(u8 *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -856,7 +856,7 @@ void func_801013FC(u8 *actor) {
 
 /* Sets up the actor's light and pose once, then animates it and draws its
  * shadow while it is visible. */
-void func_801014A8(u8 *actor) {
+void Actor17_main(u8 *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -879,7 +879,7 @@ void func_801014A8(u8 *actor) {
 
 /* Sets up the actor's light and pose once, then animates it and draws its
  * shadow while it is visible. */
-void func_80101554(u8 *actor) {
+void Actor26_main(u8 *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -901,7 +901,7 @@ void func_80101554(u8 *actor) {
 }
 
 /* Sets the sprite up, plays its animation once and keeps it drawn. */
-void func_80101600(u8 *work) {
+void Actor2D_main(u8 *work) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -934,7 +934,7 @@ void func_80101600(u8 *work) {
 
 /* Sets up the actor's light and pose once, then animates it and draws its
  * shadow while it is visible. */
-void func_801016EC(u8 *actor) {
+void Actor34_main(u8 *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -957,7 +957,7 @@ void func_801016EC(u8 *actor) {
 
 /* Sets up the actor's light and pose once, then animates it and draws its
  * shadow while it is visible. */
-void func_80101798(u8 *actor) {
+void Actor38_main(u8 *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -979,7 +979,7 @@ void func_80101798(u8 *actor) {
 }
 
 /* Sets the sprite up, plays its animation once and keeps it drawn. */
-void func_80101844(u8 *work) {
+void Actor5C_main(u8 *work) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
@@ -1030,7 +1030,7 @@ u8 *func_80101930(s32 *position, s16 first, s16 second, u8 kind) {
 
 #define actor ((u8 *)arg0)
 /* Sways the object round its home point and rebuilds its matrix each frame. */
-void func_801019C0(void *arg0) {
+void Shot38_main(void *arg0) {
     void Obj_model_set(s32, s32);
     void ScaleMatrix();
     s32 rcos();
@@ -1119,25 +1119,25 @@ void func_80101AF0(u8 *work);
 void func_80101C0C(u8 *work);
 
 /* Runs the setup on the first frame and the update on every frame. */
-void func_80101C74(u8 *work) {
+void Actor0A_main(u8 *work) {
     if (work[0x8] == 0) {
         func_80101AF0(work);
     }
     func_80101C0C(work);
 }
 
-void func_80101E3C(u8 *);
+void Actor27_play(u8 *);
 
 /* Set the actor's size and colour, go to the next routine and run it. */
-void func_80101CB8(u8 *actor) {
+void Actor27_init(u8 *actor) {
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
     actor[8]++;
-    func_80101E3C(actor);
+    Actor27_play(actor);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101CF8(void *arg0) {
+void Actor27_act0(void *arg0) {
     if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
         Obj_anim_set(arg0, 2, 0x3B);
         M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
@@ -1147,7 +1147,7 @@ void func_80101CF8(void *arg0) {
 void Obj_anim_set(void *, s32, s32);
 
 /* On the first step, starts animation 1 and advances. */
-void func_80101D44(u8 *actor) {
+void Actor27_act1(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
         actor[0xA]++;
@@ -1155,7 +1155,7 @@ void func_80101D44(u8 *actor) {
 }
 
 /* On the first step, starts animation 2 and advances. */
-void func_80101D90(u8 *actor) {
+void Actor27_act2(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 2, 0);
         actor[0xA]++;
@@ -1163,7 +1163,7 @@ void func_80101D90(u8 *actor) {
 }
 
 /* On the first step, starts animation 3 and advances. */
-void func_80101DDC(u8 *actor) {
+void Actor27_act3(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 3, 0);
         actor[0xA]++;
@@ -1171,20 +1171,20 @@ void func_80101DDC(u8 *actor) {
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101E28(void *arg0) {
+void Actor27_act4(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x58) = (u16) (M2C_FIELD(arg0, u16 *, 0x58) + 0x11C);
 }
 
 void Obj_model_set(s32, s32);
-extern void (*D_80104A38[])();
+extern void (*Actor27_act_tbl[])();
 
 /* Reloads the model when the wanted face changed, then runs the actor's current step. */
-void func_80101E3C(u8 *actor) {
+void Actor27_play(u8 *actor) {
     if (*(s8 *)(actor + 0xE) != *(s8 *)(actor + 0xF)) {
         Obj_model_set((s32)actor, (s32)(actor + 0xE));
     }
     actor[0xF] = actor[0xE];
-    D_80104A38[actor[9]](actor);
+    Actor27_act_tbl[actor[9]](actor);
 }
 
 extern void (*D_80116F44[])(void);
@@ -1198,7 +1198,7 @@ extern void (*D_80117040[])(void);
 extern void (*D_8011701C[])(void);
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_80101EA4 alone has 144
+ * These bodies recur across the whole game -- Actor27_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -1320,17 +1320,17 @@ void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
-void func_80101EA4(void) {
+void Actor27_free(void) {
     Actor_free();
 }
 
 M2C_UNK Obj_anim_step_pose(u8 *);
 M2C_UNK Obj_model_build_rot(u8 *);
-extern s32 (*D_80104A4C[])();
+extern s32 (*Actor27_mode_tbl[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101EC4(u8 *arg0) {
-    D_80104A4C[M2C_FIELD(arg0, u8 *, 8)]();
+void Actor27_main(u8 *arg0) {
+    Actor27_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
     if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
         Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
         if (M2C_FIELD(arg0, u8 *, 9) == 4) {
@@ -1585,7 +1585,7 @@ void func_80102698(u8 *work) {
 extern void Shadow_queue_obj(u8 *, s32, s32, s32);
 
 // Run the state-entry hook on the first tick, draw and animate.
-void func_80102708(u8 *actor) {
+void Big_actor05_main(u8 *actor) {
     if (actor[8] == 0) {
         func_8010227C(actor);
     }
@@ -1773,7 +1773,7 @@ void func_80102D70(u8 *work) {
 }
 
 /* Sets the actor up on its first frame, then moves it and draws its shadow, except in routines 0 and 5. */
-void func_80102DE0(u8 *actor) {
+void Big_actor06_main(u8 *actor) {
     if (actor[8] == 0) {
         func_80102A88(actor);
     }
@@ -1801,7 +1801,7 @@ void func_80102E4C(u8 *effect) {
 }
 
 /* Sets the effect's matrix to a small uniform scale and draws it. */
-void func_80102ED8(u8 *effect) {
+void Small_obj2A_main(u8 *effect) {
     typedef struct { s32 m[8]; } Matrix_80102ED8;
     typedef struct { s32 x, y, z, pad; } Vec_80102ED8;
     void ScaleMatrix();
@@ -1826,12 +1826,12 @@ void func_80102ED8(u8 *effect) {
     Shadow_queue_pos(effect + 0x38, 0x32, 0x2AB, 0);
 }
 
-void func_80102F68(u8 *work) {
-    D_801058DC[work[0x8]](work);
+void Effect22_main(u8 *work) {
+    Effect22_mode_tbl[work[0x8]](work);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80102FA4(void *arg0) {
+void Effect22_init(void *arg0) {
     M2C_FIELD(arg0, s8 *, 8) = 1;
     M2C_FIELD(arg0, s8 *, 9) = 0;
     M2C_FIELD(arg0, s8 *, 0xA) = 0;
@@ -1846,7 +1846,7 @@ void func_80102FA4(void *arg0) {
 }
 
 /* Scrolls the text lines up one step and advances to the next line every 18 steps. */
-void func_80102FD8(u8 *work) {
+void Effect22_play(u8 *work) {
     typedef struct { u8 left, middle, right, hold; } Line_80102FD8;
     typedef struct { s32 time; s16 line, wait; } Scroll_80102FD8;
     extern Line_80102FD8 D_8010563C[];
@@ -1883,7 +1883,7 @@ void func_80102FD8(u8 *work) {
 }
 
 /* Counts one more in the scene counter and removes this work. */
-void func_801031D8(u8 *work) {
+void Effect22_free(u8 *work) {
     extern u8 D_800C4C4D;
     void Effect_free();
     u8 *count = &D_800C4C4D;
@@ -1973,15 +1973,15 @@ void func_8010320C(u8 column, u8 glyph, s16 y) {
     }
 }
 
-void func_80103378(u8 *work) {
-    D_80105BB0[work[0x8]](work);
+void Eve_work04_main(u8 *work) {
+    Eve_work04_mode_tbl[work[0x8]](work);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_80105AA0[];
 
 /* Starts the palette animation chosen by the actor kind. */
-void func_801033B4(PaletteAnim *anim) {
+void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
     anim->steps = anim->step = D_80105AA0[anim->kind];
@@ -2001,7 +2001,7 @@ void Close_EVE_WORK(void *work);
 
 /* Advances the timer. When the delay has passed and func_801036AC reports the
  * end, closes the work. The per-frame update runs either way. */
-void func_80103450(SequenceWork *work) {
+void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801036AC(work)) {
         Close_EVE_WORK(work);
@@ -2249,7 +2249,7 @@ M2C_UNK func_80103760();
 extern s32 (*D_80105C34[])();
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80103D3C(void *arg0) {
+void Eve_work06_main(void *arg0) {
     if (M2C_FIELD(arg0, s8 *, 0xF) == 0) {
         func_80103760();
         return;
