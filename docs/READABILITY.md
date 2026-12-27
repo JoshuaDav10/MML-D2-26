@@ -153,3 +153,28 @@ verify` and `./mml test --linked`, and tells the lanes to
 | Two lanes name one thing two ways | `./mml names apply` refuses and prints both rows |
 | A name is wrong | nothing mechanical. `sure` says how far to trust it, and review reads the comment against the code |
 | A function is "clear" by the count and still unreadable | review. The count is a floor |
+
+## Tried end to end, 2026-12-27
+
+The lane setup above was run once as a new lane would run it, in a fresh
+copy made with `git worktree add`: the link to the disc files, `./mml
+setup` (7 seconds) and `./mml verify` (`VERIFIED`, 200 seconds with another
+build running beside it).
+
+Then, in that copy:
+
+| Step | Result |
+| --- | --- |
+| A local renamed and commented in `src/rock_neo/Code80014AC0.c` | `./mml polish check`: same bytes |
+| Three main-program functions and one stage function with copies in two other archives put in the register | `./mml names apply` changed 8 files: the C, the main symbol list and three stage symbol lists |
+| `./mml verify --staged` | passed, figures unchanged |
+| A main-program function that stage programs call by name, and main-program data that a weapon program reads by name | `./mml names apply` changed 24 files; `./mml verify --staged` passed, figures unchanged |
+
+The trial's names were not kept. They were chosen to test the tool, not
+read from the code.
+
+It found one fault, fixed since: the measure looked for a renamed function
+under its old name and called it "not found" until the next verification.
+
+Not tried yet: two lanes merged in one round, and a header shared by two
+lanes changed by one of them.
