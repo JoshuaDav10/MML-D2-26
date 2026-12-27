@@ -1,8 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Writes value as six digit glyphs followed by a zero glyph. Leading zeros become the blank glyph picked by
- * blank. D_800986F0 is non-zero once a digit has been written. */
+/* Writes value as six digit glyphs followed by a zero glyph: money is kept in tens. Leading zeros become the blank
+ * glyph picked by blank. D_800986F0 is non-zero once a digit has been written. */
 void func_8005BF10(s32 blank, u32 value, u8 *out) {
     extern u32 D_8008AF24[];
     extern u8 D_8008AF3C[];
@@ -57,8 +57,9 @@ void func_8005C0E4(u32 value, u8 *out) {
     }
 }
 
-/* Starts the message of an entry of the message table. kind 0 first stores value as the message's item
- * number, kind 1 as its money amount; kind 2 takes no value. Each kind has its own list of scripts. */
+/* Starts the "You found" message of a searched place: entry 0 a garbage pail, 1 a box, 2 neither named. kind 0 found
+ * an item (value its number), kind 1 money (value the amount in tens), kind 2 nothing. The three scripts of an
+ * entry lie next to each other in Moji_script_tbl: nothing, item, money. */
 void func_8005C150(s32 entry, u32 kind, s32 value, void *task) {
     extern u16 D_8008AF40[];
     extern s32 Moji_script_tbl[];

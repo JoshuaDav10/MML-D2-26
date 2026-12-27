@@ -102,7 +102,7 @@ void func_80100264(EVE_WORK *evp) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801002B0(EVE_WORK *work) {
 }
 
@@ -905,7 +905,7 @@ void func_80101A20(u8 *actor) {
     }
 }
 
-/* Action 0: starts animation 0 once and lets it run. */
+/* Starts animation 0 once and lets it run. */
 void func_80101A6C(void *actor) {
     if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
         Obj_anim_set(actor, 0, 0);
@@ -917,7 +917,7 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80102EAC[])();
 
-/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+/* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
    animation. */
 void func_80101AB8(u8 *actor) {
     D_80102EAC[M2C_FIELD(actor, u8 *, 9)]();
@@ -943,7 +943,7 @@ void func_80101B64(void *work) {
     Obj_move_by_heading(work, 0x100, 0, 0);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80101B8C(EVE_WORK *work) {
 }
 
@@ -999,7 +999,7 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80102EBC[])();
 
-/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+/* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
    animation. */
 void func_80101D4C(u8 *actor) {
     D_80102EBC[M2C_FIELD(actor, u8 *, 9)]();
@@ -1066,7 +1066,7 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80102EC0[])();
 
-/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+/* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
    animation. */
 void func_80101F3C(u8 *actor) {
     D_80102EC0[M2C_FIELD(actor, u8 *, 9)]();
@@ -1132,7 +1132,8 @@ s32 func_801023B4(PaletteAnim *anim);
 void func_801021C0(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801023B4(work)) {
@@ -1154,8 +1155,9 @@ void func_801021C0(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_801023B4(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

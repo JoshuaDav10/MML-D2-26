@@ -109,7 +109,7 @@ void Stage_area_enter(void) {
 }
 
 /* Forgets the scene actors, sets the exit locks for the story phase (in phase 0 story flags 2, 0xE
-   or 0 override), restarts the area routine and removes the four sprites if they are still up. */
+   or 0 override), restarts the area routine and removes the four emitters if they are still up. */
 void func_801007B4(void) {
     typedef struct { u8 b[8]; } Script_801007B4;
     extern u8 D_801152E4[];

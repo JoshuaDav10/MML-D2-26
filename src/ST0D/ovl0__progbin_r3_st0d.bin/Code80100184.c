@@ -610,7 +610,7 @@ void func_80101034(u8 *actor) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80101110(EVE_WORK *work) {
 }
 
@@ -657,11 +657,11 @@ void func_80101118(Scene_80101118 *scene) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801011BC(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801011C4(EVE_WORK *work) {
 }
 
@@ -1093,7 +1093,7 @@ void func_80101A60(u8 *actor) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80101BE0(EVE_WORK *work) {
 }
 
@@ -2870,7 +2870,7 @@ void Shot14_main(u8 *actor) {
     *(ActorVector *)(actor + 0xAC) = *(ActorVector *)(actor + 0x14);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Shot25_main(EVE_WORK *work) {
 }
 
@@ -3332,9 +3332,9 @@ void func_80105E90(WORK *actor) {
 }
 
 /* Townsperson patrol, blocked by the player: when the wait ends and the
-   player is still just ahead, either waits 60 frames more (within 5 steps of
-   the full count) or turns back (step 4). With the way clear it picks again
-   (step 1). */
+   player is still just ahead, either waits 60 frames more (within 5 frames of
+   the start of the line) or turns back (step 4). With the way clear it picks
+   again (step 1). */
 void func_80105F4C(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -3423,8 +3423,9 @@ void func_801060A4(NpcActor *actor) {
 
 void Obj_move_by_heading(NpcActor *, s16, s16, s16);
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_80106210(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -3507,10 +3508,10 @@ void func_8010653C(WORK *actor) {
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Second townsperson patrol, blocked by the player: when the wait ends and
-   the player is still just ahead it turns back (step 5), writing 0x64 to the
-   timer word that the turn uses as its rate. With the way clear it picks
-   again (step 1). */
+/* Townsperson circuit, blocked by the player: when the wait ends and the
+   player is still just ahead it turns to go round the other way (step 5),
+   writing 0x64 to the timer word that the turn uses as its rate. With the way
+   clear it picks again (step 1). */
 void func_801065E4(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -3662,8 +3663,8 @@ void func_80106AD0(WORK *actor) {
 
 /* Wandering townsperson, running in a circle: moves forward while turning
    0x80 a frame, until the time is up (step 1). With the player just ahead it
-   stands and goes to step 6, the half turn; it first stores the step and
-   animation, and whether anything reads them there is not known. */
+   goes to step 6, the half turn; it first stores the step and animation, but
+   no step of the wander action reads them back. */
 void func_80106AF8(struct ACTOR_WORK *actor) {
     u16 time_left;
     u8 step;
@@ -3728,8 +3729,8 @@ void func_80106C90(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80106D7C(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -3834,8 +3835,8 @@ void func_80107078(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80107164(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -4152,7 +4153,7 @@ s32 func_80107CE4(void *obj, s32 mode) {
 }
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
- * of the actor (ahead is in units of 16 before the turn to the heading). */
+ * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
 s32 func_80107D34(ACTOR_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
@@ -5168,7 +5169,8 @@ s32 func_80109F20(PaletteAnim *anim);
 void func_80109D2C(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80109F20(work)) {
@@ -5190,8 +5192,9 @@ void func_80109D2C(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_80109F20(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
@@ -5224,7 +5227,8 @@ void Small_obj19_main(u8 *obj) {
 extern u8 D_80112470[];
 /* Sets up a container that can be examined or hit. For variant 0 the
    placement's word at 0x3E is kept at 0x44 as a story flag that its contents
-   need. Loads the model, turns it by byte 0xF and sets its box. */
+   need. Loads the model, turns it by byte 0xF and sets at 0x10 the box that
+   Pl_examine_check tests. */
 void Small_obj19_init(u8 *actor) {
     s32 unused[4];
 
@@ -5335,9 +5339,9 @@ typedef struct {
 } EventPlayer_801092F8;
 
 /* Examine the container: takes hold of the player, then shows the message for
-   its contents (byte 0xD 0: message number in byte 0xE; top bit: zenny; else
-   item byte 0xE; nothing left: the empty message), marks it taken with flag
-   0x400 plus byte 0xC and releases the player. */
+   its contents (byte 0xD 0: message number in byte 0xE; 1: none; top bit:
+   zenny; else item byte 0xE; nothing left: the empty message) and releases the
+   player. Only zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void func_8010A2EC(u8 *obj) {
     u8 *player = (u8 *)&Player_work;
     u32 zenny;
@@ -5627,7 +5631,7 @@ void Small_obj1C_main(UpdateActor *obj) {
 extern u8 D_8011249C[];
 /* Keeps the placement's word at 0x3E at 0x44 as a story flag that the
    contents need, loads the model, turns it in quarter turns by byte 0xF and
-   sets its box. */
+   sets at 0x10 the box that Pl_examine_check tests. */
 void Small_obj1C_init(u8 *obj) {
     s32 unused[4];
     u8 flags = obj[0];
@@ -5671,8 +5675,8 @@ void Sce_flag_on(s32);
 s32 func_8010AF28(TreasureEvent *);
 
 /* Examine: takes hold of the player, shows the message for the contents (or
-   that there is none), marks them taken with flag 0x400 plus byte 0xC, then
-   releases the player and goes back to mode 1. */
+   that there is none), then releases the player and goes back to mode 1. Only
+   zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void Small_obj1C_mode2(TreasureEvent *obj) {
     EventPlayer *player = (EventPlayer *)&Player_work;
     s32 zenny;

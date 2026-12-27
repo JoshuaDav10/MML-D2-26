@@ -1,9 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Mode 0 of the status display's life panel. While the life alarm is up and not held, counts its frames,
- * and those in a row with the blinking mark on and with the player not moving; past a limit it takes the
- * alarm down (func_8005D528). */
+/* Mode 0 of the status display's life panel: recharges the life shield. While the shield is down but not broken,
+ * counts the frames, those in a row with the alert mark lit and those in a row with the player at rest. The
+ * shield comes back (func_8005D528) after 150 frames, 90 at rest, or 60 at rest with the mark lit for 60. */
 void func_8005C75C(void *arg) {
     typedef struct {
         u8 pad0[0x14];

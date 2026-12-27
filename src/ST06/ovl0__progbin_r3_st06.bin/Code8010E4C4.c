@@ -3917,8 +3917,8 @@ void func_801157A0(u8 *work) {
 /* Actor update: applies the sprite flag, runs the state routine, then sets the move mode from step. */
 extern s32 (*Actor42_r1_mode_tbl[])();
 
-/* Entry of routine 1, shared by many kinds: draws the shadow, runs the mode routine and queues the
-   actor for the test against solid objects (entry kind 3 when byte 9 is not 0, else 1). */
+/* Entry: draws the shadow, runs the mode routine and queues the actor for the test against solid objects (entry
+   kind 3 when byte 9 is not 0, else 1). */
 void Actor42_r1_main(UpdateActor *actor) {
     actor->x15E = 0x4210;
     if (actor->flags & 2) {
@@ -4843,7 +4843,9 @@ void Big_actor0D_r1_play(u8 *arg) {
 
 M2C_UNK Big_actor_free();
 
-/* Mode 2: asks for the big actor's slot to be released. */
+/* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
+   smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
+   is freed or cleared. */
 void Big_actor0D_r1_free(void) {
     Big_actor_free();
 }
@@ -5470,7 +5472,7 @@ void Small_obj0A_play(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void Small_obj0A_free(void) {
     Small_obj_free();
 }
@@ -5548,9 +5550,9 @@ s32 Sce_flag_test(M2C_UNK);
 s32 func_80048C60(M2C_UNK *);
 extern M2C_UNK Player_pos;
 
-/* Waits until the player stands on the same map cell as this object while
-   story flag 0x7B1 is set, then starts a 24-frame countdown in byte 0xB and
-   moves to mode 2, which shrinks it. */
+/* Waits until the map grid holds the same number under the player as under
+   this object while story flag 0x7B1 is set, then starts a 24-frame countdown
+   in byte 0xB and moves to mode 2, which shrinks it. */
 void Small_obj0B_play(void *obj) {
     s32 own_cell;
 
@@ -5591,8 +5593,9 @@ void Small_obj0B_mode2(u8 *obj) {
     }
 }
 
-/* Shrunk, waiting: when the player is on the same map cell and story flag
-   0x7B1 is clear, moves to mode 4, which grows it back. */
+/* Shrunk, waiting: when the map grid holds the same number under the player as
+   under this object and story flag 0x7B1 is clear, moves to mode 4, which
+   grows it back. */
 void Small_obj0B_mode3(void *obj) {
     u8 *bytes = obj;
     if (func_80048C60((void *)(bytes + 0x38)) == func_80048C60((void *)&Player_pos)) {
@@ -6112,9 +6115,9 @@ extern GroupMember Shot_pool[];
 void func_8011A59C(void *arg, void *arg2);
 s16 func_8011A7D8();
 
-/* For each car of the set: compares it with every other one for the distance ahead (which sets bits 2 and 4 of its
-   flags). A waiting car (bit 0x20) goes on once the way has tested clear for 16 frames; with bit 0x40 it first runs
-   down its wait timer. */
+/* For each car of the set: compares it with every other one for the distance ahead (which sets 0x2 and 0x4
+ * of its flags). A waiting car (bit 0x20) goes on once the way has tested clear for 16 frames; with bit 0x40
+ * it first runs down its wait timer and then needs only one clear frame. */
 void func_8011A2B4(s32 controllerArg) {
     u8 *controller = (u8 *)controllerArg;
     GroupView80129E84 *member;
@@ -6947,14 +6950,14 @@ void func_8011BE74(void *arg0) {
 
 void func_8011C060();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8011C060. */
 void func_8011BEC8(void) {
     func_8011C060();
 }
 
 void func_8011C060();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8011C060. */
 void func_8011BEE8(void) {
     func_8011C060();
 }
@@ -7207,9 +7210,10 @@ void Shot04_act2(u8 *shot) {
 
 #include "stage_tile_step.h"
 
-/* Returns 1 and sets up the arc (centre, start angle, heading) when the next cell along the heading is
- * the node the shot is driving to. Byte 0xC of that node's flags (0x10) gives the turn side. After a
- * wait at a node (bit 0x40 of the route flags) it first picks the next node and returns 0. */
+/* Returns 1 and sets up the arc (centre, start angle, new heading) when the shot has just passed the node it
+ * is driving to. Bit 0x10 of the node's flags gives the turn side; the start angle is the distance it is past
+ * the node. After a timed wait at a node (bit 0x40 of the route flags left on) it first picks the next node
+ * and returns 0. */
 s32 func_8011C890(void *shot) {
     u8 *work = shot;
     TileStepPart *part = (TileStepPart *)(work + 0xCC);
@@ -7459,7 +7463,8 @@ M2C_UNK func_8011CEB4(void *arg0, s32 reach) {
 extern Len1218A4 D_8012B23C[];
 
 /* Picks the route node to drive to next (byte 0xDA). A record of kind 6 walks a fixed list in a loop.
- * Else up to three or four neighbours are tried, each taken by the chance in its low four flag bits;
+ * Else up to three or four neighbours are tried, each taken by the chance (in
+ * sixteenths) in its low four flag bits, and always if that is 0 or it is the last one;
  * the neighbours come from the record while in action 0 and from the current node after. */
 M2C_UNK func_8011CFE8(u8 *actor) {
     Set1218A4 *set = (Set1218A4 *)(actor + 0xCC);
@@ -7934,7 +7939,7 @@ extern void (*Shot2D_mode_tbl[])(u8 *);
 void RotMatrixYXZ(void *, void *);
 void ScaleMatrix(void *, s32 *);
 
-/* Entry of shot kind 0x0E: keeps last frame's pose, runs the mode routine, rebuilds the model matrix
+/* Entry of the shot: keeps last frame's pose, runs the mode routine, rebuilds the model matrix
  * at scale 0x200 and queues the test against solid objects. */
 void Shot2D_main(u8 *actor) {
     s32 scale[4];
@@ -8747,7 +8752,7 @@ typedef struct {
 
 /* Path action: turns toward the new heading 0x14 a frame, the short way round, while driving on;
    on arrival it runs action 3. It compares the whole turn with half of it and neither changes here,
-   so it slows down for any turn over 1 (possibly a fault of the original).
+   so it slows down through any turn above 0 (possibly a fault of the original).
    The arrival is written out in all four arms and the frame has 40 unused bytes: both for the match. */
 void func_8011FC94(Actor_80109974 *actor) {
     Patrol_80109974 *patrol = &actor->patrol;
@@ -9065,9 +9070,9 @@ void func_801205C4(u8 *actor) {
 extern u16 Game_stage_no;
 extern u8 D_800C1B91;
 
-/* Mode 1 of the examined variant. When the player examines it from within 0x180 of its facing, sets
- * the byte at D_800C1B91. In stage 0x1B it first shows message 0xD2 and sets the byte only if the
- * answer is 0. */
+/* Mode 1 of the examined variant. When the player examines it while heading the same way as it does (within
+ * 0x180, so from behind), sets the byte at D_800C1B91. In stage 0x1B it first shows message 0xD2 and sets the
+ * byte only if the answer is 0. */
 void func_8012067C(NpcActor *shot) {
     s32 textFlags;
     s32 facingGap;
@@ -9184,7 +9189,7 @@ void Shot16_play(u8 *actor)
     }
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot16_free(void) {
     ((void (*)())Shot_free)();
 }

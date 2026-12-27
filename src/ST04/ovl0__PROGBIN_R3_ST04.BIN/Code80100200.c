@@ -75,10 +75,11 @@ extern u8 D_8010AD54[][8];
 extern s32 D_8010AD9C[];
 extern StageAreaPicture Map_area_grids[];
 
-/* Run on entering an area: sets the background, the picture rectangle of the
-   area in the scratchpad, the exit table, the object list, the block looks,
-   the area map and the exit locks. In area 0 two bytes of the stage's data
-   are first set from story flags 6 and 0x2C and from the story phase. */
+/* Run on entering an area: sets the background, the area's map grid in the
+   scratchpad (first cell, size and cells), the exit table, the object list,
+   the block looks and the exit locks, and turns the small map on the screen
+   off. In area 0 two bytes of the stage's data are first set from story flags
+   6 and 0x2C and from the story phase. */
 void Stage_area_enter(void) {
     s8 *current = &Game_area_no;
     s8 *player;
@@ -154,7 +155,6 @@ void func_8010044C(void) {
     Sce_area_step = 0;
 }
 
-/* Runs the first event handler when flag 0x1FF is clear, else the table handler for the pair of indices. */
 extern s32 (*D_8010AF2C[])();
 extern s32 *D_8010AEEC[];
 extern s32 Sce_area_work[];
@@ -210,7 +210,7 @@ typedef struct {
 #define PLAYER_80100594 ((Player_80100594 *)&Player_work)
 
 /* Area routine, run every frame. Step 0 spawns the actor set that the story flags pick
- * and is usually finished. With flag 0x46 and not 0x20 it spawns four actors of its own,
+ * and is usually finished. With flag 0x46 and not 0x20 it adds four actors of its own,
  * waits for the player to pass z 0xE00, puts the player in mode 3 and sets flag 0x60F
  * (player's action was 1, walking) or 0x610 (any other action). Step 0xC then waits for
  * flag 0x20 (spawns set 0x1C) or goes back to waiting when both flags are clear. */
@@ -898,7 +898,7 @@ s32 func_80101B24(void) {
     return 0;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x09: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene09_main(u8 *scene) {
     Scene09_step_tbl[scene[0x4]](scene);
@@ -1090,7 +1090,8 @@ void func_80101F58(void) {
 }
 
 /* If the actor spawned into this slot by an actor set is still marked, writes mode 2
- * to it, runs its routine once so it is removed, and unmarks the slot. */
+ * to it, runs its routine once so it is removed, and unmarks the slot. An object of the
+ * shot pool is looked up in the actor kind table too, which would be the wrong table. */
 M2C_UNK func_8010207C(slot)
     s8 slot;
 {
@@ -1570,9 +1571,9 @@ void func_80102C20(WORK *actor) {
 }
 
 /* Townsperson patrol, blocked by the player: when the wait ends and the
-   player is still just ahead, either waits 60 frames more (within 5 steps of
-   the full count) or turns back (step 4). With the way clear it picks again
-   (step 1). */
+   player is still just ahead, either waits 60 frames more (within 5 frames of
+   the start of the line) or turns back (step 4). With the way clear it picks
+   again (step 1). */
 void func_80102CDC(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -1661,8 +1662,9 @@ void func_80102E34(NpcActor *actor) {
 
 void Obj_move_by_heading(NpcActor *, s16, s16, s16);
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_80102FA0(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -1745,10 +1747,10 @@ void func_801032CC(WORK *actor) {
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Second townsperson patrol, blocked by the player: when the wait ends and
-   the player is still just ahead it turns back (step 5), writing 0x64 to the
-   timer word that the turn uses as its rate. With the way clear it picks
-   again (step 1). */
+/* Townsperson circuit, blocked by the player: when the wait ends and the
+   player is still just ahead it turns to go round the other way (step 5),
+   writing 0x64 to the timer word that the turn uses as its rate. With the way
+   clear it picks again (step 1). */
 void func_80103374(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -1900,8 +1902,8 @@ void func_80103860(WORK *actor) {
 
 /* Wandering townsperson, running in a circle: moves forward while turning
    0x80 a frame, until the time is up (step 1). With the player just ahead it
-   stands and goes to step 6, the half turn; it first stores the step and
-   animation, and whether anything reads them there is not known. */
+   goes to step 6, the half turn; it first stores the step and animation, but
+   no step of the wander action reads them back. */
 void func_80103888(struct ACTOR_WORK *actor) {
     u16 time_left;
     u8 step;
@@ -1942,8 +1944,7 @@ void func_80103994(StageNpc *npc) {
     npc->step = 5;
 }
 
-/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
-   in byte 0x34B. */
+/* A townsperson's talk action: runs the routine for the talk step (byte 0x34B). */
 void Npc_act4(u8 *actor) {
     D_8010C920[actor[0x34b]](actor);
 }
@@ -1966,8 +1967,8 @@ void func_80103A20(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80103B0C(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -2052,8 +2053,7 @@ void func_80103D08(NpcActor *actor) {
     }
 }
 
-/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
-   in byte 0x34B. */
+/* A townsperson's talk action: runs the routine for the talk step (byte 0x34B). */
 void Npc_act5(u8 *actor) {
     D_8010C930[actor[0x34b]](actor);
 }
@@ -2072,8 +2072,8 @@ void func_80103E08(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80103EF4(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -2107,8 +2107,7 @@ void func_80103FC8(NpcActor *actor) {
     }
 }
 
-/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
-   in byte 0x34B. */
+/* A townsperson's talk action: runs the routine for the talk step (byte 0x34B). */
 void Npc_act6(u8 *actor) {
     D_8010C93C[actor[0x34b]](actor);
 }
@@ -2169,8 +2168,7 @@ void func_8010426C(StageNpc *npc) {
     }
 }
 
-/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
-   in byte 0x34B. */
+/* A townsperson's talk action: runs the routine for the talk step (byte 0x34B). */
 void Npc_act7(u8 *actor) {
     D_8010C954[actor[0x34b]](actor);
 }
@@ -2266,8 +2264,7 @@ void func_80104604(ACTOR_WORK *actor) {
     actor->x56 = (actor->x56 + turn) & 0xFFF;
 }
 
-/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
-   in byte 0x34B. */
+/* A townsperson's talk action: runs the routine for the talk step (byte 0x34B). */
 void Npc_act8(u8 *actor) {
     D_8010C968[actor[0x34b]](actor);
 }
@@ -2390,7 +2387,7 @@ s32 func_80104A74(void *obj, s32 mode) {
 }
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
- * of the actor (ahead is in units of 16 before the turn to the heading). */
+ * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
 s32 func_80104AC4(ACTOR_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
@@ -2906,8 +2903,8 @@ void Actor09_r4_act0(u8 *actor) {
 extern struct PL_WORK2 Player_work;
 extern u8 Scene_work;
 
-/* Talking: turns to the player and switches between animations 8 and 0 at random
- * lengths until the scene is over, then raises the done flag. */
+/* Talking: turns to the player and alternates animation 0 for a random time with one
+ * run of animation 8 until the scene is over, then raises the done flag. */
 void Actor09_r4_act1(u8 *actor) {
     u8 *work = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -4159,7 +4156,7 @@ extern void (*Shot0E_mode_tbl[])(u8 *);
 void RotMatrixYXZ(void *, void *);
 void ScaleMatrix(void *, s32 *);
 
-/* Entry of shot kind 0x0E: keeps last frame's pose, runs the mode routine, rebuilds the model matrix
+/* Entry of the shot: keeps last frame's pose, runs the mode routine, rebuilds the model matrix
  * at scale 0x200 and queues the test against solid objects. */
 void Shot0E_main(u8 *actor) {
     s32 scale[4];
@@ -4654,9 +4651,9 @@ void Small_obj0B_init(u8 *actor) {
 s32 Sce_flag_test(M2C_UNK);
 s32 func_80048C60(M2C_UNK *);
 
-/* Waits until the player stands on the same map cell as this object while
-   story flag 0x7B1 is set, then starts a 24-frame countdown in byte 0xB and
-   moves to mode 2, which shrinks it. */
+/* Waits until the map grid holds the same number under the player as under
+   this object while story flag 0x7B1 is set, then starts a 24-frame countdown
+   in byte 0xB and moves to mode 2, which shrinks it. */
 void Small_obj0B_play(void *obj) {
     s32 own_cell;
 
@@ -4697,8 +4694,9 @@ void Small_obj0B_mode2(u8 *obj) {
     }
 }
 
-/* Shrunk, waiting: when the player is on the same map cell and story flag
-   0x7B1 is clear, moves to mode 4, which grows it back. */
+/* Shrunk, waiting: when the map grid holds the same number under the player as
+   under this object and story flag 0x7B1 is clear, moves to mode 4, which
+   grows it back. */
 void Small_obj0B_mode3(void *obj) {
     u8 *bytes = obj;
     if (func_80048C60((void *)(bytes + 0x38)) == func_80048C60((void *)&Player_pos)) {
@@ -4741,11 +4739,11 @@ void Small_obj0B_mode4(SinkEffect *obj) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode5(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode6(EVE_WORK *work) {
 }
 
@@ -4757,7 +4755,8 @@ void Small_obj19_main(u8 *obj) {
 extern u8 D_80111CA8[];
 /* Sets up a container that can be examined or hit. For variant 0 the
    placement's word at 0x3E is kept at 0x44 as a story flag that its contents
-   need. Loads the model, turns it by byte 0xF and sets its box. */
+   need. Loads the model, turns it by byte 0xF and sets at 0x10 the box that
+   Pl_examine_check tests. */
 void Small_obj19_init(u8 *actor) {
     s32 unused[4];
 
@@ -4867,9 +4866,9 @@ typedef struct {
 } EventPlayer_801092F8;
 
 /* Examine the container: takes hold of the player, then shows the message for
-   its contents (byte 0xD 0: message number in byte 0xE; top bit: zenny; else
-   item byte 0xE; nothing left: the empty message), marks it taken with flag
-   0x400 plus byte 0xC and releases the player. */
+   its contents (byte 0xD 0: message number in byte 0xE; 1: none; top bit:
+   zenny; else item byte 0xE; nothing left: the empty message) and releases the
+   player. Only zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void func_801092F8(u8 *obj) {
     u8 *player = (u8 *)&Player_work;
     u32 zenny;
@@ -5140,7 +5139,6 @@ void func_80109A60(FallingPart *obj) {
     }
 }
 
-/* Runs the routine, then sends a copy of the vector at prevFixed.y (minus 45) to the effect helper. */
 extern s32 (*Small_obj1C_mode_tbl[])();
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
@@ -5160,7 +5158,7 @@ void Small_obj1C_main(UpdateActor *obj) {
 extern u8 D_80111CD4[];
 /* Keeps the placement's word at 0x3E at 0x44 as a story flag that the
    contents need, loads the model, turns it in quarter turns by byte 0xF and
-   sets its box. */
+   sets at 0x10 the box that Pl_examine_check tests. */
 void Small_obj1C_init(u8 *obj) {
     s32 unused[4];
     u8 flags = obj[0];
@@ -5204,8 +5202,8 @@ void Sce_flag_on(s32);
 s32 func_80109F34(TreasureEvent *);
 
 /* Examine: takes hold of the player, shows the message for the contents (or
-   that there is none), marks them taken with flag 0x400 plus byte 0xC, then
-   releases the player and goes back to mode 1. */
+   that there is none), then releases the player and goes back to mode 1. Only
+   zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void Small_obj1C_mode2(TreasureEvent *obj) {
     EventPlayer *player = (EventPlayer *)&Player_work;
     s32 zenny;
@@ -5292,7 +5290,7 @@ void Eve_work15_main(u8 *obj) {
     Eve_work15_mode_tbl[obj[0x8]](obj);
 }
 
-/* Init of event work 0x14: goes straight to mode 1. */
+/* Init: goes straight to mode 1. */
 void Eve_work15_init(void *work) {
     *(s8 *)((u8 *)work + 8) = 1;
 }
@@ -5321,10 +5319,11 @@ s32 Cd_xa_play();
 s32 Sound_fade_request();
 s32 Cd_reading_check();
 
-/* Plays a streamed XA clip after a message: takes hold of the player and
-   waits for the text; if the low byte of Moji_flag is 0 it fades the sound
-   out, shows message 0xB and plays the clip for byte 0xC until a button, the
-   text or the drive stops it, then fades back and releases the player. */
+/* Plays a streamed XA clip after a message with a question: takes hold of the
+   player and waits for the text; on the first answer (low byte of Moji_flag 0)
+   it fades the sound out, shows message 0xB and plays the clip for byte 0xC
+   until a button is held, the text closes or the drive stops, then fades back.
+   Releases the player either way. */
 void Eve_work15_mode2(void *arg) {
     extern u8 D_80111D0C[];
     extern s32 D_80111CF0[];
@@ -5436,7 +5435,7 @@ void Sce_karma_add();
 
 /* Scene for the object reaching the box: once the text is free, takes hold of
    the player, shows messages 0xD2 and 0xD3, releases the player and adds
-   karma entry 0x1A. Happens once. */
+   karma entry 0x1A, which lowers the meter by 8. Then does nothing more. */
 void Eve_work16_mode2(void *arg) {
     u8 *work = arg;
     u8 *player = (u8 *)&Player_work;

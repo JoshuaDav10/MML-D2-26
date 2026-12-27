@@ -621,7 +621,8 @@ void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, 
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
 
 /* Adds the shot's attack for this frame: a capsule of radius 0x20 from the place to the point as far
- * ahead as the last place is behind, with weapon 2's attack. Variant bit 0x40 uses its own value and
+ * ahead as the last place is behind, with weapon 2's attack
+ * (0x1000 while player byte 0x171 is 0). Variant bit 0x40 uses its own value and
  * mask. */
 s32 func_8010AB60(void *arg) {
     Vec_80126F10 ahead;
@@ -743,7 +744,6 @@ void func_8010AE10(u8 *emitter) {
     emitter[0xB]++;
 }
 
-/* Moves the actor's position by a table step while its timer byte is in range, then counts the timer down and advances the state byte at zero. */
 extern s32 D_8010D7E8[];
 
 /* A particle's mode 0, run every frame: fades its colour in over the first 16 frames. Variant 0 also fades out
@@ -862,7 +862,7 @@ void Effect0F_mode4(StageEffect *effect) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010B500(EVE_WORK *work) {
 }
 
@@ -874,7 +874,7 @@ void func_8010B508(SWEEP_WORK *work) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010B54C(EVE_WORK *work) {
 }
 
@@ -889,7 +889,7 @@ void func_8010B580(u8 *o) {
     D_8010D81C[o[0x9]]();
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010B5BC(EVE_WORK *work) {
 }
 
@@ -901,7 +901,7 @@ void func_8010B5C4(SWEEP_WORK *work) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010B608(EVE_WORK *work) {
 }
 
@@ -917,7 +917,7 @@ void func_8010B640(u8 *o) {
     D_8010D82C[o[0x9]]();
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010B67C(EVE_WORK *work) {
 }
 
@@ -978,7 +978,7 @@ void Small_obj15_main(u8 *actor) {
 
 extern s32 (*Small_obj28_mode_tbl[])();
 
-/* Bomb (small object 0x1E): runs the routine for byte 8, then clears the hit word. */
+/* Entry: runs the routine for byte 8, then clears the hit word at 0x48. */
 void Small_obj28_main(void *bomb) {
     Small_obj28_mode_tbl[M2C_FIELD(bomb, u8 *, 8)]();
     M2C_FIELD(bomb, s32 *, 0x48) = 0;

@@ -2,8 +2,8 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Mode 6 of the pickup effect (kind 0x87), after a pickup is taken: it turns by
-   0x180, shrinks and flies up, and goes on to the next mode once it stops rising. */
+/* Mode 6 of the pickup effect (kind 0x87), after a pickup is taken: a narrow,
+   tall shape at the fixed angle 0x180 that shrinks and flies up. It goes on to the next mode once it stops rising. */
 void func_8004678C(u8 *arg) {
     typedef struct {
         u8 pad0[0x2E]; s16 velY; u8 pad30[4]; u16 accY; u8 pad36[4]; u16 posY; u8 pad3C[2]; u16 scale;
@@ -72,8 +72,8 @@ void func_80046890(u8 *effect) {
 
 M2C_UNK RotMatrixY(s16, void *);
 
-/* Turns a money pickup (byte 3 zero) for one frame: builds a flat scaled matrix
-   about the Y axis and adds 0x100 to the angle at 0xC. */
+/* Turns a money pickup (byte 3 zero) for one frame: builds a matrix of its size
+   turned about the Y axis and adds 0x100 to the angle at 0xC. */
 void func_800469A4(void *effect) {
     u16 scale;
 
@@ -320,7 +320,9 @@ void func_80047148(u8 *object, void *where) {
     }
 }
 
-/* Looks up one line of the message for the actor's kind and shows it.
+/* Like func_80047148, but takes the drops from the given 16-byte row (`line`) of the
+   object's kind, so one kind can leave different pickups. `window` is the point they
+   are thrown from.
    The two do/while (0) do nothing at run time: they only raise the use counts of actor and
    the line offset, which puts the offset in v0 and the row pointer in v1. */
 #define SHOW_LINE_80047228(table)                                   \

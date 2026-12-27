@@ -408,7 +408,9 @@ void Big_actor14_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Mode 2: asks for the big actor's slot to be released. */
+/* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
+   smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
+   is freed or cleared. */
 void Big_actor14_free(void) {
     Big_actor_free();
 }
@@ -456,7 +458,7 @@ void func_80100E58(u8 *actor) {
     }
 }
 
-/* Runs the break step chosen by byte 0xB. */
+/* Runs the routine picked by byte 0xB from a table. */
 void func_80100FE0(u8 *shot) {
     D_80114A80[shot[0xb]](shot);
 }
@@ -3471,9 +3473,10 @@ typedef struct {
     Work_8010324C work;
 } Actor_8010324C;
 
-/* Action 5: self-destruct. With its contact attack on it pauses, then slides
-   backward, bouncing off walls, until it connects or 115 frames pass; then its
-   life is set to 0 and the death fuse starts. The starting speeds are shifted
+/* Action 5: self-destruct. With its contact attack on it pauses for 15 frames,
+   then slides forward the way it faced at the start, bouncing off walls, until
+   it connects or 115 frames in all pass; then its life is set to 0 and the death
+   fuse starts. The starting speeds are shifted
    as unsigned values: the original uses a logical shift there. */
 void Actor03_act5(Actor_8010324C *actor) {
     Work_8010324C *work = &actor->work;
@@ -9033,7 +9036,7 @@ void Shot09_mode3(Projectile *shot) {
     shot->hit = 0;
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot09_mode4(void) {
     ((void (*)())Shot_free)();
 }
@@ -9671,7 +9674,7 @@ void Small_obj35_mode6(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void Small_obj35_free(void) {
     Small_obj_free();
 }
@@ -9921,7 +9924,8 @@ s32 func_80112A64(PaletteAnim *anim);
 void func_80112870(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80112A64(work)) {
@@ -9943,8 +9947,9 @@ void func_80112870(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_80112A64(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
@@ -10324,7 +10329,6 @@ void func_80113238(u8 *actor) {
     state->hit = 0;
 }
 
-/* Actor update: records the previous action, runs the state routine, then sends the sprite and clears a timer. */
 s32 Sight_probe_check(void *, UpdateActor *);
 extern s32 (*D_801155CC[])();
 

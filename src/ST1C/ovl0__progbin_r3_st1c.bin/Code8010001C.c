@@ -633,9 +633,9 @@ void func_80100EAC(WORK *actor) {
 }
 
 /* Townsperson patrol, blocked by the player: when the wait ends and the
-   player is still just ahead, either waits 60 frames more (within 5 steps of
-   the full count) or turns back (step 4). With the way clear it picks again
-   (step 1). */
+   player is still just ahead, either waits 60 frames more (within 5 frames of
+   the start of the line) or turns back (step 4). With the way clear it picks
+   again (step 1). */
 void func_80100F68(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -724,8 +724,9 @@ void func_801010C0(NpcActor *actor) {
 
 void Obj_move_by_heading(NpcActor *, s16, s16, s16);
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_8010122C(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -808,10 +809,10 @@ void func_80101558(WORK *actor) {
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Second townsperson patrol, blocked by the player: when the wait ends and
-   the player is still just ahead it turns back (step 5), writing 0x64 to the
-   timer word that the turn uses as its rate. With the way clear it picks
-   again (step 1). */
+/* Townsperson circuit, blocked by the player: when the wait ends and the
+   player is still just ahead it turns to go round the other way (step 5),
+   writing 0x64 to the timer word that the turn uses as its rate. With the way
+   clear it picks again (step 1). */
 void func_80101600(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -963,8 +964,8 @@ void func_80101AEC(WORK *actor) {
 
 /* Wandering townsperson, running in a circle: moves forward while turning
    0x80 a frame, until the time is up (step 1). With the player just ahead it
-   stands and goes to step 6, the half turn; it first stores the step and
-   animation, and whether anything reads them there is not known. */
+   goes to step 6, the half turn; it first stores the step and animation, but
+   no step of the wander action reads them back. */
 void func_80101B14(struct ACTOR_WORK *actor) {
     u16 time_left;
     u8 step;
@@ -1029,8 +1030,8 @@ void func_80101CAC(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80101D98(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -1135,8 +1136,8 @@ void func_80102094(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80102180(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -1453,7 +1454,7 @@ s32 func_80102D00(void *obj, s32 mode) {
 }
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
- * of the actor (ahead is in units of 16 before the turn to the heading). */
+ * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
 s32 func_80102D50(ACTOR_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;

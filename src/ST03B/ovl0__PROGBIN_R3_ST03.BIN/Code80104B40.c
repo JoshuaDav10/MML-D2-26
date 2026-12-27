@@ -1,16 +1,6 @@
 #include "common.h"
 #include "auto_draft.h"
 
-/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
- * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
- * across the level files.
- *
- * Caveat: the target sets up no $a0 (the parameter is already in place), so
- * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
- * the callee takes an argument. The (work) form is kept as the sensible one.
- *
- * Mirror lives at src/ST03B/... Keep in sync.
- */
 typedef struct ENTITY_FUNCS {
     void (*init)(void *);
     void (*act)(void *);
@@ -60,7 +50,8 @@ typedef struct {
    runs the cue, the player's script and the camera until the shot byte of the
    cue is 0xFF. A skip instead closes the text, stops the voice, resets the
    camera and clears bit 0 of byte 6 of the slot 0 actor. Both ways end by
-   releasing the player and setting flag 0x45. */
+   releasing the player, asking for the support menu (byte 0x81 of the game
+   work) and setting flag 0x45. */
 void Scene60_main(void *arg) {
     extern s8 Camera_mode;
     extern s8 D_800C1B91;

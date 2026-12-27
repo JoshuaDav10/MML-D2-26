@@ -672,7 +672,7 @@ void func_801D9388(void)
 
 void func_801D9C74(void);
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_801D9C74. */
 void func_801D9504(void) {
     func_801D9C74();
 }
@@ -1364,7 +1364,7 @@ void func_801DAB58(void) {
     }
 }
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_801D9C74. */
 void func_801DB1C0(void) {
     func_801D9C74();
 }

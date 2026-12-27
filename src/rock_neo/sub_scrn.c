@@ -24,7 +24,7 @@ void func_8005EC34(void) {
 }
 
 /* Page 0 of the sub screen: opens the top menu text (Normal Items, Special Items, Buster Parts,
-   Special Weapons and so on), opens screen effect slot 0 and goes to page 1. */
+   Special Weapons, Options, Close), opens screen sprite slot 0 and goes to page 1. */
 s32 func_8005EC80(s32* arg0) {
     MojiTaskKill();
     MojiTaskExec(0, D_8008CB94, -1);
@@ -504,8 +504,9 @@ void func_8005FAE4(SUB_SCREEN_WORK* subp) {
     }
 }
 
-/* Special item 12, the support car: asks func_8005FDE4 where the car can take the player and shows
-   the answer. When it can, saves the map state, fades out and loads the stage and area in Game_work
+/* Special item 12, the support car: opens the yes or no question (message 0x4C), but the next frame puts
+   the reply over it without reading an answer. The reply follows func_8005FDE4, which says where the
+   car can take the player. When it can, saves the map state, fades out and loads the stage and area in Game_work
    0x79 and 0x7A, then leaves the sub screen for play. */
 void func_8005FBB4(SUB_SCREEN_WORK *subp) {
     s32 func_8005FDE4(GAME_WORK *);
@@ -673,7 +674,8 @@ void func_8005FFBC(SUB_SCREEN_WORK *subp) {
 // clang-format on
 
 /* Page 4, Buster Parts: loads the page and draws the gauges every frame. The Close choice goes back
-   to the top menu. When bits of Moji_flag3 change the parts shown, restarts the gauges' easing. */
+   to the top menu. When the cursor moves, in the equipped slots (Moji_flag3 0x10000) or in the parts
+   list, restarts the gauges' easing. */
 s32 func_800600CC(SUB_SCREEN_WORK* subp) {
     switch (subp->routine_1) {
     case 0: {
@@ -824,7 +826,9 @@ void func_800605DC(void) {
     func_800602A4(&D_800A38F0, 0);
 }
 
-/* Runs the weapon page of the sub screen: loads its data, shows the selected weapon, asks before equipping it, and leaves. */
+/* Page 5, Special Weapons: shows the weapon the player brought (player 0x172) with a menu: look through
+   the weapon list, equip or remove the weapon (no question asked), or close. The list shows the picture
+   and gauges of each owned weapon under the cursor, and its text on confirm. */
 /* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
 s32 func_80060618(SUB_SCREEN_WORK *subp) {
     extern u8 D_80098B2D;
@@ -1094,6 +1098,8 @@ unknown_t func_80060DB8(SUB_SCREEN_WORK* subp) {
 }
 #endif
 
+/* Tests for Triangle or Start. On a press, plays the cancel sound, removes the text and the
+ * screen sprites, starts reading the file that leaves the page and returns 1. */
 s32 Sub_screen_cancel_check(void) {
     u32 joy_trg;
 
@@ -1118,6 +1124,8 @@ s32 Sub_screen_cancel_check(void) {
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_shift_check);
 #else
+/* L1 or R1 turns to the previous or next page: routine_0 goes round 2 to 6, and the two
+ * smaller steps start again. */
 void Sub_screen_shift_check(SUB_SCREEN_WORK* subp) {
     u32 joy_trg;
 
@@ -1143,22 +1151,24 @@ void Sub_screen_shift_check(SUB_SCREEN_WORK* subp) {
 
 // clang-format off
 
+/* Sorts the 32 buster part numbers at player 0x454 by their attack bonus, largest first.
+ * Empty entries (0) go to the end and equal parts keep their order. */
 void Sub_screen_sort_attack(void) {
-    s32 d0, d1;
-    u8 sort_src, sort_dist;
+    s32 pass, i;
+    u8 part_a, part_b;
 
-    PL_WORK* pp;
+    PL_WORK* player;
 
-    pp = &Player_work;
+    player = &Player_work;
 
-    for (d0 = 0; d0 < 0x1f; d0++) {
-        for (d1 = 0; d1 < 0x1f - d0; d1++) {
-            if (!(sort_dist = pp->rb_parts_sort_data[d1 + 1]))
+    for (pass = 0; pass < 0x1f; pass++) {
+        for (i = 0; i < 0x1f - pass; i++) {
+            if (!(part_b = player->rb_parts_sort_data[i + 1]))
                 continue;
-            if ((!(sort_src = pp->rb_parts_sort_data[d1])) ||
-                (Rock_buster_parts_tbl[sort_src - 1].attack_level <
-                 Rock_buster_parts_tbl[sort_dist - 1].attack_level))
-                Sub_screen_sort_sub(pp, d1, d1 + 1);
+            if ((!(part_a = player->rb_parts_sort_data[i])) ||
+                (Rock_buster_parts_tbl[part_a - 1].attack_level <
+                 Rock_buster_parts_tbl[part_b - 1].attack_level))
+                Sub_screen_sort_sub(player, i, i + 1);
         }
     }
 }
@@ -1352,7 +1362,7 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK* subp) {
 #else
 /* Fills the two sets of buster gauges from the parts: the first from the equipped parts;
  * the second the same while message task 0 runs, else without the selected slot's part
- * (parts list open) or with the selected part put in that slot. */
+ * (cursor in the equipped slots) or with the part under the parts list's cursor put in it. */
 void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
     extern u8 D_80098B2D;
     extern u8 D_80098B31;
@@ -1515,8 +1525,8 @@ void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon) {
     }
 }
 
-/* Draws one thin gauge bar of length power. flag 1 is the second bar of a pair, 2 lines
- * lower with its own colour row. A first bar at full (70, or 40 on the line at y 0x46)
+/* Draws one thin gauge bar of length power. With second set it is the second bar of a pair,
+ * 2 lines lower and from another row of the picture. A first bar at full (70, or 40 on the line at y 0x46)
  * also gets a small sprite, probably the word for maximum. */
 void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 second) {
     POLY_FT4 *first, *prim;

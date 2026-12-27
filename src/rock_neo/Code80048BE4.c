@@ -1,5 +1,5 @@
 #include "common.h"
 
-/* Empty. Its address is the first word of the list at D_8008A9F8; the use of that list is unknown. */
+/* Routine of the only cue of scene 0, walking through an exit (cue list at 0x8008A9F4): does nothing. */
 void func_80048BE4(void) {
 }

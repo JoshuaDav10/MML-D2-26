@@ -1273,7 +1273,7 @@ void func_80102368(UpdateActor *arg0) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_801023C4(void) {
     Small_obj_free();
 }
@@ -1638,7 +1638,7 @@ void func_80102E88(u8 *obj) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_80102EC4(void) {
     Small_obj_free();
 }
@@ -1838,7 +1838,7 @@ void func_801035DC(void) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_801035E4(void) {
     Small_obj_free();
 }
@@ -1907,7 +1907,7 @@ void func_80103718(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_801037E8(void) {
     Small_obj_free();
 }
@@ -2112,7 +2112,7 @@ void func_80103B10(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_80103D84(void) {
     Small_obj_free();
 }
@@ -3764,9 +3764,10 @@ typedef struct {
     Work_8010324C work;
 } Actor_8010324C;
 
-/* Action 5: self-destruct. With its contact attack on it pauses, then slides
-   backward, bouncing off walls, until it connects or 115 frames pass; then its
-   life is set to 0 and the death fuse starts. The starting speeds are shifted
+/* Action 5: self-destruct. With its contact attack on it pauses for 15 frames,
+   then slides forward the way it faced at the start, bouncing off walls, until
+   it connects or 115 frames in all pass; then its life is set to 0 and the death
+   fuse starts. The starting speeds are shifted
    as unsigned values: the original uses a logical shift there. */
 void Actor03_act5(Actor_8010324C *actor) {
     Work_8010324C *work = &actor->work;
@@ -4597,7 +4598,6 @@ void func_80108290(u8 *actor) {
     state->hit = 0;
 }
 
-/* Actor update: records the previous action, runs the state routine, then sends the sprite and clears a timer. */
 extern s32 (*D_80115AFC[])();
 
 /* Variant 1, the same object as a trap: flies the sight probe (from mode 1 on), runs the mode routine, then
@@ -8533,7 +8533,7 @@ void func_8010EFF8(UpdateActor *actor) {
 
 M2C_UNK func_8010F888();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8010F888. */
 void Big_actor17_act0(void) {
     func_8010F888();
 }
@@ -9603,7 +9603,7 @@ void Shot09_mode3(Projectile *shot) {
     shot->hit = 0;
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot09_mode4(void) {
     ((void (*)())Shot_free)();
 }
@@ -9857,7 +9857,7 @@ void Shot1A_play(void *shot) {
     M2C_FIELD(work, s32 *, 0x1C) = 0;
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot1A_free(void) {
     ((void (*)())Shot_free)();
 }
@@ -10171,7 +10171,8 @@ s32 func_8011275C(PaletteAnim *anim);
 void func_80112568(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_8011275C(work)) {
@@ -10193,8 +10194,9 @@ void func_80112568(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_8011275C(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

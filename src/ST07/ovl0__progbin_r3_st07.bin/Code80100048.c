@@ -1472,7 +1472,7 @@ void Actor00_r22_init(void *arg0) {
     Actor00_r22_play(work);
 }
 
-/* Action 0: starts animation 0 once and lets it run. */
+/* Starts animation 0 once and lets it run. */
 void Actor00_r22_act0(void *actor) {
     if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
         Obj_anim_set(actor, 0, 0);
@@ -1739,7 +1739,7 @@ void Actor0B_r22_init(void *arg0) {
     Actor0B_r22_play(work);
 }
 
-/* Action 0: starts animation 0 once and lets it run. */
+/* Starts animation 0 once and lets it run. */
 void Actor0B_r22_act0(void *actor) {
     if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
         Obj_anim_set(actor, 0, 0);
@@ -1758,7 +1758,9 @@ void Actor0B_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Mode 2: asks for the big actor's slot to be released. */
+/* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
+   smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
+   is freed or cleared. */
 void Actor0B_r22_mode2(void) {
     Big_actor_free();
 }
@@ -1843,7 +1845,7 @@ void Actor2B_r22_init(void *arg0) {
     Actor2B_r22_play(work);
 }
 
-/* Action 0: starts animation 0 once and lets it run. */
+/* Starts animation 0 once and lets it run. */
 void Actor2B_r22_act0(void *actor) {
     if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
         Obj_anim_set(actor, 0, 0);
@@ -1862,7 +1864,9 @@ void Actor2B_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Mode 2: asks for the big actor's slot to be released. */
+/* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
+   smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
+   is freed or cleared. */
 void Actor2B_r22_mode2(void) {
     Big_actor_free();
 }
@@ -1973,7 +1977,7 @@ void Big_actor09_r22_init(u8 *actor) {
     Big_actor09_r22_play(actor);
 }
 
-/* Action 0: starts animation 0 once and lets it run. */
+/* Starts animation 0 once and lets it run. */
 void Big_actor09_r22_act0(void *actor) {
     if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
         Obj_anim_set(actor, 0, 0);
@@ -2053,7 +2057,9 @@ void Big_actor09_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Mode 2: asks for the big actor's slot to be released. */
+/* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
+   smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
+   is freed or cleared. */
 void Big_actor09_r22_free(void) {
     Big_actor_free();
 }
@@ -2258,7 +2264,7 @@ void Big_actor0B_r22_init(u8 *actor) {
     Big_actor0B_r22_play(actor);
 }
 
-/* Action 0: starts animation 0 once and lets it run. */
+/* Starts animation 0 once and lets it run. */
 void Big_actor0B_r22_act0(void *actor) {
     if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
         Obj_anim_set(actor, 0, 0);
@@ -2370,7 +2376,9 @@ void Big_actor0B_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Mode 2: asks for the big actor's slot to be released. */
+/* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
+   smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
+   is freed or cleared. */
 void Big_actor0B_r22_free(void) {
     Big_actor_free();
 }
@@ -2783,7 +2791,8 @@ s32 func_80105228(PaletteAnim *anim);
 void func_80105034(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80105228(work)) {
@@ -2805,8 +2814,9 @@ void func_80105034(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_80105228(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

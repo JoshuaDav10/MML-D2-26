@@ -1165,8 +1165,8 @@ typedef struct StageTaskSlot {
 } StageTaskSlot;
 #endif
 
-/* Empties the eight scene task slots and writes each one's number in it.
-   The extra store in do/while(0) is there for the match. */
+/* Empties the eight scene task slots and writes each one's number in it. The store after the loop is the
+   original's: it clears one byte just past the last slot. The do/while(0) is there for the match. */
 void func_801023F4(void) {
     s32 i = 0;
     StageTaskSlot *slot = D_8012B990;
@@ -4388,7 +4388,7 @@ void Scene62_main(void *arg0) {
 
 extern s32 (*Actor00_r1_mode_tbl[])();
 
-/* Entry of actor 0x00, routine 1: runs the mode routine, then clears the hit word at 0x35C. */
+/* Entry: runs the mode routine, then clears the hit word at 0x35C. */
 void Actor00_r1_main(void *actor) {
     Actor00_r1_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
     M2C_FIELD(actor, s32 *, 0x35c) = 0;
@@ -4703,7 +4703,7 @@ void Actor00_r1_act0(u8 *actor) {
 void Obj_move_by_heading(void *, s32, s32, s32);
 s32 func_8004B414(void *);
 
-/* Hops forward: crouches, rises and falls along an arc (a wall stops the forward speed), lands,
+/* Leaps forward: crouches, rises and falls along an arc (a wall stops the forward speed), lands,
    recovers, then marks the action done and sets flags 8 and 0x100. */
 void Actor00_r1_act1(HopActor *actor) {
     HopState *state = &actor->state;
@@ -4778,7 +4778,7 @@ typedef struct {
     State_8010AECC state;
 } Actor_8010AECC;
 
-/* Jumps back: crouches for four frames, leaps away from where it faces (the rise grows by 8 a frame
+/* Leaps back: crouches for four frames, leaps away from where it faces (the rise grows by 8 a frame
    from a negative start), lands, waits and gets up; then the action is done.
    In stage 2 the new count stays in a whole-number local, read without its sign: reading the field
    back after `tick--` would extend the sign first, two instructions more. */
@@ -4982,9 +4982,9 @@ void Actor00_r1_act3(Actor_8010B0C4 *actor) {
 typedef struct { u8 b[8]; } Bytes8_8010B438;
 typedef struct { s32 w[4]; } Words4_8010B438;
 
-/* Walks toward the player. On a wall or a change of floor height over 0x10 it goes back to its last
-   position and turns round. On a frame where the random halfword is a multiple of 0x200 it changes
-   to action 1. */
+/* Runs away from the player: turns its heading to point away from them and moves forward. On a wall or a change
+   of floor height over 0x10 it goes back to its last position and turns round. On a frame where the random
+   halfword is a multiple of 0x200 it changes to action 1, the leap forward. */
 void Actor00_r1_act4(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -5019,8 +5019,8 @@ s32 Hit_side_calc(void *, void *, s16, s32);
 
 /* Takes the damage in the hit word; only hits with a bit of 0x38000000 lower the life. At no life
    left it starts four puffs and sets action 3. Otherwise, with flag 8, a hit with bit 0x20000000 or
-   enough added-up damage (parameter byte 0x19) sets action 1 or 2 by the side hit. Flashes the colour.
-   Returns 1 always. */
+   enough added-up damage (parameter byte 0x19) turns the actor and sets action 2 (leap back) for a hit from
+   the front or action 1 (leap forward) for one from behind. Flashes the colour. Returns 1 always. */
 s32 func_801090F0(u8 *work) {
     u8 *st = work + 0x348;
     s32 damage = M2C_FIELD(work, s32 *, 0x35C) & 0xFFFFFF;
@@ -5434,9 +5434,9 @@ void func_80109E0C(WORK *actor) {
 }
 
 /* Townsperson patrol, blocked by the player: when the wait ends and the
-   player is still just ahead, either waits 60 frames more (within 5 steps of
-   the full count) or turns back (step 4). With the way clear it picks again
-   (step 1). */
+   player is still just ahead, either waits 60 frames more (within 5 frames of
+   the start of the line) or turns back (step 4). With the way clear it picks
+   again (step 1). */
 void func_80109EC8(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -5523,8 +5523,9 @@ void func_8010A020(NpcActor *actor) {
     state->timer = waits[rand() & 0xF];
 }
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_8010A18C(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -5607,10 +5608,10 @@ void func_8010A4B8(WORK *actor) {
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Second townsperson patrol, blocked by the player: when the wait ends and
-   the player is still just ahead it turns back (step 5), writing 0x64 to the
-   timer word that the turn uses as its rate. With the way clear it picks
-   again (step 1). */
+/* Townsperson circuit, blocked by the player: when the wait ends and the
+   player is still just ahead it turns to go round the other way (step 5),
+   writing 0x64 to the timer word that the turn uses as its rate. With the way
+   clear it picks again (step 1). */
 void func_8010A560(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -5826,8 +5827,8 @@ void func_8010AC0C(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_8010ACF8(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -5932,8 +5933,8 @@ void func_8010AFF4(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_8010B0E0(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -6519,8 +6520,8 @@ void Actor10_main(UpdateActor *actor) {
 }
 
 extern u8 D_80125178[];
-/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no spin,
- * no life, step 0. */
+/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no life,
+ * step 0. The spin starts as 10 about x and 0 about y and z. */
 void func_8010C5C4(UpdateActor *actor) {
     s16 floorY;
 
@@ -6580,7 +6581,8 @@ void func_8010CAD8(UpdateActor *actor) {
 }
 
 /* Sets the turn per frame at 0x362 (with 0 tilt on the other two axes). With no contact bits: random,
- * -0x20 to 0x1C. With them: bit 0x1000 gives +0x10; bit 0x2000 negates the value (old or just set). */
+ * -0x20 to 0x1C. With them: bit 0x1000 (floor) gives +0x10; bit 0x2000 (head) negates the value (old or
+ * just set). The wall bits 0x100 to 0x800 are not looked at: the value stays. */
 void func_8010CC40(UpdateActor *actor, u32 contactBits) {
     u8 *bytes = (u8 *)actor;
     s32 contact = contactBits;

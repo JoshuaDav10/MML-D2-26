@@ -364,7 +364,8 @@ void func_80100BF0(void) {
 }
 
 /* If the actor spawned into this slot by an actor set is still marked, writes mode 2
- * to it, runs its routine once so it is removed, and unmarks the slot. */
+ * to it, runs its routine once so it is removed, and unmarks the slot. An object of the
+ * shot pool is looked up in the actor kind table too, which would be the wrong table. */
 M2C_UNK func_80100D14(slot)
     s8 slot;
 {
@@ -2607,9 +2608,10 @@ typedef struct {
     Work_8010324C work;
 } Actor_8010324C;
 
-/* Action 5: self-destruct. With its contact attack on it pauses, then slides
-   backward, bouncing off walls, until it connects or 115 frames pass; then its
-   life is set to 0 and the death fuse starts. The starting speeds are shifted
+/* Action 5: self-destruct. With its contact attack on it pauses for 15 frames,
+   then slides forward the way it faced at the start, bouncing off walls, until
+   it connects or 115 frames in all pass; then its life is set to 0 and the death
+   fuse starts. The starting speeds are shifted
    as unsigned values: the original uses a logical shift there. */
 void Actor03_act5(Actor_8010324C *actor) {
     Work_8010324C *work = &actor->work;
@@ -4417,7 +4419,7 @@ M2C_UNK Actor0E_damage_take(u8 *actor) {
 
 extern s32 (*Actor13_r1_mode_tbl[])();
 
-/* Entry of actor 0x00, routine 1: runs the mode routine, then clears the hit word at 0x35C. */
+/* Entry: runs the mode routine, then clears the hit word at 0x35C. */
 void Actor13_r1_main(void *actor) {
     Actor13_r1_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
     M2C_FIELD(actor, s32 *, 0x35c) = 0;
@@ -5055,8 +5057,8 @@ void Actor19_act1(u8 *work) {
 #include "stage_w5_vec.h"
 
 /* Action 2: chases the player, moving each frame by the distance in the animation frame's event byte. Turns
-   round at walls and rises; a drop goes to the tumble action. Close to the player and facing them it starts
-   the leap. Reports done once the player is no longer seen. */
+   round at walls and rises; a drop goes to the tumble action. Close to the player, with each roughly facing
+   the other, it starts the leap. Reports done once the player is no longer seen. */
 void Actor19_act2(u8 *actor) {
     u8 *work = actor + 0x348;
     u8 *player = Player_work;
@@ -5418,8 +5420,8 @@ void Actor19_act5(void *arg) {
 extern u8 D_8011DFB8[];
 
 /* Picks the next action from a weighted roll of 16: look around, or walk turning one way or the other.
-   One case has no break, so the straight walk it sets is overwritten by the turning one (a fault of the
-   original game, by the look of it). */
+   The case for a straight walk has no break, in the original's machine code too, so its turn rate of 0 is
+   overwritten by the next case's 0x10 and a straight walk is never picked (a fault of the original game). */
 s32 func_80109BB8(u8 *work) {
     s16 total = 0;
     s16 i;
@@ -5453,9 +5455,10 @@ extern EffectPos D_80100180;
 M2C_UNK Sound_call2(M2C_UNK, void *);
 s32 Vec_heading(void *, void *);
 
-/* Takes a pending hit: life goes down and the damage is piled up; a heavy hit or a full pile turns the actor
-   to the source and throws it into the tumble action. At zero life it stops taking damage and lights the
-   dying fuse. The hit sound differs by case. Always returns 1. */
+/* Takes a pending hit: life goes down and the damage is piled up; a heavy hit or a full pile starts the tumble
+   action. It is first turned in line with the hit: to the hit point when that is ahead, straight away from it
+   when behind, or along the hit's direction when no point is given. The tumble goes the way it then faces. At
+   zero life it stops taking damage and lights the dying fuse. The hit sound differs by case. Always returns 1. */
 s32 func_80109C94(u8 *actor) {
     EffectPos origin = D_80100180;
     u8 *work = actor + 0x348;
@@ -5710,7 +5713,6 @@ void func_8010A13C(u8 *actor) {
     state->hit = 0;
 }
 
-/* Actor update: records the previous action, runs the state routine, then sends the sprite and clears a timer. */
 s32 Sight_probe_check(void *, UpdateActor *);
 extern s32 (*D_8011DFC4[])();
 
@@ -11245,7 +11247,7 @@ void Shot09_mode3(Projectile *shot) {
     shot->hit = 0;
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot09_mode4(void) {
     ((void (*)())Shot_free)();
 }
@@ -11422,7 +11424,7 @@ extern void Shot0A_play(u8 *arg) {
     }
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot0A_free(void) {
     ((void (*)())Shot_free)();
 }
@@ -11925,7 +11927,7 @@ void Shot0B_play(u8 *shot) {
     }
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot0B_free(void) {
     ((void (*)())Shot_free)();
 }
@@ -12451,7 +12453,7 @@ void Shot13_act_die(u8 *actor) {
     }
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot13_free(void) {
     ((void (*)())Shot_free)();
 }
@@ -13387,7 +13389,7 @@ typedef struct {
 #define actor ((Actor_80113FEC *)arg)
 
 /* One frame of a container: takes a hit, runs its action and, while it is live and unbroken,
-   queues it for the test against solid objects and gives it a hit sphere a little above its
+   queues it as something solid for others to touch and gives it a hit sphere a little above its
    position. The high bits of the variant pick the sphere's words. */
 void Small_obj05_play(void *arg) {
     extern void (*Small_obj05_act_tbl[])();
@@ -13419,7 +13421,7 @@ void Small_obj05_play(void *arg) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void Small_obj05_free(void) {
     Small_obj_free();
 }
@@ -13437,7 +13439,8 @@ extern PopScale D_8011E4FC;
 
 /* Breaking: flashes, makes an effect of kind 0x80, then swells for a few frames, frees itself and
    throws out its pickups. Variants with low digit 1 or 2 also set the story flag held at 0x46
-   (low digit 1 takes pickup row 2). */
+   (low digit 1 takes pickup row 2). The scale it swells by is one shared value that is not set
+   back afterwards. */
 void Small_obj05_act1(u8 *obj) {
     u8 *state = obj + 0x2C;
     u8 *effect;

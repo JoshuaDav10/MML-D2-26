@@ -3,8 +3,9 @@
 
 /* Keep these routines in link order. */
 /* Lowest y the object can rise to here: the nearest ceiling over a position, taking off its body box.
-   Looks at the map cells under the four corners; y grows downwards. Returns -0x7FFF with no ceiling.
-   Slabs flagged 0x8000 are solid for the player only. */
+   Looks at the map cell under the position and the neighbours on its nearer sides; y grows downwards.
+   Returns -0x7FFF with no ceiling. Slabs flagged 0x8000 are solid for the player only. A block with
+   life left (low 12 bits of attr) uses its first list of slabs, one without life the second. */
 s32 func_80049470(void *pos, void *body_box, s32 id) {
     typedef struct { s16 x, y, z, pad; } Pos_80049470;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80049470;
@@ -110,8 +111,9 @@ void func_8004976C(void *obj) {
 }
 
 /* Coordinate of the nearest wall face on one side of a position: side 0 is -z, 1 is -x, 2 is +z, 3 is +x
-   (a z for sides 0 and 2, an x for 1 and 3). The body box widens each slab. Only map blocks under the
-   four corners count; flat floor cells are skipped. Returns 0x7FFF or -0x7FFF when there is none. */
+   (a z for sides 0 and 2, an x for 1 and 3). The body box widens each slab. Only map blocks in the cell
+   under the position and in the neighbours on its nearer sides count; flat floor cells are skipped.
+   Trigger slabs (shape 0x100 and up) are not left out here. Returns 0x7FFF or -0x7FFF for no wall. */
 s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
     typedef struct { s16 x, y, z, pad; } Pos_800497CC;
     typedef struct { u16 top, bottom, shape, flags; } Slab_800497CC;
@@ -355,7 +357,9 @@ s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
 
 /* Shapes a slab of a map block under the probe point (scratchpad 0xC0): for the sloped shapes it moves
    the box's top (shapes 0x10 to 0x13: its bottom) to the height of the slope there, then takes the
-   body box's y values off both. Leaves a slope direction, 1 to 8 or 0 for none, at scratchpad 0xFE. */
+   body box's y values off both. Leaves a slope direction, 1 to 8 or 0 for none, at scratchpad 0xFE:
+   shapes 8 to 0xB, 0xE and 0x10 to 0x13 give one only when they rise more than they run, the ridges
+   (0xC, 0xD) and the corner slopes always. */
 void func_8004A060(void *box, s32 kind) {
     typedef struct { s16 x0, x1, z0, z1, low, high; } Foot_8004A060;
     typedef struct { s16 x0, x1, z0, z1; u16 highBase, lowBase; } Offset_8004A060;
@@ -573,8 +577,9 @@ void func_8004A060(void *box, s32 kind) {
 #undef foot
 
 #define vel ((Vel_8004AC8C *)arg)
-/* Turns a velocity (three s16) away from the sides named by a map hit code (bits 0x100 to 0x2000) and
-   returns 1 if there was any. A hit on both an x and a z side swaps the x and z speeds. */
+/* Turns a velocity (three s16) away from the sides named by the hit code of the map push-out (bits 0x100
+   to 0x2000; floor and ceiling too) and returns 1 if there was any. A hit on both an x and a z side also
+   swaps the x and z speeds. */
 s32 func_8004AC8C(void *arg, s32 hit) {
     typedef struct { s16 x, y, z, pad; } Vel_8004AC8C;
     Vel_8004AC8C old;
@@ -633,7 +638,8 @@ height:
 #undef vel
 
 /* Mirrors a 12-bit angle according to the x and z sides of a map hit code and returns 1 if it had any.
-   No caller found. Which way angle 0 points is assumed by the ranges and is not checked here. */
+   No caller found. Each range tests the part of the direction that the mirror keeps, not the part it
+   turns round, so some angles that point at the wall are left alone. */
 s32 func_8004AE88(u16 *angle, s32 hit_code) {
     s32 heading;
     s32 had_side;
@@ -1163,10 +1169,11 @@ free:
 #undef BEFORE_8004B6AC
 }
 
-/* Collides the moved point (scratchpad) with one slab of a map cell, by the low byte of its shape: blocks, half and
-   cut-corner walls, slopes, ridges, a pyramid and sloped ceilings. Moves the point out or onto the surface, records
-   the push and returns 1 on contact; the shapes 0, 0x20, 0x30, 0x40 and 0x50 only report. y grows downwards.
-   box is x0, x1, z0, z1, top, bottom. Two pyramid faces mix up axes or signs (room, cases 0 and 2). */
+/* Collides the moved point (scratchpad) with one slab of a map block, by the low byte of its shape: blocks,
+   one-way blocks, walls on a diagonal, slopes, ridges, a pyramid and sloped ceilings. Moves the point out or onto
+   the surface and returns 1 on contact; shapes 0, 0x20, 0x30, 0x40 and 0x50 only report, and 0x60 and up have no
+   case and never touch. y grows downwards. box is x0, x1, z0, z1, top, bottom. Two pyramid faces mix up axes or
+   signs (room, cases 0 and 2). */
 s32 func_8004BDC8(s16 *box, s32 kind) {
     typedef struct {
         s16 x;
@@ -1179,7 +1186,8 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
     s32 func_8004FBE8();
     s32 func_8004FF14();
     s32 func_800501E8();
-/* The collision scratchpad: corrected position, previous position, move, swept box, push and margins. */
+/* The collision scratchpad: corrected position, previous position, move, box to leave, what undoes the push of the
+   contact before (PUSH, WANT) and the body box. */
 #define POS ((Vec_8004BDC8 *)0x1F8000C0)
 #define PREV ((Vec_8004BDC8 *)0x1F8000C8)
 #define MOVE ((Vec_8004BDC8 *)0x1F8000D0)
@@ -1279,7 +1287,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             STOP;
         }
         break;
-    /* Half blocks cut along x. */
+    /* Blocks that push out along z only: 4 to low z, 5 to high z. */
     case 4:
     case 5:
         if (IN_RANGE) {
@@ -1294,7 +1302,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             PUSH->z = 0;
         }
         break;
-    /* Half blocks cut along z. */
+    /* Blocks that push out along x only: 6 to high x, 7 to low x. */
     case 6:
     case 7:
         if (IN_RANGE) {
@@ -1323,7 +1331,8 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             }
         }
         break;
-    /* Cut corners: pick the side by the longer reach, else use the diagonal. */
+    /* Half boxes with a slanted face. After a push along the axis with the longer reach, push out along the other
+       axis; else off the slant. 0x51 and 0x52 take the body box sides of 0x21, not those of their own corner. */
     case 0x21:
     case 0x22:
         if (IN_RANGE) {
@@ -1473,7 +1482,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             goto diagonal;
         }
         break;
-    /* Cut corner that can be landed on. */
+    /* Half boxes that always land the body on top unless it moves up. */
     case 0x23:
     case 0x33:
     case 0x43:

@@ -22,8 +22,9 @@ void func_8005D87C(void) {
     D_800BBE48 = 0;
 }
 
-/* Returns 1 when the life alarm is up, and raises it when it is down and raise is non-zero. Returns 0 while
- * the ward timer runs, or when the alarm is down and raise is 0. */
+/* Returns 1 when the life shield is down, dropping it first when it is up and raise is non-zero. Returns 0 while
+ * the invulnerable timer runs, or when the shield is up and raise is 0. State 3 (coming back, 6 frames) counts as
+ * up, but func_8005D4F8 acts only in state 0: a hit then returns 1 and yet does not drop the shield. */
 s32 func_8005D8C4(s32 raise)
 {
     extern s8 D_800BBD82;

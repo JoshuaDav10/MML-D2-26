@@ -143,7 +143,7 @@ void Npc_free(void) {
     Actor_free();
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act0(u8 *o) {
     D_80116E58[o[0xA]]();
 }
@@ -203,7 +203,7 @@ void func_801080E4(WORK *actor) {
     }
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act1(u8 *o) {
     D_80116EA8[o[0xA]]();
 }
@@ -407,7 +407,7 @@ void func_801087A8(StageNpc *npc) {
     }
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act2(u8 *o) {
     D_80116F44[o[0xA]]();
 }
@@ -467,8 +467,9 @@ void func_8010885C(NpcActor *actor) {
 void Obj_move_by_heading(NpcActor *, s16, s16, s16);
 s32 func_8010A4EC(ACTOR_WORK *work, s16 arg1, s32 range);
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_801089C8(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -570,7 +571,7 @@ void func_80108D9C(ACTOR_WORK *actor) {
     }
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act3(u8 *o) {
     D_80116FA0[o[0xA]]();
 }
@@ -761,8 +762,8 @@ void func_80109448(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80109534(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -866,8 +867,8 @@ void func_80109830(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_8010991C(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -1171,7 +1172,7 @@ s32 func_8010A49C(void *obj, s32 mode) {
 }
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
- * of the actor (ahead is in units of 16 before the turn to the heading). */
+ * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
 s32 func_8010A4EC(ACTOR_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;

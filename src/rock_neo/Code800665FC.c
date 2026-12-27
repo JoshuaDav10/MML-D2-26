@@ -25,8 +25,8 @@ M2C_UNK func_800666D8(void *);
 M2C_UNK func_80066714(void *);
 M2C_UNK func_80067884();
 
-/* Mode 0 of the memory card menu: sets up the save slots and goes to mode 1 when the caller's arg is
- * non-zero, to mode 2 when it is 0, running that mode's first step at once. */
+/* Mode 0 of the memory card menu: sets up the file rows and goes to mode 1 (save) when the caller's arg is non-zero,
+ * to mode 2 (load) when it is 0, running that mode's first step at once. */
 void func_80066664(void *menu) {
     M2C_FIELD(menu, s16 *, 0) = 1;
     if (M2C_FIELD(menu, u16 *, 2) == 0) {

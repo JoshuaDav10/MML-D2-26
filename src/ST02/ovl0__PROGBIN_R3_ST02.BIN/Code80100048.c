@@ -218,9 +218,9 @@ extern u32 D_8010A5DC;
 
 typedef struct { s32 y; } LayerPos80100524;
 
-/* Cue of shot 1. Frame 0: background layers 0 and 1 on; the slot 3 actor to action 6 at the origin;
-   shows the scene's effect. For 180 frames both layers' vertical scroll falls, the effect moves down the
-   screen and an added screen tint rises toward 0x60. */
+/* Cue of shot 1. Frame 0: background layers 0 and 1 on and layer 2 off; the slot 3 actor to action 6 at the
+   origin; shows the scene's effect. For 180 frames both layers' vertical scroll falls, the effect moves down
+   the screen and an added screen tint rises toward 0x60. */
 void func_80100524(u8 *scene) {
     u8 *target;
     LayerPos80100524 *layer;
@@ -257,8 +257,7 @@ void func_80100524(u8 *scene) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_8010068C(void) {
 }
 
@@ -333,13 +332,12 @@ void func_80100728(void *scene) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80100828(void) {
 }
 
 /* Cue of shot 3 part 2. Frame 0: places the slot 0 actor and sets its action 0. The z word is written
-   twice and x not at all; the first write may have been meant for x. */
+   twice and x not at all; the first value (-0x900) is the x that the actor was spawned with. */
 void func_80100830(void *scene) {
     void *actor;
 
@@ -353,8 +351,7 @@ void func_80100830(void *scene) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_8010086C(void) {
 }
 
@@ -644,8 +641,7 @@ void func_80100EE4(void *scene) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80100F80(void) {
 }
 
@@ -851,7 +847,8 @@ s8 on; s32 scroll_y;
 extern s8 D_800BBC50;
 extern s8 D_800BBC88;
 
-/* Cue of shot 16. Turns background layers 8 and 9 off while the scene work's word at 0xC is 0. */
+/* Cue of shot 16. Turns background layers 8 and 9 off while the scene's countdown at 0xC is 0, which it is
+   in every frame of the cues. The other cue routines test the cue clock at 0x10 here. */
 void func_80101588(void *scene) {
     if (M2C_FIELD(scene, s32 *, 0xC) == 0) {
         D_800BBC88 = 0;
@@ -1098,16 +1095,6 @@ void func_80101B2C(u8 *scene) {
     *(u8 **)(scene + 0xA4) = D_8010738C;
 }
 
-/* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
- * sentinel, call slot 1 of the vtable at 0xA4. This body appears 34 times
- * across the level files.
- *
- * Caveat: the target sets up no $a0 (the parameter is already in place), so
- * `act(work)` and `act()` are byte-identical -- the byte match does NOT prove
- * the callee takes an argument. The (work) form is kept as the sensible one.
- *
- * Mirror lives at src/ST03B/... Keep in sync.
- */
 typedef struct ENTITY_FUNCS {
     void (*init)(void *);
     void (*act)(void *);
@@ -1244,7 +1231,8 @@ void func_80101FD8(u8 *actor) {
     actor[8]++;
 }
 
-/* Action 0: stays where it is; only rounds the position, steps the pose and builds the model. */
+/* Action 0: stays where it is; rounds the position, steps the pose and builds the model. The play routine
+   steps the pose and builds the model again after it, so the animation runs at double speed in this action. */
 void func_80102040(void *actor) {
     Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
     Obj_anim_step_pose(actor);
@@ -1306,8 +1294,7 @@ void func_801020B0(u8 *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801021D0(void) {
 }
 
@@ -1337,14 +1324,13 @@ void func_80102258(void *actor) {
     M2C_FIELD(actor, s32 *, 0x24) = (s32) (M2C_FIELD(actor, s32 *, 0x24) + 0xfff36886);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80102270(void) {
 }
 
 extern s32 (*D_801074CC[])();
 
-/* Action 3: runs the step for byte 0xA, then rounds the 16.16 position into the s16 one. */
+/* Action 2: runs the step for byte 0xA, then rounds the 16.16 position into the s16 one. */
 void func_80102278(void *actor) {
     D_801074CC[M2C_FIELD(actor, u8 *, 0xA)]();
     Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
@@ -1371,8 +1357,7 @@ void func_801022F0(void *actor) {
     M2C_FIELD(actor, u16 *, 0x56) = (u16) (M2C_FIELD(actor, u16 *, 0x56) + 5);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80102330(void) {
 }
 
@@ -1421,15 +1406,14 @@ void func_801023F4(void *actor) {
     M2C_FIELD(actor, s32 *, 0x4C) = (s32) (M2C_FIELD(actor, s32 *, 0x4C) + 0x111111);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80102450(void) {
 }
 
 extern void (*D_801074E4[])(u8 *);
 
 /* Action 4: runs the step, copies the angles to the rotation, rounds the position, and every fourth frame
-   spawns two sparks of variant 1 (rising, fading) to either side. */
+   spawns two effects of kind 7 variant 1 (rising, fading sprites) to either side. */
 void func_80102458(u8 *actor) {
     s32 x, y, z;
 
@@ -1458,7 +1442,8 @@ void func_80102514(void *actor) {
 
 void func_80105C28(u8 *work, M2C_UNK x, M2C_UNK y, M2C_UNK z);
 
-/* Action 5, step 1: z moves 160 and y 10 (downward) a frame. From frame 70 spawns three sparks of variant 0
+/* Action 5, step 1: z moves 160 and y 10 (downward) a frame. From frame 70 spawns three sprites
+   (effect kind 7 variant 0)
    on odd frames; at frame 90 spawns the small object of kind 0x0D; at 100 sets the counter to 50 and
    goes to the next step. */
 void func_80102538(u8 *actor) {
@@ -1482,7 +1467,8 @@ void func_80102538(u8 *actor) {
     M2C_FIELD(actor, s32 *, 0x20) = (s32) (M2C_FIELD(actor, s32 *, 0x20) + 0xA0000);
 }
 
-/* Action 5, step 2: for 50 frames keeps moving z by 160 and spawns three sparks of variant 0 on odd frames. */
+/* Action 5, step 2: for 50 frames keeps moving z by 160 and spawns three sprites
+   (effect kind 7 variant 0) on odd frames. */
 void func_8010262C(u8 *actor) {
     u8 count;
 
@@ -1499,15 +1485,14 @@ void func_8010262C(u8 *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801026E0(void) {
 }
 
 extern void (*D_801074F4[])(u8 *);
 M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 
-/* Action 5: runs the step, every fourth frame spawns two rising sparks to either side, then copies the
+/* Action 5: runs the step, every fourth frame spawns two rising sprites to either side, then copies the
    angles to the rotation and rounds the position. */
 void func_801026E8(u8 *actor) {
     s32 x;
@@ -1558,7 +1543,7 @@ void func_80102830(u8 *actor) {
 void func_80101FD8(u8 *work);
 void func_80102830(u8 *work);
 
-/* Entry of actor kind 0x0A (routine 4): init while byte 8 is 0, otherwise the play routine. */
+/* Entry: runs the init routine while byte 8 is 0, otherwise the play routine. */
 void Actor0A_r4_main(u8 *actor) {
     if (actor[0x8] == 0) {
         func_80101FD8(actor);
@@ -1736,8 +1721,7 @@ M2C_UNK Obj_anim_step_pose(void *);
 M2C_UNK Obj_model_build_rot(void *);
 extern s32 (*Actor27_r4_mode_tbl[])();
 
-/* Entry of actor kind 0x27 (routine 4): runs the mode routine, rounds the position, steps the pose and
-   builds the model. */
+/* Entry: runs the mode routine of byte 8, rounds the position, steps the pose and builds the model. */
 void Actor27_r4_main(void *actor) {
     Actor27_r4_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
     Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
@@ -1891,8 +1875,7 @@ void func_80102ED4(void *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80102F14(void) {
 }
 
@@ -1990,8 +1973,7 @@ void func_80103230(void *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80103274(void) {
 }
 
@@ -2004,7 +1986,7 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80107720[])();
 
-/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+/* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
    animation. */
 void func_801032B8(u8 *actor) {
     D_80107720[M2C_FIELD(actor, u8 *, 9)]();
@@ -2017,7 +1999,7 @@ void func_801032B8(u8 *actor) {
 void func_80102D54(u8 *work);
 void func_801032B8(u8 *work);
 
-/* Entry of actor kind 0x0A (routine 4): init while byte 8 is 0, otherwise the play routine. */
+/* Entry: runs the init routine while byte 8 is 0, otherwise the play routine. */
 void func_80103320(u8 *actor) {
     if (actor[0x8] == 0) {
         func_80102D54(actor);
@@ -2176,8 +2158,7 @@ void func_80103850(void *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_8010388C(void) {
 }
 
@@ -2205,8 +2186,7 @@ void func_80103934(void *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80103988(void) {
 }
 
@@ -2231,8 +2211,7 @@ void func_80103A20(void *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80103A74(void) {
 }
 
@@ -2294,8 +2273,7 @@ void func_80103C58(void *actor) {
     }
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80103C98(void) {
 }
 
@@ -2479,7 +2457,7 @@ void func_801040D8(u8 *obj) {
 
 void func_80103F08(u8 *work);
 
-/* Entry of actor kind 0x0A (routine 4): init while byte 8 is 0, otherwise the play routine. */
+/* Entry: runs the init routine while byte 8 is 0, otherwise the play routine. */
 void func_80104114(u8 *actor) {
     if (actor[0x8] == 0) {
         func_80103F08(actor);
@@ -2749,7 +2727,7 @@ void func_801048C0(u8 *piece) {
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
 #define actor ((Actor_80117CCC *)arg)
-/* A spawned piece: marks it drawn on its first frame, then moves it around its parent. */
+/* A spawned piece: sets bit 1 of byte 0 on its first frame, then runs its routine for this frame. */
 M2C_UNK func_80104A04(void *arg) {
     if (actor->step == 0) {
         actor->flags |= 2;
@@ -2761,8 +2739,6 @@ M2C_UNK func_80104A04(void *arg) {
 
 extern s8 Game_stage_no;
 
-/* Screen overlay, first step: shows it, picks the texture page for this
- * stage, sets grey colour and the start size, then moves to the next step. */
 /* First frame of the variant 0 glow: drawn, texture page by stage, grey, start values for the pieces it will
  * throw; then mode 1.
  * Old-style definition: the caller passes its argument through and is recorded as calling with none. */
@@ -2789,10 +2765,6 @@ extern SpinFrame D_80107AC4[];
 void *Effect_alloc();
 s32 rand(void);
 
-/* The thing that throws the pieces. It sits at a fixed offset from its
- * parent, turned to the parent's heading, and speeds up until it reaches
- * full speed. Its picture cycles through four frames, and every fourth
- * frame it throws one new piece at a random angle and distance. */
 #define work ((u8 *)arg)
 /* Each frame the glow sits at its offset from the parent, turned to the parent's heading; it grows up to 0x90
  * and cycles four pictures. Every 4th frame it spawns one circling piece at a random angle and radius. */
@@ -2867,7 +2839,8 @@ M2C_UNK func_80104A04(void *);
 M2C_UNK func_80104A4C();
 M2C_UNK func_80104AB8(void *);
 
-/* Variant 0. The glow (byte 0xD is 0) is set up in mode 0 and run at once; a piece it spawned is moved. */
+/* One variant of the effect. The emitter (byte 0xD is 0) is set up in mode 0 and run in the same frame; a spawned
+ * piece (byte 0xD set) runs its own routine. */
 void func_80104CCC(void *effect) {
     if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
         if (M2C_FIELD(effect, u8 *, 8) == 0) {
@@ -2879,8 +2852,6 @@ void func_80104CCC(void *effect) {
     func_80104A04(effect);
 }
 
-/* Second overlay, first step: shows it, picks the texture page for this
- * stage, sets grey colour and moves to the next step. */
 /* First frame of the variant 1 glow: drawn, texture page by stage, grey; then mode 1.
  * Old-style definition: the caller passes its argument through and is recorded as calling with none. */
 M2C_UNK func_80104D30(glow)
@@ -2967,7 +2938,7 @@ void func_80104F1C(s8 *flash) {
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80118264;
 #define actor ((Actor_80118264 *)arg)
-/* A spawned piece: marks it drawn on its first frame, then moves it around its parent. */
+/* A spawned piece: sets bit 1 of byte 0 on its first frame, then runs its routine for this frame. */
 M2C_UNK func_80104F9C(void *arg) {
     if (actor->step == 0) {
         actor->flags |= 2;
@@ -3059,7 +3030,8 @@ M2C_UNK func_80104F9C(void *);
 M2C_UNK func_80104FE4();
 void func_80104FF8(u8 *work);
 
-/* Variant 0. The glow (byte 0xD is 0) is set up in mode 0 and run at once; a piece it spawned is moved. */
+/* One variant of the effect. The emitter (byte 0xD is 0) is set up in mode 0 and run in the same frame; a spawned
+ * piece (byte 0xD set) runs its own routine. */
 void func_801051EC(void *effect) {
     if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
         if (M2C_FIELD(effect, u8 *, 8) == 0) {
@@ -3071,14 +3043,13 @@ void func_801051EC(void *effect) {
     func_80104F9C(effect);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_80105250(void) {
 }
 
 void func_80105250(void);
 
-/* Variant 3: a spawned piece (byte 0xD set) runs the same flash routine as variant 2; the emitter does nothing. */
+/* Runs the emitter's routine while byte 0xD is 0, else the routine of a spawned piece. */
 void func_80105258(void *effect) {
     if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
         func_80105250();
@@ -3467,7 +3438,8 @@ s32 func_80106054(PaletteAnim *anim);
 void func_80105E60(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80106054(work)) {
@@ -3489,8 +3461,9 @@ void func_80105E60(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_80106054(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
@@ -3519,9 +3492,6 @@ extern s32 D_80107E24[];
 void *Eve_work_alloc(void);
 s32 Model_find(s32 id);
 
-/* Starts five overlay pieces and then closes this event. Each piece gets
- * its picture from a table of five; a second set of five is used on every
- * stage variant except number 2. Pieces inherit this event's hidden flag. */
 /* Spawns five event works of kind 6, variants 0 to 4, each with a model looked up from a list of ten ids
    (the second five when the stage number is not 2) and with this work's 0x20 flag, then closes itself.
    Old-style definition: the caller in this file passes its own argument straight through and is recorded
@@ -3712,8 +3682,7 @@ void func_8010652C(u8 *work) {
     Quad_uv_set(out[2], 1, (s32 *)uv);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801066DC(void) {
 }
 

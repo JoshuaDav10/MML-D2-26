@@ -665,8 +665,8 @@ void func_800679B8(void)
 }
 
 /* The same split as func_800679B8 for the counter at Game_work+0x14, into another text; no
-   digit values are kept. Used by stage 0x15 before a message. What the counter counts is
-   unknown. */
+   digit values are kept. It is the clear time: stage 0x1B copies the play time there, and stage
+   0x15 calls this before the message "Clear Time". */
 void func_80067B7C(void)
 {
     extern struct { u8 pad0[0x14]; u32 time; } Game_work;

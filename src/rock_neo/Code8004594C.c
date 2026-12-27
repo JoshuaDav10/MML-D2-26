@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* State 3 of effect kind 0x86: counts byte 0xB down and goes to the next state. No code that sets
-   state 3 was found. */
+/* Mode 3 of effect kind 0x86: counts byte 0xB down and goes to the next mode, which frees the piece. No
+   code that sets mode 3 was found: mode 2 goes straight to 4. */
 void func_8004594C(u8 *effect)
 {
     u8 timer;

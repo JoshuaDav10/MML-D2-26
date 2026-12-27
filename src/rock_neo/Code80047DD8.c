@@ -45,7 +45,7 @@ void func_80047DD8(void *arg) {
 
 /* Mode 1: each frame draws eight arced orange lines from the player's part at
    0x400 (byte 3 not zero) or 0x418; about half the segments are skipped. Each line
-   grows for eight frames and starts again. */
+   grows for eight frames and starts again, with a new random heading every frame. */
 void func_80047EC8(void *arg) {
     typedef struct {
         u16 angle[8];

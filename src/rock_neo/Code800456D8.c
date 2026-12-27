@@ -8,9 +8,9 @@ M2C_UNK func_80045AB4(void *);
 M2C_UNK func_80045BC8(void *);
 s32 rand();
 
-/* State 0 of effect kind 0x86 (a thrown piece of debris): sets bit 2 of byte 0 half the time, loads
-   the model for its variant, plays sound 0x9B, turns it once and tests whether a player is touching
-   it, then goes to state 1. */
+/* Mode 0 of effect kind 0x86 (a thrown piece of debris): sets the bit of value 2 in byte 0 half the
+   time, loads the model for its variant, goes to mode 1, plays sound 0x9B, turns it once and tests
+   whether a player is touching it, which sends it to mode 5 instead. */
 void func_800456D8(void *effect) {
     if (rand() & 1) {
         M2C_FIELD(effect, u8 *, 0) = (u8) (M2C_FIELD(effect, u8 *, 0) | 2);
@@ -22,9 +22,9 @@ void func_800456D8(void *effect) {
     func_80045BC8(effect);
 }
 
-/* State 1 of effect kind 0x86: moves the piece by its velocity and gravity, tumbles it and bounces it
-   off the map. A floor hit halves the vertical speed; once that is under 2 the piece is laid flat
-   and goes to state 2. Ends with the player touch test. */
+/* Mode 1 of effect kind 0x86: moves the piece by its velocity and gravity, tumbles it and bounces it
+   off the map. A floor hit halves its size (0x3E, called spin here) and its vertical speed; once that
+   speed is under 2 the piece is laid flat and goes to mode 2. Ends with the player touch test. */
 void func_80045750(u8 *effect) {
     typedef struct { s16 x, y, z, pad; } Vec_80045750;
     typedef struct {

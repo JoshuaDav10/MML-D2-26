@@ -217,7 +217,7 @@ void func_801008F0(void *arg0) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010094C(EVE_WORK *work) {
 }
 
@@ -748,9 +748,9 @@ void func_80101938(WORK *actor) {
 }
 
 /* Townsperson patrol, blocked by the player: when the wait ends and the
-   player is still just ahead, either waits 60 frames more (within 5 steps of
-   the full count) or turns back (step 4). With the way clear it picks again
-   (step 1). */
+   player is still just ahead, either waits 60 frames more (within 5 frames of
+   the start of the line) or turns back (step 4). With the way clear it picks
+   again (step 1). */
 void func_801019F4(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -839,8 +839,9 @@ void func_80101B4C(NpcActor *actor) {
 
 void Obj_move_by_heading(NpcActor *, s16, s16, s16);
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_80101CB8(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -923,10 +924,10 @@ void func_80101FE4(WORK *actor) {
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Second townsperson patrol, blocked by the player: when the wait ends and
-   the player is still just ahead it turns back (step 5), writing 0x64 to the
-   timer word that the turn uses as its rate. With the way clear it picks
-   again (step 1). */
+/* Townsperson circuit, blocked by the player: when the wait ends and the
+   player is still just ahead it turns to go round the other way (step 5),
+   writing 0x64 to the timer word that the turn uses as its rate. With the way
+   clear it picks again (step 1). */
 void func_8010208C(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -1078,8 +1079,8 @@ void func_80102578(WORK *actor) {
 
 /* Wandering townsperson, running in a circle: moves forward while turning
    0x80 a frame, until the time is up (step 1). With the player just ahead it
-   stands and goes to step 6, the half turn; it first stores the step and
-   animation, and whether anything reads them there is not known. */
+   goes to step 6, the half turn; it first stores the step and animation, but
+   no step of the wander action reads them back. */
 void func_801025A0(struct ACTOR_WORK *actor) {
     u16 time_left;
     u8 step;
@@ -1144,8 +1145,8 @@ void func_80102738(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80102824(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -1250,8 +1251,8 @@ void func_80102B20(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80102C0C(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -2350,7 +2351,7 @@ void func_80104FE8(u8 *actor) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010514C(EVE_WORK *work) {
 }
 
@@ -3395,7 +3396,7 @@ void func_8010720C(u8 *actor) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801073C4(EVE_WORK *work) {
 }
 
@@ -4392,7 +4393,7 @@ void Shot00_play(Shot_8011B998 *shot) {
 #undef KIND_8011B998
 #undef TOO_FAR_8011B998
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Shot00_mode2(EVE_WORK *work) {
 }
 
@@ -4409,7 +4410,7 @@ void func_801097A8(void *arg0) {
     Sound_call2(0x141, arg0 + 0x14);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801097D8(EVE_WORK *work) {
 }
 
@@ -4430,14 +4431,14 @@ void func_801097E0(void *arg0) {
 
 void func_801099CC();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_801099CC. */
 void func_80109834(void) {
     func_801099CC();
 }
 
 void func_801099CC();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_801099CC. */
 void func_80109854(void) {
     func_801099CC();
 }
@@ -4675,7 +4676,7 @@ void func_8010A04C(u8 *work, u8 *effect) {
     *(Pos_801209F8 *)(effect + 0x38) = *(Pos_801209F8 *)(work + 0x14);
 }
 
-/* Sets up the effect as a puff (kind 0x83) under the shot, at height -1. */
+/* Sets up the effect as a puff (kind 0x83) at the x and z of the shot, at height -1. */
 void func_8010A08C(u8 *work, u8 *effect) {
     effect[0] = 3;
     effect[2] = 0x83;
@@ -5155,7 +5156,7 @@ void func_8010B158(void *arg) {
     }
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void func_8010B320(void) {
     ((void (*)())Shot_free)();
 }
@@ -5294,7 +5295,7 @@ typedef struct {
 
 /* Path action: turns toward the new heading 0x14 a frame, the short way round, while driving on;
    on arrival it runs action 3. It compares the whole turn with half of it and neither changes here,
-   so it slows down for any turn over 1 (possibly a fault of the original).
+   so it slows down through any turn above 0 (possibly a fault of the original).
    The arrival is written out in all four arms and the frame has 40 unused bytes: both for the match. */
 void func_8010B64C(Actor_80109974 *actor) {
     Patrol_80109974 *patrol = &actor->patrol;
@@ -5629,9 +5630,9 @@ extern s16 Player_heading;
 extern u16 Game_stage_no;
 extern u8 D_800C1B91;
 
-/* Mode 1 of the examined variant. When the player examines it from within 0x180 of its facing, sets
- * the byte at D_800C1B91. In stage 0x1B it first shows message 0xD2 and sets the byte only if the
- * answer is 0. */
+/* Mode 1 of the examined variant. When the player examines it while heading the same way as it does (within
+ * 0x180, so from behind), sets the byte at D_800C1B91. In stage 0x1B it first shows message 0xD2 and sets the
+ * byte only if the answer is 0. */
 void func_8010C034(NpcActor *shot) {
     s32 textFlags;
     s32 facingGap;
@@ -5692,7 +5693,7 @@ void func_8010C18C(u8 *shot) {
     }
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void func_8010C248(void) {
     ((void (*)())Shot_free)();
 }
@@ -5769,9 +5770,9 @@ void Small_obj0B_init(u8 *actor) {
 s32 Sce_flag_test(M2C_UNK);
 s32 func_80048C60(M2C_UNK *);
 
-/* Waits until the player stands on the same map cell as this object while
-   story flag 0x7B1 is set, then starts a 24-frame countdown in byte 0xB and
-   moves to mode 2, which shrinks it. */
+/* Waits until the map grid holds the same number under the player as under
+   this object while story flag 0x7B1 is set, then starts a 24-frame countdown
+   in byte 0xB and moves to mode 2, which shrinks it. */
 void Small_obj0B_play(void *obj) {
     s32 own_cell;
 
@@ -5812,8 +5813,9 @@ void Small_obj0B_mode2(u8 *obj) {
     }
 }
 
-/* Shrunk, waiting: when the player is on the same map cell and story flag
-   0x7B1 is clear, moves to mode 4, which grows it back. */
+/* Shrunk, waiting: when the map grid holds the same number under the player as
+   under this object and story flag 0x7B1 is clear, moves to mode 4, which
+   grows it back. */
 void Small_obj0B_mode3(void *obj) {
     u8 *bytes = obj;
     if (func_80048C60((void *)(bytes + 0x38)) == func_80048C60((void *)&Player_pos)) {
@@ -5856,11 +5858,11 @@ void Small_obj0B_mode4(SinkEffect *obj) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode5(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode6(EVE_WORK *work) {
 }
 
@@ -5926,7 +5928,7 @@ void Small_obj18_init(u8 *machine) {
 s32 func_8010D5C4(void *);
 
 /* While the player and the machine face each other: being examined starts the action for its state, and a hit with
-   bit 0x20000000 starts action 3 (struck). A hit with the sign bit set starts the break at once, from any side. */
+   bit 0x20000000 starts action 3 (struck). A hit with the sign bit set blows it up at once, from any side. */
 void Small_obj18_play(u8 *machine) {
     if (func_8010D578(machine, &Player_work) & 0xFF) {
         if (func_8010D5C4(machine) != 0) {
@@ -6441,8 +6443,8 @@ s32 func_8010D5C4(void *arg) {
 #undef actor
 
 void Sce_flag_pick_2E0(s32);
-/* Counts broken machines in story flags 0x220 (low bit) and 0x221 (high bit). On the fourth the count goes back to 0
-   and flag 0x2E0 is picked from the set 0x2E0 to 0x2EB. */
+/* Counts destroyed machines in story flags 0x220 (low bit) and 0x221 (high bit). On the fourth the count
+ * goes back to 0 and flag 0x2E0 is picked from the set 0x2E0 to 0x2EB. */
 void func_8010D62C(void) {
     if (Sce_flag_test(0x220) != 0 && Sce_flag_test(0x221) != 0) {
         Sce_flag_off(0x220);
@@ -6478,7 +6480,8 @@ void Small_obj19_main(u8 *obj) {
 extern u8 D_801182B4[];
 /* Sets up a container that can be examined or hit. For variant 0 the
    placement's word at 0x3E is kept at 0x44 as a story flag that its contents
-   need. Loads the model, turns it by byte 0xF and sets its box. */
+   need. Loads the model, turns it by byte 0xF and sets at 0x10 the box that
+   Pl_examine_check tests. */
 void Small_obj19_init(u8 *actor) {
     s32 unused[4];
 
@@ -6588,9 +6591,9 @@ typedef struct {
 } EventPlayer_801092F8;
 
 /* Examine the container: takes hold of the player, then shows the message for
-   its contents (byte 0xD 0: message number in byte 0xE; top bit: zenny; else
-   item byte 0xE; nothing left: the empty message), marks it taken with flag
-   0x400 plus byte 0xC and releases the player. */
+   its contents (byte 0xD 0: message number in byte 0xE; 1: none; top bit:
+   zenny; else item byte 0xE; nothing left: the empty message) and releases the
+   player. Only zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void func_8010DA30(u8 *obj) {
     u8 *player = (u8 *)&Player_work;
     u32 zenny;
@@ -6877,7 +6880,7 @@ void Small_obj1C_main(UpdateActor *obj) {
 extern u8 D_801182E0[];
 /* Keeps the placement's word at 0x3E at 0x44 as a story flag that the
    contents need, loads the model, turns it in quarter turns by byte 0xF and
-   sets its box. */
+   sets at 0x10 the box that Pl_examine_check tests. */
 void Small_obj1C_init(u8 *obj) {
     s32 unused[4];
     u8 flags = obj[0];
@@ -6921,8 +6924,8 @@ void Sce_flag_on(s32);
 s32 func_8010E66C(TreasureEvent *);
 
 /* Examine: takes hold of the player, shows the message for the contents (or
-   that there is none), marks them taken with flag 0x400 plus byte 0xC, then
-   releases the player and goes back to mode 1. */
+   that there is none), then releases the player and goes back to mode 1. Only
+   zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void Small_obj1C_mode2(TreasureEvent *obj) {
     EventPlayer *player = (EventPlayer *)&Player_work;
     s32 zenny;
@@ -7177,7 +7180,6 @@ void func_8010EB10(u8 *emitter) {
     emitter[0xB]++;
 }
 
-/* Moves the actor's position by a table step while its timer byte is in range, then counts the timer down and advances the state byte at zero. */
 extern s32 D_80118308[];
 
 /* A particle's mode 0, run every frame: fades its colour in over the first 16 frames. Variant 0 also fades out
@@ -8066,7 +8068,7 @@ void func_801109C0(u8 *scene) {
     func_80111C6C(player);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80110AB8(EVE_WORK *work) {
 }
 
@@ -10592,15 +10594,15 @@ void func_801152BC(UpdateActor *arg0) {
     Obj_anim_step(arg0);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80115310(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80115318(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80115320(EVE_WORK *work) {
 }
 
@@ -10635,7 +10637,7 @@ void func_80115328(UpdateActor *actor) {
     Obj_anim_step(actor);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801153D4(EVE_WORK *work) {
 }
 

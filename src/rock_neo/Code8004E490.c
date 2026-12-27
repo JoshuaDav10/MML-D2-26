@@ -1,10 +1,10 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Map cell shapes 0x20 to 0x2F: tests the position at 0x1F8000C0 against a box with its corner at high x, low z
-   cut off on the slant. Moves the box's sides by the body's reach first (shape 0x25 shifts them the other way) and
-   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
-   on the solid side of the slant; 2 when not. */
+/* Slab shapes 0x20 to 0x2F: tests the position at 0x1F8000C0 against half a box, cut along its diagonal with the
+   high x, low z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x25: away
+   from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
+   1 when the position before the move was already on the solid side of the slant; 2 when not. */
 s32 func_8004E490(s16 *box, s32 shape) {
     typedef struct { s16 x, y, z, pad; } Pos_8004E490;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_8004E490;
@@ -64,10 +64,10 @@ s32 func_8004E490(s16 *box, s32 shape) {
 #undef MARGIN_8004E490
 }
 
-/* Map cell shapes 0x30 to 0x3F: tests the position at 0x1F8000C0 against a box with its corner at low x, low z cut
-   off on the slant. Moves the box's sides by the body's reach first (shape 0x35 shifts them the other way) and
-   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
-   on the solid side of the slant; 2 when not. */
+/* Slab shapes 0x30 to 0x3F: tests the position at 0x1F8000C0 against half a box, cut along its diagonal with the
+   low x, low z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x35: away
+   from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
+   1 when the position before the move was already on the solid side of the slant; 2 when not. */
 s32 func_8004E750(s16 *box, s32 shape) {
     typedef struct { s16 x, y, z, pad; } Pos_8004E750;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_8004E750;
@@ -135,10 +135,10 @@ typedef struct {
     s16 far;
 } Reach_8004EA10;
 
-/* Map cell shapes 0x40 to 0x4F: tests the position at 0x1F8000C0 against a box with its corner at high x, high z
-   cut off on the slant. Moves the box's sides by the body's reach first (shape 0x45 shifts them the other way) and
-   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
-   on the solid side of the slant; 2 when not. */
+/* Slab shapes 0x40 to 0x4F: tests the position at 0x1F8000C0 against half a box, cut along its diagonal with the
+   high x, high z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x45: away
+   from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
+   1 when the position before the move was already on the solid side of the slant; 2 when not. */
 s32 func_8004EA10(s16 *box, s32 kind) {
     s16 *position;
     s32 left;
@@ -207,10 +207,10 @@ typedef struct {
     s16 far;
 } Reach_8004ECD0;
 
-/* Map cell shapes 0x50 to 0x5F: tests the position at 0x1F8000C0 against a box with its corner at low x, high z
-   cut off on the slant. Moves the box's sides by the body's reach first (shape 0x55 shifts them the other way) and
-   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
-   on the solid side of the slant; 2 when not. */
+/* Slab shapes 0x50 to 0x5F: tests the position at 0x1F8000C0 against half a box, cut along its diagonal with the
+   low x, high z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x55: away
+   from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
+   1 when the position before the move was already on the solid side of the slant; 2 when not. */
 s32 func_8004ECD0(s16 *box, s32 kind) {
     s16 *position;
     s32 left;
@@ -271,9 +271,9 @@ s32 func_8004ECD0(s16 *box, s32 kind) {
     return result;
 }
 
-/* Map cell shapes 0x60 to 0x6F: grows the box by the body's reach and tests the position at 0x1F8000C0 against the
+/* Slab shapes 0x60 to 0x6F: grows the box by the body's reach and tests the position at 0x1F8000C0 against the
    diamond in it. When inside, leaves in scratchpad the box of the diamond's extent at that row and column, and
-   returns 1. */
+   returns 1. The push-out has no case for these shapes, so they stop nothing there. */
 s32 func_8004EF90(s16 *box) {
     typedef struct { s16 x, y, z, pad; } Pos_8004EF90;
     typedef struct { u16 x1, x0, z1, z0; } Margin_8004EF90;
@@ -328,9 +328,10 @@ typedef struct {
 
 #define ABS_8004F150(value) ((value) < 0 ? -(value) : (value))
 
-/* Map cell shapes 0x70 to 0x7F: grows the box by the body's reach and tests the position at 0x1F8000C0 against an
+/* Slab shapes 0x70 to 0x7F: grows the box by the body's reach and tests the position at 0x1F8000C0 against an
    eight-sided shape inside it (two diamonds, each squeezed by the root of 2). When inside, leaves a slightly
-   widened box round that row and column in scratchpad and returns 1. */
+   widened box round that row and column in scratchpad and returns 1. The low z side is limited the wrong way round:
+   it goes back to the edge of the whole box when it is inside it. The push-out has no case for these shapes. */
 s32 func_8004F150(s16 *box) {
     s32 left;
     s32 right;
@@ -520,9 +521,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* For half blocks: pushes a body out along z (side 0 to the low end, else the high end), or vertically when that
-   push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis and moves
-   the second position too. Returns 1 after an upward push. */
+/* For blocks open to one side: pushes a body out along z (side 0 to the low end, else the high end), or vertically when that
+   push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis, uses the
+   shorter of the two and moves the second position too. Returns 1 after an upward push. */
 s32 func_8004F8BC(Point_8004F8BC *place, Point_8004F8BC *other, s32 side) {
     s32 func_80050A90();
     s32 func_80050AFC();
@@ -600,9 +601,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* For half blocks: pushes a body out along x (side 0 to the high end, else the low end), or vertically when that
-   push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis and moves
-   the second position too. Returns 1 after an upward push. */
+/* For blocks open to one side: pushes a body out along x (side 0 to the high end, else the low end), or vertically when that
+   push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis, uses the
+   shorter of the two and moves the second position too. Returns 1 after an upward push. */
 s32 func_8004FBE8(Point_8004FBE8 *place, Point_8004FBE8 *other, s32 side) {
     s32 func_80050A24();
     s32 func_80050AFC();

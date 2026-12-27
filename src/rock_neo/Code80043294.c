@@ -1,8 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Adds amount to the player's money (at most 999999), or spends it when amount is not positive. What is
- * spent is also totalled in one of two counters picked by which. A non-zero keep does nothing at all. */
+/* Adds amount to the player's money (kept in tens, at most 999999), or spends it when amount is not positive. What
+ * is spent is also totalled in one of two counters picked by which; only ST06 passes 1. A non-zero keep does
+ * nothing at all. */
 void func_80043294(s32 amount, s32 keep, s32 which) {
     typedef struct { u8 pad[0x1C]; u32 money; s32 spent20; s32 spent24; } Game_80043294;
     extern Game_80043294 Game_work;

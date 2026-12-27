@@ -5,8 +5,8 @@ extern s8 D_800BBD81;
 extern u8 D_800BBD85;
 extern u8 D_800BBD87;
 
-/* Sends the life gauge's face icon back to its first picture (state 3), when it shows or is changing
-   to the other one and is not locked. Probably the end of a caller's face. */
+/* Brings the life shield back when it is down or going down and not broken: starts the 6 frame change of
+   the life gauge back from red (state 3). The reverse of func_8005D4F8. */
 void func_8005D528(void) {
     if ((D_800BBD87 != 1) && ((u32) (D_800BBD85 - 1) < 2U)) {
         D_800BBD85 = 3;
@@ -15,7 +15,8 @@ void func_8005D528(void) {
 }
 
 /* Claims a free life bar (panels 2 to 4) for `owner` at (x, y); `kind`: low 4 bits the look, high 4
-   bits how far the life is shifted down. The bar's colour is left as it was. */
+   bits how far the life is shifted down. The bar's colour is left as it was. Does nothing when all three
+   bars are taken. No caller is known. */
 void func_8005D574(s32 owner, s16 x, s16 y, s8 kind)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D574;

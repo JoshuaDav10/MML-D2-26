@@ -263,15 +263,15 @@ void Small_obj0B_mode4(SinkEffect *obj) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode5(EVE_WORK *work) {
 }
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode6(EVE_WORK *work) {
 }
 extern s32 (*Small_obj28_mode_tbl[])();
 
-/* Bomb (small object 0x1E): runs the routine for byte 8, then clears the hit word. */
+/* Entry: runs the routine for byte 8, then clears the hit word at 0x48. */
 void Small_obj28_main(void *bomb) {
     Small_obj28_mode_tbl[M2C_FIELD(bomb, u8 *, 8)]();
     M2C_FIELD(bomb, s32 *, 0x48) = 0;

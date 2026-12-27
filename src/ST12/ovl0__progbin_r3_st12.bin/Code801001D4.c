@@ -261,7 +261,7 @@ M2C_UNK func_80100828(M2C_UNK index) {
     Area_change_pos_from_list = 0;
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80100878(EVE_WORK *work) {
 }
 
@@ -336,11 +336,11 @@ void func_80100910(u8 *scene) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80100A74(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80100A7C(EVE_WORK *work) {
 }
 
@@ -628,7 +628,6 @@ void func_801010A0(u8 *emitter) {
     emitter[0xB]++;
 }
 
-/* Moves the actor's position by a table step while its timer byte is in range, then counts the timer down and advances the state byte at zero. */
 extern s32 D_80108B48[];
 
 /* A particle's mode 0, run every frame: fades its colour in over the first 16 frames. Variant 0 also fades out
@@ -740,9 +739,9 @@ s32 Sce_flag_test(M2C_UNK);
 s32 func_80048C60(M2C_UNK *);
 extern M2C_UNK Player_pos;
 
-/* Waits until the player stands on the same map cell as this object while
-   story flag 0x7B1 is set, then starts a 24-frame countdown in byte 0xB and
-   moves to mode 2, which shrinks it. */
+/* Waits until the map grid holds the same number under the player as under
+   this object while story flag 0x7B1 is set, then starts a 24-frame countdown
+   in byte 0xB and moves to mode 2, which shrinks it. */
 void Small_obj0B_play(void *obj) {
     s32 own_cell;
 
@@ -783,8 +782,9 @@ void Small_obj0B_mode2(u8 *obj) {
     }
 }
 
-/* Shrunk, waiting: when the player is on the same map cell and story flag
-   0x7B1 is clear, moves to mode 4, which grows it back. */
+/* Shrunk, waiting: when the map grid holds the same number under the player as
+   under this object and story flag 0x7B1 is clear, moves to mode 4, which
+   grows it back. */
 void Small_obj0B_mode3(void *obj) {
     u8 *bytes = obj;
     if (func_80048C60((void *)(bytes + 0x38)) == func_80048C60((void *)&Player_pos)) {
@@ -827,15 +827,15 @@ void Small_obj0B_mode4(SinkEffect *obj) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode5(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode6(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801018E0(EVE_WORK *work) {
 }
 
@@ -890,7 +890,7 @@ void func_801018E8(Slider_801018E8 *part) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801019E4(EVE_WORK *work) {
 }
 
@@ -1401,9 +1401,9 @@ void func_801025CC(WORK *actor) {
 }
 
 /* Townsperson patrol, blocked by the player: when the wait ends and the
-   player is still just ahead, either waits 60 frames more (within 5 steps of
-   the full count) or turns back (step 4). With the way clear it picks again
-   (step 1). */
+   player is still just ahead, either waits 60 frames more (within 5 frames of
+   the start of the line) or turns back (step 4). With the way clear it picks
+   again (step 1). */
 void func_80102688(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -1492,8 +1492,9 @@ void func_801027E0(NpcActor *actor) {
 
 void Obj_move_by_heading(void *, s16, s16, s16);
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_8010294C(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -1576,10 +1577,10 @@ void func_80102C78(WORK *actor) {
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Second townsperson patrol, blocked by the player: when the wait ends and
-   the player is still just ahead it turns back (step 5), writing 0x64 to the
-   timer word that the turn uses as its rate. With the way clear it picks
-   again (step 1). */
+/* Townsperson circuit, blocked by the player: when the wait ends and the
+   player is still just ahead it turns to go round the other way (step 5),
+   writing 0x64 to the timer word that the turn uses as its rate. With the way
+   clear it picks again (step 1). */
 void func_80102D20(struct ACTOR_WORK *actor) {
     u16 time_left;
 
@@ -1794,8 +1795,8 @@ void func_801033CC(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_801034B8(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -1898,8 +1899,8 @@ void func_801037B4(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_801038A0(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -2215,7 +2216,7 @@ s32 func_80104420(void *obj, s32 mode) {
 }
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
- * of the actor (ahead is in units of 16 before the turn to the heading). */
+ * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
 s32 func_80104470(ACTOR_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
@@ -2251,8 +2252,8 @@ void Actor10_main(UpdateActor *actor) {
 }
 
 extern u8 D_80109388[];
-/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no spin,
- * no life, step 0. */
+/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no life,
+ * step 0. The spin starts as 10 about x and 0 about y and z. */
 void func_801045E4(UpdateActor *actor) {
     s16 floorY;
 
@@ -2312,7 +2313,8 @@ void func_80104AF8(UpdateActor *actor) {
 }
 
 /* Sets the turn per frame at 0x362 (with 0 tilt on the other two axes). With no contact bits: random,
- * -0x20 to 0x1C. With them: bit 0x1000 gives +0x10; bit 0x2000 negates the value (old or just set). */
+ * -0x20 to 0x1C. With them: bit 0x1000 (floor) gives +0x10; bit 0x2000 (head) negates the value (old or
+ * just set). The wall bits 0x100 to 0x800 are not looked at: the value stays. */
 void func_80104C60(UpdateActor *actor, u32 contactBits) {
     u8 *bytes = (u8 *)actor;
     s32 contact = contactBits;
@@ -3753,7 +3755,7 @@ typedef struct {
 
 /* Path action: turns toward the new heading 0x14 a frame, the short way round, while driving on;
    on arrival it runs action 3. It compares the whole turn with half of it and neither changes here,
-   so it slows down for any turn over 1 (possibly a fault of the original).
+   so it slows down through any turn above 0 (possibly a fault of the original).
    The arrival is written out in all four arms and the frame has 40 unused bytes: both for the match. */
 void func_80106F28(Actor_80109974 *actor) {
     Patrol_80109974 *patrol = &actor->patrol;
@@ -4067,9 +4069,9 @@ extern s16 Player_heading;
 extern u16 Game_stage_no;
 extern u8 D_800C1B91;
 
-/* Mode 1 of the examined variant. When the player examines it from within 0x180 of its facing, sets
- * the byte at D_800C1B91. In stage 0x1B it first shows message 0xD2 and sets the byte only if the
- * answer is 0. */
+/* Mode 1 of the examined variant. When the player examines it while heading the same way as it does (within
+ * 0x180, so from behind), sets the byte at D_800C1B91. In stage 0x1B it first shows message 0xD2 and sets the
+ * byte only if the answer is 0. */
 void func_80107910(NpcActor *shot) {
     s32 textFlags;
     s32 facingGap;

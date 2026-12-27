@@ -4,16 +4,15 @@
 /* Keep these routines in link order. */
 M2C_UNK func_8005D9C4();
 
-/* Sets the player's life to its maximum and releases and sends away panel 0 of the status display. */
+/* Sets the player's life to its maximum and repairs the life shield. */
 void func_8005D9EC(void) {
     extern M2C_UNK Player_work;
     M2C_FIELD(&Player_work, u16 *, 0x6E) = (u16) M2C_FIELD(&Player_work, u16 *, 0xB0);
     func_8005D9C4();
 }
 
-/* Reports whether panel 0 of the status display is not held. With stop set, a held panel is
-   released and sent away, and 0 is returned for that call. Which panel 0 is has not been
-   proven. */
+/* Reports whether the life shield is not broken (byte 0xF of the life panel). With stop set, a
+   broken shield is repaired and starts to come back, and 0 is returned for that call. */
 s32 func_8005DA1C(s32 stop)
 {
     typedef struct { u8 pad0[9]; s8 mode; u8 padA[3]; s8 state; u8 padE; u8 busy; } Ch_8005DA1C;
@@ -94,8 +93,8 @@ void func_8005DBB4(s32 restore) {
     }
 }
 
-/* Turns the small map on the screen on for the current stage and area. tiles is the area's
-   map picture, one byte per map square; 0, or a stage and area with no row in D_8008D19C,
+/* Gives the current stage and area its map: the small one on the screen, and the full-screen
+   one that Select opens while D_80098004 is not 0. tiles is the area's map picture, one byte per map square; 0, or a stage and area with no row in D_8008D19C,
    turns it off. */
 void func_8005DC10(s32 tiles)
 {
@@ -176,8 +175,9 @@ M2C_UNK func_8005DCDC(void)
     }
 }
 
-/* Draws the small map: an 11 by 11 window of squares centred on the player, with its frame.
-   Nothing is drawn while Game_work+0x59 is set. */
+/* Draws the small map: 11 by 11 squares of 6 pixels round the player, clipped to a grey see-through
+   box of 54 by 54 pixels that shows the middle 9 by 9. Nothing is drawn while Game_work+0x59
+   is set. */
 M2C_UNK func_8005DE28(void)
 {
     extern M2C_UNK Player_work;

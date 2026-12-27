@@ -3313,11 +3313,12 @@ s32 Pl_front_box_check(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
 
 /* Applies the hit recorded for the player (0x188): damage cut by armour (0x16C quarters),
  * the side it came from, then the reaction. Life and the knock-down total (0x73) only change
- * while the life gauge already shows alarm or life has run out (func_8005D8C4,
- * func_8005D938); otherwise the hit only sets the gauge to alarm. A total over (0x16A + 1) * 16 knocks down, anything
- * less is left to Pl_hurt_action_set. Life stops at 0 once; a hit after that makes it negative,
- * which is death. Without a hit the total falls by 4 a frame, except in the flinch and the
- * knock-down. Does nothing during a scene. */
+ * while the life shield is down or broken (func_8005D8C4, func_8005D938); otherwise the hit
+ * only drops the shield. Bit 0x1000000 drops the shield first, bit 0x40000000 breaks it.
+ * A total over (0x16A + 1) * 16 knocks down, anything
+ * less is left to Pl_hurt_action_set. Life stops at 0 once, which breaks the shield; a hit after
+ * that makes it negative, which is death. Without a hit the total falls by 4 a frame, except in
+ * the flinch and the knock-down. Does nothing during a scene. */
 void Pl_hit_apply(PL_WORK* pl) {
     s32 Vec_heading(s16*, s16*);
     s32 ratan2();

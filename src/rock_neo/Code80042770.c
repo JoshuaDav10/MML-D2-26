@@ -2,8 +2,9 @@
 
 /* Keep these routines in link order. */
 /* Right arm, ordinary shot (weapons 0, 1, 2, 5, 6, 8, 10, 11), by the state at 0x178: asks for the shot
-   (bit 0x10 of 0x174) at the weapon's frame, repeats if it may and has ammo, and lets a new press cut the
-   recovery short. Weapon 0 also pushes the player back. */
+   (bit 0x10 of 0x174) at the weapon's frame. For a weapon that repeats and has ammo, a key still held then cuts
+   the pose short and asks for the next shot (0x177 = 2). Weapon 0 also pushes the player back when its shot has
+   touched something (word 0x198). */
 void func_80042770(u8 *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042770;
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042770;

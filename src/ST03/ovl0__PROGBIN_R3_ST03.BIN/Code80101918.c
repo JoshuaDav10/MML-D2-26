@@ -70,7 +70,7 @@ void func_80101918(s32 set) {
     }
 }
 
-/* Sets mode 2 on the four sprite effects, which makes each free itself. */
+/* Sets mode 2 on the four effect 0x00 emitters the area keeps, which makes each free itself. */
 void func_80101B2C(void) {
     s16 i;
 
@@ -138,8 +138,7 @@ void func_80101B70(void) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
-   starts the scene picks. Each step is a separate story scene. */
+/* Runs the routine for the scene's step (byte 4) from the scene's step table. */
 void Scene08_main(u8 *scene) {
     D_80115370[scene[0x4]](scene);
 }
@@ -1657,8 +1656,7 @@ void func_801041C8(void *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
-   starts the scene picks. Each step is a separate story scene. */
+/* Runs the routine for the scene's step (byte 4) from the scene's step table. */
 void Scene1C_main(u8 *scene) {
     D_801166A8[scene[0x4]](scene);
 }
@@ -1822,14 +1820,12 @@ void func_80104778(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
-   starts the scene picks. Each step is a separate story scene. */
+/* Runs the routine for the scene's step (byte 4) from the scene's step table. */
 void Scene1F_main(u8 *scene) {
     D_801166B4[scene[0x4]](scene);
 }
 
-/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
-   routine throws it again or removes it. The only action in which hits take life. */
+/* Does nothing. */
 void func_801048D8(void) {
 }
 

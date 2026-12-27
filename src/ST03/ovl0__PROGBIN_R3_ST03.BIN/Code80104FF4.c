@@ -127,9 +127,10 @@ typedef struct {
     Work_80105178 work;
 } Actor_80105178;
 
-/* Entry of actor kind 0x00, routine 0: keeps last frame's pose, runs the mode routine (byte 8), steps
- * the animation, queues the shadow, adds the body's hit sphere and clears its hit words. In stage 5
- * it runs the townsperson code instead. */
+/* Entry of an actor (the code another program lists as kind 0x00, routine 0): keeps last frame's pose,
+ * runs the mode routine (byte 8), steps the animation, queues the shadow, adds the body's hit sphere
+ * and clears its hit word. In stage 5 it runs the townsperson code instead. Nothing in this program
+ * calls it. */
 void func_80105178(void *arg) {
     extern void (*D_80116864[])();
     Actor_80105178 *actor = arg;
@@ -390,8 +391,9 @@ u8 *Effect_alloc(void);
 void func_80047148(void *, void *);
 s32 func_8004B414(void *);
 
-/* Action: die. Leaves six puffs at its body points, throws out its pickups, then is knocked along in
- * three falling bounces, flickering if its life is gone, blinks 22 more frames and raises flag 1. */
+/* Action: die. Leaves six puffs at its body points and throws out its pickups, then goes up and down on
+ * the spot in three falling bounces, flickering if its life is gone, blinks for some 22 more frames and
+ * raises flag 1. */
 void func_8010593C(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *piece;
@@ -511,8 +513,8 @@ void func_80105C64(St03Walker *actor) {
     }
 }
 
-/* Action: a short fast move straight ahead (15 frames at speed 0x80); turns back at a wall and jumps
- * at a drop. */
+/* Action: a short run straight ahead (15 frames at speed 0x80, the speed of the chase); turns back at a
+ * wall and jumps at a drop. */
 void func_80105DC4(St03Walker *actor) {
     St03WalkState *state = &actor->state;
 
@@ -537,8 +539,8 @@ s32 Vec_facing_away_check_fixed(void *, s32, s32, void *, s32, s32);
 s32 Vec_turn_step(void *, void *, s32, s32);
 
 /* Action: chase. Walks while turning toward the player; in range and lined up it throws what it
- * carries, or else leap attacks. If the facing test against the player passes it goes to the turn
- * action first. Ends when flag 0x10 is off; what sets that flag is unknown. */
+ * carries, or else leap attacks. When its back is toward the player (within a quarter turn either way)
+ * it goes to the turn action first. Ends when flag 0x10 is off; what sets that flag is unknown. */
 void func_80105F14(St03Walker *actor) {
     St03WalkState *state = &actor->state;
     St03Walker *player = (St03Walker *)Player_work;
@@ -1311,9 +1313,10 @@ extern UpdateActor *D_80138094;
 extern UpdateActor *D_801380A0[];
 extern void Obj_throw_at(void *, void *, s32, s32);
 
-/* Action: like the pop-up throw, but what it lifts is another actor (a pointer held by the program).
- * It turns to the object numbered by byte 0xE throws the lifted one at that object's aim point and clears
- * bit 0x40 of byte 0xF of a further object, then drops and hides. */
+/* Action: like the pop-up throw, but what it lifts is a shot that already exists (a pointer held by the
+ * program). It turns to the object numbered by byte 0xE, throws the shot at a point 0x140 above that
+ * object's first body point and clears bit 0x40 of byte 0xF of a further object, then drops and
+ * hides. */
 void func_8010758C(UpdateActor *actor) {
     UpdateActor *thrown = D_80138094;
     St03CarryState *state = (St03CarryState *)((u8 *)actor + 0x348);

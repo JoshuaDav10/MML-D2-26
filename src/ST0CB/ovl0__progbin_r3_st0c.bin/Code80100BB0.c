@@ -799,7 +799,7 @@ void func_80100F58(EVE_WORK *evp) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80100FA4(EVE_WORK *work) {
 }
 
@@ -810,7 +810,7 @@ void func_80100FAC(EVE_WORK *evp) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80100FF8(EVE_WORK *work) {
 }
 
@@ -1265,7 +1265,7 @@ void Scene18_main(void *arg) {
 
 extern s32 (*Actor00_r1_mode_tbl[])();
 
-/* Entry of actor 0x00, routine 1: runs the mode routine, then clears the hit word at 0x35C. */
+/* Entry: runs the mode routine, then clears the hit word at 0x35C. */
 void Actor00_r1_main(void *actor) {
     Actor00_r1_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
     M2C_FIELD(actor, s32 *, 0x35c) = 0;
@@ -1462,7 +1462,7 @@ void Actor00_r1_act0(u8 *actor) {
 void Obj_move_by_heading(void *, s32, s32, s32);
 s32 func_8004B414(void *);
 
-/* Hops forward: crouches, rises and falls along an arc (a wall stops the forward speed), lands,
+/* Leaps forward: crouches, rises and falls along an arc (a wall stops the forward speed), lands,
    recovers, then marks the action done and sets flags 8 and 0x100. */
 void Actor00_r1_act1(HopActor *actor) {
     HopState *state = &actor->state;
@@ -1537,7 +1537,7 @@ typedef struct {
     State_8010AECC state;
 } Actor_8010AECC;
 
-/* Jumps back: crouches for four frames, leaps away from where it faces (the rise grows by 8 a frame
+/* Leaps back: crouches for four frames, leaps away from where it faces (the rise grows by 8 a frame
    from a negative start), lands, waits and gets up; then the action is done.
    In stage 2 the new count stays in a whole-number local, read without its sign: reading the field
    back after `tick--` would extend the sign first, two instructions more. */
@@ -1741,9 +1741,9 @@ void Actor00_r1_act3(Actor_8010B0C4 *actor) {
 typedef struct { u8 b[8]; } Bytes8_8010B438;
 typedef struct { s32 w[4]; } Words4_8010B438;
 
-/* Walks toward the player. On a wall or a change of floor height over 0x10 it goes back to its last
-   position and turns round. On a frame where the random halfword is a multiple of 0x200 it changes
-   to action 1. */
+/* Runs away from the player: turns its heading to point away from them and moves forward. On a wall or a change
+   of floor height over 0x10 it goes back to its last position and turns round. On a frame where the random
+   halfword is a multiple of 0x200 it changes to action 1, the leap forward. */
 void Actor00_r1_act4(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -1778,8 +1778,8 @@ s32 Hit_side_calc(void *, void *, s16, s32);
 
 /* Takes the damage in the hit word; only hits with a bit of 0x38000000 lower the life. At no life
    left it starts four puffs and sets action 3. Otherwise, with flag 8, a hit with bit 0x20000000 or
-   enough added-up damage (parameter byte 0x19) sets action 1 or 2 by the side hit. Flashes the colour.
-   Returns 1 always. */
+   enough added-up damage (parameter byte 0x19) turns the actor and sets action 2 (leap back) for a hit from
+   the front or action 1 (leap forward) for one from behind. Flashes the colour. Returns 1 always. */
 s32 func_80102A60(u8 *work) {
     u8 *st = work + 0x348;
     s32 damage = M2C_FIELD(work, s32 *, 0x35C) & 0xFFFFFF;
@@ -1973,7 +1973,7 @@ void Npc_free(void) {
     Actor_free();
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act0(u8 *o) {
     D_8010D444[o[0xA]]();
 }
@@ -2032,7 +2032,7 @@ void func_80103218(WORK *actor) {
     }
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act1(u8 *o) {
     D_8010D494[o[0xA]]();
 }
@@ -2236,7 +2236,7 @@ void func_801038DC(StageNpc *npc) {
     }
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act2(u8 *o) {
     D_8010D530[o[0xA]]();
 }
@@ -2293,8 +2293,9 @@ void func_80103990(NpcActor *actor) {
     state->timer = waits[rand() & 0xF];
 }
 
-/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
- * ends of the first side the position is set back to the home point. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the home end
+ * of the first side (its start, or its last frame the other way round) the position and
+ * facing are set back to the home point. With the player in the way it stops for 60 frames. */
 void func_80103AFC(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -2396,7 +2397,7 @@ void func_80103ED0(ACTOR_WORK *actor) {
     }
 }
 
-/* Action 0, standing on the spot: runs the routine for the step (byte 0xA). */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act3(u8 *o) {
     D_8010D58C[o[0xA]]();
 }
@@ -2587,8 +2588,8 @@ void func_8010457C(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80104668(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -2689,8 +2690,8 @@ void func_80104964(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
- * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
+/* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
+ * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
 void func_80104A50(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -2995,7 +2996,7 @@ s32 func_801055D0(void *obj, s32 mode) {
 }
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
- * of the actor (ahead is in units of 16 before the turn to the heading). */
+ * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
 s32 func_80105620(ACTOR_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
@@ -3031,8 +3032,8 @@ void Actor10_main(UpdateActor *actor) {
 }
 
 extern u8 D_8010D65C[];
-/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no spin,
- * no life, step 0. */
+/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no life,
+ * step 0. The spin starts as 10 about x and 0 about y and z. */
 void func_80105794(UpdateActor *actor) {
     s16 floorY;
 
@@ -3092,7 +3093,8 @@ void func_80105CA8(UpdateActor *actor) {
 }
 
 /* Sets the turn per frame at 0x362 (with 0 tilt on the other two axes). With no contact bits: random,
- * -0x20 to 0x1C. With them: bit 0x1000 gives +0x10; bit 0x2000 negates the value (old or just set). */
+ * -0x20 to 0x1C. With them: bit 0x1000 (floor) gives +0x10; bit 0x2000 (head) negates the value (old or
+ * just set). The wall bits 0x100 to 0x800 are not looked at: the value stays. */
 void func_80105E10(UpdateActor *actor, u32 contactBits) {
     u8 *bytes = (u8 *)actor;
     s32 contact = contactBits;
@@ -4627,8 +4629,8 @@ typedef struct { s16 x, y, z, pad; } PoseVec16;
 typedef struct { s32 x, y, z, pad; } PoseVec32;
 extern void (*Shot01_mode_tbl[])();
 
-/* Saves the pose and runs the routine for byte 8 from a table of two: start a hop, then fall. No call
-   or table that reaches this function was found. */
+/* Saves the pose and runs the routine for byte 8 from a table. In some programs no call or table reaches this
+   function. */
 void Shot01_main(u8 *actor) {
     *(PoseVec16 *)(actor + 0x2C) = *(PoseVec16 *)(actor + 0x14);
     *(PoseVec32 *)(actor + 0x34) = *(PoseVec32 *)(actor + 0x1C);
@@ -4789,8 +4791,8 @@ void func_801091B4(WORK *work, EFFECT_REQ *req) {
     req->x20 = work->pos.z;
 }
 
-/* Shot kind 0x11: variant (byte 3) picks between the one that drives a path and the one that
-   stands still once the path is done. */
+/* Shot kind 0x11: variant (byte 3) picks between the one that drives a path (0) and the one that
+   stands still (1): placed so, or changed to it once the path is done. */
 void Shot11_main(u8 *shot) {
     D_8010D6FC[shot[0x3]]();
 }
@@ -5048,7 +5050,7 @@ typedef struct {
 
 /* Path action: turns toward the new heading 0x14 a frame, the short way round, while driving on;
    on arrival it runs action 3. It compares the whole turn with half of it and neither changes here,
-   so it slows down for any turn over 1 (possibly a fault of the original).
+   so it slows down through any turn above 0 (possibly a fault of the original).
    The arrival is written out in all four arms and the frame has 40 unused bytes: both for the match. */
 void func_80109974(Actor_80109974 *actor) {
     Patrol_80109974 *patrol = &actor->patrol;

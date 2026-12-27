@@ -276,7 +276,6 @@ void func_800461A4(u8 *actor) {
     actor[0xB] = 0xFF;
 }
 
-/* Moves a bouncing pickup until it settles. */
 #define actor ((Actor_8004622C *)arg)
 /* A pickup in flight: applies gravity and bounces off whatever the map test hits. When a hit leaves it
    slow enough (after floor bit 0x1000, or once 0xB has counted 255 other hits down) it lies down, and the

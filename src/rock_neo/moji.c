@@ -3157,7 +3157,7 @@ u16 func_80059E74(AmountEntry_80059E74* m) {
     return done;
 }
 
-/* Script command: looks at Game_work 0x60 (thought to be the good/bad deeds meter). Inside the two
+/* Command 0xEB: looks at Game_work 0x60 (thought to be the good/bad deeds meter). Inside the two
    bounds it jumps to one script entry, outside to another; entry 0xFF means just go on. */
 s32 func_8005A598(MOJI_TASK *m) {
     u8 entry;
@@ -3179,7 +3179,7 @@ s32 func_8005A598(MOJI_TASK *m) {
     return 1;
 }
 
-/* Script command: the parts list menu. The confirm button picks a row, then a second row and swaps the
+/* Command 0xEC: the parts list menu. The confirm button picks a row, then a second row and swaps the
    two parts; the leave buttons run another script. Also shows the scroll arrows. */
 s32 func_8005A634(MOJI_TASK* m) {
     s16 delay;
@@ -3235,7 +3235,7 @@ s32 func_8005A634(MOJI_TASK* m) {
     return 0;
 }
 
-/* Draw pass of a script command that is a blank: moves the pen 12 pixels on. */
+/* Command 0xED, draw pass: a blank; moves the pen 12 pixels on. */
 void func_8005A858(MOJI_TASK *m) {
     m->x10 += 0xC;
     m->script += 1;
@@ -3652,7 +3652,8 @@ void func_8005B98C(MOJI_TASK* m) {
     }
 }
 
-/* Draws a window of kind 7 in the colours of kind 0 when D_80098912 is 1, else of kind 4. */
+/* Draws a window of kind 7, the kind the memory card menu's texts use: in the colours of kind 0 when the
+   menu saves (D_80098912 is 1), of kind 4 when it loads. */
 void func_8005BC90(MOJI_TASK *m) {
     if (D_80098912[0] == 1) {
         m->x7C = 0;

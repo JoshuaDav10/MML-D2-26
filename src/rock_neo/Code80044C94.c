@@ -44,8 +44,8 @@ void func_80044C94(u8 *actor) {
 
 typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer; u8 padC[0xC]; s32 color; u8 pad1C[2]; u16 h1E; u8 pad20[2]; u8 b22; u8 pad23; u16 h24; } Actor_80044D5C;
 
-/* Puff, first picture: changes size and colour by variant; when the timer ends, moves the sprite's texture
-   column to 0x40 and starts the next mode. */
+/* Puff, first picture: changes size and colour by variant and rises (variant 1 does not); when the timer
+   ends, moves the sprite's texture column to 0x40 and starts the next mode. */
 void func_80044D5C(Actor_80044D5C *actor) {
     extern u8 D_80097DE5[][4];
 

@@ -3,7 +3,8 @@
 extern u8 D_800BBD85[];
 extern u8 D_800BBD81;
 
-/* Raises the life alarm (the life panel's state 2, with a 28 frame timer) when it is fully down. */
+/* Drops the life shield when it is fully up: the life gauge changes to red over 28 frames (state 2, then 1).
+ * While the shield is down, hits take life. */
 void func_8005D4F8(void)
 {
     if (D_800BBD85[0] == 0) {

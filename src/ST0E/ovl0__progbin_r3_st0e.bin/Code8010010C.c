@@ -874,7 +874,6 @@ void func_8010148C(u8 *actor) {
     state->hit = 0;
 }
 
-/* Actor update: records the previous action, runs the state routine, then sends the sprite and clears a timer. */
 extern s32 (*D_8011029C[])();
 
 /* Variant 1, the same object as a trap: flies the sight probe (from mode 1 on), runs the mode routine, then
@@ -3427,8 +3426,8 @@ void Actor3E_free(void) {
 extern void (*Shot0D_mode_tbl[])(UpdateActor *);
 
 /* Entry of shot kind 0x0D: keeps the last place and angles, draws a random word into 0xBE, runs the
- * mode and builds the matrix at 1/8 size. Bit 1 of byte 0 gives a shadow; bit 0 with bit 2 of 0xBC
- * gives a hit sphere 0x20 above the place. */
+ * mode and builds the matrix at 1/8 size. While it is visible (0x2 of byte 0) it has a shadow; 0x1 of
+ * byte 0 with 0x2 of 0xBC gives a hit sphere 0x20 above the place. */
 void Shot0D_main(UpdateActor *shot) {
     s32 scale[4];
     s16 rollAngle;
@@ -3495,8 +3494,8 @@ void Shot0D_init(u8 *shot) {
 #include "stage_st03_pose.h"
 extern void (*Shot0D_act_tbl[])(u8 *);
 
-/* Runs the action and copies the position for drawing; bit 0 of 0xBC sends it back to action 0.
-   What sets that bit is unknown. */
+/* Runs the action and copies the position for drawing; bit 0 of 0xBC, set by an action that is
+   done, sends it back to action 0. */
 void Shot0D_play(u8 *actor) {
     Shot0D_act_tbl[actor[9]](actor);
     *(St03Vec *)(actor + 0xAC) = *(St03Vec *)(actor + 0x14);
@@ -3514,8 +3513,9 @@ void Shot0D_free(void) {
 
 extern s16 Sin64_tbl[];
 
-/* Action 0: after 60 frames of rising it hovers, bobbing on a sine and spinning while the pitch levels
- * out. When the player is within 0x20 across and 0x80 in height it sounds 5 and goes to action 4. */
+/* Action 0: after 60 frames of rising it hovers, bobbing on a sine and spinning while the pitch goes to 0
+ * and the roll to a quarter turn. When the player is within 0x20 across and 0x80 in height it sounds 5 and
+ * goes to action 4. */
 void Shot0D_act0(u8 *shot) {
     u8 *work = shot + 0xBC;
     u8 *player = (u8 *) &Player_work;
@@ -3573,7 +3573,7 @@ void Shot0D_act1(u8 *actor) {
     *actor &= 0xFD;
 }
 
-/* Action 5: sets bit 1 of byte 0, which makes the entry draw the shadow. */
+/* Action 5: makes the shot visible (sets 0x2 of byte 0), which also gives it its shadow. */
 void Shot0D_act5(u8 *shot) {
     *shot |= 2;
 }
@@ -4934,7 +4934,7 @@ void func_80108574(void) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010857C(void) {
     Small_obj_free();
 }
@@ -5874,7 +5874,7 @@ void func_8010A228(UpdateActor *arg0) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010A284(void) {
     Small_obj_free();
 }
@@ -6235,7 +6235,7 @@ void func_8010AD48(u8 *obj) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010AD84(void) {
     Small_obj_free();
 }
@@ -6434,7 +6434,7 @@ void func_8010B49C(void) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010B4A4(void) {
     Small_obj_free();
 }
@@ -6503,7 +6503,7 @@ void func_8010B5D8(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010B6A8(void) {
     Small_obj_free();
 }
@@ -6708,7 +6708,7 @@ void func_8010B9D0(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010BC44(void) {
     Small_obj_free();
 }
@@ -6769,7 +6769,7 @@ void func_8010BD90(void *arg0) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010BE04(void) {
     Small_obj_free();
 }
@@ -6989,7 +6989,7 @@ void func_8010C1C0(u8 *actor) {
 
 M2C_UNK Small_obj_free();
 
-/* Mode 2: gives the small object slot back. */
+/* Mode 9: gives the small object slot back. */
 void func_8010C694(void) {
     Small_obj_free();
 }

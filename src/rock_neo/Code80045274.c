@@ -2,8 +2,9 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Mode 0 of effect kind 0x85: takes texture, colour, sprite size, scale and the next mode from the table row
- * of its variant (byte 3). Variants 0x10 and up use row variant - 0x10 with scale 0x40; byte 3 is lowered. */
+/* Mode 0 of effect kind 0x85: takes texture, colour, texture cell (u, v), scale and the next mode from the table
+ * row of its variant (byte 3). Variants 0x10 and up use row variant - 0x10 with scale 0x40; byte 3 is lowered.
+ * Row 0 starts mode 1 and row 1 starts mode 5. */
 void func_80045274(u8 *effect) {
     typedef struct { s32 tpage; s32 color; u8 width, height, size, state; } Look_80045274;
     extern Look_80045274 D_80097DF0[];
@@ -25,8 +26,8 @@ void func_80045274(u8 *effect) {
     effect[8] = D_80097DF0[row].state;
 }
 
-/* Mode 1 of effect kind 0x85: gives the sprite a new size, steps back along the velocity (only while the
- * scale is at least 0x40), halves the scale and goes to the next mode. Freed instead if word 0x40 is 0xFFFF. */
+/* Mode 1 of effect kind 0x85: shows another texture cell, steps back along the velocity (only while the scale is
+ * at least 0x40), halves the scale and goes to the next mode. Freed instead if word 0x40 is 0xFFFF. */
 void func_80045338(u8 *effect) {
     void Effect_free();
 

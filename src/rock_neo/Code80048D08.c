@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Returns the cell id under a position in one of the area's map grids (layer), or 0 outside that grid. */
+/* Returns the cell id under a position in the map grid of one area of the loaded stage (the first argument is the
+ * area number, though it is called layer here), or 0 outside that grid. */
 s32 func_80048D08(s32 layer, s16 *pos) {
     extern u8 Map_area_grids[];
     extern u8 D_80164005[];

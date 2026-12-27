@@ -2,11 +2,6 @@
 #include "rock_neo/scene.h"
 #include "rock_neo/joy.h"
 
-/* --- decls: parallel grind wave 1, 2026-07-26 --- */
-/* func_80062A50 */
-/* debug.c: these must sit ABOVE func_80062A50 (line 27). Note
-   `extern void (*D_8008DBE0[])();` already exists at line 31, i.e. BELOW the
-   target — move it up (or duplicate it; a repeated extern decl is legal C89). */
 extern void (*D_8008DBE0[])();
 extern u8 *Moji_script_tbl[];
 extern s32 MojiTaskExec();

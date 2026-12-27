@@ -93,8 +93,8 @@ void func_80043F70(u8 *actor) {
 }
 
 /* Each frame of a blast: runs the routine picked by byte 9, then adds a hit sphere of half the ring's size.
-   Ring kind 6 with byte 0xF set adds no sphere: it damages the first player directly when inside and on the
-   ground and not invincible. */
+   Byte 0xE picks who can be hit; 2 adds no sphere. Ring kind 6 with byte 0xF set (and byte 0xE at 0) adds
+   none either: it writes damage to the first player's hit word when the player is inside and on the ground. */
 void func_800441CC(u8 *arg) {
     typedef struct { s16 x, y, z; } Pos_800441CC;
     typedef struct {
@@ -123,7 +123,7 @@ void func_800441CC(u8 *arg) {
     s32 dx, dy; /* later the ring's radius and its square */
     s32 dz;
     u32 dist; /* squared distance from the ring to the player */
-    s32 tint; /* the ring's shade, then the strength of the burn */
+    s32 tint; /* the attack of the blast's row, then the strength of the burn */
 
     D_8008A214[ring->routine](ring);
     tint = D_80097DDC[ring->slot];

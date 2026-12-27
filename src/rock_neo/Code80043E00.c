@@ -1,8 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Spawns effect kind 0x82 (variant 1) where the weapon 1 shot ends. The homing shot passes not_object 0
-   when the shot touched an object and 1 otherwise; it is stored at 0xC of the effect. */
+/* Spawns effect kind 0x82 (variant 1) where the weapon 1 shot hits; a shot that runs out of range makes
+   none. not_object is 0 when the shot touched an object and 1 otherwise; it is stored at 0xC of the effect. */
 void func_80043E00(u8 *shot, s32 not_object) {
     extern u8 *Effect_alloc();
     u8 *effect = Effect_alloc();

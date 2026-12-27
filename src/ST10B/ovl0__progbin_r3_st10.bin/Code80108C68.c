@@ -977,7 +977,7 @@ void Shot00_play(Shot_8011B998 *shot) {
 #undef KIND_8011B998
 #undef TOO_FAR_8011B998
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Shot00_mode2(EVE_WORK *work) {
 }
 
@@ -994,7 +994,7 @@ void func_8010A2F4(void *arg0) {
     Sound_call2(0x141, arg0 + 0x14);
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_8010A324(EVE_WORK *work) {
 }
 
@@ -1015,14 +1015,14 @@ void func_8010A32C(void *arg0) {
 
 void func_8010A518();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8010A518. */
 void func_8010A380(void) {
     func_8010A518();
 }
 
 void func_8010A518();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8010A518. */
 void func_8010A3A0(void) {
     func_8010A518();
 }
@@ -1565,7 +1565,8 @@ void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, 
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
 
 /* Adds the shot's attack for this frame: a capsule of radius 0x20 from the place to the point as far
- * ahead as the last place is behind, with weapon 2's attack. Variant bit 0x40 uses its own value and
+ * ahead as the last place is behind, with weapon 2's attack
+ * (0x1000 while player byte 0x171 is 0). Variant bit 0x40 uses its own value and
  * mask. */
 s32 func_8010B51C(void *arg) {
     Vec_80126F10 ahead;
@@ -1787,11 +1788,11 @@ void Small_obj0B_mode4(SinkEffect *obj) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode5(EVE_WORK *work) {
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void Small_obj0B_mode6(EVE_WORK *work) {
 }
 
@@ -1857,7 +1858,7 @@ void Small_obj18_init(u8 *machine) {
 s32 func_8010CABC(void *);
 
 /* While the player and the machine face each other: being examined starts the action for its state, and a hit with
-   bit 0x20000000 starts action 3 (struck). A hit with the sign bit set starts the break at once, from any side. */
+   bit 0x20000000 starts action 3 (struck). A hit with the sign bit set blows it up at once, from any side. */
 void Small_obj18_play(u8 *machine) {
     if (func_8010CA70(machine, &Player_work) & 0xFF) {
         if (func_8010CABC(machine) != 0) {
@@ -2373,8 +2374,8 @@ s32 func_8010CABC(void *arg) {
 #undef actor
 
 void Sce_flag_pick_2E0(s32);
-/* Counts broken machines in story flags 0x220 (low bit) and 0x221 (high bit). On the fourth the count goes back to 0
-   and flag 0x2E0 is picked from the set 0x2E0 to 0x2EB. */
+/* Counts destroyed machines in story flags 0x220 (low bit) and 0x221 (high bit). On the fourth the count
+ * goes back to 0 and flag 0x2E0 is picked from the set 0x2E0 to 0x2EB. */
 void func_8010CB24(void) {
     if (Sce_flag_test(0x220) != 0 && Sce_flag_test(0x221) != 0) {
         Sce_flag_off(0x220);
@@ -2410,7 +2411,8 @@ void Small_obj19_main(u8 *obj) {
 extern u8 D_80114970[];
 /* Sets up a container that can be examined or hit. For variant 0 the
    placement's word at 0x3E is kept at 0x44 as a story flag that its contents
-   need. Loads the model, turns it by byte 0xF and sets its box. */
+   need. Loads the model, turns it by byte 0xF and sets at 0x10 the box that
+   Pl_examine_check tests. */
 void Small_obj19_init(u8 *actor) {
     s32 unused[4];
 
@@ -2520,9 +2522,9 @@ typedef struct {
 } EventPlayer_801092F8;
 
 /* Examine the container: takes hold of the player, then shows the message for
-   its contents (byte 0xD 0: message number in byte 0xE; top bit: zenny; else
-   item byte 0xE; nothing left: the empty message), marks it taken with flag
-   0x400 plus byte 0xC and releases the player. */
+   its contents (byte 0xD 0: message number in byte 0xE; 1: none; top bit:
+   zenny; else item byte 0xE; nothing left: the empty message) and releases the
+   player. Only zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void func_8010CF28(u8 *obj) {
     u8 *player = (u8 *)&Player_work;
     u32 zenny;
@@ -2812,7 +2814,7 @@ void Small_obj1C_main(UpdateActor *obj) {
 extern u8 D_8011499C[];
 /* Keeps the placement's word at 0x3E at 0x44 as a story flag that the
    contents need, loads the model, turns it in quarter turns by byte 0xF and
-   sets its box. */
+   sets at 0x10 the box that Pl_examine_check tests. */
 void Small_obj1C_init(u8 *obj) {
     s32 unused[4];
     u8 flags = obj[0];
@@ -2857,8 +2859,8 @@ void Sce_flag_on(s32);
 s32 func_8010DB64(TreasureEvent *);
 
 /* Examine: takes hold of the player, shows the message for the contents (or
-   that there is none), marks them taken with flag 0x400 plus byte 0xC, then
-   releases the player and goes back to mode 1. */
+   that there is none), then releases the player and goes back to mode 1. Only
+   zenny and items are marked taken, by flag 0x400 plus byte 0xC. */
 void Small_obj1C_mode2(TreasureEvent *obj) {
     EventPlayer *player = (EventPlayer *)&Player_work;
     s32 zenny;
@@ -2942,7 +2944,7 @@ none:
 
 extern s32 (*Small_obj28_mode_tbl[])();
 
-/* Bomb (small object 0x1E): runs the routine for byte 8, then clears the hit word. */
+/* Entry: runs the routine for byte 8, then clears the hit word at 0x48. */
 void Small_obj28_main(void *bomb) {
     Small_obj28_mode_tbl[M2C_FIELD(bomb, u8 *, 8)]();
     M2C_FIELD(bomb, s32 *, 0x48) = 0;

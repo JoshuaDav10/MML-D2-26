@@ -2,9 +2,9 @@
 
 /* Keep these routines in link order. */
 /* Draws the life gauge of the status display: a frame as tall as the maximum life (player 0xB0),
-   one mark for every 16 points of life (0x6E) plus a partial one, and the face icon, whose frames
-   follow the panel's state byte. A blinking picture is added while panel byte 0xC is set; 1 lasts
-   one frame. */
+   one mark for every 16 points of life (0x6E) plus a partial one. The look of the frame follows the life
+   shield, panel byte 0xD: 0 shield up, 1 down (the red gauge), 2 going down, 3 coming back. A blinking
+   mark is added while panel byte 0xC is set; 1 lasts one frame. */
 void func_8005C9BC(void *panel) {
     typedef struct {
         u8 pad0[8];
@@ -296,7 +296,8 @@ void func_8005CEFC(void *panel) {
 }
 
 /* Draws a bar that grows rightward for the pair in Game_work 0x5C (amount now) and 0x5E (maximum),
-   scaled by panel byte 0xC. What the pair measures is unknown. */
+   scaled by panel byte 0xC. Stage code fills the pair and turns the bar on with func_8005D844: ST17
+   for the life of its boss, ST0B for a life that damage lowers in one of its fights. */
 void func_8005D0FC(void *panel) {
     typedef struct {
         u8 pad0[0x5C];

@@ -70,7 +70,7 @@ void func_80101918(s32 set) {
     }
 }
 
-/* Sets mode 2 on the four sprite effects, which makes each free itself. */
+/* Sets mode 2 on the four effect 0x00 emitters the area keeps, which makes each free itself. */
 void func_80101B2C(void) {
     s16 i;
 

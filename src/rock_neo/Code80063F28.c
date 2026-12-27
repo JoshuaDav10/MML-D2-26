@@ -367,7 +367,8 @@ s32 func_8006491C(void)
     }
 }
 
-/* Waits for a hardware card event: 0 done, 1 time-out (no card), 2 new card, 3 error. */
+/* Waits for a hardware card event: 0 done, 1 time-out (no card), 2 error, 3 new card. The last two are
+   the other way round in func_8006491C; the callers only test for 0. */
 s32 func_80064984(void)
 {
     extern s32 D_80098718, D_80098720, D_8009871C, D_80098724;
@@ -1035,8 +1036,9 @@ s32 func_80065E08(void) {
 #undef CLEAR_80065E08
 #undef ADD_80065E08
 
-/* Sets Game_work up for a new game (counters and timers cleared, 0x60 to 0x80) and asks for the fade
-   of the first area change. */
+/* Sets Game_work up for a new game (play time and counters cleared, 0x60 to 0x80), picks the fade-in of
+   the first area and sets byte 0x15 of the area change request, which makes the stage load keep the stage
+   and area already in Game_work. */
 void func_800664BC(void)
 {
     typedef struct { u8 pad0[0xC]; s32 time; u8 pad10[0xC]; s32 x1C, x20, x24, x28, x2C, x30, x34, x38, x3C; u16 x40, x42, x44, x46, x48, x4A; s32 x4C; u16 x50; u8 pad52[8]; u8 x5A; u8 pad5B[5]; u16 x60, x62; s32 x64; u8 pad68[0x10]; s8 x78, x79, x7A, x7B, x7C, x7D; u8 pad7E[4]; s8 x82; } Game_800664BC;

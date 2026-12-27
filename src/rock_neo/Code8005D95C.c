@@ -2,7 +2,8 @@
 
 extern u8 D_800BBD87;
 
-/* Returns the flag that holds the life alarm up, whatever the ward timer says. */
+/* Returns whether the life shield is broken, whatever the invulnerable timer says. The sub screen asks it before it
+ * uses the Shield Repair item. */
 u8 func_8005D95C(void) {
     return D_800BBD87;
 }

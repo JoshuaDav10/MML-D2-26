@@ -8268,14 +8268,14 @@ void func_801103A0(void *arg0) {
 
 void func_8011058C();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8011058C. */
 void func_801103F4(void) {
     func_8011058C();
 }
 
 void func_8011058C();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls func_8011058C. */
 void func_80110414(void) {
     func_8011058C();
 }
@@ -9523,7 +9523,8 @@ void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, 
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
 
 /* Adds the shot's attack for this frame: a capsule of radius 0x20 from the place to the point as far
- * ahead as the last place is behind, with weapon 2's attack. Variant bit 0x40 uses its own value and
+ * ahead as the last place is behind, with weapon 2's attack
+ * (0x1000 while player byte 0x171 is 0). Variant bit 0x40 uses its own value and
  * mask. */
 s32 func_80112E44(void *arg) {
     Vec_80126F10 ahead;
@@ -10184,7 +10185,8 @@ s32 func_801146A8(PaletteAnim *anim);
 void func_801144B4(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801146A8(work)) {
@@ -10206,8 +10208,9 @@ void func_801144B4(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_801146A8(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

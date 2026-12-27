@@ -2235,8 +2235,8 @@ void func_8010F878(BOSS_WORK *actor, s32 hit) {
 s32 Obj_aim_bearing_flags(StageActor *, void *, s16 *, void *);
 extern u8 Player_aim_point[];
 
-/* Holds the actor back when the player is within 100 and not behind it: undoes the frame's move
- * and stands; after more than 60 frames so, it walks again and turns about (step 20). Returns 0
+/* Holds the actor back when the player is within 100 and not behind it: puts it back at last
+ * frame's position and stands; after more than 60 frames so, it walks again and turns about (step 20). Returns 0
  * while held, else 1. */
 s32 func_8010F8E8(StageActor *actor) {
     u8 local[16];
@@ -2584,7 +2584,7 @@ void Shot0C_act3(u8 *actor) {
 extern void (*Shot0E_mode_tbl[])(u8 *);
 void RotMatrixYXZ(void *, void *);
 
-/* Entry of shot kind 0x0E: keeps last frame's pose, runs the mode routine, rebuilds the model matrix
+/* Entry of the shot: keeps last frame's pose, runs the mode routine, rebuilds the model matrix
  * at scale 0x200 and queues the test against solid objects. */
 void Shot0E_main(u8 *actor) {
     s32 scale[4];
@@ -2814,13 +2814,12 @@ void Shot0E_act1(void *arg) {
     }
 }
 
-/* Shot kind 0x11: variant (byte 3) picks between the one that drives a path and the one that
-   stands still once the path is done. */
+/* Shot kind 0x11: variant (byte 3) picks between the one that drives a path (0) and the one that
+   stands still (1): placed so, or changed to it once the path is done. */
 void Shot11_main(u8 *shot) {
     D_8011734C[shot[0x3]]();
 }
 
-/* Save the pose, run the routine, rebuild the scale matrix, copy the position and apply flags. */
 extern void (*D_80117354[])();
 void RotMatrixYXZ(void *, void *);
 void ScaleMatrix(void *, s32 *);
@@ -3081,7 +3080,7 @@ typedef struct {
 
 /* Path action: turns toward the new heading 0x14 a frame, the short way round, while driving on;
    on arrival it runs action 3. It compares the whole turn with half of it and neither changes here,
-   so it slows down for any turn over 1 (possibly a fault of the original).
+   so it slows down through any turn above 0 (possibly a fault of the original).
    The arrival is written out in all four arms and the frame has 40 unused bytes: both for the match. */
 void func_8011137C(Actor_80109974 *actor) {
     Patrol_80109974 *patrol = &actor->patrol;
@@ -3333,7 +3332,6 @@ void func_80111ABC(void *shot) {
     }
 }
 
-/* Save the pose, run the routine, rebuild the scale matrix, copy the position and apply flags. */
 extern void (*D_80117378[])();
 
 /* Variant 1 of shot kind 0x11, standing still: saves the last position, runs the mode (byte 8),
@@ -3385,16 +3383,15 @@ void func_80111CAC(u8 *actor) {
     *(s32 *)(actor + 0xB4) = 0x808080;
 }
 
-/* Mode 0x1B update: handles the actor that owns the camera link and the Moji flag state. */
 extern u16 Player_heading;
 extern s8 Game_stage_no;
 extern s8 D_800C1B91;
 extern s32 Moji_flag;
 void func_80063BC8(void *, s32, s32, s32);
 
-/* Mode 1 of the standing variant. Examined while the player faces within a cone of its heading:
-   in stage 0x1B it shows message 0xD2 and sets byte 0x31 of the game work if the first answer is
-   taken; elsewhere it sets that byte at once. What the byte does is unknown. */
+/* Mode 1 of the standing variant. Examined while the player's heading is within 0x180 of its own: asks
+   for the support menu (1 in byte 0x81 of the game work). In stage 0x1B it first shows message 0xD2,
+   a choice, and asks for the menu only if the first answer is taken. */
 void func_80111D64(u8 *actor) {
     s32 flag;
     s32 diff;
@@ -3521,8 +3518,8 @@ void Shot15_init(u8 *actor) {
 
 extern void (*Shot15_act_tbl[])(u8 *);
 
-/* Runs the action and copies the position for drawing; bit 0 of 0xBC sends it back to action 0.
-   What sets that bit is unknown. */
+/* Runs the action and copies the position for drawing; bit 0 of 0xBC, set by an action that is
+   done, sends it back to action 0. */
 void Shot15_play(u8 *actor) {
     Shot15_act_tbl[actor[9]](actor);
     *(St03Vec *)(actor + 0xAC) = *(St03Vec *)(actor + 0x14);

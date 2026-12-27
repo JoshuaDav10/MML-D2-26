@@ -61,7 +61,7 @@ void func_80101114(EVE_WORK *work) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80101158(EVE_WORK *work) {
 }
 
@@ -106,7 +106,7 @@ void func_80101278(EVE_WORK *work) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801012BC(EVE_WORK *work) {
 }
 
@@ -238,9 +238,6 @@ void func_801016C0(EVE_WORK *work) {
     }
 }
 
-/* PARKED: the x4==0xFF arm returns with $v0 still holding the 0xFF
- * comparison constant, and the li $v0,1 in the beq delay slot is dead.
- * No clean source shape reproduces that; revisit with ./diff.py. */
 /* Area routine run while story flag 0x1FF is clear: on step 0, if flag 0x235 is set, sets flags
  * 0x7E2, 0x7E3, 0x7E4 and 0x7E8. Sets 0x1FF so the story phase's routine runs, and returns 0; at
  * step 0xFF it only returns 1. The callers seen ignore the result. */

@@ -61,7 +61,7 @@ void func_80101114(EVE_WORK *work) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_80101158(EVE_WORK *work) {
 }
 
@@ -106,7 +106,7 @@ void func_80101278(EVE_WORK *work) {
     }
 }
 
-/* Area routine that does nothing. */
+/* Does nothing. */
 void func_801012BC(EVE_WORK *work) {
 }
 

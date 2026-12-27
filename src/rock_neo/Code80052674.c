@@ -441,8 +441,9 @@ clear:
 #undef ABS_80052B04
 
 /* Carries an actor along with the object it stands on: adds the object's movement since the
-   last frame, turns the actor about it if it turned, and adds the change of heading. Nothing
-   is done for an object with id 0x80 or more. */
+   last frame, turns the actor's position about it by the change of its angles (skipped while its
+   x and y angles are both 0), and adds the change of heading. Nothing is done for an object
+   with id 0x80 or more. */
 void func_80053158(void *arg0, void *arg1) {
     typedef struct {
         s32 x;

@@ -2,9 +2,10 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Step 0 of scene 0, the walk through an exit: stops the pad and the player's objects,
- * and once the player can be interrupted gives the scene its cue list and the leaving
- * camera script for the exit's quarter turn, then goes to step 1. */
+/* Step 0 of scene 0, the walk through an exit: removes the player's shots and asks for
+ * control of the player (func_80042238, which stops the pad). Once that is given, sets the
+ * scene's cue list and the leaving camera script for the exit's quarter turn, then goes to
+ * step 1. */
 void func_80048620(void *arg) {
     typedef struct {
         u8 pad0[6];
@@ -193,7 +194,9 @@ void func_80048A40(s8 *scene) {
 
 /* Holds the forward key down for the player, as a scene, and moves scene 0 on when done.
  * The first walk ends when the scene's cue clock reaches 0x25; the second when it passes
- * the stage's entry in the byte table. Both leave the player with the pad ignored. */
+ * the byte table's entry for the stage that was left (read as the first walk starts). The
+ * clock runs from the start of the scene, so an entry of 0, which most stages have, ends
+ * the second walk at once. Both leave the player with the pad ignored. */
 void func_80048A9C(void *arg) {
     typedef struct {
         u8 pad0[0xBD];

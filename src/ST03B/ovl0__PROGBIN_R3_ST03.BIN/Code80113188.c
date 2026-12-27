@@ -117,7 +117,8 @@ s32 func_801136E8(PaletteAnim *anim);
 void func_801134F4(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
+/* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
+ * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801136E8(work)) {
@@ -139,8 +140,9 @@ void func_801134F4(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
- * the last step (next = -1) has run its full time. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
+ * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
+ * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
 s32 func_801136E8(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
@@ -218,7 +220,7 @@ void func_80113C50(void);
 
 /* Talk of event work 0x10: takes the player into mode 3, plays texture animation 1, shows a
  * message, plays animation 2, then releases the player, clears flag 0x60D and goes back to
- * waiting. Each animation is followed only up to its fourth step. */
+ * waiting. Each animation is followed until its four steps are done. */
 void func_801138D8(void *arg) {
     typedef struct {
         u8 pad0[8];
@@ -328,7 +330,7 @@ u8 func_80113CF8(void);
 void Sce_flag_on(s32);
 void func_80063BC8(s32, s32, s32, s32);
 
-/* Shows message 0x22 until the unlock test passes. The first time it passes: message 1, sets flags
+/* Shows message 0x22 until the ready test passes. The first time it passes: message 1, sets flags
  * 0x212, 0x235 and 0x7E5 to 0x7E7 and clears the byte at 0x800C1B88. After that: message 2. */
 void func_80113C50(void) {
     if (func_80113CF8()) {

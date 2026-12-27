@@ -3,7 +3,9 @@
 /* Keep these routines in link order. */
 /* Once a frame: tests every object queued as a mover against every object queued as solid, and stores the
    hit bits at 0x7C of the mover. After a hit the same mover is tested again, up to 9 hits in all.
-   List kinds: 0 and 2 carry only, 1 and 3 the full push; 4 to 7 build a stand-in body from a small record.
+   List kinds: 0 and 2 only push the mover out; 1 and 3 also let it stand and ride and hurt a squeezed player.
+   4 and 6 are kind 2, 5 and 7 are kind 3, for a stand-in body built from a small record. Kinds 0 and 1 use the
+   solid's angles. The fourth word of an entry is the damage of a squeeze.
    Both lists are emptied at the end. */
 void func_80051BE4(void) {
     typedef struct {
@@ -152,7 +154,8 @@ void func_80051BE4(void) {
     (((moved) == 0 || ((step) ^ (moved)) < 0) && ABS_80051F08((step) - (moved)) - 0x80000 > ABS_80051F08(moved))
 /* Tests an object against a solid object: pushes it out, lets it stand and ride on top, and hurts the
    player when squeezed (damage is added to the hit word). flags 0 means the solid's angles are applied.
-   Returns the hit bits of func_80052B04, or 0x4000 when the object has just left what it rode on. */
+   Returns the hit bits of func_80052B04, 0x4000 when the object has just left what it rode on (it keeps that
+   thing's speed), or 0 when there is no contact or it cannot be resolved. */
 s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s32 flags) {
     typedef struct {
         s32 x;

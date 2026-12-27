@@ -327,7 +327,8 @@ s32 func_80050C2C(void *arg) {
 /* Looks for a trigger slab (shape 0x100 and up) in the map cells around an object. Slabs with flag 0x8000 are tested
    at the point 64 units ahead, others at the object. On a hit writes the slab's centre, the object's yaw, the kind
    (high byte of the shape) and the flags word to found and returns 1; else zeroes kind and value and returns 0.
-   body_box may be 0. */
+   body_box may be 0. Its y values are taken off twice, here and in func_8004A060, so a trigger reaches further up
+   and down than a wall. The footprint test is not given the shape, so shapes 0x25 to 0x55 test as their plain kind. */
 s32 func_800514FC(void *arg, s32 *body_box, void *found) {
     typedef struct { s16 x, y, z, pad; } Pos_800514FC;
     typedef struct { u8 pad0[0x14]; Pos_800514FC pos; u8 pad1C[0x3A]; s16 yaw; } Actor_800514FC;

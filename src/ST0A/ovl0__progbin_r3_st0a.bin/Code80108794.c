@@ -3517,7 +3517,7 @@ s32 func_8010EF3C(u8 *actor) {
 
 M2C_UNK Big_actor01_r1_free();
 
-/* Action 0: has no code of its own and runs the routine of action 1. */
+/* Has no code of its own: only calls Big_actor01_r1_free. */
 void func_8010F0D4(void) {
     Big_actor01_r1_free();
 }
@@ -5337,7 +5337,7 @@ void Shot09_mode3(Projectile *shot) {
     shot->hit = 0;
 }
 
-/* Mode 2: gives the shot slot back. */
+/* Gives the shot slot back. */
 void Shot09_mode4(void) {
     ((void (*)())Shot_free)();
 }
