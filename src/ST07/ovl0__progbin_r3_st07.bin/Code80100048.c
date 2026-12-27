@@ -103,10 +103,10 @@ extern s8 Game_start_flags;
 
 /* Area routine of area 0: while bit 7 of Game_work+0x82 is set (the demonstration flag, a guess), starts
  * scene 0x0A once. */
-void St07_area0_run(void *work) {
-    if ((Game_start_flags & 0x80) && (M2C_FIELD(work, u8 *, 4) == 0)) {
+void St07_area0_run(SCE_AREA_WORK *work) {
+    if ((Game_start_flags & 0x80) && (work->step == 0)) {
         Sce_event_start(0xA);
-        M2C_FIELD(work, u8 *, 4) = (u8) (M2C_FIELD(work, u8 *, 4) + 1);
+        work->step++;
     }
 }
 
@@ -114,16 +114,16 @@ M2C_UNK Sce_event_start(M2C_UNK);
 extern s8 Game_story_phase;
 
 /* Area routine of area 5: starts scene 0x16 once, or scene 0x24 in story phase 6. */
-void St07_area5_run(void *work) {
+void St07_area5_run(SCE_AREA_WORK *work) {
     M2C_UNK scene_no;
 
-    if (M2C_FIELD(work, u8 *, 4) == 0) {
+    if (work->step == 0) {
         scene_no = 0x16;
         if (Game_story_phase == 6) {
             scene_no = 0x24;
         }
         Sce_event_start(scene_no);
-        M2C_FIELD(work, u8 *, 4) = (u8) (M2C_FIELD(work, u8 *, 4) + 1);
+        work->step++;
     }
 }
 
@@ -344,18 +344,18 @@ void Scene0A_cue_0_2(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0x82) {
         for (; i < 4; i++) {
-            u8 *effect = Effect_alloc();
+            EFFECT_WORK *effect = Effect_alloc();
 
-            effect[0] = 1;
-            effect[2] = 8;
-            *(s16 *)(effect + 0x1C) = -0x100;
-            *(s16 *)(effect + 0x1E) = -0x2A0 - i * 32;
-            *(s16 *)(effect + 0x20) = i * 63 + 0x118;
-            effect[3] = 0;
-            effect[0xC] = 0;
-            effect[0xD] = 0;
-            effect[9] = 6 - i * 2;
-            effect[6] |= 0x20;
+            effect->flags = 1;
+            effect->kind = 8;
+            effect->x = -0x100;
+            effect->y = -0x2A0 - i * 32;
+            effect->z = i * 63 + 0x118;
+            effect->variant = 0;
+            effect->xC = 0;
+            effect->xD = 0;
+            effect->act = 6 - i * 2;
+            effect->enable |= 0x20;
         }
     }
 }
@@ -390,7 +390,7 @@ void Effect_free(void *);
  * asks for area 2; at frame 0x82 starts two emitters of effect 0x08 (variant 1). */
 void Scene0A_cue_2_0(SCENE_WORK *scene) {
     s32 i;
-    u8 *emitter;
+    EFFECT_WORK *emitter;
 
     if (scene->cue_time == 0) {
         for (i = 0; i < 3; i++) {
@@ -406,27 +406,27 @@ void Scene0A_cue_2_0(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0x82) {
         emitter = Effect_alloc();
-        emitter[0] = 1;
-        emitter[2] = 8;
-        *(s16 *)(emitter + 0x1C) = -0x12;
-        emitter[3] = 1;
-        emitter[0xC] = 0;
-        emitter[0xD] = 0;
-        *(s16 *)(emitter + 0x1E) = -0x4F;
-        *(s16 *)(emitter + 0x20) = 0xC8;
-        emitter[9] = 8;
-        emitter[6] |= 0x20;
+        emitter->flags = 1;
+        emitter->kind = 8;
+        emitter->x = -0x12;
+        emitter->variant = 1;
+        emitter->xC = 0;
+        emitter->xD = 0;
+        emitter->y = -0x4F;
+        emitter->z = 0xC8;
+        emitter->act = 8;
+        emitter->enable |= 0x20;
         emitter = Effect_alloc();
-        *(s16 *)(emitter + 0x1C) = 0x1C;
-        emitter[0] = 1;
-        emitter[2] = 8;
-        emitter[3] = 1;
-        emitter[0xC] = 0;
-        emitter[0xD] = 0;
-        *(s16 *)(emitter + 0x1E) = -0x4F;
-        *(s16 *)(emitter + 0x20) = 0xC8;
-        emitter[9] = 4;
-        emitter[6] |= 0x20;
+        emitter->x = 0x1C;
+        emitter->flags = 1;
+        emitter->kind = 8;
+        emitter->variant = 1;
+        emitter->xC = 0;
+        emitter->xD = 0;
+        emitter->y = -0x4F;
+        emitter->z = 0xC8;
+        emitter->act = 4;
+        emitter->enable |= 0x20;
     }
 }
 
@@ -677,17 +677,17 @@ void Scene16_cue_2_0(SCENE_WORK *scene) {
 }
 
 /* Scene cue routine: puts the slot 1 actor in action 2, and in action 3 at frame 0x96. */
-void Scene16_cue_2_1(void *scene) {
+void Scene16_cue_2_1(SCENE_WORK *scene) {
     void *actor;
     void *actor2;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        actor = (void *)scene->actors[1];
         M2C_FIELD(actor, s8 *, 9) = 2;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x96) {
-        actor2 = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0x96) {
+        actor2 = (void *)scene->actors[1];
         M2C_FIELD(actor2, s8 *, 9) = 3;
         M2C_FIELD(actor2, s8 *, 0xA) = 0;
     }
@@ -695,44 +695,44 @@ void Scene16_cue_2_1(void *scene) {
 
 /* Scene cue routine: shows the slot 2 actor in action 1, then at set frames restarts the step of the slot 5
  * actor and changes the actions of slots 7 and 4. */
-void Scene16_cue_2_2(void *scene) {
+void Scene16_cue_2_2(SCENE_WORK *scene) {
     u8 *actor;
     u8 *part;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, u8 **, 0x2C);
+    if (scene->cue_time == 0) {
+        actor = scene->actors[2];
         M2C_FIELD(actor, s8 *, 9) = 1;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
         M2C_FIELD(actor, u8 *, 0) = (u8) (M2C_FIELD(actor, u8 *, 0) | 2);
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0xA) {
-        part = M2C_FIELD(scene, u8 **, 0x38);
+    if (scene->cue_time == 0xA) {
+        part = scene->actors[5];
         M2C_FIELD(part, s8 *, 0xA) = 0;
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x3C) {
-        part = M2C_FIELD(scene, u8 **, 0x40);
+    if (scene->cue_time == 0x3C) {
+        part = scene->actors[7];
         M2C_FIELD(part, s8 *, 9) = 4;
         M2C_FIELD(part, s8 *, 0xA) = 0;
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x41) {
-        part = M2C_FIELD(scene, u8 **, 0x34);
+    if (scene->cue_time == 0x41) {
+        part = scene->actors[4];
         M2C_FIELD(part, s8 *, 9) = 1;
         M2C_FIELD(part, s8 *, 0xA) = 0;
     }
 }
 
 /* Scene cue routine: puts the slot 1 actor in action 4, and in action 5 at frame 0x3C. */
-void Scene16_cue_2_3(void *scene) {
+void Scene16_cue_2_3(SCENE_WORK *scene) {
     void *actor;
     void *actor2;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        actor = (void *)scene->actors[1];
         M2C_FIELD(actor, s8 *, 9) = 4;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x3c) {
-        actor2 = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0x3c) {
+        actor2 = (void *)scene->actors[1];
         M2C_FIELD(actor2, s8 *, 9) = 5;
         M2C_FIELD(actor2, s8 *, 0xA) = 0;
     }
@@ -1036,17 +1036,17 @@ void Scene24_cue_2_0(SCENE_WORK *scene) {
 }
 
 /* Scene cue routine: releases the slot 1 actor's animation hold, and at frame 0x50 puts it in action 7. */
-void Scene24_cue_2_1(u8 *scene) {
-    u8 *actor;
+void Scene24_cue_2_1(SCENE_WORK *scene) {
+    OBJ_WORK *actor;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
-        actor = *(u8 **)(scene + 0x28);
-        actor[0xC] = 0;
+    if (scene->cue_time == 0) {
+        actor = scene->actors[1];
+        actor->xC = 0;
     }
-    if (*(s32 *)(scene + 0x10) == 0x50) {
-        actor = *(u8 **)(scene + 0x28);
-        actor[9] = 7;
-        actor[0xA] = 0;
+    if (scene->cue_time == 0x50) {
+        actor = scene->actors[1];
+        actor->act = 7;
+        actor->step = 0;
     }
 }
 
@@ -1103,33 +1103,33 @@ s32 Scene24_cue_2_3(SCENE_WORK *scene) {
 }
 
 /* Scene cue routine: on the first frame puts the slot 2 actor in action 6. */
-void Scene24_cue_2_4(void *scene) {
+void Scene24_cue_2_4(SCENE_WORK *scene) {
     void *actor;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, void **, 0x2C);
+    if (scene->cue_time == 0) {
+        actor = (void *)scene->actors[2];
         M2C_FIELD(actor, s8 *, 9) = 6;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
     }
 }
 
 /* Scene cue routine: on the first frame puts the slot 1 actor in action 9. */
-void Scene24_cue_2_5(void *scene) {
+void Scene24_cue_2_5(SCENE_WORK *scene) {
     void *actor;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        actor = (void *)scene->actors[1];
         M2C_FIELD(actor, s8 *, 9) = 9;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
     }
 }
 
 /* Scene cue routine: on the first frame puts the slot 1 actor in action 10. */
-void Scene24_cue_2_6(void *scene) {
+void Scene24_cue_2_6(SCENE_WORK *scene) {
     void *actor;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        actor = (void *)scene->actors[1];
         M2C_FIELD(actor, s8 *, 9) = 10;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
     }
@@ -1488,14 +1488,14 @@ void Actor00_r4_script_walk_slow(OBJ_WORK *actor) {
 
 /* Init of a scene actor: sets the model, animation 0, scale 0x200 and colour, goes to mode 1 and runs it at
  * once. */
-void Actor00_r22_init(void *arg0) {
-    u8 *work = arg0;
+void Actor00_r22_init(OBJ_WORK *arg0) {
+    OBJ_WORK *work = arg0;
 
     Obj_model_set(work, 0);
     Obj_anim_set(work, 0, 0);
-    *(s32 *)(work + 0x158) = 0x02000200;
-    *(s32 *)(work + 0x15C) = 0x42100200;
-    work[8]++;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x42100200;
+    work->mode++;
     Actor00_r22_play(work);
 }
 
@@ -1757,14 +1757,14 @@ void Actor0B_r10_v0_run(OBJ_WORK *actor) {
 
 /* Init of a scene actor: sets the model, animation 0, scale 0x200 and colour, goes to mode 1 and runs it at
  * once. */
-void Actor0B_r22_init(void *arg0) {
-    u8 *work = arg0;
+void Actor0B_r22_init(OBJ_WORK *arg0) {
+    OBJ_WORK *work = arg0;
 
     Obj_model_set(work, 0);
     Obj_anim_set(work, 0, 0);
-    *(s32 *)(work + 0x158) = 0x02000200;
-    *(s32 *)(work + 0x15C) = 0x42100200;
-    work[8]++;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x42100200;
+    work->mode++;
     Actor0B_r22_play(work);
 }
 
@@ -1866,14 +1866,14 @@ void Actor2B_r10_main(Actor_80102EA8 *actor) {
 
 /* Init of a scene actor: sets the model, animation 0, scale 0x200 and colour, goes to mode 1 and runs it at
  * once. */
-void Actor2B_r22_init(void *arg0) {
-    u8 *work = arg0;
+void Actor2B_r22_init(OBJ_WORK *arg0) {
+    OBJ_WORK *work = arg0;
 
     Obj_model_set(work, 0);
     Obj_anim_set(work, 0, 0);
-    *(s32 *)(work + 0x158) = 0x02000200;
-    *(s32 *)(work + 0x15C) = 0x42100200;
-    work[8]++;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x42100200;
+    work->mode++;
     Actor2B_r22_play(work);
 }
 
@@ -2490,9 +2490,9 @@ void Small_obj14_act_fly(void *arg) {
 }
 
 /* Action 2: turns the object on two axes by fixed steps. */
-void Small_obj14_act_spin(void *object) {
-    M2C_FIELD(object, u16 *, 0xC) = (u16) (M2C_FIELD(object, u16 *, 0xC) + 0x18);
-    M2C_FIELD(object, u16 *, 0xE) = (u16) (M2C_FIELD(object, u16 *, 0xE) + 0x14);
+void Small_obj14_act_spin(SMALL_OBJ_WORK *object) {
+    *(u16 *)&object->xC = (u16) (*(u16 *)&object->xC + 0x18);
+    *(u16 *)&object->xE = (u16) (*(u16 *)&object->xE + 0x14);
 }
 
 extern void (*Small_obj14_act_tbl[])(u8 *);
@@ -2501,43 +2501,43 @@ void RotMatrix(void *, void *);
 void ScaleMatrix(void *, void *);
 /* A small object a scene sends about: set up on the first frame, then runs its action and rebuilds its
  * matrix from the angles, at scale 0x200 (0x100 in action 2). */
-void Small_obj14_main(u8 *object) {
+void Small_obj14_main(SMALL_OBJ_WORK *object) {
     s32 scale[4];
     s16 angles[4];
     s32 rotation[8];
     u8 code[8];
 
-    if (object[8] == 0) {
-        object[0] |= 6;
+    if (object->mode == 0) {
+        object->flags |= 6;
         code[0] = 0;
         Obj_model_set(object, (s32)code);
-        *(s32 *)(object + 0x40) = 0x808080;
-        *(s16 *)(object + 0x10) = 0;
-        *(s16 *)(object + 0xC) = 0;
-        *(s16 *)(object + 0xE) = 0xC00;
-        *(s16 *)(object + 0x44) = 0;
-        *(s16 *)(object + 0x46) = 0;
-        object[8]++;
+        object->color = 0x808080;
+        *(s16 *)&object->examine_box = 0;
+        *(s16 *)&object->xC = 0;
+        *(s16 *)&object->xE = 0xC00;
+        M2C_FIELD(object, s16 *, 0x44) = 0;
+        M2C_FIELD(object, s16 *, 0x46) = 0;
+        object->mode++;
     } else {
-        Small_obj14_act_tbl[object[9]](object);
+        Small_obj14_act_tbl[object->act](object);
     }
-    *(s32 *)(object + 0x18) = 0x1000;
-    *(s32 *)(object + 0x20) = 0x1000;
-    *(s32 *)(object + 0x28) = 0x1000;
-    *(s32 *)(object + 0x1C) = 0;
-    *(s32 *)(object + 0x24) = 0;
-    *(s32 *)(object + 0x2C) = 0;
-    *(s32 *)(object + 0x30) = 0;
-    *(s32 *)(object + 0x34) = 0;
-    if (object[9] == 2) {
+    object->rotation[0] = 0x1000;
+    object->rotation[2] = 0x1000;
+    object->rotation[4] = 0x1000;
+    object->rotation[1] = 0;
+    object->rotation[3] = 0;
+    M2C_FIELD(object, s32 *, 0x2C) = 0;
+    M2C_FIELD(object, s32 *, 0x30) = 0;
+    M2C_FIELD(object, s32 *, 0x34) = 0;
+    if (object->act == 2) {
         scale[0] = scale[1] = scale[2] = 0x100;
     } else {
         scale[0] = scale[1] = scale[2] = 0x200;
     }
-    ScaleMatrix(object + 0x18, scale);
-    angles[0] = *(u16 *)(object + 0xC);
-    angles[1] = *(u16 *)(object + 0xE);
-    angles[2] = *(u16 *)(object + 0x44);
+    ScaleMatrix(object->rotation, scale);
+    angles[0] = *(u16 *)&object->xC;
+    angles[1] = *(u16 *)&object->xE;
+    angles[2] = M2C_FIELD(object, u16 *, 0x44);
     rotation[0] = 0x1000;
     rotation[1] = 0;
     rotation[2] = 0x1000;
@@ -2547,7 +2547,7 @@ void Small_obj14_main(u8 *object) {
     rotation[6] = 0;
     rotation[7] = 0;
     RotMatrix(angles, rotation);
-    MulMatrix(object + 0x18, rotation);
+    MulMatrix(object->rotation, rotation);
 }
 
 extern void (*D_80106C1C[])();
@@ -2555,130 +2555,130 @@ extern void (*D_80106C14[])();
 
 /* Effect 0x08: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
  * drawn; otherwise it is one of the drawn particles that an emitter made. */
-void Effect08_main(u8 *work) {
+void Effect08_main(EFFECT_WORK *work) {
     void (*handler)();
 
-    if (M2C_FIELD(work, s8 *, 0xD) == 0) {
-        handler = D_80106C14[work[3]];
+    if ((s8)work->xD == 0) {
+        handler = D_80106C14[work->variant];
     } else {
-        handler = D_80106C1C[work[3]];
+        handler = D_80106C1C[work->variant];
     }
     handler();
 }
 
 /* Emitter, variant 0: every eighth frame starts a sprite of effect 0x08 at its position. */
-void Effect08_v0_emit(u8 *emitter) {
-    u8 *sprite;
+void Effect08_v0_emit(EFFECT_WORK *emitter) {
+    EFFECT_WORK *sprite;
 
-    if (!(emitter[9] & 7)) {
+    if (!(emitter->act & 7)) {
         sprite = Effect_alloc();
         if (sprite != 0) {
-            sprite[0] = 3;
-            sprite[2] = 8;
-            sprite[0xD] = 1;
-            sprite[3] = 0;
-            sprite[0xC] = 0;
-            sprite[0xE] = 0x14;
-            *(u16 *)(sprite + 0x20) = *(u16 *)(emitter + 0x20);
-            *(u16 *)(sprite + 0x1C) = *(u16 *)(emitter + 0x1C);
-            *(u16 *)(sprite + 0x1E) = *(u16 *)(emitter + 0x1E);
-            *(u32 *)(sprite + 0x14) = 0x3D48000E;
-            *(u32 *)(sprite + 0x18) = 0x2E808080;
-            sprite[0x22] = 0x20;
-            sprite[0x23] = 0;
-            *(u16 *)(sprite + 0x24) = (rand() & 7) + 0x10;
+            sprite->flags = 3;
+            sprite->kind = 8;
+            sprite->xD = 1;
+            sprite->variant = 0;
+            sprite->xC = 0;
+            sprite->xE = 0x14;
+            sprite->z = (u16)emitter->z;
+            sprite->x = (u16)emitter->x;
+            sprite->y = (u16)emitter->y;
+            sprite->sprite_texture = 0x3D48000E;
+            sprite->sprite_color = 0x2E808080;
+            sprite->sprite_u = 0x20;
+            sprite->sprite_v = 0;
+            sprite->sprite_size = (rand() & 7) + 0x10;
         }
     }
-    emitter[9]++;
+    emitter->act++;
 }
 
 /* Sprite, variant 0: drawn only in shot 1. Moves up and grows while its life (byte 0xE, 20 frames) runs
  * down, then frees itself. */
-void Effect08_v0_run(u8 *sprite) {
+void Effect08_v0_run(EFFECT_WORK *sprite) {
     if (Scene_shot == 1) {
-        sprite[0] |= 2;
+        sprite->flags |= 2;
     } else {
-        sprite[0] &= 0xFD;
+        sprite->flags &= 0xFD;
     }
-    if (*(s8 *)(sprite + 0xE) > 0) {
-        switch (*(s8 *)(sprite + 0xE)) {
+    if ((s8)sprite->xE > 0) {
+        switch ((s8)sprite->xE) {
         case 5:
         case 10:
         case 15:
-            sprite[0x22] += 0x20;
+            sprite->sprite_u += 0x20;
             break;
         }
-        *(u16 *)(sprite + 0x1E) = (u16)(*(u16 *)(sprite + 0x1E) - 1) - (s8)((s8)sprite[0xE] / 3);
-        *(u16 *)(sprite + 0x24) += (s8)((s8)sprite[0xE] / 6) + 1;
-        sprite[0xE]--;
+        *(u16 *)&sprite->y = (u16)((u16)sprite->y - 1) - (s8)((s8)((u8 *)sprite)[0xE] / 3);
+        *(u16 *)&sprite->sprite_size += (s8)((s8)((u8 *)sprite)[0xE] / 6) + 1;
+        sprite->xE--;
     } else {
         Effect_free(sprite);
     }
 }
 
 /* Emitter, variant 1: every eighth frame starts a sprite of effect 0x08 near its position. */
-void Effect08_v1_emit(u8 *emitter) {
-    u8 *sprite;
+void Effect08_v1_emit(EFFECT_WORK *emitter) {
+    EFFECT_WORK *sprite;
 
-    if (!(emitter[9] & 7)) {
+    if (!(emitter->act & 7)) {
         sprite = Effect_alloc();
         if (sprite != NULL) {
-            sprite[0] = 3;
-            sprite[2] = 8;
-            sprite[3] = 1;
-            sprite[0xC] = 0;
-            sprite[0xD] = 1;
-            sprite[0xE] = 0x20;
-            *(s16 *)(sprite + 0x20) = *(u16 *)(emitter + 0x20) + (rand() & 3);
-            *(s16 *)(sprite + 0x1C) = *(u16 *)(emitter + 0x1C) + (rand() & 3);
-            *(s16 *)(sprite + 0x1E) = *(u16 *)(emitter + 0x1E);
-            *(s32 *)(sprite + 0x14) = 0x3D4E002E;
-            *(s32 *)(sprite + 0x18) = 0x2E404040;
-            sprite[0x22] = 0x20;
-            sprite[0x23] = 0;
-            *(s16 *)(sprite + 0x24) = (rand() & 3) + 0x12;
+            sprite->flags = 3;
+            sprite->kind = 8;
+            sprite->variant = 1;
+            sprite->xC = 0;
+            sprite->xD = 1;
+            sprite->xE = 0x20;
+            sprite->z = (u16)emitter->z + (rand() & 3);
+            sprite->x = (u16)emitter->x + (rand() & 3);
+            sprite->y = (u16)emitter->y;
+            sprite->sprite_texture = 0x3D4E002E;
+            sprite->sprite_color = 0x2E404040;
+            sprite->sprite_u = 0x20;
+            sprite->sprite_v = 0;
+            sprite->sprite_size = (rand() & 3) + 0x12;
         }
     }
-    emitter[9]++;
+    emitter->act++;
 }
 
 /* Sprite, variant 1: drawn only in shot 3. Darkens and moves up (faster for the last 16 frames), then frees
  * itself. */
-void Effect08_v1_run(u8 *sprite)
+void Effect08_v1_run(EFFECT_WORK *sprite)
 {
     if (Scene_shot == 3 && Scene_cue_time > 0) {
-        sprite[0] |= 2;
+        sprite->flags |= 2;
     } else {
-        sprite[0] &= 0xFD;
+        sprite->flags &= 0xFD;
     }
-    if (*(s8 *)(sprite + 0xE) > 0) {
-        *(s32 *)(sprite + 0x18) += 0xFFFDFDFE;
-        if (*(s8 *)(sprite + 0xE) >= 0x11) {
-            *(u16 *)(sprite + 0x1E) -= 1;
+    if ((s8)sprite->xE > 0) {
+        sprite->sprite_color += 0xFFFDFDFE;
+        if ((s8)sprite->xE >= 0x11) {
+            sprite->y -= 1;
         } else {
-            *(u16 *)(sprite + 0x1E) -= 2;
+            sprite->y -= 2;
         }
-        sprite[0xE]--;
+        sprite->xE--;
     } else {
         Effect_free(sprite);
     }
 }
 
-M2C_UNK Effect0D_v1_run(void *);
+M2C_UNK Effect0D_v1_run(EFFECT_WORK *);
 s32 rand();
 
 /* Init of the drifting sprite: fade level 0, width 8, random byte 0x22; runs the first frame at once. */
-void Effect0D_v1_init(void *sprite) {
-    M2C_FIELD(sprite, s8 *, 0xD) = 0;
-    M2C_FIELD(sprite, s32 *, 0x14) = 0x3D48002E;
-    M2C_FIELD(sprite, u8 *, 0) = (u8) (M2C_FIELD(sprite, u8 *, 0) | 0x22);
-    M2C_FIELD(sprite, s8 *, 0x22) = (s8) (((rand() & 3) << 5) + 0x20);
-    M2C_FIELD(sprite, s8 *, 0x23) = 0;
+void Effect0D_v1_init(EFFECT_WORK *sprite) {
+    sprite->xD = 0;
+    sprite->sprite_texture = 0x3D48002E;
+    sprite->flags = (u8) (sprite->flags | 0x22);
+    sprite->sprite_u = (s8) (((rand() & 3) << 5) + 0x20);
+    sprite->sprite_v = 0;
     M2C_FIELD(sprite, s16 *, 0x26) = 0;
     M2C_FIELD(sprite, s32 *, 0x38) = 0x80000;
     M2C_FIELD(sprite, s16 *, 0x3E) = 0;
     M2C_FIELD(sprite, s16 *, 0x3C) = 0;
-    M2C_FIELD(sprite, u8 *, 8) = (u8) (M2C_FIELD(sprite, u8 *, 8) + 1);
+    sprite->mode++;
     Effect0D_v1_run(sprite);
 }
 
@@ -2688,52 +2688,52 @@ void Effect0D_v1_init(void *sprite) {
  * writes double constants wrongly, so each constant is given as the bits of the double. The tests of the
  * pointer do nothing: they only split the block, so that the constant is loaded ahead of the other
  * argument as in the original. */
-M2C_UNK Effect0D_v1_run(void *arg) {
+M2C_UNK Effect0D_v1_run(EFFECT_WORK *arg) {
     s32 rsin();
     double func_80069630(s32);
     double func_80069870(double, long long);
     double func_80069038(double, long long);
     s32 func_80069530(double);
-    u8 *sprite = arg;
+    EFFECT_WORK *sprite = arg;
     double value;
     long long amount;
     s32 sway;
 
-    if (sprite[9] == 0) {
-        if (++*(s8 *)(sprite + 0xD) == 0x20) {
-            sprite[9]++;
+    if (sprite->act == 0) {
+        if (++*(s8 *)&sprite->xD == 0x20) {
+            sprite->act++;
         }
     } else {
-        if (--*(s8 *)(sprite + 0xD) == 0) {
-            sprite[8]++;
+        if (--*(s8 *)&sprite->xD == 0) {
+            sprite->mode++;
         }
     }
-    value = func_80069630(*(s32 *)(sprite + 0x30));
+    value = func_80069630(M2C_FIELD(sprite, s32 *, 0x30));
     amount = 0x40C3333333333333LL; /* 9830.4 */
     if (sprite != NULL) {
         sway = 0;
     }
-    *(s32 *)(sprite + 0x30) = func_80069530(func_80069870(value, amount));
-    value = func_80069630(*(s32 *)(sprite + 0x38));
+    M2C_FIELD(sprite, s32 *, 0x30) = func_80069530(func_80069870(value, amount));
+    value = func_80069630(M2C_FIELD(sprite, s32 *, 0x38));
     amount = 0x40B999999999999ALL; /* 6553.6 */
     if (sprite != NULL) {
         sway = 0;
     }
-    *(s32 *)(sprite + 0x38) = func_80069530(func_80069038(value, amount));
-    value = func_80069630(*(s16 *)(sprite + 0x3C));
+    M2C_FIELD(sprite, s32 *, 0x38) = func_80069530(func_80069038(value, amount));
+    value = func_80069630(M2C_FIELD(sprite, s16 *, 0x3C));
     amount = 0x4060000000000000LL; /* 128.0 */
     if (sprite != NULL) {
         sway = 0;
     }
-    *(s16 *)(sprite + 0x3C) = func_80069530(func_80069038(value, amount));
-    *(s16 *)(sprite + 0x3E) += 0x89;
-    sway = rsin(*(s16 *)(sprite + 0x3E)) << 4;
-    *(s16 *)(sprite + 0x1C) = (*(s32 *)(sprite + 0x2C) + sway) >> 16;
-    *(s16 *)(sprite + 0x1E) = *(s32 *)(sprite + 0x30) >> 16;
-    *(s16 *)(sprite + 0x20) = *(s32 *)(sprite + 0x34) >> 16;
-    *(s16 *)(sprite + 0x24) = *(s32 *)(sprite + 0x38) >> 16;
-    *(s32 *)(sprite + 0x18) = *(s8 *)(sprite + 0xD) * 0x10101 + 0x2E000000;
-    *(s16 *)(sprite + 0x26) = *(s16 *)(sprite + 0x3C) >> 8;
+    M2C_FIELD(sprite, s16 *, 0x3C) = func_80069530(func_80069038(value, amount));
+    M2C_FIELD(sprite, s16 *, 0x3E) += 0x89;
+    sway = rsin(M2C_FIELD(sprite, s16 *, 0x3E)) << 4;
+    sprite->x = (M2C_FIELD(sprite, s32 *, 0x2C) + sway) >> 16;
+    sprite->y = M2C_FIELD(sprite, s32 *, 0x30) >> 16;
+    sprite->z = M2C_FIELD(sprite, s32 *, 0x34) >> 16;
+    sprite->sprite_size = M2C_FIELD(sprite, s32 *, 0x38) >> 16;
+    sprite->sprite_color = (s8)sprite->xD * 0x10101 + 0x2E000000;
+    M2C_FIELD(sprite, s16 *, 0x26) = M2C_FIELD(sprite, s16 *, 0x3C) >> 8;
 }
 
 /* Mode 1: frees the effect. */
@@ -2744,32 +2744,32 @@ void Effect0D_v1_free(void) {
 s32 rand();
 
 /* Init of the emitter: waits 30 to 37 frames before its first sprite. */
-void Effect0D_v0_init(void *emitter) {
-    M2C_FIELD(emitter, s8 *, 0xD) = (s8) ((rand() & 7) + 0x1E);
-    M2C_FIELD(emitter, u8 *, 8) = (u8) (M2C_FIELD(emitter, u8 *, 8) + 1);
+void Effect0D_v0_init(EFFECT_WORK *emitter) {
+    emitter->xD = (s8) ((rand() & 7) + 0x1E);
+    emitter->mode++;
 }
 
 /* Emitter: each time its count runs out, starts a variant 1 sprite at its position and draws a new count of
  * 30 to 37 frames. */
-void Effect0D_v0_emit(u8 *emitter) {
-    u8 *sprite;
-    s32 count = emitter[0xD] - 1;
+void Effect0D_v0_emit(EFFECT_WORK *emitter) {
+    EFFECT_WORK *sprite;
+    s32 count = emitter->xD - 1;
 
-    emitter[0xD] = count;
+    emitter->xD = count;
     if ((count << 24) == 0) {
         sprite = Effect_alloc();
         if (sprite != NULL) {
-            sprite[0] = 1;
-            sprite[2] = 0xD;
-            sprite[3] = 1;
-            sprite[0xC] = 0xD;
-            *(u8 **)(sprite + 0x28) = emitter;
-            sprite[6] |= 0x20;
-            *(s32 *)(sprite + 0x2C) = *(s16 *)(emitter + 0x1C) << 16;
-            *(s32 *)(sprite + 0x30) = *(s16 *)(emitter + 0x1E) << 16;
-            *(s32 *)(sprite + 0x34) = *(s16 *)(emitter + 0x20) << 16;
+            sprite->flags = 1;
+            sprite->kind = 0xD;
+            sprite->variant = 1;
+            sprite->xC = 0xD;
+            M2C_FIELD(sprite, u8 **, 0x28) = emitter;
+            sprite->enable |= 0x20;
+            M2C_FIELD(sprite, s32 *, 0x2C) = emitter->x << 16;
+            M2C_FIELD(sprite, s32 *, 0x30) = emitter->y << 16;
+            M2C_FIELD(sprite, s32 *, 0x34) = emitter->z << 16;
         }
-        emitter[0xD] = (rand() & 7) + 0x1E;
+        emitter->xD = (rand() & 7) + 0x1E;
     }
 }
 
@@ -2782,13 +2782,13 @@ extern void (*Effect0D_v0_mode_tbl[])();
 extern void (*Effect0D_v1_mode_tbl[])();
 
 /* Effect 0x0D: variant 0 is an emitter, any other the sprite it leaves; each has its own mode table. */
-void Effect0D_main(u8 *actor) {
+void Effect0D_main(EFFECT_WORK *actor) {
     void (*handler)();
 
-    if (actor[3] == 0) {
-        handler = Effect0D_v0_mode_tbl[actor[8]];
+    if (actor->variant == 0) {
+        handler = Effect0D_v0_mode_tbl[actor->mode];
     } else {
-        handler = Effect0D_v1_mode_tbl[actor[8]];
+        handler = Effect0D_v1_mode_tbl[actor->mode];
     }
     handler();
 }
@@ -2797,17 +2797,17 @@ u8 *Effect_alloc(void);
 
 /* Starts an emitter of effect 0x0D (variant 0) at a position; returns it, or 0 if no effect slot is free. */
 u8 *Effect0D_spawn(u16 *pos) {
-    u8 *effect = Effect_alloc();
+    EFFECT_WORK *effect = Effect_alloc();
 
     if (effect != 0) {
-        effect[0] = 1;
-        effect[2] = 0xD;
-        effect[0xC] = 0xD;
-        *(u16 *)(effect + 0x1C) = pos[0];
-        *(u16 *)(effect + 0x1E) = pos[1];
-        *(u16 *)(effect + 0x20) = pos[2];
-        effect[3] = 0;
-        effect[6] |= 0x20;
+        effect->flags = 1;
+        effect->kind = 0xD;
+        effect->xC = 0xD;
+        effect->x = pos[0];
+        effect->y = pos[1];
+        effect->z = pos[2];
+        effect->variant = 0;
+        effect->enable |= 0x20;
         return effect;
     }
     return 0;

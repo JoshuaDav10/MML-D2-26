@@ -156,48 +156,48 @@ extern SCE_TBL D_80114EB8;
    work of kind 0x0D; when the flag is set later, locks an exit and starts scene 0x14.
    When flag 0x10 is set, starts scene 0x15 and unlocks the exit, then spawns variant 1
    of the event work. The step is byte 4 of the work. */
-void St0A_area0_phase1_run(u8 *work) {
-    u8 *event;
+void St0A_area0_phase1_run(SCE_AREA_WORK *work) {
+    EVE_OBJ_WORK *event;
 
-    switch (work[4]) {
+    switch (work->step) {
     case 0:
         if (Sce_flag_test(0x26) == 0) {
             Sce_actor_spawn_table(&D_80114EB8);
             event = Eve_work_alloc();
             if (event != NULL) {
-                event[0] = 1;
-                event[2] = 0xD;
-                event[4] = 0;
-                event[3] = 0;
+                event->flags = 1;
+                event->kind = 0xD;
+                event->x4 = 0;
+                event->variant = 0;
             }
-            work[4] = 1;
+            work->step = 1;
         } else {
-            work[4] = 0xFF;
+            work->step = 0xFF;
         }
         break;
     case 1:
         if (Sce_flag_test(0x26) != 0) {
             Sce_event_start(0x14);
             Sce_exit_lock_set(1, 1, 1);
-            work[4] = 2;
+            work->step = 2;
         }
         break;
     case 2:
         if (Sce_flag_test(0x10) != 0) {
             Sce_event_start(0x15);
             Sce_exit_lock_set(1, 0, 0);
-            work[4] = 3;
+            work->step = 3;
         }
         break;
     case 3:
         event = Eve_work_alloc();
         if (event != NULL) {
-            event[0] = 1;
-            event[2] = 0xD;
-            event[4] = 0;
-            event[3] = 1;
+            event->flags = 1;
+            event->kind = 0xD;
+            event->x4 = 0;
+            event->variant = 1;
         }
-        work[4] = 0xFF;
+        work->step = 0xFF;
         break;
     }
 }
@@ -1106,7 +1106,7 @@ void Actor00_r1_init(OBJ_WORK *work) {
     Actor00_r1_play(work);
 }
 
-s32 Actor00_r1_damage_take(u8 *work);
+s32 Actor00_r1_damage_take(OBJ_WORK *work);
 void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 extern void (*Actor00_r1_act_tbl[])(void *);
 
@@ -1561,7 +1561,7 @@ typedef struct {
 void Actor00_r1_act_die(Actor_8010B0C4 *actor) {
     State_8010B0C4 *state = &actor->state;
     s32 i;
-    u8 *effect;
+    EFFECT_WORK *effect;
     s32 hit;
 
     switch (actor->stage) {
@@ -1573,12 +1573,12 @@ void Actor00_r1_act_die(Actor_8010B0C4 *actor) {
                     if (effect == NULL) {
                         break;
                     }
-                    effect[0] = 3;
-                    effect[2] = 0x83;
-                    effect[3] = 0;
-                    *(s16 *)(effect + 0x1C) = actor->parts[D_80115924[actor->sub][i]].x;
-                    *(s16 *)(effect + 0x1E) = actor->parts[D_80115924[actor->sub][i]].y - i * 0xC;
-                    *(s16 *)(effect + 0x20) = actor->parts[D_80115924[actor->sub][i]].z;
+                    effect->flags = 3;
+                    effect->kind = 0x83;
+                    effect->variant = 0;
+                    M2C_FIELD(effect, s16 *, 0x1C) = actor->parts[D_80115924[actor->sub][i]].x;
+                    M2C_FIELD(effect, s16 *, 0x1E) = actor->parts[D_80115924[actor->sub][i]].y - i * 0xC;
+                    M2C_FIELD(effect, s16 *, 0x20) = actor->parts[D_80115924[actor->sub][i]].z;
                 }
                 actor->sub = (actor->sub + 1) & 3;
             }
@@ -1684,62 +1684,62 @@ s32 Hit_side_calc(void *, void *, s16, s32);
    left it starts four puffs and sets action 3. Otherwise, with flag 8, a hit with bit 0x20000000 or
    enough added-up damage (parameter byte 0x19) turns the actor and sets action 2 (leap back) for a hit from
    the front or action 1 (leap forward) for one from behind. Flashes the colour. Returns 1 always. */
-s32 Actor00_r1_damage_take(u8 *work) {
-    u8 *st = work + 0x348;
+s32 Actor00_r1_damage_take(OBJ_WORK *work) {
+    u8 *st = (u8 *)work + 0x348;
     s32 damage = M2C_FIELD(work, s32 *, 0x35C) & 0xFFFFFF;
     s16 i;
     s32 turn;
-    u8 *part;
+    EFFECT_WORK *part;
     u8 *joint1;
     u8 *joint2;
     u8 *joint3;
 
     if (damage != 0) {
         if (M2C_FIELD(work, s32 *, 0x35C) & 0x38000000) {
-            M2C_FIELD(work, s16 *, 0xB2) = M2C_FIELD(work, u16 *, 0x6E);
-            M2C_FIELD(work, s16 *, 0x6E) -= damage;
-            if (M2C_FIELD(work, s16 *, 0x6E) <= 0) {
-                M2C_FIELD(work, s16 *, 0x6E) = M2C_FIELD(work, s16 *, 0xB2) = -1;
+            work->life_before = (u16)work->life;
+            work->life -= damage;
+            if (work->life <= 0) {
+                work->life = work->life_before = -1;
                 M2C_FIELD(work, u16 *, 0x348) &= 0xFFF3;
-                damage = Actor_param_tbl[work[2]][0x19];
+                damage = Actor_param_tbl[work->kind][0x19];
                 for (i = 0; i < 4; i++) {
                     part = (u8 *)Effect_alloc();
                     if (part == NULL) {
                         break;
                     }
-                    part[0] = 1;
-                    part[2] = 0x83;
-                    part[3] = 3;
-                    joint1 = work + D_80115934[i] * 8;
+                    part->flags = 1;
+                    part->kind = 0x83;
+                    part->variant = 3;
+                    joint1 = (u8 *)work + D_80115934[i] * 8;
                     M2C_FIELD(part, u16 *, 0x1C) = M2C_FIELD(joint1, u16 *, 0x180);
-                    joint2 = work + D_80115934[i] * 8;
+                    joint2 = (u8 *)work + D_80115934[i] * 8;
                     M2C_FIELD(part, u16 *, 0x1E) = M2C_FIELD(joint2, u16 *, 0x182) - i * 12;
-                    joint3 = work + D_80115934[i] * 8;
+                    joint3 = (u8 *)work + D_80115934[i] * 8;
                     M2C_FIELD(part, u16 *, 0x20) = M2C_FIELD(joint3, u16 *, 0x184);
                 }
-                work[9] = 3;
-                M2C_FIELD(work, s16 *, 0xA) = 0;
+                work->act = 3;
+                *(s16 *)&work->step = 0;
             }
             if (M2C_FIELD(st, u16 *, 0) & 8) {
                 M2C_FIELD(st, s16 *, 0xA) += damage;
-                if ((M2C_FIELD(st, s32 *, 0x14) & 0x20000000) || M2C_FIELD(st, s16 *, 0xA) >= Actor_param_tbl[work[2]][0x19]) {
-                    Sound_call2(0xA2, (void *)(work + 0x14));
-                    turn = Hit_side_calc(work + 0x14, st + 0x1C, M2C_FIELD(work, s16 *, 0x56), 0);
-                    M2C_FIELD(work, s16 *, 0x56) = turn + 0x800;
+                if ((M2C_FIELD(st, s32 *, 0x14) & 0x20000000) || M2C_FIELD(st, s16 *, 0xA) >= Actor_param_tbl[work->kind][0x19]) {
+                    Sound_call2(0xA2, (void *)(&work->x));
+                    turn = Hit_side_calc(&work->x, st + 0x1C, work->heading, 0);
+                    work->heading = turn + 0x800;
                     if (turn & 0xFFFF0000) {
-                        work[9] = 1;
+                        work->act = 1;
                     } else {
-                        work[9] = 2;
+                        work->act = 2;
                     }
                     M2C_FIELD(st, s16 *, 0xA) = 0;
                 }
-                M2C_FIELD(work, s16 *, 0xA) = 0;
+                *(s16 *)&work->step = 0;
             } else {
-                Sound_call2(0xA0, (void *)(work + 0x14));
+                Sound_call2(0xA0, (void *)(&work->x));
             }
-            M2C_FIELD(work, s16 *, 0x15E) = 0x7FFF;
+            work->color = 0x7FFF;
         } else {
-            Sound_call2(0xA3, (void *)(work + 0x14));
+            Sound_call2(0xA3, (void *)(&work->x));
         }
     }
     return 1;
@@ -2855,7 +2855,7 @@ void Npc_init(SpawnActor *actor) {
 
 extern ActorParams Npc_shadow_tbl[];
 s32 func_80107380(struct ACTOR_WORK *, s16, s32);
-void Npc_talk_try(UpdateActor *);
+void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
 /* One frame of a townsperson; does nothing while the player is out of its range.
@@ -3809,11 +3809,11 @@ void Npc_act_talk_save_listen(NPC_WORK *actor) {
 /* Talk that led to the save screen: once the game is back in play (routine
    3), clears the text tasks, shows message 0xDC and goes back one step. */
 void Npc_act_talk_save_after(void *actor_ptr) {
-    u8 *actor = actor_ptr;
+    NPC_WORK *actor = actor_ptr;
     if (*(s8 *)&Game_work == 3) {
         MojiTaskKill();
         MojiTaskExec2(0, 0xDC);
-        actor[0x34B]--;
+        actor->talk_step--;
     }
 }
 
@@ -3887,10 +3887,10 @@ extern NpcActor *Player_examine_obj;
 /* If this actor is the one the player examines, starts a talk: action 6 for
    kind 0x34, 7 for kind 0x11, 8 for kind 0x49, else 4; talk step 0, flag 4
    set and flag 2 cleared. */
-void Npc_talk_try(UpdateActor *actor) {
-    u8 *work = (u8 *)actor;
+void Npc_talk_try(NPC_WORK *actor) {
+    NPC_WORK *work = (u8 *)actor;
     u8 *examined = (u8 *)Player_examine_obj;
-    u8 *talk_state = work + 0x348;
+    u8 *talk_state = &work->talk_flags;
 
     if (examined == work) {
         if (examined[2] == 0x34) {
@@ -4434,7 +4434,7 @@ u8 *Actor_alloc(void);
    variants 1 and 3 have 6, each with 8 particles. data is the address of the first source point; the next
    sources use the 8-byte points after it. Returns NULL when no slot is free or for any other variant. */
 u8 *Actor12_spawn(u8 *owner, u8 style, s32 data) {
-    u8 *effect;
+    OBJ_WORK *effect;
     TrailWork *trail;
     u8 i;
     u8 j;
@@ -4443,30 +4443,30 @@ u8 *Actor12_spawn(u8 *owner, u8 style, s32 data) {
     if (effect == NULL) {
         return NULL;
     }
-    trail = (TrailWork *) (effect + 0x88);
-    effect[0] = 1;
-    effect[2] = 0x12;
-    effect[4] = 0;
-    effect[3] = style;
-    *(s32 *) (effect + 0xC) = 0;
+    trail = (TrailWork *) (&effect->model);
+    effect->flags = 1;
+    effect->kind = 0x12;
+    effect->x4 = 0;
+    effect->variant = style;
+    *(s32 *)&effect->xC = 0;
     switch ((s8) style) {
     case 0:
-        effect[0x88] = 0;
-        effect[0x8B] = 3;
-        effect[0x93] = 1;
-        *(s32 *) (effect + 0x98) = 0x2E808080;
+        *(u8 *)&effect->model = 0;
+        M2C_FIELD(effect, u8 *, 0x8B) = 3;
+        M2C_FIELD(effect, u8 *, 0x93) = 1;
+        effect->anim_step = 0x2E808080;
         break;
     case 1:
-        effect[0x88] = 1;
-        effect[0x8B] = 6;
-        effect[0x93] = 1;
-        *(s32 *) (effect + 0x98) = 0x2E404040;
+        *(u8 *)&effect->model = 1;
+        M2C_FIELD(effect, u8 *, 0x8B) = 6;
+        M2C_FIELD(effect, u8 *, 0x93) = 1;
+        effect->anim_step = 0x2E404040;
         break;
     case 3:
-        effect[0x88] = 4;
-        effect[0x8B] = 6;
-        effect[0x93] = 2;
-        *(s32 *) (effect + 0x98) = 0x2E404040;
+        *(u8 *)&effect->model = 4;
+        M2C_FIELD(effect, u8 *, 0x8B) = 6;
+        M2C_FIELD(effect, u8 *, 0x93) = 2;
+        effect->anim_step = 0x2E404040;
         break;
     default:
         Actor_free(effect);

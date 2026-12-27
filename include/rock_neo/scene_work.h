@@ -20,4 +20,10 @@ typedef struct SCENE_WORK {
     u8 *cue;        /* 0xA4: current 8-byte cue */
 } SCENE_WORK;       /* 0x800C4C48, size 0xA8 per splat syms */
 
+/* Prefix of the area routine work. */
+typedef struct SCE_AREA_WORK {
+    u8 x0[4];
+    u8 step;
+} SCE_AREA_WORK;
+
 #endif

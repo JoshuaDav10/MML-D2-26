@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/obj_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
@@ -115,15 +116,15 @@ s32 St1C_level_pick(void);
 
 /* Area routine: spawns the actor table of the level reached by the flags 0x38 to 0x3F; before story
  * phase 8 also removes scene actor 0. */
-void St1C_area0_run(u8 *work) {
+void St1C_area0_run(SCE_AREA_WORK *work) {
     s32 level = St1C_level_pick();
 
-    if (work[4] == 0) {
+    if (work->step == 0) {
         Sce_actor_spawn_table(St1C_area0_spawn_tbl[level &= 0xFF]);
         if (Game_story_phase < 8) {
             Sce_actor_remove(0);
         }
-        work[4]++;
+        work->step++;
     }
 }
 
@@ -133,24 +134,24 @@ u8 *Small_obj_alloc(void);
 
 /* Area routine: spawns the actor table of that level and, for each of flags 0x38 to 0x3F that is set,
  * a small object of kind 0x22 with the flag's number in byte 0xC. */
-void St1C_area1_run(u8 *work) {
+void St1C_area1_run(SCE_AREA_WORK *work) {
     s32 level = St1C_level_pick();
     s32 i;
-    u8 *obj;
+    SMALL_OBJ_WORK *obj;
 
-    if (work[4] == 0) {
+    if (work->step == 0) {
         Sce_actor_spawn_table(St1C_area1_spawn_tbl[level &= 0xFF]);
         for (i = 0; i < 8; i++) {
             if (Sce_flag_test(i + 0x38) != 0) {
                 obj = Small_obj_alloc();
                 if (obj != 0) {
-                    obj[0] |= 1;
-                    obj[2] = 0x22;
-                    obj[0xC] = i;
+                    obj->flags |= 1;
+                    obj->kind = 0x22;
+                    obj->xC = i;
                 }
             }
         }
-        work[4] = 0xFF;
+        work->step = 0xFF;
     }
 }
 
@@ -243,7 +244,7 @@ void Npc_init(SpawnActor *actor) {
 
 extern ActorParams Npc_shadow_tbl[];
 s32 func_80102D50(struct ACTOR_WORK *, s16, s32);
-void Npc_talk_try(UpdateActor *);
+void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
 /* One frame of a townsperson; does nothing while the player is out of its range.
@@ -1308,11 +1309,11 @@ void Npc_act_talk_save_listen(NPC_WORK *actor) {
 /* Talk that led to the save screen: once the game is back in play (routine
    3), clears the text tasks, shows message 0xDC and goes back one step. */
 void Npc_act_talk_save_after(void *actor_ptr) {
-    u8 *actor = actor_ptr;
+    NPC_WORK *actor = actor_ptr;
     if (*(s8 *)&Game_work == 3) {
         MojiTaskKill();
         MojiTaskExec2(0, 0xDC);
-        actor[0x34B]--;
+        actor->talk_step--;
     }
 }
 
@@ -1386,10 +1387,10 @@ extern s32 Player_examine_obj;
 /* If this actor is the one the player examines, starts a talk: action 6 for
    kind 0x34, 7 for kind 0x11, 8 for kind 0x49, else 4; talk step 0, flag 4
    set and flag 2 cleared. */
-void Npc_talk_try(UpdateActor *actor) {
-    u8 *work = (u8 *)actor;
+void Npc_talk_try(NPC_WORK *actor) {
+    NPC_WORK *work = (u8 *)actor;
     u8 *examined = (u8 *)Player_examine_obj;
-    u8 *talk_state = work + 0x348;
+    u8 *talk_state = &work->talk_flags;
 
     if (examined == work) {
         if (examined[2] == 0x34) {
@@ -1496,30 +1497,30 @@ extern u8 D_80104460[];
 
 /* Mode 0: model, cleared motion, position copied to the 16.16 words, animation 0; then mode 1. */
 void Actor4A_r2_init(UpdateActor *actor) {
-    u8 *bytes = (u8 *)actor;
+    OBJ_WORK *bytes = (u8 *)actor;
 
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(bytes + 0x64) = 0;
-    *(s16 *)(bytes + 0x5C) = 0;
+    M2C_FIELD(bytes, s32 *, 0x64) = 0;
+    bytes->prev_pitch = 0;
     actor->rot.x = 0;
-    *(s32 *)(bytes + 0x58) = 0;
-    *(s32 *)(bytes + 0x60) = 0;
-    *(s32 *)(bytes + 0x44) = 0;
-    *(s32 *)(bytes + 0x48) = 0;
-    *(s32 *)(bytes + 0x64) = 0;
-    *(s32 *)(bytes + 0x70) = 0;
-    *(s32 *)(bytes + 0x74) = 0;
-    *(s32 *)(bytes + 0x158) = 0x02000200;
-    *(s32 *)(bytes + 0x15C) = 0x42100200;
+    *(s32 *)&bytes->roll = 0;
+    *(s32 *)&bytes->prev_roll = 0;
+    *(s32 *)&bytes->speed_x = 0;
+    *(s32 *)&bytes->speed_z = 0;
+    M2C_FIELD(bytes, s32 *, 0x64) = 0;
+    M2C_FIELD(bytes, s32 *, 0x70) = 0;
+    *(s32 *)&bytes->airborne = 0;
+    *(s32 *)&bytes->scale_x = 0x02000200;
+    *(s32 *)&bytes->scale_z = 0x42100200;
     actor->prevRot = actor->rot;
     actor->prevPos = actor->pos;
     actor->fixed.x = actor->prevFixed.x = actor->pos.x << 16;
     actor->fixed.z = actor->prevFixed.z = actor->pos.z << 16;
     actor->fixed.y = actor->prevFixed.y = actor->pos.y << 16;
     Obj_anim_set(actor, 0, 0);
-    *(s32 *)(bytes + 0x78) = 0;
-    *(u8 **)(bytes + 0x10) = D_80104460;
+    bytes->body_box = 0;
+    bytes->examine_box = D_80104460;
     actor->routine++;
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -61,8 +62,8 @@ M2C_UNK Pl_shot_free(void *);
 void *Obj_work_get(u8);
 
 /* Last mode of weapon 0's shot: clears the owner's word at 0x198 and frees the shot. */
-void Weapon0_shot_end(void *shot) {
-    M2C_FIELD(Obj_work_get(M2C_FIELD(shot, u8 *, 0xC)), s32 *, 0x198) = 0;
+void Weapon0_shot_end(SHOT_WORK *shot) {
+    M2C_FIELD(Obj_work_get(shot->xC), s32 *, 0x198) = 0;
     Pl_shot_free(shot);
 }
 
@@ -99,15 +100,15 @@ void Weapon0_shot_hit_add(u8 *actor) {
 /* Spawns effect 0x84 at the shot's position. */
 void Weapon0_hit_effect_spawn(u8 *actor) {
     extern u8 *Effect_alloc();
-    u8 *child = Effect_alloc();
+    EFFECT_WORK *child = Effect_alloc();
 
     if (child != 0) {
-        child[0] = 1;
-        child[2] = 0x84;
-        child[3] = 0;
-        *(u16 *)(child + 0x1C) = *(u16 *)(actor + 0x14);
-        *(u16 *)(child + 0x1E) = *(u16 *)(actor + 0x16);
-        *(u16 *)(child + 0x20) = *(u16 *)(actor + 0x18);
+        child->flags = 1;
+        child->kind = 0x84;
+        child->variant = 0;
+        child->x = *(u16 *)(actor + 0x14);
+        child->y = *(u16 *)(actor + 0x16);
+        child->z = *(u16 *)(actor + 0x18);
     }
 }
 
@@ -116,8 +117,8 @@ extern s32 (*Weapon1_shot_mode_tbl[])();
 
 /* Each frame of weapon 1's shot (kind 0x81): runs the routine for its mode (byte 8), then
    queues it for the test against solid objects. */
-void Weapon1_shot_run_queued(void *shot) {
-    Weapon1_shot_mode_tbl[M2C_FIELD(shot, u8 *, 8)]();
+void Weapon1_shot_run_queued(SHOT_WORK *shot) {
+    Weapon1_shot_mode_tbl[shot->mode]();
     Obj_mover_add(shot);
 }
 

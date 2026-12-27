@@ -96,11 +96,34 @@ typedef struct EVE_OBJ_WORK {
     u8 x14[0x24 - 0x14];
 } EVE_OBJ_WORK;
 
-/* Shots. What follows depends on whether the shot is a sprite or a model. */
+/* Shots, 0x10C bytes. The bytes from 0x88 are as named only for shots drawn as
+ * one sprite; the others keep offsets there. */
 typedef struct SHOT_WORK {
     OBJ_WORK_HEAD
     OBJ_WORK_MOVE
+    s32 sprite_texture;              /* 0x88: palette and texture page */
+    s32 sprite_color;                /* 0x8C: GPU code and colour */
+    s16 sprite_x, sprite_y, sprite_z; /* 0x90 */
+    u8 sprite_u, sprite_v;           /* 0x96: texture corner */
+    s16 sprite_size;                 /* 0x98 */
+    u8 x9A[0x10C - 0x9A];
 } SHOT_WORK;
+
+/* Effects, 0x48 bytes. The bytes from 0x14 are as named only for effects that
+ * are one sprite; the others keep offsets there. */
+typedef struct EFFECT_WORK {
+    u8 flags, id, kind, variant;
+    u8 x4, x5, enable, x7;
+    u8 mode, act, step, xB;
+    u8 xC, xD, xE, xF;
+    u8 x10[0x14 - 0x10];
+    s32 sprite_texture;              /* 0x14: palette and texture page */
+    s32 sprite_color;                /* 0x18: GPU code and colour */
+    s16 x, y, z;                     /* 0x1C */
+    u8 sprite_u, sprite_v;           /* 0x22: texture corner */
+    s16 sprite_size;                 /* 0x24 */
+    u8 x26[0x48 - 0x26];
+} EFFECT_WORK;
 
 /* Small objects, 0x50 bytes. */
 typedef struct SMALL_OBJ_WORK {

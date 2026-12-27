@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 
 /* Keep these stage routines in link order. */
 /* Stores this stage's six tables of object routines in the scratchpad. */
@@ -165,13 +166,13 @@ void Stage_event_check(void) {
 
 /* Area routine of area 0 in story phase 0: on its first call, unless story flag 2 is set, spawns
  * actor set 0x11 and marks itself done. */
-void St03_area0_phase0_run(u8 *work) {
+void St03_area0_phase0_run(SCE_AREA_WORK *work) {
     s32 Sce_flag_test();
     void Sce_actor_set_spawn();
 
-    if (work[4] == 0 && Sce_flag_test(2) == 0) {
+    if (work->step == 0 && Sce_flag_test(2) == 0) {
         Sce_actor_set_spawn(0x11);
-        work[4] = 0xFF;
+        work->step = 0xFF;
     }
 }
 
@@ -179,7 +180,7 @@ void St03_area0_phase0_run(u8 *work) {
  * flags, usually with four emitters, and with none of those flags also starts scene 8. Later it
  * starts scene 8 again, choosing its version with Scene_step: 1 when the player enters a box
  * (once), 2 when flag 0x604 is set. */
-void St03_area1_phase0_run(u8 *work) {
+void St03_area1_phase0_run(SCE_AREA_WORK *work) {
     typedef struct { s8 x, z; u8 width, depth; } Box_80100990;
     extern Box_80100990 D_80114F2C;
     extern u16 Player_pos, Player_pos_z;
@@ -191,43 +192,43 @@ void St03_area1_phase0_run(u8 *work) {
     void St03_emitter_set_spawn();
     void Sce_actor_set_spawn();
 
-    switch (work[4]) {
+    switch (work->step) {
     case 0:
         if (Sce_flag_test(0xC) != 0) {
             Sce_actor_set_spawn(5);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(0xE) != 0) {
             Sce_actor_set_spawn(4);
-            work[4] = 0xFF;
+            work->step = 0xFF;
             St03_emitter_set_spawn(1);
         } else if (Sce_flag_test(0xD) != 0) {
             Sce_actor_set_spawn(3);
-            work[4] = 0xFF;
+            work->step = 0xFF;
             St03_emitter_set_spawn(1);
         } else if (Sce_flag_test(0) != 0) {
             Sce_actor_set_spawn(2);
-            work[4] = 0xFF;
+            work->step = 0xFF;
             St03_emitter_set_spawn(0);
         } else if (Sce_flag_test(4) != 0) {
             Sce_actor_set_spawn(1);
-            work[4] = 2;
+            work->step = 2;
             St03_emitter_set_spawn(0);
         } else if (Sce_flag_test(3) != 0) {
             Sce_actor_set_spawn(0);
-            work[4] = 1;
+            work->step = 1;
             St03_emitter_set_spawn(0);
         } else {
             Sce_actor_set_spawn(0);
             Sce_event_start(8);
             Scene_step = 0;
-            work[4] = 1;
+            work->step = 1;
             St03_emitter_set_spawn(0);
         }
         break;
     case 1:
         if (Sce_flag_test(3) != 0) {
             if (Sce_flag_test(4) != 0) {
-                work[4]++;
+                work->step++;
             } else if (Sce_flag_test(0x605) == 0) {
                 u32 x = ((s16)Player_pos >> 9) - D_80114F2C.x;
                 u32 z = ((s16)Player_pos_z >> 9) - D_80114F2C.z;
@@ -248,7 +249,7 @@ void St03_area1_phase0_run(u8 *work) {
                 Scene_step = 2;
             }
         } else {
-            work[4]++;
+            work->step++;
         }
         break;
     }
@@ -257,7 +258,7 @@ void St03_area1_phase0_run(u8 *work) {
 /* Area routine of area 2 in story phase 0. First call: spawns the actor set that fits the story
  * flags, or starts scene 8. Later steps start scene 8 on flag 0x604, show message 0x67 and change
  * the set on flag 0x1A, or run scenes 0x60 and 0x61 around flag 0x45. */
-void St03_area2_phase0_run(u8 *work) {
+void St03_area2_phase0_run(SCE_AREA_WORK *work) {
     extern s8 Scene_step;
     extern u8 *Scene_actors;
     extern u8 D_80116754[];
@@ -273,21 +274,21 @@ void St03_area2_phase0_run(u8 *work) {
     void Sce_actor_set_remove_one();
     u8 *object;
 
-    switch (work[4]) {
+    switch (work->step) {
     case 0:
         if (Sce_flag_test(6) != 0) {
             Sce_actor_set_spawn(0x10);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(0x17) != 0) {
             Sce_actor_set_spawn(0xC);
-            work[4] = 2;
+            work->step = 2;
         } else if (Sce_flag_test(1) != 0 && Sce_flag_test(2) != 0) {
-            work[4] = 2;
+            work->step = 2;
             Sce_event_start(8);
             Scene_step = 3;
         } else if (Sce_flag_test(0x1A) != 0) {
             Sce_actor_set_spawn(0xA);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(0xC) != 0) {
             Sce_actor_set_spawn(9);
             if (Sce_flag_test(0x22) != 0 && Sce_flag_test(0x45) == 0) {
@@ -295,27 +296,27 @@ void St03_area2_phase0_run(u8 *work) {
                 object = Sce_actor_spawn(D_80116754);
                 object[6] &= 0xDF;
             }
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(0xE) != 0) {
             Sce_actor_set_spawn(8);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(0xD) != 0) {
             Sce_actor_set_spawn(7);
             Sce_flag_on(0x60A);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(4) != 0) {
             Sce_actor_set_spawn(6);
             Sce_flag_on(0x60A);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else {
             Sce_actor_set_spawn(6);
             Sce_flag_on(0x60A);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         }
         break;
     case 2:
         if (Sce_flag_test(6) != 0) {
-            work[4] = 0xFF;
+            work->step = 0xFF;
         } else if (Sce_flag_test(0x604) != 0) {
             Sce_flag_off(0x604);
             Sce_event_start(8);
@@ -327,14 +328,14 @@ void St03_area2_phase0_run(u8 *work) {
             MojiTaskExec2(0, 0x67);
             Sce_actor_set_remove(0);
             Sce_actor_set_spawn(0xA);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         }
         break;
     case 4:
         object = Scene_actors;
         Sce_event_start(0x60);
         Scene_actors = object;
-        work[4] = 5;
+        work->step = 5;
         break;
     case 5:
         if (Sce_flag_test(0x45) != 0) {
@@ -343,7 +344,7 @@ void St03_area2_phase0_run(u8 *work) {
             }
             Sce_event_start(0x61);
             Sce_flag_on(0x46);
-            work[4] = 0xFF;
+            work->step = 0xFF;
         }
         break;
     case 0xFF:
@@ -352,28 +353,28 @@ void St03_area2_phase0_run(u8 *work) {
 }
 
 /* Area routine of area 0 in story phase 1: spawns actor set 0x16 once. */
-void St03_area0_phase1_run(u8 *work) {
+void St03_area0_phase1_run(SCE_AREA_WORK *work) {
     void Sce_actor_set_spawn();
 
-    if (work[4] == 0) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x16);
-        work[4] = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine of area 1 in story phase 1: spawns actor set 0x12 once. */
-void St03_area1_phase1_run(u8 *work) {
+void St03_area1_phase1_run(SCE_AREA_WORK *work) {
     void Sce_actor_set_spawn();
 
-    if (work[4] == 0) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x12);
-        work[4] = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine of area 2 in story phase 1: spawns actor set 0x14, then, while flag 0x2C is set and
  * flags 0x2D, 0x26 and 0x2E are not, starts scene 0x1C when the player enters a box. */
-void St03_area2_phase1_run(u8 *work) {
+void St03_area2_phase1_run(SCE_AREA_WORK *work) {
     typedef struct { s8 x, z; u8 width, depth; } Box_80100F54;
     extern Box_80100F54 D_80114F30;
     extern u16 Player_pos, Player_pos_z;
@@ -382,10 +383,10 @@ void St03_area2_phase1_run(u8 *work) {
     void Sce_event_start();
     void Sce_actor_set_spawn();
 
-    switch (work[4]) {
+    switch (work->step) {
     case 0:
         Sce_actor_set_spawn(0x14);
-        work[4] = 1;
+        work->step = 1;
     case 1:
         if (Sce_flag_test(0x2C) != 0 && Sce_flag_test(0x2D) == 0 &&
             Sce_flag_test(0x26) == 0 && Sce_flag_test(0x2E) == 0) {
@@ -397,7 +398,7 @@ void St03_area2_phase1_run(u8 *work) {
                 Sce_flag_on(0x2E);
             }
         } else {
-            work[4] = 0xFF;
+            work->step = 0xFF;
         }
         break;
     case 2:

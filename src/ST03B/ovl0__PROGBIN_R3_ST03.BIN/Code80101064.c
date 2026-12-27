@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/scene_work.h"
 
 /* ST03 ovl0, first C segment: a 32-function run of scenario-event handlers.
  * rom = vram - 0x800FF800 (overlay constant; the main exe uses 0x8000F800).
@@ -30,34 +32,34 @@ void Sce_actor_spawn_unslotted(u8 *p);
 extern u8 D_801151DC[];
 
 /* Area routine: on its first call spawns an actor of kind 9 (routine 2) and marks itself done. */
-void St03_area0_phase2_run(EVE_WORK *work) {
-    u8 *actor;
+void St03_area0_phase2_run(SCE_AREA_WORK *work) {
+    OBJ_WORK *actor;
 
-    if (work->x4 == 0) {
+    if (work->step == 0) {
         actor = Actor_alloc();
         if (actor != 0) {
-            actor[0] = 1;
-            actor[2] = 9;
-            actor[4] = 2;
+            actor->flags = 1;
+            actor->kind = 9;
+            actor->x4 = 2;
         }
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor sets 0x13 and 0x25 and marks itself done. */
-void St03_area1_phase2_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase2_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x13);
         Sce_actor_set_spawn(0x25);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x15 and marks itself done. */
-void St03_area2_phase2_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase2_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x15);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
@@ -66,43 +68,43 @@ void func_80101158(EVE_WORK *work) {
 }
 
 /* Area routine: on its first call spawns actor sets 0x13 and 0x25 and marks itself done. */
-void St03_area1_phase3_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase3_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x13);
         Sce_actor_set_spawn(0x25);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x15 and marks itself done. */
-void St03_area2_phase3_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase3_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x15);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x17 and marks itself done. */
-void St03_area0_phase4_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area0_phase4_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x17);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x18 and marks itself done. */
-void St03_area1_phase4_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase4_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x18);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x19 and marks itself done. */
-void St03_area2_phase4_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase4_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x19);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
@@ -111,130 +113,130 @@ void func_801012BC(EVE_WORK *work) {
 }
 
 /* Area routine: on its first call spawns actor set 0x13 and marks itself done. */
-void St03_area1_phase5_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase5_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x13);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x15 and marks itself done. */
-void St03_area2_phase5_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase5_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x15);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x1A and marks itself done. */
-void St03_area0_phase6_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area0_phase6_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x1A);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x1B and marks itself done. */
-void St03_area1_phase6_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase6_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x1B);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x1C and marks itself done. */
-void St03_area2_phase6_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase6_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x1C);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x1D and marks itself done. */
-void St03_area6_phase7_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area6_phase7_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x1D);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x1E and marks itself done. */
-void St03_area7_phase7_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area7_phase7_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x1E);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x1F and marks itself done. */
-void St03_area0_phase8_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area0_phase8_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x1F);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x20 and marks itself done. */
-void St03_area1_phase8_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase8_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x20);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x21 and marks itself done. */
-void St03_area2_phase8_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase8_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x21);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x22 and marks itself done. */
-void St03_area0_phase9_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area0_phase9_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x22);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x23 and marks itself done. */
-void St03_area1_phase9_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase9_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x23);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x24 and marks itself done. */
-void St03_area2_phase9_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase9_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x24);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x22 and marks itself done. */
-void St03_area0_phase10_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area0_phase10_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x22);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x23 and marks itself done. */
-void St03_area1_phase10_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area1_phase10_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x23);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
 /* Area routine: on its first call spawns actor set 0x24 and marks itself done. */
-void St03_area2_phase10_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+void St03_area2_phase10_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         Sce_actor_set_spawn(0x24);
-        work->x4 = 0xFF;
+        work->step = 0xFF;
     }
 }
 
@@ -244,8 +246,8 @@ void St03_area2_phase10_run(EVE_WORK *work) {
 /* Area routine run while story flag 0x1FF is clear: on step 0, if flag 0x235 is set, sets flags
  * 0x7E2, 0x7E3, 0x7E4 and 0x7E8. Sets 0x1FF so the story phase's routine runs, and returns 0; at
  * step 0xFF it only returns 1. The callers seen ignore the result. */
-s32 St03_area0_prep_run(u8 *work) {
-    switch (work[4]) {
+s32 St03_area0_prep_run(SCE_AREA_WORK *work) {
+    switch (work->step) {
     case 0:
         if (Sce_flag_test(0x235)) {
             Sce_flag_on(0x7E2);
@@ -263,8 +265,8 @@ s32 St03_area0_prep_run(u8 *work) {
 
 /* Area routine run while story flag 0x1FF is clear: if flag 0x235 is set, sets flags 0x7E2, 0x7E3,
  * 0x7E4 and 0x7E8; then sets 0x1FF. */
-s32 St03_area1_prep_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+s32 St03_area1_prep_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         if (Sce_flag_test(0x235)) {
             Sce_flag_on(0x7E2);
             Sce_flag_on(0x7E3);
@@ -278,8 +280,8 @@ s32 St03_area1_prep_run(EVE_WORK *work) {
 
 /* Area routine run while story flag 0x1FF is clear: if flag 0x235 is set, sets flags 0x7E2, 0x7E3,
  * 0x7E4 and 0x7E8; then sets 0x1FF. */
-s32 St03_area2_prep_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+s32 St03_area2_prep_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         if (Sce_flag_test(0x235)) {
             Sce_flag_on(0x7E2);
             Sce_flag_on(0x7E3);
@@ -294,8 +296,8 @@ s32 St03_area2_prep_run(EVE_WORK *work) {
 /* Area routine run while story flag 0x1FF is clear: once flag 0x238 is set, the first visit sets
  * flag 0x239 and spawns one scene entry, and later visits spawn the group that flags 0x23A and
  * 0x23B pick. Sets 0x1FF. */
-s32 St03_area7_prep_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+s32 St03_area7_prep_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         if (Sce_flag_test(0x238)) {
             if (Sce_flag_test(0x239)) {
                 Actor62_group_spawn();
@@ -311,8 +313,8 @@ s32 St03_area7_prep_run(EVE_WORK *work) {
 
 /* Area routine run while story flag 0x1FF is clear: spawns the group when flag 0x239 is set, then
  * sets 0x1FF. */
-s32 St03_area8_prep_run(EVE_WORK *work) {
-    if (work->x4 == 0) {
+s32 St03_area8_prep_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
         if (Sce_flag_test(0x239)) {
             Actor62_group_spawn();
         }

@@ -11,12 +11,6 @@ typedef struct SCENE_CUE {
     void (*run)(SCENE_WORK *);
 } SCENE_CUE;
 
-/* Prefix of the area routine work. */
-typedef struct SCE_AREA_WORK {
-    u8 x0[4];
-    u8 step;
-} SCE_AREA_WORK;
-
 extern SCENE_WORK Scene_work;
 
 #endif

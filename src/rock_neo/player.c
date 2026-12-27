@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player.h"
 #include "rock_neo/game.h"
 #include "rock_neo/scene.h"
@@ -839,7 +840,7 @@ void Pl_act_dash(PL_WORK *pl) {
     u16 pressed = mv->pressed;
     s32 both;
     s32 turned;
-    u8 *effect;
+    EFFECT_WORK *effect;
 
     switch (mv->step) {
     case 0:
@@ -852,17 +853,17 @@ void Pl_act_dash(PL_WORK *pl) {
         if (mv->keyTurnA & held) {
             effect = Effect_alloc();
             if (effect != 0) {
-                effect[0] = 1;
-                effect[2] = 0x89;
-                effect[3] = 0;
+                effect->flags = 1;
+                effect->kind = 0x89;
+                effect->variant = 0;
             }
         }
         if (mv->keyTurnB & held) {
             effect = Effect_alloc();
             if (effect != 0) {
-                effect[0] = 1;
-                effect[2] = 0x89;
-                effect[3] = 1;
+                effect->flags = 1;
+                effect->kind = 0x89;
+                effect->variant = 1;
             }
         }
         mv->step++;
@@ -968,17 +969,17 @@ void Pl_act_dash(PL_WORK *pl) {
         if (mv->keyTurnB & pressed) {
             effect = Effect_alloc();
             if (effect != 0) {
-                effect[0] = 1;
-                effect[2] = 0x89;
-                effect[3] = 1;
+                effect->flags = 1;
+                effect->kind = 0x89;
+                effect->variant = 1;
             }
         }
         if (mv->keyTurnA & pressed) {
             effect = Effect_alloc();
             if (effect != 0) {
-                effect[0] = 1;
-                effect[2] = 0x89;
-                effect[3] = 0;
+                effect->flags = 1;
+                effect->kind = 0x89;
+                effect->variant = 0;
             }
         }
     }

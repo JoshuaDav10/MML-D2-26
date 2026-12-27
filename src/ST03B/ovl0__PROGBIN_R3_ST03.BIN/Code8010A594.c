@@ -327,50 +327,50 @@ extern s16 Actor00_r2_act3_point[];
 /* Scene-driven action: each time the scene raises flag 0x609 the actor takes its next pose (animation
  * 0x14 then 0x15, 0x11 facing 0x800, 1), then turns toward a fixed point and raises flag 0x607.
  * The 0x46 stored at 0x34C is not read here. */
-void Actor00_r2_act3(void *arg) {
-    u8 *actor = arg;
-    u8 *work = actor + 0x348;
+void Actor00_r2_act3(OBJ_WORK *arg) {
+    OBJ_WORK *actor = arg;
+    u8 *work = (u8 *)actor + 0x348;
     s16 turn;
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        actor[0xA]++;
+        actor->step++;
     case 1:
         if (((s32 (*)(s32))Sce_flag_test)(0x609) != 0) {
             ((void (*)(s32))Sce_flag_off)(0x609);
-            actor[0xAC] = 0x14;
-            actor[0xA]++;
+            actor->anim_no = 0x14;
+            actor->step++;
             *(s16 *)(work + 4) = 0x46;
         }
         break;
     case 2:
-        if (*(s8 *)(actor + 0xA7) < 0) {
-            actor[0xAC] = 0x15;
-            actor[0xA]++;
+        if (actor->anim_end < 0) {
+            actor->anim_no = 0x15;
+            actor->step++;
         }
         break;
     case 3:
         if (((s32 (*)(s32))Sce_flag_test)(0x609) != 0) {
             ((void (*)(s32))Sce_flag_off)(0x609);
-            actor[0xAC] = 0x11;
-            *(s16 *)(actor + 0x56) = 0x800;
-            actor[0xA]++;
+            actor->anim_no = 0x11;
+            actor->heading = 0x800;
+            actor->step++;
         }
         break;
     case 4:
         if (((s32 (*)(s32))Sce_flag_test)(0x609) != 0) {
             ((void (*)(s32))Sce_flag_off)(0x609);
-            actor[0xAC] = 1;
-            actor[0xA]++;
+            actor->anim_no = 1;
+            actor->step++;
         }
         break;
     case 5:
-        turn = ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(actor + 0x14, (void *)&Actor00_r2_act3_point, *(s16 *)(actor + 0x56), 0x40);
-        *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + turn) & 0xFFF;
+        turn = ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, (void *)&Actor00_r2_act3_point, actor->heading, 0x40);
+        actor->heading = ((u16)actor->heading + turn) & 0xFFF;
         if (turn == 0) {
             ((void (*)(s32))Sce_flag_on)(0x607);
-            actor[0xAC] = 0x11;
-            actor[0xA]++;
+            actor->anim_no = 0x11;
+            actor->step++;
         }
         break;
     }
@@ -669,7 +669,7 @@ void Actor00_r6_init(OBJ_WORK *actor) {
     actor->step = 0;
 }
 
-void Actor00_r7_talk(UpdateActor *);
+void Actor00_r7_talk(OBJ_WORK *);
 
 /* Entry: saves the last pose, runs the talk routine, then shadows the actor and steps the animation
  * (not on the first frame, which only sets byte 9). */
@@ -697,43 +697,43 @@ void Actor00_r7_init(OBJ_WORK *actor);
 /* Scene talk, by byte 8: faces the actor of scene slot 0, then shows messages 0xB5, 0xB7 and 0xB9 at
  * shot parts 3, 5 and 7, turning to the player at part 5. When the scene ends it clears mode, action and
  * step, sets routine (byte 4) to 0 and the script byte to 0x5C: from then on another routine runs it. */
-void Actor00_r7_talk(UpdateActor *arg) {
-    u8 *actor = (u8 *)arg;
+void Actor00_r7_talk(OBJ_WORK *arg) {
+    OBJ_WORK *actor = (u8 *)arg;
     u8 *player = (u8 *)&Player_work;
     s32 unused[4];
 
-    switch (actor[8]) {
+    switch (actor->mode) {
     case 0:
         ((void (*)(void *))Actor00_r7_init)(actor);
-        actor[8]++;
-        *(u16 *)(actor + 0x56) += ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(actor + 0x14, Scene_actors + 0x14, *(s16 *)(actor + 0x56), 0x800);
+        actor->mode++;
+        actor->heading += ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, Scene_actors + 0x14, actor->heading, 0x800);
         break;
     case 1:
         if (Scene_part == 3) {
             ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 8, 0);
             ((s32 (*)(s32, s32))MojiTaskExec2)(0, 0xB5);
-            actor[9] = 0;
-            actor[8]++;
+            actor->act = 0;
+            actor->mode++;
         }
         break;
     case 3:
         if (Scene_part == 5) {
-            *(u16 *)(actor + 0x56) += ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), 0x800);
-            actor[8]++;
+            actor->heading += ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, player + 0x14, actor->heading, 0x800);
+            actor->mode++;
         }
         break;
     case 4:
         ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 8, 0);
         ((s32 (*)(s32, s32))MojiTaskExec2)(0, 0xB7);
-        actor[9] = 0;
-        actor[8]++;
+        actor->act = 0;
+        actor->mode++;
         break;
     case 6:
         if (Scene_part == 7) {
             ((void (*)(void *, s32, s32))Obj_anim_set)(actor, 8, 0);
             ((s32 (*)(s32, s32))MojiTaskExec2)(0, 0xB9);
-            actor[9] = 0;
-            actor[8]++;
+            actor->act = 0;
+            actor->mode++;
         }
         break;
     case 2:
@@ -741,15 +741,15 @@ void Actor00_r7_talk(UpdateActor *arg) {
     case 7:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             ((s32 (*)(void))Sce_cue_next)();
-            actor[8]++;
+            actor->mode++;
         }
         break;
     case 8:
         if (*(u8 *)&Scene_work == 0) {
-            actor[8] = actor[9] = actor[0xA] = actor[0xB] = 0;
-            actor[0xC] = 0x5C;
-            actor[0xD] = actor[0xE] = actor[0xF] = 0;
-            actor[4] = 0;
+            actor->mode = actor->act = actor->step = actor->xB = 0;
+            actor->xC = 0x5C;
+            actor->xD = actor->xE = actor->xF = 0;
+            actor->x4 = 0;
         }
         break;
     }
@@ -779,19 +779,19 @@ void Actor00_r7_init(OBJ_WORK *actor) {
 
 /* Init: forces model variant 1 and puts the actor at a fixed spot facing 0x800. */
 void Actor09_r2_init(UpdateActor *actor) {
-    u8 *bytes = (u8 *)actor;
+    OBJ_WORK *bytes = (u8 *)actor;
 
-    bytes[3] = 1;
-    *(s32 *)(bytes + 0x158) = 0x02000200;
-    *(s32 *)(bytes + 0x15C) = 0x200;
-    *(s32 *)(bytes + 0x64) = 0;
-    *(s32 *)(bytes + 0x54) = 0;
-    *(s32 *)(bytes + 0x58) = 0;
-    *(s32 *)(bytes + 0x44) = 0;
-    *(s32 *)(bytes + 0x48) = 0;
-    *(s32 *)(bytes + 0x64) = 0;
-    *(s32 *)(bytes + 0x70) = 0;
-    *(s32 *)(bytes + 0x74) = 0;
+    bytes->variant = 1;
+    *(s32 *)&bytes->scale_x = 0x02000200;
+    *(s32 *)&bytes->scale_z = 0x200;
+    M2C_FIELD(bytes, s32 *, 0x64) = 0;
+    *(s32 *)&bytes->pitch = 0;
+    *(s32 *)&bytes->roll = 0;
+    *(s32 *)&bytes->speed_x = 0;
+    *(s32 *)&bytes->speed_z = 0;
+    M2C_FIELD(bytes, s32 *, 0x64) = 0;
+    M2C_FIELD(bytes, s32 *, 0x70) = 0;
+    *(s32 *)&bytes->airborne = 0;
     actor->rot.y = 0x800;
     actor->flags |= 2;
     actor->prevRot = actor->rot;
@@ -802,7 +802,7 @@ void Actor09_r2_init(UpdateActor *actor) {
     actor->fixed.x = actor->prevFixed.x = actor->pos.x << 16;
     actor->fixed.z = actor->prevFixed.z = actor->pos.z << 16;
     actor->fixed.y = actor->prevFixed.y = actor->pos.y << 16;
-    Obj_model_set((s32)actor, (s32)(bytes + 3));
+    Obj_model_set((s32)actor, (s32)(&bytes->variant));
     Obj_anim_set(actor, 0, 0);
     actor->routine++;
 }

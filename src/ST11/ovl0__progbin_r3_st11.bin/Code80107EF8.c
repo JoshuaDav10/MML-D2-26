@@ -273,8 +273,8 @@ void Small_obj0B_mode6(EVE_WORK *work) {
 extern s32 (*Small_obj28_mode_tbl[])();
 
 /* Entry: runs the routine for byte 8, then clears the hit word at 0x48. */
-void Small_obj28_main(void *bomb) {
-    Small_obj28_mode_tbl[M2C_FIELD(bomb, u8 *, 8)]();
+void Small_obj28_main(SMALL_OBJ_WORK *bomb) {
+    Small_obj28_mode_tbl[bomb->mode]();
     M2C_FIELD(bomb, s32 *, 0x48) = 0;
 }
 

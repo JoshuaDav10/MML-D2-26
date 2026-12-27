@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "auto_draft.h"
 
@@ -1431,23 +1432,23 @@ extern M2C_UNK Player_work;
    0x24, routine 4) at a fixed spot, keeps it in scene slot 0, switches the pad
    to the script's buttons with none held, and goes to the next step. */
 void Scene1C_step0(SCENE_WORK *scene) {
-    u8 *chara;
+    OBJ_WORK *chara;
 
     if (Pl_control_take_try(&Player_work) != 0) {
         chara = Actor_alloc();
         if (chara != NULL) {
-            chara[0] = 1;
-            chara[2] = 0x24;
-            chara[4] = 4;
-            M2C_FIELD(chara, s16 *, 0x14) = 0x1884;
-            M2C_FIELD(chara, s16 *, 0x16) = -1;
-            M2C_FIELD(chara, s16 *, 0x18) = 0x5CDF;
-            chara[3] = 0;
-            M2C_FIELD(chara, s16 *, 0x56) = 0;
-            chara[0xE] = 0;
-            M2C_FIELD(chara, s32 *, 0x1C) = M2C_FIELD(chara, s16 *, 0x14) << 16;
-            M2C_FIELD(chara, s32 *, 0x20) = M2C_FIELD(chara, s16 *, 0x16) << 16;
-            M2C_FIELD(chara, s32 *, 0x24) = M2C_FIELD(chara, s16 *, 0x18) << 16;
+            chara->flags = 1;
+            chara->kind = 0x24;
+            chara->x4 = 4;
+            chara->x = 0x1884;
+            chara->y = -1;
+            chara->z = 0x5CDF;
+            chara->variant = 0;
+            chara->heading = 0;
+            chara->xE = 0;
+            chara->x_fixed = chara->x << 16;
+            chara->y_fixed = chara->y << 16;
+            chara->z_fixed = chara->z << 16;
             scene->actors[0] = chara;
         }
         D_800C0F9A = 0;

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "auto_draft.h"
 
 extern s16 Weapon5_level_tbl[][4];
 extern s8 D_800B56CC;
@@ -12,19 +14,19 @@ void Obj_mover_add();
    shadow and queues the shot to be tested against the solid objects of the
    frame. The hit mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
    when it is. */
-void Weapon5_shot_run(u8 *shot)
+void Weapon5_shot_run(SHOT_WORK *shot)
 {
     extern void (*Weapon5_shot_mode_tbl[])();
     u16 centre[4];
 
-    Weapon5_shot_mode_tbl[shot[8]](shot);
-    centre[0] = *(u16 *)(shot + 0x90);
-    centre[1] = *(u16 *)(shot + 0x92);
-    centre[2] = *(u16 *)(shot + 0x94);
-    if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_sphere_add(centre, 8, 0, 0x6000, shot[1], shot + 0xC4, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
+    Weapon5_shot_mode_tbl[shot->mode](shot);
+    centre[0] = M2C_FIELD(shot, u16 *, 0x90);
+    centre[1] = M2C_FIELD(shot, u16 *, 0x92);
+    centre[2] = M2C_FIELD(shot, u16 *, 0x94);
+    if ((s8)shot->xC != 0) {
+        Hit_sphere_add(centre, 8, 0, 0x6000, shot->id, (u8 *)shot + 0xC4, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
     } else {
-        Hit_sphere_add(centre, 8, 0, 0x4000, shot[1], shot + 0xC4, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
+        Hit_sphere_add(centre, 8, 0, 0x4000, shot->id, (u8 *)shot + 0xC4, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
     }
     Shadow_queue_obj(shot, 0x18, 0x200, 0);
     Obj_mover_add(shot);
@@ -46,7 +48,7 @@ typedef struct { s32 first, second; } Frame_800D8928;
    original: a grenade fired with a target keeps its slot until the next area,
    and slot 0 is freed whoever holds it. `shot[0] = shot[0]` is there for the
    match. */
-void Weapon5_shot_init(u8 *shot) {
+void Weapon5_shot_init(SHOT_WORK *shot) {
     extern void Homing_slot_free();
     extern s16 Camera_aim_pitch();
     extern void RotMatrixYXZ();
@@ -64,17 +66,17 @@ void Weapon5_shot_init(u8 *shot) {
     Vec_800D8928 aimed;
     Mat_800D8928 matrix;
 
-    Homing_slot_free(*(s8 *)(shot + 0xC));
-    shot[9] = 0;
-    shot[0xB] = 0;
-    shot[0xA] = 0;
-    shot[0xE] = 0;
-    *(s32 *)(shot + 0xC4) = 0;
-    *(s32 *)(shot + 0xC8) = 0;
-    shot[0] = shot[0];
-    shot[6] |= 0x20;
+    Homing_slot_free((s8)shot->xC);
+    shot->act = 0;
+    shot->xB = 0;
+    shot->step = 0;
+    shot->xE = 0;
+    M2C_FIELD(shot, s32 *, 0xC4) = 0;
+    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->flags = shot->flags;
+    shot->enable |= 0x20;
     angles.vx = Camera_aim_pitch();
-    angles.vy = *(u16 *)(shot + 0x64) & 0xFFF;
+    angles.vy = M2C_FIELD(shot, u16 *, 0x64) & 0xFFF;
     angles.vz = 0;
     RotMatrixYXZ(&angles, &matrix);
     dir.vx = 0;
@@ -84,36 +86,36 @@ void Weapon5_shot_init(u8 *shot) {
     dir.vx = aimed.vx;
     dir.vy = aimed.vy;
     dir.vz = aimed.vz;
-    *(s16 *)(shot + 0x44) = (dir.vx * D_80089C70[D_800B56CE[0]].scale) >> 4;
-    *(s16 *)(shot + 0x46) = (dir.vy * D_80089C70[D_800B56CE[0]].scale) >> 4;
-    *(s16 *)(shot + 0x48) = (dir.vz * D_80089C70[D_800B56CE[0]].scale) >> 4;
-    *(s16 *)(shot + 0x4C) = 0;
-    *(s16 *)(shot + 0x50) = 0;
-    *(s16 *)(shot + 0x7C) = 0;
-    *(s32 *)(shot + 0x88) = 0x3D48000E;
-    *(s32 *)(shot + 0x8C) = 0x2C808080;
-    *(s16 *)(shot + 0x4E) = 0x200;
-    Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-    *(s32 *)(shot + 0x34) = *(s32 *)(shot + 0x1C) - (*(s16 *)(shot + 0x44) << 10);
-    *(s32 *)(shot + 0x38) = *(s32 *)(shot + 0x20);
-    *(s32 *)(shot + 0x3C) = *(s32 *)(shot + 0x24) - (*(s16 *)(shot + 0x48) << 10);
-    Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
-    *(u8 **)(shot + 0x78) = Weapon5_shot_box;
-    shot[0x96] = Weapon5_frame_uv_tbl[0].first;
-    shot[0x97] = Weapon5_frame_uv_tbl[0].second;
-    *(s16 *)(shot + 0x98) = 0x18;
-    shot[0] |= 2;
-    shot[0x74] = 1;
+    shot->speed_x = (dir.vx * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    shot->speed_y = (dir.vy * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    shot->speed_z = (dir.vz * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    shot->accel_x = 0;
+    shot->accel_z = 0;
+    M2C_FIELD(shot, s16 *, 0x7C) = 0;
+    M2C_FIELD(shot, s32 *, 0x88) = 0x3D48000E;
+    M2C_FIELD(shot, s32 *, 0x8C) = 0x2C808080;
+    shot->accel_y = 0x200;
+    Vec_fixed_to_short(&shot->x_fixed, &shot->x);
+    shot->prev_x_fixed = shot->x_fixed - (shot->speed_x << 10);
+    shot->prev_y_fixed = shot->y_fixed;
+    shot->prev_z_fixed = shot->z_fixed - (shot->speed_z << 10);
+    Vec_fixed_to_short(&shot->prev_x_fixed, &shot->prev_x);
+    shot->body_box = Weapon5_shot_box;
+    M2C_FIELD(shot, u8 *, 0x96) = Weapon5_frame_uv_tbl[0].first;
+    M2C_FIELD(shot, u8 *, 0x97) = Weapon5_frame_uv_tbl[0].second;
+    M2C_FIELD(shot, s16 *, 0x98) = 0x18;
+    shot->flags |= 2;
+    shot->airborne = 1;
     Weapon5_player_distance_store(shot);
-    *(s16 *)(shot + 0x90) = *(s16 *)(shot + 0x14);
-    *(s16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 8;
-    *(s16 *)(shot + 0x94) = *(s16 *)(shot + 0x18);
-    shot[0xE] &= 0xFB;
-    shot[8]++;
-    Sound_call2(0x127, shot + 0x14);
+    M2C_FIELD(shot, s16 *, 0x90) = shot->x;
+    M2C_FIELD(shot, s16 *, 0x92) = (u16)shot->y - 8;
+    M2C_FIELD(shot, s16 *, 0x94) = shot->z;
+    shot->xE &= 0xFB;
+    shot->mode++;
+    Sound_call2(0x127, &shot->x);
     if (Weapon5_shot_bounce(shot)) {
-        shot[8] = 3;
-        shot[0xD] = 0;
+        shot->mode = 3;
+        shot->xD = 0;
     }
 }
 
@@ -126,7 +128,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D8B90;
    its height is -1 or more (downwards is positive). After 150 frames, or when
    it comes to rest, it goes to the fuse (mode 3). It steps through six sprite
    frames. */
-void Weapon5_shot_fly(u8 *shot) {
+void Weapon5_shot_fly(SHOT_WORK *shot) {
     void Weapon5_player_distance_store();
     s32 Shot_hit_check();
     u8 *Effect_alloc();
@@ -143,47 +145,47 @@ void Weapon5_shot_fly(u8 *shot) {
     s32 unused[2];
 
     Weapon5_player_distance_store(shot);
-    if (Shot_hit_check(shot, 0) || *(s16 *)(shot + 0x7C) != 0) {
-        *(s32 *)(shot + 0x9C) = 0;
+    if (Shot_hit_check(shot, 0) || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
+        M2C_FIELD(shot, s32 *, 0x9C) = 0;
         blast = Effect_alloc();
         if (blast != 0) {
             Weapon5_blast_fill(shot, blast);
         }
-        shot[0] = 0;
+        shot->flags = 0;
         Pl_shot_free(shot);
         return;
     }
-    *(Fixed4_800D8B90 *)(shot + 0x34) = *(Fixed4_800D8B90 *)(shot + 0x1C);
-    *(Short4_800D8B90 *)(shot + 0x2C) = *(Short4_800D8B90 *)(shot + 0x14);
-    *(u32 *)(shot + 0x8C) = 0x2C808080;
+    *(Fixed4_800D8B90 *)&shot->prev_x_fixed = *(Fixed4_800D8B90 *)&shot->x_fixed;
+    *(Short4_800D8B90 *)&shot->prev_x = *(Short4_800D8B90 *)&shot->x;
+    M2C_FIELD(shot, u32 *, 0x8C) = 0x2C808080;
     Obj_move_accel_limited(shot);
-    Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
-    Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-    if ((u32)(Game_stage_no - 0x10) < 2 && *(s16 *)(shot + 0x16) >= -1) {
-        shot[0] = 0;
+    Vec_fixed_to_short(&shot->prev_x_fixed, &shot->prev_x);
+    Vec_fixed_to_short(&shot->x_fixed, &shot->x);
+    if ((u32)(Game_stage_no - 0x10) < 2 && shot->y >= -1) {
+        shot->flags = 0;
         Pl_shot_free(shot);
         return;
     }
 
     if (Weapon5_shot_bounce(shot) != 0) {
-        shot[8] = 3;
-        shot[0xD] = 0;
+        shot->mode = 3;
+        shot->xD = 0;
     }
-    age = shot[0xA];
+    age = shot->step;
     if (age >= 0x96) {
-        shot[8] = 3;
-        shot[0xD] = 0;
+        shot->mode = 3;
+        shot->xD = 0;
     } else {
-        shot[0xA] = age + 1;
-        if (++shot[9] >= 6) {
-            shot[9] = 0;
+        shot->step = age + 1;
+        if (++shot->act >= 6) {
+            shot->act = 0;
         }
     }
-    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14);
-    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 8;
-    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18);
-    shot[0x96] = Weapon5_frame_uv_tbl[shot[9]][0];
-    shot[0x97] = W_800D95C0[shot[9]][0];
+    M2C_FIELD(shot, u16 *, 0x90) = (u16)shot->x;
+    M2C_FIELD(shot, u16 *, 0x92) = (u16)shot->y - 8;
+    M2C_FIELD(shot, u16 *, 0x94) = (u16)shot->z;
+    M2C_FIELD(shot, u8 *, 0x96) = Weapon5_frame_uv_tbl[shot->act][0];
+    M2C_FIELD(shot, u8 *, 0x97) = W_800D95C0[shot->act][0];
 }
 
 u8 *Effect_alloc();
@@ -192,23 +194,23 @@ void Weapon5_blast_fill();
 
 /* Mode 2, which blows the shot up at once: sets its sprite and draw position, makes
    the blast and frees the shot. Nothing in this program sets mode 2. */
-void Weapon5_shot_blast(u8 *shot)
+void Weapon5_shot_blast(SHOT_WORK *shot)
 {
     u8 *blast;
 
-    *(s32 *)(shot + 0x88) = 0x3D48000E;
-    *(s32 *)(shot + 0x8C) = 0x2C808080;
-    shot[0x96] = 0xD8;
-    shot[0x97] = 0xD8;
-    *(s16 *)(shot + 0x98) = 0x20;
-    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
-    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
-    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    M2C_FIELD(shot, s32 *, 0x88) = 0x3D48000E;
+    M2C_FIELD(shot, s32 *, 0x8C) = 0x2C808080;
+    M2C_FIELD(shot, u8 *, 0x96) = 0xD8;
+    M2C_FIELD(shot, u8 *, 0x97) = 0xD8;
+    M2C_FIELD(shot, s16 *, 0x98) = 0x20;
+    M2C_FIELD(shot, u16 *, 0x90) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
+    M2C_FIELD(shot, u16 *, 0x92) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
+    M2C_FIELD(shot, u16 *, 0x94) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
     blast = Effect_alloc();
     if (blast != 0) {
         Weapon5_blast_fill(shot, blast);
     }
-    shot[0] = 0;
+    shot->flags = 0;
     Pl_shot_free(shot);
 }
 
@@ -221,7 +223,7 @@ typedef struct { s32 first, second; } Frame_800D8DF4;
    When the time is up, or on a hit, it makes the blast and is freed. In stages
    0x10 and 0x11 it is freed with no blast at height -1 or more. The sprite only
    changes while the shot still moves along X. */
-void Weapon5_shot_fuse(u8 *shot) {
+void Weapon5_shot_fuse(SHOT_WORK *shot) {
     extern s32 Shot_hit_check();
     extern void Obj_move_accel_limited();
     extern void Vec_fixed_to_short();
@@ -235,42 +237,42 @@ void Weapon5_shot_fuse(u8 *shot) {
     u8 *blast;
     s16 blink;
 
-    if (Shot_hit_check(shot, 0) != 0 || *(s16 *)(shot + 0x7C) != 0) {
-        *(s32 *)(shot + 0x9C) = 0;
+    if (Shot_hit_check(shot, 0) != 0 || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
+        M2C_FIELD(shot, s32 *, 0x9C) = 0;
     } else {
-        *(Fix_800D8DF4 *)(shot + 0x34) = *(Fix_800D8DF4 *)(shot + 0x1C);
-        *(Pos_800D8DF4 *)(shot + 0x2C) = *(Pos_800D8DF4 *)(shot + 0x14);
+        *(Fix_800D8DF4 *)&shot->prev_x_fixed = *(Fix_800D8DF4 *)&shot->x_fixed;
+        *(Pos_800D8DF4 *)&shot->prev_x = *(Pos_800D8DF4 *)&shot->x;
         Obj_move_accel_limited(shot);
-        Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
-        Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        if ((Game_stage_no == 0x10 || Game_stage_no == 0x11) && *(s16 *)(shot + 0x16) >= -1) {
+        Vec_fixed_to_short(&shot->prev_x_fixed, &shot->prev_x);
+        Vec_fixed_to_short(&shot->x_fixed, &shot->x);
+        if ((Game_stage_no == 0x10 || Game_stage_no == 0x11) && shot->y >= -1) {
             goto remove;
         }
         Weapon5_shot_bounce(shot);
-        *(s16 *)(shot + 0x90) = *(s16 *)(shot + 0x14);
-        *(s16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 8;
-        *(s16 *)(shot + 0x94) = *(s16 *)(shot + 0x18);
-        shot[0x96] = Weapon5_frame_uv_tbl[shot[9]].first;
-        shot[0x97] = Weapon5_frame_uv_tbl[shot[9]].second;
-        if (*(s16 *)(shot + 0x44) != 0) {
-            if (++shot[9] >= 6) {
-                shot[9] = 0;
+        M2C_FIELD(shot, s16 *, 0x90) = shot->x;
+        M2C_FIELD(shot, s16 *, 0x92) = (u16)shot->y - 8;
+        M2C_FIELD(shot, s16 *, 0x94) = shot->z;
+        M2C_FIELD(shot, u8 *, 0x96) = Weapon5_frame_uv_tbl[shot->act].first;
+        M2C_FIELD(shot, u8 *, 0x97) = Weapon5_frame_uv_tbl[shot->act].second;
+        if (shot->speed_x != 0) {
+            if (++shot->act >= 6) {
+                shot->act = 0;
             }
         }
         Weapon5_player_distance_store(shot);
-        if (*(s8 *)(shot + 0xD) < 0x1E) {
+        if ((s8)shot->xD < 0x1E) {
             blink = -1;
-            if (*(s8 *)(shot + 0xD) < 0xF) {
+            if ((s8)shot->xD < 0xF) {
                 blink = 1;
             }
-            if (*(s8 *)(shot + 0xD) & blink) {
-                if (shot[0x8C] == 0xFF) {
-                    *(s32 *)(shot + 0x8C) = 0x2C808080;
+            if ((s8)shot->xD & blink) {
+                if (M2C_FIELD(shot, u8 *, 0x8C) == 0xFF) {
+                    M2C_FIELD(shot, s32 *, 0x8C) = 0x2C808080;
                 } else {
-                    *(s32 *)(shot + 0x8C) = 0x2CFFFFFF;
+                    M2C_FIELD(shot, s32 *, 0x8C) = 0x2CFFFFFF;
                 }
             }
-            shot[0xD]++;
+            shot->xD++;
             return;
         }
     }
@@ -279,7 +281,7 @@ void Weapon5_shot_fuse(u8 *shot) {
         Weapon5_blast_fill(shot, blast);
     }
 remove:
-    shot[0] = 0;
+    shot->flags = 0;
     Pl_shot_free(shot);
 }
 
@@ -290,21 +292,21 @@ typedef struct { s16 x, y, z, w; } Short4_800D8FEC;
 /* Mode 4, which only sets the shot up to be drawn and tested: sprite, draw position
    16 above its position, old position, size 0x20. It does not move on by itself;
    what puts a shot in this mode is unknown. */
-void Weapon5_shot_show(u8 *shot) {
+void Weapon5_shot_show(SHOT_WORK *shot) {
     void Vec_fixed_to_short();
 
-    *(u32 *)(shot + 0x88) = 0x3D48000E;
-    *(u32 *)(shot + 0x8C) = 0x2C808080;
-    Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14);
-    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 0x10;
-    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18);
-    *(Fixed4_800D8FEC *)(shot + 0x34) = *(Fixed4_800D8FEC *)(shot + 0x1C);
-    *(Short4_800D8FEC *)(shot + 0x2C) = *(Short4_800D8FEC *)(shot + 0x14);
-    shot[0x96] = 0xD8;
-    shot[0x97] = 0xD8;
-    *(u16 *)(shot + 0x98) = 0x20;
-    shot[0] |= 2;
+    M2C_FIELD(shot, u32 *, 0x88) = 0x3D48000E;
+    M2C_FIELD(shot, u32 *, 0x8C) = 0x2C808080;
+    Vec_fixed_to_short(&shot->x_fixed, &shot->x);
+    M2C_FIELD(shot, u16 *, 0x90) = (u16)shot->x;
+    M2C_FIELD(shot, u16 *, 0x92) = (u16)shot->y - 0x10;
+    M2C_FIELD(shot, u16 *, 0x94) = (u16)shot->z;
+    *(Fixed4_800D8FEC *)&shot->prev_x_fixed = *(Fixed4_800D8FEC *)&shot->x_fixed;
+    *(Short4_800D8FEC *)&shot->prev_x = *(Short4_800D8FEC *)&shot->x;
+    M2C_FIELD(shot, u8 *, 0x96) = 0xD8;
+    M2C_FIELD(shot, u8 *, 0x97) = 0xD8;
+    M2C_FIELD(shot, u16 *, 0x98) = 0x20;
+    shot->flags |= 2;
 }
 
 #ifndef STAGE_LANDING_EFFECT_H
@@ -317,7 +319,7 @@ s32 Sound_call2(s32, void *);
 void Vec_map_reflect(void *, s32);
 s32 Obj_map_collide(void *);
 void Weapon5_player_distance_store();
-void Effect19_fill(void *, void *);
+void Effect19_fill(EFFECT_WORK *, EFFECT_WORK *);
 extern s8 Game_stage_no;
 
 /* Calls Weapon5_player_distance_store and tests the thrown shot against the map. On a floor hit
@@ -427,7 +429,7 @@ extern s8 D_800B56CC;
 /* Fills an effect slot as weapon 5's blast (kind 0x80, variant 2, set to
    attack) at the shot's position; the byte at 0xD, the row of the blast's
    size and attack in the main program, is 1 at attack level 0 and 2 above it. */
-void Weapon5_blast_fill(u8 *shot, u8 *blast)
+void Weapon5_blast_fill(SHOT_WORK *shot, u8 *blast)
 {
     blast[0] = 5;
     blast[2] = 0x80;
@@ -438,17 +440,17 @@ void Weapon5_blast_fill(u8 *shot, u8 *blast)
     } else {
         blast[0xD] = 2;
     }
-    *(A3SVec *)(blast + 0x38) = *(A3SVec *)(shot + 0x14);
+    *(A3SVec *)(blast + 0x38) = *(A3SVec *)&shot->x;
 }
 
 /* Stores in Weapon5_player_distance the distance from the player to the shot over 64, or
    0x80 when the distance is 0x1C00 or more. No reader of the value has been
    found. */
-void Weapon5_player_distance_store(u8 *shot) {
+void Weapon5_player_distance_store(SHOT_WORK *shot) {
     extern u32 Vec_distance2();
     extern u8 Player_pos[];
     extern u32 Weapon5_player_distance;
-    u32 distance = Vec_distance2(Player_pos, shot + 0x14);
+    u32 distance = Vec_distance2(Player_pos, &shot->x);
 
     Weapon5_player_distance = (distance < 0x1C00) ? (distance >> 6) : 0x80;
 }
@@ -467,12 +469,12 @@ s32 Vec_distance2(void *a, void *b) {
 
 /* Fills an effect slot as a stage effect of kind 0x19, variant 0, at the
    object's position. */
-void Effect19_fill(void *object, void *effect) {
-    u8 *slot = (u8 *)effect;
+void Effect19_fill(EFFECT_WORK *object, EFFECT_WORK *effect) {
+    EFFECT_WORK *slot = (u8 *)effect;
 
-    slot[0] = 1;
-    slot[2] = 0x19;
-    slot[3] = 0;
-    *(DropPos *)(slot + 0x38) = *(DropPos *)((u8 *)object + 0x14);
+    slot->flags = 1;
+    slot->kind = 0x19;
+    slot->variant = 0;
+    M2C_FIELD(slot, DropPos *, 0x38) = M2C_FIELD(object, DropPos *, 0x14);
 }
 

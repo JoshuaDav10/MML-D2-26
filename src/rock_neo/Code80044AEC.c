@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x82: starts an animation at its first frame with a random spin. A non-zero byte
@@ -28,7 +29,7 @@ void Effect82_init(u8 *effect) {
 }
 
 /* Mode 1 of effect kind 0x82: steps the animation and frees the effect after six frames. */
-void Effect82_play(u8 *effect) {
+void Effect82_play(EFFECT_WORK *effect) {
     extern u8 D_8008A234[];
     extern u8 D_8008A235[];
     extern u8 D_8008A240[];
@@ -37,16 +38,16 @@ void Effect82_play(u8 *effect) {
     s32 unused[2];
     u8 frame;
 
-    effect[9]++;
-    if (--effect[0xB] == 0) {
-        frame = ++effect[0xA];
+    effect->act++;
+    if (--effect->xB == 0) {
+        frame = ++effect->step;
         if (frame >= 6) {
             Effect_free(effect);
         } else {
-            effect[0xB] = D_8008A240[frame];
-            effect[0x22] = D_8008A234[frame * 2];
-            effect[0x23] = D_8008A235[frame * 2];
-            *(u16 *)(effect + 0x24) = D_8008A248[effect[9]];
+            effect->xB = D_8008A240[frame];
+            effect->sprite_u = D_8008A234[frame * 2];
+            effect->sprite_v = D_8008A235[frame * 2];
+            effect->sprite_size = D_8008A248[effect->act];
         }
     }
 }

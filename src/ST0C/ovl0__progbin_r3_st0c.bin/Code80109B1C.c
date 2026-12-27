@@ -702,52 +702,52 @@ extern void (*Effect05_emit_tbl[])();
 
 /* Entry. While byte 0xD is 0 the record is an emitter, run by variant; a spawned particle (byte 0xD set) runs
  * by mode. */
-void Effect05_main(u8 *effect) {
+void Effect05_main(EFFECT_WORK *effect) {
     void (*handler)();
 
-    if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
-        handler = Effect05_emit_tbl[effect[3]];
+    if ((s8)effect->xD == 0) {
+        handler = Effect05_emit_tbl[effect->variant];
     } else {
-        handler = Effect05_mode_tbl[effect[8]];
+        handler = Effect05_mode_tbl[effect->mode];
     }
     handler();
 }
 
 void *Effect_alloc();
 /* Effect 0x05 as an emitter: makes one particle at frame 0 and one at frame 16, then frees itself. */
-void Effect05_emit(u8 *emitter) {
-    u8 *particle;
+void Effect05_emit(EFFECT_WORK *emitter) {
+    EFFECT_WORK *particle;
 
-    if (!(emitter[0xB] & 0xF)) {
+    if (!(emitter->xB & 0xF)) {
         particle = Effect_alloc();
-        particle[0] = 3;
-        particle[2] = emitter[0xC];
-        particle[3] = emitter[3];
-        particle[0xC] = emitter[0xC];
-        particle[0xD] = 1;
-        particle[0xE] = emitter[0xE];
-        *(u16 *)(particle + 0x1C) = *(u16 *)(emitter + 0x1C);
-        *(u16 *)(particle + 0x1E) = *(u16 *)(emitter + 0x1E);
-        *(u16 *)(particle + 0x20) = *(u16 *)(emitter + 0x20);
-        if (*(s8 *)(particle + 0xE) == 7) {
-            *(s32 *)(particle + 0x14) = 0x3D48000E;
+        particle->flags = 3;
+        particle->kind = emitter->xC;
+        particle->variant = emitter->variant;
+        particle->xC = emitter->xC;
+        particle->xD = 1;
+        particle->xE = emitter->xE;
+        particle->x = (u16)emitter->x;
+        particle->y = (u16)emitter->y;
+        particle->z = (u16)emitter->z;
+        if ((s8)particle->xE == 7) {
+            particle->sprite_texture = 0x3D48000E;
         } else {
-            *(s32 *)(particle + 0x14) = 0x3D48002E;
+            particle->sprite_texture = 0x3D48002E;
         }
-        *(s32 *)(particle + 0x18) = 0x2E000000;
-        particle[0x22] = 0xA0;
-        particle[0x23] = 0x60;
-        *(s16 *)(particle + 0x24) = 0x10;
-        if (particle[3] == 0) {
-            particle[0xB] = 0x4E;
+        particle->sprite_color = 0x2E000000;
+        particle->sprite_u = 0xA0;
+        particle->sprite_v = 0x60;
+        particle->sprite_size = 0x10;
+        if (particle->variant == 0) {
+            particle->xB = 0x4E;
         } else {
-            particle[0xB] = 0xF0;
+            particle->xB = 0xF0;
         }
     }
-    if (emitter[0xB] >= 0x10) {
+    if (emitter->xB >= 0x10) {
         ((void (*)(void *))Effect_free)(emitter);
     }
-    emitter[0xB]++;
+    emitter->xB++;
 }
 
 extern s32 Effect05_color_unit_tbl[];
@@ -789,8 +789,8 @@ void Effect05_free(void) {
 }
 
 /* Entry: runs the mode routine of byte 8. */
-void Effect0F_main(u8 *actor) {
-    Effect0F_mode_tbl[actor[0x8]]();
+void Effect0F_main(EFFECT_WORK *actor) {
+    Effect0F_mode_tbl[actor->mode]();
 }
 
 #include "stage_effect_init.h"
@@ -874,11 +874,11 @@ void func_8010B500(EVE_WORK *work) {
 
 /* Action 1 of small object 0x15 variant 0: X up 2 and Y down 1 a frame; next action when Y reaches
    -0x64. */
-void Small_obj15_v0_act_out(SWEEP_WORK *object) {
-    object->x38 += 2;
-    object->x3A -= 1;
-    if (object->x3A == -0x64) {
-        object->x9++;
+void Small_obj15_v0_act_out(SMALL_OBJ_WORK *object) {
+    object->x += 2;
+    object->y -= 1;
+    if (object->y == -0x64) {
+        object->act++;
     }
 }
 
@@ -887,10 +887,10 @@ void func_8010B54C(EVE_WORK *work) {
 }
 
 /* Action 3 of small object 0x15 variant 0: the way back, until Y is 0 again; then action 0. */
-void Small_obj15_v0_act_back(SWEEP_WORK *object) {
-    object->x38 -= 2;
-    if (++object->x3A == 0) {
-        object->x9 = 0;
+void Small_obj15_v0_act_back(SMALL_OBJ_WORK *object) {
+    object->x -= 2;
+    if (++object->y == 0) {
+        object->act = 0;
     }
 }
 
@@ -905,11 +905,11 @@ void func_8010B5BC(EVE_WORK *work) {
 
 /* Action 1 of small object 0x15 variant 1: X down 2 and Y up 1 a frame; next action when Y reaches
    0x64. */
-void Small_obj15_v1_act_out(SWEEP_WORK *object) {
-    object->x38 -= 2;
-    object->x3A += 1;
-    if (object->x3A == 0x64) {
-        object->x9++;
+void Small_obj15_v1_act_out(SMALL_OBJ_WORK *object) {
+    object->x -= 2;
+    object->y += 1;
+    if (object->y == 0x64) {
+        object->act++;
     }
 }
 
@@ -918,11 +918,11 @@ void func_8010B608(EVE_WORK *work) {
 }
 
 /* Action 3 of small object 0x15 variant 1: the way back, until X is 0 again; then action 0. */
-void Small_obj15_v1_act_back(SWEEP_WORK *object) {
-    object->x38 += 2;
-    object->x3A -= 1;
-    if (object->x38 == 0) {
-        object->x9 = 0;
+void Small_obj15_v1_act_back(SMALL_OBJ_WORK *object) {
+    object->x += 2;
+    object->y -= 1;
+    if (object->x == 0) {
+        object->act = 0;
     }
 }
 
@@ -941,8 +941,8 @@ void Small_obj15_v2_spin(SWEEP_WORK *object) {
 }
 
 /* Small object 0x15 variant 2: still while byte 9 is 0, turning otherwise. */
-void Small_obj15_v2_main(u8 *object) {
-    if (object[0x9] == 0) {
+void Small_obj15_v2_main(SMALL_OBJ_WORK *object) {
+    if (object->act == 0) {
         func_8010B67C(object);
     } else {
         Small_obj15_v2_spin(object);
@@ -956,20 +956,20 @@ extern void (*Small_obj15_variant_tbl[])(u8 *);
 #define W4M(p, n) (*(s32 *)((u8 *)(p) + (n)))
 /* Frame of small object kind 0x15: sets the model up once, runs the variant's routine and rebuilds
    the matrix from the angle at 0xC. */
-void Small_obj15_main(u8 *object) {
+void Small_obj15_main(SMALL_OBJ_WORK *object) {
     s32 scale[4];
     s16 spare[4];
     s32 turn[8];
     s32 unused[16];
 
-    if (object[8] == 0) {
-        object[0] |= 4;
-        Obj_model_set((s32)object, (s32)object + 3);
-        *(s16 *)(object + 0x10) = 0;
-        *(s32 *)(object + 0x40) = 0x808080;
-        object[8]++;
+    if (object->mode == 0) {
+        object->flags |= 4;
+        Obj_model_set((s32)object, (s32)(u8 *)object + 3);
+        *(s16 *)&object->examine_box = 0;
+        object->color = 0x808080;
+        object->mode++;
     }
-    Small_obj15_variant_tbl[object[3]](object);
+    Small_obj15_variant_tbl[object->variant](object);
     W4M(object, 0x18) = 0x1000;
     W4M(object, 0x1C) = 0;
     W4M(object, 0x20) = 0x1000;
@@ -979,7 +979,7 @@ void Small_obj15_main(u8 *object) {
     W4M(object, 0x30) = 0;
     W4M(object, 0x34) = 0;
     scale[0] = scale[1] = scale[2] = 0x1000;
-    ScaleMatrix(object + 0x18, scale);
+    ScaleMatrix(object->rotation, scale);
     turn[0] = 0x1000;
     turn[1] = 0;
     turn[2] = 0x1000;
@@ -988,15 +988,15 @@ void Small_obj15_main(u8 *object) {
     turn[5] = 0;
     turn[6] = 0;
     turn[7] = 0;
-    func_8007BE08(*(s16 *)(object + 0xC), turn);
-    MulMatrix(object + 0x18, turn);
+    func_8007BE08(*(s16 *)&object->xC, turn);
+    MulMatrix(object->rotation, turn);
 }
 
 extern s32 (*Small_obj28_mode_tbl[])();
 
 /* Entry: runs the routine for byte 8, then clears the hit word at 0x48. */
-void Small_obj28_main(void *bomb) {
-    Small_obj28_mode_tbl[M2C_FIELD(bomb, u8 *, 8)]();
+void Small_obj28_main(SMALL_OBJ_WORK *bomb) {
+    Small_obj28_mode_tbl[bomb->mode]();
     M2C_FIELD(bomb, s32 *, 0x48) = 0;
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -105,7 +106,7 @@ void Debris_spawn(u8 *pos, u32 count, u32 colors, u32 type) {
     extern int rand();
     extern int rcos();
     extern int rsin();
-    u8 *piece;
+    EFFECT_WORK *piece;
     u32 i;
     u32 angle;
     u32 step;
@@ -127,62 +128,62 @@ void Debris_spawn(u8 *pos, u32 count, u32 colors, u32 type) {
     for (i = 0; i < pieces; i++, angle += step) {
         piece = Effect_alloc();
         if (piece != 0) {
-            piece[0] = 5;
-            piece[3] = 0;
-            piece[2] = 0x86;
+            piece->flags = 5;
+            piece->variant = 0;
+            piece->kind = 0x86;
             pick = rand() & 0xFF;
             limit = colors >> 24;
             if (pick < limit) {
-                *(u8 **)(piece + 0x44) = Debris_look0;
-                piece[9] = 0;
+                M2C_FIELD(piece, u8 **, 0x44) = Debris_look0;
+                piece->act = 0;
             } else {
                 limit += (u8)(colors >> 16);
                 if (pick < limit) {
-                    *(u8 **)(piece + 0x44) = Debris_look1;
-                    piece[9] = 1;
+                    M2C_FIELD(piece, u8 **, 0x44) = Debris_look1;
+                    piece->act = 1;
                 } else {
                     limit += (u8)(colors >> 8);
                     if (pick < limit) {
-                        *(u8 **)(piece + 0x44) = Debris_look2;
-                        piece[9] = 2;
+                        M2C_FIELD(piece, u8 **, 0x44) = Debris_look2;
+                        piece->act = 2;
                     } else {
                         limit += (u8)colors;
                         if (pick < limit) {
-                            *(u8 **)(piece + 0x44) = Debris_look3;
-                            piece[9] = 3;
+                            M2C_FIELD(piece, u8 **, 0x44) = Debris_look3;
+                            piece->act = 3;
                         } else {
-                            piece[3] = 1;
-                            *(u8 **)(piece + 0x44) = Debris_look4;
-                            piece[9] = 4;
+                            piece->variant = 1;
+                            M2C_FIELD(piece, u8 **, 0x44) = Debris_look4;
+                            piece->act = 4;
                         }
                     }
                 }
             }
-            *(Vec_80045CE8 *)(piece + 0x38) = *(Vec_80045CE8 *)origin;
+            M2C_FIELD(piece, Vec_80045CE8 *, 0x38) = *(Vec_80045CE8 *)origin;
             r = rand();
             shape = Debris_size_roll_tbl[type][r & 0xF];
-            piece[0xA] = shape;
-            *(u16 *)(piece + 0x3E) = Debris_size_tbl[shape];
-            *(u16 *)(piece + 0xC) = r & 0xFFF;
-            *(u16 *)(piece + 0xE) = r >> 4;
-            *(u16 *)(piece + 0x2C) = (u32)(rcos(angle) * (Debris_speed_tbl[shape] + (r & 3))) >> 12;
-            *(u16 *)(piece + 0x2E) = Debris_rise_speed_tbl[shape] + (r & 3);
-            *(u16 *)(piece + 0x30) = (u32)(rsin(angle) * (Debris_speed_tbl[shape] + (r & 3))) >> 12;
-            *(u16 *)(piece + 0x32) = 0;
-            *(u16 *)(piece + 0x36) = 0;
-            *(u16 *)(piece + 0x34) = 5;
+            piece->step = shape;
+            M2C_FIELD(piece, u16 *, 0x3E) = Debris_size_tbl[shape];
+            *(u16 *)&piece->xC = r & 0xFFF;
+            *(u16 *)&piece->xE = r >> 4;
+            M2C_FIELD(piece, u16 *, 0x2C) = (u32)(rcos(angle) * (Debris_speed_tbl[shape] + (r & 3))) >> 12;
+            M2C_FIELD(piece, u16 *, 0x2E) = Debris_rise_speed_tbl[shape] + (r & 3);
+            M2C_FIELD(piece, u16 *, 0x30) = (u32)(rsin(angle) * (Debris_speed_tbl[shape] + (r & 3))) >> 12;
+            M2C_FIELD(piece, u16 *, 0x32) = 0;
+            M2C_FIELD(piece, u16 *, 0x36) = 0;
+            M2C_FIELD(piece, u16 *, 0x34) = 5;
             switch (rand() & 3) {
             case 0:
-                *(s32 *)(piece + 0x40) = 0x606060;
+                M2C_FIELD(piece, s32 *, 0x40) = 0x606060;
                 break;
             case 1:
-                *(s32 *)(piece + 0x40) = 0x8080;
+                M2C_FIELD(piece, s32 *, 0x40) = 0x8080;
                 break;
             case 2:
-                *(s32 *)(piece + 0x40) = 0x20;
+                M2C_FIELD(piece, s32 *, 0x40) = 0x20;
                 break;
             case 3:
-                *(s32 *)(piece + 0x40) = 0x200000;
+                M2C_FIELD(piece, s32 *, 0x40) = 0x200000;
                 break;
             }
         }

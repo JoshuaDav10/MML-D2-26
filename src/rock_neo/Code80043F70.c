@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* First frame of a blast (effect kind 0x80): byte 3 picks the kind of ring, byte 0xD its row of start speed
@@ -17,7 +19,7 @@ void Blast_init(u8 *actor) {
     extern s32 Map_ground_height_get();
     s32 kind;
     u8 flags;
-    u8 *child;
+    EFFECT_WORK *child;
 
     if (actor[3] == 0xFE) {
         actor[0xC] = 0;
@@ -54,17 +56,17 @@ void Blast_init(u8 *actor) {
             Camera_swing_set(0x1E);
             child = Effect_alloc();
             if (child != 0) {
-                child[0] = 5;
-                child[2] = 0x80;
-                child[3] = 5;
-                *(Vec_80043F70 *)(child + 0x38) = *(Vec_80043F70 *)(actor + 0x38);
+                child->flags = 5;
+                child->kind = 0x80;
+                child->variant = 5;
+                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)(actor + 0x38);
             }
             child = Effect_alloc();
             if (child != 0) {
-                child[0] = 0x45;
-                child[2] = 0x80;
-                child[3] = 6;
-                *(Vec_80043F70 *)(child + 0x38) = *(Vec_80043F70 *)(actor + 0x38);
+                child->flags = 0x45;
+                child->kind = 0x80;
+                child->variant = 6;
+                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)(actor + 0x38);
             }
         } else {
             kind = flags & 0xF;

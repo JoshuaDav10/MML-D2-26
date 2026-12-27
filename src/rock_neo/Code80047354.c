@@ -1,11 +1,13 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x88, an explosion. Variant 0xFF (byte 3) is an animated
    sprite with debris. Others set a growth speed by the low nibble and a model; bit
    0x20 adds a camera swing and two blasts; sound 0xA1 unless the variant was 0xFE.
    The distance to the player is computed and not used. */
-void Effect88_init(u8 *actor) {
+void Effect88_init(EFFECT_WORK *actor) {
     typedef struct { s16 speed, accel; } Motion_80047354;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80047354;
     typedef struct { s16 x, y, z, pad; } Vec_80047354;
@@ -21,28 +23,28 @@ void Effect88_init(u8 *actor) {
     extern s32 Map_ground_height_get();
     s32 kind;
     Motion_80047354 *motion;
-    u8 *blast;
+    EFFECT_WORK *blast;
     u8 *pos;
 
-    if (actor[3] == 0xFF) {
-        actor[0] = 3;
-        *(s32 *)(actor + 0x18) = 0x2C808080;
-        actor[8] = 3;
-        *(s32 *)(actor + 0x1C) = *(s32 *)(actor + 0x38);
-        *(u16 *)(actor + 0x20) = *(u16 *)(actor + 0x3C);
+    if (actor->variant == 0xFF) {
+        actor->flags = 3;
+        M2C_FIELD(actor, s32 *, 0x18) = 0x2C808080;
+        actor->mode = 3;
+        M2C_FIELD(actor, s32 *, 0x1C) = M2C_FIELD(actor, s32 *, 0x38);
+        M2C_FIELD(actor, u16 *, 0x20) = M2C_FIELD(actor, u16 *, 0x3C);
         Effect88_anim_init(actor);
-        Debris_spawn(actor + 0x38, 3, 0x40404040, 1);
+        Debris_spawn((u8 *)actor + 0x38, 3, 0x40404040, 1);
         return;
     }
-    if (actor[3] == 0xFE) {
-        actor[0xC] = 0;
-        actor[3] = 0xC2;
+    if (actor->variant == 0xFE) {
+        actor->xC = 0;
+        actor->variant = 0xC2;
     } else {
-        actor[0xC] = 1;
+        actor->xC = 1;
     }
-    actor[0] |= 2;
-    motion = (Motion_80047354 *)(actor + 0x44);
-    switch (actor[3] & 0xF) {
+    actor->flags |= 2;
+    motion = (Motion_80047354 *)((u8 *)actor + 0x44);
+    switch (actor->variant & 0xF) {
     case 0:
     case 3:
     default:
@@ -51,7 +53,7 @@ void Effect88_init(u8 *actor) {
 
         motion->speed = 0x37;
         motion->accel = -5;
-        *(s32 *)(actor + 0x40) = color;
+        M2C_FIELD(actor, s32 *, 0x40) = color;
         break;
     }
     case 1:
@@ -60,7 +62,7 @@ void Effect88_init(u8 *actor) {
 
         motion->speed = 0x37;
         motion->accel = -5;
-        *(s32 *)(actor + 0x40) = color;
+        M2C_FIELD(actor, s32 *, 0x40) = color;
         break;
     }
     case 2:
@@ -69,7 +71,7 @@ void Effect88_init(u8 *actor) {
 
         motion->speed = 0x46;
         motion->accel = -5;
-        *(s32 *)(actor + 0x40) = color;
+        M2C_FIELD(actor, s32 *, 0x40) = color;
         break;
     }
     case 4:
@@ -78,7 +80,7 @@ void Effect88_init(u8 *actor) {
 
         motion->speed = 0x8C;
         motion->accel = -5;
-        *(s32 *)(actor + 0x40) = color;
+        M2C_FIELD(actor, s32 *, 0x40) = color;
         break;
     }
     case 5:
@@ -87,7 +89,7 @@ void Effect88_init(u8 *actor) {
 
         motion->speed = 0xAE;
         motion->accel = -6;
-        *(s32 *)(actor + 0x40) = color;
+        M2C_FIELD(actor, s32 *, 0x40) = color;
         break;
     }
     case 6:
@@ -96,44 +98,44 @@ void Effect88_init(u8 *actor) {
 
         motion->speed = 0x118;
         motion->accel = 0;
-        *(s32 *)(actor + 0x40) = color;
+        M2C_FIELD(actor, s32 *, 0x40) = color;
         break;
     }
     }
-    actor[0xA] = 0;
-    *(s16 *)(actor + 0x3E) = 0;
-    *(s32 *)(actor + 0x18) = 0x1000;
-    *(s32 *)(actor + 0x1C) = 0;
-    *(s32 *)(actor + 0x20) = 0x1000;
-    *(s32 *)(actor + 0x24) = 0;
-    *(s32 *)(actor + 0x28) = 0x1000;
-    *(s32 *)(actor + 0x2C) = 0;
-    *(s32 *)(actor + 0x30) = 0;
-    *(s32 *)(actor + 0x34) = 0;
-    ((Mat_80047354 *)(actor + 0x18))->m[0][0] = ((Mat_80047354 *)(actor + 0x18))->m[1][1] = ((Mat_80047354 *)(actor + 0x18))->m[2][2] = 0;
-    if (actor[3] & 0x80) {
+    actor->step = 0;
+    M2C_FIELD(actor, s16 *, 0x3E) = 0;
+    M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x1C) = 0;
+    M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x24) = 0;
+    M2C_FIELD(actor, s32 *, 0x28) = 0x1000;
+    M2C_FIELD(actor, s32 *, 0x2C) = 0;
+    M2C_FIELD(actor, s32 *, 0x30) = 0;
+    M2C_FIELD(actor, s32 *, 0x34) = 0;
+    ((Mat_80047354 *)((u8 *)actor + 0x18))->m[0][0] = ((Mat_80047354 *)((u8 *)actor + 0x18))->m[1][1] = ((Mat_80047354 *)((u8 *)actor + 0x18))->m[2][2] = 0;
+    if (actor->variant & 0x80) {
         kind = 0;
         Obj_model_set(actor, &kind);
-    } else if (actor[3] & 0x20) {
+    } else if (actor->variant & 0x20) {
         kind = 2;
         Obj_model_set(actor, &kind);
         Camera_swing_set(0x1E);
         blast = Effect_alloc();
         if (blast != 0) {
-            blast[0] = 5;
-            blast[2] = 0x80;
-            blast[3] = 5;
-            *(Vec_80047354 *)(blast + 0x38) = *(Vec_80047354 *)(actor + 0x38);
+            blast->flags = 5;
+            blast->kind = 0x80;
+            blast->variant = 5;
+            M2C_FIELD(blast, Vec_80047354 *, 0x38) = M2C_FIELD(actor, Vec_80047354 *, 0x38);
         }
         blast = Effect_alloc();
         if (blast != 0) {
-            blast[0] = 5;
-            blast[2] = 0x80;
-            blast[3] = 6;
-            *(Vec_80047354 *)(blast + 0x38) = *(Vec_80047354 *)(actor + 0x38);
+            blast->flags = 5;
+            blast->kind = 0x80;
+            blast->variant = 6;
+            M2C_FIELD(blast, Vec_80047354 *, 0x38) = M2C_FIELD(actor, Vec_80047354 *, 0x38);
         }
     } else {
-        switch (actor[3] & 0xF) {
+        switch (actor->variant & 0xF) {
         case 4:
             kind = 4;
             Obj_model_set(actor, &kind);
@@ -147,7 +149,7 @@ void Effect88_init(u8 *actor) {
             Obj_model_set(actor, &kind);
             break;
         default:
-            if (Map_ground_height_get(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
+            if (Map_ground_height_get((u8 *)actor + 0x38) - M2C_FIELD(actor, s16 *, 0x3A) < 0x1E) {
                 kind = 0;
                 Obj_model_set(actor, &kind);
             } else {
@@ -157,31 +159,31 @@ void Effect88_init(u8 *actor) {
             break;
         }
     }
-    pos = actor + 0x38;
-    actor[0xB] = 0;
-    actor[8]++;
+    pos = (u8 *)actor + 0x38;
+    actor->xB = 0;
+    actor->mode++;
     kind = Vec_distance3(pos, Player_work.pos);
-    if (*(s8 *)(actor + 0xC) != 0) {
+    if ((s8)actor->xC != 0) {
         Sound_call2(0xA1, pos);
     }
 }
 
 /* Mode 1 of effect kind 0x88: runs the routine for byte 9 and adds a hit sphere
    of half the size. Variant bit 0x40 and variant 6 use other hit values. */
-void Effect88_play(u8 *effect) {
+void Effect88_play(EFFECT_WORK *effect) {
     extern void (*D_8008A718[])();
     extern u8 D_800986D8[];
     void Hit_sphere_add();
     u8 flags;
 
-    D_8008A718[effect[9]](effect);
-    flags = effect[3];
+    D_8008A718[effect->act](effect);
+    flags = effect->variant;
     if (flags & 0x40) {
-        Hit_sphere_add(effect + 0x38, *(s16 *)(effect + 0x3E) / 2, 0, 0xA000, effect[1], D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add((u8 *)effect + 0x38, M2C_FIELD(effect, s16 *, 0x3E) / 2, 0, 0xA000, effect->id, D_800986D8, 0x10000008, 0, 0x80);
     } else if (flags == 6) {
-        Hit_sphere_add(effect + 0x38, *(s16 *)(effect + 0x3E) / 2, 0, 0xC000, effect[1], D_800986D8, 0x30000000, 0, 0x80);
+        Hit_sphere_add((u8 *)effect + 0x38, M2C_FIELD(effect, s16 *, 0x3E) / 2, 0, 0xC000, effect->id, D_800986D8, 0x30000000, 0, 0x80);
     } else {
-        Hit_sphere_add(effect + 0x38, *(s16 *)(effect + 0x3E) / 2, 0, 0xC000, effect[1], D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add((u8 *)effect + 0x38, M2C_FIELD(effect, s16 *, 0x3E) / 2, 0, 0xC000, effect->id, D_800986D8, 0x10000008, 0, 0x80);
     }
 }
 

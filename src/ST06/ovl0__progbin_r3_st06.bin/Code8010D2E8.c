@@ -34,7 +34,7 @@ typedef struct {
 void Actor14_scene_run(void *param) {
     extern Scene_8010D2E8 Scene_work;
     void Sce_cue_next();
-    void Actor14_setup(UpdateActor *);
+    void Actor14_setup(OBJ_WORK *);
     UpdateActor *actor = param;
     Scene_8010D2E8 *scene = &Scene_work;
     Player_8010D2E8 *player = (Player_8010D2E8 *)&Player_work;
@@ -189,7 +189,7 @@ void Actor14_scene_run(void *param) {
     }
 }
 
-void Actor14_setup(UpdateActor *);
+void Actor14_setup(OBJ_WORK *);
 s32 Actor14_talk_try(UpdateActor *);
 
 /* A talk when examined, with message 0x48: the shared talking steps with this actor's set-up and
@@ -202,32 +202,32 @@ extern u8 D_8012518C[];
 
 /* Set-up: heading, turn rate, model, colour and scale; puts the actor on the floor, gives it its
  * pointer at 0x10 and starts animation 0. */
-void Actor14_setup(UpdateActor *actor) {
-    u8 *work = (u8 *)actor;
+void Actor14_setup(OBJ_WORK *actor) {
+    OBJ_WORK *work = (u8 *)actor;
     s16 floor_y;
 
-    *(s16 *)(work + 0x56) = -0xC8;
-    *(s16 *)(work + 0x54) = 0;
-    *(s16 *)(work + 0x58) = 0;
-    *(s16 *)(work + 0x64) = 0x80;
-    *(s16 *)(work + 0x48) = 0;
-    *(s16 *)(work + 0x46) = 0;
-    *(s16 *)(work + 0x44) = 0;
-    work[0] |= 2;
+    work->heading = -0xC8;
+    work->pitch = 0;
+    work->roll = 0;
+    M2C_FIELD(work, s16 *, 0x64) = 0x80;
+    work->speed_z = 0;
+    work->speed_y = 0;
+    work->speed_x = 0;
+    work->flags |= 2;
     Obj_model_set((s32)work, 0);
-    *(s32 *)(work + 0x158) = 0x02000200;
-    *(s32 *)(work + 0x15C) = 0x200;
-    *(s16 *)(work + 0x15E) = 0x4210;
-    *(s32 *)(work + 0x78) = 0;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x200;
+    work->color = 0x4210;
+    work->body_box = 0;
     floor_y = Obj_ground_height_get(work);
-    *(s16 *)(work + 0x16) = floor_y;
-    *(s32 *)(work + 0x20) = floor_y << 16;
-    *(s16 *)(work + 0x6E) = 0;
-    *(s16 *)(work + 0xB0) = 0;
-    *(s16 *)(work + 0xB2) = 0;
-    *(u8 **)(work + 0x10) = D_8012518C;
+    work->y = floor_y;
+    work->y_fixed = floor_y << 16;
+    work->life = 0;
+    work->life_max = 0;
+    work->life_before = 0;
+    work->examine_box = D_8012518C;
     Obj_anim_set(work, 0, 0);
-    work[9] = 0;
+    work->act = 0;
 }
 
 extern NpcActor *Player_examine_obj;

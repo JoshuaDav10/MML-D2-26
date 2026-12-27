@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* The effects of map block `id` bursting: shakes the camera and throws two rings of debris effects
@@ -24,7 +26,7 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     s32 stepB;
     s32 countA;
     s32 countB;
-    u8 *debris;
+    EFFECT_WORK *debris;
     u32 r;
     s32 angle;
     u32 i;
@@ -48,17 +50,17 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
         for (i = 0; i < countA; i++) {
             debris = Effect_alloc();
             if (debris != 0) {
-                debris[0] = 5;
-                debris[2] = 0x80;
-                debris[3] = 2;
+                debris->flags = 5;
+                debris->kind = 0x80;
+                debris->variant = 2;
                 r = rand();
                 angle = i * stepA - (r & 0x1F);
                 if (countA == 1) {
                     radius = 0;
                 }
-                *(s16 *)(debris + 0x38) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
-                *(s16 *)(debris + 0x3A) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
-                *(s16 *)(debris + 0x3C) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
+                M2C_FIELD(debris, s16 *, 0x38) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
+                M2C_FIELD(debris, s16 *, 0x3A) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
+                M2C_FIELD(debris, s16 *, 0x3C) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
             }
         }
     }
@@ -66,17 +68,17 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
         for (i = 0; i < countB; i++) {
             debris = Effect_alloc();
             if (debris != 0) {
-                debris[2] = 0x83;
-                debris[0] = 1;
-                debris[3] = 2;
+                debris->kind = 0x83;
+                debris->flags = 1;
+                debris->variant = 2;
                 r = rand();
                 angle = i * stepB - (r & 0x1F);
                 if (countB == 1) {
                     radius = 0;
                 }
-                *(s16 *)(debris + 0x1C) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
-                *(s16 *)(debris + 0x1E) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
-                *(s16 *)(debris + 0x20) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
+                M2C_FIELD(debris, s16 *, 0x1C) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
+                M2C_FIELD(debris, s16 *, 0x1E) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
+                M2C_FIELD(debris, s16 *, 0x20) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
             }
         }
     }

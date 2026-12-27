@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x84 (a sparkle): first frame and random spin. The scale comes from byte 0xC in
@@ -27,7 +28,7 @@ void Effect84_init(u8 *effect) {
 }
 
 /* Mode 1 of effect kind 0x84: steps the sparkle and frees it after six frames. */
-void Effect84_play(u8 *effect) {
+void Effect84_play(EFFECT_WORK *effect) {
     extern u8 D_8008A26C[];
     extern u8 D_8008A26D[];
     extern u8 D_8008A278[];
@@ -36,16 +37,16 @@ void Effect84_play(u8 *effect) {
     s32 unused[2];
     u8 frame;
 
-    effect[9]++;
-    if (--effect[0xB] == 0) {
-        frame = ++effect[0xA];
+    effect->act++;
+    if (--effect->xB == 0) {
+        frame = ++effect->step;
         if (frame >= 6) {
             Effect_free(effect);
         } else {
-            effect[0xB] = D_8008A278[frame];
-            effect[0x22] = D_8008A26C[frame * 2];
-            effect[0x23] = D_8008A26D[frame * 2];
-            *(u16 *)(effect + 0x24) = (D_8008A280[effect[9]] * *(s8 *)(effect + 0xC)) >> 4;
+            effect->xB = D_8008A278[frame];
+            effect->sprite_u = D_8008A26C[frame * 2];
+            effect->sprite_v = D_8008A26D[frame * 2];
+            effect->sprite_size = (D_8008A280[effect->act] * (s8)effect->xC) >> 4;
         }
     }
 }

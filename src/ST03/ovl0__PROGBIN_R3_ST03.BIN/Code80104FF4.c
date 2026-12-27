@@ -395,77 +395,77 @@ s32 Obj_map_collide(void *);
 /* Action: die. Leaves six puffs at its body points and throws out its pickups, then goes up and down on
  * the spot in three falling bounces, flickering if its life is gone, blinks for some 22 more frames and
  * raises flag 1. */
-void Actor00_act_die(u8 *actor) {
-    u8 *state = actor + 0x348;
-    u8 *piece;
+void Actor00_act_die(OBJ_WORK *actor) {
+    u8 *state = (u8 *)actor + 0x348;
+    EFFECT_WORK *piece;
     s16 i;
     u16 *point;
     s32 left;
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        actor[0xA] = 1;
-        *(s16 *)(actor + 0x34C) = 0x40;
-        *(s16 *)(actor + 0x4E) = 0x40;
-        *(u16 *)(actor + 0x348) &= 0xFFFD;
-        *(s16 *)(actor + 0x34E) = 0;
-        actor[0xC] = 0;
-        actor[0xAC] = 0;
-        *(s16 *)(actor + 0x4C) = 0x30;
+        actor->step = 1;
+        M2C_FIELD(actor, s16 *, 0x34C) = 0x40;
+        actor->accel_y = 0x40;
+        M2C_FIELD(actor, u16 *, 0x348) &= 0xFFFD;
+        M2C_FIELD(actor, s16 *, 0x34E) = 0;
+        actor->xC = 0;
+        actor->anim_no = 0;
+        actor->accel_x = 0x30;
         for (i = 0; i < 6; i++) {
             piece = Effect_alloc();
             if (piece == 0) {
                 break;
             }
-            piece[0] = 3;
-            piece[2] = 0x83;
-            point = (u16 *)(actor + i * 8 + 0x180);
-            *(u16 *)(piece + 0x1C) = point[0];
-            *(u16 *)(piece + 0x1E) = point[1];
-            *(u16 *)(piece + 0x20) = point[2];
+            piece->flags = 3;
+            piece->kind = 0x83;
+            point = (u16 *)((u8 *)actor + i * 8 + 0x180);
+            M2C_FIELD(piece, u16 *, 0x1C) = point[0];
+            M2C_FIELD(piece, u16 *, 0x1E) = point[1];
+            M2C_FIELD(piece, u16 *, 0x20) = point[2];
         }
         ((s8 *)actor)[0xFB] = -1;
         ((s8 *)actor)[0x103] = -1;
         ((s8 *)actor)[0x107] = -1;
         ((s8 *)actor)[0x10B] = -1;
         ((s8 *)actor)[0x10F] = -1;
-        Obj_drops_spawn(actor, actor + 0x180);
+        Obj_drops_spawn(actor, (u8 *)actor + 0x180);
     case 1:
         left = *(u16 *)(state + 4) - 1;
         *(u16 *)(state + 4) = left;
         if ((s16)left <= 0) {
-            actor[0xA] = 2;
+            actor->step = 2;
         } else {
-            *(s16 *)(actor + 0x46) = (*(u16 *)(actor + 0x4C) - left) * 2;
+            actor->speed_y = ((u16)actor->accel_x - left) * 2;
         }
     case 2:
-        actor[0] |= 2;
+        actor->flags |= 2;
         *(u16 *)(state + 6) = (*(u16 *)(state + 6) + 1) & 3;
-        if (*(s16 *)(actor + 0x6E) <= 0 && *(u16 *)(state + 6) == 0) {
-            actor[0] &= 0xFD;
+        if (actor->life <= 0 && *(u16 *)(state + 6) == 0) {
+            actor->flags &= 0xFD;
         }
-        Obj_move_by_heading(actor, 0, *(s16 *)(actor + 0x46) << 4, 0);
-        *(u16 *)(actor + 0x16) -= 0x34;
-        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+        Obj_move_by_heading(actor, 0, actor->speed_y << 4, 0);
+        actor->y -= 0x34;
+        actor->y_fixed = actor->y << 16;
         if (Obj_map_collide(actor) & 0x1000) {
-            if (++actor[0xB] == 3) {
+            if (++actor->xB == 3) {
                 *(s16 *)(state + 4) = 0x16;
-                actor[0xA] = 3;
+                actor->step = 3;
             } else {
-                actor[0xA] = 1;
-                actor[0] |= 2;
-                *(s16 *)(actor + 0x4C) >>= 1;
-                *(s16 *)(actor + 0x4E) >>= 1;
-                *(s16 *)(state + 4) = *(s16 *)(actor + 0x4E);
+                actor->step = 1;
+                actor->flags |= 2;
+                actor->accel_x >>= 1;
+                actor->accel_y >>= 1;
+                *(s16 *)(state + 4) = actor->accel_y;
             }
         }
-        *(u16 *)(actor + 0x16) += 0x34;
-        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x16) << 16;
+        actor->y += 0x34;
+        actor->y_fixed = actor->y << 16;
         break;
     case 3:
-        actor[0] ^= 2;
-        if (--*(s16 *)(actor + 0x34C) < 0) {
-            *(u16 *)(actor + 0x348) |= 1;
+        actor->flags ^= 2;
+        if (--M2C_FIELD(actor, s16 *, 0x34C) < 0) {
+            M2C_FIELD(actor, u16 *, 0x348) |= 1;
         }
         break;
     }
@@ -1384,21 +1384,21 @@ void Actor00_act_pop_throw_at(UpdateActor *actor) {
 /* Picks by weighted chance how to idle: walk straight or in a slow curve either way (turn rate), turn
  * in place either way, or wait. One weight table for odd variants and one for even, each adding up to
  * 16. Always returns 1. */
-s32 Actor00_wander_pick(void *arg) {
+s32 Actor00_wander_pick(OBJ_WORK *arg) {
     extern u8 Actor00_wander_weight_odd_tbl[];
     extern u8 Actor00_wander_weight_even_tbl[];
-    u8 *actor = arg;
-    s16 *work = (s16 *)(actor + 0x348);
+    OBJ_WORK *actor = arg;
+    s16 *work = (s16 *)((u8 *)actor + 0x348);
     u8 *weight = Actor00_wander_weight_even_tbl;
     s16 sum;
     s16 i;
     s32 roll;
 
-    if (actor[3] & 1) {
+    if (actor->variant & 1) {
         weight = Actor00_wander_weight_odd_tbl;
     }
     sum = 0;
-    roll = *(u16 *)(actor + 0x34A) & 0xF;
+    roll = M2C_FIELD(actor, u16 *, 0x34A) & 0xF;
     for (i = 0; i < 6; i++, weight++) {
         sum += *weight;
         if (roll < sum) {
@@ -1407,29 +1407,29 @@ s32 Actor00_wander_pick(void *arg) {
     }
     switch (i) {
     case 0:
-        *(s16 *)(actor + 0x66) = 0;
+        M2C_FIELD(actor, s16 *, 0x66) = 0;
         break;
     case 1:
-        *(s16 *)(actor + 0x66) = 6;
+        M2C_FIELD(actor, s16 *, 0x66) = 6;
         break;
     case 2:
-        *(s16 *)(actor + 0x66) = -6;
+        M2C_FIELD(actor, s16 *, 0x66) = -6;
         break;
     case 3:
-        actor[9] = 4;
-        *(s16 *)(actor + 0xA) = 0;
-        *(s16 *)(actor + 0x66) = 0x10;
+        actor->act = 4;
+        *(s16 *)&actor->step = 0;
+        M2C_FIELD(actor, s16 *, 0x66) = 0x10;
         work[2] = 0x40;
         break;
     case 4:
-        actor[9] = 4;
-        *(s16 *)(actor + 0xA) = 0;
-        *(s16 *)(actor + 0x66) = -0x10;
+        actor->act = 4;
+        *(s16 *)&actor->step = 0;
+        M2C_FIELD(actor, s16 *, 0x66) = -0x10;
         work[2] = 0x40;
         break;
     default:
-        actor[9] = 0;
-        *(s16 *)(actor + 0xA) = 0;
+        actor->act = 0;
+        *(s16 *)&actor->step = 0;
         break;
     }
     return 1;

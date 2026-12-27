@@ -487,47 +487,47 @@ typedef struct {
 /* Healing sequence: takes the player into mode 3, shows a message with sound 0x13F, adds the
  * player's maximum life to the life (so it is full), shows a second message, then releases the
  * player, clears flag 0x60C and returns to waiting. */
-void Eve_work14_heal(void *arg) {
-    u8 *actor = arg;
+void Eve_work14_heal(EVE_OBJ_WORK *arg) {
+    EVE_OBJ_WORK *actor = arg;
     Player_80114140 *player = (Player_80114140 *)&Player_work;
 
-    switch (actor[9]) {
+    switch (actor->act) {
     case 0:
         if (((s32 (*)(void *))Pl_control_take_try)(player)) {
             player->routine = 3;
             player->step = 0;
             player->phase = 0;
-            actor[9]++;
+            actor->act++;
         }
         break;
     case 1:
         player->pose = 0x30;
-        actor[9]++;
+        actor->act++;
         break;
     case 2:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             player->pose = 0x36;
             ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE04, -1);
             ((void (*)(s32, s32, s32))Sound_call)(0x13F, 0, 0);
-            actor[9]++;
+            actor->act++;
         }
         break;
     case 3:
         if (player->animEnd < 0) {
             ((void (*)(s32, s32))Pl_life_add)(player->item, 0);
-            actor[9]++;
+            actor->act++;
         }
         break;
     case 4:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
             player->pose = 0x35;
-            actor[9]++;
+            actor->act++;
         }
         break;
     case 5:
         if (!(*(s32 *)&Moji_flag & 0x8000000) && player->animEnd < 0) {
-            actor[9]++;
+            actor->act++;
         }
         break;
     case 6:
@@ -535,8 +535,8 @@ void Eve_work14_heal(void *arg) {
             ((void (*)(void *))Pl_control_return)((void *)&Player_work);
             player->talkTo = 0;
             player->state |= 2;
-            actor[8] = 1;
-            actor[9] = 0;
+            actor->mode = 1;
+            actor->act = 0;
             ((void (*)(s32))Sce_flag_off)(0x60C);
         }
         break;

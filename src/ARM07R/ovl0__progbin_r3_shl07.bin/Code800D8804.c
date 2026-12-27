@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
    holds for the shot's mode (byte 8). */
@@ -11,15 +12,15 @@ void Weapon_shot_run(u8 *shot) {
 #include "types.h"
 /* First frame of the Vacuum Arm's shot (weapon 7): gives back the homing slot,
    goes to mode 1 and starts sound 0x12B. */
-void Weapon7_shot_init(u8 *shot) {
+void Weapon7_shot_init(SHOT_WORK *shot) {
     void Homing_slot_free();
     void Sound_call2();
     u8 unused[24];
 
-    Homing_slot_free(*(s8 *)(shot + 0xD));
-    shot[0xB] = 0;
-    shot[8]++;
-    Sound_call2(0x12B, shot + 0x14);
+    Homing_slot_free((s8)shot->xD);
+    shot->xB = 0;
+    shot->mode++;
+    Sound_call2(0x12B, &shot->x);
 }
 
 #include "stage_a3_vec.h"
@@ -42,7 +43,7 @@ s32 rand();
    stays fitted, has ammo (one unit a frame) and the arm's frame has not passed
    the cool-down frame; else the shot is freed, with sound 0x12C unless the
    weapon was changed. */
-void Weapon7_pickups_pull(u8 *shot)
+void Weapon7_pickups_pull(SHOT_WORK *shot)
 {
     extern s16 Weapon7_pull_tbl[];
     extern struct { u8 bytes[0x48]; } Effect_pool[];
@@ -55,8 +56,8 @@ void Weapon7_pickups_pull(u8 *shot)
     u32 i;
     s16 ammo;
 
-    shot[0xB]++;
-    owner = Obj_work_get(*(s8 *)(shot + 0xC));
+    shot->xB++;
+    owner = Obj_work_get((s8)shot->xC);
     mouth = *(A3SVec *)(owner + 0x14);
     reach = Weapon_range_get(Player_work, 7);
     pull = Weapon7_pull_tbl[D_800B56E0];

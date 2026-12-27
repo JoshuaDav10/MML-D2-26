@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/obj_work.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
@@ -99,10 +100,10 @@ void Stage_event_check(void) {
 }
 
 /* Area routine: at step 0 starts scene 0x4A, once. */
-void St15_area0_phase11_run(EVE_WORK *area) {
-    if (area->x4 == 0) {
+void St15_area0_phase11_run(SCE_AREA_WORK *area) {
+    if (area->step == 0) {
         Sce_event_start(74);
-        area->x4++;
+        area->step++;
     }
 }
 
@@ -1045,21 +1046,21 @@ void Actor5F_main(OBJ_WORK *actor) {
 
 /* Init: sets the model, scale 0x200 and animation 0, gives six parts the colour 0x4210 (part 3 also its
    semi-transparent bit), zeroes the turn angle at 0xE and goes to mode 1. */
-void Actor60_init(u8 *actor) {
+void Actor60_init(OBJ_WORK *actor) {
     s32 i;
     u16 color;
 
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x200;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x200;
     Obj_anim_set(actor, 0, 0);
     color = 0x4210;
     for (i = 5; i >= 0; i--) {
-        *(u16 *)(actor + i * 8 + 0x186) = color;
+        *(u16 *)((u8 *)actor + i * 8 + 0x186) = color;
     }
-    *(u16 *)(actor + 0xE) = 0;
-    *(u16 *)(actor + 0x19E) |= 0x8000;
-    actor[8]++;
+    *(u16 *)&actor->xE = 0;
+    M2C_FIELD(actor, u16 *, 0x19E) |= 0x8000;
+    actor->mode++;
 }
 
 s32 rsin(s32);
@@ -1104,7 +1105,7 @@ void func_80101F3C(u8 *actor) {
 typedef struct { s32 m[8]; } PropMatrix;
 void MulMatrix(void *, void *);
 void RotMatrixY(s32, void *);
-void Actor60_init(u8 *);
+void Actor60_init(OBJ_WORK *);
 
 /* Sets up on the first frame, runs the action, then turns the angle at 0xE by 4 a frame and applies
    that yaw to the part matrices at 0x248 and 0x288. */

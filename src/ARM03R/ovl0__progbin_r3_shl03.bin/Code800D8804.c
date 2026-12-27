@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "auto_draft.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
    the shot's mode (byte 8), then hands the shot to Obj_mover_add, which queues it
@@ -24,7 +26,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
    unit direction as its acceleration. It sets the hit box, the sprite and the
    attack radius (by the weapon's attack level, D_800B56BC), gives back the
    homing slot and starts sound 0x122. */
-void Weapon3_shot_init(u8 *shot) {
+void Weapon3_shot_init(SHOT_WORK *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
     void RotMatrixYXZ();
@@ -38,14 +40,14 @@ void Weapon3_shot_init(u8 *shot) {
     Vector_800D8854 aimed;
     Matrix_800D8854 matrix;
 
-    shot[0] |= 2;
-    shot[6] |= 0x20;
-    Homing_slot_free(*(s8 *)(shot + 0xD));
-    *(s32 *)(shot + 0xC4) = 0;
-    *(s32 *)(shot + 0xC8) = 0;
-    *(u8 **)(shot + 0x78) = Weapon3_shot_box;
+    shot->flags |= 2;
+    shot->enable |= 0x20;
+    Homing_slot_free((s8)shot->xD);
+    M2C_FIELD(shot, s32 *, 0xC4) = 0;
+    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->body_box = Weapon3_shot_box;
     angle.x = Camera_aim_pitch();
-    angle.y = *(u16 *)(shot + 0x64) & 0xFFF;
+    angle.y = M2C_FIELD(shot, u16 *, 0x64) & 0xFFF;
     angle.z = 0;
     RotMatrixYXZ(&angle, &matrix);
     dir.x = 0;
@@ -55,34 +57,34 @@ void Weapon3_shot_init(u8 *shot) {
     dir.x = aimed.x;
     dir.y = aimed.y;
     dir.z = aimed.z;
-    *(s16 *)(shot + 0x44) = 0;
-    *(s16 *)(shot + 0x46) = 0;
-    *(s16 *)(shot + 0x48) = 0;
-    *(Short4_800D8854 *)(shot + 0xA4) = dir;
-    *(s16 *)(shot + 0x4C) = dir.x / 2;
-    *(s16 *)(shot + 0x4E) = dir.y / 2;
-    *(s16 *)(shot + 0x50) = dir.z / 2;
-    *(u32 *)(shot + 0x88) = 0x3D08000E;
-    *(u32 *)(shot + 0x8C) = 0x2C808080;
-    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
-    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
-    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    *(Fixed4_800D8854 *)(shot + 0x34) = *(Fixed4_800D8854 *)(shot + 0x1C);
-    *(Short4_800D8854 *)(shot + 0x2C) = *(Short4_800D8854 *)(shot + 0x14);
-    shot[0x96] = 0x80;
-    shot[0x97] = 0x80;
-    *(u16 *)(shot + 0x98) = Weapon3_radius_tbl[D_800B56BC];
-    *(s16 *)(shot + 0x7C) = 0;
-    shot[0xB] = 0;
-    shot[9] = 0;
-    shot[8]++;
-    if (shot[0xA] != 0) {
-        *(u16 *)(shot + 0x32) = *(u16 *)(shot + 0x1A) = 0x6208;
+    shot->speed_x = 0;
+    shot->speed_y = 0;
+    shot->speed_z = 0;
+    M2C_FIELD(shot, Short4_800D8854 *, 0xA4) = dir;
+    shot->accel_x = dir.x / 2;
+    shot->accel_y = dir.y / 2;
+    shot->accel_z = dir.z / 2;
+    M2C_FIELD(shot, u32 *, 0x88) = 0x3D08000E;
+    M2C_FIELD(shot, u32 *, 0x8C) = 0x2C808080;
+    M2C_FIELD(shot, u16 *, 0x90) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
+    M2C_FIELD(shot, u16 *, 0x92) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
+    M2C_FIELD(shot, u16 *, 0x94) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    *(Fixed4_800D8854 *)&shot->prev_x_fixed = *(Fixed4_800D8854 *)&shot->x_fixed;
+    *(Short4_800D8854 *)&shot->prev_x = *(Short4_800D8854 *)&shot->x;
+    M2C_FIELD(shot, u8 *, 0x96) = 0x80;
+    M2C_FIELD(shot, u8 *, 0x97) = 0x80;
+    M2C_FIELD(shot, u16 *, 0x98) = Weapon3_radius_tbl[D_800B56BC];
+    M2C_FIELD(shot, s16 *, 0x7C) = 0;
+    shot->xB = 0;
+    shot->act = 0;
+    shot->mode++;
+    if (shot->step != 0) {
+        M2C_FIELD(shot, u16 *, 0x32) = M2C_FIELD(shot, u16 *, 0x1A) = 0x6208;
     } else {
-        *(u16 *)(shot + 0x32) = *(u16 *)(shot + 0x1A) = 0x4208;
+        M2C_FIELD(shot, u16 *, 0x32) = M2C_FIELD(shot, u16 *, 0x1A) = 0x4208;
     }
     Weapon3_shot_hit_add(shot);
-    Sound_call2(0x122, shot + 0x14);
+    Sound_call2(0x122, &shot->x);
 }
 
 #include "stage_a3_vec.h"
@@ -99,47 +101,47 @@ void Weapon_puff_spawn();
    flickers between two sprite frames, moves, adds its attack and leaves a puff
    on every other frame. It is freed without a blast when its age reaches the
    range from the distance level. */
-void Weapon3_shot_fly(u8 *shot)
+void Weapon3_shot_fly(SHOT_WORK *shot)
 {
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
     u8 age;
 
-    if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
+    if (Shot_hit_check(shot, 0x20) || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
         Weapon3_blast_spawn(shot);
-        Swing_Camera2(0x14, 0x64, 0xFA0, shot + 0x14);
+        Swing_Camera2(0x14, 0x64, 0xFA0, &shot->x);
         Pl_shot_free(shot);
         return;
     }
-    *(A3Vec *)(shot + 0x34) = *(A3Vec *)(shot + 0x1C);
-    *(A3SVec *)(shot + 0x2C) = *(A3SVec *)(shot + 0x14);
-    if (shot[0xB] < 0xF) {
-        *(u16 *)(shot + 0x44) += *(u16 *)(shot + 0x4C);
-        *(u16 *)(shot + 0x46) += *(u16 *)(shot + 0x4E);
-        *(u16 *)(shot + 0x48) += *(u16 *)(shot + 0x50);
+    *(A3Vec *)&shot->prev_x_fixed = *(A3Vec *)&shot->x_fixed;
+    *(A3SVec *)&shot->prev_x = *(A3SVec *)&shot->x;
+    if (shot->xB < 0xF) {
+        shot->speed_x += (u16)shot->accel_x;
+        shot->speed_y += (u16)shot->accel_y;
+        shot->speed_z += (u16)shot->accel_z;
     }
-    age = shot[0xB];
-    shot[0xB] = age + 1;
+    age = shot->xB;
+    shot->xB = age + 1;
     if (age < Weapon_range_get(Player_work, 3)) {
-        if (shot[0xB] & 1) {
-            shot[0x96] = 0xA0;
-            shot[0x97] = 0x60;
+        if (shot->xB & 1) {
+            M2C_FIELD(shot, u8 *, 0x96) = 0xA0;
+            M2C_FIELD(shot, u8 *, 0x97) = 0x60;
         } else {
-            shot[0x96] = 0x80;
-            shot[0x97] = 0x80;
+            M2C_FIELD(shot, u8 *, 0x96) = 0x80;
+            M2C_FIELD(shot, u8 *, 0x97) = 0x80;
         }
-        *(s32 *)(shot + 0x1C) += *(s16 *)(shot + 0x44) << 8;
-        *(s32 *)(shot + 0x20) += *(s16 *)(shot + 0x46) << 8;
-        *(s32 *)(shot + 0x24) += *(s16 *)(shot + 0x48) << 8;
-        *(s32 *)(shot + 0x8C) = 0x2C808080;
-        *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
-        *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
-        *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+        shot->x_fixed += shot->speed_x << 8;
+        shot->y_fixed += shot->speed_y << 8;
+        shot->z_fixed += shot->speed_z << 8;
+        M2C_FIELD(shot, s32 *, 0x8C) = 0x2C808080;
+        M2C_FIELD(shot, u16 *, 0x90) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
+        M2C_FIELD(shot, u16 *, 0x92) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
+        M2C_FIELD(shot, u16 *, 0x94) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
     } else {
         Pl_shot_free(shot);
         return;
     }
     Weapon3_shot_hit_add(shot);
-    if (shot[0xB] & 1) {
+    if (shot->xB & 1) {
         Weapon_puff_spawn(shot);
     }
 }
@@ -149,34 +151,34 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
    position; the weapon's attack level (D_800B56BC) picks from Weapon3_blast_row_tbl the
    byte at 0xD, the row of the blast's size and attack in the main program. */
-void Weapon3_blast_spawn(u8 *shot) {
+void Weapon3_blast_spawn(SHOT_WORK *shot) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56BC;
     extern u8 Weapon3_blast_row_tbl[];
-    u8 *blast = Effect_alloc();
+    EFFECT_WORK *blast = Effect_alloc();
 
     if (blast != 0) {
-        blast[0] = 5;
-        blast[2] = 0x80;
-        blast[3] = 2;
-        blast[0xD] = Weapon3_blast_row_tbl[D_800B56BC];
-        blast[0xE] = 1;
-        *(Pos_800D8C6C *)(blast + 0x38) = *(Pos_800D8C6C *)(shot + 0x14);
+        blast->flags = 5;
+        blast->kind = 0x80;
+        blast->variant = 2;
+        blast->xD = Weapon3_blast_row_tbl[D_800B56BC];
+        blast->xE = 1;
+        M2C_FIELD(blast, Pos_800D8C6C *, 0x38) = *(Pos_800D8C6C *)&shot->x;
     }
 }
 
 /* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
 void Weapon_puff_spawn(u8 *shot) {
     u8 *Effect_alloc();
-    u8 *puff = Effect_alloc();
+    EFFECT_WORK *puff = Effect_alloc();
 
     if (puff != 0) {
-        puff[0] = 1;
-        puff[2] = 0x83;
-        puff[3] = 1;
-        *(u16 *)(puff + 0x1C) = *(u16 *)(shot + 0x14);
-        *(u16 *)(puff + 0x1E) = *(u16 *)(shot + 0x16);
-        *(u16 *)(puff + 0x20) = *(u16 *)(shot + 0x18);
+        puff->flags = 1;
+        puff->kind = 0x83;
+        puff->variant = 1;
+        M2C_FIELD(puff, u16 *, 0x1C) = *(u16 *)(shot + 0x14);
+        M2C_FIELD(puff, u16 *, 0x1E) = *(u16 *)(shot + 0x16);
+        M2C_FIELD(puff, u16 *, 0x20) = *(u16 *)(shot + 0x18);
     }
 }
 
@@ -187,15 +189,15 @@ void Hit_capsule_add();
    the old position (0x2C) with the radius kept at 0x98 and the weapon's attack
    value. The hit mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
    when it is. */
-void Weapon3_shot_hit_add(u8 *shot)
+void Weapon3_shot_hit_add(SHOT_WORK *shot)
 {
-    s32 radius = *(u16 *)(shot + 0x98);
+    s32 radius = M2C_FIELD(shot, u16 *, 0x98);
     s32 attack = Weapon_attack_get(Player_work, 3);
 
-    if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_capsule_add(shot + 0x14, radius, shot + 0x2C, radius, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, attack | 0x88000000, 0, 0x80);
+    if ((s8)shot->xC != 0) {
+        Hit_capsule_add(&shot->x, radius, &shot->prev_x, radius, 0x200, 0x6000, shot->id, (u8 *)shot + 0xC4, attack | 0x88000000, 0, 0x80);
     } else {
-        Hit_capsule_add(shot + 0x14, radius, shot + 0x2C, radius, 0x200, 0x4000, *(u8 *)(shot + 1), shot + 0xC4, attack | 0x88000000, 0, 0x80);
+        Hit_capsule_add(&shot->x, radius, &shot->prev_x, radius, 0x200, 0x4000, shot->id, (u8 *)shot + 0xC4, attack | 0x88000000, 0, 0x80);
     }
 }
 

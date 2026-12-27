@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/obj_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
@@ -210,11 +211,11 @@ void func_80100460(EVE_WORK *evp) {
 }
 
 /* Area routine that does nothing but set the area step to 0xFF. */
-void St0F_area3_phase1_run(u8 *work) {
-    switch (work[4]) {
+void St0F_area3_phase1_run(SCE_AREA_WORK *work) {
+    switch (work->step) {
     case 0:
     case 1:
-        work[4] = 0xFF;
+        work->step = 0xFF;
         break;
     }
 }
@@ -564,16 +565,16 @@ extern s32 D_80106144;
 /* Area routine run while story flag 0x1FF is clear. From story phase 2 it spawns a talking actor,
  * as the reward variant with the pad off when flag 0x212 is set and 0x214 is not (else a second actor may be
  * spawned too), and stays at step 1 without setting 0x1FF. Before phase 2 it only sets 0x1FF. */
-s32 St0F_area1_prep_run(u8 *work) {
+s32 St0F_area1_prep_run(SCE_AREA_WORK *work) {
     u8 *spawned;
 
-    switch (work[4]) {
+    switch (work->step) {
     case 0:
         if (Game_story_phase < 2) {
             goto reset;
         }
         spawned = (u8 *)Sce_actor_spawn_unslotted(&D_80106144);
-        work[4]++;
+        work->step++;
         if (Sce_flag_test(0x212) && !Sce_flag_test(0x214)) {
             u8 *flags = &Player_status_flag;
 
@@ -589,7 +590,7 @@ s32 St0F_area1_prep_run(u8 *work) {
     case 2:
     default:
     reset:
-        work[4] = 0;
+        work->step = 0;
         Sce_flag_on(0x1FF);
         return 0;
     }
@@ -666,7 +667,7 @@ void Npc_init(SpawnActor *actor) {
 
 extern ActorParams Npc_shadow_tbl[];
 s32 func_801038DC(struct ACTOR_WORK *, s16, s32);
-void Npc_talk_try(UpdateActor *);
+void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
 /* One frame of a townsperson; does nothing while the player is out of its range.
@@ -1731,11 +1732,11 @@ void Npc_act_talk_save_listen(NPC_WORK *actor) {
 /* Talk that led to the save screen: once the game is back in play (routine
    3), clears the text tasks, shows message 0xDC and goes back one step. */
 void Npc_act_talk_save_after(void *actor_ptr) {
-    u8 *actor = actor_ptr;
+    NPC_WORK *actor = actor_ptr;
     if (*(s8 *)&Game_work == 3) {
         MojiTaskKill();
         MojiTaskExec2(0, 0xDC);
-        actor[0x34B]--;
+        actor->talk_step--;
     }
 }
 
@@ -1809,10 +1810,10 @@ extern NpcActor *Player_examine_obj;
 /* If this actor is the one the player examines, starts a talk: action 6 for
    kind 0x34, 7 for kind 0x11, 8 for kind 0x49, else 4; talk step 0, flag 4
    set and flag 2 cleared. */
-void Npc_talk_try(UpdateActor *actor) {
-    u8 *work = (u8 *)actor;
+void Npc_talk_try(NPC_WORK *actor) {
+    NPC_WORK *work = (u8 *)actor;
     u8 *examined = (u8 *)Player_examine_obj;
-    u8 *talk_state = work + 0x348;
+    u8 *talk_state = &work->talk_flags;
 
     if (examined == work) {
         if (examined[2] == 0x34) {

@@ -165,17 +165,17 @@ void Sce_event_start();
 
 /* Area routine: spawns its actor table, then once flag 0x21 is set and 0x6A is not, removes scene
  * actor 0, starts scene 0x33 and sets 0x6A. */
-void St12_area0_phase0_run(u8 *work) {
-    switch (work[4]) {
+void St12_area0_phase0_run(SCE_AREA_WORK *work) {
+    switch (work->step) {
     case 0:
         ((void (*)(void *))Sce_actor_spawn_table)(&D_801087A0);
-        work[4]++;
+        work->step++;
         break;
     case 1:
         if (((s32 (*)(s32))Sce_flag_test)(0x21) != 0 && ((s32 (*)(s32))Sce_flag_test)(0x6A) == 0) {
             ((void (*)(s32))Sce_actor_remove)(0);
             ((void (*)(s32))Sce_event_start)(0x33);
-            work[4]++;
+            work->step++;
             ((void (*)(s32))Sce_flag_on)(0x6A);
         }
         break;
@@ -278,7 +278,7 @@ M2C_UNK Scene33_area_set(M2C_UNK);
 /* Cue of scene 0x33, shot 1: on its first frame changes to area 1; on frame 0xB makes an effect of
  * kind 5. */
 void Scene33_cue_1_0(SCENE_WORK *scene) {
-    void *effect;
+    EFFECT_WORK *effect;
 
     if (scene->cue_time == 0) {
         Scene33_area_set(1);
@@ -286,62 +286,62 @@ void Scene33_cue_1_0(SCENE_WORK *scene) {
     if (scene->cue_time == 0xB) {
         effect = Effect_alloc();
         if (effect != NULL) {
-            M2C_FIELD(effect, s8 *, 0) = 1;
-            M2C_FIELD(effect, s8 *, 2) = 5;
-            M2C_FIELD(effect, s8 *, 0xC) = 5;
-            M2C_FIELD(effect, s8 *, 0xE) = 2;
-            M2C_FIELD(effect, s16 *, 0x1E) = -0x14D;
-            M2C_FIELD(effect, s8 *, 0xD) = 0;
-            M2C_FIELD(effect, s16 *, 0x1C) = 0;
-            M2C_FIELD(effect, s16 *, 0x20) = -0x370;
+            effect->flags = 1;
+            effect->kind = 5;
+            effect->xC = 5;
+            effect->xE = 2;
+            effect->y = -0x14D;
+            effect->xD = 0;
+            effect->x = 0;
+            effect->z = -0x370;
         }
     }
 }
 
 /* Cue of scene 0x33, shot 2: on its first frame changes to area 2 and turns on the drawing of the
  * actors in slots 2 to 8; on frame 0x1E sends them to action 1. */
-void Scene33_cue_2_0(u8 *scene) {
-    u8 *actor;
+void Scene33_cue_2_0(SCENE_WORK *scene) {
+    OBJ_WORK *actor;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (scene->cue_time == 0) {
         Scene33_area_set(2);
-        actor = *(u8 **)(scene + 0x2C);
-        actor[0] |= 6;
-        actor = *(u8 **)(scene + 0x30);
-        actor[0] |= 6;
-        actor = *(u8 **)(scene + 0x34);
-        actor[0] |= 6;
-        actor = *(u8 **)(scene + 0x38);
-        actor[0] |= 6;
-        actor = *(u8 **)(scene + 0x44);
-        actor[0] |= 6;
-        actor = *(u8 **)(scene + 0x40);
-        actor[0] |= 6;
-        actor = *(u8 **)(scene + 0x3C);
-        actor[0] |= 6;
+        actor = scene->actors[2];
+        actor->flags |= 6;
+        actor = scene->actors[3];
+        actor->flags |= 6;
+        actor = scene->actors[4];
+        actor->flags |= 6;
+        actor = scene->actors[5];
+        actor->flags |= 6;
+        actor = scene->actors[8];
+        actor->flags |= 6;
+        actor = scene->actors[7];
+        actor->flags |= 6;
+        actor = scene->actors[6];
+        actor->flags |= 6;
     }
-    if (*(s32 *)(scene + 0x10) == 0x1E) {
-        actor = *(u8 **)(scene + 0x2C);
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor = *(u8 **)(scene + 0x30);
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor = *(u8 **)(scene + 0x34);
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor = *(u8 **)(scene + 0x38);
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor = *(u8 **)(scene + 0x44);
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor = *(u8 **)(scene + 0x40);
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor = *(u8 **)(scene + 0x3C);
-        actor[9] = 1;
-        actor[0xA] = 0;
+    if (scene->cue_time == 0x1E) {
+        actor = scene->actors[2];
+        actor->act = 1;
+        actor->step = 0;
+        actor = scene->actors[3];
+        actor->act = 1;
+        actor->step = 0;
+        actor = scene->actors[4];
+        actor->act = 1;
+        actor->step = 0;
+        actor = scene->actors[5];
+        actor->act = 1;
+        actor->step = 0;
+        actor = scene->actors[8];
+        actor->act = 1;
+        actor->step = 0;
+        actor = scene->actors[7];
+        actor->act = 1;
+        actor->step = 0;
+        actor = scene->actors[6];
+        actor->act = 1;
+        actor->step = 0;
     }
 }
 
@@ -355,34 +355,34 @@ void func_80100A7C(EVE_WORK *work) {
 
 /* Cue of scene 0x33, shot 3: on its first frame changes to area 3, frees the actors in slots 2 to 8
  * and turns on those in slots 0 and 1 at action 1 step 0xA. */
-void Scene33_cue_3_0(u8 *scene) {
-    u8 *actor;
+void Scene33_cue_3_0(SCENE_WORK *scene) {
+    OBJ_WORK *actor;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (scene->cue_time == 0) {
         Scene33_area_set(3);
-        actor = *(u8 **)(scene + 0x2C);
-        actor[0] = 0;
-        actor = *(u8 **)(scene + 0x30);
-        actor[0] = 0;
-        actor = *(u8 **)(scene + 0x34);
-        actor[0] = 0;
-        actor = *(u8 **)(scene + 0x38);
-        actor[0] = 0;
-        actor = *(u8 **)(scene + 0x44);
-        actor[0] = 0;
-        actor = *(u8 **)(scene + 0x40);
-        actor[0] = 0;
-        actor = *(u8 **)(scene + 0x3C);
-        actor[0] = 0;
-        if (*(s32 *)(scene + 0x10) == 0) {
-            actor = *(u8 **)(scene + 0x24);
-            actor[9] = 1;
-            actor[0xA] = 0xA;
-            actor[0] |= 6;
-            actor = *(u8 **)(scene + 0x28);
-            actor[9] = 1;
-            actor[0xA] = 0xA;
-            actor[0] |= 6;
+        actor = scene->actors[2];
+        actor->flags = 0;
+        actor = scene->actors[3];
+        actor->flags = 0;
+        actor = scene->actors[4];
+        actor->flags = 0;
+        actor = scene->actors[5];
+        actor->flags = 0;
+        actor = scene->actors[8];
+        actor->flags = 0;
+        actor = scene->actors[7];
+        actor->flags = 0;
+        actor = scene->actors[6];
+        actor->flags = 0;
+        if (scene->cue_time == 0) {
+            actor = scene->actors[0];
+            actor->act = 1;
+            actor->step = 0xA;
+            actor->flags |= 6;
+            actor = scene->actors[1];
+            actor->act = 1;
+            actor->step = 0xA;
+            actor->flags |= 6;
         }
     }
 }
@@ -428,19 +428,19 @@ void Scene33_cue_4_0(SCENE_WORK *scene) {
 
 /* Cue of scene 0x33, shot 4 part 1: on frame 10 sends the actors in slots 9 to 11 to action 1 at
  * steps 0x14, 0x15 and 0x16. */
-void Scene33_cue_4_1(u8 *scene) {
-    u8 *actor;
+void Scene33_cue_4_1(SCENE_WORK *scene) {
+    OBJ_WORK *actor;
 
-    if (*(s32 *)(scene + 0x10) == 0xA) {
-        actor = *(u8 **)(scene + 0x48);
-        actor[9] = 1;
-        actor[0xA] = 0x14;
-        actor = *(u8 **)(scene + 0x4C);
-        actor[9] = 1;
-        actor[0xA] = 0x15;
-        actor = *(u8 **)(scene + 0x50);
-        actor[9] = 1;
-        actor[0xA] = 0x16;
+    if (scene->cue_time == 0xA) {
+        actor = scene->actors[9];
+        actor->act = 1;
+        actor->step = 0x14;
+        actor = scene->actors[10];
+        actor->act = 1;
+        actor->step = 0x15;
+        actor = scene->actors[11];
+        actor->act = 1;
+        actor->step = 0x16;
     }
 }
 
@@ -594,51 +594,51 @@ extern void (*Effect05_emit_tbl[])();
 
 /* Entry. While byte 0xD is 0 the record is an emitter, run by variant; a spawned particle (byte 0xD set) runs
  * by mode. */
-void Effect05_main(u8 *effect) {
+void Effect05_main(EFFECT_WORK *effect) {
     void (*handler)();
 
-    if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
-        handler = Effect05_emit_tbl[effect[3]];
+    if ((s8)effect->xD == 0) {
+        handler = Effect05_emit_tbl[effect->variant];
     } else {
-        handler = Effect05_mode_tbl[effect[8]];
+        handler = Effect05_mode_tbl[effect->mode];
     }
     handler();
 }
 
 /* Emitter: spawns one particle of its kind and variant when the counter is 0 and 16, then frees itself. */
-void Effect05_emit(u8 *emitter) {
-    u8 *particle;
+void Effect05_emit(EFFECT_WORK *emitter) {
+    EFFECT_WORK *particle;
 
-    if (!(emitter[0xB] & 0xF)) {
+    if (!(emitter->xB & 0xF)) {
         particle = Effect_alloc();
-        particle[0] = 3;
-        particle[2] = emitter[0xC];
-        particle[3] = emitter[3];
-        particle[0xC] = emitter[0xC];
-        particle[0xD] = 1;
-        particle[0xE] = emitter[0xE];
-        *(u16 *)(particle + 0x1C) = *(u16 *)(emitter + 0x1C);
-        *(u16 *)(particle + 0x1E) = *(u16 *)(emitter + 0x1E);
-        *(u16 *)(particle + 0x20) = *(u16 *)(emitter + 0x20);
-        if (*(s8 *)(particle + 0xE) == 7) {
-            *(s32 *)(particle + 0x14) = 0x3D48000E;
+        particle->flags = 3;
+        particle->kind = emitter->xC;
+        particle->variant = emitter->variant;
+        particle->xC = emitter->xC;
+        particle->xD = 1;
+        particle->xE = emitter->xE;
+        particle->x = (u16)emitter->x;
+        particle->y = (u16)emitter->y;
+        particle->z = (u16)emitter->z;
+        if ((s8)particle->xE == 7) {
+            particle->sprite_texture = 0x3D48000E;
         } else {
-            *(s32 *)(particle + 0x14) = 0x3D48002E;
+            particle->sprite_texture = 0x3D48002E;
         }
-        *(s32 *)(particle + 0x18) = 0x2E000000;
-        particle[0x22] = 0xA0;
-        particle[0x23] = 0x60;
-        *(s16 *)(particle + 0x24) = 0x10;
-        if (particle[3] == 0) {
-            particle[0xB] = 0x4E;
+        particle->sprite_color = 0x2E000000;
+        particle->sprite_u = 0xA0;
+        particle->sprite_v = 0x60;
+        particle->sprite_size = 0x10;
+        if (particle->variant == 0) {
+            particle->xB = 0x4E;
         } else {
-            particle[0xB] = 0xF0;
+            particle->xB = 0xF0;
         }
     }
-    if (emitter[0xB] >= 0x10) {
+    if (emitter->xB >= 0x10) {
         Effect_free(emitter);
     }
-    emitter[0xB]++;
+    emitter->xB++;
 }
 
 extern s32 Effect05_color_unit_tbl[];
@@ -798,12 +798,12 @@ void Small_obj0B_shrink(SMALL_OBJ_WORK *obj) {
 /* Shrunk, waiting: when the map grid holds the same number under the player as
    under this object and story flag 0x7B1 is clear, moves to mode 4, which
    grows it back. */
-void Small_obj0B_hidden(void *obj) {
-    u8 *bytes = obj;
-    if (Map_cell_get((void *)(bytes + 0x38)) == Map_cell_get((void *)&Player_pos)) {
+void Small_obj0B_hidden(SMALL_OBJ_WORK *obj) {
+    SMALL_OBJ_WORK *bytes = obj;
+    if (Map_cell_get((void *)(&bytes->x)) == Map_cell_get((void *)&Player_pos)) {
         if (!Sce_flag_test(0x7B1)) {
-            bytes[8]++;
-            bytes[0xB] = 0;
+            bytes->mode++;
+            bytes->xB = 0;
         }
     }
 }
@@ -1023,7 +1023,7 @@ void Npc_init(SpawnActor *actor) {
 
 extern ActorParams Npc_shadow_tbl[];
 s32 func_80104470(struct ACTOR_WORK *, s16, s32);
-void Npc_talk_try(UpdateActor *);
+void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
 /* One frame of a townsperson; does nothing while the player is out of its range.
@@ -2079,11 +2079,11 @@ void Npc_act_talk_save_listen(NPC_WORK *actor) {
 /* Talk that led to the save screen: once the game is back in play (routine
    3), clears the text tasks, shows message 0xDC and goes back one step. */
 void Npc_act_talk_save_after(void *actor_ptr) {
-    u8 *actor = actor_ptr;
+    NPC_WORK *actor = actor_ptr;
     if (*(s8 *)&Game_work == 3) {
         MojiTaskKill();
         MojiTaskExec2(0, 0xDC);
-        actor[0x34B]--;
+        actor->talk_step--;
     }
 }
 
@@ -2157,10 +2157,10 @@ extern NpcActor *Player_examine_obj;
 /* If this actor is the one the player examines, starts a talk: action 6 for
    kind 0x34, 7 for kind 0x11, 8 for kind 0x49, else 4; talk step 0, flag 4
    set and flag 2 cleared. */
-void Npc_talk_try(UpdateActor *actor) {
-    u8 *work = (u8 *)actor;
+void Npc_talk_try(NPC_WORK *actor) {
+    NPC_WORK *work = (u8 *)actor;
     u8 *examined = (u8 *)Player_examine_obj;
-    u8 *talk_state = work + 0x348;
+    u8 *talk_state = &work->talk_flags;
 
     if (examined == work) {
         if (examined[2] == 0x34) {
@@ -3529,7 +3529,7 @@ void Shot11_path_main(SHOT_WORK *shot) {
 
 extern u8 Shot11_body_box[];
 extern u8 D_801094B0[];
-void Shot11_path_play(void *);
+void Shot11_path_play(SHOT_WORK *);
 
 typedef struct { u8 b[8]; } Bytes8_80110D70;
 
@@ -3587,20 +3587,20 @@ extern u8 Shot11_hint_tbl[];
 /* Mode 1 of the path variant, only while byte 0xC is 0: runs the action, then speaks. Message 0x15
  * once when the player's life is under half; a list of three hints, one each time player byte 0x71
  * turns negative; and when the player examines it, message 0x13 with input off, then mode 3. */
-void Shot11_path_play(void *arg) {
-    u8 *shot = arg;
-    u8 *work = shot + 0xCC;
+void Shot11_path_play(SHOT_WORK *arg) {
+    SHOT_WORK *shot = arg;
+    u8 *work = (u8 *)shot + 0xCC;
     PlayerHold *player = (PlayerHold *)&Player_work;
     u8 hint;
 
-    if (*(s8 *)(shot + 0xC) != 0) {
+    if ((s8)shot->xC != 0) {
         return;
     }
     Shot11_blocked_update(shot);
-    Shot11_path_act_tbl[shot[9]](shot);
-    if (shot[0xF0] == 0 && D_800B521E < (s16)D_800B5260 / 2 && !(*(s32 *)&Moji_flag & 0x08000000)) {
+    Shot11_path_act_tbl[shot->act](shot);
+    if (M2C_FIELD(shot, u8 *, 0xF0) == 0 && D_800B521E < (s16)D_800B5260 / 2 && !(*(s32 *)&Moji_flag & 0x08000000)) {
         MojiTaskExec2(0, 0x15);
-        shot[0xF0] = 1;
+        M2C_FIELD(shot, u8 *, 0xF0) = 1;
     }
     if (work[0x25] != 0 && player->flags71 >= 0) {
         work[0x25] = 0;
@@ -3619,8 +3619,8 @@ void Shot11_path_play(void *arg) {
             player->flagsBD |= 0x40;
             Pl_control_take_try(player);
             MojiTaskExec2(0, 0x13);
-            shot[8] = 3;
-            shot[9] = 0;
+            shot->mode = 3;
+            shot->act = 0;
         }
     }
 }
