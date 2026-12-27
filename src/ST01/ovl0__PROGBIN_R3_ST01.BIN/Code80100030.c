@@ -66,22 +66,22 @@ void Stage_area_enter(void) {
 
 extern M2C_UNK Sce_area_work;
 extern s8 Game_area_no;
-extern s32 (*D_80100F08[])();
+extern s32 (*St01_area_tbl[])();
 
 /* Runs the routine of the current area, picked by area number, on the area routine's work. */
 void Stage_event_check(void) {
-    D_80100F08[Game_area_no](&Sce_area_work);
+    St01_area_tbl[Game_area_no](&Sce_area_work);
 }
 
 M2C_UNK Screen_fade_start(M2C_UNK);
 M2C_UNK Sce_event_start(M2C_UNK);
 extern s16 Screen_fade_state;
-extern s8 D_80098A8C;
+extern s8 Disp_env_hold;
 
 /* Area routine that starts scene 0x47: fades out to black (fade 8), waits for the end of the fade,
  * starts the scene and clears the flag that keeps the main loop from setting the display and
  * draw environments (set once at start-up, by Sys_init). Step 2 does nothing more. */
-void func_8010022C(void *area_work) {
+void St01_area0_run(void *area_work) {
     switch (*((u8 *)area_work + 4)) {
     case 0:
         Screen_fade_start(8);
@@ -89,7 +89,7 @@ void func_8010022C(void *area_work) {
     case 1:
         if (Screen_fade_state == 0) {
             Sce_event_start(0x47);
-            D_80098A8C = 0;
+            Disp_env_hold = 0;
             (*((u8 *)area_work + 4))++;
         }
         break;
@@ -133,7 +133,7 @@ extern u16 D_800BBB20;
  * x speed of layers 1 and 2 (by 0x10 and 0x38) and sets the actor of scene slot 0 to action 1.
  * At 0x898: draws layer 0 again; after that lowers its x scroll by 1 every 3 frames until it is
  * -0xB, which slides the layer to the right on the screen. */
-void func_801002E4(u8 *scene) {
+void Scene47_cue_layers_run(u8 *scene) {
 
     if (*(s32 *)(scene + 0x10) == 0) {
         D_800BBA9C[0] = 0x82;
@@ -163,17 +163,17 @@ void func_801002E4(u8 *scene) {
 M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK Sce_actor_spawn(M2C_UNK *);
 extern M2C_UNK *Sce_camera_script;
-extern M2C_UNK D_80100F1C;
-extern M2C_UNK D_80100F30;
-extern M2C_UNK D_80100F7C;
+extern M2C_UNK Scene47_actor_entry;
+extern M2C_UNK Scene47_camera_script;
+extern M2C_UNK Scene47_cue_tbl;
 
 /* Starts what scene 0x47 shows: the scripted camera and its script, the cue list (its first cue
  * carries the routine run each frame) and the scene's actor from a spawn entry. */
-void func_80100400(void *scene) {
+void Scene47_cue_start(void *scene) {
     Sce_camera_start(0, 0, 0);
-    Sce_camera_script = &D_80100F30;
-    M2C_FIELD(scene, M2C_UNK **, 0xA4) = &D_80100F7C;
-    Sce_actor_spawn(&D_80100F1C);
+    Sce_camera_script = &Scene47_camera_script;
+    M2C_FIELD(scene, M2C_UNK **, 0xA4) = &Scene47_cue_tbl;
+    Sce_actor_spawn(&Scene47_actor_entry);
 }
 
 /* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
@@ -255,7 +255,7 @@ void Scene47_main(u8 *scene) {
         break;
     case 4:
         Screen_fade_start(2);
-        func_80100400(scene);
+        Scene47_cue_start(scene);
         scene[4]++;
         /* fallthrough */
     case 5:
@@ -297,7 +297,7 @@ M2C_UNK Actor_free();
  * raised by 1 every 5 (y grows downwards, so the actor sinks) until y reaches 0xDC; then x alone
  * goes on until it is below -0x121; 30 frames later the actor is freed. From the scene's spawn
  * point (x 0x35C) that takes some 4600 frames, and the scene's cue lasts 3100. */
-void func_801006A8(ScrollerSt01 *actor) {
+void Actor0A_r71_act_drift(ScrollerSt01 *actor) {
     switch (actor->state) {
     case 0:
         actor->timerA = 4;
@@ -337,7 +337,7 @@ void func_801006A8(ScrollerSt01 *actor) {
 
 M2C_UNK Obj_model_set(void *, M2C_UNK);
 M2C_UNK Obj_anim_set(void *, M2C_UNK, M2C_UNK);
-extern void (*D_80100F8C[])(void *);
+extern void (*Actor0A_r71_act_tbl[])(void *);
 
 /* Actor kind 0x0A, routine 71. First frame: model by kind (any variant), scale 0x20 on each
  * axis, colour 0x4210, heading a quarter turn, draw bit set. Each frame: runs the action picked
@@ -354,7 +354,7 @@ void Actor0A_r71_main(u8 *actor) {
         actor[0] |= 2;
         actor[8]++;
     }
-    D_80100F8C[actor[9]](actor);
+    Actor0A_r71_act_tbl[actor[9]](actor);
     Obj_anim_set(actor, 0, 0);
 }
 
@@ -373,7 +373,7 @@ void Eve_work20_init(void *work) {
 }
 
 M2C_UNK Close_EVE_WORK(void *);
-void func_80100A70(void *, s32, s32, s32);
+void Eve_work20_line_draw(void *, s32, s32, s32);
 
 /* Draws a 176-line window on a picture 0x400 rows high, one quad for each screen line: 16 lines
  * fading in, 0x90 at full brightness, 16 fading out. The picture moves up 1 row every 3 frames
@@ -387,11 +387,11 @@ void Eve_work20_play(u8 *work) {
         s32 semi_trans;
         level = line << 3;
         semi_trans = 0x02000000;
-        func_80100A70(work, line + 0x20, top_row + line, (line << 19) | ((line << 11) | semi_trans) | level);
+        Eve_work20_line_draw(work, line + 0x20, top_row + line, (line << 19) | ((line << 11) | semi_trans) | level);
     }
     for (line = 0; line < 0x90; line++) {
         s32 offset = line + 0x10;
-        func_80100A70(work, line + 0x30, top_row + offset, 0x02808080);
+        Eve_work20_line_draw(work, line + 0x30, top_row + offset, 0x02808080);
     }
     for (line = 0; line < 0x10; line++) {
         s32 fade = 0x10 - line;
@@ -399,7 +399,7 @@ void Eve_work20_play(u8 *work) {
         s32 semi_trans;
         level = fade << 3;
         semi_trans = 0x02000000;
-        func_80100A70(work, line + 0xC0, top_row + offset, (fade << 19) | ((fade << 11) | semi_trans) | level);
+        Eve_work20_line_draw(work, line + 0xC0, top_row + offset, (fade << 19) | ((fade << 11) | semi_trans) | level);
     }
     if (++work[0xB] >= 3) {
         work[0xB] = 0;
@@ -417,7 +417,7 @@ extern u8 *Draw_buf_now;
 /* Queues a textured quad one line high and 0xFF wide at screen line `screen_y`, showing row
  * `tex_row` (0 to 0x3FF, else nothing) of a picture that spans four texture pages of 256 rows.
  * `color` carries the brightness and the semi-transparency bit. `work` is not used. */
-void func_80100A70(void *work, s32 screen_y, s32 tex_row, s32 color) {
+void Eve_work20_line_draw(void *work, s32 screen_y, s32 tex_row, s32 color) {
     LineQuadSt01 *p;
 
     if (tex_row >= 0) if (tex_row < 0x400) {

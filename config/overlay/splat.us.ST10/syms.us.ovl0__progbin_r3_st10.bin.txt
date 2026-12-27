@@ -144,3 +144,4 @@ Effect0F_play = 0x8010EDF4; // type:func
 Effect0F_mode2 = 0x8010EE58; // type:func
 Effect0F_mode3 = 0x8010EF3C; // type:func
 Effect0F_mode4 = 0x8010EF90; // type:func
+Scene1D_step_tbl = 0x80110138;

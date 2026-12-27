@@ -4670,7 +4670,7 @@ void Actor03_act6(u8 *work) {
 }
 
 extern M2C_UNK Player_pos;
-extern u8 D_80131604[];
+extern u8 Actor03_hurt_back_tbl[];
 extern u8 D_80131605[];
 
 typedef struct {
@@ -4681,9 +4681,9 @@ typedef struct {
 } BounceState_80104838;
 
 /* Knocked back by a heavy hit: thrown backward, bouncing with lower
-   hops (timings from D_80131604), turning its hit sphere off if life is gone. After the
+   hops (timings from Actor03_hurt_back_tbl), turning its hit sphere off if life is gone. After the
    fifth landing it is done if dead; if not, it turns toward the player for a while first. */
-void Actor03_act7(u8 *actor) {
+void Actor03_act_hurt_back(u8 *actor) {
     BounceState_80104838 *state = (BounceState_80104838 *)(actor + 0x328);
     s16 turn;
 
@@ -4692,7 +4692,7 @@ void Actor03_act7(u8 *actor) {
         actor[0xA] = 1;
         actor[0xAC] = 7;
         *(s16 *)(actor + 0x44) = -0x10;
-        state->timer = D_80131604[0];
+        state->timer = Actor03_hurt_back_tbl[0];
         *(s16 *)(actor + 0x330) = 0;
         state->flags &= 0xFFF7;
         if (*(s16 *)(actor + 0x6E) <= 0) {
@@ -4718,7 +4718,7 @@ void Actor03_act7(u8 *actor) {
                     actor[0xA] = 1;
                     *(s16 *)(actor + 0x44) = -0x10;
                     actor[0xAC]++;
-                    state->timer = D_80131604[actor[0xB]];
+                    state->timer = Actor03_hurt_back_tbl[actor[0xB]];
                     state->flags |= 8;
                 } else if (*(s16 *)(actor + 0x6E) <= 0) {
                     state->flags |= 1;
@@ -4973,7 +4973,7 @@ void Actor03_act9(Actor_80108C24 *actor) {
    turning a little each frame. The hit sphere carries the attack from the parameter row
    meanwhile. A height change over 32 puts it back where it was. Entered when the player is
    very close; at the end it sets the wait before it can be entered again. */
-void Actor03_act10(u8 *actor) {
+void Actor03_act_attack_near(u8 *actor) {
     GuardState *state = (GuardState *) (actor + 0x328);
     s16 height;
     s16 turn;
@@ -7167,7 +7167,7 @@ void Actor3D_main(u8 *work) {
     Actor3D_mode_tbl[work[0x8]](work);
 }
 
-extern u8 D_80131E50[];
+extern u8 Actor3D_body_box[];
 
 /* Sets up the actor: scale and colour, speeds cleared, model, sight probe, hit box, life (16 times
    the value in the kind's table) and the attack its hit sphere carries. Starts in action 0 with a 0x100-frame
@@ -7192,7 +7192,7 @@ void Actor3D_init(u8 *actor) {
     actor[0] |= 2;
     Obj_model_set(actor, 0);
     Sight_probe_init(actor + 0x348, 4, -0x60);
-    ((u8 * *)actor)[0x78 / 4] = D_80131E50;
+    ((u8 * *)actor)[0x78 / 4] = Actor3D_body_box;
     ((s16 *)actor)[0x6E / 2] = ((s16 *)actor)[0xB0 / 2] = Actor_param_tbl[actor[2]][8] * 16;
     actor[0x74] = 0;
     ((s16 *)actor)[0xB2 / 2] = 0;
@@ -7213,7 +7213,7 @@ void Actor3D_init(u8 *actor) {
 }
 
 extern void (*Actor3D_act_tbl[])(UpdateActor *);
-void func_8010DD24(UpdateActor *actor);
+void Actor3D_hit_sphere_add(UpdateActor *actor);
 /* Each frame: saves the pose, takes the damage received, and unless that removed the actor runs the
    sight probe and the action, steps the animation, collides with the map, adds the hit sphere and queues the
    shadow. Both arms of the test on `state` are the same and are there for the match. */
@@ -7227,7 +7227,7 @@ M2C_UNK Actor3D_play(void *arg0) {
     actor->prevAction = actor->action;
     actor->x15E = 0x4210;
     actor->pad75[0] = actor->x74;
-    func_8010DA60(actor);
+    Actor3D_damage_take(actor);
     if (actor->routine != 2) {
         state = &actor->state;
         *(s32 *)((u8 *)actor + 0x358) = Sight_probe_check(state, actor);
@@ -7237,11 +7237,11 @@ M2C_UNK Actor3D_play(void *arg0) {
         } else {
             Obj_anim_step(actor);
         }
-        func_8010DDAC(actor);
+        Actor3D_map_step(actor);
         if (state != NULL) {
-            func_8010DD24(actor);
+            Actor3D_hit_sphere_add(actor);
         } else {
-            func_8010DD24(actor);
+            Actor3D_hit_sphere_add(actor);
         }
         if (actor->flags & 2) {
             Shadow_queue_obj(actor, 0x78, 0x200, 0);
@@ -7251,13 +7251,13 @@ M2C_UNK Actor3D_play(void *arg0) {
 }
 
 typedef struct { u8 pad0[0xB2]; s16 timer; u8 padB4[0x386 - 0xB4]; s16 total; } Hit10D838;
-extern void func_8010DC90(u8 *);
+extern void Actor3D_hurt_set(u8 *);
 
 /* Takes the damage in the hit word. It is ignored in actions 6 and 8 (thrown back). In action 7 it
    comes off life, and at 0 the actor leaves a blast and its drops and is removed. In other actions it only
    adds to a total that falls by 1 a frame; at the limit, or on a heavy hit (0x20000000), the actor is thrown
    back (action 6). In action 7 a second total, or a heavy hit, throws it again (action 8). */
-void func_8010DA60(u8 *actor) {
+void Actor3D_damage_take(u8 *actor) {
     TrailEffect *blast;
     s32 damage;
     s32 ignored;
@@ -7294,7 +7294,7 @@ void func_8010DA60(u8 *actor) {
                     *(s16 *)(actor + 0x386) += damage;
                     if ((*(s32 *)(actor + 0x368) & 0x20000000) || *(s16 *)(actor + 0x386) >= limit * 16) {
                         actor[0xAC] = 5;
-                        func_8010DC90(actor);
+                        Actor3D_hurt_set(actor);
                         actor[9] = 8;
                         actor[0xA] = 0;
                     }
@@ -7306,7 +7306,7 @@ void func_8010DA60(u8 *actor) {
                     ((Hit10D838 *)actor)->timer = 0;
                     ((Hit10D838 *)actor)->total = 0;
                     *(s32 *)(actor + 0x378) = Actor_param_tbl[actor[2]][0xB] | 0x1000000;
-                    func_8010DC90(actor);
+                    Actor3D_hurt_set(actor);
                     actor[9] = 6;
                     actor[0xA] = 0;
                 } else {
@@ -7320,12 +7320,12 @@ void func_8010DA60(u8 *actor) {
 }
 
 s32 Hit_side_calc(void *, void *, s32, s32);
-void func_8010E588(u8 *actor);
+void Actor3D_fall_step(u8 *actor);
 
 /* Starts the throw after a hit: sound, heading set straight away from where the hit came from (front
    or back alike), forward speed 0x80, upward speed 0x280 and gravity 0x40, and the first frame of the flight.
    The caller sets the action. */
-void func_8010DC90(u8 *actor) {
+void Actor3D_hurt_set(u8 *actor) {
     s32 code;
 
     Sound_call2(0x197, actor + 0x14);
@@ -7338,12 +7338,12 @@ void func_8010DC90(u8 *actor) {
     *(s16 *)(actor + 0x44) = 0x80;
     *(s16 *)(actor + 0x46) = -0x280;
     *(s16 *)(actor + 0x4E) = 0x40;
-    func_8010E588(actor);
+    Actor3D_fall_step(actor);
 }
 
 /* Clears the hit words and adds this frame's hit sphere (radius 0x50, at 0x50 above the position)
    with the attack held at 0x378. What it hits or is hit by is read from 0x368 on the next frame. */
-void func_8010DD24(UpdateActor *actor) {
+void Actor3D_hit_sphere_add(UpdateActor *actor) {
     typedef struct { s16 x, y, z, pad; } SVec8010DAFC;
     u8 *work = (u8 *)actor;
 
@@ -7357,7 +7357,7 @@ void func_8010DD24(UpdateActor *actor) {
 /* Collides with the map and notes a wall (bit 1 of the flags at 0x35C). On the ground (0x74 clear) a
    change of floor height takes the move back and sets bit 4, unless the actor was in the air last frame;
    bit 2 is then set whenever it is on the ground. */
-void func_8010DDAC(UpdateActor *actor) {
+void Actor3D_map_step(UpdateActor *actor) {
     u8 *probe = (u8 *)actor + 0x348;
     s32 floorY;
 
@@ -7382,7 +7382,7 @@ void func_8010DDAC(UpdateActor *actor) {
 }
 
 /* If the sight probe saw the player, starts the chase (action 3, animation 1, speed 0x20). */
-M2C_UNK func_8010DEA4(actor)
+M2C_UNK Actor3D_chase_try(actor)
     u8 *actor;
 {
 
@@ -7396,55 +7396,55 @@ M2C_UNK func_8010DEA4(actor)
     }
 }
 
-M2C_UNK func_8010DEA4();
-void func_8010E5F8();
+M2C_UNK Actor3D_chase_try();
+void Actor3D_walk_set();
 
 /* Action 0, wait: counts down the timer at 0x37C and then starts walking. While it waits, seeing the
    player starts the chase. */
-void Actor3D_act0(void *actor) {
+void Actor3D_act_wait(void *actor) {
     u16 timer;
 
     timer = M2C_FIELD(actor, u16 *, 0x37C) - 1;
     M2C_FIELD(actor, u16 *, 0x37C) = timer;
     if (!(timer & 0xFFFF)) {
-        func_8010E5F8();
+        Actor3D_walk_set();
         return;
     }
-    func_8010DEA4();
+    Actor3D_chase_try();
 }
 
-M2C_UNK func_8010DEA4(void *);
-M2C_UNK func_8010E5E0(void *);
-M2C_UNK func_8010E624();
+M2C_UNK Actor3D_chase_try(void *);
+M2C_UNK Actor3D_wait_set(void *);
+M2C_UNK Actor3D_turn_back_set();
 
 /* Action 1, walk: moves ahead until the timer at 0x37E runs out (back to the wait). A wall or a change
    of floor height, up or down (values 1 and 4 at 0x35C), turns it around. Seeing the player starts the chase. */
-void Actor3D_act1(void *actor) {
+void Actor3D_act_walk(void *actor) {
     u16 timer;
 
     if (M2C_FIELD(actor, s32 *, 0x35C) & 5) {
-        func_8010E624();
+        Actor3D_turn_back_set();
         return;
     }
     timer = M2C_FIELD(actor, u16 *, 0x37E) - 1;
     M2C_FIELD(actor, u16 *, 0x37E) = timer;
     if (!(timer & 0xFFFF)) {
-        func_8010E5E0(actor);
+        Actor3D_wait_set(actor);
         return;
     }
     Obj_move_by_heading(actor, (s32) M2C_FIELD(actor, s16 *, 0x44), (s32) M2C_FIELD(actor, s16 *, 0x46), (s32) M2C_FIELD(actor, s16 *, 0x48));
-    func_8010DEA4(actor);
+    Actor3D_chase_try(actor);
 }
 
 /* Action 2, turn: turns 0x10 a frame toward the heading at 0x384, then walks. Seeing the player
    starts the chase. */
-void Actor3D_act2(u8 *actor) {
+void Actor3D_act_turn(u8 *actor) {
     s16 angle = *(s16 *)(actor + 0x56);
     s16 target = *(s16 *)(actor + 0x384);
     s16 current;
 
     if (angle == target) {
-        func_8010E5F8(actor);
+        Actor3D_walk_set(actor);
     } else {
         current = angle;
         if (target < angle) {
@@ -7453,7 +7453,7 @@ void Actor3D_act2(u8 *actor) {
             *(s16 *)(actor + 0x56) = current + 0x10;
         }
         *(s16 *)(actor + 0x56) &= 0xFFF;
-        func_8010DEA4(actor);
+        Actor3D_chase_try(actor);
     }
 }
 
@@ -7463,7 +7463,7 @@ s32 Vec_facing_check_fixed(void *, s32, s32, void *, s32, s32);
 void Actor3D_act3(u8 *actor) {
     u8 *player = (u8 *)&Player_work;
     if (*(s32 *)(actor + 0x35C) & 5) {
-        func_8010E624(actor);
+        Actor3D_turn_back_set(actor);
     } else {
         *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + ((s16 (*)(void *, void *, s16, s32))Vec_turn_step)(actor + 0x14, (M2C_UNK *)(player + 0x14), *(s16 *)(actor + 0x56), 0x40)) & 0xFFF;
         Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
@@ -7479,14 +7479,14 @@ void Actor3D_act3(u8 *actor) {
 
 /* Action 3: the attack from close range, made without moving from the spot. Runs the
    step routine. */
-void Actor3D_act4(u8 *work) {
+void Actor3D_act_attack(u8 *work) {
     D_80131E80[work[0xa]](work);
 }
 
 /* First step of action 4: turns toward the player, with sound 0x196 when the low byte of 0xA4 is 0
    or 4. When the timer at 0x380 ends it takes the kind's second attack value and speed 0x200 for a dash of at
    most 0x3C frames. */
-void func_8010E13C(u8 *actor) {
+void Actor3D_act_attack_turn(u8 *actor) {
     u8 *pos = actor + 0x14;
     s16 turn = Vec_turn_step(pos, &Player_pos, *(s16 *)(actor + 0x56), 0x40);
     s32 footfall;
@@ -7513,7 +7513,7 @@ void Swing_Camera2(s32 mode, s32 a, s32 b, void *pos);
 
 /* Second step of action 4, the dash: runs ahead until a wall, a change of floor height or the timer ends it. At a wall,
    if bit 0x80 of byte 6 is set, the camera is jolted. Then puts the normal attack back and waits 0x30 frames. */
-void func_8010E21C(u8 *actor) {
+void Actor3D_act_attack_dash(u8 *actor) {
     u8 *probe = actor + 0x348;
     s32 done = 0;
     s32 footfall;
@@ -7547,16 +7547,16 @@ void func_8010E21C(u8 *actor) {
     }
 }
 
-M2C_UNK func_8010E658();
+M2C_UNK Actor3D_back_away_set();
 
 /* Last step of action 4: counts down the timer at 0x380, then backs away (action 5). */
-void func_8010E354(void *actor) {
+void Actor3D_act_attack_wait(void *actor) {
     u16 timer;
 
     timer = M2C_FIELD(actor, u16 *, 0x380) - 1;
     M2C_FIELD(actor, u16 *, 0x380) = timer;
     if (!(timer & 0xFFFF)) {
-        func_8010E658();
+        Actor3D_back_away_set();
     }
 }
 
@@ -7568,7 +7568,7 @@ void Actor3D_act5(u8 *actor) {
         *(s16 *)(actor + 0x44) = 0;
     }
     if (--*(u16 *)(actor + 0x382) == 0) {
-        func_8010E5F8(actor);
+        Actor3D_walk_set(actor);
     } else {
         *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) +
             ((s16 (*)(void *, void *, s16, s32))Vec_turn_step)(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), 0x80)) & 0xFFF;
@@ -7576,15 +7576,15 @@ void Actor3D_act5(u8 *actor) {
     }
 }
 
-void func_8010E470(u8 *work);
-void func_8010E4F0(u8 *work);
+void Actor3D_act_hurt_fall(u8 *work);
+void Actor3D_act_hurt_bounce(u8 *work);
 
 /* Runs the setup step first and the update step afterwards. */
 void func_8010E430(u8 *work) {
     if (work[0xA] == 0) {
-        func_8010E470(work);
+        Actor3D_act_hurt_fall(work);
     } else {
-        func_8010E4F0(work);
+        Actor3D_act_hurt_bounce(work);
     }
 }
 
@@ -7593,8 +7593,8 @@ void func_8010E430(u8 *work) {
 /* First step of the thrown-back actions: moves through the air and, once on the ground again, starts
    a smaller bounce (higher in action 6 than in the other) and goes to the next step. A wall stops the
    forward speed. */
-void func_8010E470(u8 *work) {
-    func_8010E564(work);
+void Actor3D_act_hurt_fall(u8 *work) {
+    Actor3D_wall_stop(work);
     if (W4A->busy == 0) {
         if (W4A->sub == 6) {
             W4A->velX = 0x40;
@@ -7608,17 +7608,17 @@ void func_8010E470(u8 *work) {
         } while (0);
         W4A->step++;
     }
-    func_8010E588(work);
+    Actor3D_fall_step(work);
 }
 
-M2C_UNK func_8010E564();
-void func_8010E588(u8 *actor);
-M2C_UNK func_8010E624(u8 *);
+M2C_UNK Actor3D_wall_stop();
+void Actor3D_fall_step(u8 *actor);
+M2C_UNK Actor3D_turn_back_set(u8 *);
 
 /* Second step of the thrown-back actions: flies until it is on the ground. Then action 6 goes on to
    action 7 (animation 4) and the other turns around and walks. */
-void func_8010E4F0(u8 *work) {
-    func_8010E564();
+void Actor3D_act_hurt_bounce(u8 *work) {
+    Actor3D_wall_stop();
     if (M2C_FIELD(work, s8 *, 0x74) == 0) {
         if (M2C_FIELD(work, u8 *, 9) == 6) {
             M2C_FIELD(work, s8 *, 0xAC) = 4;
@@ -7626,14 +7626,14 @@ void func_8010E4F0(u8 *work) {
             M2C_FIELD(work, s8 *, 0xA) = 0;
             return;
         }
-        func_8010E624(work);
+        Actor3D_turn_back_set(work);
         return;
     }
-    func_8010E588(work);
+    Actor3D_fall_step(work);
 }
 
 /* If the map check noted a wall, clears the forward and side speeds. Returns that bit. */
-s32 func_8010E564(void *actor) {
+s32 Actor3D_wall_stop(void *actor) {
     s32 wall;
 
     wall = M2C_FIELD(actor, s32 *, 0x35C) & 1;
@@ -7646,7 +7646,7 @@ s32 func_8010E564(void *actor) {
 
 /* One frame in the air: marks the actor off the ground, moves by its speeds and adds gravity (0x4E)
    to the vertical speed. */
-void func_8010E588(u8 *actor) {
+void Actor3D_fall_step(u8 *actor) {
     actor[0x74] = 1;
     Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), *(s16 *)(actor + 0x46), *(s16 *)(actor + 0x48));
     *(u16 *)(actor + 0x46) += *(u16 *)(actor + 0x4E);
@@ -7654,11 +7654,11 @@ void func_8010E588(u8 *actor) {
 
 /* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
    routine throws it again or removes it. The only action in which hits take life. */
-void Actor3D_act7(void) {
+void Actor3D_act_weak(void) {
 }
 
 /* Starts the wait: action 0, animation 0, timer 0x100. */
-M2C_UNK func_8010E5E0(void *arg) {
+M2C_UNK Actor3D_wait_set(void *arg) {
     u8 *actor = arg;
 
     *(s16 *)(actor + 0x37C) = 0x100;
@@ -7668,7 +7668,7 @@ M2C_UNK func_8010E5E0(void *arg) {
 }
 
 /* Starts the walk: action 1, animation 1, speed 0x18 for 0x40 frames. */
-void func_8010E5F8(u8 *actor) {
+void Actor3D_walk_set(u8 *actor) {
     actor[0xAC] = 1;
     *(s16 *)(actor + 0x44) = 0x18;
     *(s16 *)(actor + 0x46) = 0;
@@ -7680,7 +7680,7 @@ void func_8010E5F8(u8 *actor) {
 
 /* Starts turning around: action 2, animation 1, target heading half a turn from the present one
    (also returned). */
-s32 func_8010E624(u8 *actor) {
+s32 Actor3D_turn_back_set(u8 *actor) {
     s16 away;
 
     if (M2C_FIELD(actor, u8 *, 0xAC) != 1) {
@@ -7694,7 +7694,7 @@ s32 func_8010E624(u8 *actor) {
 }
 
 /* Starts backing away: action 5, animation 2, speed -0x80 for 12 frames. */
-M2C_UNK func_8010E658(u8 *actor)
+M2C_UNK Actor3D_back_away_set(u8 *actor)
 {
     actor[0xAC] = 2;
     *(s16 *)(actor + 0x44) = -0x80;
@@ -7846,7 +7846,7 @@ void Actor43_main(void *arg) {
 #include "stage_w5_vec.h"
 #include "stage_w5_hit.h"
 
-extern u8 D_80131E8C[];
+extern u8 Actor43_body_box[];
 
 /* Sets up model, scale, sight probe, life, hit box and hit attacks, puts the actor on the floor and
    remembers that spot as its home. Starts in mode 1 with the body hit sphere on. */
@@ -7867,7 +7867,7 @@ void Actor43_init(u8 *actor) {
     *(s16 *)(actor + 0x15C) = 0x200;
     Sight_probe_init(actor + 0x388, 3, -0xC8);
     *(s16 *)(actor + 0xB2) = *(s16 *)(actor + 0xB0) = *(s16 *)(actor + 0x6E) = Actor_param_tbl[actor[2]][8] << 4;
-    *(u8 **)(actor + 0x78) = D_80131E8C;
+    *(u8 **)(actor + 0x78) = Actor43_body_box;
     height = func_80048E6C(actor);
     *(s16 *)(actor + 0x16) = height;
     *(s32 *)(actor + 0x20) = height << 16;
@@ -7905,7 +7905,7 @@ void Actor43_play(u8 *actor) {
         actor[8] = 6;
         actor[9] = 0;
     } else {
-        hit = func_8010FB10(actor);
+        hit = Actor43_damage_take(actor);
         if (hit != 0) {
             if (hit < 0) {
                 actor[8] = 5;
@@ -7925,17 +7925,17 @@ void Actor43_play(u8 *actor) {
     }
 }
 
-extern void (*D_80131EB8[])(u8 *);
+extern void (*Actor43_shoot_act_tbl[])(u8 *);
 
 /* Mode 2, shooting: a body hit that returns -1 goes to mode 5; otherwise runs the shooting step
    and counts down the shooting time and the delay between shots. */
-void Actor43_mode2(u8 *actor) {
-    if ((s8)func_8010FB10(actor) < 0) {
+void Actor43_shoot(u8 *actor) {
+    if ((s8)Actor43_damage_take(actor) < 0) {
         actor[8] = 5;
         actor[9] = 0;
         return;
     }
-    D_80131EB8[actor[9]](actor);
+    Actor43_shoot_act_tbl[actor[9]](actor);
     if (*(s16 *)(actor + 0x34C)) {
         *(s16 *)(actor + 0x34C) -= 1;
     }
@@ -7946,7 +7946,7 @@ void Actor43_mode2(u8 *actor) {
 
 /* Shooting step 0: when the animation ends, starts animation 1 and sets the shooting time to a
    random 30 to 61 frames. */
-void func_8010ECF0(u8 *actor) {
+void Actor43_act_shoot_ready(u8 *actor) {
     if (*(s8 *)(actor + 0xA7) < 0) {
         actor[0xAC] = 1;
         *(s16 *)(actor + 0x350) = 0;
@@ -7957,7 +7957,7 @@ void func_8010ECF0(u8 *actor) {
 
 /* Shooting step 1: when the animation ends, moves on; asks for animation 0x10 first if the player
    is more than 0x68 angle units off the heading. */
-void func_8010ED2C(void *actor) {
+void Actor43_act_shoot_turn_start(void *actor) {
     s16 turn;
 
     if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
@@ -7978,7 +7978,7 @@ block_5:
 
 /* Shooting step 2: turns toward the player, with sound 0x1B6 at pose frames 5 and 0x14, and moves on
    once less than 0x34 angle units off. */
-void func_8010EDBC(u8 *actor) {
+void Actor43_act_shoot_turn(u8 *actor) {
     s16 turn;
 
     turn = Vec_turn_step(actor + 0x14, &Player_pos, *(s16 *)(actor + 0x56), 0x34);
@@ -7994,7 +7994,7 @@ void func_8010EDBC(u8 *actor) {
 
 /* Shooting step 3: when the animation has ended and the delay is over, spawns a shot (kind 9,
    variant 3) ahead of the joint at 0x188 and sets a 15 frame delay. */
-void func_8010EE8C(u8 *actor) {
+void Actor43_act_shoot_spawn(u8 *actor) {
     u8 *shot;
 
     if (*(s8 *)(actor + 0xA7) < 0 && *(s16 *)(actor + 0x350) == 0) {
@@ -8017,7 +8017,7 @@ void func_8010EE8C(u8 *actor) {
 }
 
 /* Shooting step 4: when the animation ends, asks for animation 2 and moves on. */
-void func_8010EF90(void *actor) {
+void Actor43_act_shoot_recover(void *actor) {
     if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
         M2C_FIELD(actor, s8 *, 0xAC) = 2;
         M2C_FIELD(actor, u8 *, 9) = (u8) (M2C_FIELD(actor, u8 *, 9) + 1);
@@ -8026,7 +8026,7 @@ void func_8010EF90(void *actor) {
 
 /* Shooting step 5: when the animation ends, goes back to step 1. If the shooting time is used up
    it changes mode instead: variant 0 walks (mode 6), others raise the guard (mode 3). */
-void func_8010EFB8(u8 *actor) {
+void Actor43_act_shoot_end(u8 *actor) {
     if (*(s8 *)(actor + 0xA7) < 0) {
         actor[0xAC] = 1;
         actor[9] = 1;
@@ -8041,12 +8041,12 @@ void func_8010EFB8(u8 *actor) {
     }
 }
 
-extern void (*D_80131ED0[])(u8 *);
+extern void (*Actor43_guard_act_tbl[])(u8 *);
 /* Mode 3, guard. Hits on the front hit sphere cost no life, and in that frame the body hit is not
    looked at. Too much added damage there, or a hit with bit 0x20000000, breaks the guard (mode 4).
    A body hit that returns -1 goes to mode 5. Otherwise runs the guard step. */
-void Actor43_mode3(u8 *actor) {
-    s8 hit = func_8010FC90(actor);
+void Actor43_guard(u8 *actor) {
+    s8 hit = Actor43_guard_hit_take(actor);
 
     if (hit != 0) {
         if (hit < 0) {
@@ -8057,17 +8057,17 @@ void Actor43_mode3(u8 *actor) {
             *(u16 *)(actor + 0x348) &= 0xFFFD;
             return;
         }
-    } else if ((s8)func_8010FB10(actor) < 0) {
+    } else if ((s8)Actor43_damage_take(actor) < 0) {
         actor[8] = 5;
         actor[9] = 0;
         return;
     }
-    D_80131ED0[actor[9]](actor);
+    Actor43_guard_act_tbl[actor[9]](actor);
 }
 
 /* Guard step 0: asks for animation 5, turns the front hit sphere on and sets a random delay of
    30 to 61 frames. */
-void func_8010F0A4(u8 *actor) {
+void Actor43_act_guard_start(u8 *actor) {
     actor[0xAC] = 5;
     *(u16 *)(actor + 0x348) |= 2;
     *(s16 *)(actor + 0x34C) = (*(u16 *)(actor + 0x34A) & 0x1F) + 0x1E;
@@ -8075,7 +8075,7 @@ void func_8010F0A4(u8 *actor) {
 }
 
 /* Guard step 1: once the animation has ended, counts the delay down; then asks for animation 0. */
-void func_8010F0D8(void *actor) {
+void Actor43_act_guard_wait(void *actor) {
     u16 timer;
 
     if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
@@ -8089,7 +8089,7 @@ void func_8010F0D8(void *actor) {
 }
 
 /* Guard step 2: when the animation ends, goes back to mode 1 and turns the front hit sphere off. */
-void func_8010F11C(void *actor) {
+void Actor43_act_guard_end(void *actor) {
     if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
         M2C_FIELD(actor, s8 *, 8) = 1;
         M2C_FIELD(actor, s8 *, 9) = 0;
@@ -8100,11 +8100,11 @@ void func_8010F11C(void *actor) {
 /* Mode 4, guard broken: pushed back along the hit heading with a speed that changes by frame.
    When the animation ends, variant 0 goes to shooting (mode 2) and others walk (mode 6).
    A body hit that returns -1 goes to mode 5. */
-void Actor43_mode4(u8 *actor) {
+void Actor43_guard_break(u8 *actor) {
     s16 speed;
     s16 frames;
 
-    if ((s8)func_8010FB10(actor) < 0) {
+    if ((s8)Actor43_damage_take(actor) < 0) {
         actor[8] = 5;
         actor[9] = 0;
     } else {
@@ -8136,14 +8136,14 @@ void Actor43_mode4(u8 *actor) {
     }
 }
 
-void Actor43_mode5(u8 *work) {
+void Actor43_hurt(u8 *work) {
     D_80131EDC[work[0x9]](work);
 }
 
 /* Hurt step 0 (mode 5): asks for animation 0xD if flag 8 is set (knocked down from the front), else
    0xA (from behind), marks the actor airborne and clears the two frame counters. No routine of this
    actor clears flag 8, so after one knock-down from the front every later one looks the same. */
-void func_8010F284(u8 *actor) {
+void Actor43_act_hurt_start(u8 *actor) {
     u16 *work = (u16 *)(actor + 0x348);
 
     if (work[0] & 8) {
@@ -8159,7 +8159,7 @@ void func_8010F284(u8 *actor) {
 
 /* Hurt step 1: thrown away from where the hit came from, up for 5 frames and down for 4. When the
    animation ends it lands and picks the next animation by flag 8 (hit from the front). */
-void func_8010F2CC(u8 *actor) {
+void Actor43_act_hurt_fly(u8 *actor) {
     s32 rise = 0;
     s16 push_time;
     s16 rise_time;
@@ -8197,7 +8197,7 @@ typedef struct { s16 x[4]; } Pos8010F1B8;
 
 /* Hurt step 2: slides back along the hit heading. When the animation ends, with no life left it
    spawns a blast (effect 0x80, variant 0x41) and goes to mode 7; otherwise it starts getting up. */
-void func_8010F3E0(u8 *actor)
+void Actor43_act_hurt_slide(u8 *actor)
 {
     u8 *work;
     u8 *effect;
@@ -8233,7 +8233,7 @@ s32 rcos(s32);
 /* Hurt step 3: moves back toward where the hit came from (the earlier steps move away from it) at a
    speed set by frame: frames 5 to 10 fast, 11 to 13 slower, else still. When the animation ends,
    variant 0 shoots (mode 2) and others walk (mode 6). */
-void func_8010F4FC(u8 *work) {
+void Actor43_act_hurt_end(u8 *work) {
     s16 speed;
     s16 time = *(s16 *)(work + 0x34C);
 
@@ -8260,9 +8260,9 @@ void func_8010F4FC(u8 *work) {
 /* Mode 6, walking. A nonzero variant only sounds 0xA3 when either sphere is struck and takes no
    damage here. Variant 0 takes guard damage (break: mode 4) and body damage (-1: mode 5).
    Then runs the walking step. */
-void Actor43_mode6(u8 *actor) {
-    extern void (*D_80131EEC[])(u8 *);
-    s8 func_8010FB10(u8 *actor);
+void Actor43_walk(u8 *actor) {
+    extern void (*Actor43_walk_act_tbl[])(u8 *);
+    s8 Actor43_damage_take(u8 *actor);
     s8 hit;
 
     if (actor[3] != 0) {
@@ -8273,7 +8273,7 @@ void Actor43_mode6(u8 *actor) {
             Sound_call2(0xA3, actor + 0x14);
         }
     } else {
-        hit = func_8010FC90(actor);
+        hit = Actor43_guard_hit_take(actor);
         if (hit != 0) {
             if (hit < 0) {
                 actor[8] = 4;
@@ -8283,18 +8283,18 @@ void Actor43_mode6(u8 *actor) {
                 *(u16 *)(actor + 0x348) &= 0xFFFD;
                 return;
             }
-        } else if (func_8010FB10(actor) < 0) {
+        } else if (Actor43_damage_take(actor) < 0) {
             actor[8] = 5;
             actor[9] = 0;
             return;
         }
     }
-    D_80131EEC[actor[9]](actor);
+    Actor43_walk_act_tbl[actor[9]](actor);
 }
 
 /* Walk step 0: a nonzero variant turns toward its home; turns the front hit sphere on and asks for
    animation 6. */
-void func_8010F6CC(u8 *actor) {
+void Actor43_act_walk_start(u8 *actor) {
     if (actor[3] != 0) {
         *(u16 *)(actor + 0x56) =
             (*(u16 *)(actor + 0x56) +
@@ -8338,7 +8338,7 @@ typedef struct {
 /* Walk step 1: a nonzero variant turns toward its home. When the animation ends, sets the walk
    time (frames to home along the longer axis, or a random 30 to 61 for variant 0) and asks for
    animation 8. */
-void func_8010F744(void *arg) {
+void Actor43_act_walk_ready(void *arg) {
     Work_8010F51C *work = &actor->work;
 
     if (actor->kind != 0) {
@@ -8377,7 +8377,7 @@ void func_8010F744(void *arg) {
 
 /* Walk step 2: walks forward at 6 units a frame (a nonzero variant only while time is left), with
    sound 0x1B6 at pose frames 5 and 0x14. Moves on when the time is up and the animation ends. */
-void func_8010F9A8(u8 *actor) {
+void Actor43_act_walk_move(u8 *actor) {
     Delay_8010F780 *work = (Delay_8010F780 *)(actor + 0x348);
 
     if (actor[3] == 0) {
@@ -8400,7 +8400,7 @@ void func_8010F9A8(u8 *actor) {
 }
 
 /* Walk step 3: when the animation ends, goes to shooting (mode 2) and turns the front hit sphere off. */
-void func_8010FAB0(void *actor) {
+void Actor43_act_walk_end(void *actor) {
     if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
         M2C_FIELD(actor, s8 *, 8) = 2;
         M2C_FIELD(actor, s8 *, 9) = 0;
@@ -8409,7 +8409,7 @@ void func_8010FAB0(void *actor) {
 }
 
 /* Mode 7, death: leaves the drops of its kind at the first joint and frees the actor. */
-void Actor43_mode7(u8 *actor) {
+void Actor43_die(u8 *actor) {
     func_80047148(actor, actor + 0x180);
     Actor_free(actor);
 }
@@ -8417,7 +8417,7 @@ void Actor43_mode7(u8 *actor) {
 /* Takes the damage struck on the body off the life and keeps the heading away from where it came
    from. Returns 1 for a hit it stands, -1 when the damage added up passes the kind's limit or life
    reaches 0, else 0. With -1 it sets flag 8 for a hit from the front or 0x10 for one from behind. */
-s32 func_8010FB10(u8 *actor) {
+s32 Actor43_damage_take(u8 *actor) {
     s8 hit = 0;
     s32 limit = Actor_param_tbl[actor[2]][9];
     u8 *work = actor + 0x348;
@@ -8461,7 +8461,7 @@ s32 rsin(s32);
 /* Takes hits on the front hit sphere; life is not reduced. Returns -1 when the added damage passes
    the kind's guard limit or the hit has bit 0x20000000; else pushes the actor back and returns 1.
    Returns 0 with no hit. */
-s8 func_8010FC90(u8 *actor) {
+s8 Actor43_guard_hit_take(u8 *actor) {
     u8 limit = Actor_param_tbl[actor[2]][0xA];
     s8 hit = 0;
     s32 damage = *(s32 *)(actor + 0x378) & 0xFFFFFF;
@@ -18527,7 +18527,7 @@ void Small_obj00_main(u8 *work) {
 
 RODATA_FILE(09);
 extern s32 *D_801331B4[];
-extern s8 D_8013975C;
+extern s8 Small_obj00_watch_list;
 extern u8 D_8013975D;
 s32 Sce_flag_off(s32);
 
@@ -18541,7 +18541,7 @@ void Small_obj00_init(u8 *work) {
     M2C_FIELD(work, s8 *, 0x1C) = -1;
     M2C_FIELD(work, s32 *, 0x14) = D_801331B4[Game_stage_no[0]][Game_area_no];
     M2C_FIELD(work, s32 *, 0x18) = 0;
-    D_8013975C = -1;
+    Small_obj00_watch_list = -1;
     D_8013975D = 0xFF;
     switch (Game_stage_no[0]) {
     case 0:
@@ -18596,7 +18596,7 @@ typedef struct {
 
 typedef void (*AreaHandler_801179AC)(u8 *);
 
-#define WATCHED_801179AC ((WatchedObject_801179AC *)&D_8013975C)
+#define WATCHED_801179AC ((WatchedObject_801179AC *)&Small_obj00_watch_list)
 
 /* Looks the watched object up and works out whether it has gone since the last
    look: `m` keeps the bits that were set then and are clear now, `n` is the
@@ -18777,7 +18777,7 @@ void Small_obj00_mode2(u8 *actor) {
     u8 *work = actor + 0x14;
     s32 i = 0;
     MapArea_80111CD0 *area = *(MapArea_80111CD0 **)(actor + 0x18);
-    WatchedObject_80111CD0 *watch = (WatchedObject_80111CD0 *)&D_8013975C;
+    WatchedObject_80111CD0 *watch = (WatchedObject_80111CD0 *)&Small_obj00_watch_list;
     AreaSpawn_80111CD0 *spawn;
     UpdateActor *obj;
 
@@ -19296,7 +19296,7 @@ typedef struct {
    the line from the door to a point 0x200 units to one side, and between the two on screen. */
 void Small_obj2F_main(void *work) {
     /* The routine table follows the props' offsets. */
-    extern struct { s16 offsets[2][4]; void (*routines[6])(); } D_80133598;
+    extern struct { s16 offsets[2][4]; void (*routines[6])(); } Small_obj2F_offset_tbl;
     s32 Sce_flag_test();
     M2C_UNK RotMatrixY();
     void ApplyMatrix();
@@ -19317,7 +19317,7 @@ void Small_obj2F_main(void *work) {
         ((void (*)(void *))Small_obj_free)(door);
         return;
     }
-    D_80133598.routines[door->routine](door);
+    Small_obj2F_offset_tbl.routines[door->routine](door);
     if (Sce_flag_test(0x7B0) == 0) {
         beside.x = -0x200;
         beside.y = 0;
@@ -19444,7 +19444,7 @@ void Small_obj2F_mode3(u8 *work) {
 /* Door closing, one frame: byte 0xB counts down from 16 and the width grows from 1/16 to full, turned by
    the quarter turns at 0xC. On the last frame goes to the next mode, plays sound 0x186 and clears story
    flag 0x7B2, the "door moving" flag. */
-void Small_obj2F_mode4(u8 *door) {
+void Small_obj2F_close(u8 *door) {
     if (--door[0xB] == 0) {
         door[8]++;
         Sound_call(0x186, 0, 0);
@@ -19470,7 +19470,7 @@ void Small_obj2F_mode5(u8 *work) {
 
 s32 RotMatrixY();
 s32 Model_find();
-extern u8 D_800C1B8E;
+extern u8 Game_door_count;
 extern s16 D_8015C004[][6];
 
 typedef struct { s16 x, y, z, pad; } Vec16_80125E80;
@@ -19516,7 +19516,7 @@ typedef struct { s16 x, z; } Offset_80125E80;
 void func_80125E80(void) {
     extern u16 Game_stage_no;
     extern PropList_80125E80 D_80133458[];
-    extern Offset_80125E80 D_80133598[];
+    extern Offset_80125E80 Small_obj2F_offset_tbl[];
     Vec16_80125E80 pos;
     s32 i, n, x, cell;
     s32 left, right, top, bottom;
@@ -19533,7 +19533,7 @@ void func_80125E80(void) {
         }
     }
     if (found) {
-        group = *(u8 *)&D_800C1B8E;
+        group = *(u8 *)&Game_door_count;
         left = SCRATCH_80125E80->u0;
         right = SCRATCH_80125E80->u1;
         top = SCRATCH_80125E80->v0;
@@ -19556,8 +19556,8 @@ void func_80125E80(void) {
                                     object->side = props[n].parts[i] & 0xF;
                                     object->group = group;
                                     pos = *(Vec16_80125E80 *)(0x8015C000 + cell * 12);
-                                    object->x = (((Vec16_80125E80 *)(0x8015C000 + cell * 12))->x + props[n].x) + D_80133598[object->side].x;
-                                    object->z = D_80133598[object->side].z + (D_8015C004[cell][0] + props[n].z);
+                                    object->x = (((Vec16_80125E80 *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[object->side].x;
+                                    object->z = Small_obj2F_offset_tbl[object->side].z + (D_8015C004[cell][0] + props[n].z);
                                     object->y = D_8015C002[cell][0] + props[n].y;
                                     object->matrix[0] = 0x1000;
                                     object->matrix[1] = 0;
@@ -19571,7 +19571,7 @@ void func_80125E80(void) {
                                 }
                             }
                             group++;
-                            ((Count_80125E80 *)&D_800C1B8E)->value++;
+                            ((Count_80125E80 *)&Game_door_count)->value++;
                         }
                         n++;
                     } while (props[n].image != 0);

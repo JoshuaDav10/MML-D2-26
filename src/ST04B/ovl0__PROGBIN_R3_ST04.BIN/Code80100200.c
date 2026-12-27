@@ -18,7 +18,7 @@ void func_80101E68(s8);
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_8010AFC0[])(u8 *);
+extern void (*Scene09_step_tbl[])(u8 *);
 extern void (*Npc_mode_tbl[])(u8 *);
 extern void (*D_8010C76C[])(u8 *);
 extern void (*D_8010C7BC[])(u8 *);
@@ -817,7 +817,7 @@ s32 func_80101B24(void) {
 }
 
 void Scene09_main(u8 *work) {
-    D_8010AFC0[work[0x4]](work);
+    Scene09_step_tbl[work[0x4]](work);
 }
 
 M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);

@@ -75,7 +75,7 @@ extern s32 D_800806EC[][2];
 extern s32 Debug_break_flag;
 extern s32 D_80098810;
 extern s32 D_80098864;
-extern u8 D_80098A8C;
+extern u8 Disp_env_hold;
 extern volatile s32 D_80098A90;
 extern u32 D_8009AE48[2][0x200];
 extern u32 D_8009BF88[2][0x200];
@@ -102,7 +102,7 @@ void main(void) {
         D_80098A90 = DrawSync(1);
         DrawSync(0);
         ResetGraph(1);
-        if (D_80098A8C == 0) {
+        if (Disp_env_hold == 0) {
             PutDispEnv((DISPENV*)Draw_buf_now);
             PutDrawEnv((DRAWENV*)((u8*)Draw_buf_now + 0x14));
         }
@@ -173,7 +173,7 @@ void Sys_init(void) {
     ResetCallback();
     Cd_queue_init();
     ResetGraph(3);
-    D_80098A8C = 1;
+    Disp_env_hold = 1;
     func_80077748(0);
     InitGeom();
     func_8007B118(0xA0, 0x78);

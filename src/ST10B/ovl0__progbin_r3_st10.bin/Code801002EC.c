@@ -190,7 +190,7 @@ void Sce_actor_spawn_unslotted(u8 *p);
 extern u8 D_801151DC[];
 
 /* Byte-indexed handlers receive the same work pointer as the dispatcher. */
-extern void (*D_80110138[])(u8 *);
+extern void (*Scene1D_step_tbl[])(u8 *);
 extern void (*Npc_mode_tbl[])(u8 *);
 extern void (*D_80114454[])(WORK *);
 extern void (*D_801144A4[])(WORK *);
@@ -538,7 +538,7 @@ s32 func_80100BB4(void) {
 }
 
 void Scene1D_main(u8 *work) {
-    D_80110138[work[0x4]](work);
+    Scene1D_step_tbl[work[0x4]](work);
 }
 
 extern u8 Player_mode;

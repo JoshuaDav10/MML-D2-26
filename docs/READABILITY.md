@@ -496,3 +496,28 @@ cause is not known. If a verification reports a mismatch in a program the
 change could not have touched, run it once more. Twice is real. Do not
 commit on a guess either way, and add a line here when it is seen again,
 with the program it named.
+
+## Added 2026-12-27: what the first stage programs showed
+
+ST01 and ST09 were read by eleven workers and second-read by eight readers.
+The loop of [NEXT-STEPS.md](readability/NEXT-STEPS.md) held. What it added:
+
+- **Ten workers can edit one file at once.** Each had whole objects of
+  ST09's one C file and its own copy of it. `take` put the functions
+  together with no conflict, because the packets shared none.
+- **Settle a shared word before the wave.** All ten called the box for the
+  map test a hit box. The lead's list of words did not have it.
+- **A name with a kind or a scene in it can go to the wrong object.** The
+  same C runs a scene's steps in nine programs, and `./mml names` offered
+  `Scene17_step_tbl` to eight that hold another scene. `./mml names check
+  --copies` lists such names but does not say they are wrong. Compare each
+  with `.mml/kinds/families.csv` in the program that gets it, and give the
+  exceptions rows of their own in `names/lead.csv`.
+- **A second name for one C stops the copying of the first.** Actor 0x67 of
+  ST1D is the C of actor 0x37. Once ST1D had rows for it, the tool gave the
+  actor 0x37 names to no program without a row. All of them are written out
+  in `names/lead.csv` now. Compare the names to apply before and after such
+  rows.
+- **A function that no list holds can still be edited by two hands.** Four
+  one-line routines of ST09 are the same C with different work behind
+  them. `carry` says READ TWICE for such a group. That is right: leave them.

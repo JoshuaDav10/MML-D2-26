@@ -118,3 +118,4 @@ Big_actor09_r66_main = 0x801141F4; // type:func
 Big_actor0A_r66_main = 0x80114BDC; // type:func
 Big_actor0B_r7_main = 0x80114CC0; // type:func
 Big_actor0B_r66_main = 0x801158C4; // type:func
+Scene41_step_tbl = 0x80118510;

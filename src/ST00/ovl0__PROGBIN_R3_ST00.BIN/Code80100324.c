@@ -9217,7 +9217,7 @@ void Small_obj00_main(u8 *work) {
 RODATA_FILE(06);
 extern s8 Game_area_no;
 extern s32 *D_8011C898[];
-extern s8 D_801224EC;
+extern s8 Small_obj00_watch_list;
 extern u8 D_801224ED;
 s32 Sce_flag_off(s32);
 
@@ -9231,7 +9231,7 @@ void Small_obj00_init(u8 *work) {
     M2C_FIELD(work, s8 *, 0x1C) = -1;
     M2C_FIELD(work, s32 *, 0x14) = D_8011C898[Game_stage_no[0]][Game_area_no];
     M2C_FIELD(work, s32 *, 0x18) = 0;
-    D_801224EC = -1;
+    Small_obj00_watch_list = -1;
     D_801224ED = 0xFF;
     switch (Game_stage_no[0]) {
     case 0:
@@ -9287,7 +9287,7 @@ typedef struct {
 
 typedef void (*AreaHandler_80111810)(u8 *);
 
-#define WATCHED_80111810 ((WatchedObject_80111810 *)&D_801224EC)
+#define WATCHED_80111810 ((WatchedObject_80111810 *)&Small_obj00_watch_list)
 
 /* Looks the watched object up and works out whether it has gone since the last
    look: `m` keeps the bits that were set then and are clear now, `n` is the
@@ -9468,7 +9468,7 @@ void Small_obj00_mode2(u8 *actor) {
     u8 *work = actor + 0x14;
     s32 i = 0;
     MapArea_80111CD0 *area = *(MapArea_80111CD0 **)(actor + 0x18);
-    WatchedObject_80111CD0 *watch = (WatchedObject_80111CD0 *)&D_801224EC;
+    WatchedObject_80111CD0 *watch = (WatchedObject_80111CD0 *)&Small_obj00_watch_list;
     AreaSpawn_80111CD0 *spawn;
     UpdateActor *obj;
 
@@ -9751,7 +9751,7 @@ void Small_obj01_mode3(u8 *work) {
 
 M2C_UNK RotMatrixY(s16, void *);
 /* Shrinks a turning part, then finishes with a sound. */
-void Small_obj01_mode4(u8 *actor) {
+void Small_obj01_close(u8 *actor) {
     *(s32 *)(actor + 0x18) = 0x1000;
     *(s32 *)(actor + 0x20) = 0x1000;
     *(s32 *)(actor + 0x28) = 0x1000;

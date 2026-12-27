@@ -291,7 +291,7 @@ void func_80047148(u8 *actor, void *window) {
     typedef struct { s32 f[4]; } Line_80047148;
     extern Line_80047148 **Actor_param_tbl[];
     extern Line_80047148 **Big_actor_param_tbl[];
-    extern Line_80047148 **D_80098928[];
+    extern Line_80047148 **Shot_param_tbl[];
     extern Line_80047148 **D_8009892C[];
     extern u32 Obj_class_from_id();
     void func_80046B34();
@@ -304,7 +304,7 @@ void func_80047148(u8 *actor, void *window) {
         func_80046B34(window, Actor_param_tbl[0][actor[2]]->f[0]);
         break;
     case 0x60:
-        func_80046B34(window, D_80098928[0][actor[2]]->f[0]);
+        func_80046B34(window, Shot_param_tbl[0][actor[2]]->f[0]);
         break;
     case 0xE0:
         func_80046B34(window, D_8009892C[0][actor[2]]->f[0]);
@@ -333,7 +333,7 @@ void func_80047228(u8 *actor, void *window, s32 line) {
     typedef struct { s32 f[4]; } Line_80047228;
     extern Line_80047228 **Actor_param_tbl[];
     extern Line_80047228 **Big_actor_param_tbl[];
-    extern Line_80047228 **D_80098928[];
+    extern Line_80047228 **Shot_param_tbl[];
     extern Line_80047228 **D_8009892C[];
     extern u32 Obj_class_from_id();
     void func_80046B34();
@@ -346,7 +346,7 @@ void func_80047228(u8 *actor, void *window, s32 line) {
         SHOW_LINE_80047228(Actor_param_tbl);
         break;
     case 0x60:
-        SHOW_LINE_80047228(D_80098928);
+        SHOW_LINE_80047228(Shot_param_tbl);
         break;
     case 0xE0:
         SHOW_LINE_80047228(D_8009892C);

@@ -4635,7 +4635,7 @@ extern TextureOffset D_80116500[], D_80116518[];
 s32 rsin(s32);
 s32 rcos(s32);
 void Vec_fixed_to_short(void *, void *);
-s16 func_8011239C(ThrownObject *);
+s16 Shot06_map_step(ThrownObject *);
 
 /* Launch an object: set its speed from the facing angle and prepare its sprite. */
 void Shot06_init(ThrownObject *object) {
@@ -4672,7 +4672,7 @@ void Shot06_init(ThrownObject *object) {
     object->radius = 0x20;
     object->x74 = 1;
     object->flags |= 2;
-    if (func_8011239C(object)) {
+    if (Shot06_map_step(object)) {
         object->routine = 3;
         object->xD = 0;
     }
@@ -4739,7 +4739,7 @@ move:
     Obj_move_accel_limited(obj);
     Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
     Vec_fixed_to_short(&obj->fixed, &obj->pos);
-    if (func_8011239C(obj)) {
+    if (Shot06_map_step(obj)) {
         obj->routine = 3;
         obj->xD = 0;
     }
@@ -4840,7 +4840,7 @@ void Shot06_mode3(ThrownObject *obj) {
     Obj_move_accel_limited(obj);
     Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
     Vec_fixed_to_short(&obj->fixed, &obj->pos);
-    func_8011239C(obj);
+    Shot06_map_step(obj);
     obj->drawX = obj->pos.x;
     obj->drawY = obj->pos.y - 0x10;
     obj->drawZ = obj->pos.z;
@@ -4902,7 +4902,7 @@ void Effect19_fill(ThrownObject *, void *);
    slow one stops, and only then is 1 returned. Each touch makes a sound and a
    small effect, and the speed is turned back from the sides that were hit. In
    stage 0x0B, touching the floor at height -1 removes it with effect kind 0x19. */
-s16 func_8011239C(ThrownObject *object) {
+s16 Shot06_map_step(ThrownObject *object) {
     s16 landed = 0;
     s32 touched = func_8004B414((void *)object);
     LandingEffect *effect;

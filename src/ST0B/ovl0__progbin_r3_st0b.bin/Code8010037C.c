@@ -9266,12 +9266,12 @@ void func_80113120(u8 *actor) {
     }
 }
 
-extern u8 **D_80098928;
+extern u8 **Shot_param_tbl;
 
 /* Draws the actor's glow with the colour of its kind. */
 void func_801131F0(u8 *actor) {
     Hit_sphere_add(actor + 0x14, 0x64, 0, 0x8000, actor[1], (s32 *)(actor + 0xC4),
-                  D_80098928[actor[2]][9] | 0x04000000, 0, 0);
+                  Shot_param_tbl[actor[2]][9] | 0x04000000, 0, 0);
 }
 
 /* Spawns the pair of effects at the actor and scatters debris. */
@@ -10643,7 +10643,7 @@ void Eve_work09_init(u8 *actor) {
         return;
     }
     Game_stage_vars = 0;
-    D_800C1B6E = D_80098928[0x12][8] << 4;
+    D_800C1B6E = Shot_param_tbl[0x12][8] << 4;
     actor[6] |= 0x20;
     if (Sce_flag_test(0x1B) == 0) {
         D_800C1B6C = D_800C1B6E;
@@ -10660,7 +10660,7 @@ void Eve_work09_init(u8 *actor) {
         Sound_call(0x10, 0, 0);
     }
     Sound_call(0x100, 0, 0);
-    func_8005D844(0, 0, D_80098928[0x12][0xA]);
+    func_8005D844(0, 0, Shot_param_tbl[0x12][0xA]);
     func_80117938(actor);
     if (actor[3] != 0) {
         func_80117A74(actor);

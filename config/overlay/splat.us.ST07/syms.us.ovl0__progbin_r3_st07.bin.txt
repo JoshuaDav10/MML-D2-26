@@ -82,3 +82,4 @@ Effect0D_main = 0x80104E10; // type:func
 Eve_work04_main = 0x80104EF4; // type:func
 Eve_work04_init = 0x80104F30; // type:func
 Eve_work04_play = 0x80104FCC; // type:func
+Scene0A_step_tbl = 0x80105B80;

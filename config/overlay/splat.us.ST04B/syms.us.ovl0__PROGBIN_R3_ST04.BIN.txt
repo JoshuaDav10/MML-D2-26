@@ -92,3 +92,4 @@ Eve_work16_main = 0x8010A248; // type:func
 Eve_work16_init = 0x8010A284; // type:func
 Eve_work16_play = 0x8010A2D4; // type:func
 Eve_work16_mode2 = 0x8010A32C; // type:func
+Scene09_step_tbl = 0x8010AFC0;

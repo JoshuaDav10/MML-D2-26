@@ -27,7 +27,7 @@ void func_80105C18(s8);
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_8012EF08[])(u8 *);
+extern void (*Scene07_step_tbl[])(u8 *);
 extern void (*Actor00_r5_mode_tbl[])(u8 *);
 extern void (*Npc_mode_tbl[])(u8 *);
 extern void (*D_80131118[])(u8 *);
@@ -1341,7 +1341,7 @@ void func_80102944(void) {
 }
 
 void Scene07_main(u8 *work) {
-    D_8012EF08[work[0x4]](work);
+    Scene07_step_tbl[work[0x4]](work);
 }
 
 extern u8 D_8012EF50[], D_8012F144[];

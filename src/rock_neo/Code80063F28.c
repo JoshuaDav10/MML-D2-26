@@ -281,17 +281,17 @@ void func_8006471C(void)
 {
     extern u8 Game_work[];
     extern s32 D_8008EDC4[], D_8008EF64[], D_8008EFC4[], D_8008F048[], D_8008F060[], D_8008F200[], D_8008F260[], D_8008F2E4[];
-    extern s32 *Actor_param_tbl, *Big_actor_param_tbl, *D_80098928, *D_8009892C;
+    extern s32 *Actor_param_tbl, *Big_actor_param_tbl, *Shot_param_tbl, *D_8009892C;
 
     if ((s8)Game_work[0x5B] == 2) {
         Actor_param_tbl = D_8008F060;
         Big_actor_param_tbl = D_8008F200;
-        D_80098928 = D_8008F260;
+        Shot_param_tbl = D_8008F260;
         D_8009892C = D_8008F2E4;
     } else {
         Actor_param_tbl = D_8008EDC4;
         Big_actor_param_tbl = D_8008EF64;
-        D_80098928 = D_8008EFC4;
+        Shot_param_tbl = D_8008EFC4;
         D_8009892C = D_8008F048;
     }
 }

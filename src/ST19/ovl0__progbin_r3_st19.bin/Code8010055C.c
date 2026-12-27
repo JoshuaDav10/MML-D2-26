@@ -60,7 +60,7 @@ extern void (*Effect0F_mode_tbl[])(u8 *);
 extern void (*D_80118480[])(u8 *);
 extern void (*D_80118488[])(u8 *);
 extern void (*D_80118494[])(u8 *);
-extern void (*D_80118510[])(u8 *);
+extern void (*Scene41_step_tbl[])(u8 *);
 extern void (*D_80119D20[])(u8 *);
 extern void (*D_80119D50[])(u8 *);
 extern void (*D_8011A3A8[])(u8 *);
@@ -7636,7 +7636,7 @@ void func_80110380(void) {
 }
 
 void Scene41_main(u8 *work) {
-    D_80118510[work[0x4]](work);
+    Scene41_step_tbl[work[0x4]](work);
 }
 
 M2C_UNK Sce_actor_spawn(M2C_UNK *);

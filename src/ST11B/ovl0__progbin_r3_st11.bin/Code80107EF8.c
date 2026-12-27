@@ -496,7 +496,7 @@ void Eve_work0E_init(void *work) {
 }
 
 #include "stage_texture_scroll.h"
-extern ScrollEntry D_8010E230[];
+extern ScrollEntry Eve_work0E_scroll_tbl[];
 extern u8 *Draw_buf_now;
 s32 func_8007C8A8(void *, ScrollRect *, s32, s32);
 
@@ -509,24 +509,24 @@ void Eve_work0E_play(u8 *work) {
     s32 scroll = work[0xA];
     ScrollMovePrim *prim;
 
-    if (Sce_flag_test(D_8010E230[variant].flag) == 0) {
+    if (Sce_flag_test(Eve_work0E_scroll_tbl[variant].flag) == 0) {
         return;
     }
     if (M2C_FIELD(work, s8 *, 0xC) != 2) {
         prim = (*(ScrollMovePrim **)0x1F800070)++;
         
-        rect.x = D_8010E230[variant].bigX;
-        rect.y = D_8010E230[variant].bigY + scroll;
+        rect.x = Eve_work0E_scroll_tbl[variant].bigX;
+        rect.y = Eve_work0E_scroll_tbl[variant].bigY + scroll;
         rect.w = 0x10;
         rect.h = 0x40 - scroll;
-        func_8007C8A8(prim, &rect, D_8010E230[variant].bigX, D_8010E230[variant].bigY - 0x40);
+        func_8007C8A8(prim, &rect, Eve_work0E_scroll_tbl[variant].bigX, Eve_work0E_scroll_tbl[variant].bigY - 0x40);
         SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         if (scroll != 0) {
             prim = (*(ScrollMovePrim **)0x1F800070)++;
             
-            rect.y = D_8010E230[variant].bigY;
+            rect.y = Eve_work0E_scroll_tbl[variant].bigY;
             rect.h = scroll;
-            func_8007C8A8(prim, &rect, D_8010E230[variant].bigX, D_8010E230[variant].bigY - scroll);
+            func_8007C8A8(prim, &rect, Eve_work0E_scroll_tbl[variant].bigX, Eve_work0E_scroll_tbl[variant].bigY - scroll);
             SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
@@ -534,25 +534,25 @@ void Eve_work0E_play(u8 *work) {
     if (M2C_FIELD(work, s8 *, 0xC) != 1) {
         prim = (*(ScrollMovePrim **)0x1F800070)++;
         
-        rect.x = D_8010E230[variant].smallX;
-        rect.y = D_8010E230[variant].smallY + scroll;
+        rect.x = Eve_work0E_scroll_tbl[variant].smallX;
+        rect.y = Eve_work0E_scroll_tbl[variant].smallY + scroll;
         rect.w = 8;
         rect.h = 0x20 - scroll;
-        func_8007C8A8(prim, &rect, D_8010E230[variant].smallX, D_8010E230[variant].smallY - 0x20);
+        func_8007C8A8(prim, &rect, Eve_work0E_scroll_tbl[variant].smallX, Eve_work0E_scroll_tbl[variant].smallY - 0x20);
         SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         if (scroll != 0) {
             prim = (*(ScrollMovePrim **)0x1F800070)++;
             
-            rect.y = D_8010E230[variant].smallY;
+            rect.y = Eve_work0E_scroll_tbl[variant].smallY;
             rect.h = scroll;
-            func_8007C8A8(prim, &rect, D_8010E230[variant].smallX, D_8010E230[variant].smallY - scroll);
+            func_8007C8A8(prim, &rect, Eve_work0E_scroll_tbl[variant].smallX, Eve_work0E_scroll_tbl[variant].smallY - scroll);
             SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
     if (work[0xB] != 0) {
-        work[0xA] = (work[0xA] + D_8010E230[variant].speed) & 0x3F;
+        work[0xA] = (work[0xA] + Eve_work0E_scroll_tbl[variant].speed) & 0x3F;
     } else {
-        work[0xA] = (work[0xA] - D_8010E230[variant].speed) & 0x3F;
+        work[0xA] = (work[0xA] - Eve_work0E_scroll_tbl[variant].speed) & 0x3F;
     }
 }
 

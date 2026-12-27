@@ -137,3 +137,4 @@ Effect0F_mode3 = 0x80114168; // type:func
 Effect0F_mode4 = 0x801141BC; // type:func
 Eve_work0D_main = 0x8011422C; // type:func
 Small_obj12_main = 0x80114580; // type:func
+Shot06_map_step = 0x8011239C; // type:func

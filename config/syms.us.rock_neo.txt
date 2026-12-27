@@ -1067,3 +1067,6 @@ Map_area_grids = 0x80164004;
 Task_now = 0x801F8300;
 Weapon5_level_tbl = 0x80089C6C;
 Weapon_level_tbl = 0x80089EAC;
+Shot_param_tbl = 0x80098928;
+Disp_env_hold = 0x80098A8C;
+Game_door_count = 0x800C1B8E;

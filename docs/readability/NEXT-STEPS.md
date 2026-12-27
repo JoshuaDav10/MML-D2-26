@@ -27,6 +27,10 @@ not from this page.
 
 ## Step 1. Apply the names the tables prove (lead, no reading)
 
+**CORRECTION, 2026-12-27:** done, with every check below. The last line was
+run too: it reports no new names. Go to step 3; the next program is any but
+ST01 and ST09, which are read, second-read and named.
+
 A dry run on 2026-12-26 passed: about 4,400 names, no copies named, no
 refusal. It was not applied. In the main copy, with a clean tree:
 

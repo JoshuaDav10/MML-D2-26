@@ -82,3 +82,4 @@ Small_obj28_mode2 = 0x80108DA4; // type:func
 Eve_work0E_main = 0x80109050; // type:func
 Eve_work0E_init = 0x8010908C; // type:func
 Eve_work0E_play = 0x801090A8; // type:func
+Eve_work0E_scroll_tbl = 0x8010E230;

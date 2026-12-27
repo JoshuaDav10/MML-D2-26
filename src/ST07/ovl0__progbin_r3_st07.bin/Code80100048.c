@@ -9,7 +9,7 @@
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
-extern void (*D_80105B80[])(u8 *);
+extern void (*Scene0A_step_tbl[])(u8 *);
 extern void (*Actor00_r22_mode_tbl[])(u8 *);
 extern void (*D_801066D0[])(u8 *);
 extern void (*Actor0B_r22_mode_tbl[])(u8 *);
@@ -121,7 +121,7 @@ void func_801002CC(void *arg0) {
 }
 
 void Scene0A_main(u8 *work) {
-    D_80105B80[work[0x4]](work);
+    Scene0A_step_tbl[work[0x4]](work);
 }
 
 void Sce_camera_start(s32, s32, s32);
