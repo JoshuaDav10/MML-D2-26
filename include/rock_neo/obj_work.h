@@ -3,29 +3,115 @@
 
 #include "types.h"
 
-/* Shared view of actor work. The full record size and the meanings of
- * the unlabelled bytes depend on the object kind. Model and animation fields
- * describe actors that use the ordinary model and animation system. */
-typedef struct OBJ_WORK {
-    u8 flags, id, kind, variant;
-    u8 x4, x5, x6, x7;
-    u8 mode, act, step, xB;
-    u8 xC, xD, xE, xF;
+/* The records of objects: the fields that mean the same for every kind.
+ * Bytes named by offset (xC) mean something else for each kind, and so do
+ * the bytes behind the last field.
+ *
+ * speed and accel: when Obj_move_by_heading moves the object, x is forward
+ * and z is to the side. Negative y is up. */
+#define OBJ_WORK_HEAD \
+    u8 flags, id, kind, variant; \
+    u8 x4, x5; \
+    u8 enable;                       /* 0x06: bit 0 runs, bit 1 is drawn */ \
+    u8 x7; \
+    u8 mode, act, step, xB; \
+    u8 xC, xD, xE, xF; \
     void *examine_box;               /* 0x10 */
-    s16 x, y, z, x1A;                  /* 0x14 */
-    s32 x_fixed, y_fixed, z_fixed;   /* 0x1C: 16.16 position */
-    u8 x28[0x54 - 0x28];
-    s16 pitch, heading, roll;       /* 0x54: rotation */
-    u8 x5A[0x78 - 0x5A];
-    void *body_box;                  /* 0x78 */
-    u8 x7C[0x88 - 0x7C];
-    void *model;                    /* 0x88: model data */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                  /* 0x98: current animation step */
-    u8 x9C[0xAC - 0x9C];
-    u8 anim_no;                     /* 0xAC */
-    u8 xAD[0x158 - 0xAD];
+
+#define OBJ_WORK_MOVE \
+    s16 x, y, z, x1A;                /* 0x14 */ \
+    s32 x_fixed, y_fixed, z_fixed;   /* 0x1C: 16.16 position */ \
+    u8 x28[0x2C - 0x28]; \
+    s16 prev_x, prev_y, prev_z, x32; /* 0x2C: position of the last frame */ \
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */ \
+    u8 x40[0x44 - 0x40]; \
+    s16 speed_x, speed_y, speed_z, x4A;     /* 0x44 */ \
+    s16 accel_x, accel_y, accel_z, x52;     /* 0x4C: accel_y is gravity */ \
+    s16 pitch, heading, roll, x5A;          /* 0x54: rotation */ \
+    s16 prev_pitch, prev_heading, prev_roll, x62; /* 0x5C */ \
+    u8 x64[0x6E - 0x64]; \
+    s16 life;                        /* 0x6E */ \
+    u8 x70[0x74 - 0x70]; \
+    s8 airborne;                     /* 0x74 */ \
+    u8 x75[0x78 - 0x75]; \
+    void *body_box;                  /* 0x78 */ \
+    u8 x7C[0x80 - 0x7C]; \
+    u32 player_dist;                 /* 0x80: squared, on the ground */ \
+    u32 x84;
+
+#define OBJ_WORK_MODEL \
+    void *model;                     /* 0x88: model data */ \
+    u8 x8C[0x98 - 0x8C]; \
+    u8 *anim_step;                   /* 0x98: current animation step */ \
+    u8 x9C[0xA7 - 0x9C]; \
+    s8 anim_end;                     /* 0xA7: negative when the animation is over */ \
+    u8 xA8[0xAC - 0xA8]; \
+    u8 anim_no;                      /* 0xAC */ \
+    u8 xAD[0xB0 - 0xAD]; \
+    s16 life_max, life_before;       /* 0xB0: life_before is from before the last hit */ \
+    u8 xB4[0x158 - 0xB4]; \
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+
+/* Actors and big actors. */
+typedef struct OBJ_WORK {
+    OBJ_WORK_HEAD
+    OBJ_WORK_MOVE
+    OBJ_WORK_MODEL
 } OBJ_WORK;
+
+/* Actors that run the townsperson routines (Npc_). */
+typedef struct NPC_WORK {
+    OBJ_WORK_HEAD
+    OBJ_WORK_MOVE
+    OBJ_WORK_MODEL
+    u8 x160[0x348 - 0x160];
+    u16 talk_flags;                  /* 0x348: 2 can be examined, 4 is talking */
+    u8 talk_saved_anim, talk_step;
+    s16 talk_saved_heading, talk_turn_rate;
+    s16 timer;                       /* 0x350 */
+    s16 home_heading, home_x, home_y, home_z; /* 0x352: where it was placed */
+    s16 x35A;
+    union {                          /* 0x35C */
+        struct {                     /* patrol and circuit */
+            s16 back;                /* on the way back, or on the second side */
+            s16 left;                /* frames of the line left */
+            s16 side_left;           /* circuit: frames left on the side */
+            s16 reversed;            /* circuit: going round the other way */
+            s16 turn_target;
+            s16 length;              /* frames of one side */
+        } path;
+        struct {                     /* wander */
+            s16 reach_x, reach_z;    /* size of the area round the home point */
+            s16 saved_step, saved_anim;
+            s16 turn_target;
+            s16 next_step;           /* step after a turn */
+        } wander;
+    } u;
+    u16 active_range;                /* 0x368: runs with the player this near */
+} NPC_WORK;
+
+/* Event work, 0x24 bytes. */
+typedef struct EVE_OBJ_WORK {
+    OBJ_WORK_HEAD
+    u8 x14[0x24 - 0x14];
+} EVE_OBJ_WORK;
+
+/* Shots. What follows depends on whether the shot is a sprite or a model. */
+typedef struct SHOT_WORK {
+    OBJ_WORK_HEAD
+    OBJ_WORK_MOVE
+} SHOT_WORK;
+
+/* Small objects, 0x50 bytes. */
+typedef struct SMALL_OBJ_WORK {
+    OBJ_WORK_HEAD
+    s32 x14;
+    s32 rotation[5];                 /* 0x18: 3 by 3 matrix of s16 */
+    u8 x2C[0x38 - 0x2C];
+    s16 x, y, z;                     /* 0x38 */
+    s16 param;                       /* 0x3E: word of the placement list */
+    s32 color;                       /* 0x40 */
+    u8 x44[0x50 - 0x44];
+} SMALL_OBJ_WORK;
 
 #endif

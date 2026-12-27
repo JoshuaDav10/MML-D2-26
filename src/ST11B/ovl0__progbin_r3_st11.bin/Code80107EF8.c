@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_effect_init.h"
 #include "auto_draft.h"
 
@@ -110,8 +111,8 @@ void Effect0F_resize_fade(StageEffect *effect) {
 }
 
 /* Entry: runs the mode routine. */
-void Small_obj0B_main(u8 *obj) {
-    Small_obj0B_mode_tbl[obj[0x8]](obj);
+void Small_obj0B_main(SMALL_OBJ_WORK *obj) {
+    Small_obj0B_mode_tbl[obj->mode](obj);
 }
 
 void RotMatrixY(s32, void *);
@@ -119,22 +120,22 @@ s32 *Model_face_get(s32, s32);
 #define PRIM M2C_FIELD(actor, s32 **, 0x44)
 /* Takes the model of this variant, turns it by byte 0xC quarter turns and, for variants 0 to 3,
    writes the texture coordinates of the model's first four quads. Then mode 1. */
-void Small_obj0B_init(u8 *actor) {
+void Small_obj0B_init(SMALL_OBJ_WORK *actor) {
     s32 *face;
 
-    M2C_FIELD(actor, u8 *, 0) |= 6;
-    Obj_model_set((s32) actor, (s32) (actor + 3));
-    M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x1C) = 0;
-    M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x24) = 0;
-    M2C_FIELD(actor, s32 *, 0x28) = 0x1000;
-    RotMatrixY(M2C_FIELD(actor, s8 *, 0xC) << 0xA, actor + 0x18);
-    M2C_FIELD(actor, s32 *, 0x40) = 0x808080;
-    M2C_FIELD(actor, u8 *, 8)++;
+    actor->flags |= 6;
+    Obj_model_set((s32) actor, (s32) (&actor->variant));
+    actor->rotation[0] = 0x1000;
+    actor->rotation[1] = 0;
+    actor->rotation[2] = 0x1000;
+    actor->rotation[3] = 0;
+    actor->rotation[4] = 0x1000;
+    RotMatrixY((s8)actor->xC << 0xA, actor->rotation);
+    actor->color = 0x808080;
+    actor->mode++;
     face = Model_face_get(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
     PRIM = face;
-    switch (M2C_FIELD(actor, u8 *, 3)) {
+    switch (actor->variant) {
     case 0:
         *face = 0xB7D0B7E7;
         PRIM[1] = 0xA0D0A0E7;
@@ -180,13 +181,13 @@ void Small_obj0B_init(u8 *actor) {
 
 /* Full height: when the player is on the same map cell value as this object and story flag 0x7B1 is
    set, starts the 24 frames of shrinking (mode 2). */
-void Small_obj0B_play(void *obj) {
+void Small_obj0B_play(SMALL_OBJ_WORK *obj) {
     s32 cell;
 
-    cell = Map_cell_get(obj + 0x38);
+    cell = Map_cell_get(&obj->x);
     if ((cell == Map_cell_get(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
-        M2C_FIELD(obj, s8 *, 0xB) = 0x18;
-        M2C_FIELD(obj, u8 *, 8) = (u8) (M2C_FIELD(obj, u8 *, 8) + 1);
+        obj->xB = 0x18;
+        obj->mode++;
     }
 }
 
@@ -194,20 +195,20 @@ extern u8 D_8010E168[4][4];
 
 /* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
    coordinates of the first four quads, then goes to mode 3. */
-void Small_obj0B_shrink(u8 *obj) {
+void Small_obj0B_shrink(SMALL_OBJ_WORK *obj) {
     s32 unused[4];
     s32 i;
     u8 *face;
 
-    if (obj[0xB] != 0) {
-        obj[0xB]--;
-        M2C_FIELD(obj, s32 *, 0x18) = 0x1000;
-        M2C_FIELD(obj, s32 *, 0x1C) = 0;
-        M2C_FIELD(obj, s32 *, 0x20) = 0x1000;
-        M2C_FIELD(obj, s32 *, 0x24) = 0;
-        M2C_FIELD(obj, s32 *, 0x28) = 0x1000;
-        M2C_FIELD(obj, s16 *, 0x20) = (obj[0xB] << 0xC) / 24;
-        RotMatrixY(M2C_FIELD(obj, s8 *, 0xC) << 0xA, obj + 0x18);
+    if (obj->xB != 0) {
+        obj->xB--;
+        obj->rotation[0] = 0x1000;
+        obj->rotation[1] = 0;
+        obj->rotation[2] = 0x1000;
+        obj->rotation[3] = 0;
+        obj->rotation[4] = 0x1000;
+        *(s16 *)&obj->rotation[2] = (obj->xB << 0xC) / 24;
+        RotMatrixY((s8)obj->xC << 0xA, obj->rotation);
         for (i = 0; i < 4; i++) {
             face = M2C_FIELD(obj, u8 **, 0x44) + i * 0xC;
             face[1] += D_8010E168[i][0];
@@ -216,7 +217,7 @@ void Small_obj0B_shrink(u8 *obj) {
             face[7] += D_8010E168[i][3];
         }
     } else {
-        obj[8]++;
+        obj->mode++;
     }
 }
 
@@ -290,26 +291,26 @@ void ScaleMatrix(void *, s32 *);
 void Obj_model_set(s32, s32);
 /* Init of small object 0x28. Variant 0 gets a model; the others a sprite whose picture is looked
  * up by stage number (freed if the stage has none) and whose size by variant. */
-void Small_obj28_init(u8 *obj) {
+void Small_obj28_init(SMALL_OBJ_WORK *obj) {
     s32 scale[4];
     u8 i;
 
-    obj[0] |= 2;
-    if (obj[3] == 0) {
-        obj[0] |= 4;
-        Obj_model_set((s32)obj, (s32)(obj + 3));
-        *(s32 *)(obj + 0x18) = 0x1000;
-        *(s32 *)(obj + 0x20) = 0x1000;
-        *(s32 *)(obj + 0x28) = 0x1000;
-        *(s32 *)(obj + 0x1C) = 0;
-        *(s32 *)(obj + 0x24) = 0;
-        *(s32 *)(obj + 0x2C) = 0;
-        *(s32 *)(obj + 0x30) = 0;
-        *(s32 *)(obj + 0x34) = 0;
+    obj->flags |= 2;
+    if (obj->variant == 0) {
+        obj->flags |= 4;
+        Obj_model_set((s32)obj, (s32)(&obj->variant));
+        obj->rotation[0] = 0x1000;
+        obj->rotation[2] = 0x1000;
+        obj->rotation[4] = 0x1000;
+        obj->rotation[1] = 0;
+        obj->rotation[3] = 0;
+        M2C_FIELD(obj, s32 *, 0x2C) = 0;
+        M2C_FIELD(obj, s32 *, 0x30) = 0;
+        M2C_FIELD(obj, s32 *, 0x34) = 0;
         scale[0] = scale[1] = scale[2] = 0x300;
-        ScaleMatrix(obj + 0x18, scale);
-        func_8007BAC8(0x400, obj + 0x18);
-        *(s32 *)(obj + 0x40) = 0x808080;
+        ScaleMatrix(&obj->rotation[0], scale);
+        func_8007BAC8(0x400, obj->rotation);
+        obj->color = 0x808080;
     } else {
         for (i = 0; Small_obj28_image_tbl[i].area != *(s8 *)&Game_stage_no; i++) {
             if (Small_obj28_image_tbl[i].area < 0) {
@@ -317,27 +318,27 @@ void Small_obj28_init(u8 *obj) {
                 return;
             }
         }
-        obj[0] |= 0x28;
-        obj[0x22] = Small_obj28_size_tbl[obj[3]].width;
-        obj[0x23] = Small_obj28_size_tbl[obj[3]].height;
-        *(s16 *)(obj + 0x24) = Small_obj28_size_tbl[obj[3]].offsetY;
-        *(s16 *)(obj + 0x26) = Small_obj28_size_tbl[obj[3]].offsetX;
-        *(s32 *)(obj + 0x18) = 0x808080;
-        *(s16 *)(obj + 0x1C) = *(u16 *)(obj + 0x38);
-        *(s16 *)(obj + 0x1E) = *(u16 *)(obj + 0x3A);
-        *(s16 *)(obj + 0x20) = *(u16 *)(obj + 0x3C);
-        if (obj[3] != 3) {
-            *(s32 *)(obj + 0x14) = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
+        obj->flags |= 0x28;
+        M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
+        M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
+        *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
+        M2C_FIELD(obj, s16 *, 0x26) = Small_obj28_size_tbl[obj->variant].offsetX;
+        obj->rotation[0] = 0x808080;
+        *(s16 *)&obj->rotation[1] = (u16)obj->x;
+        M2C_FIELD(obj, s16 *, 0x1E) = (u16)obj->y;
+        *(s16 *)&obj->rotation[2] = (u16)obj->z;
+        if (obj->variant != 3) {
+            M2C_FIELD(obj, s32 *, 0x14) = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
                 | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
-            *(s32 *)(obj + 0x14) = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
-            *(u16 *)(obj + 0x1E) -= *(u16 *)(obj + 0x24);
+            M2C_FIELD(obj, s32 *, 0x14) = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
+            M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
         }
     }
-    *(u8 **)(obj + 0x10) = D_8010E184;
-    *(s32 *)(obj + 0x48) = 0;
-    *(s32 *)(obj + 0x4C) = 0;
-    obj[8]++;
+    obj->examine_box = D_8010E184;
+    M2C_FIELD(obj, s32 *, 0x48) = 0;
+    M2C_FIELD(obj, s32 *, 0x4C) = 0;
+    obj->mode++;
 }
 
 #include "stage_effect_pos.h"
@@ -348,24 +349,24 @@ void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 /* Mode 1 of small object 0x28: goes to mode 2 when the player examines it. Keeps a hit sphere of radius 0x28 on
    it, at 0x38 for variant 0 and else at 0x1C; variants other than 0 and 3 also have byte 0x22 stepped by the
    frame counter. */
-void Small_obj28_play(u8 *actor) {
+void Small_obj28_play(SMALL_OBJ_WORK *actor) {
     EffectPos pos;
 
     if (Player_examine_obj == actor) {
-        actor[8]++;
+        actor->mode++;
     }
-    if (actor[3] == 0) {
-        pos = *(EffectPos *)(actor + 0x38);
+    if (actor->variant == 0) {
+        pos = *(EffectPos *)&actor->x;
     } else {
-        pos.x = *(u16 *)(actor + 0x1C);
-        pos.y = *(u16 *)(actor + 0x1E);
-        pos.z = *(u16 *)(actor + 0x20);
+        pos.x = *(u16 *)&actor->rotation[1];
+        pos.y = M2C_FIELD(actor, u16 *, 0x1E);
+        pos.z = *(u16 *)&actor->rotation[2];
         pos.pad = 0;
-        if (actor[3] != 3) {
+        if (actor->variant != 3) {
             Small_obj28_anim_set(actor);
         }
     }
-    Hit_sphere_add(&pos, 0x28, 0, 0x8000, actor[1], actor + 0x48, 0x4000000, 0, 0x80);
+    Hit_sphere_add(&pos, 0x28, 0, 0x8000, actor->id, (u8 *)actor + 0x48, 0x4000000, 0, 0x80);
 }
 
 RODATA_FILE(01);
@@ -498,17 +499,17 @@ void Small_obj28_anim_set(void *obj) {
 }
 
 /* Entry: runs the mode routine. */
-void Eve_work0E_main(u8 *obj) {
-    Eve_work0E_mode_tbl[obj[0x8]](obj);
+void Eve_work0E_main(EVE_OBJ_WORK *obj) {
+    Eve_work0E_mode_tbl[obj->mode](obj);
 }
 
 /* Clears the action, step and side bytes and goes to mode 1. Byte 0xA is the scroll offset and
    byte 0xB the direction. */
-void Eve_work0E_init(void *work) {
-    M2C_FIELD(work, s8 *, 9) = 0;
-    M2C_FIELD(work, s8 *, 0xA) = 0;
-    M2C_FIELD(work, s8 *, 0xB) = 0;
-    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
+void Eve_work0E_init(EVE_OBJ_WORK *work) {
+    work->act = 0;
+    work->step = 0;
+    work->xB = 0;
+    work->mode++;
 }
 
 #include "stage_texture_scroll.h"
@@ -519,16 +520,16 @@ s32 func_8007C8A8(void *, ScrollRect *, s32, s32);
 /* While the variant's story flag is set, redraws a scrolling texture: copies the 64-row strip at the
    table's place to the 64 rows above it, wrapped by the offset, and the same at half size. Byte 0xC: 1 skips
    the half size copy, 2 skips the full one. The offset then moves by the table's speed; byte 0xB picks the way. */
-void Eve_work0E_play(u8 *work) {
+void Eve_work0E_play(EVE_OBJ_WORK *work) {
     ScrollRect rect;
-    s32 variant = work[3];
-    s32 scroll = work[0xA];
+    s32 variant = work->variant;
+    s32 scroll = work->step;
     ScrollMovePrim *prim;
 
     if (Sce_flag_test(Eve_work0E_scroll_tbl[variant].flag) == 0) {
         return;
     }
-    if (M2C_FIELD(work, s8 *, 0xC) != 2) {
+    if ((s8)work->xC != 2) {
         prim = (*(ScrollMovePrim **)0x1F800070)++;
         
         rect.x = Eve_work0E_scroll_tbl[variant].bigX;
@@ -547,7 +548,7 @@ void Eve_work0E_play(u8 *work) {
         }
     }
     scroll >>= 1;
-    if (M2C_FIELD(work, s8 *, 0xC) != 1) {
+    if ((s8)work->xC != 1) {
         prim = (*(ScrollMovePrim **)0x1F800070)++;
         
         rect.x = Eve_work0E_scroll_tbl[variant].smallX;
@@ -565,10 +566,10 @@ void Eve_work0E_play(u8 *work) {
             SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
-    if (work[0xB] != 0) {
-        work[0xA] = (work[0xA] + Eve_work0E_scroll_tbl[variant].speed) & 0x3F;
+    if (work->xB != 0) {
+        work->step = (work->step + Eve_work0E_scroll_tbl[variant].speed) & 0x3F;
     } else {
-        work[0xA] = (work[0xA] - Eve_work0E_scroll_tbl[variant].speed) & 0x3F;
+        work->step = (work->step - Eve_work0E_scroll_tbl[variant].speed) & 0x3F;
     }
 }
 

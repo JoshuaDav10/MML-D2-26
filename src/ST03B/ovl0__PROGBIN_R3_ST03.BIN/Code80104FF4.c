@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
 #include "auto_draft.h"
@@ -379,8 +380,8 @@ void Actor00_play(void *arg) {
 M2C_UNK Actor_free();
 
 /* Mode 2: lets go of a carried shot (its mode set to 0) and frees the actor. */
-void Actor00_free(void *actor) {
-    if (M2C_FIELD(actor, s8 *, 0xC) != 0) {
+void Actor00_free(OBJ_WORK *actor) {
+    if ((s8)actor->xC != 0) {
         M2C_FIELD(M2C_FIELD(actor, void **, 0x380), s8 *, 8) = 0;
     }
     Actor_free();
@@ -668,25 +669,25 @@ extern M2C_UNK Player_pos;
 
 /* Action: turns until it faces the player; a variant below 2 that carries nothing turns its back on
  * the player instead. */
-void Actor00_act_turn(u8 *actor) {
-    u16 *flags = (u16 *)(actor + 0x348);
+void Actor00_act_turn(OBJ_WORK *actor) {
+    u16 *flags = (u16 *)((u8 *)actor + 0x348);
     s16 delta;
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        actor[0xAC] = 1;
-        actor[0xA] = 1;
-        *(s16 *)(actor + 0x350) = 0;
+        actor->anim_no = 1;
+        actor->step = 1;
+        M2C_FIELD(actor, s16 *, 0x350) = 0;
     case 1:
-        if (actor[3] < 2 && *(s8 *)(actor + 0xC) == 0) {
-            delta = Vec_turn_step(&Player_pos, actor + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x66));
+        if (actor->variant < 2 && (s8)actor->xC == 0) {
+            delta = Vec_turn_step(&Player_pos, &actor->x, actor->heading, M2C_FIELD(actor, s16 *, 0x66));
         } else {
-            delta = Vec_turn_step(actor + 0x14, &Player_pos, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x66));
+            delta = Vec_turn_step(&actor->x, &Player_pos, actor->heading, M2C_FIELD(actor, s16 *, 0x66));
         }
         if (delta == 0) {
             *flags |= 1;
         } else {
-            *(u16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + delta) & 0xFFF;
+            actor->heading = ((u16)actor->heading + delta) & 0xFFF;
         }
         break;
     }
@@ -1156,30 +1157,30 @@ void Actor00_act_jump(void *arg) {
 
 /* Action: three timed animations (the middle one of random length). Flag 0x10 ends it at once and
  * clears the repeat count at byte 0xD. */
-void Actor00_act_idle(u8 *actor) {
-    u16 *flags = (u16 *)(actor + 0x348);
+void Actor00_act_idle(OBJ_WORK *actor) {
+    u16 *flags = (u16 *)((u8 *)actor + 0x348);
     s16 *timer;
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        *(s16 *)(actor + 0x34C) = 0xE;
-        actor[0xA] = 1;
-        *(s16 *)(actor + 0x350) = 0;
-        actor[0xAC] = 0xC;
+        M2C_FIELD(actor, s16 *, 0x34C) = 0xE;
+        actor->step = 1;
+        M2C_FIELD(actor, s16 *, 0x350) = 0;
+        actor->anim_no = 0xC;
     case 1:
         if (--*(s16 *)&flags[2] >= 0) {
             break;
         }
         flags[2] = (flags[1] & 0x1F) + 8;
-        actor[0xA] = 2;
-        actor[0xAC] = 0xD;
+        actor->step = 2;
+        actor->anim_no = 0xD;
     case 2:
         if (--*(s16 *)&flags[2] >= 0) {
             break;
         }
         flags[2] = 7;
-        actor[0xA] = 3;
-        actor[0xAC] = 0xE;
+        actor->step = 3;
+        actor->anim_no = 0xE;
     case 3:
         if (--*(s16 *)&flags[2] < 0) {
             flags[0] |= 1;
@@ -1187,7 +1188,7 @@ void Actor00_act_idle(u8 *actor) {
         break;
     }
     if (flags[0] & 0x10) {
-        actor[0xD] = 0;
+        actor->xD = 0;
         flags[0] |= 1;
     }
 }
@@ -1440,56 +1441,56 @@ s32 Vec_heading(void *, void *);
 /* Picks the reaction to this frame's hit: hurt, or once the damage adds up (or on a flagged heavy
  * hit, off the floor, or with no life) a leap forward or back away from where the hit came. Flashes
  * the actor. Always returns 1. */
-s32 Actor00_hurt_pick(u8 *actor) {
+s32 Actor00_hurt_pick(OBJ_WORK *actor) {
     ActorVector zero = D_80100244;
-    u8 *state = actor + 0x348;
-    u32 hit = *(u32 *)(actor + 0x35C);
+    u8 *state = (u8 *)actor + 0x348;
+    u32 hit = M2C_FIELD(actor, u32 *, 0x35C);
     s32 damage;
     s16 angle;
 
     damage = hit & 0xFFFFFF;
     if (damage && (hit & 0x38000000)) {
-        if (*(s16 *)(actor + 0x6E) <= 0) {
-            *(u16 *)(actor + 0x348) = (*(u16 *)(actor + 0x348) & 0xFFFB) | 8;
-            damage = Actor_param_tbl[actor[2]][9];
+        if (actor->life <= 0) {
+            M2C_FIELD(actor, u16 *, 0x348) = (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB) | 8;
+            damage = Actor_param_tbl[actor->kind][9];
         }
-        if (*(u16 *)(actor + 0x348) & 8) {
-            *(u16 *)(actor + 0x352) += damage;
-            if ((*(u32 *)(actor + 0x35C) & 0x20000000) || *(s16 *)(actor + 0x352) >= Actor_param_tbl[actor[2]][9]
-                || *(s16 *)(actor + 0x16) != Obj_ground_height_get(actor)) {
+        if (M2C_FIELD(actor, u16 *, 0x348) & 8) {
+            M2C_FIELD(actor, u16 *, 0x352) += damage;
+            if ((M2C_FIELD(actor, u32 *, 0x35C) & 0x20000000) || M2C_FIELD(actor, s16 *, 0x352) >= Actor_param_tbl[actor->kind][9]
+                || actor->y != Obj_ground_height_get(actor)) {
             if (*(u16 *)(state + 0x22) & 1) {
-                angle = Vec_heading(actor + 0x14, state + 0x1C);
-                if (((*(s16 *)(actor + 0x56) - angle + 0x400) & 0xFFF) < 0x800) {
-                    actor[9] = 0xB;
-                    *(u16 *)(actor + 0x56) = angle;
+                angle = Vec_heading(&actor->x, state + 0x1C);
+                if (((actor->heading - angle + 0x400) & 0xFFF) < 0x800) {
+                    actor->act = 0xB;
+                    actor->heading = angle;
                 } else {
-                    actor[9] = 0xA;
-                    *(u16 *)(actor + 0x56) = (angle + 0x800) & 0xFFF;
+                    actor->act = 0xA;
+                    actor->heading = (angle + 0x800) & 0xFFF;
                 }
             } else {
                 angle = Vec_heading(&zero, state + 0x1C);
-                if (((angle - *(s16 *)(actor + 0x56) + 0x400) & 0xFFF) < 0x800) {
-                    actor[9] = 0xA;
-                    *(u16 *)(actor + 0x56) = angle;
+                if (((angle - actor->heading + 0x400) & 0xFFF) < 0x800) {
+                    actor->act = 0xA;
+                    actor->heading = angle;
                 } else {
-                    actor[9] = 0xB;
-                    *(u16 *)(actor + 0x56) = (angle + 0x800) & 0xFFF;
+                    actor->act = 0xB;
+                    actor->heading = (angle + 0x800) & 0xFFF;
                 }
             }
             *(u16 *)(state + 0xA) = 0;
             } else {
-                actor[9] = 9;
+                actor->act = 9;
             }
-            *(u16 *)(actor + 0xA) = 0;
+            *(u16 *)&actor->step = 0;
         }
-        *(u16 *)(actor + 0x15E) = 0x7FFF;
+        actor->color = 0x7FFF;
     }
     return 1;
 }
 
 /* Entry: runs the mode routine. */
-void Npc_main(u8 *obj) {
-    Npc_mode_tbl[obj[0x8]](obj);
+void Npc_main(NPC_WORK *obj) {
+    Npc_mode_tbl[obj->mode](obj);
 }
 
 extern u8 Npc_examine_box[];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
 #include "stage_npc.h"
@@ -178,8 +179,8 @@ s32 St1C_level_pick(void) {
 }
 
 /* Entry: runs the mode routine. */
-void Npc_main(u8 *obj) {
-    Npc_mode_tbl[obj[0x8]](obj);
+void Npc_main(NPC_WORK *obj) {
+    Npc_mode_tbl[obj->mode](obj);
 }
 
 extern u8 Npc_examine_box[];
@@ -402,8 +403,8 @@ void Npc_free(void) {
 }
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
-void Npc_act_stand(u8 *work) {
-    Npc_stand_step_tbl[work[0xa]](work);
+void Npc_act_stand(NPC_WORK *work) {
+    Npc_stand_step_tbl[work->step](work);
 }
 
 extern u8 Npc_stand_wait_tbl[][16];
@@ -439,31 +440,31 @@ void Npc_act_stand_wait(StageNpc *npc) {
 
 /* Standing, step 2: waits for the timer and the end of the animation. Kind 0x49 plays
  * animation 9 and goes to step 3; other kinds start again at step 0. */
-void Npc_act_stand_gesture(void *actor) {
+void Npc_act_stand_gesture(NPC_WORK *actor) {
     s16 timer;
     s16 left;
 
-    timer = M2C_FIELD(actor, s16 *, 0x350);
-    if (((timer == 0) || (left = timer - 1, M2C_FIELD(actor, s16 *, 0x350) = left, ((left << 0x10) == 0))) && (M2C_FIELD(actor, s8 *, 0xA7) < 0)) {
-        if (M2C_FIELD(actor, u8 *, 2) == 0x49) {
-            M2C_FIELD(actor, s8 *, 0xAC) = 9;
-            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+    timer = actor->timer;
+    if (((timer == 0) || (left = timer - 1, actor->timer = left, ((left << 0x10) == 0))) && (actor->anim_end < 0)) {
+        if (actor->kind == 0x49) {
+            actor->anim_no = 9;
+            actor->step++;
             return;
         }
-        M2C_FIELD(actor, u8 *, 0xA) = 0U;
+        actor->step = 0U;
     }
 }
 
 /* Standing, step 3: when the animation ends, starts again at step 0. */
-void Npc_act_stand_after(WORK *actor) {
-    if (actor->xA7 < 0) {
-        actor->xA = 0;
+void Npc_act_stand_after(NPC_WORK *actor) {
+    if (actor->anim_end < 0) {
+        actor->step = 0;
     }
 }
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
-void Npc_act_patrol(u8 *work) {
-    Npc_patrol_step_tbl[work[0xa]](work);
+void Npc_act_patrol(NPC_WORK *work) {
+    Npc_patrol_step_tbl[work->step](work);
 }
 
 s32 Npc_speed_get(void *, s32);
@@ -543,9 +544,9 @@ void Npc_act_patrol_walk(NpcActor *actor) {
 }
 
 /* Counts the timer at 0x350 down and then goes back to step 1. */
-void Npc_act_patrol_wait(WORK *actor) {
-    if (--actor->x350 == 0) {
-        actor->xA = 1;
+void Npc_act_patrol_wait(NPC_WORK *actor) {
+    if (--actor->timer == 0) {
+        actor->step = 1;
     }
 }
 
@@ -587,29 +588,29 @@ void Npc_act_patrol_end_wait(StageNpc *npc) {
 
 /* Patrol, step 7: when the 70 frames end, sets the facing to go back along the line.
  * Kind 0x49 first plays animation 9 (step 10); other kinds turn at once (step 8). */
-void Npc_act_patrol_end_gesture(void *actor) {
+void Npc_act_patrol_end_gesture(NPC_WORK *actor) {
     u16 timer;
     u8 kind;
     u8 kind_now;
     void *state;
 
-    state = actor + 0x348;
-    if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
-        kind = M2C_FIELD(actor, u8 *, 2);
+    state = &actor->talk_flags;
+    if (actor->anim_end < 0) {
+        kind = actor->kind;
         if (kind != 0x49) {
-            M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(kind);
+            actor->anim_no = Npc_idle_anim_get(kind);
         }
     }
     timer = M2C_FIELD(state, u16 *, 8) - 1;
     M2C_FIELD(state, u16 *, 8) = timer;
     if ((timer << 0x10) == 0) {
-        kind_now = M2C_FIELD(actor, u8 *, 2);
+        kind_now = actor->kind;
         if (kind_now == 0x49) {
-            M2C_FIELD(actor, s8 *, 0xAC) = 9;
-            M2C_FIELD(actor, u8 *, 0xA) = 0xAU;
+            actor->anim_no = 9;
+            actor->step = 0xAU;
         } else {
-            M2C_FIELD(actor, s8 *, 0xAC) = Npc_walk_anim_get(kind_now);
-            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+            actor->anim_no = Npc_walk_anim_get(kind_now);
+            actor->step++;
         }
         if (M2C_FIELD(state, s16 *, 0x14) != 0) {
             M2C_FIELD(actor, u16 *, 0x64) = (u16) M2C_FIELD(state, u16 *, 0xA);
@@ -643,23 +644,23 @@ void Npc_act_patrol_end_back(WORK *actor) {
    player is still just ahead, either waits 60 frames more (within 5 frames of
    the start of the line) or turns back (step 4). With the way clear it picks
    again (step 1). */
-void Npc_act_patrol_blocked(struct ACTOR_WORK *actor) {
+void Npc_act_patrol_blocked(NPC_WORK *actor) {
     u16 time_left;
 
-    time_left = M2C_FIELD(actor, u16 *, 0x350) - 1;
-    M2C_FIELD(actor, u16 *, 0x350) = time_left;
+    time_left = (u16)actor->timer - 1;
+    actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
         if (func_80102D50(actor, 0x40, 0x64) & 0xFF) {
-            if (M2C_FIELD(actor, s16 *, 0x35E) >= (M2C_FIELD(actor, s16 *, 0x366) - 5)) {
-                M2C_FIELD(actor, u16 *, 0x350) = 0x3CU;
+            if (actor->u.path.left >= (actor->u.path.length - 5)) {
+                actor->timer = 0x3CU;
                 return;
             }
-            M2C_FIELD(actor, s8 *, 0xAC) = Npc_walk_anim_get(M2C_FIELD(actor, u8 *, 2));
-            M2C_FIELD(actor, s8 *, 0xA) = 4;
-            M2C_FIELD(actor, s16 *, 0x64) = (s16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x800) & 0xFFF);
+            actor->anim_no = Npc_walk_anim_get(actor->kind);
+            actor->step = 4;
+            M2C_FIELD(actor, s16 *, 0x64) = (s16) (((u16)actor->heading + 0x800) & 0xFFF);
             return;
         }
-        M2C_FIELD(actor, s8 *, 0xA) = 1;
+        actor->step = 1;
     }
 }
 
@@ -672,21 +673,21 @@ void Npc_act_patrol_end_anim(StageNpc *npc) {
 }
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
-void Npc_act_circuit(u8 *work) {
-    Npc_circuit_step_tbl[work[0xa]](work);
+void Npc_act_circuit(NPC_WORK *work) {
+    Npc_circuit_step_tbl[work->step](work);
 }
 
 /* Circuit, step 0: the course is two straight sides of (byte 0xE) * 8 frames joined by
  * half turns. Clears the flags for the side, the direction and the turning. */
-void Npc_act_circuit_start(WORK *actor) {
-    actor->x35C = 0;
-    actor->x35E = 0;
-    actor->x362 = 0;
-    actor->x46 = 0;
-    actor->x48 = 0;
-    actor->x366 = actor->xE * 8;
-    actor->x360 = actor->x366;
-    actor->xA++;
+void Npc_act_circuit_start(NPC_WORK *actor) {
+    actor->u.path.back = 0;
+    actor->u.path.left = 0;
+    actor->u.path.reversed = 0;
+    actor->speed_y = 0;
+    actor->speed_z = 0;
+    actor->u.path.length = actor->xE * 8;
+    actor->u.path.side_left = actor->u.path.length;
+    actor->step++;
 }
 
 extern u8 Npc_circuit_choice_tbl[], Npc_circuit_time_tbl[];
@@ -765,37 +766,37 @@ void Npc_act_circuit_side(NpcActor *actor) {
 
 /* Circuit, step 3: walks round a half turn, at the turn rate in the byte at 0xF. It
  * stops for 60 frames if the player is in the way. */
-void Npc_act_circuit_bend(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Npc_act_circuit_bend(NPC_WORK *actor) {
+    u8 *state = &actor->talk_flags;
     s16 turn;
 
-    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x64), M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s8 *, 0xF));
-    if ((M2C_FIELD(actor, s16 *, 0x362) == 0 && turn < 0) || (M2C_FIELD(actor, s16 *, 0x362) != 0 && turn > 0)) {
+    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x64), actor->heading, (s8)actor->xF);
+    if ((actor->u.path.reversed == 0 && turn < 0) || (actor->u.path.reversed != 0 && turn > 0)) {
         turn = -turn;
     }
     if (turn == 0) {
         M2C_FIELD(state, s16 *, 0x14) = 1 - M2C_FIELD(state, u16 *, 0x14);
         M2C_FIELD(state, s16 *, 0x18) = M2C_FIELD(state, u16 *, 0x1E);
         M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
-        actor[0xA] = 1;
+        actor->step = 1;
     } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
         if ((u8)func_80102D50((void *)actor, 0x40, 0x64)) {
-            actor[0xAC] = Npc_idle_anim_get(actor[2]);
+            actor->anim_no = Npc_idle_anim_get(actor->kind);
             M2C_FIELD(state, s16 *, 8) = 0x3C;
-            actor[0xA] = 6;
+            actor->step = 6;
             return;
         }
     } else {
-        actor[0xA] = 1;
+        actor->step = 1;
     }
-    M2C_FIELD(actor, s16 *, 0x56) = (M2C_FIELD(actor, u16 *, 0x56) + turn) & 0xFFF;
-    Obj_move_by_heading((void *)actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
+    actor->heading = ((u16)actor->heading + turn) & 0xFFF;
+    Obj_move_by_heading((void *)actor, actor->speed_x, 0, 0);
 }
 
 /* Counts the timer at 0x350 down and then goes back to step 1. */
-void Npc_act_circuit_wait(WORK *actor) {
-    if (--actor->x350 == 0) {
-        actor->xA = 1;
+void Npc_act_circuit_wait(NPC_WORK *actor) {
+    if (--actor->timer == 0) {
+        actor->step = 1;
     }
 }
 
@@ -819,26 +820,26 @@ void Npc_act_circuit_turn_back(WORK *actor) {
    player is still just ahead it turns to go round the other way (step 5),
    writing 0x64 to the timer word that the turn uses as its rate. With the way
    clear it picks again (step 1). */
-void Npc_act_circuit_blocked(struct ACTOR_WORK *actor) {
+void Npc_act_circuit_blocked(NPC_WORK *actor) {
     u16 time_left;
 
-    time_left = M2C_FIELD(actor, u16 *, 0x350) - 1;
-    M2C_FIELD(actor, u16 *, 0x350) = time_left;
+    time_left = (u16)actor->timer - 1;
+    actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
         if (func_80102D50(actor, 0x40, 0x64) & 0xFF) {
-            M2C_FIELD(actor, s8 *, 0xAC) = Npc_walk_anim_get(M2C_FIELD(actor, u8 *, 2));
-            M2C_FIELD(actor, u16 *, 0x350) = 0x64U;
-            M2C_FIELD(actor, s8 *, 0xA) = 5;
-            M2C_FIELD(actor, s16 *, 0x364) = (s16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x800) & 0xFFF);
+            actor->anim_no = Npc_walk_anim_get(actor->kind);
+            actor->timer = 0x64U;
+            actor->step = 5;
+            actor->u.path.turn_target = (s16) (((u16)actor->heading + 0x800) & 0xFFF);
             return;
         }
-        M2C_FIELD(actor, s8 *, 0xA) = 1;
+        actor->step = 1;
     }
 }
 
 /* Runs the routine for the object's step (byte 0xA) from a table. */
-void Npc_act_wander(u8 *work) {
-    Npc_wander_step_tbl[work[0xa]](work);
+void Npc_act_wander(NPC_WORK *work) {
+    Npc_wander_step_tbl[work->step](work);
 }
 
 /* Wander, step 0: the area reaches (byte 0xE) * 16 in x and (byte 0xF) * 16 in z to
@@ -961,9 +962,9 @@ void Npc_act_wander_walk(NpcActor *actor) {
 }
 
 /* Counts the timer at 0x350 down and then goes back to step 1. */
-void Npc_act_wander_wait(WORK *actor) {
-    if (--actor->x350 == 0) {
-        actor->xA = 1;
+void Npc_act_wander_wait(NPC_WORK *actor) {
+    if (--actor->timer == 0) {
+        actor->step = 1;
     }
 }
 
@@ -971,25 +972,25 @@ void Npc_act_wander_wait(WORK *actor) {
    0x80 a frame, until the time is up (step 1). With the player just ahead it
    goes to step 6, the half turn; it first stores the step and animation, but
    no step of the wander action reads them back. */
-void Npc_act_wander_circle(struct ACTOR_WORK *actor) {
+void Npc_act_wander_circle(NPC_WORK *actor) {
     u16 time_left;
     u8 step;
 
     if (func_80102D50(actor, 0x40, 0x64) & 0xFF) {
-        step = M2C_FIELD(actor, u8 *, 0xA);
-        M2C_FIELD(actor, u8 *, 0xA) = 6U;
-        M2C_FIELD(actor, s16 *, 0x360) = (s16) step;
-        M2C_FIELD(actor, s16 *, 0x362) = (s16) M2C_FIELD(actor, u8 *, 0xAC);
-        M2C_FIELD(actor, u8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
+        step = actor->step;
+        actor->step = 6U;
+        actor->u.wander.saved_step = (s16) step;
+        actor->u.wander.saved_anim = (s16) actor->anim_no;
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
         return;
     }
-    time_left = M2C_FIELD(actor, u16 *, 0x350) - 1;
-    M2C_FIELD(actor, u16 *, 0x350) = time_left;
+    time_left = (u16)actor->timer - 1;
+    actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        M2C_FIELD(actor, u8 *, 0xA) = 1U;
+        actor->step = 1U;
     }
-    Obj_move_by_heading((NpcActor *) actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
-    M2C_FIELD(actor, u16 *, 0x56) = (u16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x80) & 0xFFF);
+    Obj_move_by_heading((NpcActor *) actor, actor->speed_x, 0, 0);
+    actor->heading = (u16) (((u16)actor->heading + 0x80) & 0xFFF);
 }
 
 /* Wander, step 5: turns to the target angle and then goes to the step held at 0x366. */
@@ -1012,8 +1013,8 @@ void Npc_act_wander_half_turn(StageNpc *npc) {
 
 /* Townsperson action 4, the ordinary talk: runs the routine for the talk step
    in byte 0x34B. */
-void Npc_act_talk(u8 *actor) {
-    Npc_talk_step_tbl[actor[0x34b]](actor);
+void Npc_act_talk(NPC_WORK *actor) {
+    Npc_talk_step_tbl[actor->talk_step](actor);
 }
 
 s32 Talk_start(void *, s32, s32, s32);
@@ -1036,21 +1037,21 @@ extern s8 Talk_work[];
 extern u8 Moji_flag[8];
 /* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
  * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
-void Npc_act_talk_listen(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Npc_act_talk_listen(NPC_WORK *actor) {
+    u8 *state = &actor->talk_flags;
     u8 *player = (u8 *)&Player_work;
 
-    if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+    if (!(actor->xD & 0x40)) {
+        ((struct { s16 v; } *)(&actor->heading))->v = ((u16)actor->heading + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
-            actor[0xAC] = Npc_gesture_anim_get(actor[2]);
+            actor->anim_no = Npc_gesture_anim_get(actor->kind);
             state[3] = state[3] + 1;
         }
     }
     if (Talk_work[0] == 0) {
         state[3] = 3;
         *(u16 *)state &= 0xFFFB;
-        actor[0xAC] = Npc_idle_anim_get(actor[2]);
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
     }
 }
 
@@ -1058,16 +1059,16 @@ extern M2C_UNK Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
-void Npc_act_talk_gesture(void *actor) {
-    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + Vec_turn_step(actor + 0x14, &Player_pos, M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E))) & 0xFFF);
-    if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
-        M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
-        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) - 1);
+void Npc_act_talk_gesture(NPC_WORK *actor) {
+    actor->heading = (s16) (((u16) actor->heading + Vec_turn_step(&actor->x, &Player_pos, actor->heading, actor->talk_turn_rate)) & 0xFFF);
+    if (actor->anim_end < 0) {
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
+        actor->talk_step--;
     }
     if (*Talk_work == 0) {
-        M2C_FIELD(actor, u8 *, 0x34B) = 3U;
-        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB);
-        M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
+        actor->talk_step = 3U;
+        actor->talk_flags = (u16) (actor->talk_flags & 0xFFFB);
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
     }
 }
 
@@ -1122,8 +1123,8 @@ void Npc_act_talk_return(NpcActor *actor) {
 
 /* Townsperson action 4, the ordinary talk: runs the routine for the talk step
    in byte 0x34B. */
-void Npc_act_talk2(u8 *actor) {
-    Npc_talk2_step_tbl[actor[0x34b]](actor);
+void Npc_act_talk2(NPC_WORK *actor) {
+    Npc_talk2_step_tbl[actor->talk_step](actor);
 }
 
 /* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
@@ -1142,21 +1143,21 @@ void Npc_act_talk2_start(NpcActor *actor) {
 
 /* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
  * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
-void Npc_act_talk2_listen(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Npc_act_talk2_listen(NPC_WORK *actor) {
+    u8 *state = &actor->talk_flags;
     u8 *player = (u8 *)&Player_work;
 
-    if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+    if (!(actor->xD & 0x40)) {
+        ((struct { s16 v; } *)(&actor->heading))->v = ((u16)actor->heading + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
-            actor[0xAC] = Npc_gesture_anim_get(actor[2]);
+            actor->anim_no = Npc_gesture_anim_get(actor->kind);
             state[3] = state[3] + 1;
         }
     }
     if (Talk_work[0] == 0) {
         state[3] = 3;
         *(u16 *)state &= 0xFFFB;
-        actor[0xAC] = Npc_idle_anim_get(actor[2]);
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
     }
 }
 
@@ -1177,8 +1178,8 @@ void Npc_act_talk2_return(NpcActor *actor) {
 
 /* Townsperson action 4, the ordinary talk: runs the routine for the talk step
    in byte 0x34B. */
-void Npc_act_talk_side(u8 *actor) {
-    Npc_talk_side_step_tbl[actor[0x34b]](actor);
+void Npc_act_talk_side(NPC_WORK *actor) {
+    Npc_talk_side_step_tbl[actor->talk_step](actor);
 }
 
 /* Talk, first step: with the player in front, the usual talk. If not, plays animation
@@ -1239,8 +1240,8 @@ void Npc_act_talk_side_return(StageNpc *npc) {
 
 /* Townsperson action 4, the ordinary talk: runs the routine for the talk step
    in byte 0x34B. */
-void Npc_act_talk_save(u8 *actor) {
-    Npc_talk_save_step_tbl[actor[0x34b]](actor);
+void Npc_act_talk_save(NPC_WORK *actor) {
+    Npc_talk_save_step_tbl[actor->talk_step](actor);
 }
 
 extern s32 Camera_pitch;
@@ -1273,14 +1274,14 @@ void Npc_act_talk_save_start(NpcActor *actor) {
 
 /* Talk with a camera shot, step 1: faces the player and starts the message once the
  * camera has stopped moving. */
-void Npc_act_talk_save_open(ACTOR_WORK *work) {
+void Npc_act_talk_save_open(NPC_WORK *work) {
     PL_WORK2 *player = &Player_work;
 
     if (Camera_in_move() == 0) {
-        Talk_start(&work->x14, 0xD, 0, work->xC);
-        work->x34B++;
+        Talk_start(&work->x, 0xD, 0, work->xC);
+        work->talk_step++;
     }
-    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &player->x14, work->x56, work->x34E)) & 0xFFF;
+    work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
 extern M2C_UNK Player_pos;
@@ -1290,17 +1291,17 @@ extern s8 Game_work;
    to the player. When the message closes it ends the camera shot and skips to
    the turn back. If the game goes to its save routine (6) it moves on one
    step to wait for the return. */
-void Npc_act_talk_save_listen(void *actor) {
-    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + Vec_turn_step(actor + 0x14, &Player_pos, M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E))) & 0xFFF);
+void Npc_act_talk_save_listen(NPC_WORK *actor) {
+    actor->heading = (s16) (((u16) actor->heading + Vec_turn_step(&actor->x, &Player_pos, actor->heading, actor->talk_turn_rate)) & 0xFFF);
     if (*Talk_work == 0) {
-        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB);
-        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) + 2);
-        M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
+        actor->talk_flags = (u16) (actor->talk_flags & 0xFFFB);
+        actor->talk_step += 2;
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
         Camera_shot_end();
         return;
     }
     if (Game_work == 6) {
-        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) + 1);
+        actor->talk_step++;
     }
 }
 
@@ -1317,27 +1318,27 @@ void Npc_act_talk_save_after(void *actor_ptr) {
 
 /* Talk with a camera shot, step 4: turns back and, when the camera is still, frees the
  * player and resumes the old animation and the action in the options. */
-void Npc_act_talk_save_return(ACTOR_WORK *actor) {
+void Npc_act_talk_save_return(NPC_WORK *actor) {
     PL_WORK2 *player = &Player_work;
-    s16 turn = Angle_turn_step(actor->x34C, actor->x56, actor->x34E);
+    s16 turn = Angle_turn_step(actor->talk_saved_heading, actor->heading, actor->talk_turn_rate);
 
     if ((turn == 0) || (actor->xD & 0x80)) {
         if (Camera_in_move() == 0) {
             player->x0 |= 2;
             Player_work.x9 = 0;
             Player_work.xA = 0;
-            actor->xAC = actor->x34A;
-            actor->x348 |= 2;
-            actor->x9 = actor->xD & 7;
+            actor->anim_no = actor->talk_saved_anim;
+            actor->talk_flags |= 2;
+            actor->act = actor->xD & 7;
         }
     }
-    actor->x56 = (actor->x56 + turn) & 0xFFF;
+    actor->heading = (actor->heading + turn) & 0xFFF;
 }
 
 /* Townsperson action 4, the ordinary talk: runs the routine for the talk step
    in byte 0x34B. */
-void Npc_act_talk_anim8(u8 *actor) {
-    Npc_talk_anim8_step_tbl[actor[0x34b]](actor);
+void Npc_act_talk_anim8(NPC_WORK *actor) {
+    Npc_talk_anim8_step_tbl[actor->talk_step](actor);
 }
 
 /* Talk with animation 8, first step: starts the animation and the message and keeps the
@@ -1356,28 +1357,28 @@ void Npc_act_talk_anim8_start(NpcActor *actor) {
 
 /* Talk with animation 8, step 1: faces the player until the message ends, then plays
  * animation 9. */
-void Npc_act_talk_anim8_listen(ACTOR_WORK *actor) {
-    actor->x56 = (actor->x56 + Vec_turn_step(&actor->x14, &Player_work.x14, actor->x56, actor->x34E)) & 0xFFF;
+void Npc_act_talk_anim8_listen(NPC_WORK *actor) {
+    actor->heading = (actor->heading + Vec_turn_step(&actor->x, &Player_work.x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
     if (Talk_work[0] == 0) {
-        actor->xAC = 9;
-        actor->x348 &= ~4;
-        actor->x34B++;
+        actor->anim_no = 9;
+        actor->talk_flags &= ~4;
+        actor->talk_step++;
     }
 }
 
 /* Talk with animation 8, step 2: turns back; when turned and the animation has ended,
  * resumes the old animation and the action in the options. */
-void Npc_act_talk_anim8_return(void *actor) {
+void Npc_act_talk_anim8_return(NPC_WORK *actor) {
     s16 turn;
 
-    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x34C), M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E));
-    if ((M2C_FIELD(actor, s8 *, 0xA7) < 0) && ((turn << 0x10) == 0)) {
-        M2C_FIELD(actor, u8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
-        M2C_FIELD(actor, u8 *, 0xAC) = (u8) M2C_FIELD(actor, u8 *, 0x34A);
-        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) | 2);
-        M2C_FIELD(actor, s8 *, 9) = (s8) (M2C_FIELD(actor, u8 *, 0xD) & 7);
+    turn = Angle_turn_step(actor->talk_saved_heading, actor->heading, actor->talk_turn_rate);
+    if ((actor->anim_end < 0) && ((turn << 0x10) == 0)) {
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
+        actor->anim_no = (u8) actor->talk_saved_anim;
+        actor->talk_flags = (u16) (actor->talk_flags | 2);
+        actor->act = (s8) (actor->xD & 7);
     }
-    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + turn) & 0xFFF);
+    actor->heading = (s16) (((u16) actor->heading + turn) & 0xFFF);
 }
 
 extern s32 Player_examine_obj;
@@ -1547,33 +1548,33 @@ void Sce_flag_on(s32);
 
 /* The first talk: camera shot, message 1, then gives control back, sets story flag 0x40 and returns
  * to waiting. */
-void Actor4A_r2_act_talk(u8 *actor) {
+void Actor4A_r2_act_talk(OBJ_WORK *actor) {
     u8 *player = (u8 *)&Player_work;
     u8 animSet = 0;
     ActorFixed look;
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        look.x = *(s16 *)(actor + 0x14);
-        look.y = *(s16 *)(actor + 0x16) - 0x92;
-        look.z = *(s16 *)(actor + 0x18);
+        look.x = actor->x;
+        look.y = actor->y - 0x92;
+        look.z = actor->z;
         Camera_shot_start(&look, 0xD4, 0, 0);
         player[0] &= 0xFD;
-        actor[0xA]++;
+        actor->step++;
         break;
     case 1:
         if (Camera_in_move() == 0) {
-            Talk_start(actor + 0x14, 1, 0, 1);
+            Talk_start(&actor->x, 1, 0, 1);
             Obj_anim_set(actor, 8, 0);
             animSet = 1;
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 2:
         if (Talk_work[0] == 0) {
             Camera_shot_end();
             player[0] |= 2;
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 3:
@@ -1582,8 +1583,8 @@ void Actor4A_r2_act_talk(u8 *actor) {
             Obj_anim_set(actor, 0, 0);
             Sce_flag_on(0x40);
             animSet = 1;
-            actor[0xA] = 0;
-            actor[9]--;
+            actor->step = 0;
+            actor->act--;
         }
         break;
     }
@@ -1677,8 +1678,8 @@ void Actor4A_r2_act_receive(UpdateActor *arg0) {
 #undef actor
 
 /* Runs the routine for the action byte. */
-void Actor4A_r2_play(u8 *obj) {
-    Actor4A_r2_act_tbl[obj[0x9]](obj);
+void Actor4A_r2_play(OBJ_WORK *obj) {
+    Actor4A_r2_act_tbl[obj->act](obj);
 }
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
@@ -1731,38 +1732,38 @@ void ScaleMatrix(void *, void *);
 
 /* Small object kind 0x22: places itself by byte 0xC (model, position, angle), keeps its matrix at
  * one eighth scale and shows message 0x3C plus that number when examined. */
-void Small_obj22_main(u8 *obj) {
+void Small_obj22_main(SMALL_OBJ_WORK *obj) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed scale;
     ActorVector angle;
 
-    switch (obj[8]) {
+    switch (obj->mode) {
     case 0:
-        obj[0] |= 6;
-        obj[3] = Small_obj22_model_tbl[*(s8 *)(obj + 0xC)];
-        Obj_model_set((s32)obj, (s32)(obj + 3));
-        if (*(s8 *)(obj + 0xC) == 5) {
-            *(s32 *)(obj + 0x40) = 0x02808080;
+        obj->flags |= 6;
+        obj->variant = Small_obj22_model_tbl[(s8)obj->xC];
+        Obj_model_set((s32)obj, (s32)(&obj->variant));
+        if ((s8)obj->xC == 5) {
+            obj->color = 0x02808080;
         } else {
-            *(s32 *)(obj + 0x40) = 0x00808080;
+            obj->color = 0x00808080;
         }
-        *(s16 *)(obj + 0x38) = Small_obj22_place_tbl[*(s8 *)(obj + 0xC)].x;
-        *(s16 *)(obj + 0x3A) = Small_obj22_place_tbl[*(s8 *)(obj + 0xC)].y;
-        *(s16 *)(obj + 0x3C) = Small_obj22_place_tbl[*(s8 *)(obj + 0xC)].z;
-        *(u8 **)(obj + 0x10) = D_801044CC;
-        obj[8]++;
+        obj->x = Small_obj22_place_tbl[(s8)obj->xC].x;
+        obj->y = Small_obj22_place_tbl[(s8)obj->xC].y;
+        obj->z = Small_obj22_place_tbl[(s8)obj->xC].z;
+        obj->examine_box = D_801044CC;
+        obj->mode++;
         /* fallthrough */
     case 1:
         angle.x = 0;
-        angle.y = Small_obj22_place_tbl[*(s8 *)(obj + 0xC)].angle;
+        angle.y = Small_obj22_place_tbl[(s8)obj->xC].angle;
         angle.z = 0;
-        RotMatrixYXZ(&angle, obj + 0x18);
+        RotMatrixYXZ(&angle, obj->rotation);
         scale.x = 0x200;
         scale.y = 0x200;
         scale.z = 0x200;
-        ScaleMatrix(obj + 0x18, &scale);
+        ScaleMatrix(&obj->rotation[0], &scale);
         if (*(u8 **)(player + 0x184) == obj) {
-            Talk_start(obj + 0x38, 0, 0, *(s8 *)(obj + 0xC) + 0x3C);
+            Talk_start(&obj->x, 0, 0, (s8)obj->xC + 0x3C);
         }
         break;
     }

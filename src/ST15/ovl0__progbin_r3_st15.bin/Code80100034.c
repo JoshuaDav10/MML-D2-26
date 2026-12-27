@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_sequence_work.h"
@@ -626,13 +627,13 @@ extern FaceCue Big_actor09_face_b_cue_tbl;
 
 /* Init: sets the model, scale 0x200 and colour 0x4210, points the two face tracks at their cue lists
    and goes to mode 1. */
-void Big_actor09_init(u8 *actor) {
+void Big_actor09_init(OBJ_WORK *actor) {
     Obj_model_set((s32)actor, 0);
-    M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
-    M2C_FIELD(actor, s32 *, 0x15C) = 0x42100200;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
     D_80108504 = &Big_actor09_face_a_cue_tbl;
     D_80108508 = &Big_actor09_face_b_cue_tbl;
-    M2C_FIELD(actor, u8 *, 8) = (u8) (M2C_FIELD(actor, u8 *, 8) + 1);
+    actor->mode++;
 }
 
 void Obj_anim_set(void *, s32, s32);
@@ -665,21 +666,21 @@ extern s32 (*D_80102CE8[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void Big_actor09_play(u8 *actor) {
-    D_80102CE8[M2C_FIELD(actor, u8 *, 9)]();
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+void Big_actor09_play(OBJ_WORK *actor) {
+    D_80102CE8[actor->act]();
+    if ((s8)actor->xD == 0) {
+        Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
     func_80100EA8(actor);
 }
 
-void Big_actor09_init(u8 *work);
-void Big_actor09_play(u8 *work);
+void Big_actor09_init(OBJ_WORK *work);
+void Big_actor09_play(OBJ_WORK *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
-void Big_actor09_main(u8 *actor) {
-    if (actor[0x8] == 0) {
+void Big_actor09_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Big_actor09_init(actor);
     }
     Big_actor09_play(actor);
@@ -768,14 +769,14 @@ extern FaceCue Big_actor0B_face_cue_tbl;
 
 /* Init: sets the model, scale 0x200 and colour 0x4210, points both face tracks at one cue list, starts
    animation 0 and goes to mode 1. */
-void Big_actor0B_init(u8 *actor) {
+void Big_actor0B_init(OBJ_WORK *actor) {
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x42100200;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
     D_8010851C = &Big_actor0B_face_cue_tbl;
     D_80108520 = &Big_actor0B_face_cue_tbl;
     Obj_anim_set(actor, 0, 0);
-    actor[8]++;
+    actor->mode++;
 }
 
 /* On the first step starts animation 1; after that does nothing. */
@@ -797,22 +798,22 @@ void func_801015EC(u8 *actor) {
 M2C_UNK Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 
 /* Action 2: starts animation 3 and moves forward at 0x1A for 24 frames, then stays. */
-void Big_actor0B_act_walk(void *actor) {
+void Big_actor0B_act_walk(OBJ_WORK *actor) {
     u8 frames;
     u8 step;
 
-    step = M2C_FIELD(actor, u8 *, 0xA);
+    step = actor->step;
     switch (step) {                              /* irregular */
     case 0:
-        M2C_FIELD(actor, u8 *, 0xC) = 0U;
+        actor->xC = 0U;
         Obj_anim_set(actor, 3, 0);
-        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+        actor->step++;
         return;
     case 1:
-        frames = M2C_FIELD(actor, u8 *, 0xC) + 1;
-        M2C_FIELD(actor, u8 *, 0xC) = frames;
+        frames = actor->xC + 1;
+        actor->xC = frames;
         if ((s8) frames == 0x18) {
-            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+            actor->step++;
         }
         Obj_move_by_heading(actor, 0x1A, 0, 0);
         return;
@@ -853,16 +854,16 @@ void func_801017C8(u8 *actor) {
 
 /* Action 7: plays animation 8, then animation 9 when it reaches pose frame 4 (first byte of the
    current animation step, at 0x98). */
-void Big_actor0B_act7(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor0B_act7(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 8, 0);
-        actor[0xA]++;
+        actor->step++;
         break;
     case 1:
-        if (**(u8 **)(actor + 0x98) == 4) {
+        if (*actor->anim_step == 4) {
             Obj_anim_set(actor, 9, 0);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     }
@@ -870,16 +871,16 @@ void Big_actor0B_act7(u8 *actor) {
 
 /* Action 8: plays animation 10, then animation 11 when it reaches pose frame 31 (first byte of the
    current animation step, at 0x98). */
-void Big_actor0B_act8(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor0B_act8(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 10, 0);
-        actor[0xA]++;
+        actor->step++;
         break;
     case 1:
-        if (**(u8 **)(actor + 0x98) == 31) {
+        if (*actor->anim_step == 31) {
             Obj_anim_set(actor, 11, 0);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     }
@@ -889,39 +890,39 @@ extern s32 (*Big_actor0B_act_tbl[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void Big_actor0B_play(u8 *actor) {
-    Big_actor0B_act_tbl[M2C_FIELD(actor, u8 *, 9)]();
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+void Big_actor0B_play(OBJ_WORK *actor) {
+    Big_actor0B_act_tbl[actor->act]();
+    if ((s8)actor->xD == 0) {
+        Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
     Big_actor0B_face_cue_run(actor);
 }
 
-void Big_actor0B_init(u8 *work);
-void Big_actor0B_play(u8 *work);
+void Big_actor0B_init(OBJ_WORK *work);
+void Big_actor0B_play(OBJ_WORK *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
-void Big_actor0B_main(u8 *actor) {
-    if (actor[0x8] == 0) {
+void Big_actor0B_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Big_actor0B_init(actor);
     }
     Big_actor0B_play(actor);
 }
 
 /* Init: sets the model, scale 0x200 on each axis and colour 0x4210 and goes to mode 1. */
-void Actor00_init(u8 *actor) {
+void Actor00_init(OBJ_WORK *actor) {
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x42100200;
-    actor[8]++;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
+    actor->mode++;
 }
 
 /* Action 0: starts animation 16 once. */
-void Actor00_act0(u8 *actor) {
-    if (actor[0xA] == 0) {
+void Actor00_act0(OBJ_WORK *actor) {
+    if (actor->step == 0) {
         Obj_anim_set(actor, 16, 0);
-        actor[0xA]++;
+        actor->step++;
     }
 }
 
@@ -947,12 +948,12 @@ void func_80101AB8(u8 *actor) {
     }
 }
 
-void Actor00_init(u8 *work);
+void Actor00_init(OBJ_WORK *work);
 void func_80101AB8(u8 *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
-void Actor00_main(u8 *actor) {
-    if (actor[0x8] == 0) {
+void Actor00_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Actor00_init(actor);
     }
     func_80101AB8(actor);
@@ -971,50 +972,50 @@ extern s32 (*Actor0A_act_tbl[])(u8 *);
 
 /* Sets up on the first frame (model, scale 0xC8, colour 0x4210, animation 0), then every frame runs
    the action of byte 9 and steps the animation. */
-void Actor0A_main(u8 *actor) {
-    if (actor[8] == 0) {
+void Actor0A_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0xC800C8;
-        *(s32 *)(actor + 0x15C) = 0x421000C8;
+        *(s32 *)&actor->scale_x = 0xC800C8;
+        *(s32 *)&actor->scale_z = 0x421000C8;
         Obj_anim_set(actor, 0, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Actor0A_act_tbl[actor[9]](actor);
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Actor0A_act_tbl[actor->act](actor);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
 }
 
 /* Init: sets the model, scale 0x200 on each axis and colour 0x4210 and goes to mode 1. */
-void Actor5F_init(u8 *actor) {
+void Actor5F_init(OBJ_WORK *actor) {
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x42100200;
-    actor[8]++;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
+    actor->mode++;
 }
 
 s32 rsin(s32);
 
 /* Action 0: starts animation 1, then bobs the height 10 units up and down on a sine of the counter at
    0xC. In step 2 it also drifts -1 a frame along z. */
-void Actor5F_act_bob(void *actor) {
+void Actor5F_act_bob(OBJ_WORK *actor) {
     u8 phase;
     u8 step;
 
-    step = M2C_FIELD(actor, u8 *, 0xA);
+    step = actor->step;
     switch (step) {                              /* irregular */
     case 1:
         break;
     case 0:
         Obj_anim_set(actor, 1, 0);
-        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+        actor->step++;
         break;
     case 2:
-        M2C_FIELD(actor, s32 *, 0x24) = (s32) (M2C_FIELD(actor, s32 *, 0x24) + 0xFFFF0000);
+        actor->z_fixed += 0xFFFF0000;
         break;
     }
-    phase = M2C_FIELD(actor, u8 *, 0xC) + 1;
-    M2C_FIELD(actor, u8 *, 0xC) = phase;
-    M2C_FIELD(actor, s32 *, 0x20) = (s32) (rsin((s32) (phase << 0x18) >> 0x13) * 0xA0);
+    phase = actor->xC + 1;
+    actor->xC = phase;
+    actor->y_fixed = (s32) (rsin((s32) (phase << 0x18) >> 0x13) * 0xA0);
 }
 
 M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
@@ -1031,12 +1032,12 @@ void func_80101D4C(u8 *actor) {
     }
 }
 
-void Actor5F_init(u8 *work);
+void Actor5F_init(OBJ_WORK *work);
 void func_80101D4C(u8 *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
-void Actor5F_main(u8 *actor) {
-    if (actor[0x8] == 0) {
+void Actor5F_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Actor5F_init(actor);
     }
     func_80101D4C(actor);
@@ -1065,25 +1066,25 @@ s32 rsin(s32);
 
 /* Action 0: starts animation 0, then bobs the height 10 units up and down on a sine of the counter at
    0xC. In step 2 it also drifts -1 a frame along z. */
-void Actor60_act_bob(void *actor) {
+void Actor60_act_bob(OBJ_WORK *actor) {
     u8 phase;
     u8 step;
 
-    step = M2C_FIELD(actor, u8 *, 0xA);
+    step = actor->step;
     switch (step) {                              /* irregular */
     case 1:
         break;
     case 0:
         Obj_anim_set(actor, 0, 0);
-        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+        actor->step++;
         break;
     case 2:
-        M2C_FIELD(actor, s32 *, 0x24) = (s32) (M2C_FIELD(actor, s32 *, 0x24) + 0xFFFF0000);
+        actor->z_fixed += 0xFFFF0000;
         break;
     }
-    phase = M2C_FIELD(actor, u8 *, 0xC) + 1;
-    M2C_FIELD(actor, u8 *, 0xC) = phase;
-    M2C_FIELD(actor, s32 *, 0x20) = (s32) (rsin((s32) (phase << 0x18) >> 0x13) * 0xA0);
+    phase = actor->xC + 1;
+    actor->xC = phase;
+    actor->y_fixed = (s32) (rsin((s32) (phase << 0x18) >> 0x13) * 0xA0);
 }
 
 M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
@@ -1107,15 +1108,15 @@ void Actor60_init(u8 *);
 
 /* Sets up on the first frame, runs the action, then turns the angle at 0xE by 4 a frame and applies
    that yaw to the part matrices at 0x248 and 0x288. */
-void Actor60_main(u8 *actor) {
+void Actor60_main(OBJ_WORK *actor) {
     PropMatrix yaw;
     PropMatrix copy;
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Actor60_init(actor);
     }
     func_80101F3C(actor);
-    *(u16 *)(actor + 0xE) += 4;
+    *(u16 *)&actor->xE += 4;
     yaw.m[0] = 0x1000;
     yaw.m[1] = 0;
     yaw.m[2] = 0x1000;
@@ -1124,15 +1125,15 @@ void Actor60_main(u8 *actor) {
     yaw.m[5] = 0;
     yaw.m[6] = 0;
     yaw.m[7] = 0;
-    RotMatrixY(*(s16 *)(actor + 0xE), &yaw);
+    RotMatrixY(*(s16 *)&actor->xE, &yaw);
     copy = yaw;
-    MulMatrix(actor + 0x248, &copy);
-    MulMatrix(actor + 0x288, &yaw);
+    MulMatrix((u8 *)actor + 0x248, &copy);
+    MulMatrix((u8 *)actor + 0x288, &yaw);
 }
 
 /* Entry: runs the mode routine. */
-void Eve_work04_main(u8 *obj) {
-    Eve_work04_mode_tbl[obj[0x8]](obj);
+void Eve_work04_main(EVE_OBJ_WORK *obj) {
+    Eve_work04_mode_tbl[obj->mode](obj);
 }
 
 extern u16 Palette_buf[];

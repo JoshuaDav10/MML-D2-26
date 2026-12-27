@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/scene_work.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_sequence_work.h"
@@ -147,23 +149,23 @@ void Scene4C_area_change_set(u8 area) {
 
 /* Cue routine of scene 0x4C (shot 7). On its first frame: loads area 3, puts slot 0's actor at
  * z 0x650 in action 4 and shows it; hides slots 1 and 2. */
-void Scene4C_cue_7_0(u8 *scene) {
+void Scene4C_cue_7_0(SCENE_WORK *scene) {
     s32 mask = ~2;
     u8 *slot0;
     u8 *other;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (scene->cue_time == 0) {
         Scene4C_area_change_set(3);
-        slot0 = *(u8 **)(scene + 0x24);
+        slot0 = scene->actors[0];
         *(s32 *)(slot0 + 0x1C) = 0;
         *(s32 *)(slot0 + 0x20) = 0;
         *(s32 *)(slot0 + 0x24) = 0x6500000;
         slot0[9] = 4;
         slot0[0xA] = 0;
         slot0[0] |= 2;
-        other = *(u8 **)(scene + 0x28);
+        other = scene->actors[1];
         other[0] &= mask;
-        other = *(u8 **)(scene + 0x2C);
+        other = scene->actors[2];
         other[0] &= mask;
     }
 }
@@ -197,44 +199,44 @@ void Scene4C_cue_8_0(u8 *scene) {
 }
 
 /* Cue routine (shot 9): slot 2 to action 1 and slot 3 to action 2. */
-void Scene4C_cue_9_0(void *scene) {
+void Scene4C_cue_9_0(SCENE_WORK *scene) {
     void *slot2;
     void *slot3;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot2 = M2C_FIELD(scene, void **, 0x2c);
+    if (scene->cue_time == 0) {
+        slot2 = (void *)scene->actors[2];
         M2C_FIELD(slot2, s8 *, 9) = 1;
         M2C_FIELD(slot2, s8 *, 0xA) = 0;
-        slot3 = M2C_FIELD(scene, void **, 0x30);
+        slot3 = (void *)scene->actors[3];
         M2C_FIELD(slot3, s8 *, 9) = 2;
         M2C_FIELD(slot3, s8 *, 0xA) = 0;
     }
 }
 
 /* Cue routine (shot 10): slot 2 to action 2 and slot 3 to action 0. */
-void Scene4C_cue_10_0(void *scene) {
+void Scene4C_cue_10_0(SCENE_WORK *scene) {
     void *slot2;
     void *slot3;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot2 = M2C_FIELD(scene, void **, 0x2C);
+    if (scene->cue_time == 0) {
+        slot2 = (void *)scene->actors[2];
         M2C_FIELD(slot2, s8 *, 9) = 2;
         M2C_FIELD(slot2, s8 *, 0xA) = 0;
-        slot3 = M2C_FIELD(scene, void **, 0x30);
+        slot3 = (void *)scene->actors[3];
         M2C_FIELD(slot3, s8 *, 9) = 0;
         M2C_FIELD(slot3, s8 *, 0xA) = 0;
     }
 }
 
 /* Cue routine (shot 11): hides slot 2 and moves slot 1's action on one step. */
-void Scene4C_cue_11_0(void *scene) {
+void Scene4C_cue_11_0(SCENE_WORK *scene) {
     u8 *slot2;
     void *slot1;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot2 = M2C_FIELD(scene, u8 **, 0x2C);
+    if (scene->cue_time == 0) {
+        slot2 = scene->actors[2];
         *slot2 &= 0xFD;
-        slot1 = M2C_FIELD(scene, void **, 0x28);
+        slot1 = (void *)scene->actors[1];
         M2C_FIELD(slot1, u8 *, 0xA) = (u8) (M2C_FIELD(slot1, u8 *, 0xA) + 1);
     }
 }
@@ -260,14 +262,14 @@ void Scene4C_cue_12_0(u8 *scene) {
 }
 
 /* Cue routine (shot 13): moves slot 1's action on one step and hides slot 2. */
-void Scene4C_cue_13_0(void *scene) {
+void Scene4C_cue_13_0(SCENE_WORK *scene) {
     u8 *slot2;
     void *slot1;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot1 = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        slot1 = (void *)scene->actors[1];
         M2C_FIELD(slot1, u8 *, 0xA) = (u8) (M2C_FIELD(slot1, u8 *, 0xA) + 1);
-        slot2 = M2C_FIELD(scene, u8 **, 0x2C);
+        slot2 = scene->actors[2];
         *slot2 &= 0xFD;
     }
 }
@@ -297,11 +299,11 @@ void Scene4C_cue_14_0(u8 *scene) {
 }
 
 /* Cue routine (shot 15): puts slot 1 in action 2 at a fixed place and heading. */
-void Scene4C_cue_15_0(void *scene) {
+void Scene4C_cue_15_0(SCENE_WORK *scene) {
     void *slot1;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot1 = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        slot1 = (void *)scene->actors[1];
         M2C_FIELD(slot1, s8 *, 9) = 2;
         M2C_FIELD(slot1, s32 *, 0x1C) = 0xFF8D0000;
         M2C_FIELD(slot1, s32 *, 0x24) = 0xFEE50000;
@@ -312,35 +314,35 @@ void Scene4C_cue_15_0(void *scene) {
 
 /* Cue routine (shot 16): slot 2 to action 1 and slot 3 to action 2; at frame 0x23 moves slot 1's
  * action on one step. */
-void Scene4C_cue_16_0(void *scene) {
+void Scene4C_cue_16_0(SCENE_WORK *scene) {
     void *slot2;
     void *slot3;
     void *slot1;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot2 = M2C_FIELD(scene, void **, 0x2C);
+    if (scene->cue_time == 0) {
+        slot2 = (void *)scene->actors[2];
         M2C_FIELD(slot2, s8 *, 9) = 1;
         M2C_FIELD(slot2, s8 *, 0xA) = 0;
-        slot3 = M2C_FIELD(scene, void **, 0x30);
+        slot3 = (void *)scene->actors[3];
         M2C_FIELD(slot3, s8 *, 9) = 2;
         M2C_FIELD(slot3, s8 *, 0xA) = 0;
     }
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x23) {
-        slot1 = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0x23) {
+        slot1 = (void *)scene->actors[1];
         M2C_FIELD(slot1, u8 *, 0xA) = (u8) (M2C_FIELD(slot1, u8 *, 0xA) + 1);
     }
 }
 
 /* Cue routine (shot 17): slot 2 to action 3 and slot 3 to action 1. */
-void Scene4C_cue_17_0(void *scene) {
+void Scene4C_cue_17_0(SCENE_WORK *scene) {
     void *slot2;
     void *slot3;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot2 = M2C_FIELD(scene, void **, 0x2c);
+    if (scene->cue_time == 0) {
+        slot2 = (void *)scene->actors[2];
         M2C_FIELD(slot2, s8 *, 9) = 3;
         M2C_FIELD(slot2, s8 *, 0xA) = 0;
-        slot3 = M2C_FIELD(scene, void **, 0x30);
+        slot3 = (void *)scene->actors[3];
         M2C_FIELD(slot3, s8 *, 9) = 1;
         M2C_FIELD(slot3, s8 *, 0xA) = 0;
     }
@@ -393,7 +395,7 @@ void Scene4C_cue_18_0(void *arg) {
 }
 
 /* Cue routine (shot 19): shows slots 4, 5, 6, 7, 9 and 10. */
-void Scene4C_cue_19_0(void *scene) {
+void Scene4C_cue_19_0(SCENE_WORK *scene) {
     u8 *slot4;
     u8 *slot5;
     u8 *slot6;
@@ -401,18 +403,18 @@ void Scene4C_cue_19_0(void *scene) {
     u8 *slot9;
     u8 *slot10;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot4 = M2C_FIELD(scene, u8 **, 0x34);
+    if (scene->cue_time == 0) {
+        slot4 = scene->actors[4];
         *slot4 |= 2;
-        slot5 = M2C_FIELD(scene, u8 **, 0x38);
+        slot5 = scene->actors[5];
         *slot5 |= 2;
-        slot6 = M2C_FIELD(scene, u8 **, 0x3C);
+        slot6 = scene->actors[6];
         *slot6 |= 2;
-        slot7 = M2C_FIELD(scene, u8 **, 0x40);
+        slot7 = scene->actors[7];
         *slot7 |= 2;
-        slot9 = M2C_FIELD(scene, u8 **, 0x48);
+        slot9 = scene->actors[9];
         *slot9 |= 2;
-        slot10 = M2C_FIELD(scene, u8 **, 0x4C);
+        slot10 = scene->actors[10];
         *slot10 |= 2;
     }
 }
@@ -443,14 +445,14 @@ void Scene4C_cue_20_0(Scene_80100998 *scene) {
 
 /* Cue routine (shot 21): places slot 8 and puts slot 0's actor in action 2 at a set place; at
  * frame 0x59 slot 0 goes back to action 0. */
-void Scene4C_cue_21_0(u8 *scene) {
+void Scene4C_cue_21_0(SCENE_WORK *scene) {
     u8 *obj;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
-        obj = *(u8 **)(scene + 0x44);
+    if (scene->cue_time == 0) {
+        obj = scene->actors[8];
         *(s16 *)(obj + 0x56) = 0x4B0;
         *(s32 *)(obj + 0x1C) = 0xF1DC0000;
-        obj = *(u8 **)(scene + 0x24);
+        obj = scene->actors[0];
         obj[9] = 2;
         *(s32 *)(obj + 0x1C) = 0xFC180000;
         *(s32 *)(obj + 0x20) = 0xE8900000;
@@ -458,8 +460,8 @@ void Scene4C_cue_21_0(u8 *scene) {
         obj[0xA] = 0;
         *(s16 *)(obj + 0x56) = 0xF0A;
     }
-    if (*(s32 *)(scene + 0x10) == 0x59) {
-        obj = *(u8 **)(scene + 0x24);
+    if (scene->cue_time == 0x59) {
+        obj = scene->actors[0];
         obj[9] = 0;
         obj[0xA] = 0;
     }
@@ -504,26 +506,26 @@ void Scene4C_cue_22_0(u8 *scene) {
 }
 
 /* Cue routine (shot 23): slot 2 to action 4 and slot 3 to action 2. */
-void Scene4C_cue_23_0(void *scene) {
+void Scene4C_cue_23_0(SCENE_WORK *scene) {
     void *slot2;
     void *slot3;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot2 = M2C_FIELD(scene, void **, 0x2c);
+    if (scene->cue_time == 0) {
+        slot2 = (void *)scene->actors[2];
         M2C_FIELD(slot2, s8 *, 9) = 4;
         M2C_FIELD(slot2, s8 *, 0xA) = 0;
-        slot3 = M2C_FIELD(scene, void **, 0x30);
+        slot3 = (void *)scene->actors[3];
         M2C_FIELD(slot3, s8 *, 9) = 2;
         M2C_FIELD(slot3, s8 *, 0xA) = 0;
     }
 }
 
 /* Cue routine (shot 24): puts slot 1 in action 4 at a set x and y. */
-void Scene4C_cue_24_0(void *scene) {
+void Scene4C_cue_24_0(SCENE_WORK *scene) {
     void *slot1;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        slot1 = M2C_FIELD(scene, void **, 0x28);
+    if (scene->cue_time == 0) {
+        slot1 = (void *)scene->actors[1];
         M2C_FIELD(slot1, s8 *, 9) = 4;
         M2C_FIELD(slot1, s32 *, 0x1C) = 0xffb90000;
         M2C_FIELD(slot1, s8 *, 0xA) = 0;
@@ -606,12 +608,12 @@ void Scene4C_cue_26_0(u8 *scene) {
 }
 
 /* Cue routine (shot 27): loads area 3 and places slot 0's actor in action 2 at scale 0x200. */
-void Scene4C_cue_27_0(void *scene) {
+void Scene4C_cue_27_0(SCENE_WORK *scene) {
     void *slot0;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
+    if (scene->cue_time == 0) {
         Scene4C_area_change_set(3U);
-        slot0 = M2C_FIELD(scene, void **, 0x24);
+        slot0 = (void *)scene->actors[0];
         M2C_FIELD(slot0, s8 *, 9) = 2;
         M2C_FIELD(slot0, s16 *, 0x15C) = 0x200;
         M2C_FIELD(slot0, s16 *, 0x15A) = 0x200;
@@ -641,27 +643,27 @@ extern u8 Bg_layers[];
  * layer 0, reads disc file 0xCB (ST1E_06_BIN) and starts an XA clip; once it plays, makes the text roll
  * (effect 0x22) and fades in. When that effect ends (it adds 1 to byte 5) fades the sound out, then the
  * screen, and moves the scene on a step. */
-void Scene4C_cue_28_0(u8 *scene) {
+void Scene4C_cue_28_0(SCENE_WORK *scene) {
     u8 *effect;
 
-    switch (scene[5]) {
+    switch (scene->substep) {
     case 0:
         Screen_fade_start(0xB);
-        scene[5]++;
+        scene->substep++;
         break;
     case 1:
         if (Screen_fade_state == 0) {
-            **(u8 **)(scene + 0x24) &= 0xFD;
+            *scene->actors[0] &= 0xFD;
             Bg_layers[0] &= 0xFC;
             Cd_read_comb(0xCB);
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 2:
         if (Cd_read_sync2() == 0) {
             Cd_xa_play(0x20010000);
             D_800AD146 = 0x64;
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 3:
@@ -674,7 +676,7 @@ void Scene4C_cue_28_0(u8 *scene) {
                 effect[6] |= 0x20;
             }
             Screen_fade_start(2);
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 4:
@@ -682,19 +684,19 @@ void Scene4C_cue_28_0(u8 *scene) {
     case 5:
         Sound_fade_speed = 1;
         Sound_fade_request(0x40);
-        scene[5]++;
+        scene->substep++;
         break;
     case 6:
         if (Sound_fade_bits == 0) {
             Sound_fade_speed = 4;
             D_800AD146 = 0x7F;
             Screen_fade_start(0xB);
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 7:
         if (Screen_fade_state == 0) {
-            scene[4]++;
+            scene->step++;
         }
         break;
     }
@@ -752,7 +754,7 @@ s32 Sce_cue_run(ENTITY_WORK *work) {
 /* Scene 0x4C, the one that ends in a roll of text (a staff roll by the look of the data): waits to switch
  * the player off, starts an XA clip, fades in, runs the cue list each frame, and when it is over fades out
  * and asks for stage 0x15 area 0. */
-void Scene4C_main(u8 *scene) {
+void Scene4C_main(SCENE_WORK *scene) {
     extern u8 Player_work[];
     extern s16 Screen_fade_state;
     void Scene4C_cue_start();
@@ -763,44 +765,44 @@ void Scene4C_main(u8 *scene) {
     M2C_UNK Sce_cue_update();
     M2C_UNK Sce_cue_run();
 
-    switch (scene[4]) {
+    switch (scene->step) {
     case 0: {
         u8 *player = Player_work;
 
         if (Pl_control_take_try(player) != 0) {
             player[0] &= 0xFC;
             Cd_xa_play(0x2000001D);
-            scene[4]++;
+            scene->step++;
         }
         break;
     }
     case 1:
         if (Cd_reading_check() != 0) {
-            *(s32 *)(scene + 0xC) = 0x1E;
-            scene[4]++;
+            scene->timer = 0x1E;
+            scene->step++;
         }
         break;
     case 2:
-        if (--*(s32 *)(scene + 0xC) == 0) {
+        if (--scene->timer == 0) {
             Screen_fade_start(2);
-            scene[4]++;
+            scene->step++;
         }
         break;
     case 3:
         ((void (*)(u8 *))Scene4C_cue_start)(scene);
-        scene[4]++;
+        scene->step++;
         /* fallthrough */
     case 4:
-        if (Screen_fade_state == 0 && **(u8 **)(scene + 0xA4) == 0xFF) {
+        if (Screen_fade_state == 0 && *scene->cue == 0xFF) {
             Screen_fade_start(0xB);
-            scene[4]++;
+            scene->step++;
         }
         /* fallthrough */
     case 5:
         Sce_cue_run(scene);
         Sce_camera_move();
         Sce_cue_update();
-        if (scene[4] == 5 && Screen_fade_state == 0) {
+        if (scene->step == 5 && Screen_fade_state == 0) {
             u8 *player;
 
             Area_change_state = 2;
@@ -813,7 +815,7 @@ void Scene4C_main(u8 *scene) {
             Area_change_pos_from_list = 0;
             Area_change_fade_out = 0xFF;
             Area_change_fade_in = 0xFF;
-            scene[0] = 0;
+            scene->active = 0;
             Cd_xa_control(0, 1, 0);
             player = Player_work;
             player[0] |= 1;
@@ -825,204 +827,204 @@ void Scene4C_main(u8 *scene) {
 
 /* A standing actor. First frame: model, scale 0x200 and animation 1. Every frame: steps the
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
-void Actor09_main(u8 *actor) {
+void Actor09_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
         Obj_anim_set(actor, 1, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* A standing actor. First frame: model, scale 0x200 and animation 1. Every frame: steps the
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
-void Actor13_main(u8 *actor) {
+void Actor13_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
         Obj_anim_set(actor, 1, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* A standing actor. First frame: model, scale 0x200 and animation 1. Every frame: steps the
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
-void Actor17_main(u8 *actor) {
+void Actor17_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
         Obj_anim_set(actor, 1, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* A standing actor. First frame: model, scale 0x200 and animation 1. Every frame: steps the
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
-void Actor26_main(u8 *actor) {
+void Actor26_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
         Obj_anim_set(actor, 1, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* An actor with two animations, 0 while the action (byte 9) is 0 and 1 otherwise; the step byte
  * makes each start once, so a new action needs the step set back to 0. Draws a floor shadow while drawn. */
-void Actor2D_main(u8 *actor) {
+void Actor2D_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
-        actor[8]++;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
+        actor->mode++;
     }
-    if (actor[9] == 0) {
-        if (actor[0xA] == 0) {
+    if (actor->act == 0) {
+        if (actor->step == 0) {
             Obj_anim_set(actor, 0, 0);
-            actor[0xA]++;
+            actor->step++;
         }
     } else {
-        if (actor[0xA] == 0) {
+        if (actor->step == 0) {
             Obj_anim_set(actor, 1, 0);
-            actor[0xA]++;
+            actor->step++;
         }
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* A standing actor. First frame: model, scale 0x200 and animation 1. Every frame: steps the
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
-void Actor34_main(u8 *actor) {
+void Actor34_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
         Obj_anim_set(actor, 1, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* A standing actor. First frame: model, scale 0x200 and animation 1. Every frame: steps the
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
-void Actor38_main(u8 *actor) {
+void Actor38_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
         Obj_anim_set(actor, 1, 0);
-        actor[8]++;
+        actor->mode++;
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
 
 /* An actor with two animations, 0 while the action (byte 9) is 0 and 1 otherwise; the step byte
  * makes each start once, so a new action needs the step set back to 0. Draws a floor shadow while drawn. */
-void Actor5C_main(u8 *actor) {
+void Actor5C_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
     M2C_UNK Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
-    if (actor[8] == 0) {
+    if (actor->mode == 0) {
         Obj_model_set((s32)actor, 0);
-        *(s32 *)(actor + 0x158) = 0x2000200;
-        *(s32 *)(actor + 0x15C) = 0x42100200;
-        actor[8]++;
+        *(s32 *)&actor->scale_x = 0x2000200;
+        *(s32 *)&actor->scale_z = 0x42100200;
+        actor->mode++;
     }
-    if (actor[9] == 0) {
-        if (actor[0xA] == 0) {
+    if (actor->act == 0) {
+        if (actor->step == 0) {
             Obj_anim_set(actor, 0, 0);
-            actor[0xA]++;
+            actor->step++;
         }
     } else {
-        if (actor[0xA] == 0) {
+        if (actor->step == 0) {
             Obj_anim_set(actor, 1, 0);
-            actor[0xA]++;
+            actor->step++;
         }
     }
-    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Vec_fixed_to_short(&actor->x_fixed, &actor->x);
     Obj_anim_step(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
@@ -1085,15 +1087,15 @@ void Shot38_main(void *arg0) {
 #undef actor
 
 /* First frame of actor 0x0A: model, scale 0x200, animation 0, then mode 1. */
-void Actor0A_init(u8 *actor) {
+void Actor0A_init(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
     void Obj_anim_set(void *, s32, s32);
 
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x42100200;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
     Obj_anim_set(actor, 0, 0);
-    actor[8]++;
+    actor->mode++;
 }
 
 /* Does nothing. */
@@ -1112,11 +1114,11 @@ void func_80101B84(void *actor) {
 
 /* Actor 0x0A action 3: moves forward at 0x80 while it rises about 2.8 a frame (negative y is up) and
  * the heading turns by 0xA. */
-void Actor0A_act_rise_turn(u8 *actor) {
+void Actor0A_act_rise_turn(OBJ_WORK *actor) {
     void Obj_move_by_heading();
 
-    *(s32 *)(actor + 0x20) += 0xFFFD38E4;
-    *(u16 *)(actor + 0x56) += 0xA;
+    actor->y_fixed += 0xFFFD38E4;
+    actor->heading += 0xA;
     Obj_move_by_heading(actor, 0x80, 0, 0);
 }
 
@@ -1131,73 +1133,73 @@ extern s32 (*D_80104A24[])();
 
 /* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
    animation. */
-void Actor0A_play(u8 *actor) {
-    D_80104A24[M2C_FIELD(actor, u8 *, 9)]();
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+void Actor0A_play(OBJ_WORK *actor) {
+    D_80104A24[actor->act]();
+    if ((s8)actor->xD == 0) {
+        Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
 }
 
-void Actor0A_init(u8 *work);
-void Actor0A_play(u8 *work);
+void Actor0A_init(OBJ_WORK *work);
+void Actor0A_play(OBJ_WORK *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
-void Actor0A_main(u8 *actor) {
-    if (actor[0x8] == 0) {
+void Actor0A_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Actor0A_init(actor);
     }
     Actor0A_play(actor);
 }
 
-void Actor27_play(u8 *);
+void Actor27_play(OBJ_WORK *);
 
 /* Sets the actor's scale to 0x200, goes to mode 1 and runs it at once. */
-void Actor27_init(u8 *actor) {
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x42100200;
-    actor[8]++;
+void Actor27_init(OBJ_WORK *actor) {
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
+    actor->mode++;
     Actor27_play(actor);
 }
 
 /* Action 0: starts animation 2 at its step 0x3B, once. */
-void Actor27_act0(void *actor) {
-    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+void Actor27_act0(OBJ_WORK *actor) {
+    if (actor->step == 0) {
         Obj_anim_set(actor, 2, 0x3B);
-        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+        actor->step++;
     }
 }
 
 void Obj_anim_set(void *, s32, s32);
 
 /* On the first step starts animation 1; after that does nothing. */
-void Actor27_act1(u8 *actor) {
-    if (actor[0xA] == 0) {
+void Actor27_act1(OBJ_WORK *actor) {
+    if (actor->step == 0) {
         Obj_anim_set(actor, 1, 0);
-        actor[0xA]++;
+        actor->step++;
     }
 }
 
 /* On the first step, starts animation 2 and advances. */
-void Actor27_act2(u8 *actor) {
-    if (actor[0xA] == 0) {
+void Actor27_act2(OBJ_WORK *actor) {
+    if (actor->step == 0) {
         Obj_anim_set(actor, 2, 0);
-        actor[0xA]++;
+        actor->step++;
     }
 }
 
 /* On the first step, starts animation 3 and advances. */
-void Actor27_act3(u8 *actor) {
-    if (actor[0xA] == 0) {
+void Actor27_act3(OBJ_WORK *actor) {
+    if (actor->step == 0) {
         Obj_anim_set(actor, 3, 0);
-        actor[0xA]++;
+        actor->step++;
     }
 }
 
 /* Action 4: turns the angle at 0x58 by 0x11C a frame; the entry uses the full model rotation for
  * this action. */
-void Actor27_act_spin(void *actor) {
-    M2C_FIELD(actor, u16 *, 0x58) = (u16) (M2C_FIELD(actor, u16 *, 0x58) + 0x11C);
+void Actor27_act_spin(OBJ_WORK *actor) {
+    actor->roll += 0x11C;
 }
 
 void Obj_model_set(s32, s32);
@@ -1205,12 +1207,12 @@ extern void (*Actor27_act_tbl[])();
 
 /* Sets the model again when the wanted variant (byte 0xE) differs from the last one (byte 0xF),
  * then runs the action (byte 9). */
-void Actor27_play(u8 *actor) {
-    if (*(s8 *)(actor + 0xE) != *(s8 *)(actor + 0xF)) {
-        Obj_model_set((s32)actor, (s32)(actor + 0xE));
+void Actor27_play(OBJ_WORK *actor) {
+    if ((s8)actor->xE != (s8)actor->xF) {
+        Obj_model_set((s32)actor, (s32)(&actor->xE));
     }
-    actor[0xF] = actor[0xE];
-    Actor27_act_tbl[actor[9]](actor);
+    actor->xF = actor->xE;
+    Actor27_act_tbl[actor->act](actor);
 }
 
 extern void (*D_80116F44[])(void);
@@ -1357,11 +1359,11 @@ extern s32 (*Actor27_mode_tbl[])();
 
 /* Entry: runs the mode (byte 8). Unless byte 0xD holds the animation, rounds the position and
  * animates; action 4 steps the pose only and builds the model with all three angles. */
-void Actor27_main(u8 *actor) {
-    Actor27_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
-        if (M2C_FIELD(actor, u8 *, 9) == 4) {
+void Actor27_main(OBJ_WORK *actor) {
+    Actor27_mode_tbl[actor->mode]();
+    if ((s8)actor->xD == 0) {
+        Vec_fixed_to_short(&actor->x_fixed, &actor->x);
+        if (actor->act == 4) {
             Obj_anim_step_pose(actor);
             Obj_model_build_rot(actor);
             return;
@@ -1377,24 +1379,24 @@ void Model_part_uv_copy(void *, s32, s32);
 
 /* Restarts the first face-changing script: copies the UV of its first cell onto model part pair
    0x110010. */
-void Big_actor05_face_a_set(u8 *actor) {
+void Big_actor05_face_a_set(OBJ_WORK *actor) {
     s32 uv;
 
     D_801098E8.frame = 0;
     uv = Uv_cell_offset(*D_801098E8.entry, 0x2A, 0x33, 6);
-    Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, uv);
+    Model_part_uv_copy(actor->model, 0x110010, uv);
 }
 
 extern ScriptState D_801098F0;
 
 /* Restarts the second face-changing script: copies the UV of its first cell onto model part pair
    0x130012. */
-void Big_actor05_face_b_set(u8 *actor) {
+void Big_actor05_face_b_set(OBJ_WORK *actor) {
     s32 uv;
 
     D_801098F0.frame = 0;
     uv = Uv_cell_offset(*D_801098F0.entry, 0x2A, 0x33, 6);
-    Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012, uv);
+    Model_part_uv_copy(actor->model, 0x130012, uv);
 }
 
 typedef struct { s16 value, frames; } Entry_801031F0;
@@ -1458,13 +1460,13 @@ extern FaceCue D_80104D8C;
 
 /* Init: sets the model, scale 0x200 and colour 0x4210, points the two face tracks at their cue lists
    and goes to mode 1. */
-void Big_actor05_init(u8 *actor) {
+void Big_actor05_init(OBJ_WORK *actor) {
     Obj_model_set((s32)actor, 0);
-    M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
-    M2C_FIELD(actor, s32 *, 0x15C) = 0x42100200;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
     D_801098F8 = &D_80104CFC;
     D_801098FC = &D_80104D8C;
-    M2C_FIELD(actor, u8 *, 8) = (u8) (M2C_FIELD(actor, u8 *, 8) + 1);
+    actor->mode++;
 }
 
 typedef struct {
@@ -1503,29 +1505,29 @@ void Big_actor05_act0(StageSequenceStep *actor) {
 
 // Big actor 0x05 action 1: animation 0x11, held and released at set poses and by cue routines (byte
 // 0xD holds); in step 4 it also moves along x.
-void Big_actor05_act1(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor05_act1(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 0x11, 0);
-        actor[0xD] = 0;
-        actor[0xA]++;
+        actor->xD = 0;
+        actor->step++;
         break;
     case 1:
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 9) {
-            actor[0xD] = 1;
-            actor[0xA]++;
+        if (*actor->anim_step == 9) {
+            actor->xD = 1;
+            actor->step++;
         }
         break;
     case 3:
-        actor[0xD] = 0;
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 0x14) {
-            actor[0xA]++;
+        actor->xD = 0;
+        if (*actor->anim_step == 0x14) {
+            actor->step++;
         }
         break;
     case 4:
-        M2C_FIELD(actor, s32 *, 0x1C) += 0x28000;
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 0x3D) {
-            actor[0xA]++;
+        actor->x_fixed += 0x28000;
+        if (*actor->anim_step == 0x3D) {
+            actor->step++;
         }
         break;
     case 2:
@@ -1536,60 +1538,60 @@ void Big_actor05_act1(u8 *actor) {
 
 /* Big actor 0x05 action 2: animation 0x12, moving along x and z in two speeds until poses 0x13 and
  * 0x1D, then holds from pose 0x31. */
-void Big_actor05_act_move(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor05_act_move(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 0x12, 0);
-        actor[0xD] = 0;
-        actor[0xA]++;
+        actor->xD = 0;
+        actor->step++;
         break;
     case 1:
-        *(s32 *)(actor + 0x1C) += 0x1B102;
-        *(s32 *)(actor + 0x24) += -0x9D9A;
-        if (**(u8 **)(actor + 0x98) == 0x13) {
-            actor[0xA]++;
+        actor->x_fixed += 0x1B102;
+        actor->z_fixed += -0x9D9A;
+        if (*actor->anim_step == 0x13) {
+            actor->step++;
         }
         break;
     case 2:
-        *(s32 *)(actor + 0x1C) += 0x12CB3;
-        *(s32 *)(actor + 0x24) += -0x6D72;
-        if (**(u8 **)(actor + 0x98) == 0x1D) {
-            actor[0xA]++;
+        actor->x_fixed += 0x12CB3;
+        actor->z_fixed += -0x6D72;
+        if (*actor->anim_step == 0x1D) {
+            actor->step++;
         }
         break;
     case 3:
-        if (**(u8 **)(actor + 0x98) == 0x31) {
-            actor[0xD] = 1;
-            actor[0xA]++;
+        if (*actor->anim_step == 0x31) {
+            actor->xD = 1;
+            actor->step++;
         }
         break;
     case 4:
         break;
     case 5:
-        actor[0xD] = 0;
+        actor->xD = 0;
         break;
     }
 }
 
 // Big actor 0x05 action 3: animations 0x13, 0x14 and 0x15, the second at pose 0x18; a cue routine
 // must move the step on before the third can start at pose 0xB.
-void Big_actor05_act3(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor05_act3(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 0x13, 0);
-        actor[0xD] = 0;
-        actor[0xA]++;
+        actor->xD = 0;
+        actor->step++;
         break;
     case 1:
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 0x18) {
+        if (*actor->anim_step == 0x18) {
             Obj_anim_set(actor, 0x14, 0);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 3:
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 0xB) {
+        if (*actor->anim_step == 0xB) {
             Obj_anim_set(actor, 0x15, 0);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 2:
@@ -1610,10 +1612,10 @@ extern s32 (*D_80104E1C[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void Big_actor05_play(u8 *actor) {
-    D_80104E1C[M2C_FIELD(actor, u8 *, 9)]();
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+void Big_actor05_play(OBJ_WORK *actor) {
+    D_80104E1C[actor->act]();
+    if ((s8)actor->xD == 0) {
+        Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
     func_80102134(actor);
@@ -1623,8 +1625,8 @@ extern void Shadow_queue_obj(u8 *, s32, s32, s32);
 
 /* Entry: runs the init on the first frame, then each frame the action with the face cues, and a
  * floor shadow. */
-void Big_actor05_main(u8 *actor) {
-    if (actor[8] == 0) {
+void Big_actor05_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Big_actor05_init(actor);
     }
     Big_actor05_play(actor);
@@ -1635,24 +1637,24 @@ extern ScriptState D_80109900;
 
 /* Restarts the first face-changing script: copies the UV of its first cell onto model part pair
    0x110010. */
-void Big_actor06_face_a_set(u8 *actor) {
+void Big_actor06_face_a_set(OBJ_WORK *actor) {
     s32 uv;
 
     D_80109900.frame = 0;
     uv = Uv_cell_offset(*D_80109900.entry, 0x33, 0x37, 5);
-    Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, uv);
+    Model_part_uv_copy(actor->model, 0x110010, uv);
 }
 
 extern ScriptState D_80109908;
 
 /* Restarts the second face-changing script: copies the UV of its first cell onto model part pair
    0x130012. */
-void Big_actor06_face_b_set(u8 *actor) {
+void Big_actor06_face_b_set(OBJ_WORK *actor) {
     s32 uv;
 
     D_80109908.frame = 0;
     uv = Uv_cell_offset(*D_80109908.entry, 0x33, 0x37, 5);
-    Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012, uv);
+    Model_part_uv_copy(actor->model, 0x130012, uv);
 }
 
 typedef struct { s16 value, frames; } Entry_80103C6C;
@@ -1715,34 +1717,34 @@ extern FaceCue D_801051E8;
 
 /* Init: sets the model, scale 0x200 and colour 0x4210, points the two face tracks at their cue lists
    and goes to mode 1. */
-void Big_actor06_init(u8 *actor) {
+void Big_actor06_init(OBJ_WORK *actor) {
     Obj_model_set((s32)actor, 0);
-    M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
-    M2C_FIELD(actor, s32 *, 0x15C) = 0x42100200;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x42100200;
     D_80109910 = &D_80105164;
     D_80109914 = &D_801051E8;
-    M2C_FIELD(actor, u8 *, 8) = (u8) (M2C_FIELD(actor, u8 *, 8) + 1);
+    actor->mode++;
 }
 
 RODATA_FILE(01);
 // Big actor 0x06 action 0: animation 1; after a cue routine moves the step on, animation 2 at pose 0
 // and animation 3 (from its step 0x23) at pose 0x22.
-void Big_actor06_act0(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor06_act0(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 1, 0);
-        actor[0xA]++;
+        actor->step++;
         break;
     case 2:
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 0) {
+        if (*actor->anim_step == 0) {
             Obj_anim_set(actor, 2, 0);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 3:
-        if (*M2C_FIELD(actor, u8 **, 0x98) == 0x22) {
+        if (*actor->anim_step == 0x22) {
             Obj_anim_set(actor, 3, 0x23);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 1:
@@ -1762,16 +1764,16 @@ void func_80102BB8(u8 *actor) {
 s32 Obj_anim_set_pose();
 
 /* Big actor 0x06 action 2: animation 4, then at pose 0x2C animation 3 from its step 0x23. */
-void Big_actor06_act2(u8 *actor) {
-    switch (actor[0xA]) {
+void Big_actor06_act2(OBJ_WORK *actor) {
+    switch (actor->step) {
     case 0:
         Obj_anim_set(actor, 4, 0);
-        actor[0xA]++;
+        actor->step++;
         break;
     case 1:
-        if (**(u8 **)(actor + 0x98) == 0x2C) {
+        if (*actor->anim_step == 0x2C) {
             Obj_anim_set_pose(actor, 3, 0x23);
-            actor[0xA]++;
+            actor->step++;
         }
         break;
     case 2:
@@ -1807,10 +1809,10 @@ extern s32 (*D_801052D4[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void Big_actor06_play(u8 *actor) {
-    D_801052D4[M2C_FIELD(actor, u8 *, 9)]();
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+void Big_actor06_play(OBJ_WORK *actor) {
+    D_801052D4[actor->act]();
+    if ((s8)actor->xD == 0) {
+        Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
     func_80102940(actor);
@@ -1818,12 +1820,12 @@ void Big_actor06_play(u8 *actor) {
 
 /* Entry: runs the init on the first frame, then each frame the action with the face cues; floor
  * shadow except in actions 0 and 5. */
-void Big_actor06_main(u8 *actor) {
-    if (actor[8] == 0) {
+void Big_actor06_main(OBJ_WORK *actor) {
+    if (actor->mode == 0) {
         Big_actor06_init(actor);
     }
     Big_actor06_play(actor);
-    if (actor[9] != 0 && actor[9] != 5) {
+    if (actor->act != 0 && actor->act != 5) {
         Shadow_queue_obj(actor, 0x32, 0x2AB, 0);
     }
 }
@@ -1833,22 +1835,22 @@ extern Place_80102E4C Small_obj2A_pos_tbl[];
 
 /* Init of small object 0x2A: sets bits 0x6 of byte 0, the model of its variant, a neutral colour
  * and the variant's place from a table, then mode 1. */
-void Small_obj2A_init(u8 *obj) {
+void Small_obj2A_init(SMALL_OBJ_WORK *obj) {
     Place_80102E4C *place;
 
-    obj[0] |= 6;
-    Obj_model_set((s32)obj, (s32)(obj + 3));
-    *(s32 *)(obj + 0x40) = 0x808080;
-    place = &Small_obj2A_pos_tbl[obj[3]];
-    *(s16 *)(obj + 0x38) = place->x;
-    *(s16 *)(obj + 0x3A) = place->y;
-    *(s16 *)(obj + 0x3C) = place->z;
-    obj[8]++;
+    obj->flags |= 6;
+    Obj_model_set((s32)obj, (s32)(&obj->variant));
+    obj->color = 0x808080;
+    place = &Small_obj2A_pos_tbl[obj->variant];
+    obj->x = place->x;
+    obj->y = place->y;
+    obj->z = place->z;
+    obj->mode++;
 }
 
 /* Small object 0x2A: keeps an identity matrix at scale 0x200 and queues a floor shadow under its
  * position. */
-void Small_obj2A_main(u8 *obj) {
+void Small_obj2A_main(SMALL_OBJ_WORK *obj) {
     typedef struct { s32 m[8]; } Matrix_80102ED8;
     typedef struct { s32 x, y, z, pad; } Vec_80102ED8;
     void ScaleMatrix();
@@ -1856,10 +1858,10 @@ void Small_obj2A_main(u8 *obj) {
     Vec_80102ED8 scale;
     Matrix_80102ED8 *matrix;
 
-    if (obj[8] == 0) {
+    if (obj->mode == 0) {
         Small_obj2A_init(obj);
     }
-    matrix = (Matrix_80102ED8 *)(obj + 0x18);
+    matrix = (Matrix_80102ED8 *)(&obj->rotation[0]);
     matrix->m[0] = 0x1000;
     matrix->m[1] = 0;
     matrix->m[2] = 0x1000;
@@ -1870,7 +1872,7 @@ void Small_obj2A_main(u8 *obj) {
     matrix->m[7] = 0;
     scale.x = scale.y = scale.z = 0x200;
     ScaleMatrix(matrix, &scale);
-    Shadow_queue_pos(obj + 0x38, 0x32, 0x2AB, 0);
+    Shadow_queue_pos(&obj->x, 0x32, 0x2AB, 0);
 }
 
 /* Entry: runs the mode routine. */
@@ -2024,8 +2026,8 @@ void Effect22_cell_queue(u8 column, u8 glyph, s16 y) {
 }
 
 /* Entry: runs the mode routine. */
-void Eve_work04_main(u8 *obj) {
-    Eve_work04_mode_tbl[obj[0x8]](obj);
+void Eve_work04_main(EVE_OBJ_WORK *obj) {
+    Eve_work04_mode_tbl[obj->mode](obj);
 }
 
 extern u16 Palette_buf[];
@@ -2171,22 +2173,22 @@ void Quad_uv_set(s32 table, s32 index, s32 *src);
 
 /* Variant 1: runs a 14-step strip of {cell, hold} and sets the left and right u of the first quad of list
    entry 4 to the 48-wide cell. */
-void Eve_work06_uv1_play(s8 *work) {
+void Eve_work06_uv1_play(EVE_OBJ_WORK *work) {
     u8 uv[8];
     s32 info[4];
     s32 left;
 
-    Model_quads_get(info, *(s32 *)(work + 0x1C), 0, 4);
+    Model_quads_get(info, M2C_FIELD(work, s32 *, 0x1C), 0, 4);
     Quad_uv_get(uv, info[2], 0);
-    work[0xC]++;
-    if (work[0xC] == D_80105BE0[work[0xD]].hold) {
-        work[0xD]++;
-        work[0xC] = 0;
-        if (work[0xD] == 0xE) {
-            work[0xD] = 0;
+    work->xC++;
+    if ((s8)work->xC == D_80105BE0[(s8)work->xD].hold) {
+        work->xD++;
+        work->xC = 0;
+        if ((s8)work->xD == 0xE) {
+            work->xD = 0;
         }
     }
-    left = D_80105BE0[work[0xD]].frame * 0x30;
+    left = D_80105BE0[(s8)work->xD].frame * 0x30;
     uv[0] = left + 1;
     uv[2] = left + 0x2E;
     uv[4] = left + 1;
@@ -2200,22 +2202,22 @@ extern u8 D_80105BFD[];
 
 /* Variant 2: a 5-step strip on list entry 5, drawn mirrored. It takes the hold from its own table but the
    cell from the 14-step table of variant 1, which looks like a slip in the original game. */
-void Eve_work06_uv2_play(s8 *work) {
+void Eve_work06_uv2_play(EVE_OBJ_WORK *work) {
     u8 uv[8];
     s32 info[4];
     s32 left;
 
-    Model_quads_get(info, *(s32 *)(work + 0x1C), 0, 5);
+    Model_quads_get(info, M2C_FIELD(work, s32 *, 0x1C), 0, 5);
     Quad_uv_get(uv, info[2], 0);
-    work[0xC]++;
-    if (work[0xC] == D_80105BFD[work[0xD] * 2]) {
-        work[0xD]++;
-        work[0xC] = 0;
-        if (work[0xD] == 5) {
-            work[0xD] = 0;
+    work->xC++;
+    if ((s8)work->xC == D_80105BFD[(s8)work->xD * 2]) {
+        work->xD++;
+        work->xC = 0;
+        if ((s8)work->xD == 5) {
+            work->xD = 0;
         }
     }
-    left = D_80105BE0[work[0xD]].frame * 0x30;
+    left = D_80105BE0[(s8)work->xD].frame * 0x30;
     uv[0] = left + 0x2E;
     uv[2] = left + 0x2E;
     uv[4] = left + 1;
@@ -2225,24 +2227,24 @@ void Eve_work06_uv2_play(s8 *work) {
 
 /* Variant 3: a 9-step strip on list entry 6. Like variant 2 it takes the hold from its own table but the
    cell from the 14-step table of variant 1. */
-void Eve_work06_uv3_play(s8 *work) {
+void Eve_work06_uv3_play(EVE_OBJ_WORK *work) {
     extern u8 D_80105C09[];
     u8 uv[8];
     s32 info[4];
     s16 left;
     s16 right;
 
-    Model_quads_get(info, *(s32 *)(work + 0x1C), 0, 6);
+    Model_quads_get(info, M2C_FIELD(work, s32 *, 0x1C), 0, 6);
     Quad_uv_get(uv, info[2], 0);
-    work[0xC]++;
-    if (work[0xC] == D_80105C09[work[0xD] * 2]) {
-        work[0xD]++;
-        work[0xC] = 0;
-        if (work[0xD] == 9) {
-            work[0xD] = 0;
+    work->xC++;
+    if ((s8)work->xC == D_80105C09[(s8)work->xD * 2]) {
+        work->xD++;
+        work->xC = 0;
+        if ((s8)work->xD == 9) {
+            work->xD = 0;
         }
     }
-    uv[0] = left = D_80105BE0[work[0xD]].frame * 0x30;
+    uv[0] = left = D_80105BE0[(s8)work->xD].frame * 0x30;
  uv[2] = right = left + 0x2F;
  uv[4] = left;
  uv[6] = right;
@@ -2307,11 +2309,11 @@ extern s32 (*Eve_work06_variant_tbl[])();
 
 /* Entry of event work kind 0x06: while byte 0xF is 0 it spawns five copies of itself and closes; a copy
    (0xF is 1) animates a texture by its variant (byte 3). */
-void Eve_work06_main(void *work) {
-    if (M2C_FIELD(work, s8 *, 0xF) == 0) {
+void Eve_work06_main(EVE_OBJ_WORK *work) {
+    if ((s8)work->xF == 0) {
         Eve_work06_pieces_spawn();
         return;
     }
-    Eve_work06_variant_tbl[M2C_FIELD(work, u8 *, 3)]();
+    Eve_work06_variant_tbl[work->variant]();
 }
 

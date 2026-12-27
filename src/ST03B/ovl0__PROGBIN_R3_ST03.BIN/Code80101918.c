@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "auto_draft.h"
 
 /* Each handler receives the original work pointer. The index byte varies
@@ -140,8 +141,8 @@ void Actor62_group_spawn(void) {
 
 /* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
-void Scene08_main(u8 *scene) {
-    D_80115370[scene[0x4]](scene);
+void Scene08_main(SCENE_WORK *scene) {
+    D_80115370[scene->step](scene);
 }
 
 extern M2C_UNK Player_work;
@@ -1430,7 +1431,7 @@ extern M2C_UNK Player_work;
 /* Scene 0x1C, step 0. Once the player can be taken over, spawns an actor (kind
    0x24, routine 4) at a fixed spot, keeps it in scene slot 0, switches the pad
    to the script's buttons with none held, and goes to the next step. */
-void Scene1C_step0(u8 *scene) {
+void Scene1C_step0(SCENE_WORK *scene) {
     u8 *chara;
 
     if (Pl_control_take_try(&Player_work) != 0) {
@@ -1448,16 +1449,16 @@ void Scene1C_step0(u8 *scene) {
             M2C_FIELD(chara, s32 *, 0x1C) = M2C_FIELD(chara, s16 *, 0x14) << 16;
             M2C_FIELD(chara, s32 *, 0x20) = M2C_FIELD(chara, s16 *, 0x16) << 16;
             M2C_FIELD(chara, s32 *, 0x24) = M2C_FIELD(chara, s16 *, 0x18) << 16;
-            M2C_FIELD(scene, u8 **, 0x24) = chara;
+            scene->actors[0] = chara;
         }
         D_800C0F9A = 0;
         Pad_script_held = 0;
         Scene1C_skipped = 0;
         Player_status_flag = (Player_status_flag | 0x20) & 0xBF;
-        scene[5] = 0;
-        scene[6] = 0;
-        scene[7] = 0;
-        scene[4]++;
+        scene->substep = 0;
+        scene->cue_step = 0;
+        scene->x7 = 0;
+        scene->step++;
     }
 }
 
@@ -1620,10 +1621,10 @@ extern M2C_UNK Player_work;
    actor on their final spots. Gives the actor its ordinary routine again
    (routine 0, byte 0xC = 0x69), then releases the player, resets the camera
    and ends the scene. */
-void Scene1C_step2(void *scene) {
+void Scene1C_step2(SCENE_WORK *scene) {
     u8 step;
 
-    step = M2C_FIELD(scene, u8 *, 5);
+    step = scene->substep;
     switch (step) {                              /* irregular */
     case 0:
         if (Scene1C_skipped != 0) {
@@ -1637,30 +1638,30 @@ void Scene1C_step2(void *scene) {
             Player_place_heading = 0x800;
             Player_place_rot_z = 0;
             Player_status_flag |= 0x10;
-            M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s16 *, 0x18) = 0x413C;
-            M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s32 *, 0x24) = 0x413C0000;
+            M2C_FIELD(*(void **)&scene->actors[0], s16 *, 0x18) = 0x413C;
+            M2C_FIELD((void *)scene->actors[0], s32 *, 0x24) = 0x413C0000;
         }
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 0xC) = 0x69;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 0xD) = 0;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 8) = 0;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 4) = 0;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 0xC) = 0x69;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 0xD) = 0;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 8) = 0;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 4) = 0;
         D_800C0F9A = 0;
         Pad_script_held = 0;
-        M2C_FIELD(scene, u8 *, 5) = (u8) (M2C_FIELD(scene, u8 *, 5) + 1);
+        scene->substep = (u8) (scene->substep + 1);
         return;
     case 1:
         Pl_control_return(&Player_work);
         Camera_mode = 1;
         Camera_reset();
-        M2C_FIELD(scene, s8 *, 0) = 0;
+        scene->active = 0;
         return;
     }
 }
 
 /* Scene 0x1C: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
-void Scene1C_main(u8 *scene) {
-    D_801166A8[scene[0x4]](scene);
+void Scene1C_main(SCENE_WORK *scene) {
+    D_801166A8[scene->step](scene);
 }
 
 #include "stage_find_object.h"
@@ -1674,7 +1675,7 @@ extern s8 Scene1F_skipped;
 /* Scene 0x1F, step 0. Once the player can be taken over, finds the actor of
    kind 9, routine 2 (the struct calls these type and kind), keeps it in scene
    slot 0 and holds the player where they stand. */
-void Scene1F_step0(u8 *scene) {
+void Scene1F_step0(SCENE_WORK *scene) {
     StageFindObject *chara;
     s32 i;
 
@@ -1684,7 +1685,7 @@ void Scene1F_step0(u8 *scene) {
                 break;
             }
         }
-        M2C_FIELD(scene, StageFindObject **, 0x24) = chara;
+        *(StageFindObject **)&scene->actors[0] = chara;
         Player_status_flag |= 0x10;
         Player_place_rot_x = 0;
         Player_place_rot_z = 0;
@@ -1696,10 +1697,10 @@ void Scene1F_step0(u8 *scene) {
         Player_place_y_fixed = Player_pos_y << 16;
         Player_place_z_fixed = Player_pos_z << 16;
         Player_place_heading = Player_heading;
-        scene[5] = 0;
-        scene[6] = 0;
-        scene[7] = 0;
-        scene[4]++;
+        scene->substep = 0;
+        scene->cue_step = 0;
+        scene->x7 = 0;
+        scene->step++;
     }
 }
 
@@ -1791,10 +1792,10 @@ void Sce_phase_advance(void);
 /* Scene 0x1F, step 2. If the step before was skipped, places the player, frees
    the slot 0 actor and resets the camera. Then releases the player, advances
    the story phase and ends the scene. */
-void Scene1F_step2(u8 *scene) {
+void Scene1F_step2(SCENE_WORK *scene) {
     u8 *player = (u8 *)&Player_work;
 
-    switch (scene[5]) {
+    switch (scene->substep) {
     case 0:
         if (*(u8 *)&Scene1F_skipped != 0) {
             Player_place_x = -0xB12;
@@ -1808,24 +1809,24 @@ void Scene1F_step2(u8 *scene) {
             Player_place_rot_z = 0;
             *player |= 2;
             Player_status_flag |= 0x10;
-            Actor_free(M2C_FIELD(scene, s32 *, 0x24));
+            Actor_free(*(s32 *)&scene->actors[0]);
             Camera_mode = 1;
             Camera_reset();
         }
-        scene[5]++;
+        scene->substep++;
         break;
     case 1:
         Pl_control_return((M2C_UNK *)player);
         Sce_phase_advance();
-        scene[0] = 0;
+        scene->active = 0;
         break;
     }
 }
 
 /* Scene 0x1F: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
-void Scene1F_main(u8 *scene) {
-    D_801166B4[scene[0x4]](scene);
+void Scene1F_main(SCENE_WORK *scene) {
+    D_801166B4[scene->step](scene);
 }
 
 /* Does nothing. */
@@ -1915,10 +1916,10 @@ extern M2C_UNK Scene60_cue_tbl;
 /* Sets up scene 0x60: takes the scene camera, sets its camera script and cue
    list, and puts the player in scripted mode with bytes 0xC to 0xF cleared,
    which starts the player's script. */
-void Scene60_cue_start(void *scene) {
+void Scene60_cue_start(SCENE_WORK *scene) {
     Sce_camera_start(0, 0, 0);
     Sce_camera_script = &Scene60_camera_script;
-    M2C_FIELD(scene, M2C_UNK **, 0xA4) = &Scene60_cue_tbl;
+    scene->cue = &Scene60_cue_tbl;
     Player_mode = 3;
     Player_action = 0;
     D_800B51BC = 0;

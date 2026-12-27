@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_talk_update.h"
 #include "stage_flyer_update.h"
 #include "stage_actor_update.h"
@@ -11,8 +12,8 @@ extern void (*Actor00_r2_mode_tbl[])(u8 *);
 extern void (*Actor09_r2_mode_tbl[])(u8 *);
 
 /* Entry: runs the mode routine. */
-void Actor00_r2_main(u8 *obj) {
-    Actor00_r2_mode_tbl[obj[0x8]](obj);
+void Actor00_r2_main(OBJ_WORK *obj) {
+    Actor00_r2_mode_tbl[obj->mode](obj);
 }
 
 RODATA_WORDS(D_80100244, "0x00000000, 0x00000000");
@@ -299,22 +300,22 @@ M2C_UNK Sce_flag_off(M2C_UNK);
 s32 Sce_flag_test(M2C_UNK);
 
 /* Sets animation 0, then waits for scene flag 0x609, clears it and starts animation 0x10. It stays there. */
-void Actor00_r2_act2(void *actor) {
+void Actor00_r2_act2(OBJ_WORK *actor) {
     s32 stepNo;
     u8 step;
 
-    step = M2C_FIELD(actor, u8 *, 0xA);
+    step = actor->step;
     stepNo = step & 0xFF;
     switch (stepNo) {                              /* irregular */
     case 0:
-        M2C_FIELD(actor, u8 *, 0xA) = (u8) (step + 1);
-        M2C_FIELD(actor, s8 *, 0xAC) = 0;
+        actor->step = (u8) (step + 1);
+        actor->anim_no = 0;
         /* fallthrough */
     case 1:
         if (Sce_flag_test(0x609) != 0) {
             Sce_flag_off(0x609);
-            M2C_FIELD(actor, s8 *, 0xAC) = 0x10;
-            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+            actor->anim_no = 0x10;
+            actor->step++;
         }
         return;
     }
@@ -500,7 +501,7 @@ void Actor00_r6_main(UpdateActor *actor) {
 }
 
 RODATA_WORDS(D_80100294, "0xFFFF1637, 0x00004E3A");
-void Actor00_r6_init(u8 *actor);
+void Actor00_r6_init(OBJ_WORK *actor);
 extern u8 Sce_area_step;
 s32 Sce_cue_next();
 s32 Actor_free();
@@ -646,26 +647,26 @@ void Obj_model_set(s32, s32);
 extern u8 D_801170AC[];
 
 /* Init: model by the variant byte, scale 0x200, on the floor, no body box, life words 0, animation 0. */
-void Actor00_r6_init(u8 *actor) {
+void Actor00_r6_init(OBJ_WORK *actor) {
     s32 floorY;
 
-    *(s16 *)(actor + 0x64) = 0x80;
-    actor[0] |= 2;
-    Obj_model_set((s32)actor, (s32)(actor + 3));
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x200;
-    *(s16 *)(actor + 0x15E) = 0x4210;
-    *(s32 *)(actor + 0x78) = 0;
+    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    actor->flags |= 2;
+    Obj_model_set((s32)actor, (s32)(&actor->variant));
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x200;
+    actor->color = 0x4210;
+    actor->body_box = 0;
     floorY = Obj_ground_height_get(actor);
-    *(s16 *)(actor + 0x16) = floorY;
-    *(s32 *)(actor + 0x20) = floorY << 16;
-    *(s16 *)(actor + 0x6E) = 0;
-    *(s16 *)(actor + 0xB0) = 0;
-    *(s16 *)(actor + 0xB2) = 0;
-    *(u8 **)(actor + 0x10) = D_801170AC;
+    actor->y = floorY;
+    actor->y_fixed = floorY << 16;
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
+    actor->examine_box = D_801170AC;
     Obj_anim_set(actor, 0, 0);
-    actor[9] = 0;
-    actor[0xA] = 0;
+    actor->act = 0;
+    actor->step = 0;
 }
 
 void Actor00_r7_talk(UpdateActor *);
@@ -691,7 +692,7 @@ RODATA_FILE(01);
 extern u8 Scene_part;
 extern u8 *Scene_actors;
 extern u8 Scene_work;
-void Actor00_r7_init(u8 *actor);
+void Actor00_r7_init(OBJ_WORK *actor);
 
 /* Scene talk, by byte 8: faces the actor of scene slot 0, then shows messages 0xB5, 0xB7 and 0xB9 at
  * shot parts 3, 5 and 7, turning to the player at part 5. When the scene ends it clears mode, action and
@@ -756,24 +757,24 @@ void Actor00_r7_talk(UpdateActor *arg) {
 }
 
 /* Init: model by the variant byte, scale 0x200, on the floor, no body box, life words 0, animation 0. */
-void Actor00_r7_init(u8 *actor) {
+void Actor00_r7_init(OBJ_WORK *actor) {
     s32 floorY;
 
-    *(s16 *)(actor + 0x64) = 0x80;
-    actor[0] |= 2;
-    Obj_model_set((s32)actor, (s32)(actor + 3));
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x200;
-    *(s16 *)(actor + 0x15E) = 0x4210;
-    *(s32 *)(actor + 0x78) = 0;
+    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    actor->flags |= 2;
+    Obj_model_set((s32)actor, (s32)(&actor->variant));
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x200;
+    actor->color = 0x4210;
+    actor->body_box = 0;
     floorY = Obj_ground_height_get(actor);
-    *(s16 *)(actor + 0x16) = floorY;
-    *(s32 *)(actor + 0x20) = floorY << 16;
-    *(s16 *)(actor + 0x6E) = 0;
-    *(s16 *)(actor + 0xB0) = 0;
-    *(s16 *)(actor + 0xB2) = 0;
+    actor->y = floorY;
+    actor->y_fixed = floorY << 16;
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
     Obj_anim_set(actor, 0, 0);
-    actor[9] = 0;
+    actor->act = 0;
 }
 
 /* Init: forces model variant 1 and puts the actor at a fixed spot facing 0x800. */
@@ -824,32 +825,32 @@ M2C_UNK Obj_move_by_heading(u8 *, s16, M2C_UNK, M2C_UNK);
 
 /* Mode 2: moved by the scene: walks at the forward speed in 0x44 (sound 0x10D every 8 frames), and takes
  * the animation in byte 0xE when byte 0xD is set. Who writes those is not in this function. */
-void Actor09_r2_scripted(u8 *actor) {
+void Actor09_r2_scripted(OBJ_WORK *actor) {
     s16 floorY;
 
-    if (M2C_FIELD(actor, s16 *, 0x44) != 0) {
+    if (actor->speed_x != 0) {
         if (!(*(u16 *)0x1F800002 & 7)) {
-            Sound_call2(0x10D, actor + 0x14);
+            Sound_call2(0x10D, &actor->x);
         }
-        Obj_move_by_heading(actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
+        Obj_move_by_heading(actor, actor->speed_x, 0, 0);
         floorY = Obj_ground_height_get(actor);
-        M2C_FIELD(actor, s16 *, 0x16) = floorY;
-        M2C_FIELD(actor, s32 *, 0x20) = (s32) (floorY << 0x10);
+        actor->y = floorY;
+        actor->y_fixed = (s32) (floorY << 0x10);
     } else {
         Obj_solid_add((UpdateActor *) actor, 1, -1, 0);
     }
-    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
+    if ((s8)actor->xD == 0) {
         Obj_anim_step((UpdateActor *) actor);
     } else {
-        Obj_anim_set(actor, (s32) M2C_FIELD(actor, s8 *, 0xE), 0);
-        M2C_FIELD(actor, s8 *, 0xD) = 0;
+        Obj_anim_set(actor, (s32) (s8)actor->xE, 0);
+        actor->xD = 0;
     }
     Shadow_queue_obj((UpdateActor *) actor, 0x30, 0x200, 0);
 }
 
 /* Entry: runs the mode routine. */
-void Actor09_r2_main(u8 *obj) {
-    Actor09_r2_mode_tbl[obj[0x8]](obj);
+void Actor09_r2_main(OBJ_WORK *obj) {
+    Actor09_r2_mode_tbl[obj->mode](obj);
 }
 
 extern void (*Actor10_variant_tbl[])(UpdateActor *);

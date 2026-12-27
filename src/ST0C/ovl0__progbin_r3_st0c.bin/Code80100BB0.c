@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/scene_work.h"
 #include "auto_draft.h"
 
 /* Scene 0x1E: runs the routine for the scene's step (byte 4): 0 plays the event, 1 leaves for
@@ -107,7 +109,7 @@ typedef struct {
  * z is below 0x1C20, then starts the shot moving, waits 0xF0 frames and releases the player. If the
  * low byte of Moji_flag is not 0 after the second message, it goes to step 1 instead. A skip from
  * sub-step 2 on goes to step 2. */
-void Scene1E_play(u8 *scene) {
+void Scene1E_play(SCENE_WORK *scene) {
     extern u8 Camera_mode;
     extern u16 Pad_script_held;
     extern Entry_80100168 St0c_event_actors_b[];
@@ -127,12 +129,12 @@ void Scene1E_play(u8 *scene) {
     void **slot;
     s8 i;
 
-    switch (scene[5]) {
+    switch (scene->substep) {
     case 0:
         Sce_camera_start(0, 0, 0);
         Sce_camera_script = D_8010BF2C;
-        *(u8 **)(scene + 0xA4) = D_8010C078;
-        *(s32 *)(scene + 0xC) = 0;
+        scene->cue = D_8010C078;
+        scene->timer = 0;
         if (Pl_control_take_try(player)) {
             vehicle = (Object_80100168 *)Shot_alloc();
             St0c_event_shot = vehicle;
@@ -198,17 +200,17 @@ void Scene1E_play(u8 *scene) {
                     object->fineZ = object->z << 16;
                 }
             } while (--i >= 0);
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 1:
         Obj_work_flag_change(8, 1);
-        scene[5]++;
+        scene->substep++;
         break;
     case 2:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             MojiTaskExec2(0, 6);
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 3:
@@ -216,13 +218,13 @@ void Scene1E_play(u8 *scene) {
             Camera_mode = 1;
             Camera_reset();
             MojiTaskExec2(0, 9);
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 4:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             if (!(*(s32 *)&Moji_flag & 0xFF)) {
-                scene[5]++;
+                scene->substep++;
                 player->x8 = 3;
                 player->x9 = 1;
                 player->xBD |= 0x10;
@@ -237,19 +239,19 @@ void Scene1E_play(u8 *scene) {
                 player->goalFineY = player->goalY << 16;
                 player->goalFineZ = player->goalZ << 16;
             } else {
-                scene[5] = 0;
-                scene[4]++;
+                scene->substep = 0;
+                scene->step++;
             }
         }
         break;
     case 5:
-        scene[5]++;
+        scene->substep++;
         player->x9++;
         break;
     case 6:
         player->xBD |= 0x20;
         Pad_script_held = player->x124;
-        scene[5]++;
+        scene->substep++;
         break;
     case 7:
         if (player->z < 0x1C20) {
@@ -257,16 +259,16 @@ void Scene1E_play(u8 *scene) {
             St0c_event_shot->flags |= 6;
             Sce_camera_start(0, 0, 0);
             Sce_camera_script = D_8010BF78;
-            *(u8 **)(scene + 0xA4) = D_8010C088;
-            *(s32 *)(scene + 0xC) = 0;
-            scene[6] = 0xF0;
-            scene[5]++;
+            scene->cue = D_8010C088;
+            scene->timer = 0;
+            scene->cue_step = 0xF0;
+            scene->substep++;
         }
         break;
     case 8:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             MojiTaskExec2(0, 0xA);
-            scene[5]++;
+            scene->substep++;
             player->x = player->goalX = -0x188C;
             player->goalY = player->y = -1;
             player->goalZ = player->z = 0x18C0;
@@ -282,15 +284,15 @@ void Scene1E_play(u8 *scene) {
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             St0c_event_shot->xC = 0;
             Sound_call2(0x17B, &St0c_event_shot->x);
-            scene[5]++;
+            scene->substep++;
             Sce_cue_next();
         }
         break;
     case 10:
-        if (scene[6] == 0) {
-            scene[5]++;
+        if (scene->cue_step == 0) {
+            scene->substep++;
         } else {
-            scene[6]--;
+            scene->cue_step--;
         }
         break;
     case 11:
@@ -299,23 +301,23 @@ void Scene1E_play(u8 *scene) {
         Obj_work_flag_change(8, 2);
         Camera_mode = 1;
         Camera_return_from_last();
-        scene[0] = 0;
+        scene->active = 0;
         break;
     }
     Sce_camera_move();
     Sce_cue_update();
-    if (Sce_skip_check() && scene[5] >= 2) {
+    if (Sce_skip_check() && scene->substep >= 2) {
         Sound_call2(0x188, &St0c_event_shot->x);
         Moji_task_kill(0);
         Camera_mode = 1;
         Camera_reset();
-        scene[4] = 2;
-        scene[5] = 0;
+        scene->step = 2;
+        scene->substep = 0;
     }
 }
 /* Scene 0x1E, step 1: fades the screen, asks for an area change to stage 3, area 1, then ends the
  * scene and lets the player go. */
-void Scene1E_leave(u8 *scene) {
+void Scene1E_leave(SCENE_WORK *scene) {
     extern u8 Moji_flag[8];
     extern struct PL_WORK2 Player_work;
     extern s16 Screen_fade_state;
@@ -337,10 +339,10 @@ void Scene1E_leave(u8 *scene) {
     s32 Pl_control_return();
 
     if (!(*(s32 *)Moji_flag & 0x08000000)) {
-        if (scene[5] == 0) {
+        if (scene->substep == 0) {
             Screen_fade_start(0xA);
-            scene[5]++;
-        } else if (scene[5] == 1) {
+            scene->substep++;
+        } else if (scene->substep == 1) {
             Area_change_state = 1;
             Area_change_stage_no = 3;
             Area_change_area_no = 1;
@@ -353,10 +355,10 @@ void Scene1E_leave(u8 *scene) {
             Area_change_fade_in = 2;
             Game_exit_stage_no = 3;
             Game_exit_area_no = 1;
-            scene[5]++;
+            scene->substep++;
         } else if (Area_change_state == 2 && Screen_fade_state == 0) {
             Area_change_state++;
-            scene[0] = 0;
+            scene->active = 0;
             ((void (*)(void *))Pl_control_return)(&Player_work);
         }
     }
@@ -366,7 +368,7 @@ void Scene1E_leave(u8 *scene) {
 
 /* Scene 0x1E, step 2, reached by skipping: puts the player and the kind 0x11 shot straight at
  * their final places, sets the shot to action 3, lets the player go and ends the scene. */
-void Scene1E_skip_end(u8 *scene) {
+void Scene1E_skip_end(SCENE_WORK *scene) {
     extern u8 Player_pos[];
     extern s16 Player_pos_y;
     extern s16 Player_pos_z;
@@ -416,7 +418,7 @@ void Scene1E_skip_end(u8 *scene) {
     *(s16 *)(St0c_event_shot + 0x44) = 0x140;
     ((void (*)(void *))Pl_control_return)(&Player_work);
     Obj_work_flag_change(8, 2);
-    scene[0] = 0;
+    scene->active = 0;
 }
 
 #include "stage_actor_update.h"
@@ -1024,10 +1026,10 @@ extern s32 Player_place_z_fixed;
 
 /* Scene 0x18, cue routine of shot 0 part 0. At cue time 0 changes area (2 in stage 0xB, else 0),
  * sets the player's scripted place and heading; at time 10 starts player script routine 1. */
-void Scene18_cue_0_0(u8 *scene) {
+void Scene18_cue_0_0(SCENE_WORK *scene) {
     u8 *player = (u8 *)&Player_work;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (scene->cue_time == 0) {
         if (*(s8 *)&Game_stage_no == 0xB) {
             Scene18_area_change_seamless(2);
             Player_place_x_fixed = 0xFE000000;
@@ -1041,7 +1043,7 @@ void Scene18_cue_0_0(u8 *scene) {
         }
         *(s16 *)(player + 0x442) = 0x800;
     }
-    if (*(s32 *)(scene + 0x10) == 0xA) {
+    if (scene->cue_time == 0xA) {
         player[0xC] = 1;
         player[0xD] = 0;
     }
@@ -1052,16 +1054,16 @@ EFFECT_REQ *Effect_alloc(void);
 /* Scene 0x18, cue routine of shot 0 part 1. Changes area (6 in stage 0xB, else 1), sets flag 2 on the
  * actor of slot 0, spawns an effect of kind 5 at time 5, and sets that actor to action 1 at time
  * 0x72 and back to 0 at 0xAC. */
-void Scene18_cue_0_1(u8 *scene) {
+void Scene18_cue_0_1(SCENE_WORK *scene) {
     u8 *other;
     u8 *effect;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (scene->cue_time == 0) {
         Scene18_area_change_seamless((s8)Game_stage_no == 0xB ? 6 : 1);
-        other = *(u8 **)(scene + 0x24);
+        other = scene->actors[0];
         other[0] |= 2;
     }
-    if (*(s32 *)(scene + 0x10) == 5) {
+    if (scene->cue_time == 5) {
         effect = (u8 *)Effect_alloc();
         if (effect != 0) {
             effect[0] = 1;
@@ -1074,12 +1076,12 @@ void Scene18_cue_0_1(u8 *scene) {
             *(s16 *)(effect + 0x20) = -0xC8;
         }
     }
-    if (*(s32 *)(scene + 0x10) == 0x72) {
-        other = *(u8 **)(scene + 0x24);
+    if (scene->cue_time == 0x72) {
+        other = scene->actors[0];
         other[9] = 1;
     }
-    if (*(s32 *)(scene + 0x10) == 0xAC) {
-        other = *(u8 **)(scene + 0x24);
+    if (scene->cue_time == 0xAC) {
+        other = scene->actors[0];
         other[9] = 0;
     }
 }
@@ -1087,23 +1089,23 @@ void Scene18_cue_0_1(u8 *scene) {
 /* Scene 0x18, cue routine of shot 0 part 2. Changes area (2 in stage 0xB, else 0), clears flag 2 on
  * the slot 0 actor, starts player script routine 3, and clears flag 1 of the player's first byte
  * from time 1 to time 0x14. */
-void Scene18_cue_0_2(u8 *scene) {
+void Scene18_cue_0_2(SCENE_WORK *scene) {
     u8 *player = (u8 *)&Player_work;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
+    if (scene->cue_time == 0) {
         if (*(s8 *)&Game_stage_no == 0xB) {
             Scene18_area_change_seamless(2);
         } else {
             Scene18_area_change_seamless(0);
         }
-        **(u8 **)(scene + 0x24) &= 0xFD;
+        *scene->actors[0] &= 0xFD;
         player[0xC] = 3;
         player[0xD] = 0;
     }
-    if (*(s32 *)(scene + 0x10) == 1) {
+    if (scene->cue_time == 1) {
         player[0] &= 0xFE;
     }
-    if (*(s32 *)(scene + 0x10) == 0x14) {
+    if (scene->cue_time == 0x14) {
         player[0] |= 1;
     }
 }
@@ -1111,12 +1113,12 @@ void Scene18_cue_0_2(u8 *scene) {
 /* Scene 0x18, cue routine of shot 0 part 3. Sets flag 2 on the actors of slots 1 and 2, changes
  * area (7 in stage 0xB, else 2) and zeroes the player's scripted place. At time 15 moves both
  * actors to their next action; at time 0x46 starts player script routine 2. */
-void Scene18_cue_0_3(u8 *scene) {
+void Scene18_cue_0_3(SCENE_WORK *scene) {
     u8 *player = (u8 *)&Player_work;
 
-    if (*(s32 *)(scene + 0x10) == 0) {
-        **(u8 **)(scene + 0x28) |= 2;
-        **(u8 **)(scene + 0x2C) |= 2;
+    if (scene->cue_time == 0) {
+        *scene->actors[1] |= 2;
+        *scene->actors[2] |= 2;
         if (*(s8 *)&Game_stage_no == 0xB) {
             Scene18_area_change_seamless(7);
         } else {
@@ -1128,11 +1130,11 @@ void Scene18_cue_0_3(u8 *scene) {
         player[0xD] = 0;
         player[0xC] = 0;
     }
-    if (*(s32 *)(scene + 0x10) == 0xF) {
-        (*(u8 **)(scene + 0x28))[9]++;
-        (*(u8 **)(scene + 0x2C))[9]++;
+    if (scene->cue_time == 0xF) {
+        scene->actors[1][9]++;
+        scene->actors[2][9]++;
     }
-    if (*(s32 *)(scene + 0x10) == 0x46) {
+    if (scene->cue_time == 0x46) {
         player[0xC] = 2;
         player[0xD] = 0;
     }
@@ -1153,7 +1155,7 @@ extern u8 Scene18_cue_tbl[];
  * frees the objects of several pools, spawns the scene's entries and puts the player in scripted
  * mode. The loop reads ten entries but the table has three: the rest is camera script, whose class
  * bytes spawn nothing. */
-void Scene18_cue_start(u8 *scene) {
+void Scene18_cue_start(SCENE_WORK *scene) {
     s32 i;
 
     Sce_camera_start(0, 0, 0);
@@ -1163,7 +1165,7 @@ void Scene18_cue_start(u8 *scene) {
     } else {
         Sce_camera_script = D_8010CC3C;
     }
-    *(u8 **)(scene + 0xA4) = Scene18_cue_tbl;
+    scene->cue = Scene18_cue_tbl;
     for (i = 0; i < 10; i++) {
         Sce_actor_spawn((Scene18_actor_tbl + i * 0x14));
     }
@@ -1304,9 +1306,9 @@ void Scene18_main(void *arg) {
 extern s32 (*Actor00_r1_mode_tbl[])();
 
 /* Entry: runs the mode routine, then clears the hit word at 0x35C. */
-void Actor00_r1_main(void *actor) {
-    Actor00_r1_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
-    M2C_FIELD(actor, s32 *, 0x35c) = 0;
+void Actor00_r1_main(OBJ_WORK *actor) {
+    Actor00_r1_mode_tbl[actor->mode]();
+    M2C_FIELD(actor, s32 *, 0x35C) = 0;
 }
 
 extern u8 **Actor_param_tbl;
@@ -1317,46 +1319,46 @@ s32 Actor00_r1_play(void *);
 /* Mode 0: loads the model, life (from the kind's parameter row), body box and sight probe. The
    variant picks the first action: 0 waits, 1 jumps back (with flag 0x100, which lets hits count,
    cleared until that ends), 2 starts in action 3, the one used when life is gone. */
-void Actor00_r1_init(u8 *work) {
-    work[0] |= 2;
+void Actor00_r1_init(OBJ_WORK *work) {
+    work->flags |= 2;
     Obj_model_set((s32)work, 0);
-    M2C_FIELD(work, s32 *, 0x158) = 0x02000200;
-    M2C_FIELD(work, s32 *, 0x15C) = 0x200;
-    M2C_FIELD(work, s16 *, 0x15E) = 0x4210;
-    M2C_FIELD(work, s16 *, 0x54) = 0;
-    M2C_FIELD(work, s16 *, 0x58) = 0;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x200;
+    work->color = 0x4210;
+    work->pitch = 0;
+    work->roll = 0;
     M2C_FIELD(work, s32 *, 0x64) = 0;
-    M2C_FIELD(work, s32 *, 0x44) = 0;
-    M2C_FIELD(work, s32 *, 0x48) = 0;
+    *(s32 *)&work->speed_x = 0;
+    *(s32 *)&work->speed_z = 0;
     M2C_FIELD(work, u16 *, 0x348) = 0x10E;
     M2C_FIELD(work, s32 *, 0x34C) = 0;
     M2C_FIELD(work, s32 *, 0x350) = 0;
     M2C_FIELD(work, s32 *, 0x35C) = 0;
     M2C_FIELD(work, s32 *, 0x360) = 0;
     M2C_FIELD(work, s16 *, 0x37C) = 0;
-    Sight_probe_init(work + 0x36C, 0, -0x60);
+    Sight_probe_init((u8 *)work + 0x36C, 0, -0x60);
     M2C_FIELD(work, s16 *, 0x37E) = 0x12C;
-    M2C_FIELD(work, s16 *, 0xB2) = M2C_FIELD(work, s16 *, 0xB0) = M2C_FIELD(work, s16 *, 0x6E) = Actor_param_tbl[work[2]][0x18];
-    M2C_FIELD(work, u8 **, 0x78) = D_8010CE94;
-    M2C_FIELD(work, s32 *, 0x10) = 0;
-    switch (work[3]) {
+    work->life_before = work->life_max = work->life = Actor_param_tbl[work->kind][0x18];
+    work->body_box = D_8010CE94;
+    work->examine_box = 0;
+    switch (work->variant) {
     case 0:
-        work[8] = 1;
-        work[9] = 0;
-        M2C_FIELD(work, s16 *, 0xA) = 0;
+        work->mode = 1;
+        work->act = 0;
+        *(s16 *)&work->step = 0;
         Obj_anim_set(work, 0, 0);
         break;
     case 1:
-        work[8] = 1;
-        work[9] = 2;
-        M2C_FIELD(work, s16 *, 0xA) = 0;
+        work->mode = 1;
+        work->act = 2;
+        *(s16 *)&work->step = 0;
         Obj_anim_set(work, 0, 0);
         M2C_FIELD(work, u16 *, 0x348) &= 0xFEFF;
         break;
     case 2:
-        work[8] = 1;
-        work[9] = 3;
-        M2C_FIELD(work, s16 *, 0xA) = 0;
+        work->mode = 1;
+        work->act = 3;
+        *(s16 *)&work->step = 0;
         Obj_anim_set(work, 0, 0);
         break;
     }
@@ -1479,13 +1481,13 @@ void Actor00_r1_free(void) {
 #include "stage_bits_state.h"
 /* Waits, holding animation 0, until flag 0x10 is set or the hit word shows damage; then marks the
    action done. */
-void Actor00_r1_act_wait(u8 *actor) {
-    BitsState *state = (BitsState *) (actor + 0x348);
+void Actor00_r1_act_wait(OBJ_WORK *actor) {
+    BitsState *state = (BitsState *) ((u8 *)actor + 0x348);
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        actor[0xA]++;
-        actor[0xAC] = 0;
+        actor->step++;
+        actor->anim_no = 0;
     case 1:
         if ((state->flags & 0x10) || (state->unk14 & 0xFFFFFF)) {
             state->flags |= 1;
@@ -1779,30 +1781,30 @@ typedef struct { s32 w[4]; } Words4_8010B438;
 /* Runs away from the player: turns its heading to point away from them and moves forward. On a wall or a change
    of floor height over 0x10 it goes back to its last position and turns round. On a frame where the random
    halfword is a multiple of 0x200 it changes to action 1, the leap forward. */
-void Actor00_r1_act_back_away(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Actor00_r1_act_back_away(OBJ_WORK *actor) {
+    u8 *state = (u8 *)actor + 0x348;
     u8 *player = (u8 *)&Player_work;
     s32 hit;
 
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
-        actor[0xA] = 1;
-        *(s16 *)(actor + 0x44) = 0xC0;
-        *(s16 *)(actor + 0x66) = 0x18;
-        actor[0xAC] = 9;
+        actor->step = 1;
+        actor->speed_x = 0xC0;
+        M2C_FIELD(actor, s16 *, 0x66) = 0x18;
+        actor->anim_no = 9;
     case 1:
-        *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + Vec_turn_step(player + 0x14, actor + 0x14, *(s16 *)(actor + 0x56), 0x18)) & 0xFFF;
-        Obj_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
+        actor->heading = ((u16)actor->heading + Vec_turn_step(player + 0x14, &actor->x, actor->heading, 0x18)) & 0xFFF;
+        Obj_move_by_heading(actor, actor->speed_x, 0, 0);
         hit = Obj_map_collide(actor);
-        *(s32 *)(actor + 0x20) = (*(s16 *)(actor + 0x16) = Obj_ground_height_get(actor)) << 16;
-        if ((hit & 0xF00) || ((*(s16 *)(actor + 0x16) - *(s16 *)(actor + 0x2E)) >= 0 ? (*(s16 *)(actor + 0x16) - *(s16 *)(actor + 0x2E)) : -(*(s16 *)(actor + 0x16) - *(s16 *)(actor + 0x2E))) > 0x10) {
-            *(Bytes8_8010B438 *)(actor + 0x14) = *(Bytes8_8010B438 *)(actor + 0x2C);
-            *(Words4_8010B438 *)(actor + 0x1C) = *(Words4_8010B438 *)(actor + 0x34);
-            *(s16 *)(actor + 0x56) = (*(u16 *)(actor + 0x56) + 0x800) & 0xFFF;
+        actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
+        if ((hit & 0xF00) || ((actor->y - actor->prev_y) >= 0 ? (actor->y - actor->prev_y) : -(actor->y - actor->prev_y)) > 0x10) {
+            *(Bytes8_8010B438 *)&actor->x = *(Bytes8_8010B438 *)&actor->prev_x;
+            *(Words4_8010B438 *)&actor->x_fixed = *(Words4_8010B438 *)&actor->prev_x_fixed;
+            actor->heading = ((u16)actor->heading + 0x800) & 0xFFF;
         }
         if (!(*(u16 *)(state + 2) & 0x1FF)) {
-            actor[9] = 1;
-            *(s16 *)(actor + 0xA) = 0;
+            actor->act = 1;
+            *(s16 *)&actor->step = 0;
         }
         break;
     }
@@ -1877,8 +1879,8 @@ s32 Actor00_r1_damage_take(u8 *work) {
 }
 
 /* Entry: runs the mode routine of byte 8. */
-void Npc_main(u8 *actor) {
-    Npc_mode_tbl[actor[0x8]]();
+void Npc_main(NPC_WORK *actor) {
+    Npc_mode_tbl[actor->mode]();
 }
 
 typedef struct {
@@ -2045,25 +2047,25 @@ void Npc_act_stand_wait(StageNpc *npc) {
 
 /* Standing, step 2: waits for the timer and the end of the animation. Kind 0x49 plays
  * animation 9 and goes to step 3; other kinds start again at step 0. */
-void Npc_act_stand_gesture(void *actor) {
+void Npc_act_stand_gesture(NPC_WORK *actor) {
     s16 timer;
     s16 left;
 
-    timer = M2C_FIELD(actor, s16 *, 0x350);
-    if (((timer == 0) || (left = timer - 1, M2C_FIELD(actor, s16 *, 0x350) = left, ((left << 0x10) == 0))) && (M2C_FIELD(actor, s8 *, 0xA7) < 0)) {
-        if (M2C_FIELD(actor, u8 *, 2) == 0x49) {
-            M2C_FIELD(actor, s8 *, 0xAC) = 9;
-            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+    timer = actor->timer;
+    if (((timer == 0) || (left = timer - 1, actor->timer = left, ((left << 0x10) == 0))) && (actor->anim_end < 0)) {
+        if (actor->kind == 0x49) {
+            actor->anim_no = 9;
+            actor->step++;
             return;
         }
-        M2C_FIELD(actor, u8 *, 0xA) = 0U;
+        actor->step = 0U;
     }
 }
 
 /* Standing, step 3: when the animation ends, starts again at step 0. */
-void Npc_act_stand_after(WORK *actor) {
-    if (actor->xA7 < 0) {
-        actor->xA = 0;
+void Npc_act_stand_after(NPC_WORK *actor) {
+    if (actor->anim_end < 0) {
+        actor->step = 0;
     }
 }
 
@@ -2147,9 +2149,9 @@ void Npc_act_patrol_walk(NpcActor *actor) {
 }
 
 /* Counts the timer at 0x350 down and then goes back to step 1. */
-void Npc_act_patrol_wait(WORK *actor) {
-    if (--actor->x350 == 0) {
-        actor->xA = 1;
+void Npc_act_patrol_wait(NPC_WORK *actor) {
+    if (--actor->timer == 0) {
+        actor->step = 1;
     }
 }
 
@@ -2189,29 +2191,29 @@ void Npc_act_patrol_end_wait(StageNpc *npc) {
 
 /* Patrol, step 7: when the 70 frames end, sets the facing to go back along the line.
  * Kind 0x49 first plays animation 9 (step 10); other kinds turn at once (step 8). */
-void Npc_act_patrol_end_gesture(void *actor) {
+void Npc_act_patrol_end_gesture(NPC_WORK *actor) {
     u16 timer;
     u8 kind;
     u8 kind_now;
     void *state;
 
-    state = actor + 0x348;
-    if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
-        kind = M2C_FIELD(actor, u8 *, 2);
+    state = &actor->talk_flags;
+    if (actor->anim_end < 0) {
+        kind = actor->kind;
         if (kind != 0x49) {
-            M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(kind);
+            actor->anim_no = Npc_idle_anim_get(kind);
         }
     }
     timer = M2C_FIELD(state, u16 *, 8) - 1;
     M2C_FIELD(state, u16 *, 8) = timer;
     if ((timer << 0x10) == 0) {
-        kind_now = M2C_FIELD(actor, u8 *, 2);
+        kind_now = actor->kind;
         if (kind_now == 0x49) {
-            M2C_FIELD(actor, s8 *, 0xAC) = 9;
-            M2C_FIELD(actor, u8 *, 0xA) = 0xAU;
+            actor->anim_no = 9;
+            actor->step = 0xAU;
         } else {
-            M2C_FIELD(actor, s8 *, 0xAC) = Npc_walk_anim_get(kind_now);
-            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+            actor->anim_no = Npc_walk_anim_get(kind_now);
+            actor->step++;
         }
         if (M2C_FIELD(state, s16 *, 0x14) != 0) {
             M2C_FIELD(actor, u16 *, 0x64) = (u16) M2C_FIELD(state, u16 *, 0xA);
@@ -2278,15 +2280,15 @@ void Npc_act_circuit(u8 *o) {
 
 /* Circuit, step 0: the course is two straight sides of (byte 0xE) * 8 frames joined by
  * half turns. Clears the flags for the side, the direction and the turning. */
-void Npc_act_circuit_start(WORK *actor) {
-    actor->x35C = 0;
-    actor->x35E = 0;
-    actor->x362 = 0;
-    actor->x46 = 0;
-    actor->x48 = 0;
-    actor->x366 = actor->xE * 8;
-    actor->x360 = actor->x366;
-    actor->xA++;
+void Npc_act_circuit_start(NPC_WORK *actor) {
+    actor->u.path.back = 0;
+    actor->u.path.left = 0;
+    actor->u.path.reversed = 0;
+    actor->speed_y = 0;
+    actor->speed_z = 0;
+    actor->u.path.length = actor->xE * 8;
+    actor->u.path.side_left = actor->u.path.length;
+    actor->step++;
 }
 
 extern u8 Npc_circuit_choice_tbl[], Npc_circuit_time_tbl[];
@@ -2363,37 +2365,37 @@ void Npc_act_circuit_side(NpcActor *actor) {
 
 /* Circuit, step 3: walks round a half turn, at the turn rate in the byte at 0xF. It
  * stops for 60 frames if the player is in the way. */
-void Npc_act_circuit_bend(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Npc_act_circuit_bend(NPC_WORK *actor) {
+    u8 *state = &actor->talk_flags;
     s16 turn;
 
-    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x64), M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s8 *, 0xF));
-    if ((M2C_FIELD(actor, s16 *, 0x362) == 0 && turn < 0) || (M2C_FIELD(actor, s16 *, 0x362) != 0 && turn > 0)) {
+    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x64), actor->heading, (s8)actor->xF);
+    if ((actor->u.path.reversed == 0 && turn < 0) || (actor->u.path.reversed != 0 && turn > 0)) {
         turn = -turn;
     }
     if (turn == 0) {
         M2C_FIELD(state, s16 *, 0x14) = 1 - M2C_FIELD(state, u16 *, 0x14);
         M2C_FIELD(state, s16 *, 0x18) = M2C_FIELD(state, u16 *, 0x1E);
         M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
-        actor[0xA] = 1;
+        actor->step = 1;
     } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
         if ((u8)func_80105620((void *)actor, 0x40, 0x64)) {
-            actor[0xAC] = Npc_idle_anim_get(actor[2]);
+            actor->anim_no = Npc_idle_anim_get(actor->kind);
             M2C_FIELD(state, s16 *, 8) = 0x3C;
-            actor[0xA] = 6;
+            actor->step = 6;
             return;
         }
     } else {
-        actor[0xA] = 1;
+        actor->step = 1;
     }
-    M2C_FIELD(actor, s16 *, 0x56) = (M2C_FIELD(actor, u16 *, 0x56) + turn) & 0xFFF;
-    Obj_move_by_heading((void *)actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
+    actor->heading = ((u16)actor->heading + turn) & 0xFFF;
+    Obj_move_by_heading((void *)actor, actor->speed_x, 0, 0);
 }
 
 /* Counts the timer at 0x350 down and then goes back to step 1. */
-void Npc_act_circuit_wait(WORK *actor) {
-    if (--actor->x350 == 0) {
-        actor->xA = 1;
+void Npc_act_circuit_wait(NPC_WORK *actor) {
+    if (--actor->timer == 0) {
+        actor->step = 1;
     }
 }
 
@@ -2557,9 +2559,9 @@ void Npc_act_wander_walk(NpcActor *actor) {
 }
 
 /* Counts the timer at 0x350 down and then goes back to step 1. */
-void Npc_act_wander_wait(WORK *actor) {
-    if (--actor->x350 == 0) {
-        actor->xA = 1;
+void Npc_act_wander_wait(NPC_WORK *actor) {
+    if (--actor->timer == 0) {
+        actor->step = 1;
     }
 }
 
@@ -2625,36 +2627,36 @@ void Npc_act_talk_start(NpcActor *actor) {
 
 /* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
  * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
-void Npc_act_talk_listen(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Npc_act_talk_listen(NPC_WORK *actor) {
+    u8 *state = &actor->talk_flags;
     u8 *player = (u8 *)&Player_work;
 
-    if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+    if (!(actor->xD & 0x40)) {
+        ((struct { s16 v; } *)(&actor->heading))->v = ((u16)actor->heading + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
-            actor[0xAC] = Npc_gesture_anim_get(actor[2]);
+            actor->anim_no = Npc_gesture_anim_get(actor->kind);
             state[3] = state[3] + 1;
         }
     }
     if (Talk_work[0] == 0) {
         state[3] = 3;
         *(u16 *)state &= 0xFFFB;
-        actor[0xAC] = Npc_idle_anim_get(actor[2]);
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
     }
 }
 
 /* Townsperson talk, gesture step: keeps turning to the player; when the animation ends goes back
  * to the idle one and the step before; when the message ends skips to the return step. */
-void Npc_act_talk_gesture(void *actor) {
-    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + Vec_turn_step(actor + 0x14, Player_pos, M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E))) & 0xFFF);
-    if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
-        M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
-        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) - 1);
+void Npc_act_talk_gesture(NPC_WORK *actor) {
+    actor->heading = (s16) (((u16) actor->heading + Vec_turn_step(&actor->x, Player_pos, actor->heading, actor->talk_turn_rate)) & 0xFFF);
+    if (actor->anim_end < 0) {
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
+        actor->talk_step--;
     }
     if (*Talk_work == 0) {
-        M2C_FIELD(actor, u8 *, 0x34B) = 3U;
-        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB);
-        M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
+        actor->talk_step = 3U;
+        actor->talk_flags = (u16) (actor->talk_flags & 0xFFFB);
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
     }
 }
 
@@ -2728,21 +2730,21 @@ void Npc_act_talk2_start(NpcActor *actor) {
 
 /* Talk, step 1: faces the player and plays a gesture each time the message opens or turns
  * a page (Moji_flag bit 0x200000); neither with options bit 6. Goes to step 3 at its end. */
-void Npc_act_talk2_listen(u8 *actor) {
-    u8 *state = actor + 0x348;
+void Npc_act_talk2_listen(NPC_WORK *actor) {
+    u8 *state = &actor->talk_flags;
     u8 *player = (u8 *)&Player_work;
 
-    if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+    if (!(actor->xD & 0x40)) {
+        ((struct { s16 v; } *)(&actor->heading))->v = ((u16)actor->heading + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
-            actor[0xAC] = Npc_gesture_anim_get(actor[2]);
+            actor->anim_no = Npc_gesture_anim_get(actor->kind);
             state[3] = state[3] + 1;
         }
     }
     if (Talk_work[0] == 0) {
         state[3] = 3;
         *(u16 *)state &= 0xFFFB;
-        actor[0xAC] = Npc_idle_anim_get(actor[2]);
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
     }
 }
 
@@ -2855,60 +2857,60 @@ void Npc_act_talk_save_start(NpcActor *actor) {
 
 /* Talk with a camera shot, step 1: faces the player and starts the message once the
  * camera has stopped moving. */
-void Npc_act_talk_save_open(ACTOR_WORK *work) {
+void Npc_act_talk_save_open(NPC_WORK *work) {
     PL_WORK2 *player = &Player_work;
 
     if (Camera_in_move() == 0) {
-        Talk_start(&work->x14, 0xD, 0, work->xC);
-        work->x34B++;
+        Talk_start(&work->x, 0xD, 0, work->xC);
+        work->talk_step++;
     }
-    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &player->x14, work->x56, work->x34E)) & 0xFFF;
+    work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
 /* Townsperson talk with the save screen, listening step: keeps turning to the player. When the
  * message ends, ends the camera shot and skips to the return step. When the save screen opens
  * (Game_work.routine_0 is 6), goes to the next step. */
-void Npc_act_talk_save_listen(void *actor) {
-    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + Vec_turn_step(actor + 0x14, Player_pos, M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E))) & 0xFFF);
+void Npc_act_talk_save_listen(NPC_WORK *actor) {
+    actor->heading = (s16) (((u16) actor->heading + Vec_turn_step(&actor->x, Player_pos, actor->heading, actor->talk_turn_rate)) & 0xFFF);
     if (*Talk_work == 0) {
-        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB);
-        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) + 2);
-        M2C_FIELD(actor, s8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
+        actor->talk_flags = (u16) (actor->talk_flags & 0xFFFB);
+        actor->talk_step += 2;
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
         Camera_shot_end();
         return;
     }
     if (Game_work.routine_0 == 6) {
-        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) + 1);
+        actor->talk_step++;
     }
 }
 
 /* Talk with a camera shot, step 3: once back in play after the save screen, shows message
  * 0xDC and returns to step 2. */
-void Npc_act_talk_save_after(ACTOR_WORK *actor) {
+void Npc_act_talk_save_after(NPC_WORK *actor) {
     if (Game_work.routine_0 == 3) {
         MojiTaskKill();
         MojiTaskExec2(0, 0xDC);
-        actor->x34B--;
+        actor->talk_step--;
     }
 }
 
 /* Talk with a camera shot, step 4: turns back and, when the camera is still, frees the
  * player and resumes the old animation and the action in the options. */
-void Npc_act_talk_save_return(ACTOR_WORK *actor) {
+void Npc_act_talk_save_return(NPC_WORK *actor) {
     PL_WORK2 *player = &Player_work;
-    s16 turn = Angle_turn_step(actor->x34C, actor->x56, actor->x34E);
+    s16 turn = Angle_turn_step(actor->talk_saved_heading, actor->heading, actor->talk_turn_rate);
 
     if ((turn == 0) || (actor->xD & 0x80)) {
         if (Camera_in_move() == 0) {
             player->x0 |= 2;
             Player_work.x9 = 0;
             Player_work.xA = 0;
-            actor->xAC = actor->x34A;
-            actor->x348 |= 2;
-            actor->x9 = actor->xD & 7;
+            actor->anim_no = actor->talk_saved_anim;
+            actor->talk_flags |= 2;
+            actor->act = actor->xD & 7;
         }
     }
-    actor->x56 = (actor->x56 + turn) & 0xFFF;
+    actor->heading = (actor->heading + turn) & 0xFFF;
 }
 
 /* Talking to the player: runs the routine for the talk step (byte 0x34B). */
@@ -2932,28 +2934,28 @@ void Npc_act_talk_anim8_start(NpcActor *actor) {
 
 /* Talk with animation 8, step 1: faces the player until the message ends, then plays
  * animation 9. */
-void Npc_act_talk_anim8_listen(ACTOR_WORK *actor) {
-    actor->x56 = (actor->x56 + Vec_turn_step(&actor->x14, &Player_work.x14, actor->x56, actor->x34E)) & 0xFFF;
+void Npc_act_talk_anim8_listen(NPC_WORK *actor) {
+    actor->heading = (actor->heading + Vec_turn_step(&actor->x, &Player_work.x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
     if (Talk_work[0] == 0) {
-        actor->xAC = 9;
-        actor->x348 &= ~4;
-        actor->x34B++;
+        actor->anim_no = 9;
+        actor->talk_flags &= ~4;
+        actor->talk_step++;
     }
 }
 
 /* Talk with animation 8, step 2: turns back; when turned and the animation has ended,
  * resumes the old animation and the action in the options. */
-void Npc_act_talk_anim8_return(void *actor) {
+void Npc_act_talk_anim8_return(NPC_WORK *actor) {
     s16 turn;
 
-    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x34C), M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E));
-    if ((M2C_FIELD(actor, s8 *, 0xA7) < 0) && ((turn << 0x10) == 0)) {
-        M2C_FIELD(actor, u8 *, 0xAC) = Npc_idle_anim_get(M2C_FIELD(actor, u8 *, 2));
-        M2C_FIELD(actor, u8 *, 0xAC) = (u8) M2C_FIELD(actor, u8 *, 0x34A);
-        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) | 2);
-        M2C_FIELD(actor, s8 *, 9) = (s8) (M2C_FIELD(actor, u8 *, 0xD) & 7);
+    turn = Angle_turn_step(actor->talk_saved_heading, actor->heading, actor->talk_turn_rate);
+    if ((actor->anim_end < 0) && ((turn << 0x10) == 0)) {
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
+        actor->anim_no = (u8) actor->talk_saved_anim;
+        actor->talk_flags = (u16) (actor->talk_flags | 2);
+        actor->act = (s8) (actor->xD & 7);
     }
-    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + turn) & 0xFFF);
+    actor->heading = (s16) (((u16) actor->heading + turn) & 0xFFF);
 }
 
 extern NpcActor *Player_examine_obj;
@@ -3276,11 +3278,11 @@ extern void (*Actor10_r1_mode_tbl[])();
 
 /* Saves the last pose and runs the routine for mode byte 8 (the take-off, then the climb away).
  * No caller or table entry of this function was found. */
-void Actor10_r1_main(u8 *actor) {
-    *(ActorVec16 *)(actor + 0x2C) = *(ActorVec16 *)(actor + 0x14);
-    *(ActorVec32 *)(actor + 0x34) = *(ActorVec32 *)(actor + 0x1C);
-    *(ActorVec16 *)(actor + 0x5C) = *(ActorVec16 *)(actor + 0x54);
-    Actor10_r1_mode_tbl[actor[8]](actor);
+void Actor10_r1_main(OBJ_WORK *actor) {
+    *(ActorVec16 *)&actor->prev_x = *(ActorVec16 *)&actor->x;
+    *(ActorVec32 *)&actor->prev_x_fixed = *(ActorVec32 *)&actor->x_fixed;
+    *(ActorVec16 *)&actor->prev_pitch = *(ActorVec16 *)&actor->pitch;
+    Actor10_r1_mode_tbl[actor->mode](actor);
 }
 
 void Obj_anim_set();
@@ -3371,21 +3373,21 @@ extern u8 Actor33_body_box[];
 
 /* Init of actor kind 0x33: model (a second one in stage 0xA area 0), flags and counters of the
  * record at 0x2E8, sight probe and life from Actor_param_tbl. Variant 1 starts with speed 0xA0. */
-void Actor33_init(u8 *actor) {
+void Actor33_init(OBJ_WORK *actor) {
     u8 *body;
     s16 life;
 
-    *(s16 *)(actor + 0x54) = 0;
-    *(s16 *)(actor + 0x58) = 0;
-    actor[0] |= 2;
-    body = actor + 0x2E8;
+    actor->pitch = 0;
+    actor->roll = 0;
+    actor->flags |= 2;
+    body = (u8 *)actor + 0x2E8;
     if (*(u16 *)&Game_stage_no == 0xA) {
         Obj_model_set_extra(actor, 0);
     } else {
         Obj_model_set((s32)actor, 0);
     }
-    *(s32 *)(actor + 0x158) = 0x03000300;
-    *(s32 *)(actor + 0x15C) = 0x300;
+    *(s32 *)&actor->scale_x = 0x03000300;
+    *(s32 *)&actor->scale_z = 0x300;
     body[0x4A] = 8;
     *(s16 *)(body + 0x28) = 2;
     *(s16 *)(body + 0x2A) = 9;
@@ -3400,27 +3402,27 @@ void Actor33_init(u8 *actor) {
     body[0x48] = 0;
     body[0x49] = 0;
     *(s16 *)(body + 0x40) = 0;
-    switch (actor[3]) {
+    switch (actor->variant) {
     case 0:
         break;
     case 1:
-        *(s16 *)(actor + 0x44) = 0xA0;
+        actor->speed_x = 0xA0;
         break;
     }
     *(s16 *)(body + 0x42) = 0;
     Sight_probe_init(body + 0x18, 0xB, -0x60);
-    life = Actor_param_tbl[actor[2]][8] << 4;
-    actor[0xAC] = 0;
-    actor[0x8] = 1;
-    *(s16 *)(actor + 0x15E) = 0x4210;
-    actor[0xAD] = 0;
-    actor[0x9] = 0;
-    actor[0x74] = 0;
-    *(u8 **)(actor + 0x78) = Actor33_body_box;
-    *(s16 *)(actor + 0x6E) = life;
-    *(s16 *)(actor + 0xB0) = life;
-    *(s16 *)(actor + 0xB2) = life;
-    Obj_anim_set_pose(actor, actor[0xAC], 0);
+    life = Actor_param_tbl[actor->kind][8] << 4;
+    actor->anim_no = 0;
+    actor->mode = 1;
+    actor->color = 0x4210;
+    M2C_FIELD(actor, u8 *, 0xAD) = 0;
+    actor->act = 0;
+    actor->airborne = 0;
+    actor->body_box = Actor33_body_box;
+    actor->life = life;
+    actor->life_max = life;
+    actor->life_before = life;
+    Obj_anim_set_pose(actor, actor->anim_no, 0);
     Obj_model_build_yaw(actor);
 }
 
@@ -3571,14 +3573,14 @@ void Actor33_free(void) {
 
 /* Action 0: waits until the player is in sight. Then starts action 1, or, when the
    variant's high digit is set, action 2 with a timer of byte 0xD times 60 frames. */
-void Actor33_act_wait(void *actor) {
-    if (!(M2C_FIELD(actor, u8 *, 3) & 0xF0)) {
+void Actor33_act_wait(OBJ_WORK *actor) {
+    if (!(actor->variant & 0xF0)) {
         if (M2C_FIELD(actor, u8 *, 0x332) & 0x10) {
-            M2C_FIELD(actor, s8 *, 9) = 1;
+            actor->act = 1;
         }
     } else if (M2C_FIELD(actor, u8 *, 0x332) & 0x10) {
-        M2C_FIELD(actor, s8 *, 9) = 2;
-        M2C_FIELD(actor, s16 *, 0x32E) = (s16) (M2C_FIELD(actor, s8 *, 0xD) * 0x3C);
+        actor->act = 2;
+        M2C_FIELD(actor, s16 *, 0x32E) = (s16) ((s8)actor->xD * 0x3C);
     }
 }
 
@@ -3734,27 +3736,27 @@ M2C_UNK Actor33_act_attack(void *);
 /* Action 2: for the frames counted at 0x32E, turns body and head toward the player and drives
  * forward; goes to action 1 when the player is in sight. When the count is 0, goes back to
  * action 0. */
-void Actor33_act_chase(void *actor) {
+void Actor33_act_chase(OBJ_WORK *actor) {
     s32 headTurn;
     s32 heading;
 
     if (M2C_FIELD(actor, s16 *, 0x32E) != 0) {
         if ((M2C_FIELD(actor, u8 *, 0x333) & 0x18) == 0x18) {
-            Sound_call2(0xDB, actor + 0x14);
+            Sound_call2(0xDB, &actor->x);
         }
-        heading = (M2C_FIELD(actor, u16 *, 0x56) + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor + 0x14, Player_pos, M2C_FIELD(actor, u16 *, 0x56) & 0xFFF, 0xC)) & 0xFFF;
-        M2C_FIELD(actor, u16 *, 0x56) = heading;
-        headTurn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor + 0x14, Player_pos, (heading + M2C_FIELD(actor, s16 *, 0x32C)) & 0xFFF, 0xC);
-        M2C_FIELD(actor, s16 *, 0x44) = 0xA0;
+        heading = ((u16)actor->heading + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->x, Player_pos, (u16)actor->heading & 0xFFF, 0xC)) & 0xFFF;
+        actor->heading = heading;
+        headTurn = ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->x, Player_pos, (heading + M2C_FIELD(actor, s16 *, 0x32C)) & 0xFFF, 0xC);
+        actor->speed_x = 0xA0;
         M2C_FIELD(actor, s16 *, 0x32C) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x32C) + headTurn) & 0xFFF);
         Obj_move_by_heading(actor, 0xA0, 0, 0);
         M2C_FIELD(actor, s16 *, 0x32E) = (s16) ((u16) M2C_FIELD(actor, s16 *, 0x32E) - 1);
         if (M2C_FIELD(actor, u8 *, 0x332) & 0x10) {
-            M2C_FIELD(actor, s8 *, 9) = 1;
+            actor->act = 1;
             Actor33_act_attack(actor);
         }
     } else {
-        M2C_FIELD(actor, s8 *, 9) = 0;
+        actor->act = 0;
         M2C_FIELD(actor, s8 *, 0x330) = 0;
         Actor33_act_wait(actor);
     }
@@ -3851,29 +3853,29 @@ void Actor33_act_shoot(void *arg) {
 
 /* Action 4, after running into a wall: drives backward while the timer lasts, with
    the tread sound, keeping to the floor. Then returns to action 1. */
-void Actor33_act_back_away(u8 *actor) {
+void Actor33_act_back_away(OBJ_WORK *actor) {
     s16 floorY;
     s8 soundTimer;
-    u8 *body = actor + 0x2E8;
+    u8 *body = (u8 *)actor + 0x2E8;
 
     if (M2C_FIELD(actor, s16 *, 0x32E) != 0) {
         soundTimer = M2C_FIELD(actor, s8 *, 0x330);
         if (soundTimer == 0) {
-            Sound_call2(0xDB, actor + 0x14);
+            Sound_call2(0xDB, &actor->x);
             M2C_FIELD(actor, s8 *, 0x330) = 0x30;
         } else {
             M2C_FIELD(actor, s8 *, 0x330) = soundTimer - 1;
         }
-        Vec_move_by_heading(actor + 0x14, actor + 0x1C, M2C_FIELD(actor, s16 *, 0x56) + 0x800, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
+        Vec_move_by_heading(&actor->x, &actor->x_fixed, actor->heading + 0x800, actor->speed_x, 0, 0);
         if (!(Obj_map_collide(actor) & 0x3000)) {
             floorY = Obj_ground_height_get(actor);
-            M2C_FIELD(actor, s16 *, 0x16) = floorY;
-            M2C_FIELD(actor, s32 *, 0x20) = (s32) (floorY << 0x10);
+            actor->y = floorY;
+            actor->y_fixed = (s32) (floorY << 0x10);
         }
         M2C_FIELD(body, s16 *, 0x46) = (s16) (M2C_FIELD(body, u16 *, 0x46) - 1);
         return;
     }
-    M2C_FIELD(actor, s8 *, 9) = 1;
+    actor->act = 1;
     M2C_FIELD(actor, s8 *, 0x336) = 0;
     M2C_FIELD(actor, s8 *, 0x33B) = 0;
 }
@@ -3882,19 +3884,19 @@ void Actor33_act_back_away(u8 *actor) {
    for the frames counted at body 0x4B, losing speed; step 2 waits for its animation
    to end. Each then goes back to action 1. The actor is put on the floor unless the
    map test reports an up or down push. */
-void Actor33_act_hurt(u8 *actor) {
-    u8 *body = actor + 0x2E8;
+void Actor33_act_hurt(OBJ_WORK *actor) {
+    u8 *body = (u8 *)actor + 0x2E8;
     s32 y;
 
     body[0x48] = 0;
-    switch (actor[0xA]) {
+    switch (actor->step) {
     case 0:
         if (body[0x4B] != 0) {
             body[0x4B]--;
-            Vec_move_by_heading(actor + 0x14, actor + 0x1C, *(s16 *)(actor + 0x56) + 0x800, *(s16 *)(actor + 0x44), 0, 0);
-            *(s16 *)(actor + 0x44) -= 0xA;
+            Vec_move_by_heading(&actor->x, &actor->x_fixed, actor->heading + 0x800, actor->speed_x, 0, 0);
+            actor->speed_x -= 0xA;
         } else {
-            actor[0x9] = 1;
+            actor->act = 1;
             body[0x4E] = 0;
             body[0x53] = 0;
             body[0x4A] &= ~4;
@@ -3903,34 +3905,34 @@ void Actor33_act_hurt(u8 *actor) {
     case 1:
         if (body[0x4B] != 0) {
             body[0x4B]--;
-            Vec_move_by_heading(actor + 0x14, actor + 0x1C, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x44), 0, 0);
-            *(s16 *)(actor + 0x44) -= 0xA;
+            Vec_move_by_heading(&actor->x, &actor->x_fixed, actor->heading, actor->speed_x, 0, 0);
+            actor->speed_x -= 0xA;
         } else {
-            actor[0x9] = 1;
+            actor->act = 1;
             body[0x4E] = 0;
             body[0x53] = 0;
             body[0x4A] &= ~4;
         }
         break;
     case 2:
-        if (actor[0xAD] != actor[0xAC]) {
-            Obj_anim_set_pose(actor, actor[0xAC], 0);
-            actor[0xAD] = actor[0xAC];
-        } else if (*(s8 *)(actor + 0xA7) == -1) {
-            actor[0x9] = 1;
+        if (M2C_FIELD(actor, u8 *, 0xAD) != actor->anim_no) {
+            Obj_anim_set_pose(actor, actor->anim_no, 0);
+            M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+        } else if (actor->anim_end == -1) {
+            actor->act = 1;
             body[0x4E] = 0;
             body[0x53] = 0;
             body[0x4A] &= ~4;
-            actor[0xAC] = 0;
+            actor->anim_no = 0;
             Obj_anim_set_pose(actor, 0, 0);
-            actor[0xAD] = actor[0xAC];
+            M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
         }
         break;
     }
     if (!(Obj_map_collide(actor) & 0x3000)) {
         y = Obj_ground_height_get(actor);
-        *(s16 *)(actor + 0x16) = y;
-        *(s32 *)(actor + 0x20) = y << 16;
+        actor->y = y;
+        actor->y_fixed = y << 16;
     }
 }
 
@@ -3941,29 +3943,29 @@ void Obj_riders_release(u8 *);
 /* Action 6, death: leaves a blast at its centre and throws out its pickups. Then it
    turns its own record into actor kind 0, variant 1, routine 1, placed at the point
    at 0x190 and moved back and up from there. */
-void Actor33_act_die(u8 *actor) {
+void Actor33_act_die(OBJ_WORK *actor) {
     u8 *effect = Effect_alloc();
 
     if (effect != NULL) {
         effect[0] = 5;
         effect[2] = 0x80;
         effect[3] = 0x40;
-        *(Pos_8010A5B0 *)(effect + 0x38) = *(Pos_8010A5B0 *)(actor + 0x188);
-        Obj_drops_spawn(actor, actor + 0x180, effect);
+        *(Pos_8010A5B0 *)(effect + 0x38) = M2C_FIELD(actor, Pos_8010A5B0 *, 0x188);
+        Obj_drops_spawn(actor, (u8 *)actor + 0x180, effect);
     }
     Obj_riders_release(actor);
-    actor[0] = 1;
-    actor[2] = 0;
-    actor[3] = 1;
-    actor[4] = 1;
-    *(s32 *)(actor + 8) = 0;
-    *(s32 *)(actor + 0xC) = 0;
-    *(Pos_8010A5B0 *)(actor + 0x14) = *(Pos_8010A5B0 *)(actor + 0x190);
-    ((Actor_8010A5B0 *)actor)->fx = *(s16 *)(actor + 0x188) << 16;
-    ((Actor_8010A5B0 *)actor)->fy = *(s16 *)(actor + 0x18A) << 16;
-    ((Actor_8010A5B0 *)actor)->fz = *(s16 *)(actor + 0x18C) << 16;
+    actor->flags = 1;
+    actor->kind = 0;
+    actor->variant = 1;
+    actor->x4 = 1;
+    *(s32 *)&actor->mode = 0;
+    *(s32 *)&actor->xC = 0;
+    *(Pos_8010A5B0 *)&actor->x = M2C_FIELD(actor, Pos_8010A5B0 *, 0x190);
+    ((Actor_8010A5B0 *)actor)->fx = M2C_FIELD(actor, s16 *, 0x188) << 16;
+    ((Actor_8010A5B0 *)actor)->fy = M2C_FIELD(actor, s16 *, 0x18A) << 16;
+    ((Actor_8010A5B0 *)actor)->fz = M2C_FIELD(actor, s16 *, 0x18C) << 16;
     Obj_move_by_heading(actor, (M2C_UNK)-0x300, (M2C_UNK)-0x400, (M2C_UNK)0);
-    *(Pos_8010A5B0 *)(actor + 0x54) = *(Pos_8010A5B0 *)(actor + 0x54);
+    *(Pos_8010A5B0 *)&actor->pitch = *(Pos_8010A5B0 *)&actor->pitch;
 }
 
 s32 Obj_aim_bearing_flags(void *, void *, void *, void *);
@@ -3974,7 +3976,7 @@ extern ActorVector Player_aim_point;
  * view cone and the cooldown is over, saves the action and step and goes to action 3 (the shot).
  * Unless it is in action 3: starts a burst when the player is in the body's cone, then runs the
  * burst routine. */
-void Actor33_attack_pick(void *actor) {
+void Actor33_attack_pick(OBJ_WORK *actor) {
     u8 action;
     u8 gunFlags;
     void *work;
@@ -3982,15 +3984,15 @@ void Actor33_attack_pick(void *actor) {
 
     Player_aim_point = *(ActorVector *)&Player_pos;
     M2C_FIELD(actor, ActorVector *, 0xC4) = M2C_FIELD(actor, ActorVector *, 0x188);
-    work = actor + 0x2E8;
+    work = (u8 *)actor + 0x2E8;
     player = (u8 *)&Player_work;
-    if (((u32) M2C_FIELD(actor, u32 *, 0x80) <= 0x7FFFFFU) && (M2C_FIELD(actor, u8 *, 6) & 0x80)) {
-        if (Obj_bearing_flags_heading(actor, player, actor + 0x310, actor + 0x318, M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(actor, s16 *, 0x32C)) & 2) {
+    if (((u32) actor->player_dist <= 0x7FFFFFU) && (actor->enable & 0x80)) {
+        if (Obj_bearing_flags_heading(actor, player, (u8 *)actor + 0x310, (u8 *)actor + 0x318, actor->heading + M2C_FIELD(actor, s16 *, 0x32C)) & 2) {
             if (M2C_FIELD(actor, u8 *, 0x33B) == 0) {
-                action = M2C_FIELD(actor, u8 *, 9);
-                M2C_FIELD(actor, u8 *, 9) = 3U;
+                action = actor->act;
+                actor->act = 3U;
                 M2C_FIELD(actor, u8 *, 0x334) = action;
-                M2C_FIELD(actor, u8 *, 0x335) = (u8) M2C_FIELD(actor, u8 *, 0xA);
+                M2C_FIELD(actor, u8 *, 0x335) = (u8) actor->step;
                 M2C_FIELD(actor, u8 *, 0x336) = (u8) (M2C_FIELD(actor, u8 *, 0x336) | 4);
             } else {
                 goto block_6;
@@ -4000,7 +4002,7 @@ block_6:
             M2C_FIELD(work, u8 *, 0x53) = (u8) (M2C_FIELD(work, u8 *, 0x53) - 1);
         }
     }
-    if (M2C_FIELD(actor, u8 *, 9) != 3) {
+    if (actor->act != 3) {
         M2C_FIELD(actor, ActorVector *, 0xC4) = M2C_FIELD(actor, ActorVector *, 0x180);
         if (Obj_aim_bearing_flags(actor, player, work + 0x28, work + 0x30) & 2) {
             gunFlags = M2C_FIELD(work, u8 *, 0x4E);
@@ -4012,8 +4014,8 @@ block_6:
             }
         }
     }
-    if (M2C_FIELD(actor, u8 *, 9) == 3) {
-        M2C_FIELD(actor, s8 *, 0xAC) = 1;
+    if (actor->act == 3) {
+        actor->anim_no = 1;
         M2C_FIELD(work, s8 *, 0x52) = 3;
         M2C_FIELD(work, u8 *, 0x53) = 0U;
         M2C_FIELD(work, u8 *, 0x4E) = (u8) (M2C_FIELD(work, u8 *, 0x4E) & 0xF5);
@@ -4103,33 +4105,33 @@ void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
    runs the routine for its mode, builds the model and draws the shadow. While flag 8
    at 0x36A is set it plays a sound as the turret turns, adds its hit sphere and
    clears the hit word. */
-void Actor3B_main(u8 *actor) {
-    u8 *body = actor + 0x308;
-    s16 *pos = (s16 *)(actor + 0x14);
+void Actor3B_main(OBJ_WORK *actor) {
+    u8 *body = (u8 *)actor + 0x308;
+    s16 *pos = (s16 *)(&actor->x);
 
-    *(ActorVector *)(actor + 0x2C) = *(ActorVector *)(actor + 0x14);
-    *(ActorFixed *)(actor + 0x34) = *(ActorFixed *)(actor + 0x1C);
-    *(ActorVector *)(actor + 0x5C) = *(ActorVector *)(actor + 0x320);
-    *(u16 *)(actor + 0x15E) = 0x4210;
-    Actor3B_mode_tbl[actor[8]](actor);
-    Mem_copy_words(actor + 0x310, (void *)0x1F800120, 8);
+    *(ActorVector *)&actor->prev_x = *(ActorVector *)&actor->x;
+    *(ActorFixed *)&actor->prev_x_fixed = *(ActorFixed *)&actor->x_fixed;
+    *(ActorVector *)&actor->prev_pitch = M2C_FIELD(actor, ActorVector *, 0x320);
+    actor->color = 0x4210;
+    Actor3B_mode_tbl[actor->mode](actor);
+    Mem_copy_words((u8 *)actor + 0x310, (void *)0x1F800120, 8);
     Obj_model_build_yaw(actor);
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj((UpdateActor *)actor, 0x50, 0x200, 0);
     }
-    if (actor[0x36A] & 8) {
-        if (*(s32 *)(actor + 0x5C) != *(s32 *)(actor + 0x320)) {
-            if (*(s8 *)(actor + 0x370) == 0) {
+    if (M2C_FIELD(actor, u8 *, 0x36A) & 8) {
+        if (*(s32 *)&actor->prev_pitch != M2C_FIELD(actor, s32 *, 0x320)) {
+            if (M2C_FIELD(actor, s8 *, 0x370) == 0) {
                 Sound_call2(0x147, pos);
-                actor[0x370] = 0xA;
+                M2C_FIELD(actor, u8 *, 0x370) = 0xA;
             } else {
-                (*(s8 *)(actor + 0x370))--;
+                (M2C_FIELD(actor, s8 *, 0x370))--;
             }
         } else {
-            actor[0x370] = 0;
+            M2C_FIELD(actor, u8 *, 0x370) = 0;
         }
-        *(ActorVector *)body = *(ActorVector *)(actor + 0x190);
-        Hit_sphere_add(body, 0xA0, 0, 0x8000, actor[1], (s32 *)(body + 0x28),
+        *(ActorVector *)body = M2C_FIELD(actor, ActorVector *, 0x190);
+        Hit_sphere_add(body, 0xA0, 0, 0x8000, actor->id, (s32 *)(body + 0x28),
                       *(u16 *)(body + 0x5C) | 0x04080000, 0, 0);
     }
     *(s32 *)(body + 0x28) = 0;
@@ -4138,50 +4140,50 @@ void Actor3B_main(u8 *actor) {
 /* Mode 0 of the second turret actor: loads the model, clears the turret angles and
    work at 0x308, takes its contact attack and life from the parameter table and sets
    up its sight probe. */
-void Actor3B_init(u8 *actor) {
+void Actor3B_init(OBJ_WORK *actor) {
     u8 value;
     s32 link;
     u16 size;
 
-    *(s16 *)(actor + 0x54) = 0;
-    *(s16 *)(actor + 0x58) = 0;
-    actor[0] |= 2;
+    actor->pitch = 0;
+    actor->roll = 0;
+    actor->flags |= 2;
     Obj_model_set(actor, 0);
-    *(s32 *)(actor + 0x328) = 0;
-    size = *(u16 *)(actor + 0x328);
-    link = *(s32 *)(actor + 0x80);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x200;
-    actor[0x36A] = 8;
-    *(s16 *)(actor + 0x366) = 0x28;
-    *(s16 *)(actor + 0x34C) = 2;
-    *(s16 *)(actor + 0x34E) = 9;
-    *(s16 *)(actor + 0x350) = 4;
-    *(s32 *)(actor + 0x310) = 0;
-    *(s32 *)(actor + 0x314) = 0;
-    *(s32 *)(actor + 0x318) = 0;
-    *(s32 *)(actor + 0x31C) = 0;
-    *(s32 *)(actor + 0x320) = 0;
-    *(s32 *)(actor + 0x324) = 0;
-    *(s32 *)(actor + 0x32C) = 0;
-    *(s32 *)(actor + 0x330) = 0;
-    *(s32 *)(actor + 0x334) = 0;
-    actor[0x36C] = 0;
-    actor[0x36B] = 0;
-    actor[0x370] = 0;
-    *(s16 *)(actor + 0x368) = size;
+    M2C_FIELD(actor, s32 *, 0x328) = 0;
+    size = M2C_FIELD(actor, u16 *, 0x328);
+    link = (s32)actor->player_dist;
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x200;
+    M2C_FIELD(actor, u8 *, 0x36A) = 8;
+    M2C_FIELD(actor, s16 *, 0x366) = 0x28;
+    M2C_FIELD(actor, s16 *, 0x34C) = 2;
+    M2C_FIELD(actor, s16 *, 0x34E) = 9;
+    M2C_FIELD(actor, s16 *, 0x350) = 4;
+    M2C_FIELD(actor, s32 *, 0x310) = 0;
+    M2C_FIELD(actor, s32 *, 0x314) = 0;
+    M2C_FIELD(actor, s32 *, 0x318) = 0;
+    M2C_FIELD(actor, s32 *, 0x31C) = 0;
+    M2C_FIELD(actor, s32 *, 0x320) = 0;
+    M2C_FIELD(actor, s32 *, 0x324) = 0;
+    M2C_FIELD(actor, s32 *, 0x32C) = 0;
+    M2C_FIELD(actor, s32 *, 0x330) = 0;
+    M2C_FIELD(actor, s32 *, 0x334) = 0;
+    M2C_FIELD(actor, u8 *, 0x36C) = 0;
+    M2C_FIELD(actor, u8 *, 0x36B) = 0;
+    M2C_FIELD(actor, u8 *, 0x370) = 0;
+    M2C_FIELD(actor, s16 *, 0x368) = size;
     ((s32 *)actor)[0x348 / 4] = link;
-    *(s16 *)(actor + 0x364) = Actor_param_tbl[actor[2]][0xA];
-    Sight_probe_init(actor + 0x338, 0xC, -0x60);
-    value = Actor_param_tbl[actor[2]][8];
-    actor[8] = 1;
-    actor[9] = 0;
-    actor[0xA] = 0;
-    *(s16 *)(actor + 0x15E) = 0x4210;
-    *(s32 *)(actor + 0x78) = 0;
-    *(s16 *)(actor + 0x6E) = value << 4;
-    *(s16 *)(actor + 0xB0) = value << 4;
-    *(s16 *)(actor + 0xB2) = value << 4;
+    M2C_FIELD(actor, s16 *, 0x364) = Actor_param_tbl[actor->kind][0xA];
+    Sight_probe_init((u8 *)actor + 0x338, 0xC, -0x60);
+    value = Actor_param_tbl[actor->kind][8];
+    actor->mode = 1;
+    actor->act = 0;
+    actor->step = 0;
+    actor->color = 0x4210;
+    actor->body_box = 0;
+    actor->life = value << 4;
+    actor->life_max = value << 4;
+    actor->life_before = value << 4;
 }
 
 s32 Sight_probe_check_heading(void *, void *, s32);
@@ -4190,30 +4192,30 @@ extern void (*Actor3B_act_tbl[])(u8 *);
 /* Mode 1 of the second turret actor. Notes whether the player is in sight along the
    turret's heading, takes off any damage (low 24 bits of the hit word), starts action
    3 when life is gone, then runs the action. */
-void Actor3B_play(u8 *actor) {
-    u8 *body = actor + 0x308;
+void Actor3B_play(OBJ_WORK *actor) {
+    u8 *body = (u8 *)actor + 0x308;
     s32 damage;
 
-    if (Sight_probe_check_heading(body + 0x30, actor, *(s16 *)(actor + 0x56) + *(s16 *)(body + 0x1A)) == 0) {
+    if (Sight_probe_check_heading(body + 0x30, actor, actor->heading + *(s16 *)(body + 0x1A)) == 0) {
         body[0x62] &= ~0x10;
     } else {
         body[0x62] = (body[0x62] | 0x10) & ~4;
     }
     damage = *(s32 *)(body + 0x28) & 0xFFFFFF;
     if (damage != 0) {
-        *(s16 *)(actor + 0x15E) = 0x7FFF;
-        *(s16 *)(actor + 0xB2) = *(s16 *)(actor + 0x6E);
-        *(s16 *)(actor + 0x6E) -= damage;
+        actor->color = 0x7FFF;
+        actor->life_before = actor->life;
+        actor->life -= damage;
         body[0x62] |= 4;
-        if (*(s16 *)(actor + 0x6E) <= 0) {
-            actor[0x9] = 3;
-            actor[0xA] = 0;
+        if (actor->life <= 0) {
+            actor->act = 3;
+            actor->step = 0;
             body[0x62] &= ~8;
         } else {
-            Sound_call2(0xA0, actor + 0x14);
+            Sound_call2(0xA0, &actor->x);
         }
     }
-    Actor3B_act_tbl[actor[0x9]](actor);
+    Actor3B_act_tbl[actor->act](actor);
 }
 
 /* Mode 2: gives the actor's slot back. */
@@ -4226,14 +4228,14 @@ void Actor3B_gun_pitch_move(void *);
 /* Action 0 of actor kind 0x3B: waits. Remembers a sighting of the player for 0xB4 frames. When the
  * player is seen, is in range and in the view cone, goes to action 1 with three shots. While the
  * player is seen or has just hit it (flag 4), turns the head toward them and sets the gun pitch. */
-void Actor3B_act_wait(void *actor) {
+void Actor3B_act_wait(OBJ_WORK *actor) {
     s8 cooldown;
     u8 flags;
     u8 memory;
     void *work;
     u8 *player;
 
-    work = actor + 0x308;
+    work = (u8 *)actor + 0x308;
     player = (u8 *)&Player_work;
     cooldown = M2C_FIELD(actor, s8 *, 0x36C);
     if (cooldown != 0) {
@@ -4250,18 +4252,18 @@ void Actor3B_act_wait(void *actor) {
         }
     } else {
         M2C_FIELD(actor, u8 *, 0x36B) = 0xB4U;
-        if ((u32) (M2C_FIELD(actor, s32 *, 0x80) + 0xFFFF7FFF) <= 0xA17FFEU) {
+        if ((u32) ((s32)actor->player_dist + 0xFFFF7FFF) <= 0xA17FFEU) {
             Player_aim_point = *(ActorVector *)&Player_pos;
             M2C_FIELD(actor, ActorVector *, 0xC4) = M2C_FIELD(actor, ActorVector *, 0x190);
-            if ((Obj_bearing_flags_heading(actor, player, actor + 0x34C, actor + 0x354, M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(actor, s16 *, 0x322)) & 2) && (M2C_FIELD(actor, s8 *, 0x36C) == 0)) {
-                M2C_FIELD(actor, s8 *, 9) = 1;
+            if ((Obj_bearing_flags_heading(actor, player, (u8 *)actor + 0x34C, (u8 *)actor + 0x354, actor->heading + M2C_FIELD(actor, s16 *, 0x322)) & 2) && (M2C_FIELD(actor, s8 *, 0x36C) == 0)) {
+                actor->act = 1;
                 M2C_FIELD(actor, s8 *, 0x36E) = 0;
                 M2C_FIELD(actor, s8 *, 0x36D) = 3;
             }
         }
     }
     if (M2C_FIELD(work, u8 *, 0x62) & 0x14) {
-        M2C_FIELD(work, s16 *, 0x1A) = (s16) (((u16) M2C_FIELD(work, s16 *, 0x1A) + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(actor + 0x14, player + 0x14, (M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(work, s16 *, 0x1A)) & 0xFFF, 0x10)) & 0xFFF);
+        M2C_FIELD(work, s16 *, 0x1A) = (s16) (((u16) M2C_FIELD(work, s16 *, 0x1A) + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->x, player + 0x14, (actor->heading + M2C_FIELD(work, s16 *, 0x1A)) & 0xFFF, 0x10)) & 0xFFF);
         Actor3B_gun_pitch_move(actor);
     }
 }
@@ -4334,28 +4336,28 @@ void Actor3B_act_shoot(u8 *actor) {
 
 /* Action 2: the wait after a shot; keeps turning the head for a while. Then goes back to action 1
  * if shots are left, else reloads three, sets a cooldown and goes to action 0. */
-void Actor3B_act_shoot_wait(void *actor) {
+void Actor3B_act_shoot_wait(OBJ_WORK *actor) {
     u8 wait;
     void *work;
     s32 heading;
     u8 *player;
 
-    work = actor + 0x308;
+    work = (u8 *)actor + 0x308;
     player = (u8 *)&Player_work;
     if ((M2C_FIELD(actor, u8 *, 0x36A) & 0x14) && ((u8) M2C_FIELD(actor, u8 *, 0x36E) < 0x3CU)) {
-        heading = M2C_FIELD(actor, s16 *, 0x56) + M2C_FIELD(actor, s16 *, 0x322);
-        M2C_FIELD(actor, s16 *, 0x322) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x322) + Vec_turn_step(actor + 0x14, player + 0x14, heading & 0xFFF, 0x10)) & 0xFFF);
+        heading = actor->heading + M2C_FIELD(actor, s16 *, 0x322);
+        M2C_FIELD(actor, s16 *, 0x322) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x322) + Vec_turn_step(&actor->x, player + 0x14, heading & 0xFFF, 0x10)) & 0xFFF);
         Actor3B_gun_pitch_move(actor);
     }
     wait = M2C_FIELD(work, u8 *, 0x66);
     if (wait == 0) {
         if (M2C_FIELD(work, s8 *, 0x65) != 0) {
-            M2C_FIELD(actor, s8 *, 9) = 1;
+            actor->act = 1;
             return;
         }
         M2C_FIELD(work, s8 *, 0x65) = 3;
         M2C_FIELD(work, s8 *, 0x64) = 0x3C;
-        M2C_FIELD(actor, s8 *, 9) = 0;
+        actor->act = 0;
         return;
     }
     M2C_FIELD(work, u8 *, 0x66) = (u8) (wait - 1);
@@ -4367,33 +4369,33 @@ void Actor3B_act_shoot_wait(void *actor) {
    The test of actor after the move does nothing. It keeps actor in use past the call,
    as the original must have, so that the lines before it read through the saved
    register. */
-void Actor3B_act3(u8 *actor) {
+void Actor3B_act3(OBJ_WORK *actor) {
     u8 *blast = Effect_alloc();
 
     if (blast != NULL) {
         blast[0] = 5;
         blast[2] = 0x80;
         blast[3] = 0x40;
-        *(ActorVector *)(blast + 0x38) = *(ActorVector *)(actor + 0x190);
-        Obj_drops_spawn(actor, actor + 0x180, blast);
+        *(ActorVector *)(blast + 0x38) = M2C_FIELD(actor, ActorVector *, 0x190);
+        Obj_drops_spawn(actor, (u8 *)actor + 0x180, blast);
     }
-    if (actor[3] == 0) {
-        actor[0] = 1;
-        actor[2] = 0;
-        actor[3] = 1;
-        actor[4] = 1;
-        *(s32 *)(actor + 0x8) = 0;
-        *(s32 *)(actor + 0xC) = 0;
-        *(ActorVector *)(actor + 0x14) = *(ActorVector *)(actor + 0x190);
-        *(s32 *)(actor + 0x1C) = *(s16 *)(actor + 0x190) << 16;
-        *(s32 *)(actor + 0x20) = *(s16 *)(actor + 0x192) << 16;
-        *(s32 *)(actor + 0x24) = *(s16 *)(actor + 0x194) << 16;
+    if (actor->variant == 0) {
+        actor->flags = 1;
+        actor->kind = 0;
+        actor->variant = 1;
+        actor->x4 = 1;
+        *(s32 *)&actor->mode = 0;
+        *(s32 *)&actor->xC = 0;
+        *(ActorVector *)&actor->x = M2C_FIELD(actor, ActorVector *, 0x190);
+        actor->x_fixed = M2C_FIELD(actor, s16 *, 0x190) << 16;
+        actor->y_fixed = M2C_FIELD(actor, s16 *, 0x192) << 16;
+        actor->z_fixed = M2C_FIELD(actor, s16 *, 0x194) << 16;
         Obj_move_by_heading(actor, -0x300, -0x400, 0);
         if (actor != NULL) {
             blast = NULL;
         }
     } else {
-        actor[8] = 2;
+        actor->mode = 2;
     }
 }
 
@@ -4544,34 +4546,34 @@ void Obj_anim_set();
 
 /* Init: 100 above the floor, keeps that start point at 0x364, forward speed 0x10, random turn rate
  * (-8 to 7) and a random time (1 to 127 frames) to wander. */
-void Actor4E_init(u8 *actor) {
+void Actor4E_init(OBJ_WORK *actor) {
     s32 startY;
 
-    *(s16 *)(actor + 0x54) = 0;
-    *(s16 *)(actor + 0x56) = 0;
-    *(s16 *)(actor + 0x58) = 0;
-    *(s16 *)(actor + 0x64) = 0x80;
-    actor[0] |= 2;
-    *(s16 *)(actor + 0x66) = (rand() & 0xF) - 8;
+    actor->pitch = 0;
+    actor->heading = 0;
+    actor->roll = 0;
+    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    actor->flags |= 2;
+    M2C_FIELD(actor, s16 *, 0x66) = (rand() & 0xF) - 8;
     Obj_model_set((s32)actor, 0);
-    *(s32 *)(actor + 0x158) = 0x01800180;
-    *(s32 *)(actor + 0x15C) = 0x180;
-    *(s16 *)(actor + 0x15E) = 0x4210;
-    *(s32 *)(actor + 0x78) = 0;
+    *(s32 *)&actor->scale_x = 0x01800180;
+    *(s32 *)&actor->scale_z = 0x180;
+    actor->color = 0x4210;
+    actor->body_box = 0;
     startY = Obj_ground_height_get(actor) - 0x64;
-    *(s16 *)(actor + 0x16) = startY;
-    *(s32 *)(actor + 0x20) = startY << 16;
-    *(VecSt03 *)(actor + 0x364) = *(VecSt03 *)(actor + 0x14);
-    *(s16 *)(actor + 0x6E) = 0;
-    *(s16 *)(actor + 0xB0) = 0;
-    *(s16 *)(actor + 0xB2) = 0;
-    *(s16 *)(actor + 0x44) = 0x10;
-    *(s16 *)(actor + 0x46) = 0;
-    *(s16 *)(actor + 0x48) = 0;
-    *(s16 *)(actor + 0x34C) = (rand() & 0x7F) | 1;
+    actor->y = startY;
+    actor->y_fixed = startY << 16;
+    M2C_FIELD(actor, VecSt03 *, 0x364) = *(VecSt03 *)&actor->x;
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
+    actor->speed_x = 0x10;
+    actor->speed_y = 0;
+    actor->speed_z = 0;
+    M2C_FIELD(actor, s16 *, 0x34C) = (rand() & 0x7F) | 1;
     Obj_anim_set(actor, 0, 0);
-    actor[8] = 1;
-    actor[0xB] = 0;
+    actor->mode = 1;
+    actor->xB = 0;
 }
 
 void Actor4E_hover_move(SpinningActor *actor);
@@ -4589,25 +4591,25 @@ void Actor4E_play(SpinningActor *actor) {
 /* Return toward the start position (0x364). Goes back to play at once if the actor is
  * closer to it than byte 0xD allows (in units of 0x80) or that byte is 0; else turns
  * toward it until within 0x100. It flies on all the while. */
-void Actor4E_return(u8 *work) {
-    u8 *pos = work + 0x14;
-    u8 *home = work + 0x364;
+void Actor4E_return(OBJ_WORK *work) {
+    u8 *pos = &work->x;
+    u8 *home = (u8 *)work + 0x364;
 
     M2C_FIELD(work, u32 *, 0x350) = Vec_distance((void *)pos, (void *)home) >> 7;
-    switch (work[9]) {
+    switch (work->act) {
     case 0:
-        if (M2C_FIELD(work, u32 *, 0x350) < M2C_FIELD(work, s8 *, 0xD) || M2C_FIELD(work, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(work, u32 *, 0x350) < (s8)work->xD || (s8)work->xD == 0) {
             goto arrive;
         }
-        work[9]++;
+        work->act++;
         break;
     case 1:
-        M2C_FIELD(work, s16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + Vec_turn_step(pos, home, M2C_FIELD(work, s16 *, 0x56), M2C_FIELD(work, s16 *, 0x64))) & 0xFFF;
+        work->heading = ((u16)work->heading + Vec_turn_step(pos, home, work->heading, M2C_FIELD(work, s16 *, 0x64))) & 0xFFF;
         if (M2C_FIELD(work, u32 *, 0x350) < 2) {
 arrive:
             Actor4E_wander_set((void *)work);
-            work[8] = 1;
-            work[9] = 0;
+            work->mode = 1;
+            work->act = 0;
         }
         break;
     }
@@ -4697,11 +4699,11 @@ extern void (*Shot01_mode_tbl[])();
 
 /* Saves the pose and runs the routine for byte 8 from a table. In some programs no call or table reaches this
    function. */
-void Shot01_main(u8 *actor) {
-    *(PoseVec16 *)(actor + 0x2C) = *(PoseVec16 *)(actor + 0x14);
-    *(PoseVec32 *)(actor + 0x34) = *(PoseVec32 *)(actor + 0x1C);
-    *(PoseVec16 *)(actor + 0x5C) = *(PoseVec16 *)(actor + 0x54);
-    Shot01_mode_tbl[actor[8]](actor);
+void Shot01_main(SHOT_WORK *actor) {
+    *(PoseVec16 *)&actor->prev_x = *(PoseVec16 *)&actor->x;
+    *(PoseVec32 *)&actor->prev_x_fixed = *(PoseVec32 *)&actor->x_fixed;
+    *(PoseVec16 *)&actor->prev_pitch = *(PoseVec16 *)&actor->pitch;
+    Shot01_mode_tbl[actor->mode](actor);
 }
 
 extern u8 Shot01_uv_tbl[], Shot01_uv2_tbl[];
@@ -4770,16 +4772,16 @@ extern u8 D_8010D6D9[], D_8010D6E5[];
 /* Play of shot kind 0x01: animates, moves with its velocity and acceleration until its time runs
  * out or it reaches height 0, and adds its hit sphere. A struck hit word or the map sends it to
  * mode 2; unless flag 4 of byte 0xF is set, a breakable block it meets is damaged. */
-void Shot01_play(u8 *shot) {
+void Shot01_play(SHOT_WORK *shot) {
     s32 frame;
     s32 hit;
 
-    M2C_FIELD(shot, u8 *, 0xB)--;
-    if (!(M2C_FIELD(shot, u8 *, 0xF) & 1)) {
+    shot->xB--;
+    if (!(shot->xF & 1)) {
         M2C_FIELD(shot, u16 *, 0x9A) = (M2C_FIELD(shot, u16 *, 0x9A) + 8) & 0x3F;
     } else {
-        frame = (0xF0 - M2C_FIELD(shot, u8 *, 0xB)) % 6;
-        if (!(M2C_FIELD(shot, u8 *, 0xF) & 8)) {
+        frame = (0xF0 - shot->xB) % 6;
+        if (!(shot->xF & 8)) {
             M2C_FIELD(shot, u8 *, 0x96) = Shot01_uv_tbl[frame * 2];
             M2C_FIELD(shot, u8 *, 0x97) = D_8010D6D9[frame * 2];
         } else {
@@ -4787,35 +4789,35 @@ void Shot01_play(u8 *shot) {
             M2C_FIELD(shot, u8 *, 0x97) = D_8010D6E5[frame * 2];
         }
         M2C_FIELD(shot, s32 *, 0x8C) = 0x2C808080;
-        Shadow_queue_pos(shot + 0x14, 0x30, 0x200, 0);
+        Shadow_queue_pos(&shot->x, 0x30, 0x200, 0);
     }
-    if ((M2C_FIELD(shot, u8 *, 0xB) != 0) && (M2C_FIELD(shot, s16 *, 0x16) < 0)) {
-        M2C_FIELD(shot, u16 *, 0x44) += M2C_FIELD(shot, u16 *, 0x4C);
-        M2C_FIELD(shot, u16 *, 0x46) += M2C_FIELD(shot, u16 *, 0x4E);
-        M2C_FIELD(shot, u16 *, 0x48) += M2C_FIELD(shot, u16 *, 0x50);
-        M2C_FIELD(shot, s32 *, 0x1C) += M2C_FIELD(shot, s16 *, 0x44) << 8;
-        M2C_FIELD(shot, s32 *, 0x20) += M2C_FIELD(shot, s16 *, 0x46) << 8;
-        M2C_FIELD(shot, s32 *, 0x24) += M2C_FIELD(shot, s16 *, 0x48) << 8;
-        Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        M2C_FIELD(shot, u16 *, 0x90) = M2C_FIELD(shot, u16 *, 0x14);
-        M2C_FIELD(shot, u16 *, 0x92) = M2C_FIELD(shot, u16 *, 0x16);
-        M2C_FIELD(shot, u16 *, 0x94) = M2C_FIELD(shot, u16 *, 0x18);
+    if ((shot->xB != 0) && (shot->y < 0)) {
+        shot->speed_x += (u16)shot->accel_x;
+        shot->speed_y += (u16)shot->accel_y;
+        shot->speed_z += (u16)shot->accel_z;
+        shot->x_fixed += shot->speed_x << 8;
+        shot->y_fixed += shot->speed_y << 8;
+        shot->z_fixed += shot->speed_z << 8;
+        Vec_fixed_to_short(&shot->x_fixed, &shot->x);
+        M2C_FIELD(shot, u16 *, 0x90) = (u16)shot->x;
+        M2C_FIELD(shot, u16 *, 0x92) = (u16)shot->y;
+        M2C_FIELD(shot, u16 *, 0x94) = (u16)shot->z;
     } else {
-        M2C_FIELD(shot, u8 *, 0) = 0;
+        shot->flags = 0;
         ((void (*)(void *)) Shot_free)(shot);
     }
     if (M2C_FIELD(shot, s32 *, 0xBC) & 0x02000000) {
         M2C_FIELD(shot, s32 *, 0xBC) = 0;
-        M2C_FIELD(shot, u8 *, 8)++;
+        shot->mode++;
     } else {
-        Hit_sphere_add(shot + 0x14, M2C_FIELD(shot, u16 *, 0x98), 0, 0xA000, M2C_FIELD(shot, u8 *, 1),
-                      (s32 *) (shot + 0xBC), M2C_FIELD(shot, s8 *, 0xE) | 0x08000000, 0, 0x80);
+        Hit_sphere_add(&shot->x, M2C_FIELD(shot, u16 *, 0x98), 0, 0xA000, shot->id,
+                      (s32 *) ((u8 *)shot + 0xBC), (s8)shot->xE | 0x08000000, 0, 0x80);
         M2C_FIELD(shot, s32 *, 0xBC) = 0;
         hit = ((s32 (*)(void *)) Obj_map_hit_check)(shot);
         if (hit != 0) {
-            M2C_FIELD(shot, u8 *, 8)++;
+            shot->mode++;
         }
-        if (!(M2C_FIELD(shot, u8 *, 0xF) & 4)) {
+        if (!(shot->xF & 4)) {
             ((void (*)(s32, s32)) Map_break_hit)(hit, 0x28);
         }
     }
@@ -4826,17 +4828,17 @@ void Shot01_blast_set(WORK *work, EFFECT_REQ *spawned);
 void Shot01_puff_set(WORK *work, EFFECT_REQ *spawned);
 
 /* Mode 2 of shot kind 0x01: leaves a blast (flag 1 of byte 0xF) or a puff, then frees the shot. */
-void Shot01_free(u8 *shot) {
+void Shot01_free(SHOT_WORK *shot) {
     EFFECT_REQ *effect = Effect_alloc();
 
     if (effect != 0) {
-        if (shot[0xF] & 1) {
+        if (shot->xF & 1) {
             Shot01_blast_set((WORK *)shot, effect);
         } else {
             Shot01_puff_set((WORK *)shot, effect);
         }
     }
-    shot[0] = 0;
+    shot->flags = 0;
     ((void (*)(void *))Shot_free)(shot);
 }
 
@@ -4863,8 +4865,8 @@ void Shot01_puff_set(WORK *shot, EFFECT_REQ *effect) {
 
 /* Shot kind 0x11: variant (byte 3) picks between the one that drives a path (0) and the one that
    stands still (1): placed so, or changed to it once the path is done. */
-void Shot11_main(u8 *shot) {
-    Shot11_variant_tbl[shot[0x3]]();
+void Shot11_main(SHOT_WORK *shot) {
+    Shot11_variant_tbl[shot->variant]();
 }
 
 /* Save the pose, run the routine, rebuild the scale matrix, copy the position and apply flags. */
@@ -4875,23 +4877,23 @@ void ScaleMatrix(void *, s32 *);
 /* Variant 0 of shot kind 0x11 (the one that drives a path): keeps the last place and angles, runs the
  * mode, builds the matrix at 1/8 size, then by bits 0 and 1 of byte 0 adds it to the solid objects and
  * draws a shadow. */
-void Shot11_path_main(u8 *shot) {
+void Shot11_path_main(SHOT_WORK *shot) {
     s32 scale[3];
 
-    *(ActorVec16 *)(shot + 0x2C) = *(ActorVec16 *)(shot + 0x14);
-    *(ActorVec32 *)(shot + 0x34) = *(ActorVec32 *)(shot + 0x1C);
-    *(ActorVec16 *)(shot + 0x5C) = *(ActorVec16 *)(shot + 0x54);
-    Shot11_path_mode_tbl[shot[8]](shot);
-    RotMatrixYXZ(shot + 0x54, shot + 0x8C);
+    *(ActorVec16 *)&shot->prev_x = *(ActorVec16 *)&shot->x;
+    *(ActorVec32 *)&shot->prev_x_fixed = *(ActorVec32 *)&shot->x_fixed;
+    *(ActorVec16 *)&shot->prev_pitch = *(ActorVec16 *)&shot->pitch;
+    Shot11_path_mode_tbl[shot->mode](shot);
+    RotMatrixYXZ(&shot->pitch, (u8 *)shot + 0x8C);
     scale[0] = 0x200;
     scale[1] = 0x200;
     scale[2] = 0x200;
-    ScaleMatrix(shot + 0x8C, scale);
-    *(ActorVec16 *)(shot + 0xAC) = *(ActorVec16 *)(shot + 0x14);
-    if (shot[0] & 1) {
+    ScaleMatrix((u8 *)shot + 0x8C, scale);
+    M2C_FIELD(shot, ActorVec16 *, 0xAC) = *(ActorVec16 *)&shot->x;
+    if (shot->flags & 1) {
         Obj_solid_add(shot, 1, -1, 0x01000008);
     }
-    if (shot[0] & 2) {
+    if (shot->flags & 2) {
         Shadow_queue_obj(shot, 0x104, 0x200, 1);
     }
 }
@@ -4922,27 +4924,27 @@ static inline void StartFade_80110D70(u8 *p) {
 /* Init of the path driver: zeroes its turn and speed, takes a model, starts at path point 1 with
    top speed 0x140; sets the hit box, life 0x400, mode 1 and all four places blocked, then runs
    the play routine once (the inline helper's "fade" is not what it does). */
-void Shot11_path_init(u8 *actor) {
+void Shot11_path_init(SHOT_WORK *actor) {
     s32 scale[4];
 
-    *(Bytes8_80110D70 *)(actor + 0xAC) = *(Bytes8_80110D70 *)(actor + 0x14);
-    *(s16 *)(actor + 0x54) = 0;
-    *(s16 *)(actor + 0x56) = 0;
-    *(s16 *)(actor + 0x58) = 0;
-    *(s32 *)(actor + 0x44) = 0;
-    *(s32 *)(actor + 0x48) = 0;
-    *(s32 *)(actor + 0x64) = 0;
-    *(s32 *)(actor + 0x70) = 0;
-    *(s32 *)(actor + 0x74) = 0;
-    *(s16 *)(actor + 0x4C) = 2;
+    M2C_FIELD(actor, Bytes8_80110D70 *, 0xAC) = *(Bytes8_80110D70 *)&actor->x;
+    actor->pitch = 0;
+    actor->heading = 0;
+    actor->roll = 0;
+    *(s32 *)&actor->speed_x = 0;
+    *(s32 *)&actor->speed_z = 0;
+    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    *(s32 *)&actor->airborne = 0;
+    actor->accel_x = 2;
     Obj_model_set((s32)actor, 0);
-    actor[0xEC] = 1;
-    *(s16 *)(actor + 0xEA) = 0x140;
-    RotMatrixYXZ(actor + 0x54, actor + 0x8C);
+    M2C_FIELD(actor, u8 *, 0xEC) = 1;
+    M2C_FIELD(actor, s16 *, 0xEA) = 0x140;
+    RotMatrixYXZ(&actor->pitch, (u8 *)actor + 0x8C);
     scale[0] = 0x200;
     scale[1] = 0x200;
     scale[2] = 0x200;
-    ScaleMatrix(actor + 0x8C, scale);
+    ScaleMatrix((u8 *)actor + 0x8C, scale);
     StartFade_80110D70(actor);
 }
 
@@ -5055,31 +5057,31 @@ void Shot11_block_break_try(void *);
 /* Action 1 of the path variant: speeds up to the value at 0xEA, moves and breaks what block it hits.
  * When the distance to the path point grows again the point is passed: take the next one and go to
  * action 2 to turn to it, or to action 3 at point 0xD. */
-void Shot11_path_act_drive(u8 *shot) {
+void Shot11_path_act_drive(SHOT_WORK *shot) {
     s16 speed;
     s32 distance;
     s32 angle;
     s32 turnGap;
 
-    speed = M2C_FIELD(shot, s16 *, 0x44);
+    speed = shot->speed_x;
     if (speed != M2C_FIELD(shot, s16 *, 0xEA)) {
-        M2C_FIELD(shot, s16 *, 0x44) = speed + M2C_FIELD(shot, u16 *, 0x4C);
+        shot->speed_x = speed + (u16)shot->accel_x;
     }
-    ((void (*)(void *, s32, s32, s32)) Obj_move_by_heading)(shot, M2C_FIELD(shot, s16 *, 0x44), 0, 0);
+    ((void (*)(void *, s32, s32, s32)) Obj_move_by_heading)(shot, shot->speed_x, 0, 0);
     ((void (*)(void *)) Shot11_block_break_try)(shot);
     M2C_FIELD(shot, s32 *, 0xE0) = M2C_FIELD(shot, s32 *, 0xDC);
-    distance = ((s32 (*)(void *, void *)) Vec_distance)((void *) (shot + 0x14), ((u8 *) Shot11_path_tbl + M2C_FIELD(shot, u8 *, 0xEC) * 8));
+    distance = ((s32 (*)(void *, void *)) Vec_distance)((void *) (&shot->x), ((u8 *) Shot11_path_tbl + M2C_FIELD(shot, u8 *, 0xEC) * 8));
     M2C_FIELD(shot, s32 *, 0xDC) = distance;
     if (M2C_FIELD(shot, s32 *, 0xE0) < distance) {
         if (++M2C_FIELD(shot, u8 *, 0xEC) == 0xD) {
-            M2C_FIELD(shot, u8 *, 9) = 3;
-            M2C_FIELD(shot, u16 *, 0x4C) = 0x200;
-            ((void (*)(s32, void *)) Sound_call2)(0x180, (s16 *) (shot + 0x14));
+            shot->act = 3;
+            shot->accel_x = 0x200;
+            ((void (*)(s32, void *)) Sound_call2)(0x180, (s16 *) (&shot->x));
         } else {
-            M2C_FIELD(shot, u8 *, 9) = 2;
-            angle = ((s32 (*)(void *, void *)) Vec_heading)((s16 *) (shot + 0x14), ((u8 *) Shot11_path_tbl + M2C_FIELD(shot, u8 *, 0xEC) * 8)) & 0xFFF;
+            shot->act = 2;
+            angle = ((s32 (*)(void *, void *)) Vec_heading)((s16 *) (&shot->x), ((u8 *) Shot11_path_tbl + M2C_FIELD(shot, u8 *, 0xEC) * 8)) & 0xFFF;
             M2C_FIELD(shot, s16 *, 0xE4) = angle;
-            turnGap = __builtin_abs(M2C_FIELD(shot, s16 *, 0x56) - angle) & 0xFFF;
+            turnGap = __builtin_abs(shot->heading - angle) & 0xFFF;
             M2C_FIELD(shot, s16 *, 0xE6) = turnGap;
             if (turnGap >= 0x800) {
                 M2C_FIELD(shot, s16 *, 0xE6) = 0x1000 - turnGap;

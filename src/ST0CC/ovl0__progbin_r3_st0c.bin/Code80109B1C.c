@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
 /* Split from Code80100BB0.c. Jump tables are aligned to 8 bytes from the
@@ -208,29 +209,29 @@ extern u8 D_8010D740[][8];
 
 /* Path action: reverses, swinging its heading to 0x800, until it is close to the point after the
    one it is heading for; then stops, waits 60 frames in action 3 and may drive at speed 0x400. */
-void Shot11_path_act_reverse(u8 *work) {
-    u8 *st = work + 0xCC;
+void Shot11_path_act_reverse(SHOT_WORK *work) {
+    u8 *st = (u8 *)work + 0xCC;
     u8 *pos;
 
-    if (M2C_FIELD(work, s16 *, 0x44) != 0x140) {
-        M2C_FIELD(work, s16 *, 0x44) += M2C_FIELD(work, u16 *, 0x4C);
+    if (work->speed_x != 0x140) {
+        work->speed_x += (u16)work->accel_x;
     }
-    if (M2C_FIELD(work, s16 *, 0x56) != 0x800) {
-        M2C_FIELD(work, s16 *, 0x56) -= 0xA;
-        if (M2C_FIELD(work, s16 *, 0x56) < 0x800) {
-            M2C_FIELD(work, s16 *, 0x56) = 0x800;
+    if (work->heading != 0x800) {
+        work->heading -= 0xA;
+        if (work->heading < 0x800) {
+            work->heading = 0x800;
         }
     }
-    pos = work + 0x14;
-    Vec_move_by_heading(pos, work + 0x1C, M2C_FIELD(work, s16 *, 0x56) + 0x800, M2C_FIELD(work, s16 *, 0x44), 0, 0);
+    pos = &work->x;
+    Vec_move_by_heading(pos, &work->x_fixed, work->heading + 0x800, work->speed_x, 0, 0);
     Shot11_block_break_try((void *)work);
     M2C_FIELD(st, s32 *, 0x10) = Vec_distance((void *)pos, (void *)D_8010D740[st[0x20]]);
     if (M2C_FIELD(st, s32 *, 0x10) < 0x25D) {
         M2C_FIELD(st, s32 *, 0x14) = M2C_FIELD(st, s32 *, 0x10) = Vec_distance((void *)pos, (void *)D_8010D740[st[0x20] - 1]);
-        work[9] = 3;
+        work->act = 3;
         st[0x21] = 0x3C;
         M2C_FIELD(st, s16 *, 0x1E) = 0x400;
-        M2C_FIELD(work, s16 *, 0x44) = 0;
+        work->speed_x = 0;
     }
 }
 
@@ -301,23 +302,23 @@ void ScaleMatrix(void *, s32 *);
 /* Variant 1 of shot kind 0x11: keeps the last position and angles, runs the mode,
    builds the matrix, then queues the object for the test against solid objects
    (flag bit 0) and its shadow (flag bit 1). */
-void Shot11_examine_main(u8 *actor) {
+void Shot11_examine_main(SHOT_WORK *actor) {
     s32 scale[3];
 
-    *(StepVec16 *)(actor + 0x2C) = *(StepVec16 *)(actor + 0x14);
-    *(StepVec32 *)(actor + 0x34) = *(StepVec32 *)(actor + 0x1C);
-    *(StepVec16 *)(actor + 0x5C) = *(StepVec16 *)(actor + 0x54);
-    D_8010D728[actor[8]](actor);
-    RotMatrixYXZ(actor + 0x54, actor + 0x8C);
+    *(StepVec16 *)&actor->prev_x = *(StepVec16 *)&actor->x;
+    *(StepVec32 *)&actor->prev_x_fixed = *(StepVec32 *)&actor->x_fixed;
+    *(StepVec16 *)&actor->prev_pitch = *(StepVec16 *)&actor->pitch;
+    D_8010D728[actor->mode](actor);
+    RotMatrixYXZ(&actor->pitch, (u8 *)actor + 0x8C);
     scale[0] = 0x200;
     scale[1] = 0x200;
     scale[2] = 0x200;
-    ScaleMatrix(actor + 0x8C, scale);
-    *(StepVec16 *)(actor + 0xAC) = *(StepVec16 *)(actor + 0x14);
-    if (actor[0] & 1) {
+    ScaleMatrix((u8 *)actor + 0x8C, scale);
+    M2C_FIELD(actor, StepVec16 *, 0xAC) = *(StepVec16 *)&actor->x;
+    if (actor->flags & 1) {
         Obj_solid_add((UpdateActor *)actor, 1, -1, 0x20000008);
     }
-    if (actor[0] & 2) {
+    if (actor->flags & 2) {
         Shadow_queue_obj((UpdateActor *)actor, 0x104, 0x200, 1);
     }
 }
@@ -329,26 +330,26 @@ typedef struct { u8 b[8]; } Bytes8_8010A2A4;
 
 /* Init of the standing variant: zeroes motion, takes a model and hit box; mode 3 (examine for a
    message) when byte 0xD is set, else mode 1. */
-void Shot11_examine_init(u8 *actor) {
-    *(Bytes8_8010A2A4 *)(actor + 0xAC) = *(Bytes8_8010A2A4 *)(actor + 0x14);
-    *(s16 *)(actor + 0x54) = 0;
-    *(s16 *)(actor + 0x58) = 0;
-    *(s32 *)(actor + 0x44) = 0;
-    *(s32 *)(actor + 0x48) = 0;
-    *(s32 *)(actor + 0x64) = 0;
-    *(s32 *)(actor + 0x70) = 0;
-    *(s32 *)(actor + 0x74) = 0;
-    actor[0] |= 6;
+void Shot11_examine_init(SHOT_WORK *actor) {
+    M2C_FIELD(actor, Bytes8_8010A2A4 *, 0xAC) = *(Bytes8_8010A2A4 *)&actor->x;
+    actor->pitch = 0;
+    actor->roll = 0;
+    *(s32 *)&actor->speed_x = 0;
+    *(s32 *)&actor->speed_z = 0;
+    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    *(s32 *)&actor->airborne = 0;
+    actor->flags |= 6;
     Obj_model_set((s32)actor, 0);
-    *(void **)(actor + 0x78) = Shot11_body_box;
-    *(void **)(actor + 0x10) = D_8010D7B8;
-    if (*(s8 *)(actor + 0xD) != 0) {
-        actor[8] = 3;
+    actor->body_box = Shot11_body_box;
+    actor->examine_box = D_8010D7B8;
+    if ((s8)actor->xD != 0) {
+        actor->mode = 3;
     } else {
-        actor[8] = 1;
+        actor->mode = 1;
     }
-    actor[0xA] = 0;
-    *(s32 *)(actor + 0xB4) = 0x808080;
+    actor->step = 0;
+    M2C_FIELD(actor, s32 *, 0xB4) = 0x808080;
 }
 
 #include "stage_npc_actor.h"
@@ -405,23 +406,23 @@ void Talk_start(void *, s32, s32, s32);
 extern s8 Talk_work;
 /* Mode 3 of shot kind 0x11, variant 1: when the player examines it, shows the message numbered in
  * byte 0xC, then waits for the message to end before answering again. */
-void Shot11_examine_talk(u8 *shot) {
+void Shot11_examine_talk(SHOT_WORK *shot) {
     u8 *player = Player_work;
 
-    switch (shot[0xA]) {
+    switch (shot->step) {
     case 0:
-        shot[0xA]++;
-        M2C_FIELD(shot, s32 *, 0x44) = 0;
-        M2C_FIELD(shot, s32 *, 0x48) = 0;
+        shot->step++;
+        *(s32 *)&shot->speed_x = 0;
+        *(s32 *)&shot->speed_z = 0;
     case 1:
         if (M2C_FIELD(player, u8 **, 0x184) == shot) {
-            Talk_start(shot + 0x14, 0, 0, M2C_FIELD(shot, s8 *, 0xC));
-            shot[0xA]++;
+            Talk_start(&shot->x, 0, 0, (s8)shot->xC);
+            shot->step++;
         }
         break;
     case 2:
         if (Talk_work == 0) {
-            shot[0xA] = 1;
+            shot->step = 1;
         }
         break;
     }
@@ -437,8 +438,8 @@ extern s32 (*Shot2E_mode_tbl[])();
 
 /* Entry of shot kind 0x2E, the stage's copy of the weapon 2 shot: runs the mode, then queues the test
  * against solid objects. */
-void Shot2E_main(void *shot) {
-    Shot2E_mode_tbl[M2C_FIELD(shot, u8 *, 8)]();
+void Shot2E_main(SHOT_WORK *shot) {
+    Shot2E_mode_tbl[shot->mode]();
     Obj_mover_add(shot);
 }
 
@@ -586,11 +587,11 @@ void Shot2E_effect_spawn(void *arg, s32 variant);
 /* Play of shot kind 0x2E: on a hit, removes itself and makes the hit effect. Else moves by its
  * velocity, adds its attack capsule, and vanishes when its time runs out. Variant bit 0x40 says
  * it came from the shot pool, not the player shots. */
-void Shot2E_play(u8 *shot) {
+void Shot2E_play(SHOT_WORK *shot) {
     u8 time;
 
     if (Shot_hit_check(shot, 0) || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
-        if (shot[3] & 0x40) {
+        if (shot->variant & 0x40) {
             ((s32 (*)())Shot_free)((void *)shot);
         } else {
             Pl_shot_free((void *)shot);
@@ -598,19 +599,19 @@ void Shot2E_play(u8 *shot) {
         Shot2E_effect_spawn(shot, 1);
         return;
     }
-    M2C_FIELD(shot, ShotFixed *, 0x34) = M2C_FIELD(shot, ShotFixed *, 0x1C);
-    M2C_FIELD(shot, ShotVector *, 0x2C) = M2C_FIELD(shot, ShotVector *, 0x14);
-    time = shot[0xB];
-    shot[0xB] = time + 0xFF;
+    *(ShotFixed *)&shot->prev_x_fixed = *(ShotFixed *)&shot->x_fixed;
+    *(ShotVector *)&shot->prev_x = *(ShotVector *)&shot->x;
+    time = shot->xB;
+    shot->xB = time + 0xFF;
     if (time != 0) {
-        M2C_FIELD(shot, s32 *, 0x1C) += M2C_FIELD(shot, s16 *, 0x44) << 8;
-        M2C_FIELD(shot, s32 *, 0x20) += M2C_FIELD(shot, s16 *, 0x46) << 8;
-        M2C_FIELD(shot, s32 *, 0x24) += M2C_FIELD(shot, s16 *, 0x48) << 8;
-        M2C_FIELD(shot, u16 *, 0xAC) = M2C_FIELD(shot, u16 *, 0x14) = M2C_FIELD(shot, u16 *, 0x1E);
-        M2C_FIELD(shot, u16 *, 0xAE) = M2C_FIELD(shot, u16 *, 0x16) = M2C_FIELD(shot, u16 *, 0x22);
-        M2C_FIELD(shot, u16 *, 0xB0) = M2C_FIELD(shot, u16 *, 0x18) = M2C_FIELD(shot, u16 *, 0x26);
+        shot->x_fixed += shot->speed_x << 8;
+        shot->y_fixed += shot->speed_y << 8;
+        shot->z_fixed += shot->speed_z << 8;
+        M2C_FIELD(shot, u16 *, 0xAC) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
+        M2C_FIELD(shot, u16 *, 0xAE) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
+        M2C_FIELD(shot, u16 *, 0xB0) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
     } else {
-        if (shot[3] & 0x40) {
+        if (shot->variant & 0x40) {
             ((s32 (*)())Shot_free)((void *)shot);
         } else {
             Pl_shot_free((void *)shot);
@@ -894,8 +895,8 @@ void Small_obj15_v0_act_back(SWEEP_WORK *object) {
 }
 
 /* Variant 0 of a small object: runs the routine for its action (byte 9). */
-void Small_obj15_v0_main(u8 *obj) {
-    D_8010D81C[obj[0x9]]();
+void Small_obj15_v0_main(SMALL_OBJ_WORK *obj) {
+    D_8010D81C[obj->act]();
 }
 
 /* Does nothing. */
@@ -1008,26 +1009,26 @@ M2C_UNK func_8007BAC8();
 
 /* Init of small object 0x28. Variant 0 gets a model; the others a sprite whose picture is looked
  * up by stage number (freed if the stage has none) and whose size by variant. */
-void Small_obj28_init(u8 *obj) {
+void Small_obj28_init(SMALL_OBJ_WORK *obj) {
     s32 scale[4];
     u8 i;
 
-    obj[0] |= 2;
-    if (obj[3] == 0) {
-        obj[0] |= 4;
-        Obj_model_set((s32)obj, (s32)(obj + 3));
-        *(s32 *)(obj + 0x18) = 0x1000;
-        *(s32 *)(obj + 0x20) = 0x1000;
-        *(s32 *)(obj + 0x28) = 0x1000;
-        *(s32 *)(obj + 0x1C) = 0;
-        *(s32 *)(obj + 0x24) = 0;
-        *(s32 *)(obj + 0x2C) = 0;
-        *(s32 *)(obj + 0x30) = 0;
-        *(s32 *)(obj + 0x34) = 0;
+    obj->flags |= 2;
+    if (obj->variant == 0) {
+        obj->flags |= 4;
+        Obj_model_set((s32)obj, (s32)(&obj->variant));
+        obj->rotation[0] = 0x1000;
+        obj->rotation[2] = 0x1000;
+        obj->rotation[4] = 0x1000;
+        obj->rotation[1] = 0;
+        obj->rotation[3] = 0;
+        M2C_FIELD(obj, s32 *, 0x2C) = 0;
+        M2C_FIELD(obj, s32 *, 0x30) = 0;
+        M2C_FIELD(obj, s32 *, 0x34) = 0;
         scale[0] = scale[1] = scale[2] = 0x300;
-        ScaleMatrix(obj + 0x18, scale);
-        func_8007BAC8(0x400, obj + 0x18);
-        *(s32 *)(obj + 0x40) = 0x808080;
+        ScaleMatrix(&obj->rotation[0], scale);
+        func_8007BAC8(0x400, obj->rotation);
+        obj->color = 0x808080;
     } else {
         for (i = 0; Small_obj28_image_tbl[i].area != *(s8 *)&Game_stage_no; i++) {
             if (Small_obj28_image_tbl[i].area < 0) {
@@ -1035,27 +1036,27 @@ void Small_obj28_init(u8 *obj) {
                 return;
             }
         }
-        obj[0] |= 0x28;
-        obj[0x22] = Small_obj28_size_tbl[obj[3]].width;
-        obj[0x23] = Small_obj28_size_tbl[obj[3]].height;
-        *(s16 *)(obj + 0x24) = Small_obj28_size_tbl[obj[3]].offsetY;
-        *(s16 *)(obj + 0x26) = Small_obj28_size_tbl[obj[3]].offsetX;
-        *(s32 *)(obj + 0x18) = 0x808080;
-        *(s16 *)(obj + 0x1C) = *(u16 *)(obj + 0x38);
-        *(s16 *)(obj + 0x1E) = *(u16 *)(obj + 0x3A);
-        *(s16 *)(obj + 0x20) = *(u16 *)(obj + 0x3C);
-        if (obj[3] != 3) {
-            *(s32 *)(obj + 0x14) = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
+        obj->flags |= 0x28;
+        M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
+        M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
+        *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
+        M2C_FIELD(obj, s16 *, 0x26) = Small_obj28_size_tbl[obj->variant].offsetX;
+        obj->rotation[0] = 0x808080;
+        *(s16 *)&obj->rotation[1] = (u16)obj->x;
+        M2C_FIELD(obj, s16 *, 0x1E) = (u16)obj->y;
+        *(s16 *)&obj->rotation[2] = (u16)obj->z;
+        if (obj->variant != 3) {
+            M2C_FIELD(obj, s32 *, 0x14) = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
                 | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
-            *(s32 *)(obj + 0x14) = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
-            *(u16 *)(obj + 0x1E) -= *(u16 *)(obj + 0x24);
+            M2C_FIELD(obj, s32 *, 0x14) = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
+            M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
         }
     }
-    *(u8 **)(obj + 0x10) = D_8010D854;
-    *(s32 *)(obj + 0x48) = 0;
-    *(s32 *)(obj + 0x4C) = 0;
-    obj[8]++;
+    obj->examine_box = D_8010D854;
+    M2C_FIELD(obj, s32 *, 0x48) = 0;
+    M2C_FIELD(obj, s32 *, 0x4C) = 0;
+    obj->mode++;
 }
 
 #include "stage_effect_pos.h"
@@ -1064,24 +1065,24 @@ void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
 /* Play of small object 0x28: examining it starts mode 2. Animates the sprite (not variant 0 or 3)
  * and adds its hit sphere every frame. */
-void Small_obj28_play(u8 *obj) {
+void Small_obj28_play(SMALL_OBJ_WORK *obj) {
     EffectPos pos;
 
     if ((u8 *)Player_examine_obj == obj) {
-        obj[8]++;
+        obj->mode++;
     }
-    if (obj[3] == 0) {
-        pos = *(EffectPos *)(obj + 0x38);
+    if (obj->variant == 0) {
+        pos = *(EffectPos *)&obj->x;
     } else {
-        pos.x = *(u16 *)(obj + 0x1C);
-        pos.y = *(u16 *)(obj + 0x1E);
-        pos.z = *(u16 *)(obj + 0x20);
+        pos.x = *(u16 *)&obj->rotation[1];
+        pos.y = M2C_FIELD(obj, u16 *, 0x1E);
+        pos.z = *(u16 *)&obj->rotation[2];
         pos.pad = 0;
-        if (obj[3] != 3) {
+        if (obj->variant != 3) {
             Small_obj28_anim_set(obj);
         }
     }
-    Hit_sphere_add(&pos, 0x28, 0, 0x8000, obj[1], obj + 0x48, 0x4000000, 0, 0x80);
+    Hit_sphere_add(&pos, 0x28, 0, 0x8000, obj->id, (u8 *)obj + 0x48, 0x4000000, 0, 0x80);
 }
 
 RODATA_FILE(01);

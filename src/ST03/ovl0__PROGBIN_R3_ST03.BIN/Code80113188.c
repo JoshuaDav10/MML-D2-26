@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
 #include "auto_draft.h"
@@ -52,8 +53,8 @@ void Small_obj0B_mode6(void) {
 }
 
 /* Entry: runs the mode routine. */
-void Small_obj38_main(u8 *obj) {
-    Small_obj38_mode_tbl[obj[0x8]](obj);
+void Small_obj38_main(SMALL_OBJ_WORK *obj) {
+    Small_obj38_mode_tbl[obj->mode](obj);
 }
 
 void ScaleMatrix(void *, s32 *);
@@ -61,26 +62,26 @@ void Obj_model_set(void *, void *);
 
 /* Takes the model of this variant at 1/8 size, turned about Y by byte 0xC in steps of 0x20, then
    mode 1, which does nothing: the model is only drawn. */
-void Small_obj38_init(u8 *obj) {
+void Small_obj38_init(SMALL_OBJ_WORK *obj) {
     s32 scale[4];
 
-    obj[0] |= 6;
-    Obj_model_set(obj, obj + 3);
-    M2C_FIELD(obj, s32 *, 0x18) = 0x1000;
-    M2C_FIELD(obj, s32 *, 0x1C) = 0;
-    M2C_FIELD(obj, s32 *, 0x20) = 0x1000;
-    M2C_FIELD(obj, s32 *, 0x24) = 0;
-    M2C_FIELD(obj, s32 *, 0x28) = 0x1000;
+    obj->flags |= 6;
+    Obj_model_set(obj, &obj->variant);
+    obj->rotation[0] = 0x1000;
+    obj->rotation[1] = 0;
+    obj->rotation[2] = 0x1000;
+    obj->rotation[3] = 0;
+    obj->rotation[4] = 0x1000;
     M2C_FIELD(obj, s32 *, 0x2C) = 0;
     M2C_FIELD(obj, s32 *, 0x30) = 0;
     M2C_FIELD(obj, s32 *, 0x34) = 0;
     scale[0] = scale[1] = scale[2] = 0x200;
-    ScaleMatrix(obj + 0x18, scale);
-    RotMatrixY(M2C_FIELD(obj, s8 *, 0xC) << 5, obj + 0x18);
-    M2C_FIELD(obj, s32 *, 0x40) = 0x808080;
+    ScaleMatrix(&obj->rotation[0], scale);
+    RotMatrixY((s8)obj->xC << 5, obj->rotation);
+    obj->color = 0x808080;
     M2C_FIELD(obj, s32 *, 0x48) = 0;
     M2C_FIELD(obj, s32 *, 0x4C) = 0;
-    obj[8]++;
+    obj->mode++;
 }
 
 /* Does nothing. */
@@ -88,8 +89,8 @@ void Small_obj38_play(void) {
 }
 
 /* Entry: runs the mode routine. */
-void Eve_work04_main(u8 *obj) {
-    Eve_work04_mode_tbl[obj[0x8]](obj);
+void Eve_work04_main(EVE_OBJ_WORK *obj) {
+    Eve_work04_mode_tbl[obj->mode](obj);
 }
 
 extern u16 Palette_buf[];
@@ -167,8 +168,8 @@ s32 Palette_anim_next(PaletteAnim *anim) {
 extern void (**D_8011C8E4[])(u8 *);
 
 /* Event work 0x10: runs the routine that its variant and mode pick. */
-void Eve_work10_main(u8 *work) {
-    D_8011C8E4[work[3]][work[8]](work);
+void Eve_work10_main(EVE_OBJ_WORK *work) {
+    D_8011C8E4[work->variant][work->mode](work);
 }
 
 extern s32 Eve_work10_model_id_tbl[];
@@ -177,33 +178,33 @@ u8 *Model_find(s32);
 
 /* Init of event work 0x10: finds the model of its variant (frees itself if not loaded) and starts
  * the variant's texture animation. */
-void Eve_work10_init(u8 *work) {
-    u8 *model = Model_find(Eve_work10_model_id_tbl[work[3]]);
+void Eve_work10_init(EVE_OBJ_WORK *work) {
+    u8 *model = Model_find(Eve_work10_model_id_tbl[work->variant]);
 
-    *(u8 **)(work + 0x20) = model;
+    M2C_FIELD(work, u8 **, 0x20) = model;
     if (model == 0) {
         Close_EVE_WORK(work);
         return;
     }
-    if (work[3] == 0) {
-        work[0xC] = 0;
-    } else if (work[3] == 2) {
-        work[0xC] = 3;
+    if (work->variant == 0) {
+        work->xC = 0;
+    } else if (work->variant == 2) {
+        work->xC = 3;
     } else {
-        work[0xC] = 1;
+        work->xC = 1;
     }
-    work[0xD] = 0;
-    work[0xE] = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)][0];
-    work[8]++;
+    work->xD = 0;
+    work->xE = Eve_work10_anim_tbl[(s8)work->xC][0];
+    work->mode++;
 }
 
 s32 Sce_flag_test(M2C_UNK);
 
 /* Waits for story flag 0x60D, then goes to the next mode (the talk) at step 0. */
-void Eve_work10_wait(void *work) {
+void Eve_work10_wait(EVE_OBJ_WORK *work) {
     if (Sce_flag_test(0x60D) != 0) {
-        M2C_FIELD(work, s8 *, 9) = 0;
-        M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
+        work->act = 0;
+        work->mode++;
     }
 }
 
@@ -212,7 +213,7 @@ extern u8 Player_work;
 void Sce_flag_off();
 s32 Pl_control_take_try();
 void Pl_control_return();
-void Eve_work10_anim_move(u8 *actor);
+void Eve_work10_anim_move(EVE_OBJ_WORK *actor);
 void Eve_work10_message_show(void);
 
 /* Talk of event work 0x10: takes the player into mode 3, plays texture animation 1, shows a
@@ -289,26 +290,26 @@ extern St03PanelRect Eve_work10_uv_tbl[];
 /* One frame of the texture animation of event work 0x10: counts down and, at the end of a step,
  * writes the next frame's coordinates into the first quad of its model. A step time of 0 holds,
  * 0xFF loops. Every step is given the time of the script's first step. */
-void Eve_work10_anim_move(u8 *work) {
+void Eve_work10_anim_move(EVE_OBJ_WORK *work) {
     St03PanelRect rect;
     St03Panel panel;
     u8 *step;
 
-    step = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)] + *(s8 *)(work + 0xD) * 2;
+    step = Eve_work10_anim_tbl[(s8)work->xC] + (s8)work->xD * 2;
     if (step[0] == 0) {
         return;
     }
-    Model_quads_get(&panel, *(void **)(work + 0x20), 0, Eve_work10_quad_group_tbl[work[3]]);
-    if (--*(s8 *)(work + 0xE) == 0) {
+    Model_quads_get(&panel, M2C_FIELD(work, void **, 0x20), 0, Eve_work10_quad_group_tbl[work->variant]);
+    if (--*(s8 *)&work->xE == 0) {
         step += 2;
-        work[0xD]++;
+        work->xD++;
         if (step[0] == 0xFF) {
-            work[0xD] = 0;
-            step = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)];
+            work->xD = 0;
+            step = Eve_work10_anim_tbl[(s8)work->xC];
         } else if (step[0] == 0) {
             return;
         }
-        work[0xE] = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)][0];
+        work->xE = Eve_work10_anim_tbl[(s8)work->xC][0];
     }
     Quad_uv_get(&rect, panel.data, 0);
     rect.b0 = Eve_work10_uv_tbl[((s8 *)step)[1]].b0;
@@ -370,8 +371,8 @@ u8 Eve_work10_ready_check(void) {
 }
 
 /* Entry: runs the mode routine. */
-void Eve_work11_main(u8 *obj) {
-    Eve_work11_mode_tbl[obj[0x8]](obj);
+void Eve_work11_main(EVE_OBJ_WORK *obj) {
+    Eve_work11_mode_tbl[obj->mode](obj);
 }
 
 extern u8 D_8011C915[];
@@ -382,23 +383,23 @@ extern u8 D_8011C9FD[];
 
 /* Sets up event work 0x11: finds models 0x130000 and 0x130200 (frees itself if either is missing)
  * and starts five texture animations at their first step. */
-void Eve_work11_init(u8 *work) {
-    if ((*(u8 **)(work + 0x1C) = Model_find(0x130000)) == 0
-        || (*(u8 **)(work + 0x20) = Model_find(0x130200)) == 0) {
+void Eve_work11_init(EVE_OBJ_WORK *work) {
+    if ((M2C_FIELD(work, u8 **, 0x1C) = Model_find(0x130000)) == 0
+        || (M2C_FIELD(work, u8 **, 0x20) = Model_find(0x130200)) == 0) {
         Close_EVE_WORK(work);
         return;
     }
-    work[0xD] = 0;
-    work[0x10] = 0;
-    work[0xF] = 0;
-    work[0xE] = 0;
-    work[0xC] = 0;
-    work[0x11] = D_8011C915[0];
-    work[0x12] = D_8011C94F[work[0xD] * 2];
-    work[0x13] = D_8011C989[work[0xE] * 2];
-    work[0x14] = D_8011C9C3[work[0xF] * 2];
-    work[0x15] = D_8011C9FD[work[0x10] * 2];
-    work[8]++;
+    work->xD = 0;
+    *(u8 *)&work->examine_box = 0;
+    work->xF = 0;
+    work->xE = 0;
+    work->xC = 0;
+    M2C_FIELD(work, u8 *, 0x11) = D_8011C915[0];
+    M2C_FIELD(work, u8 *, 0x12) = D_8011C94F[work->xD * 2];
+    M2C_FIELD(work, u8 *, 0x13) = D_8011C989[work->xE * 2];
+    M2C_FIELD(work, u8 *, 0x14) = D_8011C9C3[work->xF * 2];
+    M2C_FIELD(work, u8 *, 0x15) = D_8011C9FD[*(u8 *)&work->examine_box * 2];
+    work->mode++;
 }
 
 #include "stage_st03_track.h"
@@ -440,22 +441,22 @@ void Eve_work11_play(u8 *eve) {
 }
 
 /* Entry: runs the mode routine. */
-void Eve_work14_main(u8 *obj) {
-    Eve_work14_mode_tbl[obj[0x8]](obj);
+void Eve_work14_main(EVE_OBJ_WORK *obj) {
+    Eve_work14_mode_tbl[obj->mode](obj);
 }
 
 /* Goes straight to mode 1. */
-void Eve_work14_init(void *work) {
-    *(s8 *)((u8 *)work + 8) = 1;
+void Eve_work14_init(EVE_OBJ_WORK *work) {
+    work->mode = 1;
 }
 
 s32 Sce_flag_test(M2C_UNK);
 
 /* Waits for story flag 0x60C, then goes to mode 2 (the healing sequence). */
-void Eve_work14_play(void *work) {
+void Eve_work14_play(EVE_OBJ_WORK *work) {
     if (Sce_flag_test(0x60C) != 0) {
-        M2C_FIELD(work, s8 *, 8) = 2;
-        M2C_FIELD(work, s8 *, 9) = 0;
+        work->mode = 2;
+        work->act = 0;
     }
 }
 

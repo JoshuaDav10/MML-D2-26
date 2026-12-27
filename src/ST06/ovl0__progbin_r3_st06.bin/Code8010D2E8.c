@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "stage_talk_update.h"
 #include "stage_npc_actor.h"
 #include "stage_actor_update.h"
@@ -272,13 +273,13 @@ void Actor14_r1_main(UpdateActor *actor) {
 }
 
 /* Entry: runs the mode routine. */
-void Actor14_r1_v0_run(u8 *obj) {
-    Actor14_r1_v0_mode_tbl[obj[0x8]](obj);
+void Actor14_r1_v0_run(OBJ_WORK *obj) {
+    Actor14_r1_v0_mode_tbl[obj->mode](obj);
 }
 
 /* Entry: runs the mode routine. */
-void Actor14_r1_v1_run(u8 *obj) {
-    Actor14_r1_v1_mode_tbl[obj[0x8]](obj);
+void Actor14_r1_v1_run(OBJ_WORK *obj) {
+    Actor14_r1_v1_mode_tbl[obj->mode](obj);
 }
 
 #include "stage_actor_history_8010dae0.h"
@@ -286,13 +287,13 @@ void Obj_model_set(s32, s32);
 
 /* Mode 0: sets the model, colour and scale, stops the actor, keeps its starting position and angles
  * as home, starts its animation and goes to mode 1. */
-void Actor14_r1_v0_init(u8 *work) {
+void Actor14_r1_v0_init(OBJ_WORK *work) {
     Actor8010DAE0 *actor = (Actor8010DAE0 *)work;
 
     actor->flags |= 2;
     Obj_model_set((s32)work, 0);
-    *(s32 *)(work + 0x158) = 0x2000200;
-    *(s32 *)(work + 0x15C) = 0x200;
+    *(s32 *)&work->scale_x = 0x2000200;
+    *(s32 *)&work->scale_z = 0x200;
     actor->rx = 0;
     actor->rz = 0;
     actor->link = 0;
@@ -302,7 +303,7 @@ void Actor14_r1_v0_init(u8 *work) {
     actor->fx = actor->x << 16;
     actor->fy = actor->y << 16;
     actor->fz = actor->z << 16;
-    *(s16 *)(work + 0x15E) = 0x4210;
+    work->color = 0x4210;
     actor->oldY = actor->y;
     actor->oldZ = actor->z;
     actor->oldRx = actor->rx;
@@ -320,7 +321,7 @@ void Actor14_r1_v0_init(u8 *work) {
     actor->scale = 0x80;
     Obj_anim_set(work, actor->anim, 0);
     actor->stateD = 0;
-    work[8]++;
+    work->mode++;
 }
 
 extern u8 Player_status_flag;
@@ -391,14 +392,14 @@ typedef struct {
 
 /* Mode 0: as the plain set-up (model, colour, scale, home position and angles, animation from
  * byte 0xE), and also gives the actor its pointer at 0x10. Goes to mode 1. */
-void Actor14_r1_v1_init(u8 *work) {
+void Actor14_r1_v1_init(OBJ_WORK *work) {
     Spawned_8010C0F4 *actor = (Spawned_8010C0F4 *)work;
 
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
     actor->table = D_801251C0;
-    *(s32 *)(work + 0x158) = 0x02000200;
-    *(s32 *)(work + 0x15C) = 0x200;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x200;
     actor->rx = 0;
     actor->rz = 0;
     actor->x78 = 0;
@@ -407,7 +408,7 @@ void Actor14_r1_v1_init(u8 *work) {
     actor->fx = actor->x << 16;
     actor->fy = actor->y << 16;
     actor->fz = actor->z << 16;
-    *(s16 *)(work + 0x15E) = 0x4210;
+    work->color = 0x4210;
     actor->homeFz = actor->fz;
     actor->homeX = actor->x;
     actor->homeY = actor->y;
@@ -553,14 +554,14 @@ typedef struct {
 
 /* Mode 0: as the plain set-up (model, colour, scale, home position and angles, animation from
  * byte 0xE), and also gives the actor its pointer at 0x10. Goes to mode 1. */
-void Actor14_r2_init(u8 *work) {
+void Actor14_r2_init(OBJ_WORK *work) {
     Spawned_8010E234 *actor = (Spawned_8010E234 *)work;
 
     actor->flags |= 2;
     Obj_model_set((s32)actor, 0);
     actor->table = D_801251E4;
-    *(s32 *)(work + 0x158) = 0x02000200;
-    *(s32 *)(work + 0x15C) = 0x200;
+    *(s32 *)&work->scale_x = 0x02000200;
+    *(s32 *)&work->scale_z = 0x200;
     actor->rx = 0;
     actor->rz = 0;
     actor->x78 = 0;
@@ -569,7 +570,7 @@ void Actor14_r2_init(u8 *work) {
     actor->fx = actor->x << 16;
     actor->fy = actor->y << 16;
     actor->fz = actor->z << 16;
-    *(s16 *)(work + 0x15E) = 0x4210;
+    work->color = 0x4210;
     actor->homeFz = actor->fz;
     actor->homeX = actor->x;
     actor->homeY = actor->y;
