@@ -3,7 +3,7 @@
 
 /* Zeroes the panel parts at 0x801EF000 and the menu work (0xA0 bytes). The main program calls it
  * once, when this program's file has been read. */
-void func_801D8130(void) {
+void Support_work_clear(void) {
     void func_800177CC();
     extern u8 Support_menu_work;
 
@@ -11,22 +11,22 @@ void func_801D8130(void) {
     func_800177CC(&Support_menu_work, &Support_menu_work + 0xA0);
 }
 
-extern s32 (*D_801DC174[])();
+extern s32 (*Support_state_tbl[])();
 extern u8 Support_menu_work;
-extern s16 D_801DC210;
+extern s16 Support_exit_code;
 
 /* The program's frame: runs the routine of the state in the first byte of Support_menu_work and
  * returns the exit code. 0 keeps the menu open, a positive number leaves it, and -1 makes the main
  * program read the file again (set after a ride to another area). */
-s16 func_801D816C(void) {
-    D_801DC174[Support_menu_work]();
-    return D_801DC210;
+s16 Support_run(void) {
+    Support_state_tbl[Support_menu_work]();
+    return Support_exit_code;
 }
 
-extern u8 D_801DC209;
+extern u8 Support_menu_step;
 extern s8 Game_stage_no;
-extern s8 D_801DC138[];
-extern s32 D_801DC214;
+extern s8 Support_stage_place_tbl[];
+extern s32 Support_camera_target;
 extern s32 D_801DC218;
 extern s32 D_801DC21C;
 extern s32 D_801DC224;
@@ -36,12 +36,12 @@ extern u8 D_801EE008;
 extern u8 D_801EE808;
 void Sound_call();
 void Sound_effect_off_all();
-void func_801DBC5C();
+void Support_player_place();
 
 /* State 0. Its first step places the two figures' records and the view, puts the player on the
  * spot listed for this stage and stops the sound effects. The next waits for the sound fade to end
  * and goes to state 1. */
-void func_801D81B0(void)
+void Support_state_start(void)
 {
     extern s32 D_801EE000;
     extern s32 D_801EE004;
@@ -49,7 +49,7 @@ void func_801D81B0(void)
     extern s32 D_801EE804;
     extern u8 Sound_fade_bits;
 
-    u8 *step = &D_801DC209;
+    u8 *step = &Support_menu_step;
 
     switch (*step) {
     case 0:
@@ -58,7 +58,7 @@ void func_801D81B0(void)
         D_801EE000 = 0x112003;
         D_801DC224 = 0x180;
         D_801DC22C = 0x80;
-        D_801DC214 = 0x40;
+        Support_camera_target = 0x40;
         D_801DC218 = -0x96;
         D_801DC228 = 0;
         D_801DC21C = 0;
@@ -67,7 +67,7 @@ void func_801D81B0(void)
         *(s32 *)&D_801EE808 = 0;
         D_801EE800 = 0x52003;
         D_801EE804 = 0x30000;
-        func_801DBC5C(D_801DC138[Game_stage_no]);
+        Support_player_place(Support_stage_place_tbl[Game_stage_no]);
         Sound_effect_off_all();
         break;
     case 1:
@@ -82,14 +82,14 @@ void func_801D81B0(void)
 
 /* State 1. With story flag 0x24 set it clears the flag and goes to state 5. Otherwise it shows
  * message 1, the choice of whom to talk to, and takes the next state from the answer: 3, 4 or 2. */
-void func_801D82DC(void)
+void Support_state_greet(void)
 {
-    extern s32 D_801DC190[];
+    extern s32 Support_greet_state_tbl[];
     extern s32 Moji_flag;
     s32 Sce_flag_test(M2C_UNK);
     M2C_UNK Sce_flag_off(s32);
     M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
-    u8 *step = &D_801DC209;
+    u8 *step = &Support_menu_step;
 
     if (*step == 0) {
         if (Sce_flag_test(0x24) != 0) {
@@ -101,18 +101,18 @@ void func_801D82DC(void)
         MojiTaskExec(0, 0x801E4000, 1);
     }
     if (Moji_flag >= 0) {
-        *(s32 *)&Support_menu_work = D_801DC190[Moji_flag & 0xFF];
+        *(s32 *)&Support_menu_work = Support_greet_state_tbl[Moji_flag & 0xFF];
     }
 done:
-    func_801D8490();
+    Support_draw();
 }
 
 /* State 2: shows the farewell message 0x1C, waits for it and then sets exit code 1. */
-void func_801D8390(void) {
+void Support_state_leave(void) {
     M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK func_801D8490();
+    M2C_UNK Support_draw();
     extern s32 Moji_flag;
-    u8 *step = &D_801DC209;
+    u8 *step = &Support_menu_step;
     u8 state = *step;
 
     switch (state) {
@@ -126,74 +126,74 @@ void func_801D8390(void) {
         }
         break;
     case 2:
-        D_801DC210 = 1;
+        Support_exit_code = 1;
         break;
     }
-    func_801D8490();
+    Support_draw();
 }
 
-M2C_UNK func_801D8490();
-extern u8 D_801DC2A8;
+M2C_UNK Support_draw();
+extern u8 Support_script_exit_code;
 extern s32 Moji_flag;
 
 /* State 6: once the text is done, takes the exit code from the byte a message script stored.
  * Message 0xB5 sets both this state and the code 2. */
-void func_801D8448(void) {
+void Support_state_script_exit(void) {
     if (Moji_flag >= 0) {
-        D_801DC210 = (s16) (s8) D_801DC2A8;
+        Support_exit_code = (s16) (s8) Support_script_exit_code;
     }
-    func_801D8490();
+    Support_draw();
 }
 
 typedef struct { u32 addr : 24; u32 len : 8; } A3Tag;
-void func_801D8524(void);
-void func_801D8564(void);
-void func_801D8594(void);
-void func_801D86C4(void);
+void Support_fixed_model_draw(void);
+void Support_figures_draw(void);
+void Support_figure1_run(void);
+void Support_figure2_run(void);
 
 /* Draws one frame of the scene: runs both figures, draws the fixed model and the figures, then
  * links the packet list at Draw_buf_now+0x80 into the ordering table of the current buffer. */
-M2C_UNK func_801D8490()
+M2C_UNK Support_draw()
 {
     extern u8 *Draw_buf_now;
     extern u32 D_800A4D40[][0x1000];
     s32 length;
 
-    func_801D8594();
-    func_801D86C4();
-    func_801D8524();
-    func_801D8564();
+    Support_figure1_run();
+    Support_figure2_run();
+    Support_fixed_model_draw();
+    Support_figures_draw();
     length = 0x1000; /* entries in one ordering table */
     ((A3Tag *)D_800A4D40[*(u8 *)0x1F800000])->addr = ((A3Tag *)(Draw_buf_now + 0x80))->addr;
     ((A3Tag *)(Draw_buf_now + 0x80))->addr = (u32)&D_800A4D40[*(u8 *)0x1F800000][length - 1];
 }
 
 M2C_UNK Map_fixed_model_draw(M2C_UNK *, s32, s32, s32);
-extern M2C_UNK D_801DC214;
+extern M2C_UNK Support_camera_target;
 extern s32 D_801DC224;
 extern s32 D_801DC228;
 extern s32 D_801DC22C;
 
 /* Draws the fixed model, seen from the menu's camera. */
-void func_801D8524(void) {
-    Map_fixed_model_draw(&D_801DC214, D_801DC224, D_801DC228, D_801DC22C);
+void Support_fixed_model_draw(void) {
+    Map_fixed_model_draw(&Support_camera_target, D_801DC224, D_801DC228, D_801DC22C);
 }
 
 M2C_UNK func_80028F90(M2C_UNK);
 
 /* Draws the two figures. */
-void func_801D8564(void) {
+void Support_figures_draw(void) {
     func_80028F90(0x801EE000);
     func_80028F90(0x801EE800);
 }
 
-extern s32 (*D_801DC19C[])();
+extern s32 (*Support_figure1_mode_tbl[])();
 extern u8 D_801EE008;
 
 /* Runs the first figure's routine for its mode. This is the figure the camera turns to for the
  * menu of state 4. */
-void func_801D8594(void) {
-    D_801DC19C[D_801EE008](0x801EE000);
+void Support_figure1_run(void) {
+    Support_figure1_mode_tbl[D_801EE008](0x801EE000);
 }
 
 typedef struct { s16 x, y, z, w; } Short4_801D85D4;
@@ -214,7 +214,7 @@ typedef struct {
 
 /* Mode 0 of the first figure: puts it at (-0x30, -0x48, 0x22) with heading -0x150, sets its
  * model, scale and animation 1, and goes to mode 1. */
-void func_801D85D4(Object_801D85D4 *object)
+void Support_figure1_init(Object_801D85D4 *object)
 {
     void Obj_model_set();
     void Obj_anim_set();
@@ -237,29 +237,29 @@ void func_801D85D4(Object_801D85D4 *object)
 
 #include "stage_actor_update.h"
 /* Steps the object's animation by one frame. */
-void func_801D869C(UpdateActor *arg0) {
+void Support_figure1_play(UpdateActor *arg0) {
     Obj_anim_step(arg0);
 }
 
 /* Does nothing. */
-void func_801D86BC(void) {
+void Support_figure1_mode2(void) {
 }
 
-extern s32 (*D_801DC1A8[])();
+extern s32 (*Support_figure2_mode_tbl[])();
 extern u8 D_801EE808;
 
 /* Runs the second figure's routine for its mode. This is the figure the camera turns to for the
  * menu of state 3. */
-void func_801D86C4(void) {
-    D_801DC1A8[D_801EE808](0x801ee800);
+void Support_figure2_run(void) {
+    Support_figure2_mode_tbl[D_801EE808](0x801ee800);
 }
 
 /* Mode 0 of the second figure: puts it at (0x40, 0, 0x60), sets its model, scale and animation 0,
  * clears the animation request and goes to mode 1. */
-void func_801D8704(u8 *obj) {
+void Support_figure2_init(u8 *obj) {
     void Obj_model_set();
     void Obj_anim_set();
-    extern s16 D_801DC29C;
+    extern s16 Support_figure2_anim;
 
     *(s16 *)(obj + 0x2C) = *(s16 *)(obj + 0x14) = 0x40;
     *(s16 *)(obj + 0x2E) = *(s16 *)(obj + 0x16) = 0;
@@ -275,18 +275,18 @@ void func_801D8704(u8 *obj) {
     *(u32 *)(obj + 0x15C) = 0x42100200;
     Obj_anim_set(obj, 0, 0);
     obj[8]++;
-    D_801DC29C = 0;
+    Support_figure2_anim = 0;
 }
 
-extern s16 D_801DC29C;
+extern s16 Support_figure2_anim;
 void Obj_anim_set();
 void Obj_anim_step();
 
 /* Mode 1 of the second figure: starts the animation that the menu asked for and clears the
  * request, or else steps the running one. */
-void func_801D87CC(s32 figure)
+void Support_figure2_play(s32 figure)
 {
-    s16 *anim = &D_801DC29C;
+    s16 *anim = &Support_figure2_anim;
 
     if (*anim != 0) {
         Obj_anim_set(figure, *anim, 0);
@@ -297,7 +297,7 @@ void func_801D87CC(s32 figure)
 }
 
 /* Does nothing. */
-void func_801D881C(void) {
+void Support_figure2_mode2(void) {
 }
 
 #include "stage_support_menu.h"
@@ -308,14 +308,14 @@ M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
  * 2 opens message 5 and 3 waits for a choice. 4 to 7 run the chosen part: talk, the weapon menu,
  * item development and the support car, which is passed over in stage 0x13, area 0xB. 9 and 10
  * move the camera back and 11 goes to state 1. */
-void func_801D8824(void) {
-    extern void func_801D8B68(void);
-    extern void func_801D8DC0();
-    extern void func_801D8E84(void);
-    extern void func_801DB1E0();
-    extern void func_801DB5B8(void);
+void Support_state_figure2_menu(void) {
+    extern void Support_camera_move(void);
+    extern void Support_talk();
+    extern void Support_weapon_menu(void);
+    extern void Support_develop_menu();
+    extern void Support_car_menu(void);
     extern s8 Game_stage_no;
-    extern u8 D_801DC209;
+    extern u8 Support_menu_step;
     extern s16 D_801EE814, D_801EE816, D_801EE818;
 
     switch (SUPPORT_MENU.step[1]) {
@@ -344,19 +344,19 @@ void func_801D8824(void) {
         }
         break;
     case 4:
-        func_801D8DC0();
+        Support_talk();
         break;
     case 5:
-        func_801D8E84();
+        Support_weapon_menu();
         break;
     case 6:
-        func_801DB1E0();
+        Support_develop_menu();
         break;
     case 7:
         if (*(u16 *)&Game_stage_no == 0xB13) {
             SUPPORT_CELL(u8, step[1]) += 2;
         } else {
-            func_801DB5B8();
+            Support_car_menu();
         }
         break;
     case 8:
@@ -382,19 +382,19 @@ void func_801D8824(void) {
         if (--SUPPORT_CELL(s16, timer) == 0) {
             SUPPORT_MENU.step[1]++;
         }
-        func_801D8B68();
+        Support_camera_move();
         break;
     case 11:
         *(s32 *)&Support_menu_work = 1;
         break;
     }
-    if (D_801DC210 >= 0) {
-        func_801D8490();
+    if (Support_exit_code >= 0) {
+        Support_draw();
     }
 }
 
-extern s16 D_801DC212;
-extern s32 D_801DC214;
+extern s16 Support_timer;
+extern s32 Support_camera_target;
 extern s32 D_801DC218;
 extern s32 D_801DC21C;
 extern s32 D_801DC230;
@@ -412,16 +412,16 @@ extern s32 D_801DC264;
 
 /* One frame of a camera move: sets the six values of the view (the point looked at, then distance, pitch
  * and yaw) between the saved start and the end, by the frames left of 16. The caller counts the timer down. */
-void func_801D8B68(void) {
+void Support_camera_move(void) {
     s32 left;
 
-    left = 0x10 - D_801DC212;
-    D_801DC214 = (s32) ((D_801DC230 * D_801DC212) + (D_801DC24C * left)) >> 4;
-    D_801DC218 = (s32) ((D_801DC234 * D_801DC212) + (D_801DC250 * left)) >> 4;
-    D_801DC21C = (s32) ((D_801DC238 * D_801DC212) + (D_801DC254 * left)) >> 4;
-    D_801DC224 = (s32) ((D_801DC240 * D_801DC212) + (D_801DC25C * left)) >> 4;
-    D_801DC228 = (s32) ((D_801DC244 * D_801DC212) + (D_801DC260 * left)) >> 4;
-    D_801DC22C = (s32) ((D_801DC248 * D_801DC212) + (D_801DC264 * left)) >> 4;
+    left = 0x10 - Support_timer;
+    Support_camera_target = (s32) ((D_801DC230 * Support_timer) + (D_801DC24C * left)) >> 4;
+    D_801DC218 = (s32) ((D_801DC234 * Support_timer) + (D_801DC250 * left)) >> 4;
+    D_801DC21C = (s32) ((D_801DC238 * Support_timer) + (D_801DC254 * left)) >> 4;
+    D_801DC224 = (s32) ((D_801DC240 * Support_timer) + (D_801DC25C * left)) >> 4;
+    D_801DC228 = (s32) ((D_801DC244 * Support_timer) + (D_801DC260 * left)) >> 4;
+    D_801DC22C = (s32) ((D_801DC248 * Support_timer) + (D_801DC264 * left)) >> 4;
 }
 
 typedef struct { s32 x, y, z, w; } Vec_801D8CC8;
@@ -430,38 +430,38 @@ typedef struct { s16 v[6]; } Row_801D8CC8;
 
 /* Starts a camera move of 16 frames from the present view to row `index` of the view table: the point
  * looked at, then distance, pitch and yaw. No call to it was found. */
-void func_801D8CC8(s32 index)
+void Support_camera_move_set(s32 index)
 {
-    extern Row_801D8CC8 D_801DC1B4[];
-    extern s16 D_801DC212;
+    extern Row_801D8CC8 Support_view_tbl[];
+    extern s16 Support_timer;
 
-    *(Vec_801D8CC8 *)&D_801DC230 = *(Vec_801D8CC8 *)&D_801DC214;
+    *(Vec_801D8CC8 *)&D_801DC230 = *(Vec_801D8CC8 *)&Support_camera_target;
     do {
     } while (0);
     ((Work_801D8CC8 *)&D_801DC240)->x = D_801DC224;
     ((Work_801D8CC8 *)&D_801DC240)->y = D_801DC228;
     ((Work_801D8CC8 *)&D_801DC240)->z = D_801DC22C;
-    ((Work_801D8CC8 *)&D_801DC240)->a = D_801DC1B4[index].v[0];
-    ((Work_801D8CC8 *)&D_801DC240)->b = D_801DC1B4[index].v[1];
-    ((Work_801D8CC8 *)&D_801DC240)->c = D_801DC1B4[index].v[2];
-    ((Work_801D8CC8 *)&D_801DC240)->d = D_801DC1B4[index].v[3];
-    ((Work_801D8CC8 *)&D_801DC240)->e = D_801DC1B4[index].v[4];
-    D_801DC212 = 0x10;
-    ((Work_801D8CC8 *)&D_801DC240)->f = D_801DC1B4[index].v[5];
+    ((Work_801D8CC8 *)&D_801DC240)->a = Support_view_tbl[index].v[0];
+    ((Work_801D8CC8 *)&D_801DC240)->b = Support_view_tbl[index].v[1];
+    ((Work_801D8CC8 *)&D_801DC240)->c = Support_view_tbl[index].v[2];
+    ((Work_801D8CC8 *)&D_801DC240)->d = Support_view_tbl[index].v[3];
+    ((Work_801D8CC8 *)&D_801DC240)->e = Support_view_tbl[index].v[4];
+    Support_timer = 0x10;
+    ((Work_801D8CC8 *)&D_801DC240)->f = Support_view_tbl[index].v[5];
 }
 
 /* The talk part of state 3: shows message 0xA with animation 8, waits for the text, then reopens
  * the menu of state 3. */
-void func_801D8DC0(void) {
+void Support_talk(void) {
     M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
-    extern u8 D_801DC20A;
-    u8 *step = &D_801DC20A;
+    extern u8 Support_menu_step2;
+    u8 *step = &Support_menu_step2;
     u8 state = *step;
 
     switch (state) {
     case 0:
         MojiTaskExec(0, 0x801E4000, 0xA);
-        D_801DC29C = 8;
+        Support_figure2_anim = 8;
         (*step)++;
         break;
     case 1:
@@ -478,30 +478,30 @@ void func_801D8DC0(void) {
 }
 
 M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
-void func_801D8F68(void);
-void func_801DAB58(void);
-extern u8 D_801DC20A;
+void Support_weapon_change(void);
+void Support_weapon_enhance(void);
+extern u8 Support_menu_step2;
 
 /* The weapon menu of state 3: shows messages 0xF and 0x10 and waits for the answer. It then runs
  * the change panel or the enhance panel, or goes back to the menu of state 3. */
-void func_801D8E84(void) {
-    switch (D_801DC20A) {
+void Support_weapon_menu(void) {
+    switch (Support_menu_step2) {
     case 0:
         MojiTaskExec(0, 0x801E4000, 0xF);
         MojiTaskExec(1, 0x801E4000, 0x10);
-        D_801DC29C = 8;
-        D_801DC20A += 1;
+        Support_figure2_anim = 8;
+        Support_menu_step2 += 1;
         break;
     case 1:
         if (Moji_flag >= 0) {
-            D_801DC20A = Moji_flag + 2;
+            Support_menu_step2 = Moji_flag + 2;
         }
         break;
     case 2:
-        func_801D8F68();
+        Support_weapon_change();
         break;
     case 3:
-        func_801DAB58();
+        Support_weapon_enhance();
         break;
     case 4:
         *(s32 *)&Support_menu_work = 0x203;
@@ -513,10 +513,10 @@ void func_801D8E84(void) {
  * over 16 frames and turn the second figure, 2 and 3 slide the panel in and open its text, 4 waits
  * for the disc and takes input, 6 waits for the text to end after a weapon was picked, 7 and 8 move the
  * camera back, and 9 returns to the weapon menu. Nothing sets step 5. */
-void func_801D8F68(void) {
+void Support_weapon_change(void) {
     extern s32 Cd_read_sync2();
-    extern void func_801D9388();
-    extern void func_801D952C();
+    extern void Support_panel_init();
+    extern void Support_weapon_change_input();
     extern s16 D_801EE814, D_801EE816, D_801EE818;
     u8 *object = (u8 *)0x801EE800;
 
@@ -539,7 +539,7 @@ void func_801D8F68(void) {
         if (--SUPPORT_CELL(s16, timer) == 0) {
             SUPPORT_MENU.step[3]++;
         }
-        func_801D8B68();
+        Support_camera_move();
         *(s16 *)(object + 0x56) += 0x24;
         break;
     case 2:
@@ -552,7 +552,7 @@ void func_801D8F68(void) {
         SUPPORT_MENU.model_scale.y = 0x100;
         SUPPORT_MENU.model_scale.z = 0x100;
         SUPPORT_MENU.turn_x = SUPPORT_MENU.turn_y = SUPPORT_MENU.turn_z = 0;
-        func_801D9388();
+        Support_panel_init();
         SUPPORT_MENU.timer = 0x10;
         SUPPORT_MENU.step[3]++;
         break;
@@ -566,14 +566,14 @@ void func_801D8F68(void) {
             SUPPORT_MENU.x94 = 8;
             SUPPORT_MENU.choice = 0;
         }
-        func_801D9504();
+        Support_panel_run_change();
         break;
     case 4:
         if (Cd_read_sync2() == 0) {
             switch (SUPPORT_MENU.choice) {
             case 0:
             default:
-                func_801D952C();
+                Support_weapon_change_input();
                 break;
             case 1:
                 SUPPORT_MENU.step[3] = 6;
@@ -583,10 +583,10 @@ void func_801D8F68(void) {
                 break;
             }
         }
-        func_801D9504();
+        Support_panel_run_change();
         break;
     case 6:
-        func_801D9504();
+        Support_panel_run_change();
         if (Moji_flag < 0) {
             break;
         }
@@ -611,7 +611,7 @@ void func_801D8F68(void) {
         if (--SUPPORT_CELL(s16, timer) == 0) {
             SUPPORT_MENU.step[3]++;
         }
-        func_801D8B68();
+        Support_camera_move();
         *(s16 *)(object + 0x56) -= 0x24;
         break;
     case 9:
@@ -621,18 +621,18 @@ void func_801D8F68(void) {
 }
 
 #include "stage_a3_menu.h"
-extern u32 D_801DC268;
+extern u32 Support_item_no;
 s32 Sce_flag_test(M2C_UNK);
 
 /* Sets up the panel's 40 parts at 0x801EF000: place and model from a table, a matrix of an eighth
  * of full size, plain grey. Parts 13 to 25 stand for the 13 weapons of the list and get model 5
  * while the weapon is not owned. Also clears the list's scroll and shows the equipped weapon. */
-void func_801D9388(void)
+void Support_panel_init(void)
 {
     extern void Obj_model_set_menu();
-    extern struct { s16 x, y, z; u16 model; } D_801DBF48[];
+    extern struct { s16 x, y, z; u16 model; } Support_panel_part_tbl[];
     extern u16 Support_weapon_tbl[];
-    extern u16 D_801DC0A4[];
+    extern u16 Support_weapon_row_tbl[];
     extern s16 D_801DC29A;
     extern s8 D_800B5322;
     A3MenuObj *objects = (A3MenuObj *)0x801EF000;
@@ -645,21 +645,21 @@ void func_801D9388(void)
         object->kind = 7;
         object->b1 = 0xE0;
         object->b2 = 0x11;
-        model = D_801DBF48[i].model;
+        model = Support_panel_part_tbl[i].model;
         object->model = model;
         if (i >= 13 && i < 26) {
             if (Sce_flag_test(Support_weapon_tbl[i - 13] + 0x4C0)) {
-                model = D_801DBF48[i].model;
+                model = Support_panel_part_tbl[i].model;
                 object->model = model;
             } else {
                 object->model = 5;
             }
         } else {
-            model = D_801DBF48[i].model;
+            model = Support_panel_part_tbl[i].model;
             object->model = model;
         }
         *(s32 *)&object->count = 0;
-        object->pos = *(A3Pos *)&D_801DBF48[i];
+        object->pos = *(A3Pos *)&Support_panel_part_tbl[i];
         object->color = 0x808080;
         object->matrix[0] = 0x200;
         object->matrix[1] = 0;
@@ -669,16 +669,16 @@ void func_801D9388(void)
         Obj_model_set_menu(object, &object->model);
         object->count++;
     }
-    D_801DC212 = 0;
+    Support_timer = 0;
     D_801DC29A = 0;
-    D_801DC268 = D_801DC0A4[D_800B5322];
+    Support_item_no = Support_weapon_row_tbl[D_800B5322];
 }
 
-void func_801D9C74(void);
+void Support_panel_run(void);
 
 /* Moves and draws the panel. */
-void func_801D9504(void) {
-    func_801D9C74();
+void Support_panel_run_change(void) {
+    Support_panel_run();
 }
 
 /* Does nothing. */
@@ -691,16 +691,16 @@ typedef struct { s16 value; } Cell_801D952C;
 /* Input of the weapon list, while it is not scrolling. Up and down step through the 13 weapons and
  * pass over those not owned. Triangle chooses to go back. Cross or Start equips the shown weapon
  * and refills its ammo; if the player has a special weapon ready, its file is loaded at once. */
-void func_801D952C(void) {
-    extern void func_80053AA4();
+void Support_weapon_change_input(void) {
+    extern void Moji_task_kill();
     extern void Pl_equip_file_load();
     extern void Weapon_ammo_refill();
     extern void Obj_work_flag_change();
     s32 Sce_flag_test();
     extern Pad_801D9794 Pad_held;
-    extern u8 D_801DC088[];
+    extern u8 Support_weapon_msg_tbl[];
     extern u16 Support_weapon_tbl[];
-    extern u32 D_801DC268;
+    extern u32 Support_item_no;
     extern u8 Player_weapon_right_no;
     extern u8 D_800B5322[];
     extern u8 D_800B55FF;
@@ -713,35 +713,35 @@ void func_801D952C(void) {
         if (Pad_held.held & 0x40) {
             MENU_801D952C(s16, 0x92) = 1;
         }
-        D_801DC268 += MENU_801D952C(s16, 0x92);
-        if ((s32)D_801DC268 >= 0xD) {
-            D_801DC268 = 0;
+        Support_item_no += MENU_801D952C(s16, 0x92);
+        if ((s32)Support_item_no >= 0xD) {
+            Support_item_no = 0;
         }
-        if ((s32)D_801DC268 < 0) {
-            D_801DC268 = 0xC;
+        if ((s32)Support_item_no < 0) {
+            Support_item_no = 0xC;
         }
-        if (!Sce_flag_test(Support_weapon_tbl[D_801DC268] + 0x4C0)) {
+        if (!Sce_flag_test(Support_weapon_tbl[Support_item_no] + 0x4C0)) {
             MENU_801D952C(s16, 0x0A) = MENU_801D952C(s16, 0x92) * 16;
             return;
         }
         if (MENU_801D952C(s16, 0x92) != 0) {
             MENU_801D952C(s16, 0x0A) = MENU_801D952C(s16, 0x92) * 16;
             MENU_801D952C(s16, 0x92) = 0;
-            func_80053AA4(0);
-            MojiTaskExec(0, 0x801E4000, D_801DC088[D_801DC268 * 2]);
+            Moji_task_kill(0);
+            MojiTaskExec(0, 0x801E4000, Support_weapon_msg_tbl[Support_item_no * 2]);
             MENU_801D952C(s16, 0x88) = MENU_801D952C(s16, 0x8A) = MENU_801D952C(s16, 0x8C) = 0;
         }
         if (Pad_held.pressed & 0x1000) {
             MENU_801D952C(s16, 0x90) = 2;
-            func_80053AA4(0);
+            Moji_task_kill(0);
         }
         if (Pad_held.pressed & 0x4008) {
-            func_80053AA4(0);
+            Moji_task_kill(0);
             MojiTaskExec(0, 0x801E4000, 0x65);
             Sound_call(0x88, 0, 0);
             MENU_801D952C(s16, 0x94) = 8;
             ((Cell_801D952C *)&MENU_801D952C(s16, 0x90))->value = 1;
-            D_800B5322[0] = Support_weapon_tbl[D_801DC268];
+            D_800B5322[0] = Support_weapon_tbl[Support_item_no];
             Weapon_ammo_refill();
             if (Player_weapon_mode > 0) {
                 Obj_work_flag_change(8, 0x80);
@@ -761,16 +761,16 @@ void func_801D952C(void) {
 /* Input of the weapon list in the enhance panel, while it is not scrolling. Up and down step
  * through the owned weapons. Triangle goes back. Cross or Start goes on to the weapon's lines and
  * states the price of its first line. */
-void func_801D9794(void) {
-    extern void func_80053AA4();
-    extern void func_8005C224(s32);
-    void func_8005C24C();
+void Support_weapon_enhance_input(void) {
+    extern void Moji_task_kill();
+    extern void Text_arg_money_set(s32);
+    void Text_arg_index_set();
     s32 Sce_flag_test();
     extern u8 D_800B56A4[];
     extern u16 D_8008D8EC[];
     extern Pad_801D9794 Pad_held;
     extern u16 Support_weapon_tbl[];
-    extern u32 D_801DC268;
+    extern u32 Support_item_no;
 
     if (MENU_801D9794(s16, 0x0A) == 0) {
         if (Pad_held.held & 0x10) {
@@ -786,27 +786,27 @@ void func_801D9794(void) {
         if (MENU_801D9794(s32, 0x60) < 0) {
             MENU_801D9794(s32, 0x60) = 0xC;
         }
-        if (!Sce_flag_test(Support_weapon_tbl[D_801DC268] + 0x4C0)) {
+        if (!Sce_flag_test(Support_weapon_tbl[Support_item_no] + 0x4C0)) {
             MENU_801D9794(s16, 0x0A) = MENU_801D9794(s16, 0x92) * 16;
             return;
         }
         if (MENU_801D9794(s16, 0x92) != 0) {
             MENU_801D9794(s16, 0x0A) = MENU_801D9794(s16, 0x92) * 16;
             MENU_801D9794(s16, 0x92) = 0;
-            func_80053AA4(0);
-            func_8005C24C(MENU_801D9794(s32, 0x60));
+            Moji_task_kill(0);
+            Text_arg_index_set(MENU_801D9794(s32, 0x60));
             MojiTaskExec(0, 0x801E4000, 0x83);
             MENU_801D9794(s16, 0x88) = MENU_801D9794(s16, 0x8A) = MENU_801D9794(s16, 0x8C) = 0;
         }
         if (Pad_held.pressed & 0x1000) {
             MENU_801D9794(s16, 0x90) = 2;
             MENU_801D9794(u8, 3)++;
-            func_80053AA4(0);
-            func_80053AA4(1);
+            Moji_task_kill(0);
+            Moji_task_kill(1);
         }
         if (Pad_held.pressed & 0x4008) {
-            func_80053AA4(0);
-            func_8005C224(((u16 (*)[20])D_8008D8EC)[D_801DC268][D_800B56A4[Support_weapon_tbl[D_801DC268] * 8]] * 10);
+            Moji_task_kill(0);
+            Text_arg_money_set(((u16 (*)[20])D_8008D8EC)[Support_item_no][D_800B56A4[Support_weapon_tbl[Support_item_no] * 8]] * 10);
             MojiTaskExec(0, 0x801E4000, 0x99);
             MENU_801D9794(s16, 0x94) = 8;
             MENU_801D9794(s16, 0x90) = 1;
@@ -823,24 +823,24 @@ typedef struct {
 typedef struct {
     s16 value;
 } LineCell_801D99CC;
-#define LINE (((LineCell_801D99CC *)&D_801DC29E)->value)
+#define LINE (((LineCell_801D99CC *)&Support_line_no)->value)
 
 /* Input while one of the weapon's five lines is being picked. Up and down move the line, and a
  * move shows that line's price and text. Triangle goes back (choice 2). Cross or Start picks the
  * line, but only while text flag 0x20000 is set: the text clears it for a line that cannot be raised or is
  * at its highest level. Choice 1 when the money is short, choice 3, with the price kept, when it is enough. */
-void func_801D99CC(void) {
-    extern void func_80053AA4();
-    extern s32 func_8004327C(s32);
-    extern void func_8005C224(s32);
+void Support_weapon_enhance_line_input(void) {
+    extern void Moji_task_kill();
+    extern s32 Game_money_short_check(s32);
+    extern void Text_arg_money_set(s32);
     extern u16 D_8008D8EC[];
     extern u8 D_800B56A4[];
     extern u16 Pad_pressed[];
     extern u16 Support_weapon_tbl[];
-    extern u8 D_801DC20B;
-    extern s16 D_801DC29E;
-    extern u8 D_801DC1E4[];
-    extern u8 D_801DC1F4[];
+    extern u8 Support_menu_step3;
+    extern s16 Support_line_no;
+    extern u8 Support_line1_msg_tbl[];
+    extern u8 Support_line4_msg_tbl[];
     s32 redraw = 0;
     s32 offset;
     s32 price;
@@ -871,14 +871,14 @@ void func_801D99CC(void) {
     offset += (LINE + SUPPORT_MENU.item * 5) << 3;
     price = *(u16 *)((u8 *)D_8008D8EC + offset) * 10;
     if (redraw) {
-        func_80053AA4(0);
+        Moji_task_kill(0);
         switch (LINE) {
         case 0:
         default:
             message = 0x99;
             break;
         case 1:
-            message = D_801DC1E4[SUPPORT_MENU.item];
+            message = Support_line1_msg_tbl[SUPPORT_MENU.item];
             break;
         case 2:
             message = 0x9C;
@@ -887,20 +887,20 @@ void func_801D99CC(void) {
             message = 0x9D;
             break;
         case 4:
-            message = D_801DC1F4[SUPPORT_MENU.item];
+            message = Support_line4_msg_tbl[SUPPORT_MENU.item];
             break;
         }
-        func_8005C224(price);
+        Text_arg_money_set(price);
         MojiTaskExec(0, 0x801E4000, message);
     }
     if (Pad_pressed[0] & 0x1000) {
         SUPPORT_MENU.choice = 2;
-        ((StepCell_801D99CC *)&D_801DC20B)->value++;
-        func_80053AA4(0);
+        ((StepCell_801D99CC *)&Support_menu_step3)->value++;
+        Moji_task_kill(0);
     }
     if ((Moji_flag & 0x20000) && (Pad_pressed[0] & 0x4008)) {
-        func_80053AA4(0);
-        if (func_8004327C(-price) != 0) {
+        Moji_task_kill(0);
+        if (Game_money_short_check(-price) != 0) {
             MojiTaskExec(0, 0x801E4000, 0x85);
             SUPPORT_MENU.choice = 1;
         } else {
@@ -998,20 +998,20 @@ typedef struct {
  * and its label; the value the picked line would have one level higher; three pieces of the
  * panel's frame; the turning model of the weapon on show; the list of 13, which wraps around; all
  * 40 parts at the panel's scale; and a dark backdrop in another drawing list. */
-void func_801D9C74(void) {
+void Support_panel_run(void) {
     extern s32 Sce_flag_test();
     extern void Sound_call();
-    extern void func_801DA7DC();
+    extern void Support_value_bar_draw();
     extern void Model_draw();
     extern void RotMatrix();
     extern void RotMatrixY();
     extern void ScaleMatrix();
-    extern u8 D_8008D7E8[][5][4];
+    extern u8 Weapon_gauge_tbl[][5][4];
     extern u8 *Draw_buf_now;
     extern s8 D_800B56A4[][8];
     extern s16 Sin64_tbl[][2];
     extern u16 Support_weapon_tbl[];
-    extern u8 D_801DC158[][2];
+    extern u8 Support_label_uv_tbl[][2];
     Part_801D9C74 *parts = (Part_801D9C74 *)0x801EF000;
     s32 item = SUPPORT_MENU.item;
     Quad_801D9C74 *quad;
@@ -1038,24 +1038,24 @@ void func_801D9C74(void) {
                             0, 8, 0xF8, 0xFF, 0x3D09);
     }
     if (Sce_flag_test(Support_weapon_tbl[SUPPORT_MENU.item] + 0x4C0)) {
-        func_801DA7DC(D_8008D7E8[item][0][D_800B56A4[Support_weapon_tbl[item]][0]], 0, 0);
-        func_801DA7DC(D_8008D7E8[item][1][D_800B56A4[Support_weapon_tbl[item]][1]], 12, 0);
-        func_801DA7DC(D_8008D7E8[item][2][D_800B56A4[Support_weapon_tbl[item]][2]], 24, 0);
-        func_801DA7DC(D_8008D7E8[item][3][D_800B56A4[Support_weapon_tbl[item]][3]], 36, 0);
-        func_801DA7DC(D_8008D7E8[item][4][D_800B56A4[Support_weapon_tbl[item]][4]], 48, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][0][D_800B56A4[Support_weapon_tbl[item]][0]], 0, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][1][D_800B56A4[Support_weapon_tbl[item]][1]], 12, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][2][D_800B56A4[Support_weapon_tbl[item]][2]], 24, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][3][D_800B56A4[Support_weapon_tbl[item]][3]], 36, 0);
+        Support_value_bar_draw(Weapon_gauge_tbl[item][4][D_800B56A4[Support_weapon_tbl[item]][4]], 48, 0);
         NEW_QUAD_801D9C74();
         i = (SUPPORT_MENU.timer < 0 ? SUPPORT_MENU.timer + 16 : 16 - SUPPORT_MENU.timer) * 8;
         PANEL_QUAD_801D9C74(Draw_buf_now + 0x78, GREY_801D9C74(0x2C000000, i), 0x1A, 0x62, 0x51, 0x58,
-                            D_801DC158[SUPPORT_MENU.item][0], D_801DC158[SUPPORT_MENU.item][0] + 0x48,
-                            D_801DC158[SUPPORT_MENU.item][1], D_801DC158[SUPPORT_MENU.item][1] + 7, 0x3D08);
+                            Support_label_uv_tbl[SUPPORT_MENU.item][0], Support_label_uv_tbl[SUPPORT_MENU.item][0] + 0x48,
+                            Support_label_uv_tbl[SUPPORT_MENU.item][1], Support_label_uv_tbl[SUPPORT_MENU.item][1] + 7, 0x3D08);
     }
     if (SUPPORT_MENU.step[2] == 3 && SUPPORT_MENU.step[3] >= 5 && SUPPORT_MENU.step[3] < 8) {
         u8 level = ((u8 *)D_800B56A4)[Support_weapon_tbl[item] * 8 + SUPPORT_MENU.line];
 
-        /* The entry after this level's in D_8008D7E8[item][line]. */
-        i = ((u8 *)D_8008D7E8)[SUPPORT_MENU.line * 4 + item * 20 + level + 1];
+        /* The entry after this level's in Weapon_gauge_tbl[item][line]. */
+        i = ((u8 *)Weapon_gauge_tbl)[SUPPORT_MENU.line * 4 + item * 20 + level + 1];
         if (i != 0) {
-            func_801DA7DC(i, SUPPORT_MENU.line * 12, 1);
+            Support_value_bar_draw(i, SUPPORT_MENU.line * 12, 1);
         }
     }
     NEW_QUAD_801D9C74();
@@ -1157,7 +1157,7 @@ void func_801D9C74(void) {
 /* Draws one value bar of the panel: `width` long on line `y`, in the colours of texture row `row`,
  * with an end cap. A width of 0xFF is a full bar, which in row 0 gets a label too once the panel is
  * still. The bar is shorter while the list scrolls. */
-void func_801DA7DC(s32 width, s32 y, s32 row)
+void Support_value_bar_draw(s32 width, s32 y, s32 row)
 {
     extern u8 *Draw_buf_now;
     Quad_801D9C74 *quad;
@@ -1188,16 +1188,16 @@ void func_801DA7DC(s32 width, s32 y, s32 row)
 /* The panel for enhancing a weapon, one step for each call. 0 to 3 open it and 10 to 12 close it.
  * 4 picks a weapon, 5 one of its lines, 7 asks yes or no. 8 raises the level of the picked line by
  * one, takes the price and refills ammo. 6 and 9 wait for the text to end and go back to 5. */
-void func_801DAB58(void) {
-    extern void func_8005C24C();
-    extern void func_80053AA4();
-    extern void func_80043294();
+void Support_weapon_enhance(void) {
+    extern void Text_arg_index_set();
+    extern void Moji_task_kill();
+    extern void Game_money_add();
     extern void Weapon_ammo_refill();
     extern void Sound_call();
-    extern void func_801D9388();
-    extern void func_801D9794();
-    extern void func_801D99CC();
-    extern void func_801DB1C0(void);
+    extern void Support_panel_init();
+    extern void Support_weapon_enhance_input();
+    extern void Support_weapon_enhance_line_input();
+    extern void Support_panel_run_enhance(void);
     extern u8 D_800B56A4[];
     extern u16 Support_weapon_tbl[];
     extern s16 D_801EE814, D_801EE816, D_801EE818;
@@ -1222,7 +1222,7 @@ void func_801DAB58(void) {
         if (--SUPPORT_CELL(s16, timer) == 0) {
             SUPPORT_MENU.step[3]++;
         }
-        func_801D8B68();
+        Support_camera_move();
         *(s16 *)(object + 0x56) += 0x24;
         break;
     case 2:
@@ -1235,7 +1235,7 @@ void func_801DAB58(void) {
         SUPPORT_MENU.model_scale.y = 0x100;
         SUPPORT_MENU.model_scale.z = 0x100;
         SUPPORT_MENU.turn_x = SUPPORT_MENU.turn_y = SUPPORT_MENU.turn_z = 0;
-        func_801D9388();
+        Support_panel_init();
         SUPPORT_MENU.timer = 0x10;
         SUPPORT_MENU.step[3]++;
         break;
@@ -1245,18 +1245,18 @@ void func_801DAB58(void) {
         SUPPORT_MENU.panel_x += 0xD;
         if (SUPPORT_MENU.panel_x >= 0) {
             SUPPORT_MENU.step[3]++;
-            func_8005C24C(SUPPORT_MENU.item);
+            Text_arg_index_set(SUPPORT_MENU.item);
             MojiTaskExec(0, 0x801E4000, 0x83);
             MojiTaskExec(1, 0x801E4000, 0x82);
             SUPPORT_MENU.x94 = 8;
             SUPPORT_MENU.choice = 0;
         }
-        func_801D9504();
+        Support_panel_run_change();
         break;
     case 4:
         MojiTaskExec(3, 0x801E4000, 2);
-        func_801D9794();
-        func_801DB1C0();
+        Support_weapon_enhance_input();
+        Support_panel_run_enhance();
         switch (SUPPORT_CELL(s16, choice)) {
         case 0:
             break;
@@ -1274,19 +1274,19 @@ void func_801DAB58(void) {
         }
         break;
     case 5:
-        func_801D99CC();
+        Support_weapon_enhance_line_input();
         SUPPORT_MENU.x9C = 0;
-        func_801DB1C0();
+        Support_panel_run_enhance();
         switch (SUPPORT_MENU.choice) {
         case 0:
             break;
         case 1:
             SUPPORT_MENU.choice = 0;
             SUPPORT_MENU.step[3] = 6;
-            func_80053AA4(1);
+            Moji_task_kill(1);
             break;
         case 2:
-            func_8005C24C(SUPPORT_MENU.item);
+            Text_arg_index_set(SUPPORT_MENU.item);
             MojiTaskExec(0, 0x801E4000, 0x83);
             MojiTaskExec(1, 0x801E4000, 0x82);
             SUPPORT_MENU.x94 = 8;
@@ -1296,12 +1296,12 @@ void func_801DAB58(void) {
         case 3:
             SUPPORT_MENU.choice = 0;
             SUPPORT_MENU.step[3] = 7;
-            func_80053AA4(1);
+            Moji_task_kill(1);
             break;
         }
         break;
     case 7:
-        func_801DB1C0();
+        Support_panel_run_enhance();
         if (!(Moji_flag & 0x08000000)) {
             if ((Moji_flag & 0xFF) == 0) {
                 SUPPORT_MENU.step[3] = 8;
@@ -1314,8 +1314,8 @@ void func_801DAB58(void) {
         break;
     case 8:
         D_800B56A4[Support_weapon_tbl[SUPPORT_MENU.item] * 8 + SUPPORT_MENU.line]++;
-        func_80043294(-SUPPORT_MENU.price, 0, 0);
-        func_801DB1C0();
+        Game_money_add(-SUPPORT_MENU.price, 0, 0);
+        Support_panel_run_enhance();
         Weapon_ammo_refill();
         MojiTaskExec(0, 0x801E4000, 0x87);
         Sound_call(0x89, 0, 0);
@@ -1323,7 +1323,7 @@ void func_801DAB58(void) {
         break;
     case 6:
     case 9:
-        func_801DB1C0();
+        Support_panel_run_enhance();
         if (!(Moji_flag & 0x08000000)) {
             MojiTaskExec(1, 0x801E4000, 0x84);
             SUPPORT_MENU.step[3] = 5;
@@ -1331,7 +1331,7 @@ void func_801DAB58(void) {
         }
         break;
     case 10:
-        func_80053AA4(3);
+        Moji_task_kill(3);
         SUPPORT_MENU.from_eye = SUPPORT_MENU.eye;
         SUPPORT_MENU.from_x = SUPPORT_MENU.view_x;
         SUPPORT_MENU.from_y = SUPPORT_MENU.view_y;
@@ -1349,7 +1349,7 @@ void func_801DAB58(void) {
         if (--SUPPORT_CELL(s16, timer) == 0) {
             SUPPORT_MENU.step[3]++;
         }
-        func_801D8B68();
+        Support_camera_move();
         *(s16 *)(object + 0x56) -= 0x24;
         break;
     case 12:
@@ -1359,22 +1359,22 @@ void func_801DAB58(void) {
 }
 
 /* Moves and draws the panel. */
-void func_801DB1C0(void) {
-    func_801D9C74();
+void Support_panel_run_enhance(void) {
+    Support_panel_run();
 }
 
 /* The item development part of state 3: shows message 0x14 and runs the development if the player
  * agrees, else reopens the menu of state 3. */
-void func_801DB1E0(void)
+void Support_develop_menu(void)
 {
     extern s32 Moji_flag;
-    void func_801DB2AC(void);
-    u8 *step = &D_801DC20A;
+    void Support_develop_run(void);
+    u8 *step = &Support_menu_step2;
 
     switch (*step) {
     case 0:
         MojiTaskExec(0, 0x801E4000, 0x14);
-        D_801DC29C = 8;
+        Support_figure2_anim = 8;
         (*step)++;
         break;
     case 1:
@@ -1383,7 +1383,7 @@ void func_801DB1E0(void)
         }
         break;
     case 2:
-        func_801DB2AC();
+        Support_develop_run();
         break;
     case 3:
         *(s32 *)&Support_menu_work = 0x203;
@@ -1392,9 +1392,9 @@ void func_801DB1E0(void)
 }
 
 M2C_UNK Screen_fade_start(M2C_UNK);
-s8 func_801DB43C();
+s8 Support_develop_combine();
 extern s16 Screen_fade_state;
-extern u8 D_801DC20B;
+extern u8 Support_menu_step3;
 extern u8 D_801DC2A9;
 extern s8 D_801DC2AA;
 
@@ -1406,13 +1406,13 @@ typedef struct {
 typedef struct {
     s8 value;
 } Timer_801DB2AC;
-#define STEP (((Step_801DB2AC *)&D_801DC20B)->value)
+#define STEP (((Step_801DB2AC *)&Support_menu_step3)->value)
 #define TIMER (((Timer_801DB2AC *)&D_801DC2A9)->value)
 
 /* Develops items: fades out, waits 60 frames, combines what can be combined, fades in, shows
  * message 0x15 if something was made or 0x17 if nothing was, and reopens the menu of state 3. */
-void func_801DB2AC(void) {
-    switch (D_801DC20B) {
+void Support_develop_run(void) {
+    switch (Support_menu_step3) {
     case 0:
         Screen_fade_start(9);
         STEP++;
@@ -1425,13 +1425,13 @@ void func_801DB2AC(void) {
         break;
     case 2:
         if (--TIMER == 0) {
-            D_801DC20B += 1;
+            Support_menu_step3 += 1;
         }
         break;
     case 3:
-        D_801DC2AA = func_801DB43C();
+        D_801DC2AA = Support_develop_combine();
         Screen_fade_start(1);
-        D_801DC20B += 1;
+        Support_menu_step3 += 1;
         break;
     case 4:
         if (Screen_fade_state == 0) {
@@ -1444,7 +1444,7 @@ void func_801DB2AC(void) {
         } else {
             MojiTaskExec(0, 0x801E4000, 0x17);
         }
-        D_801DC29C = 8;
+        Support_figure2_anim = 8;
         goto next_step;
     case 6:
         if (Moji_flag >= 0) {
@@ -1463,8 +1463,8 @@ void func_801DB2AC(void) {
 /* Goes through the table of combinations of up to three story flags from 0x500. Where all are set
  * it clears them and sets the result's flag from 0x2F4. Plays one of two sounds and returns 1 if
  * anything was made. */
-s8 func_801DB43C(void) {
-    extern s32 D_801DBE90[][2];
+s8 Support_develop_combine(void) {
+    extern s32 Support_develop_tbl[][2];
     extern s32 D_801DBE94[][2];
     struct {
         u8 flag[4];
@@ -1472,7 +1472,7 @@ s8 func_801DB43C(void) {
     s32 made = 0;
     s32 i;
 
-    for (i = 0; *(s32 *)&parts = D_801DBE90[i][0], parts.flag[0] != 0xFF; i++) {
+    for (i = 0; *(s32 *)&parts = Support_develop_tbl[i][0], parts.flag[0] != 0xFF; i++) {
         if (parts.flag[2] == 0xFF) {
             if (parts.flag[1] == 0xFF) {
                 if (Sce_flag_test(parts.flag[0] | 0x500)) {
@@ -1500,33 +1500,33 @@ M2C_UNK Sce_flag_off(s32);
 M2C_UNK Sce_flag_on(s32);
 s32 Sce_flag_test(M2C_UNK);
 M2C_UNK Map_state_save();
-M2C_UNK func_801DB800();
+M2C_UNK Support_car_area_load();
 extern u8 Game_area_no;
 extern u8 Game_exit_stage_no;
 extern u8 Game_exit_area_no;
-extern u32 D_801DC268;
+extern u32 Support_item_no;
 
 /* The support car part of state 3: shows message 0x19, the list of destinations, without the one
  * for the present stage. Entry 8 goes back; another entry sets the stage and area, records them as
  * the dungeon exit too, and loads that place. */
-void func_801DB5B8(void) {
-    u8 *step = &D_801DC20A;
+void Support_car_menu(void) {
+    u8 *step = &Support_menu_step2;
 
     switch (*step) {
     case 0:
         Sce_flag_on(0x318);
         Sce_flag_on(0x319);
         Sce_flag_on(0x31A);
-        Sce_flag_off(D_801DC138[Game_stage_no] + 0x318);
+        Sce_flag_off(Support_stage_place_tbl[Game_stage_no] + 0x318);
         MojiTaskExec(0, 0x801E4000, 0x19);
-        D_801DC29C = 8;
+        Support_figure2_anim = 8;
         (*step)++;
         break;
     case 1:
         if (Moji_flag >= 0) {
-            Sce_flag_on(D_801DC138[Game_stage_no] + 0x318);
-            D_801DC268 = (u8)Moji_flag;
-            if (D_801DC268 == 8) {
+            Sce_flag_on(Support_stage_place_tbl[Game_stage_no] + 0x318);
+            Support_item_no = (u8)Moji_flag;
+            if (Support_item_no == 8) {
                 *step = 3;
             } else {
                 Map_state_save();
@@ -1535,7 +1535,7 @@ void func_801DB5B8(void) {
         }
         break;
     case 2:
-        switch (D_801DC268) {
+        switch (Support_item_no) {
         case 0:
             if (Sce_flag_test(0x55) != 0) {
                 Game_stage_no = 0x1B;
@@ -1575,7 +1575,7 @@ void func_801DB5B8(void) {
         }
         Game_exit_stage_no = Game_stage_no;
         Game_exit_area_no = Game_area_no;
-        func_801DB800();
+        Support_car_area_load();
         break;
     case 3:
         *(s32 *)&Support_menu_work = 0x203;
@@ -1592,12 +1592,12 @@ void Sce_area_enter();
 
 /* Leaves for the stage and area just chosen: fades out, then loads the stage and area, places the
  * player and sets exit code -1, so that the main program reads this program in again. */
-M2C_UNK func_801DB800()
+M2C_UNK Support_car_area_load()
 {
     extern s32 Sound_flags;
     extern u8 Area_change_stage_no;
     extern u8 Area_change_area_no;
-    u8 *step = &D_801DC20B;
+    u8 *step = &Support_menu_step3;
     s8 *choice;
 
     switch (*step) {
@@ -1617,13 +1617,13 @@ M2C_UNK func_801DB800()
         Sound_area_music_leave();
         Sce_stage_load();
         Sce_area_enter();
-        func_801DBC5C(D_801DC138[*choice]);
-        D_801DC210 = -1;
+        Support_player_place(Support_stage_place_tbl[*choice]);
+        Support_exit_code = -1;
         break;
     }
 }
 
-M2C_UNK func_801DBBE0();
+M2C_UNK Support_card_menu();
 extern s16 D_801EE014;
 extern s16 D_801EE018;
 
@@ -1642,10 +1642,10 @@ typedef struct {
 /* State 4, the menu of the first figure. It moves the camera to that figure, shows message 0x8F and
  * acts on the answer: 1 opens the memory card menu, 3 moves the camera back and goes to state 1,
  * and any other answer shows the message again. */
-void func_801DB8F8(void) {
-    switch (D_801DC209) {
+void Support_state_figure1_menu(void) {
+    switch (Support_menu_step) {
     case 0:
-        *(Vector_801DB8F8 *)&D_801DC230 = *(Vector_801DB8F8 *)&D_801DC214;
+        *(Vector_801DB8F8 *)&D_801DC230 = *(Vector_801DB8F8 *)&Support_camera_target;
         D_801DC240 = D_801DC224;
         D_801DC244 = D_801DC228;
         D_801DC248 = D_801DC22C;
@@ -1655,33 +1655,33 @@ void func_801DB8F8(void) {
         D_801DC25C = 0x100;
         D_801DC260 = -0x150;
         D_801DC264 = -0x20;
-        D_801DC212 = 16;
-        D_801DC209++;
+        Support_timer = 16;
+        Support_menu_step++;
         break;
     case 2:
         MojiTaskExec(0, 0x801E4000, 0x8F);
-        ((Step_801DB8F8 *)&D_801DC209)->value++;
+        ((Step_801DB8F8 *)&Support_menu_step)->value++;
         break;
     case 3:
         if (Moji_flag >= 0) {
             switch (Moji_flag & 0xFF) {
             case 1:
-                D_801DC209 = 4;
+                Support_menu_step = 4;
                 break;
             case 3:
-                D_801DC209 = 9;
+                Support_menu_step = 9;
                 break;
             default:
-                D_801DC209 = 2;
+                Support_menu_step = 2;
                 break;
             }
         }
         break;
     case 4:
-        func_801DBBE0();
+        Support_card_menu();
         break;
     case 9:
-        *(Vector_801DB8F8 *)&D_801DC230 = *(Vector_801DB8F8 *)&D_801DC214;
+        *(Vector_801DB8F8 *)&D_801DC230 = *(Vector_801DB8F8 *)&Support_camera_target;
         D_801DC240 = D_801DC224;
         D_801DC244 = D_801DC228;
         D_801DC248 = D_801DC22C;
@@ -1691,37 +1691,37 @@ void func_801DB8F8(void) {
         D_801DC25C = 0x180;
         D_801DC260 = 0;
         D_801DC264 = 0x80;
-        D_801DC212 = 16;
-        D_801DC209++;
+        Support_timer = 16;
+        Support_menu_step++;
         break;
     case 1:
     case 10:
-        if (--((Timer_801DB8F8 *)&D_801DC212)->value == 0) {
-            D_801DC209++;
+        if (--((Timer_801DB8F8 *)&Support_timer)->value == 0) {
+            Support_menu_step++;
         }
-        func_801D8B68();
+        Support_camera_move();
         break;
     case 11:
         *(s32 *)&Support_menu_work = 1;
         break;
     }
-    func_801D8490();
+    Support_draw();
 }
 
 /* Runs the memory card menu until it is done, then removes the text and reopens message 0x8F. */
-M2C_UNK func_801DBBE0(void)
+M2C_UNK Support_card_menu(void)
 {
-    s32 func_800665FC();
+    s32 Card_menu_run();
     void MojiTaskKill();
-    u8 *step = &D_801DC20A;
+    u8 *step = &Support_menu_step2;
 
     switch (*step) {
     case 0:
-        *step += func_800665FC(1);
+        *step += Card_menu_run(1);
         break;
     case 1:
         MojiTaskKill();
-        D_801DC209 = 2;
+        Support_menu_step = 2;
         *step = 0;
         break;
     }
@@ -1730,8 +1730,8 @@ M2C_UNK func_801DBBE0(void)
 #include "stage_spot_801dbc5c.h"
 /* Puts the player at spot `index` of the spot table: position, previous position and heading. In
  * stage 0x13 area 0xB and stage 0x1B area 6 the spot is always 9. */
-void func_801DBC5C(index) s32 index; {
-    extern Spot_801DBC5C D_801DC0E8[];
+void Support_player_place(index) s32 index; {
+    extern Spot_801DBC5C Support_spot_tbl[];
     extern u16 Player_pos[], Player_pos_y[], Player_pos_z[], D_800B51DC[], D_800B51DE[], D_800B51E0[];
     extern u16 D_800B5204[], Player_heading[], D_800B5208[], D_800B520C[], D_800B520E[], D_800B5210[];
     extern s32 Player_pos_fixed[], D_800B51D0[], D_800B51D4[], D_800B51E4[], D_800B51E8[], D_800B51EC[];
@@ -1744,17 +1744,17 @@ void func_801DBC5C(index) s32 index; {
     if (*(u16 *)&Game_stage_no == 0x61B) {
         index = 9;
     }
-    value = D_801DC0E8[index].x;
+    value = Support_spot_tbl[index].x;
     Player_pos[0] = D_800B51DC[0] = value;
     Player_pos_fixed[0] = D_800B51E4[0] = value << 16;
-    value = D_801DC0E8[index].y;
+    value = Support_spot_tbl[index].y;
     Player_pos_y[0] = D_800B51DE[0] = value;
     D_800B51D0[0] = D_800B51E8[0] = value << 16;
-    value = D_801DC0E8[index].z;
+    value = Support_spot_tbl[index].z;
     D_800B5204[0] = D_800B520C[0] = 0;
     Player_pos_z[0] = D_800B51E0[0] = value;
     D_800B51D4[0] = D_800B51EC[0] = value << 16;
-    value = D_801DC0E8[index].angle;
+    value = Support_spot_tbl[index].angle;
     D_800B5208[0] = D_800B5210[0] = 0;
     D_800B5224[0] = D_800B5225[0] = 0;
     D_800B5226[0] = D_800B5227[0] = 0;
@@ -1767,7 +1767,7 @@ void Weapon_ammo_refill();
 /* State 5, entered from state 1 when story flag 0x24 was set: shows message 0x1E, puts the player on
  * spot 8, equips weapon 0xB with full ammo and goes to state 2. The message itself marks the weapon as
  * owned (flag 0x4CB). */
-void func_801DBD78(void)
+void Support_state_weapon11_give(void)
 {
     extern u8 Player_weapon_right_no;
     extern u8 D_800B5321;
@@ -1775,7 +1775,7 @@ void func_801DBD78(void)
     extern u8 D_800B5323;
     extern u8 Player_weapon_mode;
     extern u8 D_800B55FF;
-    u8 *step = &D_801DC209;
+    u8 *step = &Support_menu_step;
 
     u8 state = *step;
 
@@ -1792,7 +1792,7 @@ void func_801DBD78(void)
         *step = state + 1;
         break;
     case 3:
-        func_801DBC5C(8);
+        Support_player_place(8);
         D_800B5322 = 0xB;
         Player_weapon_right_no = 0xB;
         D_800B5323 = 1;
@@ -1804,6 +1804,6 @@ void func_801DBD78(void)
         *(s32 *)&Support_menu_work = 2;
         break;
     }
-    func_801D8490();
+    Support_draw();
 }
 

@@ -4,23 +4,23 @@
 #include "rock_neo/sound.h"
 #include "rock_neo/sce.h"
 
-extern s32 D_80098AF4; // sdata ($gp)
+extern s32 Text_arg_money; // sdata ($gp)
 extern s32 D_80098824; // lui-accessed word, not in gp census
-extern s32 D_80098960; // sdata ($gp)
+extern s32 Moji_frame_count; // sdata ($gp)
 s32 Cd_read_comb();
 void Cd_queue_wait();
-s32 func_8005BF10(s32, s32, u8*);
-s32 func_8005DA78(s32);
-s32 func_8005DAEC(s32);
-s32 func_8005DA1C(s32);
+s32 Text_number_write(s32, s32, u8*);
+s32 Pl_life_refill(s32);
+s32 Pl_ammo_refill(s32);
+s32 Pl_shield_repair_try(s32);
 extern u8 *D_8008CE5C[];
 extern u8 *D_8008CE10[];
-extern u8 D_800989D4; // sdata ($gp)
-extern u8 *D_8008D0D4[];
+extern u8 Text_arg_index; // sdata ($gp)
+extern u8 *Moji_var_tbl[];
 extern u8 *D_8008CCA4[];
 extern u8 *Moji_script_tbl[];
 extern s8 D_800BE2F7[];
-s32 Camera_shot_end(void); // s32 (not void) is load-bearing in func_80055C1C:
+s32 Camera_shot_end(void); // s32 (not void) is load-bearing in Moji_cmd_camera_end:
                          // reserving $v0 across the call moves script2 to $v1
                          // and lets `return 1` fill the load-delay slot
 extern u8 Moji_list_items[];
@@ -31,7 +31,7 @@ extern u8 D_80098B6C; // sdata ($gp)
 extern u16 D_8008FD3C[];
 extern u8 *D_8008BAA4[];
 extern u8 *D_8008CE58;
-s32 func_8004327C(s32);
+s32 Game_money_short_check(s32);
 // byte-view of Player_work (0x800B51B0, size 0x5F4); the script CALL handlers
 // index u8 remap tables inside it (at +0x450 and +0x454). Member access forces
 // per-site %hi/%lo(Player_work+off) rather than a hoisted base pointer.
@@ -41,7 +41,7 @@ extern struct {
     u8 remap454[0x1A0]; // +0x454
 } Player_work;
 extern u16 D_80098912[];
-s32 func_8005ACA8(MOJI_TASK*);
+s32 Moji_window_draw(MOJI_TASK*);
 
 u8 Moji_flag[8]; // COMMON on purpose: splat carved 0x80098A58 out of the
                  // extracted data for C to provide; gprel.py gp-rewrites
@@ -49,7 +49,7 @@ u8 Moji_flag[8]; // COMMON on purpose: splat carved 0x80098A58 out of the
 
 /* Start-up of the text system: reads disc set 0x1E and waits for it, then switches off all five
    text tasks, numbers them and zeroes the shared flags and frame count. */
-s32 func_80053788(void) {
+s32 Moji_init(void) {
     s16 no;
 
     Cd_read_comb(0x1E);
@@ -61,9 +61,9 @@ s32 func_80053788(void) {
         Moji_work[no].x6 = no;
         Moji_work[no].x48 = 0;
     }
-    D_80098B2C = 0;
+    Moji_cursor_bytes = 0;
     *(u32 *)Moji_flag = 0;
-    D_80098960 = 0;
+    Moji_frame_count = 0;
 }
 
 /* Starts text task `no` on entry `entry` of the script file `script` (a table of u16 offsets), or
@@ -161,7 +161,7 @@ s32 MojiTaskKill(void) {
 
 /* Switches off one text task: stops its streamed sound, takes its bit out of Moji_flag and drops
    the one-frame result bits kept there. */
-void func_80053AA4(u8 no) {
+void Moji_task_kill(u8 no) {
     MOJI_TASK *task = &Moji_work[no];
     u32 flags;
     if (task->flags & 0x40000) {
@@ -174,17 +174,17 @@ void func_80053AA4(u8 no) {
 }
 
 /* Runs the five text tasks for one frame. First pass: script2 reads new text at x3F frames a
-   character (half that while triangle is held) and runs the commands it meets through D_8008A91C.
-   Second pass: draws from the page start x48 up to script2, then the window (D_8008AAE4). Codes
+   character (half that while triangle is held) and runs the commands it meets through Moji_cmd_tbl.
+   Second pass: draws from the page start x48 up to script2, then the window (Moji_window_draw_tbl). Codes
    below 0x84 are characters. */
-void func_80053B40(void) {
+void Moji_run(void) {
 #define NEXT_PRIM_80053B40(type) ((*(type **)0x1F800070)++)
 #define ADD_PRIM_80053B40(ot, p) (setaddr(p, getaddr(ot)), setaddr(ot, p))
-    extern s32 (*D_8008A91C[])();
-    extern s32 (*D_8008AAC4[])();
-    extern s32 (*D_8008AAE4[])();
-    extern u8 D_8008AE7C[];
-    extern u16 D_80097F30[];
+    extern s32 (*Moji_cmd_tbl[])();
+    extern s32 (*Moji_cmd_draw_tbl[])();
+    extern s32 (*Moji_window_draw_tbl[])();
+    extern u8 Moji_glyph_width_tbl[];
+    extern u16 Moji_clut_tbl[];
     extern RECT D_80097F50[];
     extern struct { u8 pad00[0x26]; u16 held; u16 pad28; u16 pressed; u8 pad2C[8]; } D_800C0C00;
     s32 Cd_reading_check(void);
@@ -210,7 +210,7 @@ void func_80053B40(void) {
     }
     task = Moji_work;
     *(u32 *)Moji_flag &= 0x3043FFFF;
-    D_80098B2C = 0;
+    Moji_cursor_bytes = 0;
     for (; task < &Moji_work[5]; task++) {
         if (task->flags & 0x80000000) {
             *(u32 *)Moji_flag |= 0x80000000 | (0x8000000 >> (task - Moji_work));
@@ -248,7 +248,7 @@ void func_80053B40(void) {
                         task->flags |= 0x40000000;
                         continue;
                     }
-                } else if (D_8008A91C[op](task)) {
+                } else if (Moji_cmd_tbl[op](task)) {
                     continue;
                 }
                 if ((u8)task->x3F != 0 || (task->flags & 0x10000000)) {
@@ -279,15 +279,15 @@ void func_80053B40(void) {
                         glyph->y = task->x12;
                         glyph->w = 0xC;
                         glyph->h = 0xC;
-                        glyph->clut = D_80097F30[task->x3E];
+                        glyph->clut = Moji_clut_tbl[task->x3E];
                         glyph->u = (u8)(task->script[0] % 21) * 12;
                         glyph->v = (u8)(task->script[0] / 21) * 12;
                         ADD_PRIM_80053B40(&Draw_buf_now->x70[task->x3D], glyph);
-                        task->x10 += D_8008AE7C[task->script[0]];
+                        task->x10 += Moji_glyph_width_tbl[task->script[0]];
                     }
                     task->script++;
                 } else {
-                    D_8008AAC4[op](task);
+                    Moji_cmd_draw_tbl[op](task);
                 }
             }
             rect.x = task->x8;
@@ -298,113 +298,113 @@ void func_80053B40(void) {
             SetDrawArea(area, &rect);
             ADD_PRIM_80053B40(&Draw_buf_now->x70[task->x3D], area);
             if (task->flags & 0x4000000) {
-                D_8008AAE4[task->x7C](task);
+                Moji_window_draw_tbl[task->x7C](task);
             }
         } else {
             *(u32 *)Moji_flag &= ~(0x10000 >> (s16)task->x6);
         }
         if (task != &Moji_work[4]) {
-            D_80098B2C |= (s8)task->x71 << ((task - Moji_work) * 8);
+            Moji_cursor_bytes |= (s8)task->x71 << ((task - Moji_work) * 8);
         }
         task->flags &= 0xAF7FFFFF;
     }
     mode = NEXT_PRIM_80053B40(DR_MODE);
     SetDrawMode(mode, 0, 0, GetTPage(0, 0, 0x3C0, 0x100), 0);
     ADD_PRIM_80053B40(&Draw_buf_now->x7C, mode);
-    D_80098960++;
+    Moji_frame_count++;
 }
 #undef NEXT_PRIM_80053B40
 #undef ADD_PRIM_80053B40
 
 /* Draw pass: steps over a command of 1 byte that draws nothing. */
-void func_800542FC(MOJI_TASK *task) {
+void Moji_cmd_skip1_draw(MOJI_TASK *task) {
     task->script += 1;
 }
 
 /* Draw pass: steps over a command of 2 bytes that draws nothing. */
-void func_80054310(MOJI_TASK *task) {
+void Moji_cmd_skip2_draw(MOJI_TASK *task) {
     task->script += 2;
 }
 
 /* Draw pass: steps over a command of 3 bytes that draws nothing. */
-void func_80054324(MOJI_TASK *task) {
+void Moji_cmd_skip3_draw(MOJI_TASK *task) {
     task->script += 3;
 }
 
 /* Draw pass: steps over a command of 4 bytes that draws nothing. */
-void func_80054338(MOJI_TASK *task) {
+void Moji_cmd_skip4_draw(MOJI_TASK *task) {
     task->script += 4;
 }
 
 /* Draw pass: steps over a command of 5 bytes that draws nothing. */
-void func_8005434C(MOJI_TASK *task) {
+void Moji_cmd_skip5_draw(MOJI_TASK *task) {
     task->script += 5;
 }
 
 /* Draw pass: steps over a command of 6 bytes that draws nothing. */
-void func_80054360(MOJI_TASK *task) {
+void Moji_cmd_skip6_draw(MOJI_TASK *task) {
     task->script += 6;
 }
 
 /* Draw pass: steps over a command of 7 bytes that draws nothing. */
-void func_80054374(MOJI_TASK *task) {
+void Moji_cmd_skip7_draw(MOJI_TASK *task) {
     task->script += 7;
 }
 
 /* Draw pass: steps over a command of 9 bytes that draws nothing. */
-void func_80054388(MOJI_TASK *task) {
+void Moji_cmd_skip9_draw(MOJI_TASK *task) {
     task->script += 9;
 }
 
 /* Draw pass: steps over a command of 11 bytes that draws nothing. */
-void func_8005439C(MOJI_TASK *task) {
+void Moji_cmd_skip11_draw(MOJI_TASK *task) {
     task->script += 11;
 }
 
 /* Read pass: steps over a command of 1 byte whose work is all in the draw pass, and reads on. */
-s32 func_800543B0(MOJI_TASK *task) {
+s32 Moji_cmd_skip1(MOJI_TASK *task) {
     task->script2 += 1;
     return 1;
 }
 
 /* Read pass: steps over a command of 2 bytes whose work is all in the draw pass, and reads on. */
-s32 func_800543C8(MOJI_TASK *task) {
+s32 Moji_cmd_skip2(MOJI_TASK *task) {
     task->script2 += 2;
     return 1;
 }
 
 /* Read pass: steps over a command of 3 bytes whose work is all in the draw pass, and reads on. */
-s32 func_800543E0(MOJI_TASK *task) {
+s32 Moji_cmd_skip3(MOJI_TASK *task) {
     task->script2 += 3;
     return 1;
 }
 
 /* Read pass: steps over a command of 5 bytes whose work is all in the draw pass, and reads on. */
-s32 func_800543F8(MOJI_TASK *task) {
+s32 Moji_cmd_skip5(MOJI_TASK *task) {
     task->script2 += 5;
     return 1;
 }
 
 /* Reads an unaligned little-endian 16-bit argument from a script. */
-s32 func_80054410(u8 *bytes) {
+s32 Moji_read_u16(u8 *bytes) {
     return bytes[0] | (bytes[1] << 8);
 }
 
 /* Reads an unaligned little-endian 32-bit argument from a script. */
-s32 func_80054424(u8 *bytes) {
+s32 Moji_read_u32(u8 *bytes) {
     return bytes[0] + (bytes[1] << 8) + (bytes[2] << 16) + (bytes[3] << 24);
 }
 
-extern s32 (*D_8008AAC0[])();
+extern s32 (*Moji_window_tbl[])();
 
 /* Command 0x84, end of text: waits the given frames, then closes the window if one is up, or else
    switches the task off and stops its streamed sound. */
-s32 func_80054450(MOJI_TASK* task) {
+s32 Moji_cmd_end(MOJI_TASK* task) {
     s16 wait;
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = func_80054410(task->script2 + 1);
+        task->x4 = Moji_read_u16(task->script2 + 1);
     }
     task->flags |= 0x10000000;
     wait = task->x4;
@@ -412,7 +412,7 @@ s32 func_80054450(MOJI_TASK* task) {
         task->flags |= 0x20000;
         if (task->flags & 0x4000000) {
             task->flags |= 0x100000;
-            D_8008AAC0[task->x7C](task);
+            Moji_window_tbl[task->x7C](task);
         } else {
             task->flags &= ~0x20000;
             task->flags &= ~0x81000000;
@@ -430,7 +430,7 @@ s32 func_80054450(MOJI_TASK* task) {
 }
 
 /* Command 0x86, new line, read pass: counts the line (the scroll command moves by this count). */
-s32 func_8005457C(MOJI_TASK *task) {
+s32 Moji_cmd_newline(MOJI_TASK *task) {
     task->x3B += 1;
     task->script2 += 1;
     return 1;
@@ -438,7 +438,7 @@ s32 func_8005457C(MOJI_TASK *task) {
 
 /* Command 0x86, new line, draw pass: pen back to the left edge, 12 pixels down, colour back to the
    default x70. */
-void func_8005459C(MOJI_TASK *task) {
+void Moji_cmd_newline_draw(MOJI_TASK *task) {
     task->x10 = task->x8;
     task->x12 += 0xC;
     task->x3E = task->x70;
@@ -447,10 +447,10 @@ void func_8005459C(MOJI_TASK *task) {
 
 /* Command 0x87, new page: waits the given frames, then starts an empty page after itself,
    resetting the menu cursor and counts, and raises Moji_flag 0x200000 for that frame. */
-s32 func_800545C8(MOJI_TASK *task) {
+s32 Moji_cmd_page(MOJI_TASK *task) {
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = func_80054410(task->script2 + 1);
+        task->x4 = Moji_read_u16(task->script2 + 1);
     }
     task->flags |= 0x10000000;
     if ((s16)task->x4 <= 0) {
@@ -468,15 +468,15 @@ s32 func_800545C8(MOJI_TASK *task) {
     return 0;
 }
 
-/* Command 0x89, draw pass: sets the text colour (a row of the CLUT table D_80097F30). */
-void func_80054694(MOJI_TASK *task) {
+/* Command 0x89, draw pass: sets the text colour (a row of the CLUT table Moji_clut_tbl). */
+void Moji_cmd_color_draw(MOJI_TASK *task) {
     task->x3E = task->script[1];
     task->script += 2;
 }
 
 /* Command 0x8A: sets how many frames each character takes; 0 shows the text at once. */
-s32 func_800546B0(MOJI_TASK *task) {
-    s32 frames = func_80054410(task->script2 + 1);
+s32 Moji_cmd_speed(MOJI_TASK *task) {
+    s32 frames = Moji_read_u16(task->script2 + 1);
     task->x3F = frames;
     task->x4 = (u8)frames;
     task->script2 += 3;
@@ -484,10 +484,10 @@ s32 func_800546B0(MOJI_TASK *task) {
 }
 
 /* Command 0x8B: pause for the given number of frames. */
-s32 func_80054700(MOJI_TASK *task) {
+s32 Moji_cmd_wait(MOJI_TASK *task) {
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = func_80054410(task->script2 + 1);
+        task->x4 = Moji_read_u16(task->script2 + 1);
     }
     task->flags |= 0x10000000;
     if ((s16)task->x4 <= 0) {
@@ -501,9 +501,9 @@ s32 func_80054700(MOJI_TASK *task) {
 
 /* Command 0x8C: sets the text area: left and top in pixels, then width in characters and height in
    lines. */
-s32 func_80054798(MOJI_TASK *task) {
-    task->x8 = func_80054410(task->script2 + 1);
-    task->xA = func_80054410(task->script2 + 3);
+s32 Moji_cmd_text_area_set(MOJI_TASK *task) {
+    task->x8 = Moji_read_u16(task->script2 + 1);
+    task->xA = Moji_read_u16(task->script2 + 3);
     task->x7E = task->script2[5];
     task->x7F = task->script2[6];
     task->script2 += 7;
@@ -512,7 +512,7 @@ s32 func_80054798(MOJI_TASK *task) {
 
 /* Command 0x8D: waits until the text task named by the next byte is off or has finished its end-
    of-text wait (flag 0x20000). */
-s32 func_80054804(MOJI_TASK *task) {
+s32 Moji_cmd_task_wait(MOJI_TASK *task) {
     u8 *script = task->script2;
     u32 otherFlags;
 
@@ -526,8 +526,8 @@ s32 func_80054804(MOJI_TASK *task) {
 }
 
 /* Command 0x8E: plays the sound whose number is the next two bytes. */
-s32 func_80054874(MOJI_TASK *task) {
-    Sound_call((u16)func_80054410(task->script2 + 1), 0, 0);
+s32 Moji_cmd_sound(MOJI_TASK *task) {
+    Sound_call((u16)Moji_read_u16(task->script2 + 1), 0, 0);
     task->script2 += 3;
     return 1;
 }
@@ -537,11 +537,11 @@ s32 Cd_reading_check(void);
 
 /* Command 0x8F: starts the streamed XA clip with the 32-bit id that follows and waits on
    Cd_reading_check; then marks the task as playing it, which silences the typing sound. */
-s32 func_800548C4(MOJI_TASK *task) {
+s32 Moji_cmd_xa_play(MOJI_TASK *task) {
     u32 flags = task->flags;
     if (!(flags & 0x1000000)) {
         task->flags = flags | 0x1000000;
-        Cd_xa_play(func_80054424(task->script2 + 1));
+        Cd_xa_play(Moji_read_u32(task->script2 + 1));
     } else if (Cd_reading_check()) {
         task->x4 = 5;
         *(u32 *)Moji_flag |= 0x100000;
@@ -554,7 +554,7 @@ s32 func_800548C4(MOJI_TASK *task) {
 
 /* Command 0x90, call, read pass: saves the return place and goes to the entry in the next byte,
    from this task's script file or else from Moji_script_tbl. */
-s32 func_8005497C(MOJI_TASK *task) {
+s32 Moji_cmd_call(MOJI_TASK *task) {
     u16 depth = task->xC0;
     task->xC0 = depth + 1;
     task->stack2[depth] = task->script2 + 2;
@@ -568,7 +568,7 @@ s32 func_8005497C(MOJI_TASK *task) {
 
 /* Command 0x90, call, draw pass: the same jump for the draw pointer, which has its own return
    stack. */
-void func_80054A04(MOJI_TASK *task) {
+void Moji_cmd_call_draw(MOJI_TASK *task) {
     u16 depth = task->xBE;
     task->xBE = depth + 1;
     task->stack[depth] = task->script + 2;
@@ -580,21 +580,21 @@ void func_80054A04(MOJI_TASK *task) {
 }
 
 /* Command 0x91, return, read pass. */
-s32 func_80054A84(MOJI_TASK *task) {
+s32 Moji_cmd_return(MOJI_TASK *task) {
     task->script2 = task->stack2[--task->xC0];
     return 1;
 }
 
 /* Command 0x91, return, draw pass. */
-void func_80054AB4(MOJI_TASK *task) {
+void Moji_cmd_return_draw(MOJI_TASK *task) {
     task->script = task->stack[--task->xBE];
 }
 
-extern s32 (*D_8008AAC0[])();
+extern s32 (*Moji_window_tbl[])();
 
 /* Command 0x93, window: takes the window kind from the next byte and runs that kind's routine in
-   D_8008AAC0 once a frame; that routine moves script2 on when it is done. */
-s32 func_80054ADC(MOJI_TASK *task) {
+   Moji_window_tbl once a frame; that routine moves script2 on when it is done. */
+s32 Moji_cmd_window(MOJI_TASK *task) {
     u32 flags = task->flags;
     u8 kind;
 
@@ -604,21 +604,21 @@ s32 func_80054ADC(MOJI_TASK *task) {
     }
     kind = task->script2[1];
     task->x7C = kind;
-    D_8008AAC0[kind]();
+    Moji_window_tbl[kind]();
     return 0;
 }
 
-extern s32 (*D_8008AB08[])();
+extern s32 (*Moji_window_skip_tbl[])();
 
-/* Command 0x93, draw pass: runs the window kind's entry in D_8008AB08. Every entry there steps
+/* Command 0x93, draw pass: runs the window kind's entry in Moji_window_skip_tbl. Every entry there steps
    over the three bytes. */
-void func_80054B4C(MOJI_TASK *task) {
-    D_8008AB08[task->x7C]();
+void Moji_cmd_window_draw(MOJI_TASK *task) {
+    Moji_window_skip_tbl[task->x7C]();
 }
 
 /* Command 0x94: from here on triangle neither speeds up the text nor cuts off its streamed sound,
    until command 0x98. */
-s32 func_80054B88(MOJI_TASK *task) {
+s32 Moji_cmd_fast_off(MOJI_TASK *task) {
     task->flags |= MOJI_TASK0_ON;
     task->script2 += 1;
     return 1;
@@ -626,13 +626,13 @@ s32 func_80054B88(MOJI_TASK *task) {
 
 /* Command 0x95: stays on this byte every frame; the text goes no further until the task is stopped
    or restarted. */
-s32 func_80054BAC(void) {
+s32 Moji_cmd_halt(void) {
     return 0;
 }
 
 /* Command 0x96, menu entry, read pass: counts one choice and holds pad input off the entries until
    the choice command (0x97). */
-s32 func_80054BB4(MOJI_TASK *task) {
+s32 Moji_cmd_choice(MOJI_TASK *task) {
     u8 count = task->x72 + 1;
     u32 flags = task->flags | 0x400800;
     u8 *next = task->script2 + 3;
@@ -663,7 +663,7 @@ typedef struct {
    command to the cursor character 0x60 on the highlighted entry, 0xED otherwise. The d-pad moves
    to the entry numbers packed four bits each in the two bytes (left and right, up and down),
    repeating when held. */
-void func_80054BEC(MenuEntry_80054BEC *task) {
+void Moji_cmd_choice_draw(MenuEntry_80054BEC *task) {
     s16 before;
 
     task->script[3] = 0xED;
@@ -756,7 +756,7 @@ typedef struct {
    picks the last entry where allowed), leaves it in Moji_flag's low byte with bit 0x40000000 and
    jumps to that choice's entry (0xFF: reads on). In 0xEA, choices 1 to 4 instead sort the sub
    screen's list. */
-s32 func_80054E54(Menu_80054E54 *task) {
+s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
     void Sub_screen_sort_attack(void);
     void Sub_screen_sort_energy(void);
     void Sub_screen_sort_range(void);
@@ -869,12 +869,12 @@ s32 func_80054E54(Menu_80054E54 *task) {
 }
 
 /* Draw pass of the choice command: steps over it and its table of one entry per choice. */
-void func_80055304(MOJI_TASK *task) {
+void Moji_cmd_choice_wait_draw(MOJI_TASK *task) {
     task->script += task->x72 + 2;
 }
 
 /* Command 0x98: allows triangle to speed up and skip again (undoes command 0x94). */
-s32 func_8005531C(MOJI_TASK *task) {
+s32 Moji_cmd_fast_on(MOJI_TASK *task) {
     task->flags &= ~MOJI_TASK0_ON;
     task->script2 += 1;
     return 1;
@@ -882,7 +882,7 @@ s32 func_8005531C(MOJI_TASK *task) {
 
 /* Command 0x99: starts another text task: the task number, then the entry (of this script file, or
    else of Moji_script_tbl). */
-s32 func_80055344(MOJI_TASK *task) {
+s32 Moji_cmd_task_start(MOJI_TASK *task) {
     u8 *script = task->script2;
     u8 *file = task->x44;
     u8 no = script[1];
@@ -898,26 +898,26 @@ s32 func_80055344(MOJI_TASK *task) {
 }
 
 /* Command 0x9A: sets the story flag named by the next two bytes. */
-s32 func_800553A8(MOJI_TASK *task) {
-    Sce_flag_on((u16)func_80054410(task->script2 + 1));
+s32 Moji_cmd_flag_on(MOJI_TASK *task) {
+    Sce_flag_on((u16)Moji_read_u16(task->script2 + 1));
     task->script2 += 3;
     return 1;
 }
 
 /* Command 0x9B: clears the story flag named by the next two bytes. */
-s32 func_800553F0(MOJI_TASK *task) {
-    Sce_flag_off((u16)func_80054410(task->script2 + 1));
+s32 Moji_cmd_flag_off(MOJI_TASK *task) {
+    Sce_flag_off((u16)Moji_read_u16(task->script2 + 1));
     task->script2 += 3;
     return 1;
 }
 
 /* Command 0x9C: branch on a story flag: one entry byte if set, another if not; 0xFF reads on. Uses
    the task's script file only; there is no fallback when it has none. */
-s32 func_80055438(MOJI_TASK *task) {
+s32 Moji_cmd_flag_branch(MOJI_TASK *task) {
     u8 entry;
     u8 *file;
 
-    if (Sce_flag_test((u16)func_80054410(task->script2 + 1))) {
+    if (Sce_flag_test((u16)Moji_read_u16(task->script2 + 1))) {
         entry = task->script2[3];
     } else {
         entry = task->script2[4];
@@ -934,12 +934,12 @@ s32 func_80055438(MOJI_TASK *task) {
 
 /* Command 0x9D: waits the given frames, then scrolls the page up x3A pixels a frame until all the
    counted lines have gone, and starts a new page. */
-s32 func_800554E4(MOJI_TASK* task) {
+s32 Moji_cmd_scroll(MOJI_TASK* task) {
     s32 height;
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = func_80054410(task->script2 + 1);
+        task->x4 = Moji_read_u16(task->script2 + 1);
         task->x3B++;
     }
     task->flags |= 0x10000000;
@@ -962,20 +962,20 @@ s32 func_800554E4(MOJI_TASK* task) {
 }
 
 /* Command 0xA0, draw pass: moves the pen right by the given number of pixels. */
-void func_800555F4(MOJI_TASK *task) {
-    task->x10 += func_80054410(task->script + 1);
+void Moji_cmd_indent_draw(MOJI_TASK *task) {
+    task->x10 += Moji_read_u16(task->script + 1);
     task->script += 3;
 }
 
 /* Command 0xA1: turns the typing sound off. */
-s32 func_8005563C(MOJI_TASK *task) {
+s32 Moji_cmd_beep_off(MOJI_TASK *task) {
     task->flags |= 0x20000000;
     task->script2 += 1;
     return 1;
 }
 
 /* Command 0xA2: turns the typing sound back on. */
-s32 func_80055660(MOJI_TASK *task) {
+s32 Moji_cmd_beep_on(MOJI_TASK *task) {
     task->flags &= ~0x20000000;
     task->script2 += 1;
     return 1;
@@ -988,7 +988,7 @@ extern u8 Debug_page_write;
 /* Command 0x9F: after 10 frames shows a blinking continue mark at the bottom right of the text area
    until a face button is down, or goes on without one if the task's streamed sound flag (0x40000)
    is set. Sets Moji_flag 0x80000 when it goes on. */
-s32 func_80055688(MOJI_TASK* task) {
+s32 Moji_cmd_button_wait(MOJI_TASK* task) {
     s16 delay;
 
     if (!(task->flags & 0x1000000)) {
@@ -999,7 +999,7 @@ s32 func_80055688(MOJI_TASK* task) {
     delay = task->x4;
     if (delay <= 0) {
         if (!(task->flags & 0x40000) && !(task->xB8 & 0xF000)) {
-            if (((u32)D_80098960 & 0xF) < 8) {
+            if (((u32)Moji_frame_count & 0xF) < 8) {
                 Debug_page_write = 0;
                 Debug_print(((s16)task->x8 + task->x7E * 12 - 4) |
                                   (((s16)task->xA + task->x7F * 12 - 4) << 9),
@@ -1019,12 +1019,12 @@ s32 func_80055688(MOJI_TASK* task) {
 /* Command 0xA4: waits up to the given number of frames, ending early if the task's streamed sound
    flag (0x40000) is off. That flag is cleared when triangle cuts the sound off, not when the clip
    runs out. */
-s32 func_800557B8(MOJI_TASK *task) {
+s32 Moji_cmd_xa_wait(MOJI_TASK *task) {
     s16 left;
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = func_80054410(task->script2 + 1);
+        task->x4 = Moji_read_u16(task->script2 + 1);
     }
     task->flags |= 0x10000000;
     left = task->x4;
@@ -1052,7 +1052,7 @@ s32 Camera_in_move(void);
 /* Command 0xA5: moves the camera to look at the thing being talked to (position at D_800987B8),
    from the player's side. Arguments: a byte for Talk_work[1], distance, angle offset, pitch offset
    and height offset. Waits until the move is over. */
-s32 func_80055868(MOJI_TASK* task) {
+s32 Moji_cmd_camera_start(MOJI_TASK* task) {
     MojiLongVec lookAt;
     MojiShortVec target;
     u8* talk = Talk_work;
@@ -1062,19 +1062,19 @@ s32 func_80055868(MOJI_TASK* task) {
         task->flags |= 0x1000000;
         target = *D_800987B8;
         lookAt.x = D_800987B8->x;
-        lookAt.y = D_800987B8->y + (s16)func_80054410(task->script2 + 9);
+        lookAt.y = D_800987B8->y + (s16)Moji_read_u16(task->script2 + 9);
         lookAt.z = D_800987B8->z;
         if (Scene_work[0] == 0) {
-            Camera_shot_start(&lookAt, (u16)func_80054410(task->script2 + 3),
-                          Vec_heading(&target, player + 0x14) + (u16)func_80054410(task->script2 + 5),
-                          Camera_pitch + (u16)func_80054410(task->script2 + 7));
+            Camera_shot_start(&lookAt, (u16)Moji_read_u16(task->script2 + 3),
+                          Vec_heading(&target, player + 0x14) + (u16)Moji_read_u16(task->script2 + 5),
+                          Camera_pitch + (u16)Moji_read_u16(task->script2 + 7));
         } else {
-            Camera_move_to(&lookAt, (u16)func_80054410(task->script2 + 3),
-                          Vec_heading(&target, player + 0x14) + (u16)func_80054410(task->script2 + 5),
-                          Camera_pitch + (u16)func_80054410(task->script2 + 7));
+            Camera_move_to(&lookAt, (u16)Moji_read_u16(task->script2 + 3),
+                          Vec_heading(&target, player + 0x14) + (u16)Moji_read_u16(task->script2 + 5),
+                          Camera_pitch + (u16)Moji_read_u16(task->script2 + 7));
         }
         task->flags |= 0x10000;
-        talk[1] = func_80054410(task->script2 + 1);
+        talk[1] = Moji_read_u16(task->script2 + 1);
     }
     task->flags |= 0x10000000;
     if (Camera_in_move() == 0) {
@@ -1087,7 +1087,7 @@ s32 func_80055868(MOJI_TASK* task) {
 
 /* Command 0xA6: branch on where the player is: one entry byte if stage and area equal the two
    bytes given, another if not; 0xFF reads on. Uses the task's script file only. */
-s32 func_80055A78(MOJI_TASK *task) {
+s32 Moji_cmd_area_branch(MOJI_TASK *task) {
     u8 *script = task->script2;
     u8 entry;
     u8 *file;
@@ -1109,12 +1109,12 @@ s32 func_80055A78(MOJI_TASK *task) {
 
 /* Command 0xA7: closes a Game_logo screen picture slot (Game_logo_kill; 0xFFFF closes all) if the
    first word is not 0, else opens the slot with the 32-bit request that follows. */
-s32 func_80055B14(MOJI_TASK *task) {
-    if ((u16)func_80054410(task->script2 + 1)) {
-        Game_logo_kill((s16)func_80054410(task->script2 + 3));
+s32 Moji_cmd_logo(MOJI_TASK *task) {
+    if ((u16)Moji_read_u16(task->script2 + 1)) {
+        Game_logo_kill((s16)Moji_read_u16(task->script2 + 3));
     } else {
-        s32 slot = func_80054410(task->script2 + 3) & 0xFFFF;
-        func_80063FC0(slot, func_80054424(task->script2 + 5));
+        s32 slot = Moji_read_u16(task->script2 + 3) & 0xFFFF;
+        Game_logo_open(slot, Moji_read_u32(task->script2 + 5));
     }
     task->script2 += 9;
     return 1;
@@ -1122,12 +1122,12 @@ s32 func_80055B14(MOJI_TASK *task) {
 
 /* Command 0xA8: if a window is up, runs its closing routine every frame until the window is gone,
    hiding the text; then reads on. */
-s32 func_80055BB0(MOJI_TASK *task) {
+s32 Moji_cmd_window_close(MOJI_TASK *task) {
     u32 flags = task->flags;
 
     if (flags & 0x4000000) {
         task->flags = flags | 0x100000;
-        D_8008AAC0[task->x7C]();
+        Moji_window_tbl[task->x7C]();
         return 0;
     }
     task->script2 += 1;
@@ -1135,7 +1135,7 @@ s32 func_80055BB0(MOJI_TASK *task) {
 }
 
 /* Command 0xA9: ends the camera shot this task started with command 0xA5, if any. */
-s32 func_80055C1C(MOJI_TASK *task) {
+s32 Moji_cmd_camera_end(MOJI_TASK *task) {
     if (task->flags & 0x10000) {
         Camera_shot_end();
         task->flags &= ~0x10000;
@@ -1144,20 +1144,20 @@ s32 func_80055C1C(MOJI_TASK *task) {
     return 1;
 }
 
-extern u8 *D_8008D0D4[];
+extern u8 *Moji_var_tbl[];
 
-/* Command 0xAC: stores a byte in the variable picked by number from D_8008D0D4 (options, shop
+/* Command 0xAC: stores a byte in the variable picked by number from Moji_var_tbl (options, shop
    number, list top, message arguments). */
-s32 func_80055C80(MOJI_TASK *task) {
+s32 Moji_cmd_var_set(MOJI_TASK *task) {
     u8 *script = task->script2;
-    *D_8008D0D4[script[1]] = script[2];
+    *Moji_var_tbl[script[1]] = script[2];
     task->script2 += 3;
     return 1;
 }
 
 /* Command 0xAD, on/off menu entry, read pass: counts one choice; cross will only confirm on the
    last entry. */
-s32 func_80055CC4(MOJI_TASK *task) {
+s32 Moji_cmd_switch(MOJI_TASK *task) {
     u8 count = task->x72 + 1;
     u32 flags = task->flags | 0x404000;
     u8 *next = task->script2 + 7;
@@ -1189,7 +1189,7 @@ typedef struct {
 /* Command 0xAD, on/off menu entry, draw pass. On the highlighted entry up and down move the
    cursor, left and right set the entry's variable off or on and cross flips it; the text for the
    current state is restarted as another task every frame. */
-void func_80055CFC(MenuEntry_80055CFC *task) {
+void Moji_cmd_switch_draw(MenuEntry_80055CFC *task) {
     s16 before;
 
     task->script[7] = 0xED;
@@ -1219,30 +1219,30 @@ void func_80055CFC(MenuEntry_80055CFC *task) {
         } else if (task->padPressed & 0x80) {
             task->repeat = 0;
             if (task->cursor != task->count - 1) {
-                if (*D_8008D0D4[task->script[3]] == 1) {
+                if (*Moji_var_tbl[task->script[3]] == 1) {
                     Sound_call(0x82, 1, 0);
                 }
-                *D_8008D0D4[task->script[3]] = 0;
+                *Moji_var_tbl[task->script[3]] = 0;
             }
         } else if (task->padPressed & 0x20) {
             task->repeat = 0;
             if (task->cursor != task->count - 1) {
-                if (*D_8008D0D4[task->script[3]] == 0) {
+                if (*Moji_var_tbl[task->script[3]] == 0) {
                     Sound_call(0x82, 1, 0);
                 }
-                *D_8008D0D4[task->script[3]] = 1;
+                *Moji_var_tbl[task->script[3]] = 1;
             }
         } else if (task->padPressed & 0x4000) {
-            *D_8008D0D4[task->script[3]] ^= 1;
+            *Moji_var_tbl[task->script[3]] ^= 1;
             if (task->cursor != task->count - 1) {
                 Sound_call(0x82, 1, 0);
                 task->padPressed &= ~0x4000;
             }
         }
         if (task->base != 0) {
-            MojiTaskExec(task->script[4], task->base, task->script[*D_8008D0D4[task->script[3]] + 5]);
+            MojiTaskExec(task->script[4], task->base, task->script[*Moji_var_tbl[task->script[3]] + 5]);
         } else {
-            MojiTaskExec(task->script[4], Moji_script_tbl[task->script[*D_8008D0D4[task->script[3]] + 5]], 0xFF);
+            MojiTaskExec(task->script[4], Moji_script_tbl[task->script[*Moji_var_tbl[task->script[3]] + 5]], 0xFF);
         }
         task->script[7] = 0x60;
         task->bright += 0;     /* no change, but the listing stores it again */
@@ -1259,9 +1259,9 @@ void func_80055CFC(MenuEntry_80055CFC *task) {
 
 /* Command 0xAE, draw pass: full brightness if the variable holds the given value, dim otherwise,
    to mark the setting in use. */
-void func_800560D0(MOJI_TASK *task) {
+void Moji_cmd_var_bright_draw(MOJI_TASK *task) {
     u8 *script = task->script;
-    if (D_8008D0D4[script[1]][0] != script[2]) {
+    if (Moji_var_tbl[script[1]][0] != script[2]) {
         task->x78 = 0x40;
     } else {
         task->x78 = 0x80;
@@ -1270,14 +1270,14 @@ void func_800560D0(MOJI_TASK *task) {
 }
 
 /* Command 0xAF, new line with its own height, read pass: counts the line. */
-s32 func_80056128(MOJI_TASK *task) {
+s32 Moji_cmd_newline_by(MOJI_TASK *task) {
     task->x3B += 1;
     task->script2 += 2;
     return 1;
 }
 
 /* Command 0xAF, draw pass: new line, moving down by the number of pixels in the next byte. */
-void func_80056148(MOJI_TASK *task) {
+void Moji_cmd_newline_by_draw(MOJI_TASK *task) {
     task->x10 = task->x8;
     task->x12 += task->script[1];
     task->x3E = task->x70;
@@ -1285,14 +1285,14 @@ void func_80056148(MOJI_TASK *task) {
 }
 
 /* Command 0xB0, draw pass: sets the brightness of the characters that follow. */
-void func_80056180(MOJI_TASK *task) {
+void Moji_cmd_bright_draw(MOJI_TASK *task) {
     task->x78 = task->script[1];
     task->script += 2;
 }
 
 /* Command 0xB2: refills the player's life a little each frame and waits until it is full. */
-s32 func_8005619C(MOJI_TASK *task) {
-    if (func_8005DA78(1)) {
+s32 Moji_cmd_life_fill(MOJI_TASK *task) {
+    if (Pl_life_refill(1)) {
         task->script2 += 1;
         return 1;
     }
@@ -1300,8 +1300,8 @@ s32 func_8005619C(MOJI_TASK *task) {
 }
 
 /* Command 0xB3: refills the current weapon's ammunition each frame and waits until it is full. */
-s32 func_800561E8(MOJI_TASK *task) {
-    if (func_8005DAEC(1)) {
+s32 Moji_cmd_ammo_fill(MOJI_TASK *task) {
+    if (Pl_ammo_refill(1)) {
         task->script2 += 1;
         return 1;
     }
@@ -1310,8 +1310,8 @@ s32 func_800561E8(MOJI_TASK *task) {
 
 /* Command 0xB4: repairs the player's broken life shield (byte 0xF of the life panel) and waits
    until it is whole; the scripts follow it with a message that says so. */
-s32 func_80056234(MOJI_TASK *task) {
-    if (func_8005DA1C(1)) {
+s32 Moji_cmd_shield_repair(MOJI_TASK *task) {
+    if (Pl_shield_repair_try(1)) {
         task->script2 += 1;
         return 1;
     }
@@ -1321,14 +1321,14 @@ s32 func_80056234(MOJI_TASK *task) {
 /* Command 0xB5: branch to one of four entries: life shield broken and the special weapon's ammo not
    full, shield broken and ammo full, shield whole and ammo not full, both in order (0xFF: reads
    on). */
-s32 func_80056280(MOJI_TASK* task) {
+s32 Moji_cmd_shield_ammo_branch(MOJI_TASK* task) {
     u8 panelIdle;
     u8 ammoFull;
     u8 entry;
     u8* file;
 
-    panelIdle = func_8005DA1C(0);
-    ammoFull = func_8005DAEC(0);
+    panelIdle = Pl_shield_repair_try(0);
+    ammoFull = Pl_ammo_refill(0);
     if (panelIdle == 0) {
         if (ammoFull == 0) {
             entry = task->script2[1];
@@ -1364,16 +1364,16 @@ s32 func_80056280(MOJI_TASK* task) {
 }
 
 extern u8 D_80098850;
-extern u8 D_80098830;
+extern u8 Text_arg_item;
 
-/* Command 0xB6 (shop menus), draw pass: notes the item under the cursor in D_80098830 (0x20 is
+/* Command 0xB6 (shop menus), draw pass: notes the item under the cursor in Text_arg_item (0x20 is
    added when the shop number D_80098850 is not 0) and, under a list menu (flag 0x2000), starts the
    text for that item as another task. */
-void func_800563A8(MOJI_TASK *task) {
+void Moji_cmd_shop_item_task_draw(MOJI_TASK *task) {
     if (D_80098850 == 0) {
-        D_80098830 = Moji_list_items[Moji_list_top + (s8)task->x71];
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x71];
     } else {
-        D_80098830 = Moji_list_items[Moji_list_top + (s8)task->x71] + 0x20;
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x71] + 0x20;
     }
     if (task->flags & 0x2000) {
         u8 *file = task->x44;
@@ -1392,7 +1392,7 @@ void func_800563A8(MOJI_TASK *task) {
 
 /* Command 0xD6, draw pass: starts another text task on the entry whose number is the given one
    plus the menu cursor. */
-void func_800564C8(MOJI_TASK *task) {
+void Moji_cmd_cursor_task_draw(MOJI_TASK *task) {
     u8 *file = task->x44;
 
     if (file != 0) {
@@ -1404,7 +1404,7 @@ void func_800564C8(MOJI_TASK *task) {
 }
 
 /* Command 0xDE, draw pass: as 0xD6, but adds the item number on the list row under the cursor. */
-void func_80056558(MOJI_TASK *task) {
+void Moji_cmd_row_task_draw(MOJI_TASK *task) {
     u8 *file = task->x44;
 
     if (file != 0) {
@@ -1420,7 +1420,7 @@ void func_80056558(MOJI_TASK *task) {
 
 /* Command 0xE3, draw pass: starts another task on the entry for the part in the player's list at
    0x454 under the cursor (entry = given number + part - 1). */
-void func_80056610(MOJI_TASK *task) {
+void Moji_cmd_parts_list_task_draw(MOJI_TASK *task) {
     u8 *file = task->x44;
 
     if (file != 0) {
@@ -1438,7 +1438,7 @@ void func_80056610(MOJI_TASK *task) {
 
 /* Command 0xE5, draw pass: as 0xE3, for the equipped part (player 0x450) of the slot under the
    cursor. */
-void func_800566CC(MOJI_TASK *task) {
+void Moji_cmd_part_slot_task_draw(MOJI_TASK *task) {
     u8 *file = task->x44;
 
     if (file != 0) {
@@ -1456,17 +1456,17 @@ extern u8 D_800987F8;
 
 /* Command 0xB7, list line, read pass: writes D_800987F8 into the script as the entry that the call
    command (0x90) behind the line goes to (the text of a row), notes which item this line holds in
-   D_80098830 and counts one choice. */
-s32 func_80056778(MOJI_TASK* task) {
+   Text_arg_item and counts one choice. */
+s32 Moji_cmd_list_line(MOJI_TASK* task) {
     u8 count;
     u32 flags;
     u8* next;
 
     task->script2[5] = D_800987F8;
     if (D_80098850 == 0) {
-        D_80098830 = Moji_list_items[Moji_list_top + (s8)task->x72];
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x72];
     } else {
-        D_80098830 = Moji_list_items[Moji_list_top + (s8)task->x72] + 0x20;
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x72] + 0x20;
     }
     count = task->x72 + 1;
     flags = task->flags | 0x402000;
@@ -1499,7 +1499,7 @@ typedef struct {
 /* Command 0xB7, list line, draw pass: one row of a list that shows five. Up or down on an end row
    scrolls, the two arrow marks are set again, and triangle starts the task and entry stored at
    D_80098A64 and D_80098A65. */
-void func_80056820(MenuEntry_80056820 *task) {
+void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
     extern s32 D_800989A8;    /* number of lines in the list */
     extern u8 D_80098A64;     /* task and entry to start on cancel */
     extern u8 D_80098A65;
@@ -1588,12 +1588,12 @@ void func_80056820(MenuEntry_80056820 *task) {
                 Game_logo_kill(1);
                 if (!cancelled) {
                     if (Moji_list_top != 0 && D_800989A8 - 5 != Moji_list_top) {
-                        func_80063FC0(0, 0x20003);
-                        func_80063FC0(1, 0x20004);
+                        Game_logo_open(0, 0x20003);
+                        Game_logo_open(1, 0x20004);
                     } else if (Moji_list_top != 0) {
-                        func_80063FC0(0, 0x20003);
+                        Game_logo_open(0, 0x20003);
                     } else if (D_800989A8 - 5 != Moji_list_top) {
-                        func_80063FC0(0, 0x20004);
+                        Game_logo_open(0, 0x20004);
                     }
                 }
             }
@@ -1604,9 +1604,9 @@ void func_80056820(MenuEntry_80056820 *task) {
         }
     }
     if (D_80098850 == 0) {
-        D_80098830 = Moji_list_items[Moji_list_top + task->entry];
+        Text_arg_item = Moji_list_items[Moji_list_top + task->entry];
     } else {
-        D_80098830 = Moji_list_items[Moji_list_top + task->entry] + 0x20;
+        Text_arg_item = Moji_list_items[Moji_list_top + task->entry] + 0x20;
     }
     task->script[5] = D_800987F8;
     task->bright += 0x50;
@@ -1624,7 +1624,7 @@ void func_80056820(MenuEntry_80056820 *task) {
 /* Text command: fills the list with the shop's items on sale and not yet bought (or, when
    selling, bought items) and sets the two prices that rise. Up to four lines jumps to the
    script entry for that count; none jumps to entry script2[2]. An item is 0x20 * shop + row. */
-s32 func_80056D10(MOJI_TASK *m) {
+s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
     extern u8 Sce_flag[];
     extern u16 D_80097F64[];    /* stock_flag "stock_bits" flag of each shop */
     extern u8 D_80097F68[];     /* number of items of each shop */
@@ -1729,7 +1729,7 @@ s32 func_80056D10(MOJI_TASK *m) {
 
 /* Text command: if the answer byte of Moji_flag equals its first argument, starts the text task of
    the second argument at the entry of the third (of this script file, else of the main table). */
-s32 func_800570B0(MOJI_TASK *m) {
+s32 Moji_cmd_answer_task_start(MOJI_TASK *m) {
     u8 *s = m->script2;
     u8 task = s[2];
     u8 entry = s[3];
@@ -1749,7 +1749,7 @@ s32 func_800570B0(MOJI_TASK *m) {
 }
 
 /* Text command (step pass of the money print): keeps the player's zenny in x40. */
-s32 func_80057124(MOJI_TASK *m) {
+s32 Moji_cmd_zenny(MOJI_TASK *m) {
     s32 zenny = Game_work.zennyCount;
     m->script2 += 1;
     m->x40 = zenny;
@@ -1758,14 +1758,14 @@ s32 func_80057124(MOJI_TASK *m) {
 
 /* Draw pass of the money print: writes the zenny as digit characters into the script bytes
    that follow. */
-void func_80057144(MOJI_TASK *m) {
+void Moji_cmd_zenny_draw(MOJI_TASK *m) {
     m->x40 = Game_work.zennyCount;
-    func_8005BF10(0, m->x40, m->script += 1);
+    Text_number_write(0, m->x40, m->script += 1);
 }
 
-/* Text command: if the variable numbered by its first argument (table D_8008D0D4) has the given
+/* Text command: if the variable numbered by its first argument (table Moji_var_tbl) has the given
    value, starts a text task at the given entry. */
-s32 func_80057184(MOJI_TASK *m) {
+s32 Moji_cmd_var_task_start(MOJI_TASK *m) {
     u8 *s = m->script2;
     u8 setting = s[1];
     u8 value = s[2];
@@ -1773,7 +1773,7 @@ s32 func_80057184(MOJI_TASK *m) {
     u8 entry = s[4];
 
     m->script2 = s + 5;
-    if (*D_8008D0D4[setting] == value) {
+    if (*Moji_var_tbl[setting] == value) {
         u8 *base = m->x44;
         if (base != 0) {
             MojiTaskExec((s8)task, base, entry);
@@ -1786,9 +1786,9 @@ s32 func_80057184(MOJI_TASK *m) {
 
 /* Text command: takes the item of the highlighted list row (plus a shop offset from the
    script) as the one being traded and notes whether the player cannot afford it (buying only). */
-s32 func_8005721C(MOJI_TASK *m) {
+s32 Moji_cmd_shop_item_pick(MOJI_TASK *m) {
     D_80098930 = Moji_list_items[Moji_list_top + (s8)m->x71] + m->script2[1];
-    if (Sce_flag_test(0x2EE) == 0 && func_8004327C(-D_8008FD3C[D_80098930])) {
+    if (Sce_flag_test(0x2EE) == 0 && Game_money_short_check(-D_8008FD3C[D_80098930])) {
         D_80098B6C = 1;
     } else {
         D_80098B6C = 0;
@@ -1798,21 +1798,21 @@ s32 func_8005721C(MOJI_TASK *m) {
 }
 
 void Sub_screen_rb_parts_set(void);
-s32 func_80043294(s32, s32, s32);
+s32 Game_money_add(s32, s32, s32);
 
 /* Text command: trades the chosen item. Selling (flag 0x2EE) pays a quarter of the price and clears
    the owned flag; buying takes the price, sets the flag and applies items 0x23 (Life Gauge: 0x10
    more life), 0x24 (Energy Canteen: 3 charges) and 0x25 (Extra Pack: one charge more). */
-s32 func_800572C8(MOJI_TASK* m) {
+s32 Moji_cmd_shop_trade(MOJI_TASK* m) {
     if (Sce_flag_test(0x2EE)) {
-        func_80043294(D_8008FD3C[D_80098930] >> 2, 0, 0);
+        Game_money_add(D_8008FD3C[D_80098930] >> 2, 0, 0);
         Sce_flag_off(D_80098930 | 0x500);
         Sub_screen_rb_parts_set();
     } else {
-        func_80043294(-D_8008FD3C[D_80098930], 0, 0);
+        Game_money_add(-D_8008FD3C[D_80098930], 0, 0);
         if (D_80098930 == 0x23) {
             *(u16*)((u8*)&Player_work + 0x6E) = *(u16*)((u8*)&Player_work + 0xB0) += 0x10;
-            func_8005DA78(1);
+            Pl_life_refill(1);
         } else if (D_80098930 == 0x24) {
             Game_work.x7C = 3;
             Game_work.x7D = 3;
@@ -1828,7 +1828,7 @@ s32 func_800572C8(MOJI_TASK* m) {
 
 /* Text command: goes on at a script entry; opcode 0xD5 picks one at random from a counted
    list. Entry 0xFF means carry on after the command. */
-s32 func_80057408(MOJI_TASK* m) {
+s32 Moji_cmd_jump(MOJI_TASK* m) {
     u8 entry;
     u8* base;
 
@@ -1860,7 +1860,7 @@ s32 func_80057408(MOJI_TASK* m) {
 
 /* Draw pass of the jump: steps over the command's bytes (length varies for the random form
    0xD5). */
-void func_8005753C(MOJI_TASK *m) {
+void Moji_cmd_jump_draw(MOJI_TASK *m) {
     u8 *p = m->script;
     if (p[0] == 0xD5) {
         m->script = p + (p[1] + 2);
@@ -1873,47 +1873,47 @@ extern u16 D_8008FD7C[];
 
 /* Draw pass: writes the price of the item of the list row being drawn into the script text (a
    quarter of it when selling). */
-s32 func_80057574(MOJI_TASK* m) {
+s32 Moji_cmd_price_draw(MOJI_TASK* m) {
     if (Sce_flag_test(0x2EE)) {
         if (D_80098850 == 0) {
-            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]] >> 2,
+            Text_number_write(0, D_8008FD3C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]] >> 2,
                           m->script + 1);
         } else {
-            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]] >> 2,
+            Text_number_write(0, D_8008FD7C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]] >> 2,
                           m->script + 1);
         }
     } else {
         if (D_80098850 == 0) {
-            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]],
+            Text_number_write(0, D_8008FD3C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]],
                           m->script + 1);
         } else {
-            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]],
+            Text_number_write(0, D_8008FD7C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]],
                           m->script + 1);
         }
     }
     m->script += 1;
 }
 
-extern u8 D_80098830;
+extern u8 Text_arg_item;
 extern u8 *D_8008CBA4[];
 
-/* Text command: calls the name string of the message's item (D_80098830), returning after this
+/* Text command: calls the name string of the message's item (Text_arg_item), returning after this
    byte. */
-s32 func_800576C4(MOJI_TASK *m) {
+s32 Moji_cmd_item_name_call(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 1;
-    m->script2 = D_8008CBA4[D_80098830];
+    m->script2 = D_8008CBA4[Text_arg_item];
     return 1;
 }
 
 /* Draw pass of the item name call. */
-void func_80057708(MOJI_TASK *m) {
+void Moji_cmd_item_name_call_draw(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 1;
-    m->script = D_8008CBA4[D_80098830];
+    m->script = D_8008CBA4[Text_arg_item];
 }
 
 /* Text command: branches on whether the Energy Canteen's charges (Game_work 0x7C) are at its
    capacity (0x7D): first entry if full, second if not. */
-s32 func_80057744(MOJI_TASK *m) {
+s32 Moji_cmd_canteen_full_branch(MOJI_TASK *m) {
     u8 entry;
     u8 *base;
     u8 *p;
@@ -1945,13 +1945,13 @@ s32 func_80057744(MOJI_TASK *m) {
 /* Text command: branches on the price of filling the canteen (10 a charge): entry 1 if affordable,
    entry 3 if not but the karma meter is 0x80 or more and the player has any zenny (the shop then
    does it for what there is), else entry 2. */
-s32 func_800577FC(MOJI_TASK* m) {
+s32 Moji_cmd_canteen_price_branch(MOJI_TASK* m) {
     u8 entry;
     u8* base;
 
-    if (func_8004327C(-((Game_work.x7D - Game_work.x7C) * 10)) == 0) {
+    if (Game_money_short_check(-((Game_work.x7D - Game_work.x7C) * 10)) == 0) {
         entry = m->script2[1];
-    } else if ((s16)Game_work.x60 >= 0x80 && func_8004327C(-1) == 0) {
+    } else if ((s16)Game_work.x60 >= 0x80 && Game_money_short_check(-1) == 0) {
         entry = m->script2[3];
     } else {
         entry = m->script2[2];
@@ -1973,20 +1973,20 @@ s32 func_800577FC(MOJI_TASK* m) {
     return 1;
 }
 
-s32 func_80043294(s32, s32, s32);
+s32 Game_money_add(s32, s32, s32);
 
 /* Text command: fills the canteen to capacity, taking 10 zenny a missing charge (argument 0) or all
    the zenny. */
-s32 func_80057924(MOJI_TASK *m) {
+s32 Moji_cmd_canteen_pay(MOJI_TASK *m) {
     s32 v;
     s32 d; /* distinct local for the delta: reusing `v` mirrors $v0/$v1 */
 
     if (m->script2[1] == 0) {
         d = Game_work.x7D - Game_work.x7C;
-        func_80043294(-(d * 10), 0, 0);
+        Game_money_add(-(d * 10), 0, 0);
         v = Game_work.x7D;
     } else {
-        func_80043294(-Game_work.zennyCount, 0, 0);
+        Game_money_add(-Game_work.zennyCount, 0, 0);
         v = Game_work.x7D;
     }
     Game_work.x7C = v;
@@ -1995,65 +1995,65 @@ s32 func_80057924(MOJI_TASK *m) {
 }
 
 /* Draw pass: writes the price of filling the canteen into the script text. */
-void func_800579D8(MOJI_TASK *m) {
-    func_8005BF10(1, (Game_work.x7D - Game_work.x7C) * 10, m->script += 1);
+void Moji_cmd_canteen_price_draw(MOJI_TASK *m) {
+    Text_number_write(1, (Game_work.x7D - Game_work.x7C) * 10, m->script += 1);
 }
 
 /* Text command: gives the message's item (sets its owned flag) and calls its name string. */
-s32 func_80057A24(MOJI_TASK *m) {
+s32 Moji_cmd_item_give(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 1;
-    Sce_flag_on(D_80098830 | 0x500);
-    m->script2 = D_8008CBA4[D_80098830];
+    Sce_flag_on(Text_arg_item | 0x500);
+    m->script2 = D_8008CBA4[Text_arg_item];
     return 1;
 }
 
 /* Draw pass of the item gift: calls the same name string. */
-void func_80057A94(MOJI_TASK *m) {
+void Moji_cmd_item_give_draw(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 1;
-    m->script = D_8008CBA4[D_80098830];
+    m->script = D_8008CBA4[Text_arg_item];
 }
 
 /* Text command: calls the name string of the item numbered in the script. */
-s32 func_80057AD0(MOJI_TASK *m) {
+s32 Moji_cmd_item_name_arg_call(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 2;
     m->script2 = D_8008CBA4[m->script2[1]];
     return 1;
 }
 
 /* Draw pass: calls the name string of the item numbered in the script. */
-void func_80057B24(MOJI_TASK *m) {
+void Moji_cmd_item_name_arg_call_draw(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 2;
     m->script = D_8008CBA4[m->script[1]];
 }
 
-// func_80043294 is called for effect only, but declaring it s32 (its real
+// Game_money_add is called for effect only, but declaring it s32 (its real
 // return type) keeps $v0 reserved across the call so script2 lands in $v1
 // and the `return 1` fills the load-delay slot — matches the original.
-s32 func_80043294(s32, s32, s32);
+s32 Game_money_add(s32, s32, s32);
 
-/* Text command: pays the player the message's amount (D_80098AF4). */
-s32 func_80057B70(MOJI_TASK *m) {
-    func_80043294(D_80098AF4, 0, 0);
+/* Text command: pays the player the message's amount (Text_arg_money). */
+s32 Moji_cmd_amount_receive(MOJI_TASK *m) {
+    Game_money_add(Text_arg_money, 0, 0);
     m->script2 += 1;
     return 1;
 }
 
-/* Text command: takes the message's amount (D_80098AF4) from the player. */
-s32 func_80057BB4(MOJI_TASK *m) {
-    func_80043294(-D_80098AF4, 0, 0);
+/* Text command: takes the message's amount (Text_arg_money) from the player. */
+s32 Moji_cmd_amount_pay(MOJI_TASK *m) {
+    Game_money_add(-Text_arg_money, 0, 0);
     m->script2 += 1;
     return 1;
 }
 
 /* Draw pass: writes the message's amount into the script text. */
-s32 func_80057BFC(MOJI_TASK *m) {
-    return func_8005BF10(1, D_80098AF4, m->script += 1);
+s32 Moji_cmd_amount_draw(MOJI_TASK *m) {
+    return Text_number_write(1, Text_arg_money, m->script += 1);
 }
 
 /* Text command: lists which of the eight places have their flag (0x318 to 0x31F) set, ends the list
    with 8 and branches to the entry chosen by how many there are (0xFF: carry on). Used by the
    support car's menu of places to go. */
-s32 func_80057C2C(MOJI_TASK *m) {
+s32 Moji_cmd_place_list_branch(MOJI_TASK *m) {
     u32 i;
     s32 count;
     s32 mask;
@@ -2089,14 +2089,14 @@ s32 func_80057C2C(MOJI_TASK *m) {
 }
 
 /* Text command: calls the place name (table D_8008CE10) of the list row numbered in the script. */
-s32 func_80057D00(MOJI_TASK *m) {
+s32 Moji_cmd_place_name_call(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 2;
     m->script2 = D_8008CE10[Moji_list_items[m->script2[1]]];
     return 1;
 }
 
 /* Draw pass of the place name call. */
-void func_80057D60(MOJI_TASK *m) {
+void Moji_cmd_place_name_call_draw(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 2;
     m->script = D_8008CE10[Moji_list_items[m->script[1]]];
 }
@@ -2105,7 +2105,7 @@ extern u8 Moji_list_items[];
 
 /* Text command: replaces the answer (a list row, low byte of Moji_flag) by the item that
    Moji_list_items holds for that row. */
-s32 func_80057DB8(MOJI_TASK *m) {
+s32 Moji_cmd_answer_to_item(MOJI_TASK *m) {
     u32 f = *(u32*)Moji_flag;
     u32 hi = f & ~0xFF;
     *(u32*)Moji_flag = hi;
@@ -2114,46 +2114,46 @@ s32 func_80057DB8(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command: copies the three characters of the name in saved record D_800989D4 into the script
+/* Text command: copies the three characters of the name in saved record Text_arg_index into the script
    text after it (the scripts ask whether the name is right). */
-s32 func_80057DF4(MOJI_TASK *m) {
+s32 Moji_cmd_saved_name_put(MOJI_TASK *m) {
     u32 i; /* sltiu in the original */
 
     for (i = 0; i < 3; i++) {
         /* the cast keeps &x84_tbl (GW+0x84) as the materialized base with
            vals' +4 in the lhu offset; direct .x84_tbl[..].vals[i] folds the
            +4 into the symbol addend (different bytes) */
-        m->script2[i + 1] = ((GW84_ENTRY *)&Game_work.x84_tbl)[D_800989D4].vals[i];
+        m->script2[i + 1] = ((GW84_ENTRY *)&Game_work.x84_tbl)[Text_arg_index].vals[i];
     }
     m->script2 += 1;
     return 1;
 }
 
 extern u8 D_80097FF4[];
-extern s32 D_800989E0;
-extern s32 D_800989EC;
-void func_8005BFC0(s32, u8*);
-void func_8005C0E4(s32, u8*);
+extern s32 Text_arg_time;
+extern s32 Text_arg_count;
+void Text_time_write(s32, u8*);
+void Text_number2_write(s32, u8*);
 
 /* Draw pass: writes a value into the script text; argument 0 a time (minutes, seconds, fraction), 1
    a record's time, 2 a record as a two-digit number, 3 another two-digit number, 4 the fixed
    characters 00:00:00. */
-void func_80057E50(MOJI_TASK* m) {
+void Moji_cmd_value_draw(MOJI_TASK* m) {
     s32 kind = m->script[1];
 
     if (kind == 0) {
-        func_8005BFC0(D_800989E0, m->script + 3);
+        Text_time_write(Text_arg_time, m->script + 3);
     } else if (kind == 1) {
-        func_8005BFC0(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 3);
+        Text_time_write(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 3);
     } else if (kind == 2) {
-        func_8005C0E4(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 8);
+        Text_number2_write(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 8);
         m->script[3] = 0xC6;
         m->script[4] = 0xC6;
         m->script[5] = 0xC6;
         m->script[6] = 0xC6;
         m->script[7] = 0xC6;
     } else if (kind == 3) {
-        func_8005C0E4(D_800989EC, m->script + 8);
+        Text_number2_write(Text_arg_count, m->script + 8);
         m->script[3] = 0xC6;
         m->script[4] = 0xC6;
         m->script[5] = 0xC6;
@@ -2192,9 +2192,9 @@ extern u8 D_800986E0;
 extern s8 D_800986E4;
 
 /* Text command: the player enters a name of a few characters (0x25 to choose from) with the pad,
-   for a record; confirming the last one stores the name in Game_work's saved record D_800989D4.
+   for a record; confirming the last one stores the name in Game_work's saved record Text_arg_index.
    Returns 1 when done. */
-u16 func_80057FF8(NameEntry_80057FF8* m) {
+u16 Moji_cmd_name_entry(NameEntry_80057FF8* m) {
     extern u8 D_8008D0AC[];
     u16 i;
     u16 done;
@@ -2224,7 +2224,7 @@ u16 func_80057FF8(NameEntry_80057FF8* m) {
         m->cursor = cursor + 1;
         if (m->cursor >= m->length) {
             m->flags &= ~0x1000000;
-            entry = &((GW84_ENTRY*)&Game_work.x84_tbl)[D_800989D4];
+            entry = &((GW84_ENTRY*)&Game_work.x84_tbl)[Text_arg_index];
             for (i = 0; i < m->length; i++) {
                 entry->vals[i] =
                     (m->script2 - (m->length - i) * 3)[2];
@@ -2313,15 +2313,15 @@ extern u8 D_80097FEC[];
 /* Text command (weapon upgrade menu): writes into the text the 8-character label for one stat of
    the menu's weapon: its level counted from 1, maxed, or no upgrades. Menu entry 0 is weapon 0,
    entry n is weapon n + 1. */
-s32 func_8005851C(MOJI_TASK* m) {
+s32 Moji_cmd_upgrade_label_put(MOJI_TASK* m) {
     u8 slot = m->script2[1];
-    u16* row = D_8008D8EC[D_800989D4][slot];
+    u16* row = D_8008D8EC[Text_arg_index][slot];
     s8* sel;
     u8* str;
     s32 i;
 
-    if (D_800989D4 != 0) {
-        sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[D_800989D4][slot];
+    if (Text_arg_index != 0) {
+        sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[Text_arg_index][slot];
     } else {
         sel = (s8*)((u8*)&Player_work + 0x4F4 + slot);
     }
@@ -2342,7 +2342,7 @@ s32 func_8005851C(MOJI_TASK* m) {
 
 /* Text command: like the upgrade label, but calls one of three sub-strings (stat has no
    upgrades, is maxed, can be raised) and sets Moji_flag bit 0x20000 only when it can. */
-s32 func_8005861C(MOJI_TASK* m) {
+s32 Moji_cmd_upgrade_call(MOJI_TASK* m) {
     u8 slot;
     u16* row;
     s8* sel;
@@ -2351,9 +2351,9 @@ s32 func_8005861C(MOJI_TASK* m) {
 
     m->stack2[m->xC0++] = m->script2 + 5;
     slot = m->script2[1];
-    row = D_8008D8EC[D_800989D4][slot];
-    if (D_800989D4 != 0) {
-        sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[D_800989D4][slot];
+    row = D_8008D8EC[Text_arg_index][slot];
+    if (Text_arg_index != 0) {
+        sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[Text_arg_index][slot];
     } else {
         sel = (s8*)((u8*)&Player_work + 0x4F4 + slot);
     }
@@ -2374,7 +2374,7 @@ s32 func_8005861C(MOJI_TASK* m) {
 }
 
 /* Draw pass of the sub-string call: calls the entry the step pass left in xC2. */
-void func_80058740(MOJI_TASK *m) {
+void Moji_cmd_upgrade_call_draw(MOJI_TASK *m) {
     u8 *base;
     m->stack[m->xBE++] = m->script + 5;
     base = m->x44;
@@ -2383,7 +2383,7 @@ void func_80058740(MOJI_TASK *m) {
 
 /* Text command 0xD7: step pass of one menu entry: counts it, locks the pad off the entries until
    the wait command, and clears this task's cursor-moved bit. */
-s32 func_80058788(MOJI_TASK *m) {
+s32 Moji_cmd_menu_choice(MOJI_TASK *m) {
     u32 f = m->flags | 0x400800; /* f-before-n order pins the lui pair order */
     s32 n = m - Moji_work;
     u8 c = m->x72 + 1;
@@ -2416,7 +2416,7 @@ typedef struct {
 /* Draw pass of a menu entry: on the highlighted one the pad moves the cursor to the neighbour
    named in the script (up, down, left, right); byte 5 becomes the cursor mark (0x60) or a
    space (0xED). Ignores the pad while task 0 runs. */
-void func_800587F8(MenuEntry_800587F8* m) {
+void Moji_cmd_menu_choice_draw(MenuEntry_800587F8* m) {
     s16 before;
 
     m->script[5] = 0xED;
@@ -2488,7 +2488,7 @@ void func_800587F8(MenuEntry_800587F8* m) {
 /* Text command 0xD9: waits for confirm or cancel in a menu and leaves the answer in Moji_flag
    (0x40000000 and the cursor, or 0x20000000 and the last entry). It never moves on: the menu's
    owner reads the answer. Hides the cursor mark while task 0 runs. */
-s32 func_80058AEC(MOJI_TASK* m) {
+s32 Moji_cmd_menu_choice_wait(MOJI_TASK* m) {
     s16 wait;
 
     if (!(m->flags & 0x1000000)) {
@@ -2519,7 +2519,7 @@ s32 func_80058AEC(MOJI_TASK* m) {
 }
 
 /* Text command: sets the task's drawing layer (x3D). */
-s32 func_80058C08(MOJI_TASK *m) {
+s32 Moji_cmd_layer_set(MOJI_TASK *m) {
     m->x3D = m->script2[1];
     m->script2 += 2;
     return 1;
@@ -2527,12 +2527,12 @@ s32 func_80058C08(MOJI_TASK *m) {
 
 /* Text command: calls the weapon's name if its owned flag (0x4C0 + weapon, given in the script) is
    set, else an empty string. Flags index D_8008BAA4 directly, so the names start at row 0x4C0. */
-s32 func_80058C28(MOJI_TASK *m) {
+s32 Moji_cmd_weapon_name_call(MOJI_TASK *m) {
     u16 sp = m->xC0;
     m->xC0 = sp + 1;
     m->stack2[sp] = m->script2 + 3;
-    if (Sce_flag_test((u16)func_80054410(m->script2 + 1))) {
-        m->script2 = D_8008BAA4[(u16)func_80054410(m->script2 + 1)];
+    if (Sce_flag_test((u16)Moji_read_u16(m->script2 + 1))) {
+        m->script2 = D_8008BAA4[(u16)Moji_read_u16(m->script2 + 1)];
     } else {
         m->script2 = D_8008CE58;
     }
@@ -2540,19 +2540,19 @@ s32 func_80058C28(MOJI_TASK *m) {
 }
 
 /* Draw pass of the weapon name call. */
-void func_80058CC8(MOJI_TASK *m) {
+void Moji_cmd_weapon_name_call_draw(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 3;
-    if (Sce_flag_test((u16)func_80054410(m->script + 1))) {
-        m->script = D_8008BAA4[(u16)func_80054410(m->script + 1)];
+    if (Sce_flag_test((u16)Moji_read_u16(m->script + 1))) {
+        m->script = D_8008BAA4[(u16)Moji_read_u16(m->script + 1)];
     } else {
         m->script = D_8008CE58;
     }
 }
 
 /* Draw pass: sets the writing position (x10, x12) from two numbers in the script. */
-void func_80058D64(MOJI_TASK *m) {
-    m->x10 = func_80054410(m->script + 1);
-    m->x12 = func_80054410(m->script + 3);
+void Moji_cmd_pos_set_draw(MOJI_TASK *m) {
+    m->x10 = Moji_read_u16(m->script + 1);
+    m->x12 = Moji_read_u16(m->script + 3);
     m->script += 5;
 }
 
@@ -2560,7 +2560,7 @@ extern u8 D_800BE377;
 extern u8 Moji_list_top;
 
 /* Text command: empties the list (0x80 bytes of 0xFF) and scrolls it to the top. */
-s32 func_80058DB4(MOJI_TASK *m) {
+s32 Moji_cmd_list_clear(MOJI_TASK *m) {
     u8 c;
     s32 i;
     u8 *p;
@@ -2578,7 +2578,7 @@ extern s32 D_800989A8;
 extern u8 D_800BE420[];
 
 /* Draw pass of the same opcode: rebuilds the list from the flags 0x540 to 0x57F that are set. */
-void func_80058DEC(MOJI_TASK *m) {
+void Moji_cmd_list_held_build_draw(MOJI_TASK *m) {
     s32 i;
     u8 *t = D_800BE420;
 
@@ -2599,7 +2599,7 @@ extern u8 D_80098851;
 
 /* Text command: step pass of one entry of a scrolling list: counts it, locks the pad off the
    entries until the wait command and drops any marked row. */
-s32 func_80058EA0(MOJI_TASK *m) {
+s32 Moji_cmd_list_choice(MOJI_TASK *m) {
     u32 f = m->flags | 0x402800; /* f-before-n order pins the lui pair order */
     s32 n = m - Moji_work;
     u8 c = m->x72 + 1;
@@ -2632,12 +2632,12 @@ typedef struct {
 
 /* Draw pass of a scrolling list entry: blinks the marked row; on the highlighted one the pad moves
    the cursor, and pushing past an edge scrolls by two items, one line of two columns (up to
-   D_800989D4). */
-void func_80058F18(MenuEntry_80058F18* m) {
+   Text_arg_index). */
+void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
     s16 before;
     s32 mask;
 
-    if (D_80098851 == m->entry + Moji_list_top && (D_80098960 & 1)) {
+    if (D_80098851 == m->entry + Moji_list_top && (Moji_frame_count & 1)) {
         m->script[5] = 0x60;
         m->bright = 0x10;
     } else {
@@ -2672,7 +2672,7 @@ void func_80058F18(MenuEntry_80058F18* m) {
             } else if (m->padPressed & 0x40) {
                 m->cursor = m->script[2];
                 m->repeat = 0;
-                if (before == m->cursor && Moji_list_top < D_800989D4) {
+                if (before == m->cursor && Moji_list_top < Text_arg_index) {
                     Moji_flag3 |= mask;
                     Sound_call(0x81, 1, 0);
                     Moji_list_top += 2;
@@ -2681,7 +2681,7 @@ void func_80058F18(MenuEntry_80058F18* m) {
                 if (m->repeat > 0xC) {
                     m->cursor = m->script[2];
                     m->repeat = 0xC;
-                    if (before == m->cursor && Moji_list_top < D_800989D4) {
+                    if (before == m->cursor && Moji_list_top < Text_arg_index) {
                         Moji_flag3 |= mask;
                         Sound_call(0x81, 1, 0);
                         Moji_list_top += 2;
@@ -2728,7 +2728,7 @@ void func_80058F18(MenuEntry_80058F18* m) {
 /* Text command: waits for a confirm on a list of held items and answers with the entry number
    plus 0x40 (0xFF for an empty row); meanwhile Moji_flag3 holds the item under the cursor and
    arrows are shown. */
-s32 func_800592FC(MOJI_TASK* m) {
+s32 Moji_cmd_list_choice_wait(MOJI_TASK* m) {
     s16 wait;
     u8 entry;
 
@@ -2751,13 +2751,13 @@ s32 func_800592FC(MOJI_TASK* m) {
                 *(u32*)Moji_flag |= 0x400000FF;
             }
         } else {
-            if (Moji_list_top != 0 && Moji_list_top < D_800989D4) {
-                func_80063FC0(0, 0x2001A);
-                func_80063FC0(1, 0x2001B);
+            if (Moji_list_top != 0 && Moji_list_top < Text_arg_index) {
+                Game_logo_open(0, 0x2001A);
+                Game_logo_open(1, 0x2001B);
             } else if (Moji_list_top != 0) {
-                func_80063FC0(0, 0x2001A);
-            } else if (Moji_list_top < D_800989D4) {
-                func_80063FC0(0, 0x2001B);
+                Game_logo_open(0, 0x2001A);
+            } else if (Moji_list_top < Text_arg_index) {
+                Game_logo_open(0, 0x2001B);
             }
         }
     } else {
@@ -2774,14 +2774,14 @@ s32 func_800592FC(MOJI_TASK* m) {
 }
 
 /* Text command: calls the name string (table D_8008CCA4) of the list row given by x72. */
-s32 func_800594CC(MOJI_TASK *m) {
+s32 Moji_cmd_row_name_call(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 1;
     m->script2 = D_8008CCA4[D_800BE2F7[Moji_list_top + m->x72]];
     return 1;
 }
 
 /* Draw pass: calls the name string of the list row being drawn (x73). */
-void func_80059530(MOJI_TASK *m) {
+void Moji_cmd_row_name_call_draw(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 1;
     m->script = D_8008CCA4[D_800BE2F7[Moji_list_top + m->x73]];
 }
@@ -2791,7 +2791,7 @@ extern u8 *D_8008CBA0[];
 /* Text command: calls the name string of a part: of list row n (parts list) or of equipped slot n.
    For a slot it also sets the byte before the command, the argument of a colour command (0x89), to
    3 on the chosen slot and 0 on the others. */
-s32 func_8005958C(MOJI_TASK *m) {
+s32 Moji_cmd_part_name_call(MOJI_TASK *m) {
     s32 part;
 
     m->stack2[m->xC0++] = m->script2 + 3;
@@ -2813,7 +2813,7 @@ s32 func_8005958C(MOJI_TASK *m) {
 /* Draw pass of the part name call. Its colour test reads script[3], the command after it, where the
    step pass reads script2[2], so it puts the chosen slot's colour back to 0 (a fault of the
    original: the colour lasts one frame). */
-void func_80059660(MOJI_TASK *m) {
+void Moji_cmd_part_name_call_draw(MOJI_TASK *m) {
     s32 part;
 
     m->stack[m->xBE++] = m->script + 3;
@@ -2833,7 +2833,7 @@ void func_80059660(MOJI_TASK *m) {
 
 /* Text command: waits in the equipped-parts menu; publishes the two parts under the cursors in
    Moji_flag3; confirm or cancel starts the text task named in the script. */
-s32 func_80059728(MOJI_TASK* m) {
+s32 Moji_cmd_part_slot_wait(MOJI_TASK* m) {
     s16 wait;
 
     if (!(m->flags & 0x1000000)) {
@@ -2873,7 +2873,7 @@ extern u8 D_80098B2D;
 
 /* Text command: waits in the parts list; confirm swaps the row's part with the equipped slot
    chosen before (cursor of task 1), cancel goes back; both restart the two menu tasks. */
-s32 func_800598C8(MOJI_TASK* m) {
+s32 Moji_cmd_part_equip_wait(MOJI_TASK* m) {
     s16 wait;
     u8* slot;
     u8 part;
@@ -2923,13 +2923,13 @@ s32 func_800598C8(MOJI_TASK* m) {
             MojiTaskExec(m->script2[1], base, m->script2[2]);
             MojiTaskExec(first, base, second);
         } else {
-            if (Moji_list_top != 0 && Moji_list_top < D_800989D4) {
-                func_80063FC0(0, 0x20018);
-                func_80063FC0(1, 0x20019);
+            if (Moji_list_top != 0 && Moji_list_top < Text_arg_index) {
+                Game_logo_open(0, 0x20018);
+                Game_logo_open(1, 0x20019);
             } else if (Moji_list_top != 0) {
-                func_80063FC0(0, 0x20018);
-            } else if (Moji_list_top < D_800989D4) {
-                func_80063FC0(0, 0x20019);
+                Game_logo_open(0, 0x20018);
+            } else if (Moji_list_top < Text_arg_index) {
+                Game_logo_open(0, 0x20019);
             }
         }
     } else {
@@ -2940,7 +2940,7 @@ s32 func_800598C8(MOJI_TASK* m) {
 
 /* Text command: lists the six payments not yet complete (City Hall, Bank, Police, Library and two
    kinds of housing; end mark 6) and goes to the script entry for how many there are. */
-s32 func_80059B44(MOJI_TASK* m) {
+s32 Moji_cmd_unpaid_list_branch(MOJI_TASK* m) {
     s32 n = 0;
     u8 entry;
     u8* base;
@@ -2979,15 +2979,15 @@ extern s32 D_8008AF00[];
 
 /* Text command: writes what is still owed for one listed payment into the text and calls the name
    of what it is for (table D_8008CE5C). */
-s32 func_80059D20(MOJI_TASK* m) {
+s32 Moji_cmd_unpaid_name_call(MOJI_TASK* m) {
     s32 slot = m->script2[1];
     u32 item = Moji_list_items[slot];
     s32 cost = D_8008AF00[item];
 
     if (item < 4) {
-        func_8005BF10(0, cost - *(s32*)&Game_work.x20[8 + item * 4], m->script2 + 7);
+        Text_number_write(0, cost - *(s32*)&Game_work.x20[8 + item * 4], m->script2 + 7);
     } else {
-        func_8005BF10(0, *((u8*)&Game_work + 0x6B - item) * cost -
+        Text_number_write(0, *((u8*)&Game_work + 0x6B - item) * cost -
                              *(s32*)((u8*)&Game_work + 0x4C - item * 4),
                       m->script2 + 7);
     }
@@ -2999,7 +2999,7 @@ s32 func_80059D20(MOJI_TASK* m) {
 }
 
 /* Draw pass of the payment name call. */
-void func_80059E24(MOJI_TASK *m) {
+void Moji_cmd_unpaid_name_call_draw(MOJI_TASK *m) {
     s32 i = m->script[1];
     m->stack[m->xBE++] = m->script + 2;
     m->script = D_8008CE5C[Moji_list_items[i]];
@@ -3023,12 +3023,12 @@ typedef struct {
 } AmountEntry_80059E74;
 
 /* Text command: the player enters a zenny amount digit by digit, held down to the smaller of
-   the zenny and D_80098AF4; the result is D_800987E0 (0 on cancel). Returns 1 when done. */
-u16 func_80059E74(AmountEntry_80059E74* m) {
+   the zenny and Text_arg_money; the result is Text_amount_entered (0 on cancel). Returns 1 when done. */
+u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
     extern u8 D_8008D028[];
     extern u8 D_800986E8;
     extern s8 D_800986EC;
-    extern u32 D_800987E0;
+    extern u32 Text_amount_entered;
     u16 i;
     u16 done;
     u8 cursor;
@@ -3057,7 +3057,7 @@ u16 func_80059E74(AmountEntry_80059E74* m) {
     delay = m->delay;
     if (delay <= 0) {
         if (m->padPressed & 0x4000) {
-            if (D_800987E0 != 0) {
+            if (Text_amount_entered != 0) {
                 Sound_call(0x82, 1, 0);
                 m->flags &= ~0x1000000;
                 done = 1;
@@ -3066,7 +3066,7 @@ u16 func_80059E74(AmountEntry_80059E74* m) {
             }
         } else if (m->padPressed & 0x1000) {
             Sound_call(0x83, 1, 0);
-            D_800987E0 = 0;
+            Text_amount_entered = 0;
             m->flags &= ~0x1000000;
             done = 1;
         } else if (m->padPressed & 0x20) {
@@ -3137,26 +3137,26 @@ u16 func_80059E74(AmountEntry_80059E74* m) {
         if (D_800986E8 == 0x90 || D_800986E8 == 0x60) {
             D_800986EC = -D_800986EC;
         }
-        D_800987E0 = 0;
+        Text_amount_entered = 0;
         for (i = 0; i < m->length - 1; i++) {
-            D_800987E0 *= 10;
-            D_800987E0 += (m->script2 - (m->length - i) * 3)[2] - D_8008D028[0];
+            Text_amount_entered *= 10;
+            Text_amount_entered += (m->script2 - (m->length - i) * 3)[2] - D_8008D028[0];
         }
-        if (func_8004327C(-D_80098AF4)) {
+        if (Game_money_short_check(-Text_arg_money)) {
             limit = Game_work.zennyCount;
         } else {
-            limit = D_80098AF4;
+            limit = Text_arg_money;
         }
-        if (D_800987E0 > limit) {
-            func_8005BF10(2, limit, Moji_list_items);
+        if (Text_amount_entered > limit) {
+            Text_number_write(2, limit, Moji_list_items);
             for (i = 0; i < m->length - 1; i++) {
                 (m->script2 - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
             }
-            D_800987E0 = limit;
+            Text_amount_entered = limit;
             m->digit = (m->script2 - (m->length - m->cursor) * 3)[2] - D_8008D028[0];
         }
     } else {
-        func_8005BF10(2, D_800987E0, Moji_list_items);
+        Text_number_write(2, Text_amount_entered, Moji_list_items);
         for (i = 0; i < m->length - 1; i++) {
             (m->script2 - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
         }
@@ -3171,7 +3171,7 @@ u16 func_80059E74(AmountEntry_80059E74* m) {
 
 /* Command 0xEB: looks at Game_work 0x60 (thought to be the good/bad deeds meter). Inside the two
    bounds it jumps to one script entry, outside to another; entry 0xFF means just go on. */
-s32 func_8005A598(MOJI_TASK *m) {
+s32 Moji_cmd_karma_branch(MOJI_TASK *m) {
     u8 entry;
     u8 *table;
 
@@ -3193,7 +3193,7 @@ s32 func_8005A598(MOJI_TASK *m) {
 
 /* Command 0xEC: the parts list menu. The confirm button picks a row, then a second row and swaps the
    two parts; the leave buttons run another script. Also shows the scroll arrows. */
-s32 func_8005A634(MOJI_TASK* m) {
+s32 Moji_cmd_part_swap_wait(MOJI_TASK* m) {
     s16 delay;
     u8* slot;
     u8 held;
@@ -3232,13 +3232,13 @@ s32 func_8005A634(MOJI_TASK* m) {
                 D_80098851 = m->x71 + Moji_list_top;
             }
         } else {
-            if (Moji_list_top != 0 && Moji_list_top < D_800989D4) {
-                func_80063FC0(0, 0x20018);
-                func_80063FC0(1, 0x20019);
+            if (Moji_list_top != 0 && Moji_list_top < Text_arg_index) {
+                Game_logo_open(0, 0x20018);
+                Game_logo_open(1, 0x20019);
             } else if (Moji_list_top != 0) {
-                func_80063FC0(0, 0x20018);
-            } else if (Moji_list_top < D_800989D4) {
-                func_80063FC0(0, 0x20019);
+                Game_logo_open(0, 0x20018);
+            } else if (Moji_list_top < Text_arg_index) {
+                Game_logo_open(0, 0x20019);
             }
         }
     } else {
@@ -3248,7 +3248,7 @@ s32 func_8005A634(MOJI_TASK* m) {
 }
 
 /* Command 0xED, draw pass: a blank; moves the pen 12 pixels on. */
-void func_8005A858(MOJI_TASK *m) {
+void Moji_cmd_blank_draw(MOJI_TASK *m) {
     m->x10 += 0xC;
     m->script += 1;
 }
@@ -3257,7 +3257,7 @@ void func_8005A858(MOJI_TASK *m) {
 
 /* One frame of a sliding text window (window kind 0): state 0 sets it up shut, 1 slides it open,
    2 slides it shut. */
-void func_8005A874(MOJI_TASK* m) {
+void Moji_window_slide(MOJI_TASK* m) {
     MojiWindow* w = (MojiWindow*)m;
     s32 margin;
 
@@ -3337,8 +3337,8 @@ typedef struct {
 } MojiFrame_8005AB78;
 
 /* Text window with no animation: state 0 (opening) lays it out whole and goes to state 2, so the next
-   call (closing) hides it. Same code as func_8005B85C. */
-void func_8005AB78(MOJI_TASK* m) {
+   call (closing) hides it. Same code as Moji_window_show2. */
+void Moji_window_show(MOJI_TASK* m) {
     MojiFrame_8005AB78* w = (MojiFrame_8005AB78*)m;
 
     switch (w->state) {
@@ -3391,16 +3391,16 @@ typedef struct {
 
 /* Draws a text window: four shaded edge quads and two flat panels with their draw modes, in the
    colour of its kind. Returns nothing although declared s32. */
-s32 func_8005ACA8(MOJI_TASK* m) {
-    extern u8 D_8008AF18[];
-    void func_8005BCE4(MOJI_TASK*, s32);
+s32 Moji_window_draw(MOJI_TASK* m) {
+    extern u8 Moji_window_color_tbl[];
+    void Moji_window_prim_set(MOJI_TASK*, s32);
     MojiFrame_8005ACA8* w = (MojiFrame_8005ACA8*)m;
     DR_MODE* mode;
     DR_MODE* mode2;
 
     w->x1 = w->marginX + w->cols * 12;
     w->x3 = w->marginX + w->cols * 12;
-    func_8005BCE4(m, D_8008AF18[w->kind]);
+    Moji_window_prim_set(m, Moji_window_color_tbl[w->kind]);
     ((POLY_G4*)w->shade[0])->x0 = w->x + w->x0 - 1;
     ((POLY_G4*)w->shade[0])->y0 = w->y + w->y0 - 1;
     ((POLY_G4*)w->shade[0])->x1 = w->x + w->x1 + 1;
@@ -3469,7 +3469,7 @@ s32 func_8005ACA8(MOJI_TASK* m) {
 
 /* The dark backdrop (window kind 1): state 0 sets a full-screen quad, 1 raises its grey by 8 a frame
    up to 0x80, 2 lowers it to 0 and hides it. */
-void func_8005B454(MOJI_TASK* m) {
+void Moji_backdrop_fade(MOJI_TASK* m) {
     MojiFade* w = (MojiFade*)m;
 
     switch (w->state) {
@@ -3522,7 +3522,7 @@ void func_8005B454(MOJI_TASK* m) {
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
 
 /* Draws the backdrop quad with its two draw-mode packets. */
-void func_8005B5D8(MOJI_TASK* m) {
+void Moji_backdrop_draw(MOJI_TASK* m) {
     MojiFade* w = (MojiFade*)m;
     DR_MODE* mode;
     DR_MODE* mode2;
@@ -3577,8 +3577,8 @@ typedef struct {
 } MojiFrame_8005B85C;
 
 /* Text window with no animation: state 0 (opening) lays it out whole and goes to state 2, so the next
-   call (closing) hides it. Same code as func_8005AB78. */
-void func_8005B85C(MOJI_TASK* m) {
+   call (closing) hides it. Same code as Moji_window_show. */
+void Moji_window_show2(MOJI_TASK* m) {
     MojiFrame_8005B85C* w = (MojiFrame_8005B85C*)m;
 
     switch (w->state) {
@@ -3605,8 +3605,8 @@ void func_8005B85C(MOJI_TASK* m) {
 }
 
 /* One frame of a sliding text window (window kind 8): state 0 sets it up shut, 1 slides it open,
-   2 slides it shut. Same code as func_8005A874. */
-void func_8005B98C(MOJI_TASK* m) {
+   2 slides it shut. Same code as Moji_window_slide. */
+void Moji_window_slide2(MOJI_TASK* m) {
     MojiWindow* w = (MojiWindow*)m;
     s32 margin;
 
@@ -3666,13 +3666,13 @@ void func_8005B98C(MOJI_TASK* m) {
 
 /* Draws a window of kind 7, the kind the memory card menu's texts use: in the colours of kind 0 when the
    menu saves (D_80098912 is 1), of kind 4 when it loads. */
-void func_8005BC90(MOJI_TASK *m) {
+void Moji_window_card_draw(MOJI_TASK *m) {
     if (D_80098912[0] == 1) {
         m->x7C = 0;
     } else {
         m->x7C = 4;
     }
-    func_8005ACA8(m);
+    Moji_window_draw(m);
     m->x7C = 7;
 }
 
@@ -3682,14 +3682,14 @@ void func_8005BC90(MOJI_TASK *m) {
 #define setPolyG4(p) setlen(p, 8), setcode(p, 0x38)
 #define setSemiTrans(p, abe) ((abe) ? setcode(p, ((P_TAG*)(p))->code | 0x02) : setcode(p, ((P_TAG*)(p))->code & ~0x02))
 #define addPrim(ot, p) setaddr(p, getaddr(ot)), setaddr(ot, p)
-extern u8 D_80097F6C[][6];
+extern u8 Moji_panel_color_tbl[][6];
 extern u8 D_80097F79[][4];
 extern u8 D_80097F7A[][4];
 extern u8 D_80097F7B[][4];
 
 /* Allocates and colours a window's primitives: two see-through flat panels (colour row `colour`) and
    four shaded quads for the edges. Positions are set by the caller. */
-void func_8005BCE4(MOJI_TASK* m, s32 colour) {
+void Moji_window_prim_set(MOJI_TASK* m, s32 colour) {
     MojiFade* w = (MojiFade*)m;
     s32 i;
     u8* prim0;
@@ -3704,14 +3704,14 @@ void func_8005BCE4(MOJI_TASK* m, s32 colour) {
     w->panel[1] = prim1;
     setPolyF4((POLY_F4*)w->panel[0]);
     setSemiTrans((POLY_F4*)w->panel[0], 1);
-    ((POLY_F4*)w->panel[0])->r0 = D_80097F6C[colour][0];
-    ((POLY_F4*)w->panel[0])->g0 = D_80097F6C[colour][1];
-    ((POLY_F4*)w->panel[0])->b0 = D_80097F6C[colour][2];
+    ((POLY_F4*)w->panel[0])->r0 = Moji_panel_color_tbl[colour][0];
+    ((POLY_F4*)w->panel[0])->g0 = Moji_panel_color_tbl[colour][1];
+    ((POLY_F4*)w->panel[0])->b0 = Moji_panel_color_tbl[colour][2];
     setPolyF4((POLY_F4*)w->panel[1]);
     setSemiTrans((POLY_F4*)w->panel[1], 1);
-    ((POLY_F4*)w->panel[1])->r0 = D_80097F6C[colour][3];
-    ((POLY_F4*)w->panel[1])->g0 = D_80097F6C[colour][4];
-    ((POLY_F4*)w->panel[1])->b0 = D_80097F6C[colour][5];
+    ((POLY_F4*)w->panel[1])->r0 = Moji_panel_color_tbl[colour][3];
+    ((POLY_F4*)w->panel[1])->g0 = Moji_panel_color_tbl[colour][4];
+    ((POLY_F4*)w->panel[1])->b0 = Moji_panel_color_tbl[colour][5];
     for (i = 0; i < 4; i++) {
         prim = *(u8**)0x1F800070;
         *(u8**)0x1F800070 = prim + sizeof(POLY_G4);

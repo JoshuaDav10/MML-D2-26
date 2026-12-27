@@ -25,6 +25,11 @@ not from this page.
   and on `modernize/verified-build`. `git log --oneline
   origin/modernize/verified-build..HEAD` lists what is not there yet.
 
+**CORRECTION, later on 2026-12-27:** nothing waits for a first reading any
+more. The rest of the main program, ST00 to ST1E and SUPPORT are read,
+second-read and named. Step 3 is done for every program. What is left is
+under "What is left after the reading" below.
+
 ## Step 1. Apply the names the tables prove (lead, no reading)
 
 **CORRECTION, 2026-12-27:** done, with every check below. The last line was
@@ -141,6 +146,23 @@ is about 40 readings.
   list for every program. If the staged verification fails right after a
   stage datum at an address beginning 8013A, 8015C, 80164, 801F8 or 800D
   was renamed, take that row out.
+
+- The C sometimes has a second label inside a table (`D_8012B91E`, two bytes
+  into `D_8012B91C`). Once the table has a name, the splitter may stop
+  making that label and the link fails with "undefined reference". Give the
+  second label a row of its own.
+
+## What is left after the reading (added 2026-12-27)
+
+`./mml polish status` counts it by kind of debt. In this order:
+
+1. Fields still reached by offset, the largest part. The evidence is in
+   `names/fields/claude.csv`; one shared header for the object record comes
+   first (next section).
+2. Functions and data that still have an address name: small helpers with
+   several jobs, second copies inside one program, tables nobody named.
+3. Locals still named by the machine translation.
+4. The open points at the end of `names/claude-notes.md`'s last section.
 
 ## Left open for a lead on a strong model
 

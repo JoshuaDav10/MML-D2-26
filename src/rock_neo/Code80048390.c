@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x8A: sets up a sprite animation. A non-zero variant (byte 3) uses the second
  * frame table. */
-void func_80048390(void *arg) {
+void Effect8A_init(void *arg) {
     typedef struct { u16 u; u16 v; u8 hold; u8 pad; } Frame_80048390;
     extern Frame_80048390 D_8008A730[];
     extern Frame_80048390 D_8008A748[];
@@ -30,7 +30,7 @@ void func_80048390(void *arg) {
 
 /* Mode 1 of effect kind 0x8A: steps the animation (a non-zero variant also grows by 8 a frame of
  * animation). A hold of 0x80 goes to mode 2, which frees the effect. */
-void func_80048484(void *arg) {
+void Effect8A_play(void *arg) {
     typedef struct { u16 u; u16 v; u8 hold; u8 pad; } Frame_80048484;
     extern Frame_80048484 D_8008A730[];
     extern Frame_80048484 D_8008A748[];

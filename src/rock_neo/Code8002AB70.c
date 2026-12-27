@@ -966,7 +966,7 @@ void Model_Shadow_Trans(u8 *model, s32 radius, s32 spread, s32 image)
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_Model_Shadow_Trans;
     extern s32 Shadow_queue_count;
     extern Shadow_Model_Shadow_Trans Shadow_queue[];
-    extern s32 func_80048E6C();
+    extern s32 Obj_ground_height_get();
     u32 slot;
     s32 ground;
 
@@ -977,7 +977,7 @@ void Model_Shadow_Trans(u8 *model, s32 radius, s32 spread, s32 image)
             ground = *(s16 *)(model + 0x16);
             Shadow_queue[slot].y = ground;
         } else {
-            ground = func_80048E6C(model);
+            ground = Obj_ground_height_get(model);
             Shadow_queue[slot].y = ground;
         }
         Shadow_queue[slot].z = *(u16 *)(model + 0x18);
@@ -996,7 +996,7 @@ void Shadow_queue_obj(u8 *model, s32 radius, s32 spread, s32 image)
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_8002C8CC;
     extern s32 Shadow_queue_count;
     extern Shadow_8002C8CC Shadow_queue[];
-    extern s32 func_80048E6C();
+    extern s32 Obj_ground_height_get();
     u32 slot;
     s32 ground;
     s32 y;
@@ -1008,7 +1008,7 @@ void Shadow_queue_obj(u8 *model, s32 radius, s32 spread, s32 image)
             ground = *(s16 *)(model + 0x16);
             Shadow_queue[slot].y = ground;
         } else {
-            ground = func_80048E6C(model);
+            ground = Obj_ground_height_get(model);
             if (ground < *(s16 *)(model + 0x16)) {
                 ground = *(s16 *)(model + 0x16);
             }
@@ -1029,7 +1029,7 @@ void Shadow_queue_pos(u16 *pos, s32 radius, s32 spread, s32 angle)
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_8002CA10;
     extern s32 Shadow_queue_count;
     extern Shadow_8002CA10 Shadow_queue[];
-    extern s32 func_80048EA4();
+    extern s32 Map_ground_height_box_get();
     u32 slot;
     s16 ground;
     u16 z;
@@ -1037,7 +1037,7 @@ void Shadow_queue_pos(u16 *pos, s32 radius, s32 spread, s32 angle)
     slot = Shadow_queue_count;
     if (slot < 0x40) {
         Shadow_queue[slot].rotX = pos[0];
-        ground = func_80048EA4(pos, 0, 0, 0xFFFF);
+        ground = Map_ground_height_box_get(pos, 0, 0, 0xFFFF);
         Shadow_queue[slot].y = ground;
         z = pos[2];
         Shadow_queue[slot].angle = (angle & 0xFFF) | ((spread >> 6) << 12);

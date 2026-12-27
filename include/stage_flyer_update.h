@@ -63,7 +63,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         if (move(actor, &temp)) {
             return;
         }
-        y = func_80048E6C((u8 *)actor);
+        y = Obj_ground_height_get((u8 *)actor);
         actor->pos.y = y;
         actor->fixed.y = (u32)y << 16;
         if (temp) {
@@ -95,7 +95,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         if (move(actor, &temp)) {
             return;
         }
-        y = func_80048E6C((u8 *)actor);
+        y = Obj_ground_height_get((u8 *)actor);
         actor->pos.y = y;
         actor->fixed.y = (u32)y << 16;
         if (temp) {
@@ -119,7 +119,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
         if (move(actor, &temp)) {
             return;
         }
-        y = func_80048E6C((u8 *)actor);
+        y = Obj_ground_height_get((u8 *)actor);
         actor->pos.y = y;
         actor->fixed.y = (u32)y << 16;
         if (temp) {
@@ -146,7 +146,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
     case 6:
         /* Circle, holding a height of 600 above the ground. */
         actor->rot.y = (actor->rot.y + state->spin.y) & 0xFFF;
-        temp = (s16)func_80048E6C((u8 *)actor) - 600;
+        temp = (s16)Obj_ground_height_get((u8 *)actor) - 600;
         if (temp < actor->pos.y) {
             actor->rise = -0x100;
         } else if (actor->pos.y < temp) {

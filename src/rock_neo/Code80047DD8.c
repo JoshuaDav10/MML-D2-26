@@ -5,7 +5,7 @@
 /* Mode 0 of effect kind 0x89, made when the player turns in a dash: gives eight
    lines a random heading behind the player, to the side byte 3 picks, and counts
    0 to 7 as their first lengths. */
-void func_80047DD8(void *arg) {
+void Pl_dash_lines_init(void *arg) {
     typedef struct {
         u16 angle[8];
         u16 length[8];
@@ -17,12 +17,12 @@ void func_80047DD8(void *arg) {
     extern Player_80047DD8 Player_work;
     void Sound_call();
     int rand();
-    s32 func_800482A8();
+    s32 Pl_dash_lines_end_try();
     u8 *effect = arg;
     Ring_80047DD8 *ring = (Ring_80047DD8 *)(effect + 0x28);
     Player_80047DD8 *player = &Player_work;
 
-    if (!(func_800482A8(effect) & 0xFF)) {
+    if (!(Pl_dash_lines_end_try(effect) & 0xFF)) {
         u8 i;
 
         effect[6] |= 0x20;
@@ -46,7 +46,7 @@ void func_80047DD8(void *arg) {
 /* Mode 1: each frame draws eight arced orange lines from the player's part at
    0x400 (byte 3 not zero) or 0x418; about half the segments are skipped. Each line
    grows for eight frames and starts again, with a new random heading every frame. */
-void func_80047EC8(void *arg) {
+void Pl_dash_lines_draw(void *arg) {
     typedef struct {
         u16 angle[8];
         s16 length[8];
@@ -90,7 +90,7 @@ void func_80047EC8(void *arg) {
     int rand();
     int rsin();
     int rcos();
-    s32 func_800482A8();
+    s32 Pl_dash_lines_end_try();
     Prim_80047EC8 *Line_queue_alloc();
     Effect_80047EC8 *effect = arg;
     Vec_80047EC8 point[2];
@@ -103,7 +103,7 @@ void func_80047EC8(void *arg) {
     u16 width;
     s32 phase;
 
-    if (!(func_800482A8(effect) & 0xFF)) {
+    if (!(Pl_dash_lines_end_try(effect) & 0xFF)) {
         if (effect->side != 0) {
             effect->pos.x = Player_work.rightMuzzle.x;
             effect->pos.y = Player_work.rightMuzzle.y;
@@ -173,7 +173,7 @@ M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK Effect_free(s8 *);
 
 /* Mode 2: plays sound 0x8F and frees the dash-line effect. */
-void func_80048268(s8 *effect) {
+void Pl_dash_lines_end(s8 *effect) {
     Sound_call(0x8F, 0, 0);
     *effect = 0;
     Effect_free(effect);
@@ -182,7 +182,7 @@ void func_80048268(s8 *effect) {
 /* Returns 0 while the player dashes with only this effect's turn key held. With
    both turn keys held returns 1 and leaves the effect; otherwise sets mode 2 and
    returns 1. */
-s32 func_800482A8(void *arg) {
+s32 Pl_dash_lines_end_try(void *arg) {
     typedef struct {
         u8 pad0[9];
         u8 state;

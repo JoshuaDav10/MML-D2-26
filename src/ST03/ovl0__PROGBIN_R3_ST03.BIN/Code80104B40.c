@@ -14,7 +14,7 @@ typedef struct ENTITY_WORK {
 } ENTITY_WORK;
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_80104B40(ENTITY_WORK *work) {
+void Scene60_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }
@@ -27,11 +27,11 @@ s32 Sce_camera_move();
 s32 Sce_cue_update();
 s32 Camera_reset();
 s32 Draw_scale_1();
-s32 func_80042238();
-s32 func_80042314();
-s32 func_80053AA4();
-s32 func_80104AD4();
-s32 func_80104A74();
+s32 Pl_control_take_try();
+s32 Pl_control_return();
+s32 Moji_task_kill();
+s32 Scene60_cue_start();
+s32 Scene60_player_run();
 extern u8 Player_work[];
 
 typedef struct { u8 pad0[6]; u8 flags; } Door_80104B80;
@@ -57,8 +57,8 @@ void Scene60_main(void *arg) {
 
     switch (scene->step) {
     case 0:
-        if (((s32 (*)(void *))func_80042238)(Player_work) != 0) {
-            ((void (*)(void *))func_80104AD4)(scene);
+        if (((s32 (*)(void *))Pl_control_take_try)(Player_work) != 0) {
+            ((void (*)(void *))Scene60_cue_start)(scene);
             scene->step++;
         }
         break;
@@ -70,8 +70,8 @@ void Scene60_main(void *arg) {
             scene->step = 10;
         }
     case 2:
-        ((void (*)(void *))func_80104B40)(scene);
-        ((void (*)(void *))func_80104A74)(Player_work);
+        ((void (*)(void *))Scene60_cue_run)(scene);
+        ((void (*)(void *))Scene60_player_run)(Player_work);
         ((void (*)(void))Sce_camera_move)();
         ((void (*)(void))Sce_cue_update)();
         if (scene->step == 2) {
@@ -79,7 +79,7 @@ void Scene60_main(void *arg) {
         }
         break;
     case 10:
-        ((void (*)(s32))func_80053AA4)(0);
+        ((void (*)(s32))Moji_task_kill)(0);
         ((void (*)(s32, s32, s32))Cd_xa_control)(0, 1, 0);
         ((void (*)(void))Draw_scale_1)();
         Camera_mode = 1;
@@ -88,7 +88,7 @@ void Scene60_main(void *arg) {
         scene->step++;
         break;
     case 11:
-        ((void (*)(void *))func_80042314)(Player_work);
+        ((void (*)(void *))Pl_control_return)(Player_work);
         D_800C1B91 = 1;
         scene->active = 0;
         ((void (*)(s32))Sce_flag_on)(0x45);
@@ -113,7 +113,7 @@ s32 Vec_turn_step();
 /* The player's part in scene 0x61, stepped by player byte 0xD: put the player at a fixed place, turn
  * them to one scene actor and later to another, and start messages 0xB3 and 0xB8 when the cue reaches
  * its parts 1 and 6. Moves to the next cue once the message window has closed. */
-void func_80104D04(void *arg) {
+void Scene61_player_talk(void *arg) {
     u8 *actor = arg;
     u8 *scene = (u8 *)&Scene_work;
 
@@ -165,12 +165,12 @@ void func_80104D04(void *arg) {
 #undef TURN_80104D04
 
 M2C_UNK Vec_fixed_to_short(void *, void *);
-extern s32 (*D_80116860[])();
+extern s32 (*Scene61_player_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
    then rounds the scripted place and the position into their s16 copies. */
-void func_80104EBC(void *player) {
-    D_80116860[M2C_FIELD(player, s8 *, 0xC)]();
+void Scene61_player_run(void *player) {
+    Scene61_player_tbl[M2C_FIELD(player, s8 *, 0xC)]();
     Vec_fixed_to_short(player + 0x428, player + 0x438);
     Vec_fixed_to_short(player + 0x1C, player + 0x14);
 }
@@ -181,29 +181,29 @@ extern s8 Player_mode;
 extern s8 Player_action;
 extern s32 D_800B51BC;
 extern u8 *Sce_camera_script;
-extern u8 D_80116794[];
-extern u8 D_801167E8[];
-extern u8 D_80116810[];
+extern u8 Scene61_camera_script[];
+extern u8 Scene61_actor_entry_tbl[];
+extern u8 Scene61_cue_tbl[];
 
 /* First frame of scene 0x61: takes the camera, sets the camera script and the cue list, spawns the
  * two scene actors (clearing bit 0x20 of byte 6 of the first) and puts the player in scripted mode
  * with the scene's own player routine and step reset to 0. */
-void func_80104F1C(u8 *actor) {
+void Scene61_cue_start(u8 *actor) {
     u8 *obj;
 
     Sce_camera_start(0, 0, 0);
-    Sce_camera_script = D_80116794;
-    *(u8 **)(actor + 0xA4) = D_80116810;
-    obj = Sce_actor_spawn(D_801167E8);
+    Sce_camera_script = Scene61_camera_script;
+    *(u8 **)(actor + 0xA4) = Scene61_cue_tbl;
+    obj = Sce_actor_spawn(Scene61_actor_entry_tbl);
     obj[6] &= 0xDF;
-    Sce_actor_spawn(D_801167E8 + 0x14);
+    Sce_actor_spawn(Scene61_actor_entry_tbl + 0x14);
     Player_mode = 3;
     Player_action = 0;
     D_800B51BC = 0;
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_80104FB4(ENTITY_WORK *work) {
+void Scene61_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }

@@ -4,7 +4,7 @@ extern s16 Weapon5_level_tbl[][4];
 extern s8 D_800B56CC;
 void Hit_sphere_add();
 void Shadow_queue_obj();
-void func_80051BAC();
+void Obj_mover_add();
 
 /* Per-frame routine of a weapon 5 shot (the Grenade Arm): runs the routine for
    its mode (byte 8), then adds an attack sphere of radius 8 at the draw
@@ -27,7 +27,7 @@ void Weapon5_shot_run(u8 *shot)
         Hit_sphere_add(centre, 8, 0, 0x4000, shot[1], shot + 0xC4, Weapon5_level_tbl[D_800B56CC][0] | 0x8000000, 0, 0x80);
     }
     Shadow_queue_obj(shot, 0x18, 0x200, 0);
-    func_80051BAC(shot);
+    Obj_mover_add(shot);
 }
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8928;
@@ -314,8 +314,8 @@ void Weapon5_shot_show(u8 *shot) {
 #include "stage_thrown_object.h"
 #endif
 s32 Sound_call2(s32, void *);
-void func_8004AC8C(void *, s32);
-s32 func_8004B414(void *);
+void Vec_map_reflect(void *, s32);
+s32 Obj_map_collide(void *);
 void Weapon5_player_distance_store();
 void Effect19_fill(void *, void *);
 extern s8 Game_stage_no;
@@ -335,7 +335,7 @@ s32 Weapon5_shot_bounce(ThrownObject *shot) {
 
     shot->x74 = 1;
     Weapon5_player_distance_store();
-    touched = func_8004B414(shot);
+    touched = Obj_map_collide(shot);
     if (touched != 0) {
         if (touched & 0x1000) {
             if (ABS_BY_SIGN(shot->speedY) <= 0x1000) {
@@ -381,7 +381,7 @@ s32 Weapon5_shot_bounce(ThrownObject *shot) {
                 effect->sprite = *(SpriteWords *)&shot->texture;
             }
         }
-        func_8004AC8C(&shot->speedX, touched);
+        Vec_map_reflect(&shot->speedX, touched);
     }
     return stopped;
 }

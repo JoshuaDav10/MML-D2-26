@@ -39,8 +39,8 @@ void Stage_tables_set(void) {
 extern s8 Game_area_no;
 extern u8 Area_change_pos_from_list;
 extern u8 Player_weapon_mode[];
-extern s32 D_80102654[];
-extern void *D_801026C0[];
+extern s32 Stage_area_bg_tbl[];
+extern void *Stage_obj_list_tbl[];
 extern void *D_801026E0[];
 extern StageScreenEntry D_801026E8[];
 extern StageScreenPart D_80102738[];
@@ -49,8 +49,8 @@ extern StageTexRect Map_area_grids[];
 void Bg_init(s32);
 void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
-void func_8005DC10(s32);
-void func_80100200(void);
+void Area_map_set(s32);
+void Stage_area_step_reset(void);
 
 /* Sets up the area that is entered: background layers, the map grid's box and cells, the object list,
    the block looks, no on-screen map, and the area routine back at step 0. */
@@ -60,7 +60,7 @@ void Stage_area_enter(void) {
     void *tex;
     void *data;
 
-    Bg_init(D_80102654[*room]);
+    Bg_init(Stage_area_bg_tbl[*room]);
     i = *room;
     STAGE_TEX_SLOT->w = Map_area_grids[i].w;
     STAGE_TEX_SLOT->h = Map_area_grids[i].h;
@@ -70,20 +70,20 @@ void Stage_area_enter(void) {
     STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
     data = Map_area_grids[i].data;
     Player_weapon_mode[0] = 0;
-    tex = D_801026C0[i];
+    tex = Stage_obj_list_tbl[i];
     STAGE_TEX_SLOT->buffer = 0x8015C000;
     STAGE_TEX_SLOT->data = data;
     STAGE_TEX_SLOT->table = D_801026E0[i];
     Obj_list_create(tex, *(s8 *)&Area_change_pos_from_list);
     Area_look_load(&D_80102738[D_80102760[*room]], &D_801026E8[*room]);
-    func_8005DC10(0);
-    func_80100200();
+    Area_map_set(0);
+    Stage_area_step_reset();
 }
 
 extern s32 Sce_area_step;
 
 /* Puts the area routine back at step 0. */
-void func_80100200(void) {
+void Stage_area_step_reset(void) {
     Sce_area_step = 0;
 }
 
@@ -98,7 +98,7 @@ void Stage_event_check(void) {
 }
 
 /* Area routine: at step 0 starts scene 0x4A, once. */
-void func_80100264(EVE_WORK *area) {
+void St15_area0_phase11_run(EVE_WORK *area) {
     if (area->x4 == 0) {
         Sce_event_start(74);
         area->x4++;
@@ -121,7 +121,7 @@ extern u8 Area_change_fade_in;
 extern u8 Area_change_fade_out;
 
 /* Asks for a move without fades to area `area` of stage 21, at position 0 with heading 0. */
-void func_801002B8(u8 area) {
+void Scene4A_area_change_set(u8 area) {
     Area_change_state = -1;
     Area_change_stage_no = 21;
     Area_change_area_no = area;
@@ -141,7 +141,7 @@ void func_8010031C(void *scene) {
     u8 *slot5;
 
     if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        func_801002B8(1U);
+        Scene4A_area_change_set(1U);
         slot4 = M2C_FIELD(scene, u8 **, 0x34);
         *slot4 |= 2;
         slot2 = M2C_FIELD(scene, u8 **, 0x2C);
@@ -159,7 +159,7 @@ void func_801003A0(u8 *scene) {
     s32 mask = ~2;
 
     if (*(s32 *)(scene + 0x10) == 0) {
-        func_801002B8(0);
+        Scene4A_area_change_set(0);
         obj = *(u8 **)(scene + 0x34);
         obj[0] &= mask;
         obj = *(u8 **)(scene + 0x2C);
@@ -238,7 +238,7 @@ void func_8010055C(u8 *scene) {
     s32 mask = ~2;
 
     if (*(s32 *)(scene + 0x10) == 0) {
-        func_801002B8(1);
+        Scene4A_area_change_set(1);
         obj = *(u8 **)(scene + 0x24);
         obj[0] &= mask;
         obj = *(u8 **)(scene + 0x28);
@@ -259,7 +259,7 @@ void func_80100610(u8 *scene) {
     s32 mask = ~2;
 
     if (*(s32 *)(scene + 0x10) == 0) {
-        func_801002B8(0);
+        Scene4A_area_change_set(0);
         obj = *(u8 **)(scene + 0x24);
         obj[9] = 5;
         obj[0xA] = 0;
@@ -333,7 +333,7 @@ void func_801007E0(u8 *scene) {
     s32 mask = ~2;
 
     if (*(s32 *)(scene + 0x10) == 0) {
-        func_801002B8(1);
+        Scene4A_area_change_set(1);
         obj = *(u8 **)(scene + 0x24);
         obj[0] &= mask;
         obj = *(u8 **)(scene + 0x28);
@@ -357,7 +357,7 @@ void func_801007E0(u8 *scene) {
 void func_801008BC(u8 *scene) {
     typedef struct { u8 bits; } ObjectFlags;
     s32 Obj_work_flag_change();
-    s32 func_80067B7C();
+    s32 Game_clear_time_text_set();
     s32 MojiTaskExec();
     s32 MojiTaskKill();
     extern s16 Screen_fade_state;
@@ -391,7 +391,7 @@ void func_801008BC(u8 *scene) {
             Screen_fade_start(2);
             *(s32 *)(scene + 0xC) = 0;
             scene[5]++;
-            func_80067B7C();
+            Game_clear_time_text_set();
             MojiTaskExec(0, D_8008CE90, -1);
         }
         break;
@@ -416,21 +416,21 @@ void func_801008BC(u8 *scene) {
     (*(s32 *)(scene + 0xC))++;
 }
 
-extern u8 D_80102A78[];
-extern u8 D_801027B8[];
-extern u8 D_80102A00[];
+extern u8 Scene4A_cue_tbl[];
+extern u8 Scene4A_camera_script[];
+extern u8 Scene4A_actor_entry[];
 void Sce_camera_start(s32, s32, s32);
 void Sce_script_set(void *, void *);
 void Sce_actor_spawn(u8 *);
 
 /* Takes the camera, gives scene 0x4A its cue list and camera script and spawns its seven actors. */
-void func_80100A84(void) {
+void Scene4A_cue_start(void) {
     s32 i;
 
     Sce_camera_start(0, 0, 0);
-    Sce_script_set(D_80102A78, D_801027B8);
+    Sce_script_set(Scene4A_cue_tbl, Scene4A_camera_script);
     for (i = 0; i < 7; i++) {
-        Sce_actor_spawn(&D_80102A00[i * 0x14]);
+        Sce_actor_spawn(&Scene4A_actor_entry[i * 0x14]);
     }
 }
 
@@ -482,8 +482,8 @@ s32 Cd_reading_check();
 M2C_UNK Sce_camera_move();
 M2C_UNK Sce_cue_update();
 M2C_UNK Camera_reset();
-s32 func_80042238(void *);
-M2C_UNK func_80042314(void *);
+s32 Pl_control_take_try(void *);
+M2C_UNK Pl_control_return(void *);
 void func_80100AF4(ENTITY_WORK *work);
 extern s32 Code800133D8_work;
 extern u8 Title_task[];
@@ -497,7 +497,7 @@ extern u8 Player_work[];
 void Scene4A_main(Event_80100B34 *scene) {
     switch (scene->step) {
     case 0:
-        if (func_80042238(Player_work) != 0) {
+        if (Pl_control_take_try(Player_work) != 0) {
             ((Flags_80100B34 *)Player_work)->bits &= 0xFC;
             Cd_xa_play(0x2001000A);
             scene->step++;
@@ -516,7 +516,7 @@ void Scene4A_main(Event_80100B34 *scene) {
         }
         break;
     case 3:
-        ((void (*)(void *))func_80100A84)(scene);
+        ((void (*)(void *))Scene4A_cue_start)(scene);
         scene->step++;
     case 4:
     case 5:
@@ -527,7 +527,7 @@ void Scene4A_main(Event_80100B34 *scene) {
             Cd_xa_control(0, 1, 0);
             scene->active = 0;
             ((Flags_80100B34 *)Player_work)->bits |= 1;
-            func_80042314(Player_work);
+            Pl_control_return(Player_work);
             Camera_mode = 1;
             Camera_reset();
             Code800133D8_work = 0;
@@ -621,17 +621,17 @@ void func_80100EA8(void *actor) {
 }
 
 void Obj_model_set(s32, s32);
-extern FaceCue D_80102C54;
-extern FaceCue D_80102C8C;
+extern FaceCue Big_actor09_face_a_cue_tbl;
+extern FaceCue Big_actor09_face_b_cue_tbl;
 
 /* Init: sets the model, scale 0x200 and colour 0x4210, points the two face tracks at their cue lists
    and goes to mode 1. */
-void func_80100FF0(u8 *actor) {
+void Big_actor09_init(u8 *actor) {
     Obj_model_set((s32)actor, 0);
     M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
     M2C_FIELD(actor, s32 *, 0x15C) = 0x42100200;
-    D_80108504 = &D_80102C54;
-    D_80108508 = &D_80102C8C;
+    D_80108504 = &Big_actor09_face_a_cue_tbl;
+    D_80108508 = &Big_actor09_face_b_cue_tbl;
     M2C_FIELD(actor, u8 *, 8) = (u8) (M2C_FIELD(actor, u8 *, 8) + 1);
 }
 
@@ -665,7 +665,7 @@ extern s32 (*D_80102CE8[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void func_80101148(u8 *actor) {
+void Big_actor09_play(u8 *actor) {
     D_80102CE8[M2C_FIELD(actor, u8 *, 9)]();
     if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
         Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
@@ -674,15 +674,15 @@ void func_80101148(u8 *actor) {
     func_80100EA8(actor);
 }
 
-void func_80100FF0(u8 *work);
-void func_80101148(u8 *work);
+void Big_actor09_init(u8 *work);
+void Big_actor09_play(u8 *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
 void Big_actor09_main(u8 *actor) {
     if (actor[0x8] == 0) {
-        func_80100FF0(actor);
+        Big_actor09_init(actor);
     }
-    func_80101148(actor);
+    Big_actor09_play(actor);
 }
 
 extern ScriptState D_8010850C;
@@ -746,7 +746,7 @@ void func_801012B4(void *);
 
 /* Starts the next frame list on either face track when its cue's shot, part and part time match the
    running scene, then steps both tracks. */
-void func_801013DC(void *actor) {
+void Big_actor0B_face_cue_run(void *actor) {
     CueScene *scene = (CueScene *)&Scene_work;
 
     if (*(u8 *)&D_8010851C->scene != 0xFF && D_8010851C->scene == scene->scene &&
@@ -764,16 +764,16 @@ void func_801013DC(void *actor) {
     func_801012B4(actor);
 }
 
-extern FaceCue D_80102E04;
+extern FaceCue Big_actor0B_face_cue_tbl;
 
 /* Init: sets the model, scale 0x200 and colour 0x4210, points both face tracks at one cue list, starts
    animation 0 and goes to mode 1. */
-void func_80101524(u8 *actor) {
+void Big_actor0B_init(u8 *actor) {
     Obj_model_set((s32)actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
-    D_8010851C = &D_80102E04;
-    D_80108520 = &D_80102E04;
+    D_8010851C = &Big_actor0B_face_cue_tbl;
+    D_80108520 = &Big_actor0B_face_cue_tbl;
     Obj_anim_set(actor, 0, 0);
     actor[8]++;
 }
@@ -797,7 +797,7 @@ void func_801015EC(u8 *actor) {
 M2C_UNK Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 
 /* Action 2: starts animation 3 and moves forward at 0x1A for 24 frames, then stays. */
-void func_80101638(void *actor) {
+void Big_actor0B_act_walk(void *actor) {
     u8 frames;
     u8 step;
 
@@ -853,7 +853,7 @@ void func_801017C8(u8 *actor) {
 
 /* Action 7: plays animation 8, then animation 9 when it reaches pose frame 4 (first byte of the
    current animation step, at 0x98). */
-void func_80101814(u8 *actor) {
+void Big_actor0B_act7(u8 *actor) {
     switch (actor[0xA]) {
     case 0:
         Obj_anim_set(actor, 8, 0);
@@ -870,7 +870,7 @@ void func_80101814(u8 *actor) {
 
 /* Action 8: plays animation 10, then animation 11 when it reaches pose frame 31 (first byte of the
    current animation step, at 0x98). */
-void func_80101898(u8 *actor) {
+void Big_actor0B_act8(u8 *actor) {
     switch (actor[0xA]) {
     case 0:
         Obj_anim_set(actor, 10, 0);
@@ -885,32 +885,32 @@ void func_80101898(u8 *actor) {
     }
 }
 
-extern s32 (*D_80102E88[])();
+extern s32 (*Big_actor0B_act_tbl[])();
 
 /* One frame: runs the action of byte 9, rounds the position and steps the animation unless byte 0xD
    is set, then updates the two face tracks. */
-void func_8010191C(u8 *actor) {
-    D_80102E88[M2C_FIELD(actor, u8 *, 9)]();
+void Big_actor0B_play(u8 *actor) {
+    Big_actor0B_act_tbl[M2C_FIELD(actor, u8 *, 9)]();
     if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
         Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
         Obj_anim_step(actor);
     }
-    func_801013DC(actor);
+    Big_actor0B_face_cue_run(actor);
 }
 
-void func_80101524(u8 *work);
-void func_8010191C(u8 *work);
+void Big_actor0B_init(u8 *work);
+void Big_actor0B_play(u8 *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
 void Big_actor0B_main(u8 *actor) {
     if (actor[0x8] == 0) {
-        func_80101524(actor);
+        Big_actor0B_init(actor);
     }
-    func_8010191C(actor);
+    Big_actor0B_play(actor);
 }
 
 /* Init: sets the model, scale 0x200 on each axis and colour 0x4210 and goes to mode 1. */
-void func_801019D0(u8 *actor) {
+void Actor00_init(u8 *actor) {
     Obj_model_set((s32)actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
@@ -918,7 +918,7 @@ void func_801019D0(u8 *actor) {
 }
 
 /* Action 0: starts animation 16 once. */
-void func_80101A20(u8 *actor) {
+void Actor00_act0(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 16, 0);
         actor[0xA]++;
@@ -947,19 +947,19 @@ void func_80101AB8(u8 *actor) {
     }
 }
 
-void func_801019D0(u8 *work);
+void Actor00_init(u8 *work);
 void func_80101AB8(u8 *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
 void Actor00_main(u8 *actor) {
     if (actor[0x8] == 0) {
-        func_801019D0(actor);
+        Actor00_init(actor);
     }
     func_80101AB8(actor);
 }
 
 /* Action 0: moves forward at 0x100 every frame. */
-void func_80101B64(void *actor) {
+void Actor0A_act_forward(void *actor) {
     Obj_move_by_heading(actor, 0x100, 0, 0);
 }
 
@@ -967,7 +967,7 @@ void func_80101B64(void *actor) {
 void func_80101B8C(EVE_WORK *work) {
 }
 
-extern s32 (*D_80102EB4[])(u8 *);
+extern s32 (*Actor0A_act_tbl[])(u8 *);
 
 /* Sets up on the first frame (model, scale 0xC8, colour 0x4210, animation 0), then every frame runs
    the action of byte 9 and steps the animation. */
@@ -979,13 +979,13 @@ void Actor0A_main(u8 *actor) {
         Obj_anim_set(actor, 0, 0);
         actor[8]++;
     }
-    D_80102EB4[actor[9]](actor);
+    Actor0A_act_tbl[actor[9]](actor);
     Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
     Obj_anim_step(actor);
 }
 
 /* Init: sets the model, scale 0x200 on each axis and colour 0x4210 and goes to mode 1. */
-void func_80101C40(u8 *actor) {
+void Actor5F_init(u8 *actor) {
     Obj_model_set((s32)actor, 0);
     *(s32 *)(actor + 0x158) = 0x02000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
@@ -996,7 +996,7 @@ s32 rsin(s32);
 
 /* Action 0: starts animation 1, then bobs the height 10 units up and down on a sine of the counter at
    0xC. In step 2 it also drifts -1 a frame along z. */
-void func_80101C90(void *actor) {
+void Actor5F_act_bob(void *actor) {
     u8 phase;
     u8 step;
 
@@ -1031,20 +1031,20 @@ void func_80101D4C(u8 *actor) {
     }
 }
 
-void func_80101C40(u8 *work);
+void Actor5F_init(u8 *work);
 void func_80101D4C(u8 *work);
 
 /* Runs the init routine while byte 8 is 0, then the frame routine every frame. */
 void Actor5F_main(u8 *actor) {
     if (actor[0x8] == 0) {
-        func_80101C40(actor);
+        Actor5F_init(actor);
     }
     func_80101D4C(actor);
 }
 
 /* Init: sets the model, scale 0x200 and animation 0, gives six parts the colour 0x4210 (part 3 also its
    semi-transparent bit), zeroes the turn angle at 0xE and goes to mode 1. */
-void func_80101DF8(u8 *actor) {
+void Actor60_init(u8 *actor) {
     s32 i;
     u16 color;
 
@@ -1065,7 +1065,7 @@ s32 rsin(s32);
 
 /* Action 0: starts animation 0, then bobs the height 10 units up and down on a sine of the counter at
    0xC. In step 2 it also drifts -1 a frame along z. */
-void func_80101E80(void *actor) {
+void Actor60_act_bob(void *actor) {
     u8 phase;
     u8 step;
 
@@ -1103,7 +1103,7 @@ void func_80101F3C(u8 *actor) {
 typedef struct { s32 m[8]; } PropMatrix;
 void MulMatrix(void *, void *);
 void RotMatrixY(s32, void *);
-void func_80101DF8(u8 *);
+void Actor60_init(u8 *);
 
 /* Sets up on the first frame, runs the action, then turns the angle at 0xE by 4 a frame and applies
    that yaw to the part matrices at 0x248 and 0x288. */
@@ -1112,7 +1112,7 @@ void Actor60_main(u8 *actor) {
     PropMatrix copy;
 
     if (actor[8] == 0) {
-        func_80101DF8(actor);
+        Actor60_init(actor);
     }
     func_80101F3C(actor);
     *(u16 *)(actor + 0xE) += 4;
@@ -1136,44 +1136,44 @@ void Eve_work04_main(u8 *obj) {
 }
 
 extern u16 Palette_buf[];
-extern PaletteStep *D_8010307C[];
+extern PaletteStep *Eve_work04_palette_tbl[];
 
 /* Starts the palette animation chosen by byte 3, the variant. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
-    anim->steps = anim->step = D_8010307C[anim->kind];
+    anim->steps = anim->step = Eve_work04_palette_tbl[anim->kind];
     anim->duration = anim->step->duration;
     step = anim->steps;
     anim->timer = 0;
     anim->to = &Palette_buf[step->paletteLow + (step->paletteHigh << 8)];
-    if (func_801023B4(anim) != 0) {
+    if (Palette_anim_next(anim) != 0) {
         Close_EVE_WORK(anim);
     }
     anim->pad4[4] = 1;
 }
 
-s32 func_801023B4(PaletteAnim *anim);
-void func_801021C0(PaletteAnim *anim);
+s32 Palette_anim_next(PaletteAnim *anim);
+void Eve_work04_palette_write(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
 /* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
  * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
-    if (work->timer > work->delay && func_801023B4(work)) {
+    if (work->timer > work->delay && Palette_anim_next(work)) {
         Close_EVE_WORK(work);
     }
-    func_801021C0((PaletteAnim *)work);
+    Eve_work04_palette_write((PaletteAnim *)work);
 }
 
-extern PaletteTarget D_801030E8[];
+extern PaletteTarget Eve_work04_range_tbl[];
 
 /* Writes the animation's colours to the range that the variant's table row gives (first, count, blend). */
-void func_801021C0(PaletteAnim *anim) {
-    s32 first = D_801030E8[anim->kind].first;
-    u16 blend = D_801030E8[anim->kind].blend;
-    s32 count = D_801030E8[anim->kind].count;
+void Eve_work04_palette_write(PaletteAnim *anim) {
+    s32 first = Eve_work04_range_tbl[anim->kind].first;
+    u16 blend = Eve_work04_range_tbl[anim->kind].blend;
+    s32 count = Eve_work04_range_tbl[anim->kind].count;
 
     writePalette(anim, first, blend, count);
 }
@@ -1183,7 +1183,7 @@ extern u16 Palette_buf[];
 /* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
  * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
  * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
-s32 func_801023B4(PaletteAnim *anim) {
+s32 Palette_anim_next(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
 

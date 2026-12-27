@@ -73,7 +73,7 @@ s32 Target_sight_step(void *slot) {
     s32 Vec_bearing_flags();
     void VectorNormalS();
     void *Vec_turn_toward();
-    s32 func_80049C54();
+    s32 Map_move_check();
     SVec_80036D40 dir;
     SVec_80036D40 prev;
     SVec_80036D40 there;
@@ -150,13 +150,13 @@ s32 Target_sight_step(void *slot) {
         probe->pos.vx = prev.vx + dir.vx;
         probe->pos.vy = prev.vy + dir.vy;
         probe->pos.vz = prev.vz + dir.vz;
-        if (func_80049C54(probe, probe, &D_80097D18, 0xFFFF)) {
+        if (Map_move_check(probe, probe, &D_80097D18, 0xFFFF)) {
             goto reset;
         }
         prev.vx += dir.vx >> 1;
         prev.vy += dir.vy >> 1;
         prev.vz += dir.vz >> 1;
-        if (func_80049C54(&prev, &prev, &D_80097D18, 0xFFFF)) {
+        if (Map_move_check(&prev, &prev, &D_80097D18, 0xFFFF)) {
             goto reset;
         }
         if (--probe->timer == 0) {

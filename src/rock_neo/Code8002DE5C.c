@@ -375,7 +375,7 @@ void Obj_list_create(void *list, s32 withPlayers) {
         Vec_8002EA50 from;
     } Small_8002EA50;
     extern Object_8002EA50 Player_work2;
-    extern s32 D_8009888C;
+    extern s32 Player_live_bits;
     typedef struct {
         s32 on : 8;
         s32 area : 16;
@@ -420,7 +420,7 @@ void Obj_list_create(void *list, s32 withPlayers) {
         case 0:
             if (withPlayers) {
                 player = &Player_work2;
-                D_8009888C |= 0x80000000U >> record->id.bytes[1];
+                Player_live_bits |= 0x80000000U >> record->id.bytes[1];
                 if (record->id.bytes[1] == 0) {
                     player--;
                 }
@@ -490,10 +490,10 @@ place_small:
 void Obj_work_flag_change(s32 kinds, s32 command) {
     extern u8 Player_work[], Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
     extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[], Bg_layers[];
-    extern s32 D_8009888C, Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits;
+    extern s32 Player_live_bits, Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits;
     extern s32 D_800987EC, Small_obj_live_bits;
     extern s32 D_80098838[];
-    void func_80052528();
+    void Obj_riders_release();
     void Actor_free();
     void Big_actor_free();
     void Pl_shot_free();
@@ -510,11 +510,11 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
 
     if (kinds & 1) { /* players */
         object = Player_work;
-        flags = D_8009888C;
+        flags = Player_live_bits;
         for (i = 0; i < 2; i++, object += 0x5F4) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
-                    D_8009888C &= ~(0x80000000U >> i);
+                    Player_live_bits &= ~(0x80000000U >> i);
                     object[0] = 0;
                 } else {
                     Obj_flags_change(object, command);
@@ -528,7 +528,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         for (i = 0; i < 0x10; i++, object += 0x3c0) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
-                    func_80052528(object);
+                    Obj_riders_release(object);
                     Actor_free(object);
                 } else {
                     Obj_flags_change(object, command);
@@ -542,7 +542,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         for (i = 0; i < 4; i++, object += 0x5a4) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
-                    func_80052528(object);
+                    Obj_riders_release(object);
                     Big_actor_free(object);
                 } else {
                     Obj_flags_change(object, command);
@@ -556,7 +556,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         for (i = 0; i < 0x10; i++, object += 0x10c) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
-                    func_80052528(object);
+                    Obj_riders_release(object);
                     Pl_shot_free(object);
                 } else {
                     Obj_flags_change(object, command);
@@ -570,7 +570,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         for (i = 0; i < 0x20; i++, object += 0x10c) {
             if ((flags << i) < 0 || (object[0] & 3)) {
                 if (command & 0x80) {
-                    func_80052528(object);
+                    Obj_riders_release(object);
                     Shot_free(object);
                 } else {
                     Obj_flags_change(object, command);
@@ -627,7 +627,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
         for (i = 0; i < 0x20; i++, object += 0x50) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
-                    func_80052528(object);
+                    Obj_riders_release(object);
                     Small_obj_free(object);
                 } else {
                     Obj_flags_change(object, command);

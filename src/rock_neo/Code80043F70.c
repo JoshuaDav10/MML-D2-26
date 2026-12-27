@@ -4,17 +4,17 @@
 /* First frame of a blast (effect kind 0x80): byte 3 picks the kind of ring, byte 0xD its row of start speed
    and slowing. Bit 0x20 of byte 3 makes the large one, with camera shake and two more blasts. Byte 3 = 0xFE
    asks for a silent blast. */
-void func_80043F70(u8 *actor) {
+void Blast_init(u8 *actor) {
     typedef struct { u16 w, h; } Size_80043F70;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80043F70;
     typedef struct { s16 x, y, z, pad; } Vec_80043F70;
-    extern Size_80043F70 D_8008A138[][4];
-    extern u8 D_80097DE0[];
+    extern Size_80043F70 Blast_speed_tbl[][4];
+    extern u8 Blast_model_kind_tbl[];
     void Sound_call2();
     void Obj_model_set();
     extern u8 *Effect_alloc();
     void Camera_swing_set();
-    extern s32 func_8004920C();
+    extern s32 Map_ground_height_get();
     s32 kind;
     u8 flags;
     u8 *child;
@@ -31,8 +31,8 @@ void func_80043F70(u8 *actor) {
         actor[0] |= 2;
     }
     kind = actor[3] & 0xF;
-    *(u16 *)(actor + 0x44) = D_8008A138[kind][*(s8 *)(actor + 0xD)].w;
-    *(u16 *)(actor + 0x46) = D_8008A138[kind][*(s8 *)(actor + 0xD)].h;
+    *(u16 *)(actor + 0x44) = Blast_speed_tbl[kind][*(s8 *)(actor + 0xD)].w;
+    *(u16 *)(actor + 0x46) = Blast_speed_tbl[kind][*(s8 *)(actor + 0xD)].h;
     *(s32 *)(actor + 0x40) = 0x2808080;
     actor[0xA] = 0;
     *(s16 *)(actor + 0x3E) = 0;
@@ -71,7 +71,7 @@ void func_80043F70(u8 *actor) {
             if ((u32)kind > 6) goto ground;
             if ((u32)kind <= 3) {
             ground:
-                if (func_8004920C(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
+                if (Map_ground_height_get(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
                 none:
                     kind = 0;
                 } else {
@@ -82,7 +82,7 @@ void func_80043F70(u8 *actor) {
     } else {
         goto none;
     }
-    actor[2] = D_80097DE0[*(s8 *)(actor + 0xE)];
+    actor[2] = Blast_model_kind_tbl[*(s8 *)(actor + 0xE)];
     Obj_model_set(actor, &kind);
     actor[2] = 0x80;
     actor[0xB] = 0;
@@ -95,7 +95,7 @@ void func_80043F70(u8 *actor) {
 /* Each frame of a blast: runs the routine picked by byte 9, then adds a hit sphere of half the ring's size.
    Byte 0xE picks who can be hit; 2 adds no sphere. Ring kind 6 with byte 0xF set (and byte 0xE at 0) adds
    none either: it writes damage to the first player's hit word when the player is inside and on the ground. */
-void func_800441CC(u8 *arg) {
+void Blast_play(u8 *arg) {
     typedef struct { s16 x, y, z; } Pos_800441CC;
     typedef struct {
         u8 pad0, layer, pad2, kind;
@@ -114,8 +114,8 @@ void func_800441CC(u8 *arg) {
         u32 status;
         u8 pad18C[0x100];
     } Player_800441CC;
-    extern void (*D_8008A214[])();
-    extern u8 D_80097DDC[];
+    extern void (*Blast_act_tbl[])();
+    extern u8 Blast_attack_tbl[];
     extern u8 D_800986C0[];
     extern Player_800441CC Player_work;
     s32 Hit_sphere_add();
@@ -125,8 +125,8 @@ void func_800441CC(u8 *arg) {
     u32 dist; /* squared distance from the ring to the player */
     s32 tint; /* the attack of the blast's row, then the strength of the burn */
 
-    D_8008A214[ring->routine](ring);
-    tint = D_80097DDC[ring->slot];
+    Blast_act_tbl[ring->routine](ring);
+    tint = Blast_attack_tbl[ring->slot];
     switch (ring->state) {
     case 0:
         if (ring->kind & 0x40) {
@@ -175,7 +175,7 @@ void func_800441CC(u8 *arg) {
 
 /* Grows one blast ring by its kind (low 4 bits of byte 3): speed changes by the slowing, the colour fades,
    and the matrix is scaled to the size and turned. A finished ring moves the effect to its next mode. */
-void func_8004441C(u8 *arg) {
+void Blast_act_grow(u8 *arg) {
     typedef struct { s16 speed, accel; } Motion_8004441C;
     typedef struct { s16 limit, speed, far, pad; } Bounce_8004441C;
     typedef struct { s16 limit; u8 rate, pad[5]; } Fade_8004441C;

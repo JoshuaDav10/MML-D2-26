@@ -69,7 +69,7 @@ void func_8002FBF4(void) {
     extern u8 D_800A3B40[], D_800BF118[];
     extern s32 Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits, Small_obj_live_bits;
     extern s32 D_80098838[];
-    void func_80052528();
+    void Obj_riders_release();
     void Actor_free();
     void Big_actor_free();
     void Pl_shot_free();
@@ -86,7 +86,7 @@ void func_8002FBF4(void) {
     flags = Actor_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x3c0) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
-            func_80052528(object);
+            Obj_riders_release(object);
             Actor_free(object);
         }
     }
@@ -95,7 +95,7 @@ void func_8002FBF4(void) {
     flags = Big_actor_live_bits;
     for (i = 0; i < 4; i++, object += 0x5a4) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
-            func_80052528(object);
+            Obj_riders_release(object);
             Big_actor_free(object);
         }
     }
@@ -104,7 +104,7 @@ void func_8002FBF4(void) {
     flags = D_800989F0;
     for (i = 0; i < 0x10; i++, object += 0x10c) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
-            func_80052528(object);
+            Obj_riders_release(object);
             Pl_shot_free(object);
         }
     }
@@ -113,7 +113,7 @@ void func_8002FBF4(void) {
     flags = Shot_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x10c) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
-            func_80052528(object);
+            Obj_riders_release(object);
             Shot_free(object);
         }
     }
@@ -132,7 +132,7 @@ void func_8002FBF4(void) {
     flags = Small_obj_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x50) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x14) < 0x80190000) {
-            func_80052528(object);
+            Obj_riders_release(object);
             Small_obj_free(object);
         }
     }

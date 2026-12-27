@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern s8 D_80098830;
+extern s8 Text_arg_item;
 
 /* Stores the item number that the next message prints. */
-void func_8005C218(s8 item) {
-    D_80098830 = item;
+void Text_arg_item_set(s8 item) {
+    Text_arg_item = item;
 }

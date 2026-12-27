@@ -521,3 +521,20 @@ The loop of [NEXT-STEPS.md](readability/NEXT-STEPS.md) held. What it added:
 - **A function that no list holds can still be edited by two hands.** Four
   one-line routines of ST09 are the same C with different work behind
   them. `carry` says READ TWICE for such a group. That is right: leave them.
+
+## Added 2026-12-27: what reading all stage programs showed
+
+- **Settle words while the wave runs.** Second readers of different programs
+  met the same thing under different words. One list of decisions, added to
+  every open brief, kept them together; what still slipped through was put
+  right when the rows were merged.
+- **A carried comment can be true of the code and wrong about the object.**
+  Compare the kind numbers in the comments with `.mml/kinds/families.csv`
+  after the last carry. 57 comments named another program's kind.
+- **An empty function has no comment worth carrying.** Write "Does nothing."
+  and no more: every other empty body gets the same line.
+- **A name that must not spread goes at the end of `names/tables.csv`**, the
+  one file whose names never go to a copy.
+- **Two faults of `./mml names` were mended, each with a test.** It refused a
+  name that any other stage program had, and it lost track of a first row
+  once a correction in another program had moved its name on.

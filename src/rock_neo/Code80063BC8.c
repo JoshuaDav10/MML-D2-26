@@ -1,10 +1,10 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Starts a message for func_80063C30; ignored unless the game is in play (routine 3).
+/* Starts a message for Talk_run; ignored unless the game is in play (routine 3).
    Option 2 skips the player's talk action. The first argument is stored, and no
    reader of it is seen in this file. */
-void func_80063BC8(s32 data, s32 options, s32 slot, s32 message)
+void Talk_start(s32 data, s32 options, s32 slot, s32 message)
 {
     typedef struct { s8 active; s8 options; s16 step; s8 slot; s8 message; s16 count; s32 data; } Req_80063BC8;
     /* The slot three fields are also globals of their own in the listing. */
@@ -32,7 +32,7 @@ void func_80063BC8(s32 data, s32 options, s32 slot, s32 message)
 /* Runs the message for one frame: puts the player in the talk action, starts the
    text task and waits for it to end. A flinch or knock-down kills the text.
    Options: 1 hides the player; 4 and 8 skip steps at the end; 0x10 holds 0x449. */
-void func_80063C30(void) {
+void Talk_run(void) {
     typedef struct {
         s8 active;
         u8 options;

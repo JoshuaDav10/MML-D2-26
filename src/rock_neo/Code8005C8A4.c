@@ -4,7 +4,7 @@
 /* State 0 of the weapon gauge panel: while weapon 1 (the MegaMan Buster) is the one in player byte 0x171, sets its
    ammo back to the maximum each time 17 frames pass, or every frame at bullet level 7. Each shot of weapon 1 starts
    the count again. */
-void func_8005C8A4(void *arg) {
+void Weapon1_ammo_refill(void *arg) {
     extern s32 Player_work;
     s32 Weapon_ammo_max_get();
     u8 *panel = arg;

@@ -4,4 +4,4 @@ extern s8 D_800BBD84;
 extern s8 D_800BBDAB;
 
 /* Sets byte 0xC of the life gauge panel to 0: the blinking alert mark is off. */
-void func_8005D4E8(void) { D_800BBD84 = 0; }
+void Hud_alert_mark_off(void) { D_800BBD84 = 0; }

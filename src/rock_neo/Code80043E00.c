@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Spawns effect kind 0x82 (variant 1) where the weapon 1 shot hits; a shot that runs out of range makes
    none. not_object is 0 when the shot touched an object and 1 otherwise; it is stored at 0xC of the effect. */
-void func_80043E00(u8 *shot, s32 not_object) {
+void Weapon1_hit_effect_spawn(u8 *shot, s32 not_object) {
     extern u8 *Effect_alloc();
     u8 *effect = Effect_alloc();
 
@@ -21,7 +21,7 @@ void func_80043E00(u8 *shot, s32 not_object) {
 /* Adds the weapon 1 shot's attack for this frame as a capsule from its position to the previous one
    (radius at 0x98). Byte 0xC of the shot picks the value 0x6000 or 0x4000 for the hit list; its
    meaning is not known. */
-void func_80043E78(u8 *shot) {
+void Weapon1_shot_hit_add(u8 *shot) {
     extern u8 Player_work[];
     extern s32 Weapon_attack_get();
     void Hit_capsule_add();

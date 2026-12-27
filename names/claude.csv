@@ -489,7 +489,7 @@ rock_neo,func_800410D4,Pl_arm_halts_move,The busy weapon arm holds the player in
 rock_neo,func_80041158,Pl_arm_halts_turn,The busy weapon arm stops the player turning,yes
 rock_neo,func_800411DC,Pl_examine_check,While the examine key is held finds the nearest object just ahead and keeps it at 0x184; returns 1,yes
 rock_neo,func_800414F0,Pl_front_box_check,Distance to an object whose turned box lies just ahead of the player; or 0,guess
-rock_neo,func_8004174C,Pl_hit_apply,Applies the recorded hit: damage and side and reaction; life falls only if the gauge shows alarm,guess
+rock_neo,func_8004174C,Pl_hit_apply,Applies the recorded hit: damage and side and reaction; life falls only while the life shield is down,guess
 rock_neo,func_80041A44,Pl_hurt_action_set,Chooses flinch or knock-down after a hit and sets it as the action,guess
 rock_neo,func_80041AB0,Pl_mode_dead,Player mode 2 (dead): only tested against the map; sets the game over routine once,guess
 rock_neo,func_80041B8C,Pl_mode_scripted,Player mode 3 (scripted): held at a saved position and animation that stage code writes,guess

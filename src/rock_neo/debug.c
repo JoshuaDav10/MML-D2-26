@@ -2,21 +2,21 @@
 #include "rock_neo/scene.h"
 #include "rock_neo/joy.h"
 
-extern void (*D_8008DBE0[])();
+extern void (*Debug_menu_list_tbl[])();
 extern u8 *Moji_script_tbl[];
 extern s32 MojiTaskExec();
 
 extern s32 Debug_work[];
-extern void (*D_8008DBD4[])();
+extern void (*Debug_menu_state_tbl[])();
 
 /* Clears the first word of the debug menu's work; called on entering an area. What reads the word is unknown. */
-void func_800629E0(void) {
+void Debug_menu_reset(void) {
     Debug_work[0] = 0;
 }
 
 /* One frame of the debug menu: stores the pad in its work and runs the routine for its state (open, choose,
    close). No caller was found in the main program. */
-void func_800629F0(void) {
+void Debug_menu_run(void) {
     u16 pressed = Pad_pressed;
     u16 held = Pad_held;
     s32 state = *(s8 *)0x800C4C18; /* Debug_work.x8 — raw address keeps the lb
@@ -28,12 +28,12 @@ void func_800629F0(void) {
        defeats cc1's anchor-CSE (arg = store_addr - k). Bytes identical. */
     ((u16 *)&Scene_work)[-26] = pressed; /* Debug_work.x4 */
     ((u16 *)&Scene_work)[-25] = held; /* Debug_work.x6 */
-    D_8008DBD4[state](Debug_work);
+    Debug_menu_state_tbl[state](Debug_work);
 }
 
 /* Debug menu, state 0: clears the work, has each of the five lists mark the value now in use, sets state 1 and
    starts message scripts 0 and 1. */
-s32 func_80062A50(void *work) {
+s32 Debug_menu_open(void *work) {
     s32 i;
     *(s32 *)((u8 *)work + 0x0) = 0;
     *(s32 *)((u8 *)work + 0x8) = 0;
@@ -49,7 +49,7 @@ s32 func_80062A50(void *work) {
        the copy after the `lw`, comes out 1 insn short, and mismatches. */
     i = 0;
     do {
-        D_8008DBE0[i](work);
+        Debug_menu_list_tbl[i](work);
     } while (++i < 5);
     ((u8 *)work)[0x8] = 1;
     MojiTaskExec(0, Moji_script_tbl[0], -1);
@@ -59,7 +59,7 @@ s32 func_80062A50(void *work) {
 
 /* Debug menu, state 1: left and right move between the five lists; start or cross goes to state 2. Then runs every
    list. Moving onto a list makes it take the shared row again, except the fifth, which has no case here. */
-s32 func_80062B04(void *arg) {
+s32 Debug_menu_choose(void *arg) {
 #define work ((Work_80062B04 *)arg)
     typedef struct {
         s8 state;
@@ -115,17 +115,17 @@ s32 func_80062B04(void *arg) {
     }
     work->shown = work->cursor;
     for (i = 0; i < 5; i++) {
-        D_8008DBE0[i](arg);
+        Debug_menu_list_tbl[i](arg);
     }
     return 0;
 #undef work
 }
 
-extern void (*D_8008DBE0[])();
+extern void (*Debug_menu_list_tbl[])();
 
 /* Debug menu, state 2: clears the work, sets every list to step 3 and runs it, which puts the chosen values into
    use. Returns 1. */
-s32 func_80062C6C(void *work) {
+s32 Debug_menu_close(void *work) {
     void (**list)();
     s32 i;
     *(s32 *)((u8 *)work + 0x0) = 0;
@@ -137,7 +137,7 @@ s32 func_80062C6C(void *work) {
     ((u8 *)work)[0x28] = 3;
     ((u8 *)work)[0x30] = 3;
     i = 0;
-    list = D_8008DBE0;
+    list = Debug_menu_list_tbl;
     do {
         (*list++)(work);
     } while (++i < 5);
@@ -146,7 +146,7 @@ s32 func_80062C6C(void *work) {
 
 /* Debug menu list of the 14 weapons (right hand): up and down move, with repeat when held; circle marks a row. On
    closing, equips the marked weapon and loads its file. */
-s32 func_80062CF0(void *arg) {
+s32 Debug_menu_weapon_right_run(void *arg) {
     typedef struct {
         s8 state;
         u8 pad1[3];
@@ -179,9 +179,9 @@ s32 func_80062CF0(void *arg) {
         u8 pad174[0x2DB];
         s8 armed;
     } Player_80062CF0;
-    extern Row_80062CF0 D_8008DBF4[];
+    extern Row_80062CF0 Debug_menu_weapon_right_tbl[];
     extern Player_80062CF0 Player_work;
-    extern u32 D_80098700;
+    extern u32 Debug_menu_repeat_count;
     extern s8 Debug_page_write;
     void Debug_print(s32, void *, ...);
     void Pl_equip_file_load();
@@ -194,10 +194,10 @@ s32 func_80062CF0(void *arg) {
     switch (line->state) {
     case 0:
         for (i = 0; i < 14; i++) {
-            D_8008DBF4[i].color &= ~0x40000;
+            Debug_menu_weapon_right_tbl[i].color &= ~0x40000;
         }
         line->chosen = player->weapon;
-        D_8008DBF4[line->chosen].color |= 0x40000;
+        Debug_menu_weapon_right_tbl[line->chosen].color |= 0x40000;
     case 2:
         if (work->column >= 14) {
             line->cursor = 13;
@@ -207,31 +207,31 @@ s32 func_80062CF0(void *arg) {
         line->state = 1;
     case 1:
         for (i = 13; i >= 0; i--) {
-            D_8008DBF4[i].text[0] = ' ';
+            Debug_menu_weapon_right_tbl[i].text[0] = ' ';
         }
         if (work->shown == 1) {
             if (work->pressed & 0x2000) {
-                D_8008DBF4[line->chosen].color &= ~0x40000;
-                D_8008DBF4[line->cursor].color |= 0x40000;
+                Debug_menu_weapon_right_tbl[line->chosen].color &= ~0x40000;
+                Debug_menu_weapon_right_tbl[line->cursor].color |= 0x40000;
                 line->chosen = line->cursor;
-                D_80098700 = 0;
+                Debug_menu_repeat_count = 0;
             } else if (work->pressed & 0x10) {
                 line->cursor--;
-                D_80098700 = 0;
+                Debug_menu_repeat_count = 0;
             } else if ((*(s32 *)&work->pressed & 0x100010) == 0x100000) {
-                if (D_80098700 >= 16) {
+                if (Debug_menu_repeat_count >= 16) {
                     line->cursor--;
                 } else {
-                    D_80098700++;
+                    Debug_menu_repeat_count++;
                 }
             } else if (work->pressed & 0x40) {
                 line->cursor++;
-                D_80098700 = 0;
+                Debug_menu_repeat_count = 0;
             } else if ((*(s32 *)&work->pressed & 0x400040) == 0x400000) {
-                if (D_80098700 >= 16) {
+                if (Debug_menu_repeat_count >= 16) {
                     line->cursor++;
                 } else {
-                    D_80098700++;
+                    Debug_menu_repeat_count++;
                 }
             }
             if (line->cursor < 0) {
@@ -241,11 +241,11 @@ s32 func_80062CF0(void *arg) {
                 line->cursor = 0;
             }
             work->column = line->cursor;
-            D_8008DBF4[line->cursor].text[0] = '>';
+            Debug_menu_weapon_right_tbl[line->cursor].text[0] = '>';
         }
         for (i = 0; i < 14; i++) {
             Debug_page_write = 0;
-            Debug_print(D_8008DBF4[i].color, D_8008DBF4[i].text);
+            Debug_print(Debug_menu_weapon_right_tbl[i].color, Debug_menu_weapon_right_tbl[i].text);
         }
         break;
     case 3:
@@ -264,7 +264,7 @@ s32 func_80062CF0(void *arg) {
 
 /* Debug menu list of the left-hand weapon (NORMAL or BUSTER): up and down move, circle marks. On closing, equips
    the marked one and loads its file. */
-s32 func_80063058(void *arg) {
+s32 Debug_menu_weapon_left_run(void *arg) {
     typedef struct {
         s8 state;
         u8 pad1[3];
@@ -297,7 +297,7 @@ s32 func_80063058(void *arg) {
         u8 pad174[0x2DB];
         s8 armed;
     } Player_80063058;
-    extern Row_80063058 D_8008DCD4[];
+    extern Row_80063058 Debug_menu_weapon_left_tbl[];
     extern Player_80063058 Player_work;
     extern s8 Debug_page_write;
     void Debug_print(s32, void *, ...);
@@ -311,10 +311,10 @@ s32 func_80063058(void *arg) {
     switch (line->state) {
     case 0:
         for (i = 0; i < 2; i++) {
-            D_8008DCD4[i].color &= ~0x40000;
+            Debug_menu_weapon_left_tbl[i].color &= ~0x40000;
         }
         line->chosen = player->item;
-        D_8008DCD4[line->chosen].color |= 0x40000;
+        Debug_menu_weapon_left_tbl[line->chosen].color |= 0x40000;
     case 2:
         if (work->column >= 2) {
             line->cursor = 1;
@@ -324,7 +324,7 @@ s32 func_80063058(void *arg) {
         line->state = 1;
     case 1:
         for (i = 1; i >= 0; i--) {
-            D_8008DCD4[i].text[0] = ' ';
+            Debug_menu_weapon_left_tbl[i].text[0] = ' ';
         }
         if (work->shown == 0) {
             switch (work->pressed) {
@@ -341,17 +341,17 @@ s32 func_80063058(void *arg) {
                 }
                 break;
             case 0x2000:
-                D_8008DCD4[line->chosen].color &= ~0x40000;
-                D_8008DCD4[line->cursor].color |= 0x40000;
+                Debug_menu_weapon_left_tbl[line->chosen].color &= ~0x40000;
+                Debug_menu_weapon_left_tbl[line->cursor].color |= 0x40000;
                 line->chosen = line->cursor;
                 break;
             }
             work->column = line->cursor;
-            D_8008DCD4[line->cursor].text[0] = '>';
+            Debug_menu_weapon_left_tbl[line->cursor].text[0] = '>';
         }
         for (i = 0; i < 2; i++) {
             Debug_page_write = 0;
-            Debug_print(D_8008DCD4[i].color, D_8008DCD4[i].text);
+            Debug_print(Debug_menu_weapon_left_tbl[i].color, Debug_menu_weapon_left_tbl[i].text);
         }
         break;
     case 3:
@@ -367,7 +367,7 @@ s32 func_80063058(void *arg) {
 
 /* Debug menu list labelled HELMET or HAIR: the same controls. On closing, writes the choice to player byte 0x16A
    and reloads the equipment files. */
-s32 func_80063334(void *arg) {
+s32 Debug_menu_head_run(void *arg) {
     typedef struct {
         s32 pad00;
         u16 pressed;     /* 0x04 */
@@ -387,7 +387,7 @@ s32 func_80063334(void *arg) {
         s32 mode;        /* 0x0: position and the "chosen" bit 0x40000 */
         u8 text[12];     /* 0x4: colour code, then the characters */
     } Label_80063334;
-    extern Label_80063334 D_8008DCF4[];
+    extern Label_80063334 Debug_menu_head_tbl[];
     extern u8 Player_work[];
     extern s8 Debug_page_write;
     void Debug_print(s32, void *, ...);
@@ -401,10 +401,10 @@ s32 func_80063334(void *arg) {
     switch (line->step) {
     case 0:
         for (i = 0; i < 2; i++) {
-            D_8008DCF4[i].mode &= ~0x40000;
+            Debug_menu_head_tbl[i].mode &= ~0x40000;
         }
         line->chosen = (s8)player[0x16A];
-        D_8008DCF4[line->chosen].mode |= 0x40000;
+        Debug_menu_head_tbl[line->chosen].mode |= 0x40000;
         /* fall through */
     case 2:
         if (menu->column >= 2) {
@@ -416,7 +416,7 @@ s32 func_80063334(void *arg) {
         /* fall through */
     case 1:
         for (i = 0; i < 2; i++) {
-            D_8008DCF4[i].text[0] = 0x20;
+            Debug_menu_head_tbl[i].text[0] = 0x20;
         }
         if (menu->line == 2) {
             switch (menu->pressed) {
@@ -433,17 +433,17 @@ s32 func_80063334(void *arg) {
                 }
                 break;
             case 0x2000:
-                D_8008DCF4[line->chosen].mode &= ~0x40000;
-                D_8008DCF4[line->cursor].mode |= 0x40000;
+                Debug_menu_head_tbl[line->chosen].mode &= ~0x40000;
+                Debug_menu_head_tbl[line->cursor].mode |= 0x40000;
                 line->chosen = line->cursor;
                 break;
             }
             menu->column = line->cursor;
-            D_8008DCF4[line->cursor].text[0] = 0x3E;
+            Debug_menu_head_tbl[line->cursor].text[0] = 0x3E;
         }
         for (i = 0; i < 2; i++) {
             Debug_page_write = 0;
-            Debug_print(D_8008DCF4[i].mode, D_8008DCF4[i].text);
+            Debug_print(Debug_menu_head_tbl[i].mode, Debug_menu_head_tbl[i].text);
         }
         return 0;
     case 3:
@@ -459,7 +459,7 @@ s32 func_80063334(void *arg) {
 
 /* Debug menu list labelled TYPE A or TYPE B: the same controls. On closing, loads that pad button layout and keeps
    the number in Game_work byte 0x54. */
-s32 func_80063604(void *arg) {
+s32 Debug_menu_pad_run(void *arg) {
     typedef struct {
         s32 pad00;
         u16 pressed;     /* 0x04 */
@@ -479,12 +479,12 @@ s32 func_80063604(void *arg) {
         s32 mode;        /* 0x0: position and the "chosen" bit 0x40000 */
         u8 text[12];     /* 0x4: colour code, then the characters */
     } Label_80063604;
-    extern Label_80063604 D_8008DD14[];
+    extern Label_80063604 Debug_menu_pad_tbl[];
     extern u8 Player_work[];
     extern u8 Game_work[];
     extern s8 Debug_page_write;
     void Debug_print(s32, void *, ...);
-    void func_800425FC(void *, s32);
+    void Pl_pad_layout_set(void *, s32);
     Menu_80063604 *menu = arg;
     Line_80063604 *line = (Line_80063604 *)((u8 *)arg + 0x28);
     s32 i;
@@ -492,10 +492,10 @@ s32 func_80063604(void *arg) {
     switch (line->step) {
     case 0:
         for (i = 0; i < 2; i++) {
-            D_8008DD14[i].mode &= ~0x40000;
+            Debug_menu_pad_tbl[i].mode &= ~0x40000;
         }
         line->chosen = (s8)Game_work[0x54];
-        D_8008DD14[line->chosen].mode |= 0x40000;
+        Debug_menu_pad_tbl[line->chosen].mode |= 0x40000;
         /* fall through */
     case 2:
         if (menu->column >= 2) {
@@ -507,7 +507,7 @@ s32 func_80063604(void *arg) {
         /* fall through */
     case 1:
         for (i = 0; i < 2; i++) {
-            D_8008DD14[i].text[0] = 0x20;
+            Debug_menu_pad_tbl[i].text[0] = 0x20;
         }
         if (menu->line == 3) {
             switch (menu->pressed) {
@@ -524,24 +524,24 @@ s32 func_80063604(void *arg) {
                 }
                 break;
             case 0x2000:
-                D_8008DD14[line->chosen].mode &= ~0x40000;
-                D_8008DD14[line->cursor].mode |= 0x40000;
+                Debug_menu_pad_tbl[line->chosen].mode &= ~0x40000;
+                Debug_menu_pad_tbl[line->cursor].mode |= 0x40000;
                 line->chosen = line->cursor;
                 break;
             }
             menu->column = line->cursor;
-            D_8008DD14[line->cursor].text[0] = 0x3E;
+            Debug_menu_pad_tbl[line->cursor].text[0] = 0x3E;
         }
         for (i = 0; i < 2; i++) {
             Debug_page_write = 0;
-            Debug_print(D_8008DD14[i].mode, D_8008DD14[i].text);
+            Debug_print(Debug_menu_pad_tbl[i].mode, Debug_menu_pad_tbl[i].text);
         }
         return 0;
     case 3: {
         s8 *current = (s8 *)&Game_work[0x54];
 
         if (line->chosen != *current) {
-            func_800425FC(Player_work, line->chosen);
+            Pl_pad_layout_set(Player_work, line->chosen);
             *current = line->chosen;
         }
         return 0;
@@ -552,7 +552,7 @@ s32 func_80063604(void *arg) {
 
 /* Debug menu list labelled SMALL or BIG: the same controls. On closing, writes 0 or 1 to player byte 0x16B (the
    option bits) and reloads the equipment files. */
-s32 func_800638D8(void *arg) {
+s32 Debug_menu_size_run(void *arg) {
     typedef struct {
         s32 pad00;
         u16 pressed;     /* 0x04 */
@@ -572,7 +572,7 @@ s32 func_800638D8(void *arg) {
         s32 mode;        /* 0x0: position and the "chosen" bit 0x40000 */
         u8 text[12];     /* 0x4: colour code, then the characters */
     } Label_800638D8;
-    extern Label_800638D8 D_8008DD34[];
+    extern Label_800638D8 Debug_menu_size_tbl[];
     extern u8 Player_work[];
     extern s8 Debug_page_write;
     void Debug_print(s32, void *, ...);
@@ -586,10 +586,10 @@ s32 func_800638D8(void *arg) {
     switch (line->step) {
     case 0:
         for (i = 0; i < 2; i++) {
-            D_8008DD34[i].mode &= ~0x40000;
+            Debug_menu_size_tbl[i].mode &= ~0x40000;
         }
         line->chosen = (s8)player[0x16B];
-        D_8008DD34[line->chosen].mode |= 0x40000;
+        Debug_menu_size_tbl[line->chosen].mode |= 0x40000;
         /* fall through */
     case 2:
         if (menu->column >= 2) {
@@ -601,7 +601,7 @@ s32 func_800638D8(void *arg) {
         /* fall through */
     case 1:
         for (i = 0; i < 2; i++) {
-            D_8008DD34[i].text[0] = 0x20;
+            Debug_menu_size_tbl[i].text[0] = 0x20;
         }
         if (menu->line == 4) {
             switch (menu->pressed) {
@@ -618,17 +618,17 @@ s32 func_800638D8(void *arg) {
                 }
                 break;
             case 0x2000:
-                D_8008DD34[line->chosen].mode &= ~0x40000;
-                D_8008DD34[line->cursor].mode |= 0x40000;
+                Debug_menu_size_tbl[line->chosen].mode &= ~0x40000;
+                Debug_menu_size_tbl[line->cursor].mode |= 0x40000;
                 line->chosen = line->cursor;
                 break;
             }
             menu->column = line->cursor;
-            D_8008DD34[line->cursor].text[0] = 0x3E;
+            Debug_menu_size_tbl[line->cursor].text[0] = 0x3E;
         }
         for (i = 0; i < 2; i++) {
             Debug_page_write = 0;
-            Debug_print(D_8008DD34[i].mode, D_8008DD34[i].text);
+            Debug_print(Debug_menu_size_tbl[i].mode, Debug_menu_size_tbl[i].text);
         }
         return 0;
     case 3:

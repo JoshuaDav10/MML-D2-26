@@ -54,23 +54,23 @@ void Game_reset_step(GAME_WORK* gw) {
     Area_change_state = 0;
     Obj_pools_clear(1);
     if (load == 0) {
-        func_800664BC();
+        Game_work_new_set();
     } else {
-        func_80065AA8();
+        Save_data_game_restore();
     }
     Pl_work_init_main(load);
     Sce_flag_init(load);
     Map_state_init(load);
-    func_8005DBB4(load);
-    func_80067E6C(load);
-    func_80063BA8();
+    Area_map_fog_init(load);
+    Rank_tbl_init(load);
+    Talk_reset();
     func_80019FB4();
     gw->routine_0 = 1;
     gw->x1 = 0;
     for (i = 15; i >= 0; i--) {
         ((s32*)((u8*)gw + 0x174))[i] = 0;
     }
-    func_8006471C();
+    Obj_param_tbl_set();
     Sce_flag_on(0x1FE);
     Sce_flag_on(0x38A);
     Sce_flag_on(0x3C7);
@@ -156,7 +156,7 @@ void Game_play_step(GAME_WORK* gw) {
         s8 mode;
         u8 step, stage, area, fadeIn, fadeOut;
     } Request_800158F0;
-    extern s32 D_80098004[];
+    extern s32 Area_map_flags[];
     extern s32 D_800A39F0[];
     extern s32 D_800A39F4;
     extern s32 D_800A39F8;
@@ -172,13 +172,13 @@ void Game_play_step(GAME_WORK* gw) {
     void Obj_area_carry();
     void Camera_move_shift();
     void Map_state_save();
-    void func_80063C30();
+    void Talk_run();
     Request_800158F0* request;
     PL_WORK* player;
     Offset_800158F0 offset;
 
     Sce_event_update();
-    func_80063C30();
+    Talk_run();
     request = (Request_800158F0*)&Area_change_work;
     player = &Player_work;
     switch (gw->x1) {
@@ -233,7 +233,7 @@ void Game_play_step(GAME_WORK* gw) {
                 break;
             }
             if ((Pad_pressed & 1) && (u8)gw->x83 == 0) {
-                if (D_80098004[0] != 0) {
+                if (Area_map_flags[0] != 0) {
                     *(s32*)&gw->routine_0 = 7;
                     break;
                 }
@@ -292,7 +292,7 @@ void Game_play_step(GAME_WORK* gw) {
             Map_state_save();
             MojiTaskKill();
             Game_logo_kill(-1);
-            func_80063BA8();
+            Talk_reset();
         } else {
             Game_frame_step();
         }
@@ -317,24 +317,24 @@ void Game_frame_step(void) {
     s32 length;
 
     func_800175D8();
-    func_800679B8();
+    Game_time_text_set();
     Eve_work_run_all();
     Pl_update_all();
     Obj_player_dist_update();
-    func_8005C2B8();
+    Hud_run();
     Big_actor_run_all();
     Actor_run_all();
     Shot_run_all();
     Effect_run_stage_all();
     Small_obj_run_all();
-    func_80051BE4();
+    Obj_solid_run();
     Pl_finish_all();
     Pl_shot_run_all();
     Effect_run_main_all();
     Camera_run();
     Hit_run();
     Map_collapse_run();
-    func_8005DCB4();
+    Area_map_mini_run();
     Map_draw();
     Bg_update();
     Obj_draw_non_actors();
@@ -376,7 +376,7 @@ void Game_sub_screen_step(GAME_WORK* gw) {
     extern s32 D_80098810;
     extern s32 D_80098864;
     void Pl_equip_file_load();
-    void func_8005EBE4();
+    void Sub_screen_work_init();
     PL_WORK* player = &Player_work;
 
     switch (gw->x1) {
@@ -385,7 +385,7 @@ void Game_sub_screen_step(GAME_WORK* gw) {
             D_80098810 = 1;
             D_80098864 = 1;
             MojiTaskKill();
-            func_80063EF0();
+            Game_logo_init();
             Sound_voice_off(0x10);
             Sound_voice_off(0x16);
             Sound_voice_off(0x17);
@@ -395,12 +395,12 @@ void Game_sub_screen_step(GAME_WORK* gw) {
         break;
     case 1:
         D_80098810 = 0;
-        func_8005EBE4();
+        Sub_screen_work_init();
         Cd_xa_control(0, 1, 0);
         gw->x1++;
         break;
     case 2:
-        *(u8*)&gw->x1 += ((s32 (*)(void))func_8005EC34)();
+        *(u8*)&gw->x1 += ((s32 (*)(void))Sub_screen_run)();
         break;
     case 3:
         D_80098810 = 1;
@@ -464,7 +464,7 @@ void Game_support_step(GAME_WORK* gw) {
             Sound_seq_stop_all();
             Sound_effect_off_all();
             MojiTaskKill();
-            func_80063EF0();
+            Game_logo_init();
             Cd_read_comb((AREA_80016160 == 0x603 || AREA_80016160 == 0xB13 || AREA_80016160 == 0x61B) ? 0xCF : 0xCE);
             gw->x1++;
         }
@@ -550,14 +550,14 @@ void Game_support_exit_set(s32 result) {
     }
 }
 
-s32 func_800665FC(s32);
+s32 Card_menu_run(s32);
 void Game_frame_step(void);
 
 /* Game routine 6: runs the memory card save menu over the running world until it is done. */
 void Game_save_menu_step(GAME_WORK* gw) {
     switch (gw->x1) { /* switch (not if/else) keeps the ==0 leg un-inverted */
     case 0:
-        *(u8*)&gw->x1 += func_800665FC(1);
+        *(u8*)&gw->x1 += Card_menu_run(1);
         break;
     case 1:
         gw->routine_0 = 3;
@@ -580,10 +580,10 @@ void Game_area_map_step(GAME_WORK* gw) {
 
     switch (gw->x1) {
     case 0:
-        func_8005DF3C();
+        Area_map_scroll_reset();
         player->xBD |= 0x40;
         MojiTaskKill();
-        func_80063EF0();
+        Game_logo_init();
         Screen_fade_start(0);
         Sound_voice_off(0x10);
         Sound_voice_off(0x16);
@@ -591,7 +591,7 @@ void Game_area_map_step(GAME_WORK* gw) {
         gw->x1++;
         break;
     case 1:
-        func_8005DF4C();
+        Area_map_screen_run();
         if ((Pad_pressed & 1) || (Pad_pressed & 0x1000)) {
             Sub_screen_sound_reinit(player);
             player->xBD &= 0xBF;
@@ -620,7 +620,7 @@ void Game_map_screen_step(GAME_WORK* gw) {
     case 0:
         player->xBD |= 0x40;
         MojiTaskKill();
-        func_80063EF0();
+        Game_logo_init();
         Screen_fade_start(0);
         Sound_voice_off(0x10);
         Sound_voice_off(0x16);
@@ -691,8 +691,8 @@ void Game_over_step(GAME_WORK* gw) {
         *(s8*)0x1F800001 = 2;
         Screen_fade_cover = 0;
         MojiTaskKill();
-        func_80063BA8();
-        func_80063EF0();
+        Talk_reset();
+        Game_logo_init();
         Cd_xa_control(0, 1, 0);
         Sound_seq_stop_all();
         Sound_effect_off_all();
@@ -766,8 +766,8 @@ void Game_over_white_step(GAME_WORK* gw) {
         *(s8*)0x1F800001 = 2;
         Screen_fade_cover = 0;
         MojiTaskKill();
-        func_80063BA8();
-        func_80063EF0();
+        Talk_reset();
+        Game_logo_init();
         Cd_xa_control(0, 1, 0);
         Sound_seq_stop_all();
         Sound_effect_off_all();
@@ -817,14 +817,14 @@ void Game_time_step(void) {
 /* Soft reset: Start and Select held for about two seconds return to the title task. Not during the
    early routines, the save routine or an open card menu. */
 void Game_soft_reset_check(void) {
-    if (Game_work.routine_0 >= 3 && Game_work.routine_0 != 6 && !D_80098910[0]) {
+    if (Game_work.routine_0 >= 3 && Game_work.routine_0 != 6 && !Card_menu_work[0]) {
         if ((Pad_held & 9) == 9) {
             if (Game_work.xA++ >= 61) {
                 *(s8*)0x1F800001 = 2;
                 MojiTaskKill();
-                func_80063BA8();
-                func_80063EF0();
-                func_800665E8();
+                Talk_reset();
+                Game_logo_init();
+                Card_menu_reset();
                 Sound_effect_off_all();
                 Sound_seq_stop_all();
                 Cd_xa_control(0, 1, 0);

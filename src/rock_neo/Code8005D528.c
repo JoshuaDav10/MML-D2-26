@@ -6,8 +6,8 @@ extern u8 D_800BBD85;
 extern u8 D_800BBD87;
 
 /* Brings the life shield back when it is down or going down and not broken: starts the 6 frame change of
-   the life gauge back from red (state 3). The reverse of func_8005D4F8. */
-void func_8005D528(void) {
+   the life gauge back from red (state 3). The reverse of Pl_shield_drop. */
+void Pl_shield_restore(void) {
     if ((D_800BBD87 != 1) && ((u32) (D_800BBD85 - 1) < 2U)) {
         D_800BBD85 = 3;
         D_800BBD81 = 6;
@@ -17,7 +17,7 @@ void func_8005D528(void) {
 /* Claims a free life bar (panels 2 to 4) for `owner` at (x, y); `kind`: low 4 bits the look, high 4
    bits how far the life is shifted down. The bar's colour is left as it was. Does nothing when all three
    bars are taken. No caller is known. */
-void func_8005D574(s32 owner, s16 x, s16 y, s8 kind)
+void Hud_bar_alloc(s32 owner, s16 x, s16 y, s8 kind)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D574;
     extern Slot_8005D574 Hud_panel_work[];
@@ -42,8 +42,8 @@ found:
     }
 }
 
-/* As func_8005D574, and also sets the bar's colour (`extra`, an RGB word). */
-void func_8005D620(s32 owner, s16 x, s16 y, s8 kind, s32 extra)
+/* As Hud_bar_alloc, and also sets the bar's colour (`extra`, an RGB word). */
+void Hud_bar_color_alloc(s32 owner, s16 x, s16 y, s8 kind, s32 extra)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D620;
     extern Slot_8005D620 Hud_panel_work[];
@@ -72,7 +72,7 @@ found:
 }
 
 /* Frees the life bar that belongs to `owner`, if it has one. */
-void func_8005D6E8(s32 owner)
+void Hud_bar_free(s32 owner)
 {
     typedef struct { s8 state; u8 pad01[3]; s32 w04; s32 w08; s32 w0C; s32 w10; s32 w14; s32 w18; s32 w1C; s32 owner; } Slot_8005D6E8;
     extern Slot_8005D6E8 Hud_panel_work[];
@@ -100,7 +100,7 @@ found:
 }
 
 /* Frees all three life bars. */
-void func_8005D7C0(void)
+void Hud_bar_free_all(void)
 {
     typedef struct { s32 w[9]; } Slot_8005D7C0;
     extern Slot_8005D7C0 Hud_panel_work[];

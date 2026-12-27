@@ -42,7 +42,7 @@ typedef struct GAME_WORK {
     s8 x81;
     u8 x82;
     s8 x83;
-    GW84_ENTRY x84_tbl[1]; // 0x84 — 0x10-stride entries indexed by D_800989D4 (count unknown)
+    GW84_ENTRY x84_tbl[1]; // 0x84 — 0x10-stride entries indexed by Text_arg_index (count unknown)
 } GAME_WORK;
 
 typedef struct {
@@ -56,9 +56,9 @@ typedef struct {
 typedef struct {
     int x0;
     s8 x4[0x70 - 0x4];
-    u32 x70[3]; // OT list heads; [1]/[2] were the old x74/x78 (func_80053B40
+    u32 x70[3]; // OT list heads; [1]/[2] were the old x74/x78 (Moji_run
                 // indexes this array by MOJI_TASK.x3D — sll 2, verified)
-    u32 x7C;    // fourth head, used by func_80053B40's tail
+    u32 x7C;    // fourth head, used by Moji_run's tail
 } UnkStruc_80098934;
 extern UnkStruc_80098934* Draw_buf_now;
 

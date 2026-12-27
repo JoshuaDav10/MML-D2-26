@@ -4,7 +4,7 @@
 /* Returns the height of the floor under an object with a box (six s16, or 0 for a
    point). Tests the cells around it until the height settles. A rise below 0 means
    it moves up. Slabs with flag 0x8000 count only for the player's class. */
-s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
+s32 Map_ground_height_box_get(void *pos, void *offset, s32 rise, s32 kind) {
     typedef struct { s16 x, y, z, pad; } Pos_80048EA4;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80048EA4;
     typedef struct { u16 x0, x1, z0, z1; Slab_80048EA4 *slabs; s32 count; } Part_80048EA4;
@@ -12,13 +12,13 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
     typedef struct { u16 x, y, z, attr; u32 model; } Cell_80048EA4;
     typedef struct { s16 x0, x1, z0, z1, top, bottom; } Box_80048EA4;
     typedef struct { u16 x, y, z, pad; } Origin_80048EA4;
-    extern s32 (*D_8008AA24[])();
+    extern s32 (*Map_shape_check_tbl[])();
     s32 Obj_class_from_id();
-    s32 func_80048BEC();
-    s32 func_80048CEC();
-    void func_8004A060();
-    s32 func_8004B1E0();
-    void func_8004B3C0();
+    s32 Map_cell_index_get();
+    s32 Map_cell_id_get();
+    void Map_slab_shape_apply();
+    s32 Map_cells_near_get();
+    void Map_body_box_set();
     Box_80048EA4 box;
     Origin_80048EA4 origin;
     Cell_80048EA4 *cell;
@@ -37,16 +37,16 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
 
     best = 0x7FFF;
     *(Pos_80048EA4 *)0x1F8000C0 = *(Pos_80048EA4 *)pos;
-    cells = func_8004B1E0(0x1F8000C0, 0);
-    func_8004B3C0(offset);
+    cells = Map_cells_near_get(0x1F8000C0, 0);
+    Map_body_box_set(offset);
     flat = (Obj_class_from_id(kind) == 0) << 15;
     do {
         before = best;
         i = cells;
         while (i-- != 0) {
-            type = func_80048CEC(((s16 *)0x1F800118)[i]);
+            type = Map_cell_id_get(((s16 *)0x1F800118)[i]);
             if (type <= 0) {
-                if (((s16 *)0x1F800118)[i] == func_80048BEC(0x1F8000C0)) {
+                if (((s16 *)0x1F800118)[i] == Map_cell_index_get(0x1F8000C0)) {
                     height = ~((type & 0x1F00) >> 1) - *(s16 *)0x1F80012E;
                     if (height < best) {
                         best = height;
@@ -71,7 +71,7 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
                 box.z1 = origin.z + part->z1;
                 slab = part->slabs;
                 shape = slab->shape;
-                if (shape >= 0x100 || D_8008AA24[(shape & 0xF0) >> 4](&box, shape) == 0) {
+                if (shape >= 0x100 || Map_shape_check_tbl[(shape & 0xF0) >> 4](&box, shape) == 0) {
                     part++;
                     continue;
                 }
@@ -80,7 +80,7 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
                     if (!(slab->flags & (flat ^ 0x8000))) {
                         box.top = origin.y + slab->top;
                         box.bottom = origin.y + slab->bottom;
-                        func_8004A060(&box, slab->shape);
+                        Map_slab_shape_apply(&box, slab->shape);
                         if (rise >= 0) {
                             if (box.top < best) {
                                 s32 foot = *(s16 *)0x1F8000C2;
@@ -109,7 +109,7 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
 
 /* Returns the floor height at one point: a flat tile's level, or the highest slab
    of the map block there that the point is not below; 0x7FFF when it has none. */
-s32 func_8004920C(void *arg) {
+s32 Map_ground_height_get(void *arg) {
     typedef struct { s16 x, y, z, pad; } Pos_8004920C;
     typedef struct { u16 top, bottom, shape, flags; } Slab_8004920C;
     typedef struct { u16 x0, x1, z0, z1; Slab_8004920C *slabs; s32 count; } Part_8004920C;
@@ -117,9 +117,9 @@ s32 func_8004920C(void *arg) {
     typedef struct { u16 x, y, z, attr; u32 model; } Cell_8004920C;
     typedef struct { s16 x0, x1, z0, z1, top, bottom; } Box_8004920C;
     typedef struct { u16 x, y, z, pad; } Origin_8004920C;
-    extern s32 (*D_8008AA24[])();
-    s32 func_80048C60();
-    void func_8004A060();
+    extern s32 (*Map_shape_check_tbl[])();
+    s32 Map_cell_get();
+    void Map_slab_shape_apply();
     Box_8004920C box;
     Origin_8004920C origin;
     Cell_8004920C *cell;
@@ -130,7 +130,7 @@ s32 func_8004920C(void *arg) {
     s32 best;
     s32 type;
 
-    type = func_80048C60(arg);
+    type = Map_cell_get(arg);
     best = 0x7FFF;
     if (type <= 0) {
         return ~((type & 0x1F00) >> 1);
@@ -158,12 +158,12 @@ s32 func_8004920C(void *arg) {
             box.z1 = origin.z + part->z1;
         } while (0);
         slab = part->slabs;
-        if (D_8008AA24[(slab->shape & 0xF0) >> 4](&box, slab->shape) != 0) {
+        if (Map_shape_check_tbl[(slab->shape & 0xF0) >> 4](&box, slab->shape) != 0) {
             count = part->count;
             do {
                 box.top = origin.y + slab->top;
                 box.bottom = origin.y + slab->bottom;
-                func_8004A060(&box, slab->shape);
+                Map_slab_shape_apply(&box, slab->shape);
                 if (box.top < best && *(s16 *)0x1F8000C2 < box.bottom) {
                     best = box.top;
                 }

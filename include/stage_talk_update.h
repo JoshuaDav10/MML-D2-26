@@ -63,7 +63,7 @@ static inline void updateTalkingActor(UpdateActor *actor, void (*setup)(UpdateAc
         }
         break;
     }
-    func_80051B68(actor, 1, -1, 0);
+    Obj_solid_add(actor, 1, -1, 0);
 }
 
 #endif

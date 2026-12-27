@@ -34,8 +34,8 @@ void Stage_area_enter(void) {
     void Bg_init();
     void Obj_list_create();
     void Area_look_load();
-    void func_8005DC10();
-    void func_801007B4();
+    void Area_map_set();
+    void St03_exit_locks_set();
     s8 *area = &Game_area_no;
     s32 areaNo;
     TexSlot_80100524 *grid = (TexSlot_80100524 *)0x1F800040;
@@ -104,13 +104,13 @@ void Stage_area_enter(void) {
     *(void **)0x1F800050 = D_80114B7C[*area];
     Obj_list_create(D_80114918[*area], Area_change_pos_from_list);
     Area_look_load(&D_80114D08[D_80114F08[*area]], &D_80114BA0[*area]);
-    func_8005DC10(0);
-    func_801007B4();
+    Area_map_set(0);
+    St03_exit_locks_set();
 }
 
 /* Forgets the scene actors, sets the exit locks for the story phase (in phase 0 story flags 2, 0xE
    or 0 override), restarts the area routine and removes the four emitters if they are still up. */
-void func_801007B4(void) {
+void St03_exit_locks_set(void) {
     typedef struct { u8 b[8]; } Script_801007B4;
     extern u8 D_801152E4[];
     extern Script_801007B4 D_801152EC[];
@@ -120,7 +120,7 @@ void func_801007B4(void) {
     s32 Sce_flag_test();
     void Sce_actor_tbl_clear();
     void Sce_exit_lock_set_list();
-    void func_80101B2C();
+    void St03_emitter_set_remove();
     u8 *exits;
     s8 *phase;
 
@@ -139,7 +139,7 @@ void func_801007B4(void) {
     }
     Sce_area_step = 0;
     if (D_801152E0 == 1) {
-        func_80101B2C();
+        St03_emitter_set_remove();
     }
     D_801152E0 = 0;
 }
@@ -165,12 +165,12 @@ void Stage_event_check(void) {
 
 /* Area routine of area 0 in story phase 0: on its first call, unless story flag 2 is set, spawns
  * actor set 0x11 and marks itself done. */
-void func_8010093C(u8 *work) {
+void St03_area0_phase0_run(u8 *work) {
     s32 Sce_flag_test();
-    void func_80103AB0();
+    void Sce_actor_set_spawn();
 
     if (work[4] == 0 && Sce_flag_test(2) == 0) {
-        func_80103AB0(0x11);
+        Sce_actor_set_spawn(0x11);
         work[4] = 0xFF;
     }
 }
@@ -179,7 +179,7 @@ void func_8010093C(u8 *work) {
  * flags, usually with four emitters, and with none of those flags also starts scene 8. Later it
  * starts scene 8 again, choosing its version with Scene_step: 1 when the player enters a box
  * (once), 2 when flag 0x604 is set. */
-void func_80100990(u8 *work) {
+void St03_area1_phase0_run(u8 *work) {
     typedef struct { s8 x, z; u8 width, depth; } Box_80100990;
     extern Box_80100990 D_80114F2C;
     extern u16 Player_pos, Player_pos_z;
@@ -188,40 +188,40 @@ void func_80100990(u8 *work) {
     void Sce_flag_on();
     void Sce_flag_off();
     void Sce_event_start();
-    void func_80101918();
-    void func_80103AB0();
+    void St03_emitter_set_spawn();
+    void Sce_actor_set_spawn();
 
     switch (work[4]) {
     case 0:
         if (Sce_flag_test(0xC) != 0) {
-            func_80103AB0(5);
+            Sce_actor_set_spawn(5);
             work[4] = 0xFF;
         } else if (Sce_flag_test(0xE) != 0) {
-            func_80103AB0(4);
+            Sce_actor_set_spawn(4);
             work[4] = 0xFF;
-            func_80101918(1);
+            St03_emitter_set_spawn(1);
         } else if (Sce_flag_test(0xD) != 0) {
-            func_80103AB0(3);
+            Sce_actor_set_spawn(3);
             work[4] = 0xFF;
-            func_80101918(1);
+            St03_emitter_set_spawn(1);
         } else if (Sce_flag_test(0) != 0) {
-            func_80103AB0(2);
+            Sce_actor_set_spawn(2);
             work[4] = 0xFF;
-            func_80101918(0);
+            St03_emitter_set_spawn(0);
         } else if (Sce_flag_test(4) != 0) {
-            func_80103AB0(1);
+            Sce_actor_set_spawn(1);
             work[4] = 2;
-            func_80101918(0);
+            St03_emitter_set_spawn(0);
         } else if (Sce_flag_test(3) != 0) {
-            func_80103AB0(0);
+            Sce_actor_set_spawn(0);
             work[4] = 1;
-            func_80101918(0);
+            St03_emitter_set_spawn(0);
         } else {
-            func_80103AB0(0);
+            Sce_actor_set_spawn(0);
             Sce_event_start(8);
             Scene_step = 0;
             work[4] = 1;
-            func_80101918(0);
+            St03_emitter_set_spawn(0);
         }
         break;
     case 1:
@@ -257,7 +257,7 @@ void func_80100990(u8 *work) {
 /* Area routine of area 2 in story phase 0. First call: spawns the actor set that fits the story
  * flags, or starts scene 8. Later steps start scene 8 on flag 0x604, show message 0x67 and change
  * the set on flag 0x1A, or run scenes 0x60 and 0x61 around flag 0x45. */
-void func_80100BF8(u8 *work) {
+void St03_area2_phase0_run(u8 *work) {
     extern s8 Scene_step;
     extern u8 *Scene_actors;
     extern u8 D_80116754[];
@@ -268,47 +268,47 @@ void func_80100BF8(u8 *work) {
     void Sce_event_start();
     void *Sce_actor_spawn();
     void Actor_free();
-    void func_80103AB0();
-    void func_80103BA0();
-    void func_80103CC4();
+    void Sce_actor_set_spawn();
+    void Sce_actor_set_remove();
+    void Sce_actor_set_remove_one();
     u8 *object;
 
     switch (work[4]) {
     case 0:
         if (Sce_flag_test(6) != 0) {
-            func_80103AB0(0x10);
+            Sce_actor_set_spawn(0x10);
             work[4] = 0xFF;
         } else if (Sce_flag_test(0x17) != 0) {
-            func_80103AB0(0xC);
+            Sce_actor_set_spawn(0xC);
             work[4] = 2;
         } else if (Sce_flag_test(1) != 0 && Sce_flag_test(2) != 0) {
             work[4] = 2;
             Sce_event_start(8);
             Scene_step = 3;
         } else if (Sce_flag_test(0x1A) != 0) {
-            func_80103AB0(0xA);
+            Sce_actor_set_spawn(0xA);
             work[4] = 0xFF;
         } else if (Sce_flag_test(0xC) != 0) {
-            func_80103AB0(9);
+            Sce_actor_set_spawn(9);
             if (Sce_flag_test(0x22) != 0 && Sce_flag_test(0x45) == 0) {
-                func_80103CC4(0);
+                Sce_actor_set_remove_one(0);
                 object = Sce_actor_spawn(D_80116754);
                 object[6] &= 0xDF;
             }
             work[4] = 0xFF;
         } else if (Sce_flag_test(0xE) != 0) {
-            func_80103AB0(8);
+            Sce_actor_set_spawn(8);
             work[4] = 0xFF;
         } else if (Sce_flag_test(0xD) != 0) {
-            func_80103AB0(7);
+            Sce_actor_set_spawn(7);
             Sce_flag_on(0x60A);
             work[4] = 0xFF;
         } else if (Sce_flag_test(4) != 0) {
-            func_80103AB0(6);
+            Sce_actor_set_spawn(6);
             Sce_flag_on(0x60A);
             work[4] = 0xFF;
         } else {
-            func_80103AB0(6);
+            Sce_actor_set_spawn(6);
             Sce_flag_on(0x60A);
             work[4] = 0xFF;
         }
@@ -325,8 +325,8 @@ void func_80100BF8(u8 *work) {
     case 3:
         if (Sce_flag_test(0x1A) != 0) {
             MojiTaskExec2(0, 0x67);
-            func_80103BA0(0);
-            func_80103AB0(0xA);
+            Sce_actor_set_remove(0);
+            Sce_actor_set_spawn(0xA);
             work[4] = 0xFF;
         }
         break;
@@ -352,39 +352,39 @@ void func_80100BF8(u8 *work) {
 }
 
 /* Area routine of area 0 in story phase 1: spawns actor set 0x16 once. */
-void func_80100ECC(u8 *work) {
-    void func_80103AB0();
+void St03_area0_phase1_run(u8 *work) {
+    void Sce_actor_set_spawn();
 
     if (work[4] == 0) {
-        func_80103AB0(0x16);
+        Sce_actor_set_spawn(0x16);
         work[4] = 0xFF;
     }
 }
 
 /* Area routine of area 1 in story phase 1: spawns actor set 0x12 once. */
-void func_80100F10(u8 *work) {
-    void func_80103AB0();
+void St03_area1_phase1_run(u8 *work) {
+    void Sce_actor_set_spawn();
 
     if (work[4] == 0) {
-        func_80103AB0(0x12);
+        Sce_actor_set_spawn(0x12);
         work[4] = 0xFF;
     }
 }
 
 /* Area routine of area 2 in story phase 1: spawns actor set 0x14, then, while flag 0x2C is set and
  * flags 0x2D, 0x26 and 0x2E are not, starts scene 0x1C when the player enters a box. */
-void func_80100F54(u8 *work) {
+void St03_area2_phase1_run(u8 *work) {
     typedef struct { s8 x, z; u8 width, depth; } Box_80100F54;
     extern Box_80100F54 D_80114F30;
     extern u16 Player_pos, Player_pos_z;
     s32 Sce_flag_test();
     void Sce_flag_on();
     void Sce_event_start();
-    void func_80103AB0();
+    void Sce_actor_set_spawn();
 
     switch (work[4]) {
     case 0:
-        func_80103AB0(0x14);
+        Sce_actor_set_spawn(0x14);
         work[4] = 1;
     case 1:
         if (Sce_flag_test(0x2C) != 0 && Sce_flag_test(0x2D) == 0 &&

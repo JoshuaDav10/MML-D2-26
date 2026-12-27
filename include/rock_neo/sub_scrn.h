@@ -22,18 +22,18 @@ typedef struct SUB_SCREEN_WORK {
     u8 x25[4];
     u8 repeat_end_0, x29, x2A, repeat_end_1;
 } SUB_SCREEN_WORK;
-extern void (*D_8008DBB0[])(
+extern void (*Sub_screen_tbl[])(
     SUB_SCREEN_WORK*); // sub_scrn.c function/routine pointer table I think
 
-extern SUB_SCREEN_WORK D_800A38F0;
+extern SUB_SCREEN_WORK Sub_screen_work;
 
-void func_8005EC34(void);     /* 0x8005EC34 */
-s32 func_8005EC80(s32* arg0); /* 0x8005EC80 */
-void func_800605DC(void);     /* 0x800605DC */
-void func_80060248(SUB_SCREEN_WORK*);
-s32 func_800600CC(SUB_SCREEN_WORK*);
+void Sub_screen_run(void);     /* 0x8005EC34 */
+s32 Sub_screen_menu_init(s32* arg0); /* 0x8005EC80 */
+void Sub_screen_rb_parts_draw(void);     /* 0x800605DC */
+void Sub_screen_gauge_ease_set(SUB_SCREEN_WORK*);
+s32 Sub_screen_parts_run(SUB_SCREEN_WORK*);
 void Sub_screen_shift_check(SUB_SCREEN_WORK*);
-unknown_t func_80060DB8(SUB_SCREEN_WORK*);
+unknown_t Sub_screen_close_run(SUB_SCREEN_WORK*);
 void Sub_screen_sort_sub(PL_WORK*, s32, s32);
 void Sub_screen_sound_reinit(PL_WORK*);
 

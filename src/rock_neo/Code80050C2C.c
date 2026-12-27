@@ -4,7 +4,7 @@
 /* Runs the map trigger that an object is in or facing and returns its kind, 0 for none. For objects of class 0 (the
    player), while no control bit is set: exits and doors (area changes, locks, exit scenes), messages for examined
    spots and story flags. Kind 16 carries any grounded object 8 units along x while flag 0x60F is on. */
-s32 func_80050C2C(void *arg) {
+s32 Map_trigger_run(void *arg) {
     typedef struct {
         u8 pad0;
         u8 kind;
@@ -64,15 +64,15 @@ s32 func_80050C2C(void *arg) {
     extern Game_80050C2C Game_work;
     extern u8 D_8008AA44[], D_8008AA50[], D_8008AA58[], D_8008AA60[];
     extern u8 D_8008AA68[], D_8008AA6C[], D_8008AA70[];
-    s32 func_800514FC();
-    s32 func_80051970(u8 *);
-    s32 func_800519E4(u16 *);
-    s32 func_80051A78(s16 *);
+    s32 Map_trigger_find();
+    s32 Pl_talk_input_check(u8 *);
+    s32 Sce_exit_lock_message(u16 *);
+    s32 Sce_exit_event_try(s16 *);
     s32 Sce_flag_test();
     void Sce_flag_on();
     void Obj_work_flag_change();
     void Sce_next_area_seek();
-    void func_80063BC8();
+    void Talk_start();
     Trigger_80050C2C hit;
     Exit_80050C2C *exit;
     Actor_80050C2C *actor = arg;
@@ -80,7 +80,7 @@ s32 func_80050C2C(void *arg) {
     s32 kind;
     u16 param;
 
-    if (func_800514FC(actor, actor->body_box, &hit) == 0) {
+    if (Map_trigger_find(actor, actor->body_box, &hit) == 0) {
         return 0;
     }
     player = 0;
@@ -116,15 +116,15 @@ s32 func_80050C2C(void *arg) {
     case 4:
     case 5:
     case 6:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             exit = *(Exit_80050C2C **)0x1F800050;
             while (exit->flags != -1) {
                 if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z
                     && ((hit.at.w - exit->from.w + 0x200) & 0xFFF) <= 0x400) {
-                    if (func_800519E4((u16 *)exit) != 0) {
+                    if (Sce_exit_lock_message((u16 *)exit) != 0) {
                         break;
                     }
-                    if (func_80051A78((s16 *)exit) != 0) {
+                    if (Sce_exit_event_try((s16 *)exit) != 0) {
                         break;
                     }
                     Area_change_work.mode = 2;
@@ -143,7 +143,7 @@ s32 func_80050C2C(void *arg) {
         }
         break;
     case 3:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             exit = *(Exit_80050C2C **)0x1F800050;
             /* The do/while (0) does nothing at run time. It only sets which registers the search uses. */
             do {
@@ -156,7 +156,7 @@ s32 func_80050C2C(void *arg) {
                             && !(side == 1 && actor->x < hit.at.x)
                             && !(side == 2 && actor->z > hit.at.z)
                             && !(side == 3 && actor->x > hit.at.x)) {
-                            if (func_800519E4((u16 *)exit) != 0) {
+                            if (Sce_exit_lock_message((u16 *)exit) != 0) {
                                 break;
                             }
                             if (exit->flags & 0x8000) {
@@ -184,11 +184,11 @@ s32 func_80050C2C(void *arg) {
         }
         break;
     case 8:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             exit = *(Exit_80050C2C **)0x1F800050;
             while (exit->flags != -1) {
                 if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z) {
-                    if (func_800519E4((u16 *)exit) != 0) {
+                    if (Sce_exit_lock_message((u16 *)exit) != 0) {
                         break;
                     }
                     Area_change_work.mode = 2;
@@ -222,44 +222,44 @@ s32 func_80050C2C(void *arg) {
     case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 67:
     case 69: case 70: case 71: case 72: case 73:
     case 85:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0, 0, D_8008AA58[kind] + (param & 0xF));
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0, 0, D_8008AA58[kind] + (param & 0xF));
         }
         break;
     case 97: case 98: case 99: case 100:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0x10, 0, D_8008AA58[kind] + (param & 0xF));
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0x10, 0, D_8008AA58[kind] + (param & 0xF));
         }
         break;
     case 44: case 45:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0, 0, D_8008AA6C[param & 0xF]);
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0, 0, D_8008AA6C[param & 0xF]);
         }
         break;
     case 47:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0, 0, D_8008AA44[param & 0xF]);
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0, 0, D_8008AA44[param & 0xF]);
         }
         break;
     case 56:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0, 0, D_8008AA60[param & 0xF]);
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0, 0, D_8008AA60[param & 0xF]);
         }
         break;
     case 59:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0, 0, D_8008AA68[param & 0xF]);
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0, 0, D_8008AA68[param & 0xF]);
         }
         break;
     case 68:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0, 0, D_8008AA50[param & 0xF]);
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0, 0, D_8008AA50[param & 0xF]);
         }
         break;
     case 80:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             if ((param & 0xFF) == 0) {
-                func_80063BC8(0, 0, 0, 6);
+                Talk_start(0, 0, 0, 6);
             } else if (Game_work.stage == 0xE) {
                 if (Sce_flag_test(0x1E) != 0) {
                     break;
@@ -276,48 +276,48 @@ s32 func_80050C2C(void *arg) {
         }
         break;
     case 82:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             if ((param & 0xFF) == 0) {
                 if (Sce_flag_test(0x44) != 0) {
                     break;
                 }
-                func_80063BC8(0, 0, 0, 0xC);
+                Talk_start(0, 0, 0, 0xC);
             } else {
                 if (Sce_flag_test(0x49) != 0) {
                     break;
                 }
-                func_80063BC8(0, 0, 0, 0x11);
+                Talk_start(0, 0, 0, 0x11);
             }
         }
         break;
     case 83:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             if ((param & 0xFF) != 0) {
                 break;
             }
             if (Sce_flag_test(0x56) == 0) {
                 Game_work.stage_var1_high |= 0x40;
             } else {
-                func_80063BC8(0, 0, 0, 1);
+                Talk_start(0, 0, 0, 1);
             }
         }
         break;
     case 84:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             Game_work.stage_vars |= 1 << param;
         }
         break;
     case 86:
-        if (func_80051970((u8 *)player) != 0) {
+        if (Pl_talk_input_check((u8 *)player) != 0) {
             if ((param & 0xFF) != 0) {
                 break;
             }
-            func_80063BC8(0, 0, 0, 0x1C);
+            Talk_start(0, 0, 0, 0x1C);
         }
         break;
     case 96:
-        if (func_80051970((u8 *)player) != 0) {
-            func_80063BC8(0, 0x10, 0, D_8008AA70[param & 0xF]);
+        if (Pl_talk_input_check((u8 *)player) != 0) {
+            Talk_start(0, 0x10, 0, D_8008AA70[param & 0xF]);
         }
         break;
     }
@@ -327,9 +327,9 @@ s32 func_80050C2C(void *arg) {
 /* Looks for a trigger slab (shape 0x100 and up) in the map cells around an object. Slabs with flag 0x8000 are tested
    at the point 64 units ahead, others at the object. On a hit writes the slab's centre, the object's yaw, the kind
    (high byte of the shape) and the flags word to found and returns 1; else zeroes kind and value and returns 0.
-   body_box may be 0. Its y values are taken off twice, here and in func_8004A060, so a trigger reaches further up
+   body_box may be 0. Its y values are taken off twice, here and in Map_slab_shape_apply, so a trigger reaches further up
    and down than a wall. The footprint test is not given the shape, so shapes 0x25 to 0x55 test as their plain kind. */
-s32 func_800514FC(void *arg, s32 *body_box, void *found) {
+s32 Map_trigger_find(void *arg, s32 *body_box, void *found) {
     typedef struct { s16 x, y, z, pad; } Pos_800514FC;
     typedef struct { u8 pad0[0x14]; Pos_800514FC pos; u8 pad1C[0x3A]; s16 yaw; } Actor_800514FC;
     typedef struct { s16 x, y, z, yaw, kind, value; } Found_800514FC;
@@ -339,10 +339,10 @@ s32 func_800514FC(void *arg, s32 *body_box, void *found) {
     typedef struct { s32 pad; Part_800514FC *turned; Part_800514FC *plain; } Model_800514FC;
     typedef struct { u16 x, y, z, attr; u32 model; } Cell_800514FC;
     typedef struct { s16 x0, x1, z0, z1, low, high; } Box_800514FC;
-    extern s32 (*D_8008AA24[])();
-    s32 func_80048CEC();
-    void func_8004A060();
-    s32 func_8004B1E0();
+    extern s32 (*Map_shape_check_tbl[])();
+    s32 Map_cell_id_get();
+    void Map_slab_shape_apply();
+    s32 Map_cells_near_get();
     void RotMatrixY();
     void ApplyMatrixSV();
     Pos_800514FC here;
@@ -363,7 +363,7 @@ s32 func_800514FC(void *arg, s32 *body_box, void *found) {
 
     ahead = ((Actor_800514FC *)arg)->pos;
     here = ahead;
-    cells = func_8004B1E0(&here, 0);
+    cells = Map_cells_near_get(&here, 0);
     matrix[1] = 0;
     matrix[2] = 0x1000;
     matrix[3] = 0;
@@ -390,7 +390,7 @@ s32 func_800514FC(void *arg, s32 *body_box, void *found) {
         ((Margin_800514FC *)0x1F800124)->y = 0;
     }
     while (cells-- != 0) {
-        type = func_80048CEC(((s16 *)0x1F800118)[cells]);
+        type = Map_cell_id_get(((s16 *)0x1F800118)[cells]);
         if (type <= 0) {
             continue;
         }
@@ -419,7 +419,7 @@ s32 func_800514FC(void *arg, s32 *body_box, void *found) {
             } else {
                 *(Pos_800514FC *)0x1F8000C0 = here;
             }
-            if (D_8008AA24[(slab->shape & 0xF0) >> 4](&box) == 0) {
+            if (Map_shape_check_tbl[(slab->shape & 0xF0) >> 4](&box) == 0) {
                 part++;
                 continue;
             }
@@ -427,7 +427,7 @@ s32 func_800514FC(void *arg, s32 *body_box, void *found) {
             do {
                 box.low = origin.y + slab->low - *(u16 *)0x1F80012E;
                 box.high = origin.y + slab->high - *(u16 *)0x1F80012C;
-                func_8004A060(&box, *(u8 *)&slab->shape);
+                Map_slab_shape_apply(&box, *(u8 *)&slab->shape);
                 if (*(s16 *)0x1F8000C2 > box.low && *(s16 *)0x1F8000C2 < box.high) {
                     ((Found_800514FC *)found)->x = origin.x + (part->x0 + part->x1) / 2;
                     ((Found_800514FC *)found)->y = origin.y + (slab->low + slab->high) / 2;
@@ -448,9 +448,9 @@ s32 func_800514FC(void *arg, s32 *body_box, void *found) {
 }
 
 /* Tests whether the player pressed the talk key this frame while standing, walking or turning, with no object
-   already examined and func_8004324C false. 0 for a null player. */
-s32 func_80051970(u8 *player) {
-    s32 func_8004324C();
+   already examined and Pl_arm_busy_check false. 0 for a null player. */
+s32 Pl_talk_input_check(u8 *player) {
+    s32 Pl_arm_busy_check();
 
     if (player != 0) {
         u32 action = player[9];
@@ -458,7 +458,7 @@ s32 func_80051970(u8 *player) {
         u16 pressed = *(u16 *)(player + 0x11E);
 
         if (examined == 0 && (action < 2 || action == 4)) {
-            if ((*(u16 *)(player + 0x136) & pressed) && !func_8004324C()) {
+            if ((*(u16 *)(player + 0x136) & pressed) && !Pl_arm_busy_check()) {
                 return 1;
             }
         }
@@ -468,9 +468,9 @@ s32 func_80051970(u8 *player) {
 
 /* Tests whether the exit is locked (flag 0x7E0 for all exits, 0x7E0 + n for this one) and returns 1 if so. Unless the
    matching silent flag (0x7C0 + n) is on, also opens the exit's locked message. */
-s32 func_800519E4(u16 *exit) {
+s32 Sce_exit_lock_message(u16 *exit) {
     s32 Sce_flag_test();
-    void func_80063BC8();
+    void Talk_start();
 
     if (Sce_flag_test(0x7E0) == 0 && Sce_flag_test((*exit & 0x1F) | 0x7E0) == 0) {
         return 0;
@@ -478,13 +478,13 @@ s32 func_800519E4(u16 *exit) {
     if (Sce_flag_test(0x7C0) != 0 || Sce_flag_test((*exit & 0x1F) | 0x7C0) != 0) {
         return 1;
     }
-    func_80063BC8(0, 0, 0, *(s16 *)&exit[2]);
+    Talk_start(0, 0, 0, *(s16 *)&exit[2]);
     return 1;
 }
 
 /* Starts the scene an exit record asks for instead of the door, by its event number 1 to 3, and returns 1 if one
    started. Events 2 and 3 happen once; event 1 needs story phase 0 and flag 0x2C. */
-s32 func_80051A78(s16 *exit) {
+s32 Sce_exit_event_try(s16 *exit) {
     typedef struct {
         u8 pad0[0x52];
         s8 story_phase;

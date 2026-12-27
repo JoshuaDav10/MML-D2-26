@@ -5,7 +5,7 @@
    high x, low z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x25: away
    from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
    1 when the position before the move was already on the solid side of the slant; 2 when not. */
-s32 func_8004E490(s16 *box, s32 shape) {
+s32 Map_shape_cut_xhi_zlo_check(s16 *box, s32 shape) {
     typedef struct { s16 x, y, z, pad; } Pos_8004E490;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_8004E490;
 #define PROBE_8004E490 ((Pos_8004E490 *)0x1F8000C0)
@@ -68,7 +68,7 @@ s32 func_8004E490(s16 *box, s32 shape) {
    low x, low z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x35: away
    from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
    1 when the position before the move was already on the solid side of the slant; 2 when not. */
-s32 func_8004E750(s16 *box, s32 shape) {
+s32 Map_shape_cut_xlo_zlo_check(s16 *box, s32 shape) {
     typedef struct { s16 x, y, z, pad; } Pos_8004E750;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_8004E750;
 #define PROBE_8004E750 ((Pos_8004E750 *)0x1F8000C0)
@@ -139,7 +139,7 @@ typedef struct {
    high x, high z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x45: away
    from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
    1 when the position before the move was already on the solid side of the slant; 2 when not. */
-s32 func_8004EA10(s16 *box, s32 kind) {
+s32 Map_shape_cut_xhi_zhi_check(s16 *box, s32 kind) {
     s16 *position;
     s32 left;
     s32 right;
@@ -211,7 +211,7 @@ typedef struct {
    low x, high z half taken away. First shifts the box by the body's reach, toward the missing half (shape 0x55: away
    from it). When inside, leaves the box of the solid part at that row and column in scratchpad. Returns 0 outside;
    1 when the position before the move was already on the solid side of the slant; 2 when not. */
-s32 func_8004ECD0(s16 *box, s32 kind) {
+s32 Map_shape_cut_xlo_zhi_check(s16 *box, s32 kind) {
     s16 *position;
     s32 left;
     s32 right;
@@ -274,7 +274,7 @@ s32 func_8004ECD0(s16 *box, s32 kind) {
 /* Slab shapes 0x60 to 0x6F: grows the box by the body's reach and tests the position at 0x1F8000C0 against the
    diamond in it. When inside, leaves in scratchpad the box of the diamond's extent at that row and column, and
    returns 1. The push-out has no case for these shapes, so they stop nothing there. */
-s32 func_8004EF90(s16 *box) {
+s32 Map_shape_diamond_check(s16 *box) {
     typedef struct { s16 x, y, z, pad; } Pos_8004EF90;
     typedef struct { u16 x1, x0, z1, z0; } Margin_8004EF90;
 #define PROBE_8004EF90 ((Pos_8004EF90 *)0x1F8000C0)
@@ -332,7 +332,7 @@ typedef struct {
    eight-sided shape inside it (two diamonds, each squeezed by the root of 2). When inside, leaves a slightly
    widened box round that row and column in scratchpad and returns 1. The low z side is limited the wrong way round:
    it goes back to the edge of the whole box when it is inside it. The push-out has no case for these shapes. */
-s32 func_8004F150(s16 *box) {
+s32 Map_shape_octagon_check(s16 *box) {
     s32 left;
     s32 right;
     s32 near;
@@ -410,17 +410,17 @@ typedef struct {
 /* Pushes a body out of the box at 0x1F8000F0/F8 along one axis, using the smallest of the pushes that pass their
    side tests; with none, pushes out through the nearest side instead. Flags: 1 allow a vertical push; 2 vertical
    push goes to the low side; 0x10, 0x20, 0x40 skip the size limit for x, z, y. Returns 1 after an upward push. */
-s32 func_8004F44C(Point_8004F44C *place, void *other, s32 flags) {
-    s32 func_80050400();
-    s32 func_80050808();
-    s32 func_800508BC();
-    s32 func_80050970();
-    s32 func_80050A24();
-    s32 func_80050A90();
-    s32 func_80050B68();
-    void func_80050B74();
-    void func_80050BB4();
-    s32 func_80050BF4();
+s32 Map_push_smallest(Point_8004F44C *place, void *other, s32 flags) {
+    s32 Map_push_nearest();
+    s32 Map_push_x_size_check();
+    s32 Map_push_z_size_check();
+    s32 Map_push_y_size_check();
+    s32 Map_push_x_check();
+    s32 Map_push_z_check();
+    s32 Map_push_y_any_check();
+    void Map_push_x_mark();
+    void Map_push_z_mark();
+    s32 Map_push_y_mark();
     Point_8004F44C push;
     s32 hitX;
     s32 hitZ;
@@ -442,57 +442,57 @@ s32 func_8004F44C(Point_8004F44C *place, void *other, s32 flags) {
         push.y = HIGH->y - POSITION->y;
     }
     if (flags & 0x10) {
-        hitX = func_80050A24(&push);
+        hitX = Map_push_x_check(&push);
     } else {
-        hitX = func_80050808(&push);
+        hitX = Map_push_x_size_check(&push);
     }
     if (flags & 0x20) {
-        hitZ = func_80050A90(&push);
+        hitZ = Map_push_z_check(&push);
     } else {
-        hitZ = func_800508BC(&push);
+        hitZ = Map_push_z_size_check(&push);
     }
     if (flags & 0x40) {
-        hitY = func_80050B68(&push);
+        hitY = Map_push_y_any_check(&push);
     } else {
-        hitY = func_80050970(&push) & flags;
+        hitY = Map_push_y_size_check(&push) & flags;
     }
     if (!hitX && !hitZ && !hitY) {
-        return func_80050400(place, other, flags);
+        return Map_push_nearest(place, other, flags);
     }
     if (!hitX) {
         if (hitZ && (!hitY || DISTANCE(push.y) > DISTANCE(push.z))) {
             place->z += push.z;
             *(s16 *)0x1F800110 = -push.z;
-            func_80050BB4(&push);
+            Map_push_z_mark(&push);
         } else {
             place->y += push.y;
             *(s16 *)0x1F800102 = -push.y;
-            return func_80050BF4(&push);
+            return Map_push_y_mark(&push);
         }
     } else if (!hitZ) {
         if (!hitY || DISTANCE(push.y) > DISTANCE(push.x)) {
             place->x += push.x;
             *(s16 *)0x1F80010C = -push.x;
-            func_80050B74(&push);
+            Map_push_x_mark(&push);
         } else {
             place->y += push.y;
             *(s16 *)0x1F800102 = -push.y;
-            return func_80050BF4(&push);
+            return Map_push_y_mark(&push);
         }
     } else if (hitY && DISTANCE(push.y) < (DISTANCE(push.x) < DISTANCE(push.z) ? DISTANCE(push.x) : DISTANCE(push.z))) {
         place->y += push.y;
         if (!(flags & 2)) {
             *(s16 *)0x1F800102 = -push.y;
         }
-        return func_80050BF4(&push);
+        return Map_push_y_mark(&push);
     } else if (DISTANCE(push.x) < DISTANCE(push.z)) {
         place->x += push.x;
         *(s16 *)0x1F80010C = *(s16 *)0x1F800100 = -push.x;
-        func_80050B74(&push);
+        Map_push_x_mark(&push);
     } else {
         place->z += push.z;
         *(s16 *)0x1F800110 = *(s16 *)0x1F800104 = -push.z;
-        func_80050BB4(&push);
+        Map_push_z_mark(&push);
     }
     return 0;
 }
@@ -524,11 +524,11 @@ typedef struct {
 /* For blocks open to one side: pushes a body out along z (side 0 to the low end, else the high end), or vertically when that
    push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis, uses the
    shorter of the two and moves the second position too. Returns 1 after an upward push. */
-s32 func_8004F8BC(Point_8004F8BC *place, Point_8004F8BC *other, s32 side) {
-    s32 func_80050A90();
-    s32 func_80050AFC();
-    void func_80050BB4();
-    s32 func_80050BF4();
+s32 Map_push_side_z(Point_8004F8BC *place, Point_8004F8BC *other, s32 side) {
+    s32 Map_push_z_check();
+    s32 Map_push_y_check();
+    void Map_push_z_mark();
+    s32 Map_push_y_mark();
     Point_8004F8BC push;
     s32 hitZ;
     s32 hitY;
@@ -543,17 +543,17 @@ s32 func_8004F8BC(Point_8004F8BC *place, Point_8004F8BC *other, s32 side) {
     } else {
         push.y = HIGH->y - POSITION->y;
     }
-    hitZ = func_80050A90(&push);
-    hitY = func_80050AFC(&push);
+    hitZ = Map_push_z_check(&push);
+    hitY = Map_push_y_check(&push);
     if (hitZ || hitY) {
         if (hitY && DISTANCE(push.y) < DISTANCE(push.z)) {
             place->y += push.y;
             *(s16 *)0x1F800102 = -push.y;
-            return func_80050BF4(&push);
+            return Map_push_y_mark(&push);
         }
         place->z += push.z;
         *(s16 *)0x1F800104 = -push.z;
-        func_80050BB4(&push);
+        Map_push_z_mark(&push);
     } else {
         if (DISTANCE(LOW->y - POSITION->y) < DISTANCE(HIGH->y - POSITION->y)) {
             push.y = LOW->y - POSITION->y;
@@ -568,11 +568,11 @@ s32 func_8004F8BC(Point_8004F8BC *place, Point_8004F8BC *other, s32 side) {
         if (DISTANCE(push.y) < DISTANCE(push.z)) {
             place->y += push.y;
             other->y += push.y;
-            return func_80050BF4(&push);
+            return Map_push_y_mark(&push);
         }
         place->z += push.z;
         other->z += push.z;
-        func_80050BB4(&push);
+        Map_push_z_mark(&push);
     }
     return 0;
 }
@@ -604,11 +604,11 @@ typedef struct {
 /* For blocks open to one side: pushes a body out along x (side 0 to the high end, else the low end), or vertically when that
    push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis, uses the
    shorter of the two and moves the second position too. Returns 1 after an upward push. */
-s32 func_8004FBE8(Point_8004FBE8 *place, Point_8004FBE8 *other, s32 side) {
-    s32 func_80050A24();
-    s32 func_80050AFC();
-    void func_80050B74();
-    s32 func_80050BF4();
+s32 Map_push_side_x(Point_8004FBE8 *place, Point_8004FBE8 *other, s32 side) {
+    s32 Map_push_x_check();
+    s32 Map_push_y_check();
+    void Map_push_x_mark();
+    s32 Map_push_y_mark();
     Point_8004FBE8 push;
     s32 hitX;
     s32 hitY;
@@ -623,17 +623,17 @@ s32 func_8004FBE8(Point_8004FBE8 *place, Point_8004FBE8 *other, s32 side) {
     } else {
         push.y = HIGH->y - POSITION->y;
     }
-    hitX = func_80050A24(&push);
-    hitY = func_80050AFC(&push);
+    hitX = Map_push_x_check(&push);
+    hitY = Map_push_y_check(&push);
     if (hitX || hitY) {
         if (hitY && DISTANCE(push.y) < DISTANCE(push.x)) {
             place->y += push.y;
             *(s16 *)0x1F800102 = -push.y;
-            return func_80050BF4(&push);
+            return Map_push_y_mark(&push);
         }
         place->x += push.x;
         *(s16 *)0x1F800100 = -push.x;
-        func_80050B74(&push);
+        Map_push_x_mark(&push);
     } else {
         if (DISTANCE(LOW->x - POSITION->x) < DISTANCE(HIGH->x - POSITION->x)) {
             push.x = LOW->x - POSITION->x;
@@ -648,11 +648,11 @@ s32 func_8004FBE8(Point_8004FBE8 *place, Point_8004FBE8 *other, s32 side) {
         if (DISTANCE(push.y) < DISTANCE(push.x)) {
             place->y += push.y;
             other->y += push.y;
-            return func_80050BF4(&push);
+            return Map_push_y_mark(&push);
         }
         place->x += push.x;
         other->x += push.x;
-        func_80050B74(&push);
+        Map_push_x_mark(&push);
     }
     return 0;
 }
@@ -684,9 +684,9 @@ typedef struct {
 /* Pushes a body off the slanted face of a box with corner 0 to 3 cut off, at right angles to the slant, or
    vertically when that push is no longer than either horizontal one (and the body is moving vertically). Returns 1
    after a vertical push. */
-s32 func_8004FF14(Point_8004FF14 *place, s32 corner) {
-    void func_80050B74();
-    void func_80050BB4();
+s32 Map_push_slant(Point_8004FF14 *place, s32 corner) {
+    void Map_push_x_mark();
+    void Map_push_z_mark();
     Point_8004FF14 push;
     s32 edgeX;
     s32 edgeZ;
@@ -741,8 +741,8 @@ s32 func_8004FF14(Point_8004FF14 *place, s32 corner) {
         place->z += push.z;
         *(s16 *)0x1F80010C = -push.x;
         *(s16 *)0x1F800110 = -push.z;
-        func_80050B74(&push);
-        func_80050BB4(&push);
+        Map_push_x_mark(&push);
+        Map_push_z_mark(&push);
         return 0;
     }
     place->y += push.y;
@@ -778,9 +778,9 @@ typedef struct {
 /* For diagonal walls (corner 0 to 3): pushes a body at 45 degrees, x and z both by the smaller of its two
    distances to the box sides, or vertically when that is no longer than the x push. Returns 1 after a vertical
    push. */
-s32 func_800501E8(Point_800501E8 *place, s32 corner) {
-    void func_80050B74();
-    void func_80050BB4();
+s32 Map_push_diagonal(Point_800501E8 *place, s32 corner) {
+    void Map_push_x_mark();
+    void Map_push_z_mark();
     Point_800501E8 push;
     s32 gapX;
     s32 gapZ;
@@ -832,8 +832,8 @@ s32 func_800501E8(Point_800501E8 *place, s32 corner) {
     if (MOVE->y == 0 || DISTANCE(push.x) < DISTANCE(push.y)) {
         place->x += push.x;
         place->z += push.z;
-        func_80050B74(&push);
-        func_80050BB4(&push);
+        Map_push_x_mark(&push);
+        Map_push_z_mark(&push);
         return 0;
     }
     place->y += push.y;
@@ -869,10 +869,10 @@ typedef struct {
 /* Pushes a body out of the box through the nearest side and moves a second position with it. Flag 1 allows a
    vertical push, flag 2 makes it always go to the low side. The contact bits at 0x1F8000FF can rule out an axis.
    Returns 1 after an upward push. */
-s32 func_80050400(Point_80050400 *place, Point_80050400 *other, s32 flags) {
-    void func_80050B74();
-    void func_80050BB4();
-    s32 func_80050BF4();
+s32 Map_push_nearest(Point_80050400 *place, Point_80050400 *other, s32 flags) {
+    void Map_push_x_mark();
+    void Map_push_z_mark();
+    s32 Map_push_y_mark();
     Point_80050400 push;
 
     if (DISTANCE(LOW->x - place->x) < DISTANCE(HIGH->x - place->x)) {
@@ -898,24 +898,24 @@ s32 func_80050400(Point_80050400 *place, Point_80050400 *other, s32 flags) {
         place->y += push.y;
         other->y += push.y;
         *(s16 *)0x1F800102 = -push.y;
-        return func_80050BF4(&push);
+        return Map_push_y_mark(&push);
     }
     if (DISTANCE(push.x) <= DISTANCE(push.z) && !(*(u8 *)0x1F8000FF & 3)) {
         place->x += push.x;
         other->x += push.x;
-        func_80050B74(&push);
+        Map_push_x_mark(&push);
     } else if (DISTANCE(push.x) >= DISTANCE(push.z) && !(*(u8 *)0x1F8000FF & 0xC)) {
         place->z += push.z;
         other->z += push.z;
-        func_80050BB4(&push);
+        Map_push_z_mark(&push);
     } else if (DISTANCE(push.x) < DISTANCE(push.z)) {
         place->x += push.x;
         other->x += push.x;
-        func_80050B74(&push);
+        Map_push_x_mark(&push);
     } else {
         place->z += push.z;
         other->z += push.z;
-        func_80050BB4(&push);
+        Map_push_z_mark(&push);
     }
     return 0;
 }
@@ -927,7 +927,7 @@ s32 func_80050400(Point_80050400 *place, Point_80050400 *other, s32 flags) {
 
 /* Tests whether a push may be used on x: not longer than this frame's movement on x (which must not be 0) and not
    against the way an earlier contact pushed. 1 yes. */
-s32 func_80050808(s16 *push) {
+s32 Map_push_x_size_check(s16 *push) {
     s32 movement;
     s32 length;
     s32 tooLong;
@@ -967,7 +967,7 @@ s32 func_80050808(s16 *push) {
 
 /* Tests whether a push may be used on z: not longer than this frame's movement on z (which must not be 0) and not
    against the way an earlier contact pushed. 1 yes. */
-s32 func_800508BC(s16 push[2]) {
+s32 Map_push_z_size_check(s16 push[2]) {
     s32 movement;
     s32 length;
     s32 tooLong;
@@ -1007,7 +1007,7 @@ s32 func_800508BC(s16 push[2]) {
 
 /* Tests whether a push may be used on y: not longer than this frame's movement on y (which must not be 0) and not
    against the way an earlier contact pushed. 1 yes. */
-s32 func_80050970(s16 push[1]) {
+s32 Map_push_y_size_check(s16 push[1]) {
     s32 movement;
     s32 length;
     s32 tooLong;
@@ -1045,9 +1045,9 @@ s32 func_80050970(s16 push[1]) {
     return result;
 }
 
-/* Like func_80050808 but with no limit on the length: the body moved on x this frame and the push is not against
+/* Like Map_push_x_size_check but with no limit on the length: the body moved on x this frame and the push is not against
    the way an earlier contact pushed. 1 yes. */
-s32 func_80050A24(s16 *push) {
+s32 Map_push_x_check(s16 *push) {
     s32 result;
 
     result = *(s16 *)0x1F8000D0 != 0;
@@ -1069,9 +1069,9 @@ s32 func_80050A24(s16 *push) {
     return result;
 }
 
-/* Like func_800508BC but with no limit on the length: the body moved on z this frame and the push is not against
+/* Like Map_push_z_size_check but with no limit on the length: the body moved on z this frame and the push is not against
    the way an earlier contact pushed. 1 yes. */
-s32 func_80050A90(s16 push[2]) {
+s32 Map_push_z_check(s16 push[2]) {
     s32 result;
 
     result = *(s16 *)0x1F8000D4 != 0;
@@ -1093,9 +1093,9 @@ s32 func_80050A90(s16 push[2]) {
     return result;
 }
 
-/* Like func_80050970 but with no limit on the length: the body moved on y this frame and the push is not against
+/* Like Map_push_y_size_check but with no limit on the length: the body moved on y this frame and the push is not against
    the way an earlier contact pushed. 1 yes. */
-s32 func_80050AFC(s16 push[1]) {
+s32 Map_push_y_check(s16 push[1]) {
     s32 result;
 
     result = *(s16 *)0x1F8000D2 != 0;

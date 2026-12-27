@@ -272,7 +272,6 @@ scratchpad,0x2C,s16,eye_z,Camera eye z,func_80020BB4,w9
 scratchpad,0x3C,ptr,ot,Ordering table of the frame,func_80023EA8,w9
 scratchpad,0x40,u8[4],map_window,First x; first z; end x; end z of the map cells,func_80020A4C,w9
 scratchpad,0x44,u16,map_width,Cells in one row of the map grid,func_80020A4C,w9
-scratchpad,0x48,ptr,map_grid,s16 per cell: 0 empty; positive a floor cell; negative a block,func_80020A4C,w9
 scratchpad,0x4C,ptr,map_cells,Floor cell records of 12 bytes,func_80024BAC,w9
 scratchpad,0x70,ptr,prim_next,Next free primitive,func_800203A8,w9
 scratchpad,0x74,u8,world_shift,World scale shift,func_80021B14,w9
@@ -730,3 +729,1010 @@ zone,0x2,s16,id,Zone number,ST09 Small_obj00_play,st09-j
 zone,0x4,s8,left,Left edge in 512-unit squares (top at 0x5; width at 0x6; height at 0x7),ST09 Small_obj00_play,st09-j
 map_door,0x0,s32,model_swap,Model id of the second model,ST09 func_801196C0,st09-j
 map_door,0x4,s32,model,Block model id that marks a door,ST09 func_801196C0,st09-j
+moji_task,0x40,s32,value,Zenny kept by the money print command,main func_80057124 func_80057144,m01m03
+game,0x7C,u8,canteen,Charges left in the Energy Canteen (item 0x24),main func_800572C8 func_800577FC func_80057924,m01m03
+game,0x7D,u8,canteen_max,Capacity of the Energy Canteen; item 0x25 adds one,main func_800572C8 func_800577FC func_80057744,m01m03
+player,0x198,s32,weapon0_kick,Set 1 when a weapon 0 shot touches something; the arm code then pushes the player back,main func_800434F0 func_800435BC func_800433FC Code80042770.c,m01m03
+player,0x4FE,u8,weapon1_range_level,Distance level of weapon 1; picks the shot speed,main func_800437F8 func_80043A8C,m01m03
+player,0x450,u8[3],parts_equipped,Item number + 1 of the buster part in each equipped slot; 0 is none,main func_8005958C func_800598C8,m01m03
+shot,0xA4,SVECTOR,dir,Direction of a homing shot,main func_800437F8 func_80043A8C,m01m03
+hud_panel,0x9,s8,face_timer,Frames of the gauge face change,main func_8005C9BC,m01m03
+hud_panel,0xF,u8,refill_wait,Weapon panel: frames counted before weapon 1 ammo refills (life panel: shield_broken; see M12),main func_8005C8A4 func_8005D97C,m01m03
+moji_task,0x0,u32,flags,0x80000000 on; 0x20000000 typing sound off; 0x10000000 waiting this frame; 0x8000000 no skipping; 0x4000000 window up; 0x1000000 command timer set; 0x800000 cursor handled; 0x400000 menu locked; 0x100000 hide text; 0x40000 streamed sound; 0x20000 end wait done; 0x10000 camera shot; 0x8000 triangle may cancel menu; 0x4000 cross only on last entry,main func_80053B40 func_80054E54,m01m03
+moji_task,0x4,u16,timer,frames left for the current character or command,main func_80054700,m01m03
+moji_task,0x8,u16,left,left of the text area in pixels,main func_80054798,m01m03
+moji_task,0xA,u16,top,top of the text area,main func_80054798,m01m03
+moji_task,0x10,u16,pen_x,draw position,main func_8005459C,m01m03
+moji_task,0x12,s16,pen_y,draw position,main func_8005459C,m01m03
+moji_task,0x14,u8*,draw_ptr,draw pass pointer; runs from page start up to the read pointer,main func_80053B40,m01m03
+moji_task,0x38,u16,scroll_y,scroll offset added to top,main func_800554E4,m01m03
+moji_task,0x3A,u8,scroll_speed,pixels per frame,main func_800554E4,m01m03
+moji_task,0x3B,u8,line_count,lines counted on the page,main func_8005457C func_800554E4,m01m03
+moji_task,0x3D,s8,ot_index,ordering table entry,main func_80053B40,m01m03
+moji_task,0x3E,u8,color,current CLUT index,main func_80054694,m01m03
+moji_task,0x3F,s8,frames_per_char,0 is instant,main func_800546B0,m01m03
+moji_task,0x44,u8*,file,script file (u16 offset table) or 0,main func_8005497C,m01m03
+moji_task,0x48,u8*,page_start,where drawing starts each frame,main func_80053B40,m01m03
+moji_task,0x6C,u8*,read_ptr,read pass pointer,main func_80053B40,m01m03
+moji_task,0x71,s8,cursor,menu cursor,main func_80054BEC,m01m03
+moji_task,0x72,s8,choice_count,menu entries counted by the read pass,main func_80054BB4,m01m03
+moji_task,0x73,s8,choice_drawn,entry being drawn,main func_80054BEC,m01m03
+moji_task,0x74,u8*,cursor_mark,script byte patched to the cursor character,main func_80054BEC func_80054E54,m01m03
+moji_task,0x78,u8,bright,character brightness,main func_80056180,m01m03
+moji_task,0x79,u8[3],saved_cursor,cursors remembered between menus,main func_80054E54,m01m03
+moji_task,0x7C,u8,window_kind,index of the window tables D_8008AAC0 D_8008AAE4 D_8008AB08,main func_80054ADC,m01m03
+moji_task,0x7E,u8,width,width in characters,main func_80054798 func_80055688,m01m03
+moji_task,0x7F,u8,height,height in lines,main func_80054798 func_80055688,m01m03
+moji_task,0xB8,u16,pad_held,Pad_held copy; 0 when this task gets no input,main func_80053B40,m01m03
+moji_task,0xBA,u16,pad_pressed,Pad_pressed copy,main func_80053B40,m01m03
+moji_task,0xBC,u16,key_repeat,held direction counter,main func_80054BEC,m01m03
+moji_task,0xBE,u16,draw_depth,draw pass call depth (stack at 0x18),main func_80054A04,m01m03
+moji_task,0xC0,u16,read_depth,read pass call depth (stack at 0x4C),main func_8005497C,m01m03
+moji_task,0xC2,u16,entry_no,entry being shown; 0xFF none,main MojiTaskExec,m01m03
+player,0x454,u8[32],parts_list,Item number + 1 of each buster part owned and not equipped; 0 is none,main func_80056610 func_800598C8,m01m03
+scene,0xA,u8,walk_step,Step of the forward-hold helper of scene 0,main func_80048A9C,m02m06
+scene,0xB,u8,walk_limit,Cue clock value that ends the second walk; from a byte table by the stage left,main func_80048A9C,m02m06
+player,0x454,u8[32],buster_parts,Owned buster part numbers; 0 empty; sorted by the sub screen,main Sub_screen_sort_attack,m02m06
+player,0x450,u8[4],buster_parts_equipped,Equipped part numbers; 2 slots or 3 with story flag 0x526,main Sub_screen_rb_parts_set,m02m06
+subscreen,0x11,u8,attack_target,Gauge target; ammo 0x19; range 0x21; rapid 0x29; special 0x31,main Sub_screen_status_calc,m02m06
+subscreen,0x14,u8,attack_preview,Second (compared) gauge; ammo 0x1C; range 0x24; rapid 0x2C,main Sub_screen_rb_parts_calc_sub01,m02m06
+subscreen,0x16,u8,attack_unlimited,Unlimited mark; ammo 0x1E; range 0x26; rapid 0x2E; special 0x36,main Sub_screen_status_calc,m02m06
+scratch,0x40,u8,map_origin_x,Cell grid origin; z at 0x41,main func_80048BEC func_80048C60,m02m06
+scratch,0x44,u16,map_width,Cell grid width; depth at 0x46,main func_80048BEC func_80048C60,m02m06
+scratch,0x48,s16*,map_cells,Cell grid; positive map block and negative floor,main func_80048C60,m02m06
+game,0x7C,u8,life_store,guess: stored energy; 16 life points for each unit,main func_8005F3D0,m02m06
+player,0x172,s8,weapon_brought,Special weapon the player brought; 0 none,main func_80060618,m02m06
+player,0x44F,s8,weapon_on,guess: 1 after equip on the weapon page and 0 after remove,main func_80060618,m02m06
+player,0xB0,s16,life_max,Maximum life; sets the height of the life gauge,main func_8005C9BC func_8005F3D0,m02m06
+subscr,0x0,s8,page,Page of the sub screen; index into D_8008DBB0,main func_8005EC34,m02m06
+subscr,0x4,u8,pick,Entry picked in the page's list,main func_8005F210 func_80060618,m02m06
+subscr,0x5,u8,message_no,Message of a special item or weapon row for the params gauge,main func_8005FAE4 func_800602A4,m02m06
+subscr,0x6,s8,ease_left,Steps left in the gauges' ease,main func_80060248 func_800602A4,m02m06
+hud_panel,0xC,u8,alert_mark_or_scale,Panel 0: blinking mark (0 off; 1 one draw; 2 stays). Bar panels: low 4 bits picture set and high 4 bits scale,main func_8005C9BC func_8005CEFC,m02m06
+hud_panel,0xD,u8,shield_state,Panel 0: life shield 0 up; 1 down; 2 going down; 3 coming back. Panel 1: non-zero shakes,main func_8005C9BC func_8005CCF4,m02m06
+hud_panel,0xE,u8,placed,Non-zero: draw at x and y below instead of the default place,main func_8005C9BC func_8005CEFC,m02m06
+hud_panel,0x14,s16,x,Screen x,main func_8005C9BC,m02m06
+hud_panel,0x16,s16,y,Screen y,main func_8005C9BC,m02m06
+effect,0x3E,u16,scale,Size of a debris piece; halved at each floor hit,main func_80045AB4,m02m06
+effect,0xA,u8,shape,Shape of a debris piece; indexes D_8008A310,main func_80045750,m02m06
+game,0x5C,s16,stage_life,Life shown by the stage gauge: the boss in ST17 and another life in ST0B,func_8005D0FC ST17 ST0B,m02m06
+game,0x5E,s16,stage_life_max,Maximum of 0x5C,func_8005D0FC ST17 ST0B,m02m06
+scratchpad,0x48,ptr,map_grid,s16 per cell: 0 empty; positive a map block number (index into the records at 0x4C); negative a flat floor tile (bits 0x1F00 its height),main func_80021834 func_80049470 func_80048C60,m04m05m08
+scratchpad,0x4C,ptr,map_blocks,Records of 12 bytes of the map blocks by the positive cell number,main func_80021834 func_80049470,m04m05m08
+map_cell,0x6,u16,life,The life word of the map block: low 12 bits 0 pick the second models and the second slab list,main func_80024BAC func_80049470 func_80037C50,m04m05m08
+map_model,0x4,ptr,parts,Slab list of the block while it has life,main func_80049470 func_8004B6AC,m04m05m08
+map_model,0x8,ptr,parts_broken,Slab list of the block when its life is 0,main func_80049470 func_8004B6AC,m04m05m08
+scratchpad,0x46,u16,map_depth,Rows of the map grid,main func_8004B1E0,m04m05m08
+scratchpad,0x50,ptr,exit_list,The stage's exit records (0x18 bytes each),main func_80050C2C,m04m05m08
+scratchpad,0xC0,s16[3],probe,Position being tested and corrected against the map,main func_8004B6AC func_8004E490,m04m05m08
+scratchpad,0xC8,s16[3],probe_from,Position before the move,main func_8004B6AC func_8004E490,m04m05m08
+scratchpad,0xD0,s16[3],probe_move,From the position before the move to the corrected one; made again before each cell,main func_8004B6AC func_80050808,m04m05m08
+scratchpad,0xD8,s16[3],move_total,The whole move as asked for,main func_8004B6AC func_8004BDC8,m04m05m08
+scratchpad,0xF0,s16[3],box_low,Low x y z of the box being pushed out of,main func_8004E304 func_8004F44C,m04m05m08
+scratchpad,0xF6,s8,airborne,Airborne byte worked on during the push-out; shares the word after box_low,main func_8004B6AC func_8004BDC8,m04m05m08
+scratchpad,0xF8,s16[3],box_high,High x y z of the box being pushed out of,main func_8004E304 func_8004F44C,m04m05m08
+scratchpad,0xFE,s8,slide_dir,Slope direction of the last slab shaped (0 to 8),main func_8004A060 func_8004AF28,m04m05m08
+scratchpad,0xFF,u8,contact,Way of the last push only: 1 x+; 2 x-; 4 z+; 8 z-; 0x10 y+ (down); 0x20 y- (up),main func_80050B74 func_80050BB4 func_80050BF4 func_80050808,m04m05m08
+scratchpad,0x100,s16[3],undo_next,Minus the push of this contact; moved to 0x106 after it,main func_8004B6AC func_8004F44C,m04m05m08
+scratchpad,0x106,s16[3],undo,Added to the position after a further contact: takes the push before it back unless cleared,main func_8004B6AC func_80050B74,m04m05m08
+scratchpad,0x118,s16[4],near_cells,Cell indexes listed for the map tests,main func_8004B1E0,m04m05m08
+scratchpad,0x124,s16[6],body_box,x0 x1 z0 z1 y0 y1 of the body being tested,main func_8004B3C0 func_8004E304,m04m05m08
+map_slab,0x4,u16,shape,Low byte: collision shape; high byte non-zero makes it a trigger of that kind,main func_800514FC func_8004BDC8,m04m05m08
+map_slab,0x6,u16,flags,Solid slab: 0x8000 for the player only; 0x4000 slide floor; low four bits go into the hit code. Trigger: its value; 0x8000 tests the point ahead,main func_80049C54 func_8004AF28 func_800514FC,m04m05m08
+actor,0x2C,s16[3],prev_pos,Position of the last frame; start of the move for the map and hit tests,main func_80049C24 func_8004B414,m04m05m08
+actor,0x34,s32[3],prev_pos_fixed,Last frame's 16.16 position,main func_8004B414,m04m05m08
+pl_shot,0x98,u16,hit_radius,Radius of the weapon 1 shot's hit capsule; set by attack level,main func_80043E78 func_800437F8,m04m05m08
+exit,0x0,s16,flags,Low 5 bits: exit number for the lock flags; 0x8000: open with the door object; -1 ends the list,main func_80050C2C func_800519E4,m04m05m08
+exit,0x2,s16,event,Scene started instead of the door (1 to 3); 0 none,main func_80051A78,m04m05m08
+exit,0x4,s16,message,Message shown when the exit is locked,main func_800519E4,m04m05m08
+exit,0x8,s16[4],from,x y z of the trigger slab's centre and the yaw to face it with,main func_80050C2C,m04m05m08
+exit,0x10,s16[4],to,Destination x y z and yaw,main func_80050C2C,m04m05m08
+hud_panel,0xF,u8,refill_timer,Frames counted toward the refill of weapon 1; cleared by each of its shots,main func_8005C8A4 func_8005D97C,m04m05m08
+game,0x54,s8,pad_layout,Number of the pad button layout,main func_80063604,m04m05m08
+debug,0x8,s8,state,0 open; 1 choose; 2 close,main func_800629F0,m04m05m08
+debug,0x9,s8,list_next,List picked with left and right; copied to 0xC each frame,main func_80062B04,m04m05m08
+debug,0xC,s8,list_focus,Which of the five lists takes input,main func_80062B04,m04m05m08
+debug,0xD,s8,row,Cursor row shared by the lists,main func_80062CF0,m04m05m08
+debug,0x10,u8[8][5],lists,Per list: step; cursor at 4; chosen at 6,main func_80062CF0,m04m05m08
+logo,0x0,s8,open,Slot in use,main func_80063FC0 Game_logo_kill,m07m09
+logo,0x1,s8,locked,Opening sent the objects work flag 1; closing sends 2,main func_80063FC0 Game_logo_kill,m07m09
+logo,0x2,s8,type,0 plain list; 1 icon list,main func_80064060,m07m09
+logo,0x4,s8,page,Texture page bits of the draw mode,main func_800640F0,m07m09
+logo,0x5,s8,layer,Ordering table slot,main func_800640F0,m07m09
+logo,0x8,u8*,parts,Part list,main func_800640F0,m07m09
+game,0x14,s32,clear_time,Play time copied by a scene of stage 0x1B; shown as Clear Time,func_80067B7C ST1B_func_801021BC,m07m09
+game,0x59,s8,small_map_off,Non-zero hides the small map; variable 5 of the text commands (options),main func_8005DE28,m07m09
+hud_panel,0x0,u8,flags,1 runs; 2 draws,main func_8005D574 func_8005C2B8,m07m09
+hud_panel,0x10,u32,color,RGB word of an extra life bar,main func_8005D620 func_8005CEFC,m07m09
+hud_panel,0x20,ptr,owner,Record whose life the bar shows,main func_8005D574 func_8005D6E8,m07m09
+moji_task,0x7D,u8,window_state,0 set up; 1 opening; 2 open or closing,main func_8005A874 func_8005AB78,m07m09
+moji_task,0x7E,u8,cols,Window width in 12-pixel cells,main func_8005ACA8,m07m09
+moji_task,0x7F,u8,rows,Window height in 12-pixel cells,main func_8005A874,m07m09
+card_menu,0x4,s8,mode,0 start; 1 save; 2 load; 3 end,main func_80066664 func_80066764,m07m09
+card_menu,0x5,u8,step,0 port; 1 scan; 2 no card; 3 no room; 4 unformatted; 5 files; 6 no data,main func_8006689C,m07m09
+card_menu,0x6,s8,state,State inside the step (cleared as s16 with 0x7),main func_80066764,m07m09
+card_menu,0x7,s8,damaged,A damaged file was found in the scan,main func_8006689C,m07m09
+card_menu,0xC,s32,delay,Frames to wait before card access,main func_8006689C func_80067174,m07m09
+card_menu,0x10,s32,poll,Frames until the card is checked again,main func_80066F40 func_80067174,m07m09
+save_header,0x100,u8,stage_no,Stage number; row of the place names at D_8008CE94 (13 glyphs each),main func_80065064 func_8006689C,m07m09
+save_header,0x101,u8[8],time_text,Play time glyphs shown in the file list,main func_8006689C func_80065064,m07m09
+save_header,0x109,u8,status,In the scan buffers: 0 file read; 1 no file; 2 no file and no room; 3 damaged,main func_8006689C func_80067174,m07m09
+actor,0x180,s16[4],points,Points of an object that its boxes can be measured from,main func_800536B0,m07m09
+actor,0x88,ptr,boxes,Pointer to a pointer to the box cells (x0 x1 z0 z1 slabs count); slabs 0 ends,main func_80052674 func_80052B04,m07m09
+effect,0x8,u8,mode,Pickup (0x87): 0 init; 1 flying; 2 lying; 3 blinking; 4 free; 5 to 7 taken. Debris (0x86): 5 to 7 touched,main func_8004602C func_80045BC8,m10m11
+effect,0x9,u8,act,Blast (0x80) and 0x88: picks the growth routine,main func_800441CC func_800476A4,m10m11
+effect,0xA,u8,size_no,Debris 0 to 5 and pickup 0 to 3: row of the size and speed and box tables,main func_80045CE8 func_80046B34,m10m11
+effect,0xB,u8,timer,Countdown of pickup and puff and effect 0x81,main func_80046438 func_80045038 func_80044998,m10m11
+effect,0xD,s8,blast_row,Blast: row 0 to 3 of the speed and attack tables,main func_80043F70 func_800441CC,m10m11
+effect,0xF,s8,burn,Blast ring kind 6: 1 to 3 damages the player inside by 0x20; 0x30; 0x40,main func_800441CC,m10m11
+effect,0x22,u8,sprite_u,Texture column of a puff: 0x20 0x40 0x60 0x80,main func_80044C94 func_80044D5C,m10m11
+effect,0x24,u16,sprite_size,guess: size of the puff sprite,main func_80044C94,m10m11
+effect,0x2C,s16[3],speed,Speed per frame of debris and pickups,main func_8004622C func_80045CE8,m10m11
+effect,0x32,s16[3],accel,Added to the speed each frame,main func_8004622C,m10m11
+effect,0x3E,s16,size,Scale of a debris piece or pickup; ring size (diameter) of a blast,main func_80045AB4 func_800441CC func_80046890,m10m11
+effect,0x40,u32,color,Packet colour; top byte 2 is semi-transparent,main func_80044998 func_800477A0,m10m11
+player,0x178,s8,arm_state,Step of the arm pose routine,main func_80042770 func_80042F78 func_80042B58,m10m11
+player,0x103,s8,anim2_end,-1 when the second track has ended,main func_80042770 func_80042A40,m10m11
+player,0x198,s32,weapon0_touch,Set by weapon 0's shot when it touches something and cleared by its first and last modes; the arm pose then pushes the player back,main func_80042770 func_80042F78 func_800434F0,m10m11
+player,0x124,u16[16],pad_layout,Button masks of the chosen layout,main func_800425FC,m10m11
+player,0x400,s16[3],part_11_pos,guess: a foot; dash lines and puffs and weapon 0's shot start here,main func_80047EC8 func_80042528 func_800433FC,m10m11
+player,0x418,s16[3],part_14_pos,guess: the other foot,main func_80047EC8 func_80042528 func_800433FC,m10m11
+game,0x1C,u32,money,Money; capped at 999999,main func_80043294,m10m11
+scene,0x0,u8,running,guess: non-zero slides the status display away,main func_8005C2B8,m10m11
+actor,0x88,ptr,solid_boxes,Collision boxes this object offers to others in the solid test,main func_80052674 func_80051BE4,m10m11
+effect,0x24,u16,scale,Sprite size of a main program effect; halved or grown by its modes,main func_80045338 func_80048484,m12
+effect,0x23,u8,sprite_v,Texture v of the sprite cell,main func_80045274 func_80048484,m12
+effect,0x2E,s16,vel_y,Y velocity of kinds 0x86 and 0x87; the pull is at 0x34,main func_800459A0 func_8004676C,m12
+hud_panel,0x9,s8,shield_timer,Life panel: frames left of the gauge's change to red (28) or back (6),main func_8005C9BC,m12
+hud_panel,0xA,u8,mark_frames,Life panel: frames in a row with the alert mark lit while the shield is down,main func_8005C75C,m12
+hud_panel,0xB,u8,still_frames,Life panel: frames in a row the player has not moved while the shield is down,main func_8005C75C,m12
+hud_panel,0xC,u8,alert_mark,Life panel: 0 off; 1 one draw; 2 stays (guess on the word alert),main func_8005C9BC func_8005D4D4,m12
+hud_panel,0xF,u8,shield_broken,Life panel: non-zero keeps the shield down until repaired,main func_8005D98C func_8005D9C4,m12
+hud_panel,0x18,s16,shield_down_frames,Life panel: frames the shield has been down,main func_8005C75C,m12
+hud_panel,0x1C,s16,invulnerable_time,Life panel: while above 0 hits neither drop the shield nor take life,main func_8005D8C4 func_8005D938 Pl_hit_apply,m12
+hud_panel,0x1E,s16,camouflage_time,Life panel: while above 0 sight probes do not notice the player,main func_8005EBD4 func_800364B0,m12
+game,0x1C,s32,money,Money in tens of zenny; capped at 999999,main func_80043294,m12
+game,0x20,s32,spent,Total spent with which = 0,main func_80043294,m12
+game,0x24,s32,spent_other,Total spent with which non-zero (only ST06 passes 1),main func_80043294,m12
+game,0x4C,s32,damage_taken,Total damage to player 0,main func_80043340,m12
+game,0x5C,s16,boss_life,Boss life gauge value,func_8005D0FC ST17,m12
+game,0x5E,s16,boss_life_max,Boss life gauge maximum,func_8005D0FC ST17,m12
+card_menu,0x0,s16,open,1 while the card menu is open; blocks the soft reset,main func_80066664 func_80066750,m12
+card_menu,0x4,u8,mode,0 start; 1 save; 2 load; 3 end; indexes Card_menu_mode_tbl,main func_800665FC,m12
+actor,0x2E,s16,last_y,Y at the last position; the floor test uses the change,main func_80048E6C,m12
+actor03,0x328,u16,work_flags,actor 0x03: 1 action done; 2 takes damage; 4 hit sphere; 8 can be knocked back; 0x10 sees the player; 0x20 timed first rush; 0x40 death fuse,ST00 Actor03_play func_801041B0,s01s02s03
+actor03,0x32A,u16,random,actor 0x03: rand() of this frame,ST00 Actor03_main func_80103FAC,s01s02s03
+actor03,0x32C,s16,timer,actor 0x03: countdown of the current action,ST00 Actor03_act0 to act10,s01s02s03
+actor03,0x32E,s16,param_row,actor 0x03: row of Actor_param_tbl (1 with script bit 0x10),ST00 Actor03_init func_80104078,s01s02s03
+actor03,0x330,u16,contact_attack,actor 0x03: attack put on the hit sphere; 0 = none,ST00 Actor03_main Actor03_act3 Actor03_act10,s01s02s03
+actor03,0x332,s16,damage_sum,actor 0x03: recent damage; one wears off each frame,ST00 func_801041B0 Actor03_play,s01s02s03
+actor03,0x33C,u32,hit,actor 0x03: hit word; low 24 bits damage; 0x38000000 real damage; 0x20000000 heavy; 0x2000000 the attack connected,ST00 func_801041B0 Actor03_act3,s01s02s03
+actor03,0x35C,s16,shoot_rest,actor 0x03: frames before it may shoot again; 30 after a rush,ST00 Actor03_act4 Actor03_act9,s01s02s03
+actor03,0x35E,s16,near_wait,actor 0x03: frames before the close attack again,ST00 Actor03_act10 Actor03_act9,s01s02s03
+actor03,0x360,s16,death_fuse,actor 0x03: frames from death to the blast (4),ST00 Actor03_init Actor03_play,s01s02s03
+actor03,0x362,u16,wake_flag,actor 0x03 variant 0x20: story flag that wakes it (copied from 0x1A),ST00 Actor03_init Actor03_act0,s01s02s03
+actor03,0x36C,s16,turn,actor 0x03: turn step of this frame,ST00 Actor03_act1 Actor03_act7,s01s02s03
+actor03,0x374,ptr,shot,actor 0x03: the shot it spawned,ST00 func_80104078,s01s02s03
+actor03,0xE,u8,next_action,actor 0x03: action to take after the turn action,ST00 Actor03_play Actor03_act2 Actor03_act9,s01s02s03
+actor,0x46,s16,fall_speed,Speed passed as the up argument to Obj_move_by_heading; positive is down,ST00 Actor03_act6 Actor03_act7,s01s02s03
+actor0A,0xC,s16,timer,actor 0x0A routine 2: step countdown,ST00 func_80104544 func_801045EC,s01s02s03
+actor,0x10,ptr,solid_shape,box of an object queued as solid (func_80051B68),ST00 Actor35 init,s01s02s03
+actor19,0x35C,s32,hits,Hit words: flags in the top byte and damage in the low 24 bits; 0x2000000 = its own attack connected; cleared each frame,actor 0x19 main and act5,s01s02s03
+actor19,0x364,s16[3],hit_point,Point (or direction when 0x36A bit 0 is clear) of the hit,ST00 actor 0x19 damage; Hit_pair_check,s01s02s03
+actor19,0x36A,u16,hit_point_is_pos,bit 0 set: 0x364 is a position,ST00 actor 0x19 damage; Hit_pair_check,s01s02s03
+actor19,0x37C,u16,flag_no,actor 0x19: story flag from placement 0x1A,ST00 Actor19 init and tumble,s01s02s03
+actor19,0x348,u16,work_flags,1 action done; 2 takes hits; 4 has hit sphere; 8 can stagger; 0x10 sees player; 0x20 sight probe on; 0x40 random throw; 0x80 dying,ST00 actor 0x19,s01s02s03
+actor19,0x350,u16,attack,guess: low bits of the hit sphere attack word,actor 0x19 main and leap,s01s02s03
+actor19,0x352,s16,damage_pile,Damage piled toward a stagger; falls by 1 a frame,ST00 actor 0x19 play and damage,s01s02s03
+actor1F,0x37C,s32[3],scale,Model scale vector; z grows from 0,ST00 actor 0x1F,s01s02s03
+actor35,0x30C,s32,attack,Attack word of the hit sphere,ST00 actor 0x35,s01s02s03
+actor35,0x310,s16[4],sphere_pos,Centre of the hit sphere,ST00 actor 0x35,s01s02s03
+big_actor02,0x4E0,u16,flags,own flags: 1 action done; 2 takes damage; 4 may be staggered; 8 hit sphere on; 0x10 animate; 0x20 sees player; 0x40 death handled,ST00 Big actor 0x02,s01s02s03
+big_actor02,0x4E2,s16,random,rand() each frame,Big_actor02_main,s01s02s03
+big_actor02,0x4E4,s16,timer,action timer,ST00 Big actor 0x02,s01s02s03
+big_actor02,0x4E6,s16,run_time,guess: time the next run gets; set to 0x3C by the walk and to the time left when a run is cut short,ST00 Big_actor02_act1 and act2,s01s02s03
+big_actor02,0x4EA,s16,damage_pile,damage added up toward a stagger; play and mode 4 count it down,ST00 Big actor 0x02 damage routine,s01s02s03
+big_actor02,0x4F4,s32,hit,hit word: low 24 bits damage; 0x18000000 hits cost life; 0x2000000 stops the run,ST00 Big actor 0x02,s01s02s03
+big_actor02,0x514,ptr,arm_left,shot kind 0x0A at joint 2 (the side names are guesses),ST00 Big_actor02_init,s01s02s03
+big_actor02,0x518,ptr,arm_right,shot kind 0x0A at joint 4,ST00 Big_actor02_init,s01s02s03
+big_actor02,0x51C,s16,shoot_rest,frames before the next arm shot in mode 4,ST00 Big_actor02_act8 act12 mode4,s01s02s03
+big_actor02,0x51E,s16,route_leg,leg of the route (0 to 3),ST00 Big_actor02_act9 act14,s01s02s03
+big_actor02,0x520,ptr,route,pointer to four route legs,ST00 Big_actor02_act9 act14,s01s02s03
+shot0A,0xE,u8,status,1 arm gone; 2 home; 4 stopped; 8 call back; 0x10 fired off; 0x20 flash; 0x40 picks the side it is lobbed to,ST00 Big_actor02_act7,s01s02s03
+actor,0xC,s8,pose_hold,Big actor 0x05: while not 0 the animation is not stepped; a step counts it down,ST00 func_8010D7A4 func_8010CB4C,s04s05
+actor,0xD,u8,step_timer,Frame count of a step,ST00 func_8010CC88 func_8010D144,s04s05
+actor,0xE,s8,pose_set,guess: which motion is playing; a small object picks a row of a height table with it and one of poses,ST00 func_8010CA18 func_801131D8,s04s05
+actor,0x1A,u16,event_flag,Story flag from the placement,ST00 Big_actor04_init,s04s05
+player,0x2C,s16[3],from_pos,While a big actor stands in for the player: its position before the frame,Big_actor05_r1_main,s04s05
+big_actor04,0x4E0,u16,flags,1 action done; 2 takes hits; 4 can be staggered; 8 body hit sphere; 0x10 sees player; 0x20 uses sight probe; 0x40 left its box,ST00 Big_actor04_play,s04s05
+big_actor04,0x4E2,u16,random,New rand() every frame,Big_actor04_main,s04s05
+big_actor04,0x4E8,u16,attack,Attack of the body hit sphere; 0 except in the drop,Big_actor04_main Big_actor04_act4,s04s05
+big_actor04,0x4EA,s16,damage_pile,Damage added up toward a stagger; falls by 1 a frame,ST00 func_8010C35C,s04s05
+big_actor04,0x4F4,u32,hit_taken,Hit words written by the hit test; low 24 bits damage,ST00 func_8010C35C,s04s05
+big_actor04,0x514,s16,shot_wait,Frames until the next shot,ST00 Big_actor04_act3,s04s05
+big_actor04,0x516,s16,drop_wait,Frames until the next drop attack,ST00 Big_actor04_act4,s04s05
+big_actor04,0x518,u16,spin_angle,Put at 0x1F80013C before the model is built,Big_actor04_main Big_actor04_act1,s04s05
+big_actor04,0x51A,u16,spin_rate,Added to the spin angle in action 1,ST00 Big_actor04_act1,s04s05
+big_actor04,0x51C,u16,event_flag,Copy of actor+0x1A,ST00 Big_actor04_init,s04s05
+big_actor04,0x51E,s16,target_y,Floor or ceiling height the jump or drop ends at,ST00 Big_actor04_act5,s04s05
+actor_param_row,0x8,u8,life,Life is 16 times this,ST00 Big_actor04_init,s04s05
+actor_param_row,0x9,u8,stagger,Damage pile that staggers is 16 times this,ST00 func_8010C35C,s04s05
+actor_param_row,0xA,u8,attack,Attack of the drop,ST00 Big_actor04_act4,s04s05
+actor_param_row,0xB,u8,burst,Shots after the first in a burst,ST00 Big_actor04_act3,s04s05
+actor_param_row,0xF,u8,sight_row,Sight probe table row,ST00 Big_actor04_init,s04s05
+actor,0xB,u8,fading,guess: big actor 0x05: while 1 the colour at 0x15E is raised every 4 frames,Big_actor05_r2_main,s04s05
+effect,0xB,u8,count,life counted down on a particle; frame counter on an emitter,ST00 func_80116ED4 Effect02_init,s04s05
+effect,0xD,s8,spawned,0 is an emitter; not 0 is a particle run by mode,Effect02_main,s04s05
+effect,0xE,s8,color_no,guess: colour or z speed by effect kind,ST00 Effect02_init Effect04_init,s04s05
+effect,0x14,s32,tpage_word,guess: texture page and draw bits word (0x3D48002E),ST00 func_80117740,s04s05
+effect,0x18,s32,color,colour and primitive code word (0x2E......),ST00 Effect0F_play,s04s05
+effect,0x1C,s16[3],pos,position,ST00 func_80117B88,s04s05
+effect,0x22,u8[2],uv,texture corner,ST00 func_80118050,s04s05
+effect,0x24,s16,size,sprite size,ST00 Effect0F_mode3 func_80117D80,s04s05
+effect,0x28,ptr,parent,object the effect rides on,ST00 func_80118050,s04s05
+effect,0x2C,s16[3],offset,offset from the parent; turned by its heading,ST00 func_80117D80,s04s05
+eve_work,0xC,s8,duration,palette animation: length of the current step in frames,ST00 func_8011974C,s04s05
+eve_work,0xD,s8,timer,palette animation: frames of the current step,ST00 func_8011974C,s04s05
+eve_work,0x14,ptr,from,palette animation: colours blended from,ST00 func_8011974C,s04s05
+eve_work,0x18,ptr,to,palette animation: colours blended to,ST00 func_8011974C,s04s05
+eve_work,0x1C,ptr,steps,palette step list,ST00 func_8011974C,s04s05
+eve_work,0x20,ptr,step,current palette step,ST00 func_8011974C,s04s05
+shot,0xA0,s32,launch_lift,kind 0x06: upward launch speed; velocity y becomes minus this shifted left 8,ST00 Shot06_init,s06s07s08
+shot,0xA,u8,returned,kind 0x06: 1 once a hit with bit 0x20000000 has sent it off; picks other hit bits after that,ST00 Shot06_play,s06s07s08
+shot,0xD,s8,rest_time,kind 0x06: frames in mode 3; bursts at 30,ST00 Shot06_mode3,s06s07s08
+shot,0xC,u8,flight_time,kind 0x06: frames flying; mode 3 at 0x96,ST00 Shot06_play,s06s07s08
+shot,0xE,u8,part_state,kind 0x0A: bit 0 gone; 2 and 4 and 8 and 0x10 handshake with the owner; 0x20 flash; 0x40 side,ST00 Shot0A_play Shot0A_act4,s06s07s08
+effect,0x26,u16,prerun,kind 0 emitter: how many times the next piece is run at once,ST00 func_80116BB8,s06s07s08
+effect,0x28,s32,rise,kind 0: added to y of each piece every frame,ST00 func_80116A9C,s06s07s08
+effect,0x2C,ptr,emitter,kind 0 piece: the emitter that spawned it,ST00 func_80116BB8,s06s07s08
+effect,0xD,s8,level,kind 0 piece: grey level counting down to 0,ST00 func_80116A9C,s06s07s08
+actor,0x180,s16[4][],part_pos,World point of each model part; 8 bytes a part,ST00 func_80112F70 Shot0A_play,s06s07s08
+actor,0x240,MATRIX[],part_matrix,Matrix of each model part; 0x20 bytes a part (part 3 at 0x2A0),ST00 func_80112E80 Shot0A_play,s06s07s08
+small_obj,0x18,MATRIX,matrix,Rotation and scale,ST00 func_80112B28,s06s07s08
+small_obj,0x38,s16[3],pos,World position,ST00 func_80112D14,s06s07s08
+small_obj,0x44,s32,work,kind 0x03: 16.16 angle or y or z or speed by variant,ST00 func_80112C84 func_80113600,s06s07s08
+small_obj,0x30,s32,hit,kind 0x05: hit word; low 24 bits damage and top bits kind of hit,ST00 func_80114370,s06s07s08
+small_obj,0x44,s16,life,kind 0x05: life of the container,ST00 func_80114370,s06s07s08
+small_obj,0x46,s16,flag_no,kind 0x05: story flag set when a container of low digit 1 or 2 breaks,ST00 Small_obj05_act1,s06s07s08
+camera_script,0x14,s32,target_y,Moved by 0x100000 to jolt the view and by 0x20000 to shake it,ST00 func_80113600 func_8010102C,s06s07s08
+spot_rec,0x0,s8,type,Picks the spot routine; -1 ends the list,ST00 Small_obj06_play,s06s07s08
+spot_rec,0x1,s8,message,Message number,ST00 func_8011466C,s06s07s08
+spot_rec,0x2,s8,left,Left edge of the box in map squares of 512,ST00 func_801159F8,s06s07s08
+spot_rec,0x3,s8,top,Smallest z of the box in map squares,ST00 func_801159F8,s06s07s08
+spot_rec,0x4,u16,width,Width of the box in map squares,ST00 func_801159F8,s06s07s08
+spot_rec,0x6,u16,depth,Depth of the box in map squares,ST00 func_801159F8,s06s07s08
+spot_rec,0x8,s8,step,Step of the spot; cleared by the init routine,ST00 Small_obj06_init,s06s07s08
+spot_rec,0xC,s16,timer,Frames waited in or after the box,ST00 func_80114E98,s06s07s08
+actor,0x44,s32[3],angle_fixed,three 16.16 angles whose whole parts are copied to the rotation at 0x54 (this actor only; not velocity here),ST02 func_801021D8,p001p002
+actor,0xC,u8,variant_wanted,actor 0x27: model variant wanted; 0xD holds the one loaded,ST02 func_80102914,p001p002
+actor,0xD,u8,variant_loaded,actor 0x27: model variant loaded,ST02 func_80102914,p001p002
+actor,0x58,s16,rot_z,z angle written from a table by another actor,ST02 func_80103D8C,p001p002
+big_actor,0xC,u8,anim_hold,non-zero stops position rounding and animation step (big actor 0x06),ST02 func_80103D18,p001p002
+big_actor,0xD,u8,anim_hold,non-zero stops position rounding and animation step (big actor 0x05),ST02 func_801032B8,p001p002
+scene,0x8,u16,shot_part,shot and part read as one value by cue lists,ST02 func_80102C44,p001p002
+effect,0x26,u16,level,effect 0x07 variants 0 and 1: 8.8 brightness falling 0x80 a frame,ST02 func_80105380,p001p002
+effect,0x1E,u16,timer_and_y,effect 0x07 variant 3: screen y and frames left,ST02 func_80105618,p001p002
+effect,0x28,u8*,owner,Kind 0x07 variant 2 follows this object,ST02 func_80105884,p001p002
+effect,0x2C,s32[3],offset,Kind 0x07 variant 2 offset from the owner,ST02 func_80105884,p001p002
+small_obj,0x44,s32,speed_y,16.16; starts at -0x100000 and gains 0x53A0 a frame,ST02 Small_obj0D_main,p001p002
+actor,0xC,s8,target_id,id of the object a scene actor walks to or faces (Obj_work_get),ST03 Actor24_r1_act1 Actor25_r1_act2 Actor26_r1_act2,p003p004
+actor39,0xC,s8,message,Message shown when examined,ST03 Actor39_r1_mode0,p003p004
+actor,0xD,u8,anim_request,In scene-driven actors nonzero means start the animation in byte 0xE; scene code sets both,ST03 Actor09_r2_mode2 Actor24_r4_main,p003p004
+actor,0xE,s8,anim_wanted,Animation the scene asks for,ST03 Actor09_r2_mode2 Actor24_r4_main,p003p004
+actor4E,0xD,s8,roam_range,Range from the start point in units of 128; 0 = no limit,ST03 Actor4E_mode3,p003p004
+actor4E,0x350,u32,home_dist,Distance to the start point >> 7,ST03 Actor4E_mode3,p003p004
+actor4E,0x364,s16[4],home_pos,Start position,ST03 Actor4E_init Actor4E_mode3,p003p004
+actor10,0xC,s8,blocked_frames,Counts frames of map contact; not cleared by a free frame,ST03 func_8010C37C,p003p004
+actor10,0x360,s16[3],spin,Added to the rotation each frame,ST03 func_8010C0B4 func_8010BA38,p003p004
+actor62,0xB,u8,anim_wait,0 for the frame an animation starts; reused as a wait count while the player blocks the way,ST03 Actor62_main func_8010F8E8,p003p004
+actor62,0xC,s8,message,Message shown when talked to,ST03 Actor62_mode4,p003p004
+actor62,0xD,s8,roam_range,Range from the start point in units of 128; 0 = no limit,ST03 Actor62_play,p003p004
+actor62,0xE,s8,scale_no,Index of the scale table; cleared after,ST03 Actor62_init,p003p004
+actor62,0x354,s32,hit_flags,Hit word cleared each frame; 0x20000000 starts the hurt mode,ST03 Actor62_play Actor62_mode6,p003p004
+actor62,0x36C,s16[4],home_pos,Start position,ST03 Actor62_init Actor62_play,p003p004
+actor,0x180,s16[3],head_pos,guess: point a camera shot and the sight test aim at,ST03 func_8010F734 func_8010F8E8,p003p004
+player,0xB0,s16,max_life,Upper limit of life,rock_neo func_80043340; ST03 Eve_work14_mode2,p003p004
+actor,0x9,u8,action,townsperson: 0 stand 1 patrol 2 circuit 3 wander 4-8 talk,ST03 ST04 func_8010A344 func_80109730,p005p010
+actor,0xC,u8,message_no,townsperson: number of the message the actor starts when talked to,ST03 ST04 func_80109448 func_80063BC8,p005p010
+actor,0xD,u8,options,townsperson: bits 0-2 action; 3 run; 4-5 patrol choice row; 4 also long activity range; 5 no floor snap; 6 no turn or gesture while talking; 7 no turn back,ST03 ST04 Npc_init func_80108194 Npc_play func_80109534,p005p010
+actor,0xE,u8,range_x,townsperson: stand: wait row; patrol and circuit: length / 8; wander: reach in x / 16,ST03 ST04 func_80107F98 func_8010813C func_80108E64,p005p010
+actor,0xF,u8,range_z,townsperson: patrol: end facings (nibbles); circuit: turn rate (signed); wander: reach in z / 16,ST03 ST04 func_801082F8 func_80108B9C func_80108E64,p005p010
+actor,0x10,ptr,examine_box,six s16 x0 x1 z0 z1 y0 y1 tested by Pl_examine_check; 0 none,ST03 ST04 Npc_init Pl_examine_check,p005p010
+actor,0xA7,s8,anim_end,negative when the animation has ended,ST03 ST04 func_8010807C func_80109C94,p005p010
+actor,0x348,u16,talk_flags,townsperson: bit 1 can be examined; bit 2 talking,ST03 ST04 func_8010A344 func_80109730,p005p010
+actor,0x34A,u8,talk_saved_anim,townsperson: animation to return to after a talk,ST03 ST04 func_80109448,p005p010
+actor,0x34B,u8,talk_step,townsperson: step of a talk action,ST03 ST04 Npc_act4,p005p010
+actor,0x34C,s16,talk_saved_heading,townsperson: facing to return to after a talk,ST03 ST04 func_80109730,p005p010
+actor,0x34E,s16,talk_turn_rate,townsperson: turn rate of the talk; the side talk keeps a flag here,ST03 ST04 func_80109448 func_80109AF0,p005p010
+actor,0x350,s16,timer,townsperson: frames left; the circuit's turn back reads it as a turn rate,ST03 ST04 func_80108008 func_80108CF4,p005p010
+actor,0x352,s16,home_heading,townsperson: facing at placement,ST03 ST04 Npc_init func_80108648,p005p010
+actor,0x354,s16[3],home_pos,townsperson: position at placement,ST03 ST04 Npc_init func_801089C8,p005p010
+actor,0x35C,s16,patrol_back,townsperson: patrol: walking the way back; circuit: on the second side; wander: reach in x,ST03 ST04 func_80108560 func_801089C8 func_801090E8,p005p010
+actor,0x35E,s16,patrol_left,townsperson: patrol: frames of line left; circuit: on a half turn; wander: reach in z,ST03 ST04 func_801082F8 func_801089C8,p005p010
+actor,0x360,s16,circuit_left,townsperson: circuit: frames left on the side; wander: saved step (never read),ST03 ST04 func_801089C8 func_801092B0,p005p010
+actor,0x362,s16,circuit_reversed,townsperson: circuit: going round the other way; wander: saved animation (never read),ST03 ST04 func_80108CF4 func_801092B0,p005p010
+actor,0x364,s16,turn_target,townsperson: circuit: facing to turn round to,ST03 ST04 func_8010885C func_80108CF4,p005p010
+actor,0x366,s16,step_count,townsperson: patrol and circuit: length of a side in frames; wander: step after a turn,ST03 ST04 func_8010813C func_80109358,p005p010
+actor,0x368,u16,active_range,townsperson runs only while the player is within this in x and z (5000 or 10000),ST03 ST04 Npc_init Npc_play,p005p010
+small_obj,0x10,ptr,examine_box,six s16 x0 x1 z0 z1 y0 y1 tested by Pl_examine_check; 0 none,ST04 Small_obj19_init Pl_examine_check,p005p010
+small_obj,0x3E,s16,param,kinds 0x19 and 0x1C: placement word moved to 0x44 and cleared by the init,ST04 Small_obj19_init Small_obj1C_init,p005p010
+small_obj,0x44,s32,need_flag,kinds 0x19 and 0x1C: story flag the contents need; 0 none (kind 0x19 variant 2 keeps a pointer to its owner here),ST04 func_801099D8 func_8010967C,p005p010
+small_obj,0x48,s32,hit_words,cleared each frame; bit 0x20000000 and bit 31 are tested,ST04 func_80109254,p005p010
+small_obj,0x0C,s8,taken_flag_no,kinds 0x19 and 0x1C: story flag 0x400 plus this is set once zenny or an item is taken,ST04 func_801092F8,p005p010
+small_obj,0x0D,s8,contents,kinds 0x19 and 0x1C: 0 message; 1 nothing to give (kind 0x19 shows message 0xE when hit); top bit zenny; else an item,ST04 func_801092F8 func_801094D8 Small_obj1C_mode2,p005p010
+small_obj,0x0E,s8,amount,kinds 0x19 and 0x1C: message number or item number or low byte of the zenny; -1 none,ST04 func_801092F8 Small_obj1C_mode2,p005p010
+shot,0x74,s8,airborne,kind 0x2C: 1 while it flies (step 1); 0 at rest,ST04 Shot2C_play,p005p010
+talk,0x5,u8,message_no,number of the message being shown (0x800987B5),ST04 Eve_work15_play func_80063BC8,p005p010
+player,0xC,s8,script_no,Entry of the scene's player table that runs (scenes 0x60 and 0x61),ST03 func_80104A74 func_80104F1C,p006p007p008
+player,0xD,s8,script_step,Step of the scene's player routine,ST03 func_801048E0 func_80104D04,p006p007p008
+player,0xE,s8,script_timer,Frame count of the scene 0x60 player routine,ST03 func_801048E0,p006p007p008
+actor,0xD,u8,order,guess: byte a scene writes to steer an actor (with 0xE),ST03 func_80103EBC func_801044A4,p006p007p008
+actor,0xE,u8,order_step,guess: second byte of that order,ST03 func_80103EBC func_801044A4,p006p007p008
+actor,0xC,s8,carrying,actor 0x00 routine 0: non-zero while a shot is carried (high bits of the placed byte),ST03 func_80105360 func_80105694,p006p007p008
+actor,0xD,s8,repeat,actor 0x00 routine 0: times left to repeat action 13 or 14,ST03 func_80105694,p006p007p008
+actor,0x348,u16,flags,actor 0x00 routine 0: 1 action done; 2 body hit sphere; 4 takes hits; 8 may react to a hit; 0x10 goes after or away from the player (setter unknown); 0x20 no shadow,ST03 func_80105178 func_80105694 func_80107978,p006p007p008
+actor,0x34A,s16,random,actor 0x00 routine 0: rand() each frame,ST03 func_80105178,p006p007p008
+actor,0x34C,s16,timer,actor 0x00 routine 0: frames left in the step,ST03 func_80105BF8 func_80106508,p006p007p008
+actor,0x350,u16,attack,actor 0x00 routine 0: attack value of the body hit sphere; non-zero during the attack jump,ST03 func_801065F8 func_80105178,p006p007p008
+actor,0x352,u16,damage_sum,actor 0x00 routine 0: hit damage added up toward a knock-away,ST03 func_80107978,p006p007p008
+actor,0x35C,u32,hit_word,actor 0x00 routine 0: reply of the body hit sphere; low 24 bits damage; 0x38000000 an attack hit,ST03 func_80107978,p006p007p008
+actor,0x380,ptr,carried,actor 0x00 routine 0: the carried shot,ST03 func_80105360 func_80105900,p006p007p008
+shot,0xC,s8,message_no,kinds 0x11 (variant 1) and 0x15: number of the message shown when examined,ST03 Shot15_act0 func_80111EBC,p006p007p008
+shot,0xCC,ptr[4],blockers,kind 0x11 variant 0: four objects; a blocked bit clears once one is no longer kind 0x33,ST03 func_80111ABC,p006p007p008
+shot,0xDC,s32,leg_length,kind 0x11 variant 0: distance to the path point,ST03 func_801111A4 func_8011121C,p006p007p008
+shot,0xE4,s16,goal_heading,kind 0x11 variant 0: heading of the next stretch,ST03 func_8011121C func_8011137C,p006p007p008
+shot,0xEA,s16,speed_top,kind 0x11 variant 0: top speed,ST03 func_8011121C func_80111930,p006p007p008
+shot,0xEC,u8,path_point,kind 0x11 variant 0: point it heads for,ST03 func_8011121C func_80111524,p006p007p008
+shot,0xEE,u8,blocked_bits,kind 0x11 variant 0: one bit for each waiting place,ST03 func_80111524 func_80111ABC,p006p007p008
+shot,0xDC,s16,bob_phase,kind 0x1A: sine phase (+0x22 a frame),ST03 Shot1A_act0,p006p007p008
+shot,0xDE,s16,floor_y,kind 0x1A: followed floor height,ST03 Shot1A_init Shot1A_act1,p006p007p008
+shot,0xE0,s16,height,kind 0x1A: offset from the floor; up is negative,ST03 Shot1A_act1,p006p007p008
+shot,0xE6,s16,size,kind 0x1A: scale of the model (high half of the word at 0xE4),ST03 Shot1A_main Shot1A_act2,p006p007p008
+shot,0xE8,s32,hit_word,kind 0x1A: hits received; written by the test of its hit sphere,ST03 Shot1A_play,p006p007p008
+small_obj,0x18,s32[8],matrix,Model matrix,ST03 Small_obj0B_init Small_obj38_init,p006p007p008
+small_obj,0x44,ptr,first_face,kind 0x0B: first quad of the model (12-byte faces),ST03 Small_obj0B_init,p006p007p008
+scene,0x6,u8,step,Step inside a scene routine (byte 4 picks the routine),ST05 func_801052D8 func_80103B10 func_801038C4,p009p018
+sce_task,0x0,u8,flags,Bit 0: the slot runs each frame,ST05 func_8010602C func_80106074,p009p018
+sce_task,0x1,u8,index,Slot number,ST05 func_80106098,p009p018
+sce_task,0x2,u8,step,Step of the running task,ST05 func_8010573C,p009p018
+sce_task,0x4,ptr,run,Routine called with the slot,ST05 func_8010602C,p009p018
+sce_task,0x8,s16,timer,Frame countdown of the task,ST05 func_80103E68 func_80105944,p009p018
+actor,0x360,s16,saved_step,townsperson wander: step saved when the player gets in the way,ST05 func_8010EB2C,p009p018
+actor,0x362,s16,saved_anim,townsperson wander: animation saved with it,ST05 func_8010EB2C,p009p018
+actor,0x350,u16,timer,Frames left in the townsperson wander step,ST05 func_8010EB2C,p009p018
+shot,0xE,s8,attack,shot 0x01: attack given to the hit sphere,ST05 Shot01_init Shot01_play,p009p018
+shot,0xF,u8,options,shot 0x01: 1 animated and ends in a blast instead of a puff; 2 small; 4 no block damage; 8 second frame table; 0x10 other colour and attack; 0x20 short life,ST05 Shot01_init Shot01_play Shot01_free,p009p018
+shot,0xBC,s32,hit,shot 0x01: hit word of its sphere; 0x02000000 sends it to removal,ST05 Shot01_play,p009p018
+actor00_r1,0x368,u16,flags,1 leave (play frees it); 2 message 0 shown,ST04 ST05 func_80104E28 func_80104CB8,p009p018
+actor00_r1,0x374,s16[3],target,point walked to (0x374 x and 0x378 z),ST04 ST05 func_80104BA8 func_80104E28,p009p018
+actor09_r4,0x348,u16,flags,1 action done; 2 may be examined,ST04 ST05 Actor09_r4_play func_80105A8C,p009p018
+actor13_r2,0x348,u16,flags,1 action done; 2 cleared and 4 set when life runs out (both also set at the start); 8 hit sphere on; 0x10 may be examined; 0x40 side of the side walk,Actor13_r2_main Actor13_r2_play func_80107850,p009p018
+actor13_r2,0x384,u16,walk_area,current rectangle 0-3 and row of the action weights,ST04 ST05 Actor13_r2_act2 func_801076F0,p009p018
+actor13_r2,0x386,u16,extra_yaw,yaw added at 0x1F800132 when the model is built,Actor13_r2_main Actor13_r2_act5,p009p018
+actor,0x35C,s32,hit_in,guess: hit words; low 24 bits damage,ST04 ST05 func_801077E8,p009p018
+actor,0x64,s16,turn_rate,step given to Vec_turn_step each frame,ST04 ST05 Actor09_r4_act0 func_80105C08,p009p018
+actor,0x35C,s32,hit,actor 0x00: hit word; low 24 bits damage; bits 0x38000000 lower life; cleared each frame,ST05 func_8010B5BC,p011p012p013
+actor,0x37E,s16,keep_timer,actor 0x00 r1: frames before it may be freed for distance (0x12C),ST05 Actor00_r1_play,p011p012p013
+actor,0xD,s8,anim_req,actor 0x05 r1: non-zero asks for the animation in byte 0xE,ST05 func_8011A988,p011p012p013
+actor,0x372,s16,joint_yaw,Extra joint angle passed to Obj_model_build_yaw through 0x1F800132,ST05 func_8010FF58,p011p012p013
+scene,0x7,u8,cue_flag,Hand-over byte between actors of a running scene: actor 0x00 r3 writes 3 and big actor 0x09 r7 waits for it and writes 4; actor 0x07 r7 writes 1,ST05 Actor00_r3_mode2 Actor07_r7_mode2 Big_actor09_r7_mode3,p011p012p013
+actor,0xD,u8,base_id,Actor 0x1A: id of the actor it rides; later the partner's variant during a pass,ST05 Actor1A_init Actor1A_act7,p011p012p013
+actor,0xF,u8,options,Actor 0x1A: bit 0x40 holds the passed object; bit 0x01 alerted (by damage or by the attack in turns),ST05 Actor1A_act2 Actor1A_act7 Actor1A_act3,p011p012p013
+actor,0xCA,s16,flight_time,Frames until the object thrown at this actor arrives; written by Obj_throw_at,ST05 Actor1A_act7,p011p012p013
+race,0xC,u8,next_gate,Small object 0x32: number of gates passed,ST05 func_8012B788,p011p012p013
+race,0xD,u8,clock_stop,Frames the race clock stays stopped; set to 30 by a bonus cone,ST05 Small_obj32_act1 func_80124F9C,p011p012p013
+race,0xF,u8,course,Chosen course 0 to 2,ST05 Small_obj32_act0,p011p012p013
+race,0x48,s32,time,Run time in frames at 30 a second,ST05 Small_obj32_act1 func_8012BA14,p011p012p013
+game,0x84,record[9],race_best,Three best times of each course; 16 bytes: time u32 then name u16[4] then 4 bytes,ST05 func_8012BA14,p011p012p013
+game,0x90,s32,race_rank,Rank of a course 0 (D) to 3 (A); in the first record's last word; stride 0x30 per course,ST05 func_8012C344,p011p012p013
+course,0x0,ptr,gates,Course record of 0x34 bytes: gates then 0x4 bonus points,ST05 func_8012B544,p011p012p013
+course,0x8,u32[4],time_limit,Frames by rank,ST05 Small_obj32_act1,p011p012p013
+course,0x18,u32[3],prize,Zenny for ranks D to B; 0x24 is the base for rank A,ST05 func_8012B948,p011p012p013
+course,0x28,u8,prize_item,Item given for the first rank A win,ST05 func_8012C4F4,p011p012p013
+course,0x2C,s16[3],start,Start x and z and heading,ST05 func_8012B680,p011p012p013
+actor,0x308,u16,flags,Actor 0x1C work: 1 action done; 2 takes damage; 4 destroyed; 0x10 sight on player; 0x20 saw player and backs away; 0x40 turning at a junction backward; 0x100 moving backward; 0x200 no path setup,ST05 Actor1C_play func_80115430,p011p012p013
+actor,0x30A,u16,seed,rand() of this frame,ST05 Actor1C_main,p011p012p013
+actor,0x31C,u32,hit,Hit word of the hit sphere: damage in low 24 bits  types 0x38000000,ST05 func_80116254,p011p012p013
+actor,0x33C,ptr,partner,Actor 0x1C: the actor 0x1A made by its init,ST05 Actor1C_init,p011p012p013
+actor,0x340,ptr,node,Path node driven to (20 bytes: id; x; z; width; depth; 4 exits),ST05 func_80114DB8 func_80115E98,p011p012p013
+actor,0x344,ptr,prev_node,Path node last reached,ST05 Actor1C_act3 func_80116528,p011p012p013
+actor,0x348,s16[3],target,Point of the node driven to,ST05 func_80114DB8,p011p012p013
+actor,0x351,u8,from_node,Id of the node last reached,ST05 func_80115E98,p011p012p013
+actor,0x352,s8,path_dir,Exit index (0 to 3) taken,ST05 func_80116528,p011p012p013
+actor,0x358,u16,blocked,Bit 0x8000>>side marks a way not to pick,ST05 func_80115E98,p011p012p013
+actor,0x35A,s16,cooldown,Frames before the player is reacted to again,ST05 func_80115430,p011p012p013
+actor,0x35C,s32,wait_life,Life in modes 4 and 6 (0x140),ST05 func_80116380,p011p012p013
+actor,0x352,s16,look_yaw,Actor 0x24 r2: joint angle copied to 0x1F800132,ST05 Actor24_r2_act2,p011p012p013
+actor,0x36A,u16,seed,Actor 0x28 r1: rand() of this frame,ST05 Actor28_r1_play,p011p012p013
+actor,0x36C,s16,timer,Actor 0x28 r1: frame countdown,ST05 Actor28_r1_act1,p011p012p013
+actor2A,0xD,s8,idle_anim,number of the idle animation 0-4,ST05 Actor2A_play,p014p015
+actor2A,0xE,s8,idle_time,frames into the idle animation,ST05 Actor2A_play Actor2A_mode2,p014p015
+actor32,0x328,u16,flags,1 action done; 2 takes hits; 4 hit this frame; 8 may watch the player; 0x10 wait; 0x20 and 0x40 turning; 0x80 attack; 0x100 tipped; 0x200 dying; 0x400 falling; 0x800 near sound played,ST05 Actor32_play,p014p015
+actor32,0x32A,s16,random,rand() each frame,Actor32_main,p014p015
+actor32,0x32C,s16,timer,frame countdown of the action,ST05 Actor32_act1 Actor32_act2 Actor32_act3,p014p015
+actor32,0x32E,s16,wait,countdown of flag 0x10,ST05 func_8011948C,p014p015
+actor32,0x33A,s16,rise_speed,speed upward toward the target height; 8 to 0x18,ST05 func_80119BE0,p014p015
+actor32,0x33C,s16,sink_speed,speed downward toward the target height; 8 to 0x18,ST05 func_80119BE0,p014p015
+actor32,0x348,s32,hits,hit word of the hit sphere: low 24 bits damage,ST05 func_801193C8,p014p015
+actor,0xAC,u8,anim_want,animation to set; 0xAD holds the one set last,Actor32_play Actor32_main,p014p015
+actor,0x440,u16,work_flags,big actor 0x00: 1 action done; 2 takes hits; 4 damage may pile up; 8 hit spheres on; 0x10 step the animation; 0x40 blast line running or (during a jump) a run follows; 0x80 limb shadows; 0x100 body shadow; 0x200 and 0x400 low life,ST05 Big_actor00_main func_8011DA0C,p014p015
+actor,0x442,s16,random,big actor 0x00: a new rand() each frame,ST05 Big_actor00_main,p014p015
+actor,0x44A,s16,damage_pile,big actor 0x00: damage on the first limb; falls by 1 a frame,ST05 Big_actor00_play func_8011DA0C,p014p015
+actor,0x520,s32,player_dist_root,big actor 0x00: square root of the distance at 0x80,ST05 Big_actor00_main,p014p015
+actor,0x528,u8,shot_mode,big actor 0x00: bit 0 lobbed; bit 1 faster and wider spread; also the high-jump switch in action 5 and the fast-spin switch in action 9,ST05 func_8011C9B0,p014p015
+actor,0x52C,u8,player_box,big actor 0x00: box of the box table that the player is in (16 none),ST05 Big_actor00_main,p014p015
+actor,0x52D,u8,spot_now,big actor 0x00: which of the first four boxes it is in,ST05 Big_actor00_main,p014p015
+actor,0x52E,u8,spot_next,big actor 0x00: spot it goes to next,ST05 func_8011D580,p014p015
+actor,0x520,ptr,partner,big actor 0x09 routine 5: the live actor of kind 0x2A,ST05 Big_actor09_r5_init,p014p015
+actor,0x524,s32,shadow_on,big actor 0x09 routine 5: main queues its shadow when not 0,ST05 Big_actor09_r5_main,p014p015
+effect,0xD,u8,is_particle,effect 0x0B: 0 emitter; 1 particle made by an emitter,ST05 Effect0B_main func_8012CC84,p016p017
+effect,0x9,u8,emit_count,effect 0x0B emitter: counter that advances at random; emits on multiples of 4 8 or 16,ST05 func_8012CC84 func_8012CEB8,p016p017
+effect,0xE,s8,life,frames left of a particle; also the life a variant 3 emitter hands down,ST05 func_8012CD7C func_8012D420,p016p017
+effect,0xF,u8,rise_speed,effect 0x0B variant 3: units risen a frame; variant 2 emitter runs only while 1,ST05 func_8012D420 func_8012D11C,p016p017
+effect,0x14,u32,sprite_texture,CLUT and texture page of a sprite effect (read by Sprite_draw),ST05 func_8012CC84,p016p017
+effect,0x18,u32,sprite_color,GPU code and colour of a sprite effect; particles subtract from it to darken,ST05 func_8012CD7C Sprite_draw,p016p017
+effect,0x1C,s16[3],sprite_pos,position of a sprite effect,ST05 func_8012CC84 Sprite_draw,p016p017
+scene,0xA,u8,flags,scene 0x05: bit 0 skippable; 0x10 slot 0 big actor freed; 0x20 slot 1 actor freed; one cue reuses the byte as a list position,ST05 Scene05 func_80101420,p016p017
+actor,0x500,u16,face_flags,big actor 0x09 r6: bit 0 animation runs; bit 2 mouth talks,ST05 Big_actor09_r6_main func_8011F5A0,p016p017
+actor,0x50C,s16,eyes_picture,big actor 0x09 r6: picture of model part 0xF,ST05 Big_actor09_r6_act1,p016p017
+actor,0x510,s16,mouth_picture,big actor 0x09 r6: picture of model part 0x11,ST05 Big_actor09_r6_act1 func_8011F5A0,p016p017
+scene,0x6,u8,skip_state,scene 0x07: how the last step was reached: 0 cues ended; 1 skip on the way in; 2 skip in the cues,ST05 func_80102BDC func_80102E3C,p016p017
+scene,0x7,u8,camera_on,per-scene flag: scene 0x58 runs the camera script while non-zero,Scene58_main func_801066D4,p016p017
+scene,0xA,u8,skip_allowed,scene 0x58: 1 while a button may skip,func_801067A0 Scene58_main,p016p017
+camera,0xA4,s32,offset_y,scripted camera (0x800BC730): 16.16 offset added to the height of both the camera and its target; used to shake,Scene06_main func_8001E550,p016p017
+shot04,0xD8,u8,turn_from_dir,Quarter heading at the start of the arc: 0 -z; 1 -x; 2 +z; 3 +x,ST05 func_8012114C func_80121314,p019p020
+shot04,0xD9,u8,direction,Quarter heading after the turn: 0 -z; 1 -x; 2 +z; 3 +x,ST05 func_8012114C func_8012A16C func_8012A3A8,p019p020
+shot04,0xDA,u8,node,Route node being driven to,ST05 func_801218A4 func_80121314,p019p020
+shot04,0xDB,u8,route_flags,1 slowing and limit 0x140; 2 car ahead; 4 very close; 0x10 stopping; 0x20 waiting; 0x40 timed wait,ST05 func_801214A0 func_80129E84 func_8012A83C,p019p020
+shot04,0xDC,s16,speed_limit,Speed eased toward,ST05 Shot04_init func_801214A0 func_8012A83C,p019p020
+shot04,0xDE,u16,arc_angle,0 to 0x400 through a quarter turn,ST05 func_8012114C Shot04_act2,p019p020
+shot04,0xE0,s16,gap,Grid distance to the node or to a nearer car ahead; 0x7FFF while turning,ST05 func_801214A0 Shot04_act2 func_8012A16C,p019p020
+shot04,0xE2,s16[2],arc_center,World x and z of the turn centre,ST05 func_8012114C func_80121314,p019p020
+shot04,0xE8,s16,wait_timer,Frames of a timed wait; also counts clear frames,ST05 func_80129E84 func_8012A83C,p019p020
+shot,0x4C,s16,accel,Acceleration added to the forward speed at 0x44,ST05 func_801214A0 Shot22_act1,p019p020
+shot06,0x9C,s32,hit,Hit words of kind 0x06 (launch speed before mode 0),ST05 Shot06_main,p019p020
+shot22,0xB8,ptr,partner,Variant 1 spawned with it; later the blast effect,ST05 func_801260D0 func_80126160 func_80126440,p019p020
+shot22,0xD,u8,effect_wait,Frames before the next effect,ST05 func_801267B0,p019p020
+shot11,0xEC,u8,path_point,Point of the path being driven to,ST05 func_80123718,p019p020
+shot1F,0xE,s8,race_id,Object id of the race controller,ST05 func_80124F9C,p019p020
+shot1F,0xF,s8,gate_no,Number of the gate the cone marks,ST05 func_80124F9C,p019p020
+player,0x508,u8,weapon2_special,Sets the spread of the weapon 2 shot,ST05 Shot2E_init,p019p020
+player,0x507,u8,weapon2_repeat,From 3 the shot is faster,ST05 Shot2E_init,p019p020
+small_obj18,0xC,u8,state_bits,Vending machine: 1 sold out; 2 broken; 4 to be freed; 8 struck with hit bit 31,ST05 func_801283B0,p019p020
+small_obj18,0xD,s8,slot,Vending machine: its number for the story flags 0x681+4n,ST05 Small_obj18_init,p019p020
+small_obj,0x48,s32,hit_word,Hit words given to Hit_sphere_add (kinds 0x18 0x1E 0x23),ST05 Small_obj18_play,p019p020
+actor,0x32C,u16,work_flags,Actor 0x20: 1 pick next action; 2 takes damage; 8 hit sphere; 0x10 posed by own code; 0x100 joints spin opposite; 0x200 attack next; 0x400 charge next; 0x1000 turn away next,ST06 Actor20_main func_801107A0,p022p023
+actor,0x32E,s16,random,Actor 0x20: rand() each frame,ST06 Actor20_main,p022p023
+actor,0x330,s16,timer,Actor 0x20: countdown of the running action,ST06 Actor20 actions,p022p023
+actor,0x340,s32,hit_word,Damage in low 24 bits; cleared each frame,ST06 func_80110AF0,p022p023
+actor,0x365,s8,turn_side,Actor 0x20: -1 0 or 1,ST06 Actor20_act2,p022p023
+actor,0x328,ptr,carrier,Actor 0x20 carried: object whose position it copies,ST06 func_80110498 Small_obj13 spawn,p022p023
+actor,0xC,u8,script_bits,Actor 0x20: 2 starts held by another actor; 0x10 starts the scene part (mode 3); bit 0 set on death = remove me,ST06 Actor20_init Actor20_mode2,p022p023
+game,0x28,u32,repair_paid_city_hall,Total 500; message 0x6C,ST06 func_8010E4C4,p022p023
+game,0x2C,u32,repair_paid_bank,Total 200; message 0x6D,ST06 func_8010E4C4,p022p023
+game,0x30,u32,repair_paid_police,Total 250; message 0x6E,ST06 func_8010E4C4,p022p023
+game,0x34,u32,repair_paid_library,Total 200; message 0x6F,ST06 func_8010E4C4,p022p023
+game,0x3C,u32,repair_pool_condos,180 per ruined block; message 0x70,ST06 func_8010E4C4,p022p023
+game,0x38,u32,repair_pool_houses,150 per ruined block; message 0x71,ST06 func_8010E4C4,p022p023
+actor23,0x328,ptr,partner,actor it holds (kind 0x20); 0 none,ST06 Actor23_act2 Small_obj13_mode2 func_80119B78,p022p023
+actor23,0x32C,u16,work_flags,1 pick action; 2 takes damage; 8 hit sphere; 0x10 step animation; 0x80 ordered to attack; 0x100 ordered to patrol; 0x200 no height correction; 0x400 on a run,ST06 Actor23_play Actor23_act2 func_80119C8C,p022p023
+actor23,0x330,s16,timer,frames,ST06 Actor23_act1 Actor23_mode2,p022p023
+actor23,0x334,u16,attack,Actor_param_tbl row byte 0xA,ST06 func_80111D54,p022p023
+actor23,0x340,s32,hit_word,hits on its sphere; cleared each frame,ST06 Actor23_play func_80111DF0,p022p023
+actor23,0x360,s32,player_range,square root of the squared player distance,ST06 Actor23_main,p022p023
+actor23,0x364,ptr,path,two ends and eight stops,ST06 Actor23_init Actor23_act2,p022p023
+actor23,0x36A,u8,path_side,which end it flies from,ST06 Actor23_act2,p022p023
+actor,0xC,u8,requests,group members: 1 remove me; 2 new partner; 4 killed; 8 let partner go,ST06 Small_obj13_mode2 Actor23_act2,p022p023
+actor,0x352,s16,extra_yaw,guess: added turn of one part (0x1F800132),ST06 Actor24_r3_play Actor24_r3_act2,p022p023
+actor2E,0x2C8,s16[4],start_pos,where it shot from,ST06 Actor2E_init Actor2E_mode3,p022p023
+actor2E,0x2D0,s32,hit_word,hit words of the head sphere,ST06 func_80114F48 func_80114F10,p022p023
+actor2E,0x2D8,s32,segment_mask,bit per live segment,ST06 func_80114FA8 Shot16_play,p022p023
+actor,0xFC,u8,part1_mesh,mesh number of part 1 (part entries of 4 bytes from 0xF8); swapped to animate a part,ST06 func_80114880 Actor2F_main func_801157A0,p022p023
+actor,0xD,u8,anim_hold,Animation is not stepped while nonzero (big actor 0x0B),Big_actor0B_main,p024p026
+actor,0x4E0,struct,face_tracks,Big actor 0x0B: two face tracks (index; picture; last picture) and their two script pointers,ST06 func_80116A8C func_80116AD4,p024p026
+actor,0x440,u16,own_flags,Big actor 0x0D r1: 1 action done; 2 body sphere; 4 takes hits; 8 sums damage; 0x20 animation runs; 0x40/0x80 part spheres; 0x100 was hit; 0x400 heading to target point; 0x800 hurt,ST06 Big_actor0D_r1_play func_80118B2C,p024p026
+actor,0x44A,s16,damage_sum,Big actor 0x0D r1: summed damage; takes 1 off each frame,ST06 func_80118B2C Big_actor0D_r1_play,p024p026
+actor,0x44C,u16,attack_delay,Big actor 0x0D r1: frames before the next attack pick,ST06 Big_actor0D_r1_act_tbl,p024p026
+actor,0x4B8,s32,contact,Result of func_8004B414 each frame (big actor 0x0D r1),ST06 Big_actor0D_r1_play,p024p026
+actor,0x4BC,s32,ahead_hit_code,Map hit code of the block ahead,ST06 func_80118708,p024p026
+actor,0x4C8,u16,launch_count,Action 2 uses since the last shoot; at 2 chase picks shoot,ST06 func_80117BF0 func_8011837C,p024p026
+actor,0x4CC,s32,target_cell,Map cell at the target point,ST06 Big_actor0D_r1_init,p024p026
+actor,0xD,u8,next_action,Big actor 0x0D r1: action taken when action 1 or 6 reports done,ST06 Big_actor0D_r1_play Big_actor0D_r1_act1 Big_actor0D_r1_act6,p024p026
+effect,0xD,u8,set_up,Effect 0x0C: 0 until the first-frame routine has run,Effect0C_main,p024p026
+effect,0xE,u8,group,Effect 0x0C: which of the six groups,ST06 func_801215CC,p024p026
+effect,0xF,u8,on,Effect 0x0C: 1 makes it run and draw,ST06 func_8011B4E0 func_801216D8,p024p026
+effect,0x26,u16,alt_restart,Effect 0x0C: 1 restarts sprites at the other height,ST06 func_8011B4E0 func_801216D8,p024p026
+player,0xC,u8,script_no,Index of the scripted routine run for the player in a scene (stored as D_800B51BC),ST06 func_80106720 func_801067CC,p024p026
+player,0xD,u8,script_step,Step inside the scripted routine,ST06 func_80106618 func_80107F24,p024p026
+player,0xE,u8,script_timer,Frame counter of the scripted routine,ST06 func_80106618 func_80107F24,p024p026
+scene,0xB,u8,part_done,Set by a cue routine to end a part of the scene,ST06 func_80104344 Scene13_main,p024p026
+scene,0xA,u8,skip_ok,1 while the scene may be skipped; cue routines clear it before an area change or a fade out,ST06 Scene13_main func_801075A0,p024p026
+actor,0x8,u8,mode,In the actors spawned by scenes of ST06 mode 2 moves by heading and starts the animation asked for,ST06 func_801045B4 func_80104084,p024p026
+scene,0x6,u8,substep2,Step inside scene 0x0D step 0 and inside a cue routine,ST06 func_80101AF4 func_8010305C,p025p027
+scene,0xA,u8,skip_flags,Bit 0 set when the skip button is taken; bit 7 blocks it (scene 0x10),ST06 func_80102C5C func_8010313C,p025p027
+scene,0xB,u8,variant,Variant of scene 0x10 picked from story flags,ST06 func_80102A70 func_80102B3C,p025p027
+scene_task,0x0,u8,flags,Bit 0: the slot runs each frame,ST06 func_80102388 Scene0D_main,p025p027
+scene_task,0x2,u8,step,Step of the task routine,ST06 func_80101DAC func_80101F1C,p025p027
+scene_task,0x4,ptr,run,Routine of the task,ST06 func_80102388,p025p027
+scene_task,0x8,s16,timer,Frame countdown,ST06 func_80101DAC func_8010205C,p025p027
+homing_shot,0xB8,ptr,target,Point (s16 x y z) the shot turns toward,ST06 ST07 Shot00_play,p025p027
+homing_shot,0xCC,s16[4],aim,Unit direction of flight,ST06 ST07 Shot00_init Shot00_play,p025p027
+homing_shot,0xD4,s16[4][4],trail,Last four positions,ST06 ST07 Shot00_play func_8011C0CC,p025p027
+homing_shot,0xC4,s32,hit_word,Written by the hit test through Hit_sphere_add; top byte set = touched an object; cleared each frame,ST06 ST07 Shot00_init func_8011BF08,p025p027
+homing_shot,0xC,u8,count,Shot 0x00: frames before the second sound,ST06 ST07 func_8011BE3C func_8011BE74,p025p027
+shot0F_extra,0x0,u16,flags,Bit 0 set while it can lose life; extra record is at actor 0xCC,ST06 ST07 Shot0F_init func_8011EEBC,p025p027
+shot0F_extra,0x2,s16,circle_angle,Angle on the circle,ST06 ST07 Shot0F_play,p025p027
+shot0F_extra,0x4,s16,bob_phase,0 to 0x3F index into Sin64_tbl,ST06 ST07 Shot0F_init Shot0F_play,p025p027
+shot0F_extra,0x8,s32,life,Starts at 0x180,ST06 ST07 Shot0F_init func_8011EEBC,p025p027
+shot0F_extra,0x10,s32,hit_word,Low 24 bits are the damage taken,func_8011EEBC Shot0F_main,p025p027
+shot,0xB8,ptr,owner,Shot 0x16: object it is a piece of,ST06 ST07 Shot16_play,p025p027
+group_member,0x328,ptr,partner,Actor this one is tied to,ST06 ST07 Small_obj13_mode2 func_80119B78,p025p027
+group_member,0x32C,u16,link_flags,0x80 attack (action 1); 0x100 patrol (action 2); 0x400 flying its path in action 2,ST06 ST07 func_80119C8C Small_obj13_mode2 func_80111CF8,p025p027
+group_member,0xC,u8,requests,1 remove; 2 wants a partner; 4 partner to action 2 (fall); 8 partner to action 1 (drop) and untie,ST06 ST07 Small_obj13_mode2,p025p027
+actor,0xC,s8,script_no,Scene actor 0x00 routine 4: picks its routine each frame,ST07 Actor00_r4_main,p028p030
+actor,0xD,s8,script_anim,Scene actor 0x00 routine 4: animation number its routines play,ST07 func_80102238,p028p030
+actor,0xE,s8,script_big,Scene actor 0x00 routine 4: 1 gives scale 0x400 instead of 0x200,ST07 func_8010212C,p028p030
+actor,0xF,s8,script_dark,Scene actor 0x00 routine 4: 1 gives colour 0x318C instead of 0x4210,ST07 func_8010212C,p028p030
+actor,0xC,s8,anim_hold,Scene actors of routine 22: non-zero stops the animation step; set and cleared by scene cues,ST07 Actor00_r22_play func_80101AFC,p028p030
+scene,0x48,u8*,actor_slot9,Slot 9 of the actors array: the small object 0x14,ST07 func_801012A0,p028p030
+effect,0x2C,s32[3],pos_fixed,Effect 0x0D sprite: 16.16 position,ST07 func_80104D34 func_80104B34,p028p030
+effect,0xD,s8,count,Effect 0x0D: emitter countdown; sprite fade level 0 to 0x20,ST07 func_80104D34 func_80104B34,p028p030
+small_obj,0x44,s16,rock_angle,Small object 0x14: third rotation angle rocked in flight,ST07 func_801043F8,p028p030
+scene,0xA,u8,score,score of the running mini game; 0x800C4C52,ST08 func_801018CC func_80105718 func_80106428,p028p030
+scene,0xB,u8,score_bonus,extra added to each hit; 0x800C4C53; 1 after the bonus ball is kicked and 0 after an ordinary one,ST08 func_80105D54 func_80105718,p028p030
+scene,0xC,s32,play_frames,frames of play of the mini game; 0x800C4C54,ST08 func_80101604,p028p030
+actor,0xD,u8,patrol_reach,actor 0x62: farthest it walks from home in units of 128,ST08 Actor62_play,p028p030
+actor,0xE,u8,size_index,actor 0x62: index into its scale table; cleared after,ST08 Actor62_init,p028p030
+actor,0x158,s16,scale_x,guess: three s16 scale at 0x158 0x15A 0x15C (0x200 usual),ST08 Actor62_init func_80107620,p028p030
+actor,0x180,s16,look_point,guess: x y z point a camera shot aims at,ST08 func_801093EC,p028p030
+actor,0x350,s32,hit_bits,hit sphere result word in the actor's own work; cleared after reading,ST08 func_80105B9C func_80105D54,p028p030
+shot,0xC,s8,colour,shot kind 0x26 (balloon): 0 costs 30 frames when popped; not 0 is one to pop,ST08 Shot26_play func_80110434,p031p032p033
+shot,0xD,s8,size,shot kind 0x26: 0 to 2; raised at each split; the smallest (2) pops,ST08 Shot26_play func_8010C3D8 func_8010C4AC,p031p032p033
+shot,0xE,u8,wobbling,shot kind 0x26: set on a hit or bounce; runs the four model frames once,ST08 Shot26_play,p031p032p033
+shot,0xF,u8,game_id,shot kind 0x26: object id of the controlling small object,ST08 func_80110150 Shot26_main,p031p032p033
+shot,0xCC,s32,speed,shot kind 0x26: ground speed used to set 0x44 and 0x48 after a hit,ST08 Shot26_play,p031p032p033
+small_obj,0xC,u8,popped,small object 0x33: balloons to pop that have popped,ST08 Shot26_play,p031p032p033
+small_obj,0x48,u32,time,small object 0x33: frames taken (30 a second) plus penalties,ST08 Small_obj33_play,p031p032p033
+game,0x800C1C54,struct[3],best_times,guess: three 16-byte records (u32 time; u16 name[4]) just before the balloon rank at 0x800C1C60,ST08 func_80110314,p031p032p033
+game,0x800C1C60,u32,balloon_rank,rank 0 to 3 of the balloon game (3 is A); main-program address,ST08 Small_obj33_play,p031p032p033
+scene,0x7,u8,actor_signal,guess: signal between a scripted actor and the scene (actor writes 1 then 2 and waits for 3),ST0A func_80103384 func_80103530,p031p032p033
+actor,0x34A,s16,shadow_on,kind 0x00 routine 2: draw the shadow when not 0,ST0A func_80103028 func_80103168,p031p032p033
+actor,0x368,u8*,owner,kind 0x00 routine 6: object named by script byte 0xC; its byte 0xF gets 2 when done and 4 when the held shot was sent back,ST0A func_80104030 func_80104740,p031p032p033
+actor,0x364,u8*,held_shot,kind 0x00 routine 6: the shot it brings out,ST0A func_801043F8,p031p032p033
+emitter,0x0,u8,move,index of the particle motion routine,ST0A func_80108BDC func_80108794,p031p032p033
+emitter,0x1,u8,draw_mask,bit per source: draw its particles,ST0A func_80108BDC,p031p032p033
+emitter,0x3,u8,count,number of sources,ST0A func_80108958,p031p032p033
+emitter,0x4,u8[8],level,per source 0 to 0x40; level / 8 particles run,ST0A func_8010866C func_80108958,p031p032p033
+emitter,0xB,u8,draw,index of the particle drawing routine,ST0A func_80108BDC,p031p032p033
+emitter,0xC,s32,time,frames; only variant 3 counts it,ST0A func_80108B14 func_801090D0,p031p032p033
+emitter,0x10,u32,color,primitive code and colour,ST0A func_80108BDC,p031p032p033
+emitter,0x14,u8[6][8][0x10],particles,eight particles per source,ST0A func_80108BDC,p031p032p033
+particle,0x0,s16*,origin,source point x y z,ST0A func_80108C88,p031p032p033
+particle,0x4,u8,state,0 start; 1 live; 2 stopped,ST0A func_801090D0,p031p032p033
+particle,0x5,u8,age,frames lived; taken off the colour,ST0A func_801091F0,p031p032p033
+particle,0x6,s16,life,frames left,ST0A func_80108C88 func_80109294,p031p032p033
+particle,0x8,u16,size,guess: sprite size,ST0A func_80108C88 func_801091F0,p031p032p033
+particle,0xA,s16[3],pos,position x y z,ST0A func_801091F0,p031p032p033
+actor,0x2F0,s32,hit,actor 0x33: hit word of its hit sphere; low 24 bits damage,ST0A Actor33_play,p031p032p033
+actor,0x328,u16,damage_pile,actor 0x33: damage added up toward the hurt action; falls by 1 a frame,ST0A Actor33_play,p031p032p033
+actor,0x32C,s16,turret_yaw,actor 0x33: turret heading relative to the body; written to 0x1F800132 before the model build,ST0A Actor33_play func_801099DC,p031p032p033
+actor,0x32E,s16,timer,actor 0x33: frames left for actions 2 and 4,ST0A func_80109F0C func_8010A350,p031p032p033
+actor,0x332,u8,body_flags,actor 0x33: 4 hurt; 8 alive (hit sphere and solid); 0x10 player in sight,ST0A Actor33_play,p031p032p033
+actor,0x333,u8,recoil,actor 0x33: frames of the slide in the hurt action,ST0A func_8010A424,p031p032p033
+actor,0x334,u8,saved_action,actor 0x33: action to return to after the cannon (0x335 the step),ST0A func_8010A6C0,p031p032p033
+actor,0x336,u8,gun_flags,actor 0x33: 2 burst queued; 4 cannon started; 8 burst running (0xA cleared at its end),ST0A func_8010A8B8,p031p032p033
+actor,0x337,u8,gun_bursts,actor 0x33: bursts left,ST0A func_8010A8B8,p031p032p033
+actor,0x33B,u8,cannon_cooldown,actor 0x33: frames before the cannon may fire again,ST0A func_8010A6C0,p031p032p033
+actor,0x322,s16,turret_yaw,actor 0x3B: turret heading relative to the body,ST0A func_8010AF04,p031p032p033
+actor,0x328,s16,gun_pitch,actor 0x3B: pitch of the gun,ST0A func_8010B548,p031p032p033
+actor,0x348,u32,aim_dist,actor 0x3B: player distance when the pitch was last worked out,ST0A func_8010B548,p031p032p033
+actor,0x366,s16,shot_speed,actor 0x3B: speed of the lobbed shot (0x28),ST0A func_8010AC9C func_8010B0A8,p031p032p033
+actor,0x368,s16,gun_pitch_wanted,actor 0x3B: pitch being turned to,ST0A func_8010B548,p031p032p033
+actor,0x36A,u8,body_flags,actor 0x3B: 4 hit; 8 alive (hit sphere); 0x10 player noticed,ST0A func_8010ADD8,p031p032p033
+actor,0x36B,u8,notice_timer,actor 0x3B: frames the player stays noticed after leaving sight (180),ST0A func_8010AF04,p031p032p033
+actor,0x36C,s8,cooldown,actor 0x3B: frames before it shoots again,ST0A func_8010AF04,p031p032p033
+actor,0x36D,s8,shots_left,actor 0x3B: shots left of 3,ST0A func_8010B0A8 func_8010B374,p031p032p033
+actor,0x36E,u8,timer,actor 0x3B: pause after a shot (0x46),ST0A func_8010B374,p031p032p033
+actor,0x440,u16,flags,big actor 0x01 r1: 1 action done; 2 hatch open; 4 take hits; 0x20/0x40 arm spheres; 0x80 circle the other way; 0x100 was hit; 0x200 gone; 0x400/0x4000 damage pending; 0x800 side spheres; 0x1000 side hits; 0x2000 hatch attack,ST0A Big_actor01_r1_play,p034p035
+actor,0x446,s16,side_life,big actor 0x01 r1: life of the six side spheres; 0x534 holds its start value,ST0A func_8010EF3C,p034p035
+actor,0x480,s16,delay,big actor 0x01 r1: frames before an attack may be picked,ST0A Big_actor01_r1_act0,p034p035
+actor,0x482,u16,model_turn,big actor 0x01 r1: model yaw offset from heading,ST0A Big_actor01_r1_act6,p034p035
+actor,0x4C0,ptr[2],held_shots,big actor 0x01 r1: unfired shots of joints 3 and 8,ST0A func_8010EE60,p034p035
+actor,0xF,u8,signals,big actor 0x01 r1: 0x2 the actor sent out of the hatch is done; 0x4 it was driven back still holding its load,ST0A Big_actor01_r1_act3 Actor00_r6_act1 Actor00_r6_act2,p034p035
+actor,0x532,u16,notices,big actor 0x01 r1: bit 0 driving sound; bits 1 to 6 messages shown,ST0A Big_actor01_r1_play,p034p035
+actor,0x494,ptr,emitter,big actor 0x0B v1: its particle emitter (actor kind 0x12),ST0A func_8010FBD0,p034p035
+actor,0x498,s16[6][4],emitter_points,big actor 0x0B v1: source points of its particle emitter,ST0A func_8010FBD0,p034p035
+scene,0x7,u8,signal,scene 0x15: handshake between two actors of the scene; the kind 0 actor writes 1 and 2 and big actor 0x0B writes 3,ST0A func_8010F774 func_80103530,p034p035
+actor,0x89,u8,draw_mask,particle emitter (actor kind 0x12): bit n set draws the particles of source n; 0x3F at start,ST0A func_80108624 func_80108BDC,p034p035
+scene,0xB,u8,timer,Scene 0x15 step 0: frames waited (0x2D); scene 0x14: 1 once slots 1 to 3 are freed,ST0A func_801011B4 func_80100EF0,p034p035
+scene,0x28,u8*,actors,Scene slot 1 record (slot n at 0x24 + 4 n),ST0A func_80100DE8,p034p035
+shot,0xC,s8,held,Shot 0x02: 0 charging; 1 charged; made negative by its holder to release it,ST0A Shot02_mode2 Big_actor01_r1_act1,p034p035
+shot,0xD,u8,power,guess: Shot 0x02 row of its attack and block-break tables,ST0A Shot02_mode2,p034p035
+shot,0xCC,s32,time,Shot 0x02: frames since the charge or burst began,ST0A Shot02_play Shot02_mode3,p034p035
+actor,0xD,s8,anim_hold,animation is stepped only while this is 0,ST0B Big_actor09_r8_main Actor2B_main,p036p037
+actor,0x46,s16,sink_speed,added to y each frame while sinking,ST0B Actor2C_act3 Actor2C_act4,p036p037
+actor,0x54,s16,pitch,leans forward up to 0x200 while attacking,ST0B func_8010D558,p036p037
+actor,0x58,s16,roll,banks into turns (-0x80 to 0x80),ST0B func_8010D8D0,p036p037
+actor,0x186,s16,part_color,colour of part i at 0x186 + 8*i; the s16 at 0x182 + 8*i is compared as a height,ST0B Actor2C_act0 Actor2C_act3,p036p037
+actor,0xA4,u8,anim_step,compared with 9 to time the shot,ST0B func_8010C264,p036p037
+actor2C_body,0x14,u16,flags,1 done; 2 active; 4 attack; 8 cooldown; 0x10/0x20 gun swing side; 0x40 drive; 0x80/0x100 circle side; 0x200 drive over; 0x400 leaving; 0x800 dead; 0x1000 trail pending,ST0B Actor2C_play,p036p037
+actor2C_body,0x1A,s16,gun_heading,heading of the gun joint,ST0B func_8010C3B0 Actor2C_main,p036p037
+actor2C_body,0x34,s32,hit_in,received hit word: low 24 bits damage; 0x18000000 damaging,ST0B func_8010BAFC,p036p037
+actor32_body,0x14,u16,flags,1 done; 2 active; 4 hit this frame; 8/0x10 turn; 0x20 attack; 0x40 leaned; 0x80 dead; 0x100 dying; 0x200 near sound played,ST0B Actor32_r2_play func_8010D558,p036p037
+actor32_body,0x1E,u16,attack,attack value or-ed into the hit sphere's attack word,ST0B Actor32_r2_main,p036p037
+actor32_body,0x38,s32,hit_in,received hit word (old struct member name 'shadow' is wrong),ST0B func_8010D494,p036p037
+actor,0xFB,s8,part_state,state of part i at 0xFB + 4*i; -1 hides the part,ST0B func_801058E4 func_80106838,p036p037
+actor,0x4E0,struct,face,face frame lists of a scene big actor,ST0B func_801035D0,p036p037
+big_actor_0C,0x380,u16,flags,1 action done; 2 homing on and rear part shown; 4 8 0x10 0x20 zones standing; 0x40 take hits; 0x200 animate by pose; 0x400 volley; 0x800 shot charging; 0x1000 show the rear part once the body faces the player; 0x4000 tint per part,ST0B Big_actor0C_r1_play,p036p037
+big_actor_0C,0x38C,u16,volley_delay,frames before the next volley,ST0B func_801060F8,p036p037
+big_actor_0C,0x390,struct[2],zones_1_2,hit zones of 0x14 bytes: position 0; hit word 8; life 0x10; zones 3 4 at 0x3E8 and zone 0 at 0x410,ST0B func_80106550,p036p037
+big_actor_0C,0x424,struct[2],guns,8 bytes each: outer step 0; step 1; wait 2; delay 3; angle s16 4; sweep s16 6,ST0B func_80105DF4,p036p037
+big_actor_0C,0x450,ptr,rear_part,actor of kind 0x31 kept 0xE0 behind the centre; shown for the homing shot,ST0B func_801048FC func_801053B0,p036p037
+big_actor_0C,0x45A,s16,base_y,height the intro mode bobs about,ST0B func_80105118 func_801058E4,p036p037
+big_actor_0C,0x460,ptr,volley_row,two bytes: shots in a volley and frames between shots,ST0B func_801060F8,p036p037
+effect,0x30,s16,frames_left,frames of the fade of effect 0x11,ST0B Effect11_mode2,p036p037
+eve_work,0x3,u8,variant,Event work 0x09: which part of the battle to start (0 1 2),ST0B Eve_work09_init,p038p039
+eve_work,0xC,u8,wave,Event work 0x09: index of the next boundary line,ST0B Eve_work09_act0 func_80117B14,p038p039
+eve_work,0x1C,u32,timer,Event work 0x09: frame count,ST0B Eve_work09_act0,p038p039
+actor,0x308,ptr,controller,The event work that spawned it,ST0B func_80117C50,p038p039
+effect,0xC,s8,owner_id,Effect 0x15: object id of the object the effect follows,ST0B Effect15_main,p038p039
+effect,0xD,s8,size_row,Effect 0x15 form 0: picks distance and lift and size and when it ends,ST0B func_80115570 func_80115780,p038p039
+effect,0xF,s8,age,Effect 0x15: frames up to 0x40; gates the start of each sprite,ST0B func_80115570,p038p039
+effect,0x28,u8[16][2],slots,Effect 0x15: flags and frame of each sprite,ST0B func_80115530,p038p039
+effect,0xD,s8,base_y,Effect 0x19: low byte of the first y,ST0B Effect19_init,p038p039
+scene,0x6,u8,cue_state,The scene's own byte: spawns done in 0x21; shake on in 0x23; speed phase in 0x26,ST0B func_80100E8C func_801016A4 func_80102704,p038p039
+scene,0xA,u8,skip_state,The scene's own byte: 0x80 skipping blocked; 1 skip asked (scenes 0x21 0x23 0x26),ST0B func_80100844 func_80101270 func_80102430,p038p039
+shot,0xD,s8,talk_no,Shot 0x12 variant 3: picks message and flags and exit,ST0B func_8011285C,p038p039
+shot,0xE,s8,leave_now,Shot 0x12 variant 3: 1 takes the exit at the end of this visit; init sets it,ST0B func_801127A0 func_8011285C,p038p039
+actor,0x33B,u8,shot_cooldown,Actor 0x33: frames before the head shot can be taken again,ST0C Actor33_act3 func_80107640,p040p041p042
+actor,0xD,s8,talk_row,Actor 0x00 routine 4: row of the message; flag and exit tables,ST0D func_80107EF8,p040p041p042
+actor,0xE,s8,talk_after,Actor 0x00 routine 4: 0 end shot; 1 fade; 2 fade if the test flag is on,ST0D func_80108040,p040p041p042
+face,0x4,ptr,list_a,Face script of the first track,ST0D func_8010283C,p040p041p042
+face,0x8,ptr,list_b,Face script of the second track,ST0D func_80102864,p040p041p042
+face,0xC,s8[3],track_a,index; shown; frame of the first track,ST0D func_8010288C,p040p041p042
+face,0xF,s8[3],track_b,index; shown; frame of the second track,ST0D func_8010288C,p040p041p042
+scene,0xB,u8,repeat,1 when the scene was already seen (story flag 0x12),ST0D func_80101644,p040p041p042
+small_obj,0x2C,s32[3],flag_numbers,Small object 0x2C: three story flag numbers,ST0E Small_obj2C_main,p040p041p042
+small_obj,0x9,u8,list_spawned,Small object 0x2C in stage 0x14: the area list has been spawned,ST0E Small_obj2C_main,p040p041p042
+small_obj,0x2C,ptr,door_block_model,Small object 0x2F: the map block's model from before the door; put back after closing,ST0E func_8010D448 Small_obj2F_mode5,p040p041p042
+small_obj,0x30,ptr,door_open_model,Small object 0x2F: model the block gets once the door is open,ST0E func_8010D448 Small_obj2F_mode2,p040p041p042
+small_obj,0x44,s32,map_block,Small object 0x2F: map block number of the door,ST0E func_8010D448 Small_obj2F_play,p040p041p042
+shot01,0xF,u8,options,Shot 0x01: 1 animated picture; 2 small radius; 4 spares map blocks; 8 second picture set; 0x10 stronger and bluish; 0x20 short life,ST11 Shot01_init ST0C Shot01_play,p040p041p042
+actor3E,0x358,s32,seen,actor 0x3E: sight probe result,ST0E Actor3E_play func_80105228,p043p044
+actor3E,0x35C,s32,map_bits,actor 0x3E: 1 wall and 2 on floor,ST0E func_80105148,p043p044
+actor3E,0x368,s32,hit,actor 0x3E: hit word of its sphere,ST0E func_801050A0 func_80105580,p043p044
+actor3E,0x370,s32,attack,actor 0x3E: attack of its sphere; 0 when not attacking,ST0E func_801051B0 func_80105228,p043p044
+actor3E,0x374,u16,fly_speed,actor 0x3E: forward speed picked for action 2,ST0E func_801056B8,p043p044
+actor3E,0x376,u16,wait_time,actor 0x3E: countdown of action 1,ST0E Actor3E_act1,p043p044
+actor3E,0x378,u16,fly_time,actor 0x3E: countdown of actions 2 and 3,ST0E func_80105490 func_80105580,p043p044
+big_actor,0x500,struct,uv_anim,big actor 0x05 r6: two UV frame tracks and scripts,ST0E func_801010D8,p043p044
+effect,0x28,struct[4],lines,effect 0x18: four lines of 8 bytes: x y timer length step - distance(u16),ST0E Effect18_play,p043p044
+eve_work,0xC,s8,box,event work 0x13: box the player is in; -1 none,ST0E Eve_work13_act0,p043p044
+shot,0x2C,s16[4],prev_pos,Last frame's position copied from 0x14,ST0E Shot1C_main,p043p044
+shot,0x54,s16[3],rot,Angles about X Y Z; heading at 0x56,ST0E func_801081AC,p043p044
+shot,0xD4,u32,hit,shot 0x1C and 0x2A: hit word of its hit spheres,ST0E func_80107DE0,p043p044
+shot,0xFB,u8,hittable,shot 0x1C: hit spheres are added while set,ST0E func_801080AC,p043p044
+shot,0x6E,u16,damage_total,shot 0x1E: damage adds up here instead of life being taken,ST0E func_80108820,p043p044
+shot,0xF0,u16,release_wait,shot 0x1E: frames to the next release,ST0E func_80108980,p043p044
+shot,0x80,u32,player_dist,squared ground distance; a shot reads it too,ST0E func_80108980,p043p044
+small_obj17,0x2C,s32,rest_height,small object 0x17 lift: the placed height it moves from,ST0E func_80109DEC,p043p044
+small_obj17,0xE,s8,speed,small object 0x17 lift: Y units a frame,ST0E func_8010A5D8,p043p044
+small_obj17,0x2C,s32,scale_y,small object 0x17 switch and barrier: height scale; 0x1000 is full,ST0E func_8010B6D0,p043p044
+game,0x194,s16,lift_arrived,guess: set once a lift has done its arrival,ST0E func_80109DEC,p043p044
+game,0x196,s16,lift_height_0,guess: saved height of the lift with byte 0xB zero,ST0E func_8010A5D8,p043p044
+game,0x198,s16,lift_height_1,guess: saved height of the other lift,ST0E func_8010A5D8,p043p044
+game,0x19A,s16,lift_height_low,guess: saved height of a lift that was lowered below its place,ST0E func_8010A798,p043p044
+game,0x62,u16,stage_loads,Count of stage loads (++ in Sce_stage_load); stage code clears it and tests it against 11 to move flags on,Sce_stage_load ST10 Stage_area_enter ST03,p046p050
+actor,0x330,s8,tread_sound_wait,actor 0x33: repeat count of the tread sound,ST10 Actor33_act1,p046p050
+actor,0x348,u16,home_heading,actor 0x13 r3: heading at set-up to turn back to,ST0F func_80103C28,p046p050
+small_obj,0xC,s16,angle_x,rotation about X of small object 0x20,ST12 Small_obj20_main func_801018E8,p046p050
+actor,0xD,u8,active,guess: big actor 0x11 takes damage and hits only while set,ST13 func_80100DDC Eve_work18_act1,p046p050
+actor,0x4F0,s32,player_seen,big actor 0x11: non-zero while its sight probe sees the player,ST13 Big_actor11_play,p046p050
+actor,0x510,s32,attack_word,big actor 0x11: attack word of the body hit sphere,ST13 func_80101C94 func_80100FA4,p046p050
+actor,0x514,u16,replan_wait,big actor 0x11: frames until it may slow to a walk,ST13 func_801012E8,p046p050
+actor,0x516,u16,attack_wait,big actor 0x11: frames before the next attack,ST13 func_801012E8 func_80101C94,p046p050
+actor,0x518,u16,screen_frames,big actor 0x11: frames on screen up to 30,ST13 func_801012E8,p046p050
+game,0x194,s16[4],stage_keep,guess: values not cleared by a stage load; ST13 keeps lift heights at 0x196 to 0x19A,ST13 func_801005BC,p046p050
+player,0x168,u8,face_a,picture number of the first face track,ST13 func_801137D0,p046p050
+player,0x169,u8,face_b,picture number of the second face track,ST13 func_801137D0,p046p050
+actor4B,0x32C,u16,work_flags,1 pick next action; 2 takes damage; 4 attack picked (damage adds toward stagger); 8 hit sphere; 0x10 animation runs; 0x20 sight probe saw player; 0x80 player seen; 0x100 player also ahead; 0x200 stagger,ST14 Actor4B_play func_8010DB28 func_8010DEF8,p051p052
+actor4B,0x32E,u16,random,rand() every frame,ST14 Actor4B_main,p051p052
+actor4B,0x336,s16,damage_pile,damage toward a stagger; falls by 1 a frame,ST14 func_8010DEF8 Actor4B_play,p051p052
+actor4B,0x340,s32,hit_word,hit received by the sphere; cleared each frame,ST14 func_8010DDD0 func_8010DEF8,p051p052
+actor4B,0x366,s16,attacks_in_row,attacks since the last jump back up (action 3),ST14 func_8010DB28 Actor4B_act4,p051p052
+big_actor17,0x4E4,s16[3],home,point it jumps back to,ST14 Big_actor17_init func_8010F9AC,p051p052
+big_actor17,0x51C,s32[6],sphere_hit_word,one per hit sphere with 8-byte stride,ST14 func_8010ED0C func_8010EE98,p051p052
+big_actor17,0x54C,s32[6],sphere_attack,attack word of each hit sphere,ST14 func_8010EE98 Big_actor17_act2,p051p052
+big_actor17,0x564,s32,home_distance,distance to home,ST14 Big_actor17_play Big_actor17_act1,p051p052
+big_actor17,0x56A,u16,cooldown,frames before the next attack from the spot; jolt count after a jump,ST14 Big_actor17_act1 func_8010F7BC,p051p052
+big_actor17,0x56C,u16,distance_band,0 to 6 by distance to the player; sets charge speed,ST14 Big_actor17_play Big_actor17_act2,p051p052
+big_actor17,0x56E,s16,hurt_request,1 flinch; -1 die,ST14 func_8010ED0C func_8010F934,p051p052
+big_actor17,0x570,s16,armoured,hits on sphere 0 do not count while set,ST14 func_8010ED0C func_8010F900,p051p052
+eve_work17,0xC,s8,zone_msg,Number 0 to 6 of the zone message in hand,ST14 ST15 Eve_work17_act0,p051p052
+eve_work17,0xD,u8,zone_skip,1 means the message action does not test the zone,ST14 ST15 func_80113290 Eve_work17_act1,p051p052
+big_actor17,0x568,u16,timer,walk timer (0x72); after a jump the gap to the next jolt,ST14 Big_actor17_act1 func_8010F7BC,p051p052
+scene,0xA,u8,,scene 0x31: 0xFF with the third XA track; picks another face script,Scene31_main Big_actor06_r49_main,p054
+actor,0xE,s16,fly_height,actor 0x0A routine 49 keeps its height here and copies it to y in mode 2,Actor0A_r49_main func_80100F68,p054
+big_actor,0x4E0,s16,face_time,frame counter for the face scripts of big actor 0x06,Big_actor06_r49_main Big_actor06_r50_main,p054
+big_actor,0x226,u16,part_color,colour of model part 20 (parts are 8 bytes from 0x180 with the colour at +6); pulsed,ST16 ST18 func_80100AE8 func_801010FC,p054
+big_actor,0x14B,s8,,-1 stops the colour pulse of part 20 (big actor 0x05),ST16 ST18 func_801010FC,p054
+effect,0xC,u8,,Effect 0x0E: 0 the sender of pieces; 1 a piece,Effect0E_main func_801005E8,p054
+effect,0x2C,s32,pos_x,Effect 0x0E: 16.16 x; 0x30 y; 0x34 z; high halves copied to 0x1C to 0x20,ST16 ST18 func_80100318 func_801004C8,p054
+effect,0x3C,s16,size,Effect 0x0E piece: 8.8 size; high byte copied to 0x26,ST16 ST18 func_80100318 func_801004C8,p054
+effect,0x3E,s16,heading,Effect 0x0E piece: direction it moves out,ST16 ST18 func_801005E8 func_80100318,p054
+effect,0x40,s32,radius,Effect 0x0E piece: starting distance from the parent as 16.16,ST16 ST18 func_801005E8 func_80100318,p054
+small_object,0xC,s16,angle_z,Small object 0x1B: angle about z; written by big actor 0x05,Small_obj1B_main func_801010FC,p054
+actor32r3_work,0x0,ptr,leader,Leader of the formation; its bytes 0x9 0xC 0xE 0xF are read or written,ST17 func_801039E0 func_801036B4,p055p056
+actor32r3_work,0x4,u16,flags,1 done; 2 hittable; 4 hit; 8 firing; 0x10 dead; 0x20 change to animation 2; 0x40 go to home point; 0x80 near sound played,ST17 func_80103520,p055p056
+actor32r3_work,0x6,u16,random,New random number each frame,ST17 func_80103108,p055p056
+actor32r3_work,0x8,u16,attack,From the actor parameter row byte 0xA; goes into the hit sphere,ST17 func_801033E4 func_80103108,p055p056
+actor32r3_work,0xA,s16,fire_timer,A shot pair every 4th count,ST17 func_801036EC,p055p056
+actor32r3_work,0xC,s16,idle_step,Step in the idle roll table or -1,ST17 func_80103108,p055p056
+actor32r3_work,0xE,s16,timer,Frame count of the current flight step,ST17 func_801039E0 func_80104BBC,p055p056
+actor32r3_work,0x12,s16[3],accel,Added to 0x44 0x46 0x48 each frame,ST17 func_80104498,p055p056
+actor32r3_work,0x20,s16[3],home,Point the actor is put at when flag 0x40 is set,ST17 func_80104498,p055p056
+actor32r3_work,0x28,s32,hit,Hit word of the hit sphere,ST17 func_8010483C,p055p056
+actor32r3_leader,0xC,u8,gone_mask,One bit for each member that has been freed (by its byte 0xC),ST17 func_801036B4,p055p056
+actor32r3_leader,0xF,s8,waiting,Counted down by members at the end of the curve,ST17 func_8010421C,p055p056
+actor0Ar1_work,0x4,u16,flags,bit 0: the spheres still take life,ST17 func_80100D2C,p055p056
+actor0Ar1_work,0xC,SVECTOR[3],trail_points,Points the trail follows,ST17 func_80100BD0,p055p056
+actor0Ar1_work,0x24,SVECTOR[3],sphere_pos,Centres of the three hit spheres,ST17 func_80100E5C,p055p056
+actor0Ar1_work,0x3C,s32[6],sphere_hit,Three 8 byte slots whose first word is the hit word,ST17 func_80100D2C,p055p056
+actor,0x4E2,s16,anim_start,Scene actors: step passed to Obj_anim_set when the animation changes,ST17 Big_actor0B_r1_play Big_actor06_r2_main,p055p056
+spark_streams,0x0,s8,move_no,Index into the spark movement table,ST17 func_80106120,p055p056
+spark_streams,0x3,u8[9],length,Grows by 1 a frame to 0x40; length / 8 sparks are run,ST17 func_80105D40 func_80105EC8,p055p056
+spark_streams,0xC,u16,shown,Bit per stream: draw its sparks,ST17 func_80106120,p055p056
+spark_streams,0xE,u8,draw_no,Index into the spark drawing table,ST17 func_80106120,p055p056
+spark_streams,0x12,u16,frame,Frame count of the streams,ST17 func_80105D40 func_80106618,p055p056
+spark_streams,0x14,s32,color,Colour word passed to the drawing routine,ST17 func_80106120,p055p056
+spark,0x4,u8,state,0 to start; 1 moving; 2 stopped,ST17 func_80106618 func_801069BC,p055p056
+big_actor0F,0x4e0,s16,circle_heading,angle on the circle round the origin,ST17 Big_actor0F_act0,p057p059
+big_actor0F,0x4e2,s16,timer,frames left of the current step or before an attack may start,ST17 Big_actor0F_act0 func_8010B094,p057p059
+big_actor0F,0x4e4,s16,shot_delay,frames before the next shot or blast,ST17 Big_actor0F_act0 func_8010B968,p057p059
+big_actor0F,0x4e6,s16,shot_count,shots in the burst; barrel number while spraying,ST17 Big_actor0F_act0 func_8010BC00,p057p059
+big_actor0F,0x4ea,s16,centre_y,height of the circle centre,ST17 Big_actor0F_init,p057p059
+big_actor0F,0x4f0,SVECTOR,return_pos,place to come back to after an attack; rot.y at 0x4F8,ST17 func_8010B520 func_8010B58C,p057p059
+big_actor0F,0x4fa,SVECTOR,turn_centre,centre of the half turns of action 1; angle at 0x502,ST17 func_8010AB78,p057p059
+big_actor0F,0x504,s32[4],emitters,four effect emitters of the dying actor,ST17 func_8010B68C,p057p059
+actor,0xb0,s16,life_full,guess: life at the start (set together with 0x6E),ST17 Big_actor0F_init,p057p059
+big_actor0F,0xc,s8,dead_mark,1 once the death is over; the fight event work waits for it,ST17 Big_actor0F_act3 func_80115A24,p057p059
+scene,0x28,u8*,actor_slot1,scene slot 1 actor,ST19 Scene42 cues,p057p059
+scene,0x2c,u8*,actor_slot2,scene slot 2 actor,ST19 Scene42 cues,p057p059
+scene,0x30,u8*,actor_slot3,scene slot 3 actor,ST19 Scene42 cues,p057p059
+player,0xc0,ptr,carrier,set by a stage to the actor the player stands on; with 0x76 = 1,ST17 func_80115274,p057p059
+player,0x168,u8[2],face_pictures,the two face picture numbers that Pl_face_set shows,ST17 func_80117B08,p057p059
+bg_layer,0x2f,u8,ot_slot,top byte of color_slot; scene cues write 2 or 6,ST17 func_80117740,p057p059
+eve_work,0xc,u8,down_bits,one bit for each of five actors that is destroyed,ST17 func_801166C8,p057p059
+eve_work,0xb,u8,warn_step,which life warning is next,ST17 func_80116510,p057p059
+camera,0xa4,s32,origin_y,a cue writes it each frame to shake the view,ST17 func_8011748C,p057p059
+map_block,0x8,ptr,model,non-zero for a used record; record 0 is skipped by the scroll,ST17 func_8011696C,p057p059
+big_actor,0x10c,u8,part5_mesh,mesh number of model part 5; a scene swaps it 5 to 0x14 and back,ST19 func_801125AC func_8011277C,p057p059
+big_actor,0x118,u8,part8_mesh,mesh number of model part 8; a scene swaps it 8 to 0x15 and back,ST19 func_801125AC func_8011277C,p057p059
+big_actor12_work,0x4,pointer,final_shot_left,Left kind 2 shot of action 10,ST17 func_8010F0D8,p058p060
+big_actor12_work,0x8,pointer,final_shot_right,Right kind 2 shot of action 10,ST17 func_8010F0D8,p058p060
+big_actor12_work,0xC,pointer,sparks_main,Byte 0xC of that object holds bits for parts 2 and 0 and 1,ST17 func_8010DD10,p058p060
+big_actor12_work,0x10,pointer,sparks_side,Bytes 0xC and 0xD of that object hold bits for parts 3-5 and 6-8,ST17 func_8010E164,p058p060
+big_actor12_work,0x14,u16,flags,1 action ended; 2 hits on (set at init); 4 put at station; 8/0x10/0x20 next firing action 7/8/9; 0x40 parts 0-2 gone; 0x80 part 9 open; 0x100 part 9 gone,ST17 func_8010CC54,p058p060
+big_actor12_work,0x16,u16,random,Set from rand() every frame,ST17 func_8010C880,p058p060
+big_actor12_work,0x18,s16,timer,Frames within the current action or path,ST17 func_8010D04C,p058p060
+big_actor12_work,0x1C,s16,base_y,Height the actor bobs round,ST17 func_8010D6EC,p058p060
+big_actor12_work,0x20,s16[16][4],points,World positions of the parts and muzzles,ST17 func_8010E514,p058p060
+big_actor12_work,0xA0,s16[12],part_life,Life left of each part,ST17 func_8010DD10,p058p060
+big_actor12_work,0xB8,s16[12],part_life_full,Full life restored on regrowth,ST17 func_8010E164,p058p060
+big_actor12_work,0xD0,s32[12][2],part_hits,Hit word of each part sphere,ST17 func_8010E514,p058p060
+big_actor12_work,0x130,u8[12],part_state,0xFF whole; 0 just broken; counts up toward 0xFF,ST17 func_8010E164,p058p060
+big_actor12_work,0x13C,u8,count_act7,Times action 7 has run,ST17 func_8010D6EC,p058p060
+big_actor12_work,0x13D,u8,count_act8,Times action 8 has run,ST17 func_8010D6EC,p058p060
+big_actor12_work,0x13E,u8,count_act9,Times action 9 has run,ST17 func_8010D908,p058p060
+big_actor12_work,0x13F,u8,message_line,Line being shown (0 to 6),ST17 func_8010E660,p058p060
+big_actor12_work,0x140,u8,message_wanted,Bits of requested lines,ST17 func_8010E660,p058p060
+big_actor12_work,0x141,u8,message_shown,Bits of lines shown or cancelled,ST17 func_8010E660,p058p060
+big_actor12_work,0x142,u16,frames,Frame counter,ST17 func_8010C880,p058p060
+big_actor12_work,0x144,s32,shots,Side shots fired,ST17 func_8010EE0C,p058p060
+big_actor12,0x6E,s16,life,Sum of the lives of parts 0 1 2 and 9,ST17 func_8010DD10,p058p060
+scene,0xB,u8,darken_level,Level of the darkening tile; scene 0x35 only,ST17 func_801189F0,p058p060
+player,0xC0,u8*,carrier,The object the player stands on; a scene sets it to a slot actor,ST17 func_80117CEC func_80118CD0 func_8011A030,p058p060
+shot07,0xBC,s32,hit_word,Hit words; bits 0xA000000 end a shot 0x07,ST17 func_80112748,p058p060
+shot07,0x44,s16[3],speed,Speed per frame on x y z,ST17 func_80111F2C func_801121CC,p058p060
+shot07,0x4C,s16[3],accel,Burst speed and later bob step of variant 2,ST17 Shot07_init func_801121CC,p058p060
+shot07,0x96,u8[2],uv,Texture u and v of the picture,ST17 func_80111F2C func_801121CC,p058p060
+shot07,0xCC,s16*,target,Point variant 2 heads for,ST17 func_801121CC,p058p060
+shot07_work,0x0,u8,done,Bit 0 ends the shot,ST17 Shot07_play,p058p060
+shot07_work,0x1,u8,anim_frame,Frame count of the picture cycle,ST17 func_80111F2C,p058p060
+shot07_work,0x2,u16,random,New random number each frame,ST17 Shot07_play,p058p060
+shot07_work,0x4,s16,timer,Frame count of the current action,ST17 func_801121CC,p058p060
+shot07_work,0xA,s16,end_x,x at which variants 0 and 1 end,ST17 Shot07_init func_80112748,p058p060
+shot07_work,0xC,s16,attack,Attack value of the hit sphere,ST17 Shot07_init func_80112748,p058p060
+shot07_work,0xE,u8,slow,Non-zero takes the slower homing speed,ST17 func_801121CC,p058p060
+big_actor12_work,0x1A,s16,bob_timer,Frame count of the bobbing in action 10,ST17 func_8010DA94,p058p060
+big_actor12_work,0x1E,u8,shot_attack,Copied from byte 9 of the parameter row to byte 0xF of each shot,ST17 func_8010C994 func_8010EE0C,p058p060
+big_actor12_work,0x1F,u8,color_phase,0 to 0x1F; pulse of broken parts,ST17 func_8010CC54 func_8010EBC0,p058p060
+shot07,0xF,s8,attack,Base attack; byte 0xD twice is added,ST17 Shot07_init,p058p060
+actor,0x73,u8,contact_attack,attack value of the body hit spheres; from Actor_param_tbl byte 0xA,ST19 Actor41_init Actor41_play,p062
+actor,0xD,u8,anim_stop,routine 1: not 0 means the pose is held and not stepped,ST19 Actor40_r1_main,p062
+actor40,0xC,s8,owner,object id of the actor 0x41 it rides,ST19 Actor40_play,p062
+actor40,0xD,u8,owner_request,bit 2 set by the owner to make it turn,ST19 Actor40_act0 Actor41_act5,p062
+actor40,0xE,u8,hit_flash,set by the owner on a body hit; parts drawn 0x7FFF,ST19 Actor40_main func_80106CF4,p062
+actor40,0x310,void *,held_shot,shot of kind 2 being held,ST19 func_80104124,p062
+actor40,0x32C,s16[2],gun_life,Actor_param_tbl (kind 0x41) byte 0xC << 4,ST19 Actor40_init func_80104B80,p062
+actor40,0x330,s16[2],gun_pitch,aim pitch of the two sides,ST19 func_80104124 func_801044B4,p062
+actor40,0x334,s16,attack_timer,homing attack delay; also the frame counter of the turning action (its reset starts the attack) and the dying blast delay,ST19 func_80104124 Actor40_act0,p062
+actor40,0x344,u16,gun_timer,frames until the next volley,ST19 func_801046A0,p062
+actor40,0x346,u16,random,rand() stored each frame,ST19 Actor40_main,p062
+actor40,0x349,u8,homing_step,index of the homing attack table,ST19 Actor40_play,p062
+actor40,0x34B,u8,gun_step,index of the gun table,ST19 Actor40_play,p062
+actor40,0x34D,u8,flags,1 holds a shot; 2 gun started; 8 action table skipped,ST19 func_80104124,p062
+actor40,0x34F,u8,volley,volleys fired; 12 ends,ST19 func_801046A0,p062
+actor41,0x358,s16[2],gun_life,the type calls these armor and armorMax; they are the two guns,ST19 Actor41_init func_80106CF4,p062
+actor41,0x35C,s16,shot_delay,delay of action 7 counted in uses of the action,ST19 Actor41_act7,p062
+actor41,0x35E,s16,blast_timer,frames of dying blasts,ST19 func_8010720C,p062
+actor41,0x363,u8,flags,1 foot down; 2 may walk; 4 fighting; 8 take a new distance,ST19 Actor41_play Actor41_act2,p062
+actor41,0x364,s8,gun_delay,frames before the gun may fire,ST19 func_80105E30,p062
+actor41,0x365,u8,gun_step,index of the gun table,ST19 Actor41_play,p062
+actor41,0x366,s8,gun,which gun is next; -1 when both broken,ST19 func_8010601C,p062
+actor41,0x367,u8,route_point,index of the route point,ST19 Actor41_act0,p062
+actor41,0x368,u8,turn_rate,turn per frame toward the route point,ST19 Actor41_act5,p062
+actor63,0x348,ActorVector,home,position at init; centre of the home box,ST19 func_80107724 func_8010896C,p063p064
+actor63,0x354,ptr,script_set,four script pointers picked at random by command 0x91,ST19 func_80107898 func_8010896C,p063p064
+actor63,0x358,ptr,script,next command byte,ST19 func_80107898,p063p064
+actor63,0x35C,u8,script_flags,1 player noticed; 2 not queued for the solid test,ST19 func_80107898 func_8010896C func_80107DD4,p063p064
+actor63,0x35D,u8,reactions,set to 1 at init; a jump back takes one; the hit sphere is added while nonzero,ST19 func_80108374 func_80107DD4,p063p064
+actor63,0x35E,u16,timer,frames left of a command,ST19 func_80108044 func_80108270,p063p064
+actor63,0x360,s32,map_hit,return of func_8004B414 (map test),ST19 func_80107DD4 func_80108270,p063p064
+actor63,0x364,s16,goal_x,goal x; reach radius in command 8,ST19 func_801080C0 func_80108750,p063p064
+actor63,0x366,s16,goal_z,goal z; x offset from the player in command 8,ST19 func_801080C0 func_80108750,p063p064
+actor63,0x368,s16,goal_offset,z offset from the player in command 8,ST19 func_80108750,p063p064
+actor63,0x374,ptr,sound_cue,current timed sound entry,ST19 func_80108D18,p063p064
+actor63,0x378,u16,sound_timer,frames to the next sound,ST19 func_80108D18,p063p064
+actor63,0x37C,s32,attack,attack word of its hit sphere,ST19 func_80107898 func_80107DD4,p063p064
+actor63,0x388,s32,hit_word,hit words of its sphere; 0x8000000 makes it react,ST19 func_80107DD4 func_8010896C,p063p064
+big_actor,0xD,u8,pose_hold,scene actor: nonzero holds the current pose instead of stepping the animation,ST19 Big_actor09_r12_main,p063p064
+big_actor,0xE,u8,moving,Routine 12: nonzero while the action moves it toward -Z,ST19 func_801131F0 func_80113930,p063p064
+scene,0x6,u8,shake,Non-zero keeps the camera shake on; set by cue 0 part 19 and cleared by cue 5 part 2,ST19 func_8011125C func_80111A78,p063p064
+scene,0xB,u8,file_read,Non-zero once a cue has read file 0xB5 (ST19B.BIN); the end step then skips the read,ST19 func_801117A8 func_801106C4,p063p064
+effect,0x28,u8[16][2],sprite_age,Effect 0x1B variant 0: age of each of sixteen sprites in the first byte,ST19 func_8010FCD4,p063p064
+effect,0x18,MATRIX,matrix,Effect 0x1B variant 1: rotation and scale of its model,ST19 func_8010FEC4,p063p064
+effect,0x38,s16[3],model_pos,Effect 0x1B variant 1: position of its model,ST19 func_8010FEC4,p063p064
+scene_camera,0xA4,s32,origin_y_fixed,D_800BC7D4: added to the Y looked at; stage code writes it each frame to shake,ST19 func_8011125C; Sce_camera_apply,p063p064
+actor30,0xFC,u8,part1_mesh,mesh number of model part 1; swapped between 1 and 0xB in random spells,ST1A func_8010C8A0,p066
+actor11,0x114,u8,part7_mesh,mesh number of model part 7; swapped between 7 and 8 while 0x34A is set,ST1A func_8010C254,p066
+actor,0x15E,s16,tint,set to 0x7FFF when hit; 0x4210 is normal,ST1A func_8010927C Actor57_play,p066
+actor11,0x34A,s16,talking,actor 0x11 routine 0: non-zero while the mesh of part 7 is swapped (guess: talking),ST1A Actor11_main,p066
+actor57,0x350,s32,hit,actor 0x57: hit word; low 24 bits damage; cleared each frame,ST1A Actor57_main Actor57_play,p066
+actor57,0x3A8,s32,map_hit,actor 0x57: result of the map test; 0xF00 = a wall,ST1A Actor57_play,p066
+actor57,0x3AC,u16,turn_back,actor 0x57: heading to turn to after a wall,ST1A Actor57_play Actor57_act1,p066
+actor57,0x3AE,u16,damage_sum,actor 0x57: damage built up toward a heavy hit; falls by 1 a frame,ST1A Actor57_play,p066
+actor57,0x3B2,u16,random,actor 0x57: rand() of this frame,ST1A Actor57_main,p066
+actor57,0x3B4,u8,state_flags,actor 0x57: 4 in the heavy hit reaction; 8 hit sphere on and wall turn; 0x10 sees the player; 0x20 wanders,ST1A Actor57_init Actor57_play,p066
+support_menu,0x0,u8[4],step,state then three nested step counters,ST1A SUPPORT func_801D816C,p067p081
+support_menu,0x8,s16,exit_code,0 stay; positive leave; -1 read the program again,ST1A SUPPORT func_801D816C,p067p081
+support_menu,0xA,s16,timer,frames left of a camera move or of the list scroll (negative scrolls the other way),ST1A SUPPORT func_801D9C74,p067p081
+support_menu,0x94,s16,figure2_anim,animation asked of the second figure (header calls it x94),ST1A SUPPORT func_801D87CC,p067p081
+support_menu,0x9C,s16,line_redraw,set to show the picked line again (header calls it x9C),ST1A SUPPORT func_801D99CC,p067p081
+support_menu,0xA0,u8,script_exit_code,written by message variable 0x1D,ST1A SUPPORT func_801D8448,p067p081
+support_menu,0xA1,u8,wait_timer,frames waited by item development,ST1A SUPPORT func_801DB2AC,p067p081
+support_menu,0xA2,s8,made,whether item development made anything,ST1A SUPPORT func_801DB2AC,p067p081
+actor,0xAD,u8,anim_prev,scene actors write 0xFF so that the animation restarts each frame and the pose is held,ST1A Actor5D_act0 func_80113460,p067p081
+face_pair_timed,0x0,ptr,script_a,pairs of cell and frames; 0x7E hold; 0x7F loop (record at actor 0x348),ST1A func_80111F80,p067p081
+face_pair_timed,0x4,ptr,script_b,second script,ST1A func_80111F80,p067p081
+face_pair_timed,0x8,s8,index_a,entry in script a,ST1A func_80111F40 func_80111F80,p067p081
+face_pair_timed,0x9,s8,wait_a,frames left on the cell,ST1A func_80111F80,p067p081
+face_pair_timed,0xA,s8,index_b,entry in script b,ST1A func_80111F60 func_80111F80,p067p081
+face_pair_timed,0xB,s8,wait_b,frames left on the cell,ST1A func_80111F80,p067p081
+actor5d_work,0x2,s16,anim_start,start step given to Obj_anim_set,ST1A Actor5D_main Actor5D_act6,p067p081
+actor5d_work,0x4,ptr,face_script,cells one per frame; 0x7E hold; 0x7F loop,ST1A func_801130D0,p067p081
+actor5d_work,0x8,u8,face_frame,current cell,ST1A func_801130D0,p067p081
+actor5d_work,0x9,s8,face_shown,cell last loaded; -1 forces a load,ST1A func_801130A8 func_801130D0,p067p081
+actor5d_work,0xA,s8,face_index,entry in the script,ST1A func_801130D0,p067p081
+actor5d_work,0xB,u8,shadow_kind,0 none; 1 under the actor; 2 under a point 0x70 lower in Z,ST1A Actor5D_main,p067p081
+scene_face,0x2,s16,anim_start,start step given to Obj_anim_set (record at big actor 0x4E0),ST1A func_80113460 func_80113EE8,p067p081
+scene_face,0x12,u8,shadow,non-zero queues the shadow,ST1A func_80113460 Big_actor09_r11_main,p067p081
+support_menu,0xC,SupportVec,target,point the menu camera looks at (header calls it eye),ST1A SUPPORT func_801D8524 Map_fixed_model_draw,p067p081
+support_menu,0x1C,s32[3],distance_pitch_yaw,rest of the view (header: view_x view_y view_z),ST1A SUPPORT func_801D8524 Map_fixed_model_draw,p067p081
+support_menu,0x92,s16,slide,list direction: -1 up; 1 down; kept while rows not owned are passed,ST1A SUPPORT func_801D952C func_801D9794,p067p081
+big_actor13_face,0,ptr,frames_a,list of the first face track (routine 0: picture and wait pairs),ST1A func_80117950,p068p069p072
+big_actor13_face,4,ptr,frames_b,list of the second face track,ST1A func_80117950,p068p069p072
+big_actor13_face,8,s8,index_a,position in the first list (routine 0); wait left at 9,ST1A func_80117950,p068p069p072
+big_actor13_face,10,s8,index_b,position in the second list (routine 0); wait left at 0xB,ST1A func_80117950,p068p069p072
+big_actor13_r1_face,2,s16,start_frame,start frame of the next animation (routine 1),Big_actor13_r1_main,p068p069p072
+big_actor13_r1_face,18,u8,shadow,non-zero queues the shadow (routine 1),Big_actor13_r1_main Big_actor13_r1_init,p068p069p072
+big_actor13_boss,1088,u16,flags,1 action done; 2 hit sphere on; 4 takes hits; 8 adds up damage; 0x20 animation runs; 0x40 last pick used the first weights; 0x80 and 0x100 beam 0 and 1 running; 0x200 player death seen; 0x400 sphere offset up; 0x800 0x1000 0x2000 life sounds played,ST1A Big_actor13_r2_play func_8011C080,p068p069p072
+big_actor13_boss,1090,u16,random,rand() of this frame,ST1A Big_actor13_r2_play,p068p069p072
+big_actor13_boss,1096,u16,attack,attack value of the hit sphere (from the parameter row),ST1A Big_actor13_r2_act1 Big_actor13_r2_play,p068p069p072
+big_actor13_boss,1098,u16,damage_total,damage added up while flag 8 is set,ST1A func_8011C260,p068p069p072
+big_actor13_boss,1112,s32,hit,hit word of the boss sphere record,func_8011C260 Big_actor13_r2_main,p068p069p072
+big_actor13_boss,1170,u8,hit_kind,index of the attack flag word,ST1A Big_actor13_r2_play,p068p069p072
+big_actor13_boss,1171,u8,box_no,index of the body box table,ST1A Big_actor13_r2_play,p068p069p072
+big_actor13_boss,1176,ptr[4],pieces,shot kind 0x34 on joints 5; 0xA; 6; 0xB,ST1A Big_actor13_r2_init Big_actor13_r2_act7,p068p069p072
+big_actor13_boss,1192,ptr[2],beams,shot kind 0x30 from joint 6 and 0xB; byte 0xE = 1 ends one,ST1A func_8011BD08 Big_actor13_r2_act3,p068p069p072
+big_actor13_boss,1202,u8[2],charge_age,age of the two charge effects,ST1A Big_actor13_r2_act3 func_8011BDD8,p068p069p072
+big_actor13_boss,1204,ptr,life_limits,next life value below which a sound plays,ST1A func_8011C260,p068p069p072
+big_actor13_boss,1210,s16,line,which sound it last asked for; -1 none; 2 player death,Big_actor13_r2_main func_8011C260,p068p069p072
+big_actor13_boss,1212,u8,last_pick,action picked last,ST1A func_8011C080,p068p069p072
+big_actor13_boss,1213,u8,repeat_count,times the last pick repeated,ST1A func_8011C080,p068p069p072
+big_actor13_r2,12,u8,pieces_gone,boss 0x13: count of launched pieces that have vanished,ST1A Big_actor13_r2_act6 Shot34_act3,p068p069p072
+big_actor13_r2,14,u8,piece_orders,boss 0x13: 1 and 2 launch a pair; 4 call pieces back,ST1A Big_actor13_r2_act6 Shot34_play,p068p069p072
+big_actor13_r2,15,u8,piece_flags,boss 0x13: orders to and answers from its pieces (0x40 lower; 0x80 raise; 4 up and away; 8 fall; 0x10 a piece is back; 0x20 the first has landed); 2 draws them see-through,ST1A Big_actor13_r2_act3 Big_actor13_r2_act4 Shot34_play,p068p069p072
+scene,0xA,u8,delay,Frames to wait inside a cue,ST1A func_80103CB8,p068p069p072
+scene,0xA0,ptr,slot31,actor slot 31: stage code keeps an effect pointer here; scene 0x45 also uses 29 and 30,ST1A func_8010282C,p068p069p072
+small_obj29,0x48,s32,offset_y,offset along the Y axis of the part it is held on (action 0) or of its own turned axis (actions 1 and 2),ST1A func_80102E8C Small_obj29_main,p068p069p072
+big_actor,0x444,struct[18],hits,actor 0x16: 8 bytes each; second word is the hit word of hit sphere i (damage in low 24 bits),ST1A func_8011ED6C func_8011EAFC,p070p071
+big_actor,0x4D8,s16,anim_pending,actor 0x16: >0 asks for Obj_anim_set of bytes 0x4DA/0x4DB; <0 freezes the animation,ST1A Big_actor16_play,p070p071
+big_actor,0x4DA,s8,anim_next,actor 0x16: animation number asked for,ST1A Big_actor16_play,p070p071
+big_actor,0x4DB,s8,anim_frame_next,actor 0x16: starting frame asked for,ST1A Big_actor16_play,p070p071
+big_actor,0x4DC,s16,attack_level,actor 0x16: column of the hit sphere attack tables (0 to 2),ST1A Big_actor16_play act2 act3,p070p071
+big_actor,0x4DE,s16,pattern_stage,actor 0x16: 0/1/2; selects the odds of the next attack; 2 needs life below half,ST1A Big_actor16_act1,p070p071
+big_actor,0x4E0,u8[4],chosen,actor 0x16: last attacks picked; newest first,ST1A Big_actor16_act1,p070p071
+big_actor,0x51C,s32,cries,actor 0x16: one bit per cry already played,ST1A func_8011ED6C,p070p071
+big_actor,0x520,s32,hard,actor 0x16: 1 when Game_work.difficulty >= 2,ST1A Big_actor16_init,p070p071
+big_actor,0x510,ptr,fx,actor 0x16: effect held between parts 11 and 15 in action 6,ST1A Big_actor16_act6,p070p071
+big_actor,0x518,ptr,ball,actor 0x16: the shot made by action 5,ST1A Big_actor16_act5,p070p071
+big_actor,0xB2,s16,life_before,life before this frame's damage,ST1A func_8011ED6C,p070p071
+game,0x5B,u8,difficulty,2 or more: harder attacks and more shots; the burst effect 0x1D instead loses 0x20 of attack,ST1A Big_actor16_init Effect1D_play,p070p071
+player,0x3A8,SVECTOR,part_pos,Position of part 0; homing target of shot 0x33 variant 1,ST1A Big_actor16_act5,p070p071
+player,0x449,s8,no_hit,set to 1 when the boss's life runs out,ST1A func_8011ED6C,p070p071
+effect,0x28,u16,delay,effect 0x1C variant 1: frames before moving then frame of the fall,ST1A func_80129648,p070p071
+scene,0x5,u8,cue_state,Scene 0x43: 1 skippable; 2 loading; 3 ends on shot 0xFF,ST1A func_80100FC4 func_80101C14,p070p071
+map_block,0x2,s16,y,Height of the block (part of pos); scene 0x43 lowers it,ST1A func_8010160C,p070p071
+actor,0x0,u8,draw_bit,bit 0x02 clear stops the object being drawn,ST1A func_80101464 func_8010158C,p070p071
+effect,0x44,s16,grow_speed,Added to size each frame,ST1A func_8012A374,p070p071
+effect,0x46,s16,grow_accel,Added to grow_speed each frame,ST1A func_8012A374,p070p071
+effect,0xD,u8,row,Row of the burst's tables,ST1A func_8012A118,p070p071
+small_obj,0x3A,s16,y,Height: small object 0x31 moves it between 0 and 0x100; effect 0x1C variants 3 and 4 fade when it is not 0,ST1A func_80126328 func_801263A8 func_80129AE0,p070p071
+scene,0xa,u8,skip_flags,bit 0 set by the skip press; bit 0x80 blocks the skip,ST1A func_80105488 func_80106018,p073
+shot30,0xc,u8,owner_id,object id of the part that fired the beam,ST1A func_80121164,p073
+shot30,0xe,s8,end,non-zero frees the beam; set by the owner side,ST1A Shot30_play,p073
+shot30,0xf,s8,length,beam length 0 to 0x40,ST1A Shot30_play func_80121418,p073
+shot30,0xcc,s32[16],beam_hit_words,hit records of the beam capsules: 4 bytes apart when added; 8 apart when cleared and read,ST1A func_80121418 func_801218D0,p073
+shot32,0x6e,s16,scale,drawing scale up to 0x1000,ST1A Shot32_play,p073
+shot33,0xb2,s16,size,drawing scale; half of it is the hit radius,ST1A Shot33_play func_80122BC8,p073
+shot33,0xb8,s16*,target,point homed on,ST1A Shot33_mode5,p073
+shot33,0xc,s8,fire,set by the owner to launch,ST1A Shot33_play,p073
+shot33,0xd4,ptr,owner,owner object; the point at 0x1F8 is where the shot sits,ST1A Shot33_init Shot33_play,p073
+actor,0xF,u8,part_orders,big actor kind 0x13 routine 2: bits its carried pieces (shot 0x34) read; 4 drop; 0x40 lower; 8 fall; 0x80 return; 0x10 set by a piece when done,ST1A Shot34_play Shot34_act1,p074
+actor,0xE,u8,part_fly,same object; bit 2 launches the pieces of parts below 7 and bit 1 those of 8 up; bit 4 lets them reappear,ST1A Shot34_play Shot34_act3 Big_actor13_r2_act6,p074
+actor,0xC,u8,parts_gone,same object; adds 1 per launched piece that has vanished; its action 6 waits for 2 and then 4,ST1A Shot34_act3 Big_actor13_r2_act6,p074
+shot,0xF0,u8*,owner,shot 0x34: the object that carries the piece,ST1A Shot34_init,p074
+shot,0xBC,u16,work_flags,shot 0x34: 0x40 follow owner part; 0x10 in all three axes; 1 go back to action 0,ST1A Shot34_play,p074
+small_obj,0xE,s8,door_width,door halves: width in 32nds; 0x20 shut and 0 open,ST1A Small_obj36 and Small_obj37,p074
+small_obj,0xD,u8,half_turned,door halves: non-zero turns the half round,ST1A func_801273A0,p074
+small_obj,0xF,u8,see_through_test,non-zero: dimmed while the player is behind it,ST1A Small_obj36_main,p074
+small_obj,0x44,u8*,other_half,pointer to the paired half,ST1A func_8012748C,p074
+small_obj,0x4A,s16,height_scale,kind 0x26: 0x1000 is full,ST1A func_80125438,p074
+small_obj,0x4C,s16,turn_y,kind 0x26: angle about Y,ST1A func_80125438,p074
+small_obj,0x4E,s16,turn_z,kind 0x26: angle about Z,ST1A func_80125438,p074
+actor,0xC,u8,wave_frame,Actor 0x0A: frame count of the height sine wave,ST1B func_80105178 Actor0A_r8_play,p076p080
+actor,0xC,s8,mesh_cycle,Actor 0x14: not 0 swaps the mesh of model part 1 every 4 frames (guess: a talking mouth),ST1B func_801064E4,p076p080
+actor,0xE,s8,mesh_pair,Actor 0x14: picks the pair of part 1 meshes: 0 is 0xF and 1; 1 is 0xB and 0xD,ST1B func_801064E4,p076p080
+actor,0xF,u8,mesh_frame,Actor 0x14: place in the 32-frame cycle of part 1 meshes,ST1B func_801064E4,p076p080
+big_actor,0x4E0,u16,talk_flags,Big actor 0x06 routine 1: 2 may be examined; 4 talking and kept off the solid-object test,ST1B Big_actor06_r1_play func_801093EC,p076p080
+big_actor,0x4E2,u8,talk_old_anim,Big actor 0x06 routine 1: animation kept during a talk,ST1B func_8010915C,p076p080
+big_actor,0x4E3,u8,talk_step,Big actor 0x06 routine 1: step of the talk action,ST1B Big_actor06_r1_act1,p076p080
+big_actor,0x4E4,s16,talk_old_heading,Big actor 0x06 routine 1: heading kept during a talk,ST1B func_8010915C func_80109358,p076p080
+big_actor,0x4E6,s16,talk_turn_speed,Big actor 0x06 routine 1: turn per frame toward the player,ST1B func_8010915C,p076p080
+big_actor,0x4E8,u16,wait_timer,Big actor 0x06 routine 1: frames left of the random wait,ST1B func_80109084,p076p080
+actor,0xE,s8,variant_wanted,Actor 0x27: model variant to take; 0xF holds the one in use,ST1E Actor27_play,p076p080
+effect,0x28,s32,roll_time,Effect 0x22: frames of the text roll,ST1E Effect22_play,p076p080
+effect,0x2C,s16,roll_line,Effect 0x22: lowest line shown,ST1E Effect22_play,p076p080
+effect,0x2E,s16,roll_blank,Effect 0x22: blank rows passed after that line,ST1E Effect22_play,p076p080
+shot,0xCC,s32,origin_x,Shot 0x38: start x; 0xD0 is y and 0xD4 is z,ST1E Shot38_main,p076p080
+shot,0xDC,s16,radius,Shot 0x38: distance from the start; 0xDE angle; 0xE0 speed,ST1E Shot38_main func_80101930,p076p080
+actor,0xC,s8,owner_id,actor 0x48 and 0x59: id of the boss (big actor 0x14) they belong to,ST1D func Actor48_play Actor59_play,p078p079
+actor,0xD,s8,carrier_id,actor 0x48: id of the actor 0x59 that carries it,ST1D Actor59_init Actor48_init,p078p079
+actor,0xE,u8,orders,actor 0x48: bit 0x02 hits take no life; 0x04 0x08 0x10 0x20 play animation 0 3 (opening) 4 (open) 5 (closing); 0x40 action 1 (close for the rush),ST1D Actor48_play Actor48_act0,p078p079
+big_actor14,0xF,s8,flash,frames left of the hit flash that a hit on a rear segment sets,ST1D Actor48_play Big_actor14_play,p078p079
+big_actor14,0xC,u8,state_bits,0x01 stands still; 0x02 hits take no life; 0x40 rush wanted; 0x80 rushing,ST1D Big_actor14_play func_80102864,p078p079
+big_actor14,0xD,s8[2],segment_ids,ids of the two actors 0x48 (rear segments): 0xD the front one and 0xE the last one; -1 once destroyed,ST1D Actor48_play func_80101DFC,p078p079
+big_actor14,0x426,s16,curve_step,heading and orbit step per frame on a curve; set to 4 or -4 every frame there,ST1D func_80101904,p078p079
+big_actor14,0x428,s16,orbit_angle,angle about the centre of the curve,ST1D func_80101904,p078p079
+big_actor14,0x42E,s16,summon_count,frames with few helpers; the summon runs at 0x3C,ST1D func_80100E58,p078p079
+big_actor14,0x430,s16,timer,frames waited in a summon or rush step,ST1D func_8010253C func_801029F4,p078p079
+big_actor14,0x438,u8,point,index into the point table,ST1D func_80101904,p078p079
+big_actor14,0x439,u8,carrier_id,id of actor 0x59,ST1D Big_actor14_init,p078p079
+big_actor14,0x43A,u8,segment_id,segment chosen to open; 0xFF none (the boss itself opens),ST1D func_80101DFC func_80102070,p078p079
+big_actor14,0x43B,u8,routine,0 normal; 1 rush; 2 death,ST1D Big_actor14_play,p078p079
+big_actor14,0x43C,u8,helper_limit,summon while actors 0x37 and 0x03 number less than this; 7 then 8 then 9 as segments are lost,ST1D func_80100E58,p078p079
+small_obj,0xD,s8,speed_y,kind 0x3B: added to the height each frame,ST1A Small_obj3B_main,p078p079
+small_obj,0xC,s8,side,kind 0x35: facing of the door leaf in quarter turns,ST1D Small_obj35_main,p078p079
+small_obj,0x2C,s32,block_model_shut,kind 0x35: model the map block shows while the leaf is there,ST1D Small_obj35_mode5,p078p079
+small_obj,0x30,s32,block_model_open,kind 0x35: model put in the block when the leaf has gone,ST1D Small_obj35_mode3,p078p079

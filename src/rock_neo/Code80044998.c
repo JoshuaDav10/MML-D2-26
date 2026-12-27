@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x81: makes it half transparent grey, takes a pointer out
    of its own model record into 0x44 and sets a life of 16 frames. */
-void func_80044998(u8 *effect) {
+void Effect81_init(u8 *effect) {
     void Obj_model_set();
     s32 mesh;
 
@@ -18,7 +18,7 @@ void func_80044998(u8 *effect) {
 
 /* Mode 1: grows the matrix by 0x1115/0x1000 and darkens the colour by 8 each
    frame; goes on to the next mode after the 16th. */
-void func_80044A00(u8 *effect) {
+void Effect81_grow_fade(u8 *effect) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_80044A00;
     void ScaleMatrix();
     Vec_80044A00 scale;

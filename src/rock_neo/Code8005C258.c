@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Clears the six panels of the status display, turns on panels 0 and 1 and leaves
    the display in its shown state (5). */
-void func_8005C258(void) {
+void Hud_reset(void) {
     extern u8 Hud_panel_work[];
     extern u8 D_800BBD9C[];
     extern u8 Scene_work[];
@@ -26,7 +26,7 @@ void func_8005C258(void) {
 /* Runs the status display for one frame. When the scene byte turns on, the panels
    slide off the screen in 10 frames and stay undrawn; when it turns off they slide
    back. Then draws each panel that its flag bits ask for. */
-void func_8005C2B8(void) {
+void Hud_run(void) {
     typedef struct {
         u8 flags;
         u8 pad1[0xD];
@@ -54,18 +54,18 @@ void func_8005C2B8(void) {
     extern s32 D_80098018;
     extern s32 D_8009801C;
     extern s32 D_80098B18;
-    void func_8005C720();
-    void func_8005C868();
-    void func_8005C978();
-    void func_8005C9BC();
-    void func_8005CCF4();
-    void func_8005CEFC();
-    void func_8005D0FC();
+    void Hud_life_run();
+    void Hud_weapon_run();
+    void Hud_bar_run();
+    void Hud_life_draw();
+    void Hud_ammo_draw();
+    void Hud_bar_draw();
+    void Hud_stage_gauge_draw();
     s32 shift;
     s32 hidden;
     u32 i;
 
-    func_8005C868(&Hud_panel_work[1]);
+    Hud_weapon_run(&Hud_panel_work[1]);
     if (Hud_panel_work[0].timerA > 0) {
         Hud_panel_work[0].timerA--;
     }
@@ -173,24 +173,24 @@ void func_8005C2B8(void) {
         break;
     }
     if (Hud_panel_work[0].flags & 1) {
-        func_8005C720(&Hud_panel_work[0]);
+        Hud_life_run(&Hud_panel_work[0]);
     }
     if (Hud_panel_work[0].flags & 2) {
-        func_8005C9BC(&Hud_panel_work[0]);
+        Hud_life_draw(&Hud_panel_work[0]);
     }
     if (Player_work.showWeapon != 0 && (Hud_panel_work[1].flags & 2)) {
-        func_8005CCF4(&Hud_panel_work[1]);
+        Hud_ammo_draw(&Hud_panel_work[1]);
     }
     for (i = 0; i < 3; i++) {
         if (Hud_panel_work[i + 2].flags & 1) {
-            func_8005C978(&Hud_panel_work[i + 2]);
+            Hud_bar_run(&Hud_panel_work[i + 2]);
         }
         if (Hud_panel_work[i + 2].flags & 2) {
-            func_8005CEFC(&Hud_panel_work[i + 2]);
+            Hud_bar_draw(&Hud_panel_work[i + 2]);
         }
     }
     if (Hud_panel_work[5].flags & 2) {
-        func_8005D0FC(&Hud_panel_work[5]);
+        Hud_stage_gauge_draw(&Hud_panel_work[5]);
     }
 }
 

@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern void (*D_8008A724[])(void);
+extern void (*Pl_dash_lines_mode_tbl[])(void);
 
 /* Entry of effect kind 0x89 (lines thrown off when the player turns in a dash): runs the routine for the effect's
  * mode (byte 8). */
-void func_80047D9C(u8 *effect) {
-    D_8008A724[effect[0x8]]();
+void Pl_dash_lines_main(u8 *effect) {
+    Pl_dash_lines_mode_tbl[effect[0x8]]();
 }

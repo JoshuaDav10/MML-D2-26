@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern s32 D_800C3528[12];
+extern s32 Game_logo_work[12];
 
 /* Empties all four screen effect slots (12 bytes each). */
-void func_80063EF0(void) {
-    s32 *slot = D_800C3528;
+void Game_logo_init(void) {
+    s32 *slot = Game_logo_work;
     s32 i = 0;
 
     do {

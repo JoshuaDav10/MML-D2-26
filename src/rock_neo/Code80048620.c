@@ -3,21 +3,21 @@
 
 /* Keep these routines in link order. */
 /* Step 0 of scene 0, the walk through an exit: removes the player's shots and asks for
- * control of the player (func_80042238, which stops the pad). Once that is given, sets the
+ * control of the player (Pl_control_take_try, which stops the pad). Once that is given, sets the
  * scene's cue list and the leaving camera script for the exit's quarter turn, then goes to
  * step 1. */
-void func_80048620(void *arg) {
+void Sce_exit_scene_start(void *arg) {
     typedef struct {
         u8 pad0[6];
         u8 flags;
     } Player_80048620;
     extern s32 Player_work;
     extern u8 Area_change_work[];
-    extern s32 D_8008A9D4[];
-    extern u8 D_8008A9F4[];
+    extern s32 Sce_exit_scene_leave_camera_tbl[];
+    extern u8 Sce_exit_scene_cue_tbl[];
     extern s32 Sce_camera_script;
     void Obj_work_flag_change();
-    s32 func_80042238();
+    s32 Pl_control_take_try();
     u8 *scene = arg;
     u8 *area_change = Area_change_work;
 
@@ -27,9 +27,9 @@ void func_80048620(void *arg) {
         Obj_work_flag_change(8, 0x80);
         scene[5]++;
     case 1:
-        if (func_80042238(&Player_work) != 0) {
-            Sce_camera_script = D_8008A9D4[*(s16 *)(area_change + 0x10) >> 10];
-            *(u8 **)(scene + 0xA4) = D_8008A9F4;
+        if (Pl_control_take_try(&Player_work) != 0) {
+            Sce_camera_script = Sce_exit_scene_leave_camera_tbl[*(s16 *)(area_change + 0x10) >> 10];
+            *(u8 **)(scene + 0xA4) = Sce_exit_scene_cue_tbl;
             *(s32 *)(scene + 0xC) = 0;
             scene[5] = 0;
             scene[4]++;
@@ -41,7 +41,7 @@ void func_80048620(void *arg) {
 /* Step 1 of scene 0: puts the scripted player 0x40 units from the exit's point, asks the
  * doors to open (flag 0x7B1; 0x7B2 is waited on), walks the player forward, asks for the
  * area change, then does the same from the arrival point and goes to step 2. */
-void func_80048704(void *arg) {
+void Sce_exit_scene_walk(void *arg) {
     typedef struct { s16 x, y, z, pad; } Vec_80048704;
     typedef struct {
         u8 pad0[8];
@@ -65,7 +65,7 @@ void func_80048704(void *arg) {
     extern s8 Area_change_state;
     extern u8 Area_change_fade_in;
     extern u8 Area_change_fade_out;
-    extern s32 D_8008A9E4[];
+    extern s32 Sce_exit_scene_arrive_camera_tbl[];
     extern s32 Sce_camera_script;
     extern s32 rsin();
     extern s32 rcos();
@@ -75,7 +75,7 @@ void func_80048704(void *arg) {
     void Sce_camera_start();
     void Sce_camera_move();
     void Sce_cue_update();
-    void func_80048A9C();
+    void Sce_exit_scene_forward_hold();
     u8 *scene = arg;
     Player_80048704 *player = (Player_80048704 *)&Player_work;
     Warp_80048704 *warp = &Area_change_work;
@@ -125,7 +125,7 @@ void func_80048704(void *arg) {
         break;
     case 8:
         if (Area_change_state == 0) {
-            Sce_camera_script = D_8008A9E4[warp->toYaw >> 10];
+            Sce_camera_script = Sce_exit_scene_arrive_camera_tbl[warp->toYaw >> 10];
             Sce_camera_start(warp->to.x, warp->to.y, warp->to.z);
             player->mode = 3;
             player->mode_step = 1;
@@ -155,7 +155,7 @@ void func_80048704(void *arg) {
         break;
     case 3:
     case 11:
-        func_80048A9C(scene);
+        Sce_exit_scene_forward_hold(scene);
         break;
     case 4:
     case 12:
@@ -177,14 +177,14 @@ void func_80048704(void *arg) {
 
 M2C_UNK Sce_flag_off(M2C_UNK);
 M2C_UNK Camera_reset();
-M2C_UNK func_80042314(M2C_UNK *);
+M2C_UNK Pl_control_return(M2C_UNK *);
 extern s8 Camera_mode;
 extern M2C_UNK Player_work;
 
 /* Step 2 of scene 0, the end: resets the player's action state and sets mode, action and
  * step to 0, gives the camera back, clears flag 0x7B3 and ends the scene. */
-void func_80048A40(s8 *scene) {
-    func_80042314(&Player_work);
+void Sce_exit_scene_end(s8 *scene) {
+    Pl_control_return(&Player_work);
     M2C_FIELD(&Player_work, s32 *, 8) = 0;
     Camera_mode = 1;
     Camera_reset();
@@ -197,7 +197,7 @@ void func_80048A40(s8 *scene) {
  * the byte table's entry for the stage that was left (read as the first walk starts). The
  * clock runs from the start of the scene, so an entry of 0, which most stages have, ends
  * the second walk at once. Both leave the player with the pad ignored. */
-void func_80048A9C(void *arg) {
+void Sce_exit_scene_forward_hold(void *arg) {
     typedef struct {
         u8 pad0[0xBD];
         u8 control;
@@ -210,7 +210,7 @@ void func_80048A9C(void *arg) {
     } Game_80048A9C;
     extern s32 Player_work;
     extern Game_80048A9C Game_work;
-    extern u8 D_8008AA04[];
+    extern u8 Sce_exit_scene_walk_time_tbl[];
     extern u16 Pad_script_held[];
     u8 *scene = arg;
     u16 *pad;
@@ -219,7 +219,7 @@ void func_80048A9C(void *arg) {
     Pad_script_held[0] = 0;
     switch (scene[0xA]) {
     case 0:
-        scene[0xB] = D_8008AA04[Game_work.stage_no];
+        scene[0xB] = Sce_exit_scene_walk_time_tbl[Game_work.stage_no];
         ((Player_80048A9C *)&Player_work)->control |= 0x20;
         scene[0xA]++;
     case 1:

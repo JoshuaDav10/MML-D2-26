@@ -576,8 +576,8 @@ s32 Pl_draw_setup(Body_80027F78 *body, u32 *order) {
     extern s16 Sin64_tbl[];
     extern u8 D_800C0DC0[];
     extern u32 D_800A4D40[2][0x1000];
-    s32 func_8005EBC4();
-    s32 func_8005EBD4();
+    s32 Pl_invulnerable_time_get();
+    s32 Pl_camouflage_time_get();
     SVec_80027F78 pos;
     s32 depth;
     s32 timer;
@@ -600,8 +600,8 @@ s32 Pl_draw_setup(Body_80027F78 *body, u32 *order) {
     gte_stszotz(&depth);
     *(u32 *)0x1F8000E4 = 0x24808080;
     if (Scene_work[0] == 0) {
-        timer = func_8005EBC4();
-        timer2 = func_8005EBD4();
+        timer = Pl_invulnerable_time_get();
+        timer2 = Pl_camouflage_time_get();
         if (timer >= 0x5A || timer2 >= 0x5A || !(*(u16 *)0x1F800002 & 1)) {
             if (timer != 0) {
                 shade = (Sin64_tbl[(*(u16 *)0x1F800002 & 0x1F) * 2] >> 6) + 0xBF;

@@ -647,3 +647,613 @@ From reading the C only:
   minutes side by side, the second readers about four.
 - Small packets cost more a reading than the pilot's: every worker reads the
   four pages first.
+
+## Added 2026-12-27: the rest of the main program, and every stage program
+
+The owner gave ChatGPT's half to this lane, so this round read all that was
+left: the rest of the main program, ST00 to ST1E and SUPPORT. One copy of
+each function was read by a first reader and checked by a second one, and
+the comment and names were carried to the same code elsewhere.
+
+### Words settled
+
+- `Sce_cue_run` runs the current cue of a scene. In a program with several
+  scenes each has its own `SceneNN_cue_run`. A cue routine is
+  `SceneNN_cue_S_P`: shot and part as the cue list on the disc has them. A
+  cue used twice for one shot and part ends in `b`.
+- Scene steps: `_cue_start`, `_cue_run`, `_end`.
+- `Sce_actor_set_spawn`, `_remove`, `_remove_one`: the numbered sets of
+  actors a stage puts down. `Sce_task_start` and `Sce_task_slots`: the eight
+  small tasks beside a scene.
+- `face_a` and `face_b`: the two animated texture tracks of a face. Which is
+  eyes and which is mouth was not settled.
+- Area routines: `StNN_areaM_phaseP_run` by story phase, and
+  `StNN_areaM_prep_run` for the one `Stage_event_check` runs first.
+- `StNN_exit_locks_set` opens and shuts a stage's exits from story flags.
+- A box at 0x10 of an object is its `_examine_box` (the player's examine
+  button reads it); a box at 0x78 is its `_body_box`.
+- What a table indexed by byte 3 enters is `KindNN_vN_main`.
+- Townspeople: `Npc_act_WORD_STEP`. The nine actions are the same machine
+  code in 24 programs.
+- `Pl_shield_*` is the life shield; `Hud_stage_gauge_*` the gauge a stage
+  shows for a boss or a boat (`Game_work` 0x5C and 0x5E).
+- `Area_map_*` is the map, small or full screen. `Game_logo_*` is a small
+  sprite player that the logo and the menus share.
+- An empty function in a stage program says only "Does nothing.": its
+  comment goes to every other empty body.
+
+### What went wrong, and what caught it
+
+- An old comment about one actor's "Action 7" had spread to more than 200
+  empty functions, because the carrying tool sees equal bodies as copies.
+- A carried comment can name the wrong kind. After the last carry a script
+  compared each comment's kind numbers with the kind tables and found 57
+  such comments, all corrected.
+- A name can spread in the same way: small object 0x17 of ST0E is 0x27 in
+  ST13 and 0x2D in ST14. Such copies have rows of their own in
+  `names/lead.csv`, and the names the second readers held back are in
+  `names/tables.csv`, whose names never go to a copy.
+
+### Still open
+
+- Header words found misleading and not edited: `stage_scene_face_8011ec1c.h`
+  (eyes and mouth swapped), `moji.h` `xB8` and `xBA` (pad held and pressed,
+  not a draw mode), `stage_support_menu.h` `eye` (the camera's target) and
+  `x94`/`x9C`, `stage_glint_size.h` width and height (growth speed and
+  acceleration), `stage_big_enemy_8010556c.h` armor (the two guns' life).
+- Local names that say the wrong thing: `time` in event work 0x08's play
+  routine (the lowest block life), `hand` and `hand_id` in ST1D (rear
+  segments of the boss), `vent_effect` and `cloud` in ST19.
+- Names marked `guess` in the register.
+
+### Faults of the original game (left as they are)
+
+The second readers confirmed these in the code; where they looked at the
+machine code on the disc the entry says so. None was seen in a run of the
+game. Function names are the ones from before this round's names were
+applied: `grep` the old name in `names/*.csv` to find the new one.
+
+#### Main program
+
+- func_80059660: the colour test reads script[3] (the next command) where
+  the read pass reads script2[2]; the chosen equipped slot loses its colour
+  (byte before the command) after one frame. Scripts 0x7 and 0x23 of
+  SUB_KEY.BIN have 0x89 at that place.
+- func_8005FBB4: opens the yes or no question about the support car (message
+  0x4C) and does not wait for or read the answer (no test of Moji_flag
+  0x40000000 as its sister routines have); the reply replaces the question
+  on the next frame and the car comes unasked.
+- func_8004BDC8 shape 14 (pyramid): face 0 computes the room as high x minus
+  the z position and face 2 as z plus high z; whether the body stands on the
+  face or is pushed off it then depends on where in the world the block
+  lies.
+- func_8004BDC8 shapes 0x51 and 0x52: the reach uses body box x1 and z0 (the
+  sides of shape 0x21) instead of x0 and z1; harmless while the body box is
+  symmetric.
+- func_8004F150: the low z limit has its comparison reversed; low z goes to
+  the edge of the whole box whenever it is inside it. No effect seen: the
+  push-out has no case for shapes 0x70 and up.
+- func_800514FC: the body box y values are taken off the trigger slab twice
+  (here and in func_8004A060); triggers fire over twice the body's reach up
+  and down.
+- func_800514FC: the footprint test is called without the shape (the
+  register holds 0x1F8000C0; machine code read); trigger slabs of shapes
+  0x25 0x35 0x45 0x55 are shifted the wrong way.
+- func_8004AF28: the height of a slab is worked out and never compared with
+  the position; a steep slab flagged 0x4000 above or below a grounded player
+  starts the slide.
+- func_800497CC: trigger slabs are not left out as they are in
+  func_80049C54; the ledge test can take the box of a trigger for a wall.
+- func_8004B1E0: stops at the first neighbour outside the grid; at the x
+  border of a map the z neighbour is not tested.
+- func_8004AE88: each range tests the part of the direction that the mirror
+  keeps; angles that point at the wall can be left alone. No effect: nothing
+  calls it.
+- Game_logo_kill: with a negative id it ORs each slot's locked byte into its
+  own loop counter, so the test after the loop is always true; flag 2 is
+  sent even when no slot was locked, and a locked slot 0 or 2 makes the loop
+  skip a count.
+- func_80064D74 and func_80064EA4: when write() or read() fails they return
+  without close(), so the file handle stays open.
+- func_80064F8C: the result of format() is not tested; if format fails with
+  the card still in, the menu shows "Format complete" and goes back to the
+  scan.
+- func_80053158, func_8005331C and func_800534E0: they look only at the
+  carrier's present x and y angles, so its last turn back to 0, or a turn
+  about z alone, does not move the rider's position.
+- func_800534E0: the "has it turned" test compares a value of 0 to 0xFFF
+  with a negated one, so it is true for every angle that is not 0; only time
+  is lost.
+- Weapon7_pickups_pull (ARM07R): tests a pulled pickup (kind 0x87) against
+  the map with D_8008A310, the box table of effect 0x86, not D_8008A618; the
+  box is 6 to 12 units half wide instead of 9 to 24, so a pulled pickup can
+  sink into walls.
+- func_800477A0 (effect 0x88 variants 0 and 3): once the size is 0xFF or
+  less the brightness is size minus 0x64 and is not held to 0x80, so the
+  explosion jumps from 0x80 to about 0x9B as its fade starts; effect 0x80
+  has a corrected formula.
+- func_80047354 (effect 0x88): works out the distance to the player and
+  never uses it; no visible effect.
+- func_8005D8C4 (Pl_shield_drop_try): during the 6 frames in which the life
+  shield comes back (state 3) it calls func_8005D4F8, which acts only from
+  state 0, and returns 1; a hit landing then does not drop the shield.
+
+#### ST00
+
+- func_80105D10 (actor 0x19 action pick; ST09 func_80109BB8 is the same): no
+  break after the straight-walk case. At 0x80105DD0 `sh $zero,0x66($a0)` is
+  followed by a jump to the shared store with 0x10 in $v0. The 6 in 16 meant
+  for a straight walk become a curve of 0x10 a frame, so it curves that way
+  9 times in 16 and the other way 3 in 16.
+- Big_actor02_init: when a Shot_alloc fails it frees itself and carries on
+  setting itself up; when the second fails it also frees the first arm
+  without a test, and that pointer may be 0.
+- Big_actor02_mode4: draws the shadow and adds the hit sphere, and
+  Big_actor02_main then does both again, so variant 0 has two of each every
+  frame.
+- Actor1F_play: takes damage only with work flag 2, and nothing in the
+  actor's own code sets it (init writes 0x2C), so its damage routine is
+  never run.
+- func_8010C6B8 (ST00; copy func_80102ADC in ST02): after a jump back the
+  entry jumped to is not shown again, so a looping face script drops its
+  first cell on every later round (script 11 of the second track: cell 11 is
+  replaced by a longer cell 13). Routines 2 and 3 of the same actor hold a
+  corrected form.
+- func_8011974C with Eve_work03_play, Eve_work03_mode2 and Eve_work04_play
+  (and the copies in 16 programs): the end of a palette animation is tested
+  with "frame count equals length", but the routine is only called when the
+  count is already past it. A list that ends in -1 is never closed: it holds
+  its last colours and its event work slot.
+- func_80116ED4, func_80117094, func_80117970: the result of Effect_alloc is
+  used without a test. With all effect slots taken they write the new
+  particle's fields from address 0 on.
+- Shot06_init (ST00): an object at rest at once is given mode 3 and the
+  increment at the end makes it 4; mode 4 never bursts or frees it and
+  ignores hits, so it lies there for good.
+- func_8010FDD4 (ST00; same code in ST0B, the stage it tests for): in stage
+  0x0B at height -1 a stage shot is freed with Pl_shot_free; its own slot is
+  never given back.
+- func_8010FDD4 and Effect19_fill (ST00): when no effect slot is free
+  Effect19_fill is still called with a null pointer and writes to addresses
+  0 to 0x3F.
+- Small_obj05_act1 (ST00): the swelling scale D_8011CB08 grows by 0xB4 with
+  each broken container and is never set back, so each later one swells a
+  little more until the stage is loaded again.
+- func_80112D14 (ST00): with byte 0xC set it frees a small object with
+  Effect_free, so the small object slot is not given back and an effect slot
+  may be freed instead. No C on these lists sets the byte.
+- func_80116BB8 (ST00): when no effect slot is free on the frame its count
+  is 8 the count is not restarted, so the emitter is silent until the byte
+  wraps round.
+
+#### ST02
+
+- func_8010636C and func_8010644C (event work 0x06, variants 2 and 3): the
+  hold times come from their own strips but the cell from variant 1's strip;
+  their own cells (0 1 2 3 4 and 0 1 2 3 4 2 0 3 1) are never read, so they
+  show 0 1 0 1 2 and 0 1 0 1 2 1 0 1 2.
+- func_80100830 (scene 4, shot 3 part 2): writes z twice and never x; no
+  effect, because the first value is the x the actor already has.
+- func_801018DC (scene 4, shot 20): clears the draw bit of slot 1 three
+  times; slots 0 and 4, shown in shot 19, are not hidden by it.
+- func_80101CC0 (scene 4): ending the shake resets only the vertical camera
+  offset, so after the sideways shake the view can stay 1 unit to the side.
+
+#### ST03
+
+- func_80113A30 (event work 0x10): the timer of every step is reloaded from
+  the script's first pair, so the step times on the disc (1 3 6 1 and 1 6 3
+  1) are ignored and every step lasts 1 frame.
+- Actor62_mode6 (hurt): func_8004AC8C turns a world x/y/z velocity, but gets
+  the actor's forward/rise/side speeds; an x-side wall sets the sign of the
+  forward speed whatever the heading, a z-side wall alone does nothing, and
+  a corner stops it.
+- func_8010C0B4 (actor 0x10): looks at hit bits 0x1000 and 0x2000 (floor and
+  head), not the wall bits 0x100 to 0x800 that actor 0x62 uses, so touching
+  a wall does not by itself change the turn.
+- func_8010C5F4 (actor 0x10 routine 1): s16 height against an unsigned
+  limit, so with the limit negative any y of 0 or more counts as above it
+  and the actor is freed at once.
+- func_8011137C (Shot11_path_act_turn): compares the whole turn (0xE6) with
+  its half (0xE8) and neither changes while turning; the speed-up arm never
+  runs so it only slows down in a turn.
+- Shot1A_init: lifting the object to 0x82 above the floor stores +0x82 at
+  0xE0 where up is negative; the wait action then puts it 0x82 below the
+  floor height until it chases.
+- Shot15_main: passes three arguments to func_80051B68, which stores a
+  fourth; the size word is whatever is left in a3.
+- func_80106880 (Actor00_act_hurt): never sets step 2, so step 1 falls into
+  step 2 and the timer is counted twice a frame; the reaction lasts about
+  half as long. This code is not reached in ST03 or ST05.
+- func_80105360 / func_80105694 (Actor00_init / _play): byte 0xC stays set
+  when Shot_alloc fails, so play writes the carried position through a null
+  pointer. Not reached in ST03 or ST05.
+- func_80104364 (Scene1F_step0): if no actor of kind 9 routine 2 is live,
+  the scene keeps a pointer one record past the actor pool.
+
+#### ST04 ST05
+
+- func_8010207C (ST04; same code in ST09 func_80100D14): accepts an object
+  of the shot pool but calls it through the actor kind table (0x1F800058)
+  with byte 4 as routine; it would run a wrong routine. No actor set of ST04
+  holds a shot, so there it never happens. The ST03 and ST05 versions use
+  the right table.
+- func_80106098 (ST05; same code in ST06): after the loop over eight slots
+  it clears one more flags byte, 1 byte past the array. In ST05 that byte is
+  D_80137E78, for which no reader is known; harmless.
+- func_80104FFC (ST05): step 5 waits for flag 0x60D but clears 0x60C, so
+  0x60D stays set. No later step of this task tests 0x60D; no visible effect
+  found.
+- Shot01_play (ST05 and its same-code copies; ST0C and ST11 have another
+  version, not read): after Shot_free (time over or height 0 reached) it
+  still adds the hit sphere and tests the map in the same frame, so the shot
+  can hit once more after it is freed.
+
+#### ST05
+
+- Actor0C_r6_mode2 (ST05): calls Big_actor_free (jal 0x8003187C at
+  0x80110B80) for a record of the small actor pool. Scene 6 spawns three of
+  these (entries 0x8012E838, 0x8012E84C, 0x8012E860, class 0x20) and
+  func_801020B4 sends them to mode 2. The index worked out from the wrong
+  pool gives a bit between 11 and 21 for all 16 slots, which the big actor
+  mask removes: only byte 0 is cleared, no big actor is freed by mistake,
+  and the three actor slots stay taken until the whole pool is freed
+  (Actor_free on every live slot) or cleared.
+- Actor00_r1_act3 and Actor00_r6_act3 (ST05): step 0 writes speed -0x100 and
+  rise 0x300 and overwrites both a few lines on; no effect.
+- func_80119D90 (actor 0x32; copy in ST0B): heading minus bearing is not
+  wrapped to 12 bits; the facing test fails when the two lie on either side
+  of heading 0, and the turn then goes on until its time is up.
+- func_8011986C (actor 0x32; copy in ST0B): the sound's place is taken from
+  the second shot even when only the first got a slot; it is then read
+  through a null pointer.
+- Actor32_act3 step 4: with no free effect slot the sound's place is still
+  taken from the effect; it is read through a null pointer.
+- Actor32_act3 step 4: wreck->fixed.y -= 0xC8 is overwritten a few lines
+  later; it has no effect.
+- func_8011CC64 (big actor 0x00): with no free effect slot the distance and
+  the map are tested at address 0x24 instead of the blast's point; the line
+  can end at the wrong time.
+- Big_actor09_r5_mode3: step 2 adds 2 to the step, so the second turning leg
+  (step 3) never runs.
+- func_801079D0: step 0xFF set for the third group is overwritten with 0 at
+  once and case 0xFF is never reached; no visible effect.
+- func_80100E08 (scene 5 cue): scene byte 0xA is both the mouth list
+  position and the skip/freed flags. A skip taken at positions 17 to 31 or
+  49 to 55 (odd) finds bit 0x10 set, so the end step does not free the slot
+  0 big actor; below 32 it also frees the slot 1 actor a second time.
+  Unskipped, the last position (44) keeps bit 0x20 by luck.
+- func_801019DC (scene 6): saves the two camera mix bytes (0x800A395A,
+  0x800A395B) into the scene and zeroes the saved copies a few lines on, so
+  the closing step "restores" 0 and view mixing is off after the scene.
+- func_80101C24 (scene 6 end): writes offsets 0xB0 and 0x6E of the new big
+  actor and passes it on even if Big_actor_alloc returned NULL. Latent: all
+  big actors were freed the step before.
+- Big_actor09_r7_mode5: on odd frames the 16.16 height drops by 6.5 but the
+  s16 height by 3, so the two drift apart over the 40 frames. No visible
+  effect was traced.
+- ST05 func_80126160 (Shot22 break step 3): the three spawns stand before
+  Effect_alloc and the step only moves on if it succeeds; with the effect
+  pool full the two actors and the case and the other actor are spawned
+  again every frame.
+- ST05 func_801267B0 (Shot22 effect): the test `d >> 4` is zero only for 0
+  to 15; a player 1 to 15 units on the negative side moves the puff by -100
+  while one 0 to 15 units on the positive side moves it by 0 to 15.
+- ST05 Small_obj1D_init: a failed Shot_alloc is skipped but the car still
+  counts; its slot byte and pointer keep old values so the later routines
+  read and the free routine frees a slot that is not the set's.
+
+#### ST06
+
+- Small_obj13_mode2 (ST06): when a member asks to be removed and holds no
+  partner, link->other is NULL and is still written through
+  (other->link.other = NULL): it stores 0 at address 0x328. No effect seen,
+  only read in the C.
+- Eve_work08_init / _free: made while flag 0x640 is on it goes to mode 2 at
+  once, and _free then frees six effect pointers this run never stored
+  (stale, or zero as on the disc). That the game reaches this was not shown.
+- func_80106618 (scene 0x1A, player's routine): adds 0x64 to the 16.16 X of
+  the place, under 0.002 units; no visible effect. 100 units was probably
+  meant.
+- Big_actor0D_r1_act5: step 1 can go straight to the climb (step 3) without
+  setting the timer at 0x444 to 0x10 or turning the part spheres on; the
+  climb then runs on what the last action left there (up to 0x3F from the
+  chase action), so its length is wrong and it can read past the 64-entry
+  sine table.
+
+#### ST06 ST07
+
+- Shot00_play (homing shot): the object-hit path frees the shot but does not
+  return; the freed shot still moves, adds its hit sphere and queues its
+  trail in that frame.
+- func_8011EEBC (shot 0x0F, damage): both arms of the z jitter add; the
+  blasts are never moved toward -z, as they are for x.
+- Small_obj13_mode2 (actor group): a member that asks to be removed while
+  tied to no partner (every kind 0x20 actor that was dropped or placed) goes
+  through a null pointer; the original writes 0 to address 0x328.
+- func_80119C8C (same group, probably a fault): with one member already
+  patrolling and fewer than three counted, the mask is overwritten and
+  leaves that member out (its distance counts as 0), so it is told to
+  attack.
+
+#### ST07 ST08
+
+- ST07 func_801043F8 (small object 0x14 action 1): the end of the downward
+  rock sets the timer to 5 but the step to 0, never to 4 (the pause); the
+  second pause does not happen and the angle jumps from -0xC0 to 0x40.
+- ST07 Actor0B_r22_mode2 and Actor2B_r22_mode2: they give a record of the
+  actor pool to Big_actor_free; when one is removed this way it is marked
+  empty but its slot is not released in the actor pool, and the big actor
+  slot bit is worked out from an address outside that pool.
+- ST08 func_80107FF8: with no live actor of kind 0x50 it returns the address
+  past the actor pool; actor 0x4A routine 1 uses the result untested.
+- ST08 Eve_work12_init: sets five timers where two are used; the other three
+  are read with timer bytes as indexes. No visible effect found.
+
+#### ST08 ST0A
+
+- ST0A Actor00_r6_act2 (func_801043F8): the shot pointer is used without a
+  test when Shot_alloc returned 0; steps 0 and 1 then write a position
+  through a null pointer, into low memory, for about 11 frames.
+- ST0A Actor0B_main: the climb speed (0x46) is limited by testing the
+  forward speed (0x44), which stops at 0xC and never reaches 0x18; the climb
+  speeds up for as long as the actor lives.
+- ST0A Actor33_act1 (func_801099DC), variant 1: when the body does not turn,
+  the sound counter is set to 0 and then tested, so sound 0xDB is asked for
+  every frame; while it turns, the counter runs twice a frame.
+- ST0A Actor33_act3 (func_8010A02C): the second shot needs body byte 0x52 to
+  be 0, but the only caller sets it to 3 and nothing lowers it; the repeat
+  never happens.
+- ST0A func_8010B548 (actor 0x3B, gun pitch): an angle of exactly 0xFFF is
+  in neither half (tests are < 0xFFF), so the 0x20 limit is skipped for it,
+  or the pitch is not stepped at all.
+
+#### ST0A
+
+- ST0A Big_actor01_r1_act3: when Actor_alloc finds no slot nothing is sent,
+  but step 4 still waits for the sent actor's 0x2 bit in byte 0xF; the robot
+  stays in the action with its hatch open until it dies.
+- ST0A func_8010EF3C and Big_actor01_r1_play: the results of func_80113C4C
+  are not tested; with no effect slot free the play mode writes three s16
+  through a null pointer (address 0x1C) every frame.
+- ST0A Big_actor01_r1_free: writes 2 to byte 0xA of the two effects, but
+  effect 0x00 closes on byte 8 == 2, so they would never close when this
+  mode runs.
+- ST0A func_8010EF3C: starts action 10 without releasing a shot held by
+  action 1 or 11; the next shot overwrites the pointer and the old one stays
+  hanging in the air.
+- ST0A func_8010EF3C: starting action 10 in the middle of action 2 or 7
+  leaves the arm sphere flags 0x20/0x40 on, so the arms go on hitting until
+  the next swing ends.
+- ST0A func_8010FBD0: the emitter pointer is not tested; with no actor slot
+  free it writes 0x3F to address 0xC.
+
+#### ST0B
+
+- Big_actor0C_r1_act1 (ST0B func_80105790): the slow-down tests speed != 0
+  but subtracts 0x20 while the speed-up adds 0x10; from an odd multiple of
+  0x10 it skips 0 and the big actor backs away faster and faster until it is
+  far again.
+- Effect10_init (ST0B): variant 1 never sets the height at 0x36 and
+  Effect_alloc does not clear it; Effect10_play tests it for every variant,
+  so a negative value left by the slot's last user frees the effect on its
+  first frame.
+- Actor32_r2_act2 (ST0B): when Effect_alloc fails in step 2, Sound_call2
+  still gets the address of a field of the NULL record; the sound is placed
+  by whatever lies there.
+- Actor32_r4_main (ST0B): for byte 0xC above 0 the height step by byte 0xE
+  is overwritten by the bob in the same frame, so it has no effect.
+- Effect19_fill (ST0B; only caller func_801112BC, a thrown player shot
+  landing at y -1 in stage 0x0B): it stores the place at 0x38, but effect
+  0x19 plays and is drawn from the place at 0x1C (flag bit 2 is never set)
+  and Effect_alloc does not clear 0x1C, so the effect appears wherever the
+  slot's last user left it. Read from the code, not seen running.
+- Scene27_setup (func_80118C34, ST0B): spawns ten entries from a table that
+  has three; the other seven are bytes of the camera script. None has a
+  class that Sce_actor_alloc knows, so nothing is spawned and no slot is
+  overwritten: no visible effect.
+
+#### ST0C ST0D ST0E ST11
+
+- func_8010189C (ST0C scene 0x18 set-up; twin of func_80118C34 in ST0B):
+  spawns ten scene entries from a table of three; entries 3 to 9 are camera
+  script. Their class bytes (01 00 10 00 00 00 00) match no pool so nothing
+  is spawned.
+- func_8010AE10 (Effect05_emit; ST0C ST00): does not test Effect_alloc for
+  0; with the effect pool full it writes a particle at address 0.
+- func_8010C968 (Small_obj2C list spawn; ST0E): `skip` is cleared only by an
+  entry that is not an actor, so actors right after a left-out kind 0x35 are
+  left out too. No list of ST0E has such a pair, so it does nothing there.
+- func_80106350 (Actor10_r1_play; ST0C): goes on moving and animating the
+  actor after freeing it. Nothing reaches the function in this program.
+- Actor33_act3 (ST0C): the branch that fires again is dead: it needs record
+  0x52 to be 0 and the only writer (func_80107640) sets 3.
+
+#### ST0E
+
+- Shot1B_main (shot 0x1B): copies the angles at 0x54 to 0x5C and only then
+  compares the two, so the test is never true and byte 0xC is never set
+  there.
+- func_80108820 and func_80108980 (shot 0x1E): the live count of actor 0x3E
+  goes up even when func_80108A44 found no free actor slot; nothing takes
+  such a count back, so after enough failures fewer than eight (in the end
+  none) are released until the stage program is loaded again.
+- func_80107DE0 (shot 0x1C): the branch for a hit while rocking needs last
+  frame's angle to be 0x1000 or more, but that angle is masked to 12 bits,
+  so it can never run. Nor can the rocking action: the shot has 1 life and
+  any front damage fells it.
+- Small_obj16_free: frees seven effects from a table without checking them.
+  Small_obj16_init leaves an entry as it was when no effect slot was free,
+  so the free then gets a null or an old pointer: a null makes Effect_free
+  write outside its bit words and to address 0, an old one can free an
+  effect that belongs to something else.
+
+#### ST0F ST10 ST12 ST1C ST13
+
+- ST12 func_801018E8 (small object 0x20): step 20 lowers Y by 2 a frame but
+  its stop test is "Y >= 0x96" (its mirror steps test "< -0x95"). The scene
+  starts it at Y 0, so it never rests and keeps moving until the scene ends.
+- ST13 func_80113910 (scene 0x38, shot 1): the face scripts are started on
+  frame 1 of the cue but stepped on frame 0 too; on a first play both script
+  pointers are still 0, so the player's face numbers come from low memory
+  for one frame.
+- ST10 Actor10_r1_play (also in the ST03 list): a signed height is tested
+  against an unsigned limit, so with a negative limit any y of 0 or more
+  frees the actor at once.
+
+#### ST14 ST15
+
+- Big_actor17_play: the sixth limit of D_80115DE4 is 4000000 again (after
+  6250000; disc read), so the distance band jumps from 3 to 5 and value 4
+  never occurs; the charge speed skips a level.
+- func_8010F7BC (big actor 0x17, end of the jump home): if no effect slot
+  was free on landing, the pointer at 0x574 is 0 and the routine reads
+  address 0 each frame; unless that byte is 0 the actor never walks again.
+- func_8010EFF8 (big actor 0x17): writes the floor height to prevFixed.y
+  where the same code of actor 0x3D writes fixed.y; prevFixed is overwritten
+  next frame, so the 16.16 height is not corrected.
+- Eve_work17_act0: with story flag 0x531, 0x532 or 0x533 set, check 1 sets
+  byte 0xD every frame even after its message was shown, so later messages
+  skip the second zone test.
+- Eve_work17_init / Eve_work17_act0: once bit 4 is set (flag 0x5D at init,
+  or message 4 shown) the mask can never equal 0x6F, so the work stays until
+  the area is left.
+
+#### ST17
+
+- ST17 func_80104900 (shot pair of actor 0x32 routine 3): when the first
+  shot is made and the shot pool is full for the second, it calls
+  Sound_call2 with the second pointer (null) + 0x14, so the sound takes its
+  position from low memory.
+- ST17 func_80104B34 and the four spark drawers func_80106848 func_801068EC
+  func_801069BC func_80106AA0: the result of Sprite_queue_alloc is not
+  tested; it is 0 once 256 packets are queued, and the sprite's words are
+  then written to addresses 4 to 0x27.
+- Big_actor12_r1_main: moves the s16 z by -0x18 but then writes fixed.x from
+  pos.x; fixed.z is never updated and goes stale (func_8010C6DC does the
+  same move and writes fixed.z).
+- func_8010E164: when no effect slot is free, a newly broken part 3 to 8 is
+  still marked as handled, so it is never hidden and gets no blast; it stays
+  visible while broken.
+- Effect12_main: does not test the result of Sprite_queue_alloc, which is 0
+  once 256 sprites are queued in a frame; it would then write through
+  address 0. Whether 256 is ever reached was not measured.
+
+#### ST17 ST19
+
+- ST17 func_8010B68C: calls func_80105530 with five of its six arguments;
+  the last (sets or clears bit 0x20 of the emitter's byte 6) is whatever
+  lies on the stack.
+- ST17 func_8010B968: distance level 1 (up to 0x53EC60) is always
+  overwritten by the next test (up to 0x557300); the second spread angle is
+  never used.
+- ST19 func_801128E8: its actions for frame 0x190 never start because its
+  cue lasts 200 frames; no effect, the next cue starts the same actions.
+- ST17 func_801172C0: writes through scene slot 1, whose big actor shot 1
+  freed; only slot 0 was filled again. That the record is the reused one is
+  likely (lowest free slot is taken) but not proven.
+
+#### ST19
+
+- func_80107040 (actor 0x41): gives Map_hit_life_get the actor pointer
+  instead of the map hit code; the answer is not used so nothing goes wrong.
+- func_8010601C, Actor41_act1, Actor41_act7 (actor 0x41): with no free shot
+  slot the effect 0x0F still copies its position from the shot pointer,
+  which is 0, so it appears at a meaningless place.
+- Actor41_init: with no free actor slot it still reads byte 1 of the rider
+  (address 1) as the rider's id, and later code works on whatever record
+  that id names.
+- Actor40_act0 and func_80104124 (actor 0x40): share the word at 0x334. The
+  turn request sets it to 0, so the homing attack starts on the next frame
+  whatever was left of its delay, and the table of growing turn rates is
+  never run through for variant 0.
+- func_80111458 (scene 0x41 cue shot 2), the 16.16 place Z of the player
+  (+0x430) is set from the place X (+0x438) instead of the place Z (+0x43C),
+  so from frame 0x33 the player's 16.16 Z disagrees with the s16 Z that is
+  moved; no visible effect was traced
+
+#### ST1A
+
+- func_80110CF4 (actor 0x57 variant 1 attack pick; ST1D func_8010C5EC is the
+  same): the second test is (roll & 7) < 0xA (andi 7; sltiu 0xA on the
+  disc), always true, so attack 3 (the lobbed volleys) is never picked;
+  variant 1 uses attack 1 in 5 of 16 and attack 2 in 11 of 16.
+- Actor57_play / Actor57_act4 (ST1A and ST1D): a heavy hit sets flag 4 and
+  action 4, and only action 4 clears the flag. If the last frame's map test
+  met a wall (0xF00), the wall test a few lines on replaces action 4 by
+  action 1 in the same frame. Flag 4 then stays set and no later hit can
+  stagger that actor again.
+- func_8011C080 (ST1A): the total leaves out the weight of an action already
+  picked three times in a row, but the draw walks the unfiltered weights
+  (the filtered copy D_80132ED4 is written and never read; seen in the
+  machine code). The barred action can still come up and later entries lose
+  chance; with chase barred while the chase/jump list (8 8 0 0 0) is in use,
+  chase is always picked.
+- func_8011BD08 and func_8011BDD8 (ST1A): the piece of joint 0xB is reached
+  as the joint 6 piece's record + 268 bytes, not by the fourth pointer (seen
+  in the machine code). Right only when the two shots got neighbouring pool
+  slots, which they do unless the pool has a hole at set-up; otherwise the
+  second beam gets the wrong owner id and the charge is drawn at the wrong
+  place.
+- func_80103ECC (ST1A): no break after case 0x2D (the code at 0x801041A4
+  runs straight on into the next case), so two tiles are thrown at frame
+  0x2D of the cue: its own and a second copy of the one for frame 0x41. Only
+  looks.
+- func_8011ED6C (big actor 0x16): the death test is life < damage; a hit
+  equal to the life left leaves 0 life and the fight goes on until the next
+  hit.
+- Big_actor16_act6: the glow (effect 0x1D variant 3) is freed only in step
+  3. If the boss dies in step 2 or early in step 3 nothing in the boss's
+  code frees it, and the effect never ends by itself.
+- Big_actor16_act6 step 1: when no effect slot is free the pointer at 0x510
+  is NULL and steps 2 and 3 write through it.
+- Big_actor16_act5 steps 1 and 3: when no shot slot is free the pointer at
+  0x518 keeps its old value and step 3 writes byte 0xC of that old record
+  (or of NULL).
+- Effect1D_play: the burst's attack is 0x20 higher when the difficulty is
+  BELOW 2, the reverse of this boss's other attack tables (that it is a
+  mistake is a guess).
+- func_801022DC: the random index is 0 to 7 for rows of 7 bytes. Harmless:
+  on the disc the extra byte is 0x90 for level 0 (already in that row) and 0
+  (no flash) for levels 1 and 2.
+- ST1A func_80121418 with func_801218D0 (shot 0x30; the beam): capsule i is
+  given the hit record at 0xCC + 4 * i (disc code 0x80121564: sll 2;
+  0x801216BC the same), but a record is two words and both the clearing (sll
+  3 at 0x80121480 and 0x801215CC) and the test (sll 3 at 0x801218FC) step 8
+  bytes. Records overlap, and the test reads capsules 0, 2, 4, 6 only: a
+  beam touching something with an odd capsule alone does not brighten. What
+  the target takes is written to the target's own record and is not
+  affected.
+- Shot34_act3 (ST1A): on reappearing (steps 3 and 4) it shifts the old 16.16
+  position at 0x1C left by 16 again instead of taking the new position from
+  0x14: the 16.16 words are wrong for a few frames. No visible effect found:
+  the play routine rewrites x and z each frame and all three after the
+  action ends; and the shown position is 0x14.
+
+#### ST1A SUPPORT
+
+- Big_actor06_r6_main (ST1A): step 6 has a face change (first list 4) at cue
+  time 240, but time 198 in the same step already goes on to step 7, which
+  is idle. The change never happens.
+
+#### ST1B ST1E
+
+- ST1E Shot38_main: tests byte 8 for 0 but adds 1 to byte 9, so the
+  first-frame part (model, colour) runs every frame. The only spawner
+  (func_80101930) has no caller, so it is never seen.
+- ST1B func_80101C00 (scene 0x48): spawns 7 entries from a list of 6; the
+  seventh is read from the cue list behind it. Its class byte is 1, which
+  Sce_actor_alloc ignores, so nothing happens.
+- ST1B func_80101724 (scene 0x48 shot 1): hides scene slot 5, which no entry
+  of the scene's list fills and Sce_event_start set to 0, so it clears bit 1
+  of the byte at address 0.
+- ST1E Effect22_play: reads the line table at index -1 after line 0; the
+  value is not used.
+
+#### ST1D ST1A
+
+- ST1D func_80102864 (big actor 0x14; start of the rush) doubles the curve
+  step at 0x426, but the curve action (func_80101904) sets 0x426 to 4 or -4
+  every frame before using it: the rush speeds up the straight runs only,
+  and on curves the boss keeps its normal pace. The halving in func_80102A84
+  is without effect for the same reason.

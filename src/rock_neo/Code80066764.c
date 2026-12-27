@@ -4,7 +4,7 @@
 /* Memory card menu, step 0: asks which card to use. Answer 0 or 1 is kept as the card port
    and leads to the card scan; answer 2 sets mode 3, which leaves the menu. Mode is 1 when
    saving and 2 when loading. */
-s32 func_80066764(void *arg)
+s32 Card_menu_port_pick(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066764;
     extern s32 D_8008CAEC[], D_8008CAF0[], D_8008CAF4[], D_8008CB40[], D_8008CB44[], D_8008CB48[];
@@ -52,7 +52,7 @@ s32 func_80066764(void *arg)
    the place name and play time of each row. Goes on to the no card (2), no room (3),
    unformatted (4) or nothing to load (6) step, otherwise to the file list (5). A damaged file
    is announced first. */
-s32 func_8006689C(void *arg)
+s32 Card_menu_scan(void *arg)
 {
     typedef struct {
         u8 pad0[4];
@@ -76,8 +76,8 @@ s32 func_8006689C(void *arg)
     extern Slot_8006689C D_800BAF38[];
     void MojiTaskKill();
     void MojiTaskExec();
-    s32 func_80064EA4();
-    void func_80067884();
+    s32 Card_file_read();
+    void Card_menu_rows_init();
     Menu_8006689C *menu = arg;
     Slot_8006689C *slot;
     s16 result;
@@ -98,7 +98,7 @@ s32 func_8006689C(void *arg)
         MojiTaskExec(2, D_8008CB00[0], -1);
         menu->delay = 0xF;
         menu->state.s.b++;
-        func_80067884();
+        Card_menu_rows_init();
         break;
     case 1:
         if (--menu->delay == 0) {
@@ -106,7 +106,7 @@ s32 func_8006689C(void *arg)
             empty = 0;
             for (i = 0; i < 5; i++) {
                 slot = &D_800BAF38[i];
-                result = func_80064EA4(D_80098A48, D_800980AC[i], slot, 0x180);
+                result = Card_file_read(D_80098A48, D_800980AC[i], slot, 0x180);
                 switch (result) {
                 case -1:
                     slot->status = 1;
@@ -187,7 +187,7 @@ s32 func_8006689C(void *arg)
 
 /* Menu step 2: the message for no card in the chosen port. Returns to the card question
    when the message closes. */
-s32 func_80066D60(void *arg)
+s32 Card_menu_no_card(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066D60;
     extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CB04[];
@@ -221,7 +221,7 @@ s32 func_80066D60(void *arg)
 
 /* Menu step 3: the message for a card with none of the game's files and no room for one; the
    text differs between saving and loading. Returns to the card question when it closes. */
-s32 func_80066E48(void *arg)
+s32 Card_menu_no_room(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066E48;
     extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CB08[], D_8008CADC[];
@@ -257,7 +257,7 @@ s32 func_80066E48(void *arg)
 /* Menu step 4: the card is not formatted. When loading it only says so. When saving it offers
    to format the card; answer 0 formats it, shows how that went and goes back to the card scan.
    The card is polled every 30 frames while the question is up. */
-s32 func_80066F40(void *arg)
+s32 Card_menu_unformatted(void *arg)
 {
     typedef struct {
         u8 pad0[4];
@@ -275,8 +275,8 @@ s32 func_80066F40(void *arg)
     extern s16 D_80098728;
     void MojiTaskKill();
     void MojiTaskExec();
-    s32 func_80064B60();
-    s32 func_80064F8C();
+    s32 Card_present_check();
+    s32 Card_format();
     Menu_80066F40 *menu = arg;
 
     switch (menu->state.b) {
@@ -309,7 +309,7 @@ s32 func_80066F40(void *arg)
             menu->poll--;
         } else {
             menu->poll = 0x1E;
-            if (func_80064B60(D_80098A48) == 0) {
+            if (Card_present_check(D_80098A48) == 0) {
                 menu->step = 2;
                 menu->state.h = 0;
             }
@@ -317,7 +317,7 @@ s32 func_80066F40(void *arg)
         break;
     case 2:
         if (--menu->delay == 0) {
-            menu->state.b += func_80064F8C(D_80098A48) + 2;
+            menu->state.b += Card_format(D_80098A48) + 2;
         }
         break;
     case 3:
@@ -347,7 +347,7 @@ s32 func_80066F40(void *arg)
    chosen file; when loading, reads it, checks its checksums and, after the last message, sets
    mode 3 and bit 0 of Game_work+0x82 (restore the loaded save). Loading needs a file that is
    there; saving refuses a damaged one. Choice 5 goes back to the card question. */
-s32 func_80067174(void *arg)
+s32 Card_menu_file(void *arg)
 {
     typedef struct {
         u8 pad0[4];
@@ -381,12 +381,12 @@ s32 func_80067174(void *arg)
     void MojiTaskKill();
     void MojiTaskExec();
     void Sound_call();
-    s32 func_80064B60();
-    s32 func_80064D74();
-    s32 func_80064EA4();
-    void func_80065064();
-    void func_80065384();
-    s32 func_80065E08();
+    s32 Card_present_check();
+    s32 Card_file_write();
+    s32 Card_file_read();
+    void Save_data_pack();
+    void Save_data_sign();
+    s32 Save_data_check();
     Menu_80067174 *menu = arg;
     Slot_80067174 *slot;
     s16 i;
@@ -438,7 +438,7 @@ s32 func_80067174(void *arg)
             menu->poll--;
         } else {
             menu->poll = 0x1E;
-            if (func_80064B60(D_80098A48) == 0) {
+            if (Card_present_check(D_80098A48) == 0) {
                 menu->step = 2;
                 menu->state.h = 0;
             }
@@ -463,7 +463,7 @@ s32 func_80067174(void *arg)
             menu->poll--;
         } else {
             menu->poll = 0x1E;
-            if (func_80064B60(D_80098A48) == 0) {
+            if (Card_present_check(D_80098A48) == 0) {
                 menu->step = 2;
                 menu->state.h = 0;
             }
@@ -471,10 +471,10 @@ s32 func_80067174(void *arg)
         break;
     case 3:
         if (--menu->delay == 0) {
-            func_80065064();
-            func_80065384();
+            Save_data_pack();
+            Save_data_sign();
             slot = (Slot_80067174 *)Io_buf;
-            result = func_80064D74(D_80098A48, D_800980AC[D_80098A04], slot, 0x1F00);
+            result = Card_file_write(D_80098A48, D_800980AC[D_80098A04], slot, 0x1F00);
             switch (result) {
             case 0:
                 for (i = 0; i < 13; i++) {
@@ -515,9 +515,9 @@ s32 func_80067174(void *arg)
         break;
     case 10:
         if (--menu->delay == 0) {
-            result = func_80064EA4(D_80098A48, D_800980AC[D_80098A04], Io_buf, 0x1F00);
+            result = Card_file_read(D_80098A48, D_800980AC[D_80098A04], Io_buf, 0x1F00);
             if (result == 0) {
-                result = func_80065E08();
+                result = Save_data_check();
             }
             switch (result) {
             case 0:
@@ -554,7 +554,7 @@ s32 func_80067174(void *arg)
 
 /* Menu step 6: loading from a card with no save file on it. Says so and returns to the card
    question when the message closes. */
-s32 func_8006779C(void *arg)
+s32 Card_menu_no_data(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066D60;
     extern s32 D_8008CAEC[], D_8008CB40[], D_8008CAF8[], D_8008CAD8[];
@@ -589,23 +589,23 @@ s32 func_8006779C(void *arg)
 /* Sets up the five file rows of the card menu: writes a card file header into each slot
    buffer and fills each row's text with the number of the file, a default place name and
    a default time. */
-void func_80067884(void)
+void Card_menu_rows_init(void)
 {
     extern u8 D_8008CE94[][13];
     extern u8 D_8008D029[];
     extern u8 *D_8008D168[];
     extern u8 *D_8008D184[];
-    extern u8 D_8008FA64[];
+    extern u8 Card_save_title[];
     extern u8 D_80097FFC[];
     extern u8 D_800BAF38[][0x180];
-    void func_80064CB8();
+    void Card_header_set();
     s32 i;
     s32 j;
 
     for (i = 0; i < 5; i++) {
         u8 *slot = D_800BAF38[i];
 
-        func_80064CB8(slot, D_8008FA64);
+        Card_header_set(slot, Card_save_title);
         slot[0x109] = 0;
         slot[0x100] = 0;
         for (j = 0; j < 13; j++) {
@@ -621,7 +621,7 @@ void func_80067884(void)
 /* Writes the play time (Game_work+0xC, frames at 30 a second) as hours, minutes and seconds:
    glyph codes into one text and the six digit values into D_80098800 and on. Only the last two
    digits of the hours are kept. */
-void func_800679B8(void)
+void Game_time_text_set(void)
 {
     extern struct { u8 pad0[0xC]; u32 time; } Game_work;
     extern u8 D_8008D028[];
@@ -664,10 +664,10 @@ void func_800679B8(void)
     D_80098800[0] = digit;
 }
 
-/* The same split as func_800679B8 for the counter at Game_work+0x14, into another text; no
+/* The same split as Game_time_text_set for the counter at Game_work+0x14, into another text; no
    digit values are kept. It is the clear time: stage 0x1B copies the play time there, and stage
    0x15 calls this before the message "Clear Time". */
-void func_80067B7C(void)
+void Game_clear_time_text_set(void)
 {
     extern struct { u8 pad0[0x14]; u32 time; } Game_work;
     extern u8 D_8008D028[];
@@ -699,8 +699,8 @@ void func_80067B7C(void)
 }
 
 /* Puts the number of the chosen file and the play time digits, as full width characters, into
-   the title of the save file (D_8008FA64). unused is there for the match. */
-void func_80067D10(void)
+   the title of the save file (Card_save_title). unused is there for the match. */
+void Card_title_set(void)
 {
     extern u8 D_80098A04;
     extern u16 D_80098124[];

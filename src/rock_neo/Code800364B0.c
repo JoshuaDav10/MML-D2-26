@@ -18,9 +18,9 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
     u32 Obj_bearing_flags_heading();
     void VectorNormalS();
     void *Vec_turn_toward();
-    s32 func_80049C54();
-    void func_8005D4C0();
-    s32 func_8005EBD4();
+    s32 Map_move_check();
+    void Hud_alert_mark_once();
+    s32 Pl_camouflage_time_get();
     void Sound_call();
     SVec_800364B0 dir;
     SVec_800364B0 prev;
@@ -78,13 +78,13 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
         probe->pos.vx = prev.vx + dir.vx;
         probe->pos.vy = prev.vy + dir.vy;
         probe->pos.vz = prev.vz + dir.vz;
-        if (func_80049C54(probe, probe, &D_80097D0C, 0xFFFF)) {
+        if (Map_move_check(probe, probe, &D_80097D0C, 0xFFFF)) {
             goto reset;
         }
         prev.vx += dir.vx >> 1;
         prev.vy += dir.vy >> 1;
         prev.vz += dir.vz >> 1;
-        if (func_80049C54(&prev, &prev, &D_80097D0C, 0xFFFF)) {
+        if (Map_move_check(&prev, &prev, &D_80097D0C, 0xFFFF)) {
             goto reset;
         }
         if (--probe->timer == 0) {
@@ -97,16 +97,16 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
             }
             probe->state = 2;
             probe->timer = Sight_probe_table[probe->kind].hold;
-            return func_8005EBD4() <= 0;
+            return Pl_camouflage_time_get() <= 0;
         }
         break;
     case 2:
-        if (func_8005EBD4() > 0) {
+        if (Pl_camouflage_time_get() > 0) {
             probe->timer = 0;
             probe->state = 0;
             return 0;
         }
-        func_8005D4C0();
+        Hud_alert_mark_once();
         dir.vx = dir.vy = dir.vz = 9;
         if (Obj_bearing_flags_heading(actor, &Player_work, &dir, &delta, heading) & 0x10) {
             if (--probe->timer == 0) {

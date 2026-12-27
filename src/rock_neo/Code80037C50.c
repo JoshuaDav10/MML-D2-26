@@ -432,7 +432,7 @@ void Camera_run(void) {
     void Camera_command_set();
     s32 Camera_angle_gap();
     s32 Camera_angle_follow();
-    s32 func_80049C54();
+    s32 Map_move_check();
     Camera_80038894 *camera = &Camera_work;
     Vec_80038894 point;
     Vec_80038894 unused; /* never used: only the stack frame shows it */
@@ -538,7 +538,7 @@ void Camera_run(void) {
                     D_80098660.x = camera->eye.x;
                     D_80098660.y = camera->eye.y;
                     D_80098660.z = camera->eye.z;
-                    if (func_80049C54(&D_80098660, &D_80098660, &D_80097D60, 0xFFFF) == 0) {
+                    if (Map_move_check(&D_80098660, &D_80098660, &D_80097D60, 0xFFFF) == 0) {
                         D_80097D48 = 0x3C;
                         D_80097D2C += 0xA;
                     } else if (D_80097D48 == 0) {

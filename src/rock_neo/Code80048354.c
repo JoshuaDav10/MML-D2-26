@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern void (*D_8008A76C[])(void);
+extern void (*Effect8A_mode_tbl[])(void);
 
 /* Entry of effect kind 0x8A (a sprite animation): runs the routine for the effect's mode (byte 8). */
-void func_80048354(u8 *effect) {
-    D_8008A76C[effect[0x8]]();
+void Effect8A_main(u8 *effect) {
+    Effect8A_mode_tbl[effect[0x8]]();
 }

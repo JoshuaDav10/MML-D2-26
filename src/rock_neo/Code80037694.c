@@ -5,20 +5,20 @@
    touched an object; else tests its move against the map, takes `power` off a breakable block it
    struck, and returns the map's hit code (0 for none). */
 s32 Shot_hit_check(u8 *shot, s32 power) {
-    s32 func_80049C24();
+    s32 Obj_map_hit_check();
     void Map_break_damage(u16, s32);
-    void func_8004B414();
+    void Obj_map_collide();
     s32 hit;
 
     if (*(u32 *)(shot + 0xC4) & 0xFF000000) {
         return 0x7FFF;
     }
-    hit = func_80049C24(shot);
+    hit = Obj_map_hit_check(shot);
     if (hit != 0) {
         if (hit > 0 && (hit & 0xFFFF) <= 0x7FFF && (hit & 0xF0000)) {
             Map_break_damage(hit, power);
         }
-        func_8004B414(shot);
+        Obj_map_collide(shot);
         return hit;
     }
     return 0;

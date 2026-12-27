@@ -4,11 +4,11 @@
 /* Keep these routines in link order. */
 /* Mode 6 of the pickup effect (kind 0x87), after a pickup is taken: a narrow,
    tall shape at the fixed angle 0x180 that shrinks and flies up. It goes on to the next mode once it stops rising. */
-void func_8004678C(u8 *arg) {
+void Pickup_taken_rise(u8 *arg) {
     typedef struct {
         u8 pad0[0x2E]; s16 velY; u8 pad30[4]; u16 accY; u8 pad36[4]; u16 posY; u8 pad3C[2]; u16 scale;
     } Actor_800459C0;
-    extern u16 D_80097EE0[];
+    extern u16 Pickup_size_tbl[];
     void RotMatrixY();
     Actor_800459C0 *actor = (Actor_800459C0 *)arg;
 
@@ -19,7 +19,7 @@ void func_8004678C(u8 *arg) {
     RotMatrixY(0x180, arg + 0x18);
     actor->velY += actor->accY;
     actor->posY += actor->velY;
-    actor->scale -= D_80097EE0[arg[0xA]] >> 3;
+    actor->scale -= Pickup_size_tbl[arg[0xA]] >> 3;
     if (actor->velY >= 0) {
         arg[8]++;
     }
@@ -30,7 +30,7 @@ M2C_UNK Effect_free(void *);
 
 /* Mode 7 of the pickup effect: plays the collect sound (0x9D for money, byte 3
    zero; 0x9E for life) and frees the effect. */
-void func_80046848(void *effect) {
+void Pickup_taken_end(void *effect) {
     M2C_UNK sound;
 
     sound = 0x9D;
@@ -43,7 +43,7 @@ void func_80046848(void *effect) {
 
 /* Turns a life pickup (byte 3 not zero) for one frame: two angles at 0xC and 0xE
    grow by a random step and the matrix is rebuilt at the size at 0x3E. */
-void func_80046890(u8 *effect) {
+void Pickup_life_turn(u8 *effect) {
     typedef struct { u8 pad[0xC]; u16 c; u16 e; } A_80045AB4;
     typedef struct { s16 vx, vy, vz, pad; } SVec_80045AB4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80045AB4;
@@ -74,7 +74,7 @@ M2C_UNK RotMatrixY(s16, void *);
 
 /* Turns a money pickup (byte 3 zero) for one frame: builds a matrix of its size
    turned about the Y axis and adds 0x100 to the angle at 0xC. */
-void func_800469A4(void *effect) {
+void Pickup_money_turn(void *effect) {
     u16 scale;
 
     scale = M2C_FIELD(effect, u16 *, 0x3E);
@@ -93,27 +93,27 @@ void func_800469A4(void *effect) {
 
 /* Takes the pickup if the player is inside its box: sets mode 5, then adds money
    (byte 3 zero) or life by the difficulty and the size at byte 0xA. */
-void func_80046A0C(u8 *effect) {
-    extern u16 D_80097EEC[][4];
-    extern u16 D_8008A678[][8];
-    extern u16 D_8008A680[][8];
+void Pickup_take_try(u8 *effect) {
+    extern u16 Pickup_reach_tbl[][4];
+    extern u16 Pickup_money_tbl[][8];
+    extern u16 Pickup_life_tbl[][8];
     extern u8 Player_work[];
     extern u8 Game_work[];
-    void func_80043294();
-    void func_80043340();
+    void Game_money_add();
+    void Pl_life_add();
     s32 radius;
     u8 size;
 
     size = effect[0xA];
-    radius = D_80097EEC[effect[3]][size];
+    radius = Pickup_reach_tbl[effect[3]][size];
     if ((u32)(*(s16 *)(Player_work + 0x14) - *(s16 *)(effect + 0x38) + radius + 0x32) <= radius * 2 + 0x64 &&
         (u32)(*(s16 *)(Player_work + 0x18) - *(s16 *)(effect + 0x3C) + radius + 0x32) <= radius * 2 + 0x64 &&
         (u32)(*(s16 *)(Player_work + 0x16) - *(s16 *)(effect + 0x3A) + radius) <= radius * 2 + 0x96) {
         effect[8] = 5;
         if (effect[3] == 0) {
-            func_80043294(D_8008A678[*(s8 *)(Game_work + 0x5B)][size], 0, 0);
+            Game_money_add(Pickup_money_tbl[*(s8 *)(Game_work + 0x5B)][size], 0, 0);
         } else {
-            func_80043340(D_8008A680[*(s8 *)(Game_work + 0x5B)][size], 0);
+            Pl_life_add(Pickup_life_tbl[*(s8 *)(Game_work + 0x5B)][size], 0);
         }
     }
 }
@@ -121,7 +121,7 @@ void func_80046A0C(u8 *effect) {
 /* Throws out up to 16 money pickups and then up to 16 life pickups in a ring from
    a point. The packed word holds a count and a roll row for money (low two bytes)
    and for life (high two). Each piece rolls its size; a roll of 5 or more gives none. */
-void func_80046B34(void *where, u32 drops) {
+void Pickup_spawn(void *where, u32 drops) {
     typedef struct { s16 x, y, z, w; } Pos_80046B34;
     typedef struct {
         u8 kind, state, flags, group;
@@ -139,11 +139,11 @@ void func_80046B34(void *where, u32 drops) {
         s32 color;
         u32 *colors;
     } Piece_80046B34;
-    extern u8 D_8008A5A8[][16];
-    extern u16 D_80097EE0[];
-    extern u16 D_80097EFA[];
-    extern s16 D_80097F1C[];
-    extern u16 D_80097F24[];
+    extern u8 Pickup_size_roll_tbl[][16];
+    extern u16 Pickup_size_tbl[];
+    extern u16 Pickup_angle_step_tbl[];
+    extern s16 Pickup_speed_tbl[];
+    extern u16 Pickup_rise_speed_tbl[];
     extern u32 D_8009A6C0[][5];
     extern u32 D_8009A710[][4];
     void *Effect_alloc();
@@ -167,7 +167,7 @@ void func_80046B34(void *where, u32 drops) {
     if (count > 0x10) {
         count = 0x10;
     }
-    step = D_80097EFA[count];
+    step = Pickup_angle_step_tbl[count];
     angle = rand() & 0xFFF;
     for (i = 0; i < count; i++, angle += step) {
         piece = Effect_alloc();
@@ -180,19 +180,19 @@ void func_80046B34(void *where, u32 drops) {
             piece->pos = *(Pos_80046B34 *)where;
             piece->pos.y -= 0x14;
             roll = rand();
-            size = D_8008A5A8[moneyRow][roll & 0xF];
+            size = Pickup_size_roll_tbl[moneyRow][roll & 0xF];
             if (size >= 5) {
                 Effect_free(piece);
                 continue;
             }
             piece->size = size;
             piece->colors = D_8009A6C0[size];
-            piece->pos.w = D_80097EE0[size];
+            piece->pos.w = Pickup_size_tbl[size];
             piece->spinX = roll & 0xFFF;
             piece->spinY = roll >> 4;
-            piece->velX = (u32)(rcos(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
-            piece->velY = D_80097F24[size] + (roll & 3);
-            piece->velZ = (u32)(rsin(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
+            piece->velX = (u32)(rcos(angle) * (Pickup_speed_tbl[size] + (roll & 3))) >> 12;
+            piece->velY = Pickup_rise_speed_tbl[size] + (roll & 3);
+            piece->velZ = (u32)(rsin(angle) * (Pickup_speed_tbl[size] + (roll & 3))) >> 12;
             piece->accX = 0;
             piece->accY = 5;
             piece->accZ = 0;
@@ -206,7 +206,7 @@ void func_80046B34(void *where, u32 drops) {
     if (count > 0x10) {
         count = 0x10;
     }
-    step = D_80097EFA[count];
+    step = Pickup_angle_step_tbl[count];
     angle = (angle + 0x800) & 0xFFF;
     for (i = 0; i < count; i++, angle += step) {
         piece = Effect_alloc();
@@ -219,18 +219,18 @@ void func_80046B34(void *where, u32 drops) {
             piece->step = 0;
             piece->pos = *(Pos_80046B34 *)where;
             roll = rand();
-            size = D_8008A5A8[lifeRow][roll & 0xF];
+            size = Pickup_size_roll_tbl[lifeRow][roll & 0xF];
             if (size >= 5) {
                 Effect_free(piece);
                 continue;
             }
             piece->size = size;
-            piece->pos.w = D_80097EE0[size];
+            piece->pos.w = Pickup_size_tbl[size];
             piece->spinX = roll & 0xFFF;
             piece->spinY = roll >> 4;
-            piece->velX = (u32)(rcos(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
-            piece->velY = D_80097F24[size] + (roll & 3);
-            piece->velZ = (u32)(rsin(angle) * (D_80097F1C[size] + (roll & 3))) >> 12;
+            piece->velX = (u32)(rcos(angle) * (Pickup_speed_tbl[size] + (roll & 3))) >> 12;
+            piece->velY = Pickup_rise_speed_tbl[size] + (roll & 3);
+            piece->velZ = (u32)(rsin(angle) * (Pickup_speed_tbl[size] + (roll & 3))) >> 12;
             piece->accX = 0;
             piece->accY = 5;
             piece->accZ = 0;
@@ -241,7 +241,7 @@ void func_80046B34(void *where, u32 drops) {
 
 /* Refreshes the pickups' colours for this frame: money pickups step through four
    32-colour cycles at five offsets; life pickups take six fixed colours. */
-void func_80046F38(void) {
+void Pickup_colors_set(void) {
     extern u32 D_8008A378[][32];
     extern u32 D_8008A578[];
     extern u32 D_8009A6C0[][5];
@@ -295,32 +295,32 @@ void func_80046F38(void) {
 
 /* Throws out the pickups that an object leaves at a point: the first word of row 0
    of the parameter table for its class and kind. Other classes leave nothing. */
-void func_80047148(u8 *object, void *where) {
+void Obj_drops_spawn(u8 *object, void *where) {
     typedef struct { s32 f[4]; } Line_80047148;
     extern Line_80047148 **Actor_param_tbl[];
     extern Line_80047148 **Big_actor_param_tbl[];
     extern Line_80047148 **Shot_param_tbl[];
-    extern Line_80047148 **D_8009892C[];
+    extern Line_80047148 **Small_obj_param_tbl[];
     extern u32 Obj_class_from_id();
-    void func_80046B34();
+    void Pickup_spawn();
 
     switch (Obj_class_from_id(object[1])) {
     case 0x40:
-        func_80046B34(where, Big_actor_param_tbl[0][object[2]]->f[0]);
+        Pickup_spawn(where, Big_actor_param_tbl[0][object[2]]->f[0]);
         break;
     case 0x20:
-        func_80046B34(where, Actor_param_tbl[0][object[2]]->f[0]);
+        Pickup_spawn(where, Actor_param_tbl[0][object[2]]->f[0]);
         break;
     case 0x60:
-        func_80046B34(where, Shot_param_tbl[0][object[2]]->f[0]);
+        Pickup_spawn(where, Shot_param_tbl[0][object[2]]->f[0]);
         break;
     case 0xE0:
-        func_80046B34(where, D_8009892C[0][object[2]]->f[0]);
+        Pickup_spawn(where, Small_obj_param_tbl[0][object[2]]->f[0]);
         break;
     }
 }
 
-/* Like func_80047148, but takes the drops from the given 16-byte row (`line`) of the
+/* Like Obj_drops_spawn, but takes the drops from the given 16-byte row (`line`) of the
    object's kind, so one kind can leave different pickups. `window` is the point they
    are thrown from.
    The two do/while (0) do nothing at run time: they only raise the use counts of actor and
@@ -337,16 +337,16 @@ void func_80047148(u8 *object, void *where) {
         do {                                                        \
             offset = line * sizeof(Line_80047228);                  \
         } while (0);                                                \
-        func_80046B34(window, *(s32 *)((s32)row + offset));         \
+        Pickup_spawn(window, *(s32 *)((s32)row + offset));         \
     }
-void func_80047228(u8 *actor, void *window, s32 line) {
+void Obj_drops_row_spawn(u8 *actor, void *window, s32 line) {
     typedef struct { s32 f[4]; } Line_80047228;
     extern Line_80047228 **Actor_param_tbl[];
     extern Line_80047228 **Big_actor_param_tbl[];
     extern Line_80047228 **Shot_param_tbl[];
-    extern Line_80047228 **D_8009892C[];
+    extern Line_80047228 **Small_obj_param_tbl[];
     extern u32 Obj_class_from_id();
-    void func_80046B34();
+    void Pickup_spawn();
 
     switch (Obj_class_from_id(actor[1])) {
     case 0x40:
@@ -359,7 +359,7 @@ void func_80047228(u8 *actor, void *window, s32 line) {
         SHOW_LINE_80047228(Shot_param_tbl);
         break;
     case 0xE0:
-        SHOW_LINE_80047228(D_8009892C);
+        SHOW_LINE_80047228(Small_obj_param_tbl);
         break;
     }
 }

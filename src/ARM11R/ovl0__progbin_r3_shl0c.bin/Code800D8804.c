@@ -159,12 +159,12 @@ running:
  * player is still busy firing, else 1.
  */
 s32 Weapon_fire_stop_check(void) {
-    s32 func_8004324C();
+    s32 Pl_arm_busy_check();
     extern u8 Player_work[];
     extern u16 D_800B52CC;
     extern u16 D_800B52EC;
 
-    if ((D_800B52CC & D_800B52EC) && func_8004324C(Player_work) != 0) {
+    if ((D_800B52CC & D_800B52EC) && Pl_arm_busy_check(Player_work) != 0) {
         return 0;
     }
     return 1;

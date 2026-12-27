@@ -8,7 +8,7 @@ extern s16 D_800BBE46;
 
 /* Puts the boss life gauge on the screen (the status display's sixth panel) at (x, y); shift scales life
  * units down to pixels. */
-void func_8005D844(s16 x, s16 y, s8 shift) {
+void Hud_stage_gauge_on(s16 x, s16 y, s8 shift) {
     D_800BBE2C = 3;
     D_800BBE44 = x;
     D_800BBE46 = y;

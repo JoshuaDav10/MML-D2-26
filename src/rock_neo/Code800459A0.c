@@ -12,7 +12,7 @@ typedef struct {
 
 /* Mode 5 of effect kind 0x86: sets the velocity and pull at 0x2E and 0x34 (upward Y, 5 a frame) and goes
  * to the next mode. */
-void func_800459A0(OBJ *effect) {
+void Debris_vanish_start(OBJ *effect) {
     effect->x2E = -0x28;
     effect->x34 = 5;
     effect->x8 = effect->x8 + 1;

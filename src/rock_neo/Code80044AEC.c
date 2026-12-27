@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x82: starts an animation at its first frame with a random spin. A non-zero byte
  * 0xC plays sound 0x9B. */
-void func_80044AEC(u8 *effect) {
+void Effect82_init(u8 *effect) {
     extern u8 D_8008A234;
     extern u8 D_8008A235;
     extern u8 D_8008A240;
@@ -28,7 +28,7 @@ void func_80044AEC(u8 *effect) {
 }
 
 /* Mode 1 of effect kind 0x82: steps the animation and frees the effect after six frames. */
-void func_80044BA0(u8 *effect) {
+void Effect82_play(u8 *effect) {
     extern u8 D_8008A234[];
     extern u8 D_8008A235[];
     extern u8 D_8008A240[];

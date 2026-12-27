@@ -6,7 +6,7 @@
    Looks at the map cell under the position and the neighbours on its nearer sides; y grows downwards.
    Returns -0x7FFF with no ceiling. Slabs flagged 0x8000 are solid for the player only. A block with
    life left (low 12 bits of attr) uses its first list of slabs, one without life the second. */
-s32 func_80049470(void *pos, void *body_box, s32 id) {
+s32 Map_ceiling_get(void *pos, void *body_box, s32 id) {
     typedef struct { s16 x, y, z, pad; } Pos_80049470;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80049470;
     typedef struct { u16 x0, x1, z0, z1; Slab_80049470 *slabs; s32 count; } Part_80049470;
@@ -15,12 +15,12 @@ s32 func_80049470(void *pos, void *body_box, s32 id) {
     typedef struct { s16 x0, x1, z0, z1, top, bottom; } Box_80049470;
     typedef struct { u16 x, y, z, pad; } Origin_80049470;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_80049470;
-    extern s32 (*D_8008AA24[])();
+    extern s32 (*Map_shape_check_tbl[])();
     s32 Obj_class_from_id();
-    s32 func_80048BEC();
-    s32 func_80048CEC();
-    s32 func_8004B1E0();
-    void func_8004B3C0();
+    s32 Map_cell_index_get();
+    s32 Map_cell_id_get();
+    s32 Map_cells_near_get();
+    void Map_body_box_set();
     Box_80049470 box;
     Origin_80049470 origin;
     Cell_80049470 *cell;
@@ -37,13 +37,13 @@ s32 func_80049470(void *pos, void *body_box, s32 id) {
 
     ceiling = -0x7FFF;
     *(Pos_80049470 *)0x1F8000C0 = *(Pos_80049470 *)pos;
-    i = func_8004B1E0(0x1F8000C0, 0);
-    func_8004B3C0(body_box);
+    i = Map_cells_near_get(0x1F8000C0, 0);
+    Map_body_box_set(body_box);
     player_bit = (Obj_class_from_id(id) == 0) << 15;
     while (i-- != 0) {
-        type = func_80048CEC(((s16 *)0x1F800118)[i]);
+        type = Map_cell_id_get(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
-            if (((s16 *)0x1F800118)[i] == func_80048BEC(0x1F8000C0)) {
+            if (((s16 *)0x1F800118)[i] == Map_cell_index_get(0x1F8000C0)) {
                 if (type & 0x6000) {
                     height = -((type & 0x1F00) >> 1) - ((type & 0x6000) >> 13) * 0x180 + 1;
                     height -= *(s16 *)0x1F80012C;
@@ -71,7 +71,7 @@ s32 func_80049470(void *pos, void *body_box, s32 id) {
             box.z1 = origin.z + part->z1;
             slab = part->slabs;
             shape = slab->shape;
-            if (shape >= 0x100 || D_8008AA24[(shape & 0xF0) >> 4](&box, shape) == 0) {
+            if (shape >= 0x100 || Map_shape_check_tbl[(shape & 0xF0) >> 4](&box, shape) == 0) {
                 part++;
                 continue;
             }
@@ -95,9 +95,9 @@ s32 func_80049470(void *pos, void *body_box, s32 id) {
 /* Finds the wall ahead of an object: rounds its heading to one of four sides and returns what the wall
    search gives for that side. For the player the angle at 0x116 is taken off the heading first.
    Declared void, but the player's code uses the value left by the call. */
-void func_8004976C(void *obj) {
+void Obj_wall_ahead_get(void *obj) {
     s32 Obj_class_from_id();
-    void func_800497CC();
+    void Map_wall_find();
     u8 *object = obj;
     s32 turn;
 
@@ -107,14 +107,14 @@ void func_8004976C(void *obj) {
     } else {
         turn = *(s16 *)(object + 0x116);
     }
-    func_800497CC(object + 0x14, *(s32 *)(object + 0x78), ((*(s16 *)(object + 0x56) - turn + 0x200) >> 10) & 3, object[1]);
+    Map_wall_find(object + 0x14, *(s32 *)(object + 0x78), ((*(s16 *)(object + 0x56) - turn + 0x200) >> 10) & 3, object[1]);
 }
 
 /* Coordinate of the nearest wall face on one side of a position: side 0 is -z, 1 is -x, 2 is +z, 3 is +x
    (a z for sides 0 and 2, an x for 1 and 3). The body box widens each slab. Only map blocks in the cell
    under the position and in the neighbours on its nearer sides count; flat floor cells are skipped.
    Trigger slabs (shape 0x100 and up) are not left out here. Returns 0x7FFF or -0x7FFF for no wall. */
-s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
+s32 Map_wall_find(void *pos, void *body_box, s32 side, s32 id) {
     typedef struct { s16 x, y, z, pad; } Pos_800497CC;
     typedef struct { u16 top, bottom, shape, flags; } Slab_800497CC;
     typedef struct { u16 x0, x1, z0, z1; Slab_800497CC *slabs; s32 count; } Part_800497CC;
@@ -126,10 +126,10 @@ s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
 #define PROBE_800497CC ((Pos_800497CC *)0x1F8000C0)
 #define MARGIN_800497CC ((Margin_800497CC *)0x1F800124)
     s32 Obj_class_from_id();
-    s32 func_80048CEC();
-    void func_8004A060();
-    s32 func_8004B1E0();
-    void func_8004B3C0();
+    s32 Map_cell_id_get();
+    void Map_slab_shape_apply();
+    s32 Map_cells_near_get();
+    void Map_body_box_set();
     Box_800497CC box;
     Origin_800497CC origin;
     Cell_800497CC *cell;
@@ -147,11 +147,11 @@ s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
         wall = 0x7FFF;
     }
     *PROBE_800497CC = *(Pos_800497CC *)pos;
-    i = func_8004B1E0(0x1F8000C0, 0);
-    func_8004B3C0(body_box);
+    i = Map_cells_near_get(0x1F8000C0, 0);
+    Map_body_box_set(body_box);
     player_bit = (Obj_class_from_id(id) == 0) << 15;
     while (i-- != 0) {
-        type = func_80048CEC(((s16 *)0x1F800118)[i]);
+        type = Map_cell_id_get(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
             continue;
         }
@@ -195,7 +195,7 @@ s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
                 }
                 box.top = origin.y + slab->top;
                 box.bottom = origin.y + slab->bottom;
-                func_8004A060(&box, slab->shape);
+                Map_slab_shape_apply(&box, slab->shape);
                 if (box.top < PROBE_800497CC->y && PROBE_800497CC->y < box.bottom) {
                     switch (side) {
                     case 0:
@@ -230,18 +230,18 @@ s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
 #undef MARGIN_800497CC
 }
 
-s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind);
+s32 Map_move_check(void *pos, void *from, s32 offset, s32 kind);
 
 /* Map test for an object's move of this frame: from the position at 0x2C to the one at 0x14, with its
    body box (0x78). Declared void, but callers use the hit code that the test leaves. */
-void func_80049C24(void *obj) {
-    func_80049C54(obj + 0x14, obj + 0x2C, M2C_FIELD(obj, s32 *, 0x78), M2C_FIELD(obj, u8 *, 1));
+void Obj_map_hit_check(void *obj) {
+    Map_move_check(obj + 0x14, obj + 0x2C, M2C_FIELD(obj, s32 *, 0x78), M2C_FIELD(obj, u8 *, 1));
 }
 
 /* Tests whether a move ends inside the map, without moving anything. Returns 0 when free; 0x80000000
    when x or z wrapped round the edge of the world; 0x40000000 when there is no map cell there; else the
    cell's value in the low half and, for a slab of a map block, the slab's low four flag bits from bit 16. */
-s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
+s32 Map_move_check(void *pos, void *from, s32 body_box, s32 id) {
     typedef struct { u16 x, y, z, pad; } Pos_80049C54;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80049C54;
     typedef struct { u16 x0, x1, z0, z1; Slab_80049C54 *slabs; s32 count; } Part_80049C54;
@@ -251,14 +251,14 @@ s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
     typedef struct { u16 x, y, z, pad; } Origin_80049C54;
 #define PROBE_80049C54 ((Pos_80049C54 *)0x1F8000C0)
 #define BEFORE_80049C54 ((Pos_80049C54 *)0x1F8000C8)
-    extern s32 (*D_8008AA24[])();
+    extern s32 (*Map_shape_check_tbl[])();
     s32 Obj_class_from_id();
-    s32 func_80048BEC();
-    s32 func_80048C60();
-    s32 func_80048CEC();
-    void func_8004A060();
-    s32 func_8004B1E0();
-    void func_8004B3C0();
+    s32 Map_cell_index_get();
+    s32 Map_cell_get();
+    s32 Map_cell_id_get();
+    void Map_slab_shape_apply();
+    s32 Map_cells_near_get();
+    void Map_body_box_set();
     Box_80049C54 box;
     Origin_80049C54 origin;
     Cell_80049C54 *cell;
@@ -287,16 +287,16 @@ s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
             return 0x80000000;
         }
     }
-    if (func_80048C60(0x1F8000C0) == 0) {
+    if (Map_cell_get(0x1F8000C0) == 0) {
         return 0x40000000;
     }
-    i = func_8004B1E0(0x1F8000C0, 1);
-    func_8004B3C0(body_box);
+    i = Map_cells_near_get(0x1F8000C0, 1);
+    Map_body_box_set(body_box);
     player_bit = (Obj_class_from_id(id) == 0) << 15;
     while (i-- != 0) {
-        type = func_80048CEC(((s16 *)0x1F800118)[i]);
+        type = Map_cell_id_get(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
-            if (((s16 *)0x1F800118)[i] == func_80048BEC(0x1F8000C0)) {
+            if (((s16 *)0x1F800118)[i] == Map_cell_index_get(0x1F8000C0)) {
                 floor = -((type & 0x1F00) >> 1);
                 height = floor - 1;
                 height -= *(s16 *)0x1F80012E;
@@ -330,7 +330,7 @@ s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
             box.z1 = origin.z + part->z1;
             slab = part->slabs;
             shape = slab->shape;
-            if (shape >= 0x100 || D_8008AA24[(shape & 0xF0) >> 4](&box, shape) == 0) {
+            if (shape >= 0x100 || Map_shape_check_tbl[(shape & 0xF0) >> 4](&box, shape) == 0) {
                 part++;
                 continue;
             }
@@ -340,7 +340,7 @@ s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
                 if (!(flags & (player_bit ^ 0x8000))) {
                     box.top = origin.y + slab->top;
                     box.bottom = origin.y + slab->bottom;
-                    func_8004A060(&box, slab->shape);
+                    Map_slab_shape_apply(&box, slab->shape);
                     if ((s16)PROBE_80049C54->y > box.top && (s16)PROBE_80049C54->y < box.bottom) {
                         return (type & 0xFFFF) | ((flags & 0xF) << 16);
                     }
@@ -360,7 +360,7 @@ s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
    body box's y values off both. Leaves a slope direction, 1 to 8 or 0 for none, at scratchpad 0xFE:
    shapes 8 to 0xB, 0xE and 0x10 to 0x13 give one only when they rise more than they run, the ridges
    (0xC, 0xD) and the corner slopes always. */
-void func_8004A060(void *box, s32 kind) {
+void Map_slab_shape_apply(void *box, s32 kind) {
     typedef struct { s16 x0, x1, z0, z1, low, high; } Foot_8004A060;
     typedef struct { s16 x0, x1, z0, z1; u16 highBase, lowBase; } Offset_8004A060;
 #define foot ((Foot_8004A060 *)box)
@@ -580,7 +580,7 @@ void func_8004A060(void *box, s32 kind) {
 /* Turns a velocity (three s16) away from the sides named by the hit code of the map push-out (bits 0x100
    to 0x2000; floor and ceiling too) and returns 1 if there was any. A hit on both an x and a z side also
    swaps the x and z speeds. */
-s32 func_8004AC8C(void *arg, s32 hit) {
+s32 Vec_map_reflect(void *arg, s32 hit) {
     typedef struct { s16 x, y, z, pad; } Vel_8004AC8C;
     Vel_8004AC8C old;
     s32 bounced;
@@ -640,7 +640,7 @@ height:
 /* Mirrors a 12-bit angle according to the x and z sides of a map hit code and returns 1 if it had any.
    No caller found. Each range tests the part of the direction that the mirror keeps, not the part it
    turns round, so some angles that point at the wall are left alone. */
-s32 func_8004AE88(u16 *angle, s32 hit_code) {
+s32 Angle_wall_reflect(u16 *angle, s32 hit_code) {
     s32 heading;
     s32 had_side;
 
@@ -677,7 +677,7 @@ s32 func_8004AE88(u16 *angle, s32 hit_code) {
 /* Direction to slide off the floor under a position, 1 to 8, else 0. Looks for a map block slab flagged
    0x4000 while the player is not airborne (player + 0x74). Gives 0 at once on a flat floor cell at this
    height. The slab's height is not compared with the position. */
-s32 func_8004AF28(void *pos) {
+s32 Map_slide_dir_get(void *pos) {
     typedef struct { s16 x, y, z, pad; } Pos_8004AF28;
     typedef struct { u16 top, bottom, shape, flags; } Slab_8004AF28;
     typedef struct { u16 x0, x1, z0, z1; Slab_8004AF28 *slabs; s32 count; } Part_8004AF28;
@@ -685,12 +685,12 @@ s32 func_8004AF28(void *pos) {
     typedef struct { u16 x, y, z, attr; u32 model; } Cell_8004AF28;
     typedef struct { s16 x0, x1, z0, z1, top, bottom; } Box_8004AF28;
     typedef struct { u16 x, y, z, pad; } Origin_8004AF28;
-    extern s32 (*D_8008AA24[])();
+    extern s32 (*Map_shape_check_tbl[])();
     extern u8 Player_work[];
-    s32 func_80048BEC();
-    s32 func_80048CEC();
-    void func_8004A060();
-    s32 func_8004B1E0();
+    s32 Map_cell_index_get();
+    s32 Map_cell_id_get();
+    void Map_slab_shape_apply();
+    s32 Map_cells_near_get();
     Box_8004AF28 box;
     Origin_8004AF28 origin;
     Cell_8004AF28 *cell;
@@ -704,14 +704,14 @@ s32 func_8004AF28(void *pos) {
     s32 i;
 
     *(Pos_8004AF28 *)0x1F8000C0 = *(Pos_8004AF28 *)pos;
-    i = func_8004B1E0(0x1F8000C0, 0);
+    i = Map_cells_near_get(0x1F8000C0, 0);
     *(s32 *)0x1F800124 = 0;
     *(s32 *)0x1F800128 = 0;
     *(s32 *)0x1F80012C = 0;
     while (i-- != 0) {
-        type = func_80048CEC(((s16 *)0x1F800118)[i]);
+        type = Map_cell_id_get(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
-            if (((s16 *)0x1F800118)[i] == func_80048BEC(0x1F8000C0)) {
+            if (((s16 *)0x1F800118)[i] == Map_cell_index_get(0x1F8000C0)) {
                 height = ~((type & 0x1F00) >> 1) - *(s16 *)0x1F80012E;
                 if (((Pos_8004AF28 *)0x1F8000C0)->y == height) {
                     return 0;
@@ -735,7 +735,7 @@ s32 func_8004AF28(void *pos) {
             box.z0 = origin.z + part->z0;
             box.z1 = origin.z + part->z1;
             slab = part->slabs;
-            if (D_8008AA24[(slab->shape & 0xF0) >> 4](&box, slab->shape) == 0) {
+            if (Map_shape_check_tbl[(slab->shape & 0xF0) >> 4](&box, slab->shape) == 0) {
                 part++;
                 continue;
             }
@@ -743,7 +743,7 @@ s32 func_8004AF28(void *pos) {
             do {
                 box.top = origin.y + slab->top;
                 box.bottom = origin.y + slab->bottom;
-                func_8004A060(&box, slab->shape);
+                Map_slab_shape_apply(&box, slab->shape);
                 if ((slab->flags & 0x4000) && *(s8 *)(Player_work + 0x74) == 0) {
                     slide_dir = *(s8 *)0x1F8000FE;
                     if (slide_dir != 0) {
@@ -761,12 +761,12 @@ s32 func_8004AF28(void *pos) {
 /* Lists the map cells under a position and its neighbours toward the nearer x and z edges (up to four)
    at scratchpad 0x118, one entry for each map block, and returns how many. Empty cells are listed only
    when keepEmpty is set. Stops at the first of the four that is outside the grid. */
-s32 func_8004B1E0(s16 *pos, s32 keepEmpty) {
+s32 Map_cells_near_get(s16 *pos, s32 keepEmpty) {
     typedef struct {
         u16 x;
         u16 z;
     } Corner_8004B1E0;
-    s32 func_80048CEC();
+    s32 Map_cell_id_get();
     Corner_8004B1E0 corner[4];
     s32 i;
     s32 j;
@@ -806,12 +806,12 @@ s32 func_8004B1E0(s16 *pos, s32 keepEmpty) {
             break;
         }
         cell = x + z * width;
-        type = func_80048CEC(cell);
+        type = Map_cell_id_get(cell);
         if (type != 0 || keepEmpty != 0) {
             j = 0;
             found = 0;
             for (; j < count; j++) {
-                if (type > 0 && type == func_80048CEC(cells[j])) {
+                if (type > 0 && type == Map_cell_id_get(cells[j])) {
                     found = 1;
                     break;
                 }
@@ -826,7 +826,7 @@ s32 func_8004B1E0(s16 *pos, s32 keepEmpty) {
 }
 
 /* Puts a body box (six s16: x0 x1 z0 z1 y0 y1) at scratchpad 0x124 for the map tests; zeros for none. */
-void func_8004B3C0(s32 *body_box) {
+void Map_body_box_set(s32 *body_box) {
     if (body_box != 0) {
         do { *(s32 *)0x1F800124 = body_box[0]; } while (0);
         do { *(s32 *)0x1F800128 = body_box[1]; } while (0);
@@ -842,7 +842,7 @@ void func_8004B3C0(s32 *body_box) {
    was hit and updates airborne (0x74), unless that is 2. Velocity is left alone. If it could not get
    free, the player loses x and z movement (and, when airborne, its fall); any other object goes back to
    last frame's position. Returns the hit code. */
-s32 func_8004B414(void *obj) {
+s32 Obj_map_collide(void *obj) {
     typedef struct {
         s16 x;
         s16 y;
@@ -871,16 +871,16 @@ s32 func_8004B414(void *obj) {
         u8 pad75[3];
         s32 body_box;
     } Actor_8004B414;
-    void func_8004B3C0();
+    void Map_body_box_set();
     s32 Obj_class_from_id();
-    s32 func_8004B6AC();
+    s32 Map_push_out();
     s32 player_bit;
     s32 hit;
 #define actor ((Actor_8004B414 *)obj)
 
-    func_8004B3C0(actor->body_box);
+    Map_body_box_set(actor->body_box);
     player_bit = (Obj_class_from_id(actor->kind) == 0) << 15;
-    hit = func_8004B6AC(&actor->pos, &actor->prev, actor->airborne, player_bit);
+    hit = Map_push_out(&actor->pos, &actor->prev, actor->airborne, player_bit);
     if (hit != 0) {
         if (hit > 0) {
             if (hit & 0x300) {
@@ -927,21 +927,21 @@ s32 func_8004B414(void *obj) {
 /* The map push-out for a bare pair of points: corrects the new position (three s16) on each axis that
    was hit, or sets it back to the previous one if it could not get free. Returns the hit code.
    Slabs that only the player hits are passed through. */
-s32 func_8004B5CC(void *pos_arg, void *prev_arg, s32 airborne, s32 *body_box) {
+s32 Vec_map_collide(void *pos_arg, void *prev_arg, s32 airborne, s32 *body_box) {
     typedef struct {
         s16 x;
         s16 y;
         s16 z;
         s16 pad;
     } Vec_8004B5CC;
-    void func_8004B3C0();
-    s32 func_8004B6AC();
+    void Map_body_box_set();
+    s32 Map_push_out();
     Vec_8004B5CC *pos = pos_arg;
     Vec_8004B5CC *prev = prev_arg;
     s32 hit;
 
-    func_8004B3C0(body_box);
-    hit = func_8004B6AC(pos, prev, airborne, 0);
+    Map_body_box_set(body_box);
+    hit = Map_push_out(pos, prev, airborne, 0);
     if (hit != 0) {
         if (hit > 0) {
             if (hit & 0x300) {
@@ -964,7 +964,7 @@ s32 func_8004B5CC(void *pos_arg, void *prev_arg, s32 airborne, s32 *body_box) {
    Returns 0 when it did not move, 0x80000000 when it could not get free, else the main direction it
    was pushed back from (1/2 = +x/-x, 3/4 = +z/-z, 5/6 = +y/-y) plus a bit per axis and way (0x100 to
    0x2000). Corrected position at scratchpad 0xC0, airborne byte at 0xF6. */
-s32 func_8004B6AC(void *pos, void *from, s32 airborne, s32 player_bit) {
+s32 Map_push_out(void *pos, void *from, s32 airborne, s32 player_bit) {
     typedef struct { s16 x, y, z, pad; } Pos_8004B6AC;
     typedef struct { u16 x, y, z, pad; } UPos_8004B6AC;
     typedef struct { u16 top, bottom, shape, flags; } Slab_8004B6AC;
@@ -975,11 +975,11 @@ s32 func_8004B6AC(void *pos, void *from, s32 airborne, s32 player_bit) {
 #define ABS_8004B6AC(v) ((v) < 0 ? -(v) : (v))
 #define PROBE_8004B6AC ((UPos_8004B6AC *)0x1F8000C0)
 #define BEFORE_8004B6AC ((UPos_8004B6AC *)0x1F8000C8)
-    extern s32 (*D_8008AA24[])();
-    s32 func_80048BEC();
-    s32 func_80048CEC();
-    s32 func_8004BDC8();
-    s32 func_8004B1E0();
+    extern s32 (*Map_shape_check_tbl[])();
+    s32 Map_cell_index_get();
+    s32 Map_cell_id_get();
+    s32 Map_slab_push_out();
+    s32 Map_cells_near_get();
     UPos_8004B6AC origin;
     Box_8004B6AC box;
     Cell_8004B6AC *cell;
@@ -1021,7 +1021,7 @@ s32 func_8004B6AC(void *pos, void *from, s32 airborne, s32 player_bit) {
     *(s16 *)0x1F8000D8 = PROBE_8004B6AC->x - BEFORE_8004B6AC->x;
     *(s16 *)0x1F8000DA = PROBE_8004B6AC->y - BEFORE_8004B6AC->y;
     *(s16 *)0x1F8000DC = PROBE_8004B6AC->z - BEFORE_8004B6AC->z;
-    cells = func_8004B1E0(0x1F8000C0, 0);
+    cells = Map_cells_near_get(0x1F8000C0, 0);
 again:
     i = cells;
     while (i-- != 0) {
@@ -1029,10 +1029,10 @@ again:
         ((Pos_8004B6AC *)0x1F8000D0)->y = PROBE_8004B6AC->y - BEFORE_8004B6AC->y;
         ((Pos_8004B6AC *)0x1F8000D0)->z = PROBE_8004B6AC->z - BEFORE_8004B6AC->z;
         height = ((s16 *)0x1F800118)[i];
-        side = func_80048CEC(height);
+        side = Map_cell_id_get(height);
         if (side <= 0) {
             hit = 0;
-            if (height == func_80048BEC(0x1F8000C0)) {
+            if (height == Map_cell_index_get(0x1F8000C0)) {
                 base = -((side & 0x1F00) >> 1);
                 low = base - 1;
                 height = low - *(s16 *)0x1F80012E;
@@ -1079,7 +1079,7 @@ again:
             box.z1 = origin.z + part->z1;
             slab = part->slabs;
             shape = slab->shape;
-            if (shape >= 0x100 || (overlap = D_8008AA24[(shape & 0xF0) >> 4](&box, shape)) == 0) {
+            if (shape >= 0x100 || (overlap = Map_shape_check_tbl[(shape & 0xF0) >> 4](&box, shape)) == 0) {
                 hit = 0;
                 part++;
                 continue;
@@ -1089,7 +1089,7 @@ again:
                 if (!(slab->flags & (player_bit ^ 0x8000) & 0x8000)) {
                     box.top = origin.y + slab->top;
                     box.bottom = origin.y + slab->bottom;
-                    hit = func_8004BDC8(&box, slab->shape, overlap);
+                    hit = Map_slab_push_out(&box, slab->shape, overlap);
                     if (hit != 0) {
                         goto searched;
                     }
@@ -1174,18 +1174,18 @@ free:
    the surface and returns 1 on contact; shapes 0, 0x20, 0x30, 0x40 and 0x50 only report, and 0x60 and up have no
    case and never touch. y grows downwards. box is x0, x1, z0, z1, top, bottom. Two pyramid faces mix up axes or
    signs (room, cases 0 and 2). */
-s32 func_8004BDC8(s16 *box, s32 kind) {
+s32 Map_slab_push_out(s16 *box, s32 kind) {
     typedef struct {
         s16 x;
         s16 y;
         s16 z;
         s16 pad;
     } Vec_8004BDC8;
-    s32 func_8004F44C();
-    s32 func_8004F8BC();
-    s32 func_8004FBE8();
-    s32 func_8004FF14();
-    s32 func_800501E8();
+    s32 Map_push_smallest();
+    s32 Map_push_side_z();
+    s32 Map_push_side_x();
+    s32 Map_push_slant();
+    s32 Map_push_diagonal();
 /* The collision scratchpad: corrected position, previous position, move, box to leave, what undoes the push of the
    contact before (PUSH, WANT) and the body box. */
 #define POS ((Vec_8004BDC8 *)0x1F8000C0)
@@ -1249,7 +1249,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
                 POS->y = roof;
                 AIR_WORD = 0x100;
                 STOP;
-            } else if (func_8004F44C(POS, PREV, 1)) {
+            } else if (Map_push_smallest(POS, PREV, 1)) {
                 LAND
                 STOP;
             }
@@ -1259,7 +1259,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         if (IN_RANGE) {
             hit = 1;
             SET_RANGE;
-            if (func_8004F44C(POS, PREV, 0)) {
+            if (Map_push_smallest(POS, PREV, 0)) {
                 LAND
                 STOP;
             }
@@ -1273,7 +1273,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
                 POS->y = roof;
                 AIR_WORD = 0x100;
                 STOP;
-            } else if (func_8004F44C(POS, PREV, 3)) {
+            } else if (Map_push_smallest(POS, PREV, 3)) {
                 STOP;
             }
         }
@@ -1294,7 +1294,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             hit = 1;
             SET_RANGE;
         side_x:
-            if (func_8004F8BC(POS, PREV, shape - 4)) {
+            if (Map_push_side_z(POS, PREV, shape - 4)) {
                 LAND
                 PUSH->y = 0;
             }
@@ -1309,7 +1309,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             hit = 1;
             SET_RANGE;
         side_z:
-            if (func_8004FBE8(POS, PREV, shape - 6)) {
+            if (Map_push_side_x(POS, PREV, shape - 6)) {
                 LAND
                 PUSH->y = 0;
             }
@@ -1325,7 +1325,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         if (IN_RANGE) {
             hit = 1;
             SET_RANGE;
-            if (func_800501E8(POS, shape - 28)) {
+            if (Map_push_diagonal(POS, shape - 28)) {
                 LAND
                 STOP;
             }
@@ -2052,7 +2052,7 @@ step_up:
     return hit;
 
 diagonal:
-    if (func_8004FF14(POS, (shape >> 4) - 2)) {
+    if (Map_push_slant(POS, (shape >> 4) - 2)) {
         LAND
         STOP;
     }
@@ -2068,7 +2068,7 @@ slope:
         } else {
             LOW->y = surface;
             HIGH->y = base;
-            if (func_8004F44C(POS, PREV, axis | 0x43)) {
+            if (Map_push_smallest(POS, PREV, axis | 0x43)) {
                 STOP;
             }
             LAND
@@ -2111,7 +2111,7 @@ ceiling:
 /* Box test for slab shapes 0x00 to 0x1F: takes the body's margins (scratchpad) off the sides of box and tests the
    point. Returns 0 outside; inside, the quarter between the two diagonals: 1 high x, 2 low z, 3 high z, 4 low x.
    The grown sides are left in scratchpad. */
-s32 func_8004E304(s16 *box) {
+s32 Map_shape_box_check(s16 *box) {
     typedef struct { u16 v[4]; } Cell_8004E304;
     typedef struct { s16 x, y, z, pad; } Point_8004E304;
     s32 left;

@@ -7,11 +7,11 @@
 /* Split from Code801004B4.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
  * this point are aligned differently. The original boundary lies after
- * func_8010CAD8 and no later than func_8010D2E8. */
+ * Actor10_talker_run and no later than Actor14_scene_run. */
 
-extern void (*D_80125198[])(u8 *);
-extern void (*D_801251A4[])(u8 *);
-extern void (*D_801251CC[])(u8 *);
+extern void (*Actor14_r1_v0_mode_tbl[])(u8 *);
+extern void (*Actor14_r1_v1_mode_tbl[])(u8 *);
+extern void (*Actor14_r2_mode_tbl[])(u8 *);
 
 typedef struct {
     u8 running;
@@ -30,10 +30,10 @@ typedef struct {
 /* The conversation of a scene (messages 0x2A to 0x2F, 0x32 to 0x36 and 0x59). The actor waits for the
    scene's steps, turns to the player before some messages, waits for each to close and moves the
    scene's cues on. When no scene is running it turns itself into routine 2 of kind 0x14 with variant 0x80. */
-void func_8010D2E8(void *param) {
+void Actor14_scene_run(void *param) {
     extern Scene_8010D2E8 Scene_work;
     void Sce_cue_next();
-    void func_8010D7E8(UpdateActor *);
+    void Actor14_setup(UpdateActor *);
     UpdateActor *actor = param;
     Scene_8010D2E8 *scene = &Scene_work;
     Player_8010D2E8 *player = (Player_8010D2E8 *)&Player_work;
@@ -44,7 +44,7 @@ void func_8010D2E8(void *param) {
     }
     switch (actor->routine) {
     case 0:
-        func_8010D7E8(actor);
+        Actor14_setup(actor);
         actor->routine++;
         break;
     case 1:
@@ -188,20 +188,20 @@ void func_8010D2E8(void *param) {
     }
 }
 
-void func_8010D7E8(UpdateActor *);
-s32 func_8010D8A4(UpdateActor *);
+void Actor14_setup(UpdateActor *);
+s32 Actor14_talk_try(UpdateActor *);
 
 /* A talk when examined, with message 0x48: the shared talking steps with this actor's set-up and
  * its own test for being examined. */
-void func_8010D680(UpdateActor *actor) {
-    updateTalkingActor(actor, func_8010D7E8, func_8010D8A4, 0x48);
+void Actor14_talk_run(UpdateActor *actor) {
+    updateTalkingActor(actor, Actor14_setup, Actor14_talk_try, 0x48);
 }
 
 extern u8 D_8012518C[];
 
 /* Set-up: heading, turn rate, model, colour and scale; puts the actor on the floor, gives it its
  * pointer at 0x10 and starts animation 0. */
-void func_8010D7E8(UpdateActor *actor) {
+void Actor14_setup(UpdateActor *actor) {
     u8 *work = (u8 *)actor;
     s16 floor_y;
 
@@ -218,7 +218,7 @@ void func_8010D7E8(UpdateActor *actor) {
     *(s32 *)(work + 0x15C) = 0x200;
     *(s16 *)(work + 0x15E) = 0x4210;
     *(s32 *)(work + 0x78) = 0;
-    floor_y = func_80048E6C(work);
+    floor_y = Obj_ground_height_get(work);
     *(s16 *)(work + 0x16) = floor_y;
     *(s32 *)(work + 0x20) = floor_y << 16;
     *(s16 *)(work + 0x6E) = 0;
@@ -237,7 +237,7 @@ void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
 /* If the player has examined this actor: sets its turn rate to 1/8 of the gap to the player, holds the
  * player (clears flag 2, sets bit 0x40 of 0xBD), starts a camera shot of the head and returns 1. */
-s32 func_8010D8A4(UpdateActor *base) {
+s32 Actor14_talk_try(UpdateActor *base) {
     NpcActor *actor = (NpcActor *)base;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
@@ -255,7 +255,7 @@ s32 func_8010D8A4(UpdateActor *base) {
     return 0;
 }
 
-extern void (*D_801251B8[])(UpdateActor *);
+extern void (*Actor14_r1_variant_tbl[])(UpdateActor *);
 /* Entry of an actor routine: sets the colour, draws the shadow if flag 2 is set, runs the variant
  * (byte 3) and queues the actor as solid, with shape kind 3 while byte 9 is set and 1 otherwise. */
 void Actor14_r1_main(UpdateActor *actor) {
@@ -263,22 +263,22 @@ void Actor14_r1_main(UpdateActor *actor) {
     if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
-    D_801251B8[actor->pad3[0]](actor);
+    Actor14_r1_variant_tbl[actor->pad3[0]](actor);
     if (actor->step != 0) {
-        func_80051B68(actor, 3, -1, 0);
+        Obj_solid_add(actor, 3, -1, 0);
     } else {
-        func_80051B68(actor, 1, -1, 0);
+        Obj_solid_add(actor, 1, -1, 0);
     }
 }
 
 /* Entry: runs the mode routine. */
-void func_8010DA68(u8 *obj) {
-    D_80125198[obj[0x8]](obj);
+void Actor14_r1_v0_run(u8 *obj) {
+    Actor14_r1_v0_mode_tbl[obj[0x8]](obj);
 }
 
 /* Entry: runs the mode routine. */
-void func_8010DAA4(u8 *obj) {
-    D_801251A4[obj[0x8]](obj);
+void Actor14_r1_v1_run(u8 *obj) {
+    Actor14_r1_v1_mode_tbl[obj[0x8]](obj);
 }
 
 #include "stage_actor_history_8010dae0.h"
@@ -286,7 +286,7 @@ void Obj_model_set(s32, s32);
 
 /* Mode 0: sets the model, colour and scale, stops the actor, keeps its starting position and angles
  * as home, starts its animation and goes to mode 1. */
-void func_8010DAE0(u8 *work) {
+void Actor14_r1_v0_init(u8 *work) {
     Actor8010DAE0 *actor = (Actor8010DAE0 *)work;
 
     actor->flags |= 2;
@@ -329,7 +329,7 @@ extern s16 D_8012BA30;
 /* Mode 1: waits to be examined. Then hides the player, suspends the player's routine, points the
  * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
  * animates, or starts the animation in byte 0xE when byte 0xD asks for it. */
-void func_8010DBF4(UpdateActor *actor) {
+void Actor14_r1_play(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed target;
 
@@ -355,7 +355,7 @@ void func_8010DBF4(UpdateActor *actor) {
 void Obj_move_by_heading(void *, s32, s32, s32);
 /* Moves forward at the actor's speed and animates, or starts the animation in byte 0xE when byte
  * 0xD asks for it. */
-void func_8010DD0C(UpdateActor *actor) {
+void Actor14_r1_v0_move(UpdateActor *actor) {
     Obj_move_by_heading(actor, actor->forward, 0, 0);
     if (*(s8 *) ((u8 *) actor + 0xD) == 0) {
         Obj_anim_step(actor);
@@ -391,7 +391,7 @@ typedef struct {
 
 /* Mode 0: as the plain set-up (model, colour, scale, home position and angles, animation from
  * byte 0xE), and also gives the actor its pointer at 0x10. Goes to mode 1. */
-void func_8010DD70(u8 *work) {
+void Actor14_r1_v1_init(u8 *work) {
     Spawned_8010C0F4 *actor = (Spawned_8010C0F4 *)work;
 
     actor->flags |= 2;
@@ -429,12 +429,12 @@ void func_8010DD70(u8 *work) {
 
 /* Turns to the heading kept when the actor was examined. Once there and the camera has arrived,
  * starts the message numbered by byte 0xC, plays animation 8 and goes to the next mode. */
-void func_8010DE88(UpdateActor *actor) {
+void Actor14_r1_v1_talk_turn(UpdateActor *actor) {
     s16 turn = Angle_turn_step(D_8012BA30, actor->rot.y, actor->turnRate);
 
     actor->rot.y = ((u16)actor->rot.y + turn) & 0xFFF;
     if (turn == 0 && Camera_in_move() == 0) {
-        func_80063BC8(&actor->pos, 3, 0, (s8)actor->padA[2]);
+        Talk_start(&actor->pos, 3, 0, (s8)actor->padA[2]);
         Obj_anim_set(actor, 8, 0);
         actor->step = 1;
         actor->routine++;
@@ -447,7 +447,7 @@ extern s8 Talk_work;
 
 /* Waits for the message to end, then ends the camera shot, returns to animation 1 and goes to the
  * next mode. */
-void func_8010DF30(UpdateActor *actor) {
+void Actor14_r1_v1_talk_wait(UpdateActor *actor) {
     if (Talk_work == 0) {
         Camera_shot_end();
         Obj_anim_set(actor, 1, 0);
@@ -459,7 +459,7 @@ void func_8010DF30(UpdateActor *actor) {
 
 /* Turns back to the home angle. Once there and the camera has arrived, returns to animation 0,
  * lets the player move and be drawn again and goes back to mode 1. */
-void func_8010DF94(UpdateActor *actor) {
+void Actor14_r1_v1_talk_turn_back(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     s16 turn = Angle_turn_step(actor->prevRot.y, actor->rot.y, actor->turnRate);
 
@@ -487,15 +487,15 @@ void Actor14_r2_main(UpdateActor *actor) {
     }
     D_801251E0[actor->pad3[0] & 0xF](actor);
     if (actor->padA[1] != 0) {
-        func_80051B68(actor, 3, -1, 0);
+        Obj_solid_add(actor, 3, -1, 0);
     } else {
-        func_80051B68(actor, 1, -1, 0);
+        Obj_solid_add(actor, 1, -1, 0);
     }
 }
 
 /* Entry: runs the mode routine. */
 void func_8010E0E0(u8 *obj) {
-    D_801251CC[obj[0x8]](obj);
+    Actor14_r2_mode_tbl[obj[0x8]](obj);
 }
 
 extern s16 D_8012BA38;
@@ -503,7 +503,7 @@ extern s16 D_8012BA38;
 /* Mode 1: waits to be examined. Then hides the player, suspends the player's routine, points the
  * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
  * animates, or starts the animation in byte 0xE when byte 0xD asks for it. */
-void func_8010E11C(UpdateActor *actor) {
+void Actor14_r2_play(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed target;
 
@@ -553,7 +553,7 @@ typedef struct {
 
 /* Mode 0: as the plain set-up (model, colour, scale, home position and angles, animation from
  * byte 0xE), and also gives the actor its pointer at 0x10. Goes to mode 1. */
-void func_8010E234(u8 *work) {
+void Actor14_r2_init(u8 *work) {
     Spawned_8010E234 *actor = (Spawned_8010E234 *)work;
 
     actor->flags |= 2;
@@ -591,26 +591,26 @@ void func_8010E234(u8 *work) {
 
 s32 Sce_flag_test(s32);
 s32 Angle_turn_step(s16, s16, s16);
-s16 func_8010EB68();
+s16 Actor14_r2_repair_flags_set();
 /* Mode 2 of the talk about donations: turns to the player, then opens the message that fits and
  * sets the talk's first step (byte 9). With variant bit 0x80 it asks for a donation, or says that
  * nothing needs repair. Without it the player is offered a menu, which has a donation choice only
  * while something needs repair and one more choice while story flag 0x232 is set and 0x233 is not.
  * Goes to mode 3. */
-void func_8010E34C(UpdateActor *actor) {
+void Actor14_r2_talk_turn(UpdateActor *actor) {
     s32 turn = Angle_turn_step(D_8012BA38, actor->rot.y, actor->turnRate);
 
     actor->rot.y = (actor->rot.y + turn) & 0xFFF;
     if ((s16)turn == 0 && Camera_in_move() == 0) {
         if (((u8 *)actor)[3] & 0x80) {
-            if (func_8010EB68() != 0) {
+            if (Actor14_r2_repair_flags_set() != 0) {
                 MojiTaskExec2(0, 0x48);
                 actor->step = 0xA;
             } else {
                 MojiTaskExec2(0, 0x7C);
                 actor->step = 0xFF;
             }
-        } else if (func_8010EB68() != 0) {
+        } else if (Actor14_r2_repair_flags_set() != 0) {
             if (Sce_flag_test(0x232) != 0 && Sce_flag_test(0x233) == 0) {
                 MojiTaskExec2(0, 0x66);
             } else {

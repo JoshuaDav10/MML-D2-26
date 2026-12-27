@@ -4,11 +4,11 @@
 /* Keep these routines in link order. */
 /* First frame of weapon 0's shot (kind 0x80): takes the arm side from the s16 at 0x1A, copies
    that muzzle point of the owner, gives it 11 frames, adds the hit and plays sound 0x96. */
-void func_800433FC(u8 *actor) {
+void Weapon0_shot_init(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800433FC;
     extern u8 *Obj_work_get();
     void Homing_slot_free();
-    void func_800435F8();
+    void Weapon0_shot_hit_add();
     void Sound_call2();
     u8 *owner;
     s32 unused[6];
@@ -28,20 +28,20 @@ void func_800433FC(u8 *actor) {
         *(Vec_800433FC *)(actor + 0x2C) = *(Vec_800433FC *)(owner + 0x418);
     }
     *(Vec_800433FC *)(actor + 0x14) = *(Vec_800433FC *)(actor + 0x2C);
-    func_800435F8(actor);
+    Weapon0_shot_hit_add(actor);
     Sound_call2(0x96, actor + 0x14);
 }
 
 /* One frame of weapon 0's shot: ends when its 11 frames run out; on a touch spawns effect 0x84,
    moves to the next mode and sets the owner's word at 0x198, which kicks the owner back; else adds
    the hit again. */
-void func_800434F0(u8 *actor) {
+void Weapon0_shot_move(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800434F0;
     extern u8 *Obj_work_get();
     void Pl_shot_free();
     extern s32 Shot_hit_check();
-    void func_80043740();
-    void func_800435F8();
+    void Weapon0_hit_effect_spawn();
+    void Weapon0_shot_hit_add();
     u8 *owner;
 
     owner = Obj_work_get(actor[0xC]);
@@ -49,11 +49,11 @@ void func_800434F0(u8 *actor) {
     if (--actor[0xB] == 0) {
         Pl_shot_free(actor);
     } else if (Shot_hit_check(actor, 0) != 0) {
-        func_80043740(actor);
+        Weapon0_hit_effect_spawn(actor);
         actor[8]++;
         *(s32 *)(owner + 0x198) = 1;
     } else {
-        func_800435F8(actor);
+        Weapon0_shot_hit_add(actor);
     }
 }
 
@@ -61,7 +61,7 @@ M2C_UNK Pl_shot_free(void *);
 void *Obj_work_get(u8);
 
 /* Last mode of weapon 0's shot: clears the owner's word at 0x198 and frees the shot. */
-void func_800435BC(void *shot) {
+void Weapon0_shot_end(void *shot) {
     M2C_FIELD(Obj_work_get(M2C_FIELD(shot, u8 *, 0xC)), s32 *, 0x198) = 0;
     Pl_shot_free(shot);
 }
@@ -69,7 +69,7 @@ void func_800435BC(void *shot) {
 /* Puts the shot on the owner's muzzle of the side that fired and adds a hit capsule to it from the
    point at 0x2C: the muzzle itself on the first frame, the owner's position after that. The hit
    word is 0x6000 or 0x4000 by the owner id. */
-void func_800435F8(u8 *actor) {
+void Weapon0_shot_hit_add(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800435F8;
     extern void *Obj_work_get(u8);
     void Hit_capsule_add();
@@ -97,7 +97,7 @@ void func_800435F8(u8 *actor) {
 }
 
 /* Spawns effect 0x84 at the shot's position. */
-void func_80043740(u8 *actor) {
+void Weapon0_hit_effect_spawn(u8 *actor) {
     extern u8 *Effect_alloc();
     u8 *child = Effect_alloc();
 
@@ -111,20 +111,20 @@ void func_80043740(u8 *actor) {
     }
 }
 
-M2C_UNK func_80051BAC(void *);
+M2C_UNK Obj_mover_add(void *);
 extern s32 (*D_8008A0D8[])();
 
 /* Each frame of weapon 1's shot (kind 0x81): runs the routine for its mode (byte 8), then
    queues it for the test against solid objects. */
-void func_800437A8(void *shot) {
+void Weapon1_shot_run_queued(void *shot) {
     D_8008A0D8[M2C_FIELD(shot, u8 *, 8)]();
-    func_80051BAC(shot);
+    Obj_mover_add(shot);
 }
 
 /* First frame of weapon 1's shot: velocity from the heading and the aim pitch at the speed of
    the distance level, look and size from the attack level; restarts the weapon's ammo refill
    wait. */
-void func_800437F8(u8 *actor) {
+void Weapon1_shot_init(u8 *actor) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800437F8;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800437F8;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800437F8;
@@ -138,9 +138,9 @@ void func_800437F8(u8 *actor) {
     void Sound_call2();
     void Homing_slot_free();
     extern s16 Camera_aim_pitch();
-    void func_80043DF8();
-    void func_80043E78();
-    void func_8005D97C();
+    void Weapon1_fire_stub();
+    void Weapon1_shot_hit_add();
+    void Weapon1_refill_wait_reset();
     SVec_800437F8 rot;
     Vec_800437F8 dir;
     Mat_800437F8 matrix;
@@ -149,7 +149,7 @@ void func_800437F8(u8 *actor) {
 
     actor[0] |= 0x2A;
     actor[6] |= 0x20;
-    func_8005D97C();
+    Weapon1_refill_wait_reset();
     *(s32 *)(actor + 0xC4) = 0;
     *(s32 *)(actor + 0xC8) = 0;
     *(u8 **)(actor + 0x78) = D_80097DA0;
@@ -186,7 +186,7 @@ void func_800437F8(u8 *actor) {
     *(s16 *)(actor + 0x98) = D_80097DCC[*(s8 *)(Player_work + 0x4FC)];
     *(s16 *)(actor + 0x7C) = 0;
     actor[0xB] = 0;
-    func_80043DF8(actor, &matrix);
+    Weapon1_fire_stub(actor, &matrix);
     actor[9] = 0;
     actor[8]++;
     if (actor[0xA] != 0) {
@@ -198,14 +198,14 @@ void func_800437F8(u8 *actor) {
         Homing_slot_free(*(s8 *)(actor + 0xD));
         actor[3] = 0;
     }
-    func_80043E78(actor);
+    Weapon1_shot_hit_add(actor);
     Sound_call2(0x9A, actor + 0x14);
 }
 
 /* One frame of weapon 1's shot: ends on a hit or when its range runs out; a homing shot (byte
    3 0x80 or more) turns toward its aim point, less sharply as it ages, and gives up homing
    after 8 frames. */
-void func_80043A8C(u8 *actor) {
+void Weapon1_shot_move(u8 *actor) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80043A8C;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80043A8C;
     extern u8 D_80097DD4[];
@@ -215,8 +215,8 @@ void func_80043A8C(u8 *actor) {
     void Homing_slot_free();
     extern s32 Weapon_range_get();
     extern s32 Shot_hit_check();
-    void func_80043E00();
-    void func_80043E78();
+    void Weapon1_hit_effect_spawn();
+    void Weapon1_shot_hit_add();
     SVec_80043A8C turned;
     SVec_80043A8C normal;
     Vec_80043A8C delta;
@@ -227,9 +227,9 @@ void func_80043A8C(u8 *actor) {
     hit = Shot_hit_check(actor, 0);
     if (hit != 0 || *(s16 *)(actor + 0x7C) != 0) {
         if (hit == 0x7FFF) {
-            func_80043E00(actor, 0);
+            Weapon1_hit_effect_spawn(actor, 0);
         } else {
-            func_80043E00(actor, 1);
+            Weapon1_hit_effect_spawn(actor, 1);
         }
         Pl_shot_free(actor);
         if (actor[3] >= 0x80) {
@@ -286,6 +286,6 @@ void func_80043A8C(u8 *actor) {
         }
         return;
     }
-    func_80043E78(actor);
+    Weapon1_shot_hit_add(actor);
 }
 

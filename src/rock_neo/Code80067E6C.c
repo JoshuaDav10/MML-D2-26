@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Sets up the 15 rows of records (9 + 3 + 3; value and 8-byte name): the built-in ones for a new game, or
  * the saved copy when load is non-zero. */
-void func_80067E6C(s32 load)
+void Rank_tbl_init(s32 load)
 {
     typedef struct { s32 value; u8 name[8]; s32 flag; } Rank_80067E6C;
     typedef struct { u8 pad0[0x84]; Rank_80067E6C ranks[15]; } Game_80067E6C;

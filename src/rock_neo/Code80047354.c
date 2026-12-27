@@ -5,7 +5,7 @@
    sprite with debris. Others set a growth speed by the low nibble and a model; bit
    0x20 adds a camera swing and two blasts; sound 0xA1 unless the variant was 0xFE.
    The distance to the player is computed and not used. */
-void func_80047354(u8 *actor) {
+void Effect88_init(u8 *actor) {
     typedef struct { s16 speed, accel; } Motion_80047354;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80047354;
     typedef struct { s16 x, y, z, pad; } Vec_80047354;
@@ -15,10 +15,10 @@ void func_80047354(u8 *actor) {
     void Obj_model_set();
     extern u8 *Effect_alloc();
     void Camera_swing_set();
-    void func_80045CE8();
-    void func_80047C84();
-    s32 func_80047BF8();
-    extern s32 func_8004920C();
+    void Debris_spawn();
+    void Effect88_anim_init();
+    s32 Vec_distance3();
+    extern s32 Map_ground_height_get();
     s32 kind;
     Motion_80047354 *motion;
     u8 *blast;
@@ -30,8 +30,8 @@ void func_80047354(u8 *actor) {
         actor[8] = 3;
         *(s32 *)(actor + 0x1C) = *(s32 *)(actor + 0x38);
         *(u16 *)(actor + 0x20) = *(u16 *)(actor + 0x3C);
-        func_80047C84(actor);
-        func_80045CE8(actor + 0x38, 3, 0x40404040, 1);
+        Effect88_anim_init(actor);
+        Debris_spawn(actor + 0x38, 3, 0x40404040, 1);
         return;
     }
     if (actor[3] == 0xFE) {
@@ -147,7 +147,7 @@ void func_80047354(u8 *actor) {
             Obj_model_set(actor, &kind);
             break;
         default:
-            if (func_8004920C(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
+            if (Map_ground_height_get(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
                 kind = 0;
                 Obj_model_set(actor, &kind);
             } else {
@@ -160,7 +160,7 @@ void func_80047354(u8 *actor) {
     pos = actor + 0x38;
     actor[0xB] = 0;
     actor[8]++;
-    kind = func_80047BF8(pos, Player_work.pos);
+    kind = Vec_distance3(pos, Player_work.pos);
     if (*(s8 *)(actor + 0xC) != 0) {
         Sound_call2(0xA1, pos);
     }
@@ -168,7 +168,7 @@ void func_80047354(u8 *actor) {
 
 /* Mode 1 of effect kind 0x88: runs the routine for byte 9 and adds a hit sphere
    of half the size. Variant bit 0x40 and variant 6 use other hit values. */
-void func_800476A4(u8 *effect) {
+void Effect88_play(u8 *effect) {
     extern void (*D_8008A718[])();
     extern u8 D_800986D8[];
     void Hit_sphere_add();
@@ -188,7 +188,7 @@ void func_800476A4(u8 *effect) {
 /* Grows the explosion for one frame: the speed changes the size and the grey level
    fades as its variant says; when done it goes on to the next mode. The matrix is
    scaled to the size and turned about Y. */
-void func_800477A0(u8 *arg) {
+void Effect88_act_grow(u8 *arg) {
     typedef struct { s16 speed, accel; } Motion_800477A0;
     typedef union { s32 word[8]; s16 half[16]; } Matrix_800477A0;
     typedef struct {

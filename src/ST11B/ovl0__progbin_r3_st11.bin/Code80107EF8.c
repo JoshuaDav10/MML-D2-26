@@ -5,7 +5,7 @@
 /* Split from Code801000B4.c. Jump tables are aligned to 8 bytes from the
  * start of each original source file, and the tables on either side of
  * this point are aligned differently. The original boundary lies after
- * func_801045E4 and no later than Effect0F_init. */
+ * Actor10_talker_run and no later than Effect0F_init. */
 
 typedef struct EVE_WORK {
     u8  pad0[0x4];
@@ -30,7 +30,7 @@ typedef struct ENEMY_WORK {
 s32  Sce_flag_test(s32 id);
 extern void (*Small_obj0B_mode_tbl[])(u8 *);
 extern void (*Eve_work0E_mode_tbl[])(u8 *);
-extern s32  func_80048C60(void *);
+extern s32  Map_cell_get(void *);
 extern u8   Player_pos[];
 
 /* Mode 0: sets the sprite up by variant, which also picks the mode that runs it. */
@@ -54,7 +54,7 @@ void Effect0F_play(StageEffect *effect) {
 
 /* Mode 2: picks red, green or yellow by byte 0xC, then brightens while the size grows by 6 up to 0x20 or more;
  * then sets the size to 0 and stays. */
-void Effect0F_mode2(ColorFade *fade) {
+void Effect0F_grow_brighten(ColorFade *fade) {
     switch (fade->state) {
     case 0:
         fade->state = 1;
@@ -87,7 +87,7 @@ void Effect0F_mode2(ColorFade *fade) {
 }
 
 /* Mode 3: each frame shrinks by 8 and takes the value at +0x26 off the colour; freed when the size is 0 or less. */
-void Effect0F_mode3(StageEffect *effect) {
+void Effect0F_shrink(StageEffect *effect) {
     s16 size = effect->x24;
 
     if (size <= 0) {
@@ -99,7 +99,7 @@ void Effect0F_mode3(StageEffect *effect) {
 }
 
 /* Mode 4: dims by 10 a channel and grows by byte 0xC each frame; freed when byte 9 has counted down. */
-void Effect0F_mode4(StageEffect *effect) {
+void Effect0F_resize_fade(StageEffect *effect) {
     if (effect->x9 == 0) {
         Effect_free(effect);
     } else {
@@ -183,8 +183,8 @@ void Small_obj0B_init(u8 *actor) {
 void Small_obj0B_play(void *obj) {
     s32 cell;
 
-    cell = func_80048C60(obj + 0x38);
-    if ((cell == func_80048C60(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
+    cell = Map_cell_get(obj + 0x38);
+    if ((cell == Map_cell_get(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
         M2C_FIELD(obj, s8 *, 0xB) = 0x18;
         M2C_FIELD(obj, u8 *, 8) = (u8) (M2C_FIELD(obj, u8 *, 8) + 1);
     }
@@ -194,7 +194,7 @@ extern u8 D_8010E168[4][4];
 
 /* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
    coordinates of the first four quads, then goes to mode 3. */
-void Small_obj0B_mode2(u8 *obj) {
+void Small_obj0B_shrink(u8 *obj) {
     s32 unused[4];
     s32 i;
     u8 *face;
@@ -222,8 +222,8 @@ void Small_obj0B_mode2(u8 *obj) {
 
 /* Shrunk away: once the player is on the same map cell value and story flag 0x7B1 is clear, goes
    to mode 4 to grow back. */
-void Small_obj0B_mode3(ENEMY_WORK *obj) {
-    if (func_80048C60(obj->name) == func_80048C60(Player_pos)) {
+void Small_obj0B_hidden(ENEMY_WORK *obj) {
+    if (Map_cell_get(obj->name) == Map_cell_get(Player_pos)) {
         if (!Sce_flag_test(0x7B1)) {
             obj->routine++;
             obj->step = 0;
@@ -237,7 +237,7 @@ extern u8 D_8010E168[][4];
 
 /* Growing back: takes the Y scale from 0 up to 1 over 24 frames, moving the V texture coordinates
    back, then returns to mode 1. */
-void Small_obj0B_mode4(SinkEffect *obj) {
+void Small_obj0B_grow(SinkEffect *obj) {
     s32 pad[4];
     s32 i;
 
@@ -279,8 +279,8 @@ void Small_obj28_main(void *bomb) {
 
 #include "stage_area_sprite.h"
 extern u8 D_8010E184[];
-extern AreaSpriteImage D_8010E1F0[];
-extern AreaSpriteSize D_8010E210[];
+extern AreaSpriteImage Small_obj28_image_tbl[];
+extern AreaSpriteSize Small_obj28_size_tbl[];
 M2C_UNK Small_obj_free();
 M2C_UNK func_8007BAC8();
 
@@ -311,26 +311,26 @@ void Small_obj28_init(u8 *obj) {
         func_8007BAC8(0x400, obj + 0x18);
         *(s32 *)(obj + 0x40) = 0x808080;
     } else {
-        for (i = 0; D_8010E1F0[i].area != *(s8 *)&Game_stage_no; i++) {
-            if (D_8010E1F0[i].area < 0) {
+        for (i = 0; Small_obj28_image_tbl[i].area != *(s8 *)&Game_stage_no; i++) {
+            if (Small_obj28_image_tbl[i].area < 0) {
                 Small_obj_free(obj);
                 return;
             }
         }
         obj[0] |= 0x28;
-        obj[0x22] = D_8010E210[obj[3]].width;
-        obj[0x23] = D_8010E210[obj[3]].height;
-        *(s16 *)(obj + 0x24) = D_8010E210[obj[3]].offsetY;
-        *(s16 *)(obj + 0x26) = D_8010E210[obj[3]].offsetX;
+        obj[0x22] = Small_obj28_size_tbl[obj[3]].width;
+        obj[0x23] = Small_obj28_size_tbl[obj[3]].height;
+        *(s16 *)(obj + 0x24) = Small_obj28_size_tbl[obj[3]].offsetY;
+        *(s16 *)(obj + 0x26) = Small_obj28_size_tbl[obj[3]].offsetX;
         *(s32 *)(obj + 0x18) = 0x808080;
         *(s16 *)(obj + 0x1C) = *(u16 *)(obj + 0x38);
         *(s16 *)(obj + 0x1E) = *(u16 *)(obj + 0x3A);
         *(s16 *)(obj + 0x20) = *(u16 *)(obj + 0x3C);
         if (obj[3] != 3) {
-            *(s32 *)(obj + 0x14) = (((D_8010E1F0[i].clutY << 6) | (D_8010E1F0[i].clutX / 16)) << 16)
-                | ((D_8010E1F0[i].page << 7) | (D_8010E1F0[i].column << 5) | D_8010E1F0[i].row);
+            *(s32 *)(obj + 0x14) = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
+                | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
-            *(s32 *)(obj + 0x14) = (D_8010E1F0[i].page << 7) | (D_8010E1F0[i].column << 5) | D_8010E1F0[i].row | 0x3EC00000;
+            *(s32 *)(obj + 0x14) = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
             *(u16 *)(obj + 0x1E) -= *(u16 *)(obj + 0x24);
         }
     }
@@ -341,7 +341,7 @@ void Small_obj28_init(u8 *obj) {
 }
 
 #include "stage_effect_pos.h"
-void func_80109034(void *arg0);
+void Small_obj28_anim_set(void *arg0);
 extern u8 *Player_examine_obj;
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
@@ -362,7 +362,7 @@ void Small_obj28_play(u8 *actor) {
         pos.z = *(u16 *)(actor + 0x20);
         pos.pad = 0;
         if (actor[3] != 3) {
-            func_80109034(actor);
+            Small_obj28_anim_set(actor);
         }
     }
     Hit_sphere_add(&pos, 0x28, 0, 0x8000, actor[1], actor + 0x48, 0x4000000, 0, 0x80);
@@ -372,9 +372,9 @@ RODATA_FILE(01);
 extern u8 Player_work[];
 extern s32 Moji_flag;
 void Sce_flag_on();
-s32 func_80042238();
-void func_80042314();
-void func_8005C150();
+s32 Pl_control_take_try();
+void Pl_control_return();
+void Text_found_start();
 void func_8007BE08();
 
 typedef struct {
@@ -407,16 +407,16 @@ typedef struct {
 /* Picking up a story item: takes hold of the player, plays the raise and the message (variant 0
  * shows its model turning above the player), then sets the item's story flag, lets the player go
  * and frees the object. */
-void Small_obj28_mode2(void *arg) {
+void Small_obj28_item_get(void *arg) {
     s32 scale[4];
     Actor_80108DA4 *actor = arg;
     Player_80108DA4 *player = (Player_80108DA4 *)&Player_work;
-    extern s32 D_8010E220[];
-    extern s32 D_8010E1E0[];
+    extern s32 Small_obj28_message_tbl[];
+    extern s32 Small_obj28_flag_tbl[];
 
     switch (actor->step) {
     case 0:
-        if (((s32 (*)(void *))func_80042238)(player)) {
+        if (((s32 (*)(void *))Pl_control_take_try)(player)) {
             player->state = 3;
             player->step = 0;
             player->mode = 0;
@@ -439,7 +439,7 @@ void Small_obj28_mode2(void *arg) {
         break;
     case 3:
         if (player->frame < 0) {
-            ((void (*)(s32, s32, s32, s32))func_8005C150)(2, 0, D_8010E220[actor->kind], 0);
+            ((void (*)(s32, s32, s32, s32))Text_found_start)(2, 0, Small_obj28_message_tbl[actor->kind], 0);
             if (actor->kind == 0) {
                 actor->flags |= 2;
                 actor->x = player->x;
@@ -483,8 +483,8 @@ void Small_obj28_mode2(void *arg) {
         }
         break;
     case 10:
-        ((void (*)(s32))Sce_flag_on)(D_8010E1E0[actor->kind]);
-        ((void (*)(void *))func_80042314)(player);
+        ((void (*)(s32))Sce_flag_on)(Small_obj28_flag_tbl[actor->kind]);
+        ((void (*)(void *))Pl_control_return)(player);
         player->held = 0;
         player->flags |= 2;
         ((void (*)(void *))Small_obj_free)(actor);
@@ -493,7 +493,7 @@ void Small_obj28_mode2(void *arg) {
 }
 
 /* Sets byte 0x22 of the sprite from the frame counter, stepping through four values 0x20 apart. */
-void func_80109034(void *obj) {
+void Small_obj28_anim_set(void *obj) {
     M2C_FIELD(obj, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 

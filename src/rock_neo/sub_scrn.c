@@ -13,22 +13,22 @@
 #include "rock_neo/sub_scrn.h"
 
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
-extern u8 D_8008DAF4[];
+extern u8 Sub_screen_item_flag_tbl[];
 
 /* Runs one frame of the sub screen: draws its background and calls the page picked by byte 0 of the
-   sub screen record (D_8008DBB0). The caller in game.c adds the page's return value to its step, so
+   sub screen record (Sub_screen_tbl). The caller in game.c adds the page's return value to its step, so
    the page that returns 1 ends the sub screen. */
-void func_8005EC34(void) {
+void Sub_screen_run(void) {
     Sub_screen_back_ground_set();
-    D_8008DBB0[D_800A38F0.routine_0](&D_800A38F0);
+    Sub_screen_tbl[Sub_screen_work.routine_0](&Sub_screen_work);
 }
 
 /* Page 0 of the sub screen: opens the top menu text (Normal Items, Special Items, Buster Parts,
    Special Weapons, Options, Close), opens screen sprite slot 0 and goes to page 1. */
-s32 func_8005EC80(s32* arg0) {
+s32 Sub_screen_menu_init(s32* arg0) {
     MojiTaskKill();
     MojiTaskExec(0, D_8008CB94, -1);
-    func_80063FC0(0, 0x20006); // sus second parameter, looks like an enum
+    Game_logo_open(0, 0x20006); // sus second parameter, looks like an enum
     Sub_screen_basic_param_set();
     *arg0 = 1;
     return 0;
@@ -40,7 +40,7 @@ s32 func_8005EC80(s32* arg0) {
 /* Page 1, the top menu: when the text window has an answer, choices 0 to 4 go to pages 2 to 6
    (normal items, special items, buster parts, special weapons, options) and 5 to page 8 (close).
    Otherwise Select goes to page 7 (reset prompt) and Start to page 8. */
-s32 func_8005ECE0(s32 *next) {
+s32 Sub_screen_menu_select(s32 *next) {
     extern struct { u32 unused; u32 flag; } D_80098A54;
 
     Sub_screen_basic_param_set();
@@ -82,16 +82,16 @@ s32 func_8005ECE0(s32 *next) {
    timers at D_800BBD96 and D_800BBD94 (the messages call them camouflage barrier and temporary
    invulnerability). A used item's story flag (0x540 to 0x543) is cleared.
    Other numbers only show a message. */
-s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
+s32 Sub_screen_item_run(SUB_SCREEN_WORK *subp) {
     s32 Sub_screen_cancel_check(void);
     void Weapon_ammo_refill(void);
     s32 Weapon_ammo_max_get(PL_WORK *, s32);
-    s32 func_8005D95C();
-    void func_8005D9C4(void);
-    void func_8005EBA4(s16);
-    void func_8005EBB4(s16);
-    extern u8 D_8008D7E8[][5][4];
-    extern u16 D_8008DB08[];
+    s32 Pl_shield_broken_get();
+    void Pl_shield_repair(void);
+    void Pl_invulnerable_time_set(s16);
+    void Pl_camouflage_time_set(s16);
+    extern u8 Weapon_gauge_tbl[][5][4];
+    extern u16 Weapon_gauge_row_tbl[];
     extern struct { u32 unused; u32 flag; } D_80098A54;
     PL_WORK *pl = &Player_work;
     u32 flags;
@@ -131,7 +131,7 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
     case 3:
         switch (subp->x4[0]) {
         case 0x40:
-            if (func_8005D95C() == 0) {
+            if (Pl_shield_broken_get() == 0) {
                 TEXT_8005ED9C(0, 0x58);
                 subp->routine_1 += 2;
             } else {
@@ -141,7 +141,7 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
             break;
         case 0x41:
             weapon = *(s8 *)&pl->x172[0];
-            if (D_8008D7E8[D_8008DB08[weapon]][1][pl->weapon_data[weapon].bullet_level] == 0xFF) {
+            if (Weapon_gauge_tbl[Weapon_gauge_row_tbl[weapon]][1][pl->weapon_data[weapon].bullet_level] == 0xFF) {
                 TEXT_8005ED9C(0, 0x3B);
                 subp->routine_1 += 2;
             } else if (Weapon_ammo_max_get(pl, weapon) == *(s16 *)&pl->weapon_data[weapon].unk[2]) {
@@ -177,7 +177,7 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
                 switch (subp->x4[0]) {
                 case 0x40:
                     TEXT_8005ED9C(0, 0x51);
-                    func_8005D9C4();
+                    Pl_shield_repair();
                     *(u16 *)&subp->xC[0] = 0x540;
                     break;
                 case 0x41:
@@ -187,12 +187,12 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
                     break;
                 case 0x42:
                     TEXT_8005ED9C(0, 0x55);
-                    func_8005EBB4(0x708);
+                    Pl_camouflage_time_set(0x708);
                     *(u16 *)&subp->xC[0] = 0x542;
                     break;
                 case 0x43:
                     TEXT_8005ED9C(0, 0x57);
-                    func_8005EBA4(0x384);
+                    Pl_invulnerable_time_set(0x384);
                     *(u16 *)&subp->xC[0] = 0x543;
                     break;
                 }
@@ -227,13 +227,13 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
 /* Page 3, Special Items: loads the page and, when an entry has been picked, runs the step for that
    entry's number every frame: life refill, four switchable items, fixed messages, the support car,
    or the items with three grades. Cancel goes back to the top menu. */
-s32 func_8005F210(SUB_SCREEN_WORK *subp) {
+s32 Sub_screen_special_run(SUB_SCREEN_WORK *subp) {
     s32 Sub_screen_cancel_check(void);
-    void func_8005F3D0(SUB_SCREEN_WORK *);
-    void func_8005F608(SUB_SCREEN_WORK *);
-    void func_8005FAE4(SUB_SCREEN_WORK *);
-    void func_8005FBB4(SUB_SCREEN_WORK *);
-    void func_8005FFBC(SUB_SCREEN_WORK *);
+    void Sub_screen_life_refill_step(SUB_SCREEN_WORK *);
+    void Sub_screen_equip_switch_step(SUB_SCREEN_WORK *);
+    void Sub_screen_item_note_step(SUB_SCREEN_WORK *);
+    void Sub_screen_car_call_step(SUB_SCREEN_WORK *);
+    void Sub_screen_graded_note_step(SUB_SCREEN_WORK *);
 
     switch (subp->routine_1) {
     case 0:
@@ -248,7 +248,7 @@ s32 func_8005F210(SUB_SCREEN_WORK *subp) {
         }
         Cd_file_seek(0x16);
         MojiTaskExec(1, 0x801F2000, 0x19);
-        func_80063FC0(0, 0x20002);
+        Game_logo_open(0, 0x20002);
         subp->routine_1++;
         break;
     case 2:
@@ -266,39 +266,39 @@ s32 func_8005F210(SUB_SCREEN_WORK *subp) {
     case 3:
         switch (subp->x4[0]) {
         case 0:
-            func_8005F3D0(subp);
+            Sub_screen_life_refill_step(subp);
             break;
         case 1:
         case 2:
         case 3:
         case 4:
-            func_8005F608(subp);
+            Sub_screen_equip_switch_step(subp);
             break;
         case 5:
             subp->x4[1] = 0x45;
-            func_8005FAE4(subp);
+            Sub_screen_item_note_step(subp);
             break;
         case 6:
         case 7:
         case 8:
             subp->x4[1] = 0x46;
-            func_8005FAE4(subp);
+            Sub_screen_item_note_step(subp);
             break;
         case 9:
         case 10:
         case 11:
         case 13:
             subp->x4[1] = 0x47;
-            func_8005FAE4(subp);
+            Sub_screen_item_note_step(subp);
             break;
         case 12:
-            func_8005FBB4(subp);
+            Sub_screen_car_call_step(subp);
             break;
         case 14:
         case 15:
         case 16:
         case 17:
-            func_8005FFBC(subp);
+            Sub_screen_graded_note_step(subp);
             break;
         }
         break;
@@ -309,7 +309,7 @@ s32 func_8005F210(SUB_SCREEN_WORK *subp) {
 #define PL_LIFE_MAX_8005F3D0 (*(s16 *)&Player_work.x76[0xB0 - 0x76])
 /* Special item 0: refills life from the stored energy (Game_work 0x7C, 16 life points for each unit)
    after asking. Says so when life is already full or the store is empty. */
-void func_8005F3D0(SUB_SCREEN_WORK *subp) {
+void Sub_screen_life_refill_step(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
         if (!Sce_flag_test(0x524)) {
@@ -362,10 +362,10 @@ void func_8005F3D0(SUB_SCREEN_WORK *subp) {
 /* Special items 1 to 4: if owned, asks whether to equip or remove it and switches it: 1 is byte 0x16A
    of the player, 2 and 3 are the bits of value 2 and 1 in byte 0x16B, 4 is byte 0x16C, which is set to the number
    of the story flags 0x53A to 0x53C that are on. */
-void func_8005F608(SUB_SCREEN_WORK *subp) {
+void Sub_screen_equip_switch_step(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
-        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520)) {
+        if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x520)) {
             switch (((u8 *)subp)[4]) {
             case 1:
                 if (PL_X16A_8005F608) {
@@ -456,12 +456,12 @@ void func_8005F608(SUB_SCREEN_WORK *subp) {
 #undef PL_X16C_8005F608
 
 /* Switches the bit of value 2 in the player's byte 0x16B without asking, and shows the message for the new state,
-   if the picked item is owned. No caller was found: func_8005F608 does the same for item 2 with a
+   if the picked item is owned. No caller was found: Sub_screen_equip_switch_step does the same for item 2 with a
    question first. */
-void func_8005F9E8(SUB_SCREEN_WORK *subp) {
+void Sub_screen_equip_switch_now_step(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
-        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520)) {
+        if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x520)) {
             if (Player_work.x16B & 2) {
                 MojiTaskExec(0, 0x801F2000, 0x3F);
             } else {
@@ -484,10 +484,10 @@ void func_8005F9E8(SUB_SCREEN_WORK *subp) {
 
 /* Special items that are not switched: if owned, shows the message whose number the caller put in
    byte 5 of the record (always active, cannot be used, or acts by itself). */
-void func_8005FAE4(SUB_SCREEN_WORK* subp) {
+void Sub_screen_item_note_step(SUB_SCREEN_WORK* subp) {
     switch (((s8*)subp)[2]) {
     case 0:
-        if (Sce_flag_test(D_8008DAF4[((u8*)subp)[4]] + 0x520)) {
+        if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8*)subp)[4]] + 0x520)) {
             Sound_call(SE_DECISION, 1, 0);
             MojiTaskExec(0, 0x801F2000, ((u8*)subp)[5]);
         } else {
@@ -505,11 +505,11 @@ void func_8005FAE4(SUB_SCREEN_WORK* subp) {
 }
 
 /* Special item 12, the support car: opens the yes or no question (message 0x4C), but the next frame puts
-   the reply over it without reading an answer. The reply follows func_8005FDE4, which says where the
+   the reply over it without reading an answer. The reply follows Sub_screen_car_exit_set, which says where the
    car can take the player. When it can, saves the map state, fades out and loads the stage and area in Game_work
    0x79 and 0x7A, then leaves the sub screen for play. */
-void func_8005FBB4(SUB_SCREEN_WORK *subp) {
-    s32 func_8005FDE4(GAME_WORK *);
+void Sub_screen_car_call_step(SUB_SCREEN_WORK *subp) {
+    s32 Sub_screen_car_exit_set(GAME_WORK *);
     void Map_state_save(void);
     void Sound_fade_request(u8);
     void Sound_area_music_leave(void);
@@ -518,7 +518,7 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
 
     switch (((s8 *)subp)[2]) {
     case 0:
-        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520)) {
+        if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x520)) {
             Sound_call(0x82, 1, 0);
             MojiTaskExec(0, 0x801F2000, 0x4C);
             ((s8 *)subp)[2]++;
@@ -529,7 +529,7 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
         }
         break;
     case 1:
-        switch (func_8005FDE4(game)) {
+        switch (Sub_screen_car_exit_set(game)) {
         case 0:
             MojiTaskExec(0, 0x801F2000, 0x4D);
             ((s8 *)subp)[2] += 2;
@@ -577,7 +577,7 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
 /* Picks the support car's destination for the current stage and writes it to Game_work 0x79 (stage)
    and 0x7A (area). Returns 0 when set, 1 for a stage with no case here, and 2 when the car is not
    allowed now (Game_work 0x78 is 0, or the story flag or area test fails). */
-s32 func_8005FDE4(GAME_WORK *game) {
+s32 Sub_screen_car_exit_set(GAME_WORK *game) {
     if (game->x78[0] == 0) {
         return 2;
     }
@@ -649,12 +649,12 @@ s32 func_8005FDE4(GAME_WORK *game) {
 
 /* Special items 14 to 17, which have three grades: shows the acts-by-itself message if any of the
    entry's three story flags is on. */
-void func_8005FFBC(SUB_SCREEN_WORK *subp) {
+void Sub_screen_graded_note_step(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
-        if (Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x520) ||
-            Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x521) ||
-            Sce_flag_test(D_8008DAF4[((u8 *)subp)[4]] + 0x522)) {
+        if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x520) ||
+            Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x521) ||
+            Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x522)) {
             Sound_call(0x82, 1, 0);
             MojiTaskExec(0, 0x801F2000, 0x47);
         } else {
@@ -676,7 +676,7 @@ void func_8005FFBC(SUB_SCREEN_WORK *subp) {
 /* Page 4, Buster Parts: loads the page and draws the gauges every frame. The Close choice goes back
    to the top menu. When the cursor moves, in the equipped slots (Moji_flag3 0x10000) or in the parts
    list, restarts the gauges' easing. */
-s32 func_800600CC(SUB_SCREEN_WORK* subp) {
+s32 Sub_screen_parts_run(SUB_SCREEN_WORK* subp) {
     switch (subp->routine_1) {
     case 0: {
         MojiTaskKill();
@@ -691,8 +691,8 @@ s32 func_800600CC(SUB_SCREEN_WORK* subp) {
         }
         Cd_file_seek(22);
         MojiTaskExec(0, 0x801F2000, 0x1D); // ???
-        func_80063FC0(2, 0x20007);
-        func_800605DC();
+        Game_logo_open(2, 0x20007);
+        Sub_screen_rb_parts_draw();
         subp->routine_1++;
         break;
     }
@@ -709,15 +709,15 @@ s32 func_800600CC(SUB_SCREEN_WORK* subp) {
         if (!((*(u32 *)0x80098A58) & 0x8000000)) {
             if (!((*(u32 *)0x80098B30) & 0x10000)) {
                 if ((*(u32 *)0x80098B30) & 0x80000) {
-                    func_80060248(subp);
+                    Sub_screen_gauge_ease_set(subp);
                 }
             } else {
                 if ((*(u32 *)0x80098B30) & 0x40000) {
-                    func_80060248(subp);
+                    Sub_screen_gauge_ease_set(subp);
                 }
             }
         }
-        func_800605DC();
+        Sub_screen_rb_parts_draw();
         Sub_screen_shift_check(subp);
         break;
     }
@@ -735,7 +735,7 @@ s32 func_800600CC(SUB_SCREEN_WORK* subp) {
 
 /* Starts a 3-step ease of the status gauges: each of the ten values shown now becomes the start
    value, and byte 6 is set to 3. */
-void func_80060248(SUB_SCREEN_WORK* s) {
+void Sub_screen_gauge_ease_set(SUB_SCREEN_WORK* s) {
     /* byte-offset form: several of these slots fall inside pad arrays of
        the current SUB_SCREEN_WORK typing */
     u8 a = ((u8 *)s)[0x12];
@@ -769,7 +769,7 @@ void Sub_screen_status_param_set(s32 weapon);
 /* Moves the ten shown gauge values from their start toward their target while byte 6 counts down, then
    draws them: mode 0 draws the buster parts page's four doubled gauges, mode 1 the weapon page's five
    gauges and, when byte 5 is not 0, its numbers. */
-void func_800602A4(SUB_SCREEN_WORK *subp, s32 mode) {
+void Sub_screen_gauge_draw(SUB_SCREEN_WORK *subp, s32 mode) {
     u8 *p = (u8 *)subp;
 
     if (((s8 *)p)[6] != 0) {
@@ -818,22 +818,22 @@ void func_800602A4(SUB_SCREEN_WORK *subp, s32 mode) {
     }
 }
 
-void func_800602A4(SUB_SCREEN_WORK*, s32);
+void Sub_screen_gauge_draw(SUB_SCREEN_WORK*, s32);
 
 /* Works out the buster part bonuses of the sub screen record and draws them as gauges. */
-void func_800605DC(void) {
-    Sub_screen_rb_parts_calc(&D_800A38F0);
-    func_800602A4(&D_800A38F0, 0);
+void Sub_screen_rb_parts_draw(void) {
+    Sub_screen_rb_parts_calc(&Sub_screen_work);
+    Sub_screen_gauge_draw(&Sub_screen_work, 0);
 }
 
 /* Page 5, Special Weapons: shows the weapon the player brought (player 0x172) with a menu: look through
    the weapon list, equip or remove the weapon (no question asked), or close. The list shows the picture
    and gauges of each owned weapon under the cursor, and its text on confirm. */
 /* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
-s32 func_80060618(SUB_SCREEN_WORK *subp) {
+s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
     extern u8 D_80098B2D;
     void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon);
-    void func_8005C218();
+    void Text_arg_item_set();
     PL_WORK *player = &Player_work;
     u16 pad = Pad_pressed;
     s32 weapon;
@@ -860,14 +860,14 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
         if (!(*(u32 *)0x80098A58 & 0x04000000)) {
             MojiTaskExec(1, 0x801F2000, 0x2F);
             if (((s8 *)player)[0x172] == 0) {
-                func_80063FC0(0, 0x2001C);
+                Game_logo_open(0, 0x2001C);
             }
-            func_80063FC0(1, 0x20009);
-            func_80063FC0(2, 0x20017);
-            func_80063FC0(3, 0x20008);
+            Game_logo_open(1, 0x20009);
+            Game_logo_open(2, 0x20017);
+            Game_logo_open(3, 0x20008);
             Sub_screen_status_calc(subp, 0);
         }
-        func_800602A4(subp, 1);
+        Sub_screen_gauge_draw(subp, 1);
         subp->routine_1++;
         break;
     case 2:
@@ -883,7 +883,7 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
                 } else if (((s8 *)player)[0x44E] <= 0) {
                     MojiTaskExec(0, 0x801F2000, 0x60);
                 } else if (((s8 *)player)[0x44F] == 0) {
-                    func_8005C218(((s8 *)player)[0x172] + 0x80);
+                    Text_arg_item_set(((s8 *)player)[0x172] + 0x80);
                     MojiTaskExec(0, 0x801F2000, 0x5E);
                     ((s8 *)player)[0x44F] = 1;
                     player->weapon_right_no = ((s8 *)player)[0x172];
@@ -908,7 +908,7 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
         } else {
             Sub_screen_shift_check(subp);
         }
-        func_800602A4(subp, 1);
+        Sub_screen_gauge_draw(subp, 1);
         break;
     case 3:
         selected = D_80098B2D;
@@ -918,21 +918,21 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
         }
         weapon = subp->x4[1];
         if (subp->x4[0] < 0xD && Sce_flag_test(weapon + 0x4C0)) {
-            func_80063FC0(1, (subp->x4[0] + 9) | 0x20000);
+            Game_logo_open(1, (subp->x4[0] + 9) | 0x20000);
             if (((s8 *)player)[0x172] == weapon) {
-                func_80063FC0(0, 0x2001C);
+                Game_logo_open(0, 0x2001C);
             } else {
                 Game_logo_kill(0);
             }
             Sub_screen_status_calc(subp, weapon);
         } else {
             subp->x4[1] = 0;
-            func_80063FC0(1, 0x20016);
+            Game_logo_open(1, 0x20016);
             Game_logo_kill(0);
             Sub_screen_status_calc(subp, -1);
         }
         if (*(u32 *)0x80098B30 & 0x40000) {
-            func_80060248(subp);
+            Sub_screen_gauge_ease_set(subp);
         }
         if (*(u32 *)0x80098A58 & 0x40000000) {
             if (subp->x4[0] == 0xD) {
@@ -951,21 +951,21 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
         } else {
             Sub_screen_shift_check(subp);
         }
-        func_800602A4(subp, 1);
+        Sub_screen_gauge_draw(subp, 1);
         break;
     case 4:
         if (!(*(u32 *)0x80098A58 & 0x08000000)) {
             subp->routine_1 = 3;
             ((u8 *)subp)[2] = 0;
         }
-        func_800602A4(subp, 1);
+        Sub_screen_gauge_draw(subp, 1);
         break;
     case 5:
         if (!(*(u32 *)0x80098A58 & 0x08000000)) {
             subp->routine_1 = 1;
             ((u8 *)subp)[2] = 0;
         }
-        func_800602A4(subp, 1);
+        Sub_screen_gauge_draw(subp, 1);
         break;
     case 6:
         if (Cd_read_sync2() == 0) {
@@ -976,12 +976,12 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
     return 0;
 }
 
-s32 func_800425FC(PL_WORK *, s32);
+s32 Pl_pad_layout_set(PL_WORK *, s32);
 extern s32 D_8008CB64;
 
 /* Page 6, Options: runs the options menu text (D_8008CB64) until it answers or Start is pressed,
    then loads the chosen pad button layout and goes back to the top menu. */
-s32 func_80060B00(SUB_SCREEN_WORK *subp) {
+s32 Sub_screen_option_run(SUB_SCREEN_WORK *subp) {
     switch (subp->routine_1) {
     case 0:
         MojiTaskKill();
@@ -1003,7 +1003,7 @@ s32 func_80060B00(SUB_SCREEN_WORK *subp) {
                 Sound_call(0x83, 1, 0);
             }
             MojiTaskKill();
-            func_800425FC(&Player_work, Game_work.x54[0]);
+            Pl_pad_layout_set(&Player_work, Game_work.x54[0]);
             Cd_read_comb((CD_COMB)0x16);
             subp->routine_1++;
         } else {
@@ -1027,7 +1027,7 @@ void Title_task(void);
 
 /* Page 7, the reset prompt: asks, then asks again. Yes both times stops the sound, clears story flag
    0x1FE and restarts at the title screen; No goes back to the top menu. */
-s32 func_80060C70(SUB_SCREEN_WORK *subp) {
+s32 Sub_screen_reset_run(SUB_SCREEN_WORK *subp) {
     u32 flags;
 
     Sub_screen_basic_param_set();
@@ -1054,9 +1054,9 @@ s32 func_80060C70(SUB_SCREEN_WORK *subp) {
                 *(s32 *)subp = 0;
             } else {
                 MojiTaskKill();
-                func_80063BA8();
-                func_80063EF0();
-                func_800665E8();
+                Talk_reset();
+                Game_logo_init();
+                Card_menu_reset();
                 Sound_effect_off_all();
                 Sound_seq_stop_all();
                 Cd_xa_control(0, 1, 0);
@@ -1074,12 +1074,12 @@ s32 func_80060C70(SUB_SCREEN_WORK *subp) {
 
 #ifndef ACCEPT_REORDERING_BULLSHIT
 // clang-format off
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_80060DB8);
+INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_close_run);
 #else
 /* Page 8, closing the sub screen: if the weapon or the buster parts changed, switches the player's
    shots off and on again and, for a new weapon, removes the player's shots. Returns 1, which ends
    the sub screen. */
-unknown_t func_80060DB8(SUB_SCREEN_WORK* subp) {
+unknown_t Sub_screen_close_run(SUB_SCREEN_WORK* subp) {
     PL_WORK* pp = &Player_work;
 
     if (((subp->weapon_no != pp->weapon_right_no) ||
@@ -1469,8 +1469,8 @@ void Sub_screen_rb_parts_calc_sub01(SUB_SCREEN_WORK *subp, s32 part) {
     }
 }
 
-extern u8 D_8008D7E8[][5][4];
-extern u16 D_8008DB08[];
+extern u8 Weapon_gauge_tbl[][5][4];
+extern u16 Weapon_gauge_row_tbl[];
 
 /* Sets the targets of the weapon's five status gauges from its levels, or all to 0 for a
  * negative weapon. A table value of 0xFF becomes a full gauge (0x58) marked unlimited. */
@@ -1487,11 +1487,11 @@ void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon) {
         return;
     }
 
-    work[0x11] = D_8008D7E8[D_8008DB08[weapon]][0][player->weapon_data[weapon].attack_level];
-    work[0x19] = D_8008D7E8[D_8008DB08[weapon]][1][player->weapon_data[weapon].bullet_level];
-    work[0x21] = D_8008D7E8[D_8008DB08[weapon]][2][player->weapon_data[weapon].dist_level];
-    work[0x29] = D_8008D7E8[D_8008DB08[weapon]][3][player->weapon_data[weapon].repeat_level];
-    work[0x31] = D_8008D7E8[D_8008DB08[weapon]][4][player->weapon_data[weapon].unk[0]];
+    work[0x11] = Weapon_gauge_tbl[Weapon_gauge_row_tbl[weapon]][0][player->weapon_data[weapon].attack_level];
+    work[0x19] = Weapon_gauge_tbl[Weapon_gauge_row_tbl[weapon]][1][player->weapon_data[weapon].bullet_level];
+    work[0x21] = Weapon_gauge_tbl[Weapon_gauge_row_tbl[weapon]][2][player->weapon_data[weapon].dist_level];
+    work[0x29] = Weapon_gauge_tbl[Weapon_gauge_row_tbl[weapon]][3][player->weapon_data[weapon].repeat_level];
+    work[0x31] = Weapon_gauge_tbl[Weapon_gauge_row_tbl[weapon]][4][player->weapon_data[weapon].unk[0]];
 
     if (work[0x11] == 0xFF) {
         work[0x11] = 0x58;
@@ -1849,7 +1849,7 @@ void map_cursor_set(void);
 void map_screen_set(void);
 extern s16 D_8008DB28[];
 extern s16 D_8008DB2C[];
-extern s8 D_800987F5;
+extern s8 Map_screen_page;
 
 /* One frame of the map screen: draws it and the cursor; left or L1 and right, R1 or cross change
    the floor page, loading its picture; triangle, Start or Select closes it (returns 1). */
@@ -1868,12 +1868,12 @@ s32 Map_screen_task(void) {
         }
         if (!(pad & 0x4828) != !(pad & 0x480)) {
             if (pad & 0x480) {
-                D_800987F5--;
-                if (D_800987F5 < 0) {
-                    D_800987F5 = (*(s8 *)D_800987F4 > 0) ? 2 : 1;
+                Map_screen_page--;
+                if (Map_screen_page < 0) {
+                    Map_screen_page = (*(s8 *)D_800987F4 > 0) ? 2 : 1;
                 }
             } else {
-                next = ++D_800987F5;
+                next = ++Map_screen_page;
                 if (*(s8 *)D_800987F4 > 0 ? next >= 3 : next >= 2) {
                     work[5] = 0;
                 }
@@ -1884,9 +1884,9 @@ s32 Map_screen_task(void) {
         break;
     case 1:
         if (*(s8 *)D_800987F4 == 0) {
-            Cd_read_comb((CD_COMB)D_8008DB28[D_800987F5]);
+            Cd_read_comb((CD_COMB)D_8008DB28[Map_screen_page]);
         } else {
-            Cd_read_comb((CD_COMB)D_8008DB2C[D_800987F5]);
+            Cd_read_comb((CD_COMB)D_8008DB2C[Map_screen_page]);
         }
         work[0]++;
         break;
@@ -1930,7 +1930,7 @@ void map_cursor_set(void) {
     typedef struct {
         s16 x, y;
     } MapSpot_80062880;
-    extern MapSpot_80062880 D_8008DB34[];
+    extern MapSpot_80062880 Map_screen_spot_tbl[];
     GAME_WORK *game = &Game_work;
     POLY_FT4 *prim;
     s32 place;
@@ -1960,8 +1960,8 @@ void map_cursor_set(void) {
     case 26:
         return;
     }
-    x = D_8008DB34[place].x;
-    y = D_8008DB34[place].y;
+    x = Map_screen_spot_tbl[place].x;
+    y = Map_screen_spot_tbl[place].y;
     prim = PRIM_PTR_INC(POLY_FT4);
 
     frame = *(u16 *)0x1F800002;

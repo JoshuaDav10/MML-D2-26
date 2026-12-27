@@ -57,11 +57,11 @@ typedef struct {
 } ActorParams;
 
 struct ACTOR_WORK;
-s32 func_80048E6C(u8 *);
+s32 Obj_ground_height_get(u8 *);
 void Obj_anim_set(void *, s32, s32);
 void Obj_anim_step(UpdateActor *);
 void Shadow_queue_obj(UpdateActor *, s32, s32, s32);
-void func_80051B68(UpdateActor *, s32, s32, s32);
+void Obj_solid_add(UpdateActor *, s32, s32, s32);
 
 static inline void saveActorPose(UpdateActor *actor) {
     actor->prevAction = actor->action;
@@ -75,7 +75,7 @@ static inline void finishActorUpdate(UpdateActor *actor, UpdateState *state, Act
     s32 y;
 
     if (!(actor->options & 0x20)) {
-        y = func_80048E6C((u8 *)actor);
+        y = Obj_ground_height_get((u8 *)actor);
         actor->pos.y = y;
         actor->fixed.y = (u32)y << 16;
     }
@@ -89,9 +89,9 @@ static inline void finishActorUpdate(UpdateActor *actor, UpdateState *state, Act
     }
     /* Passing a conditional expression here changes the branch layout. */
     if (state->flags & 2) {
-        func_80051B68(actor, 1, -1, 0);
+        Obj_solid_add(actor, 1, -1, 0);
     } else {
-        func_80051B68(actor, 3, -1, 0);
+        Obj_solid_add(actor, 3, -1, 0);
     }
 }
 

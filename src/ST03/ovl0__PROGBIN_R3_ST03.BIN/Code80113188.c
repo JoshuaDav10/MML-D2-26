@@ -17,7 +17,7 @@ void RotMatrixY(s32, void *);
 
 /* Growing back: takes the Y scale from 0 up to 1 over 24 frames, moving the V texture coordinates
    back, then returns to mode 1. */
-void Small_obj0B_mode4(SinkEffect *obj) {
+void Small_obj0B_grow(SinkEffect *obj) {
     s32 pad[4];
     s32 i;
 
@@ -93,44 +93,44 @@ void Eve_work04_main(u8 *obj) {
 }
 
 extern u16 Palette_buf[];
-extern PaletteStep *D_8011C6EC[];
+extern PaletteStep *Eve_work04_palette_tbl[];
 
 /* Starts the palette animation chosen by byte 3, the variant. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
-    anim->steps = anim->step = D_8011C6EC[anim->kind];
+    anim->steps = anim->step = Eve_work04_palette_tbl[anim->kind];
     anim->duration = anim->step->duration;
     step = anim->steps;
     anim->timer = 0;
     anim->to = &Palette_buf[step->paletteLow + (step->paletteHigh << 8)];
-    if (func_801136E8(anim) != 0) {
+    if (Palette_anim_next(anim) != 0) {
         Close_EVE_WORK(anim);
     }
     anim->pad4[4] = 1;
 }
 
-s32 func_801136E8(PaletteAnim *anim);
-void func_801134F4(PaletteAnim *anim);
+s32 Palette_anim_next(PaletteAnim *anim);
+void Eve_work04_palette_write(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
 /* Takes the next palette step when the current one is over and writes the colours. The last step repeats; the
  * Close_EVE_WORK on a -1 is not reached. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
-    if (work->timer > work->delay && func_801136E8(work)) {
+    if (work->timer > work->delay && Palette_anim_next(work)) {
         Close_EVE_WORK(work);
     }
-    func_801134F4((PaletteAnim *)work);
+    Eve_work04_palette_write((PaletteAnim *)work);
 }
 
-extern PaletteTarget D_8011C758[];
+extern PaletteTarget Eve_work04_range_tbl[];
 
 /* Writes the animation's colours to the range that the variant's table row gives (first, count, blend). */
-void func_801134F4(PaletteAnim *anim) {
-    s32 first = D_8011C758[anim->kind].first;
-    u16 blend = D_8011C758[anim->kind].blend;
-    s32 count = D_8011C758[anim->kind].count;
+void Eve_work04_palette_write(PaletteAnim *anim) {
+    s32 first = Eve_work04_range_tbl[anim->kind].first;
+    u16 blend = Eve_work04_range_tbl[anim->kind].blend;
+    s32 count = Eve_work04_range_tbl[anim->kind].count;
 
     writePalette(anim, first, blend, count);
 }
@@ -140,7 +140,7 @@ extern u16 Palette_buf[];
 /* Takes the next step of a palette animation: the following one, or a jump if next is negative. On the last step
  * (next = -1) it returns -1 if the frame count equals the step's length, else it starts that step again. The play
  * routines call it when the count is already past the length, so they never get the -1: the last colours stay. */
-s32 func_801136E8(PaletteAnim *anim) {
+s32 Palette_anim_next(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
 
@@ -171,14 +171,14 @@ void Eve_work10_main(u8 *work) {
     D_8011C8E4[work[3]][work[8]](work);
 }
 
-extern s32 D_8011C804[];
-extern u8 *D_8011C8C0[];
+extern s32 Eve_work10_model_id_tbl[];
+extern u8 *Eve_work10_anim_tbl[];
 u8 *Model_find(s32);
 
 /* Init of event work 0x10: finds the model of its variant (frees itself if not loaded) and starts
  * the variant's texture animation. */
-void func_801137E4(u8 *work) {
-    u8 *model = Model_find(D_8011C804[work[3]]);
+void Eve_work10_init(u8 *work) {
+    u8 *model = Model_find(Eve_work10_model_id_tbl[work[3]]);
 
     *(u8 **)(work + 0x20) = model;
     if (model == 0) {
@@ -193,14 +193,14 @@ void func_801137E4(u8 *work) {
         work[0xC] = 1;
     }
     work[0xD] = 0;
-    work[0xE] = D_8011C8C0[*(s8 *)(work + 0xC)][0];
+    work[0xE] = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)][0];
     work[8]++;
 }
 
 s32 Sce_flag_test(M2C_UNK);
 
 /* Waits for story flag 0x60D, then goes to the next mode (the talk) at step 0. */
-void func_80113894(void *work) {
+void Eve_work10_wait(void *work) {
     if (Sce_flag_test(0x60D) != 0) {
         M2C_FIELD(work, s8 *, 9) = 0;
         M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
@@ -210,15 +210,15 @@ void func_80113894(void *work) {
 extern s32 Moji_flag;
 extern u8 Player_work;
 void Sce_flag_off();
-s32 func_80042238();
-void func_80042314();
-void func_80113A30(u8 *actor);
-void func_80113C50(void);
+s32 Pl_control_take_try();
+void Pl_control_return();
+void Eve_work10_anim_move(u8 *actor);
+void Eve_work10_message_show(void);
 
 /* Talk of event work 0x10: takes the player into mode 3, plays texture animation 1, shows a
  * message, plays animation 2, then releases the player, clears flag 0x60D and goes back to
  * waiting. Each animation is followed until its four steps are done. */
-void func_801138D8(void *arg) {
+void Eve_work10_talk(void *arg) {
     typedef struct {
         u8 pad0[8];
         u8 mode;
@@ -243,7 +243,7 @@ void func_801138D8(void *arg) {
 
     switch (work->step) {
     case 0:
-        if (((s32 (*)(void *))func_80042238)(player)) {
+        if (((s32 (*)(void *))Pl_control_take_try)(player)) {
             player->mode = 3;
             player->step = 0;
             player->timer = 0x30;
@@ -252,87 +252,87 @@ void func_801138D8(void *arg) {
         }
         break;
     case 2:
-        ((void (*)(void))func_80113C50)();
+        ((void (*)(void))Eve_work10_message_show)();
         work->step++;
         break;
     case 3:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             work->sequence = 2;
             work->frame = 0;
-            work->timer = D_8011C8C0[work->sequence][0];
+            work->timer = Eve_work10_anim_tbl[work->sequence][0];
             work->step++;
         }
         break;
     case 1:
     case 4:
-        ((void (*)(void *))func_80113A30)(work);
+        ((void (*)(void *))Eve_work10_anim_move)(work);
         if (work->frame == 4) {
             work->step++;
         }
         break;
     case 5:
-        ((void (*)(void *))func_80042314)(player);
+        ((void (*)(void *))Pl_control_return)(player);
         player->flags |= 2;
         ((void (*)(s32))Sce_flag_off)(0x60D);
         work->sequence = 1;
         work->frame = 0;
-        work->timer = D_8011C8C0[work->sequence][0];
+        work->timer = Eve_work10_anim_tbl[work->sequence][0];
         work->mode = 1;
         break;
     }
 }
 
 #include "stage_st03_panel.h"
-extern u8 D_8011C910[];
-extern St03PanelRect D_8011C810[];
+extern u8 Eve_work10_quad_group_tbl[];
+extern St03PanelRect Eve_work10_uv_tbl[];
 
 /* One frame of the texture animation of event work 0x10: counts down and, at the end of a step,
  * writes the next frame's coordinates into the first quad of its model. A step time of 0 holds,
  * 0xFF loops. Every step is given the time of the script's first step. */
-void func_80113A30(u8 *work) {
+void Eve_work10_anim_move(u8 *work) {
     St03PanelRect rect;
     St03Panel panel;
     u8 *step;
 
-    step = D_8011C8C0[*(s8 *)(work + 0xC)] + *(s8 *)(work + 0xD) * 2;
+    step = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)] + *(s8 *)(work + 0xD) * 2;
     if (step[0] == 0) {
         return;
     }
-    Model_quads_get(&panel, *(void **)(work + 0x20), 0, D_8011C910[work[3]]);
+    Model_quads_get(&panel, *(void **)(work + 0x20), 0, Eve_work10_quad_group_tbl[work[3]]);
     if (--*(s8 *)(work + 0xE) == 0) {
         step += 2;
         work[0xD]++;
         if (step[0] == 0xFF) {
             work[0xD] = 0;
-            step = D_8011C8C0[*(s8 *)(work + 0xC)];
+            step = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)];
         } else if (step[0] == 0) {
             return;
         }
-        work[0xE] = D_8011C8C0[*(s8 *)(work + 0xC)][0];
+        work[0xE] = Eve_work10_anim_tbl[*(s8 *)(work + 0xC)][0];
     }
     Quad_uv_get(&rect, panel.data, 0);
-    rect.b0 = D_8011C810[((s8 *)step)[1]].b0;
-    rect.b1 = D_8011C810[((s8 *)step)[1]].b1;
-    rect.b2 = D_8011C810[((s8 *)step)[1]].b2;
-    rect.b3 = D_8011C810[((s8 *)step)[1]].b3;
-    rect.b4 = D_8011C810[((s8 *)step)[1]].b4;
-    rect.b5 = D_8011C810[((s8 *)step)[1]].b5;
-    rect.b6 = D_8011C810[((s8 *)step)[1]].b6;
-    rect.b7 = D_8011C810[((s8 *)step)[1]].b7;
+    rect.b0 = Eve_work10_uv_tbl[((s8 *)step)[1]].b0;
+    rect.b1 = Eve_work10_uv_tbl[((s8 *)step)[1]].b1;
+    rect.b2 = Eve_work10_uv_tbl[((s8 *)step)[1]].b2;
+    rect.b3 = Eve_work10_uv_tbl[((s8 *)step)[1]].b3;
+    rect.b4 = Eve_work10_uv_tbl[((s8 *)step)[1]].b4;
+    rect.b5 = Eve_work10_uv_tbl[((s8 *)step)[1]].b5;
+    rect.b6 = Eve_work10_uv_tbl[((s8 *)step)[1]].b6;
+    rect.b7 = Eve_work10_uv_tbl[((s8 *)step)[1]].b7;
     Quad_uv_set(panel.data, 0, &rect);
 }
 
 extern u8 D_800C1B88;
-u8 func_80113CF8(void);
+u8 Eve_work10_ready_check(void);
 void Sce_flag_on(s32);
-void func_80063BC8(s32, s32, s32, s32);
+void Talk_start(s32, s32, s32, s32);
 
 /* Shows message 0x22 until the ready test passes. The first time it passes: message 1, sets flags
  * 0x212, 0x235 and 0x7E5 to 0x7E7 and clears the byte at 0x800C1B88. After that: message 2. */
-void func_80113C50(void) {
-    if (func_80113CF8()) {
+void Eve_work10_message_show(void) {
+    if (Eve_work10_ready_check()) {
         if (!Sce_flag_test(0x235)) {
-            func_80063BC8(0, 2, 0, 1);
+            Talk_start(0, 2, 0, 1);
             Sce_flag_on(0x7E5);
             Sce_flag_on(0x7E6);
             Sce_flag_on(0x7E7);
@@ -340,10 +340,10 @@ void func_80113C50(void) {
             Sce_flag_on(0x212);
             D_800C1B88 = 0;
         } else {
-            func_80063BC8(0, 2, 0, 2);
+            Talk_start(0, 2, 0, 2);
         }
     } else {
-        func_80063BC8(0, 2, 0, 0x22);
+        Talk_start(0, 2, 0, 0x22);
     }
 }
 
@@ -352,7 +352,7 @@ s32 Map_state_get(s32, s32);
 
 /* True when the stage is not 0x13, flag 0x214 is clear, flags 0x52 and 0x522 are set, and map
  * blocks 0xFC and 0x120 of area 6 are both whole (state 3). */
-u8 func_80113CF8(void) {
+u8 Eve_work10_ready_check(void) {
     if (Game_stage_no == 0x13) {
         goto none;
     }
@@ -463,7 +463,7 @@ s32 MojiTaskExec();
 extern s32 D_8008CE04;
 extern s32 D_8008CE3C;
 s32 Sound_call();
-s32 func_80043340();
+s32 Pl_life_add();
 s32 Camera_in_move();
 
 typedef struct {
@@ -486,13 +486,13 @@ typedef struct {
 /* Healing sequence: takes the player into mode 3, shows a message with sound 0x13F, adds the
  * player's maximum life to the life (so it is full), shows a second message, then releases the
  * player, clears flag 0x60C and returns to waiting. */
-void Eve_work14_mode2(void *arg) {
+void Eve_work14_heal(void *arg) {
     u8 *actor = arg;
     Player_80114140 *player = (Player_80114140 *)&Player_work;
 
     switch (actor[9]) {
     case 0:
-        if (((s32 (*)(void *))func_80042238)(player)) {
+        if (((s32 (*)(void *))Pl_control_take_try)(player)) {
             player->routine = 3;
             player->step = 0;
             player->phase = 0;
@@ -513,7 +513,7 @@ void Eve_work14_mode2(void *arg) {
         break;
     case 3:
         if (player->animEnd < 0) {
-            ((void (*)(s32, s32))func_80043340)(player->item, 0);
+            ((void (*)(s32, s32))Pl_life_add)(player->item, 0);
             actor[9]++;
         }
         break;
@@ -531,7 +531,7 @@ void Eve_work14_mode2(void *arg) {
         break;
     case 6:
         if (((s32 (*)())Camera_in_move)() == 0) {
-            ((void (*)(void *))func_80042314)((void *)&Player_work);
+            ((void (*)(void *))Pl_control_return)((void *)&Player_work);
             player->talkTo = 0;
             player->state |= 2;
             actor[8] = 1;

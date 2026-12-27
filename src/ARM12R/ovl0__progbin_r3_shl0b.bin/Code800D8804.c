@@ -1,16 +1,16 @@
 #include "common.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
-   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   the shot's mode (byte 8), then hands the shot to Obj_mover_add, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
 void Weapon_shot_run_queued(void *record) {
     extern s32 Weapon11_mine_mode_tbl[];
-    void func_80051BAC();
+    void Obj_mover_add();
     u8 *shot = record;
 
     ((void (*)())Weapon11_mine_mode_tbl[shot[8]])(shot);
-    func_80051BAC(shot);
+    Obj_mover_add(shot);
 }
 
 #include "types.h"
@@ -98,9 +98,9 @@ void Weapon11_mine_init(u8 *shot) {
 
 #include "stage_a3_vec.h"
 s32 Shot_hit_check();
-s32 func_80048C60();
-s32 func_8004B414();
-void func_8004AC8C();
+s32 Map_cell_get();
+s32 Obj_map_collide();
+void Vec_map_reflect();
 void Pl_shot_free();
 void Weapon11_blast_spawn();
 void Weapon11_mine_hit_add();
@@ -111,7 +111,7 @@ void Weapon11_mine_fall(u8 *shot)
 {
     s32 map_hit;
 
-    if (Shot_hit_check(shot, 0) == 0x7FFF || *(s16 *)(shot + 0x7C) != 0 || func_80048C60(shot + 0x14) == 0) {
+    if (Shot_hit_check(shot, 0) == 0x7FFF || *(s16 *)(shot + 0x7C) != 0 || Map_cell_get(shot + 0x14) == 0) {
         Weapon11_blast_spawn(shot);
         Pl_shot_free(shot);
         return;
@@ -125,13 +125,13 @@ void Weapon11_mine_fall(u8 *shot)
     *(u16 *)(shot + 0xAC) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0xAE) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0xB0) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
-    map_hit = func_8004B414(shot);
+    map_hit = Obj_map_collide(shot);
     if (map_hit >= 0) {
         if (map_hit & 0x1000) {
             shot[0x74] = 0;
             shot[8] = 2;
         }
-        func_8004AC8C(shot + 0x44, map_hit);
+        Vec_map_reflect(shot + 0x44, map_hit);
     } else {
         shot[0x74] = 0;
         shot[8] = 2;
@@ -146,8 +146,8 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C1C;
    there. It blows up when an object touches it; after the count at 0xCC it goes to mode 3 for 60
    frames. */
 void Weapon11_mine_wait(u8 *shot) {
-    extern s32 func_80048E6C();
-    extern void func_80050C2C();
+    extern s32 Obj_ground_height_get();
+    extern void Map_trigger_run();
 
     if (Shot_hit_check(shot, 0) == 0x7FFF) {
         Weapon11_blast_spawn(shot);
@@ -156,9 +156,9 @@ void Weapon11_mine_wait(u8 *shot) {
     }
     *(Fix_800D8C1C *)(shot + 0x34) = *(Fix_800D8C1C *)(shot + 0x1C);
     *(Pos_800D8C1C *)(shot + 0x2C) = *(Pos_800D8C1C *)(shot + 0x14);
-    func_80050C2C(shot);
-    func_8004B414(shot);
-    *(s16 *)(shot + 0x16) = func_80048E6C(shot);
+    Map_trigger_run(shot);
+    Obj_map_collide(shot);
+    *(s16 *)(shot + 0x16) = Obj_ground_height_get(shot);
     *(s32 *)(shot + 0x20) = *(s16 *)(shot + 0x16) << 16;
     *(s16 *)(shot + 0xAC) = *(s16 *)(shot + 0x14);
     *(s16 *)(shot + 0xAE) = *(s16 *)(shot + 0x16);
@@ -191,8 +191,8 @@ typedef struct {
  * 0xCC runs out or an object touches it.
  */
 void Weapon11_mine_blink(Shot_800D8D14 *shot) {
-    void func_80050C2C();
-    s32 func_80048E6C();
+    void Map_trigger_run();
+    s32 Obj_ground_height_get();
     void Sound_call2();
     s32 *timer;
     s32 height;
@@ -206,9 +206,9 @@ void Weapon11_mine_blink(Shot_800D8D14 *shot) {
     }
     shot->lastFine = shot->fine;
     shot->last = shot->pos;
-    func_80050C2C(shot);
-    func_8004B414(shot);
-    height = func_80048E6C(shot);
+    Map_trigger_run(shot);
+    Obj_map_collide(shot);
+    height = Obj_ground_height_get(shot);
     shot->pos.y = height;
     shot->fine.y = height << 16;
     shot->drawPos.x = shot->pos.x;

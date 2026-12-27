@@ -29,7 +29,7 @@ extern u8 D_80089ADA;
 u8 *Obj_work_get(s32);
 s32 Weapon_range_get(void *, s32);
 void VectorNormalS();
-void func_8004B5CC();
+void Vec_map_collide();
 void Pl_shot_free();
 void Sound_call();
 s32 rand();
@@ -46,7 +46,7 @@ void Weapon7_pickups_pull(u8 *shot)
 {
     extern s16 Weapon7_pull_tbl[];
     extern struct { u8 bytes[0x48]; } D_800A3B40[];
-    extern struct { u8 bytes[0xC]; } D_8008A310[];
+    extern struct { u8 bytes[0xC]; } Debris_body_box_tbl[];
     A3SVec mouth, at, before, moved;
     A3Vec gap;
     u8 *owner;
@@ -84,7 +84,7 @@ void Weapon7_pickups_pull(u8 *shot)
                     *(u16 *)(pickup + 0x38) += (at.x * pull) >> 12;
                     *(u16 *)(pickup + 0x3C) += (at.z * pull) >> 12;
                     moved = *(A3SVec *)(pickup + 0x38);
-                    func_8004B5CC(&moved, &before, 1, &D_8008A310[pickup[0xA]]);
+                    Vec_map_collide(&moved, &before, 1, &Debris_body_box_tbl[pickup[0xA]]);
                     *(u16 *)(pickup + 0x38) = moved.x;
                     *(u16 *)(pickup + 0x3A) = moved.y;
                     *(u16 *)(pickup + 0x3C) = moved.z;

@@ -1,13 +1,13 @@
 #include "common.h"
 
-extern u8 D_800BC058[];
-extern u8 D_800BC360[];
-extern u8 *D_80098894;
-extern u8 *D_80098898;
+extern u8 Obj_solid_list[];
+extern u8 Obj_mover_list[];
+extern u8 *Obj_solid_list_end;
+extern u8 *Obj_mover_list_end;
 
-/* Empties the lists of solid objects and movers. Called on entering an area; each frame func_80051BE4 empties
+/* Empties the lists of solid objects and movers. Called on entering an area; each frame Obj_solid_run empties
  * them itself. */
-void func_80051B40(void) {
-    D_80098894 = D_800BC058;
-    D_80098898 = D_800BC360;
+void Obj_solid_lists_reset(void) {
+    Obj_solid_list_end = Obj_solid_list;
+    Obj_mover_list_end = Obj_mover_list;
 }

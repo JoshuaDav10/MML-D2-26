@@ -8,7 +8,7 @@
 #include "psxsdk/libgpu.h"
 
 /* Symbols with unknown compile units */
-unknown_t func_80063FC0(unknown_t, unknown_t);
+unknown_t Game_logo_open(unknown_t, unknown_t);
 unknown_t Cd_file_seek(unknown_t);
 unknown_t Task_sleep(unknown_t);
 unknown_t Obj_free_commit();
@@ -17,31 +17,31 @@ unknown_t Sound_fade_wait();
    were compiled as if it returned a value (no prototype in sight). */
 unknown_t Sce_stage_load();
 extern unknown_t D_8008CB94; // may be in sub_scrn.c
-extern s32 D_80098B2C;
+extern s32 Moji_cursor_bytes;
 unknown_t Sce_area_enter();
 unknown_t Camera_init();
 extern u8 Area_change_area_no[];
 unknown_t Screen_fade_start(unknown_t);
 unknown_t Sound_voice_off(unknown_t);
-unknown_t func_8005DF3C();
-unknown_t func_8005DF4C();
-unknown_t func_80063EF0();
+unknown_t Area_map_scroll_reset();
+unknown_t Area_map_screen_run();
+unknown_t Game_logo_init();
 unknown_t Sound_effect_off_all();
 unknown_t Sound_seq_stop_all();
 unknown_t Cd_xa_control(unknown_t, unknown_t, unknown_t);
 unknown_t Sce_flag_off(unknown_t);
-unknown_t func_80063BA8();
-unknown_t func_800665E8();
+unknown_t Talk_reset();
+unknown_t Card_menu_reset();
 // unsized-array decl on purpose: original game.c addresses this via lui/$at,
 // even though other original TUs access it via $gp (see tools/gprel.py)
-extern u16 D_80098910[];
+extern u16 Card_menu_work[];
 extern DR_MODE D_80098A10[];
 extern s16 Screen_fade_cover;
 extern s16 Screen_fade_state;
 extern u8 Sound_fade_bits;
 
 #define GET_PARTS_NO(x) ((u8*)&Moji_flag3)[x]
-#define GET_SELECT_NO(x) ((u8*)&D_80098B2C)[x]
+#define GET_SELECT_NO(x) ((u8*)&Moji_cursor_bytes)[x]
 
 #define PRIM_PTR(t) (*(t** )0x1F800070)
 #define PRIM_PTR_INC(t) PRIM_PTR(t); PRIM_PTR(t) = PRIM_PTR(t) + 1

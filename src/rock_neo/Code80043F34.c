@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern void (*D_8008A208[])(void);
+extern void (*Blast_mode_tbl[])(void);
 
 /* Entry of effect kind 0x80 (the blast): runs the routine for the effect's mode (byte 8). */
-void func_80043F34(u8 *effect) {
-    D_8008A208[effect[0x8]]();
+void Blast_main(u8 *effect) {
+    Blast_mode_tbl[effect[0x8]]();
 }

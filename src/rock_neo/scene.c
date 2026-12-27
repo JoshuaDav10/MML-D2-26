@@ -126,7 +126,7 @@ void Cd_read_wait(s32 unused) {
 extern u8 Sce_flag[];
 extern u8 D_800B6130[];
 void func_80067E18(void);
-void func_80067E4C(void);
+void Pl_start_weapon_give(void);
 void func_800176DC(u8 *, u8 *, s32);
 
 /* Sets up the story flags when a game begins: a new game clears all 0x100 bytes
@@ -141,7 +141,7 @@ void Sce_flag_init(s32 loaded) {
             *word++ = 0;
         }
         func_80067E18();
-        func_80067E4C();
+        Pl_start_weapon_give();
     } else {
         func_800176DC(D_800B6130, Sce_flag, 8);
     }
@@ -551,7 +551,7 @@ void Sce_karma_add(s16 deed) {
 }
 
 /* Sets the lock flags of exit n of a stage: 0x7E0+n locked, and 0x7C0+n locked
- * with no message. Unlocking clears both. func_800519E4 tests them when the player
+ * with no message. Unlocking clears both. Sce_exit_lock_message tests them when the player
  * tries an exit, and also tests number 0, so `object` 0 locks every exit. */
 void Sce_exit_lock_set(s32 object, s32 locked, s32 silent) {
     if (locked != 0) {
@@ -1116,9 +1116,9 @@ unknown_t Sce_area_enter(void) {
     void Pl_equip_file_load(void);
     void Obj_work_flag_change();
     void Draw_queues_init(void);
-    void func_80051B40(void);
+    void Obj_solid_lists_reset(void);
     void Target_reset(void);
-    void func_800629E0(void);
+    void Debug_menu_reset(void);
     GAME_WORK *game = &Game_work;
     s32 stage = game->stage_no;
     s32 area = game->area_no;
@@ -1159,9 +1159,9 @@ unknown_t Sce_area_enter(void) {
         }
     }
     Draw_queues_init();
-    func_80051B40();
+    Obj_solid_lists_reset();
     Target_reset();
-    func_800629E0();
+    Debug_menu_reset();
     Palette_dim_set();
     game->x7E[0] = 0;
     Sce_flag_off(0x1FF);

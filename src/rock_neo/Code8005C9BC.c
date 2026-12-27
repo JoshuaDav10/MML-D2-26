@@ -5,7 +5,7 @@
    one mark for every 16 points of life (0x6E) plus a partial one. The look of the frame follows the life
    shield, panel byte 0xD: 0 shield up, 1 down (the red gauge), 2 going down, 3 coming back. A blinking
    mark is added while panel byte 0xC is set; 1 lasts one frame. */
-void func_8005C9BC(void *panel) {
+void Hud_life_draw(void *panel) {
     typedef struct {
         u8 pad0[8];
         s8 frame;
@@ -42,7 +42,7 @@ void func_8005C9BC(void *panel) {
     extern Sprite_8005C9BC D_8008D570[];
     extern Sprite_8005C9BC D_8008D5E8[];
     extern Sprite_8005C9BC D_8008D5FC[];
-    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005C9BC *gauge = panel;
     s32 x;
     s32 y;
@@ -66,7 +66,7 @@ void func_8005C9BC(void *panel) {
         gauge->frame = 0;
     }
     if (gauge->warn) {
-        func_8005D298(&D_8008D570[D_80098020[gauge->frame]], x, y, 0);
+        Hud_sprite_draw(&D_8008D570[D_80098020[gauge->frame]], x, y, 0);
     }
     if (gauge->warn == 1) {
         gauge->warn = 0;
@@ -95,28 +95,28 @@ void func_8005C9BC(void *panel) {
         break;
     }
     fill = (Player_work.lifeMax >> 4) * 5 - 10;
-    func_8005D298(&D_8008D37C[face][0], (s16)x, (s16)(y - fill), 0);
-    func_8005D298(&D_8008D37C[face][2], (s16)x, (s16)y, 0);
-    func_8005D298(&D_8008D37C[face][1], (s16)x, (s16)(y - fill), D_8008D398[face].size | (fill << 8));
-    func_8005D298(&D_8008D37C[face][3], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&D_8008D37C[face][0], (s16)x, (s16)(y - fill), 0);
+    Hud_sprite_draw(&D_8008D37C[face][2], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&D_8008D37C[face][1], (s16)x, (s16)(y - fill), D_8008D398[face].size | (fill << 8));
+    Hud_sprite_draw(&D_8008D37C[face][3], (s16)x, (s16)y, 0);
     life = Player_work.life;
     units = life >> 4;
     if (life > 0) {
         rest = life - units * 16;
         for (i = 0; i < units; i++) {
-            func_8005D298(D_8008D5E8, (s16)x, (s16)(y - i * 5), 0);
+            Hud_sprite_draw(D_8008D5E8, (s16)x, (s16)(y - i * 5), 0);
         }
         if (rest != 0) {
-            func_8005D298(D_8008D5FC, x, (s16)(y - units * 5), 0);
+            Hud_sprite_draw(D_8008D5FC, x, (s16)(y - units * 5), 0);
         }
     }
-    func_8005D298(D_8008D3CC[face], x, (s16)(y - fill), ((fill + 0x10) << 8) | 0x10);
+    Hud_sprite_draw(D_8008D3CC[face], x, (s16)(y - fill), ((fill + 0x10) << 8) | 0x10);
 }
 
 /* Draws the ammo gauge of the equipped weapon (player 0x170): the maximum for its ammo level and the
    ammo left, each scaled by the weapon's shift. A maximum of 0x7FFF draws the unlimited picture
    instead. */
-void func_8005CCF4(void *panel) {
+void Hud_ammo_draw(void *panel) {
     typedef struct {
         u8 pad0[0xD];
         u8 shaken;
@@ -150,7 +150,7 @@ void func_8005CCF4(void *panel) {
     extern Sprite_8005CCF4 D_8008D660[];
     extern u16 D_8008D668[];
     extern Sprite_8005CCF4 D_8008D674[];
-    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005CCF4 *gauge = panel;
     u8 *player = (u8 *)&Player_work;
     s32 x;
@@ -180,7 +180,7 @@ void func_8005CCF4(void *panel) {
         shake = gauge->shakeY;
     }
     left = (s16)x;
-    func_8005D298(D_8008D610, left, (s16)y, 0);
+    Hud_sprite_draw(D_8008D610, left, (s16)y, 0);
     /* Both arms are the same. The test leaves no instructions and only keeps the two
        constants in registers of their own, ahead of the weapon number. */
     if (left != 0) {
@@ -197,7 +197,7 @@ void func_8005CCF4(void *panel) {
     ammo = *(s16 *)(slot + 0x4FA) - 1;
     filled = (ammo + ((1 << shift) >> 16)) << 16 >> shift;
     if (full == none) {
-        func_8005D298(D_8008D674, left, (s16)(y + shake), 0);
+        Hud_sprite_draw(D_8008D674, left, (s16)(y + shake), 0);
     } else {
         /* Equal arms again: the test only keeps table in use up to here, which picks its register. */
         if ((s32)table != full) {
@@ -206,18 +206,18 @@ void func_8005CCF4(void *panel) {
             full = full << 16 >> shift;
         }
         if (filled != 0) {
-            func_8005D298(&D_8008D638[0], left, (s16)(y + shake - filled + 1), D_8008D640[0] | ((filled - 1) << 8));
-            func_8005D298(&D_8008D638[1], left, (s16)(y + shake - filled), 0);
+            Hud_sprite_draw(&D_8008D638[0], left, (s16)(y + shake - filled + 1), D_8008D640[0] | ((filled - 1) << 8));
+            Hud_sprite_draw(&D_8008D638[1], left, (s16)(y + shake - filled), 0);
         }
-        func_8005D298(D_8008D660, left, (s16)(y + shake - full), D_8008D668[0] | (full << 8));
+        Hud_sprite_draw(D_8008D660, left, (s16)(y + shake - full), D_8008D668[0] | (full << 8));
     }
-    func_8005D298(D_8008D624, x, (s16)(y + shake - full), 0);
+    Hud_sprite_draw(D_8008D624, x, (s16)(y + shake - full), 0);
 }
 
 /* Draws a life bar that grows leftward for the panel's owner: the frame is sized by the maximum (owner
    0xB0) and the bar by the life left (0x6E), both scaled by the high four bits of panel byte 0xC.
    The low four bits pick the picture set. */
-void func_8005CEFC(void *panel) {
+void Hud_bar_draw(void *panel) {
     typedef struct {
         u8 pad0[0x6E];
         s16 current;
@@ -250,8 +250,8 @@ void func_8005CEFC(void *panel) {
     extern Size_8005CEFC D_8008D6BA[];
     extern Size_8005CEFC D_8008D6CE[];
     extern Size_8005CEFC D_8008D6E2[];
-    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
-    void func_8005D39C(void *panel, s32 x, s32 y, u16 size, u32 color);
+    void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
+    void Hud_sprite_color_draw(void *panel, s32 x, s32 y, u16 size, u32 color);
     Gauge_8005CEFC *gauge = panel;
     s32 length;
     s32 fill;
@@ -285,20 +285,20 @@ void func_8005CEFC(void *panel) {
         x += gauge->shakeX;
         y += gauge->shakeY;
     }
-    func_8005D298(&D_8008D688[kind][0], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&D_8008D688[kind][0], (s16)x, (s16)y, 0);
     left = x - fill;
-    func_8005D298(&D_8008D688[kind][1], left, (s16)y, 0);
+    Hud_sprite_draw(&D_8008D688[kind][1], left, (s16)y, 0);
     if (length > 0) {
-        func_8005D39C(&D_8008D688[kind][3], (s16)(x - length + 1), (s16)y, (D_8008D6CE[kind].size << 8) | length, gauge->color);
-        func_8005D39C(&D_8008D688[kind][4], (s16)(x - length), (s16)y, (D_8008D6E2[kind].size << 8) | 1, gauge->color);
+        Hud_sprite_color_draw(&D_8008D688[kind][3], (s16)(x - length + 1), (s16)y, (D_8008D6CE[kind].size << 8) | length, gauge->color);
+        Hud_sprite_color_draw(&D_8008D688[kind][4], (s16)(x - length), (s16)y, (D_8008D6E2[kind].size << 8) | 1, gauge->color);
     }
-    func_8005D298(&D_8008D688[kind][2], left, (s16)y, (D_8008D6BA[kind].size << 8) | fill);
+    Hud_sprite_draw(&D_8008D688[kind][2], left, (s16)y, (D_8008D6BA[kind].size << 8) | fill);
 }
 
 /* Draws a bar that grows rightward for the pair in Game_work 0x5C (amount now) and 0x5E (maximum),
-   scaled by panel byte 0xC. Stage code fills the pair and turns the bar on with func_8005D844: ST17
+   scaled by panel byte 0xC. Stage code fills the pair and turns the bar on with Hud_stage_gauge_on: ST17
    for the life of its boss, ST0B for a life that damage lowers in one of its fights. */
-void func_8005D0FC(void *panel) {
+void Hud_stage_gauge_draw(void *panel) {
     typedef struct {
         u8 pad0[0x5C];
         s16 current;
@@ -324,7 +324,7 @@ void func_8005D0FC(void *panel) {
     extern u16 D_8008D782[];
     extern u16 D_8008D796[];
     extern u16 D_8008D7AA[];
-    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005D0FC *gauge = panel;
     s32 length;
     s32 shift;
@@ -353,18 +353,18 @@ void func_8005D0FC(void *panel) {
         x += gauge->shakeX;
         y += gauge->shakeY;
     }
-    func_8005D298(&D_8008D750[0], (s16)x, (s16)y, 0);
-    func_8005D298(&D_8008D750[1], (s16)(x + fill), (s16)y, 0);
+    Hud_sprite_draw(&D_8008D750[0], (s16)x, (s16)y, 0);
+    Hud_sprite_draw(&D_8008D750[1], (s16)(x + fill), (s16)y, 0);
     if (length > 0) {
-        func_8005D298(&D_8008D750[3], (s16)(x - 1), (s16)y, (D_8008D796[0] << 8) | length);
-        func_8005D298(&D_8008D750[4], (s16)(x + length - 1), (s16)y, (D_8008D7AA[0] << 8) | 1);
+        Hud_sprite_draw(&D_8008D750[3], (s16)(x - 1), (s16)y, (D_8008D796[0] << 8) | length);
+        Hud_sprite_draw(&D_8008D750[4], (s16)(x + length - 1), (s16)y, (D_8008D7AA[0] << 8) | 1);
     }
-    func_8005D298(&D_8008D750[2], (s16)x, (s16)y, (D_8008D782[0] << 8) | fill);
+    Hud_sprite_draw(&D_8008D750[2], (s16)x, (s16)y, (D_8008D782[0] << 8) | fill);
 }
 
 /* Queues one textured rectangle of the status display at (x, y) plus the record's offset. A size that
    is not 0 replaces width (low byte) and height (high byte); the texture area stays the same. */
-void func_8005D298(void *record, s32 x, s32 y, u16 size)
+void Hud_sprite_draw(void *record, s32 x, s32 y, u16 size)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005D298;
     typedef struct { u32 color; s16 x, y, w, h; u8 u, v; u16 clut; s16 pad10; u16 tpage; } Sprite_8005D298;
@@ -428,8 +428,8 @@ void func_8005D298(void *record, s32 x, s32 y, u16 size)
     ((Tag_8005D298 *)(Draw_buf_now + 0x78))->addr = (u32)prim;
 }
 
-/* The same as func_8005D298 but with the given colour instead of the record's. */
-void func_8005D39C(void *record, s32 x, s32 y, u16 size, u32 color)
+/* The same as Hud_sprite_draw but with the given colour instead of the record's. */
+void Hud_sprite_color_draw(void *record, s32 x, s32 y, u16 size, u32 color)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005D39C;
     typedef struct { u32 color; s16 x, y, w, h; u8 u, v; u16 clut; s16 pad10; u16 tpage; } Sprite_8005D39C;

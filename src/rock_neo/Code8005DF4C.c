@@ -2,20 +2,20 @@
 
 /* Keep these routines in link order. */
 /* One frame of the full-screen area map: the direction buttons scroll it (32 each way), then the map and
-   its background are drawn. Does nothing unless bit 1 of D_80098004 is set. */
-void func_8005DF4C(void)
+   its background are drawn. Does nothing unless bit 1 of Area_map_flags is set. */
+void Area_map_screen_run(void)
 {
     typedef struct { u8 area; u8 room; u8 width; u8 height; s32 bits; s16 x; s16 z; } Map_8005DF4C;
     typedef struct { s16 x; s16 y; } Pos_8005DF4C;
-    extern Map_8005DF4C D_8008D19C[];
-    extern s32 D_80098004;
-    extern s32 D_80098034;
-    extern s32 D_80098794;
-    extern s16 D_800986F8;
-    extern s16 D_800986FC;
+    extern Map_8005DF4C Area_map_tbl[];
+    extern s32 Area_map_flags;
+    extern s32 Area_map_cell_size;
+    extern s32 Area_map_index;
+    extern s16 Area_map_scroll_x;
+    extern s16 Area_map_scroll_y;
     extern u16 Pad_held;
-    void func_8005E144();
-    void func_8005EAA8();
+    void Area_map_cells_draw();
+    void Area_map_screen_bg_draw();
     Pos_8005DF4C origin;
     Pos_8005DF4C size;
     Pos_8005DF4C marker;
@@ -25,55 +25,55 @@ void func_8005DF4C(void)
     u32 rows;
     u16 pad;
 
-    if (D_80098004 & 2) {
+    if (Area_map_flags & 2) {
         pad = Pad_held;
         if (pad & 0x10) {
-            D_800986FC -= 2;
+            Area_map_scroll_y -= 2;
         }
         if (pad & 0x40) {
-            D_800986FC += 2;
+            Area_map_scroll_y += 2;
         }
         if (pad & 0x80) {
-            D_800986F8 -= 2;
+            Area_map_scroll_x -= 2;
         }
         if (pad & 0x20) {
-            D_800986F8 += 2;
+            Area_map_scroll_x += 2;
         }
-        if (D_800986F8 < -0x20) {
-            D_800986F8 = -0x20;
+        if (Area_map_scroll_x < -0x20) {
+            Area_map_scroll_x = -0x20;
         }
-        if (D_800986F8 > 0x20) {
-            D_800986F8 = 0x20;
+        if (Area_map_scroll_x > 0x20) {
+            Area_map_scroll_x = 0x20;
         }
-        if (D_800986FC < -0x20) {
-            D_800986FC = -0x20;
+        if (Area_map_scroll_y < -0x20) {
+            Area_map_scroll_y = -0x20;
         }
-        if (D_800986FC > 0x20) {
-            D_800986FC = 0x20;
+        if (Area_map_scroll_y > 0x20) {
+            Area_map_scroll_y = 0x20;
         }
         scale = 6;
         cols = 0x140 / scale;
         rows = 0xF0 / scale;
-        D_80098034 = scale;
-        size.x = D_8008D19C[D_80098794].width;
-        size.y = D_8008D19C[D_80098794].height;
+        Area_map_cell_size = scale;
+        size.x = Area_map_tbl[Area_map_index].width;
+        size.y = Area_map_tbl[Area_map_index].height;
         marker.x = 0;
         marker.y = 0;
         box[0].x = 0;
         box[0].y = 0;
         box[1].x = 0x140;
         box[1].y = 0xF0;
-        origin.x = D_800986F8 + ((((cols - size.x) * scale) >> 1) + 1);
-        origin.y = D_800986FC - ((((rows - size.y) * scale) >> 1) - 0xF0);
-        func_8005E144(&origin, &size, &marker, box);
-        func_8005EAA8(box);
+        origin.x = Area_map_scroll_x + ((((cols - size.x) * scale) >> 1) + 1);
+        origin.y = Area_map_scroll_y - ((((rows - size.y) * scale) >> 1) - 0xF0);
+        Area_map_cells_draw(&origin, &size, &marker, box);
+        Area_map_screen_bg_draw(box);
     }
 }
 
 /* Draws part of the area map: one textured square for each explored cell (its picture picked by the
    cell's kind, 0 to 19) clipped to a box, and the arrow showing the player's place and heading.
-   A set bit in D_8009882C leaves a cell out. The arrow itself is not clipped. */
-void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg) {
+   A set bit in Area_map_fog_ptr leaves a cell out. The arrow itself is not clipped. */
+void Area_map_cells_draw(void *originArg, void *sizeArg, void *markerArg, void *boxArg) {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005E144;
     typedef struct { s16 x, y; } Pos_8005E144;
     typedef struct { s16 x, y, w, h; } Rect_8005E144;
@@ -100,13 +100,13 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
         u8 pad1A[0x56 - 0x1A];
         s16 turn;
     } Player_8005E144;
-    extern Map_8005E144 D_8008D19C[];
-    extern Rect_8005E144 D_80098050[];
+    extern Map_8005E144 Area_map_tbl[];
+    extern Rect_8005E144 Area_map_draw_area_tbl[];
     extern Player_8005E144 Player_work;
-    extern s32 D_80098034;
-    extern s32 D_80098794;
-    extern u8 *D_8009878C;
-    extern u8 *D_8009882C;
+    extern s32 Area_map_cell_size;
+    extern s32 Area_map_index;
+    extern u8 *Area_map_kind_ptr;
+    extern u8 *Area_map_fog_ptr;
     extern u8 *Draw_buf_now;
     s32 rsin();
     s32 rcos();
@@ -131,8 +131,8 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     if (box->x + box->w < 0) {
         return;
     }
-    width = D_8008D19C[D_80098794].width;
-    height = D_8008D19C[D_80098794].height;
+    width = Area_map_tbl[Area_map_index].width;
+    height = Area_map_tbl[Area_map_index].height;
     arrow = *(Arrow_8005E144 **)0x1F800070;
     *(u8 **)0x1F800070 = (u8 *)arrow + 0x24;
     *(u32 *)arrow = 0x08000000;
@@ -140,9 +140,9 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     arrow->c1 = 0xFFFF;
     arrow->c2 = 0xFF;
     arrow->c3 = 0xFF;
-    scale = D_80098034;
-    centerX = origin->x + (((Player_work.x - D_8008D19C[D_80098794].x) >> 9) - marker->x) * scale + (scale >> 1);
-    centerY = origin->y - (((Player_work.z - D_8008D19C[D_80098794].z) >> 9) - marker->y) * scale - (scale >> 1);
+    scale = Area_map_cell_size;
+    centerX = origin->x + (((Player_work.x - Area_map_tbl[Area_map_index].x) >> 9) - marker->x) * scale + (scale >> 1);
+    centerY = origin->y - (((Player_work.z - Area_map_tbl[Area_map_index].z) >> 9) - marker->y) * scale - (scale >> 1);
     turn = -Player_work.turn;
     arrow->x0 = ((rsin(turn - 0x40) * 6 + 0x800) >> 12) + centerX;
     arrow->y0 = ((rcos(turn - 0x40) * 6 + 0x800) >> 12) + centerY;
@@ -156,7 +156,7 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)arrow;
 
     area = (*(Area_8005E144 **)0x1F800070)++;
-    SetDrawArea(area, &D_80098050[*(u8 *)0x1F800000]);
+    SetDrawArea(area, &Area_map_draw_area_tbl[*(u8 *)0x1F800000]);
     ((Tag_8005E144 *)area)->addr = ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr;
     ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)area;
 
@@ -173,21 +173,21 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
             if ((u32)(marker->x + col) >= (u32)width) {
                 continue;
             }
-            if ((s8)(D_8009882C[(width * (marker->y + row) + (marker->x + col)) >> 3] << ((marker->x + col) & 7)) < 0) {
+            if ((s8)(Area_map_fog_ptr[(width * (marker->y + row) + (marker->x + col)) >> 3] << ((marker->x + col) & 7)) < 0) {
                 continue;
             }
             tile = (*(Tile_8005E144 **)0x1F800070)++;
             *(u32 *)tile = 0x09000000;
             tile->color = 0x2EC0C0C0;
-            x0 = origin->x + col * D_80098034;
-            y1 = origin->y - row * D_80098034;
-            x1 = x0 + D_80098034;
-            y0 = y1 - D_80098034;
+            x0 = origin->x + col * Area_map_cell_size;
+            y1 = origin->y - row * Area_map_cell_size;
+            x1 = x0 + Area_map_cell_size;
+            y0 = y1 - Area_map_cell_size;
             tile->xy0 = (y0 << 16) | (x0 & 0xFFFF);
             tile->xy1 = (y0 << 16) | (x1 & 0xFFFF);
             tile->xy2 = (y1 << 16) | (x0 & 0xFFFF);
             tile->xy3 = (y1 << 16) | (x1 & 0xFFFF);
-            switch ((D_8009878C + (marker->y + row) * width)[marker->x + col]) {
+            switch ((Area_map_kind_ptr + (marker->y + row) * width)[marker->x + col]) {
             case 0:
             default:
                 tile->uv0 = 0x3E748109;
@@ -326,7 +326,7 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
 }
 
 /* Draws a half-transparent grey rectangle (x, y, width, height); used behind the small area map. */
-void func_8005E9F8(void *area)
+void Area_map_mini_bg_draw(void *area)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005E9F8;
     typedef struct { u32 tag; u32 color; s16 x0, y0, x1, y1, x2, y2, x3, y3; } Quad_8005E9F8;
@@ -348,12 +348,12 @@ void func_8005E9F8(void *area)
 }
 
 /* Draws the full-screen map's background: two shaded quads of 320 by 120, one above the other. */
-void func_8005EAA8(void)
+void Area_map_screen_bg_draw(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005EAA8;
     typedef struct { u32 tag; u32 c0; s16 x0, y0; u32 c1; s16 x1, y1; u32 c2; s16 x2, y2; u32 c3; s16 x3, y3; } Quad_8005EAA8;
     typedef struct { u32 c0, c1, c2, c3; } Colors_8005EAA8;
-    extern Colors_8005EAA8 D_8009806C[];
+    extern Colors_8005EAA8 Area_map_bg_color_tbl[];
     extern u8 *Draw_buf_now;
     Quad_8005EAA8 *prim;
     s32 i;
@@ -362,10 +362,10 @@ void func_8005EAA8(void)
         prim = *(Quad_8005EAA8 **)0x1F800070;
         *(u8 **)0x1F800070 = (u8 *)prim + 0x24;
         *(u32 *)prim = 0x08000000;
-        prim->c0 = D_8009806C[i].c0 | 0x38000000;
-        prim->c1 = D_8009806C[i].c1;
-        prim->c2 = D_8009806C[i].c2;
-        prim->c3 = D_8009806C[i].c3;
+        prim->c0 = Area_map_bg_color_tbl[i].c0 | 0x38000000;
+        prim->c1 = Area_map_bg_color_tbl[i].c1;
+        prim->c2 = Area_map_bg_color_tbl[i].c2;
+        prim->c3 = Area_map_bg_color_tbl[i].c3;
         prim->x0 = prim->x2 = 0;
         prim->x1 = prim->x3 = 0x140;
         prim->y0 = prim->y1 = i * 0x78;

@@ -4,11 +4,11 @@
 /* Keep these routines in link order. */
 /* Debris piece after a player has touched it: a narrow, tall shape that rises and shrinks a little each frame.
    Once it stops rising the next mode starts. */
-void func_800459C0(u8 *arg) {
+void Debris_vanish_move(u8 *arg) {
     typedef struct {
         u8 pad0[0x2E]; s16 velY; u8 pad30[4]; u16 accY; u8 pad36[4]; u16 posY; u8 pad3C[2]; u16 scale;
     } Actor_800459C0;
-    extern u16 D_80097E64[];
+    extern u16 Debris_size_tbl[];
     void RotMatrixY();
     Actor_800459C0 *actor = (Actor_800459C0 *)arg;
 
@@ -19,7 +19,7 @@ void func_800459C0(u8 *arg) {
     RotMatrixY(0x180, arg + 0x18);
     actor->velY += actor->accY;
     actor->posY += actor->velY;
-    actor->scale -= D_80097E64[arg[0xA]] >> 3;
+    actor->scale -= Debris_size_tbl[arg[0xA]] >> 3;
     if (actor->velY >= 0) {
         arg[8]++;
     }
@@ -29,14 +29,14 @@ M2C_UNK Sound_call2(M2C_UNK, s32);
 M2C_UNK Effect_free(s32);
 
 /* End of a touched debris piece: plays sound 0xCF at it and frees the effect. */
-void func_80045A7C(s32 piece) {
+void Debris_vanish_end(s32 piece) {
     Sound_call2(0xCF, piece + 0x38);
     Effect_free(piece);
 }
 
 /* Turns a debris piece: advances the two angles at 0xC and 0xE by a step with a random part and rebuilds its
    matrix at 0x18, scaled by the size at 0x3E. */
-void func_80045AB4(u8 *actor) {
+void Debris_tumble(u8 *actor) {
     typedef struct { u8 pad[0xC]; u16 c; u16 e; } A_80045AB4;
     typedef struct { s16 vx, vy, vz, pad; } SVec_80045AB4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80045AB4;
@@ -65,13 +65,13 @@ void func_80045AB4(u8 *actor) {
 
 /* Puts the piece in mode 5 (rise and vanish) when either player record is within the piece's reach:
    its radius plus 50 on x and z, and a taller range on y. */
-void func_80045BC8(u8 *actor) {
-    extern u16 D_80097E70[];
+void Debris_touch_try(u8 *actor) {
+    extern u16 Debris_reach_tbl[];
     extern u8 Player_work[];
     extern u8 Player_work2[];
     s32 radius;
 
-    radius = D_80097E70[actor[0xA]];
+    radius = Debris_reach_tbl[actor[0xA]];
     if ((u32)(*(s16 *)(Player_work + 0x14) - *(s16 *)(actor + 0x38) + radius + 0x32) <= radius * 2 + 0x64 &&
         (u32)(*(s16 *)(Player_work + 0x18) - *(s16 *)(actor + 0x3C) + radius + 0x32) <= radius * 2 + 0x64 &&
         (u32)(*(s16 *)(Player_work + 0x16) - *(s16 *)(actor + 0x3A) + radius) <= radius * 2 + 0x96) {
@@ -87,15 +87,15 @@ void func_80045BC8(u8 *actor) {
 /* Spawns up to 16 debris pieces (effect kind 0x86) at pos, evenly around a circle from a random angle.
    colors holds four chances out of 256 (high byte first) for the first four of five looks; the rest get the
    fifth. type (0..5) picks the row of the size table. */
-void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
+void Debris_spawn(u8 *pos, u32 count, u32 colors, u32 type) {
     u8 *origin;
     u32 pieces;
     typedef struct { s16 x, y, z, pad; } Vec_80045CE8;
-    extern u8 D_8008A2B0[][16];
-    extern u16 D_80097E64[];
-    extern u16 D_80097E7A[];
-    extern s16 D_80097E9C[];
-    extern u16 D_80097EA8[];
+    extern u8 Debris_size_roll_tbl[][16];
+    extern u16 Debris_size_tbl[];
+    extern u16 Debris_angle_step_tbl[];
+    extern s16 Debris_speed_tbl[];
+    extern u16 Debris_rise_speed_tbl[];
     extern u8 D_8009A5A0[];
     extern u8 D_8009A5D0[];
     extern u8 D_8009A600[];
@@ -122,7 +122,7 @@ void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
     if (type >= 6) {
         type = 5;
     }
-    step = D_80097E7A[pieces];
+    step = Debris_angle_step_tbl[pieces];
     angle = rand() & 0xFFF;
     for (i = 0; i < pieces; i++, angle += step) {
         piece = Effect_alloc();
@@ -160,14 +160,14 @@ void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
             }
             *(Vec_80045CE8 *)(piece + 0x38) = *(Vec_80045CE8 *)origin;
             r = rand();
-            shape = D_8008A2B0[type][r & 0xF];
+            shape = Debris_size_roll_tbl[type][r & 0xF];
             piece[0xA] = shape;
-            *(u16 *)(piece + 0x3E) = D_80097E64[shape];
+            *(u16 *)(piece + 0x3E) = Debris_size_tbl[shape];
             *(u16 *)(piece + 0xC) = r & 0xFFF;
             *(u16 *)(piece + 0xE) = r >> 4;
-            *(u16 *)(piece + 0x2C) = (u32)(rcos(angle) * (D_80097E9C[shape] + (r & 3))) >> 12;
-            *(u16 *)(piece + 0x2E) = D_80097EA8[shape] + (r & 3);
-            *(u16 *)(piece + 0x30) = (u32)(rsin(angle) * (D_80097E9C[shape] + (r & 3))) >> 12;
+            *(u16 *)(piece + 0x2C) = (u32)(rcos(angle) * (Debris_speed_tbl[shape] + (r & 3))) >> 12;
+            *(u16 *)(piece + 0x2E) = Debris_rise_speed_tbl[shape] + (r & 3);
+            *(u16 *)(piece + 0x30) = (u32)(rsin(angle) * (Debris_speed_tbl[shape] + (r & 3))) >> 12;
             *(u16 *)(piece + 0x32) = 0;
             *(u16 *)(piece + 0x36) = 0;
             *(u16 *)(piece + 0x34) = 5;
@@ -214,33 +214,33 @@ s32 func_80046008(u8 *actor) {
 /* Effect kind 0x87, a pickup: byte 3 is 0 for money and non-zero for life. Runs the routine for its mode,
    refreshing the cycling colours first if nothing has this frame, and draws a 4-frame sparkle on a visible
    life pickup that has not been taken. */
-void func_8004602C(u8 *actor) {
+void Pickup_main(u8 *actor) {
     typedef struct { u16 uv0, uv1, uv2, uv3; } Frame_8004602C;
     typedef struct {
         u32 tag; u32 color; s32 xy0; u32 uv0; s32 xy1; u32 uv1; s32 xy2; u32 uv2; s32 xy3; u32 uv3;
     } Quad_8004602C;
     extern s32 D_800986D0;
-    extern void (*D_8008A6A8[])();
-    extern Frame_8004602C D_80097EC0[];
-    extern u8 D_80097EE8[];
+    extern void (*Pickup_mode_tbl[])();
+    extern Frame_8004602C Pickup_sparkle_uv_tbl[];
+    extern u8 Pickup_sparkle_size_tbl[];
     extern Quad_8004602C *Sprite_queue_alloc();
-    void func_80046F38();
+    void Pickup_colors_set();
     Quad_8004602C *quad;
     u32 uv0, uv1, uv2, uv3;
     s32 xy;
 
     if (D_800986D0 != *(u16 *)0x1F800002) {
-        func_80046F38();
+        Pickup_colors_set();
     }
-    D_8008A6A8[actor[8]](actor);
+    Pickup_mode_tbl[actor[8]](actor);
     if (actor[3] != 0 && (actor[0] & 2) && actor[8] < 5) {
         if (++actor[9] >= 4) {
             actor[9] = 0;
         }
-        uv0 = D_80097EC0[actor[9]].uv0;
-        uv1 = D_80097EC0[actor[9]].uv1;
-        uv2 = D_80097EC0[actor[9]].uv2;
-        uv3 = D_80097EC0[actor[9]].uv3;
+        uv0 = Pickup_sparkle_uv_tbl[actor[9]].uv0;
+        uv1 = Pickup_sparkle_uv_tbl[actor[9]].uv1;
+        uv2 = Pickup_sparkle_uv_tbl[actor[9]].uv2;
+        uv3 = Pickup_sparkle_uv_tbl[actor[9]].uv3;
         quad = Sprite_queue_alloc();
         quad->color = 0x2C808080;
         quad->xy0 = *(s32 *)(actor + 0x38);
@@ -250,29 +250,29 @@ void func_8004602C(u8 *actor) {
         quad->uv2 = uv2;
         quad->uv3 = uv3;
         quad->xy1 = xy;
-        quad->xy2 = D_80097EE8[actor[0xA]];
+        quad->xy2 = Pickup_sparkle_size_tbl[actor[0xA]];
         quad->xy3 = 0;
     }
 }
 
 /* First frame of a pickup: shows it, sets its model, plays sound 0x9B, shapes its matrix and already
    tests whether the player is touching it. */
-void func_800461A4(u8 *actor) {
+void Pickup_init(u8 *actor) {
     void Obj_model_set();
-    void func_80046890();
-    void func_800469A4();
-    void func_80046A0C();
+    void Pickup_life_turn();
+    void Pickup_money_turn();
+    void Pickup_take_try();
 
     actor[0] |= 2;
     Obj_model_set(actor, actor + 3);
     actor[8]++;
     Sound_call2(0x9B, (s32)(actor + 0x38));
     if (actor[3] != 0) {
-        func_80046890(actor);
+        Pickup_life_turn(actor);
     } else {
-        func_800469A4(actor);
+        Pickup_money_turn(actor);
     }
-    func_80046A0C(actor);
+    Pickup_take_try(actor);
     actor[0xB] = 0xFF;
 }
 
@@ -280,19 +280,19 @@ void func_800461A4(u8 *actor) {
 /* A pickup in flight: applies gravity and bounces off whatever the map test hits. When a hit leaves it
    slow enough (after floor bit 0x1000, or once 0xB has counted 255 other hits down) it lies down, and the
    next mode starts with a 150-frame timer. */
-void func_8004622C(u8 *arg) {
+void Pickup_bounce_move(u8 *arg) {
     typedef struct { s16 x, y, z, pad; } Vec_8004622C;
     typedef struct {
         u8 pad0[0x2C]; s16 velX, velY, velZ; s16 accX, accY, accZ; s16 posX, posY, posZ; s16 spin;
     } Actor_8004622C;
     typedef struct { u8 pad[12]; } Shape_8004622C;
-    extern Shape_8004622C D_8008A618[][4];
+    extern Shape_8004622C Pickup_body_box_tbl[][4];
     void RotMatrixY();
-    void func_8004AC8C();
-    extern s32 func_8004B5CC();
-    void func_80046890();
-    void func_800469A4();
-    void func_80046A0C();
+    void Vec_map_reflect();
+    extern s32 Vec_map_collide();
+    void Pickup_life_turn();
+    void Pickup_money_turn();
+    void Pickup_take_try();
     Vec_8004622C next;
     Vec_8004622C prev;
     s32 hit;
@@ -306,11 +306,11 @@ void func_8004622C(u8 *arg) {
     actor->posZ += actor->velZ;
     next = *(Vec_8004622C *)(arg + 0x38);
     if (arg[3] != 0) {
-        func_80046890(arg);
+        Pickup_life_turn(arg);
     } else {
-        func_800469A4(arg);
+        Pickup_money_turn(arg);
     }
-    hit = func_8004B5CC(&next, &prev, 1, &D_8008A618[arg[3]][arg[0xA]]);
+    hit = Vec_map_collide(&next, &prev, 1, &Pickup_body_box_tbl[arg[3]][arg[0xA]]);
     if (hit != 0) {
         actor->posX = next.x;
         actor->posY = next.y;
@@ -327,23 +327,23 @@ void func_8004622C(u8 *arg) {
             }
             actor->velY >>= 1;
         }
-        func_8004AC8C(arg + 0x2C, hit);
+        Vec_map_reflect(arg + 0x2C, hit);
     }
-    func_80046A0C(arg);
+    Pickup_take_try(arg);
 }
 #undef actor
 
 /* A pickup lying still: falls while there is room below it, and tests for the player. When the timer ends
    the next mode (blinking) starts with 30 to 37 frames. */
-void func_80046438(u8 *actor) {
+void Pickup_rest(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_80046438;
     typedef struct { s16 f[6]; } Shape_80046438;
-    extern Shape_80046438 D_8008A618[][4];
-    extern s32 func_80048EA4();
-    s32 func_8004B5CC();
-    void func_80046A0C();
+    extern Shape_80046438 Pickup_body_box_tbl[][4];
+    extern s32 Map_ground_height_box_get();
+    s32 Vec_map_collide();
+    void Pickup_take_try();
     extern int rand();
-    void func_800469A4();
+    void Pickup_money_turn();
     Vec_80046438 next;
     s32 floor;
     s32 temp; /* one scratch value: height above floor, posY, the compare, the hit result */
@@ -352,8 +352,8 @@ void func_80046438(u8 *actor) {
         actor[8]++;
         actor[0xB] = (rand() & 7) + 0x1E;
     }
-    floor = func_80048EA4(actor + 0x38, &D_8008A618[actor[3]][actor[0xA]], *(s16 *)(actor + 0x2E), 0xFFFF);
-    temp = D_8008A618[actor[3]][actor[0xA]].f[5] + 1;
+    floor = Map_ground_height_box_get(actor + 0x38, &Pickup_body_box_tbl[actor[3]][actor[0xA]], *(s16 *)(actor + 0x2E), 0xFFFF);
+    temp = Pickup_body_box_tbl[actor[3]][actor[0xA]].f[5] + 1;
     next = *(Vec_80046438 *)(actor + 0x38);
     floor -= temp;
     temp = *(s16 *)(actor + 0x3A);
@@ -362,23 +362,23 @@ void func_80046438(u8 *actor) {
         *(u16 *)(actor + 0x2E) += *(u16 *)(actor + 0x34);
         *(u16 *)(actor + 0x3A) += *(u16 *)(actor + 0x2E);
     }
-    temp = func_8004B5CC(actor + 0x38, &next, 1, &D_8008A618[actor[3]][actor[0xA]]);
-    func_80046A0C(actor);
+    temp = Vec_map_collide(actor + 0x38, &next, 1, &Pickup_body_box_tbl[actor[3]][actor[0xA]]);
+    Pickup_take_try(actor);
     if (actor[3] == 0) {
-        func_800469A4(actor);
+        Pickup_money_turn(actor);
     }
 }
 
 /* The same as the lying pickup, but it shows and hides every other frame. When the timer ends the next
    mode starts. */
-void func_800465C8(u8 *actor) {
+void Pickup_blink(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800465C8;
     typedef struct { s16 f[6]; } Shape_800465C8;
-    extern Shape_800465C8 D_8008A618[][4];
-    extern s32 func_80048EA4();
-    s32 func_8004B5CC();
-    void func_80046A0C();
-    void func_800469A4();
+    extern Shape_800465C8 Pickup_body_box_tbl[][4];
+    extern s32 Map_ground_height_box_get();
+    s32 Vec_map_collide();
+    void Pickup_take_try();
+    void Pickup_money_turn();
     Vec_800465C8 next;
     s32 floor;
     s32 temp; /* one scratch value: height above floor, posY, the compare, the hit result */
@@ -387,8 +387,8 @@ void func_800465C8(u8 *actor) {
     if (--actor[0xB] == 0) {
         actor[8]++;
     }
-    floor = func_80048EA4(actor + 0x38, &D_8008A618[actor[3]][actor[0xA]], *(s16 *)(actor + 0x2E), 0xFFFF);
-    temp = D_8008A618[actor[3]][actor[0xA]].f[5] + 1;
+    floor = Map_ground_height_box_get(actor + 0x38, &Pickup_body_box_tbl[actor[3]][actor[0xA]], *(s16 *)(actor + 0x2E), 0xFFFF);
+    temp = Pickup_body_box_tbl[actor[3]][actor[0xA]].f[5] + 1;
     next = *(Vec_800465C8 *)(actor + 0x38);
     floor -= temp;
     temp = *(s16 *)(actor + 0x3A);
@@ -397,10 +397,10 @@ void func_800465C8(u8 *actor) {
         *(u16 *)(actor + 0x2E) += *(u16 *)(actor + 0x34);
         *(u16 *)(actor + 0x3A) += *(u16 *)(actor + 0x2E);
     }
-    temp = func_8004B5CC(actor + 0x38, &next, 1, &D_8008A618[actor[3]][actor[0xA]]);
-    func_80046A0C(actor);
+    temp = Vec_map_collide(actor + 0x38, &next, 1, &Pickup_body_box_tbl[actor[3]][actor[0xA]]);
+    Pickup_take_try(actor);
     if (actor[3] == 0) {
-        func_800469A4(actor);
+        Pickup_money_turn(actor);
     }
 }
 

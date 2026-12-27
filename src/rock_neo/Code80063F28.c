@@ -8,23 +8,23 @@
 void Game_logo_kill(s32 id)
 {
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80063F28;
-    extern Logo_80063F28 D_800C3528[];
+    extern Logo_80063F28 Game_logo_work[];
     void Obj_work_flag_change();
-    void func_80063EF0();
+    void Game_logo_init();
     Logo_80063F28 *slot;
     s32 i;
 
     if (id < 0) {
-        slot = D_800C3528;
+        slot = Game_logo_work;
         for (i = 0; i < 4; i++, slot++) {
             i |= slot->locked;
         }
         if (i != 0) {
             Obj_work_flag_change(0x3FF, 2);
         }
-        func_80063EF0();
+        Game_logo_init();
     } else {
-        slot = &D_800C3528[id];
+        slot = &Game_logo_work[id];
         slot->active = 0;
         if (slot->locked != 0) {
             Obj_work_flag_change(0x3FF, 2);
@@ -34,22 +34,22 @@ void Game_logo_kill(s32 id)
 
 /* Opens screen sprite slot `id` with a row of the definition table. `request`: bits 0-7 the row,
    bits 16-23 the drawing layer; unless bit 31 is set the slot also sends the objects' work flag 1. */
-void func_80063FC0(s32 id, s32 request)
+void Game_logo_open(s32 id, s32 request)
 {
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80063FC0;
     typedef struct { u16 type; u16 page; s32 data; } Def_80063FC0;
-    extern Logo_80063FC0 D_800C3528[];
-    extern Def_80063FC0 D_8008ECDC[];
+    extern Logo_80063FC0 Game_logo_work[];
+    extern Def_80063FC0 Game_logo_def_tbl[];
     void Obj_work_flag_change();
-    Logo_80063FC0 *slot = &D_800C3528[id];
+    Logo_80063FC0 *slot = &Game_logo_work[id];
     s32 number;
 
     number = request & 0xFF;
     slot->active = 1;
     slot->layer = request >> 16;
-    slot->page = D_8008ECDC[number].page;
-    slot->type = D_8008ECDC[number].type;
-    slot->data = D_8008ECDC[number].data;
+    slot->page = Game_logo_def_tbl[number].page;
+    slot->type = Game_logo_def_tbl[number].type;
+    slot->data = Game_logo_def_tbl[number].data;
     if (request >= 0) {
         slot->locked = 1;
         Obj_work_flag_change(0x3FF, 1);
@@ -60,20 +60,20 @@ void func_80063FC0(s32 id, s32 request)
 
 /* Draws every open screen sprite slot through the routine for its type (0 plain list, 1 icon list);
    does nothing while D_80098824 is set. */
-void func_80064060(void)
+void Game_logo_run(void)
 {
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80064060;
-    extern Logo_80064060 D_800C3528[];
-    extern void (*D_8008DD64[])();
+    extern Logo_80064060 Game_logo_work[];
+    extern void (*Game_logo_type_tbl[])();
     extern s32 D_80098824[];
     Logo_80064060 *slot;
     s32 i;
 
     if (D_80098824[0] == 0) {
-        slot = D_800C3528;
+        slot = Game_logo_work;
         for (i = 0; i < 4; i++, slot++) {
             if (slot->active != 0) {
-                D_8008DD64[slot->type](slot);
+                Game_logo_type_tbl[slot->type](slot);
             }
         }
     }
@@ -81,7 +81,7 @@ void func_80064060(void)
 
 /* Draws a slot's list of sprites into its layer. The high byte of a part's flags: 1 blinks fast,
    2 blinks by play time, 3 stretches the part by the player's s16 at 0xB0 (maximum life) above 0x50. */
-void func_800640F0(void *arg)
+void Game_logo_list_draw(void *arg)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800640F0;
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; u8 *data; } Slot_800640F0;
@@ -145,7 +145,7 @@ void func_800640F0(void *arg)
 /* Draws a slot's icon list on a six-column grid. Each part names an event flag and a way to choose the
    picture: by that flag and the two after it, by the two digits of Game_work 0x7C or 0x7D, or by the
    player's bytes 0x16A to 0x16C. */
-void func_8006430C(void *arg)
+void Game_logo_icon_draw(void *arg)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8006430C;
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; u8 *data; } Slot_8006430C;
@@ -285,22 +285,22 @@ void func_8006430C(void *arg)
 
 /* Picks the object parameter tables (actor, big actor, shot and one more) for the difficulty:
    difficulty 2 (Game_work 0x5B) has its own set. */
-void func_8006471C(void)
+void Obj_param_tbl_set(void)
 {
     extern u8 Game_work[];
     extern s32 D_8008EDC4[], D_8008EF64[], D_8008EFC4[], D_8008F048[], D_8008F060[], D_8008F200[], D_8008F260[], D_8008F2E4[];
-    extern s32 *Actor_param_tbl, *Big_actor_param_tbl, *Shot_param_tbl, *D_8009892C;
+    extern s32 *Actor_param_tbl, *Big_actor_param_tbl, *Shot_param_tbl, *Small_obj_param_tbl;
 
     if ((s8)Game_work[0x5B] == 2) {
         Actor_param_tbl = D_8008F060;
         Big_actor_param_tbl = D_8008F200;
         Shot_param_tbl = D_8008F260;
-        D_8009892C = D_8008F2E4;
+        Small_obj_param_tbl = D_8008F2E4;
     } else {
         Actor_param_tbl = D_8008EDC4;
         Big_actor_param_tbl = D_8008EF64;
         Shot_param_tbl = D_8008EFC4;
-        D_8009892C = D_8008F048;
+        Small_obj_param_tbl = D_8008F048;
     }
 }
 
@@ -322,7 +322,7 @@ extern s32 D_80098724;
 
 /* Opens and enables the memory card events (four of class SwCARD, four of HwCARD) and starts the
    card system. */
-void func_8006479C(void) {
+void Card_init(void) {
     func_8007FF70();
     D_80098708 = OpenEvent(0xF4000001, 4, 0x2000, 0);
     D_8009870C = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
@@ -347,7 +347,7 @@ void func_8006479C(void) {
 }
 
 /* Waits for a software card event: 0 done, 1 time-out (no card), 2 new card, 3 error. */
-s32 func_8006491C(void)
+s32 Card_event_wait(void)
 {
     extern s32 D_80098708, D_80098710, D_80098714, D_8009870C;
 
@@ -368,8 +368,8 @@ s32 func_8006491C(void)
 }
 
 /* Waits for a hardware card event: 0 done, 1 time-out (no card), 2 error, 3 new card. The last two are
-   the other way round in func_8006491C; the callers only test for 0. */
-s32 func_80064984(void)
+   the other way round in Card_event_wait; the callers only test for 0. */
+s32 Card_hw_event_wait(void)
 {
     extern s32 D_80098718, D_80098720, D_8009871C, D_80098724;
 
@@ -392,7 +392,7 @@ s32 func_80064984(void)
 M2C_UNK TestEvent(s32);
 
 /* Tests the four software card events once, which clears any that are pending. */
-void func_800649EC(void) {
+void Card_events_clear(void) {
     TestEvent(D_80098708);
     TestEvent(D_80098710);
     TestEvent(D_8009870C);
@@ -400,7 +400,7 @@ void func_800649EC(void) {
 }
 
 /* Tests the four hardware card events once, which clears any that are pending. */
-void func_80064A34(void) {
+void Card_hw_events_clear(void) {
     TestEvent(D_80098718);
     TestEvent(D_80098720);
     TestEvent(D_8009871C);
@@ -409,21 +409,21 @@ void func_80064A34(void) {
 
 /* Checks the card in a port and loads its directory; a new card is cleared first.
    Returns 0 ready, 1 no card, 3 error, 4 still "new" after loading (taken to be unformatted). */
-s32 func_80064A7C(s32 port)
+s32 Card_dir_load(s32 port)
 {
     void VSync();
     s32 _card_clear();
     void _card_load();
-    s32 func_80064984();
+    s32 Card_hw_event_wait();
     s32 status;
     s32 channel;
 
     VSync(0);
 retry:
     channel = port << 4;
-    func_800649EC();
+    Card_events_clear();
     _card_info(channel);
-    status = func_8006491C();
+    status = Card_event_wait();
     if (status == 3) {
         return 3;
     }
@@ -431,18 +431,18 @@ retry:
         return 1;
     }
     if (status == 2) {
-        func_80064A34();
+        Card_hw_events_clear();
         if (_card_clear(channel) != 1) {
             goto retry;
         }
-        if (func_80064984() != 0) {
+        if (Card_hw_event_wait() != 0) {
             return 3;
         }
     }
-    func_800649EC();
+    Card_events_clear();
     _card_load(port << 4);
     VSync(0x48);
-    status = func_8006491C();
+    status = Card_event_wait();
     if (status == 2) {
         return 4;
     }
@@ -450,15 +450,15 @@ retry:
 }
 
 M2C_UNK _card_info(s32);
-s32 func_8006491C();
+s32 Card_event_wait();
 
 /* Is there a card in the port? 0 on time-out, 1 when the card answers (done or new), -1 on error. */
-s32 func_80064B60(s32 port) {
+s32 Card_present_check(s32 port) {
     s32 event;
     s32 result;
 
     _card_info(port * 0x10);
-    event = func_8006491C();
+    event = Card_event_wait();
     if (event == 1) {
         return 0;
     }
@@ -470,12 +470,12 @@ s32 func_80064B60(s32 port) {
 
 /* Asks for the card's state: returns 0 for time-out, 1 for done, 2 for new card, -1 for error.
    No caller is known. */
-s32 func_80064BB4(s32 port)
+s32 Card_state_get(s32 port)
 {
     s32 event;
 
     _card_info(port << 4);
-    event = func_8006491C();
+    event = Card_event_wait();
     if (event == 1) {
         return 0;
     }
@@ -489,7 +489,7 @@ s32 func_80064BB4(s32 port)
 }
 
 /* Returns the free blocks on the card: 15 blocks of 8 KB less the sizes of the files found. */
-u32 func_80064C08(s32 port)
+u32 Card_free_blocks_get(s32 port)
 {
     typedef struct { char name[20]; s32 attr; s32 size; s32 next; s32 head; char system[4]; } Dir_80064C08;
     typedef struct { s32 word[6]; } Path_80064C08;
@@ -519,9 +519,9 @@ u32 func_80064C08(s32 port)
 
 /* Fills in a save file's header: "SC", one icon frame, one block, the 64-byte title, the icon's
    colour table (at 0x60) and its picture (at 0x80). */
-void func_80064CB8(u8 *header, u8 *src) {
-    extern u8 D_8008F9BC[];
-    extern u8 D_8008FA3C[];
+void Card_header_set(u8 *header, u8 *src) {
+    extern u8 Card_icon_image[];
+    extern u8 Card_icon_clut[];
     u8 *ptr;
     s32 i;
 
@@ -537,12 +537,12 @@ void func_80064CB8(u8 *header, u8 *src) {
     for (i = 0x1B; i >= 0; i--) {
         *ptr++ = 0;
     }
-    ptr = D_8008F9BC;
+    ptr = Card_icon_image;
     src = header + 0x80;
     for (i = 0; i < 0x80; i++) {
         *src++ = *ptr++;
     }
-    ptr = D_8008FA3C;
+    ptr = Card_icon_clut;
     src = header + 0x60;
     for (i = 0; i < 0x20; i++) {
         *src++ = *ptr++;
@@ -551,11 +551,11 @@ void func_80064CB8(u8 *header, u8 *src) {
 
 /* Writes `size` bytes to a file on the card, creating it first when needed. Returns 0 on success,
    2 when there are not enough free blocks, -1 on another failure, else the card check's status. */
-s32 func_80064D74(s32 port, char *name, void *buf, s32 size)
+s32 Card_file_write(s32 port, char *name, void *buf, s32 size)
 {
-    extern char *D_8008FA5C[];
-    s32 func_80064A7C();
-    u32 func_80064C08();
+    extern char *Card_path_tbl[];
+    s32 Card_dir_load();
+    u32 Card_free_blocks_get();
     void strcpy();
     void strcat();
     s32 open();
@@ -567,13 +567,13 @@ s32 func_80064D74(s32 port, char *name, void *buf, s32 size)
     u32 space;
     s32 fd;
 
-    status = func_80064A7C(port);
+    status = Card_dir_load(port);
     if (status != 0) {
         return status;
     }
     blocks = (u32)(size + 0x1FFF) >> 13;
-    space = func_80064C08(port);
-    strcpy(path, D_8008FA5C[port]);
+    space = Card_free_blocks_get(port);
+    strcpy(path, Card_path_tbl[port]);
     strcat(path, name);
     fd = open(path, 2);
     if (fd == -1) {
@@ -601,11 +601,11 @@ s32 func_80064D74(s32 port, char *name, void *buf, s32 size)
 
 /* Reads `size` bytes of a card file. Returns 0 on success, 2 when it cannot be opened and the card
    lacks room for it, -1 when it cannot be opened otherwise, 3 on a read error, else the card status. */
-s32 func_80064EA4(s32 port, char *name, void *buf, s32 size)
+s32 Card_file_read(s32 port, char *name, void *buf, s32 size)
 {
-    extern char *D_8008FA5C[];
-    s32 func_80064A7C();
-    u32 func_80064C08();
+    extern char *Card_path_tbl[];
+    s32 Card_dir_load();
+    u32 Card_free_blocks_get();
     void strcpy();
     void strcat();
     s32 open();
@@ -617,13 +617,13 @@ s32 func_80064EA4(s32 port, char *name, void *buf, s32 size)
     u32 space;
     s32 fd;
 
-    status = func_80064A7C(port);
+    status = Card_dir_load(port);
     if (status != 0) {
         return status;
     }
     blocks = (u32)(size + 0x1FFF) >> 13;
-    space = func_80064C08(port);
-    strcpy(path, D_8008FA5C[port]);
+    space = Card_free_blocks_get(port);
+    strcpy(path, Card_path_tbl[port]);
     strcat(path, name);
     fd = open(path, 1);
     if (fd == -1) {
@@ -641,21 +641,21 @@ s32 func_80064EA4(s32 port, char *name, void *buf, s32 size)
 
 /* Formats the card in a port; returns -1 when there is no card before or after, else 0.
    The result of format() itself is not tested. */
-s32 func_80064F8C(s32 port)
+s32 Card_format(s32 port)
 {
-    extern char *D_8008FA5C[];
+    extern char *Card_path_tbl[];
     void format();
 
-    if (func_80064A7C(port) == 1) {
+    if (Card_dir_load(port) == 1) {
         return -1;
     }
-    format(D_8008FA5C[port]);
-    return func_80064A7C(port) == 1 ? -1 : 0;
+    format(Card_path_tbl[port]);
+    return Card_dir_load(port) == 1 ? -1 : 0;
 }
 
 /* Writes a buffer starting FF FF over sector 0, the card's header, which should leave the card
    unformatted. Returns 1 when the write finishes. No caller is known. */
-s32 func_80064FF0(s32 port)
+s32 Card_unformat(s32 port)
 {
     extern u8 D_8009AB30[];
     void _new_card();
@@ -664,19 +664,19 @@ s32 func_80064FF0(s32 port)
 
     D_8009AB31 = 0xFF;
     D_8009AB30[0] = 0xFF;
-    func_80064A34();
+    Card_hw_events_clear();
     _new_card();
     if (port == 0) {
         _card_write(0, 0, D_8009AB30);
     } else {
         _card_write(0x10, 0, D_8009AB30);
     }
-    return func_80064984() == 0;
+    return Card_hw_event_wait() == 0;
 }
 
 /* Packs the save file into Io_buf: header and title, the game's fields, the player's fields, the item
    lists, the story flags and the map state. */
-void func_80065064(void)
+void Save_data_pack(void)
 {
     typedef struct { u16 x, y, z, w; } Vec_80065064;
     typedef struct { u8 pad0[0xc]; s32 time; s32 x10; s32 x14; u16 x18; u16 x1A; s32 x1C; s32 x20; s32 x24; s32 x28; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; u16 x40; u16 x42; u16 x44; u16 x46; u16 x48; u16 x4A; s32 x4C; u8 x50; u8 x51; u8 x52; u8 x53; u8 x54; u8 x55; u8 x56; u8 pad57[0x1]; u8 x58; u8 x59; u8 x5A; u8 x5B; u8 pad5C[0x4]; u16 x60; u16 x62; s32 x64; u8 pad68[0x10]; u8 x78; u8 x79; u8 x7A; u8 x7B; u8 x7C; u8 x7D; u8 pad7E[0x6]; u8 x84; } Game_80065064;
@@ -688,11 +688,11 @@ void func_80065064(void)
     extern u8 Io_buf[];
     extern u8 D_800B5EB0;
     extern u8 D_800BD3B8[];
-    extern u8 D_800BC9B8[];
-    extern u8 D_8008FA64[];
+    extern u8 Area_map_fog_bits[];
+    extern u8 Card_save_title[];
     extern u8 D_80097FD4[];
-    void func_80067D10();
-    void func_80064CB8();
+    void Card_title_set();
+    void Card_header_set();
     void Map_state_save();
     void func_800176DC();
     void func_800176A4();
@@ -701,9 +701,9 @@ void func_80065064(void)
     Save_80065064 *save;
     s8 i;
 
-    func_80067D10();
+    Card_title_set();
     save = (Save_80065064 *)Io_buf;
-    func_80064CB8(save, D_8008FA64);
+    Card_header_set(save, Card_save_title);
     D_800B5EB0 = ((Game_80065064 *)Game_work)->x50;
     for (i = 0; i < 8; i++) {
         save->x101[i] = D_80097FD4[i];
@@ -770,7 +770,7 @@ void func_80065064(void)
     func_800176DC(player->list8, save->list8, 8);
     func_800176DC(Sce_flag, save->flags, 8);
     func_800176DC(D_800BD3B8, save->big, 0x70);
-    func_800176DC(D_800BC9B8, save->mid, 0x50);
+    func_800176DC(Area_map_fog_bits, save->mid, 0x50);
     func_800176A4(&game->x84, save->tail, 0xF);
 }
 
@@ -791,8 +791,8 @@ void func_80065064(void)
         } \
     }
 /* Signs the six sections of the save buffer: a random word and three checksums each, then a total
-   over all of them. func_80065E08 checks the same sums. */
-void func_80065384(void) {
+   over all of them. Save_data_check checks the same sums. */
+void Save_data_sign(void) {
     extern u32 Io_buf[];
     s32 rand();
     u32 *save = Io_buf;
@@ -852,7 +852,7 @@ void func_80065384(void) {
 
 /* Restores Game_work from the loaded save and asks for the change to the saved stage and area.
    The player, flags and map are restored elsewhere. */
-void func_80065AA8(void)
+void Save_data_game_restore(void)
 {
     typedef struct { u16 x, y, z, w; } Vec_80065AA8;
     typedef struct { s8 b[8]; } Block_80065AA8;
@@ -940,7 +940,7 @@ void func_80065AA8(void)
         } \
     }
 /* Checks every checksum of the loaded save buffer: 0 when it is sound, 3 when it is damaged. */
-s32 func_80065E08(void) {
+s32 Save_data_check(void) {
     extern u32 Io_buf[];
     u32 *save = Io_buf;
     u32 sum[3];
@@ -1039,7 +1039,7 @@ s32 func_80065E08(void) {
 /* Sets Game_work up for a new game (play time and counters cleared, 0x60 to 0x80), picks the fade-in of
    the first area and sets byte 0x15 of the area change request, which makes the stage load keep the stage
    and area already in Game_work. */
-void func_800664BC(void)
+void Game_work_new_set(void)
 {
     typedef struct { u8 pad0[0xC]; s32 time; u8 pad10[0xC]; s32 x1C, x20, x24, x28, x2C, x30, x34, x38, x3C; u16 x40, x42, x44, x46, x48, x4A; s32 x4C; u16 x50; u8 pad52[8]; u8 x5A; u8 pad5B[5]; u16 x60, x62; s32 x64; u8 pad68[0x10]; s8 x78, x79, x7A, x7B, x7C, x7D; u8 pad7E[4]; s8 x82; } Game_800664BC;
     typedef struct { u8 pad0[0x15]; u8 x15; } Sys_800664BC;

@@ -90,7 +90,7 @@ void Title_task(void) {
     void func_80017994();
     void func_80019FB4();
     void Cd_read_wait();
-    void func_8005C258();
+    void Hud_reset();
     s8 *work = (s8 *)Code800133D8_work;
 
     *(u8 *)0x1F800001 = 2;
@@ -98,13 +98,13 @@ void Title_task(void) {
     Game_work.x52 = 0;
     Game_work.x53 = 0;
     Game_work.x82 = 0;
-    func_8005C258();
+    Hud_reset();
     Cd_read_comb(0x14);
     Cd_read_wait(1);
     func_80019FB4();
     MojiTaskKill();
-    func_80063BA8();
-    func_80063EF0();
+    Talk_reset();
+    Game_logo_init();
     func_80017994();
     while (1) {
         if (work[0] == 2 && (Pad_pressed & 0x4008)) {
@@ -350,14 +350,14 @@ void Title_menu(s8 *work) {
     }
 }
 
-/* Title state 5, loading a game: runs the menu handler of func_800665FC until
+/* Title state 5, loading a game: runs the menu handler of Card_menu_run until
  * it reports done, then starts the game if Game_work.x82 is 1 (a save was
  * loaded, a guess), else returns to the title menu. */
 void Title_load_game(s8 *work) {
     extern u16 Pad_pressed;
     extern u16 Pad_held;
     s32 MojiTaskKill();
-    s32 func_800665FC();
+    s32 Card_menu_run();
     void Sub_screen_back_ground_set(void);
     void Title_scene_draw(void);
     void func_80013F60(GAME_WORK *);
@@ -381,12 +381,12 @@ void Title_load_game(s8 *work) {
     case 2:
         Pad_pressed = 0;
         Pad_held = 0;
-        func_800665FC(0);
+        Card_menu_run(0);
         Title_scene_draw();
         func_80013F60((GAME_WORK *)work);
         break;
     case 3:
-        work[1] += func_800665FC(0);
+        work[1] += Card_menu_run(0);
         Title_scene_draw();
         break;
     case 4:

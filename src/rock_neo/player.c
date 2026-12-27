@@ -18,7 +18,7 @@ s32 Pl_turn_ramp(PL_WORK *pl, s32 a1, s32 a2, s32 a3);
 /* Pl_update */
 extern void (*Pl_mode_tbl[])();
 
-s32 func_8004324C(PL_WORK*);
+s32 Pl_arm_busy_check(PL_WORK*);
 
 void Pl_anim2_set(PL_WORK*, s32, s32, s32);
 
@@ -41,7 +41,7 @@ typedef struct { u8 b[8]; } PL_BLK8;
 
 typedef struct { s32 w[4]; } PL_BLK16;
 
-void func_8004B414(PL_WORK*);
+void Obj_map_collide(PL_WORK*);
 
 /* Pl_act_turn */
 void Pl_turn_keys(PL_WORK*, s32, s32);
@@ -67,10 +67,10 @@ void Pl_work_init_main(s32 restore) {
     Pl_work_init(&Player_work, restore);
 }
 
-extern s32 D_8009888C;
+extern s32 Player_live_bits;
 extern u8 Io_buf[];
 extern u8 Pl_body_box[];
-void func_800425FC(PL_WORK*, s32);
+void Pl_pad_layout_set(PL_WORK*, s32);
 void func_800177CC(u8*, u8*);
 void func_800176DC(u8*, u8*, s32);
 void Weapon_slots_reset(PL_WORK*);
@@ -82,7 +82,7 @@ void Weapon_ammo_refill(void);
 void Pl_work_init(PL_WORK* pl, s32 restore) {
     u8* save;
 
-    D_8009888C = 0x80000000;
+    Player_live_bits = 0x80000000;
     save = Io_buf;
     if (*(s8*)&Game_work.x82 & 0x80) {
         ((u8*)pl)[0] = 0;
@@ -110,7 +110,7 @@ void Pl_work_init(PL_WORK* pl, s32 restore) {
     } else {
         pl->x0[2] = 1;
     }
-    func_800425FC(pl, Game_work.x54[0]);
+    Pl_pad_layout_set(pl, Game_work.x54[0]);
     if (restore == 0) {
         pl->life = *(u16*)((u8*)pl + 0xB0) = 0x50;
         ((u8*)pl)[0x16A] = 0;
@@ -236,10 +236,10 @@ void Pl_finish_all(void) {
 
 /* One frame of a player: runs the function for the mode at 0x8 (start, play,
    dead, scripted), then sets or steps both animation tracks. The second track
-   copies the first while the arms are not in use (func_8004324C). */
+   copies the first while the arms are not in use (Pl_arm_busy_check). */
 void Pl_update(PL_WORK* pl) {
     Pl_mode_tbl[((u8*)pl)[0x8]]();
-    if (func_8004324C(pl) == 0) {
+    if (Pl_arm_busy_check(pl) == 0) {
         ((u8*)pl)[0x104] = ((u8*)pl)[0xAC];
         ((u8*)pl)[0x100] = ((u8*)pl)[0xA4];
     }
@@ -320,9 +320,9 @@ typedef struct {
    the move if map collision refuses it. Then builds the model and shadow. */
 void Pl_finish(PL_WORK* pl) {
     extern s32 Sce_flag_test();
-    extern s32 func_80050C2C();
-    extern s32 func_80048E6C();
-    extern void func_80053158(), func_8005331C(), Camera_aim_off();
+    extern s32 Map_trigger_run();
+    extern s32 Obj_ground_height_get();
+    extern void Obj_carry(), Pl_place_carry(), Camera_aim_off();
     extern void Pl_face_set(), Pl_pose_unpack(), Pl_model_build();
     extern void Model_Shadow_Trans();
     s32 floor;
@@ -335,16 +335,16 @@ void Pl_finish(PL_WORK* pl) {
         w->accelY = 0;
     }
     if ((w->mode == 1 || w->mode == 2) && w->ridden != 0) {
-        func_80053158(w, w->carrier);
+        Obj_carry(w, w->carrier);
     }
     if (w->mode == 3 && w->ridden != 0) {
-        func_8005331C(w, w->carrier);
+        Pl_place_carry(w, w->carrier);
     }
     if (Sce_flag_test(0x200) == 0) {
-        func_80050C2C(w);
+        Map_trigger_run(w);
     }
     if ((w->mode == 1 || w->mode == 2) && w->airborne == 0 && w->ridden == 0) {
-        if (w->pos.y < (floor = func_80048E6C(w) - w->size[5]) - 0x20) {
+        if (w->pos.y < (floor = Obj_ground_height_get(w) - w->size[5]) - 0x20) {
             if (w->wasAirborne == 0) {
                 if (w->routine == 0xE) {
                     Camera_aim_off();
@@ -368,7 +368,7 @@ void Pl_finish(PL_WORK* pl) {
             w->fixed.y = floor << 16;
         }
     }
-    if (((s32 (*)(PL_WORK*))func_8004B414)(pl) < 0) {
+    if (((s32 (*)(PL_WORK*))Obj_map_collide)(pl) < 0) {
         w->speedZ = 0;
         w->speedX = 0;
         w->pos.x = w->oldPos.x;
@@ -494,8 +494,8 @@ typedef struct {
    the input check (Pl_input_tbl) and the function (Pl_act_tbl) of the action at
    0x9, and tests map collision. Bit 0x80 of 0xBD leaves both calls out. */
 void Pl_mode_play(PL_WORK* pl) {
-    extern s32 func_8004AF28();
-    extern void Pl_hit_apply(), func_80042734(), func_800426F8(), func_80051BAC();
+    extern s32 Map_slide_dir_get();
+    extern void Pl_hit_apply(), Pl_arm_left_run(), Pl_arm_right_run(), Obj_mover_add();
     extern void (*Pl_input_tbl[])();
     extern void (*Pl_act_tbl[])();
     s32 result;
@@ -508,7 +508,7 @@ void Pl_mode_play(PL_WORK* pl) {
     w->wasAirborne = w->airborne;
     w->wasRidden = w->ridden;
     w->status &= ~8;
-    result = func_8004AF28(&w->pos);
+    result = Map_slide_dir_get(&w->pos);
     if (result != 0) {
         w->routine = 0xA;
         w->step = 0;
@@ -539,16 +539,16 @@ void Pl_mode_play(PL_WORK* pl) {
     w->effect = 0;
     if (w->weapon & 0xC0) {
         if ((w->weapon & 0xC0) == 0x80) {
-            func_80042734(w);
+            Pl_arm_left_run(w);
         } else {
-            func_800426F8(w);
+            Pl_arm_right_run(w);
         }
     }
     if (!(w->status & 0x80)) {
         Pl_input_tbl[w->routine](pl);
         Pl_act_tbl[w->routine](pl);
     }
-    result = ((s32 (*)(PL_WORK*))func_8004B414)(pl);
+    result = ((s32 (*)(PL_WORK*))Obj_map_collide)(pl);
     if (w->airborne == 1 && (result & 0x2000) && (w->routine == 7 || w->routine == 8) &&
         w->step < 4) {
         Pl_anim_request(pl, 0x15, 0, 1);
@@ -556,7 +556,7 @@ void Pl_mode_play(PL_WORK* pl) {
         w->speedY = 0;
         w->accelY = 0;
     }
-    func_80051BAC(pl);
+    Obj_mover_add(pl);
 }
 #undef w
 
@@ -834,7 +834,7 @@ void Pl_run_strafe(PL_WORK *pl, s16 heading) {
    The option is an item switched on the sub screen, probably the jet skates. */
 void Pl_act_dash(PL_WORK *pl) {
     extern u8 *Effect_alloc();
-    extern void func_80042528();
+    extern void Pl_puff_set();
     u16 held = mv->held;
     u16 pressed = mv->pressed;
     s32 both;
@@ -892,11 +892,11 @@ void Pl_act_dash(PL_WORK *pl) {
                 mv->speedZ = 0x140;
                 effect = Effect_alloc();
                 if (effect != 0) {
-                    func_80042528(pl, effect, 1);
+                    Pl_puff_set(pl, effect, 1);
                 }
                 effect = Effect_alloc();
                 if (effect != 0) {
-                    func_80042528(pl, effect, 2);
+                    Pl_puff_set(pl, effect, 2);
                 }
             }
         } else {
@@ -1480,11 +1480,11 @@ void Pl_act_flip(PL_WORK *pl) {
 
 #define mv ((PlayerMove *)pl)
 /* Action 0xA of the player, sliding off a floor part the map marks (slab flag
-   0x4000, found by func_8004AF28): while on it, shifts the player in one of
+   0x4000, found by Map_slide_dir_get): while on it, shifts the player in one of
    eight directions (0xB) and down; once off, plays the landing. */
 void Pl_act_slide_off(PL_WORK *pl) {
     extern u8 *Effect_alloc();
-    extern void func_80042528();
+    extern void Pl_puff_set();
     extern void Vec_fixed_to_short();
     u8 *effect;
 
@@ -1530,7 +1530,7 @@ void Pl_act_slide_off(PL_WORK *pl) {
         }
         effect = Effect_alloc();
         if (effect != 0) {
-            func_80042528(pl, effect, 0);
+            Pl_puff_set(pl, effect, 0);
         }
         Vec_fixed_to_short(&mv->fixedX, &mv->pos);
         Pl_anim_request(pl, 0x12, 0, 0);
@@ -1613,8 +1613,8 @@ void Pl_act_flinch(PL_WORK* pl) {
    up with a blink of invulnerability, or goes to mode 2 if life is below 0. */
 void Pl_act_knockdown(PL_WORK *pl) {
     extern s32 D_80097D9C[];
-    extern s32 func_8005D8C4();
-    extern void func_8005D528();
+    extern s32 Pl_shield_drop_try();
+    extern void Pl_shield_restore();
     extern void Swing_Camera2();
     void Camera_command_set(s32 *);
 
@@ -1659,7 +1659,7 @@ void Pl_act_knockdown(PL_WORK *pl) {
                 mv->yaw -= mv->headingYaw;
                 mv->headingYaw = 0;
                 Camera_command_set(D_80097D9C);
-                func_8005D528();
+                Pl_shield_restore();
                 mv->action = 8;
                 mv->step = 6;
                 mv->x110 = 1;
@@ -1676,7 +1676,7 @@ void Pl_act_knockdown(PL_WORK *pl) {
     case 4:
         if (mv->airborne == 0) {
             Pl_anim_request(pl, 0x24, 0, 1);
-            if (func_8005D8C4(8)) {
+            if (Pl_shield_drop_try(8)) {
                 if (mv->x16A == 0) {
                     mv->life -= 8;
                 }
@@ -1697,7 +1697,7 @@ void Pl_act_knockdown(PL_WORK *pl) {
                 mv->yaw -= mv->headingYaw;
                 mv->headingYaw = 0;
                 Camera_command_set(D_80097D9C);
-                func_8005D528();
+                Pl_shield_restore();
                 mv->action = 8;
                 mv->step = 6;
                 mv->x110 = 1;
@@ -1720,7 +1720,7 @@ void Pl_act_knockdown(PL_WORK *pl) {
    back lets go, and if the floor probe no longer finds the ledge the player
    falls (Pl_fall_start). */
 void Pl_act_ledge(PL_WORK *pl) {
-    extern s32 func_80048EA4();
+    extern s32 Map_ground_height_box_get();
     extern void Pl_fall_start();
     u16 held = mv->held;
     PlayerMovePos probe;
@@ -1764,7 +1764,7 @@ void Pl_act_ledge(PL_WORK *pl) {
             }
         }
         probe.y -= 0x98;
-        ground = func_80048EA4(&probe, 0, 0, ((u8 *)pl)[1]) + 0x98;
+        ground = Map_ground_height_box_get(&probe, 0, 0, ((u8 *)pl)[1]) + 0x98;
         if (mv->pos.y - ground >= 0) {
             if (mv->pos.y - ground < 0x20) {
                 mv->pos.y = ground;
@@ -2037,7 +2037,7 @@ void func_8003F288(PL_WORK* pl) {
 
 /* Action 0x10, standing through a message: plays animation 0x30, waits at step 1 until
  * something outside moves it to step 2, then plays 0x31 and returns to standing. The
- * message code (func_80063C30) and scenes in stages 05, 08, 10 and 19 select it. The
+ * message code (Talk_run) and scenes in stages 05, 08, 10 and 19 select it. The
  * message code ends it with step 2; the scenes set action 0 instead. */
 void func_8003F3E8(PL_WORK* pl) {
     switch (*(u8*)&pl->xA) {
@@ -2483,7 +2483,7 @@ void Pl_input_flinch(PL_WORK* pl) {
 /* Input check of action 0xC, the knock-down: none. */
 void func_80040170(void) {}
 
-s32 func_80048E6C(void);
+s32 Obj_ground_height_get(void);
 
 /* Input check of action 0xD, the ledge grab: at step 1, if the floor has come too close
  * under the player, lets go and falls (the same as Pl_fall_start, with a backward
@@ -2495,7 +2495,7 @@ void Pl_input_ledge(PL_WORK *pl) {
     if (*(u8 *)&pl->xA == 1) {
         s32 r;
         v = *(s16 *)((u8 *)pl + 0x16);
-        r = func_80048E6C() - 0x20;
+        r = Obj_ground_height_get() - 0x20;
         if (r - *(s16 *)(*(u8 **)((u8 *)pl + 0x78) + 0xA) < v) {
             pl->x9 = 7;
             pl->xA = 4;
@@ -2803,8 +2803,8 @@ PL_WORK *pl;
 }
 
 extern s32 D_80097D9C[];
-s32 func_80048EA4(PadShortVec*, s32, s32, s32);
-s32 func_8004976C(PL_WORK*);
+s32 Map_ground_height_box_get(PadShortVec*, s32, s32, s32);
+s32 Obj_wall_ahead_get(PL_WORK*);
 void Camera_command_set(s32*);
 
 /* Grabs a ledge in front of the player when one is in reach: only in the air, moving down
@@ -2826,10 +2826,10 @@ s32 Pl_ledge_try(PL_WORK* pl) {
     w = v;
     if (*(s8*)((u8*)pl + 0x74) != 0 && *(s16*)((u8*)pl + 0x46) > 0) {
         y = *(s16*)((u8*)pl + 0x16);
-        top = ((s32 (*)(PL_WORK*))func_80048E6C)(pl) - 0x30;
+        top = ((s32 (*)(PL_WORK*))Obj_ground_height_get)(pl) - 0x30;
 
         if (top - *(s16*)(*(u8**)((u8*)pl + 0x78) + 0xA) >= y) {
-            dist = func_8004976C(pl);
+            dist = Obj_wall_ahead_get(pl);
             dir = (*(s16*)((u8*)pl + 0x56) - *(s16*)((u8*)pl + 0x116) + 0x200) >> 10;
             quad = dir & 3;
             if (dir & 1) {
@@ -2866,8 +2866,8 @@ s32 Pl_ledge_try(PL_WORK* pl) {
             if ((dist >= 0 ? dist : -dist) <= 0x40) {
                 w.vy -= 0x98;
                 v.vy -= 0x98;
-                h = func_80048EA4(&w, 0, 0, ((u8*)pl)[1]);
-                if (h == func_80048EA4(&v, 0, 0, ((u8*)pl)[1])) {
+                h = Map_ground_height_box_get(&w, 0, 0, ((u8*)pl)[1]);
+                if (h == Map_ground_height_box_get(&v, 0, 0, ((u8*)pl)[1])) {
                     if (h < *(s16*)((u8*)pl + 0x16) - 0x68) {
                         if (h <= *(s16*)((u8*)pl + 0x16) - 0x98) {
                             return 0;
@@ -3005,8 +3005,8 @@ s32 Pl_arm_fire_start(PL_WORK* pl, s16 arm, s16 movement, s16 fires_moving) {
 /* Puts the weapon arm in one of eight firing states: sets the arm flags (0x174).
  * States 4 to 7 also pick the arm animation by weapon and restart the second track. */
 s32 Pl_arm_state_set(PL_WORK *pl, s16 arm) {
-    extern s32 func_800423DC();
-    extern s32 func_80042458();
+    extern s32 Pl_arm_left_anim_get();
+    extern s32 Pl_arm_right_anim_get();
 
     switch (arm) {
     case 0:
@@ -3023,19 +3023,19 @@ s32 Pl_arm_state_set(PL_WORK *pl, s16 arm) {
         return;
     case 4:
         mv->armFlags = -0x7A;
-        mv->armAnim = func_800423DC(pl);
+        mv->armAnim = Pl_arm_left_anim_get(pl);
         break;
     case 5:
         mv->armFlags = -0x7E;
-        mv->armAnim = func_800423DC(pl);
+        mv->armAnim = Pl_arm_left_anim_get(pl);
         break;
     case 6:
         mv->armFlags = 0x45;
-        mv->armAnim = func_80042458(pl);
+        mv->armAnim = Pl_arm_right_anim_get(pl);
         break;
     case 7:
         mv->armFlags = 0x41;
-        mv->armAnim = func_80042458(pl);
+        mv->armAnim = Pl_arm_right_anim_get(pl);
         break;
     }
     mv->x178 = 0;
@@ -3047,10 +3047,10 @@ s32 Pl_arm_state_set(PL_WORK *pl, s16 arm) {
 }
 #undef mv
 
-extern u8 D_80089A84[]; // weapon stride-12 stat table, level column
+extern u8 Pl_arm_pose_tbl[]; // weapon stride-12 stat table, level column
 
 /* Whether the weapon arm allows a run to start: it is free, or its animation has passed
- * the frame the weapon's table gives (D_80089A84). */
+ * the frame the weapon's table gives (Pl_arm_pose_tbl). */
 s32 Pl_arm_run_check(PL_WORK* pl) {
     s32 c = pl->x174 & 0xC0;
 
@@ -3058,14 +3058,14 @@ s32 Pl_arm_run_check(PL_WORK* pl) {
         goto ret1;
     }
     if (c == 0x40) {
-        if ((u32)pl->x100 > D_80089A84[pl->weapon_right_no * 12]) {
+        if ((u32)pl->x100 > Pl_arm_pose_tbl[pl->weapon_right_no * 12]) {
             return 1;
         }
     }
     if (c != 0x80) {
         return 0;
     }
-    if ((u32)pl->x100 > D_80089A84[pl->x171 * 12]) {
+    if ((u32)pl->x100 > Pl_arm_pose_tbl[pl->x171 * 12]) {
     ret1:
         return 1;
     }
@@ -3313,7 +3313,7 @@ s32 Pl_front_box_check(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
 
 /* Applies the hit recorded for the player (0x188): damage cut by armour (0x16C quarters),
  * the side it came from, then the reaction. Life and the knock-down total (0x73) only change
- * while the life shield is down or broken (func_8005D8C4, func_8005D938); otherwise the hit
+ * while the life shield is down or broken (Pl_shield_drop_try, Pl_shield_broken_check); otherwise the hit
  * only drops the shield. Bit 0x1000000 drops the shield first, bit 0x40000000 breaks it.
  * A total over (0x16A + 1) * 16 knocks down, anything
  * less is left to Pl_hurt_action_set. Life stops at 0 once, which breaks the shield; a hit after
@@ -3322,9 +3322,9 @@ s32 Pl_front_box_check(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
 void Pl_hit_apply(PL_WORK* pl) {
     s32 Vec_heading(s16*, s16*);
     s32 ratan2();
-    s32 func_8005D8C4(s32);
-    s32 func_8005D938(void);
-    void func_8005D98C(void);
+    s32 Pl_shield_drop_try(s32);
+    s32 Pl_shield_broken_check(void);
+    void Pl_shield_break(void);
     s32 Pl_hurt_action_set(PL_WORK*, s32);
     s32 hit;
     s32 yaw;
@@ -3375,17 +3375,17 @@ void Pl_hit_apply(PL_WORK* pl) {
         pl->x174 = 0;
         ((u8*)pl)[0x177] = 0;
         if (hit & 0x1000000) {
-            func_8005D8C4(damage);
+            Pl_shield_drop_try(damage);
         }
         if (hit & 0x40000000) {
-            func_8005D98C();
+            Pl_shield_break();
         }
-        if (func_8005D8C4(0) || func_8005D938()) {
+        if (Pl_shield_drop_try(0) || Pl_shield_broken_check()) {
             if (*(s16*)&pl->life > 0) {
                 *(s16*)&pl->life -= damage;
                 if (*(s16*)&pl->life <= 0) {
                     pl->life = 0;
-                    func_8005D98C();
+                    Pl_shield_break();
                 }
             } else {
                 *(s16*)&pl->life -= damage;
@@ -3399,9 +3399,9 @@ void Pl_hit_apply(PL_WORK* pl) {
             }
         } else {
             if (*(s16*)&pl->life > 0) {
-                func_8005D8C4(damage);
+                Pl_shield_drop_try(damage);
             } else {
-                func_8005D98C();
+                Pl_shield_break();
             }
             Pl_hurt_action_set(pl, hit);
         }
@@ -3452,9 +3452,9 @@ void Pl_mode_dead(PL_WORK* pl) {
     *(u16*)((u8*)pl + 0xB2) = pl->life;
     pl->x75 = pl->x74;
     *((u8*)pl + 0x77) = *((u8*)pl + 0x76);
-    func_8004B414(pl);
+    Obj_map_collide(pl);
     /* 0x14 block is align 1 (lwl/lwr), the 0x1C block is align 4 (lw/sw);
-       two separate copies, both +0x18 -- func_8004B414 takes pl+0x14 and
+       two separate copies, both +0x18 -- Obj_map_collide takes pl+0x14 and
        pl+0x2C as a current/backup pair. */
     *(PL_BLK8*)((u8*)pl + 0x2C) = *(PL_BLK8*)((u8*)pl + 0x14);
     *(PL_BLK16*)((u8*)pl + 0x34) = *(PL_BLK16*)((u8*)pl + 0x1C);
@@ -3465,11 +3465,11 @@ void Pl_mode_dead(PL_WORK* pl) {
     }
 }
 
-void func_80051BAC(PL_WORK*);
+void Obj_mover_add(PL_WORK*);
 
 /* Mode 3 of a player, scripted: saves the pose once, then each frame puts the player at
  * the saved position and angle, which stage code moves, and plays the animation written at
- * 0x448 (0xFF for none). Stage code and the door code (func_80048704) set this mode. Here
+ * 0x448 (0xFF for none). Stage code and the door code (Sce_exit_scene_walk) set this mode. Here
  * byte 9 is the step: set to 1 it keeps the saved pose as it is, set to 3 it returns to
  * mode 1. */
 void Pl_mode_scripted(PL_WORK* pl) {
@@ -3517,7 +3517,7 @@ void Pl_mode_scripted(PL_WORK* pl) {
         ((u8*)pl)[0xBD] = 8;
         break;
     }
-    func_80051BAC(pl);
+    Obj_mover_add(pl);
 }
 
 /* Asks for animation `anim` on the main track, from step `start`; Pl_update starts it
@@ -3743,7 +3743,7 @@ s32 Pl_turn_ramp(PL_WORK *pl, s32 accel, s32 limit, s32 key) {
 /* If the player is still alive (life 0 or more), makes the player immune to hits (sets
  * 0x449) and returns 1. Boss code calls it when the boss's life runs out, and lets the
  * boss die only if it returns 1; else the boss keeps 1 life. Other stage code calls it
- * before starting a scene. func_80042314 lifts the immunity. */
+ * before starting a scene. Pl_control_return lifts the immunity. */
 s32 Pl_invincible_on(void) {
     if (*(s16*)&Player_work.life >= 0) {
         Player_work.x449 = 1;

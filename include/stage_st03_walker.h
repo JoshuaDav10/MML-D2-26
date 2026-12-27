@@ -35,16 +35,16 @@ typedef struct {
 } St03Walker;
 
 void Obj_move_by_heading(void *, s32, s32, s32);
-s32 func_8004B414(void *);
-s32 func_80048E6C(u8 *);
+s32 Obj_map_collide(void *);
+s32 Obj_ground_height_get(u8 *);
 
 /* Snaps to the floor, undoing the move on a drop and turning back on a wall. */
 static inline void st03WalkGround(St03Walker *actor) {
     s32 hit;
     s32 y;
 
-    hit = func_8004B414(actor);
-    y = func_80048E6C((u8 *)actor);
+    hit = Obj_map_collide(actor);
+    y = Obj_ground_height_get((u8 *)actor);
     actor->pos.y = y;
     actor->fixed.y = y << 16;
     if (actor->pos.y - actor->prevPos.y > 0x10) {

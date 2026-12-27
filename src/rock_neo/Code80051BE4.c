@@ -7,7 +7,7 @@
    4 and 6 are kind 2, 5 and 7 are kind 3, for a stand-in body built from a small record. Kinds 0 and 1 use the
    solid's angles. The fourth word of an entry is the damage of a squeeze.
    Both lists are emptied at the end. */
-void func_80051BE4(void) {
+void Obj_solid_run(void) {
     typedef struct {
         s16 x, y, z, w;
     } Vec_80051BE4;
@@ -46,14 +46,14 @@ void func_80051BE4(void) {
         s16 part;
         s32 size;
     } Attack_80051BE4;
-    extern Attack_80051BE4 *D_80098894;
-    extern Object_80051BE4 **D_80098898;
+    extern Attack_80051BE4 *Obj_solid_list_end;
+    extern Object_80051BE4 **Obj_mover_list_end;
     /* The body of a stand-in object. The object starts 0x14 bytes below, at an address without a link name. */
     extern Body_80051BE4 Hit_stand_in_body;
-    extern Attack_80051BE4 D_800BC058[];
-    extern Object_80051BE4 *D_800BC360[];
-    s32 func_80051F08();
-    s32 func_80052970();
+    extern Attack_80051BE4 Obj_solid_list[];
+    extern Object_80051BE4 *Obj_mover_list[];
+    s32 Obj_solid_collide();
+    s32 Obj_boxes_push();
     Object_80051BE4 **target;
     Attack_80051BE4 *entry;
     s32 hit;
@@ -63,11 +63,11 @@ void func_80051BE4(void) {
     s32 size;
 
     count = 0;
-    target = D_800BC360;
-    while (target != D_80098898) {
+    target = Obj_mover_list;
+    while (target != Obj_mover_list_end) {
         hit = 0;
-        entry = D_800BC058;
-        while (entry != D_80098894) {
+        entry = Obj_solid_list;
+        while (entry != Obj_solid_list_end) {
             hit = 0;
             if ((void *)entry->object == (void *)*target) {
                 entry++;
@@ -78,16 +78,16 @@ void func_80051BE4(void) {
             size = entry->size;
             switch (kind) {
             case 0:
-                hit = func_80052970(entry->object, *target, part, 0);
+                hit = Obj_boxes_push(entry->object, *target, part, 0);
                 break;
             case 1:
-                hit = func_80051F08(entry->object, *target, entry->object, part, size, 0);
+                hit = Obj_solid_collide(entry->object, *target, entry->object, part, size, 0);
                 break;
             case 2:
-                hit = func_80052970(entry->object, *target, part, 1);
+                hit = Obj_boxes_push(entry->object, *target, part, 1);
                 break;
             case 3:
-                hit = func_80051F08(entry->object, *target, entry->object, part, size, 1);
+                hit = Obj_solid_collide(entry->object, *target, entry->object, part, size, 1);
                 break;
             case 4:
             case 6:
@@ -105,7 +105,7 @@ void func_80051BE4(void) {
                 Hit_stand_in_body.speed.z = 0;
                 Hit_stand_in_body.shape = entry->object->shape;
                 Hit_stand_in_body.model = entry->object->model;
-                hit = func_80052970((u8 *)&Hit_stand_in_body - 0x14, *target, -1, 1);
+                hit = Obj_boxes_push((u8 *)&Hit_stand_in_body - 0x14, *target, -1, 1);
                 break;
             case 5:
             case 7:
@@ -123,7 +123,7 @@ void func_80051BE4(void) {
                 Hit_stand_in_body.speed.z = 0;
                 Hit_stand_in_body.shape = entry->object->shape;
                 Hit_stand_in_body.model = entry->object->model;
-                hit = func_80051F08((u8 *)&Hit_stand_in_body - 0x14, *target, entry->object, -1, size, 1);
+                hit = Obj_solid_collide((u8 *)&Hit_stand_in_body - 0x14, *target, entry->object, -1, size, 1);
                 break;
             }
             if (hit != 0) {
@@ -141,8 +141,8 @@ void func_80051BE4(void) {
         count = 0;
         target++;
     }
-    D_80098894 = D_800BC058;
-    D_80098898 = D_800BC360;
+    Obj_solid_list_end = Obj_solid_list;
+    Obj_mover_list_end = Obj_mover_list;
 }
 
 #define actor ((Actor_80051F08 *)arg1)
@@ -154,9 +154,9 @@ void func_80051BE4(void) {
     (((moved) == 0 || ((step) ^ (moved)) < 0) && ABS_80051F08((step) - (moved)) - 0x80000 > ABS_80051F08(moved))
 /* Tests an object against a solid object: pushes it out, lets it stand and ride on top, and hurts the
    player when squeezed (damage is added to the hit word). flags 0 means the solid's angles are applied.
-   Returns the hit bits of func_80052B04, 0x4000 when the object has just left what it rode on (it keeps that
+   Returns the hit bits of Obj_boxes_point_push, 0x4000 when the object has just left what it rode on (it keeps that
    thing's speed), or 0 when there is no contact or it cannot be resolved. */
-s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s32 flags) {
+s32 Obj_solid_collide(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s32 flags) {
     typedef struct {
         s32 x;
         s32 y;
@@ -196,14 +196,14 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
         s32 damage;
     } Actor_80051F08;
     extern s32 D_80098AC4[];
-    void func_800536B0();
-    void func_8004B3C0();
+    void Obj_point_get_fixed();
+    void Map_body_box_set();
     s32 Obj_class_from_id();
-    s32 func_80052674();
+    s32 Obj_boxes_floor_find();
     void RotMatrixYXZ();
     void Vec_rotate_about();
-    void func_800534E0();
-    s32 func_80052B04();
+    void Obj_prev_pos_carry();
+    s32 Obj_boxes_point_push();
     void Vec_fixed_to_short();
     s32 matrix[8];
     Vec_80051F08 now;
@@ -222,10 +222,10 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
     s32 wasAirborne;
 
     wasAirborne = actor->airborne;
-    func_800536B0(arg0, &from, &to, index);
-    func_8004B3C0(actor->offset);
+    Obj_point_get_fixed(arg0, &from, &to, index);
+    Map_body_box_set(actor->offset);
     flat = (Obj_class_from_id(actor->kind) == 0) << 15;
-    if (func_80052674(actor, arg0, &from, flags, flat) == 0) {
+    if (Obj_boxes_floor_find(actor, arg0, &from, flags, flat) == 0) {
         if (actor->riding != 0 && owner == actor->carriedBy) {
             throw.x = carrier->speed.x;
             throw.y = carrier->speed.y;
@@ -277,8 +277,8 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
     step.z = from.z - to.z;
     *(s8 *)0x1F8000F6 = actor->airborne;
     *(s8 *)0x1F8000F7 = actor->riding;
-    func_800534E0(arg0, actor, &from, &to, &now, &before);
-    hit = func_80052B04(arg0, &from, &now, &before, flags, flat);
+    Obj_prev_pos_carry(arg0, actor, &from, &to, &now, &before);
+    hit = Obj_boxes_point_push(arg0, &from, &now, &before, flags, flat);
     if (hit > 0) {
         if (SQUEEZED_80051F08(step.x, moved.x) || SQUEEZED_80051F08(step.y, moved.y)
             || SQUEEZED_80051F08(step.z, moved.z)) {
@@ -298,7 +298,7 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
     }
     actor->fine.x = now.x;
     actor->fine.z = now.z;
-    if (func_80052674(actor, arg0, &from, flags, flat) != 0) {
+    if (Obj_boxes_floor_find(actor, arg0, &from, flags, flat) != 0) {
         if (D_80098AC4[0] - 0x40000 < actor->fine.y && actor->fine.y < D_80098AC4[0] + 0x200000
             && actor->airborne == 0) {
             actor->fine.y = D_80098AC4[0];
@@ -323,10 +323,10 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
 #undef SQUEEZED_80051F08
 #undef actor
 
-/* Called with a solid object that is going away: runs func_80052644 on every live player, actor, big actor
+/* Called with a solid object that is going away: runs Obj_rider_release on every live player, actor, big actor
    and shot, which stops the ones riding on it from riding. */
-void func_80052528(void *carrier) {
-    extern s32 D_8009888C;
+void Obj_riders_release(void *carrier) {
+    extern s32 Player_live_bits;
     extern s32 Actor_live_bits;
     extern s32 Big_actor_live_bits;
     extern s32 Shot_live_bits;
@@ -334,37 +334,37 @@ void func_80052528(void *carrier) {
     extern u8 Actor_pool[];
     extern u8 D_800C3580[];
     extern u8 Shot_pool[];
-    void func_80052644();
+    void Obj_rider_release();
     u8 *actor;
     s32 used;
     s32 i;
 
-    used = D_8009888C;
+    used = Player_live_bits;
     actor = Player_work;
     for (i = 0; i < 2; i++, actor += 0x5F4) {
         if ((used << i) < 0) {
-            func_80052644(carrier, actor);
+            Obj_rider_release(carrier, actor);
         }
     }
     actor = Actor_pool;
     used = Actor_live_bits;
     for (i = 0; i < 0x10; i++, actor += 0x3C0) {
         if ((used << i) < 0) {
-            func_80052644(carrier, actor);
+            Obj_rider_release(carrier, actor);
         }
     }
     actor = D_800C3580;
     used = Big_actor_live_bits;
     for (i = 0; i < 4; i++, actor += 0x5A4) {
         if ((used << i) < 0) {
-            func_80052644(carrier, actor);
+            Obj_rider_release(carrier, actor);
         }
     }
     actor = Shot_pool;
     used = Shot_live_bits;
     for (i = 0; i < 0x20; i++, actor += 0x10C) {
         if ((used << i) < 0) {
-            func_80052644(carrier, actor);
+            Obj_rider_release(carrier, actor);
         }
     }
 }

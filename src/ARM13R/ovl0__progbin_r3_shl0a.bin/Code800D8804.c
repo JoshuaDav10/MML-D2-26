@@ -1,16 +1,16 @@
 #include "common.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
-   the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
+   the shot's mode (byte 8), then hands the shot to Obj_mover_add, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
 void Weapon_shot_run_queued(void *record) {
     extern s32 Weapon10_bomb_mode_tbl[];
-    void func_80051BAC();
+    void Obj_mover_add();
     u8 *shot = record;
 
     ((void (*)())Weapon10_bomb_mode_tbl[shot[8]])(shot);
-    func_80051BAC(shot);
+    Obj_mover_add(shot);
 }
 
 #include "types.h"

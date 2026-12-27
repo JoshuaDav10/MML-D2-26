@@ -258,3 +258,4 @@ ST1B,D_8010DB10,Scene48_camera_script,Camera script of scene 0x48,yes
 ST1B,D_8010DCF0,Scene48_actor_entry,Scene actor entries of scene 0x48,yes
 ST1B,D_8010DD68,Scene48_cue_tbl,Cue list of scene 0x48: shots 1 to 11,yes
 ST1D,D_80114A80,Big_actor14_rush_step_tbl,Steps of big actor 0x14 rush by byte 0xB,yes
+ST06,D_8012B91E,Shot29_corner_turn_tbl,The second number of each pair of Shot29_corner_tbl: turn a frame,yes

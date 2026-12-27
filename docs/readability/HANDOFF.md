@@ -39,6 +39,10 @@ Figures come from commands, never from this page:
 ./mml polish status --lane chatgpt
 ```
 
+**CORRECTION, 2026-12-27:** the list below is out of date. Every program is
+read and second-read, and the names are applied. NEXT-STEPS says what is
+left.
+
 In words, on the day this was written:
 
 - **Read and second-read:** the first half of the main program, and all

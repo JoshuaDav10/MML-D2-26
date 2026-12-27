@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern void (*D_8008A220[])(void);
+extern void (*Effect81_mode_tbl[])(void);
 
 /* Entry of effect kind 0x81 (a model that grows and darkens): runs the routine for the effect's mode (byte 8). */
-void func_8004495C(u8 *effect) {
-    D_8008A220[effect[0x8]]();
+void Effect81_main(u8 *effect) {
+    Effect81_mode_tbl[effect[0x8]]();
 }

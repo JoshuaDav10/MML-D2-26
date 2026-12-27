@@ -37,7 +37,7 @@ extern StageTexRect Map_area_grids[];
 void Bg_init(s32);
 void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
-void func_8005DC10(s32);
+void Area_map_set(s32);
 
 /* Sets up the area being entered: background layers from the area's table, the map grid record at
  * 0x1F800040 (cells and block records), the objects of its placement list and its block looks.
@@ -62,7 +62,7 @@ void Stage_area_enter(void) {
     STAGE_TEX_SLOT->table = D_80100DA4[area];
     Obj_list_create(list, Area_change_pos_from_list);
     Area_look_load(&D_80100E20[D_80100EF8[*area_no]], &D_80100DA8[*area_no]);
-    func_8005DC10(0);
+    Area_map_set(0);
 }
 
 extern M2C_UNK Sce_area_work;
@@ -215,8 +215,8 @@ void Scene47_main(u8 *scene) {
     extern u8 Title_task[];
     extern s8 D_80098AA9;
     extern s8 Camera_mode;
-    s32 func_80042238();
-    M2C_UNK func_80042314();
+    s32 Pl_control_take_try();
+    M2C_UNK Pl_control_return();
     M2C_UNK Sound_seq_stop_all();
     M2C_UNK Cd_xa_control();
     M2C_UNK Cd_xa_play();
@@ -231,7 +231,7 @@ void Scene47_main(u8 *scene) {
 
     switch (scene[4]) {
     case 0:
-        if (func_80042238(Player_work) != 0) {
+        if (Pl_control_take_try(Player_work) != 0) {
             Sce_camera_start(0, 0, 0);
             scene[4]++;
         }
@@ -270,7 +270,7 @@ void Scene47_main(u8 *scene) {
         if (scene[4] == 0xA && Screen_fade_state == 0) {
             Obj_work_flag_change(0x56, 0x80);
             Cd_xa_control(0, 1, 0);
-            func_80042314(Player_work);
+            Pl_control_return(Player_work);
             Camera_mode = 1;
             Camera_reset();
             D_800C1B92[0] &= 0x7F;

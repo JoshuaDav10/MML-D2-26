@@ -8,7 +8,7 @@
    in base's turned frame. Returns 0 when there is none or the actor is more than 32 units
    above it; otherwise the height is left in D_80098AC4 (16.16). y grows downwards. flat is
    not used. */
-s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
+s32 Obj_boxes_floor_find(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
     typedef struct {
         s32 x;
         s32 y;
@@ -55,7 +55,7 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
     typedef struct { s32 v; } Word_80052674;
     typedef struct { s32 x; s32 y; } Pair_80052674;
     typedef struct { u8 b[8]; } Copy_80052674;
-    extern s32 (*D_8008AA24[])();
+    extern s32 (*Map_shape_check_tbl[])();
     extern Pair_80052674 D_80098AC0;
     extern Word_80052674 D_80098AC4;
     extern Word_80052674 D_80098AC8;
@@ -63,7 +63,7 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
     void RotMatrixYXZ();
     void Vec_rotate_about();
     void Vec_fixed_to_short();
-    void func_8004A060();
+    void Map_slab_shape_apply();
     Box_80052674 box;
     s32 matrix[8];
     Pos_80052674 turn;
@@ -97,12 +97,12 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
             box.back = *(u16 *)0x1F8000E4 + cell->back;
         } while (0);
         slab = cell->slabs;
-        if (D_8008AA24[(slab->attr & 0xF0) >> 4](&box, slab->attr) != 0) {
+        if (Map_shape_check_tbl[(slab->attr & 0xF0) >> 4](&box, slab->attr) != 0) {
             count = cell->count;
             do {
                 box.low = *(u16 *)0x1F8000E2 + slab->low;
                 box.high = *(u16 *)0x1F8000E2 + slab->high;
-                func_8004A060(&box, slab->attr);
+                Map_slab_shape_apply(&box, slab->attr);
                 if (box.low < floor && *(s16 *)0x1F8000C2 <= box.high) {
                     floor = box.low;
                 }
@@ -130,9 +130,9 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
 
 /* Tests an actor against the collision boxes of another object and pushes it out. index picks
    a point of that object (-1: the object itself). Writes the corrected axes of the actor's
-   position and returns the bits of func_80052B04, or 0 when the actor is not over the
+   position and returns the bits of Obj_boxes_point_push, or 0 when the actor is not over the
    boxes. */
-s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
+s32 Obj_boxes_push(void *arg0, void *arg1, s32 index, s32 flags) {
     typedef struct {
         s32 x;
         s32 y;
@@ -150,12 +150,12 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
         u8 pad44[0x34];
         s32 offset;
     } Actor_80052970;
-    void func_800536B0();
-    void func_8004B3C0();
+    void Obj_point_get_fixed();
+    void Map_body_box_set();
     s32 Obj_class_from_id();
-    s32 func_80052674();
-    void func_800534E0();
-    s32 func_80052B04();
+    s32 Obj_boxes_floor_find();
+    void Obj_prev_pos_carry();
+    s32 Obj_boxes_point_push();
     void Vec_fixed_to_short();
     Actor_80052970 *actor = arg1;
     s32 unused[8];
@@ -167,15 +167,15 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
     s32 flat;
     s32 hit;
 
-    func_800536B0(arg0, &from, &to, index);
-    func_8004B3C0(actor->offset);
+    Obj_point_get_fixed(arg0, &from, &to, index);
+    Map_body_box_set(actor->offset);
     hit = 0;
     flat = (Obj_class_from_id(actor->kind) == 0) << 15;
-    if (func_80052674(actor, arg0, &from, flags, flat) != 0) {
+    if (Obj_boxes_floor_find(actor, arg0, &from, flags, flat) != 0) {
         now = actor->fine;
         before = actor->prevFine;
-        func_800534E0(arg0, actor, &from, &to, &now, &before);
-        hit = func_80052B04(arg0, &from, &now, &before, flags, flat);
+        Obj_prev_pos_carry(arg0, actor, &from, &to, &now, &before);
+        hit = Obj_boxes_point_push(arg0, &from, &now, &before, flags, flat);
         if (hit != 0) {
             if (hit & 0x300) {
                 actor->fine.x = now.x;
@@ -202,7 +202,7 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
    (1 to 6) in the low byte and bits 0x100 to 0x2000 for the axes corrected. With flags 0 it
    works in the object's turned frame. Slabs with flag bit 0x8000 are skipped unless flat is
    0x8000, which callers set for the player only. */
-s32 func_80052B04(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32 flat) {
+s32 Obj_boxes_point_push(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32 flat) {
     typedef struct {
         s32 x;
         s32 y;
@@ -243,12 +243,12 @@ s32 func_80052B04(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32
         u8 pad5C[0x2C];
         Cell_80052B04 **shape;
     } Actor_80052B04;
-    extern s32 (*D_8008AA24[])();
+    extern s32 (*Map_shape_check_tbl[])();
     void RotMatrix();
     void RotMatrixYXZ();
     void Vec_rotate_about();
     void Vec_fixed_to_short();
-    s32 func_8004BDC8();
+    s32 Map_slab_push_out();
     s32 matrix[8];
     Pos_80052B04 turn;
     Pos_80052B04 start;
@@ -306,7 +306,7 @@ again:
             box.back = PAD_80052B04(0x1F8000E4) + cell->back;
         } while (0);
         slab = cell->slabs;
-        kind = D_8008AA24[(slab->attr & 0xF0) >> 4](&box, slab->attr);
+        kind = Map_shape_check_tbl[(slab->attr & 0xF0) >> 4](&box, slab->attr);
         if (kind == 0) {
             hit = 0;
         } else {
@@ -315,7 +315,7 @@ again:
                 if (!(slab->flags & (flat ^ 0x8000) & 0x8000)) {
                     box.low = PAD_80052B04(0x1F8000E2) + slab->low;
                     box.high = PAD_80052B04(0x1F8000E2) + slab->high;
-                    hit = func_8004BDC8(&box, slab->attr, kind);
+                    hit = Map_slab_push_out(&box, slab->attr, kind);
                     if (hit != 0) {
                         goto found;
                     }
@@ -444,7 +444,7 @@ clear:
    last frame, turns the actor's position about it by the change of its angles (skipped while its
    x and y angles are both 0), and adds the change of heading. Nothing is done for an object
    with id 0x80 or more. */
-void func_80053158(void *arg0, void *arg1) {
+void Obj_carry(void *arg0, void *arg1) {
     typedef struct {
         s32 x;
         s32 y;
@@ -506,9 +506,9 @@ void func_80053158(void *arg0, void *arg1) {
     }
 }
 
-/* The same as func_80053158 for the player's place (0x428), the position a scene holds the
+/* The same as Obj_carry for the player's place (0x428), the position a scene holds the
    player at, and its heading at 0x442. */
-void func_8005331C(void *arg0, void *arg1) {
+void Pl_place_carry(void *arg0, void *arg1) {
     typedef struct {
         s32 x;
         s32 y;
@@ -580,7 +580,7 @@ void func_8005331C(void *arg0, void *arg1) {
 /* Moves the actor's previous position (result) by the movement and turn of the object that
    carries it, so that the box test sees only the actor's own movement. now and before are a
    point of that object, start the actor's position now. */
-void func_800534E0(void *arg0, void *unused, void *now, void *before, void *start, void *result) {
+void Obj_prev_pos_carry(void *arg0, void *unused, void *now, void *before, void *start, void *result) {
 #define p ((Vec_800534E0 *)now)
 #define s ((Vec_800534E0 *)result)
     typedef struct {
@@ -638,7 +638,7 @@ void func_800534E0(void *arg0, void *unused, void *now, void *before, void *star
 
 /* Fetches an object's position and previous position as 16.16. With an index of 0 or more it
    uses that point of the list at 0x180 instead, moved back by as much as the object moved. */
-void func_800536B0(void *arg, void *now, void *before, s32 index) {
+void Obj_point_get_fixed(void *arg, void *now, void *before, s32 index) {
     typedef struct {
         s32 x;
         s32 y;

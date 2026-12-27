@@ -29,7 +29,7 @@ typedef struct PL_WORK {
     u8 xB6[0xBD - 0xB6];
     u8 xBD;
     u8 xBE[0x100 - 0xBE];
-    u8 x100;      // level threshold (Pl_arm_run_check compares vs D_80089A84 column)
+    u8 x100;      // level threshold (Pl_arm_run_check compares vs Pl_arm_pose_tbl column)
     u8 x101[0x108 - 0x101];
     u16 x108;     // cleared by Pl_input_aim with x9/xA
     u8 x10A[0x10C - 0x10A];
@@ -64,7 +64,7 @@ typedef struct PL_WORK {
     u8 x16B;      // flag byte (Pl_dash_try tests bit 1)
     u8 x16C[0x170 - 0x16C];
     s8 weapon_right_no;
-    s8 x171;      // left/special weapon slot (indexes the D_80089A84 stride-12 table)
+    s8 x171;      // left/special weapon slot (indexes the Pl_arm_pose_tbl stride-12 table)
     u8 x172[0x174 - 0x172];
     s8 x174;      // weapon-arm flags (Pl_arm_run_check masks 0xC0)
     u8 x175[0x449 - 0x175];

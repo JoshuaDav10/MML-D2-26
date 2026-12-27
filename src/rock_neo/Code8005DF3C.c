@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern s16 D_800986F8;
-extern s16 D_800986FC;
+extern s16 Area_map_scroll_x;
+extern s16 Area_map_scroll_y;
 
 /* Centres the full-screen map again: clears its scroll offset. */
-unknown_t func_8005DF3C(void) {
-    D_800986F8 = 0;
-    D_800986FC = 0;
+unknown_t Area_map_scroll_reset(void) {
+    Area_map_scroll_x = 0;
+    Area_map_scroll_y = 0;
 }

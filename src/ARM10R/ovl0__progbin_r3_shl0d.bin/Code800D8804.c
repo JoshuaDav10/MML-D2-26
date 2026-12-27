@@ -103,12 +103,12 @@ void Weapon13_beam_step(u8 *shot) {
  * player is still busy firing, else 1.
  */
 s32 Weapon_fire_stop_check(void) {
-    s32 func_8004324C();
+    s32 Pl_arm_busy_check();
     extern u8 Player_work[];
     extern u16 D_800B52CC;
     extern u16 D_800B52EC;
 
-    if ((D_800B52CC & D_800B52EC) && func_8004324C(Player_work) != 0) {
+    if ((D_800B52CC & D_800B52EC) && Pl_arm_busy_check(Player_work) != 0) {
         return 0;
     }
     return 1;
@@ -220,7 +220,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D9010;
  * Returns 0 when the whole length is clear.
  */
 s32 Weapon13_beam_map_trace(u8 *shot) {
-    s32 func_80049C54();
+    s32 Map_move_check();
     u8 *Effect_alloc();
     extern u8 Weapon13_beam_box[];
     Vector_800D9010 step;
@@ -240,7 +240,7 @@ s32 Weapon13_beam_map_trace(u8 *shot) {
         point.x = (*(s32 *)(shot + 0x1C) + step.x * i) >> 16;
         point.y = (*(s32 *)(shot + 0x20) + step.y * i) >> 16;
         point.z = (*(s32 *)(shot + 0x24) + step.z * i) >> 16;
-        if (func_80049C54(&next, &point, Weapon13_beam_box, 0xFFFF) != 0) {
+        if (Map_move_check(&next, &point, Weapon13_beam_box, 0xFFFF) != 0) {
             if ((*(u16 *)0x1F800002 & 3) == 0) {
                 spark = Effect_alloc();
                 if (spark != 0) {

@@ -9,7 +9,7 @@ extern u8 D_8008A6CE;
 extern u8 D_8008A6CF;
 
 /* Starts the flat sprite animation of effect kind 0x88: first row of its frame table. */
-void func_80047C84(void *effect) {
+void Effect88_anim_init(void *effect) {
     M2C_FIELD(effect, s8 *, 9) = 0;
     M2C_FIELD(effect, u8 *, 0xA) = (u8) D_8008A6CD;
     M2C_FIELD(effect, s32 *, 0x14) = (s32) D_8008A6C8;
@@ -19,7 +19,7 @@ void func_80047C84(void *effect) {
 }
 
 /* Steps the flat sprite animation of effect kind 0x88 and frees the effect at the row with no hold time. */
-void func_80047CD8(u8 *effect) {
+void Effect88_anim_run(u8 *effect) {
     void Effect_free();
     u8 frame;
 

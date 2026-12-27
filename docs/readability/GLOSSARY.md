@@ -221,3 +221,11 @@ entry 5's rows (the same rows, 4 bytes on), not a table of its own.
 - Code that weapon programs share with stage programs is not named after
   the weapon: `Obj_move_accel_limited` and `Effect19_fill` are in ARM05R and
   in eight stage programs.
+
+## Words settled while the stage programs were read (added 2026-12-27)
+
+The list, with what each word stands for, is under "Words settled" in the
+last section of [names/claude-notes.md](../../names/claude-notes.md): cues and
+scene steps, scene actor sets, area routines by story phase, exit locks, the
+two face tracks, examine box and body box, townspeople, life shield, stage
+gauge.

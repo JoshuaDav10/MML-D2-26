@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Mode 0 of effect kind 0x84 (a sparkle): first frame and random spin. The scale comes from byte 0xC in
  * sixteenths; variant 0 sets it to 12. */
-void func_800450B0(u8 *effect) {
+void Effect84_init(u8 *effect) {
     extern u8 D_8008A26C;
     extern u8 D_8008A26D;
     extern u8 D_8008A278;
@@ -27,7 +27,7 @@ void func_800450B0(u8 *effect) {
 }
 
 /* Mode 1 of effect kind 0x84: steps the sparkle and frees it after six frames. */
-void func_80045170(u8 *effect) {
+void Effect84_play(u8 *effect) {
     extern u8 D_8008A26C[];
     extern u8 D_8008A26D[];
     extern u8 D_8008A278[];

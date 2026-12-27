@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern s32 D_800989E0;
+extern s32 Text_arg_time;
 
 /* Stores the time (in frames) that the next message prints. */
-void func_8005C230(s32 frames) {
-    D_800989E0 = frames;
+void Text_arg_time_set(s32 frames) {
+    Text_arg_time = frames;
 }
