@@ -218,6 +218,7 @@ void func_801004C8(u8 *actor) {
     actor[0x23] = frames[*(s8 *)(actor + 0xE) * 2 + 1];
 }
 
+/* Frees the effect record. The argument is passed through to Effect_free untouched. */
 void func_801005B0(void) {
     Effect_free();
 }
@@ -253,6 +254,7 @@ void func_801005E8(u8 *actor) {
     }
 }
 
+/* Frees the effect record. The argument is passed through to Effect_free untouched. */
 void func_801006A0(void) {
     Effect_free();
 }
@@ -415,7 +417,7 @@ void func_80100BC0(u8 *actor) {
 
 void Obj_anim_set(void *, s32, s32);
 
-/* On the first step, starts animation 18 and advances. */
+/* On the first step starts animation 18; after that does nothing. */
 void func_80100C0C(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 18, 0);
@@ -423,7 +425,7 @@ void func_80100C0C(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 19 and advances. */
+/* Starts animation 19 once and lets it run. */
 void func_80100C58(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 19, 0);
@@ -431,7 +433,7 @@ void func_80100C58(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 20 and advances. */
+/* On the first step starts animation 20; after that does nothing. */
 void func_80100CA4(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 20, 0);
@@ -471,7 +473,7 @@ void func_80100D70(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 23 and advances. */
+/* On the first step starts animation 23; after that does nothing. */
 void func_80100DCC(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 23, 0);
@@ -479,7 +481,7 @@ void func_80100DCC(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 24 and advances. */
+/* On the first step starts animation 24; after that does nothing. */
 void func_80100E18(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 24, 0);
@@ -487,7 +489,7 @@ void func_80100E18(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 25 and advances. */
+/* On the first step starts animation 25; after that does nothing. */
 void func_80100E64(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 25, 0);
@@ -762,7 +764,7 @@ void func_80101644(actor)
     actor[8]++;
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void func_801016B8(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -794,7 +796,7 @@ void func_8010179C(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void func_801017E8(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -802,7 +804,7 @@ void func_801017E8(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 6 and advances. */
+/* On the first step starts animation 6; after that does nothing. */
 void func_80101834(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 6, 0);
@@ -810,7 +812,7 @@ void func_80101834(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 7 and advances. */
+/* On the first step starts animation 7; after that does nothing. */
 void func_80101880(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 7, 0);
@@ -818,7 +820,7 @@ void func_80101880(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 8 and advances. */
+/* On the first step starts animation 8; after that does nothing. */
 void func_801018CC(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 8, 0);

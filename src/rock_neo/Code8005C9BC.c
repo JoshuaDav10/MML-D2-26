@@ -1,14 +1,17 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Draws the life gauge, its face icon and the life units of the player. */
-void func_8005C9BC(void *arg) {
+/* Draws the life gauge of the status display: a frame as tall as the maximum life (player 0xB0),
+   one mark for every 16 points of life (0x6E) plus a partial one, and the face icon, whose frames
+   follow the panel's state byte. A blinking picture is added while panel byte 0xC is set; 1 lasts
+   one frame. */
+void func_8005C9BC(void *panel) {
     typedef struct {
         u8 pad0[8];
         s8 frame;
         s8 timer;
         u8 padA[2];
-        u8 talking;
+        u8 warn;
         u8 state;
         u8 placed;
         u8 padF[5];
@@ -26,7 +29,7 @@ void func_8005C9BC(void *arg) {
         u8 pad0[0x6E];
         s16 life;
         u8 pad70[0x40];
-        s16 amount;
+        s16 lifeMax;
     } Player_8005C9BC;
     extern s32 D_80098B18;
     extern u8 D_80098020[];
@@ -39,8 +42,8 @@ void func_8005C9BC(void *arg) {
     extern Sprite_8005C9BC D_8008D570[];
     extern Sprite_8005C9BC D_8008D5E8[];
     extern Sprite_8005C9BC D_8008D5FC[];
-    void func_8005D298(void *arg, s32 x, s32 y, u16 size);
-    Gauge_8005C9BC *gauge = arg;
+    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    Gauge_8005C9BC *gauge = panel;
     s32 x;
     s32 y;
     s32 face;
@@ -62,11 +65,11 @@ void func_8005C9BC(void *arg) {
     if (++gauge->frame >= 12) {
         gauge->frame = 0;
     }
-    if (gauge->talking) {
+    if (gauge->warn) {
         func_8005D298(&D_8008D570[D_80098020[gauge->frame]], x, y, 0);
     }
-    if (gauge->talking == 1) {
-        gauge->talking = 0;
+    if (gauge->warn == 1) {
+        gauge->warn = 0;
     }
     switch (gauge->state) {
     case 0:
@@ -91,7 +94,7 @@ void func_8005C9BC(void *arg) {
         face = 0;
         break;
     }
-    fill = (Player_work.amount >> 4) * 5 - 10;
+    fill = (Player_work.lifeMax >> 4) * 5 - 10;
     func_8005D298(&D_8008D37C[face][0], (s16)x, (s16)(y - fill), 0);
     func_8005D298(&D_8008D37C[face][2], (s16)x, (s16)y, 0);
     func_8005D298(&D_8008D37C[face][1], (s16)x, (s16)(y - fill), D_8008D398[face].size | (fill << 8));
@@ -110,8 +113,10 @@ void func_8005C9BC(void *arg) {
     func_8005D298(D_8008D3CC[face], x, (s16)(y - fill), ((fill + 0x10) << 8) | 0x10);
 }
 
-/* Draws the energy gauge of the weapon the player has selected. */
-void func_8005CCF4(void *arg) {
+/* Draws the ammo gauge of the equipped weapon (player 0x170): the maximum for its ammo level and the
+   ammo left, each scaled by the weapon's shift. A maximum of 0x7FFF draws the unlimited picture
+   instead. */
+void func_8005CCF4(void *panel) {
     typedef struct {
         u8 pad0[0xD];
         u8 shaken;
@@ -131,7 +136,7 @@ void func_8005CCF4(void *arg) {
     } Weapon_8005CCF4;
     typedef struct {
         s16 unk0;
-        s16 cost;
+        s16 full;
         u8 pad4[4];
     } Level_8005CCF4;
     extern s32 D_80098B18;
@@ -145,19 +150,19 @@ void func_8005CCF4(void *arg) {
     extern Sprite_8005CCF4 D_8008D660[];
     extern u16 D_8008D668[];
     extern Sprite_8005CCF4 D_8008D674[];
-    void func_8005D298(void *arg, s32 x, s32 y, u16 size);
-    Gauge_8005CCF4 *gauge = arg;
+    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    Gauge_8005CCF4 *gauge = panel;
     u8 *player = (u8 *)&Player_work;
     s32 x;
     s32 y;
     s32 shake;
     s32 weapon;
-    s32 cost;
+    s32 full;
     u8 *slot;
-    s32 count;
+    s32 filled;
     s32 shift;
     Level_8005CCF4 **table;
-    s32 none; /* 0x7FFF in the table: draw the other sprite, no cost */
+    s32 none; /* 0x7FFF in the table: draw the other sprite, no full */
     s32 left;
     s32 ammo;
     s32 unused[2]; /* never used: only gives the original's frame size */
@@ -187,35 +192,37 @@ void func_8005CCF4(void *arg) {
     }
     weapon = *(s8 *)(player + 0x170);
     slot = player + weapon * 8;
-    cost = table[weapon][*(s8 *)(slot + 0x4F5)].cost;
+    full = table[weapon][*(s8 *)(slot + 0x4F5)].full;
     shift = D_80089A8C[weapon].shift;
     ammo = *(s16 *)(slot + 0x4FA) - 1;
-    count = (ammo + ((1 << shift) >> 16)) << 16 >> shift;
-    if (cost == none) {
+    filled = (ammo + ((1 << shift) >> 16)) << 16 >> shift;
+    if (full == none) {
         func_8005D298(D_8008D674, left, (s16)(y + shake), 0);
     } else {
         /* Equal arms again: the test only keeps table in use up to here, which picks its register. */
-        if ((s32)table != cost) {
-            cost = cost << 16 >> shift;
+        if ((s32)table != full) {
+            full = full << 16 >> shift;
         } else {
-            cost = cost << 16 >> shift;
+            full = full << 16 >> shift;
         }
-        if (count != 0) {
-            func_8005D298(&D_8008D638[0], left, (s16)(y + shake - count + 1), D_8008D640[0] | ((count - 1) << 8));
-            func_8005D298(&D_8008D638[1], left, (s16)(y + shake - count), 0);
+        if (filled != 0) {
+            func_8005D298(&D_8008D638[0], left, (s16)(y + shake - filled + 1), D_8008D640[0] | ((filled - 1) << 8));
+            func_8005D298(&D_8008D638[1], left, (s16)(y + shake - filled), 0);
         }
-        func_8005D298(D_8008D660, left, (s16)(y + shake - cost), D_8008D668[0] | (cost << 8));
+        func_8005D298(D_8008D660, left, (s16)(y + shake - full), D_8008D668[0] | (full << 8));
     }
-    func_8005D298(D_8008D624, x, (s16)(y + shake - cost), 0);
+    func_8005D298(D_8008D624, x, (s16)(y + shake - full), 0);
 }
 
-/* Draws one of the right-aligned gauges for a character's amount and capacity. */
-void func_8005CEFC(void *arg) {
+/* Draws a life bar that grows leftward for the panel's owner: the frame is sized by the maximum (owner
+   0xB0) and the bar by the life left (0x6E), both scaled by the high four bits of panel byte 0xC.
+   The low four bits pick the picture set. */
+void func_8005CEFC(void *panel) {
     typedef struct {
         u8 pad0[0x6E];
-        s16 capacity;
+        s16 current;
         u8 pad70[0x40];
-        s16 amount;
+        s16 max;
     } Owner_8005CEFC;
     typedef struct {
         u8 pad0[0xC];
@@ -243,29 +250,29 @@ void func_8005CEFC(void *arg) {
     extern Size_8005CEFC D_8008D6BA[];
     extern Size_8005CEFC D_8008D6CE[];
     extern Size_8005CEFC D_8008D6E2[];
-    void func_8005D298(void *arg, s32 x, s32 y, u16 size);
-    void func_8005D39C(void *arg, s32 x, s32 y, u16 size, u32 color);
-    Gauge_8005CEFC *gauge = arg;
+    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    void func_8005D39C(void *panel, s32 x, s32 y, u16 size, u32 color);
+    Gauge_8005CEFC *gauge = panel;
     s32 length;
     s32 fill;
     s32 shift;
     s32 step;
-    s32 capacity;
+    s32 current;
     s32 kind;
     s32 x;
     s16 left;
     s32 y;
 
     D_80098B18 |= 4;
-    capacity = gauge->owner->capacity;
+    current = gauge->owner->current;
     shift = gauge->style >> 4;
     step = (1 << shift) - 1;
-    if (capacity > 0) {
-        length = (u32)(capacity + step) >> shift;
+    if (current > 0) {
+        length = (u32)(current + step) >> shift;
     } else {
         length = 0;
     }
-    fill = gauge->owner->amount >> shift;
+    fill = gauge->owner->max >> shift;
     kind = gauge->style & 0xF;
     if (gauge->placed) {
         x = gauge->x;
@@ -288,12 +295,13 @@ void func_8005CEFC(void *arg) {
     func_8005D298(&D_8008D688[kind][2], left, (s16)y, (D_8008D6BA[kind].size << 8) | fill);
 }
 
-/* Draws the horizontal gauge for the current amount and capacity in the game work area. */
-void func_8005D0FC(void *arg) {
+/* Draws a bar that grows rightward for the pair in Game_work 0x5C (amount now) and 0x5E (maximum),
+   scaled by panel byte 0xC. What the pair measures is unknown. */
+void func_8005D0FC(void *panel) {
     typedef struct {
         u8 pad0[0x5C];
-        s16 capacity;
-        s16 amount;
+        s16 current;
+        s16 max;
     } Game_8005D0FC;
     typedef struct {
         u8 pad0[0xC];
@@ -315,8 +323,8 @@ void func_8005D0FC(void *arg) {
     extern u16 D_8008D782[];
     extern u16 D_8008D796[];
     extern u16 D_8008D7AA[];
-    void func_8005D298(void *arg, s32 x, s32 y, u16 size);
-    Gauge_8005D0FC *gauge = arg;
+    void func_8005D298(void *panel, s32 x, s32 y, u16 size);
+    Gauge_8005D0FC *gauge = panel;
     s32 length;
     s32 shift;
     s32 step;
@@ -327,12 +335,12 @@ void func_8005D0FC(void *arg) {
     D_80098B18 |= 4;
     shift = gauge->shift;
     step = (1 << shift) - 1;
-    if (Game_work.capacity > 0) {
-        length = (u32)(Game_work.capacity + step) >> shift;
+    if (Game_work.current > 0) {
+        length = (u32)(Game_work.current + step) >> shift;
     } else {
         length = 0;
     }
-    fill = Game_work.amount >> shift;
+    fill = Game_work.max >> shift;
     if (gauge->placed) {
         x = gauge->x;
         y = gauge->y;
@@ -353,8 +361,9 @@ void func_8005D0FC(void *arg) {
     func_8005D298(&D_8008D750[2], (s16)x, (s16)y, (D_8008D782[0] << 8) | fill);
 }
 
-/* Builds a textured quad from a sprite record at (x, y), optionally resized, and links it into the ordering table. */
-void func_8005D298(void *arg, s32 x, s32 y, u16 size)
+/* Queues one textured rectangle of the status display at (x, y) plus the record's offset. A size that
+   is not 0 replaces width (low byte) and height (high byte); the texture area stays the same. */
+void func_8005D298(void *record, s32 x, s32 y, u16 size)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005D298;
     typedef struct { u32 color; s16 x, y, w, h; u8 u, v; u16 clut; s16 pad10; u16 tpage; } Sprite_8005D298;
@@ -366,7 +375,7 @@ void func_8005D298(void *arg, s32 x, s32 y, u16 size)
         s16 x3, y3; u8 u3, v3; u16 pad2;
     } Prim_8005D298;
     extern u8 *Draw_buf_now;
-    Sprite_8005D298 *sprite = arg;
+    Sprite_8005D298 *sprite = record;
     s32 offX = sprite->x;
     s32 offY = sprite->y;
     s32 width = sprite->w;
@@ -418,8 +427,8 @@ void func_8005D298(void *arg, s32 x, s32 y, u16 size)
     ((Tag_8005D298 *)(Draw_buf_now + 0x78))->addr = (u32)prim;
 }
 
-/* Builds a textured quad from a sprite record at (x, y), optionally resized, with a given colour, and links it into the ordering table. */
-void func_8005D39C(void *arg, s32 x, s32 y, u16 size, u32 color)
+/* The same as func_8005D298 but with the given colour instead of the record's. */
+void func_8005D39C(void *record, s32 x, s32 y, u16 size, u32 color)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005D39C;
     typedef struct { u32 color; s16 x, y, w, h; u8 u, v; u16 clut; s16 pad10; u16 tpage; } Sprite_8005D39C;
@@ -431,7 +440,7 @@ void func_8005D39C(void *arg, s32 x, s32 y, u16 size, u32 color)
         s16 x3, y3; u8 u3, v3; u16 pad2;
     } Prim_8005D39C;
     extern u8 *Draw_buf_now;
-    Sprite_8005D39C *sprite = arg;
+    Sprite_8005D39C *sprite = record;
     s32 offX = sprite->x;
     s32 offY = sprite->y;
     s32 width = sprite->w;

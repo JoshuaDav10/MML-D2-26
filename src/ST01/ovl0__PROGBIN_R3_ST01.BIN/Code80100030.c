@@ -12,7 +12,8 @@ extern u8 Stage_effect_tbl[];
 extern u8 Stage_eve_work_tbl[];
 extern u8 Stage_small_obj_tbl[];
 
-/* Points the scene system's scratchpad slots at this stage's tables. */
+/* Stores this stage's six kind tables (actor, big actor, shot, effect, event work, small object) in
+   the scratchpad, where the object loops read them. */
 void Stage_tables_set(void) {
     *(u8 **)0x1F800058 = Stage_actor_tbl;
     *(u8 **)0x1F80005C = Stage_big_actor_tbl;
@@ -198,6 +199,8 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
+/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) with the scene record,
+   unless the byte at 8 (the cue's shot number) is 0xFF. Declared s32 but returns nothing. */
 s32 func_8010045C(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -358,8 +361,9 @@ void Actor0A_r71_main(u8 *actor) {
     Obj_anim_set(actor, 0, 0);
 }
 
-void Eve_work20_main(u8 *work) {
-    Eve_work20_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Eve_work20_main(u8 *obj) {
+    Eve_work20_mode_tbl[obj[0x8]](obj);
 }
 
 /* Mode 0: clears bytes 9 to 0xB, starts the picture row at -0xBE (above the picture) and goes

@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Resets the message window state. */
+/* Clears the six panels of the status display, turns on panels 0 and 1 and leaves
+   the display in its shown state (5). */
 void func_8005C258(void) {
     extern u8 Hud_panel_work[];
     extern u8 D_800BBD9C[];
@@ -22,7 +23,9 @@ void func_8005C258(void) {
     D_8009801C = 0;
 }
 
-/* Runs one frame of the status display: opens or closes its six panels, slides them and draws them. */
+/* Runs the status display for one frame. When the scene byte turns on, the panels
+   slide off the screen in 10 frames and stay undrawn; when it turns off they slide
+   back. Then draws each panel that its flag bits ask for. */
 void func_8005C2B8(void) {
     typedef struct {
         u8 flags;

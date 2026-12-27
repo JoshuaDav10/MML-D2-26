@@ -2,6 +2,7 @@
 
 void Effect_free(void *);
 
-void func_80045980(void *o) {
-    Effect_free(o);
+/* Mode 4 of effect kind 0x86: frees the effect. */
+void func_80045980(void *effect) {
+    Effect_free(effect);
 }

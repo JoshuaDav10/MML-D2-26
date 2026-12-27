@@ -37,7 +37,8 @@ extern u8 Stage_effect_tbl[];
 extern u8 Stage_eve_work_tbl[];
 extern u8 Stage_small_obj_tbl[];
 
-/* Points the scene system's scratchpad slots at this stage's tables. */
+/* Stores this stage's six kind tables (actor, big actor, shot, effect, event work, small object) in
+   the scratchpad, where the object loops read them. */
 void Stage_tables_set(void) {
     *(u8 **)0x1F800058 = Stage_actor_tbl;
     *(u8 **)0x1F80005C = Stage_big_actor_tbl;
@@ -135,6 +136,9 @@ extern s32 Sce_area_work[];
 extern s8 Game_area_no;
 extern s8 Game_story_phase;
 
+/* Each frame with no scene running: calls the area's own routine while story
+   flag 0x1FF is clear, then the routine for this story phase and area once it
+   is set. */
 void Stage_event_check(void) {
     s32 *row;
 
@@ -373,10 +377,10 @@ void func_80100CE8(u8 *actor) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80100D78(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 4) == 0) {
-        M2C_FIELD(arg0, u8 *, 4) = 0xFFU;
+/* Area routine with nothing to do: it only marks its step as finished (0xFF). */
+void func_80100D78(void *work) {
+    if (M2C_FIELD(work, u8 *, 4) == 0) {
+        M2C_FIELD(work, u8 *, 4) = 0xFFU;
     }
 }
 
@@ -480,6 +484,7 @@ s32 func_80101084(void) {
     return 0;
 }
 
+/* Area routine that only sets story flag 0x1FF, so that the routine of the story phase runs. */
 s32 func_801010C4(void) {
     Sce_flag_on(0x1FF);
     return 0;
@@ -804,7 +809,8 @@ void func_80101470(u8 *work) {
 M2C_UNK Sce_camera_move();
 M2C_UNK Sce_cue_update();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* A cue routine that only keeps the scene going: runs the scene's camera
+   script for this frame, then advances the cue clocks. */
 void func_80101A38(void) {
     Sce_camera_move();
     Sce_cue_update();
@@ -1059,7 +1065,8 @@ void func_8010205C(u8 *actor)
 M2C_UNK Sce_camera_move();
 M2C_UNK Sce_cue_update();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* A cue routine that only keeps the scene going: runs the scene's camera
+   script for this frame, then advances the cue clocks. */
 void func_80102124(void) {
     Sce_camera_move();
     Sce_cue_update();
@@ -1142,8 +1149,9 @@ void func_80102388(u8 arg0, u8 arg1) {
 typedef struct { u8 flags; u8 pad[0xB]; } Slot1023D0;
 extern Slot1023D0 D_8012B990[];
 
-void func_801023D0(s32 arg0) {
-    D_8012B990[arg0 & 0xFF].flags = 0;
+/* Stops a scene task slot. */
+void func_801023D0(s32 slotNo) {
+    D_8012B990[slotNo & 0xFF].flags = 0;
 }
 
 #ifndef STAGE_TASK_SLOT_H
@@ -1157,7 +1165,8 @@ typedef struct StageTaskSlot {
 } StageTaskSlot;
 #endif
 
-/* Clears the task slots and numbers them. */
+/* Empties the eight scene task slots and writes each one's number in it.
+   The extra store in do/while(0) is there for the match. */
 void func_801023F4(void) {
     s32 i = 0;
     StageTaskSlot *slot = D_8012B990;
@@ -1172,8 +1181,10 @@ void func_801023F4(void) {
     do { slot->flags = 0; } while (0);
 }
 
-void Scene0F_main(u8 *work) {
-    D_801231D4[work[0x4]](work);
+/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+   starts the scene picks. Each step is a separate story scene. */
+void Scene0F_main(u8 *scene) {
+    D_801231D4[scene[0x4]](scene);
 }
 
 RODATA_FILE(02);
@@ -1401,8 +1412,10 @@ void func_80102908(u8 *actor) {
     }
 }
 
-void Scene10_main(u8 *work) {
-    D_80123490[work[0x4]](work);
+/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+   starts the scene picks. Each step is a separate story scene. */
+void Scene10_main(u8 *scene) {
+    D_80123490[scene[0x4]](scene);
 }
 
 /* Picks the event variant from the story flags once the player is in place. */
@@ -1756,6 +1769,9 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_801033F8(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -1857,8 +1873,10 @@ void Scene11_main(void *arg) {
     }
 }
 
-void Scene12_main(u8 *work) {
-    D_801239E8[work[0x4]](work);
+/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+   starts the scene picks. Each step is a separate story scene. */
+void Scene12_main(u8 *scene) {
+    D_801239E8[scene[0x4]](scene);
 }
 
 M2C_UNK Cd_read_comb(M2C_UNK);
@@ -3003,6 +3021,9 @@ void func_80105C3C(void *arg0) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_80105CE0(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -3341,11 +3362,12 @@ void func_80106618(void *arg) {
 M2C_UNK Vec_fixed_to_short(void *, void *);
 extern s32 (*D_801245AC[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80106720(void *arg0) {
-    D_801245AC[M2C_FIELD(arg0, s8 *, 0xC)]();
-    Vec_fixed_to_short(arg0 + 0x428, arg0 + 0x438);
-    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
+/* Runs the scene's script for the player, picked by the player's byte 0xC,
+   then rounds the scripted place and the position into their s16 copies. */
+void func_80106720(void *player) {
+    D_801245AC[M2C_FIELD(player, s8 *, 0xC)]();
+    Vec_fixed_to_short(player + 0x428, player + 0x438);
+    Vec_fixed_to_short(player + 0x1C, player + 0x14);
 }
 
 extern s32 Player_place_x_fixed;
@@ -3404,6 +3426,9 @@ void func_801067CC(u8 *actor) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_8010687C(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -3886,8 +3911,10 @@ void func_80107418(u8 *actor) {
     }
 }
 
-void func_801074F0(u8 *work) {
-    D_801245F0[work[0x4]](work);
+/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+   starts the scene picks. Each step is a separate story scene. */
+void func_801074F0(u8 *scene) {
+    D_801245F0[scene[0x4]](scene);
 }
 
 /* Sets the done flag, shows the message, then closes the event once it is read. */
@@ -3930,10 +3957,10 @@ void func_801075A0(u8 *actor) {
 M2C_UNK Sce_cue_next();
 extern s16 Screen_fade_state;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010772C(void *arg0) {
+/* Cue routine. When the fade is done, allows the scene to be skipped and goes to the next cue. */
+void func_8010772C(void *scene) {
     if (Screen_fade_state == 0) {
-        M2C_FIELD(arg0, s8 *, 0xA) = 1;
+        M2C_FIELD(scene, s8 *, 0xA) = 1;
         Sce_cue_next();
     }
 }
@@ -4046,6 +4073,8 @@ void func_80107AF0(void *arg0) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
+/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) with the scene record,
+   unless the byte at 8 (the cue's shot number) is 0xFF. Declared s32 but returns nothing. */
 s32 func_80107B54(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -4251,11 +4280,12 @@ void func_80107F24(Actor_80107F24 *actor) {
 M2C_UNK Vec_fixed_to_short(void *, void *);
 extern s32 (*D_80124954[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80108074(void *arg0) {
-    D_80124954[M2C_FIELD(arg0, s8 *, 0xC)]();
-    Vec_fixed_to_short(arg0 + 0x428, arg0 + 0x438);
-    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
+/* Runs the scene's script for the player, picked by the player's byte 0xC,
+   then rounds the scripted place and the position into their s16 copies. */
+void func_80108074(void *player) {
+    D_80124954[M2C_FIELD(player, s8 *, 0xC)]();
+    Vec_fixed_to_short(player + 0x428, player + 0x438);
+    Vec_fixed_to_short(player + 0x1C, player + 0x14);
 }
 
 extern u8 D_80124824[];
@@ -4287,6 +4317,9 @@ M2C_UNK func_801080D4(void *arg) {
  * Mirror lives at src/ST03B/... Keep in sync.
  */
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_80108170(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -4355,10 +4388,10 @@ void Scene62_main(void *arg0) {
 
 extern s32 (*Actor00_r1_mode_tbl[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor00_r1_main(void *arg0) {
-    Actor00_r1_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
-    M2C_FIELD(arg0, s32 *, 0x35c) = 0;
+/* Entry of actor 0x00, routine 1: runs the mode routine, then clears the hit word at 0x35C. */
+void Actor00_r1_main(void *actor) {
+    Actor00_r1_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
+    M2C_FIELD(actor, s32 *, 0x35c) = 0;
 }
 
 extern u8 **Actor_param_tbl;
@@ -4366,7 +4399,9 @@ extern u8 D_80124978[];
 s32 Sight_probe_init(void *, s32, s32);
 s32 Actor00_r1_play(void *);
 
-/* Set up the actor: clear its motion, load its health, pick a first state. */
+/* Mode 0: loads the model, life (from the kind's parameter row), body box and sight probe. The
+   variant picks the first action: 0 waits, 1 jumps back (with flag 0x100, which lets hits count,
+   cleared until that ends), 2 starts in action 3, the one used when life is gone. */
 void Actor00_r1_init(u8 *work) {
     work[0] |= 2;
     Obj_model_set((s32)work, 0);
@@ -4456,17 +4491,12 @@ typedef struct {
     State_8010A9EC work;
 } Actor_8010A9EC;
 
-/* The per-frame routine of the large enemy. It keeps last frame's position,
-   heading and action, runs the routine for its current state from the table,
-   and handles what is common to all states: being knocked out of a state
-   (bit 1 of the flags), the two countdowns, the change of animation, drawing,
-   and the marker shown 40 above it while bit 2 is set.
-   The marker's height is worked out before a `do { } while (0)` that holds
-   the store and the call. That is not how the original read, but it is the
-   only form found that gives its order: nothing from the call's arguments is
-   moved above the store, which leaves the empty slot after the load. A loop
-   start makes the next instruction a barrier for this compiler's scheduler.
-   The original probably had a macro here that ended in such a loop. */
+/* Mode 1: saves the last pose, takes damage while flags 4 and 0x100 are both set, and runs the action.
+   Flag 1 means the action is done: actions 0, 1, 2 and 4 are followed by action 4. After the count at
+   work + 0x36 runs out the actor is freed once it is far away and not marked as on screen. Then it
+   animates, draws the shadow and, with flag 2, adds a hit sphere 0x28 above itself.
+   The height is worked out before a `do { } while (0)` around the store and the call: only that form
+   gives the original instruction order. */
 s32 Actor00_r1_play(void *arg) {
     Actor_8010A9EC *actor = arg;
     State_8010A9EC *work;
@@ -4653,7 +4683,8 @@ void Actor00_r1_free(void) {
 }
 
 #include "stage_bits_state.h"
-/* Latch the request bit while the counter is non-zero. */
+/* Waits, holding animation 0, until flag 0x10 is set or the hit word shows damage; then marks the
+   action done. */
 void Actor00_r1_act0(u8 *actor) {
     BitsState *state = (BitsState *) (actor + 0x348);
 
@@ -4672,7 +4703,8 @@ void Actor00_r1_act0(u8 *actor) {
 void Obj_move_by_heading(void *, s32, s32, s32);
 s32 func_8004B414(void *);
 
-/* Make an actor hop: crouch, rise and fall along an arc, then land and recover. */
+/* Hops forward: crouches, rises and falls along an arc (a wall stops the forward speed), lands,
+   recovers, then marks the action done and sets flags 8 and 0x100. */
 void Actor00_r1_act1(HopActor *actor) {
     HopState *state = &actor->state;
     s32 contact;
@@ -4746,11 +4778,10 @@ typedef struct {
     State_8010AECC state;
 } Actor_8010AECC;
 
-/* A jump back: the actor crouches for four frames, leaps (the rise grows by
-   8 a frame from a negative start), lands, waits, and then gets up.
-   In stage 2 the new count is kept in a whole-number local, read without its
-   sign: the original subtracts it from 8 as it stands. Reading the field back
-   after `tick--` extends the sign first, two instructions more. */
+/* Jumps back: crouches for four frames, leaps away from where it faces (the rise grows by 8 a frame
+   from a negative start), lands, waits and gets up; then the action is done.
+   In stage 2 the new count stays in a whole-number local, read without its sign: reading the field
+   back after `tick--` would extend the sign first, two instructions more. */
 void Actor00_r1_act2(Actor_8010AECC *actor) {
     State_8010AECC *state = &actor->state;
     s32 hit;
@@ -4859,15 +4890,11 @@ typedef struct {
     State_8010B0C4 state;
 } Actor_8010B0C4;
 
-/* One of the routines of a large enemy: it drops things from four of its
-   parts (stage 4), then hops away (stages 0 to 2) and waits for the animation
-   to end (stage 3).
-   Stage 4: every 64 ticks, at the tick listed for the current set, an effect
-   is started at each of the set's four parts, each 12 lower than the one
-   before. A hit with bit 0x20000000 turns it to face away from where the hit
-   came from and starts the hop.
-   Stage 0 writes the speed twice, as the original does: the first two stores
-   are dead and the old compiler leaves them in. */
+/* The action the damage routine sets when life is gone. It hops (turning first by the side of the hit,
+   if one started the hop), and on landing it can throw out pickups, at most three times and never on
+   the first landing. It then lies in step 4, starting puffs at four joints four times in every 64
+   frames (no more after the third drop), until a hit with bit 0x20000000 starts another hop.
+   Step 0 writes the speed twice, as the original does. */
 void Actor00_r1_act3(Actor_8010B0C4 *actor) {
     State_8010B0C4 *state = &actor->state;
     s32 i;
@@ -4955,7 +4982,9 @@ void Actor00_r1_act3(Actor_8010B0C4 *actor) {
 typedef struct { u8 b[8]; } Bytes8_8010B438;
 typedef struct { s32 w[4]; } Words4_8010B438;
 
-/* Walks toward the player, turning back at walls and ledges, until the timer lapses. */
+/* Walks toward the player. On a wall or a change of floor height over 0x10 it goes back to its last
+   position and turns round. On a frame where the random halfword is a multiple of 0x200 it changes
+   to action 1. */
 void Actor00_r1_act4(u8 *actor) {
     u8 *state = actor + 0x348;
     u8 *player = (u8 *)&Player_work;
@@ -4988,7 +5017,10 @@ void Actor00_r1_act4(u8 *actor) {
 extern u8 D_80124998[];
 s32 Hit_side_calc(void *, void *, s16, s32);
 
-/* Apply damage: lose health, scatter four pieces on death, else stagger. */
+/* Takes the damage in the hit word; only hits with a bit of 0x38000000 lower the life. At no life
+   left it starts four puffs and sets action 3. Otherwise, with flag 8, a hit with bit 0x20000000 or
+   enough added-up damage (parameter byte 0x19) sets action 1 or 2 by the side hit. Flashes the colour.
+   Returns 1 always. */
 s32 func_801090F0(u8 *work) {
     u8 *st = work + 0x348;
     s32 damage = M2C_FIELD(work, s32 *, 0x35C) & 0xFFFFFF;
@@ -5050,16 +5082,18 @@ s32 func_801090F0(u8 *work) {
     return 1;
 }
 
-void Npc_main(u8 *work) {
-    Npc_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Npc_main(u8 *obj) {
+    Npc_mode_tbl[obj[0x8]](obj);
 }
 
 extern u8 D_80124EEC[];
 void Obj_model_set(s32, s32);
 void Npc_play(UpdateActor *);
 
-/* Sets up a new townsperson: settings for its kind, home position and angle,
- * activity range and first routine, then runs one update. */
+/* Sets up a townsperson: model, scale by kind, home point and facing, and how near
+ * the player must be for it to run (more when options bit 4 is set). The low three
+ * bits of the options pick its first action. Runs one frame at once. */
 void Npc_init(SpawnActor *actor) {
     SpawnState *state = &actor->state;
 
@@ -5116,6 +5150,9 @@ s32 func_8010BCB0(struct ACTOR_WORK *, s16, s32);
 void func_8010BB08(UpdateActor *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
+/* One frame of a townsperson; does nothing while the player is out of its range.
+ * Takes an examine by the player, runs the action for byte 9, then keeps the actor
+ * on the floor (unless options bit 5), steps the animation and queues its shadow. */
 void Npc_play(UpdateActor *actor) {
     ActorParams *params = &D_8012499C[actor->kind];
     UpdateState *state = &actor->state;
@@ -5161,8 +5198,7 @@ void Npc_free(void) {
     ((M2C_UNK (*)())Actor_free)();
 }
 
-/* Action 3: the attack from close range, made without moving from the spot. Runs the
-   step routine. */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act0(u8 *work) {
     D_80124F28[work[0xa]](work);
 }
@@ -5171,7 +5207,8 @@ extern u8 D_80124F38[][16];
 
 s32 func_8010BC10(u8 kind);
 
-/* Starts the idle action and picks a random wait from the actor's table row. */
+/* Standing, step 0: plays the idle animation and picks a random wait from the row
+ * that the placement byte at 0xE selects. */
 void func_8010975C(StageNpc *npc) {
     u8 *waits = D_80124F38[npc->param0 & 3];
 
@@ -5182,7 +5219,8 @@ void func_8010975C(StageNpc *npc) {
 
 s32 func_8010BB70(u8 kind);
 
-/* When the wait ends, starts the next action and sets how long it lasts. */
+/* Standing, step 1: when the wait ends, plays a gesture animation. Kind 0x49 then
+ * waits 120 frames in the next step and every other kind 1. */
 void func_801097CC(StageNpc *npc) {
     if (--npc->timer == 0) {
         if (npc->kind == 0x49) {
@@ -5195,37 +5233,39 @@ void func_801097CC(StageNpc *npc) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80109840(void *arg0) {
-    s16 temp_v0;
-    s16 temp_v0_2;
+/* Standing, step 2: waits for the timer and the end of the animation. Kind 0x49 plays
+ * animation 9 and goes to step 3; other kinds start again at step 0. */
+void func_80109840(void *actor) {
+    s16 timer;
+    s16 left;
 
-    temp_v0 = M2C_FIELD(arg0, s16 *, 0x350);
-    if (((temp_v0 == 0) || (temp_v0_2 = temp_v0 - 1, M2C_FIELD(arg0, s16 *, 0x350) = temp_v0_2, ((temp_v0_2 << 0x10) == 0))) && (M2C_FIELD(arg0, s8 *, 0xA7) < 0)) {
-        if (M2C_FIELD(arg0, u8 *, 2) == 0x49) {
-            M2C_FIELD(arg0, s8 *, 0xAC) = 9;
-            M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+    timer = M2C_FIELD(actor, s16 *, 0x350);
+    if (((timer == 0) || (left = timer - 1, M2C_FIELD(actor, s16 *, 0x350) = left, ((left << 0x10) == 0))) && (M2C_FIELD(actor, s8 *, 0xA7) < 0)) {
+        if (M2C_FIELD(actor, u8 *, 2) == 0x49) {
+            M2C_FIELD(actor, s8 *, 0xAC) = 9;
+            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
             return;
         }
-        M2C_FIELD(arg0, u8 *, 0xA) = 0U;
+        M2C_FIELD(actor, u8 *, 0xA) = 0U;
     }
 }
 
-void func_801098A8(WORK *p) {
-    if (p->xA7 < 0) {
-        p->xA = 0;
+/* Standing, step 3: when the animation ends, starts again at step 0. */
+void func_801098A8(WORK *actor) {
+    if (actor->xA7 < 0) {
+        actor->xA = 0;
     }
 }
 
-/* Action 3: the attack from close range, made without moving from the spot. Runs the
-   step routine. */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act1(u8 *work) {
     D_80124F78[work[0xa]](work);
 }
 
 s32 func_8010BC60(void *, s32);
 
-/* Resets the route counters and sets the walking speed. */
+/* Patrol, step 0: the path is a straight line of (byte 0xE) * 8 frames of walking.
+ * Sets the walking speed and the frames left to the far end. */
 void func_80109900(StageNpc *npc) {
     npc->x35C = 0;
     npc->x366 = npc->param0 * 8;
@@ -5239,11 +5279,11 @@ void func_80109900(StageNpc *npc) {
 extern u8 D_80124FA4[], D_80124FE4[], D_80125004[];
 s32 func_8010BC20(u8 kind);
 
-/* Picks a patrolling actor's next move at random: walk, stand, or turn round.
- * The options select one of four tables of choices. */
+/* Patrol, step 1: picks at random to walk on, stand, or turn back (not when at the
+ * start of the line) and how long. Options bits 4 and 5 choose the row of choices. */
 void func_80109958(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
-    u8 *delays = D_80124FE4;
+    u8 *waits = D_80124FE4;
     u8 *choices = D_80124FA4 + (actor->options & 0x30);
     u8 choice = choices[rand() & 0xF];
 
@@ -5253,7 +5293,7 @@ void func_80109958(NpcActor *actor) {
         actor->speed = func_8010BC60(actor, 1);
         break;
     case 1:
-        delays += 0x10;
+        waits += 0x10;
         actor->action = func_8010BC10(actor->kind);
         break;
     default:
@@ -5266,17 +5306,20 @@ void func_80109958(NpcActor *actor) {
             } else {
                 actor->targetAngle = (state->homeAngle + 0x800) & 0xFFF;
             }
-            delays = D_80125004;
+            waits = D_80125004;
         }
         break;
     }
-    state->timer = delays[rand() & 0xF];
+    state->timer = waits[rand() & 0xF];
     if (choice != 0xFF) {
         actor->phase += choice + 1;
     }
 }
 
-/* Patrol update: count down, turn around or pick the next action. */
+/* Townsperson patrol, walking: one frame forward. At the end of the line it
+   takes a facing from the placement byte and goes to step 5; when the walk
+   time is up it picks again (step 1); with the player just ahead it stands
+   and goes to step 9. */
 void func_80109ABC(NpcActor *actor) {
     Obj_move_by_heading(actor, actor->speed, 0, 0);
     if (--actor->state.patrol.lane == 0) {
@@ -5295,24 +5338,27 @@ void func_80109ABC(NpcActor *actor) {
     }
 }
 
-void func_80109BA0(WORK *p) {
-    if (--p->x350 == 0) {
-        p->xA = 1;
+/* Counts the timer at 0x350 down and then goes back to step 1. */
+void func_80109BA0(WORK *actor) {
+    if (--actor->x350 == 0) {
+        actor->xA = 1;
     }
 }
 
-void func_80109BC8(WORK *w) {
-    s16 turn = Angle_turn_step(w->targetAngle, w->angle, 0x40);
+/* Patrol, step 4: turns round on the spot, then walks the other way. The frames left
+ * become the frames already walked. */
+void func_80109BC8(WORK *actor) {
+    s16 turn = Angle_turn_step(actor->targetAngle, actor->angle, 0x40);
 
     if (turn == 0) {
-        w->xA = 1;
-        w->x35C = 1 - w->x35C;
-        w->x35E = w->x366 - w->x35E;
+        actor->xA = 1;
+        actor->x35C = 1 - actor->x35C;
+        actor->x35E = actor->x366 - actor->x35E;
     }
-    w->angle = (w->angle + turn) & 0xFFF;
+    actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Turns towards the target angle, then waits 20 frames in the idle action. */
+/* Patrol, step 5: turns at the end of the line, then stands for 20 frames. */
 void func_80109C44(StageNpc *npc) {
     s16 turn = Angle_turn_step(npc->targetAngle, npc->angle, 0x40);
 
@@ -5324,7 +5370,7 @@ void func_80109C44(StageNpc *npc) {
     npc->angle = (npc->angle + turn) & 0xFFF;
 }
 
-/* When the wait ends, starts the next action with a 70 frame timer. */
+/* Patrol, step 6: after the wait, plays a gesture animation for 70 frames. */
 void func_80109CC0(StageNpc *npc) {
     if (--npc->timer == 0) {
         npc->action = func_8010BB70(npc->kind);
@@ -5333,80 +5379,86 @@ void func_80109CC0(StageNpc *npc) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80109D24(void *arg0) {
-    u16 temp_v0;
-    u8 temp_a0;
-    u8 temp_a0_2;
-    void *temp_s1;
+/* Patrol, step 7: when the 70 frames end, sets the facing to go back along the line.
+ * Kind 0x49 first plays animation 9 (step 10); other kinds turn at once (step 8). */
+void func_80109D24(void *actor) {
+    u16 timer;
+    u8 kind;
+    u8 kind_now;
+    void *state;
 
-    temp_s1 = arg0 + 0x348;
-    if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
-        temp_a0 = M2C_FIELD(arg0, u8 *, 2);
-        if (temp_a0 != 0x49) {
-            M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC10(temp_a0);
+    state = actor + 0x348;
+    if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
+        kind = M2C_FIELD(actor, u8 *, 2);
+        if (kind != 0x49) {
+            M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC10(kind);
         }
     }
-    temp_v0 = M2C_FIELD(temp_s1, u16 *, 8) - 1;
-    M2C_FIELD(temp_s1, u16 *, 8) = temp_v0;
-    if ((temp_v0 << 0x10) == 0) {
-        temp_a0_2 = M2C_FIELD(arg0, u8 *, 2);
-        if (temp_a0_2 == 0x49) {
-            M2C_FIELD(arg0, s8 *, 0xAC) = 9;
-            M2C_FIELD(arg0, u8 *, 0xA) = 0xAU;
+    timer = M2C_FIELD(state, u16 *, 8) - 1;
+    M2C_FIELD(state, u16 *, 8) = timer;
+    if ((timer << 0x10) == 0) {
+        kind_now = M2C_FIELD(actor, u8 *, 2);
+        if (kind_now == 0x49) {
+            M2C_FIELD(actor, s8 *, 0xAC) = 9;
+            M2C_FIELD(actor, u8 *, 0xA) = 0xAU;
         } else {
-            M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC20(temp_a0_2);
-            M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+            M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC20(kind_now);
+            M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
         }
-        if (M2C_FIELD(temp_s1, s16 *, 0x14) != 0) {
-            M2C_FIELD(arg0, u16 *, 0x64) = (u16) M2C_FIELD(temp_s1, u16 *, 0xA);
+        if (M2C_FIELD(state, s16 *, 0x14) != 0) {
+            M2C_FIELD(actor, u16 *, 0x64) = (u16) M2C_FIELD(state, u16 *, 0xA);
         } else {
-            M2C_FIELD(arg0, u16 *, 0x64) = (u16) ((M2C_FIELD(temp_s1, u16 *, 0xA) + 0x800) & 0xFFF);
+            M2C_FIELD(actor, u16 *, 0x64) = (u16) ((M2C_FIELD(state, u16 *, 0xA) + 0x800) & 0xFFF);
         }
-        M2C_FIELD(temp_s1, u16 *, 0x16) = (u16) M2C_FIELD(temp_s1, u16 *, 0x1E);
+        M2C_FIELD(state, u16 *, 0x16) = (u16) M2C_FIELD(state, u16 *, 0x1E);
     }
 }
 
-void func_80109E0C(WORK *w) {
-    s16 turn = Angle_turn_step(w->targetAngle, w->angle, 0x40);
+/* Patrol, step 8: turns to the new direction. After a walk back it is also put at its
+ * home point and facing again, so that errors do not build up. */
+void func_80109E0C(WORK *actor) {
+    s16 turn = Angle_turn_step(actor->targetAngle, actor->angle, 0x40);
 
-    w->angle = (w->angle + turn) & 0xFFF;
+    actor->angle = (actor->angle + turn) & 0xFFF;
     if (turn == 0) {
-        w->xA = 1;
-        if (w->x35C != 0) {
-            w->pos = w->homePos;
-            w->posFxX = w->pos.x << 16;
-            w->posFxY = w->pos.y << 16;
-            w->posFxZ = w->pos.z << 16;
-            w->angle = w->homeAngle;
+        actor->xA = 1;
+        if (actor->x35C != 0) {
+            actor->pos = actor->homePos;
+            actor->posFxX = actor->pos.x << 16;
+            actor->posFxY = actor->pos.y << 16;
+            actor->posFxZ = actor->pos.z << 16;
+            actor->angle = actor->homeAngle;
         }
-        w->x35C = 1 - w->x35C;
+        actor->x35C = 1 - actor->x35C;
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80109EC8(struct ACTOR_WORK *arg0) {
-    u16 temp_v0;
+/* Townsperson patrol, blocked by the player: when the wait ends and the
+   player is still just ahead, either waits 60 frames more (within 5 steps of
+   the full count) or turns back (step 4). With the way clear it picks again
+   (step 1). */
+void func_80109EC8(struct ACTOR_WORK *actor) {
+    u16 time_left;
 
-    temp_v0 = M2C_FIELD(arg0, u16 *, 0x350) - 1;
-    M2C_FIELD(arg0, u16 *, 0x350) = temp_v0;
-    if ((temp_v0 << 0x10) == 0) {
-        if (func_8010BCB0(arg0, 0x40, 0x64) & 0xFF) {
-            if (M2C_FIELD(arg0, s16 *, 0x35E) >= (M2C_FIELD(arg0, s16 *, 0x366) - 5)) {
-                M2C_FIELD(arg0, u16 *, 0x350) = 0x3CU;
+    time_left = M2C_FIELD(actor, u16 *, 0x350) - 1;
+    M2C_FIELD(actor, u16 *, 0x350) = time_left;
+    if ((time_left << 0x10) == 0) {
+        if (func_8010BCB0(actor, 0x40, 0x64) & 0xFF) {
+            if (M2C_FIELD(actor, s16 *, 0x35E) >= (M2C_FIELD(actor, s16 *, 0x366) - 5)) {
+                M2C_FIELD(actor, u16 *, 0x350) = 0x3CU;
                 return;
             }
-            M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC20(M2C_FIELD(arg0, u8 *, 2));
-            M2C_FIELD(arg0, s8 *, 0xA) = 4;
-            M2C_FIELD(arg0, s16 *, 0x64) = (s16) ((M2C_FIELD(arg0, u16 *, 0x56) + 0x800) & 0xFFF);
+            M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC20(M2C_FIELD(actor, u8 *, 2));
+            M2C_FIELD(actor, s8 *, 0xA) = 4;
+            M2C_FIELD(actor, s16 *, 0x64) = (s16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x800) & 0xFFF);
             return;
         }
-        M2C_FIELD(arg0, s8 *, 0xA) = 1;
+        M2C_FIELD(actor, s8 *, 0xA) = 1;
     }
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
-/* When the animation ends, starts the turning action and moves to step 8. */
+/* Patrol, step 10: when the animation ends, goes on to the turn in step 8. */
 void func_80109F6C(StageNpc *npc) {
     if (npc->animState < 0) {
         npc->step = 8;
@@ -5414,30 +5466,31 @@ void func_80109F6C(StageNpc *npc) {
     }
 }
 
-/* Action 3: the attack from close range, made without moving from the spot. Runs the
-   step routine. */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act2(u8 *work) {
     D_80125014[work[0xa]](work);
 }
 
-void func_80109FEC(WORK *w) {
-    w->x35C = 0;
-    w->x35E = 0;
-    w->x362 = 0;
-    w->x46 = 0;
-    w->x48 = 0;
-    w->x366 = w->xE * 8;
-    w->x360 = w->x366;
-    w->xA++;
+/* Circuit, step 0: the course is two straight sides of (byte 0xE) * 8 frames joined by
+ * half turns. Clears the flags for the side, the direction and the turning. */
+void func_80109FEC(WORK *actor) {
+    actor->x35C = 0;
+    actor->x35E = 0;
+    actor->x362 = 0;
+    actor->x46 = 0;
+    actor->x48 = 0;
+    actor->x366 = actor->xE * 8;
+    actor->x360 = actor->x366;
+    actor->xA++;
 }
 
 extern u8 D_80125030[], D_80125040[];
 
-/* Picks a patrolling actor's next move at random: walk on, stand, or look behind.
- * D_80125040 holds sixteen delays for each. */
+/* Circuit, step 1: picks at random to go on (straight or round the bend), stand, or
+ * turn back the other way, and how long. Options bit 3 makes it run. */
 void func_8010A020(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
-    u8 *delays = D_80125040;
+    u8 *waits = D_80125040;
 
     switch (D_80125030[rand() & 0xF]) {
     case 0:
@@ -5453,25 +5506,25 @@ void func_8010A020(NpcActor *actor) {
             actor->speed = func_8010BC60(actor, 1);
             actor->action = func_8010BC20(actor->kind);
         }
-        delays = D_80125040;
+        waits = D_80125040;
         break;
     case 1:
         actor->action = func_8010BC10(actor->kind);
-        delays += 0x10;
+        waits += 0x10;
         actor->phase += 3;
         break;
     case 2:
         actor->action = func_8010BC20(actor->kind);
-        delays += 0x20;
+        waits += 0x20;
         state->laneAngle = (actor->rot.y + 0x800) & 0xFFF;
         actor->phase += 4;
         break;
     }
-    state->timer = delays[rand() & 0xF];
+    state->timer = waits[rand() & 0xF];
 }
 
-/* Walks one step of a patrol. The position is reset at either end of the line so
- * that errors do not build up. */
+/* Circuit, step 2: walks a straight side, then goes on to the half turn. At the two
+ * ends of the first side the position is set back to the home point. */
 void func_8010A18C(NpcActor *actor) {
     NpcPatrolState *state = &actor->state.patrol;
 
@@ -5502,80 +5555,87 @@ void func_8010A18C(NpcActor *actor) {
     }
 }
 
-/* Turn toward the target angle and walk, or flip direction when aligned. */
-void func_8010A360(u8 *work) {
-    u8 *st = work + 0x348;
+/* Circuit, step 3: walks round a half turn, at the turn rate in the byte at 0xF. It
+ * stops for 60 frames if the player is in the way. */
+void func_8010A360(u8 *actor) {
+    u8 *state = actor + 0x348;
     s16 turn;
 
-    turn = Angle_turn_step(M2C_FIELD(work, s16 *, 0x64), M2C_FIELD(work, s16 *, 0x56), M2C_FIELD(work, s8 *, 0xF));
-    if ((M2C_FIELD(work, s16 *, 0x362) == 0 && turn < 0) || (M2C_FIELD(work, s16 *, 0x362) != 0 && turn > 0)) {
+    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x64), M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s8 *, 0xF));
+    if ((M2C_FIELD(actor, s16 *, 0x362) == 0 && turn < 0) || (M2C_FIELD(actor, s16 *, 0x362) != 0 && turn > 0)) {
         turn = -turn;
     }
     if (turn == 0) {
-        M2C_FIELD(st, s16 *, 0x14) = 1 - M2C_FIELD(st, u16 *, 0x14);
-        M2C_FIELD(st, s16 *, 0x18) = M2C_FIELD(st, u16 *, 0x1E);
-        M2C_FIELD(st, s16 *, 0x16) = 1 - M2C_FIELD(st, u16 *, 0x16);
-        work[0xA] = 1;
-    } else if (--M2C_FIELD(st, s16 *, 8) != 0) {
-        if ((u8)func_8010BCB0((void *)work, 0x40, 0x64)) {
-            work[0xAC] = func_8010BC10(work[2]);
-            M2C_FIELD(st, s16 *, 8) = 0x3C;
-            work[0xA] = 6;
+        M2C_FIELD(state, s16 *, 0x14) = 1 - M2C_FIELD(state, u16 *, 0x14);
+        M2C_FIELD(state, s16 *, 0x18) = M2C_FIELD(state, u16 *, 0x1E);
+        M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
+        actor[0xA] = 1;
+    } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
+        if ((u8)func_8010BCB0((void *)actor, 0x40, 0x64)) {
+            actor[0xAC] = func_8010BC10(actor[2]);
+            M2C_FIELD(state, s16 *, 8) = 0x3C;
+            actor[0xA] = 6;
             return;
         }
     } else {
-        work[0xA] = 1;
+        actor[0xA] = 1;
     }
-    M2C_FIELD(work, s16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + turn) & 0xFFF;
-    Obj_move_by_heading((void *)work, M2C_FIELD(work, s16 *, 0x44), 0, 0);
+    M2C_FIELD(actor, s16 *, 0x56) = (M2C_FIELD(actor, u16 *, 0x56) + turn) & 0xFFF;
+    Obj_move_by_heading((void *)actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
 }
 
-void func_8010A490(WORK *p) {
-    if (--p->x350 == 0) {
-        p->xA = 1;
+/* Counts the timer at 0x350 down and then goes back to step 1. */
+void func_8010A490(WORK *actor) {
+    if (--actor->x350 == 0) {
+        actor->xA = 1;
     }
 }
 
-void func_8010A4B8(WORK *w) {
-    s16 turn = Angle_turn_step(w->x364, w->angle, w->x350);
+/* Circuit, step 5: turns round on the spot to go round the course the other way, at the
+ * rate in the word at 0x350. */
+void func_8010A4B8(WORK *actor) {
+    s16 turn = Angle_turn_step(actor->x364, actor->angle, actor->x350);
 
     if (turn == 0) {
-        if (w->x35E != 0) {
-            w->x35C = 1 - w->x35C;
+        if (actor->x35E != 0) {
+            actor->x35C = 1 - actor->x35C;
         }
-        w->xA = 1;
-        w->x362 = 1 - w->x362;
-        w->x360 = w->x366 - w->x360 + 1;
+        actor->xA = 1;
+        actor->x362 = 1 - actor->x362;
+        actor->x360 = actor->x366 - actor->x360 + 1;
     }
-    w->angle = (w->angle + turn) & 0xFFF;
+    actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010A560(struct ACTOR_WORK *arg0) {
-    u16 temp_v0;
+/* Second townsperson patrol, blocked by the player: when the wait ends and
+   the player is still just ahead it turns back (step 5), writing 0x64 to the
+   timer word that the turn uses as its rate. With the way clear it picks
+   again (step 1). */
+void func_8010A560(struct ACTOR_WORK *actor) {
+    u16 time_left;
 
-    temp_v0 = M2C_FIELD(arg0, u16 *, 0x350) - 1;
-    M2C_FIELD(arg0, u16 *, 0x350) = temp_v0;
-    if ((temp_v0 << 0x10) == 0) {
-        if (func_8010BCB0(arg0, 0x40, 0x64) & 0xFF) {
-            M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC20(M2C_FIELD(arg0, u8 *, 2));
-            M2C_FIELD(arg0, u16 *, 0x350) = 0x64U;
-            M2C_FIELD(arg0, s8 *, 0xA) = 5;
-            M2C_FIELD(arg0, s16 *, 0x364) = (s16) ((M2C_FIELD(arg0, u16 *, 0x56) + 0x800) & 0xFFF);
+    time_left = M2C_FIELD(actor, u16 *, 0x350) - 1;
+    M2C_FIELD(actor, u16 *, 0x350) = time_left;
+    if ((time_left << 0x10) == 0) {
+        if (func_8010BCB0(actor, 0x40, 0x64) & 0xFF) {
+            M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC20(M2C_FIELD(actor, u8 *, 2));
+            M2C_FIELD(actor, u16 *, 0x350) = 0x64U;
+            M2C_FIELD(actor, s8 *, 0xA) = 5;
+            M2C_FIELD(actor, s16 *, 0x364) = (s16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x800) & 0xFFF);
             return;
         }
-        M2C_FIELD(arg0, s8 *, 0xA) = 1;
+        M2C_FIELD(actor, s8 *, 0xA) = 1;
     }
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
-/* Action 3: the attack from close range, made without moving from the spot. Runs the
-   step routine. */
+/* Runs the routine for the object's step (byte 0xA) from a table. */
 void Npc_act3(u8 *work) {
     D_80125070[work[0xa]](work);
 }
 
-/* Sets the walking speed and reads the route limits from the parameters. */
+/* Wander, step 0: the area reaches (byte 0xE) * 16 in x and (byte 0xF) * 16 in z to
+ * each side of the home point. */
 void func_8010A628(StageNpc *npc) {
     npc->speedX = func_8010BC60(npc, 1);
     npc->speedY = 0;
@@ -5587,13 +5647,13 @@ void func_8010A628(StageNpc *npc) {
 
 extern u8 D_8012508C[], D_8012509C[], D_801250AC[], D_801250BC[], D_801250CC[];
 
-/* Picks the next thing a wandering actor does (walk on, stand, run home or turn)
- * from random tables, and how long it lasts. */
+/* Wander, step 1: picks at random to walk or run, stand, or turn to a random angle, and
+ * how long. Kind 0x2A can also run in a circle, when it is near its home point. */
 void func_8010A684(NpcActor *actor) {
     NpcWanderState *state = &actor->state.wander;
     u8 *choices;
     u8 *runChances;
-    u8 *delays;
+    u8 *waits;
     u8 choice;
     u16 x;
     u16 z;
@@ -5601,11 +5661,11 @@ void func_8010A684(NpcActor *actor) {
     if (actor->kind == 0x2A) {
         choices = D_8012509C;
         runChances = D_801250BC;
-        delays = D_801250CC;
+        waits = D_801250CC;
     } else {
         choices = D_8012508C;
         runChances = D_801250AC;
-        delays = D_801250CC;
+        waits = D_801250CC;
     }
     choice = choices[rand() & 0xF];
     switch (choice) {
@@ -5637,14 +5697,14 @@ void func_8010A684(NpcActor *actor) {
         state->nextPhase = 1;
         break;
     }
-    state->timer = delays[rand() & 0xF];
+    state->timer = waits[rand() & 0xF];
     if (choice != 0xFF) {
         actor->phase += choice + 1;
     }
 }
 
-/* Walks a wandering actor forward and turns it round at the edge of its area.
- * It stops when the player is in the way. */
+/* Wander, step 2: walks or runs forward and turns off the edges of its area. With the
+ * player in the way it picks again; kind 0x2A turns round instead. */
 void func_8010A8AC(NpcActor *actor) {
     NpcWanderState *state = &actor->state.wander;
 
@@ -5693,45 +5753,48 @@ void func_8010A8AC(NpcActor *actor) {
     }
 }
 
-void func_8010AA4C(WORK *p) {
-    if (--p->x350 == 0) {
-        p->xA = 1;
+/* Counts the timer at 0x350 down and then goes back to step 1. */
+void func_8010AA4C(WORK *actor) {
+    if (--actor->x350 == 0) {
+        actor->xA = 1;
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010AA74(struct ACTOR_WORK *arg0) {
-    u16 temp_v0_2;
-    u8 temp_v0;
+/* Wander step 4: moves the townsperson while turning them by 0x80 a frame, so in a circle, until the timer ends and
+   step 1 picks again. If the player is just ahead, saves step and animation and goes to step 6. */
+void func_8010AA74(struct ACTOR_WORK *actor) {
+    u16 timer;
+    u8 savedStep;
 
-    if (func_8010BCB0(arg0, 0x40, 0x64) & 0xFF) {
-        temp_v0 = M2C_FIELD(arg0, u8 *, 0xA);
-        M2C_FIELD(arg0, u8 *, 0xA) = 6U;
-        M2C_FIELD(arg0, s16 *, 0x360) = (s16) temp_v0;
-        M2C_FIELD(arg0, s16 *, 0x362) = (s16) M2C_FIELD(arg0, u8 *, 0xAC);
-        M2C_FIELD(arg0, u8 *, 0xAC) = func_8010BC10(M2C_FIELD(arg0, u8 *, 2));
+    if (func_8010BCB0(actor, 0x40, 0x64) & 0xFF) {
+        savedStep = M2C_FIELD(actor, u8 *, 0xA);
+        M2C_FIELD(actor, u8 *, 0xA) = 6U;
+        M2C_FIELD(actor, s16 *, 0x360) = (s16) savedStep;
+        M2C_FIELD(actor, s16 *, 0x362) = (s16) M2C_FIELD(actor, u8 *, 0xAC);
+        M2C_FIELD(actor, u8 *, 0xAC) = func_8010BC10(M2C_FIELD(actor, u8 *, 2));
         return;
     }
-    temp_v0_2 = M2C_FIELD(arg0, u16 *, 0x350) - 1;
-    M2C_FIELD(arg0, u16 *, 0x350) = temp_v0_2;
-    if ((temp_v0_2 << 0x10) == 0) {
-        M2C_FIELD(arg0, u8 *, 0xA) = 1U;
+    timer = M2C_FIELD(actor, u16 *, 0x350) - 1;
+    M2C_FIELD(actor, u16 *, 0x350) = timer;
+    if ((timer << 0x10) == 0) {
+        M2C_FIELD(actor, u8 *, 0xA) = 1U;
     }
-    Obj_move_by_heading(arg0, (s32) M2C_FIELD(arg0, s16 *, 0x44), 0, 0);
-    M2C_FIELD(arg0, u16 *, 0x56) = (u16) ((M2C_FIELD(arg0, u16 *, 0x56) + 0x80) & 0xFFF);
+    Obj_move_by_heading(actor, (s32) M2C_FIELD(actor, s16 *, 0x44), 0, 0);
+    M2C_FIELD(actor, u16 *, 0x56) = (u16) ((M2C_FIELD(actor, u16 *, 0x56) + 0x80) & 0xFFF);
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
-void func_8010AB1C(WORK *w) {
-    s16 turn = Angle_turn_step(w->targetAngle, w->angle, 0x40);
+/* Wander, step 5: turns to the target angle and then goes to the step held at 0x366. */
+void func_8010AB1C(WORK *actor) {
+    s16 turn = Angle_turn_step(actor->targetAngle, actor->angle, 0x40);
 
     if (turn == 0) {
-        w->xA = w->x366;
+        actor->xA = actor->x366;
     }
-    w->angle = (w->angle + turn) & 0xFFF;
+    actor->angle = (actor->angle + turn) & 0xFFF;
 }
 
-/* Prepares a half turn, after which step 1 follows. */
+/* Wander, step 6: sets up a half turn, after which it picks again (step 1). */
 void func_8010AB80(StageNpc *npc) {
     npc->targetAngle = (npc->angle + 0x800) & 0xFFF;
     npc->action = func_8010BC20(npc->kind);
@@ -5739,14 +5802,16 @@ void func_8010AB80(StageNpc *npc) {
     npc->step = 5;
 }
 
-void Npc_act4(u8 *work) {
-    D_801250DC[work[0x34b]](work);
+/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
+   in byte 0x34B. */
+void Npc_act4(u8 *actor) {
+    D_801250DC[actor[0x34b]](actor);
 }
 
 s32 func_80063BC8(void *, s32, s32, s32);
 
-/* Starts a conversation: remembers the pose to return to and sets the turn rate
- * to an eighth of the angle to the player. */
+/* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
+ * eighth of the angle to the player and starts the message numbered at byte 0xC. */
 void func_8010AC0C(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
@@ -5761,38 +5826,40 @@ void func_8010AC0C(NpcActor *actor) {
 
 extern s8 Talk_work[];
 extern u8 Moji_flag[8];
-/* Turns the actor toward the player and switches motion once the message flag allows. */
+/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
+ * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
 void func_8010ACF8(u8 *actor) {
-    u8 *st = actor + 0x348;
-    u8 *pl = (u8 *)&Player_work;
+    u8 *state = actor + 0x348;
+    u8 *player = (u8 *)&Player_work;
 
     if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, pl + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
             actor[0xAC] = func_8010BB70(actor[2]);
-            st[3] = st[3] + 1;
+            state[3] = state[3] + 1;
         }
     }
     if (Talk_work[0] == 0) {
-        st[3] = 3;
-        *(u16 *)st &= 0xFFFB;
+        state[3] = 3;
+        *(u16 *)state &= 0xFFFB;
         actor[0xAC] = func_8010BC10(actor[2]);
     }
 }
 
 extern M2C_UNK Player_pos;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010ADCC(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &Player_pos, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
-    if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
-        M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC10(M2C_FIELD(arg0, u8 *, 2));
-        M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) - 1);
+/* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
+ * Goes to step 3 when the message has ended. */
+void func_8010ADCC(void *actor) {
+    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + Vec_turn_step(actor + 0x14, &Player_pos, M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E))) & 0xFFF);
+    if (M2C_FIELD(actor, s8 *, 0xA7) < 0) {
+        M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC10(M2C_FIELD(actor, u8 *, 2));
+        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) - 1);
     }
     if (*Talk_work == 0) {
-        M2C_FIELD(arg0, u8 *, 0x34B) = 3U;
-        M2C_FIELD(arg0, u16 *, 0x348) = (u16) (M2C_FIELD(arg0, u16 *, 0x348) & 0xFFFB);
-        M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC10(M2C_FIELD(arg0, u8 *, 2));
+        M2C_FIELD(actor, u8 *, 0x34B) = 3U;
+        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB);
+        M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC10(M2C_FIELD(actor, u8 *, 2));
     }
 }
 
@@ -5803,8 +5870,8 @@ typedef struct {
     u8 savedAction;
 } Actor_801096AC;
 
-/* Tells whether the saved action is at a step that counts as busy: steps
-   4, 5 and 8 of action 1, or steps 4 and 5 of action 3. */
+/* Tells whether the interrupted animation and step are ones where the actor was already
+ * turning (animation 1 at step 4, 5 or 8; animation 3 at step 4 or 5). */
 u8 func_8010AE70(NpcActor *arg) {
     Actor_801096AC *actor = (void *)arg;
 
@@ -5830,8 +5897,8 @@ u8 func_8010AE70(NpcActor *arg) {
 
 u8 func_8010AE70(NpcActor *actor);
 
-/* Turns back to the angle held before the conversation, then resumes the old
- * action and routine. */
+/* Talk, last step: turns back to the old facing, then resumes the old animation and the
+ * action in the options. No turn back with options bit 7 or if it was turning before. */
 void func_8010AEF4(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     s16 turn = Angle_turn_step(state->savedAngle, actor->rot.y, state->turnRate);
@@ -5845,12 +5912,14 @@ void func_8010AEF4(NpcActor *actor) {
     }
 }
 
-void Npc_act5(u8 *work) {
-    D_801250EC[work[0x34b]](work);
+/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
+   in byte 0x34B. */
+void Npc_act5(u8 *actor) {
+    D_801250EC[actor[0x34b]](actor);
 }
 
-/* Starts a conversation: remembers the pose to return to and sets the turn rate
- * to an eighth of the angle to the player. */
+/* Talk, first step: keeps the facing and animation to return to, sets a turn rate of an
+ * eighth of the angle to the player and starts the message numbered at byte 0xC. */
 void func_8010AFF4(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
@@ -5863,27 +5932,28 @@ void func_8010AFF4(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-/* Turns the actor toward the player and switches motion once the message flag allows. */
+/* Talk, step 1: faces the player (unless options bit 6) and plays a gesture when
+ * Moji_flag bit 0x200000 is set. Goes to step 3 when the message has ended. */
 void func_8010B0E0(u8 *actor) {
-    u8 *st = actor + 0x348;
-    u8 *pl = (u8 *)&Player_work;
+    u8 *state = actor + 0x348;
+    u8 *player = (u8 *)&Player_work;
 
     if (!(actor[0xD] & 0x40)) {
-        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, pl + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
+        ((struct { s16 v; } *)(actor + 0x56))->v = (*(u16 *)(actor + 0x56) + Vec_turn_step(actor + 0x14, player + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x34E))) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
             actor[0xAC] = func_8010BB70(actor[2]);
-            st[3] = st[3] + 1;
+            state[3] = state[3] + 1;
         }
     }
     if (Talk_work[0] == 0) {
-        st[3] = 3;
-        *(u16 *)st &= 0xFFFB;
+        state[3] = 3;
+        *(u16 *)state &= 0xFFFB;
         actor[0xAC] = func_8010BC10(actor[2]);
     }
 }
 
-/* Turns back to the angle held before the conversation, then resumes the old
- * action and routine. */
+/* Talk, last step: turns back to the old facing, then resumes the old animation and the
+ * action in the options. No turn back with options bit 7 or if it was turning before. */
 void func_8010B1B4(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     s16 turn = Angle_turn_step(state->savedAngle, actor->rot.y, state->turnRate);
@@ -5897,12 +5967,14 @@ void func_8010B1B4(NpcActor *actor) {
     }
 }
 
-void Npc_act6(u8 *work) {
-    D_801250F8[work[0x34b]](work);
+/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
+   in byte 0x34B. */
+void Npc_act6(u8 *actor) {
+    D_801250F8[actor[0x34b]](actor);
 }
 
-/* Starts a conversation. If the player is not in front, the actor takes a turning
- * step first and uses its second voice line. */
+/* Talk, first step: with the player in front, the usual talk. If not, plays animation
+ * 3 or 4 by the side the player is on (no turn) and starts the next message number. */
 void func_8010B2B4(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
@@ -5930,7 +6002,8 @@ void func_8010B2B4(NpcActor *actor) {
 
 extern s8 Talk_work[];
 
-/* Once Talk_work clears, picks the closing action and advances the talk. */
+/* Talk from the side, step 4: when the message has ended, plays animation 5 or 6, to
+ * match the side chosen at the start. */
 void func_8010B408(StageNpc *npc) {
     NpcTalk *talk = &npc->talk;
 
@@ -5945,7 +6018,8 @@ void func_8010B408(StageNpc *npc) {
     }
 }
 
-/* When the animation ends, leaves the talk and enters the next routine. */
+/* Talk from the side, step 5: when that animation ends, resumes the old animation and
+ * the action in the options. */
 void func_8010B458(StageNpc *npc) {
     if (npc->animState < 0) {
         npc->action = func_8010BC10(npc->kind);
@@ -5955,16 +6029,18 @@ void func_8010B458(StageNpc *npc) {
     }
 }
 
-void Npc_act7(u8 *work) {
-    D_80125110[work[0x34b]](work);
+/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
+   in byte 0x34B. */
+void Npc_act7(u8 *actor) {
+    D_80125110[actor[0x34b]](actor);
 }
 
 extern s32 Camera_pitch;
 s32 Vec_heading(ActorVector *, ActorVector *);
 void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
-/* Starts a conversation with the player held still and the camera aimed at the
- * speaker. */
+/* Talk with a camera shot, first step: puts the player in action 0x10, aims the camera at
+ * the speaker and works out the turn rate toward the player. */
 void func_8010B4F8(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
@@ -5987,66 +6063,77 @@ void func_8010B4F8(NpcActor *actor) {
     state->step++;
 }
 
+/* Talk with a camera shot, step 1: faces the player and starts the message once the
+ * camera has stopped moving. */
 void func_8010B658(ACTOR_WORK *work) {
-    PL_WORK2 *pl = &Player_work;
+    PL_WORK2 *player = &Player_work;
 
     if (Camera_in_move() == 0) {
         func_80063BC8(&work->x14, 0xD, 0, work->xC);
         work->x34B++;
     }
-    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &pl->x14, work->x56, work->x34E)) & 0xFFF;
+    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &player->x14, work->x56, work->x34E)) & 0xFFF;
 }
 
 extern M2C_UNK Player_pos;
 extern s8 Game_work;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010B6E0(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &Player_pos, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
+/* Talk with the camera on the speaker, while the message shows: keeps turning
+   to the player. When the message closes it ends the camera shot and skips to
+   the turn back. If the game goes to its save routine (6) it moves on one
+   step to wait for the return. */
+void func_8010B6E0(void *actor) {
+    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + Vec_turn_step(actor + 0x14, &Player_pos, M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E))) & 0xFFF);
     if (*Talk_work == 0) {
-        M2C_FIELD(arg0, u16 *, 0x348) = (u16) (M2C_FIELD(arg0, u16 *, 0x348) & 0xFFFB);
-        M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) + 2);
-        M2C_FIELD(arg0, s8 *, 0xAC) = func_8010BC10(M2C_FIELD(arg0, u8 *, 2));
+        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) & 0xFFFB);
+        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) + 2);
+        M2C_FIELD(actor, s8 *, 0xAC) = func_8010BC10(M2C_FIELD(actor, u8 *, 2));
         Camera_shot_end();
         return;
     }
     if (Game_work == 6) {
-        M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) + 1);
+        M2C_FIELD(actor, u8 *, 0x34B) = (u8) (M2C_FIELD(actor, u8 *, 0x34B) + 1);
     }
 }
 
-/* In main mode 3, restarts the message task and steps the counter back. */
-void func_8010B798(void *arg) {
-    u8 *work = arg;
+/* Talk that led to the save screen: once the game is back in play (routine
+   3), clears the text tasks, shows message 0xDC and goes back one step. */
+void func_8010B798(void *actor_ptr) {
+    u8 *actor = actor_ptr;
     if (*(s8 *)&Game_work == 3) {
         MojiTaskKill();
         MojiTaskExec2(0, 0xDC);
-        work[0x34B]--;
+        actor[0x34B]--;
     }
 }
 
-void func_8010B7F0(ACTOR_WORK *work) {
-    PL_WORK2 *pl = &Player_work;
-    s16 turn = Angle_turn_step(work->x34C, work->x56, work->x34E);
+/* Talk with a camera shot, step 4: turns back and, when the camera is still, frees the
+ * player and resumes the old animation and the action in the options. */
+void func_8010B7F0(ACTOR_WORK *actor) {
+    PL_WORK2 *player = &Player_work;
+    s16 turn = Angle_turn_step(actor->x34C, actor->x56, actor->x34E);
 
-    if ((turn == 0) || (work->xD & 0x80)) {
+    if ((turn == 0) || (actor->xD & 0x80)) {
         if (Camera_in_move() == 0) {
-            pl->x0 |= 2;
+            player->x0 |= 2;
             Player_work.x9 = 0;
             Player_work.xA = 0;
-            work->xAC = work->x34A;
-            work->x348 |= 2;
-            work->x9 = work->xD & 7;
+            actor->xAC = actor->x34A;
+            actor->x348 |= 2;
+            actor->x9 = actor->xD & 7;
         }
     }
-    work->x56 = (work->x56 + turn) & 0xFFF;
+    actor->x56 = (actor->x56 + turn) & 0xFFF;
 }
 
-void Npc_act8(u8 *work) {
-    D_80125124[work[0x34b]](work);
+/* Townsperson action 4, the ordinary talk: runs the routine for the talk step
+   in byte 0x34B. */
+void Npc_act8(u8 *actor) {
+    D_80125124[actor[0x34b]](actor);
 }
 
-/* Start turning toward the player. */
+/* Talk with animation 8, first step: starts the animation and the message and keeps the
+ * facing and animation to return to. */
 void func_8010B900(NpcActor *actor) {
     NpcTalkState *state = &actor->state.talk;
     u8 old = actor->action;
@@ -6059,53 +6146,58 @@ void func_8010B900(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-void func_8010B9E8(ACTOR_WORK *work) {
-    work->x56 = (work->x56 + Vec_turn_step(&work->x14, &Player_work.x14, work->x56, work->x34E)) & 0xFFF;
+/* Talk with animation 8, step 1: faces the player until the message ends, then plays
+ * animation 9. */
+void func_8010B9E8(ACTOR_WORK *actor) {
+    actor->x56 = (actor->x56 + Vec_turn_step(&actor->x14, &Player_work.x14, actor->x56, actor->x34E)) & 0xFFF;
     if (Talk_work[0] == 0) {
-        work->xAC = 9;
-        work->x348 &= ~4;
-        work->x34B++;
+        actor->xAC = 9;
+        actor->x348 &= ~4;
+        actor->x34B++;
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8010BA68(void *arg0) {
-    s16 temp_s1;
+/* Talk with animation 8, step 2: turns back; when turned and the animation has ended,
+ * resumes the old animation and the action in the options. */
+void func_8010BA68(void *actor) {
+    s16 turn;
 
-    temp_s1 = Angle_turn_step(M2C_FIELD(arg0, s16 *, 0x34C), M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E));
-    if ((M2C_FIELD(arg0, s8 *, 0xA7) < 0) && ((temp_s1 << 0x10) == 0)) {
-        M2C_FIELD(arg0, u8 *, 0xAC) = func_8010BC10(M2C_FIELD(arg0, u8 *, 2));
-        M2C_FIELD(arg0, u8 *, 0xAC) = (u8) M2C_FIELD(arg0, u8 *, 0x34A);
-        M2C_FIELD(arg0, u16 *, 0x348) = (u16) (M2C_FIELD(arg0, u16 *, 0x348) | 2);
-        M2C_FIELD(arg0, s8 *, 9) = (s8) (M2C_FIELD(arg0, u8 *, 0xD) & 7);
+    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x34C), M2C_FIELD(actor, s16 *, 0x56), M2C_FIELD(actor, s16 *, 0x34E));
+    if ((M2C_FIELD(actor, s8 *, 0xA7) < 0) && ((turn << 0x10) == 0)) {
+        M2C_FIELD(actor, u8 *, 0xAC) = func_8010BC10(M2C_FIELD(actor, u8 *, 2));
+        M2C_FIELD(actor, u8 *, 0xAC) = (u8) M2C_FIELD(actor, u8 *, 0x34A);
+        M2C_FIELD(actor, u16 *, 0x348) = (u16) (M2C_FIELD(actor, u16 *, 0x348) | 2);
+        M2C_FIELD(actor, s8 *, 9) = (s8) (M2C_FIELD(actor, u8 *, 0xD) & 7);
     }
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + temp_s1) & 0xFFF);
+    M2C_FIELD(actor, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(actor, s16 *, 0x56) + turn) & 0xFFF);
 }
 
 extern NpcActor *Player_examine_obj;
 
-/* If this actor is the current talk partner, pick its reply state by kind. */
+/* If this actor is the one the player examines, starts a talk: action 6 for
+   kind 0x34, 7 for kind 0x11, 8 for kind 0x49, else 4; talk step 0, flag 4
+   set and flag 2 cleared. */
 void func_8010BB08(UpdateActor *actor) {
     u8 *work = (u8 *)actor;
-    u8 *talk = (u8 *)Player_examine_obj;
-    u8 *st = work + 0x348;
+    u8 *examined = (u8 *)Player_examine_obj;
+    u8 *talk_state = work + 0x348;
 
-    if (talk == work) {
-        if (talk[2] == 0x34) {
-            talk[9] = 6;
-        } else if (talk[2] == 0x11) {
-            talk[9] = 7;
-        } else if (talk[2] == 0x49) {
-            talk[9] = 8;
+    if (examined == work) {
+        if (examined[2] == 0x34) {
+            examined[9] = 6;
+        } else if (examined[2] == 0x11) {
+            examined[9] = 7;
+        } else if (examined[2] == 0x49) {
+            examined[9] = 8;
         } else {
-            talk[9] = 4;
+            examined[9] = 4;
         }
-        st[3] = 0;
-        M2C_FIELD(st, u16 *, 0) = (M2C_FIELD(st, u16 *, 0) | 4) & 0xFFFD;
+        talk_state[3] = 0;
+        M2C_FIELD(talk_state, u16 *, 0) = (M2C_FIELD(talk_state, u16 *, 0) | 4) & 0xFFFD;
     }
 }
 
-/* Picks the talking motion number for a character kind. */
+/* Returns the number of the gesture animation for a kind; random (8 or 9) for kind 0x53. */
 s32 func_8010BB70(u8 kind) {
     switch (kind) {
     case 0x0:
@@ -6124,11 +6216,12 @@ s32 func_8010BB70(u8 kind) {
     }
 }
 
-s32 func_8010BC10(u8 a) {
-    return a == 0x11;
+/* Returns the number of the idle animation: 1 for kind 0x11 and 0 for the others. */
+s32 func_8010BC10(u8 kind) {
+    return kind == 0x11;
 }
 
-/* Return 0 for kinds 0x39, 0x4C and 0x4D, and 1 for every other kind. */
+/* Returns the number of the walk animation: 0 for kinds 0x39, 0x4C and 0x4D and 1 for others. */
 s32 func_8010BC20(u8 kind) {
     switch (kind) {
     case 0x39:
@@ -6140,9 +6233,10 @@ s32 func_8010BC20(u8 kind) {
 }
 
 extern u8 D_80124E7C[];
-/* Pick a height or size value for this actor kind. */
-s32 func_8010BC60(void *arg, s32 mode) {
-    NpcActor *actor = arg;
+/* Returns a speed for the actor's kind: mode 1 is the walking speed from a table, any
+ * other mode a faster (running) speed. */
+s32 func_8010BC60(void *obj, s32 mode) {
+    NpcActor *actor = obj;
     if ((mode & 0xFF) != 1) {
         if (actor->kind == 0x2A) {
             return 0x40;
@@ -6155,18 +6249,19 @@ s32 func_8010BC60(void *arg, s32 mode) {
     return D_80124E7C[actor->kind];
 }
 
-/* Tests whether the point ahead of the object is within range of the player. */
-s32 func_8010BCB0(struct ACTOR_WORK *arg0, s16 arg1, s32 range) {
+/* Tests whether the point `ahead` world units in front of the object is within `range` of the player on both X and Z.
+   Height is not looked at. */
+s32 func_8010BCB0(struct ACTOR_WORK *obj, s16 ahead, s32 range) {
     extern void Vec_offset_by_heading(void *, s32, s32, s32, s32);
     extern s16 Player_pos_z;
-    u8 *work = (u8 *)arg0;
+    u8 *work = (u8 *)obj;
     struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, *(s16 *)(work + 0x56), (s16)(arg1 << 4), 0, 0);
+    Vec_offset_by_heading(&ofs, *(s16 *)(work + 0x56), (s16)(ahead << 4), 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
     dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&Player_pos);
@@ -6193,12 +6288,14 @@ void func_8010BD58(UpdateActor *arg0) {
     }
 }
 
-void func_8010BDEC(u8 *work) {
-    D_80125130[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void func_8010BDEC(u8 *obj) {
+    D_80125130[obj[0x8]](obj);
 }
 
-void func_8010BE28(u8 *work) {
-    D_8012513C[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void func_8010BE28(u8 *obj) {
+    D_8012513C[obj[0x8]](obj);
 }
 
 #include "stage_spawn_10be64.h"
@@ -6266,7 +6363,8 @@ void func_8010BF78(UpdateActor *actor) {
     }
 }
 
-/* Move, then end the actor or start the queued animation. */
+/* Mode 1: moves forward at the actor's speed. When byte 0xD is set it starts the animation at byte
+   0xE and clears byte 0xD; otherwise it steps the animation. Who writes these has not been traced. */
 void func_8010C090(UpdateActor *actor) {
     Obj_move_by_heading(actor, actor->forward, 0, 0);
     if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
@@ -6381,8 +6479,9 @@ void func_8010C318(UpdateActor *actor) {
     }
 }
 
-void Actor0B_main(u8 *work) {
-    D_80125164[work[0x3]](work);
+/* Runs the routine for the variant byte. */
+void Actor0B_main(u8 *obj) {
+    D_80125164[obj[0x3]](obj);
 }
 
 void Obj_model_set_extra(UpdateActor *, s32);
@@ -6407,7 +6506,8 @@ void func_8010C408(UpdateActor *actor) {
 
 extern void (*D_80125168[])(UpdateActor *);
 
-/* Save the previous pose, run the handler for this kind of actor and draw its shadow. */
+/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+   queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
@@ -6419,9 +6519,10 @@ void Actor10_main(UpdateActor *actor) {
 }
 
 extern u8 D_80125178[];
-/* Set up the actor: flags, drawing values and starting height. */
+/* Setup of actor kind 0x10: model, body box, on the floor, turn rate 0x40, forward speed 0x80, no spin,
+ * no life, step 0. */
 void func_8010C5C4(UpdateActor *actor) {
-    s16 height;
+    s16 floorY;
 
     actor->rot.x = 0;
     actor->rot.z = 0;
@@ -6432,9 +6533,9 @@ void func_8010C5C4(UpdateActor *actor) {
     M2C_FIELD(actor, s32 *, 0x15C) = 0x200;
     actor->x15E = 0x4210;
     M2C_FIELD(actor, u8 **, 0x78) = D_80125178;
-    height = func_80048E6C(&actor->flags);
-    actor->pos.y = height;
-    actor->fixed.y = height << 0x10;
+    floorY = func_80048E6C(&actor->flags);
+    actor->pos.y = floorY;
+    actor->fixed.y = floorY << 0x10;
     M2C_FIELD(actor, s16 *, 0x360) = 0xA;
     actor->forward = 0x80;
     M2C_FIELD(actor, s16 *, 0x6E) = 0;
@@ -6463,6 +6564,8 @@ void func_8010CCC8(UpdateActor *);
 void func_8010CF08(UpdateActor *, u32);
 
 RODATA_FILE(07);
+/* Frame routine of the flying form: the shared wander, back away, take off and circle routine of the
+ * flyer header, with this object's own seven helpers. */
 void func_8010C698(UpdateActor *actor) {
     updateWanderingFlyer(actor, func_8010C5C4, func_8010CDB0, func_8010CD90,
                          func_8010CF7C, func_8010CC40, func_8010CCC8,
@@ -6471,36 +6574,39 @@ void func_8010C698(UpdateActor *actor) {
 
 s32 func_8010CDD8(UpdateActor *);
 
+/* Frame routine of the talking form: turns to the player when examined, shows message 0x2A, releases. */
 void func_8010CAD8(UpdateActor *actor) {
     updateTalkingActor(actor, func_8010C5C4, func_8010CDD8, 0x2A);
 }
 
-/* Pick the actor's yaw rate: random when no flags are set, else by flag. */
-void func_8010CC40(UpdateActor *actor, u32 mask) {
-    u8 *work = (u8 *)actor;
-    s32 flags = mask;
-    u8 *st = work + 0x348;
-    s32 rate = M2C_FIELD(work, u16 *, 0x362);
+/* Sets the turn per frame at 0x362 (with 0 tilt on the other two axes). With no contact bits: random,
+ * -0x20 to 0x1C. With them: bit 0x1000 gives +0x10; bit 0x2000 negates the value (old or just set). */
+void func_8010CC40(UpdateActor *actor, u32 contactBits) {
+    u8 *bytes = (u8 *)actor;
+    s32 contact = contactBits;
+    u8 *state = bytes + 0x348;
+    s32 rate = M2C_FIELD(bytes, u16 *, 0x362);
 
-    if (flags == 0) {
+    if (contact == 0) {
         rate = (((rand() * *(u16 *)0x1F800002) & 0xF) - 8) * 4;
     } else {
-        flags >>= 0xC;
-        if (flags & 1) {
+        contact >>= 0xC;
+        if (contact & 1) {
             rate = 0x10;
         }
-        if (flags & 2) {
+        if (contact & 2) {
             rate = -(s16)rate;
         }
     }
-    M2C_FIELD(st, s16 *, 0x18) = 0;
-    M2C_FIELD(st, s16 *, 0x1A) = rate;
-    M2C_FIELD(st, s16 *, 0x1C) = 0;
+    M2C_FIELD(state, s16 *, 0x18) = 0;
+    M2C_FIELD(state, s16 *, 0x1A) = rate;
+    M2C_FIELD(state, s16 *, 0x1C) = 0;
 }
 
 u32 Obj_distance(struct PL_WORK2 *, UpdateActor *);
 
-/* Chooses the routine from the distance to the player. */
+/* Picks the mode by the distance to the player: under 400 mode 4; under 600 mode 3 (animation 2, parts 1
+ * and 2 hidden); farther, back to mode 1 if in neither 1 nor 2. */
 void func_8010CCC8(UpdateActor *actor) {
     u32 dist = Obj_distance(&Player_work, actor);
 
@@ -6523,21 +6629,21 @@ void func_8010CCC8(UpdateActor *actor) {
     }
 }
 
-/* Sets the flag byte at 0x107: 0 when flag is nonzero, otherwise -1. */
-void func_8010CD90(UpdateActor *actor, s32 flag) {
-    s8 value;
+/* Shows (flag nonzero) or hides model part 3: writes its shown byte at 0x107. */
+void func_8010CD90(UpdateActor *actor, s32 shown) {
+    s8 hidden;
 
-    if (flag & 0xFF) {
+    if (shown & 0xFF) {
         *(s8 *)((u8 *)actor + 0x107) = 0;
         return;
     }
-    value = -1;
-    *(s8 *)((u8 *)actor + 0x107) = value;
+    hidden = -1;
+    *(s8 *)((u8 *)actor + 0x107) = hidden;
 }
 
-/* Set or clear the two status bytes. */
-void func_8010CDB0(UpdateActor *actor, s32 flag) {
-    if (flag & 0xFF) {
+/* Shows (flag nonzero) or hides model parts 1 and 2: writes their shown bytes at 0xFF and 0x103. */
+void func_8010CDB0(UpdateActor *actor, s32 shown) {
+    if (shown & 0xFF) {
         M2C_FIELD(actor, s8 *, 0xFF) = 0;
         M2C_FIELD(actor, s8 *, 0x103) = 0;
     } else {
@@ -6550,10 +6656,10 @@ extern NpcActor *Player_examine_obj;
 extern s32 Camera_pitch;
 extern ActorFixed D_8012BA10;
 
-/* If this is the actor the player is talking to, holds the player still, aims the
- * camera at the actor's head and returns 1. */
-s32 func_8010CDD8(UpdateActor *update) {
-    NpcActor *actor = (NpcActor *)update;
+/* If the player has examined this actor: sets its turn rate to 1/8 of the gap to the player, holds the
+ * player (clears flag 2, sets bit 0x40 of 0xBD), starts a camera shot of the head and returns 1. */
+s32 func_8010CDD8(UpdateActor *base) {
+    NpcActor *actor = (NpcActor *)base;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
     if (Player_examine_obj == actor) {
@@ -6648,10 +6754,12 @@ extern void  Map_hit_life_get(BOSS_WORK *);
 extern void  Map_break_hit(void *, s32);
 extern void  Sound_call2(s32, s16 *);
 
-void func_8010CF08(UpdateActor * arg0_, u32 arg1_) {
-    ENEMY_WORK * work = (ENEMY_WORK *)arg0_;
-    s32 enable = (s32)arg1_;
-    if (enable) {
+/* Counts the frames on which the flyer touched a wall (the count is not cleared between them). On the
+   61st it aims about half a turn round and changes to routine 8, which turns there. */
+void func_8010CF08(UpdateActor * actor, u32 contact) {
+    ENEMY_WORK * work = (ENEMY_WORK *)actor;
+    s32 blocked = (s32)contact;
+    if (blocked) {
         work->timer++;
         if (work->timer >= 0x3D) {
             work->timer = 0;
@@ -6667,26 +6775,28 @@ void func_8010CF08(UpdateActor * arg0_, u32 arg1_) {
 void Actor_free(void *actor);
 s32 func_80048DAC(s16 *position);
 
-/* Moves the actor and reports its height through `height`. Returns 1 when the
- * new position is outside the map and the actor was removed. */
-u8 func_8010CF7C(FlyingActor *actor, u32 *height) {
+/* One frame of motion: moves by the forward and vertical speeds. Outside the map grid the actor is freed
+ * and 1 is returned; else the map test runs, its contact bits go to the argument and 0 is returned. */
+u8 func_8010CF7C(FlyingActor *actor, u32 *contact) {
     Obj_move_by_heading(actor, actor->speedX, actor->speedY, 0);
     if (func_80048DAC(&actor->x)) {
         Actor_free(actor);
         return 1;
     }
-    *height = func_8004B414(actor);
+    *contact = func_8004B414(actor);
     return 0;
 }
 
-void func_8010CFEC(ENEMY_WORK *work) {
-    work->unk46 += 4;
-    work->speed += 0x20;
-    if (work->speed > 0x400) {
-        work->speed = 0x400;
+/* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
+ * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
+void func_8010CFEC(ENEMY_WORK *actor) {
+    actor->unk46 += 4;
+    actor->speed += 0x20;
+    if (actor->speed > 0x400) {
+        actor->speed = 0x400;
     }
-    Obj_anim_step_pose(work);
-    Obj_model_build_rot(work);
+    Obj_anim_step_pose(actor);
+    Obj_model_build_rot(actor);
 }
 
 /* Save the pose (position, fixed point, rotation), then run the routine at offset 8. */
@@ -6694,6 +6804,8 @@ typedef struct { s16 x, y, z, pad; } ActorVec16;
 typedef struct { s32 x, y, z, pad; } ActorVec32;
 extern void (*D_80125170[])();
 
+/* Saves the last pose and runs the routine for mode byte 8 (the take-off, then the climb away).
+ * No caller or table entry of this function was found. */
 void func_8010D050(u8 *actor) {
     *(ActorVec16 *)(actor + 0x2C) = *(ActorVec16 *)(actor + 0x14);
     *(ActorVec32 *)(actor + 0x34) = *(ActorVec32 *)(actor + 0x1C);
@@ -6718,8 +6830,8 @@ typedef struct {
     u8 airborne;
 } Actor_8010C560;
 
-/* Starts a hop: picks one of four animations at random, lifts the actor a
-   little, gives it an upward speed, plays a sound and moves on. */
+/* Take-off for good: runs the setup, starts animation 3 at a random step, shows parts 1 and 2 and hides
+ * part 3, lifts the actor 0x50, gives it an upward speed, plays sound 0x109 and goes to the next mode. */
 void func_8010D0EC(void *arg) {
     Actor_8010C560 *actor = arg;
 
@@ -6735,24 +6847,24 @@ void func_8010D0EC(void *arg) {
     ((void (*)(s32, void *))Sound_call2)(0x109, &actor->pos);
 }
 
-/* Removes the actor when it falls too far below the ground. Otherwise applies
- * gravity, moves it and updates its animation unless the move removed it. */
+/* Climbs away: the upward speed grows by 0x10 each frame, and the actor is freed once it is more than
+ * 2000 above the floor. The comparison is unsigned, so a y of 0 or more may also pass it. */
 void func_8010D180(FlyingActor *actor) {
-    u32 height = (s16)func_80048E6C((u8 *)actor) - 2000;
+    u32 limit = (s16)func_80048E6C((u8 *)actor) - 2000;
 
-    if (actor->y < height) {
+    if (actor->y < limit) {
         Actor_free(actor);
     }
     actor->speedY -= 0x10;
-    if (!func_8010CF7C(actor, &height)) {
+    if (!func_8010CF7C(actor, &limit)) {
         Obj_anim_step(actor);
     }
 }
 
 extern void (*D_80125184[])(AnimActor *);
 
-/* Saves the previous pose, runs the current routine, then draws the shadow and
- * steps the animation. The first call only counts itself and does not animate. */
+/* Saves last frame's placement, runs the routine picked by the variant (byte 3), then
+ * queues the shadow and steps the animation. The first call only sets byte 9. */
 void Actor14_main(AnimActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;

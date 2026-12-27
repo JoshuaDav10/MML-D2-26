@@ -33,13 +33,14 @@ extern void (*Eve_work0E_mode_tbl[])(u8 *);
 extern s32  func_80048C60(void *);
 extern u8   Player_pos[];
 
+/* Mode 0: sets the sprite up by variant, which also picks the mode that runs it. */
 void Effect0F_init(StageEffect *effect) {
     initStageEffect(effect);
 }
 
 void Effect_free(void *work);
 
-/* Fades and grows the effect until its counter runs out, then closes it. */
+/* Mode 1: each frame dims the colour by 0x20 a channel and grows by 8; freed when the count runs out. */
 void Effect0F_play(StageEffect *effect) {
     if (--effect->xA.bytes.high == 0) {
         Effect_free(effect);
@@ -51,7 +52,8 @@ void Effect0F_play(StageEffect *effect) {
 
 #include "stage_color_fade.h"
 
-/* Brightens a primitive colour in the channel chosen by kind. */
+/* Mode 2: picks red, green or yellow by byte 0xC, then brightens while the size grows by 6 up to 0x20 or more;
+ * then sets the size to 0 and stays. */
 void Effect0F_mode2(ColorFade *fade) {
     switch (fade->state) {
     case 0:
@@ -84,7 +86,7 @@ void Effect0F_mode2(ColorFade *fade) {
     }
 }
 
-/* Shrinks and fades the effect, and closes it once its size reaches zero. */
+/* Mode 3: each frame shrinks by 8 and takes the value at +0x26 off the colour; freed when the size is 0 or less. */
 void Effect0F_mode3(StageEffect *effect) {
     s16 size = effect->x24;
 
@@ -96,7 +98,7 @@ void Effect0F_mode3(StageEffect *effect) {
     }
 }
 
-/* Fades and resizes the effect until its counter runs out, then closes it. */
+/* Mode 4: dims by 10 a channel and grows by byte 0xC each frame; freed when byte 9 has counted down. */
 void Effect0F_mode4(StageEffect *effect) {
     if (effect->x9 == 0) {
         Effect_free(effect);
@@ -107,16 +109,18 @@ void Effect0F_mode4(StageEffect *effect) {
     }
 }
 
-void Small_obj0B_main(u8 *work) {
-    Small_obj0B_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Small_obj0B_main(u8 *obj) {
+    Small_obj0B_mode_tbl[obj[0x8]](obj);
 }
 
 void RotMatrixY(s32, void *);
 s32 *Model_face_get(s32, s32);
 #define PRIM M2C_FIELD(actor, s32 **, 0x44)
-/* Allocate the glow sprite and pick its corner colours by variant. */
+/* Takes the model of this variant, turns it by byte 0xC quarter turns and, for variants 0 to 3,
+   writes the texture coordinates of the model's first four quads. Then mode 1. */
 void Small_obj0B_init(u8 *actor) {
-    s32 *prim;
+    s32 *face;
 
     M2C_FIELD(actor, u8 *, 0) |= 6;
     Obj_model_set((s32) actor, (s32) (actor + 3));
@@ -128,11 +132,11 @@ void Small_obj0B_init(u8 *actor) {
     RotMatrixY(M2C_FIELD(actor, s8 *, 0xC) << 0xA, actor + 0x18);
     M2C_FIELD(actor, s32 *, 0x40) = 0x808080;
     M2C_FIELD(actor, u8 *, 8)++;
-    prim = Model_face_get(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
-    PRIM = prim;
+    face = Model_face_get(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
+    PRIM = face;
     switch (M2C_FIELD(actor, u8 *, 3)) {
     case 0:
-        *prim = 0xB7D0B7E7;
+        *face = 0xB7D0B7E7;
         PRIM[1] = 0xA0D0A0E7;
         PRIM[3] = 0xA0FFA0E8;
         PRIM[4] = 0xB7FFB7E8;
@@ -142,7 +146,7 @@ void Small_obj0B_init(u8 *actor) {
         PRIM[10] = 0xCFFFCFE8;
         break;
     case 1:
-        *prim = 0xE7D0E7E7;
+        *face = 0xE7D0E7E7;
         PRIM[1] = 0xD0D0D0E7;
         PRIM[3] = 0xD0FFD0E8;
         PRIM[4] = 0xE7FFE7E8;
@@ -152,7 +156,7 @@ void Small_obj0B_init(u8 *actor) {
         PRIM[10] = 0xFFFFFFE8;
         break;
     case 2:
-        *prim = 0xA7A0A7B7;
+        *face = 0xA7A0A7B7;
         PRIM[1] = 0x90A090B7;
         PRIM[3] = 0x90CF90B8;
         PRIM[4] = 0xA7CFA7B8;
@@ -162,7 +166,7 @@ void Small_obj0B_init(u8 *actor) {
         PRIM[10] = 0xBFCFBFB8;
         break;
     case 3:
-        *prim = 0x87D087E7;
+        *face = 0x87D087E7;
         PRIM[1] = 0x70D070E7;
         PRIM[3] = 0x70FF70E8;
         PRIM[4] = 0x87FF87E8;
@@ -174,51 +178,55 @@ void Small_obj0B_init(u8 *actor) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Small_obj0B_play(void *arg0) {
-    s32 temp_s0;
+/* Full height: when the player is on the same map cell value as this object and story flag 0x7B1 is
+   set, starts the 24 frames of shrinking (mode 2). */
+void Small_obj0B_play(void *obj) {
+    s32 cell;
 
-    temp_s0 = func_80048C60(arg0 + 0x38);
-    if ((temp_s0 == func_80048C60(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
-        M2C_FIELD(arg0, s8 *, 0xB) = 0x18;
-        M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+    cell = func_80048C60(obj + 0x38);
+    if ((cell == func_80048C60(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
+        M2C_FIELD(obj, s8 *, 0xB) = 0x18;
+        M2C_FIELD(obj, u8 *, 8) = (u8) (M2C_FIELD(obj, u8 *, 8) + 1);
     }
 }
 
 extern u8 D_8010E168[4][4];
 
-/* Shrink the part along its depth and scroll its four texture quads. */
-void Small_obj0B_mode2(u8 *work) {
+/* Shrinking: takes the Y scale from 1 down to 0 over 24 frames while moving the V texture
+   coordinates of the first four quads, then goes to mode 3. */
+void Small_obj0B_mode2(u8 *obj) {
     s32 unused[4];
     s32 i;
-    u8 *prim;
+    u8 *face;
 
-    if (work[0xB] != 0) {
-        work[0xB]--;
-        M2C_FIELD(work, s32 *, 0x18) = 0x1000;
-        M2C_FIELD(work, s32 *, 0x1C) = 0;
-        M2C_FIELD(work, s32 *, 0x20) = 0x1000;
-        M2C_FIELD(work, s32 *, 0x24) = 0;
-        M2C_FIELD(work, s32 *, 0x28) = 0x1000;
-        M2C_FIELD(work, s16 *, 0x20) = (work[0xB] << 0xC) / 24;
-        RotMatrixY(M2C_FIELD(work, s8 *, 0xC) << 0xA, work + 0x18);
+    if (obj[0xB] != 0) {
+        obj[0xB]--;
+        M2C_FIELD(obj, s32 *, 0x18) = 0x1000;
+        M2C_FIELD(obj, s32 *, 0x1C) = 0;
+        M2C_FIELD(obj, s32 *, 0x20) = 0x1000;
+        M2C_FIELD(obj, s32 *, 0x24) = 0;
+        M2C_FIELD(obj, s32 *, 0x28) = 0x1000;
+        M2C_FIELD(obj, s16 *, 0x20) = (obj[0xB] << 0xC) / 24;
+        RotMatrixY(M2C_FIELD(obj, s8 *, 0xC) << 0xA, obj + 0x18);
         for (i = 0; i < 4; i++) {
-            prim = M2C_FIELD(work, u8 **, 0x44) + i * 0xC;
-            prim[1] += D_8010E168[i][0];
-            prim[3] += D_8010E168[i][1];
-            prim[5] += D_8010E168[i][2];
-            prim[7] += D_8010E168[i][3];
+            face = M2C_FIELD(obj, u8 **, 0x44) + i * 0xC;
+            face[1] += D_8010E168[i][0];
+            face[3] += D_8010E168[i][1];
+            face[5] += D_8010E168[i][2];
+            face[7] += D_8010E168[i][3];
         }
     } else {
-        work[8]++;
+        obj[8]++;
     }
 }
 
-void Small_obj0B_mode3(ENEMY_WORK *work) {
-    if (func_80048C60(work->name) == func_80048C60(Player_pos)) {
+/* Shrunk away: once the player is on the same map cell value and story flag 0x7B1 is clear, goes
+   to mode 4 to grow back. */
+void Small_obj0B_mode3(ENEMY_WORK *obj) {
+    if (func_80048C60(obj->name) == func_80048C60(Player_pos)) {
         if (!Sce_flag_test(0x7B1)) {
-            work->routine++;
-            work->step = 0;
+            obj->routine++;
+            obj->step = 0;
         }
     }
 }
@@ -227,43 +235,46 @@ void Small_obj0B_mode3(ENEMY_WORK *work) {
 
 extern u8 D_8010E168[][4];
 
-/* Grows the height matrix for 24 frames and scrolls the four primitives. */
-void Small_obj0B_mode4(SinkEffect *fx) {
+/* Growing back: takes the Y scale from 0 up to 1 over 24 frames, moving the V texture coordinates
+   back, then returns to mode 1. */
+void Small_obj0B_mode4(SinkEffect *obj) {
     s32 pad[4];
     s32 i;
 
-    if (fx->count < 0x18) {
-        fx->count++;
-        fx->matrix[0] = 0x1000;
-        fx->matrix[1] = 0;
-        fx->matrix[2] = 0x1000;
-        fx->matrix[3] = 0;
-        fx->matrix[4] = 0x1000;
-        *(s16 *)&fx->matrix[2] = (fx->count << 12) / 24;
-        RotMatrixY(fx->dir << 10, fx->matrix);
+    if (obj->count < 0x18) {
+        obj->count++;
+        obj->matrix[0] = 0x1000;
+        obj->matrix[1] = 0;
+        obj->matrix[2] = 0x1000;
+        obj->matrix[3] = 0;
+        obj->matrix[4] = 0x1000;
+        *(s16 *)&obj->matrix[2] = (obj->count << 12) / 24;
+        RotMatrixY(obj->dir << 10, obj->matrix);
         for (i = 0; i < 4; i++) {
-            SinkPrim *p = &fx->prims[i];
+            SinkPrim *face = &obj->prims[i];
 
-            p->u0 -= D_8010E168[i][0];
-            p->v0 -= D_8010E168[i][1];
-            p->u1 -= D_8010E168[i][2];
-            p->v1 -= D_8010E168[i][3];
+            face->u0 -= D_8010E168[i][0];
+            face->v0 -= D_8010E168[i][1];
+            face->u1 -= D_8010E168[i][2];
+            face->v1 -= D_8010E168[i][3];
         }
     } else {
-        fx->mode = 1;
+        obj->mode = 1;
     }
 }
 
-void Small_obj0B_mode5(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void Small_obj0B_mode5(EVE_WORK *work) {
 }
-void Small_obj0B_mode6(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void Small_obj0B_mode6(EVE_WORK *work) {
 }
 extern s32 (*Small_obj28_mode_tbl[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Small_obj28_main(void *arg0) {
-    Small_obj28_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
-    M2C_FIELD(arg0, s32 *, 0x48) = 0;
+/* Bomb (small object 0x1E): runs the routine for byte 8, then clears the hit word. */
+void Small_obj28_main(void *bomb) {
+    Small_obj28_mode_tbl[M2C_FIELD(bomb, u8 *, 8)]();
+    M2C_FIELD(bomb, s32 *, 0x48) = 0;
 }
 
 #include "stage_area_sprite.h"
@@ -482,8 +493,9 @@ void func_80109034(void *arg0) {
     M2C_FIELD(arg0, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 
-void Eve_work0E_main(u8 *work) {
-    Eve_work0E_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Eve_work0E_main(u8 *obj) {
+    Eve_work0E_mode_tbl[obj[0x8]](obj);
 }
 
 /* Clears the action, step and side bytes and goes to mode 1. Byte 0xA is the scroll offset and

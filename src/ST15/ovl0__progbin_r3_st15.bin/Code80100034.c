@@ -23,7 +23,8 @@ extern u8 Stage_effect_tbl[];
 extern u8 Stage_eve_work_tbl[];
 extern u8 Stage_small_obj_tbl[];
 
-/* Points the scene system's scratchpad slots at this stage's tables. */
+/* Stores this stage's six kind tables (actor, big actor, shot, effect, event work, small object) in
+   the scratchpad, where the object loops read them. */
 void Stage_tables_set(void) {
     *(u8 **)0x1F800058 = Stage_actor_tbl;
     *(u8 **)0x1F80005C = Stage_big_actor_tbl;
@@ -101,7 +102,8 @@ void func_80100264(EVE_WORK *evp) {
     }
 }
 
-void func_801002B0(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_801002B0(EVE_WORK *work) {
 }
 
 extern s16 Area_change_pos_z;
@@ -445,6 +447,9 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_80100AF4(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -620,7 +625,7 @@ void func_80100FF0(u8 *work) {
 
 void Obj_anim_set(void *, s32, s32);
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void func_80101064(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -756,7 +761,7 @@ void func_80101524(u8 *work) {
     work[8]++;
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void func_801015A0(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -805,7 +810,7 @@ void func_801016E4(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void func_80101730(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -813,7 +818,7 @@ void func_80101730(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 6 and advances. */
+/* On the first step starts animation 6; after that does nothing. */
 void func_8010177C(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 6, 0);
@@ -821,7 +826,7 @@ void func_8010177C(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 7 and advances. */
+/* On the first step starts animation 7; after that does nothing. */
 void func_801017C8(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 7, 0);
@@ -900,11 +905,11 @@ void func_80101A20(u8 *actor) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101A6C(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        Obj_anim_set(arg0, 0, 0);
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+/* Action 0: starts animation 0 once and lets it run. */
+void func_80101A6C(void *actor) {
+    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+        Obj_anim_set(actor, 0, 0);
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
     }
 }
 
@@ -912,12 +917,13 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80102EAC[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101AB8(u8 *work) {
-    D_80102EAC[M2C_FIELD(work, u8 *, 9)]();
-    if (M2C_FIELD(work, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(work + 0x1C, work + 0x14);
-        Obj_anim_step(work);
+/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+   animation. */
+void func_80101AB8(u8 *actor) {
+    D_80102EAC[M2C_FIELD(actor, u8 *, 9)]();
+    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
+        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+        Obj_anim_step(actor);
     }
 }
 
@@ -937,7 +943,8 @@ void func_80101B64(void *work) {
     Obj_move_by_heading(work, 0x100, 0, 0);
 }
 
-void func_80101B8C(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80101B8C(EVE_WORK *work) {
 }
 
 extern s32 (*D_80102EB4[])(u8 *);
@@ -992,12 +999,13 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80102EBC[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101D4C(u8 *work) {
-    D_80102EBC[M2C_FIELD(work, u8 *, 9)]();
-    if (M2C_FIELD(work, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(work + 0x1C, work + 0x14);
-        Obj_anim_step(work);
+/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+   animation. */
+void func_80101D4C(u8 *actor) {
+    D_80102EBC[M2C_FIELD(actor, u8 *, 9)]();
+    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
+        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+        Obj_anim_step(actor);
     }
 }
 
@@ -1058,12 +1066,13 @@ M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80102EC0[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101F3C(u8 *work) {
-    D_80102EC0[M2C_FIELD(work, u8 *, 9)]();
-    if (M2C_FIELD(work, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(work + 0x1C, work + 0x14);
-        Obj_anim_step(work);
+/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+   animation. */
+void func_80101F3C(u8 *actor) {
+    D_80102EC0[M2C_FIELD(actor, u8 *, 9)]();
+    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
+        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+        Obj_anim_step(actor);
     }
 }
 
@@ -1096,14 +1105,15 @@ void Actor60_main(u8 *work) {
     MulMatrix(work + 0x288, &yaw);
 }
 
-void Eve_work04_main(u8 *work) {
-    Eve_work04_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Eve_work04_main(u8 *obj) {
+    Eve_work04_mode_tbl[obj[0x8]](obj);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_8010307C[];
 
-/* Starts the palette animation chosen by the actor kind. */
+/* Starts the palette animation for this variant and goes to mode 1. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
@@ -1122,8 +1132,7 @@ s32 func_801023B4(PaletteAnim *anim);
 void func_801021C0(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the timer. When the delay has passed and func_801023B4 reports the
- * end, closes the work. The per-frame update runs either way. */
+/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801023B4(work)) {
@@ -1134,6 +1143,7 @@ void Eve_work04_play(SequenceWork *work) {
 
 extern PaletteTarget D_801030E8[];
 
+/* Writes the animation's colours to the range that the variant's table row gives (first, count, blend). */
 void func_801021C0(PaletteAnim *anim) {
     s32 first = D_801030E8[anim->kind].first;
     u16 blend = D_801030E8[anim->kind].blend;
@@ -1144,7 +1154,8 @@ void func_801021C0(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Advance a palette animation to its next step. Returns -1 once it has ended. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
+ * the last step (next = -1) has run its full time. */
 s32 func_801023B4(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

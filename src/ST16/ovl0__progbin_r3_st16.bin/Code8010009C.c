@@ -105,7 +105,8 @@ void func_801002D4(EVE_WORK *evp) {
     }
 }
 
-void func_80100320(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80100320(EVE_WORK *work) {
 }
 
 void func_80100328(EVE_WORK *evp) {
@@ -240,11 +241,12 @@ void func_801005E4(u8 *actor) {
     }
 }
 
-/* Runs the object's act handler unless the object is dead. */
-void func_80100668(void *arg) {
-    u8 *work = arg;
-    if (work[8] != 0xFF) {
-        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) unless the shot
+   number at byte 8 is 0xFF. No argument is set up here; the routine gets the one passed in. */
+void func_80100668(void *scene_arg) {
+    u8 *scene = scene_arg;
+    if (scene[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(scene + 0xA4) + 4))();
     }
 }
 
@@ -403,7 +405,8 @@ void func_80100A08(void *arg0) {
     }
 }
 
-void func_80100A74(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80100A74(EVE_WORK *work) {
 }
 
 extern u8 Player_work[];
@@ -467,11 +470,12 @@ void func_80100BDC(u8 *actor) {
     } while (i < 3);
 }
 
-/* Runs the object's act handler unless the object is dead. */
-void func_80100C44(void *arg) {
-    u8 *work = arg;
-    if (work[8] != 0xFF) {
-        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) unless the shot
+   number at byte 8 is 0xFF. No argument is set up here; the routine gets the one passed in. */
+void func_80100C44(void *scene_arg) {
+    u8 *scene = scene_arg;
+    if (scene[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(scene + 0xA4) + 4))();
     }
 }
 
@@ -578,7 +582,8 @@ void Scene32_main(void *arg) {
     }
 }
 
-void func_80100F60(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80100F60(EVE_WORK *work) {
 }
 
 RODATA_FILE(02);
@@ -641,7 +646,8 @@ void func_80100F68(void *arg) {
     }
 }
 
-void func_801010CC(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_801010CC(EVE_WORK *work) {
 }
 
 M2C_UNK Obj_model_set(void *, M2C_UNK);
@@ -697,8 +703,9 @@ void func_80101210(void *arg0) {
     Obj_anim_step(arg0);
 }
 
-void func_80101264(u8 *work) {
-    D_80103BAC[work[0x9]](work);
+/* Runs the routine for the action byte. */
+void func_80101264(u8 *obj) {
+    D_80103BAC[obj[0x9]](obj);
 }
 
 typedef struct {
@@ -995,6 +1002,7 @@ void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
+/* Mode 2: gives the actor's slot back. */
 void Actor27_r49_free(void) {
     Actor_free();
 }
@@ -1003,18 +1011,21 @@ M2C_UNK Obj_anim_step_pose(void *);
 M2C_UNK Obj_model_build_rot(void *);
 extern s32 (*Actor27_r49_mode_tbl[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor27_r49_main(void *arg0) {
-    Actor27_r49_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
-    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
-    Obj_anim_step_pose(arg0);
-    Obj_model_build_rot(arg0);
+/* Entry of actor kind 0x27 (routine 4): runs the mode routine, rounds the position, steps the pose and
+   builds the model. */
+void Actor27_r49_main(void *actor) {
+    Actor27_r49_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Obj_anim_step_pose(actor);
+    Obj_model_build_rot(actor);
 }
 
-void func_801017F4(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_801017F4(EVE_WORK *work) {
 }
 
-void func_801017FC(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_801017FC(EVE_WORK *work) {
 }
 
 typedef struct {
@@ -1171,11 +1182,13 @@ void func_80101C4C(u8 *actor) {
     }
 }
 
-void func_80101CE0(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80101CE0(EVE_WORK *work) {
 }
 
-void func_80101CE8(u8 *work) {
-    D_80103C5C[work[0x9]](work);
+/* Runs the routine for the action byte. */
+void func_80101CE8(u8 *obj) {
+    D_80103C5C[obj[0x9]](obj);
 }
 
 #include "stage_st16_vec_80101d24.h"
@@ -1373,6 +1386,7 @@ void Actor27_r50_play(void *arg) {
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
  * alias a struct store and hoists the load above it. See LESSONS. */
 
+/* Mode 2: gives the actor's slot back. */
 void Actor27_r50_free(void) {
     Actor_free();
 }
@@ -1381,12 +1395,13 @@ M2C_UNK Obj_anim_step_pose(void *);
 M2C_UNK Obj_model_build_rot(void *);
 extern s32 (*Actor27_r50_mode_tbl[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor27_r50_main(void *arg0) {
-    Actor27_r50_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
-    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
-    Obj_anim_step_pose(arg0);
-    Obj_model_build_rot(arg0);
+/* Entry of actor kind 0x27 (routine 4): runs the mode routine, rounds the position, steps the pose and
+   builds the model. */
+void Actor27_r50_main(void *actor) {
+    Actor27_r50_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
+    Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+    Obj_anim_step_pose(actor);
+    Obj_model_build_rot(actor);
 }
 
 #include "stage_effect_vec.h"
@@ -1396,11 +1411,9 @@ s32 rsin(s32);
 M2C_UNK RotMatrixY(s16, void *);
 void ApplyMatrixSV(void *matrix, EffectVecS *in, EffectVecS *out);
 
-/* A piece thrown out from its parent. Each frame its distance shrinks by a
- * falling speed and its angle advances; it removes itself once the distance
- * goes below zero. Otherwise the offset is turned to the parent's heading
- * and added to the parent's position. */
-void func_801022C0(u8 *work) {
+/* A piece that circles its parent effect: angle and radius are stepped each frame (the radius speed keeps
+ * falling), and it is freed when the radius goes below 0. The circle is turned to the stored heading. */
+void func_801022C0(u8 *piece) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
@@ -1408,18 +1421,18 @@ void func_801022C0(u8 *work) {
     s32 turn;
     s32 heading;
 
-    *(s32 *)(work + 0x34) += 0x8000;
-    *(s32 *)(work + 0x38) -= 0x147A;
-    *(s16 *)(work + 0x2E) += *(s32 *)(work + 0x38) >> 16;
-    turn = *(s16 *)(work + 0x36);
-    angle = (*(u16 *)(work + 0x2C) + turn) & 0xFFF;
-    *(s16 *)(work + 0x2C) = angle;
-    if (*(s16 *)(work + 0x2E) < 0) {
-        Effect_free(work);
+    *(s32 *)(piece + 0x34) += 0x8000;
+    *(s32 *)(piece + 0x38) -= 0x147A;
+    *(s16 *)(piece + 0x2E) += *(s32 *)(piece + 0x38) >> 16;
+    turn = *(s16 *)(piece + 0x36);
+    angle = (*(u16 *)(piece + 0x2C) + turn) & 0xFFF;
+    *(s16 *)(piece + 0x2C) = angle;
+    if (*(s16 *)(piece + 0x2E) < 0) {
+        Effect_free(piece);
         return;
     }
-    offset.x = (rcos(angle) * *(s16 *)(work + 0x2E)) >> 12;
-    offset.y = (rsin(*(s16 *)(work + 0x2C)) * *(s16 *)(work + 0x2E)) >> 12;
+    offset.x = (rcos(angle) * *(s16 *)(piece + 0x2E)) >> 12;
+    offset.y = (rsin(*(s16 *)(piece + 0x2C)) * *(s16 *)(piece + 0x2E)) >> 12;
     offset.z = 0;
     matrix[1] = 0;
     matrix[3] = 0;
@@ -1428,18 +1441,18 @@ void func_801022C0(u8 *work) {
     matrix[7] = 0;
     matrix[2] = 0x1000;
     matrix[4] = 0x1000;
-    heading = *(s16 *)(work + 0x30);
+    heading = *(s16 *)(piece + 0x30);
     matrix[0] = 0x1000;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, &offset, &turned);
-    *(s16 *)(work + 0x1C) = *(s16 *)(*(u8 **)(work + 0x28) + 0x1C) + turned.x;
-    *(s16 *)(work + 0x1E) = *(s16 *)(*(u8 **)(work + 0x28) + 0x1E) + turned.y;
-    *(s16 *)(work + 0x20) = *(s16 *)(*(u8 **)(work + 0x28) + 0x20) + turned.z;
+    *(s16 *)(piece + 0x1C) = *(s16 *)(*(u8 **)(piece + 0x28) + 0x1C) + turned.x;
+    *(s16 *)(piece + 0x1E) = *(s16 *)(*(u8 **)(piece + 0x28) + 0x1E) + turned.y;
+    *(s16 *)(piece + 0x20) = *(s16 *)(*(u8 **)(piece + 0x28) + 0x20) + turned.z;
 }
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
 #define actor ((Actor_80117CCC *)arg)
-/* Marks the actor as shown on its first call, then runs its common update. */
+/* A spawned piece: marks it drawn on its first frame, then moves it around its parent. */
 M2C_UNK func_80102404(void *arg) {
     if (actor->step == 0) {
         actor->flags |= 2;
@@ -1453,24 +1466,25 @@ extern s8 Game_stage_no;
 
 /* Screen overlay, first step: shows it, picks the texture page for this
  * stage, sets grey colour and the start size, then moves to the next step. */
-/* Old-style definition: the caller in this file passes its own argument
- * straight through and is recorded as calling this with none. */
-M2C_UNK func_8010244C(work)
-    u8 *work;
+/* First frame of the variant 0 glow: drawn, texture page by stage, grey, start values for the pieces it will
+ * throw; then mode 1.
+ * Old-style definition: the caller passes its argument through and is recorded as calling with none. */
+M2C_UNK func_8010244C(glow)
+    u8 *glow;
 {
-    work[0xE] = 0;
-    work[0] |= 2;
+    glow[0xE] = 0;
+    glow[0] |= 2;
     if (Game_stage_no == 0x16) {
-        *(s32 *)(work + 0x14) = 0x3CC80027;
+        *(s32 *)(glow + 0x14) = 0x3CC80027;
     } else {
-        *(s32 *)(work + 0x14) = 0x3C880026;
+        *(s32 *)(glow + 0x14) = 0x3C880026;
     }
-    *(s32 *)(work + 0x18) = 0x2E808080;
-    *(s32 *)(work + 0x38) = 0xA0000;
-    *(s16 *)(work + 0x26) = 0;
-    *(s32 *)(work + 0x34) = 0;
-    *(s32 *)(work + 0x3C) = 0xFFFF0000;
-    work[8]++;
+    *(s32 *)(glow + 0x18) = 0x2E808080;
+    *(s32 *)(glow + 0x38) = 0xA0000;
+    *(s16 *)(glow + 0x26) = 0;
+    *(s32 *)(glow + 0x34) = 0;
+    *(s32 *)(glow + 0x3C) = 0xFFFF0000;
+    glow[8]++;
 }
 
 #include "stage_spin_frame.h"
@@ -1483,6 +1497,8 @@ s32 rand(void);
  * full speed. Its picture cycles through four frames, and every fourth
  * frame it throws one new piece at a random angle and distance. */
 #define work ((u8 *)arg)
+/* Each frame the glow sits at its offset from the parent, turned to the parent's heading; it grows up to 0x90
+ * and cycles four pictures. Every 4th frame it spawns one circling piece at a random angle and radius. */
 M2C_UNK func_801024B8(void *arg) {
     s32 matrix[8];
     EffectVecS offset;
@@ -1554,55 +1570,54 @@ M2C_UNK func_80102404(void *);
 M2C_UNK func_8010244C();
 M2C_UNK func_801024B8(void *);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801026CC(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
-        if (M2C_FIELD(arg0, u8 *, 8) == 0) {
+/* Variant 0. The glow (byte 0xD is 0) is set up in mode 0 and run at once; a piece it spawned is moved. */
+void func_801026CC(void *effect) {
+    if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(effect, u8 *, 8) == 0) {
             func_8010244C();
         }
-        func_801024B8(arg0);
+        func_801024B8(effect);
         return;
     }
-    func_80102404(arg0);
+    func_80102404(effect);
 }
 
 /* Second overlay, first step: shows it, picks the texture page for this
  * stage, sets grey colour and moves to the next step. */
-/* Old-style definition: the caller in this file passes its own argument
- * straight through and is recorded as calling this with none. */
-M2C_UNK func_80102730(work)
-    u8 *work;
+/* First frame of the variant 1 glow: drawn, texture page by stage, grey; then mode 1.
+ * Old-style definition: the caller passes its argument through and is recorded as calling with none. */
+M2C_UNK func_80102730(glow)
+    u8 *glow;
 {
-    work[0] |= 2;
+    glow[0] |= 2;
     if (Game_stage_no == 0x16) {
-        *(s32 *)(work + 0x14) = 0x3CC80027;
+        *(s32 *)(glow + 0x14) = 0x3CC80027;
     } else {
-        *(s32 *)(work + 0x14) = 0x3C880026;
+        *(s32 *)(glow + 0x14) = 0x3C880026;
     }
-    *(s32 *)(work + 0x18) = 0x2E808080;
-    *(s16 *)(work + 0x26) = 0;
-    work[8]++;
+    *(s32 *)(glow + 0x18) = 0x2E808080;
+    *(s16 *)(glow + 0x26) = 0;
+    glow[8]++;
 }
 
 #include "stage_glow_frame.h"
 extern GlowFrame D_80103C80[];
 
-/* A glow that rides on its parent. It sits at a fixed offset turned to the
- * parent's heading, and its picture steps through four frames, taking its
- * texture corner and size from a table. */
-void func_80102788(u8 *work) {
+/* A glow that rides on its parent at a fixed offset turned to the parent's heading; its picture (texture
+ * corner and size) cycles through four frames of a table. */
+void func_80102788(u8 *glow) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
     u8 *parent;
     s16 heading;
 
-    parent = *(u8 **)(work + 0x28);
+    parent = *(u8 **)(glow + 0x28);
     heading = *(s16 *)(parent + 0x56);
-    offset.x = *(s16 *)(work + 0x2C);
-    offset.y = *(s16 *)(work + 0x2E);
+    offset.x = *(s16 *)(glow + 0x2C);
+    offset.y = *(s16 *)(glow + 0x2E);
     matrix[0] = 0x1000;
-    offset.z = *(s16 *)(work + 0x30);
+    offset.z = *(s16 *)(glow + 0x30);
     matrix[1] = 0;
     matrix[2] = 0x1000;
     matrix[3] = 0;
@@ -1612,51 +1627,50 @@ void func_80102788(u8 *work) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    *(s16 *)(work + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
-    *(s16 *)(work + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
-    *(s16 *)(work + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
-    (*(u16 *)(work + 0x26))++;
-    if (*(u16 *)(work + 0x26) == 4) {
-        *(u16 *)(work + 0x26) = 0;
+    *(s16 *)(glow + 0x1C) = turned.x + (*(s32 *)(parent + 0x1C) >> 16);
+    *(s16 *)(glow + 0x1E) = turned.y + (*(s32 *)(parent + 0x20) >> 16);
+    *(s16 *)(glow + 0x20) = turned.z + (*(s32 *)(parent + 0x24) >> 16);
+    (*(u16 *)(glow + 0x26))++;
+    if (*(u16 *)(glow + 0x26) == 4) {
+        *(u16 *)(glow + 0x26) = 0;
     }
-    work[0x22] = D_80103C80[*(u16 *)(work + 0x26)].u;
-    work[0x23] = D_80103C80[*(u16 *)(work + 0x26)].v;
-    *(s16 *)(work + 0x24) = D_80103C80[*(u16 *)(work + 0x26)].size;
+    glow[0x22] = D_80103C80[*(u16 *)(glow + 0x26)].u;
+    glow[0x23] = D_80103C80[*(u16 *)(glow + 0x26)].v;
+    *(s16 *)(glow + 0x24) = D_80103C80[*(u16 *)(glow + 0x26)].size;
 }
 
 M2C_UNK func_80102730();
 void func_80102788(u8 *work);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_801028C8(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
-        if (M2C_FIELD(arg0, u8 *, 8) == 0) {
+/* Variant 1: sets the glow up in mode 0 and runs it each frame; does nothing when byte 0xD is set. */
+void func_801028C8(void *effect) {
+    if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(effect, u8 *, 8) == 0) {
             func_80102730();
         }
-        func_80102788(arg0);
+        func_80102788(effect);
     }
 }
 
 extern s32 D_80103C90[];
 
-/* Overlay opening. Each frame takes the next colour from the table and
- * widens by 16, up to 288. On the eighth frame it is released. */
-void func_8010291C(s8 *work) {
-    work[0xF]++;
-    if (work[0xF] == 8) {
-        Effect_free(work);
+/* Each frame takes the next colour from the table and grows by 16, up to 288; frees itself on the 8th. */
+void func_8010291C(s8 *flash) {
+    flash[0xF]++;
+    if (flash[0xF] == 8) {
+        Effect_free(flash);
     } else {
-        *(s32 *)(work + 0x18) = D_80103C90[work[0xF]];
-        *(u16 *)(work + 0x24) += 0x10;
-        if (*(u16 *)(work + 0x24) > 0x120) {
-            *(u16 *)(work + 0x24) = 0x120;
+        *(s32 *)(flash + 0x18) = D_80103C90[flash[0xF]];
+        *(u16 *)(flash + 0x24) += 0x10;
+        if (*(u16 *)(flash + 0x24) > 0x120) {
+            *(u16 *)(flash + 0x24) = 0x120;
         }
     }
 }
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80118264;
 #define actor ((Actor_80118264 *)arg)
-/* Marks the actor as shown on its first call, then runs its common update. */
+/* A spawned piece: marks it drawn on its first frame, then moves it around its parent. */
 M2C_UNK func_8010299C(void *arg) {
     if (actor->step == 0) {
         actor->flags |= 2;
@@ -1666,17 +1680,16 @@ M2C_UNK func_8010299C(void *arg) {
 }
 #undef actor
 
-/* Advances the object's routine. */
-M2C_UNK func_801029E4(work)
-u8 *work;
+/* Goes to the next mode. */
+M2C_UNK func_801029E4(effect)
+u8 *effect;
 {
-    work[8]++;
+    effect[8]++;
 }
 
-/* Puts two overlay pieces at a fixed offset from the parent, turned to the
- * parent's heading. Both get the stage's texture page and grey colour; they
- * differ in their kind (0 and 1) and size. */
-void func_801029F8(u8 *work) {
+/* Spawns two variant 2 pieces (sizes 0x90 and 0x24) at the stored offset from the parent, turned to the
+ * parent's heading, in the stage's texture page. Does not free the emitter here. */
+void func_801029F8(u8 *emitter) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
@@ -1684,12 +1697,12 @@ void func_801029F8(u8 *work) {
     u8 *piece;
     s16 heading;
 
-    parent = *(u8 **)(work + 0x28);
+    parent = *(u8 **)(emitter + 0x28);
     heading = *(s16 *)(parent + 0x56);
-    offset.x = *(s16 *)(work + 0x2C);
-    offset.y = *(s16 *)(work + 0x2E);
+    offset.x = *(s16 *)(emitter + 0x2C);
+    offset.y = *(s16 *)(emitter + 0x2E);
     matrix[0] = 0x1000;
-    offset.z = *(s16 *)(work + 0x30);
+    offset.z = *(s16 *)(emitter + 0x30);
     matrix[1] = 0;
     matrix[2] = 0x1000;
     matrix[3] = 0;
@@ -1749,16 +1762,16 @@ M2C_UNK func_8010299C(void *);
 M2C_UNK func_801029E4();
 void func_801029F8(u8 *work);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80102BEC(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
-        if (M2C_FIELD(arg0, u8 *, 8) == 0) {
+/* Variant 0. The glow (byte 0xD is 0) is set up in mode 0 and run at once; a piece it spawned is moved. */
+void func_80102BEC(void *effect) {
+    if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
+        if (M2C_FIELD(effect, u8 *, 8) == 0) {
             func_801029E4();
         }
-        func_801029F8(arg0);
+        func_801029F8(effect);
         return;
     }
-    func_8010299C(arg0);
+    func_8010299C(effect);
 }
 
 /* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
@@ -1768,28 +1781,28 @@ void func_80102C50(void) {
 
 void func_80102C50(void);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80102C58(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xD) == 0) {
+/* Variant 3: a spawned piece (byte 0xD set) runs the same flash routine as variant 2; the emitter does nothing. */
+void func_80102C58(void *effect) {
+    if (M2C_FIELD(effect, s8 *, 0xD) == 0) {
         func_80102C50();
         return;
     }
-    func_8010299C(arg0);
+    func_8010299C(effect);
 }
 
 extern s32 (*D_80103CB0[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Effect06_main(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 8) == 2) {
-        Effect_free(arg0);
+/* Entry: frees the effect in mode 2, else runs the routine for its variant. */
+void Effect06_main(void *effect) {
+    if (M2C_FIELD(effect, u8 *, 8) == 2) {
+        Effect_free(effect);
         return;
     }
-    D_80103CB0[M2C_FIELD(arg0, u8 *, 3)]();
+    D_80103CB0[M2C_FIELD(effect, u8 *, 3)]();
 }
 
-/* Starts effect type 6 of the given kind, tied to `owner` at an offset.
- * Returns the effect, or NULL when none is free. */
+/* Starts an effect of kind 6 and the given variant, tied to `owner` at an
+   offset from it. Returns the effect, or NULL when none is free. */
 void *func_80102CF4(s32 owner, s16 x, s16 y, s16 z, u8 kind) {
     u8 *effect = Effect_alloc();
     if (effect != NULL) {
@@ -1806,14 +1819,15 @@ void *func_80102CF4(s32 owner, s16 x, s16 y, s16 z, u8 kind) {
     return NULL;
 }
 
-void Eve_work04_main(u8 *work) {
-    Eve_work04_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Eve_work04_main(u8 *obj) {
+    Eve_work04_mode_tbl[obj[0x8]](obj);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_80103E78[];
 
-/* Starts the palette animation chosen by the actor kind. */
+/* Starts the palette animation for this variant and goes to mode 1. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
@@ -1832,8 +1846,7 @@ s32 func_801030B4(PaletteAnim *anim);
 void func_80102EC0(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the timer. When the delay has passed and func_801030B4 reports the
- * end, closes the work. The per-frame update runs either way. */
+/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801030B4(work)) {
@@ -1844,6 +1857,7 @@ void Eve_work04_play(SequenceWork *work) {
 
 extern PaletteTarget D_80103EE4[];
 
+/* Writes the animation's colours to the range that the variant's table row gives (first, count, blend). */
 void func_80102EC0(PaletteAnim *anim) {
     s32 first = D_80103EE4[anim->kind].first;
     u16 blend = D_80103EE4[anim->kind].blend;
@@ -1854,7 +1868,8 @@ void func_80102EC0(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Advance a palette animation to its next step. Returns -1 once it has ended. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
+ * the last step (next = -1) has run its full time. */
 s32 func_801030B4(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

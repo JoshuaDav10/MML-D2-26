@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Runs the aim, fire and reload pose of the buster arm and its recoil lift. */
+/* Right arm, ordinary shot (weapons 0, 1, 2, 5, 6, 8, 10, 11), by the state at 0x178: asks for the shot
+   (bit 0x10 of 0x174) at the weapon's frame, repeats if it may and has ammo, and lets a new press cut the
+   recovery short. Weapon 0 also pushes the player back. */
 void func_80042770(u8 *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042770;
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042770;
@@ -82,7 +84,7 @@ void func_80042770(u8 *actor) {
     }
 }
 
-/* Runs the recoil pose of a weapon and returns it to rest. */
+/* Right arm, weapon 3: one shot at its frame with a backward kick of 0x300 that eases by 0xE0 a frame. */
 void func_80042A40(u8 *actor) {
     typedef struct { u8 ready, fire, cool, pad[9]; } Frames_80042A40;
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042A40;
@@ -128,7 +130,9 @@ void func_80042A40(u8 *actor) {
     }
 }
 
-/* Runs the held-fire pose of a weapon, its recoil lift and its cancel. */
+/* Right arm, weapons 4, 7, 12 and 13: holds the firing pose while the weapon key is held and there is ammo.
+   Weapon 12 also takes the push back and invincibility its program asks for at 0x44C. Calls
+   Pl00_shot_enable_off while airborne. */
 void func_80042B58(u8 *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042B58;
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042B58;
@@ -207,7 +211,7 @@ void func_80042B58(u8 *actor) {
     }
 }
 
-/* Runs the charge, fire and recovery pose of a weapon. */
+/* Right arm, weapon 9: asks for the hit at its frame and steps the player forward before and after it. */
 void func_80042DF8(u8 *actor) {
     typedef struct { u8 ready, fire, cool, pad[9]; } Frames_80042DF8;
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042DF8;
@@ -257,7 +261,7 @@ void func_80042DF8(u8 *actor) {
     Pl_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
 }
 
-/* Runs the aim, fire and reload pose of the left-hand weapon and its recoil lift. */
+/* The left arm's form of the ordinary shot: weapon at 0x171, request bit 0x20 and the left weapon key. */
 void func_80042F78(u8 *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042F78;
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042F78;

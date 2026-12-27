@@ -25,7 +25,8 @@ extern u8 Stage_effect_tbl[];
 extern u8 Stage_eve_work_tbl[];
 extern u8 Stage_small_obj_tbl[];
 
-/* Points the scene system's scratchpad slots at this stage's tables. */
+/* Stores this stage's six kind tables (actor, big actor, shot, effect, event work, small object) in
+   the scratchpad, where the object loops read them. */
 void Stage_tables_set(void) {
     *(u8 **)0x1F800058 = Stage_actor_tbl;
     *(u8 **)0x1F80005C = Stage_big_actor_tbl;
@@ -120,8 +121,10 @@ void func_801002CC(void *arg0) {
     }
 }
 
-void Scene0A_main(u8 *work) {
-    Scene0A_step_tbl[work[0x4]](work);
+/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+   starts the scene picks. Each step is a separate story scene. */
+void Scene0A_main(u8 *scene) {
+    Scene0A_step_tbl[scene[0x4]](scene);
 }
 
 void Sce_camera_start(s32, s32, s32);
@@ -795,6 +798,9 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_801013F0(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -1177,11 +1183,12 @@ void func_80101D5C(u8 *actor) {
     }
 }
 
-/* Runs the object's act handler unless the object is dead. */
-void func_80101DE0(void *arg) {
-    u8 *work = arg;
-    if (work[8] != 0xFF) {
-        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) unless the shot
+   number at byte 8 is 0xFF. No argument is set up here; the routine gets the one passed in. */
+void func_80101DE0(void *scene_arg) {
+    u8 *scene = scene_arg;
+    if (scene[8] != 0xFF) {
+        (*(void (**)())(*(u8 **)(scene + 0xA4) + 4))();
     }
 }
 
@@ -1465,17 +1472,17 @@ void Actor00_r22_init(void *arg0) {
     Actor00_r22_play(work);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor00_r22_act0(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        Obj_anim_set(arg0, 0, 0);
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+/* Action 0: starts animation 0 once and lets it run. */
+void Actor00_r22_act0(void *actor) {
+    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+        Obj_anim_set(actor, 0, 0);
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
     }
 }
 
 void Obj_anim_set(void *, s32, s32);
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void Actor00_r22_act1(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -1510,7 +1517,7 @@ void Actor00_r22_act4(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void Actor00_r22_act5(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -1518,7 +1525,7 @@ void Actor00_r22_act5(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 6 and advances. */
+/* On the first step starts animation 6; after that does nothing. */
 void Actor00_r22_act6(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 6, 0);
@@ -1526,7 +1533,7 @@ void Actor00_r22_act6(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 7 and advances. */
+/* On the first step starts animation 7; after that does nothing. */
 void Actor00_r22_act7(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 7, 0);
@@ -1534,7 +1541,7 @@ void Actor00_r22_act7(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 8 and advances. */
+/* On the first step starts animation 8; after that does nothing. */
 void Actor00_r22_act8(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 8, 0);
@@ -1683,16 +1690,19 @@ s16  Angle_turn_step(s16, s16, s16);
 void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 
+/* Trap mode 2: frees the actor. */
 void Actor00_r22_free(void) {
     ((void (*)())Actor_free)();
 }
 
-void Actor00_r22_main(u8 *work) {
-    Actor00_r22_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Actor00_r22_main(u8 *obj) {
+    Actor00_r22_mode_tbl[obj[0x8]](obj);
 }
 
-void Actor0B_r10_main(u8 *work) {
-    D_801066D0[work[0x3]](work);
+/* Runs the routine for the variant byte. */
+void Actor0B_r10_main(u8 *obj) {
+    D_801066D0[obj[0x3]](obj);
 }
 
 #include "stage_kept_transform.h"
@@ -1729,11 +1739,11 @@ void Actor0B_r22_init(void *arg0) {
     Actor0B_r22_play(work);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor0B_r22_act0(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        Obj_anim_set(arg0, 0, 0);
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+/* Action 0: starts animation 0 once and lets it run. */
+void Actor0B_r22_act0(void *actor) {
+    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+        Obj_anim_set(actor, 0, 0);
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
     }
 }
 
@@ -1748,13 +1758,14 @@ void Actor0B_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Mode 2: asks for the big actor's slot to be released. */
 void Actor0B_r22_mode2(void) {
     Big_actor_free();
 }
 
-void Actor0B_r22_main(u8 *work) {
-    Actor0B_r22_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Actor0B_r22_main(u8 *obj) {
+    Actor0B_r22_mode_tbl[obj[0x8]](obj);
 }
 
 #include "stage_pose_80102d84.h"
@@ -1832,11 +1843,11 @@ void Actor2B_r22_init(void *arg0) {
     Actor2B_r22_play(work);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Actor2B_r22_act0(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        Obj_anim_set(arg0, 0, 0);
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+/* Action 0: starts animation 0 once and lets it run. */
+void Actor2B_r22_act0(void *actor) {
+    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+        Obj_anim_set(actor, 0, 0);
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
     }
 }
 
@@ -1851,13 +1862,14 @@ void Actor2B_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Mode 2: asks for the big actor's slot to be released. */
 void Actor2B_r22_mode2(void) {
     Big_actor_free();
 }
 
-void Actor2B_r22_main(u8 *work) {
-    Actor2B_r22_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Actor2B_r22_main(u8 *obj) {
+    Actor2B_r22_mode_tbl[obj[0x8]](obj);
 }
 
 extern ScriptState D_80108C10;
@@ -1961,15 +1973,15 @@ void Big_actor09_r22_init(u8 *actor) {
     Big_actor09_r22_play(actor);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Big_actor09_r22_act0(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        Obj_anim_set(arg0, 0, 0);
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+/* Action 0: starts animation 0 once and lets it run. */
+void Big_actor09_r22_act0(void *actor) {
+    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+        Obj_anim_set(actor, 0, 0);
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
     }
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void Big_actor09_r22_act1(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -1977,7 +1989,7 @@ void Big_actor09_r22_act1(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void Big_actor09_r22_act2(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -2009,7 +2021,7 @@ void Big_actor09_r22_act5(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void Big_actor09_r22_act6(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -2017,7 +2029,7 @@ void Big_actor09_r22_act6(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 6 and advances. */
+/* On the first step starts animation 6; after that does nothing. */
 void Big_actor09_r22_act7(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 6, 0);
@@ -2041,13 +2053,14 @@ void Big_actor09_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Mode 2: asks for the big actor's slot to be released. */
 void Big_actor09_r22_free(void) {
     Big_actor_free();
 }
 
-void Big_actor09_r22_main(u8 *work) {
-    Big_actor09_r22_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Big_actor09_r22_main(u8 *obj) {
+    Big_actor09_r22_mode_tbl[obj[0x8]](obj);
 }
 
 #include "stage_pos_10384c.h"
@@ -2245,15 +2258,15 @@ void Big_actor0B_r22_init(u8 *actor) {
     Big_actor0B_r22_play(actor);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Big_actor0B_r22_act0(void *arg0) {
-    if (M2C_FIELD(arg0, u8 *, 0xA) == 0) {
-        Obj_anim_set(arg0, 0, 0);
-        M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
+/* Action 0: starts animation 0 once and lets it run. */
+void Big_actor0B_r22_act0(void *actor) {
+    if (M2C_FIELD(actor, u8 *, 0xA) == 0) {
+        Obj_anim_set(actor, 0, 0);
+        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
     }
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void Big_actor0B_r22_act1(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -2285,7 +2298,7 @@ void Big_actor0B_r22_act4(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void Big_actor0B_r22_act5(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -2293,7 +2306,7 @@ void Big_actor0B_r22_act5(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void Big_actor0B_r22_act6(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -2325,7 +2338,7 @@ void Big_actor0B_r22_act9(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void Big_actor0B_r22_act10(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -2333,7 +2346,7 @@ void Big_actor0B_r22_act10(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 6 and advances. */
+/* On the first step starts animation 6; after that does nothing. */
 void Big_actor0B_r22_act11(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 6, 0);
@@ -2357,13 +2370,14 @@ void Big_actor0B_r22_play(void *arg0) {
 
 M2C_UNK Big_actor_free();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Mode 2: asks for the big actor's slot to be released. */
 void Big_actor0B_r22_free(void) {
     Big_actor_free();
 }
 
-void Big_actor0B_r22_main(u8 *work) {
-    Big_actor0B_r22_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Big_actor0B_r22_main(u8 *obj) {
+    Big_actor0B_r22_mode_tbl[obj[0x8]](obj);
 }
 
 /* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
@@ -2486,7 +2500,8 @@ void Small_obj14_main(u8 *actor) {
 extern void (*D_80106C1C[])();
 extern void (*D_80106C14[])();
 
-/* Run the handler for the actor's state, or its start-up handler by kind. */
+/* Effect 0x0B: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
+ * drawn; otherwise it is one of the drawn particles that an emitter made. */
 void Effect08_main(u8 *work) {
     void (*handler)();
 
@@ -2665,6 +2680,7 @@ M2C_UNK func_80104B34(void *arg) {
     *(s16 *)(actor + 0x26) = *(s16 *)(actor + 0x3C) >> 8;
 }
 
+/* Mode 1: frees the effect. */
 void func_80104CD4(void) {
     ((void (*)())Effect_free)();
 }
@@ -2700,6 +2716,7 @@ void func_80104D34(u8 *actor) {
     }
 }
 
+/* Mode 1: frees the effect. */
 void func_80104DF0(void) {
     ((void (*)())Effect_free)();
 }
@@ -2739,14 +2756,15 @@ u8 *func_80104E7C(u16 *pos) {
     return 0;
 }
 
-void Eve_work04_main(u8 *work) {
-    Eve_work04_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Eve_work04_main(u8 *obj) {
+    Eve_work04_mode_tbl[obj[0x8]](obj);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_80106DF4[];
 
-/* Starts the palette animation chosen by the actor kind. */
+/* Starts the palette animation for this variant and goes to mode 1. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
@@ -2765,8 +2783,7 @@ s32 func_80105228(PaletteAnim *anim);
 void func_80105034(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the timer. When the delay has passed and func_80105228 reports the
- * end, closes the work. The per-frame update runs either way. */
+/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_80105228(work)) {
@@ -2777,6 +2794,7 @@ void Eve_work04_play(SequenceWork *work) {
 
 extern PaletteTarget D_80106E60[];
 
+/* Writes the animation's colours to the range that the variant's table row gives (first, count, blend). */
 void func_80105034(PaletteAnim *anim) {
     s32 first = D_80106E60[anim->kind].first;
     u16 blend = D_80106E60[anim->kind].blend;
@@ -2787,7 +2805,8 @@ void func_80105034(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Advance a palette animation to its next step. Returns -1 once it has ended. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
+ * the last step (next = -1) has run its full time. */
 s32 func_80105228(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;

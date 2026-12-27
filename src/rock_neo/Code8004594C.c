@@ -1,11 +1,13 @@
 #include "common.h"
 
-void func_8004594C(u8 *arg0)
+/* State 3 of effect kind 0x86: counts byte 0xB down and goes to the next state. No code that sets
+   state 3 was found. */
+void func_8004594C(u8 *effect)
 {
-    u8 temp_v0;
-    temp_v0 = *(arg0 + 0xB) - 1;
-    *(arg0 + 0xB) = temp_v0;
-    if (!(temp_v0 & 0xFF)) {
-        *(arg0 + 0x8) = (u8)(*(arg0 + 0x8) + 1);
+    u8 timer;
+    timer = *(effect + 0xB) - 1;
+    *(effect + 0xB) = timer;
+    if (!(timer & 0xFF)) {
+        *(effect + 0x8) = (u8)(*(effect + 0x8) + 1);
     }
 }

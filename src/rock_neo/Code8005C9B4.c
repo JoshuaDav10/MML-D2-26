@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* func_8005C9B4 — the whole body is `jr $ra; nop`, i.e. an empty function.
- * Most likely a stubbed-out hook the developers left in place, or a
- * table entry that has to exist but does nothing. */
+/* Mode 1 of the weapon panel and mode 0 of the life bar panels: does nothing. */
 void func_8005C9B4(void) {
 }

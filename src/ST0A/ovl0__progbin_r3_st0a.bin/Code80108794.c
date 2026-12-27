@@ -791,6 +791,7 @@ s16  Angle_turn_step(s16, s16, s16);
 void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskExec2(s32, s32);
 
+/* Mode 2: gives the actor's slot back. */
 void Actor33_free(void) {
     Actor_free();
 }
@@ -1463,6 +1464,7 @@ void func_8010ADD8(u8 *actor) {
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
  * alias a struct store and hoists the load above it. See LESSONS. */
 
+/* Mode 2: gives the actor's slot back. */
 void func_8010AEE4(void) {
     Actor_free();
 }
@@ -1762,8 +1764,8 @@ void func_8010B804(void *arg, s32 a1, s32 a2) {
 
 extern void (*Actor4E_mode_tbl[])(AnimActor *);
 
-/* Saves the previous pose, runs the current routine, then draws the shadow and
- * steps the animation. The first call only counts itself and does not animate. */
+/* Saves the previous pose, runs the routine of byte 8, then draws the shadow and steps the animation.
+ * The first call only counts itself and does not animate. */
 void Actor4E_main(AnimActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
@@ -1783,9 +1785,10 @@ void Actor4E_main(AnimActor *actor) {
 
 void Obj_anim_set();
 
-// Spawns the actor above the floor with a random drift and timer.
+/* Init: 100 above the floor, keeps that start point at 0x364, forward speed 0x10, random turn rate
+ * (-8 to 7) and a random time (1 to 127 frames) to wander. */
 void Actor4E_init(u8 *actor) {
-    s32 y;
+    s32 startY;
 
     *(s16 *)(actor + 0x54) = 0;
     *(s16 *)(actor + 0x56) = 0;
@@ -1798,9 +1801,9 @@ void Actor4E_init(u8 *actor) {
     *(s32 *)(actor + 0x15C) = 0x180;
     *(s16 *)(actor + 0x15E) = 0x4210;
     *(s32 *)(actor + 0x78) = 0;
-    y = func_80048E6C(actor) - 0x64;
-    *(s16 *)(actor + 0x16) = y;
-    *(s32 *)(actor + 0x20) = y << 16;
+    startY = func_80048E6C(actor) - 0x64;
+    *(s16 *)(actor + 0x16) = startY;
+    *(s32 *)(actor + 0x20) = startY << 16;
     *(VecSt03 *)(actor + 0x364) = *(VecSt03 *)(actor + 0x14);
     *(s16 *)(actor + 0x6E) = 0;
     *(s16 *)(actor + 0xB0) = 0;
@@ -1816,7 +1819,7 @@ void Actor4E_init(u8 *actor) {
 
 void func_8010BB90(SpinningActor *actor);
 
-/* Spins the actor. When the timer runs out, switches to routine 3. */
+/* Wander: turns by the turn rate and moves; when the time runs out it goes to mode 3. */
 void Actor4E_play(SpinningActor *actor) {
     actor->angle = (actor->angle + actor->turnRate) & 0xFFF;
     if (--actor->timer == 0) {
@@ -1826,12 +1829,14 @@ void Actor4E_play(SpinningActor *actor) {
     func_8010BB90(actor);
 }
 
-/* Track the target point: wait until out of range, then turn until reached. */
+/* Return toward the start position (0x364). Goes back to play at once if the actor is
+ * closer to it than byte 0xD allows (in units of 0x80) or that byte is 0; else turns
+ * toward it until within 0x100. It flies on all the while. */
 void Actor4E_mode3(u8 *work) {
     u8 *pos = work + 0x14;
-    u8 *target = work + 0x364;
+    u8 *home = work + 0x364;
 
-    M2C_FIELD(work, u32 *, 0x350) = Vec_distance((void *)pos, (void *)target) >> 7;
+    M2C_FIELD(work, u32 *, 0x350) = Vec_distance((void *)pos, (void *)home) >> 7;
     switch (work[9]) {
     case 0:
         if (M2C_FIELD(work, u32 *, 0x350) < M2C_FIELD(work, s8 *, 0xD) || M2C_FIELD(work, s8 *, 0xD) == 0) {
@@ -1840,7 +1845,7 @@ void Actor4E_mode3(u8 *work) {
         work[9]++;
         break;
     case 1:
-        M2C_FIELD(work, s16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + Vec_turn_step(pos, target, M2C_FIELD(work, s16 *, 0x56), M2C_FIELD(work, s16 *, 0x64))) & 0xFFF;
+        M2C_FIELD(work, s16 *, 0x56) = (M2C_FIELD(work, u16 *, 0x56) + Vec_turn_step(pos, home, M2C_FIELD(work, s16 *, 0x56), M2C_FIELD(work, s16 *, 0x64))) & 0xFFF;
         if (M2C_FIELD(work, u32 *, 0x350) < 2) {
 arrive:
             func_8010BC6C((void *)work);
@@ -1877,6 +1882,7 @@ arrive:
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
  * alias a struct store and hoists the load above it. See LESSONS. */
 
+/* Mode 2: gives the actor's slot back. */
 void Actor4E_free(void) {
     Actor_free();
 }
@@ -1891,13 +1897,13 @@ typedef struct {
     s16 speed, rise;
 } Actor_8010BB90;
 
-/* Moves the actor forward and keeps it between 0x64 and 0x190 above the
-   ground, with a little random jitter. */
-void func_8010BB90(SpinningActor *arg) {
+/* One frame of flight: moves, frees the actor outside the map, adds a bob from an 8-step table to the
+ * height, and turns it back up or down at 0x64 and 0x190 above the floor. */
+void func_8010BB90(SpinningActor *obj) {
     extern u16 D_801161E8[];
-#define actor ((Actor_8010BB90 *)arg)
+#define actor ((Actor_8010BB90 *)obj)
     s16 ground;
-    u16 jitter;
+    u16 bob;
 
     ((void (*)(void *, s32, s32, s32))Obj_move_by_heading)(actor, actor->speed, actor->rise, 0);
     if (((s32 (*)(void *))func_80048DAC)(&actor->x) != 0) {
@@ -1905,9 +1911,9 @@ void func_8010BB90(SpinningActor *arg) {
         return;
     }
     ground = ((s32 (*)(void *))func_80048E6C)(actor);
-    jitter = D_801161E8[*(u16 *)0x1F800002 & 7];
+    bob = D_801161E8[*(u16 *)0x1F800002 & 7];
     if (ground - 0x64 < actor->y) {
-        actor->y = ground - 0x64 + jitter;
+        actor->y = ground - 0x64 + bob;
         actor->rise = -0x10;
     } else {
         s32 ceiling;
@@ -1916,10 +1922,10 @@ void func_8010BB90(SpinningActor *arg) {
             ceiling = ground - 0x190;
         } while (0);
         if (actor->y < ceiling) {
-            actor->y = ground - 0x190 + jitter;
+            actor->y = ground - 0x190 + bob;
             actor->rise = 0x10;
         } else {
-            actor->y += jitter;
+            actor->y += bob;
         }
     }
 }
@@ -1947,10 +1953,12 @@ typedef struct BOSS_WORK {
 } BOSS_WORK;
 #undef actor
 
-void func_8010BC6C(BOSS_WORK *work) {
-    work->wobble = (rand() & 0x7F) | 1;
-    work->pitch = (rand() & 0xF) + 8;
-    work->targetPitch = (rand() & 0xF) - 8;
+/* Picks the next wander: 1 to 127 frames (0x34C), vertical speed 8 to 23 (0x46, down) and turn rate
+ * -8 to 7 (0x66). */
+void func_8010BC6C(BOSS_WORK *actor) {
+    actor->wobble = (rand() & 0x7F) | 1;
+    actor->pitch = (rand() & 0xF) + 8;
+    actor->targetPitch = (rand() & 0xF) - 8;
 }
 
 /* Steps the sliding door through its opening states. */
@@ -3509,7 +3517,7 @@ s32 func_8010EF3C(u8 *actor) {
 
 M2C_UNK Big_actor01_r1_free();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Action 0: has no code of its own and runs the routine of action 1. */
 void func_8010F0D4(void) {
     Big_actor01_r1_free();
 }
@@ -3866,6 +3874,8 @@ typedef struct { s16 x, y, z, pad; } ActorVec16;
 typedef struct { s32 x, y, z, pad; } ActorVec32;
 extern void (*Shot01_mode_tbl[])();
 
+/* Saves the last pose and runs the routine for mode byte 8 (the take-off, then the climb away).
+ * No caller or table entry of this function was found. */
 void Shot01_main(u8 *actor) {
     *(ActorVec16 *)(actor + 0x2C) = *(ActorVec16 *)(actor + 0x14);
     *(ActorVec32 *)(actor + 0x34) = *(ActorVec32 *)(actor + 0x1C);
@@ -3877,7 +3887,8 @@ extern u8 D_801163D4[], D_801163E0[];
 s32 func_80049C24(void *);
 void Hit_sphere_add(void *, s32, s32, s32, s32, s32 *, s32, s32, s32);
 
-/* Choose the look, size, strength and lifetime of a hazard from its options. */
+/* Picks sprite, radius, attack and lifetime from the option bits in byte 0xF, adds the first hit sphere,
+   and goes straight to removal if the start is already in the map. */
 void Shot01_init(Hazard *hazard) {
     hazard->flags |= 0x22;
     hazard->spin = 0;
@@ -3935,7 +3946,9 @@ void Shot01_init(Hazard *hazard) {
 void Shadow_queue_pos(void *, s32, s32, s32);
 void Map_break_hit(s32, s32);
 extern u8 D_801163D5[], D_801163E1[];
-/* Thrown spark: spin or cycle its frames, fall, and check for hits. */
+/* Moves the thrown shot by its speed and acceleration, turning it or cycling six frames. Frees it when its time ends
+   or it reaches height 0; a hit or the map sends it to removal, and unless byte 0xF has 0x4 the block is damaged.
+   After the free it still goes on to the hit tests. */
 void Shot01_play(u8 *actor) {
     s32 frame;
     s32 hit;
@@ -3992,15 +4005,15 @@ void Shot_free(void *work);
 void func_801101EC(u8 *work, u8 *spawned);
 void func_8011022C(u8 *work, u8 *spawned);
 
-/* Spawns one object, set up by the kind in the low bit of 0x0F, then closes. */
+/* Leaves an effect where the shot ends, a blast if byte 0xF has 0x1 and else a puff, and frees the shot. */
 void Shot01_free(u8 *work) {
-    u8 *spawned = Effect_alloc();
+    u8 *effect = Effect_alloc();
 
-    if (spawned != 0) {
+    if (effect != 0) {
         if (work[0xF] & 1) {
-            func_801101EC(work, spawned);
+            func_801101EC(work, effect);
         } else {
-            func_8011022C(work, spawned);
+            func_8011022C(work, effect);
         }
     }
     work[0] = 0;
@@ -4042,8 +4055,9 @@ void func_8011022C(u8 * arg0_, u8 * arg1_) {
     req->x20 = work->pos.z;
 }
 
-void Shot02_main(u8 *work) {
-    Shot02_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Shot02_main(u8 *obj) {
+    Shot02_mode_tbl[obj[0x8]](obj);
 }
 
 #include "stage_pos_110298.h"
@@ -4606,29 +4620,31 @@ void func_801118B4(u8 *actor) {
 }
 
 extern void (*Shot06_mode_tbl[])(UpdateActor *);
-/* Run the current routine, animate, and test the hit box at the old position. */
-void Shot06_main(UpdateActor *actor) {
-    u16 pos[4];
+/* Entry of shot kind 0x06: runs the mode (byte 8). With bit 0 of the variant clear it also steps a
+ * six-frame count, adds a hit sphere (another target mask once byte 0xA is set) and queues the test
+ * against solid objects. Always queues a shadow. */
+void Shot06_main(UpdateActor *shot) {
+    u16 spherePos[4];
 
-    Shot06_mode_tbl[actor->routine](actor);
-    if (!(actor->pad3[0] & 1)) {
-        actor->padE[1]++;
+    Shot06_mode_tbl[shot->routine](shot);
+    if (!(shot->pad3[0] & 1)) {
+        shot->padE[1]++;
     }
-    if ((s8) actor->padE[1] == 6) {
-        actor->padE[1] = 0;
+    if ((s8) shot->padE[1] == 6) {
+        shot->padE[1] = 0;
     }
-    pos[0] = M2C_FIELD(actor, u16 *, 0x90);
-    pos[1] = M2C_FIELD(actor, u16 *, 0x92);
-    pos[2] = M2C_FIELD(actor, u16 *, 0x94);
-    if (!(actor->pad3[0] & 1)) {
-        if (actor->padA[0] != 0) {
-            Hit_sphere_add(pos, 0x20, 0, 0x4000, actor->x1, (s32 *) ((u8 *) actor + 0x9C), 0x08000000, 0, 0x80);
+    spherePos[0] = M2C_FIELD(shot, u16 *, 0x90);
+    spherePos[1] = M2C_FIELD(shot, u16 *, 0x92);
+    spherePos[2] = M2C_FIELD(shot, u16 *, 0x94);
+    if (!(shot->pad3[0] & 1)) {
+        if (shot->padA[0] != 0) {
+            Hit_sphere_add(spherePos, 0x20, 0, 0x4000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);
         } else {
-            Hit_sphere_add(pos, 0x20, 0, 0x8000, actor->x1, (s32 *) ((u8 *) actor + 0x9C), 0x08000000, 0, 0x80);
+            Hit_sphere_add(spherePos, 0x20, 0, 0x8000, shot->x1, (s32 *) ((u8 *) shot + 0x9C), 0x08000000, 0, 0x80);
         }
-        func_80051BAC(actor);
+        func_80051BAC(shot);
     }
-    Shadow_queue_obj(actor, 0x3C, 0x200, 0);
+    Shadow_queue_obj(shot, 0x3C, 0x200, 0);
 }
 
 extern TextureOffset D_80116500[], D_80116518[];
@@ -4637,7 +4653,10 @@ s32 rcos(s32);
 void Vec_fixed_to_short(void *, void *);
 s16 Shot06_map_step(ThrownObject *);
 
-/* Launch an object: set its speed from the facing angle and prepare its sprite. */
+/* Mode 0: turns the launch speed (0x9C) along the heading at 0x64, and the lift (0xA0), into
+   a velocity with gravity 0x200, sets up the picture and tests the map once. The two words are
+   reused afterwards (0x9C takes the hit result). If it is already at rest it writes mode 3,
+   which the increment at the end turns into 4. */
 void Shot06_init(ThrownObject *object) {
     s32 unused[4]; /* Never used, but the original stack frame has room for it. */
 
@@ -4687,7 +4706,10 @@ extern s16 Player_heading;
 s32 Obj_move_accel_limited(ThrownObject *);
 void func_8011272C(ThrownObject *object, void *request);
 
-/* Fly a thrown object: bounce it back when hit, burst it when destroyed. */
+/* Mode 1, flying. Hit bit 0x20000000 sends it off along the player's heading (guess: a
+   kick). Certain other hit bits, or (byte 3 even) touching a solid object, burst it: a blast
+   and the slot is freed. Otherwise it moves and bounces; once at rest, or after 0x96 frames,
+   it goes to mode 3. */
 void Shot06_play(ThrownObject *obj) {
     s32 unused[6];
     s16 *facing;
@@ -4755,7 +4777,7 @@ move:
     obj->pad75[1] = 0;
 }
 
-/* Turns the object into a sprite at its position, spawns the follow-up and removes it. */
+/* Mode 2: places the sprite where the object is, spawns its blast and frees the shot. */
 void Shot06_free(ThrownObject *obj) {
     s32 pad[4];
     void *work;
@@ -4793,9 +4815,9 @@ void Shot06_free(ThrownObject *obj) {
     obj->flags = 0; \
     Shot_free((s32)obj)
 
-/* A thrown object lying on the ground. A hit sends it flying away from the
-   player again; a destroying hit, or the end of its time, bursts it. Near the
-   end of its time it flashes, faster in the last half. */
+/* Mode 3, lying after the flight. A hit with bit 0x20000000 sends it flying again along the
+   player's heading (mode 1); certain other hit bits burst it. It flashes for 30 frames (every
+   other frame for the first 15, then every frame) and then bursts. */
 void Shot06_mode3(ThrownObject *obj) {
     s32 unused[4]; /* Never used, but the original stack frame has room for it. */
     s16 *facing;
@@ -4862,7 +4884,9 @@ void Shot06_mode3(ThrownObject *obj) {
 #undef BURST_THROWN_OBJECT
 
 #include "stage_effect_vec.h"
-/* Start the effect sprite: colour, position history and texture frame. */
+/* Mode 4: copies the current position over the previous ones and rebuilds the picture, and
+   marks it visible. It does not move or change mode here. Shot06_init ends in this mode when
+   the object is at rest at once; whether anything else sets it is unknown. */
 void Shot06_mode4(u8 *actor) {
     EffectVecL unused;
     EffectVecS *pos;
@@ -4993,7 +5017,8 @@ s32 Obj_move_accel_limited(ThrownObject *object) {
 
 #include "stage_w5_request.h"
 
-/* Fills an effect request at the object's position. */
+/* Fills a new effect slot as a blast (effect kind 0x80) at the object's position: variant
+   0x42 while the object's byte 0xA is 0, else 2. */
 void func_8011272C(ThrownObject *object, void *request) {
 #define work ((W5Source *)object)
 #define req ((W5Request *)request)
@@ -5011,7 +5036,7 @@ void func_8011272C(ThrownObject *object, void *request) {
 
 #include "stage_drop_pos.h"
 
-/* Fills an effect request at the object's position. */
+/* Fills a new effect slot as effect kind 0x19, variant 0, at the object's position. */
 void Effect19_fill(ThrownObject *object, void *request) {
     u8 *req = (u8 *)request;
 
@@ -5021,8 +5046,9 @@ void Effect19_fill(ThrownObject *object, void *request) {
     *(DropPos *)(req + 0x38) = *(DropPos *)((u8 *)object + 0x14);
 }
 
-void Shot09_main(u8 *work) {
-    Shot09_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Shot09_main(u8 *obj) {
+    Shot09_mode_tbl[obj[0x8]](obj);
 }
 
 extern u8 Player_work[];
@@ -5311,6 +5337,7 @@ void Shot09_mode3(Projectile *shot) {
     shot->hit = 0;
 }
 
+/* Mode 2: gives the shot slot back. */
 void Shot09_mode4(void) {
     ((void (*)())Shot_free)();
 }
@@ -5318,10 +5345,11 @@ void Shot09_mode4(void) {
 M2C_UNK func_80051BAC(void *);
 extern s32 (*Shot2E_mode_tbl[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Shot2E_main(void *arg0) {
-    Shot2E_mode_tbl[M2C_FIELD(arg0, u8 *, 8)]();
-    func_80051BAC(arg0);
+/* Entry of shot kind 0x2E, the stage's copy of the weapon 2 shot: runs the mode, then queues the test
+ * against solid objects. */
+void Shot2E_main(void *shot) {
+    Shot2E_mode_tbl[M2C_FIELD(shot, u8 *, 8)]();
+    func_80051BAC(shot);
 }
 
 s32 func_80113744(void *arg);
@@ -5374,16 +5402,12 @@ typedef struct {
     rot.x += ((rand() & (mask)) - (half)) * 2; \
     rot.y += ((rand() & (mask)) - (half)) * 2
 
-/* Starts a shot. It aims along the shooter's heading, or at the player when
-   bit 0x40 of `opts` is clear; the aim is then spread at random, more widely
-   on a harder setting (D_800B56B8). The speed comes from turning a unit vector
-   by that aim, and is higher from the third level of D_800B56B7 on. Last, the
-   position words are filled in and the shot is handed to the engine.
-   The switch has a `case 2` beside `default`: with only two case values the
-   compiler tests them one after the other, and the original has the three-way
-   tree (the middle value first).
-   The order of the first five statements and of the three stores into `dir`
-   is the original's: both show in the order of the instructions. */
+/* Mode 0. With bit 0x40 of the variant clear the shot is the player's (aiming pitch; faster from
+ * weapon 2's repeat level 3; spread by its special level), else it keeps its own pitch, has a set
+ * spread and starts 1.75 frames ahead. Sets the box and the life from the distance level, then the
+ * first effect and attack and sound 0x120.
+ * The `case 2` beside `default` and the order of the first five statements and of the three stores
+ * into `dir` are there for the match. */
 void Shot2E_init(Shot_80126990 *shot) {
     Vec16_80126990 rot;
     Vec32_80126990 dir;
@@ -5467,39 +5491,41 @@ s32 Shot_hit_check(void *, s32);
 s32 func_80113744(void *);
 void func_80113888(void *arg, s32 variant);
 
-/* Move the shot until it hits something or its lifetime runs out. */
-void Shot2E_play(u8 *work) {
+/* Mode 1: frees the shot with an effect on a hit or a touch with a solid object. Else counts down the
+ * life at 0xB (freed without effect at 0), moves and adds its attack. Variant bit 0x40 means it is
+ * from the shot pool and not the player's. */
+void Shot2E_play(u8 *shot) {
     u8 life;
 
-    if (Shot_hit_check(work, 0) || M2C_FIELD(work, s16 *, 0x7C) != 0) {
-        if (work[3] & 0x40) {
-            Shot_free((void *)work);
+    if (Shot_hit_check(shot, 0) || M2C_FIELD(shot, s16 *, 0x7C) != 0) {
+        if (shot[3] & 0x40) {
+            Shot_free((void *)shot);
         } else {
-            Pl_shot_free((void *)work);
+            Pl_shot_free((void *)shot);
         }
-        func_80113888(work, 1);
+        func_80113888(shot, 1);
         return;
     }
-    M2C_FIELD(work, ActorFixed *, 0x34) = M2C_FIELD(work, ActorFixed *, 0x1C);
-    M2C_FIELD(work, ActorVector *, 0x2C) = M2C_FIELD(work, ActorVector *, 0x14);
-    life = work[0xB];
-    work[0xB] = life + 0xFF;
+    M2C_FIELD(shot, ActorFixed *, 0x34) = M2C_FIELD(shot, ActorFixed *, 0x1C);
+    M2C_FIELD(shot, ActorVector *, 0x2C) = M2C_FIELD(shot, ActorVector *, 0x14);
+    life = shot[0xB];
+    shot[0xB] = life + 0xFF;
     if (life != 0) {
-        M2C_FIELD(work, s32 *, 0x1C) += M2C_FIELD(work, s16 *, 0x44) << 8;
-        M2C_FIELD(work, s32 *, 0x20) += M2C_FIELD(work, s16 *, 0x46) << 8;
-        M2C_FIELD(work, s32 *, 0x24) += M2C_FIELD(work, s16 *, 0x48) << 8;
-        M2C_FIELD(work, u16 *, 0xAC) = M2C_FIELD(work, u16 *, 0x14) = M2C_FIELD(work, u16 *, 0x1E);
-        M2C_FIELD(work, u16 *, 0xAE) = M2C_FIELD(work, u16 *, 0x16) = M2C_FIELD(work, u16 *, 0x22);
-        M2C_FIELD(work, u16 *, 0xB0) = M2C_FIELD(work, u16 *, 0x18) = M2C_FIELD(work, u16 *, 0x26);
+        M2C_FIELD(shot, s32 *, 0x1C) += M2C_FIELD(shot, s16 *, 0x44) << 8;
+        M2C_FIELD(shot, s32 *, 0x20) += M2C_FIELD(shot, s16 *, 0x46) << 8;
+        M2C_FIELD(shot, s32 *, 0x24) += M2C_FIELD(shot, s16 *, 0x48) << 8;
+        M2C_FIELD(shot, u16 *, 0xAC) = M2C_FIELD(shot, u16 *, 0x14) = M2C_FIELD(shot, u16 *, 0x1E);
+        M2C_FIELD(shot, u16 *, 0xAE) = M2C_FIELD(shot, u16 *, 0x16) = M2C_FIELD(shot, u16 *, 0x22);
+        M2C_FIELD(shot, u16 *, 0xB0) = M2C_FIELD(shot, u16 *, 0x18) = M2C_FIELD(shot, u16 *, 0x26);
     } else {
-        if (work[3] & 0x40) {
-            Shot_free((void *)work);
+        if (shot[3] & 0x40) {
+            Shot_free((void *)shot);
         } else {
-            Pl_shot_free((void *)work);
+            Pl_shot_free((void *)shot);
         }
         return;
     }
-    func_80113744(work);
+    func_80113744(shot);
 }
 
 extern s8 D_800B5321;
@@ -5542,9 +5568,8 @@ typedef struct {
     s16 heading;
 } Actor_80127054;
 
-/* Spawns effect 0x85 at the actor. It copies the position and the speed and
-   turns the effect a quarter circle to the side given by the actor's variant;
-   variant 0x42 has no direction. */
+/* Makes effect 0x85 at the shot with its speed and a side angle (heading plus or minus a quarter turn,
+ * or none) chosen by the variant. `variant` passed in is 0 at firing and 1 at a hit. */
 void func_80113888(void *arg, s32 variant) {
 #define actor ((Actor_80127054 *)arg)
     Actor_80127054 *child = ((void *(*)(void))Effect_alloc)();
@@ -5575,7 +5600,9 @@ void func_80113888(void *arg, s32 variant) {
 }
 #undef actor
 
-/* Fades the flash down and moves it. */
+/* Mode 1 of an emitter's piece: counts its grey level (byte 0xD) down and writes it to the
+   colour word, adds byte 0xF to the s16 at 0x24 and the emitter's value at 0x28 to y. Goes to
+   the next mode when the level reaches 0 or the emitter is in mode 2. */
 void func_80113988(u8 *actor) {
     u8 *parent = *(u8 **)(actor + 0x2C);
     s8 step;
@@ -5592,24 +5619,28 @@ void func_80113988(u8 *actor) {
     *(u16 *)(actor + 0x1E) += *(s32 *)(actor + 0x28);
 }
 
-/* Marks the actor as shown, advances to the next step and runs that step's first update. */
-void func_80113A14(void *arg) {
-    u8 *actor = arg;
+/* Mode 0 of an emitter's piece: makes it visible, moves to mode 1 and runs mode 1 once. */
+void func_80113A14(void *record) {
+    u8 *piece = record;
 
-    actor[0] |= 2;
-    actor[8]++;
-    ((void (*)(void *))func_80113988)(actor);
+    piece[0] |= 2;
+    piece[8]++;
+    ((void (*)(void *))func_80113988)(piece);
 }
 
+/* Frees the effect record. The argument is passed through to Effect_free untouched. */
 void func_80113A48(void) {
     Effect_free();
 }
 
-void func_80113A68(u8 *work) {
-    D_80116574[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void func_80113A68(u8 *obj) {
+    D_80116574[obj[0x8]](obj);
 }
 
-/* Every eighth tick, throw a randomised debris piece and step it forward. */
+/* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect
+   kind 0, variant 1) up to 15 further along x and z, runs the piece as many times as the s16
+   at 0x26 says (then zeroes it) and restarts the count at 0 to 3: a piece every 5 to 8 frames. */
 void func_80113AA4(u8 *work) {
     s32 unused[1];
     s32 i;
@@ -5645,18 +5676,22 @@ void func_80113AA4(u8 *work) {
 void Effect_free(void *work);
 void func_80113AA4(u8 *work);
 
-/* Kind 1 has its own update. Other kinds update until step 2 closes them. */
-void Effect00_main(u8 *work) {
-    if (work[0x3] == 1) {
-        func_80113A68(work);
-    } else if (work[0x8] != 2) {
-        func_80113AA4(work);
+/* Entry. Variant 1 runs its own mode table. Other variants run one routine every frame until mode 2, which
+ * frees the effect. */
+void Effect00_main(u8 *effect) {
+    if (effect[0x3] == 1) {
+        func_80113A68(effect);
+    } else if (effect[0x8] != 2) {
+        func_80113AA4(effect);
     } else {
-        Effect_free(work);
+        Effect_free(effect);
     }
 }
 
-/* Allocates an effect object at the given position and pre-runs it for a few frames. */
+/* Starts an emitter (effect kind 0, variant 0) at a point and returns it, or 0. type is the
+   first value of each piece's s16 at 0x24 and variant what is added to it every frame (guess:
+   size and growth); param is added to each piece's y every frame; flag keeps the emitter
+   across an area change; the emitter is run `frames` times at once. */
 u8 *func_80113C4C(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag) {
     s32 pad[1];
     s32 i;
@@ -5686,17 +5721,19 @@ u8 *func_80113C4C(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 
     return work;
 }
 
-void Effect0F_main(u8 *work) {
-    Effect0F_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Effect0F_main(u8 *obj) {
+    Effect0F_mode_tbl[obj[0x8]](obj);
 }
 
 RODATA_FILE(02);
 #include "stage_effect_init.h"
+/* Mode 0: sets the sprite up by variant, which also picks the mode that runs it. */
 void Effect0F_init(StageEffect *effect) {
     initStageEffect(effect);
 }
 
-/* Fades and grows the effect until its counter runs out, then closes it. */
+/* Mode 1: each frame dims the colour by 0x20 a channel and grows by 8; freed when the count runs out. */
 void Effect0F_play(StageEffect *effect) {
     if (--effect->xA.bytes.high == 0) {
         Effect_free(effect);
@@ -5708,7 +5745,8 @@ void Effect0F_play(StageEffect *effect) {
 
 #include "stage_color_fade.h"
 
-/* Brightens a primitive colour in the channel chosen by kind. */
+/* Mode 2: picks red, green or yellow by byte 0xC, then brightens while the size grows by 6 up to 0x20 or more;
+ * then sets the size to 0 and stays. */
 void Effect0F_mode2(ColorFade *fade) {
     switch (fade->state) {
     case 0:
@@ -5741,7 +5779,7 @@ void Effect0F_mode2(ColorFade *fade) {
     }
 }
 
-/* Shrinks and fades the effect, and closes it once its size reaches zero. */
+/* Mode 3: each frame shrinks by 8 and takes the value at +0x26 off the colour; freed when the size is 0 or less. */
 void Effect0F_mode3(StageEffect *effect) {
     s16 size = effect->x24;
 
@@ -5753,7 +5791,7 @@ void Effect0F_mode3(StageEffect *effect) {
     }
 }
 
-/* Fades and resizes the effect until its counter runs out, then closes it. */
+/* Mode 4: dims by 10 a channel and grows by byte 0xC each frame; freed when byte 9 has counted down. */
 void Effect0F_mode4(StageEffect *effect) {
     if (effect->x9 == 0) {
         Effect_free(effect);
@@ -5764,8 +5802,9 @@ void Effect0F_mode4(StageEffect *effect) {
     }
 }
 
-void Eve_work0D_main(u8 *work) {
-    D_80116594[work[0x3]](work);
+/* Runs the routine for the variant byte. */
+void Eve_work0D_main(u8 *obj) {
+    D_80116594[obj[0x3]](obj);
 }
 
 RODATA_FILE(03);

@@ -2,11 +2,13 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Sets up the eight random headings of an effect and plays its sound. */
+/* Mode 0 of effect kind 0x89, made when the player turns in a dash: gives eight
+   lines a random heading behind the player, to the side byte 3 picks, and counts
+   0 to 7 as their first lengths. */
 void func_80047DD8(void *arg) {
     typedef struct {
         u16 angle[8];
-        u16 order[8];
+        u16 length[8];
     } Ring_80047DD8;
     typedef struct {
         u8 pad0[0x56];
@@ -25,7 +27,7 @@ void func_80047DD8(void *arg) {
 
         effect[6] |= 0x20;
         for (i = 0; i < 8; i++) {
-            ring->order[i] = i;
+            ring->length[i] = i;
             if (effect[3] != 0) {
                 s32 spread = rand() & 0xFF;
                 s32 base = player->heading + 0x80;
@@ -41,7 +43,9 @@ void func_80047DD8(void *arg) {
     }
 }
 
-/* Draws the eight crackling arcs around the firing hand as short line segments. */
+/* Mode 1: each frame draws eight arced orange lines from the player's part at
+   0x400 (byte 3 not zero) or 0x418; about half the segments are skipped. Each line
+   grows for eight frames and starts again. */
 void func_80047EC8(void *arg) {
     typedef struct {
         u16 angle[8];
@@ -168,14 +172,16 @@ void func_80047EC8(void *arg) {
 M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK Effect_free(s8 *);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80048268(s8 *arg0) {
+/* Mode 2: plays sound 0x8F and frees the dash-line effect. */
+void func_80048268(s8 *effect) {
     Sound_call(0x8F, 0, 0);
-    *arg0 = 0;
-    Effect_free(arg0);
+    *effect = 0;
+    Effect_free(effect);
 }
 
-/* Ends the effect (state 2) unless the player is still firing the matching hand; returns 0 while it is. */
+/* Returns 0 while the player dashes with only this effect's turn key held. With
+   both turn keys held returns 1 and leaves the effect; otherwise sets mode 2 and
+   returns 1. */
 s32 func_800482A8(void *arg) {
     typedef struct {
         u8 pad0[9];
@@ -188,19 +194,19 @@ s32 func_800482A8(void *arg) {
     } Player_800482A8;
     extern Player_800482A8 Player_work;
     u8 *effect = arg;
-    s32 hit;
+    s32 both;
 
     if (Player_work.state == 3) {
         if (effect[3] != 0) {
             if (Player_work.held & Player_work.leftMask) {
-                hit = Player_work.held & Player_work.rightMask;
+                both = Player_work.held & Player_work.rightMask;
                 goto check;
             }
         } else {
             if (Player_work.held & Player_work.rightMask) {
-                hit = Player_work.held & Player_work.leftMask;
+                both = Player_work.held & Player_work.leftMask;
             check:
-                if (hit != 0) {
+                if (both != 0) {
                     return 1;
                 }
                 goto none;

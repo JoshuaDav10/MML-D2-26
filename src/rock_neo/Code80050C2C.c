@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Handles the map trigger the player stands on: warps, doors, talk spots and one-time events. */
+/* Runs the map trigger that an object is in or facing and returns its kind, 0 for none. For objects of class 0 (the
+   player), while no control bit is set: exits and doors (area changes, locks, exit scenes), messages for examined
+   spots and story flags. Kind 16 carries any grounded object 8 units along x while flag 0x60F is on. */
 s32 func_80050C2C(void *arg) {
     typedef struct {
         u8 pad0;
@@ -11,15 +13,15 @@ s32 func_80050C2C(void *arg) {
         s16 y;
         s16 z;
         s16 pad1A;
-        s32 moveX;
+        s32 x_fixed;
         u8 pad20[0x56 - 0x20];
-        s16 turn;
+        s16 yaw;
         u8 pad58[0x74 - 0x58];
-        s8 routine;
+        s8 airborne;
         u8 pad75[0x78 - 0x75];
-        s32 ground;
+        s32 body_box;
         u8 pad7C[0xBD - 0x7C];
-        s8 locked;
+        s8 control;
     } Actor_80050C2C;
     typedef struct {
         s16 x, y, z, w;
@@ -28,8 +30,8 @@ s32 func_80050C2C(void *arg) {
         s16 flags;
         s16 event;
         s16 message;
+        u8 stage;
         u8 area;
-        u8 room;
         Spot_80050C2C from;
         Spot_80050C2C to;
     } Exit_80050C2C;
@@ -45,18 +47,18 @@ s32 func_80050C2C(void *arg) {
         s16 toTurn;
         s8 mode;
         s8 step;
+        u8 stage;
         u8 area;
-        u8 room;
         s8 fade;
         s8 effect;
     } Request_80050C2C;
     typedef struct {
         u8 pad0[0x50];
-        s8 area;
+        s8 stage;
         u8 pad51[0x174 - 0x51];
-        s32 opened;
+        s32 stage_vars;
         u16 pad178;
-        u16 options;
+        u16 stage_var1_high;
     } Game_80050C2C;
     extern Request_80050C2C Area_change_work;
     extern Game_80050C2C Game_work;
@@ -78,13 +80,13 @@ s32 func_80050C2C(void *arg) {
     s32 kind;
     u16 param;
 
-    if (func_800514FC(actor, actor->ground, &hit) == 0) {
+    if (func_800514FC(actor, actor->body_box, &hit) == 0) {
         return 0;
     }
     player = 0;
     if ((actor->kind & 0xF0) == 0) {
         player = actor;
-        if (player->locked != 0) {
+        if (player->control != 0) {
             return 0;
         }
     }
@@ -100,9 +102,9 @@ s32 func_80050C2C(void *arg) {
                     Area_change_work.to.x = exit->to.x + player->x - exit->from.x;
                     Area_change_work.to.y = player->y;
                     Area_change_work.to.z = exit->to.z + player->z - exit->from.z;
-                    Area_change_work.toTurn = player->turn;
+                    Area_change_work.toTurn = player->yaw;
+                    Area_change_work.stage = exit->stage;
                     Area_change_work.area = exit->area;
-                    Area_change_work.room = exit->room;
                     Area_change_work.step = 0;
                     break;
                 }
@@ -128,8 +130,8 @@ s32 func_80050C2C(void *arg) {
                     Area_change_work.mode = 2;
                     Area_change_work.to = exit->to;
                     Area_change_work.toTurn = exit->to.w;
+                    Area_change_work.stage = exit->stage;
                     Area_change_work.area = exit->area;
-                    Area_change_work.room = exit->room;
                     Area_change_work.step = 0;
                     Area_change_work.effect = 0x15;
                     Area_change_work.fade = 2;
@@ -162,8 +164,8 @@ s32 func_80050C2C(void *arg) {
                                 Area_change_work.to = exit->to;
                                 Area_change_work.fromTurn = exit->from.w;
                                 Area_change_work.toTurn = exit->to.w;
+                                Area_change_work.stage = exit->stage;
                                 Area_change_work.area = exit->area;
-                                Area_change_work.room = exit->room;
                                 Area_change_work.step = 0;
                                 Area_change_work.effect = 0xA;
                                 Area_change_work.fade = 2;
@@ -192,8 +194,8 @@ s32 func_80050C2C(void *arg) {
                     Area_change_work.mode = 2;
                     Area_change_work.to = exit->to;
                     Area_change_work.toTurn = exit->to.w;
+                    Area_change_work.stage = exit->stage;
                     Area_change_work.area = exit->area;
-                    Area_change_work.room = exit->room;
                     Area_change_work.step = 0;
                     Area_change_work.effect = 0x15;
                     Area_change_work.fade = 2;
@@ -205,12 +207,12 @@ s32 func_80050C2C(void *arg) {
         }
         break;
     case 16:
-        if (actor->routine != 0) {
+        if (actor->airborne != 0) {
             break;
         }
         if (Sce_flag_test(0x60F) != 0) {
             actor->x += 8;
-            actor->moveX += 0x80000;
+            actor->x_fixed += 0x80000;
         }
         break;
     case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39:
@@ -258,7 +260,7 @@ s32 func_80050C2C(void *arg) {
         if (func_80051970((u8 *)player) != 0) {
             if ((param & 0xFF) == 0) {
                 func_80063BC8(0, 0, 0, 6);
-            } else if (Game_work.area == 0xE) {
+            } else if (Game_work.stage == 0xE) {
                 if (Sce_flag_test(0x1E) != 0) {
                     break;
                 }
@@ -294,7 +296,7 @@ s32 func_80050C2C(void *arg) {
                 break;
             }
             if (Sce_flag_test(0x56) == 0) {
-                Game_work.options |= 0x40;
+                Game_work.stage_var1_high |= 0x40;
             } else {
                 func_80063BC8(0, 0, 0, 1);
             }
@@ -302,7 +304,7 @@ s32 func_80050C2C(void *arg) {
         break;
     case 84:
         if (func_80051970((u8 *)player) != 0) {
-            Game_work.opened |= 1 << param;
+            Game_work.stage_vars |= 1 << param;
         }
         break;
     case 86:
@@ -322,13 +324,15 @@ s32 func_80050C2C(void *arg) {
     return kind;
 }
 
-/* Looks for a trigger zone that an actor is standing in or facing, among the map cells it touches. Writes the zone's
-   centre, the actor's yaw, the trigger kind and its value to found and returns 1, or clears the kind and returns 0. */
-s32 func_800514FC(void *arg, s32 *reach, void *found) {
+/* Looks for a trigger slab (shape 0x100 and up) in the map cells around an object. Slabs with flag 0x8000 are tested
+   at the point 64 units ahead, others at the object. On a hit writes the slab's centre, the object's yaw, the kind
+   (high byte of the shape) and the flags word to found and returns 1; else zeroes kind and value and returns 0.
+   body_box may be 0. */
+s32 func_800514FC(void *arg, s32 *body_box, void *found) {
     typedef struct { s16 x, y, z, pad; } Pos_800514FC;
     typedef struct { u8 pad0[0x14]; Pos_800514FC pos; u8 pad1C[0x3A]; s16 yaw; } Actor_800514FC;
     typedef struct { s16 x, y, z, yaw, kind, value; } Found_800514FC;
-    typedef struct { s32 x, z, y; } Reach_800514FC;
+    typedef struct { s32 x, z, y; } Margin_800514FC;
     typedef struct { s16 low, high; u16 shape, flags; } Slab_800514FC;
     typedef struct { s16 x0, x1, z0, z1; Slab_800514FC *slabs; s32 count; } Part_800514FC;
     typedef struct { s32 pad; Part_800514FC *turned; Part_800514FC *plain; } Model_800514FC;
@@ -375,14 +379,14 @@ s32 func_800514FC(void *arg, s32 *reach, void *found) {
     ApplyMatrixSV(matrix, &step, &turned);
     ahead.x += turned.x;
     ahead.z += turned.z;
-    if (reach != 0) {
-        ((Reach_800514FC *)0x1F800124)->x = reach[0];
-        ((Reach_800514FC *)0x1F800124)->z = reach[1];
-        ((Reach_800514FC *)0x1F800124)->y = reach[2];
+    if (body_box != 0) {
+        ((Margin_800514FC *)0x1F800124)->x = body_box[0];
+        ((Margin_800514FC *)0x1F800124)->z = body_box[1];
+        ((Margin_800514FC *)0x1F800124)->y = body_box[2];
     } else {
-        ((Reach_800514FC *)0x1F800124)->x = 0;
-        ((Reach_800514FC *)0x1F800124)->z = 0;
-        ((Reach_800514FC *)0x1F800124)->y = 0;
+        ((Margin_800514FC *)0x1F800124)->x = 0;
+        ((Margin_800514FC *)0x1F800124)->z = 0;
+        ((Margin_800514FC *)0x1F800124)->y = 0;
     }
     while (cells-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[cells]);
@@ -442,16 +446,17 @@ s32 func_800514FC(void *arg, s32 *reach, void *found) {
     return 0;
 }
 
-/* Reports whether the player is pressing the talk button and is free to use it. */
+/* Tests whether the player pressed the talk key this frame while standing, walking or turning, with no object
+   already examined and func_8004324C false. 0 for a null player. */
 s32 func_80051970(u8 *player) {
     s32 func_8004324C();
 
     if (player != 0) {
-        u32 state = player[9];
-        s32 busy = *(s32 *)(player + 0x184);
+        u32 action = player[9];
+        s32 examined = *(s32 *)(player + 0x184);
         u16 pressed = *(u16 *)(player + 0x11E);
 
-        if (busy == 0 && (state < 2 || state == 4)) {
+        if (examined == 0 && (action < 2 || action == 4)) {
             if ((*(u16 *)(player + 0x136) & pressed) && !func_8004324C()) {
                 return 1;
             }
@@ -460,37 +465,39 @@ s32 func_80051970(u8 *player) {
     return 0;
 }
 
-/* Opens the message for a locked object unless its flags say it was already dealt with. */
-s32 func_800519E4(u16 *object) {
+/* Tests whether the exit is locked (flag 0x7E0 for all exits, 0x7E0 + n for this one) and returns 1 if so. Unless the
+   matching silent flag (0x7C0 + n) is on, also opens the exit's locked message. */
+s32 func_800519E4(u16 *exit) {
     s32 Sce_flag_test();
     void func_80063BC8();
 
-    if (Sce_flag_test(0x7E0) == 0 && Sce_flag_test((*object & 0x1F) | 0x7E0) == 0) {
+    if (Sce_flag_test(0x7E0) == 0 && Sce_flag_test((*exit & 0x1F) | 0x7E0) == 0) {
         return 0;
     }
-    if (Sce_flag_test(0x7C0) != 0 || Sce_flag_test((*object & 0x1F) | 0x7C0) != 0) {
+    if (Sce_flag_test(0x7C0) != 0 || Sce_flag_test((*exit & 0x1F) | 0x7C0) != 0) {
         return 1;
     }
-    func_80063BC8(0, 0, 0, *(s16 *)&object[2]);
+    func_80063BC8(0, 0, 0, *(s16 *)&exit[2]);
     return 1;
 }
 
-/* Runs the one-time event attached to a trigger kind and reports whether it fired. */
-s32 func_80051A78(s16 *trigger) {
+/* Starts the scene an exit record asks for instead of the door, by its event number 1 to 3, and returns 1 if one
+   started. Events 2 and 3 happen once; event 1 needs story phase 0 and flag 0x2C. */
+s32 func_80051A78(s16 *exit) {
     typedef struct {
         u8 pad0[0x52];
-        s8 busy;
+        s8 story_phase;
     } Game_80051A78;
     extern Game_80051A78 Game_work;
     s32 Sce_flag_test();
     void Sce_flag_on();
     void Sce_event_start();
 
-    switch (trigger[1]) {
+    switch (exit[1]) {
     case 0:
         break;
     case 1:
-        if (Game_work.busy == 0) {
+        if (Game_work.story_phase == 0) {
             if (Sce_flag_test(0x2C) != 0) {
                 Sce_event_start(0x1B);
                 return 1;

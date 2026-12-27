@@ -7,9 +7,11 @@ typedef struct {
     s32 xC0;
 } OBJ52;
 
-void func_80052644(s32 arg0, OBJ52 *o) {
-    if ((o->x76 != 0) && (arg0 == o->xC0)) {
-        o->x76 = 0;
-        o->xC0 = 0;
+/* Unhooks an object from something that is going away: if it stands on (word 0xC0) that thing, clears the
+ * word and the flag at 0x76. */
+void func_80052644(s32 gone, OBJ52 *rider) {
+    if ((rider->x76 != 0) && (gone == rider->xC0)) {
+        rider->x76 = 0;
+        rider->xC0 = 0;
     }
 }

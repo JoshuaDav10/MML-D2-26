@@ -1,31 +1,33 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Initialises the effect: sets its colour and takes its model from the owner. */
-void func_80044998(u8 *actor) {
+/* Mode 0 of effect kind 0x81: makes it half transparent grey, takes a pointer out
+   of its own model record into 0x44 and sets a life of 16 frames. */
+void func_80044998(u8 *effect) {
     void Obj_model_set();
-    s32 model;
+    s32 mesh;
 
-    actor[0] |= 2;
-    Obj_model_set(actor, 0);
-    *(s32 *)(actor + 0x40) = 0x2808080;
-    model = *(s32 *)(*(u8 **)(*(u8 **)(actor + 0x14) + 0x70) + 0x10);
-    actor[8]++;
-    actor[0xB] = 0x10;
-    *(s32 *)(actor + 0x44) = model;
+    effect[0] |= 2;
+    Obj_model_set(effect, 0);
+    *(s32 *)(effect + 0x40) = 0x2808080;
+    mesh = *(s32 *)(*(u8 **)(*(u8 **)(effect + 0x14) + 0x70) + 0x10);
+    effect[8]++;
+    effect[0xB] = 0x10;
+    *(s32 *)(effect + 0x44) = mesh;
 }
 
-/* Shrinks the effect's matrix and fades its colour until the timer runs out. */
-void func_80044A00(u8 *actor) {
+/* Mode 1: grows the matrix by 0x1115/0x1000 and darkens the colour by 8 each
+   frame; goes on to the next mode after the 16th. */
+void func_80044A00(u8 *effect) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_80044A00;
     void ScaleMatrix();
     Vec_80044A00 scale;
 
-    if (--actor[0xB] == 0) {
-        actor[8]++;
+    if (--effect[0xB] == 0) {
+        effect[8]++;
     }
     scale.vx = scale.vy = scale.vz = 0x1115;
-    ScaleMatrix(actor + 0x18, &scale);
-    *(s32 *)(actor + 0x40) += 0xFFF7F7F8;
+    ScaleMatrix(effect + 0x18, &scale);
+    *(s32 *)(effect + 0x40) += 0xFFF7F7F8;
 }
 

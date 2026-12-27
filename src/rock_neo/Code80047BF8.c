@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Distance between two points. */
+/* 3D distance between two s16 points; a second copy of Vec_distance. */
 s32 func_80047BF8(s16 *a, s16 *b) {
     extern s32 SquareRoot0();
 

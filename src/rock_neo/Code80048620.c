@@ -2,7 +2,9 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Waits for the player to be ready, then queues the next voice clip and advances the actor. */
+/* Step 0 of scene 0, the walk through an exit: stops the pad and the player's objects,
+ * and once the player can be interrupted gives the scene its cue list and the leaving
+ * camera script for the exit's quarter turn, then goes to step 1. */
 void func_80048620(void *arg) {
     typedef struct {
         u8 pad0[6];
@@ -15,39 +17,41 @@ void func_80048620(void *arg) {
     extern s32 Sce_camera_script;
     void Obj_work_flag_change();
     s32 func_80042238();
-    u8 *actor = arg;
-    u8 *clock = Area_change_work;
+    u8 *scene = arg;
+    u8 *area_change = Area_change_work;
 
-    switch (actor[5]) {
+    switch (scene[5]) {
     case 0:
         ((Player_80048620 *)&Player_work)->flags |= 3;
         Obj_work_flag_change(8, 0x80);
-        actor[5]++;
+        scene[5]++;
     case 1:
         if (func_80042238(&Player_work) != 0) {
-            Sce_camera_script = D_8008A9D4[*(s16 *)(clock + 0x10) >> 10];
-            *(u8 **)(actor + 0xA4) = D_8008A9F4;
-            *(s32 *)(actor + 0xC) = 0;
-            actor[5] = 0;
-            actor[4]++;
+            Sce_camera_script = D_8008A9D4[*(s16 *)(area_change + 0x10) >> 10];
+            *(u8 **)(scene + 0xA4) = D_8008A9F4;
+            *(s32 *)(scene + 0xC) = 0;
+            scene[5] = 0;
+            scene[4]++;
         }
         break;
     }
 }
 
-/* Runs the scripted warp: moves the player to the marked spots and steps through its flags. */
+/* Step 1 of scene 0: puts the scripted player 0x40 units from the exit's point, asks the
+ * doors to open (flag 0x7B1; 0x7B2 is waited on), walks the player forward, asks for the
+ * area change, then does the same from the arrival point and goes to step 2. */
 void func_80048704(void *arg) {
     typedef struct { s16 x, y, z, pad; } Vec_80048704;
     typedef struct {
         u8 pad0[8];
-        u8 routine, step;
+        u8 mode, mode_step;
         u8 padA[0xC];
         s16 height;
         u8 pad18[0x410];
         s32 fixedX, fixedY, fixedZ, pad434;
         s16 x, y, z, pad43E;
         s16 rotX, rotY, rotZ, pad446;
-        u8 timer;
+        u8 script_anim;
     } Player_80048704;
     typedef struct {
         Vec_80048704 from;
@@ -71,32 +75,32 @@ void func_80048704(void *arg) {
     void Sce_camera_move();
     void Sce_cue_update();
     void func_80048A9C();
-    u8 *actor = arg;
+    u8 *scene = arg;
     Player_80048704 *player = (Player_80048704 *)&Player_work;
     Warp_80048704 *warp = &Area_change_work;
 
-    switch (actor[5]) {
+    switch (scene[5]) {
     case 0:
         Sce_camera_start(warp->from.x, warp->from.y, warp->from.z);
-        player->routine = 3;
-        player->step = 1;
+        player->mode = 3;
+        player->mode_step = 1;
         player->x = warp->from.x + ((rsin(warp->fromYaw) * 0x40) >> 12);
         player->y = player->height;
         player->z = warp->from.z + ((rcos(warp->fromYaw) * 0x40) >> 12);
         player->rotX = 0;
         player->rotZ = 0;
-        player->timer = 0x30;
+        player->script_anim = 0x30;
         player->fixedX = player->x << 16;
         player->fixedY = player->y << 16;
         player->fixedZ = player->z << 16;
         player->rotY = warp->fromYaw;
-        actor[5]++;
+        scene[5]++;
         break;
     case 2:
         if (Sce_flag_test(0x7B2) == 0) {
-            player->step++;
-            actor[0xA] = 0;
-            actor[5]++;
+            player->mode_step++;
+            scene[0xA] = 0;
+            scene[5]++;
         }
         break;
     case 5:
@@ -104,65 +108,65 @@ void func_80048704(void *arg) {
             Area_change_state = 1;
             Area_change_fade_out = 0xA;
             Area_change_fade_in = 2;
-            actor[5]++;
+            scene[5]++;
         }
         break;
     case 6:
         if (Area_change_state == 2) {
-            actor[5]++;
+            scene[5]++;
         }
         break;
     case 7:
         if (Sce_flag_test(0x7B2) == 0) {
             Area_change_state = 3;
-            actor[5]++;
+            scene[5]++;
         }
         break;
     case 8:
         if (Area_change_state == 0) {
             Sce_camera_script = D_8008A9E4[warp->toYaw >> 10];
             Sce_camera_start(warp->to.x, warp->to.y, warp->to.z);
-            player->routine = 3;
-            player->step = 1;
+            player->mode = 3;
+            player->mode_step = 1;
             player->x = warp->to.x + ((rsin(warp->toYaw) * 0x40) >> 12);
             player->y = warp->to.y - 1;
             player->z = warp->to.z + ((rcos(warp->toYaw) * 0x40) >> 12);
             player->rotX = 0;
             player->rotZ = 0;
-            player->timer = 0x30;
+            player->script_anim = 0x30;
             player->fixedX = player->x << 16;
             player->fixedY = player->y << 16;
             player->fixedZ = player->z << 16;
             player->rotY = warp->toYaw;
-            actor[5]++;
+            scene[5]++;
         }
         break;
     case 1:
     case 9:
-        actor[5]++;
+        scene[5]++;
         Sce_flag_on(0x7B1);
         break;
     case 10:
         if (Sce_flag_test(0x7B2) == 0) {
-            player->step++;
-            actor[5]++;
+            player->mode_step++;
+            scene[5]++;
         }
         break;
     case 3:
     case 11:
-        func_80048A9C(actor);
+        func_80048A9C(scene);
         break;
     case 4:
     case 12:
         Sce_flag_off(0x7B1);
-        actor[5]++;
+        scene[5]++;
         break;
     case 13:
         if (Sce_flag_test(0x7B2) == 0) {
             Sce_flag_off(0x7B0);
             Sce_flag_on(0x7B3);
-            actor[5] = 0;
-            actor[4]++;
+            scene[5] = 0;
+            scene[4]++;
         }
         break;
     }
@@ -176,64 +180,67 @@ M2C_UNK func_80042314(M2C_UNK *);
 extern s8 Camera_mode;
 extern M2C_UNK Player_work;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80048A40(s8 *arg0) {
+/* Step 2 of scene 0, the end: resets the player's action state and sets mode, action and
+ * step to 0, gives the camera back, clears flag 0x7B3 and ends the scene. */
+void func_80048A40(s8 *scene) {
     func_80042314(&Player_work);
     M2C_FIELD(&Player_work, s32 *, 8) = 0;
     Camera_mode = 1;
     Camera_reset();
     Sce_flag_off(0x7B3);
-    *arg0 = 0;
+    *scene = 0;
 }
 
-/* Holds the player's buttons for a timed charge action, then releases it. */
+/* Holds the forward key down for the player, as a scene, and moves scene 0 on when done.
+ * The first walk ends when the scene's cue clock reaches 0x25; the second when it passes
+ * the stage's entry in the byte table. Both leave the player with the pad ignored. */
 void func_80048A9C(void *arg) {
     typedef struct {
         u8 pad0[0xBD];
-        u8 status;
+        u8 control;
         u8 padBE[0x66];
-        u16 buttons;
+        u16 key_forward;
     } Player_80048A9C;
     typedef struct {
         u8 pad0[0x50];
-        s8 level;
+        s8 stage_no;
     } Game_80048A9C;
     extern s32 Player_work;
     extern Game_80048A9C Game_work;
     extern u8 D_8008AA04[];
     extern u16 Pad_script_held[];
-    u8 *actor = arg;
-    u16 *out;
+    u8 *scene = arg;
+    u16 *pad;
     Player_80048A9C *player = (Player_80048A9C *)&Player_work;
 
     Pad_script_held[0] = 0;
-    switch (actor[0xA]) {
+    switch (scene[0xA]) {
     case 0:
-        actor[0xB] = D_8008AA04[Game_work.level];
-        ((Player_80048A9C *)&Player_work)->status |= 0x20;
-        actor[0xA]++;
+        scene[0xB] = D_8008AA04[Game_work.stage_no];
+        ((Player_80048A9C *)&Player_work)->control |= 0x20;
+        scene[0xA]++;
     case 1:
-        out = Pad_script_held;
-        *out = player->buttons;
-        if (*(s32 *)(actor + 0x10) >= 0x25) {
+        pad = Pad_script_held;
+        *pad = player->key_forward;
+        if (*(s32 *)(scene + 0x10) >= 0x25) {
             goto release;
         }
         break;
     case 2:
-        ((Player_80048A9C *)&Player_work)->status |= 0x20;
-        actor[0xA]++;
+        ((Player_80048A9C *)&Player_work)->control |= 0x20;
+        scene[0xA]++;
     case 3:
-        out = Pad_script_held;
-        *out = player->buttons;
-        if (actor[0xB] < *(s32 *)(actor + 0x10)) {
+        pad = Pad_script_held;
+        *pad = player->key_forward;
+        if (scene[0xB] < *(s32 *)(scene + 0x10)) {
         release:
-            actor[5]++;
-            actor[0xA]++;
+            scene[5]++;
+            scene[0xA]++;
             {
-                u8 status = player->status;
+                u8 control = player->control;
 
-                *out = 0;
-                player->status = (status & 0xDF) | 0x40;
+                *pad = 0;
+                player->control = (control & 0xDF) | 0x40;
             }
         }
         break;

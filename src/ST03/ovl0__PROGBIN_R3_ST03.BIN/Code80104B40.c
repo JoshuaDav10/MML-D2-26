@@ -23,6 +23,9 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_80104B40(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -53,8 +56,11 @@ typedef struct {
     u8 *script;
 } Scene_80104B80;
 
-/* Runs a scripted scene: waits for the player, plays the script until it ends
-   or is skipped, then sets the event flag and gives control back. */
+/* Scene 0x60. Waits until the player can be taken over, sets the scene up and
+   runs the cue, the player's script and the camera until the shot byte of the
+   cue is 0xFF. A skip instead closes the text, stops the voice, resets the
+   camera and clears bit 0 of byte 6 of the slot 0 actor. Both ways end by
+   releasing the player and setting flag 0x45. */
 void Scene60_main(void *arg) {
     extern s8 Camera_mode;
     extern s8 D_800C1B91;
@@ -116,7 +122,9 @@ s32 Vec_turn_step();
 
 #define TURN_80104D04(target) (((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(actor + 0x14, (target) + 0x14, *(s16 *)(actor + 0x56), 0x800))
 
-/* Player's part in a stage scene: stand at a fixed spot, face the speakers in turn and start each message. */
+/* The player's part in scene 0x61, stepped by player byte 0xD: put the player at a fixed place, turn
+ * them to one scene actor and later to another, and start messages 0xB3 and 0xB8 when the cue reaches
+ * its parts 1 and 6. Moves to the next cue once the message window has closed. */
 void func_80104D04(void *arg) {
     u8 *actor = arg;
     u8 *scene = (u8 *)&Scene_work;
@@ -171,11 +179,12 @@ void func_80104D04(void *arg) {
 M2C_UNK Vec_fixed_to_short(void *, void *);
 extern s32 (*D_80116860[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80104EBC(void *arg0) {
-    D_80116860[M2C_FIELD(arg0, s8 *, 0xC)]();
-    Vec_fixed_to_short(arg0 + 0x428, arg0 + 0x438);
-    Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
+/* Runs the scene's script for the player, picked by the player's byte 0xC,
+   then rounds the scripted place and the position into their s16 copies. */
+void func_80104EBC(void *player) {
+    D_80116860[M2C_FIELD(player, s8 *, 0xC)]();
+    Vec_fixed_to_short(player + 0x428, player + 0x438);
+    Vec_fixed_to_short(player + 0x1C, player + 0x14);
 }
 
 M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
@@ -188,7 +197,9 @@ extern u8 D_80116794[];
 extern u8 D_801167E8[];
 extern u8 D_80116810[];
 
-// Sets up the scene's display data and spawns its two objects.
+/* First frame of scene 0x61: takes the camera, sets the camera script and the cue list, spawns the
+ * two scene actors (clearing bit 0x20 of byte 6 of the first) and puts the player in scripted mode
+ * with the scene's own player routine and step reset to 0. */
 void func_80104F1C(u8 *actor) {
     u8 *obj;
 
@@ -203,6 +214,9 @@ void func_80104F1C(u8 *actor) {
     D_800B51BC = 0;
 }
 
+/* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
+   end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
+   routine at +4. */
 void func_80104FB4(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);

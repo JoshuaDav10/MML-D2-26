@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Writes a number as six digit glyphs, blanking the leading zeros. */
+/* Writes value as six digit glyphs followed by a zero glyph. Leading zeros become the blank glyph picked by
+ * blank. D_800986F0 is non-zero once a digit has been written. */
 void func_8005BF10(s32 blank, u32 value, u8 *out) {
     extern u32 D_8008AF24[];
     extern u8 D_8008AF3C[];
@@ -24,7 +25,8 @@ void func_8005BF10(s32 blank, u32 value, u8 *out) {
     out[6] = D_8008D028[0];
 }
 
-/* Writes a play time given in frames as minute, second and hundredth glyphs. */
+/* Writes a time given in frames (30 a second) as glyphs: out[0] minutes, out[2] and out[3] seconds, out[5]
+ * tenths, out[6] the frames left over times 3. out[1] and out[4] are left alone. */
 void func_8005BFC0(u32 frames, u8 *out) {
     extern u8 D_8008D028[];
     u32 seconds = frames / 30;
@@ -44,7 +46,7 @@ void func_8005BFC0(u32 frames, u8 *out) {
     out[0] = D_8008D028[digit];
 }
 
-/* Writes a two-digit number as glyphs, replacing a leading zero with a space. */
+/* Writes a number below 100 as two digit glyphs; a leading zero is replaced by glyph 0x4F. */
 void func_8005C0E4(u32 value, u8 *out) {
     extern u8 D_8008D028[];
 
@@ -55,8 +57,9 @@ void func_8005C0E4(u32 value, u8 *out) {
     }
 }
 
-/* Starts one of three kinds of message window for an entry of the message table. */
-void func_8005C150(s32 entry, u32 kind, s32 value, void *arg) {
+/* Starts the message of an entry of the message table. kind 0 first stores value as the message's item
+ * number, kind 1 as its money amount; kind 2 takes no value. Each kind has its own list of scripts. */
+void func_8005C150(s32 entry, u32 kind, s32 value, void *task) {
     extern u16 D_8008AF40[];
     extern s32 Moji_script_tbl[];
     extern s32 D_8008CAD0[];
@@ -68,14 +71,14 @@ void func_8005C150(s32 entry, u32 kind, s32 value, void *arg) {
     switch (kind) {
     case 0:
         D_80098830 = value;
-        MojiTaskExec(arg, D_8008CAD0[D_8008AF40[entry]], 0xFF);
+        MojiTaskExec(task, D_8008CAD0[D_8008AF40[entry]], 0xFF);
         break;
     case 1:
         D_80098AF4 = value;
-        MojiTaskExec(arg, D_8008CAD4[D_8008AF40[entry]], 0xFF);
+        MojiTaskExec(task, D_8008CAD4[D_8008AF40[entry]], 0xFF);
         break;
     case 2:
-        MojiTaskExec(arg, Moji_script_tbl[D_8008AF40[entry]], 0xFF);
+        MojiTaskExec(task, Moji_script_tbl[D_8008AF40[entry]], 0xFF);
         break;
     }
 }

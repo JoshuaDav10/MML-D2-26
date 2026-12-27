@@ -2,8 +2,10 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Returns the height of the nearest ceiling above a position, over every map cell it touches. */
-s32 func_80049470(void *pos, void *offset, s32 kind) {
+/* Lowest y the object can rise to here: the nearest ceiling over a position, taking off its body box.
+   Looks at the map cells under the four corners; y grows downwards. Returns -0x7FFF with no ceiling.
+   Slabs flagged 0x8000 are solid for the player only. */
+s32 func_80049470(void *pos, void *body_box, s32 id) {
     typedef struct { s16 x, y, z, pad; } Pos_80049470;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80049470;
     typedef struct { u16 x0, x1, z0, z1; Slab_80049470 *slabs; s32 count; } Part_80049470;
@@ -25,18 +27,18 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
     Part_80049470 *part;
     Slab_80049470 *slab;
     s32 count;
-    s32 best;
+    s32 ceiling;
     s32 type;
     s32 height;
     u32 shape;
-    s32 flat;
+    s32 player_bit;
     s32 i;
 
-    best = -0x7FFF;
+    ceiling = -0x7FFF;
     *(Pos_80049470 *)0x1F8000C0 = *(Pos_80049470 *)pos;
     i = func_8004B1E0(0x1F8000C0, 0);
-    func_8004B3C0(offset);
-    flat = (Obj_class_from_id(kind) == 0) << 15;
+    func_8004B3C0(body_box);
+    player_bit = (Obj_class_from_id(id) == 0) << 15;
     while (i-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
@@ -44,8 +46,8 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
                 if (type & 0x6000) {
                     height = -((type & 0x1F00) >> 1) - ((type & 0x6000) >> 13) * 0x180 + 1;
                     height -= *(s16 *)0x1F80012C;
-                    if (best < height) {
-                        best = height;
+                    if (ceiling < height) {
+                        ceiling = height;
                     }
                 }
             }
@@ -74,11 +76,11 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
             }
             count = part->count;
             do {
-                if (!(slab->flags & (flat ^ 0x8000))) {
+                if (!(slab->flags & (player_bit ^ 0x8000))) {
                     box.top = origin.y + slab->top - ((Margin_80049470 *)0x1F800124)->top;
                     box.bottom = origin.y + slab->bottom - ((Margin_80049470 *)0x1F800124)->bottom;
-                    if (box.top < ((Pos_80049470 *)0x1F8000C0)->y && best < box.bottom) {
-                        best = box.bottom;
+                    if (box.top < ((Pos_80049470 *)0x1F8000C0)->y && ceiling < box.bottom) {
+                        ceiling = box.bottom;
                     }
                 }
                 slab++;
@@ -86,28 +88,31 @@ s32 func_80049470(void *pos, void *offset, s32 kind) {
             part++;
         }
     }
-    return best;
+    return ceiling;
 }
 
-/* Picks which of four facing sprites to show from the camera angle relative to the actor. */
-void func_8004976C(void *arg) {
+/* Finds the wall ahead of an object: rounds its heading to one of four sides and returns what the wall
+   search gives for that side. For the player the angle at 0x116 is taken off the heading first.
+   Declared void, but the player's code uses the value left by the call. */
+void func_8004976C(void *obj) {
     s32 Obj_class_from_id();
     void func_800497CC();
-    u8 *actor = arg;
-    s32 offset;
+    u8 *object = obj;
+    s32 turn;
 
-    offset = Obj_class_from_id(actor[1]);
-    if (offset != 0) {
-        offset = 0;
+    turn = Obj_class_from_id(object[1]);
+    if (turn != 0) {
+        turn = 0;
     } else {
-        offset = *(s16 *)(actor + 0x116);
+        turn = *(s16 *)(object + 0x116);
     }
-    func_800497CC(actor + 0x14, *(s32 *)(actor + 0x78), ((*(s16 *)(actor + 0x56) - offset + 0x200) >> 10) & 3, actor[1]);
+    func_800497CC(object + 0x14, *(s32 *)(object + 0x78), ((*(s16 *)(object + 0x56) - turn + 0x200) >> 10) & 3, object[1]);
 }
 
-/* Finds the nearest wall in front of a position when looking to one of the four
-   sides: 0 is -z, 1 is -x, 2 is +z, 3 is +x. */
-s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
+/* Coordinate of the nearest wall face on one side of a position: side 0 is -z, 1 is -x, 2 is +z, 3 is +x
+   (a z for sides 0 and 2, an x for 1 and 3). The body box widens each slab. Only map blocks under the
+   four corners count; flat floor cells are skipped. Returns 0x7FFF or -0x7FFF when there is none. */
+s32 func_800497CC(void *pos, void *body_box, s32 side, s32 id) {
     typedef struct { s16 x, y, z, pad; } Pos_800497CC;
     typedef struct { u16 top, bottom, shape, flags; } Slab_800497CC;
     typedef struct { u16 x0, x1, z0, z1; Slab_800497CC *slabs; s32 count; } Part_800497CC;
@@ -130,19 +135,19 @@ s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
     Part_800497CC *part;
     Slab_800497CC *slab;
     s32 count;
-    s32 best;
+    s32 wall;
     s32 type;
-    s32 flat;
+    s32 player_bit;
     s32 i;
 
-    best = -0x7FFF;
+    wall = -0x7FFF;
     if (side & 2) {
-        best = 0x7FFF;
+        wall = 0x7FFF;
     }
     *PROBE_800497CC = *(Pos_800497CC *)pos;
     i = func_8004B1E0(0x1F8000C0, 0);
-    func_8004B3C0(offset);
-    flat = (Obj_class_from_id(kind) == 0) << 15;
+    func_8004B3C0(body_box);
+    player_bit = (Obj_class_from_id(id) == 0) << 15;
     while (i-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
@@ -182,7 +187,7 @@ s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
             }
             count = part->count;
             do {
-                if (slab->flags & (flat ^ 0x8000)) {
+                if (slab->flags & (player_bit ^ 0x8000)) {
                     slab++;
                     continue;
                 }
@@ -192,23 +197,23 @@ s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
                 if (box.top < PROBE_800497CC->y && PROBE_800497CC->y < box.bottom) {
                     switch (side) {
                     case 0:
-                        if (best < box.z1 && PROBE_800497CC->z > box.z0) {
-                            best = box.z1;
+                        if (wall < box.z1 && PROBE_800497CC->z > box.z0) {
+                            wall = box.z1;
                         }
                         break;
                     case 1:
-                        if (best < box.x1 && PROBE_800497CC->x > box.x0) {
-                            best = box.x1;
+                        if (wall < box.x1 && PROBE_800497CC->x > box.x0) {
+                            wall = box.x1;
                         }
                         break;
                     case 2:
-                        if (box.z0 < best && PROBE_800497CC->z < box.z1) {
-                            best = box.z0;
+                        if (box.z0 < wall && PROBE_800497CC->z < box.z1) {
+                            wall = box.z0;
                         }
                         break;
                     case 3:
-                        if (box.x0 < best && PROBE_800497CC->x < box.x1) {
-                            best = box.x0;
+                        if (box.x0 < wall && PROBE_800497CC->x < box.x1) {
+                            wall = box.x0;
                         }
                         break;
                     }
@@ -218,21 +223,23 @@ s32 func_800497CC(void *pos, void *offset, s32 side, s32 kind) {
             part++;
         }
     }
-    return best;
+    return wall;
 #undef PROBE_800497CC
 #undef MARGIN_800497CC
 }
 
 s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80049C24(void *arg0) {
-    func_80049C54(arg0 + 0x14, arg0 + 0x2C, M2C_FIELD(arg0, s32 *, 0x78), M2C_FIELD(arg0, u8 *, 1));
+/* Map test for an object's move of this frame: from the position at 0x2C to the one at 0x14, with its
+   body box (0x78). Declared void, but callers use the hit code that the test leaves. */
+void func_80049C24(void *obj) {
+    func_80049C54(obj + 0x14, obj + 0x2C, M2C_FIELD(obj, s32 *, 0x78), M2C_FIELD(obj, u8 *, 1));
 }
 
-/* Tests whether a move ends inside the map's solid parts. Returns 0 when it is free,
-   0x80000000 or 0x40000000 when it leaves the map, else the cell and the slab's low flags. */
-s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
+/* Tests whether a move ends inside the map, without moving anything. Returns 0 when free; 0x80000000
+   when x or z wrapped round the edge of the world; 0x40000000 when there is no map cell there; else the
+   cell's value in the low half and, for a slab of a map block, the slab's low four flag bits from bit 16. */
+s32 func_80049C54(void *pos, void *from, s32 body_box, s32 id) {
     typedef struct { u16 x, y, z, pad; } Pos_80049C54;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80049C54;
     typedef struct { u16 x0, x1, z0, z1; Slab_80049C54 *slabs; s32 count; } Part_80049C54;
@@ -263,7 +270,7 @@ s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
     s32 floor;
     u32 shape;
     u32 flags;
-    s32 flat;
+    s32 player_bit;
     s32 i;
 
     *PROBE_80049C54 = *(Pos_80049C54 *)pos;
@@ -282,8 +289,8 @@ s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
         return 0x40000000;
     }
     i = func_8004B1E0(0x1F8000C0, 1);
-    func_8004B3C0(offset);
-    flat = (Obj_class_from_id(kind) == 0) << 15;
+    func_8004B3C0(body_box);
+    player_bit = (Obj_class_from_id(id) == 0) << 15;
     while (i-- != 0) {
         type = func_80048CEC(((s16 *)0x1F800118)[i]);
         if (type <= 0) {
@@ -328,7 +335,7 @@ s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
             count = part->count;
             do {
                 flags = slab->flags;
-                if (!(flags & (flat ^ 0x8000))) {
+                if (!(flags & (player_bit ^ 0x8000))) {
                     box.top = origin.y + slab->top;
                     box.bottom = origin.y + slab->bottom;
                     func_8004A060(&box, slab->shape);
@@ -346,14 +353,16 @@ s32 func_80049C54(void *pos, void *from, s32 offset, s32 kind) {
 #undef BEFORE_80049C54
 }
 
-/* Finds the floor height of a sloped map block under a point and which way the slope faces. */
-void func_8004A060(void *arg, s32 kind) {
+/* Shapes a slab of a map block under the probe point (scratchpad 0xC0): for the sloped shapes it moves
+   the box's top (shapes 0x10 to 0x13: its bottom) to the height of the slope there, then takes the
+   body box's y values off both. Leaves a slope direction, 1 to 8 or 0 for none, at scratchpad 0xFE. */
+void func_8004A060(void *box, s32 kind) {
     typedef struct { s16 x0, x1, z0, z1, low, high; } Foot_8004A060;
     typedef struct { s16 x0, x1, z0, z1; u16 highBase, lowBase; } Offset_8004A060;
-#define foot ((Foot_8004A060 *)arg)
+#define foot ((Foot_8004A060 *)box)
 #define BLOCK ((Offset_8004A060 *)0x1F800124)
-    s32 side = 0;
-    s32 height = 0;
+    s32 slide_dir = 0;
+    s32 surface = 0;
     u8 shape;
     s32 low = foot->low;
     s32 x0 = foot->x0;
@@ -373,12 +382,12 @@ void func_8004A060(void *arg, s32 kind) {
 
         low -= (high - low) * (BLOCK->z1 - BLOCK->z0) / run;
         rise = high - low;
-        height = low + rise * (z1 - *(s16 *)0x1F8000C4) / run;
-        if (height < bottom) {
-            height = bottom;
+        surface = low + rise * (z1 - *(s16 *)0x1F8000C4) / run;
+        if (surface < bottom) {
+            surface = bottom;
         }
         if (run < rise) {
-            side = 1;
+            slide_dir = 1;
         }
         break;
     }
@@ -389,12 +398,12 @@ void func_8004A060(void *arg, s32 kind) {
 
         low -= (high - low) * (BLOCK->z1 - BLOCK->z0) / run;
         rise = high - low;
-        height = low + rise * (*(s16 *)0x1F8000C4 - z0) / run;
-        if (height < bottom) {
-            height = bottom;
+        surface = low + rise * (*(s16 *)0x1F8000C4 - z0) / run;
+        if (surface < bottom) {
+            surface = bottom;
         }
         if (run < rise) {
-            side = 2;
+            slide_dir = 2;
         }
         break;
     }
@@ -405,12 +414,12 @@ void func_8004A060(void *arg, s32 kind) {
 
         low -= (high - low) * (BLOCK->x1 - BLOCK->x0) / run;
         rise = high - low;
-        height = low + rise * (*(s16 *)0x1F8000C0 - x0) / run;
-        if (height < bottom) {
-            height = bottom;
+        surface = low + rise * (*(s16 *)0x1F8000C0 - x0) / run;
+        if (surface < bottom) {
+            surface = bottom;
         }
         if (run < rise) {
-            side = 3;
+            slide_dir = 3;
         }
         break;
     }
@@ -421,12 +430,12 @@ void func_8004A060(void *arg, s32 kind) {
 
         low -= (high - low) * (BLOCK->x1 - BLOCK->x0) / run;
         rise = high - low;
-        height = low + rise * (x1 - *(s16 *)0x1F8000C0) / run;
-        if (height < bottom) {
-            height = bottom;
+        surface = low + rise * (x1 - *(s16 *)0x1F8000C0) / run;
+        if (surface < bottom) {
+            surface = bottom;
         }
         if (run < rise) {
-            side = 4;
+            slide_dir = 4;
         }
         break;
     }
@@ -434,20 +443,20 @@ void func_8004A060(void *arg, s32 kind) {
         s32 run = z1 - z0;
         s32 point;
 
-        height = low + (low - high) - (high - low) * (BLOCK->z1 - BLOCK->z0) / run;
+        surface = low + (low - high) - (high - low) * (BLOCK->z1 - BLOCK->z0) / run;
         point = *(s16 *)0x1F8000C4;
         if (z0 + run / 2 < point) {
-            foot->low = height + (high - height) * (point - z0) / run;
+            foot->low = surface + (high - surface) * (point - z0) / run;
             if (foot->low < low) {
                 foot->low = low;
             }
-            side = 2;
+            slide_dir = 2;
         } else {
-            foot->low = height + (high - height) * (z1 - point) / run;
+            foot->low = surface + (high - surface) * (z1 - point) / run;
             if (foot->low < low) {
                 foot->low = low;
             }
-            side = 1;
+            slide_dir = 1;
         }
         break;
     }
@@ -455,20 +464,20 @@ void func_8004A060(void *arg, s32 kind) {
         s32 run = x1 - x0;
         s32 point;
 
-        height = low + (low - high) - (high - low) * (BLOCK->x1 - BLOCK->x0) / run;
+        surface = low + (low - high) - (high - low) * (BLOCK->x1 - BLOCK->x0) / run;
         point = *(s16 *)0x1F8000C0;
         if (x0 + run / 2 < point) {
-            foot->low = height + (high - height) * (point - x0) / run;
+            foot->low = surface + (high - surface) * (point - x0) / run;
             if (foot->low < low) {
                 foot->low = low;
             }
-            side = 3;
+            slide_dir = 3;
         } else {
-            foot->low = height + (high - height) * (x1 - point) / run;
+            foot->low = surface + (high - surface) * (x1 - point) / run;
             if (foot->low < low) {
                 foot->low = low;
             }
-            side = 4;
+            slide_dir = 4;
         }
         break;
     }
@@ -480,34 +489,34 @@ void func_8004A060(void *arg, s32 kind) {
         s32 point = *(s16 *)0x1F8000C0;
         s32 sector;
 
-        height = low + (low - high);
+        surface = low + (low - high);
         sector = (point < x0 + near * width / depth) << 1;
         if (point < x0 + far * width / depth) {
             sector |= 1;
         }
         switch (sector) {
         case 0:
-            foot->low = height + (high - height) * (point - x0) / width;
+            foot->low = surface + (high - surface) * (point - x0) / width;
             if (width < high - low) {
-                side = 3;
+                slide_dir = 3;
             }
             break;
         case 1:
-            foot->low = height + (high - height) * far / depth;
+            foot->low = surface + (high - surface) * far / depth;
             if (depth < high - low) {
-                side = 1;
+                slide_dir = 1;
             }
             break;
         case 2:
-            foot->low = height + (high - height) * near / depth;
+            foot->low = surface + (high - surface) * near / depth;
             if (depth < high - low) {
-                side = 2;
+                slide_dir = 2;
             }
             break;
         case 3:
-            foot->low = height + (high - height) * (x1 - point) / width;
+            foot->low = surface + (high - surface) * (x1 - point) / width;
             if (width < high - low) {
-                side = 4;
+                slide_dir = 4;
             }
             break;
         }
@@ -516,65 +525,65 @@ void func_8004A060(void *arg, s32 kind) {
     case 0x18:
     case 0x24:
         foot->low = low + (high - low) * ((*(s16 *)0x1F8000C0 - x0) + (z1 - *(s16 *)0x1F8000C4)) / (x1 - x0);
-        side = 5;
+        slide_dir = 5;
         break;
     case 0x25:
         foot->low = high - (high - low) * ((*(s16 *)0x1F8000C0 - x0) + (z1 - *(s16 *)0x1F8000C4)) / (x1 - x0);
-        side = 6;
+        slide_dir = 6;
         break;
     case 0x19:
     case 0x34:
         foot->low = low + (high - low) * ((x1 - *(s16 *)0x1F8000C0) + (z1 - *(s16 *)0x1F8000C4)) / (x1 - x0);
-        side = 7;
+        slide_dir = 7;
         break;
     case 0x35:
         foot->low = high - (high - low) * ((x1 - *(s16 *)0x1F8000C0) + (z1 - *(s16 *)0x1F8000C4)) / (x1 - x0);
-        side = 8;
+        slide_dir = 8;
         break;
     case 0x1A:
     case 0x44:
         foot->low = low + (high - low) * ((*(s16 *)0x1F8000C0 - x0) + (*(s16 *)0x1F8000C4 - z0)) / (x1 - x0);
-        side = 8;
+        slide_dir = 8;
         break;
     case 0x45:
         foot->low = high - (high - low) * ((*(s16 *)0x1F8000C0 - x0) + (*(s16 *)0x1F8000C4 - z0)) / (x1 - x0);
-        side = 7;
+        slide_dir = 7;
         break;
     case 0x1B:
     case 0x54:
         foot->low = low + (high - low) * ((x1 - *(s16 *)0x1F8000C0) + (*(s16 *)0x1F8000C4 - z0)) / (x1 - x0);
-        side = 6;
+        slide_dir = 6;
         break;
     case 0x55:
         foot->low = high - (high - low) * ((x1 - *(s16 *)0x1F8000C0) + (*(s16 *)0x1F8000C4 - z0)) / (x1 - x0);
-        side = 5;
+        slide_dir = 5;
         break;
     }
     if (shape >= 8 && shape < 0xC) {
-        foot->low = height;
+        foot->low = surface;
     }
     if (shape >= 0x10 && shape < 0x14) {
-        foot->high = height;
+        foot->high = surface;
     }
     foot->low -= BLOCK->lowBase;
     foot->high -= BLOCK->highBase;
-    *(s8 *)0x1F8000FE = side;
+    *(s8 *)0x1F8000FE = slide_dir;
 }
 #undef BLOCK
 #undef foot
 
 #define vel ((Vel_8004AC8C *)arg)
-/* Reflects a velocity on the wall sides that were hit and reports whether any was.
-   A corner hit swaps the x and z speeds. */
+/* Turns a velocity (three s16) away from the sides named by a map hit code (bits 0x100 to 0x2000) and
+   returns 1 if there was any. A hit on both an x and a z side swaps the x and z speeds. */
 s32 func_8004AC8C(void *arg, s32 hit) {
     typedef struct { s16 x, y, z, pad; } Vel_8004AC8C;
     Vel_8004AC8C old;
-    s32 result;
+    s32 bounced;
 
-    result = 0;
+    bounced = 0;
     if (hit & 0x300) {
         if (hit & 0xC00) {
-            result = 1;
+            bounced = 1;
             old = *vel;
             if (hit & 0x100) {
                 if (hit & 0x400) {
@@ -595,7 +604,7 @@ s32 func_8004AC8C(void *arg, s32 hit) {
             }
             goto height;
         }
-        result = 1;
+        bounced = 1;
         if (hit & 0x100) {
             vel->x = -__builtin_abs(vel->x);
         } else {
@@ -603,7 +612,7 @@ s32 func_8004AC8C(void *arg, s32 hit) {
         }
     }
     if (hit & 0xC00) {
-        result = 1;
+        bounced = 1;
         if (hit & 0x400) {
             vel->z = -__builtin_abs(vel->z);
         } else {
@@ -612,53 +621,56 @@ s32 func_8004AC8C(void *arg, s32 hit) {
     }
 height:
     if (hit & 0x3000) {
-        result = 1;
+        bounced = 1;
         if (hit & 0x1000) {
             vel->y = -__builtin_abs(vel->y);
         } else {
             vel->y = __builtin_abs(vel->y);
         }
     }
-    return result;
+    return bounced;
 }
 #undef vel
 
-/* Folds the selected axes of a surface angle and reports whether any axis was selected. */
-s32 func_8004AE88(u16 *angle, s32 flags) {
-    s32 value;
-    s32 hit;
+/* Mirrors a 12-bit angle according to the x and z sides of a map hit code and returns 1 if it had any.
+   No caller found. Which way angle 0 points is assumed by the ranges and is not checked here. */
+s32 func_8004AE88(u16 *angle, s32 hit_code) {
+    s32 heading;
+    s32 had_side;
 
-    value = *angle & 0xFFF;
-    hit = 0;
-    if (flags & 0x300) {
-        hit = 1;
-        if (flags & 0x100) {
-            if ((u32)(value - 0x401) < 0x7FF) {
-                value = 0x1000 - value;
+    heading = *angle & 0xFFF;
+    had_side = 0;
+    if (hit_code & 0x300) {
+        had_side = 1;
+        if (hit_code & 0x100) {
+            if ((u32)(heading - 0x401) < 0x7FF) {
+                heading = 0x1000 - heading;
             }
         } else {
-            if ((u32)(value - 0x400) >= 0x801) {
-                value = 0x1000 - value;
+            if ((u32)(heading - 0x400) >= 0x801) {
+                heading = 0x1000 - heading;
             }
         }
     }
-    if (flags & 0xC00) {
-        hit = 1;
-        if (flags & 0x400) {
-            if (value >= 0x801) {
-                value = 0x1800 - value;
+    if (hit_code & 0xC00) {
+        had_side = 1;
+        if (hit_code & 0x400) {
+            if (heading >= 0x801) {
+                heading = 0x1800 - heading;
             }
         } else {
-            if (value < 0x800) {
-                value = 0x800 - value;
+            if (heading < 0x800) {
+                heading = 0x800 - heading;
             }
         }
     }
-    *angle = value;
-    return hit;
+    *angle = heading;
+    return had_side;
 }
 
-/* Returns the ledge mark under a position while the player stands on nothing special, else 0. */
+/* Direction to slide off the floor under a position, 1 to 8, else 0. Looks for a map block slab flagged
+   0x4000 while the player is not airborne (player + 0x74). Gives 0 at once on a flat floor cell at this
+   height. The slab's height is not compared with the position. */
 s32 func_8004AF28(void *pos) {
     typedef struct { s16 x, y, z, pad; } Pos_8004AF28;
     typedef struct { u16 top, bottom, shape, flags; } Slab_8004AF28;
@@ -682,7 +694,7 @@ s32 func_8004AF28(void *pos) {
     s32 count;
     s32 type;
     s32 height;
-    s32 mark;
+    s32 slide_dir;
     s32 i;
 
     *(Pos_8004AF28 *)0x1F8000C0 = *(Pos_8004AF28 *)pos;
@@ -727,9 +739,9 @@ s32 func_8004AF28(void *pos) {
                 box.bottom = origin.y + slab->bottom;
                 func_8004A060(&box, slab->shape);
                 if ((slab->flags & 0x4000) && *(s8 *)(Player_work + 0x74) == 0) {
-                    mark = *(s8 *)0x1F8000FE;
-                    if (mark != 0) {
-                        return mark;
+                    slide_dir = *(s8 *)0x1F8000FE;
+                    if (slide_dir != 0) {
+                        return slide_dir;
                     }
                 }
                 slab++;
@@ -740,7 +752,9 @@ s32 func_8004AF28(void *pos) {
     return 0;
 }
 
-/* Collects the distinct map cells under the four corners around a position. */
+/* Lists the map cells under a position and its neighbours toward the nearer x and z edges (up to four)
+   at scratchpad 0x118, one entry for each map block, and returns how many. Empty cells are listed only
+   when keepEmpty is set. Stops at the first of the four that is outside the grid. */
 s32 func_8004B1E0(s16 *pos, s32 keepEmpty) {
     typedef struct {
         u16 x;
@@ -805,12 +819,12 @@ s32 func_8004B1E0(s16 *pos, s32 keepEmpty) {
     return count;
 }
 
-/* Copies a three-word offset into the collision scratchpad, or clears it. */
-void func_8004B3C0(s32 *offset) {
-    if (offset != 0) {
-        do { *(s32 *)0x1F800124 = offset[0]; } while (0);
-        do { *(s32 *)0x1F800128 = offset[1]; } while (0);
-        *(s32 *)0x1F80012C = offset[2];
+/* Puts a body box (six s16: x0 x1 z0 z1 y0 y1) at scratchpad 0x124 for the map tests; zeros for none. */
+void func_8004B3C0(s32 *body_box) {
+    if (body_box != 0) {
+        do { *(s32 *)0x1F800124 = body_box[0]; } while (0);
+        do { *(s32 *)0x1F800128 = body_box[1]; } while (0);
+        *(s32 *)0x1F80012C = body_box[2];
     } else {
         *(s32 *)0x1F800124 = 0;
         *(s32 *)0x1F800128 = 0;
@@ -818,8 +832,11 @@ void func_8004B3C0(s32 *offset) {
     }
 }
 
-/* Moves an actor against the map, applying the corrected position and velocity on each hit axis. */
-s32 func_8004B414(void *arg) {
+/* Moves an object against the map: after the push-out, takes the corrected position on each axis that
+   was hit and updates airborne (0x74), unless that is 2. Velocity is left alone. If it could not get
+   free, the player loses x and z movement (and, when airborne, its fall); any other object goes back to
+   last frame's position. Returns the hit code. */
+s32 func_8004B414(void *obj) {
     typedef struct {
         s16 x;
         s16 y;
@@ -837,63 +854,63 @@ s32 func_8004B414(void *arg) {
         u8 kind;
         u8 pad2[0x12];
         Vec_8004B414 pos;
-        Speed_8004B414 fine;
+        Speed_8004B414 pos_fine;
         Vec_8004B414 prev;
-        Speed_8004B414 prevFine;
-        s16 spin;
-        s16 fall;
-        s16 drift;
+        Speed_8004B414 prev_fine;
+        s16 vel_x;
+        s16 vel_y;
+        s16 vel_z;
         u8 pad4A[0x2A];
-        s8 floor;
+        s8 airborne;
         u8 pad75[3];
-        s32 offset;
+        s32 body_box;
     } Actor_8004B414;
     void func_8004B3C0();
     s32 Obj_class_from_id();
     s32 func_8004B6AC();
-    s32 flat;
+    s32 player_bit;
     s32 hit;
-#define actor ((Actor_8004B414 *)arg)
+#define actor ((Actor_8004B414 *)obj)
 
-    func_8004B3C0(actor->offset);
-    flat = (Obj_class_from_id(actor->kind) == 0) << 15;
-    hit = func_8004B6AC(&actor->pos, &actor->prev, actor->floor, flat);
+    func_8004B3C0(actor->body_box);
+    player_bit = (Obj_class_from_id(actor->kind) == 0) << 15;
+    hit = func_8004B6AC(&actor->pos, &actor->prev, actor->airborne, player_bit);
     if (hit != 0) {
         if (hit > 0) {
             if (hit & 0x300) {
                 Vec_8004B414 *fix = (Vec_8004B414 *)0x1F8000C0;
 
                 actor->pos.x = fix->x;
-                actor->fine.x = fix->x << 16;
+                actor->pos_fine.x = fix->x << 16;
             }
             if (hit & 0xC00) {
                 actor->pos.z = ((Vec_8004B414 *)0x1F8000C0)->z;
-                actor->fine.z = ((Vec_8004B414 *)0x1F8000C0)->z << 16;
+                actor->pos_fine.z = ((Vec_8004B414 *)0x1F8000C0)->z << 16;
             }
             if (hit & 0x3000) {
                 actor->pos.y = ((Vec_8004B414 *)0x1F8000C0)->y;
-                actor->fine.y = ((Vec_8004B414 *)0x1F8000C0)->y << 16;
+                actor->pos_fine.y = ((Vec_8004B414 *)0x1F8000C0)->y << 16;
             }
-            if (actor->floor != 2) {
-                actor->floor = *(u8 *)0x1F8000F6;
+            if (actor->airborne != 2) {
+                actor->airborne = *(u8 *)0x1F8000F6;
             }
         } else {
-            if (flat != 0) {
-                actor->drift = 0;
-                actor->spin = 0;
+            if (player_bit != 0) {
+                actor->vel_z = 0;
+                actor->vel_x = 0;
                 actor->pos.x = actor->prev.x;
                 actor->pos.z = actor->prev.z;
-                actor->fine.x = actor->prevFine.x;
-                actor->fine.z = actor->prevFine.z;
-                if (actor->floor != 0) {
-                    actor->floor = 0;
-                    actor->fall = 0;
+                actor->pos_fine.x = actor->prev_fine.x;
+                actor->pos_fine.z = actor->prev_fine.z;
+                if (actor->airborne != 0) {
+                    actor->airborne = 0;
+                    actor->vel_y = 0;
                     actor->pos.y = actor->prev.y;
-                    actor->fine.y = actor->prevFine.y;
+                    actor->pos_fine.y = actor->prev_fine.y;
                 }
             } else {
                 actor->pos = actor->prev;
-                actor->fine = actor->prevFine;
+                actor->pos_fine = actor->prev_fine;
             }
         }
     }
@@ -901,8 +918,10 @@ s32 func_8004B414(void *arg) {
 #undef actor
 }
 
-/* Tests a move for collision and writes the corrected position back. */
-s32 func_8004B5CC(void *arg0, void *arg1, s32 arg2, s32 *offset) {
+/* The map push-out for a bare pair of points: corrects the new position (three s16) on each axis that
+   was hit, or sets it back to the previous one if it could not get free. Returns the hit code.
+   Slabs that only the player hits are passed through. */
+s32 func_8004B5CC(void *pos_arg, void *prev_arg, s32 airborne, s32 *body_box) {
     typedef struct {
         s16 x;
         s16 y;
@@ -911,12 +930,12 @@ s32 func_8004B5CC(void *arg0, void *arg1, s32 arg2, s32 *offset) {
     } Vec_8004B5CC;
     void func_8004B3C0();
     s32 func_8004B6AC();
-    Vec_8004B5CC *pos = arg0;
-    Vec_8004B5CC *next = arg1;
+    Vec_8004B5CC *pos = pos_arg;
+    Vec_8004B5CC *prev = prev_arg;
     s32 hit;
 
-    func_8004B3C0(offset);
-    hit = func_8004B6AC(pos, next, arg2, 0);
+    func_8004B3C0(body_box);
+    hit = func_8004B6AC(pos, prev, airborne, 0);
     if (hit != 0) {
         if (hit > 0) {
             if (hit & 0x300) {
@@ -929,17 +948,17 @@ s32 func_8004B5CC(void *arg0, void *arg1, s32 arg2, s32 *offset) {
                 pos->y = *(u16 *)0x1F8000C2;
             }
         } else {
-            *pos = *next;
+            *pos = *prev;
         }
     }
     return hit;
 }
 
-/* Moves a position against the map, pushing it out of up to eight solid parts.
-   Returns 0 when nothing moved it, 0x80000000 when it could not get free, else the
-   main side (1 to 6) and one bit for each axis and direction it was pushed in.
-   The position, the pushes and the results are kept in scratchpad memory. */
-s32 func_8004B6AC(void *arg, void *from, s32 floor, s32 flat) {
+/* Pushes a moved position out of the map, testing again after each contact up to eight more times.
+   Returns 0 when it did not move, 0x80000000 when it could not get free, else the main direction it
+   was pushed back from (1/2 = +x/-x, 3/4 = +z/-z, 5/6 = +y/-y) plus a bit per axis and way (0x100 to
+   0x2000). Corrected position at scratchpad 0xC0, airborne byte at 0xF6. */
+s32 func_8004B6AC(void *pos, void *from, s32 airborne, s32 player_bit) {
     typedef struct { s16 x, y, z, pad; } Pos_8004B6AC;
     typedef struct { u16 x, y, z, pad; } UPos_8004B6AC;
     typedef struct { u16 top, bottom, shape, flags; } Slab_8004B6AC;
@@ -979,8 +998,8 @@ s32 func_8004B6AC(void *arg, void *from, s32 floor, s32 flat) {
     tries = 0;
     *(u8 *)0x1F8000FF = 0;
     *BEFORE_8004B6AC = *(UPos_8004B6AC *)from;
-    *PROBE_8004B6AC = *(UPos_8004B6AC *)arg;
-    *(u8 *)0x1F8000F6 = floor;
+    *PROBE_8004B6AC = *(UPos_8004B6AC *)pos;
+    *(u8 *)0x1F8000F6 = airborne;
     *(u16 *)0x1F800100 = 0;
     *(u16 *)0x1F800102 = 0;
     *(u16 *)0x1F800104 = 0;
@@ -1061,7 +1080,7 @@ again:
             }
             count = part->count;
             do {
-                if (!(slab->flags & (flat ^ 0x8000) & 0x8000)) {
+                if (!(slab->flags & (player_bit ^ 0x8000) & 0x8000)) {
                     box.top = origin.y + slab->top;
                     box.bottom = origin.y + slab->bottom;
                     hit = func_8004BDC8(&box, slab->shape, overlap);
@@ -1098,9 +1117,9 @@ searched:
     }
     return 0x80000000;
 free:
-    dx = ((Pos_8004B6AC *)arg)->x - (s16)PROBE_8004B6AC->x;
-    dz = ((Pos_8004B6AC *)arg)->z - (s16)PROBE_8004B6AC->z;
-    dy = ((Pos_8004B6AC *)arg)->y - (s16)PROBE_8004B6AC->y;
+    dx = ((Pos_8004B6AC *)pos)->x - (s16)PROBE_8004B6AC->x;
+    dz = ((Pos_8004B6AC *)pos)->z - (s16)PROBE_8004B6AC->z;
+    dy = ((Pos_8004B6AC *)pos)->y - (s16)PROBE_8004B6AC->y;
     if (dx == 0 && dz == 0 && dy == 0) {
         return 0;
     }
@@ -1144,10 +1163,10 @@ free:
 #undef BEFORE_8004B6AC
 }
 
-/*
- * Tests the moved position in the scratchpad against one map cell shape and corrects it. Returns 1 on contact.
- * box holds x0, x1, z0, z1, top, bottom. y grows downwards, so roof < y < base means inside.
- */
+/* Collides the moved point (scratchpad) with one slab of a map cell, by the low byte of its shape: blocks, half and
+   cut-corner walls, slopes, ridges, a pyramid and sloped ceilings. Moves the point out or onto the surface, records
+   the push and returns 1 on contact; the shapes 0, 0x20, 0x30, 0x40 and 0x50 only report. y grows downwards.
+   box is x0, x1, z0, z1, top, bottom. Two pyramid faces mix up axes or signs (room, cases 0 and 2). */
 s32 func_8004BDC8(s16 *box, s32 kind) {
     typedef struct {
         s16 x;
@@ -1168,8 +1187,10 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
 #define DIR_Z (*(s16 *)0x1F8000DC)
 #define LOW ((Vec_8004BDC8 *)0x1F8000F0)
 #define HIGH ((Vec_8004BDC8 *)0x1F8000F8)
-#define ON_FLOOR (*(s8 *)0x1F8000F6)
-#define FLOOR_WORD (*(s16 *)0x1F8000F6)
+/* 0 while on the ground. */
+#define AIRBORNE (*(s8 *)0x1F8000F6)
+/* Storing 0x100 clears AIRBORNE and marks a landing in the byte after it. */
+#define AIR_WORD (*(s16 *)0x1F8000F6)
 #define SIDES (*(s8 *)0x1F8000FF)
 #define PUSH ((Vec_8004BDC8 *)0x1F800106)
 #define WANT ((Vec_8004BDC8 *)0x1F800112)
@@ -1182,7 +1203,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
 #define IN_RANGE (roof < POS->y && POS->y < base)
 #define SET_RANGE LOW->y = roof; HIGH->y = base
 #define STOP PUSH->x = 0; PUSH->y = 0; PUSH->z = 0
-#define LAND if (MOVE->y >= 0) { FLOOR_WORD = 0x100; }
+#define LAND if (MOVE->y >= 0) { AIR_WORD = 0x100; }
     s32 surface = 0;
     s32 axis = 0;
     s32 hit = 0;
@@ -1216,9 +1237,9 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         if (IN_RANGE) {
             hit = 1;
             SET_RANGE;
-            if (ON_FLOOR == 0 && POS->y - roof < 8 && SIDES == 0) {
+            if (AIRBORNE == 0 && POS->y - roof < 8 && SIDES == 0) {
                 POS->y = roof;
-                FLOOR_WORD = 0x100;
+                AIR_WORD = 0x100;
                 STOP;
             } else if (func_8004F44C(POS, PREV, 1)) {
                 LAND
@@ -1240,9 +1261,9 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         if (IN_RANGE) {
             hit = 1;
             SET_RANGE;
-            if (MOVE->y >= 0 || ON_FLOOR == 0) {
+            if (MOVE->y >= 0 || AIRBORNE == 0) {
                 POS->y = roof;
-                FLOOR_WORD = 0x100;
+                AIR_WORD = 0x100;
                 STOP;
             } else if (func_8004F44C(POS, PREV, 3)) {
                 STOP;
@@ -1462,7 +1483,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
             SET_RANGE;
             if (MOVE->y >= 0) {
                 POS->y = roof;
-                FLOOR_WORD = 0x100;
+                AIR_WORD = 0x100;
             } else {
                 goto diagonal;
             }
@@ -1474,7 +1495,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s32 rise;
         s16 edge;
 
-        if (ON_FLOOR == 0 && (SIDES & 8) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 8) && POS->y - roof < 0x20) {
             goto step_up;
         }
         length = z1 - z0;
@@ -1498,7 +1519,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s32 rise;
         s16 edge;
 
-        if (ON_FLOOR == 0 && (SIDES & 4) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 4) && POS->y - roof < 0x20) {
             goto step_up;
         }
         length = z1 - z0;
@@ -1522,7 +1543,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s32 rise;
         s16 edge;
 
-        if (ON_FLOOR == 0 && (SIDES & 1) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 1) && POS->y - roof < 0x20) {
             goto step_up;
         }
         length = x1 - x0;
@@ -1546,7 +1567,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s32 rise;
         s16 edge;
 
-        if (ON_FLOOR == 0 && (SIDES & 2) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 2) && POS->y - roof < 0x20) {
             goto step_up;
         }
         length = x1 - x0;
@@ -1749,7 +1770,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 9) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 9) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = LOW->z;
@@ -1783,7 +1804,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 6) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 6) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = LOW->z;
@@ -1816,7 +1837,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 0xa) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 0xa) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = LOW->z;
@@ -1850,7 +1871,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 5) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 5) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = LOW->z;
@@ -1883,7 +1904,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 5) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 5) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = HIGH->z;
@@ -1917,7 +1938,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 0xa) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 0xa) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = HIGH->z;
@@ -1950,7 +1971,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 6) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 6) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = HIGH->z;
@@ -1984,7 +2005,7 @@ s32 func_8004BDC8(s16 *box, s32 kind) {
         s16 edgeX;
         s16 edgeZ;
 
-        if (ON_FLOOR == 0 && (SIDES & 9) && POS->y - roof < 0x20) {
+        if (AIRBORNE == 0 && (SIDES & 9) && POS->y - roof < 0x20) {
             goto step_up;
         }
         edgeZ = HIGH->z;
@@ -2032,7 +2053,7 @@ slope:
     surface -= PAD_Y1;
     if (surface < POS->y && POS->y < base) {
         hit = 1;
-        if (ON_FLOOR == 0 && POS->y - surface < 0x20 && POS->y - roof < room) {
+        if (AIRBORNE == 0 && POS->y - surface < 0x20 && POS->y - roof < room) {
             POS->y = surface;
             PUSH->y = 0;
         } else {
@@ -2061,8 +2082,8 @@ ceiling:
 #undef DIR_Z
 #undef LOW
 #undef HIGH
-#undef ON_FLOOR
-#undef FLOOR_WORD
+#undef AIRBORNE
+#undef AIR_WORD
 #undef SIDES
 #undef PUSH
 #undef WANT
@@ -2078,7 +2099,9 @@ ceiling:
 #undef LAND
 }
 
-/* Moves a box into cell space and reports on which sides of its two diagonals the point lies. */
+/* Box test for slab shapes 0x00 to 0x1F: takes the body's margins (scratchpad) off the sides of box and tests the
+   point. Returns 0 outside; inside, the quarter between the two diagonals: 1 high x, 2 low z, 3 high z, 4 low x.
+   The grown sides are left in scratchpad. */
 s32 func_8004E304(s16 *box) {
     typedef struct { u16 v[4]; } Cell_8004E304;
     typedef struct { s16 x, y, z, pad; } Point_8004E304;
@@ -2086,31 +2109,31 @@ s32 func_8004E304(s16 *box) {
     s32 right;
     s32 near;
     s32 far;
-    s32 pointX;
-    s32 pointZ;
-    s32 a;
-    s32 b;
-    s32 result;
+    s32 x;
+    s32 z;
+    s32 rising;
+    s32 falling;
+    s32 quarter;
 
     left = box[0] -= ((Cell_8004E304 *)0x1F800124)->v[1];
     right = box[1] -= ((Cell_8004E304 *)0x1F800124)->v[0];
     near = box[2] -= ((Cell_8004E304 *)0x1F800124)->v[3];
     far = box[3] -= ((Cell_8004E304 *)0x1F800124)->v[2];
-    pointX = ((Point_8004E304 *)0x1F8000C0)->x;
-    if (left < pointX && pointX < right) {
-        pointZ = ((Point_8004E304 *)0x1F8000C0)->z;
-        if (near < pointZ && pointZ < far) {
-            a = (pointZ - near) * (right - left) / (far - near);
-            b = (far - pointZ) * (right - left) / (far - near);
+    x = ((Point_8004E304 *)0x1F8000C0)->x;
+    if (left < x && x < right) {
+        z = ((Point_8004E304 *)0x1F8000C0)->z;
+        if (near < z && z < far) {
+            rising = (z - near) * (right - left) / (far - near);
+            falling = (far - z) * (right - left) / (far - near);
             *(u16 *)0x1F8000F0 = left;
             *(u16 *)0x1F8000F8 = right;
             *(u16 *)0x1F8000F4 = near;
             *(u16 *)0x1F8000FC = far;
-            result = (pointX < left + a) << 1;
-            if (pointX < left + b) {
-                result |= 1;
+            quarter = (x < left + rising) << 1;
+            if (x < left + falling) {
+                quarter |= 1;
             }
-            return result + 1;
+            return quarter + 1;
         }
     }
     return 0;

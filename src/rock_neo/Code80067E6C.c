@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Sets up the 15 ranking rows (9 + 3 + 3): the defaults for a new game, or the saved rows. */
+/* Sets up the 15 rows of records (9 + 3 + 3; value and 8-byte name): the built-in ones for a new game, or
+ * the saved copy when load is non-zero. */
 void func_80067E6C(s32 load)
 {
     typedef struct { s32 value; u8 name[8]; s32 flag; } Rank_80067E6C;

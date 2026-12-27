@@ -29,195 +29,223 @@ void Sce_actor_spawn_unslotted(u8 *p);
 
 extern u8 D_801151DC[];
 
-void func_80101064(EVE_WORK *evp) {
-    u8 *p;
+/* Area routine: on its first call spawns an actor of kind 9 (routine 2) and marks itself done. */
+void func_80101064(EVE_WORK *work) {
+    u8 *actor;
 
-    if (evp->x4 == 0) {
-        p = Actor_alloc();
-        if (p != 0) {
-            p[0] = 1;
-            p[2] = 9;
-            p[4] = 2;
+    if (work->x4 == 0) {
+        actor = Actor_alloc();
+        if (actor != 0) {
+            actor[0] = 1;
+            actor[2] = 9;
+            actor[4] = 2;
         }
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801010C8(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor sets 0x13 and 0x25 and marks itself done. */
+void func_801010C8(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x13);
         func_80103AB0(0x25);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101114(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x15 and marks itself done. */
+void func_80101114(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x15);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101158(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80101158(EVE_WORK *work) {
 }
 
-void func_80101160(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor sets 0x13 and 0x25 and marks itself done. */
+void func_80101160(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x13);
         func_80103AB0(0x25);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801011AC(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x15 and marks itself done. */
+void func_801011AC(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x15);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801011F0(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x17 and marks itself done. */
+void func_801011F0(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x17);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101234(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x18 and marks itself done. */
+void func_80101234(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x18);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101278(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x19 and marks itself done. */
+void func_80101278(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x19);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801012BC(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_801012BC(EVE_WORK *work) {
 }
 
-void func_801012C4(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x13 and marks itself done. */
+void func_801012C4(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x13);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101308(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x15 and marks itself done. */
+void func_80101308(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x15);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_8010134C(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x1A and marks itself done. */
+void func_8010134C(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x1A);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101390(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x1B and marks itself done. */
+void func_80101390(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x1B);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801013D4(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x1C and marks itself done. */
+void func_801013D4(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x1C);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101418(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x1D and marks itself done. */
+void func_80101418(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x1D);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_8010145C(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x1E and marks itself done. */
+void func_8010145C(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x1E);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801014A0(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x1F and marks itself done. */
+void func_801014A0(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x1F);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801014E4(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x20 and marks itself done. */
+void func_801014E4(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x20);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101528(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x21 and marks itself done. */
+void func_80101528(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x21);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_8010156C(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x22 and marks itself done. */
+void func_8010156C(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x22);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801015B0(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x23 and marks itself done. */
+void func_801015B0(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x23);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801015F4(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x24 and marks itself done. */
+void func_801015F4(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x24);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_80101638(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x22 and marks itself done. */
+void func_80101638(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x22);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_8010167C(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x23 and marks itself done. */
+void func_8010167C(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x23);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
-void func_801016C0(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine: on its first call spawns actor set 0x24 and marks itself done. */
+void func_801016C0(EVE_WORK *work) {
+    if (work->x4 == 0) {
         func_80103AB0(0x24);
-        evp->x4 = 0xFF;
+        work->x4 = 0xFF;
     }
 }
 
 /* PARKED: the x4==0xFF arm returns with $v0 still holding the 0xFF
  * comparison constant, and the li $v0,1 in the beq delay slot is dead.
  * No clean source shape reproduces that; revisit with ./diff.py. */
-// Sets the follow-up story flags once flag 0x235 is set; returns 1 when already finished.
-s32 func_80101704(u8 *actor) {
-    switch (actor[4]) {
+/* Area routine run while story flag 0x1FF is clear: on step 0, if flag 0x235 is set, sets flags
+ * 0x7E2, 0x7E3, 0x7E4 and 0x7E8. Sets 0x1FF so the story phase's routine runs, and returns 0; at
+ * step 0xFF it only returns 1. The callers seen ignore the result. */
+s32 func_80101704(u8 *work) {
+    switch (work[4]) {
     case 0:
         if (Sce_flag_test(0x235)) {
             Sce_flag_on(0x7E2);
@@ -233,8 +261,10 @@ s32 func_80101704(u8 *actor) {
     }
 }
 
-s32 func_80101778(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine run while story flag 0x1FF is clear: if flag 0x235 is set, sets flags 0x7E2, 0x7E3,
+ * 0x7E4 and 0x7E8; then sets 0x1FF. */
+s32 func_80101778(EVE_WORK *work) {
+    if (work->x4 == 0) {
         if (Sce_flag_test(0x235)) {
             Sce_flag_on(0x7E2);
             Sce_flag_on(0x7E3);
@@ -246,8 +276,10 @@ s32 func_80101778(EVE_WORK *evp) {
     return 0;
 }
 
-s32 func_801017D8(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine run while story flag 0x1FF is clear: if flag 0x235 is set, sets flags 0x7E2, 0x7E3,
+ * 0x7E4 and 0x7E8; then sets 0x1FF. */
+s32 func_801017D8(EVE_WORK *work) {
+    if (work->x4 == 0) {
         if (Sce_flag_test(0x235)) {
             Sce_flag_on(0x7E2);
             Sce_flag_on(0x7E3);
@@ -259,8 +291,11 @@ s32 func_801017D8(EVE_WORK *evp) {
     return 0;
 }
 
-s32 func_80101838(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine run while story flag 0x1FF is clear: once flag 0x238 is set, the first visit sets
+ * flag 0x239 and spawns one scene entry, and later visits spawn the group that flags 0x23A and
+ * 0x23B pick. Sets 0x1FF. */
+s32 func_80101838(EVE_WORK *work) {
+    if (work->x4 == 0) {
         if (Sce_flag_test(0x238)) {
             if (Sce_flag_test(0x239)) {
                 func_80101B70();
@@ -274,8 +309,10 @@ s32 func_80101838(EVE_WORK *evp) {
     return 0;
 }
 
-s32 func_801018B0(EVE_WORK *evp) {
-    if (evp->x4 == 0) {
+/* Area routine run while story flag 0x1FF is clear: spawns the group when flag 0x239 is set, then
+ * sets 0x1FF. */
+s32 func_801018B0(EVE_WORK *work) {
+    if (work->x4 == 0) {
         if (Sce_flag_test(0x239)) {
             func_80101B70();
         }
@@ -284,6 +321,7 @@ s32 func_801018B0(EVE_WORK *evp) {
     return 0;
 }
 
+/* Area routine that only sets story flag 0x1FF, so that the routine of the story phase runs. */
 s32 func_801018F8(void) {
     Sce_flag_on(0x1FF);
     return 0;

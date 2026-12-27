@@ -2,6 +2,7 @@
 
 void func_80047CD8(void *);
 
-void func_80047C64(void *o) {
-    func_80047CD8(o);
+/* Mode 3 of effect kind 0x88: runs the flat sprite animation. */
+void func_80047C64(void *effect) {
+    func_80047CD8(effect);
 }

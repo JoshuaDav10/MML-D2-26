@@ -1,8 +1,10 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Tests a position against a wedge whose sloped side cuts the corner at the high x and low z.
-   Returns 0 outside, 1 when the position before the move was behind the slope, else 2. */
+/* Map cell shapes 0x20 to 0x2F: tests the position at 0x1F8000C0 against a box with its corner at high x, low z
+   cut off on the slant. Moves the box's sides by the body's reach first (shape 0x25 shifts them the other way) and
+   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
+   on the solid side of the slant; 2 when not. */
 s32 func_8004E490(s16 *box, s32 shape) {
     typedef struct { s16 x, y, z, pad; } Pos_8004E490;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_8004E490;
@@ -62,8 +64,10 @@ s32 func_8004E490(s16 *box, s32 shape) {
 #undef MARGIN_8004E490
 }
 
-/* Tests a position against a wedge whose sloped side cuts the corner at the low x and z.
-   Returns 0 outside, 1 when the position before the move was behind the slope, else 2. */
+/* Map cell shapes 0x30 to 0x3F: tests the position at 0x1F8000C0 against a box with its corner at low x, low z cut
+   off on the slant. Moves the box's sides by the body's reach first (shape 0x35 shifts them the other way) and
+   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
+   on the solid side of the slant; 2 when not. */
 s32 func_8004E750(s16 *box, s32 shape) {
     typedef struct { s16 x, y, z, pad; } Pos_8004E750;
     typedef struct { u16 x1, x0, z1, z0, bottom, top; } Margin_8004E750;
@@ -131,9 +135,10 @@ typedef struct {
     s16 far;
 } Reach_8004EA10;
 
-/* Moves the sides of a box (left, right, near, far) out by the body's reach and tests the body's position against
-   the box with its right and far corner cut off. Returns 0 outside, 1 when the previous position was already
-   behind the slanted side, 2 when the body has just crossed it. The box that was hit is left in scratchpad RAM. */
+/* Map cell shapes 0x40 to 0x4F: tests the position at 0x1F8000C0 against a box with its corner at high x, high z
+   cut off on the slant. Moves the box's sides by the body's reach first (shape 0x45 shifts them the other way) and
+   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
+   on the solid side of the slant; 2 when not. */
 s32 func_8004EA10(s16 *box, s32 kind) {
     s16 *position;
     s32 left;
@@ -202,9 +207,10 @@ typedef struct {
     s16 far;
 } Reach_8004ECD0;
 
-/* Moves the sides of a box (left, right, near, far) out by the body's reach and tests the body's position against
-   the box with its left and far corner cut off. Returns 0 outside, 1 when the previous position was already
-   behind the slanted side, 2 when the body has just crossed it. The box that was hit is left in scratchpad RAM. */
+/* Map cell shapes 0x50 to 0x5F: tests the position at 0x1F8000C0 against a box with its corner at low x, high z
+   cut off on the slant. Moves the box's sides by the body's reach first (shape 0x55 shifts them the other way) and
+   leaves the part that was hit in scratchpad. Returns 0 outside; 1 when the position before the move was already
+   on the solid side of the slant; 2 when not. */
 s32 func_8004ECD0(s16 *box, s32 kind) {
     s16 *position;
     s32 left;
@@ -265,8 +271,8 @@ s32 func_8004ECD0(s16 *box, s32 kind) {
     return result;
 }
 
-/* Moves the box's sides (low x, high x, low z, high z) out by the body's reach and tests the body's position against
-   the diamond inside it. When it is inside, leaves the diamond's extent at that row and column in scratchpad RAM and
+/* Map cell shapes 0x60 to 0x6F: grows the box by the body's reach and tests the position at 0x1F8000C0 against the
+   diamond in it. When inside, leaves in scratchpad the box of the diamond's extent at that row and column, and
    returns 1. */
 s32 func_8004EF90(s16 *box) {
     typedef struct { s16 x, y, z, pad; } Pos_8004EF90;
@@ -322,9 +328,9 @@ typedef struct {
 
 #define ABS_8004F150(value) ((value) < 0 ? -(value) : (value))
 
-/* Moves the sides of a diamond's bounding box (left, right, near, far) out by the body's reach and tests whether the
-   body's position is inside the diamond. When it is, leaves a slightly widened box around that row and column
-   in scratchpad RAM and returns 1. */
+/* Map cell shapes 0x70 to 0x7F: grows the box by the body's reach and tests the position at 0x1F8000C0 against an
+   eight-sided shape inside it (two diamonds, each squeezed by the root of 2). When inside, leaves a slightly
+   widened box round that row and column in scratchpad and returns 1. */
 s32 func_8004F150(s16 *box) {
     s32 left;
     s32 right;
@@ -400,8 +406,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* Pushes a body out of a box through the side it entered by. Of the sides that count as solid, the one with the
-   smallest overlap is used. When none is solid, the overlap test over all sides decides. */
+/* Pushes a body out of the box at 0x1F8000F0/F8 along one axis, using the smallest of the pushes that pass their
+   side tests; with none, pushes out through the nearest side instead. Flags: 1 allow a vertical push; 2 vertical
+   push goes to the low side; 0x10, 0x20, 0x40 skip the size limit for x, z, y. Returns 1 after an upward push. */
 s32 func_8004F44C(Point_8004F44C *place, void *other, s32 flags) {
     s32 func_80050400();
     s32 func_80050808();
@@ -513,8 +520,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* Pushes a body out of a box along the depth or the vertical axis, whichever overlaps less. side tells which end of
-   the box to leave on. When neither side is solid, a second position moves along with the body. */
+/* For half blocks: pushes a body out along z (side 0 to the low end, else the high end), or vertically when that
+   push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis and moves
+   the second position too. Returns 1 after an upward push. */
 s32 func_8004F8BC(Point_8004F8BC *place, Point_8004F8BC *other, s32 side) {
     s32 func_80050A90();
     s32 func_80050AFC();
@@ -592,8 +600,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* Pushes a body out of a box along the width or the vertical axis, whichever overlaps less. side tells which end of
-   the box to leave on. When neither side is solid, a second position moves along with the body. */
+/* For half blocks: pushes a body out along x (side 0 to the high end, else the low end), or vertically when that
+   push passes its side test and is shorter. When neither push passes, takes the nearer end on each axis and moves
+   the second position too. Returns 1 after an upward push. */
 s32 func_8004FBE8(Point_8004FBE8 *place, Point_8004FBE8 *other, s32 side) {
     s32 func_80050A24();
     s32 func_80050AFC();
@@ -671,8 +680,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* Pushes a body away from the slanted side of a box whose corner (0 to 3) is cut off, straight across the slant, or
-   vertically when that overlap is smaller. Returns 1 when the push was vertical. */
+/* Pushes a body off the slanted face of a box with corner 0 to 3 cut off, at right angles to the slant, or
+   vertically when that push is no longer than either horizontal one (and the body is moving vertically). Returns 1
+   after a vertical push. */
 s32 func_8004FF14(Point_8004FF14 *place, s32 corner) {
     void func_80050B74();
     void func_80050BB4();
@@ -764,8 +774,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* Pushes a body out over the corner (0 to 3) of a box by the smaller of its two overlaps, or vertically when that
-   overlap is smaller still. Returns 1 when the push was vertical. */
+/* For diagonal walls (corner 0 to 3): pushes a body at 45 degrees, x and z both by the smaller of its two
+   distances to the box sides, or vertically when that is no longer than the x push. Returns 1 after a vertical
+   push. */
 s32 func_800501E8(Point_800501E8 *place, s32 corner) {
     void func_80050B74();
     void func_80050BB4();
@@ -854,9 +865,9 @@ typedef struct {
 #undef DISTANCE
 #define DISTANCE(value) ((value) < 0 ? -(value) : (value))
 
-/* Pushes a body out of a box through the nearest side, and a second position along with it. Flag 1 allows a
-   vertical push, flag 2 makes that push always go to the low side. Bits in the contact byte at 0x1F8000FF can
-   turn the push to the other axis. */
+/* Pushes a body out of the box through the nearest side and moves a second position with it. Flag 1 allows a
+   vertical push, flag 2 makes it always go to the low side. The contact bits at 0x1F8000FF can rule out an axis.
+   Returns 1 after an upward push. */
 s32 func_80050400(Point_80050400 *place, Point_80050400 *other, s32 flags) {
     void func_80050B74();
     void func_80050BB4();
@@ -913,29 +924,30 @@ s32 func_80050400(Point_80050400 *place, Point_80050400 *other, s32 flags) {
 #undef HIGH
 #undef DISTANCE
 
-/* Reports whether a surface can be climbed given its slope limit and contact flags. */
-s32 func_80050808(s16 *slope) {
-    s32 limit;
-    s32 value;
-    s32 steep;
+/* Tests whether a push may be used on x: not longer than this frame's movement on x (which must not be 0) and not
+   against the way an earlier contact pushed. 1 yes. */
+s32 func_80050808(s16 *push) {
+    s32 movement;
+    s32 length;
+    s32 tooLong;
     s32 result;
 
-    limit = *(s16 *)0x1F8000D0;
-    steep = 0;
-    if (limit != 0) {
-        value = *slope;
-        if (limit < 0) {
-            limit = -limit;
+    movement = *(s16 *)0x1F8000D0;
+    tooLong = 0;
+    if (movement != 0) {
+        length = *push;
+        if (movement < 0) {
+            movement = -movement;
         }
-        if ((value >= 0 && limit < value) || (value < 0 && limit < -value)) {
-            steep = 1;
+        if ((length >= 0 && movement < length) || (length < 0 && movement < -length)) {
+            tooLong = 1;
         }
     } else {
-        steep = 1;
+        tooLong = 1;
     }
-    result = steep ^ 1;
+    result = tooLong ^ 1;
     if (result != 0) {
-        if (*slope > 0) {
+        if (*push > 0) {
             if (!(*(u8 *)0x1F8000FF & 2)) {
                 result &= 1;
             } else {
@@ -952,29 +964,30 @@ s32 func_80050808(s16 *slope) {
     return result;
 }
 
-/* Same surface test as func_80050808, for the depth axis. */
-s32 func_800508BC(s16 slope[2]) {
-    s32 limit;
-    s32 value;
-    s32 steep;
+/* Tests whether a push may be used on z: not longer than this frame's movement on z (which must not be 0) and not
+   against the way an earlier contact pushed. 1 yes. */
+s32 func_800508BC(s16 push[2]) {
+    s32 movement;
+    s32 length;
+    s32 tooLong;
     s32 result;
 
-    limit = *(s16 *)0x1F8000D4;
-    steep = 0;
-    if (limit != 0) {
-        value = slope[2];
-        if (limit < 0) {
-            limit = -limit;
+    movement = *(s16 *)0x1F8000D4;
+    tooLong = 0;
+    if (movement != 0) {
+        length = push[2];
+        if (movement < 0) {
+            movement = -movement;
         }
-        if ((value >= 0 && limit < value) || (value < 0 && limit < -value)) {
-            steep = 1;
+        if ((length >= 0 && movement < length) || (length < 0 && movement < -length)) {
+            tooLong = 1;
         }
     } else {
-        steep = 1;
+        tooLong = 1;
     }
-    result = steep ^ 1;
+    result = tooLong ^ 1;
     if (result != 0) {
-        if (slope[2] > 0) {
+        if (push[2] > 0) {
             if (!(*(u8 *)0x1F8000FF & 8)) {
                 result &= 1;
             } else {
@@ -991,29 +1004,30 @@ s32 func_800508BC(s16 slope[2]) {
     return result;
 }
 
-/* Same surface test as func_80050808, for the vertical axis. */
-s32 func_80050970(s16 slope[1]) {
-    s32 limit;
-    s32 value;
-    s32 steep;
+/* Tests whether a push may be used on y: not longer than this frame's movement on y (which must not be 0) and not
+   against the way an earlier contact pushed. 1 yes. */
+s32 func_80050970(s16 push[1]) {
+    s32 movement;
+    s32 length;
+    s32 tooLong;
     s32 result;
 
-    limit = *(s16 *)0x1F8000D2;
-    steep = 0;
-    if (limit != 0) {
-        value = slope[1];
-        if (limit < 0) {
-            limit = -limit;
+    movement = *(s16 *)0x1F8000D2;
+    tooLong = 0;
+    if (movement != 0) {
+        length = push[1];
+        if (movement < 0) {
+            movement = -movement;
         }
-        if ((value >= 0 && limit < value) || (value < 0 && limit < -value)) {
-            steep = 1;
+        if ((length >= 0 && movement < length) || (length < 0 && movement < -length)) {
+            tooLong = 1;
         }
     } else {
-        steep = 1;
+        tooLong = 1;
     }
-    result = steep ^ 1;
+    result = tooLong ^ 1;
     if (result != 0) {
-        if (slope[1] > 0) {
+        if (push[1] > 0) {
             if (!(*(u8 *)0x1F8000FF & 0x20)) {
                 result &= 1;
             } else {
@@ -1030,13 +1044,14 @@ s32 func_80050970(s16 slope[1]) {
     return result;
 }
 
-/* Reports whether a surface is solid for the side it is approached from. */
-s32 func_80050A24(s16 *slope) {
+/* Like func_80050808 but with no limit on the length: the body moved on x this frame and the push is not against
+   the way an earlier contact pushed. 1 yes. */
+s32 func_80050A24(s16 *push) {
     s32 result;
 
     result = *(s16 *)0x1F8000D0 != 0;
     if (result != 0) {
-        if (*slope > 0) {
+        if (*push > 0) {
             if (!(*(u8 *)0x1F8000FF & 2)) {
                 result &= 1;
             } else {
@@ -1053,13 +1068,14 @@ s32 func_80050A24(s16 *slope) {
     return result;
 }
 
-/* Same surface test as func_80050A24, for the depth axis. */
-s32 func_80050A90(s16 slope[2]) {
+/* Like func_800508BC but with no limit on the length: the body moved on z this frame and the push is not against
+   the way an earlier contact pushed. 1 yes. */
+s32 func_80050A90(s16 push[2]) {
     s32 result;
 
     result = *(s16 *)0x1F8000D4 != 0;
     if (result != 0) {
-        if (slope[2] > 0) {
+        if (push[2] > 0) {
             if (!(*(u8 *)0x1F8000FF & 8)) {
                 result &= 1;
             } else {
@@ -1076,13 +1092,14 @@ s32 func_80050A90(s16 slope[2]) {
     return result;
 }
 
-/* Same surface test as func_80050A24, for the vertical axis. */
-s32 func_80050AFC(s16 slope[1]) {
+/* Like func_80050970 but with no limit on the length: the body moved on y this frame and the push is not against
+   the way an earlier contact pushed. 1 yes. */
+s32 func_80050AFC(s16 push[1]) {
     s32 result;
 
     result = *(s16 *)0x1F8000D2 != 0;
     if (result != 0) {
-        if (slope[1] > 0) {
+        if (push[1] > 0) {
             if (!(*(u8 *)0x1F8000FF & 0x20)) {
                 result &= 1;
             } else {

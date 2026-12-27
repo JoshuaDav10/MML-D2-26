@@ -2,7 +2,8 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Feeds the pad state to the handler of the current menu mode. */
+/* Runs the memory card menu for one frame: stores arg and the pad state in its record and calls the routine
+ * of the menu's mode. The caller adds the result to its own step: non-zero once the menu is done. */
 void func_800665FC(s32 arg)
 {
     extern u8 D_80098910[];
@@ -24,21 +25,22 @@ M2C_UNK func_800666D8(void *);
 M2C_UNK func_80066714(void *);
 M2C_UNK func_80067884();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80066664(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0) = 1;
-    if (M2C_FIELD(arg0, u16 *, 2) == 0) {
-        M2C_FIELD(arg0, s8 *, 4) = 2;
-        M2C_FIELD(arg0, s8 *, 5) = 0;
-        M2C_FIELD(arg0, s16 *, 6) = 0;
+/* Mode 0 of the memory card menu: sets up the save slots and goes to mode 1 when the caller's arg is
+ * non-zero, to mode 2 when it is 0, running that mode's first step at once. */
+void func_80066664(void *menu) {
+    M2C_FIELD(menu, s16 *, 0) = 1;
+    if (M2C_FIELD(menu, u16 *, 2) == 0) {
+        M2C_FIELD(menu, s8 *, 4) = 2;
+        M2C_FIELD(menu, s8 *, 5) = 0;
+        M2C_FIELD(menu, s16 *, 6) = 0;
         func_80067884();
-        func_80066714(arg0);
+        func_80066714(menu);
         return;
     }
-    M2C_FIELD(arg0, s8 *, 4) = 1;
-    M2C_FIELD(arg0, s8 *, 5) = 0;
-    M2C_FIELD(arg0, s16 *, 6) = 0;
+    M2C_FIELD(menu, s8 *, 4) = 1;
+    M2C_FIELD(menu, s8 *, 5) = 0;
+    M2C_FIELD(menu, s16 *, 6) = 0;
     func_80067884();
-    func_800666D8(arg0);
+    func_800666D8(menu);
 }
 

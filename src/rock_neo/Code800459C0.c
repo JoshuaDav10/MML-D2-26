@@ -2,7 +2,8 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Spins a flying piece and drops it, moving on once it rises past its peak. */
+/* Debris piece after a player has touched it: a narrow, tall shape that rises and shrinks a little each frame.
+   Once it stops rising the next mode starts. */
 void func_800459C0(u8 *arg) {
     typedef struct {
         u8 pad0[0x2E]; s16 velY; u8 pad30[4]; u16 accY; u8 pad36[4]; u16 posY; u8 pad3C[2]; u16 scale;
@@ -27,13 +28,14 @@ void func_800459C0(u8 *arg) {
 M2C_UNK Sound_call2(M2C_UNK, s32);
 M2C_UNK Effect_free(s32);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80045A7C(s32 arg0) {
-    Sound_call2(0xCF, arg0 + 0x38);
-    Effect_free(arg0);
+/* End of a touched debris piece: plays sound 0xCF at it and frees the effect. */
+void func_80045A7C(s32 piece) {
+    Sound_call2(0xCF, piece + 0x38);
+    Effect_free(piece);
 }
 
-/* Tumbles the piece's matrix by a random step and rescales it. */
+/* Turns a debris piece: advances the two angles at 0xC and 0xE by a step with a random part and rebuilds its
+   matrix at 0x18, scaled by the size at 0x3E. */
 void func_80045AB4(u8 *actor) {
     typedef struct { u8 pad[0xC]; u16 c; u16 e; } A_80045AB4;
     typedef struct { s16 vx, vy, vz, pad; } SVec_80045AB4;
@@ -61,7 +63,8 @@ void func_80045AB4(u8 *actor) {
     *(Mat_80045AB4 *)(actor + 0x18) = matrix;
 }
 
-/* Sets step 5 when either player is inside the piece's box. */
+/* Puts the piece in mode 5 (rise and vanish) when either player record is within the piece's reach:
+   its radius plus 50 on x and z, and a taller range on y. */
 void func_80045BC8(u8 *actor) {
     extern u16 D_80097E70[];
     extern u8 Player_work[];
@@ -81,7 +84,9 @@ void func_80045BC8(u8 *actor) {
     }
 }
 
-/* Throws out a ring of debris pieces with random shapes and colours. */
+/* Spawns up to 16 debris pieces (effect kind 0x86) at pos, evenly around a circle from a random angle.
+   colors holds four chances out of 256 (high byte first) for the first four of five looks; the rest get the
+   fifth. type (0..5) picks the row of the size table. */
 void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
     u8 *origin;
     u32 pieces;
@@ -184,7 +189,7 @@ void func_80045CE8(u8 *pos, u32 count, u32 colors, u32 type) {
     }
 }
 
-/* Returns the result of the lookup for the actor's group. */
+/* Looks up the pool class of the object's id and returns it. No caller or table entry was found. */
 s32 func_80045FE4(u8 *actor) {
     extern s32 Obj_class_from_id();
     s32 result = Obj_class_from_id(actor[1]);
@@ -195,7 +200,7 @@ s32 func_80045FE4(u8 *actor) {
     return result;
 }
 
-/* Returns the result of the lookup for the actor's group. */
+/* The same code as the function above; no caller or table entry was found. */
 s32 func_80046008(u8 *actor) {
     extern s32 Obj_class_from_id();
     s32 result = Obj_class_from_id(actor[1]);
@@ -206,7 +211,9 @@ s32 func_80046008(u8 *actor) {
     return result;
 }
 
-/* Runs the pickup's state handler and draws its sparkle quad. */
+/* Effect kind 0x87, a pickup: byte 3 is 0 for money and non-zero for life. Runs the routine for its mode,
+   refreshing the cycling colours first if nothing has this frame, and draws a 4-frame sparkle on a visible
+   life pickup that has not been taken. */
 void func_8004602C(u8 *actor) {
     typedef struct { u16 uv0, uv1, uv2, uv3; } Frame_8004602C;
     typedef struct {
@@ -248,7 +255,8 @@ void func_8004602C(u8 *actor) {
     }
 }
 
-/* Initialises the pickup according to its kind and plays its sound. */
+/* First frame of a pickup: shows it, sets its model, plays sound 0x9B, shapes its matrix and already
+   tests whether the player is touching it. */
 void func_800461A4(u8 *actor) {
     void Obj_model_set();
     void func_80046890();
@@ -270,6 +278,9 @@ void func_800461A4(u8 *actor) {
 
 /* Moves a bouncing pickup until it settles. */
 #define actor ((Actor_8004622C *)arg)
+/* A pickup in flight: applies gravity and bounces off whatever the map test hits. When a hit leaves it
+   slow enough (after floor bit 0x1000, or once 0xB has counted 255 other hits down) it lies down, and the
+   next mode starts with a 150-frame timer. */
 void func_8004622C(u8 *arg) {
     typedef struct { s16 x, y, z, pad; } Vec_8004622C;
     typedef struct {
@@ -323,7 +334,8 @@ void func_8004622C(u8 *arg) {
 }
 #undef actor
 
-/* Lets a floating pickup bob and checks whether the player takes it. */
+/* A pickup lying still: falls while there is room below it, and tests for the player. When the timer ends
+   the next mode (blinking) starts with 30 to 37 frames. */
 void func_80046438(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_80046438;
     typedef struct { s16 f[6]; } Shape_80046438;
@@ -358,7 +370,8 @@ void func_80046438(u8 *actor) {
     }
 }
 
-/* Blinks a fading pickup and checks whether the player takes it. */
+/* The same as the lying pickup, but it shows and hides every other frame. When the timer ends the next
+   mode starts. */
 void func_800465C8(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800465C8;
     typedef struct { s16 f[6]; } Shape_800465C8;

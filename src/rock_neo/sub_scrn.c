@@ -15,11 +15,16 @@
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
 extern u8 D_8008DAF4[];
 
+/* Runs one frame of the sub screen: draws its background and calls the page picked by byte 0 of the
+   sub screen record (D_8008DBB0). The caller in game.c adds the page's return value to its step, so
+   the page that returns 1 ends the sub screen. */
 void func_8005EC34(void) {
     Sub_screen_back_ground_set();
     D_8008DBB0[D_800A38F0.routine_0](&D_800A38F0);
 }
 
+/* Page 0 of the sub screen: opens the top menu text (Normal Items, Special Items, Buster Parts,
+   Special Weapons and so on), opens screen effect slot 0 and goes to page 1. */
 s32 func_8005EC80(s32* arg0) {
     MojiTaskKill();
     MojiTaskExec(0, D_8008CB94, -1);
@@ -32,7 +37,9 @@ s32 func_8005EC80(s32* arg0) {
 // clang-format off
 
  // https://decomp.me/scratch/2QuPj
-/* Picks the development sub-screen that follows from the message choice or the pressed buttons. */
+/* Page 1, the top menu: when the text window has an answer, choices 0 to 4 go to pages 2 to 6
+   (normal items, special items, buster parts, special weapons, options) and 5 to page 8 (close).
+   Otherwise Select goes to page 7 (reset prompt) and Start to page 8. */
 s32 func_8005ECE0(s32 *next) {
     extern struct { u32 unused; u32 flag; } D_80098A54;
 
@@ -70,7 +77,11 @@ s32 func_8005ECE0(s32 *next) {
    and its plain address would be kept in a register across the two writes. */
 #define MOJI_FLAG_8005ED9C D_80098A54.flag
 #define TEXT_8005ED9C(slot, line) MojiTaskExec(slot, 0x801F2000, line)
-/* Development screen: picks an upgrade or refill, asks to pay, then applies it. */
+/* Page 2, Normal Items: loads the page, lets an item (number 0x40 and up) be picked and asks before
+   using it. 0x40 repairs the shield, 0x41 refills the weapon's ammo, 0x42 and 0x43 start the two
+   timers at D_800BBD96 and D_800BBD94 (the messages call them camouflage barrier and temporary
+   invulnerability). A used item's story flag (0x540 to 0x543) is cleared.
+   Other numbers only show a message. */
 s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
     s32 Sub_screen_cancel_check(void);
     void Weapon_ammo_refill(void);
@@ -213,7 +224,9 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
 #undef MOJI_FLAG_8005ED9C
 #undef TEXT_8005ED9C
 
-/* Item screen: loads its data, waits for a choice, then runs that item's step. */
+/* Page 3, Special Items: loads the page and, when an entry has been picked, runs the step for that
+   entry's number every frame: life refill, four switchable items, fixed messages, the support car,
+   or the items with three grades. Cancel goes back to the top menu. */
 s32 func_8005F210(SUB_SCREEN_WORK *subp) {
     s32 Sub_screen_cancel_check(void);
     void func_8005F3D0(SUB_SCREEN_WORK *);
@@ -294,7 +307,8 @@ s32 func_8005F210(SUB_SCREEN_WORK *subp) {
 }
 
 #define PL_LIFE_MAX_8005F3D0 (*(s16 *)&Player_work.x76[0xB0 - 0x76])
-/* Item-use step: refills life from the stored energy (Game_work.x7C, 16 life points each). */
+/* Special item 0: refills life from the stored energy (Game_work 0x7C, 16 life points for each unit)
+   after asking. Says so when life is already full or the store is empty. */
 void func_8005F3D0(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
@@ -345,7 +359,9 @@ void func_8005F3D0(SUB_SCREEN_WORK *subp) {
 
 #define PL_X16A_8005F608 (*(s8 *)&Player_work.x142[0x16A - 0x142])
 #define PL_X16C_8005F608 (*(s8 *)&Player_work.x16C[0])
-/* Item-use step: asks about one of four switchable items, then toggles it when chosen. */
+/* Special items 1 to 4: if owned, asks whether to equip or remove it and switches it: 1 is byte 0x16A
+   of the player, 2 and 3 are the bits of value 2 and 1 in byte 0x16B, 4 is byte 0x16C, which is set to the number
+   of the story flags 0x53A to 0x53C that are on. */
 void func_8005F608(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
@@ -439,7 +455,9 @@ void func_8005F608(SUB_SCREEN_WORK *subp) {
 #undef PL_X16A_8005F608
 #undef PL_X16C_8005F608
 
-/* Item-use step: shows one of two messages alternately once the item is owned. */
+/* Switches the bit of value 2 in the player's byte 0x16B without asking, and shows the message for the new state,
+   if the picked item is owned. No caller was found: func_8005F608 does the same for item 2 with a
+   question first. */
 void func_8005F9E8(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
@@ -464,6 +482,8 @@ void func_8005F9E8(SUB_SCREEN_WORK *subp) {
     }
 }
 
+/* Special items that are not switched: if owned, shows the message whose number the caller put in
+   byte 5 of the record (always active, cannot be used, or acts by itself). */
 void func_8005FAE4(SUB_SCREEN_WORK* subp) {
     switch (((s8*)subp)[2]) {
     case 0:
@@ -484,7 +504,9 @@ void func_8005FAE4(SUB_SCREEN_WORK* subp) {
     }
 }
 
-/* Item-use step: leaves the area by the exit item, or says why it cannot. */
+/* Special item 12, the support car: asks func_8005FDE4 where the car can take the player and shows
+   the answer. When it can, saves the map state, fades out and loads the stage and area in Game_work
+   0x79 and 0x7A, then leaves the sub screen for play. */
 void func_8005FBB4(SUB_SCREEN_WORK *subp) {
     s32 func_8005FDE4(GAME_WORK *);
     void Map_state_save(void);
@@ -551,7 +573,9 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
     }
 }
 
-/* Finds the exit of the current dungeon: 0 when set, 1 for no dungeon, 2 when not usable. */
+/* Picks the support car's destination for the current stage and writes it to Game_work 0x79 (stage)
+   and 0x7A (area). Returns 0 when set, 1 for a stage with no case here, and 2 when the car is not
+   allowed now (Game_work 0x78 is 0, or the story flag or area test fails). */
 s32 func_8005FDE4(GAME_WORK *game) {
     if (game->x78[0] == 0) {
         return 2;
@@ -622,7 +646,8 @@ s32 func_8005FDE4(GAME_WORK *game) {
     return 1;
 }
 
-/* Item-use step: shows the message that matches the story progress of this entry. */
+/* Special items 14 to 17, which have three grades: shows the acts-by-itself message if any of the
+   entry's three story flags is on. */
 void func_8005FFBC(SUB_SCREEN_WORK *subp) {
     switch (((s8 *)subp)[2]) {
     case 0:
@@ -647,6 +672,8 @@ void func_8005FFBC(SUB_SCREEN_WORK *subp) {
 
 // clang-format on
 
+/* Page 4, Buster Parts: loads the page and draws the gauges every frame. The Close choice goes back
+   to the top menu. When bits of Moji_flag3 change the parts shown, restarts the gauges' easing. */
 s32 func_800600CC(SUB_SCREEN_WORK* subp) {
     switch (subp->routine_1) {
     case 0: {
@@ -704,6 +731,8 @@ s32 func_800600CC(SUB_SCREEN_WORK* subp) {
 
 // clang-format off
 
+/* Starts a 3-step ease of the status gauges: each of the ten values shown now becomes the start
+   value, and byte 6 is set to 3. */
 void func_80060248(SUB_SCREEN_WORK* s) {
     /* byte-offset form: several of these slots fall inside pad arrays of
        the current SUB_SCREEN_WORK typing */
@@ -735,7 +764,9 @@ void Sub_screen_gauge_set2(s32 x0, s32 y0, s32 power, s32 infi);
 void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 flag);
 void Sub_screen_status_param_set(s32 weapon);
 
-/* Eases the shown weapon stats toward their targets and draws the gauges. */
+/* Moves the ten shown gauge values from their start toward their target while byte 6 counts down, then
+   draws them: mode 0 draws the buster parts page's four doubled gauges, mode 1 the weapon page's five
+   gauges and, when byte 5 is not 0, its numbers. */
 void func_800602A4(SUB_SCREEN_WORK *subp, s32 mode) {
     u8 *p = (u8 *)subp;
 
@@ -787,6 +818,7 @@ void func_800602A4(SUB_SCREEN_WORK *subp, s32 mode) {
 
 void func_800602A4(SUB_SCREEN_WORK*, s32);
 
+/* Works out the buster part bonuses of the sub screen record and draws them as gauges. */
 void func_800605DC(void) {
     Sub_screen_rb_parts_calc(&D_800A38F0);
     func_800602A4(&D_800A38F0, 0);
@@ -943,7 +975,8 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
 s32 func_800425FC(PL_WORK *, s32);
 extern s32 D_8008CB64;
 
-/* Runs the key-item screen: loads its data, waits for the cancel button and returns. */
+/* Page 6, Options: runs the options menu text (D_8008CB64) until it answers or Start is pressed,
+   then loads the chosen pad button layout and goes back to the top menu. */
 s32 func_80060B00(SUB_SCREEN_WORK *subp) {
     switch (subp->routine_1) {
     case 0:
@@ -988,7 +1021,8 @@ extern s32 D_8008CE78;
 extern s32 D_8008CE84;
 void Title_task(void);
 
-/* Runs the quit prompt: asks twice, then either closes the menu or restarts the game. */
+/* Page 7, the reset prompt: asks, then asks again. Yes both times stops the sound, clears story flag
+   0x1FE and restarts at the title screen; No goes back to the top menu. */
 s32 func_80060C70(SUB_SCREEN_WORK *subp) {
     u32 flags;
 
@@ -1038,6 +1072,9 @@ s32 func_80060C70(SUB_SCREEN_WORK *subp) {
 // clang-format off
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", func_80060DB8);
 #else
+/* Page 8, closing the sub screen: if the weapon or the buster parts changed, switches the player's
+   shots off and on again and, for a new weapon, removes the player's shots. Returns 1, which ends
+   the sub screen. */
 unknown_t func_80060DB8(SUB_SCREEN_WORK* subp) {
     PL_WORK* pp = &Player_work;
 
@@ -1126,62 +1163,68 @@ void Sub_screen_sort_attack(void) {
     }
 }
 
+/* Sorts the 32 buster part numbers at player 0x454 by their ammo bonus, largest first.
+ * Empty entries (0) go to the end and equal parts keep their order. */
 void Sub_screen_sort_energy(void) {
-    s32 d0, d1;
-    u8 sort_src, sort_dist;
+    s32 pass, i;
+    u8 part_a, part_b;
 
-    PL_WORK* pp;
+    PL_WORK* player;
 
-    pp = &Player_work;
+    player = &Player_work;
 
-    for (d0 = 0; d0 < 0x1f; d0++) {
-        for (d1 = 0; d1 < 0x1f - d0; d1++) {
-            if (!(sort_dist = pp->rb_parts_sort_data[d1 + 1]))
+    for (pass = 0; pass < 0x1f; pass++) {
+        for (i = 0; i < 0x1f - pass; i++) {
+            if (!(part_b = player->rb_parts_sort_data[i + 1]))
                 continue;
-            if ((!(sort_src = pp->rb_parts_sort_data[d1])) ||
-                (Rock_buster_parts_tbl[sort_src - 1].bullet_level <
-                 Rock_buster_parts_tbl[sort_dist - 1].bullet_level))
-                Sub_screen_sort_sub(pp, d1, d1 + 1);
+            if ((!(part_a = player->rb_parts_sort_data[i])) ||
+                (Rock_buster_parts_tbl[part_a - 1].bullet_level <
+                 Rock_buster_parts_tbl[part_b - 1].bullet_level))
+                Sub_screen_sort_sub(player, i, i + 1);
         }
     }
 }
 
+/* Sorts the 32 buster part numbers at player 0x454 by their range bonus, largest first.
+ * Empty entries (0) go to the end and equal parts keep their order. */
 void Sub_screen_sort_range(void) {
-    s32 d0, d1;
-    u8 sort_src, sort_dist;
+    s32 pass, i;
+    u8 part_a, part_b;
 
-    PL_WORK* pp;
+    PL_WORK* player;
 
-    pp = &Player_work;
+    player = &Player_work;
 
-    for (d0 = 0; d0 < 0x1f; d0++) {
-        for (d1 = 0; d1 < 0x1f - d0; d1++) {
-            if (!(sort_dist = pp->rb_parts_sort_data[d1 + 1]))
+    for (pass = 0; pass < 0x1f; pass++) {
+        for (i = 0; i < 0x1f - pass; i++) {
+            if (!(part_b = player->rb_parts_sort_data[i + 1]))
                 continue;
-            if ((!(sort_src = pp->rb_parts_sort_data[d1])) ||
-                (Rock_buster_parts_tbl[sort_src - 1].dist_level <
-                 Rock_buster_parts_tbl[sort_dist - 1].dist_level))
-                Sub_screen_sort_sub(pp, d1, d1 + 1);
+            if ((!(part_a = player->rb_parts_sort_data[i])) ||
+                (Rock_buster_parts_tbl[part_a - 1].dist_level <
+                 Rock_buster_parts_tbl[part_b - 1].dist_level))
+                Sub_screen_sort_sub(player, i, i + 1);
         }
     }
 }
 
+/* Sorts the 32 buster part numbers at player 0x454 by their rapid-fire bonus, largest first.
+ * Empty entries (0) go to the end and equal parts keep their order. */
 void Sub_screen_sort_rapid(void) {
-    s32 d0, d1;
-    u8 sort_src, sort_dist;
+    s32 pass, i;
+    u8 part_a, part_b;
 
-    PL_WORK* pp;
+    PL_WORK* player;
 
-    pp = &Player_work;
+    player = &Player_work;
 
-    for (d0 = 0; d0 < 0x1f; d0++) {
-        for (d1 = 0; d1 < 0x1f - d0; d1++) {
-            if (!(sort_dist = pp->rb_parts_sort_data[d1 + 1]))
+    for (pass = 0; pass < 0x1f; pass++) {
+        for (i = 0; i < 0x1f - pass; i++) {
+            if (!(part_b = player->rb_parts_sort_data[i + 1]))
                 continue;
-            if ((!(sort_src = pp->rb_parts_sort_data[d1])) ||
-                (Rock_buster_parts_tbl[sort_src - 1].repeat_level <
-                 Rock_buster_parts_tbl[sort_dist - 1].repeat_level))
-                Sub_screen_sort_sub(pp, d1, d1 + 1);
+            if ((!(part_a = player->rb_parts_sort_data[i])) ||
+                (Rock_buster_parts_tbl[part_a - 1].repeat_level <
+                 Rock_buster_parts_tbl[part_b - 1].repeat_level))
+                Sub_screen_sort_sub(player, i, i + 1);
         }
     }
 }
@@ -1193,58 +1236,61 @@ void Sub_screen_sort_sub(PL_WORK *pw, s32 arg1, s32 arg2) {
     pw->rb_parts_sort_data[arg2] = tmp;
 }
 #else
-void Sub_screen_sort_sub(PL_WORK* pp, s32 d0, s32 d1) {
-    u8 sort_buff;
+/* Swaps two entries of the buster part list at player 0x454. */
+void Sub_screen_sort_sub(PL_WORK* player, s32 a, s32 b) {
+    u8 held;
 
-    sort_buff = pp->rb_parts_sort_data[d0];
-    pp->rb_parts_sort_data[d0] = pp->rb_parts_sort_data[d1];
-    pp->rb_parts_sort_data[d1] = sort_buff;
+    held = player->rb_parts_sort_data[a];
+    player->rb_parts_sort_data[a] = player->rb_parts_sort_data[b];
+    player->rb_parts_sort_data[b] = held;
 }
 #endif
 
 #ifndef ACCEPT_REORDERING_BULLSHIT
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_rb_parts_set);
 #else
+/* Sets the buster's four levels (weapon 1) to the sum of the equipped parts' bonuses, at
+ * most 7 each. Two part slots count, or three once story flag 0x526 is set. */
 void Sub_screen_rb_parts_set(void) {
-    s32 d0, d1, d2;
+    s32 slots, slot, part;
 
-    PL_WORK* pp;
+    PL_WORK* player;
 
-    pp = &Player_work;
+    player = &Player_work;
 
     if (Sce_flag_test(PL_KEY_ITEM_06))
-        d0 = 3;
+        slots = 3;
     else
-        d0 = 2;
+        slots = 2;
 
-    pp->weapon_data[1].attack_level = 0x00;
-    pp->weapon_data[1].bullet_level = 0x00;
-    pp->weapon_data[1].dist_level = 0x00;
-    pp->weapon_data[1].repeat_level = 0x00;
+    player->weapon_data[1].attack_level = 0x00;
+    player->weapon_data[1].bullet_level = 0x00;
+    player->weapon_data[1].dist_level = 0x00;
+    player->weapon_data[1].repeat_level = 0x00;
 
-    for (d1 = 0; d1 < d0; d1++) {
-        if (!(d2 = pp->rb_parts_equip_data[d1]))
+    for (slot = 0; slot < slots; slot++) {
+        if (!(part = player->rb_parts_equip_data[slot]))
             continue;
-        pp->weapon_data[1].attack_level +=
-            Rock_buster_parts_tbl[d2 - 1].attack_level;
-        pp->weapon_data[1].bullet_level +=
-            Rock_buster_parts_tbl[d2 - 1].bullet_level;
-        pp->weapon_data[1].dist_level +=
-            Rock_buster_parts_tbl[d2 - 1].dist_level;
-        pp->weapon_data[1].repeat_level +=
-            Rock_buster_parts_tbl[d2 - 1].repeat_level;
+        player->weapon_data[1].attack_level +=
+            Rock_buster_parts_tbl[part - 1].attack_level;
+        player->weapon_data[1].bullet_level +=
+            Rock_buster_parts_tbl[part - 1].bullet_level;
+        player->weapon_data[1].dist_level +=
+            Rock_buster_parts_tbl[part - 1].dist_level;
+        player->weapon_data[1].repeat_level +=
+            Rock_buster_parts_tbl[part - 1].repeat_level;
     }
-    if (pp->weapon_data[1].attack_level > 0x07)
-        pp->weapon_data[1].attack_level = 0x07;
+    if (player->weapon_data[1].attack_level > 0x07)
+        player->weapon_data[1].attack_level = 0x07;
 
-    if (pp->weapon_data[1].bullet_level > 0x07)
-        pp->weapon_data[1].bullet_level = 0x07;
+    if (player->weapon_data[1].bullet_level > 0x07)
+        player->weapon_data[1].bullet_level = 0x07;
 
-    if (pp->weapon_data[1].dist_level > 0x07)
-        pp->weapon_data[1].dist_level = 0x07;
+    if (player->weapon_data[1].dist_level > 0x07)
+        player->weapon_data[1].dist_level = 0x07;
 
-    if (pp->weapon_data[1].repeat_level > 0x07)
-        pp->weapon_data[1].repeat_level = 0x07;
+    if (player->weapon_data[1].repeat_level > 0x07)
+        player->weapon_data[1].repeat_level = 0x07;
 }
 #endif
 
@@ -1304,7 +1350,9 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK* subp) {
     }
 }
 #else
-/* Totals the equipped buster parts' stats twice: as they are now, and as they would be with the selected part changed. */
+/* Fills the two sets of buster gauges from the parts: the first from the equipped parts;
+ * the second the same while message task 0 runs, else without the selected slot's part
+ * (parts list open) or with the selected part put in that slot. */
 void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
     extern u8 D_80098B2D;
     extern u8 D_80098B31;
@@ -1367,7 +1415,8 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
 
 #endif
 
-/* Adds one buster part's bonuses to the four weapon stats and caps them. */
+/* Adds one part (row of the part table) to the first gauges, those of the equipped parts:
+ * 10 a level, at most 70, and at most 40 for rapid fire. */
 void Sub_screen_rb_parts_calc_sub00(SUB_SCREEN_WORK *subp, s32 part) {
     subp->attack_end_0 += Rock_buster_parts_tbl[part].attack_level * 10;
     subp->bullet_end_0 += Rock_buster_parts_tbl[part].bullet_level * 10;
@@ -1388,7 +1437,8 @@ void Sub_screen_rb_parts_calc_sub00(SUB_SCREEN_WORK *subp, s32 part) {
     }
 }
 
-/* Adds one buster part's bonuses to the four weapon stats and caps them. */
+/* Adds one part (row of the part table) to the second gauges, those of the set being compared:
+ * 10 a level, at most 70, and at most 40 for rapid fire. */
 void Sub_screen_rb_parts_calc_sub01(SUB_SCREEN_WORK *subp, s32 part) {
     subp->attack_end_1 += Rock_buster_parts_tbl[part].attack_level * 10;
     subp->bullet_end_1 += Rock_buster_parts_tbl[part].bullet_level * 10;
@@ -1412,181 +1462,188 @@ void Sub_screen_rb_parts_calc_sub01(SUB_SCREEN_WORK *subp, s32 part) {
 extern u8 D_8008D7E8[][5][4];
 extern u16 D_8008DB08[];
 
-/* Looks up a weapon's five stat values for the status screen; 0xFF marks "unlimited". */
+/* Sets the targets of the weapon's five status gauges from its levels, or all to 0 for a
+ * negative weapon. A table value of 0xFF becomes a full gauge (0x58) marked unlimited. */
 void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon) {
-    u8 *p = (u8 *)subp;
-    PL_WORK *pl = &Player_work;
+    u8 *work = (u8 *)subp;
+    PL_WORK *player = &Player_work;
 
     if (weapon < 0) {
-        p[0x11] = p[0x16] = 0;
-        p[0x19] = p[0x1E] = 0;
-        p[0x21] = p[0x26] = 0;
-        p[0x29] = p[0x2E] = 0;
-        p[0x31] = p[0x36] = 0;
+        work[0x11] = work[0x16] = 0;
+        work[0x19] = work[0x1E] = 0;
+        work[0x21] = work[0x26] = 0;
+        work[0x29] = work[0x2E] = 0;
+        work[0x31] = work[0x36] = 0;
         return;
     }
 
-    p[0x11] = D_8008D7E8[D_8008DB08[weapon]][0][pl->weapon_data[weapon].attack_level];
-    p[0x19] = D_8008D7E8[D_8008DB08[weapon]][1][pl->weapon_data[weapon].bullet_level];
-    p[0x21] = D_8008D7E8[D_8008DB08[weapon]][2][pl->weapon_data[weapon].dist_level];
-    p[0x29] = D_8008D7E8[D_8008DB08[weapon]][3][pl->weapon_data[weapon].repeat_level];
-    p[0x31] = D_8008D7E8[D_8008DB08[weapon]][4][pl->weapon_data[weapon].unk[0]];
+    work[0x11] = D_8008D7E8[D_8008DB08[weapon]][0][player->weapon_data[weapon].attack_level];
+    work[0x19] = D_8008D7E8[D_8008DB08[weapon]][1][player->weapon_data[weapon].bullet_level];
+    work[0x21] = D_8008D7E8[D_8008DB08[weapon]][2][player->weapon_data[weapon].dist_level];
+    work[0x29] = D_8008D7E8[D_8008DB08[weapon]][3][player->weapon_data[weapon].repeat_level];
+    work[0x31] = D_8008D7E8[D_8008DB08[weapon]][4][player->weapon_data[weapon].unk[0]];
 
-    if (p[0x11] == 0xFF) {
-        p[0x11] = 0x58;
-        p[0x16] = 1;
+    if (work[0x11] == 0xFF) {
+        work[0x11] = 0x58;
+        work[0x16] = 1;
     } else {
-        p[0x16] = 0;
+        work[0x16] = 0;
     }
-    if (p[0x19] == 0xFF) {
-        p[0x19] = 0x58;
-        p[0x1E] = 1;
+    if (work[0x19] == 0xFF) {
+        work[0x19] = 0x58;
+        work[0x1E] = 1;
     } else {
-        p[0x1E] = 0;
+        work[0x1E] = 0;
     }
-    if (p[0x21] == 0xFF) {
-        p[0x21] = 0x58;
-        p[0x26] = 1;
+    if (work[0x21] == 0xFF) {
+        work[0x21] = 0x58;
+        work[0x26] = 1;
     } else {
-        p[0x26] = 0;
+        work[0x26] = 0;
     }
-    if (p[0x29] == 0xFF) {
-        p[0x29] = 0x58;
-        p[0x2E] = 1;
+    if (work[0x29] == 0xFF) {
+        work[0x29] = 0x58;
+        work[0x2E] = 1;
     } else {
-        p[0x2E] = 0;
+        work[0x2E] = 0;
     }
-    if (p[0x31] == 0xFF) {
-        p[0x31] = 0x58;
-        p[0x36] = 1;
+    if (work[0x31] == 0xFF) {
+        work[0x31] = 0x58;
+        work[0x36] = 1;
     } else {
-        p[0x36] = 0;
+        work[0x36] = 0;
     }
 }
 
-void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 flag) {
-    POLY_FT4 *ft4_buff_ptr1, *ft4_buff_ptr2;
+/* Draws one thin gauge bar of length power. flag 1 is the second bar of a pair, 2 lines
+ * lower with its own colour row. A first bar at full (70, or 40 on the line at y 0x46)
+ * also gets a small sprite, probably the word for maximum. */
+void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 second) {
+    POLY_FT4 *first, *prim;
 
-    ft4_buff_ptr1 = ft4_buff_ptr2 = PRIM_PTR(POLY_FT4);
+    first = prim = PRIM_PTR(POLY_FT4);
 
-    *(u32*)ft4_buff_ptr2 = ((u32)(ft4_buff_ptr2 + 1) & 0x00ffffff) | 0x09000000;
-    *(u32*)&ft4_buff_ptr2->r0 = 0x2c808080;
+    *(u32*)prim = ((u32)(prim + 1) & 0x00ffffff) | 0x09000000;
+    *(u32*)&prim->r0 = 0x2c808080;
 
-    ft4_buff_ptr2->x0 = ft4_buff_ptr2->x2 = x0;
-    ft4_buff_ptr2->x1 = ft4_buff_ptr2->x3 = x0 + power + 0x06;
-    ft4_buff_ptr2->y0 = ft4_buff_ptr2->y1 = y0 + flag * 0x02;
-    ft4_buff_ptr2->y2 = ft4_buff_ptr2->y3 = y0 + flag * 0x02 + 0x05;
+    prim->x0 = prim->x2 = x0;
+    prim->x1 = prim->x3 = x0 + power + 0x06;
+    prim->y0 = prim->y1 = y0 + second * 0x02;
+    prim->y2 = prim->y3 = y0 + second * 0x02 + 0x05;
 
-    ft4_buff_ptr2->tpage = 0x0c;
-    ft4_buff_ptr2->clut = 0xfa0c >> 2;
+    prim->tpage = 0x0c;
+    prim->clut = 0xfa0c >> 2;
 
-    *(u16*)&ft4_buff_ptr2->u0 = 0x60 | ((0x90 + flag * 0x08) << 8);
-    *(u16*)&ft4_buff_ptr2->u1 = 0x61 | ((0x90 + flag * 0x08) << 8);
-    *(u16*)&ft4_buff_ptr2->u2 = 0x60 | ((0x95 + flag * 0x08) << 8);
-    *(u16*)&ft4_buff_ptr2->u3 = 0x61 | ((0x95 + flag * 0x08) << 8);
+    *(u16*)&prim->u0 = 0x60 | ((0x90 + second * 0x08) << 8);
+    *(u16*)&prim->u1 = 0x61 | ((0x90 + second * 0x08) << 8);
+    *(u16*)&prim->u2 = 0x60 | ((0x95 + second * 0x08) << 8);
+    *(u16*)&prim->u3 = 0x61 | ((0x95 + second * 0x08) << 8);
 
-    ft4_buff_ptr2++;
+    prim++;
 
-    *(u32*)ft4_buff_ptr2 = ((u32)(ft4_buff_ptr2 + 1) & 0x00ffffff) | 0x09000000;
-    *(u32*)&ft4_buff_ptr2->r0 = 0x2c808080;
+    *(u32*)prim = ((u32)(prim + 1) & 0x00ffffff) | 0x09000000;
+    *(u32*)&prim->r0 = 0x2c808080;
 
-    ft4_buff_ptr2->x0 = ft4_buff_ptr2->x2 = x0 + power + 0x06;
-    ft4_buff_ptr2->x1 = ft4_buff_ptr2->x3 = x0 + power + 0x0a;
-    ft4_buff_ptr2->y0 = ft4_buff_ptr2->y1 = y0 + flag * 0x02;
-    ft4_buff_ptr2->y2 = ft4_buff_ptr2->y3 = y0 + flag * 0x02 + 0x05;
+    prim->x0 = prim->x2 = x0 + power + 0x06;
+    prim->x1 = prim->x3 = x0 + power + 0x0a;
+    prim->y0 = prim->y1 = y0 + second * 0x02;
+    prim->y2 = prim->y3 = y0 + second * 0x02 + 0x05;
 
-    ft4_buff_ptr2->tpage = 0x0c;
-    ft4_buff_ptr2->clut = 0xfa0c >> 2;
+    prim->tpage = 0x0c;
+    prim->clut = 0xfa0c >> 2;
 
-    *(u16*)&ft4_buff_ptr2->u0 = 0x6f | ((0x90 + flag * 0x08) << 8);
-    *(u16*)&ft4_buff_ptr2->u1 = 0x73 | ((0x90 + flag * 0x08) << 8);
-    *(u16*)&ft4_buff_ptr2->u2 = 0x6f | ((0x95 + flag * 0x08) << 8);
-    *(u16*)&ft4_buff_ptr2->u3 = 0x73 | ((0x95 + flag * 0x08) << 8);
+    *(u16*)&prim->u0 = 0x6f | ((0x90 + second * 0x08) << 8);
+    *(u16*)&prim->u1 = 0x73 | ((0x90 + second * 0x08) << 8);
+    *(u16*)&prim->u2 = 0x6f | ((0x95 + second * 0x08) << 8);
+    *(u16*)&prim->u3 = 0x73 | ((0x95 + second * 0x08) << 8);
 
-    ft4_buff_ptr2++;
+    prim++;
 
-    if ((!flag) && (((y0 != 0x46) && (power == 0x0a * 7)) ||
+    if ((!second) && (((y0 != 0x46) && (power == 0x0a * 7)) ||
                     ((y0 == 0x46) && (power == 0x0a * 4)))) {
-        *(u32*)ft4_buff_ptr2 = ((u32)(ft4_buff_ptr2 + 1) & 0x00ffffff) | 0x04000000;
-        *(u32*)&ft4_buff_ptr2->r0 = 0x64808080;
-        ((SPRT*)ft4_buff_ptr2)->x0 = x0 + 0x0a + (power == 0x0a * 7) * 0x0e;
-        ((SPRT*)ft4_buff_ptr2)->y0 = y0;
-        *(u32*)&(((SPRT*)ft4_buff_ptr2)->u0) = 0x28 | (0xf0 << 8) | ((0xfa08 >> 2) << 16);
-        *(u32*)&(((SPRT*)ft4_buff_ptr2)->w) = 0x00060018;
+        *(u32*)prim = ((u32)(prim + 1) & 0x00ffffff) | 0x04000000;
+        *(u32*)&prim->r0 = 0x64808080;
+        ((SPRT*)prim)->x0 = x0 + 0x0a + (power == 0x0a * 7) * 0x0e;
+        ((SPRT*)prim)->y0 = y0;
+        *(u32*)&(((SPRT*)prim)->u0) = 0x28 | (0xf0 << 8) | ((0xfa08 >> 2) << 16);
+        *(u32*)&(((SPRT*)prim)->w) = 0x00060018;
 
-        ft4_buff_ptr2++;
+        prim++;
     }
-    addPrims(&Draw_buf_now->x70[2], ft4_buff_ptr1, ft4_buff_ptr2 - 1);
-    PRIM_PTR(POLY_FT4) = ft4_buff_ptr2;
+    addPrims(&Draw_buf_now->x70[2], first, prim - 1);
+    PRIM_PTR(POLY_FT4) = prim;
 }
 
+/* Draws one 8-line weapon status gauge of length power with its end cap. When infi is set
+ * and the gauge is full (88) a sprite is drawn over it, probably the unlimited mark. */
 void Sub_screen_gauge_set2(s32 x0, s32 y0, s32 power, s32 infi) {
-    POLY_FT4 *ft4_buff_ptr1, *ft4_buff_ptr2;
+    POLY_FT4 *first, *prim;
 
-    ft4_buff_ptr1 = ft4_buff_ptr2 = PRIM_PTR(POLY_FT4);
+    first = prim = PRIM_PTR(POLY_FT4);
 
-    *(u32*)ft4_buff_ptr2 = ((u32)(ft4_buff_ptr2 + 1) & 0x00ffffff) | 0x09000000;
-    *(u32*)&ft4_buff_ptr2->r0 = 0x2c808080;
+    *(u32*)prim = ((u32)(prim + 1) & 0x00ffffff) | 0x09000000;
+    *(u32*)&prim->r0 = 0x2c808080;
 
-    ft4_buff_ptr2->x0 = ft4_buff_ptr2->x2 = x0;
-    ft4_buff_ptr2->x1 = ft4_buff_ptr2->x3 = x0 + power;
-    ft4_buff_ptr2->y0 = ft4_buff_ptr2->y1 = y0;
-    ft4_buff_ptr2->y2 = ft4_buff_ptr2->y3 = y0 + 0x08;
+    prim->x0 = prim->x2 = x0;
+    prim->x1 = prim->x3 = x0 + power;
+    prim->y0 = prim->y1 = y0;
+    prim->y2 = prim->y3 = y0 + 0x08;
 
-    ft4_buff_ptr2->tpage = 0x0c;
-    ft4_buff_ptr2->clut = 0xfa0c >> 2;
+    prim->tpage = 0x0c;
+    prim->clut = 0xfa0c >> 2;
 
-    *(u16*)&ft4_buff_ptr2->u0 = 0x48 | (0x90 << 8);
-    *(u16*)&ft4_buff_ptr2->u1 = 0x49 | (0x90 << 8);
-    *(u16*)&ft4_buff_ptr2->u2 = 0x48 | (0x98 << 8);
-    *(u16*)&ft4_buff_ptr2->u3 = 0x49 | (0x98 << 8);
+    *(u16*)&prim->u0 = 0x48 | (0x90 << 8);
+    *(u16*)&prim->u1 = 0x49 | (0x90 << 8);
+    *(u16*)&prim->u2 = 0x48 | (0x98 << 8);
+    *(u16*)&prim->u3 = 0x49 | (0x98 << 8);
 
-    ft4_buff_ptr2++;
+    prim++;
 
-    *(u32*)ft4_buff_ptr2 = ((u32)(ft4_buff_ptr2 + 1) & 0x00ffffff) | 0x09000000;
-    *(u32*)&ft4_buff_ptr2->r0 = 0x2c808080;
+    *(u32*)prim = ((u32)(prim + 1) & 0x00ffffff) | 0x09000000;
+    *(u32*)&prim->r0 = 0x2c808080;
 
-    ft4_buff_ptr2->x0 = ft4_buff_ptr2->x2 = x0 + power;
-    ft4_buff_ptr2->x1 = ft4_buff_ptr2->x3 = x0 + power + 0x04;
-    ft4_buff_ptr2->y0 = ft4_buff_ptr2->y1 = y0;
-    ft4_buff_ptr2->y2 = ft4_buff_ptr2->y3 = y0 + 0x08;
+    prim->x0 = prim->x2 = x0 + power;
+    prim->x1 = prim->x3 = x0 + power + 0x04;
+    prim->y0 = prim->y1 = y0;
+    prim->y2 = prim->y3 = y0 + 0x08;
 
-    ft4_buff_ptr2->tpage = 0x0c;
-    ft4_buff_ptr2->clut = 0xfa0c >> 2;
+    prim->tpage = 0x0c;
+    prim->clut = 0xfa0c >> 2;
 
-    *(u16*)&ft4_buff_ptr2->u0 = 0x4c | (0x90 << 8);
-    *(u16*)&ft4_buff_ptr2->u1 = 0x50 | (0x90 << 8);
-    *(u16*)&ft4_buff_ptr2->u2 = 0x4c | (0x98 << 8);
-    *(u16*)&ft4_buff_ptr2->u3 = 0x50 | (0x98 << 8);
+    *(u16*)&prim->u0 = 0x4c | (0x90 << 8);
+    *(u16*)&prim->u1 = 0x50 | (0x90 << 8);
+    *(u16*)&prim->u2 = 0x4c | (0x98 << 8);
+    *(u16*)&prim->u3 = 0x50 | (0x98 << 8);
 
-    ft4_buff_ptr2++;
+    prim++;
 
     if ((infi) && (power == 88)) {
-        *(u32*)ft4_buff_ptr2 = ((u32)(ft4_buff_ptr2 + 1) & 0x00ffffff) | 0x04000000;
-        *(u32*)&ft4_buff_ptr2->r0 = 0x64808080;
-        ((SPRT*)ft4_buff_ptr2)->x0 = x0 + 0x18;
-        ((SPRT*)ft4_buff_ptr2)->y0 = y0;
-        *(u32*)&(((SPRT*)ft4_buff_ptr2)->u0) = 0x28 | (0xf8 << 8) | ((0xfa08 >> 2) << 16);
-        *(u32*)&(((SPRT*)ft4_buff_ptr2)->w) = 0x00080028;
+        *(u32*)prim = ((u32)(prim + 1) & 0x00ffffff) | 0x04000000;
+        *(u32*)&prim->r0 = 0x64808080;
+        ((SPRT*)prim)->x0 = x0 + 0x18;
+        ((SPRT*)prim)->y0 = y0;
+        *(u32*)&(((SPRT*)prim)->u0) = 0x28 | (0xf8 << 8) | ((0xfa08 >> 2) << 16);
+        *(u32*)&(((SPRT*)prim)->w) = 0x00080028;
 
-        ft4_buff_ptr2++;
+        prim++;
     }
-    addPrims(&Draw_buf_now->x70[2], ft4_buff_ptr1, ft4_buff_ptr2 - 1);
-    PRIM_PTR(POLY_FT4) = ft4_buff_ptr2;
+    addPrims(&Draw_buf_now->x70[2], first, prim - 1);
+    PRIM_PTR(POLY_FT4) = prim;
 }
 
 SPRT *Sub_screen_basic_param_set_sub(SPRT *ptr, u32 pos, s32 num, s32 flag);
 
-/* Draws the life gauge, the zenny count and the play time on the sub screen. */
+/* Draws the sub screen's life gauge (one piece for each 16 points of the maximum), the zenny count
+   and the play time as hours and minutes. */
 s32 Sub_screen_basic_param_set(void) {
     SPRT *ptr, *first;
-    s32 last;
+    s32 lastSeg;
     s32 life;
-    s32 i;
+    s32 seg;
     u32 uv;
 
     first = ptr = PRIM_PTR(SPRT);
-    last = (*(s16 *)((u8 *)&Player_work + 0xB0) - 1) >> 4;
+    lastSeg = (*(s16 *)((u8 *)&Player_work + 0xB0) - 1) >> 4;
     life = *(s16 *)((u8 *)&Player_work + 0x6E);
     *(u32 *)ptr = 0x02000000;
     ((u32 *)ptr)[1] = 0xE100000D;
@@ -1594,13 +1651,13 @@ s32 Sub_screen_basic_param_set(void) {
     *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x02000000;
     ptr++;
 
-    for (i = 0; i <= last; i++) {
+    for (seg = 0; seg <= lastSeg; seg++) {
         *(u32 *)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x04000000;
         *(u32 *)&ptr->r0 = 0x64808080;
-        *(u32 *)&ptr->x0 = (i * 5 + 0x31) | 0x00240000;
+        *(u32 *)&ptr->x0 = (seg * 5 + 0x31) | 0x00240000;
         *(u32 *)&ptr->w = 0x00080008;
-        if (i * 16 < life) {
-            if (i * 16 < life - 16 || !(life & 0xF)) {
+        if (seg * 16 < life) {
+            if (seg * 16 < life - 16 || !(life & 0xF)) {
                 uv = 0x3E75B870;
             } else {
                 uv = 0x3E75B878;
@@ -1620,18 +1677,20 @@ s32 Sub_screen_basic_param_set(void) {
     PRIM_PTR(SPRT) = ptr;
 }
 
+/* Draws a number as digit sprites right to left and returns the next free sprite. flag: low byte
+   digit count; 0x100 blanks leading zeros; 0x200 also blanks a zero in the ones place. */
 SPRT* Sub_screen_basic_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
-    s32 d0, d1;
+    s32 place, digit;
 
-    for (d0 = (flag & 0xFF) - 1; d0 >= 0x00; d0--) {
-        d1 = num % 10;
-        if (((d0 == (flag & 0xFF) - 1) && (!(flag & 0x0200))) || (num) ||
+    for (place = (flag & 0xFF) - 1; place >= 0x00; place--) {
+        digit = num % 10;
+        if (((place == (flag & 0xFF) - 1) && (!(flag & 0x0200))) || (num) ||
             (!(flag & 0x0100))) {
             *(u32*)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x04000000;
             *(u32*)&ptr->r0 = 0x64808080;
-            *(u32*)&ptr->x0 = d0 * 0x07 + pos;
+            *(u32*)&ptr->x0 = place * 0x07 + pos;
             *(u32*)&ptr->w = 0x00080008;
-            *(u32*)&ptr->u0 = (d1 * 0x08 + 0x60) | (0xB0 << 8) | (0xF9D4 << 14);
+            *(u32*)&ptr->u0 = (digit * 0x08 + 0x60) | (0xB0 << 8) | (0xF9D4 << 14);
             ptr++;
         }
         num /= 10;
@@ -1642,16 +1701,17 @@ SPRT* Sub_screen_basic_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
 s32 Weapon_ammo_max_get(PL_WORK *arg0, s32 arg1);
 SPRT *Sub_screen_status_param_set_sub(SPRT *ptr, u32 pos, s32 num, s32 flag);
 
-/* Draws a weapon's current and maximum ammunition on the status screen. */
+/* Draws a weapon's ammunition on the status screen as current / maximum; nothing if the maximum is
+   unlimited (0x7FFF). */
 void Sub_screen_status_param_set(s32 weapon) {
     SPRT *ptr, *first;
-    s32 max;
-    s32 value;
+    s32 ammo;
+    s32 ammoMax;
 
     first = ptr = PRIM_PTR(SPRT);
-    max = *(s16 *)&Player_work.weapon_data[weapon].unk[2];
-    value = Weapon_ammo_max_get(&Player_work, weapon);
-    if (value < 0x7FFF) {
+    ammo = *(s16 *)&Player_work.weapon_data[weapon].unk[2];
+    ammoMax = Weapon_ammo_max_get(&Player_work, weapon);
+    if (ammoMax < 0x7FFF) {
         *(u32 *)ptr = 0x02000000;
         ((u32 *)ptr)[1] = 0xE100000C;
         ((u32 *)ptr)[2] = 0;
@@ -1665,26 +1725,28 @@ void Sub_screen_status_param_set(s32 weapon) {
         *(u32 *)&ptr->u0 = 0x3E82F040;
         ptr++;
 
-        ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00B4, max, 4);
-        ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00D8, value, 4);
+        ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00B4, ammo, 4);
+        ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00D8, ammoMax, 4);
 
         addPrims(&Draw_buf_now->x70[2], first, ptr - 1);
         PRIM_PTR(SPRT) = ptr;
     }
 }
 
+/* The same digit drawing as Sub_screen_basic_param_set_sub with the status screen's smaller
+   digits. */
 SPRT* Sub_screen_status_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
-    s32 d0, d1;
+    s32 place, digit;
 
-    for (d0 = (flag & 0xFF) - 1; d0 >= 0x00; d0--) {
-        d1 = num % 10;
-        if (((d0 == (flag & 0xFF) - 1) && (!(flag & 0x0200))) || (num) ||
+    for (place = (flag & 0xFF) - 1; place >= 0x00; place--) {
+        digit = num % 10;
+        if (((place == (flag & 0xFF) - 1) && (!(flag & 0x0200))) || (num) ||
             (!(flag & 0x0100))) {
             *(u32*)ptr = ((u32)(ptr + 1) & 0x00FFFFFF) | 0x04000000;
             *(u32*)&ptr->r0 = 0x64808080;
-            *(u32*)&ptr->x0 = d0 * 0x07 + pos;
+            *(u32*)&ptr->x0 = place * 0x07 + pos;
             *(u32*)&ptr->w = 0x00080006;
-            *(u32*)&ptr->u0 = (d1 * 0x08) | (0xC0 << 8) | (0xFA08 << 14);
+            *(u32*)&ptr->u0 = (digit * 0x08) | (0xC0 << 8) | (0xFA08 << 14);
             ptr++;
         }
         num /= 10;
@@ -1692,7 +1754,8 @@ SPRT* Sub_screen_status_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
     return ptr;
 }
 
-/* Draws the scrolling tiled background of the sub screen. */
+/* Draws the sub screen's background: 5 by 7 tiles of 64 pixels that slide diagonally with the
+   frame counter. */
 void Sub_screen_back_ground_set(void) {
     SPRT *ptr, *first;
     s32 row;
@@ -1728,30 +1791,31 @@ void Sub_screen_back_ground_set(void) {
 
 M2C_UNK Sound_call2(M2C_UNK, u8 *);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Sub_screen_sound_reinit(PL_WORK *arg0) {
-    s32 temp_v1;
+/* Called when play resumes after a menu or map screen: starts again the looping sounds that should
+   be running (dash step 4, and weapons 4, 7, 12 and 13 while firing). */
+void Sub_screen_sound_reinit(PL_WORK *player) {
+    s32 arm;
 
-    if ((M2C_FIELD(arg0, s32 *, 8) & 0xFFFF00) == 0x40300) {
+    if ((M2C_FIELD(player, s32 *, 8) & 0xFFFF00) == 0x40300) {
         Sound_call(0x8C, 0, 0);
     }
-    temp_v1 = arg0->x174 & 0xC0;
-    if ((temp_v1 != 0) && (temp_v1 == 0x40)) {
-        if (arg0->weapon_right_no == 4) {
-            if ((s8) arg0->x175[3] == 2) {
-                Sound_call2(0x123, &arg0->x175[0x253]);
+    arm = player->x174 & 0xC0;
+    if ((arm != 0) && (arm == 0x40)) {
+        if (player->weapon_right_no == 4) {
+            if ((s8) player->x175[3] == 2) {
+                Sound_call2(0x123, &player->x175[0x253]);
             }
         }
-        if ((arg0->weapon_right_no == 7) && ((s8) arg0->x175[3] == 2)) {
-            Sound_call2(0x12B, &arg0->x175[0x253]);
+        if ((player->weapon_right_no == 7) && ((s8) player->x175[3] == 2)) {
+            Sound_call2(0x12B, &player->x175[0x253]);
         }
-        if (arg0->weapon_right_no == 0xC) {
-            if ((s8) arg0->x175[3] == 2) {
-                Sound_call2(0x134, &arg0->x175[0x253]);
+        if (player->weapon_right_no == 0xC) {
+            if ((s8) player->x175[3] == 2) {
+                Sound_call2(0x134, &player->x175[0x253]);
             }
         }
-        if ((arg0->weapon_right_no == 0xD) && ((s8) arg0->x175[3] == 2)) {
-            Sound_call2(0x136, &arg0->x175[0x253]);
+        if ((player->weapon_right_no == 0xD) && ((s8) player->x175[3] == 2)) {
+            Sound_call2(0x136, &player->x175[0x253]);
         }
     }
 }
@@ -1759,6 +1823,8 @@ void Sub_screen_sound_reinit(PL_WORK *arg0) {
 extern s32 Map_screen_work; // sdata ($gp)
 extern u8 D_800987F4[4];    // word-cleared, then byte flag set (lui-accessed)
 
+/* Resets the map screen's state and records whether the third map page is available (Game_work.x52
+   is 9 or more). */
 void Map_screen_init(void) {
     Map_screen_work = 0;
     *(u32*)D_800987F4 = 0;
@@ -1775,7 +1841,8 @@ extern s16 D_8008DB28[];
 extern s16 D_8008DB2C[];
 extern s8 D_800987F5;
 
-/* Runs the map screen: lets the player page between floors and closes it. */
+/* One frame of the map screen: draws it and the cursor; left or L1 and right, R1 or cross change
+   the floor page, loading its picture; triangle, Start or Select closes it (returns 1). */
 s32 Map_screen_task(void) {
     u16 pad = Pad_pressed;
     s8 *work = (s8 *)&Map_screen_work;
@@ -1822,6 +1889,7 @@ s32 Map_screen_task(void) {
     return 0;
 }
 
+/* Queues the map picture as one textured quad covering the screen. */
 void map_screen_set(void) {
     POLY_FT4* ft4_buff_ptr;
 
@@ -1846,7 +1914,8 @@ void map_screen_set(void) {
     AddPrim(&Draw_buf_now->x70[2], ft4_buff_ptr);
 }
 
-/* Draws the blinking cursor over the current place on the map screen. */
+/* Draws the animated marker on the map at the player's place, picked from the stage (and in stages
+   3 and 27 the area); stages 23 and 29 show none. */
 void map_cursor_set(void) {
     typedef struct {
         s16 x, y;
@@ -1854,7 +1923,7 @@ void map_cursor_set(void) {
     extern MapSpot_80062880 D_8008DB34[];
     GAME_WORK *game = &Game_work;
     POLY_FT4 *prim;
-    s32 spot;
+    s32 place;
     s32 x;
     s32 y;
     u16 frame;
@@ -1863,26 +1932,26 @@ void map_cursor_set(void) {
     switch ((s8)(Game_work.stage_no - 3)) {
     case 0:
     case 24:
-        spot = game->area_no >= 3 ? 3 : game->area_no;
+        place = game->area_no >= 3 ? 3 : game->area_no;
         break;
     case 12:
-        spot = 6;
+        place = 6;
         break;
     case 16:
-        spot = 10;
+        place = 10;
         break;
     case 25:
-        spot = 8;
+        place = 8;
         break;
     default:
-        spot = game->stage_no;
+        place = game->stage_no;
         break;
     case 20:
     case 26:
         return;
     }
-    x = D_8008DB34[spot].x;
-    y = D_8008DB34[spot].y;
+    x = D_8008DB34[place].x;
+    y = D_8008DB34[place].y;
     prim = PRIM_PTR_INC(POLY_FT4);
 
     frame = *(u16 *)0x1F800002;

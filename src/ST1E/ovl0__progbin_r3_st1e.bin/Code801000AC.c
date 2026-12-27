@@ -730,6 +730,8 @@ typedef struct ENTITY_WORK {
     ENTITY_FUNCS  *funcs;        /* 0x0A4 */
 } ENTITY_WORK;
 
+/* Runs the current cue's routine (the word at +4 of the cue at 0xA4) with the scene record,
+   unless the byte at 8 (the cue's shot number) is 0xFF. Declared s32 but returns nothing. */
 s32 func_80101118(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
@@ -1075,7 +1077,8 @@ void func_80101AF0(u8 *work) {
     work[8]++;
 }
 
-void func_80101B54(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80101B54(EVE_WORK *work) {
 }
 
 /* Move the actor forward at a fixed speed. */
@@ -1097,21 +1100,22 @@ void func_80101BAC(u8 *actor) {
     Obj_move_by_heading(actor, 0x80, 0, 0);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101BF4(void *arg0) {
-    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0xfff36886);
+/* Moves z by about -12.6 a frame; nothing here ends it. */
+void func_80101BF4(void *actor) {
+    M2C_FIELD(actor, s32 *, 0x24) = (s32) (M2C_FIELD(actor, s32 *, 0x24) + 0xfff36886);
 }
 
 M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
 M2C_UNK Obj_anim_step(u8 *);
 extern s32 (*D_80104A24[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80101C0C(u8 *work) {
-    D_80104A24[M2C_FIELD(work, u8 *, 9)]();
-    if (M2C_FIELD(work, s8 *, 0xD) == 0) {
-        Vec_fixed_to_short(work + 0x1C, work + 0x14);
-        Obj_anim_step(work);
+/* Play: runs the action of byte 9. Unless byte 0xD is set, then rounds the position and steps the
+   animation. */
+void func_80101C0C(u8 *actor) {
+    D_80104A24[M2C_FIELD(actor, u8 *, 9)]();
+    if (M2C_FIELD(actor, s8 *, 0xD) == 0) {
+        Vec_fixed_to_short(actor + 0x1C, actor + 0x14);
+        Obj_anim_step(actor);
     }
 }
 
@@ -1146,7 +1150,7 @@ void Actor27_act0(void *arg0) {
 
 void Obj_anim_set(void *, s32, s32);
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void Actor27_act1(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -1320,6 +1324,7 @@ void Vec_offset_by_heading(OFS *, s16, s16, s32, s32);
 s32  MojiTaskKill();
 s32  MojiTaskExec2(s32, s32);
 
+/* Mode 2: gives the actor's slot back. */
 void Actor27_free(void) {
     Actor_free();
 }
@@ -1562,7 +1567,7 @@ void func_8010258C(u8 *work) {
     }
 }
 
-/* On the first step, starts animation 22 and advances. */
+/* On the first step starts animation 22; after that does nothing. */
 void func_8010264C(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 22, 0);
@@ -1708,7 +1713,7 @@ void func_80102AFC(u8 *work) {
     }
 }
 
-/* On the first step, starts animation 1 and advances. */
+/* On the first step starts animation 1; after that does nothing. */
 void func_80102BB8(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -1736,7 +1741,7 @@ void func_80102C04(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 5 and advances. */
+/* On the first step starts animation 5; after that does nothing. */
 void func_80102C8C(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 5, 0);
@@ -1744,7 +1749,7 @@ void func_80102C8C(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 6 and advances. */
+/* On the first step starts animation 6; after that does nothing. */
 void func_80102CD8(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 6, 0);
@@ -1752,7 +1757,7 @@ void func_80102CD8(u8 *actor) {
     }
 }
 
-/* On the first step, starts animation 7 and advances. */
+/* On the first step starts animation 7; after that does nothing. */
 void func_80102D24(u8 *actor) {
     if (actor[0xA] == 0) {
         Obj_anim_set(actor, 7, 0);
@@ -1826,8 +1831,9 @@ void Small_obj2A_main(u8 *effect) {
     Shadow_queue_pos(effect + 0x38, 0x32, 0x2AB, 0);
 }
 
-void Effect22_main(u8 *work) {
-    Effect22_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Effect22_main(u8 *obj) {
+    Effect22_mode_tbl[obj[0x8]](obj);
 }
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
@@ -1973,14 +1979,15 @@ void func_8010320C(u8 column, u8 glyph, s16 y) {
     }
 }
 
-void Eve_work04_main(u8 *work) {
-    Eve_work04_mode_tbl[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void Eve_work04_main(u8 *obj) {
+    Eve_work04_mode_tbl[obj[0x8]](obj);
 }
 
 extern u16 Palette_buf[];
 extern PaletteStep *D_80105AA0[];
 
-/* Starts the palette animation chosen by the actor kind. */
+/* Starts the palette animation for this variant and goes to mode 1. */
 void Eve_work04_init(PaletteAnim *anim) {
     PaletteStep *step;
 
@@ -1999,8 +2006,7 @@ s32 func_801036AC(PaletteAnim *anim);
 void func_801034B8(PaletteAnim *anim);
 void Close_EVE_WORK(void *work);
 
-/* Advances the timer. When the delay has passed and func_801036AC reports the
- * end, closes the work. The per-frame update runs either way. */
+/* Advances the palette animation after its delay, closes itself at the end, and writes the colours. */
 void Eve_work04_play(SequenceWork *work) {
     work->timer++;
     if (work->timer > work->delay && func_801036AC(work)) {
@@ -2011,6 +2017,7 @@ void Eve_work04_play(SequenceWork *work) {
 
 extern PaletteTarget D_80105B0C[];
 
+/* Writes the animation's colours to the range that the variant's table row gives (first, count, blend). */
 void func_801034B8(PaletteAnim *anim) {
     s32 first = D_80105B0C[anim->kind].first;
     u16 blend = D_80105B0C[anim->kind].blend;
@@ -2021,7 +2028,8 @@ void func_801034B8(PaletteAnim *anim) {
 
 extern u16 Palette_buf[];
 
-/* Advance a palette animation to its next step. Returns -1 once it has ended. */
+/* Takes the next step of a palette animation: the following one, or a jump if next is negative. Returns -1 when
+ * the last step (next = -1) has run its full time. */
 s32 func_801036AC(PaletteAnim *anim) {
     PaletteStep *step = anim->step;
     s8 next;
@@ -2054,8 +2062,10 @@ s32 Model_find(s32 id);
 /* Starts five overlay pieces and then closes this event. Each piece gets
  * its picture from a table of five; a second set of five is used on every
  * stage variant except number 2. Pieces inherit this event's hidden flag. */
-/* Old-style definition: the caller in this file passes its own argument
- * straight through and is recorded as calling this with none. */
+/* Spawns five event works of kind 6, variants 0 to 4, each with a model looked up from a list of ten ids
+   (the second five when the stage number is not 2) and with this work's 0x20 flag, then closes itself.
+   Old-style definition: the caller in this file passes its own argument straight through and is recorded
+   as calling this with none. */
 M2C_UNK func_80103760(work)
     u8 *work;
 {
@@ -2086,15 +2096,15 @@ void Model_quads_get(s32 *out, s32 id, s32 arg2, s32 count);
 void Quad_uv_get(u8 *out, s32 table, s32 index);
 void Quad_uv_set(s32 table, s32 index, s32 *src);
 
-/* Animates the texture coordinates of the model. */
-void func_80103858(u8 *actor) {
+/* Variant 0: moves the texture u of quad list entry 4 through four 64-wide columns, 8 frames each. */
+void func_80103858(u8 *work) {
     u8 corner[8];
     s32 model[4];
     s32 offset;
 
-    Model_quads_get(model, *(s32 *)(actor + 0x1C), 0, 4);
+    Model_quads_get(model, *(s32 *)(work + 0x1C), 0, 4);
     Quad_uv_get(corner, model[2], 0);
-    offset = (++actor[0xC] & 0x18) << 3;
+    offset = (++work[0xC] & 0x18) << 3;
     corner[0] = offset + 6;
     corner[2] = offset + 1;
     corner[4] = offset + 0x3D;
@@ -2113,9 +2123,8 @@ void Model_quads_get(s32 *out, s32 id, s32 arg2, s32 count);
 void Quad_uv_get(u8 *out, s32 table, s32 index);
 void Quad_uv_set(s32 table, s32 index, s32 *src);
 
-/* Animates a 14-step texture strip. Counts frames on the current step, moves
- * to the next when its hold runs out, and rewrites the left and right
- * texture edges of the first quad for the cell now showing. */
+/* Variant 1: runs a 14-step strip of {cell, hold} and sets the left and right u of the first quad of list
+   entry 4 to the 48-wide cell. */
 void func_801038E4(s8 *work) {
     u8 uv[8];
     s32 info[4];
@@ -2143,9 +2152,8 @@ void func_801038E4(s8 *work) {
  * stored straight after the 14 steps of the first strip. */
 extern u8 D_80105BFD[];
 
-/* Animates the second, 5-step texture strip. Counts frames on the current
- * step, moves on when its hold runs out, and rewrites the texture edges of
- * the first quad (mirrored) for the cell now showing. */
+/* Variant 2: a 5-step strip on list entry 5, drawn mirrored. It takes the hold from its own table but the
+   cell from the 14-step table of variant 1, which looks like a slip in the original game. */
 void func_801039C4(s8 *work) {
     u8 uv[8];
     s32 info[4];
@@ -2169,7 +2177,8 @@ void func_801039C4(s8 *work) {
     Quad_uv_set(info[2], 0, (s32 *)uv);
 }
 
-/* Advances the strip animation and draws the current 48-pixel frame. */
+/* Variant 3: a 9-step strip on list entry 6. Like variant 2 it takes the hold from its own table but the
+   cell from the 14-step table of variant 1. */
 void func_80103AA4(s8 *work) {
     extern u8 D_80105C09[];
     u8 uv[8];
@@ -2197,7 +2206,8 @@ void func_80103AA4(s8 *work) {
 extern u8 D_80105C1C[];
 extern u8 D_80105C1D[];
 
-/* Advances the palette-like animation frame and rewrites the two quads' texture coordinates. */
+/* Variant 4: a 12-step animation. The cell picks a 40x40 square in a sheet 6 wide; rewrites the texture
+   corners of the first two quads of list entry 7. */
 void func_80103B84(u8 *work) {
     s32 out[4];
     u8 uv[8];
@@ -2242,18 +2252,20 @@ void func_80103B84(u8 *work) {
     Quad_uv_set(out[2], 1, (s32 *)uv);
 }
 
-void func_80103D34(EVE_WORK *evp) {
+/* Area routine that does nothing. */
+void func_80103D34(EVE_WORK *work) {
 }
 
 M2C_UNK func_80103760();
 extern s32 (*D_80105C34[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Eve_work06_main(void *arg0) {
-    if (M2C_FIELD(arg0, s8 *, 0xF) == 0) {
+/* Entry of event work kind 0x06: while byte 0xF is 0 it spawns five copies of itself and closes; a copy
+   (0xF is 1) animates a texture by its variant (byte 3). */
+void Eve_work06_main(void *work) {
+    if (M2C_FIELD(work, s8 *, 0xF) == 0) {
         func_80103760();
         return;
     }
-    D_80105C34[M2C_FIELD(arg0, u8 *, 3)]();
+    D_80105C34[M2C_FIELD(work, u8 *, 3)]();
 }
 

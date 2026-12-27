@@ -14,50 +14,56 @@ extern s32 MojiTaskExec();
 extern s32 Debug_work[];
 extern void (*D_8008DBD4[])();
 
+/* Clears the first word of the debug menu's work; called on entering an area. What reads the word is unknown. */
 void func_800629E0(void) {
     Debug_work[0] = 0;
 }
 
+/* One frame of the debug menu: stores the pad in its work and runs the routine for its state (open, choose,
+   close). No caller was found in the main program. */
 void func_800629F0(void) {
-    u16 a = Pad_pressed;
-    u16 b = Pad_held;
-    s32 i = *(s8 *)0x800C4C18; /* Debug_work.x8 — raw address keeps the lb
+    u16 pressed = Pad_pressed;
+    u16 held = Pad_held;
+    s32 state = *(s8 *)0x800C4C18; /* Debug_work.x8 — raw address keeps the lb
                                   independent of the call arg (no CSE) */
 
     /* stores through the NEIGHBOR symbol (Scene_work = Debug_work+0x38):
        symbol MEM pins the fn-table load below the stores (raw addresses
        get hoisted past), and a symbol distinct from the Debug_work arg
        defeats cc1's anchor-CSE (arg = store_addr - k). Bytes identical. */
-    ((u16 *)&Scene_work)[-26] = a; /* Debug_work.x4 */
-    ((u16 *)&Scene_work)[-25] = b; /* Debug_work.x6 */
-    D_8008DBD4[i](Debug_work);
+    ((u16 *)&Scene_work)[-26] = pressed; /* Debug_work.x4 */
+    ((u16 *)&Scene_work)[-25] = held; /* Debug_work.x6 */
+    D_8008DBD4[state](Debug_work);
 }
 
-s32 func_80062A50(void *arg0) {
+/* Debug menu, state 0: clears the work, has each of the five lists mark the value now in use, sets state 1 and
+   starts message scripts 0 and 1. */
+s32 func_80062A50(void *work) {
     s32 i;
-    *(s32 *)((u8 *)arg0 + 0x0) = 0;
-    *(s32 *)((u8 *)arg0 + 0x8) = 0;
-    *(s32 *)((u8 *)arg0 + 0xC) = 0;
-    *(s32 *)((u8 *)arg0 + 0x10) = 0;
-    *(s32 *)((u8 *)arg0 + 0x18) = 0;
-    *(s32 *)((u8 *)arg0 + 0x20) = 0;
-    *(s32 *)((u8 *)arg0 + 0x28) = 0;
-    *(s32 *)((u8 *)arg0 + 0x30) = 0;
-    /* index form (NOT `(*fp++)(arg0)`): it puts the `move a0,s0` at the head of
+    *(s32 *)((u8 *)work + 0x0) = 0;
+    *(s32 *)((u8 *)work + 0x8) = 0;
+    *(s32 *)((u8 *)work + 0xC) = 0;
+    *(s32 *)((u8 *)work + 0x10) = 0;
+    *(s32 *)((u8 *)work + 0x18) = 0;
+    *(s32 *)((u8 *)work + 0x20) = 0;
+    *(s32 *)((u8 *)work + 0x28) = 0;
+    *(s32 *)((u8 *)work + 0x30) = 0;
+    /* index form (NOT `(*fp++)(work)`): it puts the `move a0,s0` at the head of
        the loop body, which lets reorg steal it into the bnez delay slot and
        leave the duplicate in the preheader. The marching-pointer form schedules
        the copy after the `lw`, comes out 1 insn short, and mismatches. */
     i = 0;
     do {
-        D_8008DBE0[i](arg0);
+        D_8008DBE0[i](work);
     } while (++i < 5);
-    ((u8 *)arg0)[0x8] = 1;
+    ((u8 *)work)[0x8] = 1;
     MojiTaskExec(0, Moji_script_tbl[0], -1);
     MojiTaskExec(1, Moji_script_tbl[1], -1);
     return 0;
 }
 
-/* Runs the menu page of the debug display: cancel, move the cursor, or open the chosen line; then draws every line. */
+/* Debug menu, state 1: left and right move between the five lists; start or cross goes to state 2. Then runs every
+   list. Moving onto a list makes it take the shared row again, except the fifth, which has no case here. */
 s32 func_80062B04(void *arg) {
 #define work ((Work_80062B04 *)arg)
     typedef struct {
@@ -122,26 +128,29 @@ s32 func_80062B04(void *arg) {
 
 extern void (*D_8008DBE0[])();
 
-s32 func_80062C6C(void *arg0) {
-    void (**fp)();
+/* Debug menu, state 2: clears the work, sets every list to step 3 and runs it, which puts the chosen values into
+   use. Returns 1. */
+s32 func_80062C6C(void *work) {
+    void (**list)();
     s32 i;
-    *(s32 *)((u8 *)arg0 + 0x0) = 0;
-    *(s32 *)((u8 *)arg0 + 0x8) = 0;
-    *(s32 *)((u8 *)arg0 + 0xC) = 0;
-    ((u8 *)arg0)[0x10] = 3;
-    ((u8 *)arg0)[0x18] = 3;
-    ((u8 *)arg0)[0x20] = 3;
-    ((u8 *)arg0)[0x28] = 3;
-    ((u8 *)arg0)[0x30] = 3;
+    *(s32 *)((u8 *)work + 0x0) = 0;
+    *(s32 *)((u8 *)work + 0x8) = 0;
+    *(s32 *)((u8 *)work + 0xC) = 0;
+    ((u8 *)work)[0x10] = 3;
+    ((u8 *)work)[0x18] = 3;
+    ((u8 *)work)[0x20] = 3;
+    ((u8 *)work)[0x28] = 3;
+    ((u8 *)work)[0x30] = 3;
     i = 0;
-    fp = D_8008DBE0;
+    list = D_8008DBE0;
     do {
-        (*fp++)(arg0);
+        (*list++)(work);
     } while (++i < 5);
     return 1;
 }
 
-/* Runs the weapon list of the debug display: marks the equipped entry, moves the cursor and draws the fourteen lines. */
+/* Debug menu list of the 14 weapons (right hand): up and down move, with repeat when held; circle marks a row. On
+   closing, equips the marked weapon and loads its file. */
 s32 func_80062CF0(void *arg) {
     typedef struct {
         s8 state;
@@ -258,7 +267,8 @@ s32 func_80062CF0(void *arg) {
     return 0;
 }
 
-/* Runs the item list of the debug display: marks the equipped entry, moves the cursor and draws the two lines. */
+/* Debug menu list of the left-hand weapon (NORMAL or BUSTER): up and down move, circle marks. On closing, equips
+   the marked one and loads its file. */
 s32 func_80063058(void *arg) {
     typedef struct {
         s8 state;
@@ -360,8 +370,8 @@ s32 func_80063058(void *arg) {
     return 0;
 }
 
-/* Debug menu line 2: picks one of two values with left/right, marks it on
-   confirm and copies it to the player's work when the line is left. */
+/* Debug menu list labelled HELMET or HAIR: the same controls. On closing, writes the choice to player byte 0x16A
+   and reloads the equipment files. */
 s32 func_80063334(void *arg) {
     typedef struct {
         s32 pad00;
@@ -452,8 +462,8 @@ s32 func_80063334(void *arg) {
     return 0;
 }
 
-/* Debug menu line 3: picks one of two values with left/right, marks it on
-   confirm and applies it (player layout) when the line is left. */
+/* Debug menu list labelled TYPE A or TYPE B: the same controls. On closing, loads that pad button layout and keeps
+   the number in Game_work byte 0x54. */
 s32 func_80063604(void *arg) {
     typedef struct {
         s32 pad00;
@@ -545,8 +555,8 @@ s32 func_80063604(void *arg) {
     return 0;
 }
 
-/* Debug menu line 4: picks one of two values with left/right, marks it on
-   confirm and copies it to the player's work when the line is left. */
+/* Debug menu list labelled SMALL or BIG: the same controls. On closing, writes 0 or 1 to player byte 0x16B (the
+   option bits) and reloads the equipment files. */
 s32 func_800638D8(void *arg) {
     typedef struct {
         s32 pad00;

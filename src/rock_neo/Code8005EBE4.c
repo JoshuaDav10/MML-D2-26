@@ -9,7 +9,8 @@ extern u8 D_800A38FA;
 extern u8 D_800A38FB;
 extern M2C_UNK Player_work;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Prepares the sub screen's work record: clears its first word and remembers the player's bytes 0x450 to
+ * 0x452 and the right weapon (0x170), so that changes can be seen on the way out. */
 void func_8005EBE4(void) {
     D_800A38F0 = 0;
     D_800A38F8 = M2C_FIELD(&Player_work, u8 *, 0x450);

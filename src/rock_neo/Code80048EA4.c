@@ -1,8 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Returns the height of the nearest floor under a position for a moving actor,
-   testing every map cell the actor touches until the height settles. */
+/* Returns the height of the floor under an object with a box (six s16, or 0 for a
+   point). Tests the cells around it until the height settles. A rise below 0 means
+   it moves up. Slabs with flag 0x8000 count only for the player's class. */
 s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
     typedef struct { s16 x, y, z, pad; } Pos_80048EA4;
     typedef struct { u16 top, bottom, shape, flags; } Slab_80048EA4;
@@ -106,7 +107,8 @@ s32 func_80048EA4(void *pos, void *offset, s32 rise, s32 kind) {
     return best + *(s16 *)0x1F80012E;
 }
 
-/* Returns the height of the nearest floor under a position, or 0x7FFF when there is none. */
+/* Returns the floor height at one point: a flat tile's level, or the highest slab
+   of the map block there that the point is not below; 0x7FFF when it has none. */
 s32 func_8004920C(void *arg) {
     typedef struct { s16 x, y, z, pad; } Pos_8004920C;
     typedef struct { u16 top, bottom, shape, flags; } Slab_8004920C;

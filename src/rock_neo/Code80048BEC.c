@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Returns the map cell index under a position, or 0 when it is outside the grid. */
+/* Index of the map cell (0x200 units square) under a position in the area's cell grid.
+ * Returns 0 outside the grid, which is also the index of the first cell. */
 s32 func_80048BEC(s16 *pos) {
     u16 width;
     u32 x;
@@ -20,7 +21,8 @@ found:
     return x + z * width;
 }
 
-/* Returns the map cell value under a position, or 0 when it is outside the grid. */
+/* Entry of the area's cell grid under a position, or 0 outside the grid. A positive entry
+ * is a map block number and a negative one a floor tile. */
 s32 func_80048C60(s16 *pos) {
     u32 x;
     u32 z;

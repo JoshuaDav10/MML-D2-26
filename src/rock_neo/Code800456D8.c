@@ -8,20 +8,24 @@ M2C_UNK func_80045AB4(void *);
 M2C_UNK func_80045BC8(void *);
 s32 rand();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_800456D8(void *arg0) {
+/* State 0 of effect kind 0x86 (a thrown piece of debris): sets bit 2 of byte 0 half the time, loads
+   the model for its variant, plays sound 0x9B, turns it once and tests whether a player is touching
+   it, then goes to state 1. */
+void func_800456D8(void *effect) {
     if (rand() & 1) {
-        M2C_FIELD(arg0, u8 *, 0) = (u8) (M2C_FIELD(arg0, u8 *, 0) | 2);
+        M2C_FIELD(effect, u8 *, 0) = (u8) (M2C_FIELD(effect, u8 *, 0) | 2);
     }
-    Obj_model_set(arg0, arg0 + 3);
-    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
-    Sound_call2(0x9B, arg0 + 0x38);
-    func_80045AB4(arg0);
-    func_80045BC8(arg0);
+    Obj_model_set(effect, effect + 3);
+    M2C_FIELD(effect, u8 *, 8) = (u8) (M2C_FIELD(effect, u8 *, 8) + 1);
+    Sound_call2(0x9B, effect + 0x38);
+    func_80045AB4(effect);
+    func_80045BC8(effect);
 }
 
-/* Moves a thrown piece, bounces it off the ground and draws it. */
-void func_80045750(u8 *arg) {
+/* State 1 of effect kind 0x86: moves the piece by its velocity and gravity, tumbles it and bounces it
+   off the map. A floor hit halves the vertical speed; once that is under 2 the piece is laid flat
+   and goes to state 2. Ends with the player touch test. */
+void func_80045750(u8 *effect) {
     typedef struct { s16 x, y, z, pad; } Vec_80045750;
     typedef struct {
         u8 pad0[0x2C]; s16 velX, velY, velZ; s16 accX, accY, accZ; s16 posX, posY, posZ; s16 spin;
@@ -31,40 +35,40 @@ void func_80045750(u8 *arg) {
     void RotMatrixY();
     void func_8004AC8C();
     extern s32 func_8004B5CC();
-    Actor_80045750 *actor = (Actor_80045750 *)arg;
+    Actor_80045750 *piece = (Actor_80045750 *)effect;
     Vec_80045750 next;
     Vec_80045750 prev;
     s32 hit;
 
-    prev = *(Vec_80045750 *)(arg + 0x38);
-    actor->velX += actor->accX;
-    actor->posX += actor->velX;
-    actor->velY += actor->accY;
-    actor->posY += actor->velY;
-    actor->velZ += actor->accZ;
-    actor->posZ += actor->velZ;
-    next = *(Vec_80045750 *)(arg + 0x38);
-    func_80045AB4(arg);
-    hit = func_8004B5CC(&next, &prev, 1, &D_8008A310[arg[0xA]]);
+    prev = *(Vec_80045750 *)(effect + 0x38);
+    piece->velX += piece->accX;
+    piece->posX += piece->velX;
+    piece->velY += piece->accY;
+    piece->posY += piece->velY;
+    piece->velZ += piece->accZ;
+    piece->posZ += piece->velZ;
+    next = *(Vec_80045750 *)(effect + 0x38);
+    func_80045AB4(effect);
+    hit = func_8004B5CC(&next, &prev, 1, &D_8008A310[effect[0xA]]);
     if (hit != 0) {
-        actor->posX = next.x;
-        actor->posY = next.y;
-        actor->posZ = next.z;
+        piece->posX = next.x;
+        piece->posY = next.y;
+        piece->posZ = next.z;
         if (hit & 0x1000) {
-            actor->spin >>= 1;
-            if ((actor->velY >> 1) < 2) {
-                arg[0xB] = 1;
-                arg[8]++;
-                actor->velY = 0;
-                *(s16 *)(arg + 0x1A) = *(s16 *)(arg + 0x1C) = *(s16 *)(arg + 0x1E) = *(s16 *)(arg + 0x22) =
-                    *(s16 *)(arg + 0x24) = *(s16 *)(arg + 0x26) = 0;
-                *(s16 *)(arg + 0x18) = *(s16 *)(arg + 0x20) = *(s16 *)(arg + 0x28) = actor->spin;
-                RotMatrixY(*(s16 *)(arg + 0xC), arg + 0x18);
+            piece->spin >>= 1;
+            if ((piece->velY >> 1) < 2) {
+                effect[0xB] = 1;
+                effect[8]++;
+                piece->velY = 0;
+                *(s16 *)(effect + 0x1A) = *(s16 *)(effect + 0x1C) = *(s16 *)(effect + 0x1E) = *(s16 *)(effect + 0x22) =
+                    *(s16 *)(effect + 0x24) = *(s16 *)(effect + 0x26) = 0;
+                *(s16 *)(effect + 0x18) = *(s16 *)(effect + 0x20) = *(s16 *)(effect + 0x28) = piece->spin;
+                RotMatrixY(*(s16 *)(effect + 0xC), effect + 0x18);
             }
-            actor->velY >>= 1;
+            piece->velY >>= 1;
         }
-        func_8004AC8C(arg + 0x2C, hit);
+        func_8004AC8C(effect + 0x2C, hit);
     }
-    func_80045BC8(arg);
+    func_80045BC8(effect);
 }
 

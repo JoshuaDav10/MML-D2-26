@@ -10,7 +10,7 @@ extern s32 D_800BBE40;
 extern s32 D_800BBE44;
 extern s32 D_800BBE48;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Takes the boss life gauge off the screen: clears the status display's sixth panel. */
 void func_8005D87C(void) {
     D_800BBE2C = 0;
     D_800BBE30 = 0;
@@ -22,8 +22,9 @@ void func_8005D87C(void) {
     D_800BBE48 = 0;
 }
 
-/* Releases voice slot 0 if it is idle and the caller asks; returns whether it is free or busy. */
-s32 func_8005D8C4(s32 release)
+/* Returns 1 when the life alarm is up, and raises it when it is down and raise is non-zero. Returns 0 while
+ * the ward timer runs, or when the alarm is down and raise is 0. */
+s32 func_8005D8C4(s32 raise)
 {
     extern s8 D_800BBD82;
     extern s8 D_800BBD83;
@@ -36,7 +37,7 @@ s32 func_8005D8C4(s32 release)
         return 0;
     }
     if (D_800BBD85 == 0 || D_800BBD85 == 3) {
-        if (release != 0) {
+        if (raise != 0) {
             func_8005D4F8();
             D_800BBD82 = 0;
             D_800BBD83 = 0;

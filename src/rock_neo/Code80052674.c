@@ -3,7 +3,11 @@
 /* Keep these routines in link order. */
 #define actor ((Actor_80052674 *)arg0)
 #define base ((Actor_80052674 *)arg1)
-/* Finds the highest floor at or below an actor among another object's collision boxes and puts the test point on it. */
+/* Finds the highest box top of another object (base) that the actor is over and not below.
+   point is the place on base that its boxes are measured from. With flags 0 the test is done
+   in base's turned frame. Returns 0 when there is none or the actor is more than 32 units
+   above it; otherwise the height is left in D_80098AC4 (16.16). y grows downwards. flat is
+   not used. */
 s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
     typedef struct {
         s32 x;
@@ -124,7 +128,10 @@ s32 func_80052674(void *arg0, void *arg1, void *arg2, s32 flags, s32 flat) {
 #undef actor
 #undef base
 
-/* Moves an actor carried by another object and applies the corrected position on each hit axis. */
+/* Tests an actor against the collision boxes of another object and pushes it out. index picks
+   a point of that object (-1: the object itself). Writes the corrected axes of the actor's
+   position and returns the bits of func_80052B04, or 0 when the actor is not over the
+   boxes. */
 s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
     typedef struct {
         s32 x;
@@ -190,7 +197,11 @@ s32 func_80052970(void *arg0, void *arg1, s32 index, s32 flags) {
 #define PAD_80052B04(address) (*(u16 *)(address))
 #define PADS_80052B04(address) (*(s16 *)(address))
 #define ABS_80052B04(value) ((value) < 0 ? -(value) : (value))
-/* Pushes a moving point out of another object's collision boxes and reports which axes were corrected. */
+/* Pushes a moving point out of another object's collision boxes, in at most nine passes.
+   Returns 0 for no contact, 0x80000000 when it cannot be resolved, else the main direction
+   (1 to 6) in the low byte and bits 0x100 to 0x2000 for the axes corrected. With flags 0 it
+   works in the object's turned frame. Slabs with flag bit 0x8000 are skipped unless flat is
+   0x8000, which callers set for the player only. */
 s32 func_80052B04(void *arg0, void *arg1, void *arg2, void *arg3, s32 flags, s32 flat) {
     typedef struct {
         s32 x;
@@ -429,7 +440,9 @@ clear:
 #undef PADS_80052B04
 #undef ABS_80052B04
 
-/* Carries an actor along with the object it stands on, including the object's rotation. */
+/* Carries an actor along with the object it stands on: adds the object's movement since the
+   last frame, turns the actor about it if it turned, and adds the change of heading. Nothing
+   is done for an object with id 0x80 or more. */
 void func_80053158(void *arg0, void *arg1) {
     typedef struct {
         s32 x;
@@ -492,7 +505,8 @@ void func_80053158(void *arg0, void *arg1) {
     }
 }
 
-/* Carries the player's second position along with the object it stands on, including the object's rotation. */
+/* The same as func_80053158 for the player's place (0x428), the position a scene holds the
+   player at, and its heading at 0x442. */
 void func_8005331C(void *arg0, void *arg1) {
     typedef struct {
         s32 x;
@@ -562,7 +576,9 @@ void func_8005331C(void *arg0, void *arg1) {
     }
 }
 
-/* Adds a carrying object's translation and rotation to a pending position. */
+/* Moves the actor's previous position (result) by the movement and turn of the object that
+   carries it, so that the box test sees only the actor's own movement. now and before are a
+   point of that object, start the actor's position now. */
 void func_800534E0(void *arg0, void *unused, void *now, void *before, void *start, void *result) {
 #define p ((Vec_800534E0 *)now)
 #define s ((Vec_800534E0 *)result)
@@ -619,7 +635,8 @@ void func_800534E0(void *arg0, void *unused, void *now, void *before, void *star
 #undef s
 }
 
-/* Fetches the current and previous positions of an actor or of one of its sub-points. */
+/* Fetches an object's position and previous position as 16.16. With an index of 0 or more it
+   uses that point of the list at 0x180 instead, moved back by as much as the object moved. */
 void func_800536B0(void *arg, void *now, void *before, s32 index) {
     typedef struct {
         s32 x;

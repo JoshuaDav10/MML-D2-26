@@ -2,6 +2,7 @@
 
 extern void (*D_8008A0C4[])(void);
 
-void func_80042734(s8 *o) {
-    D_8008A0C4[o[0x171]]();
+/* Runs the routine of the weapon in the left hand (player byte 0x171). */
+void func_80042734(s8 *pl) {
+    D_8008A0C4[pl[0x171]]();
 }

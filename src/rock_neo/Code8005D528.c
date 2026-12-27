@@ -5,7 +5,8 @@ extern s8 D_800BBD81;
 extern u8 D_800BBD85;
 extern u8 D_800BBD87;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Sends the life gauge's face icon back to its first picture (state 3), when it shows or is changing
+   to the other one and is not locked. Probably the end of a caller's face. */
 void func_8005D528(void) {
     if ((D_800BBD87 != 1) && ((u32) (D_800BBD85 - 1) < 2U)) {
         D_800BBD85 = 3;
@@ -13,7 +14,8 @@ void func_8005D528(void) {
     }
 }
 
-/* Claims a free slot (entries 2-4) and starts it at (x, y) for the given owner. */
+/* Claims a free life bar (panels 2 to 4) for `owner` at (x, y); `kind`: low 4 bits the look, high 4
+   bits how far the life is shifted down. The bar's colour is left as it was. */
 void func_8005D574(s32 owner, s16 x, s16 y, s8 kind)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D574;
@@ -39,7 +41,7 @@ found:
     }
 }
 
-/* Claims a free slot (entries 2-4) and starts it with an extra parameter. */
+/* As func_8005D574, and also sets the bar's colour (`extra`, an RGB word). */
 void func_8005D620(s32 owner, s16 x, s16 y, s8 kind, s32 extra)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D620;
@@ -68,7 +70,7 @@ found:
     }
 }
 
-/* Clears the slot (entries 2-4) that belongs to the given owner. */
+/* Frees the life bar that belongs to `owner`, if it has one. */
 void func_8005D6E8(s32 owner)
 {
     typedef struct { s8 state; u8 pad01[3]; s32 w04; s32 w08; s32 w0C; s32 w10; s32 w14; s32 w18; s32 w1C; s32 owner; } Slot_8005D6E8;
@@ -96,7 +98,7 @@ found:
     ((s32 *)&Hud_panel_work[n])[7] = 0;
 }
 
-/* Empties all three slots and resets the count. */
+/* Frees all three life bars. */
 void func_8005D7C0(void)
 {
     typedef struct { s32 w[9]; } Slot_8005D7C0;

@@ -2,7 +2,8 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Starts the actor's action: copies the start position from its owner and plays a sound. */
+/* First frame of weapon 0's shot (kind 0x80): takes the arm side from the s16 at 0x1A, copies
+   that muzzle point of the owner, gives it 11 frames, adds the hit and plays sound 0x96. */
 void func_800433FC(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800433FC;
     extern u8 *Obj_work_get();
@@ -31,7 +32,8 @@ void func_800433FC(u8 *actor) {
     Sound_call2(0x96, actor + 0x14);
 }
 
-/* Follows the owner's position, counts the actor down and checks for a hit. */
+/* One frame of weapon 0's shot: ends after its 11 frames; on a touch spawns effect 0x84, moves
+   to the next mode and sets the owner's word at 0x198; else adds the hit again. */
 void func_800434F0(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800434F0;
     extern u8 *Obj_work_get();
@@ -57,13 +59,14 @@ void func_800434F0(u8 *actor) {
 M2C_UNK Pl_shot_free(void *);
 void *Obj_work_get(u8);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_800435BC(void *arg0) {
-    M2C_FIELD(Obj_work_get(M2C_FIELD(arg0, u8 *, 0xC)), s32 *, 0x198) = 0;
-    Pl_shot_free(arg0);
+/* Last mode of weapon 0's shot: clears the owner's word at 0x198 and frees the shot. */
+void func_800435BC(void *shot) {
+    M2C_FIELD(Obj_work_get(M2C_FIELD(shot, u8 *, 0xC)), s32 *, 0x198) = 0;
+    Pl_shot_free(shot);
 }
 
-/* Puts the actor on its owner's muzzle point and draws its trail. */
+/* Puts the shot on the owner's muzzle of the side that fired and adds a hit capsule from last
+   frame's point to it; with 0x6000 or 0x4000 by the owner id. */
 void func_800435F8(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800435F8;
     extern void *Obj_work_get(u8);
@@ -91,7 +94,7 @@ void func_800435F8(u8 *actor) {
     *(Vec_800435F8 *)(actor + 0x2C) = *(Vec_800435F8 *)(actor + 0x14);
 }
 
-/* Spawns an effect object at the actor's position. */
+/* Spawns effect 0x84 at the shot's position. */
 void func_80043740(u8 *actor) {
     extern u8 *Effect_alloc();
     u8 *child = Effect_alloc();
@@ -109,13 +112,16 @@ void func_80043740(u8 *actor) {
 M2C_UNK func_80051BAC(void *);
 extern s32 (*D_8008A0D8[])();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_800437A8(void *arg0) {
-    D_8008A0D8[M2C_FIELD(arg0, u8 *, 8)]();
-    func_80051BAC(arg0);
+/* Each frame of weapon 1's shot (kind 0x81): runs the routine for its mode (byte 8), then
+   queues it for the test against solid objects. */
+void func_800437A8(void *shot) {
+    D_8008A0D8[M2C_FIELD(shot, u8 *, 8)]();
+    func_80051BAC(shot);
 }
 
-/* Fires the shot: sets its velocity from the facing angle and its drawing parameters. */
+/* First frame of weapon 1's shot: velocity from the heading and the aim pitch at the speed of
+   the distance level, look and size from the attack level; restarts the weapon's ammo refill
+   wait. */
 void func_800437F8(u8 *actor) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800437F8;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800437F8;
@@ -194,7 +200,9 @@ void func_800437F8(u8 *actor) {
     Sound_call2(0x9A, actor + 0x14);
 }
 
-/* Moves the homing shot one step: steers toward its target and removes it on a hit or timeout. */
+/* One frame of weapon 1's shot: ends on a hit or when its range runs out; a homing shot (byte
+   3 0x80 or more) turns toward its aim point, less sharply as it ages, and gives up homing
+   after 8 frames. */
 void func_80043A8C(u8 *actor) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80043A8C;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80043A8C;

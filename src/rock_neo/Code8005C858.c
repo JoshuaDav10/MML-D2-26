@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* func_8005C858 — the whole body is `jr $ra; nop`, i.e. an empty function.
- * Most likely a stubbed-out hook the developers left in place, or a
- * table entry that has to exist but does nothing. */
+/* Mode 1 of the status display's life panel: does nothing. */
 void func_8005C858(void) {
 }

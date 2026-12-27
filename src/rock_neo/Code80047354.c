@@ -1,7 +1,10 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Sets up an explosion effect: picks its speed by kind, clears its matrix and spawns its children. */
+/* Mode 0 of effect kind 0x88, an explosion. Variant 0xFF (byte 3) is an animated
+   sprite with debris. Others set a growth speed by the low nibble and a model; bit
+   0x20 adds a camera swing and two blasts; sound 0xA1 unless the variant was 0xFE.
+   The distance to the player is computed and not used. */
 void func_80047354(u8 *actor) {
     typedef struct { s16 speed, accel; } Motion_80047354;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80047354;
@@ -18,7 +21,7 @@ void func_80047354(u8 *actor) {
     extern s32 func_8004920C();
     s32 kind;
     Motion_80047354 *motion;
-    u8 *child;
+    u8 *blast;
     u8 *pos;
 
     if (actor[3] == 0xFF) {
@@ -115,19 +118,19 @@ void func_80047354(u8 *actor) {
         kind = 2;
         Obj_model_set(actor, &kind);
         Camera_swing_set(0x1E);
-        child = Effect_alloc();
-        if (child != 0) {
-            child[0] = 5;
-            child[2] = 0x80;
-            child[3] = 5;
-            *(Vec_80047354 *)(child + 0x38) = *(Vec_80047354 *)(actor + 0x38);
+        blast = Effect_alloc();
+        if (blast != 0) {
+            blast[0] = 5;
+            blast[2] = 0x80;
+            blast[3] = 5;
+            *(Vec_80047354 *)(blast + 0x38) = *(Vec_80047354 *)(actor + 0x38);
         }
-        child = Effect_alloc();
-        if (child != 0) {
-            child[0] = 5;
-            child[2] = 0x80;
-            child[3] = 6;
-            *(Vec_80047354 *)(child + 0x38) = *(Vec_80047354 *)(actor + 0x38);
+        blast = Effect_alloc();
+        if (blast != 0) {
+            blast[0] = 5;
+            blast[2] = 0x80;
+            blast[3] = 6;
+            *(Vec_80047354 *)(blast + 0x38) = *(Vec_80047354 *)(actor + 0x38);
         }
     } else {
         switch (actor[3] & 0xF) {
@@ -163,25 +166,28 @@ void func_80047354(u8 *actor) {
     }
 }
 
-/* Runs the effect's update and draws its sprite in the colour its kind asks for. */
-void func_800476A4(u8 *actor) {
+/* Mode 1 of effect kind 0x88: runs the routine for byte 9 and adds a hit sphere
+   of half the size. Variant bit 0x40 and variant 6 use other hit values. */
+void func_800476A4(u8 *effect) {
     extern void (*D_8008A718[])();
     extern u8 D_800986D8[];
     void Hit_sphere_add();
     u8 flags;
 
-    D_8008A718[actor[9]](actor);
-    flags = actor[3];
+    D_8008A718[effect[9]](effect);
+    flags = effect[3];
     if (flags & 0x40) {
-        Hit_sphere_add(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xA000, actor[1], D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add(effect + 0x38, *(s16 *)(effect + 0x3E) / 2, 0, 0xA000, effect[1], D_800986D8, 0x10000008, 0, 0x80);
     } else if (flags == 6) {
-        Hit_sphere_add(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xC000, actor[1], D_800986D8, 0x30000000, 0, 0x80);
+        Hit_sphere_add(effect + 0x38, *(s16 *)(effect + 0x3E) / 2, 0, 0xC000, effect[1], D_800986D8, 0x30000000, 0, 0x80);
     } else {
-        Hit_sphere_add(actor + 0x38, *(s16 *)(actor + 0x3E) / 2, 0, 0xC000, actor[1], D_800986D8, 0x10000008, 0, 0x80);
+        Hit_sphere_add(effect + 0x38, *(s16 *)(effect + 0x3E) / 2, 0, 0xC000, effect[1], D_800986D8, 0x10000008, 0, 0x80);
     }
 }
 
-/* Grows, slows and fades a flash ring by its kind, then turns its scaled matrix. */
+/* Grows the explosion for one frame: the speed changes the size and the grey level
+   fades as its variant says; when done it goes on to the next mode. The matrix is
+   scaled to the size and turned about Y. */
 void func_800477A0(u8 *arg) {
     typedef struct { s16 speed, accel; } Motion_800477A0;
     typedef union { s32 word[8]; s16 half[16]; } Matrix_800477A0;

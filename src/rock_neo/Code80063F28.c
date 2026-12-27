@@ -2,10 +2,12 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Closes one screen effect slot, or all of them when the id is negative. */
+/* Closes screen sprite slot `id`; a negative id closes all four and sends the objects' work flag 2.
+   The loop ORs each slot's `locked` into its own counter, so after it the test is always true:
+   probably meant as a separate "any slot locked" flag. */
 void Game_logo_kill(s32 id)
 {
-    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 sound; s8 layer; u8 pad6[2]; s32 data; } Logo_80063F28;
+    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80063F28;
     extern Logo_80063F28 D_800C3528[];
     void Obj_work_flag_change();
     void func_80063EF0();
@@ -30,23 +32,24 @@ void Game_logo_kill(s32 id)
     }
 }
 
-/* Opens a screen effect slot from the effect table. */
+/* Opens screen sprite slot `id` with a row of the definition table. `request`: bits 0-7 the row,
+   bits 16-23 the drawing layer; unless bit 31 is set the slot also sends the objects' work flag 1. */
 void func_80063FC0(s32 id, s32 request)
 {
-    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 sound; s8 layer; u8 pad6[2]; s32 data; } Logo_80063FC0;
-    typedef struct { u16 type; u16 sound; s32 data; } Def_80063FC0;
+    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80063FC0;
+    typedef struct { u16 type; u16 page; s32 data; } Def_80063FC0;
     extern Logo_80063FC0 D_800C3528[];
     extern Def_80063FC0 D_8008ECDC[];
     void Obj_work_flag_change();
     Logo_80063FC0 *slot = &D_800C3528[id];
-    s32 n;
+    s32 number;
 
-    n = request & 0xFF;
+    number = request & 0xFF;
     slot->active = 1;
     slot->layer = request >> 16;
-    slot->sound = D_8008ECDC[n].sound;
-    slot->type = D_8008ECDC[n].type;
-    slot->data = D_8008ECDC[n].data;
+    slot->page = D_8008ECDC[number].page;
+    slot->type = D_8008ECDC[number].type;
+    slot->data = D_8008ECDC[number].data;
     if (request >= 0) {
         slot->locked = 1;
         Obj_work_flag_change(0x3FF, 1);
@@ -55,10 +58,11 @@ void func_80063FC0(s32 id, s32 request)
     }
 }
 
-/* Runs the handler of every open screen effect slot. */
+/* Draws every open screen sprite slot through the routine for its type (0 plain list, 1 icon list);
+   does nothing while D_80098824 is set. */
 void func_80064060(void)
 {
-    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 sound; s8 layer; u8 pad6[2]; s32 data; } Logo_80064060;
+    typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; s32 data; } Logo_80064060;
     extern Logo_80064060 D_800C3528[];
     extern void (*D_8008DD64[])();
     extern s32 D_80098824[];
@@ -75,7 +79,8 @@ void func_80064060(void)
     }
 }
 
-/* Draws the sprite list of one screen effect slot (with blinking and gauge stretching) into its layer. */
+/* Draws a slot's list of sprites into its layer. The high byte of a part's flags: 1 blinks fast,
+   2 blinks by play time, 3 stretches the part by the player's s16 at 0xB0 (maximum life) above 0x50. */
 void func_800640F0(void *arg)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800640F0;
@@ -137,7 +142,9 @@ void func_800640F0(void *arg)
     *(Sprt_800640F0 **)0x1F800070 = prim;
 }
 
-/* Draws the icon list of one screen effect slot: each icon depends on event flags, counters or the player's items. */
+/* Draws a slot's icon list on a six-column grid. Each part names an event flag and a way to choose the
+   picture: by that flag and the two after it, by the two digits of Game_work 0x7C or 0x7D, or by the
+   player's bytes 0x16A to 0x16C. */
 void func_8006430C(void *arg)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8006430C;
@@ -276,7 +283,8 @@ void func_8006430C(void *arg)
     *(Sprt_8006430C **)0x1F800070 = prim;
 }
 
-/* Points the message tables at the set for the current game mode. */
+/* Picks the object parameter tables (actor, big actor, shot and one more) for the difficulty:
+   difficulty 2 (Game_work 0x5B) has its own set. */
 void func_8006471C(void)
 {
     extern u8 Game_work[];
@@ -312,7 +320,8 @@ extern s32 D_8009871C;
 extern s32 D_80098720;
 extern s32 D_80098724;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Opens and enables the memory card events (four of class SwCARD, four of HwCARD) and starts the
+   card system. */
 void func_8006479C(void) {
     func_8007FF70();
     D_80098708 = OpenEvent(0xF4000001, 4, 0x2000, 0);
@@ -337,7 +346,7 @@ void func_8006479C(void) {
     _bu_init();
 }
 
-/* Waits for one of the four memory card events and says which came. */
+/* Waits for a software card event: 0 done, 1 time-out (no card), 2 new card, 3 error. */
 s32 func_8006491C(void)
 {
     extern s32 D_80098708, D_80098710, D_80098714, D_8009870C;
@@ -358,7 +367,7 @@ s32 func_8006491C(void)
     }
 }
 
-/* Waits for one of the four memory card events and says which came. */
+/* Waits for a hardware card event: 0 done, 1 time-out (no card), 2 new card, 3 error. */
 s32 func_80064984(void)
 {
     extern s32 D_80098718, D_80098720, D_8009871C, D_80098724;
@@ -381,7 +390,7 @@ s32 func_80064984(void)
 
 M2C_UNK TestEvent(s32);
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Tests the four software card events once, which clears any that are pending. */
 void func_800649EC(void) {
     TestEvent(D_80098708);
     TestEvent(D_80098710);
@@ -389,7 +398,7 @@ void func_800649EC(void) {
     TestEvent(D_80098714);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Tests the four hardware card events once, which clears any that are pending. */
 void func_80064A34(void) {
     TestEvent(D_80098718);
     TestEvent(D_80098720);
@@ -397,31 +406,32 @@ void func_80064A34(void) {
     TestEvent(D_80098724);
 }
 
-/* Checks the memory card in a port and loads its directory; returns a status code. */
+/* Checks the card in a port and loads its directory; a new card is cleared first.
+   Returns 0 ready, 1 no card, 3 error, 4 still "new" after loading (taken to be unformatted). */
 s32 func_80064A7C(s32 port)
 {
     void VSync();
     s32 _card_clear();
     void _card_load();
     s32 func_80064984();
-    s32 result;
-    s32 chan;
+    s32 status;
+    s32 channel;
 
     VSync(0);
 retry:
-    chan = port << 4;
+    channel = port << 4;
     func_800649EC();
-    _card_info(chan);
-    result = func_8006491C();
-    if (result == 3) {
+    _card_info(channel);
+    status = func_8006491C();
+    if (status == 3) {
         return 3;
     }
-    if (result == 1) {
+    if (status == 1) {
         return 1;
     }
-    if (result == 2) {
+    if (status == 2) {
         func_80064A34();
-        if (_card_clear(chan) != 1) {
+        if (_card_clear(channel) != 1) {
             goto retry;
         }
         if (func_80064984() != 0) {
@@ -431,33 +441,34 @@ retry:
     func_800649EC();
     _card_load(port << 4);
     VSync(0x48);
-    result = func_8006491C();
-    if (result == 2) {
+    status = func_8006491C();
+    if (status == 2) {
         return 4;
     }
-    return result ? 3 : 0;
+    return status ? 3 : 0;
 }
 
 M2C_UNK _card_info(s32);
 s32 func_8006491C();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-s32 func_80064B60(s32 arg0) {
-    s32 temp_v0;
-    s32 var_v0;
+/* Is there a card in the port? 0 on time-out, 1 when the card answers (done or new), -1 on error. */
+s32 func_80064B60(s32 port) {
+    s32 event;
+    s32 result;
 
-    _card_info(arg0 * 0x10);
-    temp_v0 = func_8006491C();
-    if (temp_v0 == 1) {
+    _card_info(port * 0x10);
+    event = func_8006491C();
+    if (event == 1) {
         return 0;
     }
-    if ((temp_v0 == 2) || (var_v0 = -1, (temp_v0 == 0))) {
-        var_v0 = 1;
+    if ((event == 2) || (result = -1, (event == 0))) {
+        result = 1;
     }
-    return var_v0;
+    return result;
 }
 
-/* Asks the memory card in a port for its state. */
+/* Asks for the card's state: returns 0 for time-out, 1 for done, 2 for new card, -1 for error.
+   No caller is known. */
 s32 func_80064BB4(s32 port)
 {
     s32 event;
@@ -476,7 +487,7 @@ s32 func_80064BB4(s32 port)
     return -1;
 }
 
-/* Returns the number of free blocks on the memory card in a port. */
+/* Returns the free blocks on the card: 15 blocks of 8 KB less the sizes of the files found. */
 u32 func_80064C08(s32 port)
 {
     typedef struct { char name[20]; s32 attr; s32 size; s32 next; s32 head; char system[4]; } Dir_80064C08;
@@ -505,7 +516,8 @@ u32 func_80064C08(s32 port)
     return (u32)left >> 13;
 }
 
-/* Fills in a memory card file header: magic, title, colour table and icon. */
+/* Fills in a save file's header: "SC", one icon frame, one block, the 64-byte title, the icon's
+   colour table (at 0x60) and its picture (at 0x80). */
 void func_80064CB8(u8 *header, u8 *src) {
     extern u8 D_8008F9BC[];
     extern u8 D_8008FA3C[];
@@ -536,7 +548,8 @@ void func_80064CB8(u8 *header, u8 *src) {
     }
 }
 
-/* Writes a save file to the memory card, creating it when it does not exist. */
+/* Writes `size` bytes to a file on the card, creating it first when needed. Returns 0 on success,
+   2 when there are not enough free blocks, -1 on another failure, else the card check's status. */
 s32 func_80064D74(s32 port, char *name, void *buf, s32 size)
 {
     extern char *D_8008FA5C[];
@@ -585,7 +598,8 @@ s32 func_80064D74(s32 port, char *name, void *buf, s32 size)
     return 0;
 }
 
-/* Reads a save file from the memory card. */
+/* Reads `size` bytes of a card file. Returns 0 on success, 2 when it cannot be opened and the card
+   lacks room for it, -1 when it cannot be opened otherwise, 3 on a read error, else the card status. */
 s32 func_80064EA4(s32 port, char *name, void *buf, s32 size)
 {
     extern char *D_8008FA5C[];
@@ -624,7 +638,8 @@ s32 func_80064EA4(s32 port, char *name, void *buf, s32 size)
     return 0;
 }
 
-/* Formats the memory card in a port; returns -1 on failure. */
+/* Formats the card in a port; returns -1 when there is no card before or after, else 0.
+   The result of format() itself is not tested. */
 s32 func_80064F8C(s32 port)
 {
     extern char *D_8008FA5C[];
@@ -637,7 +652,8 @@ s32 func_80064F8C(s32 port)
     return func_80064A7C(port) == 1 ? -1 : 0;
 }
 
-/* Writes a test sector to the memory card and reports whether it worked. */
+/* Writes a buffer starting FF FF over sector 0, the card's header, which should leave the card
+   unformatted. Returns 1 when the write finishes. No caller is known. */
 s32 func_80064FF0(s32 port)
 {
     extern u8 D_8009AB30[];
@@ -657,7 +673,8 @@ s32 func_80064FF0(s32 port)
     return func_80064984() == 0;
 }
 
-/* Packs the current game and player state into the save buffer. */
+/* Packs the save file into Io_buf: header and title, the game's fields, the player's fields, the item
+   lists, the story flags and the map state. */
 void func_80065064(void)
 {
     typedef struct { u16 x, y, z, w; } Vec_80065064;
@@ -772,7 +789,8 @@ void func_80065064(void)
             sum[2] += word ^ (save[SEED] + i); \
         } \
     }
-/* Signs each section of the save buffer: a random word, three checksums, and a total over all sections. */
+/* Signs the six sections of the save buffer: a random word and three checksums each, then a total
+   over all of them. func_80065E08 checks the same sums. */
 void func_80065384(void) {
     extern u32 Io_buf[];
     s32 rand();
@@ -831,7 +849,8 @@ void func_80065384(void) {
 #undef CLEAR_80065384
 #undef ADD_80065384
 
-/* Restores the game state from the loaded save buffer. */
+/* Restores Game_work from the loaded save and asks for the change to the saved stage and area.
+   The player, flags and map are restored elsewhere. */
 void func_80065AA8(void)
 {
     typedef struct { u16 x, y, z, w; } Vec_80065AA8;
@@ -1016,7 +1035,8 @@ s32 func_80065E08(void) {
 #undef CLEAR_80065E08
 #undef ADD_80065E08
 
-/* Resets the game state for a new game. */
+/* Sets Game_work up for a new game (counters and timers cleared, 0x60 to 0x80) and asks for the fade
+   of the first area change. */
 void func_800664BC(void)
 {
     typedef struct { u8 pad0[0xC]; s32 time; u8 pad10[0xC]; s32 x1C, x20, x24, x28, x2C, x30, x34, x38, x3C; u16 x40, x42, x44, x46, x48, x4A; s32 x4C; u16 x50; u8 pad52[8]; u8 x5A; u8 pad5B[5]; u16 x60, x62; s32 x64; u8 pad68[0x10]; s8 x78, x79, x7A, x7B, x7C, x7D; u8 pad7E[4]; s8 x82; } Game_800664BC;

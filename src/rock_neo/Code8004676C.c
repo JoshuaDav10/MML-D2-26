@@ -10,8 +10,10 @@ typedef struct {
     u16 x34;
 } OBJ;
 
-void func_8004676C(OBJ *o) {
-    o->x2E = -0x28;
-    o->x34 = 5;
-    o->x8 = o->x8 + 1;
+/* Mode 5 of effect kind 0x87 (pickups): sets the velocity and pull at 0x2E and 0x34 (upward Y, 5 a frame)
+ * and goes to the next mode. */
+void func_8004676C(OBJ *effect) {
+    effect->x2E = -0x28;
+    effect->x34 = 5;
+    effect->x8 = effect->x8 + 1;
 }

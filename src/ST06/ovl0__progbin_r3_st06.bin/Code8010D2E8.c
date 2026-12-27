@@ -230,10 +230,10 @@ extern ActorFixed D_8012BA20;
 s32 Vec_heading(ActorVector *, ActorVector *);
 void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
-/* If this is the actor the player is talking to, holds the player still, aims the
- * camera at the actor's head and returns 1. */
-s32 func_8010D8A4(UpdateActor *update) {
-    NpcActor *actor = (NpcActor *)update;
+/* If the player has examined this actor: sets its turn rate to 1/8 of the gap to the player, holds the
+ * player (clears flag 2, sets bit 0x40 of 0xBD), starts a camera shot of the head and returns 1. */
+s32 func_8010D8A4(UpdateActor *base) {
+    NpcActor *actor = (NpcActor *)base;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
     if (Player_examine_obj == actor) {
@@ -264,12 +264,14 @@ void Actor14_r1_main(UpdateActor *arg0) {
     }
 }
 
-void func_8010DA68(u8 *work) {
-    D_80125198[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void func_8010DA68(u8 *obj) {
+    D_80125198[obj[0x8]](obj);
 }
 
-void func_8010DAA4(u8 *work) {
-    D_801251A4[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void func_8010DAA4(u8 *obj) {
+    D_801251A4[obj[0x8]](obj);
 }
 
 #include "stage_actor_history_8010dae0.h"
@@ -473,8 +475,9 @@ void Actor14_r2_main(UpdateActor *actor) {
     }
 }
 
-void func_8010E0E0(u8 *work) {
-    D_801251CC[work[0x8]](work);
+/* Entry: runs the mode routine. */
+void func_8010E0E0(u8 *obj) {
+    D_801251CC[obj[0x8]](obj);
 }
 
 extern s16 D_8012BA38;

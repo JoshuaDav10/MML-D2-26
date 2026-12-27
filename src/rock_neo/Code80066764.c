@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Shows the save-menu prompt and handles the player's answer. */
+/* Memory card menu, step 0: asks which card to use. Answer 0 or 1 is kept as the card port
+   and leads to the card scan; answer 2 sets mode 3, which leaves the menu. Mode is 1 when
+   saving and 2 when loading. */
 s32 func_80066764(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066764;
@@ -46,7 +48,10 @@ s32 func_80066764(void *arg)
     return 1;
 }
 
-/* Checks the chosen card: reads the header of each of the five saves and fills in its place name and play time. */
+/* Menu step 1: reads the header of each of the five save files on the chosen card and fills in
+   the place name and play time of each row. Goes on to the no card (2), no room (3),
+   unformatted (4) or nothing to load (6) step, otherwise to the file list (5). A damaged file
+   is announced first. */
 s32 func_8006689C(void *arg)
 {
     typedef struct {
@@ -78,8 +83,8 @@ s32 func_8006689C(void *arg)
     s16 result;
     s16 i;
     s16 j;
-    s16 noCard;
-    s16 noFile;
+    s16 empty;
+    s16 noRoom;
 
     switch (menu->state.s.b) {
     case 0:
@@ -97,15 +102,15 @@ s32 func_8006689C(void *arg)
         break;
     case 1:
         if (--menu->delay == 0) {
-            noFile = 0;
-            noCard = 0;
+            noRoom = 0;
+            empty = 0;
             for (i = 0; i < 5; i++) {
                 slot = &D_800BAF38[i];
                 result = func_80064EA4(D_80098A48, D_800980AC[i], slot, 0x180);
                 switch (result) {
                 case -1:
                     slot->status = 1;
-                    noCard++;
+                    empty++;
                     break;
                 case 0:
                     for (j = 0; j < 13; j++) {
@@ -121,8 +126,8 @@ s32 func_8006689C(void *arg)
                     menu->state.h = 0;
                     return 0;
                 case 2:
-                    noFile++;
-                    if (noFile == 5) {
+                    noRoom++;
+                    if (noRoom == 5) {
                         menu->step = 3;
                         menu->state.h = 0;
                         return 0;
@@ -153,7 +158,7 @@ s32 func_8006689C(void *arg)
                     return 0;
                 }
             }
-            if (menu->mode == 2 && noCard == 5) {
+            if (menu->mode == 2 && empty == 5) {
                 menu->step = 6;
                 menu->state.h = 0;
                 return 0;
@@ -180,7 +185,8 @@ s32 func_8006689C(void *arg)
     return 1;
 }
 
-/* Shows a confirmation message and returns to the first step when it closes. */
+/* Menu step 2: the message for no card in the chosen port. Returns to the card question
+   when the message closes. */
 s32 func_80066D60(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066D60;
@@ -213,7 +219,8 @@ s32 func_80066D60(void *arg)
     return 1;
 }
 
-/* Shows a confirmation message and returns to the first step when it closes. */
+/* Menu step 3: the message for a card with none of the game's files and no room for one; the
+   text differs between saving and loading. Returns to the card question when it closes. */
 s32 func_80066E48(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066E48;
@@ -247,7 +254,9 @@ s32 func_80066E48(void *arg)
     return 1;
 }
 
-/* Runs the load step of the save menu: reads the chosen card and reports the result. */
+/* Menu step 4: the card is not formatted. When loading it only says so. When saving it offers
+   to format the card; answer 0 formats it, shows how that went and goes back to the card scan.
+   The card is polled every 30 frames while the question is up. */
 s32 func_80066F40(void *arg)
 {
     typedef struct {
@@ -334,7 +343,10 @@ s32 func_80066F40(void *arg)
     return 1;
 }
 
-/* Runs the save step: picks a slot, shows its name, writes it and reports the result. */
+/* Menu step 5: the list of five files. When saving, packs and signs the game and writes the
+   chosen file; when loading, reads it, checks its checksums and, after the last message, sets
+   mode 3 and bit 0 of Game_work+0x82 (restore the loaded save). Loading needs a file that is
+   there; saving refuses a damaged one. Choice 5 goes back to the card question. */
 s32 func_80067174(void *arg)
 {
     typedef struct {
@@ -540,7 +552,8 @@ s32 func_80067174(void *arg)
     return 1;
 }
 
-/* Shows a confirmation message and returns to the first step when it closes. */
+/* Menu step 6: loading from a card with no save file on it. Says so and returns to the card
+   question when the message closes. */
 s32 func_8006779C(void *arg)
 {
     typedef struct { u8 pad0[4]; s8 mode; u8 step; union { s8 b; s16 h; } state; } Menu_80066D60;
@@ -573,7 +586,9 @@ s32 func_8006779C(void *arg)
     return 1;
 }
 
-/* Initialises the five save slots and the text that names them. */
+/* Sets up the five file rows of the card menu: writes a card file header into each slot
+   buffer and fills each row's text with the number of the file, a default place name and
+   a default time. */
 void func_80067884(void)
 {
     extern u8 D_8008CE94[][13];
@@ -603,7 +618,9 @@ void func_80067884(void)
     }
 }
 
-/* Splits the play time into digits for the clock display. */
+/* Writes the play time (Game_work+0xC, frames at 30 a second) as hours, minutes and seconds:
+   glyph codes into one text and the six digit values into D_80098800 and on. Only the last two
+   digits of the hours are kept. */
 void func_800679B8(void)
 {
     extern struct { u8 pad0[0xC]; u32 time; } Game_work;
@@ -647,7 +664,9 @@ void func_800679B8(void)
     D_80098800[0] = digit;
 }
 
-/* Splits the second timer into digits for the clock display. */
+/* The same split as func_800679B8 for the counter at Game_work+0x14, into another text; no
+   digit values are kept. Used by stage 0x15 before a message. What the counter counts is
+   unknown. */
 void func_80067B7C(void)
 {
     extern struct { u8 pad0[0x14]; u32 time; } Game_work;
@@ -679,7 +698,8 @@ void func_80067B7C(void)
     D_80097FF4[0] = D_8008D028[digit];
 }
 
-/* Copies the glyphs for the current clock digits into the message text. */
+/* Puts the number of the chosen file and the play time digits, as full width characters, into
+   the title of the save file (D_8008FA64). unused is there for the match. */
 void func_80067D10(void)
 {
     extern u8 D_80098A04;

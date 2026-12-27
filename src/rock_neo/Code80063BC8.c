@@ -1,11 +1,13 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Queues a request (kept only in game state 3). */
-void func_80063BC8(s32 data, s32 flags, s32 first, s32 second)
+/* Starts a message for Talk_run; ignored unless the game is in play (routine 3).
+   Option 2 skips the player's talk action. The first argument is stored, and no
+   reader of it is seen in this file. */
+void func_80063BC8(s32 data, s32 options, s32 slot, s32 message)
 {
-    typedef struct { s8 active; s8 flags; s16 delay; s8 first; s8 second; s16 count; s32 data; } Req_80063BC8;
-    /* The first three fields are also globals of their own in the listing. */
+    typedef struct { s8 active; s8 options; s16 step; s8 slot; s8 message; s16 count; s32 data; } Req_80063BC8;
+    /* The slot three fields are also globals of their own in the listing. */
     extern s8 Talk_work;
     extern s8 D_800987B1;
     extern s16 D_800987B2;
@@ -14,20 +16,22 @@ void func_80063BC8(s32 data, s32 flags, s32 first, s32 second)
 
     if ((s8)Game_work[0] == 3) {
         Talk_work = 1;
-        D_800987B1 = flags;
-        if (flags & 2) {
+        D_800987B1 = options;
+        if (options & 2) {
             D_800987B2 = 2;
         } else {
             D_800987B2 = 0;
         }
-        req->first = first;
-        req->second = second;
+        req->slot = slot;
+        req->message = message;
         req->count = 0;
         req->data = data;
     }
 }
 
-/* Runs the player's scripted conversation: starts the text task, waits for it, then releases the player. */
+/* Runs the message for one frame: puts the player in the talk action, starts the
+   text task and waits for it to end. A flinch or knock-down kills the text.
+   Options: 1 hides the player; 4 and 8 skip steps at the end; 0x10 holds 0x449. */
 void func_80063C30(void) {
     typedef struct {
         s8 active;

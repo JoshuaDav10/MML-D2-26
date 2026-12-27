@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Sets up a splash effect object: picks its size, clears its matrix and spawns sound and children. */
+/* First frame of a blast (effect kind 0x80): byte 3 picks the kind of ring, byte 0xD its row of start speed
+   and slowing. Bit 0x20 of byte 3 makes the large one, with camera shake and two more blasts. Byte 3 = 0xFE
+   asks for a silent blast. */
 void func_80043F70(u8 *actor) {
     typedef struct { u16 w, h; } Size_80043F70;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80043F70;
@@ -90,7 +92,9 @@ void func_80043F70(u8 *actor) {
     }
 }
 
-/* Runs the ring effect's routine, burns the player inside a kind 6 ring, and draws the ring. */
+/* Each frame of a blast: runs the routine picked by byte 9, then adds a hit sphere of half the ring's size.
+   Ring kind 6 with byte 0xF set adds no sphere: it damages the first player directly when inside and on the
+   ground and not invincible. */
 void func_800441CC(u8 *arg) {
     typedef struct { s16 x, y, z; } Pos_800441CC;
     typedef struct {
@@ -169,7 +173,8 @@ void func_800441CC(u8 *arg) {
 }
 #undef ring
 
-/* Grows, slows and fades a ring effect by its kind, then turns its scaled matrix. */
+/* Grows one blast ring by its kind (low 4 bits of byte 3): speed changes by the slowing, the colour fades,
+   and the matrix is scaled to the size and turned. A finished ring moves the effect to its next mode. */
 void func_8004441C(u8 *arg) {
     typedef struct { s16 speed, accel; } Motion_8004441C;
     typedef struct { s16 limit, speed, far, pad; } Bounce_8004441C;

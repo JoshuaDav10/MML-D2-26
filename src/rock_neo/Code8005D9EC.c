@@ -4,14 +4,16 @@
 /* Keep these routines in link order. */
 M2C_UNK func_8005D9C4();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Sets the player's life to its maximum and releases and sends away panel 0 of the status display. */
 void func_8005D9EC(void) {
     extern M2C_UNK Player_work;
     M2C_FIELD(&Player_work, u16 *, 0x6E) = (u16) M2C_FIELD(&Player_work, u16 *, 0xB0);
     func_8005D9C4();
 }
 
-/* Stops the busy channel on request; otherwise reports whether it is idle. */
+/* Reports whether panel 0 of the status display is not held. With stop set, a held panel is
+   released and sent away, and 0 is returned for that call. Which panel 0 is has not been
+   proven. */
 s32 func_8005DA1C(s32 stop)
 {
     typedef struct { u8 pad0[9]; s8 mode; u8 padA[3]; s8 state; u8 padE; u8 busy; } Ch_8005DA1C;
@@ -26,7 +28,8 @@ s32 func_8005DA1C(s32 stop)
     return Hud_panel_work.busy == 0;
 }
 
-/* Refills the gauge by 2 per call (or checks that it is full). */
+/* With fill set, adds 2 to the player's life up to the maximum and returns 1 once it is full.
+   With fill clear, only reports whether it is full. */
 s32 func_8005DA78(s32 fill)
 {
     typedef struct { u8 pad0[0x6E]; s16 life; u8 pad70[0x40]; s16 max; } Pl_8005DA78;
@@ -46,7 +49,8 @@ s32 func_8005DA78(s32 fill)
     }
     return Player_work.life == Player_work.max;
 }
-/* Refills the equipped weapon's ammunition by 0x10 per call (or checks that it is full). */
+/* The same for the ammo of the special weapon at player 0x172, 0x10 a call. Returns 1 at once
+   for a weapon with unlimited ammo. */
 s32 func_8005DAEC(s32 fill)
 {
     extern M2C_UNK Player_work;
@@ -71,7 +75,8 @@ s32 func_8005DAEC(s32 fill)
     return *(s16 *)(player + *(s8 *)((u8 *)&Player_work + 0x172) * 8 + 0x4FA) == max;
 }
 
-/* Clears the area object table, or restores it from the saved copy. */
+/* Sets up the fog bits of the small map: all set (nothing seen), or with restore copied from
+   the loaded save. */
 void func_8005DBB4(s32 restore) {
     extern u8 D_800B7030[];
     extern s32 D_800BC9B8[];
@@ -89,8 +94,10 @@ void func_8005DBB4(s32 restore) {
     }
 }
 
-/* Finds the map record for the current area and room and arms the map display. */
-void func_8005DC10(s32 arg)
+/* Turns the small map on the screen on for the current stage and area. tiles is the area's
+   map picture, one byte per map square; 0, or a stage and area with no row in D_8008D19C,
+   turns it off. */
+void func_8005DC10(s32 tiles)
 {
     typedef struct { u8 area; u8 room; u8 width; u8 height; s32 bits; s16 x; s16 z; } Map_8005DC10;
     extern Map_8005DC10 D_8008D19C[];
@@ -102,14 +109,14 @@ void func_8005DC10(s32 arg)
     s32 i;
 
     D_80098004 = 0;
-    if (arg != 0) {
+    if (tiles != 0) {
         for (i = 0; i < 0x40; i++) {
             if (D_8008D19C[i].area == 0xFF) {
                 break;
             }
             if (D_8008D19C[i].area == *(s8 *)&Game_work[0x50] && D_8008D19C[i].room == *(s8 *)&Game_work[0x51]) {
                 D_80098004 = 3;
-                D_8009878C = arg;
+                D_8009878C = tiles;
                 D_80098794 = i;
                 D_8009882C = D_8008D19C[i].bits;
                 break;
@@ -121,13 +128,13 @@ void func_8005DC10(s32 arg)
 M2C_UNK func_8005DCDC();
 M2C_UNK func_8005DE28();
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Once a frame: reveals the small map round the player and draws it. */
 void func_8005DCB4(void) {
     func_8005DCDC();
     func_8005DE28();
 }
 
-/* Clears the fog bits of the 3x3 map cells around the player. */
+/* Clears the fog bits of the 3 by 3 map squares around the player; a square is 0x200 units. */
 M2C_UNK func_8005DCDC(void)
 {
     extern M2C_UNK Player_work;
@@ -169,7 +176,8 @@ M2C_UNK func_8005DCDC(void)
     }
 }
 
-/* Draws the map frame and the player's marker on it. */
+/* Draws the small map: an 11 by 11 window of squares centred on the player, with its frame.
+   Nothing is drawn while Game_work+0x59 is set. */
 M2C_UNK func_8005DE28(void)
 {
     extern M2C_UNK Player_work;

@@ -1,7 +1,10 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Tests every queued attack against every queued target and stores the hit on the target. */
+/* Once a frame: tests every object queued as a mover against every object queued as solid, and stores the
+   hit bits at 0x7C of the mover. After a hit the same mover is tested again, up to 9 hits in all.
+   List kinds: 0 and 2 carry only, 1 and 3 the full push; 4 to 7 build a stand-in body from a small record.
+   Both lists are emptied at the end. */
 void func_80051BE4(void) {
     typedef struct {
         s16 x, y, z, w;
@@ -147,8 +150,9 @@ void func_80051BE4(void) {
    wider than the actor's own movement. */
 #define SQUEEZED_80051F08(step, moved) \
     (((moved) == 0 || ((step) ^ (moved)) < 0) && ABS_80051F08((step) - (moved)) - 0x80000 > ABS_80051F08(moved))
-/* Tests an actor against a moving object: pushes it out, hurts it when it is squeezed, and lets it ride on top.
-   Returns the hit bits of func_80052B04, or 0x4000 when the actor has just left the object it stood on. */
+/* Tests an object against a solid object: pushes it out, lets it stand and ride on top, and hurts the
+   player when squeezed (damage is added to the hit word). flags 0 means the solid's angles are applied.
+   Returns the hit bits of func_80052B04, or 0x4000 when the object has just left what it rode on. */
 s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s32 flags) {
     typedef struct {
         s32 x;
@@ -316,8 +320,9 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
 #undef SQUEEZED_80051F08
 #undef actor
 
-/* Runs func_80052644 on every player, large actor, vehicle and small actor whose in-use bit is set. */
-void func_80052528(void *arg) {
+/* Called with a solid object that is going away: runs func_80052644 on every live player, actor, big actor
+   and shot, which stops the ones riding on it from riding. */
+void func_80052528(void *carrier) {
     extern s32 D_8009888C;
     extern s32 Actor_live_bits;
     extern s32 Big_actor_live_bits;
@@ -335,28 +340,28 @@ void func_80052528(void *arg) {
     actor = Player_work;
     for (i = 0; i < 2; i++, actor += 0x5F4) {
         if ((used << i) < 0) {
-            func_80052644(arg, actor);
+            func_80052644(carrier, actor);
         }
     }
     actor = Actor_pool;
     used = Actor_live_bits;
     for (i = 0; i < 0x10; i++, actor += 0x3C0) {
         if ((used << i) < 0) {
-            func_80052644(arg, actor);
+            func_80052644(carrier, actor);
         }
     }
     actor = D_800C3580;
     used = Big_actor_live_bits;
     for (i = 0; i < 4; i++, actor += 0x5A4) {
         if ((used << i) < 0) {
-            func_80052644(arg, actor);
+            func_80052644(carrier, actor);
         }
     }
     actor = Shot_pool;
     used = Shot_live_bits;
     for (i = 0; i < 0x20; i++, actor += 0x10C) {
         if ((used << i) < 0) {
-            func_80052644(arg, actor);
+            func_80052644(carrier, actor);
         }
     }
 }

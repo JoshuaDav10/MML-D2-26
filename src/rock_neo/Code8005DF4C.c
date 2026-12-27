@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Scrolls the full-screen map with the pad and draws it. */
+/* One frame of the full-screen area map: the direction buttons scroll it (32 each way), then the map and
+   its background are drawn. Does nothing unless bit 1 of D_80098004 is set. */
 void func_8005DF4C(void)
 {
     typedef struct { u8 area; u8 room; u8 width; u8 height; s32 bits; s16 x; s16 z; } Map_8005DF4C;
@@ -69,7 +70,9 @@ void func_8005DF4C(void)
     }
 }
 
-/* Draws the explored cells of the area map and the player's arrow, clipped to a box. */
+/* Draws part of the area map: one textured square for each explored cell (its picture picked by the
+   cell's kind, 0 to 19) clipped to a box, and the arrow showing the player's place and heading.
+   A set bit in D_8009882C leaves a cell out. The arrow itself is not clipped. */
 void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg) {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005E144;
     typedef struct { s16 x, y; } Pos_8005E144;
@@ -322,14 +325,14 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)area;
 }
 
-/* Draws a half-transparent grey rectangle and links it into the ordering table. */
-void func_8005E9F8(void *arg)
+/* Draws a half-transparent grey rectangle (x, y, width, height); used behind the small area map. */
+void func_8005E9F8(void *area)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005E9F8;
     typedef struct { u32 tag; u32 color; s16 x0, y0, x1, y1, x2, y2, x3, y3; } Quad_8005E9F8;
     typedef struct { u16 x, y, w, h; } Rect_8005E9F8;
     extern u8 *Draw_buf_now;
-    Rect_8005E9F8 *rect = arg;
+    Rect_8005E9F8 *rect = area;
     Quad_8005E9F8 *prim;
 
     prim = *(Quad_8005E9F8 **)0x1F800070;
@@ -344,7 +347,7 @@ void func_8005E9F8(void *arg)
     ((Tag_8005E9F8 *)(Draw_buf_now + 0x78))->addr = (u32)prim;
 }
 
-/* Draws the two gradient quads that form the map screen's background. */
+/* Draws the full-screen map's background: two shaded quads of 320 by 120, one above the other. */
 void func_8005EAA8(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005EAA8;
