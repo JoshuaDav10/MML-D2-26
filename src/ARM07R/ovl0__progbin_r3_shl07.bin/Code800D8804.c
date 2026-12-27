@@ -105,4 +105,8 @@ void func_800D888C(u8 *shot)
     func_80031930(shot);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM07R/../../../asm/ARM07R/ovl0__progbin_r3_shl07.bin/nonmatchings/Code800D8804", func_800D8C20);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_800D8C20(void) {
+}
+

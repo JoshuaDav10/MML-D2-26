@@ -363,7 +363,37 @@ s32 func_800D90B0(ThrownObject *shot) {
     return landed;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D935C);
+#define W4A(n) (*(u16 *)((u8 *)object + (n)))
+#undef W4S
+#define W4S(n) (*(s16 *)((u8 *)object + (n)))
+#define W4L(n) (*(s32 *)((u8 *)object + (n)))
+/* Accelerates, clamps the speed and moves the object. */
+s32 func_800D935C(ThrownObject *object) {
+    W4A(0x44) += W4A(0x4C);
+    W4A(0x46) += W4A(0x4E);
+    W4A(0x48) += W4A(0x50);
+    if (W4S(0x44) < -0x6000) {
+        W4S(0x44) = -0x6000;
+    } else if (W4S(0x44) > 0x6000) {
+        W4S(0x44) = 0x6000;
+    }
+    if (W4S(0x46) < -0x6000) {
+        W4S(0x46) = -0x6000;
+    } else if (W4S(0x46) > 0x6000) {
+        W4S(0x46) = 0x6000;
+    }
+    if (W4S(0x48) < -0x6000) {
+        W4S(0x48) = -0x6000;
+    } else if (W4S(0x48) > 0x6000) {
+        W4S(0x48) = 0x6000;
+    }
+    W4L(0x1C) += W4S(0x44) << 8;
+    W4L(0x20) += W4S(0x46) << 8;
+    W4L(0x24) += W4S(0x48) << 8;
+    W4A(0x14) = W4A(0x14);
+    W4A(0x16) = W4A(0x16);
+    W4A(0x18) = W4A(0x18);
+}
 
 #include "stage_a3_vec.h"
 extern s8 D_800B56CC;
@@ -394,6 +424,25 @@ void func_800D94C0(u8 *shot) {
     W_800D9600 = (distance < 0x1C00) ? (distance >> 6) : 0x80;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D9508);
+s32 SquareRoot0(s32);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D9574);
+/* Distance between two short vectors. */
+s32 func_800D9508(void *a, void *b) {
+    s16 *p = a;
+    s16 *q = b;
+
+    return SquareRoot0((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]));
+}
+
+#include "stage_drop_pos.h"
+
+/* Fills an effect request at the object's position. */
+void func_800D9574(void *object, void *request) {
+    u8 *req = (u8 *)request;
+
+    req[0] = 1;
+    req[2] = 0x19;
+    req[3] = 0;
+    *(DropPos *)(req + 0x38) = *(DropPos *)((u8 *)object + 0x14);
+}
+

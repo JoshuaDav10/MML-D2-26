@@ -145,7 +145,9 @@ void func_800D8C2C(u8 *actor) {
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM06R/../../../asm/ARM06R/ovl0__progbin_r3_shl06.bin/nonmatchings/Code800D8804", func_800D8CB8);
+/* Does nothing. */
+void func_800D8CB8() {
+}
 
 /* Spawns an effect of type 0x83 at this object's position. */
 void func_800D8CC0(u8 *obj) {

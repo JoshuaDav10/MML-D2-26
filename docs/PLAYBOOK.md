@@ -819,6 +819,47 @@ What the round says:
   table is still a multiple of 8 bytes from the new start. Then
   `./mml verify --staged`; `./mml try` refuses once a yaml has changed.
 
+### Weapons and support, 2026-12-26 and 27
+
+From `e91e819`. The audit of 2026-12-26 had found the game's own code in 12
+weapon programs and the support program outside the list. The owner
+approved listing it, and it was matched in batches `arm1` to `arm5`.
+
+| Step | Who | Result |
+| --- | --- | --- |
+| Layouts, cut check, origins for three load addresses, 176 rows listed (`e91e819`) | lead | 121 distinct functions to write, 5 more already copies of matched code |
+| Machine translation (`./mml auto`, batch `arm1`) | tool | 8 distinct functions |
+| 90 short and middle functions, three lists of 30 | 3 cheap workers (Sonnet), 925,000 tokens | 59 exact, 31 parked with a note |
+| 15 long or switch functions | 2 strong workers (Opus), 508,000 tokens | 10 exact, 5 parked |
+| Weapon data named `W_ADDRESS` (`dec936e`), 27 parked weapon drafts sent in again | lead | 23 exact unchanged; the other 4 had a second difference |
+| The switch function with its table, 11 small look-alikes of matched functions | lead | all exact |
+| 7 parked functions, from the drafts and notes | 1 strong worker (Opus), 290,000 tokens | 6 exact, 1 parked |
+| The pause after a load in the assembler step | lead, in a second copy of the repository | 1 function exact, every other program unchanged |
+| The last function, by trying 360 statement orders | lead, 13 seconds of compiling | exact |
+
+**Verified: every listed function is C**, the weapon and support programs
+included. `./mml status` gives the figures; `./mml test --linked` passes and
+`./mml queue` is empty.
+
+What the round says:
+
+- **A second pass from parked drafts is cheap and works.** Six of seven for
+  290,000 tokens, with the first worker's draft and one-line note as the
+  whole brief. A parked function costs little if its note names the
+  difference exactly.
+- **One difference repeated across many parked drafts is a tool fault.**
+  Twenty-three drafts waited on one naming rule of the assembler step. The
+  workers said "not source" in their notes; read the notes together before
+  planning a second pass.
+- **Count a suspected assembler rule in the original programs before
+  changing the step**, and change the step in a second copy of the
+  repository while workers use the first. notes/LESSONS.md, 2026-12-27.
+- **Search statement orders by machine.** The last function had cost two
+  workers most of a budget each. Compiling every order of its six
+  independent statements took 13 seconds.
+- **Gate a commit on the verification's exit status**, never on a `grep` of
+  its output.
+
 ## Known limits
 
 - Machine-translated functions are byte-exact but unread. They carry the line
@@ -869,6 +910,16 @@ What the round says:
   for a jump table that is still in a data file. Lay the table out first.
 - None of these three has a test, and no unmatched function is left to try
   a fix on. Fix them when code is next listed.
+- `./mml brief` says "no named jump table" for a switch whose table another
+  program's symbol names (SUPPORT func_801D8824, whose table is at
+  `SUPPORT_PROGBIN_LOAD_ADDRESS`). It does not say that the link is blocked
+  until the function and its table are placed together.
+- A macro that an earlier function in the file `#undef`s shows up in a
+  draft only as "undefined reference" at link.
+- `tools/verify/twinfill.py` left 2 of 14 copies to the lead in batch
+  `arm6`: one needed a type from a header the target file did not include,
+  and one empty function was called with arguments and needed empty
+  brackets.
 
 ## Two workers on one verified checkout
 

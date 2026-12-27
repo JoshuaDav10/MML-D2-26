@@ -93,7 +93,10 @@ void func_800D89F8(u8 *shot)
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.ARM01R/../../../asm/ARM01R/ovl0__progbin_r3_shl04.bin/nonmatchings/Code800D8804", func_800D8ADC);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_800D8ADC(void) {
+}
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8AE4;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8AE4;

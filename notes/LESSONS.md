@@ -4009,3 +4009,168 @@ argument to `RotMatrixY`).
 ST18 func_8010081C got its C and its comment as a copy of func_801007C0. The
 comment says "first face animation script" and may mean the second. Nobody
 has checked.
+
+## 2026-12-27 — WEAPONS AND SUPPORT: THREE LOAD ADDRESSES, TWO TOOL FAULTS THAT LOOKED LIKE SOURCE, AND STATEMENT ORDER BEFORE BARRIERS
+
+From `e91e819` to the commit that adds this section, batches `arm1` to
+`arm5`. The 12 weapon programs and the support program were listed (176
+locations, 121 distinct functions to write) and are C throughout.
+`./mml status` gives the figures.
+
+### Programs that load somewhere else
+
+- **Word 3 of a program chunk's header is its load address.** Stages load at
+  0x80100000, the weapon programs at 0x800D8800 and the support program at
+  0x801D8000. `tools/verify/origins.py` reads each program's origin from its
+  layout, and the audit checks it against that header word. Any tool that
+  assumed the stage address was wrong for these 14.
+- **Before listing a block of unlisted code, check the cuts by script:** no
+  branch crosses a cut, every function ends in a return, and no function is
+  two joined. All 176 passed. The groundwork was then one commit with
+  placeholders, verified before any worker started.
+
+### When many parked drafts differ in the same single instruction, it is a tool
+
+Twenty-three first-pass drafts were parked with one difference each, always
+the same: `addu $at,$at,reg` where the original has `addu $at,reg,$at`, or
+the reverse. Three workers reported it as "not source". They were right.
+
+- **The operand order of that `addu` is decided by the symbol's name** in
+  the assembler step (`ASPSX_REGFIRST_SYM_PREFIXES`). The weapon programs'
+  own data lies at 0x800D8800 to 0x800DA000, and a name `D_800D…` is on
+  that list for the main program. Counted in the original weapon code: 50
+  places put `$at` first on such data and none put the register first.
+  **Cure: the weapon programs' own data is named `W_ADDRESS`**, in each
+  program's symbol list. No tool changed. All 23 drafts were exact
+  without another edit.
+- **A multiply result, one plain load, then the next multiply:** the
+  original always has one `nop` after the load. Our step added none when
+  the multiply did not read the load (ARM10R func_800D8D08, twice).
+  `tools/verify/patches/maspx-load.patch`.
+- **How to settle a suspected assembler rule: count it in the programs.**
+  The built programs of a verified run are the originals, byte for byte
+  (`.mml/runs/COMMIT-*/focus/build/*.elf.bin` and `rock_neo.exe`). Decode
+  the words, find every place the pattern occurs, and count the cases for
+  and against the rule. For the pause it was 112 for and none against, in
+  45 distinct programs, and took a 30-line script. Change the step only
+  with that count in the commit message, then run the full verification:
+  every other program must still match.
+- **Change a tool in a second copy of the repository while workers are
+  using the first** (`git worktree add`, the link to the disc files,
+  `./mml setup`, `./mml verify --staged` there, then `git cherry-pick` when
+  the workers are done and `./mml setup` again to upgrade the installed
+  step). A tool edit in the workers' checkout stops their trials.
+
+### A jump table that another program's symbol names
+
+SUPPORT func_801D8824 switches through twelve words at 0x801D8000, the very
+first words of the program. The main program's symbol list calls that
+address `SUPPORT_PROGBIN_LOAD_ADDRESS`, so the listing shows no `jtbl_`
+name and `./mml brief` says "no named jump table".
+
+- `./mml switches --own` was right to start the C file's read-only data
+  there. Its build failed because the function was still a placeholder,
+  and a placeholder cannot bring a table of that name with it.
+- **Place such a function and its table in one commit.** Until then the
+  table stays in the plain `rodata` piece.
+- The lead first read those words as a table of entry points and said so in
+  commit `0619a4a`. The correction is in `ba6d9d4`. Worker h1 found it by
+  reading what the function does with the words.
+
+### Statement order before barriers
+
+SUPPORT func_801D85D4 was two instructions off for two workers: a halfword
+load and a constant in each other's place. Both kept the loads low with an
+empty `do { } while (0);` and tried forms around it for most of a budget.
+
+- **No barrier was needed. Three stores were in another order.** The
+  original zeroes two fields and then stores -0x150 to the third. With that
+  order the loads stay where the original has them.
+- **How it was found: every order was compiled.** A 60-line script wrote
+  each order of the six middle statements into the draft, ran `./mml lab`
+  on it, and compared the instruction list with the original's. 360 orders
+  took 13 seconds; 20 are exact, all with the constant store after the two
+  zeros.
+- **Rule: when statements do not depend on each other and a draft is off by
+  where a load or a constant sits, search their orders by machine before
+  writing another form by hand.** And when a draft holds only with an empty
+  loop, take the loop out and search the orders first.
+- One other function was matched with an empty loop this round, SUPPORT
+  func_801D8CC8. It may fall the same way and is listed below.
+
+### More lines for the look-up table (what the listing shows, what to write)
+
+- `move a0,s0` missing from the first `beqz` slot, a `li` there instead:
+  `if (a) X; else if (f()) X; else {...}`, not `a || f()`.
+- `lbu; addiu; sb; sll 24; beqz`: `--*(s8 *)p == 0`.
+- `x - ((r & 0xF) + 0x10)` folded by the compiler: put the bracket in a
+  local. `y + (n * 12 + 0x60)` regrouped: the same, in a local declared in
+  that block. One function-wide local gets the wrong register.
+- `addiu` on `rand() & 0x1F` done before the other operand is loaded: write
+  `*(s16 *)p + 0x80 + (rand() & 0x1F)`, not `+ ((rand() & 0x1F) + 0x80)`.
+- A load of a global floats above a store: read the global as `D[0]` of an
+  array, or declare the destinations `extern u16 D[];` and store to `D[0]`.
+  A load from a fixed address (0x1F800002) stuck below stores to an object:
+  write those stores as struct fields, not `*(u16 *)(p + 0xAE)`.
+- A reload or `sll` missing after a store on one branch: use the same
+  symbol for that store and the later read, not a `*(&base + off)` alias.
+- `ori v0,s0,1; andi v1,v0,0xff`: one `s32` variable assigned twice, then
+  `(u8)`.
+- `srl` where `(v * 15) >> 3` stored to `s16` gives `sra`:
+  `(u32)(v * 15) >> 3`. `srl` in both arms of an absolute value:
+  `ABS_BY_SIGN(x * K) >> 8` with no unsigned cast around it.
+- The `lbu` of a field must come before the `lbu` of a global in a compare:
+  write `field > global`, not `global < field`.
+- A loop's `break` block placed far after the loop: the compiler moves it to
+  the first unconditional jump after the loop. Write the if/else after the
+  loop with the shared call in both arms, which makes one.
+- A global's address held in a register (`lui/addiu`, then `0(s0)`): take
+  `u8 *step = &D_x;` and use `*step`. `la v1,sym; lbu 0(v1); sb 0(v1)` where
+  `x++` gives direct addresses: reach it as a member of a declared struct
+  or an array element (`((s16 *)&D)[5]--`). A cast struct
+  `(*(T *)&D).f--` always gives direct addresses.
+- A global reloaded right after its store: put `x--` and `x++` in the two
+  arms of an `if`, not one store after a `?:`. `bnez; li 27; li 3; sb` in
+  v0: store in each arm; a local or `?:` puts the value in v1.
+- A table-index load too late among index arithmetic: build the offset in
+  one variable set several times, `offset = T[..]; offset <<= 1; offset +=
+  row << 3;`. `*= 2` does not do it, `<<= 1` does.
+- The last two loads of a run of field copies sit too early: write the
+  stores in field order and `step++`, not `step += 1`.
+- A colour from one level: `K | (s << 16) | (s << 8) | s` gives
+  `sll 16; sll 8; or K` in the original's order.
+- GPU packet link: 24-bit bit fields (`quad->next = head->next; head->next
+  = (u32)quad;`) gave the original's loads and registers. Masks did not.
+- A word-aligned 4-byte record on the stack read as bytes:
+  `struct { u8 f[4]; } r; *(s32 *)&r = table[i][0];`.
+- Extra walking pointers in a loop over structs: `part = &parts[i];` as the
+  first line of the body, with `T *parts = (T *)ADDR;` outside.
+  `&((T *)ADDR)[i]` does not work.
+- An `i * 2` table index turned into a walking pointer with the table's
+  address in a saved register: the loop is too short for the compiler to
+  leave the address in. `lab.i.loop` shows the decision. A longer body
+  (a copy through a local, a store in each arm) is folded away later and
+  keeps the address in. Flagged below.
+- `&table[buf][0xFFF]` folded into the base: use a variable
+  `length = 0x1000` and `[length - 1]`, as `game.c` does.
+- `move v1,v0; bnez v1` after a call, with the result not used again in
+  sight: the result has a second test whose two arms are the same call. The
+  arms merge late and only the copy remains. Flagged below.
+
+### Mistakes of the lead, and what replaces them
+
+- `./mml verify --staged | grep … && git commit` committed a build that had
+  failed: the pipe hides the exit status. **Gate the commit on the command
+  itself:** `if ./mml verify --staged > LOG 2>&1; then git commit …; fi`.
+  The commit was undone at once and was never pushed.
+- New tool files left untracked made `./mml verify` refuse to run after a
+  merge. Commit tools, or build them in another copy, before a merge is due.
+
+### Source flagged for the readability pass
+
+Exact, and written in a way the original authors likely did not. Each says
+so in a comment in the source:
+ARM13R func_800D8A88 (a second test of the hit result with the same call in
+both arms), SUPPORT func_801D9388 (a store through a local and the table
+read again in both arms), and SUPPORT func_801D8CC8 (an empty loop between a
+block copy and the loads after it; try the statement orders).

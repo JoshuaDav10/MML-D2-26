@@ -230,9 +230,16 @@ void func_801D85D4(Object_801D85D4 *object)
     object->state++;
 }
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT/../../../asm/SUPPORT/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D869C);
+#include "stage_actor_update.h"
+/* Machine translation. Byte-exact, not yet read or named by a person. */
+void func_801D869C(UpdateActor *arg0) {
+    func_80032488(arg0);
+}
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT/../../../asm/SUPPORT/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D86BC);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801D86BC(void) {
+}
 
 extern s32 (*D_801DC1A8[])();
 extern u8 D_801EE808;
@@ -282,7 +289,10 @@ void func_801D87CC(s32 first)
     }
 }
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT/../../../asm/SUPPORT/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D881C);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801D881C(void) {
+}
 
 #include "stage_support_menu.h"
 
@@ -667,7 +677,10 @@ void func_801D9504(void) {
     func_801D9C74();
 }
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT/../../../asm/SUPPORT/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D9524);
+/* Empty. This 2-instruction body is the single most duplicated function in
+ * the game: 342 instances across the level files. */
+void func_801D9524(void) {
+}
 
 typedef struct { s16 value; } Cell_801D952C;
 #define MENU_801D952C(type, offset) (*(type *)(&D_801DC208 + (offset)))
