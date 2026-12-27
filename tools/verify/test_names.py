@@ -153,6 +153,38 @@ class Apply(unittest.TestCase):
                 "s32 f(void) { return Player_pos + St0c_event_shot; }\n",
             )
 
+    def header_case(self, rows):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for folder in ("src/rock_neo", "src/SUPPORT", "src/SUPPORT2", "include"):
+                (root / folder).mkdir(parents=True)
+            (root / "src/rock_neo/a.c").write_text("s32 x;\n")
+            for archive in ("SUPPORT", "SUPPORT2"):
+                (root / "src" / archive / "b.c").write_text(
+                    '#include "menu.h"\nextern u8 D_801DC208;\ns32 f(void) { return MENU.step; }\n')
+            header = root / "include/menu.h"
+            header.write_text("#define MENU (*(Menu *)&D_801DC208)\n")
+            empty = root / "list.txt"
+            empty.write_text("")
+            kept = names.MAIN_SYMS, names.program_syms
+            names.MAIN_SYMS, names.program_syms = empty, lambda archive: empty
+            try:
+                out, done, todo = names.plan(rows, [], root)
+            finally:
+                names.MAIN_SYMS, names.program_syms = kept
+            return out[header]
+
+    def test_a_header_gets_a_program_name_when_every_program_including_it_agrees(self):
+        text = self.header_case([
+            row("SUPPORT", "D_801DC208", "Support_menu_work"),
+            row("SUPPORT2", "D_801DC208", "Support_menu_work", where="a.csv:3"),
+        ])
+        self.assertEqual(text, "#define MENU (*(Menu *)&Support_menu_work)\n")
+
+    def test_a_header_shared_with_a_program_that_has_no_such_row_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "SUPPORT2 also includes this header"):
+            self.header_case([row("SUPPORT", "D_801DC208", "Support_menu_work")])
+
     def test_a_name_nobody_carries_and_no_row_corrects_is_still_refused(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

@@ -25,7 +25,8 @@ assembly (their names are in the fixed list). Then: git add -A && ./mml verify -
 A main-program name is replaced in every C file and header. A name inside a stage, weapon or
 support program is replaced in that program's own files only, because other programs use the
 same addresses for other things. Its copies in other archives (the same bytes) get the same
-name unless the register says otherwise.
+name unless the register says otherwise. A header gets a program's name when every program
+that includes it has a row giving the same name; otherwise apply refuses.
 """
 
 import collections
@@ -138,6 +139,27 @@ def syms(text, mapping, addresses, functions):
     return out
 
 
+INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]*"([^"]+)"')
+
+
+def includers(root, texts):
+    """For each header, the archives whose C reaches it, through other headers too."""
+    def reached(text, seen):
+        for name in INCLUDE.findall(text):
+            path = root / "include" / name
+            if path in texts and path not in seen:
+                seen.add(path)
+                reached(texts[path], seen)
+        return seen
+
+    out = collections.defaultdict(set)
+    for path, text in texts.items():
+        if path.suffix == ".c":
+            for header in reached(text, set()):
+                out[header].add(path.relative_to(root / "src").parts[0])
+    return out
+
+
 def program_syms(archive):
     folder = ROOT / "config/overlay" / ("splat.us." + archive)
     found = [p for p in folder.glob("syms.us.*.txt") if "progbin" in p.name.lower()]
@@ -212,6 +234,7 @@ def plan(rows, audit, root=ROOT):
     for r in audit:
         functions[MAIN if r["realm"] != "stage" else r["archive"]][r["name"]] = int(r["vram"], 16)
     out = {}
+    shared = includers(root, texts)
     for archive, mapping in todo.items():
         known = functions[archive]
         addresses = {old: address(old, known) for old in mapping}
@@ -226,6 +249,20 @@ def plan(rows, audit, root=ROOT):
             new = replace(out.get(path, texts[path]), mapping)
             if new != texts[path]:
                 out[path] = new
+        for header, archives in sorted(shared.items()) if archive != MAIN else ():
+            # A program's name also stands in a header, but only when every program that
+            # includes the header gives the old name the same new one.
+            found = {old: new for old, new in mapping.items() if old in words(texts[header])}
+            if archive not in archives or not found:
+                continue
+            for old, new in sorted(found.items()):
+                others = sorted(a for a in archives if todo.get(a, {}).get(old) != new)
+                if others:
+                    problems.append(
+                        f"{header.relative_to(root)}: {old} becomes {new} in {archive}, but "
+                        f"{', '.join(others[:4])} also includes this header and has no such row"
+                    )
+            out[header] = replace(out.get(header, texts[header]), found)
         listing = MAIN_SYMS if archive == MAIN else program_syms(archive)
         old_text = listing.read_text() if listing.is_file() else ""
         try:
