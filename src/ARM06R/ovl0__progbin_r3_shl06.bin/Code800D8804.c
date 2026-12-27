@@ -1,13 +1,15 @@
 #include "common.h"
 
-/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
-void func_800D8804(void *arg0) {
+/* A weapon program's per-frame routine for its shot: runs the state routine
+   picked by byte 8, then queues the shot so that this frame's attacks are tested
+   against it. */
+void func_800D8804(void *record) {
     extern s32 W_800D90CC[];
     void func_80051BAC();
-    u8 *obj = arg0;
+    u8 *shot = record;
 
-    ((void (*)())W_800D90CC[obj[8]])(obj);
-    func_80051BAC(obj);
+    ((void (*)())W_800D90CC[shot[8]])(shot);
+    func_80051BAC(shot);
 }
 
 #include "types.h"
@@ -15,10 +17,11 @@ typedef struct { s16 x, y, z, w; } Short4_800D8854;
 typedef struct { s32 x, y, z, w; } Vector_800D8854;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
-/*
- * Fires the shot at a random pitch, plus a pair of side shots for each level
- * of the byte at D_800B56D8 (up to two pairs), then sounds 0x12A.
- */
+/* Fires weapon 6 (guess: the spread gun): this shot goes straight ahead and two
+   more are made 0x80 to each side, plus a random 0 to 0x1F. A special level
+   (D_800B56D8) of 1 adds a pair at 0x100, of 2 or more another at 0x180. The
+   pitch is the aiming camera's. Gives back the homing slot and starts sound
+   0x12A. */
 void func_800D8854(u8 *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
@@ -30,7 +33,7 @@ void func_800D8854(u8 *shot) {
     s8 *level;
     Short4_800D8854 dir;
     Short4_800D8854 angle;
-    Vector_800D8854 out;
+    Vector_800D8854 aimed;
     Matrix_800D8854 matrix;
     u8 *child;
 
@@ -81,12 +84,14 @@ void Pl_shot_free();
 void func_800D8C2C();
 void func_800D8D28();
 
-/* One frame of a shot: runs the hit routine on a hit; else moves it, cycles its two bytes at 0x96/0x97 from a six-entry table and removes it after 90 frames. */
+/* One frame of a weapon 6 shot: on a hit (block damage 0x20) it makes a blast and
+   is freed. Else it moves under gravity, adds its attack and steps through six
+   sprite frames; it is freed after 90 frames. */
 void func_800D8A6C(u8 *shot)
 {
     extern struct { s32 first; s32 second; } W_800D909C[];
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
-    u8 life;
+    u8 age;
 
     if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
         func_800D8C2C(shot);
@@ -99,9 +104,9 @@ void func_800D8A6C(u8 *shot)
     *(u16 *)(shot + 0x44) += *(u16 *)(shot + 0x4C);
     *(u16 *)(shot + 0x46) += *(u16 *)(shot + 0x4E);
     *(u16 *)(shot + 0x48) += *(u16 *)(shot + 0x50);
-    life = shot[0xB];
-    shot[0xB] = life + 1;
-    if (life < 0x5A) {
+    age = shot[0xB];
+    shot[0xB] = age + 1;
+    if (age < 0x5A) {
         *(s32 *)(shot + 0x1C) += *(s16 *)(shot + 0x44) << 8;
         *(s32 *)(shot + 0x20) += *(s16 *)(shot + 0x46) << 8;
         *(s32 *)(shot + 0x24) += *(s16 *)(shot + 0x48) << 8;
@@ -123,25 +128,26 @@ void func_800D8A6C(u8 *shot)
 
 typedef struct { s16 x, y, z, w; } Pos_800D8C2C;
 
-/* Spawn an effect (type 0x80, variant 2) at the actor's position, with
-   D_800B56D4 held at 2 or less as its byte at 0xD. */
-void func_800D8C2C(u8 *actor) {
+/* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
+   position; its size byte is the weapon's attack level (D_800B56D4) held at 2 or
+   less. */
+void func_800D8C2C(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56D4;
-    u8 *effect = Effect_alloc();
-    s32 level;
+    u8 *blast = Effect_alloc();
+    s32 size;
 
-    if (effect != 0) {
-        effect[0] = 5;
-        effect[2] = 0x80;
-        effect[3] = 2;
-        level = D_800B56D4;
-        if (level >= 3) {
-            level = 2;
+    if (blast != 0) {
+        blast[0] = 5;
+        blast[2] = 0x80;
+        blast[3] = 2;
+        size = D_800B56D4;
+        if (size >= 3) {
+            size = 2;
         }
-        effect[0xD] = level;
-        effect[0xE] = 1;
-        *(Pos_800D8C2C *)(effect + 0x38) = *(Pos_800D8C2C *)(actor + 0x14);
+        blast[0xD] = size;
+        blast[0xE] = 1;
+        *(Pos_800D8C2C *)(blast + 0x38) = *(Pos_800D8C2C *)(shot + 0x14);
     }
 }
 
@@ -149,51 +155,51 @@ void func_800D8C2C(u8 *actor) {
 void func_800D8CB8() {
 }
 
-/* Spawns an effect of type 0x83 at this object's position. */
-void func_800D8CC0(u8 *obj) {
+/* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
+void func_800D8CC0(u8 *shot) {
     u8 *Effect_alloc();
-    u8 *child = Effect_alloc();
+    u8 *puff = Effect_alloc();
 
-    if (child != 0) {
-        child[0] = 1;
-        child[2] = 0x83;
-        child[3] = 1;
-        *(u16 *)(child + 0x1C) = *(u16 *)(obj + 0x14);
-        *(u16 *)(child + 0x1E) = *(u16 *)(obj + 0x16);
-        *(u16 *)(child + 0x20) = *(u16 *)(obj + 0x18);
+    if (puff != 0) {
+        puff[0] = 1;
+        puff[2] = 0x83;
+        puff[3] = 1;
+        *(u16 *)(puff + 0x1C) = *(u16 *)(shot + 0x14);
+        *(u16 *)(puff + 0x1E) = *(u16 *)(shot + 0x16);
+        *(u16 *)(puff + 0x20) = *(u16 *)(shot + 0x18);
     }
 }
 
-/*
- * Draws the shot's trail from 0x14 to 0x2C through Hit_capsule_add, in the
- * colour Weapon_attack_get gives; a set byte at 0xC changes one size value.
- */
+/* Adds this frame's attack of a weapon 6 shot: a capsule of radius 0x20 from the
+   position (0x14) to the old position (0x2C). The hit mask is 0x6000 when the
+   owner byte at 0xC is not 0 and 0x4000 when it is. */
 void func_800D8D28(u8 *shot) {
     s32 Weapon_attack_get();
     void Hit_capsule_add();
     extern u8 Player_work[];
-    s32 color = Weapon_attack_get(Player_work, 6);
+    s32 attack = Weapon_attack_get(Player_work, 6);
 
     if (*(s8 *)(shot + 0xC) != 0) {
         Hit_capsule_add(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4,
-                      color | 0x88000000, 0, 0x80);
+                      attack | 0x88000000, 0, 0x80);
     } else {
         Hit_capsule_add(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x4000, shot[1], shot + 0xC4,
-                      color | 0x88000000, 0, 0x80);
+                      attack | 0x88000000, 0, 0x80);
     }
 }
 
 #include "stage_a3_vec.h"
 
-/* Hands a shot's owner, position and reach over to another object and switches it on. */
-void func_800D8DD8(u8 *shot, u8 *child)
+/* Starts another shot as a copy of this one: live flag, kind, owner, both forms
+   of the position and the yaw. */
+void func_800D8DD8(u8 *shot, u8 *extra)
 {
-    child[0] = 1;
-    child[2] = shot[2];
-    child[0xC] = shot[0xC];
-    *(A3SVec *)(child + 0x14) = *(A3SVec *)(shot + 0x14);
-    *(A3Vec *)(child + 0x1C) = *(A3Vec *)(shot + 0x1C);
-    *(u16 *)(child + 0x64) = *(u16 *)(shot + 0x64);
+    extra[0] = 1;
+    extra[2] = shot[2];
+    extra[0xC] = shot[0xC];
+    *(A3SVec *)(extra + 0x14) = *(A3SVec *)(shot + 0x14);
+    *(A3Vec *)(extra + 0x1C) = *(A3Vec *)(shot + 0x1C);
+    *(u16 *)(extra + 0x64) = *(u16 *)(shot + 0x64);
 }
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8E44;
@@ -201,8 +207,10 @@ typedef struct { s32 vx, vy, vz, pad; } Vec_800D8E44;
 typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8E44;
 typedef struct { s32 first, second; } Frame_800D8E44;
 
-/* Set up a shot fired at the two angles given: a little random drop and random
-   speed, its trail started at its own position, and its first animation frame. */
+/* Sets up one weapon 6 shot at the given pitch and yaw. The pitch is lowered by
+   a random 0x10 to 0x1F, the speed is the distance level's value plus 0 to 0x1F,
+   and gravity is 0x200. It also sets the hit box and the sprite, starts the old
+   position at the shot itself, goes to state 1 and adds the first attack. */
 void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     extern s32 rand();
     extern void RotMatrixYXZ();

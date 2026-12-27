@@ -1,6 +1,8 @@
 #include "common.h"
 
-/* Per-frame update: clears the top bit of the byte at 3 and runs the routine it selects. */
+/* The program's entry: the low seven bits of the byte at 3 say which part of the weapon this shot is
+   (0 the blast on the arm; 1 a flying piece; 2 a sprite) and that part's routine runs. Clears the
+   top bit first. */
 void func_800D8804(u8 *shot)
 {
     extern void (*W_800D9730[])();
@@ -9,17 +11,19 @@ void func_800D8804(u8 *shot)
     W_800D9730[shot[3]](shot);
 }
 
-/* Run the state handler picked by the byte at 8 of the work area. */
-void func_800D8848(u8 *work) {
+/* A weapon program's per-frame routine for its player shot: runs the state
+   routine picked by byte 8 of the shot. */
+void func_800D8848(u8 *shot) {
     extern void (*W_800D973C[])();
 
-    W_800D973C[work[8]](work);
+    W_800D973C[shot[8]](shot);
 }
 
 typedef struct { s32 x, y, z, w; } Fix_800D8884;
 typedef struct { s16 x, y, z, w; } Pos_800D8884;
 
-/* Set up a shot: play its sound and give it its first state, position copies and timer. */
+/* First frame of the blast (part 0): drops its homing slot, puts it on the right weapon's muzzle,
+   loads its model, adds the first hit capsule, plays sound 0x12E and gives it 13 frames. */
 void func_800D8884(u8 *shot) {
     extern u8 W_800D96F8[];
     extern void Homing_slot_free();
@@ -53,8 +57,9 @@ typedef struct { s32 x, y, z, w; } Fixed4_800D896C;
 typedef struct { s16 x, y, z, w; } Short4_800D896C;
 
 /*
- * Counts the byte at 0xF down and ends the object at zero; at 9 it calls two
- * set-up routines, and for counts 8 to 10 it calls func_800D922C.
+ * One frame of the blast (part 0): stays on the muzzle and hits, and ends after its count at 0xF.
+ * With 9 frames left it sets off the sprite part and, when the weapon's distance level is above 0,
+ * the flying piece. With 10 to 8 left it also hits a short way ahead of the player.
  */
 void func_800D896C(u8 *shot) {
     void Pl_shot_free();
@@ -63,14 +68,14 @@ void func_800D896C(u8 *shot) {
     void func_800D8F50();
     void func_800D922C();
     extern s8 D_800B56EE;
-    s8 timer;
+    s8 left;
 
-    timer = --shot[0xF];
-    if (timer == 0) {
+    left = --shot[0xF];
+    if (left == 0) {
         Pl_shot_free(shot);
         return;
     }
-    if (timer == 9) {
+    if (left == 9) {
         if (D_800B56EE != 0) {
             func_800D942C(shot);
         }
@@ -85,11 +90,12 @@ void func_800D896C(u8 *shot) {
     }
 }
 
-/* Run the state handler picked by the byte at 8 of the work area. */
-void func_800D8A5C(u8 *work) {
+/* A weapon program's per-frame routine for its player shot: runs the state
+   routine picked by byte 8 of the shot. */
+void func_800D8A5C(u8 *shot) {
     extern void (*W_800D9744[])();
 
-    W_800D9744[work[8]](work);
+    W_800D9744[shot[8]](shot);
 }
 
 #include "stage_a3_vec.h"
@@ -103,13 +109,15 @@ s32 Weapon_range_get(void *, s32);
 void func_800D9398();
 void func_800D9608();
 
-/* Sets up a shot: its matrix from the player's heading, its start position from D_800B5578, and a counter from weapon stat 9. */
+/* First frame of the flying piece (part 1): turns its model to the camera's pitch and the player's
+   heading with a fixed roll, sends it from the muzzle at speed 0x32, and gives it range / 50 frames
+   to fly. */
 void func_800D8A98(u8 *shot)
 {
     extern u8 W_800D96F8[];
     A3SVec rotation;
     A3Vec scale;
-    s32 stat;
+    s32 range;
 
     *(u8 **)(shot + 0x78) = W_800D96F8;
     *(s32 *)(shot + 0xC4) = 0;
@@ -134,16 +142,16 @@ void func_800D8A98(u8 *shot)
     Obj_model_set(shot, shot + 3);
     func_800D9398(shot);
     shot[0xE] = 4;
-    stat = Weapon_range_get(Player_work, 9);
+    range = Weapon_range_get(Player_work, 9);
     shot[8] = 1;
-    shot[0xF] = stat / 50;
+    shot[0xF] = range / 50;
 }
 
 typedef struct { s32 x, y, z, w; } Fix_800D8C64;
 typedef struct { s16 x, y, z, w; } Pos_800D8C64;
 
-/* One frame of a flying shot: count down its timer and move it by its speed;
-   when the timer runs out or Shot_hit_check reports a stop, go to state 2. */
+/* One frame of the flying piece: moves it by its velocity and hits. Goes to state 2, where it fades,
+   when its frames run out or it touches an object or the map. */
 void func_800D8C64(u8 *shot) {
     extern s32 Shot_hit_check();
     void func_800D9398();
@@ -169,19 +177,19 @@ typedef struct { s16 x, y, z, w; } Short4_800D8D68;
 typedef struct { s32 x, y, z, w; } Vector_800D8D68;
 
 /*
- * Builds the matrix at 0x8C from the angles at 0x54, scales it and sets the
- * colour word at 0xB4 by the count at 0xE, then counts it down.
+ * One frame of the flying piece fading out: it gets darker and shorter along its z axis by the count
+ * at 0xE, and is freed when the count reaches 0.
  */
 void func_800D8D68(u8 *shot) {
     void Pl_shot_free();
     u8 *matrix = shot + 0x8C;
     Short4_800D8D68 angle;
     Vector_800D8D68 scale;
-    s32 level;
-    s8 timer;
+    s32 step;
+    s8 left;
 
-    level = *(s8 *)(shot + 0xE);
-    *(u32 *)(shot + 0xB4) = 0x2000000 | ((level << 5) << 16) | ((level << 5) << 8) | (level << 5);
+    step = *(s8 *)(shot + 0xE);
+    *(u32 *)(shot + 0xB4) = 0x2000000 | ((step << 5) << 16) | ((step << 5) << 8) | (step << 5);
     angle.x = *(u16 *)(shot + 0x54);
     angle.y = *(u16 *)(shot + 0x56);
     angle.z = *(u16 *)(shot + 0x58);
@@ -189,39 +197,40 @@ void func_800D8D68(u8 *shot) {
     scale.x = scale.y = 0x200;
     scale.z = (*(s8 *)(shot + 0xE) << 4) + 0x100;
     ScaleMatrix(matrix, &scale);
-    timer = --shot[0xE];
-    if (timer == 0) {
+    left = --shot[0xE];
+    if (left == 0) {
         Pl_shot_free(shot);
     }
 }
 
-/* Run the state handler picked by the byte at 8 of the work area. */
-void func_800D8E2C(u8 *work) {
+/* A weapon program's per-frame routine for its player shot: runs the state
+   routine picked by byte 8 of the shot. */
+void func_800D8E2C(u8 *shot) {
     extern void (*W_800D9750[])();
 
-    W_800D9750[work[8]](work);
+    W_800D9750[shot[8]](shot);
 }
 
-/* Starts an object's second stage: flags, colour, two bytes from the pair table chosen by the byte at 0xD (cleared here), and two timers. */
-void func_800D8E68(u8 *obj)
+/* First frame of the sprite (part 2): sets its draw words and size, and the first of its frame byte
+   pairs. The meaning of the words at 0x88 to 0x9A is not fully known. */
+void func_800D8E68(u8 *shot)
 {
     extern struct { u8 first; u8 second; } W_800D9724[];
 
-    obj[8] = 1;
-    obj[0xD] = 0;
-    *(s32 *)(obj + 0x88) = 0x3D48002C;
-    *(s32 *)(obj + 0x8C) = 0x2E808080;
-    obj[0] |= 0x22;
-    obj[0x96] = W_800D9724[*(s8 *)(obj + 0xD)].first;
-    obj[0x97] = W_800D9724[*(s8 *)(obj + 0xD)].second;
-    *(s16 *)(obj + 0x98) = 0x60;
-    *(s16 *)(obj + 0x9A) = 0xB;
+    shot[8] = 1;
+    shot[0xD] = 0;
+    *(s32 *)(shot + 0x88) = 0x3D48002C;
+    *(s32 *)(shot + 0x8C) = 0x2E808080;
+    shot[0] |= 0x22;
+    shot[0x96] = W_800D9724[*(s8 *)(shot + 0xD)].first;
+    shot[0x97] = W_800D9724[*(s8 *)(shot + 0xD)].second;
+    *(s16 *)(shot + 0x98) = 0x60;
+    *(s16 *)(shot + 0x9A) = 0xB;
 }
 
 typedef struct { u8 first, second; } Frame_800D8EDC;
 
-/* Step the animation: take the next pair of frame bytes and remove the object
-   after the sixth. */
+/* One frame of the sprite: takes the next pair of frame bytes and frees the shot on the sixth. */
 void func_800D8EDC(u8 *shot) {
     extern Frame_800D8EDC W_800D9724[];
     extern void Pl_shot_free();
@@ -238,8 +247,9 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8F50;
 typedef struct { s32 x, y, z, w; } Vector_800D8F50;
 
 /*
- * Draws the shot's blast: scales and turns its matrix, moves a point out along
- * it by the size for the level at D_800B56EC, and draws from there to 0x14.
+ * The blast's hit for one frame: builds the shot's matrix on the player's part 4 (guess: the weapon
+ * arm) and adds a hit capsule from a point out along that matrix's y axis to the shot's position.
+ * The weapon's attack level sets its length and width. It draws nothing itself.
  */
 void func_800D8F50(u8 *shot) {
     s32 Weapon_attack_get();
@@ -253,17 +263,17 @@ void func_800D8F50(u8 *shot) {
     extern s32 W_800D9798[][2];
     extern s32 W_800D979C[][2];
     s32 level;
-    s32 color;
+    s32 attack;
     u8 *matrix;
-    Matrix_800D8F50 turn;
-    A3SVec point;
-    A3SVec origin;
+    Matrix_800D8F50 arm_matrix;
+    A3SVec tip;
+    A3SVec muzzle;
     Vector_800D8F50 vec;
 
     level = *(s8 *)(Player_work + 0x53C);
-    color = Weapon_attack_get(Player_work, 9);
-    turn = D_800B53F8;
-    origin = D_800B5578;
+    attack = Weapon_attack_get(Player_work, 9);
+    arm_matrix = D_800B53F8;
+    muzzle = D_800B5578;
     matrix = shot + 0x8C;
     *(s32 *)(shot + 0x8C) = 0x1000;
     *(s32 *)(shot + 0x90) = 0;
@@ -275,26 +285,26 @@ void func_800D8F50(u8 *shot) {
     *(s32 *)(shot + 0xA8) = 0;
     vec.x = vec.y = vec.z = 0x1000;
     ScaleMatrix(matrix, &vec);
-    func_8007AC28(&turn, matrix);
-    point.x = 0;
-    point.y = 0x1000;
-    point.z = 0;
-    ApplyMatrix(matrix, &point, &vec);
-    point.x = (vec.x * 0x50) >> 4;
-    point.y = (vec.y * 0x50) >> 4;
-    point.z = (vec.z * 0x50) >> 4;
-    vec.x = (origin.x << 16) + (point.x << 8) * W_800D9758[level];
-    vec.y = (origin.y << 16) + (point.y << 8) * W_800D9758[level];
-    vec.z = (origin.z << 16) + (point.z << 8) * W_800D9758[level];
-    point.x = vec.x >> 16;
-    point.y = vec.y >> 16;
-    point.z = vec.z >> 16;
+    func_8007AC28(&arm_matrix, matrix);
+    tip.x = 0;
+    tip.y = 0x1000;
+    tip.z = 0;
+    ApplyMatrix(matrix, &tip, &vec);
+    tip.x = (vec.x * 0x50) >> 4;
+    tip.y = (vec.y * 0x50) >> 4;
+    tip.z = (vec.z * 0x50) >> 4;
+    vec.x = (muzzle.x << 16) + (tip.x << 8) * W_800D9758[level];
+    vec.y = (muzzle.y << 16) + (tip.y << 8) * W_800D9758[level];
+    vec.z = (muzzle.z << 16) + (tip.z << 8) * W_800D9758[level];
+    tip.x = vec.x >> 16;
+    tip.y = vec.y >> 16;
+    tip.z = vec.z >> 16;
     vec.x = W_800D979C[level][0] + 0x1000;
     vec.z = W_800D979C[level][0] + 0x1000;
     vec.y = W_800D9798[level][0] + 0x1000;
     ScaleMatrix(matrix, &vec);
-    Hit_capsule_add(&point, W_800D9778[level], shot + 0x14, W_800D9778[level], 0x200, 0x4000, shot[1],
-                  shot + 0xBC, color | 0x28000000, 0, 0x80);
+    Hit_capsule_add(&tip, W_800D9778[level], shot + 0x14, W_800D9778[level], 0x200, 0x4000, shot[1],
+                  shot + 0xBC, attack | 0x28000000, 0, 0x80);
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
 }
@@ -303,19 +313,20 @@ extern s8 D_800B56EC;
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
-/* Draws an effect between two points a short way from the player, raised, in a random direction. */
+/* An extra hit capsule for one frame, from 60 to 120 units ahead of the player along the aim and 80
+   units above the player's position. The weapon's attack level sets its width. It draws nothing. */
 void func_800D922C(u8 *shot)
 {
     extern s32 W_800D97D8[];
     A3SVec direction, end, start;
     A3Vec origin;
     s32 width;
-    s32 color;
+    s32 attack;
 
     origin = *(A3Vec *)(Player_work + 0x1C);
     origin.y -= 0x500000;
     width = W_800D97D8[D_800B56EC];
-    color = Weapon_attack_get(Player_work, 9);
+    attack = Weapon_attack_get(Player_work, 9);
     func_800D9608(&direction, 0x3C);
     end.x = (origin.x + (direction.x << 9)) >> 16;
     end.y = (origin.y + (direction.y << 9)) >> 16;
@@ -323,13 +334,13 @@ void func_800D922C(u8 *shot)
     start.x = (origin.x + (direction.x << 8)) >> 16;
     start.y = (origin.y + (direction.y << 8)) >> 16;
     start.z = (origin.z + (direction.z << 8)) >> 16;
-    Hit_capsule_add(&end, width, &start, width, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x28000000, 0, 0x80);
+    Hit_capsule_add(&end, width, &start, width, 0x200, 0x4000, shot[1], shot + 0xC4, attack | 0x28000000, 0, 0x80);
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-/* Draw the shot's trail from 0x14 to 0x2C through Hit_capsule_add, in the colour
-   W_800D9704 gives for D_800B56EC, then clear the two words at 0xC4. */
+/* Adds the flying piece's hit capsule, narrow at the front (its position) and wide at last frame's
+   position, with an attack picked by the weapon's attack level. It draws nothing. */
 void func_800D9398(u8 *shot) {
     extern s32 W_800D9704[];
     void Hit_capsule_add();
@@ -341,67 +352,70 @@ void func_800D9398(u8 *shot) {
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-/* Spawns an effect of this object's type, linked to its byte at 0x1. */
+/* Takes a new player shot for the flying piece (part 1) of this weapon and notes this shot's id in
+   its byte at 0xC. */
 void func_800D942C(u8 *shot) {
     u8 *Pl_shot_alloc();
-    u8 *child = Pl_shot_alloc();
+    u8 *piece = Pl_shot_alloc();
 
-    if (child != 0) {
-        child[0] = 1;
-        child[2] = shot[2];
-        child[3] = 1;
-        child[0xC] = shot[1];
+    if (piece != 0) {
+        piece[0] = 1;
+        piece[2] = shot[2];
+        piece[3] = 1;
+        piece[0xC] = shot[1];
     }
 }
 
 extern A3SVec D_800B5558;
 u8 *Pl_shot_alloc();
 
-/* Spawns an object a short random step from the point D_800B5558, handing on the shot's two owner bytes. */
+/* Takes a new player shot for the sprite (part 2), placed 100 units along the aim from the first
+   joint of the player. */
 void func_800D947C(u8 *shot)
 {
     A3SVec direction, base;
     A3Vec position;
-    u8 *child;
+    u8 *sprite;
 
     base = D_800B5558;
     func_800D9608(&direction, 0x64);
     position.x = (base.x << 16) + (direction.x << 8);
     position.y = (base.y << 16) + (direction.y << 8);
     position.z = (base.z << 16) + (direction.z << 8);
-    child = Pl_shot_alloc();
-    if (child != 0) {
-        child[0] = 1;
-        child[2] = shot[2];
-        child[3] = 2;
-        child[0xC] = shot[1];
-        *(s16 *)(child + 0x90) = position.x >> 16;
-        *(s16 *)(child + 0x92) = position.y >> 16;
-        *(s16 *)(child + 0x94) = position.z >> 16;
+    sprite = Pl_shot_alloc();
+    if (sprite != 0) {
+        sprite[0] = 1;
+        sprite[2] = shot[2];
+        sprite[3] = 2;
+        sprite[0xC] = shot[1];
+        *(s16 *)(sprite + 0x90) = position.x >> 16;
+        *(s16 *)(sprite + 0x92) = position.y >> 16;
+        *(s16 *)(sprite + 0x94) = position.z >> 16;
     }
 }
 
 typedef struct { s16 x, y, z, w; } Pos_800D9570;
 
-/* Start a shot at the position D_800B5578: fixed-point position at 0x1C and the
-   s16 copies at 0x14 and 0xAC. */
+/* Puts the shot on the muzzle of the weapon at Player_work 0x170: both forms of its position and the
+   copy at 0xAC. */
 void func_800D9570(u8 *shot) {
-    Pos_800D9570 start;
+    Pos_800D9570 muzzle;
 
-    start = *(Pos_800D9570 *)&D_800B5578;
-    *(s32 *)(shot + 0x1C) = start.x << 16;
-    *(s32 *)(shot + 0x20) = start.y << 16;
-    *(s32 *)(shot + 0x24) = start.z << 16;
-    *(s16 *)(shot + 0xAC) = *(s16 *)(shot + 0x14) = start.x;
-    *(s16 *)(shot + 0xAE) = *(s16 *)(shot + 0x16) = start.y;
-    *(s16 *)(shot + 0xB0) = *(s16 *)(shot + 0x18) = start.z;
+    muzzle = *(Pos_800D9570 *)&D_800B5578;
+    *(s32 *)(shot + 0x1C) = muzzle.x << 16;
+    *(s32 *)(shot + 0x20) = muzzle.y << 16;
+    *(s32 *)(shot + 0x24) = muzzle.z << 16;
+    *(s16 *)(shot + 0xAC) = *(s16 *)(shot + 0x14) = muzzle.x;
+    *(s16 *)(shot + 0xAE) = *(s16 *)(shot + 0x16) = muzzle.y;
+    *(s16 *)(shot + 0xB0) = *(s16 *)(shot + 0x18) = muzzle.z;
 }
 
 typedef struct { s16 x, y, z, w; } Short4_800D9608;
 typedef struct { s32 x, y, z, w; } Vector_800D9608;
 typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D9608;
 
-/* Gives a velocity of the given speed in a random pitch along the yaw at Player_heading. */
+/* Writes the velocity of the given speed along the player's aim: the camera's pitch and the player's
+   heading. Nothing random in it. */
 void func_800D9608(s16 *velocity, s32 speed) {
     void ApplyMatrix();
     extern u16 Player_heading;

@@ -5601,13 +5601,11 @@ void func_801193A4(SinkEffect *fx) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801194C8(void) {
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801194D0(void) {
 }
 
@@ -6044,8 +6042,7 @@ void func_8011A14C(u8 *actor) {
     Small_obj_free(actor);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_8011A1FC(void) {
 }
 
@@ -6864,8 +6861,7 @@ void func_8011B998(Shot_8011B998 *shot) {
 #undef KIND_8011B998
 #undef TOO_FAR_8011B998
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_8011BE10(void) {
 }
 
@@ -6882,8 +6878,7 @@ void func_8011BE3C(void *arg0) {
     Sound_call2(0x141, arg0 + 0x14);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_8011BE6C(void) {
 }
 
@@ -7077,8 +7072,7 @@ void func_8011C5B8(void) {
     Shot_free();
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_8011C5D8(void) {
 }
 
@@ -7795,7 +7789,10 @@ s16 func_8011DC0C(ThrownObject *object) {
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))
-/* Accelerates, clamps the speed and moves the object. */
+/* Adds the acceleration (0x4C) to the velocity (0x44), limits each axis to
+   0x6000 either way and moves the 16.16 position. The s16 position is not
+   updated: the last three lines copy it onto itself, as the original does.
+   Declared s32 but returns nothing. */
 s32 func_8011DEA8(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);

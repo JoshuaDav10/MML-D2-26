@@ -1,21 +1,25 @@
 #include "common.h"
 
-/* Runs the handler selected by the byte at 0x8, then func_80051BAC. */
-void func_800D8804(void *arg0) {
+/* A weapon program's per-frame routine for its shot: runs the state routine
+   picked by byte 8, then queues the shot so that this frame's attacks are tested
+   against it. */
+void func_800D8804(void *record) {
     extern s32 W_800D90E8[];
     void func_80051BAC();
-    u8 *obj = arg0;
+    u8 *shot = record;
 
-    ((void (*)())W_800D90E8[obj[8]])(obj);
-    func_80051BAC(obj);
+    ((void (*)())W_800D90E8[shot[8]])(shot);
+    func_80051BAC(shot);
 }
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8854;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8854;
 typedef struct { s32 x, y, z, w; } Fix_800D8854;
 
-/* Set up a shot: a slightly random direction from its angle at 0x64, its matrix
-   at 0x8C, a trail of copies of its position, and its start sound. */
+/* First frame of the weapon's shot: aims it by the camera's pitch and its yaw at 0x64, each with a
+   small random spread, starts the five-point trail at its position, takes its life in frames from
+   the weapon's range, hits once and plays sound 0x12D. A homing shot (kind 0x80 up) with no aim
+   point yet gives up its homing slot and flies straight. */
 void func_800D8854(u8 *shot) {
     extern s32 Camera_aim_pitch();
     extern s32 rand();
@@ -29,17 +33,17 @@ void func_800D8854(u8 *shot) {
     extern u8 W_800D90CC[];
     extern u8 Player_work[];
     Sv_800D8854 dir;
-    Vec_800D8854 aimed;
+    Vec_800D8854 vec;
     u8 *matrix;
-    s32 heading;
+    s32 pitch;
 
     *(u8 **)(shot + 0x78) = W_800D90CC;
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
     shot[6] |= 0x20;
-    heading = Camera_aim_pitch();
-    dir.vx = heading + ((rand() & 7) - 4) * 2;
+    pitch = Camera_aim_pitch();
+    dir.vx = pitch + ((rand() & 7) - 4) * 2;
     matrix = shot + 0x8C;
     dir.vy = (*(u16 *)(shot + 0x64) & 0xFFF) + ((rand() & 7) - 4) * 2;
     dir.vz = 0;
@@ -47,14 +51,14 @@ void func_800D8854(u8 *shot) {
     dir.vx = 0;
     dir.vy = 0;
     dir.vz = -0x1000;
-    ApplyMatrix(matrix, &dir, &aimed);
-    *(s16 *)(shot + 0x44) = aimed.vx;
-    *(s16 *)(shot + 0x46) = aimed.vy;
-    *(s16 *)(shot + 0x48) = aimed.vz;
-    aimed.vy = 0x200;
-    aimed.vz = 0x200;
-    aimed.vx = 0x200;
-    ScaleMatrix(matrix, &aimed);
+    ApplyMatrix(matrix, &dir, &vec);
+    *(s16 *)(shot + 0x44) = vec.vx;
+    *(s16 *)(shot + 0x46) = vec.vy;
+    *(s16 *)(shot + 0x48) = vec.vz;
+    vec.vy = 0x200;
+    vec.vz = 0x200;
+    vec.vx = 0x200;
+    ScaleMatrix(matrix, &vec);
     *(s16 *)(shot + 0x4C) = 0;
     *(s16 *)(shot + 0x4E) = 0;
     *(s16 *)(shot + 0x50) = 0;
@@ -87,9 +91,10 @@ typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
 #define TOO_FAR_800D8AE0(v) ((u32)((v) + 0x687E) > 0xD0FC)
 
 /*
- * Moves a homing shot: keeps the last four positions at 0xD4, turns the
- * direction at 0x44 toward the target at 0xBC while there is one, advances,
- * and ends when the life byte at 0xB runs out.
+ * One frame of the shot's flight. On a hit (block damage 0x20) it frees the shot and leaves a burst
+ * effect, but still runs the rest of the frame. A homing shot turns toward its aim point by up to
+ * 15 degrees. Speed comes from the weapon's distance level; the shot is freed when its life at 0xB
+ * runs out. The four earlier positions at 0xD4 are its trail.
  */
 void func_800D8AE0(u8 *shot) {
     s32 Shot_hit_check();
@@ -102,10 +107,10 @@ void func_800D8AE0(u8 *shot) {
     extern s8 D_800B56E6;
     extern u16 W_800D90D8[];
     Fixed4_800D8AE0 diff;
-    Short4_800D8AE0 unit;
-    Short4_800D8AE0 dir;
-    u8 *draw;
-    u8 life;
+    Short4_800D8AE0 toward;
+    Short4_800D8AE0 turned;
+    u8 *model_part;
+    u8 left;
     s32 speed;
 
     if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
@@ -121,10 +126,10 @@ void func_800D8AE0(u8 *shot) {
     *(Short4_800D8AE0 *)(shot + 0xE4) = *(Short4_800D8AE0 *)(shot + 0xDC);
     *(Short4_800D8AE0 *)(shot + 0xDC) = *(Short4_800D8AE0 *)(shot + 0xD4);
     *(Short4_800D8AE0 *)(shot + 0xD4) = *(Short4_800D8AE0 *)(shot + 0x14);
-    life = shot[0xB];
-    shot[0xB] = life + 0xFF;
-    draw = shot + 0x88;
-    if (life != 0) {
+    left = shot[0xB];
+    shot[0xB] = left + 0xFF;
+    model_part = shot + 0x88;
+    if (left != 0) {
         if (shot[3] >= 0x80) {
             if ((*(s32 *)(shot + 0xBC) | *(s32 *)(shot + 0xC0)) != 0) {
                 diff.x = *(s16 *)(shot + 0xBC) - *(s16 *)(shot + 0x14);
@@ -135,9 +140,9 @@ void func_800D8AE0(u8 *shot) {
                     diff.y >>= 2;
                     diff.z >>= 2;
                 }
-                VectorNormalS(&diff, &unit);
-                Vec_turn_toward(&dir, &unit, shot + 0x44, 0x424, 0xF746EA4);
-                *(Short4_800D8AE0 *)(shot + 0x44) = dir;
+                VectorNormalS(&diff, &toward);
+                Vec_turn_toward(&turned, &toward, shot + 0x44, 0x424, 0xF746EA4);
+                *(Short4_800D8AE0 *)(shot + 0x44) = turned;
             } else {
                 Homing_slot_free(*(s8 *)(shot + 0xD));
                 shot[3] = 0;
@@ -147,9 +152,9 @@ void func_800D8AE0(u8 *shot) {
         *(s32 *)(shot + 0x1C) += (*(s16 *)(shot + 0x44) * speed) << 4;
         *(s32 *)(shot + 0x20) += (*(s16 *)(shot + 0x46) * speed) << 4;
         *(s32 *)(shot + 0x24) += (*(s16 *)(shot + 0x48) * speed) << 4;
-        *(u16 *)(draw + 0x24) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
-        *(u16 *)(draw + 0x26) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
-        *(u16 *)(draw + 0x28) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+        *(u16 *)(model_part + 0x24) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+        *(u16 *)(model_part + 0x26) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+        *(u16 *)(model_part + 0x28) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
     } else {
         Pl_shot_free(shot);
         if (shot[3] >= 0x80) {
@@ -165,24 +170,25 @@ extern u8 Player_work[];
 s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
-/* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
+/* Adds this frame's hit capsule from the shot's position back to last frame's, carrying the weapon's
+   attack; a set byte at 0xC changes the hit group from 0x4000 to 0x6000. It draws nothing. */
 void func_800D8E38(u8 *shot)
 {
-    s16 start[4];
-    s32 color = Weapon_attack_get(Player_work, 8);
+    s16 last[4];
+    s32 attack = Weapon_attack_get(Player_work, 8);
 
-    start[0] = *(u16 *)(shot + 0x2C);
-    start[1] = *(u16 *)(shot + 0x2E);
-    start[2] = *(u16 *)(shot + 0x30);
+    last[0] = *(u16 *)(shot + 0x2C);
+    last[1] = *(u16 *)(shot + 0x2E);
+    last[2] = *(u16 *)(shot + 0x30);
     if (*(s8 *)(shot + 0xC) != 0) {
-        Hit_capsule_add(shot + 0x14, 0x30, start, 0x30, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, 0x30, last, 0x30, 0x200, 0x6000, shot[1], shot + 0xC4, attack | 0x88000000, 0, 0x80);
     } else {
-        Hit_capsule_add(shot + 0x14, 0x30, start, 0x30, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
+        Hit_capsule_add(shot + 0x14, 0x30, last, 0x30, 0x200, 0x4000, shot[1], shot + 0xC4, attack | 0x88000000, 0, 0x80);
     }
 }
 
-/* Spawn an effect (type 0x80, variant 2) at the actor's position; its byte at 0xD
-   comes from the table W_800D90F0, picked by D_800B56E4. */
+/* Leaves a burst effect (kind 0x80, routine 2) where the shot is; which burst goes by the weapon's
+   attack level. */
 void func_800D8F0C(u8 *actor) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56E4;
@@ -203,8 +209,8 @@ void func_800D8F0C(u8 *actor) {
 
 #include "types.h"
 /*
- * Draws the shot's trail as four line packets: from the position through the
- * four stored ones at 0xD4, with a colour pair per segment from W_800D90F8.
+ * Draws the shot's trail as four shaded, see-through 3D lines: from its position through the four
+ * earlier ones kept from 0xD4, one colour at each end of a line.
  */
 void func_800D8F98(u8 *shot) {
     u32 *Line_queue_alloc();

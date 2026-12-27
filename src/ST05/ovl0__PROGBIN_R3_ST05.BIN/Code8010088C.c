@@ -12773,12 +12773,12 @@ void func_80118D1C(UpdateActor *arg0) {
 
 s32 SquareRoot0(s32);
 
-/* Distance between two short vectors. */
+/* 3D distance between two s16 points. */
 s32 func_80118D74(void *a, void *b) {
-    s16 *p = a;
-    s16 *q = b;
+    s16 *first = a;
+    s16 *second = b;
 
-    return SquareRoot0((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]));
+    return SquareRoot0((first[0] - second[0]) * (first[0] - second[0]) + (first[1] - second[1]) * (first[1] - second[1]) + (first[2] - second[2]) * (first[2] - second[2]));
 }
 
 extern void (*D_801318F4[])();
@@ -17416,7 +17416,10 @@ s16 func_801224C8(ThrownObject *object) {
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))
-/* Accelerates, clamps the speed and moves the object. */
+/* Adds the acceleration (0x4C) to the velocity (0x44), limits each axis to
+   0x6000 either way and moves the 16.16 position. The s16 position is not
+   updated: the last three lines copy it onto itself, as the original does.
+   Declared s32 but returns nothing. */
 s32 func_80122764(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);

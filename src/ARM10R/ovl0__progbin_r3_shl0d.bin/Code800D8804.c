@@ -1,10 +1,11 @@
 #include "common.h"
 
-/* Run the state handler picked by the byte at 8 of the work area. */
-void func_800D8804(u8 *work) {
+/* A weapon program's per-frame routine for its player shot: runs the state
+   routine picked by byte 8 of the shot. */
+void func_800D8804(u8 *shot) {
     extern void (*W_800D92B4[])();
 
-    W_800D92B4[work[8]](work);
+    W_800D92B4[shot[8]](shot);
 }
 
 extern u8 Player_work[];
@@ -15,7 +16,9 @@ void Obj_model_set();
 void func_800D8D08();
 void Sound_call2();
 
-/* Sets up the beam from the weapon's level: its sizes, speed and damage values, an empty trail of 16 entries, and the firing sound. */
+/* First frame of the beam: takes its speed, width, attack and thickness from the weapon's distance
+   level and attack value, aims it, clears its eight pairs of hit words, hits once and plays
+   sound 0x136. */
 void func_800D8840(u8 *shot)
 {
     extern u8 W_800D9260[];
@@ -55,8 +58,9 @@ void func_800D8840(u8 *shot)
     Sound_call2(0x136, shot + 0x14);
 }
 
-/* One frame of a shot with a trail: lengthen the trail, hit-test, count down the
-   timer at D_800B5712 and draw; remove the shot when it hits or the timer is out. */
+/* One frame of the beam: it grows by 8 up to 0x40 and is cut short at a map hit. Each frame costs one
+   unit of ammo (0x7FFF is unlimited). When the fire key is let go or the ammo is gone it plays
+   sound 0x137 and ends. */
 void func_800D8988(u8 *shot) {
     extern u8 func_800D8A6C();
     extern s32 func_800D9010();
@@ -64,17 +68,17 @@ void func_800D8988(u8 *shot) {
     extern void Sound_call2();
     extern void Pl_shot_free();
     extern s16 D_800B5712[];
-    u8 *trail;
+    u8 *beam;
 
-    trail = shot + 0xBC;
+    beam = shot + 0xBC;
     shot[0xBD] = (shot[0xBD] < 0x40) ? shot[0xBD] + 8 : 0x40;
     if (func_800D8A6C(shot) != 0) {
         goto remove;
     } else {
-        s32 found = func_800D9010(shot);
+        s32 blocked = func_800D9010(shot);
 
-        if (found != 0) {
-            trail[1] = found;
+        if (blocked != 0) {
+            beam[1] = blocked;
         }
         if (func_800D91FC(shot) != 0) {
             *(s32 *)(shot + 0xB4) = 0x2808080;
@@ -94,8 +98,8 @@ void func_800D8988(u8 *shot) {
 }
 
 /*
- * Returns 0 when a bit of D_800B52CC and D_800B52EC is shared and
- * func_8004324C accepts the player, else 1.
+ * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and the player's
+ * arm is still busy firing, else 1.
  */
 s32 func_800D8A6C(void) {
     s32 func_8004324C();
@@ -117,11 +121,13 @@ void RotMatrixYXZ();
 void ScaleMatrix();
 void ApplyMatrix();
 
-/* Aims the beam: builds its matrix from the player's heading with a varying roll, sets its velocity and start point, then scales the matrix to the beam's size. */
+/* Aims the beam from the muzzle along the camera's pitch and the player's heading, with a roll that
+   steps each frame. Sets the start point, the step of one length unit at 0x44, and the matrix scaled
+   to the beam's length. */
 void func_800D8AB8(u8 *shot)
 {
     A3Vec scale;
-    A3SVec rotation, base;
+    A3SVec rotation, muzzle;
 
     rotation.x = Camera_aim_pitch();
     rotation.y = Player_heading & 0xFFF;
@@ -136,10 +142,10 @@ void func_800D8AB8(u8 *shot)
     *(s16 *)(shot + 0x44) = (u32)(scale.x * 15) >> 3;
     *(s16 *)(shot + 0x46) = (u32)(scale.y * 15) >> 3;
     *(s16 *)(shot + 0x48) = (u32)(scale.z * 15) >> 3;
-    base = D_800B5578;
-    *(s32 *)(shot + 0x1C) = (base.x << 16) + (*(s16 *)(shot + 0x44) << 8);
-    *(s32 *)(shot + 0x20) = (base.y << 16) + (*(s16 *)(shot + 0x46) << 8);
-    *(s32 *)(shot + 0x24) = (base.z << 16) + (*(s16 *)(shot + 0x48) << 8);
+    muzzle = D_800B5578;
+    *(s32 *)(shot + 0x1C) = (muzzle.x << 16) + (*(s16 *)(shot + 0x44) << 8);
+    *(s32 *)(shot + 0x20) = (muzzle.y << 16) + (*(s16 *)(shot + 0x46) << 8);
+    *(s32 *)(shot + 0x24) = (muzzle.z << 16) + (*(s16 *)(shot + 0x48) << 8);
     *(u16 *)(shot + 0xAC) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
     *(u16 *)(shot + 0xAE) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0xB0) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
@@ -157,45 +163,46 @@ typedef struct { s16 x, y, z, pad; } Sv_800D8D08;
 typedef struct { s32 x, y, z, pad; } Vec_800D8D08;
 typedef struct { u8 pad0; u8 length; u8 pad2[2]; s32 width; s32 color; } Trail_800D8D08;
 
-/* Draw the shot's trail as segments ahead of its position, one per 8 units of the
-   length at 0xBD and a shorter one for the rest, then clear each segment's words. */
+/* Adds the beam's hit capsules, one for each full 8 units of its length and a shorter one for the
+   rest, and clears hit words for each. It draws nothing. The hit words handed over step by 4 bytes
+   but the ones cleared step by 8, as in the original. */
 void func_800D8D08(u8 *shot) {
     void Hit_capsule_add();
     Vec_800D8D08 step;
-    Sv_800D8D08 a;
-    Sv_800D8D08 b;
-    Trail_800D8D08 *trail = (Trail_800D8D08 *)(shot + 0xBC);
+    Sv_800D8D08 far_end;
+    Sv_800D8D08 near_end;
+    Trail_800D8D08 *beam = (Trail_800D8D08 *)(shot + 0xBC);
     u8 i;
     s32 rest;
-    s32 end;
+    s32 at;
 
     step.x = *(s16 *)(shot + 0x44) << 8;
     step.y = *(s16 *)(shot + 0x46) << 8;
     step.z = *(s16 *)(shot + 0x48) << 8;
-    for (i = 0; i < (trail->length >> 3); i++) {
-        end = i * 8 | 6;
-        a.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)end) >> 16;
-        a.y = (*(s32 *)(shot + 0x20) + step.y * (u8)end) >> 16;
-        a.z = (*(s32 *)(shot + 0x24) + step.z * (u8)end) >> 16;
-        end = i * 8 | 1;
-        b.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)end) >> 16;
-        b.y = (*(s32 *)(shot + 0x20) + step.y * (u8)end) >> 16;
-        b.z = (*(s32 *)(shot + 0x24) + step.z * (u8)end) >> 16;
-        Hit_capsule_add(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
-                      shot + 0xCC + i * 4, trail->color | 0x08000000, 0, 0x80);
+    for (i = 0; i < (beam->length >> 3); i++) {
+        at = i * 8 | 6;
+        far_end.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)at) >> 16;
+        far_end.y = (*(s32 *)(shot + 0x20) + step.y * (u8)at) >> 16;
+        far_end.z = (*(s32 *)(shot + 0x24) + step.z * (u8)at) >> 16;
+        at = i * 8 | 1;
+        near_end.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)at) >> 16;
+        near_end.y = (*(s32 *)(shot + 0x20) + step.y * (u8)at) >> 16;
+        near_end.z = (*(s32 *)(shot + 0x24) + step.z * (u8)at) >> 16;
+        Hit_capsule_add(&far_end, beam->width, &near_end, beam->width, 0x200, 0x4000, shot[1],
+                      shot + 0xCC + i * 4, beam->color | 0x08000000, 0, 0x80);
         *(s32 *)(shot + i * 8 + 0xCC) = 0;
         *(s32 *)(shot + i * 8 + 0xD0) = 0;
     }
-    rest = trail->length & 7;
+    rest = beam->length & 7;
     if (rest != 0 && i < 8) {
-        a.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)(i * 8 | rest)) >> 16;
-        a.y = (*(s32 *)(shot + 0x20) + step.y * (u8)(i * 8 | rest)) >> 16;
-        a.z = (*(s32 *)(shot + 0x24) + step.z * (u8)(i * 8 | rest)) >> 16;
-        b.x = (*(s32 *)(shot + 0x1C) + step.x * ((i * 8) & 0xF8)) >> 16;
-        b.y = (*(s32 *)(shot + 0x20) + step.y * ((i * 8) & 0xF8)) >> 16;
-        b.z = (*(s32 *)(shot + 0x24) + step.z * ((i * 8) & 0xF8)) >> 16;
-        Hit_capsule_add(&a, trail->width, &b, trail->width, 0x200, 0x4000, shot[1],
-                      shot + 0xCC + i * 4, trail->color | 0x08000000, 0, 0x80);
+        far_end.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)(i * 8 | rest)) >> 16;
+        far_end.y = (*(s32 *)(shot + 0x20) + step.y * (u8)(i * 8 | rest)) >> 16;
+        far_end.z = (*(s32 *)(shot + 0x24) + step.z * (u8)(i * 8 | rest)) >> 16;
+        near_end.x = (*(s32 *)(shot + 0x1C) + step.x * ((i * 8) & 0xF8)) >> 16;
+        near_end.y = (*(s32 *)(shot + 0x20) + step.y * ((i * 8) & 0xF8)) >> 16;
+        near_end.z = (*(s32 *)(shot + 0x24) + step.z * ((i * 8) & 0xF8)) >> 16;
+        Hit_capsule_add(&far_end, beam->width, &near_end, beam->width, 0x200, 0x4000, shot[1],
+                      shot + 0xCC + i * 4, beam->color | 0x08000000, 0, 0x80);
         *(s32 *)(shot + i * 8 + 0xCC) = 0;
         *(s32 *)(shot + i * 8 + 0xD0) = 0;
     }
@@ -207,41 +214,41 @@ typedef struct { s32 x, y, z, w; } Vector_800D9010;
 typedef struct { s16 x, y, z, w; } Short4_800D9010;
 
 /*
- * Tests the shot's next steps one by one (the byte at 0xBD gives how many) with
- * func_80049C54; on a hit it sometimes leaves a 0x8A effect and returns the
- * step number, else 0.
+ * Walks the beam's length units from the start and tests each against the map. At the first solid one
+ * returns its number (from 1) and, on one frame in four, leaves an effect of kind 0x8A there.
+ * Returns 0 when the whole length is clear.
  */
 s32 func_800D9010(u8 *shot) {
     s32 func_80049C54();
     u8 *Effect_alloc();
     extern u8 W_800D92A8[];
-    Vector_800D9010 velocity;
+    Vector_800D9010 step;
     Short4_800D9010 next;
     Short4_800D9010 point;
-    u8 *trail = shot + 0xBC;
-    u8 *child;
+    u8 *beam = shot + 0xBC;
+    u8 *spark;
     u8 i;
 
-    velocity.x = *(s16 *)(shot + 0x44) << 8;
-    velocity.y = *(s16 *)(shot + 0x46) << 8;
-    velocity.z = *(s16 *)(shot + 0x48) << 8;
-    for (i = 0; i < trail[1]; i++) {
-        next.x = (*(s32 *)(shot + 0x1C) + velocity.x * (u8)(i + 1)) >> 16;
-        next.y = (*(s32 *)(shot + 0x20) + velocity.y * (u8)(i + 1)) >> 16;
-        next.z = (*(s32 *)(shot + 0x24) + velocity.z * (u8)(i + 1)) >> 16;
-        point.x = (*(s32 *)(shot + 0x1C) + velocity.x * i) >> 16;
-        point.y = (*(s32 *)(shot + 0x20) + velocity.y * i) >> 16;
-        point.z = (*(s32 *)(shot + 0x24) + velocity.z * i) >> 16;
+    step.x = *(s16 *)(shot + 0x44) << 8;
+    step.y = *(s16 *)(shot + 0x46) << 8;
+    step.z = *(s16 *)(shot + 0x48) << 8;
+    for (i = 0; i < beam[1]; i++) {
+        next.x = (*(s32 *)(shot + 0x1C) + step.x * (u8)(i + 1)) >> 16;
+        next.y = (*(s32 *)(shot + 0x20) + step.y * (u8)(i + 1)) >> 16;
+        next.z = (*(s32 *)(shot + 0x24) + step.z * (u8)(i + 1)) >> 16;
+        point.x = (*(s32 *)(shot + 0x1C) + step.x * i) >> 16;
+        point.y = (*(s32 *)(shot + 0x20) + step.y * i) >> 16;
+        point.z = (*(s32 *)(shot + 0x24) + step.z * i) >> 16;
         if (func_80049C54(&next, &point, W_800D92A8, 0xFFFF) != 0) {
             if ((*(u16 *)0x1F800002 & 3) == 0) {
-                child = Effect_alloc();
-                if (child != 0) {
-                    child[0] = 1;
-                    child[2] = 0x8A;
-                    child[3] = 1;
-                    *(u16 *)(child + 0x1C) = point.x;
-                    *(u16 *)(child + 0x1E) = point.y;
-                    *(u16 *)(child + 0x20) = point.z;
+                spark = Effect_alloc();
+                if (spark != 0) {
+                    spark[0] = 1;
+                    spark[2] = 0x8A;
+                    spark[3] = 1;
+                    *(u16 *)(spark + 0x1C) = point.x;
+                    *(u16 *)(spark + 0x1E) = point.y;
+                    *(u16 *)(spark + 0x20) = point.z;
                 }
             }
             return i + 1;
@@ -250,7 +257,8 @@ s32 func_800D9010(u8 *shot) {
     return 0;
 }
 
-/* Returns 1 if any of the trail's eighth-step entries at 0xCC still has a non-zero top byte. */
+/* 1 if the top byte of any 8-byte slot from 0xCC, one for each 8 units of length, is set: the beam
+   touched something. */
 s32 func_800D91FC(u8 *shot)
 {
     u8 i;

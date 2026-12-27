@@ -42,13 +42,11 @@ void func_80113188(SinkEffect *fx) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801132AC(void) {
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801132B4(void) {
 }
 
@@ -82,8 +80,7 @@ void func_801132F8(u8 *actor) {
     actor[8]++;
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801133AC(void) {
 }
 
