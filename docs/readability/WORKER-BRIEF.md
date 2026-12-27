@@ -54,6 +54,11 @@ When your list is done, stop and report.
 Renaming alone never changes the bytes. When the check says `CHANGED`
 you changed a type, a declaration, an expression or a statement.
 
+Many functions already have a comment, written in a hurry while the
+function was being matched. Check each one against the code: keep a right
+one, fix a wrong one. A wrong comment that looks finished is the worst
+thing a file can hold.
+
 **Say what you know and mark what you do not.** "Unknown; called once a
 frame from the stage loop" is a good comment. A confident wrong name is
 worse than an address, because nobody checks it again.
@@ -88,10 +93,13 @@ numbers are built by the lead from every worker's evidence. Header
 `base,offset,type,name,what,seen_in`:
 
 ```
-actor,0x1C,s32,pos_x,World position X in 20.12 fixed point,func_8002FEA4
-actor,0x56,s16,heading,Facing angle; 0x1000 is a full turn,func_8002FEA4
+actor,0x1C,s32,pos_x,World position X as 16.16 fixed point; func_80030150 rounds it into the s16 at 0x14,func_8002FEA4
+actor,0x56,s16,heading,Facing angle; 0x1000 is a full turn (masked with 0xFFF),func_8002FEA4
 player,0x428,s32,aim_x,guess: a second position near the first,func_8002FF34
 ```
+
+These rows show the form. Check them like any other claim before you
+repeat them.
 
 `base` says which record the pointer is: `actor` (any object in the world:
 enemies, shots, effects, the player seen as an object), `player`

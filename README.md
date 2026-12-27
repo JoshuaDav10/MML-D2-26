@@ -18,6 +18,11 @@ The code matches; most of it is not yet readable. For the work of naming and
 explaining it, and how several workers share that work, read
 **[making the source readable](docs/READABILITY.md)**.
 
+For how the project went, what was wasted and what to do differently, read
+**[the post-mortem](docs/POSTMORTEM.md)**. A proposal to share the general
+tools and findings with other projects is in
+[docs/TOOLKIT-PROPOSAL.md](docs/TOOLKIT-PROPOSAL.md); nothing in it has been done.
+
 On a prepared checkout, run these from the project folder.
 
 ```sh
