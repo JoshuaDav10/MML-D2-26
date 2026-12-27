@@ -221,7 +221,9 @@ def plan(rows, audit, root=ROOT):
                     problems.append(f"{old}: its address is also inside the weapon programs. "
                                     "Name it in each program's own symbol list by hand.")
         for path in files[archive]:
-            new = replace(texts[path], mapping)
+            # A stage file is renamed twice: by the main program's names and by its own
+            # archive's. Start from what the other pass left, or one undoes the other.
+            new = replace(out.get(path, texts[path]), mapping)
             if new != texts[path]:
                 out[path] = new
         listing = MAIN_SYMS if archive == MAIN else program_syms(archive)

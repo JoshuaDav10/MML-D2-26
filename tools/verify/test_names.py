@@ -126,6 +126,33 @@ class Apply(unittest.TestCase):
             finally:
                 names.MAIN_SYMS = kept
 
+    def test_a_stage_file_gets_the_main_names_and_its_own_in_one_apply(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src/rock_neo").mkdir(parents=True)
+            (root / "src/ST0C").mkdir()
+            (root / "src/rock_neo/a.c").write_text("s32 D_800B51C4;\n")
+            stage = root / "src/ST0C/b.c"
+            stage.write_text("extern s32 D_800B51C4;\ns32 D_801129A0;\ns32 f(void) { return D_800B51C4 + D_801129A0; }\n")
+            main_list, stage_list = root / "main.txt", root / "stage.txt"
+            main_list.write_text("")
+            stage_list.write_text("")
+            rows = [
+                row("rock_neo", "D_800B51C4", "Player_pos"),
+                row("ST0C", "D_801129A0", "St0c_event_shot", where="a.csv:3"),
+            ]
+            kept = names.MAIN_SYMS, names.program_syms
+            names.MAIN_SYMS, names.program_syms = main_list, lambda archive: stage_list
+            try:
+                out, done, todo = names.plan(rows, [], root)
+            finally:
+                names.MAIN_SYMS, names.program_syms = kept
+            self.assertEqual(
+                out[stage],
+                "extern s32 Player_pos;\ns32 St0c_event_shot;\n"
+                "s32 f(void) { return Player_pos + St0c_event_shot; }\n",
+            )
+
     def test_a_name_nobody_carries_and_no_row_corrects_is_still_refused(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
