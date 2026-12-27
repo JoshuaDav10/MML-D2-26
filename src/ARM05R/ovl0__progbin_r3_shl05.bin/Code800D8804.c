@@ -2,23 +2,242 @@
 
 INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D8804);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D8928);
+typedef struct { s16 vx, vy, vz, pad; } Sv_800D8928;
+typedef struct { s32 vx, vy, vz, pad; } Vec_800D8928;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8928;
+typedef struct { s16 scale; s16 pad[3]; } Row_800D8928;
+typedef struct { s32 first, second; } Frame_800D8928;
+
+/* Set up a shot: aim it from the angle at 0x64, give it a speed from the table
+   row picked by D_800B56CE, reset its two trail points and start its sound. */
+void func_800D8928(u8 *shot) {
+    extern void func_800354E0();
+    extern s16 func_80039B80();
+    extern void RotMatrixYXZ();
+    extern void ApplyMatrix();
+    extern void func_80030150();
+    extern void func_800D94C0();
+    extern s16 func_800D90B0();
+    extern void Sound_call2();
+    extern s8 D_800B56CE[];
+    extern Row_800D8928 D_80089C70[];
+    extern u8 D_800D95B0[];
+    extern Frame_800D8928 D_800D95BC[];
+    Sv_800D8928 dir;
+    Sv_800D8928 angles;
+    Vec_800D8928 aimed;
+    Mat_800D8928 matrix;
+
+    func_800354E0(*(s8 *)(shot + 0xC));
+    shot[9] = 0;
+    shot[0xB] = 0;
+    shot[0xA] = 0;
+    shot[0xE] = 0;
+    *(s32 *)(shot + 0xC4) = 0;
+    *(s32 *)(shot + 0xC8) = 0;
+    shot[0] = shot[0];
+    shot[6] |= 0x20;
+    angles.vx = func_80039B80();
+    angles.vy = *(u16 *)(shot + 0x64) & 0xFFF;
+    angles.vz = 0;
+    RotMatrixYXZ(&angles, &matrix);
+    dir.vx = 0;
+    dir.vy = 0;
+    dir.vz = -0x1000;
+    ApplyMatrix(&matrix, &dir, &aimed);
+    dir.vx = aimed.vx;
+    dir.vy = aimed.vy;
+    dir.vz = aimed.vz;
+    *(s16 *)(shot + 0x44) = (dir.vx * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    *(s16 *)(shot + 0x46) = (dir.vy * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    *(s16 *)(shot + 0x48) = (dir.vz * D_80089C70[D_800B56CE[0]].scale) >> 4;
+    *(s16 *)(shot + 0x4C) = 0;
+    *(s16 *)(shot + 0x50) = 0;
+    *(s16 *)(shot + 0x7C) = 0;
+    *(s32 *)(shot + 0x88) = 0x3D48000E;
+    *(s32 *)(shot + 0x8C) = 0x2C808080;
+    *(s16 *)(shot + 0x4E) = 0x200;
+    func_80030150(shot + 0x1C, shot + 0x14);
+    *(s32 *)(shot + 0x34) = *(s32 *)(shot + 0x1C) - (*(s16 *)(shot + 0x44) << 10);
+    *(s32 *)(shot + 0x38) = *(s32 *)(shot + 0x20);
+    *(s32 *)(shot + 0x3C) = *(s32 *)(shot + 0x24) - (*(s16 *)(shot + 0x48) << 10);
+    func_80030150(shot + 0x34, shot + 0x2C);
+    *(u8 **)(shot + 0x78) = D_800D95B0;
+    shot[0x96] = D_800D95BC[0].first;
+    shot[0x97] = D_800D95BC[0].second;
+    *(s16 *)(shot + 0x98) = 0x18;
+    shot[0] |= 2;
+    shot[0x74] = 1;
+    func_800D94C0(shot);
+    *(s16 *)(shot + 0x90) = *(s16 *)(shot + 0x14);
+    *(s16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 8;
+    *(s16 *)(shot + 0x94) = *(s16 *)(shot + 0x18);
+    shot[0xE] &= 0xFB;
+    shot[8]++;
+    Sound_call2(0x127, shot + 0x14);
+    if (func_800D90B0(shot)) {
+        shot[8] = 3;
+        shot[0xD] = 0;
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D8B90);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D8D60);
+u8 *func_80031618();
+void func_80031930();
+void func_800D9450();
+
+/* Sets the colour and end point of a finishing shot, spawns a follow-up object if a slot is free, and removes the shot. */
+void func_800D8D60(u8 *shot)
+{
+    u8 *child;
+
+    *(s32 *)(shot + 0x88) = 0x3D48000E;
+    *(s32 *)(shot + 0x8C) = 0x2C808080;
+    shot[0x96] = 0xD8;
+    shot[0x97] = 0xD8;
+    *(s16 *)(shot + 0x98) = 0x20;
+    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14) = *(u16 *)(shot + 0x1E);
+    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
+    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
+    child = func_80031618();
+    if (child != 0) {
+        func_800D9450(shot, child);
+    }
+    shot[0] = 0;
+    func_80031930(shot);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D8DF4);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D8FEC);
+#include "types.h"
+typedef struct { s32 x, y, z, w; } Fixed4_800D8FEC;
+typedef struct { s16 x, y, z, w; } Short4_800D8FEC;
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D90B0);
+/* Sets up a shot's colour words and copies its position into the drawing fields. */
+void func_800D8FEC(u8 *shot) {
+    void func_80030150();
+
+    *(u32 *)(shot + 0x88) = 0x3D48000E;
+    *(u32 *)(shot + 0x8C) = 0x2C808080;
+    func_80030150(shot + 0x1C, shot + 0x14);
+    *(u16 *)(shot + 0x90) = *(u16 *)(shot + 0x14);
+    *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) - 0x10;
+    *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18);
+    *(Fixed4_800D8FEC *)(shot + 0x34) = *(Fixed4_800D8FEC *)(shot + 0x1C);
+    *(Short4_800D8FEC *)(shot + 0x2C) = *(Short4_800D8FEC *)(shot + 0x14);
+    shot[0x96] = 0xD8;
+    shot[0x97] = 0xD8;
+    *(u16 *)(shot + 0x98) = 0x20;
+    shot[0] |= 2;
+}
+
+#ifndef STAGE_LANDING_EFFECT_H
+#include "stage_landing_effect.h"
+#endif
+#ifndef STAGE_THROWN_OBJECT_H
+#include "stage_thrown_object.h"
+#endif
+s32 Sound_call2(s32, void *);
+void func_8004AC8C(void *, s32);
+s32 func_8004B414(void *);
+void func_800D94C0();
+void func_800D9574(void *, void *);
+extern s8 D_800C1B60;
+
+/* Calls func_800D94C0 and tests what the thrown shot touched. On flag 0x1000
+   a slow shot stops for good, and a fast one bounces with 5/8 of its vertical
+   speed and half of its other speeds. Each touch makes a sound and a landing
+   effect; at height -1 in area 0xB the sound and the effect are other ones.
+   Returns 1 once the shot has stopped. */
+s32 func_800D90B0(ThrownObject *shot) {
+    s32 landed = 0;
+    s32 touched;
+    LandingEffect *effect;
+
+    shot->x74 = 1;
+    func_800D94C0();
+    touched = func_8004B414(shot);
+    if (touched != 0) {
+        if (touched & 0x1000) {
+            if (ABS_BY_SIGN(shot->speedY) <= 0x1000) {
+                landed = 1;
+                shot->speedX = 0;
+                shot->speedY = 0;
+                shot->speedZ = 0;
+                shot->accelX = 0;
+                shot->accelY = 0;
+                shot->accelZ = 0;
+            } else {
+                shot->speedY = ABS_BY_SIGN(shot->speedY * 0xA0) >> 8;
+                shot->speedX >>= 1;
+                shot->speedZ >>= 1;
+            }
+            if (D_800C1B60 == 0xB && shot->pos.y == -1) {
+                func_80031930(shot);
+                Sound_call2(0x102, &shot->pos);
+                effect = (LandingEffect *)func_80031618();
+                if (effect != 0) {
+                    effect->sprite = *(SpriteWords *)&shot->texture;
+                }
+                func_800D9574(shot, effect);
+            } else {
+                Sound_call2(0x129, &shot->pos);
+                effect = (LandingEffect *)func_80031618();
+                if (effect != 0) {
+                    effect->active = 1;
+                    effect->kind = 0x83;
+                    effect->x3 = 0;
+                    effect->sprite = *(SpriteWords *)&shot->texture;
+                }
+            }
+        } else {
+            if (D_800C1B60 != 0xB || shot->pos.y != -1) {
+                Sound_call2(0x129, &shot->pos);
+            }
+            effect = (LandingEffect *)func_80031618();
+            if (effect != 0) {
+                effect->active = 1;
+                effect->kind = 0x83;
+                effect->x3 = 0;
+                effect->sprite = *(SpriteWords *)&shot->texture;
+            }
+        }
+        func_8004AC8C(&shot->speedX, touched);
+    }
+    return landed;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D935C);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D9450);
+#include "stage_a3_vec.h"
+extern s8 D_800B56CC;
 
-INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D94C0);
+/* Fills in a follow-up object at the shot's position; its byte at 0xD depends on the flag D_800B56CC. */
+void func_800D9450(u8 *shot, u8 *child)
+{
+    child[0] = 5;
+    child[2] = 0x80;
+    child[3] = 2;
+    child[0xE] = 1;
+    if (D_800B56CC == 0) {
+        child[0xD] = 1;
+    } else {
+        child[0xD] = 2;
+    }
+    *(A3SVec *)(child + 0x38) = *(A3SVec *)(shot + 0x14);
+}
+
+/* Set D_800D9600 from func_800D9508 of the shot's position against D_800B51C4:
+   its result over 64, held at 0x80 from 0x1C00 up. */
+void func_800D94C0(u8 *shot) {
+    extern u32 func_800D9508();
+    extern u8 D_800B51C4[];
+    extern u32 D_800D9600;
+    u32 distance = func_800D9508(D_800B51C4, shot + 0x14);
+
+    D_800D9600 = (distance < 0x1C00) ? (distance >> 6) : 0x80;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM05R/../../../asm/ARM05R/ovl0__progbin_r3_shl05.bin/nonmatchings/Code800D8804", func_800D9508);
 

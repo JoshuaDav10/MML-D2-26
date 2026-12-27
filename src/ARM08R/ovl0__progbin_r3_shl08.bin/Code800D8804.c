@@ -2,12 +2,132 @@
 
 INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8804);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8854);
+typedef struct { s16 vx, vy, vz, pad; } Sv_800D8854;
+typedef struct { s32 vx, vy, vz, pad; } Vec_800D8854;
+typedef struct { s32 x, y, z, w; } Fix_800D8854;
+
+/* Set up a shot: a slightly random direction from its angle at 0x64, its matrix
+   at 0x8C, a trail of copies of its position, and its start sound. */
+void func_800D8854(u8 *shot) {
+    extern s32 func_80039B80();
+    extern s32 rand();
+    extern void RotMatrixYXZ();
+    extern void ApplyMatrix();
+    extern void ScaleMatrix();
+    extern void func_8002F9C4();
+    extern void func_800354E0();
+    extern s32 func_80037634();
+    extern void Sound_call2();
+    extern u8 D_800D90CC[];
+    extern u8 Player_work[];
+    Sv_800D8854 dir;
+    Vec_800D8854 aimed;
+    u8 *matrix;
+    s32 heading;
+
+    *(u8 **)(shot + 0x78) = D_800D90CC;
+    *(s32 *)(shot + 0xC4) = 0;
+    *(s32 *)(shot + 0xC8) = 0;
+    shot[0] |= 6;
+    shot[6] |= 0x20;
+    heading = func_80039B80();
+    dir.vx = heading + ((rand() & 7) - 4) * 2;
+    matrix = shot + 0x8C;
+    dir.vy = (*(u16 *)(shot + 0x64) & 0xFFF) + ((rand() & 7) - 4) * 2;
+    dir.vz = 0;
+    RotMatrixYXZ(&dir, matrix);
+    dir.vx = 0;
+    dir.vy = 0;
+    dir.vz = -0x1000;
+    ApplyMatrix(matrix, &dir, &aimed);
+    *(s16 *)(shot + 0x44) = aimed.vx;
+    *(s16 *)(shot + 0x46) = aimed.vy;
+    *(s16 *)(shot + 0x48) = aimed.vz;
+    aimed.vy = 0x200;
+    aimed.vz = 0x200;
+    aimed.vx = 0x200;
+    ScaleMatrix(matrix, &aimed);
+    *(s16 *)(shot + 0x4C) = 0;
+    *(s16 *)(shot + 0x4E) = 0;
+    *(s16 *)(shot + 0x50) = 0;
+    *(s16 *)(shot + 0x7C) = 0;
+    *(s16 *)(shot + 0xAC) = *(s16 *)(shot + 0x14) = *(s16 *)(shot + 0x1E);
+    *(s16 *)(shot + 0xAE) = *(s16 *)(shot + 0x16) = *(s16 *)(shot + 0x22);
+    *(s16 *)(shot + 0xB0) = *(s16 *)(shot + 0x18) = *(s16 *)(shot + 0x26);
+    *(Fix_800D8854 *)(shot + 0x34) = *(Fix_800D8854 *)(shot + 0x1C);
+    *(Sv_800D8854 *)(shot + 0x2C) = *(Sv_800D8854 *)(shot + 0x14);
+    *(Sv_800D8854 *)(shot + 0xD4) = *(Sv_800D8854 *)(shot + 0x14);
+    *(Sv_800D8854 *)(shot + 0xDC) = *(Sv_800D8854 *)(shot + 0xD4);
+    *(Sv_800D8854 *)(shot + 0xE4) = *(Sv_800D8854 *)(shot + 0xDC);
+    *(Sv_800D8854 *)(shot + 0xEC) = *(Sv_800D8854 *)(shot + 0xE4);
+    *(s32 *)(shot + 0xB4) = 0x808080;
+    func_8002F9C4(shot, 0);
+    if (shot[3] >= 0x80 && (*(s32 *)(shot + 0xBC) | *(s32 *)(shot + 0xC0)) == 0) {
+        func_800354E0(*(s8 *)(shot + 0xD));
+        shot[3] = 0;
+    }
+    shot[0xB] = func_80037634(Player_work, 8);
+    shot[8]++;
+    func_800D8E38(shot);
+    Sound_call2(0x12D, shot + 0x14);
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8AE0);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8E38);
+extern u8 Player_work[];
+s32 func_800375D4(void *, s32);
+void func_8003430C();
+
+/* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
+void func_800D8E38(u8 *shot)
+{
+    s16 start[4];
+    s32 color = func_800375D4(Player_work, 8);
+
+    start[0] = *(u16 *)(shot + 0x2C);
+    start[1] = *(u16 *)(shot + 0x2E);
+    start[2] = *(u16 *)(shot + 0x30);
+    if (*(s8 *)(shot + 0xC) != 0) {
+        func_8003430C(shot + 0x14, 0x30, start, 0x30, 0x200, 0x6000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
+    } else {
+        func_8003430C(shot + 0x14, 0x30, start, 0x30, 0x200, 0x4000, shot[1], shot + 0xC4, color | 0x88000000, 0, 0x80);
+    }
+}
 
 INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8F0C);
 
-INCLUDE_ASM("config/overlay/splat.us.ARM08R/../../../asm/ARM08R/ovl0__progbin_r3_shl08.bin/nonmatchings/Code800D8804", func_800D8F98);
+#include "types.h"
+/*
+ * Draws the shot's trail as four line packets: from the position through the
+ * four stored ones at 0xD4, with a colour pair per segment from D_800D90F8.
+ */
+void func_800D8F98(u8 *shot) {
+    u32 *func_8002D4B8();
+    extern u32 D_800D90F8[];
+    extern u32 D_800D90FC[];
+    extern u32 D_800D9100[];
+    u32 *line;
+    s32 i;
+
+    line = func_8002D4B8();
+    if (line != 0) {
+        line[0] = *(u32 *)(shot + 0x14);
+        line[1] = D_800D90FC[0] | 0x52000000;
+        line[2] = *(u32 *)(shot + 0xD4);
+        line[3] = D_800D90F8[0];
+        line[4] = (*(s16 *)(shot + 0x18) << 16) | *(u16 *)(shot + 0xD8);
+        line[6] = 0xE1000020;
+    }
+    for (i = 0; i < 3; i++) {
+        line = func_8002D4B8();
+        if (line != 0) {
+            line[0] = *(u32 *)(shot + i * 8 + 0xD4);
+            line[1] = D_800D9100[i] | 0x52000000;
+            line[2] = *(u32 *)(shot + i * 8 + 0xDC);
+            line[3] = D_800D9100[i - 1];
+            line[4] = (*(s16 *)(shot + i * 8 + 0xD8) << 16) | *(u16 *)(shot + i * 8 + 0xE0);
+            line[6] = 0xE1000020;
+        }
+    }
+}
+
