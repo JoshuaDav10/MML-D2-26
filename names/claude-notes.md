@@ -51,7 +51,7 @@ Comments written while matching cannot be trusted without a second look.
 
 ### How the names were checked
 
-The four workers proposed 183 names (functions and data) and 133 rows of
+The four workers proposed 183 names (functions and data) and 126 rows of
 struct fields. Before anything was applied:
 
 - The lead settled the names of the eight object pools, where two workers
