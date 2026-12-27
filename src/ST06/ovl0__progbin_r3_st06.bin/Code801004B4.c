@@ -1217,7 +1217,7 @@ void func_801023F4(void) {
     do { slot->flags = 0; } while (0);
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x0F: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene0F_main(u8 *scene) {
     D_801231D4[scene[0x4]](scene);
@@ -1454,7 +1454,7 @@ void func_80102908(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x10: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene10_main(u8 *scene) {
     D_80123490[scene[0x4]](scene);
@@ -1915,7 +1915,7 @@ void Scene11_main(void *arg) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x12: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene12_main(u8 *scene) {
     D_801239E8[scene[0x4]](scene);
@@ -3983,7 +3983,7 @@ void func_80107418(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x1B: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void func_801074F0(u8 *scene) {
     D_801245F0[scene[0x4]](scene);
@@ -6580,7 +6580,7 @@ void func_8010C408(UpdateActor *actor) {
 
 extern void (*D_80125168[])(UpdateActor *);
 
-/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+/* Actor kind 0x10, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
    queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;

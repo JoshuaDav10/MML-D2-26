@@ -9692,7 +9692,7 @@ void func_801214A4(FadingSpark *particle) {
 extern void (*D_8012B950[])();
 extern void (*D_8012B94C[])();
 
-/* Effect 0x0B: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
+/* Effect 0x0C: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
  * drawn; otherwise it is one of the drawn particles that an emitter made. */
 void Effect0C_main(u8 *work) {
     void (*handler)();

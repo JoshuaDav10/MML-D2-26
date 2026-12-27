@@ -368,7 +368,7 @@ void func_80100CD4(u8 *work) {
 void func_80100DB8(void) {
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x43: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene43_main(u8 *scene) {
     D_8012E94C[scene[0x4]](scene);
@@ -2093,7 +2093,7 @@ void func_801036F4(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x44: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene44_main(u8 *scene) {
     D_8012FED8[scene[0x4]](scene);
@@ -2824,13 +2824,13 @@ void func_80104EC8(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x45: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene45_main(u8 *scene) {
     D_80130508[scene[0x4]](scene);
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x46: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene46_main(u8 *scene) {
     D_80130514[scene[0x4]](scene);

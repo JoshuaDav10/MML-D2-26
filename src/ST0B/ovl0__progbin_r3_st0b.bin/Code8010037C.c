@@ -233,7 +233,7 @@ void func_801007BC(EVE_WORK *evp) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x21: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene21_main(u8 *scene) {
     D_801198A0[scene[0x4]](scene);
@@ -654,7 +654,7 @@ void func_80101110(u8 r, u8 g, u8 b, u16 abr) {
     ((W3Tag *)(context + 0x74))->addr = (u32)mode;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x23: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene23_main(u8 *scene) {
     D_80119D08[scene[0x4]](scene);
@@ -1241,7 +1241,7 @@ void func_80101FB4(void *arg) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x26: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene26_main(u8 *scene) {
     D_8011A2E8[scene[0x4]](scene);
@@ -1335,7 +1335,7 @@ M2C_UNK Sce_camera_move();
 M2C_UNK Sce_cue_update();
 extern s16 Screen_fade_state;
 
-/* Scene 0x55, step 2 (reached by skipping): keeps the cue running until the screen fade is over. */
+/* Scene 0x26, step 2 (reached by skipping): keeps the cue running until the screen fade is over. */
 void func_801024DC(void *scene) {
     if (M2C_FIELD(scene, u8 *, 8) != 0xFF) {
         M2C_FIELD(M2C_FIELD(scene, void **, 0xA4), M2C_UNK (**)(), 4)();

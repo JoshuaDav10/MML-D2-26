@@ -245,7 +245,7 @@ void func_80100724(u8 *scene_active) {
     *scene_active = 0;
 }
 
-/* Scene 0x1E: runs the routine for the scene's step (byte 4): 0 plays the event, 1 leaves for
+/* Scene 0x56: runs the routine for the scene's step (byte 4): 0 plays the event, 1 leaves for
  * stage 3, 2 puts things in their final places after a skip. */
 void Scene56_main(void *record) {
     extern void (*D_8010C574[])();
@@ -2897,7 +2897,7 @@ void Actor0A_main(u8 *actor) {
 
 extern void (*D_8010E700[])(UpdateActor *);
 
-/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+/* Actor kind 0x10, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
    queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;

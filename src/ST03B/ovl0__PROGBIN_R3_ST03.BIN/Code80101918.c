@@ -1657,7 +1657,7 @@ void func_801041C8(void *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x1C: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene1C_main(u8 *scene) {
     D_801166A8[scene[0x4]](scene);
@@ -1822,7 +1822,7 @@ void func_80104778(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x1F: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene1F_main(u8 *scene) {
     D_801166B4[scene[0x4]](scene);

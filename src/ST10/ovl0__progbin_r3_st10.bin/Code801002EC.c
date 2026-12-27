@@ -557,7 +557,7 @@ s32 func_80100BB4(void) {
     return 0;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x1D: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene1D_main(u8 *scene) {
     Scene1D_step_tbl[scene[0x4]](scene);
@@ -2808,7 +2808,7 @@ s32 func_80105360(NpcActor *actor) {
 
 extern void (*D_8011467C[])(UpdateActor *);
 
-/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+/* Actor kind 0x10, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
    queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;

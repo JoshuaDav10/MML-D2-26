@@ -248,7 +248,7 @@ void func_801007D8(EVE_WORK *evp) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x14: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene14_main(u8 *scene) {
     D_80114F50[scene[0x4]](scene);
@@ -586,7 +586,7 @@ void func_80100EF0(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x15: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene15_main(u8 *scene) {
     D_801154C0[scene[0x4]](scene);
@@ -4035,7 +4035,7 @@ void Actor0B_main(UpdateActor *actor) {
 
 extern void (*D_80116128[])(UpdateActor *);
 
-/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+/* Actor kind 0x10, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
    queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;

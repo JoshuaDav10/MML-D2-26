@@ -126,6 +126,38 @@ class Apply(unittest.TestCase):
             finally:
                 names.MAIN_SYMS = kept
 
+    def two_stages(self, code, rows):
+        """plan over two stage programs, given as {archive: C text}."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src/rock_neo").mkdir(parents=True)
+            (root / "src/rock_neo/a.c").write_text("s32 Main_word;\n")
+            for archive, text in code.items():
+                (root / "src" / archive).mkdir()
+                (root / "src" / archive / "b.c").write_text(text)
+            empty = root / "list.txt"
+            empty.write_text("")
+            kept = names.MAIN_SYMS, names.program_syms
+            names.MAIN_SYMS, names.program_syms = empty, lambda archive: empty
+            try:
+                return names.plan(rows, [], root)
+            finally:
+                names.MAIN_SYMS, names.program_syms = kept
+
+    def test_a_name_another_stage_program_has_is_free_but_a_main_name_is_not(self):
+        code = {"ST00": "void func_80100000(void) {}\n", "ST09": "void Actor03_act_walk(void) {}\n"}
+        out, done, todo = self.two_stages(code, [row("ST00", "func_80100000", "Actor03_act_walk")])
+        self.assertEqual(todo["ST00"], {"func_80100000": "Actor03_act_walk"})
+        with self.assertRaisesRegex(ValueError, "Main_word is already a name in rock_neo"):
+            self.two_stages(code, [row("ST00", "func_80100000", "Main_word")])
+
+    def test_a_first_row_is_history_when_a_correction_elsewhere_moved_its_name_on(self):
+        code = {"ST0E": "void Shot13_act_walk(void) {}\n", "ST09": "void Shot13_act_walk(void) {}\n"}
+        rows = [row("ST0E", "func_801065F0", "Shot13_act0"),
+                row("ST09", "Shot13_act0", "Shot13_act_walk", where="a.csv:3")]
+        out, done, todo = self.two_stages(code, rows)
+        self.assertEqual((out, done), ({}, rows))
+
     def test_a_stage_file_gets_the_main_names_and_its_own_in_one_apply(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

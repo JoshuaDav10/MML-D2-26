@@ -1215,7 +1215,7 @@ typedef struct {
     s8 mode;
 } Request_801019A8;
 
-/* Scene 0x27: takes hold of the player, starts an XA clip (one for stage 0x0B, another elsewhere),
+/* Scene 0x18: takes hold of the player, starts an XA clip (one for stage 0x0B, another elsewhere),
    sets the scene up, plays its cues until they end or are skipped, then changes to stage 0x14 (from
    stage 0x0B) or stage 0x0E and lets the player go. */
 void Scene18_main(void *arg) {
@@ -3057,7 +3057,7 @@ s32 func_80105620(ACTOR_WORK *actor, s16 ahead, s32 range) {
 
 extern void (*D_8010D64C[])(UpdateActor *);
 
-/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+/* Actor kind 0x10, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
    queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;

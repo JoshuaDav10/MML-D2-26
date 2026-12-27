@@ -2180,7 +2180,7 @@ s32 func_80103F5C(ACTOR_WORK *actor, s16 ahead, s32 range) {
 
 extern void (*D_8010A3F4[])(UpdateActor *);
 
-/* Actor kind 0x35, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
+/* Actor kind 0x10, once a frame: keeps the last pose, runs the routine picked by the variant (byte 3) and
    queues the shadow while drawn. */
 void Actor10_main(UpdateActor *actor) {
     actor->prevPos = actor->pos;

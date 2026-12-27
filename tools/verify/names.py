@@ -314,11 +314,13 @@ def plan(rows, audit, root=ROOT):
     listed, moved, plain = outside_names(root), {}, {}
     # A name that was applied and turned out wrong is corrected by a later row whose old is
     # that name. The first row then stands as history: it was applied, and its name has moved on.
-    corrected = {(r["archive"], r["old"]) for r in rows}
+    # The correction reached every program that had the name (see with_copies), also those that
+    # no row names, so the archive does not matter for a name that is not an address.
+    corrected = {r["old"] for r in rows if not ADDRESSED.match(r["old"])}
     for row in rows:
         archive, old, new = row["archive"], row["old"], row["new"]
         if old not in used[archive]:
-            applied = new in used[archive] or (archive, new) in corrected
+            applied = new in used[archive] or new in corrected
             (done if applied else problems).append(
                 row if applied else f"{row['where']}: {old} is not in {archive}'s code"
             )
@@ -340,7 +342,14 @@ def plan(rows, audit, root=ROOT):
     for other, new in same.items():
         if todo[MAIN].get(other, new) != new:
             problems.append(f"{other} and its other spelling get two names: {todo[MAIN][other]} and {new}")
-    taken = {a: names - set(todo[a]) for a, names in used.items()}
+    # used[MAIN] holds the text of every program, because a main name is replaced everywhere. Taken
+    # there is only what the main program or a shared header says: two stage programs are never
+    # loaded together, so each may use the same name for its own thing.
+    own = [p for p in files[MAIN] if "src" not in p.relative_to(root).parts[:1] or p.relative_to(root).parts[1] == MAIN]
+    scope = {**used, MAIN: set().union(*(words(texts[p]) for p in own))}
+    if MAIN_SYMS.is_file():
+        scope[MAIN] |= words(MAIN_SYMS.read_text())
+    taken = {a: names - set(todo[a]) for a, names in scope.items()}
     problems += validate([r for r in rows if r not in done], taken)
     functions = collections.defaultdict(dict)
     for r in audit:

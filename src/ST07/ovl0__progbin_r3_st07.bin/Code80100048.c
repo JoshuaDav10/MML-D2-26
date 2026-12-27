@@ -125,7 +125,7 @@ void func_801002CC(void *work) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x0A: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene0A_main(u8 *scene) {
     Scene0A_step_tbl[scene[0x4]](scene);
@@ -2551,7 +2551,7 @@ void Small_obj14_main(u8 *object) {
 extern void (*D_80106C1C[])();
 extern void (*D_80106C14[])();
 
-/* Effect 0x0B: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
+/* Effect 0x08: byte 0xD says which table is used by variant (byte 3): 0 is an emitter, not
  * drawn; otherwise it is one of the drawn particles that an emitter made. */
 void Effect08_main(u8 *work) {
     void (*handler)();

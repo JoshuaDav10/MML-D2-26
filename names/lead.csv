@@ -183,3 +183,78 @@ ST13,func_8010EF4C,Actor37_ground_step,Animation step then wall test then floor 
 ST14,func_8010B650,Actor37_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes
 ST1D,func_8010AC80,Actor37_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes
 ST1D,func_8010F890,Actor67_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes
+ST03,D_801170C4,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST03B,D_801170C4,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST05,D_80131364,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST06,D_80125168,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST08,D_80113AD8,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST0A,D_80116128,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST0C,D_8010D64C,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST0CB,D_8010D64C,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST0CC,D_8010D64C,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST10,D_8011467C,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST10B,D_8011467C,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST11,D_8010A3F4,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST11B,D_8010A3F4,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST12,D_80109378,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST1B,D_8010E700,Actor10_variant_tbl,Routines of actor 0x10 picked by byte 3,yes
+ST1B,D_8010C574,Scene56_step_tbl,Three steps of scene 0x56 by scene byte 4,yes
+ST13,D_8011774C,Small_obj27_lift_act_tbl,Lift actions by byte 9,yes
+ST14,D_8011550C,Small_obj2D_lift_act_tbl,Lift actions by byte 9,yes
+ST13,D_80117778,Small_obj27_swing_mode_tbl,Modes of variant 4,yes
+ST14,D_80115538,Small_obj2D_swing_mode_tbl,Modes of variant 4,yes
+ST13,D_80117790,Small_obj27_switch_mode_tbl,Modes of variant 6,yes
+ST14,D_80115550,Small_obj2D_switch_mode_tbl,Modes of variant 6,yes
+ST13,D_8011779C,Small_obj27_switch_act_tbl,Actions of variant 6 by byte 9,yes
+ST14,D_8011555C,Small_obj2D_switch_act_tbl,Actions of variant 6 by byte 9,yes
+ST13,D_801177A8,Small_obj27_barrier_mode_tbl,Modes of variant 7,yes
+ST14,D_80115568,Small_obj2D_barrier_mode_tbl,Modes of variant 7,yes
+ST13,func_80105A5C,Small_obj27_lift_init,First frame of the lift: restores its height or brings the player down on it,yes
+ST14,func_80101F2C,Small_obj2D_lift_init,First frame of the lift: restores its height or brings the player down on it,yes
+ST13,func_80105E98,Small_obj27_lift_play,Runs the lift action and queues it as solid,yes
+ST14,func_80102368,Small_obj2D_lift_play,Runs the lift action and queues it as solid,yes
+ST13,func_80105F14,Small_obj27_lift_act_wait,Waits to be examined and asks before moving,yes
+ST14,func_801023E4,Small_obj2D_lift_act_wait,Waits to be examined and asks before moving,yes
+ST13,func_80106248,Small_obj27_lift_act_rise,Moves up until the top or until the area fade,yes
+ST14,func_80102718,Small_obj2D_lift_act_rise,Moves up until the top or until the area fade,yes
+ST13,func_80106408,Small_obj27_lift_act_sink,Moves down carrying the player,yes
+ST14,func_801028D8,Small_obj2D_lift_act_sink,Moves down carrying the player,yes
+ST13,func_801066AC,Small_obj27_lift_act_area_change,Requests the area change,yes
+ST14,func_80102B7C,Small_obj2D_lift_act_area_change,Requests the area change,yes
+ST13,func_80106834,Small_obj27_lift_act_area_wait,Waits for the change request to reach state 2 and the fade to end; sets state 3 and frees the player,yes
+ST14,func_80102D04,Small_obj2D_lift_act_area_wait,Waits for the change request to reach state 2 and the fade to end; sets state 3 and frees the player,yes
+ST14,func_80102D5C,Small_obj2D_lift_act_message_wait,Waits for the message to close then starts sinking slowly and shows message 0x1B,yes
+ST13,func_80106920,Small_obj27_floor_init,First frame of the collapsing floor (variants 1 and 2),yes
+ST14,func_80102DF0,Small_obj2D_floor_init,First frame of the collapsing floor (variants 1 and 2),yes
+ST13,func_80106A14,Small_obj27_floor_act_wait,Waits for the player to stand on it,yes
+ST14,func_80102EE4,Small_obj2D_floor_act_wait,Waits for the player to stand on it,yes
+ST13,func_80106A9C,Small_obj27_floor_act_collapse,After a delay bursts into pieces and is freed,yes
+ST14,func_80102F6C,Small_obj2D_floor_act_collapse,After a delay bursts into pieces and is freed,yes
+ST13,func_80106E18,Small_obj27_swing_main,Variant 4: runs the mode and builds the matrix,yes
+ST14,func_801032E8,Small_obj2D_swing_main,Variant 4: runs the mode and builds the matrix,yes
+ST13,func_80106E8C,Small_obj27_swing_init,First frame of variant 4: changes a map block model,yes
+ST14,func_8010335C,Small_obj2D_swing_init,First frame of variant 4: changes a map block model,yes
+ST13,func_80106FA8,Small_obj27_swing_act_wait,Waits until the player is within 900 at one side then changes a map block model and starts the turn,yes
+ST14,func_80103478,Small_obj2D_swing_act_wait,Waits until the player is within 900 at one side then changes a map block model and starts the turn,yes
+ST13,func_801070D8,Small_obj27_swing_act_turn,Turns a quarter turn about Z,yes
+ST14,func_801035A8,Small_obj2D_swing_act_turn,Turns a quarter turn about Z,yes
+ST13,func_8010713C,Small_obj27_switch_main,Variant 6: runs the mode and scales its height,yes
+ST14,func_8010360C,Small_obj2D_switch_main,Variant 6: runs the mode and scales its height,yes
+ST13,func_801071C4,Small_obj27_switch_init,First frame of the timed switch,yes
+ST14,func_80103694,Small_obj2D_switch_init,First frame of the timed switch,yes
+ST13,func_80107248,Small_obj27_switch_play,Adds a hit sphere and runs the action,yes
+ST14,func_80103718,Small_obj2D_switch_play,Adds a hit sphere and runs the action,yes
+ST13,func_80107340,Small_obj27_switch_act_on,Sets its story flag and flattens,yes
+ST14,func_80103810,Small_obj2D_switch_act_on,Sets its story flag and flattens,yes
+ST13,func_80107410,Small_obj27_switch_act_off_wait,Waits then restores height and clears the flag,yes
+ST14,func_801038E0,Small_obj2D_switch_act_off_wait,Waits then restores height and clears the flag,yes
+ST13,func_80107480,Small_obj27_barrier_main,Variant 7: runs the mode and scales its height,yes
+ST14,func_80103950,Small_obj2D_barrier_main,Variant 7: runs the mode and scales its height,yes
+ST13,func_8010750C,Small_obj27_barrier_init,First frame of the barrier: also places a kind 0x16 object,yes
+ST14,func_801039DC,Small_obj2D_barrier_init,First frame of the barrier: also places a kind 0x16 object,yes
+ST13,func_80107640,Small_obj27_barrier_play,Shows a message and sinks the barrier if the second flag is on and the first answer is picked,yes
+ST14,func_80103B10,Small_obj2D_barrier_play,Shows a message and sinks the barrier if the second flag is on and the first answer is picked,yes
+ST1B,D_8010DB10,Scene48_camera_script,Camera script of scene 0x48,yes
+ST1B,D_8010DCF0,Scene48_actor_entry,Scene actor entries of scene 0x48,yes
+ST1B,D_8010DD68,Scene48_cue_tbl,Cue list of scene 0x48: shots 1 to 11,yes
+ST1D,D_80114A80,Big_actor14_rush_step_tbl,Steps of big actor 0x14 rush by byte 0xB,yes

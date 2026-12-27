@@ -899,7 +899,7 @@ s32 func_80101B24(void) {
     return 0;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x09: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene09_main(u8 *scene) {
     Scene09_step_tbl[scene[0x4]](scene);
@@ -5297,7 +5297,7 @@ void Eve_work15_main(u8 *obj) {
     Eve_work15_mode_tbl[obj[0x8]](obj);
 }
 
-/* Init of event work 0x14: goes straight to mode 1. */
+/* Init of event work 0x15: goes straight to mode 1. */
 void Eve_work15_init(void *work) {
     *(s8 *)((u8 *)work + 8) = 1;
 }

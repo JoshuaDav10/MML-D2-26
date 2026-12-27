@@ -262,7 +262,7 @@ s32 func_801006DC(CellBox *box) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x25: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene25_main(u8 *scene) {
     D_80115088[scene[0x4]](scene);
@@ -482,7 +482,7 @@ void func_80100C9C(void *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x28: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene28_main(u8 *scene) {
     D_80115244[scene[0x4]](scene);
@@ -1155,7 +1155,7 @@ typedef struct {
     s32 color;
 } Actor_80101F2C;
 
-/* First frame of a lift (small object 0x17). In some areas it arrives from above with the
+/* First frame of a lift (small object 0x2D). In some areas it arrives from above with the
    player on it when the player stands at its position; elsewhere it takes back the height it
    was left at, kept in three words of main-program memory. */
 void func_80101F2C(void *arg) {
@@ -1635,7 +1635,7 @@ void func_80102DB4(u8 *obj) {
 
 extern void func_80102E88(u8 *);
 
-/* First frame of a floor that gives way (variants 1 and 2 of small object 0x17): sets up the
+/* First frame of a floor that gives way (variants 1 and 2 of small object 0x2D): sets up the
    matrix and model and runs the action at once. */
 void func_80102DF0(u8 *actor) {
     *(s32 *)(actor + 0x18) = 0x1000;

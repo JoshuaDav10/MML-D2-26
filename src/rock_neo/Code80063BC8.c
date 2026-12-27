@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Starts a message for Talk_run; ignored unless the game is in play (routine 3).
+/* Starts a message for func_80063C30; ignored unless the game is in play (routine 3).
    Option 2 skips the player's talk action. The first argument is stored, and no
    reader of it is seen in this file. */
 void func_80063BC8(s32 data, s32 options, s32 slot, s32 message)

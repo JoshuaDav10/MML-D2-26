@@ -4456,7 +4456,7 @@ void Big_actor0A_r1_main(UpdateActor *actor) {
 
 extern u8 Scene_work[];
 extern void (*Big_actor0B_r1_mode_tbl[])(UpdateActor *, u8 *, u8 *);
-/* Big actor 0x05 routine 5: saves last frame's place, runs the mode routine and the two face
+/* Big actor 0x0B routine 1: saves last frame's place, runs the mode routine and the two face
  * tracks, then the animation. */
 void Big_actor0B_r1_main(UpdateActor *actor) {
     u8 *face;
@@ -11841,7 +11841,7 @@ next:
     Close_EVE_WORK(work);
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x34: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene34_main(u8 *scene) {
     D_80121230[scene[0x4]](scene);
@@ -12495,7 +12495,7 @@ M2C_UNK func_80117BEC(s32 presetArg, s32 slotArg) {
     *(u16 *)(D_800BBAB2 + at) = D_801219C8[preset][2];
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x35: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene35_main(u8 *scene) {
     D_80121A38[scene[0x4]](scene);
@@ -13067,7 +13067,7 @@ M2C_UNK func_80118BB4(void *object) {
     player[0x169] = face->track[1].frame;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x36: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene36_main(u8 *scene) {
     D_80121FDC[scene[0x4]](scene);
@@ -14045,7 +14045,7 @@ void func_8011A574(u8 *scene) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x37: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene37_main(u8 *scene) {
     D_80122A7C[scene[0x4]](scene);

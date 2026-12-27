@@ -490,7 +490,7 @@ void func_80100D54(s8 stage, s8 area) {
     Area_change_fade_in = 2;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x20: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene20_main(u8 *scene) {
     D_8010C840[scene[0x4]](scene);
@@ -897,7 +897,7 @@ M2C_UNK func_80101548(s32 exit, s32 area) {
     request->step = 0;
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x22: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene22_main(u8 *scene) {
     D_8010CF54[scene[0x4]](scene);

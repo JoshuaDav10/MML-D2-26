@@ -217,7 +217,7 @@ void func_80100534(void) {
     }
 }
 
-/* Scene 0x08: runs the routine for the scene's step (byte 4), which whoever
+/* Scene 0x19: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
 void Scene19_main(u8 *scene) {
     Scene19_step_tbl[scene[0x4]](scene);

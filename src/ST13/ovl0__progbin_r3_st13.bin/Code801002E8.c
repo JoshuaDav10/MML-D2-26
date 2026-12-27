@@ -2873,7 +2873,7 @@ typedef struct {
     s32 color;
 } Actor_80105A5C;
 
-/* First frame of a lift (small object 0x17). In some areas it arrives from above with the
+/* First frame of a lift (small object 0x27). In some areas it arrives from above with the
    player on it when the player stands at its position; elsewhere it takes back the height it
    was left at, kept in three words of main-program memory. */
 void func_80105A5C(void *arg) {
@@ -3347,7 +3347,7 @@ void func_801068E4(u8 *obj) {
 
 extern void func_801069B8(u8 *);
 
-/* First frame of a floor that gives way (variants 1 and 2 of small object 0x17): sets up the
+/* First frame of a floor that gives way (variants 1 and 2 of small object 0x27): sets up the
    matrix and model and runs the action at once. */
 void func_80106920(u8 *actor) {
     *(s32 *)(actor + 0x18) = 0x1000;
