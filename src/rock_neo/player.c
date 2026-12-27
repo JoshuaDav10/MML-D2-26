@@ -2564,7 +2564,7 @@ s32 Pl_walk_fwd_try(PL_WORK* pl) {
 s32 Pl_walk_back_try(PL_WORK* pl, s32 pressed_only) {
     u16 keys;
 
-    if (Scene_work.x0 != 0 || pressed_only == 0) {
+    if (Scene_work.active != 0 || pressed_only == 0) {
         keys = pl->x11C;
     } else {
         keys = pl->x11E;
@@ -2601,7 +2601,7 @@ s32 Pl_run_left_try(PL_WORK* pl, s32 pressed_only) {
     u16 keys, m0, m1;
     u8 facing;
 
-    if (Scene_work.x0 != 0 || pressed_only == 0) {
+    if (Scene_work.active != 0 || pressed_only == 0) {
         keys = pl->x11C;
     } else {
         keys = pl->x11E;
@@ -2629,7 +2629,7 @@ s32 Pl_run_right_try(PL_WORK* pl, s32 pressed_only) {
     u16 keys, m0, m1;
     u8 facing;
 
-    if (Scene_work.x0 != 0 || pressed_only == 0) {
+    if (Scene_work.active != 0 || pressed_only == 0) {
         keys = pl->x11C;
     } else {
         keys = pl->x11E;
@@ -2657,7 +2657,7 @@ s32 Pl_run_back_try(PL_WORK* pl, s32 pressed_only) {
     u16 keys;
     u8 t;
 
-    if (Scene_work.x0 != 0 || pressed_only == 0) {
+    if (Scene_work.active != 0 || pressed_only == 0) {
         keys = pl->x11C;
     } else {
         keys = pl->x11E;
@@ -2709,7 +2709,7 @@ s32 Pl_turn_try(PL_WORK* pl) {
  * down. `keys` comes in as the pressed-only flag of Pl_walk_back_try and is then reused
  * for the keys read. */
 s32 Pl_sidestep_try(PL_WORK* pl, s32 keys) {
-    if (Scene_work.x0 != 0 || keys == 0) {
+    if (Scene_work.active != 0 || keys == 0) {
         keys = pl->x11C;
     } else {
         keys = pl->x11E;
@@ -3333,7 +3333,7 @@ void Pl_hit_apply(PL_WORK* pl) {
     s32 turn;
     s16* from;
 
-    if (Scene_work.x0 != 0) {
+    if (Scene_work.active != 0) {
         return;
     }
     hit = *(s32*)((u8*)pl + 0x188);

@@ -97,12 +97,12 @@ void Stage_event_check(void) {
 }
 
 M2C_UNK Sce_event_start(M2C_UNK);
-extern s8 D_800C1B92;
+extern s8 Game_start_flags;
 
 /* Area routine of area 0: while bit 7 of Game_work+0x82 is set (the demonstration flag, a guess), starts
  * scene 0x0A once. */
 void St07_area0_run(void *work) {
-    if ((D_800C1B92 & 0x80) && (M2C_FIELD(work, u8 *, 4) == 0)) {
+    if ((Game_start_flags & 0x80) && (M2C_FIELD(work, u8 *, 4) == 0)) {
         Sce_event_start(0xA);
         M2C_FIELD(work, u8 *, 4) = (u8) (M2C_FIELD(work, u8 *, 4) + 1);
     }
@@ -268,7 +268,7 @@ M2C_UNK Camera_reset();
 extern u8 Code800133D8_work[];
 extern M2C_UNK Title_task;
 extern s16 Screen_fade_state;
-extern s8 D_80098AA9;
+extern s8 Title_step;
 extern s8 Camera_mode;
 
 /* Last step of the scene: once the fade is over, stops the XA sound, then clears bit 7 of Game_work+0x82,
@@ -289,9 +289,9 @@ void Scene0A_step_end(u8 *scene) {
     case 1:
         Camera_mode = 1;
         Camera_reset();
-        ((Byte1006D8 *)&D_800C1B92)->value &= 0x7F;
+        ((Byte1006D8 *)&Game_start_flags)->value &= 0x7F;
         scene[0] = 0;
-        D_80098AA9 = 0;
+        Title_step = 0;
         Code800133D8_work[0]++;
         Task_chain(&Title_task);
         break;
@@ -543,7 +543,7 @@ void Scene16_area_change_seamless(u8 area) {
 
 #include "stage_flag_80100d9c.h"
 extern s16 D_800BBAB0;
-extern s16 D_800BBB20;
+extern s16 Bg_layer2_speed_x;
 extern s16 D_800BBB90;
 extern s16 D_800BBBC8;
 extern s16 D_800BBC00;
@@ -573,7 +573,7 @@ void Scene16_cue_0_0(u8 *scene) {
         part[9] = 8;
         part[0xA] = 0;
         D_800BBAB0 = -0x80;
-        D_800BBB20 = -0x168;
+        Bg_layer2_speed_x = -0x168;
         D_800BBB90 = -0x168;
         D_800BBBC8 = -0x168;
         D_800BBC00 = -0x168;
@@ -965,7 +965,7 @@ void Scene24_cue_0_0(u8 *scene) {
         part[9] = 1;
         part[0xA] = 0;
         D_800BBAB0 = -0x80;
-        D_800BBB20 = -0x168;
+        Bg_layer2_speed_x = -0x168;
         D_800BBB90 = -0x168;
         D_800BBBC8 = -0x168;
         D_800BBC00 = -0x168;

@@ -11864,7 +11864,7 @@ M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
 s32 Pl_control_take_try(void *);
 extern s8 Bg_layers;
 extern s8 D_800BBAC8;
-extern s16 D_800BBAB0, D_800BBAE8;
+extern s16 D_800BBAB0, Bg_layer1_speed_x;
 extern M2C_UNK D_8012123C;
 extern M2C_UNK D_80121318, D_80121368, D_801218D0, Scene34_cue_tbl;
 s32 Cd_reading_check();
@@ -11890,7 +11890,7 @@ void Scene34_cue_start(u8 *scene) {
         D_800BBAB0 = 0;
         Bg_layers = 3;
         Scene34_bg_set(1, 1);
-        D_800BBAE8 = 0;
+        Bg_layer1_speed_x = 0;
         D_800BBAC8 = 3;
         scene[5]++;
         break;
@@ -11927,7 +11927,7 @@ void Scene34_cue_start(u8 *scene) {
             Sce_camera_script = &D_80121368;
             *(M2C_UNK **)(scene + 0xA4) = &Scene34_cue_tbl;
             D_800BBAB0 = 0x8C;
-            D_800BBAE8 = -0x3C;
+            Bg_layer1_speed_x = -0x3C;
             scene[0xA] &= 1;
             scene[5] = 0;
             scene[6] = 0;
@@ -12481,14 +12481,14 @@ void Pl_face_script_step(u8 *actor) {
 M2C_UNK Scene34_bg_set(s32 presetArg, s32 slotArg) {
     typedef struct { u16 x, y; } Pair_80117BEC;
     typedef struct { s32 x, y; } Long_80117BEC;
-    extern s16 D_800BBAB0, D_800BBAE8;
-    extern u8 D_800BBA94[], D_800BBA9C[], D_800BBAA8[], D_800BBAB2[];
+    extern s16 D_800BBAB0, Bg_layer1_speed_x;
+    extern u8 D_800BBA94[], Bg_layer0_pixel_x[], D_800BBAA8[], D_800BBAB2[];
     extern u16 Scene34_bg_preset_tbl[][4];
     s8 slot = slotArg;
     s8 preset = presetArg;
     s32 at = slot * 56;
 
-    *(s32 *)(D_800BBA94 + at) = (*(u16 *)(D_800BBA9C + at) = Scene34_bg_preset_tbl[preset][0]) << 16;
+    *(s32 *)(D_800BBA94 + at) = (*(u16 *)(Bg_layer0_pixel_x + at) = Scene34_bg_preset_tbl[preset][0]) << 16;
     *(Pair_80117BEC *)(D_800BBAA8 + at) = *(Pair_80117BEC *)(D_800BBAA8 - 0xC + at);
     *(Long_80117BEC *)(D_800BBAA8 - 8 + at) = *(Long_80117BEC *)(D_800BBAA8 - 0x14 + at);
     *(u16 *)((u8 *)&D_800BBAB0 + at) = Scene34_bg_preset_tbl[preset][1];

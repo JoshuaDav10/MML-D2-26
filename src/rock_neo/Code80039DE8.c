@@ -11,6 +11,6 @@ extern s32 D_80098674;
 void Camera_shot_end_hold(void) {
     D_80097D2C = 0x200;
     Player_work.x44C[1] = 0;
-    Scene_work.x1 = D_80098674;
-    Scene_work.x0 = D_80098670;
+    Scene_work.number = D_80098674;
+    Scene_work.active = D_80098670;
 }

@@ -4864,3 +4864,10 @@ SUPPORT2,func_801D86BC,Support_figure1_mode2,Mode 2 of the first figure: empty,y
 SUPPORT2,func_801D881C,Support_figure2_mode2,Mode 2 of the second figure: empty,yes
 SUPPORT2,func_801D9504,Support_panel_run_change,Panel run as called by the change panel,yes
 SUPPORT2,func_801DB1C0,Support_panel_run_enhance,Panel run as called by the enhance panel,yes
+ST01,func_8010045C,Sce_cue_run,Calls the current cue routine unless the shot is 0xFF,yes
+ST01,D_80100D5C,Stage_area_bg_tbl,Background layer table of each area; given to Bg_init,yes
+ST01,D_80100D88,Stage_obj_list_tbl,Placement list of each area; given to Obj_list_create,yes
+ST01,D_80100DA4,Stage_area_exit_tbl,Exit record table of each area; held in the map scratchpad,yes
+ST01,D_80100DA8,Stage_area_light_tbl,Depth shading and fog settings for each area,yes
+ST01,D_80100E20,Stage_block_look_tbl,Eight byte block look entries passed to Area_look_load,yes
+ST01,D_80100EF8,Stage_area_block_look_index_tbl,Index into the block look entries for each area,yes

@@ -5936,3 +5936,8 @@ SUPPORT,func_801DB8F8,Support_state_figure1_menu,State 4: menu of the first figu
 SUPPORT,func_801DBBE0,Support_card_menu,Runs the memory card menu then reopens message 0x8F,yes
 SUPPORT,func_801DBC5C,Support_player_place,Puts the player at a spot of the table,yes
 SUPPORT,func_801DBD78,Support_state_weapon11_give,State 5 (story flag 0x24): message 0x1E then equips weapon 0xB with full ammo and leaves,yes
+rock_neo,D_800BBA9C,Bg_layer0_pixel_x,Horizontal pixel scroll of background layer 0; also used as the base for indexed access to other layers with a 56-byte stride,yes
+rock_neo,D_800BBAE8,Bg_layer1_speed_x,Automatic horizontal scroll speed of background layer 1,yes
+rock_neo,D_800BBB20,Bg_layer2_speed_x,Automatic horizontal scroll speed of background layer 2,yes
+rock_neo,D_800C1B92,Game_start_flags,Game_work byte 0x82; bit 0 is a loaded game and bit 7 is a title demonstration,yes
+rock_neo,D_80098AA9,Title_step,Title task step within its current state,yes

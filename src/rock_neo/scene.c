@@ -177,24 +177,24 @@ void Sce_phase_advance(void) {
  * one; runs the running scene's routine, and when it ends sets its "seen" flag
  * (0x380 + scene number). */
 void Sce_event_update(void) {
-    /* the local base pointer is load-bearing: with bare `Scene_work.xN` refs
+    /* the local base pointer is load-bearing: with bare Scene_work field refs
        cc1 re-materialises the base as &Scene_work+1 after the first call,
        costing a second lui/addiu pair and an `addiu $a0,$s0,-1` (+3 insns). */
     SCENE_WORK *sw = &Scene_work;
 
-    if (sw->x0 == 0) {
+    if (sw->active == 0) {
         if (Area_change_state == 0) {
             Sce_event_check_tbl[Game_work.stage_no]();
         }
-        if (sw->x0 == 0) {
+        if (sw->active == 0) {
             return;
         }
     }
-    if (sw->x1 != 0xFF) {
-        Sce_event_tbl[sw->x1](sw);
+    if (sw->number != 0xFF) {
+        Sce_event_tbl[sw->number](sw);
     }
-    if (sw->x0 == 0) {
-        Sce_flag_on(sw->x1 + 0x380);
+    if (sw->active == 0) {
+        Sce_flag_on(sw->number + 0x380);
     }
 }
 
@@ -345,21 +345,21 @@ void Sce_event_start(u8 scene) {
     s32 i;
 
     if (*(s16 *)(Player_work + 0x6E) >= 0) {
-        Scene_work.x0 = 1;
-        Scene_work.x9 = 0;
-        Scene_work.x8 = 0;
-        Scene_work.x1 = scene;
-        Scene_work.x10 = 0;
-        *(s32 *)&Scene_work.xA[2] = 0;
-        Scene_work.x1C = 0;
-        Scene_work.x18 = 0;
-        *(s32 *)&Scene_work.x14[0] = 0;
-        *(s32 *)&Scene_work.x2[2] = 0;
-        Scene_work.xA[1] = 0;
-        Scene_work.xA[0] = 0;
-        Scene_work.xA4 = 0;
+        Scene_work.active = 1;
+        Scene_work.part = 0;
+        Scene_work.shot = 0;
+        Scene_work.number = scene;
+        Scene_work.cue_time = 0;
+        *(s32 *)&Scene_work.timer = 0;
+        Scene_work.part_time = 0;
+        Scene_work.shot_time = 0;
+        *(s32 *)&Scene_work.time = 0;
+        *(s32 *)&Scene_work.step = 0; /* clears step through x7 in one word */
+        Scene_work.xB = 0;
+        Scene_work.xA = 0;
+        Scene_work.cue = 0;
         for (i = 0xF; i >= 0; i--) {
-            ((SCENE_WORK *)((u8 *)&Scene_work + i * 4))->x24[0] = 0;
+            ((SCENE_WORK *)((u8 *)&Scene_work + i * 4))->actors[0] = 0;
         }
     }
 }
@@ -371,7 +371,7 @@ extern u16 Pad_pressed; // Joy1.trg, lui-accessed
  * button (bit 3 of the pad's new presses) is down. */
 s32 Sce_skip_check(void) {
     if (Game_work.x5A == 0) {
-        if (Sce_flag_test(Scene_work.x1 + 0x380) == 0) goto zero;
+        if (Sce_flag_test(Scene_work.number + 0x380) == 0) goto zero;
     }
     /* the goto (shared return-0 label) is load-bearing: separate
        `return 0;`s let cc1 collapse the tail to a setcc (sltu) */
@@ -417,7 +417,7 @@ void Sce_actor_spawn_table(SCE_TBL *table) {
            motion park its address in $s3 (lui+addiu in the preheader).  With a
            single use cc1 hoists the OTHER symbol (Scene_work+0x24) instead and
            folds this one into the store -- the mirror image of the target. */
-        Sce_actor_tbl[slot] = Scene_work.x24[slot];
+        Sce_actor_tbl[slot] = Scene_work.actors[slot];
         Sce_actor_tbl[slot][6] &= 0xDF;
         Sce_actor_live_bits |= 0x80000000 >> slot;
     }
@@ -432,7 +432,7 @@ void func_8001DFEC(u8 **table, s32 n) {
     s32 slot = entry[0];
 
     Sce_actor_spawn(entry);
-    Sce_actor_tbl[slot] = Scene_work.x24[slot];
+    Sce_actor_tbl[slot] = Scene_work.actors[slot];
     Sce_actor_live_bits |= 0x80000000 >> slot;
 }
 
@@ -616,7 +616,7 @@ void Sce_camera_apply(void) {
         target.y = (D_800BC744 + D_800BC7D4) >> 16;
         target.z = (D_800BC748 + D_800BC7D8) >> 16;
     } else {
-        u8 *actor = Scene_work.x24[D_800BC739];
+        u8 *actor = Scene_work.actors[D_800BC739];
 
         D_800BC740 = *(s32 *)(actor + 0x1C) + D_800BC7E0;
         D_800BC744 = *(s32 *)(actor + 0x20) + D_800BC7E4;
@@ -767,7 +767,7 @@ u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, u8 *data) {
         result = actor;
         *(s32 *)(result + 0x24) = *(s16 *)(data + 4) << 16;
     store:
-        Scene_work.x24[slot] = result;
+        Scene_work.actors[slot] = result;
         break;
     }
     return result;
@@ -801,7 +801,7 @@ u8 *entry;
  * old pointer, and bit 0x20 of actor[6] is cleared. */
 void Sce_actor_spawn_unslotted(u8 *entry) {
     u8 pad[8]; /* dead frame space, present in the original */
-    u8 *saved = Scene_work.x24[entry[0]];
+    u8 *saved = Scene_work.actors[entry[0]];
     u8 *actor = Sce_actor_spawn();
     u32 value;
 
@@ -809,7 +809,7 @@ void Sce_actor_spawn_unslotted(u8 *entry) {
     actor[6] = value;
     value = entry[0]; /* reload+shift stay in one register only via reassignment */
     value <<= 2;
-    *(u8 **)((u8 *)Scene_work.x24 + value) = saved;
+    *(u8 **)((u8 *)Scene_work.actors + value) = saved;
 }
 
 /* Once a frame in a scene: runs the camera script until a command has to wait
@@ -851,21 +851,21 @@ void Sce_camera_move(void) {
         do {
             switch (*camera->script >> 24) {
             case 0:
-                if (*(u32 *)scene->x14 >= (*camera->script & 0xFFFFFF)) {
+                if (*(u32 *)&scene->time >= (*camera->script & 0xFFFFFF)) {
                     camera->script++;
                 } else {
                     done = 1;
                 }
                 break;
             case 1:
-                if (scene->x8 == (*camera->script & 0xFF0000) >> 16 && scene->x18 == (*camera->script & 0xFFFF)) {
+                if (scene->shot == (*camera->script & 0xFF0000) >> 16 && scene->shot_time == (*camera->script & 0xFFFF)) {
                     camera->script++;
                 } else {
                     done = 1;
                 }
                 break;
             case 2:
-                if (scene->x9 == (*camera->script & 0xFF0000) >> 16 && scene->x1C == (*camera->script & 0xFFFF)) {
+                if (scene->part == (*camera->script & 0xFF0000) >> 16 && scene->part_time == (*camera->script & 0xFFFF)) {
                     camera->script++;
                 } else {
                     done = 1;
@@ -963,7 +963,7 @@ void Sce_camera_move(void) {
 
 /* Once a frame in a scene: advances the scene clocks and, when the current cue
  * has lasted its time (-1: never ends), takes the next 8-byte cue. A cue sets
- * the shot (x8) and part (x9) numbers. Uses the SW alias like Sce_cue_next. */
+ * the shot and part numbers. Uses the SW alias like Sce_cue_next. */
 void Sce_cue_update(void) {
     u8 *cue;
     s32 duration;
@@ -994,7 +994,7 @@ void Sce_cue_update(void) {
 }
 
 /* Scene_work is 0xA8 bytes, so -G8 makes cc1 treat its address as expensive: it
- * CSEs &Scene_work.xA4 into a register (`la $3,Scene_work+164`) because the field
+ * CSEs &Scene_work.cue into a register (`la $3,Scene_work+164`) because the field
  * is read AND written in this basic block -- one instruction more than the target,
  * and it also loses the load-delay fill.  A 1-byte alias for the same symbol is
  * "small" to ENCODE_SECTION_INFO, so the constant address is free, cc1 emits two
@@ -1007,15 +1007,15 @@ extern u8 Scene_work_b __asm__("Scene_work");
 /* Moves on to the next cue at once, without waiting for the current one's time:
  * new shot and part numbers, cue clock back to 0. Uses the SW alias (above). */
 void Sce_cue_next(void) {
-    u8 *cue = SW(0xA4, u8 *); /* Scene_work.xA4 */
+    u8 *cue = SW(0xA4, u8 *); /* Scene_work.cue */
 
     SW(0xA4, u8 *) = cue + 8;
-    if (SW(0x8, u8) != cue[8]) { /* Scene_work.x8 */
+    if (SW(0x8, u8) != cue[8]) { /* Scene_work.shot */
         SW(0x18, s32) = 0;
         SW(0x1C, s32) = 0;
     }
     SW(0x8, u8) = cue[8];
-    if (SW(0x9, u8) != cue[9]) { /* Scene_work.x9 */
+    if (SW(0x9, u8) != cue[9]) { /* Scene_work.part */
         SW(0x1C, s32) = 0;
     }
     SW(0x9, u8) = cue[9];
@@ -1023,22 +1023,22 @@ void Sce_cue_next(void) {
 }
 
 /* Sets the cue, shot and part clocks and the shot and part numbers back to 0.
- * The whole-scene clock (x14) keeps running. */
+ * The whole-scene clock keeps running. */
 void Sce_cue_reset(void) {
-    Scene_work.x10 = 0;
-    Scene_work.x18 = 0;
-    Scene_work.x1C = 0;
-    Scene_work.x8 = 0;
-    Scene_work.x9 = 0;
+    Scene_work.cue_time = 0;
+    Scene_work.shot_time = 0;
+    Scene_work.part_time = 0;
+    Scene_work.shot = 0;
+    Scene_work.part = 0;
 }
 
 /* Gives a scene its two scripts: the list of 8-byte cues and the camera script.
  * The first cue's shot and part numbers take effect at once. */
 void Sce_script_set(u8 *cues, s32 cameraScript) {
     Sce_camera_script = cameraScript;
-    Scene_work.xA4 = cues;
-    Scene_work.x8 = cues[0];
-    Scene_work.x9 = cues[1];
+    Scene_work.cue = cues;
+    Scene_work.shot = cues[0];
+    Scene_work.part = cues[1];
 }
 
 extern u16 D_800896D4[];
@@ -1138,7 +1138,7 @@ unknown_t Sce_area_enter(void) {
         Obj_free_commit();
     }
     D_80089790[stage]();
-    if (Scene_work.x0 == 0) {
+    if (Scene_work.active == 0) {
         *(u8 *)0x1F800074 = 0;
         if (Area_change_state != -1) {
             *(s32 *)(player + 8) = 0;

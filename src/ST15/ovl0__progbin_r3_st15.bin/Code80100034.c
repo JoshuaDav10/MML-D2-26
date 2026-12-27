@@ -489,7 +489,7 @@ extern s32 Code800133D8_work;
 extern u8 Title_task[];
 extern s16 Screen_fade_state;
 extern s8 Camera_mode;
-extern u8 D_800C1B92;
+extern u8 Game_start_flags;
 extern u8 Player_work[];
 
 /* Scene 0x4A: holds the player, plays XA clip 0x2001000A, runs the cues and at the end gives control
@@ -531,7 +531,7 @@ void Scene4A_main(Event_80100B34 *scene) {
             Camera_mode = 1;
             Camera_reset();
             Code800133D8_work = 0;
-            ((Flags_80100B34 *)&D_800C1B92)->bits &= 0x7F;
+            ((Flags_80100B34 *)&Game_start_flags)->bits &= 0x7F;
             Task_chain(Title_task);
         }
         break;

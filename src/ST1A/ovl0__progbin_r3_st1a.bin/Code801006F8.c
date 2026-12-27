@@ -1631,7 +1631,7 @@ void Scene44_cue_0_6(u8 *scene) {
     extern s8 Bg_layers;
     extern s32 D_800BBA94;
     extern s32 D_800BBA98;
-    extern s16 D_800BBA9C;
+    extern s16 Bg_layer0_pixel_x;
     extern s16 D_800BBA9E;
     extern s32 Scene44_slot1_entry;
     double func_80069630(s32);
@@ -1644,7 +1644,7 @@ void Scene44_cue_0_6(u8 *scene) {
         Scene44_area_change_seamless(0xE);
         Bg_layers = 3;
         D_800BBA9E = 0xE0;
-        D_800BBA9C = 0;
+        Bg_layer0_pixel_x = 0;
         D_800BBA94 = 0;
         D_800BBA98 = 0xE00000;
         Scene44_burst_spawn(scene, 0);

@@ -4,20 +4,33 @@
 #include "rock_neo.h"
 
 typedef struct SCENE_WORK {
-    u8 x0;
-    u8 x1;        // Sce flag index base (Sce_skip_check: Sce_flag_test(x1 + 0x380))
-    u8 x2[0x8 - 0x2];
-    u8 x8;         // Sce_script_set copies arg0[0] here
-    u8 x9;         // Sce_script_set copies arg0[1] here
-    u8 xA[0x10 - 0xA];
-    s32 x10;
-    u8 x14[0x18 - 0x14];
-    s32 x18;
-    s32 x1C;
-    u8 x20[0x24 - 0x20];
-    u8 *x24[(0xA4 - 0x24) / 4]; // per-index task/slot pointers (Sce_actor_spawn_unslotted saves/restores one)
-    u8 *xA4;       // Sce_script_set stores its arg0 pointer here
-} SCENE_WORK;      // 0x800C4C48, size 0xA8 per splat syms
+    u8 active;
+    u8 number;    /* scene flag index base */
+    u8 x2, x3;
+    u8 step, substep, cue_step, x7; /* cue_step has scene-specific meaning */
+    u8 shot, part, xA, xB;
+    s32 timer;     /* 0x0C */
+    s32 cue_time;
+    s32 time;      /* frames since the scene began */
+    s32 shot_time;
+    s32 part_time;
+    s32 x20;
+    u8 *actors[32]; /* 0x24: actor per scene slot */
+    u8 *cue;        /* 0xA4: current 8-byte cue */
+} SCENE_WORK;       /* 0x800C4C48, size 0xA8 per splat syms */
+
+/* Each scene cue occupies eight bytes. */
+typedef struct SCENE_CUE {
+    u8 shot, part;
+    s16 frames;
+    void (*run)(SCENE_WORK *);
+} SCENE_CUE;
+
+/* Prefix of the area routine work. */
+typedef struct SCE_AREA_WORK {
+    u8 x0[4];
+    u8 step;
+} SCE_AREA_WORK;
 
 extern SCENE_WORK Scene_work;
 
