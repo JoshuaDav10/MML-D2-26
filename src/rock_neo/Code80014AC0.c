@@ -1,14 +1,16 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Sets up an actor's collision sizes and model data, then starts it, or marks it dead when it has no model. */
-void func_80014AC0(u8 *actor, u8 *model)
+/* State 0 of a title screen actor: sets up its model and scale, picks its motion
+   script (set actor[0xC], entry actor[3]) and runs the first update. With no
+   script it goes to state 2, which frees it. */
+void func_80014AC0(u8 *actor, u8 *work)
 {
     extern void Obj_model_set();
     extern void func_800150E0();
     extern u8 D_800979FC[];
     extern s32 *D_800820E0[];
-    s32 data;
+    s32 script;
 
     actor[0] |= 2;
     Obj_model_set(actor, 0);
@@ -25,23 +27,23 @@ void func_80014AC0(u8 *actor, u8 *model)
     *(s32 *)(actor + 0x54) = 0;
     *(s32 *)(actor + 0x58) = 0;
     *(s32 *)(actor + 0x10) = 0;
-    data = D_800820E0[*(s8 *)(actor + 0xC)][actor[3]];
-    *(s32 *)model = data;
-    if (data == 0) {
+    script = D_800820E0[*(s8 *)(actor + 0xC)][actor[3]];
+    *(s32 *)work = script;
+    if (script == 0) {
         actor[8] = 2;
         return;
     }
-    *(s16 *)(model + 4) = 0;
-    *(s16 *)(model + 6) = 0;
-    *(s16 *)(model + 8) = 0;
-    model[0x12] = 0;
+    *(s16 *)(work + 4) = 0;
+    *(s16 *)(work + 6) = 0;
+    *(s16 *)(work + 8) = 0;
+    work[0x12] = 0;
     actor[0xAC] = 0xFF;
-    model[0x13] = 0xFF;
-    *(s16 *)(model + 0xA) = 0;
-    *(s16 *)(model + 0xC) = 0;
-    *(s16 *)(model + 0xE) = 0;
+    work[0x13] = 0xFF;
+    *(s16 *)(work + 0xA) = 0;
+    *(s16 *)(work + 0xC) = 0;
+    *(s16 *)(work + 0xE) = 0;
     actor[8]++;
-    func_800150E0(actor, model);
+    func_800150E0(actor, work);
 }
 
 typedef struct {
@@ -89,7 +91,9 @@ typedef struct {
     u8 oldFace;
 } Work_80014BCC;
 
-/* Runs an actor's movement script until the next wait command: each command sets a position, speed, sound or size. */
+/* Reads a title actor's motion script up to the next wait (0, frames). Other
+   commands set position, speed, acceleration, facing, turn rate, animation,
+   face, sound or scale, jump, or free the actor. */
 void func_80014BCC(Actor_80014BCC *actor, Work_80014BCC *work) {
     while (work->script[work->pos] != 0) {
         switch ((s16)(work->script[work->pos] - 1)) {
@@ -262,7 +266,9 @@ typedef struct {
     u8 oldFace;
 } Work_800150E0;
 
-/* Updates a scripted actor for one frame: runs its script, moves and scales it, plays its sound and steps its animation. */
+/* State 1 of a title screen actor, once a frame: runs its script when the wait
+   is over, moves, turns and scales it, plays its sound and steps or changes its
+   animation. Speeds are in 1/16 of a position unit. */
 void func_800150E0(Actor_800150E0 *actor, Work_800150E0 *work) {
     void Sound_call(s32, s32, s32);
     void func_80014BCC();

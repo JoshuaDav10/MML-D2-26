@@ -2,6 +2,7 @@
 
 extern u32 Homing_slots_used;
 
-void func_800354E0(s32 arg0) {
-    Homing_slots_used &= ~(0x80000000 >> arg0);
+/* Frees a homing slot taken with Homing_slot_alloc; slot 0 is bit 31 of the mask. */
+void func_800354E0(s32 slot) {
+    Homing_slots_used &= ~(0x80000000 >> slot);
 }

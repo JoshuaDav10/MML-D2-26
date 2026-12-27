@@ -15,15 +15,18 @@
 
 // clang-format off
 
+/* The game task. Each frame: runs the routine of Game_work.routine_0 (reset, stage load, area enter,
+   play, sub screen, support menu, save menu, two map screens, two game overs), frees the released
+   object slots, counts play time, checks for a soft reset and sleeps one frame. */
 void func_800155A4(void) {
-    GAME_WORK* gp;
+    GAME_WORK* gw;
 
-    gp = &Game_work;
+    gw = &Game_work;
 
-    *(s8*)0x1F800001 = 2; // TODO: make variable mapped to this address
-    *(s32*)&gp->routine_0 = 0;
+    *(s8*)0x1F800001 = 2; // vsyncs per pass of the main loop
+    *(s32*)&gw->routine_0 = 0;
     while (1) {
-        Game_main_tbl[gp->routine_0](gp);
+        Game_main_tbl[gw->routine_0](gw);
         Obj_free_commit();
         func_80016BC0();
         func_80016BF4();
@@ -34,12 +37,13 @@ void func_800155A4(void) {
 // https://decomp.me/scratch/OFeoF
 extern u8 D_800C356C;
 
-/* Resets the game work and the subsystems for a new scene. */
+/* Game routine 0: clears the object pools and request fields, sets up a new game or restores the
+   loaded save (bit 0 of x82), then goes to the stage load. */
 void func_80015634(GAME_WORK* gw) {
-    s32 flag;
+    s32 load;
     s32 i;
 
-    flag = gw->x82 & 1;
+    load = gw->x82 & 1;
     gw->x4 = 0;
     *(s32*)&gw->x8 = 0;
     gw->x68 = -1;
@@ -49,16 +53,16 @@ void func_80015634(GAME_WORK* gw) {
     gw->x83 = 0;
     D_800C356C = 0;
     func_8002E7A8(1);
-    if (flag == 0) {
+    if (load == 0) {
         func_800664BC();
     } else {
         func_80065AA8();
     }
-    func_8003BE40(flag);
-    Sce_flag_init(flag);
-    func_8003B278(flag);
-    func_8005DBB4(flag);
-    func_80067E6C(flag);
+    func_8003BE40(load);
+    Sce_flag_init(load);
+    func_8003B278(load);
+    func_8005DBB4(load);
+    func_80067E6C(load);
     func_80063BA8();
     func_80019FB4();
     gw->routine_0 = 1;
@@ -76,8 +80,11 @@ void func_80015634(GAME_WORK* gw) {
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015734);
 #else
 // clang-format on
+/* Game routine 1: on a fresh start sets story flags (step 0), or waits for the sound fade (step 1);
+   if the request's byte at 0x15 is 0 takes stage and area from it and places the player,
+   then loads the stage. */
 void func_80015734(GAME_WORK* gw) {
-    _unkstruc_800C3558* temp_v1 = &D_800C3558;
+    _unkstruc_800C3558* request = &D_800C3558;
 
     switch (gw->x1) {
     case 0:
@@ -93,14 +100,14 @@ void func_80015734(GAME_WORK* gw) {
         func_80016D64();
         break;
     }
-    if (temp_v1->x15 == 0) {
-        gw->stage_no = temp_v1->x16;
-        gw->area_no = temp_v1->x17;
+    if (request->x15 == 0) {
+        gw->stage_no = request->x16;
+        gw->area_no = request->x17;
         gw->x52 = gw->x53;
-        func_80015EE8(&Player_work, temp_v1, 1);
+        func_80015EE8(&Player_work, request, 1);
     }
     Sce_stage_load();
-    gw->routine_0 = 2; // queue up next routine
+    gw->routine_0 = 2; // area enter
     gw->x1 = 1;
     gw->x82 = (u8)gw->x82 & 0xFE;
 }
@@ -110,14 +117,16 @@ void func_80015734(GAME_WORK* gw) {
 #ifndef ACCEPT_REORDERING_BULLSHIT
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015840);
 #else
-void func_80015840(GAME_WORK* arg0) {
-    _unkstruc_800C3558* temp_v1 = &D_800C3558;
+/* Game routine 2: enters the area of the current stage and goes on to play. Step 0 first takes the area
+   from the request and places the player (if its byte at 0x15 is 0), and waits for the sound fade. */
+void func_80015840(GAME_WORK* gw) {
+    _unkstruc_800C3558* request = &D_800C3558;
 
-    switch (arg0->x1) { /* irregular */
+    switch (gw->x1) {
     case 0:
-        if (temp_v1->x15 == 0) {
-            arg0->area_no = (s8)temp_v1->x17;
-            arg0->x52 = (s8)(u8)arg0->x53;
+        if (request->x15 == 0) {
+            gw->area_no = (s8)request->x17;
+            gw->x52 = (s8)(u8)gw->x53;
             func_80015EE8(&Player_work, &D_800C3558, 1);
         }
         func_80016D64();
@@ -125,16 +134,18 @@ void func_80015840(GAME_WORK* arg0) {
     case 1:
         func_80038648();
         Sce_area_enter();
-        temp_v1->x14 = 0;
-        arg0->routine_0 = 3;
-        arg0->x1 = 0;
+        request->x14 = 0;
+        gw->routine_0 = 3;
+        gw->x1 = 0;
         return;
     }
 }
 // clang-format off
 #endif
 
-/* Runs one frame of play: scene changes, menu keys, area moves and requested exits. */
+/* Game routine 3, play. Updates scene events and player talk, then by step: opens the area with its
+   fade and music, runs frames, takes Start (sub screen), Select (a map) and stage requests, and
+   handles area changes, in place (mode -1) or by fading out and loading. */
 void func_800158F0(GAME_WORK* gw) {
     typedef struct { s16 x, y, z, pad; } Offset_800158F0;
     typedef struct { s32 x, y, z, pad; } Vec_800158F0;
@@ -142,8 +153,8 @@ void func_800158F0(GAME_WORK* gw) {
         u8 pad0[8];
         u16 x, y, z;
         u8 padE[6];
-        s8 state;
-        u8 x15, stage, area, songOut, songIn;
+        s8 mode;
+        u8 step, stage, area, fadeIn, fadeOut;
     } Request_800158F0;
     extern s32 D_80098004[];
     extern s32 D_800A39F0[];
@@ -173,10 +184,10 @@ void func_800158F0(GAME_WORK* gw) {
     switch (gw->x1) {
     case 0:
         if (D_80098A72 == 0) {
-            if (request->songOut == 0xFF) {
+            if (request->fadeIn == 0xFF) {
                 gw->x1 += 2;
             } else {
-                func_80017C30(request->songOut);
+                func_80017C30(request->fadeIn);
                 gw->x1++;
             }
             func_80015DB4();
@@ -189,8 +200,8 @@ void func_800158F0(GAME_WORK* gw) {
         func_80016D0C(gw);
         break;
     case 2:
-        if (request->state != 0) {
-            if (request->state == -1) {
+        if (request->mode != 0) {
+            if (request->mode == -1) {
                 if (Scene_work == 0) {
                     offset.y = 0;
                     offset.x = request->x - *(u16*)((u8*)player + 0x14);
@@ -208,7 +219,7 @@ void func_800158F0(GAME_WORK* gw) {
                 gw->x52 = gw->x53;
                 func_80015EE8(player, (_unkstruc_800C3558*)request, 0);
                 Sce_area_enter();
-                request->state = 0;
+                request->mode = 0;
             } else {
                 gw->x1++;
                 player->xBD |= 0x40;
@@ -246,10 +257,10 @@ void func_800158F0(GAME_WORK* gw) {
     case 3:
         func_80015DB4();
         func_80019C20();
-        if (request->songIn == 0xFF) {
+        if (request->fadeOut == 0xFF) {
             gw->x1 += 2;
         } else {
-            if (request->songIn < 0x10) {
+            if (request->fadeOut < 0x10) {
                 gw->x1++;
             } else {
                 player->x110 = 0;
@@ -257,7 +268,7 @@ void func_800158F0(GAME_WORK* gw) {
                 player->x0[6] |= 3;
                 gw->x1 += 2;
             }
-            func_80017C30(request->songIn);
+            func_80017C30(request->fadeOut);
         }
         break;
     case 4:
@@ -266,11 +277,11 @@ void func_800158F0(GAME_WORK* gw) {
         break;
     case 5:
         func_80015DB4();
-        request->state++;
+        request->mode++;
         gw->x1++;
         break;
     case 6:
-        if (request->state == 3) {
+        if (request->mode == 3) {
             if (gw->stage_no != request->stage) {
                 gw->routine_0 = 1;
                 gw->x1 = 1;
@@ -296,7 +307,12 @@ void func_800158F0(GAME_WORK* gw) {
 
 extern u32 D_800A4D40[2][0x1000];
 
-/* Runs one frame of stage processing and links the queued primitives into the ordering table. */
+/* One frame of the world, with the stack in the scratchpad. In order: play time digits; updates of
+   event works, players, player distances, status display, big actors, actors, shots, effects with
+   id below 0x80, small objects; attacks against targets; player update and shadows; player shots;
+   other effects; camera; hit spheres; collapsing blocks; dungeon minimap; floor, marks and ground;
+   background layers; drawing passes; actor shadows. Last, links the world's ordering table into
+   the front one. */
 void func_80015DB4(void) {
     s32 length;
 
@@ -330,7 +346,8 @@ void func_80015DB4(void) {
 
 #include "stage_spawn_point.h"
 
-/* Places the player at a spawn point and, in state 3, saves the position. */
+/* Puts the player at a position and heading (current, previous and 16.16 copies). If `reset`,
+   clears 0x74 and 0x75; if the player's byte at 8 is 3, also saves this place. */
 unknown_t func_80015EE8(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) {
     SpawnPoint* sp = (SpawnPoint*)arg1;
     u8* p = (u8*)pl;
@@ -353,7 +370,8 @@ unknown_t func_80015EE8(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) 
     }
 }
 
-/* Opens and closes the sub screen: silences play, waits for the screen, then restores it. */
+/* Game routine 4, the sub screen: stops drawing the old frame, fades, runs the sub screen until it
+   reports done, reloads changed equipment and returns to play. */
 void func_80015FE8(GAME_WORK* gw) {
     extern s32 D_80098810;
     extern s32 D_80098864;
@@ -404,7 +422,8 @@ void func_80015FE8(GAME_WORK* gw) {
     }
 }
 
-/* Plays the game-over sequence: loads its screen, takes the choice and restarts play. */
+/* Game routine 5: fades out, loads the SUPPORT program (one of two files, by stage and area) and
+   runs its menu, then reloads and returns to play or to the area change the menu queued. */
 void func_80016160(GAME_WORK* gw) {
     extern s32 D_80098810;
     void func_80015DB4(void);
@@ -513,8 +532,10 @@ extern u8 D_800C356D;
 extern u8 D_800C356E;
 extern u8 D_800C3570;
 
-void func_80016434(s32 arg0) {
-    if (arg0 == 2) {
+/* For menu result 2 only: queues a change to stage 0x18, area 0, and records stage 0x1B, area 1 as
+   the place to return to. */
+void func_80016434(s32 result) {
+    if (result == 2) {
         D_800C356C = 3;
         D_800C356E = 0x18;
         D_800C3562 = -1;
@@ -532,14 +553,15 @@ void func_80016434(s32 arg0) {
 s32 func_800665FC(s32);
 void func_80015DB4(void);
 
-void func_800164B4(GAME_WORK* g) {
-    switch (g->x1) { /* switch (not if/else) keeps the ==0 leg un-inverted */
+/* Game routine 6: runs the memory card save menu over the running world until it is done. */
+void func_800164B4(GAME_WORK* gw) {
+    switch (gw->x1) { /* switch (not if/else) keeps the ==0 leg un-inverted */
     case 0:
-        *(u8*)&g->x1 += func_800665FC(1);
+        *(u8*)&gw->x1 += func_800665FC(1);
         break;
     case 1:
-        g->routine_0 = 3;
-        g->x1 = 2;
+        gw->routine_0 = 3;
+        gw->x1 = 2;
         break;
     }
     func_80015DB4();
@@ -549,32 +571,34 @@ void func_800164B4(GAME_WORK* g) {
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80016528);
 #else
 // clang-format on
-void func_80016528(GAME_WORK* arg0) {
-    PL_WORK* pp;
+/* Game routine 7: the full-screen map of the area (offered where there is a minimap). Select or
+   triangle leaves. */
+void func_80016528(GAME_WORK* gw) {
+    PL_WORK* player;
 
-    pp = &Player_work;
+    player = &Player_work;
 
-    switch (arg0->x1) { /* irregular */
+    switch (gw->x1) {
     case 0:
         func_8005DF3C();
-        pp->xBD |= 0x40;
+        player->xBD |= 0x40;
         MojiTaskKill();
         func_80063EF0();
         func_80017C30(0);
         func_8001B2F0(0x10);
         func_8001B2F0(0x16);
         func_8001B2F0(0x17);
-        arg0->x1++;
+        gw->x1++;
         break;
     case 1:
         func_8005DF4C();
         if ((D_800C0C2A & 1) || (D_800C0C2A & 0x1000)) {
-            Sub_screen_sound_reinit(pp);
-            pp->xBD &= 0xBF;
+            Sub_screen_sound_reinit(player);
+            player->xBD &= 0xBF;
             MojiTaskKill();
             Game_logo_kill(-1);
-            arg0->routine_0 = 3;
-            arg0->x1 = 1;
+            gw->routine_0 = 3;
+            gw->x1 = 1;
         }
         break;
     }
@@ -584,7 +608,8 @@ void func_80016528(GAME_WORK* arg0) {
 // clang-format off
 #endif
 
-/* Runs the map screen: loads it, waits for the player to leave, then restores play. */
+/* Game routine 8, the city map screen: loads map file A or B by x52, runs it, loads the exit file
+   and returns to play. */
 void func_8001663C(GAME_WORK* gw) {
     void Map_screen_init();
     s32 Map_screen_task();
@@ -630,7 +655,8 @@ void func_8001663C(GAME_WORK* gw) {
     }
 }
 
-/* Runs the closing wipe, shows the game-over picture, then returns to the title. */
+/* Game routine 9, game over (a player routine selects it): closes black bars over
+   the running world, shows the game-over picture until Start or the music ends, then starts the title task. */
 void func_80016798(GAME_WORK* gw) {
     void func_80015DB4(void);
     void func_80016D0C(GAME_WORK*);
@@ -703,7 +729,8 @@ void func_80016798(GAME_WORK* gw) {
     }
 }
 
-/* Runs the closing wipe, shows the game-over picture, then returns to the title. */
+/* Game routine 10: the same as routine 9 but with screen effect 0xF where that one has 0xB. Who
+   selects it is unknown. */
 void func_800169AC(GAME_WORK* gw) {
     void func_80015DB4(void);
     void func_80016D0C(GAME_WORK*);
@@ -777,12 +804,16 @@ void func_800169AC(GAME_WORK* gw) {
 }
 
 // clang-format on
+/* Counts play time, one tick per frame of the game task; stops just short of 100 hours at 30 a
+   second. */
 void func_80016BC0(void) {
     if (++Game_work.time > 10799999u)
         Game_work.time = 10799999u;
 }
 
 // clang-format on
+/* Soft reset: Start and Select held for about two seconds return to the title task. Not during the
+   early routines, the save routine or an open card menu. */
 void func_80016BF4(void) {
     if (Game_work.routine_0 >= 3 && Game_work.routine_0 != 6 && !D_80098910[0]) {
         if ((D_800C0C26 & 9) == 9) {
@@ -808,91 +839,97 @@ void func_80016BF4(void) {
 }
 
 // clang-format on
-void func_80016D0C(GAME_WORK* arg0) {
+/* Goes to the next step once no screen fade is running. */
+void func_80016D0C(GAME_WORK* gw) {
     if (D_80098A72 == 0) {
-        arg0->x1++;
+        gw->x1++;
     }
 }
 
-void func_80016D38(GAME_WORK* arg0) { // lol, duplicate function
+/* Same code as func_80016D0C: next step once no screen fade is running. */
+void func_80016D38(GAME_WORK* gw) {
     if (D_80098A72 == 0) {
-        arg0->x1++;
+        gw->x1++;
     }
 }
 
 // clang-format on
+/* Sleeps until no sound fade is pending, then keys off the upper sound voices (mask 0xFF8000). */
 s32 func_80016D64(void) {
     while (Sound_fade_bits)
         func_80012E98(1);
     return func_8001B314();
 }
 
+/* Draws the game-over picture: a 256x128 image centred on the screen. */
 void func_80016DAC(void) {
-    POLY_FT4* v0;
+    POLY_FT4* prim;
 
-    v0 = PRIM_PTR_INC(POLY_FT4); // not sure if POLY_FT4
-    v0->tag[3] = 9;
-    v0->code = 44;
-    v0->tpage = GetTPage(0, 0, 320, 256);
-    v0->clut = GetClut(0, 496);
-    v0->x0 = 32;
-    v0->y0 = 56;
-    v0->x1 = 287;
-    v0->y1 = 56;
-    v0->x2 = 32;
-    v0->y2 = 184;
-    v0->x3 = 287;
-    v0->y3 = 184;
-    v0->u0 = 0;
-    v0->v0 = 0;
-    v0->u1 = 255;
-    v0->v1 = 0;
-    v0->u2 = 0;
-    v0->v2 = 0x80;
-    v0->u3 = -1;
-    v0->v3 = 0x80;
-    v0->r0 = 0x80;
-    v0->g0 = 0x80;
-    v0->b0 = 0x80;
-    AddPrim(&D_80098934->x70[2], v0);
+    prim = PRIM_PTR_INC(POLY_FT4);
+    prim->tag[3] = 9;
+    prim->code = 44;
+    prim->tpage = GetTPage(0, 0, 320, 256);
+    prim->clut = GetClut(0, 496);
+    prim->x0 = 32;
+    prim->y0 = 56;
+    prim->x1 = 287;
+    prim->y1 = 56;
+    prim->x2 = 32;
+    prim->y2 = 184;
+    prim->x3 = 287;
+    prim->y3 = 184;
+    prim->u0 = 0;
+    prim->v0 = 0;
+    prim->u1 = 255;
+    prim->v1 = 0;
+    prim->u2 = 0;
+    prim->v2 = 0x80;
+    prim->u3 = -1;
+    prim->v3 = 0x80;
+    prim->r0 = 0x80;
+    prim->g0 = 0x80;
+    prim->b0 = 0x80;
+    AddPrim(&D_80098934->x70[2], prim);
 }
 
+/* Draws two black bars from the top and bottom edges; Game_work.x8 is the half height of the gap
+   left between them. */
 void func_80016E90(void) {
-    GAME_WORK* gp;
-    UNK_PRIM_1* temp_s0;
-    UNK_PRIM_1* temp_s0_2;
-    gp = &Game_work;
+    GAME_WORK* gw;
+    UNK_PRIM_1* bar;
+    UNK_PRIM_1* unused;
+    gw = &Game_work;
 
-    temp_s0 = PRIM_PTR(UNK_PRIM_1);
-    temp_s0->tag[3] = 5;
-    temp_s0->code = 40;
-    temp_s0->unk8 = 0;
-    temp_s0->unkA = 0;
-    temp_s0->unkC = 320;
-    temp_s0->unkE = 0;
-    temp_s0->unk10 = 0;
-    temp_s0->unk12 = 120 - gp->x8;
-    temp_s0->unk14 = 320;
-    temp_s0->unk16 = 120 - gp->x8;
-    temp_s0->unk4 = 0;
-    temp_s0->unk5 = 0;
-    temp_s0->unk6 = 0;
-    temp_s0->code &= 0xFD;
-    AddPrim(&D_80098934->x70[1], temp_s0++);
-    temp_s0->tag[3] = 5;
-    temp_s0->code = 40;
-    temp_s0->unk8 = 0;
-    temp_s0->unkA = gp->x8 + 119;
-    temp_s0->unkC = 320;
-    temp_s0->unkE = gp->x8 + 119;
-    temp_s0->unk10 = 0;
-    temp_s0->unk12 = 240;
-    temp_s0->unk14 = 320;
-    temp_s0->unk16 = 240;
-    temp_s0->unk4 = 0;
-    temp_s0->unk5 = 0;
-    temp_s0->unk6 = 0;
-    temp_s0->code = temp_s0->code & 0xFD;
-    AddPrim(&D_80098934->x70[1], temp_s0++);
-    (*(UNK_PRIM_1** )0x1F800070) = temp_s0;
+    bar = PRIM_PTR(UNK_PRIM_1);
+    bar->tag[3] = 5;
+    bar->code = 40;
+    bar->unk8 = 0;
+    bar->unkA = 0;
+    bar->unkC = 320;
+    bar->unkE = 0;
+    bar->unk10 = 0;
+    bar->unk12 = 120 - gw->x8;
+    bar->unk14 = 320;
+    bar->unk16 = 120 - gw->x8;
+    bar->unk4 = 0;
+    bar->unk5 = 0;
+    bar->unk6 = 0;
+    bar->code &= 0xFD;
+    AddPrim(&D_80098934->x70[1], bar++);
+    bar->tag[3] = 5;
+    bar->code = 40;
+    bar->unk8 = 0;
+    bar->unkA = gw->x8 + 119;
+    bar->unkC = 320;
+    bar->unkE = gw->x8 + 119;
+    bar->unk10 = 0;
+    bar->unk12 = 240;
+    bar->unk14 = 320;
+    bar->unk16 = 240;
+    bar->unk4 = 0;
+    bar->unk5 = 0;
+    bar->unk6 = 0;
+    bar->code = bar->code & 0xFD;
+    AddPrim(&D_80098934->x70[1], bar++);
+    (*(UNK_PRIM_1** )0x1F800070) = bar;
 }

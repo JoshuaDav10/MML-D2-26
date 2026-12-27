@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Draws the debug text buffer: picks the page with the pad, turns each character into a sprite, then empties the buffer. */
+/* Draws and empties the debug text buffer, one 8x8 sprite for each character; returns early when the buffer is empty.
+   First lets the pad change the shown page (0 to 0x1E): button bit 1 held, with bit 0x10 (up) or 0x40 (down).
+   In the text, 7 toggles colour cycling, 8 steps back, 9 skips 32 dots, 10 starts a new line, 11 moves down. */
 void func_800203A8(void) {
     typedef struct {
         unsigned next : 24;
@@ -163,9 +165,9 @@ void func_800203A8(void) {
     D_8009893C = D_800BEAD8;
 }
 
-/* Formats a number into a text field of the given width and returns the length written.
-   flags: low 4 bits base - 1, bits 4-11 a prefix character, 0x04000000 leading character first,
-   0x08000000 signed, 0x40000000 pad with zeros, 0x80000000 left aligned. */
+/* Writes a number as text, padded to width if it is shorter, and returns the number of characters written.
+   flags: low 4 bits base - 1, bits 4-11 a prefix character, 0x04000000 prefix before the zeros,
+   0x08000000 signed (the caller supplies the '-'), 0x40000000 pad with zeros, 0x80000000 left aligned. */
 s32 func_800207F8(u32 flags, s32 value, u8 *out, s32 width) {
     extern u8 D_80097C64[];
     u8 digits[0x20];

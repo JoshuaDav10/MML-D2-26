@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Sets the camera target and its distance, angle and pitch at once. */
+/* Sets the camera's current target, distance, angle and pitch. Nothing found calls it. */
 void func_80039BBC(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039BBC;
     extern Vector_80039BBC D_800A39A0;
@@ -15,7 +15,8 @@ void func_80039BBC(void *target, s32 distance, s32 angle, s32 pitch) {
     D_800A396C = pitch;
 }
 
-/* Sets the camera target and its distance, angle and pitch at once. */
+/* Sets the second view (target, distance, angle, pitch) that func_80039BA4 mixes into the camera's
+   own. Nothing found calls it. */
 void func_80039C08(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039BBC;
     extern Vector_80039BBC D_800A39D0;
@@ -29,7 +30,8 @@ void func_80039C08(void *target, s32 distance, s32 angle, s32 pitch) {
     D_800A3990 = pitch;
 }
 
-/* Sets the camera target and its distance, angle and pitch at once. */
+/* Sets the view a camera move starts from. A stage calls it right after Camera_shot_end, so that
+   the way back starts at a chosen view. */
 void func_80039C54(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039BBC;
     extern Vector_80039BBC D_800A39C0;
@@ -43,7 +45,8 @@ void func_80039C54(void *target, s32 distance, s32 angle, s32 pitch) {
     D_800A3984 = pitch;
 }
 
-/* Sets the camera target and its distance, angle and pitch at once. */
+/* Sets the camera's offsets: a vector (its Y is the height above the player) and values added to
+   distance, angle and pitch (the added distance was not seen to be read). Nothing found calls it. */
 void func_80039CA0(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039BBC;
     extern Vector_80039BBC D_800A39B0;
@@ -57,7 +60,7 @@ void func_80039CA0(void *target, s32 distance, s32 angle, s32 pitch) {
     D_800A3978 = pitch;
 }
 
-/* Sets the camera target and its distance, angle and pitch at once. */
+/* Sets the view a camera move ends at. Nothing found calls it. */
 void func_80039CEC(void *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039BBC;
     extern Vector_80039BBC D_800A39E0;
@@ -71,7 +74,8 @@ void func_80039CEC(void *target, s32 distance, s32 angle, s32 pitch) {
     D_800A399C = pitch;
 }
 
-/* Shifts the saved and the next camera targets by the same offset. */
+/* Shifts the targets a camera move starts from and ends at by an s16 offset, not the current one.
+   The game loop uses it when it shifts the camera and the objects by the same amount. */
 void func_80039D38(void *offset) {
     typedef struct { s32 x, y, z, pad; } Vector_80039D38;
     typedef struct { s32 v; } Word_80039D38;

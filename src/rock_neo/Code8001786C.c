@@ -2,7 +2,9 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Copies each dirty 512-byte block to the second bank, one flag bit per block. */
+/* D_800AD168 holds 32 rows of 256 colours. Copies each row whose bit is set in
+ * D_80098868 (cd.c sets them as it loads colours) to the copy 0x4000 bytes on,
+ * which is the one sent to video memory, and clears the bits. No C caller. */
 void func_8001786C(void)
 {
     extern u32 D_80098868;
@@ -18,7 +20,8 @@ void func_8001786C(void)
     }
 }
 
-/* Uploads the two palette blocks from the RAM buffer to video memory. */
+/* Sends the palette copy at D_800B1168 to video memory: two blocks of 16 rows of
+ * 256 colours, at y 240 and y 496. The main loop does this every frame. */
 void func_800178FC(void)
 {
     extern u8 D_80097A28[];
@@ -31,7 +34,9 @@ void func_800178FC(void)
     LoadImage(D_80097A30, buffer + 0x2000);
 }
 
-/* Toggles the semi-transparency bit of the second palette block: sets it, or clears a bare 0x8000. */
+/* Goes through the whole palette copy at D_800B1168: sets the semi-transparency
+ * bit (0x8000) of every non-zero colour, except that a colour of exactly 0x8000
+ * becomes 0. Run when a stage has been loaded. */
 void func_80017944(void)
 {
     extern u16 D_800B1168[];
@@ -50,7 +55,9 @@ void func_80017944(void)
     }
 }
 
-/* Copies three 256-byte palette groups into the working palette. */
+/* Copies three runs of 128 colours (byte offsets 0, 0x100 and 0x1300 of the
+ * palette at D_800AD168) to D_80098B70, one after another. Who reads them there
+ * is unknown; the title task calls this as it starts. */
 void func_80017994(void)
 {
     extern u8 D_800AD168[];
@@ -64,7 +71,9 @@ void func_80017994(void)
     func_800176DC(src + 0x1300, dst + 0x200, 8);
 }
 
-/* Writes a darkened copy of the two 128-colour palette rows, by the current light level. */
+/* Rewrites the first 256 colours of the palette copy from the palette at
+ * D_800AD168, darker when Game_work.x60 (the deeds meter) is low: each channel
+ * loses 0x12 up to level 0x20, 8 up to level 0x40, nothing above that. */
 void func_800179FC(void)
 {
     typedef struct { u16 x; u16 y; } Row_800179FC;
@@ -110,7 +119,9 @@ void func_800179FC(void)
     }
 }
 
-/* Sets the fade tile's brightness and links it and its draw mode into the ordering table. */
+/* Called every frame: while D_80098A70 says the screen is covered, gives the
+ * full-screen tile the fade's level as its grey and links the tile and its draw
+ * mode into the screen's ordering table. */
 void func_80017B24(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80017B24;
@@ -137,8 +148,11 @@ void func_80017B24(void)
 }
 
 #define FADE (*(Fade_80017C30 *)&D_80098A68)
-/* Starts a screen fade or screen effect by number: sets the fade state, prepares the cover tiles and starts the task. */
-void func_80017C30(s32 kind) {
+/* Starts screen transition `number`; does nothing while one is still running.
+ * 0-3 fade in from black, 5-7 in from white, 8-11 out to black, 13-15 out to
+ * white; number & 3 sets the step per frame (0xFF, 0x40, 0x10, 4). 16-23 run a
+ * sequence of effects (wipes); 4, 12 and others run sequence 0, like 16. */
+void func_80017C30(s32 number) {
     typedef struct {
         u32 tag;
         u8 r, g, b, code;
@@ -149,10 +163,10 @@ void func_80017C30(s32 kind) {
         u32 code[2];
     } Mode_80017C30;
     typedef struct {
-        s8 routine, step, phase, count;
+        s8 routine, sequence, phase, state;
         s32 timer;
-        s16 hold;
-        s16 kind, speed, level;
+        s16 covered;
+        s16 direction, speed, level;
     } Fade_80017C30;
     extern u16 D_80097A44[];
     extern u16 D_80097A48[];
@@ -167,10 +181,10 @@ void func_80017C30(s32 kind) {
     Tile_80017C30 *tile;
     u32 i;
 
-    if (FADE.kind != 0) {
+    if (FADE.direction != 0) {
         return;
     }
-    switch (kind) {
+    switch (number) {
     case 0:
     case 1:
     case 2:
@@ -180,8 +194,8 @@ void func_80017C30(s32 kind) {
     case 10:
     case 11:
         FADE.routine = 0;
-        FADE.kind = D_80097A44[kind >> 3];
-        FADE.speed = D_80097A48[kind & 3];
+        FADE.direction = D_80097A44[number >> 3];
+        FADE.speed = D_80097A48[number & 3];
         break;
     case 5:
     case 6:
@@ -190,68 +204,68 @@ void func_80017C30(s32 kind) {
     case 14:
     case 15:
         FADE.routine = 1;
-        FADE.kind = D_80097A44[kind >> 3];
-        FADE.speed = D_80097A48[kind & 3];
+        FADE.direction = D_80097A44[number >> 3];
+        FADE.speed = D_80097A48[number & 3];
         break;
     case 16:
     case 17:
     case 18:
         FADE.routine = 2;
-        FADE.count = kind - 0x10;
-        FADE.step = 0;
+        FADE.state = number - 0x10;
+        FADE.sequence = 0;
         FADE.phase = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     case 19:
         FADE.routine = 2;
-        FADE.step = 1;
+        FADE.sequence = 1;
         FADE.phase = 0;
-        FADE.count = 0;
+        FADE.state = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     case 20:
         FADE.routine = 2;
-        FADE.step = 2;
+        FADE.sequence = 2;
         FADE.phase = 0;
-        FADE.count = 0;
+        FADE.state = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     case 21:
         FADE.routine = 2;
-        FADE.step = 3;
+        FADE.sequence = 3;
         FADE.phase = 0;
-        FADE.count = 0;
+        FADE.state = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     case 22:
         FADE.routine = 2;
-        FADE.step = 4;
+        FADE.sequence = 4;
         FADE.phase = 0;
-        FADE.count = 0;
+        FADE.state = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     case 23:
         FADE.routine = 2;
-        FADE.step = 5;
+        FADE.sequence = 5;
         FADE.phase = 0;
-        FADE.count = 0;
+        FADE.state = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     case 4:
     case 12:
     default:
         FADE.routine = 2;
-        FADE.step = 0;
+        FADE.sequence = 0;
         FADE.phase = 0;
-        FADE.count = 0;
+        FADE.state = 0;
         FADE.timer = 0;
-        FADE.kind = -1;
+        FADE.direction = -1;
         break;
     }
     tiles = D_80098A28;
@@ -272,12 +286,15 @@ void func_80017C30(s32 kind) {
 extern s32 (*D_80082140[])();
 extern s8 D_80098A68;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* The task that func_80017C30 starts: calls the routine of the transition's
+ * type from D_80082140 (0 and 1 the fade, 2 the sequence of effects). */
 void func_80017E94(void) {
     D_80082140[D_80098A68]();
 }
 
-/* Task that runs a screen fade: steps the brightness down or up, holds, then ends itself. */
+/* The fade task. Fading in (direction 1) takes the level down from 0xFF to 0,
+ * fading out takes it up; then it waits one game tick's count of frames and
+ * ends. After a fade in the cover is switched off; after a fade out it stays. */
 void func_80017ED0(void)
 {
     extern s8 D_80098A68;
@@ -329,7 +346,9 @@ void func_80017ED0(void)
     }
 }
 
-/* Task that calls the current screen-effect step handler once per frame. */
+/* The effect task: every frame calls one handler of D_800821BC, chosen by the
+ * sequence number (D_80098A69) and the place in it (D_80098A6A) through
+ * D_800821E0. A handler ends the task. */
 void func_80018050(void)
 {
     extern void (*D_800821BC[])();
@@ -345,7 +364,7 @@ void func_80018050(void)
 }
 
 M2C_UNK MojiTaskKill();
-M2C_UNK func_800196A0();
+s32 func_800196A0();
 extern s32 D_80098810;
 extern s32 D_80098824;
 extern s32 D_80098864;
@@ -362,7 +381,9 @@ extern s16 D_800C0CF6;
 extern s8 D_800C0D03;
 extern s8 D_800C0D04;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* First step of a wipe: on the second display buffer, moves both buffers'
+ * drawing and display to y 0 with no clearing, so effects draw over the picture
+ * on screen; freezes (D_80098824) and prepares the picture quads. */
 void func_800180D4(void) {
     switch (D_80098A6B) {                           /* irregular */
     case 0:
@@ -393,7 +414,8 @@ void func_800180D4(void) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* The same code as func_800180D4, as the first step of sequence 5 (transition
+ * 23). */
 void func_800181D4(void) {
     switch (D_80098A6B) {                           /* irregular */
     case 0:
@@ -424,7 +446,9 @@ void func_800181D4(void) {
     }
 }
 
-/* Waits for the draw buffer to settle, sets up both display areas, then ends the task. */
+/* Last step of sequences 0-4: lifts the freeze flags, puts the two buffers'
+ * drawing and display areas back for double buffering, marks no transition
+ * running and ends the task. */
 void func_800182D4(void)
 {
     extern s32 D_80098810;
@@ -480,7 +504,8 @@ void func_800182D4(void)
     }
 }
 
-/* Waits for the draw buffer to settle, sets up both display areas, then ends the task. */
+/* Last step of sequence 5: the same as func_800182D4 except that it leaves
+ * D_80098864 as it is. */
 void func_8001840C(void)
 {
     extern s32 D_80098810;
@@ -535,7 +560,9 @@ void func_8001840C(void)
 
 #define ADD_80018534(ot, p) \
     (((Tag_80018534 *)(p))->addr = ((Tag_80018534 *)(ot))->addr, ((Tag_80018534 *)(ot))->addr = (u32)(p))
-/* Spins and grows the ten screen quads each frame until the transition ends. */
+/* Wipe of sequence 0: the screen picture, as ten textured quads on an 18-point
+ * grid, turns and grows about the centre while flashing, for 64 frames; then
+ * the screen is marked covered. */
 void func_80018534(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80018534;
@@ -657,7 +684,8 @@ typedef struct {
     NEXT_80018850(prim) = NEXT_80018850(&D_80098934->link);                                                \
     NEXT_80018850(&D_80098934->link) = (u32)(prim)
 
-/* Opening half of the round screen wipe: grows a disc of 32 shaded wedges, then ends the effect. */
+/* Wipe of sequence 1: a black disc of 32 soft-edged wedges (subtractive) grows
+ * from the screen centre for 64 frames; then the screen is marked covered. */
 void func_80018850(void) {
     extern WipeMode_80018850 D_80098160[2];
     extern WipePoly_80018850 D_800991D8[2][32];
@@ -770,7 +798,9 @@ typedef struct {
     NEXT_80018BB8(prim) = NEXT_80018BB8(&D_80098934->link);                                                \
     NEXT_80018BB8(&D_80098934->link) = (u32)(prim)
 
-/* Closing half of the round screen wipe: shrinks a ring of 32 shaded wedges, then a thin rim, then ends the effect. */
+/* Wipe of sequence 2: a black ring of 32 wedges closes in from outside the
+ * screen for 60 frames, then a small ring shrinks to the centre in 5 more; then
+ * the screen is marked covered. */
 void func_80018BB8(void) {
     extern WipeMode_80018BB8 D_80098160[2];
     extern WipePoly_80018BB8 D_800991D8[2][32];
@@ -867,7 +897,9 @@ void func_80018BB8(void) {
 
 #define ADD_80019210(ot, p) \
     (((Tag_80019210 *)(p))->addr = ((Tag_80019210 *)(ot))->addr, ((Tag_80019210 *)(ot))->addr = (u32)(p))
-/* Closes two gradient bars from the top and bottom of the screen over 60 frames. */
+/* Wipe of sequences 3 and 5: two shaded subtractive bars reach in from the top
+ * and bottom for 60 frames, darkening the picture more each frame since nothing
+ * is cleared; then the screen is marked covered. */
 void func_80019210(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80019210;
@@ -946,7 +978,8 @@ void func_80019210(void)
 
 #define ADD_800194C4(ot, p) \
     (((Tag_800194C4 *)(p))->addr = ((Tag_800194C4 *)(ot))->addr, ((Tag_800194C4 *)(ot))->addr = (u32)(p))
-/* Fades the screen with a full-screen tile for 64 frames, then advances the sequence. */
+/* Wipe of sequence 4: subtracts 8 from the whole picture each frame for 63
+ * frames, which leaves it black; then the screen is marked covered. */
 void func_800194C4(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800194C4;
@@ -999,8 +1032,10 @@ void func_800194C4(void)
 }
 #undef ADD_800194C4
 
-/* Sets the texture coordinates and pages of the two buffers of ten screen quads. */
-M2C_UNK func_800196A0()
+/* Prepares both buffers' ten picture quads: each shows a 64 by 120 piece (63
+ * wide in the last column) of five columns by two rows of the screen. tpage gets
+ * only the column here; func_80018534 adds the colour mode. */
+s32 func_800196A0()
 {
     typedef struct { u32 tag; u8 rgb[4]; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad2; s16 x3, y3; u8 u3, v3; u16 pad3; } Quad_800196A0;
     extern Quad_800196A0 D_80098E70[2][10];
@@ -1041,7 +1076,8 @@ M2C_UNK func_800196A0()
     }
 }
 
-/* Rotates and scales the eighteen grid points about a centre into the working point table. */
+/* Turns the 18 grid points of D_8008214C by angle about (x, y), scales them by
+ * scale / 0x1000 and writes the result to D_80099190. */
 void func_80019760(s16 x, s16 y, s16 angle, s16 scale)
 {
     typedef struct { s16 x, y; } Point_80019760;

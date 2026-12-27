@@ -3,9 +3,10 @@
 extern u8 D_800A3960;
 extern s32 D_800A396C;
 
-/* NOTE: the early-return shape is load-bearing. The single-accumulator form
- * (`s32 var = 0; if (D_800A3960) var = D_800A396C; return var;`) allocates the
- * flag to $v0 and the accumulator to $v1, costing a trailing `move $v0,$v1`. */
+/* Returns the camera's pitch while an aiming view or the far zoom is on (D_800A3960), else 0. Weapon
+ * and stage programs use it as the up or down angle of what the player fires.
+ *
+ * For the match: keep the early return; one result variable costs an extra move. */
 s32 func_80039B80(void) {
     if (D_800A3960 == 0) {
         return 0;

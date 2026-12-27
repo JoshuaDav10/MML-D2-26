@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Copies one part's two vertex lists from another part, adding an offset to the first two words of each entry. */
+/* Copies the texture coordinates of every triangle and quad of one model part (the high half of
+   `pair`) onto another part (the low half), adding `add` to both coordinate words. Stages use it
+   to change an actor's face; func_8002D404 makes `add`. The counts are the target part's. */
 void func_8002D320(s32 model, u32 pair, s32 add) {
     typedef struct {
         u8 pad0[0x14];
@@ -38,7 +40,9 @@ void func_8002D320(s32 model, u32 pair, s32 add) {
     }
 }
 
-/* Packs the scaled quotient and remainder of a cell index into a two-pixel colour word. */
+/* The offset of cell `index` in a sheet of `columns` cells, as two (u, v) texture coordinate
+   pairs in one word: u is column * columnStep, v is row * rowStep. The result is what
+   func_8002D320 adds to a part's coordinates. */
 s32 func_8002D404(u32 index, s32 columnStep, s32 rowStep, u32 columns) {
     u32 row = index / columns;
     s32 column = index - row * columns;
@@ -48,7 +52,9 @@ s32 func_8002D404(u32 index, s32 columnStep, s32 rowStep, u32 columns) {
     return (high << 24) | (low << 16) | (high << 8) | low;
 }
 
-/* Reserves a 40-byte primitive from the scratchpad heap and remembers it, up to 256 of them. */
+/* Takes 0x28 bytes (a textured quad) from the frame's packet buffer, whose next free address is
+   kept at 0x1F800070, and queues it for func_8002D50C. The caller fills in a sprite: a position,
+   a size and flags. Returns 0 once 256 are queued. */
 s32 func_8002D464(void) {
     extern u32 D_800988FC;
     extern s32 D_800BE6D8[];
@@ -67,7 +73,8 @@ s32 func_8002D464(void) {
     return packet;
 }
 
-/* Reserves a 32-byte primitive from the scratchpad heap and remembers it, up to 256 of them. */
+/* The same as func_8002D464 with 0x20 bytes, for a line: the caller fills in two ends, their
+   colours and a draw mode word. Returns 0 once 256 packets are queued. */
 s32 func_8002D4B8(void) {
     extern u32 D_800988FC;
     extern s32 D_800BE6D8[];
@@ -165,7 +172,9 @@ typedef struct { s32 x, y, z, pad; } Vec_8002D50C;
    A line keeps one end in xy0 and xy1 and the other in tag and the upper half of xy1. */
 typedef struct { u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3; } Packet_8002D50C;
 
-/* Projects every remembered sprite (as a square that faces the camera) and line, and links them into the ordering table. */
+/* Draws the queue of func_8002D464 and func_8002D4B8 and empties it, once a frame. Each sprite
+   becomes a square facing the camera and each line is projected; those in range are linked into
+   the ordering table. Unless sprite flag 8 is set, a sprite is shaded by its depth. */
 void func_8002D50C(void) {
     extern u32 D_800988FC;
     extern Packet_8002D50C *D_800BE6D8[];
@@ -339,7 +348,8 @@ typedef struct { s32 x, y, z, pad; } Vec_8002D9A0;
 /* Until it is drawn, a sprite keeps its place in xy0 and xy1, its size in xy2 and its flags in xy3. */
 typedef struct { u32 tag, color, xy0, uv0, xy1, uv1, xy2, uv2, xy3, uv3; } Packet_8002D9A0;
 
-/* Projects every remembered sprite as a square that faces the camera and links it into the ordering table. */
+/* Like func_8002D50C for a queue that holds sprites only, without the screen edge test.
+   No caller has been found in the C. */
 void func_8002D9A0(void) {
     extern u32 D_800988FC;
     extern Packet_8002D9A0 *D_800BE6D8[];
@@ -403,7 +413,6 @@ void func_8002D9A0(void) {
     }
 }
 
-/* Returns the header word, frame time and two colour words of one animation frame. */
 typedef struct {
     u32 header;
     u32 time;
@@ -411,6 +420,10 @@ typedef struct {
     u32 second;
 } Frame_8002DC84;
 
+/* Reads entry `index` of list `slot` of a model (the list pointers start at model + 0x18). It
+   returns the list's header word, two addresses from the entry and the top byte of the second
+   word. Callers edit the table at `first` with func_8002DD1C and func_8002DE04 to animate
+   texture coordinates; what `second` and `time` hold has not been seen used. */
 Frame_8002DC84 func_8002DC84(s32 model, s32 slot, s32 index) {
     u32 *table = *(u32 **)(slot * 4 + model + 0x18);
     Frame_8002DC84 frame;
@@ -425,11 +438,12 @@ Frame_8002DC84 func_8002DC84(s32 model, s32 slot, s32 index) {
     return frame;
 }
 
-/* Returns one eight-byte record of a table as an unaligned value. */
 typedef struct {
     u8 bytes[8];
 } Record_8002DD1C;
 
+/* Reads eight-byte record `index` of a table. Stages use it for the four (u, v) texture
+   coordinate pairs of one quad, found through func_8002DC84; func_8002DE04 writes them back. */
 Record_8002DD1C func_8002DD1C(s32 *table, s32 index) {
     Record_8002DD1C record;
 

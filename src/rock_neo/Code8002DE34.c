@@ -1,13 +1,14 @@
 #include "common.h"
 #include "auto_draft.h"
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8002DE34(s32 arg0, s32 arg1, void *arg2) {
-    void *temp_a1;
+/* Writes the last three words of 16-byte record `index` of a table; func_8002DDA0 reads them.
+   No caller has been found. */
+void func_8002DE34(s32 table, s32 index, void *words) {
+    void *entry;
 
-    temp_a1 = (arg1 * 0x10) + arg0;
-    M2C_FIELD(temp_a1, s32 *, 4) = (s32) M2C_FIELD(arg2, s32 *, 0);
-    M2C_FIELD(temp_a1, s32 *, 8) = (s32) M2C_FIELD(arg2, s32 *, 4);
-    M2C_FIELD(temp_a1, s32 *, 0xC) = (s32) M2C_FIELD(arg2, s32 *, 8);
+    entry = (index * 0x10) + table;
+    M2C_FIELD(entry, s32 *, 4) = (s32) M2C_FIELD(words, s32 *, 0);
+    M2C_FIELD(entry, s32 *, 8) = (s32) M2C_FIELD(words, s32 *, 4);
+    M2C_FIELD(entry, s32 *, 0xC) = (s32) M2C_FIELD(words, s32 *, 8);
 }
 

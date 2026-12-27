@@ -3,8 +3,10 @@
 
 extern u8 *D_80089EAC[];
 
-s16 func_800375D4(PL_WORK *arg0, s32 arg1) {
-    u8 *base = D_80089EAC[arg1];
-    s8 idx = arg0->weapon_data[arg1].attack_level;
-    return *(s16 *)(base + idx * 8);
+/* The attack value of a weapon at its current attack level, from column 0 of its level table
+   (D_80089EAC). Shots pass it on in their hit sphere or capsule. */
+s16 func_800375D4(PL_WORK *player, s32 weapon) {
+    u8 *rows = D_80089EAC[weapon];
+    s8 level = player->weapon_data[weapon].attack_level;
+    return *(s16 *)(rows + level * 8);
 }

@@ -7,6 +7,8 @@ extern s8 D_800A3960;
 extern s32 D_800A39B4;
 extern s8 D_800A3959;
 
+/* Drops any camera move, aiming view or lock at once: distance 0x200, pitch 0x30, height 0x96. The
+   target and angle stay. The player code calls it as a new action starts. */
 void func_800395E8(void) {
     D_800A396C = 0x30;
     D_800A3964 = 0x200;

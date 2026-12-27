@@ -6,6 +6,8 @@ extern s32 D_80097D2C;
 extern s32 D_800A3964;
 extern s8 D_800A3962;
 
+/* Puts the camera's distance (and the follow distance D_80097D2C) back to 0x200 and pitch to 0x30,
+   ends any move, and clears player byte 0x44D, which turns on the follow camera's distance test. */
 void func_800397E8(void) {
     D_800A396C = 0x30;
     D_80097D2C = 0x200;

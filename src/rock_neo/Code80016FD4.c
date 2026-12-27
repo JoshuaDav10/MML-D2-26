@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Calls the update handler of every live object in the 16-slot pool. */
+
+/* Once a frame: runs every live actor (16 slots) whose byte 6 has bit 0 set,
+ * through the stage's table for its kind (byte 2) and routine (byte 4). */
 void func_80016FD4(void)
 {
     extern u8 *D_80098820;
@@ -14,7 +16,8 @@ void func_80016FD4(void)
     }
 }
 
-/* Calls the update handler of every live object in the 16-slot pool. */
+/* Once a frame: the same for the 4 big actors, through the stage's big actor
+ * table for the record's kind and routine. */
 void func_80017094(void)
 {
     extern u8 *D_800989D0;
@@ -27,7 +30,8 @@ void func_80017094(void)
     }
 }
 
-/* Calls the update handler of every live object in the 16-entry effect list. */
+/* Once a frame: runs every live player shot (16 slots) through the main
+ * program's handler for its kind. */
 void func_80017154(void)
 {
     extern u8 *D_800988F8;
@@ -41,7 +45,8 @@ void func_80017154(void)
     }
 }
 
-/* Calls the handler of every live effect, from the stage table for low ids and the main table otherwise. */
+/* Once a frame: runs every live shot (32 slots). Kinds below 0x80 use the
+ * stage's table and get the record; 0x80 and up use the player shots' table. */
 void func_80017210(void)
 {
     extern u8 *D_800988F8;
@@ -59,7 +64,8 @@ void func_80017210(void)
     }
 }
 
-/* Calls the stage-table handler of every live object with a low id. */
+/* Once a frame: runs the live effects (64 slots) of a kind below 0x80 through
+ * the stage's table. func_800173B4 runs the other kinds, later in the frame. */
 void func_800172F4(void)
 {
     extern u8 *D_800988E4;
@@ -74,7 +80,8 @@ void func_800172F4(void)
     }
 }
 
-/* Calls the main-table handler of every live object with a high id. */
+/* Once a frame: runs the live effects of kind 0x80 and up through the main
+ * program's table. The other half of func_800172F4. */
 void func_800173B4(void)
 {
     extern u8 *D_800988E4;
@@ -89,7 +96,8 @@ void func_800173B4(void)
     }
 }
 
-/* Calls the stage-table handler of every live object in the small pool. */
+/* Once a frame: runs every live event work (16 slots) through the stage's table
+ * for its kind. */
 void func_80017478(void)
 {
     extern u8 *D_800988F0;
@@ -102,7 +110,8 @@ void func_80017478(void)
     }
 }
 
-/* Calls the stage-table handler of every live object in the small pool. */
+/* Once a frame: runs every live small object (32 slots) through the stage's
+ * table for its kind. */
 void func_80017528(void)
 {
     extern u8 *D_80098924;

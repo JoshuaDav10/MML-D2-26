@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Rebuilds the area object table from the saved object states: picks each object's model and damage flags. */
+/* Applies the area's saved block states to the map, spending any new donations first: 0 leaves the
+   block with no life, 1 and 2 give it life 100 or 200 and a damaged model, 3 leaves it whole. Area 6
+   also places two blocks by their state. Areas with no saved states are skipped. */
 void func_8003AD14(void) {
     typedef struct { u8 pad[0x50]; s8 area; u8 pad51[0x13]; u16 update; } Game_8003AD14;
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003AD14;
@@ -97,7 +99,8 @@ void func_8003AD14(void) {
     }
 }
 
-/* Updates the saved per-area visibility bits from the object entries. */
+/* Records the area's map blocks in the saved states, after func_8003BC44: a block whose model has
+   no toughness becomes 3, one with no life left 0, and the others keep their state. */
 void func_8003B140(void) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003B140;
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003B140;
@@ -142,7 +145,8 @@ void func_8003B140(void) {
     }
 }
 
-/* Clears the area object table, or restores it from the saved copy. */
+/* Sets up the saved block states of all areas: all 3 (whole) for a new game, or, if `restore` is
+   not 0, copied from the loaded save. */
 void func_8003B278(s32 restore) {
     extern u8 D_800B6230[];
     extern s32 D_800BD3B8[];
@@ -160,7 +164,8 @@ void func_8003B278(s32 restore) {
     }
 }
 
-/* Returns the saved 2-bit state of an object in the given area, or -1. */
+/* Returns the saved state (0 to 3; 3 is whole) of a map block of the given area, or -1 if the block
+   number is negative or the area keeps none. It does not look at the block's life now. */
 s32 func_8003B2D4(s32 area, s32 id) {
     extern s8 D_80089F04[];
     extern u32 D_800BD3B8[][0x80];
@@ -190,7 +195,8 @@ s32 func_8003B2D4(s32 area, s32 id) {
     return -1;
 }
 
-/* Returns an object's saved state, treating objects without flags as state 0. */
+/* Returns the state of a block of the current area: 0 if it has no life left now, else its saved
+   state; -1 as in func_8003B2D4. */
 s32 func_8003B360(s32 id) {
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003B360;
     extern Flags_8003B360 D_8015C006[];
@@ -229,7 +235,7 @@ none:
     return 0;
 }
 
-/* Returns the saved 2-bit state of an object in the current area, or -1. */
+/* func_8003B2D4 for the current area. */
 s32 func_8003B420(s32 id) {
     typedef struct { u8 pad[0x50]; s8 area; } Game_8003B420;
     extern Game_8003B420 Game_work;
@@ -261,7 +267,8 @@ s32 func_8003B420(s32 id) {
     return -1;
 }
 
-/* Raises an object's saved 2-bit state by one, up to 3. */
+/* Raises a block's saved state by one. Returns 1, or 0 if it was already 3, or -1 as in
+   func_8003B2D4. Nothing found calls it. */
 s32 func_8003B4BC(s32 area, s32 id) {
     extern s8 D_80089F04[];
     extern u32 D_800BD3B8[][0x80];
@@ -291,7 +298,7 @@ s32 func_8003B4BC(s32 area, s32 id) {
     return -1;
 }
 
-/* Sets an object's saved 2-bit state. */
+/* Sets a block's saved state to `value` (0 to 3). Returns 1, or -1 as in func_8003B2D4. */
 s32 func_8003B540(s32 area, s32 id, s32 value) {
     extern s8 D_80089F04[];
     extern u32 D_800BD3B8[][0x80];
@@ -310,15 +317,17 @@ s32 func_8003B540(s32 area, s32 id, s32 value) {
     return -1;
 }
 
-/* Spends the current area's remaining counts on its objects and records their states. */
+/* In areas 5 and 6, if donations are waiting (Game_work bytes 0x64 and 0x65), turns the money given
+   into new saved states for the buildings and the other damaged blocks (150 zenny a step in area 5,
+   180 in area 6). */
 void func_8003B5B4(void) {
     typedef struct {
         u8 pad0[0x28];
-        u32 count28, count2C, count30, count34, points38, points3C;
+        u32 paid28, paid2C, paid30, paid34, pool38, pool3C;
         u8 pad40[0x10];
         s8 area;
         u8 pad51[0x13];
-        u8 update64, update65, left66, left67;
+        u8 update64, update65, ruined66, ruined67;
     } Game_8003B5B4;
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B5B4;
     extern Game_8003B5B4 Game_work;
@@ -332,16 +341,16 @@ void func_8003B5B4(void) {
     void func_8003B8B0();
     void func_8003BA58();
     u32 i;
-    u32 steps;
+    u32 raises;
     u32 kind;
     s32 state;
 
     if (Game_work.area == 5 || Game_work.area == 6) {
         if (Game_work.area == 5 && Game_work.update64 != 0) {
             Game_work.update64 = 0;
-            func_8003B8B0(&Game_work.count34, 200, D_80089F64, 5, 0x240);
+            func_8003B8B0(&Game_work.paid34, 200, D_80089F64, 5, 0x240);
             kind = D_80089F68;
-            steps = Game_work.points38 / 150;
+            raises = Game_work.pool38 / 150;
             for (i = 1; i < 0x800; i++) {
                 if (D_8015C008[i].model == 0) {
                     break;
@@ -351,11 +360,11 @@ void func_8003B5B4(void) {
                     switch (func_8003B360(i)) {
                     case 0:
                     default:
-                        if (steps != 0) {
-                            steps--;
+                        if (raises != 0) {
+                            raises--;
                             state = 1;
-                            Game_work.left66--;
-                            Game_work.points38 -= 150;
+                            Game_work.ruined66--;
+                            Game_work.pool38 -= 150;
                         }
                         break;
                     case 1:
@@ -372,11 +381,11 @@ void func_8003B5B4(void) {
         }
         if (Game_work.area == 6 && Game_work.update65 != 0) {
             Game_work.update65 = 0;
-            func_8003BA58(&Game_work.count28, 500, D_80089F6C, 6);
-            func_8003B8B0(&Game_work.count2C, 200, D_80089F70, 6, 0x23E);
-            func_8003B8B0(&Game_work.count30, 250, D_80089F74, 6, 0x23F);
+            func_8003BA58(&Game_work.paid28, 500, D_80089F6C, 6);
+            func_8003B8B0(&Game_work.paid2C, 200, D_80089F70, 6, 0x23E);
+            func_8003B8B0(&Game_work.paid30, 250, D_80089F74, 6, 0x23F);
             kind = D_80089F78;
-            steps = Game_work.points3C / 180;
+            raises = Game_work.pool3C / 180;
             for (i = 1; i < 0x800; i++) {
                 if (D_8015C008[i].model == 0) {
                     break;
@@ -386,11 +395,11 @@ void func_8003B5B4(void) {
                     switch (func_8003B360(i)) {
                     case 0:
                     default:
-                        if (steps != 0) {
-                            steps--;
+                        if (raises != 0) {
+                            raises--;
                             state = 1;
-                            Game_work.left67--;
-                            Game_work.points3C -= 180;
+                            Game_work.ruined67--;
+                            Game_work.pool3C -= 180;
                         }
                         break;
                     case 1:
@@ -408,8 +417,10 @@ void func_8003B5B4(void) {
     }
 }
 
-/* Grades every object of one kind by the remaining count and records it. */
-void func_8003B8B0(u32 *remaining, u32 total, u32 kind, s32 area, s32 flag) {
+/* Sets the saved state of every block of model kind `kind` from the share of `total` paid so far.
+   The state can rise one step a call, judged by the first block; on reaching 3 the total is spent
+   and flag `flag` + 6 is set. `flag` itself stays on while the state is below 3. */
+void func_8003B8B0(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B8B0;
     extern Entry_8003B8B0 D_8015C008[];
     s32 func_8003B360();
@@ -420,11 +431,11 @@ void func_8003B8B0(u32 *remaining, u32 total, u32 kind, s32 area, s32 flag) {
     u32 i;
     s32 first;
 
-    if (*remaining == 0) {
+    if (*paid == 0) {
         level = 0;
-    } else if (*remaining <= total >> 1) {
+    } else if (*paid <= total >> 1) {
         level = 1;
-    } else if (*remaining < total) {
+    } else if (*paid < total) {
         level = 2;
     } else {
         level = 3;
@@ -453,7 +464,7 @@ void func_8003B8B0(u32 *remaining, u32 total, u32 kind, s32 area, s32 flag) {
                 case 2:
                     if (level >= 3) {
                         level = 3;
-                        *remaining -= total;
+                        *paid -= total;
                         Sce_flag_on(flag + 6);
                     }
                     break;
@@ -471,8 +482,10 @@ void func_8003B8B0(u32 *remaining, u32 total, u32 kind, s32 area, s32 flag) {
     }
 }
 
-/* Records the ids of the seven objects of one kind and grades them all by the remaining count. */
-void func_8003BA58(u32 *remaining, u32 total, u32 kind) {
+/* func_8003B8B0 for the area 6 building made of seven blocks: the block with model 0x40400 is
+   judged, and D_80097D74 gives each of the seven its state for the level reached. Flags 0x23D
+   (still damaged) and 0x243 (completed). */
+void func_8003BA58(u32 *paid, u32 total, u32 kind) {
     extern u8 D_80097D74[][7];
     s32 func_8003B360();
     s32 func_8003B540();
@@ -484,11 +497,11 @@ void func_8003BA58(u32 *remaining, u32 total, u32 kind) {
     s32 first;
     u32 **entry;
 
-    if (*remaining == 0) {
+    if (*paid == 0) {
         level = 0;
-    } else if (*remaining <= total >> 1) {
+    } else if (*paid <= total >> 1) {
         level = 1;
-    } else if (*remaining < total) {
+    } else if (*paid < total) {
         level = 2;
     } else {
         level = 3;
@@ -518,7 +531,7 @@ void func_8003BA58(u32 *remaining, u32 total, u32 kind) {
                 case 2:
                     if (level >= 3) {
                         level = 3;
-                        *remaining -= total;
+                        *paid -= total;
                         Sce_flag_on(0x243);
                     }
                     break;
@@ -538,15 +551,16 @@ void func_8003BA58(u32 *remaining, u32 total, u32 kind) {
     }
 }
 
-/* Updates the per-area collection counters. */
+/* In areas 5 and 6, before states are saved: forfeits the money paid towards a building that has
+   been destroyed again, and counts the other blocks left with no life. */
 void func_8003BC44(void) {
     typedef struct {
         u8 pad0[0x28];
-        u32 count28, count2C, count30, count34;
+        u32 paid28, paid2C, paid30, paid34;
         u8 pad38[0x18];
         s8 area;
         u8 pad51[0x15];
-        u8 left66, left67;
+        u8 ruined66, ruined67;
     } Game_8003BC44;
     extern Game_8003BC44 Game_work;
     extern u32 D_80089F7C;
@@ -560,20 +574,21 @@ void func_8003BC44(void) {
 
     if (Game_work.area == 5 || Game_work.area == 6) {
         if (Game_work.area == 5) {
-            func_8003BD0C(&Game_work.count34, D_80089F7C);
-            func_8003BDC0(&Game_work.left66, D_80089F80, 0x8FFF0000);
+            func_8003BD0C(&Game_work.paid34, D_80089F7C);
+            func_8003BDC0(&Game_work.ruined66, D_80089F80, 0x8FFF0000);
         }
         if (Game_work.area == 6) {
-            func_8003BD0C(&Game_work.count28, D_80089F84);
-            func_8003BD0C(&Game_work.count2C, D_80089F88);
-            func_8003BD0C(&Game_work.count30, D_80089F8C);
-            func_8003BDC0(&Game_work.left67, D_80089F90, 0x8FFF0000);
+            func_8003BD0C(&Game_work.paid28, D_80089F84);
+            func_8003BD0C(&Game_work.paid2C, D_80089F88);
+            func_8003BD0C(&Game_work.paid30, D_80089F8C);
+            func_8003BDC0(&Game_work.ruined67, D_80089F90, 0x8FFF0000);
         }
     }
 }
 
-/* Clears the counter when an unflagged object of this kind is already recorded. */
-void func_8003BD0C(u32 *remaining, u32 kind) {
+/* Clears the money paid (`paid`) if a block of model kind `kind` has no life left but its saved
+   state is above 0, that is, it was destroyed since the states were last saved. */
+void func_8003BD0C(u32 *paid, u32 kind) {
     s32 func_8003B420();
     u8 *entry;
     u32 mask;
@@ -588,7 +603,7 @@ void func_8003BD0C(u32 *remaining, u32 kind) {
         if ((**(u32 **)(entry + 2) & mask) == kind) {
             if (*(s16 *)entry == 0) {
                 if (func_8003B420(i) > 0) {
-                    *remaining = 0;
+                    *paid = 0;
                     break;
                 }
             }
@@ -596,7 +611,7 @@ void func_8003BD0C(u32 *remaining, u32 kind) {
     }
 }
 
-/* Counts the unflagged objects of either of two kinds. */
+/* Counts into `count` the blocks of either of two model kinds that have no life left. */
 void func_8003BDC0(u8 *count, u32 kind, u32 other) {
     u8 *entry;
     u32 mask;

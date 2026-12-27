@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* func_8003BE38 — the whole body is `jr $ra; nop`, i.e. an empty function.
- * Most likely a stubbed-out hook the developers left in place, or a
- * table entry that has to exist but does nothing. */
+/* Empty. No call to it or pointer to it was found in the game or its stage programs. */
 void func_8003BE38(void) {
 }

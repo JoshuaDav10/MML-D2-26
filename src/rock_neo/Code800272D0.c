@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Draws a rippling textured ring of quads that widens from the centre of the screen. */
+/* Draws a disc and bands of textured quads around (x, y) whose texture is the frame buffer's own picture,
+ * each band sampled closer to the centre than it is drawn (rising from `inner` towards `outer`), so the screen
+ * looks bent like a shock wave. Drawn for shots of id 0x33 in state 0xFE. */
 void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800272D0;
@@ -102,7 +104,8 @@ void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
     }
 }
 
-/* Updates both players' collision effects, then runs and times each drawing pass, unless paused. */
+/* Draws one frame's players (both records), player shots, shots, effects, small objects, queued shadows and
+ * queued sprites and lines, timing the passes with VSync. Does nothing while D_80098824 is set. */
 void func_80027678(void)
 {
     s32 unused[2];
@@ -236,7 +239,8 @@ typedef struct {
     u8 pad0[0xA0];
     u8 rows[3][5];
 } Counts_8002786C;
-/* Places each part of the body on its joint and draws it. */
+/* Draws a player's model into its own ordering table: five groups of meshes, each mesh placed with the matrix
+ * and position of its bone. Bytes 0x171 and 0x170 of the record pick one of three lists of meshes. */
 void func_8002786C(Body_8002786C *body, u32 *order) {
     /* Three tables in a row, reached from the nearest symbols below them. */
     extern Counts_8002786C D_80089888;
@@ -339,7 +343,8 @@ typedef struct {
     Face_80027BE0 *faces;
 } Mesh_80027BE0;
 
-/* Projects every triangle of a mesh and links the ones that face the camera into the ordering table.
+/* Projects every triangle of a mesh and links the ones that face the camera, using the packets already built
+ * (one per display buffer) and depth counted from D_8009834C[0x81].
  * The first argument holds the mesh at first and then the packet being filled. */
 void func_80027BE0(void *arg, u32 *order, SVec_80027BE0 **vertices) {
     extern s32 D_8009834C;
@@ -450,7 +455,7 @@ typedef struct {
     Face_80027D94 *faces;
 } Mesh_80027D94;
 
-/* Projects every quad of a mesh and links the ones that face the camera into the ordering table.
+/* The same as func_80027BE0 for the mesh's quads.
  * The first argument holds the mesh at first and then the packet being filled. */
 void func_80027D94(void *arg, u32 *order, SVec_80027D94 **vertices) {
     extern s32 D_8009834C;
@@ -562,7 +567,9 @@ typedef struct { u32 clut; } Scratch_80027F78;
     ((Tag_80027F78 *)(first))->next = ((Tag_80027F78 *)(at))->next;            \
     ((Tag_80027F78 *)(at))->next = (u32)(last)
 
-/* Sets the colour and shade a player is drawn with and links the player's own ordering table into the main one around the player's depth. Returns 0 when the player is too far away to draw. */
+/* Sets the colour and shade a player is drawn with (the colour pulses while either of two timers runs) and links
+ * the player's own ordering table into the main one around the player's depth.
+ * Returns 0, linking nothing, when the player is beyond the far limit. */
 s32 func_80027F78(Body_80027F78 *body, u32 *order) {
     extern s32 D_8009834C;
     extern u8 Scene_work[];
@@ -760,14 +767,16 @@ typedef struct {
     SVec_8002831C offsets[13]; /* 0x180, where each part sits */
     Matrix_8002831C joints[1]; /* 0x1E8, how each part is turned */
     u8 pad208[0x38];
-    Matrix_8002831C joints2[1]; /* 0x240, the same for objects of kind 0x40 */
+    Matrix_8002831C joints2[1]; /* 0x240, the same for big actors (class 0x40) */
 } Object_8002831C;
 typedef struct { u32 clut; } Scratch_8002831C;
 
 #define COLOR_8002831C(c) \
     ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
 
-/* Draws an object of several parts: skips it when it is off the screen or too far, picks a model by its distance, then places, colours and draws each part. */
+/* Draws an actor made of parts: skipped when off screen or too far (flag 0x40 skips that test within the far
+ * limit), model picked by distance, each shown part placed on its matrix, coloured and drawn with func_800289A0.
+ * Sets bit 7 of byte 6 when it is drawn. Big actors (class 0x40) keep their matrices at 0x240. */
 void func_8002831C(Object_8002831C *object) {
     extern u8 D_800C0DC0[];
     void func_800289A0();
@@ -948,7 +957,8 @@ typedef struct {
     SVec_800289A0 *vertices;
 } Mesh_800289A0;
 
-/* Projects all vertices of a mesh into the scratchpad, then links its textured triangles and quads that face the camera into the ordering table. */
+/* Projects all vertices of a mesh into the scratchpad, then links its textured triangles and quads that face
+ * the camera into the ordering table, leaving out those whose depth falls outside the table. */
 void func_800289A0(Mesh_800289A0 *mesh) {
     s32 depths[4];
     s32 opz;
@@ -1053,7 +1063,8 @@ void func_800289A0(Mesh_800289A0 *mesh) {
     }
 }
 
-/* Draws the shadows of the live actors in both pools and records how long each pool took. */
+/* Draws the live big actors and actors, with func_8002831C when Game_work[0x50] is 0x17 and func_80028F90
+ * otherwise, and records how long each pool took. */
 void func_80028DE0(void)
 {
     typedef struct { u8 b[0x5A4]; } A_80028DE0;
@@ -1232,14 +1243,15 @@ typedef struct {
     SVec_80028F90 offsets[13]; /* 0x180, where each part sits */
     Matrix_80028F90 joints[1]; /* 0x1E8, how each part is turned */
     u8 pad208[0x38];
-    Matrix_80028F90 joints2[1]; /* 0x240, the same for objects of kind 0x40 */
+    Matrix_80028F90 joints2[1]; /* 0x240, the same for big actors (class 0x40) */
 } Object_80028F90;
 typedef struct { u32 clut; } Scratch_80028F90;
 
 #define COLOR_80028F90(c) \
     ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
 
-/* The same as func_8002831C, drawing the parts with func_80029608 and without setting the depth cue for each part. */
+/* The same as func_8002831C, but draws the parts with func_80029608 and leaves out the gte_lddp before each
+ * part's own colour. */
 void func_80028F90(Object_80028F90 *object) {
     extern u8 D_800C0DC0[];
     void func_80029608();
@@ -1419,7 +1431,7 @@ typedef struct {
     SVec_80029608 *vertices;
 } Mesh_80029608;
 
-/* Projects all vertices of a mesh into the scratchpad, then links its textured triangles and quads that face the camera into the ordering table. */
+/* The same as func_800289A0 without the check that the depth lies inside the ordering table. */
 void func_80029608(Mesh_80029608 *mesh) {
     s32 depths[4];
     s32 opz;
@@ -1522,7 +1534,7 @@ void func_80029608(Mesh_80029608 *mesh) {
     }
 }
 
-/* Calls the update handler of every live object in the two object pools. */
+/* Calls the draw routine of every visible player shot and shot: flag bits 2..4 pick it from D_800898D0. */
 void func_80029A38(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0x81]; u8 body[0x84]; } Object_80029A38;
@@ -1549,7 +1561,7 @@ void func_80029A38(void)
     }
 }
 
-/* Calls the update handler of every live effect in the pool. */
+/* Calls the draw routine of every visible effect, picked from D_800898D0 by flag bits 2..4. */
 void func_80029B10(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x34]; } Effect_80029B10;
@@ -1568,7 +1580,7 @@ void func_80029B10(void)
     }
 }
 
-/* Calls the update handler of every live entry in the second effect pool. */
+/* Calls the draw routine of every visible small object, picked from D_800898D0 by flag bits 2..4. */
 void func_80029B94(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x3C]; } Effect_80029B94;
@@ -1684,7 +1696,9 @@ typedef struct {
     u16 angle;    /* in 64ths of a turn */
 } Sprite_80029C18;
 
-/* Draws a square picture that always faces the camera, turned by its angle when flag 0x20 is set, and shaded by distance unless flag 8 is set. */
+/* Draws a square picture that always faces the camera, turned by its angle when flag 0x20 is set. Unless flag 8
+ * is set the colour is shaded by distance (the palette shift computed for it is then overwritten).
+ * Entries 0 and 2 of the draw table D_800898D0. */
 void func_80029C18(Sprite_80029C18 *sprite, s32 flags) {
     extern s16 D_800BBCF8[];
     extern s16 D_800BAEB0[];
