@@ -227,6 +227,60 @@ class Apply(unittest.TestCase):
                                  row("ST01", "D_80120000", "Effect03_mode_tbl")], [a, b, c], groups)
         self.assertEqual(len(two), 2)
 
+    def test_a_copy_is_not_given_a_name_its_archive_has_for_something_else(self):
+        def stage(archive, name, sha):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": sha}
+
+        # ST05 has its own kind 1 and, at another address, a copy of what is kind 1 in ST00.
+        audit = [stage("ST00", "func_80101000", "a"), stage("ST05", "func_801116F0", "b"),
+                 stage("ST05", "func_801204C4", "c"), stage("ST06", "func_80103000", "d")]
+        groups = [[(audit[0], []), (audit[2], []), (audit[3], [])], [(audit[1], [])]]
+        out = names.with_copies([row("ST00", "func_80101000", "Shot01_main"),
+                                 row("ST05", "func_801116F0", "Shot01_main")], audit, groups)
+        self.assertEqual([(r["archive"], r["old"]) for r in out],
+                         [("ST00", "func_80101000"), ("ST05", "func_801116F0"), ("ST06", "func_80103000")])
+
+    def test_a_name_a_table_proves_in_one_place_never_goes_to_a_copy(self):
+        def stage(archive, name, sha):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": sha, "vram": name[-8:]}
+
+        a, b = stage("ST07", "func_80102760", "a"), stage("ST0B", "func_8010E854", "b")
+        groups = [[(a, ["func_80102760", "D_80110000"]), (b, ["func_8010E854", "D_80120000"])]]
+        read = names.with_copies([row("ST07", "func_80102760", "Actor00_act0", where="lane.csv:2"),
+                                  row("ST07", "D_80110000", "Actor00_tbl", where="lane.csv:3")], [a, b], groups)
+        self.assertEqual(len(read), 4)
+        placed = names.with_copies([row("ST07", "func_80102760", "Actor00_act0", where="tables.csv:2"),
+                                    row("ST07", "D_80110000", "Actor00_tbl", where="tables.csv:3")], [a, b], groups)
+        self.assertEqual(len(placed), 2)
+
+    def test_a_correction_reaches_every_copy_that_has_the_name(self):
+        def stage(archive, name, sha):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": sha, "vram": sha}
+
+        a, b = stage("ST09", "Actor03_act2", "a"), stage("ST14", "Actor03_act2", "b")
+        c, d = stage("ST0B", "Actor32_act4", "c"), stage("ST15", "func_80101A6C", "d")
+        groups = [[(a, ["Actor03_act2", "Actor03_tbl"]), (b, ["Actor03_act2", "Actor03_tbl"]),
+                   (c, ["Actor32_act4", "Actor32_tbl"]), (d, ["func_80101A6C", "D_80102EAC"])]]
+        out = names.with_copies([row("ST09", "Actor03_act2", "Actor03_act_walk", where="tables.csv:9"),
+                                 row("ST09", "Actor03_tbl", "Actor03_walk_tbl")], [a, b, c, d], groups)
+        self.assertEqual({(r["archive"], r["old"], r["new"]) for r in out[2:]}, {
+            ("ST14", "Actor03_tbl", "Actor03_walk_tbl"), ("ST14", "Actor03_act2", "Actor03_act_walk")})
+
+    def test_the_same_program_built_twice_follows_even_where_the_c_does_several_jobs(self):
+        def stage(archive, name, sha):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": sha, "vram": name[-8:]}
+
+        audit = [stage("ST03", "func_80101000", "a"), stage("ST03B", "func_80101000", "a"),
+                 stage("ST03", "func_80102000", "b"), stage("ST03B", "func_80102000", "b"),
+                 stage("ST05", "func_80101000", "a")]
+        groups = [[(r, []) for r in audit]]
+        out = names.with_copies([row("ST03", "func_80101000", "St03_gate_a"),
+                                 row("ST03", "func_80102000", "St03_gate_b")], audit, groups)
+        self.assertEqual({(r["archive"], r["old"], r["new"]) for r in out[2:]},
+                         {("ST03B", "func_80101000", "St03_gate_a"), ("ST03B", "func_80102000", "St03_gate_b")})
+        self.assertTrue(names.variant("ST0C", "ST0CC") and names.variant("SUPPORT2", "SUPPORT"))
+        self.assertFalse(names.variant("ST03", "ST03") or names.variant("ST03", "ST04") or names.variant("ARM01R", "ARM02R"))
+
     def test_the_same_bytes_twice_in_an_archive_are_not_named_as_copies(self):
         def stage(archive, name):
             return {"realm": "stage", "archive": archive, "name": name, "sha256": "same"}

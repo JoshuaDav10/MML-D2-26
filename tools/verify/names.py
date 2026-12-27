@@ -194,18 +194,37 @@ def ledger():
     return readrows(STATE / "runs" / report["run"] / "audit.csv")
 
 
+# The register file whose rows are true of one place only: what a stage's own tables prove
+# (./mml polish kinds). The same C can be the play routine of one kind here and an action of
+# another kind there, so a name from this file never goes to a copy.
+PLACED = "tables.csv"
+
+
+def variant(a, b):
+    """Whether two archives are one program built twice: ST03 and ST03B, SUPPORT and SUPPORT2."""
+    if a == b:
+        return False
+    if a.startswith("SUPPORT") or b.startswith("SUPPORT"):
+        return a.startswith("SUPPORT") and b.startswith("SUPPORT")
+    return a.startswith("ST") and a[:4] == b[:4]
+
+
 def with_copies(rows, audit, groups=()):
-    """Add a row for each copy of a renamed stage function in another archive.
+    """Add a row for each copy of a renamed stage function or datum in another archive.
 
-    A copy is the same bytes. With groups (copies.groups), it is also the same C at other
-    addresses. A copy gets the name only in an archive that holds that C (or those bytes)
-    once: an archive that holds it twice needs two names, and so two rows of its own. Data
-    that such copies use at the same place in their text is the same datum and gets the same
-    name.
+    A copy is the same bytes or, with groups (copies.groups), the same C at other addresses.
+    Which copies follow a row:
 
-    A C that the rows themselves name two ways does several jobs: the one line that calls
-    through a table is the entry of many things. No copy is named for such a C, nor for a
-    datum at a place that rows name two ways. Each of those needs a row of its own."""
+    - The copy at the same address of the same program built twice (ST03 and ST03B).
+    - A copy that has the very name the row replaces: one name for one C is one thing, and a
+      correction of it reaches every program that has it.
+    - A copy that still has its address name, in an archive that holds that C (or those bytes)
+      once, unless the C does several jobs: its copies end up with more than one name. The
+      one line that calls through a table is the entry of many things.
+    - Never a copy whose archive has the new name for something else, and never a copy of a
+      row from names/tables.csv (see PLACED).
+
+    Data follows by its place in the text of the functions that use it, by the same rules."""
     at = {(r["archive"], r["name"]): r for r in audit if r["realm"] == "stage"}
     by_hash, holds = collections.defaultdict(list), collections.Counter()
     for r in audit:
@@ -223,46 +242,57 @@ def with_copies(rows, audit, groups=()):
         for r, names in group:
             for rank, name in enumerate(names[1:], 1):
                 used_at[r["archive"], name].append((group, rank))
-    said, said_at = collections.defaultdict(set), collections.defaultdict(set)
-    for row in rows:
-        members = group_of.get((row["archive"], row["old"]))
-        if members is not None:
-            said[id(members)].add(row["new"])
-        for group, rank in used_at.get((row["archive"], row["old"]), ()):
-            said_at[id(group), rank].add(row["new"])
-    given = {(r["archive"], r["old"]) for r in rows}
+    final = {(r["archive"], r["old"]): r["new"] for r in rows}
+    given = set(final)
+    holder = {(r["archive"], r["new"]): r["old"] for r in rows}
     extra = []
+
+    def hand(row, archive, old):
+        if (archive, old) not in given and holder.setdefault((archive, row["new"]), old) == old:
+            given.add((archive, old))
+            extra.append(dict(row, archive=archive, old=old, where=row["where"] + " (copy)"))
+
+    def ends_as(row, archive, name):
+        """The name a function or datum has once the rows are applied, if it is not an address."""
+        shared = name == row["old"] and not ADDRESSED.match(name)
+        name = final.get((archive, name), row["new"] if shared else name)
+        return None if ADDRESSED.match(name) else name
+
     for row in rows:
-        source = at.get((row["archive"], row["old"]))
+        placed = row["where"].startswith(PLACED)
+        old, source = row["old"], at.get((row["archive"], row["old"]))
         if row["archive"] != MAIN and source is None:
             # Data of a stage program: the copies of the functions that use it name their own
-            # datum at the same place. It gets the name where that points at one datum only.
+            # datum at the same place.
             found = collections.defaultdict(set)
-            for group, rank in used_at.get((row["archive"], row["old"]), ()):
-                if len(said_at[id(group), rank]) > 1:
-                    continue
+            for group, rank in used_at.get((row["archive"], old), ()):
+                several = len({ends_as(row, m["archive"], names[rank]) for m, names in group} - {None}) > 1
                 for m, names in group:
-                    if m["archive"] != row["archive"]:
+                    if m["archive"] == row["archive"]:
+                        continue
+                    if names[rank] == old and not ADDRESSED.match(old):
+                        hand(row, m["archive"], old)
+                    elif ADDRESSED.match(names[rank]) and not placed and not several:
                         found[m["archive"]].add(names[rank])
             for archive, olds in sorted(found.items()):
-                key = archive, min(olds)
-                if len(olds) == 1 and key not in given:
-                    given.add(key)
-                    extra.append(dict(row, archive=archive, old=key[1], where=row["where"] + " (copy)"))
+                if len(olds) == 1:  # it points at one datum only
+                    hand(row, archive, min(olds))
         if row["archive"] == MAIN or source is None:
             continue
-        members = group_of.get((row["archive"], row["old"]), [])
-        if len(said[id(members)]) > 1:
-            members = []
+        members = group_of.get((row["archive"], old), [])
         once = collections.Counter(m["archive"] for m in members)
-        twins = [m for m in by_hash[source["sha256"]] if holds[m["sha256"], m["archive"]] == 1]
-        twins += [m for m in members if once[m["archive"]] == 1]
-        for twin in twins:
-            key = twin["archive"], twin["name"]
-            if key not in given:
-                given.add(key)
-                extra.append(dict(row, archive=twin["archive"], old=twin["name"],
-                                  where=row["where"] + " (copy)"))
+        same = by_hash[source["sha256"]]
+        twins = [(m, holds[m["sha256"], m["archive"]] == 1) for m in same]
+        twins += [(m, once[m["archive"]] == 1) for m in members]
+        several = len({ends_as(row, m["archive"], m["name"]) for m, _ in twins} - {None}) > 1
+        for twin, alone in twins:
+            there = twin["sha256"] == source["sha256"] and twin.get("vram") == source.get("vram")
+            if there and variant(twin["archive"], row["archive"]):
+                hand(row, twin["archive"], twin["name"])
+            elif twin["name"] == old and not ADDRESSED.match(old):
+                hand(row, twin["archive"], twin["name"])
+            elif ADDRESSED.match(twin["name"]) and alone and not placed and not several:
+                hand(row, twin["archive"], twin["name"])
     return rows + extra
 
 

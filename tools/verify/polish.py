@@ -467,13 +467,14 @@ def lanes(args, git=None):
 
 def register(sub):
     p = sub.add_parser("polish", help="readability: measure it, deal it, check an edit kept the bytes")
-    p.add_argument("action", choices=("status", "check", "lanes", "vocabulary", "copies", "take", "carry"))
+    p.add_argument("action", choices=("status", "check", "lanes", "vocabulary", "copies", "take", "carry", "kinds"))
     p.add_argument("files", nargs="*", help="check: C files, default the ones that differ from HEAD")
     p.add_argument("--draft", help="check: compile this copy in place of the one FILE; "
                                    "take: the copy to take functions from")
     p.add_argument("--only", help="take: only these functions, comma separated")
     p.add_argument("--since", help="take: the commit the draft was made from (default HEAD)")
-    p.add_argument("--list", help="copies: write the functions to read, one of each group, to this file")
+    p.add_argument("--list", help="copies: write the functions to read, one of each group, to this file; "
+                                  "kinds: the folder to write to (default .mml/kinds)")
     p.add_argument("--dry", action="store_true", help="carry: say what would be written, write nothing")
     p.add_argument("--all", action="store_true",
                    help="check: every C file changed since the last verified commit, committed or not")
@@ -497,4 +498,8 @@ def main(args, git):
         import copies  # it imports this module
 
         return getattr(copies, args.action)(args, git)
+    if args.action == "kinds":
+        import kinds  # it imports this module
+
+        return kinds.kinds(args, git)
     return lanes(args, git)
