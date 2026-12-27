@@ -191,7 +191,44 @@ void func_801D8594(void) {
     D_801DC19C[D_801EE008](0x801EE000);
 }
 
-INCLUDE_ASM("config/overlay/splat.us.SUPPORT/../../../asm/SUPPORT/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D85D4);
+typedef struct { s16 x, y, z, w; } Short4_801D85D4;
+typedef struct { s32 x, y, z, w; } Fixed4_801D85D4;
+typedef struct {
+    u8 pad00[8];
+    u8 state;                  /* 0x08 */
+    u8 pad09[0x14 - 9];
+    Short4_801D85D4 pos;       /* 0x14: whole part of the position */
+    Fixed4_801D85D4 fine;      /* 0x1C: position in 1/65536 */
+    Short4_801D85D4 last;      /* 0x2C */
+    Fixed4_801D85D4 lastFine;  /* 0x34 */
+    u8 pad44[0x54 - 0x44];
+    s16 x54, x56, x58;         /* 0x54 */
+    u8 pad5A[0x158 - 0x5A];
+    s32 x158, x15C;            /* 0x158: drawing words */
+} Object_801D85D4;
+
+/* Put the object at (-0x30, -0x48, 0x22), give it the turn -0x150 at 0x56 and
+   its drawing words, start its model and go to the next state. */
+void func_801D85D4(Object_801D85D4 *object)
+{
+    void func_8002F9C4();
+    void func_800322A8();
+
+    object->pos.x = object->last.x = -0x30;
+    object->pos.y = object->last.y = -0x48;
+    object->pos.z = object->last.z = 0x22;
+    object->x58 = 0;
+    object->x54 = 0;
+    object->x56 = -0x150;
+    object->fine.x = object->lastFine.x = object->pos.x << 16;
+    object->fine.y = object->lastFine.y = object->pos.y << 16;
+    object->fine.z = object->lastFine.z = object->pos.z << 16;
+    func_8002F9C4(object, 0);
+    object->x158 = 0x2000200;
+    object->x15C = 0x42100200;
+    func_800322A8(object, 1, 0);
+    object->state++;
+}
 
 INCLUDE_ASM("config/overlay/splat.us.SUPPORT/../../../asm/SUPPORT/ovl0__progbin_r3_sup.bin/nonmatchings/Code801D8130", func_801D869C);
 
