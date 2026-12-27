@@ -116,6 +116,41 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual((steps[1]["added_functions"], steps[1]["added_bytes"]), (15, 160))
         self.assertEqual((steps[2]["added_functions"], steps[2]["added_bytes"]), (0, 0))
 
+    def test_a_step_says_how_much_the_list_itself_grew(self):
+        kept = {
+            "a": dict(self.KEPT["a"], total_functions=10, total_bytes=100),
+            "c": dict(self.KEPT["c"], total_functions=40, total_bytes=400),
+        }
+        steps = history.steps(kept, self.LOG)
+        self.assertIsNone(steps[0]["listed_functions"])
+        self.assertEqual((steps[1]["listed_functions"], steps[1]["listed_bytes"]), (30, 300))
+
+    def test_a_milestone_goes_to_its_commit_or_to_the_next_verified_one(self):
+        notes = [
+            dict(commit="b", title="listed more", text="why"),
+            dict(commit="d", title="done", text=""),
+            dict(commit="q", title="another history", text=""),
+        ]
+        steps = history.steps(self.KEPT, self.LOG, notes)
+        self.assertEqual(steps[0]["chapters"], [])
+        self.assertEqual(steps[1]["chapters"], [dict(title="listed more", text="why")])
+        self.assertEqual([c["title"] for c in steps[2]["chapters"]], ["done"])
+
+    def test_milestones_are_read_from_a_file_and_a_missing_file_is_none(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "chapters.csv"
+            self.assertEqual(history.chapters(path), [])
+            path.write_text('commit,title,text\nabc1234,First,"One, two"\n,no commit,x\n')
+            self.assertEqual(history.chapters(path), [dict(commit="abc1234", title="First", text="One, two")])
+
+    def test_the_project_s_milestones_name_commits_and_carry_no_counts(self):
+        rows = history.chapters(report.CHAPTERS)
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertRegex(row["commit"], r"^[0-9a-f]{7,40}$")
+            # "12 programs" and "100%" are names here, not measurements. A count would rot.
+            self.assertNotRegex((row["text"] + row["title"]).replace("100%", ""), r"\d[\d,]{2,}")
+
     def test_days_add_up_the_steps_by_the_date_in_the_commit(self):
         days = history.days(history.steps(self.KEPT, self.LOG))
         self.assertEqual(days, [dict(day="2026-01-02", functions=15, bytes=160, steps=2, last=2)])

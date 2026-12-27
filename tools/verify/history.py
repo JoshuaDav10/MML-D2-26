@@ -64,28 +64,48 @@ def commits(git, head):
     return [tuple(line.split("\t", 2)) for line in text.splitlines() if line.count("\t") >= 2]
 
 
-def steps(kept, log):
+def chapters(path):
+    """The milestones written down for the timeline: rows of commit, title, text.
+
+    The commit may be shortened. The text explains in words what happened there, above all
+    where the list of functions itself grew. It holds no counts: the page takes those from
+    the verified records.
+    """
+    if not path.is_file():
+        return []
+    with path.open(newline="") as stream:
+        return [row for row in csv.DictReader(stream) if row.get("commit") and row.get("title")]
+
+
+def steps(kept, log, notes=()):
     """One step for each verified commit in the log, oldest first.
 
     A step carries what was matched at that commit, how much that is more than at the step
     before, and the messages of the commits since then. The first step has no "added": the
-    records start there.
+    records start there. "listed" is how much the list of functions itself grew since the
+    step before, which makes the share fall without anything being lost. A milestone from
+    notes goes to the step of its commit, or to the next verified step after it.
     """
-    out, since = [], []
+    out, since, due = [], [], []
     for commit, when, subject in log:
         since.append(subject)
+        due += [dict(title=n["title"], text=n.get("text", "")) for n in notes
+                if commit.startswith(n["commit"])]  # fmt: skip
         if commit not in kept:
             continue
-        now = dict(kept[commit], commit=commit, when=when)
+        now = dict(kept[commit], commit=commit, when=when, chapters=due)
         if out:
             now["subjects"] = since
             now["added_functions"] = now["functions"] - out[-1]["functions"]
             now["added_bytes"] = now["bytes"] - out[-1]["bytes"]
+            now["listed_functions"] = now["total_functions"] - out[-1]["total_functions"]
+            now["listed_bytes"] = now["total_bytes"] - out[-1]["total_bytes"]
         else:
             now["subjects"] = [subject]
             now["added_functions"] = now["added_bytes"] = None
+            now["listed_functions"] = now["listed_bytes"] = None
         out.append(now)
-        since = []
+        since, due = [], []
     return out
 
 

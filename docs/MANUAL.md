@@ -367,6 +367,11 @@ the page is current after every round.
 - **How we got here.** A timeline with one step for each verified commit. Drag
   across the chart, use the slider or press Play to see what was matched and
   when, with the commit messages of each step and a total for each day.
+  A diamond marks a milestone, with a few sentences on what happened there.
+  Where the list of functions itself grew, the step says by how much: more
+  code to match makes the share fall, and nothing was lost. To explain a
+  point on the timeline, add a row to `tools/verify/chapters.csv` (commit,
+  title, text; no counts in the text) and run `./mml report`.
 - **What is left.** Every open function with a difficulty from free to very
   hard, a kind and a note. The list can be searched, filtered and sorted.
   `.mml/report.csv` holds the same list for a spreadsheet.

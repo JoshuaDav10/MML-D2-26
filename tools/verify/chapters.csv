@@ -1,0 +1,5 @@
+commit,title,text
+06ff06b,Stage code that was filed as data joins the list,"Five blocks of stage code had been filed as data, so the list did not have them. Listing them made the goal bigger, which is why the share steps down here. Nothing that was matched was lost."
+55f0b39,Every listed function is C,"The first 100%. Every function on the list is C that rebuilds to the original bytes. The few routines the original authors wrote in assembly are counted apart."
+e91e819,New territory: the weapon and support programs join the list,"An audit of the 100% claim found more of the game's own code outside the list: the 12 weapon programs and the support program, which had been filed as data. This is Capcom's game code, not Sony's library. Listing it made the goal bigger, so the share steps down from 100% here. Nothing that was matched was lost."
+5d4ac03,"100% again, of a larger list","Every function of the weapon and support programs is C. The whole list, longer than at the first 100%, rebuilds to the original bytes."

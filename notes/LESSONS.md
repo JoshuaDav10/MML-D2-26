@@ -4012,6 +4012,9 @@ has checked.
 
 ## 2026-12-27 — WEAPONS AND SUPPORT: THREE LOAD ADDRESSES, TWO TOOL FAULTS THAT LOOKED LIKE SOURCE, AND STATEMENT ORDER BEFORE BARRIERS
 
+(Dated by the verification records, which are in UTC. The commits carry
+local time and say 2026-12-26.)
+
 From `e91e819` to the commit that adds this section, batches `arm1` to
 `arm5`. The 12 weapon programs and the support program were listed (176
 locations, 121 distinct functions to write) and are C throughout.

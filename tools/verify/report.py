@@ -20,6 +20,8 @@ import workqueue
 from toolchain import HERE, STATE
 
 PAGE = HERE / "report_page.html"
+# Milestones of the timeline, in words. Counts come from the verified records.
+CHAPTERS = HERE / "chapters.csv"
 MARK = "/*DATA*/null"
 UNREAD = "Machine translation. Byte-exact"
 # Work the function count does not show and no file measures. Edit here when it changes.
@@ -183,7 +185,7 @@ def main(args, git):
     fresh = history.records(STATE / "runs")
     fresh[commit] = history.numbers(result)
     kept = history.remember(STATE / "history.csv", fresh)
-    timeline = history.steps(kept, history.commits(git, commit))
+    timeline = history.steps(kept, history.commits(git, commit), history.chapters(CHAPTERS))
     try:
         found = git("grep", "-c", "-F", UNREAD, commit, "--", "src")
     except sp.CalledProcessError:
