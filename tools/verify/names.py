@@ -198,21 +198,38 @@ def with_copies(rows, audit, groups=()):
     """Add a row for each copy of a renamed stage function in another archive.
 
     A copy is the same bytes. With groups (copies.groups), it is also the same C at other
-    addresses, in an archive that holds that C once: an archive that holds it twice needs
-    two names, and so two rows of its own. Data that such copies use at the same place in
-    their text is the same datum and gets the same name."""
+    addresses. A copy gets the name only in an archive that holds that C (or those bytes)
+    once: an archive that holds it twice needs two names, and so two rows of its own. Data
+    that such copies use at the same place in their text is the same datum and gets the same
+    name.
+
+    A C that the rows themselves name two ways does several jobs: the one line that calls
+    through a table is the entry of many things. No copy is named for such a C, nor for a
+    datum at a place that rows name two ways. Each of those needs a row of its own."""
     at = {(r["archive"], r["name"]): r for r in audit if r["realm"] == "stage"}
-    by_hash = collections.defaultdict(list)
+    by_hash, holds = collections.defaultdict(list), collections.Counter()
     for r in audit:
         if r["realm"] == "stage":
             by_hash[r["sha256"]].append(r)
-    group_of = {(r["archive"], r["name"]): [m for m, _ in group] for group in groups for r, _ in group}
-    # Where each address name is used: (group, rank among the names of that member's text).
+            holds[r["sha256"], r["archive"]] += 1
+    group_of = {}
+    for group in groups:
+        members = [m for m, _ in group]
+        for r, _ in group:
+            group_of[r["archive"], r["name"]] = members
+    # Where each of a program's own names is used: (group, rank among the names of that member's text).
     used_at = collections.defaultdict(list)
     for group in groups:
         for r, names in group:
             for rank, name in enumerate(names[1:], 1):
                 used_at[r["archive"], name].append((group, rank))
+    said, said_at = collections.defaultdict(set), collections.defaultdict(set)
+    for row in rows:
+        members = group_of.get((row["archive"], row["old"]))
+        if members is not None:
+            said[id(members)].add(row["new"])
+        for group, rank in used_at.get((row["archive"], row["old"]), ()):
+            said_at[id(group), rank].add(row["new"])
     given = {(r["archive"], r["old"]) for r in rows}
     extra = []
     for row in rows:
@@ -222,6 +239,8 @@ def with_copies(rows, audit, groups=()):
             # datum at the same place. It gets the name where that points at one datum only.
             found = collections.defaultdict(set)
             for group, rank in used_at.get((row["archive"], row["old"]), ()):
+                if len(said_at[id(group), rank]) > 1:
+                    continue
                 for m, names in group:
                     if m["archive"] != row["archive"]:
                         found[m["archive"]].add(names[rank])
@@ -232,9 +251,12 @@ def with_copies(rows, audit, groups=()):
                     extra.append(dict(row, archive=archive, old=key[1], where=row["where"] + " (copy)"))
         if row["archive"] == MAIN or source is None:
             continue
-        group = group_of.get((row["archive"], row["old"]), [])
-        once = collections.Counter(m["archive"] for m in group)
-        twins = by_hash[source["sha256"]] + [m for m in group if once[m["archive"]] == 1]
+        members = group_of.get((row["archive"], row["old"]), [])
+        if len(said[id(members)]) > 1:
+            members = []
+        once = collections.Counter(m["archive"] for m in members)
+        twins = [m for m in by_hash[source["sha256"]] if holds[m["sha256"], m["archive"]] == 1]
+        twins += [m for m in members if once[m["archive"]] == 1]
         for twin in twins:
             key = twin["archive"], twin["name"]
             if key not in given:
@@ -344,6 +366,19 @@ def plan(rows, audit, root=ROOT):
     return out, done, todo
 
 
+def copies_given(extra, todo):
+    """One line for each name not yet applied that goes to copies no row names: read them before apply.
+
+    A name that says which program it is in (a weapon's number, a stage's) is wrong in a copy
+    elsewhere; the cure is a row of its own for that copy."""
+    by = collections.defaultdict(list)
+    for r in extra:
+        if todo.get(r["archive"], {}).get(r["old"]) == r["new"]:
+            by[r["new"], r["where"].replace(" (copy)", "")].append(r["archive"])
+    return [f"  {new} ({where}) also names its copy in {' '.join(sorted(archives))}"
+            for (new, where), archives in sorted(by.items())]
+
+
 def run(args, git):
     rows = load()
     if not rows:
@@ -352,13 +387,18 @@ def run(args, git):
     import copies  # the groups of stage functions that are the same C at other addresses
 
     commit = json.loads((STATE / "latest.json").read_text())["commit"]
-    groups = copies.groups(audit, copies.base_text(git, commit))
-    out, done, todo = plan(with_copies(rows, audit, groups), audit)
+    read = copies.base_text(git, commit)
+    groups = copies.groups(audit, read, copies.own_names(read))
+    every = with_copies(rows, audit, groups)
+    out, done, todo = plan(every, audit)
     count = sum(len(m) for m in todo.values())
     print(f"{len(rows)} rows in the register: {count} names to apply in {len(todo)} programs "
           f"(copies included), {len(done)} already applied.")
     if args.action == "check":
         print(f"apply would change {len(out)} files.")
+        if args.copies:
+            for line in copies_given(every[len(rows):], todo):
+                print(line)
         return 0
     if git("status", "--porcelain", "--untracked-files=no", "--", "src", "include", "config"):
         raise ValueError("Commit or set aside other changes to src, include and config first.")
@@ -371,3 +411,5 @@ def run(args, git):
 def register(sub):
     p = sub.add_parser("names", help="rename functions and data everywhere from the register in names/")
     p.add_argument("action", choices=("check", "apply"))
+    p.add_argument("--copies", action="store_true",
+                   help="with check: list the names that go to copies no row names")

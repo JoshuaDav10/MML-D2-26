@@ -199,6 +199,56 @@ class Apply(unittest.TestCase):
         ])
         self.assertEqual(out[1]["where"], "a.csv:2 (copy)")
 
+    def test_a_c_that_rows_name_two_ways_is_not_named_in_a_copy(self):
+        def stage(archive, name, sha):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": sha}
+
+        audit = [stage("ST00", "func_80101000", "a"), stage("ST01", "func_80102000", "b"),
+                 stage("ST02", "func_80103000", "c")]
+        groups = [[(r, []) for r in audit]]
+        one = names.with_copies([row("ST00", "func_80101000", "Shot09_main")], audit, groups)
+        self.assertEqual(len(one), 3)
+        two = names.with_copies([row("ST00", "func_80101000", "Shot09_main"),
+                                 row("ST01", "func_80102000", "Effect03_main")], audit, groups)
+        self.assertEqual([(r["archive"], r["new"]) for r in two],
+                         [("ST00", "Shot09_main"), ("ST01", "Effect03_main")])
+
+    def test_a_datum_at_a_place_that_rows_name_two_ways_is_not_named_in_a_copy(self):
+        def stage(archive, name):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": archive + name}
+
+        a, b, c = stage("ST00", "func_80101000"), stage("ST01", "func_80102000"), stage("ST02", "func_80103000")
+        groups = [[(a, ["func_80101000", "D_80110000"]), (b, ["func_80102000", "D_80120000"]),
+                   (c, ["func_80103000", "D_80130000"])]]
+        one = names.with_copies([row("ST00", "D_80110000", "Shot09_mode_tbl")], [a, b, c], groups)
+        self.assertEqual({(r["archive"], r["old"]) for r in one},
+                         {("ST00", "D_80110000"), ("ST01", "D_80120000"), ("ST02", "D_80130000")})
+        two = names.with_copies([row("ST00", "D_80110000", "Shot09_mode_tbl"),
+                                 row("ST01", "D_80120000", "Effect03_mode_tbl")], [a, b, c], groups)
+        self.assertEqual(len(two), 2)
+
+    def test_the_same_bytes_twice_in_an_archive_are_not_named_as_copies(self):
+        def stage(archive, name):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": "same"}
+
+        audit = [stage("ST00", "func_80101000"), stage("ST01", "func_80102000"), stage("ST01", "func_80102008"),
+                 stage("ST02", "func_80103000")]
+        out = names.with_copies([row("ST00", "func_80101000", "Stage_nothing")], audit)
+        self.assertEqual([(r["archive"], r["old"]) for r in out],
+                         [("ST00", "func_80101000"), ("ST02", "func_80103000")])
+
+    def test_the_names_given_to_copies_are_listed_for_the_lead(self):
+        extra = [dict(row("ST05", "func_80118D74", "Vec_distance2"), where="a.csv:2 (copy)"),
+                 dict(row("ST00", "func_80110070", "Obj_move"), where="a.csv:3 (copy)"),
+                 dict(row("ST09", "func_80113878", "Obj_move"), where="a.csv:3 (copy)"),
+                 dict(row("ST0A", "func_80112638", "Obj_done"), where="a.csv:4 (copy)")]
+        todo = {"ST05": {"func_80118D74": "Vec_distance2"}, "ST00": {"func_80110070": "Obj_move"},
+                "ST09": {"func_80113878": "Obj_move"}}
+        self.assertEqual(names.copies_given(extra, todo), [
+            "  Obj_move (a.csv:3) also names its copy in ST00 ST09",
+            "  Vec_distance2 (a.csv:2) also names its copy in ST05",
+        ])
+
     def test_data_used_at_the_same_place_by_copies_gets_the_name(self):
         def stage(archive, name):
             return {"realm": "stage", "archive": archive, "name": name, "sha256": archive + name}

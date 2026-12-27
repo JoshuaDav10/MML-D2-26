@@ -6,9 +6,13 @@
 
 The stage, weapon and support programs hold 10,321 functions, and most of them are the same
 C in several programs, compiled at other addresses. Two functions are copies when their C is
-the same once every name that is an address (func_80101234, D_8010BE8C, Actor_80104B40) is
-replaced by its rank of appearance. One of the copies is read; carry writes the reader's
-comment and names into the others, with each copy's own addresses put back.
+the same once every name of the program itself is replaced by its rank of appearance: a name
+that ends in an address of a stage, weapon or support program (func_80101234, D_8010BE8C,
+Actor_80104B40), and a name the program's symbol list gives one of its own functions or data
+(Actor03_main). So a group of copies stays a group when its members are given names. A name
+of the main program is the same in every program and is compared as it stands. One of the
+copies is read; carry writes the reader's comment and names into the others, with each copy's
+own names put back.
 
 A unit is one function with the comment right above it. take and carry move whole units and
 nothing else, so two workers can edit copies of one file as long as they read different
@@ -31,22 +35,54 @@ import polish
 from toolchain import ROOT
 
 # A name that ends in an address: a function, a datum, or a local type named after its function.
-ADDRESSED = re.compile(r"\b[A-Za-z][A-Za-z0-9_]*_[0-9A-Fa-f]{8}\b")
+ADDRESSED = re.compile(r"[A-Za-z][A-Za-z0-9_]*_[0-9A-Fa-f]{8}")
+WORD = re.compile(r"\b[A-Za-z_]\w*\b")
+SYMBOL = re.compile(r"(?m)^\s*(\w+)\s*=\s*0x([0-9A-Fa-f]{8})\s*;")
 # An address below this is the main program's and means the same in every program.
 MAIN_END = 0x800D8800
 
 
-def finder(own):
-    """Matches the function's own name and every name that ends in an address, in one pass."""
-    if ADDRESSED.fullmatch(own):
-        return ADDRESSED
-    return re.compile(r"\b%s\b|%s" % (re.escape(own), ADDRESSED.pattern))
+def addressed(word):
+    """Whether a word ends in an address of a stage, weapon or support program."""
+    return bool(ADDRESSED.fullmatch(word)) and int(word[-8:], 16) >= MAIN_END
 
 
-def skeleton(name, text):
-    """The text with its own name and its address names replaced by rank, and those names in order."""
+def own_names(text_of, root=ROOT):
+    """archive -> the names its symbol list gives the program's own functions and data.
+
+    text_of reads a file of the repository by its path, at whatever commit the caller compares."""
+    memo = {}
+
+    def of(archive):
+        if archive not in memo:
+            found = set()
+            for path in sorted((root / "config/overlay" / f"splat.us.{archive}").glob("syms.us.*.txt")):
+                if "progbin" not in path.name.lower():
+                    continue
+                try:
+                    text = text_of(path.relative_to(root).as_posix())
+                except (sp.CalledProcessError, OSError):
+                    continue
+                found |= {name for name, at in SYMBOL.findall(text) if int(at, 16) >= MAIN_END}
+            memo[archive] = frozenset(found)
+        return memo[archive]
+
+    return of
+
+
+def skeleton(name, text, local=frozenset()):
+    """The text with the program's own names replaced by rank, and those names in order.
+
+    The function's own name is rank 0. local is what own_names gives for its program."""
     order = {name: "@0@"}
-    return finder(name).sub(lambda m: order.setdefault(m[0], f"@{len(order)}@"), text), list(order)
+
+    def swap(m):
+        word = m[0]
+        if word == name or word in local or addressed(word):
+            return order.setdefault(word, f"@{len(order)}@")
+        return word
+
+    return WORD.sub(swap, text), list(order)
 
 
 def unit_start(text, start):
@@ -80,27 +116,34 @@ def units(text, wanted=None):
             if wanted is None or name in wanted}
 
 
-def translate(text, names, target):
-    """A reader's unit rewritten for a copy: its address names become the copy's, by rank.
+def translate(text, names, target, local=frozenset(), there=frozenset()):
+    """A reader's unit rewritten for a copy: the program's own names become the copy's, by rank.
 
-    A name the reader added that ends in the function's own address (a local type) gets the
-    copy's address. Returns the text and the names the copy has no counterpart for."""
+    local and there are the own names of the reader's program and of the copy's. A name the
+    reader added that ends in the function's own address (a local type) gets the copy's
+    address. A name of the reader's program that the function does not use is kept if the
+    copy's program has that name too. Returns the text and the names the copy has no
+    counterpart for."""
     table = dict(zip(names, target))
+    both = ADDRESSED.fullmatch(names[0]) and ADDRESSED.fullmatch(target[0])
     own, other = names[0][-8:].upper(), target[0][-8:]
-    local = ADDRESSED.fullmatch(names[0]) and ADDRESSED.fullmatch(target[0])
     stray = set()
 
     def swap(m):
-        if m[0] in table:
-            return table[m[0]]
-        if names == target or int(m[0][-8:], 16) < MAIN_END:
-            return m[0]
-        if local and m[0][-8:].upper() == own:
-            return m[0][:-8] + other
-        stray.add(m[0])
-        return m[0]
+        word = m[0]
+        if word in table:
+            return table[word]
+        if names == target:
+            return word
+        if addressed(word):
+            if both and word[-8:].upper() == own:
+                return word[:-8] + other
+            stray.add(word)
+        elif word in local and word not in there:
+            stray.add(word)
+        return word
 
-    return finder(names[0]).sub(swap, text), sorted(stray)
+    return WORD.sub(swap, text), sorted(stray)
 
 
 def stage_rows(rows):
@@ -108,8 +151,10 @@ def stage_rows(rows):
                   key=lambda r: (r["archive"], int(r["vram"], 16)))
 
 
-def groups(rows, text_of):
-    """Groups of copies. Each member is (row, skeleton names); the first is the one to read."""
+def groups(rows, text_of, local_of=lambda archive: frozenset()):
+    """Groups of copies. Each member is (row, skeleton names); the first is the one to read.
+
+    local_of gives a program's own names (own_names of the same text)."""
     cache, found = {}, collections.defaultdict(list)
     for row in stage_rows(rows):
         source = row["source"]
@@ -120,7 +165,7 @@ def groups(rows, text_of):
         if row["name"] not in spans:
             raise ValueError(f"{row['name']} is not in {source} at the last verified commit")
         _, start, end = spans[row["name"]]
-        key, names = skeleton(row["name"], text[start:end])
+        key, names = skeleton(row["name"], text[start:end], local_of(row["archive"]))
         found[key].append((row, names))
     return list(found.values())
 
@@ -135,7 +180,8 @@ def base_text(git, base):
 def copies(args, git):
     base, report, cache, rows = polish.inputs(git)
     owner = polish.read_lanes()
-    found = groups(rows, base_text(git, base))
+    read = base_text(git, base)
+    found = groups(rows, read, own_names(read))
     texts = {}
 
     def lines(row):
@@ -262,7 +308,7 @@ def take(args, git):
     return 1 if dropped else 0
 
 
-def carry_plan(found, unit_before, unit_now):
+def carry_plan(found, unit_before, unit_now, local_of=lambda archive: frozenset()):
     """What carry would write: {source: [(name, new unit)]}, and what it leaves alone.
 
     unit_before and unit_now give a function's unit at the last verified commit and now."""
@@ -277,16 +323,18 @@ def carry_plan(found, unit_before, unit_now):
         edited = [s for s in state if s[3]]
         if not edited:
             continue
-        results = {translate(text, names, state[0][1])[0] for _, names, text, _ in edited}
+        first = local_of(state[0][0]["archive"])
+        results = {translate(text, names, state[0][1], local_of(row["archive"]), first)[0]
+                   for row, names, text, _ in edited}
         if len(results) > 1:
             twice.append(", ".join(f"{r['archive']} {r['name']}" for r, _, _, _ in edited[:4]))
             continue
         sources += 1
-        _, names, text, _ = edited[0]
+        reader, names, text, _ = edited[0]
         for row, target, _, done in state:
             if done:
                 continue
-            new, missing = translate(text, names, target)
+            new, missing = translate(text, names, target, local_of(reader["archive"]), local_of(row["archive"]))
             if missing:
                 stray.append(f"{row['archive']} {row['name']}: no counterpart for {', '.join(missing[:3])}")
             else:
@@ -297,7 +345,8 @@ def carry_plan(found, unit_before, unit_now):
 def carry(args, git):
     base, report, cache, rows = polish.inputs(git)
     read = base_text(git, base)
-    found = groups(rows, read)
+    local_of = own_names(read)
+    found = groups(rows, read, local_of)
     sides = {}
 
     def unit(side, row):
@@ -312,7 +361,7 @@ def carry(args, git):
         return text[begin:end]
 
     plans, twice, stray, sources = carry_plan(
-        found, lambda row: unit("before", row), lambda row: unit("now", row))
+        found, lambda row: unit("before", row), lambda row: unit("now", row), local_of)
     if args.lane:
         owner = polish.read_lanes()
         plans = {s: edits for s, edits in plans.items() if owner.get(s) == args.lane}

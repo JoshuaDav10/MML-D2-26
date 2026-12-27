@@ -33,6 +33,35 @@ class Skeleton(unittest.TestCase):
         b, _ = copies.skeleton("func_80101000", READ.replace("!= 0", "!= 1"))
         self.assertNotEqual(a, b)
 
+    def test_a_name_the_program_gave_its_own_table_is_matched_by_rank(self):
+        named = "void Shot09_main(u8 *w) { Shot09_mode_tbl[w[8]](w); }"
+        a, names_a = copies.skeleton("Shot09_main", named, {"Shot09_main", "Shot09_mode_tbl", "Shot09_init"})
+        b, _ = copies.skeleton("func_80105000", "void func_80105000(u8 *w) { D_8010C000[w[8]](w); }")
+        self.assertEqual(a, b)
+        self.assertEqual(names_a, ["Shot09_main", "Shot09_mode_tbl"])
+        self.assertNotEqual(a, copies.skeleton("Shot09_main", named)[0])
+
+    def test_a_name_of_the_main_program_is_compared_as_it_stands(self):
+        a, names = copies.skeleton("func_80101000", "void func_80101000(void) { func_80031618(); D_800B51B0 = 0; }")
+        b, _ = copies.skeleton("func_80105000", "void func_80105000(void) { func_8003161C(); D_800B51B0 = 0; }")
+        self.assertNotEqual(a, b)
+        self.assertEqual(names, ["func_80101000"])
+
+    def test_own_names_are_read_from_the_programs_symbol_list(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            folder = root / "config/overlay/splat.us.ST09"
+            folder.mkdir(parents=True)
+            (folder / "syms.us.ovl0__progbin_r3_st09.bin.txt").write_text(
+                "// a note\nShot09_main = 0x80113A00; // type:func\nShot09_mode_tbl = 0x8011E2BC;\n"
+                "Player_work = 0x800B51B0;\n")
+            (folder / "syms.us.ovl1__MAP_DATA_ST09_MAP.IDX.txt").write_text("Map_thing = 0x80150000;\n")
+            of = copies.own_names(lambda path: (root / path).read_text(), root)
+            self.assertEqual(of("ST09"), {"Shot09_main", "Shot09_mode_tbl"})
+            self.assertEqual(of("ST0A"), frozenset())
+
     def test_a_function_that_has_a_name_is_still_its_own_first_name(self):
         text, names = copies.skeleton("St0c_event", "void St0c_event(void) { St0c_event(); func_80101000(); }")
         self.assertEqual(text, "void @0@(void) { @0@(); @1@(); }")
@@ -42,6 +71,23 @@ class Skeleton(unittest.TestCase):
 class Translate(unittest.TestCase):
     def names(self, name, text):
         return copies.skeleton(name, text[text.index("void"):])[1]
+
+    def test_a_named_table_becomes_the_copys_own_table(self):
+        local = {"Shot09_main", "Shot09_mode_tbl", "Shot09_init", "Stage_shot_tbl"}
+        read = "/* Shot09_main runs Shot09_mode_tbl by the mode. */\nvoid Shot09_main(u8 *w) { Shot09_mode_tbl[w[8]](w); }"
+        names = copies.skeleton("Shot09_main", read[read.index("void"):], local)[1]
+        out, stray = copies.translate(read, names, ["func_80105000", "D_8010C000"], local, {"Stage_shot_tbl"})
+        self.assertEqual(out, "/* func_80105000 runs D_8010C000 by the mode. */\n"
+                              "void func_80105000(u8 *w) { D_8010C000[w[8]](w); }")
+        self.assertEqual(stray, [])
+
+    def test_a_name_of_the_readers_program_that_the_function_does_not_use(self):
+        local = {"Shot09_main", "Shot09_init", "Stage_shot_tbl"}
+        read = "/* Entry in Stage_shot_tbl. Shot09_init runs first. */\nvoid Shot09_main(u8 *w) { }"
+        names = copies.skeleton("Shot09_main", read[read.index("void"):], local)[1]
+        out, stray = copies.translate(read, names, ["func_80105000"], local, {"Stage_shot_tbl"})
+        self.assertIn("Entry in Stage_shot_tbl.", out)
+        self.assertEqual(stray, ["Shot09_init"])
 
     def test_the_readers_edit_reaches_a_copy_with_the_copys_addresses(self):
         new = READ.replace("/* Machine translation of func_80101000. */", "/* Frees the actor once D_8010BE8C is set. */").replace("arg0", "actor")

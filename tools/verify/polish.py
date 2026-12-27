@@ -428,7 +428,8 @@ def lanes(args, git=None):
         if not owner:
             raise ValueError("Deal the main program first: ./mml polish lanes --deal NAME,NAME")
         base, _, _, verified = inputs(git)
-        by_archive = deal_stages(copies.groups(verified, copies.base_text(git, base)), names)
+        read = copies.base_text(git, base)
+        by_archive = deal_stages(copies.groups(verified, read, copies.own_names(read)), names)
         files = {r["source"]: by_archive[r["archive"]] for r in copies.stage_rows(verified)}
         if set(files) & set(owner) and not args.again:
             raise ValueError("Stage files are dealt already. Lanes are dealt once; --again replaces them.")
