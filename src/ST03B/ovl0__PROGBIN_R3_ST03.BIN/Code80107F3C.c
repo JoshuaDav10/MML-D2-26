@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "stage_npc.h"
 #include "stage_npc_actor.h"
@@ -330,7 +331,7 @@ void Npc_act_patrol_end_gesture(NPC_WORK *actor) {
     u16 timer;
     u8 kind;
     u8 kind_now;
-    void *state;
+    NPC_STATE *state;
 
     state = &actor->talk_flags;
     if (actor->anim_end < 0) {
@@ -339,8 +340,8 @@ void Npc_act_patrol_end_gesture(NPC_WORK *actor) {
             actor->anim_no = Npc_idle_anim_get(kind);
         }
     }
-    timer = M2C_FIELD(state, u16 *, 8) - 1;
-    M2C_FIELD(state, u16 *, 8) = timer;
+    timer = (u16)state->timer - 1;
+    state->timer = timer;
     if ((timer << 0x10) == 0) {
         kind_now = actor->kind;
         if (kind_now == 0x49) {
@@ -350,12 +351,12 @@ void Npc_act_patrol_end_gesture(NPC_WORK *actor) {
             actor->anim_no = Npc_walk_anim_get(kind_now);
             actor->step++;
         }
-        if (M2C_FIELD(state, s16 *, 0x14) != 0) {
-            M2C_FIELD(actor, u16 *, 0x64) = (u16) M2C_FIELD(state, u16 *, 0xA);
+        if (state->back != 0) {
+            actor->turn_a = (u16) (u16)state->home_heading;
         } else {
-            M2C_FIELD(actor, u16 *, 0x64) = (u16) ((M2C_FIELD(state, u16 *, 0xA) + 0x800) & 0xFFF);
+            actor->turn_a = (u16) (((u16)state->home_heading + 0x800) & 0xFFF);
         }
-        M2C_FIELD(state, u16 *, 0x16) = (u16) M2C_FIELD(state, u16 *, 0x1E);
+        state->left = (u16) (u16)state->length;
     }
 }
 
@@ -380,23 +381,23 @@ void Npc_act_patrol_end_back(WORK *actor) {
 
 /* Patrol, step 9: after stopping for the player. If the player is still in the way it
  * turns back, or waits longer near the start of the line; if not it walks on. */
-void Npc_act_patrol_blocked(ACTOR_WORK *actor) {
+void Npc_act_patrol_blocked(NPC_WORK *actor) {
     u16 timer;
 
-    timer = M2C_FIELD(actor, u16 *, 0x350) - 1;
-    M2C_FIELD(actor, u16 *, 0x350) = timer;
+    timer = (u16)actor->timer - 1;
+    actor->timer = timer;
     if ((timer << 0x10) == 0) {
         if (Npc_player_ahead_check(actor, 0x40, 0x64) & 0xFF) {
-            if (M2C_FIELD(actor, s16 *, 0x35E) >= (M2C_FIELD(actor, s16 *, 0x366) - 5)) {
-                M2C_FIELD(actor, u16 *, 0x350) = 0x3CU;
+            if (actor->u.path.left >= (actor->u.path.length - 5)) {
+                actor->timer = 0x3CU;
                 return;
             }
-            actor->xAC = Npc_walk_anim_get(actor->pad0[2]);
-            actor->padA[0] = 4;
-            M2C_FIELD(actor, s16 *, 0x64) = (s16) ((actor->x56 + 0x800) & 0xFFF);
+            actor->anim_no = Npc_walk_anim_get(actor->kind);
+            actor->step = 4;
+            actor->turn_a = (s16) (((u16)actor->heading + 0x800) & 0xFFF);
             return;
         }
-        actor->padA[0] = 1;
+        actor->step = 1;
     }
 }
 
@@ -504,22 +505,22 @@ void Npc_act_circuit_side(NpcActor *actor) {
 /* Circuit, step 3: walks round a half turn, at the turn rate in the byte at 0xF. It
  * stops for 60 frames if the player is in the way. */
 void Npc_act_circuit_bend(NPC_WORK *actor) {
-    u8 *state = &actor->talk_flags;
+    NPC_STATE *state = &actor->talk_flags;
     s16 turn;
 
-    turn = Angle_turn_step(M2C_FIELD(actor, s16 *, 0x64), actor->heading, (s8)actor->xF);
+    turn = Angle_turn_step(actor->turn_a, actor->heading, (s8)actor->xF);
     if ((actor->u.path.reversed == 0 && turn < 0) || (actor->u.path.reversed != 0 && turn > 0)) {
         turn = -turn;
     }
     if (turn == 0) {
-        M2C_FIELD(state, s16 *, 0x14) = 1 - M2C_FIELD(state, u16 *, 0x14);
-        M2C_FIELD(state, s16 *, 0x18) = M2C_FIELD(state, u16 *, 0x1E);
-        M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
+        state->back = 1 - (u16)state->back;
+        state->side_left = (u16)state->length;
+        state->left = 1 - (u16)state->left;
         actor->step = 1;
-    } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
+    } else if (--state->timer != 0) {
         if ((u8)Npc_player_ahead_check((void *)actor, 0x40, 0x64)) {
             actor->anim_no = Npc_idle_anim_get(actor->kind);
-            M2C_FIELD(state, s16 *, 8) = 0x3C;
+            state->timer = 0x3C;
             actor->step = 6;
             return;
         }
@@ -555,20 +556,20 @@ void Npc_act_circuit_turn_back(WORK *actor) {
 
 /* Circuit, step 6: after stopping for the player. If the player is still in the way it
  * turns back the other way; if not it picks again. */
-void Npc_act_circuit_blocked(ACTOR_WORK *actor) {
+void Npc_act_circuit_blocked(NPC_WORK *actor) {
     u16 timer;
 
-    timer = M2C_FIELD(actor, u16 *, 0x350) - 1;
-    M2C_FIELD(actor, u16 *, 0x350) = timer;
+    timer = (u16)actor->timer - 1;
+    actor->timer = timer;
     if ((timer << 0x10) == 0) {
         if (Npc_player_ahead_check(actor, 0x40, 0x64) & 0xFF) {
-            actor->xAC = Npc_walk_anim_get(actor->pad0[2]);
-            M2C_FIELD(actor, u16 *, 0x350) = 0x64U;
-            actor->padA[0] = 5;
-            M2C_FIELD(actor, s16 *, 0x364) = (s16) ((actor->x56 + 0x800) & 0xFFF);
+            actor->anim_no = Npc_walk_anim_get(actor->kind);
+            actor->timer = 0x64U;
+            actor->step = 5;
+            actor->u.path.turn_target = (s16) (((u16)actor->heading + 0x800) & 0xFFF);
             return;
         }
-        actor->padA[0] = 1;
+        actor->step = 1;
     }
 }
 
@@ -705,25 +706,25 @@ void Npc_act_wander_wait(NPC_WORK *actor) {
 
 /* Wander, step 4: runs in a small circle until the timer ends. With the player in the
  * way it stops and turns round (step 6). */
-void Npc_act_wander_circle(ACTOR_WORK *actor) {
+void Npc_act_wander_circle(NPC_WORK *actor) {
     u16 timer;
     u8 phase;
 
     if (Npc_player_ahead_check(actor, 0x40, 0x64) & 0xFF) {
-        phase = actor->padA[0];
-        actor->padA[0] = 6;
-        M2C_FIELD(actor, s16 *, 0x360) = (s16) phase;
-        M2C_FIELD(actor, s16 *, 0x362) = (s16) actor->xAC;
-        actor->xAC = Npc_idle_anim_get(actor->pad0[2]);
+        phase = actor->step;
+        actor->step = 6;
+        actor->u.wander.saved_step = (s16) phase;
+        actor->u.wander.saved_anim = (s16) actor->anim_no;
+        actor->anim_no = Npc_idle_anim_get(actor->kind);
         return;
     }
-    timer = M2C_FIELD(actor, u16 *, 0x350) - 1;
-    M2C_FIELD(actor, u16 *, 0x350) = timer;
+    timer = (u16)actor->timer - 1;
+    actor->timer = timer;
     if ((timer << 0x10) == 0) {
-        actor->padA[0] = 1;
+        actor->step = 1;
     }
-    Obj_move_by_heading((NpcActor *) actor, M2C_FIELD(actor, s16 *, 0x44), 0, 0);
-    actor->x56 = (actor->x56 + 0x80) & 0xFFF;
+    Obj_move_by_heading((NpcActor *) actor, actor->speed_x, 0, 0);
+    actor->heading = ((u16)actor->heading + 0x80) & 0xFFF;
 }
 
 /* Wander, step 5: turns to the target angle and then goes to the step held at 0x366. */
@@ -1102,21 +1103,21 @@ extern u8 *Player_examine_obj;
 /* If the player examines this actor, starts the talk action for its kind (4, or 6, 7 and
  * 8 for kinds 0x34, 0x11 and 0x49) and marks it as talking. */
 void Npc_talk_try(NPC_WORK *actor) {
-    u8 *examined = Player_examine_obj;
-    u8 *state = &actor->talk_flags;
+    NPC_WORK *examined = Player_examine_obj;
+    NPC_STATE *state = &actor->talk_flags;
 
     if (examined == actor) {
-        if (examined[2] == 0x34) {
-            examined[9] = 6;
-        } else if (examined[2] == 0x11) {
-            examined[9] = 7;
-        } else if (examined[2] == 0x49) {
-            examined[9] = 8;
+        if (examined->kind == 0x34) {
+            examined->act = 6;
+        } else if (examined->kind == 0x11) {
+            examined->act = 7;
+        } else if (examined->kind == 0x49) {
+            examined->act = 8;
         } else {
-            examined[9] = 4;
+            examined->act = 4;
         }
-        state[3] = 0;
-        M2C_FIELD(state, u16 *, 0) = (M2C_FIELD(state, u16 *, 0) | 4) & 0xFFFD;
+        state->talk_step = 0;
+        state->talk_flags = (state->talk_flags | 4) & 0xFFFD;
     }
 }
 

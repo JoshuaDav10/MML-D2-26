@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -9,7 +10,7 @@
 void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80037890;
     typedef struct { u8 pad0[0xC]; SVec_80037890 off; u32 size; } Info_80037890;
-    typedef struct { Info_80037890 *info; s32 pad[2]; } Ref_80037890;
+    typedef struct { u8 *info; s32 pad[2]; } Ref_80037890;
     typedef struct { SVec_80037890 pos; s32 pad; } Rec_80037890;
     extern Ref_80037890 Map_block_models[];
     extern Rec_80037890 STAGE_IDX_LOAD_ADDRESS[];
@@ -26,15 +27,15 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     s32 stepB;
     s32 countA;
     s32 countB;
-    EFFECT_WORK *debris;
+    BURST_RING_EFFECT *debris;
     u32 r;
     s32 angle;
     u32 i;
     Info_80037890 *info;
 
     info = Map_block_models[id].info;
-    off = info->off;
-    radius = info->size;
+    off = M2C_FIELD(info, SVec_80037890 *, 0xC);
+    radius = M2C_FIELD(info, u32 *, 0x14);
     pos = STAGE_IDX_LOAD_ADDRESS[id].pos;
     height = radius & 0xFFFF;
     radius = (u32)radius >> 17;
@@ -58,9 +59,9 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
                 if (countA == 1) {
                     radius = 0;
                 }
-                M2C_FIELD(debris, s16 *, 0x38) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
-                M2C_FIELD(debris, s16 *, 0x3A) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
-                M2C_FIELD(debris, s16 *, 0x3C) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
+                debris->blast_x = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
+                debris->blast_y = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
+                debris->blast_z = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
             }
         }
     }
@@ -76,9 +77,9 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
                 if (countB == 1) {
                     radius = 0;
                 }
-                M2C_FIELD(debris, s16 *, 0x1C) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
-                M2C_FIELD(debris, s16 *, 0x1E) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
-                M2C_FIELD(debris, s16 *, 0x20) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
+                debris->puff_x = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
+                debris->puff_y = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
+                debris->puff_z = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
             }
         }
     }

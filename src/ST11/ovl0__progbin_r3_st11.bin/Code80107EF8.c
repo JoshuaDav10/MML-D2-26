@@ -1,6 +1,6 @@
 #include "common.h"
-#include "rock_neo/small_obj_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/small_obj_kinds.h"
 #include "stage_effect_init.h"
 #include "auto_draft.h"
 
@@ -343,7 +343,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
 }
 
 #include "stage_effect_pos.h"
-void Small_obj28_anim_set(void *arg0);
+void Small_obj28_anim_set(SMALL_OBJ28_SPRITE_WORK *arg0);
 extern u8 *Player_examine_obj;
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
@@ -495,8 +495,8 @@ void Small_obj28_item_get(void *arg) {
 }
 
 /* Sets byte 0x22 of the sprite from the frame counter, stepping through four values 0x20 apart. */
-void Small_obj28_anim_set(void *obj) {
-    M2C_FIELD(obj, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
+void Small_obj28_anim_set(SMALL_OBJ28_SPRITE_WORK *obj) {
+    obj->sprite_u = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 
 /* Entry: runs the mode routine. */

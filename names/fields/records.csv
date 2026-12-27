@@ -1,0 +1,132 @@
+record,of_kind,what
+Actor00_r1_leaver,Actor00_r1,Stage 04 variant that walks to a fixed place and leaves
+Actor00_r6_carrier,Actor00_r6,Shot carrying variant set up with a home point
+Actor00_title,Actor00,Title screen show actor
+Actor0E_place,,Placement record used to make the turret actor
+Actor12_emitter,Actor12,Particle emitter seen from the actor slot
+Actor_joint_step,,Actor base stepped by joint index times 8 to read a model joint
+Aimed_obj,,Object aimed at a point
+Area_change,,Area change work
+Area_routine_work,,Work of an area routine
+Area_work,,work of an area routine
+Bg_layer_setup,,Table entry that sets up a background layer
+Big_actor0C_gun,,State record of one gun
+Big_scale,,Part scales of a large object
+Block_life,,Map block life entry
+Broken_part,,Part broken off a large object
+Burst_ring_effect,,Effect thrown by a bursting map block
+Camera_view,,Game camera record
+Card_menu,,Memory card menu work
+Cell_box,,Box of map cells
+Cell_faces,,Header of a cell model face data
+Cell_model,,Map cell model with models by distance
+Cell_zone,,Box of map cells with its area
+Corner_words,,Three words copied into a face record
+Disp_buffer,,One display and drawing buffer
+Effect06_glow,Effect06,Glow that grows and sheds circling pieces
+Effect06_orbit,Effect06,Piece that circles the glow
+Effect21_tile,Effect21,Screen tile thrown with gravity
+Effect88_anim,Effect88,Flat animated sprite variant of effect 0x88
+Eve0F_tex_track,,One texture animation of event work 0x0F counted from the track index
+Eve11_tex_track,,One texture animation of event work 0x11 counted from the track index
+Eve12_tex_track,,One texture animation of event work 0x12 counted from the track index
+Eve_pos,,Position of an event work
+Eve_work11_tex,Eve_work11,Texture animation state laid over the examine box
+Exit_scene,,Scene work of the exit walk scene
+Face_anim_entry,,one entry of a texture animation list
+Face_lists,,Face script tracks of a scene actor with two frame lists
+Face_lists_bare,,Two face frame list tracks with no leading counters
+Face_pairs,,Eye and mouth tracks over lists of 16 bit pictures
+Face_record,,Model face record of 16 bytes
+Face_track_pair,,two face scripts with their entry and wait counts
+Game_data,,Game work bytes read by raw offset
+Hatch_part,,model vertex or face that the hatch moves
+Hit_row_back,,hit word rows reached backward from the second hit word
+Hit_slot,,actor seen from 0x10 bytes per sphere to reach one hit word
+Homing_shot,,Shot that holds a homing slot
+Joint_mount,,object seen from 0x20 bytes per joint to reach one joint matrix
+Joint_offset_list,,table of joint offsets of the player
+Life_panel,,Life panel of the status display
+Light_face_group,,Group of model faces to light
+Map_block_z,,Map block entry counted from its z word
+Map_point,,Point given as s16 x y z
+Mid_scale,,Part scales of a 13 part object
+Model_data,,Loaded model header
+Model_level,,Part list of one model detail level
+Model_mesh,,Mesh part of a model
+Model_obj,,Object with model and animation pointers
+Model_vertex,,Model point of 8 bytes
+Npc_state,,Talk and path state of a townsperson counted from 0x348
+Pad_port,,Pad record of one port
+Palette_step,,One step of a palette animation
+Part_spot,,actor seen from 8 bytes per part to reach one part position
+Particle_emitter,,Emitter block that starts at byte 0x88 of its actor
+Particle_origin,,Source point of a particle
+Particle_spark,,One particle of an emitter
+Path_node,,Node of a driving path with its box and ways out
+Pl_shot_hit,,Player shot hit reply
+Player_arms,,Player bytes for weapons and area entry
+Player_camera,,Player bytes used by the camera reset
+Player_weapon_row,,Player bytes offset by eight times the weapon number
+Point,,Three s16 coordinates
+Point_fixed,,Three 16.16 coordinates
+Posed_owner,,object with posed model parts that a small object rides on
+Queued_sprite,,Entry taken from the sprite queue
+Rank_name,,Eight character name of a record row
+Save_data,,Saved block read back into the player
+Sce_camera,,Scripted camera record
+Sce_spawned,,Object taken by a scene
+Scene_cue_row,,Cue of a scene cue list
+Scene_face,,Face of a scene actor with fade timer and two face tracks
+Scene_lead_body,,Actor in scene slot 0 that the small objects hold on to
+Scene_task,,Slot of a scene task
+Screen_fade,,Screen fade record
+Script_entry,,One entry of a timed texture script
+Shadow_caster,,Object that casts a floor shadow
+Shifted_obj,,Effect or small object positions
+Shot06_launch,Shot06,Shot before set up with its launch heading and speed and lift
+Shot2D_emitter,Shot2D,Shot kind 2D variant that spawns an effect and is solid
+Shot33_fog,Shot33,Fog blend that runs as shot kind 0x33
+Small_obj00_watcher,Small_obj00,Zone watcher layout over the matrix bytes
+Small_obj03_fall,Small_obj03,Variant that falls
+Small_obj03_height,Small_obj03,Variants that sink or are lowered
+Small_obj03_slide,Small_obj03,Variant that slides along z
+Small_obj03_spin,Small_obj03,Variant that turns slowly
+Small_obj08_barrier,Small_obj08,Barrier part variant
+Small_obj08_panel,Small_obj08,Panel variants
+Small_obj08_signal,Small_obj08,Signal variant
+Small_obj08_target,Small_obj08,Breakable target variant
+Small_obj0D_debris,Small_obj0D,Thrown model with its own angles
+Small_obj17_barrier,Small_obj17,Barrier variant
+Small_obj17_lift,Small_obj17,Lift variant
+Small_obj17_switch,Small_obj17,Timed switch variant
+Small_obj17_turner,Small_obj17,Floor and swinging variants with their own angles
+Small_obj19_top,Small_obj19,The flying top variant
+Small_obj23_flying,Small_obj23,The case while it flies and falls
+Small_obj27_barrier,Small_obj27,Barrier variant
+Small_obj27_lift,Small_obj27,Lift variant
+Small_obj27_switch,Small_obj27,Timed switch variant
+Small_obj27_turner,Small_obj27,Floor and swinging variants with their own angles
+Small_obj28_sprite,Small_obj28,Sprite variants that keep sprite data over the matrix
+Small_obj2D_barrier,Small_obj2D,barrier variant of small object 2D
+Small_obj2D_lift,Small_obj2D,lift variant of small object 2D
+Small_obj2D_switch,Small_obj2D,timed switch variant of small object 2D
+Solid_mover,,Object tested against solid objects
+Sound_placed_request,,Sound request seen by the voice check
+Sound_request,,Sound command request
+Sound_state,,Sound volumes and fades
+Spark_particle,,one spark of a stream
+Spark_streams,,block of nine spark streams
+Spawn_place,,Position and heading a scene actor starts at
+Spawn_record,,Record that fills a spawned actor
+Sprite_packet,,Queued sprite quad from Sprite_queue_alloc
+Task_slot_head,,Start of a task slot
+Thread_block,,Kernel thread control block
+Tile_prim,,GPU tile primitive
+Title_motion,,Motion script state of a title screen actor
+Title_work,,Work area of the title screen task
+Trigger_spot,,Trigger spot record of 0x10 bytes
+Viewer_obj,,Object that looks from its aim point
+Weapon9_sprite,Weapon9,sprite part of weapon 9
+Weapon_gauge_panel,,weapon gauge panel on screen
+Weapon_level,,One row of a weapon level table

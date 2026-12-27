@@ -29,7 +29,8 @@
     s16 accel_x, accel_y, accel_z, x52;     /* 0x4C: accel_y is gravity */ \
     s16 pitch, heading, roll, x5A;          /* 0x54: rotation */ \
     s16 prev_pitch, prev_heading, prev_roll, x62; /* 0x5C */ \
-    u8 x64[0x6E - 0x64]; \
+    s16 turn_a, turn_b;              /* 0x64: turn rate or wanted heading, as each kind likes */ \
+    u8 x68[0x6E - 0x68]; \
     s16 life;                        /* 0x6E */ \
     u8 x70[0x74 - 0x70]; \
     s8 airborne;                     /* 0x74 */ \
@@ -41,13 +42,14 @@
 
 #define OBJ_WORK_MODEL \
     void *model;                     /* 0x88: model data */ \
-    u8 x8C[0x98 - 0x8C]; \
-    u8 *anim_step;                   /* 0x98: current animation step */ \
-    u8 x9C[0xA7 - 0x9C]; \
+    u8 x8C[0x94 - 0x8C]; \
+    u8 *anim_steps, *anim_step;      /* 0x94: steps of the animation, and the current one */ \
+    u8 x9C[0xA4 - 0x9C]; \
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4: copied from the step: pose, frames left, marks */ \
     s8 anim_end;                     /* 0xA7: negative when the animation is over */ \
     u8 xA8[0xAC - 0xA8]; \
-    u8 anim_no;                      /* 0xAC */ \
-    u8 xAD[0xB0 - 0xAD]; \
+    u8 anim_no, prev_anim_no;        /* 0xAC: prev_anim_no is from the last frame */ \
+    u8 xAE[0xB0 - 0xAE]; \
     s16 life_max, life_before;       /* 0xB0: life_before is from before the last hit */ \
     u8 xB4[0x158 - 0xB4]; \
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */

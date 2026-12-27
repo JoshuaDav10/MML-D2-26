@@ -1,31 +1,34 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 #include "stage_anim_32538.h"
 
 /* Obj_anim_step without the matrices: advances the animation one frame and unpacks the
  * pose. Callers build the matrices themselves, e.g. with Obj_model_build_rot. */
-void Obj_anim_step_pose(u8 *actor, s16 unused) {
-    Frame_80032538 *frame = *(Frame_80032538 **)(actor + 0x98);
+void Obj_anim_step_pose(MODEL_OBJ *actor, s16 unused) {
+    Frame_80032538 *frame = (Frame_80032538 *)actor->anim_step;
     s8 next;
     s32 count;
     void Obj_pose_unpack();
 
-    count = actor[0xA5] - 1;
-    actor[0xA5] = count;
+    count = actor->anim_frames_left - 1;
+    actor->anim_frames_left = count;
     if ((count << 24) == 0) {
         next = frame->next;
         if (next < 0) {
             if (next == -1) {
-                actor[0xA5] = frame->time;
+                actor->anim_frames_left = frame->time;
             } else {
-                frame = *(Frame_80032538 **)(actor + 0x94) + (next & 0x7F);
-                *(Frame_80032538 **)(actor + 0x98) = frame;
-                *(s32 *)(actor + 0xA4) = *(s32 *)frame;
+                frame = (Frame_80032538 *)actor->anim_steps + (next & 0x7F);
+                actor->anim_step = frame;
+                *(s32 *)&actor->anim_frame = *(s32 *)frame;
             }
         } else {
-            frame = (*(Frame_80032538 **)(actor + 0x98))++;
-            *(s32 *)(actor + 0xA4) = *(s32 *)(frame + 1);
+            frame = ((Frame_80032538 *)actor->anim_step)++;
+            *(s32 *)&actor->anim_frame = *(s32 *)(frame + 1);
         }
     }
     Obj_pose_unpack(actor);
@@ -36,7 +39,7 @@ void Obj_anim_step_pose(u8 *actor, s16 unused) {
  * take the body (parts 0 and 1) from the second track, with parts 2-4 (1), parts 5-7 (2)
  * or both groups (3). Any other value uses the main track. Parts 8-14 and the root offset
  * always come from the main track. */
-void Pl_model_build(u8 *obj) {
+void Pl_model_build(PLAYER_WORK *obj) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800325D4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800325D4;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800325D4;
@@ -56,14 +59,14 @@ void Pl_model_build(u8 *obj) {
     Vec_800325D4 moved;
 
     Mtx_stack_init();
-    ((Matrix_800325D4 *)0x1F8000C0)->t[0] = *(s16 *)(obj + 0x14) << *(u8 *)0x1F800074;
-    ((Matrix_800325D4 *)0x1F8000C0)->t[1] = *(s16 *)(obj + 0x16) << *(u8 *)0x1F800074;
-    ((Matrix_800325D4 *)0x1F8000C0)->t[2] = *(s16 *)(obj + 0x18) << *(u8 *)0x1F800074;
+    ((Matrix_800325D4 *)0x1F8000C0)->t[0] = obj->x << *(u8 *)0x1F800074;
+    ((Matrix_800325D4 *)0x1F8000C0)->t[1] = obj->y << *(u8 *)0x1F800074;
+    ((Matrix_800325D4 *)0x1F8000C0)->t[2] = obj->z << *(u8 *)0x1F800074;
     rot.vx = 0;
-    rot.vy = *(u16 *)(obj + 0x56) - *(u16 *)(obj + 0x116);
+    rot.vy = (u16)obj->heading - obj->yaw_offset;
     rot.vz = 0;
     RotMatrix(&rot, (Matrix_800325D4 *)0x1F8000C0);
-    *(Matrix_800325D4 *)(obj + 0x1A8) = *(Matrix_800325D4 *)0x1F8000C0;
+    M2C_FIELD(obj, Matrix_800325D4 *, 0x1A8) = *(Matrix_800325D4 *)0x1F8000C0;
     pose = (SVec_800325D4 *)0x1F800120;
     offsets = Pl_joint_offsets;
     Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
@@ -79,7 +82,7 @@ void Pl_model_build(u8 *obj) {
     Pl_part_build(obj, 14, &pose[15], &offsets[14]);
     Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
 
-    switch (*(u16 *)(obj + 0x106)) {
+    switch (obj->anim2_parts) {
     case 0:
     default:
         body = (SVec_800325D4 *)0x1F800120;
@@ -105,15 +108,15 @@ void Pl_model_build(u8 *obj) {
     Pl_part_build(obj, 0, &body[1], &pose[0]);
     Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
     rot = body[2];
-    rot.vy += *(s16 *)(obj + 0xB4) * 5;
+    rot.vy += obj->turn_speed * 5;
     Pl_part_build(obj, 1, &rot, &offsets[1]);
     rot.vx = 0;
     rot.vy = -0x96;
     rot.vz = 0;
     ApplyMatrix((Matrix_800325D4 *)0x1F8000C0, &rot, &moved);
-    *(s16 *)(obj + 0x420) = ((Matrix_800325D4 *)0x1F8000C0)->t[0] + moved.vx;
-    *(s16 *)(obj + 0x422) = ((Matrix_800325D4 *)0x1F8000C0)->t[1] + moved.vy;
-    *(s16 *)(obj + 0x424) = ((Matrix_800325D4 *)0x1F8000C0)->t[2] + moved.vz;
+    M2C_FIELD(obj, s16 *, 0x420) = ((Matrix_800325D4 *)0x1F8000C0)->t[0] + moved.vx;
+    M2C_FIELD(obj, s16 *, 0x422) = ((Matrix_800325D4 *)0x1F8000C0)->t[1] + moved.vy;
+    M2C_FIELD(obj, s16 *, 0x424) = ((Matrix_800325D4 *)0x1F8000C0)->t[2] + moved.vz;
     Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
     Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
     Pl_part_build(obj, 2, &left[3], &offsets[2]);
@@ -130,7 +133,7 @@ void Pl_model_build(u8 *obj) {
 /* Unpacks the current frames of the player's two animation tracks from 12-bit packed
  * triples into the two poses in the scratchpad. Joints that store only some angles get
  * zero for the rest. The first triple is the root's offset, not a rotation. */
-void Pl_pose_unpack(u8 *obj) {
+void Pl_pose_unpack(PLAYER_WORK *obj) {
     void Mem_copy_words();
     s8 main_index;
     s8 second_index;
@@ -140,7 +143,7 @@ void Pl_pose_unpack(u8 *obj) {
     u32 *in;
     u16 *root;
 
-    main_index = obj[0xAC];
+    main_index = obj->anim_no;
     switch (main_index >> 4) {
     case 0:
     case 1:
@@ -151,7 +154,7 @@ void Pl_pose_unpack(u8 *obj) {
     case 4:
     case 5:
         main_table = 0x800ED600;
-        if (*(s8 *)(obj + 0x170) != 0) {
+        if (obj->weapon_right_no != 0) {
             main_table = 0x800EF600;
         }
         main_index -= 0x40;
@@ -159,7 +162,7 @@ void Pl_pose_unpack(u8 *obj) {
     case 6:
     case 7:
         main_table = 0x800F1600;
-        if (*(s8 *)(obj + 0x171) != 0) {
+        if (obj->weapon_left_no != 0) {
             main_table = 0x800F3600;
         }
         main_index -= 0x60;
@@ -170,7 +173,7 @@ void Pl_pose_unpack(u8 *obj) {
         main_index -= 0x80;
         break;
     }
-    second_index = obj[0x104];
+    second_index = obj->anim2_no;
     switch (second_index >> 4) {
     case 0:
     case 1:
@@ -181,7 +184,7 @@ void Pl_pose_unpack(u8 *obj) {
     case 4:
     case 5:
         second_table = 0x800ED600;
-        if (*(s8 *)(obj + 0x170) != 0) {
+        if (obj->weapon_right_no != 0) {
             second_table = 0x800EF600;
         }
         second_index -= 0x40;
@@ -189,7 +192,7 @@ void Pl_pose_unpack(u8 *obj) {
     case 6:
     case 7:
         second_table = 0x800F1600;
-        if (*(s8 *)(obj + 0x171) != 0) {
+        if (obj->weapon_left_no != 0) {
             second_table = 0x800F3600;
         }
         second_index -= 0x60;
@@ -200,8 +203,8 @@ void Pl_pose_unpack(u8 *obj) {
         second_index -= 0x80;
         break;
     }
-    Mem_copy_words(((u32 **)main_table)[main_index][**(u8 **)(obj + 0x98)], (u32 *)0x1F800164, 0x12);
-    Mem_copy_words(((u32 **)second_table)[second_index][**(u8 **)(obj + 0xFC)], (u32 *)0x1F8001D0, 0xC);
+    Mem_copy_words(((u32 **)main_table)[main_index][*obj->anim_step], (u32 *)0x1F800164, 0x12);
+    Mem_copy_words(((u32 **)second_table)[second_index][*obj->anim2_step], (u32 *)0x1F8001D0, 0xC);
 
     /* Main track: 16 angle triples, eight 12-bit values in every three words. */
     out = (s16 *)0x1F800120;
@@ -342,7 +345,7 @@ void Pl_pose_unpack(u8 *obj) {
 /* Builds one player part: moves the parent matrix in the scratchpad by `offset`, turns it
  * by `rot`, and stores the part's matrix and a position (7/8 the object's, 1/8 the
  * joint's). */
-void Pl_part_build(u8 *obj, s32 index, void *rot, s16 *offset) {
+void Pl_part_build(PLAYER_WORK *obj, s32 index, void *rot, s16 *offset) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_800331A0;
     typedef struct { s16 vx, vy, vz, pad; } SVec_800331A0;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800331A0;
@@ -367,16 +370,16 @@ void Pl_part_build(u8 *obj, s32 index, void *rot, s16 *offset) {
     ((Matrix_800331A0 *)0x1F8000C0)->t[0] += moved.vx;
     ((Matrix_800331A0 *)0x1F8000C0)->t[1] += moved.vy;
     ((Matrix_800331A0 *)0x1F8000C0)->t[2] += moved.vz;
-    local.vx = *(s16 *)(obj + 0x14) << *(u8 *)0x1F800074;
-    local.vy = *(s16 *)(obj + 0x16) << *(u8 *)0x1F800074;
-    local.vz = *(s16 *)(obj + 0x18) << *(u8 *)0x1F800074;
+    local.vx = obj->x << *(u8 *)0x1F800074;
+    local.vy = obj->y << *(u8 *)0x1F800074;
+    local.vz = obj->z << *(u8 *)0x1F800074;
     ((Obj_800331A0 *)obj)->pos[index].vx = (((Matrix_800331A0 *)0x1F8000C0)->t[0] + local.vx * 7 + 4) >> 3;
     ((Obj_800331A0 *)obj)->pos[index].vy = (((Matrix_800331A0 *)0x1F8000C0)->t[1] + local.vy * 7 + 4) >> 3;
     ((Obj_800331A0 *)obj)->pos[index].vz = (((Matrix_800331A0 *)0x1F8000C0)->t[2] + local.vz * 7 + 4) >> 3;
-    ((Matrix_800331A0 *)(obj + 0x1C8))[index] = *(Matrix_800331A0 *)0x1F8000C0;
+    ((Matrix_800331A0 *)((u8 *)obj + 0x1C8))[index] = *(Matrix_800331A0 *)0x1F8000C0;
     scale.vx = Pl_joint_scale << *(u8 *)0x1F800074;
     scale.vy = Pl_joint_scale << *(u8 *)0x1F800074;
     scale.vz = Pl_joint_scale << *(u8 *)0x1F800074;
-    ScaleMatrix(&((Matrix_800331A0 *)(obj + 0x1C8))[index], &scale);
+    ScaleMatrix(&((Matrix_800331A0 *)((u8 *)obj + 0x1C8))[index], &scale);
 }
 

@@ -150,9 +150,9 @@ void Weapon13_beam_aim(WEAPON13_WORK *shot)
     shot->x_fixed = (muzzle.x << 16) + (shot->speed_x << 8);
     shot->y_fixed = (muzzle.y << 16) + (shot->speed_y << 8);
     shot->z_fixed = (muzzle.z << 16) + (shot->speed_z << 8);
-    shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     *(A3Vec *)&shot->prev_x_fixed = *(A3Vec *)&shot->x_fixed;
     *(A3SVec *)&shot->prev_x = *(A3SVec *)&shot->x;
     shot->speed_x = (scale.x * shot->state.unit_step) >> 4;

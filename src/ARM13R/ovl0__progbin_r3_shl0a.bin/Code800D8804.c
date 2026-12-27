@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
@@ -50,10 +51,10 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     shot->enable |= 0x20;
     Homing_slot_free(shot->homing_slot);
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
     shot->body_box = Weapon10_bomb_box;
     dir.x = Camera_aim_pitch() - 0x80;
-    dir.y = M2C_FIELD(shot, u16 *, 0x64) & 0xFFF;
+    dir.y = shot->aim_yaw & 0xFFF;
     dir.z = 0;
     RotMatrixYXZ(&dir, &matrix);
     dir.x = 0;
@@ -73,9 +74,9 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     M2C_FIELD(shot, s16 *, 0x50) = 0;
     colour = W_800D8F20[Player_weapon10_attack_level];
     shot->color_word = 0x2C808080;
-    shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     shot->sprite_word = colour;
     *(Fixed4_800D8854 *)&shot->prev_x_fixed = *(Fixed4_800D8854 *)&shot->x_fixed;
     *(Short4_800D8854 *)&shot->prev_x = *(Short4_800D8854 *)&shot->x;
@@ -125,9 +126,9 @@ void Weapon10_bomb_fly(WEAPON10_WORK *shot)
     shot->x_fixed += shot->speed_x << 8;
     shot->z_fixed += shot->speed_z << 8;
     shot->y_fixed += shot->speed_y << 8;
-    shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     pair_no = ++shot->xB & 7;
     hit = Weapon10_frame_uv_tbl[pair_no].first;
     shot->tex_u = hit;
@@ -139,12 +140,12 @@ typedef struct { s16 x, y, z, w; } Pos_800D8BE8;
 
 /* Makes the blasts: one at the shot and a ring of 4 around it, or with an attack level above 0
    a different middle one and a wider ring of 8. */
-void Weapon10_blast_ring_spawn(SHOT_WORK *shot) {
+void Weapon10_blast_ring_spawn(WEAPON10_WORK *shot) {
     extern u8 *Effect_alloc();
     extern s32 rcos();
     extern s32 rsin();
     extern s8 Player_weapon10_attack_level;
-    EFFECT_WORK *effect;
+    EFFECT80_WORK *effect;
     s32 i;
 
     if (Player_weapon10_attack_level == 0) {
@@ -153,9 +154,9 @@ void Weapon10_blast_ring_spawn(SHOT_WORK *shot) {
             effect->flags = 5;
             effect->kind = 0x80;
             effect->variant = 2;
-            effect->xD = 1;
-            effect->xE = 1;
-            M2C_FIELD(effect, Pos_800D8BE8 *, 0x38) = *(Pos_800D8BE8 *)&shot->x;
+            effect->blast_row = 1;
+            effect->blast_attacks = 1;
+            *(Pos_800D8BE8 *)&effect->pos_x = *(Pos_800D8BE8 *)&shot->x;
         }
         for (i = 0; i < 4; i++) {
             effect = Effect_alloc();
@@ -163,11 +164,11 @@ void Weapon10_blast_ring_spawn(SHOT_WORK *shot) {
                 effect->flags = 5;
                 effect->kind = 0x80;
                 effect->variant = 2;
-                effect->xD = 0;
-                effect->xE = 1;
-                M2C_FIELD(effect, s16 *, 0x38) = (u16)shot->x + (rcos(i << 10) * 150 >> 12);
-                M2C_FIELD(effect, s16 *, 0x3C) = (u16)shot->z + (rsin(i << 10) * 150 >> 12);
-                M2C_FIELD(effect, s16 *, 0x3A) = shot->y;
+                effect->blast_row = 0;
+                effect->blast_attacks = 1;
+                effect->pos_x = (u16)shot->x + (rcos(i << 10) * 150 >> 12);
+                effect->pos_z = (u16)shot->z + (rsin(i << 10) * 150 >> 12);
+                effect->pos_y = shot->y;
             }
         }
     } else {
@@ -176,9 +177,9 @@ void Weapon10_blast_ring_spawn(SHOT_WORK *shot) {
             effect->flags = 5;
             effect->kind = 0x80;
             effect->variant = 2;
-            effect->xD = 2;
-            effect->xE = 1;
-            M2C_FIELD(effect, Pos_800D8BE8 *, 0x38) = *(Pos_800D8BE8 *)&shot->x;
+            effect->blast_row = 2;
+            effect->blast_attacks = 1;
+            *(Pos_800D8BE8 *)&effect->pos_x = *(Pos_800D8BE8 *)&shot->x;
         }
         for (i = 0; i < 8; i++) {
             effect = Effect_alloc();
@@ -186,11 +187,11 @@ void Weapon10_blast_ring_spawn(SHOT_WORK *shot) {
                 effect->flags = 5;
                 effect->kind = 0x80;
                 effect->variant = 2;
-                effect->xD = 1;
-                effect->xE = 1;
-                M2C_FIELD(effect, s16 *, 0x38) = (u16)shot->x + (rcos(i << 9) * 250 >> 12);
-                M2C_FIELD(effect, s16 *, 0x3C) = (u16)shot->z + (rsin(i << 9) * 250 >> 12);
-                M2C_FIELD(effect, s16 *, 0x3A) = shot->y;
+                effect->blast_row = 1;
+                effect->blast_attacks = 1;
+                effect->pos_x = (u16)shot->x + (rcos(i << 9) * 250 >> 12);
+                effect->pos_z = (u16)shot->z + (rsin(i << 9) * 250 >> 12);
+                effect->pos_y = shot->y;
             }
         }
     }

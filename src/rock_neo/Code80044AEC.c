@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 
 /* Keep these routines in link order. */
@@ -29,7 +30,7 @@ void Effect82_init(u8 *effect) {
 }
 
 /* Mode 1 of effect kind 0x82: steps the animation and frees the effect after six frames. */
-void Effect82_play(EFFECT_WORK *effect) {
+void Effect82_play(EFFECT82_WORK *effect) {
     extern u8 Effect82_frame_u_tbl[];
     extern u8 Effect82_frame_v_tbl[];
     extern u8 D_8008A240[];
@@ -39,12 +40,12 @@ void Effect82_play(EFFECT_WORK *effect) {
     u8 frame;
 
     effect->act++;
-    if (--effect->xB == 0) {
+    if (--effect->frame_timer == 0) {
         frame = ++effect->step;
         if (frame >= 6) {
             Effect_free(effect);
         } else {
-            effect->xB = D_8008A240[frame];
+            effect->frame_timer = D_8008A240[frame];
             effect->sprite_u = Effect82_frame_u_tbl[frame * 2];
             effect->sprite_v = Effect82_frame_v_tbl[frame * 2];
             effect->sprite_size = Effect82_size_tbl[effect->act];

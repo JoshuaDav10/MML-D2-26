@@ -1,4 +1,6 @@
 #include "rock_neo.h"
+#include "rock_neo/part_kinds.h"
+#include "auto_draft.h"
 
 #include "rock_neo/game.h"
 #include "rock_neo/cd.h"
@@ -31,7 +33,7 @@ extern DB Disp_buffer_tbl[2];
 
 void SetDefDrawEnv(DRAWENV* env, int x, int y, int w, int h);
 void SetDefDispEnv(DISPENV* env, int x, int y, int w, int h);
-void Disp_buffer_init_one(u8* x); /* defined at main.c:36, i.e. BELOW this call site */
+void Disp_buffer_init_one(DISP_BUFFER * x); /* defined at main.c:36, i.e. BELOW this call site */
 
 extern volatile s32 Vsync_count; // 0x80098888, lui-accessed (not sdata);
                                             // volatile: original reloads after store
@@ -217,50 +219,50 @@ void Disp_buffers_init(void) {
 
 /* Finishes one display buffer: empties its 8-entry ordering table, sets the screen offset to 0 and
    has drawing clear the area to black. */
-void Disp_buffer_init_one(u8 *buffer) {
-    ClearOTagR((unsigned long *)(buffer + 0x70), 8);
-    *(u16 *)(buffer + 0xA) = 0;
-    buffer[0x2A] = 0;
-    buffer[0x2B] = 0;
-    buffer[0x2C] = 1;
-    buffer[0x2D] = 0;
-    buffer[0x2E] = 0;
-    buffer[0x2F] = 0;
+void Disp_buffer_init_one(DISP_BUFFER *buffer) {
+    ClearOTagR((unsigned long *)(&buffer->order_table[0]), 8);
+    buffer->screen_y = 0;
+    buffer->dither = 0;
+    buffer->draw_on_display = 0;
+    buffer->clear_on = 1;
+    buffer->clear_red = 0;
+    buffer->clear_green = 0;
+    buffer->clear_blue = 0;
 }
 
 /* Turns one port's raw pad bytes into held, newly pressed and released buttons, then updates the
    double taps. The meaning of the flags at 0x25 and 0x36 is unknown. */
-void Pad_update(u8 *pad) {
+void Pad_update(PAD_PORT *pad) {
     s32 previous;
 
-    if (pad[0] == 0xFF) {
-        pad[0x24] = 0xFF;
-        pad[0x25] = 0;
-        *(u16 *)(pad + 0x26) = 0;
-        *(s32 *)(pad + 0x30) = 0;
-        *(s32 *)(pad + 0x28) = 0;
+    if (pad->status == 0xFF) {
+        pad->pad_type = 0xFF;
+        M2C_FIELD(pad, u8 *, 0x25) = 0;
+        pad->held = 0;
+        pad->sticks = 0;
+        *(s32 *)&pad->prev_held = 0;
         return;
     }
 
-    pad[0x24] = pad[1] >> 4;
-    *(u16 *)(pad + 0x28) = *(u16 *)(pad + 0x26);
-    *(s32 *)(pad + 0x30) = *(s32 *)(pad + 4);
-    *(u16 *)(pad + 0x26) = ~*(u16 *)(pad + 2);
-    *(u16 *)(pad + 0x2A) = *(u16 *)(pad + 0x26) & ~*(u16 *)(pad + 0x28);
-    *(u16 *)(pad + 0x2C) = *(u16 *)(pad + 0x28) & ~*(u16 *)(pad + 0x26);
+    pad->pad_type = pad->type_byte >> 4;
+    pad->prev_held = pad->held;
+    pad->sticks = pad->raw_sticks;
+    pad->held = ~pad->raw_buttons;
+    pad->pressed = pad->held & ~pad->prev_held;
+    pad->released = pad->prev_held & ~pad->held;
     Pad_double_tap_check((s32)pad);
 
-    if ((pad[0x25] & 3) == 1) {
-        pad[0x36] = 1;
+    if ((M2C_FIELD(pad, u8 *, 0x25) & 3) == 1) {
+        M2C_FIELD(pad, u8 *, 0x36) = 1;
     }
-    if ((pad[0x25] & 3) == 2) {
-        pad[0x36] = 0;
+    if ((M2C_FIELD(pad, u8 *, 0x25) & 3) == 2) {
+        M2C_FIELD(pad, u8 *, 0x36) = 0;
     }
-    previous = (pad[0x25] & 1) << 1;
-    pad[0x25] = (pad[0x25] & 0xFD) | previous;
+    previous = (M2C_FIELD(pad, u8 *, 0x25) & 1) << 1;
+    M2C_FIELD(pad, u8 *, 0x25) = (M2C_FIELD(pad, u8 *, 0x25) & 0xFD) | previous;
 }
 
-void Pad_update(u8 *);
+void Pad_update(PAD_PORT *);
 extern u8 Pad_work[];
 extern u8 Pad2_work[];
 
@@ -288,14 +290,14 @@ void Pad_double_tap_step(s32 pad, s32 button, s32 slot) {
     u8 state;
     u8 timer;
 
-    if ((*(u16 *)(pad + 0x2E) & button) == 0 && (*(u16 *)(pad + 0x2A) & button) == button) {
+    if ((((PAD_PORT *)pad)->double_tapped & button) == 0 && (((PAD_PORT *)pad)->pressed & button) == button) {
         state = *(u8 *)(pad + slot + 0x38);
         *(u8 *)(pad + slot + 0x40) = 0;
         if (state == 0) {
             *(u8 *)(pad + slot + 0x38) = 1;
         } else {
             *(u8 *)(pad + slot + 0x38) = 2;
-            *(u16 *)(pad + 0x2E) |= button;
+            ((PAD_PORT *)pad)->double_tapped |= button;
         }
     } else {
         state = *(u8 *)(pad + slot + 0x38);
@@ -308,7 +310,7 @@ void Pad_double_tap_step(s32 pad, s32 button, s32 slot) {
                 }
             }
             *(u8 *)(pad + slot + 0x38) = 0;
-            *(u16 *)(pad + 0x2E) &= ~button;
+            ((PAD_PORT *)pad)->double_tapped &= ~button;
         }
     }
 }

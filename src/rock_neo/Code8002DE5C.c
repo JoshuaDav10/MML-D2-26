@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -834,26 +836,26 @@ void Obj_area_carry(s32 kinds, void *shift) {
 
 /* Moves an object by the x and z of `shift`: its position, its 16.16 position and the second copy
    of both. Used for actors, big actors, player shots and shots. */
-void Obj_shift(void *object, void *shift) {
-    M2C_FIELD(object, u16 *, 0x14) = (u16) (M2C_FIELD(object, u16 *, 0x14) + M2C_FIELD(shift, u16 *, 0));
-    M2C_FIELD(object, u16 *, 0x18) = (u16) (M2C_FIELD(object, u16 *, 0x18) + M2C_FIELD(shift, u16 *, 4));
-    M2C_FIELD(object, s32 *, 0x1C) = (s32) (M2C_FIELD(object, s32 *, 0x1C) + ((s16) M2C_FIELD(shift, u16 *, 0) << 0x10));
-    M2C_FIELD(object, s32 *, 0x24) = (s32) (M2C_FIELD(object, s32 *, 0x24) + ((s16) M2C_FIELD(shift, u16 *, 4) << 0x10));
-    M2C_FIELD(object, u16 *, 0x2C) = (u16) (M2C_FIELD(object, u16 *, 0x2C) + M2C_FIELD(shift, u16 *, 0));
-    M2C_FIELD(object, u16 *, 0x30) = (u16) (M2C_FIELD(object, u16 *, 0x30) + M2C_FIELD(shift, u16 *, 4));
-    M2C_FIELD(object, s32 *, 0x34) = (s32) (M2C_FIELD(object, s32 *, 0x34) + ((s16) M2C_FIELD(shift, u16 *, 0) << 0x10));
-    M2C_FIELD(object, s32 *, 0x3C) = (s32) (M2C_FIELD(object, s32 *, 0x3C) + ((s16) M2C_FIELD(shift, u16 *, 4) << 0x10));
+void Obj_shift(OBJ_WORK *object, POINT *shift) {
+    object->x = (u16) ((u16)object->x + (u16)shift->pos_x);
+    object->z = (u16) ((u16)object->z + (u16)shift->pos_z);
+    object->x_fixed = (s32) (object->x_fixed + ((s16) (u16)shift->pos_x << 0x10));
+    object->z_fixed = (s32) (object->z_fixed + ((s16) (u16)shift->pos_z << 0x10));
+    object->prev_x = (u16) ((u16)object->prev_x + (u16)shift->pos_x);
+    object->prev_z = (u16) ((u16)object->prev_z + (u16)shift->pos_z);
+    object->prev_x_fixed = (s32) (object->prev_x_fixed + ((s16) (u16)shift->pos_x << 0x10));
+    object->prev_z_fixed = (s32) (object->prev_z_fixed + ((s16) (u16)shift->pos_z << 0x10));
 }
 
 /* The same move for an effect or small object. With bit 2 of byte 0 set the x and z at 0x38 are
    moved, otherwise the x and z at 0x1C. */
-void Obj_shift_small(void *object, void *shift) {
-    if (M2C_FIELD(object, u8 *, 0) & 4) {
-        M2C_FIELD(object, u16 *, 0x38) = (u16) (M2C_FIELD(object, u16 *, 0x38) + M2C_FIELD(shift, u16 *, 0));
-        M2C_FIELD(object, u16 *, 0x3C) = (u16) (M2C_FIELD(object, u16 *, 0x3C) + M2C_FIELD(shift, u16 *, 4));
+void Obj_shift_small(SHIFTED_OBJ *object, POINT *shift) {
+    if (object->flags & 4) {
+        object->small_x = (u16) (object->small_x + (u16)shift->pos_x);
+        object->small_z = (u16) (object->small_z + (u16)shift->pos_z);
         return;
     }
-    M2C_FIELD(object, u16 *, 0x1C) = (u16) (M2C_FIELD(object, u16 *, 0x1C) + M2C_FIELD(shift, u16 *, 0));
-    M2C_FIELD(object, u16 *, 0x20) = (u16) (M2C_FIELD(object, u16 *, 0x20) + M2C_FIELD(shift, u16 *, 4));
+    object->effect_x = (u16) (object->effect_x + (u16)shift->pos_x);
+    object->effect_z = (u16) (object->effect_z + (u16)shift->pos_z);
 }
 

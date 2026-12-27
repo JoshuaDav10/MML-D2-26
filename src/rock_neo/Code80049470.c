@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -98,16 +100,16 @@ s32 Map_ceiling_get(void *pos, void *body_box, s32 id) {
 void Obj_wall_ahead_get(void *obj) {
     s32 Obj_class_from_id();
     void Map_wall_find();
-    u8 *object = obj;
+    PLAYER_WORK *object = obj;
     s32 turn;
 
-    turn = Obj_class_from_id(object[1]);
+    turn = Obj_class_from_id(object->id);
     if (turn != 0) {
         turn = 0;
     } else {
-        turn = *(s16 *)(object + 0x116);
+        turn = (s16)object->yaw_offset;
     }
-    Map_wall_find(object + 0x14, *(s32 *)(object + 0x78), ((*(s16 *)(object + 0x56) - turn + 0x200) >> 10) & 3, object[1]);
+    Map_wall_find(&object->x, (s32)object->body_box, ((object->heading - turn + 0x200) >> 10) & 3, object->id);
 }
 
 /* Coordinate of the nearest wall face on one side of a position: side 0 is -z, 1 is -x, 2 is +z, 3 is +x
@@ -234,8 +236,8 @@ s32 Map_move_check(void *pos, void *from, s32 offset, s32 kind);
 
 /* Map test for an object's move of this frame: from the position at 0x2C to the one at 0x14, with its
    body box (0x78). Declared void, but callers use the hit code that the test leaves. */
-void Obj_map_hit_check(void *obj) {
-    Map_move_check(obj + 0x14, obj + 0x2C, M2C_FIELD(obj, s32 *, 0x78), M2C_FIELD(obj, u8 *, 1));
+void Obj_map_hit_check(OBJ_WORK *obj) {
+    Map_move_check(&obj->x, &obj->prev_x, (s32)obj->body_box, obj->id);
 }
 
 /* Tests whether a move ends inside the map, without moving anything. Returns 0 when free; 0x80000000
@@ -744,7 +746,7 @@ s32 Map_slide_dir_get(void *pos) {
                 box.top = origin.y + slab->top;
                 box.bottom = origin.y + slab->bottom;
                 Map_slab_shape_apply(&box, slab->shape);
-                if ((slab->flags & 0x4000) && *(s8 *)(Player_work + 0x74) == 0) {
+                if ((slab->flags & 0x4000) && ((PLAYER_WORK *)Player_work)->airborne == 0) {
                     slide_dir = *(s8 *)0x1F8000FE;
                     if (slide_dir != 0) {
                         return slide_dir;

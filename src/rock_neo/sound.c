@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 
 extern u16 *Sound_area_song_tbl[]; /* per stage: one sound code for each area, 0xFFFF for none */
 /* 1-byte alias of Game_work: Game_work is large, so with -G8 its address is
@@ -668,20 +670,20 @@ extern u8 *p_Player_work;
 /* Whether an effect may take its voice: not from a higher priority one still keyed
  * on. A placed sound is also refused from 0x1388 away, or beyond 3000 when the
  * busy voice has equal priority; if accepted, its distance is kept for the voice. */
-s32 Sound_voice_check(u8 *entry, u8 *request) {
+s32 Sound_voice_check(u8 *entry, SOUND_PLACED_REQUEST *request) {
     s32 voice = entry[3] & 0x1F;
     s32 status = SpuGetKeyStatus(1 << voice);
 
     if (status == 1 && (entry[2] & 0xF) < Sound_voice_priority[voice]) {
         return 0;
     }
-    if (request[0] == 1) {
-        s32 dx = *(s16 *)(p_Player_work + 0x14) - *(s16 *)(request + 4);
+    if (request->placement == 1) {
+        s32 dx = ((PLAYER_WORK *)p_Player_work)->x - request->source_x;
         s32 dz;
         s32 distance;
 
         dx *= dx;
-        dz = *(s16 *)(p_Player_work + 0x18) - *(s16 *)(request + 8);
+        dz = ((PLAYER_WORK *)p_Player_work)->z - request->source_z;
         dz *= dz;
         distance = SquareRoot0(dx + dz);
 
@@ -697,8 +699,8 @@ s32 Sound_voice_check(u8 *entry, u8 *request) {
 /* Command type 2, a sound effect: keys on the entry's tone and its extra layers,
  * if its bank is loaded. Every layer is keyed on the entry's one voice; the local
  * `voice` only stops the loop at 24. */
-void Sound_effect_play(u8 *request) {
-    SND_VOICE *entry = &((SND_VOICE *)Sound_code_tbl)[*(s16 *)(request + 2)];
+void Sound_effect_play(SOUND_REQUEST *request) {
+    SND_VOICE *entry = &((SND_VOICE *)Sound_code_tbl)[request->sound_code];
     s32 vab = Sound_bank_find(entry->type_bank & 0x3F);
 
     if (vab != -1) {
@@ -730,8 +732,8 @@ extern u8 Sound_work[];
 /* Command type 0, music from a SEQ file: opens it in the entry's music slot and
  * plays it, looping unless the entry's program byte is 0. Ignored if a higher
  * priority holds the slot, or if this song is already playing and arg1 is 0. */
-void Sound_seq_play(u8 *request) {
-    SND_VOICE *entry = &((SND_VOICE *)Sound_code_tbl)[*(s16 *)(request + 2)];
+void Sound_seq_play(SOUND_REQUEST *request) {
+    SND_VOICE *entry = &((SND_VOICE *)Sound_code_tbl)[request->sound_code];
     s32 vab = Sound_bank_find(entry->type_bank & 0x3F);
     s32 seq;
     StageSeqSlot *slot;
@@ -745,7 +747,7 @@ void Sound_seq_play(u8 *request) {
         return;
     }
     slot = &((StageSeqSlot *)Sound_seq_slots)[entry->tone_priority >> 4];
-    if (*(s32 *)(request + 4) == 0 && slot->keep != 0 && slot->code == *(s16 *)(request + 2)) {
+    if (request->replay_arg == 0 && slot->keep != 0 && slot->code == request->sound_code) {
         return;
     }
     if ((entry->tone_priority & 0xF) < slot->priority) {
@@ -765,15 +767,15 @@ void Sound_seq_play(u8 *request) {
     slot->kind = 0;
     slot->priority = layer & 0xF;
     if (slot->handle != -1) {
-        u8 *state = Sound_work;
+        SOUND_STATE *state = Sound_work;
 
         if (entry->program != 0) {
             SsSeqPlay(slot->handle, 1, 0);
         } else {
             SsSeqPlay(slot->handle, 1, 1);
         }
-        *(s16 *)(state + 0x12) = 0x7F;
-        slot->code = *(u16 *)(request + 2);
+        state->music_fade = 0x7F;
+        slot->code = (u16)request->sound_code;
     }
 }
 
@@ -785,9 +787,9 @@ extern s16 Sound_seq_fade;
 /* Command type 1, music from one track of a SEP file: as Sound_seq_play, looping
  * when bit 7 of the program byte is set. A repeat of the playing song only puts
  * the music fade back to full. */
-void Sound_sep_play(u8 *request) {
-    SND_VOICE *entry = &((SND_VOICE *)Sound_code_tbl)[*(s16 *)(request + 2)];
-    u8 *state = Sound_work;
+void Sound_sep_play(SOUND_REQUEST *request) {
+    SND_VOICE *entry = &((SND_VOICE *)Sound_code_tbl)[request->sound_code];
+    SOUND_STATE *state = Sound_work;
     s32 vab = Sound_bank_find(entry->type_bank & 0x3F);
     s32 seq;
     StageSeqSlot *slot;
@@ -800,7 +802,7 @@ void Sound_sep_play(u8 *request) {
         return;
     }
     slot = &((StageSeqSlot *)Sound_seq_slots)[entry->tone_priority >> 4];
-    if (*(s32 *)(request + 4) == 0 && slot->keep != 0 && slot->code == *(s16 *)(request + 2)) {
+    if (request->replay_arg == 0 && slot->keep != 0 && slot->code == request->sound_code) {
         Sound_seq_fade = 0x7F;
         return;
     }
@@ -830,8 +832,8 @@ void Sound_sep_play(u8 *request) {
         } else {
             SsSepPlay(slot->handle, slot->sepIndex, 1, 1);
         }
-        *(s16 *)(state + 0x12) = 0x7F;
-        slot->code = *(u16 *)(request + 2);
+        state->music_fade = 0x7F;
+        slot->code = (u16)request->sound_code;
     }
 }
 

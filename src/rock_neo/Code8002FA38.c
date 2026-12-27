@@ -1,11 +1,13 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* Looks the object up in a list of model entries by pool class (from byte 1), kind
    (byte 2) and variant, and gives it the entry's model pointer. Actors (0x20, 0x40) also
    get the joint table (0xF8), joint offsets (0x9C), packed poses (0xA0) and the table of
    animation steps (0x90, from the entry's last word). Returns 1 when found. */
-s32 Obj_model_entry_set(u8 *object, s32 *list, u8 *variant) {
+s32 Obj_model_entry_set(MODEL_OBJ *object, s32 *list, u8 *variant) {
     typedef struct {
         u8 kind;
         u8 id;
@@ -25,31 +27,31 @@ s32 Obj_model_entry_set(u8 *object, s32 *list, u8 *variant) {
     s32 unused[2]; /* only for the size of the stack frame */
 
     count = *list++;
-    kind = Obj_class_from_id(object[1]);
+    kind = Obj_class_from_id(M2C_FIELD(object, u8 *, 1));
     entry = (Entry_8002FA38 *)list;
-    if (kind == 0x60 && object[2] >= 0x80) {
+    if (kind == 0x60 && M2C_FIELD(object, u8 *, 2) >= 0x80) {
         kind = 0x10;
     }
     i = 0;
     if (count > 0) {
         do {
-            if (kind == entry->kind && object[2] == entry->id && (variant == 0 || *variant == entry->variant)) {
+            if (kind == entry->kind && M2C_FIELD(object, u8 *, 2) == entry->id && (variant == 0 || *variant == entry->variant)) {
                 switch (kind) {
                 case 0x20:
                 case 0x40:
-                    Mem_copy_words(entry->model + 0x10, object + 0xF8, 0x18);
-                    *(s32 *)(object + 0x9C) = entry->motion[0];
-                    *(s32 **)(object + 0xA0) = entry->motion + 1;
-                    *(s32 *)(object + 0x88) = entry->model;
-                    *(s32 *)(object + 0x90) = entry->anim_tbl;
+                    Mem_copy_words(entry->model + 0x10, &object->joint_table[0], 0x18);
+                    object->joint_offsets = entry->motion[0];
+                    object->packed_poses = entry->motion + 1;
+                    object->model = entry->model;
+                    object->anim_step_table = entry->anim_tbl;
                     break;
                 case 0x10:
                 case 0x60:
-                    *(s32 *)(object + 0x88) = entry->model;
+                    object->model = entry->model;
                     break;
                 case 0x80:
                 case 0xE0:
-                    *(s32 *)(object + 0x14) = entry->model;
+                    object->sprite_model = entry->model;
                     break;
                 }
                 return 1;

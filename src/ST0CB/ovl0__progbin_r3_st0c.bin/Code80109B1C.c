@@ -1,6 +1,7 @@
 #include "common.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
 #include "auto_draft.h"
@@ -275,16 +276,16 @@ void Shot11_block_break_try(BOSS_WORK *work) {
 /* The work area starts with four object pointers; clears blocked bit i (byte 0xEE) once object i is
    no longer of kind 0x33. */
 void Shot11_blocked_update(SHOT11_WORK *shot) {
-    if (M2C_FIELD((void *)shot->state.blocker_0, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_0)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xFE);
     }
-    if (M2C_FIELD((void *)shot->state.blocker_1, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_1)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xFD);
     }
-    if (M2C_FIELD((void *)shot->state.blocker_2, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_2)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xFB);
     }
-    if (M2C_FIELD((void *)shot->state.blocker_3, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_3)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xF7);
     }
 }
@@ -339,7 +340,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    *(s32 *)&actor->turn_a = 0;
     M2C_FIELD(actor, s32 *, 0x70) = 0;
     *(s32 *)&actor->airborne = 0;
     actor->flags |= 6;
@@ -409,8 +410,8 @@ void Talk_start(void *, s32, s32, s32);
 extern s8 Talk_work;
 /* Mode 3 of shot kind 0x11, variant 1: when the player examines it, shows the message numbered in
  * byte 0xC, then waits for the message to end before answering again. */
-void Shot11_examine_talk(SHOT_WORK *shot) {
-    u8 *player = Player_work;
+void Shot11_examine_talk(SHOT11_WORK *shot) {
+    PLAYER_WORK *player = Player_work;
 
     switch (shot->step) {
     case 0:
@@ -418,7 +419,7 @@ void Shot11_examine_talk(SHOT_WORK *shot) {
         *(s32 *)&shot->speed_x = 0;
         *(s32 *)&shot->speed_z = 0;
     case 1:
-        if (M2C_FIELD(player, u8 **, 0x184) == shot) {
+        if (player->examine_obj == shot) {
             Talk_start(&shot->x, 0, 0, (s8)shot->xC);
             shot->step++;
         }
@@ -610,9 +611,9 @@ void Shot2E_play(SHOT2E_WORK *shot) {
         shot->x_fixed += shot->speed_x << 8;
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
-        shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-        shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-        shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+        shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+        shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+        shot->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     } else {
         if (shot->variant & 0x40) {
             ((s32 (*)())Shot_free)((void *)shot);
@@ -757,32 +758,32 @@ extern s32 Effect05_color_unit_tbl[];
 
 /* A particle's mode 0, run every frame: fades its colour in over the first 16 frames. Variant 0 also fades out
  * over the last 32. Byte 0xB counts the life down, then mode 1. */
-void Effect05_particle_run(void *arg0) {
-    u8 *a;
+void Effect05_particle_run(EFFECT05_WORK *arg0) {
+    EFFECT05_WORK *a;
     u8 c;
 
     a = (u8 *)arg0;
-    switch (a[3]) {
+    switch (a->variant) {
     case 0:
-        c = a[0xB];
+        c = a->frame_count;
         if (c >= 0x3F) {
             goto add;
         }
         if (c < 0x21) {
-            *(s32 *)(a + 0x18) = *(s32 *)(a + 0x18) - (Effect05_color_unit_tbl[(s8)a[0xE]] << 2);
+            a->sprite_color = a->sprite_color - (Effect05_color_unit_tbl[(s8)((u8 *)a)[0xE]] << 2);
         }
         break;
     case 1:
-        if (a[0xB] < 0xE1) {
+        if (a->frame_count < 0xE1) {
             break;
         }
 add:
-        *(s32 *)(a + 0x18) = *(s32 *)(a + 0x18) + (Effect05_color_unit_tbl[(s8)a[0xE]] << 3);
+        a->sprite_color = a->sprite_color + (Effect05_color_unit_tbl[(s8)((u8 *)a)[0xE]] << 3);
         break;
     }
-    a[0xB] = a[0xB] - 1;
-    if (a[0xB] == 0) {
-        a[8] = a[8] + 1;
+    a->frame_count--;
+    if (a->frame_count == 0) {
+        a->mode++;
     }
 }
 
@@ -1063,7 +1064,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
 }
 
 #include "stage_effect_pos.h"
-void Small_obj28_anim_set(void *arg0);
+void Small_obj28_anim_set(SMALL_OBJ28_SPRITE_WORK *arg0);
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
 /* Play of small object 0x28: examining it starts mode 2. Animates the sprite (not variant 0 or 3)
@@ -1218,7 +1219,7 @@ void Small_obj28_item_get(void *arg) {
  * to this chunk's linker inputs; not worth destabilising the build for one fn. */
 
 /* Sets byte 0x22 of the sprite from the frame counter, stepping through four values 0x20 apart. */
-void Small_obj28_anim_set(void *obj) {
-    M2C_FIELD(obj, s8 *, 0x22) = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
+void Small_obj28_anim_set(SMALL_OBJ28_SPRITE_WORK *obj) {
+    obj->sprite_u = (s8) ((*(u16 *)0x1F800002 * 8) & 0x60);
 }
 

@@ -1,27 +1,30 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* Mode 6 of the pickup effect (kind 0x87), after a pickup is taken: a narrow,
    tall shape at the fixed angle 0x180 that shrinks and flies up. It goes on to the next mode once it stops rising. */
-void Pickup_taken_rise(u8 *arg) {
+void Pickup_taken_rise(EFFECT87_WORK *arg) {
     typedef struct {
         u8 pad0[0x2E]; s16 velY; u8 pad30[4]; u16 accY; u8 pad36[4]; u16 posY; u8 pad3C[2]; u16 scale;
     } Actor_800459C0;
     extern u16 Pickup_size_tbl[];
     void RotMatrixY();
-    Actor_800459C0 *actor = (Actor_800459C0 *)arg;
+    EFFECT87_WORK *actor = (Actor_800459C0 *)arg;
 
-    *(s16 *)(arg + 0x1A) = *(s16 *)(arg + 0x1C) = *(s16 *)(arg + 0x1E) = *(s16 *)(arg + 0x22) =
-        *(s16 *)(arg + 0x24) = *(s16 *)(arg + 0x26) = 0;
-    *(s16 *)(arg + 0x18) = *(s16 *)(arg + 0x28) = (s16)actor->scale >> 1;
-    *(s16 *)(arg + 0x20) = actor->scale;
-    RotMatrixY(0x180, arg + 0x18);
-    actor->velY += actor->accY;
-    actor->posY += actor->velY;
-    actor->scale -= Pickup_size_tbl[arg[0xA]] >> 3;
-    if (actor->velY >= 0) {
-        arg[8]++;
+    arg->matrix[1] = arg->matrix[2] = arg->matrix[3] = arg->matrix[5] =
+        arg->matrix[6] = arg->matrix[7] = 0;
+    arg->matrix[0] = arg->matrix[8] = (s16)actor->size >> 1;
+    arg->matrix[4] = actor->size;
+    RotMatrixY(0x180, &arg->matrix[0]);
+    actor->speed_y += actor->accel_y;
+    actor->pos_y += (s16)actor->speed_y;
+    actor->size -= Pickup_size_tbl[arg->step] >> 3;
+    if ((s16)actor->speed_y >= 0) {
+        arg->mode++;
     }
 }
 
@@ -30,20 +33,20 @@ M2C_UNK Effect_free(void *);
 
 /* Mode 7 of the pickup effect: plays the collect sound (0x9D for money, byte 3
    zero; 0x9E for life) and frees the effect. */
-void Pickup_taken_end(void *effect) {
+void Pickup_taken_end(EFFECT87_WORK *effect) {
     M2C_UNK sound;
 
     sound = 0x9D;
-    if (M2C_FIELD(effect, u8 *, 3) != 0) {
+    if (effect->variant != 0) {
         sound = 0x9E;
     }
-    Sound_call2(sound, effect + 0x38);
+    Sound_call2(sound, &effect->pos_x);
     Effect_free(effect);
 }
 
 /* Turns a life pickup (byte 3 not zero) for one frame: two angles at 0xC and 0xE
    grow by a random step and the matrix is rebuilt at the size at 0x3E. */
-void Pickup_life_turn(u8 *effect) {
+void Pickup_life_turn(EFFECT87_WORK *effect) {
     typedef struct { u8 pad[0xC]; u16 c; u16 e; } A_80045AB4;
     typedef struct { s16 vx, vy, vz, pad; } SVec_80045AB4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80045AB4;
@@ -57,43 +60,43 @@ void Pickup_life_turn(u8 *effect) {
     s32 r;
     s32 x, y;
 
-    matrix = *(Mat_80045AB4 *)(effect + 0x18);
+    matrix = *(Mat_80045AB4 *)&effect->matrix[0];
     r = rand();
-    x = ((A_80045AB4 *)effect)->e + 0x80;
-    rot.vx = ((A_80045AB4 *)effect)->e = x + (r & 0x7F);
-    y = ((A_80045AB4 *)effect)->c + 0x40;
-    rot.vy = ((A_80045AB4 *)effect)->c = y + (r & 0x3F);
+    x = effect->tumble_pitch + 0x80;
+    rot.vx = effect->tumble_pitch = x + (r & 0x7F);
+    y = effect->tumble_yaw + 0x40;
+    rot.vy = effect->tumble_yaw = y + (r & 0x3F);
     rot.vz = 0;
     RotMatrix(&rot, &matrix);
-    scale.vx = scale.vy = scale.vz = *(s16 *)(effect + 0x3E);
+    scale.vx = scale.vy = scale.vz = (s16)effect->size;
     ScaleMatrix(&matrix, &scale);
-    *(Mat_80045AB4 *)(effect + 0x18) = matrix;
+    *(Mat_80045AB4 *)&effect->matrix[0] = matrix;
 }
 
 M2C_UNK RotMatrixY(s16, void *);
 
 /* Turns a money pickup (byte 3 zero) for one frame: builds a matrix of its size
    turned about the Y axis and adds 0x100 to the angle at 0xC. */
-void Pickup_money_turn(void *effect) {
+void Pickup_money_turn(EFFECT87_WORK *effect) {
     u16 scale;
 
-    scale = M2C_FIELD(effect, u16 *, 0x3E);
-    M2C_FIELD(effect, s16 *, 0x26) = 0;
-    M2C_FIELD(effect, s16 *, 0x24) = 0;
-    M2C_FIELD(effect, s16 *, 0x22) = 0;
-    M2C_FIELD(effect, s16 *, 0x1E) = 0;
-    M2C_FIELD(effect, s16 *, 0x1C) = 0;
-    M2C_FIELD(effect, s16 *, 0x1A) = 0;
-    M2C_FIELD(effect, u16 *, 0x28) = scale;
-    M2C_FIELD(effect, u16 *, 0x20) = scale;
-    M2C_FIELD(effect, u16 *, 0x18) = scale;
-    RotMatrixY(M2C_FIELD(effect, s16 *, 0xC), effect + 0x18);
-    M2C_FIELD(effect, s16 *, 0xC) = (s16) ((u16) M2C_FIELD(effect, s16 *, 0xC) + 0x100);
+    scale = effect->size;
+    effect->matrix[7] = 0;
+    effect->matrix[6] = 0;
+    effect->matrix[5] = 0;
+    effect->matrix[3] = 0;
+    effect->matrix[2] = 0;
+    effect->matrix[1] = 0;
+    effect->matrix[8] = scale;
+    effect->matrix[4] = scale;
+    effect->matrix[0] = scale;
+    RotMatrixY((s16)effect->tumble_yaw, &effect->matrix[0]);
+    effect->tumble_yaw = (s16) ((u16) (s16)effect->tumble_yaw + 0x100);
 }
 
 /* Takes the pickup if the player is inside its box: sets mode 5, then adds money
    (byte 3 zero) or life by the difficulty and the size at byte 0xA. */
-void Pickup_take_try(u8 *effect) {
+void Pickup_take_try(EFFECT87_WORK *effect) {
     extern u16 Pickup_reach_tbl[][4];
     extern u16 Pickup_money_tbl[][8];
     extern u16 Pickup_life_tbl[][8];
@@ -104,16 +107,16 @@ void Pickup_take_try(u8 *effect) {
     s32 radius;
     u8 size;
 
-    size = effect[0xA];
-    radius = Pickup_reach_tbl[effect[3]][size];
-    if ((u32)(*(s16 *)(Player_work + 0x14) - *(s16 *)(effect + 0x38) + radius + 0x32) <= radius * 2 + 0x64 &&
-        (u32)(*(s16 *)(Player_work + 0x18) - *(s16 *)(effect + 0x3C) + radius + 0x32) <= radius * 2 + 0x64 &&
-        (u32)(*(s16 *)(Player_work + 0x16) - *(s16 *)(effect + 0x3A) + radius) <= radius * 2 + 0x96) {
-        effect[8] = 5;
-        if (effect[3] == 0) {
-            Game_money_add(Pickup_money_tbl[*(s8 *)(Game_work + 0x5B)][size], 0, 0);
+    size = effect->step;
+    radius = Pickup_reach_tbl[effect->variant][size];
+    if ((u32)(((PLAYER_WORK *)Player_work)->x - effect->pos_x + radius + 0x32) <= radius * 2 + 0x64 &&
+        (u32)(((PLAYER_WORK *)Player_work)->z - effect->pos_z + radius + 0x32) <= radius * 2 + 0x64 &&
+        (u32)(((PLAYER_WORK *)Player_work)->y - effect->pos_y + radius) <= radius * 2 + 0x96) {
+        effect->mode = 5;
+        if (effect->variant == 0) {
+            Game_money_add(Pickup_money_tbl[((GAME_DATA *)Game_work)->difficulty][size], 0, 0);
         } else {
-            Pl_life_add(Pickup_life_tbl[*(s8 *)(Game_work + 0x5B)][size], 0);
+            Pl_life_add(Pickup_life_tbl[((GAME_DATA *)Game_work)->difficulty][size], 0);
         }
     }
 }

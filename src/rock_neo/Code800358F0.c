@@ -100,7 +100,7 @@ s32 Target_nearest(PLAYER_WORK *player) {
 
 /* Among actors within `range`, returns the one best in line with the object's aim (heading plus the
    turn at 0x116): dot product at least `limit`. A big actor that beats it wins. Or 0. */
-void *Target_find_ahead(u8 *self, s32 turn, u32 range, s32 limit) {
+void *Target_find_ahead(PLAYER_WORK *self, s32 turn, u32 range, s32 limit) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80035C90;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80035C90;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_80035C90 pos; u8 pad1c[0x64]; u32 reach; u8 pad84[0x33C]; } Enemy_80035C90;
@@ -129,14 +129,14 @@ void *Target_find_ahead(u8 *self, s32 turn, u32 range, s32 limit) {
 
     result = 0;
     best = 0;
-    face.vx = -rsin(*(s16 *)(self + 0x56) + *(s16 *)(self + 0x116));
+    face.vx = -rsin(self->heading + (s16)self->yaw_offset);
     face.vy = 0;
     found = -1;
-    face.vz = -rcos(*(s16 *)(self + 0x56) + *(s16 *)(self + 0x116));
-    aim.vx = -rsin(*(s16 *)(self + 0x56) + *(s16 *)(self + 0x116) + turn);
+    face.vz = -rcos(self->heading + (s16)self->yaw_offset);
+    aim.vx = -rsin(self->heading + (s16)self->yaw_offset + turn);
     aim.vy = 0;
-    aim.vz = -rcos(*(s16 *)(self + 0x56) + *(s16 *)(self + 0x116) + turn);
-    here = *(SVec_80035C90 *)(self + 0x14);
+    aim.vz = -rcos(self->heading + (s16)self->yaw_offset + turn);
+    here = *(SVec_80035C90 *)&self->x;
     for (i = 0; i < 0x10; i++) {
         enemy = &Actor_pool[i];
         if (enemy->flags & 3) {

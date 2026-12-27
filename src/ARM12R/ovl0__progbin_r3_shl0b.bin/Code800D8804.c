@@ -1,6 +1,8 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/effect_kinds.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
@@ -52,7 +54,7 @@ void Weapon11_mine_init(WEAPON11_WORK *shot) {
     shot->state.hit_word_second = 0;
     shot->state.hit_word_third = 0;
     shot->state.hit_word_fourth = 0;
-    level = *(s8 *)(Player_work + 0x54C);
+    level = (*(s8 *)&((PLAYER_WORK *)Player_work)->weapon11_attack_level);
     shot->state.attack_level = level;
     shot->state.attack_value = Weapon_attack_get(Player_work, 0xB);
     angle.x = 0;
@@ -71,20 +73,20 @@ void Weapon11_mine_init(WEAPON11_WORK *shot) {
     shot->accel_x = 0;
     shot->accel_y = 0x200;
     shot->accel_z = 0;
-    shot->state.draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->state.draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->state.draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->state.draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->state.draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->state.draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     *(Fixed4_800D8854 *)&shot->prev_x_fixed = *(Fixed4_800D8854 *)&shot->x_fixed;
     shot->prev_x_fixed -= shot->speed_x << 8;
     shot->prev_y_fixed -= shot->speed_y << 8;
     shot->prev_z_fixed -= shot->speed_z << 8;
-    x = M2C_FIELD(shot, s16 *, 0x36);
-    y = M2C_FIELD(shot, s16 *, 0x3A);
-    z = M2C_FIELD(shot, s16 *, 0x3E);
+    x = ((s16 *)&shot->prev_x_fixed)[1];
+    y = ((s16 *)&shot->prev_y_fixed)[1];
+    z = ((s16 *)&shot->prev_z_fixed)[1];
     shot->prev_x = x;
     shot->prev_y = y;
     shot->prev_z = z;
-    M2C_FIELD(shot, s16 *, 0x7C) = 0;
+    shot->solid_hit = 0;
     vec.x = vec.z = 0x200;
     vec.y = 0x300;
     ScaleMatrix(matrix, &vec);
@@ -114,7 +116,7 @@ void Weapon11_mine_fall(WEAPON11_WORK *shot)
 {
     s32 map_hit;
 
-    if (Shot_hit_check(shot, 0) == 0x7FFF || M2C_FIELD(shot, s16 *, 0x7C) != 0 || Map_cell_get(&shot->x) == 0) {
+    if (Shot_hit_check(shot, 0) == 0x7FFF || shot->solid_hit != 0 || Map_cell_get(&shot->x) == 0) {
         Weapon11_blast_spawn(shot);
         Pl_shot_free(shot);
         return;
@@ -125,9 +127,9 @@ void Weapon11_mine_fall(WEAPON11_WORK *shot)
     shot->x_fixed += shot->speed_x << 8;
     shot->z_fixed += shot->speed_z << 8;
     shot->y_fixed += shot->speed_y << 8;
-    shot->state.draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->state.draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->state.draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->state.draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->state.draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->state.draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     map_hit = Obj_map_collide(shot);
     if (map_hit >= 0) {
         if (map_hit & 0x1000) {
@@ -262,16 +264,16 @@ typedef struct { s16 x, y, z, w; } Pos_800D8EF4;
 void Weapon11_blast_spawn(WEAPON11_WORK *shot) {
     extern u8 *Effect_alloc();
     extern u8 Weapon11_blast_row_tbl[];
-    EFFECT_WORK *effect = Effect_alloc();
+    EFFECT80_WORK *effect = Effect_alloc();
 
     if (effect != 0) {
         effect->flags = 5;
         effect->kind = 0x80;
         effect->variant = 2;
-        effect->xC = 1;
-        effect->xD = Weapon11_blast_row_tbl[shot->state.attack_level];
-        effect->xE = 1;
-        M2C_FIELD(effect, Pos_800D8EF4 *, 0x38) = *(Pos_800D8EF4 *)&shot->x;
+        effect->sound_on = 1;
+        effect->blast_row = Weapon11_blast_row_tbl[shot->state.attack_level];
+        effect->blast_attacks = 1;
+        *(Pos_800D8EF4 *)&effect->pos_x = *(Pos_800D8EF4 *)&shot->x;
     }
 }
 

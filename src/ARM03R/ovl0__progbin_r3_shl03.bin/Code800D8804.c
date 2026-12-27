@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
@@ -45,7 +46,7 @@ void Weapon3_shot_init(WEAPON3_WORK *shot) {
     shot->enable |= 0x20;
     Homing_slot_free(shot->homing_slot);
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
     shot->body_box = Weapon3_shot_box;
     angle.x = Camera_aim_pitch();
     angle.y = shot->aim_yaw & 0xFFF;
@@ -67,9 +68,9 @@ void Weapon3_shot_init(WEAPON3_WORK *shot) {
     shot->accel_z = dir.z / 2;
     shot->sprite_word = 0x3D08000E;
     shot->sprite_color = 0x2C808080;
-    shot->sprite_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->sprite_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->sprite_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->sprite_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->sprite_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->sprite_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     *(Fixed4_800D8854 *)&shot->prev_x_fixed = *(Fixed4_800D8854 *)&shot->x_fixed;
     *(Short4_800D8854 *)&shot->prev_x = *(Short4_800D8854 *)&shot->x;
     shot->sprite_scale_x = 0x80;
@@ -134,9 +135,9 @@ void Weapon3_shot_fly(WEAPON3_WORK *shot)
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
         shot->sprite_color = 0x2C808080;
-        shot->sprite_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-        shot->sprite_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-        shot->sprite_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+        shot->sprite_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+        shot->sprite_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+        shot->sprite_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     } else {
         Pl_shot_free(shot);
         return;
@@ -152,34 +153,34 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
    position; the weapon's attack level (Player_weapon3_attack_level) picks from Weapon3_blast_row_tbl the
    byte at 0xD, the row of the blast's size and attack in the main program. */
-void Weapon3_blast_spawn(SHOT_WORK *shot) {
+void Weapon3_blast_spawn(WEAPON3_WORK *shot) {
     extern u8 *Effect_alloc();
     extern s8 Player_weapon3_attack_level;
     extern u8 Weapon3_blast_row_tbl[];
-    EFFECT_WORK *blast = Effect_alloc();
+    EFFECT80_WORK *blast = Effect_alloc();
 
     if (blast != 0) {
         blast->flags = 5;
         blast->kind = 0x80;
         blast->variant = 2;
-        blast->xD = Weapon3_blast_row_tbl[Player_weapon3_attack_level];
-        blast->xE = 1;
-        M2C_FIELD(blast, Pos_800D8C6C *, 0x38) = *(Pos_800D8C6C *)&shot->x;
+        blast->blast_row = Weapon3_blast_row_tbl[Player_weapon3_attack_level];
+        blast->blast_attacks = 1;
+        *(Pos_800D8C6C *)&blast->pos_x = *(Pos_800D8C6C *)&shot->x;
     }
 }
 
 /* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
-void Weapon_puff_spawn(WEAPON3_WORK *shot) {
+void Weapon_puff_spawn(SHOT_WORK *shot) {
     u8 *Effect_alloc();
-    EFFECT_WORK *puff = Effect_alloc();
+    EFFECT83_WORK *puff = Effect_alloc();
 
     if (puff != 0) {
         puff->flags = 1;
         puff->kind = 0x83;
         puff->variant = 1;
-        M2C_FIELD(puff, u16 *, 0x1C) = (u16)shot->x;
-        M2C_FIELD(puff, u16 *, 0x1E) = (u16)shot->y;
-        M2C_FIELD(puff, u16 *, 0x20) = (u16)shot->z;
+        puff->pos_x = (u16)shot->x;
+        puff->pos_y = (u16)shot->y;
+        puff->pos_z = (u16)shot->z;
     }
 }
 

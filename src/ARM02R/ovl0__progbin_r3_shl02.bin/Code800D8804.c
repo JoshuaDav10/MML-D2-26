@@ -1,6 +1,7 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
@@ -193,9 +194,9 @@ void Weapon2_shot_fly(WEAPON2_WORK *shot) {
         shot->x_fixed += shot->speed_x << 8;
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
-        shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-        shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-        shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+        shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+        shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+        shot->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     } else {
         if (shot->variant & 0x40) {
             Shot_free(shot);
@@ -244,7 +245,7 @@ void Weapon2_shot_hit_add(WEAPON2_WORK *shot)
    hits. Probably the ejected casing or the sparks. */
 void Weapon2_shot_effect_spawn(WEAPON2_WORK *shot, s32 variant) {
     extern u8 *Effect_alloc();
-    EFFECT_WORK *effect = Effect_alloc();
+    EFFECT85_WORK *effect = Effect_alloc();
 
     if (effect != 0) {
         effect->flags = 1;
@@ -252,20 +253,20 @@ void Weapon2_shot_effect_spawn(WEAPON2_WORK *shot, s32 variant) {
         effect->x = shot->x;
         effect->y = shot->y;
         effect->z = shot->z;
-        M2C_FIELD(effect, s16 *, 0x30) = shot->speed_x;
-        M2C_FIELD(effect, s16 *, 0x32) = shot->speed_y;
-        M2C_FIELD(effect, s16 *, 0x34) = shot->speed_z;
+        effect->speed_x = shot->speed_x;
+        effect->speed_y = shot->speed_y;
+        effect->speed_z = shot->speed_z;
         if (shot->variant == 0x40) {
-            M2C_FIELD(effect, s32 *, 0x40) = (shot->aim_yaw + 0x400) & 0xFFF;
+            effect->heading = (shot->aim_yaw + 0x400) & 0xFFF;
             effect->variant = variant + 0x10;
         } else if (shot->variant == 0x41) {
-            M2C_FIELD(effect, s32 *, 0x40) = (shot->aim_yaw - 0x400) & 0xFFF;
+            effect->heading = (shot->aim_yaw - 0x400) & 0xFFF;
             effect->variant = variant + 0x10;
         } else if (shot->variant == 0x42) {
-            M2C_FIELD(effect, s32 *, 0x40) = 0xFFFF;
+            effect->heading = 0xFFFF;
             effect->variant = variant + 0x10;
         } else {
-            M2C_FIELD(effect, s32 *, 0x40) = (shot->aim_yaw + 0x400) & 0xFFF;
+            effect->heading = (shot->aim_yaw + 0x400) & 0xFFF;
             effect->variant = variant;
         }
     }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "auto_draft.h"
 #include "rock_neo/game.h"
 
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
@@ -169,24 +171,24 @@ void Title_scene_init(GAME_WORK* title) {
 
 /* Title state 2, the title picture with its two prompt lines: fades in, waits
  * 0x384 frames, fades out and moves to state 3, which leads to the demo. */
-void Title_press_start(s8 *work) {
+void Title_press_start(TITLE_WORK *work) {
     s32 MojiTaskKill();
     void Title_step_after_fade(GAME_WORK *);
     void Title_state_after_fade(GAME_WORK *);
     void Title_bg_draw(void);
     void Title_prompt_draw(void);
 
-    switch (work[1]) {
+    switch ((s8)work->step) {
     case 0:
         if (Screen_fade_state != 0) {
             break;
         }
         Screen_fade_start(2);
-        work[1]++;
+        work->step++;
     case 1:
         MojiTaskKill();
-        *(s16 *)(work + 4) = 0x384;
-        work[1]++;
+        work->wait_frames = 0x384;
+        work->step++;
         Title_bg_draw();
         break;
     case 2:
@@ -196,8 +198,8 @@ void Title_press_start(s8 *work) {
     case 3:
         Title_bg_draw();
         Title_prompt_draw();
-        if (--*(s16 *)(work + 4) == 0) {
-            work[1]++;
+        if (--work->wait_frames == 0) {
+            work->step++;
             Screen_fade_start(0xA);
         }
         break;
@@ -232,7 +234,7 @@ void Title_state3_restart(u8 *work) {
 /* Title state 4, the menu: up and down move the cursor, left and right change
  * the difficulty (x5B) on the fourth entry, triangle goes back to the title
  * picture. Entries: new game, load, options, and the difficulty once unlocked. */
-void Title_menu(s8 *work) {
+void Title_menu(TITLE_WORK *work) {
     extern u16 Pad_pressed;
     s32 MojiTaskKill();
     void Sound_call(s32, s32, s32);
@@ -242,46 +244,46 @@ void Title_menu(s8 *work) {
     GAME_WORK *game = &Game_work;
     s32 level;
 
-    switch (work[1]) {
+    switch ((s8)work->step) {
     case 0:
         if (Screen_fade_state != 0) {
             break;
         }
         Screen_fade_start(1);
-        work[1]++;
+        work->step++;
     case 1:
         MojiTaskKill();
-        *(s16 *)(work + 4) = 0x384;
-        work[1]++;
+        work->wait_frames = 0x384;
+        work->step++;
         game->stage_no = 0;
         game->area_no = 0;
         Title_bg_draw();
-        Title_menu_draw(work[0xC]);
+        Title_menu_draw(work->menu_cursor);
         break;
     case 2:
         Title_bg_draw();
-        Title_menu_draw(work[0xC]);
+        Title_menu_draw(work->menu_cursor);
         Title_step_after_fade((GAME_WORK *)work);
         break;
     case 3:
         Title_bg_draw();
-        Title_menu_draw(work[0xC]);
-        if ((Pad_pressed & 0x10) && work[0xC] > 0) {
+        Title_menu_draw(work->menu_cursor);
+        if ((Pad_pressed & 0x10) && work->menu_cursor > 0) {
             Sound_call(0x81, 1, 0);
-            work[0xC]--;
+            work->menu_cursor--;
             break;
         }
         if (Pad_pressed & 0x40) {
-            s32 cursor = work[0xC];
+            s32 cursor = work->menu_cursor;
 
             if ((game->difficultyUnlocked[0] != 0 && cursor < 3) ||
                 (game->difficultyUnlocked[0] == 0 && cursor < 2)) {
                 Sound_call(0x81, 1, 0);
-                work[0xC]++;
+                work->menu_cursor++;
                 break;
             }
         }
-        if ((Pad_pressed & 0x80) && work[0xC] == 3) {
+        if ((Pad_pressed & 0x80) && work->menu_cursor == 3) {
             Sound_call(0x81, 1, 0);
             level = --game->x5B;
             if ((game->difficultyUnlocked[1] == 0 && level <= 0) ||
@@ -289,7 +291,7 @@ void Title_menu(s8 *work) {
                 game->x5B = 2;
             }
         }
-        if ((Pad_pressed & 0x20) && work[0xC] == 3) {
+        if ((Pad_pressed & 0x20) && work->menu_cursor == 3) {
             Sound_call(0x81, 1, 0);
             game->x5B++;
             if (game->x5B >= 3) {
@@ -301,21 +303,21 @@ void Title_menu(s8 *work) {
             }
         }
         if (Pad_pressed & 0x4008) {
-            switch (work[0xC]) {
+            switch (work->menu_cursor) {
             case 0:
-                work[1] += 2;
+                work->step += 2;
                 Screen_fade_start(0x16);
                 Sound_call(0xA6, 0, 0);
                 break;
             case 1:
-                work[0] = 5;
-                work[1] = 0;
+                work->state = 5;
+                work->step = 0;
                 Screen_fade_start(9);
                 Sound_call(0xA7, 0, 0);
                 break;
             case 2:
-                work[0] = 6;
-                work[1] = 0;
+                work->state = 6;
+                work->step = 0;
                 Screen_fade_start(9);
                 Sound_call(0xA8, 0, 0);
                 break;
@@ -333,16 +335,16 @@ void Title_menu(s8 *work) {
             }
         } else if (Pad_pressed & 0x1000) {
             Sound_call(0x83, 1, 0);
-            *(s16 *)(work + 0xE) = 1;
-            work[0] = 2;
-            work[1] = 1;
+            M2C_FIELD(work, s16 *, 0xE) = 1;
+            work->state = 2;
+            work->step = 1;
         }
         break;
     case 4:
         break;
     case 5:
         Title_bg_draw();
-        Title_menu_draw(work[0xC]);
+        Title_menu_draw(work->menu_cursor);
         MojiTaskKill();
         Game_work.x82 = 0;
         Task_chain(Game_task);
@@ -353,7 +355,7 @@ void Title_menu(s8 *work) {
 /* Title state 5, loading a game: runs the menu handler of Card_menu_run until
  * it reports done, then starts the game if Game_work.x82 is 1 (a save was
  * loaded, a guess), else returns to the title menu. */
-void Title_load_game(s8 *work) {
+void Title_load_game(TITLE_WORK *work) {
     extern u16 Pad_pressed;
     extern u16 Pad_held;
     s32 MojiTaskKill();
@@ -364,19 +366,19 @@ void Title_load_game(s8 *work) {
     void Title_bg_draw(void);
     void Title_menu_draw(s32);
 
-    switch (work[1]) {
+    switch ((s8)work->step) {
     case 0:
         if (Screen_fade_state != 0) {
             Title_bg_draw();
-            Title_menu_draw(work[0xC]);
+            Title_menu_draw(work->menu_cursor);
             break;
         }
         Screen_fade_start(1);
-        work[1]++;
+        work->step++;
     case 1:
         MojiTaskKill();
-        *(s16 *)(work + 4) = 0x384;
-        work[1]++;
+        work->wait_frames = 0x384;
+        work->step++;
         break;
     case 2:
         Pad_pressed = 0;
@@ -386,7 +388,7 @@ void Title_load_game(s8 *work) {
         Title_step_after_fade((GAME_WORK *)work);
         break;
     case 3:
-        work[1] += Card_menu_run(0);
+        work->step += Card_menu_run(0);
         Title_scene_draw();
         break;
     case 4:
@@ -397,8 +399,8 @@ void Title_load_game(s8 *work) {
         } else {
             Screen_fade_start(9);
             Title_scene_draw();
-            work[0] = 4;
-            work[1] = 0;
+            work->state = 4;
+            work->step = 0;
         }
         break;
     }
@@ -420,21 +422,21 @@ void Title_menu_draw(s32);
  * Options menu (Turn, Free Look, Sound, Map, Lock-On, Close), until Start is
  * pressed or Moji_flag bit 0x40000000 is set (the text is done, a guess), then
  * returns to the title menu. */
-void Title_options(s8 *work) {
-    switch (work[1]) {
+void Title_options(TITLE_WORK *work) {
+    switch ((s8)work->step) {
     case 0:
         if (Screen_fade_state != 0) {
             Title_bg_draw();
-            Title_menu_draw(work[0xC]);
+            Title_menu_draw(work->menu_cursor);
             break;
         }
         Screen_fade_start(1);
-        work[1]++;
+        work->step++;
     case 1:
         MojiTaskKill();
         MojiTaskExec(0, Option_menu_script, -1);
-        *(s16 *)(work + 4) = 0x384;
-        work[1]++;
+        work->wait_frames = 0x384;
+        work->step++;
         Title_scene_draw();
         break;
     case 2:
@@ -443,8 +445,8 @@ void Title_options(s8 *work) {
                 Sound_call(0x83, 1, 0);
             }
             Screen_fade_start(9);
-            work[0] = 4;
-            work[1] = 0;
+            work->state = 4;
+            work->step = 0;
         }
         Title_scene_draw();
         break;

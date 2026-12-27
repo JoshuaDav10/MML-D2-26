@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* Starts a map block collapsing instead of bursting at once: pushes the grid cell at the block's
@@ -715,7 +717,7 @@ void Camera_zoom_run(void) {
     extern s32 Camera_zoom_frames_left;
     extern s32 Camera_zoom_distance;
     void Camera_orbit_build();
-    u8 *camera = Camera_work;
+    CAMERA_VIEW *camera = Camera_work;
     s32 framesLeft;
 
     Camera_target = Player_work.x;
@@ -747,13 +749,13 @@ void Camera_zoom_run(void) {
         }
     }
     Camera_aim_state = 1;
-    *(s32 *)(camera + 0x4C) -= camera[7];
-    Camera_orbit_build(camera + 0x48, *(s32 *)(camera + 0xC), *(s32 *)(camera + 0x10), *(s32 *)(camera + 0x14));
-    if (camera[7] != 0) {
-        if (camera[7] < 10) {
-            camera[7] = 0;
+    M2C_FIELD(camera, s32 *, 0x4C) -= camera->jolt;
+    Camera_orbit_build(&camera->target_x, camera->distance, camera->angle, camera->pitch);
+    if (camera->jolt != 0) {
+        if (camera->jolt < 10) {
+            camera->jolt = 0;
         } else {
-            camera[7] -= 10;
+            camera->jolt -= 10;
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -7,7 +8,7 @@ M2C_UNK Pl_shield_repair();
 /* Sets the player's life to its maximum and repairs the life shield. */
 void Pl_life_full_set(void) {
     extern M2C_UNK Player_work;
-    M2C_FIELD(&Player_work, u16 *, 0x6E) = (u16) M2C_FIELD(&Player_work, u16 *, 0xB0);
+    ((PLAYER_WORK *)&Player_work)->life = (u16) (u16)((PLAYER_WORK *)&Player_work)->life_max;
     Pl_shield_repair();
 }
 
@@ -159,10 +160,10 @@ M2C_UNK Area_map_reveal(void)
 
         width = Area_map_tbl[Area_map_index].width;
         mapX = Area_map_tbl[Area_map_index].x;
-        col = (*(s16 *)((u8 *)&Player_work + 0x14) - mapX) >> 9;
+        col = (((PLAYER_WORK *)&Player_work)->x - mapX) >> 9;
         height = Area_map_tbl[Area_map_index].height;
         mapZ = Area_map_tbl[Area_map_index].z;
-        row = (*(s16 *)((u8 *)&Player_work + 0x18) - mapZ) >> 9;
+        row = (((PLAYER_WORK *)&Player_work)->z - mapZ) >> 9;
 
         for (i = 0; i < 9; i++) {
             u32 x = col + dx.v[i];
@@ -216,8 +217,8 @@ M2C_UNK Area_map_mini_draw(void)
         origin.y = y;
         size.x = 0xB;
         size.y = 0xB;
-        marker.x = ((*(s16 *)((u8 *)&Player_work + 0x14) - mapX) >> 9) - 5;
-        marker.y = ((*(s16 *)((u8 *)&Player_work + 0x18) - mapZ) >> 9) - 5;
+        marker.x = ((((PLAYER_WORK *)&Player_work)->x - mapX) >> 9) - 5;
+        marker.y = ((((PLAYER_WORK *)&Player_work)->z - mapZ) >> 9) - 5;
         box[0].x = x + 6;
         box[0].y = y - 0x3C;
         box[1].x = 0x36;

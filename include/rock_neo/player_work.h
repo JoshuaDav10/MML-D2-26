@@ -26,7 +26,9 @@ typedef struct PLAYER_WORK {
     s16 pitch, heading, roll;                    /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll;     /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                          /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                                    /* 0x6E */
     u8 x70[0x71 - 0x70];
     u8 hurt_side;                                /* 0x71 */
@@ -37,11 +39,11 @@ typedef struct PLAYER_WORK {
     u16 contact;                                 /* 0x7C */
     u8 x7E[0x88 - 0x7E];
     void *model;                                 /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                               /* 0x98 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;                  /* 0x94 */
     u8 x9C[0xA4 - 0x9C];
-    u8 anim_start;                               /* 0xA4 */
-    u8 xA5[0xA7 - 0xA5];
+    u8 anim_start, anim_time;                    /* 0xA4 */
+    u8 xA6[0xA7 - 0xA6];
     s8 anim_end;                                 /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no, anim_prev;                       /* 0xAC */
@@ -56,8 +58,8 @@ typedef struct PLAYER_WORK {
     s16 aim_x, aim_y, aim_z;                     /* 0xC4 */
     u8 xCA[0xF8 - 0xCA];
     u8 *anim2_steps, *anim2_step;                /* 0xF8 */
-    u8 anim2_start;                              /* 0x100 */
-    u8 x101[0x103 - 0x101];
+    u8 anim2_start, anim2_time;                  /* 0x100 */
+    u8 x102[0x103 - 0x102];
     s8 anim2_end;                                /* 0x103 */
     u8 anim2_no, anim2_prev;                     /* 0x104 */
     u16 anim2_parts;                             /* 0x106 */
@@ -68,8 +70,8 @@ typedef struct PLAYER_WORK {
     u8 x114[0x116 - 0x114];
     u16 yaw_offset;                              /* 0x116 */
     u8 x118[0x11C - 0x118];
-    u16 keys_held, keys_pressed;                 /* 0x11C */
-    u8 x120[0x124 - 0x120];
+    u16 keys_held, keys_pressed, keys_released;  /* 0x11C */
+    u8 x122[0x124 - 0x122];
     u16 key_forward, key_back, key_turn_left, key_turn_right; /* 0x124 */
     u16 key_run_left, key_run_right, key_step_left, key_step_right; /* 0x12C */
     u16 key_dash, key_examine, key_jump, key_weapon_left; /* 0x134 */
@@ -95,12 +97,22 @@ typedef struct PLAYER_WORK {
     s32 saved_x_fixed, saved_y_fixed, saved_z_fixed; /* 0x428 */
     u8 x434[0x438 - 0x434];
     s16 saved_x, saved_y, saved_z;               /* 0x438 */
-    u8 x43E[0x448 - 0x43E];
+    u8 x43E[0x440 - 0x43E];
+    s16 saved_pitch, saved_heading, saved_roll;  /* 0x440 */
+    u8 x446[0x448 - 0x446];
     u8 script_anim;                              /* 0x448 */
     s8 invincible;                               /* 0x449 */
     u8 dash_hold;                                /* 0x44A */
     u8 x44B[0x44E - 0x44B];
     s8 weapon_mode, weapon_on;                   /* 0x44E */
+    u8 x450[0x4FC - 0x450];
+    s8 weapon1_attack_level;                     /* 0x4FC */
+    u8 x4FD[0x4FE - 0x4FD];
+    s8 weapon1_dist_level;                       /* 0x4FE */
+    u8 x4FF[0x53C - 0x4FF];
+    s8 weapon9_attack_level;                     /* 0x53C */
+    u8 x53D[0x54C - 0x53D];
+    s8 weapon11_attack_level;                    /* 0x54C */
 } PLAYER_WORK;
 
 #endif

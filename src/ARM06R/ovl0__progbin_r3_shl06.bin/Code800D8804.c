@@ -1,6 +1,7 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
@@ -115,9 +116,9 @@ void Weapon6_shot_fly(WEAPON6_WORK *shot)
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
         shot->sprite_color = 0x2C808080;
-        shot->sprite_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-        shot->sprite_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-        shot->sprite_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+        shot->sprite_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+        shot->sprite_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+        shot->sprite_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     } else {
         Pl_shot_free(shot);
         return;
@@ -135,10 +136,10 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C2C;
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
    position; the byte at 0xD, the row of the blast's size and attack in the main
    program, is the weapon's attack level (Player_weapon6_attack_level) held at 2 or less. */
-void Weapon6_blast_spawn(SHOT_WORK *shot) {
+void Weapon6_blast_spawn(WEAPON6_WORK *shot) {
     extern u8 *Effect_alloc();
     extern s8 Player_weapon6_attack_level;
-    EFFECT_WORK *blast = Effect_alloc();
+    EFFECT80_WORK *blast = Effect_alloc();
     s32 size;
 
     if (blast != 0) {
@@ -149,9 +150,9 @@ void Weapon6_blast_spawn(SHOT_WORK *shot) {
         if (size >= 3) {
             size = 2;
         }
-        blast->xD = size;
-        blast->xE = 1;
-        M2C_FIELD(blast, Pos_800D8C2C *, 0x38) = *(Pos_800D8C2C *)&shot->x;
+        blast->blast_row = size;
+        blast->blast_attacks = 1;
+        *(Pos_800D8C2C *)&blast->pos_x = *(Pos_800D8C2C *)&shot->x;
     }
 }
 
@@ -160,17 +161,17 @@ void func_800D8CB8() {
 }
 
 /* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
-void Weapon_puff_spawn(u8 *shot) {
+void Weapon_puff_spawn(SHOT_WORK *shot) {
     u8 *Effect_alloc();
-    EFFECT_WORK *puff = Effect_alloc();
+    EFFECT83_WORK *puff = Effect_alloc();
 
     if (puff != 0) {
         puff->flags = 1;
         puff->kind = 0x83;
         puff->variant = 1;
-        M2C_FIELD(puff, u16 *, 0x1C) = *(u16 *)(shot + 0x14);
-        M2C_FIELD(puff, u16 *, 0x1E) = *(u16 *)(shot + 0x16);
-        M2C_FIELD(puff, u16 *, 0x20) = *(u16 *)(shot + 0x18);
+        puff->pos_x = (u16)shot->x;
+        puff->pos_y = (u16)shot->y;
+        puff->pos_z = (u16)shot->z;
     }
 }
 
@@ -196,14 +197,14 @@ void Weapon6_shot_hit_add(WEAPON6_WORK *shot) {
 
 /* Starts another shot as a copy of this one: live flag, kind, owner, both forms
    of the position and the yaw. */
-void Weapon6_shot_copy(WEAPON6_WORK *shot, u8 *extra)
+void Weapon6_shot_copy(WEAPON6_WORK *shot, WEAPON6_WORK *extra)
 {
-    extra[0] = 1;
-    extra[2] = shot->kind;
-    extra[0xC] = (u8)shot->owner_flag;
-    *(A3SVec *)(extra + 0x14) = *(A3SVec *)&shot->x;
-    *(A3Vec *)(extra + 0x1C) = *(A3Vec *)&shot->x_fixed;
-    *(u16 *)(extra + 0x64) = (u16)shot->aim_yaw;
+    extra->flags = 1;
+    extra->kind = shot->kind;
+    extra->owner_flag = (u8)shot->owner_flag;
+    *(A3SVec *)&extra->x = *(A3SVec *)&shot->x;
+    *(A3Vec *)&extra->x_fixed = *(A3Vec *)&shot->x_fixed;
+    extra->aim_yaw = (u16)shot->aim_yaw;
 }
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8E44;
@@ -234,7 +235,7 @@ void Weapon6_shot_init(WEAPON6_WORK *shot, s32 pitch, s32 yaw) {
 
     shot->body_box = Weapon6_shot_box;
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
     shot->flags |= 2;
     shot->enable |= 0x20;
     lift = (rand() & 0xF) + 0x10;
@@ -260,9 +261,9 @@ void Weapon6_shot_init(WEAPON6_WORK *shot, s32 pitch, s32 yaw) {
     shot->accel_z = 0;
     shot->sprite_texture = 0x3D48000E;
     shot->sprite_color = 0x2C808080;
-    shot->sprite_x = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
-    shot->sprite_y = shot->y = M2C_FIELD(shot, s16 *, 0x22);
-    shot->sprite_z = shot->z = M2C_FIELD(shot, s16 *, 0x26);
+    shot->sprite_x = shot->x = ((s16 *)&shot->x_fixed)[1];
+    shot->sprite_y = shot->y = ((s16 *)&shot->y_fixed)[1];
+    shot->sprite_z = shot->z = ((s16 *)&shot->z_fixed)[1];
     *(Vec_800D8E44 *)&shot->prev_x_fixed = *(Vec_800D8E44 *)&shot->x_fixed;
     *(Sv_800D8E44 *)&shot->prev_x = *(Sv_800D8E44 *)&shot->x;
     shot->sprite_u = Weapon6_frame_uv_tbl[0].first;

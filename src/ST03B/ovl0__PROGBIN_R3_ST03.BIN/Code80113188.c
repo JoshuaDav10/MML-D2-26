@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/small_obj_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "stage_sequence_work.h"
@@ -63,7 +65,7 @@ void Obj_model_set(void *, void *);
 
 /* Takes the model of this variant at 1/8 size, turned about Y by byte 0xC in steps of 0x20, then
    mode 1, which does nothing: the model is only drawn. */
-void Small_obj38_init(SMALL_OBJ_WORK *obj) {
+void Small_obj38_init(SMALL_OBJ38_WORK *obj) {
     s32 scale[4];
 
     obj->flags |= 6;
@@ -73,12 +75,12 @@ void Small_obj38_init(SMALL_OBJ_WORK *obj) {
     obj->rotation[2] = 0x1000;
     obj->rotation[3] = 0;
     obj->rotation[4] = 0x1000;
-    M2C_FIELD(obj, s32 *, 0x2C) = 0;
-    M2C_FIELD(obj, s32 *, 0x30) = 0;
-    M2C_FIELD(obj, s32 *, 0x34) = 0;
+    obj->matrix_trans[0] = 0;
+    obj->matrix_trans[1] = 0;
+    obj->matrix_trans[2] = 0;
     scale[0] = scale[1] = scale[2] = 0x200;
-    ScaleMatrix(&obj->rotation[0], scale);
-    RotMatrixY((s8)obj->xC << 5, obj->rotation);
+    ScaleMatrix(obj->rotation, scale);
+    RotMatrixY(obj->y_turn << 5, obj->rotation);
     obj->color = 0x808080;
     M2C_FIELD(obj, s32 *, 0x48) = 0;
     M2C_FIELD(obj, s32 *, 0x4C) = 0;
@@ -417,25 +419,25 @@ void Quad_uv_set(void *, s32, u8 *);
 
 /* Steps the five texture animations of event work 0x11. Each has its own step table (0xFF loops)
  * and moves one quad's texture 64 across for each frame number. */
-void Eve_work11_play(u8 *eve) {
+void Eve_work11_play(EVE_WORK11_TEX_OBJ_WORK *eve) {
     u8 rect[8];
     St03TrackWork work;
-    u8 *track;
+    EVE11_TEX_TRACK *track;
     s16 i;
 
     for (i = 0; i < 5; i++) {
-        track = eve + i;
-        if (--track[0x11] == 0) {
-            if (Eve_work11_track_tbl[i][++track[0xC]].frame == 0xFF) {
-                track[0xC] = 0;
+        track = (u8 *)eve + i;
+        if (--track->wait == 0) {
+            if (Eve_work11_track_tbl[i][++track->step].frame == 0xFF) {
+                track->step = 0;
             }
-            track[0x11] = Eve_work11_track_tbl[i][track[0xC]].time;
-            Model_quads_get(&work, *(void **)(eve + Eve_work11_model_tbl[i] * 4 + 0x1C), 0, 2);
+            track->wait = Eve_work11_track_tbl[i][track->step].time;
+            Model_quads_get(&work, *(void **)((u8 *)eve + Eve_work11_model_tbl[i] * 4 + 0x1C), 0, 2);
             Quad_uv_get(rect, work.data, Eve_work11_quad_tbl[i]);
-            rect[0] = Eve_work11_u0_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
-            rect[2] = Eve_work11_u1_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
-            rect[4] = Eve_work11_u2_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
-            rect[6] = Eve_work11_u3_tbl[i][0] + (Eve_work11_track_tbl[i][track[0xC]].frame << 6);
+            rect[0] = Eve_work11_u0_tbl[i][0] + (Eve_work11_track_tbl[i][track->step].frame << 6);
+            rect[2] = Eve_work11_u1_tbl[i][0] + (Eve_work11_track_tbl[i][track->step].frame << 6);
+            rect[4] = Eve_work11_u2_tbl[i][0] + (Eve_work11_track_tbl[i][track->step].frame << 6);
+            rect[6] = Eve_work11_u3_tbl[i][0] + (Eve_work11_track_tbl[i][track->step].frame << 6);
             Quad_uv_set(work.data, Eve_work11_quad_tbl[i], rect);
         }
     }

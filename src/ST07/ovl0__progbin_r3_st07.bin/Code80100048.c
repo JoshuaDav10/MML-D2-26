@@ -1,7 +1,10 @@
 #include "common.h"
+#include "rock_neo/actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/scene_work.h"
+#include "rock_neo/small_obj_kinds.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_face_track.h"
@@ -1089,7 +1092,7 @@ s32 Scene24_cue_2_3(SCENE_WORK *scene) {
         part->step = 0;
     }
     part = scene->actors[2];
-    if (*M2C_FIELD(part, u8 **, 0x98) == 9) {
+    if (*part->anim_step == 9) {
         part = scene->actors[1];
         part->xC = 0;
     }
@@ -1207,9 +1210,9 @@ void Scene24_cue_start(SCENE_WORK *scene) {
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
 void Scene24_cue_run(void *arg) {
-    u8 *work = arg;
-    if (work[8] != 0xFF) {
-        (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
+    SCENE_WORK *work = arg;
+    if (work->shot != 0xFF) {
+        (*(void (**)())(work->cue + 4))();
     }
 }
 
@@ -1299,7 +1302,7 @@ void Actor00_r4_init(OBJ_WORK *);
 
 /* Scene actor: set up on the first frame, keeps last frame's position and angles, then runs the routine
  * picked by its script byte (0xC). */
-void Actor00_r4_main(OBJ_WORK *actor) {
+void Actor00_r4_main(ACTOR00_R4_WORK *actor) {
     if (actor->mode == 0) {
         Actor00_r4_init(actor);
         actor->mode++;
@@ -1307,7 +1310,7 @@ void Actor00_r4_main(OBJ_WORK *actor) {
     *(Pair_8010205C *)&actor->prev_x = *(Pair_8010205C *)&actor->x;
     *(Rect_8010205C *)&actor->prev_x_fixed = *(Rect_8010205C *)&actor->x_fixed;
     *(Pair_8010205C *)&actor->prev_pitch = *(Pair_8010205C *)&actor->pitch;
-    Actor00_r4_script_tbl[(s8)actor->xC](actor);
+    Actor00_r4_script_tbl[actor->model_list](actor);
 }
 
 void Obj_model_set(void *, s32);
@@ -1343,9 +1346,9 @@ void Actor00_r4_init(OBJ_WORK *actor) {
 M2C_UNK Obj_anim_step(void *);
 
 /* Script routine: plays animation number byte 0xD; no shadow. */
-void Actor00_r4_script_stay(OBJ_WORK *actor) {
+void Actor00_r4_script_stay(ACTOR00_R4_WORK *actor) {
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s32) (s8)actor->xD, 0);
+        Obj_anim_set(actor, (s32) actor->talk_no, 0);
         actor->act++;
         return;
     }
@@ -1356,11 +1359,11 @@ M2C_UNK Shadow_queue_obj(void *, M2C_UNK, M2C_UNK, M2C_UNK);
 M2C_UNK Obj_anim_step(void *);
 
 /* Script routine: plays animation number byte 0xD in place, with a shadow sized by the scale. */
-void Actor00_r4_script_stay_shadow(OBJ_WORK *actor) {
+void Actor00_r4_script_stay_shadow(ACTOR00_R4_WORK *actor) {
     M2C_UNK radius;
 
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s32) (s8)actor->xD, 0);
+        Obj_anim_set(actor, (s32) actor->talk_no, 0);
         actor->act++;
     } else {
         Obj_anim_step(actor);
@@ -1378,7 +1381,7 @@ extern s32 Scene_cue_time;
 
 /* Script routine: animates while the actor is slid by the cue time: toward -z for 20 frames, then toward +x
  * and -z up to frame 40. */
-void Actor00_r4_script_slide_plus_x(OBJ_WORK *actor) {
+void Actor00_r4_script_slide_plus_x(ACTOR00_R4_WORK *actor) {
     if (Scene_cue_time < 0x14) {
         actor->z -= 3;
         actor->z_fixed += 0xFFFC6A7F;
@@ -1389,7 +1392,7 @@ void Actor00_r4_script_slide_plus_x(OBJ_WORK *actor) {
         actor->z_fixed -= 0x19581;
     }
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s32) (s8)actor->xD, 0);
+        Obj_anim_set(actor, (s32) actor->talk_no, 0);
         actor->act++;
     } else {
         Obj_anim_step(actor);
@@ -1401,10 +1404,10 @@ void Obj_move_by_heading(void *, s32, s32, s32);
 void Obj_anim_set(void *, s32, s32);
 
 /* Script routine: animates and walks forward at 0x80. */
-void Actor00_r4_script_walk(OBJ_WORK *actor) {
+void Actor00_r4_script_walk(ACTOR00_R4_WORK *actor) {
     Obj_move_by_heading(actor, 0x80, 0, 0);
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s8)actor->xD, 0);
+        Obj_anim_set(actor, actor->talk_no, 0);
         actor->act++;
     } else {
         Obj_anim_step(actor);
@@ -1417,7 +1420,7 @@ M2C_UNK Obj_anim_step(void *);
 
 /* Script routine: animates while the actor is slid by the cue time: toward -x and -z for 20 frames, then
  * toward -z up to frame 40. */
-void Actor00_r4_script_slide_minus_x(OBJ_WORK *actor) {
+void Actor00_r4_script_slide_minus_x(ACTOR00_R4_WORK *actor) {
     if (Scene_cue_time < 0x14) {
         actor->z -= 3;
         actor->z_fixed += 0xFFFC6A7F;
@@ -1428,7 +1431,7 @@ void Actor00_r4_script_slide_minus_x(OBJ_WORK *actor) {
         actor->z_fixed += 0xFFFE6A7F;
     }
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s32) (s8)actor->xD, 0);
+        Obj_anim_set(actor, (s32) actor->talk_no, 0);
         actor->act++;
     } else {
         Obj_anim_step(actor);
@@ -1437,13 +1440,13 @@ void Actor00_r4_script_slide_minus_x(OBJ_WORK *actor) {
 }
 
 /* Script routine: animates; from cue frame 0x4C it also walks forward at 0x100. */
-void Actor00_r4_script_walk_late(OBJ_WORK *actor)
+void Actor00_r4_script_walk_late(ACTOR00_R4_WORK *actor)
 {
     if (Scene_cue_time >= 0x4C) {
         Obj_move_by_heading(actor, 0x100, 0, 0);
     }
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s8)actor->xD, 0);
+        Obj_anim_set(actor, actor->talk_no, 0);
         actor->act++;
     } else {
         Obj_anim_step(actor);
@@ -1453,9 +1456,9 @@ void Actor00_r4_script_walk_late(OBJ_WORK *actor)
 
 /* Script routine: animates, walks forward from cue frame 0x51 to 0x8A and changes to animation 0x13 at
  * frame 0x7D. */
-void Actor00_r4_script_walk_pose(OBJ_WORK *actor) {
+void Actor00_r4_script_walk_pose(ACTOR00_R4_WORK *actor) {
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s8)actor->xD, 0);
+        Obj_anim_set(actor, actor->talk_no, 0);
         actor->act++;
     } else {
         if (Scene_cue_time > 0x50) {
@@ -1476,10 +1479,10 @@ draw:
 }
 
 /* Script routine: animates and walks forward at 0x40. */
-void Actor00_r4_script_walk_slow(OBJ_WORK *actor) {
+void Actor00_r4_script_walk_slow(ACTOR00_R4_WORK *actor) {
     Obj_move_by_heading(actor, 0x40, 0, 0);
     if (actor->act == 0) {
-        Obj_anim_set(actor, (s8)actor->xD, 0);
+        Obj_anim_set(actor, actor->talk_no, 0);
         actor->act++;
     } else {
         Obj_anim_step(actor);
@@ -1519,19 +1522,19 @@ void Actor00_r22_act1(OBJ_WORK *actor) {
 }
 
 /* On the first step, sets face 9 and byte 0x100 to 0xC (use unknown) and starts animation 2. */
-void Actor00_r22_act2(OBJ_WORK *actor) {
+void Actor00_r22_act2(ACTOR00_R22_WORK *actor) {
     if (actor->step == 0) {
-        M2C_FIELD(actor, s8 *, 0x110) = 9;
-        M2C_FIELD(actor, s8 *, 0x100) = 0xC;
+        actor->face_no = 9;
+        actor->part2_mesh = 0xC;
         Obj_anim_set(actor, 2, 0);
         actor->step++;
     }
 }
 
 /* On the first step, sets face 9 and starts animation 3. */
-void Actor00_r22_act3(OBJ_WORK *actor) {
+void Actor00_r22_act3(ACTOR00_R22_WORK *actor) {
     if (actor->step == 0) {
-        M2C_FIELD(actor, s8 *, 0x110) = 9;
+        actor->face_no = 9;
         Obj_anim_set(actor, 3, 0);
         actor->step++;
     }
@@ -2159,15 +2162,15 @@ extern s32 Big_actor0B_r10_face_a_tbl[];
 extern s32 Big_actor0B_r10_face_b_tbl[];
 
 /* Restarts both face animations with the pair of frame lists picked by `index`. */
-void Big_actor0B_r10_face_set(s32 unused, u8 *face, s32 index) {
-    face[0xA] = 0;
-    face[8] = 0;
-    face[0xD] = 0;
-    face[0xB] = 0;
+void Big_actor0B_r10_face_set(s32 unused, FACE_LISTS_BARE *face, s32 index) {
+    face->face_a_index = 0;
+    face->face_a_frame = 0;
+    face->face_b_index = 0;
+    face->face_b_frame = 0;
     ((s8 *)face)[0xC] = -1;
     ((s8 *)face)[9] = -1;
-    *(s32 *)face = Big_actor0B_r10_face_a_tbl[index];
-    *(s32 *)(face + 4) = Big_actor0B_r10_face_b_tbl[index];
+    face->face_a_list = Big_actor0B_r10_face_a_tbl[index];
+    face->face_b_list = Big_actor0B_r10_face_b_tbl[index];
 }
 
 /* One frame of the two face animations (0x7E holds, 0x7F restarts a list); a changed frame copies that
@@ -2491,9 +2494,9 @@ void Small_obj14_act_fly(void *arg) {
 }
 
 /* Action 2: turns the object on two axes by fixed steps. */
-void Small_obj14_act_spin(SMALL_OBJ_WORK *object) {
-    *(u16 *)&object->xC = (u16) (*(u16 *)&object->xC + 0x18);
-    *(u16 *)&object->xE = (u16) (*(u16 *)&object->xE + 0x14);
+void Small_obj14_act_spin(SMALL_OBJ14_WORK *object) {
+    object->spin_pitch += 0x18;
+    object->spin_heading += 0x14;
 }
 
 extern void (*Small_obj14_act_tbl[])(u8 *);
@@ -2502,7 +2505,7 @@ void RotMatrix(void *, void *);
 void ScaleMatrix(void *, void *);
 /* A small object a scene sends about: set up on the first frame, then runs its action and rebuilds its
  * matrix from the angles, at scale 0x200 (0x100 in action 2). */
-void Small_obj14_main(SMALL_OBJ_WORK *object) {
+void Small_obj14_main(SMALL_OBJ14_WORK *object) {
     s32 scale[4];
     s16 angles[4];
     s32 rotation[8];
@@ -2514,9 +2517,9 @@ void Small_obj14_main(SMALL_OBJ_WORK *object) {
         Obj_model_set(object, (s32)code);
         object->color = 0x808080;
         *(s16 *)&object->examine_box = 0;
-        *(s16 *)&object->xC = 0;
-        *(s16 *)&object->xE = 0xC00;
-        M2C_FIELD(object, s16 *, 0x44) = 0;
+        object->spin_pitch = 0;
+        object->spin_heading = 0xC00;
+        object->spin_roll = 0;
         M2C_FIELD(object, s16 *, 0x46) = 0;
         object->mode++;
     } else {
@@ -2527,18 +2530,18 @@ void Small_obj14_main(SMALL_OBJ_WORK *object) {
     object->rotation[4] = 0x1000;
     object->rotation[1] = 0;
     object->rotation[3] = 0;
-    M2C_FIELD(object, s32 *, 0x2C) = 0;
-    M2C_FIELD(object, s32 *, 0x30) = 0;
-    M2C_FIELD(object, s32 *, 0x34) = 0;
+    object->matrix_x = 0;
+    object->matrix_y = 0;
+    object->matrix_z = 0;
     if (object->act == 2) {
         scale[0] = scale[1] = scale[2] = 0x100;
     } else {
         scale[0] = scale[1] = scale[2] = 0x200;
     }
     ScaleMatrix(object->rotation, scale);
-    angles[0] = *(u16 *)&object->xC;
-    angles[1] = *(u16 *)&object->xE;
-    angles[2] = M2C_FIELD(object, u16 *, 0x44);
+    angles[0] = (u16)object->spin_pitch;
+    angles[1] = (u16)object->spin_heading;
+    angles[2] = (u16)object->spin_roll;
     rotation[0] = 0x1000;
     rotation[1] = 0;
     rotation[2] = 0x1000;
@@ -2752,8 +2755,8 @@ void Effect0D_v0_init(EFFECT_WORK *emitter) {
 
 /* Emitter: each time its count runs out, starts a variant 1 sprite at its position and draws a new count of
  * 30 to 37 frames. */
-void Effect0D_v0_emit(EFFECT_WORK *emitter) {
-    EFFECT_WORK *sprite;
+void Effect0D_v0_emit(EFFECT0D_WORK *emitter) {
+    EFFECT0D_WORK *sprite;
     s32 count = emitter->xD - 1;
 
     emitter->xD = count;
@@ -2764,11 +2767,11 @@ void Effect0D_v0_emit(EFFECT_WORK *emitter) {
             sprite->kind = 0xD;
             sprite->variant = 1;
             sprite->xC = 0xD;
-            M2C_FIELD(sprite, u8 **, 0x28) = emitter;
+            sprite->owner = emitter;
             sprite->enable |= 0x20;
-            M2C_FIELD(sprite, s32 *, 0x2C) = emitter->x << 16;
-            M2C_FIELD(sprite, s32 *, 0x30) = emitter->y << 16;
-            M2C_FIELD(sprite, s32 *, 0x34) = emitter->z << 16;
+            sprite->pos_fixed_x = emitter->x << 16;
+            sprite->pos_fixed_y = emitter->y << 16;
+            sprite->pos_fixed_z = emitter->z << 16;
         }
         emitter->xD = (rand() & 7) + 0x1E;
     }

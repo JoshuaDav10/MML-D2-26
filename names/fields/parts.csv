@@ -1,0 +1,557 @@
+record,offset,type,name,what
+Actor00_r1_leaver,0xD,s8,talk_message,Message number shown at the start
+Actor00_r1_leaver,0x368,u16,state_flags,Bit 1 frees the actor and bit 2 says message 0 was shown
+Actor00_r1_leaver,0x36A,s16,frame_random,Random number drawn each frame
+Actor00_r1_leaver,0x374,s16,target_x,X of the place to walk to
+Actor00_r1_leaver,0x376,s16,target_y,Y of the place to walk to
+Actor00_r1_leaver,0x378,s16,target_z,Z of the place to walk to
+Actor00_r6_carrier,0x34C,u8,carrier_sight_probe,Start of the sight probe record
+Actor00_r6_carrier,0x35C,s16[3],home_point,Start position of the actor
+Actor00_title,0xC,s8,script_set,Set of motion scripts
+Actor0E_place,0x0,u8,spawn_flags,Flags byte given to the new actor
+Actor0E_place,0x2,u8,kind,Kind of the new actor
+Actor0E_place,0x3,u8,variant,Variant of the new actor
+Actor0E_place,0x7,u8,heading_sixteenths,Heading divided by 16
+Actor0E_place,0x8,s32,spawn_bytes,Word copied to bytes 0xC to 0xF of the actor
+Actor0E_place,0xC,s16[3],position,Start position
+Actor12_emitter,0x88,u8,move_style,Index of the particle motion routine
+Actor12_emitter,0x89,u8,draw_mask,One bit for each source that is drawn
+Actor12_emitter,0x8B,u8,source_count,Number of particle sources
+Actor12_emitter,0x93,u8,draw_style,Index of the particle drawing routine
+Actor12_emitter,0x98,s32,particle_color,Colour word of the particles
+Actor_joint_step,0x180,u16,joint_x,X of the model joint
+Actor_joint_step,0x182,u16,joint_y,Y of the model joint
+Actor_joint_step,0x184,u16,joint_z,Z of the model joint
+Aimed_obj,0x4A,s16,move_time,Frames to reach the point
+Area_change,0x10,s16,exit_heading,Heading that picks the leaving camera script
+Area_routine_work,0x4,u8,step,Routine step
+Area_work,0x4,u8,step,Step of the area routine
+Area_work,0x5,u8,done_mark,Set once the routine has acted
+Bg_layer_setup,0x0,u8,layer_flags,Value put in the layer flags byte
+Bg_layer_setup,0x2,u16,speed_x,Layer scroll speed in x
+Bg_layer_setup,0x4,u16,speed_y,Layer scroll speed in y
+Big_actor0C_gun,0x0,u8,state,Picks the gun routine
+Big_actor0C_gun,0x1,u8,step,Step of the gun routine
+Big_actor0C_gun,0x2,u8,shot_cooldown,Frames before it may shoot again
+Big_actor0C_gun,0x3,u8,start_delay,Frames before the sweep starts
+Big_actor0C_gun,0x4,s16,sweep_angle,Angle from the rear of the body
+Big_actor0C_gun,0x6,s16,sweep_speed,Added to the angle each frame
+Big_scale,0x0,u8,flags,Slot flags
+Big_scale,0x540,u8[3],object_scale,Scale of the whole object
+Big_scale,0x544,u8[96],part_scales,Four bytes of scale for each part
+Block_life,0x0,s16,life,Life left
+Block_life,0x2,u16[2],model_header_ptr,Pointer to the model header word
+Broken_part,0xB,u8,parent_joint,Byte taken from the joint table
+Broken_part,0x14,s16,pos_x,X position
+Broken_part,0x16,s16,pos_y,Y position
+Broken_part,0x18,s16,pos_z,Z position
+Broken_part,0x1C,s32,fixed_x,X in 16.16
+Broken_part,0x20,s32,fixed_y,Y in 16.16
+Broken_part,0x24,s32,fixed_z,Z in 16.16
+Broken_part,0x88,u32,model_part,Model part that is drawn
+Broken_part,0x8C,u8[32],matrix,Matrix copied from the part
+Broken_part,0xAC,s16,home_x,Starting x
+Broken_part,0xAE,s16,home_y,Starting y
+Broken_part,0xB0,s16,home_z,Starting z
+Broken_part,0xB4,s32,color,Draw color
+Broken_part,0xB8,u8*,parent,Object it came from
+Burst_ring_effect,0x0,u8,flags,Slot flags
+Burst_ring_effect,0x2,u8,kind,Effect kind
+Burst_ring_effect,0x3,u8,variant,Effect variant
+Burst_ring_effect,0x1C,s16,puff_x,X of a puff
+Burst_ring_effect,0x1E,s16,puff_y,Y of a puff
+Burst_ring_effect,0x20,s16,puff_z,Z of a puff
+Burst_ring_effect,0x38,s16,blast_x,X of a blast
+Burst_ring_effect,0x3A,s16,blast_y,Y of a blast
+Burst_ring_effect,0x3C,s16,blast_z,Z of a blast
+Camera_view,0x7,u8,jolt,Height jolt that wears off
+Camera_view,0xC,s32,distance,Distance from the target
+Camera_view,0x10,s32,angle,Heading of the camera
+Camera_view,0x14,s32,pitch,Pitch of the camera
+Camera_view,0x48,s32,target_x,X looked at
+Camera_view,0x4C,s32,target_y,Y looked at
+Camera_view,0x50,s32,target_z,Z looked at
+Card_menu,0x2,u16,save_asked,Non zero for saving
+Card_menu,0x4,s8,mode,Menu mode
+Card_menu,0x5,s8,step,Step of the mode
+Cell_box,0x0,u8,cell_x,First cell on x
+Cell_box,0x1,u8,cell_z,First cell on z
+Cell_box,0x2,u8,width,Cells across
+Cell_box,0x3,u8,depth,Cells deep
+Cell_faces,0x0,u8,texture_word_count,Number of texture words
+Cell_faces,0x2,u16,start_life,Life word the block starts with
+Cell_faces,0x4,u32[3],texture_words,Texture words copied for drawing
+Cell_model,0x18,u8*,near_faces,Face data drawn when close
+Cell_model,0x1C,u8*,middle_faces,Face data at middle distance
+Cell_model,0x20,u8*,far_faces,Face data when far
+Cell_zone,0x0,u8,cell_x,First cell on x
+Cell_zone,0x1,u8,cell_z,First cell on z
+Cell_zone,0x2,u8,width,Cells across
+Cell_zone,0x3,u8,depth,Cells deep
+Cell_zone,0x4,s8,area_no,Area the zone is in or -1 for any
+Corner_words,0x0,s32[3],corner_words,Packed corner words
+Disp_buffer,0xA,u16,screen_y,Screen offset on y
+Disp_buffer,0x2A,u8,dither,Dither switch
+Disp_buffer,0x2B,u8,draw_on_display,Allows drawing on the display area
+Disp_buffer,0x2C,u8,clear_on,Drawing clears the area
+Disp_buffer,0x2D,u8,clear_red,Clear color red
+Disp_buffer,0x2E,u8,clear_green,Clear color green
+Disp_buffer,0x2F,u8,clear_blue,Clear color blue
+Disp_buffer,0x70,u32[8],order_table,Ordering table
+Effect06_glow,0xE,u8,piece_timer,Frames until the next circling piece
+Effect06_glow,0x34,s32,size_fixed,Glow size with 16 fraction bits
+Effect06_glow,0x38,s32,piece_turn_speed,Turn speed given to new pieces
+Effect06_glow,0x3C,s32,piece_radius_speed,Radius speed given to new pieces
+Effect06_orbit,0x2C,s16,orbit_angle,Angle on the circle
+Effect06_orbit,0x2E,s16,orbit_radius,Radius of the circle
+Effect06_orbit,0x30,s16,orbit_heading,Heading the circle is turned to
+Effect06_orbit,0x34,s32,turn_speed_fixed,Angle step with 16 fraction bits
+Effect06_orbit,0x38,s32,radius_speed_fixed,Radius step with 16 fraction bits
+Effect21_tile,0xC,s8,tile_no,Picks the tile picture
+Effect21_tile,0x26,u16,spin_angle,Angle the tile is turned to
+Effect21_tile,0x28,s32,speed_x,X speed on the screen
+Effect21_tile,0x2C,s32,speed_y,Y speed on the screen
+Effect21_tile,0x30,s32,gravity,Added to the y speed each frame
+Effect88_anim,0x22,u8,sprite_u,Texture corner across
+Effect88_anim,0x23,u8,sprite_v,Texture corner down
+Effect88_anim,0x24,u16,sprite_size,Size of the sprite
+Eve0F_tex_track,0x14,u8,step,Current step of the animation
+Eve0F_tex_track,0x19,u8,wait,Frames left on the step
+Eve11_tex_track,0xC,u8,step,Current step of the animation
+Eve11_tex_track,0x11,u8,wait,Frames left on the step
+Eve12_tex_track,0x14,u8,step,Current step of the animation
+Eve12_tex_track,0x16,u8,wait,Frames left on the step
+Eve_pos,0x14,u16,pos_x,X position
+Eve_pos,0x18,u16,pos_z,Z position
+Eve_work11_tex,0x10,u8,tex_step_5,Current step of the fifth texture animation
+Eve_work11_tex,0x11,u8,tex_wait_1,Wait value of the first texture animation
+Eve_work11_tex,0x12,u8,tex_wait_2,Wait value of the second texture animation
+Eve_work11_tex,0x13,u8,tex_wait_3,Wait value of the third texture animation
+Exit_scene,0x4,u8,step,Scene step
+Exit_scene,0x5,u8,substep,Scene substep
+Exit_scene,0xB,u8,walk_frames,Frames of the second walk
+Exit_scene,0xC,s32,timer,Scene timer
+Exit_scene,0x10,s32,cue_time,Frames of the present cue
+Exit_scene,0xA4,u8*,cue,Cue list
+Face_anim_entry,0x0,u8,cell,picture cell of this entry
+Face_anim_entry,0x2,s16,hold_frames,frames to stay or negative count to go back
+Face_anim_entry,0x4,u8,next_cell,picture cell of the following entry
+Face_lists,0x0,s16,frame_count,Frames counted for face changes
+Face_lists,0x2,s16,anim_start_frame,Frame the next animation is set at
+Face_lists,0x4,u8*,face_a_list,Frame list of the first track
+Face_lists,0x8,u8*,face_b_list,Frame list of the second track
+Face_lists,0xC,s8,face_a_frame,Present picture of the first track
+Face_lists,0xD,s8,face_a_shown,Picture last loaded on the first track
+Face_lists,0xE,s8,face_a_index,Place in the first list
+Face_lists,0xF,s8,face_b_frame,Present picture of the second track
+Face_lists,0x10,s8,face_b_shown,Picture last loaded on the second track
+Face_lists,0x11,s8,face_b_index,Place in the second list
+Face_lists,0x12,u8,shadow_on,Non zero draws the shadow
+Face_lists_bare,0x0,u8*,face_a_list,Frame list of the first track
+Face_lists_bare,0x4,u8*,face_b_list,Frame list of the second track
+Face_lists_bare,0x8,s8,face_a_frame,Present picture of the first track
+Face_lists_bare,0x9,s8,face_a_shown,Picture last loaded on the first track
+Face_lists_bare,0xA,s8,face_a_index,Place in the first list
+Face_lists_bare,0xB,s8,face_b_frame,Present picture of the second track
+Face_lists_bare,0xC,s8,face_b_shown,Picture last loaded on the second track
+Face_lists_bare,0xD,s8,face_b_index,Place in the second list
+Face_pairs,0x0,s16,eyes_frame,Present eyes picture
+Face_pairs,0x2,s16,eyes_shown,Previous eyes picture
+Face_pairs,0x4,s16,eyes_index,Place in the eyes list
+Face_pairs,0x6,s16,mouth_frame,Present mouth picture
+Face_pairs,0x8,s16,mouth_shown,Previous mouth picture
+Face_pairs,0xA,s16,mouth_index,Place in the mouth list
+Face_pairs,0xC,u8*,eyes_list,Picture list of the eyes
+Face_pairs,0x10,u8*,mouth_list,Picture list of the mouth
+Face_record,0x4,s32[3],corner_words,Packed corner words
+Face_track_pair,0x0,u8*,script_a,script of the first track
+Face_track_pair,0x4,u8*,script_b,script of the second track
+Face_track_pair,0x8,s8,entry_a,entry of the first script
+Face_track_pair,0x9,s8,wait_a,frames left on the first track
+Face_track_pair,0xA,s8,entry_b,entry of the second script
+Face_track_pair,0xB,s8,wait_b,frames left on the second track
+Game_data,0x1C,u32,money,Money held
+Game_data,0x5B,s8,difficulty,Difficulty setting
+Game_data,0x60,s16,deeds_meter,Deeds meter
+Hatch_part,0x2,u16,vertex_y,y of a model vertex
+Hatch_part,0x5,u8,face_v_first,v of one face corner
+Hatch_part,0x7,u8,face_v_second,v of another face corner
+Hit_row_back,0x90,s32,hit_word,hit word of this sphere
+Hit_slot,0x10,s32,hit_word,hit word of this sphere
+Homing_shot,0xBC,s16[4],target_point,Point of the homing target
+Joint_mount,0x208,s32[4],joint_matrix_rot,first half of the joint matrix
+Joint_mount,0x218,s32[4],joint_matrix_pos,second half of the joint matrix
+Joint_offset_list,0x20,s16[3],drill_tip_offset,Offset from the joint to the drill
+Life_panel,0xA,u8,alert_frames,Frames in a row with the alert mark lit
+Life_panel,0xB,u8,rest_frames,Frames in a row with the player at rest
+Life_panel,0xC,u8,alert_lit,Alert mark is lit
+Life_panel,0xD,u8,shield_state,1 or 2 while the shield is down but not broken
+Life_panel,0x18,u16,down_frames,Frames counted toward the shield coming back
+Light_face_group,0x4,u32,faces_word,Face count in the top byte and face address
+Map_block_z,0x0,u16,pos_z,Position of the block on z
+Map_block_z,0x4,s32,present_word,The block list ends where this is zero
+Map_point,0x0,s16,point_x,X of the point
+Map_point,0x2,s16,point_y,Y of the point
+Map_point,0x4,s16,point_z,Z of the point
+Mid_scale,0x0,u8,flags,Slot flags
+Mid_scale,0x388,u8[3],object_scale,Scale of the whole object
+Mid_scale,0x38C,u8[52],part_scales,Four bytes of scale for each part
+Model_data,0x18,u8*[1],face_lists,Start of the face list pointers
+Model_data,0x70,u8*,parts,Part entries of 0x14 bytes
+Model_level,0x24,u32,vertex_table,Vertex table of the first mesh entry
+Model_mesh,0x24,u8*,points,Points of the mesh
+Model_obj,0x14,u32,sprite_model,Model of an effect or small object
+Model_obj,0x88,u8*,model,Model of the object
+Model_obj,0x90,u8*,anim_step_table,Steps of each animation
+Model_obj,0x94,u8*,anim_steps,Steps of the running animation
+Model_obj,0x98,u8*,anim_step,Present step
+Model_obj,0x9C,u8*,joint_offsets,Joint offsets
+Model_obj,0xA0,u8*,packed_poses,Packed poses of each animation
+Model_obj,0xA4,u8,anim_frame,Pose of the present step
+Model_obj,0xA5,u8,anim_frames_left,Frames left of the present step
+Model_obj,0xAC,u8,anim_no,Running animation
+Model_obj,0xF8,u8[96],joint_table,Four bytes for each part
+Model_obj,0x240,u8[768],part_matrices,Matrix of each part of 32 bytes
+Model_vertex,0x0,s16,vert_x,Point x
+Model_vertex,0x2,s16,vert_y,Point y
+Model_vertex,0x4,s16,vert_z,Point z
+Npc_state,0x0,u16,talk_flags,2 can be examined and 4 is talking
+Npc_state,0x2,u8,talk_saved_anim,Animation saved for after the talk
+Npc_state,0x3,u8,talk_step,Step of the talk
+Npc_state,0x8,s16,timer,Frame countdown
+Npc_state,0xA,s16,home_heading,Heading it was placed with
+Npc_state,0x14,s16,back,On the way back or on the second side
+Npc_state,0x16,s16,left,Frames of the line left
+Npc_state,0x18,s16,side_left,Frames left on the side
+Npc_state,0x1A,s16,reversed,Going round the other way
+Npc_state,0x1C,s16,turn_target,Heading to turn to
+Npc_state,0x1E,s16,length,Frames of one side
+Pad_port,0x0,u8,status,0xFF when the read failed
+Pad_port,0x1,u8,type_byte,Pad type in the high nibble
+Pad_port,0x2,u16,raw_buttons,Raw buttons low when down
+Pad_port,0x4,s32,raw_sticks,Raw stick bytes
+Pad_port,0x24,u8,pad_type,Pad type
+Pad_port,0x26,u16,held,Buttons held
+Pad_port,0x28,u16,prev_held,Buttons held the frame before
+Pad_port,0x2A,u16,pressed,Buttons newly pressed
+Pad_port,0x2C,u16,released,Buttons newly released
+Pad_port,0x2E,u16,double_tapped,Buttons double tapped
+Pad_port,0x30,s32,sticks,Stick bytes
+Pad_port,0x38,u8[8],tap_state,Double tap state for each button
+Pad_port,0x40,u8[8],tap_timer,Double tap timer for each button
+Palette_step,0x0,u8,colour_index_low,Low byte of the first colour index
+Palette_step,0x1,u8,colour_index_high,High byte of the first colour index
+Palette_step,0x2,u8,duration,Frames of the step
+Palette_step,0x3,s8,next,Jump to the next step
+Part_spot,0x180,u16,spot_x,x of the part position
+Part_spot,0x182,u16,spot_y,y of the part position
+Part_spot,0x184,u16,spot_z,z of the part position
+Particle_emitter,0x0,s8,move_style,Index of the particle motion routine
+Particle_emitter,0x1,u8,draw_mask,One bit for each source that is drawn
+Particle_emitter,0x3,u8,source_count,Number of particle sources
+Particle_emitter,0x4,u8[6],source_level,Level of each source up to 0x40
+Particle_emitter,0xB,s8,draw_style,Index of the particle drawing routine
+Particle_emitter,0xC,s32,frame_count,Frames the emitter has run
+Particle_origin,0x0,u16,pos_x,X of the source point
+Particle_origin,0x2,u16,pos_y,Y of the source point
+Particle_origin,0x4,u16,pos_z,Z of the source point
+Particle_spark,0x0,u8*,source_point,Point the particle starts from
+Particle_spark,0x4,u8,state,0 to start and 1 alive and 2 stopped
+Particle_spark,0x5,u8,age,Frames alive
+Particle_spark,0x6,s16,life_left,Frames left to live
+Particle_spark,0x8,u16,size,Size of the sprite
+Particle_spark,0xA,u16,pos_x,X of the particle
+Particle_spark,0xC,u16,pos_y,Y of the particle
+Particle_spark,0xE,u16,pos_z,Z of the particle
+Path_node,0x4,s16,pos_x,X of the node
+Path_node,0x6,s16,pos_z,Z of the node
+Path_node,0x8,s16,width,Width of the box around the node
+Path_node,0xA,s16,depth,Depth of the box around the node
+Path_node,0xC,s8[4],exits,Node index for each way out or -1
+Pl_shot_hit,0xC4,u32,hit_word,Hit reply of the shot
+Player_arms,0x8,s32,state_word,Mode act and step
+Player_arms,0xBD,u8,control,Control bits
+Player_arms,0x170,s8,weapon_right_no,Weapon on the right arm
+Player_arms,0x171,s8,weapon_left_no,Weapon on the left arm
+Player_arms,0x172,s8,chosen_weapon_no,Special weapon chosen
+Player_arms,0x44E,s8,weapon_mode,Weapon mode
+Player_arms,0x44F,s8,weapon_on,Which arm weapon is on
+Player_arms,0x450,u8[3],equipped_parts,Part bytes compared on leaving the sub screen
+Player_arms,0x4F7,s8,repeat_level,Repeat level of the first weapon slot
+Player_arms,0x528,s8,weapon6_special_level,Special level of weapon 6
+Player_camera,0x14,s16,pos_x,X position
+Player_camera,0x16,s16,pos_y,Y position
+Player_camera,0x18,s16,pos_z,Z position
+Player_camera,0x56,s16,heading,Facing direction
+Player_camera,0x44D,s8,camera_distance_test,Turns on the follow camera distance test
+Player_weapon_row,0x4F5,s8,bullet_level,Bullet level
+Player_weapon_row,0x4FA,u16,ammo,Ammo left
+Point,0x0,s16,pos_x,X coordinate
+Point,0x2,s16,pos_y,Y coordinate
+Point,0x4,s16,pos_z,Z coordinate
+Point_fixed,0x0,s32,fixed_x,X in 16.16
+Point_fixed,0x4,s32,fixed_y,Y in 16.16
+Point_fixed,0x8,s32,fixed_z,Z in 16.16
+Posed_owner,0x180,u16,part0_x,X of the first model part
+Posed_owner,0x182,u16,part0_y,Y of the first model part
+Posed_owner,0x184,u16,part0_z,Z of the first model part
+Posed_owner,0x1E8,s32[8],part0_matrix,Turn of the first model part
+Queued_sprite,0x4,s32,color_code,Colour and GPU code
+Queued_sprite,0x8,s32,pos_xy,Packed x and y of the point
+Queued_sprite,0x10,s32,pos_z,Z of the point
+Rank_name,0x0,u8[8],name_chars,Characters of the name
+Save_data,0x1CE,u16,life_max,Maximum life
+Save_data,0x1D4,u8,knockdown_resist,Saved knockdown resistance
+Save_data,0x1D5,u8,move_options,Saved move options
+Save_data,0x1D6,u8,armor,Saved armor
+Save_data,0x1D8,u8,weapon_right_no,Saved right weapon number
+Save_data,0x1D9,u8,weapon_left_no,Saved left weapon number
+Save_data,0x1DE,u8,weapon_mode,Saved weapon mode
+Save_data,0x1DF,u8,weapon_on,Saved weapon on byte
+Sce_camera,0x8,u8,use_eye,Stands at the eye point
+Sce_camera,0x42,s16,heading,Whole part of the heading
+Sce_camera,0x46,s16,pitch,Whole part of the pitch
+Sce_camera,0x4A,s16,distance,Whole part of the distance
+Sce_camera,0x70,s32,eye_x,X of the standing point
+Sce_camera,0x74,s32,eye_y,Y of the standing point
+Sce_camera,0x78,s32,eye_z,Z of the standing point
+Sce_camera,0xA0,s32,origin_x,X of the origin
+Sce_camera,0xA4,s32,origin_y,Y of the origin
+Sce_camera,0xA8,s32,origin_z,Z of the origin
+Sce_spawned,0x2,u8,kind,Object kind
+Sce_spawned,0x6,u8,enable,Enable bits
+Sce_spawned,0x14,s32,pos_xy,X and y position
+Sce_spawned,0x18,u16,pos_z,Z position
+Sce_spawned,0x1C,s32,fixed_x,X in 16.16
+Sce_spawned,0x20,s32,fixed_y,Y in 16.16
+Sce_spawned,0x24,s32,fixed_z,Z in 16.16
+Sce_spawned,0x38,s32,small_xy,X and y of a small object
+Sce_spawned,0x3C,s32,small_z_param,Z and parameter of a small object
+Sce_spawned,0x54,s16,pitch,Pitch
+Sce_spawned,0x56,u16,heading,Facing direction
+Sce_spawned,0x58,s16,roll,Roll
+Scene_cue_row,0x0,u8,shot,Shot number
+Scene_cue_row,0x1,u8,part,Part number
+Scene_cue_row,0x2,s16,duration,Frames the cue lasts
+Scene_cue_row,0x4,u8*,routine,Routine of the cue
+Scene_cue_row,0x8,u8,next_shot,Shot number of the next cue
+Scene_cue_row,0x9,u8,next_part,Part number of the next cue
+Scene_face,0x0,s16,fade_timer,Frames of the fade in
+Scene_face,0x2,s16,start_frame,Start frame of the next animation
+Scene_face,0x4,u8*,frames_a,Frame list of the first track
+Scene_face,0x8,u8*,frames_b,Frame list of the second track
+Scene_face,0xC,s8,picture_a,Picture shown on the first track
+Scene_face,0xD,s8,prev_picture_a,Picture shown last on the first track
+Scene_face,0xE,s8,index_a,Position in the first list
+Scene_face,0xF,s8,picture_b,Picture shown on the second track
+Scene_face,0x10,s8,prev_picture_b,Picture shown last on the second track
+Scene_face,0x11,s8,index_b,Position in the second list
+Scene_face,0x12,s8,has_shadow,Set when a shadow is drawn
+Scene_lead_body,0xE,s8,lift_table_row,Picks the row of lift heights
+Scene_lead_body,0x98,u8*,anim_step,Current animation step
+Scene_lead_body,0x180,s16,joint0_x,World position of joint 0 (x)
+Scene_lead_body,0x182,s16,joint0_y,World position of joint 0 (y)
+Scene_lead_body,0x184,s16,joint0_z,World position of joint 0 (z)
+Scene_lead_body,0x198,s16,joint3_x,World position of joint 3 (x)
+Scene_lead_body,0x19A,s16,joint3_y,World position of joint 3 (y)
+Scene_lead_body,0x19C,s16,joint3_z,World position of joint 3 (z)
+Scene_lead_body,0x1A0,s16,joint4_x,World position of joint 4 (x)
+Scene_lead_body,0x1A2,s16,joint4_y,World position of joint 4 (y)
+Scene_lead_body,0x1A4,s16,joint4_z,World position of joint 4 (z)
+Scene_lead_body,0x1B8,s16,joint7_x,World position of joint 7 (x)
+Scene_lead_body,0x1BA,s16,joint7_y,World position of joint 7 (y)
+Scene_lead_body,0x1BC,s16,joint7_z,World position of joint 7 (z)
+Scene_task,0x2,s8,step,Step of the task
+Scene_task,0x8,s16,timer,Frames left of a wait
+Screen_fade,0x1,s8,fade_step,0 fading in 1 fading out 2 waiting
+Screen_fade,0x4,u8,timer_low,Cleared when the fade starts
+Screen_fade,0x8,s16,covered,Screen cover is on
+Screen_fade,0xA,s16,direction,1 fading in
+Screen_fade,0xC,u16,speed_or_wait,Level change per frame then frames left to wait
+Screen_fade,0xE,u16,level,Brightness of the cover
+Script_entry,0x0,u8,cell,Texture cell to show
+Script_entry,0x2,s16,hold_frames,Frames to hold and zero or less goes back
+Shadow_caster,0x14,u16,pos_x,X position
+Shadow_caster,0x16,s16,pos_y,Y position
+Shadow_caster,0x18,u16,pos_z,Z position
+Shadow_caster,0x56,u16,heading,Facing direction
+Shadow_caster,0x76,s8,ridden,Shadow stays at the own height when set
+Shifted_obj,0x0,u8,flags,Bit 2 picks which position moves
+Shifted_obj,0x1C,u16,effect_x,X moved when bit 2 is clear
+Shifted_obj,0x20,u16,effect_z,Z moved when bit 2 is clear
+Shifted_obj,0x38,u16,small_x,X moved when bit 2 is set
+Shifted_obj,0x3C,u16,small_z,Z moved when bit 2 is set
+Shot06_launch,0x64,u16,launch_heading,Heading it is thrown along
+Shot06_launch,0x9C,s32,launch_speed,Forward speed before set up
+Shot06_launch,0xA0,s32,launch_lift,Upward speed before set up
+Shot2D_emitter,0xBC,s32,hit_word,Hit word of its sphere
+Shot33_fog,0x14,s16,to_red,Far colour red at the end
+Shot33_fog,0x16,s16,to_green,Far colour green at the end
+Shot33_fog,0x18,s16,to_blue,Far colour blue at the end
+Shot33_fog,0x1A,s16,to_near,Fog start distance at the end
+Shot33_fog,0x2C,s16,from_red,Far colour red at the start
+Shot33_fog,0x2E,s16,from_green,Far colour green at the start
+Shot33_fog,0x30,s16,from_blue,Far colour blue at the start
+Shot33_fog,0x32,s16,from_near,Fog start distance at the start
+Small_obj00_watcher,0x18,u8*,current_zone,Zone record the player is in
+Small_obj00_watcher,0x1C,s8,current_zone_id,Id of that zone or -1 for none
+Small_obj03_fall,0xC,u8,shake_timer,Frames of the later shake
+Small_obj03_fall,0x44,s32,fall_speed_fixed,Falling speed in 16.16
+Small_obj03_height,0xC,u8,shake_timer,Frames of the later shake
+Small_obj03_height,0x44,s32,height_fixed,Kept y in 16.16
+Small_obj03_slide,0x44,s32,slide_z_fixed,Kept z in 16.16
+Small_obj03_spin,0x44,s32,spin_angle,Angle about Y in 16.16
+Small_obj08_barrier,0xC,s32,old_block_model,Model first on the map block
+Small_obj08_barrier,0x2C,s32,swap_block_model,Model to put on the map block
+Small_obj08_panel,0xC,s32,old_block_model,Model first on the map block
+Small_obj08_panel,0x2C,s32,swap_block_model,Model to put on the map block
+Small_obj08_panel,0x34,s32,block_swapped,Set while the map block has the other model
+Small_obj08_signal,0x34,u16,watched_flag,Story flag the signal shows
+Small_obj08_target,0x30,s32,fall_heading,Heading it was hit from and topples by
+Small_obj0D_debris,0xE,s16,spin_heading,Angle about Y
+Small_obj0D_debris,0x10,s16,spin_roll,Angle about Z
+Small_obj0D_debris,0x44,s32,speed_y_fixed,Vertical speed in 16.16
+Small_obj17_barrier,0xB,u8,sink_sound_played,Set once the sinking sound has played
+Small_obj17_barrier,0x2C,s32,height_scale,Height scale of the matrix
+Small_obj17_barrier,0x30,s32,hit_word,Hit word of its sphere
+Small_obj17_barrier,0x48,u8*,sealed_object,Kind 0x16 object freed with it
+Small_obj17_lift,0xB,u8,save_slot,Picks which saved height it uses
+Small_obj17_lift,0xD,s8,ride_frames,Frames counted down while leaving the area
+Small_obj17_lift,0xE,s8,rise_speed,Height added each frame
+Small_obj17_lift,0x2C,s32,start_height,Height it rises and sinks from
+Small_obj17_lift,0x30,s16,model_pitch,Angle about X
+Small_obj17_lift,0x32,s16,model_heading,Angle about Y
+Small_obj17_lift,0x34,s16,model_roll,Angle about Z
+Small_obj17_switch,0x2C,s32,height_scale,Height scale of the matrix
+Small_obj17_switch,0x48,s32,hit_word,Hit word of its sphere
+Small_obj17_turner,0x30,s16,model_pitch,Angle about X
+Small_obj17_turner,0x32,s16,model_heading,Angle about Y
+Small_obj17_turner,0x34,s16,model_roll,Angle about Z
+Small_obj19_top,0x44,u8*,bottom_object,Container it came off
+Small_obj23_flying,0x48,s32,fly_y_fixed,Height in 16.16
+Small_obj23_flying,0x4C,s32,fly_speed_fixed,Upward speed in 16.16
+Small_obj27_barrier,0xB,u8,sink_sound_played,Set once the sinking sound has played
+Small_obj27_barrier,0x2C,s32,height_scale,Height scale of the matrix
+Small_obj27_barrier,0x30,s32,hit_word,Hit word of its sphere
+Small_obj27_barrier,0x48,u8*,sealed_object,Kind 0x16 object freed with it
+Small_obj27_lift,0xB,u8,save_slot,Picks which saved height it uses
+Small_obj27_lift,0xD,s8,ride_frames,Frames counted down while leaving the area
+Small_obj27_lift,0xE,s8,rise_speed,Height added each frame
+Small_obj27_lift,0x2C,s32,start_height,Height it rises and sinks from
+Small_obj27_lift,0x30,s16,model_pitch,Angle about X
+Small_obj27_lift,0x32,s16,model_heading,Angle about Y
+Small_obj27_lift,0x34,s16,model_roll,Angle about Z
+Small_obj27_switch,0x2C,s32,height_scale,Height scale of the matrix
+Small_obj27_switch,0x48,s32,hit_word,Hit word of its sphere
+Small_obj27_turner,0x30,s16,model_pitch,Angle about X
+Small_obj27_turner,0x32,s16,model_heading,Angle about Y
+Small_obj27_turner,0x34,s16,model_roll,Angle about Z
+Small_obj28_sprite,0x18,s32,sprite_color,Colour of the sprite
+Small_obj28_sprite,0x1C,s16,sprite_x,Sprite x
+Small_obj28_sprite,0x1E,s16,sprite_y,Sprite y
+Small_obj28_sprite,0x20,s16,sprite_z,Sprite z
+Small_obj28_sprite,0x22,u8,sprite_u,Texture u corner
+Small_obj28_sprite,0x23,u8,sprite_v,Texture v corner
+Small_obj28_sprite,0x24,s16,y_offset,Height taken off sprite y
+Small_obj28_sprite,0x26,s16,x_offset,X offset from the size table
+Small_obj2D_barrier,0x2C,s32,height_scale,Height scale of the matrix
+Small_obj2D_barrier,0x48,u8*,spawned_object,Small object of kind 0x16 made at init
+Small_obj2D_lift,0x2C,s32,start_height,Height the lift travel is measured from
+Small_obj2D_switch,0x2C,s32,height_scale,Height scale of the matrix
+Small_obj2D_switch,0x48,s32,hit_word,Hit reply cleared each frame
+Solid_mover,0x7C,s16,solid_result,Result of the last solid test
+Sound_placed_request,0x0,u8,placement,1 for a placed sound
+Sound_placed_request,0x4,s16,source_x,X of the source
+Sound_placed_request,0x8,s16,source_z,Z of the source
+Sound_request,0x2,s16,sound_code,Sound number
+Sound_request,0x4,s32,replay_arg,Zero keeps the same song playing
+Sound_state,0x8,s16,effect_volume,Sound effect volume
+Sound_state,0x10,s16,effect_fade,Fade of the effect volume
+Sound_state,0x12,s16,music_fade,Fade of the music volume
+Spark_particle,0x0,u8*,origin,point the spark starts from
+Spark_particle,0x4,u8,state,0 new and 1 moving and 2 stopped
+Spark_particle,0x5,u8,age,count that darkens the spark
+Spark_particle,0x6,u16,life,frames left
+Spark_particle,0x8,u16,size,size of the sprite
+Spark_particle,0xA,u16,pos_x,x of the spark
+Spark_particle,0xC,s16,pos_y,y of the spark
+Spark_particle,0xE,s16,pos_z,z of the spark
+Spark_streams,0x0,s8,move_no,which spark movement is used
+Spark_streams,0xC,u16,shown_mask,one bit per stream that is drawn
+Spark_streams,0xE,s8,draw_no,which spark drawing is used
+Spark_streams,0x12,u16,frame_count,frames since the streams started
+Spark_streams,0x14,s32,color,colour passed to the drawing
+Spawn_place,0x0,s16,pos_x,X position
+Spawn_place,0x2,s16,pos_y,Y position
+Spawn_place,0x4,u16,pos_z,Z position
+Spawn_place,0x6,u16,heading,Facing direction
+Spawn_record,0x1,u8,actor_kind,Kind of actor
+Spawn_record,0x2,u8,routine,Routine number
+Spawn_record,0x4,u8,variant,Variant
+Spawn_record,0x8,s32,spawn_param,Word copied to offset 0xC
+Spawn_record,0xC,s16,pos_x,X position
+Spawn_record,0xE,s16,pos_y,Y position
+Spawn_record,0x10,u16,pos_z,Z position
+Spawn_record,0x12,u16,heading,Facing direction
+Sprite_packet,0x4,s32,color_code,Colour and primitive code word
+Sprite_packet,0x8,s32,position_xy,X and y of the sprite
+Sprite_packet,0xC,s32,uv0_clut,First texture corner and palette
+Sprite_packet,0x10,s32,position_z,Z of the sprite
+Sprite_packet,0x14,s32,uv1_page,Second texture corner and page
+Sprite_packet,0x18,s32,size,Half width of the sprite
+Sprite_packet,0x1C,s32,uv2,Third texture corner
+Sprite_packet,0x20,s32,draw_flags,Flags read by the queue drawing
+Sprite_packet,0x24,s32,uv3,Fourth texture corner
+Task_slot_head,0x0,u16,state,Task state
+Thread_block,0x78,u32,saved_gp,Saved gp register
+Thread_block,0x94,u32,saved_status,Saved status register
+Tile_prim,0x3,u8,word_count,Length of the packet
+Tile_prim,0x4,u8,red,Red
+Tile_prim,0x5,u8,green,Green
+Tile_prim,0x6,u8,blue,Blue
+Tile_prim,0x7,u8,prim_code,Primitive code
+Tile_prim,0x8,s16,screen_x,Left
+Tile_prim,0xA,s16,screen_y,Top
+Tile_prim,0xC,s16,width,Width
+Tile_prim,0xE,s16,height,Height
+Title_motion,0x0,u8*,script,Motion script
+Title_motion,0x4,u16,script_pos,Position in the script
+Title_motion,0x6,s16,wait_frames,Frames left of the script wait
+Title_motion,0x8,s16,turn_rate,Added to the heading each frame
+Title_motion,0xA,s16,grow_x,Added to the x scale each frame
+Title_motion,0xC,s16,grow_y,Added to the y scale each frame
+Title_motion,0xE,s16,grow_z,Added to the z scale each frame
+Title_motion,0x12,u8,move_direct,Speed moves the position without the heading
+Title_motion,0x13,u8,face_no,Face the script asks for
+Title_work,0x0,u8,state,Title state
+Title_work,0x1,u8,step,Step within the state
+Title_work,0x4,s16,wait_frames,Frames left on the picture
+Title_work,0x6,s16,show_timer,Frames left of the actor show
+Title_work,0x8,u16,show_set,Actor script set of the show
+Title_work,0xA,u16,show_step,Step of the actor show
+Title_work,0xC,s8,menu_cursor,Menu entry under the cursor
+Trigger_spot,0x0,s8,routine_no,Picks the spot routine and -1 ends the list
+Trigger_spot,0x1,s8,message_no,Message the spot shows
+Trigger_spot,0x2,s8,left,Left edge in map squares
+Trigger_spot,0x3,s8,top,Top edge in map squares
+Trigger_spot,0x4,u16,width,Width in map squares
+Trigger_spot,0x6,u16,depth,Depth in map squares
+Trigger_spot,0x8,s8,step,Step of the spot routine
+Trigger_spot,0xC,s16,wait_frames,Frames counted or left to wait
+Viewer_obj,0x56,s16,heading,Facing direction
+Viewer_obj,0xC4,u16,aim_x,X looked from
+Viewer_obj,0xC6,u16,aim_y,Y looked from
+Viewer_obj,0xC8,u16,aim_z,Z looked from
+Weapon9_sprite,0xD,s8,frame_no,Number of the frame byte pair
+Weapon9_sprite,0x88,s32,sprite_texture,Texture word of the sprite
+Weapon9_sprite,0x8C,s32,sprite_color,Colour word of the sprite
+Weapon9_sprite,0x90,s16,sprite_x,X of the sprite
+Weapon9_sprite,0x92,s16,sprite_y,Y of the sprite
+Weapon9_sprite,0x94,s16,sprite_z,Z of the sprite
+Weapon9_sprite,0x96,u8,sprite_u,Texture column of the sprite
+Weapon9_sprite,0x97,u8,sprite_v,Texture row of the sprite
+Weapon9_sprite,0x98,s16,sprite_size,Size of the sprite
+Weapon_gauge_panel,0xF,u8,refill_timer,Frames counted toward the next ammo refill
+Weapon_level,0x2,s16,ammo_max,Most ammo
+Weapon_level,0x4,s16,range,Range value
+Weapon_level,0x6,s16,repeat_value,Repeat value

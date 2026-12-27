@@ -1,7 +1,14 @@
 key,offset,type,name,what
+Actor00,0x4,u8,routine,Routine number of the actor
 Actor00,0xC,s8,carrying,Non-zero while a shot is carried.
 Actor00,0xD,s8,repeat_count,Times left to repeat the current idle action.
 Actor00,0xE,s8,target_no,Number of the object the lifted shot is thrown at.
+Actor00,0x66,s16,turn_speed,Turn per frame and curve rate while idle
+Actor00,0xFB,s8,part0_hidden,Model part 0 hidden when -1
+Actor00,0x103,s8,part2_hidden,Model part 2 hidden when -1
+Actor00,0x107,s8,part3_hidden,Model part 3 hidden when -1
+Actor00,0x10B,s8,part4_hidden,Model part 4 hidden when -1
+Actor00,0x10F,s8,part5_hidden,Model part 5 hidden when -1
 Actor00,0x348,u16,work_flags,"Bit 1 action done, 4 takes hits, 8 may react to a hit, 0x10 goes after the player."
 Actor00,0x34A,u16,random,Random number drawn each frame.
 Actor00,0x34C,s16,step_timer,Frames left in the current step.
@@ -13,20 +20,31 @@ Actor00,0x364,s16[3],hit_from,Point or direction the hit came from.
 Actor00,0x36A,u16,hit_from_is_point,Bit 0 set when hit_from is a position rather than a direction.
 Actor00,0x36C,u8,sight_probe,Start of the sight probe record.
 Actor00,0x380,u8*,carried_shot,The shot being carried.
+Actor00_r1,0x66,s16,walk_turn,Turn rate while backing away
 Actor00_r1,0x348,u16,work_flags,"Bit 1 action done, 2 hit sphere on, 4 takes hits, 8 may react to a hit, 0x10 sees the player."
 Actor00_r1,0x34A,u16,random,Random number drawn each frame.
 Actor00_r1,0x352,s16,damage_sum,Hit damage added up toward a knock-away.
 Actor00_r1,0x35C,s32,hit_word,Reply of the body hit sphere with damage in the low 24 bits.
 Actor00_r1,0x364,s16,hit_from_x,First value of the place the hit came from.
 Actor00_r1,0x366,s16,hit_from_y,Second value of the place the hit came from.
+Actor00_r1,0x36C,u8,sight_probe,Start of the sight probe record
 Actor00_r1,0x37C,s16,wait_timer,Countdown run down by one each frame.
 Actor00_r1,0x37E,s16,keep_timer,Frames before the actor may be freed for distance.
 Actor00_r2,0x64,s16,turn_speed,Turn per frame toward the player while examined
 Actor00_r2,0xAD,u8,prev_anim,Animation of the last frame
+Actor00_r2,0x110,u8,face_no,Face picture number shown
 Actor00_r2,0x348,u16,work_flags,Behaviour flag bits; bit 0 reports the action done
 Actor00_r2,0x34A,s16,random,Random number drawn each frame
 Actor00_r2,0x34C,s16,step_timer,Frame count stored for the current step
 Actor00_r2,0x354,s16[3],ahead_point,Point kept 0x100 ahead of the actor at init
+Actor00_r22,0x100,u8,part2_mesh,Mesh number of model part 2
+Actor00_r22,0x110,u8,face_no,Face picture number shown
+Actor00_r4,0xC,s8,model_list,Picks which model list is loaded
+Actor00_r4,0xD,s8,talk_no,Picks the message and story flags and exit
+Actor00_r4,0x348,s32,message_no,Message of the talk block
+Actor00_r4,0x34C,s32,done_story_flag,Story flag set by the talk
+Actor00_r4,0x350,s32,test_story_flag,Story flag tested by the talk
+Actor00_r4,0x358,s32,talk_exit,Exit of the talk block
 Actor00_r5,0x64,s16,turn_rate,Most it turns in one frame while walking
 Actor00_r5,0xA6,s8,anim_mark,Cue of the current animation frame used for footstep sounds
 Actor00_r5,0x110,u8,face_no,Face picture number shown
@@ -36,6 +54,8 @@ Actor00_r5,0x36C,s16,blink_timer,Frames until the face changes
 Actor00_r5,0x374,s16,target_x,X of the point kept ahead of it at set up
 Actor00_r5,0x376,s16,target_y,Y of the point kept ahead of it at set up
 Actor00_r5,0x378,s16,target_z,Z of the point kept ahead of it at set up
+Actor00_r6,0x64,s16,turn_speed,Turn per frame toward a target
+Actor00_r6,0x66,s16,walk_turn,Turn rate while backing away
 Actor00_r6,0xA4,u8,anim_frame,Frame of the running animation.
 Actor00_r6,0x180,s16,joint0_x,X of model joint 0 in the world.
 Actor00_r6,0x182,s16,joint0_y,Y of model joint 0 in the world.
@@ -48,10 +68,17 @@ Actor00_r6,0x33C,s32,carrier_hit_word,Hit word of the shot-carrying variant with
 Actor00_r6,0x348,u16,work_flags,Work flags: 1 action done and 4 takes hits and 8 may react to a hit.
 Actor00_r6,0x34A,u16,random,New random number each frame.
 Actor00_r6,0x352,s16,damage_sum,Damage added up toward a knock-away.
+Actor00_r6,0x35C,s32,hit_word,Hit reply with damage in the low 24 bits
 Actor00_r6,0x364,u8*,held_shot,Shot the actor brings out.
 Actor00_r6,0x368,u8*,owner,Object that made the actor use a shot and is told when it is done.
+Actor00_r6,0x36C,u8,sight_probe,Start of the sight probe record
+Actor00_r6,0x37C,s16,wait_timer,Countdown of the current action
+Actor00_r7,0x64,s16,turn_speed,Turn per frame toward a target
+Actor00_r7,0xAD,u8,prev_anim,Animation of the last frame
 Actor02,0xD,s8,owner_id,Object id of the owner looked up at init
+Actor02,0x64,u16,scratch_half,Hit heading or running sum of pick weights
 Actor02,0x66,s16,turn_speed,Turn per frame toward the player
+Actor02,0xA6,s8,anim_mark,Event mark of the animation frame
 Actor02,0x328,u16,work_flags,Behaviour flag bits for action done and damage and death
 Actor02,0x32A,u16,random,Random number of this frame
 Actor02,0x32C,s16,action_timer,Frames left in the current step
@@ -60,15 +87,22 @@ Actor02,0x332,s16,damage_sum,Recent damage added up toward a stagger
 Actor02,0x33C,u32,hit_word,Hit reply with damage in the low 24 bits
 Actor02,0x344,s16[3],hit_vector,Contact point or direction of the hit
 Actor02,0x34A,u16,hit_flags,Bit 0 says the hit vector is a contact point
+Actor02,0x34C,u8,sight_probe,Start of the sight probe record
 Actor02,0x360,s16,death_fuse,Frames from death to the explosion
 Actor02,0x368,u8*,owner,Object that owns this actor
 Actor02,0x36C,u8*,part_first,First of the owner's two parts
 Actor02,0x370,u8*,part_second,Second of the owner's two parts
+Actor02,0x374,s32,scratch_word,Damage of this frame or row of the weighted pick
 Actor02,0x380,u8*,target,Player object the actor runs and turns toward
 Actor02,0x384,s32,map_hit,Result bits of the last map collision
 Actor03,0xB,u8,bounce_index,Position in the knock back bounce table
 Actor03,0xE,u8,next_action,Action to take after the turn action
+Actor03,0x1A,u16,placed_wake_flag,Story flag number given by the placement
 Actor03,0x66,s16,turn_speed,Turn added to the heading each frame while walking
+Actor03,0xA6,s8,anim_mark,Event mark of the animation frame
+Actor03,0x180,s16,joint0_x,X of model joint 0
+Actor03,0x182,s16,joint0_y,Y of model joint 0
+Actor03,0x184,s16,joint0_z,Z of model joint 0
 Actor03,0x328,u16,work_flags,Behaviour flag bits for action done and damage and sight
 Actor03,0x32A,u16,random,Random number of this frame
 Actor03,0x32C,s16,action_timer,Frames left in the current action
@@ -77,6 +111,7 @@ Actor03,0x330,s16,contact_attack,Attack carried on the body hit sphere with 0 fo
 Actor03,0x332,s16,damage_sum,Recent damage added up toward a stagger
 Actor03,0x334,s16[3],hit_point,Centre of the body hit sphere
 Actor03,0x33C,u32,hit_word,Hit reply with damage in the low 24 bits
+Actor03,0x34C,u8,sight_probe,Start of the sight probe record
 Actor03,0x35C,s16,shoot_rest,Frames before it may shoot again
 Actor03,0x35E,s16,near_wait,Frames before the close attack may start again
 Actor03,0x360,s16,death_fuse,Frames from death to the blast
@@ -84,7 +119,9 @@ Actor03,0x362,u16,wake_flag,Story flag that wakes a waiting actor
 Actor03,0x36C,s16,turn_step,Turn applied this frame
 Actor03,0x374,u8*,spawned_shot,Shot the actor last fired
 Actor04,0x66,s16,turn_rate,Added to the heading each frame of a walk.
+Actor04,0xA6,s8,anim_mark,Event mark of the animation frame
 Actor04,0xAD,u8,prev_anim_no,Animation number before this frame's routine.
+Actor04,0x108,u8,part4_mesh,Mesh number of model part 4
 Actor04,0x180,s16,joint0_x,X of model joint 0 in the world.
 Actor04,0x182,s16,joint0_y,Y of model joint 0 in the world.
 Actor04,0x184,s16,joint0_z,Z of model joint 0 in the world.
@@ -101,23 +138,61 @@ Actor04,0x37C,s32,model_scale_x,Scale of the model along X.
 Actor04,0x380,s32,model_scale_y,Height scale of the model with 0x1000 as full.
 Actor04,0x384,s32,model_scale_z,Scale of the model along Z.
 Actor04,0x38C,s16,shadow_lift,Added to y only while the shadow is queued.
+Actor05_r1,0xD,s8,anim_request,Non-zero asks for a new animation
+Actor05_r1,0xE,s8,requested_anim,Animation to start when asked
+Actor05_r3,0x64,s16,turn_speed,Turn per frame toward the player
+Actor05_r3,0xAD,u8,prev_anim,Animation of the last frame
+Actor05_r3,0x368,u16,work_flags,Bit 1 frees the actor
+Actor05_r3,0x36A,u16,random,Random number drawn each frame
+Actor05_r3,0x36C,s16,turn_timer,Frames left turning
+Actor05_r3,0x372,s16,head_yaw,Extra turn handed to the model build
+Actor05_r3,0x374,s16,target_x,X of a point set up at start
+Actor05_r3,0x376,s16,target_y,Y of a point set up at start
+Actor05_r3,0x378,s16,target_z,Z of a point set up at start
+Actor05_r5,0xD,s8,anim_request,Non-zero asks for a new animation
+Actor05_r5,0xE,s8,requested_anim,Animation to start when asked
+Actor05_r5,0x180,s16,head_x,X of the head joint
+Actor05_r5,0x182,s16,head_y,Y of the head joint
+Actor05_r5,0x184,s16,head_z,Z of the head joint
 Actor07_r7,0x348,u16,speed_timer,Frames counted between the changes of the vertical speed
 Actor07_r7,0x34C,s32,rise_speed,Vertical speed in 16.16 while coming down or rising
 Actor07_r7,0x350,s16,joint_angle,Angle handed to the model build to turn a part
 Actor07_r7,0x352,u16,joint_speed,Step by which the joint angle changes each frame
 Actor07_r7,0x354,u16,joint_timer,Frames counted so the joint speed grows every fourth one
+Actor08,0x348,s16,aim_pitch,Base pitch copied to the rotation
+Actor08,0x34A,s16,aim_heading,Base heading copied to the rotation
+Actor08,0x34C,s16,aim_roll,Base roll copied to the rotation
+Actor08,0x350,s32,hit_word,Reply of the hit sphere
 Actor09_r4,0x64,s16,turn_rate,Step given to the turn each frame
 Actor09_r4,0x348,u16,action_flags,Bit 1 says the action is done and bit 2 that the actor may be examined
 Actor09_r4,0x34A,u16,random_value,Random bits that set the length of the next wait while talking
 Actor09_r4,0x34C,s16,anim_timer,Frames left before the next talking animation
 Actor09_r4,0x354,s16[3],face_point,Point ahead of the start that the actor turns to face
+Actor0A_r1,0x32C,u16,state_flags,Bit 1 set while the boss can lose life
+Actor0A_r4,0x4A,s16,heading_spin,Whole part of the 16.16 value copied to heading
+Actor0A_r8,0xC,u8,wave_count,Count of the bobbing waves
+Actor0A_r8,0xAD,u8,prev_anim,Animation of the last frame
+Actor0B,0xAD,u8,prev_anim,Animation of the last frame
+Actor0C_r6,0xB,u8,behaviour_ready,Set once the picked behaviour is set up
+Actor0C_r6,0x110,u8,face_no,Face picture number shown
+Actor0C_r6,0x348,u16,work_flags,Work flags set to 1 at the start
+Actor0C_r6,0x34C,u16,frame_count,Frames since the behaviour was set up
+Actor0D_r2,0x64,s16,turn_speed,Turn per frame toward a target
 Actor0E,0xC,s8,record_index,Placement record used to make the turret
 Actor0E,0xD,u8,turret_effect_first_id,Id of the first effect of the turret
 Actor0E,0xE,u8,turret_effect_second_id,Id of the second effect of the turret
 Actor0E,0xF,u8,part_flags,Bits saying which parts and effects exist
+Actor0E,0xFB,s8,part0_hidden,Model part 0 hidden when -1
+Actor0E,0x180,s16,joint0_x,X of model joint 0
+Actor0E,0x182,s16,joint0_y,Y of model joint 0
+Actor0E,0x184,s16,joint0_z,Z of model joint 0
+Actor0E,0x188,s16,joint1_x,X of model joint 1
+Actor0E,0x18A,s16,joint1_y,Y of model joint 1
+Actor0E,0x18C,s16,joint1_z,Z of model joint 1
 Actor0E,0x328,u16,work_flags,Behaviour flag bits for taking hits and solid test
 Actor0E,0x32C,s16,action_timer,Frames left in the current step
 Actor0E,0x330,s16,contact_attack,Attack carried on the body hit sphere with 0 for none
+Actor0E,0x332,s16,countdown_timer,Counted down each frame of play mode
 Actor0E,0x33C,u32,hit_word,Hit reply with damage in the low 24 bits
 Actor0E,0x36E,u16,spin_angle,Angle added to the heading to aim effects and shots
 Actor0E,0x374,u8*,turret,Second actor made at init
@@ -125,12 +200,18 @@ Actor0E,0x378,u8*,effect_first,First effect of this actor
 Actor0E,0x37C,u8*,effect_second,Second effect of this actor
 Actor0E,0x380,u8*,turret_effect_first,First effect of the turret
 Actor0E,0x384,u8*,turret_effect_second,Second effect of the turret
+Actor0F_r2,0x64,s16,turn_speed,Turn per frame toward a target
 Actor10,0xFF,s8,part1_hidden,Model part 1 shown byte: 0 shows it and -1 hides it
 Actor10,0x103,s8,part2_hidden,Model part 2 shown byte: 0 shows it and -1 hides it
 Actor10,0x107,s8,part3_hidden,Model part 3 shown byte: 0 shows it and -1 hides it
 Actor10,0x360,s16,spin_x,Turn added to the rotation each frame (x)
 Actor10,0x362,s16,spin_y,Turn added to the rotation each frame (y)
 Actor10,0x364,s16,spin_z,Turn added to the rotation each frame (z)
+Actor11,0xE,u8,mesh_frame_count,Frames counted for the mesh swap
+Actor11,0xAD,u8,prev_anim,Animation of the last frame
+Actor11,0x114,u8,part7_mesh,Mesh number of model part 7
+Actor11,0x348,s16,anim_start_step,Step an animation starts at
+Actor11,0x34A,s16,talking,Non-zero while talking
 Actor12,0xC,s32,frame_count,Frames the particle emitter has run
 Actor13_r1,0xC,s8,message_base,Number of the first talk message of this actor
 Actor13_r1,0xA4,u8,anim_frame,Pose frame of the running animation
@@ -152,6 +233,7 @@ Actor13_r2,0x348,u16,state_flags,Action done and hit sphere and examine and side
 Actor13_r2,0x34A,u16,random,New random number each frame
 Actor13_r2,0x34C,s16,action_timer,Frames left in the current step
 Actor13_r2,0x350,u16,attack,Attack value put into the hit sphere
+Actor13_r2,0x352,s16,countdown_timer,Counted down each frame until zero
 Actor13_r2,0x354,s16,sphere_x,X of the hit sphere
 Actor13_r2,0x356,s16,sphere_y,Y of the hit sphere
 Actor13_r2,0x358,s16,sphere_z,Z of the hit sphere
@@ -161,12 +243,29 @@ Actor13_r2,0x37E,s16,target_y,Y of the point it walks or turns to
 Actor13_r2,0x380,s16,target_z,Z of the point it walks or turns to
 Actor13_r2,0x384,u16,walk_area,Current rectangle and row of the action weights
 Actor13_r2,0x386,u16,extra_yaw,Yaw added when the model is built
+Actor13_r3,0x64,s16,turn_rate,Most it turns in one frame
+Actor13_r3,0x348,u16,home_heading,Starting heading to turn back to after a talk
+Actor14,0x64,s16,turn_rate,Most it turns in one frame
+Actor14_r1,0x180,s16,joint0_x,X of the first model joint
+Actor14_r1,0x182,s16,joint0_y,Y of the first model joint
+Actor14_r1,0x184,s16,joint0_z,Z of the first model joint
+Actor14_r11,0x64,s16,turn_rate,Most it turns in one frame
+Actor14_r2,0x64,s16,turn_rate,Most it turns in one frame
+Actor14_r2,0x180,s16,joint0_x,X of the first model joint
+Actor14_r2,0x182,s16,joint0_y,Y of the first model joint
+Actor14_r2,0x184,s16,joint0_z,Z of the first model joint
+Actor16_r2,0x64,s16,turn_rate,Most it turns in one frame
+Actor19,0x1A,u16,placed_story_flag,Story flag number taken from the placement
 Actor19,0x66,s16,turn_rate,Heading change each frame while walking.
 Actor19,0xA6,u8,anim_event,Event byte of the animation frame used as the chase step distance.
 Actor19,0xAD,u8,last_anim,Animation number copied back into the animation to run.
+Actor19,0x180,s16,joint0_x,X of the first model joint
+Actor19,0x182,s16,joint0_y,Y of the first model joint
+Actor19,0x184,s16,joint0_z,Z of the first model joint
 Actor19,0x348,u16,work_flags,Bits for action done and takes hits and hit sphere and dying.
 Actor19,0x34A,u16,random,Random word drawn each frame.
 Actor19,0x34C,s16,action_timer,Frame countdown of the running action.
+Actor19,0x34E,s16,speed_timer,Frames until the walk or chase speed starts over
 Actor19,0x350,u16,attack_power,Attack value carried by the hit sphere.
 Actor19,0x352,s16,damage_pile,Damage added up toward a stagger.
 Actor19,0x354,s16,hit_sphere_x,Centre of the hit sphere (x).
@@ -175,6 +274,7 @@ Actor19,0x358,s16,hit_sphere_z,Centre of the hit sphere (z).
 Actor19,0x35C,u32,hit_word,Hit flags and damage received by the hit sphere.
 Actor19,0x364,s16[3],hit_point,Point or direction of the hit taken.
 Actor19,0x36A,u16,hit_point_is_pos,Bit 0 set means the hit point is a position.
+Actor19,0x36C,u8[16],sight_probe,Work area of the sight probe
 Actor19,0x37C,u16,story_flag,Story flag that reveals the hidden actor.
 Actor1A,0xD,s8,link_id,Object id of the base it rides or the partner of a pass
 Actor1A,0xE,u8,state_flags,Bits for alerted and pass readiness and throwing state
@@ -189,20 +289,27 @@ Actor1A,0x1A8,s16[3],right_arm_joint,Model joint of the right arm
 Actor1A,0x328,u16,act_flags,Bits for action done and player seen and other work states
 Actor1A,0x32C,s16,attack_timer,Frame countdown of the current action
 Actor1A,0x32E,s16,rider_wait,Frames before the rider may be sent up to throw again
+Actor1A,0x330,s16,anim_start,Start step cleared when an action begins
 Actor1A,0x332,s16,fire_delay,Frames before it may fire again
 Actor1A,0x35C,u8*,base,Object this actor rides
+Actor1A,0x360,s16,aim_timer,Counts down from 7 once aiming starts
 Actor1A,0x364,u8*,arm_pitches,Points to the two arm pitch angles
 Actor1A,0x368,s16,left_arm_pitch,Pitch of the left arm
 Actor1A,0x36A,s16,right_arm_pitch,Pitch of the right arm
 Actor1A,0x36C,u8*,rider,Actor that rides inside
 Actor1A,0x374,u8*,blast,Blast effect made when destroyed
 Actor1A,0x37C,u8*,target,Object it aims at which is the player
+Actor1B_r1,0x64,s16,turn_rate,Most it turns in one frame
 Actor1C,0xB,u8,drive_step,Step of the drive and back away routines
 Actor1C,0x66,s16,turn_rate,Most the heading turns toward a target in one frame
+Actor1C,0x180,s16,joint0_x,X of the first model joint
+Actor1C,0x182,s16,joint0_y,Y of the first model joint
+Actor1C,0x184,s16,joint0_z,Z of the first model joint
 Actor1C,0x308,u16,ai_flags,Bits for action done and damage and sight and backward motion
 Actor1C,0x30A,u16,frame_random,Random number drawn each frame
 Actor1C,0x30C,s16,wait_timer,Countdown of the current action
 Actor1C,0x310,s16,anim_start,Start step cleared when an action begins
+Actor1C,0x312,s16,second_timer,Counted down each frame until zero
 Actor1C,0x31C,u32,hit_word,Hit word of the hit sphere with damage in the low 24 bits
 Actor1C,0x32C,u8[16],sight_probe,Work area of the sight probe
 Actor1C,0x33C,u8*,partner,The actor of kind 0x1A made with this one
@@ -217,23 +324,36 @@ Actor1C,0x353,s8,prev_path_dir,Way out taken before the present one
 Actor1C,0x358,u16,blocked_sides,One bit for each node side that may not be taken
 Actor1C,0x35A,s16,turn_back_cooldown,Countdown before the path may be turned around again
 Actor1C,0x35C,s32,wait_life,Life used while in the waiting modes
+Actor1D_r2,0x1D8,u16,circle_turn,Turn added to the heading each frame
+Actor1D_r2,0x1DA,u16,base_y,Height it bobs about
+Actor1D_r2,0x1E0,s16,bob_phase,Frame count within the bob period
+Actor1D_r2,0x1E2,s16,bob_period,Frames in one bob
+Actor1D_r2,0x1E4,s16,bob_angle_step,Sine angle per frame of the bob
+Actor1D_r2,0x1E6,s16,bob_height,Size of the bob
 Actor1F,0xFF,s8,part1_hidden,Model part 1 shown byte: 0 shows it and -1 hides it
 Actor1F,0x180,s16,joint0_x,World position of joint 0 (x)
 Actor1F,0x182,s16,joint0_y,World position of joint 0 (y)
 Actor1F,0x184,s16,joint0_z,World position of joint 0 (z)
+Actor1F,0x208,u8[32],scaled_matrix,Matrix scaled by the model scale
 Actor1F,0x348,u16,own_flags,Flags of this actor: action done and damage and hit sphere and sight
 Actor1F,0x34A,s16,random_value,New random number every frame
 Actor1F,0x34C,s16,action_timer,Frames left in the current action
 Actor1F,0x350,u16,attack_power,Attack value of the hit sphere
+Actor1F,0x352,s16,second_timer,Counted down each frame until zero
 Actor1F,0x354,s16,hit_x,Centre of the hit sphere (x)
 Actor1F,0x356,s16,hit_y,Centre of the hit sphere (y)
 Actor1F,0x358,s16,hit_z,Centre of the hit sphere (z)
 Actor1F,0x35C,s32,hit_word,Hit taken this frame with damage in the low 24 bits
+Actor1F,0x36C,u8[16],sight_probe,Work area of the sight probe
 Actor1F,0x37C,s32,model_scale_x,Model scale factor (x)
 Actor1F,0x380,s32,model_scale_y,Model scale factor (y)
 Actor1F,0x384,s32,model_scale_z,Model scale factor (z)
 Actor20,0xC,u8,script_bits,"Bit 2 starts carried, 0x10 starts the scene part, bit 0 set on death."
+Actor20,0xA4,u8,anim_frame,Frame of the running animation
 Actor20,0xAD,u8,prev_anim_no,Animation number before this frame's action.
+Actor20,0x180,s16,joint0_x,X of the first model joint
+Actor20,0x182,s16,joint0_y,Y of the first model joint
+Actor20,0x184,s16,joint0_z,Z of the first model joint
 Actor20,0x328,u8*,carrier,Object whose position the carried actor copies.
 Actor20,0x32C,u16,work_flags,"Bit 1 pick next action, 2 takes damage, 8 hit sphere, 0x10 posed by own code, 0x100 joints spin opposite."
 Actor20,0x32E,s16,random,Random number drawn each frame.
@@ -277,6 +397,25 @@ Actor24_r1,0x34A,s16,random,New random number each frame
 Actor24_r1,0x354,s16,walk_target_x,X of the point it walks to
 Actor24_r1,0x356,s16,walk_target_y,Y of the point it walks to
 Actor24_r1,0x358,s16,walk_target_z,Z of the point it walks to
+Actor24_r2,0x64,s16,turn_rate,Most it turns in one frame
+Actor24_r2,0xAD,u8,prev_anim_no,Animation number before the action ran
+Actor24_r2,0x348,u16,act_flags,Bit 0 sends it back to action 0
+Actor24_r2,0x34A,u16,random,New random number each frame
+Actor24_r2,0x352,u16,head_yaw,Angle of the joint turned toward the player
+Actor24_r2,0x354,s16,ahead_x,X of the point kept ahead at set up
+Actor24_r2,0x356,s16,ahead_y,Y of the point kept ahead at set up
+Actor24_r2,0x358,s16,ahead_z,Z of the point kept ahead at set up
+Actor24_r3,0xD,s8,post_no,Number of the post it walks to
+Actor24_r3,0x64,s16,turn_rate,Most it turns in one frame
+Actor24_r3,0xA6,s8,anim_mark,Event mark of the running animation
+Actor24_r3,0xAD,u8,prev_anim_no,Animation number before the action ran
+Actor24_r3,0x348,u16,act_flags,Bit 0 restarts the action and bit 1 answers examine
+Actor24_r3,0x34A,u16,random,New random number each frame
+Actor24_r3,0x352,u16,head_yaw,Extra angle given to the model build
+Actor24_r3,0x354,s16,ahead_x,X of the point kept ahead at set up
+Actor24_r3,0x356,s16,ahead_y,Y of the point kept ahead at set up
+Actor24_r3,0x358,s16,ahead_z,Z of the point kept ahead at set up
+Actor24_r5,0xA4,u8,anim_frame,Frame of the running animation
 Actor25_r1,0xC,s8,target_id,Id of the object it walks to or faces
 Actor25_r1,0x64,s16,turn_rate,Most it turns in one frame
 Actor25_r1,0xA6,s8,anim_mark,Cue of the current animation frame used for step sounds
@@ -285,15 +424,46 @@ Actor25_r1,0x34A,s16,random,New random number each frame
 Actor25_r1,0x354,s16,target_x,X of the point it walks or turns to
 Actor25_r1,0x356,s16,target_y,Y of the point it walks or turns to
 Actor25_r1,0x358,s16,target_z,Z of the point it walks or turns to
+Actor25_r11,0x64,s16,turn_rate,Most it turns in one frame
+Actor25_r2,0x64,s16,turn_rate,Most it turns in one frame
+Actor25_r4,0xD,s8,anim_requested,Non zero asks for a new animation
+Actor25_r4,0xE,s8,requested_anim,Animation to start when asked
+Actor25_r4,0x180,s16,joint0_x,X of the first model joint
+Actor25_r4,0x182,s16,joint0_y,Y of the first model joint
+Actor25_r4,0x184,s16,joint0_z,Z of the first model joint
+Actor25_r5,0x64,s16,turn_rate,Turn per frame for the talk
+Actor25_r5,0x180,s16,joint0_x,X of the first model joint
+Actor25_r5,0x182,s16,joint0_y,Y of the first model joint
+Actor25_r5,0x184,s16,joint0_z,Z of the first model joint
 Actor26_r1,0xC,s8,face_id,Id of the object to turn toward
 Actor26_r1,0xD,s8,walk_id,Id of the object whose place is walked to
 Actor26_r1,0x64,s16,turn_speed,Largest turn per frame
+Actor26_r1,0xA6,s8,anim_mark,Event mark of the running animation
 Actor26_r1,0xAD,u8,prev_anim,Animation before the action ran
 Actor26_r1,0x348,u16,work_flags,Behaviour flag bits; bit 0 reports the action done
 Actor26_r1,0x34A,s16,random,Random number drawn each frame
 Actor26_r1,0x354,s16,target_x,X of the point turned or walked to
 Actor26_r1,0x356,s16,target_y,Y of the point turned or walked to
 Actor26_r1,0x358,s16,target_z,Z of the point turned or walked to
+Actor26_r2,0x64,s16,turn_rate,Most it turns in one frame
+Actor26_r3,0x64,s16,turn_rate,Most it turns in one frame
+Actor26_r4,0xD,s8,anim_requested,Non zero asks for a new animation
+Actor26_r4,0xE,s8,requested_anim,Animation to start when asked
+Actor26_r4,0x180,s16,joint0_x,X of the first model joint
+Actor26_r4,0x182,s16,joint0_y,Y of the first model joint
+Actor26_r4,0x184,s16,joint0_z,Z of the first model joint
+Actor27_r2,0xC,u8,anim_start,Start frame passed when the animation changes
+Actor27_r2,0xA4,u8,anim_frame,Frame of the running animation
+Actor27_r2,0xAD,u8,prev_anim_no,Animation number before this frame
+Actor28_r1,0x64,s16,turn_rate,Most it turns in one frame
+Actor28_r1,0xA6,s8,anim_mark,Event mark of the running animation
+Actor28_r1,0x368,u16,act_flags,Bit 0 sends it back to action 0
+Actor28_r1,0x36A,u16,random,New random number each frame
+Actor28_r1,0x36C,s16,wait_timer,Frames left in the current wait
+Actor28_r1,0x374,s16,ahead_x,X of the point kept ahead at set up
+Actor28_r1,0x376,s16,ahead_y,Y of the point kept ahead at set up
+Actor28_r1,0x378,s16,ahead_z,Z of the point kept ahead at set up
+Actor28_r2,0x64,s16,turn_rate,Most it turns in one frame
 Actor2A,0xB,u8,start_step,Counts the steps of taking control at the start of the scene
 Actor2A,0xC,s8,jump_stage,Stage of the jumping action
 Actor2A,0xD,s8,anim_index,Number of the idle or scene animation being played
@@ -302,9 +472,13 @@ Actor2A,0x180,s16,body_point_x,X of the point on the actor that the camera looks
 Actor2A,0x182,s16,body_point_y,Y of the point on the actor that the camera looks at
 Actor2A,0x184,s16,body_point_z,Z of the point on the actor that the camera looks at
 Actor2A,0x348,s32,push_player,Set when the player stands too close and must be slid away
+Actor2A_r1,0x64,s16,turn_rate,Most it turns in one frame
 Actor2C,0xAD,u8,prev_anim_no,Animation number at the start of the frame
+Actor2C,0x107,s8,part2_hidden,Shown byte of model part 2 and -1 hides it
+Actor2C,0x182,s16,joint0_y,Y of the first model joint and 8 bytes apart for the following ones
 Actor2C,0x186,s16,part_color,Colour of the first model part and 8 bytes apart for the following ones
 Actor2C,0x19E,s16,last_part_color,Colour of the fourth model part which variant 1 clears
+Actor2C,0x308,u8*,controller,Event work that spawned the actor
 Actor2C,0x30C,u8*,splash_effect,Effect started when the actor begins to rise
 Actor2C,0x31C,u16,action_flags,Bits for done and active and attack and cooldown and drive and death
 Actor2C,0x31E,s16,random_value,Random number drawn each frame
@@ -315,10 +489,18 @@ Actor2C,0x326,u16,top_speed,Top forward speed of the drive
 Actor2C,0x328,u16,circle_kind,1 or 2 for how tightly the actor circles and 0 for no circling
 Actor2C,0x32A,u16,circle_timer,Frames of circling left
 Actor2C,0x32C,s16,cooldown_timer,Frames before the player is looked for again
+Actor2C,0x32E,u16,bob_phase,Counter that drives the bobbing
+Actor2C,0x330,u16,placed_height,Height byte of the placement times 20
 Actor2C,0x334,s16,hit_x,X of the hit sphere ahead of the actor
 Actor2C,0x336,s16,hit_y,Y of the hit sphere ahead of the actor
 Actor2C,0x338,s16,hit_z,Z of the hit sphere ahead of the actor
 Actor2C,0x33C,s32,hit_word,Hit received this frame with the damage in the low 24 bits
+Actor2C,0x344,u8[16],sight_probe,Work area of the sight probe
+Actor2D,0xE,s8,mesh_swap_on,Non zero while the mesh swapping runs
+Actor2D,0xF,u8,mesh_swap_tick,Counts frames between mesh swaps
+Actor2D,0xA4,u8,anim_frame,Frame of the running animation
+Actor2D,0xFC,u8,part1_mesh,Mesh number of model part 1
+Actor2D,0x10C,u8,part5_mesh,Mesh number of another model part
 Actor2E,0xB,u8,extend_step,Count of steps the head has reached out
 Actor2E,0x2C8,s16,start_x,Where it shot from on x
 Actor2E,0x2CA,s16,start_y,Where it shot from on y
@@ -326,12 +508,17 @@ Actor2E,0x2CC,s16,start_z,Where it shot from on z
 Actor2E,0x2D0,s32,hit_word,Hit word of the head sphere
 Actor2E,0x2D8,s32,segment_mask,One bit for each live segment
 Actor2E,0x2DC,s32,reach_steps,Length reached in half steps
+Actor2F,0xF,u8,shake_side,Toggles each frame to shake side to side
 Actor30,0xD,s8,talk_pause,Frames left before the mouth starts moving.
 Actor30,0xE,s8,talk_timer,Frames of mouth movement left.
 Actor30,0xF,u8,talk_tick,Counts frames to swap the mouth mesh every fourth one.
 Actor30,0xAD,u8,prev_anim_no,Animation number before this frame's routine.
 Actor30,0xFC,u8,part1_mesh,Mesh number of model part 1.
 Actor30,0x348,s16,anim_start,Start frame passed when the animation changes.
+Actor31,0xAD,u8,prev_anim_no,Animation number of the last frame
+Actor31,0x348,u16,work_flags,Bit 1 says the action is done
+Actor31,0x34A,s16,random,New random number each frame
+Actor31,0x354,s16[3],ahead_point,Point kept 0x100 ahead of the actor
 Actor32,0xC,s8,place_no,Which of the starting places in the table it uses.
 Actor32,0xAD,u8,prev_anim_no,Animation number that was set last.
 Actor32,0x328,u16,work_flags,Work flags: 1 action done and 2 takes hits and 4 hit this frame.
@@ -343,6 +530,7 @@ Actor32,0x338,s16,attack,Attack value from the parameter table.
 Actor32,0x33A,s16,rise_speed,Speed upward toward the target height.
 Actor32,0x33C,s16,sink_speed,Speed downward toward the target height.
 Actor32,0x348,s32,hit_word,Hit word of the hit sphere with damage in the low 24 bits.
+Actor32,0x350,u8[16],sight_probe,Work area of the sight probe
 Actor32_r2,0xC,s8,flight_kind,Placement byte that picks how it turns while flying
 Actor32_r2,0xD,s8,leg_length,Placement length of a flight leg
 Actor32_r2,0xE,s8,height_level,Placement value that sets the cruise height
@@ -357,6 +545,7 @@ Actor32_r2,0x32E,s16,leg_left,Distance left before it turns back
 Actor32_r2,0x330,s16,cruise_height,Height it flies at inside the map box
 Actor32_r2,0x332,s16,roll_step,Step in the roll table or -1
 Actor32_r2,0x340,s32,hit_word,Reply of the hit sphere with the damage in the low bits
+Actor32_r2,0x348,u8[16],sight_probe,Work area of the sight probe
 Actor32_r3,0xB,u8,sub_step,Sub step of the current flight step
 Actor32_r3,0xC,s8,formation_place,Place of this member in the formation
 Actor32_r3,0xAD,u8,prev_anim_no,Last animation number and 0xFF restarts it
@@ -371,10 +560,17 @@ Actor32_r3,0x316,s16,step_timer,Frame count of the current flight step
 Actor32_r3,0x31A,s16,sway_accel_x,X acceleration set by the flight script
 Actor32_r3,0x31C,s16,sway_accel_y,Y acceleration set by the flight script
 Actor32_r3,0x31E,s16,sway_accel_z,Z acceleration set by the flight script
+Actor32_r3,0x322,s16,sway_script_no,Which of the two sway scripts runs
 Actor32_r3,0x328,s16,home_x,X of the point it is put back at
 Actor32_r3,0x32A,s16,home_y,Y of the point it is put back at
 Actor32_r3,0x32C,s16,home_z,Z of the point it is put back at
 Actor32_r3,0x330,s32,hit_word,Hits received by the hit sphere
+Actor32_r3,0x338,u8[16],sight_probe,Work area of the sight probe
+Actor32_r4,0xB,u8,bob_count,Frame count that drives the bobbing
+Actor32_r4,0xC,s8,script_no,Which scene script it runs
+Actor32_r4,0xD,s8,moving,Non zero while it drifts
+Actor32_r4,0xE,s8,drift_y,Taken from y each moving frame
+Actor32_r4,0xF,s8,drift_z,Taken from z each moving frame
 Actor33,0xAD,u8,last_anim,Animation whose pose has already been set.
 Actor33,0xC4,s16,aim_origin_x,Point the aim tests start from (x).
 Actor33,0xC6,s16,aim_origin_y,Point the aim tests start from (y).
@@ -389,6 +585,7 @@ Actor33,0x190,s16,wreck_x,Joint position where the wreck is placed (x).
 Actor33,0x192,s16,wreck_y,Joint position where the wreck is placed (y).
 Actor33,0x194,s16,wreck_z,Joint position where the wreck is placed (z).
 Actor33,0x2F0,s32,hit_word,Hit word of the hit sphere.
+Actor33,0x300,u8[16],sight_probe,Work area of the sight probe
 Actor33,0x310,s16[3],view_shifts,View cone settings for the bearing test.
 Actor33,0x318,s32[3],aim_fixed,Fixed point output of the bearing test and aim target.
 Actor33,0x328,s16,damage_pile,Damage added up toward the hurt action.
@@ -396,6 +593,7 @@ Actor33,0x32C,s16,turret_yaw,Turret heading relative to the body.
 Actor33,0x32E,s16,action_timer,Frames left for the running action.
 Actor33,0x330,s8,tread_sound_wait,Frames until the tread sound repeats.
 Actor33,0x332,u8,body_flags,Bits for hurt and alive and player in sight.
+Actor33,0x333,u8,slide_timer,Frames left of the hurt slide
 Actor33,0x334,u8,saved_action,Action to return to after the cannon.
 Actor33,0x335,u8,saved_step,Step to return to after the cannon.
 Actor33,0x336,u8,gun_flags,Bits for the queued and running gun burst.
@@ -424,6 +622,7 @@ Actor35,0x31A,s16,sphere_offset_y,Height offset of the sphere
 Actor35,0x31C,s16,sphere_offset_z,Third offset of the sphere turned by the heading
 Actor35,0x31E,s16,sphere_radius,Radius of the hit sphere
 Actor35,0x320,s32,hit_word,Reply of the hit sphere with the damage in the low bits
+Actor35,0x328,u8[16],sight_probe,Work area of the sight probe
 Actor37,0xE,s8,turn_side,Which side the quarter turn goes to
 Actor37,0x64,s8,tint_red,Red level used to fade the colour
 Actor37,0x65,s8,tint_green,Green level used to fade the colour
@@ -446,12 +645,16 @@ Actor37,0x348,s16,sphere_x,X of the hit sphere being added
 Actor37,0x34A,s16,sphere_y,Y of the hit sphere being added
 Actor37,0x34C,s16,sphere_z,Z of the hit sphere being added
 Actor37,0x350,s32,hit_word,Reply of the body hit sphere with the damage in the low bits
+Actor37,0x368,u8[16],sight_probe,Work area of the sight probe
+Actor37,0x378,s16[3],turn_start_pos,Position stored when it stops to turn
 Actor37,0x380,s16,goal_heading,Heading it turns to
 Actor37,0x382,s16,turn_rate,Most it turns in one frame
 Actor37,0x384,u8,turn_count,Count of walk timer ends before a quarter turn
 Actor37,0x385,s8,step_timer,Frames left in the current step
 Actor37,0x386,u8,attack_cooldown,Frames before it may attack again
 Actor37,0x387,s8,fade_delay,Frames before the colour fades
+Actor37,0x395,u8,stand_attack_level,Raised then lowered during the standing attack
+Actor39_r1,0x64,s16,turn_speed,Turn speed set at setup
 Actor3B,0xC4,s16[3],aim_from,Point the bearing test and aiming measure from
 Actor3B,0x190,s16,body_point_x,X of the body point used for the hit sphere and death blast
 Actor3B,0x192,s16,body_point_y,Y of the body point used for the hit sphere and death blast
@@ -459,10 +662,16 @@ Actor3B,0x194,s16,body_point_z,Z of the body point used for the hit sphere and d
 Actor3B,0x198,s16,muzzle_x,X of the gun muzzle where shots start
 Actor3B,0x19A,s16,muzzle_y,Y of the gun muzzle where shots start
 Actor3B,0x19C,s16,muzzle_z,Z of the gun muzzle where shots start
+Actor3B,0x308,s16[3],sphere_pos,Position given to the hit sphere
+Actor3B,0x320,s16,turret_pitch,First of the turret angles
 Actor3B,0x322,s16,turret_yaw,Turret heading relative to the body
+Actor3B,0x324,s16,turret_roll,Third of the turret angles
 Actor3B,0x328,s16,gun_pitch,Pitch of the gun
 Actor3B,0x330,s32,hit_word,Hit received this frame with the damage in the low 24 bits
+Actor3B,0x338,u8[16],sight_probe,Work area of the sight probe
 Actor3B,0x348,s32,aim_distance,Player distance when the gun pitch was last worked out
+Actor3B,0x34C,s16[3],view_shifts,View cone settings for the bearing test
+Actor3B,0x354,s32[3],aim_fixed,Fixed point output of the bearing test
 Actor3B,0x364,u16,contact_attack,Attack value from the parameter table given to the hit sphere
 Actor3B,0x366,s16,shot_speed,Speed of the lobbed shot
 Actor3B,0x368,s16,gun_pitch_wanted,Pitch the gun is being turned to
@@ -472,6 +681,7 @@ Actor3B,0x36C,s8,cooldown_timer,Frames before the turret may shoot again
 Actor3B,0x36D,s8,shots_left,Shots left in the burst
 Actor3B,0x36E,u8,shot_wait_timer,Frames of pause left after a shot
 Actor3B,0x370,s8,sound_timer,Frames before the turning sound plays again
+Actor3D,0xA4,u8,anim_frame,Animation frame tested for footfalls
 Actor3D,0x358,s32,sight_seen,Result of the sight probe check this frame
 Actor3D,0x35C,s32,map_flags,Bits for wall and on ground and move undone at a change of floor height
 Actor3D,0x360,s16,hit_x,X of the hit sphere centre
@@ -495,11 +705,16 @@ Actor3E,0x368,s32,hit_word,Hit word of its sphere
 Actor3E,0x370,s32,attack_word,Attack of its sphere and 0 while not attacking
 Actor3E,0x376,u16,wait_timer,Countdown of the waiting action
 Actor3E,0x378,u16,fly_timer,Countdown of the flying and chasing actions
+Actor3F,0xFC,u8,part1_mesh,Mesh number of model part 1
 Actor40,0xB,u8,shot_side,Which side the homing attack is firing from
 Actor40,0xC,s8,owner_id,Id of the actor it rides on
 Actor40,0xD,u8,turn_request,Bit set by the owner to make it turn
 Actor40,0xE,s8,hit_flash,Set by the owner on a body hit to flash the parts
 Actor40,0x73,u8,contact_attack,Contact attack taken from the parameter row
+Actor40,0xA6,u8,anim_marks,Marks of the animation
+Actor40,0x180,s16[20],joint_pos,Five joint records of x y z and colour
+Actor40,0x2C8,u8*[2],gun_smoke,Smoke emitter of each broken gun
+Actor40,0x300,u8[16],sight_probe,Work area of the sight probe
 Actor40,0x310,u8*,held_shot,Homing shot being held
 Actor40,0x314,s32[3],temp_fixed,Fixed point position used while working out points
 Actor40,0x324,s16[3],temp_point,Short position used while working out points
@@ -518,6 +733,10 @@ Actor41,0xC,s8,rider_id,Object id of the actor 0x40 riding it
 Actor41,0x73,u8,contact_attack,Attack value of the body hit spheres
 Actor41,0xA6,u8,anim_marks,Mark bits of the present animation frame
 Actor41,0xAD,u8,anim_prev,Animation number last asked for
+Actor41,0xC4,s16[3],aim_from,Point the bearing test starts from
+Actor41,0x180,s16[32],joint_pos,Eight joint records of x y z and colour
+Actor41,0x2F4,s32[3],scratch_fixed,Fixed point scratch for aim tests and scale
+Actor41,0x30C,s16[3],scratch_vector,Scratch for route target and angles and offsets
 Actor41,0x314,s32,hit_word,First of the four hit words
 Actor41,0x31C,s32,hit_word_2,Second of the four hit words
 Actor41,0x324,s32,hit_word_3,Third of the four hit words
@@ -540,6 +759,9 @@ Actor41,0x367,u8,route_point,Index of the route point
 Actor41,0x368,u8,turn_speed,Turn per frame toward the route point
 Actor41,0x369,u8,turn_fraction,Tenths carried over when the turn speed is raised
 Actor41,0x36A,u8,blast_sound_done,Set once the dying sound has played
+Actor42_r1,0xD,s8,anim_request,set to start the next animation
+Actor42_r1,0xE,s8,next_anim,animation to start when asked
+Actor43,0xA4,u8,anim_frame,frame of the running animation
 Actor43,0x188,s16,muzzle_x,Joint position shots start from (x).
 Actor43,0x18A,s16,muzzle_y,Joint position shots start from (y).
 Actor43,0x18C,s16,muzzle_z,Joint position shots start from (z).
@@ -566,7 +788,10 @@ Actor48,0xC,s8,owner_id,Id of the boss it belongs to
 Actor48,0xD,s8,carrier_id,Id of the object it hangs from
 Actor48,0xE,u8,orders,Order bits set by the boss
 Actor48,0x73,u8,contact_attack,Contact attack taken from the parameter row
+Actor48,0xA6,u8,anim_mark,Event mark of the running animation
 Actor48,0xAD,u8,prev_anim,Animation of the last frame
+Actor48,0x160,s32[4],root_matrix_rot,first half of the matrix taken from the carrier
+Actor48,0x170,s32[4],root_matrix_pos,second half of the matrix taken from the carrier
 Actor48,0x320,s32,hit_word_first,Reply of the first hit sphere cleared each frame
 Actor48,0x328,s32,hit_word_second,Reply of the second hit sphere cleared each frame
 Actor48,0x330,s32,hit_word_third,Reply of the third hit sphere cleared each frame
@@ -579,6 +804,8 @@ Actor4A_r1,0xE,s8,anim_request,Set when the scene wants the new animation
 Actor4A_r1,0x358,u8,table_anim,Animation of the current table entry
 Actor4A_r1,0x359,u8,anim_timer,Frames left of the current table entry
 Actor4A_r1,0x35A,u8,anim_index,Entry of the animation table
+Actor4A_r2,0xC,s8,talk_wait,frames left before the next talk step
+Actor4B,0xA4,u8,anim_frame,frame of the running animation
 Actor4B,0xAD,u8,last_anim,Animation number at the start of the frame.
 Actor4B,0xC4,s16,aim_origin_x,Point the aim test starts from (x).
 Actor4B,0xC6,s16,aim_origin_y,Point the aim test starts from (y).
@@ -601,6 +828,7 @@ Actor4B,0x338,s16,hit_sphere_x,Centre of the hit sphere (x).
 Actor4B,0x33A,s16,hit_sphere_y,Centre of the hit sphere (y).
 Actor4B,0x33C,s16,hit_sphere_z,Centre of the hit sphere (z).
 Actor4B,0x340,s32,hit_word,Hit received by the hit sphere.
+Actor4B,0x350,u8,sight_probe,state of the sight probe
 Actor4E,0xB,u8,first_frame_done,Set after the first frame so that animation starts on the second
 Actor4E,0xD,s8,roam_range,Range from the start point in units of 128 with 0 for no limit
 Actor4E,0x64,s16,turn_limit,Largest turn per frame when heading home
@@ -630,6 +858,16 @@ Actor57,0x3AC,s16,turn_back_heading,Heading to turn to after a wall.
 Actor57,0x3AE,s16,damage_sum,Damage built up toward a heavy hit.
 Actor57,0x3B2,u16,random,Random number drawn each frame.
 Actor57,0x3B4,u8,state_flags,"Bit 4 heavy hit, 8 hit sphere and wall turn, 0x10 sees the player, 0x20 wanders."
+Actor58,0x34A,s16,anim_start,start value passed when an animation is set
+Actor58,0x34C,u8*,face_a_script,frame list of the first face track
+Actor58,0x350,u8*,face_b_script,frame list of the second face track
+Actor58,0x354,s8,face_a_entry,entry of the first face track
+Actor58,0x355,s8,face_a_shown,cell last shown by the first face track
+Actor58,0x357,s8,face_b_entry,entry of the second face track
+Actor58,0x358,s8,face_b_shown,cell last shown by the second face track
+Actor58,0x35A,u8,shadow_on,nonzero queues the shadow
+Actor59,0x188,s16[4],joint1_pos,position of model joint 1
+Actor59,0x190,s16[4],joint2_pos,position of model joint 2
 Actor5D,0xA4,u8,anim_frame,Present frame of the animation
 Actor5D,0xAD,u8,anim_prev,Previous animation and 0xFF restarts it to hold the pose
 Actor5D,0x34A,s16,anim_start,Start step given to the animation
@@ -638,6 +876,8 @@ Actor5D,0x350,u8,face_frame,Present cell of the face script
 Actor5D,0x351,s8,face_shown,Cell last loaded and -1 forces a load
 Actor5D,0x352,s8,face_index,Entry in the face script
 Actor5D,0x353,u8,shadow_kind,Which shadow is drawn
+Actor60,0xE,u16,turn_angle,angle the model is turned by
+Actor60,0x19E,u16,part3_color,colour of model part 3
 Actor62,0xB,u8,anim_wait,0 on the frame an animation starts and a wait count while blocked
 Actor62,0xE,s8,scale_no,Index into the scale table
 Actor62,0x64,s16,turn_rate,Turn per frame
@@ -662,6 +902,8 @@ Actor63,0x35C,u8,script_flags,Bit 1 is player noticed and bit 2 is no solid test
 Actor63,0x35D,u8,reactions_left,Jumps back it has left
 Actor63,0x35E,u16,command_timer,Frame count of the present command
 Actor63,0x360,s32,map_hit,Result of the map test
+Actor63,0x364,s16,command_arg0,walk goal x or chase stop range
+Actor63,0x366,s16,command_arg1,walk goal z or chase offset on x
 Actor63,0x368,s16,chase_offset_z,Offset from the player on z that it chases
 Actor63,0x388,s32,hit_word,Hit word of its sphere
 Actor67,0x64,s8,fade_red,Red level of the colour fade.
@@ -672,12 +914,18 @@ Actor67,0xA6,s8,anim_event,Animation mark of the current frame.
 Actor67,0xC4,s32,map_hit,Result bits of the map collision.
 Actor67,0xC8,u16,attack_power,Attack value of the current attack.
 Actor67,0xCA,u8,work_flags,Bits for attack spheres and knocked back and ignoring the floor.
+Actor67,0xCB,u8,follow_timer,frames spent following the player
 Actor67,0x180,s16,body_x,Joint position at the body (x).
 Actor67,0x182,s16,body_y,Joint position at the body (y).
 Actor67,0x184,s16,body_z,Joint position at the body (z).
+Actor67,0x1D8,s16,damage_recent,damage from recent hits
 Actor67,0x1DA,u16,random,Random word whose bit 0 picks a turning side.
 Actor67,0x1DC,u8,light_hits,Count of light hits taken in a short time.
+Actor67,0x1DD,u8,hurt_cooldown,frames in which a further light hit counts
 Actor67,0x1DE,u8,chase_timer,Frames left of the chase run.
+Actor67,0x350,s32,hit_word,reply of the body hit sphere
+Actor67,0x368,u8,sight_probe,state of the sight probe
+Actor67,0x378,s16[4],turn_start_pos,position where a wall pause turn started
 Actor67,0x380,s16,target_heading,Heading a turn goes to or starts from.
 Actor67,0x382,s16,turn_rate,Heading change each frame toward the player.
 Actor67,0x384,u8,pause_count,Animation marks counted before a quarter turn.
@@ -696,6 +944,7 @@ Big_actor00,0x440,u16,work_flags,Work flags: 1 action done and 2 takes hits and 
 Big_actor00,0x442,u16,random,New random number each frame.
 Big_actor00,0x444,s16,timer,Frame count or countdown of the current action.
 Big_actor00,0x44A,s16,damage_pile,Damage on the first limb that falls by 1 a frame.
+Big_actor00,0x4E0,u8,sight_probe,state of the sight probe
 Big_actor00,0x4F8,s16,jump_from_x,X where a jump starts.
 Big_actor00,0x4FA,s16,jump_from_y,Y where a jump starts.
 Big_actor00,0x4FC,s16,jump_from_z,Z where a jump starts.
@@ -708,6 +957,7 @@ Big_actor00,0x508,s16,view_width,First value of the view window used to test whe
 Big_actor00,0x50A,s16,view_height,Second value of the view window.
 Big_actor00,0x50C,s16,view_depth,Third value of the view window.
 Big_actor00,0x520,s32,player_dist_root,Square root of the distance to the player.
+Big_actor00,0x526,s16,lob_distance_cap,cap on the ground distance of a lob in units of 512
 Big_actor00,0x528,u8,shot_mode,Bit value 1 lobbed and bit value 2 faster with wider spread.
 Big_actor00,0x52C,u8,player_box,Box of the box table that the player is in.
 Big_actor00,0x52D,u8,spot_now,Which of the first four boxes the actor is in.
@@ -716,9 +966,14 @@ Big_actor01_r1,0xB,u8,blast_ring,Ring of death blasts being made
 Big_actor01_r1,0xD,u8,next_action,Action picked to take next
 Big_actor01_r1,0xF,u8,signals,Bits set by the actor sent out of the hatch
 Big_actor01_r1,0x64,s16,circle_speed,Speed of going round the circle; halved when the side pool runs out
+Big_actor01_r1,0xA6,s8,anim_event,cue of the current animation frame
+Big_actor01_r1,0x180,s16,joint0_x,x of model joint 0
+Big_actor01_r1,0x182,s16,joint0_y,y of model joint 0
+Big_actor01_r1,0x184,s16,joint0_z,z of model joint 0
 Big_actor01_r1,0x440,u16,work_flags,Behaviour flag bits for actions and hit spheres
 Big_actor01_r1,0x442,u16,random,Random number drawn each frame
 Big_actor01_r1,0x444,s16,action_timer,Frames left in the current step
+Big_actor01_r1,0x446,s16,ring_blast_count,blasts made in the current death ring
 Big_actor01_r1,0x454,s32,hit_word,Hit reply with damage in the low 24 bits
 Big_actor01_r1,0x474,u8*,hatch_face,Model face moved with the hatch
 Big_actor01_r1,0x478,u8*,hatch_vertex_first,First model vertex moved with the hatch
@@ -726,6 +981,7 @@ Big_actor01_r1,0x47C,u8*,hatch_vertex_second,Second model vertex moved with the 
 Big_actor01_r1,0x480,s16,attack_delay,Frames before an attack may be picked
 Big_actor01_r1,0x482,s16,model_turn,Yaw of the model away from the heading
 Big_actor01_r1,0x484,u16,face_heading,Angle the model faces
+Big_actor01_r1,0x486,s16,side_life,life pool of the six side spheres
 Big_actor01_r1,0x490,s32,hit_word_second,Hit reply of another sphere cleared each frame
 Big_actor01_r1,0x4A0,s32,hit_word_third,Hit reply of another sphere cleared each frame
 Big_actor01_r1,0x4A8,s16[3],temp_point,Short position used while working out points
@@ -740,6 +996,7 @@ Big_actor01_r1,0x536,s16,flash_count,Counter that makes the colour flash while d
 Big_actor01_r1,0x538,s16,life_shown,Copy of the life used for the messages
 Big_actor02,0xD,u8,next_act,Action to take once the current one is done
 Big_actor02,0x66,s16,turn_rate,Turn per frame toward the target
+Big_actor02,0xA4,u8,anim_frame,frame of the running animation
 Big_actor02,0xA6,s8,anim_event,Event code from the animation such as a footfall
 Big_actor02,0xAD,u8,playing_anim,Animation number now playing
 Big_actor02,0x107,s8,part3_hidden,Model part 3 shown byte: 0 shows it and -1 hides it
@@ -786,22 +1043,77 @@ Big_actor04,0x518,u16,spin_angle,Angle handed to the model build
 Big_actor04,0x51A,s16,spin_rate,Added to the spin angle while waiting
 Big_actor04,0x51C,u16,story_flag,Story flag that enables the actor
 Big_actor04,0x51E,s16,target_y,Floor or ceiling height where a jump or drop ends
+Big_actor05_r1,0x108,s8,part4_mesh,mesh number of model part 4
+Big_actor05_r1,0x114,s8,part7_mesh,mesh number of model part 7
+Big_actor05_r5,0xA4,u8,anim_frame,Frame of the running animation
+Big_actor05_r5,0xAD,u8,prev_anim_no,Animation number of the last frame
 Big_actor05_r6,0xD,s8,anim_hold,Non-zero stops the animation step
+Big_actor05_r6,0x10B,s8,part4_hidden,Model part 4 shown byte: 0 shows and -1 hides
+Big_actor05_r6,0x117,s8,part7_hidden,Model part 7 shown byte: 0 shows and -1 hides
 Big_actor05_r6,0x143,s8,part_pulse_18,-1 stops the colour pulse of part 18
 Big_actor05_r6,0x147,s8,part_pulse_19,-1 stops the colour pulse of part 19
 Big_actor05_r6,0x14B,s8,part_pulse_20,-1 stops the colour pulse of part 20
 Big_actor05_r6,0x14F,s8,part_pulse_21,-1 stops the colour pulse of part 21
+Big_actor05_r6,0x22E,u16,part21_color,Colour word of model part 21
+Big_actor05_r7,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor05_r7,0x108,u8,part4_mesh,Mesh number of model part 4
+Big_actor05_r7,0x114,u8,part7_mesh,Mesh number of model part 7
+Big_actor06,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor06,0x216,s16,part18_color,Colour word of model part 18
+Big_actor06,0x21E,s16,part19_color,Colour word of model part 19
+Big_actor06_r1,0x4E0,u16,talk_flags,Bit 2 may be examined and bit 4 talking
+Big_actor06_r1,0x4E2,u8,return_anim_no,Animation restored after the talk
+Big_actor06_r1,0x4E3,u8,talk_step,Step of the talk
+Big_actor06_r1,0x4E4,s16,return_heading,Heading turned back to after the talk
+Big_actor06_r1,0x4E6,s16,turn_speed,Largest turn each frame
+Big_actor06_r1,0x4E8,s16,wait_timer,Frames of the random wait
+Big_actor06_r1,0x4EA,s16,start_heading,Heading at set up
+Big_actor06_r2,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor06_r3,0x4E4,s8,face_a_index,Place in the first face list
+Big_actor06_r3,0x4E5,s8,face_a_wait,Frames left on the first face picture
+Big_actor06_r3,0x4E6,s8,face_b_index,Place in the second face list
+Big_actor06_r3,0x4E7,s8,face_b_wait,Frames left on the second face picture
+Big_actor06_r3,0x4E8,u8*,face_a_list,Timed picture list of the first face track
+Big_actor06_r3,0x4EC,u8*,face_b_list,Timed picture list of the second face track
+Big_actor06_r49,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor06_r50,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor06_r6,0xA4,u8,anim_frame,Frame of the running animation
+Big_actor06_r6,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor09_r11,0xAD,u8,prev_anim_no,Animation number of the last frame
 Big_actor09_r12,0xD,u8,pose_hold,Nonzero holds the current pose instead of stepping the animation
 Big_actor09_r12,0xE,u8,move_flag,Nonzero moves the scene actor along -z
+Big_actor09_r12,0x108,u8,part4_mesh,Mesh number of model part 4
+Big_actor09_r12,0x114,u8,part7_mesh,Mesh number of model part 7
 Big_actor09_r3,0x4E4,s8,face_a_index,Place in the first face list
 Big_actor09_r3,0x4E5,s8,face_a_wait,Frames left on the first face picture
 Big_actor09_r3,0x4E6,s8,face_b_index,Place in the second face list
 Big_actor09_r3,0x4E7,s8,face_b_wait,Frames left on the second face picture
 Big_actor09_r3,0x4E8,u8*,face_a_list,Timed picture list of the first face track
 Big_actor09_r3,0x4EC,u8*,face_b_list,Timed picture list of the second face track
+Big_actor09_r5,0x180,s16,body_point_x,X of the point the camera looks at
+Big_actor09_r5,0x182,s16,body_point_y,Y of the point the camera looks at
+Big_actor09_r5,0x184,s16,body_point_z,Z of the point the camera looks at
+Big_actor09_r5,0x520,u8*,partner_actor,Live actor of kind 0x2A
+Big_actor09_r5,0x524,s32,shadow_wanted,Non zero draws the shadow
+Big_actor09_r6,0x500,u16,face_flags,Bits for the face animation and talking
+Big_actor09_r6,0x502,u16,face_flags_before,Face flags of the last frame
+Big_actor09_r6,0x504,s32,face_timer_word,Cleared at set up and holds the face timer
+Big_actor09_r6,0x508,s32,talk_count_word,Cleared at set up and holds the talk count
+Big_actor09_r6,0x50C,s32,part15_picture_pair,Present and last picture of model part 15
+Big_actor09_r6,0x510,s32,part17_picture_pair,Present and last picture of model part 17
+Big_actor09_r7,0xA4,u8,anim_frame,Frame of the running animation
+Big_actor09_r7,0xA6,s8,anim_marks,Marks of the present animation frame
+Big_actor09_r7,0x4F4,u8,walk_loops,Times the walk animation has ended
+Big_actor09_r7,0x4F5,u8,hold_count,Frames the animation frame has been held
+Big_actor09_r7,0x4F6,u8,face_frame_count,Frames counted for face switching
 Big_actor0B,0xC,u8,walk_frames,Frames walked
 Big_actor0B,0xD,u8,anim_hold,Animation is not stepped while not zero
+Big_actor0B,0xA4,u8,anim_frame,Frame of the running animation
 Big_actor0B,0xAD,u8,prev_anim,Animation of the last frame
+Big_actor0B,0x10C,u8,part5_mesh,Mesh number of model part 5
+Big_actor0B,0x118,u8,part8_mesh,Mesh number of model part 8
+Big_actor0B_r1,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor0B_r11,0xAD,u8,prev_anim_no,Animation number of the last frame
 Big_actor0B_r3,0x4E4,s8,face_a_index,Place in the first face frame list.
 Big_actor0B_r3,0x4E5,s8,face_a_wait,Frames left on the first face picture.
 Big_actor0B_r3,0x4E6,s8,face_b_index,Place in the second face frame list.
@@ -838,6 +1150,7 @@ Big_actor0C,0x3C8,s16,scratch_x,Work vector for a point or a rotation (x)
 Big_actor0C,0x3CA,s16,scratch_y,Work vector for a point or a rotation (y)
 Big_actor0C,0x3CC,s16,scratch_z,Work vector for a point or a rotation (z)
 Big_actor0C,0x3D0,s32[3],scratch_fixed,Work vector for a fixed point position or a scale
+Big_actor0C,0x3DC,s32,scratch_fixed_w,Fourth word of the scratch vector
 Big_actor0C,0x3E0,u8*,charge_shot,Homing shot held while it charges
 Big_actor0C,0x424,u8[16],guns,State records of the two guns at 8 bytes each
 Big_actor0C,0x434,u8,volley_state,State of the volley attack
@@ -861,7 +1174,11 @@ Big_actor0C_r1,0x3F0,s32,zone_hit_word_3,Hit word of one hit zone
 Big_actor0C_r1,0x404,s32,zone_hit_word_4,Hit word of one hit zone
 Big_actor0C_r1,0x418,s32,zone_hit_word_5,Hit word of one hit zone
 Big_actor0C_r1,0x464,s32,attack_hit_word,Hit word of the attack sphere
+Big_actor0D,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor0D,0x440,s16,step_frames,Frames counted in the current step
+Big_actor0D,0x442,s16,hover_y,Height it hovers about
 Big_actor0D_r1,0xD,u8,next_action,Action taken when the current one reports done.
+Big_actor0D_r1,0xA6,s8,anim_marks,Marks of the present animation frame
 Big_actor0D_r1,0x188,s16[3],launch_pos,Model part position where the launched actor appears.
 Big_actor0D_r1,0x1A8,s16[3],part_a_pos,Model part position for the first hit sphere and blast.
 Big_actor0D_r1,0x1D0,s16[3],part_b_pos,Model part position for the second hit sphere and blast.
@@ -872,12 +1189,18 @@ Big_actor0D_r1,0x44C,s16,attack_delay,Frames before the next attack pick.
 Big_actor0D_r1,0x44E,u16,target_timer,Frames left of heading to the target point.
 Big_actor0D_r1,0x458,s32,hit_word,Pending hit with damage in the low 24 bits.
 Big_actor0D_r1,0x468,u8,sight_probe,Start of the sight probe record.
+Big_actor0D_r1,0x478,s16,scratch_x,Work vector for a point or a rotation (x)
+Big_actor0D_r1,0x47A,s16,scratch_y,Work vector for a point or a rotation (y)
+Big_actor0D_r1,0x47C,s16,scratch_z,Work vector for a point or a rotation (z)
+Big_actor0D_r1,0x480,s32[3],scratch_fixed,Work vector for a fixed position or a scale
+Big_actor0D_r1,0x48C,s32,scratch_fixed_w,Fourth word of the scratch vector
 Big_actor0D_r1,0x4A0,s32,part_a_hit_word,Reply of the first part hit sphere.
 Big_actor0D_r1,0x4B0,s32,part_b_hit_word,Reply of the second part hit sphere.
 Big_actor0D_r1,0x4B8,s32,map_contact,Result of the map collision each frame.
 Big_actor0D_r1,0x4BC,s32,block_ahead,Map hit code of the block ahead.
 Big_actor0D_r1,0x4C2,u16,block_check_timer,Frames before the block ahead is tested again.
 Big_actor0D_r1,0x4C4,u8*,launched_actor,Actor of kind 0x2E made by the launch action.
+Big_actor0D_r1,0x4C8,s16,launch_count,Launches since the last shooting
 Big_actor0D_r1,0x4CC,s32,target_cell,Map cell at the target point.
 Big_actor0F,0xC,s8,death_done,Set to 1 once the death is over
 Big_actor0F,0x1A8,s16,joint5_x,World position of joint 5 (x)
@@ -902,6 +1225,7 @@ Big_actor0F,0x4FC,s16,turn_center_y,Centre of the half turns in the pass (y)
 Big_actor0F,0x4FE,s16,turn_center_z,Centre of the half turns in the pass (z)
 Big_actor0F,0x502,s16,turn_angle,Angle round the turn centre
 Big_actor0F,0x504,s32[4],emitters,Effect emitter handles used while dying
+Big_actor0F_r1,0xAD,u8,prev_anim_no,Animation number of the last frame
 Big_actor11,0xC,s8,needs_sight,When 0 the player always counts as seen.
 Big_actor11,0xD,s8,is_active,While set it takes damage and has a hit sphere and can wake.
 Big_actor11,0x75,u8,was_airborne,Airborne byte of the last frame.
@@ -920,18 +1244,33 @@ Big_actor11,0x514,u16,walk_timer,Frames before the player is checked again while
 Big_actor11,0x516,u16,attack_wait,Frames before the next attack.
 Big_actor11,0x518,u16,seen_timer,Frames it has been on screen up to 30.
 Big_actor11,0x51A,s16,turn_rate,Added to the heading each frame of the turn after a charge.
+Big_actor12,0xAD,u8,prev_anim_no,Animation number of the last frame
+Big_actor12,0x3CC,u8*,spark_stream,Big actor 3 object drawing spark streams
+Big_actor12,0x3D0,u8*,spark_emitter,Actor 0x12 object drawing spark streams
+Big_actor12,0x3D4,u16,work_flags,Flags of the fight
+Big_actor12,0x3D6,u16,random_value,New random number each frame
+Big_actor12,0x3D8,s16,step_timer,Frames counted in the action step
+Big_actor12,0x3DC,s16,placed_y,Height it is put at
 Big_actor12,0x3DE,u8,shot_attack,Attack value copied to each shot
+Big_actor12,0x3E0,s16[64],spark_points,Sixteen points of the spark streams
+Big_actor12,0x460,u16[12],part_life,Life of each part
+Big_actor12,0x478,u16[12],part_life_shown,Second life value of each part
+Big_actor12,0x490,u8[96],part_hit_records,Hit records of the parts
+Big_actor12,0x4F0,u8[12],part_colors,One byte per part set to 0xFF
 Big_actor12,0x4FC,u8,act7_count,Times action 7 has run
 Big_actor12,0x4FD,u8,act8_count,Times action 8 has run
 Big_actor12,0x4FE,u8,act9_count,Times action 9 has run
 Big_actor12,0x500,u8,message_wanted,Bits of the message lines asked for
 Big_actor12,0x502,s16,frame_count,Frames counted since the fight began
+Big_actor12,0x508,u8,sight_probe,Start of the sight probe record
+Big_actor12_r3,0xC,s8,move_style,Picks how action 1 moves
 Big_actor13,0x4E0,u8*,face_script_a,Script of the first face track.
 Big_actor13,0x4E4,u8*,face_script_b,Script of the second face track.
 Big_actor13,0x4E8,s8,face_index_a,Position in the first face script.
 Big_actor13,0x4E9,s8,face_wait_a,Frames left on the first face picture.
 Big_actor13,0x4EA,s8,face_index_b,Position in the second face script.
 Big_actor13,0x4EB,s8,face_wait_b,Frames left on the second face picture.
+Big_actor13_r1,0xAD,u8,prev_anim_no,Animation number of the last frame
 Big_actor13_r2,0x1A8,s16[3],joint5_point,Position of joint 5 that the boss turns from
 Big_actor13_r2,0x1D0,s16[3],joint10_point,Position of joint 10 that the boss turns from
 Big_actor13_r2,0x440,u16,action_flags,Bits for action done and hit sphere and damage and beams and sounds played
@@ -976,8 +1315,11 @@ Big_actor14,0x439,u8,carrier_id,Object id of the actor that carries the segments
 Big_actor14,0x43A,u8,segment_id,Segment chosen to open or 0xFF for none
 Big_actor14,0x43B,u8,routine,Normal or rush or death
 Big_actor14,0x43C,u8,helper_limit,Summons while fewer helpers than this are live
+Big_actor15,0xA4,u8,anim_frame,Present frame of the animation
 Big_actor16,0xB,u8,wait_timer,Countdown of the start and death
 Big_actor16,0xA4,u8,anim_frame,Present frame of the animation
+Big_actor16,0x1D8,s16[3],part11_point,Position of part 11
+Big_actor16,0x1F8,s16[3],shot_origin,Point of part 15 that its shot grows at
 Big_actor16,0x440,s16,target_x,Saved player position on x
 Big_actor16,0x442,s16,target_y,Saved player position on y
 Big_actor16,0x444,s16,target_z,Saved player position on z
@@ -989,6 +1331,7 @@ Big_actor16,0x4DE,s16,pattern_stage,Picks the odds of the next attack
 Big_actor16,0x50E,s16,blast_group,Which three parts get blasts next
 Big_actor16,0x51C,s32,played_cries,One bit for each cry already played
 Big_actor16,0x520,s32,hard_mode,1 when the difficulty is 2 or more
+Big_actor17,0xA4,u8,anim_frame,Present frame of the animation
 Big_actor17,0x4E0,s32,map_flags,"Bit 1 wall, bit 4 move taken back."
 Big_actor17,0x4E4,s16,home_x,X of the point it jumps back to.
 Big_actor17,0x4E6,s16,home_y,Y of the point it jumps back to.
@@ -997,6 +1340,7 @@ Big_actor17,0x51C,s32,sphere_hit_word,Reply of the first hit sphere with the oth
 Big_actor17,0x54C,s32[6],sphere_attack,Attack word of each hit sphere.
 Big_actor17,0x564,s32,home_distance,Distance to home.
 Big_actor17,0x568,u16,step_timer,Walk timer and after a jump the gap to the next camera jolt.
+Big_actor17,0x56A,u16,attack_cooldown,Frames before the next attack
 Big_actor17,0x56C,u16,distance_band,Band 0 to 6 by distance to the player which sets charge speed.
 Big_actor17,0x56E,s16,hurt_request,1 asks for a flinch and -1 for death.
 Big_actor17,0x570,s16,armoured,Hits on sphere 0 do not count while set.
@@ -1009,11 +1353,16 @@ Effect00,0xF,s8,size_growth,Added to the size of a piece each frame
 Effect00,0x26,u16,pending_runs,Times the next piece is run at once
 Effect00,0x28,s32,rise_speed,Added to the y of each piece every frame
 Effect00,0x2C,u8*,emitter,Emitter that made the piece
+Effect01,0xD,s8,shown,The effect runs and draws when not zero
+Effect01,0x1C,s16,pos_x,Position on x
+Effect01,0x1E,s16,pos_y,Position on y
 Effect02,0xB,u8,frame_count,Life left on a particle or frame counter on an emitter.
 Effect02,0xD,s8,is_particle,0 for an emitter and not 0 for a particle.
 Effect02,0xE,s8,color_no,Index into the colour table.
 Effect02,0x28,s32,size_speed,Growth of the fine size each frame.
 Effect02,0x2C,s32,size_fixed,Sprite size with 8 fraction bits.
+Effect03,0xD,s8,is_particle,0 for an emitter and 1 for a particle
+Effect03,0xF,s8,size_class,Picks the height and size of the particle
 Effect05,0xB,u8,frame_count,Frames counted up by the emitter and down by a particle
 Effect05,0xC,u8,particle_kind,Effect kind given to the spawned particles
 Effect05,0xD,s8,is_particle,Zero for an emitter and set for a particle
@@ -1027,6 +1376,9 @@ Effect06,0x23,u8,tex_v,Texture v corner of the sprite.
 Effect06,0x24,s16,size,Size of the sprite.
 Effect06,0x26,u16,anim_frame,Frame of the four picture cycle.
 Effect06,0x28,u8*,owner,Object or effect this one is placed from.
+Effect06,0x2C,s16,offset_x,Offset from the parent along x
+Effect06,0x2E,s16,offset_y,Offset from the parent along y
+Effect06,0x30,s16,offset_z,Offset from the parent along z
 Effect07,0x14,s32,sprite_word,Word that picks the sprite picture.
 Effect07,0x18,s32,sprite_color,Colour word of the sprite.
 Effect07,0x22,u8,tex_u,Texture u corner of the sprite.
@@ -1037,8 +1389,16 @@ Effect07,0x28,u8*,owner,Object the sprite follows.
 Effect07,0x2C,s32,offset_x,Offset from the owner along x.
 Effect07,0x30,s32,offset_y,Offset from the owner along y.
 Effect07,0x34,s32,offset_z,Offset from the owner along z.
+Effect09,0x28,s32,pos_fixed_x,X with 16 fraction bits
+Effect09,0x2C,s32,pos_fixed_y,Y with 16 fraction bits
+Effect09,0x30,s32,pos_fixed_z,Z with 16 fraction bits
+Effect09,0x34,s32,drift_speed,Speed its sparks drift at
+Effect09,0x38,s16,drift_pitch,Pitch of the drift
+Effect09,0x3A,s16,drift_yaw,Yaw of the drift
+Effect09,0x3C,u8*,emitter,Emitter that made the spark
 Effect0B,0xD,s8,is_particle,0 for an emitter and 1 for a particle
 Effect0B,0xE,s8,life_left,Frames of life left in a particle or given by the emitter
+Effect0C,0x26,u16,use_alt_height,At 1 sprites restart at another height
 Effect0D,0x26,s16,spin_angle,Angle the sprite is turned to.
 Effect0D,0x28,u8*,owner,Emitter that made the sprite.
 Effect0D,0x2C,s32,pos_fixed_x,X position with 16 fraction bits before the sway.
@@ -1053,7 +1413,9 @@ Effect0F,0x26,s16,color_step,Amount taken off the colour each frame while shrink
 Effect10,0xB,u8,fade_level,Count that fades the colour in variant 1
 Effect10,0xC,s8,table_row,Row of the growth speed tables
 Effect10,0x18,s16,scale_x,X scale of the model matrix
+Effect10,0x1C,s32,matrix_cells_02_10,Model matrix word kept at zero
 Effect10,0x20,s16,scale_y,Y scale of the model matrix
+Effect10,0x24,s32,matrix_cells_20_21,Model matrix word kept at zero
 Effect10,0x28,s16,scale_z,Z scale of the model matrix
 Effect10,0x2C,u16,width_speed,Speed at which the model widens
 Effect10,0x2E,u16,width_accel,Change of the widening speed each frame
@@ -1061,11 +1423,15 @@ Effect10,0x30,u16,width,Width built up from the widening speed
 Effect10,0x32,u16,height_speed,Speed at which the height changes
 Effect10,0x34,u16,height_accel,Change of the height speed each frame
 Effect10,0x36,u16,height,Height built up from the height speed
+Effect10,0x38,s16,pos_x,where it is
+Effect10,0x3A,s16,pos_y,
+Effect10,0x3C,s16,pos_z,
 Effect10,0x40,s32,model_color,Colour word of the model
 Effect11,0x18,s32,sprite_color,Colour and code word of the sprite
 Effect11,0x1C,u16,pos_x,X position of the piece
 Effect11,0x1E,u16,pos_y,Y position of the piece
 Effect11,0x20,u16,pos_z,Z position of the piece
+Effect11,0x24,u16,size,Size of the sprite
 Effect11,0x28,s16,speed_x,X speed added each frame
 Effect11,0x2A,u16,speed_y,Y speed which gravity is added to
 Effect11,0x2C,s16,speed_z,Z speed added each frame
@@ -1074,6 +1440,7 @@ Effect11,0x30,s16,fade_timer,Frames of the fade
 Effect11,0x34,s32,sprite_uv_first,First texture word of the sprite
 Effect11,0x38,s32,sprite_uv_second,Second texture word of the sprite
 Effect11,0x3C,u32,sprite_uv_rest,Last two texture coordinate pairs packed in one word
+Effect12,0x28,s32,frame_count,Frames run which move the sprites
 Effect13,0xC,s8,owner_id,Id of the object that counts the live pieces
 Effect13,0xD,s8,weave_seed,Starting value of the weave count
 Effect13,0x28,s32,base_heading,Heading it flies along before the weave
@@ -1086,17 +1453,25 @@ Effect13,0x3C,u16,origin_z,Z where it started
 Effect13,0x40,u8,shade,Grey level of the sprite
 Effect13,0x41,u8,picture_no,Which sprite picture is shown
 Effect13,0x42,u16,weave_count,Counter that drives the sideways weave
+Effect14,0x44,u8*,followed_point,Point the blasts are placed around
 Effect15,0xC,s8,owner_id,Object id of the object the trail follows
 Effect15,0xD,s8,size_row,Picks the distance and lift and size of the trail
 Effect15,0xF,s8,age,Frames lived up to 64 which gates the start of each sprite
 Effect15,0x28,u8[32],sprite_slots,Sixteen pairs of flags and frame for the sprites
+Effect16,0xE,u16,frame_count,Frames along the path
+Effect16,0x38,s16,model_x,X of the model
+Effect16,0x3A,s16,model_y,Y of the model
+Effect16,0x3C,s16,model_z,Z of the model
+Effect16,0x40,s32,model_color,Colour word of the model
 Effect17,0xB,u8,brightness,Level that dims the variants above 0.
 Effect17,0xC,u8,side_bits,Bits that pick the start speed and the turning side.
 Effect17,0x2C,s16,grow_speed,Growth of the size each frame.
+Effect17,0x2E,u16,grow_accel,Change of the size growth each frame
 Effect17,0x30,s16,size,Size used to scale the model.
 Effect17,0x32,s16,length_speed,Growth of the length each frame.
 Effect17,0x34,u16,length_accel,Change of the length growth each frame.
 Effect17,0x36,s16,length,Length used to scale the model.
+Effect17,0x38,s16[3],model_pos,Position of the model
 Effect17,0x40,u32,color,Colour word of the model.
 Effect18,0xC,s8,owner_id,Id of the object the lines close in on.
 Effect18,0x28,u8[32],lines,Four line records of 8 bytes each.
@@ -1117,14 +1492,117 @@ Effect1A,0x18,s32,sprite_color,Colour word of the sprite.
 Effect1A,0x22,u8,tex_u,Texture u corner of the sprite.
 Effect1A,0x23,u8,tex_v,Texture v corner of the sprite.
 Effect1A,0x24,s16,size,Size of the sprite.
+Effect1A,0x28,s32,countdown,Frames left in the wait or flash
+Effect1B,0x38,s16,model_x,X of the model
+Effect1B,0x3A,s16,model_y,Y of the model
+Effect1B,0x3C,s16,model_z,Z of the model
+Effect1B,0x40,s32,model_color,Colour word of the model
 Effect1C,0xB,u8,brightness,Brightness used to make the sprite colour
 Effect1C,0xC,s8,owner_id,Id of the object the sprite follows
 Effect1C,0xD,s8,spawn_index,Picks the offset and timing of this sprite
 Effect1C,0xF,s8,anim_frame,Current sprite frame
 Effect1C,0x26,u16,draw_offset,Probably a draw order offset
 Effect1C,0x28,s16,fall_timer,Delay frames and then the frame of the fall
+Effect1D,0x18,s16,scale_x,X scale of the model matrix
+Effect1D,0x1C,s32,matrix_cells_02_10,Model matrix word kept at zero
+Effect1D,0x20,s16,scale_y,Y scale of the model matrix
+Effect1D,0x24,s32,matrix_cells_20_21,Model matrix word kept at zero
+Effect1D,0x28,s16,scale_z,Z scale of the model matrix
+Effect1D,0x2C,s32,matrix_shift_x,X translation of the matrix
+Effect1D,0x30,s32,matrix_shift_y,Y translation of the matrix
+Effect1D,0x34,s32,matrix_shift_z,Z translation of the matrix
+Effect1D,0x38,s16,pos_x,where it is
+Effect1D,0x3A,s16,pos_y,
+Effect1D,0x3C,s16,pos_z,
+Effect1D,0x3E,s16,size,Size of the burst
+Effect1D,0x40,s32,model_color,Colour word of the model
+Effect1D,0x44,u16,grow_speed,Growth of the size each frame
+Effect1D,0x46,u16,grow_accel,Change of the growth each frame
+Effect1F,0xC,u8,table_row,Row of the particle tables
+Effect1F,0xD,s8,is_particle,Set on a spawned particle
+Effect1F,0xE,s8,life_left,Frames of life left
+Effect1F,0xF,s8,emit_state,Emits while this is 1
+Effect20,0x28,s32,frame_count,Frames run which move the pieces
+Effect21,0xE,s8,piece_size,Starting size given to each piece
+Effect21,0xF,s8,size_growth,Added to the size of a piece each frame
+Effect21,0x26,u16,pending_runs,Times the next piece is run at once
+Effect21,0x28,s32,rise_speed,Added to the y of each piece every frame
+Effect22,0x28,s32,scroll_time,Frames the text roll has run
+Effect22,0x2C,s16,line_no,Line of the text roll
+Effect22,0x2E,s16,blank_count,Blank rows counted after the line
+Effect80,0xB,u8,spin_count,Counts frames to turn the ring
+Effect80,0xC,s8,sound_on,Plays the blast sound
+Effect80,0xD,u8,blast_row,Row of the blast size and attack
+Effect80,0xE,u8,blast_attacks,Set so that the blast attacks
+Effect80,0x18,s32[8],matrix,Model matrix
+Effect80,0x38,s16,pos_x,where it is
+Effect80,0x3A,s16,pos_y,
+Effect80,0x3C,s16,pos_z,
+Effect80,0x3E,s16,ring_size,Size of the ring
+Effect80,0x40,s32,color,Draw color
+Effect80,0x44,u16,grow_speed,Size change per frame
+Effect80,0x46,u16,grow_accel,Change of the grow speed
+Effect81,0xB,u8,frames_left,Frames of growth left
+Effect81,0x14,u8*,model,Model record of the effect
+Effect81,0x18,s32[8],matrix,Matrix that grows each frame
+Effect81,0x40,s32,color,Colour word darkened each frame
+Effect81,0x44,u8*,mesh,Pointer taken from the model record
+Effect82,0xB,u8,frame_timer,Frames left on the current picture
+Effect82,0xC,s8,sound_on,Plays the sound at init when not zero
+Effect82,0x26,u16,spin,Random spin of the sprite
+Effect83,0xB,u8,frame_timer,Frames left of the picture
+Effect83,0x14,s32,sprite_texture,Texture word
+Effect83,0x18,s32,sprite_color,Color word
+Effect83,0x1C,s16,pos_x,where it is
+Effect83,0x1E,s16,pos_y,
+Effect83,0x20,s16,pos_z,
+Effect83,0x22,u8,sprite_u,U of the picture
+Effect83,0x23,u8,sprite_v,V of the picture
+Effect83,0x24,u16,sprite_size,Size
+Effect84,0xB,u8,frame_timer,Frames left on the current picture
+Effect84,0xC,s8,size_scale,Size in sixteenths
+Effect84,0x26,u16,spin,Random spin of the sprite
+Effect85,0x26,s16,spin,Spin of the particle
+Effect85,0x28,s16,accel_x,Pull on x each frame
+Effect85,0x2A,s16,accel_y,Pull on y each frame
+Effect85,0x2C,s16,accel_z,Pull on z each frame
+Effect85,0x30,s16,speed_x,speed of the particle
+Effect85,0x32,s16,speed_y,
+Effect85,0x34,s16,speed_z,
+Effect85,0x40,s32,heading,heading it leaves against; 0xFFFF for none
+Effect86,0xB,u8,lie_timer,Timer set when the piece lands
+Effect86,0xC,u16,tumble_yaw,Turn about the y axis
+Effect86,0xE,u16,tumble_pitch,Turn about the x axis
+Effect86,0x18,s16[9],matrix,Model matrix rotation
+Effect86,0x2C,u16,speed_x,Speed on x
+Effect86,0x2E,u16,speed_y,Speed on y
+Effect86,0x30,u16,speed_z,Speed on z
+Effect86,0x32,u16,accel_x,Acceleration on x
+Effect86,0x34,u16,accel_y,Acceleration on y
+Effect86,0x36,u16,accel_z,Acceleration on z
+Effect86,0x38,s16,pos_x,X position
+Effect86,0x3A,s16,pos_y,Y position
+Effect86,0x3C,s16,pos_z,Z position
+Effect86,0x3E,u16,size,Size of the piece
+Effect86,0x40,s32,color,Draw color
+Effect86,0x44,u8*,look,Look of the piece
+Effect87,0xB,u8,timer,Countdown of the mode
+Effect87,0xC,u16,tumble_yaw,Turn about the y axis
+Effect87,0xE,u16,tumble_pitch,Turn about the x axis
+Effect87,0x18,s16[9],matrix,Model matrix rotation
+Effect87,0x2C,u16,speed_x,Speed on x
+Effect87,0x2E,u16,speed_y,Speed on y
+Effect87,0x30,u16,speed_z,Speed on z
+Effect87,0x32,u16,accel_x,Acceleration on x
+Effect87,0x34,u16,accel_y,Acceleration on y
+Effect87,0x36,u16,accel_z,Acceleration on z
+Effect87,0x38,s16,pos_x,where it is
+Effect87,0x3A,s16,pos_y,
+Effect87,0x3C,s16,pos_z,
+Effect87,0x3E,u16,size,Size of the pickup
 Effect88,0xC,u8,sound_on,Set when the explosion sound is to play
 Effect88,0x14,s32,sprite_texture,Texture word of the sprite variant
+Effect88,0x18,s32[8],matrix,Model matrix of the explosion
 Effect88,0x38,s16,pos_x,Position on x
 Effect88,0x3A,s16,pos_y,Position on y
 Effect88,0x3C,s16,pos_z,Position on z
@@ -1132,16 +1610,29 @@ Effect88,0x3E,s16,size,Size of the explosion with half of it used for the hit sp
 Effect88,0x40,s32,color,Colour word
 Effect88,0x44,s16,grow_speed,Growth speed of the size
 Effect88,0x46,s16,grow_accel,Change of the growth speed
+Eve_work01,0xB,u8,cycle_frame,Frame counter that wraps at 16
+Eve_work01,0xC,s32,scroll,Texture scroll with 12 fraction bits
+Eve_work01,0x18,s32[3],model_address,Addresses of the three models
+Eve_work03,0xC,s8,step_duration,Length of the current palette step
+Eve_work03,0xD,s8,step_timer,Frames on the current palette step
+Eve_work03,0x1C,u8*,first_step,Start of the palette step list
+Eve_work03,0x20,u8*,current_step,Current palette step
 Eve_work06,0xC,s8,frame_count,Frames on the present step
 Eve_work06,0xD,s8,strip_step,Step of the texture strip
 Eve_work06,0xF,s8,is_copy,0 for the spawner and 1 for an animating copy
 Eve_work06,0x1C,s32,model,Model whose quads are rewritten
+Eve_work07,0x1C,u8*,model,Model whose texture scrolls
+Eve_work08,0x1C,u8*,small_obj,Small object it spawned
 Eve_work09,0xB,u8,sound_step,Step of the music change
 Eve_work09,0xC,u8,line_index,Index of the next boundary line or wave
 Eve_work09,0x1C,u32,timer,Frame count
 Eve_work0A,0xB,u8,life_message_step,Which low life message comes next
 Eve_work0A,0xC,u8,gone_mask,One bit for each squad member that is gone
 Eve_work0A,0x1C,s32,wait_timer,Frame counter before the fight ends
+Eve_work0D,0x1C,u32,timer,Frames of the fade
+Eve_work0F,0x14,u8[5],tex_step,Current step of each texture animation
+Eve_work0F,0x19,u8[5],tex_wait,Frames left on each step
+Eve_work0F,0x20,u8*,model,Model whose texture animates
 Eve_work10,0xC,s8,anim_script,Number of the texture animation script
 Eve_work10,0xD,s8,anim_index,Position in the texture animation script
 Eve_work10,0xE,s8,anim_timer,Frames left of the current animation step
@@ -1154,17 +1645,43 @@ Eve_work11,0x14,u8,tex_wait_4,Wait value of the fourth texture animation
 Eve_work11,0x15,u8,tex_wait_5,Wait value of the fifth texture animation
 Eve_work11,0x1C,u8*,model_1,First model found at set up
 Eve_work11,0x20,u8*,model_2,Second model found at set up
+Eve_work12,0x14,u8[2],tex_step,Current step of each texture animation
+Eve_work12,0x16,u8[2],tex_wait,Frames left on each step
+Eve_work12,0x1C,u8*,model,Model whose texture animates
+Eve_work13,0xC,s8,box_no,Box the player is in or -1
+Eve_work13,0x14,s16,player_cell_x,Map cell of the player on x
+Eve_work13,0x18,s16,player_cell_z,Map cell of the player on z
+Eve_work15,0xC,u8,clip_no,Number of the XA clip to play
+Eve_work16,0x1C,u8*,scene_object,Object spawned from its list entry
+Eve_work17,0xC,s8,zone_no,Zone that passed its check or -1
+Eve_work17,0xD,s8,skip_zone_check,Skips looking again for the player in the zone when 1
+Eve_work17,0x14,s16,player_cell_x,Map cell of the player on x
+Eve_work17,0x18,s16,player_cell_z,Map cell of the player on z
 Shot00,0xC,s8,sound_delay,Frames until the second sound
+Shot00,0x8C,s32[8],matrix,matrix it is drawn with
+Shot00,0xB8,u8*,target_pos,point it aims at
 Shot00,0xC4,s32,hit_word,Hit reply cleared each frame
+Shot00,0xD4,s16[16],trail_positions,Four remembered positions of 8 bytes each
 Shot01,0xB,u8,life_timer,Frames left to live
 Shot01,0xE,s8,attack,Attack value given to the hit sphere
 Shot01,0xF,u8,options,Bits for animation and size and block damage and colour and life
+Shot01,0x64,s16,aim_heading,Heading the shot is sent along
 Shot01,0x9A,u16,spin,Turning angle of the plain picture
 Shot01,0xBC,s32,hit_word,Reply of the hit sphere
 Shot02,0xB,u8,sparks_left,Sparks still to finish in the charge or the burst
 Shot02,0xC,s8,charged,Set when the charge is complete
+Shot02,0x64,s16,aim_heading,Heading set when it is released
 Shot02,0xA4,s16[3],aim_direction,Direction toward the player taken when the charge completes
 Shot02,0xCC,s32,frame_count,Frames since the charge or burst began
+Shot03,0xB,u8,mode_timer,Frames left in the current mode
+Shot03,0xC,s8,near_range,Quarter of the distance at which the chase ends
+Shot03,0x7C,u16,contact,Set on a touch with a solid object
+Shot03,0x88,u8*,model,Model drawn this frame
+Shot03,0x8C,s32[8],matrix,Model matrix
+Shot03,0xAC,s16[3],model_pos,Copy of the position kept for the model
+Shot03,0xB4,s32,model_color,Color the model is drawn with
+Shot03,0xC4,s32,hit_word,Reply of the hit sphere
+Shot03,0xCC,u8*[4],frame_models,Model for each animation frame
 Shot04,0xC,s8,loop_no,Which fixed loop of route nodes it drives
 Shot04,0xD,s8,start_node,Route record it starts from
 Shot04,0x8C,s32[8],matrix,Model matrix
@@ -1176,11 +1693,13 @@ Shot04,0xD8,u8,turn_from_dir,Quarter heading at the start of the arc
 Shot04,0xD9,u8,turn_to_dir,Quarter heading after the turn
 Shot04,0xDA,u8,route_node,Route node being driven to
 Shot04,0xDB,u8,route_flags,Bits for slowing and car ahead and stopping and waiting
+Shot04,0xDC,s16,speed_limit,Speed the car may drive at
 Shot04,0xDE,u16,arc_angle,Angle gone through the quarter turn
 Shot04,0xE0,s16,node_gap,Distance to the node or a nearer car ahead
 Shot04,0xE2,s16,arc_center_x,World X of the turn centre
 Shot04,0xE4,s16,arc_center_z,World Z of the turn centre
 Shot04,0xE6,s16,loop_index,Next entry of the fixed node list
+Shot04,0xE8,s16,wait_timer,Frames a stopped car waits
 Shot05,0xC,s8,pieces_alive,Pieces made that have not ended
 Shot05,0xD,u8,piece_index,Number given to the next piece
 Shot05,0xE,u8,pieces_left,Pieces still to make
@@ -1191,18 +1710,25 @@ Shot05,0xCC,s32,aim_heading,Heading toward the player at the start
 Shot06,0xC,u8,flight_time,Frames spent flying
 Shot06,0xD,s8,rest_time,Frames spent lying before it bursts
 Shot06,0xF,s8,picture_no,Which of the six pictures is shown
+Shot06,0x64,s16,aim_heading,heading the shot is sent along
 Shot06,0x7C,s16,solid_touch,Non zero when it has touched a solid object
 Shot06,0x9C,s32,hit_word,Reply of the hit sphere and the launch speed before set up
+Shot06,0xA0,s32,launch_lift,lift from the height difference
 Shot07,0xC,s8,shot_no,Direction for variants 0 and 1 and burst number for variant 2.
 Shot07,0xD,s8,attack_bonus,Added twice to the base attack.
 Shot07,0xF,s8,base_attack,Base attack the shot carries.
 Shot07,0xBC,s32,hit_word,Reply of the hit sphere.
+Shot07,0xC0,s32,hit_word_second,Second hit word of the sphere
+Shot07,0xC4,s32,hit_word_third,Third hit word of the sphere
+Shot07,0xC8,s32,hit_word_fourth,Fourth hit word of the sphere
 Shot07,0xD0,u8,done_flags,Bit 0 ends the shot.
 Shot07,0xD1,u8,anim_frame,Frame count of the picture cycle.
 Shot07,0xD2,s16,random,Random number drawn each frame.
 Shot07,0xD4,s16,step_timer,Frame count of the current action.
+Shot07,0xD8,s16,veer_x,X past which variant 1 starts to turn
 Shot07,0xDA,s16,end_x,X at which variants 0 and 1 end.
 Shot07,0xDC,s16,attack_value,Attack value of the hit sphere.
+Shot07,0xDE,u8,slow_homing,Non zero makes variant 2 home more slowly
 Shot09,0xB,u8,life_timer,Frames left before the shot is freed
 Shot09,0xC,s8,script_speed,Placement byte that sets the speed of variant 2
 Shot09,0xD,s8,attack_value,Attack value of the hit sphere
@@ -1211,6 +1737,8 @@ Shot09,0x9C,s32,hit_word,Hit word of the shot's own sphere
 Shot0A,0xC,s8,parent_id,Id of the object the part rides on.
 Shot0A,0xD,s8,part_no,Which part of the parent it sits on.
 Shot0A,0xE,u8,part_state,"Bit 0 gone, 0x20 flash, 0x40 side it is lobbed to."
+Shot0A,0x88,u8*,model,Model copied from the parent
+Shot0A,0xB4,s32,model_color,Colour the model is drawn in
 Shot0A,0xBC,u16,part_flags,"Bit 1 back to idle, 2 check damage, 8 attack capsule, 0x10 attached, 0x40 floor shadow."
 Shot0A,0xC0,s16,step_timer,Frames left in the current step.
 Shot0A,0xC4,u8,attack_value,Attack value of the capsule.
@@ -1219,6 +1747,17 @@ Shot0A,0xF0,u8*,parent,The object it is a part of.
 Shot0A,0xF4,s32,stretch_x,X scale used while stretching.
 Shot0A,0xF8,s32,stretch_y,Y scale used while stretching.
 Shot0A,0xFC,s32,stretch_z,Z scale used while stretching.
+Shot0B,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
+Shot0B,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot0B,0xB4,s32,model_color,Colour the model is drawn in
+Shot0B,0xBC,s32,hit_word,Hit word of its sphere
+Shot0B,0xCC,u16,spin_angle,Heading the model is spun to
+Shot0B,0xCE,s16,random,Random number drawn each frame
+Shot0B,0xD0,s16,start_delay,Frames before it starts to travel
+Shot0B,0xD2,s16,travel_timer,Frames of travel left
+Shot0B,0xD4,s16,rest_timer,Frames of rest left at an end
+Shot0B,0xD6,s16,travel_speed,Speed of travel and its sign
+Shot0B,0xDA,u16,travel_heading,Heading it travels along
 Shot0C,0xC,s8,goal_no,Which goal point of the table it flies to.
 Shot0C,0xD,s8,speed_no,Which table row gives its speed.
 Shot0C,0xAC,s16,draw_x,X of the position the model or sprite is drawn at.
@@ -1233,6 +1772,7 @@ Shot0C,0xCA,s16,goal_x,X of the goal point.
 Shot0C,0xCC,s16,goal_y,Y of the goal point.
 Shot0C,0xCE,s16,goal_z,Z of the goal point.
 Shot0D,0xAC,s16[3],draw_pos,Copy of the position used for drawing.
+Shot0D,0xB4,s32,model_color,Colour the model is drawn in
 Shot0D,0xBC,u16,work_flags,"Bit 0 action done, bit 1 gives a hit sphere."
 Shot0D,0xBE,s16,random,Random number drawn each frame.
 Shot0D,0xC0,s16,step_timer,Frame count of the current action.
@@ -1283,6 +1823,7 @@ Shot11,0xF1,u8,hint_shown,Set while the hint for this hurt has been shown
 Shot11,0xF2,u8,hint_no,Which hint comes next
 Shot12,0xE,s8,leave_now,1 takes the exit at the end of this visit.
 Shot12,0xAC,s16[3],draw_pos,Copy of the position used for drawing.
+Shot12,0xB4,s32,model_color,Colour the model is drawn in
 Shot12,0xBC,s32,big_sphere_hit_word,Reply of the radius 0x100 hit sphere.
 Shot12,0xC4,s32,small_sphere_hit_word,Reply of the radius 0x60 hit sphere.
 Shot12,0xCC,u16,bob_phase,Place on the sine wave of the bobbing.
@@ -1339,9 +1880,14 @@ Shot15,0xB4,s32,draw_color,Colour word used for drawing
 Shot15,0xBC,u16,own_flags,Bit 0 is set when the action is done
 Shot15,0xBE,s16,random_value,New random number every frame
 Shot15,0xC0,s16,action_timer,Frames left in the current action
+Shot16,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
+Shot16,0xAC,s16[3],draw_pos,where it is drawn
+Shot16,0xB4,s32,model_color,colour of the model
+Shot16,0xB8,u8*,owner,object this is a piece of
 Shot1A,0xC,s8,knocked_back,Set by a knock back hit so it spins away while dying
 Shot1A,0x66,s16,fly_heading,Heading it drifts along
 Shot1A,0xB4,s32,model_color,Color the model is drawn with
+Shot1A,0xCC,u8[16],sight_probe,Work area of the sight probe
 Shot1A,0xDC,s16,bob_phase,Sine phase of the bobbing
 Shot1A,0xDE,s16,floor_y,Floor height it follows
 Shot1A,0xE0,s16,floor_offset,Height above the floor where up is negative
@@ -1349,6 +1895,27 @@ Shot1A,0xE4,s32,size,Draw size in the high half
 Shot1A,0xE8,s32,hit_word,Hits received by the hit sphere
 Shot1A,0xF0,s16,hit_from_x,X of the direction of the hit
 Shot1A,0xF4,s16,hit_from_z,Z of the direction of the hit
+Shot1B,0x73,s8,attack_value,Attack value of the hit spheres
+Shot1B,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
+Shot1B,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot1B,0xB4,s32,model_color,Colour the model is drawn in
+Shot1B,0xD4,s32,hit_word,Hit word of the spheres
+Shot1C,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
+Shot1C,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot1C,0xB4,s32,model_color,Colour the model is drawn in
+Shot1C,0xD4,s32,hit_word,Hit word of the spheres
+Shot1C,0xF4,s16,last_swing_speed,Swing speed at the previous turn
+Shot1C,0xFA,u8,swing_side,Toggles at each turn of the rocking
+Shot1C,0xFB,u8,hittable,Hit spheres are added while set
+Shot1E,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
+Shot1E,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot1E,0xB4,s32,model_color,Colour the model is drawn in
+Shot1E,0xE0,s16[3],sphere_pos,Centre of the hit sphere
+Shot1E,0xE8,s32,hit_word,Hit word of its sphere
+Shot1E,0xF0,u16,release_timer,Frames before the next actor is released
+Shot1F,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot1F,0xB4,u32,model_color,Colour the model is drawn in
+Shot1F,0xBC,u32,hit_word,Hit word of its sphere
 Shot20,0xB,u8,life_timer,Frames left to live
 Shot20,0x7C,s16,solid_hit,Nonzero after touching a solid object
 Shot20,0xC4,s32,hit_word,Hit word of its sphere
@@ -1357,6 +1924,8 @@ Shot20,0xD4,s16[4],trail_point_2,Second trail point
 Shot20,0xDC,s16[4],trail_point_3,Third trail point
 Shot20,0xE4,s16[4],trail_point_4,Fourth trail point
 Shot20,0xEC,s16[4],trail_point_5,Oldest trail point
+Shot21,0xB4,s32,model_color,Colour the model is drawn in
+Shot21,0xBC,s32,hit_word,Hit word of its sphere
 Shot22,0xB,u8,break_step,Step of the break routine
 Shot22,0xC,s8,scene_step,Step of the break scene
 Shot22,0xD,u8,effect_wait,Frames before the next effect
@@ -1365,6 +1934,9 @@ Shot22,0xAC,s16[4],floor_pos,Position on the floor set at init
 Shot22,0xB4,s32,draw_color,Colour word set at init
 Shot22,0xB8,u8*,partner,The shot spawned with it and later the blast effect
 Shot22,0xBC,s32,hit_word,Hit word of its sphere
+Shot23,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
+Shot23,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot23,0xB4,s32,model_color,Colour the model is drawn in
 Shot26,0xC,s8,colour,Balloon colour: 0 costs time and any other is one to pop
 Shot26,0xD,s8,size,Size 0 to 2 raised at each split
 Shot26,0xE,u8,wobbling,Set on a hit or bounce to run the model frames once
@@ -1388,6 +1960,19 @@ Shot28,0xBC,s32,hit_word,First of the four hit words of the sphere
 Shot28,0xC0,s32,hit_word_second,Second of the four hit words
 Shot28,0xC4,s32,hit_word_third,Third of the four hit words
 Shot28,0xC8,s32,hit_word_fourth,Fourth of the four hit words
+Shot29,0x8C,s32[8],matrix,Model matrix
+Shot29,0xAC,s16[3],model_pos,Copy of the position kept for the model
+Shot29,0xB4,s32,model_color,Colour the model is drawn in
+Shot2A,0x88,s32,sprite_texture,Palette and texture page
+Shot2A,0x8C,s32,sprite_color,GPU code and colour
+Shot2A,0x90,s16,sprite_x,Position the sprite is drawn at (x)
+Shot2A,0x92,s16,sprite_y,Position the sprite is drawn at (y)
+Shot2A,0x94,s16,sprite_z,Position the sprite is drawn at (z)
+Shot2A,0x96,u8,sprite_u,Texture corner u
+Shot2A,0x97,u8,sprite_v,Texture corner v
+Shot2A,0x98,u16,sprite_size,Size of the sprite
+Shot2A,0xCC,s16[3],sphere_pos,Centre of the hit sphere
+Shot2A,0xD4,u32,hit_word,Hit word of its sphere
 Shot2C,0xF,s8,placement_yaw,Placement byte that sets the first heading
 Shot2C,0x64,s16,spin_pitch,Pitch added each frame while flying
 Shot2C,0x66,s16,spin_heading,Heading added each frame while flying
@@ -1395,19 +1980,34 @@ Shot2C,0x8C,s32[8],matrix,Model matrix
 Shot2C,0xAC,s16[3],model_pos,Copy of the position kept for the model
 Shot2C,0xB4,s32,model_color,Color the model is drawn with
 Shot2C,0xBC,s32,hit_word,Hits received by the hit sphere
+Shot2C,0xC0,s32,hit_word_second,Second hit word of the sphere
+Shot2C,0xC4,s32,hit_word_third,Third hit word of the sphere
+Shot2C,0xC8,s32,hit_word_fourth,Fourth hit word of the sphere
 Shot2D,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
 Shot2D,0xAC,s16,draw_x,Position the model is drawn at (x)
 Shot2D,0xAE,s16,draw_y,Position the model is drawn at (y)
 Shot2D,0xB0,s16,draw_z,Position the model is drawn at (z)
 Shot2D,0xB4,s32,draw_color,Colour word used for drawing
+Shot2D,0xBC,u16,action_flags,Bit 1 says the action is done
 Shot2D,0xBE,s16,random_value,New random number every frame
 Shot2D,0xC0,s16,action_timer,Frames left in the current action
 Shot2E,0xB,u8,range_timer,Frames of flight left.
+Shot2E,0x64,s16,aim_heading,Heading the shot is fired along
+Shot2E,0x66,s16,aim_pitch,Pitch the shot is fired at
 Shot2E,0x7C,s16,solid_hit,Set when the shot touches a solid object.
 Shot2E,0xAC,s16,draw_x,X of the position the model or sprite is drawn at.
 Shot2E,0xAE,s16,draw_y,Y of the position the model or sprite is drawn at.
 Shot2E,0xB0,s16,draw_z,Z of the position the model or sprite is drawn at.
 Shot2E,0xC4,s32,hit_word,Word filled by the shot's attack capsule.
+Shot2F,0xAC,s16[3],draw_pos,Copy of the position used for drawing
+Shot2F,0xB4,u32,model_color,Colour the model is drawn in
+Shot30,0x8C,s32[8],draw_matrix,Matrix the beam is drawn with
+Shot30,0xAC,s16,draw_x,Position the model is drawn at (x)
+Shot30,0xAE,s16,draw_y,Position the model is drawn at (y)
+Shot30,0xB0,s16,draw_z,Position the model is drawn at (z)
+Shot30,0xB4,s32,model_color,Colour the model is drawn in
+Shot30,0xCC,s32[16],hit_records,Two words for each hit capsule
+Shot32,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
 Shot32,0xAC,s16,draw_x,X position used for drawing.
 Shot32,0xAE,s16,draw_y,Y position used for drawing.
 Shot32,0xB0,s16,draw_z,Z position used for drawing.
@@ -1428,6 +2028,8 @@ Shot33,0xD0,s16,aim_z,Direction of flight (z)
 Shot33,0xD4,u8*,owner,Object the shot grows on
 Shot34,0xC,s8,owner_id,Id of the object that carries the piece.
 Shot34,0xD,s8,part_no,Part of the owner that carries the piece.
+Shot34,0x88,u8*,model,Model pointer taken from the carrier
+Shot34,0xB2,s16,model_part,Part number copied from part_no
 Shot34,0xB4,u32,draw_color,Colour word the piece is drawn with.
 Shot34,0xBC,s16,work_flags,Bits for following the owner part and returning to action 0.
 Shot34,0xC0,s16,action_timer,Frame countdown of the running action.
@@ -1437,6 +2039,8 @@ Shot34,0xF4,s32,draw_scale_x,Scale of the piece along x.
 Shot34,0xF8,s32,draw_scale_y,Scale of the piece along y.
 Shot34,0xFC,s32,draw_scale_z,Scale of the piece along z.
 Shot34,0x104,s16,drop_height,Height left to fall before the piece lands.
+Shot35,0xAC,s16[3],model_pos,Copy of the position kept for the model
+Shot35,0xB4,s32,model_color,Color the model is drawn with
 Shot38,0x8C,s32[8],matrix,Model matrix
 Shot38,0xAC,s16[3],model_pos,Copy of the position kept for the model
 Shot38,0xB4,s32,model_color,Color the model is drawn with
@@ -1453,6 +2057,9 @@ Small_obj01,0xD,s8,door_no,Number of the door used for its story flag.
 Small_obj01,0x2C,s32,shut_model,Map block model while the door is shut.
 Small_obj01,0x30,s32,open_model,Map block model while the door is open.
 Small_obj01,0x44,s32,map_cell,Map block the door stands on.
+Small_obj02,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj02,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj02,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj03,0xD,u8,frame_count,Frames counted by the face and push steps
 Small_obj03,0xE,u8,face_cell,Present face texture cell
 Small_obj03,0x14,s32,model,Model whose faces are retextured
@@ -1461,19 +2068,40 @@ Small_obj03,0x30,s32,matrix_y,Translation of the matrix on y
 Small_obj03,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj05,0xC,s8,swell_timer,Frame count of the flash and swell while breaking.
 Small_obj05,0x2C,u16,work_flags,Work flags of the container.
+Small_obj05,0x2E,u16,random_bits,Random number whose low bit picks the drop row
 Small_obj05,0x30,s32,hit_word,Hit word with damage in the low 24 bits.
 Small_obj05,0x44,s16,box_life,Life of the container.
 Small_obj05,0x46,s16,story_flag,Story flag set when the container breaks.
+Small_obj07,0x2C,s32,old_block_model,Model of the map block before the wall
+Small_obj07,0x30,s32,raised_block_model,Model swapped in when the wall rises
+Small_obj07,0x44,s32,map_cell,Map block under the wall
 Small_obj08,0x5,u8,signal_no,Which signal it is and so its colour and story flag
 Small_obj08,0xB,u8,timer,Frame counter for fades and waits and sounds
 Small_obj08,0x14,u8*,model,Model whose faces and points are changed
 Small_obj08,0x44,s32,map_cell,Map block that has its model swapped
 Small_obj08,0x48,s32,sound_timer,Frames counted toward the next repeat of the sound
+Small_obj0A,0x14,u8*,model,Model whose faces are scrolled
+Small_obj0A,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj0A,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj0A,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj0B,0xB,u8,shrink_timer,Frames left of the shrinking
 Small_obj0B,0xC,s8,quarter_turns,Number of quarter turns about Y
 Small_obj0B,0x14,u8*,model_data,Model whose faces are looked up
 Small_obj0B,0x44,u8*,first_face,First quad of the model
+Small_obj0E,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj0E,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj0E,0x34,s32,matrix_z,Translation of the matrix on z
+Small_obj12,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj12,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj12,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj13,0xF,u8,patroller_bits,Bit mask of the members picked to patrol
+Small_obj13,0x14,s32,wait_frames,Frames left before the story flag is set
+Small_obj14,0xC,s16,spin_pitch,Angle about X
+Small_obj14,0xE,s16,spin_heading,Angle about Y
+Small_obj14,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj14,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj14,0x34,s32,matrix_z,Translation of the matrix on z
+Small_obj14,0x44,s16,spin_roll,Angle about Z
 Small_obj16,0xD,u8,has_second,Set when a second object was made
 Small_obj16,0x2C,s32,translate_x,X translation of the matrix
 Small_obj16,0x30,s32,translate_y,Y translation of the matrix
@@ -1483,18 +2111,49 @@ Small_obj16,0x4C,s32,spin_angle,Angle of the spin about the vertical
 Small_obj18,0xB,u8,message_no,Message shown when the machine cannot be used.
 Small_obj18,0xC,u8,state_bits,Bits for sold out and broken and to be freed and struck with the sign bit.
 Small_obj18,0xD,s8,machine_no,Number of the machine used for its story flags.
+Small_obj18,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj18,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj18,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj18,0x48,s32,hit_word,Hit word of the hit sphere.
 Small_obj19,0xC,s8,taken_flag_no,Added to 0x400 to make the flag that marks the contents taken.
 Small_obj19,0xD,s8,contents,"0 message, 1 nothing, top bit zenny, else an item."
 Small_obj19,0xE,s8,contents_no,Message or item number of the contents.
 Small_obj19,0xF,s8,yaw_steps,Yaw in steps of 64 angle units that the container turns to.
+Small_obj19,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj19,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj19,0x34,s32,matrix_z,Translation of the matrix on z
+Small_obj19,0x44,s32,need_flag,Story flag the contents need
 Small_obj19,0x48,s32,hit_word,Hit words of the container's hit sphere.
 Small_obj1C,0xC,s8,flag_no,Story flag number added to 0x400
 Small_obj1C,0xD,s8,contents,What it gives
 Small_obj1C,0xE,s8,amount,Message or item number or low byte of the money
 Small_obj1C,0xF,s8,quarter_turns,Facing in quarter turns
+Small_obj1C,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj1C,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj1C,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj1C,0x44,s32,need_flag,Story flag the contents need or 0
 Small_obj1C,0x48,s32,hit_word,Reply of the hit sphere
+Small_obj1E,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj1E,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj1E,0x34,s32,matrix_z,Translation of the matrix on z
+Small_obj1E,0x48,s32,hit_word,Hit word of its sphere
+Small_obj1F,0x44,u8*,owner,Actor that made this object
+Small_obj20,0xC,s16,spin_pitch,Angle about X
+Small_obj20,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj20,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj20,0x34,s32,matrix_z,Translation of the matrix on z
+Small_obj21,0xB,u8,door_timer,Frames left of the door opening or closing
+Small_obj21,0xC,s8,quarter_turns,Facing of the door in quarter turns
+Small_obj21,0x2C,s32,shut_model,Map block model while the door is shut
+Small_obj21,0x30,s32,open_model,Map block model while the door is open
+Small_obj21,0x44,s32,map_cell,Map block the door stands on
+Small_obj23,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj23,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj23,0x34,s32,matrix_z,Translation of the matrix on z
+Small_obj23,0x48,s32,hit_word,Hit word of its sphere
+Small_obj26,0x2C,s32,matrix_x,Translation of the matrix on x
+Small_obj26,0x30,s32,matrix_y,Translation of the matrix on y
+Small_obj26,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj26,0x4A,s16,height_scale,Height scale with 0x1000 as full.
 Small_obj26,0x4C,s16,turn_y,Angle about Y.
 Small_obj26,0x4E,s16,turn_z,Angle about Z.
@@ -1503,10 +2162,15 @@ Small_obj28,0x2C,s32,matrix_x,Translation of the matrix on x
 Small_obj28,0x30,s32,matrix_y,Translation of the matrix on y
 Small_obj28,0x34,s32,matrix_z,Translation of the matrix on z
 Small_obj28,0x48,s32,hit_word,Hit word of its sphere
+Small_obj29,0xC,u8,owner_id,id of the object it follows
+Small_obj29,0x48,s32,axis_offset,distance along its own y axis
+Small_obj2B,0xC,u8,zone_no,Number of the zone the player is in
 Small_obj2C,0x2C,s32[3],flag_numbers,Three story flag numbers
 Small_obj2D,0x5,u8,options,Placement option byte read differently by each variant
 Small_obj2D,0xD,u8,timer,Frames left of the wait or the lift rise
 Small_obj2D,0xE,s8,lift_speed,Height the lift moves each frame
+Small_obj2D,0x2C,s32,matrix_trans_x,X translation of the matrix
+Small_obj2D,0x30,s16,angle_x,Turn about the X axis
 Small_obj2D,0x32,s16,angle_y,Turn about the Y axis
 Small_obj2D,0x34,u16,angle_z,Turn about the Z axis
 Small_obj2F,0xB,u8,door_count,Frames left of opening or closing
@@ -1514,6 +2178,8 @@ Small_obj2F,0xC,s8,quarter_turns,Turn of the door in quarter turns
 Small_obj2F,0x2C,s32,shut_model,Map block model from before the door opened
 Small_obj2F,0x30,s32,open_model,Model the map block gets once the door is open
 Small_obj2F,0x44,s32,map_block,Map block number of the door
+Small_obj31,0xC,u8,y_turn,Turn about Y in steps of 64
+Small_obj31,0x2C,s32[3],matrix_trans,Translation of the matrix
 Small_obj32,0xB,u8,result_step,Step of the result action
 Small_obj32,0xC,s8,gate_count,Number of gates passed
 Small_obj32,0xD,s8,clock_stop,Frames the race clock stays stopped
@@ -1522,6 +2188,14 @@ Small_obj32,0xF,s8,course,Chosen course 0 to 2
 Small_obj32,0x14,s16,player_x,X of the player this frame
 Small_obj32,0x16,s16,player_y,Y of the player this frame
 Small_obj32,0x48,s32,run_time,Run time in frames
+Small_obj33,0xC,s8,popped_count,Balloons popped that count
+Small_obj33,0x48,s32,run_time,frames the run has taken
+Small_obj35,0xB,u8,open_count,Frames left of opening or closing
+Small_obj35,0xE,s8,start_wait,Frames to wait before the check runs
+Small_obj35,0x2C,s32,shut_model,Map block model of the shut door
+Small_obj35,0x30,s32,open_model,Model the map block gets once open
+Small_obj35,0x44,s32,map_block,Map block number of the door
+Small_obj36,0xC,s8,door_role,First half or second half or scene door
 Small_obj36,0xD,s8,turned,Set when the door half is turned half round.
 Small_obj36,0xE,s8,door_width,Width of the door with 0x20 as full.
 Small_obj36,0xF,s8,see_through_test,Set to dim the door while the player is behind it.
@@ -1531,6 +2205,22 @@ Small_obj37,0xD,s8,half_turned,Set when the door half is turned half round
 Small_obj37,0xE,u8,door_width,Width of the door half and 0 hides the second half
 Small_obj37,0x44,u8*,partner,The other half or piece
 Small_obj37,0x48,s32,spin_angle,Angle about Y of the spinning pieces
+Small_obj38,0xC,s8,y_turn,Turn about Y in steps of 0x20
+Small_obj38,0x2C,s32[3],matrix_trans,Translation of the matrix
+Small_obj39,0xF,s8,quarter_turns,Turn about Y in quarter turns
+Small_obj39,0x2C,s32[3],matrix_trans,Translation of the matrix
+Small_obj39,0x48,s32,hit_word,Hit reply cleared each frame
+Small_obj3B,0xC,s8,speed_change,Amount added to the vertical speed
+Small_obj3B,0xD,s8,lift_speed,Height moved each frame
+Small_obj3B,0x2C,s32[3],matrix_trans,Translation of the matrix
+Weapon0,0xB,u8,life_timer,Frames left to live
+Weapon0,0xC,s8,owner_id,Id of the object that fired
+Weapon0,0xD,s8,homing_slot,Homing slot given back on the first frame
+Weapon0,0xE,s8,arm_side,Which muzzle of the owner fired
+Weapon0,0x1A,u16,spawn_arm_side,Arm side as read on the first frame
+Weapon0,0xC4,s32,hit_word,Hit reply of the capsule
+Weapon0,0xC8,s32,hit_word_second,Second word of the hit reply
+Weapon1,0xB,u8,age,Frames flown
 Weapon1,0xC,s8,owner,0 for the player's shot and it picks the hit mask.
 Weapon1,0xD,s8,homing_slot,Homing slot the shot holds.
 Weapon1,0x64,u16,aim_yaw,Heading the shot is fired along.
@@ -1549,8 +2239,10 @@ Weapon1,0xBC,s16,target_x,X of the homing aim point.
 Weapon1,0xBE,s16,target_y,Y of the homing aim point.
 Weapon1,0xC0,s16,target_z,Z of the homing aim point.
 Weapon1,0xC4,s32,hit_word,Word filled by the shot's attack.
+Weapon1,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon10,0xC,s8,alt_hit_group,Non-zero uses hit group 0x6000.
 Weapon10,0xD,s8,homing_slot,Homing slot given back on the first frame.
+Weapon10,0x64,u16,aim_yaw,Heading the bomb is thrown along
 Weapon10,0x7C,s16,blow_request,Non-zero makes the bomb blow up.
 Weapon10,0x88,u32,sprite_word,Sprite word picked by the attack level.
 Weapon10,0x8C,u32,color_word,Colour and primitive code word.
@@ -1562,8 +2254,10 @@ Weapon10,0x97,u8,tex_v,Texture v of the picture.
 Weapon10,0x98,u16,hit_radius,Radius of the hit capsule.
 Weapon10,0xA4,s16[3],throw_dir,Direction the bomb was thrown in.
 Weapon10,0xC4,s32,hit_word,Reply of the hit capsule.
+Weapon10,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon11,0xD,s8,homing_slot,Homing slot freed on the first frame
 Weapon11,0x64,u16,aim_heading,Heading the mine is thrown along
+Weapon11,0x7C,s16,solid_hit,Set when the mine touches a solid object
 Weapon11,0x8C,s16[9],model_matrix,Rotation and scale matrix of the model
 Weapon11,0xAC,u16,draw_x,Copy of the X position kept beside the model
 Weapon11,0xAE,u16,draw_y,Copy of the Y position kept beside the model
@@ -1584,7 +2278,9 @@ Weapon12,0xAE,s16,draw_y,Position the model is drawn at (y).
 Weapon12,0xB0,s16,draw_z,Position the model is drawn at (z).
 Weapon12,0xB4,u32,draw_color,Colour word the shield is drawn with.
 Weapon12,0xBC,s32,guard_hit_word,Hit word of the sphere in group 0x4000.
+Weapon12,0xC0,s32,guard_hit_word_second,Second word of the guard hit reply
 Weapon12,0xC4,s32,hit_word,Hit word of the sphere in group 0.
+Weapon12,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon13,0x8C,s32[8],draw_matrix,Matrix the model is drawn with
 Weapon13,0xAC,s16,draw_x,Position the model is drawn at (x)
 Weapon13,0xAE,s16,draw_y,Position the model is drawn at (y)
@@ -1620,10 +2316,12 @@ Weapon3,0x97,u8,sprite_scale_y,Vertical size of the sprite
 Weapon3,0x98,u16,hit_radius,Radius of the attack capsule
 Weapon3,0xA4,s16[3],aim_direction,Unit direction of the aim
 Weapon3,0xC4,s32,hit_word,Hit word of the attack capsule
+Weapon3,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon4,0xB,s8,turn_count,Counts down each frame to turn the arm part.
 Weapon4,0xC,s8,owner_id,Id of the object the drill is fitted to.
 Weapon4,0xD,s8,homing_slot,Homing slot given back on the first frame.
 Weapon4,0xC4,s32,hit_word,Reply of the hit capsule.
+Weapon4,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon5,0xC,s8,owner,0 for the player's shot and it picks the hit mask.
 Weapon5,0xD,s8,fuse_timer,Frames counted by the fuse.
 Weapon5,0x64,u16,aim_yaw,Heading the shot is thrown along.
@@ -1637,6 +2335,7 @@ Weapon5,0x96,u8,sprite_u,Texture column of the sprite.
 Weapon5,0x97,u8,sprite_v,Texture row of the sprite.
 Weapon5,0x98,s16,sprite_size,Size of the sprite.
 Weapon5,0xC4,s32,hit_word,Word filled by the shot's attack.
+Weapon5,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon6,0xB,u8,age,Frames since the shot was set up
 Weapon6,0xC,s8,owner_flag,Owner byte that picks the hit mask
 Weapon6,0xD,s8,homing_slot,Homing slot given back on firing
@@ -1652,15 +2351,23 @@ Weapon6,0x97,u8,sprite_v,V of the sprite picture
 Weapon6,0x98,s16,sprite_size,Size of the sprite
 Weapon6,0xA4,s16[3],aim_direction,Direction of flight set at init
 Weapon6,0xC4,s32,hit_word,Hit reply cleared at init
+Weapon6,0xC8,s32,hit_word_second,Second word of the hit reply
+Weapon7,0xB,u8,age,Frames counted up each frame
+Weapon7,0xC,s8,owner_id,Id of the object the arm is fitted to
 Weapon8,0xB,u8,life_timer,Frames left to live
 Weapon8,0xC,s8,alt_hit_group,Non zero picks the other hit group
 Weapon8,0xD,s8,homing_slot,Homing slot held by the shot
 Weapon8,0x64,u16,aim_yaw,Yaw the shot is fired along
 Weapon8,0x7C,s16,solid_touch,Non zero makes the shot blow up
+Weapon8,0xAC,s16,draw_x,X position the model is drawn at
+Weapon8,0xAE,s16,draw_y,Y position the model is drawn at
+Weapon8,0xB0,s16,draw_z,Z position the model is drawn at
+Weapon8,0xB4,s32,model_color,Colour word of the model
 Weapon8,0xBC,s16,target_x,X of the homing aim point
 Weapon8,0xBE,s16,target_y,Y of the homing aim point
 Weapon8,0xC0,s16,target_z,Z of the homing aim point
 Weapon8,0xC4,s32,hit_word,Reply of the hit capsule
+Weapon8,0xC8,s32,hit_word_second,Second word of the hit reply
 Weapon8,0xD4,s16[4],trail_1,Position one frame back
 Weapon8,0xDC,s16[4],trail_2,Position two frames back
 Weapon8,0xE4,s16[4],trail_3,Position three frames back
@@ -1668,6 +2375,7 @@ Weapon8,0xEC,s16[4],trail_4,Position four frames back
 Weapon9,0xC,u8,owner_id,Id of the shot that spawned this part
 Weapon9,0xE,s8,fade_timer,Frames left of the fade of the flying piece
 Weapon9,0xF,s8,life_timer,Frames left before the part ends
+Weapon9,0x8C,s32[8],model_matrix,Matrix of the model
 Weapon9,0xAC,s16,draw_x,Copy of the X position kept beside the model
 Weapon9,0xAE,s16,draw_y,Copy of the Y position kept beside the model
 Weapon9,0xB0,s16,draw_z,Copy of the Z position kept beside the model

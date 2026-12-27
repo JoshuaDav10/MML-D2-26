@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -10,8 +11,8 @@ extern M2C_UNK Scene_work;
 /* Ends a scripted camera shot begun by Camera_shot_start: restores the two scene bytes it saved and
    sends the camera back behind the player. */
 void Camera_shot_end(void) {
-    M2C_FIELD(&Scene_work, s8 *, 1) = (s8) Camera_shot_saved_number;
-    M2C_FIELD(&Scene_work, s8 *, 0) = (s8) Camera_shot_saved_active;
+    ((SCENE_WORK *)&Scene_work)->number = (s8) Camera_shot_saved_number;
+    ((SCENE_WORK *)&Scene_work)->active = (s8) Camera_shot_saved_active;
     Camera_return();
 }
 

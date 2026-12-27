@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -28,17 +29,17 @@ void Camera_reset(void) {
     Camera_distance = 0x200;
     Camera_blend = -1;
     Camera_locked = 0;
-    M2C_FIELD(&Player_work, s8 *, 0x44D) = 0;
+    ((PLAYER_CAMERA *)&Player_work)->camera_distance_test = 0;
     Camera_height = 0x96;
-    Camera_to_target = (s32) M2C_FIELD(&Player_work, s16 *, 0x14);
-    Camera_from_target = (s32) M2C_FIELD(&Player_work, s16 *, 0x14);
-    Camera_target = (s32) M2C_FIELD(&Player_work, s16 *, 0x14);
-    Camera_to_target_y = (s32) M2C_FIELD(&Player_work, s16 *, 0x16);
-    Camera_from_target_y = (s32) M2C_FIELD(&Player_work, s16 *, 0x16);
-    Camera_target_y = (s32) M2C_FIELD(&Player_work, s16 *, 0x16);
-    Camera_to_target_z = (s32) M2C_FIELD(&Player_work, s16 *, 0x18);
-    Camera_from_target_z = (s32) M2C_FIELD(&Player_work, s16 *, 0x18);
-    Camera_target_z = (s32) M2C_FIELD(&Player_work, s16 *, 0x18);
-    Camera_angle = M2C_FIELD(&Player_work, s16 *, 0x56) + 0x800;
+    Camera_to_target = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_x;
+    Camera_from_target = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_x;
+    Camera_target = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_x;
+    Camera_to_target_y = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_y;
+    Camera_from_target_y = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_y;
+    Camera_target_y = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_y;
+    Camera_to_target_z = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_z;
+    Camera_from_target_z = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_z;
+    Camera_target_z = (s32) ((PLAYER_CAMERA *)&Player_work)->pos_z;
+    Camera_angle = ((PLAYER_CAMERA *)&Player_work)->heading + 0x800;
 }
 

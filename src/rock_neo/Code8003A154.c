@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* Returns the camera's next angle as it turns toward `target`: at most `maxTurn` closer, the short way
@@ -387,7 +388,7 @@ void Light_bake_fixed_model(void) {
 #define LARGER_8003A918(a, b) (ABS_8003A918(a) > ABS_8003A918(b) ? (a) : (b))
 /* Bakes light into a face list: rebuilds each face's normal from its packed corners and stores the
    lit colour in the face. */
-void Light_bake_faces(u8 *list) {
+void Light_bake_faces(LIGHT_FACE_GROUP *list) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003A918;
     typedef struct { s32 vx, vy, vz, pad; } Vec_8003A918;
     typedef struct { u8 r, g, b, cd; } Color_8003A918;
@@ -408,7 +409,7 @@ void Light_bake_faces(u8 *list) {
     s32 largest;
     s32 shift;
 
-    header = *(u32 *)(list + 4);
+    header = list->faces_word;
     white.b = white.g = white.r = 0x80;
     count = header >> 24;
     face = (s32 *)(header & 0xFFFFFF);

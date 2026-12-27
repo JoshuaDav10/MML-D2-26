@@ -1,6 +1,7 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
@@ -46,24 +47,24 @@ extern u8 D_80089AB6;
 void Weapon4_shot_hold(WEAPON4_WORK *shot) {
     u8 pad0[32];
     s16 turn[4];
-    u8 *owner;
+    PLAYER_WORK *owner;
     s16 ammo;
 
     owner = Obj_work_get(shot->owner_id);
-    shot->x = *(s16 *)(owner + 0x3C8) + (*(s16 *)(owner + 0x3C8) - *(s16 *)(owner + 0x3C0)) * 4;
-    shot->y = *(s16 *)(owner + 0x3CA) + (*(s16 *)(owner + 0x3CA) - *(s16 *)(owner + 0x3C2)) * 4;
-    shot->z = *(s16 *)(owner + 0x3CC) + (*(s16 *)(owner + 0x3CC) - *(s16 *)(owner + 0x3C4)) * 4;
+    shot->x = M2C_FIELD(owner, s16 *, 0x3C8) + (M2C_FIELD(owner, s16 *, 0x3C8) - M2C_FIELD(owner, s16 *, 0x3C0)) * 4;
+    shot->y = M2C_FIELD(owner, s16 *, 0x3CA) + (M2C_FIELD(owner, s16 *, 0x3CA) - M2C_FIELD(owner, s16 *, 0x3C2)) * 4;
+    shot->z = M2C_FIELD(owner, s16 *, 0x3CC) + (M2C_FIELD(owner, s16 *, 0x3CC) - M2C_FIELD(owner, s16 *, 0x3C4)) * 4;
     if (Shot_hit_check(shot, 0x80) != 0) {
         func_800D8ADC(shot, 1);
         Sound_call(0x125, 0, 0);
     }
-    if (*(s8 *)(owner + 0x170) == 4) {
-        ammo = *(s16 *)(owner + 0x51A);
+    if (owner->weapon_right_no == 4) {
+        ammo = M2C_FIELD(owner, s16 *, 0x51A);
         if (ammo != 0) {
             if (ammo != 0x7FFF) {
-                *(s16 *)(owner + 0x51A) = ammo - 1;
+                M2C_FIELD(owner, s16 *, 0x51A) = ammo - 1;
             }
-            if (owner[0x100] <= D_80089AB6 && *(s8 *)(owner + 0x174) != 0) {
+            if (owner->anim2_start <= D_80089AB6 && (s8)owner->arm_flags != 0) {
                 goto launch;
             }
         }
@@ -99,7 +100,7 @@ void Weapon4_shot_hit_add(WEAPON4_WORK *shot)
     end[2] = *(s16 *)(owner + 0x3CC) + (*(s16 *)(owner + 0x3CC) - *(s16 *)(owner + 0x3C4)) * 4;
     Hit_capsule_add(owner + 0x3C8, 0x14, end, 8, 0x200, 0x4000, shot->id, &shot->hit_word, attack | 0x88000000, 0, 0x80);
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
 }
 
 /* Does nothing. */

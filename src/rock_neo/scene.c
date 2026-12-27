@@ -1,4 +1,8 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
+#include "auto_draft.h"
 #include "rock_neo/game.h"
 #include "rock_neo/scene.h"
 
@@ -50,7 +54,7 @@ extern SCE_COPY Sce_file_copy_tbl[];
 extern s16 Sce_st06_area_file; // sdata ($gp)
 extern s16 Sce_st06_area_file_2;
 /* Sce_actor_spawn */
-u8 *Sce_actor_alloc(s32, s32, s32, u8 *);
+u8 *Sce_actor_alloc(s32, s32, s32, SPAWN_PLACE *);
 /* Sce_flag_off */
 /* 0x800B51B0; +0x450 rb_parts_equip_data[4], +0x454 rb_parts_sort_data[0x20]
    (names from include/rock_neo/player.h).  Declared flat here on purpose:
@@ -344,7 +348,7 @@ s32 Stream_s16_from_bytes(u8 *bytes) {
 void Sce_event_start(u8 scene) {
     s32 i;
 
-    if (*(s16 *)(Player_work + 0x6E) >= 0) {
+    if (((PLAYER_WORK *)Player_work)->life >= 0) {
         Scene_work.active = 1;
         Scene_work.part = 0;
         Scene_work.shot = 0;
@@ -607,7 +611,7 @@ void Camera_look_from_set(StageVec4 *, StageVec4 *);
  * or, when byte 8 is set, at the point at 0x70 plus the origin. With a distance
  * near 0, which some stages set, it stands at the point at 0x10 itself. */
 void Sce_camera_apply(void) {
-    u8 *camera = &Sce_camera_work;
+    SCE_CAMERA *camera = &Sce_camera_work;
     StageVec4 target;
     StageVec4 eye;
 
@@ -616,21 +620,21 @@ void Sce_camera_apply(void) {
         target.y = (Sce_camera_target_y + Sce_camera_origin_y) >> 16;
         target.z = (Sce_camera_target_z + Sce_camera_origin_z) >> 16;
     } else {
-        u8 *actor = Scene_work.actors[Sce_camera_actor_slot];
+        OBJ_WORK *actor = Scene_work.actors[Sce_camera_actor_slot];
 
-        Sce_camera_target_x = *(s32 *)(actor + 0x1C) + Sce_camera_actor_offset_x;
-        Sce_camera_target_y = *(s32 *)(actor + 0x20) + Sce_camera_actor_offset_y;
-        Sce_camera_target_z = *(s32 *)(actor + 0x24) + Sce_camera_actor_offset_z;
+        Sce_camera_target_x = actor->x_fixed + Sce_camera_actor_offset_x;
+        Sce_camera_target_y = M2C_FIELD(actor, s32 *, 0x20) + Sce_camera_actor_offset_y;
+        Sce_camera_target_z = M2C_FIELD(actor, s32 *, 0x24) + Sce_camera_actor_offset_z;
         target.x = Sce_camera_target_x >> 16;
         target.y = Sce_camera_target_y >> 16;
         target.z = Sce_camera_target_z >> 16;
     }
-    if (camera[8] == 0) {
-        Camera_orbit_set(&target, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
+    if (camera->use_eye == 0) {
+        Camera_orbit_set(&target, camera->distance, camera->heading, camera->pitch);
     } else {
-        eye.x = (*(s32 *)(camera + 0x70) + *(s32 *)(camera + 0xA0)) >> 16;
-        eye.y = (*(s32 *)(camera + 0x74) + *(s32 *)(camera + 0xA4)) >> 16;
-        eye.z = (*(s32 *)(camera + 0x78) + *(s32 *)(camera + 0xA8)) >> 16;
+        eye.x = (camera->eye_x + camera->origin_x) >> 16;
+        eye.y = (camera->eye_y + camera->origin_y) >> 16;
+        eye.z = (camera->eye_z + camera->origin_z) >> 16;
         Camera_look_from_set(&target, &eye);
     }
 }
@@ -725,9 +729,9 @@ u8 *Small_obj_alloc();
 /* Takes a free actor of the given class (0x20, 0x40, 0x60 or 0xE0), gives it its
  * id and position from `data`, and records it in scene slot `slot`. Returns 0
  * if the pool is full. */
-u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, u8 *data) {
-    u8 *result = 0;
-    u8 *actor;
+u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, SPAWN_PLACE *data) {
+    SCE_SPAWNED *result = 0;
+    SCE_SPAWNED *actor;
 
     switch (kind) {
     case 0x20:
@@ -741,12 +745,12 @@ u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, u8 *data) {
         if (actor == 0) {
             break;
         }
-        actor[0] = 1;
-        actor[2] = id;
-        actor[6] |= 0x20;
-        *(s32 *)(actor + 0x38) = *(s32 *)data;
+        M2C_FIELD(actor, u8 *, 0) = 1;
+        actor->kind = id;
+        actor->enable |= 0x20;
+        actor->small_xy = *(s32 *)&data->pos_x;
         result = actor;
-        *(s32 *)(result + 0x3C) = *(s32 *)(data + 4);
+        result->small_z_param = *(s32 *)&data->pos_z;
         goto store;
     case 0x60:
         actor = Shot_alloc();
@@ -754,18 +758,18 @@ u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, u8 *data) {
         if (actor == 0) {
             break;
         }
-        actor[0] = 1;
-        actor[2] = id;
-        actor[6] |= 0x20;
-        *(s32 *)(actor + 0x14) = *(s32 *)data;
-        *(u16 *)(actor + 0x18) = *(u16 *)(data + 4);
-        *(s16 *)(actor + 0x54) = 0;
-        *(s16 *)(actor + 0x58) = 0;
-        *(u16 *)(actor + 0x56) = *(u16 *)(data + 6);
-        *(s32 *)(actor + 0x1C) = *(s16 *)data << 16;
-        *(s32 *)(actor + 0x20) = *(s16 *)(data + 2) << 16;
+        M2C_FIELD(actor, u8 *, 0) = 1;
+        actor->kind = id;
+        actor->enable |= 0x20;
+        actor->pos_xy = *(s32 *)&data->pos_x;
+        actor->pos_z = data->pos_z;
+        actor->pitch = 0;
+        actor->roll = 0;
+        actor->heading = data->heading;
+        actor->fixed_x = data->pos_x << 16;
+        actor->fixed_y = data->pos_y << 16;
         result = actor;
-        *(s32 *)(result + 0x24) = *(s16 *)(data + 4) << 16;
+        result->fixed_z = (s16)data->pos_z << 16;
     store:
         Scene_work.actors[slot] = result;
         break;
@@ -965,7 +969,7 @@ void Sce_camera_move(void) {
  * has lasted its time (-1: never ends), takes the next 8-byte cue. A cue sets
  * the shot and part numbers. Uses the SW alias like Sce_cue_next. */
 void Sce_cue_update(void) {
-    u8 *cue;
+    SCENE_CUE_ROW *cue;
     s32 duration;
 
     SW(0x14, s32)++;
@@ -973,23 +977,23 @@ void Sce_cue_update(void) {
     SW(0x1C, s32)++;
     SW(0x10, s32)++;
     cue = SW(0xA4, u8 *);
-    duration = *(s16 *)(cue + 2);
+    duration = M2C_FIELD(cue, s16 *, 2);
     if (duration == -1) {
         return;
     }
     if (duration != SW(0x10, s32)) {
         return;
     }
-    SW(0xA4, u8 *) = cue + 8;
-    if (SW(0x8, u8) != cue[8]) {
+    SW(0xA4, u8 *) = &cue->next_shot;
+    if (SW(0x8, u8) != cue->next_shot) {
         SW(0x18, s32) = 0;
         SW(0x1C, s32) = 0;
     }
-    SW(0x8, u8) = cue[8];
-    if (SW(0x9, u8) != cue[9]) {
+    SW(0x8, u8) = cue->next_shot;
+    if (SW(0x9, u8) != cue->next_part) {
         SW(0x1C, s32) = 0;
     }
-    SW(0x9, u8) = cue[9];
+    SW(0x9, u8) = cue->next_part;
     SW(0x10, s32) = 0;
 }
 
@@ -1123,7 +1127,7 @@ unknown_t Sce_area_enter(void) {
     s32 stage = game->stage_no;
     s32 area = game->area_no;
     s32 file;
-    u8 *player = Player_work;
+    PLAYER_ARMS *player = Player_work;
 
     Sce_file_list_set();
     if (Area_change_state != -1) {
@@ -1141,21 +1145,21 @@ unknown_t Sce_area_enter(void) {
     if (Scene_work.active == 0) {
         *(u8 *)0x1F800074 = 0;
         if (Area_change_state != -1) {
-            *(s32 *)(player + 8) = 0;
-            player[0xBD] &= 0xBF;
+            player->state_word = 0;
+            player->control &= 0xBF;
         }
     }
-    if (*(s8 *)(player + 0x44E) >= 0) {
-        if (*(s8 *)(player + 0x44E) != 0) {
-            if (*(s8 *)(player + 0x44F) != 0) {
-                player[0x170] = player[0x172];
+    if (player->weapon_mode >= 0) {
+        if (player->weapon_mode != 0) {
+            if (player->weapon_on != 0) {
+                player->weapon_right_no = (u8)player->chosen_weapon_no;
             } else {
-                player[0x170] = 0;
+                player->weapon_right_no = 0;
             }
-            player[0x171] = player[0x173];
+            player->weapon_left_no = M2C_FIELD(player, u8 *, 0x173);
         } else {
-            player[0x170] = 0;
-            player[0x171] = 0;
+            player->weapon_right_no = 0;
+            player->weapon_left_no = 0;
         }
     }
     Draw_queues_init();

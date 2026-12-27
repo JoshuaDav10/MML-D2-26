@@ -1,4 +1,5 @@
 #include "rock_neo.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/moji.h"
 #include "rock_neo/game.h"
 #include "rock_neo/sound.h"
@@ -1643,10 +1644,10 @@ s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
     stock_flag = Moji_shop_flag_tbl[Moji_shop_number];
     stock_bits = &Sce_flag[stock_flag >> 3];
     owned_bits = &Sce_flag[(stock_flag - 0x80) >> 3];
-    if (*(s16 *)((u8 *)&Player_work + 0xB0) >= 0xA0) {
+    if (((PLAYER_WORK *)&Player_work)->life_max >= 0xA0) {
         Moji_shop_price_tbl[0x23] = Moji_shop_price_tbl[0x84];
     } else {
-        Moji_shop_price_tbl[0x23] = Moji_shop_price_tbl[0x85 - (0xA0 - *(s16 *)((u8 *)&Player_work + 0xB0)) / 16];
+        Moji_shop_price_tbl[0x23] = Moji_shop_price_tbl[0x85 - (0xA0 - ((PLAYER_WORK *)&Player_work)->life_max) / 16];
     }
     if (Game_work.x7D >= 0x12) {
         Moji_shop_price_tbl[0x25] = Moji_shop_price_tbl[0x93];
@@ -1660,7 +1661,7 @@ s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
                 Moji_list_count++;
             } else if (Moji_shop_number == 1) {
                 if (i == 3) {
-                    if (*(s16 *)((u8 *)&Player_work + 0xB0) != 0xA0) {
+                    if (((PLAYER_WORK *)&Player_work)->life_max != 0xA0) {
                         Moji_list_items[Moji_list_count] = i;
                         Moji_list_count++;
                     }
@@ -1811,7 +1812,7 @@ s32 Moji_cmd_shop_trade(MOJI_TASK* m) {
     } else {
         Game_money_add(-Moji_shop_price_tbl[Moji_shop_item], 0, 0);
         if (Moji_shop_item == 0x23) {
-            *(u16*)((u8*)&Player_work + 0x6E) = *(u16*)((u8*)&Player_work + 0xB0) += 0x10;
+            ((PLAYER_WORK *)&Player_work)->life = ((PLAYER_WORK *)&Player_work)->life_max += 0x10;
             Pl_life_refill(1);
         } else if (Moji_shop_item == 0x24) {
             Game_work.x7C = 3;

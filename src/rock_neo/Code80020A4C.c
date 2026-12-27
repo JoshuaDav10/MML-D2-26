@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 #ifndef gte_SetTransVector
@@ -525,7 +526,7 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
     CellPos_8002196C pos;
     CellView_8002196C view;
     DrawWork_8002196C *work;
-    u8 *model;
+    CELL_MODEL *model;
     s32 depth;
     u16 id = block;
     u32 count;
@@ -544,10 +545,10 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
     gte_stlvnl(&view);
     depth = view.z;
     if (depth > 0x1C20) {
-        model = *(u8 **)(model + 0x20);
+        model = model->far_faces;
         id &= 0x7FFF;
     } else if (depth > 0xAF0) {
-        model = *(u8 **)(model + 0x1C);
+        model = model->middle_faces;
         id &= 0x7FFF;
     } else if (depth <= 0x400) {
         count = Map_floor_near_count;
@@ -557,11 +558,11 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
         }
         return;
     } else {
-        model = *(u8 **)(model + 0x18);
+        model = model->near_faces;
     }
     work->shade = Draw_depth_shade_tbl[(view.z / 0x200) & 0x1F] << 16;
     gte_SetTransVector(0x1F80001C);
-    Map_floor_faces_draw(model + 8, &pos, id);
+    Map_floor_faces_draw((u8 *)model + 8, &pos, id);
     gte_SetTransVector(0x1F800030);
 }
 
@@ -935,7 +936,7 @@ void Map_floor_near_draw(void) {
     u32 i;
     u32 entry;
     s32 id;
-    u8 *model;
+    CELL_MODEL *model;
 
     for (i = 0; i < count; i++) {
         entry = (D_800BBE48 + 2)[i];
@@ -950,11 +951,11 @@ void Map_floor_near_draw(void) {
         } else {
             model = (u8 *)0x80194000;
         }
-        model = *(u8 **)(model + 0x18);
+        model = model->near_faces;
         gte_stlvnl(&view);
         work->shade = Draw_depth_shade_tbl[(view.z / 0x200) & 0x1F] << 16;
         gte_SetTransVector(0x1F80001C);
-        Map_floor_near_faces_draw(model + 8, &pos, id);
+        Map_floor_near_faces_draw((u8 *)model + 8, &pos, id);
         gte_SetTransVector(0x1F800030);
     }
 }

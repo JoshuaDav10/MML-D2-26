@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* Draws the life gauge of the status display: a frame as tall as the maximum life (player 0xB0),
@@ -152,13 +153,13 @@ void Hud_ammo_draw(void *panel) {
     extern Sprite_8005CCF4 Hud_ammo_unlimited_sprite[];
     void Hud_sprite_draw(void *panel, s32 x, s32 y, u16 size);
     Gauge_8005CCF4 *gauge = panel;
-    u8 *player = (u8 *)&Player_work;
+    PLAYER_ARMS *player = (u8 *)&Player_work;
     s32 x;
     s32 y;
     s32 shake;
     s32 weapon;
     s32 full;
-    u8 *slot;
+    PLAYER_WEAPON_ROW *slot;
     s32 filled;
     s32 shift;
     Level_8005CCF4 **table;
@@ -190,11 +191,11 @@ void Hud_ammo_draw(void *panel) {
         table = Weapon_level_tbl;
         none = 0x7FFF;
     }
-    weapon = *(s8 *)(player + 0x170);
-    slot = player + weapon * 8;
-    full = table[weapon][*(s8 *)(slot + 0x4F5)].full;
+    weapon = player->weapon_right_no;
+    slot = (u8 *)player + weapon * 8;
+    full = table[weapon][slot->bullet_level].full;
     shift = Weapon_ammo_shift_tbl[weapon].shift;
-    ammo = *(s16 *)(slot + 0x4FA) - 1;
+    ammo = (s16)slot->ammo - 1;
     filled = (ammo + ((1 << shift) >> 16)) << 16 >> shift;
     if (full == none) {
         Hud_sprite_draw(Hud_ammo_unlimited_sprite, left, (s16)(y + shake), 0);

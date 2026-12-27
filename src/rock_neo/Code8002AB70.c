@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -961,7 +963,7 @@ void Obj_mesh_draw_shaded_add(Mesh_8002C0C4 *mesh, u32 *shades, u32 tint) {
 
 /* Queues a ground shadow like Shadow_queue_obj, for the player: the angle is heading minus the s16 at 0x116,
  * and a floor found above the object is used as it is. Every queued shadow is drawn translucent. */
-void Model_Shadow_Trans(u8 *model, s32 radius, s32 spread, s32 image)
+void Model_Shadow_Trans(PLAYER_WORK *model, s32 radius, s32 spread, s32 image)
 {
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_Model_Shadow_Trans;
     extern s32 Shadow_queue_count;
@@ -972,18 +974,18 @@ void Model_Shadow_Trans(u8 *model, s32 radius, s32 spread, s32 image)
 
     slot = Shadow_queue_count;
     if (slot < 0x40) {
-        Shadow_queue[slot].rotX = *(u16 *)(model + 0x14);
-        if (*(s8 *)(model + 0x76) != 0) {
-            ground = *(s16 *)(model + 0x16);
+        Shadow_queue[slot].rotX = (u16)model->x;
+        if (model->ridden != 0) {
+            ground = model->y;
             Shadow_queue[slot].y = ground;
         } else {
             ground = Obj_ground_height_get(model);
             Shadow_queue[slot].y = ground;
         }
-        Shadow_queue[slot].z = *(u16 *)(model + 0x18);
-        Shadow_queue[slot].angle = ((*(u16 *)(model + 0x56) - *(u16 *)(model + 0x116)) & 0xFFF) | ((spread >> 6) << 12);
+        Shadow_queue[slot].z = (u16)model->z;
+        Shadow_queue[slot].angle = (((u16)model->heading - model->yaw_offset) & 0xFFF) | ((spread >> 6) << 12);
         Shadow_queue[slot].kind = radius | (image << 14);
-        Shadow_queue[slot].height = ground - *(u16 *)(model + 0x16);
+        Shadow_queue[slot].height = ground - (u16)model->y;
         Shadow_queue_count++;
     }
 }
@@ -991,7 +993,7 @@ void Model_Shadow_Trans(u8 *model, s32 radius, s32 spread, s32 image)
 /* Queues a shadow on the floor under an object, for this frame (up to 0x40 entries): radius is centre to corner,
  * spread is the corner angle either side of the heading (0x200 gives a square), image picks one of two textures.
  * The shadow is placed at the object's own height if byte 0x76 is set, and never above the object. */
-void Shadow_queue_obj(u8 *model, s32 radius, s32 spread, s32 image)
+void Shadow_queue_obj(SHADOW_CASTER *model, s32 radius, s32 spread, s32 image)
 {
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_8002C8CC;
     extern s32 Shadow_queue_count;
@@ -1003,21 +1005,21 @@ void Shadow_queue_obj(u8 *model, s32 radius, s32 spread, s32 image)
 
     slot = Shadow_queue_count;
     if (slot < 0x40) {
-        Shadow_queue[slot].rotX = *(u16 *)(model + 0x14);
-        if (*(s8 *)(model + 0x76) != 0) {
-            ground = *(s16 *)(model + 0x16);
+        Shadow_queue[slot].rotX = model->pos_x;
+        if (model->ridden != 0) {
+            ground = model->pos_y;
             Shadow_queue[slot].y = ground;
         } else {
             ground = Obj_ground_height_get(model);
-            if (ground < *(s16 *)(model + 0x16)) {
-                ground = *(s16 *)(model + 0x16);
+            if (ground < model->pos_y) {
+                ground = model->pos_y;
             }
             Shadow_queue[slot].y = ground;
         }
-        Shadow_queue[slot].z = *(u16 *)(model + 0x18);
-        Shadow_queue[slot].angle = (*(u16 *)(model + 0x56) & 0xFFF) | ((spread >> 6) << 12);
+        Shadow_queue[slot].z = model->pos_z;
+        Shadow_queue[slot].angle = (model->heading & 0xFFF) | ((spread >> 6) << 12);
         Shadow_queue[slot].kind = radius | (image << 14);
-        Shadow_queue[slot].height = ground - *(u16 *)(model + 0x16);
+        Shadow_queue[slot].height = ground - (u16)model->pos_y;
         Shadow_queue_count++;
     }
 }

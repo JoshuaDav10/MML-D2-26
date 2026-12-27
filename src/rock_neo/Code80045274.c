@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -29,19 +30,19 @@ void Effect85_init(EFFECT_WORK *effect) {
 
 /* Mode 1 of effect kind 0x85: shows another texture cell, steps back along the velocity (only while the scale is
  * at least 0x40), halves the scale and goes to the next mode. Freed instead if word 0x40 is 0xFFFF. */
-void Effect85_shrink(EFFECT_WORK *effect) {
+void Effect85_shrink(EFFECT85_WORK *effect) {
     void Effect_free();
 
-    if (M2C_FIELD(effect, s32 *, 0x40) == 0xFFFF) {
+    if (effect->heading == 0xFFFF) {
         Effect_free(effect);
     } else {
         effect->sprite_u = 0xA0;
         effect->sprite_v = 0x40;
         effect->mode++;
         if ((u16)effect->sprite_size >= 0x40) {
-            effect->x -= M2C_FIELD(effect, s16 *, 0x30) / 256;
-            effect->y -= M2C_FIELD(effect, s16 *, 0x32) / 256;
-            effect->z -= M2C_FIELD(effect, s16 *, 0x34) / 256;
+            effect->x -= effect->speed_x / 256;
+            effect->y -= effect->speed_y / 256;
+            effect->z -= effect->speed_z / 256;
         }
         *(u16 *)&effect->sprite_size >>= 1;
     }
@@ -53,16 +54,16 @@ s32 rsin(s32);
 
 /* Mode 2 of effect kind 0x85: starts a particle: 16 frames of life, velocity backwards from the heading at
  * 0x40 and upward, a pull of 5 a frame on Y, random spin. */
-void Effect85_particle_start(EFFECT_WORK *effect) {
-    M2C_FIELD(effect, s16 *, 0x26) = (s16) (rand() & 0x3F);
+void Effect85_particle_start(EFFECT85_WORK *effect) {
+    effect->spin = (s16) (rand() & 0x3F);
     effect->step = 0x10;
     effect->mode++;
-    M2C_FIELD(effect, s16 *, 0x30) = (s16) ((u32) -rsin(M2C_FIELD(effect, s32 *, 0x40)) >> 9);
-    M2C_FIELD(effect, s16 *, 0x32) = (s16) ((rand() & 3) - 0x14);
-    M2C_FIELD(effect, s16 *, 0x34) = (s16) ((u32) -rcos(M2C_FIELD(effect, s32 *, 0x40)) >> 9);
-    M2C_FIELD(effect, s16 *, 0x2C) = 0;
-    M2C_FIELD(effect, s16 *, 0x28) = 0;
-    M2C_FIELD(effect, s16 *, 0x2A) = 5;
+    effect->speed_x = (s16) ((u32) -rsin(effect->heading) >> 9);
+    effect->speed_y = (s16) ((rand() & 3) - 0x14);
+    effect->speed_z = (s16) ((u32) -rcos(effect->heading) >> 9);
+    effect->accel_z = 0;
+    effect->accel_x = 0;
+    effect->accel_y = 5;
 }
 
 /* Mode 3 of effect kind 0x85: moves the particle and fades its colour. Goes to the next mode (free) when its

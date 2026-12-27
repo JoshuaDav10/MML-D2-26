@@ -1,7 +1,9 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_sequence_work.h"
@@ -616,9 +618,9 @@ void Scene4C_cue_27_0(SCENE_WORK *scene) {
         Scene4C_area_change_set(3U);
         slot0 = (void *)scene->actors[0];
         slot0->act = 2;
-        M2C_FIELD(slot0, s16 *, 0x15C) = 0x200;
-        M2C_FIELD(slot0, s16 *, 0x15A) = 0x200;
-        M2C_FIELD(slot0, s16 *, 0x158) = 0x200;
+        slot0->scale_z = 0x200;
+        slot0->scale_y = 0x200;
+        slot0->scale_x = 0x200;
         slot0->y_fixed = 0xFEA20000;
         slot0->step = 0;
         slot0->x_fixed = 0;
@@ -1035,17 +1037,17 @@ void Actor5C_main(OBJ_WORK *actor) {
  * Nothing calls it. */
 u8 *Shot38_spawn(s32 *position, s16 angle, s16 speed, u8 variant) {
     u8 *Shot_alloc();
-    SHOT_WORK *shot = Shot_alloc();
+    SHOT38_WORK *shot = Shot_alloc();
 
     if (shot != NULL) {
         shot->flags |= 1;
         shot->kind = 0x38;
         shot->variant = variant;
-        M2C_FIELD(shot, s32 *, 0xCC) = position[0];
-        M2C_FIELD(shot, s32 *, 0xD4) = position[1];
-        M2C_FIELD(shot, s16 *, 0xDC) = 0;
-        M2C_FIELD(shot, s16 *, 0xDE) = angle;
-        M2C_FIELD(shot, s16 *, 0xE0) = speed;
+        shot->origin_x = position[0];
+        shot->origin_z = position[1];
+        shot->radius = 0;
+        shot->angle = angle;
+        shot->radius_speed = speed;
     }
     return shot;
 }
@@ -1054,7 +1056,7 @@ u8 *Shot38_spawn(s32 *position, s16 angle, s16 speed, u8 variant) {
 /* Shot kind 0x38: the distance from its start point grows by the speed each frame, along a fixed
  * angle; writes the position, its rounded copies and an identity matrix at scale 0x1000.
  * It steps byte 9 where byte 8 is tested, so the first-frame part runs every frame. */
-void Shot38_main(void *arg0) {
+void Shot38_main(SHOT38_WORK *arg0) {
     void Obj_model_set(s32, s32);
     void ScaleMatrix();
     s32 rcos();
@@ -1064,24 +1066,24 @@ void Shot38_main(void *arg0) {
     if (actor[8] == 0) {
         actor[0] |= 6;
         Obj_model_set((s32)actor, (s32)(actor + 3));
-        *(s32 *)(actor + 0xB4) = 0x808080;
+        ((SHOT38_WORK *)actor)->model_color = 0x808080;
         actor[9]++;
     }
-    *(u16 *)(actor + 0xDC) += *(u16 *)(actor + 0xE0);
-    *(s32 *)(actor + 0x1C) = (*(s32 *)(actor + 0xCC) << 16) + *(s16 *)(actor + 0xDC) * rsin(*(s16 *)(actor + 0xDE)) * 16;
-    *(s32 *)(actor + 0x24) = (*(s32 *)(actor + 0xD4) << 16) + *(s16 *)(actor + 0xDC) * rcos(*(s16 *)(actor + 0xDE)) * 16;
-    *(s32 *)(actor + 0x20) = *(s32 *)(actor + 0xD0) << 16;
-    *(u16 *)(actor + 0xAC) = *(u16 *)(actor + 0x14) = *(u16 *)(actor + 0x1E);
-    *(u16 *)(actor + 0xAE) = *(u16 *)(actor + 0x16) = *(u16 *)(actor + 0x22);
-    *(u16 *)(actor + 0xB0) = *(u16 *)(actor + 0x18) = *(u16 *)(actor + 0x26);
-    *(s32 *)(actor + 0x8C) = 0x1000;
-    *(s32 *)(actor + 0x90) = 0;
-    *(s32 *)(actor + 0x94) = 0x1000;
-    *(s32 *)(actor + 0x98) = 0;
-    *(s32 *)(actor + 0x9C) = 0x1000;
-    *(s32 *)(actor + 0xA0) = 0;
-    *(s32 *)(actor + 0xA4) = 0;
-    *(s32 *)(actor + 0xA8) = 0;
+    ((SHOT38_WORK *)actor)->radius += (u16)((SHOT38_WORK *)actor)->radius_speed;
+    ((SHOT38_WORK *)actor)->x_fixed = (((SHOT38_WORK *)actor)->origin_x << 16) + ((SHOT38_WORK *)actor)->radius * rsin(((SHOT38_WORK *)actor)->angle) * 16;
+    ((SHOT38_WORK *)actor)->z_fixed = (((SHOT38_WORK *)actor)->origin_z << 16) + ((SHOT38_WORK *)actor)->radius * rcos(((SHOT38_WORK *)actor)->angle) * 16;
+    ((SHOT38_WORK *)actor)->y_fixed = ((SHOT38_WORK *)actor)->origin_y << 16;
+    ((SHOT38_WORK *)actor)->model_pos[0] = ((SHOT38_WORK *)actor)->x = *(u16 *)(actor + 0x1E);
+    ((SHOT38_WORK *)actor)->model_pos[1] = ((SHOT38_WORK *)actor)->y = *(u16 *)(actor + 0x22);
+    ((SHOT38_WORK *)actor)->model_pos[2] = ((SHOT38_WORK *)actor)->z = *(u16 *)(actor + 0x26);
+    ((SHOT38_WORK *)actor)->matrix[0] = 0x1000;
+    ((SHOT38_WORK *)actor)->matrix[1] = 0;
+    ((SHOT38_WORK *)actor)->matrix[2] = 0x1000;
+    ((SHOT38_WORK *)actor)->matrix[3] = 0;
+    ((SHOT38_WORK *)actor)->matrix[4] = 0x1000;
+    ((SHOT38_WORK *)actor)->matrix[5] = 0;
+    ((SHOT38_WORK *)actor)->matrix[6] = 0;
+    ((SHOT38_WORK *)actor)->matrix[7] = 0;
     scale[0] = scale[1] = scale[2] = 0x1000;
     ScaleMatrix(actor + 0x8C, scale);
 }
@@ -1882,7 +1884,7 @@ void Effect22_main(EFFECT_WORK *obj) {
 }
 
 /* Mode 1 and every counter 0, the text roll's clock, line and blank count among them. */
-void Effect22_init(EFFECT_WORK *work) {
+void Effect22_init(EFFECT22_WORK *work) {
     work->mode = 1;
     work->act = 0;
     work->step = 0;
@@ -1891,19 +1893,19 @@ void Effect22_init(EFFECT_WORK *work) {
     work->xD = 0;
     work->xE = 0;
     work->xF = 0;
-    M2C_FIELD(work, s32 *, 0x28) = 0;
-    M2C_FIELD(work, s16 *, 0x2C) = 0;
-    M2C_FIELD(work, s16 *, 0x2E) = 0;
+    work->scroll_time = 0;
+    work->line_no = 0;
+    work->blank_count = 0;
 }
 
 /* The text roll: moves the lines up one pixel a frame, 18 to a row. A line is three cells (left,
  * middle, right) and a count of blank rows after it. After line 0xA4 goes to mode 2. */
-void Effect22_play(EFFECT_WORK *work) {
+void Effect22_play(EFFECT22_WORK *work) {
     typedef struct { u8 left, middle, right, hold; } Line_80102FD8;
     typedef struct { s32 time; s16 line, wait; } Scroll_80102FD8;
     extern Line_80102FD8 Effect22_line_tbl[];
     void Effect22_cell_queue();
-    Scroll_80102FD8 *scroll = (Scroll_80102FD8 *)((u8 *)work + 0x28);
+    Scroll_80102FD8 *scroll = (Scroll_80102FD8 *)(&work->scroll_time);
     s16 y = 0x102 - scroll->time % 18;
     s16 line = scroll->line;
     s16 gap = scroll->wait;

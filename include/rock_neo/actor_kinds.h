@@ -26,8 +26,9 @@ typedef struct ACTOR00_STATE {
 
 typedef struct ACTOR00_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
-    u8 x4, x5, enable, x7;               /* 0x4 */
-    u8 mode, act, step, xB;              /* 0x8 */
+    u8 routine;                          /* 0x4: Routine number of the actor */
+    u8 x5, enable, x7, mode;             /* 0x5 */
+    u8 act, step, xB;                    /* 0x9 */
     s8 carrying;                         /* 0xC: Non-zero while a shot is carried */
     s8 repeat_count;                     /* 0xD: Times left to repeat the current idle action */
     s8 target_no;                        /* 0xE: Number of the object the lifted shot is thrown at */
@@ -48,7 +49,10 @@ typedef struct ACTOR00_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
+    s16 turn_speed;                      /* 0x66: Turn per frame and curve rate while idle */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -58,15 +62,26 @@ typedef struct ACTOR00_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
-    u8 xB4[0x158 - 0xB4];
+    u8 xB4[0xFB - 0xB4];
+    s8 part0_hidden;                     /* 0xFB: Model part 0 hidden when -1 */
+    u8 xFC[0x103 - 0xFC];
+    s8 part2_hidden;                     /* 0x103: Model part 2 hidden when -1 */
+    u8 x104[0x107 - 0x104];
+    s8 part3_hidden;                     /* 0x107: Model part 3 hidden when -1 */
+    u8 x108[0x10B - 0x108];
+    s8 part4_hidden;                     /* 0x10B: Model part 4 hidden when -1 */
+    u8 x10C[0x10F - 0x10C];
+    s8 part5_hidden;                     /* 0x10F: Model part 5 hidden when -1 */
+    u8 x110[0x158 - 0x110];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x348 - 0x160];
     ACTOR00_STATE state;                 /* 0x348 */
@@ -82,7 +97,9 @@ typedef struct ACTOR00_R1_STATE {
     u8 x360[0x364 - 0x360];
     s16 hit_from_x;                      /* 0x364: First value of the place the hit came from */
     s16 hit_from_y;                      /* 0x366: Second value of the place the hit came from */
-    u8 x368[0x37C - 0x368];
+    u8 x368[0x36C - 0x368];
+    u8 sight_probe;                      /* 0x36C: Start of the sight probe record */
+    u8 x36D[0x37C - 0x36D];
     s16 wait_timer;                      /* 0x37C: Countdown run down by one each frame */
     s16 keep_timer;                      /* 0x37E: Frames before the actor may be freed for distance */
 } ACTOR00_R1_STATE;
@@ -108,7 +125,10 @@ typedef struct ACTOR00_R1_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
+    s16 walk_turn;                       /* 0x66: Turn rate while backing away */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -118,19 +138,93 @@ typedef struct ACTOR00_R1_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x348 - 0x160];
     ACTOR00_R1_STATE state;              /* 0x348 */
 } ACTOR00_R1_WORK;
+
+typedef struct ACTOR00_R1_LEAVER_STATE {
+    u16 work_flags;                      /* 0x348: Bit 1 action done, 2 hit sphere on, 4 takes hits, 8 may react to a hit, 0x10 sees the player */
+    u16 random;                          /* 0x34A: Random number drawn each frame */
+    u8 x34C[0x352 - 0x34C];
+    s16 damage_sum;                      /* 0x352: Hit damage added up toward a knock-away */
+    u8 x354[0x35C - 0x354];
+    s32 hit_word;                        /* 0x35C: Reply of the body hit sphere with damage in the low 24 bits */
+    u8 x360[0x364 - 0x360];
+    s16 hit_from_x;                      /* 0x364: First value of the place the hit came from */
+    s16 hit_from_y;                      /* 0x366: Second value of the place the hit came from */
+    u16 state_flags;                     /* 0x368: Bit 1 frees the actor and bit 2 says message 0 was shown */
+    s16 frame_random;                    /* 0x36A: Random number drawn each frame */
+    u8 sight_probe;                      /* 0x36C: Start of the sight probe record */
+    u8 x36D[0x374 - 0x36D];
+    s16 target_x;                        /* 0x374: X of the place to walk to */
+    s16 target_y;                        /* 0x376: Y of the place to walk to */
+    s16 target_z;                        /* 0x378: Z of the place to walk to */
+    u8 x37A[0x37C - 0x37A];
+    s16 wait_timer;                      /* 0x37C: Countdown run down by one each frame */
+    s16 keep_timer;                      /* 0x37E: Frames before the actor may be freed for distance */
+} ACTOR00_R1_LEAVER_STATE;
+
+typedef struct ACTOR00_R1_LEAVER_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 talk_message;                     /* 0xD: Message number shown at the start */
+    u8 xE, xF;                           /* 0xE */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
+    s16 walk_turn;                       /* 0x66: Turn rate while backing away */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR00_R1_LEAVER_STATE state;       /* 0x348 */
+} ACTOR00_R1_LEAVER_WORK;
 
 typedef struct ACTOR00_R2_STATE {
     u16 work_flags;                      /* 0x348: Behaviour flag bits; bit 0 reports the action done */
@@ -163,7 +257,8 @@ typedef struct ACTOR00_R2_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_speed;                      /* 0x64: Turn per frame toward the player while examined */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -173,20 +268,131 @@ typedef struct ACTOR00_R2_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
     u8 prev_anim;                        /* 0xAD: Animation of the last frame */
     u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
-    u8 xB4[0x158 - 0xB4];
+    u8 xB4[0x110 - 0xB4];
+    u8 face_no;                          /* 0x110: Face picture number shown */
+    u8 x111[0x158 - 0x111];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x348 - 0x160];
     ACTOR00_R2_STATE state;              /* 0x348 */
 } ACTOR00_R2_WORK;
+
+typedef struct ACTOR00_R22_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x100 - 0xB4];
+    u8 part2_mesh;                       /* 0x100: Mesh number of model part 2 */
+    u8 x101[0x110 - 0x101];
+    u8 face_no;                          /* 0x110: Face picture number shown */
+    u8 x111[0x158 - 0x111];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR00_R22_WORK;
+
+typedef struct ACTOR00_R4_STATE {
+    s32 message_no;                      /* 0x348: Message of the talk block */
+    s32 done_story_flag;                 /* 0x34C: Story flag set by the talk */
+    s32 test_story_flag;                 /* 0x350: Story flag tested by the talk */
+    u8 x354[0x358 - 0x354];
+    s32 talk_exit;                       /* 0x358: Exit of the talk block */
+} ACTOR00_R4_STATE;
+
+typedef struct ACTOR00_R4_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    s8 model_list;                       /* 0xC: Picks which model list is loaded */
+    s8 talk_no;                          /* 0xD: Picks the message and story flags and exit */
+    u8 xE, xF;                           /* 0xE */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR00_R4_STATE state;              /* 0x348 */
+} ACTOR00_R4_WORK;
 
 typedef struct ACTOR00_R5_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -211,7 +417,8 @@ typedef struct ACTOR00_R5_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_rate;                       /* 0x64: Most it turns in one frame while walking */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -221,14 +428,15 @@ typedef struct ACTOR00_R5_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     s8 anim_mark;                        /* 0xA6: Cue of the current animation frame used for footstep sounds */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x110 - 0xB4];
     u8 face_no;                          /* 0x110: Face picture number shown */
@@ -249,9 +457,14 @@ typedef struct ACTOR00_R6_STATE {
     u16 random;                          /* 0x34A: New random number each frame */
     u8 x34C[0x352 - 0x34C];
     s16 damage_sum;                      /* 0x352: Damage added up toward a knock-away */
-    u8 x354[0x364 - 0x354];
+    u8 x354[0x35C - 0x354];
+    s32 hit_word;                        /* 0x35C: Hit reply with damage in the low 24 bits */
+    u8 x360[0x364 - 0x360];
     u8 *held_shot;                       /* 0x364: Shot the actor brings out */
     u8 *owner;                           /* 0x368: Object that made the actor use a shot and is told when it is done */
+    u8 sight_probe;                      /* 0x36C: Start of the sight probe record */
+    u8 x36D[0x37C - 0x36D];
+    s16 wait_timer;                      /* 0x37C: Countdown of the current action */
 } ACTOR00_R6_STATE;
 
 typedef struct ACTOR00_R6_WORK {
@@ -275,7 +488,10 @@ typedef struct ACTOR00_R6_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn per frame toward a target */
+    s16 walk_turn;                       /* 0x66: Turn rate while backing away */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -285,15 +501,15 @@ typedef struct ACTOR00_R6_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
     u8 x9C[0xA4 - 0x9C];
     u8 anim_frame;                       /* 0xA4: Frame of the running animation */
-    u8 xA5[0xA7 - 0xA5];
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -314,6 +530,213 @@ typedef struct ACTOR00_R6_WORK {
     ACTOR00_R6_STATE state;              /* 0x348 */
 } ACTOR00_R6_WORK;
 
+typedef struct ACTOR00_R6_CARRIER_STATE {
+    u16 work_flags;                      /* 0x348: Work flags: 1 action done and 4 takes hits and 8 may react to a hit */
+    u16 random;                          /* 0x34A: New random number each frame */
+    u8 carrier_sight_probe;              /* 0x34C: Start of the sight probe record */
+    u8 x34D[0x352 - 0x34D];
+    s16 damage_sum;                      /* 0x352: Damage added up toward a knock-away */
+    u8 x354[0x35C - 0x354];
+    s16 home_point[3];                   /* 0x35C: Start position of the actor */
+    u8 x362[0x364 - 0x362];
+    u8 *held_shot;                       /* 0x364: Shot the actor brings out */
+    u8 *owner;                           /* 0x368: Object that made the actor use a shot and is told when it is done */
+    u8 sight_probe;                      /* 0x36C: Start of the sight probe record */
+    u8 x36D[0x37C - 0x36D];
+    s16 wait_timer;                      /* 0x37C: Countdown of the current action */
+} ACTOR00_R6_CARRIER_STATE;
+
+typedef struct ACTOR00_R6_CARRIER_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn per frame toward a target */
+    s16 walk_turn;                       /* 0x66: Turn rate while backing away */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: Frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of model joint 0 in the world */
+    s16 joint0_y;                        /* 0x182: Y of model joint 0 in the world */
+    s16 joint0_z;                        /* 0x184: Z of model joint 0 in the world */
+    u8 x186[0x328 - 0x186];
+    u16 carrier_flags;                   /* 0x328: Work flags of the shot-carrying variant: 1 action done and 4 takes hits and 0x20 holds a shot */
+    u8 x32A[0x32C - 0x32A];
+    s16 back_timer;                      /* 0x32C: Frames of the hurt reaction before the held shot is released */
+    s16 retreat_timer;                   /* 0x32E: Frames left backing off before the held shot is freed */
+    u8 x330[0x332 - 0x330];
+    s16 damage_total;                    /* 0x332: Damage added up toward the hurt action in the shot-carrying variant */
+    u8 x334[0x33C - 0x334];
+    s32 carrier_hit_word;                /* 0x33C: Hit word of the shot-carrying variant with damage in the low 24 bits */
+    u8 x340[0x348 - 0x340];
+    ACTOR00_R6_CARRIER_STATE state;      /* 0x348 */
+} ACTOR00_R6_CARRIER_WORK;
+
+typedef struct ACTOR00_R7_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn per frame toward a target */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim;                        /* 0xAD: Animation of the last frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR00_R7_WORK;
+
+typedef struct ACTOR00_TITLE_STATE {
+    u16 work_flags;                      /* 0x348: Bit 1 action done, 4 takes hits, 8 may react to a hit, 0x10 goes after the player */
+    u16 random;                          /* 0x34A: Random number drawn each frame */
+    s16 step_timer;                      /* 0x34C: Frames left in the current step */
+    s16 blink_count;                     /* 0x34E: Cycles 0 to 3 to flicker the actor once life is gone */
+    u16 attack_value;                    /* 0x350: Attack value of the body hit sphere */
+    s16 damage_sum;                      /* 0x352: Hit damage added up toward a knock-away */
+    u8 x354[0x35C - 0x354];
+    u32 hit_word;                        /* 0x35C: Reply of the body hit sphere with damage in the low 24 bits */
+    u8 x360[0x364 - 0x360];
+    s16 hit_from[3];                     /* 0x364: Point or direction the hit came from */
+    u16 hit_from_is_point;               /* 0x36A: Bit 0 set when hit_from is a position rather than a direction */
+    u8 sight_probe;                      /* 0x36C: Start of the sight probe record */
+    u8 x36D[0x380 - 0x36D];
+    u8 *carried_shot;                    /* 0x380: The shot being carried */
+} ACTOR00_TITLE_STATE;
+
+typedef struct ACTOR00_TITLE_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 routine;                          /* 0x4: Routine number of the actor */
+    u8 x5, enable, x7, mode;             /* 0x5 */
+    u8 act, step, xB;                    /* 0x9 */
+    s8 script_set;                       /* 0xC: Set of motion scripts */
+    s8 repeat_count;                     /* 0xD: Times left to repeat the current idle action */
+    s8 target_no;                        /* 0xE: Number of the object the lifted shot is thrown at */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
+    s16 turn_speed;                      /* 0x66: Turn per frame and curve rate while idle */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0xFB - 0xB4];
+    s8 part0_hidden;                     /* 0xFB: Model part 0 hidden when -1 */
+    u8 xFC[0x103 - 0xFC];
+    s8 part2_hidden;                     /* 0x103: Model part 2 hidden when -1 */
+    u8 x104[0x107 - 0x104];
+    s8 part3_hidden;                     /* 0x107: Model part 3 hidden when -1 */
+    u8 x108[0x10B - 0x108];
+    s8 part4_hidden;                     /* 0x10B: Model part 4 hidden when -1 */
+    u8 x10C[0x10F - 0x10C];
+    s8 part5_hidden;                     /* 0x10F: Model part 5 hidden when -1 */
+    u8 x110[0x158 - 0x110];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR00_TITLE_STATE state;           /* 0x348 */
+} ACTOR00_TITLE_WORK;
+
 typedef struct ACTOR02_STATE {
     u16 work_flags;                      /* 0x328: Behaviour flag bits for action done and damage and death */
     u16 random;                          /* 0x32A: Random number of this frame */
@@ -326,13 +749,15 @@ typedef struct ACTOR02_STATE {
     u8 x340[0x344 - 0x340];
     s16 hit_vector[3];                   /* 0x344: Contact point or direction of the hit */
     u16 hit_flags;                       /* 0x34A: Bit 0 says the hit vector is a contact point */
-    u8 x34C[0x360 - 0x34C];
+    u8 sight_probe;                      /* 0x34C: Start of the sight probe record */
+    u8 x34D[0x360 - 0x34D];
     s16 death_fuse;                      /* 0x360: Frames from death to the explosion */
     u8 x362[0x368 - 0x362];
     u8 *owner;                           /* 0x368: Object that owns this actor */
     u8 *part_first;                      /* 0x36C: First of the owner's two parts */
     u8 *part_second;                     /* 0x370: Second of the owner's two parts */
-    u8 x374[0x380 - 0x374];
+    s32 scratch_word;                    /* 0x374: Damage of this frame or row of the weighted pick */
+    u8 x378[0x380 - 0x378];
     u8 *target;                          /* 0x380: Player object the actor runs and turns toward */
     s32 map_hit;                         /* 0x384: Result bits of the last map collision */
 } ACTOR02_STATE;
@@ -360,7 +785,8 @@ typedef struct ACTOR02_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    u16 scratch_half;                    /* 0x64: Hit heading or running sum of pick weights */
     s16 turn_speed;                      /* 0x66: Turn per frame toward the player */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -372,13 +798,15 @@ typedef struct ACTOR02_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    s8 anim_mark;                        /* 0xA6: Event mark of the animation frame */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -396,7 +824,9 @@ typedef struct ACTOR03_STATE {
     s16 hit_point[3];                    /* 0x334: Centre of the body hit sphere */
     u8 x33A[0x33C - 0x33A];
     u32 hit_word;                        /* 0x33C: Hit reply with damage in the low 24 bits */
-    u8 x340[0x35C - 0x340];
+    u8 x340[0x34C - 0x340];
+    u8 sight_probe;                      /* 0x34C: Start of the sight probe record */
+    u8 x34D[0x35C - 0x34D];
     s16 shoot_rest;                      /* 0x35C: Frames before it may shoot again */
     s16 near_wait;                       /* 0x35E: Frames before the close attack may start again */
     s16 death_fuse;                      /* 0x360: Frames from death to the blast */
@@ -417,7 +847,7 @@ typedef struct ACTOR03_WORK {
     u8 xF;                               /* 0xF */
     void *examine_box;                   /* 0x10 */
     s16 x, y, z;                         /* 0x14 */
-    u8 x1A[0x1C - 0x1A];
+    u16 placed_wake_flag;                /* 0x1A: Story flag number given by the placement */
     s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
     u8 x28[0x2C - 0x28];
     s16 prev_x, prev_y, prev_z;          /* 0x2C */
@@ -431,7 +861,8 @@ typedef struct ACTOR03_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
     s16 turn_speed;                      /* 0x66: Turn added to the heading each frame while walking */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -443,17 +874,23 @@ typedef struct ACTOR03_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    s8 anim_mark;                        /* 0xA6: Event mark of the animation frame */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x328 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of model joint 0 */
+    s16 joint0_y;                        /* 0x182: Y of model joint 0 */
+    s16 joint0_z;                        /* 0x184: Z of model joint 0 */
+    u8 x186[0x328 - 0x186];
     ACTOR03_STATE state;                 /* 0x328 */
 } ACTOR03_WORK;
 
@@ -499,7 +936,8 @@ typedef struct ACTOR04_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
     s16 turn_rate;                       /* 0x66: Added to the heading each frame of a walk */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -511,16 +949,20 @@ typedef struct ACTOR04_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    s8 anim_mark;                        /* 0xA6: Event mark of the animation frame */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
     u8 prev_anim_no;                     /* 0xAD: Animation number before this frame's routine */
     u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
-    u8 xB4[0x158 - 0xB4];
+    u8 xB4[0x108 - 0xB4];
+    u8 part4_mesh;                       /* 0x108: Mesh number of model part 4 */
+    u8 x109[0x158 - 0x109];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x180 - 0x160];
     s16 joint0_x;                        /* 0x180: X of model joint 0 in the world */
@@ -529,6 +971,169 @@ typedef struct ACTOR04_WORK {
     u8 x186[0x348 - 0x186];
     ACTOR04_STATE state;                 /* 0x348 */
 } ACTOR04_WORK;
+
+typedef struct ACTOR05_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 anim_request;                     /* 0xD: Non-zero asks for a new animation */
+    s8 requested_anim;                   /* 0xE: Animation to start when asked */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR05_R1_WORK;
+
+typedef struct ACTOR05_R3_STATE {
+    u16 work_flags;                      /* 0x368: Bit 1 frees the actor */
+    u16 random;                          /* 0x36A: Random number drawn each frame */
+    s16 turn_timer;                      /* 0x36C: Frames left turning */
+    u8 x36E[0x372 - 0x36E];
+    s16 head_yaw;                        /* 0x372: Extra turn handed to the model build */
+    s16 target_x;                        /* 0x374: X of a point set up at start */
+    s16 target_y;                        /* 0x376: Y of a point set up at start */
+    s16 target_z;                        /* 0x378: Z of a point set up at start */
+} ACTOR05_R3_STATE;
+
+typedef struct ACTOR05_R3_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn per frame toward the player */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim;                        /* 0xAD: Animation of the last frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x368 - 0x160];
+    ACTOR05_R3_STATE state;              /* 0x368 */
+} ACTOR05_R3_WORK;
+
+typedef struct ACTOR05_R5_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 anim_request;                     /* 0xD: Non-zero asks for a new animation */
+    s8 requested_anim;                   /* 0xE: Animation to start when asked */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 head_x;                          /* 0x180: X of the head joint */
+    s16 head_y;                          /* 0x182: Y of the head joint */
+    s16 head_z;                          /* 0x184: Z of the head joint */
+} ACTOR05_R5_WORK;
 
 typedef struct ACTOR07_R7_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -551,7 +1156,9 @@ typedef struct ACTOR07_R7_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -561,13 +1168,14 @@ typedef struct ACTOR07_R7_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -579,6 +1187,62 @@ typedef struct ACTOR07_R7_WORK {
     u16 joint_speed;                     /* 0x352: Step by which the joint angle changes each frame */
     u16 joint_timer;                     /* 0x354: Frames counted so the joint speed grows every fourth one */
 } ACTOR07_R7_WORK;
+
+typedef struct ACTOR08_STATE {
+    s16 aim_pitch;                       /* 0x348: Base pitch copied to the rotation */
+    s16 aim_heading;                     /* 0x34A: Base heading copied to the rotation */
+    s16 aim_roll;                        /* 0x34C: Base roll copied to the rotation */
+    u8 x34E[0x350 - 0x34E];
+    s32 hit_word;                        /* 0x350: Reply of the hit sphere */
+} ACTOR08_STATE;
+
+typedef struct ACTOR08_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR08_STATE state;                 /* 0x348 */
+} ACTOR08_WORK;
 
 typedef struct ACTOR09_R4_STATE {
     u16 action_flags;                    /* 0x348: Bit 1 says the action is done and bit 2 that the actor may be examined */
@@ -611,7 +1275,8 @@ typedef struct ACTOR09_R4_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_rate;                       /* 0x64: Step given to the turn each frame */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -621,13 +1286,14 @@ typedef struct ACTOR09_R4_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -635,13 +1301,312 @@ typedef struct ACTOR09_R4_WORK {
     ACTOR09_R4_STATE state;              /* 0x348 */
 } ACTOR09_R4_WORK;
 
+typedef struct ACTOR0A_R1_STATE {
+    u8 x328[0x32C - 0x328];
+    u16 state_flags;                     /* 0x32C: Bit 1 set while the boss can lose life */
+} ACTOR0A_R1_STATE;
+
+typedef struct ACTOR0A_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x328 - 0x160];
+    ACTOR0A_R1_STATE state;              /* 0x328 */
+} ACTOR0A_R1_WORK;
+
+typedef struct ACTOR0A_R4_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    s16 heading_spin;                    /* 0x4A: Whole part of the 16.16 value copied to heading */
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR0A_R4_WORK;
+
+typedef struct ACTOR0A_R8_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 wave_count;                       /* 0xC: Count of the bobbing waves */
+    u8 xD, xE, xF;                       /* 0xD */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim;                        /* 0xAD: Animation of the last frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR0A_R8_WORK;
+
+typedef struct ACTOR0B_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim;                        /* 0xAD: Animation of the last frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR0B_WORK;
+
+typedef struct ACTOR0C_R6_STATE {
+    u16 work_flags;                      /* 0x348: Work flags set to 1 at the start */
+    u8 x34A[0x34C - 0x34A];
+    u16 frame_count;                     /* 0x34C: Frames since the behaviour was set up */
+} ACTOR0C_R6_STATE;
+
+typedef struct ACTOR0C_R6_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 behaviour_ready;                  /* 0xB: Set once the picked behaviour is set up */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x110 - 0xB4];
+    u8 face_no;                          /* 0x110: Face picture number shown */
+    u8 x111[0x158 - 0x111];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR0C_R6_STATE state;              /* 0x348 */
+} ACTOR0C_R6_WORK;
+
+typedef struct ACTOR0D_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn per frame toward a target */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR0D_R2_WORK;
+
 typedef struct ACTOR0E_STATE {
     u16 work_flags;                      /* 0x328: Behaviour flag bits for taking hits and solid test */
     u8 x32A[0x32C - 0x32A];
     s16 action_timer;                    /* 0x32C: Frames left in the current step */
     u8 x32E[0x330 - 0x32E];
     s16 contact_attack;                  /* 0x330: Attack carried on the body hit sphere with 0 for none */
-    u8 x332[0x33C - 0x332];
+    s16 countdown_timer;                 /* 0x332: Counted down each frame of play mode */
+    u8 x334[0x33C - 0x334];
     u32 hit_word;                        /* 0x33C: Hit reply with damage in the low 24 bits */
     u8 x340[0x36E - 0x340];
     u16 spin_angle;                      /* 0x36E: Angle added to the heading to aim effects and shots */
@@ -677,7 +1642,9 @@ typedef struct ACTOR0E_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -687,19 +1654,77 @@ typedef struct ACTOR0E_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0xFB - 0xB4];
+    s8 part0_hidden;                     /* 0xFB: Model part 0 hidden when -1 */
+    u8 xFC[0x158 - 0xFC];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of model joint 0 */
+    s16 joint0_y;                        /* 0x182: Y of model joint 0 */
+    s16 joint0_z;                        /* 0x184: Z of model joint 0 */
+    u8 x186[0x188 - 0x186];
+    s16 joint1_x;                        /* 0x188: X of model joint 1 */
+    s16 joint1_y;                        /* 0x18A: Y of model joint 1 */
+    s16 joint1_z;                        /* 0x18C: Z of model joint 1 */
+    u8 x18E[0x328 - 0x18E];
+    ACTOR0E_STATE state;                 /* 0x328 */
+} ACTOR0E_WORK;
+
+typedef struct ACTOR0F_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn per frame toward a target */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x328 - 0x160];
-    ACTOR0E_STATE state;                 /* 0x328 */
-} ACTOR0E_WORK;
+} ACTOR0F_R2_WORK;
 
 typedef struct ACTOR10_STATE {
     u8 x348[0x360 - 0x348];
@@ -729,7 +1754,9 @@ typedef struct ACTOR10_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -739,13 +1766,14 @@ typedef struct ACTOR10_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0xFF - 0xB4];
     s8 part1_hidden;                     /* 0xFF: Model part 1 shown byte: 0 shows it and -1 hides it */
@@ -758,6 +1786,64 @@ typedef struct ACTOR10_WORK {
     u8 x160[0x348 - 0x160];
     ACTOR10_STATE state;                 /* 0x348 */
 } ACTOR10_WORK;
+
+typedef struct ACTOR11_STATE {
+    s16 anim_start_step;                 /* 0x348: Step an animation starts at */
+    s16 talking;                         /* 0x34A: Non-zero while talking */
+} ACTOR11_STATE;
+
+typedef struct ACTOR11_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD;                           /* 0xC */
+    u8 mesh_frame_count;                 /* 0xE: Frames counted for the mesh swap */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim;                        /* 0xAD: Animation of the last frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x114 - 0xB4];
+    u8 part7_mesh;                       /* 0x114: Mesh number of model part 7 */
+    u8 x115[0x158 - 0x115];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR11_STATE state;                 /* 0x348 */
+} ACTOR11_WORK;
 
 typedef struct ACTOR12_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -780,7 +1866,9 @@ typedef struct ACTOR12_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -790,17 +1878,69 @@ typedef struct ACTOR12_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
 } ACTOR12_WORK;
+
+typedef struct ACTOR12_EMITTER_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    s32 frame_count;                     /* 0xC: Frames the particle emitter has run */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    u8 move_style;                       /* 0x88: Index of the particle motion routine */
+    u8 draw_mask;                        /* 0x89: One bit for each source that is drawn */
+    u8 x8A[0x8B - 0x8A];
+    u8 source_count;                     /* 0x8B: Number of particle sources */
+    u8 x8C[0x93 - 0x8C];
+    u8 draw_style;                       /* 0x93: Index of the particle drawing routine */
+    u8 *anim_steps;                      /* 0x94 */
+    s32 particle_color;                  /* 0x98: Colour word of the particles */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR12_EMITTER_WORK;
 
 typedef struct ACTOR13_R1_STATE {
     u16 act_flags;                       /* 0x348: Bits for action done and hit sphere on and player in zone and zone empty */
@@ -836,7 +1976,9 @@ typedef struct ACTOR13_R1_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -846,16 +1988,16 @@ typedef struct ACTOR13_R1_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
     u8 x9C[0xA4 - 0x9C];
     u8 anim_frame;                       /* 0xA4: Pose frame of the running animation */
-    u8 xA5[0xA6 - 0xA5];
+    u8 anim_time;                        /* 0xA5 */
     s8 anim_mark;                        /* 0xA6: Event mark of the running animation */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -869,7 +2011,7 @@ typedef struct ACTOR13_R2_STATE {
     s16 action_timer;                    /* 0x34C: Frames left in the current step */
     u8 x34E[0x350 - 0x34E];
     u16 attack;                          /* 0x350: Attack value put into the hit sphere */
-    u8 x352[0x354 - 0x352];
+    s16 countdown_timer;                 /* 0x352: Counted down each frame until zero */
     s16 sphere_x;                        /* 0x354: X of the hit sphere */
     s16 sphere_y;                        /* 0x356: Y of the hit sphere */
     s16 sphere_z;                        /* 0x358: Z of the hit sphere */
@@ -909,7 +2051,8 @@ typedef struct ACTOR13_R2_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_rate;                       /* 0x64: Most it turns in one frame */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -919,9 +2062,10 @@ typedef struct ACTOR13_R2_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -938,26 +2082,7 @@ typedef struct ACTOR13_R2_WORK {
     ACTOR13_R2_STATE state;              /* 0x348 */
 } ACTOR13_R2_WORK;
 
-typedef struct ACTOR19_STATE {
-    u16 work_flags;                      /* 0x348: Bits for action done and takes hits and hit sphere and dying */
-    u16 random;                          /* 0x34A: Random word drawn each frame */
-    s16 action_timer;                    /* 0x34C: Frame countdown of the running action */
-    u8 x34E[0x350 - 0x34E];
-    u16 attack_power;                    /* 0x350: Attack value carried by the hit sphere */
-    s16 damage_pile;                     /* 0x352: Damage added up toward a stagger */
-    s16 hit_sphere_x;                    /* 0x354: Centre of the hit sphere (x) */
-    s16 hit_sphere_y;                    /* 0x356: Centre of the hit sphere (y) */
-    s16 hit_sphere_z;                    /* 0x358: Centre of the hit sphere (z) */
-    u8 x35A[0x35C - 0x35A];
-    u32 hit_word;                        /* 0x35C: Hit flags and damage received by the hit sphere */
-    u8 x360[0x364 - 0x360];
-    s16 hit_point[3];                    /* 0x364: Point or direction of the hit taken */
-    u16 hit_point_is_pos;                /* 0x36A: Bit 0 set means the hit point is a position */
-    u8 x36C[0x37C - 0x36C];
-    u16 story_flag;                      /* 0x37C: Story flag that reveals the hidden actor */
-} ACTOR19_STATE;
-
-typedef struct ACTOR19_WORK {
+typedef struct ACTOR13_R3_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
     u8 mode, act, step, xB;              /* 0x8 */
@@ -978,7 +2103,318 @@ typedef struct ACTOR19_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    u16 home_heading;                    /* 0x348: Starting heading to turn back to after a talk */
+} ACTOR13_R3_WORK;
+
+typedef struct ACTOR14_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR14_WORK;
+
+typedef struct ACTOR14_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+} ACTOR14_R1_WORK;
+
+typedef struct ACTOR14_R11_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR14_R11_WORK;
+
+typedef struct ACTOR14_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+} ACTOR14_R2_WORK;
+
+typedef struct ACTOR16_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR16_R2_WORK;
+
+typedef struct ACTOR19_STATE {
+    u16 work_flags;                      /* 0x348: Bits for action done and takes hits and hit sphere and dying */
+    u16 random;                          /* 0x34A: Random word drawn each frame */
+    s16 action_timer;                    /* 0x34C: Frame countdown of the running action */
+    s16 speed_timer;                     /* 0x34E: Frames until the walk or chase speed starts over */
+    u16 attack_power;                    /* 0x350: Attack value carried by the hit sphere */
+    s16 damage_pile;                     /* 0x352: Damage added up toward a stagger */
+    s16 hit_sphere_x;                    /* 0x354: Centre of the hit sphere (x) */
+    s16 hit_sphere_y;                    /* 0x356: Centre of the hit sphere (y) */
+    s16 hit_sphere_z;                    /* 0x358: Centre of the hit sphere (z) */
+    u8 x35A[0x35C - 0x35A];
+    u32 hit_word;                        /* 0x35C: Hit flags and damage received by the hit sphere */
+    u8 x360[0x364 - 0x360];
+    s16 hit_point[3];                    /* 0x364: Point or direction of the hit taken */
+    u16 hit_point_is_pos;                /* 0x36A: Bit 0 set means the hit point is a position */
+    u8 sight_probe[16];                  /* 0x36C: Work area of the sight probe */
+    u16 story_flag;                      /* 0x37C: Story flag that reveals the hidden actor */
+} ACTOR19_STATE;
+
+typedef struct ACTOR19_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u16 placed_story_flag;               /* 0x1A: Story flag number taken from the placement */
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
     s16 turn_rate;                       /* 0x66: Heading change each frame while walking */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -990,9 +2426,10 @@ typedef struct ACTOR19_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     u8 anim_event;                       /* 0xA6: Event byte of the animation frame used as the chase step distance */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
@@ -1002,7 +2439,11 @@ typedef struct ACTOR19_WORK {
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x348 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+    u8 x186[0x348 - 0x186];
     ACTOR19_STATE state;                 /* 0x348 */
 } ACTOR19_WORK;
 
@@ -1011,11 +2452,12 @@ typedef struct ACTOR1A_STATE {
     u8 x32A[0x32C - 0x32A];
     s16 attack_timer;                    /* 0x32C: Frame countdown of the current action */
     s16 rider_wait;                      /* 0x32E: Frames before the rider may be sent up to throw again */
-    u8 x330[0x332 - 0x330];
+    s16 anim_start;                      /* 0x330: Start step cleared when an action begins */
     s16 fire_delay;                      /* 0x332: Frames before it may fire again */
     u8 x334[0x35C - 0x334];
     u8 *base;                            /* 0x35C: Object this actor rides */
-    u8 x360[0x364 - 0x360];
+    s16 aim_timer;                       /* 0x360: Counts down from 7 once aiming starts */
+    u8 x362[0x364 - 0x362];
     u8 *arm_pitches;                     /* 0x364: Points to the two arm pitch angles */
     s16 left_arm_pitch;                  /* 0x368: Pitch of the left arm */
     s16 right_arm_pitch;                 /* 0x36A: Pitch of the right arm */
@@ -1050,7 +2492,8 @@ typedef struct ACTOR1A_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
     s16 heading_step;                    /* 0x66: Turn added to the heading each frame while waiting */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -1062,13 +2505,14 @@ typedef struct ACTOR1A_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -1086,13 +2530,61 @@ typedef struct ACTOR1A_WORK {
     ACTOR1A_STATE state;                 /* 0x328 */
 } ACTOR1A_WORK;
 
+typedef struct ACTOR1B_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR1B_R1_WORK;
+
 typedef struct ACTOR1C_STATE {
     u16 ai_flags;                        /* 0x308: Bits for action done and damage and sight and backward motion */
     u16 frame_random;                    /* 0x30A: Random number drawn each frame */
     s16 wait_timer;                      /* 0x30C: Countdown of the current action */
     u8 x30E[0x310 - 0x30E];
     s16 anim_start;                      /* 0x310: Start step cleared when an action begins */
-    u8 x312[0x31C - 0x312];
+    s16 second_timer;                    /* 0x312: Counted down each frame until zero */
+    u8 x314[0x31C - 0x314];
     u32 hit_word;                        /* 0x31C: Hit word of the hit sphere with damage in the low 24 bits */
     u8 x320[0x32C - 0x320];
     u8 sight_probe[16];                  /* 0x32C: Work area of the sight probe */
@@ -1134,7 +2626,8 @@ typedef struct ACTOR1C_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
     s16 turn_rate;                       /* 0x66: Most the heading turns toward a target in one frame */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -1146,19 +2639,78 @@ typedef struct ACTOR1C_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x308 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+    u8 x186[0x308 - 0x186];
     ACTOR1C_STATE state;                 /* 0x308 */
 } ACTOR1C_WORK;
+
+typedef struct ACTOR1D_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x1D8 - 0x160];
+    u16 circle_turn;                     /* 0x1D8: Turn added to the heading each frame */
+    u16 base_y;                          /* 0x1DA: Height it bobs about */
+    u8 x1DC[0x1E0 - 0x1DC];
+    s16 bob_phase;                       /* 0x1E0: Frame count within the bob period */
+    s16 bob_period;                      /* 0x1E2: Frames in one bob */
+    s16 bob_angle_step;                  /* 0x1E4: Sine angle per frame of the bob */
+    s16 bob_height;                      /* 0x1E6: Size of the bob */
+} ACTOR1D_R2_WORK;
 
 typedef struct ACTOR1F_STATE {
     u16 own_flags;                       /* 0x348: Flags of this actor: action done and damage and hit sphere and sight */
@@ -1166,13 +2718,14 @@ typedef struct ACTOR1F_STATE {
     s16 action_timer;                    /* 0x34C: Frames left in the current action */
     u8 x34E[0x350 - 0x34E];
     u16 attack_power;                    /* 0x350: Attack value of the hit sphere */
-    u8 x352[0x354 - 0x352];
+    s16 second_timer;                    /* 0x352: Counted down each frame until zero */
     s16 hit_x;                           /* 0x354: Centre of the hit sphere (x) */
     s16 hit_y;                           /* 0x356: Centre of the hit sphere (y) */
     s16 hit_z;                           /* 0x358: Centre of the hit sphere (z) */
     u8 x35A[0x35C - 0x35A];
     s32 hit_word;                        /* 0x35C: Hit taken this frame with damage in the low 24 bits */
-    u8 x360[0x37C - 0x360];
+    u8 x360[0x36C - 0x360];
+    u8 sight_probe[16];                  /* 0x36C: Work area of the sight probe */
     s32 model_scale_x;                   /* 0x37C: Model scale factor (x) */
     s32 model_scale_y;                   /* 0x380: Model scale factor (y) */
     s32 model_scale_z;                   /* 0x384: Model scale factor (z) */
@@ -1199,7 +2752,9 @@ typedef struct ACTOR1F_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1209,13 +2764,14 @@ typedef struct ACTOR1F_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0xFF - 0xB4];
     s8 part1_hidden;                     /* 0xFF: Model part 1 shown byte: 0 shows it and -1 hides it */
@@ -1225,7 +2781,9 @@ typedef struct ACTOR1F_WORK {
     s16 joint0_x;                        /* 0x180: World position of joint 0 (x) */
     s16 joint0_y;                        /* 0x182: World position of joint 0 (y) */
     s16 joint0_z;                        /* 0x184: World position of joint 0 (z) */
-    u8 x186[0x348 - 0x186];
+    u8 x186[0x208 - 0x186];
+    u8 scaled_matrix[32];                /* 0x208: Matrix scaled by the model scale */
+    u8 x228[0x348 - 0x228];
     ACTOR1F_STATE state;                 /* 0x348 */
 } ACTOR1F_WORK;
 
@@ -1272,7 +2830,9 @@ typedef struct ACTOR20_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1282,9 +2842,11 @@ typedef struct ACTOR20_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: Frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1293,7 +2855,11 @@ typedef struct ACTOR20_WORK {
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x328 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+    u8 x186[0x328 - 0x186];
     ACTOR20_STATE state;                 /* 0x328 */
 } ACTOR20_WORK;
 
@@ -1338,7 +2904,9 @@ typedef struct ACTOR23_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1348,11 +2916,11 @@ typedef struct ACTOR23_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
     u8 x9C[0xA4 - 0x9C];
     u8 anim_frame;                       /* 0xA4: Frame of the running animation */
-    u8 xA5[0xA7 - 0xA5];
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1397,7 +2965,8 @@ typedef struct ACTOR24_R1_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_speed;                      /* 0x64: Largest turn per frame while walking */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1407,9 +2976,10 @@ typedef struct ACTOR24_R1_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     s8 anim_mark;                        /* 0xA6: Event mark of the running animation */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
@@ -1427,6 +2997,172 @@ typedef struct ACTOR24_R1_WORK {
     s16 walk_target_y;                   /* 0x356: Y of the point it walks to */
     s16 walk_target_z;                   /* 0x358: Z of the point it walks to */
 } ACTOR24_R1_WORK;
+
+typedef struct ACTOR24_R2_STATE {
+    u16 act_flags;                       /* 0x348: Bit 0 sends it back to action 0 */
+    u16 random;                          /* 0x34A: New random number each frame */
+    u8 x34C[0x352 - 0x34C];
+    u16 head_yaw;                        /* 0x352: Angle of the joint turned toward the player */
+    s16 ahead_x;                         /* 0x354: X of the point kept ahead at set up */
+    s16 ahead_y;                         /* 0x356: Y of the point kept ahead at set up */
+    s16 ahead_z;                         /* 0x358: Z of the point kept ahead at set up */
+} ACTOR24_R2_STATE;
+
+typedef struct ACTOR24_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim_no;                     /* 0xAD: Animation number before the action ran */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR24_R2_STATE state;              /* 0x348 */
+} ACTOR24_R2_WORK;
+
+typedef struct ACTOR24_R3_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 post_no;                          /* 0xD: Number of the post it walks to */
+    u8 xE, xF;                           /* 0xE */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    s8 anim_mark;                        /* 0xA6: Event mark of the running animation */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim_no;                     /* 0xAD: Animation number before the action ran */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    u16 act_flags;                       /* 0x348: Bit 0 restarts the action and bit 1 answers examine */
+    u16 random;                          /* 0x34A: New random number each frame */
+    u8 x34C[0x352 - 0x34C];
+    u16 head_yaw;                        /* 0x352: Extra angle given to the model build */
+    s16 ahead_x;                         /* 0x354: X of the point kept ahead at set up */
+    s16 ahead_y;                         /* 0x356: Y of the point kept ahead at set up */
+    s16 ahead_z;                         /* 0x358: Z of the point kept ahead at set up */
+} ACTOR24_R3_WORK;
+
+typedef struct ACTOR24_R5_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: Frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR24_R5_WORK;
 
 typedef struct ACTOR25_R1_STATE {
     u16 state_flags;                     /* 0x348: Bit 0 restarts the step */
@@ -1461,7 +3197,8 @@ typedef struct ACTOR25_R1_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_rate;                       /* 0x64: Most it turns in one frame */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1471,20 +3208,219 @@ typedef struct ACTOR25_R1_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     s8 anim_mark;                        /* 0xA6: Cue of the current animation frame used for step sounds */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x348 - 0x160];
     ACTOR25_R1_STATE state;              /* 0x348 */
 } ACTOR25_R1_WORK;
+
+typedef struct ACTOR25_R11_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR25_R11_WORK;
+
+typedef struct ACTOR25_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR25_R2_WORK;
+
+typedef struct ACTOR25_R4_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 anim_requested;                   /* 0xD: Non zero asks for a new animation */
+    s8 requested_anim;                   /* 0xE: Animation to start when asked */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+} ACTOR25_R4_WORK;
+
+typedef struct ACTOR25_R5_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Turn per frame for the talk */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+} ACTOR25_R5_WORK;
 
 typedef struct ACTOR26_R1_STATE {
     u16 work_flags;                      /* 0x348: Behaviour flag bits; bit 0 reports the action done */
@@ -1520,7 +3456,8 @@ typedef struct ACTOR26_R1_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_speed;                      /* 0x64: Largest turn per frame */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1530,9 +3467,11 @@ typedef struct ACTOR26_R1_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    s8 anim_mark;                        /* 0xA6: Event mark of the running animation */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1544,6 +3483,305 @@ typedef struct ACTOR26_R1_WORK {
     u8 x160[0x348 - 0x160];
     ACTOR26_R1_STATE state;              /* 0x348 */
 } ACTOR26_R1_WORK;
+
+typedef struct ACTOR26_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR26_R2_WORK;
+
+typedef struct ACTOR26_R3_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR26_R3_WORK;
+
+typedef struct ACTOR26_R4_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 anim_requested;                   /* 0xD: Non zero asks for a new animation */
+    s8 requested_anim;                   /* 0xE: Animation to start when asked */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x180 - 0x160];
+    s16 joint0_x;                        /* 0x180: X of the first model joint */
+    s16 joint0_y;                        /* 0x182: Y of the first model joint */
+    s16 joint0_z;                        /* 0x184: Z of the first model joint */
+} ACTOR26_R4_WORK;
+
+typedef struct ACTOR27_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 anim_start;                       /* 0xC: Start frame passed when the animation changes */
+    u8 xD, xE, xF;                       /* 0xD */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: Frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim_no;                     /* 0xAD: Animation number before this frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR27_R2_WORK;
+
+typedef struct ACTOR28_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    s8 anim_mark;                        /* 0xA6: Event mark of the running animation */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x368 - 0x160];
+    u16 act_flags;                       /* 0x368: Bit 0 sends it back to action 0 */
+    u16 random;                          /* 0x36A: New random number each frame */
+    s16 wait_timer;                      /* 0x36C: Frames left in the current wait */
+    u8 x36E[0x374 - 0x36E];
+    s16 ahead_x;                         /* 0x374: X of the point kept ahead at set up */
+    s16 ahead_y;                         /* 0x376: Y of the point kept ahead at set up */
+    s16 ahead_z;                         /* 0x378: Z of the point kept ahead at set up */
+} ACTOR28_R1_WORK;
+
+typedef struct ACTOR28_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR28_R2_WORK;
 
 typedef struct ACTOR2A_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1569,7 +3807,9 @@ typedef struct ACTOR2A_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1579,13 +3819,14 @@ typedef struct ACTOR2A_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     s16 turn_rate;                       /* 0xB4: Amount added to the heading each frame while turning */
     u8 xB6[0x158 - 0xB6];
@@ -1597,6 +3838,53 @@ typedef struct ACTOR2A_WORK {
     u8 x186[0x348 - 0x186];
     s32 push_player;                     /* 0x348: Set when the player stands too close and must be slid away */
 } ACTOR2A_WORK;
+
+typedef struct ACTOR2A_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_rate;                       /* 0x64: Most it turns in one frame */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR2A_R1_WORK;
 
 typedef struct ACTOR2C_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1619,7 +3907,9 @@ typedef struct ACTOR2C_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1629,22 +3919,28 @@ typedef struct ACTOR2C_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
     u8 prev_anim_no;                     /* 0xAD: Animation number at the start of the frame */
     u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
-    u8 xB4[0x158 - 0xB4];
+    u8 xB4[0x107 - 0xB4];
+    s8 part2_hidden;                     /* 0x107: Shown byte of model part 2 and -1 hides it */
+    u8 x108[0x158 - 0x108];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x186 - 0x160];
+    u8 x160[0x182 - 0x160];
+    s16 joint0_y;                        /* 0x182: Y of the first model joint and 8 bytes apart for the following ones */
+    u8 x184[0x186 - 0x184];
     s16 part_color;                      /* 0x186: Colour of the first model part and 8 bytes apart for the following ones */
     u8 x188[0x19E - 0x188];
     s16 last_part_color;                 /* 0x19E: Colour of the fourth model part which variant 1 clears */
-    u8 x1A0[0x30C - 0x1A0];
+    u8 x1A0[0x308 - 0x1A0];
+    u8 *controller;                      /* 0x308: Event work that spawned the actor */
     u8 *splash_effect;                   /* 0x30C: Effect started when the actor begins to rise */
     u8 x310[0x31C - 0x310];
     u16 action_flags;                    /* 0x31C: Bits for done and active and attack and cooldown and drive and death */
@@ -1656,13 +3952,70 @@ typedef struct ACTOR2C_WORK {
     u16 circle_kind;                     /* 0x328: 1 or 2 for how tightly the actor circles and 0 for no circling */
     u16 circle_timer;                    /* 0x32A: Frames of circling left */
     s16 cooldown_timer;                  /* 0x32C: Frames before the player is looked for again */
-    u8 x32E[0x334 - 0x32E];
+    u16 bob_phase;                       /* 0x32E: Counter that drives the bobbing */
+    u16 placed_height;                   /* 0x330: Height byte of the placement times 20 */
+    u8 x332[0x334 - 0x332];
     s16 hit_x;                           /* 0x334: X of the hit sphere ahead of the actor */
     s16 hit_y;                           /* 0x336: Y of the hit sphere ahead of the actor */
     s16 hit_z;                           /* 0x338: Z of the hit sphere ahead of the actor */
     u8 x33A[0x33C - 0x33A];
     s32 hit_word;                        /* 0x33C: Hit received this frame with the damage in the low 24 bits */
+    u8 x340[0x344 - 0x340];
+    u8 sight_probe[16];                  /* 0x344: Work area of the sight probe */
 } ACTOR2C_WORK;
+
+typedef struct ACTOR2D_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD;                           /* 0xC */
+    s8 mesh_swap_on;                     /* 0xE: Non zero while the mesh swapping runs */
+    u8 mesh_swap_tick;                   /* 0xF: Counts frames between mesh swaps */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: Frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0xFC - 0xB4];
+    u8 part1_mesh;                       /* 0xFC: Mesh number of model part 1 */
+    u8 xFD[0x10C - 0xFD];
+    u8 part5_mesh;                       /* 0x10C: Mesh number of another model part */
+    u8 x10D[0x158 - 0x10D];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR2D_WORK;
 
 typedef struct ACTOR2E_STATE {
     s16 start_x;                         /* 0x2C8: Where it shot from on x */
@@ -1697,7 +4050,9 @@ typedef struct ACTOR2E_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1707,19 +4062,67 @@ typedef struct ACTOR2E_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x2C8 - 0x160];
     ACTOR2E_STATE state;                 /* 0x2C8 */
 } ACTOR2E_WORK;
+
+typedef struct ACTOR2F_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE;                       /* 0xC */
+    u8 shake_side;                       /* 0xF: Toggles each frame to shake side to side */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR2F_WORK;
 
 typedef struct ACTOR30_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1745,7 +4148,9 @@ typedef struct ACTOR30_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1755,9 +4160,10 @@ typedef struct ACTOR30_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1771,6 +4177,58 @@ typedef struct ACTOR30_WORK {
     u8 x160[0x348 - 0x160];
     s16 anim_start;                      /* 0x348: Start frame passed when the animation changes */
 } ACTOR30_WORK;
+
+typedef struct ACTOR31_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no;                          /* 0xAC */
+    u8 prev_anim_no;                     /* 0xAD: Animation number of the last frame */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    u16 work_flags;                      /* 0x348: Bit 1 says the action is done */
+    s16 random;                          /* 0x34A: New random number each frame */
+    u8 x34C[0x354 - 0x34C];
+    s16 ahead_point[3];                  /* 0x354: Point kept 0x100 ahead of the actor */
+} ACTOR31_WORK;
 
 typedef struct ACTOR32_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1794,7 +4252,9 @@ typedef struct ACTOR32_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1804,9 +4264,10 @@ typedef struct ACTOR32_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1828,6 +4289,8 @@ typedef struct ACTOR32_WORK {
     s16 sink_speed;                      /* 0x33C: Speed downward toward the target height */
     u8 x33E[0x348 - 0x33E];
     s32 hit_word;                        /* 0x348: Hit word of the hit sphere with damage in the low 24 bits */
+    u8 x34C[0x350 - 0x34C];
+    u8 sight_probe[16];                  /* 0x350: Work area of the sight probe */
 } ACTOR32_WORK;
 
 typedef struct ACTOR32_R2_WORK {
@@ -1854,7 +4317,9 @@ typedef struct ACTOR32_R2_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1864,9 +4329,10 @@ typedef struct ACTOR32_R2_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1889,6 +4355,8 @@ typedef struct ACTOR32_R2_WORK {
     s16 roll_step;                       /* 0x332: Step in the roll table or -1 */
     u8 x334[0x340 - 0x334];
     s32 hit_word;                        /* 0x340: Reply of the hit sphere with the damage in the low bits */
+    u8 x344[0x348 - 0x344];
+    u8 sight_probe[16];                  /* 0x348: Work area of the sight probe */
 } ACTOR32_R2_WORK;
 
 typedef struct ACTOR32_R3_WORK {
@@ -1914,7 +4382,9 @@ typedef struct ACTOR32_R3_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1924,9 +4394,10 @@ typedef struct ACTOR32_R3_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -1949,18 +4420,73 @@ typedef struct ACTOR32_R3_WORK {
     s16 sway_accel_x;                    /* 0x31A: X acceleration set by the flight script */
     s16 sway_accel_y;                    /* 0x31C: Y acceleration set by the flight script */
     s16 sway_accel_z;                    /* 0x31E: Z acceleration set by the flight script */
-    u8 x320[0x328 - 0x320];
+    u8 x320[0x322 - 0x320];
+    s16 sway_script_no;                  /* 0x322: Which of the two sway scripts runs */
+    u8 x324[0x328 - 0x324];
     s16 home_x;                          /* 0x328: X of the point it is put back at */
     s16 home_y;                          /* 0x32A: Y of the point it is put back at */
     s16 home_z;                          /* 0x32C: Z of the point it is put back at */
     u8 x32E[0x330 - 0x32E];
     s32 hit_word;                        /* 0x330: Hits received by the hit sphere */
+    u8 x334[0x338 - 0x334];
+    u8 sight_probe[16];                  /* 0x338: Work area of the sight probe */
 } ACTOR32_R3_WORK;
+
+typedef struct ACTOR32_R4_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 bob_count;                        /* 0xB: Frame count that drives the bobbing */
+    s8 script_no;                        /* 0xC: Which scene script it runs */
+    s8 moving;                           /* 0xD: Non zero while it drifts */
+    s8 drift_y;                          /* 0xE: Taken from y each moving frame */
+    s8 drift_z;                          /* 0xF: Taken from z each moving frame */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR32_R4_WORK;
 
 typedef struct ACTOR33_STATE {
     u8 x2E8[0x2F0 - 0x2E8];
     s32 hit_word;                        /* 0x2F0: Hit word of the hit sphere */
-    u8 x2F4[0x310 - 0x2F4];
+    u8 x2F4[0x300 - 0x2F4];
+    u8 sight_probe[16];                  /* 0x300: Work area of the sight probe */
     s16 view_shifts[3];                  /* 0x310: View cone settings for the bearing test */
     u8 x316[0x318 - 0x316];
     s32 aim_fixed[3];                    /* 0x318: Fixed point output of the bearing test and aim target */
@@ -1972,7 +4498,7 @@ typedef struct ACTOR33_STATE {
     s8 tread_sound_wait;                 /* 0x330: Frames until the tread sound repeats */
     u8 x331[0x332 - 0x331];
     u8 body_flags;                       /* 0x332: Bits for hurt and alive and player in sight */
-    u8 x333[0x334 - 0x333];
+    u8 slide_timer;                      /* 0x333: Frames left of the hurt slide */
     u8 saved_action;                     /* 0x334: Action to return to after the cannon */
     u8 saved_step;                       /* 0x335: Step to return to after the cannon */
     u8 gun_flags;                        /* 0x336: Bits for the queued and running gun burst */
@@ -2005,7 +4531,9 @@ typedef struct ACTOR33_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2015,9 +4543,10 @@ typedef struct ACTOR33_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -2070,7 +4599,9 @@ typedef struct ACTOR35_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2080,13 +4611,14 @@ typedef struct ACTOR35_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0xC4 - 0xB4];
     s16 aim_x;                           /* 0xC4: X of the point used for the view test */
@@ -2111,6 +4643,8 @@ typedef struct ACTOR35_WORK {
     s16 sphere_offset_z;                 /* 0x31C: Third offset of the sphere turned by the heading */
     s16 sphere_radius;                   /* 0x31E: Radius of the hit sphere */
     s32 hit_word;                        /* 0x320: Reply of the hit sphere with the damage in the low bits */
+    u8 x324[0x328 - 0x324];
+    u8 sight_probe[16];                  /* 0x328: Work area of the sight probe */
 } ACTOR35_WORK;
 
 typedef struct ACTOR37_STATE {
@@ -2119,13 +4653,18 @@ typedef struct ACTOR37_STATE {
     s16 sphere_z;                        /* 0x34C: Z of the hit sphere being added */
     u8 x34E[0x350 - 0x34E];
     s32 hit_word;                        /* 0x350: Reply of the body hit sphere with the damage in the low bits */
-    u8 x354[0x380 - 0x354];
+    u8 x354[0x368 - 0x354];
+    u8 sight_probe[16];                  /* 0x368: Work area of the sight probe */
+    s16 turn_start_pos[3];               /* 0x378: Position stored when it stops to turn */
+    u8 x37E[0x380 - 0x37E];
     s16 goal_heading;                    /* 0x380: Heading it turns to */
     s16 turn_rate;                       /* 0x382: Most it turns in one frame */
     u8 turn_count;                       /* 0x384: Count of walk timer ends before a quarter turn */
     s8 step_timer;                       /* 0x385: Frames left in the current step */
     u8 attack_cooldown;                  /* 0x386: Frames before it may attack again */
     s8 fade_delay;                       /* 0x387: Frames before the colour fades */
+    u8 x388[0x395 - 0x388];
+    u8 stand_attack_level;               /* 0x395: Raised then lowered during the standing attack */
 } ACTOR37_STATE;
 
 typedef struct ACTOR37_WORK {
@@ -2166,14 +4705,15 @@ typedef struct ACTOR37_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     s8 anim_mark;                        /* 0xA6: Cue of the current animation frame */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0xC4 - 0xB4];
     s32 map_contact;                     /* 0xC4: Result of the map collision test */
@@ -2196,16 +4736,70 @@ typedef struct ACTOR37_WORK {
     ACTOR37_STATE state;                 /* 0x348 */
 } ACTOR37_WORK;
 
+typedef struct ACTOR39_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_speed;                      /* 0x64: Turn speed set at setup */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR39_R1_WORK;
+
 typedef struct ACTOR3B_STATE {
-    u8 x308[0x322 - 0x308];
+    s16 sphere_pos[3];                   /* 0x308: Position given to the hit sphere */
+    u8 x30E[0x320 - 0x30E];
+    s16 turret_pitch;                    /* 0x320: First of the turret angles */
     s16 turret_yaw;                      /* 0x322: Turret heading relative to the body */
-    u8 x324[0x328 - 0x324];
+    s16 turret_roll;                     /* 0x324: Third of the turret angles */
+    u8 x326[0x328 - 0x326];
     s16 gun_pitch;                       /* 0x328: Pitch of the gun */
     u8 x32A[0x330 - 0x32A];
     s32 hit_word;                        /* 0x330: Hit received this frame with the damage in the low 24 bits */
-    u8 x334[0x348 - 0x334];
+    u8 x334[0x338 - 0x334];
+    u8 sight_probe[16];                  /* 0x338: Work area of the sight probe */
     s32 aim_distance;                    /* 0x348: Player distance when the gun pitch was last worked out */
-    u8 x34C[0x364 - 0x34C];
+    s16 view_shifts[3];                  /* 0x34C: View cone settings for the bearing test */
+    u8 x352[0x354 - 0x352];
+    s32 aim_fixed[3];                    /* 0x354: Fixed point output of the bearing test */
+    u8 x360[0x364 - 0x360];
     u16 contact_attack;                  /* 0x364: Attack value from the parameter table given to the hit sphere */
     s16 shot_speed;                      /* 0x366: Speed of the lobbed shot */
     s16 gun_pitch_wanted;                /* 0x368: Pitch the gun is being turned to */
@@ -2239,7 +4833,9 @@ typedef struct ACTOR3B_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2249,13 +4845,14 @@ typedef struct ACTOR3B_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0xC4 - 0xB4];
     s16 aim_from[3];                     /* 0xC4: Point the bearing test and aiming measure from */
@@ -2315,7 +4912,9 @@ typedef struct ACTOR3D_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2325,13 +4924,15 @@ typedef struct ACTOR3D_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: Animation frame tested for footfalls */
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -2360,7 +4961,9 @@ typedef struct ACTOR3E_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2370,15 +4973,15 @@ typedef struct ACTOR3E_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
     u8 x9C[0xA4 - 0x9C];
     u8 anim_frame;                       /* 0xA4: Present pose of the animation */
-    u8 xA5[0xA7 - 0xA5];
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -2395,8 +4998,58 @@ typedef struct ACTOR3E_WORK {
     u16 fly_timer;                       /* 0x378: Countdown of the flying and chasing actions */
 } ACTOR3E_WORK;
 
+typedef struct ACTOR3F_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0xFC - 0xB4];
+    u8 part1_mesh;                       /* 0xFC: Mesh number of model part 1 */
+    u8 xFD[0x158 - 0xFD];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR3F_WORK;
+
 typedef struct ACTOR40_STATE {
-    u8 x2C8[0x310 - 0x2C8];
+    u8 *gun_smoke[2];                    /* 0x2C8: Smoke emitter of each broken gun */
+    u8 x2D0[0x300 - 0x2D0];
+    u8 sight_probe[16];                  /* 0x300: Work area of the sight probe */
     u8 *held_shot;                       /* 0x310: Homing shot being held */
     s32 temp_fixed[3];                   /* 0x314: Fixed point position used while working out points */
     u8 x320[0x324 - 0x320];
@@ -2443,7 +5096,9 @@ typedef struct ACTOR40_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x73 - 0x70];
     u8 contact_attack;                   /* 0x73: Contact attack taken from the parameter row */
@@ -2454,22 +5109,30 @@ typedef struct ACTOR40_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    u8 anim_marks;                       /* 0xA6: Marks of the animation */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x2C8 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint_pos[20];                   /* 0x180: Five joint records of x y z and colour */
+    u8 x1A8[0x2C8 - 0x1A8];
     ACTOR40_STATE state;                 /* 0x2C8 */
 } ACTOR40_WORK;
 
 typedef struct ACTOR41_STATE {
-    u8 x2E8[0x314 - 0x2E8];
+    u8 x2E8[0x2F4 - 0x2E8];
+    s32 scratch_fixed[3];                /* 0x2F4: Fixed point scratch for aim tests and scale */
+    u8 x300[0x30C - 0x300];
+    s16 scratch_vector[3];               /* 0x30C: Scratch for route target and angles and offsets */
+    u8 x312[0x314 - 0x312];
     s32 hit_word;                        /* 0x314: First of the four hit words */
     u8 x318[0x31C - 0x318];
     s32 hit_word_2;                      /* 0x31C: Second of the four hit words */
@@ -2523,7 +5186,9 @@ typedef struct ACTOR41_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x73 - 0x70];
     u8 contact_attack;                   /* 0x73: Attack value of the body hit spheres */
@@ -2534,9 +5199,10 @@ typedef struct ACTOR41_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     u8 anim_marks;                       /* 0xA6: Mark bits of the present animation frame */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
@@ -2544,11 +5210,64 @@ typedef struct ACTOR41_WORK {
     u8 anim_prev;                        /* 0xAD: Animation number last asked for */
     u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
-    u8 xB4[0x158 - 0xB4];
+    u8 xB4[0xC4 - 0xB4];
+    s16 aim_from[3];                     /* 0xC4: Point the bearing test starts from */
+    u8 xCA[0x158 - 0xCA];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x2E8 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint_pos[32];                   /* 0x180: Eight joint records of x y z and colour */
+    u8 x1C0[0x2E8 - 0x1C0];
     ACTOR41_STATE state;                 /* 0x2E8 */
 } ACTOR41_WORK;
+
+typedef struct ACTOR42_R1_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC;                               /* 0xC */
+    s8 anim_request;                     /* 0xD: set to start the next animation */
+    s8 next_anim;                        /* 0xE: animation to start when asked */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR42_R1_WORK;
 
 typedef struct ACTOR43_STATE {
     u16 work_flags;                      /* 0x348: Bits for hit spheres on and knock down side and player in sight */
@@ -2601,7 +5320,9 @@ typedef struct ACTOR43_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2611,13 +5332,15 @@ typedef struct ACTOR43_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -2669,7 +5392,9 @@ typedef struct ACTOR48_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x73 - 0x70];
     u8 contact_attack;                   /* 0x73: Contact attack taken from the parameter row */
@@ -2680,9 +5405,11 @@ typedef struct ACTOR48_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
+    u8 anim_mark;                        /* 0xA6: Event mark of the running animation */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -2691,7 +5418,9 @@ typedef struct ACTOR48_WORK {
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x308 - 0x160];
+    s32 root_matrix_rot[4];              /* 0x160: first half of the matrix taken from the carrier */
+    s32 root_matrix_pos[4];              /* 0x170: second half of the matrix taken from the carrier */
+    u8 x180[0x308 - 0x180];
     ACTOR48_STATE state;                 /* 0x308 */
 } ACTOR48_WORK;
 
@@ -2719,7 +5448,9 @@ typedef struct ACTOR4A_R1_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2729,13 +5460,14 @@ typedef struct ACTOR4A_R1_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -2744,6 +5476,53 @@ typedef struct ACTOR4A_R1_WORK {
     u8 anim_timer;                       /* 0x359: Frames left of the current table entry */
     u8 anim_index;                       /* 0x35A: Entry of the animation table */
 } ACTOR4A_R1_WORK;
+
+typedef struct ACTOR4A_R2_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    s8 talk_wait;                        /* 0xC: frames left before the next talk step */
+    u8 xD, xE, xF;                       /* 0xD */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+} ACTOR4A_R2_WORK;
 
 typedef struct ACTOR4B_STATE {
     u8 x328[0x32C - 0x328];
@@ -2758,6 +5537,8 @@ typedef struct ACTOR4B_STATE {
     s16 hit_sphere_z;                    /* 0x33C: Centre of the hit sphere (z) */
     u8 x33E[0x340 - 0x33E];
     s32 hit_word;                        /* 0x340: Hit received by the hit sphere */
+    u8 x344[0x350 - 0x344];
+    u8 sight_probe;                      /* 0x350: state of the sight probe */
 } ACTOR4B_STATE;
 
 typedef struct ACTOR4B_WORK {
@@ -2781,7 +5562,9 @@ typedef struct ACTOR4B_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2791,9 +5574,11 @@ typedef struct ACTOR4B_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame;                       /* 0xA4: frame of the running animation */
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -2865,13 +5650,14 @@ typedef struct ACTOR4E_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -2920,7 +5706,9 @@ typedef struct ACTOR57_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x73 - 0x70];
     u8 contact_attack;                   /* 0x73: Attack value on contact from the parameter row */
@@ -2931,9 +5719,10 @@ typedef struct ACTOR57_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -2959,6 +5748,117 @@ typedef struct ACTOR57_WORK {
     ACTOR57_STATE state;                 /* 0x348 */
 } ACTOR57_WORK;
 
+typedef struct ACTOR58_STATE {
+    u8 x348[0x34A - 0x348];
+    s16 anim_start;                      /* 0x34A: start value passed when an animation is set */
+    u8 *face_a_script;                   /* 0x34C: frame list of the first face track */
+    u8 *face_b_script;                   /* 0x350: frame list of the second face track */
+    s8 face_a_entry;                     /* 0x354: entry of the first face track */
+    s8 face_a_shown;                     /* 0x355: cell last shown by the first face track */
+    u8 x356[0x357 - 0x356];
+    s8 face_b_entry;                     /* 0x357: entry of the second face track */
+    s8 face_b_shown;                     /* 0x358: cell last shown by the second face track */
+    u8 x359[0x35A - 0x359];
+    u8 shadow_on;                        /* 0x35A: nonzero queues the shadow */
+} ACTOR58_STATE;
+
+typedef struct ACTOR58_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x348 - 0x160];
+    ACTOR58_STATE state;                 /* 0x348 */
+} ACTOR58_WORK;
+
+typedef struct ACTOR59_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x188 - 0x160];
+    s16 joint1_pos[4];                   /* 0x188: position of model joint 1 */
+    s16 joint2_pos[4];                   /* 0x190: position of model joint 2 */
+} ACTOR59_WORK;
+
 typedef struct ACTOR5D_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
@@ -2980,7 +5880,9 @@ typedef struct ACTOR5D_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2990,11 +5892,11 @@ typedef struct ACTOR5D_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
     u8 x9C[0xA4 - 0x9C];
     u8 anim_frame;                       /* 0xA4: Present frame of the animation */
-    u8 xA5[0xA7 - 0xA5];
+    u8 anim_time, anim_marks;            /* 0xA5 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -3011,6 +5913,55 @@ typedef struct ACTOR5D_WORK {
     s8 face_index;                       /* 0x352: Entry in the face script */
     u8 shadow_kind;                      /* 0x353: Which shadow is drawn */
 } ACTOR5D_WORK;
+
+typedef struct ACTOR60_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD;                           /* 0xC */
+    u16 turn_angle;                      /* 0xE: angle the model is turned by */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    void *model;                         /* 0x88 */
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
+    s8 anim_end;                         /* 0xA7 */
+    u8 xA8[0xAC - 0xA8];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
+    s16 life_max, life_before;           /* 0xB0 */
+    u8 xB4[0x158 - 0xB4];
+    s16 scale_x, scale_y, scale_z, color; /* 0x158 */
+    u8 x160[0x19E - 0x160];
+    u16 part3_color;                     /* 0x19E: colour of model part 3 */
+} ACTOR60_WORK;
 
 typedef struct ACTOR62_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -3049,9 +6000,10 @@ typedef struct ACTOR62_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
     u8 anim_no;                          /* 0xAC */
@@ -3100,7 +6052,8 @@ typedef struct ACTOR63_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_rate;                       /* 0x64: Turn per frame toward the player */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -3110,13 +6063,14 @@ typedef struct ACTOR63_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA7 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time, anim_marks; /* 0xA4 */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
@@ -3131,14 +6085,20 @@ typedef struct ACTOR63_WORK {
     u8 reactions_left;                   /* 0x35D: Jumps back it has left */
     u16 command_timer;                   /* 0x35E: Frame count of the present command */
     s32 map_hit;                         /* 0x360: Result of the map test */
-    u8 x364[0x368 - 0x364];
+    s16 command_arg0;                    /* 0x364: walk goal x or chase stop range */
+    s16 command_arg1;                    /* 0x366: walk goal z or chase offset on x */
     s16 chase_offset_z;                  /* 0x368: Offset from the player on z that it chases */
     u8 x36A[0x388 - 0x36A];
     s32 hit_word;                        /* 0x388: Hit word of its sphere */
 } ACTOR63_WORK;
 
 typedef struct ACTOR67_STATE {
-    u8 x348[0x380 - 0x348];
+    u8 x348[0x350 - 0x348];
+    s32 hit_word;                        /* 0x350: reply of the body hit sphere */
+    u8 x354[0x368 - 0x354];
+    u8 sight_probe;                      /* 0x368: state of the sight probe */
+    u8 x369[0x378 - 0x369];
+    s16 turn_start_pos[4];               /* 0x378: position where a wall pause turn started */
     s16 target_heading;                  /* 0x380: Heading a turn goes to or starts from */
     s16 turn_rate;                       /* 0x382: Heading change each frame toward the player */
     u8 pause_count;                      /* 0x384: Animation marks counted before a quarter turn */
@@ -3183,29 +6143,32 @@ typedef struct ACTOR67_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x88 - 0x84];
     void *model;                         /* 0x88 */
-    u8 x8C[0x98 - 0x8C];
-    u8 *anim_step;                       /* 0x98 */
-    u8 x9C[0xA6 - 0x9C];
+    u8 x8C[0x94 - 0x8C];
+    u8 *anim_steps, *anim_step;          /* 0x94 */
+    u8 x9C[0xA4 - 0x9C];
+    u8 anim_frame, anim_time;            /* 0xA4 */
     s8 anim_event;                       /* 0xA6: Animation mark of the current frame */
     s8 anim_end;                         /* 0xA7 */
     u8 xA8[0xAC - 0xA8];
-    u8 anim_no;                          /* 0xAC */
-    u8 xAD[0xB0 - 0xAD];
+    u8 anim_no, prev_anim_no;            /* 0xAC */
+    u8 xAE[0xB0 - 0xAE];
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0xC4 - 0xB4];
     s32 map_hit;                         /* 0xC4: Result bits of the map collision */
     u16 attack_power;                    /* 0xC8: Attack value of the current attack */
     u8 work_flags;                       /* 0xCA: Bits for attack spheres and knocked back and ignoring the floor */
-    u8 xCB[0x158 - 0xCB];
+    u8 follow_timer;                     /* 0xCB: frames spent following the player */
+    u8 xCC[0x158 - 0xCC];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
     u8 x160[0x180 - 0x160];
     s16 body_x;                          /* 0x180: Joint position at the body (x) */
     s16 body_y;                          /* 0x182: Joint position at the body (y) */
     s16 body_z;                          /* 0x184: Joint position at the body (z) */
-    u8 x186[0x1DA - 0x186];
+    u8 x186[0x1D8 - 0x186];
+    s16 damage_recent;                   /* 0x1D8: damage from recent hits */
     u16 random;                          /* 0x1DA: Random word whose bit 0 picks a turning side */
     u8 light_hits;                       /* 0x1DC: Count of light hits taken in a short time */
-    u8 x1DD[0x1DE - 0x1DD];
+    u8 hurt_cooldown;                    /* 0x1DD: frames in which a further light hit counts */
     u8 chase_timer;                      /* 0x1DE: Frames left of the chase run */
     u8 x1DF[0x348 - 0x1DF];
     ACTOR67_STATE state;                 /* 0x348 */

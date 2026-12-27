@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/actor_kinds.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
 #include "stage_talk_update.h"
 #include "stage_npc_actor.h"
@@ -34,7 +36,7 @@ typedef struct {
 void Actor14_scene_run(void *param) {
     extern Scene_8010D2E8 Scene_work;
     void Sce_cue_next();
-    void Actor14_setup(OBJ_WORK *);
+    void Actor14_setup(ACTOR14_WORK *);
     UpdateActor *actor = param;
     Scene_8010D2E8 *scene = &Scene_work;
     Player_8010D2E8 *player = (Player_8010D2E8 *)&Player_work;
@@ -189,7 +191,7 @@ void Actor14_scene_run(void *param) {
     }
 }
 
-void Actor14_setup(OBJ_WORK *);
+void Actor14_setup(ACTOR14_WORK *);
 s32 Actor14_talk_try(UpdateActor *);
 
 /* A talk when examined, with message 0x48: the shared talking steps with this actor's set-up and
@@ -202,14 +204,14 @@ extern u8 Actor14_setup_examine_box[];
 
 /* Set-up: heading, turn rate, model, colour and scale; puts the actor on the floor, gives it its
  * pointer at 0x10 and starts animation 0. */
-void Actor14_setup(OBJ_WORK *actor) {
-    OBJ_WORK *work = (u8 *)actor;
+void Actor14_setup(ACTOR14_WORK *actor) {
+    ACTOR14_WORK *work = (u8 *)actor;
     s16 floor_y;
 
     work->heading = -0xC8;
     work->pitch = 0;
     work->roll = 0;
-    M2C_FIELD(work, s16 *, 0x64) = 0x80;
+    work->turn_rate = 0x80;
     work->speed_z = 0;
     work->speed_y = 0;
     work->speed_x = 0;
@@ -331,19 +333,19 @@ extern s16 Actor14_r1_talk_heading;
  * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
  * animates, or starts the animation in byte 0xE when byte 0xD asks for it. */
 void Actor14_r1_play(UpdateActor *actor) {
-    u8 *player = (u8 *)&Player_work;
+    PLAYER_WORK *player = (u8 *)&Player_work;
     ActorFixed target;
 
     if ((u8 *)Player_examine_obj == (u8 *)actor) {
         Player_examine_obj = 0;
-        player[0] &= 0xFD;
+        player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
         target.z = M2C_FIELD(actor, s16 *, 0x184);
-        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, Camera_pitch);
+        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
-        Actor14_r1_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
+        Actor14_r1_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));
         actor->routine = 2;
     } else if ((s8)actor->options == 0) {
         Obj_anim_step(actor);
@@ -505,19 +507,19 @@ extern s16 Actor14_r2_talk_heading;
  * camera at this actor's head, keeps the heading to the player and goes to mode 2. Until then it
  * animates, or starts the animation in byte 0xE when byte 0xD asks for it. */
 void Actor14_r2_play(UpdateActor *actor) {
-    u8 *player = (u8 *)&Player_work;
+    PLAYER_WORK *player = (u8 *)&Player_work;
     ActorFixed target;
 
     if ((u8 *)Player_examine_obj == (u8 *)actor) {
         Player_examine_obj = 0;
-        player[0] &= 0xFD;
+        player->flags &= 0xFD;
         Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
         target.z = M2C_FIELD(actor, s16 *, 0x184);
-        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, Camera_pitch);
+        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
-        Actor14_r2_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
+        Actor14_r2_talk_heading = Vec_heading(&actor->pos, (ActorVector *)(&player->x));
         actor->routine = 2;
     } else if ((s8)actor->options == 0) {
         Obj_anim_step(actor);

@@ -1,18 +1,20 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 
 /* Keep these routines in link order. */
 /* Starts animation `index` of an object at step `step` and unpacks its pose. Unlike
  * Obj_anim_set it leaves the matrices to the caller. */
-void Obj_anim_set_pose(u8 *actor, s32 index, s32 step) {
+void Obj_anim_set_pose(MODEL_OBJ *actor, s32 index, s32 step) {
     void Obj_pose_unpack();
     u8 *steps;
 
-    steps = (*(u8 ***)(actor + 0x90))[index];
-    actor[0xAC] = index;
-    *(u8 **)(actor + 0x94) = steps;
+    steps = ((u8 **)actor->anim_step_table)[index];
+    actor->anim_no = index;
+    actor->anim_steps = steps;
     steps += step * 8;
-    *(u8 **)(actor + 0x98) = steps;
-    *(s32 *)(actor + 0xA4) = *(s32 *)steps;
+    actor->anim_step = steps;
+    *(s32 *)&actor->anim_frame = *(s32 *)steps;
     Obj_pose_unpack(actor);
 }
 
@@ -52,29 +54,29 @@ void Pl_anim_step(StageAnimActor *actor) {
 
 /* One frame of the player's second animation track, stepping as Pl_anim_step does.
  * `parts` (kept at +0x106) says which parts Pl_model_build takes from this track. */
-void Pl_anim2_step(u8 *actor, s16 parts) {
+void Pl_anim2_step(PLAYER_WORK *actor, s16 parts) {
     Frame_800323FC *frame;
     s8 next;
     s32 count;
 
-    count = actor[0x101];
-    frame = *(Frame_800323FC **)(actor + 0xFC);
-    *(s16 *)(actor + 0x106) = parts;
+    count = actor->anim2_time;
+    frame = (Frame_800323FC *)actor->anim2_step;
+    actor->anim2_parts = parts;
     count--;
-    actor[0x101] = count;
+    actor->anim2_time = count;
     if ((count << 24) == 0) {
         next = frame->next;
         if (next < 0) {
             if (next == -1) {
-                actor[0x101] = frame->time;
+                actor->anim2_time = frame->time;
             } else {
-                frame = *(Frame_800323FC **)(actor + 0xF8) + (next & 0x7F);
-                *(Frame_800323FC **)(actor + 0xFC) = frame;
-                *(s32 *)(actor + 0x100) = *(s32 *)frame;
+                frame = (Frame_800323FC *)actor->anim2_steps + (next & 0x7F);
+                actor->anim2_step = frame;
+                *(s32 *)&actor->anim2_start = *(s32 *)frame;
             }
         } else {
-            frame = (*(Frame_800323FC **)(actor + 0xFC))++;
-            *(s32 *)(actor + 0x100) = *(s32 *)(frame + 1);
+            frame = ((Frame_800323FC *)actor->anim2_step)++;
+            *(s32 *)&actor->anim2_start = *(s32 *)(frame + 1);
         }
     }
 }

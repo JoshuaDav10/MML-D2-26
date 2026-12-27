@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
@@ -189,14 +191,14 @@ extern u8 Scene61_cue_tbl[];
 /* First frame of scene 0x61: takes the camera, sets the camera script and the cue list, spawns the
  * two scene actors (clearing bit 0x20 of byte 6 of the first) and puts the player in scripted mode
  * with the scene's own player routine and step reset to 0. */
-void Scene61_cue_start(u8 *actor) {
-    u8 *obj;
+void Scene61_cue_start(SCENE_WORK *actor) {
+    OBJ_WORK *obj;
 
     Sce_camera_start(0, 0, 0);
     Sce_camera_script = Scene61_camera_script;
-    *(u8 **)(actor + 0xA4) = Scene61_cue_tbl;
+    actor->cue = Scene61_cue_tbl;
     obj = Sce_actor_spawn(Scene61_actor_entry_tbl);
-    obj[6] &= 0xDF;
+    obj->enable &= 0xDF;
     Sce_actor_spawn(Scene61_actor_entry_tbl + 0x14);
     Player_mode = 3;
     Player_action = 0;

@@ -23,16 +23,16 @@ void Effect88_init(EFFECT88_WORK *actor) {
     s32 Vec_distance3();
     extern s32 Map_ground_height_get();
     s32 kind;
-    Motion_80047354 *motion;
-    EFFECT_WORK *blast;
+    u8 *motion;
+    EFFECT80_WORK *blast;
     u8 *pos;
 
     if (actor->variant == 0xFF) {
         actor->flags = 3;
-        M2C_FIELD(actor, s32 *, 0x18) = 0x2C808080;
+        actor->matrix[0] = 0x2C808080;
         actor->mode = 3;
-        M2C_FIELD(actor, s32 *, 0x1C) = *(s32 *)&actor->pos_x;
-        M2C_FIELD(actor, u16 *, 0x20) = (u16)actor->pos_z;
+        actor->matrix[1] = *(s32 *)&actor->pos_x;
+        *(u16 *)&actor->matrix[2] = (u16)actor->pos_z;
         Effect88_anim_init(actor);
         Debris_spawn(&actor->pos_x, 3, 0x40404040, 1);
         return;
@@ -52,8 +52,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        motion->speed = 0x37;
-        motion->accel = -5;
+        M2C_FIELD(motion, s16 *, 0) = 0x37;
+        M2C_FIELD(motion, s16 *, 2) = -5;
         actor->color = color;
         break;
     }
@@ -61,8 +61,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        motion->speed = 0x37;
-        motion->accel = -5;
+        M2C_FIELD(motion, s16 *, 0) = 0x37;
+        M2C_FIELD(motion, s16 *, 2) = -5;
         actor->color = color;
         break;
     }
@@ -70,8 +70,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        motion->speed = 0x46;
-        motion->accel = -5;
+        M2C_FIELD(motion, s16 *, 0) = 0x46;
+        M2C_FIELD(motion, s16 *, 2) = -5;
         actor->color = color;
         break;
     }
@@ -79,8 +79,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        motion->speed = 0x8C;
-        motion->accel = -5;
+        M2C_FIELD(motion, s16 *, 0) = 0x8C;
+        M2C_FIELD(motion, s16 *, 2) = -5;
         actor->color = color;
         break;
     }
@@ -88,8 +88,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        motion->speed = 0xAE;
-        motion->accel = -6;
+        M2C_FIELD(motion, s16 *, 0) = 0xAE;
+        M2C_FIELD(motion, s16 *, 2) = -6;
         actor->color = color;
         break;
     }
@@ -97,23 +97,23 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        motion->speed = 0x118;
-        motion->accel = 0;
+        M2C_FIELD(motion, s16 *, 0) = 0x118;
+        M2C_FIELD(motion, s16 *, 2) = 0;
         actor->color = color;
         break;
     }
     }
     actor->step = 0;
     actor->size = 0;
-    M2C_FIELD(actor, s32 *, 0x18) = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x1C) = 0;
-    M2C_FIELD(actor, s32 *, 0x20) = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x24) = 0;
-    M2C_FIELD(actor, s32 *, 0x28) = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x2C) = 0;
-    M2C_FIELD(actor, s32 *, 0x30) = 0;
-    M2C_FIELD(actor, s32 *, 0x34) = 0;
-    ((Mat_80047354 *)((u8 *)actor + 0x18))->m[0][0] = ((Mat_80047354 *)((u8 *)actor + 0x18))->m[1][1] = ((Mat_80047354 *)((u8 *)actor + 0x18))->m[2][2] = 0;
+    actor->matrix[0] = 0x1000;
+    actor->matrix[1] = 0;
+    actor->matrix[2] = 0x1000;
+    actor->matrix[3] = 0;
+    actor->matrix[4] = 0x1000;
+    actor->matrix[5] = 0;
+    actor->matrix[6] = 0;
+    actor->matrix[7] = 0;
+    ((Mat_80047354 *)(&actor->matrix[0]))->m[0][0] = ((Mat_80047354 *)(&actor->matrix[0]))->m[1][1] = ((Mat_80047354 *)(&actor->matrix[0]))->m[2][2] = 0;
     if (actor->variant & 0x80) {
         kind = 0;
         Obj_model_set(actor, &kind);
@@ -126,14 +126,14 @@ void Effect88_init(EFFECT88_WORK *actor) {
             blast->flags = 5;
             blast->kind = 0x80;
             blast->variant = 5;
-            M2C_FIELD(blast, Vec_80047354 *, 0x38) = *(Vec_80047354 *)&actor->pos_x;
+            *(Vec_80047354 *)&blast->pos_x = *(Vec_80047354 *)&actor->pos_x;
         }
         blast = Effect_alloc();
         if (blast != 0) {
             blast->flags = 5;
             blast->kind = 0x80;
             blast->variant = 6;
-            M2C_FIELD(blast, Vec_80047354 *, 0x38) = *(Vec_80047354 *)&actor->pos_x;
+            *(Vec_80047354 *)&blast->pos_x = *(Vec_80047354 *)&actor->pos_x;
         }
     } else {
         switch (actor->variant & 0xF) {

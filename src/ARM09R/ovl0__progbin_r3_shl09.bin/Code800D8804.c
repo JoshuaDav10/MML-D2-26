@@ -1,6 +1,7 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* The entry of weapon 9 (the Blade Arm): the low seven bits of the byte at 3 say which part of the
@@ -128,11 +129,11 @@ void Weapon9_wave_init(WEAPON9_WORK *shot)
     shot->flags |= 6;
     shot->enable |= 0x20;
     rotation.x = shot->pitch = Camera_aim_pitch();
-    rotation.y = shot->heading = *(u16 *)(Player_work + 0x56);
+    rotation.y = shot->heading = (*(u16 *)&((PLAYER_WORK *)Player_work)->heading);
     rotation.z = shot->roll = 0x680;
-    RotMatrixYXZ(&rotation, (u8 *)shot + 0x8C);
+    RotMatrixYXZ(&rotation, &shot->state.model_matrix[0]);
     scale.x = scale.y = scale.z = 0x200;
-    ScaleMatrix((u8 *)shot + 0x8C, &scale);
+    ScaleMatrix(&shot->state.model_matrix[0], &scale);
     Weapon9_aim_velocity_set(&shot->speed_x, 0x32);
     *(A3SVec *)&shot->x = Player_muzzle_pos;
     *(A3SVec *)&shot->state.draw_x = *(A3SVec *)&shot->x;
@@ -169,9 +170,9 @@ void Weapon9_wave_fly(WEAPON9_WORK *shot) {
         shot->x_fixed += shot->speed_x << 8;
         shot->y_fixed += shot->speed_y << 8;
         shot->z_fixed += shot->speed_z << 8;
-        shot->state.draw_x = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
-        shot->state.draw_y = shot->y = M2C_FIELD(shot, s16 *, 0x22);
-        shot->state.draw_z = shot->z = M2C_FIELD(shot, s16 *, 0x26);
+        shot->state.draw_x = shot->x = ((s16 *)&shot->x_fixed)[1];
+        shot->state.draw_y = shot->y = ((s16 *)&shot->y_fixed)[1];
+        shot->state.draw_z = shot->z = ((s16 *)&shot->z_fixed)[1];
         Weapon9_wave_hit_add(shot);
     }
 }
@@ -185,7 +186,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8D68;
  */
 void Weapon9_wave_fade(WEAPON9_WORK *shot) {
     void Pl_shot_free();
-    u8 *matrix = (u8 *)shot + 0x8C;
+    u8 *matrix = &shot->state.model_matrix[0];
     Short4_800D8D68 angle;
     Vector_800D8D68 scale;
     s32 step;
@@ -216,32 +217,32 @@ void Weapon9_sprite_run(SHOT_WORK *shot) {
 
 /* First frame of the sprite (part 2): sets its draw words and size, and the first of its frame byte
    pairs. The meaning of the words at 0x88 to 0x9A is not fully known. */
-void Weapon9_sprite_init(SHOT_WORK *shot)
+void Weapon9_sprite_init(WEAPON9_SPRITE_WORK *shot)
 {
     extern struct { u8 first; u8 second; } Weapon9_frame_uv_tbl[];
 
     shot->mode = 1;
-    shot->xD = 0;
-    M2C_FIELD(shot, s32 *, 0x88) = 0x3D48002C;
-    M2C_FIELD(shot, s32 *, 0x8C) = 0x2E808080;
+    shot->frame_no = 0;
+    shot->sprite_texture = 0x3D48002C;
+    shot->state.sprite_color = 0x2E808080;
     shot->flags |= 0x22;
-    M2C_FIELD(shot, u8 *, 0x96) = Weapon9_frame_uv_tbl[(s8)shot->xD].first;
-    M2C_FIELD(shot, u8 *, 0x97) = Weapon9_frame_uv_tbl[(s8)shot->xD].second;
-    M2C_FIELD(shot, s16 *, 0x98) = 0x60;
+    shot->state.sprite_u = Weapon9_frame_uv_tbl[shot->frame_no].first;
+    shot->state.sprite_v = Weapon9_frame_uv_tbl[shot->frame_no].second;
+    shot->state.sprite_size = 0x60;
     M2C_FIELD(shot, s16 *, 0x9A) = 0xB;
 }
 
 typedef struct { u8 first, second; } Frame_800D8EDC;
 
 /* One frame of the sprite: takes the next pair of frame bytes and frees the shot on the sixth. */
-void Weapon9_sprite_step(SHOT_WORK *shot) {
+void Weapon9_sprite_step(WEAPON9_SPRITE_WORK *shot) {
     extern Frame_800D8EDC Weapon9_frame_uv_tbl[];
     extern void Pl_shot_free();
 
-    shot->xD++;
-    M2C_FIELD(shot, u8 *, 0x96) = Weapon9_frame_uv_tbl[(s8)shot->xD].first;
-    M2C_FIELD(shot, u8 *, 0x97) = Weapon9_frame_uv_tbl[(s8)shot->xD].second;
-    if ((s8)shot->xD >= 6) {
+    shot->frame_no++;
+    shot->state.sprite_u = Weapon9_frame_uv_tbl[shot->frame_no].first;
+    shot->state.sprite_v = Weapon9_frame_uv_tbl[shot->frame_no].second;
+    if (shot->frame_no >= 6) {
         Pl_shot_free(shot);
     }
 }
@@ -273,19 +274,19 @@ void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
     A3SVec muzzle;
     Vector_800D8F50 vec;
 
-    level = *(s8 *)(Player_work + 0x53C);
+    level = (*(s8 *)&((PLAYER_WORK *)Player_work)->weapon9_attack_level);
     attack = Weapon_attack_get(Player_work, 9);
     arm_matrix = Player_arm_matrix;
     muzzle = Player_muzzle_pos;
-    matrix = (u8 *)shot + 0x8C;
-    M2C_FIELD(shot, s32 *, 0x8C) = 0x1000;
-    M2C_FIELD(shot, s32 *, 0x90) = 0;
-    M2C_FIELD(shot, s32 *, 0x94) = 0x1000;
-    M2C_FIELD(shot, s32 *, 0x98) = 0;
-    M2C_FIELD(shot, s32 *, 0x9C) = 0x1000;
-    M2C_FIELD(shot, s32 *, 0xA0) = 0;
-    M2C_FIELD(shot, s32 *, 0xA4) = 0;
-    M2C_FIELD(shot, s32 *, 0xA8) = 0;
+    matrix = &shot->state.model_matrix[0];
+    shot->state.model_matrix[0] = 0x1000;
+    shot->state.model_matrix[1] = 0;
+    shot->state.model_matrix[2] = 0x1000;
+    shot->state.model_matrix[3] = 0;
+    shot->state.model_matrix[4] = 0x1000;
+    shot->state.model_matrix[5] = 0;
+    shot->state.model_matrix[6] = 0;
+    shot->state.model_matrix[7] = 0;
     vec.x = vec.y = vec.z = 0x1000;
     ScaleMatrix(matrix, &vec);
     func_8007AC28(&arm_matrix, matrix);
@@ -326,7 +327,7 @@ void Weapon9_near_hit_add(WEAPON9_WORK *shot)
     s32 width;
     s32 attack;
 
-    origin = *(A3Vec *)(Player_work + 0x1C);
+    origin = (*(A3Vec *)&((PLAYER_WORK *)Player_work)->x_fixed);
     origin.y -= 0x500000;
     width = Weapon9_near_radius_tbl[Player_weapon9_attack_level];
     attack = Weapon_attack_get(Player_work, 9);
@@ -374,11 +375,11 @@ u8 *Pl_shot_alloc();
 
 /* Takes a new player shot for the sprite (part 2), placed 100 units along the aim from the first
    joint of the player. */
-void Weapon9_sprite_spawn(SHOT_WORK *shot)
+void Weapon9_sprite_spawn(WEAPON9_WORK *shot)
 {
     A3SVec direction, base;
     A3Vec position;
-    SHOT_WORK *sprite;
+    WEAPON9_SPRITE_WORK *sprite;
 
     base = Player_body_pos;
     Weapon9_aim_velocity_set(&direction, 0x64);
@@ -390,10 +391,10 @@ void Weapon9_sprite_spawn(SHOT_WORK *shot)
         sprite->flags = 1;
         sprite->kind = shot->kind;
         sprite->variant = 2;
-        sprite->xC = shot->id;
-        M2C_FIELD(sprite, s16 *, 0x90) = position.x >> 16;
-        M2C_FIELD(sprite, s16 *, 0x92) = position.y >> 16;
-        M2C_FIELD(sprite, s16 *, 0x94) = position.z >> 16;
+        sprite->owner_id = shot->id;
+        sprite->state.sprite_x = position.x >> 16;
+        sprite->state.sprite_y = position.y >> 16;
+        sprite->state.sprite_z = position.z >> 16;
     }
 }
 

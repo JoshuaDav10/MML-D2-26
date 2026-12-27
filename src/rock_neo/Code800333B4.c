@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
@@ -24,7 +25,7 @@ void Mtx_stack_pop(void *mtx) {
 
 /* Builds an object's joint matrices and positions with a root turned only about the
  * vertical axis, by its heading (+0x56). */
-void Obj_model_build_yaw(u8 *obj) {
+void Obj_model_build_yaw(OBJ_WORK *obj) {
     typedef struct { s16 vx, vy, vz, pad; } Rot_8003346C;
     typedef struct { s32 w[8]; } Matrix_8003346C;
     void RotMatrix();
@@ -33,7 +34,7 @@ void Obj_model_build_yaw(u8 *obj) {
     Matrix_8003346C mtx;
 
     rot.vx = 0;
-    rot.vy = *(u16 *)(obj + 0x56);
+    rot.vy = (u16)obj->heading;
     rot.vz = 0;
     RotMatrix(&rot, &mtx);
     Obj_model_build(obj, &mtx);
@@ -200,14 +201,14 @@ void Obj_model_build(u8 *arg, void *base) {
 
 /* Unpacks the current frame of an object's animation from 12-bit packed triples into the
  * pose at 0x1F800120. The first triple is the root's offset and is sign-extended. */
-void Obj_pose_unpack(u8 *obj) {
+void Obj_pose_unpack(MODEL_OBJ *obj) {
     typedef struct { u16 vx, vy, vz, pad; } SV_80033A28;
     void Mem_copy_words();
     s16 *out;
     u32 *in;
     s32 i;
 
-    Mem_copy_words((*(u32 ***)(obj + 0xA0))[obj[0xAC]][**(u8 **)(obj + 0x98)], (u32 *)0x1F800180, 0x20);
+    Mem_copy_words(((u32 **)obj->packed_poses)[obj->anim_no][*obj->anim_step], (u32 *)0x1F800180, 0x20);
     out = (s16 *)0x1F800120;
     in = (u32 *)0x1F800180;
     for (i = 3; i != 0; i--) {

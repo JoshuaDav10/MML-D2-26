@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -83,7 +84,7 @@ void Palette_dim_set(void)
     extern u16 D_8008F168[];
     u32 i;
     u32 col;
-    u32 level = *(s16 *)(Game_work + 0x60);
+    u32 level = ((GAME_DATA *)Game_work)->deeds_meter;
     u32 color;
     s32 r, g, b, stp;
 
@@ -306,7 +307,7 @@ void Screen_fade_run(void)
     extern u16 Screen_fade_level;
     extern void Task_sleep();
     extern void Task_exit();
-    u8 *fade = (u8 *)&Screen_fade_type;
+    SCREEN_FADE *fade = (u8 *)&Screen_fade_type;
 
     if (Screen_fade_state > 0) {
         Screen_wipe_number = 0;
@@ -315,33 +316,33 @@ void Screen_fade_run(void)
         Screen_wipe_number = 1;
         Screen_fade_level = 0;
     }
-    fade[4] = 0;
-    *(s16 *)(fade + 8) = 1;
+    fade->timer_low = 0;
+    fade->covered = 1;
     for (;;) {
-        switch (*(s8 *)(fade + 1)) {
+        switch (fade->fade_step) {
         case 0:
-            if ((s16)(*(u16 *)(fade + 0xE) -= *(u16 *)(fade + 0xC)) <= 0) {
-                *(u16 *)(fade + 0xE) = 0;
-                fade[1] = 2;
-                *(u16 *)(fade + 0xC) = *(u8 *)0x1F800001;
+            if ((s16)(fade->level -= fade->speed_or_wait) <= 0) {
+                fade->level = 0;
+                fade->fade_step = 2;
+                fade->speed_or_wait = *(u8 *)0x1F800001;
             }
             break;
         case 1:
-            if ((s16)(*(u16 *)(fade + 0xE) += *(u16 *)(fade + 0xC)) >= 0x100) {
-                *(u16 *)(fade + 0xE) = 0xFF;
-                fade[1] = 2;
-                *(u16 *)(fade + 0xC) = *(u8 *)0x1F800001;
+            if ((s16)(fade->level += fade->speed_or_wait) >= 0x100) {
+                fade->level = 0xFF;
+                fade->fade_step = 2;
+                fade->speed_or_wait = *(u8 *)0x1F800001;
             }
             break;
         case 2:
-            if (*(s16 *)(fade + 0xC) == 0) {
-                if (*(s16 *)(fade + 0xA) == 1) {
-                    *(s16 *)(fade + 8) = 0;
+            if ((s16)fade->speed_or_wait == 0) {
+                if (fade->direction == 1) {
+                    fade->covered = 0;
                 }
-                *(s16 *)(fade + 0xA) = 0;
+                fade->direction = 0;
                 Task_exit();
             } else {
-                (*(s16 *)(fade + 0xC))--;
+                ((s16)fade->speed_or_wait)--;
             }
             break;
         }

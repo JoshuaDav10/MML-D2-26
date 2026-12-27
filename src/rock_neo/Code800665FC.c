@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -27,18 +28,18 @@ M2C_UNK Card_menu_rows_init();
 
 /* Mode 0 of the memory card menu: sets up the file rows and goes to mode 1 (save) when the caller's arg is non-zero,
  * to mode 2 (load) when it is 0, running that mode's first step at once. */
-void Card_menu_init(void *menu) {
+void Card_menu_init(CARD_MENU *menu) {
     M2C_FIELD(menu, s16 *, 0) = 1;
-    if (M2C_FIELD(menu, u16 *, 2) == 0) {
-        M2C_FIELD(menu, s8 *, 4) = 2;
-        M2C_FIELD(menu, s8 *, 5) = 0;
+    if (menu->save_asked == 0) {
+        menu->mode = 2;
+        menu->step = 0;
         M2C_FIELD(menu, s16 *, 6) = 0;
         Card_menu_rows_init();
         Card_menu_load_run(menu);
         return;
     }
-    M2C_FIELD(menu, s8 *, 4) = 1;
-    M2C_FIELD(menu, s8 *, 5) = 0;
+    menu->mode = 1;
+    menu->step = 0;
     M2C_FIELD(menu, s16 *, 6) = 0;
     Card_menu_rows_init();
     Card_menu_save_run(menu);

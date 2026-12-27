@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 
 /* Keep these routines in link order. */
 /* Releases one of the 4 big actor slots (0x5A4 bytes each): marks it in Big_actor_free_bits for
@@ -281,7 +282,7 @@ s32 Hit_side_calc(void *self, void *other, s16 heading, u16 mode) {
 /* Starts animation `anim` of the player's main track at step `frame`, then unpacks the
  * pose and builds the model at once. Groups 0x4x/0x5x and 0x6x/0x7x use other tables
  * when the right (+0x170) or left (+0x171) weapon number is not 0. */
-void Pl_anim_set(u8 *actor, u32 anim, s32 frame) {
+void Pl_anim_set(PLAYER_WORK *actor, u32 anim, s32 frame) {
     typedef struct {
         s32 word;
         s32 pose;
@@ -306,7 +307,7 @@ void Pl_anim_set(u8 *actor, u32 anim, s32 frame) {
         break;
     case 4:
     case 5:
-        if (*(s8 *)(actor + 0x170) != 0) {
+        if (actor->weapon_right_no != 0) {
             track = D_800DC780[anim];
         } else {
             track = D_800DC300[anim];
@@ -314,7 +315,7 @@ void Pl_anim_set(u8 *actor, u32 anim, s32 frame) {
         break;
     case 6:
     case 7:
-        if (*(s8 *)(actor + 0x171) != 0) {
+        if (actor->weapon_left_no != 0) {
             track = D_800DD000[anim];
         } else {
             track = D_800DCB80[anim];
@@ -326,10 +327,10 @@ void Pl_anim_set(u8 *actor, u32 anim, s32 frame) {
         break;
     }
     current = track + frame;
-    *(Frame_800320B8 **)(actor + 0x94) = track;
-    *(Frame_800320B8 **)(actor + 0x98) = current;
-    actor[0xAC] = anim;
-    *(s32 *)(actor + 0xA4) = current->word;
+    actor->anim_steps = track;
+    actor->anim_step = current;
+    actor->anim_no = anim;
+    *(s32 *)&actor->anim_start = current->word;
     Pl_pose_unpack(actor);
     Pl_model_build(actor);
 }
@@ -337,7 +338,7 @@ void Pl_anim_set(u8 *actor, u32 anim, s32 frame) {
 /* Starts animation `anim` of the player's second track (the parts that move apart from
  * the main one) at step `frame`. Does not build the model; the second argument, the part
  * set the callers pass, is not used here. */
-void Pl_anim2_set(u8 *actor, s32 unused, u32 anim, s32 frame) {
+void Pl_anim2_set(PLAYER_WORK *actor, s32 unused, u32 anim, s32 frame) {
     typedef struct {
         s32 word;
         s32 pose;
@@ -360,7 +361,7 @@ void Pl_anim2_set(u8 *actor, s32 unused, u32 anim, s32 frame) {
         break;
     case 4:
     case 5:
-        if (*(s8 *)(actor + 0x170) != 0) {
+        if (actor->weapon_right_no != 0) {
             track = D_800DC780[anim];
         } else {
             track = D_800DC300[anim];
@@ -368,7 +369,7 @@ void Pl_anim2_set(u8 *actor, s32 unused, u32 anim, s32 frame) {
         break;
     case 6:
     case 7:
-        if (*(s8 *)(actor + 0x171) != 0) {
+        if (actor->weapon_left_no != 0) {
             track = D_800DD000[anim];
         } else {
             track = D_800DCB80[anim];
@@ -380,10 +381,10 @@ void Pl_anim2_set(u8 *actor, s32 unused, u32 anim, s32 frame) {
         break;
     }
     current = track + frame;
-    *(Frame_800321C8 **)(actor + 0xF8) = track;
-    *(Frame_800321C8 **)(actor + 0xFC) = current;
-    actor[0x104] = anim;
-    *(s32 *)(actor + 0x100) = current->word;
+    actor->anim2_steps = track;
+    actor->anim2_step = current;
+    actor->anim2_no = anim;
+    *(s32 *)&actor->anim2_start = current->word;
 }
 
 RODATA_WORDS(D_80010AE0, "0x00000000");

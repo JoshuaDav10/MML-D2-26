@@ -29,7 +29,9 @@ typedef struct SHOT00_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -37,8 +39,14 @@ typedef struct SHOT00_WORK {
     void *body_box;                      /* 0x78 */
     u8 x7C[0x80 - 0x7C];
     u32 player_dist;                     /* 0x80 */
-    u8 x84[0xC4 - 0x84];
+    u8 x84[0x8C - 0x84];
+    s32 matrix[8];                       /* 0x8C: matrix it is drawn with */
+    u8 xAC[0xB8 - 0xAC];
+    u8 *target_pos;                      /* 0xB8: point it aims at */
+    u8 xBC[0xC4 - 0xBC];
     s32 hit_word;                        /* 0xC4: Hit reply cleared each frame */
+    u8 xC8[0xD4 - 0xC8];
+    s16 trail_positions[16];             /* 0xD4: Four remembered positions of 8 bytes each */
 } SHOT00_WORK;
 
 typedef struct SHOT01_WORK {
@@ -65,7 +73,10 @@ typedef struct SHOT01_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 aim_heading;                     /* 0x64: Heading the shot is sent along */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -106,7 +117,10 @@ typedef struct SHOT02_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 aim_heading;                     /* 0x64: Heading set when it is released */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -124,6 +138,56 @@ typedef struct SHOT02_WORK {
     u8 xAA[0xCC - 0xAA];
     s32 frame_count;                     /* 0xCC: Frames since the charge or burst began */
 } SHOT02_WORK;
+
+typedef struct SHOT03_STATE {
+    u8 *model;                           /* 0x88: Model drawn this frame */
+    s32 matrix[8];                       /* 0x8C: Model matrix */
+    s16 model_pos[3];                    /* 0xAC: Copy of the position kept for the model */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Color the model is drawn with */
+    u8 xB8[0xC4 - 0xB8];
+    s32 hit_word;                        /* 0xC4: Reply of the hit sphere */
+    u8 xC8[0xCC - 0xC8];
+    u8 *frame_models[4];                 /* 0xCC: Model for each animation frame */
+} SHOT03_STATE;
+
+typedef struct SHOT03_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 mode_timer;                       /* 0xB: Frames left in the current mode */
+    s8 near_range;                       /* 0xC: Quarter of the distance at which the chase ends */
+    u8 xD, xE, xF;                       /* 0xD */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u16 contact;                         /* 0x7C: Set on a touch with a solid object */
+    u8 x7E[0x80 - 0x7E];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    SHOT03_STATE state;                  /* 0x88 */
+} SHOT03_WORK;
 
 typedef struct SHOT04_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -148,7 +212,9 @@ typedef struct SHOT04_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -167,12 +233,13 @@ typedef struct SHOT04_WORK {
     u8 turn_to_dir;                      /* 0xD9: Quarter heading after the turn */
     u8 route_node;                       /* 0xDA: Route node being driven to */
     u8 route_flags;                      /* 0xDB: Bits for slowing and car ahead and stopping and waiting */
-    u8 xDC[0xDE - 0xDC];
+    s16 speed_limit;                     /* 0xDC: Speed the car may drive at */
     u16 arc_angle;                       /* 0xDE: Angle gone through the quarter turn */
     s16 node_gap;                        /* 0xE0: Distance to the node or a nearer car ahead */
     s16 arc_center_x;                    /* 0xE2: World X of the turn centre */
     s16 arc_center_z;                    /* 0xE4: World Z of the turn centre */
     s16 loop_index;                      /* 0xE6: Next entry of the fixed node list */
+    s16 wait_timer;                      /* 0xE8: Frames a stopped car waits */
 } SHOT04_WORK;
 
 typedef struct SHOT05_WORK {
@@ -199,7 +266,9 @@ typedef struct SHOT05_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -239,7 +308,10 @@ typedef struct SHOT06_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 aim_heading;                     /* 0x64: heading the shot is sent along */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -255,7 +327,54 @@ typedef struct SHOT06_WORK {
     s16 sprite_size;                     /* 0x98 */
     u8 x9A[0x9C - 0x9A];
     s32 hit_word;                        /* 0x9C: Reply of the hit sphere and the launch speed before set up */
+    s32 launch_lift;                     /* 0xA0: lift from the height difference */
 } SHOT06_WORK;
+
+typedef struct SHOT06_LAUNCH_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 flight_time;                      /* 0xC: Frames spent flying */
+    s8 rest_time;                        /* 0xD: Frames spent lying before it bursts */
+    u8 xE;                               /* 0xE */
+    s8 picture_no;                       /* 0xF: Which of the six pictures is shown */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    u16 launch_heading;                  /* 0x64: Heading it is thrown along */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    s16 solid_touch;                     /* 0x7C: Non zero when it has touched a solid object */
+    u8 x7E[0x80 - 0x7E];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    s32 sprite_texture, sprite_color;    /* 0x88 */
+    s16 sprite_x, sprite_y, sprite_z;    /* 0x90 */
+    u8 sprite_u, sprite_v;               /* 0x96 */
+    s16 sprite_size;                     /* 0x98 */
+    u8 x9A[0x9C - 0x9A];
+    s32 launch_speed;                    /* 0x9C: Forward speed before set up */
+    s32 launch_lift;                     /* 0xA0: Upward speed before set up */
+} SHOT06_LAUNCH_WORK;
 
 typedef struct SHOT07_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -281,7 +400,9 @@ typedef struct SHOT07_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -296,14 +417,19 @@ typedef struct SHOT07_WORK {
     s16 sprite_size;                     /* 0x98 */
     u8 x9A[0xBC - 0x9A];
     s32 hit_word;                        /* 0xBC: Reply of the hit sphere */
-    u8 xC0[0xD0 - 0xC0];
+    s32 hit_word_second;                 /* 0xC0: Second hit word of the sphere */
+    s32 hit_word_third;                  /* 0xC4: Third hit word of the sphere */
+    s32 hit_word_fourth;                 /* 0xC8: Fourth hit word of the sphere */
+    u8 xCC[0xD0 - 0xCC];
     u8 done_flags;                       /* 0xD0: Bit 0 ends the shot */
     u8 anim_frame;                       /* 0xD1: Frame count of the picture cycle */
     s16 random;                          /* 0xD2: Random number drawn each frame */
     s16 step_timer;                      /* 0xD4: Frame count of the current action */
-    u8 xD6[0xDA - 0xD6];
+    u8 xD6[0xD8 - 0xD6];
+    s16 veer_x;                          /* 0xD8: X past which variant 1 starts to turn */
     s16 end_x;                           /* 0xDA: X at which variants 0 and 1 end */
     s16 attack_value;                    /* 0xDC: Attack value of the hit sphere */
+    u8 slow_homing;                      /* 0xDE: Non zero makes variant 2 home more slowly */
 } SHOT07_WORK;
 
 typedef struct SHOT09_WORK {
@@ -332,7 +458,8 @@ typedef struct SHOT09_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 aim_heading;                     /* 0x64: Heading the shot is sent along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -388,7 +515,9 @@ typedef struct SHOT0A_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -396,9 +525,62 @@ typedef struct SHOT0A_WORK {
     void *body_box;                      /* 0x78 */
     u8 x7C[0x80 - 0x7C];
     u32 player_dist;                     /* 0x80 */
-    u8 x84[0xBC - 0x84];
+    u8 x84[0x88 - 0x84];
+    u8 *model;                           /* 0x88: Model copied from the parent */
+    u8 x8C[0xB4 - 0x8C];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xBC - 0xB8];
     SHOT0A_STATE state;                  /* 0xBC */
 } SHOT0A_WORK;
+
+typedef struct SHOT0B_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xBC - 0xB8];
+    s32 hit_word;                        /* 0xBC: Hit word of its sphere */
+    u8 xC0[0xCC - 0xC0];
+    u16 spin_angle;                      /* 0xCC: Heading the model is spun to */
+    s16 random;                          /* 0xCE: Random number drawn each frame */
+    s16 start_delay;                     /* 0xD0: Frames before it starts to travel */
+    s16 travel_timer;                    /* 0xD2: Frames of travel left */
+    s16 rest_timer;                      /* 0xD4: Frames of rest left at an end */
+    s16 travel_speed;                    /* 0xD6: Speed of travel and its sign */
+    u8 xD8[0xDA - 0xD8];
+    u16 travel_heading;                  /* 0xDA: Heading it travels along */
+} SHOT0B_WORK;
 
 typedef struct SHOT0C_STATE {
     u16 work_flags;                      /* 0xBC: Word read for bit 2 which adds the hit sphere */
@@ -434,7 +616,9 @@ typedef struct SHOT0C_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -481,7 +665,9 @@ typedef struct SHOT0D_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -491,7 +677,9 @@ typedef struct SHOT0D_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0xAC - 0x84];
     s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
-    u8 xB2[0xBC - 0xB2];
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xBC - 0xB8];
     SHOT0D_STATE state;                  /* 0xBC */
 } SHOT0D_WORK;
 
@@ -516,7 +704,9 @@ typedef struct SHOT0E_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -559,7 +749,9 @@ typedef struct SHOT0F_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -605,7 +797,9 @@ typedef struct SHOT10_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -665,7 +859,9 @@ typedef struct SHOT11_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -705,7 +901,9 @@ typedef struct SHOT12_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -715,7 +913,9 @@ typedef struct SHOT12_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0xAC - 0x84];
     s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
-    u8 xB2[0xBC - 0xB2];
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xBC - 0xB8];
     s32 big_sphere_hit_word;             /* 0xBC: Reply of the radius 0x100 hit sphere */
     u8 xC0[0xC4 - 0xC0];
     s32 small_sphere_hit_word;           /* 0xC4: Reply of the radius 0x60 hit sphere */
@@ -783,7 +983,9 @@ typedef struct SHOT13_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -827,7 +1029,9 @@ typedef struct SHOT14_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -864,7 +1068,9 @@ typedef struct SHOT15_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -885,8 +1091,47 @@ typedef struct SHOT15_WORK {
     s16 action_timer;                    /* 0xC0: Frames left in the current action */
 } SHOT15_WORK;
 
+typedef struct SHOT16_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_pos[3];                     /* 0xAC: where it is drawn */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: colour of the model */
+    u8 *owner;                           /* 0xB8: object this is a piece of */
+} SHOT16_WORK;
+
 typedef struct SHOT1A_STATE {
-    u8 xCC[0xDC - 0xCC];
+    u8 sight_probe[16];                  /* 0xCC: Work area of the sight probe */
     s16 bob_phase;                       /* 0xDC: Sine phase of the bobbing */
     s16 floor_y;                         /* 0xDE: Floor height it follows */
     s16 floor_offset;                    /* 0xE0: Height above the floor where up is negative */
@@ -921,7 +1166,8 @@ typedef struct SHOT1A_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x66 - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a;                          /* 0x64 */
     s16 fly_heading;                     /* 0x66: Heading it drifts along */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
@@ -936,6 +1182,180 @@ typedef struct SHOT1A_WORK {
     u8 xB8[0xCC - 0xB8];
     SHOT1A_STATE state;                  /* 0xCC */
 } SHOT1A_WORK;
+
+typedef struct SHOT1B_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x73 - 0x70];
+    s8 attack_value;                     /* 0x73: Attack value of the hit spheres */
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xD4 - 0xB8];
+    s32 hit_word;                        /* 0xD4: Hit word of the spheres */
+} SHOT1B_WORK;
+
+typedef struct SHOT1C_STATE {
+    u8 xCC[0xD4 - 0xCC];
+    s32 hit_word;                        /* 0xD4: Hit word of the spheres */
+    u8 xD8[0xF4 - 0xD8];
+    s16 last_swing_speed;                /* 0xF4: Swing speed at the previous turn */
+    u8 xF6[0xFA - 0xF6];
+    u8 swing_side;                       /* 0xFA: Toggles at each turn of the rocking */
+    u8 hittable;                         /* 0xFB: Hit spheres are added while set */
+} SHOT1C_STATE;
+
+typedef struct SHOT1C_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xCC - 0xB8];
+    SHOT1C_STATE state;                  /* 0xCC */
+} SHOT1C_WORK;
+
+typedef struct SHOT1E_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xE0 - 0xB8];
+    s16 sphere_pos[3];                   /* 0xE0: Centre of the hit sphere */
+    u8 xE6[0xE8 - 0xE6];
+    s32 hit_word;                        /* 0xE8: Hit word of its sphere */
+    u8 xEC[0xF0 - 0xEC];
+    u16 release_timer;                   /* 0xF0: Frames before the next actor is released */
+} SHOT1E_WORK;
+
+typedef struct SHOT1F_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0xAC - 0x84];
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    u32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xBC - 0xB8];
+    u32 hit_word;                        /* 0xBC: Hit word of its sphere */
+} SHOT1F_WORK;
 
 typedef struct SHOT20_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -959,7 +1379,9 @@ typedef struct SHOT20_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -982,6 +1404,43 @@ typedef struct SHOT20_WORK {
     s16 trail_point_4[4];                /* 0xE4: Fourth trail point */
     s16 trail_point_5[4];                /* 0xEC: Oldest trail point */
 } SHOT20_WORK;
+
+typedef struct SHOT21_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0xB4 - 0x84];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xBC - 0xB8];
+    s32 hit_word;                        /* 0xBC: Hit word of its sphere */
+} SHOT21_WORK;
 
 typedef struct SHOT22_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1009,7 +1468,8 @@ typedef struct SHOT22_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 turn_rate;                       /* 0x64: Turn per frame toward the path point */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1023,6 +1483,48 @@ typedef struct SHOT22_WORK {
     u8 *partner;                         /* 0xB8: The shot spawned with it and later the blast effect */
     s32 hit_word;                        /* 0xBC: Hit word of its sphere */
 } SHOT22_WORK;
+
+typedef struct SHOT23_STATE {
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+} SHOT23_STATE;
+
+typedef struct SHOT23_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    SHOT23_STATE state;                  /* 0x8C */
+} SHOT23_WORK;
 
 typedef struct SHOT26_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1048,7 +1550,9 @@ typedef struct SHOT26_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1121,6 +1625,94 @@ typedef struct SHOT28_WORK {
     SHOT28_STATE state;                  /* 0x8C */
 } SHOT28_WORK;
 
+typedef struct SHOT29_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 matrix[8];                       /* 0x8C: Model matrix */
+    s16 model_pos[3];                    /* 0xAC: Copy of the position kept for the model */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+} SHOT29_WORK;
+
+typedef struct SHOT2A_STATE {
+    s16 sphere_pos[3];                   /* 0xCC: Centre of the hit sphere */
+    u8 xD2[0xD4 - 0xD2];
+    u32 hit_word;                        /* 0xD4: Hit word of its sphere */
+} SHOT2A_STATE;
+
+typedef struct SHOT2A_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    s32 sprite_texture;                  /* 0x88: Palette and texture page */
+    s32 sprite_color;                    /* 0x8C: GPU code and colour */
+    s16 sprite_x;                        /* 0x90: Position the sprite is drawn at (x) */
+    s16 sprite_y;                        /* 0x92: Position the sprite is drawn at (y) */
+    s16 sprite_z;                        /* 0x94: Position the sprite is drawn at (z) */
+    u8 sprite_u;                         /* 0x96: Texture corner u */
+    u8 sprite_v;                         /* 0x97: Texture corner v */
+    u16 sprite_size;                     /* 0x98: Size of the sprite */
+    u8 x9A[0xCC - 0x9A];
+    SHOT2A_STATE state;                  /* 0xCC */
+} SHOT2A_WORK;
+
 typedef struct SHOT2C_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
@@ -1161,6 +1753,9 @@ typedef struct SHOT2C_WORK {
     s32 model_color;                     /* 0xB4: Color the model is drawn with */
     u8 xB8[0xBC - 0xB8];
     s32 hit_word;                        /* 0xBC: Hits received by the hit sphere */
+    s32 hit_word_second;                 /* 0xC0: Second hit word of the sphere */
+    s32 hit_word_third;                  /* 0xC4: Third hit word of the sphere */
+    s32 hit_word_fourth;                 /* 0xC8: Fourth hit word of the sphere */
 } SHOT2C_WORK;
 
 typedef struct SHOT2D_STATE {
@@ -1170,7 +1765,8 @@ typedef struct SHOT2D_STATE {
     s16 draw_z;                          /* 0xB0: Position the model is drawn at (z) */
     u8 xB2[0xB4 - 0xB2];
     s32 draw_color;                      /* 0xB4: Colour word used for drawing */
-    u8 xB8[0xBE - 0xB8];
+    u8 xB8[0xBC - 0xB8];
+    u16 action_flags;                    /* 0xBC: Bit 1 says the action is done */
     s16 random_value;                    /* 0xBE: New random number every frame */
     s16 action_timer;                    /* 0xC0: Frames left in the current action */
 } SHOT2D_STATE;
@@ -1196,7 +1792,9 @@ typedef struct SHOT2D_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1207,6 +1805,53 @@ typedef struct SHOT2D_WORK {
     u8 x84[0x8C - 0x84];
     SHOT2D_STATE state;                  /* 0x8C */
 } SHOT2D_WORK;
+
+typedef struct SHOT2D_EMITTER_STATE {
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_x;                          /* 0xAC: Position the model is drawn at (x) */
+    s16 draw_y;                          /* 0xAE: Position the model is drawn at (y) */
+    s16 draw_z;                          /* 0xB0: Position the model is drawn at (z) */
+    u8 xB2[0xB4 - 0xB2];
+    s32 draw_color;                      /* 0xB4: Colour word used for drawing */
+    u8 xB8[0xBC - 0xB8];
+    s32 hit_word;                        /* 0xBC: Hit word of its sphere */
+    s16 action_timer;                    /* 0xC0: Frames left in the current action */
+} SHOT2D_EMITTER_STATE;
+
+typedef struct SHOT2D_EMITTER_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    SHOT2D_EMITTER_STATE state;          /* 0x8C */
+} SHOT2D_EMITTER_WORK;
 
 typedef struct SHOT2E_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1230,7 +1875,10 @@ typedef struct SHOT2E_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 aim_heading;                     /* 0x64: Heading the shot is fired along */
+    s16 aim_pitch;                       /* 0x66: Pitch the shot is fired at */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1246,6 +1894,85 @@ typedef struct SHOT2E_WORK {
     u8 xB2[0xC4 - 0xB2];
     s32 hit_word;                        /* 0xC4: Word filled by the shot's attack capsule */
 } SHOT2E_WORK;
+
+typedef struct SHOT2F_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0xAC - 0x84];
+    s16 draw_pos[3];                     /* 0xAC: Copy of the position used for drawing */
+    u8 xB2[0xB4 - 0xB2];
+    u32 model_color;                     /* 0xB4: Colour the model is drawn in */
+} SHOT2F_WORK;
+
+typedef struct SHOT30_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the beam is drawn with */
+    s16 draw_x;                          /* 0xAC: Position the model is drawn at (x) */
+    s16 draw_y;                          /* 0xAE: Position the model is drawn at (y) */
+    s16 draw_z;                          /* 0xB0: Position the model is drawn at (z) */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour the model is drawn in */
+    u8 xB8[0xCC - 0xB8];
+    s32 hit_records[16];                 /* 0xCC: Two words for each hit capsule */
+} SHOT30_WORK;
 
 typedef struct SHOT32_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1268,7 +1995,9 @@ typedef struct SHOT32_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1276,7 +2005,8 @@ typedef struct SHOT32_WORK {
     void *body_box;                      /* 0x78 */
     u8 x7C[0x80 - 0x7C];
     u32 player_dist;                     /* 0x80 */
-    u8 x84[0xAC - 0x84];
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
     s16 draw_x;                          /* 0xAC: X position used for drawing */
     s16 draw_y;                          /* 0xAE: Y position used for drawing */
     s16 draw_z;                          /* 0xB0: Z position used for drawing */
@@ -1308,7 +2038,9 @@ typedef struct SHOT33_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1334,6 +2066,60 @@ typedef struct SHOT33_WORK {
     u8 *owner;                           /* 0xD4: Object the shot grows on */
 } SHOT33_WORK;
 
+typedef struct SHOT33_FOG_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    s8 fire_request;                     /* 0xC: Set by the owner to launch the shot */
+    u8 xD, xE, xF;                       /* 0xD */
+    void *examine_box;                   /* 0x10 */
+    s16 to_red;                          /* 0x14: Far colour red at the end */
+    s16 to_green;                        /* 0x16: Far colour green at the end */
+    s16 to_blue;                         /* 0x18: Far colour blue at the end */
+    s16 to_near;                         /* 0x1A: Fog start distance at the end */
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 from_red;                        /* 0x2C: Far colour red at the start */
+    s16 from_green;                      /* 0x2E: Far colour green at the start */
+    s16 from_blue;                       /* 0x30: Far colour blue at the start */
+    s16 from_near;                       /* 0x32: Fog start distance at the start */
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x8C - 0x84];
+    s32 draw_matrix[8];                  /* 0x8C: Matrix the model is drawn with */
+    s16 draw_x;                          /* 0xAC: Position the model is drawn at (x) */
+    s16 draw_y;                          /* 0xAE: Position the model is drawn at (y) */
+    s16 draw_z;                          /* 0xB0: Position the model is drawn at (z) */
+    s16 size;                            /* 0xB2: Drawing scale and twice the hit radius */
+    s32 draw_color;                      /* 0xB4: Colour word used for drawing */
+    u8 *target;                          /* 0xB8: Point the shot homes on */
+    u8 xBC[0xC4 - 0xBC];
+    s32 hit_word;                        /* 0xC4: Hit result of the shot hit sphere */
+    u8 xC8[0xCC - 0xC8];
+    s16 aim_x;                           /* 0xCC: Direction of flight (x) */
+    s16 aim_y;                           /* 0xCE: Direction of flight (y) */
+    s16 aim_z;                           /* 0xD0: Direction of flight (z) */
+    u8 xD2[0xD4 - 0xD2];
+    u8 *owner;                           /* 0xD4: Object the shot grows on */
+} SHOT33_FOG_WORK;
+
 typedef struct SHOT34_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
@@ -1357,7 +2143,9 @@ typedef struct SHOT34_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1365,7 +2153,10 @@ typedef struct SHOT34_WORK {
     void *body_box;                      /* 0x78 */
     u8 x7C[0x80 - 0x7C];
     u32 player_dist;                     /* 0x80 */
-    u8 x84[0xB4 - 0x84];
+    u8 x84[0x88 - 0x84];
+    u8 *model;                           /* 0x88: Model pointer taken from the carrier */
+    u8 x8C[0xB2 - 0x8C];
+    s16 model_part;                      /* 0xB2: Part number copied from part_no */
     u32 draw_color;                      /* 0xB4: Colour word the piece is drawn with */
     u8 xB8[0xBC - 0xB8];
     s16 work_flags;                      /* 0xBC: Bits for following the owner part and returning to action 0 */
@@ -1381,6 +2172,43 @@ typedef struct SHOT34_WORK {
     u8 x100[0x104 - 0x100];
     s16 drop_height;                     /* 0x104: Height left to fall before the piece lands */
 } SHOT34_WORK;
+
+typedef struct SHOT35_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 xC, xD, xE, xF;                   /* 0xC */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0xAC - 0x84];
+    s16 model_pos[3];                    /* 0xAC: Copy of the position kept for the model */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Color the model is drawn with */
+} SHOT35_WORK;
 
 typedef struct SHOT38_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1403,7 +2231,9 @@ typedef struct SHOT38_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1426,10 +2256,51 @@ typedef struct SHOT38_WORK {
     s16 radius_speed;                    /* 0xE0: Distance added each frame */
 } SHOT38_WORK;
 
+typedef struct WEAPON0_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 life_timer;                       /* 0xB: Frames left to live */
+    s8 owner_id;                         /* 0xC: Id of the object that fired */
+    s8 homing_slot;                      /* 0xD: Homing slot given back on the first frame */
+    s8 arm_side;                         /* 0xE: Which muzzle of the owner fired */
+    u8 xF;                               /* 0xF */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u16 spawn_arm_side;                  /* 0x1A: Arm side as read on the first frame */
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0xC4 - 0x84];
+    s32 hit_word;                        /* 0xC4: Hit reply of the capsule */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
+} WEAPON0_WORK;
+
 typedef struct WEAPON1_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
-    u8 mode, act, step, xB;              /* 0x8 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 age;                              /* 0xB: Frames flown */
     s8 owner;                            /* 0xC: 0 for the player's shot and it picks the hit mask */
     s8 homing_slot;                      /* 0xD: Homing slot the shot holds */
     u8 xE, xF;                           /* 0xE */
@@ -1451,7 +2322,8 @@ typedef struct WEAPON1_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     u16 aim_yaw;                         /* 0x64: Heading the shot is fired along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1478,6 +2350,7 @@ typedef struct WEAPON1_WORK {
     s16 target_z;                        /* 0xC0: Z of the homing aim point */
     u8 xC2[0xC4 - 0xC2];
     s32 hit_word;                        /* 0xC4: Word filled by the shot's attack */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON1_WORK;
 
 typedef struct WEAPON10_WORK {
@@ -1503,7 +2376,10 @@ typedef struct WEAPON10_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    u16 aim_yaw;                         /* 0x64: Heading the bomb is thrown along */
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1525,6 +2401,7 @@ typedef struct WEAPON10_WORK {
     s16 throw_dir[3];                    /* 0xA4: Direction the bomb was thrown in */
     u8 xAA[0xC4 - 0xAA];
     s32 hit_word;                        /* 0xC4: Reply of the hit capsule */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON10_WORK;
 
 typedef struct WEAPON11_STATE {
@@ -1570,13 +2447,15 @@ typedef struct WEAPON11_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     u16 aim_heading;                     /* 0x64: Heading the mine is thrown along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
     u8 x75[0x78 - 0x75];
     void *body_box;                      /* 0x78 */
-    u8 x7C[0x80 - 0x7C];
+    s16 solid_hit;                       /* 0x7C: Set when the mine touches a solid object */
+    u8 x7E[0x80 - 0x7E];
     u32 player_dist;                     /* 0x80 */
     u8 x84[0x8C - 0x84];
     WEAPON11_STATE state;                /* 0x8C */
@@ -1606,7 +2485,9 @@ typedef struct WEAPON12_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1623,8 +2504,9 @@ typedef struct WEAPON12_WORK {
     u32 draw_color;                      /* 0xB4: Colour word the shield is drawn with */
     u8 xB8[0xBC - 0xB8];
     s32 guard_hit_word;                  /* 0xBC: Hit word of the sphere in group 0x4000 */
-    u8 xC0[0xC4 - 0xC0];
+    s32 guard_hit_word_second;           /* 0xC0: Second word of the guard hit reply */
     s32 hit_word;                        /* 0xC4: Hit word of the sphere in group 0 */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON12_WORK;
 
 typedef struct WEAPON13_STATE {
@@ -1659,7 +2541,9 @@ typedef struct WEAPON13_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1703,7 +2587,8 @@ typedef struct WEAPON2_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 aim_yaw;                         /* 0x64: Heading the shot is fired along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1746,7 +2631,8 @@ typedef struct WEAPON3_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     u16 aim_yaw;                         /* 0x64: Yaw the shot is aimed along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1768,6 +2654,7 @@ typedef struct WEAPON3_WORK {
     s16 aim_direction[3];                /* 0xA4: Unit direction of the aim */
     u8 xAA[0xC4 - 0xAA];
     s32 hit_word;                        /* 0xC4: Hit word of the attack capsule */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON3_WORK;
 
 typedef struct WEAPON4_WORK {
@@ -1794,7 +2681,9 @@ typedef struct WEAPON4_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1804,6 +2693,7 @@ typedef struct WEAPON4_WORK {
     u32 player_dist;                     /* 0x80 */
     u8 x84[0xC4 - 0x84];
     s32 hit_word;                        /* 0xC4: Reply of the hit capsule */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON4_WORK;
 
 typedef struct WEAPON5_WORK {
@@ -1831,7 +2721,8 @@ typedef struct WEAPON5_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     u16 aim_yaw;                         /* 0x64: Heading the shot is thrown along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1851,6 +2742,7 @@ typedef struct WEAPON5_WORK {
     s16 sprite_size;                     /* 0x98: Size of the sprite */
     u8 x9A[0xC4 - 0x9A];
     s32 hit_word;                        /* 0xC4: Word filled by the shot's attack */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON5_WORK;
 
 typedef struct WEAPON6_WORK {
@@ -1879,7 +2771,8 @@ typedef struct WEAPON6_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     s16 aim_yaw;                         /* 0x64: Yaw the shot is fired along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1901,7 +2794,43 @@ typedef struct WEAPON6_WORK {
     s16 aim_direction[3];                /* 0xA4: Direction of flight set at init */
     u8 xAA[0xC4 - 0xAA];
     s32 hit_word;                        /* 0xC4: Hit reply cleared at init */
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
 } WEAPON6_WORK;
+
+typedef struct WEAPON7_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 age;                              /* 0xB: Frames counted up each frame */
+    s8 owner_id;                         /* 0xC: Id of the object the arm is fitted to */
+    u8 xD, xE, xF;                       /* 0xD */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+} WEAPON7_WORK;
 
 typedef struct WEAPON8_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
@@ -1929,7 +2858,8 @@ typedef struct WEAPON8_WORK {
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
     u8 x62[0x64 - 0x62];
     u16 aim_yaw;                         /* 0x64: Yaw the shot is fired along */
-    u8 x66[0x6E - 0x66];
+    s16 turn_b;                          /* 0x66 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -1938,13 +2868,20 @@ typedef struct WEAPON8_WORK {
     s16 solid_touch;                     /* 0x7C: Non zero makes the shot blow up */
     u8 x7E[0x80 - 0x7E];
     u32 player_dist;                     /* 0x80 */
-    u8 x84[0xBC - 0x84];
+    u8 x84[0xAC - 0x84];
+    s16 draw_x;                          /* 0xAC: X position the model is drawn at */
+    s16 draw_y;                          /* 0xAE: Y position the model is drawn at */
+    s16 draw_z;                          /* 0xB0: Z position the model is drawn at */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour word of the model */
+    u8 xB8[0xBC - 0xB8];
     s16 target_x;                        /* 0xBC: X of the homing aim point */
     s16 target_y;                        /* 0xBE: Y of the homing aim point */
     s16 target_z;                        /* 0xC0: Z of the homing aim point */
     u8 xC2[0xC4 - 0xC2];
     s32 hit_word;                        /* 0xC4: Reply of the hit capsule */
-    u8 xC8[0xD4 - 0xC8];
+    s32 hit_word_second;                 /* 0xC8: Second word of the hit reply */
+    u8 xCC[0xD4 - 0xCC];
     s16 trail_1[4];                      /* 0xD4: Position one frame back */
     s16 trail_2[4];                      /* 0xDC: Position two frames back */
     s16 trail_3[4];                      /* 0xE4: Position three frames back */
@@ -1952,7 +2889,7 @@ typedef struct WEAPON8_WORK {
 } WEAPON8_WORK;
 
 typedef struct WEAPON9_STATE {
-    u8 x8C[0xAC - 0x8C];
+    s32 model_matrix[8];                 /* 0x8C: Matrix of the model */
     s16 draw_x;                          /* 0xAC: Copy of the X position kept beside the model */
     s16 draw_y;                          /* 0xAE: Copy of the Y position kept beside the model */
     s16 draw_z;                          /* 0xB0: Copy of the Z position kept beside the model */
@@ -1989,7 +2926,9 @@ typedef struct WEAPON9_WORK {
     s16 pitch, heading, roll;            /* 0x54 */
     u8 x5A[0x5C - 0x5A];
     s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
-    u8 x62[0x6E - 0x62];
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
@@ -2000,5 +2939,65 @@ typedef struct WEAPON9_WORK {
     u8 x84[0x8C - 0x84];
     WEAPON9_STATE state;                 /* 0x8C */
 } WEAPON9_WORK;
+
+typedef struct WEAPON9_SPRITE_STATE {
+    s32 sprite_color;                    /* 0x8C: Colour word of the sprite */
+    s16 sprite_x;                        /* 0x90: X of the sprite */
+    s16 sprite_y;                        /* 0x92: Y of the sprite */
+    s16 sprite_z;                        /* 0x94: Z of the sprite */
+    u8 sprite_u;                         /* 0x96: Texture column of the sprite */
+    u8 sprite_v;                         /* 0x97: Texture row of the sprite */
+    s16 sprite_size;                     /* 0x98: Size of the sprite */
+    u8 x9A[0xAC - 0x9A];
+    s16 draw_x;                          /* 0xAC: Copy of the X position kept beside the model */
+    s16 draw_y;                          /* 0xAE: Copy of the Y position kept beside the model */
+    s16 draw_z;                          /* 0xB0: Copy of the Z position kept beside the model */
+    u8 xB2[0xB4 - 0xB2];
+    s32 model_color;                     /* 0xB4: Colour word of the model */
+    u8 xB8[0xBC - 0xB8];
+    s32 hit_word;                        /* 0xBC: First of the four hit words */
+    s32 hit_word_second;                 /* 0xC0: Second of the four hit words */
+    s32 hit_word_third;                  /* 0xC4: Third of the four hit words */
+    s32 hit_word_fourth;                 /* 0xC8: Fourth of the four hit words */
+} WEAPON9_SPRITE_STATE;
+
+typedef struct WEAPON9_SPRITE_WORK {
+    u8 flags, id, kind, variant;         /* 0x0 */
+    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 mode, act, step, xB;              /* 0x8 */
+    u8 owner_id;                         /* 0xC: Id of the shot that spawned this part */
+    s8 frame_no;                         /* 0xD: Number of the frame byte pair */
+    s8 fade_timer;                       /* 0xE: Frames left of the fade of the flying piece */
+    s8 life_timer;                       /* 0xF: Frames left before the part ends */
+    void *examine_box;                   /* 0x10 */
+    s16 x, y, z;                         /* 0x14 */
+    u8 x1A[0x1C - 0x1A];
+    s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
+    u8 x28[0x2C - 0x28];
+    s16 prev_x, prev_y, prev_z;          /* 0x2C */
+    u8 x32[0x34 - 0x32];
+    s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
+    u8 x40[0x44 - 0x40];
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */
+    u8 x4A[0x4C - 0x4A];
+    s16 accel_x, accel_y, accel_z;       /* 0x4C */
+    u8 x52[0x54 - 0x52];
+    s16 pitch, heading, roll;            /* 0x54 */
+    u8 x5A[0x5C - 0x5A];
+    s16 prev_pitch, prev_heading, prev_roll; /* 0x5C */
+    u8 x62[0x64 - 0x62];
+    s16 turn_a, turn_b;                  /* 0x64 */
+    u8 x68[0x6E - 0x68];
+    s16 life;                            /* 0x6E */
+    u8 x70[0x74 - 0x70];
+    s8 airborne;                         /* 0x74 */
+    u8 x75[0x78 - 0x75];
+    void *body_box;                      /* 0x78 */
+    u8 x7C[0x80 - 0x7C];
+    u32 player_dist;                     /* 0x80 */
+    u8 x84[0x88 - 0x84];
+    s32 sprite_texture;                  /* 0x88: Texture word of the sprite */
+    WEAPON9_SPRITE_STATE state;          /* 0x8C */
+} WEAPON9_SPRITE_WORK;
 
 #endif

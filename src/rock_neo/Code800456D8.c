@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -11,13 +12,13 @@ s32 rand();
 /* Mode 0 of effect kind 0x86 (a thrown piece of debris): sets the bit of value 2 in byte 0 half the
    time, loads the model for its variant, goes to mode 1, plays sound 0x9B, turns it once and tests
    whether a player is touching it, which sends it to mode 5 instead. */
-void Debris_init(void *effect) {
+void Debris_init(EFFECT86_WORK *effect) {
     if (rand() & 1) {
-        M2C_FIELD(effect, u8 *, 0) = (u8) (M2C_FIELD(effect, u8 *, 0) | 2);
+        effect->flags = (u8) (effect->flags | 2);
     }
-    Obj_model_set(effect, effect + 3);
-    M2C_FIELD(effect, u8 *, 8) = (u8) (M2C_FIELD(effect, u8 *, 8) + 1);
-    Sound_call2(0x9B, effect + 0x38);
+    Obj_model_set(effect, &effect->variant);
+    effect->mode++;
+    Sound_call2(0x9B, &effect->pos_x);
     Debris_tumble(effect);
     Debris_touch_try(effect);
 }
@@ -25,7 +26,7 @@ void Debris_init(void *effect) {
 /* Mode 1 of effect kind 0x86: moves the piece by its velocity and gravity, tumbles it and bounces it
    off the map. A floor hit halves its size (0x3E, called spin here) and its vertical speed; once that
    speed is under 2 the piece is laid flat and goes to mode 2. Ends with the player touch test. */
-void Debris_bounce_move(u8 *effect) {
+void Debris_bounce_move(EFFECT86_WORK *effect) {
     typedef struct { s16 x, y, z, pad; } Vec_80045750;
     typedef struct {
         u8 pad0[0x2C]; s16 velX, velY, velZ; s16 accX, accY, accZ; s16 posX, posY, posZ; s16 spin;
@@ -35,39 +36,39 @@ void Debris_bounce_move(u8 *effect) {
     void RotMatrixY();
     void Vec_map_reflect();
     extern s32 Vec_map_collide();
-    Actor_80045750 *piece = (Actor_80045750 *)effect;
+    EFFECT86_WORK *piece = (Actor_80045750 *)effect;
     Vec_80045750 next;
     Vec_80045750 prev;
     s32 hit;
 
-    prev = *(Vec_80045750 *)(effect + 0x38);
-    piece->velX += piece->accX;
-    piece->posX += piece->velX;
-    piece->velY += piece->accY;
-    piece->posY += piece->velY;
-    piece->velZ += piece->accZ;
-    piece->posZ += piece->velZ;
-    next = *(Vec_80045750 *)(effect + 0x38);
+    prev = *(Vec_80045750 *)&effect->pos_x;
+    piece->speed_x += (s16)piece->accel_x;
+    piece->pos_x += (s16)piece->speed_x;
+    piece->speed_y += (s16)piece->accel_y;
+    piece->pos_y += (s16)piece->speed_y;
+    piece->speed_z += (s16)piece->accel_z;
+    piece->pos_z += (s16)piece->speed_z;
+    next = *(Vec_80045750 *)&effect->pos_x;
     Debris_tumble(effect);
-    hit = Vec_map_collide(&next, &prev, 1, &Debris_body_box_tbl[effect[0xA]]);
+    hit = Vec_map_collide(&next, &prev, 1, &Debris_body_box_tbl[effect->step]);
     if (hit != 0) {
-        piece->posX = next.x;
-        piece->posY = next.y;
-        piece->posZ = next.z;
+        piece->pos_x = next.x;
+        piece->pos_y = next.y;
+        piece->pos_z = next.z;
         if (hit & 0x1000) {
-            piece->spin >>= 1;
-            if ((piece->velY >> 1) < 2) {
-                effect[0xB] = 1;
-                effect[8]++;
-                piece->velY = 0;
-                *(s16 *)(effect + 0x1A) = *(s16 *)(effect + 0x1C) = *(s16 *)(effect + 0x1E) = *(s16 *)(effect + 0x22) =
-                    *(s16 *)(effect + 0x24) = *(s16 *)(effect + 0x26) = 0;
-                *(s16 *)(effect + 0x18) = *(s16 *)(effect + 0x20) = *(s16 *)(effect + 0x28) = piece->spin;
-                RotMatrixY(*(s16 *)(effect + 0xC), effect + 0x18);
+            *(s16 *)&piece->size >>= 1;
+            if (((s16)piece->speed_y >> 1) < 2) {
+                effect->lie_timer = 1;
+                effect->mode++;
+                piece->speed_y = 0;
+                effect->matrix[1] = effect->matrix[2] = effect->matrix[3] = effect->matrix[5] =
+                    effect->matrix[6] = effect->matrix[7] = 0;
+                effect->matrix[0] = effect->matrix[4] = effect->matrix[8] = (s16)piece->size;
+                RotMatrixY((s16)effect->tumble_yaw, &effect->matrix[0]);
             }
-            piece->velY >>= 1;
+            *(s16 *)&piece->speed_y >>= 1;
         }
-        Vec_map_reflect(effect + 0x2C, hit);
+        Vec_map_reflect(&effect->speed_x, hit);
     }
     Debris_touch_try(effect);
 }

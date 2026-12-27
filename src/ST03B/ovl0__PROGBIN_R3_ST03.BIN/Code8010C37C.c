@@ -2,6 +2,8 @@
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
 #include "stage_flying_actor.h"
@@ -221,7 +223,7 @@ extern FixSt03 Actor24_r1_ahead_fixed;
 /* Init: loads the model (by the variant byte if it is not 0), keeps a point 0x100 ahead at 0x354, sets
  * mode 1 and action 0 and runs one frame. */
 void Actor24_r1_init(ACTOR24_R1_WORK *actor) {
-    u8 *work;
+    ACTOR24_R1_FROM_348 *work;
 
     actor->flags |= 2;
     work = &actor->act_flags;
@@ -233,11 +235,11 @@ void Actor24_r1_init(ACTOR24_R1_WORK *actor) {
     *(s32 *)&actor->scale_x = 0x021A021A;
     *(s32 *)&actor->scale_z = 0x21A;
     actor->color = 0x4210;
-    *(s16 *)work = 0;
-    *(s32 *)(work + 4) = 0;
+    work->act_flags = 0;
+    M2C_FIELD(work, s32 *, 4) = 0;
     Actor24_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
-    *(VecSt03 *)(work + 0xC) = *(VecSt03 *)&actor->x;
-    Vec_move_by_heading(work + 0xC, &Actor24_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
+    *(VecSt03 *)&work->walk_target_x = *(VecSt03 *)&actor->x;
+    Vec_move_by_heading(&work->walk_target_x, &Actor24_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
     actor->life = 0x80;
     actor->life_max = 0x80;
     actor->life_before = 0x80;
@@ -472,7 +474,7 @@ extern s32 Moji_flag;
 #define actor_8010CAB8 ((u8 *)arg)
 /* Talking animation: starts animation 0; plays animation 8 when the text system raises flag 0x200000 of
  * Moji_flag, and returns to animation 0 when that one ends. */
-void Actor24_r1_act_speak(void *arg) {
+void Actor24_r1_act_speak(ACTOR24_R1_WORK *arg) {
     u8 step = actor_8010CAB8[0xA];
 
     switch (step) {
@@ -486,7 +488,7 @@ void Actor24_r1_act_speak(void *arg) {
         }
         break;
     case 2:
-        if (*(s8 *)(actor_8010CAB8 + 0xA7) < 0) {
+        if (((ACTOR24_R1_WORK *)actor_8010CAB8)->anim_end < 0) {
             actor_8010CAB8[0xA] = step - 1;
             actor_8010CAB8[0xAC] = 0;
         }
@@ -559,7 +561,7 @@ s32 Sce_cue_next();
 s32 MojiTaskExec2(s32, s32);
 s16 Angle_turn_step(s16, s16, s16);
 void Actor24_r5_init();
-void Actor24_r5_step_sound(OBJ_WORK *arg0);
+void Actor24_r5_step_sound(ACTOR24_R5_WORK *arg0);
 
 typedef struct {
     u8 pad0[8];
@@ -715,10 +717,10 @@ void Actor24_r5_init(StageActor *actor) {
 }
 
 /* Plays sound 0x10C at the actor when the byte at 0xA4 of its animation is 7 or 0x17 (a footfall). */
-void Actor24_r5_step_sound(OBJ_WORK *actor) {
+void Actor24_r5_step_sound(ACTOR24_R5_WORK *actor) {
     u8 frame;
 
-    frame = M2C_FIELD(actor, u8 *, 0xA4);
+    frame = actor->anim_frame;
     if ((frame == 7) || (frame == 0x17)) {
         Sound_call2(0x10C, &actor->x);
     }
@@ -874,7 +876,7 @@ extern s32 Moji_flag;
 /* Turns to the player, then plays animation 8 each time the text system raises flag 0x200000. */
 void Actor25_r1_act_face_player(ACTOR25_R1_WORK *actor) {
     ACTOR25_R1_STATE *work = &actor->state;
-    u8 *player = (u8 *)&Player_work;
+    PLAYER_WORK *player = (u8 *)&Player_work;
     s16 turn;
 
     switch (actor->step) {
@@ -883,7 +885,7 @@ void Actor25_r1_act_face_player(ACTOR25_R1_WORK *actor) {
         actor->anim_no = 0;
         actor->turn_rate = 0x20;
     case 1:
-        *(VecSt03 *)&work->target_x = *(VecSt03 *)(player + 0x14);
+        *(VecSt03 *)&work->target_x = *(VecSt03 *)&player->x;
         turn = Vec_turn_step(&actor->x, &work->target_x, actor->heading, actor->turn_rate);
         actor->heading = ((u16)actor->heading + turn) & 0xFFF;
         if (turn != 0) {
@@ -943,7 +945,7 @@ void Actor25_r1_act_walk(ACTOR25_R1_WORK *actor) {
 #define actor_8010A914 ((u8 *)arg)
 /* Talking animation: starts animation 0; plays animation 8 when the text system raises flag 0x200000 of
  * Moji_flag, and returns to animation 0 when that one ends. */
-void Actor25_r1_act_speak(void *arg) {
+void Actor25_r1_act_speak(ACTOR25_R1_WORK *arg) {
     u8 step = actor_8010A914[0xA];
 
     switch (step) {
@@ -957,7 +959,7 @@ void Actor25_r1_act_speak(void *arg) {
         }
         break;
     case 2:
-        if (*(s8 *)(actor_8010A914 + 0xA7) < 0) {
+        if (((ACTOR25_R1_WORK *)actor_8010A914)->anim_end < 0) {
             actor_8010A914[0xA] = step - 1;
             actor_8010A914[0xAC] = 0;
         }
@@ -971,7 +973,7 @@ extern CameraActor *Player_examine_obj;
 /* Waits to be examined, then raises scene flag 0x604 and keeps turning toward the player at 1/8 of the
  * first gap, playing animation 8 on text flag 0x200000. It does not go back to waiting by itself. */
 void Actor25_r1_act_talk(ACTOR25_R1_WORK *actor) {
-    u8 *player = (u8 *)&Player_work;
+    PLAYER_WORK *player = (u8 *)&Player_work;
 
     switch (actor->step) {
     case 0:
@@ -981,9 +983,9 @@ void Actor25_r1_act_talk(ACTOR25_R1_WORK *actor) {
             actor->xB = 0x10;
             actor->anim_no = 0;
             actor->step++;
-            actor->turn_rate = (((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, player + 0x14, M2C_FIELD(actor, s16 *, 0x56), 0x800) < 0
-                ? -((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, player + 0x14, actor->heading, 0x800)
-                : ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, player + 0x14, actor->heading, 0x800)) >> 3;
+            actor->turn_rate = (((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, M2C_FIELD(actor, s16 *, 0x56), 0x800) < 0
+                ? -((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, actor->heading, 0x800)
+                : ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, actor->heading, 0x800)) >> 3;
             actor->speed_x = 0;
             actor->speed_y = 0;
             actor->speed_z = 0;
@@ -991,7 +993,7 @@ void Actor25_r1_act_talk(ACTOR25_R1_WORK *actor) {
         break;
     case 1:
         ((AnimActor *)actor)->rot.y = ((u16)actor->heading
-            + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->turn_rate)) & 0xFFF;
+            + Vec_turn_step(&actor->x, &player->x, actor->heading, actor->turn_rate)) & 0xFFF;
         if (Moji_flag & 0x200000) {
             actor->anim_no = 8;
             actor->step++;
@@ -999,7 +1001,7 @@ void Actor25_r1_act_talk(ACTOR25_R1_WORK *actor) {
         break;
     case 2:
         actor->heading = ((u16)actor->heading
-            + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->turn_rate)) & 0xFFF;
+            + Vec_turn_step(&actor->x, &player->x, actor->heading, actor->turn_rate)) & 0xFFF;
         if (actor->anim_end < 0) {
             actor->anim_no = 0;
             actor->step--;
@@ -1020,7 +1022,7 @@ extern FixSt03 Actor26_r1_ahead_fixed;
 /* Init: loads the model (by the variant byte if it is not 0), keeps a point 0x100 ahead at 0x354, sets
  * mode 1 and action 3 and runs one frame. */
 void Actor26_r1_init(ACTOR26_R1_WORK *actor) {
-    u8 *work;
+    ACTOR26_R1_STATE *work;
 
     actor->flags |= 2;
     work = &actor->state.work_flags;
@@ -1032,11 +1034,11 @@ void Actor26_r1_init(ACTOR26_R1_WORK *actor) {
     *(s32 *)&actor->scale_x = 0x01D701D7;
     *(s32 *)&actor->scale_z = 0x1D7;
     actor->color = 0x4210;
-    *(s16 *)work = 0;
-    *(s32 *)(work + 4) = 0;
+    work->work_flags = 0;
+    M2C_FIELD(work, s32 *, 4) = 0;
     Actor26_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
-    *(VecSt03 *)(work + 0xC) = *(VecSt03 *)&actor->x;
-    Vec_move_by_heading(work + 0xC, &Actor26_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
+    *(VecSt03 *)&work->target_x = *(VecSt03 *)&actor->x;
+    Vec_move_by_heading(&work->target_x, &Actor26_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
     actor->life = 0x80;
     actor->life_max = 0x80;
     actor->life_before = 0x80;
@@ -1140,7 +1142,7 @@ void Actor26_r1_act_walk(ACTOR26_R1_WORK *actor) {
         actor->heading = ((u16)actor->heading
             + Vec_turn_step(&actor->x, &work->target_x, actor->heading, actor->turn_speed)) & 0xFFF;
         Obj_move_by_heading((FlyingActor *)actor, actor->speed_x, 0, 0);
-        if (M2C_FIELD(actor, s8 *, 0xA6) == 1) {
+        if (actor->anim_mark == 1) {
             Sound_call(0x10C, 0, 0);
         }
         dx = actor->x - work->target_x;
@@ -1189,7 +1191,7 @@ void Actor26_r1_act_turn_walk(ACTOR26_R1_WORK *obj) {
     case 1:
         turn = ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &work->target_x, actor->heading, actor->turn_speed);
         actor->heading = ((u16)actor->heading + turn) & 0xFFF;
-        if (M2C_FIELD(actor, s8 *, 0xA6) == 1) {
+        if (actor->anim_mark == 1) {
             ((void (*)(s32, s32, s32))Sound_call)(0x10C, 0, 0);
         }
         if (turn == 0) {
@@ -1204,7 +1206,7 @@ void Actor26_r1_act_turn_walk(ACTOR26_R1_WORK *obj) {
         actor->heading = ((u16)actor->heading
             + ((s16 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &work->target_x, actor->heading, actor->turn_speed)) & 0xFFF;
         ((void (*)(void *, s16, s16, s16))Obj_move_by_heading)(actor, actor->speed_x, 0, 0);
-        if (M2C_FIELD(actor, s8 *, 0xA6) == 1) {
+        if (actor->anim_mark == 1) {
             ((void (*)(s32, s32, s32))Sound_call)(0x10C, 0, 0);
         }
         dx = actor->x - work->target_x;
@@ -1225,7 +1227,7 @@ void Actor26_r1_act_turn_walk(ACTOR26_R1_WORK *obj) {
 #define actor_8010A914 ((u8 *)arg)
 /* Talking animation: starts animation 0; plays animation 8 when the text system raises flag 0x200000 of
  * Moji_flag, and returns to animation 0 when that one ends. */
-void Actor26_r1_act_speak(void *arg) {
+void Actor26_r1_act_speak(ACTOR26_R1_WORK *arg) {
     u8 step = actor_8010A914[0xA];
 
     switch (step) {
@@ -1239,7 +1241,7 @@ void Actor26_r1_act_speak(void *arg) {
         }
         break;
     case 2:
-        if (*(s8 *)(actor_8010A914 + 0xA7) < 0) {
+        if (((ACTOR26_R1_WORK *)actor_8010A914)->anim_end < 0) {
             actor_8010A914[0xA] = step - 1;
             actor_8010A914[0xAC] = 0;
         }
@@ -1274,7 +1276,7 @@ s32 Sce_flag_off();
 s32 Camera_shot_end();
 s32 Camera_in_move();
 void Talk_start(void *, s32, s32, s32);
-void Actor39_r1_init(OBJ_WORK *arg0);
+void Actor39_r1_init(ACTOR39_R1_WORK *arg0);
 s32 Actor39_r1_talk_try();
 
 typedef struct {
@@ -1342,12 +1344,12 @@ void Actor39_r1_mode0(void *obj) {
 extern M2C_UNK Actor39_r1_examine_box;
 
 /* Setup: model, scale 0x200, on the floor, no body box, no life, animation 3, step 0. */
-void Actor39_r1_init(OBJ_WORK *actor) {
+void Actor39_r1_init(ACTOR39_R1_WORK *actor) {
     s16 floorY;
 
     actor->pitch = 0;
     actor->roll = 0;
-    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    actor->turn_speed = 0x80;
     actor->flags |= 2;
     Obj_model_set((s32) actor, 0);
     *(s32 *)&actor->scale_x = 0x02000200;
@@ -1568,31 +1570,31 @@ extern s32 (*Actor62_mode_tbl[])();
  * the animation (not on the frame byte 0xB is still 0), queues the shadow, and except in mode 7
  * queues it as a solid object. In play it keeps at +0x35C a point 30 above itself (reader not
  * found). Ends by clearing the hit word at +0x354. */
-void Actor62_main(AnimActor *actor) {
-    u8 *st;
+void Actor62_main(ACTOR62_WORK *actor) {
+    ACTOR62_FROM_348 *st;
 
-    actor->prevPos = actor->pos;
-    actor->prevFixed = actor->fixed;
-    actor->prevRot = actor->rot;
-    M2C_FIELD(actor, u8 *, 0xAD) = M2C_FIELD(actor, u8 *, 0xAC);
-    Actor62_mode_tbl[actor->routine](actor);
+    *(AnimVector *)&actor->prev_x = *(AnimVector *)&actor->x;
+    *(AnimFixed *)&actor->prev_x_fixed = *(AnimFixed *)&actor->x_fixed;
+    *(AnimVector *)&actor->prev_pitch = *(AnimVector *)&actor->pitch;
+    actor->anim_prev = actor->anim_no;
+    Actor62_mode_tbl[actor->mode](actor);
     st = (u8 *)actor + 0x348;
-    if (M2C_FIELD(actor, u8 *, 0xB) != 0) {
+    if (actor->anim_wait != 0) {
         Obj_anim_step((void *)actor);
     } else {
-        M2C_FIELD(actor, u8 *, 0xB)++;
+        actor->anim_wait++;
     }
     if (actor->flags & 2) {
         Shadow_queue_obj((void *)actor, 0x30, 0x200, 0);
     }
-    if (actor->routine != 7) {
+    if (actor->mode != 7) {
         Obj_solid_add((void *)actor, 2, -1, 0);
     }
-    if (actor->routine == 1) {
-        M2C_FIELD(st, AnimVector *, 0x14) = actor->pos;
-        M2C_FIELD(st, u16 *, 0x16) -= 0x1E;
+    if (actor->mode == 1) {
+        *(AnimVector *)&st->above_point[0] = *(AnimVector *)&actor->x;
+        st->above_point[1] -= 0x1E;
     }
-    M2C_FIELD(st, s32 *, 0xC) = 0;
+    st->hit_word = 0;
 }
 
 extern u8 Actor62_examine_box[];
@@ -2320,7 +2322,7 @@ void Effect00_v1_mode_run(EFFECT_WORK *actor) {
 void Effect00_emitter_run(EFFECT00_WORK *work) {
     s32 unused[1];
     s32 i;
-    EFFECT_WORK *part;
+    EFFECT00_WORK *part;
 
     if (++work->spawn_count == 8) {
         part = Effect_alloc();
@@ -2329,7 +2331,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             part->variant = 1;
             part->enable = work->enable;
             part->xC = 0;
-            part->xD = (rand() & 7) * 2 + 0x40;
+            part->brightness = (rand() & 7) * 2 + 0x40;
             part->x = (u16)work->x + (rand() & 0xF);
             part->y = (u16)work->y;
             part->z = (u16)work->z + (rand() & 0xF);
@@ -2337,9 +2339,9 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             part->sprite_u = ((rand() & 3) << 5) + 0x20;
             part->sprite_v = 0;
             part->sprite_size = (s8)((u8 *)work)[0xE];
-            part->xF = (u8)work->size_growth;
-            M2C_FIELD(part, s32 *, 0x28) = work->rise_speed;
-            M2C_FIELD(part, u8 **, 0x2C) = work;
+            part->size_growth = (u8)work->size_growth;
+            part->rise_speed = work->rise_speed;
+            part->emitter = work;
             for (i = 0; i < work->pending_runs; i++) {
                 Effect00_v1_mode_run(part);
             }
@@ -2370,25 +2372,25 @@ void Effect00_main(EFFECT_WORK *work) {
 u8 *Effect00_emitter_spawn(u16 *position, s8 type, s8 variant, s16 frames, s32 param, u8 flag) {
     s32 pad[1];
     s32 i;
-    EFFECT_WORK *work = Effect_alloc();
+    EFFECT00_WORK *work = Effect_alloc();
 
     if (work != NULL) {
         work->flags = 1;
         work->kind = 0;
         work->variant = 0;
         work->xC = 0;
-        work->xE = type;
-        work->xF = variant;
+        work->piece_size = type;
+        work->size_growth = variant;
         work->x = position[0];
         work->y = position[1];
         work->z = position[2];
-        M2C_FIELD(work, s16 *, 0x26) = frames;
+        work->pending_runs = frames;
         if (flag != 0) {
             work->enable |= 0x20;
         } else {
             work->enable &= 0xDF;
         }
-        M2C_FIELD(work, s32 *, 0x28) = param;
+        work->rise_speed = param;
         for (i = 0; i < frames; i++) {
             Effect00_emitter_run(work);
         }
@@ -2616,7 +2618,7 @@ void Shot0E_init(SHOT0E_WORK *actor) {
     *(s32 *)&actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    *(s32 *)&actor->turn_a = 0;
     M2C_FIELD(actor, s32 *, 0x70) = 0;
     *(s32 *)&actor->airborne = 0;
     actor->pitch = 0;
@@ -2887,7 +2889,7 @@ void Shot11_path_init(SHOT11_WORK *actor) {
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    *(s32 *)&actor->turn_a = 0;
     M2C_FIELD(actor, s32 *, 0x70) = 0;
     *(s32 *)&actor->airborne = 0;
     actor->accel_x = 2;
@@ -3021,36 +3023,36 @@ void Shot11_path_act_aim(PathActor *actor) {
 
 /* Path action: speeds up to the top speed and drives. When the distance to the point starts to grow
    it takes the next point: action 2 to turn to it, or at point 13 action 3 to stop there. */
-void Shot11_path_act_drive(FlyingActor *actor) {
+void Shot11_path_act_drive(SHOT11_WORK *actor) {
     s16 speed;
     s32 dist;
     s32 angle;
     s32 diff;
 
-    speed = actor->speedX;
-    if (speed != M2C_FIELD(actor, s16 *, 0xEA)) {
-        actor->speedX = speed + M2C_FIELD(actor, u16 *, 0x4C);
+    speed = actor->speed_x;
+    if (speed != actor->state.speed_top) {
+        actor->speed_x = speed + (u16)actor->accel_x;
     }
-    Obj_move_by_heading(actor, actor->speedX, 0, 0);
+    Obj_move_by_heading(actor, actor->speed_x, 0, 0);
     Shot11_block_break_try((BOSS_WORK *) actor);
-    M2C_FIELD(actor, s32 *, 0xE0) = M2C_FIELD(actor, s32 *, 0xDC);
-    dist = Vec_distance((PathPoint *) &actor->x, &Shot11_path_tbl[M2C_FIELD(actor, u8 *, 0xEC)]);
-    M2C_FIELD(actor, s32 *, 0xDC) = dist;
-    if (M2C_FIELD(actor, s32 *, 0xE0) < dist) {
-        if (++M2C_FIELD(actor, u8 *, 0xEC) == 0xD) {
-            actor->pad0[9] = 3;
-            M2C_FIELD(actor, u16 *, 0x4C) = 0x200;
-            Sound_call2(0x180, &actor->x);
+    actor->state.prev_point_distance = actor->state.point_distance;
+    dist = Vec_distance((PathPoint *) (&actor->x), &Shot11_path_tbl[actor->state.path_point]);
+    actor->state.point_distance = dist;
+    if (actor->state.prev_point_distance < dist) {
+        if (++actor->state.path_point == 0xD) {
+            actor->act = 3;
+            actor->accel_x = 0x200;
+            Sound_call2(0x180, (&actor->x));
         } else {
-            actor->pad0[9] = 2;
-            angle = Vec_heading(&actor->x, &Shot11_path_tbl[M2C_FIELD(actor, u8 *, 0xEC)]) & 0xFFF;
-            M2C_FIELD(actor, s16 *, 0xE4) = angle;
-            diff = __builtin_abs(M2C_FIELD(actor, s16 *, 0x56) - angle) & 0xFFF;
-            M2C_FIELD(actor, s16 *, 0xE6) = diff;
+            actor->act = 2;
+            angle = Vec_heading((&actor->x), &Shot11_path_tbl[actor->state.path_point]) & 0xFFF;
+            actor->state.goal_heading = angle;
+            diff = __builtin_abs(actor->heading - angle) & 0xFFF;
+            actor->state.heading_gap = diff;
             if (diff >= 0x800) {
-                M2C_FIELD(actor, s16 *, 0xE6) = 0x1000 - diff;
+                actor->state.heading_gap = 0x1000 - diff;
             }
-            M2C_FIELD(actor, s16 *, 0xE8) = M2C_FIELD(actor, s16 *, 0xE6) / 2;
+            actor->state.half_heading_gap = actor->state.heading_gap / 2;
         }
     }
 }
@@ -3324,16 +3326,16 @@ void Shot11_block_break_try(BOSS_WORK *work) {
 /* The work area starts with four object pointers; clears blocked bit i (byte 0xEE) once object i is
    no longer of kind 0x33. */
 void Shot11_blocked_update(SHOT11_WORK *shot) {
-    if (M2C_FIELD((void *)shot->state.blocker_0, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_0)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xFE);
     }
-    if (M2C_FIELD((void *)shot->state.blocker_1, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_1)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xFD);
     }
-    if (M2C_FIELD((void *)shot->state.blocker_2, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_2)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xFB);
     }
-    if (M2C_FIELD((void *)shot->state.blocker_3, u8 *, 2) != 0x33) {
+    if (((OBJ_WORK *)shot->state.blocker_3)->kind != 0x33) {
         shot->state.blocked_bits = (u8) (shot->state.blocked_bits & 0xF7);
     }
 }
@@ -3373,7 +3375,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    *(s32 *)&actor->turn_a = 0;
     M2C_FIELD(actor, s32 *, 0x70) = 0;
     *(s32 *)&actor->airborne = 0;
     actor->flags |= 6;
@@ -3437,8 +3439,8 @@ void Shot11_examine_play(SHOT_WORK *actor) {
 extern s8 Talk_work;
 /* Mode 3 of the standing variant: when examined, shows the message numbered by byte 0xC, and can be
    examined again once the message has closed. */
-void Shot11_examine_talk(SHOT_WORK *actor) {
-    u8 *player = (u8 *) &Player_work;
+void Shot11_examine_talk(SHOT11_WORK *actor) {
+    PLAYER_WORK *player = (u8 *) &Player_work;
 
     switch (actor->step) {
     case 0:
@@ -3446,7 +3448,7 @@ void Shot11_examine_talk(SHOT_WORK *actor) {
         *(s32 *)&actor->speed_x = 0;
         *(s32 *)&actor->speed_z = 0;
     case 1:
-        if (M2C_FIELD(player, u8 **, 0x184) == actor) {
+        if (player->examine_obj == actor) {
             Talk_start(&actor->x, 0, 0, (s8)actor->xC);
             actor->step++;
         }
@@ -3500,7 +3502,7 @@ void Shot15_init(SHOT15_WORK *actor) {
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
-    M2C_FIELD(actor, s32 *, 0x64) = 0;
+    *(s32 *)&actor->turn_a = 0;
     M2C_FIELD(actor, s32 *, 0x70) = 0;
     *(s32 *)&actor->airborne = 0;
     actor->flags |= 6;
@@ -3544,7 +3546,7 @@ void Shot15_free(void) {
 /* Waits to be examined, shows the message numbered by byte 0xC, and can be examined again once
    the message has closed. */
 void Shot15_act_talk(SHOT15_WORK *actor) {
-    u8 *player = (u8 *)&Player_work;
+    PLAYER_WORK *player = (u8 *)&Player_work;
 
     switch (actor->step) {
     case 0:
@@ -3553,7 +3555,7 @@ void Shot15_act_talk(SHOT15_WORK *actor) {
         *(s32 *)&actor->speed_x = 0;
         *(s32 *)&actor->speed_z = 0;
     case 1:
-        if (*(u8 **)(player + 0x184) == actor) {
+        if (player->examine_obj == actor) {
             Talk_start(&actor->x, 0, 0, (s8)actor->xC);
             actor->step++;
         }
@@ -3586,7 +3588,7 @@ extern u8 Shot1A_flyer_body_box[];
    and records the floor height and its own height over it (at least 0x82 up).
    When it has to be lifted it stores +0x82 where up is negative: possibly a fault of the original. */
 void Shot1A_init(SHOT1A_WORK *actor) {
-    u8 *work = (u8 *)actor + 0xCC;
+    u8 *work = &actor->state.sight_probe[0];
     s32 floor;
 
     actor->flags |= 6;
@@ -3765,7 +3767,7 @@ void Shot1A_act_chase(Actor_801125F8 *actor) {
 /* Dying: spins and flies off if byte 0xC is 1, while its size grows from 0x200; after six frames it
    makes a blast, throws out its pickups and goes to mode 2. */
 void Shot1A_act_die(SHOT1A_WORK *actor) {
-    EFFECT_WORK *blast;
+    EFFECT80_WORK *blast;
 
     if (actor->knocked_back == 1) {
         actor->heading += 0x190;
@@ -3778,7 +3780,7 @@ void Shot1A_act_die(SHOT1A_WORK *actor) {
             blast->flags = 5;
             blast->kind = 0x80;
             blast->variant = 0x42;
-            M2C_FIELD(blast, VecSt03 *, 0x38) = *(VecSt03 *)&actor->x;
+            *(VecSt03 *)&blast->pos_x = *(VecSt03 *)&actor->x;
         }
         actor->mode = 2;
         Obj_drops_spawn(actor, &actor->x);
@@ -3795,10 +3797,10 @@ extern s32 (*Shot1A_act_tbl[])();
 void Shot1A_play(SHOT1A_WORK *shot) {
     s32 hits;
     s32 hits2;
-    void *work;
+    SHOT1A_STATE *work;
 
     hits = shot->state.hit_word;
-    work = (u8 *)shot + 0xCC;
+    work = &shot->state.sight_probe[0];
     if (hits != 0) {
         if (hits & 0x20000000) {
             shot->knocked_back = 1;
@@ -3814,8 +3816,8 @@ void Shot1A_play(SHOT1A_WORK *shot) {
         }
     }
     Shot1A_act_tbl[shot->act](shot);
-    Hit_sphere_add(&shot->x, 0x20, 0, 0x8000, (s32) shot->id, work + 0x1C, 0x04080000, 0x800000, 0);
-    M2C_FIELD(work, s32 *, 0x1C) = 0;
+    Hit_sphere_add(&shot->x, 0x20, 0, 0x8000, (s32) shot->id, &work->hit_word, 0x04080000, 0x800000, 0);
+    work->hit_word = 0;
 }
 
 /* Mode 2: gives the shot's slot back. */

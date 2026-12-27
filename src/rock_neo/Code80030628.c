@@ -1,5 +1,6 @@
 #include "common.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
@@ -10,7 +11,7 @@
    heading the caller passes (often the actor's 0x56 plus a head turn). Same result bits:
    2 means the target is ahead, inside the sideways angle. Angles only: nothing tests
    whether something blocks the view. */
-u32 Obj_bearing_flags_heading(u8 *viewer, PLAYER_WORK *target, s16 *shifts, s32 *local, s16 heading) {
+u32 Obj_bearing_flags_heading(OBJ_WORK *viewer, PLAYER_WORK *target, s16 *shifts, s32 *local, s16 heading) {
     typedef struct {
         s32 m[8];
     } Matrix_80030628;
@@ -37,10 +38,10 @@ u32 Obj_bearing_flags_heading(u8 *viewer, PLAYER_WORK *target, s16 *shifts, s32 
     matrix.m[5] = 0;
     matrix.m[6] = 0;
     matrix.m[7] = 0;
-    delta.x = (u16)target->x - *(u16 *)(viewer + 0x14);
-    delta.y = (u16)target->y - *(u16 *)(viewer + 0x16);
+    delta.x = (u16)target->x - (u16)viewer->x;
+    delta.y = (u16)target->y - (u16)viewer->y;
     matrix.m[0] = 0x1000;
-    delta.z = (u16)target->z - *(u16 *)(viewer + 0x18);
+    delta.z = (u16)target->z - (u16)viewer->z;
     RotMatrixY(0x800 - heading, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
@@ -136,13 +137,13 @@ void Obj_throw_at(s32 from, s32 to, s16 speed, s16 limit) {
    position (0x14) is not read. Velocity goes into 0x44, acceleration (0x4C) is cleared but
    for gravity in y (0x4E). The flight time goes to target + 0xCA, not the thrower's 0x4A;
    that is what the game does, the reason is unknown. */
-void Obj_throw_at_gravity(u8 *actor, PLAYER_WORK *target, s16 speed, s16 limit, s16 gravity) {
+void Obj_throw_at_gravity(OBJ_WORK *actor, PLAYER_WORK *target, s16 speed, s16 limit, s16 gravity) {
     void Vec_throw_velocity();
 
-    Vec_throw_velocity(actor + 0x14, &target->aim_x, actor + 0x44, (u8 *)target + 0xCA, speed, limit, gravity);
-    *(s16 *)(actor + 0x50) = 0;
-    *(s16 *)(actor + 0x4C) = 0;
-    *(s16 *)(actor + 0x4E) = gravity;
+    Vec_throw_velocity(&actor->x, &target->aim_x, &actor->speed_x, (u8 *)target + 0xCA, speed, limit, gravity);
+    actor->accel_z = 0;
+    actor->accel_x = 0;
+    actor->accel_y = gravity;
 }
 
 /* Velocity (8.8 per frame) that carries an object from one point to another at the given
@@ -285,15 +286,15 @@ s32 catan(s32, s32);
 
 /* Heading (0x1000 a full turn, 0 faces -Z) from one 16.16 position toward another on the
    ground plane. */
-s32 Vec_heading_fixed(void *from, void *to) {
+s32 Vec_heading_fixed(POINT_FIXED *from, POINT_FIXED *to) {
     s32 to_x;
     s32 dx;
     s32 dz;
     s32 heading;
 
-    to_x = M2C_FIELD(to, s32 *, 0);
-    dz = (s32) (M2C_FIELD(to, s32 *, 8) - M2C_FIELD(from, s32 *, 8)) >> 0xC;
-    dx = to_x - M2C_FIELD(from, s32 *, 0);
+    to_x = to->fixed_x;
+    dz = (s32) (to->fixed_z - from->fixed_z) >> 0xC;
+    dx = to_x - from->fixed_x;
     if (dz > 0) {
         heading = catan(dx / dz, to_x) + 0x800;
     } else if (dz < 0) {
@@ -330,11 +331,11 @@ s32 ratan2(s32, s32, s16);
 
 /* The same heading again for s16 points, by ratan2. The result is not masked and can be
    0x1000; callers mask it. catan/ratan2's extra arguments are leftovers. */
-s32 Vec_heading_ratan(void *from, void *to) {
+s32 Vec_heading_ratan(POINT *from, POINT *to) {
     s16 to_x;
 
-    to_x = M2C_FIELD(to, s16 *, 0);
-    return ratan2(to_x - M2C_FIELD(from, s16 *, 0), M2C_FIELD(to, s16 *, 4) - M2C_FIELD(from, s16 *, 4), to_x) + 0x800;
+    to_x = to->pos_x;
+    return ratan2(to_x - from->pos_x, to->pos_z - from->pos_z, to_x) + 0x800;
 }
 
 /* Pitch from one s16 point toward another. Here 0xC00 is level, less is upward (y points
@@ -352,27 +353,27 @@ s32 Vec_pitch(s16 *from, s16 *to) {
    the part's matrix, position and model, records the actor as parent, and hides the part
    on the actor (0xF9 + index * 4 becomes -1). Only large actors keep their part matrices
    at 0x240, where this reads them. No caller found in the C. */
-void Obj_part_break_off(u8 *actor, u8 *piece, s16 index) {
+void Obj_part_break_off(u8 *actor, BROKEN_PART *piece, s16 index) {
     typedef struct {
         s32 w[4];
     } Block_80031324;
     typedef struct { u8 pad0[0x180]; struct { u16 x; u16 y; u16 z; u16 w; } home[1]; } Actor_80031324;
     s32 part;
 
-    *(Block_80031324 *)(piece + 0x8C) = *(Block_80031324 *)(actor + index * 32 + 0x240);
-    *(Block_80031324 *)(piece + 0x9C) = *(Block_80031324 *)(actor + index * 32 + 0x250);
+    *(Block_80031324 *)&piece->matrix[0] = *(Block_80031324 *)(actor + index * 32 + 0x240);
+    *(Block_80031324 *)&piece->matrix[16] = *(Block_80031324 *)(actor + index * 32 + 0x250);
     part = *(s32 *)(*(u8 **)(actor + 0x88) + 0x70) + (index + 1) * 0x14;
-    *(s32 *)(piece + 0xB4) = 0x808080;
-    *(u8 **)(piece + 0xB8) = actor;
-    *(s32 *)(piece + 0x88) = part;
-    *(s16 *)(piece + 0xAC) = *(s16 *)(piece + 0x14) = (((Actor_80031324 *)actor)->home[index].x);
-    *(s16 *)(piece + 0xAE) = *(s16 *)(piece + 0x16) = ((Actor_80031324 *)actor)->home[index].y;
-    *(s16 *)(piece + 0xB0) = *(s16 *)(piece + 0x18) = ((Actor_80031324 *)actor)->home[index].z;
-    *(s32 *)(piece + 0x1C) = *(s16 *)(piece + 0x14) << 16;
-    *(s32 *)(piece + 0x20) = *(s16 *)(piece + 0x16) << 16;
-    *(s32 *)(piece + 0x24) = *(s16 *)(piece + 0x18) << 16;
+    piece->color = 0x808080;
+    piece->parent = actor;
+    piece->model_part = part;
+    piece->home_x = piece->pos_x = (((Actor_80031324 *)actor)->home[index].x);
+    piece->home_y = piece->pos_y = ((Actor_80031324 *)actor)->home[index].y;
+    piece->home_z = piece->pos_z = ((Actor_80031324 *)actor)->home[index].z;
+    piece->fixed_x = piece->pos_x << 16;
+    piece->fixed_y = piece->pos_y << 16;
+    piece->fixed_z = piece->pos_z << 16;
     actor += index * 4;
-    piece[0xB] = actor[0xF9];
+    piece->parent_joint = actor[0xF9];
     *(s8 *)(actor + 0xF9) = -1;
 }
 

@@ -1,6 +1,7 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
@@ -40,9 +41,9 @@ void Weapon12_shield_init(WEAPON12_WORK *shot) {
 
     shot->body_box = Weapon12_shield_box;
     shot->guard_hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC0) = 0;
+    shot->guard_hit_word_second = 0;
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
     shot->flags |= 6;
     shot->enable |= 0x20;
     Homing_slot_free(shot->homing_slot);
@@ -65,9 +66,9 @@ void Weapon12_shield_init(WEAPON12_WORK *shot) {
     shot->x_fixed = (muzzle.vx << 16) + (shot->speed_x << 10);
     shot->y_fixed = (muzzle.vy << 16) + (shot->speed_y << 10);
     shot->z_fixed = (muzzle.vz << 16) + (shot->speed_z << 10);
-    shot->draw_x = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
-    shot->draw_y = shot->y = M2C_FIELD(shot, s16 *, 0x22);
-    shot->draw_z = shot->z = M2C_FIELD(shot, s16 *, 0x26);
+    shot->draw_x = shot->x = ((s16 *)&shot->x_fixed)[1];
+    shot->draw_y = shot->y = ((s16 *)&shot->y_fixed)[1];
+    shot->draw_z = shot->z = ((s16 *)&shot->z_fixed)[1];
     *(Fix_800D8840 *)&shot->prev_x_fixed = *(Fix_800D8840 *)&shot->x_fixed;
     *(Sv_800D8840 *)&shot->prev_x = *(Sv_800D8840 *)&shot->x;
     shot->draw_color = 0x2808080;
@@ -106,7 +107,7 @@ void Weapon12_shield_step(WEAPON12_WORK *shot) {
     Short4_800D8A88 angle;
     Short4_800D8A88 muzzle;
     Vector_800D8A88 vec;
-    u8 *model_part;
+    WEAPON12_FROM_88 *model_part;
     u8 *matrix;
     s16 ammo;
 
@@ -149,9 +150,9 @@ running:
     shot->x_fixed = (muzzle.x << 16) + (shot->speed_x << 10);
     shot->y_fixed = (muzzle.y << 16) + (shot->speed_y << 10);
     shot->z_fixed = (muzzle.z << 16) + (shot->speed_z << 10);
-    *(u16 *)(model_part + 0x24) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    *(u16 *)(model_part + 0x26) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    *(u16 *)(model_part + 0x28) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    model_part->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    model_part->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    model_part->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     *(Fixed4_800D8A88 *)&shot->prev_x_fixed = *(Fixed4_800D8A88 *)&shot->x_fixed;
     *(Short4_800D8A88 *)&shot->prev_x = *(Short4_800D8A88 *)&shot->x;
     Weapon12_shield_hit_add(shot);
@@ -188,9 +189,9 @@ void Weapon12_shield_hit_add(WEAPON12_WORK *shot)
     Hit_sphere_add(point, Weapon12_shield_radius_tbl[shot->special_level], 0, 0, shot->id, &shot->hit_word, 0x2000001, 0, 0x80);
     Hit_sphere_add(point, Weapon12_shield_radius_tbl[shot->special_level], 0, 0x4000, shot->id, &shot->guard_hit_word, 0x28000001, 0, 0x80);
     shot->guard_hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC0) = 0;
+    shot->guard_hit_word_second = 0;
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
 }
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8E8C;

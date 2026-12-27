@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 
 /* Keep these routines in link order. */
 /* Puts the loaded area's fog back: far colour, fog distance and the depth shading block.
@@ -216,7 +218,7 @@ s32 Shot_weapon_ready(void) {
     s32 i;
     s32 n;
 
-    weapon = *(s8 *)(Player_work + 0x170);
+    weapon = ((PLAYER_WORK *)Player_work)->weapon_right_no;
     Shot_live_count_tbl = 0;
     Shot_live_count_4_tbl = 0;
     Shot_live_count_8_tbl = 0;
@@ -230,7 +232,7 @@ s32 Shot_weapon_ready(void) {
         }
     }
     if (weapon == 6) {
-        level = *(s8 *)(Player_work + 0x528);
+        level = ((PLAYER_ARMS *)Player_work)->weapon6_special_level;
     } else {
         level = *(s8 *)(Player_work + weapon * 8 + 0x4F7);
     }
@@ -267,10 +269,10 @@ void Weapon_ammo_refill(void) {
     extern u8 Player_work[];
     extern u8 *Weapon_level_tbl[];
     s32 weapon;
-    u8 *slot;
+    PLAYER_WEAPON_ROW *slot;
 
     weapon = ((Pl_80037594 *)Player_work)->weapon;
     slot = Player_work + weapon * 8;
-    *(u16 *)(slot + 0x4FA) = *(u16 *)(Weapon_level_tbl[weapon] + *(s8 *)(slot + 0x4F5) * 8 + 2);
+    slot->ammo = *(u16 *)(Weapon_level_tbl[weapon] + slot->bullet_level * 8 + 2);
 }
 

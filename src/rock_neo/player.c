@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/player.h"
 #include "rock_neo/game.h"
@@ -168,12 +169,12 @@ void Pl_update_all(void) {
             if (!(flags & 0x20)) {
                 Player_work.x11C = Pad_held;
                 Player_work.x11E = Pad_pressed;
-                *(u16*)((u8*)&Player_work + 0x120) = Pad_released;
+                ((PLAYER_WORK *)&Player_work)->keys_released = Pad_released;
                 *(u16*)((u8*)&Player_work + 0x122) = Pad_double_tapped;
             } else {
                 Player_work.x11C = Pad_script_held;
                 Player_work.x11E = Pad_script_pressed;
-                *(u16*)((u8*)&Player_work + 0x120) = Pad_script_released;
+                (*(u16 *)&((PLAYER_WORK *)&Player_work)->keys_released) = Pad_script_released;
                 *(u16*)((u8*)&Player_work + 0x122) = Pad_script_double_tapped;
             if (flags & 0x10) {
                 *(PadShortVec*)((u8*)&Player_work + 0x14) = *(PadShortVec*)((u8*)&Player_work + 0x438);

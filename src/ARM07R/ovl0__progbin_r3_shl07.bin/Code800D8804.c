@@ -1,4 +1,8 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
+#include "rock_neo/player_work.h"
+#include "rock_neo/shot_kinds.h"
+#include "auto_draft.h"
 #include "rock_neo/obj_work.h"
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
@@ -12,13 +16,13 @@ void Weapon_shot_run(u8 *shot) {
 #include "types.h"
 /* First frame of the Vacuum Arm's shot (weapon 7): gives back the homing slot,
    goes to mode 1 and starts sound 0x12B. */
-void Weapon7_shot_init(SHOT_WORK *shot) {
+void Weapon7_shot_init(WEAPON7_WORK *shot) {
     void Homing_slot_free();
     void Sound_call2();
     u8 unused[24];
 
     Homing_slot_free((s8)shot->xD);
-    shot->xB = 0;
+    shot->age = 0;
     shot->mode++;
     Sound_call2(0x12B, &shot->x);
 }
@@ -43,29 +47,29 @@ s32 rand();
    stays fitted, has ammo (one unit a frame) and the arm's frame has not passed
    the cool-down frame; else the shot is freed, with sound 0x12C unless the
    weapon was changed. */
-void Weapon7_pickups_pull(SHOT_WORK *shot)
+void Weapon7_pickups_pull(WEAPON7_WORK *shot)
 {
     extern s16 Weapon7_pull_tbl[];
     extern struct { u8 bytes[0x48]; } Effect_pool[];
     extern struct { u8 bytes[0xC]; } Debris_body_box_tbl[];
     A3SVec mouth, at, before, moved;
     A3Vec gap;
-    u8 *owner;
+    PLAYER_WORK *owner;
     s32 reach;
     s16 pull;
     u32 i;
     s16 ammo;
 
-    shot->xB++;
-    owner = Obj_work_get((s8)shot->xC);
-    mouth = *(A3SVec *)(owner + 0x14);
+    shot->age++;
+    owner = Obj_work_get(shot->owner_id);
+    mouth = *(A3SVec *)&owner->x;
     reach = Weapon_range_get(Player_work, 7);
     pull = Weapon7_pull_tbl[Player_weapon7_special_level];
     for (i = 0; i < 0x40; i++) {
-        u8 *pickup = Effect_pool[i].bytes;
+        EFFECT87_WORK *pickup = Effect_pool[i].bytes;
 
-        if (*(s8 *)pickup != 0 && pickup[2] == 0x87 && pickup[8] < 5) {
-            at = *(A3SVec *)(pickup + 0x38);
+        if ((s8)pickup->flags != 0 && pickup->kind == 0x87 && pickup->mode < 5) {
+            at = *(A3SVec *)&pickup->pos_x;
             gap.x = mouth.x - at.x;
             if ((u32)(gap.x + reach) > reach * 2) {
                 continue;
@@ -80,33 +84,33 @@ void Weapon7_pickups_pull(SHOT_WORK *shot)
             }
             if ((u32)(gap.x * gap.x + gap.y * gap.y + gap.z * gap.z) < reach * reach) {
                 VectorNormalS(&gap, &at);
-                before = *(A3SVec *)(pickup + 0x38);
+                before = *(A3SVec *)&pickup->pos_x;
                 if (pull > 0) {
-                    *(u16 *)(pickup + 0x38) += (at.x * pull) >> 12;
-                    *(u16 *)(pickup + 0x3C) += (at.z * pull) >> 12;
-                    moved = *(A3SVec *)(pickup + 0x38);
-                    Vec_map_collide(&moved, &before, 1, &Debris_body_box_tbl[pickup[0xA]]);
-                    *(u16 *)(pickup + 0x38) = moved.x;
-                    *(u16 *)(pickup + 0x3A) = moved.y;
-                    *(u16 *)(pickup + 0x3C) = moved.z;
+                    pickup->pos_x += (at.x * pull) >> 12;
+                    pickup->pos_z += (at.z * pull) >> 12;
+                    moved = *(A3SVec *)&pickup->pos_x;
+                    Vec_map_collide(&moved, &before, 1, &Debris_body_box_tbl[pickup->step]);
+                    pickup->pos_x = moved.x;
+                    pickup->pos_y = moved.y;
+                    pickup->pos_z = moved.z;
                 } else {
-                    *(u16 *)(pickup + 0x38) = mouth.x - ((at.x * ((rand() & 0x1F) - 0x10)) >> 12);
-                    *(u16 *)(pickup + 0x3A) = mouth.y - 0x8C;
-                    *(u16 *)(pickup + 0x3C) = mouth.z - ((at.z * ((rand() & 0x1F) - 0x10)) >> 12);
+                    pickup->pos_x = mouth.x - ((at.x * ((rand() & 0x1F) - 0x10)) >> 12);
+                    pickup->pos_y = mouth.y - 0x8C;
+                    pickup->pos_z = mouth.z - ((at.z * ((rand() & 0x1F) - 0x10)) >> 12);
                     break;
                 }
             }
         }
     }
-    if (*(s8 *)(owner + 0x170) == 7) {
-        ammo = *(s16 *)(owner + 0x532);
+    if (owner->weapon_right_no == 7) {
+        ammo = M2C_FIELD(owner, s16 *, 0x532);
         if (ammo == 0) {
             Sound_call(0x12C, 0, 0);
         } else {
             if (ammo != 0x7FFF) {
-                *(s16 *)(owner + 0x532) = ammo - 1;
+                M2C_FIELD(owner, s16 *, 0x532) = ammo - 1;
             }
-            if (!(owner[0x100] > D_80089ADA)) {
+            if (!(owner->anim2_start > D_80089ADA)) {
                 return;
             }
             Sound_call(0x12C, 0, 0);

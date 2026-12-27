@@ -1722,15 +1722,15 @@ extern s32 Moji_flag;
    fixed camera view; then shows the player, has the slot 0 actor move off and
    keeps the player turned toward it. The actor is turned at a set point and
    freed further on, which ends the step. The skip button ends it at once. */
-void Scene1F_step1(u8 *scene) {
-    u8 *player = (u8 *)&Player_work;
-    u8 *chara;
+void Scene1F_step1(SCENE_WORK *scene) {
+    PLAYER_WORK *player = (u8 *)&Player_work;
+    OBJ_WORK *chara;
 
-    switch (scene[5]) {
+    switch (scene->substep) {
     case 0:
         MojiTaskExec2(0, 0x70);
-        M2C_FIELD(scene, u8 **, 0x24)[0xD] = 1;
-        M2C_FIELD(scene, u8 **, 0x24)[0xE] = 8;
+        scene->actors[0][0xD] = 1;
+        scene->actors[0][0xE] = 8;
         Player_place_x = -0xB12;
         Player_place_y = -1;
         Player_place_z = -0x5289;
@@ -1739,7 +1739,7 @@ void Scene1F_step1(u8 *scene) {
         Player_place_z_fixed = 0xAD770000;
         Player_place_rot_x = 0;
         Player_status_flag |= 0x10;
-        Player_place_heading = Vec_heading(player + 0x438, M2C_FIELD(scene, u8 **, 0x24) + 0x14);
+        Player_place_heading = Vec_heading(&player->saved_x, *scene->actors + 0x14);
         Player_place_rot_z = 0;
         Sce_camera_start(0, 0, 0);
         Sce_camera_target_x = 0xF6400000;
@@ -1748,42 +1748,42 @@ void Scene1F_step1(u8 *scene) {
         Sce_camera_heading = 0x08000000;
         Sce_camera_pitch = 0;
         Sce_camera_distance = 0;
-        *player &= 0xFD;
-        scene[5]++;
+        player->flags &= 0xFD;
+        scene->substep++;
         break;
     case 1:
         if (!(Moji_flag & 0x08000000)) {
-            *player |= 2;
-            M2C_FIELD(scene, u8 **, 0x24)[0xD] = 1;
-            M2C_FIELD(scene, u8 **, 0x24)[0xE] = 2;
-            M2C_FIELD(M2C_FIELD(scene, u8 **, 0x24), s16 *, 0x44) = 0x320;
+            player->flags |= 2;
+            scene->actors[0][0xD] = 1;
+            scene->actors[0][0xE] = 2;
+            M2C_FIELD(scene->actors[0], s16 *, 0x44) = 0x320;
             Camera_mode = 1;
             Camera_reset();
-            scene[5]++;
+            scene->substep++;
         }
         break;
     case 2:
-        chara = M2C_FIELD(scene, u8 **, 0x24);
-        if (M2C_FIELD(chara, s16 *, 0x56) == 0x800) {
+        chara = scene->actors[0];
+        if (chara->heading == 0x800) {
             Player_status_flag |= 0x10;
-            Player_place_heading = Vec_heading(player + 0x14, M2C_FIELD(scene, u8 **, 0x24) + 0x14);
-            if (M2C_FIELD(M2C_FIELD(scene, u8 **, 0x24), s16 *, 0x18) >= -0x3B23) {
-                M2C_FIELD(M2C_FIELD(scene, u8 **, 0x24), s16 *, 0x56) = 0xC00;
+            Player_place_heading = Vec_heading(&player->x, *scene->actors + 0x14);
+            if (M2C_FIELD(*scene->actors, s16 *, 0x18) >= -0x3B23) {
+                ((OBJ_WORK *)scene->actors[0])->heading = 0xC00;
             }
-        } else if (M2C_FIELD(chara, s16 *, 0x14) >= 0x12D) {
+        } else if (chara->x >= 0x12D) {
             Actor_free((s32)chara);
         }
-        if (M2C_FIELD(M2C_FIELD(scene, u8 **, 0x24), s8 *, 0) == 0) {
-            scene[5] = 0;
-            scene[4]++;
+        if ((s8)((OBJ_WORK *)scene->actors[0])->flags == 0) {
+            scene->substep = 0;
+            scene->step++;
         }
         break;
     }
-    if (Sce_skip_check() != 0 && scene[4] == 1) {
+    if (Sce_skip_check() != 0 && scene->step == 1) {
         *(u8 *)&Scene1F_skipped = 1;
         Moji_task_kill(0);
-        scene[5] = 0;
-        scene[4]++;
+        scene->substep = 0;
+        scene->step++;
     }
 }
 
@@ -1846,16 +1846,16 @@ typedef struct {
 void Scene60_player_walk(void *arg) {
     extern Spot_801048E0 Scene60_player_face_point;
     PLAYER_WORK *player = arg;
-    u8 *scene = (u8 *)&Scene_work;
+    SCENE_WORK *scene = (u8 *)&Scene_work;
 
     switch ((s8)player->script_step) {
     case 0:
         player->saved_x = 0x174B;
         player->saved_y = -1;
         player->saved_z = 0x4DA0;
-        M2C_FIELD(player, s16 *, 0x440) = 0;
-        M2C_FIELD(player, s16 *, 0x442) = 0x524;
-        M2C_FIELD(player, s16 *, 0x444) = 0;
+        player->saved_pitch = 0;
+        player->saved_heading = 0x524;
+        player->saved_roll = 0;
         player->saved_x_fixed = player->saved_x << 16;
         player->saved_y_fixed = player->saved_y << 16;
         player->saved_z_fixed = player->saved_z << 16;
@@ -1866,7 +1866,7 @@ void Scene60_player_walk(void *arg) {
         player->script_step++;
         break;
     case 2:
-        if (scene[9] == 3) {
+        if (scene->part == 3) {
             player->script_step++;
         }
         break;
@@ -1874,7 +1874,7 @@ void Scene60_player_walk(void *arg) {
         Spot_801048E0 point = Scene60_player_face_point;
         s16 turn = ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&player->x, &point, player->heading, 0x40);
 
-        M2C_FIELD(player, s16 *, 0x442) = (M2C_FIELD(player, u16 *, 0x442) + turn) & 0xFFF;
+        player->saved_heading = ((u16)player->saved_heading + turn) & 0xFFF;
         if (turn == 0) {
             player->script_anim = 0xC;
             player->script_timer = 0xA;

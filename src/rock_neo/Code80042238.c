@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
 #include "auto_draft.h"
@@ -142,13 +143,13 @@ s32 Pl_arm_right_anim_get(PLAYER_WORK *player) {
 
 /* Sets a given effect to a blast (kind 0x80, variant 2) at one of the player's
    parts, chosen by half the step byte. No caller was found. */
-void Pl_part_blast_set(PLAYER_WORK *player, u8 *effect) {
+void Pl_part_blast_set(PLAYER_WORK *player, EFFECT80_WORK *effect) {
     typedef struct { s16 x, y, z, pad; } SVector_800424D4;
 
-    effect[0] = 7;
-    effect[2] = 0x80;
-    effect[3] = 2;
-    *(SVector_800424D4 *)(effect + 0x38) = *(SVector_800424D4 *)((u8 *)player + (player->step >> 1) * 8 + 0x3A8);
+    effect->flags = 7;
+    effect->kind = 0x80;
+    effect->variant = 2;
+    *(SVector_800424D4 *)&effect->pos_x = *(SVector_800424D4 *)((u8 *)player + (player->step >> 1) * 8 + 0x3A8);
 }
 
 /* Sets a given effect to a puff 0x10 below the player (point 0) or below the part

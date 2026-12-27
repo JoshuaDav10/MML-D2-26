@@ -1048,7 +1048,7 @@ void Actor5F_main(OBJ_WORK *actor) {
 
 /* Init: sets the model, scale 0x200 and animation 0, gives six parts the colour 0x4210 (part 3 also its
    semi-transparent bit), zeroes the turn angle at 0xE and goes to mode 1. */
-void Actor60_init(OBJ_WORK *actor) {
+void Actor60_init(ACTOR60_WORK *actor) {
     s32 i;
     u16 color;
 
@@ -1060,8 +1060,8 @@ void Actor60_init(OBJ_WORK *actor) {
     for (i = 5; i >= 0; i--) {
         *(u16 *)((u8 *)actor + i * 8 + 0x186) = color;
     }
-    *(u16 *)&actor->xE = 0;
-    M2C_FIELD(actor, u16 *, 0x19E) |= 0x8000;
+    actor->turn_angle = 0;
+    actor->part3_color |= 0x8000;
     actor->mode++;
 }
 
@@ -1107,11 +1107,11 @@ void Actor60_play(OBJ_WORK *actor) {
 typedef struct { s32 m[8]; } PropMatrix;
 void MulMatrix(void *, void *);
 void RotMatrixY(s32, void *);
-void Actor60_init(OBJ_WORK *);
+void Actor60_init(ACTOR60_WORK *);
 
 /* Sets up on the first frame, runs the action, then turns the angle at 0xE by 4 a frame and applies
    that yaw to the part matrices at 0x248 and 0x288. */
-void Actor60_main(OBJ_WORK *actor) {
+void Actor60_main(ACTOR60_WORK *actor) {
     PropMatrix yaw;
     PropMatrix copy;
 
@@ -1119,7 +1119,7 @@ void Actor60_main(OBJ_WORK *actor) {
         Actor60_init(actor);
     }
     Actor60_play(actor);
-    *(u16 *)&actor->xE += 4;
+    actor->turn_angle += 4;
     yaw.m[0] = 0x1000;
     yaw.m[1] = 0;
     yaw.m[2] = 0x1000;
@@ -1128,7 +1128,7 @@ void Actor60_main(OBJ_WORK *actor) {
     yaw.m[5] = 0;
     yaw.m[6] = 0;
     yaw.m[7] = 0;
-    RotMatrixY(*(s16 *)&actor->xE, &yaw);
+    RotMatrixY((s16)actor->turn_angle, &yaw);
     copy = yaw;
     MulMatrix((u8 *)actor + 0x248, &copy);
     MulMatrix((u8 *)actor + 0x288, &yaw);

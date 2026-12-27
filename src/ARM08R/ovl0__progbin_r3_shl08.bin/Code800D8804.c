@@ -1,6 +1,8 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
+#include "rock_neo/effect_kinds.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
@@ -44,7 +46,7 @@ void Weapon8_shot_init(WEAPON8_WORK *shot) {
 
     shot->body_box = Weapon8_shot_box;
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
     shot->flags |= 6;
     shot->enable |= 0x20;
     pitch = Camera_aim_pitch();
@@ -68,16 +70,16 @@ void Weapon8_shot_init(WEAPON8_WORK *shot) {
     shot->accel_y = 0;
     shot->accel_z = 0;
     shot->solid_touch = 0;
-    M2C_FIELD(shot, s16 *, 0xAC) = shot->x = M2C_FIELD(shot, s16 *, 0x1E);
-    M2C_FIELD(shot, s16 *, 0xAE) = shot->y = M2C_FIELD(shot, s16 *, 0x22);
-    M2C_FIELD(shot, s16 *, 0xB0) = shot->z = M2C_FIELD(shot, s16 *, 0x26);
+    shot->draw_x = shot->x = ((s16 *)&shot->x_fixed)[1];
+    shot->draw_y = shot->y = ((s16 *)&shot->y_fixed)[1];
+    shot->draw_z = shot->z = ((s16 *)&shot->z_fixed)[1];
     *(Fix_800D8854 *)&shot->prev_x_fixed = *(Fix_800D8854 *)&shot->x_fixed;
     *(Sv_800D8854 *)&shot->prev_x = *(Sv_800D8854 *)&shot->x;
     *(Sv_800D8854 *)&shot->trail_1[0] = *(Sv_800D8854 *)&shot->x;
     *(Sv_800D8854 *)&shot->trail_2[0] = *(Sv_800D8854 *)&shot->trail_1[0];
     *(Sv_800D8854 *)&shot->trail_3[0] = *(Sv_800D8854 *)&shot->trail_2[0];
     *(Sv_800D8854 *)&shot->trail_4[0] = *(Sv_800D8854 *)&shot->trail_3[0];
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x808080;
+    shot->model_color = 0x808080;
     Obj_model_set(shot, 0);
     if (shot->variant >= 0x80 && (*(s32 *)&shot->target_x | *(s32 *)&shot->target_z) == 0) {
         Homing_slot_free(shot->homing_slot);
@@ -116,7 +118,7 @@ void Weapon8_shot_fly(WEAPON8_WORK *shot) {
     Fixed4_800D8AE0 diff;
     Short4_800D8AE0 toward;
     Short4_800D8AE0 turned;
-    u8 *model_part;
+    WEAPON8_FROM_88 *model_part;
     u8 left;
     s32 speed;
 
@@ -159,9 +161,9 @@ void Weapon8_shot_fly(WEAPON8_WORK *shot) {
         shot->x_fixed += (shot->speed_x * speed) << 4;
         shot->y_fixed += (shot->speed_y * speed) << 4;
         shot->z_fixed += (shot->speed_z * speed) << 4;
-        *(u16 *)(model_part + 0x24) = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-        *(u16 *)(model_part + 0x26) = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-        *(u16 *)(model_part + 0x28) = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+        model_part->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+        model_part->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+        model_part->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     } else {
         Pl_shot_free(shot);
         if (shot->variant >= 0x80) {
@@ -196,21 +198,21 @@ void Weapon8_shot_hit_add(WEAPON8_WORK *shot)
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's position; the weapon's
    attack level picks the byte at 0xD, the row of the blast's size and attack in the main program. */
-void Weapon8_blast_spawn(u8 *actor) {
+void Weapon8_blast_spawn(WEAPON8_WORK *actor) {
     extern u8 *Effect_alloc();
     extern s8 Player_weapon8_attack_level;
     extern u8 Weapon8_blast_row_tbl[];
-    EFFECT_WORK *effect = Effect_alloc();
+    EFFECT80_WORK *effect = Effect_alloc();
 
     if (effect != 0) {
         effect->flags = 5;
         effect->kind = 0x80;
         effect->variant = 2;
-        effect->xD = Weapon8_blast_row_tbl[Player_weapon8_attack_level];
-        effect->xE = 1;
-        M2C_FIELD(effect, s16 *, 0x38) = *(s16 *)(actor + 0x14);
-        M2C_FIELD(effect, s16 *, 0x3A) = *(s16 *)(actor + 0x16);
-        M2C_FIELD(effect, s16 *, 0x3C) = *(s16 *)(actor + 0x18);
+        effect->blast_row = Weapon8_blast_row_tbl[Player_weapon8_attack_level];
+        effect->blast_attacks = 1;
+        effect->pos_x = actor->x;
+        effect->pos_y = actor->y;
+        effect->pos_z = actor->z;
     }
 }
 

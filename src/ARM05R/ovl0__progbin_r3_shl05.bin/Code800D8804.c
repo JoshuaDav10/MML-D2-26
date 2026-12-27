@@ -1,7 +1,7 @@
 #include "common.h"
 #include "rock_neo/effect_kinds.h"
-#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 extern s16 Weapon5_level_tbl[][4];
@@ -74,7 +74,7 @@ void Weapon5_shot_init(WEAPON5_WORK *shot) {
     shot->step = 0;
     shot->xE = 0;
     shot->hit_word = 0;
-    M2C_FIELD(shot, s32 *, 0xC8) = 0;
+    shot->hit_word_second = 0;
     shot->flags = shot->flags;
     shot->enable |= 0x20;
     angles.vx = Camera_aim_pitch();
@@ -205,9 +205,9 @@ void Weapon5_shot_blast(WEAPON5_WORK *shot)
     shot->sprite_u = 0xD8;
     shot->sprite_v = 0xD8;
     shot->sprite_size = 0x20;
-    shot->draw_x = shot->x = M2C_FIELD(shot, u16 *, 0x1E);
-    shot->draw_y = shot->y = M2C_FIELD(shot, u16 *, 0x22);
-    shot->draw_z = shot->z = M2C_FIELD(shot, u16 *, 0x26);
+    shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
+    shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];
+    shot->draw_z = shot->z = ((u16 *)&shot->z_fixed)[1];
     blast = Effect_alloc();
     if (blast != 0) {
         Weapon5_blast_fill(shot, blast);
@@ -431,18 +431,18 @@ extern s8 Player_weapon5_attack_level;
 /* Fills an effect slot as weapon 5's blast (kind 0x80, variant 2, set to
    attack) at the shot's position; the byte at 0xD, the row of the blast's
    size and attack in the main program, is 1 at attack level 0 and 2 above it. */
-void Weapon5_blast_fill(SHOT_WORK *shot, u8 *blast)
+void Weapon5_blast_fill(WEAPON5_WORK *shot, EFFECT80_WORK *blast)
 {
-    blast[0] = 5;
-    blast[2] = 0x80;
-    blast[3] = 2;
-    blast[0xE] = 1;
+    blast->flags = 5;
+    blast->kind = 0x80;
+    blast->variant = 2;
+    blast->blast_attacks = 1;
     if (Player_weapon5_attack_level == 0) {
-        blast[0xD] = 1;
+        blast->blast_row = 1;
     } else {
-        blast[0xD] = 2;
+        blast->blast_row = 2;
     }
-    *(A3SVec *)(blast + 0x38) = *(A3SVec *)&shot->x;
+    *(A3SVec *)&blast->pos_x = *(A3SVec *)&shot->x;
 }
 
 /* Stores in Weapon5_player_distance the distance from the player to the shot over 64, or
@@ -472,11 +472,11 @@ s32 Vec_distance2(void *a, void *b) {
 /* Fills an effect slot as a stage effect of kind 0x19, variant 0, at the
    object's position. */
 void Effect19_fill(EFFECT19_WORK *object, EFFECT_WORK *effect) {
-    EFFECT_WORK *slot = (u8 *)effect;
+    EFFECT19_WORK *slot = (u8 *)effect;
 
     slot->flags = 1;
     slot->kind = 0x19;
     slot->variant = 0;
-    M2C_FIELD(slot, DropPos *, 0x38) = *(DropPos *)&object->sprite_texture;
+    *(DropPos *)&slot->spawn_pos[0] = *(DropPos *)&object->sprite_texture;
 }
 

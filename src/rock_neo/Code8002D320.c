@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* Copies the texture coordinates of every triangle and quad of one model part (the high half of
@@ -14,7 +15,7 @@ void Model_part_uv_copy(s32 model, u32 pair, s32 add) {
     typedef struct { u8 pad0[0x14]; } Stride;
     u32 i, first, second;
     s32 *ft, *ff, *st, *sf;
-    Stride *parts = *(Stride **)(model + 0x70);
+    Stride *parts = (Stride*)((MODEL_DATA *)model)->parts;
     Part *to = (Part *)((pair & 0xFFFF) * 0x14 + (s32)parts);
     Part *from;
     u32 firstCount, secondCount, fromIndex;

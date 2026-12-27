@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
 /* Zeroes the panel parts at 0x801EF000 and the menu work (0xA0 bytes). The main program calls it
@@ -256,25 +257,25 @@ void Support_figure2_run(void) {
 
 /* Mode 0 of the second figure: puts it at (0x40, 0, 0x60), sets its model, scale and animation 0,
  * clears the animation request and goes to mode 1. */
-void Support_figure2_init(u8 *obj) {
+void Support_figure2_init(OBJ_WORK *obj) {
     void Obj_model_set();
     void Obj_anim_set();
     extern s16 Support_figure2_anim;
 
-    *(s16 *)(obj + 0x2C) = *(s16 *)(obj + 0x14) = 0x40;
-    *(s16 *)(obj + 0x2E) = *(s16 *)(obj + 0x16) = 0;
-    *(s16 *)(obj + 0x18) = *(s16 *)(obj + 0x30) = 0x60;
-    *(s16 *)(obj + 0x56) = 0;
-    *(s16 *)(obj + 0x58) = 0;
-    *(s16 *)(obj + 0x54) = 0;
-    *(s32 *)(obj + 0x1C) = *(s32 *)(obj + 0x34) = *(s16 *)(obj + 0x14) << 16;
-    *(s32 *)(obj + 0x20) = *(s32 *)(obj + 0x38) = *(s16 *)(obj + 0x16) << 16;
-    *(s32 *)(obj + 0x24) = *(s32 *)(obj + 0x3C) = *(s16 *)(obj + 0x18) << 16;
+    obj->prev_x = obj->x = 0x40;
+    obj->prev_y = obj->y = 0;
+    obj->z = obj->prev_z = 0x60;
+    obj->heading = 0;
+    obj->roll = 0;
+    obj->pitch = 0;
+    obj->x_fixed = obj->prev_x_fixed = obj->x << 16;
+    obj->y_fixed = obj->prev_y_fixed = obj->y << 16;
+    obj->z_fixed = obj->prev_z_fixed = obj->z << 16;
     Obj_model_set(obj, 0);
-    *(u32 *)(obj + 0x158) = 0x2000200;
-    *(u32 *)(obj + 0x15C) = 0x42100200;
+    *(u32 *)&obj->scale_x = 0x2000200;
+    *(u32 *)&obj->scale_z = 0x42100200;
     Obj_anim_set(obj, 0, 0);
-    obj[8]++;
+    obj->mode++;
     Support_figure2_anim = 0;
 }
 
@@ -518,7 +519,7 @@ void Support_weapon_change(void) {
     extern void Support_panel_init();
     extern void Support_weapon_change_input();
     extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
-    u8 *object = (u8 *)0x801EE800;
+    OBJ_WORK *object = (u8 *)0x801EE800;
 
     switch (SUPPORT_MENU.step[3]) {
     case 0:
@@ -540,7 +541,7 @@ void Support_weapon_change(void) {
             SUPPORT_MENU.step[3]++;
         }
         Support_camera_move();
-        *(s16 *)(object + 0x56) += 0x24;
+        object->heading += 0x24;
         break;
     case 2:
         SUPPORT_MENU.panel_x = -0xD0;
@@ -612,7 +613,7 @@ void Support_weapon_change(void) {
             SUPPORT_MENU.step[3]++;
         }
         Support_camera_move();
-        *(s16 *)(object + 0x56) -= 0x24;
+        object->heading -= 0x24;
         break;
     case 9:
         *(s32 *)&Support_menu_work = 0x503;
@@ -1201,7 +1202,7 @@ void Support_weapon_enhance(void) {
     extern u8 Player_weapon_level_tbl[];
     extern u16 Support_weapon_tbl[];
     extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
-    u8 *object = (u8 *)0x801EE800;
+    OBJ_WORK *object = (u8 *)0x801EE800;
 
     switch (SUPPORT_MENU.step[3]) {
     case 0:
@@ -1223,7 +1224,7 @@ void Support_weapon_enhance(void) {
             SUPPORT_MENU.step[3]++;
         }
         Support_camera_move();
-        *(s16 *)(object + 0x56) += 0x24;
+        object->heading += 0x24;
         break;
     case 2:
         SUPPORT_MENU.panel_x = -0xD0;
@@ -1350,7 +1351,7 @@ void Support_weapon_enhance(void) {
             SUPPORT_MENU.step[3]++;
         }
         Support_camera_move();
-        *(s16 *)(object + 0x56) -= 0x24;
+        object->heading -= 0x24;
         break;
     case 12:
         *(s32 *)&Support_menu_work = 0x503;

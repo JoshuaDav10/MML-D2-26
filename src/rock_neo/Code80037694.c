@@ -1,16 +1,17 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* A shot's hit test for one frame, which also does the damage to the map. Returns 0x7FFF if the shot
    touched an object; else tests its move against the map, takes `power` off a breakable block it
    struck, and returns the map's hit code (0 for none). */
-s32 Shot_hit_check(u8 *shot, s32 power) {
+s32 Shot_hit_check(PL_SHOT_HIT *shot, s32 power) {
     s32 Obj_map_hit_check();
     void Map_break_damage(u16, s32);
     void Obj_map_collide();
     s32 hit;
 
-    if (*(u32 *)(shot + 0xC4) & 0xFF000000) {
+    if (shot->hit_word & 0xFF000000) {
         return 0x7FFF;
     }
     hit = Obj_map_hit_check(shot);

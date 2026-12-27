@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* Applies the area's saved block states to the map, spending any new donations first: 0 leaves the
@@ -132,7 +133,7 @@ void Map_state_save(void) {
                     return;
                 }
                 if (k != 0) {
-                    if (!(*(u32 *)(*(u32 *)(model + 0x18) & 0xFFFFFF) & 0xF0000000)) {
+                    if (!(*(u32 *)((u32)((CELL_MODEL *)model)->near_faces & 0xFFFFFF) & 0xF0000000)) {
                         bits |= 3 << (j * 2);
                     } else if (!(D_8015C006[k].flags & 0xFFF)) {
                         bits &= ~(3 << (j * 2));

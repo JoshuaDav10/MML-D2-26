@@ -1,10 +1,12 @@
 #include "common.h"
+#include "rock_neo/actor_kinds.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* State 0 of a title screen actor: sets up its model and scale, picks its motion
    script (set actor[0xC], entry actor[3]) and runs the first update. With no
    script it goes to state 2, which frees it. */
-void Title_actor_init(u8 *actor, u8 *work)
+void Title_actor_init(ACTOR00_TITLE_WORK *actor, TITLE_MOTION *work)
 {
     extern void Obj_model_set();
     extern void Title_actor_update();
@@ -12,37 +14,37 @@ void Title_actor_init(u8 *actor, u8 *work)
     extern s32 *Title_actor_script_tbl[];
     s32 script;
 
-    actor[0] |= 2;
+    actor->flags |= 2;
     Obj_model_set(actor, 0);
-    *(s32 *)(actor + 0x158) = 0x04000400;
-    *(s32 *)(actor + 0x15C) = 0x42100400;
-    *(u8 **)(actor + 0x78) = D_800979FC;
-    *(s16 *)(actor + 0x54) = 0;
-    *(s16 *)(actor + 0x58) = 0;
-    *(s32 *)(actor + 0x64) = 0;
-    *(s32 *)(actor + 0x44) = 0;
-    *(s32 *)(actor + 0x48) = 0;
-    *(s32 *)(actor + 0x4C) = 0;
-    *(s32 *)(actor + 0x50) = 0;
-    *(s32 *)(actor + 0x54) = 0;
-    *(s32 *)(actor + 0x58) = 0;
-    *(s32 *)(actor + 0x10) = 0;
-    script = Title_actor_script_tbl[*(s8 *)(actor + 0xC)][actor[3]];
-    *(s32 *)work = script;
+    *(s32 *)&actor->scale_x = 0x04000400;
+    *(s32 *)&actor->scale_z = 0x42100400;
+    actor->body_box = D_800979FC;
+    actor->pitch = 0;
+    actor->roll = 0;
+    *(s32 *)&actor->turn_a = 0;
+    *(s32 *)&actor->speed_x = 0;
+    *(s32 *)&actor->speed_z = 0;
+    *(s32 *)&actor->accel_x = 0;
+    *(s32 *)&actor->accel_z = 0;
+    *(s32 *)&actor->pitch = 0;
+    *(s32 *)&actor->roll = 0;
+    actor->examine_box = 0;
+    script = Title_actor_script_tbl[actor->script_set][actor->variant];
+    work->script = script;
     if (script == 0) {
-        actor[8] = 2;
+        actor->mode = 2;
         return;
     }
-    *(s16 *)(work + 4) = 0;
-    *(s16 *)(work + 6) = 0;
-    *(s16 *)(work + 8) = 0;
-    work[0x12] = 0;
-    actor[0xAC] = 0xFF;
-    work[0x13] = 0xFF;
-    *(s16 *)(work + 0xA) = 0;
-    *(s16 *)(work + 0xC) = 0;
-    *(s16 *)(work + 0xE) = 0;
-    actor[8]++;
+    work->script_pos = 0;
+    work->wait_frames = 0;
+    work->turn_rate = 0;
+    work->move_direct = 0;
+    actor->anim_no = 0xFF;
+    work->face_no = 0xFF;
+    work->grow_x = 0;
+    work->grow_y = 0;
+    work->grow_z = 0;
+    actor->mode++;
     Title_actor_update(actor, work);
 }
 

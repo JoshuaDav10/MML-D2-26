@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -6,7 +7,7 @@
 /* First frame of a blast (effect kind 0x80): byte 3 picks the kind of ring, byte 0xD its row of start speed
    and slowing. Bit 0x20 of byte 3 makes the large one, with camera shake and two more blasts. Byte 3 = 0xFE
    asks for a silent blast. */
-void Blast_init(u8 *actor) {
+void Blast_init(EFFECT80_WORK *actor) {
     typedef struct { u16 w, h; } Size_80043F70;
     typedef struct { s16 m[3][3]; s32 t[3]; } Mat_80043F70;
     typedef struct { s16 x, y, z, pad; } Vec_80043F70;
@@ -21,37 +22,37 @@ void Blast_init(u8 *actor) {
     u8 flags;
     EFFECT_WORK *child;
 
-    if (actor[3] == 0xFE) {
-        actor[0xC] = 0;
-        actor[3] = 0xC2;
+    if (actor->variant == 0xFE) {
+        actor->sound_on = 0;
+        actor->variant = 0xC2;
     } else {
-        actor[0xC] = 1;
+        actor->sound_on = 1;
     }
-    if (*(s8 *)(actor + 0xE) != 0) {
-        actor[0] |= 0x82;
+    if ((s8)actor->blast_attacks != 0) {
+        actor->flags |= 0x82;
     } else {
-        actor[0] |= 2;
+        actor->flags |= 2;
     }
-    kind = actor[3] & 0xF;
-    *(u16 *)(actor + 0x44) = Blast_speed_tbl[kind][*(s8 *)(actor + 0xD)].w;
-    *(u16 *)(actor + 0x46) = Blast_speed_tbl[kind][*(s8 *)(actor + 0xD)].h;
-    *(s32 *)(actor + 0x40) = 0x2808080;
-    actor[0xA] = 0;
-    *(s16 *)(actor + 0x3E) = 0;
-    *(s32 *)(actor + 0x18) = 0x1000;
-    *(s32 *)(actor + 0x1C) = 0;
-    *(s32 *)(actor + 0x20) = 0x1000;
-    *(s32 *)(actor + 0x24) = 0;
-    *(s32 *)(actor + 0x28) = 0x1000;
-    *(s32 *)(actor + 0x2C) = 0;
-    *(s32 *)(actor + 0x30) = 0;
-    *(s32 *)(actor + 0x34) = 0;
-    ((Mat_80043F70 *)(actor + 0x18))->m[0][0] = ((Mat_80043F70 *)(actor + 0x18))->m[1][1] = ((Mat_80043F70 *)(actor + 0x18))->m[2][2] = 0;
-    flags = actor[3];
+    kind = actor->variant & 0xF;
+    actor->grow_speed = Blast_speed_tbl[kind][(s8)actor->blast_row].w;
+    actor->grow_accel = Blast_speed_tbl[kind][(s8)actor->blast_row].h;
+    actor->color = 0x2808080;
+    actor->step = 0;
+    actor->ring_size = 0;
+    actor->matrix[0] = 0x1000;
+    actor->matrix[1] = 0;
+    actor->matrix[2] = 0x1000;
+    actor->matrix[3] = 0;
+    actor->matrix[4] = 0x1000;
+    actor->matrix[5] = 0;
+    actor->matrix[6] = 0;
+    actor->matrix[7] = 0;
+    ((Mat_80043F70 *)(&actor->matrix[0]))->m[0][0] = ((Mat_80043F70 *)(&actor->matrix[0]))->m[1][1] = ((Mat_80043F70 *)(&actor->matrix[0]))->m[2][2] = 0;
+    flags = actor->variant;
     if (!(flags & 0x80)) {
         if (flags & 0x20) {
-            Sound_call2(0xA4, actor + 0x38);
-            actor[0xC] = 0;
+            Sound_call2(0xA4, &actor->pos_x);
+            actor->sound_on = 0;
             kind = 2;
             Camera_swing_set(0x1E);
             child = Effect_alloc();
@@ -59,21 +60,21 @@ void Blast_init(u8 *actor) {
                 child->flags = 5;
                 child->kind = 0x80;
                 child->variant = 5;
-                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)(actor + 0x38);
+                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)&actor->pos_x;
             }
             child = Effect_alloc();
             if (child != 0) {
                 child->flags = 0x45;
                 child->kind = 0x80;
                 child->variant = 6;
-                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)(actor + 0x38);
+                M2C_FIELD(child, Vec_80043F70 *, 0x38) = *(Vec_80043F70 *)&actor->pos_x;
             }
         } else {
             kind = flags & 0xF;
             if ((u32)kind > 6) goto ground;
             if ((u32)kind <= 3) {
             ground:
-                if (Map_ground_height_get(actor + 0x38) - *(s16 *)(actor + 0x3A) < 0x1E) {
+                if (Map_ground_height_get(&actor->pos_x) - actor->pos_y < 0x1E) {
                 none:
                     kind = 0;
                 } else {
@@ -84,13 +85,13 @@ void Blast_init(u8 *actor) {
     } else {
         goto none;
     }
-    actor[2] = Blast_model_kind_tbl[*(s8 *)(actor + 0xE)];
+    actor->kind = Blast_model_kind_tbl[(s8)actor->blast_attacks];
     Obj_model_set(actor, &kind);
-    actor[2] = 0x80;
-    actor[0xB] = 0;
-    actor[8]++;
-    if (*(s8 *)(actor + 0xC) != 0) {
-        Sound_call2(0xA1, actor + 0x38);
+    actor->kind = 0x80;
+    actor->spin_count = 0;
+    actor->mode++;
+    if (actor->sound_on != 0) {
+        Sound_call2(0xA1, &actor->pos_x);
     }
 }
 

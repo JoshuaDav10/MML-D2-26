@@ -1,4 +1,5 @@
 #include "auto_draft.h"
+#include "rock_neo/player_work.h"
 #define ACCEPT_REORDERING_BULLSHIT
 #include "common.h"
 
@@ -1653,8 +1654,8 @@ s32 Sub_screen_basic_param_set(void) {
     u32 uv;
 
     first = ptr = PRIM_PTR(SPRT);
-    lastSeg = (*(s16 *)((u8 *)&Player_work + 0xB0) - 1) >> 4;
-    life = *(s16 *)((u8 *)&Player_work + 0x6E);
+    lastSeg = (((PLAYER_WORK *)&Player_work)->life_max - 1) >> 4;
+    life = ((PLAYER_WORK *)&Player_work)->life;
     *(u32 *)ptr = 0x02000000;
     ((u32 *)ptr)[1] = 0xE100000D;
     ((u32 *)ptr)[2] = 0;

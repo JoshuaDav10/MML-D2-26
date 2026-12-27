@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 
 /* Keep these routines in link order. */
@@ -28,7 +29,7 @@ void Effect84_init(u8 *effect) {
 }
 
 /* Mode 1 of effect kind 0x84: steps the sparkle and frees it after six frames. */
-void Effect84_play(EFFECT_WORK *effect) {
+void Effect84_play(EFFECT84_WORK *effect) {
     extern u8 Effect84_frame_u_tbl[];
     extern u8 Effect84_frame_v_tbl[];
     extern u8 D_8008A278[];
@@ -38,15 +39,15 @@ void Effect84_play(EFFECT_WORK *effect) {
     u8 frame;
 
     effect->act++;
-    if (--effect->xB == 0) {
+    if (--effect->frame_timer == 0) {
         frame = ++effect->step;
         if (frame >= 6) {
             Effect_free(effect);
         } else {
-            effect->xB = D_8008A278[frame];
+            effect->frame_timer = D_8008A278[frame];
             effect->sprite_u = Effect84_frame_u_tbl[frame * 2];
             effect->sprite_v = Effect84_frame_v_tbl[frame * 2];
-            effect->sprite_size = (Effect84_size_tbl[effect->act] * (s8)effect->xC) >> 4;
+            effect->sprite_size = (Effect84_size_tbl[effect->act] * effect->size_scale) >> 4;
         }
     }
 }

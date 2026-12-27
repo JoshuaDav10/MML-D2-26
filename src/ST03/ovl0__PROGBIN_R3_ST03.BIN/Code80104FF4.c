@@ -1,5 +1,6 @@
 #include "common.h"
 #include "rock_neo/actor_kinds.h"
+#include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
@@ -383,7 +384,7 @@ M2C_UNK Actor_free();
 /* Mode 2: lets go of a carried shot (its mode set to 0) and frees the actor. */
 void Actor00_free(ACTOR00_WORK *actor) {
     if (actor->carrying != 0) {
-        M2C_FIELD((void *)actor->state.carried_shot, s8 *, 8) = 0;
+        ((SHOT_WORK *)actor->state.carried_shot)->mode = 0;
     }
     Actor_free();
 }
@@ -398,7 +399,7 @@ s32 Obj_map_collide(void *);
  * raises flag 1. */
 void Actor00_act_die(ACTOR00_WORK *actor) {
     ACTOR00_STATE *state = &actor->state;
-    EFFECT_WORK *piece;
+    EFFECT83_WORK *piece;
     s16 i;
     u16 *point;
     s32 left;
@@ -421,9 +422,9 @@ void Actor00_act_die(ACTOR00_WORK *actor) {
             piece->flags = 3;
             piece->kind = 0x83;
             point = (u16 *)((u8 *)actor + i * 8 + 0x180);
-            M2C_FIELD(piece, u16 *, 0x1C) = point[0];
-            M2C_FIELD(piece, u16 *, 0x1E) = point[1];
-            M2C_FIELD(piece, u16 *, 0x20) = point[2];
+            piece->pos_x = point[0];
+            piece->pos_y = point[1];
+            piece->pos_z = point[2];
         }
         ((s8 *)actor)[0xFB] = -1;
         ((s8 *)actor)[0x103] = -1;
@@ -681,9 +682,9 @@ void Actor00_act_turn(ACTOR00_WORK *actor) {
         actor->state.attack_value = 0;
     case 1:
         if (actor->variant < 2 && actor->carrying == 0) {
-            delta = Vec_turn_step(&Player_pos, &actor->x, actor->heading, M2C_FIELD(actor, s16 *, 0x66));
+            delta = Vec_turn_step(&Player_pos, &actor->x, actor->heading, actor->turn_speed);
         } else {
-            delta = Vec_turn_step(&actor->x, &Player_pos, actor->heading, M2C_FIELD(actor, s16 *, 0x66));
+            delta = Vec_turn_step(&actor->x, &Player_pos, actor->heading, actor->turn_speed);
         }
         if (delta == 0) {
             *flags |= 1;
@@ -1201,40 +1202,40 @@ void Actor00_act_hide(u8 *actor) {
 
 /* Action in two halves, with steps 0 and 3 waiting for someone else to set the step: first rises for
  * eight frames, then later drops for eight frames and stops being drawn. */
-void Actor00_act_rise_drop(UpdateActor *actor) {
-    UpdateState *state = &actor->state;
+void Actor00_act_rise_drop(ACTOR00_WORK *actor) {
+    ACTOR00_STATE *state = (&actor->state.work_flags);
 
-    switch (actor->padA[0]) {
+    switch (actor->step) {
     case 1:
-        actor->padA[0] = 2;
-        actor->action = 0x11;
+        actor->step = 2;
+        actor->anim_no = 0x11;
         actor->flags |= 2;
-        M2C_FIELD(state, s16 *, 4) = 8;
-        M2C_FIELD(state, s16 *, 8) = 0;
-        M2C_FIELD(actor, s8 *, 0x10B) = -1;
-        M2C_FIELD(actor, s8 *, 0x10F) = -1;
+        state->step_timer = 8;
+        state->attack_value = 0;
+        actor->part4_hidden = -1;
+        actor->part5_hidden = -1;
         /* fall through */
     case 2:
-        M2C_FIELD(state, s16 *, 4)--;
-        if (M2C_FIELD(state, s16 *, 4) < 0) {
-            actor->padA[0] = 3;
-            actor->action = 10;
+        state->step_timer--;
+        if (state->step_timer < 0) {
+            actor->step = 3;
+            actor->anim_no = 10;
         } else {
-            actor->pos.y -= 4;
+            actor->y -= 4;
         }
         break;
     case 4:
-        actor->padA[0] = 5;
-        actor->action = 0x11;
-        M2C_FIELD(state, s16 *, 4) = 8;
+        actor->step = 5;
+        actor->anim_no = 0x11;
+        state->step_timer = 8;
         /* fall through */
     case 5:
-        M2C_FIELD(state, s16 *, 4)--;
-        if (M2C_FIELD(state, s16 *, 4) < 0) {
-            actor->padA[0] = 6;
+        state->step_timer--;
+        if (state->step_timer < 0) {
+            actor->step = 6;
             actor->flags &= ~2;
         } else {
-            actor->pos.y += 8;
+            actor->y += 8;
         }
         break;
     case 0:
@@ -1408,24 +1409,24 @@ s32 Actor00_wander_pick(ACTOR00_WORK *arg) {
     }
     switch (i) {
     case 0:
-        M2C_FIELD(actor, s16 *, 0x66) = 0;
+        actor->turn_speed = 0;
         break;
     case 1:
-        M2C_FIELD(actor, s16 *, 0x66) = 6;
+        actor->turn_speed = 6;
         break;
     case 2:
-        M2C_FIELD(actor, s16 *, 0x66) = -6;
+        actor->turn_speed = -6;
         break;
     case 3:
         actor->act = 4;
         *(s16 *)&actor->step = 0;
-        M2C_FIELD(actor, s16 *, 0x66) = 0x10;
+        actor->turn_speed = 0x10;
         work[2] = 0x40;
         break;
     case 4:
         actor->act = 4;
         *(s16 *)&actor->step = 0;
-        M2C_FIELD(actor, s16 *, 0x66) = -0x10;
+        actor->turn_speed = -0x10;
         work[2] = 0x40;
         break;
     default:

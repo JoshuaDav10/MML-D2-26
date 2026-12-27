@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -122,7 +123,7 @@ void Game_logo_list_draw(void *arg)
             }
             break;
         case 3: {
-            s32 life = *(s16 *)((u8 *)&Player_work + 0xB0);
+            s32 life = ((PLAYER_WORK *)&Player_work)->life_max;
 
             /* one variable: first the life shown, then how far the gauge grows */
             if (life > 0x50) {

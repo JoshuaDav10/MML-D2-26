@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -18,21 +20,21 @@ void Sce_exit_scene_start(void *arg) {
     extern s32 Sce_camera_script;
     void Obj_work_flag_change();
     s32 Pl_control_take_try();
-    u8 *scene = arg;
-    u8 *area_change = Area_change_work;
+    EXIT_SCENE *scene = arg;
+    AREA_CHANGE *area_change = Area_change_work;
 
-    switch (scene[5]) {
+    switch (scene->substep) {
     case 0:
         ((Player_80048620 *)&Player_work)->flags |= 3;
         Obj_work_flag_change(8, 0x80);
-        scene[5]++;
+        scene->substep++;
     case 1:
         if (Pl_control_take_try(&Player_work) != 0) {
-            Sce_camera_script = Sce_exit_scene_leave_camera_tbl[*(s16 *)(area_change + 0x10) >> 10];
-            *(u8 **)(scene + 0xA4) = Sce_exit_scene_cue_tbl;
-            *(s32 *)(scene + 0xC) = 0;
-            scene[5] = 0;
-            scene[4]++;
+            Sce_camera_script = Sce_exit_scene_leave_camera_tbl[area_change->exit_heading >> 10];
+            scene->cue = Sce_exit_scene_cue_tbl;
+            M2C_FIELD(scene, s32 *, 0xC) = 0;
+            scene->substep = 0;
+            scene->step++;
         }
         break;
     }
@@ -185,7 +187,7 @@ extern M2C_UNK Player_work;
  * step to 0, gives the camera back, clears flag 0x7B3 and ends the scene. */
 void Sce_exit_scene_end(s8 *scene) {
     Pl_control_return(&Player_work);
-    M2C_FIELD(&Player_work, s32 *, 8) = 0;
+    (*(s32 *)&((PLAYER_WORK *)&Player_work)->mode) = 0;
     Camera_mode = 1;
     Camera_reset();
     Sce_flag_off(0x7B3);
@@ -212,33 +214,33 @@ void Sce_exit_scene_forward_hold(void *arg) {
     extern Game_80048A9C Game_work;
     extern u8 Sce_exit_scene_walk_time_tbl[];
     extern u16 Pad_script_held[];
-    u8 *scene = arg;
+    EXIT_SCENE *scene = arg;
     u16 *pad;
     Player_80048A9C *player = (Player_80048A9C *)&Player_work;
 
     Pad_script_held[0] = 0;
-    switch (scene[0xA]) {
+    switch (M2C_FIELD(scene, u8 *, 0xA)) {
     case 0:
-        scene[0xB] = Sce_exit_scene_walk_time_tbl[Game_work.stage_no];
+        scene->walk_frames = Sce_exit_scene_walk_time_tbl[Game_work.stage_no];
         ((Player_80048A9C *)&Player_work)->control |= 0x20;
-        scene[0xA]++;
+        M2C_FIELD(scene, u8 *, 0xA)++;
     case 1:
         pad = Pad_script_held;
         *pad = player->key_forward;
-        if (*(s32 *)(scene + 0x10) >= 0x25) {
+        if (scene->cue_time >= 0x25) {
             goto release;
         }
         break;
     case 2:
         ((Player_80048A9C *)&Player_work)->control |= 0x20;
-        scene[0xA]++;
+        M2C_FIELD(scene, u8 *, 0xA)++;
     case 3:
         pad = Pad_script_held;
         *pad = player->key_forward;
-        if (scene[0xB] < *(s32 *)(scene + 0x10)) {
+        if (scene->walk_frames < scene->cue_time) {
         release:
-            scene[5]++;
-            scene[0xA]++;
+            scene->substep++;
+            M2C_FIELD(scene, u8 *, 0xA)++;
             {
                 u8 control = player->control;
 

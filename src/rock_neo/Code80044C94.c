@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/effect_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -136,13 +137,13 @@ void Puff_frame3(Actor_80044F44 *actor) {
 M2C_UNK Effect_free();
 
 /* Puff, last picture: counts the timer down, then frees the effect. */
-void Puff_end(void *puff) {
+void Puff_end(EFFECT83_WORK *puff) {
     u8 timer;
 
-    timer = M2C_FIELD(puff, u8 *, 0xB) - 1;
-    M2C_FIELD(puff, u8 *, 0xB) = timer;
+    timer = puff->frame_timer - 1;
+    puff->frame_timer = timer;
     if (!(timer & 0xFF)) {
-        M2C_FIELD(puff, s8 *, 0) = 0;
+        puff->flags = 0;
         Effect_free();
     }
 }
