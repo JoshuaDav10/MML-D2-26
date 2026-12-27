@@ -185,6 +185,32 @@ class Apply(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SUPPORT2 also includes this header"):
             self.header_case([row("SUPPORT", "D_801DC208", "Support_menu_work")])
 
+    def test_the_same_c_at_another_address_gets_the_name_where_an_archive_holds_it_once(self):
+        def stage(archive, name, sha):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": sha}
+
+        audit = [stage("ARM01R", "func_800D8804", "a"), stage("ARM10R", "func_800D8848", "b"),
+                 stage("ARM09R", "func_800D8848", "c"), stage("ARM09R", "func_800D8A5C", "d")]
+        groups = [[(r, []) for r in audit]]
+        out = names.with_copies([row("ARM01R", "func_800D8804", "Arm_shot_run")], audit, groups)
+        self.assertEqual([(r["archive"], r["old"], r["new"]) for r in out], [
+            ("ARM01R", "func_800D8804", "Arm_shot_run"),
+            ("ARM10R", "func_800D8848", "Arm_shot_run"),
+        ])
+        self.assertEqual(out[1]["where"], "a.csv:2 (copy)")
+
+    def test_data_used_at_the_same_place_by_copies_gets_the_name(self):
+        def stage(archive, name):
+            return {"realm": "stage", "archive": archive, "name": name, "sha256": archive + name}
+
+        a, b, c1, c2 = (stage("ARM01R", "func_800D8804"), stage("ARM10R", "func_800D8848"),
+                        stage("ARM09R", "func_800D8848"), stage("ARM09R", "func_800D8A5C"))
+        groups = [[(a, ["func_800D8804", "W_800D8C44"]), (b, ["func_800D8848", "W_800D8C28"]),
+                   (c1, ["func_800D8848", "W_800D973C"]), (c2, ["func_800D8A5C", "W_800D9744"])]]
+        out = names.with_copies([row("ARM01R", "W_800D8C44", "Arm_routine_tbl")], [a, b, c1, c2], groups)
+        self.assertEqual([(r["archive"], r["old"]) for r in out],
+                         [("ARM01R", "W_800D8C44"), ("ARM10R", "W_800D8C28")])
+
     def test_the_other_spelling_of_a_main_address_gets_the_name_too(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

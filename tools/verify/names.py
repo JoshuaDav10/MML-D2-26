@@ -25,8 +25,9 @@ spelling (SPELLED below). Then: git add -A && ./mml verify --staged.
 
 A main-program name is replaced in every C file and header. A name inside a stage, weapon or
 support program is replaced in that program's own files only, because other programs use the
-same addresses for other things. Its copies in other archives (the same bytes) get the same
-name unless the register says otherwise. A header gets a program's name when every program
+same addresses for other things. Its copies in other archives get the same name unless the
+register says otherwise: the same bytes, and the same C at other addresses (./mml polish
+copies) where an archive holds it once. The data those copies use at the same place follows. A header gets a program's name when every program
 that includes it has a row giving the same name; otherwise apply refuses.
 """
 
@@ -181,20 +182,48 @@ def ledger():
     return readrows(STATE / "runs" / report["run"] / "audit.csv")
 
 
-def with_copies(rows, audit):
-    """Add a row for each copy of a renamed stage function in another archive (the same bytes)."""
+def with_copies(rows, audit, groups=()):
+    """Add a row for each copy of a renamed stage function in another archive.
+
+    A copy is the same bytes. With groups (copies.groups), it is also the same C at other
+    addresses, in an archive that holds that C once: an archive that holds it twice needs
+    two names, and so two rows of its own. Data that such copies use at the same place in
+    their text is the same datum and gets the same name."""
     at = {(r["archive"], r["name"]): r for r in audit if r["realm"] == "stage"}
     by_hash = collections.defaultdict(list)
     for r in audit:
         if r["realm"] == "stage":
             by_hash[r["sha256"]].append(r)
+    group_of = {(r["archive"], r["name"]): [m for m, _ in group] for group in groups for r, _ in group}
+    # Where each address name is used: (group, rank among the names of that member's text).
+    used_at = collections.defaultdict(list)
+    for group in groups:
+        for r, names in group:
+            for rank, name in enumerate(names[1:], 1):
+                used_at[r["archive"], name].append((group, rank))
     given = {(r["archive"], r["old"]) for r in rows}
     extra = []
     for row in rows:
         source = at.get((row["archive"], row["old"]))
+        if row["archive"] != MAIN and source is None:
+            # Data of a stage program: the copies of the functions that use it name their own
+            # datum at the same place. It gets the name where that points at one datum only.
+            found = collections.defaultdict(set)
+            for group, rank in used_at.get((row["archive"], row["old"]), ()):
+                for m, names in group:
+                    if m["archive"] != row["archive"]:
+                        found[m["archive"]].add(names[rank])
+            for archive, olds in sorted(found.items()):
+                key = archive, min(olds)
+                if len(olds) == 1 and key not in given:
+                    given.add(key)
+                    extra.append(dict(row, archive=archive, old=key[1], where=row["where"] + " (copy)"))
         if row["archive"] == MAIN or source is None:
             continue
-        for twin in by_hash[source["sha256"]]:
+        group = group_of.get((row["archive"], row["old"]), [])
+        once = collections.Counter(m["archive"] for m in group)
+        twins = by_hash[source["sha256"]] + [m for m in group if once[m["archive"]] == 1]
+        for twin in twins:
             key = twin["archive"], twin["name"]
             if key not in given:
                 given.add(key)
@@ -301,7 +330,11 @@ def run(args, git):
     if not rows:
         raise ValueError("No names yet. Add rows to names/YOURLANE.csv (see docs/READABILITY.md).")
     audit = ledger()
-    out, done, todo = plan(with_copies(rows, audit), audit)
+    import copies  # the groups of stage functions that are the same C at other addresses
+
+    commit = json.loads((STATE / "latest.json").read_text())["commit"]
+    groups = copies.groups(audit, copies.base_text(git, commit))
+    out, done, todo = plan(with_copies(rows, audit, groups), audit)
     count = sum(len(m) for m in todo.values())
     print(f"{len(rows)} rows in the register: {count} names to apply in {len(todo)} programs "
           f"(copies included), {len(done)} already applied.")
