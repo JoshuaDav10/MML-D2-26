@@ -461,3 +461,18 @@ Read from the tables in the built main program.
 - Every file was byte-checked three times: by the worker on its draft, by
   the lead when the drafts were copied in, and again after the second
   readers' corrections.
+
+### Held back: three data names the assembler step needs spelled as addresses
+
+`D_8015C008` (the model of each map block; proposed `Map_block_models`),
+`D_80164004` (the map grid of each area; proposed `Map_area_grids`) and
+`D_801F8300` (the slot of the running task; proposed `Task_now`) keep
+their address names. The step that stands in for the original assembler
+(`tools/verify/patches/maspx.patch`) tells data outside the loaded
+program by the spelling of its name: `D_801F8`, `D_8015C`, `D_8013A`,
+`D_80164`, `D_800D` and `STAGE_IDX_LOAD_ADDRESS`. For those it writes a
+load as `addu $at,REG,$at`; for everything else as `addu $at,$at,REG`.
+Under a new name the main program came out one instruction different in
+`Map_break_damage` and the staged verification refused the commit.
+`./mml names` now refuses such a row. To name these data, that step has
+to learn the names from a list instead of from their spelling.

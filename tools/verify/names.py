@@ -19,8 +19,9 @@ sure     yes, or guess. A guess is applied all the same and can be found again.
 A name is never changed by hand in one file: a function of the main program is called from 50
 stage programs, and the symbol lists that name it for the assembly must change with the C.
 apply does all of it and nothing else. It refuses, with the rows at fault, when two rows
-disagree, when a new name is taken, or when a row names one of the 17 functions that stay
-assembly (their names are in the fixed list). Then: git add -A && ./mml verify --staged.
+disagree, when a new name is taken, when a row names one of the 17 functions that stay
+assembly (their names are in the fixed list), or when the assembler step needs the old
+spelling (SPELLED below). Then: git add -A && ./mml verify --staged.
 
 A main-program name is replaced in every C file and header. A name inside a stage, weapon or
 support program is replaced in that program's own files only, because other programs use the
@@ -53,6 +54,10 @@ KEYWORDS = frozenset(
 # Weapon programs are loaded over the end of the main program's memory. A name for an address
 # in that range would mean one thing in the main program and another in each weapon program.
 SHARED = range(0x800D8800, 0x800DA000)
+# The assembler step (tools/verify/patches/maspx.patch) knows data outside the loaded program
+# by the spelling of these names, and writes a load from them the way the original assembler
+# did. Under another name the load comes out with its operands the other way round.
+SPELLED = ("D_801F8", "D_8015C", "D_8013A", "D_80164", "D_800D", "STAGE_IDX_LOAD_ADDRESS")
 
 
 def load(folder=REGISTER):
@@ -223,6 +228,10 @@ def plan(rows, audit, root=ROOT):
             (done if applied else problems).append(
                 row if applied else f"{row['where']}: {old} is not in {archive}'s code"
             )
+            continue
+        if old.startswith(SPELLED):
+            problems.append(f"{row['where']}: {old} keeps its name for now: the assembler step "
+                            "reads from its spelling that it lies outside the loaded program")
             continue
         if archive == MAIN and old in by_hand:
             problems.append(f"{row['where']}: {old} stays assembly and keeps its listed name")

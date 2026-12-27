@@ -185,6 +185,14 @@ class Apply(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SUPPORT2 also includes this header"):
             self.header_case([row("SUPPORT", "D_801DC208", "Support_menu_work")])
 
+    def test_data_the_assembler_step_knows_by_its_spelling_keeps_its_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src/rock_neo").mkdir(parents=True)
+            (root / "src/rock_neo/a.c").write_text("extern s32 D_8015C008[];\n")
+            with self.assertRaisesRegex(ValueError, "D_8015C008 keeps its name for now"):
+                names.plan([row("rock_neo", "D_8015C008", "Map_block_models")], [], root)
+
     def test_a_name_nobody_carries_and_no_row_corrects_is_still_refused(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
