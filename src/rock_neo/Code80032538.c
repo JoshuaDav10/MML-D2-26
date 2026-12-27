@@ -3,8 +3,9 @@
 /* Keep these routines in link order. */
 #include "stage_anim_32538.h"
 
-/* Advance the main animation track of an object by one tick. */
-void func_80032538(u8 *actor, s16 arg1) {
+/* func_80032488 without the matrices: advances the animation one frame and unpacks the
+ * pose. Callers build the matrices themselves, e.g. with func_800334C4. */
+void func_80032538(u8 *actor, s16 unused) {
     Frame_80032538 *frame = *(Frame_80032538 **)(actor + 0x98);
     s8 next;
     s32 count;
@@ -30,9 +31,11 @@ void func_80032538(u8 *actor, s16 arg1) {
     func_80033A28(actor);
 }
 
-/* Builds the matrices of all fifteen parts of an object from the unpacked pose in
-   the scratchpad. A second pose can replace the first for the body and one or both
-   groups of three parts. */
+/* Builds the matrices and positions of the player's fifteen parts from the poses in the
+ * scratchpad. The half word at +0x106 picks the track for the upper parts: 1, 2 and 3 all
+ * take the body (parts 0 and 1) from the second track, with parts 2-4 (1), parts 5-7 (2)
+ * or both groups (3). Any other value uses the main track. Parts 8-14 and the root offset
+ * always come from the main track. */
 void func_800325D4(u8 *obj) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800325D4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800325D4;
@@ -124,9 +127,9 @@ void func_800325D4(u8 *obj) {
     func_8003340C((Matrix_800325D4 *)0x1F8000C0);
 }
 
-/* Unpacks the current frames of an object's main and second animation tracks from
-   12-bit packed rotations into the two poses in the scratchpad. Some joints store
-   only x or only y and z: their missing angles are set to zero. */
+/* Unpacks the current frames of the player's two animation tracks from 12-bit packed
+ * triples into the two poses in the scratchpad. Joints that store only some angles get
+ * zero for the rest. The first triple is the root's offset, not a rotation. */
 void func_800329D4(u8 *obj) {
     void func_80017684();
     s8 main_index;
@@ -329,14 +332,16 @@ void func_800329D4(u8 *obj) {
     *out++ = (*in & 0x0FFF0000) >> 16;
     out++;
 
-    /* The root rotation is signed: extend its 12 bits. */
+    /* The root offset is signed: extend its 12 bits. */
     root = (u16 *)0x1F800120;
     root[0] = (root[0] << 20) >> 20;
     root[1] = (root[1] << 20) >> 20;
     root[2] = (root[2] << 20) >> 20;
 }
 
-/* Place one part's matrix from a parent matrix in the scratchpad, an offset and a rotation. */
+/* Builds one player part: moves the parent matrix in the scratchpad by `offset`, turns it
+ * by `rot`, and stores the part's matrix and a position (7/8 the object's, 1/8 the
+ * joint's). */
 void func_800331A0(u8 *obj, s32 index, void *rot, s16 *offset) {
     typedef struct { s32 vx, vy, vz, pad; } Vec_800331A0;
     typedef struct { s16 vx, vy, vz, pad; } SVec_800331A0;

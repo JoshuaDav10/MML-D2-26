@@ -1,14 +1,18 @@
 #include "common.h"
 
-s32 func_8002FE74(u32 arg0)
+/* Turns an object's id byte (offset 1) into its class, which says the pool it lives in:
+   0 player, 0x10 player shot, 0x20 actor, 0x40 big actor, 0x60 shot, 0x80 effect,
+   0xC0 event work, 0xE0 small object. Ids 0xA0-0xBF count as 0x80. The words are
+   explained in docs/readability/GLOSSARY.md. */
+s32 func_8002FE74(u32 id)
 {
-    if (arg0 < 0x20) {
-        arg0 = arg0 & 0x10;
+    if (id < 0x20) {
+        id = id & 0x10;
     } else {
-        arg0 = arg0 & 0xE0;
-        if (arg0 == 0xA0) {
-            arg0 = 0x80;
+        id = id & 0xE0;
+        if (id == 0xA0) {
+            id = 0x80;
         }
     }
-    return arg0;
+    return id;
 }

@@ -2,7 +2,6 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Moves an actor by a heading-relative offset and then keeps it around its anchor. */
 typedef struct {
     s32 x;
     s32 y;
@@ -10,6 +9,9 @@ typedef struct {
     s32 pad;
 } Offset_8002FEA4;
 
+/* Moves an actor forward/up/sideways relative to its heading (0x56): adds the offset to
+   the 16.16 position at 0x1C and refreshes the s16 position at 0x14. The three
+   distances are in 1/16 of a position unit. */
 void func_8002FEA4(u8 *actor, s16 forward, s16 up, s16 side) {
     Offset_8002FEA4 func_80030058();
     void func_80030150();
@@ -22,8 +24,8 @@ void func_8002FEA4(u8 *actor, s16 forward, s16 up, s16 side) {
     func_80030150(actor + 0x1C, actor + 0x14);
 }
 
-/* Moves an actor by a heading-relative offset and then keeps it around its anchor. */
-
+/* The same move as func_8002FEA4 applied to the player's saved position (0x428, rounded
+   into 0x438), which the player code copies from and back to 0x1C and 0x14. */
 void func_8002FF34(u8 *actor, s16 forward, s16 up, s16 side) {
     Offset_8002FEA4 func_80030058();
     void func_80030150();
@@ -36,7 +38,6 @@ void func_8002FF34(u8 *actor, s16 forward, s16 up, s16 side) {
     func_80030150(actor + 0x428, actor + 0x438);
 }
 
-/* Moves a position by a heading-relative offset and then keeps it around a centre. */
 typedef struct {
     s32 x;
     s32 y;
@@ -44,7 +45,9 @@ typedef struct {
     s32 pad;
 } Offset_8002FFC4;
 
-void func_8002FFC4(void *centre, Offset_8002FFC4 *position, s32 heading, s16 forward, s16 up, s16 side) {
+/* The same move for any 16.16 position and any heading: moves position, then writes it
+   rounded to the three s16 at shortPos. */
+void func_8002FFC4(void *shortPos, Offset_8002FFC4 *position, s32 heading, s16 forward, s16 up, s16 side) {
     Offset_8002FFC4 func_80030058();
     void func_80030150();
     Offset_8002FFC4 offset;
@@ -53,10 +56,9 @@ void func_8002FFC4(void *centre, Offset_8002FFC4 *position, s32 heading, s16 for
     position->x += offset.x;
     position->y += offset.y;
     position->z += offset.z;
-    func_80030150(position, centre);
+    func_80030150(position, shortPos);
 }
 
-/* Returns the offset (forward, up, side) rotated to a heading, in 20.12 fixed point. */
 typedef struct {
     s32 x;
     s32 y;
@@ -64,6 +66,8 @@ typedef struct {
     s32 pad;
 } Offset_80030058;
 
+/* Returns (forward, up, side) turned to a heading (0x1000 is a full turn; heading 0 faces
+   -Z) as a 16.16 world offset. The inputs are in 1/16 of a world unit. */
 Offset_80030058 func_80030058(s32 heading, s16 forward, s16 up, s16 side) {
     typedef struct {
         s32 m[8];
@@ -95,21 +99,22 @@ Offset_80030058 func_80030058(s32 heading, s16 forward, s16 up, s16 side) {
     return result;
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_80030150(void *arg0, void *arg1) {
-    s32 temp_v0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
+/* Rounds a 16.16 fixed-point x, y, z to three s16, halves upward. Used all over to
+   refresh an object's s16 position (0x14) from its fine one (0x1C). */
+void func_80030150(void *fixed, void *out) {
+    s32 x;
+    s32 y;
+    s32 z;
 
-    temp_v0 = M2C_FIELD(arg0, s32 *, 0);
-    M2C_FIELD(arg1, s16 *, 0) = (s16) ((temp_v0 >> 0x10) + ((temp_v0 >> 0xF) & 1));
-    temp_v0_2 = M2C_FIELD(arg0, s32 *, 4);
-    M2C_FIELD(arg1, s16 *, 2) = (s16) ((temp_v0_2 >> 0x10) + ((temp_v0_2 >> 0xF) & 1));
-    temp_v0_3 = M2C_FIELD(arg0, s32 *, 8);
-    M2C_FIELD(arg1, s16 *, 4) = (s16) ((temp_v0_3 >> 0x10) + ((temp_v0_3 >> 0xF) & 1));
+    x = M2C_FIELD(fixed, s32 *, 0);
+    M2C_FIELD(out, s16 *, 0) = (s16) ((x >> 0x10) + ((x >> 0xF) & 1));
+    y = M2C_FIELD(fixed, s32 *, 4);
+    M2C_FIELD(out, s16 *, 2) = (s16) ((y >> 0x10) + ((y >> 0xF) & 1));
+    z = M2C_FIELD(fixed, s32 *, 8);
+    M2C_FIELD(out, s16 *, 4) = (s16) ((z >> 0x10) + ((z >> 0xF) & 1));
 }
 
-/* Rotates a position about a centre with the given matrix. */
+/* Turns a 32-bit position about a centre point by the given rotation matrix, in place. */
 void func_800301A8(void *matrix, s32 *position, s32 *centre) {
     typedef struct {
         s32 x;
@@ -130,7 +135,7 @@ void func_800301A8(void *matrix, s32 *position, s32 *centre) {
     position[2] = centre[2] + turned.z;
 }
 
-/* Returns the distance between the positions of two actors. */
+/* Returns the 3D distance between the s16 positions (0x14) of two objects. */
 s32 func_80030254(u8 *from, u8 *to) {
     typedef struct {
         s16 x;
@@ -147,7 +152,8 @@ s32 func_80030254(u8 *from, u8 *to) {
     return SquareRoot0(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 }
 
-/* Returns the distance between the positions of two actors. */
+/* Returns the 3D distance between two s16 x, y, z points; stage code uses it to
+   measure path segments. */
 s32 func_800302E4(u8 *from, u8 *to) {
     typedef struct {
         s16 x;
@@ -164,7 +170,7 @@ s32 func_800302E4(u8 *from, u8 *to) {
     return SquareRoot0(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 }
 
-/* Returns the distance between two points on the ground plane. */
+/* Returns the distance between two s16 points on the ground plane (y ignored). */
 s32 func_80030374(s16 *from, s16 *to) {
     typedef struct {
         s32 x;
@@ -180,7 +186,7 @@ s32 func_80030374(s16 *from, s16 *to) {
     return SquareRoot0(delta.x * delta.x + delta.z * delta.z);
 }
 
-/* Returns the squared distance between two points on the ground plane. */
+/* Returns that ground-plane distance squared, for range tests without a square root. */
 s32 func_800303CC(s16 *from, s16 *to) {
     typedef struct {
         s32 x;
@@ -197,7 +203,12 @@ s32 func_800303CC(s16 *from, s16 *to) {
 
 #define ABS_80030418(x) ((x) < 0 ? -(x) : (x))
 
-/* Puts the target in the viewer's local space and returns which cone limits it is outside of. */
+/* Where the target's 0xC4 point lies as seen from the viewer's, facing the viewer's heading
+   (0x56). Angles only: nothing tests whether something blocks the view. Writes the
+   target's position in the viewer's space to local and returns bits: 1 x negative, 4 y
+   negative (higher), 0x10 behind; 2 ahead and within the sideways angle, 8 within the
+   vertical angle of the forward axis, 0x20 within an angle of the side axis. Each angle
+   has tangent 2^(shifts[i] - 9). */
 u32 func_80030418(u8 *viewer, u8 *target, s16 *shifts, s32 *local) {
     typedef struct {
         s32 m[8];

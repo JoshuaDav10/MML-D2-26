@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Pick the nearest queued target around the player, holding each new choice for 0x18 frames. */
+/* Runs the sight probes, then returns the work record of the nearest target the player has seen (within
+   2000 units), or 0; unseen ones are queued for a probe. A new choice is kept for 0x18 frames. */
 s32 func_800358F0(u8 *player) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800358F0;
     typedef struct { SVec_800358F0 pos; u32 attr; } Rec_800358F0;
@@ -96,7 +97,8 @@ s32 func_800358F0(u8 *player) {
     return 0;
 }
 
-/* Pick the target in front of an object that best lines up with its aim. */
+/* Among actors within `range`, returns the one best in line with the object's aim (heading plus the
+   turn at 0x116): dot product at least `limit`. A big actor that beats it wins. Or 0. */
 void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80035C90;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80035C90;
@@ -186,7 +188,9 @@ void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
     return result;
 }
 
-/* Store the squared ground distance from each player to every enemy, large enemy and object. */
+/* Each frame, stores in every actor, big actor and object of the shot pool at D_8009CF88
+   (enemy shots and other small things) its squared distance along the ground, height ignored, to each of the two
+   player records, or -1 when too far. */
 void func_8003606C(void) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003606C;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x5D8]; } Player_8003606C;
@@ -254,7 +258,9 @@ void func_8003606C(void) {
     }
 }
 
-/* Return the work record that an object id refers to. */
+/* Returns the work record of an object id (the byte at offset 1 of a record), or 0. The id's high bits
+   give the pool: players, player shots, actors, big actors, shots, effects, event works and small
+   objects (docs/readability/GLOSSARY.md). */
 void *func_80036294(s32 id) {
     typedef struct { u8 b[0x5F4]; } Pl_80036294;
     typedef struct { u8 b[0x10C]; } R10C_80036294;

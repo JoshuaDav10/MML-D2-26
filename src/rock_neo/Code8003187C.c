@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Releases one of the large work slots and clears its active byte. */
+/* Releases one of the 4 big actor slots (0x5A4 bytes each): marks it in D_80098B64 for
+ * func_80031AA4 to free, and clears its state byte. A slot that is not live is not marked. */
 void func_8003187C(u8 *slot) {
     extern u8 D_800C3580[];
     extern u32 D_80098B64;
@@ -13,7 +14,8 @@ void func_8003187C(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 0x10C-byte work slots and clears its active byte. */
+/* Releases one of the 32 slots of the shot pool at D_8009CF88 (0x10C bytes each: stage
+ * shots, thrown objects and other small things). Freed for reuse by func_80031AA4. */
 void func_800318D8(u8 *slot) {
     extern u8 D_8009CF88[];
     extern u32 D_80098808;
@@ -25,7 +27,8 @@ void func_800318D8(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 0x10C-byte work slots and clears its active byte. */
+/* Releases one of the 16 slots of the 0x10C-byte pool at D_800BFB20 (the weapon
+ * programs use it for the player's shots). Freed for reuse by func_80031AA4. */
 void func_80031930(u8 *slot) {
     extern u8 D_800BFB20[];
     extern u32 D_80098A60;
@@ -37,7 +40,8 @@ void func_80031930(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 64 pool slots tracked by two bit words. */
+/* Releases one of the 64 effect slots (0x48 bytes each, class 0x80, two bit words
+ * of 32), taken with func_80031618. The slot is freed for reuse by func_80031AA4. */
 void func_80031988(u8 *slot) {
     extern u8 D_800A3B40[];
     extern u32 D_800988C8[];
@@ -49,7 +53,7 @@ void func_80031988(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases an event work slot: queues it for freeing and clears its active byte. */
+/* Releases one of the 0x24-byte event work slots. Freed for reuse by func_80031AA4. */
 void Close_EVE_WORK(u8 *slot) {
     extern u8 D_800A2D08[];
     extern u32 D_80098818;
@@ -61,7 +65,8 @@ void Close_EVE_WORK(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 0x50-byte work slots and clears its active byte. */
+/* Releases one of the 32 small object slots at D_800BF118 (0x50 bytes each;
+ * what they have in common is unknown). Freed for reuse by func_80031AA4. */
 void func_80031A4C(u8 *slot) {
     extern u8 D_800BF118[];
     extern u32 D_80098A4C;
@@ -90,25 +95,27 @@ extern s32 D_80098A60;
 extern s32 D_80098B20;
 extern s32 D_80098B64;
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
+/* Carries out the releases asked for since the last call: takes each pool's pending bits
+ * out of its live mask and empties the pending words. Called from the main loop and on
+ * area loads. */
 void func_80031AA4(void) {
-    s32 temp_a0;
-    s32 temp_a1;
-    s32 temp_a2;
-    s32 temp_a3;
-    s32 temp_t0;
-    s32 temp_t1;
-    s32 temp_t2;
-    s32 temp_v1;
+    s32 actors;
+    s32 big;
+    s32 shots;
+    s32 effects0;
+    s32 effects1;
+    s32 events;
+    s32 small;
+    s32 pl_shots;
 
-    temp_v1 = D_80098A60;
-    temp_a0 = D_8009880C;
-    temp_a1 = D_80098B64;
-    temp_a2 = D_80098808;
-    temp_a3 = D_800988C8;
-    temp_t0 = D_800988CC;
-    temp_t1 = D_80098818;
-    temp_t2 = D_80098A4C;
+    pl_shots = D_80098A60;
+    actors = D_8009880C;
+    big = D_80098B64;
+    shots = D_80098808;
+    effects0 = D_800988C8;
+    effects1 = D_800988CC;
+    events = D_80098818;
+    small = D_80098A4C;
     D_80098A60 = 0;
     D_8009880C = 0;
     D_80098B64 = 0;
@@ -117,17 +124,20 @@ void func_80031AA4(void) {
     D_800988CC = 0;
     D_80098818 = 0;
     D_80098A4C = 0;
-    D_800989F0 &= ~temp_v1;
-    D_800987E8 &= ~temp_a0;
-    D_80098B20 &= ~temp_a1;
-    D_800987CC &= ~temp_a2;
-    D_80098838 &= ~temp_a3;
-    D_8009883C &= ~temp_t0;
-    D_800987EC &= ~temp_t1;
-    D_800989CC &= ~temp_t2;
+    D_800989F0 &= ~pl_shots;
+    D_800987E8 &= ~actors;
+    D_80098B20 &= ~big;
+    D_800987CC &= ~shots;
+    D_80098838 &= ~effects0;
+    D_8009883C &= ~effects1;
+    D_800987EC &= ~events;
+    D_800989CC &= ~small;
 }
 
-/* Returns the signed turn step from the current heading toward a target, limited to the given rate. */
+/* How much to add to `heading` this frame to turn from `from` toward `to` on the ground
+ * plane (0x1000 is a full turn). Returns `rate`, or the whole remaining gap once that is
+ * under twice `rate`, so the turn ends exactly on the target and a step can be nearly
+ * twice `rate`. Positive when the short way round is up, negative when it is down. */
 s16 func_80031BEC(void *from, void *to, s16 heading, s16 rate) {
     s32 func_80031198();
     s16 step = rate;
@@ -141,7 +151,9 @@ s16 func_80031BEC(void *from, void *to, s16 heading, s16 rate) {
     return (turn > 0x800) ? -step : step;
 }
 
-/* Returns the signed turn step from the current heading toward a target, limited to the given rate. */
+/* The same stepping as func_80031BEC, for the pitch angle from `from` toward `to` (used to
+ * aim joints and guns up and down): `rate`, or the whole gap once it is under twice
+ * `rate`, signed by direction. 0xC00 is level, as in func_8003129C. */
 s16 func_80031CA4(void *from, void *to, s16 heading, s16 rate) {
     s32 func_8003129C();
     s16 step = rate;
@@ -155,7 +167,8 @@ s16 func_80031CA4(void *from, void *to, s16 heading, s16 rate) {
     return (turn > 0x800) ? -step : step;
 }
 
-/* Returns the signed difference between two headings, limited to the given step. */
+/* The signed step that turns the angle `current` toward the angle `target` the short way
+ * round, at most `limit`. For callers that already know the target angle. */
 s16 func_80031D5C(s32 target, s32 current, s16 limit) {
     s16 step = limit;
     s16 turn = target - current;
@@ -177,23 +190,27 @@ s16 func_80031D5C(s32 target, s32 current, s16 limit) {
     return step;
 }
 
-/* Tells whether a target is inside both the given horizontal and vertical view cones. */
-s32 func_80031DCC(void *from, s32 heading, s32 range, void *to, s32 pitch, s32 pitchRange) {
+/* Whether two facing windows both hold, for 16.16 positions: `to` lies within +-range of
+ * `heading` as seen from `from`, and `from` lies within +-range2 of `heading2` (usually the
+ * heading of `to`) as seen from `to`. Both windows are on the ground plane. */
+s32 func_80031DCC(void *from, s32 heading, s32 range, void *to, s32 heading2, s32 range2) {
     s32 func_800310CC();
     s32 bearing = func_800310CC(from, to);
-    s32 down;
+    s32 reverse;
     s32 turn;
 
-    pitch -= 0x800;
-    down = (pitchRange + (bearing - pitch)) & 0xFFF;
+    heading2 -= 0x800;
+    reverse = (range2 + (bearing - heading2)) & 0xFFF;
     turn = (range + (bearing - heading)) & 0xFFF;
-    if (turn <= (s16)range * 2 && down <= (s16)pitchRange * 2) {
+    if (turn <= (s16)range * 2 && reverse <= (s16)range2 * 2) {
         return 1;
     }
     return 0;
 }
 
-/* Tests whether the direction to a target falls inside both of two angle windows. */
+/* Like func_80031DCC but the second window is not turned round: the direction from `from`
+ * to `to` must be within +-width of `facing` and within +-width2 of `facing2`, so with
+ * facing2 the heading of `to`, it asks whether `to` is turned away. 16.16 positions. */
 s32 func_80031E60(void *from, s32 facing, s32 width, void *to, s32 facing2, s32 width2) {
     s32 func_800310CC();
     s32 heading = func_800310CC(from, to);
@@ -206,23 +223,30 @@ s32 func_80031E60(void *from, s32 facing, s32 width, void *to, s32 facing2, s32 
     return 0;
 }
 
-/* Tells whether a target is inside both the given horizontal and vertical view cones. */
-s32 func_80031EF0(void *from, s32 heading, s32 range, void *to, s32 pitch, s32 pitchRange) {
+/* func_80031DCC for s16 positions: `to` is inside +-range of `heading`, and `from` is
+ * inside +-range2 of `heading2` as seen from `to`. */
+s32 func_80031EF0(void *from, s32 heading, s32 range, void *to, s32 heading2, s32 range2) {
     s32 func_80031198();
     s32 bearing = func_80031198(from, to);
-    s32 down;
+    s32 reverse;
     s32 turn;
 
-    pitch -= 0x800;
-    down = (pitchRange + (bearing - pitch)) & 0xFFF;
+    heading2 -= 0x800;
+    reverse = (range2 + (bearing - heading2)) & 0xFFF;
     turn = (range + (bearing - heading)) & 0xFFF;
-    if (turn <= (s16)range * 2 && down <= (s16)pitchRange * 2) {
+    if (turn <= (s16)range * 2 && reverse <= (s16)range2 * 2) {
         return 1;
     }
     return 0;
 }
 
-/* Pick a knock-back direction code from the angle between an object and a heading. */
+/* Which side of an object a hit came from. Bits 16-17: 0 front, 1 back, 3 the side of
+ * func_8002FEA4's positive `side`, 2 the other one (only 0 and 1 when mode is 0).
+ * The low 12 bits plus 0x800 are the heading that would put the source squarely on that
+ * side. So for a front hit they point away from the source, for a back hit toward it, and
+ * for the sides a quarter turn from it.
+ * If bit 0 of `other`+6 is set, `other` is the source's position; if not, the direction is
+ * taken from `other` to D_80097CF4, a zero vector (`other` is probably then a velocity). */
 s32 func_80031F84(void *self, void *other, s16 heading, u16 mode) {
     extern u8 D_80097CF4[];
     s32 func_80031198();
@@ -254,7 +278,9 @@ s32 func_80031F84(void *self, void *other, s16 heading, u16 mode) {
     return code;
 }
 
-/* Starts an animation on an actor's main track at the given frame and poses the model at once. */
+/* Starts animation `anim` of the player's main track at step `frame`, then unpacks the
+ * pose and builds the model at once. Groups 0x4x/0x5x and 0x6x/0x7x use other tables
+ * when the right (+0x170) or left (+0x171) weapon number is not 0. */
 void func_800320B8(u8 *actor, u32 anim, s32 frame) {
     typedef struct {
         s32 word;
@@ -308,7 +334,9 @@ void func_800320B8(u8 *actor, u32 anim, s32 frame) {
     func_800325D4(actor);
 }
 
-/* Starts an animation on an actor's second track at the given frame. */
+/* Starts animation `anim` of the player's second track (the parts that move apart from
+ * the main one) at step `frame`. Does not build the model; the second argument, the part
+ * set the callers pass, is not used here. */
 void func_800321C8(u8 *actor, s32 unused, u32 anim, s32 frame) {
     typedef struct {
         s32 word;

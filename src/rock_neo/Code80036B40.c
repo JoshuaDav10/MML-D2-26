@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Apply the stored far colour and fog, and reload the light settings. */
+/* Puts the loaded area's fog back: far colour, fog distance and the depth shading block.
+   No caller found in the C. */
 void func_80036B40(void) {
     typedef struct { u8 b[0x28]; } Light_80036B40;
     extern u8 D_800BC818[];
@@ -16,8 +17,9 @@ void func_80036B40(void) {
     *(Light_80036B40 *)D_8009A350 = *(Light_80036B40 *)(D_800BC818 - 0x20);
 }
 
-/* Register an id and its value in one of four free slots. */
-void func_80036C50(s32 id, s32 value) {
+/* Asks for a line of sight check from the player to a target object, unless one for that id is already
+   flying. Four checks can run at once. `value` is the target's hit words. */
+void func_80036C50(s32 id, s32 hitWords) {
     typedef struct { u8 id; u8 pad1[8]; s8 toggle; u8 pad10[10]; } Slot_80036C50;
     typedef struct { s32 v; u8 pad[0x10]; } Value_80036C50;
     extern Slot_80036C50 D_8009A306[];
@@ -41,7 +43,7 @@ void func_80036C50(s32 id, s32 value) {
         for (i = 0; i < 4; i++) {
             if (D_8009A306[i].id == 0) {
                 D_8009A306[i].id = id;
-                D_8009A310[i].v = value;
+                D_8009A310[i].v = hitWords;
                 if (D_8009A306[i].toggle != 0) {
                     D_8009A306[i].toggle = 0;
                 } else {
@@ -54,8 +56,9 @@ void func_80036C50(s32 id, s32 value) {
     }
 }
 
-/* Fly a homing probe from the player to a listed target. Returns 1 and marks the target's record when it arrives. */
-s32 func_80036D40(void *arg0) {
+/* Runs one of the four player sight probes for a frame. When it reaches its target without hitting
+   the map it sets bit 0 of the target's state word (the target can now be picked) and returns 1. */
+s32 func_80036D40(void *slot) {
     typedef struct { s16 vx, vy, vz; } Pos_80036D40;
     typedef struct { s16 vx, vy, vz, pad; } SVec_80036D40;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80036D40;
@@ -77,7 +80,7 @@ s32 func_80036D40(void *arg0) {
     Vec_80036D40 delta;
     Actor_80036D40 *target;
     Actor_80036D40 *player;
-#define probe ((Probe_80036D40 *)arg0)
+#define probe ((Probe_80036D40 *)slot)
 
     if (probe->id == 0) {
         return 0;
@@ -178,8 +181,9 @@ s32 func_80036D40(void *arg0) {
 #undef probe
 }
 
-/* Load a room's light matrix and light settings into the work copies and the geometry unit. */
-void func_800371A0(u8 *matrix, u8 *settings) {
+/* Loads an area's look: 32 block looks (8 bytes each), then 0x28 bytes of depth shading (a palette
+   choice per depth slice, far colour, mode byte and fog distance). */
+void func_800371A0(u8 *blockLooks, u8 *settings) {
     typedef struct { s16 m[16]; u8 r, g, b, mode; u16 fogNear; u16 pad26; } Light_800371A0;
     extern u8 D_800BADB0[];
     extern Light_800371A0 D_800BC7F8, D_8009A350, D_800C0DC0;
@@ -188,7 +192,7 @@ void func_800371A0(u8 *matrix, u8 *settings) {
     void SetFogNear();
 #define light ((Light_800371A0 *)settings)
 
-    func_800176DC(matrix, D_800BADB0, 8);
+    func_800176DC(blockLooks, D_800BADB0, 8);
     D_800BC7F8 = *light;
     D_8009A350 = D_800BC7F8;
     SetFarColor(light->r, light->g, light->b);
@@ -198,7 +202,8 @@ void func_800371A0(u8 *matrix, u8 *settings) {
 #undef light
 }
 
-/* Count the live shots of each weapon and test whether the current one may fire again. */
+/* Counts the live shots of each weapon and returns whether the weapon at 0x170 is still under its
+   limit, which depends on one of its upgrade levels. */
 s32 func_80037440(void) {
     typedef struct { s32 w[4]; } Counts_80037440;
     typedef struct { u8 flags; u8 pad1; u8 kind; u8 pad3[0x109]; } Shot_80037440;
@@ -235,7 +240,8 @@ s32 func_80037440(void) {
     return D_800899E0[level][weapon] > ((u8 *)&D_8009856C)[weapon];
 }
 
-/* Resets the sixteen weapon slots of an actor and loads each one's ammo count from its level table. */
+/* Clears all sixteen weapon slots (not owned, level and upgrades 0) and fills each one's ammo from the
+   first row of its level table. */
 void func_80037534(u8 *actor) {
     typedef struct { u8 owned; s8 level; u8 upgrades[3]; u8 pad5; u16 ammo; } Slot_80037534;
     typedef struct { u16 unk0; u16 ammo; u16 unk4[2]; } Level_80037534;
@@ -253,7 +259,8 @@ void func_80037534(u8 *actor) {
     }
 }
 
-/* Refill the ammo of the player's equipped weapon from its level table. */
+/* Refills the ammo of the weapon whose number is at player 0x172, from its current level's row.
+   The support programs call it on a weapon change, and the player setup after loading a save. */
 void func_80037594(void) {
     typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;
     extern u8 Player_work[];
