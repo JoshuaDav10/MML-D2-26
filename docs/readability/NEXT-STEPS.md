@@ -20,6 +20,10 @@ not from this page.
   the stage programs ST00 to ST09 (lane `claude`).
 - **GitHub has the work up to `60817fe`.** Everything after it is local.
   Pushing is the owner's decision each time.
+  **CORRECTION, 2026-12-27 (UTC):** the owner asked for a push after this
+  was written, and GitHub then had everything up to this page, on `dev`
+  and on `modernize/verified-build`. `git log --oneline
+  origin/modernize/verified-build..HEAD` lists what is not there yet.
 
 ## Step 1. Apply the names the tables prove (lead, no reading)
 
