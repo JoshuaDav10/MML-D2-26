@@ -985,8 +985,9 @@ void Debug_print(s32, void*, ...);
 extern u8 D_80097F60[];
 extern u8 Debug_page_write;
 
-/* Command 0x9F: shows a blinking continue mark at the bottom right of the text area until a face
-   button is held; passes at once while streamed sound plays. Sets Moji_flag 0x80000. */
+/* Command 0x9F: after 10 frames shows a blinking continue mark at the bottom right of the text area
+   until a face button is down, or goes on without one if the task's streamed sound flag (0x40000)
+   is set. Sets Moji_flag 0x80000 when it goes on. */
 s32 func_80055688(MOJI_TASK* task) {
     s16 delay;
 
@@ -1015,8 +1016,9 @@ s32 func_80055688(MOJI_TASK* task) {
     return 0;
 }
 
-/* Command 0xA4: waits up to the given number of frames, ending early once the task is not playing
-   streamed sound. */
+/* Command 0xA4: waits up to the given number of frames, ending early if the task's streamed sound
+   flag (0x40000) is off. That flag is cleared when triangle cuts the sound off, not when the clip
+   runs out. */
 s32 func_800557B8(MOJI_TASK *task) {
     s16 left;
 
@@ -1105,8 +1107,8 @@ s32 func_80055A78(MOJI_TASK *task) {
     return 1;
 }
 
-/* Command 0xA7: closes a screen effect slot (Game_logo_kill) if the first word is not 0, else
-   opens the slot with the 32-bit request that follows. */
+/* Command 0xA7: closes a Game_logo screen picture slot (Game_logo_kill; 0xFFFF closes all) if the
+   first word is not 0, else opens the slot with the 32-bit request that follows. */
 s32 func_80055B14(MOJI_TASK *task) {
     if ((u16)func_80054410(task->script2 + 1)) {
         Game_logo_kill((s16)func_80054410(task->script2 + 3));
@@ -1144,7 +1146,8 @@ s32 func_80055C1C(MOJI_TASK *task) {
 
 extern u8 *D_8008D0D4[];
 
-/* Command 0xAC: stores a byte in the variable picked by number from D_8008D0D4. */
+/* Command 0xAC: stores a byte in the variable picked by number from D_8008D0D4 (options, shop
+   number, list top, message arguments). */
 s32 func_80055C80(MOJI_TASK *task) {
     u8 *script = task->script2;
     *D_8008D0D4[script[1]] = script[2];
@@ -1305,8 +1308,8 @@ s32 func_800561E8(MOJI_TASK *task) {
     return 0;
 }
 
-/* Command 0xB4: if byte 0xF of the first status-display panel is set, clears it and sends the
-   panel to state 3, then waits until it is clear. What the byte means is unknown. */
+/* Command 0xB4: repairs the player's broken life shield (byte 0xF of the life panel) and waits
+   until it is whole; the scripts follow it with a message that says so. */
 s32 func_80056234(MOJI_TASK *task) {
     if (func_8005DA1C(1)) {
         task->script2 += 1;
@@ -1315,8 +1318,9 @@ s32 func_80056234(MOJI_TASK *task) {
     return 0;
 }
 
-/* Command 0xB5: branch to one of four entries by two tests: byte 0xF of the first status-display
-   panel is clear, and the weapon's ammunition is full (0xFF: reads on). */
+/* Command 0xB5: branch to one of four entries: life shield broken and the special weapon's ammo not
+   full, shield broken and ammo full, shield whole and ammo not full, both in order (0xFF: reads
+   on). */
 s32 func_80056280(MOJI_TASK* task) {
     u8 panelIdle;
     u8 ammoFull;
@@ -1362,9 +1366,9 @@ s32 func_80056280(MOJI_TASK* task) {
 extern u8 D_80098850;
 extern u8 D_80098830;
 
-/* Command 0xB6, draw pass: notes the item under the cursor in D_80098830 (0x20 is added when
-   D_80098850 is not 0) and, under a list menu (flag 0x2000), starts the text for that item as
-   another task. */
+/* Command 0xB6 (shop menus), draw pass: notes the item under the cursor in D_80098830 (0x20 is
+   added when the shop number D_80098850 is not 0) and, under a list menu (flag 0x2000), starts the
+   text for that item as another task. */
 void func_800563A8(MOJI_TASK *task) {
     if (D_80098850 == 0) {
         D_80098830 = Moji_list_items[Moji_list_top + (s8)task->x71];
@@ -1432,7 +1436,8 @@ void func_80056610(MOJI_TASK *task) {
     task->script += 3;
 }
 
-/* Command 0xE5, draw pass: as 0xE3, for the four bytes at player 0x450, picked by the cursor. */
+/* Command 0xE5, draw pass: as 0xE3, for the equipped part (player 0x450) of the slot under the
+   cursor. */
 void func_800566CC(MOJI_TASK *task) {
     u8 *file = task->x44;
 
@@ -1449,8 +1454,9 @@ void func_800566CC(MOJI_TASK *task) {
 
 extern u8 D_800987F8;
 
-/* Command 0xB7, list line, read pass: writes D_800987F8 into the script two bytes past the
-   command, notes which item this line holds in D_80098830 and counts one choice. */
+/* Command 0xB7, list line, read pass: writes D_800987F8 into the script as the entry that the call
+   command (0x90) behind the line goes to (the text of a row), notes which item this line holds in
+   D_80098830 and counts one choice. */
 s32 func_80056778(MOJI_TASK* task) {
     u8 count;
     u32 flags;
@@ -1721,8 +1727,8 @@ s32 func_80056D10(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command: if the answer byte of Moji_flag equals its first argument, starts text task c1
-   at entry c2 (of this script file, else of the main table). */
+/* Text command: if the answer byte of Moji_flag equals its first argument, starts the text task of
+   the second argument at the entry of the third (of this script file, else of the main table). */
 s32 func_800570B0(MOJI_TASK *m) {
     u8 *s = m->script2;
     u8 task = s[2];
@@ -1757,8 +1763,8 @@ void func_80057144(MOJI_TASK *m) {
     func_8005BF10(0, m->x40, m->script += 1);
 }
 
-/* Text command: if the setting variable numbered by its first argument has the given value,
-   starts a text task at the given entry. */
+/* Text command: if the variable numbered by its first argument (table D_8008D0D4) has the given
+   value, starts a text task at the given entry. */
 s32 func_80057184(MOJI_TASK *m) {
     u8 *s = m->script2;
     u8 setting = s[1];
@@ -1794,9 +1800,9 @@ s32 func_8005721C(MOJI_TASK *m) {
 void Sub_screen_rb_parts_set(void);
 s32 func_80043294(s32, s32, s32);
 
-/* Text command: trades the chosen item. Selling (flag 0x2EE) pays a quarter of the price and
-   clears the owned flag; buying takes the price, sets the flag and applies items 0x23 (more
-   life), 0x24 and 0x25 (the refillable stock). */
+/* Text command: trades the chosen item. Selling (flag 0x2EE) pays a quarter of the price and clears
+   the owned flag; buying takes the price, sets the flag and applies items 0x23 (Life Gauge: 0x10
+   more life), 0x24 (Energy Canteen: 3 charges) and 0x25 (Extra Pack: one charge more). */
 s32 func_800572C8(MOJI_TASK* m) {
     if (Sce_flag_test(0x2EE)) {
         func_80043294(D_8008FD3C[D_80098930] >> 2, 0, 0);
@@ -1905,8 +1911,8 @@ void func_80057708(MOJI_TASK *m) {
     m->script = D_8008CBA4[D_80098830];
 }
 
-/* Text command: jumps to one of two entries depending on whether the refillable stock
-   (Game_work 0x7C) is at its capacity (0x7D). */
+/* Text command: branches on whether the Energy Canteen's charges (Game_work 0x7C) are at its
+   capacity (0x7D): first entry if full, second if not. */
 s32 func_80057744(MOJI_TASK *m) {
     u8 entry;
     u8 *base;
@@ -1936,9 +1942,9 @@ s32 func_80057744(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command: jumps by the price of filling the stock (10 a unit): entry 1 if affordable,
-   entry 3 if not but the karma meter is 0x80 or more and the player has any zenny, else entry
-   2. */
+/* Text command: branches on the price of filling the canteen (10 a charge): entry 1 if affordable,
+   entry 3 if not but the karma meter is 0x80 or more and the player has any zenny (the shop then
+   does it for what there is), else entry 2. */
 s32 func_800577FC(MOJI_TASK* m) {
     u8 entry;
     u8* base;
@@ -1969,8 +1975,8 @@ s32 func_800577FC(MOJI_TASK* m) {
 
 s32 func_80043294(s32, s32, s32);
 
-/* Text command: fills the stock to capacity, taking 10 zenny a missing unit (argument 0) or
-   all the zenny. */
+/* Text command: fills the canteen to capacity, taking 10 zenny a missing charge (argument 0) or all
+   the zenny. */
 s32 func_80057924(MOJI_TASK *m) {
     s32 v;
     s32 d; /* distinct local for the delta: reusing `v` mirrors $v0/$v1 */
@@ -1988,7 +1994,7 @@ s32 func_80057924(MOJI_TASK *m) {
     return 1;
 }
 
-/* Draw pass: writes the price of filling the stock into the script text. */
+/* Draw pass: writes the price of filling the canteen into the script text. */
 void func_800579D8(MOJI_TASK *m) {
     func_8005BF10(1, (Game_work.x7D - Game_work.x7C) * 10, m->script += 1);
 }
@@ -2044,8 +2050,9 @@ s32 func_80057BFC(MOJI_TASK *m) {
     return func_8005BF10(1, D_80098AF4, m->script += 1);
 }
 
-/* Text command: lists which of the flags 0x318 to 0x31F are set, ends the list with 8 and
-   jumps to the entry chosen by how many there are (0xFF: carry on). */
+/* Text command: lists which of the eight places have their flag (0x318 to 0x31F) set, ends the list
+   with 8 and branches to the entry chosen by how many there are (0xFF: carry on). Used by the
+   support car's menu of places to go. */
 s32 func_80057C2C(MOJI_TASK *m) {
     u32 i;
     s32 count;
@@ -2081,15 +2088,14 @@ s32 func_80057C2C(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command: calls the string from table D_8008CE10 for the list row numbered in the
-   script. */
+/* Text command: calls the place name (table D_8008CE10) of the list row numbered in the script. */
 s32 func_80057D00(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 2;
     m->script2 = D_8008CE10[Moji_list_items[m->script2[1]]];
     return 1;
 }
 
-/* Draw pass of the list string call. */
+/* Draw pass of the place name call. */
 void func_80057D60(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 2;
     m->script = D_8008CE10[Moji_list_items[m->script[1]]];
@@ -2097,8 +2103,8 @@ void func_80057D60(MOJI_TASK *m) {
 
 extern u8 Moji_list_items[];
 
-/* Text command: replaces the answer (a list row, low byte of Moji_flag) by that row's entry
-   number. */
+/* Text command: replaces the answer (a list row, low byte of Moji_flag) by the item that
+   Moji_list_items holds for that row. */
 s32 func_80057DB8(MOJI_TASK *m) {
     u32 f = *(u32*)Moji_flag;
     u32 hi = f & ~0xFF;
@@ -2108,8 +2114,8 @@ s32 func_80057DB8(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command: copies the three characters of the saved entry numbered D_800989D4 into the
-   script text after it. */
+/* Text command: copies the three characters of the name in saved record D_800989D4 into the script
+   text after it (the scripts ask whether the name is right). */
 s32 func_80057DF4(MOJI_TASK *m) {
     u32 i; /* sltiu in the original */
 
@@ -2129,8 +2135,9 @@ extern s32 D_800989EC;
 void func_8005BFC0(s32, u8*);
 void func_8005C0E4(s32, u8*);
 
-/* Draw pass: writes a value into the script text; argument 0 a play time, 1 a saved play time,
-   2 a saved two-digit number, 3 another two-digit number, 4 eight fixed characters. */
+/* Draw pass: writes a value into the script text; argument 0 a time (minutes, seconds, fraction), 1
+   a record's time, 2 a record as a two-digit number, 3 another two-digit number, 4 the fixed
+   characters 00:00:00. */
 void func_80057E50(MOJI_TASK* m) {
     s32 kind = m->script[1];
 
@@ -2184,8 +2191,9 @@ typedef struct {
 extern u8 D_800986E0;
 extern s8 D_800986E4;
 
-/* Text command: the player types a few characters (0x25 choices) with the pad; the last
-   confirm stores them in Game_work's saved entry D_800989D4. Returns 1 when done. */
+/* Text command: the player enters a name of a few characters (0x25 to choose from) with the pad,
+   for a record; confirming the last one stores the name in Game_work's saved record D_800989D4.
+   Returns 1 when done. */
 u16 func_80057FF8(NameEntry_80057FF8* m) {
     extern u8 D_8008D0AC[];
     u16 i;
@@ -2302,9 +2310,9 @@ extern u8 D_80097FE2;
 extern u8 D_80097FE4[];
 extern u8 D_80097FEC[];
 
-/* Text command (weapon upgrade menu): writes into the text the 8-character label for one stat
-   of the menu's weapon: next level, maxed, or no upgrades. Menu entry 0 is weapon 0, entry n
-   is weapon n + 1. */
+/* Text command (weapon upgrade menu): writes into the text the 8-character label for one stat of
+   the menu's weapon: its level counted from 1, maxed, or no upgrades. Menu entry 0 is weapon 0,
+   entry n is weapon n + 1. */
 s32 func_8005851C(MOJI_TASK* m) {
     u8 slot = m->script2[1];
     u16* row = D_8008D8EC[D_800989D4][slot];
@@ -2373,8 +2381,8 @@ void func_80058740(MOJI_TASK *m) {
     m->script = base + *(u16*)(base + m->xC2 * 2);
 }
 
-/* Text command: step pass of one menu entry: counts it, turns the menu on and clears this
-   task's cursor-moved bit. */
+/* Text command 0xD7: step pass of one menu entry: counts it, locks the pad off the entries until
+   the wait command, and clears this task's cursor-moved bit. */
 s32 func_80058788(MOJI_TASK *m) {
     u32 f = m->flags | 0x400800; /* f-before-n order pins the lui pair order */
     s32 n = m - Moji_work;
@@ -2477,8 +2485,9 @@ void func_800587F8(MenuEntry_800587F8* m) {
     m->script += 5;
 }
 
-/* Text command: waits for confirm or cancel in a menu and leaves the answer in Moji_flag
-   (0x40000000 and the cursor, or 0x20000000 and the last entry). */
+/* Text command 0xD9: waits for confirm or cancel in a menu and leaves the answer in Moji_flag
+   (0x40000000 and the cursor, or 0x20000000 and the last entry). It never moves on: the menu's
+   owner reads the answer. Hides the cursor mark while task 0 runs. */
 s32 func_80058AEC(MOJI_TASK* m) {
     s16 wait;
 
@@ -2516,8 +2525,8 @@ s32 func_80058C08(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command: calls the string that belongs to a scene flag if the flag is set, else a fixed
-   string. */
+/* Text command: calls the weapon's name if its owned flag (0x4C0 + weapon, given in the script) is
+   set, else an empty string. Flags index D_8008BAA4 directly, so the names start at row 0x4C0. */
 s32 func_80058C28(MOJI_TASK *m) {
     u16 sp = m->xC0;
     m->xC0 = sp + 1;
@@ -2530,7 +2539,7 @@ s32 func_80058C28(MOJI_TASK *m) {
     return 1;
 }
 
-/* Draw pass of the flag string call. */
+/* Draw pass of the weapon name call. */
 void func_80058CC8(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 3;
     if (Sce_flag_test((u16)func_80054410(m->script + 1))) {
@@ -2588,8 +2597,8 @@ void func_80058DEC(MOJI_TASK *m) {
 
 extern u8 D_80098851;
 
-/* Text command: step pass of one entry of a scrolling list: counts it, turns the menu on and
-   drops any marked row. */
+/* Text command: step pass of one entry of a scrolling list: counts it, locks the pad off the
+   entries until the wait command and drops any marked row. */
 s32 func_80058EA0(MOJI_TASK *m) {
     u32 f = m->flags | 0x402800; /* f-before-n order pins the lui pair order */
     s32 n = m - Moji_work;
@@ -2621,8 +2630,9 @@ typedef struct {
     u16 repeat;     /* 0xBC */
 } MenuEntry_80058F18;
 
-/* Draw pass of a scrolling list entry: blinks the marked row; on the highlighted one the pad
-   moves the cursor, and pushing past an edge scrolls by two rows (up to D_800989D4). */
+/* Draw pass of a scrolling list entry: blinks the marked row; on the highlighted one the pad moves
+   the cursor, and pushing past an edge scrolls by two items, one line of two columns (up to
+   D_800989D4). */
 void func_80058F18(MenuEntry_80058F18* m) {
     s16 before;
     s32 mask;
@@ -2778,8 +2788,9 @@ void func_80059530(MOJI_TASK *m) {
 
 extern u8 *D_8008CBA0[];
 
-/* Text command: calls the name string of a part: of list row n (parts list) or of equipped
-   slot n, where it also sets the byte before the command to mark the chosen slot. */
+/* Text command: calls the name string of a part: of list row n (parts list) or of equipped slot n.
+   For a slot it also sets the byte before the command, the argument of a colour command (0x89), to
+   3 on the chosen slot and 0 on the others. */
 s32 func_8005958C(MOJI_TASK *m) {
     s32 part;
 
@@ -2799,8 +2810,9 @@ s32 func_8005958C(MOJI_TASK *m) {
     return 1;
 }
 
-/* Draw pass of the part name call. Its mark test reads script[3], past the command, where the
-   step pass reads script2[2] (suspected fault of the original). */
+/* Draw pass of the part name call. Its colour test reads script[3], the command after it, where the
+   step pass reads script2[2], so it puts the chosen slot's colour back to 0 (a fault of the
+   original: the colour lasts one frame). */
 void func_80059660(MOJI_TASK *m) {
     s32 part;
 
@@ -2926,8 +2938,8 @@ s32 func_800598C8(MOJI_TASK* m) {
     return 0;
 }
 
-/* Text command: lists the six payments not yet complete (end mark 6) and jumps to the script
-   entry for how many there are. */
+/* Text command: lists the six payments not yet complete (City Hall, Bank, Police, Library and two
+   kinds of housing; end mark 6) and goes to the script entry for how many there are. */
 s32 func_80059B44(MOJI_TASK* m) {
     s32 n = 0;
     u8 entry;
@@ -2965,8 +2977,8 @@ s32 func_80059B44(MOJI_TASK* m) {
 
 extern s32 D_8008AF00[];
 
-/* Text command: writes what is still owed for one listed payment into the text and calls its
-   string (table D_8008CE5C). */
+/* Text command: writes what is still owed for one listed payment into the text and calls the name
+   of what it is for (table D_8008CE5C). */
 s32 func_80059D20(MOJI_TASK* m) {
     s32 slot = m->script2[1];
     u32 item = Moji_list_items[slot];
@@ -2986,7 +2998,7 @@ s32 func_80059D20(MOJI_TASK* m) {
     return 1;
 }
 
-/* Draw pass of the payment string call. */
+/* Draw pass of the payment name call. */
 void func_80059E24(MOJI_TASK *m) {
     s32 i = m->script[1];
     m->stack[m->xBE++] = m->script + 2;

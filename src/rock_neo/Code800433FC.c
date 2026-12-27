@@ -32,8 +32,9 @@ void func_800433FC(u8 *actor) {
     Sound_call2(0x96, actor + 0x14);
 }
 
-/* One frame of weapon 0's shot: ends after its 11 frames; on a touch spawns effect 0x84, moves
-   to the next mode and sets the owner's word at 0x198; else adds the hit again. */
+/* One frame of weapon 0's shot: ends when its 11 frames run out; on a touch spawns effect 0x84,
+   moves to the next mode and sets the owner's word at 0x198, which kicks the owner back; else adds
+   the hit again. */
 void func_800434F0(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800434F0;
     extern u8 *Obj_work_get();
@@ -65,8 +66,9 @@ void func_800435BC(void *shot) {
     Pl_shot_free(shot);
 }
 
-/* Puts the shot on the owner's muzzle of the side that fired and adds a hit capsule from last
-   frame's point to it; with 0x6000 or 0x4000 by the owner id. */
+/* Puts the shot on the owner's muzzle of the side that fired and adds a hit capsule to it from the
+   point at 0x2C: the muzzle itself on the first frame, the owner's position after that. The hit
+   word is 0x6000 or 0x4000 by the owner id. */
 void func_800435F8(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800435F8;
     extern void *Obj_work_get(u8);
