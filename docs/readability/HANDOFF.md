@@ -52,6 +52,10 @@ In words, on the day this was written:
 
 ## Who does what
 
+**CORRECTION, 2026-12-27:** the owner gave both halves to Claude. Every file is
+in lane `claude` now (`lanes.csv`), and there is no lane `chatgpt`. The table
+below and the section for ChatGPT are how it was planned before that.
+
 Every C file belongs to one lane (`docs/readability/lanes.csv`). A lane
 works in its own copy of the repository on its own branch.
 
