@@ -65,6 +65,14 @@ Say what you checked and how far. "Checked for four actors of class 0x20
 in three stages, not for the other classes" is the kind of sentence that
 makes a comment worth trusting.
 
+## Data names
+
+For a global, "callers" are users: read at least four uses in three
+different programs, and list every distinct declaration
+(`grep -rhn "\bNAME\b" LANE/src LANE/include | grep extern | sort | uniq -c`).
+The name must be true under each of them. A run of globals that are
+fields of one record gets one first word and consistent endings.
+
 ## Your report
 
 Counts for each verdict, the five disagreements that matter most with

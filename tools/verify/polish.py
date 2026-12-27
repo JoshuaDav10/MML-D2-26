@@ -3,6 +3,7 @@
     ./mml polish status [--lane NAME] [--worst N]
     ./mml polish check [FILE ...] [--draft COPY]
     ./mml polish lanes [--deal NAME,NAME ...]
+    ./mml polish copies | take | carry
 
 status  reads every C function the last verified build counted and says what a reader still
         has to fight in it: an address for a name, no comment, machine names for locals, fields
@@ -16,9 +17,14 @@ check   recompiles each C file given (default: the ones that differ from the las
         worker who may not edit the checkout. A changed header is a change to every file that
         includes it: check says so and tells you to run ./mml verify --staged.
 
+copies, take, carry
+        one reading for every copy of a stage function: see copies.py.
+
 lanes   prints who owns which files (docs/readability/lanes.csv). --deal writes that file for
         the main program: its files in address order, cut into one run of neighbours for each
         lane, so each lane gets whole subsystems and the runs are near the same size.
+        --deal-stages adds the stage, weapon and support programs, whole programs in name
+        order, weighed by what each lane will have to read once copies are counted once.
 
 docs/READABILITY.md has the standard and the way two workers share the work.
 """
@@ -390,8 +396,47 @@ def deal(rows, names):
     return dealt
 
 
-def lanes(args):
+def deal_stages(found, names):
+    """The stage, weapon and support programs in name order, cut into one run for each lane.
+
+    found is the groups of copies. A program weighs what its lane will read: the functions it
+    holds the first copy of. A program and the variants named after it (ST03 and ST03B) stay
+    together, and the runs are near the same weight."""
+    weight = collections.Counter()
+    for group in found:
+        weight[group[0][0]["archive"]] += int(group[0][0]["bytes"])
+        for row, _ in group:
+            weight[row["archive"]] += 0
+    total, seen, head, lane, dealt = sum(weight.values()), 0, None, names[0], {}
+    for archive in sorted(weight):
+        if head is None or not archive.startswith(head):
+            head, lane = archive, names[min(seen * len(names) // total, len(names) - 1)]
+        dealt[archive] = lane
+        seen += weight[archive]
+    return dealt
+
+
+def lanes(args, git=None):
     report, rows = ledger()
+    if args.deal_stages:
+        import copies  # it imports this module
+
+        names = [n for n in args.deal_stages.split(",") if n]
+        if len(names) < 2 or len(set(names)) != len(names):
+            raise ValueError("--deal-stages takes two or more different lane names, comma separated.")
+        owner = read_lanes()
+        if not owner:
+            raise ValueError("Deal the main program first: ./mml polish lanes --deal NAME,NAME")
+        base, _, _, verified = inputs(git)
+        by_archive = deal_stages(copies.groups(verified, copies.base_text(git, base)), names)
+        files = {r["source"]: by_archive[r["archive"]] for r in copies.stage_rows(verified)}
+        if set(files) & set(owner) and not args.again:
+            raise ValueError("Stage files are dealt already. Lanes are dealt once; --again replaces them.")
+        owner.update(files)
+        with LANES.open("w", newline="") as stream:
+            out = csv.writer(stream, lineterminator="\n")
+            out.writerow(["file", "lane"])
+            out.writerows(sorted(owner.items()))
     if args.deal:
         names = [n for n in args.deal.split(",") if n]
         if len(names) < 2 or len(set(names)) != len(names):
@@ -421,15 +466,21 @@ def lanes(args):
 
 def register(sub):
     p = sub.add_parser("polish", help="readability: measure it, deal it, check an edit kept the bytes")
-    p.add_argument("action", choices=("status", "check", "lanes", "vocabulary"))
+    p.add_argument("action", choices=("status", "check", "lanes", "vocabulary", "copies", "take", "carry"))
     p.add_argument("files", nargs="*", help="check: C files, default the ones that differ from HEAD")
-    p.add_argument("--draft", help="check: compile this copy in place of the one FILE")
+    p.add_argument("--draft", help="check: compile this copy in place of the one FILE; "
+                                   "take: the copy to take functions from")
+    p.add_argument("--only", help="take: only these functions, comma separated")
+    p.add_argument("--since", help="take: the commit the draft was made from (default HEAD)")
+    p.add_argument("--list", help="copies: write the functions to read, one of each group, to this file")
+    p.add_argument("--dry", action="store_true", help="carry: say what would be written, write nothing")
     p.add_argument("--all", action="store_true",
                    help="check: every C file changed since the last verified commit, committed or not")
     p.add_argument("--top", type=int, default=0, help="vocabulary: list this many names (default 30)")
-    p.add_argument("--lane", help="status: only this lane's files")
+    p.add_argument("--lane", help="status, copies, carry: only this lane's files")
     p.add_argument("--worst", type=int, default=0, help="status: list this many files with the most left")
     p.add_argument("--deal", help="lanes: deal the main program's files to these lanes")
+    p.add_argument("--deal-stages", help="lanes: deal the stage, weapon and support programs to these lanes")
     p.add_argument("--again", action="store_true", help="lanes: replace an existing deal")
 
 
@@ -441,4 +492,8 @@ def main(args, git):
         return check(args, git)
     if args.action == "vocabulary":
         return vocabulary(args)
-    return lanes(args)
+    if args.action in ("copies", "take", "carry"):
+        import copies  # it imports this module
+
+        return getattr(copies, args.action)(args, git)
+    return lanes(args, git)

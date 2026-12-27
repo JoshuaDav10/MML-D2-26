@@ -188,5 +188,22 @@ class Measure(unittest.TestCase):
         self.assertEqual(order, ["a"] * 5 + ["b"] * 5)
 
 
+class DealStages(unittest.TestCase):
+    def group(self, *members):
+        return [({"archive": a, "bytes": str(b)}, []) for a, b in members]
+
+    def test_a_program_weighs_what_it_is_the_first_copy_of_and_variants_stay_together(self):
+        found = [
+            self.group(("ARM01R", 100), ("ARM02R", 100)),
+            self.group(("ST03", 300), ("ST03B", 300)),
+            self.group(("ST03B", 50)),
+            self.group(("ST04", 400)),
+            self.group(("ST05", 100)),
+        ]
+        dealt = polish.deal_stages(found, ["a", "b"])
+        self.assertEqual(dealt, {"ARM01R": "a", "ARM02R": "a", "ST03": "a", "ST03B": "a",
+                                 "ST04": "a", "ST05": "b"})
+
+
 if __name__ == "__main__":
     unittest.main()

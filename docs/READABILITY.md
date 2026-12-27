@@ -253,3 +253,134 @@ about 2,900 for the reviewers. The lead's own share was not measured.
   the reviewers caught.
 - Raw offsets were left alone on purpose. They wait for one shared header
   for the object record, built from every worker's field evidence.
+
+## Added 2026-12-26: what the second wave showed
+
+Lane `claude`, the other 71 files and 431 functions of its half of the
+main program, and the 80 most-used data of the game.
+
+**How it ran.** Ten workers (Sonnet) on distinct files, one more (Opus) on
+the data. The player's file, 3,500 lines, went to two workers who each
+edited a whole copy but only their own half; the lead joined the top of
+one copy to the bottom of the other at a function boundary and checked
+the bytes of the result. Six second readers (Opus) then took two
+workers' lists each.
+
+**What the second reading found.** Of 474 names, 363 stood, 99 were
+renamed and 12 were marked as guesses. The readers also corrected three
+names the first wave had applied, about 180 one-line descriptions and
+comments in 27 files. The workers themselves replaced about fifty old
+comments that were wrong. An old comment in this code is wrong about one
+time in six: treat it as a claim.
+
+**What it cost.** About 8,000 model tokens a function, readers included,
+against about 6,500 in the first wave. The files were longer.
+
+**Faults found, and what changed.**
+
+- **The names tool dropped names.** A stage file that got names of its
+  own lost the main program's names in the same apply. `./mml names
+  check`, run right after the apply, said so before anything was
+  committed. The lead now runs it after every apply: it must report
+  nothing left to apply.
+- **The names tool missed a header.** The support program reaches its
+  menu record through a macro in a header, and a program's names went to
+  its C files only. The program no longer compiled, and the staged
+  verification refused the commit. A header now gets a program's name
+  when every program that includes it has a row giving the same name.
+- **A build step read a name's spelling.** The step that stands in for
+  the original assembler tells data outside the loaded program by how its
+  name starts (`D_8015C`, `D_80164`, `D_801F8` and three more). Three of
+  the new names were for such data; with them the main program came out
+  one instruction different, and the staged verification refused the
+  commit again. `./mml names` now refuses such a row. The three names
+  wait in `names/claude-notes.md` until that step reads a list instead.
+- **One address had two spellings.** Three stage programs pass the title
+  task to the task switcher as `D_80013420`, the data-style spelling of
+  `func_80013420`. The rename left that spelling behind, and once the
+  address had a name the build no longer made the old spelling up for
+  the stage program, which then did not link. Both spellings of a
+  main-program address now get the name.
+- All four faults were in the first register that named data and that
+  named anything outside the main program. Expect a new kind of row to
+  find a new fault, and apply the first of a kind alone. None of the
+  four reached a commit: the check after the apply caught one and the
+  staged verification the other three.
+- **An applied name can be wrong.** Three were. A later row of the
+  register corrects one (see "Names go through the register").
+- **Two workers will name the same thing.** Seven data were named twice,
+  with the same meaning and different words. The lead settles such words
+  before the second readers start and gives them the list; the settled
+  words are in the glossary.
+- **Data names need their declarations read.** A global is declared again
+  in every file that uses it, sometimes as one value and sometimes as a
+  vector. A name must be true under every declaration, so none of the
+  position names ends in `_x`.
+- **A data name inside a stage program has copies.** The copies of a
+  stage *function* in sibling programs get its name by themselves. Data
+  do not: add a row for each sibling program (ST0C, ST0CB, ST0CC).
+- **Some names cannot be applied yet.** The 17 functions that stay
+  assembly keep their listed names; six names proposed for them, and the
+  three data names above, are written in `names/claude-notes.md` instead.
+
+**Where the lane stands.** Every function in it has been read and carries
+a checked comment. What is left in these files is what the next two steps
+are for: the shared header that replaces raw offsets with field names,
+and names for the data that only one or two files use.
+
+## Added 2026-12-26: the stage code is read once for every copy
+
+The stage, weapon and support programs hold most of the game's
+functions, and most of them are there more than once: the same C in
+several programs, compiled at other addresses. `./mml polish copies`
+counts the readings needed once each group of copies is read once; it is
+well under half of the functions.
+
+**What a copy is.** Two functions are copies when their C is the same
+once every name that is an address (`func_80101234`, `D_8010BE8C`,
+`Actor_80104B40`) is replaced by its rank of appearance. A different
+constant makes a different function. The groups are fixed by the text of
+the last verified commit.
+
+**Who reads a group.** The lane that owns the file of the group's first
+copy, in the order of archive and address. `./mml polish copies --lane
+NAME --list OUT.csv` writes that lane's reading list: file, function,
+number of copies, lines. A lane leaves alone a function that is not on
+its list, even in its own files: the reader's edit will arrive there.
+
+**The unit is one function with the comment right above it.** A stage
+file is thousands of lines, so several workers edit copies of one file,
+each reading its own functions.
+
+```
+./mml polish take FILE --draft COPY --only A,B   # the lead takes a worker's functions from its copy
+./mml polish carry --lane NAME                   # every copy in the lane's files gets the same edit
+./mml polish check                               # as always, before the commit
+```
+
+`take` and `carry` check the bytes of every file they write and leave
+out a function that would change them, saying which. `carry` puts each
+copy's own addresses back, by rank. It will not carry a unit that names
+a stage address the copy has no counterpart for, so **a comment in stage
+code does not mention an address name unless the code under it uses that
+name**. A local type the reader adds is named after its function
+(`Life_80101000`) and gets each copy's own address.
+
+**What `carry` never does.** It never writes over a copy that was edited
+on its own. Two copies edited to different results are reported as READ
+TWICE and left for the lead. It carries units only: a type or a
+declaration outside the functions stays as it is in each file, so a unit
+that needs a changed one is left out of the copies by the byte check.
+
+**After a merge** the lead runs `./mml polish carry` without `--lane` in
+the main copy, so the copies in the other lane's files get the edit too.
+Carry before names are applied: it finds functions by the names of the
+last verified commit.
+
+**Stage lanes.** `./mml polish lanes --deal-stages NAME,NAME` dealt whole
+programs in name order, weighed by what each lane will read. A program
+and the variants named after it (ST03 and ST03B) are in one lane.
+
+Tried on the day it was written: one edited function in the ARM01R
+weapon program reached its six copies in four other weapon programs, each
+with its own table name, and all five files built to the verified bytes.

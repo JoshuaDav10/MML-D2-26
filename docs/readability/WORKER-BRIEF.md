@@ -110,6 +110,9 @@ rock_neo,D_800C356C,Player_weapon_now,Number of the weapon in the player's hand,
 - Style, from the names the game's own code has (`Sound_call2`,
   `Sce_flag_test`, `Obj_work_flag_change`): a subsystem word with a capital,
   then what it does in lower case with underscores.
+- No comma inside `what` (use `;` or `and`). A comma there moves every later
+  column, and one row of the second wave came out with `sure` set to a word
+  of its description.
 - `sure` is `yes` only when you read the body and at least two callers and
   they agree. Otherwise `guess`. If you cannot say what it does, write no
   row: the address stays, and that is honest.
