@@ -48,8 +48,9 @@ void func_800334C4(u8 *obj) {
     func_80033598(obj, &mtx);
 }
 
-/* Sets the scale of a large (24-part) object and of each of its parts back to 1.0 (0x20)
- * and sets flag 0x40 so that func_80033598 applies them. */
+/* Switches per-part scaling on for a large (24-part) object: sets flag 0x40, which makes
+ * func_80033598 apply these scales, and sets the whole-object scale and each part's scale
+ * to 1.0 (0x20). */
 void func_80033500(u8 *obj) {
     s32 i;
 
@@ -60,8 +61,8 @@ void func_80033500(u8 *obj) {
     obj[6] |= 0x40;
 }
 
-/* func_80033500 for a 13-part object: whole-object and per-part scales back to 1.0 (0x20),
- * flag 0x40 set so that they are applied. */
+/* func_80033500 for a 13-part object: switches per-part scaling on (flag 0x40) and sets the
+ * whole-object and per-part scales to 1.0 (0x20). */
 void func_8003354C(u8 *obj) {
     s32 i;
 

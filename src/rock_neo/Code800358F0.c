@@ -97,8 +97,8 @@ s32 func_800358F0(u8 *player) {
     return 0;
 }
 
-/* Among enemies within `range`, returns the one best in line with the object's aim (heading plus the
-   turn at 0x116): dot product at least `limit`. A large enemy that beats it wins. Or 0. */
+/* Among actors within `range`, returns the one best in line with the object's aim (heading plus the
+   turn at 0x116): dot product at least `limit`. A big actor that beats it wins. Or 0. */
 void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80035C90;
     typedef struct { s32 vx, vy, vz, pad; } Vec_80035C90;
@@ -188,8 +188,9 @@ void *func_80035C90(u8 *self, s32 turn, u32 range, s32 limit) {
     return result;
 }
 
-/* Each frame, stores in every enemy, large enemy and map object its squared ground distance to each
-   of the two player records, or -1 when too far. */
+/* Each frame, stores in every actor, big actor and object of the shot pool at D_8009CF88
+   (enemy shots and other small things) its squared distance along the ground, height ignored, to each of the two
+   player records, or -1 when too far. */
 void func_8003606C(void) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_8003606C;
     typedef struct { u8 flags; u8 pad1[0x13]; SVec_8003606C pos; u8 pad1c[0x5D8]; } Player_8003606C;
@@ -258,7 +259,8 @@ void func_8003606C(void) {
 }
 
 /* Returns the work record of an object id (the byte at offset 1 of a record), or 0. The id's high bits
-   give the table: players, shots, enemies, large enemies, map objects and three more. */
+   give the pool: players, player shots, actors, big actors, shots, effects, event works and small
+   objects (docs/readability/GLOSSARY.md). */
 void *func_80036294(s32 id) {
     typedef struct { u8 b[0x5F4]; } Pl_80036294;
     typedef struct { u8 b[0x10C]; } R10C_80036294;

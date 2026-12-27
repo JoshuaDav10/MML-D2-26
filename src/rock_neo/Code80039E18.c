@@ -89,7 +89,8 @@ M2C_UNK func_80039E50() {
     }
 }
 
-/* Starts a scripted camera shot: saves and sets two scene bytes (0 = 1, 1 = 0xFF), then moves the
+/* Starts a scripted camera shot: marks a scene as running but with no routine (saves Scene_work bytes
+   0 and 1, then sets them to 1 and 0xFF; func_80039E18 puts them back), then moves the
    camera to look at `target` from the given distance, angle and pitch. */
 void func_80039FAC(void *target, s32 distance, s32 angle, s32 pitch) {
     /* The flag is Scene_work[1]. The original declares Scene_work as an array or a large struct. This

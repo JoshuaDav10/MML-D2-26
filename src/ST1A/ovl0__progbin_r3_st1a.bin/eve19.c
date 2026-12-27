@@ -24,7 +24,7 @@ typedef struct CHECK_BLOCK {
 typedef struct SVECTOR_ { s16 vx, vy, vz, pad; } SVECTOR_;
 
 extern struct { u8 pad0[0x14]; SVECTOR_ pos; } Player_work[]; /* base 0x800B51B0, pos @ +0x14 = 0x800B51C4 */
-extern u8 D_800A395F; /* Camera_work.routine_3 (splat name; Camera_work base not yet carved) */
+extern u8 D_800A395F; /* byte 7 of the camera record at D_800A3958: its routine_3 (splat name) */
 void Swing_Camera2(s32 a, s32 b, s32 c, SVECTOR_ *p);
 
 extern void (*eve19_move_tbl[])(EVE_WORK *evp);

@@ -31,9 +31,11 @@ void func_80032538(u8 *actor, s16 unused) {
     func_80033A28(actor);
 }
 
-/* Builds the matrices and positions of the player's fifteen parts from the pose in the
- * scratchpad. The half word at +0x106 takes the body and/or either group of three
- * parts from the second track's pose instead. */
+/* Builds the matrices and positions of the player's fifteen parts from the poses in the
+ * scratchpad. The half word at +0x106 picks the track for the upper parts: 1, 2 and 3 all
+ * take the body (parts 0 and 1) from the second track, with parts 2-4 (1), parts 5-7 (2)
+ * or both groups (3). Any other value uses the main track. Parts 8-14 and the root offset
+ * always come from the main track. */
 void func_800325D4(u8 *obj) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800325D4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800325D4;

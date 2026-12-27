@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Puts the loaded room's fog back: far colour, fog distance and the depth shading block.
+/* Puts the loaded area's fog back: far colour, fog distance and the depth shading block.
    No caller found in the C. */
 void func_80036B40(void) {
     typedef struct { u8 b[0x28]; } Light_80036B40;
@@ -181,7 +181,7 @@ s32 func_80036D40(void *slot) {
 #undef probe
 }
 
-/* Loads a room's look: 32 block looks (8 bytes each), then 0x28 bytes of depth shading (a palette
+/* Loads an area's look: 32 block looks (8 bytes each), then 0x28 bytes of depth shading (a palette
    choice per depth slice, far colour, mode byte and fog distance). */
 void func_800371A0(u8 *blockLooks, u8 *settings) {
     typedef struct { s16 m[16]; u8 r, g, b, mode; u16 fogNear; u16 pad26; } Light_800371A0;
@@ -260,7 +260,7 @@ void func_80037534(u8 *actor) {
 }
 
 /* Refills the ammo of the weapon whose number is at player 0x172, from its current level's row.
-   The support programs call it. */
+   The support programs call it on a weapon change, and the player setup after loading a save. */
 void func_80037594(void) {
     typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;
     extern u8 Player_work[];

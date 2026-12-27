@@ -21,9 +21,10 @@ void func_80032304(u8 *actor, s32 index, s32 step) {
 void func_800329D4(StageAnimActor *actor);
 void func_800325D4(StageAnimActor *actor);
 
-/* One frame of the player's main animation track. When the step's time runs out: go to
- * the next step, or for a negative `next` either hold (-1) or jump to step next & 0x7F.
- * Then unpacks the pose and builds the player model. */
+/* One frame of the player's main animation track, shown at once. When the step's time runs
+ * out: go to the next step, or for a negative `next` either hold (-1) or jump to step
+ * next & 0x7F. Every frame it then unpacks the pose of both tracks (func_800329D4) and
+ * builds the player's part matrices (func_800325D4). */
 void func_8003234C(StageAnimActor *actor) {
     StageAnimStep *step = actor->step;
 

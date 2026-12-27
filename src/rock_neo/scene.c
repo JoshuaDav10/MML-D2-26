@@ -105,7 +105,9 @@ void func_8001D854(u8 fades) {
 }
 
 /* Non-zero while the disc drive reports that it is reading (status bit 0x20).
- * Scenes wait on this after starting a voice or movie track. */
+ * Scenes wait on this after starting a voice or movie track. The status byte is
+ * refreshed only while such a track is streaming, so this is no test for an
+ * ordinary file load. */
 s32 func_8001D878(void) {
     return D_80098AB8[0] & 0x20;
 }
@@ -145,8 +147,10 @@ void func_8001D8C0(s32 loaded) {
     }
 }
 
-/* Clears scene state on entering a stage; unless this is a loaded game, also the
- * 16 words at D_800BE438 (meaning unknown). */
+/* On entering a stage, clears the first four bytes of Scene_work (running flag and
+ * scene number among them) and the three words at D_800989F8, the first of which
+ * stages hand to their area routines. Unless this is a loaded game, also clears
+ * the 16 words at D_800BE438 (meaning unknown). */
 void func_8001D928(s32 loaded) {
     s32 *word;
     s32 i;
@@ -335,7 +339,8 @@ s32 func_8001DDC0(u8 *bytes) {
 }
 
 /* Starts scene number `scene`: marks a scene as running and clears its clocks,
- * cues and actor slots. Does nothing when the player's life is negative. */
+ * cues and the 16 actor slots of Scene_work. Does nothing when the player's life
+ * is negative. */
 void func_8001DDE4(u8 scene) {
     s32 i;
 
@@ -381,7 +386,8 @@ zero:
 void func_8001DEDC(void) {}
 
 /* Empties the 32 scene actor slots (D_800ACD40, cleared from the last one down)
- * and the mask of slots waiting to run. Stages call it as they are entered. */
+ * and the mask of slots whose actor can still be removed (D_800988E8). It only
+ * forgets the actors, it does not release them. Stages call it as they set up. */
 void func_8001DEE4(void) {
     s32 *slot;
     s32 i;
@@ -396,7 +402,8 @@ void func_8001DEE4(void) {
 
 /* Spawns every actor in a table of scene entries, records each in the actor
  * table (D_800ACD40), clears the bit 0x20 of actor[6] that spawning set, and
- * marks its slot as waiting for a first run (func_8001E068, func_8001E20C). */
+ * marks its slot in D_800988E8, so that func_8001E20C or func_8001E068 can remove
+ * the actor later. */
 void func_8001DF10(SCE_TBL *table) {
     s16 i;
     u8 *entry;
@@ -429,8 +436,11 @@ void func_8001DFEC(u8 **table, s32 n) {
     D_800988E8 |= 0x80000000 >> slot;
 }
 
-/* Runs once, for every slot still waiting, the actor's own routine from the
- * stage's tables (chosen by the actor's class and kind), then unmarks it. */
+/* Removes every actor still marked in D_800988E8 (those spawned from a table): sets
+ * its state (actor[8]) to 2, calls its own routine from the stage's tables once,
+ * and unmarks the slot. In the four class 0x20 actors checked (ST08, ST12, ST19)
+ * state 2 only releases the slot (func_80031824); the other classes were not
+ * checked. Class 0x20 kind 0x10 is released directly. */
 void func_8001E068(void) {
     typedef void (*Handler_8001E068)(u8 *);
     s32 func_8002FE74(u32);
@@ -474,8 +484,9 @@ void func_80031824(u8 *);
 /* Scratchpad holds handler tables. Types 0x40 and 0x20 use a second index. */
 typedef void (*SceneHandler)(u8 *);
 
-/* The same as func_8001E068 for one slot; nothing happens if that slot is not
- * waiting. Scratchpad 0x1F800058-6C holds the stage's routine tables. */
+/* Removes the table-spawned actor of one slot, as func_8001E068 does for all;
+ * nothing happens if the slot is not marked. Stages use it to drop actors that the
+ * story no longer needs. Scratchpad 0x1F800058-6C holds the stage's routine tables. */
 void func_8001E20C(s8 slot) {
     u8 *actor;
 
@@ -539,8 +550,9 @@ void func_8001E3F0(s16 deed) {
     func_800179FC();
 }
 
-/* Sets the lock flags of object n of a stage: 0x7E0+n locked, and 0x7C0+n locked
- * with no message (see func_800519E4). Unlocking clears both. */
+/* Sets the lock flags of exit n of a stage: 0x7E0+n locked, and 0x7C0+n locked
+ * with no message. Unlocking clears both. func_800519E4 tests them when the player
+ * tries an exit, and also tests number 0, so `object` 0 locks every exit. */
 void func_8001E460(s32 object, s32 locked, s32 silent) {
     if (locked != 0) {
         Sce_flag_on(object + 0x7E0);
@@ -554,7 +566,7 @@ void func_8001E460(s32 object, s32 locked, s32 silent) {
     Sce_flag_off(object + 0x7C0);
 }
 
-/* Applies a list of up to 8 lock states: object numbers (0 ends the list) and,
+/* Applies a list of up to 8 exit lock states: exit numbers (0 ends the list) and,
  * for each, bit 0 locked, bit 1 silent, or 0xFF to leave it alone.
  * The two-armed `if (i)` is there for the match. */
 void func_8001E4C4(u8 *objects, u8 *states) {
@@ -1155,8 +1167,9 @@ unknown_t func_8001F3C8(void) {
 
 void func_8002FBF4(void);
 
-/* Loads disc file `no`; on request first runs func_8002FBF4 (clears the old
- * objects, it appears) and records the file as the loaded area file. */
+/* Loads disc file `no`; on request first closes the live objects whose model data
+ * lies below 0x80190000 (func_8002FBF4), and records the file as the loaded area
+ * file. */
 void func_8001F580(u16 no, s32 clear, s32 record) {
     u16 keep = no; /* the distinct u16 copy is load-bearing: s32 keep gets
                       merged back into no's register (one callee-save short) */
@@ -1252,7 +1265,8 @@ extern s16 D_800981C0;
 extern s16 D_800981C2;
 s32 Sce_flag_test(s32 flagno);
 
-/* Stage 0x03's file list: the stage file and three area files, by story phase. */
+/* Stage 0x03's file list: the stage file and three area files, by story phase. In
+ * phase 0 flag 0xC picks the stage file and the area files keep their defaults. */
 void func_8001F828(void) {
     s32 file;
 
@@ -1364,7 +1378,8 @@ void func_8001F9AC(void) {
     D_800981E2 = out;
 }
 
-/* Stage 0x06's first and third area files, by story phase (third: flag 0x630). */
+/* Stage 0x06's first area file, by story phase; in phase 0 also the third one, by
+ * flag 0x630. */
 void func_8001FA94(void) {
     s8 v = Game_work.x52;
     s16 out;

@@ -80,8 +80,9 @@ s32 func_8003A218(s32 angle) {
     return diff;
 }
 
-/* Like func_80039E50, but the move starts from the saved view (D_80098678 onward) instead of the
-   current one: a blend from there back behind the player. */
+/* Like func_80039E50, but the move starts from the last view drawn (D_80098678 onward, rewritten each
+   time func_80037FB4 builds the view) instead of the game camera's own values. Used after a scripted
+   camera: a blend from its last view back behind the player. */
 void func_8003A264(void) {
     typedef struct { s32 x, y, z, pad; } Vector_8003A264;
     typedef struct {

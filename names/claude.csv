@@ -1,1 +1,184 @@
 archive,old,new,what,sure
+rock_neo,func_8001D854,Sound_fade_request,Posts fade request bits to the sound driver,yes
+rock_neo,func_8001D878,Cd_reading_check,Non-zero while the drive reports reading; refreshed only while a voice or movie is streaming,yes
+rock_neo,func_8001D888,Cd_read_wait,Waits until the disc queue is empty,yes
+rock_neo,func_8001D8C0,Sce_flag_init,Clears story flags or loads them from the save,guess
+rock_neo,func_8001D928,Sce_work_reset,Clears the scene running flag and number and three stage words; and 16 more words unless a save was loaded,guess
+rock_neo,func_8001D974,Sce_phase_advance,Advances the pending story phase (Game_work.x53),guess
+rock_neo,func_8001D990,Sce_event_update,Per frame: starts and runs scene events,guess
+rock_neo,func_8001DDE4,Sce_event_start,Starts scene number N; does nothing when the player's life is negative,yes
+rock_neo,func_8001DE84,Sce_skip_check,True when a skippable scene gets the skip button,yes
+rock_neo,func_8001DEE4,Sce_actor_tbl_clear,Empties the 32 scene actor slots and the mask of removable ones without releasing the actors,yes
+rock_neo,func_8001DF10,Sce_actor_spawn_table,Spawns a whole table of scene entries into the actor table,yes
+rock_neo,func_8001E068,Sce_actor_remove_all,Removes every table-spawned actor that is still marked in the mask,yes
+rock_neo,func_8001E20C,Sce_actor_remove,Removes one table-spawned actor by running its own routine in state 2,yes
+rock_neo,func_8001E390,Sce_flag_pick_2E0,Keeps only one of flags 0x2E0-0x2EB on,yes
+rock_neo,func_8001E3F0,Sce_karma_add,Adds a signed table entry to the meter at Game_work.x60 (deeds meter),guess
+rock_neo,func_8001E460,Sce_exit_lock_set,Sets or clears the lock flags of a stage exit; number 0 locks every exit,yes
+rock_neo,func_8001E4C4,Sce_exit_lock_set_list,Applies a list of up to 8 exit lock states,yes
+rock_neo,func_8001E550,Sce_camera_apply,Places the view from the scripted camera,guess
+rock_neo,func_8001E6C0,Sce_camera_start,Takes the camera over for a scene with a given origin,yes
+rock_neo,func_8001E7E4,Sce_camera_eye_set,Sets scripted camera eye position (no caller),guess
+rock_neo,func_8001E810,Sce_camera_angle_set,Sets scripted camera angles (no caller),guess
+rock_neo,func_8001E83C,Vec_heading_coords,Heading from one ground point to another given as four coordinates; 0x1000 is a full turn,yes
+rock_neo,func_8001E968,Sce_actor_alloc,Takes a free actor of a class and records it in a scene slot,guess
+rock_neo,func_8001EAE8,Sce_actor_spawn,Spawns the actor described by a 0x14-byte scene entry,yes
+rock_neo,func_8001EB98,Sce_actor_spawn_unslotted,Spawns a scene entry without keeping it in a scene slot,yes
+rock_neo,func_8001EC0C,Sce_camera_move,Per frame: runs the scene camera script and applies camera speeds,yes
+rock_neo,func_8001F070,Sce_cue_update,Per frame: advances scene clocks and takes the next cue when due,yes
+rock_neo,func_8001F158,Sce_cue_next,Moves to the next scene cue at once,yes
+rock_neo,func_8001F1DC,Sce_cue_reset,Zeroes cue/shot/part clocks and numbers,yes
+rock_neo,func_8001F20C,Sce_script_set,Sets a scene's cue list and camera script,yes
+rock_neo,func_8001F23C,Sce_stage_load,Loads the current stage and resets per-stage state,yes
+rock_neo,func_8001F3C8,Sce_area_enter,Loads and sets up an area of the stage,yes
+rock_neo,func_8001F580,Sce_file_load,Loads a disc file; can first close objects using the old models and record it as the area file,guess
+rock_neo,func_8001F5E4,Pl_equip_file_load,Loads the files for the player's equipment if changed,guess
+rock_neo,func_8001F6C4,Sce_next_area_seek,Queues the disc towards the destination's file at an exit,guess
+rock_neo,func_8001F740,Sce_file_list_set,Builds the stage's disc file list for the story so far,yes
+rock_neo,func_8001F798,Sce_file_list_reset,Copies a stage's default file list to the live one,yes
+rock_neo,func_8001F820,Sce_file_list_keep,Empty per-stage file list hook,guess
+rock_neo,func_8001F828,Sce_file_list_st03,Stage 0x03 changes to its disc file list by story phase and flag 0xC,yes
+rock_neo,func_8001F8DC,Sce_file_list_st04,Stage 0x04 changes to its disc file list by story phase and flags 6 and 0x59,yes
+rock_neo,func_8001F9AC,Sce_file_list_st05,Stage 0x05 changes to its disc file list by story flags first and then story phase,yes
+rock_neo,func_8001FA94,Sce_file_list_st06,Stage 0x06 changes to its disc file list by story phase and flag 0x630,yes
+rock_neo,func_8001FB24,Sce_file_list_st07,Stage 0x07 changes to its disc file list by story phase,yes
+rock_neo,func_8001FB54,Sce_file_list_st08,Stage 0x08 changes to its disc file list by story phase,yes
+rock_neo,func_8001FB8C,Sce_file_list_st0A,Stage 0x0A changes to its disc file list by story phase,yes
+rock_neo,func_8001FBC4,Sce_file_list_st0B,Stage 0x0B changes to its disc file list by story phase and flags 0x1B and 0x1C,yes
+rock_neo,func_8001FC50,Sce_file_list_st0C,Stage 0x0C changes to its disc file list by story phase and flag 0x30,yes
+rock_neo,func_8001FCA4,Sce_file_list_st0D,Stage 0x0D changes to its disc file list by story phase,yes
+rock_neo,func_8001FCE4,Sce_file_list_st0F,Stage 0x0F changes to its disc file list by story phase,yes
+rock_neo,func_8001FD3C,Sce_file_list_st10,Stage 0x10 changes to its disc file list by story phase,yes
+rock_neo,func_8001FD90,Sce_file_list_st11,Stage 0x11 changes to its disc file list by story phase,yes
+rock_neo,func_8001FDE4,Sce_file_list_st1B,Stage 0x1B changes to its disc file list by story phase,yes
+rock_neo,func_8002F9C4,Obj_model_set,Looks the object up in the model list at 0x8016C000 by pool class and kind and sets its model and motion and texture pointers,yes
+rock_neo,func_8002FE74,Obj_class_from_id,Returns the pool class of an object id byte,yes
+rock_neo,func_8002FEA4,Obj_move_by_heading,Moves an object forward/up/side relative to its heading,yes
+rock_neo,func_8002FF34,Pl_move_saved_pos,Same move applied to the player's saved position at 0x428,guess
+rock_neo,func_8002FFC4,Vec_move_by_heading,Moves a 16.16 position by a heading-relative offset and rounds it to s16,yes
+rock_neo,func_80030058,Vec_offset_by_heading,Turns a forward/up/side offset to a heading; returns 16.16,yes
+rock_neo,func_80030150,Vec_fixed_to_short,Rounds three 16.16 values to three s16,yes
+rock_neo,func_800301A8,Vec_rotate_about,Rotates a position about a centre by a matrix,yes
+rock_neo,func_80030254,Obj_distance,3D distance between two objects' positions,yes
+rock_neo,func_800302E4,Vec_distance,3D distance between two s16 points,yes
+rock_neo,func_80030374,Vec_distance_xz,Ground-plane distance between two s16 points,yes
+rock_neo,func_800303CC,Vec_distance_xz_sq,Squared ground-plane distance,yes
+rock_neo,func_80030418,Obj_aim_bearing_flags,View-angle flags of a target from the viewer's heading,yes
+rock_neo,func_80030628,Obj_bearing_flags_heading,View-angle flags using a given heading,yes
+rock_neo,func_8003081C,Vec_bearing_flags,Behind / ahead-in-sideways-angle flags between two points,guess
+rock_neo,func_80030934,Obj_throw_at,Throws an object at the target's aim point (target + 0xC4) with gravity 0x100,yes
+rock_neo,func_80030968,Obj_throw_at_gravity,Throws an object at the target's aim point (target + 0xC4) with the given gravity,yes
+rock_neo,func_800309E0,Vec_throw_velocity,Ballistic velocity and flight time between two points,yes
+rock_neo,func_80030CB8,Obj_throw_pitch,Launch pitch between objects with gravity 0x100,guess
+rock_neo,func_80030CF0,Obj_throw_pitch_gravity,Launch pitch between objects with given gravity,guess
+rock_neo,func_80030D30,Vec_throw_pitch,Launch pitch between two points under gravity; 0 is level,yes
+rock_neo,func_80030EE8,Obj_aim_velocity,Sets straight-line velocity and flight time toward a point,yes
+rock_neo,func_800310CC,Vec_heading_fixed,Ground-plane heading between 16.16 positions,yes
+rock_neo,func_80031198,Vec_heading,Ground-plane heading between s16 points,yes
+rock_neo,func_80031268,Vec_heading_ratan,Same heading via ratan2; unmasked,yes
+rock_neo,func_8003129C,Vec_pitch,Pitch from one point toward another; 0xC00 is level,yes
+rock_neo,func_80031324,Obj_part_break_off,Makes a loose object from one part of a big actor (it reads the part matrices at 0x240),guess
+rock_neo,func_80031418,Actor_alloc,"Takes a free slot of the actor pool (16 of 0x3C0 bytes, class 0x20) or returns 0",guess
+rock_neo,func_80031498,Big_actor_alloc,"Takes a free slot of the big actor pool (4 of 0x5A4 bytes, class 0x40) or returns 0",guess
+rock_neo,func_80031518,Shot_alloc,"Takes a free slot of the shot pool (32 of 0x10C bytes, class 0x60) or returns 0",guess
+rock_neo,func_80031598,Pl_shot_alloc,"Takes a free slot of the player's shot pool (16 of 0x10C bytes, class 0x10) or returns 0",yes
+rock_neo,func_80031618,Effect_alloc,"Takes a free slot of the effect pool (64 of 0x48 bytes, class 0x80) or returns 0",guess
+rock_neo,func_800316BC,Eve_work_alloc,"Takes a free event work (16 of 0x24 bytes, class 0xC0) or returns 0; Close_EVE_WORK frees one",yes
+rock_neo,func_80031734,Small_obj_alloc,"Takes a free slot of the small object pool (32 of 0x50 bytes, class 0xE0) or returns 0",guess
+rock_neo,func_800317AC,Small_obj_alloc_at,Takes a given slot of the small object pool,guess
+rock_neo,func_80031824,Actor_free,Asks for an actor slot to be released; Obj_free_commit carries it out,guess
+rock_neo,func_8003187C,Big_actor_free,Asks for a big actor slot to be released,guess
+rock_neo,func_800318D8,Shot_free,Asks for a slot of the shot pool to be released,guess
+rock_neo,func_80031930,Pl_shot_free,Asks for a slot of the player's shot pool to be released,yes
+rock_neo,func_80031988,Effect_free,Asks for an effect slot to be released,guess
+rock_neo,func_80031A4C,Small_obj_free,Asks for a small object slot to be released,guess
+rock_neo,func_80031AA4,Obj_free_commit,Frees every slot whose release was asked for,yes
+rock_neo,func_80031BEC,Vec_turn_step,Signed heading step from one point toward another: the rate or the whole gap once it is under twice the rate,yes
+rock_neo,func_80031CA4,Vec_pitch_step,Signed pitch step from one point toward another: the rate or the whole gap once it is under twice the rate,yes
+rock_neo,func_80031D5C,Angle_turn_step,Signed step from a current angle toward a target angle limited by a rate,yes
+rock_neo,func_80031DCC,Vec_facing_check_fixed,Each side is inside the other's facing window (16.16 positions),guess
+rock_neo,func_80031E60,Vec_facing_away_check_fixed,Direction from one object to another is inside both facing windows (seen from behind),guess
+rock_neo,func_80031EF0,Vec_facing_check,Same as Chk_facing_cones for s16 positions,guess
+rock_neo,func_80031F84,Hit_side_calc,Side of a hit and a heading for the reaction: away from the source for a front hit and turned to the side otherwise,guess
+rock_neo,func_800320B8,Pl_anim_set,Starts an animation on the player's main track and builds the model,yes
+rock_neo,func_800321C8,Pl_anim2_set,Starts an animation on the player's second track,yes
+rock_neo,func_800322A8,Obj_anim_set,Starts an object's animation at a step and unpacks the pose and builds the model (yaw only),yes
+rock_neo,func_80032304,Obj_anim_set_pose,Starts an object's animation at a step and unpacks the pose without building matrices,yes
+rock_neo,func_8003234C,Pl_anim_step,One frame of the player's main animation track; also unpacks the pose and builds the model,guess
+rock_neo,func_800323FC,Pl_anim2_step,One frame of the player's second animation track,guess
+rock_neo,func_80032488,Obj_anim_step,Advances an object's animation one frame and unpacks and builds the model (yaw only),yes
+rock_neo,func_80032538,Obj_anim_step_pose,Advances an object's animation one frame and unpacks the pose only,yes
+rock_neo,func_800325D4,Pl_model_build,Builds the player's 15 part matrices from the unpacked poses,yes
+rock_neo,func_800329D4,Pl_pose_unpack,Unpacks the player's two animation tracks into the scratchpad,yes
+rock_neo,func_800331A0,Pl_part_build,Builds one player part matrix and position,guess
+rock_neo,func_800333B4,Mtx_stack_push,Pushes a matrix on the matrix stack,yes
+rock_neo,func_8003340C,Mtx_stack_pop,Pops the matrix stack into a matrix,yes
+rock_neo,func_8003346C,Obj_model_build_yaw,Builds the joint matrices with a root from the heading,yes
+rock_neo,func_800334C4,Obj_model_build_rot,Builds the joint matrices with a root from all three angles,yes
+rock_neo,func_80033500,Obj_part_scale_init_big,Switches per-part scaling on and sets the whole and per-part scales of a 24-part object to 1.0,guess
+rock_neo,func_8003354C,Obj_part_scale_init,Switches per-part scaling on and sets the whole and per-part scales of a 13-part object to 1.0,yes
+rock_neo,func_80033598,Obj_model_build,Builds joint matrices and positions from a root matrix and the pose,yes
+rock_neo,func_80033A28,Obj_pose_unpack,Unpacks the current animation frame into the scratchpad pose,yes
+rock_neo,func_80033D80,Mtx_child_build,Parent matrix moved by an offset and turned by a rotation (no caller found),guess
+rock_neo,func_80033F04,Vec_turn_toward,Turns a direction vector toward a wanted one by a limited angle,yes
+rock_neo,func_800341BC,Hit_sphere_add,Adds one hit sphere for this frame with the attack it carries and the owner's hit words,yes
+rock_neo,func_8003430C,Hit_capsule_add,Adds a two-ended hit sphere (capsule) for this frame,yes
+rock_neo,func_8003450C,Hit_run,Fires requested shots and picks the target and then tests every pair of hit spheres,guess
+rock_neo,func_800346AC,Hit_pair_check,Tests two hit entries and passes attack and damage to both owners,guess
+rock_neo,func_80034EB8,Shot_fire_update,Picks the lock target and spawns the shot for each weapon asked to fire,guess
+rock_neo,func_8003545C,Homing_slot_alloc,Claims a homing slot so a target keeps sending a shot its position,guess
+rock_neo,func_800358F0,Target_nearest,Work record of the nearest seen target around the player,guess
+rock_neo,func_80035C90,Target_find_ahead,Enemy best in line with an object's aim,guess
+rock_neo,func_8003606C,Obj_player_dist_update,Stores squared ground distance to both player records in enemies and effects and enemy shots,guess
+rock_neo,func_80036294,Obj_work_get,Work record of an object id,yes
+rock_neo,func_80036478,Sight_probe_init,Sets up a sight probe record (table row and eye height),yes
+rock_neo,func_8003648C,Sight_probe_check,Flies a sight probe to the player and checks it is ahead of the actor's own heading,yes
+rock_neo,func_800364B0,Sight_probe_check_heading,Flies a sight probe to the player and checks it is ahead of a given heading,yes
+rock_neo,func_8003697C,Draw_scale_1,Sets world scale shift 0 with its draw limits and fog,guess
+rock_neo,func_800369C0,Draw_scale_2,Sets world scale shift 1 with its draw limits and fog,guess
+rock_neo,func_80036A1C,Draw_scale_4,Sets world scale shift 2 with its draw limits and fog,guess
+rock_neo,func_80036B40,Fog_restore,Reapplies the loaded area's fog and depth shading,guess
+rock_neo,func_80036C50,Target_sight_queue,Queues a line of sight check from the player to a target,guess
+rock_neo,func_80036D40,Target_sight_step,Runs one of the player's four sight probes,guess
+rock_neo,func_800371A0,Area_look_load,Loads an area's block looks and depth shading and fog,yes
+rock_neo,func_80037440,Shot_weapon_ready,Whether the weapon may have another shot alive,guess
+rock_neo,func_80037534,Weapon_slots_reset,Clears the sixteen weapon slots and fills their ammo,guess
+rock_neo,func_80037594,Weapon_ammo_refill,Refills the ammo of the weapon at player 0x172 on a weapon change or after loading a save,guess
+rock_neo,func_80037694,Shot_hit_check,A shot's touch and map test for one frame; also damages a breakable block it strikes,yes
+rock_neo,func_80037738,Map_break_hit,Damages the breakable block named by a map hit code,yes
+rock_neo,func_8003777C,Map_break_damage,Takes life off a breakable block,yes
+rock_neo,func_80037818,Map_break_burst,Destroys a breakable block with debris,guess
+rock_neo,func_80039820,Camera_reset,Snaps the camera to the normal view behind the player,yes
+rock_neo,func_80039E18,Camera_shot_end,Ends a scripted camera shot,yes
+rock_neo,func_80039E50,Camera_return,Starts a camera move back behind the player,guess
+rock_neo,func_80039FAC,Camera_shot_start,Starts a scripted camera shot of a point and marks a scene as running,yes
+rock_neo,func_80039FFC,Camera_move_to,Starts a camera move to a held view,guess
+rock_neo,func_8003A13C,Camera_in_move,True while a camera move is still blending,yes
+rock_neo,func_8003A154,Camera_angle_follow,Next camera angle as it turns toward a target angle,guess
+rock_neo,func_8003A218,Camera_angle_gap,Short-way distance between an angle and the camera's,guess
+rock_neo,func_8003A264,Camera_return_from_last,Camera move back behind the player starting from the last view drawn,guess
+rock_neo,func_8003A3B4,Map_blocks_init,Gives each map block its life word and lights the models,guess
+rock_neo,func_8003A480,Light_bake_defaults,Sets the default baked lighting,guess
+rock_neo,func_8003A538,Light_bake_map,Bakes light into every loaded model,guess
+rock_neo,func_8003A744,Light_bake_fixed_model,Bakes light into the model at 0x801F6030,guess
+rock_neo,func_8003A918,Light_bake_faces,Bakes light into one face list,yes
+rock_neo,func_8003AC24,Model_find,Address of the loaded model with an id,yes
+rock_neo,func_8003AC9C,Map_block_model_set,Swaps a map block's model by id,yes
+rock_neo,D_80088FA8,Sce_event_check_tbl,Per stage routine that may start a scene,guess
+rock_neo,D_80089024,Sce_event_tbl,Routine per scene number,yes
+rock_neo,D_800891B4,Sce_karma_tbl,Signed deed values added to Game_work.x60,guess
+rock_neo,D_80089248,Sce_file_copy_tbl,"Per stage {count, default list, live list}",yes
+rock_neo,D_800893BC,Sce_file_list_tbl,Per stage s16 list: [0] stage file then one per area (-1 none),yes
+rock_neo,D_800899AC,Sight_probe_table,Sight probe rows: flight time then grace time then range,yes
+rock_neo,D_80098788,Sound_fade_bits,Pending fade requests,yes
+rock_neo,D_80098798,Homing_slots_used,Bit mask of homing slots in use (bit 31 is slot 0),guess
+rock_neo,D_800988E0,Hit_count,Number of entries in the hit list this frame,yes
+rock_neo,D_800988E8,Sce_actor_live_bits,Mask of table-spawned actors that can still be removed (top bit = slot 0),yes
+rock_neo,D_80098A80,Mtx_stack_ptr,Top of the matrix stack (grows downward),yes
+rock_neo,D_80098AB8,Cd_status,Last CD status byte,guess
+rock_neo,D_800A2F48,Hit_list,Hit entries of 12 bytes: position plus radius/group then id/owner/flags,yes
+rock_neo,D_800A32E0,Hit_attack,Attack word of each hit entry,yes
+rock_neo,D_800A3958,Camera_work,The game camera record,yes
+rock_neo,D_800ACD40,Sce_actor_tbl,32 pointers to the scene actors that were spawned from a table,yes
+rock_neo,D_800B5206,Player_heading,The player's heading (Player_work + 0x56),guess
+rock_neo,D_800BE478,Homing_shot_tbl,The shot that holds each of the 24 homing slots,guess

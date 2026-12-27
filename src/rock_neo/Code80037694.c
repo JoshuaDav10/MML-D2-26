@@ -1,8 +1,9 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* A shot's hit test for one frame. Returns 0x7FFF if it touched an object; else tests its move
-   against the map, damages a breakable block it struck by `power`, and returns the map's hit code. */
+/* A shot's hit test for one frame, which also does the damage to the map. Returns 0x7FFF if the shot
+   touched an object; else tests its move against the map, takes `power` off a breakable block it
+   struck, and returns the map's hit code (0 for none). */
 s32 func_80037694(u8 *shot, s32 power) {
     s32 func_80049C24();
     void func_8003777C(u16, s32);

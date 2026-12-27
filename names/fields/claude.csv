@@ -1,0 +1,127 @@
+base,offset,type,name,what,seen_in,worker
+actor,0x0,s8,in_use,Non-zero while the slot is live; callers set 1 after allocating,func_80016FD4 update loops,w1
+actor,0x1,u8,id,Pool class plus slot number (class from func_8002FE74),func_8002FE74,w1
+actor,0x2,u8,kind,Index of the update handler for the slot,func_80017210,w1
+actor,0x6,u8,flags,Allocators set 3; bit 0 must be set for the update handler to run,func_80031418,w1
+actor,0x14,s16[3],pos,World position rounded from 0x1C,func_80030150,w1
+actor,0x1C,s32[3],pos_fine,World position as 16.16 fixed point,func_8002FEA4,w1
+actor,0x44,s16[3],velocity,8.8 per frame; added (<<8) to pos_fine,func_80030EE8,w1
+actor,0x4A,s16,move_time,Frames to reach the aimed point,func_80030EE8,w1
+actor,0x4C,s16[3],accel,Added to velocity each frame; 0x4E is gravity,func_80030968,w1
+actor,0x56,s16,heading,Facing angle; 0x1000 is a full turn; 0 faces -Z,func_8002FEA4,w1
+actor,0x88,s32,model,Model data pointer set from the model list,func_8002FA38,w1
+actor,0xAC,s16[3],home_pos,guess: starting position of a broken-off part,func_80031324,w1
+actor,0xB4,s32,colour,guess: 0x808080 colour of a broken-off part,func_80031324,w1
+actor,0xB8,ptr,parent,Actor a broken-off part came from,func_80031324,w1
+actor,0xC4,s16[3],aim_point,Point that others aim at and sight from; probably body centre,func_80030418,w1
+actor,0xF9,s8,part_state,guess: one per part every 4 bytes; -1 hides the part,func_80031324,w1
+actor,0x180,s16[4],part_pos,guess: position of each part (8 bytes each),func_80031324,w1
+actor,0x240,matrix,part_matrix,guess: one 32-byte matrix per part,func_80031324,w1
+player,0x428,s32[3],saved_pos_fine,Saved copy of 0x1C; copied back by player code,func_8002FF34,w1
+player,0x438,s16[3],saved_pos,Saved copy of 0x14,func_8002FF34,w1
+actor,0x0,u8,state,slot in use; cleared on release,func_80031824,w2
+actor,0x6,u8,flags,bit 0x40 means apply the per-part scales,func_80033598,w2
+actor,0x14,s16,x,position x (y at 0x16 and z at 0x18),func_80033598,w2
+actor,0x54,SVECTOR,rot,three angles; 0x56 is the heading,func_800334C4,w2
+actor,0x56,u16,heading,yaw used to build the root matrix,func_8003346C,w2
+actor,0x90,ptr,anim_tbl,per-animation pointers to 8-byte step lists,func_800322A8,w2
+actor,0x94,ptr,anim_steps,step list of the current animation,func_80032488,w2
+actor,0x98,ptr,anim_step,current step (byte0 pose frame; byte1 time; byte3 next),func_80032488,w2
+actor,0x9C,ptr,joint_offsets,SVECTOR offsets of the joints,func_80033598,w2
+actor,0xA0,ptr,pose_tbl,per-animation tables of packed pose frames,func_80033A28,w2
+actor,0xA4,s32,anim_cur,copy of the current step word,func_80032304,w2
+actor,0xA5,s8,anim_time,frames left in the step,func_80032488,w2
+actor,0xAC,u8,anim_no,current animation number,func_800322A8,w2
+actor,0xF9,u8,joint_count,parent byte of joint 0 holds the number of joints,func_80033598,w2
+actor,0x158,SVECTOR,scale,scale of the whole object,func_80033598,w2
+actor,0x160,MATRIX,matrix,root matrix of the object,func_80033598,w2
+actor,0x180,SVECTOR,joint_pos,world position of each joint,func_80033598,w2
+actor,0x388,u8[4],part_scale,13-part objects: whole then per part x/y/z; 0x20 is 1.0,func_8003354C,w2
+actor,0x540,u8[4],part_scale_big,24-part objects (kind 0x40): the same,func_80033500,w2
+player,0xF8,ptr,anim2_steps,step list of the second track,func_800323FC,w2
+player,0xFC,ptr,anim2_step,current step of the second track,func_800323FC,w2
+player,0x100,s32,anim2_cur,copy of the step word; 0x101 is time left,func_800323FC,w2
+player,0x104,u8,anim2_no,animation number of the second track,func_800321C8,w2
+player,0x106,u16,anim2_parts,0 none; 1 body+first limb; 2 body+second limb; 3 all from second track,func_800325D4,w2
+player,0xB4,s16,torso_twist,guess: added times 5 to the yaw of part 1,func_800325D4,w2
+player,0x116,u16,yaw_offset,taken off the heading for the root,func_800325D4,w2
+player,0x170,s8,weapon_right_no,non-zero selects the other tables for animations 0x40-0x5F,func_800320B8,w2
+player,0x171,s8,weapon_left_no,guess on the name: selects the tables for 0x60-0x7F,func_800320B8,w2
+player,0x1A8,MATRIX,matrix,root matrix,func_800325D4,w2
+player,0x1C8,MATRIX[15],part_matrix,matrix of each part,func_800331A0,w2
+player,0x3A8,SVECTOR[16],part_pos,position of each part; entry 15 (0x420) is 0x96 above part 0's matrix,func_800331A0,w2
+scene,0x0,u8,active,A scene event is running,func_8001DDE4 func_8001D990,w3
+scene,0x1,u8,number,Scene event number; flag 0x380+number marks it seen,func_8001D990 func_8001DE84,w3
+scene,0x8,u8,shot,Shot number from the current cue,func_8001F158 func_8001EC0C,w3
+scene,0x9,u8,part,Sub-step within the shot from the current cue,func_8001F158 func_8001EC0C,w3
+scene,0x10,s32,cue_time,Frames in the current cue,func_8001F070,w3
+scene,0x14,s32,time,Frames since the scene started (camera command 0 waits on it),func_8001F070 func_8001EC0C,w3
+scene,0x18,s32,shot_time,Frames since the shot number changed,func_8001F070 func_8001EC0C,w3
+scene,0x1C,s32,part_time,Frames since the part number changed,func_8001F070 func_8001EC0C,w3
+scene,0x24,u8*[32],actors,Actor per scene slot,func_8001E968 func_8001DF10,w3
+scene,0xA4,u8*,cue,"Current 8-byte cue: u8 shot, u8 part, s16 frames (-1 = no end)",func_8001F070 func_8001F20C,w3
+scene_entry,0x0,u8,slot,Scene slot (0x14-byte entry),func_8001EAE8 func_8001DF10,w3
+scene_entry,0x1,u8,id,Goes to actor[2],func_8001EAE8 func_8001E968,w3
+scene_entry,0x2,u8,x4,Goes to actor[4],func_8001EAE8,w3
+scene_entry,0x3,u8,class,"0x20, 0x40, 0x60 or 0xE0",func_8001EAE8 func_8001E968,w3
+scene_entry,0x4,u8,x3,Goes to actor[3],func_8001EAE8,w3
+scene_entry,0x8,s32,xC,Goes to actor+0xC,func_8001EAE8,w3
+scene_entry,0xC,s16[4],pos,x y z heading,func_8001E968,w3
+actor,0x0,u8,in_use,Set to 1 when taken,func_8001E968,w3
+actor,0x2,u8,kind,Index into the stage's routine table,func_8001E968 func_8001E20C,w3
+actor,0x6,u8,flags,Bit 0x20 set on scene spawn and cleared to release,func_8001E968 func_8001EB98,w3
+actor,0x8,u8,x8,Set to 2 just before a slot's routine runs,func_8001E20C,w3
+actor,0x56,u16,heading,Facing angle from the scene entry,func_8001E968,w3
+actor,0x1C,s32,pos_x,16.16 position (y 0x20 and z 0x24),func_8001E968 func_8001E550,w3
+camera,0x3,u8,follow,Eye follows a slot's actor (base D_800BC730),func_8001EC0C func_8001E550,w3
+camera,0x8,u8,look_at,Look at target instead of using angles,func_8001EC0C func_8001E550,w3
+camera,0x10,s32[4],eye,16.16 position,func_8001EC0C func_8001E550,w3
+camera,0x40,s32[4],angle,16.16 angles,func_8001EC0C func_8001E550,w3
+camera,0x70,s32[4],target,16.16 look-at point,func_8001EC0C func_8001E550,w3
+camera,0xA0,s32[4],origin,Added to eye and target,func_8001E6C0 func_8001E550,w3
+camera,0xB0,s32[4],offset,Eye offset from the followed actor,func_8001EC0C func_8001E550,w3
+camera,0xC0,u32*,script,Camera script; command in the top byte,func_8001EC0C func_8001F20C,w3
+game,0x52,s8,story_phase,Picks each stage's disc files,func_8001F828 func_8001F23C,w3
+game,0x53,s8,next_phase,guess: copied to 0x52 at an area change,func_8001D974 func_80015840,w3
+game,0x5A,s8,skip_ok,Scenes may be skipped,func_8001DE84,w3
+game,0x60,u16,karma,guess: good/bad deeds meter 0..0xFF; low darkens a palette,func_8001E3F0 func_800179FC,w3
+game,0x68,s16,stage_file,Disc file of the loaded stage,func_8001F23C func_8001F6C4,w3
+game,0x6A,s16,area_file,Disc file of the loaded area,func_8001F23C func_8001F3C8,w3
+game,0x70,s16[3],equip_files,Loaded equipment files,func_8001F5E4,w3
+player,0x6E,s16,life,Negative means no scene may start,func_8001DDE4,w3
+player,0x44E,s8,weapon_keep,guess: <0 leave weapons; 0 none; >0 restore 0x170/0x171,func_8001F3C8,w3
+player,0x454,u8[0x20],parts_list,Item flag number - 0x4FF per entry,Sce_flag_on Sce_flag_off,w3
+actor,0x1,u8,id,Object id: high bits give the work table; hit spheres of one id never test each other,func_800341BC,w4
+actor,0x56,s16,heading,Facing angle; 0x1000 is a full turn,func_8003648C,w4
+actor,0x80,u32,player_dist,Squared ground distance to player 0 (0x84 for player 1); -1 when too far,func_8003606C,w4
+actor,0x116,s16,aim_turn,Angle added to heading to get the aim direction,func_80035C90,w4
+hits,0x0,s32,taken,Hit words: attack flags ORed in (top byte) and damage added (low 16),func_800346AC,w4
+hits,0x4,u32,state,Bit 0/1 seen by player 0/1; bit 7 cannot be targeted; top 24 bits homing slots tracking it,func_800358F0,w4
+hits,0x4,u32,state,Homing slot bit set here when a shot locks on,func_8003545C,w4
+hits,0x8,s16,contact_x,Contact point x y z at 0x8 0xA 0xC (or the other sphere's sweep when 0xE is 0),func_800346AC,w4
+hits,0xE,s16,contact_is_point,1 when contact is a position and 0 when it is a movement,func_800346AC,w4
+hit_entry,0x6,u16,radius_group,Low 9 bits radius/4; 0x600 capsule sweep steps; top 3 bits collision group,func_800346AC,w4
+hit_entry,0x8,u32,id_owner_flags,Object id << 24 | address of hit words & 0x7FFFFF; bit 23 asks for contact point,func_800346AC,w4
+hit_attack,0x0,u32,attack,Top byte flags given; byte 2 groups whose damage is ignored; low 16 damage,func_800346AC,w4
+shot,0x7C,s16,life,guess: shot ends when this or the hit test is nonzero,func_80037694,w4
+shot,0xBC,SVECTOR,aim_point,Position of the locked target refreshed by the hit list,func_800341BC,w4
+shot,0xC4,s32,hit_taken,The shot's own hit words; top byte nonzero means it touched something,func_80037694,w4
+player,0x170,s8,weapon_0,Weapon fired by request bit 0x10 of 0x174,func_80035724,w4
+player,0x171,s8,weapon_1,Weapon fired by request bit 0x20 of 0x174,func_80035724,w4
+player,0x172,s8,weapon_2,guess: weapon the support programs refill,func_80037594,w4
+player,0x174,u8,fire_request,Bits 0x10 and 0x20 ask for a shot,func_80034EB8,w4
+player,0x44D,u8,cam_flag,guess: cleared whenever the camera is reset or moved,func_80039FAC,w4
+player,0x4F4,WeaponSlot[16],weapons,8 bytes each: owned; level; 3 upgrades; pad; u16 ammo,func_80037534,w4
+camera,0x1,u8,lock,0 free; 1 holding a scripted view; 2 returning then released,func_80039FFC,w4
+camera,0xA,s8,blend,Move blend counter from 0x40 down; negative when no move,func_8003A13C,w4
+camera,0xC,s32,distance,Distance from the target,func_80039FFC,w4
+camera,0x10,s32,angle,Camera yaw; 0x1000 full turn (D_800A3968),func_8003A154,w4
+camera,0x14,s32,pitch,Camera pitch (D_800A396C),func_80039FFC,w4
+camera,0x48,VECTOR,target,Point looked at,func_80039FFC,w4
+camera,0x5C,s32,height,guess: eye height 0x96,func_80039E50,w4
+camera,0x68,VECTOR,old_target,Start of a move (0x24 0x28 0x2C are its distance angle pitch),func_80039FFC,w4
+camera,0x88,VECTOR,new_target,End of a move (0x3C 0x40 0x44 are its distance angle pitch),func_80039FFC,w4
+sight_probe,0x6,u8,kind,Row of D_800899AC,func_800364B0,w4
+sight_probe,0x7,u8,state,0 launch; 1 flying; 2 player seen,func_800364B0,w4
+sight_probe,0xF,s8,eye_height,Height above the actor divided by 16,func_80036478,w4
+scratch,0x74,u8,world_shift,0x1F800074: coordinates are drawn shifted left by this,func_800369C0,w4

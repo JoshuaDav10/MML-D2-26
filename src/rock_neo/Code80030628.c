@@ -4,9 +4,10 @@
 /* Keep these routines in link order. */
 #define ABS_80030628(x) ((x) < 0 ? -(x) : (x))
 
-/* The sight test of func_80030418, but between the object positions at 0x14 and facing a
-   heading the caller passes (often the actor's 0x56 plus a head turn). Same result bits
-   in the same order: bit 2 means the target is inside the forward sideways angle. */
+/* The angle test of func_80030418, but between the object positions at 0x14 and facing a
+   heading the caller passes (often the actor's 0x56 plus a head turn). Same result bits:
+   2 means the target is ahead, inside the sideways angle. Angles only: nothing tests
+   whether something blocks the view. */
 u32 func_80030628(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s16 heading) {
     typedef struct {
         s32 m[8];
@@ -66,8 +67,9 @@ u32 func_80030628(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s16 heading) 
 
 #define ABS_8003081C(x) ((x) < 0 ? -(x) : (x))
 
-/* Sight test between two s16 points, sideways angle only: returns 0x10 when the point is
-   behind the heading, 2 when it is ahead with tangent below 2^(shifts[0] - 9), else 0. */
+/* The same angle test between two s16 points, behind and sideways only: returns 0x10 when
+   the point is behind the heading, 2 when it is ahead with tangent below
+   2^(shifts[0] - 9), else 0. It does not test whether something blocks the view. */
 u32 func_8003081C(u16 *from, u16 *to, s16 *shifts, s16 heading) {
     typedef struct {
         s32 m[8];
@@ -120,14 +122,16 @@ u32 func_8003081C(u16 *from, u16 *to, s16 *shifts, s16 heading) {
 }
 #undef ABS_8003081C
 
-/* func_80030968 with the default gravity, 0x100. */
+/* func_80030968 with the default gravity, 0x100. It too aims at the point at target + 0xC4,
+   which the caller fills first. */
 void func_80030934(s32 from, s32 to, s16 speed, s16 limit) {
     void func_80030968();
 
     func_80030968(from, to, speed, limit, 0x100);
 }
 
-/* Throws actor at target's 0xC4 point: velocity into 0x44, acceleration (0x4C) cleared but
+/* Throws actor at the point at target + 0xC4, which callers fill first; the target's own
+   position (0x14) is not read. Velocity goes into 0x44, acceleration (0x4C) is cleared but
    for gravity in y (0x4E). The flight time goes to target + 0xCA, not the thrower's 0x4A;
    that is what the game does, the reason is unknown. */
 void func_80030968(u8 *actor, u8 *target, s16 speed, s16 limit, s16 gravity) {
@@ -197,8 +201,9 @@ s16 func_80030CF0(s32 from, s32 to, s16 speed, s16 limit, s16 gravity) {
     return func_80030D30(from + 0x14, to + 0xC4, speed, limit, (s32) gravity);
 }
 
-/* Launch pitch (0 level, positive downward, 0x400 straight down) to hit target from
-   source, two s16 points, at the given speed under gravity. 0 when speed is 0. */
+/* Launch pitch to hit target from source, two s16 points, at the given speed under
+   gravity. Here 0 is level, positive is downward and 0x400 straight down, unlike
+   func_8003129C, where 0xC00 is level. Returns 0 when speed is 0. */
 s16 func_80030D30(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
     typedef struct {
         s32 x;
@@ -330,8 +335,8 @@ s32 func_80031268(void *from, void *to) {
     return ratan2(to_x - M2C_FIELD(from, s16 *, 0), M2C_FIELD(to, s16 *, 4) - M2C_FIELD(from, s16 *, 4), to_x) + 0x800;
 }
 
-/* Pitch from one s16 point toward another: 0xC00 is level, less than that is upward
-   (y points down), more is downward. */
+/* Pitch from one s16 point toward another. Here 0xC00 is level, less is upward (y points
+   down) and more is downward, unlike func_80030D30, where 0 is level. */
 s32 func_8003129C(s16 *from, s16 *to) {
     s32 SquareRoot0();
     s32 dx = to[0] - from[0];
@@ -341,9 +346,10 @@ s32 func_8003129C(s16 *from, s16 *to) {
     return (0x1000 - ((s32 (*)())ratan2)(distance, to[1] - from[1])) & 0xFFF;
 }
 
-/* Breaks part number index off an actor into the object piece: copies the part's matrix,
-   position and model, records the actor as parent, and hides the part on the actor
-   (0xF9 + index * 4 becomes -1). No caller found in the C. */
+/* Breaks part number index off a large actor (class 0x40) into the object piece: copies
+   the part's matrix, position and model, records the actor as parent, and hides the part
+   on the actor (0xF9 + index * 4 becomes -1). Only large actors keep their part matrices
+   at 0x240, where this reads them. No caller found in the C. */
 void func_80031324(u8 *actor, u8 *piece, s16 index) {
     typedef struct {
         s32 w[4];
@@ -448,8 +454,8 @@ void *func_80031498(void) {
     return 0;
 }
 
-/* Takes a free effect slot (32 of 0x10C bytes, class 0x60), or returns 0. Stage code also
-   builds enemy shots, flashes and shadows in these. */
+/* Takes a free slot of the shot pool (32 of 0x10C bytes, class 0x60), or returns 0. Stage
+   code builds enemy shots in these, and also flashes, shadows and thrown objects. */
 void *func_80031518(void) {
     typedef struct {
         u8 pad0[2];
@@ -528,8 +534,8 @@ void *func_80031598(void) {
     return 0;
 }
 
-/* Takes a free small-object slot (64 of 0x48 bytes, class 0x80; two bit words record which
-   are taken), or returns 0. Used for particles, small effects and some shots. */
+/* Takes a free slot of the effect pool (64 of 0x48 bytes, class 0x80; two bit words record
+   which are taken), or returns 0. Used for particles, small effects and some shots. */
 void *func_80031618(void) {
     typedef struct {
         u8 pad0[2];
@@ -602,8 +608,9 @@ void *func_800316BC(void) {
     return 0;
 }
 
-/* Takes a free slot of the 32-entry 0x50-byte pool (class 0xE0), or returns 0. Stage code
-   puts effects, props and child parts in these; the game's name for them is unknown. */
+/* Takes a free slot of the small object pool (32 of 0x50 bytes, class 0xE0), or returns 0.
+   Stage code puts effects, props and child parts in these; the game's name for them is
+   unknown. */
 void *func_80031734(void) {
     typedef struct {
         u8 pad0[2];
@@ -637,7 +644,7 @@ void *func_80031734(void) {
     return 0;
 }
 
-/* Takes slot number slot of the same 0x50-byte pool as func_80031734, or returns 0 if it
+/* Takes slot number slot of the small object pool (see func_80031734), or returns 0 if it
    is taken or out of range. */
 void *func_800317AC(s32 slot) {
     typedef struct {

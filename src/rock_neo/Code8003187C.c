@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Releases one of the 4 large (0x5A4-byte) object slots: marks it in D_80098B64 for
+/* Releases one of the 4 big actor slots (0x5A4 bytes each): marks it in D_80098B64 for
  * func_80031AA4 to free, and clears its state byte. A slot that is not live is not marked. */
 void func_8003187C(u8 *slot) {
     extern u8 D_800C3580[];
@@ -14,8 +14,8 @@ void func_8003187C(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 32 slots of the 0x10C-byte pool at D_8009CF88 (stage shots,
- * thrown objects and other small actors). Freed for reuse by func_80031AA4. */
+/* Releases one of the 32 slots of the shot pool at D_8009CF88 (0x10C bytes each: stage
+ * shots, thrown objects and other small things). Freed for reuse by func_80031AA4. */
 void func_800318D8(u8 *slot) {
     extern u8 D_8009CF88[];
     extern u32 D_80098808;
@@ -40,8 +40,8 @@ void func_80031930(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 64 effect slots (0x48 bytes each, two bit words of 32).
- * The slot is freed for reuse by func_80031AA4. */
+/* Releases one of the 64 effect slots (0x48 bytes each, class 0x80, two bit words
+ * of 32), taken with func_80031618. The slot is freed for reuse by func_80031AA4. */
 void func_80031988(u8 *slot) {
     extern u8 D_800A3B40[];
     extern u32 D_800988C8[];
@@ -65,7 +65,7 @@ void Close_EVE_WORK(u8 *slot) {
     *slot = 0;
 }
 
-/* Releases one of the 32 slots of the 0x50-byte pool at D_800BF118 (small objects;
+/* Releases one of the 32 small object slots at D_800BF118 (0x50 bytes each;
  * what they have in common is unknown). Freed for reuse by func_80031AA4. */
 void func_80031A4C(u8 *slot) {
     extern u8 D_800BF118[];
@@ -99,19 +99,19 @@ extern s32 D_80098B64;
  * out of its live mask and empties the pending words. Called from the main loop and on
  * area loads. */
 void func_80031AA4(void) {
-    s32 enemies;
-    s32 large;
-    s32 objects;
+    s32 actors;
+    s32 big;
+    s32 shots;
     s32 effects0;
     s32 effects1;
     s32 events;
     s32 small;
-    s32 shots;
+    s32 pl_shots;
 
-    shots = D_80098A60;
-    enemies = D_8009880C;
-    large = D_80098B64;
-    objects = D_80098808;
+    pl_shots = D_80098A60;
+    actors = D_8009880C;
+    big = D_80098B64;
+    shots = D_80098808;
     effects0 = D_800988C8;
     effects1 = D_800988CC;
     events = D_80098818;
@@ -124,10 +124,10 @@ void func_80031AA4(void) {
     D_800988CC = 0;
     D_80098818 = 0;
     D_80098A4C = 0;
-    D_800989F0 &= ~shots;
-    D_800987E8 &= ~enemies;
-    D_80098B20 &= ~large;
-    D_800987CC &= ~objects;
+    D_800989F0 &= ~pl_shots;
+    D_800987E8 &= ~actors;
+    D_80098B20 &= ~big;
+    D_800987CC &= ~shots;
     D_80098838 &= ~effects0;
     D_8009883C &= ~effects1;
     D_800987EC &= ~events;
@@ -135,8 +135,9 @@ void func_80031AA4(void) {
 }
 
 /* How much to add to `heading` this frame to turn from `from` toward `to` on the ground
- * plane (0x1000 is a full turn). Moves by `rate`; once the gap is under twice `rate` it
- * returns the whole gap, so the turn ends exactly on the target. */
+ * plane (0x1000 is a full turn). Returns `rate`, or the whole remaining gap once that is
+ * under twice `rate`, so the turn ends exactly on the target and a step can be nearly
+ * twice `rate`. Positive when the short way round is up, negative when it is down. */
 s16 func_80031BEC(void *from, void *to, s16 heading, s16 rate) {
     s32 func_80031198();
     s16 step = rate;
@@ -150,8 +151,9 @@ s16 func_80031BEC(void *from, void *to, s16 heading, s16 rate) {
     return (turn > 0x800) ? -step : step;
 }
 
-/* The same stepping as func_80031BEC, for the pitch angle from `from` toward `to`
- * (used to aim joints and guns up and down). */
+/* The same stepping as func_80031BEC, for the pitch angle from `from` toward `to` (used to
+ * aim joints and guns up and down): `rate`, or the whole gap once it is under twice
+ * `rate`, signed by direction. 0xC00 is level, as in func_8003129C. */
 s16 func_80031CA4(void *from, void *to, s16 heading, s16 rate) {
     s32 func_8003129C();
     s16 step = rate;
@@ -238,10 +240,13 @@ s32 func_80031EF0(void *from, s32 heading, s32 range, void *to, s32 heading2, s3
     return 0;
 }
 
-/* Which side of an object a hit came from. Bits 16-17: 0 front, 1 back, 2 and 3 the sides
- * (only 0 and 1 when mode is 0); the low 12 bits are a heading worked out from the same
- * angle. If bit 0 of `other`+6 is set, `other` is the source's position; if not, the
- * direction is taken from `other` to D_80097CF4 (`other` is probably then a velocity). */
+/* Which side of an object a hit came from. Bits 16-17: 0 front, 1 back, 3 the side of
+ * func_8002FEA4's positive `side`, 2 the other one (only 0 and 1 when mode is 0).
+ * The low 12 bits plus 0x800 are the heading that would put the source squarely on that
+ * side. So for a front hit they point away from the source, for a back hit toward it, and
+ * for the sides a quarter turn from it.
+ * If bit 0 of `other`+6 is set, `other` is the source's position; if not, the direction is
+ * taken from `other` to D_80097CF4, a zero vector (`other` is probably then a velocity). */
 s32 func_80031F84(void *self, void *other, s16 heading, u16 mode) {
     extern u8 D_80097CF4[];
     s32 func_80031198();

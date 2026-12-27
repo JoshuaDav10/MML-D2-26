@@ -147,7 +147,7 @@ s32 func_8003430C(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s32
     return 1;
 }
 
-/* The frame's hit pass: fires requested shots, picks the player's nearest target, then tests every
+/* The frame's hit pass: first fires requested shots and picks the player's nearest target, then tests every
    pair of hit spheres whose groups and object ids allow it, and empties the list. */
 void func_8003450C(void) {
     typedef struct { s16 vx, vy, vz; u16 pad; } SVec_8003450C;

@@ -203,7 +203,8 @@ s32 func_800303CC(s16 *from, s16 *to) {
 
 #define ABS_80030418(x) ((x) < 0 ? -(x) : (x))
 
-/* Sight test between the two points at 0xC4, facing the viewer's heading (0x56). Writes the
+/* Where the target's 0xC4 point lies as seen from the viewer's, facing the viewer's heading
+   (0x56). Angles only: nothing tests whether something blocks the view. Writes the
    target's position in the viewer's space to local and returns bits: 1 x negative, 4 y
    negative (higher), 0x10 behind; 2 ahead and within the sideways angle, 8 within the
    vertical angle of the forward axis, 0x20 within an angle of the side axis. Each angle

@@ -125,7 +125,7 @@ s32 func_800364B0(void *probeMem, void *actorMem, s16 heading) {
 M2C_UNK SetFogNear(u16, M2C_UNK);
 extern u16 D_800BC81C;
 
-/* World scale 1: coordinates are drawn unshifted, with draw limits of 0xE00 and the room's own fog
+/* World scale 1: coordinates are drawn unshifted, with draw limits of 0xE00 and the area's own fog
    distance. */
 void func_8003697C(void) {
     *(s8 *)0x1F800074 = 0;
