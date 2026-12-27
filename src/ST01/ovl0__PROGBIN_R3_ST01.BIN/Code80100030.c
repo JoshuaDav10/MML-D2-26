@@ -78,9 +78,9 @@ M2C_UNK Sce_event_start(M2C_UNK);
 extern s16 Screen_fade_state;
 extern s8 D_80098A8C;
 
-/* Area routine that starts scene 0x47: starts fade 8, waits for it to end, starts the scene and
- * clears the flag that keeps the main loop from setting the display and draw environments.
- * Step 2 does nothing more. */
+/* Area routine that starts scene 0x47: fades out to black (fade 8), waits for the end of the fade,
+ * starts the scene and clears the flag that keeps the main loop from setting the display and
+ * draw environments (set once at start-up, by Sys_init). Step 2 does nothing more. */
 void func_8010022C(void *area_work) {
     switch (*((u8 *)area_work + 4)) {
     case 0:
@@ -124,9 +124,10 @@ extern u16 D_800BBAE8;
 extern u16 D_800BBB20;
 
 /* Routine that scene 0x47's cue runs each frame; the frame count is the cue's clock.
- * At 0: puts background layer 0 at x 0x82 and stops drawing it, lowers the automatic x speed of
- * layers 1 and 2 (by 0x10 and 0x38) and sets the actor of scene slot 0 to action 1.
- * At 0x898: draws layer 0 again; after that moves it 1 pixel every 3 frames down to x -0xB. */
+ * At 0: sets the x scroll of background layer 0 to 0x82 and stops drawing it, lowers the automatic
+ * x speed of layers 1 and 2 (by 0x10 and 0x38) and sets the actor of scene slot 0 to action 1.
+ * At 0x898: draws layer 0 again; after that lowers its x scroll by 1 every 3 frames until it is
+ * -0xB, which slides the layer to the right on the screen. */
 void func_801002E4(u8 *scene) {
 
     if (*(s32 *)(scene + 0x10) == 0) {
@@ -200,8 +201,9 @@ s32 func_8010045C(ENTITY_WORK *work) {
 
 /* Scene 0x47. Takes hold of the player, stops the music, plays a streamed XA clip, then starts the
  * camera, cues and actor. It runs until the cue list reaches shot 0xFF or the scene is skipped,
- * fades out, frees actors, big actors, shots and stage effects (not event works), stops the clip
- * and ends in the title task, one title state further on. */
+ * fades out, frees actors, big actors, shots and stage effects (not event works), stops the clip,
+ * clears the title demonstration bit (0x80 of Game_work + 0x82) and ends in the title task, one
+ * title state further on. */
 void Scene47_main(u8 *scene) {
     extern u8 Player_work[];
     extern u8 D_800C1B92[];
@@ -285,9 +287,10 @@ void func_801006A0(void) {
 
 M2C_UNK Actor_free();
 
-/* Action 1 of this actor: moves its position in steps. x goes down 1 every 4 frames and y up 1
- * every 5 until y reaches 0xDC; then x alone goes on until it is below -0x121; 30 frames later
- * the actor is freed. */
+/* Action 1 of this actor: moves its position in steps. x is lowered by 1 every 4 frames and y
+ * raised by 1 every 5 (y grows downwards, so the actor sinks) until y reaches 0xDC; then x alone
+ * goes on until it is below -0x121; 30 frames later the actor is freed. From the scene's spawn
+ * point (x 0x35C) that takes some 4600 frames, and the scene's cue lasts 3100. */
 void func_801006A8(ScrollerSt01 *actor) {
     switch (actor->state) {
     case 0:
@@ -330,9 +333,9 @@ M2C_UNK Obj_model_set(void *, M2C_UNK);
 M2C_UNK Obj_anim_set(void *, M2C_UNK, M2C_UNK);
 extern void (*D_80100F8C[])(void *);
 
-/* Actor kind 0x0A, routine 71. First frame: model variant 0, scale 0x20 on each axis, colour
- * 0x4210, heading a quarter turn, draw bit set. Each frame: runs the action picked by byte 9 and
- * the animation call. */
+/* Actor kind 0x0A, routine 71. First frame: model by kind (any variant), scale 0x20 on each
+ * axis, colour 0x4210, heading a quarter turn, draw bit set. Each frame: runs the action picked
+ * by byte 9, then sets animation 0 at step 0 again, so the pose never advances. */
 void Actor0A_r71_main(u8 *actor) {
     if (actor[8] == 0) {
         Obj_model_set(actor, 0);
