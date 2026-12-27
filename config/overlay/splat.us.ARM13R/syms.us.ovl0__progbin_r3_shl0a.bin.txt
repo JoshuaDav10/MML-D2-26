@@ -4,7 +4,7 @@
 // program every such load has the other order. Real names replace these in time.
 Weapon10_bomb_box = 0x800D8F04;
 Weapon10_radius_tbl = 0x800D8F10;
-W_800D8F20 = 0x800D8F20;
+Weapon10_bomb_color_tbl = 0x800D8F20;
 Weapon10_frame_uv_tbl = 0x800D8F40;
 W_800D8F41 = 0x800D8F41;
 Weapon10_bomb_mode_tbl = 0x800D8F50;

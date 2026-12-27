@@ -8,7 +8,7 @@
 void Effect84_init(u8 *effect) {
     extern u8 Effect84_frame_u_tbl;
     extern u8 Effect84_frame_v_tbl;
-    extern u8 D_8008A278;
+    extern u8 Effect84_frame_time_tbl;
     extern u8 Effect84_size_tbl;
     extern int rand();
 
@@ -22,7 +22,7 @@ void Effect84_init(u8 *effect) {
     }
     *(u16 *)(effect + 0x24) = (Effect84_size_tbl * *(s8 *)(effect + 0xC)) >> 4;
     *(u16 *)(effect + 0x26) = rand() & 0x3F;
-    effect[0xB] = D_8008A278;
+    effect[0xB] = Effect84_frame_time_tbl;
     effect[0xA] = 0;
     effect[9] = 0;
     effect[8]++;
@@ -32,7 +32,7 @@ void Effect84_init(u8 *effect) {
 void Effect84_play(EFFECT84_WORK *effect) {
     extern u8 Effect84_frame_u_tbl[];
     extern u8 Effect84_frame_v_tbl[];
-    extern u8 D_8008A278[];
+    extern u8 Effect84_frame_time_tbl[];
     extern u8 Effect84_size_tbl[];
     void Effect_free();
     s32 unused[2];
@@ -44,7 +44,7 @@ void Effect84_play(EFFECT84_WORK *effect) {
         if (frame >= 6) {
             Effect_free(effect);
         } else {
-            effect->frame_timer = D_8008A278[frame];
+            effect->frame_timer = Effect84_frame_time_tbl[frame];
             effect->sprite_u = Effect84_frame_u_tbl[frame * 2];
             effect->sprite_v = Effect84_frame_v_tbl[frame * 2];
             effect->sprite_size = (Effect84_size_tbl[effect->act] * effect->size_scale) >> 4;

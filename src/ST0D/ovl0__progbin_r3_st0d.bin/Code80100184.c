@@ -172,7 +172,7 @@ void St0D_area0_phase2_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 extern SCE_TBL St0D_area1_phase2_actor_tbl;
 
 /* Area routine of area 1: once, spawns the actor table; sets flag 0x7E1 while story flag 0x31
@@ -199,7 +199,7 @@ void St0D_area0_phase3_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Area routine of area 1: once, spawns the actor table; sets flag 0x7E1 while story flag 0x31
  * is off and 0x7E3 while 0x32 is off. */
@@ -216,7 +216,7 @@ void St0D_area1_phase3_run(AREA_WORK *work) {
     }
 }
 
-M2C_UNK Sce_flag_off(M2C_UNK);
+void Sce_flag_off(s32);
 extern SCE_TBL St0D_area0_phase4_actor_tbl;
 void St0D_area_change_fade_set(s8 arg0, s8 arg1);
 
@@ -239,7 +239,7 @@ void St0D_area0_phase4_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Area routine of area 1: once, spawns the actor table; sets flag 0x7E1 while story flag 0x31
  * is off and 0x7E3 while 0x32 is off. */
@@ -256,9 +256,9 @@ void St0D_area1_phase4_run(AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
-M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
+void Sce_flag_pick_2E0(s32);
 
 /* Area routine of area 4: the first time (flag 0x11) starts scene 0x20 and leaves only flag
  * 0x2EA of the group 0x2E0 to 0x2EB on. */
@@ -290,7 +290,7 @@ void St0D_area0_phase5_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 extern SCE_TBL St0D_area1_phase5_actor_tbl;
 
 /* Area routine of area 1: once, spawns the actor table; sets flag 0x7E1 while story flag 0x31
@@ -514,12 +514,12 @@ void Scene20_cue_start(SCENE_WORK *scene) {
     extern s8 Player_mode;
     extern s8 Player_action;
     SCENE_WORK *work = scene;
-    M2C_UNK Cd_xa_play();
-    M2C_UNK Sound_fade_request();
-    M2C_UNK Sce_camera_start();
-    M2C_UNK Sce_actor_spawn(M2C_UNK *);
-    M2C_UNK Sce_camera_move();
-    M2C_UNK Sce_cue_update();
+    void Cd_xa_play();
+    void Sound_fade_request();
+    void Sce_camera_start();
+    void Sce_actor_spawn(void *);
+    void Sce_camera_move();
+    void Sce_cue_update();
     s32 Pl_control_take_try(void *);
 
     switch (work->substep) {
@@ -528,8 +528,8 @@ void Scene20_cue_start(SCENE_WORK *scene) {
         Sce_camera_script = Scene20_start_camera;
         work->cue = Scene20_start_cue_list;
         work->timer = 0;
-        Sce_actor_spawn((M2C_UNK *)Scene20_start_actor_tbl);
-        Sce_actor_spawn((M2C_UNK *)(Scene20_start_actor_tbl + 0x14));
+        Sce_actor_spawn((void *)Scene20_start_actor_tbl);
+        Sce_actor_spawn((void *)(Scene20_start_actor_tbl + 0x14));
         Sound_fade_request(0x10);
         work->substep++;
         /* fallthrough */
@@ -648,7 +648,7 @@ void Scene20_end(u8 *actor) {
 void Scene20_cue_0_0(EVE_WORK *work) {
 }
 
-M2C_UNK St0D_area_change_set(M2C_UNK, M2C_UNK);
+void St0D_area_change_set(s32, s32);
 
 typedef struct {
     u8 pad00[0x14];
@@ -700,9 +700,9 @@ void Scene20_cue_0_2(EVE_WORK *work) {
 void Scene20_cue_0_3(EVE_WORK *work) {
 }
 
-M2C_UNK Sce_actor_spawn(M2C_UNK *);
-extern M2C_UNK Scene20_cue_0_4_spawn;
-extern M2C_UNK Scene20_cue_0_4_actor;
+void Sce_actor_spawn(void *);
+extern s32 Scene20_cue_0_4_spawn;
+extern s32 Scene20_cue_0_4_actor;
 
 /* Cue of scene 0x20: on its first frame places the slot 0 actor and spawns the slot 2 one;
  * at frame 90 spawns the slot 4 one. */
@@ -725,7 +725,7 @@ void Scene20_cue_0_4(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Actor_free(s32);
+void Actor_free(s32);
 
 /* Cue of scene 0x20: frees the slot 4 actor on its first frame. */
 void Scene20_cue_0_5(SCENE_WORK *scene) {
@@ -734,7 +734,7 @@ void Scene20_cue_0_5(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Screen_fade_start(s32);
 
 /* Cue of scene 0x20: at frame 30 fades out and sets scene flag 0x80, which holds off the
  * skip. */
@@ -745,10 +745,10 @@ void Scene20_cue_0_6(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
-M2C_UNK Sce_actor_spawn(M2C_UNK *);
+void Screen_fade_start(s32);
+void Sce_actor_spawn(void *);
 extern s16 Screen_fade_state;
-extern M2C_UNK Scene20_cue_1_0_spawn;
+extern s32 Scene20_cue_1_0_spawn;
 
 /* Cue of scene 0x20: on its first frame spawns the slot 3 shot and fades in; clears scene flag
  * 0x80 once the fade is over. */
@@ -848,7 +848,7 @@ void Scene20_cue_1_3(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK St0D_area_change_set(M2C_UNK, M2C_UNK);
+void St0D_area_change_set(s32, s32);
 
 /* Cue of scene 0x20: hides the slot 1 actor on its first frame; at frame 60 asks for the
  * change to area 0. */
@@ -875,7 +875,7 @@ typedef struct {
 
 /* Asks for a change to the given area of stage 0x0D, arriving at a fixed place. exit picks the
  * way: 0 seamless with no fades, 1 and 2 fades out of 8 and 10 (change state 1). The request struct's param field is the area number. */
-M2C_UNK St0D_area_change_set(s32 exit, s32 area) {
+void St0D_area_change_set(s32 exit, s32 area) {
     extern Request_80101548 Area_change_work;
     Request_80101548 *request = &Area_change_work;
 
@@ -959,11 +959,11 @@ void Scene22_cue_start(void *arg) {
     s32 Cd_reading_check();
     s32 Sce_skip_check();
     void Sce_camera_start();
-    M2C_UNK Sce_camera_move();
-    M2C_UNK Sce_cue_update();
+    void Sce_camera_move();
+    void Sce_cue_update();
     void Sce_cue_reset();
     s32 Pl_control_take_try(void *);
-    M2C_UNK Scene22_area_change_seamless(M2C_UNK);
+    void Scene22_area_change_seamless(s32);
     Scene_80101644 *scene = arg;
     Player_80101644 *player = (Player_80101644 *)&Player_work;
 
@@ -1068,10 +1068,10 @@ void Scene22_cue_start(void *arg) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Screen_fade_start(s32);
 s32 Sce_skip_check();
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 
 /* Step 1 of the scene: runs the current cue's routine each frame. When the skip button was pressed it starts
    fade 8 and goes on to the next step, unless a cue has already started the closing fade (bit 0x80 at 0xA);
@@ -1083,7 +1083,7 @@ void Scene22_cue_run(SCENE_WORK *scene) {
         scene->xA = (u8) (scene->xA | 1);
     }
     if (scene->shot != 0xFF) {
-        M2C_FIELD((void *)scene->cue, M2C_UNK (**)(void *), 4)(scene);
+        M2C_FIELD((void *)scene->cue, s32 (**)(void *), 4)(scene);
         flags = scene->xA;
         if ((flags & 1) && !(flags & 0x80)) {
             Screen_fade_start(8);
@@ -1144,8 +1144,8 @@ void Scene22_end(SCENE_WORK *scene) {
 void Scene22_cue_0_0(EVE_WORK *work) {
 }
 
-extern M2C_UNK Scene22_cue_0_1_spawn;
-M2C_UNK Scene22_area_change_seamless(M2C_UNK);
+extern s32 Scene22_cue_0_1_spawn;
+void Scene22_area_change_seamless(s32);
 
 /* Cue routine, on the cue's first frame: hides the player, frees the actors in scene slots 2 and 3, spawns the
    next scene entry and cuts to area 3. */
@@ -1166,7 +1166,7 @@ void Scene22_cue_0_2(SCENE_WORK *arg) {
     extern u8 Scene22_cue_start_actor_tbl[];
     extern u8 Scene22_cue_late_actor_tbl[];
     s32 Big_actor_free();
-    M2C_UNK Scene22_area_change_seamless();
+    void Scene22_area_change_seamless();
 
     s32 frame = arg->cue_time;
 
@@ -1193,7 +1193,7 @@ void Scene22_cue_0_2(SCENE_WORK *arg) {
 void Scene22_repeat_cue_0_0(void *arg0) {
     extern u8 Scene22_cue_start_actor_tbl[];
     extern u8 Scene22_cue_late_actor_tbl[];
-    M2C_UNK Scene22_area_change_seamless();
+    void Scene22_area_change_seamless();
 
     if (((SCENE_WORK *)work)->cue_time == 0) {
         *(u8 *)&Player_work |= 2;
@@ -1213,7 +1213,7 @@ void Scene22_repeat_cue_0_0(void *arg0) {
 
 /* Cuts to another area of stage 0xD inside the scene: asks for a seamless area change (state -1, no
    fades) to area `index`, at the fixed place where the scene keeps the player. */
-M2C_UNK Scene22_area_change_seamless(M2C_UNK index) {
+void Scene22_area_change_seamless(s32 index) {
     Area_change_state = -1;
     Area_change_stage_no = 0xD;
     Area_change_pos = 0x700;
@@ -2728,7 +2728,7 @@ void Shot12_v3_init(SHOT12_WORK *shot, u16 *bob) {
     } else {
         Obj_model_set((s32)shot, 0);
     }
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x808080;
+    shot->model_color = 0x808080;
     shot->examine_box = Shot12_v3_examine_box;
     shot->xC = 0;
     shot->leave_now = 1;
@@ -3844,7 +3844,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -4073,7 +4073,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -4298,7 +4298,7 @@ void Actor00_r4_main(UpdateActor *actor) {
 /* Set-up of routine 4 of ten actor kinds: model (byte 0xC picks the model list), neutral colour, put
  * on the floor. Byte 0xD picks its message, the two story flags and the exit of its talk block. */
 void Actor00_r4_init(ACTOR00_R4_WORK *actor, ACTOR00_R4_STATE *state) {
-    extern s32 D_8010E41C[];
+    extern s32 Actor00_r4_examine_box[];
     extern s32 Actor00_r4_message_tbl[];
     extern s32 Actor00_r4_done_flag_tbl[];
     extern s32 Actor00_r4_exit_tbl[];
@@ -4318,7 +4318,7 @@ void Actor00_r4_init(ACTOR00_R4_WORK *actor, ACTOR00_R4_STATE *state) {
     ground = Obj_ground_height_get((u8 *)actor);
     actor->y = ground;
     actor->y_fixed = ground << 16;
-    actor->examine_box = D_8010E41C;
+    actor->examine_box = Actor00_r4_examine_box;
     actor->life = 0;
     actor->life_max = 0;
     actor->life_before = 0;
@@ -5417,7 +5417,7 @@ void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
     Small_obj19_act_tbl[obj->act](obj);
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 void Small_obj19_top_spawn(SMALL_OBJ19_WORK *arg0);
 s32 Small_obj19_contents_check(SMALL_OBJ19_WORK *);
 extern s32 Player_examine_obj;

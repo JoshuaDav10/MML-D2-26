@@ -104,3 +104,5 @@ Actor00_play = 0x80101AB8; // type:func
 Actor0A_act1 = 0x80101B8C; // type:func
 Actor5F_play = 0x80101D4C; // type:func
 Actor60_play = 0x80101F3C; // type:func
+St15_area1_phase11_run = 0x801002B0; // type:func
+Big_actor09_face_cue_step = 0x80100EA8; // type:func

@@ -62,7 +62,7 @@ void Shot11_path_act_aim(void *);
 typedef struct {
     s16 x, y, z, pad;
 } PathPoint_80109B1C;
-extern PathPoint_80109B1C D_8010D730[];
+extern PathPoint_80109B1C Shot11_path_point_prev_tbl[];
 
 /* The part of the actor that follows the scripted path, at actor + 0xCC. */
 typedef struct {
@@ -169,7 +169,7 @@ void Shot11_path_act_point(ScriptedActor_80109B1C *actor) {
                 actor->stage++;
                 MojiTaskExec2(0, 0x18);
                 script->remaining = script->distance =
-                    Vec_distance((void *)&D_8010D730[script->pathIndex], (void *)&D_8010D730[script->pathIndex + 2]);
+                    Vec_distance((void *)&Shot11_path_point_prev_tbl[script->pathIndex], (void *)&Shot11_path_point_prev_tbl[script->pathIndex + 2]);
                 actor->speed = 0;
             }
         } else if (actor->stage == 1) {
@@ -437,7 +437,7 @@ void Shot11_examine_free(void) {
     Shot_free();
 }
 
-M2C_UNK Obj_mover_add(void *);
+void Obj_mover_add(void *);
 extern s32 (*Shot2E_mode_tbl[])();
 
 /* Entry of shot kind 0x2E, the stage's copy of the weapon 2 shot: runs the mode, then queues the test
@@ -904,7 +904,7 @@ void Small_obj15_v0_main(SMALL_OBJ_WORK *obj) {
 }
 
 /* Does nothing. */
-void func_8010B5BC(EVE_WORK *work) {
+void Small_obj15_v1_act0_none(EVE_WORK *work) {
 }
 
 /* Action 1 of small object 0x15 variant 1: X down 2 and Y up 1 a frame; next action when Y reaches
@@ -918,7 +918,7 @@ void Small_obj15_v1_act_out(SMALL_OBJ_WORK *object) {
 }
 
 /* Does nothing. */
-void func_8010B608(EVE_WORK *work) {
+void Small_obj15_v1_act2_none(EVE_WORK *work) {
 }
 
 /* Action 3 of small object 0x15 variant 1: the way back, until X is 0 again; then action 0. */
@@ -936,7 +936,7 @@ void Small_obj15_v1_run(SMALL_OBJ_WORK *obj) {
 }
 
 /* Does nothing. */
-void func_8010B67C(EVE_WORK *work) {
+void Small_obj15_v2_act0_none(EVE_WORK *work) {
 }
 
 /* Turns small object 0x15 by 0x11 a frame (the angle at 0xC). */
@@ -947,7 +947,7 @@ void Small_obj15_v2_spin(SMALL_OBJ_WORK *object) {
 /* Small object 0x15 variant 2: still while byte 9 is 0, turning otherwise. */
 void Small_obj15_v2_main(SMALL_OBJ_WORK *object) {
     if (object->act == 0) {
-        func_8010B67C(object);
+        Small_obj15_v2_act0_none(object);
     } else {
         Small_obj15_v2_spin(object);
     }
@@ -1008,8 +1008,8 @@ void Small_obj28_main(SMALL_OBJ28_WORK *bomb) {
 extern u8 Small_obj28_examine_box[];
 extern AreaSpriteImage Small_obj28_image_tbl[];
 extern AreaSpriteSize Small_obj28_size_tbl[];
-M2C_UNK Small_obj_free();
-M2C_UNK func_8007BAC8();
+void Small_obj_free();
+void func_8007BAC8();
 
 /* Init of small object 0x28. Variant 0 gets a model; the others a sprite whose picture is looked
  * up by stage number (freed if the stage has none) and whose size by variant. */
@@ -1044,17 +1044,17 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
         M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
         M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
         *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
-        M2C_FIELD(obj, s16 *, 0x26) = Small_obj28_size_tbl[obj->variant].offsetX;
+        ((s16 *)&obj->rotation[3])[1] = Small_obj28_size_tbl[obj->variant].offsetX;
         obj->rotation[0] = 0x808080;
         *(s16 *)&obj->rotation[1] = (u16)obj->x;
-        M2C_FIELD(obj, s16 *, 0x1E) = (u16)obj->y;
+        ((s16 *)&obj->rotation[1])[1] = (u16)obj->y;
         *(s16 *)&obj->rotation[2] = (u16)obj->z;
         if (obj->variant != 3) {
             obj->sprite_texture = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
                 | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
             obj->sprite_texture = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
-            M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
+            ((u16 *)&obj->rotation[1])[1] -= *(u16 *)&obj->rotation[3];
         }
     }
     obj->examine_box = Small_obj28_examine_box;
@@ -1079,7 +1079,7 @@ void Small_obj28_play(SMALL_OBJ28_WORK *obj) {
         pos = *(EffectPos *)&obj->x;
     } else {
         pos.x = *(u16 *)&obj->rotation[1];
-        pos.y = M2C_FIELD(obj, u16 *, 0x1E);
+        pos.y = ((u16 *)&obj->rotation[1])[1];
         pos.z = *(u16 *)&obj->rotation[2];
         pos.pad = 0;
         if (obj->variant != 3) {

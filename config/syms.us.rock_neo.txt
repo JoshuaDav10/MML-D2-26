@@ -42,11 +42,11 @@ Obj_work_flag_change = 0x8002EE90;
 
 
 
-func_80040294 = 0x80040294;
+Pl_input_act15_none = 0x80040294;
 
-func_8004029C = 0x8004029C;
+Pl_input_act16_none = 0x8004029C;
 
-func_800402A4 = 0x800402A4;
+Pl_input_act17_none = 0x800402A4;
 
 
 
@@ -2568,3 +2568,46 @@ Pl_face_turn_key_try = 0x80040B34; // type:func
 Obj_class_of_get = 0x80045FE4; // type:func
 Obj_class_of_get_copy = 0x80046008; // type:func
 Sce_new_game_words_set = 0x80067E18; // type:func
+Title_area_light = 0x800808A8;
+Title_area_look = 0x800808D0;
+Pl_equip_resist_file_tbl = 0x80089200;
+Pl_equip_move_file_tbl = 0x80089204;
+Pl_equip_weapon_file_tbl = 0x80089208;
+Effect82_frame_time_tbl = 0x8008A240;
+Effect84_frame_time_tbl = 0x8008A278;
+Title_actor_body_box = 0x800979FC;
+Debug_exception_word = 0x80097C3C;
+Cd_ring_write_no = 0x80098998;
+Player_enable = 0x800B51B6;
+Player_prev_pos_fixed_y = 0x800B51E8;
+Player_prev_pos_fixed_z = 0x800B51EC;
+Player_prev_heading = 0x800B520E;
+Player_prev_roll = 0x800B5210;
+Player_was_airborne = 0x800B5225;
+Player_was_on_carrier = 0x800B5227;
+Weapon1_refill_wait = 0x800BBDAB;
+Map_area_grids_z = 0x80164005;
+Map_area_grids_width = 0x80164006;
+Map_area_grids_depth = 0x80164007;
+Map_area_grids_cells = 0x80164008;
+Task_slot_state = 0x801F8100;
+Task_slot_thread = 0x801F8108;
+Task_slot_stack = 0x801F8110;
+Task_slot_entry = 0x801F8114;
+Task_slot_load_to = 0x801F811C;
+Task_slot_gp = 0x801F8144;
+Boot_step_none = 0x80013418; // type:func
+Cd_xa_control_none = 0x8001B63C; // type:func
+Area_routine_empty = 0x8001DEDC; // type:func
+Pl_input_act5_none = 0x8003FFA8; // type:func
+Pl_input_act9_none = 0x80040130; // type:func
+Pl_input_act10_none = 0x80040138; // type:func
+Pl_input_act12_none = 0x80040170; // type:func
+Pl_input_act18_none = 0x800402AC; // type:func
+Pl_input_act19_none = 0x800402B4; // type:func
+Pl_input_act20_none = 0x800402BC; // type:func
+Blast_act2_none = 0x80044934; // type:func
+Effect81_mode4_none = 0x80044AA8; // type:func
+Hud_life_mode1_none = 0x8005C858; // type:func
+Hud_life_mode2_none = 0x8005C860; // type:func
+Hud_bar_mode0_none = 0x8005C9B4; // type:func

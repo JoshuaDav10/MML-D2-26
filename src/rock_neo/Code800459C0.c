@@ -28,8 +28,8 @@ void Debris_vanish_move(EFFECT86_WORK *arg) {
     }
 }
 
-M2C_UNK Sound_call2(M2C_UNK, s32);
-M2C_UNK Effect_free(s32);
+void Sound_call2(s32, s32);
+void Effect_free(s32);
 
 /* End of a touched debris piece: plays sound 0xCF at it and frees the effect. */
 void Debris_vanish_end(s32 piece) {

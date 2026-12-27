@@ -1249,7 +1249,7 @@ void Shadow_draw(Shadow_8002CBDC *shadow, s32 size, s32 spread, s32 angle, s32 h
     *order = (u32)poly & 0xFFFFFF;
 }
 
-M2C_UNK func_800177CC(M2C_UNK, M2C_UNK);
+void func_800177CC(s32, s32);
 extern s32 Shadow_queue_count;
 extern s32 Prim_queue_count;
 

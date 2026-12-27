@@ -297,8 +297,8 @@ void Actor00_r2_act_speak(ACTOR00_R2_WORK *arg) {
 }
 #undef actor_8010A914
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
+void Sce_flag_off(s32);
+s32 Sce_flag_test(s32);
 
 /* Sets animation 0, then waits for scene flag 0x609, clears it and starts animation 0x10. It stays there. */
 void Actor00_r2_act2(OBJ_WORK *actor) {
@@ -322,7 +322,7 @@ void Actor00_r2_act2(OBJ_WORK *actor) {
     }
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
+void Sce_flag_on(s32);
 extern s16 Actor00_r2_act3_point[];
 
 /* Scene-driven action: each time the scene raises flag 0x609 the actor takes its next pose (animation
@@ -377,10 +377,10 @@ void Actor00_r2_act3(ACTOR00_R2_WORK *arg) {
     }
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
-M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Obj_move_by_heading(u8 *, s16, M2C_UNK, M2C_UNK);
-M2C_UNK Obj_map_collide(void *);
+void Sce_flag_on(s32);
+void Sound_call(s32, s32, s32);
+void Obj_move_by_heading(u8 *, s16, s32, s32);
+void Obj_map_collide(void *);
 extern ActorVector Actor00_r2_act_run_point;
 
 /* Waits for scene flag 0x609, then moves to a fixed point (animation 2, speed 0x140, against the map)
@@ -808,7 +808,7 @@ void Actor09_r2_init(OBJ_WORK *actor) {
     actor->mode++;
 }
 
-M2C_UNK Sce_event_start(M2C_UNK);
+void Sce_event_start(s32);
 extern s16 Player_pos_z;
 
 /* Mode 1: waits until the player's z is below -0x5153, then starts scene 0x1F and goes to mode 2. */
@@ -822,7 +822,7 @@ void Actor09_r2_play(UpdateActor *actor) {
     Obj_solid_add(actor, 1, -1, 0);
 }
 
-M2C_UNK Obj_move_by_heading(u8 *, s16, M2C_UNK, M2C_UNK);
+void Obj_move_by_heading(u8 *, s16, s32, s32);
 
 /* Mode 2: moved by the scene: walks at the forward speed in 0x44 (sound 0x10D every 8 frames), and takes
  * the animation in byte 0xE when byte 0xD is set. Who writes those is not in this function. */

@@ -367,7 +367,7 @@ void Screen_fade_seq_run(void)
     }
 }
 
-M2C_UNK MojiTaskKill();
+void MojiTaskKill();
 s32 Screen_wipe_quads_init();
 extern s32 Draw_stop_flag;
 extern s32 Screen_freeze_flag;

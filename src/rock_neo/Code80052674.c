@@ -163,7 +163,7 @@ s32 Obj_boxes_push(void *arg0, void *arg1, s32 index, s32 flags) {
     Vec_80052970 before;
     Vec_80052970 from;
     Vec_80052970 to;
-    s32 unused2[4];
+    s32 stack_gap[4];
     s32 flat;
     s32 hit;
 

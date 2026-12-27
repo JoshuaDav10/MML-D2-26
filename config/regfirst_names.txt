@@ -2,8 +2,18 @@
 # The assembler step writes a load from these with the base register first, as it does for
 # the address names that tools/verify/patches/maspx.patch lists by their spelling.
 Map_area_grids
+Map_area_grids_cells
+Map_area_grids_depth
+Map_area_grids_width
+Map_area_grids_z
 Map_block_models
 Pl_joint_offsets
 Stage_map_block_y_tbl
 Stage_map_block_z_tbl
 Task_now
+Task_slot_entry
+Task_slot_gp
+Task_slot_load_to
+Task_slot_stack
+Task_slot_state
+Task_slot_thread

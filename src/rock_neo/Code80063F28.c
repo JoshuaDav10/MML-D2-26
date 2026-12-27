@@ -305,13 +305,13 @@ void Obj_param_tbl_set(void)
     }
 }
 
-M2C_UNK EnableEvent(s32);
-s32 OpenEvent(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK _bu_init();
-M2C_UNK func_8007FC88(M2C_UNK);
-M2C_UNK func_8007FCE0();
-M2C_UNK func_8007FF70();
-M2C_UNK func_8007FF80();
+void EnableEvent(s32);
+s32 OpenEvent(s32, s32, s32, s32);
+void _bu_init();
+void func_8007FC88(s32);
+void func_8007FCE0();
+void func_8007FF70();
+void func_8007FF80();
 extern s32 Card_sw_event_done;
 extern s32 Card_sw_event_error;
 extern s32 Card_sw_event_timeout;
@@ -390,7 +390,7 @@ s32 Card_hw_event_wait(void)
     }
 }
 
-M2C_UNK TestEvent(s32);
+void TestEvent(s32);
 
 /* Tests the four software card events once, which clears any that are pending. */
 void Card_events_clear(void) {
@@ -450,7 +450,7 @@ retry:
     return status ? 3 : 0;
 }
 
-M2C_UNK _card_info(s32);
+void _card_info(s32);
 s32 Card_event_wait();
 
 /* Is there a card in the port? 0 on time-out, 1 when the card answers (done or new), -1 on error. */

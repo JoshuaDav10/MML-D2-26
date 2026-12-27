@@ -410,7 +410,7 @@ void St11_area0_phase1_run(EVE_WORK *evp) {
     }
 }
 
-M2C_UNK Sce_actor_remove(M2C_UNK);
+void Sce_actor_remove(s32);
 
 /* Area routine: on its first call spawns a table of scene actors and at once removes the ones in scene slots 0
    and 1. */
@@ -1773,7 +1773,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -2390,7 +2390,7 @@ u8 Actor10_flyer_move(FlyingActor *actor, u32 *contact) {
 
 /* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
  * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
-void func_80104AF8(ENEMY_WORK *actor) {
+void Actor10_flyer_sink_unused(ENEMY_WORK *actor) {
     actor->unk46 += 4;
     actor->speed += 0x20;
     if (actor->speed > 0x400) {
@@ -2713,7 +2713,7 @@ void Actor33_act_wait(ACTOR33_WORK *actor) {
     }
 }
 
-void Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
+void Obj_move_by_heading(void *, s32, s32, s32);
 void Actor33_attack_pick();
 
 typedef struct { s16 x, y, z, pad; } Vec16_801099DC;
@@ -2771,7 +2771,7 @@ typedef struct {
    forward and starts action 4 when it meets a wall, 2 drives while turning by byte
    0xE each frame. Variants 0 and 1 do nothing while the player is out of sight. The
    tread and the turret each have a sound with its own repeat count. */
-M2C_UNK Actor33_act_attack(void *arg) {
+void Actor33_act_attack(void *arg) {
     Actor_801099DC *actor = arg;
     Work_801099DC *work = &actor->work;
     s32 mode;
@@ -2860,8 +2860,8 @@ M2C_UNK Actor33_act_attack(void *arg) {
 #undef TICK_801099DC
 #undef HEAD_801099DC
 
-void Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Actor33_act_attack(void *);
+void Obj_move_by_heading(void *, s32, s32, s32);
+void Actor33_act_attack(void *);
 
 /* Chases the player, body and head turning, until the timer at 0x32E runs out (then action 0).
  * When the player is in sight (work flag 0x10) it goes back to action 1 at once. */
@@ -2893,7 +2893,7 @@ void Actor33_act_chase(ACTOR33_WORK *actor) {
 
 extern s16 Player_aim_point_y;
 extern s16 Player_aim_point_z;
-M2C_UNK Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
+void Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
 s32 Obj_bearing_flags_heading(void *, void *, void *, void *, s32);
 void Obj_aim_velocity(void *, void *, s32);
 u8 *Shot_alloc(void);
@@ -2915,10 +2915,10 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
     u8 *aim;
 
     body[0x48] = 0;
-    if (M2C_FIELD(actor, u8 *, 0xAD) != actor->anim_no) {
+    if (actor->prev_anim_no != actor->anim_no) {
         if (body[0x53] == 0) {
             Obj_anim_set_pose(actor, actor->anim_no, 0);
-            M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+            actor->prev_anim_no = actor->anim_no;
             shot = Shot_alloc();
             if (shot != NULL) {
                 Sound_call2(0xDD, (s16 *)(&actor->x));
@@ -2947,9 +2947,9 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
                     flash->kind = 0xF;
                     flash->variant = 3;
                     flash->xC = 1;
-                    M2C_FIELD(flash, s16 *, 0x1C) = shot->x;
-                    M2C_FIELD(flash, s16 *, 0x1E) = shot->y;
-                    M2C_FIELD(flash, s16 *, 0x20) = shot->z;
+                    flash->x = shot->x;
+                    flash->y = shot->y;
+                    flash->z = shot->z;
                 }
             }
         } else {
@@ -2957,7 +2957,7 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
             if (!(Obj_bearing_flags_heading(actor, player, body + 0x28, body + 0x30, actor->heading + *(s16 *)(body + 0x44)) & 2)) {
                 actor->anim_no = 0;
                 Obj_anim_set_pose(actor, 0, 0);
-                M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+                actor->prev_anim_no = actor->anim_no;
                 actor->act = body[0x4C];
                 actor->step = body[0x4D];
                 body[0x53] = 0x1E;
@@ -2966,13 +2966,13 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
     } else if (actor->anim_end == -1) {
         if ((Obj_bearing_flags_heading(actor, player, body + 0x28, body + 0x30, actor->heading + *(s16 *)(body + 0x44)) & 2) && body[0x52] == 0) {
             actor->anim_no = 1;
-            M2C_FIELD(actor, u8 *, 0xAD) = 0;
+            actor->prev_anim_no = 0;
             body[0x4E] |= 4;
             body[0x52]--;
         } else {
             actor->anim_no = 0;
             Obj_anim_set_pose(actor, 0, 0);
-            M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+            actor->prev_anim_no = actor->anim_no;
             actor->act = body[0x4C];
             actor->step = body[0x4D];
             body[0x53] = 0x1E;
@@ -3093,12 +3093,12 @@ void Actor33_act_die(ACTOR33_WORK *actor) {
     actor->x_fixed = actor->muzzle_x << 16;
     actor->y_fixed = actor->muzzle_y << 16;
     actor->z_fixed = actor->muzzle_z << 16;
-    Obj_move_by_heading(actor, (M2C_UNK)-0x300, (M2C_UNK)-0x400, (M2C_UNK)0);
+    Obj_move_by_heading(actor, (s32)-0x300, (s32)-0x400, (s32)0);
     *(Pos_8010A5B0 *)&actor->pitch = *(Pos_8010A5B0 *)&actor->pitch;
 }
 
 s32 Obj_aim_bearing_flags(void *, void *, void *, void *);
-M2C_UNK Actor33_gun_run(ACTOR33_WORK *);
+s32 Actor33_gun_run(ACTOR33_WORK *);
 extern ActorVector Player_aim_point;
 
 /* Attack choice of actor kind 0x33, called from action 1. If the player is near and in the head's
@@ -3817,7 +3817,7 @@ void Shot01_puff_set(WORK *shot, EFFECT83_WORK *effect) {
     effect->pos_z = shot->pos.z;
 }
 
-M2C_UNK Obj_mover_add(void *);
+void Obj_mover_add(void *);
 extern s32 (*Shot2E_mode_tbl[])();
 
 /* Entry of shot kind 0x2E, the stage's copy of the weapon 2 shot: runs the mode, then queues the test

@@ -19,7 +19,7 @@ extern s32 Camera_from_target_z;
 extern s32 Camera_to_target;
 extern s32 Camera_to_target_y;
 extern s32 Camera_to_target_z;
-extern M2C_UNK Player_work;
+extern s32 Player_work;
 
 /* Snaps the game camera to its normal view behind the player, with no move in progress: the current,
    old and new targets all become the player's position. */

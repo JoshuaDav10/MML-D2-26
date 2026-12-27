@@ -44,15 +44,15 @@ void func_8007FF70(void);
 void func_8007FF80(void);
 long Debug_exception_screen();
 extern s32 Debug_exception_event; // sdata ($gp)
-extern u16 D_801F8100[];
-extern s32 D_801F8110[];
-extern s32 D_801F8114[];
-extern u8 *D_801F811C[];
-extern s32 D_801F8144[];
+extern u16 Task_slot_state[];
+extern s32 Task_slot_stack[];
+extern s32 Task_slot_entry[];
+extern u8 *Task_slot_load_to[];
+extern s32 Task_slot_gp[];
 long PCopen(char *, long, long);
 long PCread(long, u8 *, long);
 void func_8007699C(s32);
-extern s32 D_801F8108[];
+extern s32 Task_slot_thread[];
 void CloseTh(s32);
 extern u16 *Task_now;
 
@@ -650,7 +650,7 @@ void Task_start(s32 slot, s32 entry) {
 
     func_8007FF70();
     state = (u16 *)(0x801F8100 + (slot << 7));
-    D_801F8108[slot << 5] = OpenTh((long (*)())entry, D_801F8110[slot << 5], D_801F8144[slot << 5]);
+    Task_slot_thread[slot << 5] = OpenTh((long (*)())entry, Task_slot_stack[slot << 5], Task_slot_gp[slot << 5]);
     func_8007FF80();
     *state = 2;
 }
@@ -675,9 +675,9 @@ void Task_exit(void) {
 
 /* Ends the task in slot `slot`: frees the slot and closes its thread, without yielding. */
 void Task_kill(s32 slot) {
-    D_801F8100[slot << 6] = 0;
+    Task_slot_state[slot << 6] = 0;
     func_8007FF70();
-    CloseTh(D_801F8108[slot << 5]);
+    CloseTh(Task_slot_thread[slot << 5]);
     func_8007FF80();
 }
 
@@ -712,17 +712,17 @@ void Task_start_host_file(s32 slot, char *name) {
     file = PCopen(name, 0, 0);
     PCread(file, id, 0x10);
     PCread(file, (u8 *)(0x801F8114 + (slot << 7)), 0x3C);
-    PCread(file, D_801F811C[slot << 5], 0x7B4);
-    /* same slot as D_801F811C[slot << 5]; the distinct expression keeps cc1
+    PCread(file, Task_slot_load_to[slot << 5], 0x7B4);
+    /* same slot as Task_slot_load_to[slot << 5]; the distinct expression keeps cc1
        from CSEing the address, so both loads stay in $at-indexed form and
        the reloc resolves to identical bytes */
-    dest = ((u8 **)D_801F8114)[(slot << 5) + 2];
+    dest = ((u8 **)Task_slot_entry)[(slot << 5) + 2];
     while (PCread(file, dest, 0x800) == 0x800) {
         dest += 0x800;
     }
     func_8007699C(file);
     FlushCache();
-    Task_start(slot, D_801F8114[slot << 5]);
+    Task_start(slot, Task_slot_entry[slot << 5]);
 }
 
 /* Loads a PlayStation executable from the development PC and chains the current task into it.

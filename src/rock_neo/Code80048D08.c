@@ -5,26 +5,26 @@
  * area number, though it is called layer here), or 0 outside that grid. */
 s32 Map_area_cell_get(s32 layer, s16 *pos) {
     extern u8 Map_area_grids[];
-    extern u8 D_80164005[];
-    extern u8 D_80164006[];
-    extern u8 D_80164007[];
-    extern u8 D_80164008[];
+    extern u8 Map_area_grids_z[];
+    extern u8 Map_area_grids_width[];
+    extern u8 Map_area_grids_depth[];
+    extern u8 Map_area_grids_cells[];
     u8 width;
     u32 x;
     u32 z;
 
     layer *= 8;
     x = ((pos[0] + 0x8000) >> 9) - Map_area_grids[layer];
-    width = D_80164006[layer];
+    width = Map_area_grids_width[layer];
     if (x < width) {
-        z = ((pos[2] + 0x8000) >> 9) - D_80164005[layer];
-        if (z < D_80164007[layer]) {
+        z = ((pos[2] + 0x8000) >> 9) - Map_area_grids_z[layer];
+        if (z < Map_area_grids_depth[layer]) {
             goto found;
         }
     }
     return 0;
 found:
-    return *((*(s16 **)&D_80164008[layer] + x) + z * width);
+    return *((*(s16 **)&Map_area_grids_cells[layer] + x) + z * width);
 }
 
 /* Returns -1 when a position is outside the current map grid and 0 when it is inside. */

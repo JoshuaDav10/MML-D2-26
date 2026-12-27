@@ -28,13 +28,13 @@ void Pickup_taken_rise(EFFECT87_WORK *arg) {
     }
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
-M2C_UNK Effect_free(void *);
+void Sound_call2(s32, void *);
+void Effect_free(void *);
 
 /* Mode 7 of the pickup effect: plays the collect sound (0x9D for money, byte 3
    zero; 0x9E for life) and frees the effect. */
 void Pickup_taken_end(EFFECT87_WORK *effect) {
-    M2C_UNK sound;
+    s32 sound;
 
     sound = 0x9D;
     if (effect->variant != 0) {
@@ -73,7 +73,7 @@ void Pickup_life_turn(EFFECT87_WORK *effect) {
     *(Mat_80045AB4 *)&effect->matrix[0] = matrix;
 }
 
-M2C_UNK RotMatrixY(s16, void *);
+void RotMatrixY(s16, void *);
 
 /* Turns a money pickup (byte 3 zero) for one frame: builds a matrix of its size
    turned about the Y axis and adds 0x100 to the angle at 0xC. */
@@ -342,6 +342,7 @@ void Obj_drops_spawn(u8 *object, void *where) {
         } while (0);                                                \
         Pickup_spawn(window, *(s32 *)((s32)row + offset));         \
     }
+/* Spawns the pickups of one row of the drop table of an object, found by its class and kind. */
 void Obj_drops_row_spawn(u8 *actor, void *window, s32 line) {
     typedef struct { s32 f[4]; } Line_80047228;
     extern Line_80047228 **Actor_param_tbl[];

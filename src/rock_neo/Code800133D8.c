@@ -45,9 +45,9 @@ extern s32 Prim_buf_set;
 
 extern u8 D_800808A4[];
 
-extern u8 D_800808A8[];
+extern u8 Title_area_light[];
 
-extern u8 D_800808D0[];
+extern u8 Title_area_look[];
 
 void Obj_pools_clear(s32);
 
@@ -78,7 +78,7 @@ void Title_start(void) {
 
 /* An empty function: boot step 2 of Boot_step_tbl, never reached because step 1
  * replaces the boot task. */
-void func_80013418(void) {}
+void Boot_step_none(void) {}
 
 /* The title screen task: loads what it needs, then each frame runs the routine
  * of state work[0]. Start or cross on the title picture (state 2) opens the menu
@@ -153,7 +153,7 @@ void Title_scene_init(GAME_WORK* title) {
             Obj_pools_clear(1);
             Draw_scale_1();
             Draw_queues_init();
-            Area_look_load(D_800808D0, D_800808A8);
+            Area_look_load(Title_area_look, Title_area_light);
             *(u8**)0x1F800058 = D_800808A4;
             title->x1++;
         }

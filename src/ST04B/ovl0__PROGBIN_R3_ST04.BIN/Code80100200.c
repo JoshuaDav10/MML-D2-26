@@ -70,7 +70,7 @@ void Obj_list_create(s32, s8);
 void Area_look_load(void *, void *);
 void Area_map_set(s32);
 void St04_exit_locks_set(void);
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 extern s8 Game_area_no;
 extern s8 Game_story_phase;
 extern s8 Area_change_pos_from_list;
@@ -188,7 +188,7 @@ void Stage_event_check(void) {
 
 void Sce_flag_on(s32);
 void Sce_flag_off(s32);
-M2C_UNK Sce_actor_set_remove_one(M2C_UNK);
+void Sce_actor_set_remove_one(s32);
 void *Sce_actor_spawn_unslotted();
 s32 Pl_control_take_try(void *);
 extern struct PL_WORK2 Player_work;
@@ -319,7 +319,7 @@ void St04_area0_phase0_run(void *arg) {
 }
 #undef PLAYER_80100594
 
-M2C_UNK Sce_actor_set_remove_one(M2C_UNK);
+void Sce_actor_set_remove_one(s32);
 
 /* Area routine, on its first frame: spawns one actor set picked by the story flags
  * (7 with flag 1 or 0x46, else 6 with flag 0xC, else 5) and set 0x36 as well with
@@ -351,7 +351,7 @@ void St04_area2_phase0_run(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 11, then does nothing more. */
-void func_8010098C(EVE_WORK *evp) {
+void St04_area3_phase0_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(11);
         evp->x4 = 0xFF;
@@ -359,7 +359,7 @@ void func_8010098C(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 12, then does nothing more. */
-void func_801009D0(EVE_WORK *evp) {
+void St04_area4_phase0_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(12);
         evp->x4 = 0xFF;
@@ -406,7 +406,7 @@ void St04_area3_phase1_run(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 12, then does nothing more. */
-void func_80100B40(EVE_WORK *evp) {
+void St04_area4_phase1_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(12);
         evp->x4 = 0xFF;
@@ -422,7 +422,7 @@ void St04_area0_phase2_run(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 14, then does nothing more. */
-void func_80100BC8(EVE_WORK *evp) {
+void St04_area1_phase2_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(14);
         evp->x4 = 0xFF;
@@ -430,7 +430,7 @@ void func_80100BC8(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 25, then does nothing more. */
-void func_80100C0C(EVE_WORK *evp) {
+void St04_area2_phase2_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(25);
         evp->x4 = 0xFF;
@@ -438,7 +438,7 @@ void func_80100C0C(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 16, then does nothing more. */
-void func_80100C50(EVE_WORK *evp) {
+void St04_area3_phase2_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(16);
         evp->x4 = 0xFF;
@@ -446,7 +446,7 @@ void func_80100C50(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 19, then does nothing more. */
-void func_80100C94(EVE_WORK *evp) {
+void St04_area4_phase2_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(19);
         evp->x4 = 0xFF;
@@ -454,7 +454,7 @@ void func_80100C94(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 48, then does nothing more. */
-void func_80100CD8(EVE_WORK *evp) {
+void St04_area5_phase2_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(48);
         evp->x4 = 0xFF;
@@ -471,7 +471,7 @@ void St04_area0_phase3_run(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 14, then does nothing more. */
-void func_80100D68(EVE_WORK *evp) {
+void St04_area1_phase3_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(14);
         evp->x4 = 0xFF;
@@ -479,7 +479,7 @@ void func_80100D68(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 25, then does nothing more. */
-void func_80100DAC(EVE_WORK *evp) {
+void St04_area2_phase3_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(25);
         evp->x4 = 0xFF;
@@ -487,7 +487,7 @@ void func_80100DAC(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 16, then does nothing more. */
-void func_80100DF0(EVE_WORK *evp) {
+void St04_area3_phase3_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(16);
         evp->x4 = 0xFF;
@@ -495,7 +495,7 @@ void func_80100DF0(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 19, then does nothing more. */
-void func_80100E34(EVE_WORK *evp) {
+void St04_area4_phase3_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(19);
         evp->x4 = 0xFF;
@@ -503,7 +503,7 @@ void func_80100E34(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 48, then does nothing more. */
-void func_80100E78(EVE_WORK *evp) {
+void St04_area5_phase3_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(48);
         evp->x4 = 0xFF;
@@ -511,7 +511,7 @@ void func_80100E78(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 10, then does nothing more. */
-void func_80100EBC(EVE_WORK *evp) {
+void St04_area0_phase4_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(10);
         evp->x4 = 0xFF;
@@ -519,7 +519,7 @@ void func_80100EBC(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor sets 15 and 55, then does nothing more. */
-void func_80100F00(EVE_WORK *evp) {
+void St04_area1_phase4_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(15);
         Sce_actor_set_spawn(55);
@@ -528,7 +528,7 @@ void func_80100F00(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 26, then does nothing more. */
-void func_80100F4C(EVE_WORK *evp) {
+void St04_area2_phase4_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(26);
         evp->x4 = 0xFF;
@@ -536,7 +536,7 @@ void func_80100F4C(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 17, then does nothing more. */
-void func_80100F90(EVE_WORK *evp) {
+void St04_area3_phase4_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(17);
         evp->x4 = 0xFF;
@@ -544,7 +544,7 @@ void func_80100F90(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 20, then does nothing more. */
-void func_80100FD4(EVE_WORK *evp) {
+void St04_area4_phase4_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(20);
         evp->x4 = 0xFF;
@@ -552,7 +552,7 @@ void func_80100FD4(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 49, then does nothing more. */
-void func_80101018(EVE_WORK *evp) {
+void St04_area5_phase4_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(49);
         evp->x4 = 0xFF;
@@ -560,7 +560,7 @@ void func_80101018(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 10, then does nothing more. */
-void func_8010105C(EVE_WORK *evp) {
+void St04_area0_phase5_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(10);
         evp->x4 = 0xFF;
@@ -568,7 +568,7 @@ void func_8010105C(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor sets 15 and 55, then does nothing more. */
-void func_801010A0(EVE_WORK *evp) {
+void St04_area1_phase5_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(15);
         Sce_actor_set_spawn(55);
@@ -577,7 +577,7 @@ void func_801010A0(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 26, then does nothing more. */
-void func_801010EC(EVE_WORK *evp) {
+void St04_area2_phase5_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(26);
         evp->x4 = 0xFF;
@@ -585,7 +585,7 @@ void func_801010EC(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 17, then does nothing more. */
-void func_80101130(EVE_WORK *evp) {
+void St04_area3_phase5_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(17);
         evp->x4 = 0xFF;
@@ -593,7 +593,7 @@ void func_80101130(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 20, then does nothing more. */
-void func_80101174(EVE_WORK *evp) {
+void St04_area4_phase5_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(20);
         evp->x4 = 0xFF;
@@ -601,7 +601,7 @@ void func_80101174(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 49, then does nothing more. */
-void func_801011B8(EVE_WORK *evp) {
+void St04_area5_phase5_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(49);
         evp->x4 = 0xFF;
@@ -609,7 +609,7 @@ void func_801011B8(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 21, then does nothing more. */
-void func_801011FC(EVE_WORK *evp) {
+void St04_area0_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(21);
         evp->x4 = 0xFF;
@@ -617,7 +617,7 @@ void func_801011FC(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 23, then does nothing more. */
-void func_80101240(EVE_WORK *evp) {
+void St04_area1_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(23);
         evp->x4 = 0xFF;
@@ -625,7 +625,7 @@ void func_80101240(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 27, then does nothing more. */
-void func_80101284(EVE_WORK *evp) {
+void St04_area2_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(27);
         evp->x4 = 0xFF;
@@ -633,7 +633,7 @@ void func_80101284(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 18, then does nothing more. */
-void func_801012C8(EVE_WORK *evp) {
+void St04_area3_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(18);
         evp->x4 = 0xFF;
@@ -641,7 +641,7 @@ void func_801012C8(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 22, then does nothing more. */
-void func_8010130C(EVE_WORK *evp) {
+void St04_area4_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(22);
         evp->x4 = 0xFF;
@@ -649,7 +649,7 @@ void func_8010130C(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 50, then does nothing more. */
-void func_80101350(EVE_WORK *evp) {
+void St04_area5_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(50);
         evp->x4 = 0xFF;
@@ -657,7 +657,7 @@ void func_80101350(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 21, then does nothing more. */
-void func_80101394(EVE_WORK *evp) {
+void St04_area0_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(21);
         evp->x4 = 0xFF;
@@ -665,7 +665,7 @@ void func_80101394(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 23, then does nothing more. */
-void func_801013D8(EVE_WORK *evp) {
+void St04_area1_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(23);
         evp->x4 = 0xFF;
@@ -673,7 +673,7 @@ void func_801013D8(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 27, then does nothing more. */
-void func_8010141C(EVE_WORK *evp) {
+void St04_area2_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(27);
         evp->x4 = 0xFF;
@@ -681,7 +681,7 @@ void func_8010141C(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 18, then does nothing more. */
-void func_80101460(EVE_WORK *evp) {
+void St04_area3_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(18);
         evp->x4 = 0xFF;
@@ -689,7 +689,7 @@ void func_80101460(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 22, then does nothing more. */
-void func_801014A4(EVE_WORK *evp) {
+void St04_area4_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(22);
         evp->x4 = 0xFF;
@@ -697,15 +697,15 @@ void func_801014A4(EVE_WORK *evp) {
 }
 
 /* Area routine: on its first frame spawns actor set 50, then does nothing more. */
-void func_801014E8(EVE_WORK *evp) {
+void St04_area5_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_set_spawn(50);
         evp->x4 = 0xFF;
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_actor_set_remove_one(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_actor_set_remove_one(s32);
 
 /* Area routine, on its first frame: spawns actor set 29 and, when story flag 0x22E is
  * set, removes the set's actor in slot 3 again. */
@@ -759,8 +759,8 @@ void St04_area5_phase8_run(EVE_WORK *evp) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_actor_set_remove_one(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_actor_set_remove_one(s32);
 
 /* Area routine, on its first frame: spawns actor set 30 and, when story flag 0x22E is
  * set, removes the set's actor in slot 3 again. */
@@ -814,8 +814,8 @@ void St04_area5_phase9_run(EVE_WORK *evp) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_actor_set_remove_one(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_actor_set_remove_one(s32);
 
 /* Area routine, on its first frame: spawns actor set 31 and, when story flag 0x22E is
  * set, removes the set's actor in slot 3 again. */
@@ -885,7 +885,7 @@ void St04_area1_phase11_run(EVE_WORK *evp) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Area routine used while story flag 0x1FF is clear: sets flags 0x7E2 to 0x7E7 when
  * flag 0x235 is set, then sets 0x1FF so the story phase tables are used from now on. */
@@ -914,17 +914,17 @@ void Scene09_main(SCENE_WORK *scene) {
     Scene09_step_tbl[scene->step](scene);
 }
 
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Sce_cue_reset();
-extern M2C_UNK *Sce_camera_script;
-extern M2C_UNK Scene09_cue_tbl;
-extern M2C_UNK Scene09_cue_camera_script;
+void Sce_camera_start(s32, s32, s32);
+void Sce_cue_reset();
+extern void *Sce_camera_script;
+extern s32 Scene09_cue_tbl;
+extern s32 Scene09_cue_camera_script;
 
 /* Scene 0x09 step 0: the first time, takes over the camera and sets the
    camera script and the cue list; every frame runs the current cue until the
    shot byte reads 0xFF. */
 void Scene09_cue_start(SCENE_WORK *scene) {
-    M2C_UNK *cue;
+    void *cue;
 
     if (scene->cue_step == 0) {
         Sce_cue_reset();
@@ -933,9 +933,9 @@ void Scene09_cue_start(SCENE_WORK *scene) {
         scene->cue = &Scene09_cue_tbl;
         scene->cue_step++;
     }
-    cue = (M2C_UNK *)scene->cue;
+    cue = (void *)scene->cue;
     if (M2C_FIELD(cue, u8 *, 0) != 0xFF) {
-        M2C_FIELD(cue, M2C_UNK (**)(void *), 4)(scene);
+        M2C_FIELD(cue, s32 (**)(void *), 4)(scene);
     }
 }
 
@@ -1033,12 +1033,12 @@ void Scene09_talk(void *arg) {
 }
 #undef PLAYER_80101C1C
 
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 
 /* A cue routine that only keeps the scene going: runs the scene's camera
    script for this frame, then advances the cue clocks. */
-void func_80101E40(void) {
+void Scene09_cue_camera_step(void) {
     Sce_camera_move();
     Sce_cue_update();
 }
@@ -1102,7 +1102,7 @@ void Sce_actor_set_remove(void) {
 /* If the actor spawned into this slot by an actor set is still marked, writes mode 2
  * to it, runs its routine once so it is removed, and unmarks the slot. An object of the
  * shot pool is looked up in the actor kind table too, which would be the wrong table. */
-M2C_UNK Sce_actor_set_remove_one(slot)
+void Sce_actor_set_remove_one(slot)
     s8 slot;
 {
     u8 *actor;
@@ -1998,7 +1998,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -2227,7 +2227,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -2655,7 +2655,7 @@ void Actor_talk_run(void *arg) {
     ((void (*)(void *, s32, s32, s32))Obj_solid_add)(actor, 1, -1, 0);
 }
 
-extern M2C_UNK Actor_talk_examine_box;
+extern s32 Actor_talk_examine_box;
 
 /* Sets up the talking actor: model, floor height under it and animation 0. */
 void Actor_talk_init(OBJ_WORK *actor) {
@@ -3007,7 +3007,7 @@ void Actor0D_r2_main(AnimActor *actor) {
 }
 
 void Sce_flag_off(s32);
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 void Pl_control_return(void *);
 void Actor0D_r2_scene_init(ACTOR0D_R2_WORK *);
 
@@ -3176,7 +3176,7 @@ void Actor0D_r2_scene(void *arg) {
     }
 }
 
-extern M2C_UNK Actor0D_r2_examine_box;
+extern s32 Actor0D_r2_examine_box;
 
 /* Sets up the talking actor: model, floor height under it and animation 0. */
 void Actor0D_r2_scene_init(ACTOR0D_R2_WORK *actor) {
@@ -3501,7 +3501,7 @@ void Actor13_r2_init(ACTOR13_R2_WORK *actor) {
     actor->color = 0x4210;
 }
 
-M2C_UNK Actor13_r2_examine_try();
+s32 Actor13_r2_examine_try();
 extern s32 (*Actor13_r2_act_tbl[])();
 
 /* Mode of the walking variant: starts a talk when examined, runs the action, and when
@@ -3570,7 +3570,7 @@ void Actor13_r2_play_idle(ACTOR13_R2_WORK *actor) {
     }
 }
 
-M2C_UNK Actor13_r2_examine_try();
+s32 Actor13_r2_examine_try();
 extern s32 (*Actor13_r2_act_tbl[])();
 
 /* Mode of variant 1: starts a talk when examined, runs the action and goes back to
@@ -3910,7 +3910,7 @@ void Actor13_r2_act_talk(ACTOR13_R2_WORK *actor) {
             Camera_second_distance = Camera_distance;
             Player_status_flag &= 0x7F;
             player->flags |= 2;
-            M2C_FIELD(actor, u16 *, 0x348) |= 0x11;
+            *(u16 *)&actor->state.state_flags |= 0x11;
         } else {
             Camera_mix_weight[0]++;
         }
@@ -4007,7 +4007,7 @@ s32 Actor13_r2_examine_try(ACTOR13_R2_WORK *actor) {
         target->act = 1;
         *(s16 *)&target->step = 0;
         Player_status_flag |= 0x80;
-        M2C_FIELD(target, u16 *, 0x348) &= 0xFFEF;
+        *(u16 *)&target->state.state_flags &= 0xFFEF;
     }
     return 1;
 }
@@ -4466,7 +4466,7 @@ void Shot2C_init(SHOT2C_WORK *actor) {
     actor->mode++;
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 void Vec_fixed_to_short(void *, void *);
 s32 Shot2C_map_bounce(SHOT_WORK *actor);
 void Shot2C_move(SHOT_WORK *);
@@ -4663,8 +4663,8 @@ void Small_obj0B_init(SMALL_OBJ0B_WORK *actor) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-s32 Map_cell_get(M2C_UNK *);
+s32 Sce_flag_test(s32);
+s32 Map_cell_get(void *);
 
 /* Waits until the map grid holds the same number under the player as under
    this object while story flag 0x7B1 is set, then starts a 24-frame countdown
@@ -4839,7 +4839,7 @@ void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
     Small_obj19_act_tbl[obj->act](obj);
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 void Small_obj19_top_spawn(SMALL_OBJ19_WORK *arg0);
 s32 Small_obj19_contents_check(SMALL_OBJ19_WORK *);
 
@@ -5418,8 +5418,8 @@ void Eve_work16_main(EVE_OBJ_WORK *obj) {
     Eve_work16_mode_tbl[obj->mode](obj);
 }
 
-void *Sce_actor_spawn(M2C_UNK *);
-extern M2C_UNK Eve_work16_spawn_entry;
+void *Sce_actor_spawn(void *);
+extern s32 Eve_work16_spawn_entry;
 
 /* Spawns the scene object of its list entry (a shot of kind 0x2C, the loose
    object), keeps its pointer at 0x1C and moves to mode 1. */

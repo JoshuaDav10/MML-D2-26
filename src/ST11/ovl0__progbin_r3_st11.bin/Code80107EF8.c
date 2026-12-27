@@ -283,8 +283,8 @@ void Small_obj28_main(SMALL_OBJ28_WORK *bomb) {
 extern u8 Small_obj28_examine_box[];
 extern AreaSpriteImage Small_obj28_image_tbl[];
 extern AreaSpriteSize Small_obj28_size_tbl[];
-M2C_UNK Small_obj_free();
-M2C_UNK func_8007BAC8();
+void Small_obj_free();
+void func_8007BAC8();
 
 /* Sets up a sprite whose picture depends on the current area. */
 extern u16 Game_stage_no;
@@ -323,17 +323,17 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
         M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
         M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
         *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
-        M2C_FIELD(obj, s16 *, 0x26) = Small_obj28_size_tbl[obj->variant].offsetX;
+        ((s16 *)&obj->rotation[3])[1] = Small_obj28_size_tbl[obj->variant].offsetX;
         obj->rotation[0] = 0x808080;
         *(s16 *)&obj->rotation[1] = (u16)obj->x;
-        M2C_FIELD(obj, s16 *, 0x1E) = (u16)obj->y;
+        ((s16 *)&obj->rotation[1])[1] = (u16)obj->y;
         *(s16 *)&obj->rotation[2] = (u16)obj->z;
         if (obj->variant != 3) {
             obj->sprite_texture = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
                 | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
             obj->sprite_texture = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
-            M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
+            ((u16 *)&obj->rotation[1])[1] -= *(u16 *)&obj->rotation[3];
         }
     }
     obj->examine_box = Small_obj28_examine_box;
@@ -360,7 +360,7 @@ void Small_obj28_play(SMALL_OBJ28_WORK *actor) {
         pos = *(EffectPos *)&actor->x;
     } else {
         pos.x = *(u16 *)&actor->rotation[1];
-        pos.y = M2C_FIELD(actor, u16 *, 0x1E);
+        pos.y = ((u16 *)&actor->rotation[1])[1];
         pos.z = *(u16 *)&actor->rotation[2];
         pos.pad = 0;
         if (actor->variant != 3) {

@@ -150,7 +150,7 @@ void Stage_event_check(void) {
 }
 
 /* Does nothing. */
-void func_80100584(EVE_WORK *work) {
+void St0A_area0_phase0_run(EVE_WORK *work) {
 }
 
 extern s32 Sce_flag_test(s32);
@@ -209,19 +209,19 @@ void St0A_area0_phase1_run(SCE_AREA_WORK *work) {
 }
 
 /* Does nothing. */
-void func_801006D4(EVE_WORK *work) {
+void St0A_area0_phase2_run(EVE_WORK *work) {
 }
 
 /* Does nothing. */
-void func_801006DC(EVE_WORK *work) {
+void St0A_area0_phase3_run(EVE_WORK *work) {
 }
 
 /* Does nothing. */
-void func_801006E4(EVE_WORK *work) {
+void St0A_area0_phase4_run(EVE_WORK *work) {
 }
 
 /* Does nothing. */
-void func_801006EC(EVE_WORK *work) {
+void St0A_area0_phase5_run(EVE_WORK *work) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
@@ -263,7 +263,7 @@ void Scene14_main(SCENE_WORK *scene) {
 }
 
 extern u8 Player_status_flag;
-extern M2C_UNK *Sce_camera_script;
+extern void *Sce_camera_script;
 extern s16 Pad_script_held;
 extern u8 Scene14_actor_tbl[][0x14];
 extern u8 Scene14_start_camera[];
@@ -272,8 +272,8 @@ extern void Obj_work_flag_change(s32, s32);
 extern void Cd_xa_play(s32);
 extern void Sce_camera_start(s32, s32, s32);
 extern void Sce_actor_spawn(u8 *);
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 extern s32 Pl_control_take_try(u8 *);
 /* Scene 0x14, step 0: camera and first cue list, frees the actors and player shots on the field,
    then spawns the scene's cast in two goes around taking control of the player (byte 5 counts).
@@ -285,7 +285,7 @@ void Scene14_cue_start(SCENE_WORK *scene) {
     switch (scene->substep) {
     case 0:
         Sce_camera_start(0, 0, 0);
-        Sce_camera_script = (M2C_UNK *) Scene14_start_camera;
+        Sce_camera_script = (void *) Scene14_start_camera;
         scene->cue = Scene14_start_cue_list;
         scene->timer = 0;
         Obj_work_flag_change(0xA, 0x80);
@@ -335,7 +335,7 @@ void Scene14_cue_start(SCENE_WORK *scene) {
 
 extern s32 Cd_reading_check();
 extern s32 Sce_skip_check();
-M2C_UNK Sce_cue_reset();
+void Sce_cue_reset();
 extern u8 Scene14_run_camera[];
 extern u8 Scene14_cue_tbl[];
 /* Scene 0x14, step 1: once the drive reads (the XA clip), sets the real camera script and cue
@@ -352,7 +352,7 @@ void Scene14_cue_run(SCENE_WORK *scene) {
         Sce_camera_move();
         if (Cd_reading_check() != 0) {
             Sce_cue_reset();
-            Sce_camera_script = (M2C_UNK *) Scene14_run_camera;
+            Sce_camera_script = (void *) Scene14_run_camera;
             scene->cue = Scene14_cue_tbl;
             scene->xA &= 0x7F;
             scene->substep++;
@@ -616,7 +616,7 @@ void Scene15_cue_start(SCENE_WORK *scene) {
     case 0:
         Obj_work_flag_change(0x5E, 0x80);
         Sce_camera_start(0, 0, 0);
-        Sce_camera_script = (M2C_UNK *) Scene15_start_camera;
+        Sce_camera_script = (void *) Scene15_start_camera;
         scene->cue = Scene15_start_cue_list;
         M2C_FIELD(scene, s32 *, 0xC) = 0;
         Sound_cd_volume = 0x7F;
@@ -664,13 +664,13 @@ void Scene15_cue_start(SCENE_WORK *scene) {
 
 s32 Cd_reading_check();
 s32 Sce_skip_check();
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
-M2C_UNK Sce_cue_reset();
-M2C_UNK Hud_bar_free_all();
-extern M2C_UNK *Sce_camera_script;
-extern M2C_UNK Scene15_run_camera;
-extern M2C_UNK Scene15_cue_tbl;
+void Sce_camera_move();
+void Sce_cue_update();
+void Sce_cue_reset();
+void Hud_bar_free_all();
+extern void *Sce_camera_script;
+extern s32 Scene15_run_camera;
+extern s32 Scene15_cue_tbl;
 
 /* Scene 0x15, step 1: once the drive reads (the XA clip), sets the camera script and cue list;
    then calls the current cue's routine each frame. A skip or shot 0xFF moves to step 2. */
@@ -692,7 +692,7 @@ void Scene15_cue_run(SCENE_WORK *scene) {
         break;
     case 1:
         if (scene->shot != 0xFF) {
-            M2C_FIELD((M2C_UNK *)scene->cue, M2C_UNK (**)(void *), 4)(scene);
+            M2C_FIELD((void *)scene->cue, s32 (**)(void *), 4)(scene);
             if (Sce_skip_check() != 0) {
                 flags = scene->xA;
                 if (!(flags & 0x80)) {
@@ -2715,7 +2715,7 @@ void Actor00_r6_act_throw(void *arg) {
 }
 #undef ABS_801043F8
 
-M2C_UNK Shot_free(void *);
+void Shot_free(void *);
 
 /* Action 1, the reaction to enough damage: turns to the heading opposite the owner's and sends a held
  * shot off along the owner's heading. Backs off for as many frames as it had walked out, then frees
@@ -3562,7 +3562,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -3791,7 +3791,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -4306,7 +4306,7 @@ u8 Actor10_flyer_move(FlyingActor *actor, u32 *contact) {
 
 /* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
  * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
-void func_80108128(ENEMY_WORK *actor) {
+void Actor10_flyer_sink_unused(ENEMY_WORK *actor) {
     actor->unk46 += 4;
     actor->speed += 0x20;
     if (actor->speed > 0x400) {

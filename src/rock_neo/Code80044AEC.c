@@ -8,7 +8,7 @@
 void Effect82_init(u8 *effect) {
     extern u8 Effect82_frame_u_tbl;
     extern u8 Effect82_frame_v_tbl;
-    extern u8 D_8008A240;
+    extern u8 Effect82_frame_time_tbl;
     extern u8 Effect82_size_tbl;
     void Sound_call2();
     extern int rand();
@@ -20,7 +20,7 @@ void Effect82_init(u8 *effect) {
     effect[0x23] = Effect82_frame_v_tbl;
     *(u16 *)(effect + 0x24) = Effect82_size_tbl;
     *(u16 *)(effect + 0x26) = rand() & 0x3F;
-    effect[0xB] = D_8008A240;
+    effect[0xB] = Effect82_frame_time_tbl;
     effect[0xA] = 0;
     effect[9] = 0;
     effect[8]++;
@@ -33,7 +33,7 @@ void Effect82_init(u8 *effect) {
 void Effect82_play(EFFECT82_WORK *effect) {
     extern u8 Effect82_frame_u_tbl[];
     extern u8 Effect82_frame_v_tbl[];
-    extern u8 D_8008A240[];
+    extern u8 Effect82_frame_time_tbl[];
     extern u8 Effect82_size_tbl[];
     void Effect_free();
     s32 unused[2];
@@ -45,7 +45,7 @@ void Effect82_play(EFFECT82_WORK *effect) {
         if (frame >= 6) {
             Effect_free(effect);
         } else {
-            effect->frame_timer = D_8008A240[frame];
+            effect->frame_timer = Effect82_frame_time_tbl[frame];
             effect->sprite_u = Effect82_frame_u_tbl[frame * 2];
             effect->sprite_v = Effect82_frame_v_tbl[frame * 2];
             effect->sprite_size = Effect82_size_tbl[effect->act];

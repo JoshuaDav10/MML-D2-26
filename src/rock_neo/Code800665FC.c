@@ -22,9 +22,9 @@ void Card_menu_run(s32 arg)
     Card_menu_mode_tbl[Card_menu_mode[0]](Card_menu_work);
 }
 
-M2C_UNK Card_menu_save_run(void *);
-M2C_UNK Card_menu_load_run(void *);
-M2C_UNK Card_menu_rows_init();
+void Card_menu_save_run(void *);
+void Card_menu_load_run(void *);
+void Card_menu_rows_init();
 
 /* Mode 0 of the memory card menu: sets up the file rows and goes to mode 1 (save) when the caller's arg is non-zero,
  * to mode 2 (load) when it is 0, running that mode's first step at once. */

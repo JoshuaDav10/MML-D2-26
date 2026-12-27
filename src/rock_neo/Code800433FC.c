@@ -60,7 +60,7 @@ void Weapon0_shot_move(WEAPON0_WORK *actor) {
     }
 }
 
-M2C_UNK Pl_shot_free(void *);
+void Pl_shot_free(void *);
 void *Obj_work_get(u8);
 
 /* Last mode of weapon 0's shot: clears the owner's word at 0x198 and frees the shot. */
@@ -114,7 +114,7 @@ void Weapon0_hit_effect_spawn(WEAPON0_WORK *actor) {
     }
 }
 
-M2C_UNK Obj_mover_add(void *);
+void Obj_mover_add(void *);
 extern s32 (*Weapon1_shot_mode_tbl[])();
 
 /* Each frame of weapon 1's shot (kind 0x81): runs the routine for its mode (byte 8), then

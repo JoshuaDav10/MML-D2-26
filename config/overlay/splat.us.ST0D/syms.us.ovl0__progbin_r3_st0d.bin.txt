@@ -344,3 +344,4 @@ Effect15_rear_run = 0x8010B010; // type:func
 Effect00_free = 0x8010B27C; // type:func
 Effect15_front_run = 0x8010B508; // type:func
 Effect15_front_small_run = 0x8010B97C; // type:func
+Actor00_r4_examine_box = 0x8010E41C;

@@ -100,7 +100,7 @@ void Scene60_main(void *arg) {
 }
 
 /* Does nothing. */
-void func_80104CFC(void) {
+void Scene61_cue_none(void) {
 }
 
 extern u8 *Scene_actors;
@@ -167,7 +167,7 @@ void Scene61_player_talk(void *arg) {
 }
 #undef TURN_80104D04
 
-M2C_UNK Vec_fixed_to_short(void *, void *);
+void Vec_fixed_to_short(void *, void *);
 extern s32 (*Scene61_player_script_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
@@ -178,7 +178,7 @@ void Scene61_player_run(PLAYER_WORK *player) {
     Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
 
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
+void Sce_camera_start(s32, s32, s32);
 void *Sce_actor_spawn(u8 *);
 extern s8 Player_mode;
 extern s8 Player_action;

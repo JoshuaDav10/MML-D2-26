@@ -3,11 +3,11 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-M2C_UNK Pl_shield_repair();
+void Pl_shield_repair();
 
 /* Sets the player's life to its maximum and repairs the life shield. */
 void Pl_life_full_set(void) {
-    extern M2C_UNK Player_work;
+    extern s32 Player_work;
     ((PLAYER_WORK *)&Player_work)->life = (u16) (u16)((PLAYER_WORK *)&Player_work)->life_max;
     Pl_shield_repair();
 }
@@ -53,7 +53,7 @@ s32 Pl_life_refill(s32 fill)
    for a weapon with unlimited ammo. */
 s32 Pl_ammo_refill(s32 fill)
 {
-    extern M2C_UNK Player_work;
+    extern s32 Player_work;
     s32 Weapon_ammo_max_get();
     u8 *player = (u8 *)&Player_work;
     s32 max = Weapon_ammo_max_get(player, *(s8 *)((u8 *)&Player_work + 0x172));
@@ -125,8 +125,8 @@ void Area_map_set(s32 tiles)
     }
 }
 
-M2C_UNK Area_map_reveal();
-M2C_UNK Area_map_mini_draw();
+void Area_map_reveal();
+void Area_map_mini_draw();
 
 /* Once a frame: reveals the small map round the player and draws it. */
 void Area_map_mini_run(void) {
@@ -135,9 +135,9 @@ void Area_map_mini_run(void) {
 }
 
 /* Clears the fog bits of the 3 by 3 map squares around the player; a square is 0x200 units. */
-M2C_UNK Area_map_reveal(void)
+void Area_map_reveal(void)
 {
-    extern M2C_UNK Player_work;
+    extern s32 Player_work;
     typedef struct { s8 v[9]; } Offsets_8005DCDC;
     typedef struct { u8 area; u8 room; u8 width; u8 height; u8 *bits; s16 x; s16 z; } Map_8005DCDC;
     extern Map_8005DCDC Area_map_tbl[];
@@ -179,9 +179,9 @@ M2C_UNK Area_map_reveal(void)
 /* Draws the small map: 11 by 11 squares of 6 pixels round the player, clipped to a grey see-through
    box of 54 by 54 pixels that shows the middle 9 by 9. Nothing is drawn while Game_work+0x59
    is set. */
-M2C_UNK Area_map_mini_draw(void)
+void Area_map_mini_draw(void)
 {
-    extern M2C_UNK Player_work;
+    extern s32 Player_work;
     typedef struct { u8 area; u8 room; u8 width; u8 height; s32 bits; s16 x; s16 z; } Map_8005DE28;
     typedef struct { s16 x; s16 y; } Pos_8005DE28;
     extern Map_8005DE28 Area_map_tbl[];

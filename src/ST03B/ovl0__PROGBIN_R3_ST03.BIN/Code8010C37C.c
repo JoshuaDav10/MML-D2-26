@@ -128,7 +128,7 @@ u8 Actor10_flyer_move(FlyingActor *actor, u32 *contact) {
 
 /* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
  * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
-void func_8010C460(ENEMY_WORK *actor) {
+void Actor10_flyer_sink_unused(ENEMY_WORK *actor) {
     actor->unk46 += 4;
     actor->speed += 0x20;
     if (actor->speed > 0x400) {
@@ -431,7 +431,7 @@ void Actor24_r1_act_wait(BOSS_WORK *actor) {
     }
 }
 
-M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
+void Sound_call(s32, s32, s32);
 s16 Vec_turn_step(void *, void *, s16, s16);
 u8 *Obj_work_get(s32);
 
@@ -1341,7 +1341,7 @@ void Actor39_r1_mode0(void *obj) {
 #undef actor
 }
 
-extern M2C_UNK Actor39_r1_examine_box;
+extern s32 Actor39_r1_examine_box;
 
 /* Setup: model, scale 0x200, on the floor, no body box, no life, animation 3, step 0. */
 void Actor39_r1_init(ACTOR39_R1_WORK *actor) {
@@ -2399,7 +2399,7 @@ u8 *Effect00_emitter_spawn(u16 *position, s8 type, s8 variant, s16 frames, s32 p
 }
 
 void ScaleMatrix(void *, s32 *);
-M2C_UNK RotMatrix(void *, void *);
+void RotMatrix(void *, void *);
 extern void (*Shot0C_mode_tbl[])(AnimActor *);
 
 /* Entry of shot kind 0x0C: keeps last frame's pose, runs the mode routine, builds the model matrix at
@@ -2471,7 +2471,7 @@ void Shot0C_init(SHOT0C_WORK *actor) {
     Shot0C_play(actor);
 }
 
-M2C_UNK Hit_sphere_add(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *, s32, s32, s32);
+void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 extern void (*Shot0C_act_tbl[])(u8 *);
 
 /* Mode 1: runs the action (byte 9), then adds a hit sphere of radius 0x30 if bit 2 of the word at
@@ -3788,8 +3788,8 @@ void Shot1A_act_die(SHOT1A_WORK *actor) {
     Obj_map_collide((void *)actor);
 }
 
-s16 Vec_heading_coords(M2C_UNK, M2C_UNK, s16, s16);
-M2C_UNK Hit_sphere_add(void *, M2C_UNK, M2C_UNK, M2C_UNK, s32, void *, s32, s32, s32);
+s16 Vec_heading_coords(s32, s32, s16, s16);
+void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 extern s32 (*Shot1A_act_tbl[])();
 
 /* Mode 1: reads the hits received and goes to action 2 (with a knock-back heading for hit bit
@@ -3825,7 +3825,7 @@ void Shot1A_free(void) {
     Shot_free();
 }
 
-M2C_UNK MulMatrix();
+void MulMatrix();
 s32 Shadow_queue_pos();
 
 typedef struct { s16 x, y, z, w; } Vec16_80112B18;

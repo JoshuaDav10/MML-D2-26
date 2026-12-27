@@ -24,10 +24,10 @@ void Sound_call2();
    adds its first attack and plays sound 0x136. */
 void Weapon13_beam_init(WEAPON13_WORK *shot)
 {
-    extern u8 W_800D9260[];
-    extern u8 W_800D9258[];
-    extern s32 W_800D9268[];
-    extern s32 W_800D9288[];
+    extern u8 Weapon13_beam_length_tbl[];
+    extern u8 Weapon13_beam_step_tbl[];
+    extern s32 Weapon13_beam_width_tbl[];
+    extern s32 Weapon13_beam_thickness_tbl[];
     extern u8 Weapon13_beam_box[];
     u8 level;
     u8 i;
@@ -45,11 +45,11 @@ void Weapon13_beam_init(WEAPON13_WORK *shot)
     shot->enable |= 0x20;
     level = Player_work[0x55E];
     shot->state.beam_length = 8;
-    shot->state.length_scale = W_800D9260[level];
-    shot->state.unit_step = W_800D9258[level];
-    shot->state.beam_width = W_800D9268[level];
+    shot->state.length_scale = Weapon13_beam_length_tbl[level];
+    shot->state.unit_step = Weapon13_beam_step_tbl[level];
+    shot->state.beam_width = Weapon13_beam_width_tbl[level];
     shot->state.attack_power = Weapon_attack_get(Player_work, 0xD);
-    shot->state.beam_thickness = W_800D9288[level];
+    shot->state.beam_thickness = Weapon13_beam_thickness_tbl[level];
     Weapon13_beam_aim(shot);
     shot->draw_color = 0x2808080;
     Obj_model_set(shot, 0);

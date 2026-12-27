@@ -201,7 +201,7 @@ void Eve_work10_init(EVE_WORK10_OBJ_WORK *work) {
     work->mode++;
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Waits for story flag 0x60D, then goes to the next mode (the talk) at step 0. */
 void Eve_work10_wait(EVE_OBJ_WORK *work) {
@@ -453,7 +453,7 @@ void Eve_work14_init(EVE_OBJ_WORK *work) {
     work->mode = 1;
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Waits for story flag 0x60C, then goes to mode 2 (the healing sequence). */
 void Eve_work14_play(EVE_OBJ_WORK *work) {

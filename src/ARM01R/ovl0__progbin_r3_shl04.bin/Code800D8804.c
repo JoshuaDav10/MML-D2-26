@@ -33,7 +33,7 @@ void Pl_shot_free();
 u8 *Obj_work_get();
 s32 Shot_hit_check();
 void Weapon4_shot_hit_add();
-void func_800D8ADC();
+void Weapon4_shot_hit_none();
 void Weapon4_drill_place();
 extern u8 D_80089AB6;
 
@@ -55,7 +55,7 @@ void Weapon4_shot_hold(WEAPON4_WORK *shot) {
     shot->y = M2C_FIELD(owner, s16 *, 0x3CA) + (M2C_FIELD(owner, s16 *, 0x3CA) - M2C_FIELD(owner, s16 *, 0x3C2)) * 4;
     shot->z = M2C_FIELD(owner, s16 *, 0x3CC) + (M2C_FIELD(owner, s16 *, 0x3CC) - M2C_FIELD(owner, s16 *, 0x3C4)) * 4;
     if (Shot_hit_check(shot, 0x80) != 0) {
-        func_800D8ADC(shot, 1);
+        Weapon4_shot_hit_none(shot, 1);
         Sound_call(0x125, 0, 0);
     }
     if (owner->weapon_right_no == 4) {
@@ -104,7 +104,7 @@ void Weapon4_shot_hit_add(WEAPON4_WORK *shot)
 }
 
 /* Does nothing. */
-void func_800D8ADC(void) {
+void Weapon4_shot_hit_none(void) {
 }
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_800D8AE4;

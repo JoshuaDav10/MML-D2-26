@@ -101,19 +101,19 @@ void St01_area0_run(SCE_AREA_WORK *area_work) {
 }
 
 /* Does nothing. */
-void func_801002BC(void) {
+void St01_area1_run(void) {
 }
 
 /* Does nothing. */
-void func_801002C4(void) {
+void St01_area2_run(void) {
 }
 
 /* Does nothing. */
-void func_801002CC(void) {
+void St01_area3_run(void) {
 }
 
 /* Does nothing. */
-void func_801002D4(void) {
+void St01_area4_run(void) {
 }
 
 /* Does nothing. */
@@ -263,7 +263,7 @@ void Scene47_main(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_801006A0(void) {
+void Actor0A_r71_act0_none(void) {
 }
 
 #include "stage_st01_scroller.h"

@@ -72,8 +72,8 @@ void Sce_exit_scene_walk(void *arg) {
     extern s32 rsin();
     extern s32 rcos();
     s32 Sce_flag_test();
-    M2C_UNK Sce_flag_on();
-    M2C_UNK Sce_flag_off();
+    void Sce_flag_on();
+    void Sce_flag_off();
     void Sce_camera_start();
     void Sce_camera_move();
     void Sce_cue_update();
@@ -177,11 +177,11 @@ void Sce_exit_scene_walk(void *arg) {
     Sce_cue_update();
 }
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-M2C_UNK Camera_reset();
-M2C_UNK Pl_control_return(M2C_UNK *);
+void Sce_flag_off(s32);
+void Camera_reset();
+void Pl_control_return(void *);
 extern s8 Camera_mode;
-extern M2C_UNK Player_work;
+extern s32 Player_work;
 
 /* Step 2 of scene 0, the end: resets the player's action state and sets mode, action and
  * step to 0, gives the camera back, clears flag 0x7B3 and ends the scene. */

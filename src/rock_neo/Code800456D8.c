@@ -3,10 +3,10 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-M2C_UNK Sound_call2(M2C_UNK, void *);
-M2C_UNK Obj_model_set(void *, void *);
-M2C_UNK Debris_tumble(void *);
-M2C_UNK Debris_touch_try(void *);
+void Sound_call2(s32, void *);
+void Obj_model_set(void *, void *);
+void Debris_tumble(void *);
+void Debris_touch_try(void *);
 s32 rand();
 
 /* Mode 0 of effect kind 0x86 (a thrown piece of debris): sets the bit of value 2 in byte 0 half the

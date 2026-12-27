@@ -1,0 +1,312 @@
+archive,old,new,what,sure
+ARM01R,func_800D8ADC,Weapon4_shot_hit_none,Called when the drill hits; does nothing,yes
+ST00,func_8010089C,Scene01_cue_0_3,Cue of the scene's list that needs no code,yes
+ST00,func_801008A4,Scene01_cue_0_4,Puts the actor of slot 0 in action 0 at the start of the cue,yes
+ST00,func_80100D04,Scene01_slot3_act3_unused,Puts the actor of slot 3 in action 3; no cue list names it,yes
+ST00,func_80100E9C,Scene01_cue_0_18,Puts the actor of slot 0 in action 0 at the start of the cue,yes
+ST00,func_80101618,Scene02_cue_0_8,Cue of the scene's list that needs no code,yes
+ST00,func_80101660,Scene02_cue_0_10,Cue of the scene's list that needs no code,yes
+ST00,func_80101668,Scene02_cue_0_11,Cue of the scene's list that needs no code,yes
+ST00,func_80101670,Scene02_cue_0_12,Cue of the scene's list that needs no code,yes
+ST00,func_8010178C,Scene02_cue_0_18,Cue of the scene's list that needs no code,yes
+ST00,func_8010183C,Scene02_cue_0_22,Cue of the scene's list that needs no code,yes
+ST00,func_80101880,Scene02_cue_0_24,Cue of the scene's list that needs no code,yes
+ST00,func_80101D80,Scene03_cue_0_2,Cue of the scene's list that needs no code,yes
+ST00,func_80101DDC,Scene03_cue_1_3,Cue of the scene's list that needs no code,yes
+ST00,func_80101F44,Scene03_cue_2_2,Puts the actor of slot 0 in action 0 at the start of the cue,yes
+ST00,func_80101F74,Scene03_cue_1_2,Cue of the scene's list that needs no code,yes
+ST00,func_8011304C,Small_obj03_v1_act0_none,Entry of the step or action table that does nothing,yes
+ST00,func_8011334C,Small_obj03_v2_rise_step2_none,Entry of the step or action table that does nothing,yes
+ST00,func_801134A0,Small_obj03_v2_lower_step3_none,Entry of the step or action table that does nothing,yes
+ST00,func_80113520,Small_obj03_v5_act0_none,Entry of the step or action table that does nothing,yes
+ST00,func_801135DC,Small_obj03_v3_act0_none,Entry of the step or action table that does nothing,yes
+ST00,func_80113724,Small_obj03_v3_fall_step4_none,Entry of the step or action table that does nothing,yes
+ST00,func_801137FC,Small_obj03_v4_act0_none,Entry of the step or action table that does nothing,yes
+ST00,func_80113B70,Small_obj03_v4_push_step5_none,Entry of the step or action table that does nothing,yes
+ST00,func_80113E9C,Small_obj03_v6_none,Entry of the step or action table that does nothing,yes
+ST00,func_801171C4,Effect02_emit2_none,Entry of the step or action table that does nothing,yes
+ST00,func_801174BC,Effect03_emit1_none,Entry of the step or action table that does nothing,yes
+ST00,func_801174C4,Effect03_emit2_none,Entry of the step or action table that does nothing,yes
+ST00,func_80118518,Effect06_variant3_root_none,Called for the variant's first object; does nothing,yes
+ST01,func_801002BC,St01_area1_run,Area routine of this area and phase; does nothing,yes
+ST01,func_801002C4,St01_area2_run,Area routine of this area and phase; does nothing,yes
+ST01,func_801002CC,St01_area3_run,Area routine of this area and phase; does nothing,yes
+ST01,func_801002D4,St01_area4_run,Area routine of this area and phase; does nothing,yes
+ST01,func_801006A0,Actor0A_r71_act0_none,Entry of the step or action table that does nothing,yes
+ST02,func_80100828,Scene04_cue_3_1,Cue of the scene's list that needs no code,yes
+ST02,func_8010086C,Scene04_cue_3_3,Cue of the scene's list that needs no code,yes
+ST02,func_80100950,Scene04_slot0_act4_unused,Puts the actor of slot 0 in action 4; no cue list names it,yes
+ST02,func_80100F80,Scene04_cue_10_1,Cue of the scene's list that needs no code,yes
+ST02,func_801021D0,Actor0A_r4_act1_step2_none,Entry of the step or action table that does nothing,yes
+ST02,func_80102270,Actor0A_r4_act2_step2_none,Entry of the step or action table that does nothing,yes
+ST02,func_80102330,Actor0A_r4_act3_step2_none,Entry of the step or action table that does nothing,yes
+ST02,func_80102450,Actor0A_r4_act4_step3_none,Entry of the step or action table that does nothing,yes
+ST02,func_801026E0,Actor0A_r4_act5_step3_none,Entry of the step or action table that does nothing,yes
+ST02,func_80102F14,Big_actor05_r4_act0_step4_none,Entry of the step or action table that does nothing,yes
+ST02,func_80103274,Big_actor05_r4_act9_step3_none,Entry of the step or action table that does nothing,yes
+ST02,func_8010388C,Big_actor06_r4_unused_step3_none,Entry of the step or action table that does nothing,yes
+ST02,func_80103988,Big_actor06_r4_act3_step2_none,Entry of the step or action table that does nothing,yes
+ST02,func_80103A74,Big_actor06_r4_act4_step2_none,Entry of the step or action table that does nothing,yes
+ST02,func_80103C98,Big_actor06_r4_act9_step3_none,Entry of the step or action table that does nothing,yes
+ST02,func_80105250,Effect06_variant3_root_none,Called for the variant's first object; does nothing,yes
+ST03,func_80101158,St03_area0_phase3_run,Area routine of this area and phase; does nothing,yes
+ST03,func_801012BC,St03_area0_phase5_run,Area routine of this area and phase; does nothing,yes
+ST03,func_801048D8,Scene60_cue_none,Every cue of the scene's list; does nothing,yes
+ST03,func_80104CFC,Scene61_cue_none,Every cue of the scene's list; does nothing,yes
+ST03,func_8010C460,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST03B,func_80101158,St03_area0_phase3_run,Area routine of this area and phase; does nothing,yes
+ST03B,func_801012BC,St03_area0_phase5_run,Area routine of this area and phase; does nothing,yes
+ST03B,func_801048D8,Scene60_cue_none,Every cue of the scene's list; does nothing,yes
+ST03B,func_80104CFC,Scene61_cue_none,Every cue of the scene's list; does nothing,yes
+ST03B,func_8010C460,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST04,func_8010098C,St04_area3_phase0_run,Spawns the actors of this area and phase once,yes
+ST04,func_801009D0,St04_area4_phase0_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100B40,St04_area4_phase1_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100BC8,St04_area1_phase2_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100C0C,St04_area2_phase2_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100C50,St04_area3_phase2_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100C94,St04_area4_phase2_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100CD8,St04_area5_phase2_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100D68,St04_area1_phase3_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100DAC,St04_area2_phase3_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100DF0,St04_area3_phase3_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100E34,St04_area4_phase3_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100E78,St04_area5_phase3_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100EBC,St04_area0_phase4_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100F00,St04_area1_phase4_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100F4C,St04_area2_phase4_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100F90,St04_area3_phase4_run,Spawns the actors of this area and phase once,yes
+ST04,func_80100FD4,St04_area4_phase4_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101018,St04_area5_phase4_run,Spawns the actors of this area and phase once,yes
+ST04,func_8010105C,St04_area0_phase5_run,Spawns the actors of this area and phase once,yes
+ST04,func_801010A0,St04_area1_phase5_run,Spawns the actors of this area and phase once,yes
+ST04,func_801010EC,St04_area2_phase5_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101130,St04_area3_phase5_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101174,St04_area4_phase5_run,Spawns the actors of this area and phase once,yes
+ST04,func_801011B8,St04_area5_phase5_run,Spawns the actors of this area and phase once,yes
+ST04,func_801011FC,St04_area0_phase6_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101240,St04_area1_phase6_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101284,St04_area2_phase6_run,Spawns the actors of this area and phase once,yes
+ST04,func_801012C8,St04_area3_phase6_run,Spawns the actors of this area and phase once,yes
+ST04,func_8010130C,St04_area4_phase6_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101350,St04_area5_phase6_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101394,St04_area0_phase7_run,Spawns the actors of this area and phase once,yes
+ST04,func_801013D8,St04_area1_phase7_run,Spawns the actors of this area and phase once,yes
+ST04,func_8010141C,St04_area2_phase7_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101460,St04_area3_phase7_run,Spawns the actors of this area and phase once,yes
+ST04,func_801014A4,St04_area4_phase7_run,Spawns the actors of this area and phase once,yes
+ST04,func_801014E8,St04_area5_phase7_run,Spawns the actors of this area and phase once,yes
+ST04,func_80101E40,Scene09_cue_camera_step,Cue that only moves the camera script and the cue clocks on,yes
+ST04B,func_8010098C,St04_area3_phase0_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801009D0,St04_area4_phase0_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100B40,St04_area4_phase1_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100BC8,St04_area1_phase2_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100C0C,St04_area2_phase2_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100C50,St04_area3_phase2_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100C94,St04_area4_phase2_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100CD8,St04_area5_phase2_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100D68,St04_area1_phase3_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100DAC,St04_area2_phase3_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100DF0,St04_area3_phase3_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100E34,St04_area4_phase3_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100E78,St04_area5_phase3_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100EBC,St04_area0_phase4_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100F00,St04_area1_phase4_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100F4C,St04_area2_phase4_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100F90,St04_area3_phase4_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80100FD4,St04_area4_phase4_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101018,St04_area5_phase4_run,Spawns the actors of this area and phase once,yes
+ST04B,func_8010105C,St04_area0_phase5_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801010A0,St04_area1_phase5_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801010EC,St04_area2_phase5_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101130,St04_area3_phase5_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101174,St04_area4_phase5_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801011B8,St04_area5_phase5_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801011FC,St04_area0_phase6_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101240,St04_area1_phase6_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101284,St04_area2_phase6_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801012C8,St04_area3_phase6_run,Spawns the actors of this area and phase once,yes
+ST04B,func_8010130C,St04_area4_phase6_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101350,St04_area5_phase6_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101394,St04_area0_phase7_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801013D8,St04_area1_phase7_run,Spawns the actors of this area and phase once,yes
+ST04B,func_8010141C,St04_area2_phase7_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101460,St04_area3_phase7_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801014A4,St04_area4_phase7_run,Spawns the actors of this area and phase once,yes
+ST04B,func_801014E8,St04_area5_phase7_run,Spawns the actors of this area and phase once,yes
+ST04B,func_80101E40,Scene09_cue_camera_step,Cue that only moves the camera script and the cue clocks on,yes
+ST05,func_80101220,Scene05_cue_2_0,Cue of the scene's list that needs no code,yes
+ST05,func_801016E8,Scene05_cue_last_none,Last cue of two of the scene lists; does nothing,yes
+ST05,func_80103558,Scene07_cue_0_0,Cue of the scene's list that needs no code,yes
+ST05,func_80103734,Scene07_cue_0_5,Cue of the scene's list that needs no code,yes
+ST05,func_8010373C,Scene07_cue_0_6,Cue of the scene's list that needs no code,yes
+ST05,func_80105BF0,Scene0C_cue_camera_step,Cue that only moves the camera script and the cue clocks on,yes
+ST05,func_80106524,Scene_cue_routine_run_unused,Runs the routine of the current cue; nothing calls it,yes
+ST05,func_8011168C,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST05,func_80126034,Shot22_break0_none,Entry 0 of the break table; does nothing,yes
+ST06,func_8010CFEC,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST06,func_8011BE6C,Shot00_frame0_none,Entry 0 of the frame table; does nothing,yes
+ST08,func_80107264,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST0A,func_80100584,St0A_area0_phase0_run,Area routine of this area and phase; does nothing,yes
+ST0A,func_801006D4,St0A_area0_phase2_run,Area routine of this area and phase; does nothing,yes
+ST0A,func_801006DC,St0A_area0_phase3_run,Area routine of this area and phase; does nothing,yes
+ST0A,func_801006E4,St0A_area0_phase4_run,Area routine of this area and phase; does nothing,yes
+ST0A,func_801006EC,St0A_area0_phase5_run,Area routine of this area and phase; does nothing,yes
+ST0A,func_80108128,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST0B,func_8010F158,Shot00_frame0_none,Entry 0 of the frame table; does nothing,yes
+ST0B,func_80118578,Small_obj15_v2_act0_none,Called while the action is 0; does nothing,yes
+ST0C,func_801061BC,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST0C,func_8010B5BC,Small_obj15_v1_act0_none,Entry of the step or action table that does nothing,yes
+ST0C,func_8010B608,Small_obj15_v1_act2_none,Entry of the step or action table that does nothing,yes
+ST0C,func_8010B67C,Small_obj15_v2_act0_none,Called while the action is 0; does nothing,yes
+ST0CB,func_801061BC,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST0CB,func_8010B5BC,Small_obj15_v1_act0_none,Entry of the step or action table that does nothing,yes
+ST0CB,func_8010B608,Small_obj15_v1_act2_none,Entry of the step or action table that does nothing,yes
+ST0CB,func_8010B67C,Small_obj15_v2_act0_none,Called while the action is 0; does nothing,yes
+ST0CC,func_801061BC,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST0CC,func_8010B5BC,Small_obj15_v1_act0_none,Entry of the step or action table that does nothing,yes
+ST0CC,func_8010B608,Small_obj15_v1_act2_none,Entry of the step or action table that does nothing,yes
+ST0CC,func_8010B67C,Small_obj15_v2_act0_none,Called while the action is 0; does nothing,yes
+ST0F,func_80100D2C,St0F_area2_phase10_run,Spawns the actor table of this area and phase once,yes
+ST0F,func_80100D78,St0F_area3_phase10_run,Spawns the actor table of this area and phase once,yes
+ST10,func_80100E38,Scene1D_cue_camera_step,Cue that only moves the camera script and the cue clocks on,yes
+ST10,func_80105EE0,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST10,func_8010A324,Shot00_frame0_none,Entry 0 of the frame table; does nothing,yes
+ST10B,func_80100E38,Scene1D_cue_camera_step,Cue that only moves the camera script and the cue clocks on,yes
+ST10B,func_80105EE0,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST10B,func_8010A324,Shot00_frame0_none,Entry 0 of the frame table; does nothing,yes
+ST11,func_80104AF8,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST11B,func_80104AF8,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST12,func_8010500C,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST15,func_801002B0,St15_area1_phase11_run,Area routine of this area and phase; does nothing,yes
+ST15,func_80100EA8,Big_actor09_face_cue_step,Starts the face lists the scene cue asks for and steps both,yes
+ST16,func_80100320,St16_area1_run,Area routine of area 1; does nothing,yes
+ST16,func_80102C50,Effect06_variant3_root_none,Called for the variant's first object; does nothing,yes
+ST17,func_80100704,Stage_area_enter_last_none,Called last when an area is entered; does nothing,yes
+ST17,func_80110398,Shot00_frame0_none,Entry 0 of the frame table; does nothing,yes
+ST19,func_8010094C,St19_area2_phase0_run,Area routine of this area and phase; does nothing,yes
+ST19,func_80100954,St19_area2_phase2_run,Spawns the actor table of this area and phase once,yes
+ST19,func_801009A0,St19_area3_phase2_run,Spawns the actor table of this area and phase once,yes
+ST19,func_801009EC,St19_area2_phase6_run,Spawns the actor table of this area and phase once,yes
+ST19,func_80100A38,St19_area3_phase6_run,Spawns the actor table of this area and phase once,yes
+ST19,func_80100A84,St19_area2_phase8_run,Spawns the actor table of this area and phase once,yes
+ST19,func_80100DDC,St19_area2_phase10_run,Spawns the actor table of this area and phase once,yes
+ST19,func_80100E28,St19_area3_phase10_run,Spawns the actor table of this area and phase once,yes
+ST19,func_801097D8,Shot00_frame0_none,Entry 0 of the frame table; does nothing,yes
+ST1A,func_80100C54,St1A_area4_run,Area routine of this area,yes
+ST1A,func_80100C8C,St1A_area6_run,Area routine of this area,yes
+ST1A,func_80100C94,St1A_area7_run,Area routine of this area,yes
+ST1A,func_80100C9C,St1A_area8_run,Area routine of this area,yes
+ST1A,func_80100CA4,St1A_area9_run,Area routine of this area,yes
+ST1A,func_80100CAC,St1A_area10_run,Area routine of this area,yes
+ST1A,func_80100CB4,St1A_area11_run,Area routine of this area,yes
+ST1A,func_80100CBC,St1A_area12_run,Area routine of this area,yes
+ST1A,func_80100CC4,St1A_area13_run,Area routine of this area,yes
+ST1A,func_80100CCC,St1A_area14_run,Area routine of this area,yes
+ST1A,func_80100DB8,St1A_area16_run,Area routine of this area,yes
+ST1A,func_80127F14,Small_obj37_mode1_none,Variants 4 and 5 have nothing to do in mode 1,yes
+ST1B,func_8010022C,Scene_cue_routine_run_unused,Runs the routine of the current cue; nothing calls it,yes
+ST1B,func_80100E5C,St1B_area5_phase7_run,Area routine of this area and phase,yes
+ST1B,func_80100EE8,St1B_area7_phase7_run,Area routine of this area and phase,yes
+ST1B,func_80100F34,St1B_area8_phase7_run,Area routine of this area and phase,yes
+ST1B,func_80101104,St1B_area5_phase9_run,Area routine of this area and phase,yes
+ST1B,func_80101120,St1B_area7_phase9_run,Area routine of this area and phase,yes
+ST1B,func_80105E30,Actor10_flyer_sink_unused,Speeds the fall and tips forward; nothing calls it,yes
+ST1B,func_801089A4,Big_actor05_face_cue_step,Starts the face lists the scene cue asks for and steps both,yes
+ST1B,func_80109600,Big_actor06_face_cue_step,Starts the face lists the scene cue asks for and steps both,yes
+ST1E,func_80102134,Big_actor05_face_cue_step,Starts the face lists the scene cue asks for and steps both,yes
+ST1E,func_80102940,Big_actor06_face_cue_step,Starts the face lists the scene cue asks for and steps both,yes
+rock_neo,func_80013418,Boot_step_none,Step after the title has started; does nothing,yes
+rock_neo,func_80044934,Blast_act2_none,Entry 2 of the blast action table; does nothing,yes
+rock_neo,func_80044AA8,Effect81_mode4_none,Entry 4 of the mode table; does nothing,yes
+rock_neo,func_8005C858,Hud_life_mode1_none,Entry 1 of the life bar table; does nothing,yes
+rock_neo,func_8005C860,Hud_life_mode2_none,Entry 2 of the life bar table; does nothing,yes
+rock_neo,func_8005C9B4,Hud_bar_mode0_none,Entry 0 of the bar table; does nothing,yes
+rock_neo,func_8001B63C,Cd_xa_control_none,Entry 0 of the voice control table; does nothing,yes
+rock_neo,func_8003FFA8,Pl_input_act5_none,Pad input of this player action; does nothing,yes
+rock_neo,func_80040130,Pl_input_act9_none,Pad input of this player action; does nothing,yes
+rock_neo,func_80040138,Pl_input_act10_none,Pad input of this player action; does nothing,yes
+rock_neo,func_80040170,Pl_input_act12_none,Pad input of this player action; does nothing,yes
+rock_neo,func_80040294,Pl_input_act15_none,Pad input of this player action; does nothing,yes
+rock_neo,func_8004029C,Pl_input_act16_none,Pad input of this player action; does nothing,yes
+rock_neo,func_800402A4,Pl_input_act17_none,Pad input of this player action; does nothing,yes
+rock_neo,func_800402AC,Pl_input_act18_none,Pad input of this player action; does nothing,yes
+rock_neo,func_800402B4,Pl_input_act19_none,Pad input of this player action; does nothing,yes
+rock_neo,func_800402BC,Pl_input_act20_none,Pad input of this player action; does nothing,yes
+rock_neo,func_8001DEDC,Area_routine_empty,Area routine for areas with nothing to do in a phase,yes
+ARM05R,W_800D95C0,Weapon5_shot_frame_v_tbl,Texture row of each step of the shot,yes
+ARM08R,W_800D90F8,Weapon8_trail_color_tbl,Colours of the trail from head to tail,yes
+ARM08R,W_800D90FC,Weapon8_trail_color_tbl_1,Colours of the trail from the second on,yes
+ARM08R,W_800D9100,Weapon8_trail_color_tbl_2,Colours of the trail from the third on,yes
+ARM09R,W_800D9798,Weapon9_blade_hit_y_tbl,Height of the blade's hit box at each level,yes
+ARM09R,W_800D979C,Weapon9_blade_hit_xz_tbl,Width of the blade's hit box at each level,yes
+ARM10R,W_800D9260,Weapon13_beam_length_tbl,Length scale of the beam at each level,yes
+ARM10R,W_800D9258,Weapon13_beam_step_tbl,Unit step of the beam at each level,yes
+ARM10R,W_800D9268,Weapon13_beam_width_tbl,Width of the beam at each level,yes
+ARM10R,W_800D9288,Weapon13_beam_thickness_tbl,Thickness of the beam at each level,yes
+ARM13R,W_800D8F20,Weapon10_bomb_color_tbl,Colour of the bomb at each attack level,yes
+ST02,D_8010A628,Effect01_star_work,Work of the ten stars,yes
+ST05,D_801321E8,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST06,D_8012B87C,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST08,D_8011402C,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST0C,D_8010D730,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST0CB,D_8010D730,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST0CC,D_8010D730,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST12,D_80109428,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST19,D_80118198,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST1B,D_8010EA90,Shot11_path_point_prev_tbl,Path points counted from one before the first,yes
+ST06,D_801251F8,Actor14_r11_examine_box,Examine box of this actor,yes
+ST06,D_8012540C,Actor25_r11_examine_box,Examine box of this actor,yes
+ST0D,D_8010E41C,Actor00_r4_examine_box,Examine box of this actor,yes
+ST06,D_8012B0DC,Shot00_kind_speed_tbl,Record of each variant from its speed on,yes
+ST0B,D_8011B4C0,Shot00_kind_speed_tbl,Record of each variant from its speed on,yes
+ST10,D_8011474C,Shot00_kind_speed_tbl,Record of each variant from its speed on,yes
+ST10B,D_8011474C,Shot00_kind_speed_tbl,Record of each variant from its speed on,yes
+ST17,D_8011BF90,Shot00_kind_speed_tbl,Record of each variant from its speed on,yes
+ST19,D_80117EFC,Shot00_kind_speed_tbl,Record of each variant from its speed on,yes
+ST0B,D_8011B4BC,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
+ST10,D_80114748,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
+ST10B,D_80114748,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
+ST17,D_8011BF8C,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
+ST19,D_80117EF8,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
+ST08,D_80114178,Small_obj19_v0_act_tbl,Actions of variant 0,yes
+ST08,D_8011320C,Scene51_course_tbl,Record of each course with the score it needs,guess
+ST08,D_80118510,Scene51_rank_no,Place the score took in the ranking or 0xFF,yes
+ST08,D_80118533,Eve_work12_track1_time_tbl,Times of the second texture track,yes
+ST08,D_8011856D,Eve_work12_track2_time_tbl,Times of the third texture track,yes
+ST19,D_80117B30,Actor41_flame_kind,Kind of the flames of a damaged part,guess
+ST19,D_80117B31,Actor41_flame_variant,Variant of the flames of a damaged part,yes
+ST19,D_80117B32,Actor41_flame_frames,Frames the flames of a damaged part last,yes
+ST19,D_80117B34,Actor41_flame_param,Last word handed to the flames of a damaged part,guess
+ST1B,D_8010E9B0,Big_actor06_face_a_cue_tbl_1,First face cue list of the first case,yes
+ST1B,D_8010E9D0,Big_actor06_face_b_cue_tbl_1,Second face cue list of the first case,yes
+ST1B,D_8010EA14,Big_actor06_face_a_cue_tbl_2,First face cue list of the second case,yes
+ST1B,D_8010EA28,Big_actor06_face_b_cue_tbl_2,Second face cue list of the second case,yes
+rock_neo,D_800B520E,Player_prev_heading,Heading of the player on the last frame,yes
+rock_neo,D_800B5210,Player_prev_roll,Roll of the player on the last frame,yes
+rock_neo,D_800B51EC,Player_prev_pos_fixed_z,The z of the last frame in 16.16,yes
+rock_neo,D_800B51E8,Player_prev_pos_fixed_y,The y of the last frame in 16.16,yes
+rock_neo,D_800B5227,Player_was_on_carrier,Whether the player rode something on the last frame,yes
+rock_neo,D_800B5225,Player_was_airborne,Whether the player was in the air on the last frame,yes
+rock_neo,D_800B51B6,Player_enable,Enable bits of the player,yes
+rock_neo,D_800808A8,Title_area_light,Light record of the title scene,yes
+rock_neo,D_800808D0,Title_area_look,Look record of the title scene,yes
+rock_neo,D_800979FC,Title_actor_body_box,Body box of the title actors,yes
+rock_neo,D_80097C3C,Debug_exception_word,Word cleared by the debug start,yes
+rock_neo,D_8008A240,Effect82_frame_time_tbl,Frames each picture lasts,yes
+rock_neo,D_8008A278,Effect84_frame_time_tbl,Frames each picture lasts,yes
+rock_neo,D_80164005,Map_area_grids_z,First cell row of each area grid,yes
+rock_neo,D_80164006,Map_area_grids_width,Width of each area grid in cells,yes
+rock_neo,D_80164007,Map_area_grids_depth,Depth of each area grid in cells,yes
+rock_neo,D_80164008,Map_area_grids_cells,Cells of each area grid,yes
+rock_neo,D_800BBDAB,Weapon1_refill_wait,Frames counted toward the next refill,yes
+rock_neo,D_80098998,Cd_ring_write_no,Ring buffer slot the next sector goes to,yes
+rock_neo,D_80089200,Pl_equip_resist_file_tbl,File for each value of the knockdown item,guess
+rock_neo,D_80089204,Pl_equip_move_file_tbl,File for each value of the movement item,guess
+rock_neo,D_80089208,Pl_equip_weapon_file_tbl,File for each weapon,guess
+rock_neo,D_801F8100,Task_slot_state,State of each task slot,yes
+rock_neo,D_801F8108,Task_slot_thread,Thread of each task slot,yes
+rock_neo,D_801F8110,Task_slot_stack,Stack of each task slot,yes
+rock_neo,D_801F8144,Task_slot_gp,Global pointer of each task slot,yes
+rock_neo,D_801F8114,Task_slot_entry,Entry point of each task slot's program,guess
+rock_neo,D_801F811C,Task_slot_load_to,Load address of each task slot's program,guess

@@ -241,3 +241,4 @@ Npc_player_near_ahead_check = 0x80103F5C; // type:func
 Actor10_flyer_wall_turn = 0x80104A14; // type:func
 Actor3B_mode2 = 0x801067A0; // type:func
 Actor3B_act_die = 0x80106D00; // type:func
+Actor10_flyer_sink_unused = 0x80104AF8; // type:func

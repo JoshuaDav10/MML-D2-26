@@ -775,8 +775,8 @@ typedef struct {
     SVec_80109AA8 trail[4];
 } Shot_80109AA8;
 
-extern Kind_80109AA8 D_80114748[];
-#define KINDS_80109AA8 D_80114748
+extern Kind_80109AA8 Shot00_kind_tbl[];
+#define KINDS_80109AA8 Shot00_kind_tbl
 
 /* Sets a homing shot up when it is fired. Its heading is the forward axis of its
    own matrix, made unit length. The record for its variant gives the speed, the
@@ -864,7 +864,7 @@ typedef struct {
     u8 pad24[0x2C - 0x24];
 } ShotKind_8011B998;
 
-extern ShotKind_8011B998 D_8011474C[];
+extern ShotKind_8011B998 Shot00_kind_speed_tbl[];
 extern void (*Shot00_frame_tbl[])(void *);
 extern void (*Shot00_hit_tbl[])(void *);
 
@@ -891,7 +891,7 @@ typedef struct {
     Vec16_8011B998 trail[4];
 } Shot_8011B998;
 
-#define KIND_8011B998 D_8011474C[shot->opts]
+#define KIND_8011B998 Shot00_kind_speed_tbl[shot->opts]
 #define TOO_FAR_8011B998(d) ((d) < -0x687E || (d) > 0x687E)
 
 /* One frame of a homing shot.
@@ -984,7 +984,7 @@ void Shot00_start0(s32 shot) {
     Sound_call2(0x144, shot + 0x14);
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 
 /* Start routine 1 of a homing shot: sets the count at byte 0xC to 10 for the
    per-frame routine and plays sound 0x141 at the shot. */
@@ -994,10 +994,10 @@ void Shot00_start1(SHOT00_WORK *shot) {
 }
 
 /* Does nothing. */
-void func_8010A324(EVE_WORK *work) {
+void Shot00_frame0_none(EVE_WORK *work) {
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 
 /* Per-frame routine 1 of a homing shot: counts byte 0xC down to 0 and plays sound
    0x142 on the frame it goes from 1 to 0. */
@@ -1377,7 +1377,7 @@ void Shot2D_effect_spawn(SHOT2D_EMITTER_WORK *arg0) {
 }
 #undef actor
 
-M2C_UNK Obj_mover_add(void *);
+void Obj_mover_add(void *);
 extern s32 (*Shot2E_mode_tbl[])();
 
 /* Entry of shot kind 0x2E, the stage's copy of the weapon 2 shot: runs the mode, then queues the test
@@ -2342,7 +2342,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
 }
 #undef TALKING_801283B0
 
-s32 Vec_facing_check(void *, s32, M2C_UNK, void *, s32, s32);
+s32 Vec_facing_check(void *, s32, s32, void *, s32, s32);
 
 /* True when the machine and the player face each other (window 0x1FF each way); the machine's side comes from the
    low two bits of byte 3. */
@@ -2483,7 +2483,7 @@ void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
     Small_obj19_act_tbl[obj->act](obj);
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 void Small_obj19_top_spawn(SMALL_OBJ19_WORK *arg0);
 s32 Small_obj19_contents_check(SMALL_OBJ19_WORK *);
 extern s32 Player_examine_obj;
@@ -2992,17 +2992,17 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
         M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
         M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
         *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
-        M2C_FIELD(obj, s16 *, 0x26) = Small_obj28_size_tbl[obj->variant].offsetX;
+        ((s16 *)&obj->rotation[3])[1] = Small_obj28_size_tbl[obj->variant].offsetX;
         obj->rotation[0] = 0x808080;
         *(s16 *)&obj->rotation[1] = (u16)obj->x;
-        M2C_FIELD(obj, s16 *, 0x1E) = (u16)obj->y;
+        ((s16 *)&obj->rotation[1])[1] = (u16)obj->y;
         *(s16 *)&obj->rotation[2] = (u16)obj->z;
         if (obj->variant != 3) {
             obj->sprite_texture = (((Small_obj28_image_tbl[i].clutY << 6) | (Small_obj28_image_tbl[i].clutX / 16)) << 16)
                 | ((Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row);
         } else {
             obj->sprite_texture = (Small_obj28_image_tbl[i].page << 7) | (Small_obj28_image_tbl[i].column << 5) | Small_obj28_image_tbl[i].row | 0x3EC00000;
-            M2C_FIELD(obj, u16 *, 0x1E) -= *(u16 *)&obj->rotation[3];
+            ((u16 *)&obj->rotation[1])[1] -= *(u16 *)&obj->rotation[3];
         }
     }
     obj->examine_box = Small_obj28_examine_box;
@@ -3026,7 +3026,7 @@ void Small_obj28_play(SMALL_OBJ28_WORK *obj) {
         pos = *(EffectPos *)&obj->x;
     } else {
         pos.x = *(u16 *)&obj->rotation[1];
-        pos.y = M2C_FIELD(obj, u16 *, 0x1E);
+        pos.y = ((u16 *)&obj->rotation[1])[1];
         pos.z = *(u16 *)&obj->rotation[2];
         pos.pad = 0;
         if (obj->variant != 3) {

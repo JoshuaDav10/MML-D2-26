@@ -10,7 +10,7 @@ void Title_actor_init(ACTOR00_TITLE_WORK *actor, TITLE_MOTION *work)
 {
     extern void Obj_model_set();
     extern void Title_actor_update();
-    extern u8 D_800979FC[];
+    extern u8 Title_actor_body_box[];
     extern s32 *Title_actor_script_tbl[];
     s32 script;
 
@@ -18,7 +18,7 @@ void Title_actor_init(ACTOR00_TITLE_WORK *actor, TITLE_MOTION *work)
     Obj_model_set(actor, 0);
     *(s32 *)&actor->scale_x = 0x04000400;
     *(s32 *)&actor->scale_z = 0x42100400;
-    actor->body_box = D_800979FC;
+    actor->body_box = Title_actor_body_box;
     actor->pitch = 0;
     actor->roll = 0;
     *(s32 *)&actor->turn_a = 0;

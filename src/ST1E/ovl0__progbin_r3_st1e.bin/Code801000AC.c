@@ -629,11 +629,11 @@ void Scene4C_cue_27_0(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Cd_read_comb(M2C_UNK);
+void Cd_read_comb(s32);
 s32 Cd_read_sync2();
-M2C_UNK Screen_fade_start(M2C_UNK);
-M2C_UNK Cd_xa_play(M2C_UNK);
-M2C_UNK Sound_fade_request(M2C_UNK);
+void Screen_fade_start(s32);
+void Cd_xa_play(s32);
+void Sound_fade_request(s32);
 s32 Cd_reading_check();
 u8 *Effect_alloc();
 extern u8 Sound_fade_bits;
@@ -705,9 +705,9 @@ void Scene4C_cue_28_0(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Sce_actor_spawn(void *);
-M2C_UNK Sce_script_set(void *, void *);
+void Sce_camera_start(s32, s32, s32);
+void Sce_actor_spawn(void *);
+void Sce_script_set(void *, void *);
 void *Eve_work_alloc(void);
 extern u8 Scene4C_camera_script[];
 extern u8 Scene4C_actor_tbl[][0x14];
@@ -762,11 +762,11 @@ void Scene4C_main(SCENE_WORK *scene) {
     extern s16 Screen_fade_state;
     void Scene4C_cue_start();
     s32 Pl_control_take_try();
-    M2C_UNK Pl_control_return();
-    M2C_UNK Cd_xa_control();
-    M2C_UNK Sce_camera_move();
-    M2C_UNK Sce_cue_update();
-    M2C_UNK Sce_cue_run();
+    void Pl_control_return();
+    void Cd_xa_control();
+    s32 Sce_camera_move();
+    s32 Sce_cue_update();
+    s32 Sce_cue_run();
 
     switch (scene->step) {
     case 0: {
@@ -832,9 +832,9 @@ void Scene4C_main(SCENE_WORK *scene) {
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
 void Actor09_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -855,9 +855,9 @@ void Actor09_main(OBJ_WORK *actor) {
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
 void Actor13_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -878,9 +878,9 @@ void Actor13_main(OBJ_WORK *actor) {
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
 void Actor17_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -901,9 +901,9 @@ void Actor17_main(OBJ_WORK *actor) {
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
 void Actor26_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -924,9 +924,9 @@ void Actor26_main(OBJ_WORK *actor) {
  * makes each start once, so a new action needs the step set back to 0. Draws a floor shadow while drawn. */
 void Actor2D_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -957,9 +957,9 @@ void Actor2D_main(OBJ_WORK *actor) {
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
 void Actor34_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -980,9 +980,9 @@ void Actor34_main(OBJ_WORK *actor) {
  * animation and, while the actor is drawn (bit 2 of byte 0), queues its floor shadow. */
 void Actor38_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -1003,9 +1003,9 @@ void Actor38_main(OBJ_WORK *actor) {
  * makes each start once, so a new action needs the step set back to 0. Draws a floor shadow while drawn. */
 void Actor5C_main(OBJ_WORK *actor) {
     void Obj_model_set(s32, s32);
-    M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
+    void Vec_fixed_to_short(u8 *, u8 *);
     void Obj_anim_set(void *, s32, s32);
-    M2C_UNK Obj_anim_step(u8 *);
+    void Obj_anim_step(u8 *);
     void Shadow_queue_obj(u8 *, s32, s32, s32);
 
     if (actor->mode == 0) {
@@ -1130,8 +1130,8 @@ void Actor0A_act_move_z(OBJ_WORK *actor) {
     actor->z_fixed += 0xfff36886;
 }
 
-M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
-M2C_UNK Obj_anim_step(u8 *);
+void Vec_fixed_to_short(u8 *, u8 *);
+void Obj_anim_step(u8 *);
 extern s32 (*Actor0A_act_tbl[])();
 
 /* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
@@ -1356,8 +1356,8 @@ void Actor27_free(void) {
     Actor_free();
 }
 
-M2C_UNK Obj_anim_step_pose(u8 *);
-M2C_UNK Obj_model_build_rot(u8 *);
+void Obj_anim_step_pose(u8 *);
+void Obj_model_build_rot(u8 *);
 extern s32 (*Actor27_mode_tbl[])();
 
 /* Entry: runs the mode (byte 8). Unless byte 0xD holds the animation, rounds the position and
@@ -1439,7 +1439,7 @@ void Big_actor05_face_anim_step(void *);
 
 /* When the next cue of either texture animation is due (scene shot and part, and time in the part), starts
  * that list; then steps both animations. A shot byte of 0xFF ends a cue list. */
-void func_80102134(void *actor) {
+void Big_actor05_face_cue_step(void *actor) {
     CueScene *scene = (CueScene *)&Scene_work;
 
     if (*(u8 *)&Big_actor05_face_a_cue->scene != 0xFF && Big_actor05_face_a_cue->scene == scene->scene &&
@@ -1621,7 +1621,7 @@ void Big_actor05_play(OBJ_WORK *actor) {
         Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
-    func_80102134(actor);
+    Big_actor05_face_cue_step(actor);
 }
 
 extern void Shadow_queue_obj(u8 *, s32, s32, s32);
@@ -1697,7 +1697,7 @@ void Big_actor06_face_anim_step(void *);
 
 /* When the next cue of either texture animation is due (scene shot and part, and time in the part), starts
  * that list; then steps both animations. A shot byte of 0xFF ends a cue list. */
-void func_80102940(void *actor) {
+void Big_actor06_face_cue_step(void *actor) {
     CueScene *scene = (CueScene *)&Scene_work;
 
     if (*(u8 *)&Big_actor06_face_a_cue->scene != 0xFF && Big_actor06_face_a_cue->scene == scene->scene &&
@@ -1818,7 +1818,7 @@ void Big_actor06_play(OBJ_WORK *actor) {
         Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
-    func_80102940(actor);
+    Big_actor06_face_cue_step(actor);
 }
 
 /* Entry: runs the init on the first frame, then each frame the action with the face cues; floor
@@ -2117,7 +2117,7 @@ s32 Model_find(s32 id);
    (the second five when the stage number is not 2) and with this work's 0x20 flag, then closes itself.
    Old-style definition: the caller in this file passes its own argument straight through and is recorded
    as calling this with none. */
-M2C_UNK Eve_work06_pieces_spawn(work)
+void Eve_work06_pieces_spawn(work)
     u8 *work;
 {
     u8 *piece;
@@ -2307,7 +2307,7 @@ void Eve_work06_uv4_play(EVE_WORK06_OBJ_WORK *work) {
 void func_80103D34(EVE_WORK *work) {
 }
 
-M2C_UNK Eve_work06_pieces_spawn();
+void Eve_work06_pieces_spawn();
 extern s32 (*Eve_work06_variant_tbl[])();
 
 /* Entry of event work kind 0x06: while byte 0xF is 0 it spawns five copies of itself and closes; a copy

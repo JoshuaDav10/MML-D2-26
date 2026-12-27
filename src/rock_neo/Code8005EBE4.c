@@ -8,7 +8,7 @@ extern u8 Sub_screen_old_part_0;
 extern u8 Sub_screen_old_part_1;
 extern u8 Sub_screen_old_part_2;
 extern u8 Sub_screen_old_weapon;
-extern M2C_UNK Player_work;
+extern s32 Player_work;
 
 /* Prepares the sub screen's work record: clears its first word and remembers the player's bytes 0x450 to
  * 0x452 and the right weapon (0x170), so that changes can be seen on the way out. */

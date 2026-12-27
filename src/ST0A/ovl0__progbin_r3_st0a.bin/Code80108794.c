@@ -544,7 +544,7 @@ void Actor33_init(ACTOR33_WORK *actor) {
 
 extern u8 Player_work[];
 extern u8 Scene_work[];
-M2C_UNK Sound_call2(M2C_UNK, void *);
+void Sound_call2(s32, void *);
 s32 Sight_probe_check();
 s32 Hit_side_calc();
 void Obj_anim_step_pose();
@@ -831,9 +831,9 @@ void Actor33_act_wait(ACTOR33_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
-void Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
-s32 Vec_turn_step(void *, void *, s32, M2C_UNK);
+extern s32 Player_pos;
+void Obj_move_by_heading(void *, s32, s32, s32);
+s32 Vec_turn_step(void *, void *, s32, s32);
 s32 Obj_map_collide(u8 *);
 void Actor33_attack_pick();
 
@@ -892,7 +892,7 @@ typedef struct {
    forward and starts action 4 when it meets a wall, 2 drives while turning by byte
    0xE each frame. Variants 0 and 1 do nothing while the player is out of sight. The
    tread and the turret each have a sound with its own repeat count. */
-M2C_UNK Actor33_act_attack(void *arg) {
+void Actor33_act_attack(void *arg) {
     Actor_801099DC *actor = arg;
     Work_801099DC *work = &actor->work;
     s32 mode;
@@ -981,11 +981,11 @@ M2C_UNK Actor33_act_attack(void *arg) {
 #undef TICK_801099DC
 #undef HEAD_801099DC
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
-void Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
-s32 Vec_turn_step(void *, void *, s32, M2C_UNK);
-M2C_UNK Actor33_act_attack(void *);
-extern M2C_UNK Player_pos;
+void Sound_call2(s32, void *);
+void Obj_move_by_heading(void *, s32, s32, s32);
+s32 Vec_turn_step(void *, void *, s32, s32);
+void Actor33_act_attack(void *);
+extern s32 Player_pos;
 
 /* Action 2: turns and drives toward the player until the timer set by action 0 runs
    out, going over to action 1 as soon as the player is in sight. When the timer is 0
@@ -1039,10 +1039,10 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
     u8 *aim;
 
     body[0x48] = 0;
-    if (M2C_FIELD(actor, u8 *, 0xAD) != actor->anim_no) {
+    if (actor->prev_anim_no != actor->anim_no) {
         if (body[0x53] == 0) {
             Obj_anim_set_pose(actor, actor->anim_no, 0);
-            M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+            actor->prev_anim_no = actor->anim_no;
             shot = Shot_alloc();
             if (shot != NULL) {
                 Sound_call2(0xDD, &actor->x);
@@ -1071,9 +1071,9 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
                     flash->kind = 0xF;
                     flash->variant = 3;
                     flash->xC = 1;
-                    M2C_FIELD(flash, s16 *, 0x1C) = shot->x;
-                    M2C_FIELD(flash, s16 *, 0x1E) = shot->y;
-                    M2C_FIELD(flash, s16 *, 0x20) = shot->z;
+                    flash->x = shot->x;
+                    flash->y = shot->y;
+                    flash->z = shot->z;
                 }
             }
         } else {
@@ -1081,7 +1081,7 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
             if (!(Obj_bearing_flags_heading(actor, player, body + 0x28, body + 0x30, actor->heading + *(s16 *)(body + 0x44)) & 2)) {
                 actor->anim_no = 0;
                 Obj_anim_set_pose(actor, 0, 0);
-                M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+                actor->prev_anim_no = actor->anim_no;
                 actor->act = body[0x4C];
                 actor->step = body[0x4D];
                 body[0x53] = 0x1E;
@@ -1090,13 +1090,13 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
     } else if (actor->anim_end == -1) {
         if ((Obj_bearing_flags_heading(actor, player, body + 0x28, body + 0x30, actor->heading + *(s16 *)(body + 0x44)) & 2) && body[0x52] == 0) {
             actor->anim_no = 1;
-            M2C_FIELD(actor, u8 *, 0xAD) = 0;
+            actor->prev_anim_no = 0;
             body[0x4E] |= 4;
             body[0x52]--;
         } else {
             actor->anim_no = 0;
             Obj_anim_set_pose(actor, 0, 0);
-            M2C_FIELD(actor, u8 *, 0xAD) = actor->anim_no;
+            actor->prev_anim_no = actor->anim_no;
             actor->act = body[0x4C];
             actor->step = body[0x4D];
             body[0x53] = 0x1E;
@@ -1104,7 +1104,7 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
     }
 }
 
-M2C_UNK Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
+s32 Vec_move_by_heading(void *, void *, s32, s32, s32, s32);
 s32 Obj_map_collide(u8 *);
 
 /* Action 4, after running into a wall: drives backward while the timer lasts, with
@@ -1220,13 +1220,13 @@ void Actor33_act_die(ACTOR33_WORK *actor) {
     actor->x_fixed = actor->muzzle_x << 16;
     actor->y_fixed = actor->muzzle_y << 16;
     actor->z_fixed = actor->muzzle_z << 16;
-    Obj_move_by_heading(actor, (M2C_UNK)-0x300, (M2C_UNK)-0x400, (M2C_UNK)0);
+    Obj_move_by_heading(actor, (s32)-0x300, (s32)-0x400, (s32)0);
     *(Pos_8010A5B0 *)&actor->pitch = *(Pos_8010A5B0 *)&actor->pitch;
 }
 
 s32 Obj_aim_bearing_flags(void *, void *, void *, void *);
 void Actor33_act_shoot(OBJ_WORK *arg);
-M2C_UNK Actor33_gun_run(ACTOR33_WORK *);
+s32 Actor33_gun_run(ACTOR33_WORK *);
 extern ActorVector Player_aim_point;
 
 /* Picks the attack for this frame. With the player ahead of the turret, the actor on
@@ -2148,7 +2148,7 @@ void Big_actor01_r1_play(BIG_ACTOR01_R1_WORK *arg) {
     extern s32 Big_actor01_r1_circle_side_set();
     extern void Big_actor01_r1_shot_carry();
     extern s32 Moji_flag[];
-    extern M2C_UNK MojiTaskExec2();
+    extern s32 MojiTaskExec2();
     Actor_8010C0A0 *actor = (Actor_8010C0A0 *)arg;
     Work_8010C0A0 *work = (Work_8010C0A0 *)(&arg->state.work_flags);
     PLAYER_WORK *player = Player_work;
@@ -2358,7 +2358,7 @@ void Big_actor_free(void *work);
 
 /* Mode 2: sets byte 0xA of the two effects made when the side pool ran out to 2 (they test byte 8 for
    that, so this does not close them), frees the two shots it may still hold, then frees the actor. */
-M2C_UNK Big_actor01_r1_free(actor)
+void Big_actor01_r1_free(actor)
     u8 *actor;
 {
     Parts_8010CB1C *body = (Parts_8010CB1C *)(actor + 0x440);
@@ -2938,8 +2938,8 @@ void Big_actor01_r1_act_hurt(BIG_ACTOR01_R1_WORK *actor) {
     }
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
-M2C_UNK Swing_Camera2(M2C_UNK, M2C_UNK, M2C_UNK, void *);
+void Sound_call2(s32, void *);
+void Swing_Camera2(s32, s32, s32, void *);
 
 /* Action 10, set when the pool of the six side spheres runs out: the same animations as action 5 with the
    step sound and camera shake, but no flash and no delay set. */
@@ -3146,9 +3146,9 @@ void Big_actor01_r1_act_swing_side(BIG_ACTOR01_R1_WORK *actor) {
 #include "stage_aim_10e254.h"
 extern Shot10E254 Big_actor01_r1_blast_ring_tbl[];
 extern s32 Moji_flag[];
-M2C_UNK MojiTaskExec2(M2C_UNK, M2C_UNK);
-M2C_UNK Sce_flag_on(M2C_UNK);
-M2C_UNK Hud_bar_free(u8 *);
+s32 MojiTaskExec2(s32, s32);
+s32 Sce_flag_on(s32);
+s32 Hud_bar_free(u8 *);
 
 /* Action 8, the death: shows message 8, spawns 32 blasts in four rings of eight, turns the hit spheres
    off, and when the message has closed goes to action 9, sets story flag 0x604 and removes the life gauge.
@@ -3481,11 +3481,11 @@ s32 Big_actor01_r1_damage_take(BIG_ACTOR01_R1_WORK *actor) {
             if (part->flags & 8) {
                 part->count += damage;
                 if ((part->state & 0x20000000) || (s16)part->count >= Big_actor_param_tbl[actor->kind][9]) {
-                    Sound_call2((M2C_UNK)0xA2, &actor->x);
+                    Sound_call2((s32)0xA2, &actor->x);
                     part->count = 0;
                 }
             } else {
-                Sound_call2((M2C_UNK)0xA0, &actor->x);
+                Sound_call2((s32)0xA0, &actor->x);
             }
             full = 0x7FFF;
             for (i = 0xE; i >= 0; i--) {
@@ -3493,7 +3493,7 @@ s32 Big_actor01_r1_damage_take(BIG_ACTOR01_R1_WORK *actor) {
             }
             part->health = (u16)actor->life;
         } else {
-            Sound_call2((M2C_UNK)0xA3, &actor->x);
+            Sound_call2((s32)0xA3, &actor->x);
         }
     }
     return 1;
@@ -3597,7 +3597,7 @@ s32 Big_actor01_r1_side_damage_take(BIG_ACTOR01_R1_WORK *actor) {
     return 1;
 }
 
-M2C_UNK Big_actor01_r1_free();
+void Big_actor01_r1_free();
 
 /* Has no code of its own: only calls Big_actor01_r1_free. */
 void Big_actor01_r1_act_free(void) {
@@ -4646,7 +4646,7 @@ typedef struct {
     u8 pad52[0xAC - 0x52];
     s16 hx, hy, hz;
 } Piece_80111680;
-M2C_UNK Obj_mover_add(void *);
+void Obj_mover_add(void *);
 void Shot03_blast_spawn(SHOT03_WORK *actor);
 /* Mode 4: the fall, with the fall speed capped. Bursts when its time ends; otherwise queues
    itself for the test against solid objects. */
@@ -5438,7 +5438,7 @@ void Shot09_mode4(void) {
     ((void (*)())Shot_free)();
 }
 
-M2C_UNK Obj_mover_add(void *);
+void Obj_mover_add(void *);
 extern s32 (*Shot2E_mode_tbl[])();
 
 /* Entry of shot kind 0x2E, the stage's copy of the weapon 2 shot: runs the mode, then queues the test
@@ -5908,7 +5908,7 @@ void Eve_work0D_main(EVE_OBJ_WORK *obj) {
 RODATA_FILE(03);
 extern s16 Screen_fade_state;
 extern u8 Sound_fade_bits;
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 void Close_EVE_WORK();
 void MojiTaskKill();
 void Sound_call();

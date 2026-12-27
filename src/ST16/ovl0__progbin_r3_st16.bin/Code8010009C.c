@@ -116,7 +116,7 @@ void St16_area0_scene31_start(EVE_WORK *area) {
 }
 
 /* Does nothing. */
-void func_80100320(EVE_WORK *work) {
+void St16_area1_run(EVE_WORK *work) {
 }
 
 /* Routine of one area, run while no scene runs: starts scene 0x32 once. Byte 4 of
@@ -223,7 +223,7 @@ void Scene31_cue_0_0b(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Screen_fade_start(s32);
 extern s16 Screen_fade_state;
 
 /* Cue routine: once no screen fade is running, starts fade 3, changes area
@@ -457,7 +457,7 @@ void Scene32_cue_0_0b(SCENE_WORK *scene) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Cue routine, run once (byte 5 of the scene). In story phase 7 with flag 0x21 set
    it ends the cue list by writing 0xFF as the cue's shot. Otherwise, when no fade is
@@ -684,8 +684,8 @@ void Actor0A_r49_act_fly(void *actorArg) {
 void Actor0A_r49_act2(EVE_WORK *work) {
 }
 
-M2C_UNK Obj_model_set(void *, M2C_UNK);
-M2C_UNK Obj_anim_set(void *, M2C_UNK, M2C_UNK);
+void Obj_model_set(void *, s32);
+void Obj_anim_set(void *, s32, s32);
 extern s32 (*Actor0A_r49_act_tbl[])();
 
 /* Entry. Mode 0 sets up the model and goes to mode 1, which only animates. In mode 2
@@ -729,7 +729,7 @@ void Big_actor06_r49_act_pose_hold(OBJ_WORK *actor) {
     Obj_model_build_yaw(actor);
 }
 
-M2C_UNK Obj_anim_step(void *);
+void Obj_anim_step(void *);
 
 /* Action: starts animation 1 once, then steps it every frame. */
 void Big_actor06_r49_act_anim_play(OBJ_WORK *actor) {
@@ -1037,8 +1037,8 @@ void Actor27_r49_free(void) {
     Actor_free();
 }
 
-M2C_UNK Obj_anim_step_pose(void *);
-M2C_UNK Obj_model_build_rot(void *);
+void Obj_anim_step_pose(void *);
+void Obj_model_build_rot(void *);
 extern s32 (*Actor27_r49_mode_tbl[])();
 
 /* Entry: runs the mode routine of byte 8, rounds the position, steps the pose and builds the model. */
@@ -1200,8 +1200,8 @@ void Actor0A_r50_main(OBJ_WORK *arg0) {
 void Big_actor06_r50_act_anim_cued(OBJ_WORK *actor) {
     extern u8 Scene_shot;
     extern u8 Scene_part;
-    M2C_UNK Obj_model_build_yaw();
-    M2C_UNK Obj_pose_unpack();
+    s32 Obj_model_build_yaw();
+    s32 Obj_pose_unpack();
 
     if (actor->step == 0) {
         Obj_anim_set(actor, 1, 0);
@@ -1421,8 +1421,8 @@ void Actor27_r50_free(void) {
     Actor_free();
 }
 
-M2C_UNK Obj_anim_step_pose(void *);
-M2C_UNK Obj_model_build_rot(void *);
+void Obj_anim_step_pose(void *);
+void Obj_model_build_rot(void *);
 extern s32 (*Actor27_r50_mode_tbl[])();
 
 /* Entry: runs the mode routine of byte 8, rounds the position, steps the pose and builds the model. */
@@ -1437,7 +1437,7 @@ void Actor27_r50_main(OBJ_WORK *actor) {
 void Effect_free(void *work);
 s32 rcos(s32);
 s32 rsin(s32);
-M2C_UNK RotMatrixY(s16, void *);
+void RotMatrixY(s16, void *);
 void ApplyMatrixSV(void *matrix, EffectVecS *in, EffectVecS *out);
 
 /* A piece that circles its parent effect: angle and radius are stepped each frame (the radius speed keeps
@@ -1482,7 +1482,7 @@ void Effect06_orbit_move(EFFECT06_ORBIT_WORK *piece) {
 typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
 #define actor ((Actor_80117CCC *)arg)
 /* A spawned piece: sets bit 1 of byte 0 on its first frame, then runs its routine for this frame. */
-M2C_UNK Effect06_orbit_run(void *arg) {
+void Effect06_orbit_run(void *arg) {
     if (actor->step == 0) {
         actor->flags |= 2;
         actor->step++;
@@ -1496,7 +1496,7 @@ extern s8 Game_stage_no;
 /* First frame of the variant 0 glow: drawn, texture page by stage, grey, start values for the pieces it will
  * throw; then mode 1.
  * Old-style definition: the caller passes its argument through and is recorded as calling with none. */
-M2C_UNK Effect06_glow_init(glow)
+void Effect06_glow_init(glow)
     u8 *glow;
 {
     glow[0xE] = 0;
@@ -1522,7 +1522,7 @@ s32 rand(void);
 #define work ((u8 *)arg)
 /* Each frame the glow sits at its offset from the parent, turned to the parent's heading; it grows up to 0x90
  * and cycles four pictures. Every 4th frame it spawns one circling piece at a random angle and radius. */
-M2C_UNK Effect06_glow_run(EFFECT06_WORK *arg) {
+void Effect06_glow_run(EFFECT06_WORK *arg) {
     s32 matrix[8];
     EffectVecS offset;
     EffectVecS turned;
@@ -1589,9 +1589,9 @@ M2C_UNK Effect06_glow_run(EFFECT06_WORK *arg) {
 }
 #undef work
 
-M2C_UNK Effect06_orbit_run(void *);
-M2C_UNK Effect06_glow_init();
-M2C_UNK Effect06_glow_run(EFFECT06_WORK *);
+void Effect06_orbit_run(void *);
+void Effect06_glow_init();
+void Effect06_glow_run(EFFECT06_WORK *);
 
 /* One variant of the effect. The emitter (byte 0xD is 0) is set up in mode 0 and run in the same frame; a spawned
  * piece (byte 0xD set) runs its own routine. */
@@ -1608,7 +1608,7 @@ void Effect06_variant0_run(EFFECT06_WORK *effect) {
 
 /* First frame of the variant 1 glow: drawn, texture page by stage, grey; then mode 1.
  * Old-style definition: the caller passes its argument through and is recorded as calling with none. */
-M2C_UNK Effect06_glow2_init(glow)
+void Effect06_glow2_init(glow)
     u8 *glow;
 {
     glow[0] |= 2;
@@ -1661,7 +1661,7 @@ void Effect06_glow2_run(EFFECT06_WORK *glow) {
     glow->size = Effect06_glow2_frame_tbl[glow->anim_frame].size;
 }
 
-M2C_UNK Effect06_glow2_init();
+void Effect06_glow2_init();
 void Effect06_glow2_run(EFFECT06_WORK *work);
 
 /* Variant 1: sets the glow up in mode 0 and runs it each frame; does nothing when byte 0xD is set. */
@@ -1693,7 +1693,7 @@ void Effect06_flash_run(EFFECT06_WORK *flash) {
 typedef struct { u8 flags, pad1[7], step; } Actor_80118264;
 #define actor ((Actor_80118264 *)arg)
 /* A spawned piece: sets bit 1 of byte 0 on its first frame, then runs its routine for this frame. */
-M2C_UNK Effect06_flash_piece_run(void *arg) {
+void Effect06_flash_piece_run(void *arg) {
     if (actor->step == 0) {
         actor->flags |= 2;
         actor->step++;
@@ -1703,7 +1703,7 @@ M2C_UNK Effect06_flash_piece_run(void *arg) {
 #undef actor
 
 /* Goes to the next mode. */
-M2C_UNK Effect06_mode_next(effect)
+void Effect06_mode_next(effect)
 u8 *effect;
 {
     effect[8]++;
@@ -1780,8 +1780,8 @@ void Effect06_flash_spawn(EFFECT06_WORK *emitter) {
     }
 }
 
-M2C_UNK Effect06_flash_piece_run(void *);
-M2C_UNK Effect06_mode_next();
+void Effect06_flash_piece_run(void *);
+void Effect06_mode_next();
 void Effect06_flash_spawn(EFFECT06_WORK *work);
 
 /* One variant of the effect. The emitter (byte 0xD is 0) is set up in mode 0 and run in the same frame; a spawned
@@ -1798,15 +1798,15 @@ void Effect06_variant2_run(EFFECT06_WORK *effect) {
 }
 
 /* Does nothing. */
-void func_80102C50(void) {
+void Effect06_variant3_root_none(void) {
 }
 
-void func_80102C50(void);
+void Effect06_variant3_root_none(void);
 
 /* Runs the emitter's routine while byte 0xD is 0, else the routine of a spawned piece. */
 void Effect06_variant3_run(EFFECT06_WORK *effect) {
     if (effect->is_piece == 0) {
-        func_80102C50();
+        Effect06_variant3_root_none();
         return;
     }
     Effect06_flash_piece_run(effect);

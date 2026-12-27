@@ -87,9 +87,9 @@ void Support_state_greet(void)
 {
     extern s32 Support_greet_state_tbl[];
     extern s32 Moji_flag;
-    s32 Sce_flag_test(M2C_UNK);
-    M2C_UNK Sce_flag_off(s32);
-    M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
+    s32 Sce_flag_test(s32);
+    void Sce_flag_off(s32);
+    void MojiTaskExec(s32, s32, s32);
     u8 *step = &Support_menu_step;
 
     if (*step == 0) {
@@ -110,8 +110,8 @@ done:
 
 /* State 2: shows the farewell message 0x1C, waits for it and then sets exit code 1. */
 void Support_state_leave(void) {
-    M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK Support_draw();
+    void MojiTaskExec(s32, s32, s32);
+    void Support_draw();
     extern s32 Moji_flag;
     u8 *step = &Support_menu_step;
     u8 state = *step;
@@ -133,7 +133,7 @@ void Support_state_leave(void) {
     Support_draw();
 }
 
-M2C_UNK Support_draw();
+void Support_draw();
 extern u8 Support_script_exit_code;
 extern s32 Moji_flag;
 
@@ -154,7 +154,7 @@ void Support_figure2_run(void);
 
 /* Draws one frame of the scene: runs both figures, draws the fixed model and the figures, then
  * links the packet list at Draw_buf_now+0x80 into the ordering table of the current buffer. */
-M2C_UNK Support_draw()
+void Support_draw()
 {
     extern u8 *Draw_buf_now;
     extern u32 Main_ot_tbl[][0x1000];
@@ -169,8 +169,8 @@ M2C_UNK Support_draw()
     ((A3Tag *)(Draw_buf_now + 0x80))->addr = (u32)&Main_ot_tbl[*(u8 *)0x1F800000][length - 1];
 }
 
-M2C_UNK Map_fixed_model_draw(M2C_UNK *, s32, s32, s32);
-extern M2C_UNK Support_camera_target;
+void Map_fixed_model_draw(void *, s32, s32, s32);
+extern s32 Support_camera_target;
 extern s32 Support_camera_distance;
 extern s32 Support_camera_pitch;
 extern s32 Support_camera_yaw;
@@ -180,7 +180,7 @@ void Support_fixed_model_draw(void) {
     Map_fixed_model_draw(&Support_camera_target, Support_camera_distance, Support_camera_pitch, Support_camera_yaw);
 }
 
-M2C_UNK Actor_model_draw_unclipped(M2C_UNK);
+void Actor_model_draw_unclipped(s32);
 
 /* Draws the two figures. */
 void Support_figures_draw(void) {
@@ -303,7 +303,7 @@ void Support_figure2_mode2(void) {
 
 #include "stage_support_menu.h"
 
-M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
+void MojiTaskExec(s32, s32, s32);
 
 /* State 3, one step for each call. 0 and 1 move the camera to the second figure over 16 frames,
  * 2 opens message 5 and 3 waits for a choice. 4 to 7 run the chosen part: talk, the weapon menu,
@@ -454,7 +454,7 @@ void Support_camera_move_set(s32 index)
 /* The talk part of state 3: shows message 0xA with animation 8, waits for the text, then reopens
  * the menu of state 3. */
 void Support_talk(void) {
-    M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
+    void MojiTaskExec(s32, s32, s32);
     extern u8 Support_menu_step2;
     u8 *step = &Support_menu_step2;
     u8 state = *step;
@@ -478,7 +478,7 @@ void Support_talk(void) {
     }
 }
 
-M2C_UNK MojiTaskExec(M2C_UNK, M2C_UNK, M2C_UNK);
+void MojiTaskExec(s32, s32, s32);
 void Support_weapon_change(void);
 void Support_weapon_enhance(void);
 extern u8 Support_menu_step2;
@@ -623,7 +623,7 @@ void Support_weapon_change(void) {
 
 #include "stage_a3_menu.h"
 extern u32 Support_item_no;
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Sets up the panel's 40 parts at 0x801EF000: place and model from a table, a matrix of an eighth
  * of full size, plain grey. Parts 13 to 25 stand for the 13 weapons of the list and get model 5
@@ -1392,7 +1392,7 @@ void Support_develop_menu(void)
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Screen_fade_start(s32);
 s8 Support_develop_combine();
 extern s16 Screen_fade_state;
 extern u8 Support_menu_step3;
@@ -1497,11 +1497,11 @@ s8 Support_develop_combine(void) {
     return made;
 }
 
-M2C_UNK Sce_flag_off(s32);
-M2C_UNK Sce_flag_on(s32);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Map_state_save();
-M2C_UNK Support_car_area_load();
+void Sce_flag_off(s32);
+void Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
+void Map_state_save();
+void Support_car_area_load();
 extern u8 Game_area_no;
 extern u8 Game_exit_stage_no;
 extern u8 Game_exit_area_no;
@@ -1593,7 +1593,7 @@ void Sce_area_enter();
 
 /* Leaves for the stage and area just chosen: fades out, then loads the stage and area, places the
  * player and sets exit code -1, so that the main program reads this program in again. */
-M2C_UNK Support_car_area_load()
+void Support_car_area_load()
 {
     extern s32 Sound_flags;
     extern u8 Area_change_stage_no;
@@ -1624,7 +1624,7 @@ M2C_UNK Support_car_area_load()
     }
 }
 
-M2C_UNK Support_card_menu();
+void Support_card_menu();
 extern s16 Support_figure1_x;
 extern s16 Support_figure1_z;
 
@@ -1710,7 +1710,7 @@ void Support_state_figure1_menu(void) {
 }
 
 /* Runs the memory card menu until it is done, then removes the text and reopens message 0x8F. */
-M2C_UNK Support_card_menu(void)
+void Support_card_menu(void)
 {
     s32 Card_menu_run();
     void MojiTaskKill();
@@ -1734,9 +1734,9 @@ M2C_UNK Support_card_menu(void)
 void Support_player_place(index) s32 index; {
     extern Spot_801DBC5C Support_spot_tbl[];
     extern u16 Player_pos[], Player_pos_y[], Player_pos_z[], Player_prev_pos[], Player_prev_pos_y[], Player_prev_pos_z[];
-    extern u16 Player_pitch[], Player_heading[], Player_roll[], Player_prev_pitch[], D_800B520E[], D_800B5210[];
-    extern s32 Player_pos_fixed[], Player_pos_fixed_y[], Player_pos_fixed_z[], Player_prev_pos_fixed[], D_800B51E8[], D_800B51EC[];
-    extern u8 Player_airborne[], D_800B5225[], Player_on_carrier[], D_800B5227[];
+    extern u16 Player_pitch[], Player_heading[], Player_roll[], Player_prev_pitch[], Player_prev_heading[], Player_prev_roll[];
+    extern s32 Player_pos_fixed[], Player_pos_fixed_y[], Player_pos_fixed_z[], Player_prev_pos_fixed[], Player_prev_pos_fixed_y[], Player_prev_pos_fixed_z[];
+    extern u8 Player_airborne[], Player_was_airborne[], Player_on_carrier[], Player_was_on_carrier[];
     u16 value;
 
     if (*(u16 *)&Game_stage_no == 0xB13) {
@@ -1750,16 +1750,16 @@ void Support_player_place(index) s32 index; {
     Player_pos_fixed[0] = Player_prev_pos_fixed[0] = value << 16;
     value = Support_spot_tbl[index].y;
     Player_pos_y[0] = Player_prev_pos_y[0] = value;
-    Player_pos_fixed_y[0] = D_800B51E8[0] = value << 16;
+    Player_pos_fixed_y[0] = Player_prev_pos_fixed_y[0] = value << 16;
     value = Support_spot_tbl[index].z;
     Player_pitch[0] = Player_prev_pitch[0] = 0;
     Player_pos_z[0] = Player_prev_pos_z[0] = value;
-    Player_pos_fixed_z[0] = D_800B51EC[0] = value << 16;
+    Player_pos_fixed_z[0] = Player_prev_pos_fixed_z[0] = value << 16;
     value = Support_spot_tbl[index].angle;
-    Player_roll[0] = D_800B5210[0] = 0;
-    Player_airborne[0] = D_800B5225[0] = 0;
-    Player_on_carrier[0] = D_800B5227[0] = 0;
-    Player_heading[0] = D_800B520E[0] = value;
+    Player_roll[0] = Player_prev_roll[0] = 0;
+    Player_airborne[0] = Player_was_airborne[0] = 0;
+    Player_on_carrier[0] = Player_was_on_carrier[0] = 0;
+    Player_heading[0] = Player_prev_heading[0] = value;
 }
 
 void Pl_equip_file_load();

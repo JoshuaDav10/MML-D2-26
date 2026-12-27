@@ -195,3 +195,5 @@ St0F_area2_prep_run = 0x80100F54; // type:func
 Npc_player_near_ahead_check = 0x801038DC; // type:func
 Actor13_r3_examine_start = 0x80103CD8; // type:func
 Actor26_r2_examine_start = 0x80104490; // type:func
+St0F_area2_phase10_run = 0x80100D2C; // type:func
+St0F_area3_phase10_run = 0x80100D78; // type:func

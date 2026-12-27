@@ -132,7 +132,7 @@ void St1C_area0_run(SCE_AREA_WORK *work) {
 }
 
 extern u8 St1C_area1_spawn_tbl[][8];
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 u8 *Small_obj_alloc(void);
 
 /* Area routine: spawns the actor table of that level and, for each of flags 0x38 to 0x3F that is set,
@@ -1059,7 +1059,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -1288,7 +1288,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -1527,7 +1527,7 @@ void Actor4A_r2_init(ACTOR4A_R2_WORK *actor) {
     actor->mode++;
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 extern u8 Player_status_flag;
 extern s32 Player_examine_obj;
 

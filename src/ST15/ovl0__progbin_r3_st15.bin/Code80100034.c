@@ -110,7 +110,7 @@ void St15_area0_phase11_run(SCE_AREA_WORK *area) {
 }
 
 /* Does nothing. */
-void func_801002B0(EVE_WORK *work) {
+void St15_area1_phase11_run(EVE_WORK *work) {
 }
 
 extern s16 Area_change_pos_z;
@@ -479,15 +479,15 @@ typedef struct {
     u8 bits;
 } Flags_80100B34;
 
-M2C_UNK Task_chain(void *);
-M2C_UNK Cd_xa_control(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Cd_xa_play(M2C_UNK);
+void Task_chain(void *);
+void Cd_xa_control(s32, s32, s32);
+void Cd_xa_play(s32);
 s32 Cd_reading_check();
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
-M2C_UNK Camera_reset();
+void Sce_camera_move();
+void Sce_cue_update();
+void Camera_reset();
 s32 Pl_control_take_try(void *);
-M2C_UNK Pl_control_return(void *);
+void Pl_control_return(void *);
 void Scene4A_cue_run(ENTITY_WORK *work);
 extern s32 Code800133D8_work;
 extern u8 Title_task[];
@@ -606,7 +606,7 @@ void Big_actor09_face_anim_step(void *);
 
 /* When the next cue of either texture animation is due (scene shot and part, and time in the part), starts
  * that list; then steps both animations. A shot byte of 0xFF ends a cue list. */
-void func_80100EA8(void *actor) {
+void Big_actor09_face_cue_step(void *actor) {
     CueScene *scene = (CueScene *)&Scene_work;
 
     if (*(u8 *)&Big_actor09_face_a_cue_ptr->scene != 0xFF && Big_actor09_face_a_cue_ptr->scene == scene->scene &&
@@ -675,7 +675,7 @@ void Big_actor09_play(OBJ_WORK *actor) {
         Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
-    func_80100EA8(actor);
+    Big_actor09_face_cue_step(actor);
 }
 
 void Big_actor09_init(OBJ_WORK *work);
@@ -798,7 +798,7 @@ void Big_actor0B_act_anim2(BIG_ACTOR0B_WORK *actor) {
     }
 }
 
-M2C_UNK Obj_move_by_heading(void *, M2C_UNK, M2C_UNK, M2C_UNK);
+void Obj_move_by_heading(void *, s32, s32, s32);
 
 /* Action 2: starts animation 3 and moves forward at 0x1A for 24 frames, then stays. */
 void Big_actor0B_act_walk(BIG_ACTOR0B_WORK *actor) {
@@ -937,8 +937,8 @@ void Actor00_play_act1(ACTOR00_WORK *actor) {
     }
 }
 
-M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
-M2C_UNK Obj_anim_step(u8 *);
+void Vec_fixed_to_short(u8 *, u8 *);
+void Obj_anim_step(u8 *);
 extern s32 (*Actor00_play_act_tbl[])();
 
 /* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
@@ -1021,8 +1021,8 @@ void Actor5F_act_bob(OBJ_WORK *actor) {
     actor->y_fixed = (s32) (rsin((s32) (phase << 0x18) >> 0x13) * 0xA0);
 }
 
-M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
-M2C_UNK Obj_anim_step(u8 *);
+void Vec_fixed_to_short(u8 *, u8 *);
+void Obj_anim_step(u8 *);
 extern s32 (*Actor5F_act_tbl[])();
 
 /* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the
@@ -1090,8 +1090,8 @@ void Actor60_act_bob(OBJ_WORK *actor) {
     actor->y_fixed = (s32) (rsin((s32) (phase << 0x18) >> 0x13) * 0xA0);
 }
 
-M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
-M2C_UNK Obj_anim_step(u8 *);
+void Vec_fixed_to_short(u8 *, u8 *);
+void Obj_anim_step(u8 *);
 extern s32 (*Actor60_act_tbl[])();
 
 /* Play: runs the action of byte 9. Then, unless byte 0xD is set, rounds the position and steps the

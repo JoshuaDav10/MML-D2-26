@@ -150,3 +150,5 @@ Big_actor06_act_anim1 = 0x80102BB8; // type:func
 Big_actor06_act_anim5 = 0x80102C8C; // type:func
 Big_actor06_act_anim6 = 0x80102CD8; // type:func
 Big_actor06_act_anim7 = 0x80102D24; // type:func
+Big_actor05_face_cue_step = 0x80102134; // type:func
+Big_actor06_face_cue_step = 0x80102940; // type:func

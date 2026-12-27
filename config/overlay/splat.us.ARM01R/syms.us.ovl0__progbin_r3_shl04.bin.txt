@@ -8,3 +8,4 @@ Weapon4_shot_init = 0x800D8840; // type:func
 Weapon4_shot_hold = 0x800D8894; // type:func
 Weapon4_shot_hit_add = 0x800D89F8; // type:func
 Weapon4_drill_place = 0x800D8AE4; // type:func
+Weapon4_shot_hit_none = 0x800D8ADC; // type:func

@@ -147,9 +147,9 @@ void Scene08_main(SCENE_WORK *scene) {
     Scene08_step_tbl[scene->step](scene);
 }
 
-extern M2C_UNK Player_work;
+extern s32 Player_work;
 extern s8 Camera_mode;
-extern M2C_UNK *Sce_camera_script;
+extern void *Sce_camera_script;
 extern u8 *Sce_actor_set_slot_tbl[];
 extern u8 *Scene08_actor_a_ptr[];
 extern s32 Moji_flag;
@@ -158,7 +158,7 @@ extern u8 Scene08_step0_cue_list[];
 extern u8 Scene08_step0_camera_script[];
 extern u8 Scene08_step0_cue2_list[];
 extern u8 Scene08_step0_camera2_script[];
-s32 Pl_control_take_try(M2C_UNK *);
+s32 Pl_control_take_try(void *);
 s32 Sce_skip_check(void);
 void MojiTaskExec2(s32, s32);
 void MojiTaskKill();
@@ -168,9 +168,9 @@ void Cd_xa_control();
 void Sce_cue_next();
 void Sce_cue_reset();
 void Talk_reset();
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Vec_fixed_to_short(void *, void *);
-M2C_UNK Pl_control_return(M2C_UNK *);
+void Sce_camera_start(s32, s32, s32);
+void Vec_fixed_to_short(void *, void *);
+void Pl_control_return(void *);
 void Sce_actor_set_spawn(s8 set);
 void Sce_actor_set_remove();
 
@@ -541,7 +541,7 @@ void Scene08_step1(void *arg) {
 #undef SOUND_80102224
 #undef SAY_80102224
 
-M2C_UNK Camera_reset();
+void Camera_reset();
 s32 Camera_return();
 s32 Camera_move_to();
 void Sce_actor_set_remove_one();
@@ -1334,8 +1334,8 @@ void Scene08_step3(void *arg) {
 #undef SAY_80103578
 #undef SHOW_80103578
 
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 
 /* A cue routine that only keeps the scene going: runs the scene's camera
    script for this frame, then advances the cue clocks. */
@@ -1423,12 +1423,12 @@ void Sce_actor_set_remove_one(slot) s8 slot; {
 }
 
 u8 *Actor_alloc(void);
-s32 Pl_control_take_try(M2C_UNK *);
+s32 Pl_control_take_try(void *);
 extern u8 Player_status_flag;
 extern s16 Pad_script_held;
 extern s16 Pad_script_pressed;
 extern u8 Scene1C_skipped;
-extern M2C_UNK Player_work;
+extern s32 Player_work;
 
 /* Scene 0x1C, step 0. Once the player can be taken over, spawns an actor (kind
    0x24, routine 4) at a fixed spot, keeps it in scene slot 0, switches the pad
@@ -1601,8 +1601,8 @@ void Scene1C_step1(void *arg) {
     }
 }
 
-M2C_UNK Camera_reset();
-M2C_UNK Pl_control_return(M2C_UNK *);
+void Camera_reset();
+void Pl_control_return(void *);
 extern s8 Camera_mode;
 extern u8 Player_status_flag;
 extern s32 Player_place_x_fixed;
@@ -1617,7 +1617,7 @@ extern s16 Player_place_rot_z;
 extern s16 Pad_script_held;
 extern s16 Pad_script_pressed;
 extern u8 Scene1C_skipped;
-extern M2C_UNK Player_work;
+extern s32 Player_work;
 
 /* Scene 0x1C, step 2. If the last step was skipped, puts the player and the
    actor on their final spots. Gives the actor its ordinary routine again
@@ -1708,7 +1708,7 @@ void Scene1F_step0(SCENE_WORK *scene) {
 
 void MojiTaskExec2(s32, s32);
 s32 Sce_skip_check(void);
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
+void Sce_camera_start(s32, s32, s32);
 s16 Vec_heading(u8 *, void *);
 void Actor_free(s32);
 void Moji_task_kill(s32);
@@ -1818,7 +1818,7 @@ void Scene1F_step2(SCENE_WORK *scene) {
         scene->substep++;
         break;
     case 1:
-        Pl_control_return((M2C_UNK *)player);
+        Pl_control_return((void *)player);
         Sce_phase_advance();
         scene->active = 0;
         break;
@@ -1832,7 +1832,7 @@ void Scene1F_main(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_801048D8(void) {
+void Scene60_cue_none(void) {
 }
 
 RODATA_FILE(01);
@@ -1896,7 +1896,7 @@ void Scene60_player_walk(void *arg) {
     }
 }
 
-M2C_UNK Vec_fixed_to_short(void *, void *);
+void Vec_fixed_to_short(void *, void *);
 extern s32 (*Scene60_player_script_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
@@ -1907,13 +1907,13 @@ void Scene60_player_run(PLAYER_WORK *player) {
     Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
 
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
+void Sce_camera_start(s32, s32, s32);
 extern s8 Player_mode;
 extern s8 Player_action;
 extern s32 Player_script_step;
-extern M2C_UNK *Sce_camera_script;
-extern M2C_UNK Scene60_camera_script;
-extern M2C_UNK Scene60_cue_tbl;
+extern void *Sce_camera_script;
+extern s32 Scene60_camera_script;
+extern s32 Scene60_cue_tbl;
 
 /* Sets up scene 0x60: takes the scene camera, sets its camera script and cue
    list, and puts the player in scripted mode with bytes 0xC to 0xF cleared,

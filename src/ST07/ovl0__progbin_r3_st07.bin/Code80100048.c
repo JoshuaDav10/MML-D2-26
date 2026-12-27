@@ -102,7 +102,7 @@ void Stage_event_check(void) {
     St07_area_run_tbl[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
-M2C_UNK Sce_event_start(M2C_UNK);
+void Sce_event_start(s32);
 extern s8 Game_start_flags;
 
 /* Area routine of area 0: while bit 7 of Game_work+0x82 is set (the demonstration flag, a guess), starts
@@ -114,12 +114,12 @@ void St07_area0_run(SCE_AREA_WORK *work) {
     }
 }
 
-M2C_UNK Sce_event_start(M2C_UNK);
+void Sce_event_start(s32);
 extern s8 Game_story_phase;
 
 /* Area routine of area 5: starts scene 0x16 once, or scene 0x24 in story phase 6. */
 void St07_area5_run(SCE_AREA_WORK *work) {
-    M2C_UNK scene_no;
+    s32 scene_no;
 
     if (work->step == 0) {
         scene_no = 0x16;
@@ -139,9 +139,9 @@ void Scene0A_main(SCENE_WORK *scene) {
 
 void Sce_camera_start(s32, s32, s32);
 void Sce_actor_spawn(void *);
-M2C_UNK Sce_camera_move(u8);
-M2C_UNK Sce_cue_update();
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Sce_camera_move(u8);
+void Sce_cue_update();
+void Screen_fade_start(s32);
 extern u8 *Sce_camera_script;
 extern u16 Pad_pressed;
 extern volatile s32 Scene0A_frame_count;
@@ -265,14 +265,14 @@ void Scene0A_step_run(SCENE_WORK *scene) {
 }
 
 #include "stage_byte_1006d8.h"
-M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
-M2C_UNK Task_chain(M2C_UNK *);
-M2C_UNK Cd_xa_control(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Sce_camera_move(u8);
-M2C_UNK Draw_scale_1();
-M2C_UNK Camera_reset();
+void Obj_work_flag_change(s32, s32);
+void Task_chain(void *);
+void Cd_xa_control(s32, s32, s32);
+void Sce_camera_move(u8);
+void Draw_scale_1();
+void Camera_reset();
 extern u8 Code800133D8_work[];
-extern M2C_UNK Title_task;
+extern s32 Title_task;
 extern s16 Screen_fade_state;
 extern s8 Title_step;
 extern s8 Camera_mode;
@@ -665,7 +665,7 @@ void Scene16_cue_2_0(SCENE_WORK *scene) {
         Effect0D_spawn(pos);
         part = scene->actors[9];
         *(s16 *)&part->prev_y_fixed = 0xF0;
-        M2C_FIELD(part, s16 *, 0x3A) = -0x46;
+        ((s16 *)&part->prev_y_fixed)[1] = -0x46;
         part->act = 2;
         *(s16 *)&part->prev_z_fixed = 0x7C;
     }
@@ -760,14 +760,14 @@ void Scene16_cue_2_4(SCENE_WORK *scene) {
         actor8->step = 0;
         object = (void *)scene->actors[9];
         *(s16 *)&object->prev_y_fixed = 0x180;
-        M2C_FIELD(object, s16 *, 0x3A) = -0xC8;
+        ((s16 *)&object->prev_y_fixed)[1] = -0xC8;
         *(s16 *)&object->prev_z_fixed = 0;
         object->act = 0;
     }
     if (scene->cue_time == 0x1E) {
         object2 = (void *)scene->actors[9];
         *(s16 *)&object2->prev_y_fixed = -0x80;
-        M2C_FIELD(object2, s16 *, 0x3A) = -0xC8;
+        ((s16 *)&object2->prev_y_fixed)[1] = -0xC8;
         *(s16 *)&object2->prev_z_fixed = 0;
         object2->act = 1;
         object2->step = 0;
@@ -847,11 +847,11 @@ typedef struct {
 void Scene16_main(void *work) {
     extern struct PL_WORK2 Player_work;
     void Sce_flag_on();
-    M2C_UNK Screen_fade_start(M2C_UNK);
-    M2C_UNK Cd_xa_control(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK Sce_camera_move(u8);
-    M2C_UNK Sce_cue_update();
-    M2C_UNK Cd_xa_play();
+    void Screen_fade_start(s32);
+    void Cd_xa_control(s32, s32, s32);
+    void Sce_camera_move(u8);
+    void Sce_cue_update();
+    void Cd_xa_play();
     s32 Cd_reading_check();
     s32 Sce_skip_check();
     s32 Map_state_get();
@@ -1343,7 +1343,7 @@ void Actor00_r4_init(OBJ_WORK *actor) {
     actor->act = 0;
 }
 
-M2C_UNK Obj_anim_step(void *);
+void Obj_anim_step(void *);
 
 /* Script routine: plays animation number byte 0xD; no shadow. */
 void Actor00_r4_script_stay(ACTOR00_R4_WORK *actor) {
@@ -1355,12 +1355,12 @@ void Actor00_r4_script_stay(ACTOR00_R4_WORK *actor) {
     Obj_anim_step(actor);
 }
 
-M2C_UNK Shadow_queue_obj(void *, M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Obj_anim_step(void *);
+void Shadow_queue_obj(void *, s32, s32, s32);
+void Obj_anim_step(void *);
 
 /* Script routine: plays animation number byte 0xD in place, with a shadow sized by the scale. */
 void Actor00_r4_script_stay_shadow(ACTOR00_R4_WORK *actor) {
-    M2C_UNK radius;
+    s32 radius;
 
     if (actor->act == 0) {
         Obj_anim_set(actor, (s32) actor->talk_no, 0);
@@ -1375,8 +1375,8 @@ void Actor00_r4_script_stay_shadow(ACTOR00_R4_WORK *actor) {
     Shadow_queue_obj(actor, radius, 0x200, 0);
 }
 
-M2C_UNK Shadow_queue_obj(void *, M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Obj_anim_step(void *);
+void Shadow_queue_obj(void *, s32, s32, s32);
+void Obj_anim_step(void *);
 extern s32 Scene_cue_time;
 
 /* Script routine: animates while the actor is slid by the cue time: toward -z for 20 frames, then toward +x
@@ -1415,8 +1415,8 @@ void Actor00_r4_script_walk(ACTOR00_R4_WORK *actor) {
     Shadow_queue_obj(actor, 0x28, 0x200, 0);
 }
 
-M2C_UNK Shadow_queue_obj(void *, M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Obj_anim_step(void *);
+void Shadow_queue_obj(void *, s32, s32, s32);
+void Obj_anim_step(void *);
 
 /* Script routine: animates while the actor is slid by the cue time: toward -x and -z for 20 frames, then
  * toward -z up to frame 40. */
@@ -1580,8 +1580,8 @@ void Actor00_r22_act8(OBJ_WORK *actor) {
     }
 }
 
-M2C_UNK Vec_fixed_to_short(void *, void *);
-M2C_UNK Obj_anim_step(void *);
+void Vec_fixed_to_short(void *, void *);
+void Obj_anim_step(void *);
 extern s32 (*Actor00_r22_act_tbl[])();
 
 /* Play: runs the action, rounds the position and steps the animation unless a scene holds it (byte 0xC). */
@@ -1789,7 +1789,7 @@ void Actor0B_r22_play(OBJ_WORK *actor) {
     Obj_anim_step(actor);
 }
 
-M2C_UNK Big_actor_free();
+void Big_actor_free();
 
 /* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
    smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
@@ -1898,7 +1898,7 @@ void Actor2B_r22_play(OBJ_WORK *actor) {
     Obj_anim_step(actor);
 }
 
-M2C_UNK Big_actor_free();
+void Big_actor_free();
 
 /* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
    smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
@@ -2081,8 +2081,8 @@ void Big_actor09_r22_act7(OBJ_WORK *actor) {
     }
 }
 
-M2C_UNK Vec_fixed_to_short(void *, void *);
-M2C_UNK Obj_anim_step(void *);
+void Vec_fixed_to_short(void *, void *);
+void Obj_anim_step(void *);
 extern s32 (*Big_actor09_r22_act_tbl[])();
 
 /* Play: runs the action, rounds the position, animates unless held (byte 0xC) and runs the texture cues. */
@@ -2095,7 +2095,7 @@ void Big_actor09_r22_play(OBJ_WORK *actor) {
     Big_actor09_r22_face_cue_run(actor);
 }
 
-M2C_UNK Big_actor_free();
+void Big_actor_free();
 
 /* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
    smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
@@ -2407,8 +2407,8 @@ void Big_actor0B_r22_act11(OBJ_WORK *actor) {
     }
 }
 
-M2C_UNK Vec_fixed_to_short(void *, void *);
-M2C_UNK Obj_anim_step(void *);
+void Vec_fixed_to_short(void *, void *);
+void Obj_anim_step(void *);
 extern s32 (*Big_actor0B_r22_act_tbl[])();
 
 /* Play: runs the action, rounds the position, animates unless held (byte 0xC) and runs the texture cues. */
@@ -2421,7 +2421,7 @@ void Big_actor0B_r22_play(OBJ_WORK *actor) {
     Big_actor0B_r22_face_cue_run(actor);
 }
 
-M2C_UNK Big_actor_free();
+void Big_actor_free();
 
 /* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
    smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
@@ -2668,7 +2668,7 @@ void Effect08_v1_run(EFFECT_WORK *sprite)
     }
 }
 
-M2C_UNK Effect0D_v1_run(EFFECT0D_WORK *);
+void Effect0D_v1_run(EFFECT0D_WORK *);
 s32 rand();
 
 /* Init of the drifting sprite: fade level 0, width 8, random byte 0x22; runs the first frame at once. */
@@ -2692,7 +2692,7 @@ void Effect0D_v1_init(EFFECT0D_WORK *sprite) {
  * writes double constants wrongly, so each constant is given as the bits of the double. The tests of the
  * pointer do nothing: they only split the block, so that the constant is loaded ahead of the other
  * argument as in the original. */
-M2C_UNK Effect0D_v1_run(EFFECT0D_WORK *arg) {
+void Effect0D_v1_run(EFFECT0D_WORK *arg) {
     s32 rsin();
     double func_80069630(s32);
     double func_80069870(double, long long);

@@ -141,7 +141,7 @@ void Weapon5_shot_fly(WEAPON5_WORK *shot) {
     s16 Weapon5_shot_bounce();
     extern u8 Game_stage_no;
     extern s32 Weapon5_frame_uv_tbl[][2];
-    extern s32 W_800D95C0[][2];
+    extern s32 Weapon5_shot_frame_v_tbl[][2];
     u8 *blast;
     u8 age;
     s32 unused[2];
@@ -187,7 +187,7 @@ void Weapon5_shot_fly(WEAPON5_WORK *shot) {
     shot->draw_y = (u16)shot->y - 8;
     shot->draw_z = (u16)shot->z;
     shot->sprite_u = Weapon5_frame_uv_tbl[shot->act][0];
-    shot->sprite_v = W_800D95C0[shot->act][0];
+    shot->sprite_v = Weapon5_shot_frame_v_tbl[shot->act][0];
 }
 
 u8 *Effect_alloc();

@@ -64,7 +64,7 @@ void St03_area2_phase2_run(SCE_AREA_WORK *work) {
 }
 
 /* Does nothing. */
-void func_80101158(EVE_WORK *work) {
+void St03_area0_phase3_run(EVE_WORK *work) {
 }
 
 /* Area routine: on its first call spawns actor sets 0x13 and 0x25 and marks itself done. */
@@ -109,7 +109,7 @@ void St03_area2_phase4_run(SCE_AREA_WORK *work) {
 }
 
 /* Does nothing. */
-void func_801012BC(EVE_WORK *work) {
+void St03_area0_phase5_run(EVE_WORK *work) {
 }
 
 /* Area routine: on its first call spawns actor set 0x13 and marks itself done. */

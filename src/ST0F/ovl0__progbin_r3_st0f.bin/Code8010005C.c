@@ -524,7 +524,7 @@ void St0F_area0_phase10_run(EVE_WORK *event) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100D2C(EVE_WORK *evp) {
+void St0F_area2_phase10_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St0F_area2_phase10_actor_tbl);
         evp->x4 = 0xFF;
@@ -534,7 +534,7 @@ void func_80100D2C(EVE_WORK *evp) {
 extern SCE_TBL St0F_area3_phase10_actor_tbl;
 
 /* Area routine: spawns its actor table once, then sets the area step to 0xFF. */
-void func_80100D78(EVE_WORK *event) {
+void St0F_area3_phase10_run(EVE_WORK *event) {
     switch (event->x4) {
     case 0:
     case 1:
@@ -544,11 +544,11 @@ void func_80100D78(EVE_WORK *event) {
     }
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_actor_spawn_unslotted(M2C_UNK *);
+void Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
+s32 Sce_actor_spawn_unslotted(void *);
 extern u8 Sce_area_step;
-extern M2C_UNK St0F_area0_prep_actor;
+extern s32 St0F_area0_prep_actor;
 
 /* Area routine run while story flag 0x1FF is clear: on step 0, with flags 0x27 and 0x207 set and
  * 0x545 clear, spawns one actor; then sets 0x1FF. */
@@ -1481,7 +1481,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -1710,7 +1710,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -1976,7 +1976,7 @@ void Actor13_r3_talk(UpdateActor *actor) {
     Obj_solid_add(actor, 1, -1, 0);
 }
 
-extern M2C_UNK Actor13_r3_talk_examine_box;
+extern s32 Actor13_r3_talk_examine_box;
 
 /* Sets up the talking actor: turn rate, model, size and colour, height from the floor, animation 0.
  * Keeps the starting heading at 0x348 to turn back to after a talk. */
@@ -2211,9 +2211,9 @@ typedef struct {
 
 extern s8 Game_exit_item_on;
 extern s16 Screen_fade_state;
-M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
-M2C_UNK Sce_karma_add(M2C_UNK);
-M2C_UNK Text_arg_money_set(M2C_UNK);
+void Sce_flag_pick_2E0(s32);
+void Sce_karma_add(s32);
+void Text_arg_money_set(s32);
 
 /* Actor variant that hands out a reward: once no screen fade runs, puts 2000 in the message's
  * money value and shows message 0x21. After it closes: sets flags 0x223, 0x214, 0x24C and 0x2E3, lets the exit
@@ -2262,8 +2262,8 @@ void Actor26_r2_reward(UpdateActor *actor) {
     Obj_solid_add(actor, 1, -1, 0);
 }
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-extern M2C_UNK Actor26_r2_talk_examine_box;
+void Sce_flag_off(s32);
+extern s32 Actor26_r2_talk_examine_box;
 
 /* Sets up the talking actor facing 0xC00: turn rate, model, size and colour, height from the
  * floor, animation 0; clears story flag 0x223 and the action. */
@@ -2320,8 +2320,8 @@ s32 Actor26_r2_examine_start(UpdateActor *base) {
 }
 
 extern s8 Game_exit_item_on;
-M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
-M2C_UNK Sce_karma_add(M2C_UNK);
+void Sce_flag_pick_2E0(s32);
+void Sce_karma_add(s32);
 
 /* Picks the message number for a talk from the story flags and moves the story on: it can set and
  * clear flags, add to the karma meter and forbid the exit item. Flag 0x223 (cleared by this actor's

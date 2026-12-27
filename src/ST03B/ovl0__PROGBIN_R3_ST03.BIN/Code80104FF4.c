@@ -23,7 +23,7 @@ s32 Moji_task_kill();
 s32 Scene61_player_run();
 s32 Scene61_cue_start();
 s32 Scene61_cue_run();
-M2C_UNK Actor_free();
+void Actor_free();
 extern u8 Player_work[];
 
 typedef struct { u8 pad0[8]; u8 state; } Object_80104FF4;
@@ -267,7 +267,7 @@ void Actor00_init(UpdateActor *actor) {
 }
 
 s32 Actor00_hurt_pick();
-M2C_UNK Actor_free();
+void Actor_free();
 s32 Actor00_wander_pick();
 
 typedef struct { s16 x, y, z, pad; } Vec16_80105694;
@@ -379,7 +379,7 @@ void Actor00_play(void *arg) {
     }
 }
 
-M2C_UNK Actor_free();
+void Actor_free();
 
 /* Mode 2: lets go of a carried shot (its mode set to 0) and frees the actor. */
 void Actor00_free(ACTOR00_WORK *actor) {
@@ -667,7 +667,7 @@ void Actor00_act_turn_timed(St03PartActor *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Action: turns until it faces the player; a variant below 2 that carries nothing turns its back on
  * the player instead. */

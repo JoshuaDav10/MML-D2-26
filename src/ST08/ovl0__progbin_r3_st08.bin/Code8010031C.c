@@ -61,7 +61,7 @@ extern void (*Shot11_variant_tbl[])(u8 *);
 extern void (*Small_obj0B_mode_tbl[])(u8 *);
 extern void (*Small_obj18_mode2_act_tbl[])(u8 *);
 extern void (*Small_obj19_mode_tbl[])(u8 *);
-extern void (*D_80114178[])(u8 *);
+extern void (*Small_obj19_v0_act_tbl[])(u8 *);
 extern void (*Small_obj1D_mode_tbl[])(u8 *);
 extern void (*Small_obj1F_variant_tbl[])(u8 *);
 extern void (*Small_obj33_mode_tbl[])(u8 *);
@@ -139,7 +139,7 @@ void Stage_area_enter(void) {
         Sce_flag_on(0x31B);
         Player_weapon_mode = 0;
         if (Game_story_phase >= 5) {
-            Map_block_model_set(Map_cell_get((M2C_UNK *)St08_phase5_block_pos), 0x93300);
+            Map_block_model_set(Map_cell_get((void *)St08_phase5_block_pos), 0x93300);
         }
         break;
     case 4:
@@ -163,8 +163,8 @@ show:
     St08_exit_locks_set();
 }
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
+void Sce_flag_off(s32);
+s32 Sce_flag_test(s32);
 void Sce_exit_lock_set(s32, s32, s32);
 extern s32 Sce_area_step;
 extern u8 St08_exit_lock_no_tbl[];
@@ -293,7 +293,7 @@ void St08_area2_run(SCE_AREA_WORK *work) {
 
 #include "stage_music_1008d8.h"
 extern Music1008D8 St08_flag_scene_tbl[];
-M2C_UNK Sce_event_start(M2C_UNK);
+void Sce_event_start(s32);
 
 /* Area routine: starts the scene listed for the first set story flag in the area's table; with none set,
    starts scene 0x51 once. */
@@ -321,8 +321,8 @@ void St08_area4_run(SCE_AREA_WORK *work) {
     SMALL_OBJ_WORK *obj;
 
     for (entry = St08_flag_scene_tbl; entry->flag != 0xFFFF; entry++) {
-        if (Sce_flag_test((M2C_UNK)entry->flag) != 0) {
-            Sce_event_start((M2C_UNK)entry->track);
+        if (Sce_flag_test((s32)entry->flag) != 0) {
+            Sce_event_start((s32)entry->track);
             return;
         }
     }
@@ -580,7 +580,7 @@ void St08_area0_phase10_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Area set-up routine: sets story flag 0x22F when 0x22E is set and 0x22F is not, then sets flag 0x1FF. */
 s32 St08_area0_prep_run(SCE_AREA_WORK *work) {
@@ -591,13 +591,13 @@ s32 St08_area0_prep_run(SCE_AREA_WORK *work) {
     return 0;
 }
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
-M2C_UNK Sce_actor_spawn_unslotted(M2C_UNK *);
+void Sce_flag_off(s32);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
+void Sce_actor_spawn_unslotted(void *);
 extern s8 Game_story_phase;
-extern M2C_UNK St08_area1_flag22E_actor_place;
-extern M2C_UNK St08_area1_flag55_actor_place;
+extern s32 St08_area1_flag22E_actor_place;
+extern s32 St08_area1_flag55_actor_place;
 
 /* Area set-up routine: before story phase 8 clears flag 0x22D; by flags it starts scene 0x55 or spawns
    actors. It locks exit 6 (flag 0x7E6) and sets flag 0x1FF. */
@@ -631,13 +631,13 @@ extern W6Scene101360 St08_area5_prep_actor_tbl[];
 s32 St08_area5_prep_run(SCE_AREA_WORK *work) {
     if (work->step == 0 && Sce_flag_test(0x233) != 0) {
         if (Sce_flag_test(0x234) == 0) {
-            Sce_actor_spawn_unslotted((M2C_UNK *)St08_area5_first_actor_place);
+            Sce_actor_spawn_unslotted((void *)St08_area5_first_actor_place);
             Sce_karma_add(0xB);
         } else {
-            Sce_actor_spawn_unslotted((M2C_UNK *)St08_area5_flag234_actor_place);
+            Sce_actor_spawn_unslotted((void *)St08_area5_flag234_actor_place);
         }
-        Sce_actor_spawn_unslotted((M2C_UNK *)&St08_area5_prep_actor_tbl[0]);
-        Sce_actor_spawn_unslotted((M2C_UNK *)&St08_area5_prep_actor_tbl[1]);
+        Sce_actor_spawn_unslotted((void *)&St08_area5_prep_actor_tbl[0]);
+        Sce_actor_spawn_unslotted((void *)&St08_area5_prep_actor_tbl[1]);
     }
     Sce_flag_on(0x1FF);
     return 0;
@@ -657,7 +657,7 @@ void Map_spot_block_model_set(void) {
     void Map_block_model_set(s32, s32);
     HomeShortVec pos = Map_spot_block_pos;
 
-    Map_block_model_set(Map_cell_get((M2C_UNK *)&pos), 0x80100000);
+    Map_block_model_set(Map_cell_get((void *)&pos), 0x80100000);
 }
 
 extern s8 Player_mode;
@@ -735,7 +735,7 @@ void Scene51_area_change_set(s16 x, s16 y, u16 z, s16 heading) {
 extern u16 Pad_held;
 extern u16 Pad_pressed;
 extern s32 Scene51_play_time;
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 u8 *Actor_alloc();
 
 typedef struct { s32 value; } Counter80101604;
@@ -851,7 +851,7 @@ typedef struct {
 
 /* Scene 0x51, the ball-kicking game: camera in, rules, play, then the result against the par of the rank,
    money, ranking and name entry, and play again or go back to area 2. Its step is byte 4. */
-M2C_UNK Scene51_run(work)
+void Scene51_run(work)
     u8 *work;
 {
     extern u8 Sce_camera_work[];
@@ -863,24 +863,24 @@ M2C_UNK Scene51_run(work)
     extern s8 D_800C1B64;
     extern u8 D_800C1B93;
     extern s32 Scene_cue_time[];
-    extern Goal_801018CC D_8011320C[];
-    extern u8 D_80118510;
-    M2C_UNK Sound_call();
-    M2C_UNK Screen_fade_start();
+    extern Goal_801018CC Scene51_course_tbl[];
+    extern u8 Scene51_rank_no;
+    void Sound_call();
+    s32 Screen_fade_start();
     s32 Sound_seq_playing_check();
-    M2C_UNK Cd_xa_play();
-    M2C_UNK Sound_fade_request();
-    M2C_UNK Sce_karma_add();
-    M2C_UNK Sce_camera_start();
-    M2C_UNK Camera_reset();
+    void Cd_xa_play();
+    void Sound_fade_request();
+    void Sce_karma_add();
+    void Sce_camera_start();
+    void Camera_reset();
     s32 Pl_control_take_try();
     void Pl_control_return();
-    M2C_UNK Pl_pad_layout_set();
-    M2C_UNK Moji_task_kill();
-    M2C_UNK Text_arg_item_set();
-    M2C_UNK Text_arg_time_set();
-    M2C_UNK Text_arg_count_set();
-    M2C_UNK Text_arg_index_set();
+    void Pl_pad_layout_set();
+    void Moji_task_kill();
+    void Text_arg_item_set();
+    void Text_arg_time_set();
+    void Text_arg_count_set();
+    void Text_arg_index_set();
     Camera_801018CC *camera = (Camera_801018CC *)Sce_camera_work;
 
     s32 slot = 0; /* first message task: its answer is read in case 9 */
@@ -964,15 +964,15 @@ M2C_UNK Scene51_run(work)
         break;
     case 7:
         if (!(*(s32 *)Moji_flag & 0x8000000) && Sound_fade_bits == 0) {
-            if (Scene51_score < D_8011320C[((Course_801018CC *)&Scene51_level)->level].needed) {
+            if (Scene51_score < Scene51_course_tbl[((Course_801018CC *)&Scene51_level)->level].needed) {
                 Sound_call(0x1A, 1, 0);
                 MojiTaskExec2(0, 3);
-                D_80118510 = 0xFF;
+                Scene51_rank_no = 0xFF;
             } else {
-                D_80118510 = Scene51_rank_insert((Rank80101508 *)((u8 *)&Scene51_level - 0xC), Scene51_score);
+                Scene51_rank_no = Scene51_rank_insert((Rank80101508 *)((u8 *)&Scene51_level - 0xC), Scene51_score);
                 Sce_karma_add(7);
                 if (Sce_flag_test(0x314) == 0) {
-                    if (D_80118510 == 0) {
+                    if (Scene51_rank_no == 0) {
                         if (((Course_801018CC *)&Scene51_level)->level == 3) {
                             Text_arg_item_set(0x64);
                             MojiTaskExec2(0, 7);
@@ -998,7 +998,7 @@ M2C_UNK Scene51_run(work)
                         }
                     }
                 } else {
-                    if (D_80118510 == 0) {
+                    if (Scene51_rank_no == 0) {
                         ((void (*)(void *))Scene51_prize_set)(work);
                         MojiTaskExec2(0, 6);
                         Sound_call(0x1C, 1, 0);
@@ -1018,8 +1018,8 @@ M2C_UNK Scene51_run(work)
         break;
     case 8:
         if (!(*(s32 *)Moji_flag & 0x8000000)) {
-            if (D_80118510 < 3) {
-                Text_arg_index_set(D_80118510 + 9);
+            if (Scene51_rank_no < 3) {
+                Text_arg_index_set(Scene51_rank_no + 9);
                 MojiTaskExec2(0, 0x1C);
             } else {
                 MojiTaskExec2(0, 0x1D);
@@ -1078,7 +1078,7 @@ M2C_UNK Scene51_run(work)
     Text_arg_count_set(Scene51_score);
 }
 
-M2C_UNK Scene51_run();
+void Scene51_run();
 
 /* Has no code of its own: only calls Scene51_run. */
 void Scene51_main(void) {
@@ -1091,11 +1091,11 @@ void Scene55_main(SCENE_WORK *scene) {
     Scene55_step_tbl[scene->step](scene);
 }
 
-M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
-u8 *Sce_actor_spawn(M2C_UNK *);
-M2C_UNK Sce_cue_next();
+void Sce_camera_start(s32, s32, s32);
+u8 *Sce_actor_spawn(void *);
+s32 Sce_cue_next();
 s32 Pl_control_take_try(void *);
-extern M2C_UNK *Sce_camera_script;
+extern void *Sce_camera_script;
 extern u8 Scene55_actor_entry[];
 extern u8 Scene55_camera_script[];
 extern u8 Scene55_cue_tbl[];
@@ -1109,10 +1109,10 @@ void Scene55_cue_start(SCENE_WORK *scene) {
 
     switch (scene->substep) {
     case 0:
-        spawned = Sce_actor_spawn((M2C_UNK *)Scene55_actor_entry);
+        spawned = Sce_actor_spawn((void *)Scene55_actor_entry);
         spawned[6] &= 0xDF;
         Sce_camera_start(0, 0, 0);
-        Sce_camera_script = (M2C_UNK *)Scene55_camera_script;
+        Sce_camera_script = (void *)Scene55_camera_script;
         scene->cue = Scene55_cue_tbl;
         scene->substep++;
     case 1:
@@ -1130,10 +1130,10 @@ void Scene55_cue_start(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+s32 Screen_fade_start(s32);
 s32 Sce_skip_check();
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 
 /* Scene 0x55, step 1: runs the current cue routine and the camera. A skip starts a fade and goes to
    the next step; a cue with shot 0xFF goes two steps on. */
@@ -1141,7 +1141,7 @@ void Scene55_cue_run(SCENE_WORK *scene) {
     u8 next_step;
 
     if (scene->shot != 0xFF) {
-        M2C_FIELD((void *)scene->cue, M2C_UNK (**)(), 4)();
+        M2C_FIELD((void *)scene->cue, s32 (**)(), 4)();
         if (Sce_skip_check() != 0) {
             Screen_fade_start(0xA);
             scene->substep = 0;
@@ -1158,14 +1158,14 @@ block_4:
     Sce_cue_update();
 }
 
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 extern s16 Screen_fade_state;
 
 /* Scene 0x55, step 2 (reached by skipping): keeps the cue running until the screen fade is over. */
 void Scene55_skip_wait(SCENE_WORK *scene) {
     if (scene->shot != 0xFF) {
-        M2C_FIELD((void *)scene->cue, M2C_UNK (**)(), 4)();
+        M2C_FIELD((void *)scene->cue, s32 (**)(), 4)();
     }
     if (Screen_fade_state == 0) {
         scene->step++;
@@ -1217,8 +1217,8 @@ void Scene55_end(SCENE_WORK *scene) {
 void Scene55_cue_0_0(EVE_WORK *work) {
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
-M2C_UNK Sce_cue_next();
+s32 Screen_fade_start(s32);
+s32 Sce_cue_next();
 
 /* Routine of the third cue of scene 0x55: starts a screen fade and moves to the next cue when the fade
    is over. */
@@ -1329,7 +1329,7 @@ void Scene57_talk(void *work) {
     extern Camera_80102498 Sce_camera_work;
     void Camera_return();
     void Camera_move_to();
-    M2C_UNK Moji_task_kill();
+    void Moji_task_kill();
     s32 Vec_heading(void *, void *);
     void Actor_free();
     Scene_80102498 *scene = work;
@@ -1506,11 +1506,11 @@ void Scene57_talk(void *work) {
 }
 #undef TALKING_80102498
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-M2C_UNK Cd_xa_control(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
-M2C_UNK Sce_karma_add(M2C_UNK);
-M2C_UNK Camera_reset();
+void Sce_flag_off(s32);
+void Cd_xa_control(s32, s32, s32);
+void Sce_flag_pick_2E0(s32);
+void Sce_karma_add(s32);
+void Camera_reset();
 extern s8 Camera_mode;
 extern u8 Player_action_step;
 extern u8 Scene57_skipped;
@@ -2431,7 +2431,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -2660,7 +2660,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -3629,7 +3629,7 @@ u8 Actor10_flyer_move(FlyingActor *actor, u32 *contact) {
 
 /* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
  * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
-void func_80107264(ENEMY_WORK *actor) {
+void Actor10_flyer_sink_unused(ENEMY_WORK *actor) {
     actor->unk46 += 4;
     actor->speed += 0x20;
     if (actor->speed > 0x400) {
@@ -3718,7 +3718,7 @@ void Actor13_r2_main(AnimActor *actor) {
     }
 }
 
-M2C_UNK Actor13_r2_setup(ACTOR13_R2_WORK *);
+void Actor13_r2_setup(ACTOR13_R2_WORK *);
 
 /* Sets the actor up, waits for the screen fade to end, shows message 3 and walks forward. The walk
    starts on the frame the wait begins and nothing here stops it. */
@@ -3744,7 +3744,7 @@ void Actor13_r2_mode0(OBJ_WORK *actor) {
 }
 
 /* Sets up the actor: model, size, the height of the floor under it and animation 2. */
-M2C_UNK Actor13_r2_setup(ACTOR13_R2_WORK *arg) {
+void Actor13_r2_setup(ACTOR13_R2_WORK *arg) {
     ACTOR13_R2_WORK *actor = arg;
     s16 y;
 
@@ -4722,7 +4722,7 @@ void Actor62_mode5(BOSS_WORK *work) {
     work->step = 0;
 }
 
-M2C_UNK Vec_map_reflect();
+void Vec_map_reflect();
 
 typedef struct { s16 x, y, z, pad; } Vec16_80108F00;
 typedef struct { s32 x, y, z, pad; } Vec32_80108F00;
@@ -5041,8 +5041,8 @@ void Shot04_main(SHOT_WORK *obj) {
 }
 
 #include "stage_w4_hover_actor.h"
-M2C_UNK RotMatrix(void *, void *);
-M2C_UNK Shot04_pitch_set(SHOT04_WORK *, s32);
+void RotMatrix(void *, void *);
+void Shot04_pitch_set(SHOT04_WORK *, s32);
 extern s32 Shot04_node_tbl[];
 extern HoverSpawn *Shot04_start_tbl[];
 extern s32 Shot04_loop_tbl[];
@@ -5097,7 +5097,7 @@ void Shot04_init(HoverActor *shot) {
 
 extern void (*Shot04_act_tbl[])(u8 *);
 s32 Map_ground_height_get();
-M2C_UNK Shot04_pitch_set();
+void Shot04_pitch_set();
 
 /* Mode 1: keeps the last place and angles, runs the action (byte 9), puts the shot on the floor,
  * pitches it to the slope, builds the matrix and adds it to the frame's solid objects. */
@@ -5131,7 +5131,7 @@ void Shot04_free(void) {
 void Shot04_mode3(EVE_WORK *work) {
 }
 
-M2C_UNK Shot04_node_pick();
+void Shot04_node_pick();
 
 /* Action 0: picks the first node of the route and goes to action 1. The picker is called with no
  * argument: the shot is still in the register. */
@@ -5141,8 +5141,8 @@ void Shot04_act_start(SHOT_WORK *shot) {
 }
 
 s32 Shot04_turn_try(SHOT04_WORK *);
-M2C_UNK Shot04_turn_move(SHOT04_WORK *);
-M2C_UNK Shot04_speed_set();
+void Shot04_turn_move(SHOT04_WORK *);
+void Shot04_speed_set();
 
 /* Action 1, driving: sets the speed for the node ahead and moves along the heading. Where a turn
  * starts it goes to action 2 and makes the first piece of the arc (speed * 3 / 32 added to the arc
@@ -5272,7 +5272,7 @@ s32 Shot04_turn_try(SHOT04_WORK *shot) {
 /* Places the shot on its quarter circle of radius 0x200: centre plus sine and cosine of the arc angle,
  * turned by the quarter heading the arc began with and mirrored for a node with flag 0x10. Sets the
  * facing to match. */
-M2C_UNK Shot04_turn_move(SHOT04_WORK *arg) {
+void Shot04_turn_move(SHOT04_WORK *arg) {
     s8 dir;
     s32 side;
     s32 forward;
@@ -5331,7 +5331,7 @@ typedef struct {
 /* Speed control toward the next node: stores the grid distance to it, marks the route for stopping or
  * slowing once within braking distance, then eases the speed toward the route's allowed speed with an
  * acceleration that changes by steps. */
-M2C_UNK Shot04_speed_set(void *arg) {
+void Shot04_speed_set(void *arg) {
     Actor_801214A0 *actor = arg;
     s32 limit = 8;
     Route_801214A0 *route = &actor->route;
@@ -5420,7 +5420,7 @@ M2C_UNK Shot04_speed_set(void *arg) {
 /* Pitches the shot to the ground: adds 3 times the floor height difference between two points `reach`
  * apart along its quarter heading, and takes off a share of the acceleration (half when speeding up,
  * double when braking). */
-M2C_UNK Shot04_pitch_set(SHOT04_WORK *arg0, s32 reach) {
+void Shot04_pitch_set(SHOT04_WORK *arg0, s32 reach) {
     s16 pos[3];
     s16 flags;
     s16 front;
@@ -5460,7 +5460,7 @@ extern Len1218A4 Shot04_loop_len_tbl[];
  * Else up to three or four neighbours are tried, each taken by the chance (in
  * sixteenths) in its low four flag bits, and always if that is 0 or it is the last one;
  * the neighbours come from the record while in action 0 and from the current node after. */
-M2C_UNK Shot04_node_pick(SHOT04_WORK *actor) {
+void Shot04_node_pick(SHOT04_WORK *actor) {
     Set1218A4 *set = (Set1218A4 *)(&actor->route_nodes);
     Step1218A4 *step = (Step1218A4 *)(actor->start_node * 8 + (s32)actor->start_records);
     u8 move;
@@ -5869,7 +5869,7 @@ void Cd_xa_seek(s32);
 typedef struct {
     s16 x, y, z, pad;
 } PathPoint_80123A20;
-extern PathPoint_80123A20 D_8011402C[];
+extern PathPoint_80123A20 Shot11_path_point_prev_tbl[];
 
 /* The part of the actor that follows the scripted path, at actor + 0xCC. */
 typedef struct {
@@ -5976,7 +5976,7 @@ void Shot11_path_act_point(ScriptedActor_80123A20 *actor) {
                 actor->stage++;
                 MojiTaskExec2(0, 0x18);
                 script->remaining = script->distance =
-                    Vec_distance((void *)&D_8011402C[script->pathIndex], (void *)&D_8011402C[script->pathIndex + 2]);
+                    Vec_distance((void *)&Shot11_path_point_prev_tbl[script->pathIndex], (void *)&Shot11_path_point_prev_tbl[script->pathIndex + 2]);
                 actor->speed = 0;
             }
         } else if (actor->stage == 1) {
@@ -6216,7 +6216,7 @@ void Shot_matrix_set(SHOT29_WORK *actor, s16 size) {
 }
 
 #include "stage_w5_pos_8010bd3c.h"
-M2C_UNK Hit_sphere_add(s32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u8 *, s32, s32, s32);
+void Hit_sphere_add(s32 *, s32, s32, s32, s32, u8 *, s32, s32, s32);
 
 /* Adds this frame's hit sphere (radius 0x1E, attack word 0x0C800000) at the ball and clears its hit words, so the
    next frame shows what touched it. */
@@ -6224,7 +6224,7 @@ void Shot21_hit_add(SHOT21_WORK *actor) {
     Pos_8010BD3C pos;
 
     pos = *(Pos_8010BD3C *)&actor->x;
-    Hit_sphere_add((s32 *)&pos, (M2C_UNK)0x1E, (M2C_UNK)0, (M2C_UNK)0x8000, actor->id, &actor->hit_word,
+    Hit_sphere_add((s32 *)&pos, (s32)0x1E, (s32)0, (s32)0x8000, actor->id, &actor->hit_word,
                   0x0C800000, 0x800000, 0x80);
     actor->hit_word = 0;
 }
@@ -6474,9 +6474,9 @@ void Shot26_init(SHOT26_WORK *work) {
 }
 
 #include "stage_vec_8010c784.h"
-M2C_UNK Vec_fixed_to_short(u8 *, u8 *);
-M2C_UNK Shot_free(u8 *);
-M2C_UNK Vec_map_reflect(u8 *, s32);
+void Vec_fixed_to_short(u8 *, u8 *);
+void Shot_free(u8 *);
+void Vec_map_reflect(u8 *, s32);
 
 /* Drifts, falls and bounces off the map. Hits push it; hit bit 0x08000000 splits it in two smaller
    ones, and the smallest pops: colour not 0 counts one for the game object, colour 0 adds 30 frames to
@@ -6633,8 +6633,8 @@ void Small_obj0B_init(SMALL_OBJ0B_WORK *actor) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-s32 Map_cell_get(M2C_UNK *);
+s32 Sce_flag_test(s32);
+s32 Map_cell_get(void *);
 
 /* Waits until the map grid holds the same number under the player as under
    this object while story flag 0x7B1 is set, then starts a 24-frame countdown
@@ -7272,7 +7272,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
 }
 #undef TALKING_801283B0
 
-s32 Vec_facing_check(void *, s32, M2C_UNK, void *, s32, s32);
+s32 Vec_facing_check(void *, s32, s32, void *, s32, s32);
 
 /* True when the machine and the player face each other (window 0x1FF each way); the machine's side comes from the
    low two bits of byte 3. */
@@ -7410,7 +7410,7 @@ void Small_obj19_break(SMALL_OBJ19_WORK *obj) {
 
 /* Runs the routine for the action byte. */
 void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
-    D_80114178[obj->act](obj);
+    Small_obj19_v0_act_tbl[obj->act](obj);
 }
 
 void Small_obj19_top_spawn(SMALL_OBJ19_WORK *arg0);
@@ -8412,7 +8412,7 @@ extern s32 Small_obj33_rank;
 
 /* Makes the balloons of the current rank from its spot table: colour and size from the spot, a random
    height and speed, and the caller's id as their owner. */
-M2C_UNK Small_obj33_balloon_spawn(SMALL_OBJ33_WORK *game) {
+void Small_obj33_balloon_spawn(SMALL_OBJ33_WORK *game) {
     u8 *group = &Small_obj33_balloon_tbl[Small_obj33_rank];
     Spot_80110150 *spot = M2C_FIELD(group, Spot_80110150 **, 0);
     SHOT26_WORK *balloon;
@@ -8510,9 +8510,9 @@ s32 Small_obj33_end_check(SMALL_OBJ33_WORK *actor) {
     return 1;
 }
 
-M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Sound_fade_request(M2C_UNK);
-M2C_UNK Small_obj33_balloon_spawn(SMALL_OBJ33_WORK *);
+void Sound_call(s32, s32, s32);
+void Sound_fade_request(s32);
+void Small_obj33_balloon_spawn(SMALL_OBJ33_WORK *);
 extern u8 Sound_fade_bits;
 
 /* Start of the balloon game: once the player can be taken over, makes the balloons and places the
@@ -8572,11 +8572,11 @@ void Small_obj33_play(void *arg) {
     extern u8 Small_obj33_place;
     void Obj_work_flag_change();
     s32 Sound_seq_playing_check();
-    M2C_UNK Cd_xa_play();
-    M2C_UNK Moji_task_kill();
-    M2C_UNK Text_arg_item_set();
-    M2C_UNK Text_arg_time_set();
-    M2C_UNK Text_arg_index_set();
+    void Cd_xa_play();
+    void Moji_task_kill();
+    void Text_arg_item_set();
+    void Text_arg_time_set();
+    void Text_arg_index_set();
     Game_801105AC *game = arg;
     s32 slot = 0; /* first message task: its answer is read in case 6 */
 
@@ -8787,7 +8787,7 @@ void Small_obj39_init(SMALL_OBJ39_WORK *actor) {
     actor->mode++;
 }
 
-M2C_UNK Hit_sphere_add(s32 *, M2C_UNK, M2C_UNK, M2C_UNK, s32, u8 *, s32, s32, s32);
+void Hit_sphere_add(s32 *, s32, s32, s32, s32, u8 *, s32, s32, s32);
 
 /* Queues the object for the test against solid objects, refuses being the examine target and adds its
    hit sphere for this frame. */
@@ -9185,8 +9185,8 @@ void Eve_work12_main(EVE_OBJ_WORK *obj) {
 extern u8 Eve_work12_anim0_frame_tbl;
 extern u8 Eve_work12_anim1_frame_tbl[];
 extern u8 Eve_work12_u1_tbl[];
-extern u8 D_80118533[];
-extern u8 D_8011856D[];
+extern u8 Eve_work12_track1_time_tbl[];
+extern u8 Eve_work12_track2_time_tbl[];
 
 /* Finds model 0x30100 (frees itself without it) and starts its texture animations. Only two are stepped:
    the writes to 0x18 to 0x1A look like leftovers of a five-channel copy. */
@@ -9203,8 +9203,8 @@ void Eve_work12_init(EVE_WORK12_OBJ_WORK *eve) {
     eve->tex_wait[0] = Eve_work12_anim0_frame_tbl;
     eve->tex_wait[1] = Eve_work12_anim1_frame_tbl[eve->tex_step[1] * 2];
     M2C_FIELD(eve, u8 *, 0x18) = Eve_work12_u1_tbl[eve->tex_wait[0] * 2];
-    M2C_FIELD(eve, u8 *, 0x19) = D_80118533[eve->tex_wait[1] * 2];
-    M2C_FIELD(eve, u8 *, 0x1A) = D_8011856D[M2C_FIELD(eve, u8 *, 0x18) * 2];
+    M2C_FIELD(eve, u8 *, 0x19) = Eve_work12_track1_time_tbl[eve->tex_wait[1] * 2];
+    M2C_FIELD(eve, u8 *, 0x1A) = Eve_work12_track2_time_tbl[M2C_FIELD(eve, u8 *, 0x18) * 2];
     eve->mode++;
 }
 

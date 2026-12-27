@@ -604,3 +604,7 @@ Shot00_hit0_blast = 0x801103F4; // type:func
 Shot00_hit1_blast = 0x80110414; // type:func
 Effect1A_v0_run = 0x80113858; // type:func
 Effect1A_v1_run = 0x80113BE0; // type:func
+Shot00_kind_tbl = 0x8011BF8C;
+Shot00_kind_speed_tbl = 0x8011BF90;
+Stage_area_enter_last_none = 0x80100704; // type:func
+Shot00_frame0_none = 0x80110398; // type:func

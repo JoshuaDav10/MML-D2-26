@@ -143,7 +143,7 @@ void Stage_area_enter(void) {
     Stage_area_scene_reset();
 }
 
-M2C_UNK Sce_actor_tbl_clear();
+void Sce_actor_tbl_clear();
 extern s32 Sce_area_step;
 
 /* Clears the scene actor slots and the area routine's step; the last thing the area set-up does. */
@@ -162,8 +162,8 @@ void Stage_event_check(void) {
     St07_area_run_tbl[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
 
 /* Area routine: starts scene 0x21 once story flag 0x1B is set. If flag 0x1C is already set on entry, it
  * waits for flag 0x1F instead and starts scene 0x26. */
@@ -191,8 +191,8 @@ void St0B_area2_phase5_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
 
 /* Area routine of area 3 in story phase 5: starts scene 0x23 once when flag 0x1D is on (byte 5 marks it
    done). */
@@ -254,7 +254,7 @@ void Scene21_main(SCENE_WORK *scene) {
  * 0x2000000D, spawns the scene's actors and sets the camera script and cue list going. The screen is
  * kept darkened by the level at Scene21_dark_level; pressing skip sets bit 0 of byte 0xA. */
 void Scene21_cue_start(SCENE_WORK *scene) {
-    M2C_UNK Cd_read_comb(M2C_UNK);
+    void Cd_read_comb(s32);
     s32 Cd_read_sync2(void);
     extern s16 Screen_fade_state;
     extern u8 *Sce_camera_script;
@@ -265,18 +265,18 @@ void Scene21_cue_start(SCENE_WORK *scene) {
     extern u8 Scene21_cue_tbl[];
     extern u8 Scene21_dark_level;
     void Obj_work_flag_change(s32, s32);
-    M2C_UNK Screen_fade_start(M2C_UNK);
-    M2C_UNK Cd_xa_play(M2C_UNK);
+    void Screen_fade_start(s32);
+    s32 Cd_xa_play(s32);
     s32 Cd_reading_check(void);
     s32 Sce_skip_check();
     void Sce_camera_start(s32, s32, s32);
-    M2C_UNK Sce_actor_spawn(M2C_UNK *);
-    M2C_UNK Sce_camera_move();
-    M2C_UNK Sce_cue_update();
+    s32 Sce_actor_spawn(void *);
+    void Sce_camera_move();
+    void Sce_cue_update();
     void Sce_cue_reset(void);
-    M2C_UNK Big_actor_free(s32);
+    void Big_actor_free(s32);
     s32 Pl_control_take_try(struct PL_WORK2 *);
-    M2C_UNK Scene21_area_change_seamless(M2C_UNK, M2C_UNK);
+    void Scene21_area_change_seamless(s32, s32);
     void Scene21_screen_tile_draw(u8 r, u8 g, u8 b, u16 abr);
     u8 *player = (u8 *)&Player_work;
 
@@ -290,7 +290,7 @@ void Scene21_cue_start(SCENE_WORK *scene) {
         M2C_FIELD(scene, s32 *, 0xC) = 0;
         Sce_camera_script = Scene21_start_camera;
         scene->cue = Scene21_start_cue_list;
-        Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[0]);
+        Sce_actor_spawn((void *)&Scene21_actor_tbl[0]);
         part = scene->actors[0];
         part->act = 9;
         part->step = 0;
@@ -316,9 +316,9 @@ void Scene21_cue_start(SCENE_WORK *scene) {
         if (Screen_fade_state == 0 && Cd_read_sync2() == 0) {
             Cd_xa_play(0x2000000D);
             Big_actor_free((s32)scene->actors[0]);
-            Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[0]);
-            Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[1]);
-            Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[2]);
+            Sce_actor_spawn((void *)&Scene21_actor_tbl[0]);
+            Sce_actor_spawn((void *)&Scene21_actor_tbl[1]);
+            Sce_actor_spawn((void *)&Scene21_actor_tbl[2]);
             scene->substep++;
         }
         break;
@@ -362,16 +362,16 @@ void Scene21_cue_run(SCENE_WORK *actor) {
 extern s16 Screen_fade_state;
 extern u8 Camera_mode;
 extern u8 Player_on_carrier;
-M2C_UNK Cd_read_comb(M2C_UNK);
+void Cd_read_comb(s32);
 s32 Cd_read_sync2(void);
 void Obj_work_flag_change(s32, s32);
 void Cd_xa_control(s32, s32, s32);
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 void Draw_scale_1();
 void Camera_reset();
 void Pl_control_return();
-M2C_UNK Scene21_area_change_seamless(M2C_UNK tilted, M2C_UNK mode);
+void Scene21_area_change_seamless(s32 tilted, s32 mode);
 /* Scene 0x21, last step, after the fade: stops the XA sound, reads file 0x7E, resets the camera and
  * the player and asks for the change to area 2 at the boat's start place. Byte 0 = 0 ends the scene. */
 void Scene21_end(SCENE_WORK *scene) {
@@ -448,9 +448,9 @@ void Scene21_cue_0_1(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Actor_free(s32);
-M2C_UNK Big_actor_free(s32);
-M2C_UNK Scene21_area_change_seamless(M2C_UNK, M2C_UNK);
+void Actor_free(s32);
+void Big_actor_free(s32);
+void Scene21_area_change_seamless(s32, s32);
 
 /* Cue of scene 0x21, shot 1 part 0: on its first frame frees the actors of slots 0 to 2 and asks for
  * the change to area 2. */
@@ -495,16 +495,16 @@ void Scene21_cue_1_1(SCENE_WORK *scene) {
 }
 
 extern u8 Scene21_cue_1_2_actor_tbl[];
-M2C_UNK Sce_actor_spawn(M2C_UNK *);
+s32 Sce_actor_spawn(void *);
 
 /* Cue of scene 0x21, shot 1 part 2: on its first frame spawns five scene actors. */
 void Scene21_cue_1_2(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        Sce_actor_spawn((M2C_UNK *)Scene21_cue_1_2_actor_tbl);
-        Sce_actor_spawn((M2C_UNK *)(Scene21_cue_1_2_actor_tbl + 0x14));
-        Sce_actor_spawn((M2C_UNK *)(Scene21_cue_1_2_actor_tbl + 0x28));
-        Sce_actor_spawn((M2C_UNK *)(Scene21_cue_1_2_actor_tbl + 0x3C));
-        Sce_actor_spawn((M2C_UNK *)(Scene21_cue_1_2_actor_tbl + 0x50));
+        Sce_actor_spawn((void *)Scene21_cue_1_2_actor_tbl);
+        Sce_actor_spawn((void *)(Scene21_cue_1_2_actor_tbl + 0x14));
+        Sce_actor_spawn((void *)(Scene21_cue_1_2_actor_tbl + 0x28));
+        Sce_actor_spawn((void *)(Scene21_cue_1_2_actor_tbl + 0x3C));
+        Sce_actor_spawn((void *)(Scene21_cue_1_2_actor_tbl + 0x50));
     }
 }
 
@@ -527,15 +527,15 @@ void Scene21_cue_2_0(SCENE_WORK *scene) {
         scene->cue_step = 0;
     }
     if (scene->cue_step == 0) {
-        Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[0]);
+        Sce_actor_spawn((void *)&Scene21_actor_tbl[0]);
         part = scene->actors[0];
         part->act = 3;
         part->step = 0;
-        Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[1]);
+        Sce_actor_spawn((void *)&Scene21_actor_tbl[1]);
         part = scene->actors[1];
         part->act = 2;
         part->step = 0;
-        Sce_actor_spawn((M2C_UNK *)&Scene21_actor_tbl[2]);
+        Sce_actor_spawn((void *)&Scene21_actor_tbl[2]);
         last = scene->actors[2];
         last->act = 0;
         last->step = 0;
@@ -611,7 +611,7 @@ extern u8 Area_change_fade_out;
 
 /* Asks for a change to area "mode" of stage 0xB with no fades: at the boat's start position and
  * heading if "tilted" is not 0, else at the origin. */
-M2C_UNK Scene21_area_change_seamless(M2C_UNK tilted, M2C_UNK mode) {
+void Scene21_area_change_seamless(s32 tilted, s32 mode) {
     *(s8 *)&Area_change_state = -1;
     Area_change_stage_no = 0xB;
     Area_change_area_no = mode;
@@ -681,8 +681,8 @@ void Scene23_cue_start(void *arg) {
     extern u8 Scene23_camera_script[];
     extern u8 Scene23_wait_cue_tbl[];
     extern u8 Scene23_cue_tbl[];
-    extern M2C_UNK Screen_fade_start(M2C_UNK);
-    extern M2C_UNK Cd_xa_play(M2C_UNK);
+    extern void Screen_fade_start(s32);
+    extern s32 Cd_xa_play(s32);
     extern s32 Cd_reading_check(void);
     extern s32 Sce_skip_check();
     extern void Sce_camera_start(s32, s32, s32);
@@ -719,9 +719,9 @@ void Scene23_cue_start(void *arg) {
         break;
     case 3:
         if (Cd_read_sync2() == 0) {
-            Sce_actor_spawn((M2C_UNK *)Scene23_start_actor_tbl);
-            Sce_actor_spawn((M2C_UNK *)(Scene23_start_actor_tbl + 0x14));
-            Sce_actor_spawn((M2C_UNK *)(Scene23_start_actor_tbl + 0x28));
+            Sce_actor_spawn((void *)Scene23_start_actor_tbl);
+            Sce_actor_spawn((void *)(Scene23_start_actor_tbl + 0x14));
+            Sce_actor_spawn((void *)(Scene23_start_actor_tbl + 0x28));
             Cd_xa_play(0x2000000C);
             scene->substep++;
         }
@@ -752,7 +752,7 @@ void Scene23_cue_start(void *arg) {
     Sce_cue_update();
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Screen_fade_start(s32);
 s32 Sce_skip_check();
 
 /* Scene 0x23, step 1: runs the current cue's routine until the cue list ends (shot 0xFF in scene
@@ -938,11 +938,11 @@ void Scene23_cue_0_5(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
-M2C_UNK Sce_actor_spawn(M2C_UNK *);
+void Screen_fade_start(s32);
+s32 Sce_actor_spawn(void *);
 void Scene23_area_change_seamless(s32 mode);
 void Scene23_blast_spawn(void *arg);
-extern M2C_UNK Scene23_cue_1_0_spawn;
+extern s32 Scene23_cue_1_0_spawn;
 
 /* Cue 0 of shot 1 in scene 0x23. First frame: frees the slot 0, 1 and 6 actors, spawns a big actor
    0x0C in slot 0 with action 2 and asks for area 5. Sets off blasts all through; starts screen fade
@@ -965,8 +965,8 @@ void Scene23_cue_1_0(SCENE_WORK *scene) {
 extern u8 Scene23_start_actor_tbl[];
 extern u8 Scene23_cue_4_0_actor_tbl[];
 extern u8 Scene23_cue_6_0_actor_tbl[];
-M2C_UNK Cd_xa_play(M2C_UNK);
-M2C_UNK Sce_cue_next();
+s32 Cd_xa_play(s32);
+void Sce_cue_next();
 void Shot_free(void *work);
 s32 Cd_reading_check(void);
 s32 Sce_skip_check(void);
@@ -1001,10 +1001,10 @@ void Scene23_cue_2_0(SCENE_WORK *scene) {
         if (Cd_reading_check() != 0) {
             if (scene->cue_time == 0x14) {
                 for (i = 0; i < 4; i++) {
-                    Sce_actor_spawn((M2C_UNK *)(Scene23_cue_4_0_actor_tbl + i * 0x14));
+                    Sce_actor_spawn((void *)(Scene23_cue_4_0_actor_tbl + i * 0x14));
                 }
-                Sce_actor_spawn((M2C_UNK *)Scene23_cue_6_0_actor_tbl);
-                Sce_actor_spawn((M2C_UNK *)(Scene23_cue_6_0_actor_tbl + 0x8C));
+                Sce_actor_spawn((void *)Scene23_cue_6_0_actor_tbl);
+                Sce_actor_spawn((void *)(Scene23_cue_6_0_actor_tbl + 0x8C));
                 scene->xA &= 1;
                 scene->substep++;
             }
@@ -1021,7 +1021,7 @@ void Scene23_cue_2_0(SCENE_WORK *scene) {
             }
             Actor_free((s32)scene->actors[6]);
             Shot_free((void *)scene->actors[5]);
-            Sce_actor_spawn((M2C_UNK *)Scene23_start_actor_tbl);
+            Sce_actor_spawn((void *)Scene23_start_actor_tbl);
             Scene23_area_change_seamless(1);
         }
         break;
@@ -1031,8 +1031,8 @@ void Scene23_cue_2_0(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Sce_actor_spawn(M2C_UNK *);
-extern M2C_UNK Scene23_cue_3_0_spawn;
+s32 Sce_actor_spawn(void *);
+extern s32 Scene23_cue_3_0_spawn;
 
 /* Cue 0 of shot 3 in scene 0x23: at frame 0x96 clears byte 0xD of the slot 0 actor; at 0xB4 spawns
    the big actor of slot 1. */
@@ -1066,9 +1066,9 @@ void Scene23_cue_4_0(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
         Big_actor_free((s32)scene->actors[0]);
         Big_actor_free((s32)scene->actors[1]);
-        Sce_actor_spawn((M2C_UNK *)Scene23_cue_4_0_actor_tbl);
-        Sce_actor_spawn((M2C_UNK *)(Scene23_cue_4_0_actor_tbl - 0x28));
-        Sce_actor_spawn((M2C_UNK *)(Scene23_cue_4_0_actor_tbl + 0x64));
+        Sce_actor_spawn((void *)Scene23_cue_4_0_actor_tbl);
+        Sce_actor_spawn((void *)(Scene23_cue_4_0_actor_tbl - 0x28));
+        Sce_actor_spawn((void *)(Scene23_cue_4_0_actor_tbl + 0x64));
         Scene23_area_change_seamless(5);
     }
 }
@@ -1080,8 +1080,8 @@ void Scene23_cue_5_0(SCENE_WORK *scene) {
         Actor_free((s32)scene->actors[6]);
         Shot_free((void *)scene->actors[5]);
         Actor_free((s32)scene->actors[0]);
-        Sce_actor_spawn((M2C_UNK *)Scene23_start_actor_tbl);
-        Sce_actor_spawn((M2C_UNK *)(Scene23_start_actor_tbl + 0x14));
+        Sce_actor_spawn((void *)Scene23_start_actor_tbl);
+        Sce_actor_spawn((void *)(Scene23_start_actor_tbl + 0x14));
         Scene23_area_change_seamless(1);
     }
 }
@@ -1261,7 +1261,7 @@ extern u8 Player_mode;
 extern u8 Player_action;
 extern u8 *Sce_camera_script;
 void Sce_camera_start(s32, s32, s32);
-extern M2C_UNK Scene26_start_shot;
+extern s32 Scene26_start_shot;
 extern u8 Scene26_camera_script[];
 extern u8 Scene26_cue_tbl[];
 extern u8 Scene26_start_camera[];
@@ -1289,7 +1289,7 @@ void Scene26_cue_start(SCENE_WORK *scene) {
         Obj_work_flag_change(0x56, 0x80);
         shot = (u8 *)Sce_actor_spawn(&Scene26_start_shot);
         shot[6] &= 0xDF;
-        Cd_xa_play((M2C_UNK)0x20010008);
+        Cd_xa_play((s32)0x20010008);
         scene->substep++;
         break;
     case 2:
@@ -1297,7 +1297,7 @@ void Scene26_cue_start(SCENE_WORK *scene) {
         M2C_FIELD(scene, s32 *, 0xC) = 0;
         Sce_camera_script = Scene26_start_camera;
         scene->cue = Scene26_start_cue_list;
-        Screen_fade_start((M2C_UNK)2);
+        Screen_fade_start((s32)2);
         Sce_camera_move();
         Sce_cue_update();
         scene->substep++;
@@ -1340,14 +1340,14 @@ void Scene26_cue_run(SCENE_WORK *scene) {
     Sce_cue_update();
 }
 
-M2C_UNK Sce_camera_move();
-M2C_UNK Sce_cue_update();
+void Sce_camera_move();
+void Sce_cue_update();
 extern s16 Screen_fade_state;
 
 /* Scene 0x26, step 2 (reached by skipping): keeps the cue running until the screen fade is over. */
 void Scene26_fade_wait(SCENE_WORK *scene) {
     if (scene->shot != 0xFF) {
-        M2C_FIELD((void *)scene->cue, M2C_UNK (**)(), 4)();
+        M2C_FIELD((void *)scene->cue, s32 (**)(), 4)();
     }
     if (Screen_fade_state == 0) {
         scene->step++;
@@ -1400,7 +1400,7 @@ void Scene26_end(SCENE_WORK *scene)
     }
 }
 
-M2C_UNK Sce_cue_next();
+void Sce_cue_next();
 
 /* Moves on to the next scene cue at once. No cue list or call that reaches it was found. */
 void Scene26_cue_0_0(void) {
@@ -2834,7 +2834,7 @@ void Big_actor0C_r1_act4(BOSS_WORK *actor) {
     }
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+s32 Sound_call2(s32, void *);
 s32 Vec_facing_check(void *, s32, s32, void *, s32, s32);
 
 /* Waits. While the zones with flag bits 4 or 8 stand, sets flag 1 (on to the strike)
@@ -3400,7 +3400,7 @@ typedef struct {
 s32 Big_actor0C_damage_take(void *arg) {
     extern void (*Big_actor0C_break_tbl[])();
     extern u8 Big_actor0C_zone_part_tbl[];
-    M2C_UNK Sound_call2();
+    s32 Sound_call2();
     Actor_80106550 *actor = arg;
     Work_80106550 *work;
     HitZone_80106550 *zones[5] = {
@@ -4651,7 +4651,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -4880,7 +4880,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -6181,7 +6181,7 @@ void Actor2C_drive_move(OBJ_WORK *self, void *state) {
 }
 
 /* Bobs the height around -1 by a sine of a frame counter. */
-M2C_UNK Actor2C_bob_move(actor, body)
+void Actor2C_bob_move(actor, body)
     u8 *actor;
     u8 *body;
 {
@@ -6283,9 +6283,9 @@ void Actor2C_act_wait(ACTOR2C_WORK *actor, ACTOR2C_FROM_308 *body) {
     }
 }
 
-M2C_UNK Sight_probe_check(s32, void *);
-M2C_UNK Sight_probe_check_heading(s32, void *, s16);
-M2C_UNK Actor2C_bob_move();
+s32 Sight_probe_check(s32, void *);
+void Sight_probe_check_heading(s32, void *, s16);
+void Actor2C_bob_move();
 void Actor2C_pair_attack(OBJ_WORK *arg0, void *arg1);
 void Actor2C_gun_attack(void *arg0, void *arg1);
 
@@ -6399,7 +6399,7 @@ typedef struct {
    body's heading. The heading tests do not allow for the wrap at 0x1000. */
 void Actor2C_gun_attack(void *arg0, void *arg1) {
     s32 Vec_heading_fixed(void *, void *);
-    M2C_UNK Sound_call2();
+    s32 Sound_call2();
     Player_8010C3B0 *player = (Player_8010C3B0 *)&Player_work;
     Shot_8010C3B0 *shot;
     Fixed_8010C3B0 from;
@@ -6543,7 +6543,7 @@ void Actor2C_act_leave(ACTOR2C_WORK *actor, Rise_8010C69C *body) {
    far, then sinks, shrinking the effects from height 300 on. Past 600 it ends them and reports done. */
 void Actor2C_act_die(RisingActor_8010C8C0 *actor, RisingWork_8010C8C0 *body) {
     extern u8 *Effect_alloc(void);
-    extern M2C_UNK Sound_call2(M2C_UNK, void *);
+    extern s32 Sound_call2(s32, void *);
     s32 i;
     s32 height;
     s32 level;
@@ -7605,8 +7605,8 @@ typedef struct {
     SVec_80109AA8 trail[4];
 } Shot_80109AA8;
 
-extern Kind_80109AA8 D_8011B4BC[];
-#define KINDS_80109AA8 D_8011B4BC
+extern Kind_80109AA8 Shot00_kind_tbl[];
+#define KINDS_80109AA8 Shot00_kind_tbl
 
 /* Sets a homing shot up when it is fired. Its heading is the forward axis of its
    own matrix, made unit length. The record for its variant gives the speed, the
@@ -7694,7 +7694,7 @@ typedef struct {
     u8 pad24[0x2C - 0x24];
 } ShotKind_8011B998;
 
-extern ShotKind_8011B998 D_8011B4C0[];
+extern ShotKind_8011B998 Shot00_kind_speed_tbl[];
 extern void (*Shot00_frame_tbl[])(void *);
 extern void (*Shot00_hit_tbl[])(void *);
 
@@ -7721,7 +7721,7 @@ typedef struct {
     Vec16_8011B998 trail[4];
 } Shot_8011B998;
 
-#define KIND_8011B998 D_8011B4C0[shot->opts]
+#define KIND_8011B998 Shot00_kind_speed_tbl[shot->opts]
 #define TOO_FAR_8011B998(d) ((d) < -0x687E || (d) > 0x687E)
 
 /* One frame of a homing shot.
@@ -7814,7 +7814,7 @@ void Shot00_start0(s32 shot) {
     Sound_call2(0x144, shot + 0x14);
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+s32 Sound_call2(s32, void *);
 
 /* Start routine 1 of a homing shot: sets the count at byte 0xC to 10 for the
    per-frame routine and plays sound 0x141 at the shot. */
@@ -7824,10 +7824,10 @@ void Shot00_start1(SHOT00_WORK *shot) {
 }
 
 /* Does nothing. */
-void func_8010F158(EVE_WORK *work) {
+void Shot00_frame0_none(EVE_WORK *work) {
 }
 
-M2C_UNK Sound_call2(M2C_UNK, void *);
+s32 Sound_call2(s32, void *);
 
 /* Per-frame routine 1 of a homing shot: counts byte 0xC down to 0 and plays sound
    0x142 on the frame it goes from 1 to 0. */
@@ -9336,7 +9336,7 @@ void Shot12_v3_init(SHOT12_WORK *shot, u16 *bob) {
     } else {
         Obj_model_set((s32)shot, 0);
     }
-    M2C_FIELD(shot, s32 *, 0xB4) = 0x808080;
+    shot->model_color = 0x808080;
     shot->examine_box = Shot12_v3_examine_box;
     shot->xC = 0;
     shot->leave_now = 1;
@@ -12127,7 +12127,7 @@ void Small_obj15_v1_run(SMALL_OBJ_WORK *obj) {
 }
 
 /* Does nothing. */
-void func_80118578(EVE_WORK *work) {
+void Small_obj15_v2_act0_none(EVE_WORK *work) {
 }
 
 /* Turns small object 0x15 by 0x11 a frame (the angle at 0xC). */
@@ -12135,13 +12135,13 @@ void Small_obj15_v2_spin(SMALL_OBJ_WORK *object) {
     (*(u16 *)&object->xC) += 0x11;
 }
 
-void func_80118578(EVE_WORK *evp);
+void Small_obj15_v2_act0_none(EVE_WORK *evp);
 void Small_obj15_v2_spin(SMALL_OBJ_WORK *work);
 
 /* Small object 0x15 variant 2: still while byte 9 is 0, turning otherwise. */
 void Small_obj15_v2_main(SMALL_OBJ_WORK *object) {
     if (object->act == 0) {
-        func_80118578(object);
+        Small_obj15_v2_act0_none(object);
     } else {
         Small_obj15_v2_spin(object);
     }
@@ -12427,7 +12427,7 @@ void Scene27_setup(SCENE_WORK *scene) {
     }
     scene->cue = Scene27_cue_tbl;
     for (i = 0; i < 10; i++) {
-        Sce_actor_spawn((M2C_UNK *)(Scene27_actor_tbl + i * 0x14));
+        Sce_actor_spawn((void *)(Scene27_actor_tbl + i * 0x14));
     }
     Player_mode = 3;
     Player_action = 1;

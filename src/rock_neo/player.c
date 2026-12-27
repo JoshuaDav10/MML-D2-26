@@ -2417,7 +2417,7 @@ void Pl_input_turn(PL_WORK* pl) {
 }
 
 /* Input check of action 5, the face turn: none. */
-void func_8003FFA8(void) {}
+void Pl_input_act5_none(void) {}
 
 /* Input check of action 6, the side step: keeps stepping while key 0x134 and a movement
  * key are held, unless both side-step keys are down; else back to standing. A shot,
@@ -2470,10 +2470,10 @@ void Pl_input_jump(PL_WORK* pl) {
 }
 
 /* Input check of action 9, the side flip: none. */
-void func_80040130(void) {}
+void Pl_input_act9_none(void) {}
 
 /* Input check of action 0xA, the slide off: none. */
-void func_80040138(void) {}
+void Pl_input_act10_none(void) {}
 
 /* Input check of action 0xB, the flinch: in step 2 a jump press flips out of it. */
 void Pl_input_flinch(PL_WORK* pl) {
@@ -2483,7 +2483,7 @@ void Pl_input_flinch(PL_WORK* pl) {
 }
 
 /* Input check of action 0xC, the knock-down: none. */
-void func_80040170(void) {}
+void Pl_input_act12_none(void) {}
 
 s32 Obj_ground_height_get(void);
 
@@ -2531,22 +2531,22 @@ void Pl_input_aim(PL_WORK *pl) {
 }
 
 /* Input check of action 0xF: none. */
-void func_80040294(void) {}
+void Pl_input_act15_none(void) {}
 
 /* Input check of action 0x10: none. */
-void func_8004029C(void) {}
+void Pl_input_act16_none(void) {}
 
 /* Input check of action 0x11: none. */
-void func_800402A4(void) {}
+void Pl_input_act17_none(void) {}
 
 /* Input check of action 0x12: none. */
-void func_800402AC(void) {}
+void Pl_input_act18_none(void) {}
 
 /* Input check of action 0x13: none. */
-void func_800402B4(void) {}
+void Pl_input_act19_none(void) {}
 
 /* Input check of action 0x14: none. */
-void func_800402BC(void) {}
+void Pl_input_act20_none(void) {}
 
 /* Starts walking forward (action 1, side 0) when the forward key and key 0x134 are both
  * held. Returns 1 if it did. */
@@ -3649,12 +3649,12 @@ void Pl_aim_pitch_ramp(PL_WORK *pl, s32 accel, s32 limit, s32 up_key) {
     }
 }
 
-s32 func_80042044_value(PL_WORK* pl, s32 a1, s32 a2) __asm__("Pl_turn_keys");
+s32 Pl_turn_keys_value(PL_WORK* pl, s32 a1, s32 a2) __asm__("Pl_turn_keys");
 
 /* Turns the player with the two turn keys: while exactly one is held, ramps the turn speed
  * (see Pl_turn_ramp) and returns 1 or 2; otherwise stops turning and returns 0.
  * Declared through an __asm__ label because other callers here use a void prototype. */
-s32 func_80042044_value(PL_WORK* pl, s32 accel, s32 limit) {
+s32 Pl_turn_keys_value(PL_WORK* pl, s32 accel, s32 limit) {
     s32 keys = *(u16*)((u8*)pl + 0x128);
     s32 positive = *(u16*)((u8*)pl + 0x12A);
     s32 ret = 0;

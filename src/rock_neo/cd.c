@@ -24,7 +24,7 @@ extern s32 Cd_wait_count;
 
 extern s32 D_80098968;
 
-extern s32 D_80098998;
+extern s32 Cd_ring_write_no;
 
 /* The head entry seen as bytes: p[4..7] is arg0, x8 is arg1. */
 typedef struct { u8 p[8]; s32 x8; } D_80098A84_t;
@@ -72,7 +72,7 @@ void Cd_queue_init(void) {
 
     while (CdInit() == 0) {}
     Cd_volume_muted = 0;
-    D_80098998 = 0;
+    Cd_ring_write_no = 0;
     Cd_read_busy = 0;
     D_80098B42 = 7;
     Cd_mode = 0;
@@ -137,7 +137,7 @@ void Cd_cmd_file_read(void) {
 
 /* Stream control kind 0: does nothing, not even leave the queue. No caller of
    Cd_xa_control passes kind 0. */
-void func_8001B63C(void) {}
+void Cd_xa_control_none(void) {}
 
 /* Stream control kind 1, the stop: turns the CD mix down to 1, sets sound flag
    bit 15, pauses the drive, marks the stream state 1 and leaves the queue.
@@ -877,7 +877,7 @@ u8 status;
 
 extern void Cd_load_callback();
 extern u8 Cd_ring_full_last, D_80098B42, Cd_read_loc;
-extern s32 Cd_wait_count, D_80098998, Cd_file_lba, Cd_read_size;
+extern s32 Cd_wait_count, Cd_ring_write_no, Cd_file_lba, Cd_read_size;
 
 /* Starts reading file number `file` into the ten-sector ring for the loader:
    empties the ring and issues ReadN with Cd_load_callback as ready callback. */
@@ -891,7 +891,7 @@ void Cd_load_start(s32 file) {
     Cd_error_bits = 0;
     Cd_wait_count = 0;
     Cd_drive_idle = 0;
-    D_80098998 = 0;
+    Cd_ring_write_no = 0;
     lba = Cd_file_tbl[file][0];
     Cd_file_lba = lba;
     CdIntToPos(lba, &Cd_read_loc);
@@ -912,21 +912,21 @@ u8 status;
 
     Cd_wait_count = 0;
     if (status == 1) {
-        if (Cd_ring_full[D_80098998] == 0) {
+        if (Cd_ring_full[Cd_ring_write_no] == 0) {
             s32 pos;
 
-            CdGetSector(&Io_buf[D_80098998 << 11], 3);
-            pos = CdPosToInt(&Io_buf[D_80098998 << 11]);
+            CdGetSector(&Io_buf[Cd_ring_write_no << 11], 3);
+            pos = CdPosToInt(&Io_buf[Cd_ring_write_no << 11]);
             if (pos != Cd_file_lba) {
                 flags = Cd_error_bits | 0x40;
                 goto fail;
             }
             Cd_file_lba = pos + 1;
-            CdGetSector(&Io_buf[D_80098998 << 11], 0x200);
-            Cd_ring_full[D_80098998] = 1;
-            D_80098998++;
-            if (D_80098998 == 10) {
-                D_80098998 = 0;
+            CdGetSector(&Io_buf[Cd_ring_write_no << 11], 0x200);
+            Cd_ring_full[Cd_ring_write_no] = 1;
+            Cd_ring_write_no++;
+            if (Cd_ring_write_no == 10) {
+                Cd_ring_write_no = 0;
             }
             Cd_read_size -= 0x800;
             if (Cd_read_size <= 0) {

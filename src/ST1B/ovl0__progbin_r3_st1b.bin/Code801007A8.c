@@ -19,7 +19,7 @@ void func_80100224(void *arg) {
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_8010022C(void *arg) {
+void Scene_cue_routine_run_unused(void *arg) {
     SCENE_WORK *work = arg;
     if (work->shot != 0xFF) {
         (*(void (**)())(work->cue + 4))();
@@ -444,7 +444,7 @@ void St1B_area_enter_reset(void) {
 extern u8 Sce_area_work[];
 extern s32 *Stage_area_phase_tbl[];
 extern void (*Stage_area_prep_tbl[])(void *);
-extern M2C_UNK Sce_flag_on(M2C_UNK);
+extern s32 Sce_flag_on(s32);
 extern s8 Game_area_no;
 
 /* Runs each frame outside scenes. Until flag 0x1FF is set it calls the area's first routine (story phase 0xB
@@ -474,9 +474,9 @@ void St1B_area0_phase4_run(EVE_WORK *evp) {
 }
 
 extern SCE_TBL St1B_area1_phase4_actor_tbl;
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Screen_fade_start(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Screen_fade_start(s32);
+void Sce_event_start(s32);
 
 /* Area routine: starts scene 0x48 on the first visit (flag 0x4D); otherwise spawns the area's actors and
    later, once flag 0x4E is set and no message shows, starts scene 0x49. */
@@ -505,8 +505,8 @@ void St1B_area1_phase4_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_actor_remove(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_actor_remove(s32);
 extern SCE_TBL St1B_area2_phase4_actor_tbl;
 
 /* Area routine: spawns the area's actors once; without story flag 0x6F removes scene actors 0 to 2. */
@@ -534,9 +534,9 @@ void St1B_area4_phase4_run(EVE_WORK *work) {
 void St1B_area5_phase4_run(EVE_WORK *work) {
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
+s32 Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
 
 /* Area routine: once, starts scene 0x56 if story flag 0x21 is set and 0x33 is not. */
 void St1B_area6_phase4_run(SCE_AREA_WORK *work) {
@@ -582,12 +582,12 @@ void St1B_area2_phase7_run(EVE_WORK *evp) {
 }
 
 /* Does nothing. */
-void func_80100E5C(EVE_WORK *work) {
+void St1B_area5_phase7_run(EVE_WORK *work) {
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
+s32 Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
 extern SCE_TBL St1B_area6_phase7_actor_tbl;
 
 /* Area routine: once, starts scene 0x56 if story flag 0x21 is set and 0x33 is not; else spawns the
@@ -605,7 +605,7 @@ void St1B_area6_phase7_run(SCE_AREA_WORK *work) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100EE8(EVE_WORK *evp) {
+void St1B_area7_phase7_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&Stage_area7_actor_tbl);
         evp->x4 = 0xFF;
@@ -613,7 +613,7 @@ void func_80100EE8(EVE_WORK *evp) {
 }
 
 /* Does nothing. */
-void func_80100F34(EVE_WORK *work) {
+void St1B_area8_phase7_run(EVE_WORK *work) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
@@ -665,14 +665,14 @@ void St1B_area2_phase9_run(EVE_WORK *evp) {
 }
 
 /* Area routine with nothing to do: it only marks its step as finished (0xFF). */
-void func_80101104(AREA_ROUTINE_WORK *work) {
+void St1B_area5_phase9_run(AREA_ROUTINE_WORK *work) {
     if (work->step == 0) {
         work->step = 0xFFU;
     }
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80101120(EVE_WORK *evp) {
+void St1B_area7_phase9_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&Stage_area7_actor_tbl);
         evp->x4 = 0xFF;
@@ -703,11 +703,11 @@ void St1B_area2_phase10_run(EVE_WORK *evp) {
     }
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_event_start(M2C_UNK);
-M2C_UNK Sce_actor_spawn_unslotted(M2C_UNK *);
-extern M2C_UNK Actor62_group_spawn_tbl;
+s32 Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
+void Sce_event_start(s32);
+void Sce_actor_spawn_unslotted(void *);
+extern s32 Actor62_group_spawn_tbl;
 
 /* First area routine: by story flags 0x235, 0x22D, 0x22C and 0x22E sets four flags, spawns one actor or
    starts scene 0x54. Always sets flag 0x1FF. */
@@ -761,8 +761,8 @@ s32 St1B_area2_prep_run(SCE_AREA_WORK *work) {
     return 0;
 }
 
-extern M2C_UNK St1B_area7_flag239_actor;
-extern M2C_UNK St1B_area7_flag249_actor;
+extern s32 St1B_area7_flag239_actor;
+extern s32 St1B_area7_flag249_actor;
 void Actor62_group_spawn(void);
 
 /* First area routine: spawns actors as story flags 0x2A, 0x238, 0x239 and 0x249 allow, then sets flag
@@ -789,9 +789,9 @@ s32 St1B_area7_prep_run(SCE_AREA_WORK *work) {
     return 0;
 }
 
-M2C_UNK Sce_flag_off(M2C_UNK);
-M2C_UNK Sce_flag_on(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_off(s32);
+s32 Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
 void Actor62_group_spawn(void);
 
 /* First area routine: clears flag 0x22D in one story state, else with flag 0x239 spawns the level
@@ -865,7 +865,7 @@ void Actor62_group_spawn(void) {
         first = 2;
     }
     for (i = 0; i < *ptr; i++) {
-        Sce_actor_spawn_unslotted((M2C_UNK *)&((St03PropEntry *)&Actor62_group_spawn_tbl)[first + i]);
+        Sce_actor_spawn_unslotted((void *)&((St03PropEntry *)&Actor62_group_spawn_tbl)[first + i]);
     }
 }
 
@@ -1315,7 +1315,7 @@ void Scene49_cue_2_0(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Screen_fade_start(M2C_UNK);
+void Screen_fade_start(s32);
 
 /* Scene cue: at frame 0 fades in, frees the two big actors (slots 1, 2) and two actors (slots 4, 5) and
    sets up slots 0 and 3; advances slot 0's step again at frame 75. */
@@ -2348,7 +2348,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     }
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 
 /* Talk, step 2: faces the player while the gesture plays, then returns to step 1.
  * Goes to step 3 when the message has ended. */
@@ -2577,7 +2577,7 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
-extern M2C_UNK Player_pos;
+extern s32 Player_pos;
 extern s8 Game_work;
 
 /* Talk with the camera on the speaker, while the message shows: keeps turning
@@ -2812,7 +2812,7 @@ void Actor0A_r8_init(ACTOR0A_R8_WORK *actor, u16 *base_y) {
     actor->mode++;
 }
 
-M2C_UNK Vec_fixed_to_short(void *, void *);
+void Vec_fixed_to_short(void *, void *);
 s32 rsin(s32);
 
 /* Bobs the actor 20 units either side of its starting height on a sine wave of 64 frames. */
@@ -3190,7 +3190,7 @@ u8 Actor10_flyer_move(FlyingActor *actor, u32 *contact) {
 
 /* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
  * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
-void func_80105E30(ENEMY_WORK *actor) {
+void Actor10_flyer_sink_unused(ENEMY_WORK *actor) {
     actor->unk46 += 4;
     actor->speed += 0x20;
     if (actor->speed > 0x400) {
@@ -3324,7 +3324,7 @@ void Actor11_main(OBJ_WORK *actor) {
 
 /* Init: sets display flag 2, loads the model, sets the two words at 0x158 and 0x15C and goes on to the
    next mode. */
-M2C_UNK Actor14_init(actor)
+void Actor14_init(actor)
     u8 *actor;
 {
     actor[0] |= 2;
@@ -3402,7 +3402,7 @@ void Actor14_act7(OBJ_WORK *actor) {
 /* One frame of play: runs the action of byte 9 and, while byte 0xD is 0, rounds the position and steps
    the animation. Byte 0xFC is the mesh number of model part 1: while byte 0xC is set it swaps between
    two meshes every 4 frames (probably a mouth talking), else it rests on one. Byte 0xE picks the pair. */
-M2C_UNK Actor14_play(UpdateActor *arg) {
+void Actor14_play(UpdateActor *arg) {
     extern u8 Actor14_mesh_cycle_tbl[][32];
     extern u8 Actor14_mesh_tbl[];
     extern void (*Actor14_act_tbl[])(void);
@@ -3421,8 +3421,8 @@ M2C_UNK Actor14_play(UpdateActor *arg) {
 }
 #undef actor
 
-M2C_UNK Actor14_init();
-M2C_UNK Actor14_play(UpdateActor *);
+void Actor14_init();
+void Actor14_play(UpdateActor *);
 
 /* Entry: runs the init on the first frame, then the frame of play, and draws the shadow. */
 void Actor14_main(UpdateActor *actor) {
@@ -3558,7 +3558,7 @@ void Actor25_r5_free(void) {
 
 /* Init: sets display flag 2, loads the model, sets the two words at 0x158 and 0x15C and goes on to the
    next mode. */
-M2C_UNK Actor25_init(actor)
+void Actor25_init(actor)
     u8 *actor;
 {
     actor[0] |= 2;
@@ -3651,7 +3651,7 @@ void Actor25_play(OBJ_WORK *actor) {
     }
 }
 
-M2C_UNK Actor25_init();
+void Actor25_init();
 void Actor25_play(OBJ_WORK *work);
 
 /* Entry: runs the init on the first frame, then the frame of play, and draws the shadow. */
@@ -3751,7 +3751,7 @@ void Actor39_r1_mode0(void *obj) {
 #undef actor
 }
 
-extern M2C_UNK Actor39_r1_setup_examine_box;
+extern s32 Actor39_r1_setup_examine_box;
 
 /* First step: loads the model, stands the actor on the floor in animation 3, sets its turn speed to
    0x80 and points 0x10 at a small table (its use is not checked). */
@@ -4706,7 +4706,7 @@ void Big_actor05_face_anim_step(void *);
 
 /* When the next cue of either texture animation is due (scene shot and part, and time in the part), starts
  * that list; then steps both animations. A shot byte of 0xFF ends a cue list. */
-void func_801089A4(void *actor) {
+void Big_actor05_face_cue_step(void *actor) {
     CueScene *scene = (CueScene *)&Scene_work;
 
     if (*(u8 *)&Big_actor05_face_a_cue->scene != 0xFF && Big_actor05_face_a_cue->scene == scene->scene &&
@@ -4789,7 +4789,7 @@ void Big_actor05_play(OBJ_WORK *actor) {
         Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
-    func_801089A4(actor);
+    Big_actor05_face_cue_step(actor);
 }
 
 /* Entry: init on the first frame, then the frame of play, then the shadow. */
@@ -4810,7 +4810,7 @@ void Big_actor06_r1_main(OBJ_WORK *actor) {
     Model_part_uv_copy(actor->model, 0x130012, Uv_cell_offset(0U, 0x33, 0x37, 5));
 }
 
-extern M2C_UNK Big_actor06_r1_examine_box;
+extern s32 Big_actor06_r1_examine_box;
 
 /* Mode 0: clears turn and speeds, keeps the starting heading at 0x4EA, sets the talk flags at 0x4E0 to
    2 (may be examined) and starts animation 0. */
@@ -4864,7 +4864,7 @@ void Big_actor06_r1_play(UpdateActor *actor) {
     }
 }
 
-M2C_UNK Big_actor_free();
+void Big_actor_free();
 
 /* Mode 2: gives the slot back with Big_actor_free. That is right for a big actor only: for a record of the
    smaller actor pool it clears the in-use byte but marks no slot, so the slot stays taken until the whole pool
@@ -4962,7 +4962,7 @@ void Big_actor06_r1_talk_anim(BIG_ACTOR06_R1_WORK *actor) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Talk step 3: turns back to the kept heading; then (or at once with flag 0x4E) restores the kept
    animation and allows another talk. It writes action 1 again, so the actor stays in this step and does
@@ -5052,7 +5052,7 @@ void Big_actor06_face_anim_step(void *);
 
 /* When the next cue of either texture animation is due (scene shot and part, and time in the part), starts
  * that list; then steps both animations. A shot byte of 0xFF ends a cue list. */
-void func_80109600(void *actor) {
+void Big_actor06_face_cue_step(void *actor) {
     CueScene *scene = (CueScene *)&Scene_work;
 
     if (*(u8 *)&Big_actor06_face_a_cue->scene != 0xFF && Big_actor06_face_a_cue->scene == scene->scene &&
@@ -5070,24 +5070,24 @@ void func_80109600(void *actor) {
     Big_actor06_face_anim_step(actor);
 }
 
-extern FaceCue D_8010E9B0;
-extern FaceCue D_8010E9D0;
-extern FaceCue D_8010EA14;
-extern FaceCue D_8010EA28;
+extern FaceCue Big_actor06_face_a_cue_tbl_1;
+extern FaceCue Big_actor06_face_b_cue_tbl_1;
+extern FaceCue Big_actor06_face_a_cue_tbl_2;
+extern FaceCue Big_actor06_face_b_cue_tbl_2;
 
 /* Init: loads the model and picks the two face cue lists, one pair for scene 0x48 and another
    otherwise. */
-M2C_UNK Big_actor06_init(actor)
+void Big_actor06_init(actor)
     u8 *actor;
 {
     actor[0] |= 2;
     Obj_model_set((s32)actor, 0);
     if (Scene_no == 0x48) {
-        Big_actor06_face_a_cue = &D_8010E9B0;
-        Big_actor06_face_b_cue = &D_8010E9D0;
+        Big_actor06_face_a_cue = &Big_actor06_face_a_cue_tbl_1;
+        Big_actor06_face_b_cue = &Big_actor06_face_b_cue_tbl_1;
     } else {
-        Big_actor06_face_a_cue = &D_8010EA14;
-        Big_actor06_face_b_cue = &D_8010EA28;
+        Big_actor06_face_a_cue = &Big_actor06_face_a_cue_tbl_2;
+        Big_actor06_face_b_cue = &Big_actor06_face_b_cue_tbl_2;
     }
     *(s32 *)(actor + 0x158) = 0x2000200;
     *(s32 *)(actor + 0x15C) = 0x42100200;
@@ -5209,10 +5209,10 @@ void Big_actor06_play(OBJ_WORK *actor) {
         Vec_fixed_to_short(&actor->x_fixed, &actor->x);
         Obj_anim_step(actor);
     }
-    func_80109600(actor);
+    Big_actor06_face_cue_step(actor);
 }
 
-M2C_UNK Big_actor06_init();
+void Big_actor06_init();
 
 /* Entry: init on the first frame, then the frame of play; draws the shadow except in actions 0 and 5. */
 void Big_actor06_main(OBJ_WORK *actor) {
@@ -5546,7 +5546,7 @@ void Cd_xa_seek(s32);
 typedef struct {
     s16 x, y, z, pad;
 } PathPoint_80123A20;
-extern PathPoint_80123A20 D_8010EA90[];
+extern PathPoint_80123A20 Shot11_path_point_prev_tbl[];
 
 /* The part of the actor that follows the scripted path, at actor + 0xCC. */
 typedef struct {
@@ -5653,7 +5653,7 @@ void Shot11_path_act_point(ScriptedActor_80123A20 *actor) {
                 actor->stage++;
                 MojiTaskExec2(0, 0x18);
                 script->remaining = script->distance =
-                    Vec_distance((void *)&D_8010EA90[script->pathIndex], (void *)&D_8010EA90[script->pathIndex + 2]);
+                    Vec_distance((void *)&Shot11_path_point_prev_tbl[script->pathIndex], (void *)&Shot11_path_point_prev_tbl[script->pathIndex + 2]);
                 actor->speed = 0;
             }
         } else if (actor->stage == 1) {
@@ -6002,8 +6002,8 @@ void Small_obj0B_init(SMALL_OBJ0B_WORK *actor) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-s32 Map_cell_get(M2C_UNK *);
+s32 Sce_flag_test(s32);
+s32 Map_cell_get(void *);
 
 /* Waits until the map grid holds the same number under the player as under
    this object while story flag 0x7B1 is set, then starts a 24-frame countdown
@@ -6135,7 +6135,7 @@ void Eve_work10_init(EVE_WORK10_OBJ_WORK *work) {
     work->mode++;
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Waits for story flag 0x60D, then goes to the next mode (the talk) at step 0. */
 void Eve_work10_wait(EVE_OBJ_WORK *work) {
@@ -6380,7 +6380,7 @@ void Eve_work14_init(EVE_OBJ_WORK *work) {
     work->mode = 1;
 }
 
-s32 Sce_flag_test(M2C_UNK);
+s32 Sce_flag_test(s32);
 
 /* Waits for story flag 0x60C, then goes to mode 2 (the healing sequence). */
 void Eve_work14_play(EVE_OBJ_WORK *work) {

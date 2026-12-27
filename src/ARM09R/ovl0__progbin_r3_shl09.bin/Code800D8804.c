@@ -264,8 +264,8 @@ void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
     extern Matrix_800D8F50 Player_arm_matrix;
     extern s32 Weapon9_blade_length_tbl[];
     extern s32 Weapon9_blade_radius_tbl[];
-    extern s32 W_800D9798[][2];
-    extern s32 W_800D979C[][2];
+    extern s32 Weapon9_blade_hit_y_tbl[][2];
+    extern s32 Weapon9_blade_hit_xz_tbl[][2];
     s32 level;
     s32 attack;
     u8 *matrix;
@@ -303,9 +303,9 @@ void Weapon9_blade_hit_add(WEAPON9_WORK *shot) {
     tip.x = vec.x >> 16;
     tip.y = vec.y >> 16;
     tip.z = vec.z >> 16;
-    vec.x = W_800D979C[level][0] + 0x1000;
-    vec.z = W_800D979C[level][0] + 0x1000;
-    vec.y = W_800D9798[level][0] + 0x1000;
+    vec.x = Weapon9_blade_hit_xz_tbl[level][0] + 0x1000;
+    vec.z = Weapon9_blade_hit_xz_tbl[level][0] + 0x1000;
+    vec.y = Weapon9_blade_hit_y_tbl[level][0] + 0x1000;
     ScaleMatrix(matrix, &vec);
     Hit_capsule_add(&tip, Weapon9_blade_radius_tbl[level], &shot->x, Weapon9_blade_radius_tbl[level], 0x200, 0x4000, shot->id,
                   &shot->state.hit_word, attack | 0x28000000, 0, 0x80);

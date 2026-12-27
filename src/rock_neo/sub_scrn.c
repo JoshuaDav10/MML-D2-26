@@ -1800,7 +1800,7 @@ void Sub_screen_back_ground_set(void) {
     PRIM_PTR(SPRT) = ptr;
 }
 
-M2C_UNK Sound_call2(M2C_UNK, u8 *);
+void Sound_call2(s32, u8 *);
 
 /* Called when play resumes after a menu or map screen: starts again the looping sounds that should
    be running (dash step 4, and weapons 4, 7, 12 and 13 while firing). */

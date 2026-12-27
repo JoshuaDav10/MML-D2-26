@@ -39,7 +39,7 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     extern u8 Player_work[];
     extern u8 Weapon10_bomb_box[];
     extern u16 Weapon10_radius_tbl[];
-    extern s32 W_800D8F20[];
+    extern s32 Weapon10_bomb_color_tbl[];
     extern s8 Player_weapon10_attack_level;
     Short4_800D8854 dir;
     Vector_800D8854 vec;
@@ -72,7 +72,7 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     M2C_FIELD(shot, s16 *, 0x4C) = 0;
     M2C_FIELD(shot, s16 *, 0x4E) = 0x200;
     M2C_FIELD(shot, s16 *, 0x50) = 0;
-    colour = W_800D8F20[Player_weapon10_attack_level];
+    colour = Weapon10_bomb_color_tbl[Player_weapon10_attack_level];
     shot->color_word = 0x2C808080;
     shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];
     shot->draw_y = shot->y = ((u16 *)&shot->y_fixed)[1];

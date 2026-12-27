@@ -2,7 +2,7 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-M2C_UNK Pl_shield_drop();
+void Pl_shield_drop();
 extern s8 Hud_shield_broken;
 extern s16 Pl_invulnerable_timer;
 

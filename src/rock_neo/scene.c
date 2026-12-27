@@ -31,11 +31,11 @@ typedef struct {
     u8 *list;
 } SCE_TBL;
 
-extern s16 D_80089200[];
+extern s16 Pl_equip_resist_file_tbl[];
 
-extern s16 D_80089204[];
+extern s16 Pl_equip_move_file_tbl[];
 
-extern s16 D_80089208[];
+extern s16 Pl_equip_weapon_file_tbl[];
 
 /* --- decls: parallel grind wave 1, 2026-07-26 --- */
 /* Sce_cue_next */
@@ -387,7 +387,7 @@ zero:
 }
 
 /* Does nothing. No caller found in the C source. */
-void func_8001DEDC(void) {}
+void Area_routine_empty(void) {}
 
 /* Empties the 32 scene actor slots (Sce_actor_tbl, cleared from the last one down)
  * and the mask of slots whose actor can still be removed (Sce_actor_live_bits). It only
@@ -1202,13 +1202,13 @@ void Pl_equip_file_load(void) {
     s32 file;
     s32 weapon;
 
-    file = D_80089200[*(s8 *)&Player_work[0x16A]];
+    file = Pl_equip_resist_file_tbl[*(s8 *)&Player_work[0x16A]];
     if (Game_work.x70 != file) {
         Game_work.x70 = file;
         Cd_read_comb(file);
     }
 
-    file = D_80089204[(Player_work[0x16B] << 24) >> 25];
+    file = Pl_equip_move_file_tbl[(Player_work[0x16B] << 24) >> 25];
     if (Game_work.x72 != file) {
         Game_work.x72 = file;
         Cd_read_comb(file);
@@ -1216,7 +1216,7 @@ void Pl_equip_file_load(void) {
 
     weapon = *(s8 *)&Player_work[0x172];
     if (weapon >= 2) {
-        file = D_80089208[weapon];
+        file = Pl_equip_weapon_file_tbl[weapon];
         if (Game_work.x74 != file) {
             Game_work.x74 = file;
             Cd_read_comb(file);

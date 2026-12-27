@@ -6,7 +6,7 @@
 s32 Camera_return();
 extern s32 Camera_shot_saved_active;
 extern s32 Camera_shot_saved_number;
-extern M2C_UNK Scene_work;
+extern s32 Scene_work;
 
 /* Ends a scripted camera shot begun by Camera_shot_start: restores the two scene bytes it saved and
    sends the camera back behind the player. */

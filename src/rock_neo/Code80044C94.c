@@ -134,7 +134,7 @@ void Puff_frame3(Actor_80044F44 *actor) {
     }
 }
 
-M2C_UNK Effect_free();
+void Effect_free();
 
 /* Puff, last picture: counts the timer down, then frees the effect. */
 void Puff_end(EFFECT83_WORK *puff) {

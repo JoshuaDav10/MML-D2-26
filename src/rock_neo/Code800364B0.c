@@ -122,7 +122,7 @@ s32 Sight_probe_check_heading(void *probeMem, void *actorMem, s16 heading) {
 #undef actor
 }
 
-M2C_UNK SetFogNear(u16, M2C_UNK);
+void SetFogNear(u16, s32);
 extern u16 Area_fog_near;
 
 /* World scale 1: coordinates are drawn unshifted, with draw limits of 0xE00 and the area's own fog

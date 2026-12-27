@@ -650,3 +650,7 @@ Small_obj15_v1_act0 = 0x801184B8; // type:func
 Small_obj15_v1_act2 = 0x80118504; // type:func
 Small_obj15_v1_run = 0x8011853C; // type:func
 Scene27_cue_run = 0x80118D00; // type:func
+Shot00_kind_tbl = 0x8011B4BC;
+Shot00_kind_speed_tbl = 0x8011B4C0;
+Shot00_frame0_none = 0x8010F158; // type:func
+Small_obj15_v2_act0_none = 0x80118578; // type:func

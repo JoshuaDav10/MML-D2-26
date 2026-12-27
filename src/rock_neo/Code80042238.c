@@ -160,19 +160,19 @@ void Pl_puff_set(PLAYER_WORK *player, EFFECT_WORK *effect, s16 point) {
     effect->variant = 0;
     switch (point) {
     case 0:
-        M2C_FIELD(effect, u16 *, 0x1C) = (u16)player->x;
-        M2C_FIELD(effect, u16 *, 0x1E) = (u16)player->y + 0x10;
-        M2C_FIELD(effect, u16 *, 0x20) = (u16)player->z;
+        *(u16 *)&effect->x = (u16)player->x;
+        *(u16 *)&effect->y = (u16)player->y + 0x10;
+        *(u16 *)&effect->z = (u16)player->z;
         break;
     case 1:
-        M2C_FIELD(effect, u16 *, 0x1C) = M2C_FIELD(player, u16 *, 0x418);
-        M2C_FIELD(effect, u16 *, 0x1E) = M2C_FIELD(player, u16 *, 0x41A) + 0x10;
-        M2C_FIELD(effect, u16 *, 0x20) = M2C_FIELD(player, u16 *, 0x41C);
+        *(u16 *)&effect->x = M2C_FIELD(player, u16 *, 0x418);
+        *(u16 *)&effect->y = M2C_FIELD(player, u16 *, 0x41A) + 0x10;
+        *(u16 *)&effect->z = M2C_FIELD(player, u16 *, 0x41C);
         break;
     case 2:
-        M2C_FIELD(effect, u16 *, 0x1C) = M2C_FIELD(player, u16 *, 0x400);
-        M2C_FIELD(effect, u16 *, 0x1E) = M2C_FIELD(player, u16 *, 0x402) + 0x10;
-        M2C_FIELD(effect, u16 *, 0x20) = M2C_FIELD(player, u16 *, 0x404);
+        *(u16 *)&effect->x = M2C_FIELD(player, u16 *, 0x400);
+        *(u16 *)&effect->y = M2C_FIELD(player, u16 *, 0x402) + 0x10;
+        *(u16 *)&effect->z = M2C_FIELD(player, u16 *, 0x404);
         break;
     }
 }

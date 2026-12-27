@@ -223,18 +223,18 @@ void Weapon8_blast_spawn(WEAPON8_WORK *actor) {
  */
 void Weapon8_trail_draw(WEAPON8_WORK *shot) {
     u32 *Line_queue_alloc();
-    extern u32 W_800D90F8[];
-    extern u32 W_800D90FC[];
-    extern u32 W_800D9100[];
+    extern u32 Weapon8_trail_color_tbl[];
+    extern u32 Weapon8_trail_color_tbl_1[];
+    extern u32 Weapon8_trail_color_tbl_2[];
     u32 *line;
     s32 i;
 
     line = Line_queue_alloc();
     if (line != 0) {
         line[0] = *(u32 *)&shot->x;
-        line[1] = W_800D90FC[0] | 0x52000000;
+        line[1] = Weapon8_trail_color_tbl_1[0] | 0x52000000;
         line[2] = *(u32 *)&shot->trail_1[0];
-        line[3] = W_800D90F8[0];
+        line[3] = Weapon8_trail_color_tbl[0];
         line[4] = (shot->z << 16) | (u16)shot->trail_1[2];
         line[6] = 0xE1000020;
     }
@@ -242,9 +242,9 @@ void Weapon8_trail_draw(WEAPON8_WORK *shot) {
         line = Line_queue_alloc();
         if (line != 0) {
             line[0] = *(u32 *)((u8 *)shot + i * 8 + 0xD4);
-            line[1] = W_800D9100[i] | 0x52000000;
+            line[1] = Weapon8_trail_color_tbl_2[i] | 0x52000000;
             line[2] = *(u32 *)((u8 *)shot + i * 8 + 0xDC);
-            line[3] = W_800D9100[i - 1];
+            line[3] = Weapon8_trail_color_tbl_2[i - 1];
             line[4] = (*(s16 *)((u8 *)shot + i * 8 + 0xD8) << 16) | *(u16 *)((u8 *)shot + i * 8 + 0xE0);
             line[6] = 0xE1000020;
         }

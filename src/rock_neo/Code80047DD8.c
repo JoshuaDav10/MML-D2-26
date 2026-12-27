@@ -169,8 +169,8 @@ void Pl_dash_lines_draw(void *arg) {
     }
 }
 
-M2C_UNK Sound_call(M2C_UNK, M2C_UNK, M2C_UNK);
-M2C_UNK Effect_free(s8 *);
+void Sound_call(s32, s32, s32);
+void Effect_free(s8 *);
 
 /* Mode 2: plays sound 0x8F and frees the dash-line effect. */
 void Pl_dash_lines_end(s8 *effect) {

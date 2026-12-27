@@ -80,7 +80,7 @@ void Stage_area_enter(void) {
     extern u8 Stage_block_look_tbl[][8];
     extern s32 Stage_area_block_look_index_tbl[];
     extern PictureRect_8010023C Map_area_grids[];
-    M2C_UNK Sce_flag_on();
+    void Sce_flag_on();
     void Bg_init(s32);
     void Obj_list_create(s32, s8);
     void Area_look_load(void *, void *);
@@ -164,8 +164,8 @@ void St12_area0_phase6_run(EVE_WORK *evp) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_flag_on(M2C_UNK);
+s32 Sce_flag_test(s32);
+void Sce_flag_on(s32);
 void Sce_actor_remove();
 void Sce_event_start();
 
@@ -190,7 +190,7 @@ void St12_area0_phase0_run(SCE_AREA_WORK *work) {
     }
 }
 
-s32 Map_cell_get(M2C_UNK *);
+s32 Map_cell_get(void *);
 void Map_block_model_set(s32, s32);
 extern SCE_TBL St12_area0_phase8_actor_tbl;
 extern u8 St12_block_pos_tbl[][8];
@@ -202,7 +202,7 @@ void St12_area0_phase8_run(SCE_AREA_WORK *work) {
 
     if (work->step == 0) {
         for (i = 0; i < 4; i++) {
-            Map_block_model_set(Map_cell_get((M2C_UNK *)St12_block_pos_tbl[i]), St12_block_model_tbl[i]);
+            Map_block_model_set(Map_cell_get((void *)St12_block_pos_tbl[i]), St12_block_model_tbl[i]);
         }
         Sce_actor_spawn_table(&St12_area0_phase8_actor_tbl);
         work->step++;
@@ -217,7 +217,7 @@ void St12_area0_phase9_run(SCE_AREA_WORK *work) {
 
     if (work->step == 0) {
         for (i = 0; i < 4; i++) {
-            Map_block_model_set(Map_cell_get((M2C_UNK *)St12_block_pos_tbl[i]), St12_block_model_tbl[i]);
+            Map_block_model_set(Map_cell_get((void *)St12_block_pos_tbl[i]), St12_block_model_tbl[i]);
         }
         Sce_actor_spawn_table(&St12_area0_phase9_actor_tbl);
         work->step++;
@@ -232,18 +232,18 @@ void St12_area0_phase10_run(SCE_AREA_WORK *work) {
 
     if (work->step == 0) {
         for (i = 0; i < 4; i++) {
-            Map_block_model_set(Map_cell_get((M2C_UNK *)St12_block_pos_tbl[i]), St12_block_model_tbl[i]);
+            Map_block_model_set(Map_cell_get((void *)St12_block_pos_tbl[i]), St12_block_model_tbl[i]);
         }
         Sce_actor_spawn_table(&St12_area0_phase10_actor_tbl);
         work->step++;
     }
 }
 
-M2C_UNK Sce_flag_on(M2C_UNK);
-s32 Sce_flag_test(M2C_UNK);
-M2C_UNK Sce_actor_spawn_unslotted(M2C_UNK *);
+void Sce_flag_on(s32);
+s32 Sce_flag_test(s32);
+void Sce_actor_spawn_unslotted(void *);
 extern s8 Game_story_phase;
-extern M2C_UNK St12_area0_prep_actor;
+extern s32 St12_area0_prep_actor;
 
 /* Area routine run while story flag 0x1FF is clear: spawns one actor unless flag 0x238 is set or
  * scene 0x33's conditions hold in story phase 7; then sets 0x1FF. */
@@ -265,7 +265,7 @@ extern s8 Area_change_stage_no;
 extern s8 Area_change_area_no;
 
 /* Asks for a seamless change to area `index` of stage 0xC, with position and heading 0. */
-M2C_UNK Scene33_area_set(M2C_UNK index) {
+void Scene33_area_set(s32 index) {
     Area_change_state = -1;
     Area_change_stage_no = 0xC;
     Area_change_area_no = index;
@@ -279,7 +279,7 @@ void Scene33_cue_0_0(EVE_WORK *work) {
 }
 
 void *Effect_alloc();
-M2C_UNK Scene33_area_set(M2C_UNK);
+void Scene33_area_set(s32);
 
 /* Cue of scene 0x33, shot 1: on its first frame changes to area 1; on frame 0xB makes an effect of
  * kind 5. */
@@ -412,7 +412,7 @@ void Scene33_end_set(SCENE_WORK *scene) {
     }
 }
 
-M2C_UNK Scene33_area_set(M2C_UNK);
+void Scene33_area_set(s32);
 
 /* Cue of scene 0x33, shot 4: on its first frame changes to area 4 and turns on the drawing of the
  * actors in slots 9 to 11. */
@@ -754,9 +754,9 @@ void Small_obj0B_init(SMALL_OBJ0B_WORK *actor) {
     }
 }
 
-s32 Sce_flag_test(M2C_UNK);
-s32 Map_cell_get(M2C_UNK *);
-extern M2C_UNK Player_pos;
+s32 Sce_flag_test(s32);
+s32 Map_cell_get(void *);
+extern s32 Player_pos;
 
 /* Waits until the map grid holds the same number under the player as under
    this object while story flag 0x7B1 is set, then starts a 24-frame countdown
@@ -2543,7 +2543,7 @@ u8 Actor10_flyer_move(FlyingActor *actor, u32 *contact) {
 
 /* No caller or table entry was found. Adds 4 to the vertical speed (down) and tips the actor forward by
  * 0x20 up to a quarter turn, then steps the pose and rebuilds the model. It does not move it. */
-void func_8010500C(ENEMY_WORK *actor) {
+void Actor10_flyer_sink_unused(ENEMY_WORK *actor) {
     actor->unk46 += 4;
     actor->speed += 0x20;
     if (actor->speed > 0x400) {
@@ -3818,7 +3818,7 @@ void Cd_xa_seek(s32);
 typedef struct {
     s16 x, y, z, pad;
 } PathPoint_80123A20;
-extern PathPoint_80123A20 D_80109428[];
+extern PathPoint_80123A20 Shot11_path_point_prev_tbl[];
 
 /* The part of the actor that follows the scripted path, at actor + 0xCC. */
 typedef struct {
@@ -3925,7 +3925,7 @@ void Shot11_path_act_point(ScriptedActor_80123A20 *actor) {
                 actor->stage++;
                 MojiTaskExec2(0, 0x18);
                 script->remaining = script->distance =
-                    Vec_distance((void *)&D_80109428[script->pathIndex], (void *)&D_80109428[script->pathIndex + 2]);
+                    Vec_distance((void *)&Shot11_path_point_prev_tbl[script->pathIndex], (void *)&Shot11_path_point_prev_tbl[script->pathIndex + 2]);
                 actor->speed = 0;
             }
         } else if (actor->stage == 1) {
