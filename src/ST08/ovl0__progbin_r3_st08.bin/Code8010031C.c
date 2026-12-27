@@ -1,11 +1,11 @@
 #include "common.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
-#include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
 #include "stage_flyer_update.h"
@@ -1620,7 +1620,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_801054FC(struct ACTOR_WORK *, s16, s32);
+s32 func_801054FC(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -2834,18 +2834,18 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_801054FC(ACTOR_WORK *actor, s16 ahead, s32 range) {
+s32 func_801054FC(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, actor->x56, ahead << 4, 0, 0);
+    Vec_offset_by_heading(&ofs, actor->heading, ahead << 4, 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (actor->x14 + ox - Player_work.x14);
-    dz = range + (actor->x18 + oz - Player_work.x18);
+    dx = range + ((u16)actor->x + ox - Player_work.x14);
+    dz = range + ((u16)actor->z + oz - Player_work.x18);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
@@ -6208,12 +6208,12 @@ void func_8010BC9C(void) {
 #include "stage_vec_80120a2c.h"
 /* Copies the position to the drawn position and builds the matrix from the angles
    with the same scale `size` on all three axes. */
-void Shot_matrix_set(u8 *actor, s16 size) {
+void Shot_matrix_set(SHOT_WORK *actor, s16 size) {
     s32 scale[4];
-    u8 *matrix = actor + 0x8C;
+    u8 *matrix = (u8 *)actor + 0x8C;
 
-    *(StageVec80120A2C *)(actor + 0xAC) = *(StageVec80120A2C *)(actor + 0x14);
-    RotMatrixYXZ(actor + 0x54, matrix);
+    M2C_FIELD(actor, StageVec80120A2C *, 0xAC) = *(StageVec80120A2C *)&actor->x;
+    RotMatrixYXZ(&actor->pitch, matrix);
     scale[2] = scale[1] = scale[0] = size;
     ScaleMatrix(matrix, scale);
 }
@@ -6233,7 +6233,7 @@ void Shot21_hit_add(SHOT_WORK *actor) {
 }
 
 #include "stage_w6_pose.h"
-void Shot_matrix_set(u8 *actor, s16 size);
+void Shot_matrix_set(SHOT_WORK *actor, s16 size);
 
 /* The ball of the kicking game (going by the area's rules text): puts it at its start point with no
    motion, sets its model and matrix and clears its hit words. */
@@ -7279,8 +7279,8 @@ s32 Vec_facing_check(void *, s32, M2C_UNK, void *, s32, s32);
 
 /* True when the machine and the player face each other (window 0x1FF each way); the machine's side comes from the
    low two bits of byte 3. */
-s32 Small_obj18_facing_check(void *machine, PLAYER_WORK *player) {
-    return Vec_facing_check(machine + 0x38, ((M2C_FIELD(machine, u8 *, 3) << 0xA) - 0x400) & 0xC00, 0x1FF, &player->x, (s32) player->heading, 0x1FF) & 0xFF;
+s32 Small_obj18_facing_check(SMALL_OBJ18_WORK *machine, PLAYER_WORK *player) {
+    return Vec_facing_check(&machine->x, ((machine->variant << 0xA) - 0x400) & 0xC00, 0x1FF, &player->x, (s32) player->heading, 0x1FF) & 0xFF;
 }
 
 /* Sets the step and the talk state from the talk flags when this actor is the one spoken to. Returns 1 when it is. */

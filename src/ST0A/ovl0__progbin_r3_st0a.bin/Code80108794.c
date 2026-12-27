@@ -1,10 +1,11 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
 #include "rock_neo/shot_kinds.h"
-#include "rock_neo/obj_work.h"
 #include "stage_anim_actor.h"
 #include "stage_spinning_actor.h"
 #include "stage_face_track.h"
@@ -3790,7 +3791,7 @@ void Big_actor0B_v0_run(void *self, void *scene, void *face) {
 /* Variant 1 of the scene actor, byte 8 its step: faces by the scene's cue time, then animations 0x11 to
    0x13 as byte 7 of the scene reaches 1 and 2; it sets that byte to 3 itself, backs off and frees its particle
    emitter. Casts a shadow up to step 5. */
-void Big_actor0B_v1_run(BIG_ACTOR0B_WORK *actor, u8 *scene, OBJ_WORK *work) {
+void Big_actor0B_v1_run(BIG_ACTOR0B_WORK *actor, SCENE_WORK *scene, OBJ_WORK *work) {
     void Big_actor0B_face_set();
     void Big_actor0B_emitter_spawn();
 
@@ -3812,8 +3813,8 @@ void Big_actor0B_v1_run(BIG_ACTOR0B_WORK *actor, u8 *scene, OBJ_WORK *work) {
         actor->mode++;
         break;
     case 1:
-        if (scene[9] == 0) {
-            switch (*(s32 *)(scene + 0x10)) {
+        if (scene->part == 0) {
+            switch (scene->cue_time) {
             case 0x2D:
             case 0x5F:
                 Big_actor0B_face_set(actor, work, 0);
@@ -3823,7 +3824,7 @@ void Big_actor0B_v1_run(BIG_ACTOR0B_WORK *actor, u8 *scene, OBJ_WORK *work) {
                 Big_actor0B_face_set(actor, work, 1);
                 break;
             }
-        } else if (scene[9] == 1 && scene[7] == 1) {
+        } else if (scene->part == 1 && scene->x7 == 1) {
             Big_actor0B_face_set(actor, work, 0);
             *(s16 *)&work->flags = 0;
             actor->mode++;
@@ -3833,7 +3834,7 @@ void Big_actor0B_v1_run(BIG_ACTOR0B_WORK *actor, u8 *scene, OBJ_WORK *work) {
         actor->anim_no = 0x11;
         actor->mode++;
     case 3:
-        if (scene[7] == 2) {
+        if (scene->x7 == 2) {
             actor->mode++;
         }
         break;
@@ -3844,7 +3845,7 @@ void Big_actor0B_v1_run(BIG_ACTOR0B_WORK *actor, u8 *scene, OBJ_WORK *work) {
         break;
     case 5:
         if (*(s16 *)&work->flags >= 0x1F) {
-            scene[7] = 3;
+            scene->x7 = 3;
         }
         (*(s16 *)&work->flags)++;
         if (actor->anim_end == -1) {
@@ -5728,8 +5729,8 @@ void func_80113A48(void) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80113A68(u8 *obj) {
-    D_80116574[obj[0x8]](obj);
+void func_80113A68(EFFECT_WORK *obj) {
+    D_80116574[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect

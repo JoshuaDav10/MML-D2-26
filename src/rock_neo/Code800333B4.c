@@ -1,4 +1,7 @@
 #include "common.h"
+#include "rock_neo/big_actor_kinds.h"
+#include "rock_neo/obj_work.h"
+#include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* Push a matrix onto the matrix stack. */
@@ -51,26 +54,26 @@ void Obj_model_build_rot(u8 *obj) {
 /* Switches per-part scaling on for a large (24-part) object: sets flag 0x40, which makes
  * Obj_model_build apply these scales, and sets the whole-object scale and each part's scale
  * to 1.0 (0x20). */
-void Obj_part_scale_init_big(u8 *obj) {
+void Obj_part_scale_init_big(BIG_ACTOR16_WORK *obj) {
     s32 i;
 
-    obj[0x540] = obj[0x541] = obj[0x542] = 0x20;
+    M2C_FIELD(obj, u8 *, 0x540) = M2C_FIELD(obj, u8 *, 0x541) = M2C_FIELD(obj, u8 *, 0x542) = 0x20;
     for (i = 0; i < 0x18; i++) {
-        obj[0x544 + i * 4] = obj[0x545 + i * 4] = obj[0x546 + i * 4] = 0x20;
+        ((u8 *)obj)[0x544 + i * 4] = ((u8 *)obj)[0x545 + i * 4] = ((u8 *)obj)[0x546 + i * 4] = 0x20;
     }
-    obj[6] |= 0x40;
+    obj->enable |= 0x40;
 }
 
 /* Obj_part_scale_init_big for a 13-part object: switches per-part scaling on (flag 0x40) and sets the
  * whole-object and per-part scales to 1.0 (0x20). */
-void Obj_part_scale_init(u8 *obj) {
+void Obj_part_scale_init(OBJ_WORK *obj) {
     s32 i;
 
-    obj[0x388] = obj[0x389] = obj[0x38a] = 0x20;
+    M2C_FIELD(obj, u8 *, 0x388) = M2C_FIELD(obj, u8 *, 0x389) = M2C_FIELD(obj, u8 *, 0x38A) = 0x20;
     for (i = 0; i < 0xd; i++) {
-        obj[0x38c + i * 4] = obj[0x38d + i * 4] = obj[0x38e + i * 4] = 0x20;
+        ((u8 *)obj)[0x38c + i * 4] = ((u8 *)obj)[0x38d + i * 4] = ((u8 *)obj)[0x38e + i * 4] = 0x20;
     }
-    obj[6] |= 0x40;
+    obj->enable |= 0x40;
 }
 
 /* Works out the matrix and position of every joint of an object from its rotation

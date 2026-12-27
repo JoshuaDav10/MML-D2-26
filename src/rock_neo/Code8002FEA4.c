@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -209,7 +210,7 @@ s32 Vec_distance_xz_sq(s16 *from, s16 *to) {
    negative (higher), 0x10 behind; 2 ahead and within the sideways angle, 8 within the
    vertical angle of the forward axis, 0x20 within an angle of the side axis. Each angle
    has tangent 2^(shifts[i] - 9). */
-u32 Obj_aim_bearing_flags(u8 *viewer, u8 *target, s16 *shifts, s32 *local) {
+u32 Obj_aim_bearing_flags(u8 *viewer, PLAYER_WORK *target, s16 *shifts, s32 *local) {
     typedef struct {
         s32 m[8];
     } Matrix_80030418;
@@ -236,9 +237,9 @@ u32 Obj_aim_bearing_flags(u8 *viewer, u8 *target, s16 *shifts, s32 *local) {
     matrix.m[5] = 0;
     matrix.m[6] = 0;
     matrix.m[7] = 0;
-    delta.x = *(u16 *)(target + 0xC4) - *(u16 *)(viewer + 0xC4);
-    delta.y = *(u16 *)(target + 0xC6) - *(u16 *)(viewer + 0xC6);
-    delta.z = *(u16 *)(target + 0xC8) - *(u16 *)(viewer + 0xC8);
+    delta.x = (u16)target->aim_x - *(u16 *)(viewer + 0xC4);
+    delta.y = (u16)target->aim_y - *(u16 *)(viewer + 0xC6);
+    delta.z = (u16)target->aim_z - *(u16 *)(viewer + 0xC8);
     matrix.m[0] = 0x1000;
     RotMatrixY(0x800 - *(s16 *)(viewer + 0x56), &matrix);
     SetRotMatrix(&matrix);

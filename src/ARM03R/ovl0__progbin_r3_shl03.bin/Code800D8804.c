@@ -1,6 +1,6 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* A weapon program's entry, called each frame for its shot: runs the routine for
@@ -169,7 +169,7 @@ void Weapon3_blast_spawn(SHOT_WORK *shot) {
 }
 
 /* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
-void Weapon_puff_spawn(u8 *shot) {
+void Weapon_puff_spawn(WEAPON3_WORK *shot) {
     u8 *Effect_alloc();
     EFFECT_WORK *puff = Effect_alloc();
 
@@ -177,9 +177,9 @@ void Weapon_puff_spawn(u8 *shot) {
         puff->flags = 1;
         puff->kind = 0x83;
         puff->variant = 1;
-        M2C_FIELD(puff, u16 *, 0x1C) = *(u16 *)(shot + 0x14);
-        M2C_FIELD(puff, u16 *, 0x1E) = *(u16 *)(shot + 0x16);
-        M2C_FIELD(puff, u16 *, 0x20) = *(u16 *)(shot + 0x18);
+        M2C_FIELD(puff, u16 *, 0x1C) = (u16)shot->x;
+        M2C_FIELD(puff, u16 *, 0x1E) = (u16)shot->y;
+        M2C_FIELD(puff, u16 *, 0x20) = (u16)shot->z;
     }
 }
 

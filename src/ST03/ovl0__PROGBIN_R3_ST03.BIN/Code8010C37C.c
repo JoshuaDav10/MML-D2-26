@@ -1,9 +1,9 @@
 #include "common.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
 #include "stage_flying_actor.h"
 #include "stage_anim_actor.h"
 #include "stage_camera_actor.h"
@@ -2306,8 +2306,8 @@ void func_8010FB18(void) {
 }
 
 /* Entry: runs the mode routine of byte 8. */
-void func_8010FB38(u8 *actor) {
-    D_801171D8[actor[0x8]]();
+void func_8010FB38(EFFECT_WORK *actor) {
+    D_801171D8[actor->mode]();
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect

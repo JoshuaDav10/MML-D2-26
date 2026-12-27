@@ -1,10 +1,11 @@
 #include "common.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
 #include "stage_talk_update.h"
 #include "stage_npc_actor.h"
 #include "stage_actor_update.h"
@@ -4703,13 +4704,13 @@ void Big_actor0D_init(OBJ_WORK *actor, s32 unused, s16 *work) {
 RODATA_FILE(07);
 /* Flies the actor by the scene's part and cue time: bobs, climbs, flies ahead, then flies on high at
  * a fixed height and at last comes down to Y -0x4B0. */
-void Big_actor0D_play(UpdateActor *actor, u8 *scene, s16 *work) {
+void Big_actor0D_play(UpdateActor *actor, SCENE_WORK *scene, s16 *work) {
     extern s16 Sin64_tbl[];
 
     switch (actor->step) {
     case 0:
         actor->prevAction = 0xFF;
-        if (scene[9] == 0 && *(s32 *)&scene[0x10] == 0x5B) {
+        if (scene->part == 0 && *(s32 *)&scene->cue_time == 0x5B) {
             actor->step++;
         }
         break;
@@ -4717,7 +4718,7 @@ void Big_actor0D_play(UpdateActor *actor, u8 *scene, s16 *work) {
         actor->pos.y = work[1] + ((Sin64_tbl[work[0] & 0x3F] * 0x10) >> 12);
         actor->fixed.y = actor->pos.y << 16;
         work[0]++;
-        if (scene[9] == 1 && *(s32 *)&scene[0x10] == 0x3C) {
+        if (scene->part == 1 && *(s32 *)&scene->cue_time == 0x3C) {
             actor->rise = 4;
             work[0] = 0;
             actor->step++;
@@ -4732,33 +4733,33 @@ void Big_actor0D_play(UpdateActor *actor, u8 *scene, s16 *work) {
             actor->rise -= 2;
         }
         work[0]++;
-        if (*(s32 *)&scene[0x10] == 0x78) {
+        if (*(s32 *)&scene->cue_time == 0x78) {
             work[0] = 0;
             actor->step++;
         }
         break;
     case 3:
-        if (*(s32 *)&scene[0x10] == 0x96) {
+        if (*(s32 *)&scene->cue_time == 0x96) {
             work[0] = 0;
             actor->forward = 8;
             actor->step++;
         }
         break;
     case 4:
-        if (scene[9] == 1 && *(s32 *)&scene[0x10] > 0) {
+        if (scene->part == 1 && *(s32 *)&scene->cue_time > 0) {
             Obj_move_by_heading(actor, (s16)(actor->forward << 4), 0, 0);
             if (work[0] < 10) {
                 actor->forward += 2;
             }
             work[0]++;
-        } else if (scene[9] == 2 && *(s32 *)&scene[0x10] == 1) {
+        } else if (scene->part == 2 && *(s32 *)&scene->cue_time == 1) {
             work[0] = 0;
             actor->step++;
         }
         break;
     case 5:
-        if (scene[9] == 2) {
-            if (*(s32 *)&scene[0x10] > 0 && *(s32 *)&scene[0x10] <= 20) {
+        if (scene->part == 2) {
+            if (*(s32 *)&scene->cue_time > 0 && *(s32 *)&scene->cue_time <= 20) {
                 Obj_move_by_heading(actor, 0x280, 0, 0);
                 actor->pos.y -= 0x20;
             } else {
@@ -4766,7 +4767,7 @@ void Big_actor0D_play(UpdateActor *actor, u8 *scene, s16 *work) {
                 actor->pos.y = -0x8C0;
             }
             actor->fixed.y = actor->pos.y << 16;
-        } else if (scene[9] == 3 && *(s32 *)&scene[0x10] == 1) {
+        } else if (scene->part == 3 && *(s32 *)&scene->cue_time == 1) {
             actor->rise = 0x10;
             actor->step++;
         }
@@ -9387,12 +9388,12 @@ void Shot16_free(void) {
 #include "stage_vec_80120a2c.h"
 /* Copies the position to the drawn position and builds the matrix from the angles
    with the same scale `size` on all three axes. */
-void Shot_matrix_set(u8 *actor, s16 size) {
+void Shot_matrix_set(SHOT_WORK *actor, s16 size) {
     s32 scale[4];
-    u8 *matrix = actor + 0x8C;
+    u8 *matrix = (u8 *)actor + 0x8C;
 
-    *(StageVec80120A2C *)(actor + 0xAC) = *(StageVec80120A2C *)(actor + 0x14);
-    RotMatrixYXZ(actor + 0x54, matrix);
+    M2C_FIELD(actor, StageVec80120A2C *, 0xAC) = *(StageVec80120A2C *)&actor->x;
+    RotMatrixYXZ(&actor->pitch, matrix);
     scale[2] = scale[1] = scale[0] = size;
     ScaleMatrix(matrix, scale);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
@@ -1766,7 +1767,7 @@ void Actor00_r2_main(UpdateActor *actor) {
 void Obj_model_set(s32, s32);
 /* Variant 0 (byte 3): holds the first frame of animation 0x19 until the scene reaches part 5, then lets
  * it play. Byte 8 is its step here. Draws a shadow each frame. */
-void Actor00_r2_v0_run(UpdateActor *actor, u8 *scene) {
+void Actor00_r2_v0_run(UpdateActor *actor, SCENE_WORK *scene) {
     switch (actor->routine) {
     case 0:
         actor->flags |= 2;
@@ -1781,7 +1782,7 @@ void Actor00_r2_v0_run(UpdateActor *actor, u8 *scene) {
         break;
     case 1:
         actor->prevAction = 0xFF;
-        if (scene[9] == 5) {
+        if (scene->part == 5) {
             actor->routine++;
         }
         break;
@@ -1793,7 +1794,7 @@ void Actor00_r2_v0_run(UpdateActor *actor, u8 *scene) {
 
 /* Variant 1: sets animation 9 and, once the scene reaches part 5, moves forward every frame for as long
  * as the actor lives. */
-void Actor00_r2_v1_run(UpdateActor *actor, void *scene) {
+void Actor00_r2_v1_run(UpdateActor *actor, SCENE_WORK *scene) {
     u8 routine;
 
     routine = actor->routine;
@@ -1810,7 +1811,7 @@ void Actor00_r2_v1_run(UpdateActor *actor, void *scene) {
         actor->routine += 1;
         break;
     case 1:
-        if (M2C_FIELD(scene, u8 *, 9) == 5) {
+        if (scene->part == 5) {
             Obj_move_by_heading(actor, 0x80, 0, 0);
         }
         break;
@@ -1830,7 +1831,7 @@ void Actor00_r2_v2_run(UpdateActor *actor, s32 unused, s16 *work) {
 
 /* Script routine 0: loads the model, sets animation 0x10 with the shadow off, and goes to the next
  * routine when scene byte 6 becomes 4. Byte 9 is the step. */
-void Actor00_r2_v2_init(ACTOR00_R2_WORK *actor, u8 *scene, s16 *work) {
+void Actor00_r2_v2_init(ACTOR00_R2_WORK *actor, SCENE_WORK *scene, s16 *work) {
     switch (actor->act) {
     case 0:
         actor->flags |= 2;
@@ -1845,7 +1846,7 @@ void Actor00_r2_v2_init(ACTOR00_R2_WORK *actor, u8 *scene, s16 *work) {
         actor->act++;
         break;
     case 1:
-        if (scene[6] == 4) {
+        if (scene->cue_step == 4) {
             actor->act = 0;
             actor->mode++;
         }
@@ -1936,7 +1937,7 @@ void Actor00_r2_v2_jump_down(void *arg, void *unused, Phase_80103168 *work) {
 
 /* Runs forward 12 frames, then 6 more while turning, then sets scene byte 7 to 1 and goes to the next
  * routine. */
-void Actor00_r2_v2_run_turn(OBJ_WORK *actor, u8 *scene, s16 *timer) {
+void Actor00_r2_v2_run_turn(ACTOR00_R2_WORK *actor, SCENE_WORK *scene, s16 *timer) {
     switch (actor->act) {
     case 0:
         actor->anim_no = 2;
@@ -1962,7 +1963,7 @@ void Actor00_r2_v2_run_turn(OBJ_WORK *actor, u8 *scene, s16 *timer) {
             Obj_move_by_heading(actor, 0x40, 0, 0);
             (*timer)++;
         } else {
-            scene[7] = 1;
+            scene->x7 = 1;
             *timer = 0;
             actor->act = 0;
             actor->mode++;
@@ -1992,7 +1993,7 @@ void Actor00_r2_v2_pose(OBJ_WORK *actor, u8 *unused, s16 *timer) {
 
 /* Turns for 3 frames while moving backward, sets scene byte 7 to 2, then keeps backing away until that
  * byte is 3 and goes to the next routine. */
-void Actor00_r2_v2_back_away(OBJ_WORK *actor, void *scene, s16 *timer) {
+void Actor00_r2_v2_back_away(ACTOR00_R2_WORK *actor, SCENE_WORK *scene, s16 *timer) {
     u8 step;
 
     step = actor->act;
@@ -2009,11 +2010,11 @@ void Actor00_r2_v2_back_away(OBJ_WORK *actor, void *scene, s16 *timer) {
             *timer = (u16) *timer + 1;
             return;
         }
-        M2C_FIELD(scene, u8 *, 7) = 2U;
+        scene->x7 = 2U;
         actor->act++;
         return;
     case 2:
-        if (M2C_FIELD(scene, u8 *, 7) == 3) {
+        if (scene->x7 == 3) {
             actor->act = 0U;
             actor->mode++;
             return;
@@ -2147,7 +2148,7 @@ void Actor00_r2_v3_run(UpdateActor *actor, s32 unused, s16 *flags) {
 
 /* Script routine 0 of variant 3: loads the model with the shadow off and spins until scene byte 6 is 3,
  * turns on to heading 0xC00, then waits for byte 6 to be 4 before the next routine. */
-void Actor00_r2_v3_init(ACTOR00_R2_WORK *actor, u8 *scene, OBJ_WORK *work) {
+void Actor00_r2_v3_init(ACTOR00_R2_WORK *actor, SCENE_WORK *scene, OBJ_WORK *work) {
     s32 angle;
 
     switch (actor->act) {
@@ -2166,7 +2167,7 @@ void Actor00_r2_v3_init(ACTOR00_R2_WORK *actor, u8 *scene, OBJ_WORK *work) {
         break;
     case 1:
         actor->heading += 0x80;
-        if (scene[6] == 3) {
+        if (scene->cue_step == 3) {
             actor->act++;
         }
         break;
@@ -2179,7 +2180,7 @@ void Actor00_r2_v3_init(ACTOR00_R2_WORK *actor, u8 *scene, OBJ_WORK *work) {
         }
         break;
     case 3:
-        if (scene[6] == 4) {
+        if (scene->cue_step == 4) {
             actor->act = 0;
             actor->mode++;
         }
@@ -2855,7 +2856,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_80107380(struct ACTOR_WORK *, s16, s32);
+s32 func_80107380(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -3962,18 +3963,18 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_80107380(ACTOR_WORK *actor, s16 ahead, s32 range) {
+s32 func_80107380(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, actor->x56, ahead << 4, 0, 0);
+    Vec_offset_by_heading(&ofs, actor->heading, ahead << 4, 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (actor->x14 + ox - Player_work.x14);
-    dz = range + (actor->x18 + oz - Player_work.x18);
+    dx = range + ((u16)actor->x + ox - Player_work.x14);
+    dz = range + ((u16)actor->z + oz - Player_work.x18);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
@@ -4434,7 +4435,7 @@ u8 *Actor_alloc(void);
 /* Takes an actor slot and sets it up as a particle emitter (actor kind 0x12): variant 0 has 3 sources,
    variants 1 and 3 have 6, each with 8 particles. data is the address of the first source point; the next
    sources use the 8-byte points after it. Returns NULL when no slot is free or for any other variant. */
-u8 *Actor12_spawn(u8 *owner, u8 style, s32 data) {
+u8 *Actor12_spawn(BIG_ACTOR0B_WORK *owner, u8 style, s32 data) {
     OBJ_WORK *effect;
     TrailWork *trail;
     u8 i;
@@ -4474,7 +4475,7 @@ u8 *Actor12_spawn(u8 *owner, u8 style, s32 data) {
         return NULL;
     }
     trail->alpha = 0x3F;
-    trail->owner = owner[1];
+    trail->owner = owner->id;
     trail->timer = 0;
     for (i = 0; i < trail->count; i++) {
         trail->length[i] = 7;

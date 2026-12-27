@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
@@ -152,25 +153,25 @@ void Pl_part_blast_set(u8 *player, u8 *effect) {
 
 /* Sets a given effect to a puff 0x10 below the player (point 0) or below the part
    at 0x418 (point 1) or 0x400 (point 2). Used by the dash. */
-void Pl_puff_set(u8 *player, u8 *effect, s16 point) {
-    effect[0] = 3;
-    effect[2] = 0x83;
-    effect[3] = 0;
+void Pl_puff_set(u8 *player, EFFECT_WORK *effect, s16 point) {
+    effect->flags = 3;
+    effect->kind = 0x83;
+    effect->variant = 0;
     switch (point) {
     case 0:
-        *(u16 *)(effect + 0x1C) = *(u16 *)(player + 0x14);
-        *(u16 *)(effect + 0x1E) = *(u16 *)(player + 0x16) + 0x10;
-        *(u16 *)(effect + 0x20) = *(u16 *)(player + 0x18);
+        M2C_FIELD(effect, u16 *, 0x1C) = *(u16 *)(player + 0x14);
+        M2C_FIELD(effect, u16 *, 0x1E) = *(u16 *)(player + 0x16) + 0x10;
+        M2C_FIELD(effect, u16 *, 0x20) = *(u16 *)(player + 0x18);
         break;
     case 1:
-        *(u16 *)(effect + 0x1C) = *(u16 *)(player + 0x418);
-        *(u16 *)(effect + 0x1E) = *(u16 *)(player + 0x41A) + 0x10;
-        *(u16 *)(effect + 0x20) = *(u16 *)(player + 0x41C);
+        M2C_FIELD(effect, u16 *, 0x1C) = *(u16 *)(player + 0x418);
+        M2C_FIELD(effect, u16 *, 0x1E) = *(u16 *)(player + 0x41A) + 0x10;
+        M2C_FIELD(effect, u16 *, 0x20) = *(u16 *)(player + 0x41C);
         break;
     case 2:
-        *(u16 *)(effect + 0x1C) = *(u16 *)(player + 0x400);
-        *(u16 *)(effect + 0x1E) = *(u16 *)(player + 0x402) + 0x10;
-        *(u16 *)(effect + 0x20) = *(u16 *)(player + 0x404);
+        M2C_FIELD(effect, u16 *, 0x1C) = *(u16 *)(player + 0x400);
+        M2C_FIELD(effect, u16 *, 0x1E) = *(u16 *)(player + 0x402) + 0x10;
+        M2C_FIELD(effect, u16 *, 0x20) = *(u16 *)(player + 0x404);
         break;
     }
 }

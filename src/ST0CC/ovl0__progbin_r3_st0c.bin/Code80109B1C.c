@@ -1,8 +1,8 @@
 #include "common.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
 /* Split from Code80100BB0.c. Jump tables are aligned to 8 bytes from the
@@ -939,8 +939,8 @@ void func_8010B67C(EVE_WORK *work) {
 }
 
 /* Turns small object 0x15 by 0x11 a frame (the angle at 0xC). */
-void Small_obj15_v2_spin(SWEEP_WORK *object) {
-    object->xC += 0x11;
+void Small_obj15_v2_spin(SMALL_OBJ_WORK *object) {
+    (*(u16 *)&object->xC) += 0x11;
 }
 
 /* Small object 0x15 variant 2: still while byte 9 is 0, turning otherwise. */

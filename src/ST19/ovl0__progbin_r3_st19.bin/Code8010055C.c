@@ -2,11 +2,11 @@
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
-#include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
 #include "stage_npc.h"
@@ -470,7 +470,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_801037DC(struct ACTOR_WORK *, s16, s32);
+s32 func_801037DC(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -1626,21 +1626,21 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tests whether the point `ahead` world units in front of the object is within `range` of the player on both X and Z.
    Height is not looked at. */
-s32 func_801037DC(struct ACTOR_WORK *obj, s16 ahead, s32 range) {
+s32 func_801037DC(NPC_WORK *obj, s16 ahead, s32 range) {
     extern void Vec_offset_by_heading(void *, s32, s32, s32, s32);
     extern s16 Player_pos_z;
-    u8 *work = (u8 *)obj;
+    NPC_WORK *work = (u8 *)obj;
     struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, *(s16 *)(work + 0x56), (s16)(ahead << 4), 0, 0);
+    Vec_offset_by_heading(&ofs, work->heading, (s16)(ahead << 4), 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&Player_pos);
-    dz = range + (*(u16 *)(work + 0x18) + oz - *(u16 *)&Player_pos_z);
+    dx = range + ((u16)work->x + ox - *(u16 *)&Player_pos);
+    dz = range + ((u16)work->z + oz - *(u16 *)&Player_pos_z);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
@@ -6518,8 +6518,8 @@ s32 Vec_facing_check(void *, s32, M2C_UNK, void *, s32, s32);
 
 /* True when the machine and the player face each other (window 0x1FF each way); the machine's side comes from the
    low two bits of byte 3. */
-s32 Small_obj18_facing_check(void *machine, PLAYER_WORK *player) {
-    return Vec_facing_check(machine + 0x38, ((M2C_FIELD(machine, u8 *, 3) << 0xA) - 0x400) & 0xC00, 0x1FF, &player->x, (s32) player->heading, 0x1FF) & 0xFF;
+s32 Small_obj18_facing_check(SMALL_OBJ18_WORK *machine, PLAYER_WORK *player) {
+    return Vec_facing_check(&machine->x, ((machine->variant << 0xA) - 0x400) & 0xC00, 0x1FF, &player->x, (s32) player->heading, 0x1FF) & 0xFF;
 }
 
 /* Sets the step and the talk state from the talk flags when this actor is the one spoken to. Returns 1 when it is. */
@@ -7148,8 +7148,8 @@ void func_8010E798(void) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010E7B8(u8 *obj) {
-    D_801182EC[obj[0x8]](obj);
+void func_8010E7B8(EFFECT_WORK *obj) {
+    D_801182EC[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect
@@ -10266,8 +10266,8 @@ void Big_actor09_r66_act11(UpdateActor *actor) {
 }
 
 /* Runs the routine for the action byte. */
-void func_801141B8(u8 *obj) {
-    Big_actor09_r66_act_tbl[obj[0x9]](obj);
+void func_801141B8(OBJ_WORK *obj) {
+    Big_actor09_r66_act_tbl[obj->act](obj);
 }
 
 RODATA_FILE(06);
@@ -10583,8 +10583,8 @@ void Big_actor0A_r66_act5(UpdateActor *self) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80114BA0(u8 *obj) {
-    Big_actor0A_r66_act_tbl[obj[0x9]](obj);
+void func_80114BA0(OBJ_WORK *obj) {
+    Big_actor0A_r66_act_tbl[obj->act](obj);
 }
 
 /* Saves last frame's pose, sets the actor up on the first call, then runs the
@@ -10608,7 +10608,7 @@ void Big_actor0A_r66_main(UpdateActor *actor) {
 }
 
 extern void (*Big_actor0B_r7_act_tbl[])(u8 *);
-void func_80115008(u8 *actor, WideFaceAnim *face);
+void func_80115008(OBJ_WORK *actor, WideFaceAnim *face);
 /* Runs the action (byte 9), saves the pose, then animates, or holds the current
    pose while byte 0xD is set, and runs the two face texture lists. */
 void Big_actor0B_r7_main(OBJ_WORK *actor) {
@@ -10699,7 +10699,7 @@ void func_80114FC4(s32 unused, ChannelPair *face, s32 index) {
 
 /* Steps both face tracks one entry a call (0x3FFF holds; 0x7FFF goes back to the start) and, when a
  * track's picture changes, copies that cell (42 x 64; 6 a row) onto its model part. */
-void func_80115008(u8 *actor, WideFaceAnim *face) {
+void func_80115008(OBJ_WORK *actor, WideFaceAnim *face) {
     s16 next;
 
     next = face->frames[0][face->track[0].index + 1];
@@ -10712,7 +10712,7 @@ void func_80115008(u8 *actor, WideFaceAnim *face) {
     }
     face->track[0].frame = face->frames[0][face->track[0].index];
     if (face->track[0].frame != face->track[0].prevFrame) {
-        Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010,
+        Model_part_uv_copy(actor->model, 0x110010,
                       Uv_cell_offset(face->track[0].frame, 0x2A, 0x40, 6));
     }
     face->track[0].prevFrame = face->track[0].frame;
@@ -10727,7 +10727,7 @@ void func_80115008(u8 *actor, WideFaceAnim *face) {
     }
     face->track[1].frame = face->frames[1][face->track[1].index];
     if (face->track[1].frame != face->track[1].prevFrame) {
-        Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012,
+        Model_part_uv_copy(actor->model, 0x130012,
                       Uv_cell_offset(face->track[1].frame, 0x2A, 0x40, 6));
     }
     face->track[1].prevFrame = face->track[1].frame;
@@ -10996,8 +10996,8 @@ void Big_actor0B_r66_act18(OBJ_WORK *actor) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80115888(u8 *obj) {
-    Big_actor0B_r66_act_tbl[obj[0x9]](obj);
+void func_80115888(OBJ_WORK *obj) {
+    Big_actor0B_r66_act_tbl[obj->act](obj);
 }
 
 #include "stage_scene_cast.h"

@@ -2,11 +2,11 @@
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
-#include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_script_state.h"
 #include "stage_thrown_object.h"
@@ -255,10 +255,10 @@ void func_8010089C(void) {
 }
 
 /* Cue routine of a scene: on the cue's first frame the actor of slot 0 goes to action 0. */
-void func_801008A4(void *scene) {
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 9) = 0;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 0xA) = 0;
+void func_801008A4(SCENE_WORK *scene) {
+    if (scene->cue_time == 0) {
+        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
     }
 }
 
@@ -461,10 +461,10 @@ void Scene01_cue_0_12(SCENE_WORK *scene) {
 
 /* Has the shape of a cue routine: on the first frame the actor of slot 3 takes action 3.
    No cue table entry that reaches it was found; probably unused. */
-void func_80100D04(void *scene) {
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x30), s8 *, 9) = 3;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x30), s8 *, 0xA) = 0;
+void func_80100D04(SCENE_WORK *scene) {
+    if (scene->cue_time == 0) {
+        M2C_FIELD((void *)scene->actors[3], s8 *, 9) = 3;
+        M2C_FIELD((void *)scene->actors[3], s8 *, 0xA) = 0;
     }
 }
 
@@ -519,10 +519,10 @@ void Scene01_cue_0_17(SCENE_WORK *scene) {
 }
 
 /* Cue routine of a scene: on the cue's first frame the actor of slot 0 goes to action 0. */
-void func_80100E9C(void *scene) {
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 9) = 0;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 0xA) = 0;
+void func_80100E9C(SCENE_WORK *scene) {
+    if (scene->cue_time == 0) {
+        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
     }
 }
 
@@ -1254,10 +1254,10 @@ void Scene03_cue_2_1(SCENE_WORK *scene) {
 }
 
 /* Cue routine of a scene: on the cue's first frame the actor of slot 0 goes to action 0. */
-void func_80101F44(void *scene) {
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 9) = 0;
-        M2C_FIELD(M2C_FIELD(scene, void **, 0x24), s8 *, 0xA) = 0;
+void func_80101F44(SCENE_WORK *scene) {
+    if (scene->cue_time == 0) {
+        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
+        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
     }
 }
 
@@ -12097,8 +12097,8 @@ void func_80116B5C(void) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80116B7C(u8 *obj) {
-    D_8011CD54[obj[0x8]](obj);
+void func_80116B7C(EFFECT_WORK *obj) {
+    D_8011CD54[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect

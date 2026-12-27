@@ -1,6 +1,6 @@
 #include "common.h"
-#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "auto_draft.h"
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table

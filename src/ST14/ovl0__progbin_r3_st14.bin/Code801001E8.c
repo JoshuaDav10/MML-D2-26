@@ -2,11 +2,11 @@
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
-#include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_channel_pair.h"
 #include "stage_wide_face_anim.h"
@@ -1641,7 +1641,7 @@ void func_80102DB4(u8 *obj) {
     D_80115524[obj[0x8]](obj);
 }
 
-extern void func_80102E88(u8 *);
+extern void func_80102E88(SMALL_OBJ2D_WORK *);
 
 /* First frame of a floor that gives way (variants 1 and 2 of small object 0x2D): sets up the
    matrix and model and runs the action at once. */
@@ -1667,8 +1667,8 @@ void Small_obj2D_floor_init(SMALL_OBJ2D_WORK *actor) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80102E88(u8 *obj) {
-    D_80115530[obj[0x9]](obj);
+void func_80102E88(SMALL_OBJ2D_WORK *obj) {
+    D_80115530[obj->act](obj);
 }
 
 M2C_UNK Small_obj_free();

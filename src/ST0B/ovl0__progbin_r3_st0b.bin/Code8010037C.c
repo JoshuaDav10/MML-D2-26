@@ -3,10 +3,10 @@
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
-#include "rock_neo/player_work.h"
-#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/scene_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "stage_actor_update.h"
 #include "stage_channel_pair.h"
 #include "stage_wide_face_anim.h"
@@ -3840,7 +3840,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_80109C08(struct ACTOR_WORK *, s16, s32);
+s32 func_80109C08(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -5055,21 +5055,21 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tests whether the point `ahead` world units in front of the object is within `range` of the player on both X and Z.
    Height is not looked at. */
-s32 func_80109C08(struct ACTOR_WORK *obj, s16 ahead, s32 range) {
+s32 func_80109C08(NPC_WORK *obj, s16 ahead, s32 range) {
     extern void Vec_offset_by_heading(void *, s32, s32, s32, s32);
     extern s16 Player_pos_z;
-    u8 *work = (u8 *)obj;
+    NPC_WORK *work = (u8 *)obj;
     struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, *(s16 *)(work + 0x56), (s16)(ahead << 4), 0, 0);
+    Vec_offset_by_heading(&ofs, work->heading, (s16)(ahead << 4), 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&Player_pos);
-    dz = range + (*(u16 *)(work + 0x18) + oz - *(u16 *)&Player_pos_z);
+    dx = range + ((u16)work->x + ox - *(u16 *)&Player_pos);
+    dz = range + ((u16)work->z + oz - *(u16 *)&Player_pos_z);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
@@ -9726,8 +9726,8 @@ void func_801134D0(void) {
 }
 
 /* Entry: runs the mode routine. */
-void func_801134F0(u8 *obj) {
-    D_8011BC60[obj[0x8]](obj);
+void func_801134F0(EFFECT_WORK *obj) {
+    D_8011BC60[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect
@@ -12133,12 +12133,12 @@ void func_80118578(EVE_WORK *work) {
 }
 
 /* Turns small object 0x15 by 0x11 a frame (the angle at 0xC). */
-void Small_obj15_v2_spin(SWEEP_WORK *object) {
-    object->xC += 0x11;
+void Small_obj15_v2_spin(SMALL_OBJ_WORK *object) {
+    (*(u16 *)&object->xC) += 0x11;
 }
 
 void func_80118578(EVE_WORK *evp);
-void Small_obj15_v2_spin(SWEEP_WORK *work);
+void Small_obj15_v2_spin(SMALL_OBJ_WORK *work);
 
 /* Small object 0x15 variant 2: still while byte 9 is 0, turning otherwise. */
 void Small_obj15_v2_main(SMALL_OBJ_WORK *object) {

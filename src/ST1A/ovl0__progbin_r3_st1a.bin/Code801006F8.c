@@ -2,11 +2,11 @@
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
-#include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
 #include "stage_npc.h"
@@ -5384,7 +5384,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_8010BEA8(struct ACTOR_WORK *, s16, s32);
+s32 func_8010BEA8(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -6496,18 +6496,18 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_8010BEA8(ACTOR_WORK *actor, s16 ahead, s32 range) {
+s32 func_8010BEA8(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, actor->x56, ahead << 4, 0, 0);
+    Vec_offset_by_heading(&ofs, actor->heading, ahead << 4, 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (actor->x14 + ox - Player_work.x14);
-    dz = range + (actor->x18 + oz - Player_work.x18);
+    dx = range + ((u16)actor->x + ox - Player_work.x14);
+    dz = range + ((u16)actor->z + oz - Player_work.x18);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
@@ -10128,10 +10128,10 @@ void Actor5D_play(OBJ_WORK *obj) {
 
 /* Changes the face script at set cue times of scene part 0x15; at part 0x17 goes to action 1. Setting the
  * previous animation (0xAD) to 0xFF makes the entry restart the animation each frame, which holds its pose. */
-void Actor5D_act0(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
+void Actor5D_act0(ACTOR5D_WORK *actor, SCENE_WORK *scene, s32 work) {
     actor->anim_prev = 0xFF;
-    if (scene[9] == 0x15) {
-        switch (*(s32 *)(scene + 0x10)) {
+    if (scene->part == 0x15) {
+        switch (scene->cue_time) {
         case 0xA:
             Actor5D_face_set(actor, work, 9);
             break;
@@ -10148,7 +10148,7 @@ void Actor5D_act0(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
             Actor5D_face_set(actor, work, 9);
             break;
         }
-    } else if (scene[9] == 0x17 && *(s32 *)(scene + 0x10) == 1) {
+    } else if (scene->part == 0x17 && scene->cue_time == 1) {
         Actor5D_face_set(actor, work, 2);
         actor->act = 1;
         actor->step = 0;
@@ -10157,10 +10157,10 @@ void Actor5D_act0(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
 
 /* Holds the pose and changes the face script at set cue times of scene part 0x17; at part 0x18 goes to
  * action 2. */
-void Actor5D_act1(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
+void Actor5D_act1(ACTOR5D_WORK *actor, SCENE_WORK *scene, s32 work) {
     actor->anim_prev = 0xFF;
-    if (scene[9] == 0x17) {
-        switch (*(s32 *)(scene + 0x10)) {
+    if (scene->part == 0x17) {
+        switch (scene->cue_time) {
         case 0x14:
             Actor5D_face_set(actor, work, 0xB);
             break;
@@ -10192,7 +10192,7 @@ void Actor5D_act1(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
             Actor5D_face_set(actor, work, 0xB);
             break;
         }
-    } else if (scene[9] == 0x18 && *(s32 *)(scene + 0x10) == 1) {
+    } else if (scene->part == 0x18 && scene->cue_time == 1) {
         Actor5D_face_set(actor, work, 1);
         actor->act = 2;
         actor->step = 0;
@@ -10201,11 +10201,11 @@ void Actor5D_act1(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
 
 /* Step 0 holds the pose and alternates face scripts 8 and 1 at set cue times, then at time 0x262 takes
  * animation 2. Step 1 lets it play and at scene part 0x1A takes animation 3 and action 3. */
-void Actor5D_act2(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
+void Actor5D_act2(ACTOR5D_WORK *actor, SCENE_WORK *scene, s32 work) {
     switch (actor->step) {
     case 0:
         actor->anim_prev = 0xFF;
-        switch (*(s32 *)(scene + 0x10)) {
+        switch (scene->cue_time) {
         case 0x32:
         case 0x7D:
         case 0xA0:
@@ -10232,7 +10232,7 @@ void Actor5D_act2(ACTOR5D_WORK *actor, u8 *scene, s32 work) {
         }
         break;
     case 1:
-        if (scene[9] == 0x1A && *(s32 *)(scene + 0x10) == 1) {
+        if (scene->part == 0x1A && scene->cue_time == 1) {
             actor->anim_no = 3;
             Actor5D_face_set(actor, work, 3);
             actor->act = 3;
@@ -10246,7 +10246,7 @@ M2C_UNK Actor5D_face_set(void *, M2C_UNK, M2C_UNK);
 
 /* When the animation has ended, changes the face script; then changes it again in scene part 0x1A, and at
  * part 0x1F goes to action 4. */
-void Actor5D_act3(OBJ_WORK *actor, void *scene, M2C_UNK work) {
+void Actor5D_act3(ACTOR5D_WORK *actor, SCENE_WORK *scene, M2C_UNK work) {
     u8 step;
 
     step = actor->step;
@@ -10259,15 +10259,15 @@ void Actor5D_act3(OBJ_WORK *actor, void *scene, M2C_UNK work) {
         }
         return;
     case 1:
-        if (M2C_FIELD(scene, u8 *, 9) == 0x1A) {
-            if (M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 0x1A) {
+            if (scene->cue_time == 0x1E) {
                 Actor5D_face_set(actor, work, 0xD);
                 return;
             }
             goto block_9;
         }
 block_9:
-        if ((M2C_FIELD(scene, u8 *, 9) == 0x1F) && (M2C_FIELD(scene, s32 *, 0x10) == 1)) {
+        if ((scene->part == 0x1F) && (scene->cue_time == 1)) {
             Actor5D_face_set(actor, work, 2);
             actor->act = 4;
             actor->step = 0U;
@@ -10277,8 +10277,8 @@ block_9:
 }
 
 /* Waits for scene part 0x20, then takes animation 6, moves the shadow back (kind 2) and goes to action 5. */
-void Actor5D_act4(OBJ_WORK *actor, u8 *scene, OBJ_WORK *work) {
-    if (scene[9] == 0x20 && *(s32 *)(scene + 0x10) == 1) {
+void Actor5D_act4(ACTOR5D_WORK *actor, SCENE_WORK *scene, OBJ_WORK *work) {
+    if (scene->part == 0x20 && scene->cue_time == 1) {
         actor->anim_no = 6;
         *(s16 *)&work->kind = 0;
         Actor5D_face_set(actor, (s32)work, 2);
@@ -10290,13 +10290,13 @@ void Actor5D_act4(OBJ_WORK *actor, u8 *scene, OBJ_WORK *work) {
 
 /* Holds the pose and changes the face script at cue times 0xA and 0x1E. Then turns the shadow off in scene
  * part 0x20, and at part 0x21 changes the scale from 0x200 to 0x199, takes animation 6 and goes to action 6. */
-void Actor5D_act5(ACTOR5D_WORK *actor, u8 *scene, OBJ_WORK *work) {
+void Actor5D_act5(ACTOR5D_WORK *actor, SCENE_WORK *scene, OBJ_WORK *work) {
     s32 six;
 
     switch (actor->step) {
     case 0:
         actor->anim_prev = 0xFF;
-        switch (*(s32 *)(scene + 0x10)) {
+        switch (scene->cue_time) {
         case 0xA:
             Actor5D_face_set(actor, (s32)work, 0x10);
             break;
@@ -10309,9 +10309,9 @@ void Actor5D_act5(ACTOR5D_WORK *actor, u8 *scene, OBJ_WORK *work) {
         }
         break;
     case 1:
-        if (scene[9] == 0x20 && *(s32 *)(scene + 0x10) == 0x47) {
+        if (scene->part == 0x20 && scene->cue_time == 0x47) {
             work->xB = 0;
-        } else if (scene[9] == 0x21 && *(s32 *)(scene + 0x10) == 1) {
+        } else if (scene->part == 0x21 && scene->cue_time == 1) {
             *(s32 *)&actor->scale_x = 0x01990199;
             *(s32 *)&actor->scale_z = 0x42100199;
             six = 6;
@@ -10328,10 +10328,10 @@ void Actor5D_act5(ACTOR5D_WORK *actor, u8 *scene, OBJ_WORK *work) {
 
 /* Four steps: at cue time 0x3F takes animation 7; at its frame 0xD holds that frame; changes the face
  * script at set times; at scene part 0x22 goes to action 7, which does nothing. */
-void Actor5D_act6(ACTOR5D_WORK *actor, u8 *scene, OBJ_WORK *work) {
+void Actor5D_act6(ACTOR5D_WORK *actor, SCENE_WORK *scene, OBJ_WORK *work) {
     switch (actor->step) {
     case 0:
-        if (*(s32 *)(scene + 0x10) == 0x3F) {
+        if (scene->cue_time == 0x3F) {
             actor->anim_no = 7;
             *(s16 *)&work->kind = 0;
             actor->step++;
@@ -10346,7 +10346,7 @@ void Actor5D_act6(ACTOR5D_WORK *actor, u8 *scene, OBJ_WORK *work) {
         break;
     case 2:
         actor->anim_prev = 0xFF;
-        switch (*(s32 *)(scene + 0x10)) {
+        switch (scene->cue_time) {
         case 0x50:
             Actor5D_face_set(actor, (s32)work, 0xE);
             break;
@@ -10362,7 +10362,7 @@ void Actor5D_act6(ACTOR5D_WORK *actor, u8 *scene, OBJ_WORK *work) {
         }
         break;
     case 3:
-        if (scene[9] == 0x22 && *(s32 *)(scene + 0x10) == 1) {
+        if (scene->part == 0x22 && scene->cue_time == 1) {
             actor->act = 7;
             actor->step = 0;
         }
@@ -19327,10 +19327,10 @@ void Small_obj26_play(SMALL_OBJ_WORK *obj) {
 
 /* Variant routine driven by the scene's cue: at part 6, 0x3C frames in, turns about Y by 10 a frame up to
    0x500; at part 0xD, 0x14 frames in, turns back to 0. */
-void Small_obj26_swing(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_swing(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x3C) {
+        if (scene->part == 6 && scene->cue_time == 0x3C) {
             obj->act++;
         }
         break;
@@ -19341,7 +19341,7 @@ void Small_obj26_swing(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 0xD && M2C_FIELD(scene, s32 *, 0x10) == 0x14) {
+        if (scene->part == 0xD && scene->cue_time == 0x14) {
             obj->act++;
         }
         break;
@@ -19358,10 +19358,10 @@ void Small_obj26_swing(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 6, 0x3C frames in, turns about Y by -10 a frame down to
    -0x500; at part 0xD, 0x14 frames in, turns back to 0. */
-void Small_obj26_swing_mirror(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_swing_mirror(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x3C) {
+        if (scene->part == 6 && scene->cue_time == 0x3C) {
             obj->act++;
         }
         break;
@@ -19372,7 +19372,7 @@ void Small_obj26_swing_mirror(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 0xD && M2C_FIELD(scene, s32 *, 0x10) == 0x14) {
+        if (scene->part == 0xD && scene->cue_time == 0x14) {
             obj->act++;
         }
         break;
@@ -19390,14 +19390,14 @@ void Small_obj26_swing_mirror(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 void Small_obj26_sprite_queue();
 /* Variant routine driven by the scene's cue: during part 3, queues the red sprite from frame 5 to 0x35,
    and after frame 0x3F raises the turn about Z (0x4E) by 0x10 a frame until it is 0x400, a quarter turn. */
-void Small_obj26_tilt(SMALL_OBJ_WORK *obj, u8 *scene, u16 *anim) {
+void Small_obj26_tilt(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u16 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 3) {
-            if ((u32)(*(s32 *)(scene + 0x10) - 5) < 0x31) {
+        if (scene->part == 3) {
+            if ((u32)(scene->cue_time - 5) < 0x31) {
                 Small_obj26_sprite_queue();
             }
-            if (*(s32 *)(scene + 0x10) == 0x3F) {
+            if (scene->cue_time == 0x3F) {
                 obj->act++;
             }
         }
@@ -19414,10 +19414,10 @@ void Small_obj26_tilt(SMALL_OBJ_WORK *obj, u8 *scene, u16 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 6, 0xE frames in, spawns its effect and squashes to half
    height in 2 frames; at part 6, 0x1E frames in, squashes on to nothing in 16. */
-void Small_obj26_squash_v3(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_squash_v3(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0xE) {
+        if (scene->part == 6 && scene->cue_time == 0xE) {
             Small_obj26_effect_spawn(obj);
             obj->act++;
         }
@@ -19429,7 +19429,7 @@ void Small_obj26_squash_v3(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 6 && scene->cue_time == 0x1E) {
             obj->act++;
         }
         break;
@@ -19446,10 +19446,10 @@ void Small_obj26_squash_v3(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 6, 0xA frames in, spawns its effect and squashes to half
    height in 2 frames; at part 6, 0x1E frames in, squashes on to nothing in 16. */
-void Small_obj26_squash_v4(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_squash_v4(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0xa) {
+        if (scene->part == 6 && scene->cue_time == 0xa) {
             Small_obj26_effect_spawn(obj);
             obj->act++;
         }
@@ -19461,7 +19461,7 @@ void Small_obj26_squash_v4(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 6 && scene->cue_time == 0x1E) {
             obj->act++;
         }
         break;
@@ -19478,10 +19478,10 @@ void Small_obj26_squash_v4(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 5, 8 frames in, spawns its effect and squashes to half
    height in 2 frames; at part 6, 0x1E frames in, squashes on to nothing in 16. */
-void Small_obj26_squash_v5(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_squash_v5(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 5 && M2C_FIELD(scene, s32 *, 0x10) == 8) {
+        if (scene->part == 5 && scene->cue_time == 8) {
             Small_obj26_effect_spawn(obj);
             obj->act++;
         }
@@ -19493,7 +19493,7 @@ void Small_obj26_squash_v5(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 6 && scene->cue_time == 0x1E) {
             obj->act++;
         }
         break;
@@ -19510,10 +19510,10 @@ void Small_obj26_squash_v5(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 6, 0xC frames in, spawns its effect and squashes to half
    height in 2 frames; at part 6, 0x1E frames in, squashes on to nothing in 16. */
-void Small_obj26_squash_v6(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_squash_v6(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0xc) {
+        if (scene->part == 6 && scene->cue_time == 0xc) {
             Small_obj26_effect_spawn(obj);
             obj->act++;
         }
@@ -19525,7 +19525,7 @@ void Small_obj26_squash_v6(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 6 && scene->cue_time == 0x1E) {
             obj->act++;
         }
         break;
@@ -19542,10 +19542,10 @@ void Small_obj26_squash_v6(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 6, 8 frames in, spawns its effect and squashes to half
    height in 2 frames; at part 6, 0x1E frames in, squashes on to nothing in 16. */
-void Small_obj26_squash_v7(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_squash_v7(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x8) {
+        if (scene->part == 6 && scene->cue_time == 0x8) {
             Small_obj26_effect_spawn(obj);
             obj->act++;
         }
@@ -19557,7 +19557,7 @@ void Small_obj26_squash_v7(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 6 && scene->cue_time == 0x1E) {
             obj->act++;
         }
         break;
@@ -19574,10 +19574,10 @@ void Small_obj26_squash_v7(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
 
 /* Variant routine driven by the scene's cue: at part 4, 8 frames in, spawns its effect and squashes to half
    height in 2 frames; at part 6, 0x1E frames in, squashes on to nothing in 16. */
-void Small_obj26_squash_v8(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
+void Small_obj26_squash_v8(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene, u8 *anim) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 4 && M2C_FIELD(scene, s32 *, 0x10) == 8) {
+        if (scene->part == 4 && scene->cue_time == 8) {
             Small_obj26_effect_spawn(obj);
             obj->act++;
         }
@@ -19589,7 +19589,7 @@ void Small_obj26_squash_v8(SMALL_OBJ_WORK *obj, u8 *scene, u8 *anim) {
         }
         break;
     case 2:
-        if (scene[9] == 6 && M2C_FIELD(scene, s32 *, 0x10) == 0x1E) {
+        if (scene->part == 6 && scene->cue_time == 0x1E) {
             obj->act++;
         }
         break;
@@ -19634,13 +19634,13 @@ void Small_obj26_matrix_set(SMALL_OBJ_WORK *obj, u8 *anim) {
 extern u8 *Sprite_queue_alloc(void);
 /* Queues one sprite at the object's point, red: it brightens over the scene cue's frames 5 to 0x15, holds to
    0x26 and dims to 0x35. */
-void Small_obj26_sprite_queue(SMALL_OBJ_WORK *obj, u8 *scene) {
+void Small_obj26_sprite_queue(SMALL_OBJ26_WORK *obj, SCENE_WORK *scene) {
     s16 *position;
     u32 phase;
     u8 *prim;
 
     position = (s16 *)(&obj->x);
-    phase = (u8)(*(s32 *)(scene + 0x10) - 5);
+    phase = (u8)(scene->cue_time - 5);
     prim = Sprite_queue_alloc();
     if (phase < 0x10) {
         *(s32 *)(prim + 4) = (phase << 3) | 0x2E000000;
@@ -20080,10 +20080,10 @@ void Small_obj31_play(SMALL_OBJ_WORK *obj) {
 }
 
 /* Variant routine: 5 frames into part 0x19 of the scene, moves up from y 0x100 to 0, 0x20 a frame. */
-void Small_obj31_rise(SMALL_OBJ_WORK *obj, u8 *scene) {
+void Small_obj31_rise(SMALL_OBJ_WORK *obj, SCENE_WORK *scene) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 0x19 && *(s32 *)(scene + 0x10) == 5) {
+        if (scene->part == 0x19 && scene->cue_time == 5) {
             obj->act++;
         }
         break;
@@ -20098,10 +20098,10 @@ void Small_obj31_rise(SMALL_OBJ_WORK *obj, u8 *scene) {
 }
 
 /* Variant routine: 0x55 frames into part 4 of the scene, moves down by 8 a frame until y is 0x100. */
-void Small_obj31_sink(SMALL_OBJ_WORK *obj, u8 *scene) {
+void Small_obj31_sink(SMALL_OBJ_WORK *obj, SCENE_WORK *scene) {
     switch (obj->act) {
     case 0:
-        if (scene[9] == 4 && *(s32 *)(scene + 0x10) == 0x55) {
+        if (scene->part == 4 && scene->cue_time == 0x55) {
             obj->act++;
         }
         break;
@@ -21210,10 +21210,10 @@ void Small_obj3B_act_settle(SMALL_OBJ_WORK *actor) {
 
 /* Action 1: when the scene reaches part 0xF at cue time 0x258, starts speeding up the
    other way (upward); at time 0x268 the speed stops changing. */
-void Small_obj3B_act_lift(SMALL_OBJ_WORK *actor, u8 *scene) {
+void Small_obj3B_act_lift(SMALL_OBJ_WORK *actor, SCENE_WORK *scene) {
     switch (actor->step) {
     case 0:
-        if (scene[9] == 0xF && *(s32 *)(scene + 0x10) == 0x258) {
+        if (scene->part == 0xF && scene->cue_time == 0x258) {
             actor->xE = 0;
             *(s8 *)&actor->xC = -1;
             actor->xD = 0;
@@ -21221,7 +21221,7 @@ void Small_obj3B_act_lift(SMALL_OBJ_WORK *actor, u8 *scene) {
         }
         break;
     case 1:
-        if (*(s32 *)(scene + 0x10) == 0x268) {
+        if (scene->cue_time == 0x268) {
             actor->xC = 0;
             actor->step++;
         }

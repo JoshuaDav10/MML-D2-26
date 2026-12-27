@@ -3,10 +3,10 @@
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
-#include "rock_neo/player_work.h"
-#include "rock_neo/shot_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/scene_work.h"
+#include "rock_neo/shot_kinds.h"
 #include "stage_face_track.h"
 #include "stage_face_anim.h"
 #include "stage_channel_pair.h"
@@ -271,7 +271,7 @@ void Actor0A_r1_main(UpdateActor *actor) {
 }
 
 void Obj_model_set_extra();
-u8 *Actor12_spawn(u8 *owner, u8 style, s32 data);
+u8 *Actor12_spawn(ACTOR12_WORK *owner, u8 style, s32 data);
 
 typedef struct { s16 x, y, z, pad; } Vec_80100BD0;
 typedef struct { s32 speed, turn; } Motion_80100BD0;
@@ -796,7 +796,7 @@ u8 *Actor_alloc(void);
 /* Takes an actor slot and sets it up as a particle emitter (actor kind 0x12): variant 0 has 3 sources,
    variants 1 and 3 have 6, each with 8 particles. data is the address of the first source point; the next
    sources use the 8-byte points after it. Returns NULL when no slot is free or for any other variant. */
-u8 *Actor12_spawn(u8 *owner, u8 style, s32 data) {
+u8 *Actor12_spawn(ACTOR12_WORK *owner, u8 style, s32 data) {
     OBJ_WORK *effect;
     TrailWork *trail;
     u8 i;
@@ -836,7 +836,7 @@ u8 *Actor12_spawn(u8 *owner, u8 style, s32 data) {
         return NULL;
     }
     trail->alpha = 0x3F;
-    trail->owner = owner[1];
+    trail->owner = owner->id;
     trail->timer = 0;
     for (i = 0; i < trail->count; i++) {
         trail->length[i] = 7;
@@ -2719,8 +2719,8 @@ void func_8010532C(void) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010534C(u8 *obj) {
-    D_8011B0AC[obj[0x8]](obj);
+void func_8010534C(EFFECT_WORK *obj) {
+    D_8011B0AC[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect

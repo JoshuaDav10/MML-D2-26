@@ -1,10 +1,10 @@
 #include "common.h"
 #include "rock_neo/actor_kinds.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/player_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
-#include "rock_neo/obj_work.h"
-#include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_spawn_actor.h"
 #include "stage_npc.h"
@@ -1180,7 +1180,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_80104AC4(struct ACTOR_WORK *, s16, s32);
+s32 func_80104AC4(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -2400,18 +2400,18 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_80104AC4(ACTOR_WORK *actor, s16 ahead, s32 range) {
+s32 func_80104AC4(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, actor->x56, ahead << 4, 0, 0);
+    Vec_offset_by_heading(&ofs, actor->heading, ahead << 4, 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (actor->x14 + ox - Player_work.x14);
-    dz = range + (actor->x18 + oz - Player_work.x18);
+    dx = range + ((u16)actor->x + ox - Player_work.x14);
+    dz = range + ((u16)actor->z + oz - Player_work.x18);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
@@ -3006,7 +3006,7 @@ void Actor0D_r2_main(AnimActor *actor) {
 void Sce_flag_off(s32);
 M2C_UNK Sound_call2(M2C_UNK, void *);
 void Pl_control_return(void *);
-void func_80106048(u8 *);
+void func_80106048(OBJ_WORK *);
 
 typedef struct { s16 x, y, z, pad; } Vec16_80105C08;
 typedef struct { s32 x, y, z, pad; } Vec32_80105C08;
@@ -3176,25 +3176,25 @@ void Actor0D_r2_scene(void *arg) {
 extern M2C_UNK D_8010C9D0;
 
 /* Sets up the talking actor: model, floor height under it and animation 0. */
-void func_80106048(u8 *actor) {
+void func_80106048(OBJ_WORK *actor) {
     s16 floor_y;
 
     M2C_FIELD(actor, s16 *, 0x64) = 0x80;
-    M2C_FIELD(actor, u8 *, 0) |= 2;
-    Obj_model_set((s32) actor, actor + 3);
-    M2C_FIELD(actor, s32 *, 0x158) = 0x02000200;
-    M2C_FIELD(actor, s32 *, 0x15C) = 0x200;
-    M2C_FIELD(actor, s16 *, 0x15E) = 0x4210;
-    M2C_FIELD(actor, s32 *, 0x78) = 0;
+    actor->flags |= 2;
+    Obj_model_set((s32) actor, &actor->variant);
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x200;
+    actor->color = 0x4210;
+    actor->body_box = 0;
     floor_y = Obj_ground_height_get(actor);
-    M2C_FIELD(actor, s16 *, 0x16) = floor_y;
-    M2C_FIELD(actor, s32 *, 0x20) = (s32) (floor_y << 0x10);
-    M2C_FIELD(actor, s16 *, 0x6E) = 0;
-    M2C_FIELD(actor, s16 *, 0xB0) = 0;
-    M2C_FIELD(actor, s16 *, 0xB2) = 0;
-    M2C_FIELD(actor, M2C_UNK **, 0x10) = &D_8010C9D0;
+    actor->y = floor_y;
+    actor->y_fixed = (s32) (floor_y << 0x10);
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
+    actor->examine_box = &D_8010C9D0;
     Obj_anim_set(actor, 0, 0);
-    M2C_FIELD(actor, s8 *, 9) = 0;
+    actor->act = 0;
 }
 
 extern void (*D_8010CA2C[])(AnimActor *);
@@ -4028,7 +4028,7 @@ void Actor16_r2_main(AnimActor *actor) {
     }
 }
 
-void func_80107C24(u8 *actor);
+void func_80107C24(OBJ_WORK *actor);
 
 /* Scene actor, step in byte 8: after flag 0x60F it places the player, says messages
  * 0x49 and 0x4B, each when the flag for its turn is set, then walks off after flag 0x20
@@ -4143,24 +4143,24 @@ void Actor16_r2_scene(void *arg) {
 }
 
 /* Init: model by the variant byte, scale 0x200, on the floor, no body box, life words 0, animation 0. */
-void func_80107C24(u8 *actor) {
+void func_80107C24(OBJ_WORK *actor) {
     s32 floorY;
 
-    *(s16 *)(actor + 0x64) = 0x80;
-    actor[0] |= 2;
-    Obj_model_set((s32)actor, (s32)(actor + 3));
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x200;
-    *(s16 *)(actor + 0x15E) = 0x4210;
-    *(s32 *)(actor + 0x78) = 0;
+    M2C_FIELD(actor, s16 *, 0x64) = 0x80;
+    actor->flags |= 2;
+    Obj_model_set((s32)actor, (s32)(&actor->variant));
+    *(s32 *)&actor->scale_x = 0x02000200;
+    *(s32 *)&actor->scale_z = 0x200;
+    actor->color = 0x4210;
+    actor->body_box = 0;
     floorY = Obj_ground_height_get(actor);
-    *(s16 *)(actor + 0x16) = floorY;
-    *(s32 *)(actor + 0x20) = floorY << 16;
-    *(s16 *)(actor + 0x6E) = 0;
-    *(s16 *)(actor + 0xB0) = 0;
-    *(s16 *)(actor + 0xB2) = 0;
+    actor->y = floorY;
+    actor->y_fixed = floorY << 16;
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
     Obj_anim_set(actor, 0, 0);
-    actor[9] = 0;
+    actor->act = 0;
 }
 
 #include "stage_st03_pose.h"

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
@@ -8,7 +10,7 @@
    heading the caller passes (often the actor's 0x56 plus a head turn). Same result bits:
    2 means the target is ahead, inside the sideways angle. Angles only: nothing tests
    whether something blocks the view. */
-u32 Obj_bearing_flags_heading(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s16 heading) {
+u32 Obj_bearing_flags_heading(u8 *viewer, PLAYER_WORK *target, s16 *shifts, s32 *local, s16 heading) {
     typedef struct {
         s32 m[8];
     } Matrix_80030628;
@@ -35,10 +37,10 @@ u32 Obj_bearing_flags_heading(u8 *viewer, u8 *target, s16 *shifts, s32 *local, s
     matrix.m[5] = 0;
     matrix.m[6] = 0;
     matrix.m[7] = 0;
-    delta.x = *(u16 *)(target + 0x14) - *(u16 *)(viewer + 0x14);
-    delta.y = *(u16 *)(target + 0x16) - *(u16 *)(viewer + 0x16);
+    delta.x = (u16)target->x - *(u16 *)(viewer + 0x14);
+    delta.y = (u16)target->y - *(u16 *)(viewer + 0x16);
     matrix.m[0] = 0x1000;
-    delta.z = *(u16 *)(target + 0x18) - *(u16 *)(viewer + 0x18);
+    delta.z = (u16)target->z - *(u16 *)(viewer + 0x18);
     RotMatrixY(0x800 - heading, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
@@ -134,10 +136,10 @@ void Obj_throw_at(s32 from, s32 to, s16 speed, s16 limit) {
    position (0x14) is not read. Velocity goes into 0x44, acceleration (0x4C) is cleared but
    for gravity in y (0x4E). The flight time goes to target + 0xCA, not the thrower's 0x4A;
    that is what the game does, the reason is unknown. */
-void Obj_throw_at_gravity(u8 *actor, u8 *target, s16 speed, s16 limit, s16 gravity) {
+void Obj_throw_at_gravity(u8 *actor, PLAYER_WORK *target, s16 speed, s16 limit, s16 gravity) {
     void Vec_throw_velocity();
 
-    Vec_throw_velocity(actor + 0x14, target + 0xC4, actor + 0x44, target + 0xCA, speed, limit, gravity);
+    Vec_throw_velocity(actor + 0x14, &target->aim_x, actor + 0x44, (u8 *)target + 0xCA, speed, limit, gravity);
     *(s16 *)(actor + 0x50) = 0;
     *(s16 *)(actor + 0x4C) = 0;
     *(s16 *)(actor + 0x4E) = gravity;
@@ -242,7 +244,7 @@ s16 Vec_throw_pitch(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
 
 /* Aims an object straight at an s16 point: velocity (0x44, 8.8 per frame) at the given
    speed, frames to get there in 0x4A, acceleration (0x4C to 0x50) cleared. */
-void Obj_aim_velocity(u8 *object, s16 *target, s16 speed) {
+void Obj_aim_velocity(SHOT_WORK *object, s16 *target, s16 speed) {
     typedef struct {
         s32 x;
         s32 y;
@@ -255,28 +257,28 @@ void Obj_aim_velocity(u8 *object, s16 *target, s16 speed) {
     s32 distance;
     s32 time;
 
-    delta.x = target[0] - *(s16 *)(object + 0x14);
-    delta.y = target[1] - *(s16 *)(object + 0x16);
-    delta.z = target[2] - *(s16 *)(object + 0x18);
+    delta.x = target[0] - object->x;
+    delta.y = target[1] - object->y;
+    delta.z = target[2] - object->z;
     distance = SquareRoot0(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
     if (distance != 0) {
         velocity.x = (speed * delta.x << 8) / distance;
         velocity.y = (speed * delta.y << 8) / distance;
         velocity.z = (speed * delta.z << 8) / distance;
         time = distance / speed;
-        *(s16 *)(object + 0x44) = velocity.x;
-        *(s16 *)(object + 0x46) = velocity.y;
-        *(s16 *)(object + 0x48) = velocity.z;
-        *(s16 *)(object + 0x4A) = time;
+        object->speed_x = velocity.x;
+        object->speed_y = velocity.y;
+        object->speed_z = velocity.z;
+        M2C_FIELD(object, s16 *, 0x4A) = time;
     } else {
-        *(s16 *)(object + 0x44) = 0;
-        *(s16 *)(object + 0x46) = 0;
-        *(s16 *)(object + 0x48) = 0;
-        *(s16 *)(object + 0x4A) = 0;
+        object->speed_x = 0;
+        object->speed_y = 0;
+        object->speed_z = 0;
+        M2C_FIELD(object, s16 *, 0x4A) = 0;
     }
-    *(s16 *)(object + 0x4C) = 0;
-    *(s16 *)(object + 0x4E) = 0;
-    *(s16 *)(object + 0x50) = 0;
+    object->accel_x = 0;
+    object->accel_y = 0;
+    object->accel_z = 0;
 }
 
 s32 catan(s32, s32);

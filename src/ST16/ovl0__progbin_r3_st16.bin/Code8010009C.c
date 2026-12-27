@@ -739,8 +739,8 @@ void Big_actor06_r49_act_anim_play(OBJ_WORK *actor) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80101264(u8 *obj) {
-    Big_actor06_r49_act_tbl[obj[0x9]](obj);
+void func_80101264(OBJ_WORK *obj) {
+    Big_actor06_r49_act_tbl[obj->act](obj);
 }
 
 typedef struct {
@@ -1220,8 +1220,8 @@ void func_80101CE0(EVE_WORK *work) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80101CE8(u8 *obj) {
-    Big_actor06_r50_act_tbl[obj[0x9]](obj);
+void func_80101CE8(OBJ_WORK *obj) {
+    Big_actor06_r50_act_tbl[obj->act](obj);
 }
 
 #include "stage_st16_vec_80101d24.h"

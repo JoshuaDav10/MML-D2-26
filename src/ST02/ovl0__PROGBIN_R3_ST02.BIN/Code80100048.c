@@ -413,11 +413,11 @@ void Scene04_cue_3_6(SCENE_WORK *scene) {
 }
 
 /* A cue routine that no entry of this scene's cue list names: slot 0 actor to action 4 on frame 0. */
-void func_80100950(void *scene) {
+void func_80100950(SCENE_WORK *scene) {
     void *actor;
 
-    actor = M2C_FIELD(scene, void **, 0x24);
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
+    actor = (void *)scene->actors[0];
+    if (scene->cue_time == 0) {
         M2C_FIELD(actor, s8 *, 9) = 4;
         M2C_FIELD(actor, s8 *, 0xA) = 0;
     }
@@ -699,11 +699,11 @@ extern s16 D_800BBC02;
 
 /* A cue routine that no entry of this scene's cue list names: slot 3 actor to the origin with action 3,
    layer 6 scrolling vertically at -0x80, a rising sprite off the actor every 8th frame. */
-void func_801010D4(void *scene) {
+void func_801010D4(SCENE_WORK *scene) {
     u8 *actor;
 
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0) {
-        actor = M2C_FIELD(scene, u8 **, 0x30);
+    if (scene->cue_time == 0) {
+        actor = scene->actors[3];
         M2C_FIELD(actor, s32 *, 0x1C) = 0;
         M2C_FIELD(actor, s32 *, 0x20) = 0;
         M2C_FIELD(actor, s32 *, 0x24) = 0;
@@ -712,7 +712,7 @@ void func_801010D4(void *scene) {
         D_800BBC02 = -0x80;
     }
     if ((*(u16 *)0x1F800002 & 7) == 7) {
-        Effect07_spawn(M2C_FIELD(scene, u8 **, 0x30), 0x190, -0x64, 0x12C, 1);
+        Effect07_spawn(scene->actors[3], 0x190, -0x64, 0x12C, 1);
     }
 }
 
@@ -1442,7 +1442,7 @@ void Actor0A_r4_act5_set(OBJ_WORK *actor) {
     actor->step++;
 }
 
-void Small_obj0D_spawn(u8 *work, M2C_UNK x, M2C_UNK y, M2C_UNK z);
+void Small_obj0D_spawn(OBJ_WORK *work, M2C_UNK x, M2C_UNK y, M2C_UNK z);
 
 /* Action 5, step 1: z moves 160 and y 10 (downward) a frame. From frame 70 spawns three sprites
    (effect kind 7 variant 0)
@@ -2509,8 +2509,8 @@ void func_80104244(void) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80104264(u8 *obj) {
-    D_80107AB8[obj[0x8]](obj);
+void func_80104264(EFFECT_WORK *obj) {
+    D_80107AB8[obj->mode](obj);
 }
 
 /* One frame of an emitter. When the count at byte 0xB reaches 8 it spawns a piece (effect
@@ -3377,7 +3377,7 @@ u8 *Small_obj_alloc(void);
 
 /* Spawns a small object of kind 0x0D at an offset (x, y, z) from the owner, turned by the owner's heading,
    with colour word 0x808080. */
-void Small_obj0D_spawn(u8 *owner, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
+void Small_obj0D_spawn(OBJ_WORK *owner, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
     s32 matrix[8];
     s32 heading;
     s32 delta0;
@@ -3399,15 +3399,15 @@ void Small_obj0D_spawn(u8 *owner, M2C_UNK x, M2C_UNK y, M2C_UNK z) {
         matrix[5] = 0;
         matrix[6] = 0;
         matrix[7] = 0;
-        heading = *(s16 *)(owner + 0x56);
+        heading = owner->heading;
         matrix[0] = 0x1000;
         RotMatrixY(heading, matrix);
         ApplyMatrixSV(matrix, &offset, (EffectVecS *)(&object->x));
-        delta0 = *(s16 *)(owner + 0x1E);
+        delta0 = M2C_FIELD(owner, s16 *, 0x1E);
         object->x += delta0;
-        delta1 = *(s16 *)(owner + 0x22);
+        delta1 = M2C_FIELD(owner, s16 *, 0x22);
         object->y += delta1;
-        delta2 = *(s16 *)(owner + 0x26);
+        delta2 = M2C_FIELD(owner, s16 *, 0x26);
         object->z += delta2;
         object->color = 0x808080;
     }

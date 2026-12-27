@@ -1,7 +1,7 @@
 #include "common.h"
 #include "rock_neo/actor_kinds.h"
-#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/scene_work.h"
 #include "stage_actor_update.h"
 #include "stage_talk_update.h"
@@ -2875,20 +2875,20 @@ void func_801054A0(void) {
 
 /* Scene cue: once the slot 1 actor is in mode 1, puts slots 1 to 3 in mode 2 (driven by the
    scene). At frame 0x3D hides the player and the slot 0 actor and moves on. */
-void func_801054A8(u8 *scene) {
-    u8 *first = *(u8 **)(scene + 0x28);
+void func_801054A8(SCENE_WORK *scene) {
+    u8 *first = scene->actors[1];
 
     if (first[8] == 1) {
         first[8] = 2;
-        (*(u8 **)(scene + 0x2C))[8] = 2;
-        (*(u8 **)(scene + 0x30))[8] = 2;
+        scene->actors[2][8] = 2;
+        scene->actors[3][8] = 2;
     }
-    if (*(s32 *)(scene + 0x10) == 0x3D) {
+    if (scene->cue_time == 0x3D) {
         s8 mask = ~2;
 
         Sce_cue_next();
         *(u8 *)&Player_work &= mask;
-        **(u8 **)(scene + 0x24) &= mask;
+        *scene->actors[0] &= mask;
     }
 }
 
@@ -3030,15 +3030,15 @@ void func_80105A68(u8 *work) {
 
 /* Scene cue: at frame 0x10 animation 8 for the slot 1 actor and message 0x3F. Once it is over
    (frame 0x20 or later) hides the player and moves on. */
-void func_80105AF0(u8 *scene) {
+void func_80105AF0(SCENE_WORK *scene) {
     PLAYER_WORK *player;
 
-    if (*(s32 *)(scene + 0x10) == 0x10) {
-        (*(u8 **)(scene + 0x28))[0xE] = 8;
-        (*(u8 **)(scene + 0x28))[0xD] = 1;
+    if (scene->cue_time == 0x10) {
+        scene->actors[1][0xE] = 8;
+        scene->actors[1][0xD] = 1;
         MojiTaskExec2(0, 0x3F);
     }
-    if (*(s32 *)(scene + 0x10) >= 0x20 && !(*(s32 *)Moji_flag & 0x08000000)) {
+    if (scene->cue_time >= 0x20 && !(*(s32 *)Moji_flag & 0x08000000)) {
         player = (u8 *)&Player_work;
         player->flags &= 0xFD;
         Sce_cue_next();
@@ -3989,8 +3989,8 @@ void Scene1B_step2(SCENE_WORK *scene) {
 
 /* Scene 0x1B: runs the routine for the scene's step (byte 4), which whoever
    starts the scene picks. Each step is a separate story scene. */
-void func_801074F0(u8 *scene) {
-    D_801245F0[scene[0x4]](scene);
+void func_801074F0(SCENE_WORK *scene) {
+    D_801245F0[scene->step](scene);
 }
 
 /* Scene cue: on frame 0 clears the flag of the chosen place (0x243 + scene byte 6) and opens
@@ -4369,10 +4369,10 @@ extern u8 Scene62_cue_tbl[];
 
 /* Takes the camera, sets the scene's camera script and cue list, spawns its four actors and puts
    the player in the scripted mode. */
-M2C_UNK Scene62_cue_start(void *arg) {
+M2C_UNK Scene62_cue_start(SCENE_WORK *arg) {
     Sce_camera_start(0, 0, 0);
     Sce_camera_script = (M2C_UNK *)Scene62_camera_script;
-    *(u8 **)((u8 *)arg + 0xA4) = Scene62_cue_tbl;
+    arg->cue = Scene62_cue_tbl;
     Sce_actor_spawn((M2C_UNK *)Scene62_actor_tbl);
     Sce_actor_spawn((M2C_UNK *)(Scene62_actor_tbl + 0x14));
     Sce_actor_spawn((M2C_UNK *)(Scene62_actor_tbl + 0x28));
@@ -4392,7 +4392,7 @@ void func_80108170(ENTITY_WORK *work) {
 
 s32 Pl_control_take_try(struct PL_WORK2 *);
 M2C_UNK Moji_task_kill(M2C_UNK);
-M2C_UNK Scene62_cue_start(void *);
+M2C_UNK Scene62_cue_start(SCENE_WORK *);
 void func_80108170(ENTITY_WORK *work);
 extern s8 Sce_area_step;
 
@@ -5212,7 +5212,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_8010BCB0(struct ACTOR_WORK *, s16, s32);
+s32 func_8010BCB0(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -6319,21 +6319,21 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tests whether the point `ahead` world units in front of the object is within `range` of the player on both X and Z.
    Height is not looked at. */
-s32 func_8010BCB0(struct ACTOR_WORK *obj, s16 ahead, s32 range) {
+s32 func_8010BCB0(NPC_WORK *obj, s16 ahead, s32 range) {
     extern void Vec_offset_by_heading(void *, s32, s32, s32, s32);
     extern s16 Player_pos_z;
-    u8 *work = (u8 *)obj;
+    NPC_WORK *work = (u8 *)obj;
     struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; } ofs;
     s32 ox;
     s32 oz;
     s32 dx;
     s32 dz;
 
-    Vec_offset_by_heading(&ofs, *(s16 *)(work + 0x56), (s16)(ahead << 4), 0, 0);
+    Vec_offset_by_heading(&ofs, work->heading, (s16)(ahead << 4), 0, 0);
     ox = ofs.x2;
     oz = ofs.xA;
-    dx = range + (*(u16 *)(work + 0x14) + ox - *(u16 *)&Player_pos);
-    dz = range + (*(u16 *)(work + 0x18) + oz - *(u16 *)&Player_pos_z);
+    dx = range + ((u16)work->x + ox - *(u16 *)&Player_pos);
+    dz = range + ((u16)work->z + oz - *(u16 *)&Player_pos_z);
     if ((u16)dx < (u16)range * 2) {
         if ((u16)dz < (u16)range * 2) {
             return 1;
