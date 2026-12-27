@@ -2318,7 +2318,8 @@ M2C_UNK Big_actor01_r1_free(actor)
     Big_actor_free(actor);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Big_actor01_r1_mode3(void) {
 }
 
@@ -4896,9 +4897,11 @@ void Pl_shot_free(void *);
 void func_8004AC8C(void *, s32);
 void Effect19_fill(ThrownObject *, void *);
 
-/* Handles what a thrown object touched this frame. On the floor it bounces at
-   five eighths of its speed, or stops when it is slow. It makes its sound and
-   a puff of dust with its own sprite. Returns 1 once it has come to rest. */
+/* Checks a thrown shot against the map and handles what it touched. On the floor
+   it bounces at five eighths of its vertical speed and half its ground speed; a
+   slow one stops, and only then is 1 returned. Each touch makes a sound and a
+   small effect, and the speed is turned back from the sides that were hit. In
+   stage 0x0B, touching the floor at height -1 removes it with effect kind 0x19. */
 s16 func_8011239C(ThrownObject *object) {
     s16 landed = 0;
     s32 touched = func_8004B414((void *)object);
@@ -5027,81 +5030,85 @@ s32 Obj_distance(void *, void *);
 typedef struct { u8 b[8]; } Bytes8_80113A3C;
 typedef struct { s32 w[4]; } Words4_80113A3C;
 
-/* Sets up a shot's sprite, then aims its velocity according to its kind. */
-void Shot09_init(u8 *obj) {
+/* First frame of the shot: sets up its picture and takes its motion from the
+   variant. 0 and 3 fly along the given heading (mode 1) with the height speed
+   aimed at a point of the player; 3 is larger, red and has a higher attack value.
+   1 flies forward at a fixed speed (mode 2); 2 takes its speed from the script
+   byte (mode 3). Freed at once if it starts inside the map. Plays a sound. */
+void Shot09_init(u8 *shot) {
     u8 *player = Player_work;
 
-    *(s32 *)(obj + 0x88) = 0x3D08000E;
-    *(s32 *)(obj + 0x8C) = 0x2C808080;
-    *(s32 *)(obj + 0x10) = 0;
-    *(s32 *)(obj + 0x78) = 0;
-    obj[0] |= 0x22;
-    *(s16 *)(obj + 0x90) = *(s16 *)(obj + 0x14) = *(s32 *)(obj + 0x1C) >> 16;
-    *(s16 *)(obj + 0x92) = *(s16 *)(obj + 0x16) = *(s32 *)(obj + 0x20) >> 16;
-    *(s16 *)(obj + 0x94) = *(s16 *)(obj + 0x18) = *(s32 *)(obj + 0x24) >> 16;
-    *(Words4_80113A3C *)(obj + 0x34) = *(Words4_80113A3C *)(obj + 0x1C);
-    *(Bytes8_80113A3C *)(obj + 0x2C) = *(Bytes8_80113A3C *)(obj + 0x14);
-    obj[0x96] = 0xE0;
-    obj[0x97] = 0x20;
-    *(s16 *)(obj + 0x98) = 0x20;
-    obj[0xD] = 0x14;
-    *(s16 *)(obj + 0x9A) = 0;
-    switch (obj[3]) {
+    *(s32 *)(shot + 0x88) = 0x3D08000E;
+    *(s32 *)(shot + 0x8C) = 0x2C808080;
+    *(s32 *)(shot + 0x10) = 0;
+    *(s32 *)(shot + 0x78) = 0;
+    shot[0] |= 0x22;
+    *(s16 *)(shot + 0x90) = *(s16 *)(shot + 0x14) = *(s32 *)(shot + 0x1C) >> 16;
+    *(s16 *)(shot + 0x92) = *(s16 *)(shot + 0x16) = *(s32 *)(shot + 0x20) >> 16;
+    *(s16 *)(shot + 0x94) = *(s16 *)(shot + 0x18) = *(s32 *)(shot + 0x24) >> 16;
+    *(Words4_80113A3C *)(shot + 0x34) = *(Words4_80113A3C *)(shot + 0x1C);
+    *(Bytes8_80113A3C *)(shot + 0x2C) = *(Bytes8_80113A3C *)(shot + 0x14);
+    shot[0x96] = 0xE0;
+    shot[0x97] = 0x20;
+    *(s16 *)(shot + 0x98) = 0x20;
+    shot[0xD] = 0x14;
+    *(s16 *)(shot + 0x9A) = 0;
+    switch (shot[3]) {
     case 3:
-        *(s16 *)(obj + 0x98) = 0x30;
-        *(s32 *)(obj + 0x8C) = 0x2C8080FF;
-        obj[0xD] = 0x28;
+        *(s16 *)(shot + 0x98) = 0x30;
+        *(s32 *)(shot + 0x8C) = 0x2C8080FF;
+        shot[0xD] = 0x28;
     case 0:
-        obj[8] = 1;
-        obj[9] = 0;
-        obj[0xA] = 0;
-        obj[0xB] = 0x78;
-        obj[0xE] = 0;
-        *(s16 *)(obj + 0x44) = (u32)(-rsin(*(s16 *)(obj + 0x64)) * 9) >> 10;
-        *(s16 *)(obj + 0x46) = (*(s16 *)(player + 0x3EA) - *(s16 *)(obj + 0x16)) / ((Obj_distance(obj, player) + 0x24) / 36);
-        *(s16 *)(obj + 0x48) = (u32)(-rcos(*(s16 *)(obj + 0x64)) * 9) >> 10;
-        *(s16 *)(obj + 0x4C) = 0;
-        *(s16 *)(obj + 0x4E) = 0;
-        *(s16 *)(obj + 0x50) = 0;
+        shot[8] = 1;
+        shot[9] = 0;
+        shot[0xA] = 0;
+        shot[0xB] = 0x78;
+        shot[0xE] = 0;
+        *(s16 *)(shot + 0x44) = (u32)(-rsin(*(s16 *)(shot + 0x64)) * 9) >> 10;
+        *(s16 *)(shot + 0x46) = (*(s16 *)(player + 0x3EA) - *(s16 *)(shot + 0x16)) / ((Obj_distance(shot, player) + 0x24) / 36);
+        *(s16 *)(shot + 0x48) = (u32)(-rcos(*(s16 *)(shot + 0x64)) * 9) >> 10;
+        *(s16 *)(shot + 0x4C) = 0;
+        *(s16 *)(shot + 0x4E) = 0;
+        *(s16 *)(shot + 0x50) = 0;
         break;
     case 1:
-        obj[8] = 2;
-        obj[0xB] = 0x3C;
-        obj[9] = 0;
-        obj[0xA] = 0;
-        obj[0xE] = 0;
-        *(s16 *)(obj + 0x44) = 0x200;
-        *(s16 *)(obj + 0x46) = 0;
-        *(s16 *)(obj + 0x48) = 0;
-        *(s16 *)(obj + 0x4C) = 0;
-        *(s16 *)(obj + 0x4E) = 0;
-        *(s16 *)(obj + 0x50) = 0;
-        *(s16 *)(obj + 0x54) = 0;
-        *(s16 *)(obj + 0x58) = 0;
-        *(s16 *)(obj + 0x56) = *(u16 *)(obj + 0x64);
+        shot[8] = 2;
+        shot[0xB] = 0x3C;
+        shot[9] = 0;
+        shot[0xA] = 0;
+        shot[0xE] = 0;
+        *(s16 *)(shot + 0x44) = 0x200;
+        *(s16 *)(shot + 0x46) = 0;
+        *(s16 *)(shot + 0x48) = 0;
+        *(s16 *)(shot + 0x4C) = 0;
+        *(s16 *)(shot + 0x4E) = 0;
+        *(s16 *)(shot + 0x50) = 0;
+        *(s16 *)(shot + 0x54) = 0;
+        *(s16 *)(shot + 0x58) = 0;
+        *(s16 *)(shot + 0x56) = *(u16 *)(shot + 0x64);
         break;
     case 2:
-        obj[8] = 3;
-        obj[0xB] = 0x3C;
-        obj[9] = 0;
-        obj[0xA] = 0;
-        obj[0xE] = 0;
-        *(s16 *)(obj + 0x46) = 0;
-        *(s16 *)(obj + 0x48) = 0;
-        *(s16 *)(obj + 0x4C) = 0;
-        *(s16 *)(obj + 0x4E) = 0;
-        *(s16 *)(obj + 0x50) = 0;
-        *(s16 *)(obj + 0x54) = 0;
-        *(s16 *)(obj + 0x58) = 0;
-        *(s16 *)(obj + 0x44) = *(s8 *)(obj + 0xC) << 4;
-        *(s16 *)(obj + 0x56) = *(u16 *)(obj + 0x64);
+        shot[8] = 3;
+        shot[0xB] = 0x3C;
+        shot[9] = 0;
+        shot[0xA] = 0;
+        shot[0xE] = 0;
+        *(s16 *)(shot + 0x46) = 0;
+        *(s16 *)(shot + 0x48) = 0;
+        *(s16 *)(shot + 0x4C) = 0;
+        *(s16 *)(shot + 0x4E) = 0;
+        *(s16 *)(shot + 0x50) = 0;
+        *(s16 *)(shot + 0x54) = 0;
+        *(s16 *)(shot + 0x58) = 0;
+        *(s16 *)(shot + 0x44) = *(s8 *)(shot + 0xC) << 4;
+        *(s16 *)(shot + 0x56) = *(u16 *)(shot + 0x64);
         break;
     }
-    if (func_80049C24(obj)) {
-        Shot_free(obj);
+    if (func_80049C24(shot)) {
+        Shot_free(shot);
     }
-    *(s32 *)(obj + 0x9C) = 0;
-    Sound_call2(0x1AF, obj + 0x14);
+    *(s32 *)(shot + 0x9C) = 0;
+    Sound_call2(0x1AF, shot + 0x14);
 }
 
 extern u8 D_80116558[];
@@ -5143,11 +5150,11 @@ typedef struct {
     s32 hit;
 } Shot_80113D08;
 
-/* A shot that flies straight, pushed sideways by a steady drift. Each frame
-   it keeps its last position, steps its four-frame picture from the table,
-   moves, and every second frame leaves a trail piece where it was a frame
-   ago. It ends when its life runs out, when it touches the ground or when
-   it has hit something; otherwise it registers itself as a hit box. */
+/* Mode 1: a shot flying at a fixed velocity, with a second x and z term added.
+   Each frame it steps its four-frame picture and moves, and every second frame
+   leaves a trail effect where it was a frame before. It is freed when its life
+   runs out. On entering the map or touching the player it goes to mode 4;
+   otherwise it adds its attack as a hit sphere. */
 void Shot09_play(Shot_80113D08 *shot) {
     Trail_80113D08 *trail;
     s32 stage, next;
@@ -5202,7 +5209,11 @@ void Shot09_play(Shot_80113D08 *shot) {
 extern u8 D_80116558[];
 void Obj_move_by_heading(void *, s32, s32, s32);
 
-/* Move a shot, animate it, leave a trail and check whether it hit something. */
+/* A flying shot whose three speeds are taken relative to its heading. Each frame
+   it steps its four-frame picture and moves, and every second frame leaves a
+   trail effect where it was a frame before. It is freed when its life runs out.
+   On entering the map or touching the player it goes to mode 4; otherwise it adds
+   its attack as a hit sphere. */
 void Shot09_mode2(Projectile *shot) {
     TrailEffect *trail;
     s32 frame;
@@ -5250,7 +5261,11 @@ void Shot09_mode2(Projectile *shot) {
 
 extern u8 D_80116558[];
 
-/* Move a shot, animate it, leave a trail and check whether it hit something. */
+/* A flying shot whose three speeds are taken relative to its heading. Each frame
+   it steps its four-frame picture and moves, and every second frame leaves a
+   trail effect where it was a frame before. It is freed when its life runs out.
+   On entering the map or touching the player it goes to mode 4; otherwise it adds
+   its attack as a hit sphere. */
 void Shot09_mode3(Projectile *shot) {
     TrailEffect *trail;
     s32 frame;

@@ -486,12 +486,13 @@ void Eve_work0E_main(u8 *work) {
     Eve_work0E_mode_tbl[work[0x8]](work);
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void Eve_work0E_init(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 9) = 0;
-    M2C_FIELD(arg0, s8 *, 0xA) = 0;
-    M2C_FIELD(arg0, s8 *, 0xB) = 0;
-    M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
+/* Clears the action, step and side bytes and goes to mode 1. Byte 0xA is the scroll offset and
+   byte 0xB the direction. */
+void Eve_work0E_init(void *work) {
+    M2C_FIELD(work, s8 *, 9) = 0;
+    M2C_FIELD(work, s8 *, 0xA) = 0;
+    M2C_FIELD(work, s8 *, 0xB) = 0;
+    M2C_FIELD(work, u8 *, 8) = (u8) (M2C_FIELD(work, u8 *, 8) + 1);
 }
 
 #include "stage_texture_scroll.h"
@@ -499,31 +500,33 @@ extern ScrollEntry D_8010E230[];
 extern u8 *Draw_buf_now;
 s32 func_8007C8A8(void *, ScrollRect *, s32, s32);
 
-/* Scroll a wrapping texture, at full and half size, by moving video memory. */
+/* While the variant's story flag is set, redraws a scrolling texture: copies the 64-row strip at the
+   table's place to the 64 rows above it, wrapped by the offset, and the same at half size. Byte 0xC: 1 skips
+   the half size copy, 2 skips the full one. The offset then moves by the table's speed; byte 0xB picks the way. */
 void Eve_work0E_play(u8 *work) {
     ScrollRect rect;
-    s32 kind = work[3];
+    s32 variant = work[3];
     s32 scroll = work[0xA];
     ScrollMovePrim *prim;
 
-    if (Sce_flag_test(D_8010E230[kind].flag) == 0) {
+    if (Sce_flag_test(D_8010E230[variant].flag) == 0) {
         return;
     }
     if (M2C_FIELD(work, s8 *, 0xC) != 2) {
         prim = (*(ScrollMovePrim **)0x1F800070)++;
         
-        rect.x = D_8010E230[kind].bigX;
-        rect.y = D_8010E230[kind].bigY + scroll;
+        rect.x = D_8010E230[variant].bigX;
+        rect.y = D_8010E230[variant].bigY + scroll;
         rect.w = 0x10;
         rect.h = 0x40 - scroll;
-        func_8007C8A8(prim, &rect, D_8010E230[kind].bigX, D_8010E230[kind].bigY - 0x40);
+        func_8007C8A8(prim, &rect, D_8010E230[variant].bigX, D_8010E230[variant].bigY - 0x40);
         SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         if (scroll != 0) {
             prim = (*(ScrollMovePrim **)0x1F800070)++;
             
-            rect.y = D_8010E230[kind].bigY;
+            rect.y = D_8010E230[variant].bigY;
             rect.h = scroll;
-            func_8007C8A8(prim, &rect, D_8010E230[kind].bigX, D_8010E230[kind].bigY - scroll);
+            func_8007C8A8(prim, &rect, D_8010E230[variant].bigX, D_8010E230[variant].bigY - scroll);
             SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
@@ -531,25 +534,25 @@ void Eve_work0E_play(u8 *work) {
     if (M2C_FIELD(work, s8 *, 0xC) != 1) {
         prim = (*(ScrollMovePrim **)0x1F800070)++;
         
-        rect.x = D_8010E230[kind].smallX;
-        rect.y = D_8010E230[kind].smallY + scroll;
+        rect.x = D_8010E230[variant].smallX;
+        rect.y = D_8010E230[variant].smallY + scroll;
         rect.w = 8;
         rect.h = 0x20 - scroll;
-        func_8007C8A8(prim, &rect, D_8010E230[kind].smallX, D_8010E230[kind].smallY - 0x20);
+        func_8007C8A8(prim, &rect, D_8010E230[variant].smallX, D_8010E230[variant].smallY - 0x20);
         SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         if (scroll != 0) {
             prim = (*(ScrollMovePrim **)0x1F800070)++;
             
-            rect.y = D_8010E230[kind].smallY;
+            rect.y = D_8010E230[variant].smallY;
             rect.h = scroll;
-            func_8007C8A8(prim, &rect, D_8010E230[kind].smallX, D_8010E230[kind].smallY - scroll);
+            func_8007C8A8(prim, &rect, D_8010E230[variant].smallX, D_8010E230[variant].smallY - scroll);
             SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
     if (work[0xB] != 0) {
-        work[0xA] = (work[0xA] + D_8010E230[kind].speed) & 0x3F;
+        work[0xA] = (work[0xA] + D_8010E230[variant].speed) & 0x3F;
     } else {
-        work[0xA] = (work[0xA] - D_8010E230[kind].speed) & 0x3F;
+        work[0xA] = (work[0xA] - D_8010E230[variant].speed) & 0x3F;
     }
 }
 

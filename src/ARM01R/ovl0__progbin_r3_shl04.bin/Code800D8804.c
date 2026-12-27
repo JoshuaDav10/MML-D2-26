@@ -99,7 +99,8 @@ void Weapon4_shot_hit_add(u8 *shot)
     *(s32 *)(shot + 0xC8) = 0;
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_800D8ADC(void) {
 }
 

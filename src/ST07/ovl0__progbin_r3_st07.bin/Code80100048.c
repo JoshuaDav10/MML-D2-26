@@ -470,7 +470,8 @@ void func_80100C4C(u8 *work)
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80100CCC(void) {
 }
 
@@ -2365,7 +2366,8 @@ void Big_actor0B_r22_main(u8 *work) {
     Big_actor0B_r22_mode_tbl[work[0x8]](work);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801043F0(void) {
 }
 

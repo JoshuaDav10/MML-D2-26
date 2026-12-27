@@ -232,7 +232,8 @@ void func_8010086C(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010089C(void) {
 }
 
@@ -774,7 +775,8 @@ void func_801015C8(u8 *script) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101618(void) {
 }
 
@@ -793,19 +795,23 @@ void func_80101620(u8 *work) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101660(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101668(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101670(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101678(void) {
 }
 
@@ -863,7 +869,8 @@ void func_80101764(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010178C(void) {
 }
 
@@ -895,7 +902,8 @@ void func_8010180C(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010183C(void) {
 }
 
@@ -908,7 +916,8 @@ void func_80101844(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101880(void) {
 }
 
@@ -1093,7 +1102,8 @@ void func_80101B9C(u8 *work) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101D80(void) {
 }
 
@@ -1112,7 +1122,8 @@ void func_80101DAC(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101DDC(void) {
 }
 
@@ -1173,7 +1184,8 @@ void func_80101F44(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80101F74(void) {
 }
 
@@ -2725,7 +2737,8 @@ M2C_UNK func_801044B4(work)
     work[8]++;
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80104524(void) {
 }
 
@@ -7089,10 +7102,13 @@ void func_8010CD60(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010CDA0(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010CDA8(u8 *work) {
     D_8011C440[work[0xa]](work);
 }
@@ -7209,10 +7225,13 @@ void func_8010D144(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x1C) = (s32) (M2C_FIELD(arg0, s32 *, 0x1C) + 0xFFFE4C42);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010D184(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010D18C(u8 *work) {
     D_8011C47C[work[0xa]](work);
 }
@@ -7232,10 +7251,13 @@ void func_8010D210(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010D254(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010D25C(u8 *work) {
     D_8011C48C[work[0xa]](work);
 }
@@ -7275,10 +7297,13 @@ void func_8010D364(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010D3A4(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010D3AC(u8 *work) {
     D_8011C498[work[0xa]](work);
 }
@@ -7314,10 +7339,13 @@ void func_8010D4A0(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010D4F4(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010D4FC(u8 *work) {
     D_8011C4A8[work[0xa]](work);
 }
@@ -7386,10 +7414,13 @@ void func_8010D718(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0xA) = (u8) (M2C_FIELD(arg0, u8 *, 0xA) + 1);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010D760(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010D768(u8 *work) {
     D_8011C4C4[work[0xa]](work);
 }
@@ -7571,10 +7602,13 @@ void func_8010DDFC(void *arg0) {
     Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010DE60(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010DE68(u8 *work) {
     D_8011C6F4[work[0xa]](work);
 }
@@ -7597,7 +7631,8 @@ void func_8010DEEC(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010DF54(void) {
 }
 
@@ -7676,6 +7711,8 @@ void func_8010E1E4(s32 arg0) {
     Vec_fixed_to_short(arg0 + 0x1C, arg0 + 0x14);
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010E20C(u8 *work) {
     D_8011C70C[work[0xa]](work);
 }
@@ -7891,7 +7928,8 @@ M2C_UNK func_8010E928(void *arg) {
     work[8]++;
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010E9BC(void) {
 }
 
@@ -7948,6 +7986,8 @@ void func_8010EB44(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + 0x200000);
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010EBA8(u8 *work) {
     D_8011C7C4[work[0xa]](work);
 }
@@ -8033,6 +8073,8 @@ void func_8010EE7C(void *work) {
     Obj_move_by_heading(work, 0x17, 0, 0);
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010EEA4(u8 *work) {
     D_8011C7E4[work[0xa]](work);
 }
@@ -8051,10 +8093,13 @@ void func_8010EF20(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8010EF74(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8010EF7C(u8 *work) {
     D_8011C7F0[work[0xa]](work);
 }
@@ -8763,7 +8808,8 @@ void Shot0A_free(void) {
     ((void (*)())Shot_free)();
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Shot0A_act0(void) {
 }
 
@@ -9965,7 +10011,8 @@ void func_80113010(u8 *work) {
     D_8011CA10[work[0x9]](work);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8011304C(void) {
 }
 
@@ -10061,6 +10108,8 @@ void func_801131D8(u8 *actor) {
     }
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_80113280(u8 *work) {
     D_8011CA34[work[0xa]](work);
 }
@@ -10090,7 +10139,8 @@ void func_801132EC(u8 *obj) {
     *(u16 *)(obj + 0x3A) = depth >> 16;
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8011334C(void) {
 }
 
@@ -10135,10 +10185,13 @@ void func_8011344C(u8 *actor) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801134A0(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_801134A8(u8 *work) {
     D_8011CA48[work[0xa]](work);
 }
@@ -10147,7 +10200,8 @@ void func_801134E4(u8 *work) {
     D_8011CA58[work[0x9]](work);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80113520(void) {
 }
 
@@ -10168,6 +10222,8 @@ void func_80113544(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x3C) = (s16) (temp_v0 >> 0x10);
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_80113564(u8 *work) {
     D_8011CA68[work[0xa]](work);
 }
@@ -10176,7 +10232,8 @@ void func_801135A0(u8 *work) {
     D_8011CA70[work[0x9]](work);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801135DC(void) {
 }
 
@@ -10221,10 +10278,13 @@ void func_801136D0(u8 *actor) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80113724(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_8011372C(u8 *work) {
     D_8011CA78[work[0xa]](work);
 }
@@ -10250,7 +10310,8 @@ void func_801137A4(void *arg0) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801137FC(void) {
 }
 
@@ -10328,10 +10389,13 @@ void func_80113B2C(void *arg0) {
     M2C_FIELD(arg0, u16 *, 0x3C) = (u16) (M2C_FIELD(arg0, u16 *, 0x3C) + 0x20);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80113B70(void) {
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void func_80113B78(u8 *work) {
     D_8011CAA0[work[0xa]](work);
 }
@@ -10437,7 +10501,8 @@ void func_80113E10(u8 *actor) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80113E9C(void) {
 }
 
@@ -10540,7 +10605,8 @@ void Small_obj05_free(void) {
     Small_obj_free();
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj05_act0(void) {
 }
 
@@ -11399,7 +11465,8 @@ void Small_obj07_mode7(void *arg0) {
     M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj07_mode8(void) {
 }
 
@@ -11909,7 +11976,8 @@ void func_80117094(u8 *emitter) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801171C4(void) {
 }
 
@@ -11999,11 +12067,13 @@ void func_80117368(u8 *actor) {
     actor[9]++;
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801174BC(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801174C4(void) {
 }
 
@@ -12573,7 +12643,8 @@ void func_801184B4(void *arg0) {
     func_80118264(arg0);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80118518(void) {
 }
 

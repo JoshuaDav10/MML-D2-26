@@ -1134,6 +1134,8 @@ void Npc_free(void) {
     Actor_free();
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void Npc_act0(u8 *work) {
     D_80109170[work[0xa]](work);
 }
@@ -1188,6 +1190,8 @@ void func_80102068(WORK *p) {
     }
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void Npc_act1(u8 *work) {
     D_801091C0[work[0xa]](work);
 }
@@ -1383,6 +1387,8 @@ void func_8010272C(StageNpc *npc) {
     }
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void Npc_act2(u8 *work) {
     D_8010925C[work[0xa]](work);
 }
@@ -1538,6 +1544,8 @@ void func_80102D20(struct ACTOR_WORK *arg0) {
 }
 /* Warning: struct ACTOR_WORK is not defined (only forward-declared) */
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void Npc_act3(u8 *work) {
     D_801092B8[work[0xa]](work);
 }

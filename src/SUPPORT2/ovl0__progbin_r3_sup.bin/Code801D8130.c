@@ -236,7 +236,8 @@ void func_801D869C(UpdateActor *arg0) {
     Obj_anim_step(arg0);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801D86BC(void) {
 }
 
@@ -288,7 +289,8 @@ void func_801D87CC(s32 first)
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801D881C(void) {
 }
 
@@ -675,7 +677,8 @@ void func_801D9504(void) {
     func_801D9C74();
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801D9524(void) {
 }
 

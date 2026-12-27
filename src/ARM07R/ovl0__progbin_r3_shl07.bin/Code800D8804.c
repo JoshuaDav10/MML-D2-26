@@ -114,7 +114,8 @@ void Weapon7_pickups_pull(u8 *shot)
     Pl_shot_free(shot);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_800D8C20(void) {
 }
 

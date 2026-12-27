@@ -5601,11 +5601,13 @@ void Small_obj0B_mode4(SinkEffect *fx) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj0B_mode5(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj0B_mode6(void) {
 }
 
@@ -6042,7 +6044,8 @@ void Small_obj1D_free(u8 *actor) {
     Small_obj_free(actor);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj1D_mode3(void) {
 }
 
@@ -6861,7 +6864,8 @@ void Shot00_play(Shot_8011B998 *shot) {
 #undef KIND_8011B998
 #undef TOO_FAR_8011B998
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Shot00_mode2(void) {
 }
 
@@ -6878,7 +6882,8 @@ void func_8011BE3C(void *arg0) {
     Sound_call2(0x141, arg0 + 0x14);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_8011BE6C(void) {
 }
 
@@ -7072,7 +7077,8 @@ void Shot04_free(void) {
     Shot_free();
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Shot04_mode3(void) {
 }
 

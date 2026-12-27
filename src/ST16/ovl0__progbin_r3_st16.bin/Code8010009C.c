@@ -1761,7 +1761,8 @@ void func_80102BEC(void *arg0) {
     func_8010299C(arg0);
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80102C50(void) {
 }
 

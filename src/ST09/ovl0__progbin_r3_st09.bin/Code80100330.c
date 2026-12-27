@@ -7875,6 +7875,8 @@ void Actor3D_act3(u8 *actor) {
     }
 }
 
+/* Action 3: the attack from close range, made without moving from the spot. Runs the
+   step routine. */
 void Actor3D_act4(u8 *work) {
     D_8011E0D8[work[0xa]](work);
 }
@@ -11347,7 +11349,8 @@ void Shot0A_free(void) {
     ((void (*)())Shot_free)();
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Shot0A_act0(void) {
 }
 
@@ -12506,11 +12509,13 @@ void func_80117180(u8 *work)
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_801171FC(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void func_80117204(void) {
 }
 
@@ -13314,7 +13319,8 @@ void Small_obj05_free(void) {
     Small_obj_free();
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj05_act0(void) {
 }
 

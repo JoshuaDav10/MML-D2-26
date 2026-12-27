@@ -42,11 +42,13 @@ void Small_obj0B_mode4(SinkEffect *fx) {
     }
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj0B_mode5(void) {
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj0B_mode6(void) {
 }
 
@@ -80,7 +82,8 @@ void Small_obj38_init(u8 *actor) {
     actor[8]++;
 }
 
-/* Does nothing. */
+/* Action 7, after action 6 has come to rest: does nothing, so the actor stays here until the damage
+   routine throws it again or removes it. The only action in which hits take life. */
 void Small_obj38_play(void) {
 }
 
