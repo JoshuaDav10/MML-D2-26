@@ -447,8 +447,7 @@ void func_80100B88(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80100C94(void) {
 }
 
@@ -596,8 +595,7 @@ void func_80101024(void *arg0) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801010A0(void) {
 }
 
@@ -1718,8 +1716,7 @@ void func_801032A4(u8 *work) {
     D_80115524[work[0x8]](work);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801032E0(void) {
 }
 
@@ -1816,8 +1813,7 @@ void func_801035A8(u8 *actor) {
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801035DC(void) {
 }
 
@@ -1828,8 +1824,7 @@ void func_801035E4(void) {
     Small_obj_free();
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103604(void) {
 }
 
@@ -1897,8 +1892,7 @@ void func_801037E8(void) {
     Small_obj_free();
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_80103808(void) {
 }
 
@@ -6846,8 +6840,7 @@ void func_8010C4B4(u8 *actor) {
     *(u16 *)(actor + 0x46) += *(u16 *)(actor + 0x4E);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_8010C504(void) {
 }
 
@@ -9107,7 +9100,10 @@ s16 func_80110510(ThrownObject *object) {
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))
-/* Accelerates, clamps the speed and moves the object. */
+/* Adds the acceleration (0x4C) to the velocity (0x44), limits each axis to
+   0x6000 either way and moves the 16.16 position. The s16 position is not
+   updated: the last three lines copy it onto itself, as the original does.
+   Declared s32 but returns nothing. */
 s32 func_801107AC(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);

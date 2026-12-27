@@ -236,8 +236,7 @@ void func_801D869C(UpdateActor *arg0) {
     Obj_anim_step(arg0);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801D86BC(void) {
 }
 
@@ -289,8 +288,7 @@ void func_801D87CC(s32 first)
     }
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801D881C(void) {
 }
 
@@ -677,8 +675,7 @@ void func_801D9504(void) {
     func_801D9C74();
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_801D9524(void) {
 }
 

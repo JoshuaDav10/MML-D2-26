@@ -2318,8 +2318,7 @@ M2C_UNK func_8010CB1C(actor)
     Big_actor_free(actor);
 }
 
-/* Empty. This 2-instruction body is the single most duplicated function in
- * the game: 342 instances across the level files. */
+/* Does nothing. */
 void func_8010CBB4(void) {
 }
 
@@ -4958,7 +4957,10 @@ s16 func_8011239C(ThrownObject *object) {
 #define W4A(n) (*(u16 *)((u8 *)object + (n)))
 #define W4S(n) (*(s16 *)((u8 *)object + (n)))
 #define W4L(n) (*(s32 *)((u8 *)object + (n)))
-/* Accelerates, clamps the speed and moves the object. */
+/* Adds the acceleration (0x4C) to the velocity (0x44), limits each axis to
+   0x6000 either way and moves the 16.16 position. The s16 position is not
+   updated: the last three lines copy it onto itself, as the original does.
+   Declared s32 but returns nothing. */
 s32 func_80112638(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);
