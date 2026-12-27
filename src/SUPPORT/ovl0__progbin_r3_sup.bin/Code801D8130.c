@@ -179,12 +179,12 @@ void Support_fixed_model_draw(void) {
     Map_fixed_model_draw(&Support_camera_target, Support_camera_distance, Support_camera_pitch, Support_camera_yaw);
 }
 
-M2C_UNK func_80028F90(M2C_UNK);
+M2C_UNK Actor_model_draw_unclipped(M2C_UNK);
 
 /* Draws the two figures. */
 void Support_figures_draw(void) {
-    func_80028F90(0x801EE000);
-    func_80028F90(0x801EE800);
+    Actor_model_draw_unclipped(0x801EE000);
+    Actor_model_draw_unclipped(0x801EE800);
 }
 
 extern s32 (*Support_figure1_mode_tbl[])();

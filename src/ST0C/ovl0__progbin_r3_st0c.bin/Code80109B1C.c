@@ -432,7 +432,7 @@ void Shot11_examine_talk(SHOT_WORK *shot) {
 }
 
 /* Mode 2: gives the shot's slot back. */
-void func_8010A570(void) {
+void Shot11_examine_free(void) {
     Shot_free();
 }
 
@@ -872,7 +872,7 @@ void Effect0F_resize_fade(StageEffect *effect) {
 }
 
 /* Does nothing. */
-void func_8010B500(EVE_WORK *work) {
+void Small_obj15_v0_act0(EVE_WORK *work) {
 }
 
 /* Action 1 of small object 0x15 variant 0: X up 2 and Y down 1 a frame; next action when Y reaches
@@ -886,7 +886,7 @@ void Small_obj15_v0_act_out(SMALL_OBJ_WORK *object) {
 }
 
 /* Does nothing. */
-void func_8010B54C(EVE_WORK *work) {
+void Small_obj15_v0_act2(EVE_WORK *work) {
 }
 
 /* Action 3 of small object 0x15 variant 0: the way back, until Y is 0 again; then action 0. */
@@ -930,8 +930,8 @@ void Small_obj15_v1_act_back(SMALL_OBJ_WORK *object) {
 }
 
 /* Variant 0 of a small object: runs the routine for its action (byte 9). */
-void func_8010B640(u8 *obj) {
-    Small_obj15_v1_move_tbl[obj[0x9]]();
+void Small_obj15_v1_run(SMALL_OBJ_WORK *obj) {
+    Small_obj15_v1_move_tbl[obj->act]();
 }
 
 /* Does nothing. */

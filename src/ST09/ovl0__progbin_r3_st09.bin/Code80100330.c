@@ -308,7 +308,7 @@ M2C_UNK Sce_cue_update();
 
 /* A cue routine that only keeps the scene going: runs the scene's camera
    script for this frame, then advances the cue clocks. */
-void func_80100AF8(void) {
+void Scene17_cue_0_0(void) {
     Sce_camera_move();
     Sce_cue_update();
 }
@@ -12549,8 +12549,8 @@ void Effect0F_resize_fade(StageEffect *effect) {
 }
 
 /* Entry: runs the mode routine. */
-void func_801170B0(u8 *obj) {
-    Eve_work00_scroll_mode_tbl[obj[0x8]](obj);
+void Eve_work00_scroll_run(EVE_OBJ_WORK *obj) {
+    Eve_work00_scroll_mode_tbl[obj->mode](obj);
 }
 
 #include "stage_event_tables.h"
@@ -12558,7 +12558,7 @@ void func_801170B0(u8 *obj) {
 /* Mode 0 of event work 0x00: finds model 0x50000 (closes itself if it is not loaded), keeps
  * the word at 0x24 of its two records at 0x18 and 0x1C for the play routine, and goes to
  * mode 1. */
-void func_801170EC(EventTableWork *work) {
+void Eve_work00_scroll_init(EventTableWork *work) {
     extern s32 Eve_work00_first_record;
     extern s32 Eve_work00_second_record;
     s32 Model_find(s32);
@@ -12581,7 +12581,7 @@ void func_801170EC(EventTableWork *work) {
 /* Mode 1: slides the texture coordinates in the two kept blocks one texel along u each
  * frame, starting again 64 texels back, and writes the same pair to four places in each
  * (probably the four faces of a scrolling surface). */
-void func_80117180(u8 *work)
+void Eve_work00_scroll_play(u8 *work)
 {
     s32 i;
     u32 *prim;
@@ -12610,11 +12610,11 @@ void func_80117180(u8 *work)
 }
 
 /* Does nothing. */
-void func_801171FC(void) {
+void Eve_work00_scroll_mode2(void) {
 }
 
 /* Does nothing. */
-void func_80117204(void) {
+void Eve_work00_scroll_mode3(void) {
 }
 
 /* Entry: runs the mode routine. */

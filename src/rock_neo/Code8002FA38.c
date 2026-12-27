@@ -5,7 +5,7 @@
    (byte 2) and variant, and gives it the entry's model pointer. Actors (0x20, 0x40) also
    get the joint table (0xF8), joint offsets (0x9C), packed poses (0xA0) and the table of
    animation steps (0x90, from the entry's last word). Returns 1 when found. */
-s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
+s32 Obj_model_entry_set(u8 *object, s32 *list, u8 *variant) {
     typedef struct {
         u8 kind;
         u8 id;
@@ -64,7 +64,7 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
 
 /* Closes every live work slot whose model data lies below 0x80190000, the memory
    that is about to be loaded over. */
-void func_8002FBF4(void) {
+void Obj_free_below_load_area(void) {
     extern u8 Actor_pool[], Big_actor_pool[], Pl_shot_pool[], Shot_pool[];
     extern u8 Effect_pool[], Small_obj_pool[];
     extern s32 Actor_live_bits, Big_actor_live_bits, Pl_shot_live_bits, Shot_live_bits, Small_obj_live_bits;

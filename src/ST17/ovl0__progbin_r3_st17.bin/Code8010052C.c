@@ -2714,12 +2714,12 @@ void Effect00_piece_init(void *record) {
 }
 
 /* Frees the effect record. The argument is passed through to Effect_free untouched. */
-void func_8010532C(void) {
+void Effect00_emitter_mode2(void) {
     Effect_free();
 }
 
 /* Entry: runs the mode routine. */
-void func_8010534C(EFFECT_WORK *obj) {
+void Effect00_emitter_mode_run(EFFECT_WORK *obj) {
     Effect00_emitter_mode_tbl[obj->mode](obj);
 }
 
@@ -2750,7 +2750,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             M2C_FIELD(part, s32 *, 0x28) = work->rise_speed;
             M2C_FIELD(part, u8 **, 0x2C) = work;
             for (i = 0; i < work->pending_runs; i++) {
-                func_8010534C(part);
+                Effect00_emitter_mode_run(part);
             }
             work->pending_runs = 0;
             work->spawn_count = rand() & 3;
@@ -2765,7 +2765,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work);
  * frees the effect. */
 void Effect00_main(EFFECT_WORK *effect) {
     if (effect->variant == 1) {
-        func_8010534C(effect);
+        Effect00_emitter_mode_run(effect);
     } else if (effect->mode != 2) {
         Effect00_emitter_run(effect);
     } else {
@@ -8534,14 +8534,14 @@ void Shot00_frame1(SHOT00_WORK *shot) {
 void Shot00_blast_spawn();
 
 /* Has no code of its own: only calls Shot00_blast_spawn. */
-void func_801103F4(void) {
+void Shot00_hit0_blast(void) {
     Shot00_blast_spawn();
 }
 
 void Shot00_blast_spawn();
 
 /* Has no code of its own: only calls Shot00_blast_spawn. */
-void func_80110414(void) {
+void Shot00_hit1_blast(void) {
     Shot00_blast_spawn();
 }
 
@@ -10101,8 +10101,8 @@ void Effect1A_main(EFFECT_WORK *obj) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80113858(u8 *obj) {
-    Effect1A_v0_mode_tbl[obj[0x8]](obj);
+void Effect1A_v0_run(EFFECT1A_WORK *obj) {
+    Effect1A_v0_mode_tbl[obj->mode](obj);
 }
 
 typedef struct { s16 x, y, z, pad; } Vec_80113894;
@@ -10226,8 +10226,8 @@ void Effect1A_v0_free(EFFECT1A_WORK *effect) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80113BE0(u8 *obj) {
-    Effect1A_v1_mode_tbl[obj[0x8]](obj);
+void Effect1A_v1_run(EFFECT1A_WORK *obj) {
+    Effect1A_v1_mode_tbl[obj->mode](obj);
 }
 
 /* Mode 0 of effect 0x1A variant 1: the number it was spawned with (byte 0xD) moves to byte 0xB, and byte
@@ -12344,7 +12344,7 @@ void Scene34_cue_10_1(SCENE_WORK *scene) {
         Bg_layers = 0;
         Bg_layer1_flags = 0;
         M2C_FIELD(*(void **)&scene->actors[0], s8 *, 9) = 5;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -12362,8 +12362,8 @@ void Scene34_cue_10_2(SCENE_WORK *scene) {
         Bg_layer1_flags = 3;
         Bg_layer1_draw_slot = 6;
         Sce_actor_spawn(&Scene34_actor_b);
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 6;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 6;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
     if (scene->cue_time == 0x7A) {
         Bg_layer0_draw_slot = 6;
@@ -12378,7 +12378,7 @@ void Scene34_cue_10_3(SCENE_WORK *scene) {
         Bg_layers = 0;
         Bg_layer1_flags = 0;
         M2C_FIELD(*(void **)&scene->actors[1], s8 *, 9) = 4;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[1])->step = 0;
         Actor_free((s32)scene->actors[0]);
     }
 }
@@ -12708,8 +12708,8 @@ void Scene35_end(SCENE_WORK *scene) {
    actor. */
 void Scene35_cue_0_0(SCENE_WORK *scene) {
     if (scene->cue_time == 1) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 1;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 8) = 2;
+        ((OBJ_WORK *)scene->actors[0])->act = 1;
+        ((OBJ_WORK *)scene->actors[1])->mode = 2;
     }
 }
 
@@ -12723,7 +12723,7 @@ s32 Scene35_face_step();
 void Scene35_cue_0_1(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
         u8 *actor1 = scene->actors[1];
-        u8 *actor0;
+        OBJ_WORK *actor0;
 
         *(s16 *)(actor1 + 0x14) = 0;
         *(s16 *)(actor1 + 0x16) = -0x400;
@@ -12750,16 +12750,16 @@ void Scene35_cue_0_1(SCENE_WORK *scene) {
         Scene35_face_a_set(0);
         Scene35_face_b_set(0);
         actor0 = scene->actors[0];
-        *(s16 *)(actor0 + 0x14) = -0x1000;
-        *(s16 *)(actor0 + 0x16) = -0x1400;
-        *(s16 *)(actor0 + 0x18) = 0x1000;
-        *(s32 *)(actor0 + 0x1C) = -0x10000000;
-        *(s32 *)(actor0 + 0x20) = -0x14000000;
-        *(s32 *)(actor0 + 0x24) = 0x10000000;
-        *(s16 *)(actor0 + 0x54) = 0;
-        *(s16 *)(actor0 + 0x56) = 0;
-        *(s16 *)(actor0 + 0x58) = 0;
-        actor0[9] = 0;
+        actor0->x = -0x1000;
+        actor0->y = -0x1400;
+        actor0->z = 0x1000;
+        actor0->x_fixed = -0x10000000;
+        actor0->y_fixed = -0x14000000;
+        actor0->z_fixed = 0x10000000;
+        actor0->pitch = 0;
+        actor0->heading = 0;
+        actor0->roll = 0;
+        actor0->act = 0;
         scene->xB = 0;
         scene->cue_step = 0;
     } else if (scene->cue_time == 0x1E) {
@@ -13321,14 +13321,14 @@ void Scene36_area_change(M2C_UNK *unused, s32 room);
    mode, frees slots 2 and 3 and asks for area 3 of the stage. */
 void Scene36_cue_0_3(SCENE_WORK *scene) {
     u8 *actor0 = scene->actors[0];
-    u8 *actor1;
+    OBJ_WORK *actor1;
 
     if (scene->cue_time == 0) {
         *(u8 *)&Player_work |= 2;
         actor0[0] |= 2;
         actor0[8]++;
         actor1 = scene->actors[1];
-        actor1[0] |= 2;
+        actor1->flags |= 2;
         Big_actor_free((s32)scene->actors[2]);
         Actor_free((s32)scene->actors[3]);
         scene->actors[2] = 0;
@@ -13339,11 +13339,11 @@ void Scene36_cue_0_3(SCENE_WORK *scene) {
 
 /* Cue routine: on its first frame moves the slot 0 actor to its next mode. */
 void Scene36_cue_0_4(SCENE_WORK *scene) {
-    void *actor0;
+    OBJ_WORK *actor0;
 
     if (scene->cue_time == 0) {
         actor0 = (void *)scene->actors[0];
-        M2C_FIELD(actor0, u8 *, 0x8) = (u8) (M2C_FIELD(actor0, u8 *, 0x8) + 1);
+        actor0->mode++;
     }
 }
 
@@ -13458,11 +13458,11 @@ extern M2C_UNK Scene36_cue_1_1_spawn;
 /* Cue routine, first frame: hides the slot 1 actor, spawns another scene actor and asks for area 0 of the
    stage. */
 void Scene36_cue_1_1(SCENE_WORK *scene) {
-    u8 *actor1Flags;
+    OBJ_WORK *actor1Flags;
 
     if (scene->cue_time == 0) {
         actor1Flags = scene->actors[1];
-        *actor1Flags &= 0xFD;
+        actor1Flags->flags &= 0xFD;
         Sce_actor_spawn(&Scene36_cue_1_1_spawn);
         Scene36_area_change(&Area_change_work, 0);
     }
@@ -13500,7 +13500,7 @@ void Scene36_area_change(M2C_UNK *unused, s32 room);
    and asks for area 3 of the stage. 200 frames in, holds off skipping and starts the screen fade to black
    (0xA). */
 void Scene36_cue_1_5(SCENE_WORK *scene) {
-    void *actor1;
+    OBJ_WORK *actor1;
 
     if (scene->cue_time == 0) {
         Big_actor_free((s32)scene->actors[2]);
@@ -13510,13 +13510,13 @@ void Scene36_cue_1_5(SCENE_WORK *scene) {
         Big_actor_free((s32)scene->actors[4]);
         actor1 = (void *)scene->actors[1];
         scene->actors[4] = 0;
-        M2C_FIELD(actor1, s16 *, 0x16) = -0x100;
-        M2C_FIELD(actor1, s16 *, 0x14) = 0;
-        M2C_FIELD(actor1, s16 *, 0x18) = 0;
-        M2C_FIELD(actor1, s32 *, 0x1C) = 0;
-        M2C_FIELD(actor1, s32 *, 0x20) = 0xFF000000;
-        M2C_FIELD(actor1, s32 *, 0x24) = 0;
-        M2C_FIELD(actor1, u8 *, 0) = (u8) (M2C_FIELD(actor1, u8 *, 0) | 2);
+        actor1->y = -0x100;
+        actor1->x = 0;
+        actor1->z = 0;
+        actor1->x_fixed = 0;
+        actor1->y_fixed = 0xFF000000;
+        actor1->z_fixed = 0;
+        actor1->flags = (u8) (actor1->flags | 2);
         Scene36_area_change(&Area_change_work, 3);
     }
     if (scene->cue_time == 0xC8) {
@@ -13747,7 +13747,7 @@ extern M2C_UNK Scene37_cue_0_3_emit_pos;
    second frame and moves the slot 3 actor on at frame 20. Draws the flicker each frame. */
 void Scene37_cue_0_3(SCENE_WORK *scene) {
     s32 time;
-    void *actor3;
+    OBJ_WORK *actor3;
 
     time = scene->cue_time;
     switch (time) {                              /* irregular */
@@ -13761,7 +13761,7 @@ void Scene37_cue_0_3(SCENE_WORK *scene) {
         break;
     case 20:
         actor3 = (void *)scene->actors[3];
-        M2C_FIELD(actor3, u8 *, 8) = (u8) (M2C_FIELD(actor3, u8 *, 8) + 1);
+        actor3->mode++;
         break;
     }
     Scene37_flicker_draw();

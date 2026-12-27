@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/player_work.h"
 
 /* Keep these routines in link order. */
 /* Runs the map trigger that an object is in or facing and returns its kind, 0 for none. For objects of class 0 (the
@@ -65,7 +66,7 @@ s32 Map_trigger_run(void *arg) {
     extern u8 Map_msg_kind47_tbl[], Map_msg_kind68_tbl[], Map_msg_base_tbl[], Map_msg_kind56_tbl[];
     extern u8 Map_msg_kind59_tbl[], Map_msg_kind44_tbl[], Map_msg_kind96_tbl[];
     s32 Map_trigger_find();
-    s32 Pl_talk_input_check(u8 *);
+    s32 Pl_talk_input_check(PLAYER_WORK *);
     s32 Sce_exit_lock_message(u16 *);
     s32 Sce_exit_event_try(s16 *);
     s32 Sce_flag_test();
@@ -449,16 +450,16 @@ s32 Map_trigger_find(void *arg, s32 *body_box, void *found) {
 
 /* Tests whether the player pressed the talk key this frame while standing, walking or turning, with no object
    already examined and Pl_arm_busy_check false. 0 for a null player. */
-s32 Pl_talk_input_check(u8 *player) {
+s32 Pl_talk_input_check(PLAYER_WORK *player) {
     s32 Pl_arm_busy_check();
 
     if (player != 0) {
-        u32 action = player[9];
-        s32 examined = *(s32 *)(player + 0x184);
-        u16 pressed = *(u16 *)(player + 0x11E);
+        u32 action = player->act;
+        s32 examined = (s32)player->examine_obj;
+        u16 pressed = player->keys_pressed;
 
         if (examined == 0 && (action < 2 || action == 4)) {
-            if ((*(u16 *)(player + 0x136) & pressed) && !Pl_arm_busy_check()) {
+            if ((player->key_examine & pressed) && !Pl_arm_busy_check()) {
                 return 1;
             }
         }

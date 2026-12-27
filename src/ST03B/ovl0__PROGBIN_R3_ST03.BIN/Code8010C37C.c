@@ -2305,12 +2305,12 @@ void Effect00_piece_init(void *record) {
 }
 
 /* Frees the effect record. The argument is passed through to Effect_free untouched. */
-void func_8010FB18(void) {
+void Effect00_free(void) {
     Effect_free();
 }
 
 /* Entry: runs the mode routine of byte 8. */
-void func_8010FB38(EFFECT_WORK *actor) {
+void Effect00_v1_mode_run(EFFECT_WORK *actor) {
     Effect00_v1_mode_tbl[actor->mode]();
 }
 
@@ -2341,7 +2341,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             M2C_FIELD(part, s32 *, 0x28) = work->rise_speed;
             M2C_FIELD(part, u8 **, 0x2C) = work;
             for (i = 0; i < work->pending_runs; i++) {
-                func_8010FB38(part);
+                Effect00_v1_mode_run(part);
             }
             work->pending_runs = 0;
             work->spawn_count = rand() & 3;
@@ -2355,7 +2355,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work);
  * those every few frames, and is freed when its mode is set to 2. */
 void Effect00_main(EFFECT_WORK *work) {
     if (work->variant == 1) {
-        func_8010FB38(work);
+        Effect00_v1_mode_run(work);
     } else if (work->mode != 2) {
         Effect00_emitter_run(work);
     } else {

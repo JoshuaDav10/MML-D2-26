@@ -1929,7 +1929,7 @@ void Map_draw(void) {
 void Map_blocks_draw(void)
 {
     extern void Map_block_list_draw();
-    extern void func_800267AC();
+    extern void Map_block_list_draw_copy();
 
     switch (*(u8 *)0x1F800075) {
     default:
@@ -1945,13 +1945,13 @@ void Map_blocks_draw(void)
         break;
     case 2:
         *(u16 *)0x1F800004 = 0;
-        func_800267AC(0x8015BC00, 2);
-        func_800267AC(0x8015BD00, 2);
+        Map_block_list_draw_copy(0x8015BC00, 2);
+        Map_block_list_draw_copy(0x8015BD00, 2);
         break;
     case 3:
         *(u16 *)0x1F800004 = 0;
-        func_800267AC(0x8015BC00, 3);
-        func_800267AC(0x8015BD00, 3);
+        Map_block_list_draw_copy(0x8015BC00, 3);
+        Map_block_list_draw_copy(0x8015BD00, 3);
         break;
     }
 }
@@ -3379,7 +3379,7 @@ void Map_faces_draw_dark(u32 *group) {
 #define CORNER ((SVec_8002466C *)0x1F800198)
 #define UV ((u8 *)0x1F800188)
 /* A second copy of Map_face_split. No C code calls it. */
-Packet_8002466C *func_8002626C(void) {
+Packet_8002466C *Map_face_split_copy(void) {
     Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
     SVec_8002466C mid[3];
     s32 opz;
@@ -3526,7 +3526,7 @@ typedef struct {
 typedef struct { s32 x, y, z, pad; } Vec_800267AC;
 
 /* A second copy of Map_block_list_draw, used by draw modes 2 and 3. */
-void func_800267AC(s32 *bitmap, s32 pass) {
+void Map_block_list_draw_copy(s32 *bitmap, s32 pass) {
     extern Drawers_800267AC D_80089888;
     Scratch_800267AC *scratch = (Scratch_800267AC *)0x1F800100;
     s32 *visible;
@@ -3581,10 +3581,10 @@ void func_800267AC(s32 *bitmap, s32 pass) {
     } while (cell < end);
 }
 
-/* The form of Map_model_sides_draw that draws through func_80026B04. */
-void func_8002694C(u8 *node, s32 depth)
+/* The form of Map_model_sides_draw that draws through Map_faces_draw_copy. */
+void Map_model_sides_draw_copy(u8 *node, s32 depth)
 {
-    extern void func_80026B04();
+    extern void Map_faces_draw_copy();
     s32 count;
 
     count = node[0];
@@ -3595,29 +3595,29 @@ void func_8002694C(u8 *node, s32 depth)
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
-            func_80026B04(node);
-            func_80026B04(node + 0x18);
+            Map_faces_draw_copy(node);
+            Map_faces_draw_copy(node + 0x18);
         } else {
-            func_80026B04(node + 0x10);
-            func_80026B04(node + 0x18);
+            Map_faces_draw_copy(node + 0x10);
+            Map_faces_draw_copy(node + 0x18);
         }
     } else {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
-            func_80026B04(node);
-            func_80026B04(node + 8);
+            Map_faces_draw_copy(node);
+            Map_faces_draw_copy(node + 8);
         } else {
-            func_80026B04(node + 8);
-            func_80026B04(node + 0x10);
+            Map_faces_draw_copy(node + 8);
+            Map_faces_draw_copy(node + 0x10);
         }
     }
-    func_80026B04(node + 0x20);
+    Map_faces_draw_copy(node + 0x20);
     if (*(s32 *)0x1F8001BC >= depth) {
-        func_80026B04(node + 0x28);
+        Map_faces_draw_copy(node + 0x28);
     }
 }
 
-/* The form of Map_model_draw that draws through func_80026B04. */
-void func_80026A78(u32 *group) {
+/* The form of Map_model_draw that draws through Map_faces_draw_copy. */
+void Map_model_draw_copy(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
     u32 count;
@@ -3633,7 +3633,7 @@ void func_80026A78(u32 *group) {
     i = 0;
     child = (u8 *)group + (words * 4 + 4);
     do {
-        func_80026B04((u32 *)child);
+        Map_faces_draw_copy((u32 *)child);
         i += 2;
         child += 8;
     } while (i < count);
@@ -3724,7 +3724,7 @@ typedef struct {
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
 /* A second copy of Map_faces_draw (the same steps), used by draw mode 3. */
-void func_80026B04(u32 *group) {
+void Map_faces_draw_copy(u32 *group) {
     Scratch_80026B04 *scratch = (Scratch_80026B04 *)0x1F800100;
     s32 unused[2];
     s32 opz;

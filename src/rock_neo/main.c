@@ -360,7 +360,7 @@ long Debug_exception_screen(void) {
     void Debug_address_step(s32 *);
     void Debug_dump_print(u8 *, u32);
     void Debug_print(s32, void *, ...);
-    void func_80020A40(void);
+    void Debug_exception_word_clear(void);
     Names_8001246C names = Debug_exception_name_tbl;
     s32 address[2];
     Tcb_8001246C saved;
@@ -396,7 +396,7 @@ long Debug_exception_screen(void) {
     Disp_buffer_tbl[1].draw.dfe = 1;
     Screen_freeze_flag = 0;
     page = 0;
-    func_80020A40();
+    Debug_exception_word_clear();
     code = (cause >> 2) & 0xF;
     while (1) {
         s32 buf;

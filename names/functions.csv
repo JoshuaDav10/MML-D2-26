@@ -1,0 +1,642 @@
+archive,old,new,what,sure
+ST00,func_8010190C,Scene02_cue_run,runs the current cue routine unless the cue list ended,yes
+ST00,func_80116B5C,Effect00_free,frees the effect record,yes
+ST00,func_80116B7C,Effect00_v1_mode_run,runs the mode routine from the v1 mode table,yes
+ST02,func_801010D4,Scene04_unused_actor3_rise,unused cue that moves slot 3 actor and spawns rising sprites,yes
+ST02,func_801037D4,Big_actor06_r4_unused_anim7,unused step that starts animation 7 with a count of 90,yes
+ST02,func_80103818,Big_actor06_r4_unused_pose_wait,unused step that counts down until pose 1C shows,yes
+ST02,func_80103850,Big_actor06_r4_unused_count_end,unused step that counts down then advances a linked object,yes
+ST02,func_80104244,Effect00_free,frees the effect record,yes
+ST02,func_80104264,Effect00_v1_mode_run,runs the mode routine from the v1 mode table,yes
+ST03,func_801018F8,St03_area8_flag1FF_set,area routine that only sets story flag 1FF,yes
+ST03,func_8010FB18,Effect00_free,frees the effect record,yes
+ST03,func_8010FB38,Effect00_v1_mode_run,runs the mode routine from the v1 mode table,yes
+ST03B,func_801018F8,St03_area8_flag1FF_set,area routine that only sets story flag 1FF,yes
+ST03B,func_8010FB18,Effect00_free,frees the effect record,yes
+ST03B,func_8010FB38,Effect00_v1_mode_run,runs the mode routine from the v1 mode table,yes
+ST04,func_80101B24,St04_area0_flag1FF_set,area routine that only sets story flag 1FF,yes
+ST04,func_80104AC4,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST04,func_80104B6C,Actor00_r1_mode_run,runs the mode routine of actor 00,yes
+ST04,func_80104E08,Actor00_r1_trap_free,trap mode 2 frees the actor,yes
+ST04,func_801051EC,Actor_talk_init,sets up the talking actor model floor height and animation,yes
+ST04,func_8010528C,Actor_talk_examine_check,starts the talk camera shot when the player examines the actor,yes
+ST04,func_80106048,Actor0D_r2_scene_init,Sets up the talking actor with model and floor height and animation 0,yes
+ST04,func_80106568,Actor0F_r2_scene_init,Sets up the talking actor with model and floor height and animation 0,yes
+ST04,func_80107C24,Actor16_r2_scene_init,Sets up the talking actor with model and floor height and animation 0,yes
+ST04,func_80109218,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST04B,func_80101B24,St04_area0_flag1FF_set,area routine that only sets story flag 1FF,yes
+ST04B,func_80104AC4,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST04B,func_80104B6C,Actor00_r1_mode_run,runs the mode routine of actor 00,yes
+ST04B,func_80104E08,Actor00_r1_trap_free,trap mode 2 frees the actor,yes
+ST04B,func_801051EC,Actor_talk_init,sets up the talking actor model floor height and animation,yes
+ST04B,func_8010528C,Actor_talk_examine_check,starts the talk camera shot when the player examines the actor,yes
+ST04B,func_80106048,Actor0D_r2_scene_init,Sets up the talking actor with model and floor height and animation 0,yes
+ST04B,func_80106568,Actor0F_r2_scene_init,Sets up the talking actor with model and floor height and animation 0,yes
+ST04B,func_80107C24,Actor16_r2_scene_init,Sets up the talking actor with model and floor height and animation 0,yes
+ST04B,func_80109218,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST05,func_801013E0,Scene05_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST05,func_80101BE4,Scene06_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST05,func_80101FC0,Scene06_cue_area3_reset,Changes to area 3 and resets the slot 2 actor and dim tile,yes
+ST05,func_80102008,Scene06_cue_trio_spin,Changes to area 1 and spins slots 4 to 6 with the dim tile on,yes
+ST05,func_801020B4,Scene06_cue_trio_remove,Changes to area 3 and removes slots 4 to 6 and turns the dim tile off,yes
+ST05,func_80102130,Scene06_cue_actor2_step2,Sets the slot 2 actor to action 0 step 2,yes
+ST05,func_80102150,Scene06_cue_actor2_step3,Sets the slot 2 actor to step 3,yes
+ST05,func_8010216C,Scene06_cue_actor2_step4,Sets the slot 2 actor to step 4,yes
+ST05,func_80102188,Scene06_cue_actor0_act1,Hides the slot 2 actor and starts action 1 of slot 0 in area 1,yes
+ST05,func_801021D4,Scene06_cue_actor0_act4,Sets the slot 0 actor to action 4 at frame 0x19,yes
+ST05,func_80102374,Scene06_cue_actor0_act5,Sets the slot 0 actor to action 5 and keeps the player face at 0,yes
+ST05,func_8010249C,Scene06_cue_actor0_act7,Hides the player and later sets the slot 0 actor to action 7,yes
+ST05,func_80102854,Scene06_cue_actor2_part_next,Asks the slot 2 big actor for its next part and later frees it,yes
+ST05,func_801036C8,Scene07_cue_actor_spawn,Advances the slot 0 actor and spawns one actor when asked,yes
+ST05,func_801068F4,Scene58_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST05,func_801100BC,Actor00_r1_trap_free,trap mode 2 frees the actor,yes
+ST05,func_801100DC,Actor05_r3_act_anim0,Action 0 sets animation 0 once,yes
+ST05,func_801100FC,Actor05_r3_act_anim13,Action 1 plays animation 0x13 then goes to action 4,yes
+ST05,func_80110154,Actor05_r3_act_anim11,Action 2 plays animation 0x11 then sets story flag 0x61F,yes
+ST05,func_801101C0,Actor05_r3_act_anim12,Action 3 plays animation 0x12 then returns to animation 0,yes
+ST05,func_80110344,Actor05_r3_act_talk,Talking animation driven by the text system flag,yes
+ST05,func_801171D0,Actor26_r3_talk_try,Starts the talk camera shot when the player examines the actor,yes
+ST05,func_8012354C,Shot11_path_free,Gives the path shot slot back,yes
+ST05,func_80124474,Shot11_examine_free,Gives the examine shot slot back,yes
+ST05,func_801253EC,Shot1F_follow_mode_next,Moves the object on to the next mode,guess
+ST05,func_80128D08,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST06,func_80101A38,Scene0B_cue_0_0,Cue routine 0 part 0 of scene 0x0B,yes
+ST06,func_80102124,Scene0D_cue_0_0,Cue routine 0 part 0 of scene 0x0D,yes
+ST06,func_801033F8,Scene11_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST06,func_80103F34,Scene13_cue_0_0,Cue routine 0 part 0 of scene 0x13: does nothing,yes
+ST06,func_801043F4,Scene13_cue_1_3,Cue routine 1 part 3 of scene 0x13: does nothing,yes
+ST06,func_801045AC,Scene13_cue_2_1,Cue routine 2 part 1 of scene 0x13: does nothing,yes
+ST06,func_80104D20,Scene13_cue_10_0,Cue routine 10 part 0 of scene 0x13: does nothing,yes
+ST06,func_801052E8,Scene13_cue_11_5,Cue routine 11 part 5 of scene 0x13: does nothing,yes
+ST06,func_801054A8,Scene13_cue_2_2_unused,Unreached copy of cue 2 2 that sets slots 1 to 3 to mode 2 then hides the player,guess
+ST06,func_80105548,Scene13_cue_2_3_unused,Unreached copy of cue 2 3 that plays message 0x37,guess
+ST06,func_801055D0,Scene13_cue_2_4_unused,Unreached copy of cue 2 4 that plays message 0x38,guess
+ST06,func_80105680,Scene13_cue_2_5_unused,Unreached copy of cue 2 5 that plays message 0x41,guess
+ST06,func_80105730,Scene13_cue_2_6_unused,Unreached copy of cue 2 6 that plays message 0x42,guess
+ST06,func_801057B8,Scene13_cue_2_7_unused,Unreached copy of cue 2 7 that plays message 0x43,guess
+ST06,func_80105840,Scene13_cue_2_8_unused,Unreached copy of cue 2 8 that turns the player and plays message 0x3C,guess
+ST06,func_801059A0,Scene13_cue_2_9_unused,Unreached copy of cue 2 9 that walks the slot 3 actor with message 0x3D,guess
+ST06,func_80105A68,Scene13_cue_2_10_unused,Unreached copy of cue 2 10 that plays message 0x3E,guess
+ST06,func_80105AF0,Scene13_cue_2_11_unused,Unreached copy of cue 2 11 that plays message 0x3F then hides the player,guess
+ST06,func_80105B8C,Scene13_cue_2_12_unused,Unreached copy of cue 2 12 that plays message 0x40,guess
+ST06,func_80105C14,Scene13_cue_next_unused,Unreached cue that moves straight on to the next cue,guess
+ST06,func_80105CE0,Scene13_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST06,func_80106720,Scene1A_player_script_run,Runs the scene's player script and rounds the positions,yes
+ST06,func_801067BC,Scene1A_cue_0_3,Cue routine 0 part 3 of scene 0x1A: does nothing,yes
+ST06,func_801067C4,Scene1A_cue_0_1,Cue routine 0 part 1 of scene 0x1A: does nothing,yes
+ST06,func_8010687C,Scene1A_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST06,func_801074F0,Scene1B_main,Runs the routine for the scene's step,yes
+ST06,func_80107B54,Scene59_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST06,func_80107F1C,Scene62_cue_0_0,Cue routine 0 part 0 of scene 0x62: does nothing,yes
+ST06,func_80108074,Scene62_player_script_run,Runs the scene's player script and rounds the positions,yes
+ST06,func_80108170,Scene62_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST06,func_8010BCB0,Npc_ahead_near_player,Tests whether a point ahead of the object is near the player,yes
+ST06,func_8010CF08,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST06,func_8010E0E0,Actor14_r2_v0_run,Runs the variant 0 mode routine,yes
+ST06,func_8011448C,Actor2D_v0_run,Runs the variant 0 mode routine and the mesh swap,yes
+ST06,func_8011BEC8,Shot00_hit0_blast,Hit handler 0 spawns the shot blast,yes
+ST06,func_8011BEE8,Shot00_hit1_blast,Hit handler 1 spawns the shot blast,yes
+ST06,func_8011F968,Shot11_path_free,Gives the path shot slot back,yes
+ST06,func_80120890,Shot11_examine_free,Gives the examine shot slot back,yes
+ST07,func_801043F0,Small_obj14_act0,Entry 0 of Small_obj14_act_tbl: does nothing,yes
+ST08,func_80102320,Scene55_cue_0_0,Cue routine 0 part 0 of scene 0x55: does nothing,yes
+ST08,func_801054FC,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST08,func_80107180,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST08,func_8010AD74,Shot11_path_free,Gives the path shot slot back,yes
+ST08,func_8010BC9C,Shot11_examine_free,Gives the examine shot slot back,yes
+ST08,func_8010E260,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST09,func_80100AF8,Scene17_cue_0_0,Cue routine 0 part 0 of scene 0x17,yes
+ST09,func_801170B0,Eve_work00_scroll_run,Runs the scroll work's mode routine,yes
+ST09,func_801170EC,Eve_work00_scroll_init,Finds the model and keeps the two texture blocks to scroll,yes
+ST09,func_80117180,Eve_work00_scroll_play,Slides the texture coordinates one texel each frame,yes
+ST09,func_801171FC,Eve_work00_scroll_mode2,Entry 2 of Eve_work00_scroll_mode_tbl: does nothing,yes
+ST09,func_80117204,Eve_work00_scroll_mode3,Entry 3 of Eve_work00_scroll_mode_tbl: does nothing,yes
+ST0A,func_801006F4,St0A_area0_phase6_run,Area routine for area 0 in story phase 6,yes
+ST0A,func_80100740,St0A_area0_phase8_run,Area routine for area 0 in story phase 8,yes
+ST0A,func_8010078C,St0A_area0_phase9_run,Area routine for area 0 in story phase 9,yes
+ST0A,func_801007D8,St0A_area0_phase10_run,Area routine for area 0 in story phase 10,yes
+ST0A,func_80100DD0,Scene14_cue_0_0,Cue routine 0 part 0 of scene 0x14: does nothing,yes
+ST0A,func_80100DD8,Scene14_cue_0_1,Cue routine 0 part 1 of scene 0x14: does nothing,yes
+ST0A,func_80100DE0,Scene14_cue_0_2,Cue routine 0 part 2 of scene 0x14: does nothing,yes
+ST0A,func_80100EE0,Scene14_cue_0_6,Cue routine 0 part 6 of scene 0x14: does nothing,yes
+ST0A,func_80100EE8,Scene14_cue_0_7,Cue routine 0 part 7 of scene 0x14: does nothing,yes
+ST0A,func_80107380,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST0A,func_80108044,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST0A,func_8010F0D4,Big_actor01_r1_act_free,Frees the big actor,guess
+ST0A,func_80113A48,Effect00_piece_mode2,Entry 2 of Effect00_piece_mode_tbl,yes
+ST0A,func_80113A68,Effect00_piece_run,Runs the mode routine of an emitter piece,yes
+ST0B,func_801007BC,St0B_area2_phase7_run,Area routine for area 2 in story phase 7,yes
+ST0B,func_80101110,Scene21_screen_tile_draw,Draws a half transparent full screen rectangle for one frame,yes
+ST0B,func_80101E90,Scene23_screen_tile_draw,Draws a half transparent full screen rectangle for one frame,yes
+ST0B,func_801026E4,Scene26_cue_0_0,Cue routine 0 part 0 of scene 0x26,yes
+ST0B,func_80103238,Big_actor09_r9_act4,Entry 4 of Big_actor09_r9_act_tbl: does nothing,yes
+ST0B,func_80103BC0,Big_actor0B_r5_act7,Entry 7 of Big_actor0B_r5_act_tbl: does nothing,yes
+ST0B,func_801070B0,Big_actor0C_r1_act_free,Frees the big actor,guess
+ST0B,func_80107298,Big_actor0C_r2_act3,Entry 3 of Big_actor0C_r2_act_tbl: does nothing,yes
+ST0B,func_80109C08,Npc_ahead_near_player,Tests whether a point ahead of the object is near the player,yes
+ST0B,func_8010B288,Actor2B_act_anim2,Starts animation 2 once,yes
+ST0B,func_8010B470,Actor2B_r1_act_anim1,Starts animation 1 once,yes
+ST0B,func_8010E854,Actor32_r4_script4,Starts animation 0 once and lets it run,yes
+ST0B,func_8010F1B4,Shot00_hit0_blast,Hit handler 0 spawns the shot blast,yes
+ST0B,func_8010F1D4,Shot00_hit1_blast,Hit handler 1 spawns the shot blast,yes
+ST0B,func_801134D0,Effect00_piece_mode2,Entry 2 of Effect00_piece_mode_tbl,yes
+ST0B,func_801134F0,Effect00_piece_run,Runs the mode routine of an emitter piece,yes
+ST0B,func_801154F4,Effect15_rear_run,Runs the rear variant mode routine,yes
+ST0B,func_80115760,Effect15_free_mode,Frees the effect for all three variants,yes
+ST0B,func_801159EC,Effect15_front_run,Runs the front variant mode routine,yes
+ST0B,func_80115E60,Effect15_front_small_run,Runs the small front variant mode routine,yes
+ST0B,func_801183FC,Small_obj15_v0_act0,Entry 0 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0B,func_80118448,Small_obj15_v0_act2,Entry 2 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0B,func_8011847C,Small_obj15_v0_run,Runs the variant 0 action routine,yes
+ST0B,func_801184B8,Small_obj15_v1_act0,Entry 0 of Small_obj15_v1_act_tbl: does nothing,yes
+ST0B,func_80118504,Small_obj15_v1_act2,Entry 2 of Small_obj15_v1_act_tbl: does nothing,yes
+ST0B,func_8011853C,Small_obj15_v1_run,Runs the variant 1 action routine,yes
+ST0B,func_80118D00,Scene27_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST0C,func_80100F58,St0C_area0_phase1_run,Area 0 story phase 1 routine,yes
+ST0C,func_80100FA4,St0C_area1_phase1_run,Area 1 story phase 1 routine: does nothing,yes
+ST0C,func_80100FAC,St0C_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST0C,func_80100FF8,St0C_area1_phase2_run,Area 1 story phase 2 routine: does nothing,yes
+ST0C,func_80101330,St0C_area1_prep_run,Area 1 routine while flag 0x1FF is clear,yes
+ST0C,func_80105620,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST0C,func_801060D8,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST0C,func_80109648,Shot11_path_free,Gives the path shot slot back,yes
+ST0C,func_8010A570,Shot11_examine_free,Gives the examine shot slot back,yes
+ST0C,func_8010B500,Small_obj15_v0_act0,Entry 0 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0C,func_8010B54C,Small_obj15_v0_act2,Entry 2 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0C,func_8010B640,Small_obj15_v1_run,Runs the variant action routine,yes
+ST0CB,func_80100F58,St0C_area0_phase1_run,Area 0 story phase 1 routine,yes
+ST0CB,func_80100FA4,St0C_area1_phase1_run,Area 1 story phase 1 routine: does nothing,yes
+ST0CB,func_80100FAC,St0C_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST0CB,func_80100FF8,St0C_area1_phase2_run,Area 1 story phase 2 routine: does nothing,yes
+ST0CB,func_80101330,St0C_area1_prep_run,Area 1 routine while flag 0x1FF is clear,yes
+ST0CB,func_80105620,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST0CB,func_801060D8,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST0CB,func_80109648,Shot11_path_free,Gives the path shot slot back,yes
+ST0CB,func_8010A570,Shot11_examine_free,Gives the examine shot slot back,yes
+ST0CB,func_8010B500,Small_obj15_v0_act0,Entry 0 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0CB,func_8010B54C,Small_obj15_v0_act2,Entry 2 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0CB,func_8010B640,Small_obj15_v1_run,Runs the variant action routine,yes
+ST0CC,func_80100F58,St0C_area0_phase1_run,Area 0 story phase 1 routine,yes
+ST0CC,func_80100FA4,St0C_area1_phase1_run,Area 1 story phase 1 routine: does nothing,yes
+ST0CC,func_80100FAC,St0C_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST0CC,func_80100FF8,St0C_area1_phase2_run,Area 1 story phase 2 routine: does nothing,yes
+ST0CC,func_80101330,St0C_area1_prep_run,Area 1 routine while flag 0x1FF is clear,yes
+ST0CC,func_80105620,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST0CC,func_801060D8,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST0CC,func_80109648,Shot11_path_free,Gives the path shot slot back,yes
+ST0CC,func_8010A570,Shot11_examine_free,Gives the examine shot slot back,yes
+ST0CC,func_8010B500,Small_obj15_v0_act0,Entry 0 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0CC,func_8010B54C,Small_obj15_v0_act2,Entry 2 of Small_obj15_v0_act_tbl: does nothing,yes
+ST0CC,func_8010B640,Small_obj15_v1_run,Runs the variant action routine,yes
+ST0D,func_80101110,Scene20_cue_0_0,Cue routine 0 part 0 of scene 0x20: does nothing,yes
+ST0D,func_801011BC,Scene20_cue_0_2,Cue routine 0 part 2 of scene 0x20: does nothing,yes
+ST0D,func_801011C4,Scene20_cue_0_3,Cue routine 0 part 3 of scene 0x20: does nothing,yes
+ST0D,func_80101BE0,Scene22_cue_0_0,Cue routine 0 part 0 of scene 0x22: does nothing,yes
+ST0D,func_80107D34,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST0D,func_8010A20C,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST0D,func_8010B010,Effect15_rear_run,Runs the rear variant mode routine,yes
+ST0D,func_8010B27C,Effect00_free,frees the effect record,yes
+ST0D,func_8010B508,Effect15_front_run,Runs the front variant mode routine,yes
+ST0D,func_8010B97C,Effect15_front_small_run,Runs the small front variant mode routine,yes
+ST0E,func_80100474,St0E_area1_phase3_run,Area routine for area 1 in story phase 3,yes
+ST0E,func_801004A4,St0E_area2_phase3_run,Area routine for area 2 in story phase 3,yes
+ST0E,func_801004D4,St0E_area0_phase4_run,Area routine for area 0 in story phase 4,yes
+ST0E,func_80100504,St0E_area1_phase4_run,Area routine for area 1 in story phase 4,yes
+ST0E,func_80100534,St0E_area2_phase4_run,Area routine for area 2 in story phase 4,yes
+ST0E,func_80100AB8,Scene19_cue_0_1,Cue routine 0 part 1 of scene 0x19: does nothing,yes
+ST0E,func_80101090,Big_actor05_r6_face_start,Rewinds both face tracks and points them at script pair N,yes
+ST0E,func_80107C40,Shot1C_variant0_run,Entry 0 of Shot1C_variant_tbl: does nothing,yes
+ST0E,func_80107C48,Shot1C_variant1_run,Entry 1 of Shot1C_variant_tbl: does nothing,yes
+ST0E,func_80107C50,Shot1C_variant2_run,Entry 2 of Shot1C_variant_tbl: does nothing,yes
+ST0E,func_80108084,Shot1C_topple_free,Gives the actor slot back,yes
+ST0E,func_801080A4,Shot1C_topple_act0,Entry 0 of Shot1C_topple_act_tbl: does nothing,yes
+ST0E,func_80108574,Shot1C_swing_act2,Entry 2 of Shot1C_swing_act_tbl: does nothing,yes
+ST0E,func_8010857C,Shot1C_swing_free,Gives the small object slot back,yes
+ST0E,func_8010859C,Shot1C_variant5_run,Entry 5 of Shot1C_variant_tbl: does nothing,yes
+ST0E,func_801085A4,Shot1C_variant6_run,Entry 6 of Shot1C_variant_tbl: does nothing,yes
+ST0E,func_801085AC,Shot1C_variant7_run,Entry 7 of Shot1C_variant_tbl: does nothing,yes
+ST0E,func_80109DB0,Small_obj17_lift_run,Runs the lift mode routine,yes
+ST0E,func_8010A284,Small_obj17_lift_free,Gives the small object slot back,yes
+ST0E,func_8010AC74,Small_obj17_floor_run,Runs the floor mode routine,yes
+ST0E,func_8010AD48,Small_obj17_floor_act_run,Runs the floor action routine,yes
+ST0E,func_8010AD84,Small_obj17_floor_free,Gives the small object slot back,yes
+ST0E,func_8010B164,Small_obj17_floor_v2_run,Runs the floor mode routine for variant 2,yes
+ST0E,func_8010B1A0,Small_obj17_variant3_run,Entry 3 of Small_obj17_variant_tbl: does nothing,yes
+ST0E,func_8010B2FC,Small_obj17_swing_act_run,Runs the swing action routine,yes
+ST0E,func_8010B49C,Small_obj17_swing_act2,Entry 2 of Small_obj17_swing_act_tbl: does nothing,yes
+ST0E,func_8010B4A4,Small_obj17_swing_free,Gives the small object slot back,yes
+ST0E,func_8010B4C4,Small_obj17_variant5_run,Entry 5 of Small_obj17_variant_tbl: does nothing,yes
+ST0E,func_8010B6A8,Small_obj17_switch_free,Gives the small object slot back,yes
+ST0E,func_8010B6C8,Small_obj17_switch_act0,Entry 0 of Small_obj17_switch_act_tbl: does nothing,yes
+ST0E,func_8010BC44,Small_obj17_barrier_free,Gives the small object slot back,yes
+ST0E,func_8010BCA0,Small_obj08_signal_run,Runs the signal mode routine,yes
+ST0E,func_8010BE04,Small_obj08_signal_free,Gives the small object slot back,yes
+ST0E,func_8010BF78,Small_obj08_panel_run,Runs the panel mode routine,yes
+ST0E,func_8010C694,Small_obj08_panel_free,Gives the small object slot back,yes
+ST0F,func_801002FC,St0F_area0_phase0_run,Area 0 story phase 0 routine,yes
+ST0F,func_80100354,St0F_area1_phase0_run,Area 1 story phase 0 routine: does nothing,yes
+ST0F,func_8010035C,St0F_area2_phase0_run,Area 2 story phase 0 routine,yes
+ST0F,func_801003A8,St0F_area3_phase0_run,Area 3 story phase 0 routine,yes
+ST0F,func_80100400,St0F_area0_phase1_run,Area 0 story phase 1 routine,yes
+ST0F,func_80100458,St0F_area1_phase1_run,Area 1 story phase 1 routine: does nothing,yes
+ST0F,func_80100460,St0F_area2_phase1_run,Area 2 story phase 1 routine,yes
+ST0F,func_801004D4,St0F_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST0F,func_8010052C,St0F_area1_phase2_run,Area 1 story phase 2 routine: does nothing,yes
+ST0F,func_80100534,St0F_area2_phase2_run,Area 2 story phase 2 routine,yes
+ST0F,func_80100580,St0F_area3_phase2_run,Area 3 story phase 2 routine,yes
+ST0F,func_801005D8,St0F_area0_phase3_run,Area 0 story phase 3 routine,yes
+ST0F,func_80100630,St0F_area1_phase3_run,Area 1 story phase 3 routine: does nothing,yes
+ST0F,func_80100638,St0F_area2_phase3_run,Area 2 story phase 3 routine,yes
+ST0F,func_80100684,St0F_area3_phase3_run,Area 3 story phase 3 routine,yes
+ST0F,func_801006DC,St0F_area0_phase4_run,Area 0 story phase 4 routine,yes
+ST0F,func_80100734,St0F_area1_phase4_run,Area 1 story phase 4 routine: does nothing,yes
+ST0F,func_8010073C,St0F_area2_phase4_run,Area 2 story phase 4 routine,yes
+ST0F,func_80100788,St0F_area3_phase4_run,Area 3 story phase 4 routine,yes
+ST0F,func_801007E0,St0F_area0_phase5_run,Area 0 story phase 5 routine,yes
+ST0F,func_80100838,St0F_area1_phase5_run,Area 1 story phase 5 routine: does nothing,yes
+ST0F,func_80100840,St0F_area2_phase5_run,Area 2 story phase 5 routine,yes
+ST0F,func_8010088C,St0F_area3_phase5_run,Area 3 story phase 5 routine,yes
+ST0F,func_801008E4,St0F_area0_phase6_run,Area 0 story phase 6 routine,yes
+ST0F,func_8010093C,St0F_area2_phase6_run,Area routine for area 2 in story phase 6,yes
+ST0F,func_80100988,St0F_area3_phase6_run,Area routine for area 3 in story phase 6,yes
+ST0F,func_801009E0,St0F_area0_phase7_run,Area 0 story phase 7 routine,yes
+ST0F,func_80100A38,St0F_area2_phase7_run,Area routine for area 2 in story phase 7,yes
+ST0F,func_80100A84,St0F_area3_phase7_run,Area routine for area 3 in story phase 7,yes
+ST0F,func_80100ADC,St0F_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST0F,func_80100B34,St0F_area2_phase8_run,Area routine for area 2 in story phase 8,yes
+ST0F,func_80100B80,St0F_area3_phase8_run,Area routine for area 3 in story phase 8,yes
+ST0F,func_80100BD8,St0F_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST0F,func_80100C30,St0F_area2_phase9_run,Area routine for area 2 in story phase 9,yes
+ST0F,func_80100C7C,St0F_area3_phase9_run,Area routine for area 3 in story phase 9,yes
+ST0F,func_80100CD4,St0F_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST0F,func_80100F54,St0F_area2_prep_run,Area 2 routine while flag 0x1FF is clear,yes
+ST0F,func_801038DC,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST0F,func_80103CD8,Actor13_r3_examine_start,starts turn and head camera shot when the player examines the actor,yes
+ST0F,func_80104490,Actor26_r2_examine_start,starts turn and head camera shot when the player examines the actor,yes
+ST10,func_80100838,St10_area1_phase1_run,Area 1 story phase 1 routine: does nothing,yes
+ST10,func_80100840,St10_area4_phase1_run,Area 4 story phase 1 routine,yes
+ST10,func_80100894,St10_area5_phase1_run,Area 5 story phase 1 routine,yes
+ST10,func_801008E8,St10_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST10,func_8010093C,St10_area4_phase2_run,Area 4 story phase 2 routine: does nothing,yes
+ST10,func_80100944,St10_area0_phase6_run,Area 0 story phase 6 routine,yes
+ST10,func_80100990,St10_area4_phase6_run,Area 4 story phase 6 routine,yes
+ST10,func_801009DC,St10_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST10,func_80100A28,St10_area4_phase8_run,Area 4 story phase 8 routine,yes
+ST10,func_80100A44,St10_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST10,func_80100A90,St10_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST10,func_80100B94,St10_area2_prep_run,Area 2 routine while flag 0x1FF is clear,yes
+ST10,func_80100BB4,St10_area4_prep_run,Area 4 routine while flag 0x1FF is clear,yes
+ST10,func_80100E60,Scene63_cue_0_0,Cue routine 0 part 0 of scene 0x63: does nothing,yes
+ST10,func_80101068,Scene63_player_script,runs the scene player script and copies the fixed positions to shorts,yes
+ST10,func_80101178,Scene63_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST10,func_80104CA0,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST10,func_80105DFC,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST10,func_8010A380,Shot00_hit0_blast,Hit handler 0 spawns the shot blast,yes
+ST10,func_8010A3A0,Shot00_hit1_blast,Hit handler 1 spawns the shot blast,yes
+ST10,func_8010CE48,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST10B,func_80100838,St10_area1_phase1_run,Area 1 story phase 1 routine: does nothing,yes
+ST10B,func_80100840,St10_area4_phase1_run,Area 4 story phase 1 routine,yes
+ST10B,func_80100894,St10_area5_phase1_run,Area 5 story phase 1 routine,yes
+ST10B,func_801008E8,St10_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST10B,func_8010093C,St10_area4_phase2_run,Area 4 story phase 2 routine: does nothing,yes
+ST10B,func_80100944,St10_area0_phase6_run,Area 0 story phase 6 routine,yes
+ST10B,func_80100990,St10_area4_phase6_run,Area 4 story phase 6 routine,yes
+ST10B,func_801009DC,St10_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST10B,func_80100A28,St10_area4_phase8_run,Area 4 story phase 8 routine,yes
+ST10B,func_80100A44,St10_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST10B,func_80100A90,St10_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST10B,func_80100B94,St10_area2_prep_run,Area 2 routine while flag 0x1FF is clear,yes
+ST10B,func_80100BB4,St10_area4_prep_run,Area 4 routine while flag 0x1FF is clear,yes
+ST10B,func_80100E60,Scene63_cue_0_0,Cue routine 0 part 0 of scene 0x63: does nothing,yes
+ST10B,func_80101068,Scene63_player_script,runs the scene player script and copies the fixed positions to shorts,yes
+ST10B,func_80101178,Scene63_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST10B,func_80104CA0,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST10B,func_80105DFC,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST10B,func_8010A380,Shot00_hit0_blast,Hit handler 0 spawns the shot blast,yes
+ST10B,func_8010A3A0,Shot00_hit1_blast,Hit handler 1 spawns the shot blast,yes
+ST10B,func_8010CE48,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST11,func_80100370,St11_area0_phase1_run,Area 0 story phase 1 routine,yes
+ST11,func_80100428,St11_area0_phase6_run,Area 0 story phase 6 routine,yes
+ST11,func_8010047C,St11_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST11,func_801004D0,St11_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST11,func_80100524,St11_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST11,func_80103F5C,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST11,func_80104A14,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST11,func_801067A0,Actor3B_mode2,Entry 2 of Actor3B_mode_tbl,yes
+ST11,func_80106D00,Actor3B_act_die,death action: blast and drops then changes actor kind or mode,yes
+ST11B,func_80100370,St11_area0_phase1_run,Area 0 story phase 1 routine,yes
+ST11B,func_80100428,St11_area0_phase6_run,Area 0 story phase 6 routine,yes
+ST11B,func_8010047C,St11_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST11B,func_801004D0,St11_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST11B,func_80100524,St11_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST11B,func_80103F5C,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST11B,func_80104A14,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST11B,func_801067A0,Actor3B_mode2,Entry 2 of Actor3B_mode_tbl,yes
+ST11B,func_80106D00,Actor3B_act_die,death action: blast and drops then changes actor kind or mode,yes
+ST12,func_80100468,St12_area0_phase2_run,Area 0 story phase 2 routine,yes
+ST12,func_801004BC,St12_area0_phase6_run,Area 0 story phase 6 routine,yes
+ST12,func_801005BC,St12_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST12,func_80100664,St12_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST12,func_8010070C,St12_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST12,func_80100878,Scene33_cue_0_0,Cue routine 0 part 0 of scene 0x33: does nothing,yes
+ST12,func_80100A74,Scene33_cue_2_1,Cue routine 2 part 1 of scene 0x33: does nothing,yes
+ST12,func_80100A7C,Scene33_cue_2_2,Cue routine 2 part 2 of scene 0x33: does nothing,yes
+ST12,func_80100D48,Scene33_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST12,func_801018E0,Small_obj20_act0,Entry 0 of Small_obj20_act_tbl: does nothing,yes
+ST12,func_801019E4,Small_obj20_act2,Entry 2 of Small_obj20_act_tbl: does nothing,yes
+ST12,func_80104470,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST12,func_80104F28,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST12,func_80106BFC,Shot11_path_free,Gives the path shot slot back,yes
+ST12,func_80107B24,Shot11_examine_free,Gives the examine shot slot back,yes
+ST13,func_80100800,St13_area10_phase0_run,Area 10 story phase 0 routine: does nothing,yes
+ST13,func_80100808,St13_area11_phase0_run,Area 11 story phase 0 routine,yes
+ST13,func_80100968,St13_area0_prep_run,Area 0 routine while flag 0x1FF is clear,yes
+ST13,func_80105A20,Small_obj27_lift_run,runs the lift mode routine,yes
+ST13,func_80105EF4,Small_obj27_lift_free,Gives the small object slot back,yes
+ST13,func_801068E4,Small_obj27_floor_run,runs the floor mode routine,yes
+ST13,func_801069B8,Small_obj27_floor_act_run,runs the floor action routine,yes
+ST13,func_801069F4,Small_obj27_floor_free,Gives the small object slot back,yes
+ST13,func_80106DD4,Small_obj27_swing_run,runs a mode routine from the floor table before the swing code,yes
+ST13,func_80106E10,Small_obj27_variant3_run,Entry 3 of Small_obj27_variant_tbl: does nothing,yes
+ST13,func_80106F6C,Small_obj27_swing_act_run,runs the swing action routine,yes
+ST13,func_8010710C,Small_obj27_swing_act2,Entry 2 of Small_obj27_swing_act_tbl: does nothing,yes
+ST13,func_80107114,Small_obj27_swing_free,Gives the small object slot back,yes
+ST13,func_80107134,Small_obj27_variant5_run,Entry 5 of Small_obj27_variant_tbl: does nothing,yes
+ST13,func_80107318,Small_obj27_switch_free,Gives the small object slot back,yes
+ST13,func_80107338,Small_obj27_switch_act0,Entry 0 of Small_obj27_switch_act_tbl: does nothing,yes
+ST13,func_801078B4,Small_obj27_barrier_free,Gives the small object slot back,yes
+ST13,func_8010B87C,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST13,func_801139A8,Scene38_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST14,func_801004B4,St14_area1_run,Area routine for area 1,yes
+ST14,func_801004E4,St14_area2_run,Area routine for area 2,yes
+ST14,func_80100C94,Scene25_cue_0_1,Cue routine 0 part 1 of scene 0x25: does nothing,yes
+ST14,func_801010A0,Scene28_cue_0_1,Cue routine 0 part 1 of scene 0x28: does nothing,yes
+ST14,func_80101EF0,Small_obj2D_lift_run,runs the lift mode routine,yes
+ST14,func_801023C4,Small_obj2D_lift_free,Gives the small object slot back,yes
+ST14,func_80102DB4,Small_obj2D_floor_run,runs the floor mode routine,yes
+ST14,func_80102E88,Small_obj2D_floor_act_run,runs the floor action routine,yes
+ST14,func_80102EC4,Small_obj2D_floor_free,Gives the small object slot back,yes
+ST14,func_801032A4,Small_obj2D_swing_run,runs a mode routine from the floor table before the swing code,yes
+ST14,func_801032E0,Small_obj2D_variant3_run,Entry 3 of Small_obj2D_variant_tbl: does nothing,yes
+ST14,func_8010343C,Small_obj2D_swing_act_run,runs the swing action routine,yes
+ST14,func_801035DC,Small_obj2D_swing_act2,Entry 2 of Small_obj2D_swing_act_tbl: does nothing,yes
+ST14,func_801035E4,Small_obj2D_swing_free,Gives the small object slot back,yes
+ST14,func_80103604,Small_obj2D_variant5_run,Entry 5 of Small_obj2D_variant_tbl: does nothing,yes
+ST14,func_801037E8,Small_obj2D_switch_free,Gives the small object slot back,yes
+ST14,func_80103808,Small_obj2D_switch_act0,Entry 0 of Small_obj2D_switch_act_tbl: does nothing,yes
+ST14,func_80103D84,Small_obj2D_barrier_free,Gives the small object slot back,yes
+ST14,func_8010C35C,Actor3D_act_hurt,runs the hurt fall or bounce routine by step,yes
+ST14,func_8010D890,Actor4B_effect_spawn,spawns a child effect at a position,yes
+ST14,func_8010E594,Big_actor05_r6_face_start,starts a numbered pair of face scripts,yes
+ST15,func_8010031C,Scene4A_cue_1_0,Cue routine 1 part 0 of scene 0x4A,yes
+ST15,func_801003A0,Scene4A_cue_2_0,Cue routine 2 part 0 of scene 0x4A,yes
+ST15,func_801004A0,Scene4A_cue_3_0,Cue routine 3 part 0 of scene 0x4A,yes
+ST15,func_801004EC,Scene4A_cue_4_0,Cue routine 4 part 0 of scene 0x4A,yes
+ST15,func_80100534,Scene4A_cue_5_0,Cue routine 5 part 0 of scene 0x4A,yes
+ST15,func_8010055C,Scene4A_cue_6_0,Cue routine 6 part 0 of scene 0x4A,yes
+ST15,func_80100610,Scene4A_cue_7_0,Cue routine 7 part 0 of scene 0x4A,yes
+ST15,func_80100758,Scene4A_cue_8_0,Cue routine 8 part 0 of scene 0x4A,yes
+ST15,func_801007B8,Scene4A_cue_9_0,Cue routine 9 part 0 of scene 0x4A,yes
+ST15,func_801007E0,Scene4A_cue_10_0,Cue routine 10 part 0 of scene 0x4A,yes
+ST15,func_801008BC,Scene4A_cue_11_0,Cue routine 11 part 0 of scene 0x4A,yes
+ST15,func_80100AF4,Scene4A_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST15,func_80100CC8,Big_actor09_face_a_show,restarts face track a frame count and shows its cell,yes
+ST15,func_80100D24,Big_actor09_face_b_show,restarts face track b frame count and shows its cell,yes
+ST15,func_80100D80,Big_actor09_face_anim_step,steps both face texture animations one frame,yes
+ST15,func_80101064,Big_actor09_act_anim1,Starts animation 1 once,yes
+ST15,func_801010B0,Big_actor09_act_anim2,Starts animation 2 once,yes
+ST15,func_801010FC,Big_actor09_act_anim3,starts animation 3 once,yes
+ST15,func_801011FC,Big_actor0B_face_a_show,restarts face track a frame count and shows its cell,yes
+ST15,func_80101258,Big_actor0B_face_b_show,restarts face track b frame count and shows its cell,yes
+ST15,func_801012B4,Big_actor0B_face_anim_step,steps both face texture animations one frame,yes
+ST15,func_801015A0,Big_actor0B_act_anim1,Starts animation 1 once,yes
+ST15,func_801015EC,Big_actor0B_act_anim2,Starts animation 2 once,yes
+ST15,func_801016E4,Big_actor0B_act_anim4,starts animation 4 once,yes
+ST15,func_80101730,Big_actor0B_act_anim5,starts animation 5 once,yes
+ST15,func_8010177C,Big_actor0B_act_anim6,starts animation 6 once,yes
+ST15,func_801017C8,Big_actor0B_act_anim7,starts animation 7 once,yes
+ST15,func_80101A6C,Actor00_play_act1,Entry 1 of Actor00_play_act_tbl,yes
+ST15,func_80101AB8,Actor00_play,runs the action then rounds position and steps animation,yes
+ST15,func_80101B8C,Actor0A_act1,Entry 1 of Actor0A_act_tbl: does nothing,yes
+ST15,func_80101D4C,Actor5F_play,runs the action then rounds position and steps animation,yes
+ST15,func_80101F3C,Actor60_play,runs the action then rounds position and steps animation,yes
+ST16,func_80100668,Scene31_cue_run,runs the current cue routine unless the cue list ended,yes
+ST16,func_80100A74,Scene32_cue_1_1,Cue routine 1 part 1 of scene 0x32: does nothing,yes
+ST16,func_80100C44,Scene32_cue_run,runs the current cue routine unless the cue list ended,yes
+ST16,func_80100F60,Actor0A_r49_act0,Entry 0 of Actor0A_r49_act_tbl: does nothing,yes
+ST16,func_801010CC,Actor0A_r49_act2,Entry 2 of Actor0A_r49_act_tbl: does nothing,yes
+ST16,func_80101264,Big_actor06_r49_act_run,runs the routine for the action byte,yes
+ST16,func_801017F4,Actor0A_r50_act0,Entry 0 of Actor0A_r50_act_tbl: does nothing,yes
+ST16,func_801017FC,Actor0A_r50_act1,Entry 1 of Actor0A_r50_act_tbl: does nothing,yes
+ST16,func_80101CE8,Big_actor06_r50_act_run,runs the routine for the action byte,yes
+ST16,func_80101F84,Big_actor06_r50_face_a_alt_set,starts an alternate script on the first face track,yes
+ST16,func_80101FAC,Big_actor06_r50_face_b_alt_set,starts an alternate script on the second face track,yes
+ST17,func_8010532C,Effect00_emitter_mode2,Entry 2 of Effect00_emitter_mode_tbl,yes
+ST17,func_8010534C,Effect00_emitter_mode_run,runs the emitter mode routine,yes
+ST17,func_801103F4,Shot00_hit0_blast,Hit handler 0 spawns the shot blast,yes
+ST17,func_80110414,Shot00_hit1_blast,Hit handler 1 spawns the shot blast,yes
+ST17,func_80113858,Effect1A_v0_run,runs the variant 0 mode routine,yes
+ST17,func_80113BE0,Effect1A_v1_run,runs the variant 1 mode routine,yes
+ST18,func_80100288,St18_area1_phase0_run,Area 1 story phase 0 routine: does nothing,yes
+ST18,func_80100290,St18_area2_phase0_run,Area 2 story phase 0 routine: does nothing,yes
+ST18,func_80101A38,Actor0A_act0,Entry 0 of Actor0A_act_tbl: does nothing,yes
+ST19,func_80100780,St19_area_enter_reset,clears actor slots and area step and sets exit locks,yes
+ST19,func_801037DC,Npc_ahead_near_player,Tests whether a point ahead of the object is near the player,yes
+ST19,func_8010514C,Actor40_die_act4,Entry 4 of Actor40_die_act_tbl: does nothing,yes
+ST19,func_801073C4,Actor41_die_act4,Entry 4 of Actor41_die_act_tbl: does nothing,yes
+ST19,func_80109834,Shot00_hit0_blast,Hit handler 0 spawns the shot blast,yes
+ST19,func_80109854,Shot00_hit1_blast,Hit handler 1 spawns the shot blast,yes
+ST19,func_8010B320,Shot11_path_free,Gives the path shot slot back,yes
+ST19,func_8010C248,Shot11_examine_free,Gives the examine shot slot back,yes
+ST19,func_8010D950,Small_obj19_v0_run,Runs the variant 0 action routine,yes
+ST19,func_8010E798,Effect00_piece_mode2,Entry 2 of Effect00_piece_mode_tbl,yes
+ST19,func_8010E7B8,Effect00_piece_run,Runs the mode routine of an emitter piece,yes
+ST19,func_80110AB8,Scene41_cue_0_2,Cue routine 0 part 2 of scene 0x41: does nothing,yes
+ST19,func_80111FE4,Scene42_area_change_set,asks for a seamless change to a stage 7 area,yes
+ST19,func_80112CC0,Scene42_cue_run,Runs the routine of the scene's current cue until the list ends,yes
+ST19,func_801139E4,Big_actor09_r12_face_start,starts a numbered pair of face scripts,yes
+ST19,func_801141B8,Big_actor09_r66_act_run,runs the routine for the action byte,yes
+ST19,func_80114668,Big_actor09_r66_face_a_set,starts a script on the first face track,yes
+ST19,func_80114690,Big_actor09_r66_face_b_set,starts a script on the second face track,yes
+ST19,func_801146B8,Big_actor09_r66_face_step,advances both face tracks and copies changed pictures,yes
+ST19,func_80114BA0,Big_actor0A_r66_act_run,runs the routine for the action byte,yes
+ST19,func_80114FC4,Big_actor0B_r7_face_start,starts a numbered face list on both tracks,yes
+ST19,func_80115008,Big_actor0B_r7_face_step,steps both face tracks and copies changed cells,yes
+ST19,func_80115888,Big_actor0B_r66_act_run,runs the routine for the action byte,yes
+ST19,func_80116038,Big_actor0B_r66_face_b_set,starts a script on the second face track,yes
+ST19,func_80116060,Big_actor0B_r66_face_a_set,starts a script on the first face track,yes
+ST1A,func_80100C24,St1A_area3_run,Area routine for area 3,yes
+ST1A,func_80100C5C,St1A_area5_run,Area routine for area 5,yes
+ST1A,func_801013D4,Scene43_cue_0_1,Cue routine 0 part 1 of scene 0x43: does nothing,yes
+ST1A,func_80101494,Scene43_cue_0_4,Cue routine 0 part 4 of scene 0x43: does nothing,yes
+ST1A,func_8010149C,Scene43_cue_0_5,Cue routine 0 part 5 of scene 0x43: does nothing,yes
+ST1A,func_801015E4,Scene43_cue_0_8,Cue routine 0 part 8 of scene 0x43: does nothing,yes
+ST1A,func_801015EC,Scene43_cue_0_9,Cue routine 0 part 9 of scene 0x43: does nothing,yes
+ST1A,func_801015F4,Scene43_cue_0_10,Cue routine 0 part 10 of scene 0x43: does nothing,yes
+ST1A,func_801015FC,Scene43_cue_0_11,Cue routine 0 part 11 of scene 0x43: does nothing,yes
+ST1A,func_80101604,Scene43_cue_0_12,Cue routine 0 part 12 of scene 0x43: does nothing,yes
+ST1A,func_801017F4,Scene43_cue_0_14,Cue routine 0 part 14 of scene 0x43: does nothing,yes
+ST1A,func_801017FC,Scene43_cue_0_15,Cue routine 0 part 15 of scene 0x43: does nothing,yes
+ST1A,func_80101804,Scene43_cue_0_16,Cue routine 0 part 16 of scene 0x43: does nothing,yes
+ST1A,func_8010180C,Scene43_cue_0_17,Cue routine 0 part 17 of scene 0x43: does nothing,yes
+ST1A,func_80101814,Scene43_cue_0_18,Cue routine 0 part 18 of scene 0x43: does nothing,yes
+ST1A,func_8010181C,Scene43_cue_0_19,Cue routine 0 part 19 of scene 0x43: does nothing,yes
+ST1A,func_80101824,Scene43_cue_0_20,Cue routine 0 part 20 of scene 0x43: does nothing,yes
+ST1A,func_80101884,Scene43_cue_0_22,Cue routine 0 part 22 of scene 0x43: does nothing,yes
+ST1A,func_8010188C,Scene43_cue_0_23,Cue routine 0 part 23 of scene 0x43: does nothing,yes
+ST1A,func_80101894,Scene43_cue_0_24,Cue routine 0 part 24 of scene 0x43: does nothing,yes
+ST1A,func_8010194C,Scene43_cue_0_26,Cue routine 0 part 26 of scene 0x43: does nothing,yes
+ST1A,func_80101DB8,Scene43_cue_1_1,Cue routine 1 part 1 of scene 0x43: does nothing,yes
+ST1A,func_80102198,Scene43_cue_1_7,Cue routine 1 part 7 of scene 0x43: does nothing,yes
+ST1A,func_801021A0,Scene43_cue_1_8,Cue routine 1 part 8 of scene 0x43: does nothing,yes
+ST1A,func_80102288,Scene43_cue_1_11,Cue routine 1 part 11 of scene 0x43: does nothing,yes
+ST1A,func_80102438,Scene44_face_a_start,starts a face script on track a,yes
+ST1A,func_80102470,Scene44_face_b_start,starts a face script on track b,yes
+ST1A,func_801024A8,Scene44_face_step,steps both face tracks and writes the player face pictures,yes
+ST1A,func_801039DC,Scene45_face_a_start,starts a face script on track a,yes
+ST1A,func_80103A14,Scene45_face_b_start,starts a face script on track b,yes
+ST1A,func_80103A4C,Scene45_face_step,steps both face tracks and writes the player face pictures,yes
+ST1A,func_8010BEA8,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST1A,func_8010E430,Actor3D_act_hurt,runs the hurt fall or bounce routine by step,yes
+ST1A,func_801289B8,Effect13_spray_run,runs the spray mode routine,yes
+ST1A,func_801293E0,Effect1C_once_run,runs the once mode routine,yes
+ST1A,func_801295A0,Effect1C_once_free,Frees the effect,yes
+ST1A,func_801295C0,Effect1C_band_run,runs the band mode routine,yes
+ST1A,func_801296F4,Effect1C_band_free,Frees the effect,yes
+ST1A,func_80129810,Effect1C_loop_run,runs the loop mode routine,yes
+ST1A,func_80129A04,Effect1C_loop_free,Frees the effect,yes
+ST1A,func_80129A24,Effect1C_above_run,runs the above mode routine,yes
+ST1A,func_80129D28,Effect1C_toward_run,runs the toward mode routine,yes
+ST1B,func_80100A20,St1B_area_enter_reset,clears actor slots and area step and sets exit locks,yes
+ST1B,func_80100B30,St1B_area0_phase4_run,Area 0 story phase 4 routine,yes
+ST1B,func_80100CE4,St1B_area3_phase4_run,Area 3 story phase 4 routine: does nothing,yes
+ST1B,func_80100CEC,St1B_area4_phase4_run,Area 4 story phase 4 routine: does nothing,yes
+ST1B,func_80100CF4,St1B_area5_phase4_run,Area 5 story phase 4 routine: does nothing,yes
+ST1B,func_80100D68,St1B_area7_phase4_run,Area 7 story phase 4 routine: does nothing,yes
+ST1B,func_80100D70,St1B_area8_phase4_run,Area 8 story phase 4 routine: does nothing,yes
+ST1B,func_80100D78,St1B_area0_phase7_run,Area 0 story phase 7 routine,yes
+ST1B,func_80100DC4,St1B_area1_phase7_run,Area 1 story phase 7 routine,yes
+ST1B,func_80100E10,St1B_area2_phase7_run,Area 2 story phase 7 routine,yes
+ST1B,func_80100F3C,St1B_area0_phase8_run,Area 0 story phase 8 routine,yes
+ST1B,func_80100F88,St1B_area1_phase8_run,Area 1 story phase 8 routine,yes
+ST1B,func_80100FD4,St1B_area2_phase8_run,Area 2 story phase 8 routine,yes
+ST1B,func_80101020,St1B_area0_phase9_run,Area 0 story phase 9 routine,yes
+ST1B,func_8010106C,St1B_area1_phase9_run,Area 1 story phase 9 routine,yes
+ST1B,func_801010B8,St1B_area2_phase9_run,Area 2 story phase 9 routine,yes
+ST1B,func_8010116C,St1B_area0_phase10_run,Area 0 story phase 10 routine,yes
+ST1B,func_801011B8,St1B_area1_phase10_run,Area 1 story phase 10 routine,yes
+ST1B,func_80101204,St1B_area2_phase10_run,Area 2 story phase 10 routine,yes
+ST1B,func_80101340,St1B_area1_prep_run,Area 1 routine while flag 0x1FF is clear,yes
+ST1B,func_801013A0,St1B_area2_prep_run,Area 2 routine while flag 0x1FF is clear,yes
+ST1B,func_8010155C,St1B_area3_prep_run,Area 3 routine while flag 0x1FF is clear,yes
+ST1B,func_80104E4C,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST1B,func_80105D4C,Actor10_flyer_wall_turn,Turns the flyer about half round after 61 frames of wall contact,yes
+ST1B,func_801060AC,Actor11_act_anim1,Starts animation 1 once,yes
+ST1B,func_80106284,Actor14_act_anim21,starts animation 21 once,yes
+ST1B,func_801062D0,Actor14_act_anim22,starts animation 22 once,yes
+ST1B,func_8010631C,Actor14_act_anim23,starts animation 23 once,yes
+ST1B,func_80106368,Actor14_act_anim24,starts animation 24 once,yes
+ST1B,func_801063B4,Actor14_act_anim25,starts animation 25 once,yes
+ST1B,func_8010644C,Actor14_act_anim26,starts animation 26 once,yes
+ST1B,func_80106AB0,Actor25_r5_act_anim20,starts animation 20 once,yes
+ST1B,func_80106AFC,Actor25_r5_act_anim21,starts animation 21 once,yes
+ST1B,func_80106B48,Actor25_r5_act_anim22,starts animation 22 once,yes
+ST1B,func_80106B94,Actor25_r5_act_anim23,starts animation 23 once,yes
+ST1B,func_80106BE0,Actor25_r5_act_anim26,starts animation 26 once,yes
+ST1B,func_80106D08,Actor25_act_anim25,starts animation 25 once,yes
+ST1B,func_80107114,Actor13_r3_examine_start,starts turn and head camera shot when the player examines the actor,yes
+ST1B,func_8010887C,Big_actor05_face_anim_step,steps both face texture animations one frame,yes
+ST1B,func_80108B9C,Big_actor05_act_anim16,starts animation 16 once,yes
+ST1B,func_80108BE8,Big_actor05_act_anim17,starts animation 17 once,yes
+ST1B,func_80108C34,Big_actor05_act_anim18,starts animation 18 once,yes
+ST1B,func_80108C80,Big_actor05_act_anim19,starts animation 19 once,yes
+ST1B,func_80109104,Big_actor06_r1_act_wait_restart,goes back to step 0 when the animation ends,yes
+ST1B,func_801094D8,Big_actor06_face_anim_step,steps both face texture animations one frame,yes
+ST1B,func_801097F8,Big_actor06_act_anim1,Starts animation 1 once,yes
+ST1B,func_801098A4,Big_actor06_act_anim3,starts animation 3 once,yes
+ST1B,func_801098F0,Big_actor06_act_anim4,starts animation 4 once,yes
+ST1B,func_8010993C,Big_actor06_act_anim5,starts animation 5 once,yes
+ST1B,func_80109AC8,Big_actor06_act_anim6,starts animation 6 once,yes
+ST1B,func_8010A054,Shot11_path_free,Gives the path shot slot back,yes
+ST1B,func_8010AF7C,Shot11_examine_free,Gives the examine shot slot back,yes
+ST1C,func_80102D50,Npc_player_near_ahead_check,tells whether the player is near a point ahead of the actor,yes
+ST1E,func_80101B54,Actor0A_act0,Entry 0 of Actor0A_act_tbl: does nothing,yes
+ST1E,func_80101B84,Actor0A_act_forward_fast,moves forward at 0x100 every frame,yes
+ST1E,func_80101BF4,Actor0A_act_move_z,moves z by a fixed negative amount each frame,yes
+ST1E,func_8010200C,Big_actor05_face_anim_step,steps both face texture animations one frame,yes
+ST1E,func_8010264C,Big_actor05_act_anim22,starts animation 22 once,yes
+ST1E,func_80102818,Big_actor06_face_anim_step,steps both face texture animations one frame,yes
+ST1E,func_80102BB8,Big_actor06_act_anim1,Starts animation 1 once,yes
+ST1E,func_80102C8C,Big_actor06_act_anim5,starts animation 5 once,yes
+ST1E,func_80102CD8,Big_actor06_act_anim6,starts animation 6 once,yes
+ST1E,func_80102D24,Big_actor06_act_anim7,starts animation 7 once,yes
+rock_neo,func_80013890,Title_state3_restart,goes back to title state 0 step 0,yes
+rock_neo,func_80013F60,Title_step_after_fade,moves to the next step once no fade is running,yes
+rock_neo,func_80013F8C,Title_state_after_fade,moves to the next state once no fade is running,yes
+rock_neo,func_80016D38,Game_step_after_fade_copy,Advances the step once no screen fade is running,yes
+rock_neo,func_8001786C,Palette_dirty_rows_copy,copies dirty palette rows to the upload copy and clears the bits,yes
+rock_neo,func_80017994,Palette_runs_save,Copies three runs of 128 palette colours to the saved colour buffer,yes
+rock_neo,func_800180D4,Screen_wipe_freeze_start,First wipe step that freezes the screen and prepares picture quads,yes
+rock_neo,func_800181D4,Screen_wipe_freeze_start_seq5,Same first wipe step as used by sequence 5,yes
+rock_neo,func_800182D4,Screen_wipe_unfreeze_end,Last wipe step that restores double buffering and ends the task,yes
+rock_neo,func_8001840C,Screen_wipe_unfreeze_end_seq5,Sequence 5 last step that leaves Prim_buf_set unchanged,yes
+rock_neo,func_80018534,Screen_wipe_spin_grow,Turns and grows the screen picture quads while flashing,yes
+rock_neo,func_80018850,Screen_wipe_disc_grow,Black disc grows from the screen centre to cover it,yes
+rock_neo,func_80018BB8,Screen_wipe_ring_close,Black ring closes in to the screen centre,yes
+rock_neo,func_80019210,Screen_wipe_bars_close,Dark bars reach in from top and bottom,yes
+rock_neo,func_800194C4,Screen_wipe_fade_black,Subtracts from the picture each frame until black,yes
+rock_neo,func_800196A0,Screen_wipe_quads_init,Prepares the ten picture quads in both buffers,yes
+rock_neo,func_800198C0,Sound_song_st04_fixup,Sets stage 04 songs from story flags,yes
+rock_neo,func_80019918,Sound_song_st05_fixup,Sets stage 05 area 0 song from story flags,yes
+rock_neo,func_8001997C,Sound_song_st0a_fixup,Sets stage 0A area 0 song from a game work byte,yes
+rock_neo,func_800199A4,Sound_song_st0c_fixup,Sets stage 0C area 0 song from a game work byte and flag,yes
+rock_neo,func_800199F8,Sound_song_st10_fixup,Sets stage 10 songs from a game work byte,yes
+rock_neo,func_80019A34,Sound_song_st11_fixup,Sets stage 11 songs from a game work byte,yes
+rock_neo,func_80019A70,Sound_song_st13_fixup,Sets stage 13 area 11 song from a story flag,yes
+rock_neo,func_80019AA4,Sound_song_st1a_fixup,Sets stage 1A songs from a story flag,yes
+rock_neo,func_80019AE0,Sound_song_st1b_fixup,Sets stage 1B area 6 song from a story flag,yes
+rock_neo,func_80019B14,Sound_song_st1d_fixup,Sets the song of one stage 1D area from its number and flags,yes
+rock_neo,func_80019FB4,Sound_song_fixup_run,Sets a sound flag and runs the current stage song fixup,yes
+rock_neo,func_8001B6FC,Cd_xa_stop_hold,Stops XA leaving stream state 2 so the read is not restarted,yes
+rock_neo,func_8001B7B4,Cd_xa_mute_toggle,Turns CD mix down and swaps the CD volume with the saved one,yes
+rock_neo,func_8001CB30,Cd_pause_start,Clears errors and ready callback then pauses the drive,yes
+rock_neo,func_8001D414,Cd_queue_xa_direct,Queues the XA command with file and start word given,yes
+rock_neo,func_8001DD88,Stream_s16_read,Reads the next little endian s16 from the byte stream,yes
+rock_neo,func_8001DDC0,Stream_s16_from_bytes,Reads a little endian s16 from two unaligned bytes,yes
+rock_neo,func_8001DFEC,Sce_actor_spawn_table_entry,Spawns the single actor table entry n,yes
+rock_neo,func_80020A40,Debug_exception_word_clear,Clears an unknown word before the crash screen loop,guess
+rock_neo,func_8002626C,Map_face_split_copy,Unused second copy of Map_face_split,yes
+rock_neo,func_800267AC,Map_block_list_draw_copy,Second copy of Map_block_list_draw for draw modes 2 and 3,yes
+rock_neo,func_8002694C,Map_model_sides_draw_copy,Draws model side groups through the second face routine,yes
+rock_neo,func_80026A78,Map_model_draw_copy,Draws a map model through the second face routine,yes
+rock_neo,func_80026B04,Map_faces_draw_copy,Second copy of Map_faces_draw used by draw mode 3,yes
+rock_neo,func_80027BE0,Pl_mesh_triangles_draw,Projects and links the camera facing triangles of a player mesh,yes
+rock_neo,func_80027D94,Pl_mesh_quads_draw,Projects and links the camera facing quads of a player mesh,yes
+rock_neo,func_8002831C,Actor_model_draw,Draws an actor made of parts with distance and screen tests,yes
+rock_neo,func_800289A0,Actor_mesh_draw,Projects a mesh and links faces within the ordering table depth,yes
+rock_neo,func_80028F90,Actor_model_draw_unclipped,Draws actor parts through the mesh routine without depth check,yes
+rock_neo,func_80029608,Actor_mesh_draw_unclipped,Mesh draw without the ordering table depth check,yes
+rock_neo,func_8002AB70,Obj_model_draw_flat,Draws an untextured model with its own corner colours,yes
+rock_neo,func_8002AEE4,Obj_mesh_draw_flat,Draws untextured faces with a colour per corner,yes
+rock_neo,func_8002B2C8,Obj_model_draw_shaded,Draws a textured model with a shade per vertex and a tint,yes
+rock_neo,func_8002B644,Obj_mesh_draw_shaded,Draws shaded textured faces with shades by vertex number,yes
+rock_neo,func_8002BD48,Obj_model_draw_shaded_add,Draws a shaded textured model with semi transparent faces,yes
+rock_neo,func_8002C0C4,Obj_mesh_draw_shaded_add,Draws shaded additive semi transparent faces,yes
+rock_neo,func_8002DD68,Model_face_color_get,Returns the first word of a 16 byte face record as a colour,guess
+rock_neo,func_8002DDA0,Model_face_corners_get,Returns the last three words of a 16 byte face record,guess
+rock_neo,func_8002DE20,Model_face_color_set,Writes the first word of a 16 byte face record,guess
+rock_neo,func_8002DE34,Model_face_corners_set,Writes the last three words of a 16 byte face record,guess
+rock_neo,func_8002DE5C,Body_draw_all,Draws the flagged records of two arrays through the body draw,guess
+rock_neo,func_8002DEEC,Body_draw,Draws a body part by part with a model chosen by depth,yes
+rock_neo,func_8002FA38,Obj_model_entry_set,Finds the model entry for an object and sets its model pointers,yes
+rock_neo,func_8002FBF4,Obj_free_below_load_area,Frees live objects whose model data is about to be overwritten,yes
+rock_neo,func_8003F288,Pl_act_held_then_down,Holds the saved position until set to step 2 then knocks down,yes
+rock_neo,func_8003F3E8,Pl_act_message_stand,Stands through a message until moved on from outside,yes
+rock_neo,func_8003F498,Pl_act_anim_33,Starts animation 0x33 once and stays in it,yes
+rock_neo,func_8003F4E8,Pl_act_anim_34,Starts animation 0x34 once and stays in it,yes
+rock_neo,func_8003F538,Pl_act_anim_35,Scene reaction that starts animation 0x35,yes
+rock_neo,func_8003F588,Pl_act_anim_36,Scene reaction that starts animation 0x36,yes
+rock_neo,func_80040B34,Pl_face_turn_key_try,Starts the face turn action when its key is held,yes
+rock_neo,func_80045FE4,Obj_class_of_get,Returns the pool class of the object id,yes
+rock_neo,func_80046008,Obj_class_of_get_copy,Duplicate that returns the pool class of the object id,yes
+rock_neo,func_80067E18,Sce_new_game_words_set,Sets four words of unknown use to new game values,guess

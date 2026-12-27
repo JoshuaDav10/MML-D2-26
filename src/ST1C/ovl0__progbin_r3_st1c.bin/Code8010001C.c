@@ -243,7 +243,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_80102D50(NPC_WORK *, s16, s32);
+s32 Npc_player_near_ahead_check(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -254,7 +254,7 @@ void Npc_play(UpdateActor *actor) {
     ActorParams *params = &Npc_shadow_tbl[actor->kind];
     UpdateState *state = &actor->state;
 
-    if (!(func_80102D50((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+    if (!(Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
         return;
     }
     saveActorPose(actor);
@@ -537,7 +537,7 @@ void Npc_act_patrol_walk(NpcActor *actor) {
         actor->phase = 5;
     } else if (--actor->state.patrol.timer == 0) {
         actor->phase = 1;
-    } else if (func_80102D50((void *) actor, 0x40, 0x64) & 0xFF) {
+    } else if (Npc_player_near_ahead_check((void *) actor, 0x40, 0x64) & 0xFF) {
         actor->action = Npc_idle_anim_get(actor->kind);
         actor->state.patrol.timer = 0x3C;
         actor->phase = 9;
@@ -651,7 +651,7 @@ void Npc_act_patrol_blocked(NPC_WORK *actor) {
     time_left = (u16)actor->timer - 1;
     actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        if (func_80102D50(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             if (actor->u.path.left >= (actor->u.path.length - 5)) {
                 actor->timer = 0x3CU;
                 return;
@@ -758,7 +758,7 @@ void Npc_act_circuit_side(NpcActor *actor) {
         actor->phase = 1;
     } else if (--state->timer == 0) {
         actor->phase = 1;
-    } else if ((u8)func_80102D50((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    } else if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->timer = 60;
         actor->phase = 6;
@@ -781,7 +781,7 @@ void Npc_act_circuit_bend(NPC_WORK *actor) {
         M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
         actor->step = 1;
     } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
-        if ((u8)func_80102D50((void *)actor, 0x40, 0x64)) {
+        if ((u8)Npc_player_near_ahead_check((void *)actor, 0x40, 0x64)) {
             actor->anim_no = Npc_idle_anim_get(actor->kind);
             M2C_FIELD(state, s16 *, 8) = 0x3C;
             actor->step = 6;
@@ -827,7 +827,7 @@ void Npc_act_circuit_blocked(NPC_WORK *actor) {
     time_left = (u16)actor->timer - 1;
     actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        if (func_80102D50(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             actor->anim_no = Npc_walk_anim_get(actor->kind);
             actor->timer = 0x64U;
             actor->step = 5;
@@ -917,7 +917,7 @@ void Npc_act_wander_pick(NpcActor *actor) {
 void Npc_act_wander_walk(NpcActor *actor) {
     NpcWanderState *state = &actor->state.wander;
 
-    if ((u8)func_80102D50((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         if (actor->kind == 0x2A) {
             state->savedPhase = actor->phase;
             state->savedAction = actor->action;
@@ -977,7 +977,7 @@ void Npc_act_wander_circle(NPC_WORK *actor) {
     u16 time_left;
     u8 step;
 
-    if (func_80102D50(actor, 0x40, 0x64) & 0xFF) {
+    if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
         step = actor->step;
         actor->step = 6U;
         actor->u.wander.saved_step = (s16) step;
@@ -1192,7 +1192,7 @@ void Npc_act_talk_side_start(NpcActor *actor) {
 
     state->savedAngle = actor->rot.y;
     state->savedAction = actor->action;
-    if ((u8)func_80102D50((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         state->step++;
@@ -1461,7 +1461,7 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_80102D50(NPC_WORK *actor, s16 ahead, s32 range) {
+s32 Npc_player_near_ahead_check(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;

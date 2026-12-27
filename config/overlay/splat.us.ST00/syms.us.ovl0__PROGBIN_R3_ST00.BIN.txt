@@ -713,3 +713,6 @@ Small_obj08_barrier_uv_tbl = 0x8012256C;
 Small_obj08_barrier_point_y = 0x801225EC;
 Small_obj08_hit_slot_tbl = 0x80122620;
 Eve_work01_uv_save = 0x80122640;
+Scene02_cue_run = 0x8010190C; // type:func
+Effect00_free = 0x80116B5C; // type:func
+Effect00_v1_mode_run = 0x80116B7C; // type:func

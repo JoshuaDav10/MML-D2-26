@@ -1,9 +1,9 @@
 #include "common.h"
 #include "auto_draft.h"
 
-/* Writes the last three words of 16-byte record `index` of a table; func_8002DDA0 reads them.
+/* Writes the last three words of 16-byte record `index` of a table; Model_face_corners_get reads them.
    No caller has been found. */
-void func_8002DE34(s32 table, s32 index, void *words) {
+void Model_face_corners_set(s32 table, s32 index, void *words) {
     void *entry;
 
     entry = (index * 0x10) + table;

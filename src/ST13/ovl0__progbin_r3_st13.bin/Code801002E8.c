@@ -273,11 +273,11 @@ void Sce_exit_scene_try(void) {
 }
 
 /* Does nothing. */
-void func_80100800(EVE_WORK *work) {
+void St13_area10_phase0_run(EVE_WORK *work) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100808(EVE_WORK *evp) {
+void St13_area11_phase0_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St13_area11_actor_tbl);
         evp->x4 = 0xFF;
@@ -331,7 +331,7 @@ s32 St13_area13_prep_run(SCE_AREA_WORK *area) {
 }
 
 /* Area routine that only sets story flag 0x1FF, so that the routine of the story phase runs. */
-s32 func_80100968(void) {
+s32 St13_area0_prep_run(void) {
     Sce_flag_on(0x1FF);
     return 0;
 }
@@ -2829,8 +2829,8 @@ void Small_obj27_main(SMALL_OBJ_WORK *obj) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80105A20(u8 *obj) {
-    Small_obj27_lift_mode_tbl[obj[0x8]](obj);
+void Small_obj27_lift_run(SMALL_OBJ_WORK *obj) {
+    Small_obj27_lift_mode_tbl[obj->mode](obj);
 }
 
 void Obj_model_set(s32, s32);
@@ -3023,7 +3023,7 @@ void Small_obj27_lift_play(UpdateActor *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_80105EF4(void) {
+void Small_obj27_lift_free(void) {
     Small_obj_free();
 }
 
@@ -3350,11 +3350,11 @@ void Small_obj27_lift_act_message_wait(SMALL_OBJ_WORK *obj) {
 }
 
 /* Entry: runs the mode routine. */
-void func_801068E4(u8 *obj) {
-    Small_obj27_floor_mode_tbl[obj[0x8]](obj);
+void Small_obj27_floor_run(SMALL_OBJ_WORK *obj) {
+    Small_obj27_floor_mode_tbl[obj->mode](obj);
 }
 
-extern void func_801069B8(SMALL_OBJ_WORK *);
+extern void Small_obj27_floor_act_run(SMALL_OBJ_WORK *);
 
 /* First frame of a floor that gives way (variants 1 and 2 of small object 0x27): sets up the
    matrix and model and runs the action at once. */
@@ -3376,18 +3376,18 @@ void Small_obj27_floor_init(SMALL_OBJ_WORK *actor) {
     actor->mode = 1;
     actor->act = 0;
     actor->color = 0x2C808080;
-    func_801069B8(actor);
+    Small_obj27_floor_act_run(actor);
 }
 
 /* Runs the routine for the action byte. */
-void func_801069B8(SMALL_OBJ_WORK *obj) {
+void Small_obj27_floor_act_run(SMALL_OBJ_WORK *obj) {
     Small_obj27_floor_act_tbl[obj->act](obj);
 }
 
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_801069F4(void) {
+void Small_obj27_floor_free(void) {
     Small_obj_free();
 }
 
@@ -3478,12 +3478,12 @@ void Small_obj27_floor_act_collapse(SMALL_OBJ_WORK *actor) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80106DD4(u8 *obj) {
-    Small_obj27_floor_mode_tbl[obj[0x8]](obj);
+void Small_obj27_swing_run(SMALL_OBJ_WORK *obj) {
+    Small_obj27_floor_mode_tbl[obj->mode](obj);
 }
 
 /* Does nothing. */
-void func_80106E10(EVE_WORK *work) {
+void Small_obj27_variant3_run(EVE_WORK *work) {
 }
 
 /* Runs the state routine, then rebuilds the pose matrix at 0x18 from the rotation at 0x30 with unit scale 0x1000. */
@@ -3534,8 +3534,8 @@ void Small_obj27_swing_init(SMALL_OBJ_WORK *actor) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80106F6C(u8 *obj) {
-    Small_obj27_swing_act_tbl[obj[0x9]](obj);
+void Small_obj27_swing_act_run(SMALL_OBJ_WORK *obj) {
+    Small_obj27_swing_act_tbl[obj->act](obj);
 }
 
 extern s32 Vec_distance(void *, void *);
@@ -3587,18 +3587,18 @@ void Small_obj27_swing_act_turn(SMALL_OBJ_WORK *actor) {
 }
 
 /* Does nothing. */
-void func_8010710C(EVE_WORK *work) {
+void Small_obj27_swing_act2(EVE_WORK *work) {
 }
 
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_80107114(void) {
+void Small_obj27_swing_free(void) {
     Small_obj_free();
 }
 
 /* Does nothing. */
-void func_80107134(EVE_WORK *work) {
+void Small_obj27_variant5_run(EVE_WORK *work) {
 }
 
 extern void (*Small_obj27_switch_mode_tbl[])(u8 *);
@@ -3663,12 +3663,12 @@ void Small_obj27_switch_play(SMALL_OBJ_WORK *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_80107318(void) {
+void Small_obj27_switch_free(void) {
     Small_obj_free();
 }
 
 /* Does nothing. */
-void func_80107338(EVE_WORK *work) {
+void Small_obj27_switch_act0(EVE_WORK *work) {
 }
 
 /* Action: turns on the story flag byte 5 picks (0x605, 0x606, 0x604), with a sound if it was
@@ -3870,7 +3870,7 @@ void Small_obj27_barrier_play(SMALL_OBJ_WORK *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_801078B4(void) {
+void Small_obj27_barrier_free(void) {
     Small_obj_free();
 }
 
@@ -4669,7 +4669,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_8010B87C(NPC_WORK *, s16, s32);
+s32 Npc_player_near_ahead_check(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -4680,7 +4680,7 @@ void Npc_play(UpdateActor *actor) {
     ActorParams *params = &Npc_shadow_tbl[actor->kind];
     UpdateState *state = &actor->state;
 
-    if (!(func_8010B87C((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+    if (!(Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
         return;
     }
     saveActorPose(actor);
@@ -4961,7 +4961,7 @@ void Npc_act_patrol_walk(NpcActor *actor) {
         actor->phase = 5;
     } else if (--actor->state.patrol.timer == 0) {
         actor->phase = 1;
-    } else if (func_8010B87C((void *) actor, 0x40, 0x64) & 0xFF) {
+    } else if (Npc_player_near_ahead_check((void *) actor, 0x40, 0x64) & 0xFF) {
         actor->action = Npc_idle_anim_get(actor->kind);
         actor->state.patrol.timer = 0x3C;
         actor->phase = 9;
@@ -5075,7 +5075,7 @@ void Npc_act_patrol_blocked(NPC_WORK *actor) {
     time_left = (u16)actor->timer - 1;
     actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        if (func_8010B87C(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             if (actor->u.path.left >= (actor->u.path.length - 5)) {
                 actor->timer = 0x3CU;
                 return;
@@ -5180,7 +5180,7 @@ void Npc_act_circuit_side(NpcActor *actor) {
         actor->phase = 1;
     } else if (--state->timer == 0) {
         actor->phase = 1;
-    } else if ((u8)func_8010B87C((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    } else if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->timer = 60;
         actor->phase = 6;
@@ -5203,7 +5203,7 @@ void Npc_act_circuit_bend(NPC_WORK *actor) {
         M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
         actor->step = 1;
     } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
-        if ((u8)func_8010B87C((void *)actor, 0x40, 0x64)) {
+        if ((u8)Npc_player_near_ahead_check((void *)actor, 0x40, 0x64)) {
             actor->anim_no = Npc_idle_anim_get(actor->kind);
             M2C_FIELD(state, s16 *, 8) = 0x3C;
             actor->step = 6;
@@ -5249,7 +5249,7 @@ void Npc_act_circuit_blocked(NPC_WORK *actor) {
     time_left = (u16)actor->timer - 1;
     actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        if (func_8010B87C(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             actor->anim_no = Npc_walk_anim_get(actor->kind);
             actor->timer = 0x64U;
             actor->step = 5;
@@ -5339,7 +5339,7 @@ void Npc_act_wander_pick(NpcActor *actor) {
 void Npc_act_wander_walk(NpcActor *actor) {
     NpcWanderState *state = &actor->state.wander;
 
-    if ((u8)func_8010B87C((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         if (actor->kind == 0x2A) {
             state->savedPhase = actor->phase;
             state->savedAction = actor->action;
@@ -5397,7 +5397,7 @@ void Npc_act_wander_circle(NPC_WORK *actor) {
     u16 timer;
     u8 savedStep;
 
-    if (func_8010B87C(actor, 0x40, 0x64) & 0xFF) {
+    if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
         savedStep = actor->step;
         actor->step = 6U;
         actor->u.wander.saved_step = (s16) savedStep;
@@ -5612,7 +5612,7 @@ void Npc_act_talk_side_start(NpcActor *actor) {
 
     state->savedAngle = actor->rot.y;
     state->savedAction = actor->action;
-    if ((u8)func_8010B87C((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         state->step++;
@@ -5881,7 +5881,7 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_8010B87C(NPC_WORK *actor, s16 ahead, s32 range) {
+s32 Npc_player_near_ahead_check(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
@@ -10554,7 +10554,7 @@ typedef struct ENTITY_WORK {
 } ENTITY_WORK;
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_801139A8(ENTITY_WORK *work) {
+void Scene38_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }
@@ -10602,7 +10602,7 @@ void Scene38_main(void *work) {
     s32 Sce_skip_check();
     void Sce_camera_move();
     void Sce_cue_update();
-    void func_801139A8();
+    void Scene38_cue_run();
     Scene_801139E8 *scene = work;
     Player_801139E8 *player = (Player_801139E8 *)&Player_work;
 
@@ -10648,7 +10648,7 @@ void Scene38_main(void *work) {
             scene->step = 10;
         }
     case 10:
-        func_801139A8(scene);
+        Scene38_cue_run(scene);
         Sce_camera_move();
         Sce_cue_update();
         if (scene->step == 10 && Screen_fade_state == 0) {

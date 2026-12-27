@@ -99,3 +99,6 @@ Big_actor06_act4 = 0x801017E8; // type:func
 Big_actor06_act5 = 0x80101834; // type:func
 Big_actor06_act6 = 0x80101880; // type:func
 Big_actor06_act7 = 0x801018CC; // type:func
+St18_area1_phase0_run = 0x80100288; // type:func
+St18_area2_phase0_run = 0x80100290; // type:func
+Actor0A_act0 = 0x80101A38; // type:func

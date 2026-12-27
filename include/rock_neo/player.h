@@ -42,7 +42,7 @@ typedef struct PL_WORK {
     u8 x114[0x116 - 0x114];
     u16 x116;     // Pl_move_by_heading offset applied to x56
     u8 x118[0x11C - 0x118];
-    u16 x11C;     // key/input mask (func_80040B34 tests vs x13E)
+    u16 x11C;     // key/input mask (Pl_face_turn_key_try tests vs x13E)
     u16 x11E;     // key/input mask (Pl_jump_try family tests vs x138)
     u8 x120[0x124 - 0x120];
     u16 x124;     // key/input mask (Pl_walk_fwd_try tests vs x11C)

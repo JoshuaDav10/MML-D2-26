@@ -191,7 +191,7 @@ void Debris_spawn(u8 *pos, u32 count, u32 colors, u32 type) {
 }
 
 /* Looks up the pool class of the object's id and returns it. No caller or table entry was found. */
-s32 func_80045FE4(u8 *actor) {
+s32 Obj_class_of_get(u8 *actor) {
     extern s32 Obj_class_from_id();
     s32 result = Obj_class_from_id(actor[1]);
 
@@ -202,7 +202,7 @@ s32 func_80045FE4(u8 *actor) {
 }
 
 /* The same code as the function above; no caller or table entry was found. */
-s32 func_80046008(u8 *actor) {
+s32 Obj_class_of_get_copy(u8 *actor) {
     extern s32 Obj_class_from_id();
     s32 result = Obj_class_from_id(actor[1]);
 

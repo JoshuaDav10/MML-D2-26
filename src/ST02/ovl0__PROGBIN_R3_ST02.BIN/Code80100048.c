@@ -186,7 +186,7 @@ extern s8 Scene04_tint_abr;
    Frame 0xBF: places the slot 3 actor at z 0x650, starts its action 2 and shows it. Frame 0x15D: hides
    the effect the cue start made, ends the tint and darkens the actor's colour. */
 void Scene04_cue_0_0(SCENE_WORK *scene) {
-    u8 *target;
+    OBJ_WORK *target;
 
     if (scene->cue_time == 0) {
         Bg_layer2_flags = 3;
@@ -200,18 +200,18 @@ void Scene04_cue_0_0(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0xBF) {
         target = scene->actors[3];
-        *(s32 *)(target + 0x24) = 0x6500000;
-        *(s32 *)(target + 0x1C) = 0;
-        *(s32 *)(target + 0x20) = 0;
-        target[9] = 2;
-        target[0xA] = 0;
-        target[0] |= 2;
+        target->z_fixed = 0x6500000;
+        target->x_fixed = 0;
+        target->y_fixed = 0;
+        target->act = 2;
+        target->step = 0;
+        target->flags |= 2;
     }
     if (scene->cue_time == 0x15D) {
         Scene04_effect_ptr[0xD] = 0;
         target = scene->actors[3];
         Scene04_tint_on = 0;
-        *(s16 *)(target + 0x15E) = 0x1884;
+        M2C_FIELD(target, s16 *, 0x15E) = 0x1884;
     }
 }
 
@@ -307,25 +307,25 @@ extern s8 Bg_layer10_flags;
 /* Cue of shot 3 part 0. Frame 0: area 1; frees the stage's effects; shows the actors of slots 0, 1, 2 and
    4 and hides slot 3; layers 0 and 1 on, 7 and 10 off; layer 0 scrolls sideways at -0x50. */
 void Scene04_cue_3_0(SCENE_WORK *scene) {
-    u8 *slot0;
-    u8 *slot1;
-    u8 *slot2;
-    u8 *slot3;
-    u8 *slot4;
+    OBJ_WORK *slot0;
+    OBJ_WORK *slot1;
+    OBJ_WORK *slot2;
+    OBJ_WORK *slot3;
+    OBJ_WORK *slot4;
 
     if (scene->cue_time == 0) {
         St02_area_change_set(1U);
         Obj_work_flag_change(0x40, 0x80);
         slot0 = scene->actors[0];
-        *slot0 |= 2;
+        slot0->flags |= 2;
         slot1 = scene->actors[1];
-        *slot1 |= 2;
+        slot1->flags |= 2;
         slot2 = scene->actors[2];
-        *slot2 |= 2;
+        slot2->flags |= 2;
         slot3 = scene->actors[3];
-        *slot3 &= 0xFD;
+        slot3->flags &= 0xFD;
         slot4 = scene->actors[4];
-        *slot4 |= 2;
+        slot4->flags |= 2;
         Bg_layers = 3;
         Bg_layer1_scroll_y = 0;
         Bg_layer0_scroll_y = 0;
@@ -414,33 +414,33 @@ void Scene04_cue_3_6(SCENE_WORK *scene) {
 
 /* A cue routine that no entry of this scene's cue list names: slot 0 actor to action 4 on frame 0. */
 void func_80100950(SCENE_WORK *scene) {
-    void *actor;
+    OBJ_WORK *actor;
 
     actor = (void *)scene->actors[0];
     if (scene->cue_time == 0) {
-        M2C_FIELD(actor, s8 *, 9) = 4;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->act = 4;
+        actor->step = 0;
     }
 }
 
 /* Cue of shot 3 part 8. Frame 0: slot 0 actor to action 5 with its byte 0xD set, slot 1 actor to
    action 3, layer 0 stops scrolling sideways. Frame 0x4F: clears that byte 0xD. */
 void Scene04_cue_3_8(SCENE_WORK *scene) {
-    u8 *target;
+    OBJ_WORK *target;
 
     if (scene->cue_time == 0) {
         target = scene->actors[0];
-        target[9] = 5;
-        target[0xA] = 0;
-        target[0xD] = 1;
+        target->act = 5;
+        target->step = 0;
+        target->xD = 1;
         target = scene->actors[1];
-        target[9] = 3;
-        target[0xA] = 0;
+        target->act = 3;
+        target->step = 0;
         Bg_layer0_speed_x = 0;
     }
     if (scene->cue_time == 0x4F) {
         target = scene->actors[0];
-        target[0xD] = 0;
+        target->xD = 0;
     }
 }
 
@@ -541,16 +541,16 @@ extern s8 Scene04_tint_on;
 /* Cue of shot 6. Frame 0: area 0; ends the screen tint; hides the slot 2 actor and shows slot 3; layer 10
    on, scrolling vertically; a sprite follows the actor. Every 8th frame a rising sprite comes off it. */
 void Scene04_cue_6_0(SCENE_WORK *scene) {
-    u8 *slot2;
-    u8 *slot3;
+    OBJ_WORK *slot2;
+    OBJ_WORK *slot3;
 
     if (scene->cue_time == 0) {
         St02_area_change_set(0U);
         slot2 = scene->actors[2];
         Scene04_tint_on = 0;
-        *slot2 &= 0xFD;
+        slot2->flags &= 0xFD;
         slot3 = scene->actors[3];
-        *slot3 |= 2;
+        slot3->flags |= 2;
         Obj_work_flag_change(0x40, 0x80);
         Bg_layer10_flags = 3;
         Bg_layer10_scroll_x = 0;
@@ -567,7 +567,7 @@ void Scene04_cue_6_0(SCENE_WORK *scene) {
 /* Cue of shot 7. Frame 0: area 1; layers 0 and 1 on, 7 and 10 off; places the slot 0 actor; slot 1 actor
    to action 6 with script byte 1; shows slots 0, 1 and 4 and hides slot 3. Frame 0xC8: script byte 0. */
 void Scene04_cue_7_0(SCENE_WORK *scene) {
-    u8 *other;
+    OBJ_WORK *other;
     OBJ_WORK *actor;
 
     if (scene->cue_time == 0) {
@@ -587,9 +587,9 @@ void Scene04_cue_7_0(SCENE_WORK *scene) {
         actor->xC = 1;
         actor->flags |= 2;
         other = scene->actors[3];
-        other[0] &= 0xFD;
+        other->flags &= 0xFD;
         other = scene->actors[4];
-        other[0] |= 2;
+        other->flags |= 2;
         Obj_work_flag_change(0x40, 0x80);
     }
     if (scene->cue_time == 0xC8) {
@@ -627,15 +627,15 @@ void Scene04_cue_9_0(SCENE_WORK *scene) {
 /* Cue of shot 10 part 0. Frame 0: hides the slot 0 actor; slot 1 actor to action 2; layer 3 off and
    layers 0 and 1 on. Every 8th frame a rising sprite comes off the slot 3 actor. */
 void Scene04_cue_10_0(SCENE_WORK *scene) {
-    u8 *slot0;
-    void *slot1;
+    OBJ_WORK *slot0;
+    OBJ_WORK *slot1;
 
     if (scene->cue_time == 0) {
         slot0 = scene->actors[0];
-        *slot0 &= 0xFD;
+        slot0->flags &= 0xFD;
         slot1 = (void *)scene->actors[1];
-        M2C_FIELD(slot1, s8 *, 9) = 2;
-        M2C_FIELD(slot1, s8 *, 0xA) = 0;
+        slot1->act = 2;
+        slot1->step = 0;
         Bg_layer3_flags = 0;
         Bg_layer1_flags = 3;
         Bg_layers = 3;
@@ -699,16 +699,16 @@ extern s16 Bg_layer6_speed_y;
 
 /* A cue routine that no entry of this scene's cue list names: slot 3 actor to the origin with action 3,
    layer 6 scrolling vertically at -0x80, a rising sprite off the actor every 8th frame. */
-void func_801010D4(SCENE_WORK *scene) {
-    u8 *actor;
+void Scene04_unused_actor3_rise(SCENE_WORK *scene) {
+    OBJ_WORK *actor;
 
     if (scene->cue_time == 0) {
         actor = scene->actors[3];
-        M2C_FIELD(actor, s32 *, 0x1C) = 0;
-        M2C_FIELD(actor, s32 *, 0x20) = 0;
-        M2C_FIELD(actor, s32 *, 0x24) = 0;
-        M2C_FIELD(actor, s8 *, 9) = 3;
-        M2C_FIELD(actor, s8 *, 0xA) = 0;
+        actor->x_fixed = 0;
+        actor->y_fixed = 0;
+        actor->z_fixed = 0;
+        actor->act = 3;
+        actor->step = 0;
         Bg_layer6_speed_y = -0x80;
     }
     if ((*(u16 *)0x1F800002 & 7) == 7) {
@@ -970,15 +970,15 @@ void Scene04_cue_19_0(SCENE_WORK *scene) {
 
 /* Cue of shot 19 part 1. Frame 0: slot 0 and 1 actors to action 9; ends the view shake. */
 void Scene04_cue_19_1(SCENE_WORK *scene) {
-    u8 *target;
+    OBJ_WORK *target;
 
     if (scene->cue_time == 0) {
         target = scene->actors[0];
-        target[9] = 9;
-        target[0xA] = 0;
+        target->act = 9;
+        target->step = 0;
         target = scene->actors[1];
-        target[9] = 9;
-        target[0xA] = 0;
+        target->act = 9;
+        target->step = 0;
         Scene04_shake_mode = 0;
     }
 }
@@ -2132,30 +2132,30 @@ void Big_actor06_r4_act0(OBJ_WORK *actor) {
 
 /* Starts animation 7 with a count of 90. No code was found that reads the step table holding this and the
    two routines after it, so they seem never to run. */
-void func_801037D4(void *actor) {
+void Big_actor06_r4_unused_anim7(OBJ_WORK *actor) {
     Obj_anim_set(actor, 7, 0);
-    M2C_FIELD(actor, s8 *, 0xC) = 0x5A;
-    M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+    actor->xC = 0x5A;
+    actor->step++;
 }
 
 /* Counts 0xC down until pose 0x1C shows. In the same step table as the routine before; seems unused. */
-void func_80103818(void *actor) {
-    M2C_FIELD(actor, u8 *, 0xC) = (u8) (M2C_FIELD(actor, u8 *, 0xC) - 1);
-    if (*M2C_FIELD(actor, u8 **, 0x98) == 0x1C) {
-        M2C_FIELD(actor, u8 *, 0xA) = (u8) (M2C_FIELD(actor, u8 *, 0xA) + 1);
+void Big_actor06_r4_unused_pose_wait(OBJ_WORK *actor) {
+    actor->xC--;
+    if (*actor->anim_step == 0x1C) {
+        actor->step++;
     }
 }
 
 /* Counts 0xC down and at zero adds 1 to the mode of the object whose address is at 0x44. In the same step
    table; seems unused, and 0x44 is not set up as a pointer here. */
-void func_80103850(void *actor) {
+void Big_actor06_r4_unused_count_end(OBJ_WORK *actor) {
     u8 count;
     void *other;
 
-    count = M2C_FIELD(actor, u8 *, 0xC) - 1;
-    M2C_FIELD(actor, u8 *, 0xC) = count;
+    count = actor->xC - 1;
+    actor->xC = count;
     if ((count << 0x18) == 0) {
-        other = M2C_FIELD(actor, void **, 0x44);
+        other = *(void **)&actor->speed_x;
         M2C_FIELD(other, u8 *, 8) = (u8) (M2C_FIELD(other, u8 *, 8) + 1);
     }
 }
@@ -2504,12 +2504,12 @@ void Effect00_piece_init(void *record) {
 }
 
 /* Frees the effect record. The argument is passed through to Effect_free untouched. */
-void func_80104244(void) {
+void Effect00_free(void) {
     Effect_free();
 }
 
 /* Entry: runs the mode routine. */
-void func_80104264(EFFECT_WORK *obj) {
+void Effect00_v1_mode_run(EFFECT_WORK *obj) {
     Effect00_v1_mode_tbl[obj->mode](obj);
 }
 
@@ -2540,7 +2540,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             M2C_FIELD(part, s32 *, 0x28) = work->rise_speed;
             M2C_FIELD(part, u8 **, 0x2C) = work;
             for (i = 0; i < work->pending_runs; i++) {
-                func_80104264(part);
+                Effect00_v1_mode_run(part);
             }
             work->pending_runs = 0;
             work->spawn_count = rand() & 3;
@@ -2555,7 +2555,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work);
  * frees the effect. */
 void Effect00_main(EFFECT_WORK *effect) {
     if (effect->variant == 1) {
-        func_80104264(effect);
+        Effect00_v1_mode_run(effect);
     } else if (effect->mode != 2) {
         Effect00_emitter_run(effect);
     } else {

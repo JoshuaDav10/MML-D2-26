@@ -90,9 +90,9 @@ typedef struct { u32 clut; } Scratch_8002AB70;
 /* Draws an untextured model with its own list of corner colours: skipped beyond the far limit or nearer than 0x30,
  * else the near, middle or far version is picked by depth and placed. Flag 0x20 draws mesh number `part`,
  * not mesh 0. Entry 4 of the draw table Obj_draw_tbl, which is its only use found. */
-void func_8002AB70(Object_8002AB70 *object, s32 flags) {
+void Obj_model_draw_flat(Object_8002AB70 *object, s32 flags) {
     extern u8 Draw_depth_shade_tbl[];
-    void func_8002AEE4();
+    void Obj_mesh_draw_flat();
     Vec_8002AB70 move;
     s32 depth;
 
@@ -132,9 +132,9 @@ void func_8002AB70(Object_8002AB70 *object, s32 flags) {
     gte_SetRotMatrix(0x1F8000C0);
     gte_SetTransMatrix(0x1F8000C0);
     if (flags & 0x20) {
-        func_8002AEE4(*(Mesh_8002AB70 **)0x1F8000E8 + object->part, object->colors);
+        Obj_mesh_draw_flat(*(Mesh_8002AB70 **)0x1F8000E8 + object->part, object->colors);
     } else {
-        func_8002AEE4(*(Mesh_8002AB70 **)0x1F8000E8, object->colors);
+        Obj_mesh_draw_flat(*(Mesh_8002AB70 **)0x1F8000E8, object->colors);
     }
 }
 
@@ -213,7 +213,7 @@ typedef struct {
 
 /* Draws a mesh's triangles and quads untextured with a colour for each corner, from a list taken in face order.
  * Only faces turned to the camera are linked into the ordering table (at their average depth). */
-void func_8002AEE4(Mesh_8002AEE4 *mesh, u32 *colors) {
+void Obj_mesh_draw_flat(Mesh_8002AEE4 *mesh, u32 *colors) {
     u32 code; /* the primitive's code byte, ORed into the first colour */
     s32 opz;
     s32 otz;
@@ -382,12 +382,12 @@ typedef struct {
 } Object_8002B2C8;
 typedef struct { u32 clut; } Scratch_8002B2C8;
 
-/* Draws a textured model with a shade for each vertex: depth test and detail choice as in func_8002AB70,
- * then func_8002B644 with the tint at 0x2C. Flag 0x20 draws mesh number `part`, not mesh 0.
+/* Draws a textured model with a shade for each vertex: depth test and detail choice as in Obj_model_draw_flat,
+ * then Obj_mesh_draw_shaded with the tint at 0x2C. Flag 0x20 draws mesh number `part`, not mesh 0.
  * Entry 5 of the draw table Obj_draw_tbl, which is its only use found. */
-void func_8002B2C8(Object_8002B2C8 *object, s32 flags) {
+void Obj_model_draw_shaded(Object_8002B2C8 *object, s32 flags) {
     extern u8 Draw_depth_shade_tbl[];
-    void func_8002B644();
+    void Obj_mesh_draw_shaded();
     Vec_8002B2C8 move;
     s32 depth;
 
@@ -427,9 +427,9 @@ void func_8002B2C8(Object_8002B2C8 *object, s32 flags) {
     gte_SetRotMatrix(0x1F8000C0);
     gte_SetTransMatrix(0x1F8000C0);
     if (flags & 0x20) {
-        func_8002B644(*(Mesh_8002B2C8 **)0x1F8000E8 + object->part, object->shades, object->color);
+        Obj_mesh_draw_shaded(*(Mesh_8002B2C8 **)0x1F8000E8 + object->part, object->shades, object->color);
     } else {
-        func_8002B644(*(Mesh_8002B2C8 **)0x1F8000E8, object->shades, object->color);
+        Obj_mesh_draw_shaded(*(Mesh_8002B2C8 **)0x1F8000E8, object->shades, object->color);
     }
 }
 
@@ -514,7 +514,7 @@ typedef struct { SVec_8002B644 corner[4]; } Scratch_8002B644;
 /* Draws a mesh's shaded, textured triangles and quads, facing or not. Shades are looked up by vertex number and
  * multiplied by the tint. `tint` is then reused for each corner's colour, so the quads' code byte no longer
  * gets the tint's top byte once a triangle has been drawn. */
-void func_8002B644(Mesh_8002B644 *mesh, u32 *shades, u32 tint) {
+void Obj_mesh_draw_shaded(Mesh_8002B644 *mesh, u32 *shades, u32 tint) {
     u32 color;
     s32 opz; /* stored but never tested: faces are drawn from both sides */
     u32 otz;
@@ -713,11 +713,11 @@ typedef struct {
 } Object_8002BD48;
 typedef struct { u32 clut; } Scratch_8002BD48;
 
-/* The same as func_8002B2C8 but draws with func_8002C0C4, which makes the faces semi-transparent.
+/* The same as Obj_model_draw_shaded but draws with Obj_mesh_draw_shaded_add, which makes the faces semi-transparent.
  * Entry 6 of the draw table Obj_draw_tbl, which is its only use found. */
-void func_8002BD48(Object_8002BD48 *object, s32 flags) {
+void Obj_model_draw_shaded_add(Object_8002BD48 *object, s32 flags) {
     extern u8 Draw_depth_shade_tbl[];
-    void func_8002C0C4();
+    void Obj_mesh_draw_shaded_add();
     Vec_8002BD48 move;
     s32 depth;
 
@@ -757,9 +757,9 @@ void func_8002BD48(Object_8002BD48 *object, s32 flags) {
     gte_SetRotMatrix(0x1F8000C0);
     gte_SetTransMatrix(0x1F8000C0);
     if (flags & 0x20) {
-        func_8002C0C4(*(Mesh_8002BD48 **)0x1F8000E8 + object->part, object->shades, object->color);
+        Obj_mesh_draw_shaded_add(*(Mesh_8002BD48 **)0x1F8000E8 + object->part, object->shades, object->color);
     } else {
-        func_8002C0C4(*(Mesh_8002BD48 **)0x1F8000E8, object->shades, object->color);
+        Obj_mesh_draw_shaded_add(*(Mesh_8002BD48 **)0x1F8000E8, object->shades, object->color);
     }
 }
 
@@ -841,9 +841,9 @@ typedef struct { SVec_8002C0C4 corner[4]; } Scratch_8002C0C4;
     ((((((c) & 0xFF) * red) >> 7) & 0xFF) | (((((c) & 0xFF00) * green) >> 7) & 0xFF00) \
      | (((((c) & 0xFF0000) * blue) >> 7) & 0xFF0000))
 
-/* As func_8002B644 for additive semi-transparent faces: shades are taken in drawing order, not by vertex number,
+/* As Obj_mesh_draw_shaded for additive semi-transparent faces: shades are taken in drawing order, not by vertex number,
  * and the tint's top byte is ignored. `tint` is reused for each corner's colour. */
-void func_8002C0C4(Mesh_8002C0C4 *mesh, u32 *shades, u32 tint) {
+void Obj_mesh_draw_shaded_add(Mesh_8002C0C4 *mesh, u32 *shades, u32 tint) {
     u32 color;
     s32 opz; /* stored but never tested: faces are drawn from both sides */
     u32 otz;

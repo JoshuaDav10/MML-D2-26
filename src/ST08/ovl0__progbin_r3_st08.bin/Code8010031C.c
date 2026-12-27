@@ -1212,7 +1212,7 @@ void Scene55_end(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_80102320(EVE_WORK *work) {
+void Scene55_cue_0_0(EVE_WORK *work) {
 }
 
 M2C_UNK Screen_fade_start(M2C_UNK);
@@ -1620,7 +1620,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_801054FC(NPC_WORK *, s16, s32);
+s32 Npc_player_near_ahead_check(NPC_WORK *, s16, s32);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -1631,7 +1631,7 @@ void Npc_play(UpdateActor *actor) {
     ActorParams *params = &Npc_shadow_tbl[actor->kind];
     UpdateState *state = &actor->state;
 
-    if (!(func_801054FC((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+    if (!(Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
         return;
     }
     saveActorPose(actor);
@@ -1911,7 +1911,7 @@ void Npc_act_patrol_walk(NpcActor *actor) {
         actor->phase = 5;
     } else if (--actor->state.patrol.timer == 0) {
         actor->phase = 1;
-    } else if (func_801054FC((void *) actor, 0x40, 0x64) & 0xFF) {
+    } else if (Npc_player_near_ahead_check((void *) actor, 0x40, 0x64) & 0xFF) {
         actor->action = Npc_idle_anim_get(actor->kind);
         actor->state.patrol.timer = 0x3C;
         actor->phase = 9;
@@ -2023,7 +2023,7 @@ void Npc_act_patrol_blocked(NPC_WORK *actor) {
     time_left = (u16)actor->timer - 1;
     actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        if (func_801054FC(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             if (actor->u.path.left >= (actor->u.path.length - 5)) {
                 actor->timer = 0x3CU;
                 return;
@@ -2131,7 +2131,7 @@ void Npc_act_circuit_side(NpcActor *actor) {
         actor->phase = 1;
     } else if (--state->timer == 0) {
         actor->phase = 1;
-    } else if ((u8)func_801054FC((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    } else if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->timer = 60;
         actor->phase = 6;
@@ -2154,7 +2154,7 @@ void Npc_act_circuit_bend(NPC_WORK *actor) {
         M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
         actor->step = 1;
     } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
-        if ((u8)func_801054FC((void *)actor, 0x40, 0x64)) {
+        if ((u8)Npc_player_near_ahead_check((void *)actor, 0x40, 0x64)) {
             actor->anim_no = Npc_idle_anim_get(actor->kind);
             M2C_FIELD(state, s16 *, 8) = 0x3C;
             actor->step = 6;
@@ -2200,7 +2200,7 @@ void Npc_act_circuit_blocked(NPC_WORK *actor) {
     time_left = (u16)actor->timer - 1;
     actor->timer = time_left;
     if ((time_left << 0x10) == 0) {
-        if (func_801054FC(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             actor->anim_no = Npc_walk_anim_get(actor->kind);
             actor->timer = 0x64U;
             actor->step = 5;
@@ -2291,7 +2291,7 @@ void Npc_act_wander_pick(NpcActor *actor) {
 void Npc_act_wander_walk(NpcActor *actor) {
     NpcWanderState *state = &actor->state.wander;
 
-    if ((u8)func_801054FC((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         if (actor->kind == 0x2A) {
             state->savedPhase = actor->phase;
             state->savedAction = actor->action;
@@ -2349,7 +2349,7 @@ void Npc_act_wander_circle(NPC_WORK *actor) {
     u16 timer;
     u8 step;
 
-    if (func_801054FC(actor, 0x40, 0x64) & 0xFF) {
+    if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
         step = actor->step;
         actor->step = 6U;
         actor->u.wander.saved_step = (s16) step;
@@ -2565,7 +2565,7 @@ void Npc_act_talk_side_start(NpcActor *actor) {
 
     state->savedAngle = actor->rot.y;
     state->savedAction = actor->action;
-    if ((u8)func_801054FC((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         state->step++;
@@ -2834,7 +2834,7 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_801054FC(NPC_WORK *actor, s16 ahead, s32 range) {
+s32 Npc_player_near_ahead_check(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
@@ -3401,14 +3401,14 @@ void Actor10_part3_show_set(ACTOR10_WORK *, s32);
 u8 Actor10_flyer_move(FlyingActor *actor, u32 *height);
 void Actor10_flyer_spin_pick(ACTOR10_WORK *, u32);
 void Actor10_flyer_player_watch(UpdateActor *);
-void func_80107180(UpdateActor *, u32);
+void Actor10_flyer_wall_turn(UpdateActor *, u32);
 
 /* Frame routine of the flying form: the shared wander, back away, take off and circle routine of the
  * flyer header, with this object's own seven helpers. */
 void Actor10_flyer_run(UpdateActor *actor) {
     updateWanderingFlyer(actor, Actor10_setup, Actor10_parts12_show_set, Actor10_part3_show_set,
                          Actor10_flyer_move, Actor10_flyer_spin_pick, Actor10_flyer_player_watch,
-                         func_80107180);
+                         Actor10_flyer_wall_turn);
 }
 
 s32 Actor10_talk_try(UpdateActor *);
@@ -3593,7 +3593,7 @@ extern void  Sound_call2(s32, s16 *);
 
 /* Counts the frames on which the flyer touched a wall (the count is not cleared between them). On the
    61st it aims about half a turn round and changes to routine 8, which turns there. */
-void func_80107180(UpdateActor * actor, u32 contact) {
+void Actor10_flyer_wall_turn(UpdateActor * actor, u32 contact) {
     ENEMY_WORK * work = (ENEMY_WORK *)actor;
     s32 blocked = (s32)contact;
     if (blocked) {
@@ -5696,7 +5696,7 @@ void Shot11_path_play(SHOT11_WORK *arg) {
 }
 
 /* Mode 2: gives the shot's slot back. */
-void func_8010AD74(void) {
+void Shot11_path_free(void) {
     Shot_free();
 }
 
@@ -6200,7 +6200,7 @@ void Shot11_examine_talk(SHOT_WORK *shot) {
 }
 
 /* Mode 2: gives the shot's slot back. */
-void func_8010BC9C(void) {
+void Shot11_examine_free(void) {
     Shot_free();
 }
 
@@ -7412,8 +7412,8 @@ void Small_obj19_break(SMALL_OBJ_WORK *obj) {
 }
 
 /* Runs the routine for the action byte. */
-void func_8010E260(u8 *obj) {
-    D_80114178[obj[0x9]](obj);
+void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
+    D_80114178[obj->act](obj);
 }
 
 void Small_obj19_top_spawn(SMALL_OBJ_WORK *arg0);

@@ -87,8 +87,8 @@ void Title_task(void) {
     s32 MojiTaskKill();
     void Sound_call(s32, s32, s32);
     void Cd_read_comb();
-    void func_80017994();
-    void func_80019FB4();
+    void Palette_runs_save();
+    void Sound_song_fixup_run();
     void Cd_read_wait();
     void Hud_reset();
     s8 *work = (s8 *)Code800133D8_work;
@@ -101,11 +101,11 @@ void Title_task(void) {
     Hud_reset();
     Cd_read_comb(0x14);
     Cd_read_wait(1);
-    func_80019FB4();
+    Sound_song_fixup_run();
     MojiTaskKill();
     Talk_reset();
     Game_logo_init();
-    func_80017994();
+    Palette_runs_save();
     while (1) {
         if (work[0] == 2 && (Pad_pressed & 0x4008)) {
             Sound_call(0x82, 1, 0);
@@ -171,8 +171,8 @@ void Title_scene_init(GAME_WORK* title) {
  * 0x384 frames, fades out and moves to state 3, which leads to the demo. */
 void Title_press_start(s8 *work) {
     s32 MojiTaskKill();
-    void func_80013F60(GAME_WORK *);
-    void func_80013F8C(GAME_WORK *);
+    void Title_step_after_fade(GAME_WORK *);
+    void Title_state_after_fade(GAME_WORK *);
     void Title_bg_draw(void);
     void Title_prompt_draw(void);
 
@@ -191,7 +191,7 @@ void Title_press_start(s8 *work) {
         break;
     case 2:
         Title_bg_draw();
-        func_80013F60((GAME_WORK *)work);
+        Title_step_after_fade((GAME_WORK *)work);
         break;
     case 3:
         Title_bg_draw();
@@ -204,7 +204,7 @@ void Title_press_start(s8 *work) {
     case 4:
         MojiTaskKill();
         Title_bg_draw();
-        func_80013F8C((GAME_WORK *)work);
+        Title_state_after_fade((GAME_WORK *)work);
         break;
     }
 }
@@ -224,7 +224,7 @@ void Title_scene_draw(void) {
 }
 
 /* Title state 3: back to state 0, step 0. */
-void func_80013890(u8 *work) {
+void Title_state3_restart(u8 *work) {
     work[0] = 0;
     work[1] = 0;
 }
@@ -236,7 +236,7 @@ void Title_menu(s8 *work) {
     extern u16 Pad_pressed;
     s32 MojiTaskKill();
     void Sound_call(s32, s32, s32);
-    void func_80013F60(GAME_WORK *);
+    void Title_step_after_fade(GAME_WORK *);
     void Title_bg_draw(void);
     void Title_menu_draw(s32);
     GAME_WORK *game = &Game_work;
@@ -261,7 +261,7 @@ void Title_menu(s8 *work) {
     case 2:
         Title_bg_draw();
         Title_menu_draw(work[0xC]);
-        func_80013F60((GAME_WORK *)work);
+        Title_step_after_fade((GAME_WORK *)work);
         break;
     case 3:
         Title_bg_draw();
@@ -360,7 +360,7 @@ void Title_load_game(s8 *work) {
     s32 Card_menu_run();
     void Sub_screen_back_ground_set(void);
     void Title_scene_draw(void);
-    void func_80013F60(GAME_WORK *);
+    void Title_step_after_fade(GAME_WORK *);
     void Title_bg_draw(void);
     void Title_menu_draw(s32);
 
@@ -383,7 +383,7 @@ void Title_load_game(s8 *work) {
         Pad_held = 0;
         Card_menu_run(0);
         Title_scene_draw();
-        func_80013F60((GAME_WORK *)work);
+        Title_step_after_fade((GAME_WORK *)work);
         break;
     case 3:
         work[1] += Card_menu_run(0);
@@ -453,14 +453,14 @@ void Title_options(s8 *work) {
 }
 
 /* Moves to the next step once no screen fade is running. */
-void func_80013F60(GAME_WORK* title) {
+void Title_step_after_fade(GAME_WORK* title) {
     if (Screen_fade_state == 0) {
         title->x1++;
     }
 }
 
 /* Once no screen fade is running, moves to the next state at step 0. */
-void func_80013F8C(GAME_WORK* title) {
+void Title_state_after_fade(GAME_WORK* title) {
     if (Screen_fade_state == 0) {
         title->routine_0++;
         title->x1 = 0;

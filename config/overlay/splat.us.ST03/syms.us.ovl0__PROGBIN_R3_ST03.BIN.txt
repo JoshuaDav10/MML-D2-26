@@ -553,3 +553,6 @@ Scene08_actor_b_ptr = 0x8011CB38;
 Scene08_actor_c_ptr = 0x8011CB3C;
 Actor00_thrown_shot_ptr = 0x80138094;
 Actor00_throw_target_tbl = 0x801380A0;
+St03_area8_flag1FF_set = 0x801018F8; // type:func
+Effect00_free = 0x8010FB18; // type:func
+Effect00_v1_mode_run = 0x8010FB38; // type:func

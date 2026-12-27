@@ -166,7 +166,7 @@ void Cd_xa_stop(void) {
 
 /* Stream control kind 2: the same as Cd_xa_stop but leaves stream state 2,
    which makes Cd_cmd_xa skip starting its read. No caller passes kind 2. */
-void func_8001B6FC(void) {
+void Cd_xa_stop_hold(void) {
     s32 i;
 
     switch (Cd_cmd_step) {
@@ -197,7 +197,7 @@ void Cd_mix_set(u8);
 /* Stream control kind 3: turns the CD mix down, sets sound flag bit 15 and swaps
    the sound record's CD volume between 0 and the value saved last time. Does
    not pause the drive. No caller passes kind 3. */
-void func_8001B7B4(void) {
+void Cd_xa_mute_toggle(void) {
     s32 i;
 
     for (i = 0x7F; i > 0; i--) {
@@ -748,7 +748,7 @@ void Cd_command(u8, u8 *, u8 *);
 
 /* Clears the error bits, removes the ready callback and pauses the drive, with
    Cd_pause_callback as the answer callback. No caller found. */
-void func_8001CB30(void) {
+void Cd_pause_start(void) {
     Cd_error_bits = 0;
     CdReadyCallback(0);
     CdSyncCallback((s32)Cd_pause_callback);
@@ -1010,7 +1010,7 @@ void Cd_mix_set(u8 volume) {
 
 /* Queues command 4 (XA sound) with a file and start word given directly. The
    end word is left as it was. No caller found. */
-void func_8001D414(s32 file, s32 start) {
+void Cd_queue_xa_direct(s32 file, s32 start) {
     CD_CMD *p = Cd_queue_end;
     p->cmd = 4;
     p->arg0 = file;

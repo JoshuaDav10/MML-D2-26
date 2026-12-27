@@ -245,8 +245,8 @@ void Pl_model_draw(Body_8002786C *body, u32 *order) {
     /* Three tables in a row, reached from the nearest symbols below them. */
     extern Counts_8002786C D_80089888;
     extern Models_8002786C Obj_draw_tbl;
-    void func_80027BE0();
-    void func_80027D94();
+    void Pl_mesh_triangles_draw();
+    void Pl_mesh_quads_draw();
     s32 unused[4];
     Vec_8002786C move;
     s32 set;
@@ -285,8 +285,8 @@ void Pl_model_draw(Body_8002786C *body, u32 *order) {
             *(s32 *)0x1F8000DC = *(s32 *)0x1F800024 + move.z;
             gte_SetRotMatrix(0x1F8000C0);
             gte_SetTransMatrix(0x1F8000C0);
-            func_80027BE0(*(u8 **)0x1F8000E8, order, *(u8 **)0x1F8000E8 + 0xC);
-            func_80027D94(*(u8 **)0x1F8000E8, order, *(u8 **)0x1F8000E8 + 0xC);
+            Pl_mesh_triangles_draw(*(u8 **)0x1F8000E8, order, *(u8 **)0x1F8000E8 + 0xC);
+            Pl_mesh_quads_draw(*(u8 **)0x1F8000E8, order, *(u8 **)0x1F8000E8 + 0xC);
             *(u8 **)0x1F8000E8 += 0x10;
             bone++;
         }
@@ -346,7 +346,7 @@ typedef struct {
 /* Projects every triangle of a mesh and links the ones that face the camera, using the packets already built
  * (one per display buffer) and depth counted from Debug_text_rainbow_start[0x81].
  * The first argument holds the mesh at first and then the packet being filled. */
-void func_80027BE0(void *arg, u32 *order, SVec_80027BE0 **vertices) {
+void Pl_mesh_triangles_draw(void *arg, u32 *order, SVec_80027BE0 **vertices) {
     extern s32 Debug_text_rainbow_start;
     s32 opz;
     s32 otz;
@@ -455,9 +455,9 @@ typedef struct {
     Face_80027D94 *faces;
 } Mesh_80027D94;
 
-/* The same as func_80027BE0 for the mesh's quads.
+/* The same as Pl_mesh_triangles_draw for the mesh's quads.
  * The first argument holds the mesh at first and then the packet being filled. */
-void func_80027D94(void *arg, u32 *order, SVec_80027D94 **vertices) {
+void Pl_mesh_quads_draw(void *arg, u32 *order, SVec_80027D94 **vertices) {
     extern s32 Debug_text_rainbow_start;
     s32 opz;
     s32 otz;
@@ -775,11 +775,11 @@ typedef struct { u32 clut; } Scratch_8002831C;
     ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
 
 /* Draws an actor made of parts: skipped when off screen or too far (flag 0x40 skips that test within the far
- * limit), model picked by distance, each shown part placed on its matrix, coloured and drawn with func_800289A0.
+ * limit), model picked by distance, each shown part placed on its matrix, coloured and drawn with Actor_mesh_draw.
  * Sets bit 7 of byte 6 when it is drawn. Big actors (class 0x40) keep their matrices at 0x240. */
-void func_8002831C(Object_8002831C *object) {
+void Actor_model_draw(Object_8002831C *object) {
     extern u8 Draw_depth_shade_tbl[];
-    void func_800289A0();
+    void Actor_mesh_draw();
     Vec_8002831C move;
     SVec_8002831C unused; /* only fills the frame */
     SVec_8002831C screen;
@@ -865,7 +865,7 @@ void func_8002831C(Object_8002831C *object) {
                 gte_dpcs();
                 gte_strgb(0x1F8000E4);
             }
-            func_800289A0(*(Mesh_8002831C **)0x1F8000E8 + object->parts[i].mesh);
+            Actor_mesh_draw(*(Mesh_8002831C **)0x1F8000E8 + object->parts[i].mesh);
         }
     }
 }
@@ -959,7 +959,7 @@ typedef struct {
 
 /* Projects all vertices of a mesh into the scratchpad, then links its textured triangles and quads that face
  * the camera into the ordering table, leaving out those whose depth falls outside the table. */
-void func_800289A0(Mesh_800289A0 *mesh) {
+void Actor_mesh_draw(Mesh_800289A0 *mesh) {
     s32 depths[4];
     s32 opz;
     s32 otz;
@@ -1063,7 +1063,7 @@ void func_800289A0(Mesh_800289A0 *mesh) {
     }
 }
 
-/* Draws the visible big actors and actors, with func_8002831C in stage 0x17 (Game_work[0x50]) and func_80028F90
+/* Draws the visible big actors and actors, with Actor_model_draw in stage 0x17 (Game_work[0x50]) and Actor_model_draw_unclipped
  * otherwise, and records how long each pool took. */
 void Actor_draw_all(void)
 {
@@ -1077,8 +1077,8 @@ void Actor_draw_all(void)
     extern s32 D_800D9BFC;
     extern s32 D_800D9C00;
     extern s32 VSync();
-    extern void func_8002831C();
-    extern void func_80028F90();
+    extern void Actor_model_draw();
+    extern void Actor_model_draw_unclipped();
     s32 i;
     u8 *actor;
 
@@ -1092,11 +1092,11 @@ void Actor_draw_all(void)
         actor = Big_actor_pool[i].b;
         if ((s8)Game_work[0x50] == 0x17) {
             if (*(s8 *)actor & actor[6] & 2) {
-                func_8002831C(actor);
+                Actor_model_draw(actor);
             }
         } else {
             if (*(s8 *)actor & actor[6] & 2) {
-                func_80028F90(actor);
+                Actor_model_draw_unclipped(actor);
             }
         }
     } while (i);
@@ -1108,11 +1108,11 @@ void Actor_draw_all(void)
         actor = Actor_pool[i].b;
         if ((s8)Game_work[0x50] == 0x17) {
             if (*(s8 *)actor & actor[6] & 2) {
-                func_8002831C(actor);
+                Actor_model_draw(actor);
             }
         } else {
             if (*(s8 *)actor & actor[6] & 2) {
-                func_80028F90(actor);
+                Actor_model_draw_unclipped(actor);
             }
         }
     } while (i);
@@ -1250,11 +1250,11 @@ typedef struct { u32 clut; } Scratch_80028F90;
 #define COLOR_80028F90(c) \
     ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
 
-/* The same as func_8002831C, but draws the parts with func_80029608 and leaves out the gte_lddp before each
+/* The same as Actor_model_draw, but draws the parts with Actor_mesh_draw_unclipped and leaves out the gte_lddp before each
  * part's own colour. */
-void func_80028F90(Object_80028F90 *object) {
+void Actor_model_draw_unclipped(Object_80028F90 *object) {
     extern u8 Draw_depth_shade_tbl[];
-    void func_80029608();
+    void Actor_mesh_draw_unclipped();
     Vec_80028F90 move;
     SVec_80028F90 unused; /* only fills the frame */
     SVec_80028F90 screen;
@@ -1339,7 +1339,7 @@ void func_80028F90(Object_80028F90 *object) {
                 gte_dpcs();
                 gte_strgb(0x1F8000E4);
             }
-            func_80029608(*(Mesh_80028F90 **)0x1F8000E8 + object->parts[i].mesh);
+            Actor_mesh_draw_unclipped(*(Mesh_80028F90 **)0x1F8000E8 + object->parts[i].mesh);
         }
     }
 }
@@ -1431,8 +1431,8 @@ typedef struct {
     SVec_80029608 *vertices;
 } Mesh_80029608;
 
-/* The same as func_800289A0 without the check that the depth lies inside the ordering table. */
-void func_80029608(Mesh_80029608 *mesh) {
+/* The same as Actor_mesh_draw without the check that the depth lies inside the ordering table. */
+void Actor_mesh_draw_unclipped(Mesh_80029608 *mesh) {
     s32 depths[4];
     s32 opz;
     s32 otz;

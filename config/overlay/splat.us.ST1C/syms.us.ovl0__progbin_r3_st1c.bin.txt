@@ -127,3 +127,4 @@ St07_area_run_tbl = 0x80103C84;
 St1C_level_flag_value_tbl = 0x80103C8C;
 Actor4A_r2_examine_box = 0x80104460;
 Small_obj22_examine_box = 0x801044CC;
+Npc_player_near_ahead_check = 0x80102D50; // type:func

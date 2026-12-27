@@ -214,3 +214,4 @@ Big_actor0B_r22_face_a = 0x80108C28;
 Big_actor0B_r22_face_b = 0x80108C30;
 Big_actor0B_r22_face_a_cue = 0x80108C38;
 Big_actor0B_r22_face_b_cue = 0x80108C3C;
+Small_obj14_act0 = 0x801043F0; // type:func

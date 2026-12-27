@@ -495,8 +495,8 @@ void Actor14_r2_main(UpdateActor *actor) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010E0E0(u8 *obj) {
-    Actor14_r2_mode_tbl[obj[0x8]](obj);
+void Actor14_r2_v0_run(OBJ_WORK *obj) {
+    Actor14_r2_mode_tbl[obj->mode](obj);
 }
 
 extern s16 Actor14_r2_talk_heading;

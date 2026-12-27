@@ -3597,7 +3597,7 @@ s32 Big_actor01_r1_side_damage_take(BIG_ACTOR01_R1_WORK *actor) {
 M2C_UNK Big_actor01_r1_free();
 
 /* Has no code of its own: only calls Big_actor01_r1_free. */
-void func_8010F0D4(void) {
+void Big_actor01_r1_act_free(void) {
     Big_actor01_r1_free();
 }
 
@@ -5724,12 +5724,12 @@ void Effect00_piece_init(void *record) {
 }
 
 /* Frees the effect record. The argument is passed through to Effect_free untouched. */
-void func_80113A48(void) {
+void Effect00_piece_mode2(void) {
     Effect_free();
 }
 
 /* Entry: runs the mode routine. */
-void func_80113A68(EFFECT_WORK *obj) {
+void Effect00_piece_run(EFFECT_WORK *obj) {
     Effect00_piece_mode_tbl[obj->mode](obj);
 }
 
@@ -5760,7 +5760,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             M2C_FIELD(part, s32 *, 0x28) = work->rise_speed;
             M2C_FIELD(part, u8 **, 0x2C) = work;
             for (i = 0; i < work->pending_runs; i++) {
-                func_80113A68(part);
+                Effect00_piece_run(part);
             }
             work->pending_runs = 0;
             work->spawn_count = rand() & 3;
@@ -5775,7 +5775,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work);
  * frees the effect. */
 void Effect00_main(EFFECT_WORK *effect) {
     if (effect->variant == 1) {
-        func_80113A68(effect);
+        Effect00_piece_run(effect);
     } else if (effect->mode != 2) {
         Effect00_emitter_run(effect);
     } else {

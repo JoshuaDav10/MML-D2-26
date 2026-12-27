@@ -321,7 +321,7 @@ s32 St03_area8_prep_run(SCE_AREA_WORK *work) {
 }
 
 /* Area routine that only sets story flag 0x1FF, so that the routine of the story phase runs. */
-s32 func_801018F8(void) {
+s32 St03_area8_flag1FF_set(void) {
     Sce_flag_on(0x1FF);
     return 0;
 }

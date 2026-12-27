@@ -245,8 +245,8 @@ void Scene01_cue_0_1(SCENE_WORK *scene) {
    0x10. At frame 0x1E the actor of slot 0 takes action 2. */
 void Scene01_cue_0_2(SCENE_WORK *scene) {
     if (scene->cue_time == 0x1E) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 2;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 2;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -257,8 +257,8 @@ void func_8010089C(void) {
 /* Cue routine of a scene: on the cue's first frame the actor of slot 0 goes to action 0. */
 void func_801008A4(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 0;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -334,7 +334,7 @@ void Scene01_cue_0_7(SCENE_WORK *scene) {
         actor->step = 0;
     }
     if (scene->cue_time == 0x172) {
-        M2C_FIELD((void *)scene->actors[2], s8 *, 9) = 1;
+        ((OBJ_WORK *)scene->actors[2])->act = 1;
     }
 }
 
@@ -417,13 +417,13 @@ void Scene01_cue_0_10(SCENE_WORK *scene) {
    0x10. On the first frame hides the actor of slot 2 (clears bit 1 of byte 0)
    and gives slot 0's actor action 0xA. */
 void Scene01_cue_0_11(SCENE_WORK *scene) {
-    u8 *flags;
+    OBJ_WORK *flags;
 
     if (scene->cue_time == 0) {
         flags = scene->actors[2];
-        *flags &= 0xFD;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0xA;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        flags->flags &= 0xFD;
+        ((OBJ_WORK *)scene->actors[0])->act = 0xA;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -442,20 +442,20 @@ void Scene01_cue_0_12(SCENE_WORK *scene) {
         actor->heading = 0;
     }
     if (scene->cue_time == 1) {
-        M2C_FIELD((void *)scene->actors[4], s8 *, 9) = 1;
-        M2C_FIELD((void *)scene->actors[4], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[4])->act = 1;
+        ((OBJ_WORK *)scene->actors[4])->step = 0;
     }
     if (scene->cue_time == 0xD) {
-        M2C_FIELD((void *)scene->actors[5], s8 *, 9) = 1;
-        M2C_FIELD((void *)scene->actors[5], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[5])->act = 1;
+        ((OBJ_WORK *)scene->actors[5])->step = 0;
     }
     if (scene->cue_time == 0x19) {
-        M2C_FIELD((void *)scene->actors[6], s8 *, 9) = 1;
-        M2C_FIELD((void *)scene->actors[6], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[6])->act = 1;
+        ((OBJ_WORK *)scene->actors[6])->step = 0;
     }
     if (scene->cue_time == 0x44) {
-        M2C_FIELD((void *)scene->actors[3], s8 *, 9) = 3;
-        M2C_FIELD((void *)scene->actors[3], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[3])->act = 3;
+        ((OBJ_WORK *)scene->actors[3])->step = 0;
     }
 }
 
@@ -463,8 +463,8 @@ void Scene01_cue_0_12(SCENE_WORK *scene) {
    No cue table entry that reaches it was found; probably unused. */
 void func_80100D04(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[3], s8 *, 9) = 3;
-        M2C_FIELD((void *)scene->actors[3], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[3])->act = 3;
+        ((OBJ_WORK *)scene->actors[3])->step = 0;
     }
 }
 
@@ -521,8 +521,8 @@ void Scene01_cue_0_17(SCENE_WORK *scene) {
 /* Cue routine of a scene: on the cue's first frame the actor of slot 0 goes to action 0. */
 void func_80100E9C(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 0;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -530,8 +530,8 @@ void func_80100E9C(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 0 takes action 0xB. */
 void Scene01_cue_0_19(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 11;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 11;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -755,8 +755,8 @@ void Scene02_cue_0_1(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 0 takes action 4. */
 void Scene02_cue_0_2(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 4;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 4;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -764,8 +764,8 @@ void Scene02_cue_0_2(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 0 takes action 5. */
 void Scene02_cue_0_3(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 5;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 5;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -810,8 +810,8 @@ void Scene02_cue_0_5(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 0 takes action 6. */
 void Scene02_cue_0_6(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 6;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 6;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -875,8 +875,8 @@ void func_80101678(void) {
    0x10. At 0x1E the actor of slot 0 takes action 9. */
 void Scene02_cue_0_14(SCENE_WORK *scene) {
     if (scene->cue_time == 0x1E) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 9;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 9;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -941,11 +941,11 @@ void Scene02_cue_0_19(SCENE_WORK *scene) {
     OBJ_WORK *actor;
 
     if (scene->cue_time == 0x3C) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0xB;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 0xB;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
         actor = (void *)scene->actors[4];
         actor->flags = (u8) (actor->flags | 2);
-        M2C_FIELD((void *)scene->actors[4], s8 *, 9) = 1;
+        ((OBJ_WORK *)scene->actors[4])->act = 1;
     }
 }
 
@@ -953,7 +953,7 @@ void Scene02_cue_0_19(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 1 goes to z -448. */
 void Scene02_cue_0_20(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[1], s32 *, 0x24) = 0xFE400000;
+        ((OBJ_WORK *)scene->actors[1])->z_fixed = 0xFE400000;
     }
 }
 
@@ -961,8 +961,8 @@ void Scene02_cue_0_20(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 1 takes action 2. */
 void Scene02_cue_0_21(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 2;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[1])->act = 2;
+        ((OBJ_WORK *)scene->actors[1])->step = 0;
     }
 }
 
@@ -975,9 +975,9 @@ void func_8010183C(void) {
    actor goes to step 2. */
 void Scene02_cue_0_23(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 0;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xA) = 0;
-        M2C_FIELD((void *)scene->actors[4], s8 *, 0xA) = 2;
+        ((OBJ_WORK *)scene->actors[1])->act = 0;
+        ((OBJ_WORK *)scene->actors[1])->step = 0;
+        ((OBJ_WORK *)scene->actors[4])->step = 2;
     }
 }
 
@@ -1003,7 +1003,7 @@ void Scene02_cue_start(SCENE_WORK *scene) {
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_8010190C(void *arg) {
+void Scene02_cue_run(void *arg) {
     u8 *work = arg;
     if (work[8] != 0xFF) {
         (*(void (**)())(*(u8 **)(work + 0xA4) + 4))();
@@ -1048,7 +1048,7 @@ void Scene02_main(void *arg) {
     void Sce_cue_update(void);
     s32 Pl_control_take_try(u8 *);
     void Pl_control_return(u8 *);
-    void func_8010190C(void *);
+    void Scene02_cue_run(void *);
     Scene_8010194C *scene = arg;
 
     switch (scene->step) {
@@ -1090,7 +1090,7 @@ void Scene02_main(void *arg) {
             scene->step++;
         }
     case 7:
-        func_8010190C(scene);
+        Scene02_cue_run(scene);
         Sce_camera_move();
         Sce_cue_update();
         if (scene->step == 7 && Screen_fade_state == 0) {
@@ -1117,8 +1117,8 @@ void Scene02_main(void *arg) {
    0x10. At frame 0xF the actor of slot 1 takes action 1. */
 void Scene03_cue_0_0(SCENE_WORK *scene) {
     if (scene->cue_time == 0xf) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 1;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[1])->act = 1;
+        ((OBJ_WORK *)scene->actors[1])->step = 0;
     }
 }
 
@@ -1191,8 +1191,8 @@ void Scene03_cue_0_3(SCENE_WORK *scene) {
    0x10. On the first frame the actor of slot 0 takes action 1. */
 void Scene03_cue_1_0(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 1;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 1;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -1214,10 +1214,10 @@ void Scene03_cue_2_0(SCENE_WORK *scene) {
     EFFECT_WORK *effect;
 
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 0;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xA) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[1])->act = 0;
+        ((OBJ_WORK *)scene->actors[1])->step = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 0;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
         Effect_free(Scene03_emitter0);
         Effect_free(Scene03_emitter1);
         Effect_free(Scene03_emitter2);
@@ -1246,8 +1246,8 @@ M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
    byte 0x128), and every effect of a kind below 0x80 is freed. */
 void Scene03_cue_2_1(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 2;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[1])->act = 2;
+        ((OBJ_WORK *)scene->actors[1])->step = 0;
         M2C_FIELD((void *)scene->actors[1], s8 *, 0x128) = 0xD;
         Obj_work_flag_change(0x40, 0x80);
     }
@@ -1256,8 +1256,8 @@ void Scene03_cue_2_1(SCENE_WORK *scene) {
 /* Cue routine of a scene: on the cue's first frame the actor of slot 0 goes to action 0. */
 void func_80101F44(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[0], s8 *, 9) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xA) = 0;
+        ((OBJ_WORK *)scene->actors[0])->act = 0;
+        ((OBJ_WORK *)scene->actors[0])->step = 0;
     }
 }
 
@@ -12092,12 +12092,12 @@ void Effect00_piece_init(void *record) {
 }
 
 /* Frees the effect record. The argument is passed through to Effect_free untouched. */
-void func_80116B5C(void) {
+void Effect00_free(void) {
     Effect_free();
 }
 
 /* Entry: runs the mode routine. */
-void func_80116B7C(EFFECT_WORK *obj) {
+void Effect00_v1_mode_run(EFFECT_WORK *obj) {
     Effect00_v1_mode_tbl[obj->mode](obj);
 }
 
@@ -12128,7 +12128,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work) {
             M2C_FIELD(part, s32 *, 0x28) = work->rise_speed;
             M2C_FIELD(part, u8 **, 0x2C) = work;
             for (i = 0; i < work->pending_runs; i++) {
-                func_80116B7C(part);
+                Effect00_v1_mode_run(part);
             }
             work->pending_runs = 0;
             work->spawn_count = rand() & 3;
@@ -12143,7 +12143,7 @@ void Effect00_emitter_run(EFFECT00_WORK *work);
  * frees the effect. */
 void Effect00_main(EFFECT_WORK *effect) {
     if (effect->variant == 1) {
-        func_80116B7C(effect);
+        Effect00_v1_mode_run(effect);
     } else if (effect->mode != 2) {
         Effect00_emitter_run(effect);
     } else {

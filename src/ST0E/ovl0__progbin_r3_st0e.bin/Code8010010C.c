@@ -175,7 +175,7 @@ M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Area routine of an area with nothing of its own: starts scene 0 while story flag
  * 0x7B0 is set, which the exit code does when a flagged exit is taken. */
-void func_80100474(void) {
+void St0E_area1_phase3_run(void) {
     if (Sce_flag_test(0x7B0) != 0) {
         Sce_event_start(0);
     }
@@ -186,7 +186,7 @@ M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Area routine of an area with nothing of its own: starts scene 0 while story flag
  * 0x7B0 is set, which the exit code does when a flagged exit is taken. */
-void func_801004A4(void) {
+void St0E_area2_phase3_run(void) {
     if (Sce_flag_test(0x7B0) != 0) {
         Sce_event_start(0);
     }
@@ -197,7 +197,7 @@ M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Area routine of an area with nothing of its own: starts scene 0 while story flag
  * 0x7B0 is set, which the exit code does when a flagged exit is taken. */
-void func_801004D4(void) {
+void St0E_area0_phase4_run(void) {
     if (Sce_flag_test(0x7B0) != 0) {
         Sce_event_start(0);
     }
@@ -208,7 +208,7 @@ M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Area routine of an area with nothing of its own: starts scene 0 while story flag
  * 0x7B0 is set, which the exit code does when a flagged exit is taken. */
-void func_80100504(void) {
+void St0E_area1_phase4_run(void) {
     if (Sce_flag_test(0x7B0) != 0) {
         Sce_event_start(0);
     }
@@ -219,7 +219,7 @@ M2C_UNK Sce_event_start(M2C_UNK);
 
 /* Area routine of an area with nothing of its own: starts scene 0 while story flag
  * 0x7B0 is set, which the exit code does when a flagged exit is taken. */
-void func_80100534(void) {
+void St0E_area2_phase4_run(void) {
     if (Sce_flag_test(0x7B0) != 0) {
         Sce_event_start(0);
     }
@@ -402,23 +402,23 @@ M2C_UNK Sound_call2(M2C_UNK, void *);
 /* Cue routine: by frame of the cue, starts actions 1 to 3 of the slot 0 actor, puts the slot 1 object
    in mode 2 at 0xCD, and plays sound 0x90 at the slot 0 actor on six frames. */
 void Scene19_cue_0_0(SCENE_WORK *scene) {
-    u8 *big;
+    OBJ_WORK *big;
 
     switch (scene->cue_time) {
     case 0x5:
         big = scene->actors[0];
-        big[9] = 1;
-        big[0xA] = 0;
+        big->act = 1;
+        big->step = 0;
         break;
     case 0x43:
         big = scene->actors[0];
-        big[9] = 2;
-        big[0xA] = 0;
+        big->act = 2;
+        big->step = 0;
         break;
     case 0x8D:
         big = scene->actors[0];
-        big[9] = 3;
-        big[0xA] = 0;
+        big->act = 3;
+        big->step = 0;
         break;
     case 0xCD:
         scene->xA &= 1;
@@ -431,40 +431,40 @@ void Scene19_cue_0_0(SCENE_WORK *scene) {
     case 0x48:
     case 0x55:
         big = scene->actors[0];
-        Sound_call2(0x90, big + 0x14);
+        Sound_call2(0x90, &big->x);
         break;
     }
 }
 
 /* Does nothing. */
-void func_80100AB8(void) {
+void Scene19_cue_0_1(void) {
 }
 
 /* Cue routine: at frame 0x1E of the cue starts action 4 of the slot 0 actor. */
 void Scene19_cue_0_2(SCENE_WORK *scene) {
-    void *big;
+    OBJ_WORK *big;
 
     if (scene->cue_time == 0x1E) {
         big = (void *)scene->actors[0];
-        M2C_FIELD(big, s8 *, 9) = 4;
-        M2C_FIELD(big, s8 *, 0xA) = 0;
+        big->act = 4;
+        big->step = 0;
     }
 }
 
 /* Cue routine: at frame 0 starts action 5 of the slot 0 actor with its animation held (byte 0xD);
    at frame 0x32 lets it run. */
 void Scene19_cue_0_3(SCENE_WORK *scene) {
-    u8 *big;
+    OBJ_WORK *big;
 
     if (scene->cue_time == 0) {
         big = scene->actors[0];
-        big[9] = 5;
-        big[0xA] = 0;
-        big[0xD]++;
+        big->act = 5;
+        big->step = 0;
+        big->xD++;
     }
     if (scene->cue_time == 0x32) {
         big = scene->actors[0];
-        big[0xD] = 0;
+        big->xD = 0;
     }
 }
 
@@ -508,7 +508,7 @@ void Big_actor05_r6_act_init(BIG_ACTOR05_R6_WORK *actor) {
     M2C_FIELD(actor, u16 *, 0x22E) |= 0x8000;
     Obj_model_set(actor, 0);
     Obj_anim_set(actor, 0, 0);
-    func_80101090((s32)actor, channels, 0);
+    Big_actor05_r6_face_start((s32)actor, channels, 0);
     M2C_FIELD(actor, u8 *, 0x10B) = 0;
     M2C_FIELD(actor, u8 *, 0x117) = 0;
     ((s8 *)actor)[0x143] = -1;
@@ -549,7 +549,7 @@ void Big_actor05_r6_act2(OBJ_WORK *actor) {
         actor->step++;
     }
     if (Scene_cue_time == 0x4B) {
-        func_80101090((s32)actor, channels, 1);
+        Big_actor05_r6_face_start((s32)actor, channels, 1);
     }
 }
 
@@ -570,13 +570,13 @@ void Big_actor05_r6_act3(BIG_ACTOR05_R6_WORK *actor) {
     }
     switch (Scene_cue_time) {                           /* irregular */
     case 0xBF:
-        func_80101090((s32) actor, channels, 2);
+        Big_actor05_r6_face_start((s32) actor, channels, 2);
         return;
     case 0xC9:
-        func_80101090((s32) actor, channels, 3);
+        Big_actor05_r6_face_start((s32) actor, channels, 3);
         return;
     case 0xCD:
-        func_80101090((s32) actor, channels, 4);
+        Big_actor05_r6_face_start((s32) actor, channels, 4);
         actor->part_pulse_20 = 0;
         actor->part_pulse_21 = 0;
         return;
@@ -589,7 +589,7 @@ void Big_actor05_r6_act4(OBJ_WORK *actor) {
 
     if (actor->step == 0) {
         Obj_anim_set(actor, 0x12, 0);
-        func_80101090((s32)actor, channels, 5);
+        Big_actor05_r6_face_start((s32)actor, channels, 5);
         actor->step++;
     }
 }
@@ -615,21 +615,21 @@ void Big_actor05_r6_act5(OBJ_WORK *actor) {
         ((s8 *)actor)[0x147] = -1;
         ((s8 *)actor)[0x143] = -1;
         ((s8 *)actor)[0x14F] = -1;
-        func_80101090((s32)actor, channels, 8);
+        Big_actor05_r6_face_start((s32)actor, channels, 8);
         actor->step++;
     }
     switch (scene[4]) {
     case 0x1E:
     case 0xA0:
-        func_80101090((s32)actor, channels, 6);
+        Big_actor05_r6_face_start((s32)actor, channels, 6);
         break;
     case 0x46:
     case 0x7C:
-        func_80101090((s32)actor, channels, 7);
+        Big_actor05_r6_face_start((s32)actor, channels, 7);
         break;
     case 0x5A:
     case 0x8C:
-        func_80101090((s32)actor, channels, 8);
+        Big_actor05_r6_face_start((s32)actor, channels, 8);
         break;
     }
 }
@@ -639,7 +639,7 @@ extern s32 Big_actor05_r6_second_face_tbl[];
 
 /* Starts face script pair N: rewinds both tracks and points them at entry N of the two script
  * tables. The first argument is not used. */
-void func_80101090(s32 unused, ChannelPair *face, s32 script_no) {
+void Big_actor05_r6_face_start(s32 unused, ChannelPair *face, s32 script_no) {
     face->first.timer = 0;
     face->first.step = 0;
     face->second.timer = 0;
@@ -4612,15 +4612,15 @@ void Shot1C_main(SHOT_WORK *actor) {
 }
 
 /* Does nothing. */
-void func_80107C40(void) {
+void Shot1C_variant0_run(void) {
 }
 
 /* Does nothing. */
-void func_80107C48(void) {
+void Shot1C_variant1_run(void) {
 }
 
 /* Does nothing. */
-void func_80107C50(void) {
+void Shot1C_variant2_run(void) {
 }
 
 /* Entry: runs the mode routine. */
@@ -4783,7 +4783,7 @@ void Shot1C_topple_play(SwingActor_80107DE0 *actor) {
 }
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_80108084 alone has 144
+ * These bodies recur across the whole game -- Shot1C_topple_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -4808,12 +4808,12 @@ void Shot1C_topple_play(SwingActor_80107DE0 *actor) {
  * alias a struct store and hoists the load above it. See LESSONS. */
 
 /* Mode 2: gives the actor's slot back. */
-void func_80108084(void) {
+void Shot1C_topple_free(void) {
     Actor_free();
 }
 
 /* Does nothing. */
-void func_801080A4(void) {
+void Shot1C_topple_act0(void) {
 }
 
 /* Action: falls about X, faster each frame. Past a quarter turn it stands the angle back at 0,
@@ -4969,26 +4969,26 @@ void Shot1C_swing_act_turn(SHOT_WORK *actor) {
 }
 
 /* Does nothing. */
-void func_80108574(void) {
+void Shot1C_swing_act2(void) {
 }
 
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010857C(void) {
+void Shot1C_swing_free(void) {
     Small_obj_free();
 }
 
 /* Does nothing. */
-void func_8010859C(void) {
+void Shot1C_variant5_run(void) {
 }
 
 /* Does nothing. */
-void func_801085A4(void) {
+void Shot1C_variant6_run(void) {
 }
 
 /* Does nothing. */
-void func_801085AC(void) {
+void Shot1C_variant7_run(void) {
 }
 
 /* Variant 8, which a knocked-over shot changes to when it has fallen: runs the same mode
@@ -5730,8 +5730,8 @@ void Small_obj17_main(SMALL_OBJ_WORK *obj) {
 }
 
 /* Entry: runs the mode routine. */
-void func_80109DB0(u8 *obj) {
-    Small_obj17_lift_mode_tbl[obj[0x8]](obj);
+void Small_obj17_lift_run(SMALL_OBJ_WORK *obj) {
+    Small_obj17_lift_mode_tbl[obj->mode](obj);
 }
 
 extern u16 Lift_saved_y_0;
@@ -5925,7 +5925,7 @@ void Small_obj17_lift_play(UpdateActor *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010A284(void) {
+void Small_obj17_lift_free(void) {
     Small_obj_free();
 }
 
@@ -6254,11 +6254,11 @@ void Small_obj17_lift_act_message_wait(SMALL_OBJ_WORK *actor) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010AC74(u8 *obj) {
-    Small_obj17_floor_mode_tbl[obj[0x8]](obj);
+void Small_obj17_floor_run(SMALL_OBJ_WORK *obj) {
+    Small_obj17_floor_mode_tbl[obj->mode](obj);
 }
 
-extern void func_8010AD48(SMALL_OBJ_WORK *);
+extern void Small_obj17_floor_act_run(SMALL_OBJ_WORK *);
 
 /* First frame of a floor that gives way (variants 1 and 2 of small object 0x17): sets up the
    matrix and model and runs the action at once. */
@@ -6280,18 +6280,18 @@ void Small_obj17_floor_init(SMALL_OBJ_WORK *actor) {
     actor->mode = 1;
     actor->act = 0;
     actor->color = 0x2C808080;
-    func_8010AD48(actor);
+    Small_obj17_floor_act_run(actor);
 }
 
 /* Runs the routine for the action byte. */
-void func_8010AD48(SMALL_OBJ_WORK *obj) {
+void Small_obj17_floor_act_run(SMALL_OBJ_WORK *obj) {
     Small_obj17_floor_act_tbl[obj->act](obj);
 }
 
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010AD84(void) {
+void Small_obj17_floor_free(void) {
     Small_obj_free();
 }
 
@@ -6382,12 +6382,12 @@ void Small_obj17_floor_act_collapse(SMALL_OBJ_WORK *actor) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010B164(u8 *obj) {
-    Small_obj17_floor_mode_tbl[obj[0x8]](obj);
+void Small_obj17_floor_v2_run(SMALL_OBJ_WORK *obj) {
+    Small_obj17_floor_mode_tbl[obj->mode](obj);
 }
 
 /* Does nothing. */
-void func_8010B1A0(void) {
+void Small_obj17_variant3_run(void) {
 }
 
 extern s32 (*Small_obj17_swing_mode_tbl[])();
@@ -6436,8 +6436,8 @@ void Small_obj17_swing_init(SMALL_OBJ_WORK *actor) {
 }
 
 /* Runs the routine for the action byte. */
-void func_8010B2FC(u8 *obj) {
-    Small_obj17_swing_act_tbl[obj[0x9]](obj);
+void Small_obj17_swing_act_run(SMALL_OBJ_WORK *obj) {
+    Small_obj17_swing_act_tbl[obj->act](obj);
 }
 
 extern s32 Vec_distance(void *, void *);
@@ -6488,18 +6488,18 @@ void Small_obj17_swing_act_turn(SMALL_OBJ_WORK *actor) {
 }
 
 /* Does nothing. */
-void func_8010B49C(void) {
+void Small_obj17_swing_act2(void) {
 }
 
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010B4A4(void) {
+void Small_obj17_swing_free(void) {
     Small_obj_free();
 }
 
 /* Does nothing. */
-void func_8010B4C4(void) {
+void Small_obj17_variant5_run(void) {
 }
 
 extern void (*Small_obj17_switch_mode_tbl[])(u8 *);
@@ -6564,12 +6564,12 @@ void Small_obj17_switch_play(SMALL_OBJ_WORK *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010B6A8(void) {
+void Small_obj17_switch_free(void) {
     Small_obj_free();
 }
 
 /* Does nothing. */
-void func_8010B6C8(void) {
+void Small_obj17_switch_act0(void) {
 }
 
 /* Action: turns on the story flag byte 5 picks (0x605, 0x606, 0x604), with a sound if it was
@@ -6773,7 +6773,7 @@ void Small_obj17_barrier_play(SMALL_OBJ_WORK *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010BC44(void) {
+void Small_obj17_barrier_free(void) {
     Small_obj_free();
 }
 
@@ -6783,8 +6783,8 @@ void Small_obj08_main(SMALL_OBJ_WORK *obj) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010BCA0(u8 *obj) {
-    Small_obj08_signal_mode_tbl[obj[0x8]](obj);
+void Small_obj08_signal_run(SMALL_OBJ08_WORK *obj) {
+    Small_obj08_signal_mode_tbl[obj->mode](obj);
 }
 
 /* First frame of the signal object (variant 0): sets the model and a neutral colour, takes
@@ -6836,7 +6836,7 @@ void Small_obj08_signal_play(SMALL_OBJ_WORK *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010BE04(void) {
+void Small_obj08_signal_free(void) {
     Small_obj_free();
 }
 
@@ -6889,8 +6889,8 @@ void Small_obj08_signal_act_lit(SMALL_OBJ08_WORK *actor) {
 }
 
 /* Entry: runs the mode routine. */
-void func_8010BF78(u8 *obj) {
-    Small_obj08_panel_mode_tbl[obj[0x8]](obj);
+void Small_obj08_panel_run(SMALL_OBJ08_WORK *obj) {
+    Small_obj08_panel_mode_tbl[obj->mode](obj);
 }
 
 #include "stage_panel_quad.h"
@@ -7063,7 +7063,7 @@ void Small_obj08_panel_play(SMALL_OBJ08_WORK *actor) {
 M2C_UNK Small_obj_free();
 
 /* Mode 9: gives the small object slot back. */
-void func_8010C694(void) {
+void Small_obj08_panel_free(void) {
     Small_obj_free();
 }
 

@@ -444,11 +444,11 @@ void St10_area0_phase1_run(SCE_AREA_WORK *work) {
 }
 
 /* Does nothing. */
-void func_80100838(EVE_WORK *work) {
+void St10_area1_phase1_run(EVE_WORK *work) {
 }
 
 /* Area routine: spawns its actor table once. */
-void func_80100840(EVE_WORK *evp) {
+void St10_area4_phase1_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area4_phase1_actor_tbl);
         evp->x4++;
@@ -456,7 +456,7 @@ void func_80100840(EVE_WORK *evp) {
 }
 
 /* Area routine: spawns its actor table once. */
-void func_80100894(EVE_WORK *evp) {
+void St10_area5_phase1_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area5_phase1_actor_tbl);
         evp->x4++;
@@ -464,7 +464,7 @@ void func_80100894(EVE_WORK *evp) {
 }
 
 /* Area routine: spawns its actor table once. */
-void func_801008E8(EVE_WORK *evp) {
+void St10_area0_phase2_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area0_phase2_actor_tbl);
         evp->x4++;
@@ -472,11 +472,11 @@ void func_801008E8(EVE_WORK *evp) {
 }
 
 /* Does nothing. */
-void func_8010093C(EVE_WORK *work) {
+void St10_area4_phase2_run(EVE_WORK *work) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100944(EVE_WORK *evp) {
+void St10_area0_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area0_phase6_actor_tbl);
         evp->x4 = 0xFF;
@@ -484,7 +484,7 @@ void func_80100944(EVE_WORK *evp) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100990(EVE_WORK *evp) {
+void St10_area4_phase6_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area4_phase6_actor_tbl);
         evp->x4 = 0xFF;
@@ -492,7 +492,7 @@ void func_80100990(EVE_WORK *evp) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_801009DC(EVE_WORK *evp) {
+void St10_area0_phase8_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area0_phase8_actor_tbl);
         evp->x4 = 0xFF;
@@ -500,14 +500,14 @@ void func_801009DC(EVE_WORK *evp) {
 }
 
 /* Area routine with nothing to do: it only marks its step as finished (0xFF). */
-void func_80100A28(void *work) {
-    if (M2C_FIELD(work, u8 *, 4) == 0) {
-        M2C_FIELD(work, u8 *, 4) = 0xFFU;
+void St10_area4_phase8_run(SCE_AREA_WORK *work) {
+    if (work->step == 0) {
+        work->step = 0xFFU;
     }
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100A44(EVE_WORK *evp) {
+void St10_area0_phase9_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area0_phase9_actor_tbl);
         evp->x4 = 0xFF;
@@ -515,7 +515,7 @@ void func_80100A44(EVE_WORK *evp) {
 }
 
 /* Area routine: spawns the area's table of actors once. */
-void func_80100A90(EVE_WORK *evp) {
+void St10_area0_phase10_run(EVE_WORK *evp) {
     if (evp->x4 == 0) {
         Sce_actor_spawn_table(&St10_area0_phase10_actor_tbl);
         evp->x4 = 0xFF;
@@ -550,13 +550,13 @@ s32 St10_area1_prep_run(void) {
 }
 
 /* Area routine that only sets story flag 0x1FF, so that the routine of the story phase runs. */
-s32 func_80100B94(void) {
+s32 St10_area2_prep_run(void) {
     Sce_flag_on(0x1FF);
     return 0;
 }
 
 /* Area routine that only sets story flag 0x1FF, so that the routine of the story phase runs. */
-s32 func_80100BB4(void) {
+s32 St10_area4_prep_run(void) {
     Sce_flag_on(0x1FF);
     return 0;
 }
@@ -673,7 +673,7 @@ void func_80100E38(void) {
 }
 
 /* Does nothing. */
-void func_80100E60(EVE_WORK *work) {
+void Scene63_cue_0_0(EVE_WORK *work) {
 }
 
 void *Effect_alloc(void);
@@ -783,7 +783,7 @@ extern s32 (*Stage_player_script_tbl[])();
 
 /* Runs the scene's script for the player, picked by the player's byte 0xC,
    then rounds the scripted place and the position into their s16 copies. */
-void func_80101068(PLAYER_WORK *player) {
+void Scene63_player_script(PLAYER_WORK *player) {
     Stage_player_script_tbl[(s8)player->script_no]();
     Vec_fixed_to_short(&player->saved_x_fixed, &player->saved_x);
     Vec_fixed_to_short(&player->x_fixed, &player->x);
@@ -812,7 +812,7 @@ void Scene63_cue_start(void *arg) {
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_80101178(ENTITY_WORK *work) {
+void Scene63_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }
@@ -829,8 +829,8 @@ void Moji_task_kill();
  * then gives control back and frees the scene. */
 void Scene63_main(void *arg) {
     void Scene63_cue_start();
-    void func_80101068();
-    void func_80101178();
+    void Scene63_player_script();
+    void Scene63_cue_run();
     SCENE_WORK *scene = arg;
 
     switch (scene->step) {
@@ -849,8 +849,8 @@ void Scene63_main(void *arg) {
             scene->step = 0xA;
         }
     case 2:
-        ((void (*)(void *))func_80101178)(scene);
-        ((void (*)(void *))func_80101068)(&Player_work);
+        ((void (*)(void *))Scene63_cue_run)(scene);
+        ((void (*)(void *))Scene63_player_script)(&Player_work);
         ((void (*)(void))Sce_camera_move)();
         ((void (*)(void))Sce_cue_update)();
         if (scene->step == 2) {
@@ -1514,7 +1514,7 @@ void Npc_init(SpawnActor *actor) {
 }
 
 extern ActorParams Npc_shadow_tbl[];
-s32 func_80104CA0(NPC_WORK *work, s16 arg1, s32 range);
+s32 Npc_player_near_ahead_check(NPC_WORK *work, s16 arg1, s32 range);
 void Npc_talk_try(NPC_WORK *);
 extern void (*Npc_act_tbl[])(UpdateActor *);
 
@@ -1525,7 +1525,7 @@ void Npc_play(UpdateActor *actor) {
     ActorParams *params = &Npc_shadow_tbl[actor->kind];
     UpdateState *state = &actor->state;
 
-    if (!(func_80104CA0((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
+    if (!(Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0, state->range) & 0xFF)) {
         return;
     }
     saveActorPose(actor);
@@ -1673,7 +1673,7 @@ void Npc_act_patrol_walk(NpcActor *actor) {
         actor->phase = 5;
     } else if (--actor->state.patrol.timer == 0) {
         actor->phase = 1;
-    } else if (func_80104CA0((ACTOR_WORK *) actor, 0x40, 0x64) & 0xFF) {
+    } else if (Npc_player_near_ahead_check((ACTOR_WORK *) actor, 0x40, 0x64) & 0xFF) {
         actor->action = Npc_idle_anim_get(actor->kind);
         actor->state.patrol.timer = 0x3C;
         actor->phase = 9;
@@ -1783,7 +1783,7 @@ void Npc_act_patrol_blocked(ACTOR_WORK *actor) {
     timer = M2C_FIELD(actor, u16 *, 0x350) - 1;
     M2C_FIELD(actor, u16 *, 0x350) = timer;
     if ((timer << 0x10) == 0) {
-        if (func_80104CA0(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             if (M2C_FIELD(actor, s16 *, 0x35E) >= (M2C_FIELD(actor, s16 *, 0x366) - 5)) {
                 M2C_FIELD(actor, u16 *, 0x350) = 0x3CU;
                 return;
@@ -1888,7 +1888,7 @@ void Npc_act_circuit_side(NpcActor *actor) {
         actor->phase = 1;
     } else if (--state->timer == 0) {
         actor->phase = 1;
-    } else if ((u8)func_80104CA0((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    } else if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->timer = 60;
         actor->phase = 6;
@@ -1911,7 +1911,7 @@ void Npc_act_circuit_bend(NPC_WORK *actor) {
         M2C_FIELD(state, s16 *, 0x16) = 1 - M2C_FIELD(state, u16 *, 0x16);
         actor->step = 1;
     } else if (--M2C_FIELD(state, s16 *, 8) != 0) {
-        if ((u8)func_80104CA0((void *)actor, 0x40, 0x64)) {
+        if ((u8)Npc_player_near_ahead_check((void *)actor, 0x40, 0x64)) {
             actor->anim_no = Npc_idle_anim_get(actor->kind);
             M2C_FIELD(state, s16 *, 8) = 0x3C;
             actor->step = 6;
@@ -1955,7 +1955,7 @@ void Npc_act_circuit_blocked(ACTOR_WORK *actor) {
     timer = M2C_FIELD(actor, u16 *, 0x350) - 1;
     M2C_FIELD(actor, u16 *, 0x350) = timer;
     if ((timer << 0x10) == 0) {
-        if (func_80104CA0(actor, 0x40, 0x64) & 0xFF) {
+        if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
             actor->xAC = Npc_walk_anim_get(actor->pad0[2]);
             M2C_FIELD(actor, u16 *, 0x350) = 0x64U;
             actor->padA[0] = 5;
@@ -2045,7 +2045,7 @@ void Npc_act_wander_pick(NpcActor *actor) {
 void Npc_act_wander_walk(NpcActor *actor) {
     NpcWanderState *state = &actor->state.wander;
 
-    if ((u8)func_80104CA0((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0x40, 0x64)) {
         if (actor->kind == 0x2A) {
             state->savedPhase = actor->phase;
             state->savedAction = actor->action;
@@ -2103,7 +2103,7 @@ void Npc_act_wander_circle(ACTOR_WORK *actor) {
     u16 timer;
     u8 phase;
 
-    if (func_80104CA0(actor, 0x40, 0x64) & 0xFF) {
+    if (Npc_player_near_ahead_check(actor, 0x40, 0x64) & 0xFF) {
         phase = actor->padA[0];
         actor->padA[0] = 6;
         M2C_FIELD(actor, s16 *, 0x360) = (s16) phase;
@@ -2311,7 +2311,7 @@ void Npc_act_talk_side_start(NpcActor *actor) {
 
     state->savedAngle = actor->rot.y;
     state->savedAction = actor->action;
-    if ((u8)func_80104CA0((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
+    if ((u8)Npc_player_near_ahead_check((struct ACTOR_WORK *)actor, 0xFA, 0xC8)) {
         actor->action = Npc_idle_anim_get(actor->kind);
         state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         state->step++;
@@ -2570,7 +2570,7 @@ s32 Npc_speed_get(void *obj, s32 mode) {
 
 /* Tells whether the player is within `range` in x and in z of the point `ahead` in front
  * of the actor. Both are in whole position units; ahead 0 is the actor's own position. */
-s32 func_80104CA0(NPC_WORK *actor, s16 ahead, s32 range) {
+s32 Npc_player_near_ahead_check(NPC_WORK *actor, s16 ahead, s32 range) {
     OFS ofs;
     s32 ox;
     s32 oz;
@@ -2867,7 +2867,7 @@ void Actor10_part3_show_set(ACTOR10_WORK *, s32);
 u8 Actor10_flyer_move(FlyingActor *actor, u32 *height);
 void Actor10_flyer_spin_pick(ACTOR10_WORK *, u32);
 void Actor10_flyer_player_watch(UpdateActor *);
-void func_80105DFC(ENEMY_WORK *work, s32 enable);
+void Actor10_flyer_wall_turn(ENEMY_WORK *work, s32 enable);
 
 RODATA_FILE(01);
 /* Frame routine of the flying form: the shared wander, back away, take off and circle routine of the
@@ -2875,7 +2875,7 @@ RODATA_FILE(01);
 void Actor10_flyer_run(UpdateActor *actor) {
     updateWanderingFlyer(actor, Actor10_setup, Actor10_parts12_show_set, Actor10_part3_show_set,
                          Actor10_flyer_move, Actor10_flyer_spin_pick, Actor10_flyer_player_watch,
-                         func_80105DFC);
+                         Actor10_flyer_wall_turn);
 }
 
 s32 Actor10_talk_try(UpdateActor *);
@@ -2985,7 +2985,7 @@ s32 Actor10_talk_try(UpdateActor *base) {
 
 /* Counts frames with wall contact (the count is never reset by a free frame). Past 60 it sets the target
  * angle to about 0x7D0 from the heading, nearly a half turn, and goes to mode 8. */
-void func_80105DFC(ENEMY_WORK *actor, s32 blocked) {
+void Actor10_flyer_wall_turn(ENEMY_WORK *actor, s32 blocked) {
     if (blocked) {
         actor->timer++;
         if (actor->timer >= 0x3D) {

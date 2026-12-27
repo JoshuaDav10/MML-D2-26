@@ -1,9 +1,9 @@
 #include "common.h"
-#include "rock_neo/scene_work.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
 #include "rock_neo/small_obj_kinds.h"
 #include "stage_talk_update.h"
@@ -3453,8 +3453,8 @@ M2C_UNK Actor2D_v0_mesh_swap(OBJ_WORK *);
 extern s32 (*Actor2D_v0_mode_tbl[])();
 
 /* Runs the routine for byte 8, then a second routine of the same object. */
-void func_8011448C(void *actor) {
-    Actor2D_v0_mode_tbl[M2C_FIELD(actor, u8 *, 8)]();
+void Actor2D_v0_run(OBJ_WORK *actor) {
+    Actor2D_v0_mode_tbl[actor->mode]();
     Actor2D_v0_mesh_swap(actor);
 }
 
@@ -7117,14 +7117,14 @@ void Shot00_frame1(SHOT00_WORK *shot) {
 void Shot00_blast_spawn();
 
 /* Has no code of its own: only calls Shot00_blast_spawn. */
-void func_8011BEC8(void) {
+void Shot00_hit0_blast(void) {
     Shot00_blast_spawn();
 }
 
 void Shot00_blast_spawn();
 
 /* Has no code of its own: only calls Shot00_blast_spawn. */
-void func_8011BEE8(void) {
+void Shot00_hit1_blast(void) {
     Shot00_blast_spawn();
 }
 
@@ -8799,7 +8799,7 @@ void Shot11_path_play(SHOT11_WORK *arg) {
 }
 
 /* Mode 2: gives the shot's slot back. */
-void func_8011F968(void) {
+void Shot11_path_free(void) {
     Shot_free();
 }
 
@@ -9322,7 +9322,7 @@ void Shot11_examine_talk(SHOT_WORK *actor) {
 }
 
 /* Mode 2: gives the shot's slot back. */
-void func_80120890(void) {
+void Shot11_examine_free(void) {
     Shot_free();
 }
 

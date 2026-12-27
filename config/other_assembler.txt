@@ -9,5 +9,5 @@
 # The three stand together at 0x8002DE5C..0x8002E7A7. The third, func_8002E3D0,
 # is not here: it is not compiler output (an unfolded constant, a value computed
 # into t8 and never read, no walking pointers), so it stays assembly.
-func_8002DE5C
-func_8002DEEC
+Body_draw_all
+Body_draw

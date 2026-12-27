@@ -16,8 +16,8 @@ extern u8 *Sce_actor_tbl[];
 u8 *Sce_actor_spawn(); /* unprototyped: Sce_actor_spawn_unslotted must call it with no arg setup */
 
 /* Sce_actor_spawn_table's argument: {count, base} of the same 0x14-stride entry table
-   that func_8001DFEC indexes one element of.  It MUST be a struct pointer, not
-   the `u8 **st` view func_8001DFEC uses: GCC 2.7.2 true_dependence() only lets
+   that Sce_actor_spawn_table_entry indexes one element of.  It MUST be a struct pointer, not
+   the `u8 **st` view Sce_actor_spawn_table_entry uses: GCC 2.7.2 true_dependence() only lets
    the loop-bound reload (`lw $v0,0($s2)`) hop above the plain-scalar store to
    Sce_actor_live_bits when the reload is MEM_IN_STRUCT_P with a varying address, i.e. a
    COMPONENT_REF.  With `st[0]` it is an INDIRECT_REF on a scalar and the two
@@ -125,7 +125,7 @@ void Cd_read_wait(s32 unused) {
 
 extern u8 Sce_flag[];
 extern u8 Save_sce_flags[];
-void func_80067E18(void);
+void Sce_new_game_words_set(void);
 void Pl_start_weapon_give(void);
 void func_800176DC(u8 *, u8 *, s32);
 
@@ -140,7 +140,7 @@ void Sce_flag_init(s32 loaded) {
         for (i = 0x3F; i >= 0; i--) {
             *word++ = 0;
         }
-        func_80067E18();
+        Sce_new_game_words_set();
         Pl_start_weapon_give();
     } else {
         func_800176DC(Save_sce_flags, Sce_flag, 8);
@@ -320,7 +320,7 @@ extern u8 *Stream_read_ptr;
 
 /* Reads the next little-endian s16 from the byte stream at Stream_read_ptr and steps
  * past it. No caller found in the C source. */
-s32 func_8001DD88(void) {
+s32 Stream_s16_read(void) {
     u8 *stream = Stream_read_ptr;
     Stream_word_low = stream[0];
     Stream_word_high = stream[1];
@@ -332,7 +332,7 @@ s32 func_8001DD88(void) {
 
 /* Reads a little-endian s16 from two bytes that may be unaligned. No caller
  * found in the C source. */
-s32 func_8001DDC0(u8 *bytes) {
+s32 Stream_s16_from_bytes(u8 *bytes) {
     Stream_word_low = bytes[0];
     Stream_word_high = bytes[1];
     return *(s16*)&Stream_word_low;
@@ -427,7 +427,7 @@ u8 *Sce_actor_spawn(); /* unprototyped: Sce_actor_spawn_unslotted must call it w
 
 /* Like Sce_actor_spawn_table for entry n alone, except that actor[6] is left as it is.
  * No caller found in the C source. */
-void func_8001DFEC(u8 **table, s32 n) {
+void Sce_actor_spawn_table_entry(u8 **table, s32 n) {
     u8 *entry = (u8 *)(n * 0x14 + (s32)table[1]); /* integer add keeps the scaled index in $rs */
     s32 slot = entry[0];
 
@@ -1168,17 +1168,17 @@ unknown_t Sce_area_enter(void) {
     return 0;
 }
 
-void func_8002FBF4(void);
+void Obj_free_below_load_area(void);
 
 /* Loads disc file `no`; on request first closes the live objects whose model data
- * lies below 0x80190000 (func_8002FBF4), and records the file as the loaded area
+ * lies below 0x80190000 (Obj_free_below_load_area), and records the file as the loaded area
  * file. */
 void Sce_file_load(u16 no, s32 clear, s32 record) {
     u16 keep = no; /* the distinct u16 copy is load-bearing: s32 keep gets
                       merged back into no's register (one callee-save short) */
 
     if (clear != 0) {
-        func_8002FBF4();
+        Obj_free_below_load_area();
     }
     if (record != 0) {
         Game_work.x6A = keep;

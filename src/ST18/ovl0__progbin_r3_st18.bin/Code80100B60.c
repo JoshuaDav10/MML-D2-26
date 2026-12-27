@@ -96,11 +96,11 @@ void St18_area0_scene30_start(SCE_AREA_WORK *area) {
 }
 
 /* Does nothing. */
-void func_80100288(void) {
+void St18_area1_phase0_run(void) {
 }
 
 /* Does nothing. */
-void func_80100290(void) {
+void St18_area2_phase0_run(void) {
 }
 
 typedef union {
@@ -941,7 +941,7 @@ void Actor0A_init(actor)
 }
 
 /* Does nothing. */
-void func_80101A38(void) {
+void Actor0A_act0(void) {
 }
 
 /* Action 1, by the step: step 0 creates an effect 0x0E (piece sender,

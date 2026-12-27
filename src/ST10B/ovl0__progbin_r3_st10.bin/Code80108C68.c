@@ -1016,14 +1016,14 @@ void Shot00_frame1(SHOT00_WORK *shot) {
 void Shot00_blast_spawn();
 
 /* Has no code of its own: only calls Shot00_blast_spawn. */
-void func_8010A380(void) {
+void Shot00_hit0_blast(void) {
     Shot00_blast_spawn();
 }
 
 void Shot00_blast_spawn();
 
 /* Has no code of its own: only calls Shot00_blast_spawn. */
-void func_8010A3A0(void) {
+void Shot00_hit1_blast(void) {
     Shot00_blast_spawn();
 }
 
@@ -2481,8 +2481,8 @@ void Small_obj19_break(SMALL_OBJ_WORK *obj) {
 }
 
 /* Runs the routine for the action byte. */
-void func_8010CE48(u8 *obj) {
-    Small_obj19_act_tbl[obj[0x9]](obj);
+void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
+    Small_obj19_act_tbl[obj->act](obj);
 }
 
 M2C_UNK Sound_call2(M2C_UNK, void *);

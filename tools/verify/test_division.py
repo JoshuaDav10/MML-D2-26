@@ -178,7 +178,7 @@ class OtherTests(unittest.TestCase):
                 self.assertEqual(out, ["mfhi\t$2", "li\t$7," + short, "nop", "multu\t$5,$7"])
 
     def test_the_other_forms_apply_to_listed_functions_only(self):
-        # rock_neo/func_8002DE5C and func_8002DEEC: ori for a small constant, and the
+        # rock_neo/Body_draw_all and Body_draw: ori for a small constant, and the
         # whole constant address in $at before the index register is added
         src = [
             ".ent\tfunc_A", "func_A:", "li\t$17,0x00000004", "lbu\t$2,-2146693696($2)", "addu\t$3,$2,$4",
@@ -227,7 +227,7 @@ class OtherTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             os.chdir(d)
             try:
-                self.assertEqual(maspsx.other_functions(), {"func_8002DE5C", "func_8002DEEC"})
+                self.assertEqual(maspsx.other_functions(), {"Body_draw_all", "Body_draw"})
             finally:
                 os.chdir(here)
                 if before is not None:

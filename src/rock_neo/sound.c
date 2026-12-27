@@ -110,7 +110,7 @@ extern s16 Sound_song_st0c_area0;
 
 /* Stage 0x04's entry in Unk_stage_func_tbl: sets the song of its areas 0-5 to 7
  * or 2 by story flags 6 and 0x2C. */
-void func_800198C0(void) {
+void Sound_song_st04_fixup(void) {
     s32 a;
     s32 i;
     s16 *p;
@@ -125,7 +125,7 @@ void func_800198C0(void) {
 
 /* Stage 0x05's song fixup: sets area 0's song to 0x39 or 7 by story flags 0x204,
  * 0x206, 0x212 and 0x213. */
-void func_80019918(void) {
+void Sound_song_st05_fixup(void) {
     s32 v;
     if (Sce_flag_test(0x204) != 0) {
         if (Sce_flag_test(0x206) == 0) {
@@ -146,7 +146,7 @@ done:
 
 /* Stage 0x0A's song fixup: area 0 gets 0x29 when Game_work byte 0x53 is 1, else
  * 0x108. What that byte records is unknown. */
-void func_8001997C(void) {
+void Sound_song_st0a_fixup(void) {
     if (Game_work[0x53] == 1) {
         Sound_song_st0a_area0 = 0x29;
     } else {
@@ -156,7 +156,7 @@ void func_8001997C(void) {
 
 /* Stage 0x0C's song fixup: area 0 gets 0x16 while Game_work byte 0x53 is 1-3 and
  * story flag 0x30 is clear, else 0x108. */
-void func_800199A4(void) {
+void Sound_song_st0c_fixup(void) {
     s8 v = Game_work[0x53];
     s16 out;
     switch (v) {
@@ -179,7 +179,7 @@ extern s16 Sound_song_st10_area5;
 
 /* Stage 0x10's song fixup: areas 0-5 get 0x17 when Game_work byte 0x53 is 1,
  * else 0x108. */
-void func_800199F8(void) {
+void Sound_song_st10_fixup(void) {
     s16 *p;
     s32 i;
     s16 v = (Game_work[0x53] == 1) ? 0x17 : 0x108;
@@ -194,7 +194,7 @@ extern s16 Sound_song_st11_area4;
 
 /* Stage 0x11's song fixup: areas 0-4 get 0x17 when Game_work byte 0x53 is 1,
  * else 0x108. */
-void func_80019A34(void) {
+void Sound_song_st11_fixup(void) {
     s16 *p;
     s32 i;
     s16 v = (Game_work[0x53] == 1) ? 0x17 : 0x108;
@@ -207,7 +207,7 @@ void func_80019A34(void) {
 
 /* Stage 0x13's song fixup: area 11 gets 0x25 once story flag 0x1E1 is set, else
  * 0x30. */
-void func_80019A70(void) {
+void Sound_song_st13_fixup(void) {
     if (Sce_flag_test(0x1E1)) {
         Sound_song_st13_area11 = 0x25;
     } else {
@@ -220,7 +220,7 @@ extern u16 Sound_song_st1a_area2;
 
 /* Stage 0x1A's song fixup: areas 1 and 2 get 0x2D when story flag 0x35 is set,
  * else no song. */
-void func_80019AA4(void) {
+void Sound_song_st1a_fixup(void) {
     s32 v = Sce_flag_test(0x35);
     if (v != 0) v = 0x2D;
     else v = 0xFFFF;
@@ -230,7 +230,7 @@ void func_80019AA4(void) {
 
 /* Stage 0x1B's song fixup: area 6 gets 0x25 once story flag 0x1E1 is set, else
  * 0x30. */
-void func_80019AE0(void) {
+void Sound_song_st1b_fixup(void) {
     if (Sce_flag_test(0x1E1)) {
         Sound_song_st1b_area6 = 0x25;
     } else {
@@ -243,7 +243,7 @@ extern u16 Sound_song_st1d_tbl[];
 /* Stage 0x1D's song fixup, for one area: the current one, or with `incoming` the
  * one being entered. Its song is 0x3A, 0x3B or 0x3C by area number modulo 3, or
  * none once that area's story flag (0x616, 0x617, 0x68) is set. */
-void func_80019B14(s32 incoming) {
+void Sound_song_st1d_fixup(s32 incoming) {
     s8 area;
 
     if (incoming == 0) {
@@ -404,7 +404,7 @@ void Sound_reverb_set(s32 index) {
 }
 
 /* Sets bit 0x800 of Sound_flags and runs the current stage's song fixup. */
-void func_80019FB4(void) {
+void Sound_song_fixup_run(void) {
     void (*fixup)(s32) = Unk_stage_func_tbl[Game_work[0x50]];
     Sound_flags |= 0x800;
     if (fixup != 0) {

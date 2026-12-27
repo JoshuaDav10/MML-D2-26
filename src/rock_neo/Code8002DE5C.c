@@ -6,12 +6,12 @@
 /* Draws, last slot first, each record with draw bit 2 set in two arrays of 0x560-byte records:
    4 at 0x800C3580 and 16 at 0x8009F108. Those are the bases of the big actor and actor pools,
    but the record size is neither pool's, and no caller has been found: likely left over. */
-void func_8002DE5C(void) {
+void Body_draw_all(void) {
     typedef struct {
         u8 flags;
         u8 pad1[0x55F];
     } Object_8002DE5C;
-    void func_8002DEEC();
+    void Body_draw();
     s32 i;
     Object_8002DE5C *object;
 
@@ -21,7 +21,7 @@ void func_8002DE5C(void) {
         object--;
         i--;
         if (object->flags & 2) {
-            func_8002DEEC(object);
+            Body_draw(object);
         }
     } while (i != 0);
     i = 0x10;
@@ -30,7 +30,7 @@ void func_8002DE5C(void) {
         object--;
         i--;
         if (object->flags & 2) {
-            func_8002DEEC(object);
+            Body_draw(object);
         }
     } while (i != 0);
 }
@@ -156,7 +156,7 @@ typedef struct {
 /* Draws a body part by part, using the near, middle or far model set by its depth; nothing is
    drawn when it is out of range or off screen. A part with a negative bone is skipped. The body
    has one colour, or when that is 0 each part has its own. */
-void func_8002DEEC(Body_8002DEEC *body) {
+void Body_draw(Body_8002DEEC *body) {
     void func_8002E3D0();
     Vec_8002DEEC move;
     s32 unused[2];

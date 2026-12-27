@@ -64,7 +64,7 @@ void Game_reset_step(GAME_WORK* gw) {
     Area_map_fog_init(load);
     Rank_tbl_init(load);
     Talk_reset();
-    func_80019FB4();
+    Sound_song_fixup_run();
     gw->routine_0 = 1;
     gw->x1 = 0;
     for (i = 15; i >= 0; i--) {
@@ -165,7 +165,7 @@ void Game_play_step(GAME_WORK* gw) {
     extern u8 Scene_work;
     void Game_frame_step(void);
     void Game_step_after_fade(GAME_WORK*);
-    void func_80016D38(GAME_WORK*);
+    void Game_step_after_fade_copy(GAME_WORK*);
     void Sound_area_music_leave();
     void Sound_area_music_start();
     void Sce_event_update();
@@ -273,7 +273,7 @@ void Game_play_step(GAME_WORK* gw) {
         break;
     case 4:
         Game_frame_step();
-        func_80016D38(gw);
+        Game_step_after_fade_copy(gw);
         break;
     case 5:
         Game_frame_step();
@@ -849,7 +849,7 @@ void Game_step_after_fade(GAME_WORK* gw) {
 }
 
 /* Same code as Game_step_after_fade: next step once no screen fade is running. */
-void func_80016D38(GAME_WORK* gw) {
+void Game_step_after_fade_copy(GAME_WORK* gw) {
     if (Screen_fade_state == 0) {
         gw->x1++;
     }

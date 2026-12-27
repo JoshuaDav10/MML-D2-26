@@ -6,7 +6,7 @@
  * Palette_dirty (cd.c sets them as it loads colours) to the copy 0x4000 bytes on,
  * which is the one sent to video memory, and clears the bits. Nothing calls it: the main
  * loop uses func_80017734, which does the same in assembly. */
-void func_8001786C(void)
+void Palette_dirty_rows_copy(void)
 {
     extern u32 Palette_dirty;
     extern u8 Palette_buf[];
@@ -59,7 +59,7 @@ void Palette_semi_on(void)
 /* Copies three runs of 128 colours (byte offsets 0, 0x100 and 0x1300 of the
  * palette at Palette_buf) to Palette_saved_colors, one after another. Who reads them there
  * is unknown; the title task calls this as it starts. */
-void func_80017994(void)
+void Palette_runs_save(void)
 {
     extern u8 Palette_buf[];
     extern u8 Palette_saved_colors[];
@@ -367,7 +367,7 @@ void Screen_fade_seq_run(void)
 }
 
 M2C_UNK MojiTaskKill();
-s32 func_800196A0();
+s32 Screen_wipe_quads_init();
 extern s32 Draw_stop_flag;
 extern s32 Screen_freeze_flag;
 extern s32 Prim_buf_set;
@@ -387,7 +387,7 @@ extern s8 Disp_buf1_isbg;
 /* First step of a wipe: on the second display buffer, moves both buffers'
  * drawing and display to y 0 with no clearing, so effects draw over the picture
  * on screen; freezes (Screen_freeze_flag) and prepares the picture quads. */
-void func_800180D4(void) {
+void Screen_wipe_freeze_start(void) {
     switch (Screen_wipe_step) {                           /* irregular */
     case 0:
         if (*(u8 *)0x1F800000 != 0) {
@@ -406,7 +406,7 @@ void func_800180D4(void) {
             Screen_freeze_flag = 1;
             Prim_buf_set = 1;
             Screen_wipe_step = (u8) Screen_wipe_step + 1;
-            func_800196A0();
+            Screen_wipe_quads_init();
             return;
         }
         return;
@@ -417,9 +417,9 @@ void func_800180D4(void) {
     }
 }
 
-/* The same code as func_800180D4, as the first step of sequence 5 (transition
+/* The same code as Screen_wipe_freeze_start, as the first step of sequence 5 (transition
  * 23). */
-void func_800181D4(void) {
+void Screen_wipe_freeze_start_seq5(void) {
     switch (Screen_wipe_step) {                           /* irregular */
     case 0:
         if (*(u8 *)0x1F800000 != 0) {
@@ -438,7 +438,7 @@ void func_800181D4(void) {
             Screen_freeze_flag = 1;
             Prim_buf_set = 1;
             Screen_wipe_step = (u8) Screen_wipe_step + 1;
-            func_800196A0();
+            Screen_wipe_quads_init();
             return;
         }
         return;
@@ -452,7 +452,7 @@ void func_800181D4(void) {
 /* Last step of sequences 0-4: lifts the freeze flags, puts the two buffers'
  * drawing and display areas back for double buffering, marks no transition
  * running and ends the task. */
-void func_800182D4(void)
+void Screen_wipe_unfreeze_end(void)
 {
     extern s32 Draw_stop_flag;
     extern s32 Screen_freeze_flag;
@@ -507,9 +507,9 @@ void func_800182D4(void)
     }
 }
 
-/* Last step of sequence 5: the same as func_800182D4 except that it leaves
+/* Last step of sequence 5: the same as Screen_wipe_unfreeze_end except that it leaves
  * Prim_buf_set as it is. */
-void func_8001840C(void)
+void Screen_wipe_unfreeze_end_seq5(void)
 {
     extern s32 Draw_stop_flag;
     extern s32 Screen_freeze_flag;
@@ -566,7 +566,7 @@ void func_8001840C(void)
 /* Wipe of sequence 0: the screen picture, as ten textured quads on an 18-point
  * grid, turns and grows about the centre while flashing, for 64 frames; then
  * the screen is marked covered. */
-void func_80018534(void)
+void Screen_wipe_spin_grow(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80018534;
     typedef struct { u32 tag; u32 color; s16 x0, y0; u16 uv0, clut; s16 x1, y1; u16 uv1, tpage; s16 x2, y2; u16 uv2, pad2; s16 x3, y3; u16 uv3, pad3; } Quad_80018534;
@@ -689,7 +689,7 @@ typedef struct {
 
 /* Wipe of sequence 1: a black disc of 32 soft-edged wedges (subtractive) grows
  * from the screen centre for 64 frames; then the screen is marked covered. */
-void func_80018850(void) {
+void Screen_wipe_disc_grow(void) {
     extern WipeMode_80018850 Wipe_draw_mode[2];
     extern WipePoly_80018850 Wipe_polys[2][32];
     extern WipePoint_80018850 Wipe_circle_points[32];
@@ -804,7 +804,7 @@ typedef struct {
 /* Wipe of sequence 2: a black ring of 32 wedges closes in from outside the
  * screen for 60 frames, then a small ring shrinks to the centre in 5 more; then
  * the screen is marked covered. */
-void func_80018BB8(void) {
+void Screen_wipe_ring_close(void) {
     extern WipeMode_80018BB8 Wipe_draw_mode[2];
     extern WipePoly_80018BB8 Wipe_polys[2][32];
     extern WipePoint_80018BB8 Wipe_circle_points[32];
@@ -903,7 +903,7 @@ void func_80018BB8(void) {
 /* Wipe of sequences 3 and 5: two shaded subtractive bars reach in from the top
  * and bottom for 60 frames, darkening the picture more each frame since nothing
  * is cleared; then the screen is marked covered. */
-void func_80019210(void)
+void Screen_wipe_bars_close(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_80019210;
     typedef struct { u32 tag; u32 c0; s16 x0, y0; u32 c1; s16 x1, y1; u32 c2; s16 x2, y2; u32 c3; s16 x3, y3; } Poly_80019210;
@@ -983,7 +983,7 @@ void func_80019210(void)
     (((Tag_800194C4 *)(p))->addr = ((Tag_800194C4 *)(ot))->addr, ((Tag_800194C4 *)(ot))->addr = (u32)(p))
 /* Wipe of sequence 4: subtracts 8 from the whole picture each frame for 63
  * frames, which leaves it black; then the screen is marked covered. */
-void func_800194C4(void)
+void Screen_wipe_fade_black(void)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800194C4;
     typedef struct { u32 tag; u32 color; u32 xy; u32 wh; } Tile_800194C4;
@@ -1037,8 +1037,8 @@ void func_800194C4(void)
 
 /* Prepares both buffers' ten picture quads: each shows a 64 by 120 piece (63
  * wide in the last column) of five columns by two rows of the screen. tpage gets
- * only the column here; func_80018534 adds the colour mode. */
-s32 func_800196A0()
+ * only the column here; Screen_wipe_spin_grow adds the colour mode. */
+s32 Screen_wipe_quads_init()
 {
     typedef struct { u32 tag; u8 rgb[4]; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad2; s16 x3, y3; u8 u3, v3; u16 pad3; } Quad_800196A0;
     extern Quad_800196A0 Wipe_picture_quads[2][10];

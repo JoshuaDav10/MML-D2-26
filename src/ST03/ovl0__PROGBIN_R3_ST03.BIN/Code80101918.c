@@ -1,6 +1,6 @@
 #include "common.h"
-#include "rock_neo/player_work.h"
 #include "rock_neo/obj_work.h"
+#include "rock_neo/player_work.h"
 #include "rock_neo/scene_work.h"
 #include "auto_draft.h"
 
@@ -1640,15 +1640,15 @@ void Scene1C_step2(SCENE_WORK *scene) {
             Player_place_rot_z = 0;
             Player_status_flag |= 0x10;
             M2C_FIELD(*(void **)&scene->actors[0], s16 *, 0x18) = 0x413C;
-            M2C_FIELD((void *)scene->actors[0], s32 *, 0x24) = 0x413C0000;
+            ((OBJ_WORK *)scene->actors[0])->z_fixed = 0x413C0000;
         }
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xC) = 0x69;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xD) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 8) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 4) = 0;
+        ((OBJ_WORK *)scene->actors[0])->xC = 0x69;
+        ((OBJ_WORK *)scene->actors[0])->xD = 0;
+        ((OBJ_WORK *)scene->actors[0])->mode = 0;
+        ((OBJ_WORK *)scene->actors[0])->x4 = 0;
         Pad_script_pressed = 0;
         Pad_script_held = 0;
-        scene->substep = (u8) (scene->substep + 1);
+        scene->substep++;
         return;
     case 1:
         Pl_control_return(&Player_work);

@@ -178,16 +178,16 @@ void Stage_area_enter(void) {
  * and moves off) at frame 90. */
 void Scene05_cue_slot1_leave(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 8) = 5;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 0;
+        ((OBJ_WORK *)scene->actors[1])->mode = 5;
+        ((OBJ_WORK *)scene->actors[1])->act = 0;
     }
     if (scene->cue_time == 0x3C) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 8) = 9;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 0;
+        ((OBJ_WORK *)scene->actors[1])->mode = 9;
+        ((OBJ_WORK *)scene->actors[1])->act = 0;
     }
     if (scene->cue_time == 0x5A) {
-        M2C_FIELD((void *)scene->actors[1], s8 *, 8) = 6;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 9) = 0;
+        ((OBJ_WORK *)scene->actors[1])->mode = 6;
+        ((OBJ_WORK *)scene->actors[1])->act = 0;
     }
 }
 
@@ -231,9 +231,9 @@ void Scene05_cue_slot0_anim_start(SCENE_WORK *scene) {
         M2C_FIELD(Scene05_player_ptr, s16 *, 0x442) = 0x800;
         M2C_FIELD(Scene05_player_ptr, u8 *, 0) = (u8) (M2C_FIELD(Scene05_player_ptr, u8 *, 0) ^ 2);
         M2C_FIELD(Scene05_player_ptr, s8 *, 0x448) = 0x30;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 8) = 2;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xD) = 9;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xE) = 0xF;
+        ((OBJ_WORK *)scene->actors[0])->mode = 2;
+        ((OBJ_WORK *)scene->actors[0])->xD = 9;
+        ((OBJ_WORK *)scene->actors[0])->xE = 0xF;
     }
     if (scene->cue_time == 0xAC) {
         Model_part_uv_copy(M2C_FIELD((void *)scene->actors[0], s32 *, 0x88), 0x10000F, Uv_cell_offset(Scene05_anim_start_eyes, 0x33, 0x37, 5));
@@ -249,15 +249,15 @@ void Sound_call2(s32, s16 *);
  * slot 0 big actor and shows the player; plays sound 0x111 at it on frames its animation
  * marks with 1 (byte 0xA6). */
 void Scene05_cue_slot0_shift(SCENE_WORK *scene) {
-    u8 *partner;
+    OBJ_WORK *partner;
 
     if (scene->cue_time == 0) {
         ((SinkPiece *)scene->actors[0])->z -= 0x40;
         *(u8 *)Scene05_player_ptr |= 2;
     }
     partner = scene->actors[0];
-    if (*(s8 *)(partner + 0xA6) == 1) {
-        Sound_call2(0x111, (s16 *)(partner + 0x14));
+    if (M2C_FIELD(partner, s8 *, 0xA6) == 1) {
+        Sound_call2(0x111, (s16 *)(&partner->x));
     }
 }
 
@@ -316,18 +316,18 @@ s32 Vec_heading(void *, void *);
  * down x and copies its position to the 16.16 words; spins its heading for 10 frames, then
  * sets it to 0x708 and starts that actor's mode 3, a run. The player keeps facing it. */
 void Scene05_cue_slot0_run(SCENE_WORK *scene) {
-    u8 *partner;
+    OBJ_WORK *partner;
 
     if (scene->cue_time == 0) {
         *(u8 *)Scene05_player_ptr |= 2;
         ((u8 *)Scene05_player_ptr)[0x448] = 0x30;
         *(u16 *)(scene->actors[0] + 0x14) -= 0x80;
         partner = scene->actors[0];
-        *(s32 *)(partner + 0x1C) = *(s16 *)(partner + 0x14) << 16;
+        partner->x_fixed = partner->x << 16;
         partner = scene->actors[0];
-        *(s32 *)(partner + 0x20) = *(s16 *)(partner + 0x16) << 16;
+        partner->y_fixed = partner->y << 16;
         partner = scene->actors[0];
-        *(s32 *)(partner + 0x24) = *(s16 *)(partner + 0x18) << 16;
+        partner->z_fixed = partner->z << 16;
     }
     if (scene->cue_time < 0xA) {
         *(u16 *)(scene->actors[0] + 0x56) += 0xB4;
@@ -345,14 +345,14 @@ M2C_UNK Big_actor_free();
 /* Cue routine of scene 5: at the first frame gives the player animation 0x81, starts message 5
  * and frees the slot 0 big actor if it is still live (bit 0x10 of byte 0xA remembers it). */
 void Scene05_cue_slot0_free(SCENE_WORK *scene) {
-    u8 *partner;
+    OBJ_WORK *partner;
 
     if (scene->cue_time == 0) {
         *((u8 *)Scene05_player_ptr + 0x448) = 0x81;
         MojiTaskExec2(0, 5);
         partner = scene->actors[0];
 
-        if (*partner & 1) {
+        if (partner->flags & 1) {
             Big_actor_free(partner);
             scene->xA |= 0x10;
         }
@@ -368,8 +368,8 @@ void func_80101220(EVE_WORK *work) {
 void Scene05_cue_slot1_run_in(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
         MojiTaskExec2(0, 0xE);
-        M2C_FIELD((void *)scene->actors[1], s8 *, 8) = 8;
-        M2C_FIELD((void *)scene->actors[1], s8 *, 0xF) = 0;
+        ((OBJ_WORK *)scene->actors[1])->mode = 8;
+        ((OBJ_WORK *)scene->actors[1])->xF = 0;
     }
 }
 
@@ -385,8 +385,8 @@ void Scene05_cue_slot0_message(SCENE_WORK *scene) {
         Model_part_uv_copy(M2C_FIELD((void *)scene->actors[0], s32 *, 0x88), 0x10000F, Uv_cell_offset(Scene05_face_pair_tbl, 0x33, 0x37, 5));
         Model_part_uv_copy(M2C_FIELD((void *)scene->actors[0], s32 *, 0x88), 0x120011, Uv_cell_offset(Scene05_mouth_pair_tbl, 0x33, 0x37, 5));
         MojiTaskExec2(0, 8);
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xF) = 0;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 8) = 4;
+        ((OBJ_WORK *)scene->actors[0])->xF = 0;
+        ((OBJ_WORK *)scene->actors[0])->mode = 4;
     }
 }
 
@@ -441,7 +441,7 @@ typedef struct ENTITY_WORK {
 } ENTITY_WORK;
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_801013E0(ENTITY_WORK *work) {
+void Scene05_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }
@@ -491,7 +491,7 @@ void Scene05_main(void *arg0) {
     extern s32 Sce_skip_check();
     extern void Camera_view_from_set();
     extern s32 Moji_task_kill();
-    extern void func_801013E0();
+    extern void Scene05_cue_run();
     SCENE_WORK *scene = arg0;
     s32 target[4];
 
@@ -517,7 +517,7 @@ void Scene05_main(void *arg0) {
             Cd_xa_control(0, 1, 0);
             scene->step++;
         } else {
-            func_801013E0(scene);
+            Scene05_cue_run(scene);
             Sce_camera_move();
             Sce_cue_update();
         }
@@ -632,7 +632,7 @@ void Scene06_main(void *arg) {
     extern s32 Cd_xa_play();
     extern s32 Cd_reading_check();
     extern s32 Sce_skip_check();
-    extern s32 func_80101BE4();
+    extern s32 Scene06_cue_run();
     SCENE_WORK *scene = arg;
 
     switch (scene->step) {
@@ -652,7 +652,7 @@ void Scene06_main(void *arg) {
                 scene->substep = 0;
                 *(s16 *)&scene->cue_step = 0;
             }
-            func_80101BE4(scene);
+            Scene06_cue_run(scene);
             Sce_camera_move();
             Sce_cue_update();
         }
@@ -681,7 +681,7 @@ void Scene06_main(void *arg) {
                 scene->step = 6;
                 *(s16 *)&scene->cue_step = 0;
             }
-            func_80101BE4(scene);
+            Scene06_cue_run(scene);
             Sce_camera_move();
             if (*(u8 *)&Scene06_dim_on != 0) {
                 Scene06_dim_draw();
@@ -801,7 +801,7 @@ void Scene06_part2_cue_start(SCENE_WORK *scene) {
  */
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
-void func_80101BE4(ENTITY_WORK *work) {
+void Scene06_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }
@@ -905,14 +905,14 @@ void Scene06_end(SCENE_WORK *scene) {
  * be loaded over and starts reading packed file 0x55. */
 void Scene06_cue_file_load(SCENE_WORK *scene) {
     extern s8 Player_mode;
-    void func_8002FBF4(u8 *);
+    void Obj_free_below_load_area(u8 *);
     void Cd_read_comb(s32);
     u8 *player = (u8 *)&Player_work;
 
     if (scene->cue_time == 0) {
         *(s16 *)&Player_mode = 3;
         player[0] &= 0xFD;
-        func_8002FBF4(player);
+        Obj_free_below_load_area(player);
         Cd_read_comb(0x55);
     }
 }
@@ -927,17 +927,17 @@ extern s8 Scene06_dim_tile2_b;
 /* Cue routine. Turns the darkening tile on and sets the actors in slots 4 to 6 to step 0, in which they walk
  * forward; the slot 5 actor gets step 1 (it stands) at frame 0x64 and the other two at frame 0x6C. */
 void Scene06_cue_trio_walk(SCENE_WORK *scene) {
-    void *actor5;
-    void *actor6;
-    void *actor4;
+    OBJ_WORK *actor5;
+    OBJ_WORK *actor6;
+    OBJ_WORK *actor4;
 
     actor4 = (void *)scene->actors[4];
     actor5 = (void *)scene->actors[5];
     actor6 = (void *)scene->actors[6];
     if (scene->cue_time == 0) {
-        M2C_FIELD(actor4, s16 *, 0xA) = 0;
-        M2C_FIELD(actor5, s16 *, 0xA) = 0;
-        M2C_FIELD(actor6, s16 *, 0xA) = 0;
+        *(s16 *)&actor4->step = 0;
+        *(s16 *)&actor5->step = 0;
+        *(s16 *)&actor6->step = 0;
         Scene06_dim_on = 1;
         Scene06_dim_tile_r = 0x40;
         Scene06_dim_tile_g = 0x40;
@@ -947,11 +947,11 @@ void Scene06_cue_trio_walk(SCENE_WORK *scene) {
         Scene06_dim_tile2_b = 0x12;
     }
     if (scene->cue_time == 0x64) {
-        M2C_FIELD(actor5, s16 *, 0xA) = 1;
+        *(s16 *)&actor5->step = 1;
     }
     if (scene->cue_time == 0x6C) {
-        M2C_FIELD(actor4, s16 *, 0xA) = 1;
-        M2C_FIELD(actor6, s16 *, 0xA) = 1;
+        *(s16 *)&actor4->step = 1;
+        *(s16 *)&actor6->step = 1;
     }
 }
 
@@ -959,14 +959,14 @@ M2C_UNK St05_area_change_seamless(M2C_UNK);
 
 /* Cue routine. Enters area 3 behind the scene, resets action and step of the slot 2 actor and turns the
  * darkening tile off. */
-void func_80101FC0(SCENE_WORK *scene) {
-    void *actor2;
+void Scene06_cue_area3_reset(SCENE_WORK *scene) {
+    OBJ_WORK *actor2;
 
     actor2 = (void *)scene->actors[2];
     if (scene->cue_time == 0) {
         St05_area_change_seamless(3);
-        M2C_FIELD(actor2, s8 *, 9) = 0;
-        M2C_FIELD(actor2, s16 *, 0xA) = 0;
+        actor2->act = 0;
+        *(s16 *)&actor2->step = 0;
         Scene06_dim_on = 0;
     }
 }
@@ -975,19 +975,19 @@ M2C_UNK St05_area_change_seamless(M2C_UNK);
 
 /* Cue routine. Enters area 1 behind the scene, sets the actors in slots 4 to 6 to step 2, in which they spin,
  * and turns the darkening tile on. */
-void func_80102008(SCENE_WORK *scene) {
-    void *actor6;
-    void *actor4;
-    void *actor5;
+void Scene06_cue_trio_spin(SCENE_WORK *scene) {
+    OBJ_WORK *actor6;
+    OBJ_WORK *actor4;
+    OBJ_WORK *actor5;
 
     actor4 = (void *)scene->actors[4];
     actor5 = (void *)scene->actors[5];
     actor6 = (void *)scene->actors[6];
     if (scene->cue_time == 0) {
         St05_area_change_seamless(1);
-        M2C_FIELD(actor4, s16 *, 0xA) = 2;
-        M2C_FIELD(actor5, s16 *, 0xA) = 2;
-        M2C_FIELD(actor6, s16 *, 0xA) = 2;
+        *(s16 *)&actor4->step = 2;
+        *(s16 *)&actor5->step = 2;
+        *(s16 *)&actor6->step = 2;
         Scene06_dim_on = 1;
         Scene06_dim_tile_r = 0x40;
         Scene06_dim_tile_g = 0x40;
@@ -1002,11 +1002,11 @@ M2C_UNK St05_area_change_seamless(M2C_UNK);
 
 /* Cue routine. Enters area 3 behind the scene, sets the actors in slots 4 to 6 to mode 2 (removal), sets the
  * slot 2 actor to step 1 and turns the darkening tile off. */
-void func_801020B4(SCENE_WORK *scene) {
-    void *actor4;
-    void *actor5;
-    void *actor6;
-    void *actor2;
+void Scene06_cue_trio_remove(SCENE_WORK *scene) {
+    OBJ_WORK *actor4;
+    OBJ_WORK *actor5;
+    OBJ_WORK *actor6;
+    OBJ_WORK *actor2;
 
     actor4 = (void *)scene->actors[4];
     actor5 = (void *)scene->actors[5];
@@ -1014,27 +1014,27 @@ void func_801020B4(SCENE_WORK *scene) {
     actor2 = (void *)scene->actors[2];
     if (scene->cue_time == 0) {
         St05_area_change_seamless(3);
-        M2C_FIELD(actor4, s8 *, 8) = 2;
-        M2C_FIELD(actor5, s8 *, 8) = 2;
-        M2C_FIELD(actor6, s8 *, 8) = 2;
-        M2C_FIELD(actor2, s16 *, 0xA) = 1;
+        actor4->mode = 2;
+        actor5->mode = 2;
+        actor6->mode = 2;
+        *(s16 *)&actor2->step = 1;
         Scene06_dim_on = 0;
     }
 }
 
 /* Cue routine. Sets the slot 2 actor to action 0, step 2. */
-void func_80102130(SCENE_WORK *scene) {
-    void *actor2;
+void Scene06_cue_actor2_step2(SCENE_WORK *scene) {
+    OBJ_WORK *actor2;
 
     actor2 = (void *)scene->actors[2];
     if (scene->cue_time == 0) {
-        M2C_FIELD(actor2, s8 *, 9) = 0;
-        M2C_FIELD(actor2, s16 *, 0xA) = 2;
+        actor2->act = 0;
+        *(s16 *)&actor2->step = 2;
     }
 }
 
 /* Cue routine. Sets the slot 2 actor to step 3. */
-void func_80102150(SCENE_WORK *scene) {
+void Scene06_cue_actor2_step3(SCENE_WORK *scene) {
     u8 *actor2 = scene->actors[2];
 
     if (scene->cue_time == 0) {
@@ -1043,7 +1043,7 @@ void func_80102150(SCENE_WORK *scene) {
 }
 
 /* Cue routine. Sets the slot 2 actor to step 4. */
-void func_8010216C(SCENE_WORK *scene) {
+void Scene06_cue_actor2_step4(SCENE_WORK *scene) {
     u8 *actor2 = scene->actors[2];
 
     if (scene->cue_time == 0) {
@@ -1053,22 +1053,22 @@ void func_8010216C(SCENE_WORK *scene) {
 
 /* Cue routine. Hides the slot 2 actor, starts action 1 of the slot 0 actor and enters area 1 behind the
  * scene. */
-void func_80102188(SCENE_WORK *scene) {
-    u8 *actor2;
-    void *actor0;
+void Scene06_cue_actor0_act1(SCENE_WORK *scene) {
+    OBJ_WORK *actor2;
+    OBJ_WORK *actor0;
 
     actor0 = (void *)scene->actors[0];
     actor2 = scene->actors[2];
     if (scene->cue_time == 0) {
-        *actor2 &= 0xFD;
-        M2C_FIELD(actor0, s8 *, 9) = 1;
-        M2C_FIELD(actor0, s16 *, 0xA) = 0;
+        actor2->flags &= 0xFD;
+        actor0->act = 1;
+        *(s16 *)&actor0->step = 0;
         St05_area_change_seamless(1);
     }
 }
 
 /* Cue routine. At frame 0x19 sets the slot 0 actor to action 4. */
-void func_801021D4(SCENE_WORK *scene) {
+void Scene06_cue_actor0_act4(SCENE_WORK *scene) {
     u8 *actor0 = scene->actors[0];
 
     if (scene->cue_time == 0x19) {
@@ -1127,7 +1127,7 @@ void Scene06_cue_player_dim(SCENE_WORK *scene) {
 }
 
 /* Cue routine. First frame: tile off and slot 0 actor to action 5. Later frames keep the face at 0. */
-void func_80102374(SCENE_WORK *scene) {
+void Scene06_cue_actor0_act5(SCENE_WORK *scene) {
     u8 *actor0 = scene->actors[0];
 
     if (scene->cue_time == 0) {
@@ -1179,7 +1179,7 @@ void Scene06_cue_player_launch(SCENE_WORK *scene) {
 
 /* Cue routine. First frame: hides the player and clears scene[6..7]. At frame 0x46 sets the slot 0 actor
  * to action 7. */
-void func_8010249C(SCENE_WORK *scene) {
+void Scene06_cue_actor0_act7(SCENE_WORK *scene) {
     u8 *player = (u8 *)&Player_work;
     u8 *actor0 = scene->actors[0];
 
@@ -1333,19 +1333,19 @@ void Scene06_cue_player_face(void *work) {
 
 /* Cue routine. First frame: asks the slot 2 big actor for its next part (sets byte 0xD and adds
  * 1 to byte 0xE). At frame 0x122 frees it and sets byte 0xF of the slot 3 object. */
-void func_80102854(SCENE_WORK *scene) {
-    void *actor2;
-    void *object3;
+void Scene06_cue_actor2_part_next(SCENE_WORK *scene) {
+    OBJ_WORK *actor2;
+    OBJ_WORK *object3;
 
     actor2 = (void *)scene->actors[2];
     object3 = (void *)scene->actors[3];
     if (scene->cue_time == 0) {
-        M2C_FIELD(actor2, s8 *, 0xD) = 1;
-        M2C_FIELD(actor2, u8 *, 0xE) = (u8) (M2C_FIELD(actor2, u8 *, 0xE) + 1);
+        actor2->xD = 1;
+        actor2->xE++;
     }
     if (scene->cue_time == 0x122) {
         Big_actor_free(actor2, actor2);
-        M2C_FIELD(object3, s8 *, 0xF) = 1;
+        object3->xF = 1;
     }
 }
 
@@ -1904,7 +1904,7 @@ extern M2C_UNK Scene07_cue_spawn_entry;
 
 /* Cue routine. First frame: sends the slot 0 actor to its next mode. When something else has set scene[7]
  * to 1, spawns one actor and counts scene[7] on. */
-void func_801036C8(SCENE_WORK *scene) {
+void Scene07_cue_actor_spawn(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
         Scene07_actor_mode_next();
     }
@@ -1924,13 +1924,13 @@ void func_8010373C(EVE_WORK *work) {
 
 /* Adds 1 to the mode of the scene's slot 0 actor, clears its action and returns it. */
 s32 Scene07_actor_mode_next(SCENE_WORK *scene) {
-    void *result;
-    void *actor0;
+    OBJ_WORK *result;
+    OBJ_WORK *actor0;
 
     actor0 = (void *)scene->actors[0];
-    M2C_FIELD(actor0, u8 *, 8) = (u8) (M2C_FIELD(actor0, u8 *, 8) + 1);
+    actor0->mode++;
     result = (void *)scene->actors[0];
-    M2C_FIELD(result, s8 *, 9) = 0;
+    result->act = 0;
     return (s32) result;
 }
 
@@ -3823,8 +3823,8 @@ M2C_UNK Sce_cue_next();
 void Scene58_cue_actor_message(SCENE_WORK *scene) {
     if (scene->cue_time == 1) {
         MojiTaskExec2(0, 0x79);
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xE) = 8;
-        M2C_FIELD((void *)scene->actors[0], s8 *, 0xD) = 1;
+        ((OBJ_WORK *)scene->actors[0])->xE = 8;
+        ((OBJ_WORK *)scene->actors[0])->xD = 1;
     }
     if (scene->cue_time == 0x3D) {
         Sce_cue_next();
@@ -3874,7 +3874,7 @@ void Scene58_cue_start(SCENE_WORK *scene) {
 /* Calls the routine of the scene's current cue with the scene work, unless the shot number is 0xFF (the
    end of the cue list). The names `routine` and `funcs->act` stand for scene +8 (shot) and the cue's
    routine at +4. */
-s32 func_801068F4(ENTITY_WORK *work) {
+s32 Scene58_cue_run(ENTITY_WORK *work) {
     if (work->routine != 0xFF) {
         work->funcs->act(work);
     }
@@ -3885,7 +3885,7 @@ s32 func_801068F4(ENTITY_WORK *work) {
 void Scene58_main(SCENE_WORK *scene) {
     u8 *player = (u8 *)&Player_work;
     s32 Sce_skip_check();
-    s32 func_801068F4();
+    s32 Scene58_cue_run();
     void Sce_karma_add();
     s32 Moji_task_kill();
 
@@ -3916,7 +3916,7 @@ void Scene58_main(SCENE_WORK *scene) {
             Screen_fade_start(9);
             scene->step++;
         } else {
-            func_801068F4(scene);
+            Scene58_cue_run(scene);
             if (scene->x7 != 0) {
                 Sce_camera_move();
             }
@@ -8834,7 +8834,7 @@ void Actor05_r3_play(OBJ_WORK *actor) {
 }
 
 /* ST03 ovl0, high-duplicate cluster (64 functions, no jump tables).
- * These bodies recur across the whole game -- func_801100BC alone has 144
+ * These bodies recur across the whole game -- Actor00_r1_trap_free alone has 144
  * copies in 33 level files -- so the C here is written to be copy-pasted.
  *
  * Notes that cost iterations, keep them:
@@ -8859,7 +8859,7 @@ void Actor05_r3_play(OBJ_WORK *actor) {
  * alias a struct store and hoists the load above it. See LESSONS. */
 
 /* Trap mode 2: frees the actor. */
-void func_801100BC(void) {
+void Actor00_r1_trap_free(void) {
     ((void (*)())Actor_free)();
 }
 
@@ -8884,7 +8884,7 @@ typedef struct BOSS_WORK {
     s16     wobble;              /* 0x34C odd 1..0x7F */
 } BOSS_WORK;
 /* Action that only sets animation 0, once. */
-void func_801100DC(BOSS_WORK *actor) {
+void Actor05_r3_act_anim0(BOSS_WORK *actor) {
     if (actor->phase == 0) {
         actor->phase++;
         actor->flags = 0;
@@ -8892,34 +8892,34 @@ void func_801100DC(BOSS_WORK *actor) {
 }
 
 /* Action 1: plays animation 0x13 once, then changes to action 4. */
-void func_801100FC(u8 *work) {
-    switch (work[0xA]) {
+void Actor05_r3_act_anim13(OBJ_WORK *work) {
+    switch (work->step) {
     case 0:
-        work[0xA]++;
-        work[0xAC] = 0x13;
+        work->step++;
+        work->anim_no = 0x13;
         break;
     case 1:
-        if (*(s8 *)(work + 0xA7) < 0) {
-            work[9] = 4;
-            *(s16 *)(work + 0xA) = 0;
+        if (work->anim_end < 0) {
+            work->act = 4;
+            *(s16 *)&work->step = 0;
         }
         break;
     }
 }
 
 /* Action 2: plays animation 0x11 once, then returns to animation 0 and sets story flag 0x61F. */
-void func_80110154(u8 *actor) {
-    u8 state = actor[0xA];
+void Actor05_r3_act_anim11(OBJ_WORK *actor) {
+    u8 state = actor->step;
 
     switch (state) {
     case 0:
-        actor[0xA] = state + 1;
-        actor[0xAC] = 0x11;
+        actor->step = state + 1;
+        actor->anim_no = 0x11;
         break;
     case 1:
-        if (*(s8 *)(actor + 0xA7) < 0) {
-            actor[0xA] = state + 1;
-            actor[0xAC] = 0;
+        if (actor->anim_end < 0) {
+            actor->step = state + 1;
+            actor->anim_no = 0;
             Sce_flag_on(0x61F);
         }
         break;
@@ -8929,18 +8929,18 @@ void func_80110154(u8 *actor) {
 }
 
 /* Action 3: plays animation 0x12 once, then returns to animation 0. */
-void func_801101C0(u8 *work) {
-    u8 step = work[0xA];
+void Actor05_r3_act_anim12(OBJ_WORK *work) {
+    u8 step = work->step;
 
     switch (step) {
     case 0:
-        work[0xA] = step + 1;
-        work[0xAC] = 0x12;
+        work->step = step + 1;
+        work->anim_no = 0x12;
         break;
     case 1:
-        if (*(s8 *)(work + 0xA7) < 0) {
-            work[0xA] = step + 1;
-            work[0xAC] = 0;
+        if (work->anim_end < 0) {
+            work->step = step + 1;
+            work->anim_no = 0;
         }
         break;
     case 2:
@@ -8988,7 +8988,7 @@ void Actor05_r3_act_turn(OBJ_WORK *actor) {
 #define actor_8010A914 ((u8 *)arg)
 /* Talking animation: starts animation 0; plays animation 8 when the text system raises flag 0x200000 of
  * Moji_flag, and returns to animation 0 when that one ends. */
-void func_80110344(void *arg) {
+void Actor05_r3_act_talk(void *arg) {
     u8 step = actor_8010A914[0xA];
 
     switch (step) {
@@ -12264,7 +12264,7 @@ RODATA_WORDS(Actor1C_path_sides_init, "0x00000000");
 RODATA_FILE(08);
 extern u8 Talk_message_number;
 void Actor26_r3_talk_init(OBJ_WORK *arg0);
-s32 func_801171D0(UpdateActor *update);
+s32 Actor26_r3_talk_try(UpdateActor *update);
 s32 Actor26_r3_line_pick(void);
 
 /* An actor the player can talk to, by mode: set up, wait to be examined, turn to the player and show a
@@ -12280,7 +12280,7 @@ void Actor26_r3_talk(UpdateActor *actor) {
         actor->routine++;
         break;
     case 1:
-        if (func_801171D0(actor)) {
+        if (Actor26_r3_talk_try(actor)) {
             actor->routine++;
         }
         break;
@@ -12348,7 +12348,7 @@ extern ActorFixed Actor26_r3_talk_camera_target;
 
 /* If the player has examined this actor: sets its turn rate to 1/8 of the gap to the player, holds the
  * player (clears flag 2, sets bit 0x40 of 0xBD), starts a camera shot of the head and returns 1. */
-s32 func_801171D0(UpdateActor *base) {
+s32 Actor26_r3_talk_try(UpdateActor *base) {
     NpcActor *actor = (NpcActor *)base;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
@@ -18402,7 +18402,7 @@ void Shot11_path_play(SHOT11_WORK *arg) {
 }
 
 /* Gives the shot slot back. */
-void func_8012354C(void) {
+void Shot11_path_free(void) {
     ((void (*)())Shot_free)();
 }
 
@@ -18904,7 +18904,7 @@ void Shot11_examine_talk(SHOT_WORK *shot) {
 }
 
 /* Gives the shot slot back. */
-void func_80124474(void) {
+void Shot11_examine_free(void) {
     ((void (*)())Shot_free)();
 }
 
@@ -19361,8 +19361,8 @@ void Shot1F_cone_main(SHOT_WORK *obj) {
 }
 
 /* Moves the object on to the next mode. */
-void func_801253EC(void *obj) {
-    M2C_FIELD(obj, u8 *, 8) = (u8) (M2C_FIELD(obj, u8 *, 8) + 1);
+void Shot1F_follow_mode_next(SHOT_WORK *obj) {
+    obj->mode++;
 }
 
 /* Mode 1 of shot kind 0x1F when byte 0xC is 1: hides the player (clears 0x2 of the player's byte 0), stands at
@@ -21233,8 +21233,8 @@ void Small_obj19_break(SMALL_OBJ_WORK *obj) {
 }
 
 /* Runs the routine for the action byte. */
-void func_80128D08(u8 *obj) {
-    Small_obj19_act_tbl[obj[0x9]](obj);
+void Small_obj19_v0_run(SMALL_OBJ19_WORK *obj) {
+    Small_obj19_act_tbl[obj->act](obj);
 }
 
 void Small_obj19_top_spawn(SMALL_OBJ_WORK *arg0);

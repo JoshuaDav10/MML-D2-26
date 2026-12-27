@@ -554,27 +554,27 @@ extern s16 Bg_layer6_speed_x;
 /* Scene cue routine: on the first frame asks for area 7, shows the slot 0 actor, gives the actors of slots
  * 4 to 8 their actions, sets the scroll speed of five background layers and turns layers 0, 2, 4, 5, 6 on. */
 void Scene16_cue_0_0(SCENE_WORK *scene) {
-    u8 *part;
+    OBJ_WORK *part;
 
     if (scene->cue_time == 0) {
         Scene16_area_change_seamless(7);
         part = scene->actors[0];
-        part[0] |= 2;
+        part->flags |= 2;
         part = scene->actors[4];
-        part[9] = 1;
-        part[0xA] = 0;
+        part->act = 1;
+        part->step = 0;
         part = scene->actors[5];
-        part[9] = 2;
-        part[0xA] = 0;
+        part->act = 2;
+        part->step = 0;
         part = scene->actors[6];
-        part[9] = 3;
-        part[0xA] = 0;
+        part->act = 3;
+        part->step = 0;
         part = scene->actors[7];
-        part[9] = 4;
-        part[0xA] = 0;
+        part->act = 4;
+        part->step = 0;
         part = scene->actors[8];
-        part[9] = 8;
-        part[0xA] = 0;
+        part->act = 8;
+        part->step = 0;
         Bg_layer0_speed_x = -0x80;
         Bg_layer2_speed_x = -0x168;
         Bg_layer4_speed_x = -0x168;
@@ -615,36 +615,36 @@ u8 *Effect0D_spawn(u16 *pos);
  * releases the slot 1 actor's animation hold and changes the slot 7 actor's action. */
 void Scene16_cue_2_0(SCENE_WORK *scene) {
     u16 pos[4];
-    u8 *lead;
-    u8 *part;
+    OBJ_WORK *lead;
+    OBJ_WORK *part;
 
     if (scene->cue_time == 0) {
         Scene16_area_change_seamless(6);
         lead = scene->actors[1];
-        lead[9] = 1;
-        lead[0xA] = 0;
-        lead[0xC] = 1;
-        lead[0] |= 2;
+        lead->act = 1;
+        lead->step = 0;
+        lead->xC = 1;
+        lead->flags |= 2;
         lead = scene->actors[2];
-        lead[0xA] = 0;
-        lead[9] = 0;
-        lead[0] |= 2;
+        lead->step = 0;
+        lead->act = 0;
+        lead->flags |= 2;
         part = scene->actors[3];
-        part[0xA] = 0;
-        part[9] = 0;
-        part[0] |= 2;
+        part->step = 0;
+        part->act = 0;
+        part->flags |= 2;
         part = scene->actors[4];
-        part[0] |= 2;
+        part->flags |= 2;
         part = scene->actors[5];
-        part[9] = 2;
-        part[0xA] = 0;
-        part[0] |= 2;
+        part->act = 2;
+        part->step = 0;
+        part->flags |= 2;
         part = scene->actors[6];
-        part[0] |= 2;
+        part->flags |= 2;
         part = scene->actors[7];
-        part[0] |= 2;
+        part->flags |= 2;
         part = scene->actors[8];
-        part[0] |= 2;
+        part->flags |= 2;
         pos[0] = 0xB8;
         *(s16 *)&pos[1] = -0x6E;
         pos[2] = 0x12C;
@@ -661,26 +661,26 @@ void Scene16_cue_2_0(SCENE_WORK *scene) {
         pos[2] = 0x8C;
         Effect0D_spawn(pos);
         part = scene->actors[9];
-        *(s16 *)(part + 0x38) = 0xF0;
-        *(s16 *)(part + 0x3A) = -0x46;
-        part[9] = 2;
-        *(s16 *)(part + 0x3C) = 0x7C;
+        *(s16 *)&part->prev_y_fixed = 0xF0;
+        M2C_FIELD(part, s16 *, 0x3A) = -0x46;
+        part->act = 2;
+        *(s16 *)&part->prev_z_fixed = 0x7C;
     }
     if (scene->cue_time == 0x1E) {
         lead = scene->actors[1];
-        lead[0xC] = 0;
+        lead->xC = 0;
     }
     if (scene->cue_time == 0x5A) {
         part = scene->actors[7];
-        part[9] = 4;
-        part[0xA] = 0;
+        part->act = 4;
+        part->step = 0;
     }
 }
 
 /* Scene cue routine: puts the slot 1 actor in action 2, and in action 3 at frame 0x96. */
 void Scene16_cue_2_1(SCENE_WORK *scene) {
     OBJ_WORK *actor;
-    void *actor2;
+    OBJ_WORK *actor2;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[1];
@@ -689,8 +689,8 @@ void Scene16_cue_2_1(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0x96) {
         actor2 = (void *)scene->actors[1];
-        M2C_FIELD(actor2, s8 *, 9) = 3;
-        M2C_FIELD(actor2, s8 *, 0xA) = 0;
+        actor2->act = 3;
+        actor2->step = 0;
     }
 }
 
@@ -698,7 +698,7 @@ void Scene16_cue_2_1(SCENE_WORK *scene) {
  * actor and changes the actions of slots 7 and 4. */
 void Scene16_cue_2_2(SCENE_WORK *scene) {
     OBJ_WORK *actor;
-    u8 *part;
+    OBJ_WORK *part;
 
     if (scene->cue_time == 0) {
         actor = scene->actors[2];
@@ -708,24 +708,24 @@ void Scene16_cue_2_2(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0xA) {
         part = scene->actors[5];
-        M2C_FIELD(part, s8 *, 0xA) = 0;
+        part->step = 0;
     }
     if (scene->cue_time == 0x3C) {
         part = scene->actors[7];
-        M2C_FIELD(part, s8 *, 9) = 4;
-        M2C_FIELD(part, s8 *, 0xA) = 0;
+        part->act = 4;
+        part->step = 0;
     }
     if (scene->cue_time == 0x41) {
         part = scene->actors[4];
-        M2C_FIELD(part, s8 *, 9) = 1;
-        M2C_FIELD(part, s8 *, 0xA) = 0;
+        part->act = 1;
+        part->step = 0;
     }
 }
 
 /* Scene cue routine: puts the slot 1 actor in action 4, and in action 5 at frame 0x3C. */
 void Scene16_cue_2_3(SCENE_WORK *scene) {
     OBJ_WORK *actor;
-    void *actor2;
+    OBJ_WORK *actor2;
 
     if (scene->cue_time == 0) {
         actor = (void *)scene->actors[1];
@@ -734,8 +734,8 @@ void Scene16_cue_2_3(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0x3c) {
         actor2 = (void *)scene->actors[1];
-        M2C_FIELD(actor2, s8 *, 9) = 5;
-        M2C_FIELD(actor2, s8 *, 0xA) = 0;
+        actor2->act = 5;
+        actor2->step = 0;
     }
 }
 
@@ -743,41 +743,41 @@ void Scene16_cue_2_3(SCENE_WORK *scene) {
  * held and places the slot 9 object at x 0x180; at frame 0x1E starts it flying from x -0x80. Later releases
  * slot 8 with face 9 and changes slot 5's action. */
 void Scene16_cue_2_4(SCENE_WORK *scene) {
-    void *actor8;
-    void *object;
-    void *object2;
-    void *actor8_2;
-    void *actor5;
+    OBJ_WORK *actor8;
+    OBJ_WORK *object;
+    OBJ_WORK *object2;
+    OBJ_WORK *actor8_2;
+    OBJ_WORK *actor5;
 
     if (scene->cue_time == 0) {
         M2C_FIELD((void *)scene->actors[6], s8 *, 0x110) = 0xA;
         actor8 = (void *)scene->actors[8];
-        M2C_FIELD(actor8, s8 *, 0xC) = 1;
-        M2C_FIELD(actor8, s8 *, 9) = 6;
-        M2C_FIELD(actor8, s8 *, 0xA) = 0;
+        actor8->xC = 1;
+        actor8->act = 6;
+        actor8->step = 0;
         object = (void *)scene->actors[9];
-        M2C_FIELD(object, s16 *, 0x38) = 0x180;
+        *(s16 *)&object->prev_y_fixed = 0x180;
         M2C_FIELD(object, s16 *, 0x3A) = -0xC8;
-        M2C_FIELD(object, s16 *, 0x3C) = 0;
-        M2C_FIELD(object, s8 *, 9) = 0;
+        *(s16 *)&object->prev_z_fixed = 0;
+        object->act = 0;
     }
     if (scene->cue_time == 0x1E) {
         object2 = (void *)scene->actors[9];
-        M2C_FIELD(object2, s16 *, 0x38) = -0x80;
+        *(s16 *)&object2->prev_y_fixed = -0x80;
         M2C_FIELD(object2, s16 *, 0x3A) = -0xC8;
-        M2C_FIELD(object2, s16 *, 0x3C) = 0;
-        M2C_FIELD(object2, s8 *, 9) = 1;
-        M2C_FIELD(object2, s8 *, 0xA) = 0;
+        *(s16 *)&object2->prev_z_fixed = 0;
+        object2->act = 1;
+        object2->step = 0;
     }
     if (scene->cue_time == 0x28) {
         actor8_2 = (void *)scene->actors[8];
         M2C_FIELD(actor8_2, s8 *, 0x110) = 9;
-        M2C_FIELD(actor8_2, s8 *, 0xC) = 0;
+        actor8_2->xC = 0;
     }
     if (scene->cue_time == 0x3C) {
         actor5 = (void *)scene->actors[5];
-        M2C_FIELD(actor5, s8 *, 9) = 2;
-        M2C_FIELD(actor5, s8 *, 0xA) = 0;
+        actor5->act = 2;
+        actor5->step = 0;
     }
 }
 
@@ -946,27 +946,27 @@ void Scene24_area_change_seamless(u8 index) {
 /* Scene cue routine: on the first frame asks for area 7, shows the slot 0 actor, puts the actors of slots 4
  * to 8 in action 1, sets the scroll speed of five background layers and turns layers 0, 2, 4, 5, 6 on. */
 void Scene24_cue_0_0(SCENE_WORK *scene) {
-    u8 *part;
+    OBJ_WORK *part;
 
     if (scene->cue_time == 0) {
         Scene24_area_change_seamless(7);
         part = scene->actors[0];
-        part[0] |= 2;
+        part->flags |= 2;
         part = scene->actors[4];
-        part[9] = 1;
-        part[0xA] = 0;
+        part->act = 1;
+        part->step = 0;
         part = scene->actors[5];
-        part[9] = 1;
-        part[0xA] = 0;
+        part->act = 1;
+        part->step = 0;
         part = scene->actors[6];
-        part[9] = 1;
-        part[0xA] = 0;
+        part->act = 1;
+        part->step = 0;
         part = scene->actors[7];
-        part[9] = 1;
-        part[0xA] = 0;
+        part->act = 1;
+        part->step = 0;
         part = scene->actors[8];
-        part[9] = 1;
-        part[0xA] = 0;
+        part->act = 1;
+        part->step = 0;
         Bg_layer0_speed_x = -0x80;
         Bg_layer2_speed_x = -0x168;
         Bg_layer4_speed_x = -0x168;
@@ -998,20 +998,20 @@ void Scene24_cue_1_0(SCENE_WORK *scene) {
  * given actions with their animation held) and starts five effect 0x0D emitters. */
 void Scene24_cue_2_0(SCENE_WORK *scene) {
     s16 pos[4];
-    u8 *part;
+    OBJ_WORK *part;
 
     if (scene->cue_time == 0) {
         Scene24_area_change_seamless(6);
         part = scene->actors[1];
-        part[9] = 6;
-        part[0xA] = 0;
-        part[0xC] = 1;
-        part[0] |= 2;
+        part->act = 6;
+        part->step = 0;
+        part->xC = 1;
+        part->flags |= 2;
         part = scene->actors[2];
-        part[9] = 2;
-        part[0xA] = 0;
-        part[0xC] = 1;
-        part[0] |= 2;
+        part->act = 2;
+        part->step = 0;
+        part->xC = 1;
+        part->flags |= 2;
         scene->actors[3][0] |= 2;
         scene->actors[4][0] |= 2;
         scene->actors[5][0] |= 2;
@@ -1054,52 +1054,52 @@ void Scene24_cue_2_1(SCENE_WORK *scene) {
 /* Scene cue routine: releases the slot 2 actor's animation hold, then puts it in action 3 at frame 0x1E and
  * in action 4 at frame 0x140. */
 void Scene24_cue_2_2(SCENE_WORK *scene) {
-    u8 *actor2;
+    OBJ_WORK *actor2;
 
     if (scene->cue_time == 0) {
         actor2 = scene->actors[2];
-        actor2[0xC] = 0;
+        actor2->xC = 0;
     }
     if (scene->cue_time == 0x1E) {
         actor2 = scene->actors[2];
-        actor2[9] = 3;
-        actor2[0xA] = 0;
+        actor2->act = 3;
+        actor2->step = 0;
     }
     if (scene->cue_time == 0x140) {
         actor2 = scene->actors[2];
-        actor2[9] = 4;
-        actor2[0xA] = 0;
+        actor2->act = 4;
+        actor2->step = 0;
     }
 }
 
 /* Scene cue routine: hides the slot 3 actor and sets actions for slots 1 and 2. Slot 1's animation is held
  * until slot 2 shows pose 9; slot 2's is held from frame 0xA to 0xC1. Returns no value. */
 s32 Scene24_cue_2_3(SCENE_WORK *scene) {
-    u8 *part;
+    OBJ_WORK *part;
 
     if (scene->cue_time == 0) {
         part = scene->actors[3];
-        part[0] &= 0xFD;
+        part->flags &= 0xFD;
         part = scene->actors[1];
-        part[9] = 8;
-        part[0xA] = 0;
-        part[0xC] = 1;
+        part->act = 8;
+        part->step = 0;
+        part->xC = 1;
         part = scene->actors[2];
-        part[9] = 5;
-        part[0xA] = 0;
+        part->act = 5;
+        part->step = 0;
     }
     part = scene->actors[2];
-    if (**(u8 **)(part + 0x98) == 9) {
+    if (*M2C_FIELD(part, u8 **, 0x98) == 9) {
         part = scene->actors[1];
-        part[0xC] = 0;
+        part->xC = 0;
     }
     if (scene->cue_time == 0xA) {
         part = scene->actors[2];
-        part[0xC] = 1;
+        part->xC = 1;
     }
     if (scene->cue_time == 0xC1) {
         part = scene->actors[2];
-        part[0xC] = 0;
+        part->xC = 0;
     }
 }
 
@@ -1139,53 +1139,53 @@ void Scene24_cue_2_6(SCENE_WORK *scene) {
 /* Scene cue routine: first sets slots 1 and 2, shows slot 3 and turns slots 5 and 6; then from frame 0x78
  * puts slots 4 to 8 one group after another in action 7 with face 9. */
 void Scene24_cue_2_7(SCENE_WORK *scene) {
-    u8 *part;
-    u8 *prop;
+    OBJ_WORK *part;
+    OBJ_WORK *prop;
 
     if (scene->cue_time == 0) {
         prop = scene->actors[1];
-        prop[9] = 0xB;
-        prop[0xA] = 0;
+        prop->act = 0xB;
+        prop->step = 0;
         part = scene->actors[3];
-        part[0] |= 2;
+        part->flags |= 2;
         part = scene->actors[5];
-        *(u16 *)(part + 0x56) = 0x955;
+        part->heading = 0x955;
         part = scene->actors[6];
-        *(u16 *)(part + 0x56) = 0x555;
+        part->heading = 0x555;
         prop = scene->actors[2];
-        prop[0xC] = 1;
-        prop[9] = 7;
-        prop[0xA] = 0;
+        prop->xC = 1;
+        prop->act = 7;
+        prop->step = 0;
     }
     if (scene->cue_time == 0x78) {
         prop = scene->actors[2];
-        prop[0xC] = 0;
+        prop->xC = 0;
         part = scene->actors[4];
-        part[0x110] = 9;
-        part[9] = 7;
-        part[0xA] = 0;
+        M2C_FIELD(part, u8 *, 0x110) = 9;
+        part->act = 7;
+        part->step = 0;
     }
     if (scene->cue_time == 0x7B) {
         part = scene->actors[5];
-        part[0x110] = 9;
-        part[9] = 7;
-        part[0xA] = 0;
+        M2C_FIELD(part, u8 *, 0x110) = 9;
+        part->act = 7;
+        part->step = 0;
         part = scene->actors[6];
-        part[0x110] = 9;
-        part[9] = 7;
-        part[0xA] = 0;
+        M2C_FIELD(part, u8 *, 0x110) = 9;
+        part->act = 7;
+        part->step = 0;
     }
     if (scene->cue_time == 0x81) {
         part = scene->actors[7];
-        part[0x110] = 9;
-        part[9] = 7;
-        part[0xA] = 0;
+        M2C_FIELD(part, u8 *, 0x110) = 9;
+        part->act = 7;
+        part->step = 0;
     }
     if (scene->cue_time == 0x83) {
         part = scene->actors[8];
-        part[0x110] = 9;
-        part[9] = 7;
-        part[0xA] = 0;
+        M2C_FIELD(part, u8 *, 0x110) = 9;
+        part->act = 7;
+        part->step = 0;
     }
 }
 
@@ -2433,7 +2433,7 @@ void Big_actor0B_r22_main(OBJ_WORK *obj) {
 }
 
 /* Does nothing. */
-void func_801043F0(void) {
+void Small_obj14_act0(void) {
 }
 
 /* Action 1: flies the object in x and y while its angle at 0x44 rocks by 0x40 a frame: up to 0xC0, a

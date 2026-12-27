@@ -2014,7 +2014,7 @@ one:
 /* Action 0xF: held at the saved position and angle with animation 0x80 until the step is
  * set to 2 from outside, then knocked down (action 0xC). Nothing in player.c selects
  * this action or sets that step. */
-void func_8003F288(PL_WORK* pl) {
+void Pl_act_held_then_down(PL_WORK* pl) {
     switch (((u8*)pl)[0xA]) {
     case 0:
         Pl_anim_request(pl, 0x80, 0, 1);
@@ -2040,7 +2040,7 @@ void func_8003F288(PL_WORK* pl) {
  * something outside moves it to step 2, then plays 0x31 and returns to standing. The
  * message code (Talk_run) and scenes in stages 05, 08, 10 and 19 select it. The
  * message code ends it with step 2; the scenes set action 0 instead. */
-void func_8003F3E8(PL_WORK* pl) {
+void Pl_act_message_stand(PL_WORK* pl) {
     switch (*(u8*)&pl->xA) {
     case 0:
         Pl_anim_request(pl, 0x30, 0, 1);
@@ -2062,7 +2062,7 @@ void func_8003F3E8(PL_WORK* pl) {
 }
 
 /* Action 0x11: starts animation 0x33 once and stays in it. No C code found selects it. */
-void func_8003F498(PL_WORK* pl) {
+void Pl_act_anim_33(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         Pl_anim_request(pl, 0x33, 0, 1);
         *(u8*)&pl->xA += 1;
@@ -2070,7 +2070,7 @@ void func_8003F498(PL_WORK* pl) {
 }
 
 /* Action 0x12: starts animation 0x34 once and stays in it. No C code found selects it. */
-void func_8003F4E8(PL_WORK* pl) {
+void Pl_act_anim_34(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         Pl_anim_request(pl, 0x34, 0, 1);
         *(u8*)&pl->xA += 1;
@@ -2079,7 +2079,7 @@ void func_8003F4E8(PL_WORK* pl) {
 
 /* Action 0x13, a reaction in a scene: starts animation 0x35 once and stays in it. A talk
  * scene in stages 05, 08, 10 and 19 (func_8010C4F0 in 10) selects it. */
-void func_8003F538(PL_WORK* pl) {
+void Pl_act_anim_35(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         Pl_anim_request(pl, 0x35, 0, 1);
         *(u8*)&pl->xA += 1;
@@ -2088,7 +2088,7 @@ void func_8003F538(PL_WORK* pl) {
 
 /* Action 0x14, a reaction in a scene: starts animation 0x36 once and stays in it. A talk
  * scene in stages 05, 08, 10 and 19 (func_8010C4F0 in 10) selects it. */
-void func_8003F588(PL_WORK* pl) {
+void Pl_act_anim_36(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         Pl_anim_request(pl, 0x36, 0, 1);
         *(u8*)&pl->xA += 1;
@@ -2906,7 +2906,7 @@ s32 Pl_aim_try(PL_WORK* pl) {
 
 /* Starts action 5 (the face turn) when key 0x13E is held. No C code
  * calls it. */
-s32 func_80040B34(PL_WORK* pl) {
+s32 Pl_face_turn_key_try(PL_WORK* pl) {
     if (pl->x11C & pl->x13E) {
         pl->x9 = 5;
         pl->xA = 0;
