@@ -89,7 +89,7 @@ typedef struct { u32 clut; } Scratch_8002AB70;
 
 /* Draws an untextured model with its own list of corner colours: skipped beyond the far limit or nearer than 0x30,
  * else the near, middle or far version is picked by depth and placed. Flag 0x20 draws mesh number `part`,
- * not mesh 0. No caller is in the C sources. */
+ * not mesh 0. Entry 4 of the draw table D_800898D0, which is its only use found. */
 void func_8002AB70(Object_8002AB70 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002AEE4();
@@ -384,7 +384,7 @@ typedef struct { u32 clut; } Scratch_8002B2C8;
 
 /* Draws a textured model with a shade for each vertex: depth test and detail choice as in func_8002AB70,
  * then func_8002B644 with the tint at 0x2C. Flag 0x20 draws mesh number `part`, not mesh 0.
- * No caller is in the C sources. */
+ * Entry 5 of the draw table D_800898D0, which is its only use found. */
 void func_8002B2C8(Object_8002B2C8 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002B644();
@@ -714,7 +714,7 @@ typedef struct {
 typedef struct { u32 clut; } Scratch_8002BD48;
 
 /* The same as func_8002B2C8 but draws with func_8002C0C4, which makes the faces semi-transparent.
- * No caller is in the C sources. */
+ * Entry 6 of the draw table D_800898D0, which is its only use found. */
 void func_8002BD48(Object_8002BD48 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002C0C4();
@@ -1263,8 +1263,9 @@ void func_8002CFA4(void) {
     *(s16 *)0x1F800076 = 0xE00;
 }
 
-/* Shows picture `first` on the packets at 0x800F7820 and `second` on those at 0x800F7830: each number picks a
- * cell, 42 wide and 51 high, six to a row. Called for the player, probably to change the face (unconfirmed). */
+/* Shows picture `first` on the mesh at 0x800F7820 and `second` on the one at 0x800F7830, the third and fourth of
+ * group 1 of the player's model (func_8002786C): each number picks a cell, 42 wide and 51 high, six to a row.
+ * Called for the player, probably to change the face (unconfirmed). */
 void func_8002D004(s32 actor, u32 first, u32 second) {
     void func_8002D0D0();
     u32 row;
@@ -1281,7 +1282,7 @@ void func_8002D004(s32 actor, u32 first, u32 second) {
     func_8002D0D0(0x800F7830, (row << 8) | column);
 }
 
-/* Sets the texture coordinates of a set of FT3 and FT4 packets (both buffers) to those of the untouched copy
+/* Sets the texture coordinates of a player mesh's FT3 and FT4 packets (both buffers) to those of the untouched copy
  * stored behind each block, plus an offset (u in the low byte, v above it). */
 void func_8002D0D0(u32 *model, s32 offset) {
     u32 i;

@@ -230,7 +230,7 @@ void func_800384F0(void *position, s32 angle, s32 pitch) {
     D_800A39F8 = (s16)z;
 }
 
-/* Sets up the game camera when an area is entered: clears the camera record, puts its targets on
+/* Sets up the game camera before play starts or resumes (two routines of game.c): clears the camera record, puts its targets on
    the player at distance 0x200, pitch 0x30, angle 0, resets the tuning globals, builds the view and
    queues command D_80097D58 (follow normally). */
 void func_80038648(void) {
@@ -696,7 +696,7 @@ void func_80038894(void) {
     }
 }
 
-/* The camera while zoomStep is set: looks 0xD2 above the player from behind. A press of bit 1 of
+/* The camera while zoomStep is set: looks 0xD2 above the player from behind. A press of bit 0 of
    D_800C0C2A switches between distance 1200 and 400, each reached over 16 frames; which button that
    is was not checked. */
 void func_800392CC(void) {

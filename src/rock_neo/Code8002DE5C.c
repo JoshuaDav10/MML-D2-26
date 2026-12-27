@@ -11,9 +11,6 @@ void func_8002DE5C(void) {
         u8 flags;
         u8 pad1[0x55F];
     } Object_8002DE5C;
-/* Draws a body part by part, using the near, middle or far model set by its depth; nothing is
-   drawn when it is out of range or off screen. A part with a negative bone is skipped. The body
-   has one colour, or when that is 0 each part has its own. */
     void func_8002DEEC();
     s32 i;
     Object_8002DE5C *object;
@@ -156,7 +153,9 @@ typedef struct {
 
 /* A 15-bit colour as a primitive's colour word. Bit 15 becomes the half-transparent bit. */
 #define COLOR_8002DEEC(c) ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
-/* Draws the parts of a body with the set of models that fits its distance. */
+/* Draws a body part by part, using the near, middle or far model set by its depth; nothing is
+   drawn when it is out of range or off screen. A part with a negative bone is skipped. The body
+   has one colour, or when that is 0 each part has its own. */
 void func_8002DEEC(Body_8002DEEC *body) {
     void func_8002E3D0();
     Vec_8002DEEC move;
@@ -636,7 +635,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x200) { /* eleven 0x38-byte records, not yet known; their two bits are in byte 0 */
+    if (kinds & 0x200) { /* the eleven background layers (0x38 bytes each); their two bits are in byte 0 */
         part = D_800BBA90;
         for (i = 0; i < 0xB; i++, part += 0x38) {
             if (part[0] & 3) {
@@ -733,7 +732,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x8) { /* shots */
+    if (kinds & 0x8) { /* player shots */
         u8 *object = D_800BFB20;
 
         flags = D_800989F0;
@@ -749,7 +748,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x10) { /* effects */
+    if (kinds & 0x10) { /* shots */
         u8 *object = D_8009CF88;
 
         flags = D_800987CC;
@@ -765,7 +764,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x20) { /* pool slots of type 0x80 and up */
+    if (kinds & 0x20) { /* effects of kind 0x80 and up */
         slot = D_800A3B40;
         for (i = 0; i < 2; i++) {
             flags = D_80098838[i];
@@ -782,7 +781,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x40) { /* pool slots of type below 0x80 */
+    if (kinds & 0x40) { /* effects of kind below 0x80 */
         slot = D_800A3B40;
         for (i = 0; i < 2; i++) {
             flags = D_80098838[i];
@@ -799,7 +798,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x80) { /* event slots */
+    if (kinds & 0x80) { /* event works */
         u8 *object = D_800A2D08;
 
         flags = D_800987EC;
@@ -815,7 +814,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x100) { /* pickups */
+    if (kinds & 0x100) { /* small objects */
         u8 *object = D_800BF118;
 
         flags = D_800989CC;

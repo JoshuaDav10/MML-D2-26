@@ -65,8 +65,8 @@ extern s32 Code800133D8_work[3];
 void func_80012F78(void (*)());
 void func_80013420();
 
-/* Clears the title screen's 12 bytes of work and replaces the current task with
- * the title task. */
+/* Boot step 1 (table D_80080894): clears the title screen's 12 bytes of work and
+ * replaces the current task with the title task. */
 void func_800133D8(void) {
     Code800133D8_work[0] = 0;
     Code800133D8_work[1] = 0;
@@ -74,7 +74,8 @@ void func_800133D8(void) {
     func_80012F78(func_80013420);
 }
 
-/* An empty function. No call to it was found in the C. */
+/* An empty function: boot step 2 of D_80080894, never reached because step 1
+ * replaces the boot task. */
 void func_80013418(void) {}
 
 /* The title screen task: loads what it needs, then each frame runs the routine
@@ -123,8 +124,9 @@ void func_80013420(void) {
 
 void func_800155A4(void);
 
-/* Title state 0: starts the game task as a demonstration (Game_work.x82 = 0x80,
- * a guess at its meaning), on stage 1 and stage 7 by turns. */
+/* Title state 0: starts the game task on a demonstration scene, stage 1 and stage
+ * 7 by turns, with bit 0x80 of Game_work.x82 set. The scene (ST01, ST07) clears
+ * that bit when it ends and comes back to the title task in state 1. */
 void func_80013578(u8 *work) {
     if ((work[3] ^= 1) != 0) {
         Game_work.stage_no = 1;
@@ -229,7 +231,7 @@ void func_80013890(u8 *work) {
 
 /* Title state 4, the menu: up and down move the cursor, left and right change
  * the difficulty (x5B) on the fourth entry, triangle goes back to the title
- * picture. Entries: new game, load, a message screen (purpose unknown). */
+ * picture. Entries: new game, load, options, and the difficulty once unlocked. */
 void func_8001389C(s8 *work) {
     extern u16 D_800C0C2A;
     s32 MojiTaskKill();
@@ -414,9 +416,10 @@ void func_800137D4(void);
 void func_80013FB8(void);
 void func_8001456C(s32);
 
-/* Title state 6: shows the message at D_8008CB64 until Start is pressed or
- * Moji_flag bit 0x40000000 is set (the text is done, a guess), then returns to
- * the title menu. */
+/* Title state 6, the options: runs the message at D_8008CB64, whose text is the
+ * Options menu (Turn, Free Look, Sound, Map, Lock-On, Close), until Start is
+ * pressed or Moji_flag bit 0x40000000 is set (the text is done, a guess), then
+ * returns to the title menu. */
 void func_80013E0C(s8 *work) {
     switch (work[1]) {
     case 0:

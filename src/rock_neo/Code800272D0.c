@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Draws a disc and bands of textured quads around (x, y) whose texture is the frame buffer's own picture,
  * each band sampled closer to the centre than it is drawn (rising from `inner` towards `outer`), so the screen
- * looks bent like a shock wave. Drawn for shots of id 0x33 in state 0xFE. */
+ * looks bent like a shock wave. Drawn for shots of kind 0x33 in state 0xFE. */
 void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800272D0;
@@ -1063,7 +1063,7 @@ void func_800289A0(Mesh_800289A0 *mesh) {
     }
 }
 
-/* Draws the live big actors and actors, with func_8002831C when Game_work[0x50] is 0x17 and func_80028F90
+/* Draws the visible big actors and actors, with func_8002831C in stage 0x17 (Game_work[0x50]) and func_80028F90
  * otherwise, and records how long each pool took. */
 void func_80028DE0(void)
 {
@@ -1534,7 +1534,7 @@ void func_80029608(Mesh_80029608 *mesh) {
     }
 }
 
-/* Calls the draw routine of every visible player shot and shot: flag bits 2..4 pick it from D_800898D0. */
+/* Calls the draw routine of every visible player shot and shot: flag bits 2..4 pick it from D_800898D0 (7 entries). */
 void func_80029A38(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0x81]; u8 body[0x84]; } Object_80029A38;
@@ -1561,7 +1561,7 @@ void func_80029A38(void)
     }
 }
 
-/* Calls the draw routine of every visible effect, picked from D_800898D0 by flag bits 2..4. */
+/* Calls the draw routine of every visible effect, picked from D_800898D0 (7 entries) by flag bits 2..4. */
 void func_80029B10(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x34]; } Effect_80029B10;
@@ -1580,7 +1580,7 @@ void func_80029B10(void)
     }
 }
 
-/* Calls the draw routine of every visible small object, picked from D_800898D0 by flag bits 2..4. */
+/* Calls the draw routine of every visible small object, picked from D_800898D0 (7 entries) by flag bits 2..4. */
 void func_80029B94(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x3C]; } Effect_80029B94;

@@ -324,7 +324,8 @@ extern u16 D_800C0D8E;
 extern s32 D_80097864; // sdata ($gp)
 
 /* Debug switch: with L1, L2, R1 and R2 held on pad 1, circle on pad 2 flips D_80097864, which makes
-   the main loop hit a break instruction. Nothing in the main program calls this. */
+   the main loop hit a break instruction. It tests held buttons, so it flips on every call while they
+   are down. Nothing in the main program calls this. */
 void func_80012424(void) {
     if ((D_800C0C26 & 0xF00) == 0xF00 && (D_800C0D8E & 0x2000)) {
         D_80097864 ^= 1;
@@ -764,7 +765,9 @@ void func_8001319C(void) {
     }
 }
 
-/* The first task: runs the boot step table, one step a frame, forever. */
+/* The first task: runs the boot step table, one step a frame. Step 0 is func_8001326C; step 1
+   (func_800133D8) replaces this task with the title task, so step 2, an empty function, is not
+   reached. */
 void func_800131FC(void) {
     D_80098B1C = 0;
     D_80098B1D = 0;

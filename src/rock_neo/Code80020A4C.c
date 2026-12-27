@@ -35,8 +35,9 @@ typedef struct {
     s16 range;
 } CellPos_80020A4C;
 
-/* Scans the whole map window and passes each filled cell to func_80021834, then draws the blocks listed as near.
-   Used instead of func_80020BB4 when the area's draw mode (0x1F800075) is 1. func_8001782C's job is unknown. */
+/* Scans the whole map window and passes each filled cell to func_80021834, then draws the floor tiles listed as near.
+   Used instead of func_80020BB4 when the area's draw mode (0x1F800075) is 1. func_8001782C takes out of the near
+   list every map block that is also in the far list. */
 void func_80020A4C(void) {
     extern s32 D_8009886C;
     void func_8001782C();
@@ -107,8 +108,8 @@ typedef struct {
 #define ABS_80020BB4(value) ((value) < 0 ? -(value) : (value))
 
 /* Scans only the map cells the camera can see: a wedge from the eye between yaw - 0x100 and yaw + 0x100, clipped to
-   a square ahead of it, then a square around the camera's look-at point. Finally draws the blocks listed as near.
-   Also sets the far limit at 0x1F800076 from the world scale and bit 4 of 0x1F800078. */
+   a square ahead of it, then a square around the camera's look-at point. Finally draws the floor tiles listed as near.
+   Also sets the far limit at 0x1F800076 from the world scale; flag 4 of 0x1F800078 picks a shorter one. */
 void func_80020BB4(void) {
     extern s32 D_8009886C;
     extern s32 D_80097C78[];
@@ -131,7 +132,7 @@ void func_80020BB4(void) {
     s32 endZ;
     s32 centerX; /* later half the size of the square below the camera */
     s32 centerZ;
-    s32 reach; /* later the cell below the camera, then a block number */
+    s32 reach; /* later the cell below the camera, then a cell's id */
     s32 left;
     s32 right;
     s32 sinLeft;
@@ -421,8 +422,9 @@ typedef struct {
     u8 pad4[8];
 } FloorCell_80021834;
 
-/* Tests one map cell against the far limit and the sides of the view. A block (negative id) is drawn at once;
-   for a floor cell only its bit is set in the visible list for far (0x8015BC00) or near (0x8015BD00). */
+/* Tests one map cell against the far limit and the sides of the view. A floor tile (negative id) is drawn at once
+   or listed as near; for a map block (positive id, a number in the table at 0x1F80004C) only its bit is set in the
+   visible list for far (0x8015BC00) or near (0x8015BD00). */
 void func_80021834(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
     void func_8002196C();
     CellView_80021834 view;
@@ -509,13 +511,14 @@ typedef struct {
     s32 unk4;
 } CellModel_8002196C;
 
-/* Draws one map block with a model chosen by its distance. A block right by the camera is instead added to the
-   near list (at most 0x80), which func_800221E0 draws later with smaller pieces. */
+/* Draws one floor tile (a cell with a negative id: flat, its height in bits 8 to 12 of the id) with a model chosen
+   by its distance. A tile right by the camera is instead added to the near list (at most 0x80), which func_800221E0
+   draws later with smaller pieces. */
 void func_8002196C(s32 x, s32 z, s32 block) {
-    /* Entry 32 of the model table, which starts at 0x80139F04. Blocks use entries 0 to 31. */
+    /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
     extern s32 D_8009886C;
-    /* The list of near blocks starts 8 bytes after this symbol, at 0x800BBE50. */
+    /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
     extern u8 D_800C0DC0[];
     void func_80021B14();
@@ -670,7 +673,7 @@ typedef struct {
     u32 steps;
 } BlockLook_80021B14;
 
-/* Draws the flat faces of one map block: turns and mirrors the corners by the low two bits of id, projects them,
+/* Draws the flat faces of one floor tile: turns and mirrors the corners by the low two bits of id, projects them,
    fades the colour by distance and links each face into the ordering table. */
 void func_80021B14(u32 *model, CellPos_80021B14 *pos, s32 id) {
     extern BlockLook_80021B14 D_800BADB0[];
@@ -916,12 +919,12 @@ typedef struct {
     s32 unk4;
 } CellModel_800221E0;
 
-/* Draws the blocks listed as right by the camera: each block's nearest model, through func_8002235C. */
+/* Draws the floor tiles listed as right by the camera: each tile's nearest model, through func_8002235C. */
 void func_800221E0(void) {
-    /* Entry 32 of the model table, which starts at 0x80139F04. Blocks use entries 0 to 31. */
+    /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
     extern s32 D_8009886C;
-    /* The list of near blocks starts 8 bytes after this symbol, at 0x800BBE50. */
+    /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
     extern u8 D_800C0DC0[];
     void func_8002235C();
@@ -1036,8 +1039,8 @@ typedef struct {
     u32 page;        /* 0x1F8001C4 */
 } Scratch_8002235C;
 
-/* The near form of func_80021B14: the same flat faces, but for a block with bit 7 of its id set they are cut up
-   by func_80022A94. A back-facing four-cornered one-sided face ends the whole block (a triangle is only skipped). */
+/* The near form of func_80021B14: the same flat faces, but for a tile with bit 7 of its id set they are cut up
+   by func_80022A94. A back-facing four-cornered one-sided face ends the whole tile (a triangle is only skipped). */
 void func_8002235C(u32 *model, SVec_8002235C *pos, s32 look) {
     extern BlockLook_8002235C D_800BADB0[];
     Packet_8002235C *func_80022A94();
@@ -1302,7 +1305,7 @@ typedef struct {
 
 #define CORNER ((SVec_80022A94 *)0x1F8001A0)
 #define UV ((u8 *)0x1F800180)
-/* Cuts the near block face held in the scratchpad into four quads, fills the seams with triangles and links them
+/* Cuts the near floor tile face held in the scratchpad into four quads, fills the seams with triangles and links them
    all into the ordering table. Returns the last quad's packet. */
 Packet_80022A94 *func_80022A94(void) {
     Scratch_80022A94 *scratch = (Scratch_80022A94 *)0x1F800130;
@@ -1420,9 +1423,9 @@ Packet_80022A94 *func_80022A94(void) {
 #undef CORNER
 #undef UV
 
-/* Sets up the eleven background layers from a room's table of layer data blocks; a 0 entry leaves its layer as
-   it is. Also clears the two automatic scroll counters, unless D_800C356C is -1; then it does nothing at all
-   while a scene runs. What D_800C356C stands for is unknown. */
+/* Sets up the eleven background layers from an area's table of layer data blocks; a 0 entry leaves its layer as
+   it is. Also clears the frame count and the sum of sideways camera movement that scroll the layers, unless the
+   area change state D_800C356C is -1 (a change with no fade); then it does nothing at all while a scene runs. */
 void func_80022FD4(u16 **table)
 {
     typedef struct { s16 x, y; } Pt_80022FD4;
@@ -1846,8 +1849,8 @@ typedef struct {
     u8 padB4[0x58];
 } Actor_800238B4;
 
-/* Draws the map for one frame: the block cells, a rippling ring for each shot of kind 0x33 in state 0xFE, then the
-   floor cells listed as visible. Times both map parts into D_800D9BE8 and D_800D9BEC.
+/* Draws the map for one frame: the floor tiles, a rippling ring for each shot of kind 0x33 in state 0xFE, then the
+   map blocks listed as visible. Times both map parts into D_800D9BE8 and D_800D9BEC.
    Does nothing while D_80098824 is set. */
 void func_800238B4(void) {
     extern s32 D_80098824;
@@ -1921,7 +1924,7 @@ void func_800238B4(void) {
     }
 }
 
-/* Draws the two visible lists of floor cells. The area's draw mode (0x1F800075) picks the face routine for each
+/* Draws the two visible lists of map blocks. The area's draw mode (0x1F800075) picks the face routine for each
    list and the depth (0x1F800004) that splits far from near in the next scan. */
 void func_80023C08(void)
 {
@@ -2498,8 +2501,9 @@ typedef struct {
 } Drawers_80024BAC;
 typedef struct { s32 x, y, z, pad; } Vec_80024BAC;
 
-/* Draws every floor cell whose bit is set in a visible list, clearing the list, with one of three models by
-   distance (a cell with 0 in its fourth halfword has a second set of three). pass picks the face routine. */
+/* Draws every map block whose bit is set in a visible list, clearing the list, with one of three models by
+   distance (a block whose life word is 0, as when it has burst, uses a second set of three).
+   pass picks the face routine. */
 void func_80024BAC(s32 *bitmap, s32 pass) {
     extern Drawers_80024BAC D_80089888;
     Scratch_80024BAC *scratch = (Scratch_80024BAC *)0x1F800100;
@@ -2702,7 +2706,7 @@ typedef struct {
 
 #define SCREEN ((Screen_80024F30 *)0x1F800160)
 /* Like func_80023EA8 without the off-screen test, and a face over the middle of the screen that is nearer than the
-   player takes the bit at 0x1F80007C (half transparent outside scenes). A half-transparent face that is not cut up
+   player takes the bit at 0x1F80007C (half transparent outside scenes). A face with flag 0x01000000 that is not cut up
    and not joined to the one before is not drawn; its place in the ordering table is kept for the faces joined to it. */
 void func_80024F30(u32 *group) {
     Scratch_80024F30 *scratch = (Scratch_80024F30 *)0x1F800100;
@@ -3085,7 +3089,8 @@ typedef struct {
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
 /* Like func_80023EA8, but a face hiding the player is made half transparent (as in func_80024F30), and a one-sided
-   face seen from behind is not dropped: beyond the player it is drawn almost black. */
+   face seen from behind is not dropped: beyond the player it is drawn almost black,
+   unless it has flag 0x01000000. */
 void func_80025900(u32 *group) {
     Scratch_80025900 *scratch = (Scratch_80025900 *)0x1F800100;
     s32 unused[2];

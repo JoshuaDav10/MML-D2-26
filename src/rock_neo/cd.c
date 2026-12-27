@@ -3,7 +3,7 @@
 /* The disc queue. Entries of four words sit at D_800A3A40; unknown_Cd_strucptr
    is the next free one and D_80098A84 points at the head. func_8001C95C runs
    the head's handler from D_80087680 once a frame: 1 read a file to memory,
-   2 stream control, 4 XA voice, 6 load a packed file, 7 seek; 0, 3 and 5 do
+   2 stream control, 4 XA sound, 6 load a packed file, 7 seek; 0, 3 and 5 do
    nothing. D_80082CD0 is the file table: start sector, byte size, first word. */
 
 extern s32 CdInit(void);
@@ -228,7 +228,7 @@ extern s32 D_800989B0;
 extern u8 Cd_status;
 extern s16 D_800AD14E;
 
-/* Queue command 4, XA voice: pauses, sets XA mode and plays file arg0 from
+/* Queue command 4, XA sound: pauses, sets XA mode and plays file arg0 from
    sector arg1 (channel in its top byte) with arg2 as the end. Once the drive
    reports reading, turns the CD mix up and leaves the queue; error bit 0x10 on
    timeout. */
@@ -677,7 +677,7 @@ void func_8001C824(void) {
 }
 
 /* Per-frame disc update. Resets the drive after an error, so the head command
-   starts over; at the end of a voice clip pauses or queues it again; then runs
+   starts over; at the end of an XA clip pauses or queues it again; then runs
    the head command's handler. */
 void func_8001C95C(void) {
     extern s32 (*D_80087680[])();
@@ -1008,7 +1008,7 @@ void func_8001D394(u8 volume) {
     CdMix(sound + 0x14);
 }
 
-/* Queues command 4 (XA voice) with a file and start word given directly. The
+/* Queues command 4 (XA sound) with a file and start word given directly. The
    end word is left as it was. No caller found. */
 void func_8001D414(s32 file, s32 start) {
     CD_CMD *p = unknown_Cd_strucptr;
@@ -1037,8 +1037,9 @@ void func_8001D468(s32 file, s32 dest) {
     unknown_Cd_strucptr = p + 1;
 }
 
-/* Queues command 2, stream control; `kind` picks the routine and 1, stop, is all
-   callers use. A stop first drops stops already waiting behind the head.
+/* Queues command 2, control of the streamed XA sound; `kind` picks the routine.
+   All calls found pass 1, stop (one, in ST02, leaves out the third argument).
+   A stop first drops stops already waiting behind the head.
    arg0 and arg2 are stored but no routine reads them. Copy loop shape is for
    the match. */
 void func_8001D494(s32 arg0, s32 kind, s32 arg2) {
@@ -1069,7 +1070,9 @@ void func_8001D494(s32 arg0, s32 kind, s32 arg2) {
     unknown_Cd_strucptr = p + 1;
 }
 
-/* Queues the XA voice clip `id`: bits 28-29 bank, 16-27 group, 0-15 clip; bit 30
+/* Queues the XA sound clip `id`. Message scripts and scenes use it, for clips of
+   a few seconds to about five minutes, worked out from their sector counts.
+   Bits 28-29 of the id are the bank, 16-27 the group, 0-15 the clip; bit 30
    plays it again each time it ends. Also saves the id, and the head entry's two
    words (this clip's only if the queue was empty), for that repeat. */
 void func_8001D58C(u32 id)
@@ -1105,7 +1108,7 @@ void func_8001D58C(u32 id)
     unknown_Cd_strucptr = (CD_CMD *)(cmd + 1);
 }
 
-/* Queues a seek to the start of voice clip `id` (numbered as in func_8001D58C),
+/* Queues a seek to the start of XA clip `id` (numbered as in func_8001D58C),
    without playing it. Takes all of bits 28-31 as the bank, so bit 30 must be
    clear. */
 void func_8001D648(u32 id)

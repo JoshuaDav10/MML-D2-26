@@ -608,8 +608,9 @@ void func_80016528(GAME_WORK* gw) {
 // clang-format off
 #endif
 
-/* Game routine 8, the city map screen: loads map file A or B by x52, runs it, loads the exit file
-   and returns to play. */
+/* Game routine 8, the map screen (Map_screen_task): loads map file A or B by x52, runs it, loads the
+   exit file and returns to play. Offered from stage 3 on, except 0x1A, where there is no area map
+   (routine 7). What the pictures show was not checked. */
 void func_8001663C(GAME_WORK* gw) {
     void Map_screen_init();
     s32 Map_screen_task();
@@ -655,7 +656,7 @@ void func_8001663C(GAME_WORK* gw) {
     }
 }
 
-/* Game routine 9, game over (a player routine selects it): closes black bars over
+/* Game routine 9, game over (func_80041AB0, the player's dead state, selects it): closes black bars over
    the running world, shows the game-over picture until Start or the music ends, then starts the title task. */
 void func_80016798(GAME_WORK* gw) {
     void func_80015DB4(void);
@@ -729,8 +730,9 @@ void func_80016798(GAME_WORK* gw) {
     }
 }
 
-/* Game routine 10: the same as routine 9 but with screen effect 0xF where that one has 0xB. Who
-   selects it is unknown. */
+/* Game routine 10, the other game over: the same as routine 9 but the world fades to white (screen
+   effect 0xF) where that one fades to black (0xB). Stage code selects it after a message: found in
+   func_80117830 of ST0B and func_80114F00 of ST17. */
 void func_800169AC(GAME_WORK* gw) {
     void func_80015DB4(void);
     void func_80016D0C(GAME_WORK*);

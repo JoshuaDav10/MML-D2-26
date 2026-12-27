@@ -84,7 +84,8 @@ void func_80037890(s32 ringA, s32 ringB, u16 id) {
 
 /* The life left (low 12 bits) of the breakable map block that a map hit code names: 0 when it is
    used up, otherwise -1 unless the code has one of bits 0xF0000. -1 for codes that name no
-   block. */
+   block. Copies of one routine in several stages pass their own object instead of the hit code and
+   ignore the answer, which is then always -1. */
 s32 func_80037BB4(s32 hit) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037BB4;
     extern Life_80037BB4 D_8015C006[];

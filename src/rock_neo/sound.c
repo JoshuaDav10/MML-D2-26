@@ -396,8 +396,9 @@ void func_80019DE0(void) {
     D_80098958 |= 1;
 }
 
-/* Picks the reverb setting (type, return volume, depth) with this index;
- * Sce_stage_load passes the stage's file number. func_8001AEF0 applies it. */
+/* Picks one of the two reverb settings (type, return volume, depth): 0 is no
+ * reverb, 1 is type 2. Sce_stage_load passes the stage's entry of D_800896D4,
+ * which is always 0 or 1. func_8001AEF0 applies it. */
 void func_80019F94(s32 index) {
     D_800AD15C[0] = &D_800821F8[index];
 }
@@ -986,7 +987,7 @@ void func_8001AEF0(void) {
     }
 }
 
-/* Keys off one SPU voice (func_80071220 is the library's SsUtKeyOffV). */
+/* Keys off one SPU voice, through the sound library. */
 void func_8001B2F0(s16 voice) {
     func_80071220(voice);
 }

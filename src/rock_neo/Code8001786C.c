@@ -4,7 +4,8 @@
 /* Keep these routines in link order. */
 /* D_800AD168 holds 32 rows of 256 colours. Copies each row whose bit is set in
  * D_80098868 (cd.c sets them as it loads colours) to the copy 0x4000 bytes on,
- * which is the one sent to video memory, and clears the bits. No C caller. */
+ * which is the one sent to video memory, and clears the bits. Nothing calls it: the main
+ * loop uses func_80017734, which does the same in assembly. */
 void func_8001786C(void)
 {
     extern u32 D_80098868;
@@ -151,7 +152,9 @@ void func_80017B24(void)
 /* Starts screen transition `number`; does nothing while one is still running.
  * 0-3 fade in from black, 5-7 in from white, 8-11 out to black, 13-15 out to
  * white; number & 3 sets the step per frame (0xFF, 0x40, 0x10, 4). 16-23 run a
- * sequence of effects (wipes); 4, 12 and others run sequence 0, like 16. */
+ * sequence of effects, a wipe that ends with the screen covered in black: 16-18
+ * are three forms of sequence 0, 19-23 are sequences 1-5. 4, 12 and any other
+ * number act like 16. */
 void func_80017C30(s32 number) {
     typedef struct {
         u32 tag;

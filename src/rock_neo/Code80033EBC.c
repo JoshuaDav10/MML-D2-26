@@ -10,7 +10,7 @@ extern s32 D_80098560;
 extern s32 D_80098564;
 extern s32 D_80098568;
 
-/* Resets targeting when a scene is set up: empties the hit list, frees all 24 homing slots (the
+/* Resets targeting when an area is entered (Sce_area_enter): empties the hit list, frees all 24 homing slots (the
    low 8 bits, which have no slot, stay set), drops the four sight probes and forgets the chosen
    target. */
 void func_80033EBC(void) {

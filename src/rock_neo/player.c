@@ -211,8 +211,8 @@ void func_8003C4EC(PL_WORK*);
 void Hit_sphere_add(u8*, s32, s32, s32, s32, u8*, s32, s32, s32);
 
 /* Once a frame, for each active player: runs func_8003C4EC, then adds the
-   player's hit sphere unless the player is hidden (0x449) or cannot be hit
-   (0x110 not zero). */
+   player's hit sphere unless hits are switched off (0x449 not zero) or the
+   player cannot be hit for the moment (0x110 not zero). */
 void func_8003C2D8(void) {
     PL_WORK* pl;
 
@@ -234,8 +234,8 @@ void func_8003C2D8(void) {
     }
 }
 
-/* One frame of a player: runs the routine for the mode at 0x8 (start, play,
-   dead, held), then sets or steps both animation tracks. The second track
+/* One frame of a player: runs the function for the mode at 0x8 (start, play,
+   dead, scripted), then sets or steps both animation tracks. The second track
    copies the first while the arms are not in use (func_8004324C). */
 void func_8003C418(PL_WORK* pl) {
     D_80089F94[((u8*)pl)[0x8]]();
@@ -490,8 +490,9 @@ typedef struct {
 #define w ((Player_8003C88C*)pl)
 
 /* Mode 1 of a player: saves last frame's values, starts a slide on floor marked
-   for it, runs the invulnerability blink, then calls this routine's input check
-   (D_80089FF8) and step (D_80089FA4), and tests map collision. */
+   for it (action 0xA), applies a hit or runs the invulnerability blink, then calls
+   the input check (D_80089FF8) and the function (D_80089FA4) of the action at
+   0x9, and tests map collision. Bit 0x80 of 0xBD leaves both calls out. */
 void func_8003C88C(PL_WORK* pl) {
     extern s32 func_8004AF28();
     extern void func_8004174C(), func_80042734(), func_800426F8(), func_80051BAC();
@@ -559,10 +560,10 @@ void func_8003C88C(PL_WORK* pl) {
 }
 #undef w
 
-/* Routine 0 of the player, standing: stops the forward and sideways speed and
+/* Action 0 of the player, standing: stops the forward and sideways speed and
    plays the standing animation, or an arm animation while a weapon arm is out.
 
-   xA is u16 in PL_WORK but this routine touches only its low byte -> the
+   xA is u16 in PL_WORK but this function touches only its low byte -> the
    file's usual *(u8*)&pl->xA view. 0x44/0x48/0x177/0x44D fall inside pad
    arrays, so byte-offset casts.
    The `jal Pl00_shot_enable_on` has no `move $a0,$s0` in front of it in the
@@ -591,7 +592,7 @@ void func_8003CB20(PL_WORK* pl) {
     }
 }
 
-/* Routine 1 of the player, the slow walk with the button at 0x134 held: side 0
+/* Action 1 of the player, the slow walk with the button at 0x134 held: side 0
    (0xB) walks forward, otherwise backward. The held turn keys still turn. */
 void func_8003CBF8(PL_WORK* pl) {
     u8 arms;
@@ -629,9 +630,10 @@ void func_8003CBF8(PL_WORK* pl) {
     }
 }
 
-/* Routine 2 of the player, running: 0x112 is the direction run (0 forward,
-   2 back, 1 and 3 the sides) and 0x113 the one before. Starts from a motion
-   picked from both, runs, and stops when another function sets step 5. */
+/* Action 2 of the player, running: 0x112 is the direction run, which is also the
+   way the body is turned from the heading (0 forward, 1 left, 2 back, 3 right),
+   and 0x113 the one before. Starts from a motion
+   picked from both, runs, and stops when the input check (func_8003F97C) sets step 5. */
 void func_8003CD4C(PL_WORK* pl) {
     void func_8003D124(PL_WORK *pl, s16 no);
 #define STEP (*(u8*)&pl->xA)
@@ -825,9 +827,11 @@ void func_8003D124(PL_WORK *pl, s16 heading) {
 #include "stage_player_move.h"
 
 #define mv ((PlayerMove *)pl)
-/* Routine 3 of the player, the skating dash: starts up (effects on a turn key),
-   skates forward with slower sideways and turn control while the dash button
-   stays held and option bit 2 of 0x16B is set, then slows to a stand. */
+/* Action 3 of the player, the dash: starts up, then goes forward by itself with
+   some sideways and turn control while the button at 0x134 stays held and option
+   bit 2 of 0x16B is set, then slows to a stand. The forward key makes it faster
+   and the back key slower. A landing enters at step 1, past the start.
+   The option is an item switched on the sub screen, probably the jet skates. */
 void func_8003D1E0(PL_WORK *pl) {
     extern u8 *Effect_alloc();
     extern void func_80042528();
@@ -981,7 +985,7 @@ void func_8003D1E0(PL_WORK *pl) {
 }
 #undef mv
 
-/* Routine 4 of the player, turning on the spot with the turn keys; it turns
+/* Action 4 of the player, turning on the spot with the turn keys; it turns
    more slowly while the button at 0x134 is held.
 
    0xB6 and 0x44D fall inside PL_WORK pad arrays -> byte-offset form; xA's low
@@ -1043,9 +1047,10 @@ void func_8003D6DC(PL_WORK *pl) {
     func_80042044(pl, turn_accel, turn_max);
 }
 
-/* Routine 5 of the player: turns the body to face the direction being run
-   (0x112), until the yaw offset 0x116 is 0, then returns to routine 0. Step is
-   left at 0x100 if only that direction's key stayed held all the way. */
+/* Action 5 of the player, the face turn: turns the heading to the direction being
+   run (0x112), until the yaw offset 0x116 is 0, then returns to standing. If only
+   that direction's key stayed held all the way, side 0xB is left at 1, which
+   keeps standing from starting a run until a direction is newly pressed. */
 void func_8003D7D4(PL_WORK* pl) {
     u16 held;
 
@@ -1094,9 +1099,8 @@ void func_8003D7D4(PL_WORK* pl) {
     }
 }
 
-/* Routine 6 of the player, the slow side-step with the button at 0x134 held:
-   moves to the side of whichever key is down, with a sound on animation
-   frame 8.
+/* Action 6 of the player, the slow side-step with the button at 0x134 held:
+   moves left (key 0x130) or right (0x132), with a sound on animation frame 8.
 
    x48/xA4 fall inside PL_WORK pad arrays -> byte-offset form.
    `u16 held = pl->x11C;` up top is what schedules the lhu above the first branch
@@ -1138,7 +1142,7 @@ void func_8003D960(PL_WORK *pl) {
 
 #define mv ((PlayerMove *)pl)
 void func_8003E068(PL_WORK *pl, s16 n);
-/* Routine 7 of the player, the jump from standing, and the fall: crouches,
+/* Action 7 of the player, the jump from standing, and the fall: crouches,
    leaves the ground (higher with option bit 1 of 0x16B), rises while the jump
    button is held, then falls. func_8003E068 steers it and ends it. */
 void func_8003DA34(PL_WORK *pl) {
@@ -1207,8 +1211,8 @@ void func_8003DA34(PL_WORK *pl) {
 #undef mv
 
 #define mv ((PlayerMove *)pl)
-/* Routine 8 of the player, the jump from a run, and every landing (step 6 on):
-   after touching down it goes back to running, into the dash, or to a stop,
+/* Action 8 of the player, the jump from a run, and every landing (step 6 on),
+   which getting up from a hit uses too: after touching down it goes back to running, into the dash, or to a stop,
    depending on the direction run and the keys still held. */
 void func_8003DC5C(PL_WORK *pl) {
     u16 held = mv->held;
@@ -1336,7 +1340,7 @@ void func_8003DC5C(PL_WORK *pl) {
 
 /* One frame in the air for the jump routines: the keys for direction `heading`
    change the forward and sideways speeds within limits, turns and moves. On
-   touching the ground it sets routine 8 step 6, the landing. */
+   touching the ground it sets action 8 step 6, the landing. */
 void func_8003E068(PL_WORK* pl, s16 heading) {
     u16 held;
     s32 mask;
@@ -1388,9 +1392,9 @@ void func_8003E068(PL_WORK* pl, s16 heading) {
 }
 
 #define mv ((PlayerMove *)pl)
-/* Routine 9 of the player, the sideways flip out of a jump's crouch: leaps to
-   the side chosen by 0xB, cannot be hit meanwhile (0x110 = -1), and ends
-   facing a quarter turn away, on the ground or falling. */
+/* Action 9 of the player, the side flip, out of a jump's crouch or a flinch: leaps
+   to the side in 0xB (0 left, 1 right) and cannot be hit (0x110 = -1) until step
+   2 ends. The body ends a quarter turn from the heading, landing or falling. */
 void func_8003E224(PL_WORK *pl) {
     switch (mv->step) {
     case 0:
@@ -1475,7 +1479,7 @@ void func_8003E224(PL_WORK *pl) {
 #undef mv
 
 #define mv ((PlayerMove *)pl)
-/* Routine 10 of the player, sliding off a floor part the map marks (slab flag
+/* Action 0xA of the player, sliding off a floor part the map marks (slab flag
    0x4000, found by func_8004AF28): while on it, shifts the player in one of
    eight directions (0xB) and down; once off, plays the landing. */
 void func_8003E4A8(PL_WORK *pl) {
@@ -1548,9 +1552,9 @@ void func_8003E4A8(PL_WORK *pl) {
 
 void func_800395E8(void);
 
-/* Routine 11 of the player, the flinch from a lighter hit: slides back or
-   forward (side 0xB) while the speed dies away, then goes to the landing
-   routine and can be hit again. */
+/* Action 0xB of the player, the flinch from a lighter hit: slides back, or forward
+   if the hit came from behind (side 0xB is 1), while the speed dies away, then
+   goes to the landing (action 8 step 6). */
 void func_8003E6B0(PL_WORK* pl) {
     switch (((u8*)pl)[0xA]) {
     case 0:
@@ -1604,9 +1608,9 @@ void func_8003E6B0(PL_WORK* pl) {
 }
 
 #define mv ((PlayerMove *)pl)
-/* Routine 12 of the player, knocked down: flies backward, lands (8 more damage
-   and a camera shake for a late landing without 0x16A), then gets up with a
-   blink of invulnerability, or goes to mode 2 if life is below 0. */
+/* Action 0xC of the player, knocked down: flies backward and lands. A late landing
+   shakes the camera and, without the item at 0x16A, costs 8 more life. Then gets
+   up with a blink of invulnerability, or goes to mode 2 if life is below 0. */
 void func_8003E860(PL_WORK *pl) {
     extern s32 D_80097D9C[];
     extern s32 func_8005D8C4();
@@ -1712,7 +1716,7 @@ void func_8003E860(PL_WORK *pl) {
 #undef mv
 
 #define mv ((PlayerMove *)pl)
-/* Routine 13 of the player, on a ledge: grabs and hangs; forward climbs up,
+/* Action 0xD of the player, on a ledge: grabs and hangs; forward climbs up,
    back lets go, and if the floor probe no longer finds the ledge the player
    falls (func_8003EE68). */
 void func_8003EB08(PL_WORK *pl) {
@@ -1826,7 +1830,8 @@ void func_8003EB08(PL_WORK *pl) {
 #undef mv
 
 /* Lets the player fall: action 7 (standing jump) at step 4, the falling step, marked
- * airborne, firing allowed again. Used when a ledge grab has to be given up. */
+ * airborne, firing allowed again. Only the ledge action (0xD) calls it, when the player
+ * lets go, loses the ledge, or ends the climb still in the air. */
 void func_8003EE68(PL_WORK* pl) {
     pl->x9 = 7;
     pl->xA = 4;
@@ -2030,8 +2035,10 @@ void func_8003F288(PL_WORK* pl) {
     }
 }
 
-/* Action 0x10: plays animation 0x30, waits at step 1 until something outside moves it to
- * step 2, then plays 0x31 and returns to standing. Who selects it is not known. */
+/* Action 0x10, standing through a message: plays animation 0x30, waits at step 1 until
+ * something outside moves it to step 2, then plays 0x31 and returns to standing. The
+ * message code (func_80063C30) and scenes in stages 05, 08, 10 and 19 select it. The
+ * message code ends it with step 2; the scenes set action 0 instead. */
 void func_8003F3E8(PL_WORK* pl) {
     switch (*(u8*)&pl->xA) {
     case 0:
@@ -2053,7 +2060,7 @@ void func_8003F3E8(PL_WORK* pl) {
     }
 }
 
-/* Action 0x11: starts animation 0x33 once and stays in it. Who selects it is not known. */
+/* Action 0x11: starts animation 0x33 once and stays in it. No C code found selects it. */
 void func_8003F498(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         func_80041DDC(pl, 0x33, 0, 1);
@@ -2061,7 +2068,7 @@ void func_8003F498(PL_WORK* pl) {
     }
 }
 
-/* Action 0x12: starts animation 0x34 once and stays in it. Who selects it is not known. */
+/* Action 0x12: starts animation 0x34 once and stays in it. No C code found selects it. */
 void func_8003F4E8(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         func_80041DDC(pl, 0x34, 0, 1);
@@ -2069,7 +2076,8 @@ void func_8003F4E8(PL_WORK* pl) {
     }
 }
 
-/* Action 0x13: starts animation 0x35 once and stays in it. Who selects it is not known. */
+/* Action 0x13, a reaction in a scene: starts animation 0x35 once and stays in it. A talk
+ * scene in stages 05, 08, 10 and 19 (func_8010C4F0 in 10) selects it. */
 void func_8003F538(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         func_80041DDC(pl, 0x35, 0, 1);
@@ -2077,7 +2085,8 @@ void func_8003F538(PL_WORK* pl) {
     }
 }
 
-/* Action 0x14: starts animation 0x36 once and stays in it. Who selects it is not known. */
+/* Action 0x14, a reaction in a scene: starts animation 0x36 once and stays in it. A talk
+ * scene in stages 05, 08, 10 and 19 (func_8010C4F0 in 10) selects it. */
 void func_8003F588(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 0) {
         func_80041DDC(pl, 0x36, 0, 1);
@@ -2151,8 +2160,8 @@ s32 func_8004030C(PL_WORK*, s32);
 s32 func_80040380(PL_WORK*);
 s32 func_800404FC(PL_WORK*, s32);
 /* Fires a weapon arm when its key (0x13A with weapon 0x171, 0x13C with weapon_right_no)
- * is held or queued in 0x176, the arm is free and it has ammo; a request pending in
- * 0x177 is served first. `movement` is 0 standing, 1 running, 2 in a jump.
+ * is held or queued in 0x176, the arm is free and it has ammo; a repeat shot asked for
+ * in 0x177 (the key was still held as the last shot ended) is served first. `movement` is 0 standing, 1 running, 2 in a jump.
  * Returns 0 when nothing was started. */
 s32 func_80040B68(PL_WORK* pl, s32 arg1);
 /* On the ground with key 0x136 held and the weapon arm free, finds the nearest actor,
@@ -2210,8 +2219,8 @@ void func_8003F7F0(PL_WORK* pl) {
     *(u16*)((u8*)pl + 0xA) = 0;
 }
 
-/* Input check of action 2, running, by the way the body faces (0x112: 0 forward, 1 and 3
- * the two sides, 2 back): changes to a running jump, another run, the walk or the spin
+/* Input check of action 2, running, by the direction run (0x112: 0 forward, 1 left, 2 back,
+ * 3 right): changes to a running jump, another run, the walk or the face turn
  * (action 5), else keeps running or goes to the run's stop (step 5 of the action). Running forward with
  * no forward key returns to standing at once. A weapon key pressed while running back
  * is queued in 0x176 and ends the run. */
@@ -2405,7 +2414,7 @@ void func_8003FE1C(PL_WORK* pl) {
     pl->xA = 0;
 }
 
-/* Input check of action 5 (the spin back to facing forward): none. */
+/* Input check of action 5, the face turn: none. */
 void func_8003FFA8(void) {}
 
 /* Input check of action 6, the side step: keeps stepping while key 0x134 and a movement
@@ -2461,10 +2470,10 @@ void func_800400B8(PL_WORK* pl) {
 /* Input check of action 9, the side flip: none. */
 void func_80040130(void) {}
 
-/* Input check of action 0xA, stepping off a drop: none. */
+/* Input check of action 0xA, the slide off: none. */
 void func_80040138(void) {}
 
-/* Input check of action 0xB, the stagger: in step 2 a jump press flips out of it. */
+/* Input check of action 0xB, the flinch: in step 2 a jump press flips out of it. */
 void func_80040140(PL_WORK* pl) {
     if (*(u8*)&pl->xA == 2) {
         func_80040764();
@@ -2570,8 +2579,8 @@ s32 func_8004030C(PL_WORK* pl, s32 pressed_only) {
     return 0;
 }
 
-/* Starts running forward (action 2, facing 0) when the forward key is held without key
- * 0x134. The old facing is kept in 0x113. */
+/* Starts running forward (action 2, direction 0) when the forward key is held without key
+ * 0x134. The old direction is kept in 0x113. */
 s32 func_80040380(PL_WORK* pl) {
     u8 facing;
 
@@ -2586,7 +2595,7 @@ s32 func_80040380(PL_WORK* pl) {
     return 0;
 }
 
-/* Starts running toward the first side (action 2, facing 1) when side key 0x12C is down,
+/* Starts running to the left (action 2, direction 1) when side key 0x12C is down,
  * without its pair 0x12E or key 0x134. `pressed_only` as in func_8004030C. */
 s32 func_800403D4(PL_WORK* pl, s32 pressed_only) {
     u16 keys, m0, m1;
@@ -2614,7 +2623,7 @@ s32 func_800403D4(PL_WORK* pl, s32 pressed_only) {
     return 0;
 }
 
-/* Starts running toward the second side (action 2, facing 3) when side key 0x12E is
+/* Starts running to the right (action 2, direction 3) when side key 0x12E is
  * down, without its pair 0x12C or key 0x134. `pressed_only` as in func_8004030C. */
 s32 func_80040468(PL_WORK* pl, s32 pressed_only) {
     u16 keys, m0, m1;
@@ -2642,7 +2651,7 @@ s32 func_80040468(PL_WORK* pl, s32 pressed_only) {
     return 0;
 }
 
-/* Starts running backward (action 2, facing 2) when the back key is down without key
+/* Starts running backward (action 2, direction 2) when the back key is down without key
  * 0x134. `pressed_only` as in func_8004030C. */
 s32 func_800404FC(PL_WORK* pl, s32 pressed_only) {
     u16 keys;
@@ -2665,7 +2674,7 @@ s32 func_800404FC(PL_WORK* pl, s32 pressed_only) {
 }
 
 /* Starts the dash (action 3) once key 0x134 has been held for 9 calls in a row, if option
- * bit 2 of 0x16B is set (probably the skates are fitted) and 0x44B is 0. */
+ * bit 2 of 0x16B is set (probably the jet skates are worn) and 0x44B is 0. */
 s32 func_80040574(PL_WORK* pl) {
     u8 count;
 
@@ -2755,7 +2764,7 @@ s32 func_80040710(PL_WORK* pl) {
     return 0;
 }
 
-/* Flips out of a stagger: on a new jump press starts action 9, to the side named by the
+/* Flips out of a flinch: on a new jump press starts action 9, to the side named by the
  * held turn or side keys, or at random when they name none or both. */
 s32 func_80040764(pl) /* K&R: caller func_80040140 passes the leftover $a0 */
 PL_WORK *pl;
@@ -2798,7 +2807,9 @@ s32 func_80048EA4(PadShortVec*, s32, s32, s32);
 s32 func_8004976C(PL_WORK*);
 void func_80039A38(s32*);
 
-/* Grabs a ledge in front of the player when one is in reach. */
+/* Grabs a ledge in front of the player when one is in reach: only in the air, moving down
+ * and high enough over the floor. Moves the player to it, squared to one of the four
+ * directions, and starts action 0xD. Returns 1 if it did. */
 s32 func_80040818(PL_WORK* pl) {
     PadShortVec w;
     PadShortVec v;
@@ -2892,7 +2903,7 @@ s32 func_80040AEC(PL_WORK* pl) {
     return 0;
 }
 
-/* Starts action 5 (the spin back to facing forward) when key 0x13E is held. No C code
+/* Starts action 5 (the face turn) when key 0x13E is held. No C code
  * calls it. */
 s32 func_80040B34(PL_WORK* pl) {
     if (pl->x11C & pl->x13E) {
@@ -2903,7 +2914,8 @@ s32 func_80040B34(PL_WORK* pl) {
     return 0;
 }
 
-/* Fires the weapon in the left or the right hand when its button asks for it. Returns 1 when a shot was started. */
+/* Fires the weapon in the left or the right hand when its button asks for it. Returns 1
+ * when a shot was started. */
 s32 func_80040B68(PL_WORK* pl, s32 movement) {
     typedef struct {
         u8 x0[0x4F4];
@@ -3126,7 +3138,9 @@ s32 func_80041158(PL_WORK* pl) {
 
 #include "stage_hit_vec.h"
 
-/* Looks for a solid object right in front of the running player and remembers it with its distance. Returns 1 when one is near enough. */
+/* While the talk or examine key (0x136) is held on the ground, finds the nearest object with
+ * a box just ahead of the player and keeps it at 0x184 and its distance at 0x182. Returns 1
+ * when one is near enough (under 0xD0). Not while the weapon arm is busy or the camera moves. */
 s32 func_800411DC(PL_WORK* pl) {
     typedef struct {
         u8 flags;
@@ -3298,8 +3312,12 @@ s32 func_800414F0(PL_WORK* pl, s16* pos, HitShortVec* rot, s16* box) {
 }
 
 /* Applies the hit recorded for the player (0x188): damage cut by armour (0x16C quarters),
- * the side it came from, life, and the stagger total that picks stagger or knock-down.
- * Without a hit, the total wears down by 4 a frame outside those two. Does nothing during a scene. */
+ * the side it came from, then the reaction. Life and the knock-down total (0x73) only change
+ * while the life gauge already shows alarm or life has run out (func_8005D8C4,
+ * func_8005D938); otherwise the hit only sets the gauge to alarm. A total over (0x16A + 1) * 16 knocks down, anything
+ * less is left to func_80041A44. Life stops at 0 once; a hit after that makes it negative,
+ * which is death. Without a hit the total falls by 4 a frame, except in the flinch and the
+ * knock-down. Does nothing during a scene. */
 void func_8004174C(PL_WORK* pl) {
     s32 Vec_heading(s16*, s16*);
     s32 ratan2();
@@ -3405,8 +3423,8 @@ void func_8004174C(PL_WORK* pl) {
 }
 
 /* Picks the reaction to a hit and sets it as the action: knock-down (0xC) when airborne,
- * dead or the hit word has 0x41000000, else stagger (0xB). A stagger still in its first
- * two steps is left to run. */
+ * out of life (0 or less) or the hit word has a bit of 0x41000000, else flinch (0xB). A
+ * flinch still in its first two steps is left to run. */
 s32 func_80041A44(PL_WORK* pl, s32 hit) {
     s32 action;
     if (*(s8*)&pl->x74 != 0) action = 0xC;
@@ -3419,8 +3437,8 @@ s32 func_80041A44(PL_WORK* pl, s32 hit) {
     return action;
 }
 
-/* Player state 2 (byte 8), dead: keeps moving against the map and, the first time, sets
- * game routine 9 (probably the game over). */
+/* Mode 2 of a player, dead: no longer acts, but is still tested against the map, and the
+ * first time sets game routine 9, the game over. */
 void func_80041AB0(PL_WORK* pl) {
     /* align-1 struct copies -> lwl/lwr + swl/swr. Statement ORDER in the
        4-pair block below is load-bearing: cc1 rotates the block (source
@@ -3448,9 +3466,11 @@ void func_80041AB0(PL_WORK* pl) {
 
 void func_80051BAC(PL_WORK*);
 
-/* Player state 3, under script control: saves the pose once, then each frame holds the
- * player at the saved position and angle and plays the animation the script writes at
- * 0x448 (0xFF for none). Stage code sets this state; step 3 returns to normal play. */
+/* Mode 3 of a player, scripted: saves the pose once, then each frame puts the player at
+ * the saved position and angle, which stage code moves, and plays the animation written at
+ * 0x448 (0xFF for none). Stage code and the door code (func_80048704) set this mode. Here
+ * byte 9 is the step: set to 1 it keeps the saved pose as it is, set to 3 it returns to
+ * mode 1. */
 void func_80041B8C(PL_WORK* pl) {
     switch (((u8*)pl)[9]) {
     case 0:
@@ -3548,7 +3568,7 @@ u8 restart;
 void Obj_move_by_heading(PL_WORK *, s16, s16, s16);
 
 /* Moves the player by forward, up and side amounts relative to the way the body faces,
- * which is the heading less the offset at 0x116. */
+ * which is the heading less the offset at 0x116: Obj_move_by_heading with that offset. */
 void func_80041E90(PL_WORK *pl, s16 x, s16 y, s16 z) {
     pl->x56 -= pl->x116;
     Obj_move_by_heading(pl, x, y, z);
@@ -3719,8 +3739,10 @@ s32 func_80042154(PL_WORK *pl, s32 accel, s32 limit, s32 key) {
     return ret;
 }
 
-/* If the player is still alive, makes the player immune to hits (sets 0x449) and returns 1.
- * Stage code calls it before declaring a fight or event won. */
+/* If the player is still alive (life 0 or more), makes the player immune to hits (sets
+ * 0x449) and returns 1. Boss code calls it when the boss's life runs out, and lets the
+ * boss die only if it returns 1; else the boss keeps 1 life. Other stage code calls it
+ * before starting a scene. func_80042314 lifts the immunity. */
 s32 func_80042208(void) {
     if (*(s16*)&Player_work.life >= 0) {
         Player_work.x449 = 1;

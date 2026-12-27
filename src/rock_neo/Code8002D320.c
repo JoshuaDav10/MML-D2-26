@@ -420,10 +420,11 @@ typedef struct {
     u32 second;
 } Frame_8002DC84;
 
-/* Reads entry `index` of list `slot` of a model (the list pointers start at model + 0x18). It
-   returns the list's header word, two addresses from the entry and the top byte of the second
-   word. Callers edit the table at `first` with func_8002DD1C and func_8002DE04 to animate
-   texture coordinates; what `second` and `time` hold has not been seen used. */
+/* Reads entry `index` of quad list `slot` of a model (the list pointers start at model + 0x18).
+   It returns the list's header word and three values of the entry: `first`, the table of 8-byte
+   texture coordinate records; `second`, the table of 16-byte faces; `time`, the number of quads.
+   Light_bake_faces reads the last two that way; no caller seen uses them. Callers edit the table
+   at `first` with func_8002DD1C and func_8002DE04 to animate a texture. */
 Frame_8002DC84 func_8002DC84(s32 model, s32 slot, s32 index) {
     u32 *table = *(u32 **)(slot * 4 + model + 0x18);
     Frame_8002DC84 frame;

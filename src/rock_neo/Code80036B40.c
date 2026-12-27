@@ -240,27 +240,28 @@ s32 Shot_weapon_ready(void) {
     return D_800899E0[level][weapon] > ((u8 *)&D_8009856C)[weapon];
 }
 
-/* Clears all sixteen weapon slots (not owned, level and upgrades 0) and fills each one's ammo from the
-   first row of its level table. */
+/* Sets the five part levels of all sixteen weapon slots to 0 (attack, bullet, distance, repeat and
+   special, bytes 0 to 4) and fills each one's ammo from the first row of its level table. Which weapons
+   are owned is not here: story flags 0x4C0 on hold that. */
 void Weapon_slots_reset(u8 *actor) {
-    typedef struct { u8 owned; s8 level; u8 upgrades[3]; u8 pad5; u16 ammo; } Slot_80037534;
+    typedef struct { u8 attack_level; s8 bullet_level; u8 dist_repeat_special[3]; u8 pad5; u16 ammo; } Slot_80037534;
     typedef struct { u16 unk0; u16 ammo; u16 unk4[2]; } Level_80037534;
     extern u8 *D_80089EAC[];
     Slot_80037534 *slot = (Slot_80037534 *)(actor + 0x4F4);
     s32 i;
 
     for (i = 0; i < 0x10; i++, slot++) {
-        slot->owned = 0;
-        slot->level = 0;
-        slot->upgrades[0] = 0;
-        slot->upgrades[1] = 0;
-        slot->upgrades[2] = 0;
-        slot->ammo = ((Level_80037534 *)D_80089EAC[i])[slot->level].ammo;
+        slot->attack_level = 0;
+        slot->bullet_level = 0;
+        slot->dist_repeat_special[0] = 0;
+        slot->dist_repeat_special[1] = 0;
+        slot->dist_repeat_special[2] = 0;
+        slot->ammo = ((Level_80037534 *)D_80089EAC[i])[slot->bullet_level].ammo;
     }
 }
 
-/* Refills the ammo of the weapon whose number is at player 0x172, from its current level's row.
-   The support programs call it on a weapon change, and the player setup after loading a save. */
+/* Refills the ammo of the weapon whose number is at player 0x172, from its bullet level's row. The
+   support programs call it on a weapon change and after a part level is bought, and the player setup after loading a save. */
 void Weapon_ammo_refill(void) {
     typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;
     extern u8 Player_work[];
