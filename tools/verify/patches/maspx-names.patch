@@ -1,0 +1,30 @@
+--- a/maspsx/__init__.py
++++ b/maspsx/__init__.py
+@@ -88,8 +88,26 @@
+     return value & 0xFFFF != 0  # lui alone when the low half is zero
+ 
+ 
++def regfirst_names():
++    """Names given to such symbols since: one a line in config/regfirst_names.txt.
++
++    The prefixes above know a symbol by the spelling of its address. Once it has a real name
++    the spelling is gone, so ./mml names writes the name here. The list is the one of the
++    tree this file is installed in (tools/maspx/maspsx), whatever folder the build runs from."""
++    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "config", "regfirst_names.txt")
++    try:
++        with open(path) as stream:
++            return frozenset(line.split()[0] for line in stream if line.strip() and not line.startswith("#"))
++    except OSError:
++        return frozenset()
++
++
++ASPSX_REGFIRST_NAMES = regfirst_names()
++
++
+ def regfirst_quirk(operand):
+-    return operand.startswith(ASPSX_REGFIRST_SYM_PREFIXES)
++    name = re.match(r"[A-Za-z_$][\w$]*", operand)
++    return operand.startswith(ASPSX_REGFIRST_SYM_PREFIXES) or bool(name and name[0] in ASPSX_REGFIRST_NAMES)
+ 
+ 
+ load_mnemonics = [

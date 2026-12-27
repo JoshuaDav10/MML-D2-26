@@ -19,9 +19,8 @@ sure     yes, or guess. A guess is applied all the same and can be found again.
 A name is never changed by hand in one file: a function of the main program is called from 50
 stage programs, and the symbol lists that name it for the assembly must change with the C.
 apply does all of it and nothing else. It refuses, with the rows at fault, when two rows
-disagree, when a new name is taken, when a row names one of the 17 functions that stay
-assembly (their names are in the fixed list), or when the assembler step needs the old
-spelling (SPELLED below). Then: git add -A && ./mml verify --staged.
+disagree, when a new name is taken, or when a row names one of the 17 functions that stay
+assembly (their names are in the fixed list). Then: git add -A && ./mml verify --staged.
 
 A main-program name is replaced in every C file and header. A name inside a stage, weapon or
 support program is replaced in that program's own files only, because other programs use the
@@ -57,8 +56,21 @@ KEYWORDS = frozenset(
 SHARED = range(0x800D8800, 0x800DA000)
 # The assembler step (tools/verify/patches/maspx.patch) knows data outside the loaded program
 # by the spelling of these names, and writes a load from them the way the original assembler
-# did. Under another name the load comes out with its operands the other way round.
+# did. Under another name the load would come out with its operands the other way round, so
+# the name such a datum is given goes on a list that step reads too (maspx-names.patch).
 SPELLED = ("D_801F8", "D_8015C", "D_8013A", "D_80164", "D_800D", "STAGE_IDX_LOAD_ADDRESS")
+OUTSIDE = "config/regfirst_names.txt"
+OUTSIDE_HEAD = """# Names of data outside the loaded program, one a line. Written by ./mml names.
+# The assembler step writes a load from these with the base register first, as it does for
+# the address names that tools/verify/patches/maspx.patch lists by their spelling.
+"""
+
+
+def outside_names(root):
+    path = root / OUTSIDE
+    if not path.is_file():
+        return set()
+    return {line.split()[0] for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")}
 
 
 def load(folder=REGISTER):
@@ -247,6 +259,7 @@ def plan(rows, audit, root=ROOT):
         with BY_HAND.open(newline="") as stream:
             by_hand = {r["name"] for r in csv.DictReader(stream)}
     todo, done, problems, same = collections.defaultdict(dict), [], [], {}
+    listed, moved, plain = outside_names(root), {}, {}
     # A name that was applied and turned out wrong is corrected by a later row whose old is
     # that name. The first row then stands as history: it was applied, and its name has moved on.
     corrected = {(r["archive"], r["old"]) for r in rows}
@@ -258,10 +271,10 @@ def plan(rows, audit, root=ROOT):
                 row if applied else f"{row['where']}: {old} is not in {archive}'s code"
             )
             continue
-        if old.startswith(SPELLED):
-            problems.append(f"{row['where']}: {old} keeps its name for now: the assembler step "
-                            "reads from its spelling that it lies outside the loaded program")
-            continue
+        if old.startswith(SPELLED) or old in listed:
+            moved[old] = new
+        else:
+            plain[new] = row["where"]
         if archive == MAIN and old in by_hand:
             problems.append(f"{row['where']}: {old} stays assembly and keeps its listed name")
             continue
@@ -320,6 +333,12 @@ def plan(rows, audit, root=ROOT):
             continue
         if new_text != old_text:
             out[listing] = new_text
+    after = (listed - set(moved)) | set(moved.values())
+    for new in sorted(after & set(plain)):
+        problems.append(f"{plain[new]}: {new} is also the name of data outside the loaded program "
+                        f"({OUTSIDE}). The assembler step tells the two apart by name: choose another.")
+    if after != listed:
+        out[root / OUTSIDE] = OUTSIDE_HEAD + "".join(name + "\n" for name in sorted(after))
     if problems:
         raise ValueError("The register needs fixing:\n  " + "\n  ".join(dict.fromkeys(problems)))
     return out, done, todo

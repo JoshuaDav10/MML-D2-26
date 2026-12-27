@@ -233,13 +233,40 @@ class Apply(unittest.TestCase):
             self.assertEqual(out[stage], "extern u8 Title_task[];\nvoid f(void) { func_80012F78(Title_task); }\n")
             self.assertEqual(out[empty].count("Title_task"), 1)
 
-    def test_data_the_assembler_step_knows_by_its_spelling_keeps_its_name(self):
+    def outside_case(self, rows, listed=""):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / "src/rock_neo").mkdir(parents=True)
-            (root / "src/rock_neo/a.c").write_text("extern s32 D_8015C008[];\n")
-            with self.assertRaisesRegex(ValueError, "D_8015C008 keeps its name for now"):
-                names.plan([row("rock_neo", "D_8015C008", "Map_block_models")], [], root)
+            (root / "config").mkdir()
+            (root / "src/rock_neo/a.c").write_text("extern s32 D_8015C008[];\nextern s32 Map_block_models[];\ns32 D_800B51C4;\n")
+            if listed:
+                (root / names.OUTSIDE).write_text(listed)
+            listing = root / "list.txt"
+            listing.write_text("Map_block_models = 0x8015C008;\n")
+            kept = names.MAIN_SYMS
+            names.MAIN_SYMS = listing
+            try:
+                out, done, todo = names.plan(rows, [], root)
+            finally:
+                names.MAIN_SYMS = kept
+            return out.get(root / names.OUTSIDE)
+
+    def test_data_the_assembler_step_knows_by_its_spelling_puts_its_new_name_on_the_list(self):
+        text = self.outside_case([row("rock_neo", "D_8015C008", "Map_blocks_models")])
+        self.assertEqual(text.splitlines()[-1], "Map_blocks_models")
+        self.assertTrue(text.startswith("#"))
+
+    def test_a_correction_of_a_listed_name_takes_its_place_on_the_list(self):
+        text = self.outside_case([row("rock_neo", "Map_block_models", "Map_block_model_tbl")],
+                                 listed="# head\nMap_block_models\nTask_now\n")
+        self.assertEqual([l for l in text.splitlines() if not l.startswith("#")], ["Map_block_model_tbl", "Task_now"])
+
+    def test_ordinary_data_does_not_touch_the_list(self):
+        self.assertIsNone(self.outside_case([row("rock_neo", "D_800B51C4", "Player_pos")]))
+
+    def test_a_listed_name_cannot_be_given_to_ordinary_data(self):
+        with self.assertRaisesRegex(ValueError, "Task_now is also the name of data outside"):
+            self.outside_case([row("rock_neo", "D_800B51C4", "Task_now")], listed="Task_now\n")
 
     def test_a_name_nobody_carries_and_no_row_corrects_is_still_refused(self):
         with tempfile.TemporaryDirectory() as d:
