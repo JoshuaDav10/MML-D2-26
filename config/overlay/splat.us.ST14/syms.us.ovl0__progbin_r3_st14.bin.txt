@@ -2,3 +2,5 @@
 // The splitter would start a function at that address; the real boundaries are given instead.
 func_8010D984 = 0x8010D984; // type:func size:0xAC
 func_8010D9F8 = 0x8010D9F8; // ignore:true
+Obj_move_accel_limited = 0x801107AC; // type:func
+Effect19_fill = 0x801108F8; // type:func

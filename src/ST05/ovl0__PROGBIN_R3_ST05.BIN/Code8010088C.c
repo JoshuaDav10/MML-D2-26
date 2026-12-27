@@ -12428,7 +12428,7 @@ void func_80117FC4(void *arg0) {
 extern s16 cameraX80118090 asm("Player_pos");
 s32 rcos(s32);
 s32 rsin(s32);
-s32 func_80118D74(void *, void *);
+s32 Vec_distance2(void *, void *);
 extern s16 Player_pos_y;
 extern s16 Player_pos_z;
 extern s32 D_80138098;
@@ -12453,7 +12453,7 @@ void func_80118090(u8 *actor) {
     Camera_shot_start((ActorFixed *)target, 0x180, first - 0x500, Camera_pitch);
     *(s16 *)(actor + 0xB4) = Vec_turn_step(pos, &Player_pos, *(s16 *)(actor + 0x56), 0x80);
     Obj_anim_set(actor, 0x14, 0);
-    if ((u32)func_80118D74(&Player_pos, pos) < 0x80) {
+    if ((u32)Vec_distance2(&Player_pos, pos) < 0x80) {
         *(s32 *)(actor + 0x348) = 1;
         D_801380AC = -(rcos(angle) * 168) >> 10;
         D_80138098 = -(rsin(angle) * 168) >> 10;
@@ -12468,7 +12468,7 @@ void func_8011822C(u8 *actor) {
     u8 *player = (u8 *) &Player_work;
     s32 angle;
 
-    if (Camera_in_move() == 0 && (u32) func_80118D74(player + 0x14, actor + 0x14) >= 0x80) {
+    if (Camera_in_move() == 0 && (u32) Vec_distance2(player + 0x14, actor + 0x14) >= 0x80) {
         actor[9]++;
         *(u8 *) &Player_place_anim = 0x82;
         actor[0xF] = 0;
@@ -12491,7 +12491,7 @@ void func_8011822C(u8 *actor) {
     set:
         *(s16 *) (actor + 0x56) = Vec_heading(actor + 0x14, player + 0x14);
     }
-    if ((u32) func_80118D74(player + 0x14, actor + 0x14) < 0x80) {
+    if ((u32) Vec_distance2(player + 0x14, actor + 0x14) < 0x80) {
         ((struct { s32 v[4]; } *) (player + 0x428))->v[0] += D_80138098 << 8;
         ((struct { s32 v[4]; } *) (player + 0x428))->v[2] += D_801380AC << 8;
         Vec_fixed_to_short(player + 0x428, player + 0x438);
@@ -12774,7 +12774,7 @@ void func_80118D1C(UpdateActor *arg0) {
 s32 SquareRoot0(s32);
 
 /* 3D distance between two s16 points. */
-s32 func_80118D74(void *a, void *b) {
+s32 Vec_distance2(void *a, void *b) {
     s16 *first = a;
     s16 *second = b;
 
@@ -17142,7 +17142,7 @@ void func_80121B70(ThrownObject *object) {
 }
 
 extern s16 Player_heading;
-s32 func_80122764(ThrownObject *);
+s32 Obj_move_accel_limited(ThrownObject *);
 void func_80122858(ThrownObject *object, void *request);
 
 /* Fly a thrown object: bounce it back when hit, burst it when destroyed. */
@@ -17194,7 +17194,7 @@ move:
         obj->u = D_80132140[obj->frame].u;
         obj->v = D_80132140[obj->frame].v;
     }
-    func_80122764(obj);
+    Obj_move_accel_limited(obj);
     Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
     Vec_fixed_to_short(&obj->fixed, &obj->pos);
     if (func_801224C8(obj)) {
@@ -17295,7 +17295,7 @@ void func_801220E8(ThrownObject *obj) {
     }
     obj->prevFixed = obj->fixed;
     obj->prevPos = obj->pos;
-    func_80122764(obj);
+    Obj_move_accel_limited(obj);
     Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
     Vec_fixed_to_short(&obj->fixed, &obj->pos);
     func_801224C8(obj);
@@ -17352,7 +17352,7 @@ void func_8012237C(u8 *actor) {
 #include "stage_landing_effect.h"
 
 void Pl_shot_free(void *);
-void func_801228B0(ThrownObject *, void *);
+void Effect19_fill(ThrownObject *, void *);
 
 /* Handles what a thrown object touched this frame. On the floor it bounces at
    five eighths of its speed, or stops when it is slow. It makes its sound and
@@ -17385,7 +17385,7 @@ s16 func_801224C8(ThrownObject *object) {
                 if (effect != 0) {
                     effect->sprite = *(SpriteWords *)&object->texture;
                 }
-                func_801228B0(object, effect);
+                Effect19_fill(object, effect);
             } else {
                 Sound_call2(0xB3, &object->pos);
                 effect = Effect_alloc();
@@ -17420,7 +17420,7 @@ s16 func_801224C8(ThrownObject *object) {
    0x6000 either way and moves the 16.16 position. The s16 position is not
    updated: the last three lines copy it onto itself, as the original does.
    Declared s32 but returns nothing. */
-s32 func_80122764(ThrownObject *object) {
+s32 Obj_move_accel_limited(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);
     W4A(0x48) += W4A(0x50);
@@ -17468,7 +17468,7 @@ void func_80122858(ThrownObject *object, void *request) {
 #include "stage_drop_pos.h"
 
 /* Fills an effect request at the object's position. */
-void func_801228B0(ThrownObject *object, void *request) {
+void Effect19_fill(ThrownObject *object, void *request) {
     u8 *req = (u8 *)request;
 
     req[0] = 1;

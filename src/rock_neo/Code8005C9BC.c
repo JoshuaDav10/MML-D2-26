@@ -137,7 +137,7 @@ void func_8005CCF4(void *arg) {
     extern s32 D_80098B18;
     extern s32 Player_work;
     extern Weapon_8005CCF4 D_80089A8C[];
-    extern Level_8005CCF4 *D_80089EAC[];
+    extern Level_8005CCF4 *Weapon_level_tbl[];
     extern Sprite_8005CCF4 D_8008D610[];
     extern Sprite_8005CCF4 D_8008D624[];
     extern Sprite_8005CCF4 D_8008D638[];
@@ -179,10 +179,10 @@ void func_8005CCF4(void *arg) {
     /* Both arms are the same. The test leaves no instructions and only keeps the two
        constants in registers of their own, ahead of the weapon number. */
     if (left != 0) {
-        table = D_80089EAC;
+        table = Weapon_level_tbl;
         none = 0x7FFF;
     } else {
-        table = D_80089EAC;
+        table = Weapon_level_tbl;
         none = 0x7FFF;
     }
     weapon = *(s8 *)(player + 0x170);

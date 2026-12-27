@@ -2,10 +2,10 @@
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
    holds for the shot's mode (byte 8). */
-void func_800D8804(u8 *shot) {
-    extern void (*W_800D90EC[])();
+void Weapon_shot_run(u8 *shot) {
+    extern void (*Weapon12_shield_mode_tbl[])();
 
-    W_800D90EC[shot[8]](shot);
+    Weapon12_shield_mode_tbl[shot[8]](shot);
 }
 
 
@@ -16,26 +16,26 @@ typedef struct { s32 x, y, z, w; } Fix_800D8840;
 /* First frame of weapon 12 (the Shield Arm): aims it along the camera's pitch and the player's
    heading, starts it 4 frames of travel ahead of the muzzle, sizes it by the weapon's special
    level, and plays sound 0x134. */
-void func_800D8840(u8 *shot) {
+void Weapon12_shield_init(u8 *shot) {
     extern void Homing_slot_free();
     extern s16 Camera_aim_pitch();
     extern void RotMatrixYXZ();
     extern void ScaleMatrix();
     extern void ApplyMatrix();
     extern void Obj_model_set();
-    extern void func_800D8D74();
+    extern void Weapon12_shield_hit_add();
     extern void Sound_call2();
     extern u8 D_800B5708;
     extern u16 Player_heading;
     extern Sv_800D8840 D_800B5578;
-    extern u8 W_800D9080[];
-    extern s32 W_800D908C[];
+    extern u8 Weapon12_shield_box[];
+    extern s32 Weapon12_shield_scale_tbl[];
     Sv_800D8840 dir;
     Sv_800D8840 muzzle;
     Vec_800D8840 vec;
     u8 *matrix;
 
-    *(u8 **)(shot + 0x78) = W_800D9080;
+    *(u8 **)(shot + 0x78) = Weapon12_shield_box;
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
     *(s32 *)(shot + 0xC4) = 0;
@@ -49,7 +49,7 @@ void func_800D8840(u8 *shot) {
     dir.vy = Player_heading & 0xFFF;
     dir.vz = 0;
     RotMatrixYXZ(&dir, matrix);
-    vec.vx = vec.vy = vec.vz = W_800D908C[*(s8 *)(shot + 0xF)];
+    vec.vx = vec.vy = vec.vz = Weapon12_shield_scale_tbl[*(s8 *)(shot + 0xF)];
     ScaleMatrix(matrix, &vec);
     dir.vx = 0;
     dir.vy = 0;
@@ -69,7 +69,7 @@ void func_800D8840(u8 *shot) {
     *(Sv_800D8840 *)(shot + 0x2C) = *(Sv_800D8840 *)(shot + 0x14);
     *(s32 *)(shot + 0xB4) = 0x2808080;
     Obj_model_set(shot, 0);
-    func_800D8D74(shot);
+    Weapon12_shield_hit_add(shot);
     Sound_call2(0x134, shot + 0x14);
     shot[8]++;
 }
@@ -85,21 +85,21 @@ typedef struct { s32 x, y, z, w; } Vector_800D8A88;
  * (the main program then makes the player invincible), and bits 0 and 1 when this shot's own hit words
  * show flags 0x0C000000 (bit 1 pushes the player back). Ends with sound 0x135.
  */
-void func_800D8A88(u8 *shot) {
-    u8 func_800D8D28();
-    u8 func_800D8E8C();
+void Weapon12_shield_step(u8 *shot) {
+    u8 Weapon_fire_stop_check();
+    u8 Weapon12_shot_near_check();
     void Sound_call2();
     void Pl_shot_free();
     s32 Camera_aim_pitch();
     void RotMatrixYXZ();
     void ScaleMatrix();
     void ApplyMatrix();
-    void func_800D8D74();
+    void Weapon12_shield_hit_add();
     extern u8 D_800B55FC[];
     extern s16 D_800B570A[];
     extern u16 Player_heading;
     extern Short4_800D8A88 D_800B5578;
-    extern s32 W_800D908C[];
+    extern s32 Weapon12_shield_scale_tbl[];
     Short4_800D8A88 angle;
     Short4_800D8A88 muzzle;
     Vector_800D8A88 vec;
@@ -108,12 +108,12 @@ void func_800D8A88(u8 *shot) {
     s16 ammo;
 
     model_part = shot + 0x88;
-    if (func_800D8D28(shot) == 0) {
+    if (Weapon_fire_stop_check(shot) == 0) {
         *(u32 *)(shot + 0xB4) = 0x2808080;
         if (*(u32 *)(shot + 0xC4) & 0x0C000000) {
             *(u32 *)(shot + 0xB4) = 0x2E0E0E0;
             D_800B55FC[0] |= 3;
-        } else if (func_800D8E8C(shot) != 0) {
+        } else if (Weapon12_shot_near_check(shot) != 0) {
             D_800B55FC[0] |= 1;
         }
         ammo = D_800B570A[0];
@@ -133,7 +133,7 @@ running:
     angle.y = Player_heading & 0xFFF;
     angle.z = 0;
     RotMatrixYXZ(&angle, matrix);
-    vec.x = vec.y = vec.z = W_800D908C[*(s8 *)(shot + 0xF)];
+    vec.x = vec.y = vec.z = Weapon12_shield_scale_tbl[*(s8 *)(shot + 0xF)];
     ScaleMatrix(matrix, &vec);
     angle.x = 0;
     angle.y = 0;
@@ -151,14 +151,14 @@ running:
     *(u16 *)(model_part + 0x28) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
     *(Fixed4_800D8A88 *)(shot + 0x34) = *(Fixed4_800D8A88 *)(shot + 0x1C);
     *(Short4_800D8A88 *)(shot + 0x2C) = *(Short4_800D8A88 *)(shot + 0x14);
-    func_800D8D74(shot);
+    Weapon12_shield_hit_add(shot);
 }
 
 /*
  * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and an arm of the
  * player is still busy firing, else 1.
  */
-s32 func_800D8D28(void) {
+s32 Weapon_fire_stop_check(void) {
     s32 func_8004324C();
     extern u8 Player_work[];
     extern u16 D_800B52CC;
@@ -174,16 +174,16 @@ void Hit_sphere_add();
 
 /* Adds two hit spheres at one point 4 frames of travel ahead: one in group 0 with attack value 1 and
    one in group 0x4000, sized by the byte at 0xF; then clears the hit words. It draws nothing. */
-void func_800D8D74(u8 *shot)
+void Weapon12_shield_hit_add(u8 *shot)
 {
-    extern s32 W_800D90AC[];
+    extern s32 Weapon12_shield_radius_tbl[];
     s16 point[4];
 
     point[0] = (*(s32 *)(shot + 0x1C) + (*(s16 *)(shot + 0x44) << 10)) >> 16;
     point[1] = (*(s32 *)(shot + 0x20) + (*(s16 *)(shot + 0x46) << 10)) >> 16;
     point[2] = (*(s32 *)(shot + 0x24) + (*(s16 *)(shot + 0x48) << 10)) >> 16;
-    Hit_sphere_add(point, W_800D90AC[*(s8 *)(shot + 0xF)], 0, 0, shot[1], shot + 0xC4, 0x2000001, 0, 0x80);
-    Hit_sphere_add(point, W_800D90AC[*(s8 *)(shot + 0xF)], 0, 0x4000, shot[1], shot + 0xBC, 0x28000001, 0, 0x80);
+    Hit_sphere_add(point, Weapon12_shield_radius_tbl[*(s8 *)(shot + 0xF)], 0, 0, shot[1], shot + 0xC4, 0x2000001, 0, 0x80);
+    Hit_sphere_add(point, Weapon12_shield_radius_tbl[*(s8 *)(shot + 0xF)], 0, 0x4000, shot[1], shot + 0xBC, 0x28000001, 0, 0x80);
     *(s32 *)(shot + 0xBC) = 0;
     *(s32 *)(shot + 0xC0) = 0;
     *(s32 *)(shot + 0xC4) = 0;
@@ -196,11 +196,11 @@ typedef struct { s8 active; u8 pad1[0x13]; Sv_800D8E8C pos; u8 pad1C[0xF0]; } Ob
 
 /* 1 if a live record of Shot_pool is within 1000 units of the player and inside an arc around the
    player's heading; the byte at 0xF sets how wide the arc is. */
-s32 func_800D8E8C(u8 *shot) {
+s32 Weapon12_shot_near_check(u8 *shot) {
     extern Object_800D8E8C Shot_pool[];
     extern Sv_800D8E8C Player_pos;
     extern Sv_800D8E8C D_800B5204;
-    extern s32 W_800D90CC[];
+    extern s32 Weapon12_shield_arc_tbl[];
     extern s32 ratan2();
     Sv_800D8E8C player_pos;
     Sv_800D8E8C player_rot;
@@ -215,7 +215,7 @@ s32 func_800D8E8C(u8 *shot) {
 
     player_pos = Player_pos;
     player_rot = D_800B5204;
-    half_arc = W_800D90CC[*(s8 *)(shot + 0xF)];
+    half_arc = Weapon12_shield_arc_tbl[*(s8 *)(shot + 0xF)];
     for (i = 0; i < 0x20; i++) {
         object = &Shot_pool[i];
         if (object->active == 0) {

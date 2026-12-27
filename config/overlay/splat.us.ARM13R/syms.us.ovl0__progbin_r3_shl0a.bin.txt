@@ -2,9 +2,14 @@
 // (tools/maspx, ASPSX_REGFIRST_SYM_PREFIXES) orders the operands of an indexed load by the
 // symbol's name, and D_800D is on its list for the main program's sake. In a weapon
 // program every such load has the other order. Real names replace these in time.
-W_800D8F04 = 0x800D8F04;
-W_800D8F10 = 0x800D8F10;
+Weapon10_bomb_box = 0x800D8F04;
+Weapon10_radius_tbl = 0x800D8F10;
 W_800D8F20 = 0x800D8F20;
-W_800D8F40 = 0x800D8F40;
+Weapon10_frame_uv_tbl = 0x800D8F40;
 W_800D8F41 = 0x800D8F41;
-W_800D8F50 = 0x800D8F50;
+Weapon10_bomb_mode_tbl = 0x800D8F50;
+Weapon_shot_run_queued = 0x800D8804; // type:func
+Weapon10_bomb_init = 0x800D8854; // type:func
+Weapon10_bomb_fly = 0x800D8A88; // type:func
+Weapon10_blast_ring_spawn = 0x800D8BE8; // type:func
+Weapon10_bomb_hit_add = 0x800D8E48; // type:func

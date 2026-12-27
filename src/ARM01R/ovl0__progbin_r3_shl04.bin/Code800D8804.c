@@ -2,25 +2,25 @@
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
    holds for the shot's mode (byte 8). */
-void func_800D8804(u8 *shot) {
-    extern void (*W_800D8C44[])();
+void Weapon_shot_run(u8 *shot) {
+    extern void (*Weapon4_shot_mode_tbl[])();
 
-    W_800D8C44[shot[8]](shot);
+    Weapon4_shot_mode_tbl[shot[8]](shot);
 }
 
 /* First frame of weapon 4 (the Drill Arm): gives back the homing slot named at
    0xD, clears the turn counter at 0xB, goes to mode 1, adds the first attack
    capsule and starts sound 0x123. */
-void func_800D8840(u8 *shot) {
+void Weapon4_shot_init(u8 *shot) {
     extern void Homing_slot_free();
-    extern void func_800D89F8();
+    extern void Weapon4_shot_hit_add();
     extern void Sound_call2();
     s32 unused[6];
 
     Homing_slot_free(*(s8 *)(shot + 0xD));
     shot[0xB] = 0;
     shot[8]++;
-    func_800D89F8(shot);
+    Weapon4_shot_hit_add(shot);
     Sound_call2(0x123, shot + 0x14);
 }
 
@@ -28,9 +28,9 @@ void Sound_call();
 void Pl_shot_free();
 u8 *Obj_work_get();
 s32 Shot_hit_check();
-void func_800D89F8();
+void Weapon4_shot_hit_add();
 void func_800D8ADC();
-void func_800D8AE4();
+void Weapon4_drill_place();
 extern u8 D_80089AB6;
 
 /* One frame of weapon 4's shot, the drill, which stays on the arm. Its
@@ -40,7 +40,7 @@ extern u8 D_80089AB6;
    the arm's frame has not passed the weapon's cool-down frame and the arm is
    still out, it turns the arm part another eighth and adds the attack again.
    Else it starts sound 0x124 (not after a weapon change) and frees the shot. */
-void func_800D8894(u8 *shot) {
+void Weapon4_shot_hold(u8 *shot) {
     u8 pad0[32];
     s16 turn[4];
     u8 *owner;
@@ -72,9 +72,9 @@ launch:
     turn[0] = 0;
     turn[1] = (shot[0xB] & 7) << 9;
     turn[2] = 0;
-    func_800D8AE4(owner, turn);
+    Weapon4_drill_place(owner, turn);
     shot[0xB]--;
-    func_800D89F8(shot);
+    Weapon4_shot_hit_add(shot);
 }
 
 extern u8 Player_work[];
@@ -85,7 +85,7 @@ u8 *Obj_work_get(s32);
 /* Adds this frame's attack of weapon 4's shot: a capsule from the owner's muzzle
    (0x3C8), radius 0x14, to a point four steps further along the line from 0x3C0,
    radius 8. It then clears the shot's hit words (0xC4) for this frame's test. */
-void func_800D89F8(u8 *shot)
+void Weapon4_shot_hit_add(u8 *shot)
 {
     s32 attack = Weapon_attack_get(Player_work, 4);
     u8 *owner = Obj_work_get(*(s8 *)(shot + 0xC));
@@ -111,7 +111,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Mat_800D8AE4;
    the record by `angles`, puts it at the point the offset at 0x20 of D_800DD600
    reaches from 0x3C0, and stores it at 0x248; the position is also kept at
    0x3C8, which the shot uses as its muzzle. */
-void func_800D8AE4(u8 *owner, void *angles) {
+void Weapon4_drill_place(u8 *owner, void *angles) {
     extern u8 *D_800DD600;
     extern void ApplyMatrix();
     extern void RotMatrix();

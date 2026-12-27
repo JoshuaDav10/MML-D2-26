@@ -1,3 +1,5 @@
 D_800B5321 = 0x800B5321;
 func_8010D928 = 0x8010D928; // type:func size:0x10C
 func_8010D9F8 = 0x8010D9F8; // ignore:true
+Obj_move_accel_limited = 0x80102C7C; // type:func
+Effect19_fill = 0x80102DC8; // type:func

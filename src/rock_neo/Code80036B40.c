@@ -246,7 +246,7 @@ s32 Shot_weapon_ready(void) {
 void Weapon_slots_reset(u8 *actor) {
     typedef struct { u8 attack_level; s8 bullet_level; u8 dist_repeat_special[3]; u8 pad5; u16 ammo; } Slot_80037534;
     typedef struct { u16 unk0; u16 ammo; u16 unk4[2]; } Level_80037534;
-    extern u8 *D_80089EAC[];
+    extern u8 *Weapon_level_tbl[];
     Slot_80037534 *slot = (Slot_80037534 *)(actor + 0x4F4);
     s32 i;
 
@@ -256,7 +256,7 @@ void Weapon_slots_reset(u8 *actor) {
         slot->dist_repeat_special[0] = 0;
         slot->dist_repeat_special[1] = 0;
         slot->dist_repeat_special[2] = 0;
-        slot->ammo = ((Level_80037534 *)D_80089EAC[i])[slot->bullet_level].ammo;
+        slot->ammo = ((Level_80037534 *)Weapon_level_tbl[i])[slot->bullet_level].ammo;
     }
 }
 
@@ -265,12 +265,12 @@ void Weapon_slots_reset(u8 *actor) {
 void Weapon_ammo_refill(void) {
     typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;
     extern u8 Player_work[];
-    extern u8 *D_80089EAC[];
+    extern u8 *Weapon_level_tbl[];
     s32 weapon;
     u8 *slot;
 
     weapon = ((Pl_80037594 *)Player_work)->weapon;
     slot = Player_work + weapon * 8;
-    *(u16 *)(slot + 0x4FA) = *(u16 *)(D_80089EAC[weapon] + *(s8 *)(slot + 0x4F5) * 8 + 2);
+    *(u16 *)(slot + 0x4FA) = *(u16 *)(Weapon_level_tbl[weapon] + *(s8 *)(slot + 0x4F5) * 8 + 2);
 }
 

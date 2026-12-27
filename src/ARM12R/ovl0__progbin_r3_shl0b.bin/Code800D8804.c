@@ -4,12 +4,12 @@
    the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
-void func_800D8804(void *record) {
-    extern s32 W_800D8F88[];
+void Weapon_shot_run_queued(void *record) {
+    extern s32 Weapon11_mine_mode_tbl[];
     void func_80051BAC();
     u8 *shot = record;
 
-    ((void (*)())W_800D8F88[shot[8]])(shot);
+    ((void (*)())Weapon11_mine_mode_tbl[shot[8]])(shot);
     func_80051BAC(shot);
 }
 
@@ -23,7 +23,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8854;
  * 0x200, gives it 240 frames to lie on the floor, keeps the weapon's attack level and attack value,
  * loads its model, adds its first attack and plays sound 0x132.
  */
-void func_800D8854(u8 *shot) {
+void Weapon11_mine_init(u8 *shot) {
     void Homing_slot_free();
     s32 Weapon_attack_get();
     void RotMatrixYXZ();
@@ -32,7 +32,7 @@ void func_800D8854(u8 *shot) {
     void Obj_model_set();
     void Sound_call2();
     extern u8 Player_work[];
-    extern u8 W_800D8F7C[];
+    extern u8 Weapon11_mine_box[];
     u8 *matrix = shot + 0x8C;
     Short4_800D8854 angle;
     Vector_800D8854 vec;
@@ -40,7 +40,7 @@ void func_800D8854(u8 *shot) {
     s32 x, y, z;
 
     Homing_slot_free(*(s8 *)(shot + 0xD));
-    *(u8 **)(shot + 0x78) = W_800D8F7C;
+    *(u8 **)(shot + 0x78) = Weapon11_mine_box;
     shot[0x74] = 1;
     *(s32 *)(shot + 0xCC) = 0xF0;
     shot[0] |= 6;
@@ -91,7 +91,7 @@ void func_800D8854(u8 *shot) {
         *(u32 *)(shot + 0xB4) = 0x808080;
     }
     Obj_model_set(shot, 0);
-    func_800D8E64(shot, 0x4000);
+    Weapon11_mine_hit_add(shot, 0x4000);
     Sound_call2(0x132, shot + 0x14);
     shot[8] = 1;
 }
@@ -102,17 +102,17 @@ s32 func_80048C60();
 s32 func_8004B414();
 void func_8004AC8C();
 void Pl_shot_free();
-void func_800D8EF4();
-void func_800D8E64();
+void Weapon11_blast_spawn();
+void Weapon11_mine_hit_add();
 
 /* Mode 1, the throw: falls and bounces off walls. It blows up when it touches an object or leaves the
    map. Mode 2 follows once it lands (map bit 0x1000) or cannot get free of the map. */
-void func_800D8AAC(u8 *shot)
+void Weapon11_mine_fall(u8 *shot)
 {
     s32 map_hit;
 
     if (Shot_hit_check(shot, 0) == 0x7FFF || *(s16 *)(shot + 0x7C) != 0 || func_80048C60(shot + 0x14) == 0) {
-        func_800D8EF4(shot);
+        Weapon11_blast_spawn(shot);
         Pl_shot_free(shot);
         return;
     }
@@ -136,7 +136,7 @@ void func_800D8AAC(u8 *shot)
         shot[0x74] = 0;
         shot[8] = 2;
     }
-    func_800D8E64(shot, 0x4000);
+    Weapon11_mine_hit_add(shot, 0x4000);
 }
 
 typedef struct { s32 x, y, z, w; } Fix_800D8C1C;
@@ -145,12 +145,12 @@ typedef struct { s16 x, y, z, w; } Pos_800D8C1C;
 /* Mode 2, lying on the floor: keeps the height of the floor under it and takes the map's trigger
    there. It blows up when an object touches it; after the count at 0xCC it goes to mode 3 for 60
    frames. */
-void func_800D8C1C(u8 *shot) {
+void Weapon11_mine_wait(u8 *shot) {
     extern s32 func_80048E6C();
     extern void func_80050C2C();
 
     if (Shot_hit_check(shot, 0) == 0x7FFF) {
-        func_800D8EF4(shot);
+        Weapon11_blast_spawn(shot);
         Pl_shot_free(shot);
         return;
     }
@@ -167,7 +167,7 @@ void func_800D8C1C(u8 *shot) {
         *(s32 *)(shot + 0xCC) = 0x3C;
         shot[8] = 3;
     }
-    func_800D8E64(shot, 0x6000);
+    Weapon11_mine_hit_add(shot, 0x6000);
 }
 
 typedef struct { s32 x, y, z, w; } Fixed4_800D8D14;
@@ -190,7 +190,7 @@ typedef struct {
  * Mode 3, about to go off: flashes and sounds 0x133 on some frames, and blows up when its count at
  * 0xCC runs out or an object touches it.
  */
-void func_800D8D14(Shot_800D8D14 *shot) {
+void Weapon11_mine_blink(Shot_800D8D14 *shot) {
     void func_80050C2C();
     s32 func_80048E6C();
     void Sound_call2();
@@ -227,18 +227,18 @@ void func_800D8D14(Shot_800D8D14 *shot) {
     }
     if (--*timer == 0) {
     end:
-        func_800D8EF4(shot);
+        Weapon11_blast_spawn(shot);
         Pl_shot_free(shot);
         return;
     }
-    func_800D8E64(shot, 0x6000);
+    Weapon11_mine_hit_add(shot, 0x6000);
 }
 
 void Hit_sphere_add();
 
 /* Adds this frame's hit sphere 40 units above the shot, in the given hit group and with the attack
    value kept at 0xD4; then clears the hit words. It draws nothing. */
-void func_800D8E64(u8 *shot, s32 group)
+void Weapon11_mine_hit_add(u8 *shot, s32 group)
 {
     s16 point[4];
 
@@ -256,9 +256,9 @@ typedef struct { s16 x, y, z, w; } Pos_800D8EF4;
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's position; the attack level
    kept at 0xD0 picks the byte at 0xD, the row of the blast's size and attack in the main program. */
-void func_800D8EF4(u8 *shot) {
+void Weapon11_blast_spawn(u8 *shot) {
     extern u8 *Effect_alloc();
-    extern u8 W_800D8F98[];
+    extern u8 Weapon11_blast_row_tbl[];
     u8 *effect = Effect_alloc();
 
     if (effect != 0) {
@@ -266,7 +266,7 @@ void func_800D8EF4(u8 *shot) {
         effect[2] = 0x80;
         effect[3] = 2;
         effect[0xC] = 1;
-        effect[0xD] = W_800D8F98[*(s32 *)(shot + 0xD0)];
+        effect[0xD] = Weapon11_blast_row_tbl[*(s32 *)(shot + 0xD0)];
         effect[0xE] = 1;
         *(Pos_800D8EF4 *)(effect + 0x38) = *(Pos_800D8EF4 *)(shot + 0x14);
     }

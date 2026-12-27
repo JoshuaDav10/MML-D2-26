@@ -4,12 +4,12 @@
    the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
-void func_800D8804(void *record) {
-    extern s32 W_800D9014[];
+void Weapon_shot_run_queued(void *record) {
+    extern s32 Weapon2_shot_mode_tbl[];
     void func_80051BAC();
     u8 *shot = record;
 
-    ((void (*)())W_800D9014[shot[8]])(shot);
+    ((void (*)())Weapon2_shot_mode_tbl[shot[8]])(shot);
     func_80051BAC(shot);
 }
 
@@ -20,10 +20,10 @@ void ScaleMatrix(void *, void *);
 void Obj_model_set(void *, s32);
 void Sound_call2(s32, void *);
 s32 rand(void);
-void func_800D8F08(u8 *actor, s32 variant);
+void Weapon2_shot_effect_spawn(u8 *actor, s32 variant);
 void ApplyMatrix(void *, void *, void *);
 extern s8 D_800B56B7, D_800B56B8;
-extern u8 W_800D9008[];
+extern u8 Weapon2_shot_box[];
 void Homing_slot_free(s32);
 s32 Weapon_range_get(void *, s32);
 s32 Camera_aim_pitch(void);
@@ -83,7 +83,7 @@ typedef struct {
    tree (the middle value first).
    The order of the first five statements and of the three stores into `dir`
    is the original's: both show in the order of the instructions. */
-void func_800D8854(Shot_800D8854 *shot) {
+void Weapon2_shot_init(Shot_800D8854 *shot) {
     Vec16_800D8854 rot;
     Vec32_800D8854 dir;
     u8 *matrix;
@@ -91,7 +91,7 @@ void func_800D8854(Shot_800D8854 *shot) {
     shot->flags |= 6;
     shot->xC4 = 0;
     shot->xC8 = 0;
-    shot->x78 = W_800D9008;
+    shot->x78 = Weapon2_shot_box;
     shot->x6 |= 0x20;
     if (shot->opts & 0x40) {
         rot.x = shot->pitch;
@@ -154,8 +154,8 @@ void func_800D8854(Shot_800D8854 *shot) {
     Obj_model_set(shot, 0);
     shot->xB = Weapon_range_get(Player_work, 2);
     shot->routine++;
-    func_800D8F08(shot, 0);
-    func_800D8DC4(shot);
+    Weapon2_shot_effect_spawn(shot, 0);
+    Weapon2_shot_hit_add(shot);
     Sound_call2(0x120, &shot->pos);
 }
 
@@ -167,7 +167,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D8C4C;
    keeps the old position, counts down the life at 0xB (freed without an effect
    when that was 0), moves by its velocity and adds its attack. Bit 0x40 of
    byte 3 means the record is from the shot pool, not the player's. */
-void func_800D8C4C(u8 *shot) {
+void Weapon2_shot_fly(u8 *shot) {
     s32 Shot_hit_check();
     void Shot_free();
     void Pl_shot_free();
@@ -179,7 +179,7 @@ void func_800D8C4C(u8 *shot) {
         } else {
             Pl_shot_free(shot);
         }
-        func_800D8F08(shot, 1);
+        Weapon2_shot_effect_spawn(shot, 1);
         return;
     }
     *(Fixed4_800D8C4C *)(shot + 0x34) = *(Fixed4_800D8C4C *)(shot + 0x1C);
@@ -201,7 +201,7 @@ void func_800D8C4C(u8 *shot) {
         }
         return;
     }
-    func_800D8DC4(shot);
+    Weapon2_shot_hit_add(shot);
 }
 
 extern s8 D_800B5321;
@@ -214,7 +214,7 @@ void Hit_capsule_add();
    at D_800B5321 is 0. A shot with bit 0x40 of byte 3 uses its own value and hit
    mask; else the mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
    when it is. */
-void func_800D8DC4(u8 *shot)
+void Weapon2_shot_hit_add(u8 *shot)
 {
     s16 ahead[4];
     s32 attack = Weapon_attack_get(Player_work, 2);
@@ -239,7 +239,7 @@ void func_800D8DC4(u8 *shot)
    sideways angle (yaw plus or minus a quarter turn, or 0xFFFF for none) picked
    by byte 3 of the shot. `variant` is 0 when the shot is fired and 1 when it
    hits. Probably the ejected casing or the sparks. */
-void func_800D8F08(u8 *shot, s32 variant) {
+void Weapon2_shot_effect_spawn(u8 *shot, s32 variant) {
     extern u8 *Effect_alloc();
     u8 *effect = Effect_alloc();
 

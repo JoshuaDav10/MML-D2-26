@@ -4,12 +4,12 @@
    the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
-void func_800D8804(void *record) {
-    extern s32 W_800D8F50[];
+void Weapon_shot_run_queued(void *record) {
+    extern s32 Weapon10_bomb_mode_tbl[];
     void func_80051BAC();
     u8 *shot = record;
 
-    ((void (*)())W_800D8F50[shot[8]])(shot);
+    ((void (*)())Weapon10_bomb_mode_tbl[shot[8]])(shot);
     func_80051BAC(shot);
 }
 
@@ -25,7 +25,7 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
  * speed and gravity 0x200. The weapon's attack level picks its sprite word and radius; every level
  * has the same. Adds its first attack and plays sound 0x12F.
  */
-void func_800D8854(u8 *shot) {
+void Weapon10_bomb_init(u8 *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
     s32 Weapon_range_get();
@@ -33,8 +33,8 @@ void func_800D8854(u8 *shot) {
     void ApplyMatrix();
     void Sound_call2();
     extern u8 Player_work[];
-    extern u8 W_800D8F04[];
-    extern u16 W_800D8F10[];
+    extern u8 Weapon10_bomb_box[];
+    extern u16 Weapon10_radius_tbl[];
     extern s32 W_800D8F20[];
     extern s8 D_800B56F4;
     Short4_800D8854 dir;
@@ -48,7 +48,7 @@ void func_800D8854(u8 *shot) {
     Homing_slot_free(*(s8 *)(shot + 0xD));
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
-    *(u8 **)(shot + 0x78) = W_800D8F04;
+    *(u8 **)(shot + 0x78) = Weapon10_bomb_box;
     dir.x = Camera_aim_pitch() - 0x80;
     dir.y = *(u16 *)(shot + 0x64) & 0xFFF;
     dir.z = 0;
@@ -78,27 +78,27 @@ void func_800D8854(u8 *shot) {
     *(Short4_800D8854 *)(shot + 0x2C) = *(Short4_800D8854 *)(shot + 0x14);
     shot[0x96] = 0;
     shot[0x97] = 0;
-    *(u16 *)(shot + 0x98) = W_800D8F10[D_800B56F4];
+    *(u16 *)(shot + 0x98) = Weapon10_radius_tbl[D_800B56F4];
     *(s16 *)(shot + 0x7C) = 0;
     shot[0xB] = 0;
     shot[9] = 0;
     shot[8]++;
-    func_800D8E48(shot);
+    Weapon10_bomb_hit_add(shot);
     Sound_call2(0x12F, shot + 0x14);
 }
 
 #include "stage_a3_vec.h"
 s32 Shot_hit_check();
-void func_800D8BE8();
+void Weapon10_blast_ring_spawn();
 void Sound_call2();
 void Pl_shot_free();
-void func_800D8E48();
+void Weapon10_bomb_hit_add();
 
 /* One frame of the bomb: blows up with sound 0x130 when it hits an object or the map; else falls
    on, steps the sprite through eight frame byte pairs and hits along its path. */
-void func_800D8A88(u8 *shot)
+void Weapon10_bomb_fly(u8 *shot)
 {
-    extern struct { u8 first; u8 second; } W_800D8F40[];
+    extern struct { u8 first; u8 second; } Weapon10_frame_uv_tbl[];
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
     s32 hit;
     s32 pair_no;
@@ -108,9 +108,9 @@ void func_800D8A88(u8 *shot)
         /* Both arms are the same call. The original keeps the hit result in a
            register of its own, which this second test of it gives. */
         if (hit == 0x7FFF) {
-            func_800D8BE8(shot);
+            Weapon10_blast_ring_spawn(shot);
         } else {
-            func_800D8BE8(shot);
+            Weapon10_blast_ring_spawn(shot);
         }
         Sound_call2(0x130, shot + 0x14);
         Pl_shot_free(shot);
@@ -126,17 +126,17 @@ void func_800D8A88(u8 *shot)
     *(u16 *)(shot + 0x92) = *(u16 *)(shot + 0x16) = *(u16 *)(shot + 0x22);
     *(u16 *)(shot + 0x94) = *(u16 *)(shot + 0x18) = *(u16 *)(shot + 0x26);
     pair_no = ++shot[0xB] & 7;
-    hit = W_800D8F40[pair_no].first;
+    hit = Weapon10_frame_uv_tbl[pair_no].first;
     shot[0x96] = hit;
-    shot[0x97] = W_800D8F40[pair_no].second;
-    func_800D8E48(shot);
+    shot[0x97] = Weapon10_frame_uv_tbl[pair_no].second;
+    Weapon10_bomb_hit_add(shot);
 }
 
 typedef struct { s16 x, y, z, w; } Pos_800D8BE8;
 
 /* Makes the blasts: one at the shot and a ring of 4 around it, or with an attack level above 0
    a different middle one and a wider ring of 8. */
-void func_800D8BE8(u8 *shot) {
+void Weapon10_blast_ring_spawn(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s32 rcos();
     extern s32 rsin();
@@ -201,7 +201,7 @@ void Hit_capsule_add();
    set byte at 0xC changes the hit group to 0x6000. The attack is read for weapon 1 (the MegaMan
    Buster), although this program takes its range for weapon 10: probably a slip of the original. It
    draws nothing. */
-void func_800D8E48(u8 *shot)
+void Weapon10_bomb_hit_add(u8 *shot)
 {
     s32 radius = *(u16 *)(shot + 0x98);
     s32 attack = Weapon_attack_get(Player_work, 1);

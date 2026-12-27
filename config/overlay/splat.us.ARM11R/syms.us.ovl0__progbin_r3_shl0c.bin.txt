@@ -2,8 +2,14 @@
 // (tools/maspx, ASPSX_REGFIRST_SYM_PREFIXES) orders the operands of an indexed load by the
 // symbol's name, and D_800D is on its list for the main program's sake. In a weapon
 // program every such load has the other order. Real names replace these in time.
-W_800D9080 = 0x800D9080;
-W_800D908C = 0x800D908C;
-W_800D90AC = 0x800D90AC;
-W_800D90CC = 0x800D90CC;
-W_800D90EC = 0x800D90EC;
+Weapon12_shield_box = 0x800D9080;
+Weapon12_shield_scale_tbl = 0x800D908C;
+Weapon12_shield_radius_tbl = 0x800D90AC;
+Weapon12_shield_arc_tbl = 0x800D90CC;
+Weapon12_shield_mode_tbl = 0x800D90EC;
+Weapon_shot_run = 0x800D8804; // type:func
+Weapon12_shield_init = 0x800D8840; // type:func
+Weapon12_shield_step = 0x800D8A88; // type:func
+Weapon_fire_stop_check = 0x800D8D28; // type:func
+Weapon12_shield_hit_add = 0x800D8D74; // type:func
+Weapon12_shot_near_check = 0x800D8E8C; // type:func

@@ -2,8 +2,20 @@
 // (tools/maspx, ASPSX_REGFIRST_SYM_PREFIXES) orders the operands of an indexed load by the
 // symbol's name, and D_800D is on its list for the main program's sake. In a weapon
 // program every such load has the other order. Real names replace these in time.
-W_800D95B0 = 0x800D95B0;
-W_800D95BC = 0x800D95BC;
+Weapon5_shot_box = 0x800D95B0;
+Weapon5_frame_uv_tbl = 0x800D95BC;
 W_800D95C0 = 0x800D95C0;
-W_800D95EC = 0x800D95EC;
-W_800D9600 = 0x800D9600;
+Weapon5_shot_mode_tbl = 0x800D95EC;
+Weapon5_player_distance = 0x800D9600;
+Weapon5_shot_run = 0x800D8804; // type:func
+Weapon5_shot_init = 0x800D8928; // type:func
+Weapon5_shot_fly = 0x800D8B90; // type:func
+Weapon5_shot_blast = 0x800D8D60; // type:func
+Weapon5_shot_fuse = 0x800D8DF4; // type:func
+Weapon5_shot_show = 0x800D8FEC; // type:func
+Weapon5_shot_bounce = 0x800D90B0; // type:func
+Obj_move_accel_limited = 0x800D935C; // type:func
+Weapon5_blast_fill = 0x800D9450; // type:func
+Weapon5_player_distance_store = 0x800D94C0; // type:func
+Vec_distance2 = 0x800D9508; // type:func
+Effect19_fill = 0x800D9574; // type:func

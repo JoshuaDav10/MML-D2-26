@@ -2,16 +2,34 @@
 // (tools/maspx, ASPSX_REGFIRST_SYM_PREFIXES) orders the operands of an indexed load by the
 // symbol's name, and D_800D is on its list for the main program's sake. In a weapon
 // program every such load has the other order. Real names replace these in time.
-W_800D96F8 = 0x800D96F8;
-W_800D9704 = 0x800D9704;
-W_800D9724 = 0x800D9724;
+Weapon9_shot_box = 0x800D96F8;
+Weapon9_wave_attack_tbl = 0x800D9704;
+Weapon9_frame_uv_tbl = 0x800D9724;
 W_800D9725 = 0x800D9725;
-W_800D9730 = 0x800D9730;
-W_800D973C = 0x800D973C;
-W_800D9744 = 0x800D9744;
-W_800D9750 = 0x800D9750;
-W_800D9758 = 0x800D9758;
-W_800D9778 = 0x800D9778;
+Weapon9_part_tbl = 0x800D9730;
+Weapon9_blade_mode_tbl = 0x800D973C;
+Weapon9_wave_mode_tbl = 0x800D9744;
+Weapon9_sprite_mode_tbl = 0x800D9750;
+Weapon9_blade_length_tbl = 0x800D9758;
+Weapon9_blade_radius_tbl = 0x800D9778;
 W_800D9798 = 0x800D9798;
 W_800D979C = 0x800D979C;
-W_800D97D8 = 0x800D97D8;
+Weapon9_near_radius_tbl = 0x800D97D8;
+Weapon9_run = 0x800D8804; // type:func
+Weapon9_blade_run = 0x800D8848; // type:func
+Weapon9_blade_init = 0x800D8884; // type:func
+Weapon9_blade_step = 0x800D896C; // type:func
+Weapon9_wave_run = 0x800D8A5C; // type:func
+Weapon9_wave_init = 0x800D8A98; // type:func
+Weapon9_wave_fly = 0x800D8C64; // type:func
+Weapon9_wave_fade = 0x800D8D68; // type:func
+Weapon9_sprite_run = 0x800D8E2C; // type:func
+Weapon9_sprite_init = 0x800D8E68; // type:func
+Weapon9_sprite_step = 0x800D8EDC; // type:func
+Weapon9_blade_hit_add = 0x800D8F50; // type:func
+Weapon9_near_hit_add = 0x800D922C; // type:func
+Weapon9_wave_hit_add = 0x800D9398; // type:func
+Weapon9_wave_spawn = 0x800D942C; // type:func
+Weapon9_sprite_spawn = 0x800D947C; // type:func
+Weapon9_blade_pos_set = 0x800D9570; // type:func
+Weapon9_aim_velocity_set = 0x800D9608; // type:func

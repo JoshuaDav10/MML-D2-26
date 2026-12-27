@@ -8186,7 +8186,7 @@ void func_80110964(ThrownObject *object) {
 }
 
 extern s16 Player_heading;
-s32 func_80111558(ThrownObject *);
+s32 Obj_move_accel_limited(ThrownObject *);
 void func_8011164C(ThrownObject *object, void *request);
 
 /* Fly a thrown object: bounce it back when hit, burst it when destroyed. */
@@ -8238,7 +8238,7 @@ move:
         obj->u = D_8011B728[obj->frame].u;
         obj->v = D_8011B728[obj->frame].v;
     }
-    func_80111558(obj);
+    Obj_move_accel_limited(obj);
     Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
     Vec_fixed_to_short(&obj->fixed, &obj->pos);
     if (func_801112BC(obj)) {
@@ -8339,7 +8339,7 @@ void func_80110EDC(ThrownObject *obj) {
     }
     obj->prevFixed = obj->fixed;
     obj->prevPos = obj->pos;
-    func_80111558(obj);
+    Obj_move_accel_limited(obj);
     Vec_fixed_to_short(&obj->prevFixed, &obj->prevPos);
     Vec_fixed_to_short(&obj->fixed, &obj->pos);
     func_801112BC(obj);
@@ -8397,7 +8397,7 @@ void func_80111170(u8 *actor) {
 
 void Pl_shot_free(void *);
 void func_8004AC8C(void *, s32);
-void func_801116A4(ThrownObject *, void *);
+void Effect19_fill(ThrownObject *, void *);
 
 /* Handles what a thrown object touched this frame. On the floor it bounces at
    five eighths of its speed, or stops when it is slow. It makes its sound and
@@ -8430,7 +8430,7 @@ s16 func_801112BC(ThrownObject *object) {
                 if (effect != 0) {
                     effect->sprite = *(SpriteWords *)&object->texture;
                 }
-                func_801116A4(object, effect);
+                Effect19_fill(object, effect);
             } else {
                 Sound_call2(0xB3, &object->pos);
                 effect = Effect_alloc();
@@ -8465,7 +8465,7 @@ s16 func_801112BC(ThrownObject *object) {
    0x6000 either way and moves the 16.16 position. The s16 position is not
    updated: the last three lines copy it onto itself, as the original does.
    Declared s32 but returns nothing. */
-s32 func_80111558(ThrownObject *object) {
+s32 Obj_move_accel_limited(ThrownObject *object) {
     W4A(0x44) += W4A(0x4C);
     W4A(0x46) += W4A(0x4E);
     W4A(0x48) += W4A(0x50);
@@ -8513,7 +8513,7 @@ void func_8011164C(ThrownObject *object, void *request) {
 #include "stage_drop_pos.h"
 
 /* Fills an effect request at the object's position. */
-void func_801116A4(ThrownObject *object, void *request) {
+void Effect19_fill(ThrownObject *object, void *request) {
     u8 *req = (u8 *)request;
 
     req[0] = 1;

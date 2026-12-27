@@ -1,0 +1,3 @@
+
+Obj_move_accel_limited = 0x80112638; // type:func
+Effect19_fill = 0x80112784; // type:func

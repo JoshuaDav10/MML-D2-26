@@ -2,30 +2,30 @@
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
    holds for the shot's mode (byte 8). */
-void func_800D8804(u8 *shot) {
-    extern void (*W_800D92B4[])();
+void Weapon_shot_run(u8 *shot) {
+    extern void (*Weapon13_beam_mode_tbl[])();
 
-    W_800D92B4[shot[8]](shot);
+    Weapon13_beam_mode_tbl[shot[8]](shot);
 }
 
 extern u8 Player_work[];
 void Homing_slot_free();
 s32 Weapon_attack_get(void *, s32);
-void func_800D8AB8();
+void Weapon13_beam_aim();
 void Obj_model_set();
-void func_800D8D08();
+void Weapon13_beam_hit_add();
 void Sound_call2();
 
 /* First frame of weapon 13's beam (the Shining Laser): takes its speed, width, attack and thickness
    from the weapon's distance level and attack value, aims it, clears its eight pairs of hit words,
    adds its first attack and plays sound 0x136. */
-void func_800D8840(u8 *shot)
+void Weapon13_beam_init(u8 *shot)
 {
     extern u8 W_800D9260[];
     extern u8 W_800D9258[];
     extern s32 W_800D9268[];
     extern s32 W_800D9288[];
-    extern u8 W_800D92A8[];
+    extern u8 Weapon13_beam_box[];
     u8 level;
     u8 i;
 
@@ -47,14 +47,14 @@ void func_800D8840(u8 *shot)
     *(s32 *)(shot + 0xC0) = W_800D9268[level];
     *(s32 *)(shot + 0xC4) = Weapon_attack_get(Player_work, 0xD);
     *(s32 *)(shot + 0xC8) = W_800D9288[level];
-    func_800D8AB8(shot);
+    Weapon13_beam_aim(shot);
     *(s32 *)(shot + 0xB4) = 0x2808080;
     Obj_model_set(shot, 0);
     for (i = 0; i < 16; i++) {
         *(s32 *)(shot + i * 4 + 0xCC) = 0;
     }
-    *(u8 **)(shot + 0x78) = W_800D92A8;
-    func_800D8D08(shot);
+    *(u8 **)(shot + 0x78) = Weapon13_beam_box;
+    Weapon13_beam_hit_add(shot);
     Sound_call2(0x136, shot + 0x14);
 }
 
@@ -62,10 +62,10 @@ void func_800D8840(u8 *shot)
    one unit of ammo (0x7FFF is unlimited). When the fire key is let go, the arm is no longer busy or
    the ammo is gone it plays sound 0x137 and ends. The colour set on a touch is the one the beam
    already has. */
-void func_800D8988(u8 *shot) {
-    extern u8 func_800D8A6C();
-    extern s32 func_800D9010();
-    void func_800D8D08();
+void Weapon13_beam_step(u8 *shot) {
+    extern u8 Weapon_fire_stop_check();
+    extern s32 Weapon13_beam_map_trace();
+    void Weapon13_beam_hit_add();
     extern void Sound_call2();
     extern void Pl_shot_free();
     extern s16 D_800B5712[];
@@ -73,15 +73,15 @@ void func_800D8988(u8 *shot) {
 
     beam = shot + 0xBC;
     shot[0xBD] = (shot[0xBD] < 0x40) ? shot[0xBD] + 8 : 0x40;
-    if (func_800D8A6C(shot) != 0) {
+    if (Weapon_fire_stop_check(shot) != 0) {
         goto remove;
     } else {
-        s32 blocked = func_800D9010(shot);
+        s32 blocked = Weapon13_beam_map_trace(shot);
 
         if (blocked != 0) {
             beam[1] = blocked;
         }
-        if (func_800D91FC(shot) != 0) {
+        if (Weapon13_beam_touch_check(shot) != 0) {
             *(s32 *)(shot + 0xB4) = 0x2808080;
         }
         if (D_800B5712[0] == 0) {
@@ -93,8 +93,8 @@ void func_800D8988(u8 *shot) {
         if (D_800B5712[0] != 0x7FFF) {
             D_800B5712[0]--;
         }
-        func_800D8AB8(shot);
-        func_800D8D08(shot);
+        Weapon13_beam_aim(shot);
+        Weapon13_beam_hit_add(shot);
     }
 }
 
@@ -102,7 +102,7 @@ void func_800D8988(u8 *shot) {
  * Whether a held weapon must stop: 0 while the key of the weapon at 0x170 is down and an arm of the
  * player is still busy firing, else 1.
  */
-s32 func_800D8A6C(void) {
+s32 Weapon_fire_stop_check(void) {
     s32 func_8004324C();
     extern u8 Player_work[];
     extern u16 D_800B52CC;
@@ -125,7 +125,7 @@ void ApplyMatrix();
 /* Aims the beam from the muzzle along the camera's pitch and the player's heading, with a roll that
    steps each frame. Sets the start point, the step of one length unit at 0x44, and the matrix scaled
    to the beam's length. */
-void func_800D8AB8(u8 *shot)
+void Weapon13_beam_aim(u8 *shot)
 {
     A3Vec scale;
     A3SVec rotation, muzzle;
@@ -167,7 +167,7 @@ typedef struct { u8 pad0; u8 length; u8 pad2[2]; s32 width; s32 color; } Trail_8
 /* Adds the beam's hit capsules, one for each full 8 units of its length and a shorter one for the
    rest, and clears hit words for each. It draws nothing. The hit words handed over step by 4 bytes
    but the ones cleared step by 8: a slip of the original, for each capsule needs a pair. */
-void func_800D8D08(u8 *shot) {
+void Weapon13_beam_hit_add(u8 *shot) {
     void Hit_capsule_add();
     Vec_800D8D08 step;
     Sv_800D8D08 far_end;
@@ -219,10 +219,10 @@ typedef struct { s16 x, y, z, w; } Short4_800D9010;
  * returns its number (from 1) and, on one frame in four, leaves an effect of kind 0x8A there.
  * Returns 0 when the whole length is clear.
  */
-s32 func_800D9010(u8 *shot) {
+s32 Weapon13_beam_map_trace(u8 *shot) {
     s32 func_80049C54();
     u8 *Effect_alloc();
-    extern u8 W_800D92A8[];
+    extern u8 Weapon13_beam_box[];
     Vector_800D9010 step;
     Short4_800D9010 next;
     Short4_800D9010 point;
@@ -240,7 +240,7 @@ s32 func_800D9010(u8 *shot) {
         point.x = (*(s32 *)(shot + 0x1C) + step.x * i) >> 16;
         point.y = (*(s32 *)(shot + 0x20) + step.y * i) >> 16;
         point.z = (*(s32 *)(shot + 0x24) + step.z * i) >> 16;
-        if (func_80049C54(&next, &point, W_800D92A8, 0xFFFF) != 0) {
+        if (func_80049C54(&next, &point, Weapon13_beam_box, 0xFFFF) != 0) {
             if ((*(u16 *)0x1F800002 & 3) == 0) {
                 spark = Effect_alloc();
                 if (spark != 0) {
@@ -261,7 +261,7 @@ s32 func_800D9010(u8 *shot) {
 /* 1 if the top byte of any 8-byte slot from 0xCC, one for each 8 units of length, is set: the beam
    touched something. The capsules get their words 4 bytes apart, so a touch of every second capsule
    is missed. */
-s32 func_800D91FC(u8 *shot)
+s32 Weapon13_beam_touch_check(u8 *shot)
 {
     u8 i;
 

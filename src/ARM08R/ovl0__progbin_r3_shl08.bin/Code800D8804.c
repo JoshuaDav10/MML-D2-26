@@ -4,12 +4,12 @@
    the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
-void func_800D8804(void *record) {
-    extern s32 W_800D90E8[];
+void Weapon_shot_run_queued(void *record) {
+    extern s32 Weapon8_shot_mode_tbl[];
     void func_80051BAC();
     u8 *shot = record;
 
-    ((void (*)())W_800D90E8[shot[8]])(shot);
+    ((void (*)())Weapon8_shot_mode_tbl[shot[8]])(shot);
     func_80051BAC(shot);
 }
 
@@ -22,7 +22,7 @@ typedef struct { s32 x, y, z, w; } Fix_800D8854;
    life in frames from the weapon's range, adds its first attack and plays sound 0x12D. A homing
    shot (0x80 or more in byte 3) with no aim point yet gives up its homing slot and flies
    straight. */
-void func_800D8854(u8 *shot) {
+void Weapon8_shot_init(u8 *shot) {
     extern s32 Camera_aim_pitch();
     extern s32 rand();
     extern void RotMatrixYXZ();
@@ -32,14 +32,14 @@ void func_800D8854(u8 *shot) {
     extern void Homing_slot_free();
     extern s32 Weapon_range_get();
     extern void Sound_call2();
-    extern u8 W_800D90CC[];
+    extern u8 Weapon8_shot_box[];
     extern u8 Player_work[];
     Sv_800D8854 dir;
     Vec_800D8854 vec;
     u8 *matrix;
     s32 pitch;
 
-    *(u8 **)(shot + 0x78) = W_800D90CC;
+    *(u8 **)(shot + 0x78) = Weapon8_shot_box;
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
@@ -82,7 +82,7 @@ void func_800D8854(u8 *shot) {
     }
     shot[0xB] = Weapon_range_get(Player_work, 8);
     shot[8]++;
-    func_800D8E38(shot);
+    Weapon8_shot_hit_add(shot);
     Sound_call2(0x12D, shot + 0x14);
 }
 
@@ -100,16 +100,16 @@ typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
  * level; the shot is freed when its life at 0xB runs out. The four earlier positions at 0xD4 are
  * its trail.
  */
-void func_800D8AE0(u8 *shot) {
+void Weapon8_shot_fly(u8 *shot) {
     s32 Shot_hit_check();
     void Pl_shot_free();
     void Homing_slot_free();
-    void func_800D8F0C();
-    void func_800D8F98();
+    void Weapon8_blast_spawn();
+    void Weapon8_trail_draw();
     void VectorNormalS();
     void Vec_turn_toward();
     extern s8 D_800B56E6;
-    extern u16 W_800D90D8[];
+    extern u16 Weapon8_speed_tbl[];
     Fixed4_800D8AE0 diff;
     Short4_800D8AE0 toward;
     Short4_800D8AE0 turned;
@@ -122,7 +122,7 @@ void func_800D8AE0(u8 *shot) {
         if (shot[3] >= 0x80) {
             Homing_slot_free(*(s8 *)(shot + 0xD));
         }
-        func_800D8F0C(shot);
+        Weapon8_blast_spawn(shot);
     }
     *(Fixed4_800D8AE0 *)(shot + 0x34) = *(Fixed4_800D8AE0 *)(shot + 0x1C);
     *(Short4_800D8AE0 *)(shot + 0x2C) = *(Short4_800D8AE0 *)(shot + 0x14);
@@ -152,7 +152,7 @@ void func_800D8AE0(u8 *shot) {
                 shot[3] = 0;
             }
         }
-        speed = W_800D90D8[D_800B56E6];
+        speed = Weapon8_speed_tbl[D_800B56E6];
         *(s32 *)(shot + 0x1C) += (*(s16 *)(shot + 0x44) * speed) << 4;
         *(s32 *)(shot + 0x20) += (*(s16 *)(shot + 0x46) * speed) << 4;
         *(s32 *)(shot + 0x24) += (*(s16 *)(shot + 0x48) * speed) << 4;
@@ -166,8 +166,8 @@ void func_800D8AE0(u8 *shot) {
         }
         return;
     }
-    func_800D8E38(shot);
-    func_800D8F98(shot);
+    Weapon8_shot_hit_add(shot);
+    Weapon8_trail_draw(shot);
 }
 
 extern u8 Player_work[];
@@ -176,7 +176,7 @@ void Hit_capsule_add();
 
 /* Adds this frame's hit capsule from the shot's position back to last frame's, carrying the weapon's
    attack; a set byte at 0xC changes the hit group from 0x4000 to 0x6000. It draws nothing. */
-void func_800D8E38(u8 *shot)
+void Weapon8_shot_hit_add(u8 *shot)
 {
     s16 last[4];
     s32 attack = Weapon_attack_get(Player_work, 8);
@@ -193,17 +193,17 @@ void func_800D8E38(u8 *shot)
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's position; the weapon's
    attack level picks the byte at 0xD, the row of the blast's size and attack in the main program. */
-void func_800D8F0C(u8 *actor) {
+void Weapon8_blast_spawn(u8 *actor) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56E4;
-    extern u8 W_800D90F0[];
+    extern u8 Weapon8_blast_row_tbl[];
     u8 *effect = Effect_alloc();
 
     if (effect != 0) {
         effect[0] = 5;
         effect[2] = 0x80;
         effect[3] = 2;
-        effect[0xD] = W_800D90F0[D_800B56E4];
+        effect[0xD] = Weapon8_blast_row_tbl[D_800B56E4];
         effect[0xE] = 1;
         *(s16 *)(effect + 0x38) = *(s16 *)(actor + 0x14);
         *(s16 *)(effect + 0x3A) = *(s16 *)(actor + 0x16);
@@ -216,7 +216,7 @@ void func_800D8F0C(u8 *actor) {
  * Draws the shot's trail as four shaded, see-through 3D lines: from its position through the four
  * earlier ones kept from 0xD4, one colour at each end of a line.
  */
-void func_800D8F98(u8 *shot) {
+void Weapon8_trail_draw(u8 *shot) {
     u32 *Line_queue_alloc();
     extern u32 W_800D90F8[];
     extern u32 W_800D90FC[];

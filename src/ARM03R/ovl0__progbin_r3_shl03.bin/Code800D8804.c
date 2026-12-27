@@ -4,12 +4,12 @@
    the shot's mode (byte 8), then hands the shot to func_80051BAC, which queues it
    to be tested against the solid objects of the frame. A touch comes back in the
    shot's word at 0x7C. */
-void func_800D8804(void *record) {
-    extern s32 W_800D8E34[];
+void Weapon_shot_run_queued(void *record) {
+    extern s32 Weapon3_shot_mode_tbl[];
     void func_80051BAC();
     u8 *shot = record;
 
-    ((void (*)())W_800D8E34[shot[8]])(shot);
+    ((void (*)())Weapon3_shot_mode_tbl[shot[8]])(shot);
     func_80051BAC(shot);
 }
 
@@ -24,14 +24,14 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
    unit direction as its acceleration. It sets the hit box, the sprite and the
    attack radius (by the weapon's attack level, D_800B56BC), gives back the
    homing slot and starts sound 0x122. */
-void func_800D8854(u8 *shot) {
+void Weapon3_shot_init(u8 *shot) {
     void Homing_slot_free();
     s32 Camera_aim_pitch();
     void RotMatrixYXZ();
     void ApplyMatrix();
     void Sound_call2();
-    extern u8 W_800D8E18[];
-    extern u8 W_800D8E24[];
+    extern u8 Weapon3_shot_box[];
+    extern u8 Weapon3_radius_tbl[];
     extern s8 D_800B56BC;
     Short4_800D8854 dir;
     Short4_800D8854 angle;
@@ -43,7 +43,7 @@ void func_800D8854(u8 *shot) {
     Homing_slot_free(*(s8 *)(shot + 0xD));
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
-    *(u8 **)(shot + 0x78) = W_800D8E18;
+    *(u8 **)(shot + 0x78) = Weapon3_shot_box;
     angle.x = Camera_aim_pitch();
     angle.y = *(u16 *)(shot + 0x64) & 0xFFF;
     angle.z = 0;
@@ -71,7 +71,7 @@ void func_800D8854(u8 *shot) {
     *(Short4_800D8854 *)(shot + 0x2C) = *(Short4_800D8854 *)(shot + 0x14);
     shot[0x96] = 0x80;
     shot[0x97] = 0x80;
-    *(u16 *)(shot + 0x98) = W_800D8E24[D_800B56BC];
+    *(u16 *)(shot + 0x98) = Weapon3_radius_tbl[D_800B56BC];
     *(s16 *)(shot + 0x7C) = 0;
     shot[0xB] = 0;
     shot[9] = 0;
@@ -81,7 +81,7 @@ void func_800D8854(u8 *shot) {
     } else {
         *(u16 *)(shot + 0x32) = *(u16 *)(shot + 0x1A) = 0x4208;
     }
-    func_800D8D5C(shot);
+    Weapon3_shot_hit_add(shot);
     Sound_call2(0x122, shot + 0x14);
 }
 
@@ -91,21 +91,21 @@ s32 Shot_hit_check();
 s32 Weapon_range_get(void *, s32);
 void Pl_shot_free();
 void Swing_Camera2();
-void func_800D8C6C();
-void func_800D8CF4();
+void Weapon3_blast_spawn();
+void Weapon_puff_spawn();
 
 /* One frame of a weapon 3 shot. On a hit (block damage 0x20) it makes a blast,
    shakes the camera and is freed. Else it speeds up for its first 15 frames,
    flickers between two sprite frames, moves, adds its attack and leaves a puff
    on every other frame. It is freed without a blast when its age reaches the
    range from the distance level. */
-void func_800D8A7C(u8 *shot)
+void Weapon3_shot_fly(u8 *shot)
 {
     s32 unused[8]; /* the original frame has 32 bytes that nothing uses */
     u8 age;
 
     if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
-        func_800D8C6C(shot);
+        Weapon3_blast_spawn(shot);
         Swing_Camera2(0x14, 0x64, 0xFA0, shot + 0x14);
         Pl_shot_free(shot);
         return;
@@ -138,35 +138,35 @@ void func_800D8A7C(u8 *shot)
         Pl_shot_free(shot);
         return;
     }
-    func_800D8D5C(shot);
+    Weapon3_shot_hit_add(shot);
     if (shot[0xB] & 1) {
-        func_800D8CF4(shot);
+        Weapon_puff_spawn(shot);
     }
 }
 
 typedef struct { s16 x, y, z, w; } Pos_800D8C6C;
 
 /* Makes a blast effect (kind 0x80, variant 2, set to attack) at the shot's
-   position; the weapon's attack level (D_800B56BC) picks from W_800D8E2C the
+   position; the weapon's attack level (D_800B56BC) picks from Weapon3_blast_row_tbl the
    byte at 0xD, the row of the blast's size and attack in the main program. */
-void func_800D8C6C(u8 *shot) {
+void Weapon3_blast_spawn(u8 *shot) {
     extern u8 *Effect_alloc();
     extern s8 D_800B56BC;
-    extern u8 W_800D8E2C[];
+    extern u8 Weapon3_blast_row_tbl[];
     u8 *blast = Effect_alloc();
 
     if (blast != 0) {
         blast[0] = 5;
         blast[2] = 0x80;
         blast[3] = 2;
-        blast[0xD] = W_800D8E2C[D_800B56BC];
+        blast[0xD] = Weapon3_blast_row_tbl[D_800B56BC];
         blast[0xE] = 1;
         *(Pos_800D8C6C *)(blast + 0x38) = *(Pos_800D8C6C *)(shot + 0x14);
     }
 }
 
 /* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
-void func_800D8CF4(u8 *shot) {
+void Weapon_puff_spawn(u8 *shot) {
     u8 *Effect_alloc();
     u8 *puff = Effect_alloc();
 
@@ -187,7 +187,7 @@ void Hit_capsule_add();
    the old position (0x2C) with the radius kept at 0x98 and the weapon's attack
    value. The hit mask is 0x6000 when the owner byte at 0xC is not 0 and 0x4000
    when it is. */
-void func_800D8D5C(u8 *shot)
+void Weapon3_shot_hit_add(u8 *shot)
 {
     s32 radius = *(u16 *)(shot + 0x98);
     s32 attack = Weapon_attack_get(Player_work, 3);

@@ -1,0 +1,4 @@
+
+Vec_distance2 = 0x80118D74; // type:func
+Obj_move_accel_limited = 0x80122764; // type:func
+Effect19_fill = 0x801228B0; // type:func

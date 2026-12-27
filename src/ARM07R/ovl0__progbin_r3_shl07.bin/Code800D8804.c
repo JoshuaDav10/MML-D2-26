@@ -2,16 +2,16 @@
 
 /* Runs one frame of a weapon's player shot: calls the routine that the table
    holds for the shot's mode (byte 8). */
-void func_800D8804(u8 *shot) {
-    extern void (*W_800D8C28[])();
+void Weapon_shot_run(u8 *shot) {
+    extern void (*Weapon7_shot_mode_tbl[])();
 
-    W_800D8C28[shot[8]](shot);
+    Weapon7_shot_mode_tbl[shot[8]](shot);
 }
 
 #include "types.h"
 /* First frame of the Vacuum Arm's shot (weapon 7): gives back the homing slot,
    goes to mode 1 and starts sound 0x12B. */
-void func_800D8840(u8 *shot) {
+void Weapon7_shot_init(u8 *shot) {
     void Homing_slot_free();
     void Sound_call2();
     u8 unused[24];
@@ -42,9 +42,9 @@ s32 rand();
    stays fitted, has ammo (one unit a frame) and the arm's frame has not passed
    the cool-down frame; else the shot is freed, with sound 0x12C unless the
    weapon was changed. */
-void func_800D888C(u8 *shot)
+void Weapon7_pickups_pull(u8 *shot)
 {
-    extern s16 W_800D8C30[];
+    extern s16 Weapon7_pull_tbl[];
     extern struct { u8 bytes[0x48]; } D_800A3B40[];
     extern struct { u8 bytes[0xC]; } D_8008A310[];
     A3SVec mouth, at, before, moved;
@@ -59,7 +59,7 @@ void func_800D888C(u8 *shot)
     owner = Obj_work_get(*(s8 *)(shot + 0xC));
     mouth = *(A3SVec *)(owner + 0x14);
     reach = Weapon_range_get(Player_work, 7);
-    pull = W_800D8C30[D_800B56E0];
+    pull = Weapon7_pull_tbl[D_800B56E0];
     for (i = 0; i < 0x40; i++) {
         u8 *pickup = D_800A3B40[i].bytes;
 

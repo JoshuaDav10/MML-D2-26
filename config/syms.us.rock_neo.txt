@@ -1065,3 +1065,5 @@ SsSetStereo = 0x80075AB8; // type:func
 Map_block_models = 0x8015C008;
 Map_area_grids = 0x80164004;
 Task_now = 0x801F8300;
+Weapon5_level_tbl = 0x80089C6C;
+Weapon_level_tbl = 0x80089EAC;
