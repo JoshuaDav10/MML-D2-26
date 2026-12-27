@@ -69,6 +69,12 @@ nobody renames a function or a global by hand. Instead:
    is taken. Then `./mml verify --staged`.
 
 `sure` is `yes` or `guess`. A guess is applied too; it can be found again.
+
+**Correcting a name that was applied.** Add a second row whose `old` is the
+wrong name and whose `new` is the right one, and leave the first row as it
+is. The first row says where the name came from; the second moves it on.
+`./mml names apply` renames from the second row and counts the first as
+applied.
 Locals, parameters and the fields of a struct you define are yours to name
 directly.
 

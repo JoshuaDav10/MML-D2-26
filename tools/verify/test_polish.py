@@ -119,6 +119,16 @@ class Measure(unittest.TestCase):
         renamed = text.replace('"func_80042044"', '"Pl_turn_held"')
         self.assertEqual(polish.debts(renamed, "Pl_turn_held"), [])
 
+    def test_a_corrected_name_is_followed_to_its_last_row(self):
+        found = {
+            ("rock_neo", "func_8001E7E4"): "Cam_eye_set",
+            ("rock_neo", "Cam_eye_set"): "Cam_look_at_set",
+            ("ST14", "func_80100000"): "Door_open",
+        }
+        out = polish.follow(found)
+        self.assertEqual(out["rock_neo", "func_8001E7E4"], "Cam_look_at_set")
+        self.assertEqual(out["ST14", "func_80100000"], "Door_open")
+
     def test_debts(self):
         self.assertEqual(
             polish.debts(FILE, "func_80011111"),

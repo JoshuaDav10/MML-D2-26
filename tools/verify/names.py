@@ -10,6 +10,8 @@ edit the same one. A row is
 
 archive  rock_neo, or the archive of a stage, weapon or support program (ST14, ARM05R, SUPPORT)
 old      the name the code has now (func_80031618, D_800C356C, or a name to replace)
+         To correct a name that was already applied, add a row whose old is that name. Leave
+         the first row as it is: it says where the name came from.
 new      the name it gets
 what     one plain line: what it does, or what it holds
 sure     yes, or guess. A guess is applied all the same and can be found again.
@@ -189,11 +191,15 @@ def plan(rows, audit, root=ROOT):
         with BY_HAND.open(newline="") as stream:
             by_hand = {r["name"] for r in csv.DictReader(stream)}
     todo, done, problems = collections.defaultdict(dict), [], []
+    # A name that was applied and turned out wrong is corrected by a later row whose old is
+    # that name. The first row then stands as history: it was applied, and its name has moved on.
+    corrected = {(r["archive"], r["old"]) for r in rows}
     for row in rows:
         archive, old, new = row["archive"], row["old"], row["new"]
         if old not in used[archive]:
-            (done if new in used[archive] else problems).append(
-                row if new in used[archive] else f"{row['where']}: {old} is not in {archive}'s code"
+            applied = new in used[archive] or (archive, new) in corrected
+            (done if applied else problems).append(
+                row if applied else f"{row['where']}: {old} is not in {archive}'s code"
             )
             continue
         if archive == MAIN and old in by_hand:

@@ -100,6 +100,40 @@ class Apply(unittest.TestCase):
             },
         )
 
+    def test_a_later_row_corrects_a_name_that_was_already_applied(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src/rock_neo").mkdir(parents=True)
+            source = root / "src/rock_neo/a.c"
+            source.write_text("void Cam_eye_set(void) {}\nvoid f(void) { Cam_eye_set(); }\n")
+            listing = root / "syms.txt"
+            listing.write_text("Cam_eye_set = 0x8001E7E4; // type:func\n")
+            rows = [
+                row("rock_neo", "func_8001E7E4", "Cam_eye_set"),
+                row("rock_neo", "Cam_eye_set", "Cam_look_at_set", where="a.csv:3"),
+            ]
+            kept, names.MAIN_SYMS = names.MAIN_SYMS, listing
+            try:
+                out, done, todo = names.plan(rows, [], root)
+                self.assertEqual(dict(todo), {"rock_neo": {"Cam_eye_set": "Cam_look_at_set"}})
+                self.assertEqual(done, [rows[0]])
+                for path, text in out.items():
+                    path.write_text(text)
+                self.assertIn("Cam_look_at_set();", source.read_text())
+                self.assertEqual(listing.read_text(), "Cam_look_at_set = 0x8001E7E4; // type:func\n")
+                out, done, todo = names.plan(rows, [], root)
+                self.assertEqual((out, [m for m in todo.values() if m], done), ({}, [], rows))
+            finally:
+                names.MAIN_SYMS = kept
+
+    def test_a_name_nobody_carries_and_no_row_corrects_is_still_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src/rock_neo").mkdir(parents=True)
+            (root / "src/rock_neo/a.c").write_text("void other(void) {}\n")
+            with self.assertRaisesRegex(ValueError, "func_8001E7E4 is not in rock_neo's code"):
+                names.plan([row("rock_neo", "func_8001E7E4", "Cam_eye_set")], [], root)
+
 
 if __name__ == "__main__":
     unittest.main()

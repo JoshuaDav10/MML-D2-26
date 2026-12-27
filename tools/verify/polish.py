@@ -134,7 +134,20 @@ def renames(rows):
     """
     import names
 
-    return {(r["archive"], r["old"]): r["new"] for r in names.with_copies(names.load(), rows)}
+    found = {(r["archive"], r["old"]): r["new"] for r in names.with_copies(names.load(), rows)}
+    return follow(found)
+
+
+def follow(found):
+    """A corrected name is two rows (address to first name, first name to second): end at the last."""
+    out = {}
+    for (archive, old), new in found.items():
+        seen = {old}
+        while (archive, new) in found and new not in seen:
+            seen.add(new)
+            new = found[archive, new]
+        out[archive, old] = new
+    return out
 
 
 def measure(rows, root=ROOT, renamed=None):
