@@ -384,3 +384,115 @@ and the variants named after it (ST03 and ST03B) are in one lane.
 Tried on the day it was written: one edited function in the ARM01R
 weapon program reached its six copies in four other weapon programs, each
 with its own table name, and all five files built to the verified bytes.
+
+## Added 2026-12-26: what the pilot on the weapon programs showed
+
+The twelve weapon programs were read first, as a trial of the method
+above on code small enough to check by hand: two workers with a reading
+list each, `take`, `carry`, a second reader for the names, a merge, and
+`./mml names apply`. The trial went through. What follows is what it
+changed.
+
+**What it cost.** Two readers: 378,768 tokens for 78 readings (2,491
+lines), which `carry` wrote into 122 more places. One second reader:
+295,291 tokens for 93 names. That is about 4,900 tokens a reading before
+the second reading and about 8,600 with it, close to the main program's
+second wave. A function that has copies costs the same to read as one
+that has none.
+
+**Settle the first word before the wave, not after.** The two workers
+named the same kind of thing `Weapon4_...` and `Arm08_...`, one by the
+weapon's number and one by the folder's. Both were defensible, and 65 of
+93 names had to be changed to bring them into one. The lead now writes
+the words for a wave down before it starts (`docs/readability/
+STAGE-BRIEF.md`, and the glossary for what is settled for good).
+
+**An old comment is a claim, not evidence.** Both workers wrote that
+`func_80051BAC` queues an object "to be tested by attacks", because an
+old comment said so. It queues it for the test against solid objects.
+The second reader found it by reading the function. A statement about
+what another function does is checked in that function or in the notes,
+or it is left out.
+
+**One reader of the whole set sees what no reader of a part can.** The
+workers guessed what each weapon was from how it behaves. The second
+reader, who had all twelve programs and the main program, found the
+game's own list of weapon names (the debug menu) and with it proved all
+twelve. Guesses dropped from 53 of 93 names to 13 of 133.
+
+**Verify the lane between the first reading and a second.** `carry`
+compares each copy with the last verified commit. If a second reader's
+corrections are taken before the first reading is verified, the copies
+that already got the first edit look as if they were edited on their own.
+So: land the first reading, commit, `./mml verify`, then take the
+corrections and carry again.
+
+**A name with a program's number in it is not for a copy elsewhere.**
+`./mml names` gives a stage function's name to its copies in other
+programs. That is right for `Obj_move_accel_limited` and wrong for a name
+like `Weapon5_...` on code that eight stage programs also hold: there it
+was renamed for what it does (`Effect19_fill`). `./mml names check
+--copies` lists every name that goes to a copy no row names. The lead
+reads that list before each apply.
+
+**A program that holds the same C three times needs three rows.** ARM09R
+has three one-line routines equal to the other programs' entry. The tool
+refuses one name for three functions of a program, so each got a row and
+a name of its own.
+
+**Two sides appending to one file is a merge conflict every time.** The
+lead added rows to `names/claude.csv` in the main copy while the lane
+added rows to it in the lane copy. Rows the lead adds outside a lane go
+in `names/lead.csv`, and a lane's register and notes are changed only in
+that lane's copy.
+
+**The assembler step no longer decides what can be named.** Data outside
+the loaded program had to keep its address name, because the step that
+stands in for the original assembler knew it by that spelling. It now
+reads `config/regfirst_names.txt` as well, and `./mml names` writes a
+name there when it renames such a datum. Every copy of the repository
+needs `./mml setup` once after this change.
+
+## Added 2026-12-26: the stage programs' own tables name a third of their code
+
+A stage program is entered through tables, and the tables are in the
+game's bytes: which function is the entry of which object kind, which
+routine runs in which mode, which in which action.
+[STAGE-PRIMER.md](readability/STAGE-PRIMER.md) describes them.
+`./mml polish kinds` reads them and writes, into `.mml/kinds/`:
+
+- `table-names.csv`: rows for the register, to be copied to
+  `names/tables.csv`. `Actor03_main` is the entry of actor kind 3,
+  `Actor03_init` and `Actor03_play` its mode routines, `Actor03_act2` its
+  action 2. No reading is needed and none of it is a guess, but a name
+  says only what the table proves: a reader later puts a word where the
+  number is.
+- `kinds.csv`: every kind of every stage with its entry, kept in the
+  repository as [stage-kinds.csv](readability/stage-kinds.csv).
+- `families.csv`: the object each stage function belongs to. `python3
+  tools/deal_readings.py` cuts a lane's reading list into packets with
+  it, so a worker reads one enemy or one scene whole.
+- `conflicts.csv`: what no rule names, with the reason.
+
+**A table proves a role only where the table is.** The same C can be the
+play routine of one kind in one stage and an action of another kind in
+the next. The dry run of these names showed it: an empty function that is
+one shot's action 0 would have named the empty function of three weapon
+programs. So a name from `names/tables.csv` never goes to a copy, and
+`./mml names` now says which copies follow a name at all (the rules are
+at `with_copies` in `tools/verify/names.py`).
+
+**Naming must not split the copies.** Two functions used to count as
+copies when their C was the same once every address name was replaced by
+its rank. Named, they no longer matched. A program's own names are now
+read from its symbol list and ranked the same way, so a group stays a
+group however far naming has gone in each program.
+
+## Added 2026-12-26: a verification that fails once
+
+One staged verification failed with `MISMATCH: ST0CB.BIN` when only tool
+files had changed, and passed when run again with nothing altered. The
+cause is not known. If a verification reports a mismatch in a program the
+change could not have touched, run it once more. Twice is real. Do not
+commit on a guess either way, and add a line here when it is seen again,
+with the program it named.

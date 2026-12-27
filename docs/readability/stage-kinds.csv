@@ -1,0 +1,1180 @@
+archive,pool,kind,entry,table,note
+ST00,actor,0x03,0x8010226C,0x8011A4DC,routine 0 (byte 4); same code in ST09 ST14 ST1A ST1D; model variants 00; texture EM0300.TIM
+ST00,actor,0x0A,0x80104474,0x8011A4F8,routine 2 (byte 4); model variants 00; texture EM0A00.TIM
+ST00,actor,0x19,0x80104864,0x8011A534,routine 0 (byte 4); same code in ST09; model variants 00
+ST00,actor,0x1D,0x8010602C,0x8011A544,routine 2 (byte 4); model variants 00; texture EM1D00.TIM
+ST00,actor,0x1F,0x801062EC,0x8011A54C,routine 0 (byte 4); model variants 00
+ST00,actor,0x35,0x801068A8,0x8011A5A4,routine 0 (byte 4); same code in ST09 ST0E ST13 ST14 ST1A ST1D; model variants 00; texture EM3500.TIM
+ST00,big actor,0x02,0x801076E8,0x8011A5B8,routine 0 (byte 4); same code in ST09; model variants 00; texture BS0200X.TIM BS0200Z.TIM
+ST00,big actor,0x04,0x8010A68C,0x8011A5C0,routine 0 (byte 4); same code in ST13; model variants 00; texture BS0400.TIM
+ST00,big actor,0x05,0x8010D824,0x8011A5C4,routine 1 (byte 4); model variants 00
+ST00,big actor,0x05,0x8010E500,0x8011A5C4,routine 2 (byte 4); model variants 00
+ST00,big actor,0x05,0x8010EC54,0x8011A5C4,routine 3 (byte 4); model variants 00
+ST00,big actor,0x08,0x8010F074,0x8011A5D0,routine 2 (byte 4); model variants 00
+ST00,big actor,0x08,0x8010F314,0x8011A5D0,routine 3 (byte 4); model variants 00
+ST00,shot,0x06,0x8010F354,0x8011A5EC,
+ST00,shot,0x0A,0x801101F8,0x8011A5FC,same code in ST09
+ST00,effect,0x00,0x80116D00,0x8011A604,same code in ST02 ST0A ST0B ST17 ST19
+ST00,effect,0x02,0x80116E68,0x8011A60C,
+ST00,effect,0x03,0x801172FC,0x8011A610,
+ST00,effect,0x04,0x80117558,0x8011A614,
+ST00,effect,0x05,0x80117904,0x8011A618,same code in ST0B ST0C ST12 ST19
+ST00,effect,0x06,0x80118560,0x8011A61C,same code in ST02 ST16
+ST00,effect,0x09,0x80118AA0,0x8011A628,
+ST00,effect,0x0F,0x80118AE0,0x8011A640,same code in ST09 ST0A ST0B ST10 ST11 ST13 ST14 ST19 ST1A ST1D
+ST00,event work,0x01,0x80118FB8,0x8011A648,same code in ST05
+ST00,event work,0x03,0x80119398,0x8011A650,
+ST00,event work,0x04,0x80119800,0x8011A654,same code in ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST00,event work,0x21,0x80119BE8,0x8011A6C8,same code in ST09 ST0E ST13 ST14 ST1D
+ST00,small object,0x00,0x801116DC,0x8011A6CC,same code in ST09 ST0E ST13 ST14 ST1A ST1D
+ST00,small object,0x01,0x8011216C,0x8011A6D0,same code in ST09; model variants 00 01
+ST00,small object,0x02,0x80112994,0x8011A6D4,model variants 00 01
+ST00,small object,0x03,0x80112B9C,0x8011A6D8,model variants 00 01 02 03 04 05 06 07 08 09 0A 10 11
+ST00,small object,0x05,0x80113EE0,0x8011A6E0,same code in ST09; model variants 00
+ST00,small object,0x06,0x80114424,0x8011A6E4,
+ST00,small object,0x07,0x80115A4C,0x8011A6E8,model variants 00 01
+ST00,small object,0x08,0x80115E70,0x8011A6EC,model variants 00 01
+ST01,actor,0x0A,0x8010080C,0x80100CB0,routine 71 (byte 4); model variants 00; texture EM0A00.TIM
+ST01,event work,0x20,0x801008C0,0x80100D54,
+ST02,actor,0x0A,0x80102888,0x801067CC,routine 4 (byte 4); model variants 00; texture EM0A00.TIM
+ST02,actor,0x27,0x80102990,0x80106840,routine 4 (byte 4); model variants 00 01; texture EM2701.TIM
+ST02,big actor,0x05,0x80103360,0x80106858,routine 4 (byte 4); model variants 00
+ST02,big actor,0x06,0x80103D18,0x8010685C,routine 4 (byte 4); model variants 00; texture BS0600.TIM BS0603.TIM
+ST02,big actor,0x07,0x80104154,0x80106860,routine 4 (byte 4); model variants 00; texture BS0700.TIM BS0701.TIM
+ST02,effect,0x00,0x801043E8,0x80106868,same code in ST00 ST0A ST0B ST17 ST19
+ST02,effect,0x01,0x80104870,0x8010686C,
+ST02,effect,0x06,0x80105298,0x80106880,same code in ST00 ST16
+ST02,effect,0x07,0x801056E8,0x80106884,
+ST02,event work,0x04,0x80105D20,0x8010689C,same code in ST00 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST02,event work,0x06,0x801066E4,0x801068A4,same code in ST17 ST1E
+ST02,small object,0x0D,0x80105AB8,0x801068DC,model variants 00
+ST03,actor,0x00,0x80107B84,0x80114350,routine 0 (byte 4); same code in ST04 ST0D ST0F ST19; entry shared with kinds 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM0000.TIM
+ST03,actor,0x00,0x8010A594,0x80114350,routine 2 (byte 4); entry shared with kinds 05 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0000.TIM
+ST03,actor,0x00,0x8010AEEC,0x80114350,routine 6 (byte 4); entry shared with kinds 05 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0000.TIM
+ST03,actor,0x00,0x8010B370,0x80114350,routine 7 (byte 4); entry shared with kinds 05 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0000.TIM
+ST03,actor,0x05,0x80107B84,0x80114364,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0D ST13 ST1B; entry shared with kinds 00 06 09 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM0500.TIM
+ST03,actor,0x05,0x8010A594,0x80114364,routine 2 (byte 4); entry shared with kinds 00 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0500.TIM
+ST03,actor,0x05,0x8010AEEC,0x80114364,routine 6 (byte 4); entry shared with kinds 00 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0500.TIM
+ST03,actor,0x05,0x8010B370,0x80114364,routine 7 (byte 4); entry shared with kinds 00 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0500.TIM
+ST03,actor,0x06,0x80107B84,0x80114368,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 00 05 09 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM0600.TIM
+ST03,actor,0x06,0x8010A594,0x80114368,routine 2 (byte 4); entry shared with kinds 00 05 11 13 14 2D 30 44 45 49; model variants 00; texture EM0600.TIM
+ST03,actor,0x06,0x8010AEEC,0x80114368,routine 6 (byte 4); entry shared with kinds 00 05 11 13 14 2D 30 44 45 49; model variants 00; texture EM0600.TIM
+ST03,actor,0x06,0x8010B370,0x80114368,routine 7 (byte 4); entry shared with kinds 00 05 11 13 14 2D 30 44 45 49; model variants 00; texture EM0600.TIM
+ST03,actor,0x09,0x80107B84,0x80114374,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 00 05 06 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST03,actor,0x09,0x8010B930,0x80114374,routine 2 (byte 4); model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST03,actor,0x10,0x8010B96C,0x80114390,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0A ST0C ST10 ST11 ST12 ST1B; model variants 00
+ST03,actor,0x11,0x80107B84,0x80114394,routine 0 (byte 4); same code in ST04 ST05 ST08 ST0B ST0D ST13; entry shared with kinds 00 05 06 09 13 14 24 25 26 2D 30 39 44 45 49; model variants 00
+ST03,actor,0x11,0x8010A594,0x80114394,routine 2 (byte 4); entry shared with kinds 00 05 06 13 14 2D 30 44 45 49; model variants 00
+ST03,actor,0x11,0x8010AEEC,0x80114394,routine 6 (byte 4); entry shared with kinds 00 05 06 13 14 2D 30 44 45 49; model variants 00
+ST03,actor,0x11,0x8010B370,0x80114394,routine 7 (byte 4); entry shared with kinds 00 05 06 13 14 2D 30 44 45 49; model variants 00
+ST03,actor,0x13,0x80107B84,0x8011439C,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 00 05 06 09 11 14 24 25 26 2D 30 39 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03,actor,0x13,0x8010A594,0x8011439C,routine 2 (byte 4); entry shared with kinds 00 05 06 11 14 2D 30 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03,actor,0x13,0x8010AEEC,0x8011439C,routine 6 (byte 4); entry shared with kinds 00 05 06 11 14 2D 30 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03,actor,0x13,0x8010B370,0x8011439C,routine 7 (byte 4); entry shared with kinds 00 05 06 11 14 2D 30 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03,actor,0x14,0x80107B84,0x801143A0,routine 0 (byte 4); entry shared with kinds 00 05 06 09 11 13 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM1400.TIM
+ST03,actor,0x14,0x8010A594,0x801143A0,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 2D 30 44 45 49; model variants 00; texture EM1400.TIM
+ST03,actor,0x14,0x8010AEEC,0x801143A0,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 2D 30 44 45 49; model variants 00; texture EM1400.TIM
+ST03,actor,0x14,0x8010B370,0x801143A0,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 2D 30 44 45 49; model variants 00; texture EM1400.TIM
+ST03,actor,0x24,0x80107B84,0x801143E0,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0A ST0F ST10; entry shared with kinds 00 05 06 09 11 13 14 25 26 2D 30 39 44 45 49; model variants 00; texture EM2400.TIM
+ST03,actor,0x24,0x8010C66C,0x801143E0,routine 1 (byte 4); model variants 00; texture EM2400.TIM
+ST03,actor,0x24,0x8010CB4C,0x801143E0,routine 4 (byte 4); model variants 00; texture EM2400.TIM
+ST03,actor,0x24,0x8010CC94,0x801143E0,routine 5 (byte 4); model variants 00; texture EM2400.TIM
+ST03,actor,0x25,0x80107B84,0x801143E4,routine 0 (byte 4); same code in ST05 ST13; entry shared with kinds 00 05 06 09 11 13 14 24 26 2D 30 39 44 45 49; model variants 00; texture EM2500.TIM EM2501.TIM
+ST03,actor,0x25,0x8010D0F4,0x801143E4,routine 1 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST03,actor,0x26,0x80107B84,0x801143E8,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST10; entry shared with kinds 00 05 06 09 11 13 14 24 25 2D 30 39 44 45 49; model variants 00; texture EM2600.TIM
+ST03,actor,0x26,0x8010D968,0x801143E8,routine 1 (byte 4); model variants 00; texture EM2600.TIM
+ST03,actor,0x2D,0x80107B84,0x80114404,routine 0 (byte 4); same code in ST04 ST05 ST08 ST1B; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 30 39 44 45 49; model variants 00; texture EM2D00.TIM
+ST03,actor,0x2D,0x8010A594,0x80114404,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 30 44 45 49; model variants 00; texture EM2D00.TIM
+ST03,actor,0x2D,0x8010AEEC,0x80114404,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 30 44 45 49; model variants 00; texture EM2D00.TIM
+ST03,actor,0x2D,0x8010B370,0x80114404,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 30 44 45 49; model variants 00; texture EM2D00.TIM
+ST03,actor,0x30,0x80107B84,0x80114410,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 39 44 45 49
+ST03,actor,0x30,0x8010A594,0x80114410,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 44 45 49
+ST03,actor,0x30,0x8010AEEC,0x80114410,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 44 45 49
+ST03,actor,0x30,0x8010B370,0x80114410,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 44 45 49
+ST03,actor,0x39,0x80107B84,0x80114434,routine 0 (byte 4); same code in ST04 ST05 ST1B; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 44 45 49; model variants 00; texture EM3900.TIM
+ST03,actor,0x39,0x8010E0A8,0x80114434,routine 1 (byte 4); model variants 00; texture EM3900.TIM
+ST03,actor,0x44,0x80107B84,0x80114460,routine 0 (byte 4); same code in ST06 ST08 ST0F ST10 ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 45 49
+ST03,actor,0x44,0x8010A594,0x80114460,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 45 49
+ST03,actor,0x44,0x8010AEEC,0x80114460,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 45 49
+ST03,actor,0x44,0x8010B370,0x80114460,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 45 49
+ST03,actor,0x45,0x80107B84,0x80114464,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 49; model variants 00; texture EM4500.TIM
+ST03,actor,0x45,0x8010A594,0x80114464,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 49; model variants 00; texture EM4500.TIM
+ST03,actor,0x45,0x8010AEEC,0x80114464,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 49; model variants 00; texture EM4500.TIM
+ST03,actor,0x45,0x8010B370,0x80114464,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 49; model variants 00; texture EM4500.TIM
+ST03,actor,0x49,0x80107B84,0x80114474,routine 0 (byte 4); same code in ST04 ST05 ST08 ST0A ST0D ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45; model variants 00; texture EM4900.TIM
+ST03,actor,0x49,0x8010A594,0x80114474,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 45; model variants 00; texture EM4900.TIM
+ST03,actor,0x49,0x8010AEEC,0x80114474,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 45; model variants 00; texture EM4900.TIM
+ST03,actor,0x49,0x8010B370,0x80114474,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 45; model variants 00; texture EM4900.TIM
+ST03,actor,0x4E,0x8010E4D8,0x80114488,routine 0 (byte 4); same code in ST0A; model variants 00
+ST03,actor,0x62,0x8010E950,0x801144D8,routine 0 (byte 4); same code in ST08 ST10 ST12 ST1B; model variants 00
+ST03,shot,0x0C,0x8010FE24,0x80114518,model variants 00; texture SH0C00.TIM
+ST03,shot,0x0E,0x801104C0,0x80114520,same code in ST04; model variants 00
+ST03,shot,0x11,0x80110BEC,0x8011452C,same code in ST0C; model variants 00
+ST03,shot,0x15,0x80111F98,0x8011453C,model variants 00; texture SH1500.TIM
+ST03,shot,0x1A,0x80112B18,0x80114550,same code in ST05 ST0E ST14 ST1A
+ST03,effect,0x00,0x8010FCBC,0x80114568,
+ST03,event work,0x04,0x801133B4,0x8011459C,same code in ST00 ST02 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST03,event work,0x10,0x8011379C,0x801145CC,same code in ST13 ST1B
+ST03,event work,0x11,0x80113D7C,0x801145D0,same code in ST13 ST1B
+ST03,event work,0x14,0x801140BC,0x801145DC,same code in ST13 ST1B
+ST03,small object,0x0B,0x80112C94,0x8011460C,model variants 00 01 02 03 04 05
+ST03,small object,0x38,0x801132BC,0x801146C0,model variants 00
+ST03B,actor,0x00,0x80107B84,0x80114350,routine 0 (byte 4); same code in ST04 ST0D ST0F ST19; entry shared with kinds 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM0000.TIM
+ST03B,actor,0x00,0x8010A594,0x80114350,routine 2 (byte 4); entry shared with kinds 05 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0000.TIM
+ST03B,actor,0x00,0x8010AEEC,0x80114350,routine 6 (byte 4); entry shared with kinds 05 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0000.TIM
+ST03B,actor,0x00,0x8010B370,0x80114350,routine 7 (byte 4); entry shared with kinds 05 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0000.TIM
+ST03B,actor,0x05,0x80107B84,0x80114364,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0D ST13 ST1B; entry shared with kinds 00 06 09 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM0500.TIM
+ST03B,actor,0x05,0x8010A594,0x80114364,routine 2 (byte 4); entry shared with kinds 00 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0500.TIM
+ST03B,actor,0x05,0x8010AEEC,0x80114364,routine 6 (byte 4); entry shared with kinds 00 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0500.TIM
+ST03B,actor,0x05,0x8010B370,0x80114364,routine 7 (byte 4); entry shared with kinds 00 06 11 13 14 2D 30 44 45 49; model variants 00; texture EM0500.TIM
+ST03B,actor,0x06,0x80107B84,0x80114368,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 00 05 09 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM0600.TIM
+ST03B,actor,0x06,0x8010A594,0x80114368,routine 2 (byte 4); entry shared with kinds 00 05 11 13 14 2D 30 44 45 49; model variants 00; texture EM0600.TIM
+ST03B,actor,0x06,0x8010AEEC,0x80114368,routine 6 (byte 4); entry shared with kinds 00 05 11 13 14 2D 30 44 45 49; model variants 00; texture EM0600.TIM
+ST03B,actor,0x06,0x8010B370,0x80114368,routine 7 (byte 4); entry shared with kinds 00 05 11 13 14 2D 30 44 45 49; model variants 00; texture EM0600.TIM
+ST03B,actor,0x09,0x80107B84,0x80114374,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 00 05 06 11 13 14 24 25 26 2D 30 39 44 45 49; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST03B,actor,0x09,0x8010B930,0x80114374,routine 2 (byte 4); model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST03B,actor,0x10,0x8010B96C,0x80114390,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0A ST0C ST10 ST11 ST12 ST1B; model variants 00
+ST03B,actor,0x11,0x80107B84,0x80114394,routine 0 (byte 4); same code in ST04 ST05 ST08 ST0B ST0D ST13; entry shared with kinds 00 05 06 09 13 14 24 25 26 2D 30 39 44 45 49; model variants 00
+ST03B,actor,0x11,0x8010A594,0x80114394,routine 2 (byte 4); entry shared with kinds 00 05 06 13 14 2D 30 44 45 49; model variants 00
+ST03B,actor,0x11,0x8010AEEC,0x80114394,routine 6 (byte 4); entry shared with kinds 00 05 06 13 14 2D 30 44 45 49; model variants 00
+ST03B,actor,0x11,0x8010B370,0x80114394,routine 7 (byte 4); entry shared with kinds 00 05 06 13 14 2D 30 44 45 49; model variants 00
+ST03B,actor,0x13,0x80107B84,0x8011439C,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 00 05 06 09 11 14 24 25 26 2D 30 39 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03B,actor,0x13,0x8010A594,0x8011439C,routine 2 (byte 4); entry shared with kinds 00 05 06 11 14 2D 30 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03B,actor,0x13,0x8010AEEC,0x8011439C,routine 6 (byte 4); entry shared with kinds 00 05 06 11 14 2D 30 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03B,actor,0x13,0x8010B370,0x8011439C,routine 7 (byte 4); entry shared with kinds 00 05 06 11 14 2D 30 44 45 49; model variants 00 01 03 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST03B,actor,0x14,0x80107B84,0x801143A0,routine 0 (byte 4); entry shared with kinds 00 05 06 09 11 13 24 25 26 2D 30 39 44 45 49; model variants 00; texture EM1400.TIM
+ST03B,actor,0x14,0x8010A594,0x801143A0,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 2D 30 44 45 49; model variants 00; texture EM1400.TIM
+ST03B,actor,0x14,0x8010AEEC,0x801143A0,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 2D 30 44 45 49; model variants 00; texture EM1400.TIM
+ST03B,actor,0x14,0x8010B370,0x801143A0,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 2D 30 44 45 49; model variants 00; texture EM1400.TIM
+ST03B,actor,0x24,0x80107B84,0x801143E0,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0A ST0F ST10; entry shared with kinds 00 05 06 09 11 13 14 25 26 2D 30 39 44 45 49; model variants 00; texture EM2400.TIM
+ST03B,actor,0x24,0x8010C66C,0x801143E0,routine 1 (byte 4); model variants 00; texture EM2400.TIM
+ST03B,actor,0x24,0x8010CB4C,0x801143E0,routine 4 (byte 4); model variants 00; texture EM2400.TIM
+ST03B,actor,0x24,0x8010CC94,0x801143E0,routine 5 (byte 4); model variants 00; texture EM2400.TIM
+ST03B,actor,0x25,0x80107B84,0x801143E4,routine 0 (byte 4); same code in ST05 ST13; entry shared with kinds 00 05 06 09 11 13 14 24 26 2D 30 39 44 45 49; model variants 00; texture EM2500.TIM EM2501.TIM
+ST03B,actor,0x25,0x8010D0F4,0x801143E4,routine 1 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST03B,actor,0x26,0x80107B84,0x801143E8,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST10; entry shared with kinds 00 05 06 09 11 13 14 24 25 2D 30 39 44 45 49; model variants 00; texture EM2600.TIM
+ST03B,actor,0x26,0x8010D968,0x801143E8,routine 1 (byte 4); model variants 00; texture EM2600.TIM
+ST03B,actor,0x2D,0x80107B84,0x80114404,routine 0 (byte 4); same code in ST04 ST05 ST08 ST1B; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 30 39 44 45 49; model variants 00; texture EM2D00.TIM
+ST03B,actor,0x2D,0x8010A594,0x80114404,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 30 44 45 49; model variants 00; texture EM2D00.TIM
+ST03B,actor,0x2D,0x8010AEEC,0x80114404,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 30 44 45 49; model variants 00; texture EM2D00.TIM
+ST03B,actor,0x2D,0x8010B370,0x80114404,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 30 44 45 49; model variants 00; texture EM2D00.TIM
+ST03B,actor,0x30,0x80107B84,0x80114410,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 39 44 45 49
+ST03B,actor,0x30,0x8010A594,0x80114410,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 44 45 49
+ST03B,actor,0x30,0x8010AEEC,0x80114410,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 44 45 49
+ST03B,actor,0x30,0x8010B370,0x80114410,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 44 45 49
+ST03B,actor,0x39,0x80107B84,0x80114434,routine 0 (byte 4); same code in ST04 ST05 ST1B; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 44 45 49; model variants 00; texture EM3900.TIM
+ST03B,actor,0x39,0x8010E0A8,0x80114434,routine 1 (byte 4); model variants 00; texture EM3900.TIM
+ST03B,actor,0x44,0x80107B84,0x80114460,routine 0 (byte 4); same code in ST06 ST08 ST0F ST10 ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 45 49
+ST03B,actor,0x44,0x8010A594,0x80114460,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 45 49
+ST03B,actor,0x44,0x8010AEEC,0x80114460,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 45 49
+ST03B,actor,0x44,0x8010B370,0x80114460,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 45 49
+ST03B,actor,0x45,0x80107B84,0x80114464,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 49; model variants 00; texture EM4500.TIM
+ST03B,actor,0x45,0x8010A594,0x80114464,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 49; model variants 00; texture EM4500.TIM
+ST03B,actor,0x45,0x8010AEEC,0x80114464,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 49; model variants 00; texture EM4500.TIM
+ST03B,actor,0x45,0x8010B370,0x80114464,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 49; model variants 00; texture EM4500.TIM
+ST03B,actor,0x49,0x80107B84,0x80114474,routine 0 (byte 4); same code in ST04 ST05 ST08 ST0A ST0D ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45; model variants 00; texture EM4900.TIM
+ST03B,actor,0x49,0x8010A594,0x80114474,routine 2 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 45; model variants 00; texture EM4900.TIM
+ST03B,actor,0x49,0x8010AEEC,0x80114474,routine 6 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 45; model variants 00; texture EM4900.TIM
+ST03B,actor,0x49,0x8010B370,0x80114474,routine 7 (byte 4); entry shared with kinds 00 05 06 11 13 14 2D 30 44 45; model variants 00; texture EM4900.TIM
+ST03B,actor,0x4E,0x8010E4D8,0x80114488,routine 0 (byte 4); same code in ST0A; model variants 00
+ST03B,actor,0x62,0x8010E950,0x801144D8,routine 0 (byte 4); same code in ST08 ST10 ST12 ST1B; model variants 00
+ST03B,shot,0x0C,0x8010FE24,0x80114518,model variants 00; texture SH0C00.TIM
+ST03B,shot,0x0E,0x801104C0,0x80114520,same code in ST04; model variants 00
+ST03B,shot,0x11,0x80110BEC,0x8011452C,same code in ST0C; model variants 00
+ST03B,shot,0x15,0x80111F98,0x8011453C,model variants 00; texture SH1500.TIM
+ST03B,shot,0x1A,0x80112B18,0x80114550,same code in ST05 ST0E ST14 ST1A
+ST03B,effect,0x00,0x8010FCBC,0x80114568,
+ST03B,event work,0x04,0x801133B4,0x8011459C,same code in ST00 ST02 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST03B,event work,0x10,0x8011379C,0x801145CC,same code in ST13 ST1B
+ST03B,event work,0x11,0x80113D7C,0x801145D0,same code in ST13 ST1B
+ST03B,event work,0x14,0x801140BC,0x801145DC,same code in ST13 ST1B
+ST03B,small object,0x0B,0x80112C94,0x8011460C,model variants 00 01 02 03 04 05
+ST03B,small object,0x38,0x801132BC,0x801146C0,model variants 00
+ST04,actor,0x00,0x8010215C,0x8010A570,routine 0 (byte 4); same code in ST03 ST0D ST0F ST19; entry shared with kinds 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0000.TIM
+ST04,actor,0x00,0x80104B6C,0x8010A570,routine 1 (byte 4); entry shared with kinds 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0000.TIM
+ST04,actor,0x05,0x8010215C,0x8010A584,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0D ST13 ST1B; entry shared with kinds 00 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0500.TIM
+ST04,actor,0x05,0x80104B6C,0x8010A584,routine 1 (byte 4); entry shared with kinds 00 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0500.TIM
+ST04,actor,0x06,0x8010215C,0x8010A588,routine 0 (byte 4); same code in ST03 ST05 ST06; entry shared with kinds 00 05 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0600.TIM
+ST04,actor,0x06,0x80104B6C,0x8010A588,routine 1 (byte 4); entry shared with kinds 00 05 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0600.TIM
+ST04,actor,0x09,0x8010215C,0x8010A594,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 00 05 06 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04,actor,0x09,0x80104B6C,0x8010A594,routine 1 (byte 4); entry shared with kinds 00 05 06 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04,actor,0x09,0x80104F7C,0x8010A594,routine 2 (byte 4); model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04,actor,0x09,0x80105474,0x8010A594,routine 4 (byte 4); same code in ST10; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04,actor,0x0D,0x8010215C,0x8010A5A4,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 06 09 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0D00.TIM
+ST04,actor,0x0D,0x80104B6C,0x8010A5A4,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0D00.TIM
+ST04,actor,0x0D,0x80105B18,0x8010A5A4,routine 2 (byte 4); model variants 00; texture EM0D00.TIM
+ST04,actor,0x0F,0x8010215C,0x8010A5AC,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 06 09 0D 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0F00.TIM
+ST04,actor,0x0F,0x80104B6C,0x8010A5AC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0F00.TIM
+ST04,actor,0x0F,0x801060E8,0x8010A5AC,routine 2 (byte 4); model variants 00; texture EM0F00.TIM
+ST04,actor,0x11,0x8010215C,0x8010A5B4,routine 0 (byte 4); same code in ST03 ST05 ST08 ST0B ST0D ST13; entry shared with kinds 00 05 06 09 0D 0F 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00
+ST04,actor,0x11,0x80104B6C,0x8010A5B4,routine 1 (byte 4); same code in ST1A ST1B; entry shared with kinds 00 05 06 09 0D 0F 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00
+ST04,actor,0x13,0x8010215C,0x8010A5BC,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01 02 03 04 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST04,actor,0x13,0x80104B6C,0x8010A5BC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01 02 03 04 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST04,actor,0x13,0x801065FC,0x8010A5BC,routine 2 (byte 4); model variants 00 01 02 03 04 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST04,actor,0x15,0x8010215C,0x8010A5C4,routine 0 (byte 4); same code in ST05 ST06 ST0F ST10 ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST04,actor,0x15,0x80104B6C,0x8010A5C4,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST04,actor,0x16,0x8010215C,0x8010A5C8,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM1600.TIM
+ST04,actor,0x16,0x80104B6C,0x8010A5C8,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM1600.TIM
+ST04,actor,0x16,0x801078A0,0x8010A5C8,routine 2 (byte 4); model variants 00; texture EM1600.TIM
+ST04,actor,0x17,0x8010215C,0x8010A5CC,routine 0 (byte 4); same code in ST05 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x17,0x80104B6C,0x8010A5CC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x1B,0x8010215C,0x8010A5DC,routine 0 (byte 4); same code in ST05 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x1B,0x80104B6C,0x8010A5DC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x24,0x8010215C,0x8010A600,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0A ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x24,0x80104B6C,0x8010A600,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x26,0x8010215C,0x8010A608,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2600.TIM
+ST04,actor,0x26,0x80104B6C,0x8010A608,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2600.TIM
+ST04,actor,0x2A,0x8010215C,0x8010A618,routine 0 (byte 4); same code in ST06; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2A00.TIM
+ST04,actor,0x2A,0x80104B6C,0x8010A618,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2A00.TIM
+ST04,actor,0x2D,0x8010215C,0x8010A624,routine 0 (byte 4); same code in ST03 ST05 ST08 ST1B; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x2D,0x80104B6C,0x8010A624,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04,actor,0x30,0x8010215C,0x8010A630,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3000.TIM
+ST04,actor,0x30,0x80104B6C,0x8010A630,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3000.TIM
+ST04,actor,0x38,0x8010215C,0x8010A650,routine 0 (byte 4); same code in ST05 ST0D; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3800.TIM
+ST04,actor,0x38,0x80104B6C,0x8010A650,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3800.TIM
+ST04,actor,0x39,0x8010215C,0x8010A654,routine 0 (byte 4); same code in ST03 ST05 ST1B; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3900.TIM
+ST04,actor,0x39,0x80104B6C,0x8010A654,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3900.TIM
+ST04,actor,0x3A,0x8010215C,0x8010A658,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0D ST0F; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3A00.TIM
+ST04,actor,0x3A,0x80104B6C,0x8010A658,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3A00.TIM
+ST04,actor,0x3F,0x8010215C,0x8010A66C,routine 0 (byte 4); same code in ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3F00.TIM
+ST04,actor,0x3F,0x80104B6C,0x8010A66C,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3F00.TIM
+ST04,actor,0x42,0x8010215C,0x8010A678,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0A ST0D ST10 ST19; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 45 47 49 4A 4C 4D 53; model variants 00; texture EM4200.TIM
+ST04,actor,0x42,0x80104B6C,0x8010A678,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 45 47 49 4A 4C 4D 53; model variants 00; texture EM4200.TIM
+ST04,actor,0x45,0x8010215C,0x8010A684,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 47 49 4A 4C 4D 53; model variants 00; texture EM4500.TIM
+ST04,actor,0x45,0x80104B6C,0x8010A684,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 47 49 4A 4C 4D 53; model variants 00; texture EM4500.TIM
+ST04,actor,0x47,0x8010215C,0x8010A68C,routine 0 (byte 4); same code in ST05 ST0F; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 49 4A 4C 4D 53; model variants 00; texture EM4700.TIM
+ST04,actor,0x47,0x80104B6C,0x8010A68C,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 49 4A 4C 4D 53; model variants 00; texture EM4700.TIM
+ST04,actor,0x49,0x8010215C,0x8010A694,routine 0 (byte 4); same code in ST03 ST05 ST08 ST0A ST0D ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 4A 4C 4D 53; model variants 00; texture EM4900.TIM
+ST04,actor,0x49,0x80104B6C,0x8010A694,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 4A 4C 4D 53; model variants 00; texture EM4900.TIM
+ST04,actor,0x4A,0x8010215C,0x8010A698,routine 0 (byte 4); same code in ST05 ST08 ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4C 4D 53
+ST04,actor,0x4A,0x80104B6C,0x8010A698,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4C 4D 53
+ST04,actor,0x4C,0x8010215C,0x8010A6A0,routine 0 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4D 53; model variants 00; texture EM4C00.TIM
+ST04,actor,0x4C,0x80104B6C,0x8010A6A0,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4D 53; model variants 00; texture EM4C00.TIM
+ST04,actor,0x4D,0x8010215C,0x8010A6A4,routine 0 (byte 4); same code in ST05 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 53
+ST04,actor,0x4D,0x80104B6C,0x8010A6A4,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 53
+ST04,actor,0x53,0x8010215C,0x8010A6BC,routine 0 (byte 4); same code in ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D; model variants 00 01; texture EM5300.TIM EM5300B.TIM
+ST04,actor,0x53,0x80104B6C,0x8010A6BC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D; model variants 00 01; texture EM5300.TIM EM5300B.TIM
+ST04,shot,0x0E,0x80107CB8,0x8010A72C,same code in ST03
+ST04,shot,0x2C,0x801083E4,0x8010A7A4,model variants 00
+ST04,event work,0x15,0x80109FA0,0x8010A800,
+ST04,event work,0x16,0x8010A248,0x8010A804,
+ST04,small object,0x0B,0x801089B8,0x8010A834,same code in ST05 ST06 ST08 ST10 ST11 ST12 ST19 ST1B; model variants 00 01 02 03 04
+ST04,small object,0x19,0x80108FE0,0x8010A86C,same code in ST05 ST08 ST0D ST10 ST19; model variants 00 01 02
+ST04,small object,0x1C,0x80109B28,0x8010A878,same code in ST05 ST08 ST0D ST10 ST19; model variants 00 01 02 03
+ST04B,actor,0x00,0x8010215C,0x8010A570,routine 0 (byte 4); same code in ST03 ST0D ST0F ST19; entry shared with kinds 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0000.TIM
+ST04B,actor,0x00,0x80104B6C,0x8010A570,routine 1 (byte 4); entry shared with kinds 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0000.TIM
+ST04B,actor,0x05,0x8010215C,0x8010A584,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0D ST13 ST1B; entry shared with kinds 00 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0500.TIM
+ST04B,actor,0x05,0x80104B6C,0x8010A584,routine 1 (byte 4); entry shared with kinds 00 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0500.TIM
+ST04B,actor,0x06,0x8010215C,0x8010A588,routine 0 (byte 4); same code in ST03 ST05 ST06; entry shared with kinds 00 05 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0600.TIM
+ST04B,actor,0x06,0x80104B6C,0x8010A588,routine 1 (byte 4); entry shared with kinds 00 05 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0600.TIM
+ST04B,actor,0x09,0x8010215C,0x8010A594,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 00 05 06 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04B,actor,0x09,0x80104B6C,0x8010A594,routine 1 (byte 4); entry shared with kinds 00 05 06 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04B,actor,0x09,0x80104F7C,0x8010A594,routine 2 (byte 4); model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04B,actor,0x09,0x80105474,0x8010A594,routine 4 (byte 4); same code in ST10; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST04B,actor,0x0D,0x8010215C,0x8010A5A4,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 06 09 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0D00.TIM
+ST04B,actor,0x0D,0x80104B6C,0x8010A5A4,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0D00.TIM
+ST04B,actor,0x0D,0x80105B18,0x8010A5A4,routine 2 (byte 4); model variants 00; texture EM0D00.TIM
+ST04B,actor,0x0F,0x8010215C,0x8010A5AC,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 06 09 0D 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0F00.TIM
+ST04B,actor,0x0F,0x80104B6C,0x8010A5AC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM0F00.TIM
+ST04B,actor,0x0F,0x801060E8,0x8010A5AC,routine 2 (byte 4); model variants 00; texture EM0F00.TIM
+ST04B,actor,0x11,0x8010215C,0x8010A5B4,routine 0 (byte 4); same code in ST03 ST05 ST08 ST0B ST0D ST13; entry shared with kinds 00 05 06 09 0D 0F 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00
+ST04B,actor,0x11,0x80104B6C,0x8010A5B4,routine 1 (byte 4); same code in ST1A ST1B; entry shared with kinds 00 05 06 09 0D 0F 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00
+ST04B,actor,0x13,0x8010215C,0x8010A5BC,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01 02 03 04 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST04B,actor,0x13,0x80104B6C,0x8010A5BC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01 02 03 04 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST04B,actor,0x13,0x801065FC,0x8010A5BC,routine 2 (byte 4); model variants 00 01 02 03 04 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST04B,actor,0x15,0x8010215C,0x8010A5C4,routine 0 (byte 4); same code in ST05 ST06 ST0F ST10 ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST04B,actor,0x15,0x80104B6C,0x8010A5C4,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST04B,actor,0x16,0x8010215C,0x8010A5C8,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM1600.TIM
+ST04B,actor,0x16,0x80104B6C,0x8010A5C8,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM1600.TIM
+ST04B,actor,0x16,0x801078A0,0x8010A5C8,routine 2 (byte 4); model variants 00; texture EM1600.TIM
+ST04B,actor,0x17,0x8010215C,0x8010A5CC,routine 0 (byte 4); same code in ST05 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x17,0x80104B6C,0x8010A5CC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x1B,0x8010215C,0x8010A5DC,routine 0 (byte 4); same code in ST05 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x1B,0x80104B6C,0x8010A5DC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x24,0x8010215C,0x8010A600,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0A ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x24,0x80104B6C,0x8010A600,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x26,0x8010215C,0x8010A608,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2600.TIM
+ST04B,actor,0x26,0x80104B6C,0x8010A608,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2600.TIM
+ST04B,actor,0x2A,0x8010215C,0x8010A618,routine 0 (byte 4); same code in ST06; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2A00.TIM
+ST04B,actor,0x2A,0x80104B6C,0x8010A618,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM2A00.TIM
+ST04B,actor,0x2D,0x8010215C,0x8010A624,routine 0 (byte 4); same code in ST03 ST05 ST08 ST1B; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x2D,0x80104B6C,0x8010A624,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53
+ST04B,actor,0x30,0x8010215C,0x8010A630,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3000.TIM
+ST04B,actor,0x30,0x80104B6C,0x8010A630,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 38 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3000.TIM
+ST04B,actor,0x38,0x8010215C,0x8010A650,routine 0 (byte 4); same code in ST05 ST0D; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3800.TIM
+ST04B,actor,0x38,0x80104B6C,0x8010A650,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 39 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3800.TIM
+ST04B,actor,0x39,0x8010215C,0x8010A654,routine 0 (byte 4); same code in ST03 ST05 ST1B; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3900.TIM
+ST04B,actor,0x39,0x80104B6C,0x8010A654,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 3A 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3900.TIM
+ST04B,actor,0x3A,0x8010215C,0x8010A658,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0D ST0F; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3A00.TIM
+ST04B,actor,0x3A,0x80104B6C,0x8010A658,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3F 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3A00.TIM
+ST04B,actor,0x3F,0x8010215C,0x8010A66C,routine 0 (byte 4); same code in ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3F00.TIM
+ST04B,actor,0x3F,0x80104B6C,0x8010A66C,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 42 45 47 49 4A 4C 4D 53; model variants 00; texture EM3F00.TIM
+ST04B,actor,0x42,0x8010215C,0x8010A678,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0A ST0D ST10 ST19; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 45 47 49 4A 4C 4D 53; model variants 00; texture EM4200.TIM
+ST04B,actor,0x42,0x80104B6C,0x8010A678,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 45 47 49 4A 4C 4D 53; model variants 00; texture EM4200.TIM
+ST04B,actor,0x45,0x8010215C,0x8010A684,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 47 49 4A 4C 4D 53; model variants 00; texture EM4500.TIM
+ST04B,actor,0x45,0x80104B6C,0x8010A684,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 47 49 4A 4C 4D 53; model variants 00; texture EM4500.TIM
+ST04B,actor,0x47,0x8010215C,0x8010A68C,routine 0 (byte 4); same code in ST05 ST0F; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 49 4A 4C 4D 53; model variants 00; texture EM4700.TIM
+ST04B,actor,0x47,0x80104B6C,0x8010A68C,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 49 4A 4C 4D 53; model variants 00; texture EM4700.TIM
+ST04B,actor,0x49,0x8010215C,0x8010A694,routine 0 (byte 4); same code in ST03 ST05 ST08 ST0A ST0D ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 4A 4C 4D 53; model variants 00; texture EM4900.TIM
+ST04B,actor,0x49,0x80104B6C,0x8010A694,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 4A 4C 4D 53; model variants 00; texture EM4900.TIM
+ST04B,actor,0x4A,0x8010215C,0x8010A698,routine 0 (byte 4); same code in ST05 ST08 ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4C 4D 53
+ST04B,actor,0x4A,0x80104B6C,0x8010A698,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4C 4D 53
+ST04B,actor,0x4C,0x8010215C,0x8010A6A0,routine 0 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4D 53; model variants 00; texture EM4C00.TIM
+ST04B,actor,0x4C,0x80104B6C,0x8010A6A0,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4D 53; model variants 00; texture EM4C00.TIM
+ST04B,actor,0x4D,0x8010215C,0x8010A6A4,routine 0 (byte 4); same code in ST05 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 53
+ST04B,actor,0x4D,0x80104B6C,0x8010A6A4,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 53
+ST04B,actor,0x53,0x8010215C,0x8010A6BC,routine 0 (byte 4); same code in ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D; model variants 00 01; texture EM5300.TIM EM5300B.TIM
+ST04B,actor,0x53,0x80104B6C,0x8010A6BC,routine 1 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D; model variants 00 01; texture EM5300.TIM EM5300B.TIM
+ST04B,shot,0x0E,0x80107CB8,0x8010A72C,same code in ST03
+ST04B,shot,0x2C,0x801083E4,0x8010A7A4,model variants 00
+ST04B,event work,0x15,0x80109FA0,0x8010A800,
+ST04B,event work,0x16,0x8010A248,0x8010A804,
+ST04B,small object,0x0B,0x801089B8,0x8010A834,same code in ST05 ST06 ST08 ST10 ST11 ST12 ST19 ST1B; model variants 00 01 02 03 04
+ST04B,small object,0x19,0x80108FE0,0x8010A86C,same code in ST05 ST08 ST0D ST10 ST19; model variants 00 01 02
+ST04B,small object,0x1C,0x80109B28,0x8010A878,same code in ST05 ST08 ST0D ST10 ST19; model variants 00 01 02 03
+ST05,actor,0x00,0x80107E08,0x8012D9C4,routine 0 (byte 4); model variants 00; texture EM0000.TIM
+ST05,actor,0x00,0x8010A814,0x8012D9C4,routine 1 (byte 4); same code in ST06 ST0A ST0C ST10 ST11; model variants 00; texture EM0000.TIM
+ST05,actor,0x00,0x8010B814,0x8012D9C4,routine 3 (byte 4); model variants 00; texture EM0000.TIM
+ST05,actor,0x00,0x8010BBC0,0x8012D9C4,routine 5 (byte 4); model variants 00; texture EM0000.TIM
+ST05,actor,0x00,0x8010C1A8,0x8012D9C4,routine 6 (byte 4); model variants 00; texture EM0000.TIM
+ST05,actor,0x00,0x8010D400,0x8012D9C4,routine 7 (byte 4); entry shared with kinds 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0000.TIM
+ST05,actor,0x05,0x8010D400,0x8012D9D8,routine 0 (byte 4); same code in ST03 ST04 ST06 ST0D ST13 ST1B; entry shared with kinds 00 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0500.TIM
+ST05,actor,0x05,0x8011A7E8,0x8012D9D8,routine 1 (byte 4); entry shared with kinds 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0500.TIM
+ST05,actor,0x05,0x8010FE10,0x8012D9D8,routine 3 (byte 4); entry shared with kinds 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0500.TIM
+ST05,actor,0x06,0x8010D400,0x8012D9DC,routine 0 (byte 4); same code in ST03 ST04 ST06; entry shared with kinds 00 05 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0600.TIM
+ST05,actor,0x07,0x801103D8,0x8012D9E0,routine 7 (byte 4); model variants 00; texture EM0700.TIM
+ST05,actor,0x09,0x8010D400,0x8012D9E8,routine 0 (byte 4); same code in ST03 ST04 ST06 ST08 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 00 05 06 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST05,actor,0x0C,0x80110850,0x8012D9F4,routine 6 (byte 4)
+ST05,actor,0x0D,0x8010D400,0x8012D9F8,routine 0 (byte 4); same code in ST04 ST06 ST10; entry shared with kinds 00 05 06 09 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00
+ST05,actor,0x0D,0x8011A7E8,0x8012D9F8,routine 1 (byte 4); entry shared with kinds 05 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00
+ST05,actor,0x0D,0x8010FE10,0x8012D9F8,routine 3 (byte 4); entry shared with kinds 05 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00
+ST05,actor,0x0F,0x8010D400,0x8012DA00,routine 0 (byte 4); same code in ST04 ST06 ST10; entry shared with kinds 00 05 06 09 0D 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0F00.TIM
+ST05,actor,0x0F,0x8011A7E8,0x8012DA00,routine 1 (byte 4); entry shared with kinds 05 0D 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0F00.TIM
+ST05,actor,0x0F,0x8010FE10,0x8012DA00,routine 3 (byte 4); entry shared with kinds 05 0D 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM0F00.TIM
+ST05,actor,0x10,0x80110B98,0x8012DA04,routine 0 (byte 4); same code in ST03 ST06 ST08 ST0A ST0C ST10 ST11 ST12 ST1B; model variants 00
+ST05,actor,0x11,0x8010D400,0x8012DA08,routine 0 (byte 4); same code in ST03 ST04 ST08 ST0B ST0D ST13; entry shared with kinds 00 05 06 09 0D 0F 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00
+ST05,actor,0x13,0x8010D400,0x8012DA10,routine 0 (byte 4); same code in ST03 ST04 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST05,actor,0x15,0x8010D400,0x8012DA18,routine 0 (byte 4); same code in ST04 ST06 ST0F ST10 ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST05,actor,0x16,0x8010D400,0x8012DA1C,routine 0 (byte 4); same code in ST04 ST06 ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1600.TIM
+ST05,actor,0x16,0x8011A7E8,0x8012DA1C,routine 1 (byte 4); entry shared with kinds 05 0D 0F 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1600.TIM
+ST05,actor,0x16,0x8010FE10,0x8012DA1C,routine 3 (byte 4); entry shared with kinds 05 0D 0F 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1600.TIM
+ST05,actor,0x17,0x8010D400,0x8012DA20,routine 0 (byte 4); same code in ST04 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1700.TIM
+ST05,actor,0x17,0x8011A7E8,0x8012DA20,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1700.TIM
+ST05,actor,0x17,0x8010FE10,0x8012DA20,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1700.TIM
+ST05,actor,0x1A,0x80111898,0x8012DA2C,routine 0 (byte 4); model variants 00 01 02 03; texture EM1A00.TIM EM1A01.TIM EM1A02.TIM
+ST05,actor,0x1B,0x8010D400,0x8012DA30,routine 0 (byte 4); same code in ST04 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1B00.TIM
+ST05,actor,0x1B,0x8011A7E8,0x8012DA30,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1B00.TIM
+ST05,actor,0x1B,0x8010FE10,0x8012DA30,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 22 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM1B00.TIM
+ST05,actor,0x1C,0x801137AC,0x8012DA34,routine 0 (byte 4); model variants 00 01 02 03
+ST05,actor,0x22,0x8010D400,0x8012DA4C,routine 0 (byte 4); same code in ST06 ST0D ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2200.TIM
+ST05,actor,0x22,0x8011A7E8,0x8012DA4C,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2200.TIM
+ST05,actor,0x22,0x8010FE10,0x8012DA4C,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 25 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2200.TIM
+ST05,actor,0x24,0x8010D400,0x8012DA54,routine 0 (byte 4); same code in ST03 ST04 ST06 ST0A ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2400.TIM
+ST05,actor,0x24,0x801169F0,0x8012DA54,routine 2 (byte 4); model variants 00; texture EM2400.TIM
+ST05,actor,0x25,0x8010D400,0x8012DA58,routine 0 (byte 4); same code in ST03 ST13; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2500.TIM EM2501.TIM
+ST05,actor,0x25,0x8011A7E8,0x8012DA58,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2500.TIM EM2501.TIM
+ST05,actor,0x25,0x8010FE10,0x8012DA58,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2500.TIM EM2501.TIM
+ST05,actor,0x26,0x8010D400,0x8012DA5C,routine 0 (byte 4); same code in ST03 ST04 ST06 ST0F ST10; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 2D 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2600.TIM
+ST05,actor,0x26,0x80116E8C,0x8012DA5C,routine 3 (byte 4); model variants 00; texture EM2600.TIM
+ST05,actor,0x28,0x80117344,0x8012DA64,routine 1 (byte 4); model variants 00; texture EM2800.TIM
+ST05,actor,0x2A,0x801178EC,0x8012DA6C,routine 0 (byte 4); model variants 00; texture EM2A00.TIM
+ST05,actor,0x2D,0x8010D400,0x8012DA78,routine 0 (byte 4); same code in ST03 ST04 ST08 ST1B; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 30 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2D00.TIM
+ST05,actor,0x2D,0x8011A7E8,0x8012DA78,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2D00.TIM
+ST05,actor,0x2D,0x8010FE10,0x8012DA78,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM2D00.TIM
+ST05,actor,0x30,0x8010D400,0x8012DA84,routine 0 (byte 4); same code in ST03 ST04 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 34 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3000.TIM
+ST05,actor,0x30,0x8011A7E8,0x8012DA84,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3000.TIM
+ST05,actor,0x30,0x8010FE10,0x8012DA84,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3000.TIM
+ST05,actor,0x32,0x80118DE0,0x8012DA8C,routine 0 (byte 4); model variants 00; texture EM3200.TIM
+ST05,actor,0x34,0x8010D400,0x8012DA94,routine 0 (byte 4); entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 38 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3400.TIM
+ST05,actor,0x38,0x8010D400,0x8012DAA4,routine 0 (byte 4); same code in ST04 ST0D; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3800.TIM
+ST05,actor,0x38,0x8011A7E8,0x8012DAA4,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3800.TIM
+ST05,actor,0x38,0x8010FE10,0x8012DAA4,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 39 3A 42 45 47 49 4A 4D; model variants 00; texture EM3800.TIM
+ST05,actor,0x39,0x8010D400,0x8012DAA8,routine 0 (byte 4); same code in ST03 ST04 ST1B; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 3A 42 45 47 49 4A 4D; model variants 00; texture EM3900.TIM
+ST05,actor,0x39,0x8011A7E8,0x8012DAA8,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 3A 42 45 47 49 4A 4D; model variants 00; texture EM3900.TIM
+ST05,actor,0x39,0x8010FE10,0x8012DAA8,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 3A 42 45 47 49 4A 4D; model variants 00; texture EM3900.TIM
+ST05,actor,0x3A,0x8010D400,0x8012DAAC,routine 0 (byte 4); same code in ST04 ST06 ST08 ST0D ST0F; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 42 45 47 49 4A 4D; model variants 00; texture EM3A00.TIM
+ST05,actor,0x3A,0x8011A7E8,0x8012DAAC,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 42 45 47 49 4A 4D; model variants 00; texture EM3A00.TIM
+ST05,actor,0x3A,0x8010FE10,0x8012DAAC,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 42 45 47 49 4A 4D; model variants 00; texture EM3A00.TIM
+ST05,actor,0x42,0x8010D400,0x8012DACC,routine 0 (byte 4); same code in ST04 ST06 ST08 ST0A ST0D ST10 ST19; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 45 47 49 4A 4D; model variants 00; texture EM4200.TIM
+ST05,actor,0x42,0x8011A7E8,0x8012DACC,routine 1 (byte 4); same code in ST06; entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 45 47 49 4A 4D; model variants 00; texture EM4200.TIM
+ST05,actor,0x42,0x8010FE10,0x8012DACC,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 45 47 49 4A 4D; model variants 00; texture EM4200.TIM
+ST05,actor,0x45,0x8010D400,0x8012DAD8,routine 0 (byte 4); same code in ST03 ST04 ST06 ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 47 49 4A 4D; model variants 00; texture EM4500.TIM
+ST05,actor,0x45,0x8011A7E8,0x8012DAD8,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 47 49 4A 4D; model variants 00; texture EM4500.TIM
+ST05,actor,0x45,0x8010FE10,0x8012DAD8,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 47 49 4A 4D; model variants 00; texture EM4500.TIM
+ST05,actor,0x47,0x8010D400,0x8012DAE0,routine 0 (byte 4); same code in ST04 ST0F; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 49 4A 4D
+ST05,actor,0x47,0x8011A7E8,0x8012DAE0,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 49 4A 4D
+ST05,actor,0x47,0x8010FE10,0x8012DAE0,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 49 4A 4D
+ST05,actor,0x49,0x8010D400,0x8012DAE8,routine 0 (byte 4); same code in ST03 ST04 ST08 ST0A ST0D ST0F ST1B ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 4A 4D; model variants 00; texture EM4900.TIM
+ST05,actor,0x49,0x8011A7E8,0x8012DAE8,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 4A 4D; model variants 00; texture EM4900.TIM
+ST05,actor,0x49,0x8010FE10,0x8012DAE8,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 4A 4D; model variants 00; texture EM4900.TIM
+ST05,actor,0x4A,0x8010D400,0x8012DAEC,routine 0 (byte 4); same code in ST04 ST08 ST1C; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4D; model variants 00; texture EM4A00.TIM
+ST05,actor,0x4A,0x8011A7E8,0x8012DAEC,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4D; model variants 00; texture EM4A00.TIM
+ST05,actor,0x4A,0x8010FE10,0x8012DAEC,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4D; model variants 00; texture EM4A00.TIM
+ST05,actor,0x4D,0x8010D400,0x8012DAF8,routine 0 (byte 4); same code in ST04 ST08; entry shared with kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A; model variants 00; texture EM4D00.TIM
+ST05,actor,0x4D,0x8011A7E8,0x8012DAF8,routine 1 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A; model variants 00; texture EM4D00.TIM
+ST05,actor,0x4D,0x8010FE10,0x8012DAF8,routine 3 (byte 4); entry shared with kinds 05 0D 0F 16 17 1B 22 25 2D 30 38 39 3A 42 45 47 49 4A; model variants 00; texture EM4D00.TIM
+ST05,actor,0x4E,0x80116578,0x8012DAFC,routine 0 (byte 4); same code in ST06 ST08 ST0C ST10 ST12 ST1B; model variants 00
+ST05,big actor,0x00,0x8011A9EC,0x8012DB04,routine 0 (byte 4); model variants 00; texture BS0000.TIM
+ST05,big actor,0x09,0x8011DDF8,0x8012DB28,routine 5 (byte 4); model variants 00 02; texture BS0900.TIM BS0900B.TIM BS0901.TIM BS0902.TIM
+ST05,big actor,0x09,0x8011E92C,0x8012DB28,routine 6 (byte 4); model variants 00 02; texture BS0900.TIM BS0900B.TIM BS0901.TIM BS0902.TIM
+ST05,big actor,0x09,0x8011F660,0x8012DB28,routine 7 (byte 4); model variants 00 02; texture BS0900.TIM BS0900B.TIM BS0901.TIM BS0902.TIM
+ST05,shot,0x01,0x801204C4,0x8012DB30,
+ST05,shot,0x04,0x80120A68,0x8012DB3C,same code in ST06 ST08; model variants 00 01 02 03 04 05 06 08
+ST05,shot,0x06,0x80121A48,0x8012DB44,same code in ST06 ST09 ST0A ST0B ST13 ST14
+ST05,shot,0x0D,0x801228EC,0x8012DB60,same code in ST0E; model variants 00
+ST05,shot,0x11,0x801230E8,0x8012DB70,same code in ST06 ST08 ST12 ST19 ST1B; model variants 00
+ST05,shot,0x1A,0x80124CAC,0x8012DB94,same code in ST03 ST0E ST14 ST1A
+ST05,shot,0x1F,0x8012563C,0x8012DBA8,model variants 00 01 02 03 04
+ST05,shot,0x22,0x80125678,0x8012DBB4,model variants 00 01
+ST05,shot,0x2E,0x80126940,0x8012DBE4,same code in ST0A ST0C ST10 ST11 ST17
+ST05,effect,0x0B,0x8012CC18,0x8012DC18,same code in ST06 ST08 ST0B ST10 ST19
+ST05,event work,0x00,0x80127154,0x8012DC1C,entry shared with kinds 01 02
+ST05,event work,0x01,0x80127154,0x8012DC20,same code in ST00; entry shared with kinds 00 02
+ST05,event work,0x02,0x80127154,0x8012DC24,same code in ST09; entry shared with kinds 00 01
+ST05,event work,0x04,0x8012D4DC,0x8012DC2C,same code in ST00 ST02 ST03 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST05,small object,0x0B,0x801272B0,0x8012DC5C,same code in ST04 ST06 ST08 ST10 ST11 ST12 ST19 ST1B; model variants 00 01 02 03 04 05
+ST05,small object,0x0E,0x801278D8,0x8012DC68,model variants 00
+ST05,small object,0x0F,0x801279D0,0x8012DC6C,model variants 00
+ST05,small object,0x18,0x80127C48,0x8012DC90,same code in ST08 ST10 ST19; model variants 00 01 02 03 04 05 06 07
+ST05,small object,0x19,0x80128AD0,0x8012DC94,same code in ST04 ST08 ST0D ST10 ST19; model variants 00 01 02
+ST05,small object,0x1C,0x80129618,0x8012DCA0,same code in ST04 ST08 ST0D ST10 ST19; model variants 00 01 02 03
+ST05,small object,0x1D,0x80129A90,0x8012DCA4,same code in ST06 ST08
+ST05,small object,0x1E,0x8012A920,0x8012DCA8,model variants 00
+ST05,small object,0x23,0x8012B078,0x8012DCBC,model variants 00
+ST05,small object,0x32,0x8012CBA8,0x8012DCF8,
+ST06,actor,0x00,0x80108348,0x80121BD8,routine 1 (byte 4); same code in ST05 ST0A ST0C ST10 ST11; model variants 00; texture EM0000.TIM
+ST06,actor,0x05,0x80109348,0x80121BEC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST0D ST13 ST1B; entry shared with kinds 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45; model variants 00; texture EM0500.TIM
+ST06,actor,0x05,0x8010BD58,0x80121BEC,routine 5 (byte 4); entry shared with kinds 06 09 0D 0F 13 15 16 30 45; model variants 00; texture EM0500.TIM
+ST06,actor,0x06,0x80109348,0x80121BF0,routine 0 (byte 4); same code in ST03 ST04 ST05; entry shared with kinds 05 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45
+ST06,actor,0x06,0x8010BD58,0x80121BF0,routine 5 (byte 4); entry shared with kinds 05 09 0D 0F 13 15 16 30 45
+ST06,actor,0x09,0x80109348,0x80121BFC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 05 06 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45; model variants 01; texture EM0900B.TIM
+ST06,actor,0x09,0x8010BD58,0x80121BFC,routine 5 (byte 4); entry shared with kinds 05 06 0D 0F 13 15 16 30 45; model variants 01; texture EM0900B.TIM
+ST06,actor,0x0A,0x80109348,0x80121C00,routine 0 (byte 4); entry shared with kinds 05 06 09 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45
+ST06,actor,0x0B,0x8010C3CC,0x80121C04,routine 0 (byte 4); model variants 00; texture EM0B00.TIM
+ST06,actor,0x0D,0x80109348,0x80121C0C,routine 0 (byte 4); same code in ST04 ST05 ST10; entry shared with kinds 05 06 09 0A 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45; model variants 00; texture EM0D00.TIM
+ST06,actor,0x0D,0x8010BD58,0x80121C0C,routine 5 (byte 4); entry shared with kinds 05 06 09 0F 13 15 16 30 45; model variants 00; texture EM0D00.TIM
+ST06,actor,0x0F,0x80109348,0x80121C14,routine 0 (byte 4); same code in ST04 ST05 ST10; entry shared with kinds 05 06 09 0A 0D 13 15 16 22 24 26 28 2A 30 3A 42 44 45; model variants 00; texture EM0F00.TIM
+ST06,actor,0x0F,0x8010BD58,0x80121C14,routine 5 (byte 4); entry shared with kinds 05 06 09 0D 13 15 16 30 45; model variants 00; texture EM0F00.TIM
+ST06,actor,0x10,0x8010C4F8,0x80121C18,routine 0 (byte 4); same code in ST03 ST05 ST08 ST0A ST0C ST10 ST11 ST12 ST1B; model variants 00
+ST06,actor,0x13,0x80109348,0x80121C24,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 05 06 09 0A 0D 0F 15 16 22 24 26 28 2A 30 3A 42 44 45; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST06,actor,0x13,0x8010BD58,0x80121C24,routine 5 (byte 4); entry shared with kinds 05 06 09 0D 0F 15 16 30 45; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST06,actor,0x14,0x8010D1F8,0x80121C28,routine 0 (byte 4); model variants 00; texture EM1400.TIM
+ST06,actor,0x14,0x8010D9D4,0x80121C28,routine 1 (byte 4); model variants 00; texture EM1400.TIM
+ST06,actor,0x14,0x8010E048,0x80121C28,routine 2 (byte 4); model variants 00; texture EM1400.TIM
+ST06,actor,0x14,0x8010ECE8,0x80121C28,routine 11 (byte 4); model variants 00; texture EM1400.TIM
+ST06,actor,0x15,0x80109348,0x80121C2C,routine 0 (byte 4); same code in ST04 ST05 ST0F ST10 ST1C; entry shared with kinds 05 06 09 0A 0D 0F 13 16 22 24 26 28 2A 30 3A 42 44 45; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST06,actor,0x15,0x8010BD58,0x80121C2C,routine 5 (byte 4); entry shared with kinds 05 06 09 0D 0F 13 16 30 45; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST06,actor,0x16,0x80109348,0x80121C30,routine 0 (byte 4); same code in ST04 ST05 ST10; entry shared with kinds 05 06 09 0A 0D 0F 13 15 22 24 26 28 2A 30 3A 42 44 45; model variants 00; texture EM1600.TIM
+ST06,actor,0x16,0x8010BD58,0x80121C30,routine 5 (byte 4); entry shared with kinds 05 06 09 0D 0F 13 15 30 45; model variants 00; texture EM1600.TIM
+ST06,actor,0x20,0x8010F154,0x80121C58,routine 0 (byte 4); model variants 00 01; texture EM2000.TIM EM2001.TIM
+ST06,actor,0x22,0x80109348,0x80121C60,routine 0 (byte 4); same code in ST05 ST0D ST10; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 24 26 28 2A 30 3A 42 44 45; model variants 00; texture EM2200.TIM
+ST06,actor,0x23,0x80110BA4,0x80121C64,routine 0 (byte 4); model variants 00 01 02; texture EM2300.TIM EM2300A.TIM EM2300B.TIM
+ST06,actor,0x24,0x80109348,0x80121C68,routine 0 (byte 4); same code in ST03 ST04 ST05 ST0A ST0F ST10; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 26 28 2A 30 3A 42 44 45; model variants 00; texture EM2400.TIM
+ST06,actor,0x24,0x80111EA8,0x80121C68,routine 3 (byte 4); model variants 00; texture EM2400.TIM
+ST06,actor,0x25,0x801124BC,0x80121C6C,routine 2 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST06,actor,0x25,0x80112B90,0x80121C6C,routine 4 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST06,actor,0x25,0x8011320C,0x80121C6C,routine 11 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST06,actor,0x26,0x80109348,0x80121C70,routine 0 (byte 4); same code in ST03 ST04 ST05 ST0F ST10; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 28 2A 30 3A 42 44 45; model variants 00; texture EM2600.TIM
+ST06,actor,0x26,0x80113678,0x80121C70,routine 4 (byte 4); model variants 00; texture EM2600.TIM
+ST06,actor,0x28,0x80109348,0x80121C78,routine 0 (byte 4); entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 2A 30 3A 42 44 45; model variants 00; texture EM2800.TIM
+ST06,actor,0x28,0x80113CF4,0x80121C78,routine 2 (byte 4); model variants 00; texture EM2800.TIM
+ST06,actor,0x2A,0x80109348,0x80121C80,routine 0 (byte 4); same code in ST04; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 30 3A 42 44 45; model variants 00; texture EM2A00.TIM
+ST06,actor,0x2A,0x801140FC,0x80121C80,routine 1 (byte 4); model variants 00; texture EM2A00.TIM
+ST06,actor,0x2D,0x80114450,0x80121C8C,routine 0 (byte 4); model variants 00; texture EM2D00.TIM
+ST06,actor,0x2E,0x8011494C,0x80121C90,routine 0 (byte 4); model variants 00
+ST06,actor,0x2F,0x80115078,0x80121C94,routine 0 (byte 4); model variants 00
+ST06,actor,0x30,0x80109348,0x80121C98,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0F ST1B ST1C; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 3A 42 44 45; model variants 00; texture EM3000.TIM
+ST06,actor,0x30,0x8010BD58,0x80121C98,routine 5 (byte 4); entry shared with kinds 05 06 09 0D 0F 13 15 16 45; model variants 00; texture EM3000.TIM
+ST06,actor,0x32,0x801154E4,0x80121CA0,routine 1 (byte 4); model variants 00; texture EM3200.TIM
+ST06,actor,0x3A,0x80109348,0x80121CC0,routine 0 (byte 4); same code in ST04 ST05 ST08 ST0D ST0F; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 42 44 45; model variants 00; texture EM3A00.TIM
+ST06,actor,0x3F,0x80115764,0x80121CD4,routine 0 (byte 4); model variants 00; texture EM3F00.TIM
+ST06,actor,0x42,0x80109348,0x80121CE0,routine 0 (byte 4); same code in ST04 ST05 ST08 ST0A ST0D ST10 ST19; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 44 45; model variants 00; texture EM4200.TIM
+ST06,actor,0x42,0x801158B8,0x80121CE0,routine 1 (byte 4); same code in ST05; model variants 00; texture EM4200.TIM
+ST06,actor,0x44,0x80109348,0x80121CE8,routine 0 (byte 4); same code in ST03 ST08 ST0F ST10 ST1B ST1C; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 45; model variants 00; texture EM4400.TIM
+ST06,actor,0x45,0x80109348,0x80121CEC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST0F ST1B ST1C; entry shared with kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44; model variants 00; texture EM4500.TIM
+ST06,actor,0x45,0x8010BD58,0x80121CEC,routine 5 (byte 4); entry shared with kinds 05 06 09 0D 0F 13 15 16 30; model variants 00; texture EM4500.TIM
+ST06,actor,0x4E,0x80115ABC,0x80121D10,routine 0 (byte 4); same code in ST05 ST08 ST0C ST10 ST12 ST1B; model variants 00
+ST06,big actor,0x0B,0x80115F34,0x80121D40,routine 0 (byte 4); model variants 00; texture BS0B00.TIM BS0B03.TIM
+ST06,big actor,0x0D,0x80116C20,0x80121D48,routine 0 (byte 4); model variants 00; texture BS0D00.TIM
+ST06,big actor,0x0D,0x8011710C,0x80121D48,routine 1 (byte 4); model variants 00; texture BS0D00.TIM
+ST06,shot,0x00,0x8011B5B4,0x80121D4C,same code in ST0B ST10 ST17 ST19
+ST06,shot,0x04,0x8011C1AC,0x80121D5C,same code in ST05 ST08; model variants 00 01 02 03 04 05 08
+ST06,shot,0x06,0x8011D18C,0x80121D64,same code in ST05 ST09 ST0A ST0B ST13 ST14
+ST06,shot,0x0F,0x8011E75C,0x80121D88,model variants 00; texture SH0F00.TIM
+ST06,shot,0x10,0x8011F2B0,0x80121D8C,same code in ST0B; model variants 00; texture SH1000.TIM
+ST06,shot,0x11,0x8011F504,0x80121D90,same code in ST05 ST08 ST12 ST19 ST1B; model variants 00
+ST06,shot,0x16,0x801208B0,0x80121DA4,model variants 00
+ST06,shot,0x29,0x80120AAC,0x80121DF0,
+ST06,shot,0x2D,0x8011E030,0x80121E00,model variants 00
+ST06,effect,0x0B,0x80120C9C,0x80121E38,same code in ST05 ST08 ST0B ST10 ST19
+ST06,effect,0x0C,0x80121560,0x80121E3C,
+ST06,event work,0x07,0x8011AD50,0x80121E5C,
+ST06,event work,0x08,0x8011AFD0,0x80121E60,
+ST06,small object,0x0A,0x80118CE4,0x80121E8C,model variants 00
+ST06,small object,0x0B,0x80118EB0,0x80121E90,same code in ST04 ST05 ST08 ST10 ST11 ST12 ST19 ST1B; model variants 00 01 02 03 04 05
+ST06,small object,0x13,0x801194D8,0x80121EB0,
+ST06,small object,0x1D,0x80119EC0,0x80121ED8,same code in ST05 ST08
+ST07,actor,0x00,0x8010205C,0x801054D4,routine 4 (byte 4); model variants 00; texture EM0000.TIM
+ST07,actor,0x00,0x80102AB0,0x801054D4,routine 22 (byte 4); model variants 00; texture EM0000.TIM
+ST07,actor,0x0B,0x80102AEC,0x80105500,routine 10 (byte 4); model variants 00; texture EM0B00.TIM
+ST07,actor,0x0B,0x80102D48,0x80105500,routine 22 (byte 4); model variants 00; texture EM0B00.TIM
+ST07,actor,0x28,0x80102D84,0x80105574,routine 10 (byte 4); model variants 00; texture EM2800.TIM
+ST07,actor,0x2B,0x80102EA8,0x80105580,routine 10 (byte 4); model variants 00; texture EM2B00.TIM
+ST07,actor,0x2B,0x801030FC,0x80105580,routine 22 (byte 4); model variants 00; texture EM2B00.TIM
+ST07,big actor,0x09,0x80103810,0x801055A8,routine 22 (byte 4); model variants 00; texture BS0900.TIM BS0902.TIM BS0904.TIM
+ST07,big actor,0x0B,0x8010384C,0x801055B0,routine 10 (byte 4); model variants 00; texture BS0B00.TIM BS0B01.TIM BS0B06.TIM
+ST07,big actor,0x0B,0x801043B4,0x801055B0,routine 22 (byte 4); model variants 00; texture BS0B00.TIM BS0B01.TIM BS0B06.TIM
+ST07,effect,0x08,0x801046A0,0x801055D8,
+ST07,effect,0x0D,0x80104E10,0x801055EC,
+ST07,event work,0x04,0x80104EF4,0x80105600,same code in ST00 ST02 ST03 ST05 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST07,small object,0x14,0x8010453C,0x80105654,model variants 00
+ST08,actor,0x08,0x80106714,0x8011208C,routine 0 (byte 4); model variants 00 01
+ST08,actor,0x09,0x80102B94,0x80112090,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0A ST0D ST0F ST10 ST1C; entry shared with kinds 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST08,actor,0x10,0x80106770,0x801120AC,routine 0 (byte 4); same code in ST03 ST05 ST06 ST0A ST0C ST10 ST11 ST12 ST1B; model variants 00
+ST08,actor,0x11,0x80102B94,0x801120B0,routine 0 (byte 4); same code in ST03 ST04 ST05 ST0B ST0D ST13; entry shared with kinds 09 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00
+ST08,actor,0x13,0x80102B94,0x801120B8,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0A ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 09 11 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00 03 05; texture EM1300.TIM EM1300C.TIM
+ST08,actor,0x13,0x80107470,0x801120B8,routine 2 (byte 4); model variants 00 03 05; texture EM1300.TIM EM1300C.TIM
+ST08,actor,0x17,0x80102B94,0x801120C8,routine 0 (byte 4); same code in ST04 ST05; entry shared with kinds 09 11 13 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00 01; texture EM1700.TIM
+ST08,actor,0x1B,0x80102B94,0x801120D8,routine 0 (byte 4); same code in ST04 ST05; entry shared with kinds 09 11 13 17 2D 30 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00; texture EM1B00.TIM
+ST08,actor,0x1B,0x801076BC,0x801120D8,routine 1 (byte 4); model variants 00; texture EM1B00.TIM
+ST08,actor,0x2D,0x80102B94,0x80112120,routine 0 (byte 4); same code in ST03 ST04 ST05 ST1B; entry shared with kinds 09 11 13 17 1B 30 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00; texture EM2D00.TIM
+ST08,actor,0x30,0x80102B94,0x8011212C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0F ST1B ST1C; entry shared with kinds 09 11 13 17 1B 2D 3A 3F 42 44 49 4A 4D 50 64 65; model variants 00; texture EM3000.TIM
+ST08,actor,0x3A,0x80102B94,0x80112154,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0D ST0F; entry shared with kinds 09 11 13 17 1B 2D 30 3F 42 44 49 4A 4D 50 64 65; model variants 00; texture EM3A00.TIM
+ST08,actor,0x3F,0x80102B94,0x80112168,routine 0 (byte 4); same code in ST04; entry shared with kinds 09 11 13 17 1B 2D 30 3A 42 44 49 4A 4D 50 64 65; model variants 00; texture EM3F00.TIM
+ST08,actor,0x42,0x80102B94,0x80112174,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0A ST0D ST10 ST19; entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 44 49 4A 4D 50 64 65; model variants 00; texture EM4200.TIM
+ST08,actor,0x44,0x80102B94,0x8011217C,routine 0 (byte 4); same code in ST03 ST06 ST0F ST10 ST1B ST1C; entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 49 4A 4D 50 64 65; model variants 00; texture EM4400.TIM
+ST08,actor,0x49,0x80102B94,0x80112190,routine 0 (byte 4); same code in ST03 ST04 ST05 ST0A ST0D ST0F ST1B ST1C; entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 4A 4D 50 64 65; model variants 00; texture EM4900.TIM
+ST08,actor,0x4A,0x80102B94,0x80112194,routine 0 (byte 4); same code in ST04 ST05 ST1C; entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4D 50 64 65; model variants 00; texture EM4A00.TIM
+ST08,actor,0x4A,0x8010859C,0x80112194,routine 1 (byte 4); model variants 00; texture EM4A00.TIM
+ST08,actor,0x4D,0x80102B94,0x801121A0,routine 0 (byte 4); same code in ST04 ST05; entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 50 64 65; model variants 00; texture EM4D00.TIM
+ST08,actor,0x4E,0x80107B80,0x801121A4,routine 0 (byte 4); same code in ST05 ST06 ST0C ST10 ST12 ST1B; model variants 00
+ST08,actor,0x50,0x80102B94,0x801121AC,routine 0 (byte 4); entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 64 65; model variants 00; texture EM5000.TIM EM5001.TIM
+ST08,actor,0x62,0x80108608,0x801121F4,routine 0 (byte 4); same code in ST03 ST10 ST12 ST1B
+ST08,actor,0x64,0x80102B94,0x801121FC,routine 0 (byte 4); entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 65; model variants 00; texture EM6400.TIM
+ST08,actor,0x65,0x80102B94,0x80112200,routine 0 (byte 4); entry shared with kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64; texture EM6500.TIM
+ST08,shot,0x04,0x80109710,0x80112220,same code in ST05 ST06; model variants 00 01 02 03 04 05 08
+ST08,shot,0x11,0x8010A910,0x80112254,same code in ST05 ST06 ST12 ST19 ST1B; model variants 00
+ST08,shot,0x21,0x8010C37C,0x80112294,model variants 00
+ST08,shot,0x26,0x8010CB24,0x801122A8,model variants 00 01 02 03 04 05 06 07
+ST08,shot,0x2F,0x8010A6F0,0x801122CC,
+ST08,effect,0x0B,0x80110D44,0x801122FC,same code in ST05 ST06 ST0B ST10 ST19
+ST08,event work,0x04,0x80111608,0x80112310,same code in ST00 ST02 ST03 ST05 ST07 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST08,event work,0x0F,0x801119F0,0x8011233C,
+ST08,event work,0x12,0x80111D24,0x80112348,
+ST08,small object,0x0B,0x8010CB78,0x80112378,same code in ST04 ST05 ST06 ST10 ST11 ST12 ST19 ST1B; model variants 03 04
+ST08,small object,0x18,0x8010D1A0,0x801123AC,same code in ST05 ST10 ST19; model variants 00 01 02 03 04 05 06 07
+ST08,small object,0x19,0x8010E028,0x801123B0,same code in ST04 ST05 ST0D ST10 ST19; model variants 00 01 02
+ST08,small object,0x1C,0x8010EB70,0x801123BC,same code in ST04 ST05 ST0D ST10 ST19
+ST08,small object,0x1D,0x8010EFE8,0x801123C0,same code in ST05 ST06
+ST08,small object,0x1F,0x80110084,0x801123C8,model variants 00 01
+ST08,small object,0x33,0x80110BA0,0x80112418,
+ST08,small object,0x39,0x80110BDC,0x80112430,model variants 00 01
+ST09,actor,0x02,0x80100DF4,0x8011CCC4,routine 0 (byte 4); same code in ST1D; model variants 00; texture EM0200.TIM
+ST09,actor,0x03,0x80103450,0x8011CCC8,routine 0 (byte 4); same code in ST00 ST14 ST1A ST1D; model variants 00; texture EM0300.TIM EM0301.TIM
+ST09,actor,0x04,0x80105658,0x8011CCCC,routine 0 (byte 4); model variants 00; texture EM0400.TIM
+ST09,actor,0x0E,0x80106FCC,0x8011CCF4,routine 0 (byte 4); same code in ST1D; model variants 00; texture EM0E00.TIM
+ST09,actor,0x13,0x80107CDC,0x8011CD08,routine 1 (byte 4); model variants 00; texture EM1300B.TIM
+ST09,actor,0x19,0x8010870C,0x8011CD20,routine 0 (byte 4); same code in ST00; model variants 00
+ST09,actor,0x35,0x80109ED4,0x8011CD90,routine 0 (byte 4); same code in ST00 ST0E ST13 ST14 ST1A ST1D; model variants 00; texture EM3500.TIM
+ST09,actor,0x37,0x8010AD14,0x8011CD98,routine 0 (byte 4); same code in ST0E ST13 ST14 ST1D; model variants 00; texture EM3700.TIM
+ST09,actor,0x3D,0x8010D584,0x8011CDB0,routine 0 (byte 4); same code in ST14 ST1A; model variants 00; texture EM3D00.TIM
+ST09,actor,0x43,0x8010E480,0x8011CDC8,routine 0 (byte 4); same code in ST13 ST1A; model variants 00; texture EM4300.TIM
+ST09,big actor,0x02,0x8010FBB8,0x8011CDD4,routine 0 (byte 4); same code in ST00; model variants 00; texture BS0200.TIM
+ST09,shot,0x06,0x80112B5C,0x8011CDF0,same code in ST05 ST06 ST0A ST0B ST13 ST14
+ST09,shot,0x09,0x80113A00,0x8011CDFC,same code in ST0A ST13 ST14 ST1A ST1D
+ST09,shot,0x0A,0x801143B4,0x8011CE00,same code in ST00
+ST09,shot,0x0B,0x80115898,0x8011CE04,model variants 00; texture SH0B00.TIM
+ST09,shot,0x13,0x80115D78,0x8011CE24,same code in ST0E ST13; model variants 00
+ST09,effect,0x0F,0x80116BD8,0x8011CE64,same code in ST00 ST0A ST0B ST10 ST11 ST13 ST14 ST19 ST1A ST1D
+ST09,event work,0x02,0x8011720C,0x8011CE70,same code in ST05
+ST09,event work,0x0E,0x80117488,0x8011CEA0,same code in ST0E ST11 ST14
+ST09,event work,0x21,0x8011A440,0x8011CEEC,same code in ST00 ST0E ST13 ST14 ST1D
+ST09,small object,0x00,0x80117878,0x8011CEF0,same code in ST00 ST0E ST13 ST14 ST1A ST1D
+ST09,small object,0x01,0x80118308,0x8011CEF4,same code in ST00
+ST09,small object,0x05,0x80118B30,0x8011CF04,same code in ST00; model variants 00
+ST09,small object,0x21,0x80119074,0x8011CF74,model variants 00 01
+ST09,small object,0x2F,0x80119A5C,0x8011CFAC,same code in ST0E ST13 ST14 ST1A; model variants 00
+ST0A,actor,0x00,0x80101DA8,0x801146A8,routine 1 (byte 4); same code in ST05 ST06 ST0C ST10 ST11; model variants 00; texture EM0000.TIM
+ST0A,actor,0x00,0x80102DA8,0x801146A8,routine 2 (byte 4); model variants 00; texture EM0000.TIM
+ST0A,actor,0x00,0x80103FE4,0x801146A8,routine 6 (byte 4); model variants 00; texture EM0000.TIM
+ST0A,actor,0x09,0x80104A18,0x801146CC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0D ST0F ST10 ST1C; entry shared with kinds 13 24 42 49; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST0A,actor,0x0B,0x80107428,0x801146D4,routine 0 (byte 4); model variants 00; texture EM0B00.TIM
+ST0A,actor,0x10,0x80107634,0x801146E8,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0C ST10 ST11 ST12 ST1B; model variants 00
+ST0A,actor,0x12,0x80108630,0x801146F0,routine 0 (byte 4); same code in ST0B ST0D ST17
+ST0A,actor,0x13,0x80104A18,0x801146F4,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0D ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 09 24 42 49; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST0A,actor,0x24,0x80104A18,0x80114738,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0F ST10; entry shared with kinds 09 13 42 49; model variants 00; texture EM2400.TIM
+ST0A,actor,0x33,0x80109448,0x80114774,routine 0 (byte 4); same code in ST0C ST10 ST11; model variants 00; texture EM3300.TIM
+ST0A,actor,0x42,0x80104A18,0x801147B0,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0D ST10 ST19; entry shared with kinds 09 13 24 49; model variants 00; texture EM4200.TIM
+ST0A,actor,0x49,0x80104A18,0x801147CC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0D ST0F ST1B ST1C; entry shared with kinds 09 13 24 42; model variants 00; texture EM4900.TIM
+ST0A,actor,0x4E,0x8010B848,0x801147E0,routine 0 (byte 4); same code in ST03; model variants 00
+ST0A,big actor,0x01,0x8010BCC0,0x801147EC,routine 0 (byte 4); model variants 00; texture BS0100.TIM
+ST0A,big actor,0x01,0x8010BE60,0x801147EC,routine 1 (byte 4); model variants 00; texture BS0100.TIM
+ST0A,big actor,0x0B,0x8010F0F4,0x80114814,routine 0 (byte 4); model variants 00; texture BS0B00.TIM BS0B01.TIM
+ST0A,shot,0x01,0x8010FCB8,0x8011481C,same code in ST0B ST10 ST17 ST19 ST1A ST1D
+ST0A,shot,0x02,0x8011025C,0x80114820,same code in ST0B ST17 ST19
+ST0A,shot,0x03,0x8011105C,0x80114824,model variants 00 01 02 03
+ST0A,shot,0x06,0x8011191C,0x80114830,same code in ST05 ST06 ST09 ST0B ST13 ST14
+ST0A,shot,0x09,0x801127C0,0x8011483C,same code in ST09 ST13 ST14 ST1A ST1D
+ST0A,shot,0x2E,0x80113174,0x801148D0,same code in ST05 ST0C ST10 ST11 ST17
+ST0A,effect,0x00,0x80113BEC,0x801148D8,same code in ST00 ST02 ST0B ST17 ST19
+ST0A,effect,0x0F,0x80113D54,0x80114914,same code in ST00 ST09 ST0B ST10 ST11 ST13 ST14 ST19 ST1A ST1D
+ST0A,event work,0x0D,0x8011422C,0x8011494C,
+ST0A,small object,0x12,0x80114580,0x80114998,model variants 00 01 02
+ST0B,actor,0x11,0x801072A0,0x80119120,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0D ST13; model variants 00
+ST0B,actor,0x12,0x80109FAC,0x80119124,routine 0 (byte 4); same code in ST0A ST0D ST17
+ST0B,actor,0x1D,0x8010ADC4,0x80119150,routine 3 (byte 4); model variants 00; texture EM1D00.TIM
+ST0B,actor,0x2B,0x8010B0B8,0x80119188,routine 0 (byte 4); model variants 00; texture EM2B00.TIM
+ST0B,actor,0x2B,0x8010B394,0x80119188,routine 1 (byte 4); model variants 00; texture EM2B00.TIM
+ST0B,actor,0x2C,0x8010B4BC,0x8011918C,routine 0 (byte 4); model variants 00 01; texture EM2C00.TIM EM2C001.TIM
+ST0B,actor,0x31,0x8010CC58,0x801191A0,routine 0 (byte 4); model variants 00; texture EM3100.TIM
+ST0B,actor,0x32,0x8010CEE0,0x801191A4,routine 2 (byte 4); model variants 00 01; texture EM3200.TIM
+ST0B,actor,0x32,0x8010E36C,0x801191A4,routine 4 (byte 4); model variants 00 01; texture EM3200.TIM
+ST0B,big actor,0x09,0x801028E8,0x801191CC,routine 8 (byte 4); model variants 00; texture BS0900.TIM BS0903.TIM BS0905.TIM
+ST0B,big actor,0x09,0x80102F24,0x801191CC,routine 9 (byte 4); model variants 00; texture BS0900.TIM BS0903.TIM BS0905.TIM
+ST0B,big actor,0x0B,0x8010355C,0x801191D4,routine 5 (byte 4); model variants 00; texture BS0B00.TIM BS0B05.TIM BS0B07.TIM
+ST0B,big actor,0x0B,0x80103D5C,0x801191D4,routine 6 (byte 4); model variants 00; texture BS0B00.TIM BS0B05.TIM BS0B07.TIM
+ST0B,big actor,0x0C,0x80104598,0x801191D8,routine 1 (byte 4); model variants 00; texture BS0C00.TIM
+ST0B,big actor,0x0C,0x801070D0,0x801191D8,routine 2 (byte 4); model variants 00; texture BS0C00.TIM
+ST0B,shot,0x00,0x8010E8A0,0x801191DC,same code in ST06 ST10 ST17 ST19
+ST0B,shot,0x01,0x8010F498,0x801191E0,same code in ST0A ST10 ST17 ST19 ST1A ST1D
+ST0B,shot,0x02,0x8010FA3C,0x801191E4,same code in ST0A ST17 ST19
+ST0B,shot,0x06,0x8011083C,0x801191F4,same code in ST05 ST06 ST09 ST0A ST13 ST14
+ST0B,shot,0x10,0x801116E0,0x8011921C,same code in ST06; model variants 00; texture SH1000.TIM
+ST0B,shot,0x12,0x80111934,0x80119224,same code in ST0D; model variants 00
+ST0B,shot,0x20,0x80112CA8,0x8011925C,
+ST0B,effect,0x00,0x80113674,0x80119260,same code in ST00 ST02 ST0A ST17 ST19
+ST0B,effect,0x05,0x801137DC,0x80119274,same code in ST00 ST0C ST12 ST19
+ST0B,effect,0x0B,0x80113A60,0x8011928C,same code in ST05 ST06 ST08 ST10 ST19
+ST0B,effect,0x0F,0x80114324,0x8011929C,same code in ST00 ST09 ST0A ST10 ST11 ST13 ST14 ST19 ST1A ST1D
+ST0B,effect,0x10,0x801147FC,0x801192A0,model variants 00 01
+ST0B,effect,0x11,0x80114E5C,0x801192A4,same code in ST0E
+ST0B,effect,0x15,0x80115478,0x801192B4,same code in ST0D
+ST0B,effect,0x19,0x80116134,0x801192C4,
+ST0B,event work,0x04,0x80116304,0x801192D8,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST0B,event work,0x09,0x801166EC,0x801192EC,
+ST0B,event work,0x0C,0x80117ED0,0x801192F8,
+ST0B,small object,0x15,0x801185D4,0x80119350,same code in ST0C; model variants 00 01 02
+ST0C,actor,0x00,0x80102CB8,0x8010C0BC,routine 0 (byte 4); entry shared with kinds 05 13 15 24; model variants 00; texture EM0000.TIM
+ST0C,actor,0x00,0x80101CB8,0x8010C0BC,routine 1 (byte 4); same code in ST05 ST06 ST0A ST10 ST11; model variants 00; texture EM0000.TIM
+ST0C,actor,0x05,0x80102CB8,0x8010C0D0,routine 0 (byte 4); entry shared with kinds 00 13 15 24; model variants 00; texture EM0500.TIM
+ST0C,actor,0x10,0x801056C8,0x8010C0FC,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST10 ST11 ST12 ST1B; model variants 00
+ST0C,actor,0x13,0x80102CB8,0x8010C108,routine 0 (byte 4); entry shared with kinds 00 05 15 24; model variants 00; texture EM1300.TIM
+ST0C,actor,0x15,0x80102CB8,0x8010C110,routine 0 (byte 4); entry shared with kinds 00 05 13 24; model variants 03; texture EM1500D.TIM
+ST0C,actor,0x24,0x80102CB8,0x8010C14C,routine 0 (byte 4); entry shared with kinds 00 05 13 15; model variants 00; texture EM2400.TIM
+ST0C,actor,0x33,0x801063C8,0x8010C188,routine 0 (byte 4); same code in ST0A ST10 ST11; model variants 00; texture EM3300.TIM
+ST0C,actor,0x3B,0x80107A58,0x8010C1A8,routine 0 (byte 4); same code in ST10; model variants 00; texture EM3B00.TIM
+ST0C,actor,0x4E,0x801087C8,0x8010C1F4,routine 0 (byte 4); same code in ST05 ST06 ST08 ST10 ST12 ST1B; model variants 00
+ST0C,shot,0x01,0x80108C40,0x8010C204,same code in ST11
+ST0C,shot,0x11,0x801091E4,0x8010C244,same code in ST03; model variants 00
+ST0C,shot,0x2E,0x8010A590,0x8010C2B8,same code in ST05 ST0A ST10 ST11 ST17
+ST0C,effect,0x05,0x8010ADA4,0x8010C2D0,same code in ST00 ST0B ST12 ST19
+ST0C,effect,0x0F,0x8010B028,0x8010C2F8,
+ST0C,small object,0x15,0x8010B6D8,0x8010C354,same code in ST0B; model variants 00 01 02
+ST0C,small object,0x28,0x8010B7EC,0x8010C3A0,same code in ST10 ST11; model variants 00
+ST0CB,actor,0x00,0x80102CB8,0x8010C0BC,routine 0 (byte 4); entry shared with kinds 05 13 15 24; model variants 00; texture EM0000.TIM
+ST0CB,actor,0x00,0x80101CB8,0x8010C0BC,routine 1 (byte 4); same code in ST05 ST06 ST0A ST10 ST11; model variants 00; texture EM0000.TIM
+ST0CB,actor,0x05,0x80102CB8,0x8010C0D0,routine 0 (byte 4); entry shared with kinds 00 13 15 24; model variants 00; texture EM0500.TIM
+ST0CB,actor,0x10,0x801056C8,0x8010C0FC,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST10 ST11 ST12 ST1B; model variants 00
+ST0CB,actor,0x13,0x80102CB8,0x8010C108,routine 0 (byte 4); entry shared with kinds 00 05 15 24; model variants 00; texture EM1300.TIM
+ST0CB,actor,0x15,0x80102CB8,0x8010C110,routine 0 (byte 4); entry shared with kinds 00 05 13 24; model variants 03; texture EM1500D.TIM
+ST0CB,actor,0x24,0x80102CB8,0x8010C14C,routine 0 (byte 4); entry shared with kinds 00 05 13 15; model variants 00; texture EM2400.TIM
+ST0CB,actor,0x33,0x801063C8,0x8010C188,routine 0 (byte 4); same code in ST0A ST10 ST11; model variants 00; texture EM3300.TIM
+ST0CB,actor,0x3B,0x80107A58,0x8010C1A8,routine 0 (byte 4); same code in ST10; model variants 00; texture EM3B00.TIM
+ST0CB,actor,0x4E,0x801087C8,0x8010C1F4,routine 0 (byte 4); same code in ST05 ST06 ST08 ST10 ST12 ST1B; model variants 00
+ST0CB,shot,0x01,0x80108C40,0x8010C204,same code in ST11
+ST0CB,shot,0x11,0x801091E4,0x8010C244,same code in ST03; model variants 00
+ST0CB,shot,0x2E,0x8010A590,0x8010C2B8,same code in ST05 ST0A ST10 ST11 ST17
+ST0CB,effect,0x05,0x8010ADA4,0x8010C2D0,same code in ST00 ST0B ST12 ST19
+ST0CB,effect,0x0F,0x8010B028,0x8010C2F8,
+ST0CB,small object,0x15,0x8010B6D8,0x8010C354,same code in ST0B; model variants 00 01 02
+ST0CB,small object,0x28,0x8010B7EC,0x8010C3A0,same code in ST10 ST11; model variants 00
+ST0CC,actor,0x00,0x80102CB8,0x8010C0BC,routine 0 (byte 4); entry shared with kinds 05 13 15 24; model variants 00; texture EM0000.TIM
+ST0CC,actor,0x00,0x80101CB8,0x8010C0BC,routine 1 (byte 4); same code in ST05 ST06 ST0A ST10 ST11; model variants 00; texture EM0000.TIM
+ST0CC,actor,0x05,0x80102CB8,0x8010C0D0,routine 0 (byte 4); entry shared with kinds 00 13 15 24; model variants 00; texture EM0500.TIM
+ST0CC,actor,0x10,0x801056C8,0x8010C0FC,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST10 ST11 ST12 ST1B; model variants 00
+ST0CC,actor,0x13,0x80102CB8,0x8010C108,routine 0 (byte 4); entry shared with kinds 00 05 15 24; model variants 00; texture EM1300.TIM
+ST0CC,actor,0x15,0x80102CB8,0x8010C110,routine 0 (byte 4); entry shared with kinds 00 05 13 24; model variants 03; texture EM1500D.TIM
+ST0CC,actor,0x24,0x80102CB8,0x8010C14C,routine 0 (byte 4); entry shared with kinds 00 05 13 15; model variants 00; texture EM2400.TIM
+ST0CC,actor,0x33,0x801063C8,0x8010C188,routine 0 (byte 4); same code in ST0A ST10 ST11; model variants 00; texture EM3300.TIM
+ST0CC,actor,0x3B,0x80107A58,0x8010C1A8,routine 0 (byte 4); same code in ST10; model variants 00; texture EM3B00.TIM
+ST0CC,actor,0x4E,0x801087C8,0x8010C1F4,routine 0 (byte 4); same code in ST05 ST06 ST08 ST10 ST12 ST1B; model variants 00
+ST0CC,shot,0x01,0x80108C40,0x8010C204,same code in ST11
+ST0CC,shot,0x11,0x801091E4,0x8010C244,same code in ST03; model variants 00
+ST0CC,shot,0x2E,0x8010A590,0x8010C2B8,same code in ST05 ST0A ST10 ST11 ST17
+ST0CC,effect,0x05,0x8010ADA4,0x8010C2D0,same code in ST00 ST0B ST12 ST19
+ST0CC,effect,0x0F,0x8010B028,0x8010C2F8,
+ST0CC,small object,0x15,0x8010B6D8,0x8010C354,same code in ST0B; model variants 00 01 02
+ST0CC,small object,0x28,0x8010B7EC,0x8010C3A0,same code in ST10 ST11; model variants 00
+ST0D,actor,0x00,0x801053CC,0x8010BC98,routine 0 (byte 4); same code in ST03 ST04 ST0F ST19; entry shared with kinds 05 09 11 13 22 38 3A 42 49; model variants 00; texture EM0000.TIM
+ST0D,actor,0x00,0x80107DDC,0x8010BC98,routine 4 (byte 4); entry shared with kinds 05 09 11 13 22 38 3A 42 49; model variants 00; texture EM0000.TIM
+ST0D,actor,0x05,0x801053CC,0x8010BCAC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST13 ST1B; entry shared with kinds 00 09 11 13 22 38 3A 42 49; model variants 00; texture EM0500.TIM
+ST0D,actor,0x05,0x80107DDC,0x8010BCAC,routine 4 (byte 4); entry shared with kinds 00 09 11 13 22 38 3A 42 49; model variants 00; texture EM0500.TIM
+ST0D,actor,0x09,0x801053CC,0x8010BCBC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0F ST10 ST1C; entry shared with kinds 00 05 11 13 22 38 3A 42 49; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST0D,actor,0x09,0x80107DDC,0x8010BCBC,routine 4 (byte 4); entry shared with kinds 00 05 11 13 22 38 3A 42 49; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST0D,actor,0x11,0x801053CC,0x8010BCDC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0B ST13; entry shared with kinds 00 05 09 13 22 38 3A 42 49; model variants 00
+ST0D,actor,0x11,0x80107DDC,0x8010BCDC,routine 4 (byte 4); entry shared with kinds 00 05 09 13 22 38 3A 42 49; model variants 00
+ST0D,actor,0x12,0x80108764,0x8010BCE0,routine 0 (byte 4); same code in ST0A ST0B ST17
+ST0D,actor,0x13,0x801053CC,0x8010BCE4,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0F ST10 ST12 ST1B ST1C; entry shared with kinds 00 05 09 11 22 38 3A 42 49; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST0D,actor,0x13,0x80107DDC,0x8010BCE4,routine 4 (byte 4); entry shared with kinds 00 05 09 11 22 38 3A 42 49; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST0D,actor,0x1D,0x8010957C,0x8010BD0C,routine 1 (byte 4); model variants 00; texture EM1D00.TIM
+ST0D,actor,0x22,0x801053CC,0x8010BD20,routine 0 (byte 4); same code in ST05 ST06 ST10; entry shared with kinds 00 05 09 11 13 38 3A 42 49; model variants 00; texture EM2200.TIM
+ST0D,actor,0x22,0x80107DDC,0x8010BD20,routine 4 (byte 4); entry shared with kinds 00 05 09 11 13 38 3A 42 49; model variants 00; texture EM2200.TIM
+ST0D,actor,0x38,0x801053CC,0x8010BD78,routine 0 (byte 4); same code in ST04 ST05; entry shared with kinds 00 05 09 11 13 22 3A 42 49; model variants 00; texture EM3800.TIM EM3801.TIM
+ST0D,actor,0x38,0x80107DDC,0x8010BD78,routine 4 (byte 4); entry shared with kinds 00 05 09 11 13 22 3A 42 49; model variants 00; texture EM3800.TIM EM3801.TIM
+ST0D,actor,0x3A,0x801053CC,0x8010BD80,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0F; entry shared with kinds 00 05 09 11 13 22 38 42 49; model variants 00; texture EM3A00.TIM
+ST0D,actor,0x3A,0x80107DDC,0x8010BD80,routine 4 (byte 4); entry shared with kinds 00 05 09 11 13 22 38 42 49; model variants 00; texture EM3A00.TIM
+ST0D,actor,0x42,0x801053CC,0x8010BDA0,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST10 ST19; entry shared with kinds 00 05 09 11 13 22 38 3A 49; model variants 00; texture EM4200.TIM
+ST0D,actor,0x42,0x80107DDC,0x8010BDA0,routine 4 (byte 4); entry shared with kinds 00 05 09 11 13 22 38 3A 49; model variants 00; texture EM4200.TIM
+ST0D,actor,0x46,0x80109834,0x8010BDB0,routine 0 (byte 4); model variants 00; texture EM4600.TIM
+ST0D,actor,0x49,0x801053CC,0x8010BDBC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0A ST0F ST1B ST1C; entry shared with kinds 00 05 09 11 13 22 38 3A 42; model variants 00; texture EM4900.TIM
+ST0D,actor,0x49,0x80107DDC,0x8010BDBC,routine 4 (byte 4); entry shared with kinds 00 05 09 11 13 22 38 3A 42; model variants 00; texture EM4900.TIM
+ST0D,actor,0x55,0x80109BB0,0x8010BDEC,routine 0 (byte 4); model variants 00; texture EM5500.TIM
+ST0D,big actor,0x05,0x80102068,0x8010BE04,routine 5 (byte 4); model variants 00
+ST0D,big actor,0x06,0x801029D4,0x8010BE08,routine 0 (byte 4); model variants 00; texture BS0600.TIM BS0604.TIM
+ST0D,big actor,0x0E,0x80103828,0x8010BE28,routine 0 (byte 4); model variants 00
+ST0D,shot,0x12,0x80103D74,0x8010BE74,same code in ST0B; model variants 00
+ST0D,shot,0x14,0x801050E8,0x8010BE7C,same code in ST12 ST1B; model variants 00
+ST0D,shot,0x25,0x801053C4,0x8010BEC0,
+ST0D,effect,0x15,0x8010AF94,0x8010BF18,same code in ST0B
+ST0D,event work,0x04,0x80109BEC,0x8010BF2C,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST13 ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST0D,small object,0x19,0x80109FD4,0x8010BF94,same code in ST04 ST05 ST08 ST10 ST19; model variants 00 01 02
+ST0D,small object,0x1C,0x8010AB1C,0x8010BFA0,same code in ST04 ST05 ST08 ST10 ST19; model variants 00 01 02 03
+ST0E,actor,0x35,0x80101224,0x8010F5DC,routine 0 (byte 4); same code in ST00 ST09 ST13 ST14 ST1A ST1D; model variants 00; texture EM3500.TIM
+ST0E,actor,0x35,0x80102064,0x8010F5DC,routine 1 (byte 4); model variants 00; texture EM3500.TIM
+ST0E,actor,0x37,0x8010254C,0x8010F5E4,routine 0 (byte 4); same code in ST09 ST13 ST14 ST1D; model variants 00; texture EM3700.TIM
+ST0E,actor,0x3E,0x80104DBC,0x8010F600,routine 0 (byte 4); model variants 00; texture EM3E00.TIM
+ST0E,big actor,0x05,0x80100B38,0x8010F61C,routine 6 (byte 4); same code in ST14; model variants 00
+ST0E,shot,0x0D,0x801057F8,0x8010F658,same code in ST05
+ST0E,shot,0x13,0x80105FF4,0x8010F670,same code in ST09 ST13; model variants 00
+ST0E,shot,0x1A,0x8010766C,0x8010F68C,same code in ST03 ST05 ST14 ST1A; model variants 00; texture SH1A00.TIM
+ST0E,shot,0x1B,0x801077E8,0x8010F690,model variants 00
+ST0E,shot,0x1C,0x80107BB4,0x8010F694,model variants 00 01 02 03 04 05 06 07 08
+ST0E,shot,0x1E,0x801085D4,0x8010F69C,model variants 00
+ST0E,shot,0x2A,0x80108CB4,0x8010F6CC,
+ST0E,effect,0x11,0x8010D7EC,0x8010F728,same code in ST0B
+ST0E,effect,0x18,0x8010DE08,0x8010F744,same code in ST14 ST1A
+ST0E,event work,0x0E,0x8010E3CC,0x8010F780,same code in ST09 ST11 ST14
+ST0E,event work,0x13,0x8010E7BC,0x8010F794,
+ST0E,event work,0x21,0x8010ED68,0x8010F7CC,same code in ST00 ST09 ST13 ST14 ST1D
+ST0E,small object,0x00,0x80109058,0x8010F7D0,same code in ST00 ST09 ST13 ST14 ST1A ST1D
+ST0E,small object,0x08,0x8010BC64,0x8010F7F0,model variants 00 01 02 03
+ST0E,small object,0x16,0x80109AE8,0x8010F828,same code in ST14; model variants 00 01
+ST0E,small object,0x17,0x80109D74,0x8010F82C,model variants 00 01 02 03 04 05 06 07 08
+ST0E,small object,0x2C,0x8010C6B4,0x8010F880,same code in ST13 ST14
+ST0E,small object,0x2F,0x8010CE08,0x8010F88C,same code in ST09 ST13 ST14 ST1A; model variants 00
+ST0F,actor,0x00,0x80100F74,0x80104840,routine 0 (byte 4); same code in ST03 ST04 ST0D ST19; entry shared with kinds 09 13 15 24 26 30 3A 44 45 47 49 53 5E; model variants 00; texture EM0000.TIM
+ST0F,actor,0x09,0x80100F74,0x80104864,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST10 ST1C; entry shared with kinds 00 13 15 24 26 30 3A 44 45 47 49 53 5E; model variants 00 01; texture EM0900.TIM EM0900B.TIM
+ST0F,actor,0x13,0x80100F74,0x8010488C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST10 ST12 ST1B ST1C; entry shared with kinds 00 09 15 24 26 30 3A 44 45 47 49 53 5E; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST0F,actor,0x13,0x80103984,0x8010488C,routine 3 (byte 4); model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST0F,actor,0x15,0x80100F74,0x80104894,routine 0 (byte 4); same code in ST04 ST05 ST06 ST10 ST1C; entry shared with kinds 00 09 13 24 26 30 3A 44 45 47 49 53 5E; model variants 00 01; texture EM1500.TIM EM1500B.TIM
+ST0F,actor,0x24,0x80100F74,0x801048D0,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0A ST10; entry shared with kinds 00 09 13 15 26 30 3A 44 45 47 49 53 5E; model variants 00; texture EM2400.TIM
+ST0F,actor,0x26,0x80100F74,0x801048D8,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST10; entry shared with kinds 00 09 13 15 24 30 3A 44 45 47 49 53 5E; model variants 00; texture EM2600.TIM
+ST0F,actor,0x26,0x80103E70,0x801048D8,routine 2 (byte 4); model variants 00; texture EM2600.TIM
+ST0F,actor,0x30,0x80100F74,0x80104900,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST1B ST1C; entry shared with kinds 00 09 13 15 24 26 3A 44 45 47 49 53 5E; model variants 00; texture EM3000.TIM
+ST0F,actor,0x3A,0x80100F74,0x80104928,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0D; entry shared with kinds 00 09 13 15 24 26 30 44 45 47 49 53 5E; model variants 00; texture EM3A00.TIM
+ST0F,actor,0x44,0x80100F74,0x80104950,routine 0 (byte 4); same code in ST03 ST06 ST08 ST10 ST1B ST1C; entry shared with kinds 00 09 13 15 24 26 30 3A 45 47 49 53 5E; model variants 00; texture EM4400.TIM
+ST0F,actor,0x45,0x80100F74,0x80104954,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST1B ST1C; entry shared with kinds 00 09 13 15 24 26 30 3A 44 47 49 53 5E; model variants 00; texture EM4500.TIM
+ST0F,actor,0x47,0x80100F74,0x8010495C,routine 0 (byte 4); same code in ST04 ST05; entry shared with kinds 00 09 13 15 24 26 30 3A 44 45 49 53 5E; model variants 00; texture EM4700.TIM
+ST0F,actor,0x49,0x80100F74,0x80104964,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0A ST0D ST1B ST1C; entry shared with kinds 00 09 13 15 24 26 30 3A 44 45 47 53 5E; model variants 00; texture EM4900.TIM
+ST0F,actor,0x53,0x80100F74,0x8010498C,routine 0 (byte 4); same code in ST04 ST10; entry shared with kinds 00 09 13 15 24 26 30 3A 44 45 47 49 5E; model variants 00 01; texture EM5300.TIM EM5300B.TIM
+ST0F,actor,0x5E,0x80100F74,0x801049B8,routine 0 (byte 4); entry shared with kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53; model variants 00 01
+ST10,actor,0x00,0x80101338,0x8010F048,routine 1 (byte 4); same code in ST05 ST06 ST0A ST0C ST11; model variants 00; texture EM0000.TIM
+ST10,actor,0x09,0x80102338,0x8010F06C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST1C; entry shared with kinds 0D 0F 13 15 16 22 24 26 42 44 53; model variants 00; texture EM0900.TIM
+ST10,actor,0x09,0x80104D48,0x8010F06C,routine 4 (byte 4); same code in ST04; model variants 00; texture EM0900.TIM
+ST10,actor,0x0D,0x80102338,0x8010F07C,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 09 0F 13 15 16 22 24 26 42 44 53; model variants 00; texture EM0D00.TIM
+ST10,actor,0x0F,0x80102338,0x8010F084,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 09 0D 13 15 16 22 24 26 42 44 53; model variants 00; texture EM0F00.TIM
+ST10,actor,0x10,0x801053EC,0x8010F088,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0C ST11 ST12 ST1B; model variants 00
+ST10,actor,0x10,0x80105F44,0x8010F088,routine 1 (byte 4); model variants 00
+ST10,actor,0x13,0x80102338,0x8010F094,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST12 ST1B ST1C; entry shared with kinds 09 0D 0F 15 16 22 24 26 42 44 53; model variants 00 01 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST10,actor,0x15,0x80102338,0x8010F09C,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST1C; entry shared with kinds 09 0D 0F 13 16 22 24 26 42 44 53; model variants 01; texture EM1500B.TIM
+ST10,actor,0x16,0x80102338,0x8010F0A0,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 09 0D 0F 13 15 22 24 26 42 44 53; model variants 00; texture EM1600.TIM
+ST10,actor,0x22,0x80102338,0x8010F0D0,routine 0 (byte 4); same code in ST05 ST06 ST0D; entry shared with kinds 09 0D 0F 13 15 16 24 26 42 44 53; model variants 00; texture EM2200.TIM
+ST10,actor,0x24,0x80102338,0x8010F0D8,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0A ST0F; entry shared with kinds 09 0D 0F 13 15 16 22 26 42 44 53; model variants 00; texture EM2400.TIM
+ST10,actor,0x26,0x80102338,0x8010F0E0,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0F; entry shared with kinds 09 0D 0F 13 15 16 22 24 42 44 53; model variants 00; texture EM2600.TIM
+ST10,actor,0x33,0x801060EC,0x8010F114,routine 0 (byte 4); same code in ST0A ST0C ST11; model variants 00; texture EM3300.TIM
+ST10,actor,0x3B,0x8010777C,0x8010F134,routine 0 (byte 4); same code in ST0C; model variants 00; texture EM3B00.TIM
+ST10,actor,0x42,0x80102338,0x8010F150,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST19; entry shared with kinds 09 0D 0F 13 15 16 22 24 26 44 53; model variants 00; texture EM4200.TIM
+ST10,actor,0x44,0x80102338,0x8010F158,routine 0 (byte 4); same code in ST03 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 09 0D 0F 13 15 16 22 24 26 42 53; model variants 00; texture EM4400.TIM
+ST10,actor,0x4E,0x801084EC,0x8010F180,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0C ST12 ST1B; model variants 00
+ST10,actor,0x53,0x80102338,0x8010F194,routine 0 (byte 4); same code in ST04 ST0F; entry shared with kinds 09 0D 0F 13 15 16 22 24 26 42 44; model variants 01; texture EM5300B.TIM
+ST10,actor,0x62,0x80108964,0x8010F1D0,routine 0 (byte 4); same code in ST03 ST08 ST12 ST1B; model variants 00
+ST10,shot,0x00,0x80109A6C,0x8010F1F0,same code in ST06 ST0B ST17 ST19
+ST10,shot,0x01,0x8010A664,0x8010F1F4,same code in ST0A ST0B ST17 ST19 ST1A ST1D
+ST10,shot,0x2D,0x8010AC08,0x8010F2A4,model variants 00
+ST10,shot,0x2E,0x8010AF4C,0x8010F2A8,same code in ST05 ST0A ST0C ST11 ST17
+ST10,effect,0x0B,0x8010E264,0x8010F2D8,same code in ST05 ST06 ST08 ST0B ST19
+ST10,effect,0x0F,0x8010EB28,0x8010F2E8,same code in ST00 ST09 ST0A ST0B ST11 ST13 ST14 ST19 ST1A ST1D
+ST10,small object,0x0B,0x8010B760,0x8010F31C,same code in ST04 ST05 ST06 ST08 ST11 ST12 ST19 ST1B; model variants 00 01 02 03 04 05
+ST10,small object,0x18,0x8010BD88,0x8010F350,same code in ST05 ST08 ST19; model variants 00 01 02 03 04 05 06 07
+ST10,small object,0x19,0x8010CC10,0x8010F354,same code in ST04 ST05 ST08 ST0D ST19; model variants 00 01 02
+ST10,small object,0x1C,0x8010D758,0x8010F360,same code in ST04 ST05 ST08 ST0D ST19; model variants 00 01 02 03
+ST10,small object,0x28,0x8010DBD0,0x8010F390,same code in ST0C ST11; model variants 00
+ST10B,actor,0x00,0x80101338,0x8010F048,routine 1 (byte 4); same code in ST05 ST06 ST0A ST0C ST11; model variants 00; texture EM0000.TIM
+ST10B,actor,0x09,0x80102338,0x8010F06C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST1C; entry shared with kinds 0D 0F 13 15 16 22 24 26 42 44 53; model variants 00; texture EM0900.TIM
+ST10B,actor,0x09,0x80104D48,0x8010F06C,routine 4 (byte 4); same code in ST04; model variants 00; texture EM0900.TIM
+ST10B,actor,0x0D,0x80102338,0x8010F07C,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 09 0F 13 15 16 22 24 26 42 44 53; model variants 00; texture EM0D00.TIM
+ST10B,actor,0x0F,0x80102338,0x8010F084,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 09 0D 13 15 16 22 24 26 42 44 53; model variants 00; texture EM0F00.TIM
+ST10B,actor,0x10,0x801053EC,0x8010F088,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0C ST11 ST12 ST1B; model variants 00
+ST10B,actor,0x10,0x80105F44,0x8010F088,routine 1 (byte 4); model variants 00
+ST10B,actor,0x13,0x80102338,0x8010F094,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST12 ST1B ST1C; entry shared with kinds 09 0D 0F 15 16 22 24 26 42 44 53; model variants 00 01 05; texture EM1300.TIM EM1300B.TIM EM1300C.TIM
+ST10B,actor,0x15,0x80102338,0x8010F09C,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST1C; entry shared with kinds 09 0D 0F 13 16 22 24 26 42 44 53; model variants 01; texture EM1500B.TIM
+ST10B,actor,0x16,0x80102338,0x8010F0A0,routine 0 (byte 4); same code in ST04 ST05 ST06; entry shared with kinds 09 0D 0F 13 15 22 24 26 42 44 53; model variants 00; texture EM1600.TIM
+ST10B,actor,0x22,0x80102338,0x8010F0D0,routine 0 (byte 4); same code in ST05 ST06 ST0D; entry shared with kinds 09 0D 0F 13 15 16 24 26 42 44 53; model variants 00; texture EM2200.TIM
+ST10B,actor,0x24,0x80102338,0x8010F0D8,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0A ST0F; entry shared with kinds 09 0D 0F 13 15 16 22 26 42 44 53; model variants 00; texture EM2400.TIM
+ST10B,actor,0x26,0x80102338,0x8010F0E0,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0F; entry shared with kinds 09 0D 0F 13 15 16 22 24 42 44 53; model variants 00; texture EM2600.TIM
+ST10B,actor,0x33,0x801060EC,0x8010F114,routine 0 (byte 4); same code in ST0A ST0C ST11; model variants 00; texture EM3300.TIM
+ST10B,actor,0x3B,0x8010777C,0x8010F134,routine 0 (byte 4); same code in ST0C; model variants 00; texture EM3B00.TIM
+ST10B,actor,0x42,0x80102338,0x8010F150,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST19; entry shared with kinds 09 0D 0F 13 15 16 22 24 26 44 53; model variants 00; texture EM4200.TIM
+ST10B,actor,0x44,0x80102338,0x8010F158,routine 0 (byte 4); same code in ST03 ST06 ST08 ST0F ST1B ST1C; entry shared with kinds 09 0D 0F 13 15 16 22 24 26 42 53; model variants 00; texture EM4400.TIM
+ST10B,actor,0x4E,0x801084EC,0x8010F180,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0C ST12 ST1B; model variants 00
+ST10B,actor,0x53,0x80102338,0x8010F194,routine 0 (byte 4); same code in ST04 ST0F; entry shared with kinds 09 0D 0F 13 15 16 22 24 26 42 44; model variants 01; texture EM5300B.TIM
+ST10B,actor,0x62,0x80108964,0x8010F1D0,routine 0 (byte 4); same code in ST03 ST08 ST12 ST1B; model variants 00
+ST10B,shot,0x00,0x80109A6C,0x8010F1F0,same code in ST06 ST0B ST17 ST19
+ST10B,shot,0x01,0x8010A664,0x8010F1F4,same code in ST0A ST0B ST17 ST19 ST1A ST1D
+ST10B,shot,0x2D,0x8010AC08,0x8010F2A4,model variants 00
+ST10B,shot,0x2E,0x8010AF4C,0x8010F2A8,same code in ST05 ST0A ST0C ST11 ST17
+ST10B,effect,0x0B,0x8010E264,0x8010F2D8,same code in ST05 ST06 ST08 ST0B ST19
+ST10B,effect,0x0F,0x8010EB28,0x8010F2E8,same code in ST00 ST09 ST0A ST0B ST11 ST13 ST14 ST19 ST1A ST1D
+ST10B,small object,0x0B,0x8010B760,0x8010F31C,same code in ST04 ST05 ST06 ST08 ST11 ST12 ST19 ST1B; model variants 00 01 02 03 04 05
+ST10B,small object,0x18,0x8010BD88,0x8010F350,same code in ST05 ST08 ST19; model variants 00 01 02 03 04 05 06 07
+ST10B,small object,0x19,0x8010CC10,0x8010F354,same code in ST04 ST05 ST08 ST0D ST19; model variants 00 01 02
+ST10B,small object,0x1C,0x8010D758,0x8010F360,same code in ST04 ST05 ST08 ST0D ST19; model variants 00 01 02 03
+ST10B,small object,0x28,0x8010DBD0,0x8010F390,same code in ST0C ST11; model variants 00
+ST11,actor,0x00,0x801005F4,0x8010945C,routine 1 (byte 4); same code in ST05 ST06 ST0A ST0C ST10; model variants 00; texture EM0000.TIM
+ST11,actor,0x06,0x801015F4,0x80109474,routine 0 (byte 4); entry shared with kinds 11 13 42; model variants 00; texture EM0600.TIM
+ST11,actor,0x10,0x80104004,0x8010949C,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0C ST10 ST12 ST1B; model variants 00
+ST11,actor,0x11,0x801015F4,0x801094A0,routine 0 (byte 4); entry shared with kinds 06 13 42; model variants 00
+ST11,actor,0x13,0x801015F4,0x801094A8,routine 0 (byte 4); entry shared with kinds 06 11 42; model variants 05; texture EM1300C.TIM
+ST11,actor,0x33,0x80104D04,0x80109528,routine 0 (byte 4); same code in ST0A ST0C ST10; model variants 00; texture EM3300.TIM
+ST11,actor,0x42,0x801015F4,0x80109564,routine 0 (byte 4); entry shared with kinds 06 11 13; model variants 00; texture EM4200.TIM
+ST11,shot,0x01,0x80107104,0x80109588,same code in ST0C
+ST11,shot,0x2E,0x801076A8,0x8010963C,same code in ST05 ST0A ST0C ST10 ST17
+ST11,effect,0x0F,0x80107EBC,0x80109680,same code in ST00 ST09 ST0A ST0B ST10 ST13 ST14 ST19 ST1A ST1D
+ST11,event work,0x0E,0x80109050,0x801096BC,same code in ST09 ST0E ST14
+ST11,small object,0x0B,0x80108394,0x801096F0,same code in ST04 ST05 ST06 ST08 ST10 ST12 ST19 ST1B; model variants 00 01 02 03 04 05
+ST11,small object,0x28,0x801089BC,0x80109764,same code in ST0C ST10; model variants 00
+ST11B,actor,0x00,0x801005F4,0x8010945C,routine 1 (byte 4); same code in ST05 ST06 ST0A ST0C ST10; model variants 00; texture EM0000.TIM
+ST11B,actor,0x06,0x801015F4,0x80109474,routine 0 (byte 4); entry shared with kinds 11 13 42; model variants 00; texture EM0600.TIM
+ST11B,actor,0x10,0x80104004,0x8010949C,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0C ST10 ST12 ST1B; model variants 00
+ST11B,actor,0x11,0x801015F4,0x801094A0,routine 0 (byte 4); entry shared with kinds 06 13 42; model variants 00
+ST11B,actor,0x13,0x801015F4,0x801094A8,routine 0 (byte 4); entry shared with kinds 06 11 42; model variants 05; texture EM1300C.TIM
+ST11B,actor,0x33,0x80104D04,0x80109528,routine 0 (byte 4); same code in ST0A ST0C ST10; model variants 00; texture EM3300.TIM
+ST11B,actor,0x42,0x801015F4,0x80109564,routine 0 (byte 4); entry shared with kinds 06 11 13; model variants 00; texture EM4200.TIM
+ST11B,shot,0x01,0x80107104,0x80109588,same code in ST0C
+ST11B,shot,0x2E,0x801076A8,0x8010963C,same code in ST05 ST0A ST0C ST10 ST17
+ST11B,effect,0x0F,0x80107EBC,0x80109680,same code in ST00 ST09 ST0A ST0B ST10 ST13 ST14 ST19 ST1A ST1D
+ST11B,event work,0x0E,0x80109050,0x801096BC,same code in ST09 ST0E ST14
+ST11B,small object,0x0B,0x80108394,0x801096F0,same code in ST04 ST05 ST06 ST08 ST10 ST12 ST19 ST1B; model variants 00 01 02 03 04 05
+ST11B,small object,0x28,0x801089BC,0x80109764,same code in ST0C ST10; model variants 00
+ST12,actor,0x10,0x80104518,0x80107E78,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0C ST10 ST11 ST1B; model variants 00
+ST12,actor,0x13,0x80101B08,0x80107E84,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST1B ST1C; model variants 00 05; texture EM1300.TIM EM1300C.TIM
+ST12,actor,0x4E,0x80105218,0x80107F70,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0C ST10 ST1B; model variants 00
+ST12,actor,0x62,0x80105690,0x80107FC0,routine 0 (byte 4); same code in ST03 ST08 ST10 ST1B; model variants 00
+ST12,shot,0x11,0x80106798,0x80108024,same code in ST05 ST06 ST08 ST19 ST1B; model variants 00
+ST12,shot,0x14,0x80107B44,0x80108030,same code in ST0D ST1B; model variants 00
+ST12,effect,0x05,0x80101034,0x80108048,same code in ST00 ST0B ST0C ST19
+ST12,small object,0x0B,0x801012B8,0x8010807C,same code in ST04 ST05 ST06 ST08 ST10 ST11 ST19 ST1B; model variants 00 01 02 03 04 05
+ST12,small object,0x20,0x801019EC,0x801080D0,model variants 00 01 02 03 04 05 06 07 08 09 0A 0B
+ST13,actor,0x05,0x80108F14,0x80116090,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0D ST1B; entry shared with kinds 11 25
+ST13,actor,0x11,0x80108F14,0x801160C0,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0B ST0D; entry shared with kinds 05 25; model variants 00
+ST13,actor,0x25,0x80108F14,0x80116110,routine 0 (byte 4); same code in ST03 ST05; entry shared with kinds 05 11
+ST13,actor,0x35,0x8010B924,0x80116150,routine 0 (byte 4); same code in ST00 ST09 ST0E ST14 ST1A ST1D; model variants 00; texture EM3500.TIM
+ST13,actor,0x37,0x8010C764,0x80116158,routine 0 (byte 4); same code in ST09 ST0E ST14 ST1D; model variants 00; texture EM3700.TIM
+ST13,actor,0x43,0x8010EFD4,0x80116188,routine 0 (byte 4); same code in ST09 ST1A; model variants 00; texture EM4300.TIM
+ST13,actor,0x62,0x8011070C,0x80116204,routine 0 (byte 4)
+ST13,big actor,0x04,0x80111814,0x8011622C,routine 0 (byte 4); same code in ST00; model variants 00; texture BS0401.TIM
+ST13,big actor,0x11,0x80100B70,0x80116260,routine 0 (byte 4); same code in ST1A; model variants 00 01 02; texture BS1100.TIM BS1101.TIM BS1102.TIM
+ST13,shot,0x05,0x80101D3C,0x80116278,same code in ST1A
+ST13,shot,0x06,0x80101F60,0x8011627C,same code in ST05 ST06 ST09 ST0A ST0B ST14
+ST13,shot,0x09,0x80102E04,0x80116288,same code in ST09 ST0A ST14 ST1A ST1D
+ST13,shot,0x13,0x801037B8,0x801162B0,same code in ST09 ST0E; model variants 00
+ST13,effect,0x0F,0x80104618,0x801162F0,same code in ST00 ST09 ST0A ST0B ST10 ST11 ST14 ST19 ST1A ST1D
+ST13,effect,0x13,0x80104AF0,0x80116300,same code in ST1A
+ST13,event work,0x04,0x80113C58,0x80116314,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST14 ST15 ST16 ST17 ST1A ST1D ST1E
+ST13,event work,0x10,0x80114040,0x80116344,same code in ST03 ST1B
+ST13,event work,0x11,0x80114620,0x80116348,same code in ST03 ST1B
+ST13,event work,0x14,0x80114960,0x80116354,same code in ST03 ST1B
+ST13,event work,0x18,0x80114B8C,0x80116364,
+ST13,event work,0x1C,0x801150F4,0x80116374,
+ST13,event work,0x21,0x80115268,0x80116388,same code in ST00 ST09 ST0E ST14 ST1D
+ST13,small object,0x00,0x80104F54,0x8011638C,same code in ST00 ST09 ST0E ST14 ST1A ST1D
+ST13,small object,0x27,0x801059E4,0x80116428,model variants 00 01 02 03 04
+ST13,small object,0x2B,0x80107DA0,0x80116438,
+ST13,small object,0x2C,0x80107DDC,0x8011643C,same code in ST0E ST14
+ST13,small object,0x2F,0x80108530,0x80116448,same code in ST09 ST0E ST14 ST1A; model variants 00
+ST14,actor,0x03,0x80105E20,0x80114500,routine 0 (byte 4); same code in ST00 ST09 ST1A ST1D; model variants 00; texture EM0301.TIM
+ST14,actor,0x35,0x80108028,0x801145C8,routine 0 (byte 4); same code in ST00 ST09 ST0E ST13 ST1A ST1D; model variants 00; texture EM3500.TIM
+ST14,actor,0x37,0x80108E68,0x801145D0,routine 0 (byte 4); same code in ST09 ST0E ST13 ST1D; model variants 00; texture EM3701.TIM
+ST14,actor,0x3D,0x8010B6D8,0x801145E8,routine 0 (byte 4); same code in ST09 ST1A; model variants 00; texture EM3D00.TIM
+ST14,actor,0x4B,0x8010C5D4,0x80114620,routine 0 (byte 4); model variants 00; texture EM4B00.TIM
+ST14,big actor,0x05,0x8010E03C,0x80114648,routine 6 (byte 4); same code in ST0E; model variants 00
+ST14,big actor,0x15,0x8010E728,0x80114688,routine 0 (byte 4); model variants 00; texture BS1500.TIM
+ST14,big actor,0x17,0x8010E9DC,0x80114690,routine 0 (byte 4); model variants 00
+ST14,shot,0x06,0x8010FA90,0x801146AC,same code in ST05 ST06 ST09 ST0A ST0B ST13
+ST14,shot,0x09,0x80110934,0x801146B8,same code in ST09 ST0A ST13 ST1A ST1D
+ST14,shot,0x1A,0x80111B00,0x801146FC,same code in ST03 ST05 ST0E ST1A; model variants 00; texture SH1A00.TIM
+ST14,shot,0x23,0x80111C7C,0x80114720,model variants 00
+ST14,shot,0x28,0x80111FB8,0x80114734,model variants 00
+ST14,effect,0x0F,0x80104EDC,0x80114790,same code in ST00 ST09 ST0A ST0B ST10 ST11 ST13 ST19 ST1A ST1D
+ST14,effect,0x17,0x801053B4,0x801147B0,model variants 00 01
+ST14,effect,0x18,0x8010585C,0x801147B4,same code in ST0E ST1A
+ST14,event work,0x04,0x80112428,0x801147E4,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST15 ST16 ST17 ST1A ST1D ST1E
+ST14,event work,0x0E,0x80112810,0x8011480C,same code in ST09 ST0E ST11
+ST14,event work,0x17,0x80112C00,0x80114830,
+ST14,event work,0x21,0x80113338,0x80114858,same code in ST00 ST09 ST0E ST13 ST1D
+ST14,small object,0x00,0x80101198,0x8011485C,same code in ST00 ST09 ST0E ST13 ST1A ST1D
+ST14,small object,0x16,0x80101C28,0x801148B4,same code in ST0E; model variants 00 01
+ST14,small object,0x2C,0x80103DA4,0x8011490C,same code in ST0E ST13
+ST14,small object,0x2D,0x80101EB4,0x80114910,model variants 00 01 02 03 04
+ST14,small object,0x2F,0x801044F8,0x80114918,same code in ST09 ST0E ST13 ST1A; model variants 00
+ST15,actor,0x00,0x80101B20,0x80102480,routine 0 (byte 4); model variants 00; texture EM0000.TIM
+ST15,actor,0x0A,0x80101B94,0x801024A8,routine 0 (byte 4); model variants 00; texture EM0A00.TIM
+ST15,actor,0x5F,0x80101DB4,0x801025FC,routine 0 (byte 4); model variants 00; texture EM5F00.TIM
+ST15,actor,0x60,0x80101FA4,0x80102600,routine 0 (byte 4); model variants 00; texture EM6000.TIM EM6001.TIM
+ST15,big actor,0x09,0x801011B8,0x80102628,routine 0 (byte 4); model variants 00; texture BS0900.TIM BS090A.TIM
+ST15,big actor,0x0B,0x8010198C,0x80102630,routine 0 (byte 4); model variants 00; texture BS0B00.TIM BS0B0D.TIM
+ST15,event work,0x04,0x80102080,0x8010264C,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST16 ST17 ST1A ST1D ST1E
+ST16,actor,0x0A,0x801010D4,0x801033F8,routine 49 (byte 4); model variants 00; texture EM0A00.TIM
+ST16,actor,0x0A,0x80101B88,0x801033F8,routine 50 (byte 4); model variants 00; texture EM0A00.TIM
+ST16,actor,0x27,0x80101790,0x8010346C,routine 49 (byte 4); model variants 00 01; texture EM2701.TIM
+ST16,actor,0x27,0x8010225C,0x8010346C,routine 50 (byte 4); model variants 00 01; texture EM2701.TIM
+ST16,big actor,0x06,0x801012A0,0x80103488,routine 49 (byte 4); model variants 00; texture BS0600.TIM BS0606.TIM BS0609.TIM
+ST16,big actor,0x06,0x80101D24,0x80103488,routine 50 (byte 4); model variants 00; texture BS0600.TIM BS0606.TIM BS0609.TIM
+ST16,effect,0x06,0x80102C98,0x801034A8,same code in ST00 ST02
+ST16,event work,0x04,0x80102D80,0x801034BC,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST17 ST1A ST1D ST1E
+ST17,actor,0x00,0x80100828,0x8011A82C,routine 7 (byte 4); model variants 00; texture EM0000.TIM
+ST17,actor,0x00,0x8010093C,0x8011A82C,routine 9 (byte 4); model variants 00; texture EM0000.TIM
+ST17,actor,0x0A,0x80100ACC,0x8011A854,routine 1 (byte 4); model variants 00; texture EM0A00.TIM
+ST17,actor,0x0A,0x80100F10,0x8011A854,routine 3 (byte 4); model variants 00; texture EM0A00.TIM
+ST17,actor,0x0A,0x80101130,0x8011A854,routine 5 (byte 4); model variants 00; texture EM0A00.TIM
+ST17,actor,0x0A,0x8010130C,0x8011A854,routine 6 (byte 4); model variants 00; texture EM0A00.TIM
+ST17,actor,0x0A,0x8010147C,0x8011A854,routine 7 (byte 4); model variants 00; texture EM0A00.TIM
+ST17,actor,0x12,0x80101D10,0x8011A874,routine 0 (byte 4); same code in ST0A ST0B ST0D
+ST17,actor,0x27,0x80102B28,0x8011A8C8,routine 1 (byte 4); model variants 00 01; texture EM2701.TIM
+ST17,actor,0x27,0x80102D3C,0x8011A8C8,routine 2 (byte 4); model variants 00 01; texture EM2701.TIM
+ST17,actor,0x27,0x80102FD8,0x8011A8C8,routine 5 (byte 4); model variants 00 01; texture EM2701.TIM
+ST17,actor,0x32,0x80103108,0x8011A8F4,routine 3 (byte 4); model variants 00; texture EM3201.TIM
+ST17,actor,0x4F,0x80104F38,0x8011A968,routine 0 (byte 4); model variants 00; texture EM4F00.TIM
+ST17,actor,0x66,0x801050C8,0x8011A9C4,routine 0 (byte 4); model variants 00
+ST17,big actor,0x03,0x80105D04,0x8011A9D8,routine 0 (byte 4)
+ST17,big actor,0x06,0x80106B70,0x8011A9E4,routine 1 (byte 4); model variants 00; texture BS0600.TIM BS0607.TIM
+ST17,big actor,0x06,0x8010702C,0x8011A9E4,routine 2 (byte 4); model variants 00; texture BS0600.TIM BS0607.TIM
+ST17,big actor,0x06,0x8010761C,0x8011A9E4,routine 3 (byte 4); model variants 00; texture BS0600.TIM BS0607.TIM
+ST17,big actor,0x06,0x8010787C,0x8011A9E4,routine 5 (byte 4); model variants 00; texture BS0600.TIM BS0607.TIM
+ST17,big actor,0x09,0x80107C38,0x8011A9F0,routine 1 (byte 4); model variants 00; texture BS0900.TIM BS0906.TIM
+ST17,big actor,0x09,0x80108040,0x8011A9F0,routine 2 (byte 4); model variants 00; texture BS0900.TIM BS0906.TIM
+ST17,big actor,0x09,0x80108668,0x8011A9F0,routine 3 (byte 4); model variants 00; texture BS0900.TIM BS0906.TIM
+ST17,big actor,0x0A,0x80108864,0x8011A9F4,routine 0 (byte 4); model variants 00; texture BS0A00.TIM
+ST17,big actor,0x0A,0x80108998,0x8011A9F4,routine 1 (byte 4); model variants 00; texture BS0A00.TIM
+ST17,big actor,0x0B,0x80108A28,0x8011A9F8,routine 1 (byte 4); model variants 00; texture BS0B00.TIM BS0B08.TIM BS0B0A.TIM
+ST17,big actor,0x0B,0x80109334,0x8011A9F8,routine 2 (byte 4); model variants 00; texture BS0B00.TIM BS0B08.TIM BS0B0A.TIM
+ST17,big actor,0x0B,0x80109A58,0x8011A9F8,routine 3 (byte 4); model variants 00; texture BS0B00.TIM BS0B08.TIM BS0B0A.TIM
+ST17,big actor,0x0B,0x80109CA4,0x8011A9F8,routine 4 (byte 4); model variants 00; texture BS0B00.TIM BS0B08.TIM BS0B0A.TIM
+ST17,big actor,0x0F,0x8010A4F4,0x8011AA08,routine 0 (byte 4); model variants 00; texture BS0F00.TIM
+ST17,big actor,0x0F,0x8010BF20,0x8011AA08,routine 1 (byte 4); model variants 00; texture BS0F00.TIM
+ST17,big actor,0x0F,0x8010C36C,0x8011AA08,routine 2 (byte 4); model variants 00; texture BS0F00.TIM
+ST17,big actor,0x12,0x8010C6A0,0x8011AA14,routine 0 (byte 4); model variants 00
+ST17,big actor,0x12,0x8010F23C,0x8011AA14,routine 1 (byte 4); model variants 00
+ST17,big actor,0x12,0x8010F35C,0x8011AA14,routine 2 (byte 4); model variants 00
+ST17,big actor,0x12,0x8010F724,0x8011AA14,routine 3 (byte 4); model variants 00
+ST17,shot,0x00,0x8010FAE0,0x8011AA18,same code in ST06 ST0B ST10 ST19
+ST17,shot,0x01,0x801106D8,0x8011AA1C,same code in ST0A ST0B ST10 ST19 ST1A ST1D
+ST17,shot,0x02,0x80110C7C,0x8011AA20,same code in ST0A ST0B ST19
+ST17,shot,0x07,0x80111A7C,0x8011AA34,
+ST17,shot,0x2E,0x80112874,0x8011AAD0,same code in ST05 ST0A ST0C ST10 ST11
+ST17,effect,0x00,0x801054D0,0x8011AAD8,same code in ST00 ST02 ST0A ST0B ST19
+ST17,effect,0x12,0x80105638,0x8011AB20,
+ST17,effect,0x14,0x80113088,0x8011AB28,
+ST17,effect,0x16,0x80105830,0x8011AB30,model variants 00 01 02 03 04
+ST17,effect,0x1A,0x8011381C,0x8011AB40,
+ST17,event work,0x04,0x80114374,0x8011AB54,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST1A ST1D ST1E
+ST17,event work,0x06,0x80114D38,0x8011AB5C,same code in ST02 ST1E
+ST17,event work,0x0A,0x80114D94,0x8011AB6C,
+ST17,event work,0x1B,0x80116930,0x8011ABB0,
+ST18,actor,0x0A,0x80101BC4,0x80101E18,routine 0 (byte 4); model variants 00; texture EM0A00.TIM
+ST18,big actor,0x05,0x801012D8,0x80101E30,routine 0 (byte 4); model variants 00
+ST18,big actor,0x06,0x80101988,0x80101E34,routine 0 (byte 4); model variants 00; texture BS0600.TIM BS0605.TIM
+ST18,effect,0x0E,0x801006C0,0x80101E74,
+ST18,event work,0x0B,0x80101CE8,0x80101EA4,
+ST18,small object,0x1B,0x80101C08,0x80101F14,model variants 00
+ST19,actor,0x00,0x80100E74,0x80116514,routine 0 (byte 4); same code in ST03 ST04 ST0D ST0F; entry shared with kinds 36 42; model variants 00; texture EM0000.TIM
+ST19,actor,0x36,0x80100E74,0x801165EC,routine 0 (byte 4); entry shared with kinds 00 42; model variants 00; texture EM3600.TIM
+ST19,actor,0x40,0x80103884,0x80116614,routine 0 (byte 4); model variants 00; texture EM4000.TIM EM4000N.TIM
+ST19,actor,0x40,0x80105154,0x80116614,routine 1 (byte 4); model variants 00; texture EM4000.TIM EM4000N.TIM
+ST19,actor,0x41,0x80105474,0x80116618,routine 0 (byte 4); model variants 00; texture EM4100.TIM EM4100N.TIM
+ST19,actor,0x41,0x801073CC,0x80116618,routine 1 (byte 4); model variants 00; texture EM4100.TIM EM4100N.TIM
+ST19,actor,0x42,0x80100E74,0x8011661C,routine 0 (byte 4); same code in ST04 ST05 ST06 ST08 ST0A ST0D ST10; entry shared with kinds 00 36; model variants 00; texture EM4200.TIM
+ST19,actor,0x63,0x801076E8,0x801166A0,routine 0 (byte 4); model variants 00; texture EM6300.TIM
+ST19,big actor,0x09,0x80113048,0x801166C8,routine 12 (byte 4); model variants 00; texture BS0900.TIM BS0907.TIM BS0908.TIM
+ST19,big actor,0x09,0x801141F4,0x801166C8,routine 66 (byte 4); model variants 00; texture BS0900.TIM BS0907.TIM BS0908.TIM
+ST19,big actor,0x0A,0x80114BDC,0x801166CC,routine 66 (byte 4); model variants 00; texture BS0A00.TIM
+ST19,big actor,0x0B,0x80114CC0,0x801166D0,routine 7 (byte 4); model variants 00; texture BS0B00.TIM BS0B09.TIM BS0B0B.TIM
+ST19,big actor,0x0B,0x801158C4,0x801166D0,routine 66 (byte 4); model variants 00; texture BS0B00.TIM BS0B09.TIM BS0B0B.TIM
+ST19,shot,0x00,0x80108F20,0x801166D4,same code in ST06 ST0B ST10 ST17
+ST19,shot,0x01,0x80109B18,0x801166D8,same code in ST0A ST0B ST10 ST17 ST1A ST1D
+ST19,shot,0x02,0x8010A0BC,0x801166DC,same code in ST0A ST0B ST17
+ST19,shot,0x11,0x8010AEBC,0x80116718,same code in ST05 ST06 ST08 ST12 ST1B; model variants 00
+ST19,effect,0x00,0x8010E93C,0x8011671C,same code in ST00 ST02 ST0A ST0B ST17
+ST19,effect,0x05,0x8010EAA4,0x80116730,same code in ST00 ST0B ST0C ST12
+ST19,effect,0x0B,0x8010ED28,0x80116748,same code in ST05 ST06 ST08 ST0B ST10
+ST19,effect,0x0F,0x8010F5EC,0x80116758,same code in ST00 ST09 ST0A ST0B ST10 ST11 ST13 ST14 ST1A ST1D
+ST19,effect,0x1B,0x8010FAC4,0x80116788,
+ST19,effect,0x1F,0x80110040,0x80116798,
+ST19,small object,0x0B,0x8010C268,0x801167CC,same code in ST04 ST05 ST06 ST08 ST10 ST11 ST12 ST1B; model variants 00 01 02 03 04 05
+ST19,small object,0x18,0x8010C890,0x80116800,same code in ST05 ST08 ST10
+ST19,small object,0x19,0x8010D718,0x80116804,same code in ST04 ST05 ST08 ST0D ST10
+ST19,small object,0x1C,0x8010E260,0x80116810,same code in ST04 ST05 ST08 ST0D ST10
+ST1A,actor,0x03,0x80107338,0x8012D654,routine 0 (byte 4); same code in ST00 ST09 ST14 ST1D; model variants 00; texture EM0301.TIM
+ST1A,actor,0x11,0x8010BF50,0x8012D68C,routine 0 (byte 4); model variants 00
+ST1A,actor,0x11,0x80109540,0x8012D68C,routine 1 (byte 4); same code in ST04 ST1B; model variants 00
+ST1A,actor,0x30,0x8010C2B0,0x8012D708,routine 0 (byte 4); model variants 00; texture EM3000.TIM
+ST1A,actor,0x35,0x8010C96C,0x8012D71C,routine 0 (byte 4); same code in ST00 ST09 ST0E ST13 ST14 ST1D; model variants 00; texture EM3500.TIM
+ST1A,actor,0x3D,0x8010D7AC,0x8012D73C,routine 0 (byte 4); same code in ST09 ST14; model variants 00; texture EM3D01.TIM
+ST1A,actor,0x43,0x8010E6A8,0x8012D754,routine 0 (byte 4); same code in ST09 ST13; model variants 00; texture EM4301.TIM
+ST1A,actor,0x49,0x8010FDE0,0x8012D76C,routine 0 (byte 4); model variants 00; texture EM4900.TIM
+ST1A,actor,0x57,0x8010FFD8,0x8012D7A4,routine 0 (byte 4); same code in ST1D; model variants 00 01 02; texture EM5700.TIM EM5701.TIM EM5702.TIM
+ST1A,actor,0x58,0x8011146C,0x8012D7A8,routine 0 (byte 4); model variants 00
+ST1A,actor,0x5A,0x80111E44,0x8012D7B0,routine 0 (byte 4); model variants 00; texture EM5A00.TIM
+ST1A,actor,0x5B,0x8011259C,0x8012D7B4,routine 0 (byte 4); model variants 00
+ST1A,actor,0x5D,0x801125F8,0x8012D7BC,routine 0 (byte 4); model variants 00; texture EM5D01.TIM
+ST1A,big actor,0x05,0x8011318C,0x8012D7D4,routine 7 (byte 4); model variants 00
+ST1A,big actor,0x06,0x801146D8,0x8012D7D8,routine 6 (byte 4); model variants 00; texture BS0600.TIM BS0608.TIM
+ST1A,big actor,0x09,0x80114CB8,0x8012D7E4,routine 11 (byte 4); model variants 00; texture BS0900.TIM BS0909.TIM
+ST1A,big actor,0x0B,0x80115970,0x8012D7EC,routine 11 (byte 4); model variants 00; texture BS0B00.TIM BS0B0C.TIM
+ST1A,big actor,0x11,0x80116744,0x8012D804,routine 0 (byte 4); same code in ST13; model variants 00 01 02; texture BS1100.TIM BS1101.TIM BS1102.TIM
+ST1A,big actor,0x13,0x80118404,0x8012D80C,routine 0 (byte 4); model variants 00; texture BS1300.TIM BS1302.TIM BS1303.TIM BS1304.TIM
+ST1A,big actor,0x13,0x80118440,0x8012D80C,routine 1 (byte 4); model variants 00; texture BS1300.TIM BS1302.TIM BS1303.TIM BS1304.TIM
+ST1A,big actor,0x13,0x8011925C,0x8012D80C,routine 2 (byte 4); model variants 00; texture BS1300.TIM BS1302.TIM BS1303.TIM BS1304.TIM
+ST1A,big actor,0x16,0x8011C5C4,0x8012D818,routine 0 (byte 4); model variants 00; texture BS1600.TIM
+ST1A,big actor,0x16,0x8011F3E0,0x8012D818,routine 1 (byte 4); model variants 00; texture BS1600.TIM
+ST1A,shot,0x01,0x8011F4DC,0x8012D820,same code in ST0A ST0B ST10 ST17 ST19 ST1D
+ST1A,shot,0x05,0x8011FA80,0x8012D830,same code in ST13
+ST1A,shot,0x09,0x8011FCA4,0x8012D840,same code in ST09 ST0A ST13 ST14 ST1D
+ST1A,shot,0x1A,0x80120E70,0x8012D884,same code in ST03 ST05 ST0E ST14; model variants 00; texture SH1A00.TIM
+ST1A,shot,0x30,0x80120FEC,0x8012D8DC,model variants 00 01
+ST1A,shot,0x32,0x8012192C,0x8012D8E4,
+ST1A,shot,0x33,0x8012222C,0x8012D8E8,model variants 00 01 02 03 04 05 06 07
+ST1A,shot,0x34,0x80123154,0x8012D8EC,
+ST1A,shot,0x35,0x80123F24,0x8012D8F0,
+ST1A,effect,0x0F,0x801284A4,0x8012D938,same code in ST00 ST09 ST0A ST0B ST10 ST11 ST13 ST14 ST19 ST1D
+ST1A,effect,0x13,0x8012897C,0x8012D948,same code in ST13
+ST1A,effect,0x18,0x80128DE0,0x8012D95C,same code in ST0E ST14
+ST1A,effect,0x1C,0x801293A4,0x8012D96C,
+ST1A,effect,0x1D,0x8012A0DC,0x8012D970,model variants 00 01 02 03 04 05 06 07
+ST1A,effect,0x1E,0x8012A6F4,0x8012D974,
+ST1A,effect,0x20,0x8012A984,0x8012D97C,
+ST1A,effect,0x21,0x8012B284,0x8012D980,
+ST1A,event work,0x04,0x8012B4FC,0x8012D994,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1D ST1E
+ST1A,event work,0x19,0x8012B8E4,0x8012D9E8,
+ST1A,event work,0x21,0x8012C2EC,0x8012DA08,
+ST1A,small object,0x00,0x80124024,0x8012DA0C,same code in ST00 ST09 ST0E ST13 ST14 ST1D
+ST1A,small object,0x26,0x80124AB4,0x8012DAA4,model variants 00 01 02 03 04 05 06 07 08 09 0A
+ST1A,small object,0x29,0x80125628,0x8012DAB0,model variants 00 01
+ST1A,small object,0x2F,0x80125840,0x8012DAC8,same code in ST09 ST0E ST13 ST14; model variants 00 01
+ST1A,small object,0x31,0x80126224,0x8012DAD0,model variants 00
+ST1A,small object,0x36,0x801264AC,0x8012DAE4,model variants 00
+ST1A,small object,0x37,0x801277C4,0x8012DAE8,model variants 00
+ST1A,small object,0x3A,0x8012814C,0x8012DAF4,model variants 00
+ST1A,small object,0x3B,0x801281F8,0x8012DAF8,
+ST1B,actor,0x05,0x801024E4,0x8010C61C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0D ST13; entry shared with kinds 11 13 14 25 2D 30 39 44 45 49; model variants 00; texture EM0500.TIM
+ST1B,actor,0x0A,0x801052F8,0x8010C630,routine 0 (byte 4); same code in ST1E; model variants 00; texture EM0A00.TIM
+ST1B,actor,0x0A,0x80104EF4,0x8010C630,routine 8 (byte 4); model variants 00; texture EM0A00.TIM
+ST1B,actor,0x10,0x8010533C,0x8010C648,routine 0 (byte 4); same code in ST03 ST05 ST06 ST08 ST0A ST0C ST10 ST11 ST12; model variants 00
+ST1B,actor,0x11,0x801061E4,0x8010C64C,routine 0 (byte 4); model variants 00
+ST1B,actor,0x11,0x801024E4,0x8010C64C,routine 1 (byte 4); same code in ST04 ST1A; entry shared with kinds 05 13 14 25 2D 30 39 44 45 49; model variants 00
+ST1B,actor,0x13,0x801024E4,0x8010C654,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1C; entry shared with kinds 05 11 14 25 2D 30 39 44 45 49; model variants 00 01 03; texture EM1300.TIM EM1300B.TIM
+ST1B,actor,0x14,0x801065AC,0x8010C658,routine 0 (byte 4); model variants 00; texture EM1400.TIM
+ST1B,actor,0x14,0x801024E4,0x8010C658,routine 1 (byte 4); entry shared with kinds 05 11 13 25 2D 30 39 44 45 49; model variants 00; texture EM1400.TIM
+ST1B,actor,0x25,0x80106DBC,0x8010C69C,routine 0 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST1B,actor,0x25,0x801024E4,0x8010C69C,routine 1 (byte 4); entry shared with kinds 05 11 13 14 2D 30 39 44 45 49; model variants 00; texture EM2500.TIM EM2501.TIM
+ST1B,actor,0x25,0x80106604,0x8010C69C,routine 5 (byte 4); model variants 00; texture EM2500.TIM EM2501.TIM
+ST1B,actor,0x2D,0x801024E4,0x8010C6BC,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08; entry shared with kinds 05 11 13 14 25 30 39 44 45 49; model variants 00; texture EM2D00.TIM
+ST1B,actor,0x30,0x801024E4,0x8010C6C8,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0F ST1C; entry shared with kinds 05 11 13 14 25 2D 39 44 45 49; model variants 00; texture EM3000.TIM
+ST1B,actor,0x39,0x801024E4,0x8010C6EC,routine 0 (byte 4); same code in ST03 ST04 ST05; entry shared with kinds 05 11 13 14 25 2D 30 44 45 49; model variants 00; texture EM3900.TIM
+ST1B,actor,0x39,0x80106E14,0x8010C6EC,routine 1 (byte 4); model variants 00; texture EM3900.TIM
+ST1B,actor,0x44,0x801024E4,0x8010C718,routine 0 (byte 4); same code in ST03 ST06 ST08 ST0F ST10 ST1C; entry shared with kinds 05 11 13 14 25 2D 30 39 45 49; model variants 00; texture EM4401.TIM
+ST1B,actor,0x45,0x801024E4,0x8010C71C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0F ST1C; entry shared with kinds 05 11 13 14 25 2D 30 39 44 49; model variants 00; texture EM4500.TIM
+ST1B,actor,0x49,0x801024E4,0x8010C72C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0A ST0D ST0F ST1C; entry shared with kinds 05 11 13 14 25 2D 30 39 44 45; model variants 00; texture EM4900.TIM
+ST1B,actor,0x4E,0x80107244,0x8010C740,routine 0 (byte 4); same code in ST05 ST06 ST08 ST0C ST10 ST12; model variants 00
+ST1B,actor,0x62,0x801076BC,0x8010C790,routine 0 (byte 4); same code in ST03 ST08 ST10 ST12; model variants 00
+ST1B,big actor,0x05,0x80108D3C,0x8010C7B0,routine 0 (byte 4); model variants 00
+ST1B,big actor,0x06,0x80109B84,0x8010C7B4,routine 0 (byte 4); model variants 00; texture BS0600.TIM BS0609.TIM
+ST1B,big actor,0x06,0x80108D94,0x8010C7B4,routine 1 (byte 4); model variants 00; texture BS0600.TIM BS0609.TIM
+ST1B,shot,0x11,0x80109BF0,0x8010C7FC,same code in ST05 ST06 ST08 ST12 ST19; model variants 00
+ST1B,shot,0x14,0x8010AF9C,0x8010C808,same code in ST0D ST12; model variants 00
+ST1B,event work,0x10,0x8010B8A0,0x8010C850,same code in ST03 ST13
+ST1B,event work,0x11,0x8010BE80,0x8010C854,same code in ST03 ST13
+ST1B,event work,0x14,0x8010C1C0,0x8010C860,same code in ST03 ST13
+ST1B,event work,0x1C,0x8010C3EC,0x8010C880,
+ST1B,small object,0x0B,0x8010B278,0x8010C8B0,same code in ST04 ST05 ST06 ST08 ST10 ST11 ST12 ST19; model variants 00 01 02 03 04 05
+ST1C,actor,0x09,0x801003E8,0x80103674,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10; entry shared with kinds 13 15 30 44 45 49 4A; model variants 01; texture EM0900B.TIM
+ST1C,actor,0x13,0x801003E8,0x8010369C,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0A ST0D ST0F ST10 ST12 ST1B; entry shared with kinds 09 15 30 44 45 49 4A; model variants 00; texture EM1300.TIM
+ST1C,actor,0x15,0x801003E8,0x801036A4,routine 0 (byte 4); same code in ST04 ST05 ST06 ST0F ST10; entry shared with kinds 09 13 30 44 45 49 4A; model variants 00; texture EM1500.TIM
+ST1C,actor,0x30,0x801003E8,0x80103710,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST08 ST0F ST1B; entry shared with kinds 09 13 15 44 45 49 4A; model variants 00; texture EM3000.TIM
+ST1C,actor,0x44,0x801003E8,0x80103760,routine 0 (byte 4); same code in ST03 ST06 ST08 ST0F ST10 ST1B; entry shared with kinds 09 13 15 30 45 49 4A; model variants 00; texture EM4400.TIM
+ST1C,actor,0x45,0x801003E8,0x80103764,routine 0 (byte 4); same code in ST03 ST04 ST05 ST06 ST0F ST1B; entry shared with kinds 09 13 15 30 44 49 4A; model variants 00; texture EM4500.TIM
+ST1C,actor,0x49,0x801003E8,0x80103774,routine 0 (byte 4); same code in ST03 ST04 ST05 ST08 ST0A ST0D ST0F ST1B; entry shared with kinds 09 13 15 30 44 45 4A; model variants 00; texture EM4900.TIM
+ST1C,actor,0x4A,0x801003E8,0x80103778,routine 0 (byte 4); same code in ST04 ST05 ST08; entry shared with kinds 09 13 15 30 44 45 49; model variants 00; texture EM4A00.TIM
+ST1C,actor,0x4A,0x8010345C,0x80103778,routine 2 (byte 4); model variants 00; texture EM4A00.TIM
+ST1C,small object,0x22,0x801034C8,0x8010386C,model variants 00 01 02 03 04 05 06 07
+ST1D,actor,0x02,0x80102F24,0x801140AC,routine 0 (byte 4); same code in ST09; model variants 00; texture EM0200.TIM
+ST1D,actor,0x03,0x80105580,0x801140B0,routine 0 (byte 4); same code in ST00 ST09 ST14 ST1A; model variants 00; texture EM0301.TIM
+ST1D,actor,0x0E,0x80107788,0x801140DC,routine 0 (byte 4); same code in ST09; model variants 00; texture EM0E00.TIM
+ST1D,actor,0x35,0x80112FD0,0x80114178,routine 0 (byte 4); same code in ST00 ST09 ST0E ST13 ST14 ST1A; model variants 00; texture EM3500.TIM
+ST1D,actor,0x37,0x80108498,0x80114180,routine 0 (byte 4); same code in ST09 ST0E ST13 ST14; model variants 00; texture EM3700.TIM EM3702.TIM
+ST1D,actor,0x48,0x8010AD08,0x801141C4,routine 0 (byte 4); model variants 00
+ST1D,actor,0x57,0x8010B8D0,0x80114200,routine 0 (byte 4); same code in ST1A; model variants 00 01 02; texture EM5700.TIM EM5701.TIM EM5702.TIM
+ST1D,actor,0x59,0x8010CD64,0x80114208,routine 0 (byte 4); model variants 00
+ST1D,actor,0x67,0x8010D0A4,0x80114240,routine 0 (byte 4)
+ST1D,big actor,0x14,0x8010068C,0x80114294,routine 0 (byte 4); model variants 00; texture BS1400.TIM
+ST1D,shot,0x01,0x8010F918,0x801142A8,same code in ST0A ST0B ST10 ST17 ST19 ST1A
+ST1D,shot,0x09,0x8010FEBC,0x801142C8,same code in ST09 ST0A ST13 ST14 ST1A
+ST1D,effect,0x0F,0x80112258,0x80114308,same code in ST00 ST09 ST0A ST0B ST10 ST11 ST13 ST14 ST19 ST1A
+ST1D,event work,0x04,0x80112730,0x8011431C,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1E
+ST1D,event work,0x1A,0x80112B18,0x80114374,
+ST1D,event work,0x21,0x80112F64,0x80114390,same code in ST00 ST09 ST0E ST13 ST14
+ST1D,small object,0x00,0x80110870,0x80114394,same code in ST00 ST09 ST0E ST13 ST14 ST1A
+ST1D,small object,0x34,0x80111300,0x80114464,model variants 00
+ST1D,small object,0x35,0x8011174C,0x80114468,model variants 00 01 02 03
+ST1E,actor,0x09,0x80101350,0x80103DEC,routine 0 (byte 4); model variants 00; texture EM0900.TIM
+ST1E,actor,0x0A,0x80101C74,0x80103DF0,routine 0 (byte 4); same code in ST1B; model variants 00; texture EM0A00.TIM
+ST1E,actor,0x13,0x801013FC,0x80103E14,routine 0 (byte 4); model variants 00; texture EM1300B.TIM
+ST1E,actor,0x17,0x801014A8,0x80103E24,routine 0 (byte 4); model variants 00; texture EM1700.TIM
+ST1E,actor,0x26,0x80101554,0x80103E60,routine 0 (byte 4); model variants 00; texture EM2600.TIM
+ST1E,actor,0x27,0x80101EC4,0x80103E64,routine 0 (byte 4); model variants 00 01; texture EM2701.TIM
+ST1E,actor,0x2D,0x80101600,0x80103E7C,routine 0 (byte 4); model variants 00; texture EM2D00.TIM
+ST1E,actor,0x34,0x801016EC,0x80103E98,routine 0 (byte 4); model variants 00; texture EM3400.TIM
+ST1E,actor,0x38,0x80101798,0x80103EA8,routine 0 (byte 4); model variants 00; texture EM3800.TIM
+ST1E,actor,0x5C,0x80101844,0x80103F38,routine 0 (byte 4); model variants 00; texture EM5C00.TIM
+ST1E,big actor,0x05,0x80102708,0x80103F50,routine 0 (byte 4); model variants 00
+ST1E,big actor,0x06,0x80102DE0,0x80103F54,routine 0 (byte 4); model variants 00; texture BS0600.TIM BS0609.TIM
+ST1E,shot,0x38,0x801019C0,0x80104038,
+ST1E,effect,0x22,0x80102F68,0x801040C4,
+ST1E,event work,0x04,0x80103378,0x801040D8,same code in ST00 ST02 ST03 ST05 ST07 ST08 ST0B ST0D ST13 ST14 ST15 ST16 ST17 ST1A ST1D
+ST1E,event work,0x06,0x80103D3C,0x801040E0,same code in ST02 ST17
+ST1E,small object,0x2A,0x80102ED8,0x8010418C,model variants 00 01 02 03 04 05 06 07 08 09 0A
+rock_neo,player shot,0x80,0x800433C0,0x80089A20,
+rock_neo,player shot,0x81,0x800437A8,0x80089A24,
+rock_neo,player shot,0x82,0x800D8804,0x80089A28,weapon program entry
+rock_neo,player shot,0x83,0x800D8804,0x80089A2C,weapon program entry
+rock_neo,player shot,0x84,0x800D8804,0x80089A30,weapon program entry
+rock_neo,player shot,0x85,0x800D8804,0x80089A34,weapon program entry
+rock_neo,player shot,0x86,0x800D8804,0x80089A38,weapon program entry
+rock_neo,player shot,0x87,0x800D8804,0x80089A3C,weapon program entry
+rock_neo,player shot,0x88,0x800D8804,0x80089A40,weapon program entry
+rock_neo,player shot,0x89,0x800D8804,0x80089A44,weapon program entry
+rock_neo,player shot,0x8A,0x800D8804,0x80089A48,weapon program entry
+rock_neo,player shot,0x8B,0x800D8804,0x80089A4C,weapon program entry
+rock_neo,player shot,0x8C,0x800D8804,0x80089A50,weapon program entry
+rock_neo,player shot,0x8D,0x800D8804,0x80089A54,weapon program entry
+rock_neo,effect,0x80,0x80043F34,0x80089A58,
+rock_neo,effect,0x81,0x8004495C,0x80089A5C,
+rock_neo,effect,0x82,0x80044AB0,0x80089A60,
+rock_neo,effect,0x83,0x80044C58,0x80089A64,
+rock_neo,effect,0x84,0x80045074,0x80089A68,
+rock_neo,effect,0x85,0x80045238,0x80089A6C,
+rock_neo,effect,0x86,0x8004569C,0x80089A70,
+rock_neo,effect,0x87,0x8004602C,0x80089A74,
+rock_neo,effect,0x88,0x80047318,0x80089A78,
+rock_neo,effect,0x89,0x80047D9C,0x80089A7C,
+rock_neo,effect,0x8A,0x80048354,0x80089A80,
