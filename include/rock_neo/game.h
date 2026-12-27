@@ -60,28 +60,28 @@ typedef struct {
                 // indexes this array by MOJI_TASK.x3D — sll 2, verified)
     u32 x7C;    // fourth head, used by func_80053B40's tail
 } UnkStruc_80098934;
-extern UnkStruc_80098934* D_80098934;
+extern UnkStruc_80098934* Draw_buf_now;
 
 extern GAME_WORK Game_work;
 
 extern void (*Game_main_tbl[])(GAME_WORK*);
 
-void func_80016BC0();
-void func_80016BF4();
+void Game_time_step();
+void Game_soft_reset_check();
 
-void func_800155A4(void);
+void Game_task(void);
 
 // GAME_WORK tbl funcs, zero-indexed
-void func_80015634(GAME_WORK*);
-void func_80015734(GAME_WORK*);
-void func_80015840(GAME_WORK*);
-void func_800158F0(GAME_WORK*);
-void func_80015FE8(GAME_WORK*);
-void func_80016160(GAME_WORK*);
-void func_800164B4(GAME_WORK*);
-void func_80016528(GAME_WORK*);
-void func_8001663C(GAME_WORK*);
-void func_80016798(GAME_WORK*);
-void func_800169AC(GAME_WORK*);
+void Game_reset_step(GAME_WORK*);
+void Game_stage_load_step(GAME_WORK*);
+void Game_area_enter_step(GAME_WORK*);
+void Game_play_step(GAME_WORK*);
+void Game_sub_screen_step(GAME_WORK*);
+void Game_support_step(GAME_WORK*);
+void Game_save_menu_step(GAME_WORK*);
+void Game_area_map_step(GAME_WORK*);
+void Game_map_screen_step(GAME_WORK*);
+void Game_over_step(GAME_WORK*);
+void Game_over_white_step(GAME_WORK*);
 
 #endif

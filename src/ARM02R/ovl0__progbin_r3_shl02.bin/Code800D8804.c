@@ -21,9 +21,9 @@ void func_800D8F08(u8 *actor, s32 variant);
 void ApplyMatrix(void *, void *, void *);
 extern s8 D_800B56B7, D_800B56B8;
 extern u8 W_800D9008[];
-void func_800354E0(s32);
-s32 func_80037634(void *, s32);
-s32 func_80039B80(void);
+void Homing_slot_free(s32);
+s32 Weapon_range_get(void *, s32);
+s32 Camera_aim_pitch(void);
 
 typedef struct { s16 x, y, z, pad; } Vec16_800D8854;
 typedef struct { s32 x, y, z, pad; } Vec32_800D8854;
@@ -89,8 +89,8 @@ void func_800D8854(Shot_800D8854 *shot) {
     if (shot->opts & 0x40) {
         rot.x = shot->pitch;
     } else {
-        func_800354E0(shot->aim);
-        rot.x = func_80039B80();
+        Homing_slot_free(shot->aim);
+        rot.x = Camera_aim_pitch();
     }
     rot.y = shot->yaw & 0xFFF;
     rot.z = 0;
@@ -145,7 +145,7 @@ void func_800D8854(Shot_800D8854 *shot) {
     shot->prevPos = shot->pos;
     shot->color = 0x02808080;
     Obj_model_set(shot, 0);
-    shot->xB = func_80037634(Player_work, 2);
+    shot->xB = Weapon_range_get(Player_work, 2);
     shot->routine++;
     func_800D8F08(shot, 0);
     func_800D8DC4(shot);
@@ -198,14 +198,14 @@ void func_800D8C4C(u8 *shot) {
 }
 
 extern s8 D_800B5321;
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
 /* Draws the effect from the point at 0x14 to its mirror image through the point at 0x2C; flags at 3 and the byte at 0xC pick the size and colour. */
 void func_800D8DC4(u8 *shot)
 {
     s16 mirrored[4];
-    s32 color = func_800375D4(Player_work, 2);
+    s32 color = Weapon_attack_get(Player_work, 2);
 
     mirrored[0] = *(s16 *)(shot + 0x14) * 2 - *(u16 *)(shot + 0x2C);
     mirrored[1] = *(s16 *)(shot + 0x16) * 2 - *(u16 *)(shot + 0x2E);

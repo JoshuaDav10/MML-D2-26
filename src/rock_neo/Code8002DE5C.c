@@ -232,7 +232,7 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8002DE5C", func_8002E3D0);
 /* Clears every object pool and its live and pending bit words, and writes each slot's id byte
    (pool class plus slot number). It also clears the records at 0x800BBA90 and the memory at
    0x8015BC00. The two players are cleared only when asked for. */
-void func_8002E7A8(s32 clearPlayers) {
+void Obj_pools_clear(s32 clearPlayers) {
     typedef struct { u8 state, id, pad02[0x22]; } Slot24_8002E7A8;
     typedef struct { u8 state, id, pad02[0x46]; } Slot48_8002E7A8;
     typedef struct { u8 state, id, pad02[0x4E]; } Slot50_8002E7A8;
@@ -242,17 +242,17 @@ void func_8002E7A8(s32 clearPlayers) {
     typedef struct { u8 state, id, pad02[0x5F2]; } Slot5F4_8002E7A8;
     extern Slot5F4_8002E7A8 Player_work[];
     extern Slot10C_8002E7A8 D_800BFB20[];
-    extern Slot3C0_8002E7A8 D_8009F108[];
+    extern Slot3C0_8002E7A8 Actor_pool[];
     extern Slot5A4_8002E7A8 D_800C3580[];
-    extern Slot10C_8002E7A8 D_8009CF88[];
+    extern Slot10C_8002E7A8 Shot_pool[];
     extern Slot48_8002E7A8 D_800A3B40[];
     extern Slot24_8002E7A8 D_800A2D08[];
     extern Slot50_8002E7A8 D_800BF118[];
-    extern u8 D_800BBA90[];
+    extern u8 Bg_layers[];
     void func_800177CC();
-    extern s32 D_800989F0, D_80098A60, D_800987E8, D_8009880C, D_80098B20, D_80098B64;
-    extern s32 D_800987CC, D_80098808, D_80098838, D_8009883C, D_800988C8, D_800988CC;
-    extern s32 D_800987EC, D_80098818, D_800989CC, D_80098A4C;
+    extern s32 D_800989F0, D_80098A60, Actor_live_bits, D_8009880C, Big_actor_live_bits, D_80098B64;
+    extern s32 Shot_live_bits, D_80098808, D_80098838, D_8009883C, D_800988C8, D_800988CC;
+    extern s32 D_800987EC, D_80098818, Small_obj_live_bits, D_80098A4C;
     s32 pool;
     u32 i;
 
@@ -273,27 +273,27 @@ void func_8002E7A8(s32 clearPlayers) {
     }
 
     pool = 0x20;
-    func_800177CC(D_8009F108, (u8 *)D_8009F108 + 0x3BFC);
-    D_800987E8 = 0;
+    func_800177CC(Actor_pool, (u8 *)Actor_pool + 0x3BFC);
+    Actor_live_bits = 0;
     D_8009880C = 0;
     for (i = 0; i < 0x10; i++) {
-        D_8009F108[i].id = pool | i;
+        Actor_pool[i].id = pool | i;
     }
 
     pool = 0x40;
     func_800177CC(D_800C3580, (u8 *)D_800C3580 + 0x168C);
-    D_80098B20 = 0;
+    Big_actor_live_bits = 0;
     D_80098B64 = 0;
     for (i = 0; i < 0x4; i++) {
         D_800C3580[i].id = pool | i;
     }
 
     pool = 0x60;
-    func_800177CC(D_8009CF88, (u8 *)D_8009CF88 + 0x217C);
-    D_800987CC = 0;
+    func_800177CC(Shot_pool, (u8 *)Shot_pool + 0x217C);
+    Shot_live_bits = 0;
     D_80098808 = 0;
     for (i = 0; i < 0x20; i++) {
-        D_8009CF88[i].id = pool | i;
+        Shot_pool[i].id = pool | i;
     }
 
     pool = 0x80;
@@ -316,13 +316,13 @@ void func_8002E7A8(s32 clearPlayers) {
 
     pool = 0xE0;
     func_800177CC(D_800BF118, (u8 *)D_800BF118 + 0x9FC);
-    D_800989CC = 0;
+    Small_obj_live_bits = 0;
     D_80098A4C = 0;
     for (i = 0; i < 0x20; i++) {
         D_800BF118[i].id = pool | i;
     }
 
-    func_800177CC(D_800BBA90, D_800BBA90 + 0x264);
+    func_800177CC(Bg_layers, Bg_layers + 0x264);
     func_800177CC(0x8015BC00, 0x8015BFFC);
 }
 
@@ -330,7 +330,7 @@ void func_8002E7A8(s32 clearPlayers) {
    The record's kind byte is the pool class; players are set up only when withPlayers is set.
    A shot (0x60) with id 0x11 is made only while the mission flag is on for this area. A record
    whose pool is full is skipped. */
-void func_8002EA50(void *list, s32 withPlayers) {
+void Obj_list_create(void *list, s32 withPlayers) {
     typedef struct { s16 x, y, z, w; } Vec_8002EA50;
     typedef struct {
         s8 state;
@@ -486,12 +486,12 @@ place_small:
 
 /* Applies a command to every live object of the pools picked by the bits of `kinds` (and to the
    records at 0x800BBA90 for bit 0x200). Command bit 0x80 frees them; otherwise the command
-   changes their update and draw bits as func_8002F3A8 does. */
+   changes their update and draw bits as Obj_flags_change does. */
 void Obj_work_flag_change(s32 kinds, s32 command) {
-    extern u8 Player_work[], D_8009F108[], D_800C3580[], D_800BFB20[], D_8009CF88[];
-    extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[], D_800BBA90[];
-    extern s32 D_8009888C, D_800987E8, D_80098B20, D_800989F0, D_800987CC;
-    extern s32 D_800987EC, D_800989CC;
+    extern u8 Player_work[], Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
+    extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[], Bg_layers[];
+    extern s32 D_8009888C, Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits;
+    extern s32 D_800987EC, Small_obj_live_bits;
     extern s32 D_80098838[];
     void func_80052528();
     void Actor_free();
@@ -517,35 +517,35 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
                     D_8009888C &= ~(0x80000000U >> i);
                     object[0] = 0;
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
     }
     if (kinds & 0x2) { /* actors */
-        object = D_8009F108;
-        flags = D_800987E8;
+        object = Actor_pool;
+        flags = Actor_live_bits;
         for (i = 0; i < 0x10; i++, object += 0x3c0) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
                     Actor_free(object);
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
     }
     if (kinds & 0x4) { /* big actors */
         object = D_800C3580;
-        flags = D_80098B20;
+        flags = Big_actor_live_bits;
         for (i = 0; i < 4; i++, object += 0x5a4) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
                     Big_actor_free(object);
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
@@ -559,21 +559,21 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
                     func_80052528(object);
                     Pl_shot_free(object);
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
     }
     if (kinds & 0x10) { /* shots; also a slot that is not live but has bit 0 or 1 of byte 0 */
-        object = D_8009CF88;
-        flags = D_800987CC;
+        object = Shot_pool;
+        flags = Shot_live_bits;
         for (i = 0; i < 0x20; i++, object += 0x10c) {
             if ((flags << i) < 0 || (object[0] & 3)) {
                 if (command & 0x80) {
                     func_80052528(object);
                     Shot_free(object);
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
@@ -587,7 +587,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
                     if (command & 0x80) {
                         Effect_free(slot);
                     } else {
-                        func_8002F3A8(slot, command);
+                        Obj_flags_change(slot, command);
                     }
                 }
             }
@@ -602,7 +602,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
                     if (command & 0x80) {
                         Effect_free(slot);
                     } else {
-                        func_8002F3A8(slot, command);
+                        Obj_flags_change(slot, command);
                     }
                 }
             }
@@ -616,27 +616,27 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
                 if (command & 0x80) {
                     Close_EVE_WORK(object);
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
     }
     if (kinds & 0x100) { /* small objects */
         object = D_800BF118;
-        flags = D_800989CC;
+        flags = Small_obj_live_bits;
         for (i = 0; i < 0x20; i++, object += 0x50) {
             if ((flags << i) < 0) {
                 if (command & 0x80) {
                     func_80052528(object);
                     Small_obj_free(object);
                 } else {
-                    func_8002F3A8(object, command);
+                    Obj_flags_change(object, command);
                 }
             }
         }
     }
     if (kinds & 0x200) { /* the eleven background layers (0x38 bytes each); their two bits are in byte 0 */
-        part = D_800BBA90;
+        part = Bg_layers;
         for (i = 0; i < 0xB; i++, part += 0x38) {
             if (part[0] & 3) {
                 if (command & 0x80) {
@@ -663,7 +663,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
 /* Changes an object's two bits at byte 6: bit 0 lets its routine run and bit 1 lets it be drawn
    (each is tested together with the same bit of byte 0). Mask 1 and 4 toggle them; 2 and 8
    set them. */
-void func_8002F3A8(u8 *object, s32 mask) {
+void Obj_flags_change(u8 *object, s32 mask) {
     if (mask & 1) {
         object[6] ^= 1;
     }
@@ -680,14 +680,14 @@ void func_8002F3A8(u8 *object, s32 mask) {
 
 /* Takes the live objects of the chosen pools into a new area: one with flag 0x20 at byte 6 stays
    and is moved by `shift` if one is given; any other is freed. Players are not handled. */
-void func_8002F420(s32 kinds, void *shift) {
-    extern u8 D_8009F108[], D_800C3580[], D_800BFB20[], D_8009CF88[];
+void Obj_area_carry(s32 kinds, void *shift) {
+    extern u8 Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
     extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[];
-    extern s32 D_800987E8, D_80098B20, D_800989F0, D_800987CC, D_800987EC, D_800989CC;
+    extern s32 Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits, D_800987EC, Small_obj_live_bits;
     extern s32 D_80098838[];
-    void func_8002F884();
-    void func_8002F928();
-    void func_8002F998();
+    void Obj_shift();
+    void Obj_shift_small();
+    void Eve_work_shift();
     void Actor_free();
     void Big_actor_free();
     void Pl_shot_free();
@@ -701,14 +701,14 @@ void func_8002F420(s32 kinds, void *shift) {
     s32 j;
 
     if (kinds & 0x2) { /* actors */
-        u8 *object = D_8009F108;
+        u8 *object = Actor_pool;
 
-        flags = D_800987E8;
+        flags = Actor_live_bits;
         for (i = 0; i < 0x10; i++, object += 0x3c0) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
                     if (shift != NULL) {
-                        func_8002F884(object, shift);
+                        Obj_shift(object, shift);
                     }
                 } else {
                     Actor_free(object);
@@ -719,12 +719,12 @@ void func_8002F420(s32 kinds, void *shift) {
     if (kinds & 0x4) { /* big actors */
         u8 *object = D_800C3580;
 
-        flags = D_80098B20;
+        flags = Big_actor_live_bits;
         for (i = 0; i < 4; i++, object += 0x5a4) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
                     if (shift != NULL) {
-                        func_8002F884(object, shift);
+                        Obj_shift(object, shift);
                     }
                 } else {
                     Big_actor_free(object);
@@ -740,7 +740,7 @@ void func_8002F420(s32 kinds, void *shift) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
                     if (shift != NULL) {
-                        func_8002F884(object, shift);
+                        Obj_shift(object, shift);
                     }
                 } else {
                     Pl_shot_free(object);
@@ -749,14 +749,14 @@ void func_8002F420(s32 kinds, void *shift) {
         }
     }
     if (kinds & 0x10) { /* shots */
-        u8 *object = D_8009CF88;
+        u8 *object = Shot_pool;
 
-        flags = D_800987CC;
+        flags = Shot_live_bits;
         for (i = 0; i < 0x20; i++, object += 0x10c) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
                     if (shift != NULL) {
-                        func_8002F884(object, shift);
+                        Obj_shift(object, shift);
                     }
                 } else {
                     Shot_free(object);
@@ -772,7 +772,7 @@ void func_8002F420(s32 kinds, void *shift) {
                 if ((flags << j) < 0 && slot[2] >= 0x80) {
                     if (slot[6] & 0x20) {
                         if (shift != NULL) {
-                            func_8002F928(slot, shift);
+                            Obj_shift_small(slot, shift);
                         }
                     } else {
                         Effect_free(slot);
@@ -789,7 +789,7 @@ void func_8002F420(s32 kinds, void *shift) {
                 if ((flags << j) < 0 && slot[2] < 0x80) {
                     if (slot[6] & 0x20) {
                         if (shift != NULL) {
-                            func_8002F928(slot, shift);
+                            Obj_shift_small(slot, shift);
                         }
                     } else {
                         Effect_free(slot);
@@ -806,7 +806,7 @@ void func_8002F420(s32 kinds, void *shift) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
                     if (shift != NULL) {
-                        func_8002F998(object, shift);
+                        Eve_work_shift(object, shift);
                     }
                 } else {
                     Close_EVE_WORK(object);
@@ -817,12 +817,12 @@ void func_8002F420(s32 kinds, void *shift) {
     if (kinds & 0x100) { /* small objects */
         u8 *object = D_800BF118;
 
-        flags = D_800989CC;
+        flags = Small_obj_live_bits;
         for (i = 0; i < 0x20; i++, object += 0x50) {
             if ((flags << i) < 0) {
                 if (object[6] & 0x20) {
                     if (shift != NULL) {
-                        func_8002F928(object, shift);
+                        Obj_shift_small(object, shift);
                     }
                 } else {
                     Small_obj_free(object);
@@ -834,7 +834,7 @@ void func_8002F420(s32 kinds, void *shift) {
 
 /* Moves an object by the x and z of `shift`: its position, its 16.16 position and the second copy
    of both. Used for actors, big actors, player shots and shots. */
-void func_8002F884(void *object, void *shift) {
+void Obj_shift(void *object, void *shift) {
     M2C_FIELD(object, u16 *, 0x14) = (u16) (M2C_FIELD(object, u16 *, 0x14) + M2C_FIELD(shift, u16 *, 0));
     M2C_FIELD(object, u16 *, 0x18) = (u16) (M2C_FIELD(object, u16 *, 0x18) + M2C_FIELD(shift, u16 *, 4));
     M2C_FIELD(object, s32 *, 0x1C) = (s32) (M2C_FIELD(object, s32 *, 0x1C) + ((s16) M2C_FIELD(shift, u16 *, 0) << 0x10));
@@ -847,7 +847,7 @@ void func_8002F884(void *object, void *shift) {
 
 /* The same move for an effect or small object. With bit 2 of byte 0 set the x and z at 0x38 are
    moved, otherwise the x and z at 0x1C. */
-void func_8002F928(void *object, void *shift) {
+void Obj_shift_small(void *object, void *shift) {
     if (M2C_FIELD(object, u8 *, 0) & 4) {
         M2C_FIELD(object, u16 *, 0x38) = (u16) (M2C_FIELD(object, u16 *, 0x38) + M2C_FIELD(shift, u16 *, 0));
         M2C_FIELD(object, u16 *, 0x3C) = (u16) (M2C_FIELD(object, u16 *, 0x3C) + M2C_FIELD(shift, u16 *, 4));

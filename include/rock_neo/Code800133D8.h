@@ -3,7 +3,7 @@
 
 #include "rock_neo.h"
 
-s32 func_80012F78(void (*)());
+s32 Task_chain(void (*)());
 
 typedef struct CODE_800133D8_WORK {
     s16 x0;
@@ -11,6 +11,6 @@ typedef struct CODE_800133D8_WORK {
 
 extern CODE_800133D8_WORK Code800133D8_work;
 
-void func_80013420();
+void Title_task();
 
 #endif

@@ -4,7 +4,7 @@
 /* The effects of map block `id` bursting: shakes the camera and throws two rings of debris effects
    (kinds 0x80 and 0x83) sized from the block's model. A ring has 1 << (n - 1) pieces for its
    argument n, and none when n is 0. */
-void func_80037890(s32 ringA, s32 ringB, u16 id) {
+void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80037890;
     typedef struct { u8 pad0[0xC]; SVec_80037890 off; u32 size; } Info_80037890;
     typedef struct { Info_80037890 *info; s32 pad[2]; } Ref_80037890;
@@ -86,7 +86,7 @@ void func_80037890(s32 ringA, s32 ringB, u16 id) {
    used up, otherwise -1 unless the code has one of bits 0xF0000. -1 for codes that name no
    block. Copies of one routine in several stages pass their own object instead of the hit code and
    ignore the answer, which is then always -1. */
-s32 func_80037BB4(s32 hit) {
+s32 Map_hit_life_get(s32 hit) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037BB4;
     extern Life_80037BB4 D_8015C006[];
     s32 life;

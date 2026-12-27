@@ -7,7 +7,7 @@ extern s8 D_800A3959;
 extern s8 D_800A3962;
 extern s32 D_800A3964;
 extern s32 D_800A3968;
-extern s32 D_800A396C;
+extern s32 Camera_pitch;
 extern s32 D_800A39A0;
 extern s32 D_800A39A4;
 extern s32 D_800A39A8;
@@ -23,7 +23,7 @@ extern M2C_UNK Player_work;
 /* Snaps the game camera to its normal view behind the player, with no move in progress: the current,
    old and new targets all become the player's position. */
 void Camera_reset(void) {
-    D_800A396C = 0x30;
+    Camera_pitch = 0x30;
     D_80097D2C = 0x200;
     D_800A3964 = 0x200;
     D_800A3962 = -1;

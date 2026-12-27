@@ -35,14 +35,14 @@ typedef struct {
     s16 range;
 } CellPos_80020A4C;
 
-/* Scans the whole map window and passes each filled cell to func_80021834, then draws the floor tiles listed as near.
-   Used instead of func_80020BB4 when the area's draw mode (0x1F800075) is 1. func_8001782C takes out of the near
+/* Scans the whole map window and passes each filled cell to Map_cell_cull, then draws the floor tiles listed as near.
+   Used instead of Map_scan_view when the area's draw mode (0x1F800075) is 1. func_8001782C takes out of the near
    list every map block that is also in the far list. */
-void func_80020A4C(void) {
+void Map_scan_window(void) {
     extern s32 D_8009886C;
     void func_8001782C();
-    void func_80021834();
-    void func_800221E0();
+    void Map_cell_cull();
+    void Map_floor_near_draw();
     CellPos_80020A4C pos;
     s32 x;
     s32 z;
@@ -65,12 +65,12 @@ void func_80020A4C(void) {
             pos.x = x * 0x200 - 0x7F00;
             id = (*(s16 **)0x1F800048 + (x - *(u8 *)0x1F800040))[(z - *(u8 *)0x1F800041) * *(u16 *)0x1F800044];
             if (id != 0) {
-                func_80021834(x, z, id, &pos);
+                Map_cell_cull(x, z, id, &pos);
             }
         }
     }
     func_8001782C(0x8015BC00, 0x8015BD00);
-    func_800221E0();
+    Map_floor_near_draw();
 }
 
 #ifndef gte_SetTransVector
@@ -110,7 +110,7 @@ typedef struct {
 /* Scans only the map cells the camera can see: a wedge from the eye between yaw - 0x100 and yaw + 0x100, clipped to
    a square ahead of it, then a square around the camera's look-at point. Finally draws the floor tiles listed as near.
    Also sets the far limit at 0x1F800076 from the world scale; flag 4 of 0x1F800078 picks a shorter one. */
-void func_80020BB4(void) {
+void Map_scan_view(void) {
     extern s32 D_8009886C;
     extern s32 D_80097C78[];
     extern s32 D_80097C84[];
@@ -119,10 +119,10 @@ void func_80020BB4(void) {
     s32 rsin();
     s32 rcos();
     void func_8001782C();
-    void func_80021258();
-    void func_80021548();
-    void func_80021834();
-    void func_800221E0();
+    void Map_wedge_scan_x();
+    void Map_wedge_scan_z();
+    void Map_cell_cull();
+    void Map_floor_near_draw();
     CellPos_80020BB4 pos;
     s32 x;
     s32 z;
@@ -213,11 +213,11 @@ void func_80020BB4(void) {
     if (!((((Angle_80020BB4 *)D_800A3A10)->y - 0x200) & 0x400)) {
         *(s16 *)0x1F800108 = (cosLeft << 12) / -sinLeft;
         *(s16 *)0x1F80010A = (cosRight << 12) / -sinRight;
-        func_80021258(startX, endX, startZ, endZ);
+        Map_wedge_scan_x(startX, endX, startZ, endZ);
     } else {
         *(s16 *)0x1F800108 = (sinLeft << 12) / -cosLeft;
         *(s16 *)0x1F80010A = (sinRight << 12) / -cosRight;
-        func_80021548(startX, endX, startZ, endZ);
+        Map_wedge_scan_z(startX, endX, startZ, endZ);
     }
 
     startX = *(s16 *)0x1F800100;
@@ -231,12 +231,12 @@ void func_80020BB4(void) {
             pos.x = x * 0x200 - 0x7F00;
             reach = (*(s16 **)0x1F800048 + (x - *(u8 *)0x1F800040))[(z - *(u8 *)0x1F800041) * *(u16 *)0x1F800044];
             if (reach != 0) {
-                func_80021834(x, z, reach, &pos);
+                Map_cell_cull(x, z, reach, &pos);
             }
         }
     }
     func_8001782C(0x8015BC00, 0x8015BD00);
-    func_800221E0();
+    Map_floor_near_draw();
 }
 #undef ABS_80020BB4
 
@@ -247,11 +247,11 @@ typedef struct {
     s16 range;
 } CellPos_80021258;
 
-/* Scans the wedge between the two sight lines, column by column, passing each filled cell to func_80021834.
+/* Scans the wedge between the two sight lines, column by column, passing each filled cell to Map_cell_cull.
    Cells inside the square around the look-at point are left to the caller. */
-void func_80021258(s32 startX, s32 endX, s32 startZ, s32 endZ) {
+void Map_wedge_scan_x(s32 startX, s32 endX, s32 startZ, s32 endZ) {
     extern s16 D_800A3A12;
-    void func_80021834();
+    void Map_cell_cull();
     CellPos_80021258 pos;
     s32 x;
     s32 z;
@@ -300,7 +300,7 @@ void func_80021258(s32 startX, s32 endX, s32 startZ, s32 endZ) {
                 pos.z = z * 0x200 - 0x7F00;
                 id = (*(s16 **)0x1F800048 + column)[row];
                 if (id != 0) {
-                    func_80021834(x, z, id, &pos);
+                    Map_cell_cull(x, z, id, &pos);
                 }
             }
             column += *(u16 *)0x1F800044;
@@ -315,11 +315,11 @@ typedef struct {
     s16 range;
 } CellPos_80021548;
 
-/* Scans the wedge between the two sight lines, row by row, passing each filled cell to func_80021834.
+/* Scans the wedge between the two sight lines, row by row, passing each filled cell to Map_cell_cull.
    Cells inside the square around the look-at point are left to the caller. */
-void func_80021548(s32 startX, s32 endX, s32 startZ, s32 endZ) {
+void Map_wedge_scan_z(s32 startX, s32 endX, s32 startZ, s32 endZ) {
     extern s16 D_800A3A12;
-    void func_80021834();
+    void Map_cell_cull();
     CellPos_80021548 pos;
     s32 x;
     s32 z;
@@ -368,7 +368,7 @@ void func_80021548(s32 startX, s32 endX, s32 startZ, s32 endZ) {
                 pos.x = x * 0x200 - 0x7F00;
                 id = (*(s16 **)0x1F800048 + column)[row];
                 if (id != 0) {
-                    func_80021834(x, z, id, &pos);
+                    Map_cell_cull(x, z, id, &pos);
                 }
             }
         }
@@ -425,8 +425,8 @@ typedef struct {
 /* Tests one map cell against the far limit and the sides of the view. A floor tile (negative id) is drawn at once
    or listed as near; for a map block (positive id, a number in the table at 0x1F80004C) only its bit is set in the
    visible list for far (0x8015BC00) or near (0x8015BD00). */
-void func_80021834(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
-    void func_8002196C();
+void Map_cell_cull(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
+    void Map_floor_draw();
     CellView_80021834 view;
     s32 depth;
     s32 reach;
@@ -448,7 +448,7 @@ void func_80021834(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
         reach = ((reach * 0x6A) >> 6) + pos->range;
         if (view.x >= -reach && view.x <= reach) {
             if (id < 0) {
-                func_8002196C(x, z, id & 0xFFFF);
+                Map_floor_draw(x, z, id & 0xFFFF);
             } else {
                 if (depth >= *(u16 *)0x1F800004) {
                     ((u32 *)0x8015BC00)[id >> 5] |= 0x80000000 >> (id & 0x1F);
@@ -512,16 +512,16 @@ typedef struct {
 } CellModel_8002196C;
 
 /* Draws one floor tile (a cell with a negative id: flat, its height in bits 8 to 12 of the id) with a model chosen
-   by its distance. A tile right by the camera is instead added to the near list (at most 0x80), which func_800221E0
+   by its distance. A tile right by the camera is instead added to the near list (at most 0x80), which Map_floor_near_draw
    draws later with smaller pieces. */
-void func_8002196C(s32 x, s32 z, s32 block) {
+void Map_floor_draw(s32 x, s32 z, s32 block) {
     /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
     extern s32 D_8009886C;
     /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
     extern u8 D_800C0DC0[];
-    void func_80021B14();
+    void Map_floor_faces_draw();
     CellPos_8002196C pos;
     CellView_8002196C view;
     DrawWork_8002196C *work;
@@ -561,7 +561,7 @@ void func_8002196C(s32 x, s32 z, s32 block) {
     }
     work->shade = D_800C0DC0[(view.z / 0x200) & 0x1F] << 16;
     gte_SetTransVector(0x1F80001C);
-    func_80021B14(model + 8, &pos, id);
+    Map_floor_faces_draw(model + 8, &pos, id);
     gte_SetTransVector(0x1F800030);
 }
 
@@ -675,7 +675,7 @@ typedef struct {
 
 /* Draws the flat faces of one floor tile: turns and mirrors the corners by the low two bits of id, projects them,
    fades the colour by distance and links each face into the ordering table. */
-void func_80021B14(u32 *model, CellPos_80021B14 *pos, s32 id) {
+void Map_floor_faces_draw(u32 *model, CellPos_80021B14 *pos, s32 id) {
     extern BlockLook_80021B14 D_800BADB0[];
     DrawWork_80021B14 *work = (DrawWork_80021B14 *)0x1F800130;
     s32 facing;
@@ -919,15 +919,15 @@ typedef struct {
     s32 unk4;
 } CellModel_800221E0;
 
-/* Draws the floor tiles listed as right by the camera: each tile's nearest model, through func_8002235C. */
-void func_800221E0(void) {
+/* Draws the floor tiles listed as right by the camera: each tile's nearest model, through Map_floor_near_faces_draw. */
+void Map_floor_near_draw(void) {
     /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
     extern s32 D_8009886C;
     /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
     extern u8 D_800C0DC0[];
-    void func_8002235C();
+    void Map_floor_near_faces_draw();
     CellPos_800221E0 pos;
     CellView_800221E0 view;
     DrawWork_800221E0 *work = (DrawWork_800221E0 *)0x1F800130;
@@ -954,7 +954,7 @@ void func_800221E0(void) {
         gte_stlvnl(&view);
         work->shade = D_800C0DC0[(view.z / 0x200) & 0x1F] << 16;
         gte_SetTransVector(0x1F80001C);
-        func_8002235C(model + 8, &pos, id);
+        Map_floor_near_faces_draw(model + 8, &pos, id);
         gte_SetTransVector(0x1F800030);
     }
 }
@@ -1039,11 +1039,11 @@ typedef struct {
     u32 page;        /* 0x1F8001C4 */
 } Scratch_8002235C;
 
-/* The near form of func_80021B14: the same flat faces, but for a tile with bit 7 of its id set they are cut up
-   by func_80022A94. A back-facing four-cornered one-sided face ends the whole tile (a triangle is only skipped). */
-void func_8002235C(u32 *model, SVec_8002235C *pos, s32 look) {
+/* The near form of Map_floor_faces_draw: the same flat faces, but for a tile with bit 7 of its id set they are cut up
+   by Map_floor_face_split. A back-facing four-cornered one-sided face ends the whole tile (a triangle is only skipped). */
+void Map_floor_near_faces_draw(u32 *model, SVec_8002235C *pos, s32 look) {
     extern BlockLook_8002235C D_800BADB0[];
-    Packet_8002235C *func_80022A94();
+    Packet_8002235C *Map_floor_face_split();
     Scratch_8002235C *scratch = (Scratch_8002235C *)0x1F800130;
     s32 opz;
     s32 depth0;
@@ -1204,7 +1204,7 @@ void func_8002235C(u32 *model, SVec_8002235C *pos, s32 look) {
         } else {
             scratch->uv[0] = depth2 = uv[0];
             scratch->uv[1] = depth3 = uv[1];
-            packet = func_80022A94();
+            packet = Map_floor_face_split();
             if (!(flags << 3 < 0)) {
                 last = packet;
             }
@@ -1307,7 +1307,7 @@ typedef struct {
 #define UV ((u8 *)0x1F800180)
 /* Cuts the near floor tile face held in the scratchpad into four quads, fills the seams with triangles and links them
    all into the ordering table. Returns the last quad's packet. */
-Packet_80022A94 *func_80022A94(void) {
+Packet_80022A94 *Map_floor_face_split(void) {
     Scratch_80022A94 *scratch = (Scratch_80022A94 *)0x1F800130;
     SVec_80022A94 mid[3];
     s32 opz;
@@ -1425,8 +1425,8 @@ Packet_80022A94 *func_80022A94(void) {
 
 /* Sets up the eleven background layers from an area's table of layer data blocks; a 0 entry leaves its layer as
    it is. Also clears the frame count and the sum of sideways camera movement that scroll the layers, unless the
-   area change state D_800C356C is -1 (a change with no fade); then it does nothing at all while a scene runs. */
-void func_80022FD4(u16 **table)
+   area change state Area_change_state is -1 (a change with no fade); then it does nothing at all while a scene runs. */
+void Bg_init(u16 **table)
 {
     typedef struct { s16 x, y; } Pt_80022FD4;
     typedef struct {
@@ -1437,16 +1437,16 @@ void func_80022FD4(u16 **table)
         s16 speedX, speedY, tilesWide, tilesHigh, clut, page, colorLow, colorHighSlot, blend, pad32;
         u16 *tiles;
     } Layer_80022FD4;
-    extern s8 D_800C356C;
+    extern s8 Area_change_state;
     extern u8 Scene_work[];
     extern s32 D_80098970;
     extern s32 D_80098A78;
-    extern Layer_80022FD4 D_800BBA90[];
+    extern Layer_80022FD4 Bg_layers[];
     Layer_80022FD4 *layer;
     u16 *data;
     s32 i;
 
-    if (D_800C356C == -1) {
+    if (Area_change_state == -1) {
         if (*(u8 *)Scene_work != 0) {
             return;
         }
@@ -1454,7 +1454,7 @@ void func_80022FD4(u16 **table)
         D_80098970 = 0;
         D_80098A78 = 0;
     }
-    layer = D_800BBA90;
+    layer = Bg_layers;
     *(u16 ***)0x1F800054 = table;
     for (i = 0; i < 11; i++, layer++) {
         data = (*(u16 ***)0x1F800054)[i];
@@ -1526,19 +1526,19 @@ typedef struct {
 
 /* One frame of the background layers: advances each scrolling layer (by camera movement, or by its own speed)
    and draws each visible one as 32-pixel sprites. Does nothing while D_80098824 is set. */
-void func_80023144(void) {
+void Bg_update(void) {
     extern s32 D_80098824;
     extern s32 D_80098970;
     extern s32 D_80098A78;
     extern s32 D_800D9BD8;
     extern Camera_80023144 D_800A39A0;
-    extern Layer_80023144 D_800BBA90[];
-    extern u8 *D_80098934;
+    extern Layer_80023144 Bg_layers[];
+    extern u8 *Draw_buf_now;
     int VSync(int mode);
     long SquareRoot0(long a);
     long ratan2(long y, long x);
     int rsin(int a);
-    void func_8002366C();
+    void Bg_scroll_wrap();
     Layer_80023144 *layer;
     Sprite_80023144 *prim;
     Sprite_80023144 *first;
@@ -1575,7 +1575,7 @@ void func_80023144(void) {
     }
     D_80098970++;
     D_80098A78 -= row * rsin(D_800A39A0.yaw - ratan2(dx, dz)) / 24;
-    for (layer = D_800BBA90; layer < &D_800BBA90[11]; layer++) {
+    for (layer = Bg_layers; layer < &Bg_layers[11]; layer++) {
         if (layer->flags & 1) {
             layer->oldScrollX = layer->scrollX;
             layer->oldScrollY = layer->scrollY;
@@ -1595,7 +1595,7 @@ void func_80023144(void) {
                 layer->scrollX += layer->speedX << 8;
                 layer->scrollY += layer->speedY << 8;
             }
-            func_8002366C(layer);
+            Bg_scroll_wrap(layer);
         }
         if (layer->flags & 2) {
             mode = (Mode_80023144 *)(prim + 1);
@@ -1634,8 +1634,8 @@ void func_80023144(void) {
                     row = 0;
                 }
             }
-            ((Tag_80023144 *)(prim - 1))->addr = ((Tag_80023144 *)(D_80098934 + 0x70))[layer->slot].addr;
-            ((Tag_80023144 *)(D_80098934 + 0x70))[layer->slot].addr = (u32)first;
+            ((Tag_80023144 *)(prim - 1))->addr = ((Tag_80023144 *)(Draw_buf_now + 0x70))[layer->slot].addr;
+            ((Tag_80023144 *)(Draw_buf_now + 0x70))[layer->slot].addr = (u32)first;
             first = prim;
         }
     }
@@ -1657,7 +1657,7 @@ typedef struct {
 
 /* Keeps a background layer's scroll position inside its tile map (horizontally only for a self-scrolling layer)
    and stores the whole pixels. */
-void func_8002366C(Layer_8002366C *layer) {
+void Bg_scroll_wrap(Layer_8002366C *layer) {
     s32 size;
 
     if (layer->wraps) {
@@ -1737,14 +1737,14 @@ typedef struct {
 
 /* Sets the camera from target, distance, pitch and yaw, then draws the fixed model at 0x801F6080 with the
    see-through face routine. Does nothing while D_80098824 is set. The support programs call it. */
-void func_80023728(void *target, s32 distance, s32 pitch, s32 yaw) {
+void Map_fixed_model_draw(void *target, s32 distance, s32 pitch, s32 yaw) {
     extern s32 D_80098824;
     extern ShadeTable_80023728 D_800C0DC0;
     extern u8 D_80097C84[];
     extern Player_80023728 Player_work;
-    void func_80037FB4();
+    void Camera_orbit_build();
     void func_800176DC();
-    void func_80024E94();
+    void Map_model_draw_thru();
     extern u8 Scene_work[];
     SVec_80023728 pos;
     Scratch_80023728 *scratch = (Scratch_80023728 *)0x1F800100;
@@ -1752,7 +1752,7 @@ void func_80023728(void *target, s32 distance, s32 pitch, s32 yaw) {
 
     if (D_80098824 == 0) {
         *(u8 *)0x1F800075 = D_800C0DC0.drawMode;
-        func_80037FB4(target, distance, pitch, yaw);
+        Camera_orbit_build(target, distance, pitch, yaw);
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
         pos.x = Player_work.x;
@@ -1773,7 +1773,7 @@ void func_80023728(void *target, s32 distance, s32 pitch, s32 yaw) {
         *mode = 0;
         scratch->xy = 0;
         scratch->z = 0;
-        func_80024E94(0x801F6080, 0);
+        Map_model_draw_thru(0x801F6080, 0);
         *mode = 1;
     }
 }
@@ -1852,21 +1852,21 @@ typedef struct {
 /* Draws the map for one frame: the floor tiles, a rippling ring for each shot of kind 0x33 in state 0xFE, then the
    map blocks listed as visible. Times both map parts into D_800D9BE8 and D_800D9BEC.
    Does nothing while D_80098824 is set. */
-void func_800238B4(void) {
+void Map_draw(void) {
     extern s32 D_80098824;
     extern s32 D_80098A04[2], D_800989A8[2];
     extern ShadeTable_800238B4 D_800C0DC0;
     extern u8 D_80097C84[];
     extern s32 D_800D9BE4, D_800D9BE8, D_800D9BEC;
-    extern Actor_800238B4 D_8009CF88[];
+    extern Actor_800238B4 Shot_pool[];
     extern Player_800238B4 Player_work;
     extern u8 Scene_work[];
     void func_800176DC();
     int VSync(int mode);
-    void func_80020A4C();
-    void func_80020BB4();
-    void func_800272D0();
-    void func_80023C08();
+    void Map_scan_window();
+    void Map_scan_view();
+    void Screen_ripple_draw();
+    void Map_blocks_draw();
     SVec_800238B4 pos;
     Screen_800238B4 screen;
     s32 depth;
@@ -1884,22 +1884,22 @@ void func_800238B4(void) {
         func_800176DC(D_80097C84 + 0xC, 0x1F8001D0, 1);
         D_800D9BE4 = VSync(1);
         if (*mode == 1) {
-            func_80020A4C();
+            Map_scan_window();
         } else {
-            func_80020BB4();
+            Map_scan_view();
         }
         D_800D9BE8 = (VSync(1) - D_800D9BE4) & 0xFFFF;
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
         for (i = 0; i < 0x20; i++) {
-            if (D_8009CF88[i].kind == 0x33 && (D_8009CF88[i].flags & 1) && D_8009CF88[i].state == 0xFE) {
-                pos = D_8009CF88[i].pos;
+            if (Shot_pool[i].kind == 0x33 && (Shot_pool[i].flags & 1) && Shot_pool[i].state == 0xFE) {
+                pos = Shot_pool[i].pos;
                 gte_ldv0(&pos);
                 gte_rtps();
                 gte_stsxy(&screen);
                 gte_stotz(&depth);
                 if (depth > 0) {
-                    func_800272D0(screen.x, screen.y, D_8009CF88[i].width * 2, D_8009CF88[i].height * 2);
+                    Screen_ripple_draw(screen.x, screen.y, Shot_pool[i].width * 2, Shot_pool[i].height * 2);
                 }
             }
         }
@@ -1919,29 +1919,29 @@ void func_800238B4(void) {
         func_800176DC(D_80097C84 + 0xC, 0x1F800120, 1);
         start = (s32 *)0x800D9BE4;
         *start = VSync(1);
-        func_80023C08();
+        Map_blocks_draw();
         D_800D9BEC = (VSync(1) - *start) & 0xFFFF;
     }
 }
 
 /* Draws the two visible lists of map blocks. The area's draw mode (0x1F800075) picks the face routine for each
    list and the depth (0x1F800004) that splits far from near in the next scan. */
-void func_80023C08(void)
+void Map_blocks_draw(void)
 {
-    extern void func_80024BAC();
+    extern void Map_block_list_draw();
     extern void func_800267AC();
 
     switch (*(u8 *)0x1F800075) {
     default:
     case 0:
         *(u16 *)0x1F800004 = 0x400;
-        func_80024BAC(0x8015BC00, 0);
-        func_80024BAC(0x8015BD00, 1);
+        Map_block_list_draw(0x8015BC00, 0);
+        Map_block_list_draw(0x8015BD00, 1);
         break;
     case 1:
         *(u16 *)0x1F800004 = 0;
-        func_80024BAC(0x8015BC00, 1);
-        func_80024BAC(0x8015BD00, 1);
+        Map_block_list_draw(0x8015BC00, 1);
+        Map_block_list_draw(0x8015BD00, 1);
         break;
     case 2:
         *(u16 *)0x1F800004 = 0;
@@ -1956,12 +1956,12 @@ void func_80023C08(void)
     }
 }
 
-/* Draws a cell model's six face groups through func_80023EA8: the two side groups that can face the camera, one
+/* Draws a cell model's six face groups through Map_faces_draw: the two side groups that can face the camera, one
    group always, and the last only when the cell is not much farther than the player. The draw table holds it in a
-   column that func_80024BAC's index (0 or 1) does not reach. */
-void func_80023CF0(u8 *node, s32 depth)
+   column that Map_block_list_draw's index (0 or 1) does not reach. */
+void Map_model_sides_draw(u8 *node, s32 depth)
 {
-    extern void func_80023EA8();
+    extern void Map_faces_draw();
     s32 count;
 
     count = node[0];
@@ -1972,30 +1972,30 @@ void func_80023CF0(u8 *node, s32 depth)
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
-            func_80023EA8(node);
-            func_80023EA8(node + 0x18);
+            Map_faces_draw(node);
+            Map_faces_draw(node + 0x18);
         } else {
-            func_80023EA8(node + 0x10);
-            func_80023EA8(node + 0x18);
+            Map_faces_draw(node + 0x10);
+            Map_faces_draw(node + 0x18);
         }
     } else {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
-            func_80023EA8(node);
-            func_80023EA8(node + 8);
+            Map_faces_draw(node);
+            Map_faces_draw(node + 8);
         } else {
-            func_80023EA8(node + 8);
-            func_80023EA8(node + 0x10);
+            Map_faces_draw(node + 8);
+            Map_faces_draw(node + 0x10);
         }
     }
-    func_80023EA8(node + 0x20);
+    Map_faces_draw(node + 0x20);
     if (*(s32 *)0x1F8001BC >= depth) {
-        func_80023EA8(node + 0x28);
+        Map_faces_draw(node + 0x28);
     }
 }
 
-/* Draws a model's face groups through func_80023EA8, with no side test. The header word holds the number of
+/* Draws a model's face groups through Map_faces_draw, with no side test. The header word holds the number of
    texture words (low byte) and of groups (bits 8-13); only three texture words are copied. */
-void func_80023E1C(u32 *group) {
+void Map_model_draw(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
     u32 count;
@@ -2011,7 +2011,7 @@ void func_80023E1C(u32 *group) {
     i = 0;
     child = (u8 *)group + (words * 4 + 4);
     do {
-        func_80023EA8((u32 *)child);
+        Map_faces_draw((u32 *)child);
         i += 2;
         child += 8;
     } while (i < count);
@@ -2102,9 +2102,9 @@ typedef struct {
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
 /* Draws one group of textured faces: projects each, drops those off screen or turned away, fades it by distance
-   and links it into the ordering table. Large near faces that would warp are cut up by func_8002466C. */
-void func_80023EA8(u32 *group) {
-    Packet_80023EA8 *func_8002466C();
+   and links it into the ordering table. Large near faces that would warp are cut up by Map_face_split. */
+void Map_faces_draw(u32 *group) {
+    Packet_80023EA8 *Map_face_split();
     Scratch_80023EA8 *scratch = (Scratch_80023EA8 *)0x1F800100;
     s32 unused[2];
     s32 opz;
@@ -2257,7 +2257,7 @@ void func_80023EA8(u32 *group) {
             }
             scratch->uv[0] = depth2;
             scratch->uv[1] = depth3;
-            packet = func_8002466C();
+            packet = Map_face_split();
             if (!(flags << 3 < 0)) {
                 last = packet;
             }
@@ -2355,7 +2355,7 @@ typedef struct {
 #define UV ((u8 *)0x1F800188)
 /* Cuts the face held in the scratchpad into four quads, fills the seams with triangles and links them all into the
    ordering table. Returns the last quad's packet. */
-Packet_8002466C *func_8002466C(void) {
+Packet_8002466C *Map_face_split(void) {
     Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
     SVec_8002466C mid[3];
     s32 opz;
@@ -2504,7 +2504,7 @@ typedef struct { s32 x, y, z, pad; } Vec_80024BAC;
 /* Draws every map block whose bit is set in a visible list, clearing the list, with one of three models by
    distance (a block whose life word is 0, as when it has burst, uses a second set of three).
    pass picks the face routine. */
-void func_80024BAC(s32 *bitmap, s32 pass) {
+void Map_block_list_draw(s32 *bitmap, s32 pass) {
     extern Drawers_80024BAC D_80089888;
     Scratch_80024BAC *scratch = (Scratch_80024BAC *)0x1F800100;
     s32 *visible;
@@ -2559,11 +2559,11 @@ void func_80024BAC(s32 *bitmap, s32 pass) {
     } while (cell < end);
 }
 
-/* The form of func_80023CF0 that draws through func_80024F30. Unlike it, copies as many texture words as the
+/* The form of Map_model_sides_draw that draws through Map_faces_draw_thru. Unlike it, copies as many texture words as the
    model's header counts. */
-void func_80024D4C(u8 *node, s32 depth)
+void Map_model_sides_draw_thru(u8 *node, s32 depth)
 {
-    extern void func_80024F30();
+    extern void Map_faces_draw_thru();
     u32 i;
     typedef struct { u8 pad00[0x40]; u16 eyeX; u16 pad42; u16 eyeZ; u8 pad46[0x82]; s32 light[0x40]; } Scratch_80024D4C;
     Scratch_80024D4C *scratch = (Scratch_80024D4C *)0x1F800100;
@@ -2576,31 +2576,31 @@ void func_80024D4C(u8 *node, s32 depth)
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < (s16)scratch->eyeX) {
         if (*(s16 *)0x1F80002C < (s16)scratch->eyeZ) {
-            func_80024F30(node);
-            func_80024F30(node + 0x18);
+            Map_faces_draw_thru(node);
+            Map_faces_draw_thru(node + 0x18);
         } else {
-            func_80024F30(node + 0x10);
-            func_80024F30(node + 0x18);
+            Map_faces_draw_thru(node + 0x10);
+            Map_faces_draw_thru(node + 0x18);
         }
     } else {
         if (*(s16 *)0x1F80002C < (s16)scratch->eyeZ) {
-            func_80024F30(node);
-            func_80024F30(node + 8);
+            Map_faces_draw_thru(node);
+            Map_faces_draw_thru(node + 8);
         } else {
-            func_80024F30(node + 8);
-            func_80024F30(node + 0x10);
+            Map_faces_draw_thru(node + 8);
+            Map_faces_draw_thru(node + 0x10);
         }
     }
-    func_80024F30(node + 0x20);
+    Map_faces_draw_thru(node + 0x20);
     if (*(s32 *)0x1F8001BC >= depth) {
-        func_80024F30(node + 0x28);
+        Map_faces_draw_thru(node + 0x28);
     }
 }
 
-/* Like func_80023E1C but draws through func_80024F30, and copies every texture word the header counts. */
-void func_80024E94(s32 *node)
+/* Like Map_model_draw but draws through Map_faces_draw_thru, and copies every texture word the header counts. */
+void Map_model_draw_thru(s32 *node)
 {
-    extern void func_80024F30();
+    extern void Map_faces_draw_thru();
     typedef struct { u8 pad00[0xC8]; s32 light[0x40]; } Scratch_80024E94;
     u32 i;
     u32 count;
@@ -2616,7 +2616,7 @@ void func_80024E94(s32 *node)
     i = 0;
     child = (u8 *)node + (words * 4 + 4);
     do {
-        func_80024F30(child);
+        Map_faces_draw_thru(child);
         i += 2;
         child += 8;
     } while (i < count);
@@ -2705,10 +2705,10 @@ typedef struct {
 } Scratch_80024F30;
 
 #define SCREEN ((Screen_80024F30 *)0x1F800160)
-/* Like func_80023EA8 without the off-screen test, and a face over the middle of the screen that is nearer than the
+/* Like Map_faces_draw without the off-screen test, and a face over the middle of the screen that is nearer than the
    player takes the bit at 0x1F80007C (half transparent outside scenes). A face with flag 0x01000000 that is not cut up
    and not joined to the one before is not drawn; its place in the ordering table is kept for the faces joined to it. */
-void func_80024F30(u32 *group) {
+void Map_faces_draw_thru(u32 *group) {
     Scratch_80024F30 *scratch = (Scratch_80024F30 *)0x1F800100;
     s32 unused[2];
     s32 opz;
@@ -2905,7 +2905,7 @@ void func_80024F30(u32 *group) {
             }
             scratch->uv[0] = depth2;
             scratch->uv[1] = depth3;
-            packet = (Packet_80024F30 *)func_8002466C();
+            packet = (Packet_80024F30 *)Map_face_split();
             if (!(flags << 3 < 0)) {
                 last = packet;
             }
@@ -2946,10 +2946,10 @@ void func_80024F30(u32 *group) {
 }
 #undef SCREEN
 
-/* The form of func_80023CF0 that draws through func_80025900. */
-void func_80025748(u8 *node, s32 depth)
+/* The form of Map_model_sides_draw that draws through Map_faces_draw_dark. */
+void Map_model_sides_draw_dark(u8 *node, s32 depth)
 {
-    extern void func_80025900();
+    extern void Map_faces_draw_dark();
     s32 count;
 
     count = node[0];
@@ -2960,29 +2960,29 @@ void func_80025748(u8 *node, s32 depth)
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
-            func_80025900(node);
-            func_80025900(node + 0x18);
+            Map_faces_draw_dark(node);
+            Map_faces_draw_dark(node + 0x18);
         } else {
-            func_80025900(node + 0x10);
-            func_80025900(node + 0x18);
+            Map_faces_draw_dark(node + 0x10);
+            Map_faces_draw_dark(node + 0x18);
         }
     } else {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
-            func_80025900(node);
-            func_80025900(node + 8);
+            Map_faces_draw_dark(node);
+            Map_faces_draw_dark(node + 8);
         } else {
-            func_80025900(node + 8);
-            func_80025900(node + 0x10);
+            Map_faces_draw_dark(node + 8);
+            Map_faces_draw_dark(node + 0x10);
         }
     }
-    func_80025900(node + 0x20);
+    Map_faces_draw_dark(node + 0x20);
     if (*(s32 *)0x1F8001BC >= depth) {
-        func_80025900(node + 0x28);
+        Map_faces_draw_dark(node + 0x28);
     }
 }
 
-/* The form of func_80023E1C that draws through func_80025900. */
-void func_80025874(u32 *group) {
+/* The form of Map_model_draw that draws through Map_faces_draw_dark. */
+void Map_model_draw_dark(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
     u32 count;
@@ -2998,7 +2998,7 @@ void func_80025874(u32 *group) {
     i = 0;
     child = (u8 *)group + (words * 4 + 4);
     do {
-        func_80025900((u32 *)child);
+        Map_faces_draw_dark((u32 *)child);
         i += 2;
         child += 8;
     } while (i < count);
@@ -3088,10 +3088,10 @@ typedef struct {
 #define SCREEN ((Screen_80025900 *)0x1F800160)
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
-/* Like func_80023EA8, but a face hiding the player is made half transparent (as in func_80024F30), and a one-sided
+/* Like Map_faces_draw, but a face hiding the player is made half transparent (as in Map_faces_draw_thru), and a one-sided
    face seen from behind is not dropped: beyond the player it is drawn almost black,
    unless it has flag 0x01000000. */
-void func_80025900(u32 *group) {
+void Map_faces_draw_dark(u32 *group) {
     Scratch_80025900 *scratch = (Scratch_80025900 *)0x1F800100;
     s32 unused[2];
     s32 opz;
@@ -3304,7 +3304,7 @@ void func_80025900(u32 *group) {
             }
             scratch->uv[0] = depth2;
             scratch->uv[1] = depth3;
-            packet = (Packet_80025900 *)func_8002466C();
+            packet = (Packet_80025900 *)Map_face_split();
             if (!(flags << 3 < 0)) {
                 last = packet;
             }
@@ -3378,7 +3378,7 @@ void func_80025900(u32 *group) {
 
 #define CORNER ((SVec_8002466C *)0x1F800198)
 #define UV ((u8 *)0x1F800188)
-/* A second copy of func_8002466C. No C code calls it. */
+/* A second copy of Map_face_split. No C code calls it. */
 Packet_8002466C *func_8002626C(void) {
     Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
     SVec_8002466C mid[3];
@@ -3525,7 +3525,7 @@ typedef struct {
 } Drawers_800267AC;
 typedef struct { s32 x, y, z, pad; } Vec_800267AC;
 
-/* A second copy of func_80024BAC, used by draw modes 2 and 3. */
+/* A second copy of Map_block_list_draw, used by draw modes 2 and 3. */
 void func_800267AC(s32 *bitmap, s32 pass) {
     extern Drawers_800267AC D_80089888;
     Scratch_800267AC *scratch = (Scratch_800267AC *)0x1F800100;
@@ -3581,7 +3581,7 @@ void func_800267AC(s32 *bitmap, s32 pass) {
     } while (cell < end);
 }
 
-/* The form of func_80023CF0 that draws through func_80026B04. */
+/* The form of Map_model_sides_draw that draws through func_80026B04. */
 void func_8002694C(u8 *node, s32 depth)
 {
     extern void func_80026B04();
@@ -3616,7 +3616,7 @@ void func_8002694C(u8 *node, s32 depth)
     }
 }
 
-/* The form of func_80023E1C that draws through func_80026B04. */
+/* The form of Map_model_draw that draws through func_80026B04. */
 void func_80026A78(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
@@ -3723,7 +3723,7 @@ typedef struct {
 #define SCREEN ((Screen_80026B04 *)0x1F800160)
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
-/* A second copy of func_80023EA8 (the same steps), used by draw mode 3. */
+/* A second copy of Map_faces_draw (the same steps), used by draw mode 3. */
 void func_80026B04(u32 *group) {
     Scratch_80026B04 *scratch = (Scratch_80026B04 *)0x1F800100;
     s32 unused[2];
@@ -3877,7 +3877,7 @@ void func_80026B04(u32 *group) {
             }
             scratch->uv[0] = depth2;
             scratch->uv[1] = depth3;
-            packet = (Packet_80026B04 *)func_8002466C();
+            packet = (Packet_80026B04 *)Map_face_split();
             if (!(flags << 3 < 0)) {
                 last = packet;
             }

@@ -7,7 +7,7 @@ extern u8 D_80101E38[];
 extern u8 D_80101E3C[];
 extern u8 D_80101E78[];
 extern u8 D_80101EA8[];
-extern s8 D_800B5320;
+extern s8 Player_weapon_right_no;
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
 void func_80100004(void) {
@@ -17,14 +17,14 @@ void func_80100004(void) {
     *(u8 **)0x1F800064 = D_80101E3C;
     *(u8 **)0x1F800068 = D_80101E78;
     *(u8 **)0x1F80006C = D_80101EA8;
-    D_800B5320 = 0;
+    Player_weapon_right_no = 0;
 }
 
 #include "stage_screen_setup.h"
 
-extern s8 D_800C1B61;
-extern u8 D_800C356D;
-extern u8 D_800B55FE[];
+extern s8 Game_area_no;
+extern u8 Area_change_pos_from_list;
+extern u8 Player_weapon_mode[];
 extern s32 D_80101F18[];
 extern void *D_80101F9C[];
 extern void *D_80101FC0[];
@@ -32,20 +32,20 @@ extern StageScreenEntry D_80101FCC[];
 extern StageScreenPart D_80102044[];
 extern s32 D_801020C4[];
 extern StageTexRect D_80164004[];
-void func_80022FD4(s32);
-void func_8002EA50(void *, s32);
+void Bg_init(s32);
+void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 void func_801001D8(void);
 
 /* Loads the current room's texture window and screen tables. */
 void func_80100074(void) {
-    s8 *room = &D_800C1B61;
+    s8 *room = &Game_area_no;
     s32 i;
     void *tex;
     void *data;
 
-    func_80022FD4(D_80101F18[*room]);
+    Bg_init(D_80101F18[*room]);
     i = *room;
     STAGE_TEX_SLOT->w = D_80164004[i].w;
     STAGE_TEX_SLOT->h = D_80164004[i].h;
@@ -54,31 +54,31 @@ void func_80100074(void) {
     STAGE_TEX_SLOT->right = STAGE_TEX_SLOT->w + STAGE_TEX_SLOT->x;
     STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
     data = D_80164004[i].data;
-    D_800B55FE[0] = 0;
+    Player_weapon_mode[0] = 0;
     tex = D_80101F9C[i];
     STAGE_TEX_SLOT->buffer = 0x8015C000;
     STAGE_TEX_SLOT->data = data;
     STAGE_TEX_SLOT->table = D_80101FC0[i];
-    func_8002EA50(tex, *(s8 *)&D_800C356D);
+    Obj_list_create(tex, *(s8 *)&Area_change_pos_from_list);
     Area_look_load(&D_80102044[D_801020C4[*room]], &D_80101FCC[*room]);
     func_8005DC10(0);
     func_801001D8();
 }
 
-extern s32 D_800989FC;
+extern s32 Sce_area_step;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801001D8(void) {
-    D_800989FC = 0;
+    Sce_area_step = 0;
 }
 
-extern s8 D_800C1B62;
-extern u8 D_800989F8[];
+extern s8 Game_story_phase;
+extern u8 Sce_area_work[];
 extern void (**D_801020E8[])(void *);
 
 /* Runs the current script step. */
 void func_801001E8(void) {
-    D_801020E8[D_800C1B62][D_800C1B61](&D_800989F8);
+    D_801020E8[Game_story_phase][Game_area_no](&Sce_area_work);
 }
 
 void Sce_event_start(s32);
@@ -296,26 +296,26 @@ extern ScriptState D_801078B4;
 
 /* Restarts the first face animation script and applies its first entry. */
 void func_801007C0(u8 *actor) {
-    s32 func_8002D404();
-    void func_8002D320();
+    s32 Uv_cell_offset();
+    void Model_part_uv_copy();
     s32 value;
 
     D_801078B4.frame = 0;
-    value = func_8002D404(*D_801078B4.entry, 0x2A, 0x33, 6);
-    func_8002D320(*(void **)(actor + 0x88), 0x110010, value);
+    value = Uv_cell_offset(*D_801078B4.entry, 0x2A, 0x33, 6);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, value);
 }
 
 extern ScriptState D_801078BC;
 
 /* Restarts the first face animation script and applies its first entry. */
 void func_8010081C(u8 *actor) {
-    s32 func_8002D404();
-    void func_8002D320();
+    s32 Uv_cell_offset();
+    void Model_part_uv_copy();
     s32 value;
 
     D_801078BC.frame = 0;
-    value = func_8002D404(*D_801078BC.entry, 0x2A, 0x33, 6);
-    func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
+    value = Uv_cell_offset(*D_801078BC.entry, 0x2A, 0x33, 6);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012, value);
 }
 
 typedef struct { s16 value, frames; } Entry_80100878;
@@ -663,25 +663,25 @@ void func_801012D8(u8 *actor) {
 /* Restarts the first animation script and applies its first entry. */
 void func_8010131C(u8 *actor) {
     extern ScriptState D_801078CC;
-    s32 func_8002D404();
-    void func_8002D320();
+    s32 Uv_cell_offset();
+    void Model_part_uv_copy();
     s32 value;
 
     D_801078CC.frame = 0;
-    value = func_8002D404(*D_801078CC.entry, 0x33, 0x37, 5);
-    func_8002D320(*(void **)(actor + 0x88), 0x110010, value);
+    value = Uv_cell_offset(*D_801078CC.entry, 0x33, 0x37, 5);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, value);
 }
 
 /* Restarts the first animation script and applies its first entry. */
 void func_80101378(u8 *actor) {
     extern ScriptState D_801078D4;
-    s32 func_8002D404();
-    void func_8002D320();
+    s32 Uv_cell_offset();
+    void Model_part_uv_copy();
     s32 value;
 
     D_801078D4.frame = 0;
-    value = func_8002D404(*D_801078D4.entry, 0x33, 0x37, 5);
-    func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
+    value = Uv_cell_offset(*D_801078D4.entry, 0x33, 0x37, 5);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012, value);
 }
 
 typedef struct { s16 value, frames; } Entry_801013D4;
@@ -981,8 +981,8 @@ void func_80101CE8(u8 *actor) {
     typedef struct { u8 pad0[8]; s32 image; u8 padC[0xC]; } Sprite_80101CE8;
     extern u8 D_801027F4[][8];
     void Close_EVE_WORK(actor);
-    void func_8002DC84();
-    void func_8002DE04();
+    void Model_quads_get();
+    void Quad_uv_set();
     Sprite_80101CE8 sprite;
 
     if ((s8)++actor[0xC] == 4) {
@@ -992,8 +992,8 @@ void func_80101CE8(u8 *actor) {
             return;
         }
     }
-    func_8002DC84(&sprite, *(s32 *)(actor + 0x1C), 0, 5);
-    func_8002DE04(sprite.image, 0, D_801027F4[*(s8 *)(actor + 0xD)]);
+    Model_quads_get(&sprite, *(s32 *)(actor + 0x1C), 0, 5);
+    Quad_uv_set(sprite.image, 0, D_801027F4[*(s8 *)(actor + 0xD)]);
 }
 
 /* Spawns an effect object of type 0xB with its own sound buffer. */

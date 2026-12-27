@@ -43,7 +43,7 @@
 
 /* Once a frame, clears the target point (+0xBC) of every shot that holds a homing slot, so the
    target has to send it again. Each point is projected first, but the results are not used. */
-void func_80035508(void) {
+void Homing_points_clear(void) {
     extern u32 Homing_slots_used[];
     extern u8 *Homing_shot_tbl[];
     s32 screen[2];
@@ -71,7 +71,7 @@ void func_80035508(void) {
 
 /* Writes to `out` a view matrix from 0x96 above player `index`, facing along the heading plus the
    turn at +0x116 (plus half a turn), tilted by `pitch`. No caller has been found in the C. */
-void *func_800355F0(void *out, s32 index, s32 pitch) {
+void *Pl_view_matrix(void *out, s32 index, s32 pitch) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800355F0;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800355F0;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800355F0;
@@ -101,7 +101,7 @@ void *func_800355F0(void *out, s32 index, s32 pitch) {
 /* Fires one player shot from one of the player's two weapons (first picks weapon and muzzle) and
    takes one round, except for 0x7FFF (unlimited) and weapons 4, 7, 12 and 13. An index of 0 or
    more is a hit list entry to home on, if a homing slot is free. */
-void func_80035724(s32 ignored_a, s32 ignored_b, void *arg, s32 index, s32 first) {
+void Pl_shot_fire(s32 ignored_a, s32 ignored_b, void *arg, s32 index, s32 first) {
     typedef struct { s16 count; s16 pad[3]; } Ammo_80035724;
     typedef struct {
         u8 pad0; u8 group; u8 pad2[0x54];

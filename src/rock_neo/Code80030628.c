@@ -389,19 +389,19 @@ void *Actor_alloc(void) {
         s32 word78;
         u8 pad7C[0x344];
     } Object_80031418;
-    extern s32 D_800987E8;
-    extern u8 D_8009F108[];
+    extern s32 Actor_live_bits;
+    extern u8 Actor_pool[];
     Object_80031418 *object;
     typedef struct { s32 bits; } T1418;
     s32 i;
-    s32 used = D_800987E8;
+    s32 used = Actor_live_bits;
 
     for (i = 0; i < 0x10; i++) {
-        object = (Object_80031418 *)D_8009F108 + i;
+        object = (Object_80031418 *)Actor_pool + i;
         if ((used << i) >= 0) {
             object->word10 = 0;
             object->word78 = 0;
-            ((T1418 *)&D_800987E8)->bits = D_800987E8 | 0x80000000U >> i;
+            ((T1418 *)&Actor_live_bits)->bits = Actor_live_bits | 0x80000000U >> i;
             object->kind = 0;
             object->step = 0;
             object->wordC = 0;
@@ -429,19 +429,19 @@ void *Big_actor_alloc(void) {
         s32 word78;
         u8 pad7C[0x528];
     } Object_80031498;
-    extern s32 D_80098B20;
+    extern s32 Big_actor_live_bits;
     extern u8 D_800C3580[];
     Object_80031498 *object;
     typedef struct { s32 bits; } T80031498;
     s32 i;
-    s32 used = D_80098B20;
+    s32 used = Big_actor_live_bits;
 
     for (i = 0; i < 4; i++) {
         object = (Object_80031498 *)D_800C3580 + i;
         if ((used << i) >= 0) {
             object->word10 = 0;
             object->word78 = 0;
-            ((T80031498 *)&D_80098B20)->bits = D_80098B20 | 0x80000000U >> i;
+            ((T80031498 *)&Big_actor_live_bits)->bits = Big_actor_live_bits | 0x80000000U >> i;
             object->kind = 0;
             object->step = 0;
             object->wordC = 0;
@@ -469,19 +469,19 @@ void *Shot_alloc(void) {
         s32 word78;
         u8 pad7C[0x90];
     } Object_80031518;
-    extern s32 D_800987CC;
-    extern u8 D_8009CF88[];
+    extern s32 Shot_live_bits;
+    extern u8 Shot_pool[];
     Object_80031518 *object;
     typedef struct { s32 bits; } T80031518;
     s32 i;
-    s32 used = D_800987CC;
+    s32 used = Shot_live_bits;
 
     for (i = 0; i < 0x20; i++) {
-        object = (Object_80031518 *)D_8009CF88 + i;
+        object = (Object_80031518 *)Shot_pool + i;
         if ((used << i) >= 0) {
             object->word10 = 0;
             object->word78 = 0;
-            ((T80031518 *)&D_800987CC)->bits = D_800987CC | 0x80000000U >> i;
+            ((T80031518 *)&Shot_live_bits)->bits = Shot_live_bits | 0x80000000U >> i;
             object->kind = 0;
             object->step = 0;
             object->wordC = 0;
@@ -621,18 +621,18 @@ void *Small_obj_alloc(void) {
         s32 word10;
         u8 pad14[0x3C];
     } Slot_80031734;
-    extern s32 D_800989CC;
+    extern s32 Small_obj_live_bits;
     extern u8 D_800BF118[];
     Slot_80031734 *entry;
     typedef struct { s32 bits; } T80031734;
     s32 i;
-    s32 used = D_800989CC;
+    s32 used = Small_obj_live_bits;
 
     for (i = 0; i < 0x20; i++) {
         entry = (Slot_80031734 *)D_800BF118 + i;
         if ((used << i) >= 0) {
             entry->word10 = 0;
-            ((T80031734 *)&D_800989CC)->bits = D_800989CC | 0x80000000U >> i;
+            ((T80031734 *)&Small_obj_live_bits)->bits = Small_obj_live_bits | 0x80000000U >> i;
             entry->kind = 0;
             entry->step = 0;
             entry->wordC = 0;
@@ -656,14 +656,14 @@ void *Small_obj_alloc_at(s32 slot) {
         s32 word10;
         u8 pad14[0x3C];
     } Slot_800317AC;
-    extern s32 D_800989CC;
+    extern s32 Small_obj_live_bits;
     extern u8 D_800BF118[];
     Slot_800317AC *entry;
 
     if (slot < 0x20) {
-        if ((D_800989CC << slot) >= 0) {
+        if ((Small_obj_live_bits << slot) >= 0) {
             entry = (Slot_800317AC *)D_800BF118 + slot;
-            D_800989CC |= 0x80000000U >> slot;
+            Small_obj_live_bits |= 0x80000000U >> slot;
             entry->kind = 0;
             entry->step.whole = 0;
             entry->wordC = 0;

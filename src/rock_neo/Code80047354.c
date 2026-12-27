@@ -11,7 +11,7 @@ void func_80047354(u8 *actor) {
     void Sound_call2();
     void Obj_model_set();
     extern u8 *Effect_alloc();
-    void func_800398E0();
+    void Camera_swing_set();
     void func_80045CE8();
     void func_80047C84();
     s32 func_80047BF8();
@@ -114,7 +114,7 @@ void func_80047354(u8 *actor) {
     } else if (actor[3] & 0x20) {
         kind = 2;
         Obj_model_set(actor, &kind);
-        func_800398E0(0x1E);
+        Camera_swing_set(0x1E);
         child = Effect_alloc();
         if (child != 0) {
             child[0] = 5;

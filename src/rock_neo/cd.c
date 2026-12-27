@@ -1,20 +1,20 @@
 #include "common.h"
 
-/* The disc queue. Entries of four words sit at D_800A3A40; unknown_Cd_strucptr
-   is the next free one and D_80098A84 points at the head. func_8001C95C runs
+/* The disc queue. Entries of four words sit at Cd_queue; Cd_queue_end
+   is the next free one and Cd_queue_head points at the head. Cd_queue_update runs
    the head's handler from D_80087680 once a frame: 1 read a file to memory,
    2 stream control, 4 XA sound, 6 load a packed file, 7 seek; 0, 3 and 5 do
-   nothing. D_80082CD0 is the file table: start sector, byte size, first word. */
+   nothing. Cd_file_tbl is the file table: start sector, byte size, first word. */
 
 extern s32 CdInit(void);
 
-extern void func_8001D2BC(u8, u8 *, u8 *);
+extern void Cd_command_wait(u8, u8 *, u8 *);
 
 extern u8 D_800988C0;
 
 extern u8 D_800988DC;
 
-extern u8 D_800988EC;
+extern u8 Cd_mode;
 
 extern u8 D_80098AA0;
 
@@ -29,13 +29,13 @@ extern s32 D_80098998;
 /* The head entry seen as bytes: p[4..7] is arg0, x8 is arg1. */
 typedef struct { u8 p[8]; s32 x8; } D_80098A84_t;
 
-extern D_80098A84_t *D_80098A84;
+extern D_80098A84_t *Cd_queue_head;
 
 extern void CdIntToPos(s32, u8 *);
 
-extern void func_8001CD60();
+extern void Cd_file_read_callback();
 
-extern s32 D_80082CD0[][3];
+extern s32 Cd_file_tbl[][3];
 
 extern u8 D_80098814;
 
@@ -47,9 +47,9 @@ extern u16 D_800AD142[];
 extern u8 D_800988D0;
 extern u8 D_80098964;
 extern u8 D_80098B42;
-void func_8001D394(u8);
-void func_8001CB7C(void);
-void func_8001CAAC(void);
+void Cd_mix_set(u8);
+void Cd_stream_pause(void);
+void Cd_queue_pop(void);
 
 typedef struct {
     s32 cmd;   // 0x0: command number, 0 marks the end of the queue
@@ -58,16 +58,16 @@ typedef struct {
     s32 arg2;  // 0xC
 } CD_CMD;      // 0x10: one disc queue entry
 
-extern CD_CMD *unknown_Cd_strucptr;
-extern s32 D_800989C4;
+extern CD_CMD *Cd_queue_end;
+extern s32 Cd_cmd_step;
 extern s32 D_800989C8;
 void CdSyncCallback(s32);
-s32 func_80012E98(s32);
-extern u8 D_800A3A40[];
+s32 Task_sleep(s32);
+extern u8 Cd_queue[];
 
 /* Starts the CD library, clears the state words, sets drive mode 0, marks the
    drive idle and empties the sixteen queue entries. */
-void func_8001B3E4(void) {
+void Cd_queue_init(void) {
     s32 i;
 
     while (CdInit() == 0) {}
@@ -75,114 +75,114 @@ void func_8001B3E4(void) {
     D_80098998 = 0;
     D_800988C0 = 0;
     D_80098B42 = 7;
-    D_800988EC = 0;
+    Cd_mode = 0;
     D_80098AA0 = 0;
     D_800988DC = 0;
-    func_8001D2BC(0xE, &D_800988EC, D_80098A98);
+    Cd_command_wait(0xE, &Cd_mode, D_80098A98);
     D_80098964 = 1;
     for (i = 0xF0; i >= 0; i -= 0x10) {
-        *(s32 *)&D_800A3A40[i] = 0;
+        *(s32 *)&Cd_queue[i] = 0;
     }
-    D_80098A84 = (D_80098A84_t *)D_800A3A40;
-    unknown_Cd_strucptr = (CD_CMD *)D_800A3A40;
+    Cd_queue_head = (D_80098A84_t *)Cd_queue;
+    Cd_queue_end = (CD_CMD *)Cd_queue;
     D_80098828 = 0;
     D_80098968 = 0;
     D_800989C8 = 0;
-    D_800989C4 = 0;
+    Cd_cmd_step = 0;
     D_800988D0 = 0;
 }
 
 /* Queue handler for commands 0, 3 and 5: does nothing. With command 0 at the
    head the queue is empty. */
-void func_8001B4C4(void) {}
+void Cd_cmd_none(void) {}
 
-void func_8001CC7C(s32 file, s32 dest);
-void func_8001D324(u8 com);
-extern u8 D_8009896C;
+void Cd_file_read_start(s32 file, s32 dest);
+void Cd_mode_set(u8 com);
+extern u8 Cd_error_bits;
 
 /* Queue command 1: pauses, sets double speed, reads file arg0 to address arg1
    and leaves the queue when the read is done. Raises error bit 2 after 150
    frames without a sector. */
-void func_8001B4CC(void) {
-    switch ((u32)D_800989C4) {
+void Cd_cmd_file_read(void) {
+    switch ((u32)Cd_cmd_step) {
     case 0:
         if (D_80098964 == 0) {
-            func_8001CB7C();
+            Cd_stream_pause();
         }
-        D_800989C4++;
+        Cd_cmd_step++;
     case 1:
         if (D_80098964 == 0) {
             break;
         }
-        func_8001D324(0xA0);
-        D_800989C4++;
+        Cd_mode_set(0xA0);
+        Cd_cmd_step++;
     case 2:
         if (D_80098828 != 0) {
             D_80098828--;
             break;
         }
-        func_8001CC7C(*(s32 *)&D_80098A84->p[4], D_80098A84->x8);
+        Cd_file_read_start(*(s32 *)&Cd_queue_head->p[4], Cd_queue_head->x8);
         D_800988D0 = 0;
         D_80098828 = 0;
-        D_800989C4++;
+        Cd_cmd_step++;
     case 3:
         if (++D_80098828 == 0x96) {
-            D_8009896C |= 2;
+            Cd_error_bits |= 2;
         } else if (D_800988C0 == 0) {
-            func_8001CAAC();
+            Cd_queue_pop();
         }
         break;
     }
 }
 
 /* Stream control kind 0: does nothing, not even leave the queue. No caller of
-   func_8001D494 passes kind 0. */
+   Cd_xa_control passes kind 0. */
 void func_8001B63C(void) {}
 
 /* Stream control kind 1, the stop: turns the CD mix down to 1, sets sound flag
    bit 15, pauses the drive, marks the stream state 1 and leaves the queue.
    The switch with a fall-through is needed for the match. */
-void func_8001B644(void) {
+void Cd_xa_stop(void) {
     s32 i;
 
-    switch (D_800989C4) {
+    switch (Cd_cmd_step) {
     case 0:
         for (i = 0x7F; i > 0; i--) {
-            func_8001D394(i);
+            Cd_mix_set(i);
         }
         D_800AD142[0] |= 0x8000;
-        func_8001CB7C();
+        Cd_stream_pause();
         D_800988D0 = 1;
-        D_800989C4 += 1;
+        Cd_cmd_step += 1;
         /* fallthrough */
     case 1:
         if (D_80098964 != 0) {
             D_80098B42 = 1;
-            func_8001CAAC();
+            Cd_queue_pop();
         }
         break;
     }
 }
 
-/* Stream control kind 2: the same as func_8001B644 but leaves stream state 2,
-   which makes func_8001B89C skip starting its read. No caller passes kind 2. */
+/* Stream control kind 2: the same as Cd_xa_stop but leaves stream state 2,
+   which makes Cd_cmd_xa skip starting its read. No caller passes kind 2. */
 void func_8001B6FC(void) {
     s32 i;
 
-    switch (D_800989C4) {
+    switch (Cd_cmd_step) {
     case 0:
         for (i = 0x7F; i > 0; i--) {
-            func_8001D394(i);
+            Cd_mix_set(i);
         }
         D_800AD142[0] |= 0x8000;
-        func_8001CB7C();
+        Cd_stream_pause();
         D_800988D0 = 1;
-        D_800989C4 += 1;
+        Cd_cmd_step += 1;
         /* fallthrough */
     case 1:
         if (D_80098964 != 0) {
             D_80098B42 = 2;
-            func_8001CAAC();
+            Cd_queue_pop();
         }
         break;
     }
@@ -191,8 +191,8 @@ void func_8001B6FC(void) {
 extern u16 D_800AD142[];
 extern u16 D_800AD146;
 extern u16 D_80098994;
-void func_8001CAAC(void);
-void func_8001D394(u8);
+void Cd_queue_pop(void);
+void Cd_mix_set(u8);
 
 /* Stream control kind 3: turns the CD mix down, sets sound flag bit 15 and swaps
    the sound record's CD volume between 0 and the value saved last time. Does
@@ -201,7 +201,7 @@ void func_8001B7B4(void) {
     s32 i;
 
     for (i = 0x7F; i > 0; i--) {
-        func_8001D394(i);
+        Cd_mix_set(i);
     }
     D_800AD142[0] |= 0x8000;
     if (D_800988DC != 0) {
@@ -213,15 +213,15 @@ void func_8001B7B4(void) {
         D_800988DC = 1;
         D_80098994 = t;
     }
-    func_8001CAAC();
+    Cd_queue_pop();
 }
 
 extern void (*D_80087670[])();
 
 /* Queue command 2, stream control: runs the routine that the head's arg1 picks
    from D_80087670. */
-void func_8001B858(void) {
-    D_80087670[D_80098A84->x8]();
+void Cd_cmd_xa_control(void) {
+    D_80087670[Cd_queue_head->x8]();
 }
 
 extern s32 D_800989B0;
@@ -232,61 +232,61 @@ extern s16 D_800AD14E;
    sector arg1 (channel in its top byte) with arg2 as the end. Once the drive
    reports reading, turns the CD mix up and leaves the queue; error bit 0x10 on
    timeout. */
-void func_8001B89C(void) {
+void Cd_cmd_xa(void) {
     u8 loc[8];
     u8 filter[8];
 
-    switch ((u32)D_800989C4) {
+    switch ((u32)Cd_cmd_step) {
     case 0:
         if (D_80098964 == 0) {
-            func_8001CB7C();
+            Cd_stream_pause();
         }
         D_800988D0 = 2;
-        D_800989C4++;
+        Cd_cmd_step++;
     case 1:
         if (D_80098964 == 0) {
             break;
         }
         D_800AD14E = 0x7F;
-        func_8001D324(0xC8);
-        D_800989C4++;
+        Cd_mode_set(0xC8);
+        Cd_cmd_step++;
     case 2:
         if (D_80098828 != 0) {
             D_80098828--;
             break;
         }
         D_800988C0 = 0;
-        D_8009896C = 0;
+        Cd_error_bits = 0;
         D_80098964 = *(volatile u8 *)&D_800988C0;
         if (D_80098B42 != 2) {
             s32 pos;
 
             filter[0] = 1;
-            filter[1] = *((u8 *)D_80098A84 + 0xB) & 0x1F;
-            pos = D_80082CD0[*(s32 *)&D_80098A84->p[4]][0] + (D_80098A84->x8 & 0xFFFFFF);
-            D_800989B0 = D_80082CD0[*(volatile s32 *)&D_80098A84->p[4]][0] + (*(s32 *)((u8 *)D_80098A84 + 0xC) & 0xFFFFFF);
+            filter[1] = *((u8 *)Cd_queue_head + 0xB) & 0x1F;
+            pos = Cd_file_tbl[*(s32 *)&Cd_queue_head->p[4]][0] + (Cd_queue_head->x8 & 0xFFFFFF);
+            D_800989B0 = Cd_file_tbl[*(volatile s32 *)&Cd_queue_head->p[4]][0] + (*(s32 *)((u8 *)Cd_queue_head + 0xC) & 0xFFFFFF);
             CdIntToPos(pos, loc);
-            func_8001D2BC(0xD, filter, &D_80098A98_b);
-            func_8001D2BC(2, loc, &D_80098A98_b);
-            func_8001D2BC(0x1B, 0, &D_80098A98_b);
+            Cd_command_wait(0xD, filter, &D_80098A98_b);
+            Cd_command_wait(2, loc, &D_80098A98_b);
+            Cd_command_wait(0x1B, 0, &D_80098A98_b);
             D_80098828 = 0;
             Cd_status = D_80098A98[0];
         }
-        D_800989C4++;
+        Cd_cmd_step++;
     case 3:
         if (!(Cd_status & 0x20)) {
             if ((u32)++D_80098828 >= 0x96) {
-                D_8009896C |= 0x10;
+                Cd_error_bits |= 0x10;
             }
         } else {
             s16 i;
 
             for (i = 0; i < 0x7F; i++) {
-                func_8001D394(i);
+                Cd_mix_set(i);
             }
             D_80098B42 = 0;
             D_800AD142[0] &= 0x7FFF;
-            func_8001CAAC();
+            Cd_queue_pop();
         }
         break;
     }
@@ -296,7 +296,7 @@ void func_8001B89C(void) {
    sector gives a kind (plain data, images and palettes, sound bank, two kinds
    of block at 0x8013B000) and the sectors after it are copied to where it says.
    Header -1 ends the file. Kinds 2 and 6 have no handling. */
-void func_8001BB4C(void)
+void Cd_cmd_load(void)
 {
     typedef struct { s16 x, y, w, h; } Rect_8001BB4C;
     typedef struct { s16 v; } Half_8001BB4C;
@@ -333,30 +333,30 @@ void func_8001BB4C(void)
     typedef struct { s16 id; u8 bank; u8 pad3; s32 x4; } Vab_8001BB4C;
     typedef struct { u8 pad0[0x1B8]; Vab_8001BB4C vab[5]; u8 pad1E0[0x20]; } Game_8001BB4C;
     typedef struct { u8 id; u8 part; u8 pad2[2]; s32 address; } Seq_8001BB4C;
-    extern s32 D_800987A8, D_80098868, D_80098958;
+    extern s32 D_800987A8, Palette_dirty, Sound_flags;
     extern u32 D_80098A54;
-    extern Seq_8001BB4C D_80098AD0[];
+    extern Seq_8001BB4C Sound_seq_files[];
     extern u8 D_80098B38[];
-    extern u8 D_800B5DB0[];
-    extern u16 D_800AD168[];
+    extern u8 Io_buf[];
+    extern u16 Palette_buf[];
     extern Rect_8001BB4C D_8009BE48[];
     extern Half_8001BB4C D_8009BE4A, D_8009BE4C, D_8009BE4E;
-    extern Load_8001BB4C D_800C5604;
+    extern Load_8001BB4C Cd_load_work;
     extern s32 D_800C5608[];
     extern Cell_8001BB4C D_800C5614, D_800C5618, D_800C561C, D_800C5620;
     extern Word_8001BB4C D_800C5624, D_800C5628, D_800C5634, D_800C5638;
     extern Game_8001BB4C Game_work;
-    void func_8001CF98(s32);
+    void Cd_load_start(s32);
     void LoadImage();
     void SsVabClose();
     s16 SsVabOpenHeadSticky();
     s16 SsVabTransBodyPartly();
     s16 SsVabTransCompleted();
-    void func_80017684();
+    void Mem_copy_words();
     void func_800176A4();
     void func_800176DC();
-    void func_8001B33C();
-#define SECTOR (D_800B5DB0 + (D_800987A8 << 11))
+    void Sound_seq_stop_all();
+#define SECTOR (Io_buf + (D_800987A8 << 11))
 #define PALETTE_ROW(y) ((y) + (((y) & 0x100) >> 4) - (((y) & 0x100) + 0xF0))
     u8 *sector;
     u8 *from;
@@ -364,31 +364,31 @@ void func_8001BB4C(void)
     Rect_8001BB4C *rect;
     u32 kind;
 
-    switch ((u32)D_800989C4) {
+    switch ((u32)Cd_cmd_step) {
     case 0:
         if (D_80098964 == 0) {
-            func_8001CB7C();
+            Cd_stream_pause();
         }
-        D_800989C4++;
+        Cd_cmd_step++;
     case 1:
         if (D_80098964 == 0) {
             break;
         }
-        func_8001D324(0xA0);
-        D_800989C4++;
+        Cd_mode_set(0xA0);
+        Cd_cmd_step++;
     case 2:
         if (D_80098828 != 0) {
             D_80098828--;
             break;
         }
-        func_8001CF98(*(s32 *)&D_80098A84->p[4]);
+        Cd_load_start(*(s32 *)&Cd_queue_head->p[4]);
         D_800988D0 = 0;
         D_800987A8 = 0;
         D_80098828 = 0;
-        D_800989C4++;
+        Cd_cmd_step++;
     case 3:
         if (++D_80098828 == 0x96) {
-            D_8009896C |= 2;
+            Cd_error_bits |= 2;
             break;
         }
         while (D_80098B38[D_800987A8] == 1) {
@@ -398,32 +398,32 @@ void func_8001BB4C(void)
                 kind = ((Header_8001BB4C *)sector)->kind;
                 D_80098A54 = kind;
                 if (kind == -1) {
-                    D_800989C4 = 4;
+                    Cd_cmd_step = 4;
                     return;
                 }
-                D_800C5604.size = ((Header_8001BB4C *)sector)->size;
-                D_800C5604.count = ((Header_8001BB4C *)sector)->count;
+                Cd_load_work.size = ((Header_8001BB4C *)sector)->size;
+                Cd_load_work.count = ((Header_8001BB4C *)sector)->count;
                 header = (Header_8001BB4C *)sector;
                 switch (kind) {
                 case 0:
-                    D_800C5604.x = header->x;
-                    D_800C5604.count--;
+                    Cd_load_work.x = header->x;
+                    Cd_load_work.count--;
                     break;
                 case 1:
-                    D_800C5604.x = header->x;
-                    D_800C5604.y = header->y;
-                    D_800C5604.w = header->w;
-                    D_800C5604.h.word = header->h;
-                    D_800C5604.x18.word = header->x1C;
-                    D_800C5604.x1C.word = header->x20;
-                    D_800C5604.x20 = header->x24;
-                    D_800C5604.x24 = header->x28;
-                    D_800C5604.column = D_800C5604.row = 0;
+                    Cd_load_work.x = header->x;
+                    Cd_load_work.y = header->y;
+                    Cd_load_work.w = header->w;
+                    Cd_load_work.h.word = header->h;
+                    Cd_load_work.x18.word = header->x1C;
+                    Cd_load_work.x1C.word = header->x20;
+                    Cd_load_work.x20 = header->x24;
+                    Cd_load_work.x24 = header->x28;
+                    Cd_load_work.column = Cd_load_work.row = 0;
                     rect = D_8009BE48;
-                    if (D_800C5604.x != -1) {
+                    if (Cd_load_work.x != -1) {
                         if (header->x < 0x140) {
-                            func_800176A4(sector + 0x100, &D_800AD168[header->x + (PALETTE_ROW(header->y) << 8)], ((header->h * header->w) >> 4) * 2);
-                            D_80098868 |= 1 << PALETTE_ROW(header->y);
+                            func_800176A4(sector + 0x100, &Palette_buf[header->x + (PALETTE_ROW(header->y) << 8)], ((header->h * header->w) >> 4) * 2);
+                            Palette_dirty |= 1 << PALETTE_ROW(header->y);
                         } else {
                             rect->x = header->x;
                             D_8009BE4A.v = header->y;
@@ -440,11 +440,11 @@ void func_8001BB4C(void)
                 case 6:
                     break;
                 case 3:
-                    D_800C5604.x = header->x;
-                    D_800C5604.y = header->y;
-                    D_800C5604.w = header->w;
-                    D_800C5604.h.word = header->h;
-                    D_800C5604.column = D_800C5604.row = 0;
+                    Cd_load_work.x = header->x;
+                    Cd_load_work.y = header->y;
+                    Cd_load_work.w = header->w;
+                    Cd_load_work.h.word = header->h;
+                    Cd_load_work.column = Cd_load_work.row = 0;
                     D_8009BE4C.v = 0x20;
                     D_8009BE4E.v = 0x20;
                     break;
@@ -452,8 +452,8 @@ void func_8001BB4C(void)
                 case 9:
                 case 10:
                     if (header->x < 0x100) {
-                        func_800176A4(sector + 0x100, &D_800AD168[header->x + (PALETTE_ROW(header->y) << 8)], ((header->h * header->w) >> 4) * 2);
-                        D_80098868 |= 1 << PALETTE_ROW(header->y);
+                        func_800176A4(sector + 0x100, &Palette_buf[header->x + (PALETTE_ROW(header->y) << 8)], ((header->h * header->w) >> 4) * 2);
+                        Palette_dirty |= 1 << PALETTE_ROW(header->y);
                     } else {
                         rect = D_8009BE48;
                         rect->x = header->x;
@@ -472,19 +472,19 @@ void func_8001BB4C(void)
                     D_800989C8 = 0;
                     goto next;
                 case 5:
-                    D_800C5604.x = header->x;
-                    D_800C5604.y = header->y;
-                    D_800C5604.w = header->w;
-                    D_800C5604.h.word = header->h;
-                    D_800C5604.x18.word = header->x * 0x1820 + 0x8014B000;
-                    D_800C5604.x1C.flag = 1;
+                    Cd_load_work.x = header->x;
+                    Cd_load_work.y = header->y;
+                    Cd_load_work.w = header->w;
+                    Cd_load_work.h.word = header->h;
+                    Cd_load_work.x18.word = header->x * 0x1820 + 0x8014B000;
+                    Cd_load_work.x1C.flag = 1;
                     if (header->x == 4) {
                         if (Game_work.vab[4].bank == header->y) {
-                            D_800C5604.x1C.flag = 0;
+                            Cd_load_work.x1C.flag = 0;
                         }
-                        if (D_80098958 & 0x800) {
-                            D_800C5604.x1C.flag = 1;
-                            func_8001B33C();
+                        if (Sound_flags & 0x800) {
+                            Cd_load_work.x1C.flag = 1;
+                            Sound_seq_stop_all();
                         }
                     }
                     if (D_800C5620.flag == 1) {
@@ -497,19 +497,19 @@ void func_8001BB4C(void)
                     D_800C5608[0]--;
                     break;
                 case 7:
-                    D_800C5614.word = D_80098AD0[header->x].address = header->w + 0x8013B000;
+                    D_800C5614.word = Sound_seq_files[header->x].address = header->w + 0x8013B000;
                     D_800C5618.flag = 0;
-                    if (D_80098AD0[header->x].id != header->y) {
-                        D_80098AD0[header->x].id = header->y;
+                    if (Sound_seq_files[header->x].id != header->y) {
+                        Sound_seq_files[header->x].id = header->y;
                         D_800C5618.flag = 1;
                     }
                     break;
                 case 8:
-                    D_800C5618.word = D_80098AD0[header->x].address = header->h + 0x8013B000;
+                    D_800C5618.word = Sound_seq_files[header->x].address = header->h + 0x8013B000;
                     D_800C561C.flag = 0;
-                    if (D_80098AD0[header->x].id != header->y) {
-                        D_80098AD0[header->x].id = header->y;
-                        D_80098AD0[header->x].part = header->w;
+                    if (Sound_seq_files[header->x].id != header->y) {
+                        Sound_seq_files[header->x].id = header->y;
+                        Sound_seq_files[header->x].part = header->w;
                         D_800C561C.flag = 1;
                     }
                     break;
@@ -517,16 +517,16 @@ void func_8001BB4C(void)
                 D_800989C8 = D_80098A54 + 1;
                 break;
             case 1:
-                if (D_800C5604.size >= 0x800) {
-                    func_800176DC(SECTOR, D_800C5604.x, 0x40);
-                    D_800C5604.size -= 0x800;
-                    D_800C5604.x += 0x800;
+                if (Cd_load_work.size >= 0x800) {
+                    func_800176DC(SECTOR, Cd_load_work.x, 0x40);
+                    Cd_load_work.size -= 0x800;
+                    Cd_load_work.x += 0x800;
                 } else {
                     from = SECTOR;
-                    sector = (u8 *)D_800C5604.x;
-                    while (D_800C5604.size != 0) {
+                    sector = (u8 *)Cd_load_work.x;
+                    while (Cd_load_work.size != 0) {
                         *sector++ = *from++;
-                        D_800C5604.size--;
+                        Cd_load_work.size--;
                     }
                 }
                 if (--D_800C5608[0] == 0) {
@@ -551,69 +551,69 @@ void func_8001BB4C(void)
                 break;
             case 4:
                 rect = D_8009BE48;
-                rect->x = D_800C5604.x + (D_800C5604.column << 5);
-                D_8009BE4A.v = D_800C5604.y + (D_800C5604.row << 5);
+                rect->x = Cd_load_work.x + (Cd_load_work.column << 5);
+                D_8009BE4A.v = Cd_load_work.y + (Cd_load_work.row << 5);
                 LoadImage(rect, SECTOR);
-                if (++D_800C5604.column == D_800C5604.w) {
-                    D_800C5604.column = 0;
-                    if (++D_800C5604.row == D_800C5604.h.word) {
+                if (++Cd_load_work.column == Cd_load_work.w) {
+                    Cd_load_work.column = 0;
+                    if (++Cd_load_work.row == Cd_load_work.h.word) {
                         D_800989C8 = 0;
                     }
                 }
                 break;
             case 6:
-                if (D_800C5604.x1C.flag == 0) {
-                    if (--D_800C5604.count == 0) {
+                if (Cd_load_work.x1C.flag == 0) {
+                    if (--Cd_load_work.count == 0) {
                         D_800989C8 = 0;
                     }
-                } else if (D_800C5604.h.word >= 0x800) {
-                    func_800176DC(SECTOR, D_800C5604.x18.word, 0x40);
-                    D_800C5604.x18.word += 0x800;
-                    D_800C5604.h.word -= 0x800;
-                } else if (D_800C5604.h.word != 0) {
-                    func_80017684(SECTOR, D_800C5604.x18.word, D_800C5604.h.word / 4);
-                    D_800C5604.h.word = 0;
-                    Game_work.vab[D_800C5604.x].id = SsVabOpenHeadSticky(D_800C5604.x * 0x1820 + 0x8014B000, (s16)D_800C5604.x, D_800C5604.w);
+                } else if (Cd_load_work.h.word >= 0x800) {
+                    func_800176DC(SECTOR, Cd_load_work.x18.word, 0x40);
+                    Cd_load_work.x18.word += 0x800;
+                    Cd_load_work.h.word -= 0x800;
+                } else if (Cd_load_work.h.word != 0) {
+                    Mem_copy_words(SECTOR, Cd_load_work.x18.word, Cd_load_work.h.word / 4);
+                    Cd_load_work.h.word = 0;
+                    Game_work.vab[Cd_load_work.x].id = SsVabOpenHeadSticky(Cd_load_work.x * 0x1820 + 0x8014B000, (s16)Cd_load_work.x, Cd_load_work.w);
                 } else {
-                    if (SsVabTransBodyPartly(SECTOR, 0x800, Game_work.vab[D_800C5604.x].id) == Game_work.vab[D_800C5604.x].id) {
+                    if (SsVabTransBodyPartly(SECTOR, 0x800, Game_work.vab[Cd_load_work.x].id) == Game_work.vab[Cd_load_work.x].id) {
                         D_800989C8 = 0;
                     }
                     SsVabTransCompleted(1);
                 }
                 break;
             case 8:
-                if (D_800C5604.size >= 0x800) {
-                    if (D_800C5604.h.flag != 0) {
-                        func_800176DC(SECTOR, D_800C5604.w, 0x40);
+                if (Cd_load_work.size >= 0x800) {
+                    if (Cd_load_work.h.flag != 0) {
+                        func_800176DC(SECTOR, Cd_load_work.w, 0x40);
                     }
-                    D_800C5604.size -= 0x800;
-                    D_800C5604.w += 0x800;
+                    Cd_load_work.size -= 0x800;
+                    Cd_load_work.w += 0x800;
                 } else {
-                    if (D_800C5604.h.flag != 0) {
+                    if (Cd_load_work.h.flag != 0) {
                         from = SECTOR;
-                        sector = (u8 *)D_800C5604.w;
-                        while (D_800C5604.size != 0) {
+                        sector = (u8 *)Cd_load_work.w;
+                        while (Cd_load_work.size != 0) {
                             *sector++ = *from++;
-                            D_800C5604.size--;
+                            Cd_load_work.size--;
                         }
                     }
                     D_800989C8 = 0;
                 }
                 break;
             case 9:
-                if (D_800C5604.size >= 0x800) {
-                    if (D_800C5604.x18.flag != 0) {
-                        func_800176DC(SECTOR, D_800C5604.h.word, 0x40);
+                if (Cd_load_work.size >= 0x800) {
+                    if (Cd_load_work.x18.flag != 0) {
+                        func_800176DC(SECTOR, Cd_load_work.h.word, 0x40);
                     }
-                    D_800C5604.size -= 0x800;
-                    D_800C5604.h.word += 0x800;
+                    Cd_load_work.size -= 0x800;
+                    Cd_load_work.h.word += 0x800;
                 } else {
-                    if (D_800C5604.x18.flag != 0) {
+                    if (Cd_load_work.x18.flag != 0) {
                         from = SECTOR;
-                        sector = (u8 *)D_800C5604.h.word;
-                        while (D_800C5604.size != 0) {
+                        sector = (u8 *)Cd_load_work.h.word;
+                        while (Cd_load_work.size != 0) {
                             *sector++ = *from++;
-                            D_800C5604.size--;
+                            Cd_load_work.size--;
                         }
                     }
                     D_800989C8 = 0;
@@ -628,7 +628,7 @@ void func_8001BB4C(void)
         }
         break;
     case 4:
-        func_8001CAAC();
+        Cd_queue_pop();
         break;
     }
 #undef SECTOR
@@ -637,41 +637,41 @@ void func_8001BB4C(void)
 
 /* CD sync callback for the seek: moves the queue command to its next step and
    removes itself. */
-void func_8001C7F0(void) {
-    D_800989C4 += 1;
+void Cd_seek_callback(void) {
+    Cd_cmd_step += 1;
     CdSyncCallback(0);
 }
 
-void func_8001D254(u8, u8 *, u8 *);
+void Cd_command(u8, u8 *, u8 *);
 
 /* Queue command 7: pauses, seeks to sector arg1 and leaves the queue when the
    drive answers. Raises error bit 2 after 150 frames. */
-void func_8001C824(void) {
+void Cd_cmd_seek(void) {
     u8 pos[8];
 
-    switch ((u32)D_800989C4) {
+    switch ((u32)Cd_cmd_step) {
     case 0:
         if (D_80098964 == 0) {
-            func_8001CB7C();
+            Cd_stream_pause();
         }
-        D_800989C4++;
+        Cd_cmd_step++;
     case 1:
         if (D_80098964 == 0) {
             break;
         }
         D_800988D0 = 0;
-        CdSyncCallback((s32)func_8001C7F0);
-        CdIntToPos(D_80098A84->x8, pos);
-        func_8001D254(0x16, pos, D_80098A98);
+        CdSyncCallback((s32)Cd_seek_callback);
+        CdIntToPos(Cd_queue_head->x8, pos);
+        Cd_command(0x16, pos, D_80098A98);
         D_80098828 = 0;
-        D_800989C4++;
+        Cd_cmd_step++;
     case 2:
         if (++D_80098828 == 0x96) {
-            D_8009896C |= 2;
+            Cd_error_bits |= 2;
         }
         break;
     case 3:
-        func_8001CAAC();
+        Cd_queue_pop();
         break;
     }
 }
@@ -679,7 +679,7 @@ void func_8001C824(void) {
 /* Per-frame disc update. Resets the drive after an error, so the head command
    starts over; at the end of an XA clip pauses or queues it again; then runs
    the head command's handler. */
-void func_8001C95C(void) {
+void Cd_queue_update(void) {
     extern s32 (*D_80087680[])();
     extern s32 D_800989B8;
     extern s32 D_800989C0;
@@ -688,40 +688,40 @@ void func_8001C95C(void) {
     void CdReadyCallback(s32);
     s32 CdReset();
     s32 CdPosToInt(void *);
-    void func_8001D58C();
+    void Cd_xa_play();
 
-    if (D_8009896C != 0) {
+    if (Cd_error_bits != 0) {
         D_80098964 = 0;
-        D_800988EC = 0;
-        D_8009896C = 0;
+        Cd_mode = 0;
+        Cd_error_bits = 0;
         D_800989C8 = 0;
-        D_800989C4 = 0;
+        Cd_cmd_step = 0;
         CdSyncCallback(0);
         CdReadyCallback(0);
         while (CdReset(0) == 0) {}
     }
     if (D_800988D0 == 2) {
-        func_8001D2BC(1, 0, &D_80098A98_b);
+        Cd_command_wait(1, 0, &D_80098A98_b);
         Cd_status = D_80098A98[0];
         if (Cd_status & 0x20) {
-            func_8001D2BC(0x11, 0, &D_80098A98_b);
+            Cd_command_wait(0x11, 0, &D_80098A98_b);
             D_800989D8 = CdPosToInt(&D_80098A9D);
             if (D_800989D8 >= (u32)D_800989B0) {
                 if (D_800989C0 & 0x40000000) {
-                    func_8001D58C(D_800989B8);
+                    Cd_xa_play(D_800989B8);
                 } else {
-                    func_8001CB7C();
+                    Cd_stream_pause();
                 }
             }
         }
     }
-    D_80087680[*(s32 *)D_80098A84]();
+    D_80087680[*(s32 *)Cd_queue_head]();
 }
 
 /* Removes the head of the disc queue: moves every entry down one and clears both
    step counters. The field-by-field copy is needed for the match. */
-void func_8001CAAC(void) {
-    CD_CMD *dst = (CD_CMD *)D_800A3A40;
+void Cd_queue_pop(void) {
+    CD_CMD *dst = (CD_CMD *)Cd_queue;
     if (dst->cmd != 0) {
         do {
             dst->cmd = dst[1].cmd;
@@ -733,41 +733,41 @@ void func_8001CAAC(void) {
     }
     dst->cmd = 0;
     D_800989C8 = 0;
-    D_800989C4 = 0;
-    unknown_Cd_strucptr--;
+    Cd_cmd_step = 0;
+    Cd_queue_end--;
 }
 
-extern u8 D_8009896C;
+extern u8 Cd_error_bits;
 extern u16 D_800AD142[];
 extern u8 D_800988D0;
 extern u8 Cd_status;
-void func_8001D394(u8);
+void Cd_mix_set(u8);
 void CdReadyCallback(s32);
-void func_8001CC08();
-void func_8001D254(u8, u8 *, u8 *);
+void Cd_pause_callback();
+void Cd_command(u8, u8 *, u8 *);
 
 /* Clears the error bits, removes the ready callback and pauses the drive, with
-   func_8001CC08 as the answer callback. No caller found. */
+   Cd_pause_callback as the answer callback. No caller found. */
 void func_8001CB30(void) {
-    D_8009896C = 0;
+    Cd_error_bits = 0;
     CdReadyCallback(0);
-    CdSyncCallback((s32)func_8001CC08);
-    func_8001D254(9, 0, D_80098A98);
+    CdSyncCallback((s32)Cd_pause_callback);
+    Cd_command(9, 0, D_80098A98);
 }
 
 /* Stops the current read: turns the CD mix down to 1, sets sound flag bit 15,
-   clears errors and status and pauses the drive (func_8001CC08 takes the
+   clears errors and status and pauses the drive (Cd_pause_callback takes the
    answer). */
-void func_8001CB7C(void) {
+void Cd_stream_pause(void) {
     s32 i;
     for (i = 0x7F; i > 0; i--) {
-        func_8001D394(i);
+        Cd_mix_set(i);
     }
-    D_8009896C = 0;
+    Cd_error_bits = 0;
     D_800AD142[0] |= 0x8000;
     CdReadyCallback(0);
-    CdSyncCallback((s32)func_8001CC08);
-    func_8001D254(9, 0, D_80098A98);
+    CdSyncCallback((s32)Cd_pause_callback);
+    Cd_command(9, 0, D_80098A98);
     D_800988D0 = 0;
     Cd_status = 0;
 }
@@ -777,7 +777,7 @@ extern u8 D_80098964;
 /* CD sync callback for a pause: on "complete" (2) marks the drive idle and the
    read finished, otherwise raises error bit 8. Old-style definition, needed
    because the earlier declaration has no parameter list. */
-void func_8001CC08(result) /* K&R: the forward decl above is unprototyped */
+void Cd_pause_callback(result) /* K&R: the forward decl above is unprototyped */
 u8 result;
 {
     CdSyncCallback(0);
@@ -785,40 +785,40 @@ u8 result;
         D_80098964 = 1;
         D_800988C0 = 0;
     } else {
-        D_8009896C |= 8;
+        Cd_error_bits |= 8;
         D_800988C0 = 0x80;
     }
 }
 
 /* Starts reading file number `file` straight to memory at `dest`, with
-   func_8001CD60 taking the sectors. D_80098A98_b is a one-byte alias of
+   Cd_file_read_callback taking the sectors. D_80098A98_b is a one-byte alias of
    D_80098A98, needed so its address is built again at each use. */
-void func_8001CC7C(s32 file, s32 dest) {
+void Cd_file_read_start(s32 file, s32 dest) {
     s32 lba;
 
     D_800988C0 = 1;
     D_80098B42 = 7;
-    D_8009896C = 0;
+    Cd_error_bits = 0;
     D_80098828 = 0;
     D_80098964 = 0;
-    lba = D_80082CD0[file][0];
+    lba = Cd_file_tbl[file][0];
     D_80098A7C = lba;
     CdIntToPos(lba, &D_80098814);
     D_800987A4 = dest;
-    D_8009881C = D_80082CD0[file][1];
-    CdReadyCallback((s32)func_8001CD60);
-    func_8001D2BC(2, &D_80098814, &D_80098A98_b);
-    func_8001D2BC(6, 0, &D_80098A98_b);
+    D_8009881C = Cd_file_tbl[file][1];
+    CdReadyCallback((s32)Cd_file_read_callback);
+    Cd_command_wait(2, &D_80098814, &D_80098A98_b);
+    Cd_command_wait(6, 0, &D_80098A98_b);
 }
 
-extern u8 D_800B5DB0[];
+extern u8 Io_buf[];
 void CdGetSector(void *, s32);
 s32 CdPosToInt(void *);
 
 /* CD ready callback for a straight file read: checks each sector's position (and
    the file's first word against the file table), copies it to the destination
    and pauses after the last byte. Errors: 0x40, 0x20, 4. */
-void func_8001CD60(status)
+void Cd_file_read_callback(status)
 u8 status;
 {
     s32 flags;
@@ -827,18 +827,18 @@ u8 status;
     if (status == 1) {
         s32 pos;
 
-        CdGetSector(D_800B5DB0, 3);
-        pos = CdPosToInt(D_800B5DB0);
+        CdGetSector(Io_buf, 3);
+        pos = CdPosToInt(Io_buf);
         if (pos != D_80098A7C) {
-            flags = D_8009896C | 0x40;
+            flags = Cd_error_bits | 0x40;
             goto fail;
         }
         D_80098A7C = pos + 1;
         if (D_8009881C >= 0x800) {
             CdGetSector((u8 *)D_800987A4, 0x200);
             if (D_800989C8 == 0) {
-                if (D_80082CD0[*(s32 *)&D_80098A84->p[4]][2] != *(s32 *)D_800987A4) {
-                    flags = D_8009896C | 0x20;
+                if (Cd_file_tbl[*(s32 *)&Cd_queue_head->p[4]][2] != *(s32 *)D_800987A4) {
+                    flags = Cd_error_bits | 0x20;
             goto fail;
                 }
                 D_800989C8 = status;
@@ -846,8 +846,8 @@ u8 status;
             D_8009881C -= 0x800;
             if (D_8009881C == 0) {
                 CdReadyCallback(0);
-                CdSyncCallback((s32)func_8001CC08);
-                func_8001D254(9, 0, D_80098A98);
+                CdSyncCallback((s32)Cd_pause_callback);
+                Cd_command(9, 0, D_80098A98);
             } else {
                 D_800987A4 += 0x800;
             }
@@ -855,49 +855,49 @@ u8 status;
             u8 *src;
             s32 count;
 
-            CdGetSector(D_800B5DB0, 0x200);
-            src = D_800B5DB0;
+            CdGetSector(Io_buf, 0x200);
+            src = Io_buf;
             for (count = D_8009881C; count != 0; count--) {
                 *(u8 *)D_800987A4 = *src++;
                 D_800987A4++;
             }
-            CdSyncCallback((s32)func_8001CC08);
-            func_8001D254(9, 0, D_80098A98);
+            CdSyncCallback((s32)Cd_pause_callback);
+            Cd_command(9, 0, D_80098A98);
             goto stop;
         }
     } else {
-        flags = D_8009896C | 4;
+        flags = Cd_error_bits | 4;
     fail:
-        D_8009896C = flags;
+        Cd_error_bits = flags;
         D_800988C0 = 0x80;
     stop:
         CdReadyCallback(0);
     }
 }
 
-extern void func_8001D078();
+extern void Cd_load_callback();
 extern u8 D_80098B41, D_80098B42, D_80098814;
 extern s32 D_80098828, D_80098998, D_80098A7C, D_8009881C;
 
 /* Starts reading file number `file` into the ten-sector ring for the loader:
-   empties the ring and issues ReadN with func_8001D078 as ready callback. */
-void func_8001CF98(s32 file) {
+   empties the ring and issues ReadN with Cd_load_callback as ready callback. */
+void Cd_load_start(s32 file) {
     s32 i = 9;
     u8 *full = &D_80098B41;
     s32 lba;
     do { *full = 0; full--; } while (--i >= 0);
     D_800988C0 = 1;
     D_80098B42 = 7;
-    D_8009896C = 0;
+    Cd_error_bits = 0;
     D_80098828 = 0;
     D_80098964 = 0;
     D_80098998 = 0;
-    lba = D_80082CD0[file][0];
+    lba = Cd_file_tbl[file][0];
     D_80098A7C = lba;
     CdIntToPos(lba, &D_80098814);
-    D_8009881C = D_80082CD0[file][1];
-    CdReadyCallback((s32)func_8001D078);
-    func_8001D2BC(6, &D_80098814, D_80098A98);
+    D_8009881C = Cd_file_tbl[file][1];
+    CdReadyCallback((s32)Cd_load_callback);
+    Cd_command_wait(6, &D_80098814, D_80098A98);
 }
 
 extern u8 D_80098B38[];
@@ -905,7 +905,7 @@ extern u8 D_80098B38[];
 /* CD ready callback for the loader: checks each sector's position, stores it in
    the next ring slot and pauses after the last one. A full ring (error 1), a
    wrong position (0x40) or a drive error (4) stops the read. */
-void func_8001D078(status)
+void Cd_load_callback(status)
 u8 status;
 {
     s32 flags;
@@ -915,14 +915,14 @@ u8 status;
         if (D_80098B38[D_80098998] == 0) {
             s32 pos;
 
-            CdGetSector(&D_800B5DB0[D_80098998 << 11], 3);
-            pos = CdPosToInt(&D_800B5DB0[D_80098998 << 11]);
+            CdGetSector(&Io_buf[D_80098998 << 11], 3);
+            pos = CdPosToInt(&Io_buf[D_80098998 << 11]);
             if (pos != D_80098A7C) {
-                flags = D_8009896C | 0x40;
+                flags = Cd_error_bits | 0x40;
                 goto fail;
             }
             D_80098A7C = pos + 1;
-            CdGetSector(&D_800B5DB0[D_80098998 << 11], 0x200);
+            CdGetSector(&Io_buf[D_80098998 << 11], 0x200);
             D_80098B38[D_80098998] = 1;
             D_80098998++;
             if (D_80098998 == 10) {
@@ -931,23 +931,23 @@ u8 status;
             D_8009881C -= 0x800;
             if (D_8009881C <= 0) {
                 CdReadyCallback(0);
-                func_8001D254(9, 0, D_80098A98);
-                CdSyncCallback((s32)func_8001CC08);
+                Cd_command(9, 0, D_80098A98);
+                CdSyncCallback((s32)Cd_pause_callback);
             }
         } else {
             D_800988C0 = 0x80;
-            D_8009896C |= 1;
+            Cd_error_bits |= 1;
             goto stop;
         }
     } else {
-        flags = D_8009896C | 4;
+        flags = Cd_error_bits | 4;
     fail:
-        D_8009896C = flags;
+        Cd_error_bits = flags;
         D_800988C0 = 0x80;
     stop:
         CdReadyCallback(0);
-        CdSyncCallback((s32)func_8001CC08);
-        func_8001D254(9, 0, D_80098A98);
+        CdSyncCallback((s32)Cd_pause_callback);
+        Cd_command(9, 0, D_80098A98);
     }
 }
 
@@ -957,33 +957,33 @@ s32 CdControlB(u8, u8 *, u8 *);
 
 /* Waits for CdSync, then sends a drive command with CdControl until accepted;
    does not wait for the command to finish. */
-void func_8001D254(u8 com, u8 *param, u8 *result) {
+void Cd_command(u8 com, u8 *param, u8 *result) {
     while (CdSync(1, result) == 0) {}
     while (CdControl(com, param, result) == 0) {}
 }
 
-/* Like func_8001D254 but with CdControlB, which also waits for the command to
+/* Like Cd_command but with CdControlB, which also waits for the command to
    finish. */
-void func_8001D2BC(u8 com, u8 *param, u8 *result) {
+void Cd_command_wait(u8 com, u8 *param, u8 *result) {
     while (CdSync(1, result) == 0) {}
     while (CdControlB(com, param, result) == 0) {}
 }
 
 /* Sets the drive mode if it differs from the current one. When the speed bit
    changes, leaves 2 in D_80098828 for the caller to count down first. */
-void func_8001D324(u8 mode) {
-    u8 old = D_800988EC;
+void Cd_mode_set(u8 mode) {
+    u8 old = Cd_mode;
     D_80098828 = 0;
     if (old != mode) {
         if ((old & 0x80) != (mode & 0x80)) {
             D_80098828 = 2;
         }
-        D_800988EC = mode;
-        func_8001D2BC(0xE, &D_800988EC, D_80098A98);
+        Cd_mode = mode;
+        Cd_command_wait(0xE, &Cd_mode, D_80098A98);
     }
 }
 
-extern u8 D_800AD140[];
+extern u8 Sound_work[];
 extern u8 D_800AD154;
 extern u8 D_800AD155;
 extern u8 D_800AD156;
@@ -992,8 +992,8 @@ void CdMix(u8*);
 
 /* Sets the CD audio mix to `volume`: left to left and right to right, or, with
    bit 0 of the sound flags set, each channel to both sides. */
-void func_8001D394(u8 volume) {
-    u8 *sound = D_800AD140;
+void Cd_mix_set(u8 volume) {
+    u8 *sound = Sound_work;
     if (D_800AD142[0] & 1) {
         D_800AD154 = volume;
         D_800AD155 = volume;
@@ -1011,30 +1011,30 @@ void func_8001D394(u8 volume) {
 /* Queues command 4 (XA sound) with a file and start word given directly. The
    end word is left as it was. No caller found. */
 void func_8001D414(s32 file, s32 start) {
-    CD_CMD *p = unknown_Cd_strucptr;
+    CD_CMD *p = Cd_queue_end;
     p->cmd = 4;
     p->arg0 = file;
     p->arg1 = start;
-    unknown_Cd_strucptr = p + 1;
+    Cd_queue_end = p + 1;
 }
 
 /* Queues command 6: load packed file number `file` (CD_COMB) and unpack it to
    where its headers say. Returns at once. */
 void Cd_read_comb(s32 file) {
-    CD_CMD *p = unknown_Cd_strucptr;
+    CD_CMD *p = Cd_queue_end;
     p->cmd = 6;
     p->arg0 = file;
-    unknown_Cd_strucptr = p + 1;
+    Cd_queue_end = p + 1;
 }
 
 /* Queues command 1: read file number `file` unchanged to memory at `dest`.
    No caller found. */
-void func_8001D468(s32 file, s32 dest) {
-    CD_CMD *p = unknown_Cd_strucptr;
+void Cd_file_read(s32 file, s32 dest) {
+    CD_CMD *p = Cd_queue_end;
     p->cmd = 1;
     p->arg0 = file;
     p->arg1 = dest;
-    unknown_Cd_strucptr = p + 1;
+    Cd_queue_end = p + 1;
 }
 
 /* Queues command 2, control of the streamed XA sound; `kind` picks the routine.
@@ -1042,32 +1042,32 @@ void func_8001D468(s32 file, s32 dest) {
    A stop first drops stops already waiting behind the head.
    arg0 and arg2 are stored but no routine reads them. Copy loop shape is for
    the match. */
-void func_8001D494(s32 arg0, s32 kind, s32 arg2) {
+void Cd_xa_control(s32 arg0, s32 kind, s32 arg2) {
     CD_CMD *q;
     CD_CMD *dst;
     CD_CMD *end;
     CD_CMD *p;
 
     if (kind == 1) {
-        for (q = (CD_CMD *)D_800A3A40 + 1; q < unknown_Cd_strucptr; q++) {
+        for (q = (CD_CMD *)Cd_queue + 1; q < Cd_queue_end; q++) {
             if (q->cmd == 2 && q->arg1 == 1) {
-                end = unknown_Cd_strucptr;
+                end = Cd_queue_end;
                 for (dst = q; dst + 1 < end; dst++) {
                     dst->cmd = dst[1].cmd;
                     dst->arg0 = dst[1].arg0;
                     dst->arg1 = dst[1].arg1;
                     dst->arg2 = dst[1].arg2;
                 }
-                unknown_Cd_strucptr--;
+                Cd_queue_end--;
             }
         }
     }
-    p = unknown_Cd_strucptr;
+    p = Cd_queue_end;
     p->cmd = 2;
     p->arg0 = arg0;
     p->arg1 = kind;
     p->arg2 = arg2;
-    unknown_Cd_strucptr = p + 1;
+    Cd_queue_end = p + 1;
 }
 
 /* Queues the XA sound clip `id`. Message scripts and scenes use it, for clips of
@@ -1075,7 +1075,7 @@ void func_8001D494(s32 arg0, s32 kind, s32 arg2) {
    Bits 28-29 of the id are the bank, 16-27 the group, 0-15 the clip; bit 30
    plays it again each time it ends. Also saves the id, and the head entry's two
    words (this clip's only if the queue was empty), for that repeat. */
-void func_8001D58C(u32 id)
+void Cd_xa_play(u32 id)
 {
     typedef struct { s32 start; s32 end; } Entry_8001D58C;
     typedef struct { s32 cmd; s32 file; s32 start; s32 end; } Cmd_8001D58C;
@@ -1089,7 +1089,7 @@ void func_8001D58C(u32 id)
     u32 group;
     u32 repeat;
 
-    cmd = (Cmd_8001D58C *)unknown_Cd_strucptr;
+    cmd = (Cmd_8001D58C *)Cd_queue_end;
     D_800989B8.id = id;
     cmd->cmd = 4;
     bank = (id >> 28) & 3;
@@ -1103,19 +1103,19 @@ void func_8001D58C(u32 id)
     entry = (Entry_8001D58C *)((id << 3) + (s32)table);
     cmd->start = entry->start;
     cmd->end = entry->end | repeat;
-    D_800989B8.start = ((Cmd_8001D58C *)D_80098A84)->start;
-    D_800989B8.end = ((Cmd_8001D58C *)D_80098A84)->end;
-    unknown_Cd_strucptr = (CD_CMD *)(cmd + 1);
+    D_800989B8.start = ((Cmd_8001D58C *)Cd_queue_head)->start;
+    D_800989B8.end = ((Cmd_8001D58C *)Cd_queue_head)->end;
+    Cd_queue_end = (CD_CMD *)(cmd + 1);
 }
 
-/* Queues a seek to the start of XA clip `id` (numbered as in func_8001D58C),
+/* Queues a seek to the start of XA clip `id` (numbered as in Cd_xa_play),
    without playing it. Takes all of bits 28-31 as the bank, so bit 30 must be
    clear. */
-void func_8001D648(u32 id)
+void Cd_xa_seek(u32 id)
 {
     extern s32 *D_80088F9C[];
     extern s32 **D_80088EF8[];
-    void func_8001D6D8(s32);
+    void Cd_sector_seek(s32);
     u32 bank = id >> 28;
     u32 group = (id << 4) >> 20;
     s32 *table;
@@ -1125,52 +1125,52 @@ void func_8001D648(u32 id)
     table = D_80088F9C[bank];
     file = table[group];
     table = D_80088EF8[bank][group];
-    func_8001D6D8(D_80082CD0[file][0] + (table[id * 2] & 0xFFFFFF));
+    Cd_sector_seek(Cd_file_tbl[file][0] + (table[id * 2] & 0xFFFFFF));
 }
 
 /* Queues command 7, a seek to disc sector `sector`, after dropping a seek already
    waiting behind the head. For the match the copy must be field by field and
    the queue end read directly in both loops. */
-void func_8001D6D8(s32 sector) {
+void Cd_sector_seek(s32 sector) {
     CD_CMD *entry;
     CD_CMD *dst;
     CD_CMD *tail;
 
-    for (entry = (CD_CMD *)(D_800A3A40 + 0x10); entry < unknown_Cd_strucptr; entry++) {
+    for (entry = (CD_CMD *)(Cd_queue + 0x10); entry < Cd_queue_end; entry++) {
         if (entry->cmd == 7) {
-            for (dst = entry; dst + 1 < unknown_Cd_strucptr; dst++) {
+            for (dst = entry; dst + 1 < Cd_queue_end; dst++) {
                 dst->cmd = dst[1].cmd;
                 dst->arg0 = dst[1].arg0;
                 dst->arg1 = dst[1].arg1;
                 dst->arg2 = dst[1].arg2;
             }
-            unknown_Cd_strucptr--;
+            Cd_queue_end--;
         }
     }
-    tail = unknown_Cd_strucptr;
+    tail = Cd_queue_end;
     tail->cmd = 7;
     tail->arg1 = sector;
-    unknown_Cd_strucptr = tail + 1;
+    Cd_queue_end = tail + 1;
 }
 
-void func_8001D6D8(s32);
-extern s32 D_80082CD0[][3];
+void Cd_sector_seek(s32);
+extern s32 Cd_file_tbl[][3];
 
 /* Queues a seek to the start of file number `file`. Callers use it ahead of
    loading that file. */
-void func_8001D7AC(s32 file) {
-    func_8001D6D8(D_80082CD0[file][0]);
+void Cd_file_seek(s32 file) {
+    Cd_sector_seek(Cd_file_tbl[file][0]);
 }
 
 /* Waits, one frame at a time, until the disc queue is empty. Does the same as
    Cd_read_wait. */
-void func_8001D7E4(void) {
-    while (unknown_Cd_strucptr != (CD_CMD *)D_800A3A40) {
-        func_80012E98(1);
+void Cd_queue_wait(void) {
+    while (Cd_queue_end != (CD_CMD *)Cd_queue) {
+        Task_sleep(1);
     }
 }
 
 /* Non-zero while anything is in the disc queue. */
 s32 Cd_read_sync2(void) {
-    return unknown_Cd_strucptr != (CD_CMD *)D_800A3A40;
+    return Cd_queue_end != (CD_CMD *)Cd_queue;
 }

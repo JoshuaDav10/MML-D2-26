@@ -5,7 +5,7 @@
 void Sce_flag_on(s32 flagno);
 
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
-extern s8 D_800C356C;
+extern s8 Area_change_state;
 
 extern void (*Sce_event_check_tbl[])(void);
 
@@ -61,13 +61,13 @@ extern u8 Player_work[];
 
 extern u8 D_80098198;
 extern u8 D_80098199;
-extern u8 D_800C356E[];
+extern u8 Area_change_stage_no[];
 extern s16 *Sce_file_list_tbl[];
 
 extern u8 Cd_status[];
 extern s32 D_800BE438[];
-extern s32 D_800989F8; // lui-accessed (not sdata)
-extern s32 D_800989FC; // lui-accessed (not sdata)
+extern s32 Sce_area_work; // lui-accessed (not sdata)
+extern s32 Sce_area_step; // lui-accessed (not sdata)
 extern s32 D_80098A00; // lui-accessed (not sdata)
 extern s32 Sce_actor_live_bits;    // lui-accessed (not sdata)
 extern s32 D_800ACDBC[];
@@ -77,7 +77,7 @@ extern s32 D_800BC748;
 extern s32 D_800BC770;
 extern s32 D_800BC774;
 extern s32 D_800BC778;
-extern s32 D_800BC7F0;
+extern s32 Sce_camera_script;
 extern s16 D_8009827C; // sdata ($gp)
 extern s16 D_8009827E;
 extern s16 D_8009828C;
@@ -97,7 +97,7 @@ extern s16 D_800981D2;
 extern s16 D_800981E2;
 
 /* Asks the sound driver for fades: two bits each for master, effects, music and
- * CD (read by func_8001AEF0). Ignored while an earlier request is pending. */
+ * CD (read by Sound_mix_step). Ignored while an earlier request is pending. */
 void Sound_fade_request(u8 fades) {
     if (Sound_fade_bits == 0) {
         Sound_fade_bits = fades;
@@ -113,13 +113,13 @@ s32 Cd_reading_check(void) {
 }
 
 s32 Cd_read_sync2();
-s32 func_80012E98(s32);
+s32 Task_sleep(s32);
 
 /* Waits, a frame at a time, until the disc queue is empty.
  * Callers pass either 0 or 1. This version ignores the flag. */
 void Cd_read_wait(s32 unused) {
     while (Cd_read_sync2()) {
-        func_80012E98(1);
+        Task_sleep(1);
     }
 }
 
@@ -148,7 +148,7 @@ void Sce_flag_init(s32 loaded) {
 }
 
 /* On entering a stage, clears the first four bytes of Scene_work (running flag and
- * scene number among them) and the three words at D_800989F8, the first of which
+ * scene number among them) and the three words at Sce_area_work, the first of which
  * stages hand to their area routines. Unless this is a loaded game, also clears
  * the 16 words at D_800BE438 (meaning unknown). */
 void Sce_work_reset(s32 loaded) {
@@ -162,8 +162,8 @@ void Sce_work_reset(s32 loaded) {
         }
     }
     *(s32 *)&Scene_work = 0;
-    D_800989F8 = 0;
-    D_800989FC = 0;
+    Sce_area_work = 0;
+    Sce_area_step = 0;
     D_80098A00 = 0;
 }
 
@@ -183,7 +183,7 @@ void Sce_event_update(void) {
     SCENE_WORK *sw = &Scene_work;
 
     if (sw->x0 == 0) {
-        if (D_800C356C == 0) {
+        if (Area_change_state == 0) {
             Sce_event_check_tbl[Game_work.stage_no]();
         }
         if (sw->x0 == 0) {
@@ -364,7 +364,7 @@ void Sce_event_start(u8 scene) {
     }
 }
 
-extern u16 D_800C0C2A; // Joy1.trg, lui-accessed
+extern u16 Pad_pressed; // Joy1.trg, lui-accessed
 
 /* True when the player asks to skip the running scene: skipping is allowed
  * (Game_work.x5A, or the scene's "seen" flag 0x380 + number) and the skip
@@ -375,7 +375,7 @@ s32 Sce_skip_check(void) {
     }
     /* the goto (shared return-0 label) is load-bearing: separate
        `return 0;`s let cc1 collapse the tail to a setcc (sltu) */
-    if (D_800C0C2A & 8) {
+    if (Pad_pressed & 8) {
         return 1;
     }
 zero:
@@ -533,7 +533,7 @@ void Sce_flag_pick_2E0(s32 flagno) {
 }
 
 extern u16 Sce_karma_tbl[];
-void func_800179FC();
+void Palette_dim_set();
 
 /* Adds entry n of Sce_karma_tbl to the meter at Game_work.x60 (kept in 0..0xFF) and
  * redraws two palette rows, darker when it is low: it looks like the hidden
@@ -547,7 +547,7 @@ void Sce_karma_add(s16 deed) {
     } else if (value >= 0x100) {
         *meter = 0xFF;
     }
-    func_800179FC();
+    Palette_dim_set();
 }
 
 /* Sets the lock flags of exit n of a stage: 0x7E0+n locked, and 0x7C0+n locked
@@ -598,8 +598,8 @@ extern s32 D_800BC7D8;
 extern s32 D_800BC7E0;
 extern s32 D_800BC7E4;
 extern s32 D_800BC7E8;
-void func_80038324(StageVec4 *, s16, s16, s16);
-void func_800384A4(StageVec4 *, StageVec4 *);
+void Camera_orbit_set(StageVec4 *, s16, s16, s16);
+void Camera_look_from_set(StageVec4 *, StageVec4 *);
 
 /* Places the view for the scripted camera. The point looked at is either its own
  * position (0x10) plus the origin, or an actor's position plus an offset. The
@@ -626,19 +626,19 @@ void Sce_camera_apply(void) {
         target.z = D_800BC748 >> 16;
     }
     if (camera[8] == 0) {
-        func_80038324(&target, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
+        Camera_orbit_set(&target, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
     } else {
         eye.x = (*(s32 *)(camera + 0x70) + *(s32 *)(camera + 0xA0)) >> 16;
         eye.y = (*(s32 *)(camera + 0x74) + *(s32 *)(camera + 0xA4)) >> 16;
         eye.z = (*(s32 *)(camera + 0x78) + *(s32 *)(camera + 0xA8)) >> 16;
-        func_800384A4(&target, &eye);
+        Camera_look_from_set(&target, &eye);
     }
 }
 
-extern s8 D_800A395C;
+extern s8 Camera_mode;
 extern s32 D_800A3964;
 extern s32 D_800A3968;
-extern s32 D_800A396C;
+extern s32 Camera_pitch;
 extern s32 D_800A39A0;
 extern s32 D_800A39A4;
 extern s32 D_800A39A8;
@@ -652,31 +652,31 @@ extern s32 D_800BC788;
 extern s32 D_800BC7B0;
 extern s32 D_800BC7B4;
 extern s32 D_800BC7B8;
-void func_800398E0(s32);
+void Camera_swing_set(s32);
 
 /* Takes the camera over for a scene: (x, y, z) becomes the origin the scene's
  * camera works from; the point looked at, heading, pitch and distance start from
  * the game camera's; all speeds are zeroed. */
 void Sce_camera_start(s16 x, s16 y, s16 z) {
     D_800BC7D0 = x << 16;
-    D_800A395C = 3;
+    Camera_mode = 3;
     D_800BC7D4 = y << 16;
     D_800BC7D8 = z << 16;
     D_800BC740 = D_800A39A0 << 16;
     D_800BC744 = D_800A39A4 << 16;
     D_800BC748 = D_800A39A8 << 16;
     D_800BC770 = (D_800A3968 & 0xFFF) << 16;
-    D_800BC774 = (D_800A396C & 0xFFF) << 16;
+    D_800BC774 = (Camera_pitch & 0xFFF) << 16;
     D_800BC778 = (D_800A3964 & 0xFFF) << 16;
     D_800BC750 = D_800BC754 = D_800BC758 = 0;
     D_800BC780 = D_800BC784 = D_800BC788 = 0;
     D_800BC7B0 = D_800BC7B4 = D_800BC7B8 = 0;
     D_800BC738 = 0;
-    func_800398E0(0);
+    Camera_swing_set(0);
 }
 
 /* Sets the point the scripted camera looks at. No caller found in the C source. */
-void Sce_camera_eye_set(s32 x, s32 y, s32 z) {
+void Sce_camera_target_set(s32 x, s32 y, s32 z) {
     D_800BC740 = x << 16;
     D_800BC744 = y << 16;
     D_800BC748 = z << 16;
@@ -684,7 +684,7 @@ void Sce_camera_eye_set(s32 x, s32 y, s32 z) {
 
 /* Sets how the scripted camera stands to the point it looks at: x is the heading,
  * y the pitch and z the distance. No caller found in the C source. */
-void Sce_camera_angle_set(s32 x, s32 y, s32 z) {
+void Sce_camera_orbit_set(s32 x, s32 y, s32 z) {
     D_800BC770 = x << 16;
     D_800BC774 = y << 16;
     D_800BC778 = z << 16;
@@ -846,7 +846,7 @@ void Sce_camera_move(void) {
     Camera_8001EC0C *camera = (Camera_8001EC0C *)&D_800BC730;
     s32 done;
 
-    if (*(s32 *)D_800BC7F0 != -1) {
+    if (*(s32 *)Sce_camera_script != -1) {
         done = 0;
         do {
             switch (*camera->script >> 24) {
@@ -1035,7 +1035,7 @@ void Sce_cue_reset(void) {
 /* Gives a scene its two scripts: the list of 8-byte cues and the camera script.
  * The first cue's shot and part numbers take effect at once. */
 void Sce_script_set(u8 *cues, s32 cameraScript) {
-    D_800BC7F0 = cameraScript;
+    Sce_camera_script = cameraScript;
     Scene_work.xA4 = cues;
     Scene_work.x8 = cues[0];
     Scene_work.x9 = cues[1];
@@ -1043,13 +1043,13 @@ void Sce_script_set(u8 *cues, s32 cameraScript) {
 
 extern u16 D_800896D4[];
 extern void (*D_80089714[])(void);
-void func_80019F94(s32);
+void Sound_reverb_set(s32);
 void func_800177CC(u32, u32);
 void Cd_read_comb(s32);
 void Sce_file_list_set(void);
-void func_80017944(void);
+void Palette_semi_on(void);
 void Map_blocks_init(void);
-void func_8003AD14(void);
+void Map_state_load(void);
 
 /* The scene reset also touches eight words beyond the partial GAME_WORK
  * declaration. Game_work occupies 0x210 bytes in the US executable. */
@@ -1076,7 +1076,7 @@ s32 Sce_stage_load(void) {
 
     Sce_file_list_set();
     file = D_800896D4[stage];
-    func_80019F94(file);
+    Sound_reverb_set(file);
     {
         s16 **base = Sce_file_list_tbl;
         table = base + stage;
@@ -1092,7 +1092,7 @@ s32 Sce_stage_load(void) {
         }
         Cd_read_wait(0);
         Map_blocks_init();
-        func_8003AD14();
+        Map_state_load();
     }
 
     D_80089714[stage]();
@@ -1105,7 +1105,7 @@ s32 Sce_stage_load(void) {
     for (stage = 7; stage >= 0; stage--) {
         g->x174[stage] = 0;
     }
-    func_80017944();
+    Palette_semi_on();
     return 0;
 }
 
@@ -1115,9 +1115,9 @@ unknown_t Sce_area_enter(void) {
     extern void (*D_80089790[])();
     void Pl_equip_file_load(void);
     void Obj_work_flag_change();
-    void func_8002CFA4(void);
+    void Draw_queues_init(void);
     void func_80051B40(void);
-    void func_80033EBC(void);
+    void Target_reset(void);
     void func_800629E0(void);
     GAME_WORK *game = &Game_work;
     s32 stage = game->stage_no;
@@ -1126,7 +1126,7 @@ unknown_t Sce_area_enter(void) {
     u8 *player = Player_work;
 
     Sce_file_list_set();
-    if (D_800C356C != -1) {
+    if (Area_change_state != -1) {
         file = Sce_file_list_tbl[stage][area + 1];
         if (file >= 0 && Game_work.x6A != file) {
             Cd_read_comb(file);
@@ -1140,7 +1140,7 @@ unknown_t Sce_area_enter(void) {
     D_80089790[stage]();
     if (Scene_work.x0 == 0) {
         *(u8 *)0x1F800074 = 0;
-        if (D_800C356C != -1) {
+        if (Area_change_state != -1) {
             *(s32 *)(player + 8) = 0;
             player[0xBD] &= 0xBF;
         }
@@ -1158,11 +1158,11 @@ unknown_t Sce_area_enter(void) {
             player[0x171] = 0;
         }
     }
-    func_8002CFA4();
+    Draw_queues_init();
     func_80051B40();
-    func_80033EBC();
+    Target_reset();
     func_800629E0();
-    func_800179FC();
+    Palette_dim_set();
     game->x7E[0] = 0;
     Sce_flag_off(0x1FF);
     return 0;
@@ -1223,9 +1223,9 @@ void Pl_equip_file_load(void) {
 /* Called as the player takes an exit: queues the drive towards the file the
  * destination will need (its stage file, or its area file). */
 void Sce_next_area_seek(void) {
-    s16 *list = Sce_file_list_tbl[D_800C356E[0]];
+    s16 *list = Sce_file_list_tbl[Area_change_stage_no[0]];
     s32 file = list[0];
-    s32 area = D_800C356F[0];
+    s32 area = Area_change_area_no[0];
     if (Game_work.x68 == file) {
         file = list[area + 1];
         if (file < 0) {
@@ -1235,7 +1235,7 @@ void Sce_next_area_seek(void) {
             return;
         }
     }
-    func_8001D7AC(file);
+    Cd_file_seek(file);
 }
 
 extern void (*D_8008980C[])(void);

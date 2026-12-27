@@ -4,7 +4,7 @@
 /* Keeps the camera in the aiming view with the given pitch; call it each frame. The first call starts
    a move to distance 400, 0xD2 above the player. Does nothing on a locked camera; in the far zoom it
    only sets the pitch. The player code passes a second argument that is not used. */
-void func_80039630(s32 pitch) {
+void Camera_aim_on(s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vector_80039630;
     typedef struct {
         u8 active;          /* 00 */

@@ -20,8 +20,8 @@ typedef struct { s32 x, y, z, w; } Vector_800D8854;
  * point one step back, its matrix and colour, then sounds 0x132.
  */
 void func_800D8854(u8 *shot) {
-    void func_800354E0();
-    s32 func_800375D4();
+    void Homing_slot_free();
+    s32 Weapon_attack_get();
     void RotMatrixYXZ();
     void ScaleMatrix();
     void ApplyMatrix();
@@ -35,7 +35,7 @@ void func_800D8854(u8 *shot) {
     s32 level;
     s32 x, y, z;
 
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     *(u8 **)(shot + 0x78) = W_800D8F7C;
     shot[0x74] = 1;
     *(s32 *)(shot + 0xCC) = 0xF0;
@@ -47,7 +47,7 @@ void func_800D8854(u8 *shot) {
     *(s32 *)(shot + 0xC8) = 0;
     level = *(s8 *)(Player_work + 0x54C);
     *(s32 *)(shot + 0xD0) = level;
-    *(s32 *)(shot + 0xD4) = func_800375D4(Player_work, 0xB);
+    *(s32 *)(shot + 0xD4) = Weapon_attack_get(Player_work, 0xB);
     angle.x = 0;
     angle.y = *(u16 *)(shot + 0x64) & 0xFFF;
     angle.z = 0;

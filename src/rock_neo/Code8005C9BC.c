@@ -365,7 +365,7 @@ void func_8005D298(void *arg, s32 x, s32 y, u16 size)
         s16 x2, y2; u8 u2, v2; u16 pad1;
         s16 x3, y3; u8 u3, v3; u16 pad2;
     } Prim_8005D298;
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     Sprite_8005D298 *sprite = arg;
     s32 offX = sprite->x;
     s32 offY = sprite->y;
@@ -414,8 +414,8 @@ void func_8005D298(void *arg, s32 x, s32 y, u16 size)
     prim->v2 = v + height;
     prim->u3 = u + width;
     prim->v3 = v + height;
-    ((Tag_8005D298 *)prim)->addr = ((Tag_8005D298 *)(D_80098934 + 0x78))->addr;
-    ((Tag_8005D298 *)(D_80098934 + 0x78))->addr = (u32)prim;
+    ((Tag_8005D298 *)prim)->addr = ((Tag_8005D298 *)(Draw_buf_now + 0x78))->addr;
+    ((Tag_8005D298 *)(Draw_buf_now + 0x78))->addr = (u32)prim;
 }
 
 /* Builds a textured quad from a sprite record at (x, y), optionally resized, with a given colour, and links it into the ordering table. */
@@ -430,7 +430,7 @@ void func_8005D39C(void *arg, s32 x, s32 y, u16 size, u32 color)
         s16 x2, y2; u8 u2, v2; u16 pad1;
         s16 x3, y3; u8 u3, v3; u16 pad2;
     } Prim_8005D39C;
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     Sprite_8005D39C *sprite = arg;
     s32 offX = sprite->x;
     s32 offY = sprite->y;
@@ -479,7 +479,7 @@ void func_8005D39C(void *arg, s32 x, s32 y, u16 size, u32 color)
     prim->v2 = v + height;
     prim->u3 = u + width;
     prim->v3 = v + height;
-    ((Tag_8005D39C *)prim)->addr = ((Tag_8005D39C *)(D_80098934 + 0x78))->addr;
-    ((Tag_8005D39C *)(D_80098934 + 0x78))->addr = (u32)prim;
+    ((Tag_8005D39C *)prim)->addr = ((Tag_8005D39C *)(Draw_buf_now + 0x78))->addr;
+    ((Tag_8005D39C *)(Draw_buf_now + 0x78))->addr = (u32)prim;
 }
 

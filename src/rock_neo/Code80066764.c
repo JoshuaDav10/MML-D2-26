@@ -360,7 +360,7 @@ s32 func_80067174(void *arg)
     extern u8 *D_8008D17C[];
     extern u8 *D_8008D198[];
     extern char *D_800980AC[];
-    extern u8 D_800B5DB0[];
+    extern u8 Io_buf[];
     extern Slot_80067174 D_800BAF38[];
     extern u8 Game_work[];
     extern s32 Moji_flag[];
@@ -461,7 +461,7 @@ s32 func_80067174(void *arg)
         if (--menu->delay == 0) {
             func_80065064();
             func_80065384();
-            slot = (Slot_80067174 *)D_800B5DB0;
+            slot = (Slot_80067174 *)Io_buf;
             result = func_80064D74(D_80098A48, D_800980AC[D_80098A04], slot, 0x1F00);
             switch (result) {
             case 0:
@@ -503,7 +503,7 @@ s32 func_80067174(void *arg)
         break;
     case 10:
         if (--menu->delay == 0) {
-            result = func_80064EA4(D_80098A48, D_800980AC[D_80098A04], D_800B5DB0, 0x1F00);
+            result = func_80064EA4(D_80098A48, D_800980AC[D_80098A04], Io_buf, 0x1F00);
             if (result == 0) {
                 result = func_80065E08();
             }

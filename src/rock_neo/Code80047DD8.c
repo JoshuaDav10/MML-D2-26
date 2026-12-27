@@ -87,7 +87,7 @@ void func_80047EC8(void *arg) {
     int rsin();
     int rcos();
     s32 func_800482A8();
-    Prim_80047EC8 *func_8002D4B8();
+    Prim_80047EC8 *Line_queue_alloc();
     Effect_80047EC8 *effect = arg;
     Vec_80047EC8 point[2];
     u16 step;
@@ -144,7 +144,7 @@ void func_80047EC8(void *arg) {
                     point[1].y = effect->pos.y - lift;
                 }
                 if (rand() & 1) {
-                    Prim_80047EC8 *prim = func_8002D4B8();
+                    Prim_80047EC8 *prim = Line_queue_alloc();
                     prim->xy0 = (point[0].y << 16) + point[0].x;
                     prim->color0 = 0x52104080;
                     prim->xy1 = (point[1].y << 16) + point[1].x;

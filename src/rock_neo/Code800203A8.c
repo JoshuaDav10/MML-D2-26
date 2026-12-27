@@ -4,7 +4,7 @@
 /* Draws and empties the debug text buffer, one 8x8 sprite for each character; returns early when the buffer is empty.
    First lets the pad change the shown page (0 to 0x1E): button bit 1 held, with bit 0x10 (up) or 0x40 (down).
    In the text, 7 toggles colour cycling, 8 steps back, 9 skips 32 dots, 10 starts a new line, 11 moves down. */
-void func_800203A8(void) {
+void Debug_text_draw(void) {
     typedef struct {
         unsigned next : 24;
         unsigned length : 8;
@@ -24,17 +24,17 @@ void func_800203A8(void) {
     extern s32 D_80098824;
     extern u16 D_800C0D8E;
     extern u16 D_800C0D92;
-    extern s8 D_800987DC;
+    extern s8 Debug_page_shown;
     extern s8 D_80097C40;
     extern s8 D_80098340;
     extern s8 D_80098344;
     extern s8 D_80098348;
     extern s8 D_8009834C;
-    extern u8 *D_8009893C;
-    extern u8 D_800BEAD8[];
+    extern u8 *Debug_text_end;
+    extern u8 Debug_text_buf[];
     extern u8 D_80089888[];
     extern u16 D_80097C44[];
-    extern Table_800203A8 *D_80098934;
+    extern Table_800203A8 *Draw_buf_now;
     extern void SetDrawMode();
     Sprite_800203A8 *sprite;
     void *mode;
@@ -55,31 +55,31 @@ void func_800203A8(void) {
     if (D_800C0D8E & 1) {
         if (D_800C0D92 & 0x10) {
             D_80097C40 = 0;
-            D_800987DC++;
+            Debug_page_shown++;
         } else if (D_800C0D8E & 0x10) {
             if (D_80097C40 >= 0x10) {
-                D_800987DC++;
+                Debug_page_shown++;
             } else {
                 D_80097C40++;
             }
         } else if (D_800C0D92 & 0x40) {
             D_80097C40 = 0;
-            D_800987DC--;
+            Debug_page_shown--;
         } else if (D_800C0D8E & 0x40) {
             if (D_80097C40 >= 0x10) {
-                D_800987DC--;
+                Debug_page_shown--;
             } else {
                 D_80097C40++;
             }
         }
-        if (D_800987DC >= 0x1F) {
-            D_800987DC = 0;
+        if (Debug_page_shown >= 0x1F) {
+            Debug_page_shown = 0;
         }
-        if (D_800987DC < 0) {
-            D_800987DC = 0x1E;
+        if (Debug_page_shown < 0) {
+            Debug_page_shown = 0x1E;
         }
     }
-    if (D_8009893C == D_800BEAD8) {
+    if (Debug_text_end == Debug_text_buf) {
         return;
     }
     if (++D_80098348 == 10) {
@@ -88,8 +88,8 @@ void func_800203A8(void) {
             D_8009834C = 0;
         }
     }
-    text = D_800BEAD8;
-    while (text < D_8009893C) {
+    text = Debug_text_buf;
+    while (text < Debug_text_end) {
         high = *text++ << 8;
         x = *text++ | high;
         y = *text++;
@@ -148,8 +148,8 @@ void func_800203A8(void) {
                 sprite->u = (*text & 1) * 8 - 0x10;
                 sprite->v = (*text & 0xFE) * 4;
                 sprite->clut = D_80097C44[shade];
-                sprite->tag.next = D_80098934->front.next;
-                D_80098934->front.next = (u32)sprite;
+                sprite->tag.next = Draw_buf_now->front.next;
+                Draw_buf_now->front.next = (u32)sprite;
                 x += 8;
                 break;
             }
@@ -160,15 +160,15 @@ void func_800203A8(void) {
     mode = *(void **)0x1F800070;
     *(u8 **)0x1F800070 = (u8 *)mode + 0xC;
     SetDrawMode(mode, 0, 0, 0x1F, 0);
-    ((Tag_800203A8 *)mode)->next = D_80098934->front.next;
-    D_80098934->front.next = (u32)mode;
-    D_8009893C = D_800BEAD8;
+    ((Tag_800203A8 *)mode)->next = Draw_buf_now->front.next;
+    Draw_buf_now->front.next = (u32)mode;
+    Debug_text_end = Debug_text_buf;
 }
 
 /* Writes a number as text, padded to width if it is shorter, and returns the number of characters written.
    flags: low 4 bits base - 1, bits 4-11 a prefix character, 0x04000000 prefix before the zeros,
    0x08000000 signed (the caller supplies the '-'), 0x40000000 pad with zeros, 0x80000000 left aligned. */
-s32 func_800207F8(u32 flags, s32 value, u8 *out, s32 width) {
+s32 Debug_number_format(u32 flags, s32 value, u8 *out, s32 width) {
     extern u8 D_80097C64[];
     u8 digits[0x20];
     s16 count;

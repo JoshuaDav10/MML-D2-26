@@ -4,6 +4,6 @@ void func_8002FA38(s32, s32, s32);
 
 /* Obj_model_set with the model list at 0x801F2000. The only callers found are in the two support
    programs, for the parts of a menu. */
-void func_8002FA10(s32 object, s32 variant) {
+void Obj_model_set_menu(s32 object, s32 variant) {
     func_8002FA38(object, 0x801F2000, variant);
 }

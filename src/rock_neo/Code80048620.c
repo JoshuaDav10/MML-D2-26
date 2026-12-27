@@ -9,14 +9,14 @@ void func_80048620(void *arg) {
         u8 flags;
     } Player_80048620;
     extern s32 Player_work;
-    extern u8 D_800C3558[];
+    extern u8 Area_change_work[];
     extern s32 D_8008A9D4[];
     extern u8 D_8008A9F4[];
-    extern s32 D_800BC7F0;
+    extern s32 Sce_camera_script;
     void Obj_work_flag_change();
     s32 func_80042238();
     u8 *actor = arg;
-    u8 *clock = D_800C3558;
+    u8 *clock = Area_change_work;
 
     switch (actor[5]) {
     case 0:
@@ -25,7 +25,7 @@ void func_80048620(void *arg) {
         actor[5]++;
     case 1:
         if (func_80042238(&Player_work) != 0) {
-            D_800BC7F0 = D_8008A9D4[*(s16 *)(clock + 0x10) >> 10];
+            Sce_camera_script = D_8008A9D4[*(s16 *)(clock + 0x10) >> 10];
             *(u8 **)(actor + 0xA4) = D_8008A9F4;
             *(s32 *)(actor + 0xC) = 0;
             actor[5] = 0;
@@ -56,12 +56,12 @@ void func_80048704(void *arg) {
         u8 state, pad15[3], count, mode;
     } Warp_80048704;
     extern s32 Player_work;
-    extern Warp_80048704 D_800C3558;
-    extern s8 D_800C356C;
-    extern u8 D_800C3570;
-    extern u8 D_800C3571;
+    extern Warp_80048704 Area_change_work;
+    extern s8 Area_change_state;
+    extern u8 Area_change_fade_in;
+    extern u8 Area_change_fade_out;
     extern s32 D_8008A9E4[];
-    extern s32 D_800BC7F0;
+    extern s32 Sce_camera_script;
     extern s32 rsin();
     extern s32 rcos();
     s32 Sce_flag_test();
@@ -73,7 +73,7 @@ void func_80048704(void *arg) {
     void func_80048A9C();
     u8 *actor = arg;
     Player_80048704 *player = (Player_80048704 *)&Player_work;
-    Warp_80048704 *warp = &D_800C3558;
+    Warp_80048704 *warp = &Area_change_work;
 
     switch (actor[5]) {
     case 0:
@@ -101,26 +101,26 @@ void func_80048704(void *arg) {
         break;
     case 5:
         if (Sce_flag_test(0x7B2) == 0) {
-            D_800C356C = 1;
-            D_800C3571 = 0xA;
-            D_800C3570 = 2;
+            Area_change_state = 1;
+            Area_change_fade_out = 0xA;
+            Area_change_fade_in = 2;
             actor[5]++;
         }
         break;
     case 6:
-        if (D_800C356C == 2) {
+        if (Area_change_state == 2) {
             actor[5]++;
         }
         break;
     case 7:
         if (Sce_flag_test(0x7B2) == 0) {
-            D_800C356C = 3;
+            Area_change_state = 3;
             actor[5]++;
         }
         break;
     case 8:
-        if (D_800C356C == 0) {
-            D_800BC7F0 = D_8008A9E4[warp->toYaw >> 10];
+        if (Area_change_state == 0) {
+            Sce_camera_script = D_8008A9E4[warp->toYaw >> 10];
             Sce_camera_start(warp->to.x, warp->to.y, warp->to.z);
             player->routine = 3;
             player->step = 1;
@@ -173,14 +173,14 @@ void func_80048704(void *arg) {
 M2C_UNK Sce_flag_off(M2C_UNK);
 M2C_UNK Camera_reset();
 M2C_UNK func_80042314(M2C_UNK *);
-extern s8 D_800A395C;
+extern s8 Camera_mode;
 extern M2C_UNK Player_work;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_80048A40(s8 *arg0) {
     func_80042314(&Player_work);
     M2C_FIELD(&Player_work, s32 *, 8) = 0;
-    D_800A395C = 1;
+    Camera_mode = 1;
     Camera_reset();
     Sce_flag_off(0x7B3);
     *arg0 = 0;
@@ -201,19 +201,19 @@ void func_80048A9C(void *arg) {
     extern s32 Player_work;
     extern Game_80048A9C Game_work;
     extern u8 D_8008AA04[];
-    extern u16 D_800C0F96[];
+    extern u16 Pad_script_held[];
     u8 *actor = arg;
     u16 *out;
     Player_80048A9C *player = (Player_80048A9C *)&Player_work;
 
-    D_800C0F96[0] = 0;
+    Pad_script_held[0] = 0;
     switch (actor[0xA]) {
     case 0:
         actor[0xB] = D_8008AA04[Game_work.level];
         ((Player_80048A9C *)&Player_work)->status |= 0x20;
         actor[0xA]++;
     case 1:
-        out = D_800C0F96;
+        out = Pad_script_held;
         *out = player->buttons;
         if (*(s32 *)(actor + 0x10) >= 0x25) {
             goto release;
@@ -223,7 +223,7 @@ void func_80048A9C(void *arg) {
         ((Player_80048A9C *)&Player_work)->status |= 0x20;
         actor[0xA]++;
     case 3:
-        out = D_800C0F96;
+        out = Pad_script_held;
         *out = player->buttons;
         if (actor[0xB] < *(s32 *)(actor + 0x10)) {
         release:

@@ -101,13 +101,13 @@ typedef struct {
 } Object_8002A160;
 
 /* Draws a model object: culls it by depth and screen position, scales it by the shift at 0x1F800074, picks the
- * near, middle or far version and the distance shade, places it and passes mesh 0 to func_8002A6E8.
+ * near, middle or far version and the distance shade, places it and passes mesh 0 to Mesh_draw.
  * Flags: 8 no shade, 0x20 mesh number pos.pad instead, 0x40 no view test within the far limit (and, in
- * func_8002A6E8, both sides drawn), 0x80 shade palettes are laid out four to a row.
- * Entries 1 and 3 of the draw table D_800898D0; the support programs also call it directly. */
-void func_8002A160(Object_8002A160 *object, s32 flags) {
+ * Mesh_draw, both sides drawn), 0x80 shade palettes are laid out four to a row.
+ * Entries 1 and 3 of the draw table Obj_draw_tbl; the support programs also call it directly. */
+void Model_draw(Object_8002A160 *object, s32 flags) {
     extern u8 D_800C0DC0[];
-    void func_8002A6E8();
+    void Mesh_draw();
     Vec_8002A160 move;
     SVec_8002A160 pos;
     Matrix_8002A160 matrix;
@@ -186,9 +186,9 @@ void func_8002A160(Object_8002A160 *object, s32 flags) {
     gte_SetRotMatrix(0x1F8000C0);
     gte_SetTransMatrix(0x1F8000C0);
     if (flags & 0x20) {
-        func_8002A6E8(*(Mesh_8002A160 **)0x1F8000E8 + object->pos.pad, object->color & 0x2FFFFFF, flags);
+        Mesh_draw(*(Mesh_8002A160 **)0x1F8000E8 + object->pos.pad, object->color & 0x2FFFFFF, flags);
     } else {
-        func_8002A6E8(*(Mesh_8002A160 **)0x1F8000E8, object->color & 0x2FFFFFF, flags);
+        Mesh_draw(*(Mesh_8002A160 **)0x1F8000E8, object->color & 0x2FFFFFF, flags);
     }
 }
 
@@ -273,7 +273,7 @@ typedef struct {
 
 /* Projects the textured triangles and quads of a mesh in one colour (depth cued) and links them into the
  * ordering table. Flag 0x40 also draws the faces turned away from the camera, flag 8 keeps the colour as given. */
-void func_8002A6E8(Mesh_8002A6E8 *mesh, u32 tint, s32 flags) {
+void Mesh_draw(Mesh_8002A6E8 *mesh, u32 tint, s32 flags) {
     u32 color;
     s32 opz;
     s32 otz;

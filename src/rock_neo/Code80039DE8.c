@@ -8,7 +8,7 @@ extern s32 D_80098674;
 
 /* Puts back the two scene bytes Camera_shot_start saved and resets the follow distance, but, unlike
    Camera_shot_end, starts no camera move. Nothing found calls it. */
-void func_80039DE8(void) {
+void Camera_shot_end_hold(void) {
     D_80097D2C = 0x200;
     Player_work.x44C[1] = 0;
     Scene_work.x1 = D_80098674;

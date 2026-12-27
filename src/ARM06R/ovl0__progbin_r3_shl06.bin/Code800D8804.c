@@ -20,8 +20,8 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
  * of the byte at D_800B56D8 (up to two pairs), then sounds 0x12A.
  */
 void func_800D8854(u8 *shot) {
-    void func_800354E0();
-    s32 func_80039B80();
+    void Homing_slot_free();
+    s32 Camera_aim_pitch();
     u8 *Pl_shot_alloc();
     s32 rand();
     void func_800D8E44();
@@ -34,8 +34,8 @@ void func_800D8854(u8 *shot) {
     Matrix_800D8854 matrix;
     u8 *child;
 
-    func_800354E0(*(s8 *)(shot + 0xD));
-    angle.x = func_80039B80();
+    Homing_slot_free(*(s8 *)(shot + 0xD));
+    angle.x = Camera_aim_pitch();
     func_800D8E44(shot, angle.x, *(s16 *)(shot + 0x64));
     child = Pl_shot_alloc();
     if (child != 0) {
@@ -166,13 +166,13 @@ void func_800D8CC0(u8 *obj) {
 
 /*
  * Draws the shot's trail from 0x14 to 0x2C through Hit_capsule_add, in the
- * colour func_800375D4 gives; a set byte at 0xC changes one size value.
+ * colour Weapon_attack_get gives; a set byte at 0xC changes one size value.
  */
 void func_800D8D28(u8 *shot) {
-    s32 func_800375D4();
+    s32 Weapon_attack_get();
     void Hit_capsule_add();
     extern u8 Player_work[];
-    s32 color = func_800375D4(Player_work, 6);
+    s32 color = Weapon_attack_get(Player_work, 6);
 
     if (*(s8 *)(shot + 0xC) != 0) {
         Hit_capsule_add(shot + 0x14, 0x20, shot + 0x2C, 0x20, 0x200, 0x6000, shot[1], shot + 0xC4,
@@ -207,7 +207,7 @@ void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     extern s32 rand();
     extern void RotMatrixYXZ();
     extern void ApplyMatrix();
-    extern s32 func_80037634();
+    extern s32 Weapon_range_get();
     extern void func_800D8CB8();
     extern u8 W_800D9090[];
     extern Frame_800D8E44 W_800D909C[];
@@ -236,7 +236,7 @@ void func_800D8E44(u8 *shot, s32 pitch, s32 yaw) {
     dir.vx = aimed.vx;
     dir.vy = aimed.vy;
     dir.vz = aimed.vz;
-    speed = func_80037634(Player_work, 6);
+    speed = Weapon_range_get(Player_work, 6);
     speed += rand() & 0x1F;
     *(s16 *)(shot + 0x44) = (dir.vx * speed) >> 4;
     *(s16 *)(shot + 0x46) = (dir.vy * speed) >> 4;

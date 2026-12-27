@@ -44,8 +44,8 @@ s16 xE;
 void Shot_free(void);
 void Effect_free(void);
 
-extern u8 D_800C1B89, D_800C1B8A;
-void func_8001D648(s32);
+extern u8 Game_exit_stage_no, Game_exit_area_no;
+void Cd_xa_seek(s32);
 extern u8 Moji_flag[8];
 s32 MojiTaskExec2(s32, s32);
 void Sound_call2(s32, s16 *);
@@ -129,7 +129,7 @@ void func_80109B1C(ScriptedActor_80109B1C *actor) {
         } else if (actor->stage == 1) {
             if (!(script->blocked & 1) && !TALKING_80109B1C) {
                 actor->stage++;
-                func_8001D648(0x140006);
+                Cd_xa_seek(0x140006);
             }
         } else if (actor->stage == 2) {
             MojiTaskExec2(0, 0x16);
@@ -154,7 +154,7 @@ void func_80109B1C(ScriptedActor_80109B1C *actor) {
         break;
     case 10:
         WAIT_WHILE_BLOCKED_80109B1C(8);
-            func_8001D648(0x140009);
+            Cd_xa_seek(0x140009);
         }
         break;
     case 12:
@@ -195,8 +195,8 @@ void func_80109B1C(ScriptedActor_80109B1C *actor) {
             actor->routine = 0;
             actor->step = 0;
             actor->stage = 0;
-            D_800C1B89 = 0xC;
-            D_800C1B8A = 0;
+            Game_exit_stage_no = 0xC;
+            Game_exit_area_no = 0;
         }
         break;
     default:
@@ -260,7 +260,7 @@ void func_8010A048(BOSS_WORK *work) {
     void *obj = func_80049C24();
 
     if (obj != 0) {
-        func_80037BB4(work);
+        Map_hit_life_get(work);
         Map_break_hit(obj, 0x8000);
         Sce_flag_on(0x30);
         Sce_flag_on(0x31C);
@@ -315,7 +315,7 @@ void func_8010A15C(u8 *actor) {
         func_80051B68((UpdateActor *)actor, 1, -1, 0x20000008);
     }
     if (actor[0] & 2) {
-        func_8002C8CC((UpdateActor *)actor, 0x104, 0x200, 1);
+        Shadow_queue_obj((UpdateActor *)actor, 0x104, 0x200, 1);
     }
 }
 
@@ -349,12 +349,12 @@ void func_8010A2A4(u8 *actor) {
 
 #include "stage_npc_actor.h"
 
-extern NpcActor *D_800B5334;
+extern NpcActor *Player_examine_obj;
 extern u8 Moji_flag[8];
 extern u8 Player_work[];
 void func_80063BC8(void *, s32, s32, s32);
 extern s16 Player_heading;
-extern u16 D_800C1B60;
+extern u16 Game_stage_no;
 extern u8 D_800C1B91;
 
 /* Notices the player addressing this actor from in front. In area 0x1B it
@@ -364,10 +364,10 @@ void func_8010A35C(NpcActor *actor) {
     s32 flag;
     s32 diff;
 
-    if (*(s8 *)&D_800C1B60 == 0x1B) {
+    if (*(s8 *)&Game_stage_no == 0x1B) {
         if (actor->phase == 0) {
-            if (D_800B5334 == actor) {
-                D_800B5334 = NULL;
+            if (Player_examine_obj == actor) {
+                Player_examine_obj = NULL;
                 diff = ((Player_heading & 0xFFF) - (*(u16 *)&actor->rot.y & 0xFFF) + 0x180) & 0xFFF;
                 if (diff < 0x300 && !(*(u32 *)&Moji_flag & 0x08000000)) {
                     func_80063BC8(Player_work, 0, 0, 0xD2);
@@ -386,8 +386,8 @@ void func_8010A35C(NpcActor *actor) {
             }
         }
     } else {
-        if (D_800B5334 == actor) {
-            D_800B5334 = NULL;
+        if (Player_examine_obj == actor) {
+            Player_examine_obj = NULL;
             diff = ((Player_heading & 0xFFF) - (*(u16 *)&actor->rot.y & 0xFFF) + 0x180) & 0xFFF;
             if (diff < 0x300) {
                 D_800C1B91 = 1;
@@ -398,7 +398,7 @@ void func_8010A35C(NpcActor *actor) {
 
 extern u8 Player_work[];
 void func_80063BC8(void *, s32, s32, s32);
-extern s8 D_800987B0;
+extern s8 Talk_work;
 /* Wait for the player to touch this actor, then show its message. */
 void func_8010A4B4(u8 *actor) {
     u8 *player = Player_work;
@@ -415,7 +415,7 @@ void func_8010A4B4(u8 *actor) {
         }
         break;
     case 2:
-        if (D_800987B0 == 0) {
+        if (Talk_work == 0) {
             actor[0xA] = 1;
         }
         break;
@@ -440,9 +440,9 @@ void func_8010ACA4(void *arg, s32 variant);
 void ApplyMatrix(void *, void *, void *);
 extern s8 D_800B56B7, D_800B56B8;
 extern u8 D_8010D7C4[];
-void func_800354E0(s32);
-s32 func_80037634(void *, s32);
-s32 func_80039B80(void);
+void Homing_slot_free(s32);
+s32 Weapon_range_get(void *, s32);
+s32 Camera_aim_pitch(void);
 
 typedef struct { s16 x, y, z, pad; } Vec16_80126990;
 typedef struct { s32 x, y, z, pad; } Vec32_80126990;
@@ -508,8 +508,8 @@ void func_8010A5E0(Shot_80126990 *shot) {
     if (shot->opts & 0x40) {
         rot.x = shot->pitch;
     } else {
-        func_800354E0(shot->aim);
-        rot.x = func_80039B80();
+        Homing_slot_free(shot->aim);
+        rot.x = Camera_aim_pitch();
     }
     rot.y = shot->yaw & 0xFFF;
     rot.z = 0;
@@ -566,7 +566,7 @@ void func_8010A5E0(Shot_80126990 *shot) {
     shot->kind = 0x82;
     Obj_model_set((s32)shot, 0);
     shot->kind = 0x2E;
-    shot->xB = func_80037634(&Player_work, 2);
+    shot->xB = Weapon_range_get(&Player_work, 2);
     shot->routine++;
     func_8010ACA4(shot, 0);
     func_8010AB60(shot);
@@ -616,14 +616,14 @@ void func_8010A9E8(u8 *work) {
 }
 
 extern s8 D_800B5321;
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add(void *, s32, void *, s32, s32, s32, s32, void *, s32, s32, s32);
 typedef struct { s16 x, y, z, pad; } Vec_80126F10;
 
 /* Registers the actor's hit sphere, mirrored around its anchor point. */
 s32 func_8010AB60(void *arg) {
     Vec_80126F10 mirrored;
-    s32 mode = func_800375D4(&Player_work, 2);
+    s32 mode = Weapon_attack_get(&Player_work, 2);
 
     mirrored.x = *(s16 *)(((u8 *)arg) + 0x14) * 2 - *(u16 *)(((u8 *)arg) + 0x2C);
     mirrored.y = *(s16 *)(((u8 *)arg) + 0x16) * 2 - *(u16 *)(((u8 *)arg) + 0x2E);
@@ -1000,7 +1000,7 @@ void func_8010B838(u8 *obj) {
         func_8007BAC8(0x400, obj + 0x18);
         *(s32 *)(obj + 0x40) = 0x808080;
     } else {
-        for (i = 0; D_8010D8C0[i].area != *(s8 *)&D_800C1B60; i++) {
+        for (i = 0; D_8010D8C0[i].area != *(s8 *)&Game_stage_no; i++) {
             if (D_8010D8C0[i].area < 0) {
                 Small_obj_free(obj);
                 return;
@@ -1037,7 +1037,7 @@ void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 void func_8010BAE8(u8 *actor) {
     EffectPos pos;
 
-    if ((u8 *)D_800B5334 == actor) {
+    if ((u8 *)Player_examine_obj == actor) {
         actor[8]++;
     }
     if (actor[3] == 0) {

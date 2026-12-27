@@ -7,6 +7,6 @@ void func_8002FA38(void *, void *, void *);
    stage code picks this list by stage number or by an object's variant. Objects whose model is at
    or above that address are kept by func_8002FBF4. `variant` points at a byte the entry must
    match, or is 0 for any. */
-void func_8002F9EC(void *object, void *variant) {
+void Obj_model_set_extra(void *object, void *variant) {
     func_8002FA38(object, (void *)0x80190000, variant);
 }

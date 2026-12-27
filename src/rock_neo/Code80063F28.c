@@ -83,7 +83,7 @@ void func_800640F0(void *arg)
     typedef struct { u16 flags; u16 pad2; u32 xy; u32 uv; u32 wh; } Part_800640F0;
     typedef struct { u32 tag; u32 color; u32 xy; u8 u, v; u16 clut; u16 w, h; } Sprt_800640F0;
     typedef struct { u32 tag; u32 mode; u32 pad; u32 pad2[2]; } Mode_800640F0;
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     extern u8 Game_work[];
     extern u8 Player_work[];
     Slot_800640F0 *slot = arg;
@@ -132,8 +132,8 @@ void func_800640F0(void *arg)
     skip:
         part++;
     } while ((s16)part->flags >= 0);
-    ((Tag_800640F0 *)(prim - 1))->addr = ((Tag_800640F0 *)(D_80098934 + slot->layer * 4 + 0x70))->addr;
-    ((Tag_800640F0 *)(D_80098934 + slot->layer * 4 + 0x70))->addr = (u32)first;
+    ((Tag_800640F0 *)(prim - 1))->addr = ((Tag_800640F0 *)(Draw_buf_now + slot->layer * 4 + 0x70))->addr;
+    ((Tag_800640F0 *)(Draw_buf_now + slot->layer * 4 + 0x70))->addr = (u32)first;
     *(Sprt_800640F0 **)0x1F800070 = prim;
 }
 
@@ -144,7 +144,7 @@ void func_8006430C(void *arg)
     typedef struct { s8 active; s8 locked; s8 type; u8 pad3; s8 page; s8 layer; u8 pad6[2]; u8 *data; } Slot_8006430C;
     typedef struct { s16 kind; s16 flagId; s16 x, y; u32 uv; u32 wh; } Part_8006430C;
     typedef struct { u32 tag; u32 color; u32 xy; u32 uv; u32 wh; u32 pad[5]; } Sprt_8006430C;
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     extern u8 Game_work[];
     extern u8 Player_work[];
     s32 Sce_flag_test();
@@ -271,8 +271,8 @@ void func_8006430C(void *arg)
         }
         part++;
     } while (part->kind >= 0);
-    ((Tag_8006430C *)(prim - 1))->addr = ((Tag_8006430C *)(D_80098934 + slot->layer * 4 + 0x70))->addr;
-    ((Tag_8006430C *)(D_80098934 + slot->layer * 4 + 0x70))->addr = (u32)first;
+    ((Tag_8006430C *)(prim - 1))->addr = ((Tag_8006430C *)(Draw_buf_now + slot->layer * 4 + 0x70))->addr;
+    ((Tag_8006430C *)(Draw_buf_now + slot->layer * 4 + 0x70))->addr = (u32)first;
     *(Sprt_8006430C **)0x1F800070 = prim;
 }
 
@@ -281,16 +281,16 @@ void func_8006471C(void)
 {
     extern u8 Game_work[];
     extern s32 D_8008EDC4[], D_8008EF64[], D_8008EFC4[], D_8008F048[], D_8008F060[], D_8008F200[], D_8008F260[], D_8008F2E4[];
-    extern s32 *D_80098844, *D_8009884C, *D_80098928, *D_8009892C;
+    extern s32 *Actor_param_tbl, *Big_actor_param_tbl, *D_80098928, *D_8009892C;
 
     if ((s8)Game_work[0x5B] == 2) {
-        D_80098844 = D_8008F060;
-        D_8009884C = D_8008F200;
+        Actor_param_tbl = D_8008F060;
+        Big_actor_param_tbl = D_8008F200;
         D_80098928 = D_8008F260;
         D_8009892C = D_8008F2E4;
     } else {
-        D_80098844 = D_8008EDC4;
-        D_8009884C = D_8008EF64;
+        Actor_param_tbl = D_8008EDC4;
+        Big_actor_param_tbl = D_8008EF64;
         D_80098928 = D_8008EFC4;
         D_8009892C = D_8008F048;
     }
@@ -667,7 +667,7 @@ void func_80065064(void)
     extern u8 Game_work[];
     extern u8 Player_work[];
     extern u8 Sce_flag[];
-    extern u8 D_800B5DB0[];
+    extern u8 Io_buf[];
     extern u8 D_800B5EB0;
     extern u8 D_800BD3B8[];
     extern u8 D_800BC9B8[];
@@ -675,7 +675,7 @@ void func_80065064(void)
     extern u8 D_80097FD4[];
     void func_80067D10();
     void func_80064CB8();
-    void func_8003B140();
+    void Map_state_save();
     void func_800176DC();
     void func_800176A4();
     Pl_80065064 *player = (Pl_80065064 *)Player_work;
@@ -684,13 +684,13 @@ void func_80065064(void)
     s8 i;
 
     func_80067D10();
-    save = (Save_80065064 *)D_800B5DB0;
+    save = (Save_80065064 *)Io_buf;
     func_80064CB8(save, D_8008FA64);
     D_800B5EB0 = ((Game_80065064 *)Game_work)->x50;
     for (i = 0; i < 8; i++) {
         save->x101[i] = D_80097FD4[i];
     }
-    func_8003B140();
+    Map_state_save();
     save->x10 = game->x10;
     save->x14 = game->x14;
     save->x18 = game->x18;
@@ -774,9 +774,9 @@ void func_80065064(void)
     }
 /* Signs each section of the save buffer: a random word, three checksums, and a total over all sections. */
 void func_80065384(void) {
-    extern u32 D_800B5DB0[];
+    extern u32 Io_buf[];
     s32 rand();
-    u32 *save = D_800B5DB0;
+    u32 *save = Io_buf;
     u32 sum[3];
     u32 i;
     u32 word;
@@ -839,50 +839,50 @@ void func_80065AA8(void)
     typedef struct { u8 pad0[0xc]; s32 time; s32 x10; s32 x14; u16 x18; u16 x1A; s32 x1C; s32 x20; s32 x24; s32 x28; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; u16 x40; u16 x42; u16 x44; u16 x46; u16 x48; u16 x4A; s32 x4C; u8 x50; u8 x51; u8 x52; u8 x53; u8 x54; u8 x55; u8 x56; u8 pad57[0x1]; u8 x58; u8 x59; u8 x5A; u8 x5B; u8 pad5C[0x4]; u16 x60; u16 x62; s32 x64; u8 pad68[0x10]; u8 x78; u8 x79; u8 x7A; u8 x7B; u8 x7C; u8 x7D; u8 pad7E[0x6]; u8 x84; } Game_80065AA8;
     typedef struct { u8 pad0[0x101]; u8 x101[0x8]; u8 pad109[0x1f]; s32 x10; s32 x14; u16 x18; u16 x1A; u8 pad134[0x4c]; s32 time; s32 x1C; s32 x20; s32 x24; s32 x4C; u8 x50; u8 x51; u8 x52; u8 x53; u8 x54; u8 x55; u8 x56; u8 pad19B[0x1]; u8 x58; u8 x59; u8 x5A; u8 x5B; u8 flag; u8 pad1A1[0x1f]; Vec_80065AA8 pos; u16 p56; u8 pad1CA[0x2]; u16 p6E; u16 pB0; u16 x60; u16 x62; u8 p16A; u8 p16B; u8 p16C; u8 pad1D7[0x1]; u8 p170; u8 p171; u8 p172; u8 p173; u8 p44C; u8 pad1DD[0x1]; u8 p44E; u8 p44F; s32 x64; u8 pad1E4[0x1c]; u8 x7C; u8 x7D; u8 pad202[0x2]; u8 x78; u8 x79; u8 x7A; u8 x7B; s32 p450; u8 list1[0x20]; u8 list8[0x154]; u8 flags[0x100]; u8 big[0xe00]; u8 mid[0xa00]; u8 list4[0x80]; s32 x28; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; u16 x40; u16 x42; u16 x44; u16 x46; u16 x48; u16 x4A; u8 pad1D24[0x1c]; u8 tail[0x4]; } Save_80065AA8;
     extern u8 Game_work[];
-    extern u8 D_800B5DB0[];
+    extern u8 Io_buf[];
     extern Block_80065AA8 D_800B5F70;
-    extern Block_80065AA8 D_800C3560;
+    extern Block_80065AA8 Area_change_pos;
     extern u16 D_800B5F78;
-    extern u16 D_800C356A;
-    extern s8 D_800C356D;
-    extern u8 D_800C356E;
-    extern u8 D_800C356F;
-    extern u8 D_800C3570;
+    extern u16 Area_change_heading;
+    extern s8 Area_change_pos_from_list;
+    extern u8 Area_change_stage_no;
+    extern u8 Area_change_area_no;
+    extern u8 Area_change_fade_in;
 
-    ((Game_80065AA8 *)Game_work)->x10 = ((Save_80065AA8 *)D_800B5DB0)->x10;
-    ((Game_80065AA8 *)Game_work)->x14 = ((Save_80065AA8 *)D_800B5DB0)->x14;
-    ((Game_80065AA8 *)Game_work)->x18 = ((Save_80065AA8 *)D_800B5DB0)->x18;
-    ((Game_80065AA8 *)Game_work)->x1A = ((Save_80065AA8 *)D_800B5DB0)->x1A;
-    ((Game_80065AA8 *)Game_work)->time = ((Save_80065AA8 *)D_800B5DB0)->time;
-    ((Game_80065AA8 *)Game_work)->x1C = ((Save_80065AA8 *)D_800B5DB0)->x1C;
-    ((Game_80065AA8 *)Game_work)->x20 = ((Save_80065AA8 *)D_800B5DB0)->x20;
-    ((Game_80065AA8 *)Game_work)->x24 = ((Save_80065AA8 *)D_800B5DB0)->x24;
-    ((Game_80065AA8 *)Game_work)->x28 = ((Save_80065AA8 *)D_800B5DB0)->x28;
-    ((Game_80065AA8 *)Game_work)->x2C = ((Save_80065AA8 *)D_800B5DB0)->x2C;
-    ((Game_80065AA8 *)Game_work)->x30 = ((Save_80065AA8 *)D_800B5DB0)->x30;
-    ((Game_80065AA8 *)Game_work)->x34 = ((Save_80065AA8 *)D_800B5DB0)->x34;
-    ((Game_80065AA8 *)Game_work)->x38 = ((Save_80065AA8 *)D_800B5DB0)->x38;
-    ((Game_80065AA8 *)Game_work)->x3C = ((Save_80065AA8 *)D_800B5DB0)->x3C;
-    ((Game_80065AA8 *)Game_work)->x40 = ((Save_80065AA8 *)D_800B5DB0)->x40;
-    ((Game_80065AA8 *)Game_work)->x42 = ((Save_80065AA8 *)D_800B5DB0)->x42;
-    ((Game_80065AA8 *)Game_work)->x44 = ((Save_80065AA8 *)D_800B5DB0)->x44;
-    ((Game_80065AA8 *)Game_work)->x46 = ((Save_80065AA8 *)D_800B5DB0)->x46;
-    ((Game_80065AA8 *)Game_work)->x48 = ((Save_80065AA8 *)D_800B5DB0)->x48;
-    ((Game_80065AA8 *)Game_work)->x4A = ((Save_80065AA8 *)D_800B5DB0)->x4A;
-    ((Game_80065AA8 *)Game_work)->x4C = ((Save_80065AA8 *)D_800B5DB0)->x4C;
-    ((Game_80065AA8 *)Game_work)->x50 = D_800C356E = ((Save_80065AA8 *)D_800B5DB0)->x50;
-    ((Game_80065AA8 *)Game_work)->x51 = D_800C356F = ((Save_80065AA8 *)D_800B5DB0)->x51;
-    ((Game_80065AA8 *)Game_work)->x52 = ((Save_80065AA8 *)D_800B5DB0)->x52;
-    ((Game_80065AA8 *)Game_work)->x53 = ((Save_80065AA8 *)D_800B5DB0)->x53;
-    ((Game_80065AA8 *)Game_work)->x60 = ((Save_80065AA8 *)D_800B5DB0)->x60;
-    ((Game_80065AA8 *)Game_work)->x78 = ((Save_80065AA8 *)D_800B5DB0)->x78;
-    ((Game_80065AA8 *)Game_work)->x79 = ((Save_80065AA8 *)D_800B5DB0)->x79;
-    ((Game_80065AA8 *)Game_work)->x7A = ((Save_80065AA8 *)D_800B5DB0)->x7A;
-    ((Game_80065AA8 *)Game_work)->x7B = ((Save_80065AA8 *)D_800B5DB0)->x7B;
-    ((Game_80065AA8 *)Game_work)->x7C = ((Save_80065AA8 *)D_800B5DB0)->x7C;
-    ((Game_80065AA8 *)Game_work)->x7D = ((Save_80065AA8 *)D_800B5DB0)->x7D;
-    ((Game_80065AA8 *)Game_work)->x62 = ((Save_80065AA8 *)D_800B5DB0)->x62;
-    ((Game_80065AA8 *)Game_work)->x64 = ((Save_80065AA8 *)D_800B5DB0)->x64;
+    ((Game_80065AA8 *)Game_work)->x10 = ((Save_80065AA8 *)Io_buf)->x10;
+    ((Game_80065AA8 *)Game_work)->x14 = ((Save_80065AA8 *)Io_buf)->x14;
+    ((Game_80065AA8 *)Game_work)->x18 = ((Save_80065AA8 *)Io_buf)->x18;
+    ((Game_80065AA8 *)Game_work)->x1A = ((Save_80065AA8 *)Io_buf)->x1A;
+    ((Game_80065AA8 *)Game_work)->time = ((Save_80065AA8 *)Io_buf)->time;
+    ((Game_80065AA8 *)Game_work)->x1C = ((Save_80065AA8 *)Io_buf)->x1C;
+    ((Game_80065AA8 *)Game_work)->x20 = ((Save_80065AA8 *)Io_buf)->x20;
+    ((Game_80065AA8 *)Game_work)->x24 = ((Save_80065AA8 *)Io_buf)->x24;
+    ((Game_80065AA8 *)Game_work)->x28 = ((Save_80065AA8 *)Io_buf)->x28;
+    ((Game_80065AA8 *)Game_work)->x2C = ((Save_80065AA8 *)Io_buf)->x2C;
+    ((Game_80065AA8 *)Game_work)->x30 = ((Save_80065AA8 *)Io_buf)->x30;
+    ((Game_80065AA8 *)Game_work)->x34 = ((Save_80065AA8 *)Io_buf)->x34;
+    ((Game_80065AA8 *)Game_work)->x38 = ((Save_80065AA8 *)Io_buf)->x38;
+    ((Game_80065AA8 *)Game_work)->x3C = ((Save_80065AA8 *)Io_buf)->x3C;
+    ((Game_80065AA8 *)Game_work)->x40 = ((Save_80065AA8 *)Io_buf)->x40;
+    ((Game_80065AA8 *)Game_work)->x42 = ((Save_80065AA8 *)Io_buf)->x42;
+    ((Game_80065AA8 *)Game_work)->x44 = ((Save_80065AA8 *)Io_buf)->x44;
+    ((Game_80065AA8 *)Game_work)->x46 = ((Save_80065AA8 *)Io_buf)->x46;
+    ((Game_80065AA8 *)Game_work)->x48 = ((Save_80065AA8 *)Io_buf)->x48;
+    ((Game_80065AA8 *)Game_work)->x4A = ((Save_80065AA8 *)Io_buf)->x4A;
+    ((Game_80065AA8 *)Game_work)->x4C = ((Save_80065AA8 *)Io_buf)->x4C;
+    ((Game_80065AA8 *)Game_work)->x50 = Area_change_stage_no = ((Save_80065AA8 *)Io_buf)->x50;
+    ((Game_80065AA8 *)Game_work)->x51 = Area_change_area_no = ((Save_80065AA8 *)Io_buf)->x51;
+    ((Game_80065AA8 *)Game_work)->x52 = ((Save_80065AA8 *)Io_buf)->x52;
+    ((Game_80065AA8 *)Game_work)->x53 = ((Save_80065AA8 *)Io_buf)->x53;
+    ((Game_80065AA8 *)Game_work)->x60 = ((Save_80065AA8 *)Io_buf)->x60;
+    ((Game_80065AA8 *)Game_work)->x78 = ((Save_80065AA8 *)Io_buf)->x78;
+    ((Game_80065AA8 *)Game_work)->x79 = ((Save_80065AA8 *)Io_buf)->x79;
+    ((Game_80065AA8 *)Game_work)->x7A = ((Save_80065AA8 *)Io_buf)->x7A;
+    ((Game_80065AA8 *)Game_work)->x7B = ((Save_80065AA8 *)Io_buf)->x7B;
+    ((Game_80065AA8 *)Game_work)->x7C = ((Save_80065AA8 *)Io_buf)->x7C;
+    ((Game_80065AA8 *)Game_work)->x7D = ((Save_80065AA8 *)Io_buf)->x7D;
+    ((Game_80065AA8 *)Game_work)->x62 = ((Save_80065AA8 *)Io_buf)->x62;
+    ((Game_80065AA8 *)Game_work)->x64 = ((Save_80065AA8 *)Io_buf)->x64;
     *(u16 *)&((Game_80065AA8 *)Game_work)->x64 = 0;
     if (((u8 *)Game_work)[0x66] >= 0x18) {
         ((u8 *)Game_work)[0x66] = 0;
@@ -890,17 +890,17 @@ void func_80065AA8(void)
     if (((u8 *)Game_work)[0x67] >= 6) {
         ((u8 *)Game_work)[0x67] = 0;
     }
-    D_800C3560 = D_800B5F70;
-    D_800C3570 = 2;
-    D_800C356D = 0;
-    ((Game_80065AA8 *)Game_work)->x54 = ((Save_80065AA8 *)D_800B5DB0)->x54;
-    ((Game_80065AA8 *)Game_work)->x55 = ((Save_80065AA8 *)D_800B5DB0)->x55;
-    ((Game_80065AA8 *)Game_work)->x56 = ((Save_80065AA8 *)D_800B5DB0)->x56;
-    ((Game_80065AA8 *)Game_work)->x58 = ((Save_80065AA8 *)D_800B5DB0)->x58;
-    ((Game_80065AA8 *)Game_work)->x59 = ((Save_80065AA8 *)D_800B5DB0)->x59;
-    ((Game_80065AA8 *)Game_work)->x5A = ((Save_80065AA8 *)D_800B5DB0)->x5A;
-    ((Game_80065AA8 *)Game_work)->x5B = ((Save_80065AA8 *)D_800B5DB0)->x5B;
-    D_800C356A = D_800B5F78;
+    Area_change_pos = D_800B5F70;
+    Area_change_fade_in = 2;
+    Area_change_pos_from_list = 0;
+    ((Game_80065AA8 *)Game_work)->x54 = ((Save_80065AA8 *)Io_buf)->x54;
+    ((Game_80065AA8 *)Game_work)->x55 = ((Save_80065AA8 *)Io_buf)->x55;
+    ((Game_80065AA8 *)Game_work)->x56 = ((Save_80065AA8 *)Io_buf)->x56;
+    ((Game_80065AA8 *)Game_work)->x58 = ((Save_80065AA8 *)Io_buf)->x58;
+    ((Game_80065AA8 *)Game_work)->x59 = ((Save_80065AA8 *)Io_buf)->x59;
+    ((Game_80065AA8 *)Game_work)->x5A = ((Save_80065AA8 *)Io_buf)->x5A;
+    ((Game_80065AA8 *)Game_work)->x5B = ((Save_80065AA8 *)Io_buf)->x5B;
+    Area_change_heading = D_800B5F78;
 }
 
 /* Clears the three running sums. */
@@ -921,8 +921,8 @@ void func_80065AA8(void)
     }
 /* Checks every checksum of the loaded save buffer: 0 when it is sound, 3 when it is damaged. */
 s32 func_80065E08(void) {
-    extern u32 D_800B5DB0[];
-    u32 *save = D_800B5DB0;
+    extern u32 Io_buf[];
+    u32 *save = Io_buf;
     u32 sum[3];
     u32 i;
     u32 word;
@@ -1022,8 +1022,8 @@ void func_800664BC(void)
     typedef struct { u8 pad0[0xC]; s32 time; u8 pad10[0xC]; s32 x1C, x20, x24, x28, x2C, x30, x34, x38, x3C; u16 x40, x42, x44, x46, x48, x4A; s32 x4C; u16 x50; u8 pad52[8]; u8 x5A; u8 pad5B[5]; u16 x60, x62; s32 x64; u8 pad68[0x10]; s8 x78, x79, x7A, x7B, x7C, x7D; u8 pad7E[4]; s8 x82; } Game_800664BC;
     typedef struct { u8 pad0[0x15]; u8 x15; } Sys_800664BC;
     extern Game_800664BC Game_work;
-    extern Sys_800664BC D_800C3558;
-    extern u8 D_800C3570;
+    extern Sys_800664BC Area_change_work;
+    extern u8 Area_change_fade_in;
     s32 options;
     Sys_800664BC *sys;
 
@@ -1032,7 +1032,7 @@ void func_800664BC(void)
     Game_work.x7A = -1;
     Game_work.x5A = 1;
     options = Game_work.x82;
-    sys = &D_800C3558;
+    sys = &Area_change_work;
     Game_work.time = 0;
     Game_work.x1C = 0;
     Game_work.x20 = 0;
@@ -1057,9 +1057,9 @@ void func_800664BC(void)
     Game_work.x62 = 0;
     Game_work.x64 = 0;
     if (!(options & 0x80) && Game_work.x50 != 0) {
-        D_800C3570 = 2;
+        Area_change_fade_in = 2;
     } else {
-        D_800C3570 = 0xFF;
+        Area_change_fade_in = 0xFF;
     }
     sys->x15 = 1;
 }

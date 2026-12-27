@@ -10,13 +10,13 @@ void func_800665FC(s32 arg)
     extern s8 D_80098914[];
     extern u16 D_80098918[];
     extern u16 D_8009891A[];
-    extern u16 D_800C0C26;
-    extern u16 D_800C0C2A;
+    extern u16 Pad_held;
+    extern u16 Pad_pressed;
     extern void (*D_8008FD10[])();
 
     D_80098912[0] = arg;
-    D_8009891A[0] = D_800C0C2A;
-    D_80098918[0] = D_800C0C26;
+    D_8009891A[0] = Pad_pressed;
+    D_80098918[0] = Pad_held;
     D_8008FD10[D_80098914[0]](D_80098910);
 }
 

@@ -224,8 +224,8 @@ void func_8010D7E8(UpdateActor *arg0) {
     work[9] = 0;
 }
 
-extern NpcActor *D_800B5334;
-extern s32 D_800A396C;
+extern NpcActor *Player_examine_obj;
+extern s32 Camera_pitch;
 extern ActorFixed D_8012BA20;
 s32 Vec_heading(ActorVector *, ActorVector *);
 void Camera_shot_start(ActorFixed *, s32, s32, s32);
@@ -236,7 +236,7 @@ s32 func_8010D8A4(UpdateActor *update) {
     NpcActor *actor = (NpcActor *)update;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
-    if (D_800B5334 == actor) {
+    if (Player_examine_obj == actor) {
         actor->targetAngle = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         player->flags &= ~2;
         player->xBD |= 0x40;
@@ -244,7 +244,7 @@ s32 func_8010D8A4(UpdateActor *update) {
         D_8012BA20.x = actor->head.x;
         D_8012BA20.y = actor->head.y - 0x20;
         D_8012BA20.z = actor->head.z;
-        Camera_shot_start(&D_8012BA20, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, D_800A396C);
+        Camera_shot_start(&D_8012BA20, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -254,7 +254,7 @@ extern void (*D_801251B8[])(UpdateActor *);
 void func_8010D9D4(UpdateActor *arg0) {
     arg0->x15E = 0x4210;
     if (arg0->flags & 2) {
-        func_8002C8CC(arg0, 0x30, 0x200, 0);
+        Shadow_queue_obj(arg0, 0x30, 0x200, 0);
     }
     D_801251B8[arg0->pad3[0]](arg0);
     if (arg0->step != 0) {
@@ -313,7 +313,7 @@ void func_8010DAE0(u8 *work) {
     work[8]++;
 }
 
-extern u8 D_800B526D;
+extern u8 Player_status_flag;
 extern s16 D_8012BA30;
 
 /* When this actor is the talk partner, frame the player and start talking. */
@@ -321,14 +321,14 @@ void func_8010DBF4(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed target;
 
-    if ((u8 *)D_800B5334 == (u8 *)actor) {
-        D_800B5334 = 0;
+    if ((u8 *)Player_examine_obj == (u8 *)actor) {
+        Player_examine_obj = 0;
         player[0] &= 0xFD;
-        D_800B526D |= 0x80;
+        Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
         target.z = M2C_FIELD(actor, s16 *, 0x184);
-        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
+        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         D_8012BA30 = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
         actor->routine = 2;
@@ -428,11 +428,11 @@ void func_8010DE88(UpdateActor *actor) {
     }
 }
 
-extern s8 D_800987B0;
+extern s8 Talk_work;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010DF30(UpdateActor *arg0) {
-    if (D_800987B0 == 0) {
+    if (Talk_work == 0) {
         Camera_shot_end();
         Obj_anim_set(arg0, 1, 0);
         arg0->routine += 1;
@@ -450,7 +450,7 @@ void func_8010DF94(UpdateActor *actor) {
     if (turn == 0 && Camera_in_move() == 0) {
         Obj_anim_set(actor, 0, 0);
         actor->step = 0;
-        D_800B526D &= 0x7F;
+        Player_status_flag &= 0x7F;
         player[0] |= 2;
         actor->routine = 1;
     } else {
@@ -463,7 +463,7 @@ extern s32 (*D_801251E0[])();
 void func_8010E048(UpdateActor *actor) {
     actor->x15E = 0x4210;
     if (actor->flags & 2) {
-        func_8002C8CC(actor, 0x30, 0x200, 0);
+        Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
     D_801251E0[actor->pad3[0] & 0xF](actor);
     if (actor->padA[1] != 0) {
@@ -484,14 +484,14 @@ void func_8010E11C(UpdateActor *actor) {
     u8 *player = (u8 *)&Player_work;
     ActorFixed target;
 
-    if ((u8 *)D_800B5334 == (u8 *)actor) {
-        D_800B5334 = 0;
+    if ((u8 *)Player_examine_obj == (u8 *)actor) {
+        Player_examine_obj = 0;
         player[0] &= 0xFD;
-        D_800B526D |= 0x80;
+        Player_status_flag |= 0x80;
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = M2C_FIELD(actor, s16 *, 0x182) - 0x20;
         target.z = M2C_FIELD(actor, s16 *, 0x184);
-        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, D_800A396C);
+        Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(player + 0x14), &actor->pos) + 0x800, Camera_pitch);
         Obj_anim_set(actor, 1, 0);
         D_8012BA38 = Vec_heading(&actor->pos, (ActorVector *)(player + 0x14));
         actor->routine = 2;

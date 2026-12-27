@@ -29,9 +29,9 @@ void Swing_Camera2(s32 strength, u32 near, u32 far, void *point) {
 }
 
 /* Adds a camera command (a pointer to its number) to the eight-slot queue. Returns 0 if it is full.
-   func_80039A60 never moves the queue's head, so only one entry is safe; func_80039A38, the one
+   Camera_command_run never moves the queue's head, so only one entry is safe; Camera_command_set, the one
    caller, empties the queue first. */
-s32 func_800399EC(s32 command) {
+s32 Camera_command_push(s32 command) {
     extern s32 D_80097D6C;
     extern u32 D_80097D70;
     extern s32 D_8009869C[];

@@ -58,7 +58,7 @@ void func_8005C0E4(u32 value, u8 *out) {
 /* Starts one of three kinds of message window for an entry of the message table. */
 void func_8005C150(s32 entry, u32 kind, s32 value, void *arg) {
     extern u16 D_8008AF40[];
-    extern s32 D_8008CACC[];
+    extern s32 Moji_script_tbl[];
     extern s32 D_8008CAD0[];
     extern s32 D_8008CAD4[];
     extern u8 D_80098830;
@@ -75,7 +75,7 @@ void func_8005C150(s32 entry, u32 kind, s32 value, void *arg) {
         MojiTaskExec(arg, D_8008CAD4[D_8008AF40[entry]], 0xFF);
         break;
     case 2:
-        MojiTaskExec(arg, D_8008CACC[D_8008AF40[entry]], 0xFF);
+        MojiTaskExec(arg, Moji_script_tbl[D_8008AF40[entry]], 0xFF);
         break;
     }
 }

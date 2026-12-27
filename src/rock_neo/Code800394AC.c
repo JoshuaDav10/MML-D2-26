@@ -3,8 +3,8 @@
 /* Keep these routines in link order. */
 /* Ends the player's aiming view: starts a move back to distance 0x200, pitch 0x30 and height 0x96,
    keeping the angle. With no aiming view on, sets distance and pitch and lets any move jump to its
-   end. It does not end the far zoom: zoomStep stays set, and func_80038894 goes on running it. */
-void func_800394AC(void) {
+   end. It does not end the far zoom: zoomStep stays set, and Camera_run goes on running it. */
+void Camera_aim_off(void) {
     typedef struct { s32 x, y, z, pad; } Vector_800394AC;
     typedef struct {
         u8 active;          /* 00 */

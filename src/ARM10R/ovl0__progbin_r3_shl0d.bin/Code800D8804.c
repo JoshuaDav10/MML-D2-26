@@ -8,8 +8,8 @@ void func_800D8804(u8 *work) {
 }
 
 extern u8 Player_work[];
-void func_800354E0();
-s32 func_800375D4(void *, s32);
+void Homing_slot_free();
+s32 Weapon_attack_get(void *, s32);
 void func_800D8AB8();
 void Obj_model_set();
 void func_800D8D08();
@@ -26,7 +26,7 @@ void func_800D8840(u8 *shot)
     u8 level;
     u8 i;
 
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     shot[8] = 1;
     shot[9] = 0;
     shot[0xA] = 0;
@@ -42,7 +42,7 @@ void func_800D8840(u8 *shot)
     shot[0xBE] = W_800D9260[level];
     shot[0xBF] = W_800D9258[level];
     *(s32 *)(shot + 0xC0) = W_800D9268[level];
-    *(s32 *)(shot + 0xC4) = func_800375D4(Player_work, 0xD);
+    *(s32 *)(shot + 0xC4) = Weapon_attack_get(Player_work, 0xD);
     *(s32 *)(shot + 0xC8) = W_800D9288[level];
     func_800D8AB8(shot);
     *(s32 *)(shot + 0xB4) = 0x2808080;
@@ -112,7 +112,7 @@ s32 func_800D8A6C(void) {
 #include "stage_a3_vec.h"
 extern u16 Player_heading;
 extern A3SVec D_800B5578;
-s32 func_80039B80();
+s32 Camera_aim_pitch();
 void RotMatrixYXZ();
 void ScaleMatrix();
 void ApplyMatrix();
@@ -123,7 +123,7 @@ void func_800D8AB8(u8 *shot)
     A3Vec scale;
     A3SVec rotation, base;
 
-    rotation.x = func_80039B80();
+    rotation.x = Camera_aim_pitch();
     rotation.y = Player_heading & 0xFFF;
     rotation.z = (*(u16 *)0x1F800002 & 0xF) << 8;
     RotMatrixYXZ(&rotation, shot + 0x8C);

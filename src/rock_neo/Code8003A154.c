@@ -81,7 +81,7 @@ s32 Camera_angle_gap(s32 angle) {
 }
 
 /* Like Camera_return, but the move starts from the last view drawn (D_80098678 onward, rewritten each
-   time func_80037FB4 builds the view) instead of the game camera's own values. Used after a scripted
+   time Camera_orbit_build builds the view) instead of the game camera's own values. Used after a scripted
    camera: a blend from its last view back behind the player. */
 void Camera_return_from_last(void) {
     typedef struct { s32 x, y, z, pad; } Vector_8003A264;

@@ -16,7 +16,7 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
         s32 anim_tbl; /* goes to 0x90 of the object: the table of animation steps */
     } Entry_8002FA38;
     extern s32 D_87654321;
-    void func_80017684();
+    void Mem_copy_words();
     s32 Obj_class_from_id();
     s32 count;
     s32 kind;
@@ -37,7 +37,7 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
                 switch (kind) {
                 case 0x20:
                 case 0x40:
-                    func_80017684(entry->model + 0x10, object + 0xF8, 0x18);
+                    Mem_copy_words(entry->model + 0x10, object + 0xF8, 0x18);
                     *(s32 *)(object + 0x9C) = entry->motion[0];
                     *(s32 **)(object + 0xA0) = entry->motion + 1;
                     *(s32 *)(object + 0x88) = entry->model;
@@ -65,9 +65,9 @@ s32 func_8002FA38(u8 *object, s32 *list, u8 *variant) {
 /* Closes every live work slot whose model data lies below 0x80190000, the memory
    that is about to be loaded over. */
 void func_8002FBF4(void) {
-    extern u8 D_8009F108[], D_800C3580[], D_800BFB20[], D_8009CF88[];
+    extern u8 Actor_pool[], D_800C3580[], D_800BFB20[], Shot_pool[];
     extern u8 D_800A3B40[], D_800BF118[];
-    extern s32 D_800987E8, D_80098B20, D_800989F0, D_800987CC, D_800989CC;
+    extern s32 Actor_live_bits, Big_actor_live_bits, D_800989F0, Shot_live_bits, Small_obj_live_bits;
     extern s32 D_80098838[];
     void func_80052528();
     void Actor_free();
@@ -82,8 +82,8 @@ void func_8002FBF4(void) {
     s32 i;
     s32 j;
 
-    object = D_8009F108; /* actors */
-    flags = D_800987E8;
+    object = Actor_pool; /* actors */
+    flags = Actor_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x3c0) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
@@ -92,7 +92,7 @@ void func_8002FBF4(void) {
     }
 
     object = D_800C3580; /* big actors */
-    flags = D_80098B20;
+    flags = Big_actor_live_bits;
     for (i = 0; i < 4; i++, object += 0x5a4) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
@@ -109,8 +109,8 @@ void func_8002FBF4(void) {
         }
     }
 
-    object = D_8009CF88; /* shots */
-    flags = D_800987CC;
+    object = Shot_pool; /* shots */
+    flags = Shot_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x10c) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
             func_80052528(object);
@@ -129,7 +129,7 @@ void func_8002FBF4(void) {
     }
 
     object = D_800BF118; /* small objects */
-    flags = D_800989CC;
+    flags = Small_obj_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x50) {
         if ((flags << i) < 0 && *(u32 *)(object + 0x14) < 0x80190000) {
             func_80052528(object);

@@ -60,7 +60,7 @@ struct ACTOR_WORK;
 s32 func_80048E6C(u8 *);
 void Obj_anim_set(void *, s32, s32);
 void Obj_anim_step(UpdateActor *);
-void func_8002C8CC(UpdateActor *, s32, s32, s32);
+void Shadow_queue_obj(UpdateActor *, s32, s32, s32);
 void func_80051B68(UpdateActor *, s32, s32, s32);
 
 static inline void saveActorPose(UpdateActor *actor) {
@@ -85,7 +85,7 @@ static inline void finishActorUpdate(UpdateActor *actor, UpdateState *state, Act
         Obj_anim_step(actor);
     }
     if (actor->flags & 2) {
-        func_8002C8CC(actor, params->a, params->b, params->c);
+        Shadow_queue_obj(actor, params->a, params->b, params->c);
     }
     /* Passing a conditional expression here changes the branch layout. */
     if (state->flags & 2) {

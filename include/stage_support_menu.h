@@ -15,7 +15,7 @@ typedef struct {
     s16 x08;
     s16 timer;                     /* 0x0A, frames left of a move */
     SupportVec eye;                /* 0x0C, the camera now */
-    s32 view_x, view_y, view_z;    /* 0x1C, given to func_80023728 with it */
+    s32 view_x, view_y, view_z;    /* 0x1C, given to Map_fixed_model_draw with it */
     SupportVec from_eye;           /* 0x28, where a camera move starts */
     s32 from_x, from_y, from_z;    /* 0x38 */
     SupportVec to_eye;             /* 0x44, where it ends */
@@ -34,12 +34,12 @@ typedef struct {
     s16 x9C;
 } SupportMenu;
 
-/* This file declares D_801DC208 as one byte, so the structure is reached
+/* This file declares Support_menu_work as one byte, so the structure is reached
    through a cast. The original changed a field in place through its address,
    which the compiler does for a member of a declared structure and for an
    array element, not for a cast one: SUPPORT_CELL is the array form. */
-#define SUPPORT_MENU (*(SupportMenu *)&D_801DC208)
+#define SUPPORT_MENU (*(SupportMenu *)&Support_menu_work)
 #define SUPPORT_CELL(type, field) \
-    (((type *)&D_801DC208)[(u32)&((SupportMenu *)0)->field / sizeof(type)])
+    (((type *)&Support_menu_work)[(u32)&((SupportMenu *)0)->field / sizeof(type)])
 
 #endif

@@ -21,8 +21,8 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
  * keeps half of it at 0x4C, copies the start position, then sounds 0x122.
  */
 void func_800D8854(u8 *shot) {
-    void func_800354E0();
-    s32 func_80039B80();
+    void Homing_slot_free();
+    s32 Camera_aim_pitch();
     void RotMatrixYXZ();
     void ApplyMatrix();
     void Sound_call2();
@@ -36,11 +36,11 @@ void func_800D8854(u8 *shot) {
 
     shot[0] |= 2;
     shot[6] |= 0x20;
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     *(u8 **)(shot + 0x78) = W_800D8E18;
-    angle.x = func_80039B80();
+    angle.x = Camera_aim_pitch();
     angle.y = *(u16 *)(shot + 0x64) & 0xFFF;
     angle.z = 0;
     RotMatrixYXZ(&angle, &matrix);
@@ -84,7 +84,7 @@ void func_800D8854(u8 *shot) {
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
 s32 Shot_hit_check();
-s32 func_80037634(void *, s32);
+s32 Weapon_range_get(void *, s32);
 void Pl_shot_free();
 void Swing_Camera2();
 void func_800D8C6C();
@@ -111,7 +111,7 @@ void func_800D8A7C(u8 *shot)
     }
     life = shot[0xB];
     shot[0xB] = life + 1;
-    if (life < func_80037634(Player_work, 3)) {
+    if (life < Weapon_range_get(Player_work, 3)) {
         if (shot[0xB] & 1) {
             shot[0x96] = 0xA0;
             shot[0x97] = 0x60;
@@ -171,14 +171,14 @@ void func_800D8CF4(u8 *obj) {
     }
 }
 
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
 /* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
 void func_800D8D5C(u8 *shot)
 {
     s32 type = *(u16 *)(shot + 0x98);
-    s32 color = func_800375D4(Player_work, 3);
+    s32 color = Weapon_attack_get(Player_work, 3);
 
     if (*(s8 *)(shot + 0xC) != 0) {
         Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);

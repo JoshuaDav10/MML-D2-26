@@ -44,7 +44,7 @@ void func_80051BE4(void) {
     extern Attack_80051BE4 *D_80098894;
     extern Object_80051BE4 **D_80098898;
     /* The body of a stand-in object. The object starts 0x14 bytes below, at an address without a link name. */
-    extern Body_80051BE4 D_8009A784;
+    extern Body_80051BE4 Hit_stand_in_body;
     extern Attack_80051BE4 D_800BC058[];
     extern Object_80051BE4 *D_800BC360[];
     s32 func_80051F08();
@@ -86,39 +86,39 @@ void func_80051BE4(void) {
                 break;
             case 4:
             case 6:
-                D_8009A784.pos.x = D_8009A784.lastPos.x = entry->object->from.x;
-                D_8009A784.pos.y = D_8009A784.lastPos.y = entry->object->from.y;
-                D_8009A784.pos.z = D_8009A784.lastPos.z = entry->object->from.z;
-                D_8009A784.fixed.x = D_8009A784.lastFixed.x = D_8009A784.pos.x << 16;
-                D_8009A784.fixed.y = D_8009A784.lastFixed.y = D_8009A784.pos.y << 16;
-                D_8009A784.fixed.z = D_8009A784.lastFixed.z = D_8009A784.pos.z << 16;
-                D_8009A784.turn.x = 0;
-                D_8009A784.turn.y = 0;
-                D_8009A784.turn.z = 0;
-                D_8009A784.speed.x = 0;
-                D_8009A784.speed.y = 0;
-                D_8009A784.speed.z = 0;
-                D_8009A784.shape = entry->object->shape;
-                D_8009A784.model = entry->object->model;
-                hit = func_80052970((u8 *)&D_8009A784 - 0x14, *target, -1, 1);
+                Hit_stand_in_body.pos.x = Hit_stand_in_body.lastPos.x = entry->object->from.x;
+                Hit_stand_in_body.pos.y = Hit_stand_in_body.lastPos.y = entry->object->from.y;
+                Hit_stand_in_body.pos.z = Hit_stand_in_body.lastPos.z = entry->object->from.z;
+                Hit_stand_in_body.fixed.x = Hit_stand_in_body.lastFixed.x = Hit_stand_in_body.pos.x << 16;
+                Hit_stand_in_body.fixed.y = Hit_stand_in_body.lastFixed.y = Hit_stand_in_body.pos.y << 16;
+                Hit_stand_in_body.fixed.z = Hit_stand_in_body.lastFixed.z = Hit_stand_in_body.pos.z << 16;
+                Hit_stand_in_body.turn.x = 0;
+                Hit_stand_in_body.turn.y = 0;
+                Hit_stand_in_body.turn.z = 0;
+                Hit_stand_in_body.speed.x = 0;
+                Hit_stand_in_body.speed.y = 0;
+                Hit_stand_in_body.speed.z = 0;
+                Hit_stand_in_body.shape = entry->object->shape;
+                Hit_stand_in_body.model = entry->object->model;
+                hit = func_80052970((u8 *)&Hit_stand_in_body - 0x14, *target, -1, 1);
                 break;
             case 5:
             case 7:
-                D_8009A784.pos.x = D_8009A784.lastPos.x = entry->object->from.x;
-                D_8009A784.pos.y = D_8009A784.lastPos.y = entry->object->from.y;
-                D_8009A784.pos.z = D_8009A784.lastPos.z = entry->object->from.z;
-                D_8009A784.fixed.x = D_8009A784.lastFixed.x = D_8009A784.pos.x << 16;
-                D_8009A784.fixed.y = D_8009A784.lastFixed.y = D_8009A784.pos.y << 16;
-                D_8009A784.fixed.z = D_8009A784.lastFixed.z = D_8009A784.pos.z << 16;
-                D_8009A784.turn.x = 0;
-                D_8009A784.turn.y = 0;
-                D_8009A784.turn.z = 0;
-                D_8009A784.speed.x = 0;
-                D_8009A784.speed.y = 0;
-                D_8009A784.speed.z = 0;
-                D_8009A784.shape = entry->object->shape;
-                D_8009A784.model = entry->object->model;
-                hit = func_80051F08((u8 *)&D_8009A784 - 0x14, *target, entry->object, -1, size, 1);
+                Hit_stand_in_body.pos.x = Hit_stand_in_body.lastPos.x = entry->object->from.x;
+                Hit_stand_in_body.pos.y = Hit_stand_in_body.lastPos.y = entry->object->from.y;
+                Hit_stand_in_body.pos.z = Hit_stand_in_body.lastPos.z = entry->object->from.z;
+                Hit_stand_in_body.fixed.x = Hit_stand_in_body.lastFixed.x = Hit_stand_in_body.pos.x << 16;
+                Hit_stand_in_body.fixed.y = Hit_stand_in_body.lastFixed.y = Hit_stand_in_body.pos.y << 16;
+                Hit_stand_in_body.fixed.z = Hit_stand_in_body.lastFixed.z = Hit_stand_in_body.pos.z << 16;
+                Hit_stand_in_body.turn.x = 0;
+                Hit_stand_in_body.turn.y = 0;
+                Hit_stand_in_body.turn.z = 0;
+                Hit_stand_in_body.speed.x = 0;
+                Hit_stand_in_body.speed.y = 0;
+                Hit_stand_in_body.speed.z = 0;
+                Hit_stand_in_body.shape = entry->object->shape;
+                Hit_stand_in_body.model = entry->object->model;
+                hit = func_80051F08((u8 *)&Hit_stand_in_body - 0x14, *target, entry->object, -1, size, 1);
                 break;
             }
             if (hit != 0) {
@@ -319,13 +319,13 @@ s32 func_80051F08(void *arg0, void *arg1, void *owner, s32 index, s32 damage, s3
 /* Runs func_80052644 on every player, large actor, vehicle and small actor whose in-use bit is set. */
 void func_80052528(void *arg) {
     extern s32 D_8009888C;
-    extern s32 D_800987E8;
-    extern s32 D_80098B20;
-    extern s32 D_800987CC;
+    extern s32 Actor_live_bits;
+    extern s32 Big_actor_live_bits;
+    extern s32 Shot_live_bits;
     extern u8 Player_work[];
-    extern u8 D_8009F108[];
+    extern u8 Actor_pool[];
     extern u8 D_800C3580[];
-    extern u8 D_8009CF88[];
+    extern u8 Shot_pool[];
     void func_80052644();
     u8 *actor;
     s32 used;
@@ -338,22 +338,22 @@ void func_80052528(void *arg) {
             func_80052644(arg, actor);
         }
     }
-    actor = D_8009F108;
-    used = D_800987E8;
+    actor = Actor_pool;
+    used = Actor_live_bits;
     for (i = 0; i < 0x10; i++, actor += 0x3C0) {
         if ((used << i) < 0) {
             func_80052644(arg, actor);
         }
     }
     actor = D_800C3580;
-    used = D_80098B20;
+    used = Big_actor_live_bits;
     for (i = 0; i < 4; i++, actor += 0x5A4) {
         if ((used << i) < 0) {
             func_80052644(arg, actor);
         }
     }
-    actor = D_8009CF88;
-    used = D_800987CC;
+    actor = Shot_pool;
+    used = Shot_live_bits;
     for (i = 0; i < 0x20; i++, actor += 0x10C) {
         if ((used << i) < 0) {
             func_80052644(arg, actor);

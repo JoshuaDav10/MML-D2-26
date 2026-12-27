@@ -4,13 +4,13 @@
 /* Draws a disc and bands of textured quads around (x, y) whose texture is the frame buffer's own picture,
  * each band sampled closer to the centre than it is drawn (rising from `inner` towards `outer`), so the screen
  * looks bent like a shock wave. Drawn for shots of kind 0x33 in state 0xFE. */
-void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
+void Screen_ripple_draw(s32 x, s32 y, s32 inner, s32 outer)
 {
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_800272D0;
     typedef struct { u32 tag; u32 color; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad2; s16 x3, y3; u8 u3, v3; u16 pad3; } Quad_800272D0;
     extern s16 D_800BAEB0[];
-    extern s16 D_800BBCF8[];
-    extern u8 *D_80098934;
+    extern s16 Sin64_tbl[];
+    extern u8 *Draw_buf_now;
     extern s32 rsin();
     s32 cosine;
     s32 sine;
@@ -48,7 +48,7 @@ void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
             quad->tag = 0x9000000;
             quad->color = 0x2C808080;
             cosine = D_800BAEB0[(i + 1) * 4];
-            sine = D_800BBCF8[(i + 1) * 4];
+            sine = Sin64_tbl[(i + 1) * 4];
             quad->x0 = ((prevCos * lastRadius) >> 12) + x;
             quad->y0 = ((prevSin * lastRadius) >> 12) + y;
             quad->x1 = ((cosine * lastRadius) >> 12) + x;
@@ -90,8 +90,8 @@ void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
                                         v = ((sine * wave) >> 12) + y;
                                         if ((u32)v < limit) {
                                             quad->v3 = v;
-                                            ((Tag_800272D0 *)quad)->addr = ((Tag_800272D0 *)(D_80098934 + 0x78))->addr;
-                                            ((Tag_800272D0 *)(D_80098934 + 0x78))->addr = (u32)quad;
+                                            ((Tag_800272D0 *)quad)->addr = ((Tag_800272D0 *)(Draw_buf_now + 0x78))->addr;
+                                            ((Tag_800272D0 *)(Draw_buf_now + 0x78))->addr = (u32)quad;
                                         }
                                     }
                                 }
@@ -106,7 +106,7 @@ void func_800272D0(s32 x, s32 y, s32 inner, s32 outer)
 
 /* Draws one frame's players (both records), player shots, shots, effects, small objects, queued shadows and
  * queued sprites and lines, timing the passes with VSync. Does nothing while D_80098824 is set. */
-void func_80027678(void)
+void Obj_draw_non_actors(void)
 {
     s32 unused[2];
     extern s32 D_80098824;
@@ -120,41 +120,41 @@ void func_80027678(void)
     extern s32 D_800D9BF4;
     extern s32 D_800D9BF8;
     extern s32 VSync();
-    extern s32 func_80027F78();
-    extern void func_8002786C();
-    extern void func_80029A38();
-    extern void func_80029B10();
-    extern void func_80029B94();
-    extern void func_8002CB18();
-    extern void func_8002D50C();
+    extern s32 Pl_draw_setup();
+    extern void Pl_model_draw();
+    extern void Shot_draw_all();
+    extern void Effect_draw_all();
+    extern void Small_object_draw_all();
+    extern void Shadow_queue_draw();
+    extern void Prim_queue_draw();
 
     if (D_80098824 != 0) {
         return;
     }
     if (*(s8 *)Player_work & Player_work[6] & 2) {
-        if (func_80027F78(Player_work, D_8009BF88[*(u8 *)0x1F800000]) != 0) {
-            func_8002786C(Player_work, D_8009BF88[*(u8 *)0x1F800000]);
+        if (Pl_draw_setup(Player_work, D_8009BF88[*(u8 *)0x1F800000]) != 0) {
+            Pl_model_draw(Player_work, D_8009BF88[*(u8 *)0x1F800000]);
         }
     }
     if (*(s8 *)Player_work2 & Player_work2[6] & 2) {
-        if (func_80027F78(Player_work2, D_8009AE48[*(u8 *)0x1F800000]) != 0) {
-            func_8002786C(Player_work2, D_8009AE48[*(u8 *)0x1F800000]);
+        if (Pl_draw_setup(Player_work2, D_8009AE48[*(u8 *)0x1F800000]) != 0) {
+            Pl_model_draw(Player_work2, D_8009AE48[*(u8 *)0x1F800000]);
         }
     }
     *(s32 *)0x800D9BE4 = VSync(1);
-    func_80029A38();
+    Shot_draw_all();
     D_800D9BF0 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
-    func_80029B10();
+    Effect_draw_all();
     D_800D9BF4 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
-    func_80029B94();
+    Small_object_draw_all();
     D_800D9BF8 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
-    func_8002CB18();
+    Shadow_queue_draw();
     D_800D9BEC = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
-    func_8002D50C();
+    Prim_queue_draw();
     D_800D9BE8 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
 }
 
@@ -241,10 +241,10 @@ typedef struct {
 } Counts_8002786C;
 /* Draws a player's model into its own ordering table: five groups of meshes, each mesh placed with the matrix
  * and position of its bone. Bytes 0x171 and 0x170 of the record pick one of three lists of meshes. */
-void func_8002786C(Body_8002786C *body, u32 *order) {
+void Pl_model_draw(Body_8002786C *body, u32 *order) {
     /* Three tables in a row, reached from the nearest symbols below them. */
     extern Counts_8002786C D_80089888;
-    extern Models_8002786C D_800898D0;
+    extern Models_8002786C Obj_draw_tbl;
     void func_80027BE0();
     void func_80027D94();
     s32 unused[4];
@@ -264,20 +264,20 @@ void func_8002786C(Body_8002786C *body, u32 *order) {
     }
     for (part = 0, bone = 0; part < 5; part++) {
         count = D_80089888.rows[set][part];
-        *(u8 **)0x1F8000E8 = D_800898D0.rows[set][part];
+        *(u8 **)0x1F8000E8 = Obj_draw_tbl.rows[set][part];
         for (i = 0; i < count; i++) {
             gte_SetRotMatrix(0x1F800008);
-            gte_ldclmv(&body->joints[D_800898D0.bones[bone]].m[0][0]);
+            gte_ldclmv(&body->joints[Obj_draw_tbl.bones[bone]].m[0][0]);
             gte_rtir();
             gte_stclmv(0x1F8000C0);
-            gte_ldclmv(&body->joints[D_800898D0.bones[bone]].m[0][1]);
+            gte_ldclmv(&body->joints[Obj_draw_tbl.bones[bone]].m[0][1]);
             gte_rtir();
             gte_stclmv(0x1F8000C2);
-            gte_ldclmv(&body->joints[D_800898D0.bones[bone]].m[0][2]);
+            gte_ldclmv(&body->joints[Obj_draw_tbl.bones[bone]].m[0][2]);
             gte_rtir();
             gte_stclmv(0x1F8000C4);
             gte_SetRotMatrix(0x1F800008);
-            gte_ldv0(&body->offsets[D_800898D0.bones[bone]]);
+            gte_ldv0(&body->offsets[Obj_draw_tbl.bones[bone]]);
             gte_rtv0();
             gte_stlvnl(&move);
             *(s32 *)0x1F8000D4 = *(s32 *)0x1F80001C + move.x;
@@ -570,10 +570,10 @@ typedef struct { u32 clut; } Scratch_80027F78;
 /* Sets the colour and shade a player is drawn with (the colour pulses while either of two timers runs) and links
  * the player's own ordering table into the main one around the player's depth.
  * Returns 0, linking nothing, when the player is beyond the far limit. */
-s32 func_80027F78(Body_80027F78 *body, u32 *order) {
+s32 Pl_draw_setup(Body_80027F78 *body, u32 *order) {
     extern s32 D_8009834C;
     extern u8 Scene_work[];
-    extern s16 D_800BBCF8[];
+    extern s16 Sin64_tbl[];
     extern u8 D_800C0DC0[];
     extern u32 D_800A4D40[2][0x1000];
     s32 func_8005EBC4();
@@ -604,7 +604,7 @@ s32 func_80027F78(Body_80027F78 *body, u32 *order) {
         timer2 = func_8005EBD4();
         if (timer >= 0x5A || timer2 >= 0x5A || !(*(u16 *)0x1F800002 & 1)) {
             if (timer != 0) {
-                shade = (D_800BBCF8[(*(u16 *)0x1F800002 & 0x1F) * 2] >> 6) + 0xBF;
+                shade = (Sin64_tbl[(*(u16 *)0x1F800002 & 0x1F) * 2] >> 6) + 0xBF;
                 color = (shade << 8) | 0x24000000;
                 *(u32 *)0x1F8000E4 = (shade | color) | (shade << 16);
             }
@@ -1065,13 +1065,13 @@ void func_800289A0(Mesh_800289A0 *mesh) {
 
 /* Draws the visible big actors and actors, with func_8002831C in stage 0x17 (Game_work[0x50]) and func_80028F90
  * otherwise, and records how long each pool took. */
-void func_80028DE0(void)
+void Actor_draw_all(void)
 {
     typedef struct { u8 b[0x5A4]; } A_80028DE0;
     typedef struct { u8 b[0x3C0]; } B_80028DE0;
     extern s32 D_80098824;
     extern A_80028DE0 D_800C3580[];
-    extern B_80028DE0 D_8009F108[];
+    extern B_80028DE0 Actor_pool[];
     extern u8 Game_work[];
     extern s32 D_800D9BE4;
     extern s32 D_800D9BFC;
@@ -1105,7 +1105,7 @@ void func_80028DE0(void)
     i = 16;
     do {
         i -= 1;
-        actor = D_8009F108[i].b;
+        actor = Actor_pool[i].b;
         if ((s8)Game_work[0x50] == 0x17) {
             if (*(s8 *)actor & actor[6] & 2) {
                 func_8002831C(actor);
@@ -1534,13 +1534,13 @@ void func_80029608(Mesh_80029608 *mesh) {
     }
 }
 
-/* Calls the draw routine of every visible player shot and shot: flag bits 2..4 pick it from D_800898D0 (7 entries). */
-void func_80029A38(void)
+/* Calls the draw routine of every visible player shot and shot: flag bits 2..4 pick it from Obj_draw_tbl (7 entries). */
+void Shot_draw_all(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0x81]; u8 body[0x84]; } Object_80029A38;
-    extern void (*D_800898D0[])();
+    extern void (*Obj_draw_tbl[])();
     extern Object_80029A38 D_800BFB20[];
-    extern Object_80029A38 D_8009CF88[];
+    extern Object_80029A38 Shot_pool[];
     u32 i;
     Object_80029A38 *obj;
     s32 flags;
@@ -1549,23 +1549,23 @@ void func_80029A38(void)
         obj = &D_800BFB20[i];
         flags = obj->flags;
         if (flags & obj->mask & 2) {
-            D_800898D0[(flags & 0x1C) >> 2](obj->body, flags);
+            Obj_draw_tbl[(flags & 0x1C) >> 2](obj->body, flags);
         }
     }
     for (i = 0; i < 0x20; i++) {
-        obj = &D_8009CF88[i];
+        obj = &Shot_pool[i];
         flags = obj->flags;
         if (flags & obj->mask & 2) {
-            D_800898D0[(flags & 0x1C) >> 2](obj->body, flags);
+            Obj_draw_tbl[(flags & 0x1C) >> 2](obj->body, flags);
         }
     }
 }
 
-/* Calls the draw routine of every visible effect, picked from D_800898D0 (7 entries) by flag bits 2..4. */
-void func_80029B10(void)
+/* Calls the draw routine of every visible effect, picked from Obj_draw_tbl (7 entries) by flag bits 2..4. */
+void Effect_draw_all(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x34]; } Effect_80029B10;
-    extern void (*D_800898D0[])();
+    extern void (*Obj_draw_tbl[])();
     extern Effect_80029B10 D_800A3B40[];
     u32 i;
     Effect_80029B10 *effect;
@@ -1575,16 +1575,16 @@ void func_80029B10(void)
         effect = &D_800A3B40[i];
         flags = effect->flags;
         if (flags & effect->mask & 2) {
-            D_800898D0[(flags & 0x1C) >> 2](effect->body, flags);
+            Obj_draw_tbl[(flags & 0x1C) >> 2](effect->body, flags);
         }
     }
 }
 
-/* Calls the draw routine of every visible small object, picked from D_800898D0 (7 entries) by flag bits 2..4. */
-void func_80029B94(void)
+/* Calls the draw routine of every visible small object, picked from Obj_draw_tbl (7 entries) by flag bits 2..4. */
+void Small_object_draw_all(void)
 {
     typedef struct { s8 flags; u8 pad01[5]; u8 mask; u8 pad07[0xD]; u8 body[0x3C]; } Effect_80029B94;
-    extern void (*D_800898D0[])();
+    extern void (*Obj_draw_tbl[])();
     extern Effect_80029B94 D_800BF118[];
     u32 i;
     Effect_80029B94 *effect;
@@ -1594,7 +1594,7 @@ void func_80029B94(void)
         effect = &D_800BF118[i];
         flags = effect->flags;
         if (flags & effect->mask & 2) {
-            D_800898D0[(flags & 0x1C) >> 2](effect->body, flags);
+            Obj_draw_tbl[(flags & 0x1C) >> 2](effect->body, flags);
         }
     }
 }
@@ -1698,9 +1698,9 @@ typedef struct {
 
 /* Draws a square picture that always faces the camera, turned by its angle when flag 0x20 is set. Unless flag 8
  * is set the colour is shaded by distance (the palette shift computed for it is then overwritten).
- * Entries 0 and 2 of the draw table D_800898D0. */
-void func_80029C18(Sprite_80029C18 *sprite, s32 flags) {
-    extern s16 D_800BBCF8[];
+ * Entries 0 and 2 of the draw table Obj_draw_tbl. */
+void Sprite_draw(Sprite_80029C18 *sprite, s32 flags) {
+    extern s16 Sin64_tbl[];
     extern s16 D_800BAEB0[];
     extern u8 D_800C0DC0[];
     Matrix_80029C18 unit;
@@ -1756,7 +1756,7 @@ void func_80029C18(Sprite_80029C18 *sprite, s32 flags) {
     gte_SetTransMatrix(&unit);
     packet = (*(Packet_80029C18 **)0x1F800070)++;
     if (flags & 0x20) {
-        s32 c = (u32)(D_800BBCF8[sprite->angle & 0x3F] * size) >> 12;
+        s32 c = (u32)(Sin64_tbl[sprite->angle & 0x3F] * size) >> 12;
         s32 s = (u32)(D_800BAEB0[sprite->angle & 0x3F] * size) >> 12;
 
         corner[0].x = move.x - s + c;

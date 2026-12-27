@@ -8,7 +8,7 @@
    `extern void (*D_8008DBE0[])();` already exists at line 31, i.e. BELOW the
    target — move it up (or duplicate it; a repeated extern decl is legal C89). */
 extern void (*D_8008DBE0[])();
-extern u8 *D_8008CACC[];
+extern u8 *Moji_script_tbl[];
 extern s32 MojiTaskExec();
 
 extern s32 Debug_work[];
@@ -19,8 +19,8 @@ void func_800629E0(void) {
 }
 
 void func_800629F0(void) {
-    u16 a = D_800C0C2A;
-    u16 b = D_800C0C26;
+    u16 a = Pad_pressed;
+    u16 b = Pad_held;
     s32 i = *(s8 *)0x800C4C18; /* Debug_work.x8 — raw address keeps the lb
                                   independent of the call arg (no CSE) */
 
@@ -52,8 +52,8 @@ s32 func_80062A50(void *arg0) {
         D_8008DBE0[i](arg0);
     } while (++i < 5);
     ((u8 *)arg0)[0x8] = 1;
-    MojiTaskExec(0, D_8008CACC[0], -1);
-    MojiTaskExec(1, D_8008CACC[1], -1);
+    MojiTaskExec(0, Moji_script_tbl[0], -1);
+    MojiTaskExec(1, Moji_script_tbl[1], -1);
     return 0;
 }
 
@@ -178,10 +178,10 @@ s32 func_80062CF0(void *arg) {
     extern Row_80062CF0 D_8008DBF4[];
     extern Player_80062CF0 Player_work;
     extern u32 D_80098700;
-    extern s8 D_800987D4;
-    void func_8001FE38(s32, void *, ...);
+    extern s8 Debug_page_write;
+    void Debug_print(s32, void *, ...);
     void Pl_equip_file_load();
-    void func_8001D7E4();
+    void Cd_queue_wait();
     Work_80062CF0 *work = arg;
     Line_80062CF0 *line = &work->lines[0];
     Player_80062CF0 *player = &Player_work;
@@ -240,8 +240,8 @@ s32 func_80062CF0(void *arg) {
             D_8008DBF4[line->cursor].text[0] = '>';
         }
         for (i = 0; i < 14; i++) {
-            D_800987D4 = 0;
-            func_8001FE38(D_8008DBF4[i].color, D_8008DBF4[i].text);
+            Debug_page_write = 0;
+            Debug_print(D_8008DBF4[i].color, D_8008DBF4[i].text);
         }
         break;
     case 3:
@@ -251,7 +251,7 @@ s32 func_80062CF0(void *arg) {
                 player->armed = 1;
             }
             Pl_equip_file_load();
-            func_8001D7E4();
+            Cd_queue_wait();
         }
         break;
     }
@@ -294,10 +294,10 @@ s32 func_80063058(void *arg) {
     } Player_80063058;
     extern Row_80063058 D_8008DCD4[];
     extern Player_80063058 Player_work;
-    extern s8 D_800987D4;
-    void func_8001FE38(s32, void *, ...);
+    extern s8 Debug_page_write;
+    void Debug_print(s32, void *, ...);
     void Pl_equip_file_load();
-    void func_8001D7E4();
+    void Cd_queue_wait();
     Work_80063058 *work = arg;
     Line_80063058 *line = &work->lines[1];
     Player_80063058 *player = &Player_work;
@@ -345,15 +345,15 @@ s32 func_80063058(void *arg) {
             D_8008DCD4[line->cursor].text[0] = '>';
         }
         for (i = 0; i < 2; i++) {
-            D_800987D4 = 0;
-            func_8001FE38(D_8008DCD4[i].color, D_8008DCD4[i].text);
+            Debug_page_write = 0;
+            Debug_print(D_8008DCD4[i].color, D_8008DCD4[i].text);
         }
         break;
     case 3:
         if (line->chosen != player->item) {
             player->item = player->itemShown = line->chosen;
             Pl_equip_file_load();
-            func_8001D7E4();
+            Cd_queue_wait();
         }
         break;
     }
@@ -384,10 +384,10 @@ s32 func_80063334(void *arg) {
     } Label_80063334;
     extern Label_80063334 D_8008DCF4[];
     extern u8 Player_work[];
-    extern s8 D_800987D4;
-    void func_8001FE38(s32, void *, ...);
+    extern s8 Debug_page_write;
+    void Debug_print(s32, void *, ...);
     void Pl_equip_file_load(void);
-    void func_8001D7E4(void);
+    void Cd_queue_wait(void);
     Menu_80063334 *menu = arg;
     Line_80063334 *line = (Line_80063334 *)((u8 *)arg + 0x20);
     u8 *player = Player_work;
@@ -437,15 +437,15 @@ s32 func_80063334(void *arg) {
             D_8008DCF4[line->cursor].text[0] = 0x3E;
         }
         for (i = 0; i < 2; i++) {
-            D_800987D4 = 0;
-            func_8001FE38(D_8008DCF4[i].mode, D_8008DCF4[i].text);
+            Debug_page_write = 0;
+            Debug_print(D_8008DCF4[i].mode, D_8008DCF4[i].text);
         }
         return 0;
     case 3:
         if (line->chosen != *(s8 *)&Player_work[0x16A]) {
             Player_work[0x16A] = line->chosen;
             Pl_equip_file_load();
-            func_8001D7E4();
+            Cd_queue_wait();
         }
         return 0;
     }
@@ -477,8 +477,8 @@ s32 func_80063604(void *arg) {
     extern Label_80063604 D_8008DD14[];
     extern u8 Player_work[];
     extern u8 Game_work[];
-    extern s8 D_800987D4;
-    void func_8001FE38(s32, void *, ...);
+    extern s8 Debug_page_write;
+    void Debug_print(s32, void *, ...);
     void func_800425FC(void *, s32);
     Menu_80063604 *menu = arg;
     Line_80063604 *line = (Line_80063604 *)((u8 *)arg + 0x28);
@@ -528,8 +528,8 @@ s32 func_80063604(void *arg) {
             D_8008DD14[line->cursor].text[0] = 0x3E;
         }
         for (i = 0; i < 2; i++) {
-            D_800987D4 = 0;
-            func_8001FE38(D_8008DD14[i].mode, D_8008DD14[i].text);
+            Debug_page_write = 0;
+            Debug_print(D_8008DD14[i].mode, D_8008DD14[i].text);
         }
         return 0;
     case 3: {
@@ -569,10 +569,10 @@ s32 func_800638D8(void *arg) {
     } Label_800638D8;
     extern Label_800638D8 D_8008DD34[];
     extern u8 Player_work[];
-    extern s8 D_800987D4;
-    void func_8001FE38(s32, void *, ...);
+    extern s8 Debug_page_write;
+    void Debug_print(s32, void *, ...);
     void Pl_equip_file_load(void);
-    void func_8001D7E4(void);
+    void Cd_queue_wait(void);
     Menu_800638D8 *menu = arg;
     Line_800638D8 *line = (Line_800638D8 *)((u8 *)arg + 0x30);
     u8 *player = Player_work;
@@ -622,15 +622,15 @@ s32 func_800638D8(void *arg) {
             D_8008DD34[line->cursor].text[0] = 0x3E;
         }
         for (i = 0; i < 2; i++) {
-            D_800987D4 = 0;
-            func_8001FE38(D_8008DD34[i].mode, D_8008DD34[i].text);
+            Debug_page_write = 0;
+            Debug_print(D_8008DD34[i].mode, D_8008DD34[i].text);
         }
         return 0;
     case 3:
         if (line->chosen != *(s8 *)&Player_work[0x16B]) {
             Player_work[0x16B] = line->chosen;
             Pl_equip_file_load();
-            func_8001D7E4();
+            Cd_queue_wait();
         }
         return 0;
     }

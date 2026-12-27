@@ -2,8 +2,8 @@
 
 /* Keep these routines in link order. */
 /* Starts a map block collapsing instead of bursting at once: pushes the grid cell at the block's
-   position (x cell in the low byte, z cell in the high byte) for func_80037F60 to work through. */
-void func_80037C50(u16 block) {
+   position (x cell in the low byte, z cell in the high byte) for Map_collapse_run to work through. */
+void Map_collapse_start(u16 block) {
     typedef struct { s16 x, y, z, pad; s32 pad2; } Rec_80037C50;
     extern Rec_80037C50 STAGE_IDX_LOAD_ADDRESS[];
     extern u16 D_8009A378[];
@@ -21,7 +21,7 @@ void func_80037C50(u16 block) {
 /* Handles the cell on top of the collapse stack. If its block still has life: pushes the 8 cells
    around it that hold the same block, then bursts the block. If not: pops the cell and pushes the
    side-by-side cells holding another live block whose model has the same second word. */
-void func_80037CD8(u16 cell) {
+void Map_collapse_cell(u16 cell) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037CD8;
     typedef struct { u16 *info; s32 pad[2]; } Ref_80037CD8;
     extern Ref_80037CD8 D_8015C008[];
@@ -80,13 +80,13 @@ void func_80037CD8(u16 cell) {
 
 /* Spreads the map collapse until the cell stack is empty, all in one call. Called once a frame from
    the game loop. */
-void func_80037F60(void) {
+void Map_collapse_run(void) {
     extern u16 D_8009A376[];
     extern u16 D_80097D24;
-    void func_80037CD8(u16);
+    void Map_collapse_cell(u16);
 
     while (D_80097D24 != 0) {
-        func_80037CD8(D_8009A376[D_80097D24]);
+        Map_collapse_cell(D_8009A376[D_80097D24]);
     }
 }
 
@@ -94,7 +94,7 @@ void func_80037F60(void) {
    (heading) and `pitch`. Writes the view matrix and camera position to the scratchpad, the position
    also to D_800A39F0 (the one before goes to D_800A3A00), and keeps its four arguments in
    D_80098678 onward. */
-void func_80037FB4(s32 *target, s32 distance, s32 angle, s32 pitch) {
+void Camera_orbit_build(s32 *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vec_80037FB4;
     typedef struct { s32 m[8]; } Mat_80037FB4;
     typedef struct { s32 x, y, z; } Pos_80037FB4;
@@ -147,23 +147,23 @@ void func_80037FB4(s32 *target, s32 distance, s32 angle, s32 pitch) {
 
 /* Makes `target` the camera's target and builds the view looking at it from the given distance,
    angle and pitch. The camera record's own distance and angles are not changed. */
-void func_80038324(s32 *target, s32 distance, s32 angle, s32 pitch) {
+void Camera_orbit_set(s32 *target, s32 distance, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vec_80038324;
     extern Vec_80038324 D_800A39A0;
-    void func_80037FB4();
+    void Camera_orbit_build();
 
     D_800A39A0 = *(Vec_80038324 *)target;
-    func_80037FB4(target, distance, angle, pitch);
+    Camera_orbit_build(target, distance, angle, pitch);
 }
 
 /* Puts the camera at `from`, or close to it, looking at `target`: works out the distance over the
    ground, the heading and the pitch, and builds the view. `target` becomes the camera's target. */
-void func_80038370(s32 *target, s32 *from) {
+void Camera_look_from(s32 *target, s32 *from) {
     typedef struct { s32 x, y, z, pad; } Vec_80038370;
     extern Vec_80038370 D_800A39A0;
     s32 SquareRoot0();
     s32 ratan2();
-    void func_80037FB4();
+    void Camera_orbit_build();
     u8 unused[0x60];
     s32 dx;
     s32 dz;
@@ -180,23 +180,23 @@ void func_80038370(s32 *target, s32 *from) {
         distance = (sq / distance + distance) >> 1;
     }
     angle = ratan2(from[0] - target[0], from[2] - target[2]) + 0x800;
-    func_80037FB4(target, distance, angle, -ratan2(from[1] - target[1], distance));
+    Camera_orbit_build(target, distance, angle, -ratan2(from[1] - target[1], distance));
 }
 
-/* The same as func_80038370(target, from). Its own store of the camera target is one that
-   func_80038370 makes again. The scripted camera uses it when it has a look-at point. */
-void func_800384A4(void *target, void *from) {
+/* The same as Camera_look_from(target, from). Its own store of the camera target is one that
+   Camera_look_from makes again. The scripted camera uses it when it has a look-at point. */
+void Camera_look_from_set(void *target, void *from) {
     typedef struct { s32 x, y, z, pad; } Vector_800384A4;
     extern Vector_800384A4 D_800A39A0;
-    void func_80038370();
+    void Camera_look_from();
 
     D_800A39A0 = *(Vector_800384A4 *)target;
-    func_80038370(target, from);
+    Camera_look_from(target, from);
 }
 
 /* Builds the view for a camera standing at `position` and turned by `angle` (heading) and `pitch`,
    without moving the camera's target. Nothing found calls it. */
-void func_800384F0(void *position, s32 angle, s32 pitch) {
+void Camera_pos_build(void *position, s32 angle, s32 pitch) {
     typedef struct { s32 x, y, z, pad; } Vec_800384F0;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800384F0;
     extern s16 D_800A3A10[];
@@ -233,7 +233,7 @@ void func_800384F0(void *position, s32 angle, s32 pitch) {
 /* Sets up the game camera before play starts or resumes (two routines of game.c): clears the camera record, puts its targets on
    the player at distance 0x200, pitch 0x30, angle 0, resets the tuning globals, builds the view and
    queues command D_80097D58 (follow normally). */
-void func_80038648(void) {
+void Camera_init(void) {
     typedef struct { s32 x, y, z, pad; } Vector_80038648;
     typedef struct {
         u8 active;          /* 00 */
@@ -301,9 +301,9 @@ void func_80038648(void) {
     extern s32 D_80098698;
 
     void func_800177CC();
-    void func_80037FB4();
-    void func_80039A38();
-    void func_800397E8();
+    void Camera_orbit_build();
+    void Camera_command_set();
+    void Camera_distance_reset();
     s32 *slot;
     s32 i;
     s32 x, y, z;
@@ -366,16 +366,16 @@ void func_80038648(void) {
     D_80097D4C = 1;
     D_80097D50 = 1;
     D_80097D54 = 1200;
-    func_80037FB4(&camera->target, camera->distance, camera->angle, camera->pitch);
-    func_80039A38(D_80097D58);
-    func_800397E8();
+    Camera_orbit_build(&camera->target, camera->distance, camera->angle, camera->pitch);
+    Camera_command_set(D_80097D58);
+    Camera_distance_reset();
 }
 
 /* Runs the camera for one frame. Takes a queued command, then: the scripted camera if the game
-   camera is off (D_800A395C), the far zoom if zoomStep is set, else moves the view as `follow` says
+   camera is off (Camera_mode), the far zoom if zoomStep is set, else moves the view as `follow` says
    (0: finish a move in progress or trail the player) and builds it, mixed with the second view if
    mixWeight is set. */
-void func_80038894(void) {
+void Camera_run(void) {
     typedef struct { s32 x, y, z, pad; } Vec_80038894;
     typedef struct { s16 x, y, z, pad; } SVec_80038894;
     typedef struct {
@@ -411,7 +411,7 @@ void func_80038894(void) {
     } Camera_80038894;
     typedef struct { u8 paused; u8 pad[0x1F]; } Scene_80038894;
     extern Camera_80038894 Camera_work;
-    extern u8 D_800A395C;
+    extern u8 Camera_mode;
     extern u8 D_800A395D;
     extern u8 D_800A395E;
     extern Player_80038894 Player_work;
@@ -426,10 +426,10 @@ void func_80038894(void) {
     extern s32 D_80097D5C;
     extern s32 D_80097D60;
     extern SVec_80038894 D_80098660;
-    void func_80039A60();
+    void Camera_command_run();
     void Sce_camera_apply();
-    void func_800392CC();
-    void func_80039A38();
+    void Camera_zoom_run();
+    void Camera_command_set();
     s32 Camera_angle_gap();
     s32 Camera_angle_follow();
     s32 func_80049C54();
@@ -447,15 +447,15 @@ void func_80038894(void) {
     s32 x, y;
     s32 distance, angle, pitch;
 
-    func_80039A60();
-    if (D_800A395C != 1) {
+    Camera_command_run();
+    if (Camera_mode != 1) {
         Sce_camera_apply();
         D_80098668 = 0;
         return;
     }
     D_80098668++;
     if (D_800A395E != 0) {
-        func_800392CC();
+        Camera_zoom_run();
         D_8009866C = D_800A395E;
         return;
     }
@@ -624,7 +624,7 @@ void func_80038894(void) {
         goto turn;
     arrived:
         camera->angle = goal;
-        func_80039A38(&D_80097D5C);
+        Camera_command_set(&D_80097D5C);
         goto follow;
     turn:
         camera->angle += step;
@@ -682,10 +682,10 @@ void func_80038894(void) {
         point.x = x;
         point.y = y;
         point.z = (camera->base.z * rest + camera->target.z * mixWeight) / total;
-        func_80037FB4((s32 *)&point, distance, viewAngle, pitch);
+        Camera_orbit_build((s32 *)&point, distance, viewAngle, pitch);
     } else {
         camera->target.y -= camera->jolt;
-        func_80037FB4((s32 *)&camera->target, camera->distance, camera->angle + camera->addAngle, camera->pitch + camera->addPitch);
+        Camera_orbit_build((s32 *)&camera->target, camera->distance, camera->angle + camera->addAngle, camera->pitch + camera->addPitch);
         if (camera->jolt != 0) {
             if (camera->jolt < 10) {
                 camera->jolt = 0;
@@ -697,9 +697,9 @@ void func_80038894(void) {
 }
 
 /* The camera while zoomStep is set: looks 0xD2 above the player from behind. A press of bit 0 of
-   D_800C0C2A switches between distance 1200 and 400, each reached over 16 frames; which button that
+   Pad_pressed switches between distance 1200 and 400, each reached over 16 frames; which button that
    is was not checked. */
-void func_800392CC(void) {
+void Camera_zoom_run(void) {
     typedef struct { u8 pad[0x14]; s16 x, y, z; u8 pad1A[0x3C]; s16 angle; } Player_800392CC;
     extern Player_800392CC Player_work;
     extern u8 Camera_work[];
@@ -710,11 +710,11 @@ void func_800392CC(void) {
     extern s32 D_800A39A8;
     extern s8 D_800A3960;
     extern u8 D_800A395E;
-    extern u16 D_800C0C2A;
+    extern u16 Pad_pressed;
     extern s32 D_80097D4C;
     extern s32 D_80097D50;
     extern s32 D_80097D54;
-    void func_80037FB4();
+    void Camera_orbit_build();
     u8 *camera = Camera_work;
     s32 framesLeft;
 
@@ -728,7 +728,7 @@ void func_800392CC(void) {
             D_80097D4C = 0;
         }
         D_800A3964 = (D_800A3964 * framesLeft + D_80097D54 * (16 - framesLeft)) >> 4;
-    } else if (D_800C0C2A & 1) {
+    } else if (Pad_pressed & 1) {
         D_800A395E++;
         if (D_800A395E >= 3) {
             D_800A395E = 1;
@@ -748,7 +748,7 @@ void func_800392CC(void) {
     }
     D_800A3960 = 1;
     *(s32 *)(camera + 0x4C) -= camera[7];
-    func_80037FB4(camera + 0x48, *(s32 *)(camera + 0xC), *(s32 *)(camera + 0x10), *(s32 *)(camera + 0x14));
+    Camera_orbit_build(camera + 0x48, *(s32 *)(camera + 0xC), *(s32 *)(camera + 0x10), *(s32 *)(camera + 0x14));
     if (camera[7] != 0) {
         if (camera[7] < 10) {
             camera[7] = 0;

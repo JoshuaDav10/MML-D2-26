@@ -18,7 +18,7 @@
 /* The game task. Each frame: runs the routine of Game_work.routine_0 (reset, stage load, area enter,
    play, sub screen, support menu, save menu, two map screens, two game overs), frees the released
    object slots, counts play time, checks for a soft reset and sleeps one frame. */
-void func_800155A4(void) {
+void Game_task(void) {
     GAME_WORK* gw;
 
     gw = &Game_work;
@@ -28,18 +28,18 @@ void func_800155A4(void) {
     while (1) {
         Game_main_tbl[gw->routine_0](gw);
         Obj_free_commit();
-        func_80016BC0();
-        func_80016BF4();
-        func_80012E98(1);
+        Game_time_step();
+        Game_soft_reset_check();
+        Task_sleep(1);
     }
 }
 
 // https://decomp.me/scratch/OFeoF
-extern u8 D_800C356C;
+extern u8 Area_change_state;
 
 /* Game routine 0: clears the object pools and request fields, sets up a new game or restores the
    loaded save (bit 0 of x82), then goes to the stage load. */
-void func_80015634(GAME_WORK* gw) {
+void Game_reset_step(GAME_WORK* gw) {
     s32 load;
     s32 i;
 
@@ -51,16 +51,16 @@ void func_80015634(GAME_WORK* gw) {
     gw->x6C = -1;
     gw->x81 = 0;
     gw->x83 = 0;
-    D_800C356C = 0;
-    func_8002E7A8(1);
+    Area_change_state = 0;
+    Obj_pools_clear(1);
     if (load == 0) {
         func_800664BC();
     } else {
         func_80065AA8();
     }
-    func_8003BE40(load);
+    Pl_work_init_main(load);
     Sce_flag_init(load);
-    func_8003B278(load);
+    Map_state_init(load);
     func_8005DBB4(load);
     func_80067E6C(load);
     func_80063BA8();
@@ -77,14 +77,14 @@ void func_80015634(GAME_WORK* gw) {
 }
 
 #ifndef ACCEPT_REORDERING_BULLSHIT
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015734);
+INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", Game_stage_load_step);
 #else
 // clang-format on
 /* Game routine 1: on a fresh start sets story flags (step 0), or waits for the sound fade (step 1);
    if the request's byte at 0x15 is 0 takes stage and area from it and places the player,
    then loads the stage. */
-void func_80015734(GAME_WORK* gw) {
-    _unkstruc_800C3558* request = &D_800C3558;
+void Game_stage_load_step(GAME_WORK* gw) {
+    _unkstruc_800C3558* request = &Area_change_work;
 
     switch (gw->x1) {
     case 0:
@@ -97,14 +97,14 @@ void func_80015734(GAME_WORK* gw) {
         }
         break;
     case 1:
-        func_80016D64();
+        Sound_fade_wait();
         break;
     }
     if (request->x15 == 0) {
         gw->stage_no = request->x16;
         gw->area_no = request->x17;
         gw->x52 = gw->x53;
-        func_80015EE8(&Player_work, request, 1);
+        Pl_pos_set(&Player_work, request, 1);
     }
     Sce_stage_load();
     gw->routine_0 = 2; // area enter
@@ -115,24 +115,24 @@ void func_80015734(GAME_WORK* gw) {
 #endif
 
 #ifndef ACCEPT_REORDERING_BULLSHIT
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80015840);
+INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", Game_area_enter_step);
 #else
 /* Game routine 2: enters the area of the current stage and goes on to play. Step 0 first takes the area
    from the request and places the player (if its byte at 0x15 is 0), and waits for the sound fade. */
-void func_80015840(GAME_WORK* gw) {
-    _unkstruc_800C3558* request = &D_800C3558;
+void Game_area_enter_step(GAME_WORK* gw) {
+    _unkstruc_800C3558* request = &Area_change_work;
 
     switch (gw->x1) {
     case 0:
         if (request->x15 == 0) {
             gw->area_no = (s8)request->x17;
             gw->x52 = (s8)(u8)gw->x53;
-            func_80015EE8(&Player_work, &D_800C3558, 1);
+            Pl_pos_set(&Player_work, &Area_change_work, 1);
         }
-        func_80016D64();
+        Sound_fade_wait();
         /* fallthrough */
     case 1:
-        func_80038648();
+        Camera_init();
         Sce_area_enter();
         request->x14 = 0;
         gw->routine_0 = 3;
@@ -146,7 +146,7 @@ void func_80015840(GAME_WORK* gw) {
 /* Game routine 3, play. Updates scene events and player talk, then by step: opens the area with its
    fade and music, runs frames, takes Start (sub screen), Select (a map) and stage requests, and
    handles area changes, in place (mode -1) or by fading out and loading. */
-void func_800158F0(GAME_WORK* gw) {
+void Game_play_step(GAME_WORK* gw) {
     typedef struct { s16 x, y, z, pad; } Offset_800158F0;
     typedef struct { s32 x, y, z, pad; } Vec_800158F0;
     typedef struct {
@@ -163,15 +163,15 @@ void func_800158F0(GAME_WORK* gw) {
     extern Vec_800158F0 D_800A3A00;
     extern u8 D_800C0C24;
     extern u8 Scene_work;
-    void func_80015DB4(void);
-    void func_80016D0C(GAME_WORK*);
+    void Game_frame_step(void);
+    void Game_step_after_fade(GAME_WORK*);
     void func_80016D38(GAME_WORK*);
-    void func_80019C20();
-    void func_80019D18();
+    void Sound_area_music_leave();
+    void Sound_area_music_start();
     void Sce_event_update();
-    void func_8002F420();
-    void func_80039D38();
-    void func_8003B140();
+    void Obj_area_carry();
+    void Camera_move_shift();
+    void Map_state_save();
     void func_80063C30();
     Request_800158F0* request;
     PL_WORK* player;
@@ -179,25 +179,25 @@ void func_800158F0(GAME_WORK* gw) {
 
     Sce_event_update();
     func_80063C30();
-    request = (Request_800158F0*)&D_800C3558;
+    request = (Request_800158F0*)&Area_change_work;
     player = &Player_work;
     switch (gw->x1) {
     case 0:
-        if (D_80098A72 == 0) {
+        if (Screen_fade_state == 0) {
             if (request->fadeIn == 0xFF) {
                 gw->x1 += 2;
             } else {
-                func_80017C30(request->fadeIn);
+                Screen_fade_start(request->fadeIn);
                 gw->x1++;
             }
-            func_80015DB4();
+            Game_frame_step();
             D_800A3A00 = *(Vec_800158F0*)D_800A39F0;
-            func_80019D18();
+            Sound_area_music_start();
         }
         break;
     case 1:
-        func_80015DB4();
-        func_80016D0C(gw);
+        Game_frame_step();
+        Game_step_after_fade(gw);
         break;
     case 2:
         if (request->mode != 0) {
@@ -209,15 +209,15 @@ void func_800158F0(GAME_WORK* gw) {
                     D_800A39F0[0] += offset.x;
                     D_800A39F4 += offset.y;
                     D_800A39F8 += offset.z;
-                    func_80039D38(&offset);
+                    Camera_move_shift(&offset);
                     Obj_work_flag_change(0x200, 0x80);
-                    func_8002F420(0x1FE, &offset);
+                    Obj_area_carry(0x1FE, &offset);
                 } else {
-                    func_8002F420(0x1FE, 0);
+                    Obj_area_carry(0x1FE, 0);
                 }
                 gw->area_no = request->area;
                 gw->x52 = gw->x53;
-                func_80015EE8(player, (_unkstruc_800C3558*)request, 0);
+                Pl_pos_set(player, (_unkstruc_800C3558*)request, 0);
                 Sce_area_enter();
                 request->mode = 0;
             } else {
@@ -226,13 +226,13 @@ void func_800158F0(GAME_WORK* gw) {
             }
             /* 0x80098A58 is Moji_flag. The header's 8-byte array would be read through gp;
                the original loads its address, as sub_scrn.c does. */
-        } else if (Scene_work == 0 && D_80098A72 == 0 && !(*(u32*)0x80098A58 & 0xF000000) &&
+        } else if (Scene_work == 0 && Screen_fade_state == 0 && !(*(u32*)0x80098A58 & 0xF000000) &&
                    (s16)player->life >= 0 && (s8)player->xBD == 0 && player->x0[8] == 1) {
-            if ((D_800C0C2A & 8) || D_800C0C24 == 0xFF) {
+            if ((Pad_pressed & 8) || D_800C0C24 == 0xFF) {
                 *(s32*)&gw->routine_0 = 4;
                 break;
             }
-            if ((D_800C0C2A & 1) && (u8)gw->x83 == 0) {
+            if ((Pad_pressed & 1) && (u8)gw->x83 == 0) {
                 if (D_80098004[0] != 0) {
                     *(s32*)&gw->routine_0 = 7;
                     break;
@@ -243,7 +243,7 @@ void func_800158F0(GAME_WORK* gw) {
                 }
             }
         }
-        func_80015DB4();
+        Game_frame_step();
         if (gw->x81 != 0) {
             if (gw->x81 == 1) {
                 *(s32*)&gw->routine_0 = 5;
@@ -255,8 +255,8 @@ void func_800158F0(GAME_WORK* gw) {
         }
         break;
     case 3:
-        func_80015DB4();
-        func_80019C20();
+        Game_frame_step();
+        Sound_area_music_leave();
         if (request->fadeOut == 0xFF) {
             gw->x1 += 2;
         } else {
@@ -268,15 +268,15 @@ void func_800158F0(GAME_WORK* gw) {
                 player->x0[6] |= 3;
                 gw->x1 += 2;
             }
-            func_80017C30(request->fadeOut);
+            Screen_fade_start(request->fadeOut);
         }
         break;
     case 4:
-        func_80015DB4();
+        Game_frame_step();
         func_80016D38(gw);
         break;
     case 5:
-        func_80015DB4();
+        Game_frame_step();
         request->mode++;
         gw->x1++;
         break;
@@ -289,16 +289,16 @@ void func_800158F0(GAME_WORK* gw) {
                 gw->routine_0 = 2;
                 gw->x1 = 0;
             }
-            func_8003B140();
+            Map_state_save();
             MojiTaskKill();
             Game_logo_kill(-1);
             func_80063BA8();
         } else {
-            func_80015DB4();
+            Game_frame_step();
         }
         break;
     case 7:
-        func_80015DB4();
+        Game_frame_step();
         gw->routine_0 = 9;
         gw->x1 = 0;
         break;
@@ -313,42 +313,42 @@ extern u32 D_800A4D40[2][0x1000];
    other effects; camera; hit spheres; collapsing blocks; dungeon minimap; floor, marks and ground;
    background layers; drawing passes; actor shadows. Last, links the world's ordering table into
    the front one. */
-void func_80015DB4(void) {
+void Game_frame_step(void) {
     s32 length;
 
     func_800175D8();
     func_800679B8();
-    func_80017478();
-    func_8003C07C();
+    Eve_work_run_all();
+    Pl_update_all();
     Obj_player_dist_update();
     func_8005C2B8();
-    func_80017094();
-    func_80016FD4();
-    func_80017210();
-    func_800172F4();
-    func_80017528();
+    Big_actor_run_all();
+    Actor_run_all();
+    Shot_run_all();
+    Effect_run_stage_all();
+    Small_obj_run_all();
     func_80051BE4();
-    func_8003C2D8();
-    func_80017154();
-    func_800173B4();
-    func_80038894();
+    Pl_finish_all();
+    Pl_shot_run_all();
+    Effect_run_main_all();
+    Camera_run();
     Hit_run();
-    func_80037F60();
+    Map_collapse_run();
     func_8005DCB4();
-    func_800238B4();
-    func_80023144();
-    func_80027678();
+    Map_draw();
+    Bg_update();
+    Obj_draw_non_actors();
     func_800175FC();
-    func_80028DE0();
+    Actor_draw_all();
     length = 0x1000; /* entries in one ordering table */
-    addPrims((u8*)D_80098934 + 0x80, &D_800A4D40[*(u8*)0x1F800000][length - 1], D_800A4D40[*(u8*)0x1F800000]);
+    addPrims((u8*)Draw_buf_now + 0x80, &D_800A4D40[*(u8*)0x1F800000][length - 1], D_800A4D40[*(u8*)0x1F800000]);
 }
 
 #include "stage_spawn_point.h"
 
 /* Puts the player at a position and heading (current, previous and 16.16 copies). If `reset`,
    clears 0x74 and 0x75; if the player's byte at 8 is 3, also saves this place. */
-unknown_t func_80015EE8(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) {
+unknown_t Pl_pos_set(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) {
     SpawnPoint* sp = (SpawnPoint*)arg1;
     u8* p = (u8*)pl;
 
@@ -372,7 +372,7 @@ unknown_t func_80015EE8(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) 
 
 /* Game routine 4, the sub screen: stops drawing the old frame, fades, runs the sub screen until it
    reports done, reloads changed equipment and returns to play. */
-void func_80015FE8(GAME_WORK* gw) {
+void Game_sub_screen_step(GAME_WORK* gw) {
     extern s32 D_80098810;
     extern s32 D_80098864;
     void Pl_equip_file_load();
@@ -386,17 +386,17 @@ void func_80015FE8(GAME_WORK* gw) {
             D_80098864 = 1;
             MojiTaskKill();
             func_80063EF0();
-            func_8001B2F0(0x10);
-            func_8001B2F0(0x16);
-            func_8001B2F0(0x17);
-            func_80017C30(0);
+            Sound_voice_off(0x10);
+            Sound_voice_off(0x16);
+            Sound_voice_off(0x17);
+            Screen_fade_start(0);
             gw->x1++;
         }
         break;
     case 1:
         D_80098810 = 0;
         func_8005EBE4();
-        func_8001D494(0, 1, 0);
+        Cd_xa_control(0, 1, 0);
         gw->x1++;
         break;
     case 2:
@@ -424,11 +424,11 @@ void func_80015FE8(GAME_WORK* gw) {
 
 /* Game routine 5: fades out, loads the SUPPORT program (one of two files, by stage and area) and
    runs its menu, then reloads and returns to play or to the area change the menu queued. */
-void func_80016160(GAME_WORK* gw) {
+void Game_support_step(GAME_WORK* gw) {
     extern s32 D_80098810;
-    void func_80015DB4(void);
-    void func_80016434(s32);
-    void func_80019D18();
+    void Game_frame_step(void);
+    void Game_support_exit_set(s32);
+    void Sound_area_music_start();
     void Sound_fade_request();
     void Light_bake_fixed_model();
     void func_801D8130();
@@ -442,27 +442,27 @@ void func_80016160(GAME_WORK* gw) {
         player->xBD |= 0x40;
         if (Sound_fade_bits == 0) {
             if (AREA_80016160 == 0x603 || AREA_80016160 == 0xB13 || AREA_80016160 == 0x61B) {
-                func_8001D7AC(0xCF);
+                Cd_file_seek(0xCF);
             } else {
-                func_8001D7AC(0xCE);
+                Cd_file_seek(0xCE);
             }
-            func_80017C30(0x17);
+            Screen_fade_start(0x17);
             Sound_fade_request(0x10);
             gw->x1++;
         }
-        func_80015DB4();
+        Game_frame_step();
         break;
     case 1:
         if (D_80098810 == 0) {
-            func_80015DB4();
+            Game_frame_step();
         } else {
             gw->x1++;
         }
         break;
     case 2:
         if (Sound_fade_bits == 0) {
-            func_8001B33C();
-            func_8001B314();
+            Sound_seq_stop_all();
+            Sound_effect_off_all();
             MojiTaskKill();
             func_80063EF0();
             Cd_read_comb((AREA_80016160 == 0x603 || AREA_80016160 == 0xB13 || AREA_80016160 == 0x61B) ? 0xCF : 0xCE);
@@ -477,19 +477,19 @@ void func_80016160(GAME_WORK* gw) {
         }
         break;
     case 4:
-        if (D_80098A72 != 0) {
+        if (Screen_fade_state != 0) {
             break;
         }
-        func_80017C30(1);
+        Screen_fade_start(1);
         gw->x1++;
     case 5:
         choice = func_801D816C();
         if (choice != 0) {
             if (choice > 0) {
-                func_8001D7AC(0x17);
-                func_80016434(choice);
+                Cd_file_seek(0x17);
+                Game_support_exit_set(choice);
                 Sound_fade_request(0x10);
-                func_80017C30(0x15);
+                Screen_fade_start(0x15);
                 gw->x1++;
             } else {
                 gw->x1 = 2;
@@ -505,14 +505,14 @@ void func_80016160(GAME_WORK* gw) {
         }
         break;
     case 7:
-        if (D_80098A72 == 0 && Cd_read_sync2() == 0) {
+        if (Screen_fade_state == 0 && Cd_read_sync2() == 0) {
             player->xBD &= 0xBF;
-            func_80038648();
-            if (D_800C3558.x14 == 0) {
-                func_80017C30(1);
+            Camera_init();
+            if (Area_change_work.x14 == 0) {
+                Screen_fade_start(1);
                 gw->routine_0 = 3;
                 gw->x1 = 1;
-                func_80019D18();
+                Sound_area_music_start();
             } else {
                 gw->routine_0 = 3;
                 gw->x1 = 6;
@@ -523,38 +523,38 @@ void func_80016160(GAME_WORK* gw) {
 #undef AREA_80016160
 }
 
-extern s16 D_800C3560;
-extern s16 D_800C3562;
-extern s16 D_800C3564;
-extern s16 D_800C356A;
-extern u8 D_800C356C;
-extern u8 D_800C356D;
-extern u8 D_800C356E;
-extern u8 D_800C3570;
+extern s16 Area_change_pos;
+extern s16 Area_change_pos_y;
+extern s16 Area_change_pos_z;
+extern s16 Area_change_heading;
+extern u8 Area_change_state;
+extern u8 Area_change_pos_from_list;
+extern u8 Area_change_stage_no;
+extern u8 Area_change_fade_in;
 
 /* For menu result 2 only: queues a change to stage 0x18, area 0, and records stage 0x1B, area 1 as
    the place to return to. */
-void func_80016434(s32 result) {
+void Game_support_exit_set(s32 result) {
     if (result == 2) {
-        D_800C356C = 3;
-        D_800C356E = 0x18;
-        D_800C3562 = -1;
-        D_800C3570 = 0xFF;
+        Area_change_state = 3;
+        Area_change_stage_no = 0x18;
+        Area_change_pos_y = -1;
+        Area_change_fade_in = 0xFF;
         Game_work.x78[1] = 0x1B;
-        D_800C356F[0] = 0;
-        D_800C3560 = 0;
-        D_800C3564 = 0;
-        D_800C356A = 0;
-        D_800C356D = 0;
+        Area_change_area_no[0] = 0;
+        Area_change_pos = 0;
+        Area_change_pos_z = 0;
+        Area_change_heading = 0;
+        Area_change_pos_from_list = 0;
         Game_work.x78[2] = 1;
     }
 }
 
 s32 func_800665FC(s32);
-void func_80015DB4(void);
+void Game_frame_step(void);
 
 /* Game routine 6: runs the memory card save menu over the running world until it is done. */
-void func_800164B4(GAME_WORK* gw) {
+void Game_save_menu_step(GAME_WORK* gw) {
     switch (gw->x1) { /* switch (not if/else) keeps the ==0 leg un-inverted */
     case 0:
         *(u8*)&gw->x1 += func_800665FC(1);
@@ -564,16 +564,16 @@ void func_800164B4(GAME_WORK* gw) {
         gw->x1 = 2;
         break;
     }
-    func_80015DB4();
+    Game_frame_step();
 }
 
 #ifndef ACCEPT_REORDERING_BULLSHIT
-INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", func_80016528);
+INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", Game_area_map_step);
 #else
 // clang-format on
 /* Game routine 7: the full-screen map of the area (offered where there is a minimap). Select or
    triangle leaves. */
-void func_80016528(GAME_WORK* gw) {
+void Game_area_map_step(GAME_WORK* gw) {
     PL_WORK* player;
 
     player = &Player_work;
@@ -584,15 +584,15 @@ void func_80016528(GAME_WORK* gw) {
         player->xBD |= 0x40;
         MojiTaskKill();
         func_80063EF0();
-        func_80017C30(0);
-        func_8001B2F0(0x10);
-        func_8001B2F0(0x16);
-        func_8001B2F0(0x17);
+        Screen_fade_start(0);
+        Sound_voice_off(0x10);
+        Sound_voice_off(0x16);
+        Sound_voice_off(0x17);
         gw->x1++;
         break;
     case 1:
         func_8005DF4C();
-        if ((D_800C0C2A & 1) || (D_800C0C2A & 0x1000)) {
+        if ((Pad_pressed & 1) || (Pad_pressed & 0x1000)) {
             Sub_screen_sound_reinit(player);
             player->xBD &= 0xBF;
             MojiTaskKill();
@@ -611,7 +611,7 @@ void func_80016528(GAME_WORK* gw) {
 /* Game routine 8, the map screen (Map_screen_task): loads map file A or B by x52, runs it, loads the
    exit file and returns to play. Offered from stage 3 on, except 0x1A, where there is no area map
    (routine 7). What the pictures show was not checked. */
-void func_8001663C(GAME_WORK* gw) {
+void Game_map_screen_step(GAME_WORK* gw) {
     void Map_screen_init();
     s32 Map_screen_task();
     PL_WORK* player = &Player_work;
@@ -621,10 +621,10 @@ void func_8001663C(GAME_WORK* gw) {
         player->xBD |= 0x40;
         MojiTaskKill();
         func_80063EF0();
-        func_80017C30(0);
-        func_8001B2F0(0x10);
-        func_8001B2F0(0x16);
-        func_8001B2F0(0x17);
+        Screen_fade_start(0);
+        Sound_voice_off(0x10);
+        Sound_voice_off(0x16);
+        Sound_voice_off(0x17);
         Cd_read_comb(gw->x52 < 9 ? MAP_A1_BIN : MAP_B1_BIN);
         gw->x1++;
         break;
@@ -656,76 +656,76 @@ void func_8001663C(GAME_WORK* gw) {
     }
 }
 
-/* Game routine 9, game over (func_80041AB0, the player's dead state, selects it): closes black bars over
+/* Game routine 9, game over (Pl_mode_dead, the player's dead state, selects it): closes black bars over
    the running world, shows the game-over picture until Start or the music ends, then starts the title task. */
-void func_80016798(GAME_WORK* gw) {
-    void func_80015DB4(void);
-    void func_80016D0C(GAME_WORK*);
-    void func_80016DAC(void);
-    void func_80016E90(void);
-    s32 func_8001A0A8();
-    void func_8001D7E4();
+void Game_over_step(GAME_WORK* gw) {
+    void Game_frame_step(void);
+    void Game_step_after_fade(GAME_WORK*);
+    void Game_over_picture_draw(void);
+    void Game_over_bars_draw(void);
+    s32 Sound_seq_playing_check();
+    void Cd_queue_wait();
     void Sound_fade_request();
 
     switch (gw->x1) {
     case 0:
         *(s8*)0x1F800001 = 4;
-        func_80015DB4();
-        func_8001D7AC(0x19);
-        func_80017C30(0xB);
+        Game_frame_step();
+        Cd_file_seek(0x19);
+        Screen_fade_start(0xB);
         gw->x8 = 0x78;
         gw->x1++;
         break;
     case 1:
-        func_80015DB4();
-        func_80016E90();
+        Game_frame_step();
+        Game_over_bars_draw();
         gw->x8 -= 2;
         if (gw->x8 < 0) {
             gw->x8 = 0;
         }
-        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
+        if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
     case 2:
         *(s8*)0x1F800001 = 2;
-        D_80098A70 = 0;
+        Screen_fade_cover = 0;
         MojiTaskKill();
         func_80063BA8();
         func_80063EF0();
-        func_8001D494(0, 1, 0);
-        func_8001B33C();
-        func_8001B314();
+        Cd_xa_control(0, 1, 0);
+        Sound_seq_stop_all();
+        Sound_effect_off_all();
         Cd_read_comb(0x19);
-        func_8001D7E4();
+        Cd_queue_wait();
         *(s16*)((u8*)gw + 6) = 0x96;
         gw->x1++;
         /* The original sets up only the first argument here. */
         ((void (*)())Sound_call)(0x41);
-        func_80017C30(2);
+        Screen_fade_start(2);
         break;
     case 3:
-        func_80016DAC();
-        func_80016D0C(gw);
+        Game_over_picture_draw();
+        Game_step_after_fade(gw);
         break;
     case 4:
-        func_80016DAC();
-        if ((D_800C0C2A & 8) || func_8001A0A8(0) == 0) {
+        Game_over_picture_draw();
+        if ((Pad_pressed & 8) || Sound_seq_playing_check(0) == 0) {
             gw->x1++;
             Sound_fade_request(0x10);
-            func_80017C30(0xA);
+            Screen_fade_start(0xA);
         }
         break;
     case 5:
-        func_80016DAC();
-        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
+        Game_over_picture_draw();
+        if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
     case 6:
         Sce_flag_off(0x1FE);
         Code800133D8_work.x0 = 1;
-        func_80012F78(func_80013420);
+        Task_chain(Title_task);
         break;
     }
 }
@@ -733,74 +733,74 @@ void func_80016798(GAME_WORK* gw) {
 /* Game routine 10, the other game over: the same as routine 9 but the world fades to white (screen
    effect 0xF) where that one fades to black (0xB). Stage code selects it after a message: found in
    func_80117830 of ST0B and func_80114F00 of ST17. */
-void func_800169AC(GAME_WORK* gw) {
-    void func_80015DB4(void);
-    void func_80016D0C(GAME_WORK*);
-    void func_80016DAC(void);
-    void func_80016E90(void);
-    s32 func_8001A0A8();
-    void func_8001D7E4();
+void Game_over_white_step(GAME_WORK* gw) {
+    void Game_frame_step(void);
+    void Game_step_after_fade(GAME_WORK*);
+    void Game_over_picture_draw(void);
+    void Game_over_bars_draw(void);
+    s32 Sound_seq_playing_check();
+    void Cd_queue_wait();
     void Sound_fade_request();
 
     switch (gw->x1) {
     case 0:
         *(s8*)0x1F800001 = 4;
-        func_80015DB4();
-        func_8001D7AC(0x19);
-        func_80017C30(0xf);
+        Game_frame_step();
+        Cd_file_seek(0x19);
+        Screen_fade_start(0xf);
         gw->x8 = 0x78;
         gw->x1++;
         break;
     case 1:
-        func_80015DB4();
-        func_80016E90();
+        Game_frame_step();
+        Game_over_bars_draw();
         gw->x8 -= 2;
         if (gw->x8 < 0) {
             gw->x8 = 0;
         }
-        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
+        if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
     case 2:
         *(s8*)0x1F800001 = 2;
-        D_80098A70 = 0;
+        Screen_fade_cover = 0;
         MojiTaskKill();
         func_80063BA8();
         func_80063EF0();
-        func_8001D494(0, 1, 0);
-        func_8001B33C();
-        func_8001B314();
+        Cd_xa_control(0, 1, 0);
+        Sound_seq_stop_all();
+        Sound_effect_off_all();
         Cd_read_comb(0x19);
-        func_8001D7E4();
+        Cd_queue_wait();
         *(s16*)((u8*)gw + 6) = 0x96;
         gw->x1++;
         /* The original sets up only the first argument here. */
         ((void (*)())Sound_call)(0x41);
-        func_80017C30(2);
+        Screen_fade_start(2);
         break;
     case 3:
-        func_80016DAC();
-        func_80016D0C(gw);
+        Game_over_picture_draw();
+        Game_step_after_fade(gw);
         break;
     case 4:
-        func_80016DAC();
-        if ((D_800C0C2A & 8) || func_8001A0A8(0) == 0) {
+        Game_over_picture_draw();
+        if ((Pad_pressed & 8) || Sound_seq_playing_check(0) == 0) {
             gw->x1++;
             Sound_fade_request(0x10);
-            func_80017C30(0xA);
+            Screen_fade_start(0xA);
         }
         break;
     case 5:
-        func_80016DAC();
-        if (D_80098A72 == 0 && Sound_fade_bits == 0) {
+        Game_over_picture_draw();
+        if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
             gw->x1++;
         }
         break;
     case 6:
         Sce_flag_off(0x1FE);
         Code800133D8_work.x0 = 1;
-        func_80012F78(func_80013420);
+        Task_chain(Title_task);
         break;
     }
 }
@@ -808,7 +808,7 @@ void func_800169AC(GAME_WORK* gw) {
 // clang-format on
 /* Counts play time, one tick per frame of the game task; stops just short of 100 hours at 30 a
    second. */
-void func_80016BC0(void) {
+void Game_time_step(void) {
     if (++Game_work.time > 10799999u)
         Game_work.time = 10799999u;
 }
@@ -816,23 +816,23 @@ void func_80016BC0(void) {
 // clang-format on
 /* Soft reset: Start and Select held for about two seconds return to the title task. Not during the
    early routines, the save routine or an open card menu. */
-void func_80016BF4(void) {
+void Game_soft_reset_check(void) {
     if (Game_work.routine_0 >= 3 && Game_work.routine_0 != 6 && !D_80098910[0]) {
-        if ((D_800C0C26 & 9) == 9) {
+        if ((Pad_held & 9) == 9) {
             if (Game_work.xA++ >= 61) {
                 *(s8*)0x1F800001 = 2;
                 MojiTaskKill();
                 func_80063BA8();
                 func_80063EF0();
                 func_800665E8();
-                func_8001B314();
-                func_8001B33C();
-                func_8001D494(0, 1, 0);
-                D_80098A70 = 0;
-                func_80017C30(8);
+                Sound_effect_off_all();
+                Sound_seq_stop_all();
+                Cd_xa_control(0, 1, 0);
+                Screen_fade_cover = 0;
+                Screen_fade_start(8);
                 Sce_flag_off(0x1FEu);
                 Code800133D8_work.x0 = 1;
-                func_80012F78(func_80013420);
+                Task_chain(Title_task);
             }
         } else {
             Game_work.xA = 0;
@@ -842,29 +842,29 @@ void func_80016BF4(void) {
 
 // clang-format on
 /* Goes to the next step once no screen fade is running. */
-void func_80016D0C(GAME_WORK* gw) {
-    if (D_80098A72 == 0) {
+void Game_step_after_fade(GAME_WORK* gw) {
+    if (Screen_fade_state == 0) {
         gw->x1++;
     }
 }
 
-/* Same code as func_80016D0C: next step once no screen fade is running. */
+/* Same code as Game_step_after_fade: next step once no screen fade is running. */
 void func_80016D38(GAME_WORK* gw) {
-    if (D_80098A72 == 0) {
+    if (Screen_fade_state == 0) {
         gw->x1++;
     }
 }
 
 // clang-format on
 /* Sleeps until no sound fade is pending, then keys off the upper sound voices (mask 0xFF8000). */
-s32 func_80016D64(void) {
+s32 Sound_fade_wait(void) {
     while (Sound_fade_bits)
-        func_80012E98(1);
-    return func_8001B314();
+        Task_sleep(1);
+    return Sound_effect_off_all();
 }
 
 /* Draws the game-over picture: a 256x128 image centred on the screen. */
-void func_80016DAC(void) {
+void Game_over_picture_draw(void) {
     POLY_FT4* prim;
 
     prim = PRIM_PTR_INC(POLY_FT4);
@@ -891,12 +891,12 @@ void func_80016DAC(void) {
     prim->r0 = 0x80;
     prim->g0 = 0x80;
     prim->b0 = 0x80;
-    AddPrim(&D_80098934->x70[2], prim);
+    AddPrim(&Draw_buf_now->x70[2], prim);
 }
 
 /* Draws two black bars from the top and bottom edges; Game_work.x8 is the half height of the gap
    left between them. */
-void func_80016E90(void) {
+void Game_over_bars_draw(void) {
     GAME_WORK* gw;
     UNK_PRIM_1* bar;
     UNK_PRIM_1* unused;
@@ -917,7 +917,7 @@ void func_80016E90(void) {
     bar->unk5 = 0;
     bar->unk6 = 0;
     bar->code &= 0xFD;
-    AddPrim(&D_80098934->x70[1], bar++);
+    AddPrim(&Draw_buf_now->x70[1], bar++);
     bar->tag[3] = 5;
     bar->code = 40;
     bar->unk8 = 0;
@@ -932,6 +932,6 @@ void func_80016E90(void) {
     bar->unk5 = 0;
     bar->unk6 = 0;
     bar->code = bar->code & 0xFD;
-    AddPrim(&D_80098934->x70[1], bar++);
+    AddPrim(&Draw_buf_now->x70[1], bar++);
     (*(UNK_PRIM_1** )0x1F800070) = bar;
 }

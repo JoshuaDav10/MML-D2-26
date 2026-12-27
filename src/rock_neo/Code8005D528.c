@@ -17,25 +17,25 @@ void func_8005D528(void) {
 void func_8005D574(s32 owner, s16 x, s16 y, s8 kind)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D574;
-    extern Slot_8005D574 D_800BBD78[];
+    extern Slot_8005D574 Hud_panel_work[];
     extern u32 D_80098AF0;
     u32 i;
 
     if (D_80098AF0 < 3) {
         for (i = 0; i < 3; i++) {
-            if (D_800BBD78[i + 2].state == 0) {
+            if (Hud_panel_work[i + 2].state == 0) {
                 goto found;
             }
         }
         return;
 found:
-        D_800BBD78[i + 2].x = x;
-        D_800BBD78[i + 2].y = y;
-        D_800BBD78[i + 2].owner = owner;
+        Hud_panel_work[i + 2].x = x;
+        Hud_panel_work[i + 2].y = y;
+        Hud_panel_work[i + 2].owner = owner;
         D_80098AF0++;
-        D_800BBD78[i + 2].state = 3;
-        D_800BBD78[i + 2].kind = kind;
-        D_800BBD78[i + 2].active = 1;
+        Hud_panel_work[i + 2].state = 3;
+        Hud_panel_work[i + 2].kind = kind;
+        Hud_panel_work[i + 2].active = 1;
     }
 }
 
@@ -43,7 +43,7 @@ found:
 void func_8005D620(s32 owner, s16 x, s16 y, s8 kind, s32 extra)
 {
     typedef struct { s8 state; u8 pad01[0xB]; s8 kind; u8 active; u8 pad0E[2]; s32 extra; u8 pad14[4]; s16 x; s16 y; u8 pad1C[4]; s32 owner; } Slot_8005D620;
-    extern Slot_8005D620 D_800BBD78[];
+    extern Slot_8005D620 Hud_panel_work[];
     extern u32 D_80098AF0;
     typedef struct { s32 extra; u8 pad04[0x20]; } Extra_8005D620;
     extern Extra_8005D620 D_800BBDD0[];
@@ -51,20 +51,20 @@ void func_8005D620(s32 owner, s16 x, s16 y, s8 kind, s32 extra)
 
     if (D_80098AF0 < 3) {
         for (i = 0; i < 3; i++) {
-            if (D_800BBD78[i + 2].state == 0) {
+            if (Hud_panel_work[i + 2].state == 0) {
                 goto found;
             }
         }
         return;
 found:
-        D_800BBD78[i + 2].x = x;
-        D_800BBD78[i + 2].y = y;
+        Hud_panel_work[i + 2].x = x;
+        Hud_panel_work[i + 2].y = y;
         D_80098AF0++;
-        D_800BBD78[i + 2].state = 3;
-        D_800BBD78[i + 2].active = 1;
-        D_800BBD78[i + 2].kind = kind;
+        Hud_panel_work[i + 2].state = 3;
+        Hud_panel_work[i + 2].active = 1;
+        Hud_panel_work[i + 2].kind = kind;
         D_800BBDD0[i].extra = extra;
-        D_800BBD78[i + 2].owner = owner;
+        Hud_panel_work[i + 2].owner = owner;
     }
 }
 
@@ -72,49 +72,49 @@ found:
 void func_8005D6E8(s32 owner)
 {
     typedef struct { s8 state; u8 pad01[3]; s32 w04; s32 w08; s32 w0C; s32 w10; s32 w14; s32 w18; s32 w1C; s32 owner; } Slot_8005D6E8;
-    extern Slot_8005D6E8 D_800BBD78[];
+    extern Slot_8005D6E8 Hud_panel_work[];
     extern u32 D_80098AF0;
     u32 i;
     s32 n;
 
     for (i = 0; i < 3; i++) {
         n = i + 2;
-        if (D_800BBD78[n].state != 0 && D_800BBD78[n].owner == owner) {
+        if (Hud_panel_work[n].state != 0 && Hud_panel_work[n].owner == owner) {
             goto found;
         }
     }
     return;
 found:
     D_80098AF0--;
-    ((s32 *)&D_800BBD78[n])[0] = 0;
-    ((s32 *)&D_800BBD78[n])[1] = 0;
-    ((s32 *)&D_800BBD78[n])[2] = 0;
-    ((s32 *)&D_800BBD78[n])[3] = 0;
-    ((s32 *)&D_800BBD78[n])[4] = 0;
-    ((s32 *)&D_800BBD78[n])[5] = 0;
-    ((s32 *)&D_800BBD78[n])[6] = 0;
-    ((s32 *)&D_800BBD78[n])[7] = 0;
+    ((s32 *)&Hud_panel_work[n])[0] = 0;
+    ((s32 *)&Hud_panel_work[n])[1] = 0;
+    ((s32 *)&Hud_panel_work[n])[2] = 0;
+    ((s32 *)&Hud_panel_work[n])[3] = 0;
+    ((s32 *)&Hud_panel_work[n])[4] = 0;
+    ((s32 *)&Hud_panel_work[n])[5] = 0;
+    ((s32 *)&Hud_panel_work[n])[6] = 0;
+    ((s32 *)&Hud_panel_work[n])[7] = 0;
 }
 
 /* Empties all three slots and resets the count. */
 void func_8005D7C0(void)
 {
     typedef struct { s32 w[9]; } Slot_8005D7C0;
-    extern Slot_8005D7C0 D_800BBD78[];
+    extern Slot_8005D7C0 Hud_panel_work[];
     extern u32 D_80098AF0;
     u32 i;
     s32 n;
 
     D_80098AF0 = 0;
     for (i = 0; i < 3; i++) {
-        ((s32 (*)[9])D_800BBD78)[i + 2][0] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][1] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][2] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][3] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][4] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][5] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][6] = 0;
-        ((s32 (*)[9])D_800BBD78)[i + 2][7] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][0] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][1] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][2] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][3] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][4] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][5] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][6] = 0;
+        ((s32 (*)[9])Hud_panel_work)[i + 2][7] = 0;
     }
 }
 

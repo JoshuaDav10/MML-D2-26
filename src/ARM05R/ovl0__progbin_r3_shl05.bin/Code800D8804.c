@@ -3,7 +3,7 @@
 extern s16 D_80089C6C[][4];
 extern s8 D_800B56CC;
 void Hit_sphere_add();
-void func_8002C8CC();
+void Shadow_queue_obj();
 void func_80051BAC();
 
 /* Per-frame update of a shot: runs its routine, then draws it at the position kept at 0x90; the byte at 0xC picks the size. */
@@ -21,7 +21,7 @@ void func_800D8804(u8 *shot)
     } else {
         Hit_sphere_add(pos, 8, 0, 0x4000, shot[1], shot + 0xC4, D_80089C6C[D_800B56CC][0] | 0x8000000, 0, 0x80);
     }
-    func_8002C8CC(shot, 0x18, 0x200, 0);
+    Shadow_queue_obj(shot, 0x18, 0x200, 0);
     func_80051BAC(shot);
 }
 
@@ -34,8 +34,8 @@ typedef struct { s32 first, second; } Frame_800D8928;
 /* Set up a shot: aim it from the angle at 0x64, give it a speed from the table
    row picked by D_800B56CE, reset its two trail points and start its sound. */
 void func_800D8928(u8 *shot) {
-    extern void func_800354E0();
-    extern s16 func_80039B80();
+    extern void Homing_slot_free();
+    extern s16 Camera_aim_pitch();
     extern void RotMatrixYXZ();
     extern void ApplyMatrix();
     extern void Vec_fixed_to_short();
@@ -51,7 +51,7 @@ void func_800D8928(u8 *shot) {
     Vec_800D8928 aimed;
     Mat_800D8928 matrix;
 
-    func_800354E0(*(s8 *)(shot + 0xC));
+    Homing_slot_free(*(s8 *)(shot + 0xC));
     shot[9] = 0;
     shot[0xB] = 0;
     shot[0xA] = 0;
@@ -60,7 +60,7 @@ void func_800D8928(u8 *shot) {
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] = shot[0];
     shot[6] |= 0x20;
-    angles.vx = func_80039B80();
+    angles.vx = Camera_aim_pitch();
     angles.vy = *(u16 *)(shot + 0x64) & 0xFFF;
     angles.vz = 0;
     RotMatrixYXZ(&angles, &matrix);
@@ -121,7 +121,7 @@ void func_800D8B90(u8 *shot) {
     void func_800D935C();
     void Vec_fixed_to_short();
     s16 func_800D90B0();
-    extern u8 D_800C1B60;
+    extern u8 Game_stage_no;
     extern s32 W_800D95BC[][2];
     extern s32 W_800D95C0[][2];
     u8 *child;
@@ -145,7 +145,7 @@ void func_800D8B90(u8 *shot) {
     func_800D935C(shot);
     Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
     Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-    if ((u32)(D_800C1B60 - 0x10) < 2 && *(s16 *)(shot + 0x16) >= -1) {
+    if ((u32)(Game_stage_no - 0x10) < 2 && *(s16 *)(shot + 0x16) >= -1) {
         shot[0] = 0;
         Pl_shot_free(shot);
         return;
@@ -212,7 +212,7 @@ void func_800D8DF4(u8 *shot) {
     extern u8 *Effect_alloc();
     extern void func_800D9450();
     extern void Pl_shot_free();
-    extern u8 D_800C1B60;
+    extern u8 Game_stage_no;
     extern Frame_800D8DF4 W_800D95BC[];
     u8 *burst;
     s16 mask;
@@ -225,7 +225,7 @@ void func_800D8DF4(u8 *shot) {
         func_800D935C(shot);
         Vec_fixed_to_short(shot + 0x34, shot + 0x2C);
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        if ((D_800C1B60 == 0x10 || D_800C1B60 == 0x11) && *(s16 *)(shot + 0x16) >= -1) {
+        if ((Game_stage_no == 0x10 || Game_stage_no == 0x11) && *(s16 *)(shot + 0x16) >= -1) {
             goto remove;
         }
         func_800D90B0(shot);
@@ -298,7 +298,7 @@ void func_8004AC8C(void *, s32);
 s32 func_8004B414(void *);
 void func_800D94C0();
 void func_800D9574(void *, void *);
-extern s8 D_800C1B60;
+extern s8 Game_stage_no;
 
 /* Calls func_800D94C0 and tests what the thrown shot touched. On flag 0x1000
    a slow shot stops for good, and a fast one bounces with 5/8 of its vertical
@@ -328,7 +328,7 @@ s32 func_800D90B0(ThrownObject *shot) {
                 shot->speedX >>= 1;
                 shot->speedZ >>= 1;
             }
-            if (D_800C1B60 == 0xB && shot->pos.y == -1) {
+            if (Game_stage_no == 0xB && shot->pos.y == -1) {
                 Pl_shot_free(shot);
                 Sound_call2(0x102, &shot->pos);
                 effect = (LandingEffect *)Effect_alloc();
@@ -347,7 +347,7 @@ s32 func_800D90B0(ThrownObject *shot) {
                 }
             }
         } else {
-            if (D_800C1B60 != 0xB || shot->pos.y != -1) {
+            if (Game_stage_no != 0xB || shot->pos.y != -1) {
                 Sound_call2(0x129, &shot->pos);
             }
             effect = (LandingEffect *)Effect_alloc();
@@ -413,13 +413,13 @@ void func_800D9450(u8 *shot, u8 *child)
     *(A3SVec *)(child + 0x38) = *(A3SVec *)(shot + 0x14);
 }
 
-/* Set W_800D9600 from func_800D9508 of the shot's position against D_800B51C4:
+/* Set W_800D9600 from func_800D9508 of the shot's position against Player_pos:
    its result over 64, held at 0x80 from 0x1C00 up. */
 void func_800D94C0(u8 *shot) {
     extern u32 func_800D9508();
-    extern u8 D_800B51C4[];
+    extern u8 Player_pos[];
     extern u32 W_800D9600;
-    u32 distance = func_800D9508(D_800B51C4, shot + 0x14);
+    u32 distance = func_800D9508(Player_pos, shot + 0x14);
 
     W_800D9600 = (distance < 0x1C00) ? (distance >> 6) : 0x80;
 }

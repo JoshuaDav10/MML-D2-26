@@ -15,15 +15,15 @@ void func_8005D9EC(void) {
 s32 func_8005DA1C(s32 stop)
 {
     typedef struct { u8 pad0[9]; s8 mode; u8 padA[3]; s8 state; u8 padE; u8 busy; } Ch_8005DA1C;
-    extern Ch_8005DA1C D_800BBD78;
+    extern Ch_8005DA1C Hud_panel_work;
 
-    if (stop != 0 && D_800BBD78.busy != 0) {
-        D_800BBD78.busy = 0;
-        D_800BBD78.state = 3;
-        D_800BBD78.mode = 6;
+    if (stop != 0 && Hud_panel_work.busy != 0) {
+        Hud_panel_work.busy = 0;
+        Hud_panel_work.state = 3;
+        Hud_panel_work.mode = 6;
         return 0;
     }
-    return D_800BBD78.busy == 0;
+    return Hud_panel_work.busy == 0;
 }
 
 /* Refills the gauge by 2 per call (or checks that it is full). */
@@ -50,9 +50,9 @@ s32 func_8005DA78(s32 fill)
 s32 func_8005DAEC(s32 fill)
 {
     extern M2C_UNK Player_work;
-    s32 func_80037604();
+    s32 Weapon_ammo_max_get();
     u8 *player = (u8 *)&Player_work;
-    s32 max = func_80037604(player, *(s8 *)((u8 *)&Player_work + 0x172));
+    s32 max = Weapon_ammo_max_get(player, *(s8 *)((u8 *)&Player_work + 0x172));
 
     if (max == 0x7FFF) {
         return 1;

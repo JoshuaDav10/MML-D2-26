@@ -289,8 +289,8 @@ void func_80046F38(void) {
 /* Looks up the message for the actor's kind and shows it. */
 void func_80047148(u8 *actor, void *window) {
     typedef struct { s32 f[4]; } Line_80047148;
-    extern Line_80047148 **D_80098844[];
-    extern Line_80047148 **D_8009884C[];
+    extern Line_80047148 **Actor_param_tbl[];
+    extern Line_80047148 **Big_actor_param_tbl[];
     extern Line_80047148 **D_80098928[];
     extern Line_80047148 **D_8009892C[];
     extern u32 Obj_class_from_id();
@@ -298,10 +298,10 @@ void func_80047148(u8 *actor, void *window) {
 
     switch (Obj_class_from_id(actor[1])) {
     case 0x40:
-        func_80046B34(window, D_8009884C[0][actor[2]]->f[0]);
+        func_80046B34(window, Big_actor_param_tbl[0][actor[2]]->f[0]);
         break;
     case 0x20:
-        func_80046B34(window, D_80098844[0][actor[2]]->f[0]);
+        func_80046B34(window, Actor_param_tbl[0][actor[2]]->f[0]);
         break;
     case 0x60:
         func_80046B34(window, D_80098928[0][actor[2]]->f[0]);
@@ -331,8 +331,8 @@ void func_80047148(u8 *actor, void *window) {
     }
 void func_80047228(u8 *actor, void *window, s32 line) {
     typedef struct { s32 f[4]; } Line_80047228;
-    extern Line_80047228 **D_80098844[];
-    extern Line_80047228 **D_8009884C[];
+    extern Line_80047228 **Actor_param_tbl[];
+    extern Line_80047228 **Big_actor_param_tbl[];
     extern Line_80047228 **D_80098928[];
     extern Line_80047228 **D_8009892C[];
     extern u32 Obj_class_from_id();
@@ -340,10 +340,10 @@ void func_80047228(u8 *actor, void *window, s32 line) {
 
     switch (Obj_class_from_id(actor[1])) {
     case 0x40:
-        SHOW_LINE_80047228(D_8009884C);
+        SHOW_LINE_80047228(Big_actor_param_tbl);
         break;
     case 0x20:
-        SHOW_LINE_80047228(D_80098844);
+        SHOW_LINE_80047228(Actor_param_tbl);
         break;
     case 0x60:
         SHOW_LINE_80047228(D_80098928);

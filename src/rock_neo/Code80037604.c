@@ -5,7 +5,7 @@ extern u8 *D_80089EAC[];
 
 /* The most ammo a weapon holds at its current bullet level (column 1 of its level table);
    0x7FFF means unlimited. */
-s16 func_80037604(PL_WORK *player, s32 weapon) {
+s16 Weapon_ammo_max_get(PL_WORK *player, s32 weapon) {
     u8 *rows = D_80089EAC[weapon];
     s8 level = player->weapon_data[weapon].bullet_level;
     return *(s16 *)(rows + level * 8 + 2);

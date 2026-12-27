@@ -6,7 +6,7 @@
 void func_800433FC(u8 *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800433FC;
     extern u8 *Obj_work_get();
-    void func_800354E0();
+    void Homing_slot_free();
     void func_800435F8();
     void Sound_call2();
     u8 *owner;
@@ -15,7 +15,7 @@ void func_800433FC(u8 *actor) {
     *(s8 *)(actor + 0xE) = *(u16 *)(actor + 0x1A);
     owner = Obj_work_get(actor[0xC]);
     *(s32 *)(owner + 0x198) = 0;
-    func_800354E0(*(s8 *)(actor + 0xD));
+    Homing_slot_free(*(s8 *)(actor + 0xD));
     actor[0xB] = 0xB;
     *(s32 *)(actor + 0xC4) = 0;
     *(s32 *)(actor + 0xC8) = 0;
@@ -128,8 +128,8 @@ void func_800437F8(u8 *actor) {
     void ApplyMatrix();
     void RotMatrixYXZ();
     void Sound_call2();
-    void func_800354E0();
-    extern s16 func_80039B80();
+    void Homing_slot_free();
+    extern s16 Camera_aim_pitch();
     void func_80043DF8();
     void func_80043E78();
     void func_8005D97C();
@@ -145,7 +145,7 @@ void func_800437F8(u8 *actor) {
     *(s32 *)(actor + 0xC4) = 0;
     *(s32 *)(actor + 0xC8) = 0;
     *(u8 **)(actor + 0x78) = D_80097DA0;
-    rot.vx = func_80039B80();
+    rot.vx = Camera_aim_pitch();
     rot.vy = *(u16 *)(actor + 0x64) & 0xFFF;
     rot.vz = 0;
     RotMatrixYXZ(&rot, &matrix);
@@ -187,7 +187,7 @@ void func_800437F8(u8 *actor) {
         *(s16 *)(actor + 0x32) = *(s16 *)(actor + 0x1A) = 0x4208;
     }
     if (actor[3] >= 0x80 && (*(s32 *)(actor + 0xBC) | *(s32 *)(actor + 0xC0)) == 0) {
-        func_800354E0(*(s8 *)(actor + 0xD));
+        Homing_slot_free(*(s8 *)(actor + 0xD));
         actor[3] = 0;
     }
     func_80043E78(actor);
@@ -202,8 +202,8 @@ void func_80043A8C(u8 *actor) {
     extern u8 Player_work[];
     void VectorNormalS();
     void Vec_turn_toward();
-    void func_800354E0();
-    extern s32 func_80037634();
+    void Homing_slot_free();
+    extern s32 Weapon_range_get();
     extern s32 Shot_hit_check();
     void func_80043E00();
     void func_80043E78();
@@ -223,14 +223,14 @@ void func_80043A8C(u8 *actor) {
         }
         Pl_shot_free(actor);
         if (actor[3] >= 0x80) {
-            func_800354E0(*(s8 *)(actor + 0xD));
+            Homing_slot_free(*(s8 *)(actor + 0xD));
         }
         return;
     }
     *(Vec_80043A8C *)(actor + 0x34) = *(Vec_80043A8C *)(actor + 0x1C);
     *(SVec_80043A8C *)(actor + 0x2C) = *(SVec_80043A8C *)(actor + 0x14);
     count = actor[0xB]++;
-    if (count < func_80037634(Player_work, 1)) {
+    if (count < Weapon_range_get(Player_work, 1)) {
         if (actor[3] >= 0x80) {
             if ((*(s32 *)(actor + 0xBC) | *(s32 *)(actor + 0xC0)) != 0) {
                 delta.vx = *(s16 *)(actor + 0xBC) - *(s16 *)(actor + 0x14);
@@ -249,7 +249,7 @@ void func_80043A8C(u8 *actor) {
                     Vec_turn_toward(&turned, &normal, actor + 0xA4, 0x8F, 0xFFD813C);
                 } else {
                     Vec_turn_toward(&turned, &normal, actor + 0xA4, 0x47, 0xFFF604C);
-                    func_800354E0(*(s8 *)(actor + 0xD));
+                    Homing_slot_free(*(s8 *)(actor + 0xD));
                     actor[3] = 0;
                 }
                 *(SVec_80043A8C *)(actor + 0xA4) = turned;
@@ -258,7 +258,7 @@ void func_80043A8C(u8 *actor) {
                 *(s16 *)(actor + 0x46) = (turned.vy * speed) >> 4;
                 *(s16 *)(actor + 0x48) = (turned.vz * speed) >> 4;
             } else {
-                func_800354E0(*(s8 *)(actor + 0xD));
+                Homing_slot_free(*(s8 *)(actor + 0xD));
                 actor[3] = 0;
             }
         }
@@ -272,7 +272,7 @@ void func_80043A8C(u8 *actor) {
     } else {
         Pl_shot_free(actor);
         if (actor[3] >= 0x80) {
-            func_800354E0(*(s8 *)(actor + 0xD));
+            Homing_slot_free(*(s8 *)(actor + 0xD));
         }
         return;
     }

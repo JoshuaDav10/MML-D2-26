@@ -13,7 +13,7 @@ extern s32 D_80098568;
 /* Resets targeting when an area is entered (Sce_area_enter): empties the hit list, frees all 24 homing slots (the
    low 8 bits, which have no slot, stay set), drops the four sight probes and forgets the chosen
    target. */
-void func_80033EBC(void) {
+void Target_reset(void) {
     Hit_count = 0;
     Homing_slots_used = 0xFF;
     D_8009A306 = 0;

@@ -40,7 +40,7 @@ void Map_break_damage(u16 block, u32 power) {
     typedef struct { s32 *info; s32 pad[2]; } Ref_8003777C;
     extern Ref_8003777C D_8015C008[];
     void Map_break_burst();
-    void func_80037C50();
+    void Map_collapse_start();
     Life_8003777C *rec;
     u32 life;
     s32 left;
@@ -52,7 +52,7 @@ void Map_break_damage(u16 block, u32 power) {
         if (*D_8015C008[block].info < 0) {
             Map_break_burst(block);
         } else {
-            func_80037C50(block);
+            Map_collapse_start(block);
         }
     } else {
         rec->life = (life & 0xF000) | left;
@@ -62,7 +62,7 @@ void Map_break_damage(u16 block, u32 power) {
 /* Destroys a breakable block with debris: the small burst for toughness 0, the big one otherwise. */
 void Map_break_burst(u16 block) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037818;
-    void func_80037890();
+    void Map_break_debris();
     Life_80037818 *rec;
     u32 life;
 
@@ -70,9 +70,9 @@ void Map_break_burst(u16 block) {
     life = rec->life;
     rec->life = 0;
     if ((life >> 12) == 0) {
-        func_80037890(0, 4, block);
+        Map_break_debris(0, 4, block);
     } else {
-        func_80037890(4, 4, block);
+        Map_break_debris(4, 4, block);
     }
 }
 

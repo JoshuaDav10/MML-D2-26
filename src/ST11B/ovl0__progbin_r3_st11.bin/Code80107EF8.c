@@ -31,7 +31,7 @@ s32  Sce_flag_test(s32 id);
 extern void (*D_8010E14C[])(u8 *);
 extern void (*D_8010E26C[])(u8 *);
 extern s32  func_80048C60(void *);
-extern u8   D_800B51C4[];
+extern u8   Player_pos[];
 
 void func_80107EF8(StageEffect *effect) {
     initStageEffect(effect);
@@ -112,7 +112,7 @@ void func_80108394(u8 *work) {
 }
 
 void RotMatrixY(s32, void *);
-s32 *func_8002D22C(s32, s32);
+s32 *Model_face_get(s32, s32);
 #define PRIM M2C_FIELD(actor, s32 **, 0x44)
 /* Allocate the glow sprite and pick its corner colours by variant. */
 void func_801083D0(u8 *actor) {
@@ -128,7 +128,7 @@ void func_801083D0(u8 *actor) {
     RotMatrixY(M2C_FIELD(actor, s8 *, 0xC) << 0xA, actor + 0x18);
     M2C_FIELD(actor, s32 *, 0x40) = 0x808080;
     M2C_FIELD(actor, u8 *, 8)++;
-    prim = func_8002D22C(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
+    prim = Model_face_get(M2C_FIELD(actor, s32 *, 0x14), 0x10000);
     PRIM = prim;
     switch (M2C_FIELD(actor, u8 *, 3)) {
     case 0:
@@ -179,7 +179,7 @@ void func_80108688(void *arg0) {
     s32 temp_s0;
 
     temp_s0 = func_80048C60(arg0 + 0x38);
-    if ((temp_s0 == func_80048C60(D_800B51C4)) && (Sce_flag_test(0x7B1) != 0)) {
+    if ((temp_s0 == func_80048C60(Player_pos)) && (Sce_flag_test(0x7B1) != 0)) {
         M2C_FIELD(arg0, s8 *, 0xB) = 0x18;
         M2C_FIELD(arg0, u8 *, 8) = (u8) (M2C_FIELD(arg0, u8 *, 8) + 1);
     }
@@ -215,7 +215,7 @@ void func_801086F4(u8 *work) {
 }
 
 void func_8010881C(ENEMY_WORK *work) {
-    if (func_80048C60(work->name) == func_80048C60(D_800B51C4)) {
+    if (func_80048C60(work->name) == func_80048C60(Player_pos)) {
         if (!Sce_flag_test(0x7B1)) {
             work->routine++;
             work->step = 0;
@@ -274,7 +274,7 @@ M2C_UNK Small_obj_free();
 M2C_UNK func_8007BAC8();
 
 /* Sets up a sprite whose picture depends on the current area. */
-extern u16 D_800C1B60;
+extern u16 Game_stage_no;
 void ScaleMatrix(void *, s32 *);
 void Obj_model_set(s32, s32);
 void func_80108A08(u8 *obj) {
@@ -298,7 +298,7 @@ void func_80108A08(u8 *obj) {
         func_8007BAC8(0x400, obj + 0x18);
         *(s32 *)(obj + 0x40) = 0x808080;
     } else {
-        for (i = 0; D_8010E1F0[i].area != *(s8 *)&D_800C1B60; i++) {
+        for (i = 0; D_8010E1F0[i].area != *(s8 *)&Game_stage_no; i++) {
             if (D_8010E1F0[i].area < 0) {
                 Small_obj_free(obj);
                 return;
@@ -329,14 +329,14 @@ void func_80108A08(u8 *obj) {
 
 #include "stage_effect_pos.h"
 void func_80109034(void *arg0);
-extern u8 *D_800B5334;
+extern u8 *Player_examine_obj;
 void Hit_sphere_add(void *, s32, s32, s32, s32, void *, s32, s32, s32);
 
 /* Places the actor's effect at its own or its anchor position. */
 void func_80108CB8(u8 *actor) {
     EffectPos pos;
 
-    if (D_800B5334 == actor) {
+    if (Player_examine_obj == actor) {
         actor[8]++;
     }
     if (actor[3] == 0) {
@@ -496,7 +496,7 @@ void func_8010908C(void *arg0) {
 
 #include "stage_texture_scroll.h"
 extern ScrollEntry D_8010E230[];
-extern u8 *D_80098934;
+extern u8 *Draw_buf_now;
 s32 func_8007C8A8(void *, ScrollRect *, s32, s32);
 
 /* Scroll a wrapping texture, at full and half size, by moving video memory. */
@@ -517,14 +517,14 @@ void func_801090A8(u8 *work) {
         rect.w = 0x10;
         rect.h = 0x40 - scroll;
         func_8007C8A8(prim, &rect, D_8010E230[kind].bigX, D_8010E230[kind].bigY - 0x40);
-        SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+        SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         if (scroll != 0) {
             prim = (*(ScrollMovePrim **)0x1F800070)++;
             
             rect.y = D_8010E230[kind].bigY;
             rect.h = scroll;
             func_8007C8A8(prim, &rect, D_8010E230[kind].bigX, D_8010E230[kind].bigY - scroll);
-            SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+            SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
     scroll >>= 1;
@@ -536,14 +536,14 @@ void func_801090A8(u8 *work) {
         rect.w = 8;
         rect.h = 0x20 - scroll;
         func_8007C8A8(prim, &rect, D_8010E230[kind].smallX, D_8010E230[kind].smallY - 0x20);
-        SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+        SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         if (scroll != 0) {
             prim = (*(ScrollMovePrim **)0x1F800070)++;
             
             rect.y = D_8010E230[kind].smallY;
             rect.h = scroll;
             func_8007C8A8(prim, &rect, D_8010E230[kind].smallX, D_8010E230[kind].smallY - scroll);
-            SCROLL_ADD_PRIM(D_80098934 + 0x88, prim);
+            SCROLL_ADD_PRIM(Draw_buf_now + 0x88, prim);
         }
     }
     if (work[0xB] != 0) {

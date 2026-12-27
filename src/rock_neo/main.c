@@ -5,21 +5,21 @@
 #include "rock_neo/moji.h"
 
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
-/* func_80012BC4 */
-/* 9-entry thread-API vector table (func_80012E10 .. func_800130D0), copied
+/* Task_init */
+/* 9-entry thread-API vector table (Task_start .. Task_chain_host_file), copied
    wholesale to 0x801F8000.  lui/%hi + addiu/%lo + 0(reg) => unsized array. */
 extern u32 D_80080870[];
 
 extern u16 D_800C0D8E_a[] __asm__("D_800C0D8E");
 
-void func_800122D0(s32);
+void Pad_double_tap_check(s32);
 
 /* --- decls: parallel grind wave 1, 2026-07-26 --- */
-/* func_800120A8 */
+/* Disp_buffers_init */
 /* Double-buffer pair at 0x800C0C48, stride 0x90 (it lives at +0x48 inside the
    0x168-stride screen struct that starts at D_800C0C00; D_800C0D68, already
    extern'd in main.c, is the next one).  DISPENV 0x14 + DRAWENV 0x5C + OT 0x20
-   = 0x90.  Layout confirmed by func_8001215C, whose writes land exactly on
+   = 0x90.  Layout confirmed by Disp_buffer_init_one, whose writes land exactly on
    disp.screen.y (+0xA) and draw.dtd/dfe/isbg/r0/g0/b0 (+0x2A..+0x2F). */
 typedef struct DB {
     DISPENV disp;
@@ -31,17 +31,17 @@ extern DB D_800C0C48[2];
 
 void SetDefDrawEnv(DRAWENV* env, int x, int y, int w, int h);
 void SetDefDispEnv(DISPENV* env, int x, int y, int w, int h);
-void func_8001215C(u8* x); /* defined at main.c:36, i.e. BELOW this call site */
+void Disp_buffer_init_one(u8* x); /* defined at main.c:36, i.e. BELOW this call site */
 
-extern volatile s32 idk_framecounter_maybe; // 0x80098888, lui-accessed (not sdata);
+extern volatile s32 Vsync_count; // 0x80098888, lui-accessed (not sdata);
                                             // volatile: original reloads after store
-extern s32 D_80098158;             // sdata ($gp)
-extern s32 D_800979D8;             // sdata ($gp)
+extern s32 Task_chain_entry;             // sdata ($gp)
+extern s32 Task_chain_request;             // sdata ($gp)
 void ChangeTh(u32);
 void func_8007FF70(void);
 void func_8007FF80(void);
-long func_8001246C();
-extern s32 D_800988D8; // sdata ($gp)
+long Debug_exception_screen();
+extern s32 Debug_exception_event; // sdata ($gp)
 extern u16 D_801F8100[];
 extern s32 D_801F8110[];
 extern s32 D_801F8114[];
@@ -56,23 +56,23 @@ extern u16 *D_801F8300;
 
 // clang-format off
 
-void func_80012938(void);
-void idk_Init_system_maybe(void);
-void func_80012E10(s32, s32);
-void func_800131FC(void);
+void Debug_exception_init(void);
+void Sys_init(void);
+void Task_start(s32, s32);
+void Boot_task(void);
 int VSync(int mode);
 void func_80017734(void);
-void func_80012298(void);
-void func_80012C80(void);
-void func_8001A110(void);
-void func_8001C95C(void);
-void func_800203A8(void);
+void Pad_update_all(void);
+void Task_run_all(void);
+void Sound_run(void);
+void Cd_queue_update(void);
+void Debug_text_draw(void);
 void func_80053B40(void);
 void func_80064060(void);
-void func_80017B24(void);
-void func_800178FC(void);
+void Screen_fade_draw(void);
+void Palette_upload(void);
 extern s32 D_800806EC[][2];
-extern s32 D_80097864;
+extern s32 Debug_break_flag;
 extern s32 D_80098810;
 extern s32 D_80098864;
 extern u8 D_80098A8C;
@@ -89,47 +89,47 @@ extern s32 D_800D9BD0;
 void main(void) {
     s32 buf;
 
-    if (D_80097864 == 0) {
-        func_80012938();
+    if (Debug_break_flag == 0) {
+        Debug_exception_init();
     }
-    idk_Init_system_maybe();
-    func_80012E10(0, (s32)func_800131FC);
+    Sys_init();
+    Task_start(0, (s32)Boot_task);
     while (1) {
-        while ((u32)idk_framecounter_maybe < *(u8*)0x1F800001) {
+        while ((u32)Vsync_count < *(u8*)0x1F800001) {
         }
-        idk_framecounter_maybe = 0;
+        Vsync_count = 0;
         D_800D9BCC = D_800D9BD0 = VSync(1);
         D_80098A90 = DrawSync(1);
         DrawSync(0);
         ResetGraph(1);
         if (D_80098A8C == 0) {
-            PutDispEnv((DISPENV*)D_80098934);
-            PutDrawEnv((DRAWENV*)((u8*)D_80098934 + 0x14));
+            PutDispEnv((DISPENV*)Draw_buf_now);
+            PutDrawEnv((DRAWENV*)((u8*)Draw_buf_now + 0x14));
         }
         func_80017734();
         if (D_80098810 == 0) {
-            DrawOTag((unsigned long*)((u8*)D_80098934 + 0x8C));
+            DrawOTag((unsigned long*)((u8*)Draw_buf_now + 0x8C));
         }
-        func_80012298();
+        Pad_update_all();
         buf = *(u8*)0x1F800000 ^ 1;
         *(u8*)0x1F800000 = buf;
-        D_80098934 = (UnkStruc_80098934*)&D_800C0C48[buf];
+        Draw_buf_now = (UnkStruc_80098934*)&D_800C0C48[buf];
         *(u32**)0x1F80003C = D_800A4D40[buf];
-        ClearOTagR(((DB*)D_80098934)->ot, 8);
+        ClearOTagR(((DB*)Draw_buf_now)->ot, 8);
         ClearOTagR((unsigned long*)D_800A4D40[*(u8*)0x1F800000], 0x1000);
         ClearOTagR((unsigned long*)D_8009BF88[*(u8*)0x1F800000], 0x200);
         ClearOTagR((unsigned long*)D_8009AE48[*(u8*)0x1F800000], 0x200);
         *(s32*)0x1F800070 = D_800806EC[D_80098864][*(u8*)0x1F800000];
-        func_80012C80();
-        func_8001A110();
-        func_8001C95C();
-        func_800203A8();
+        Task_run_all();
+        Sound_run();
+        Cd_queue_update();
+        Debug_text_draw();
         func_80053B40();
         func_80064060();
         DrawSync(0);
-        func_80017B24();
-        func_800178FC();
-        if (D_80097864 != 0) {
+        Screen_fade_draw();
+        Palette_upload();
+        if (Debug_break_flag != 0) {
             __asm__ volatile(".word 0x0001000D");
         }
         *(u16*)0x1F800002 += 1;
@@ -137,7 +137,7 @@ void main(void) {
 }
 
 void ResetCallback(void);
-void func_8001B3E4(void);
+void Cd_queue_init(void);
 void func_80077748(s32);
 void InitGeom(void);
 void func_8007B118(s32, s32);
@@ -146,11 +146,11 @@ void func_800177CC(u8*, u8*);
 void InitPAD(u8*, s32, u8*, s32);
 void StartPAD(void);
 void func_8006479C(void);
-void func_80019DE0(void);
-void func_800120A8(void);
-void func_80012BC4(void);
+void Sound_init(void);
+void Disp_buffers_init(void);
+void Task_init(void);
 void VSyncCallback(void*);
-void func_8002037C(void);
+void Debug_text_init(void);
 s32 vsync_cb(void);
 s32 rcos(s32);
 s32 rsin(s32);
@@ -161,17 +161,17 @@ extern s32 D_800C0C34;
 extern s32 D_800C0D9C;
 extern s32 D_800D9B00;
 extern s16 D_800BAEB0[];
-extern s16 D_800BBCF8[];
+extern s16 Sin64_tbl[];
 extern s32 D_80098824;
 
 /* One-time setup: CD, graphics and geometry, three cleared areas from the pad records on, pads,
    memory card events, sound, display buffers, task slots, 64-entry cosine and sine tables, and the
    debug text. */
-void idk_Init_system_maybe(void) {
+void Sys_init(void) {
     s32 i;
 
     ResetCallback();
-    func_8001B3E4();
+    Cd_queue_init();
     ResetGraph(3);
     D_80098A8C = 1;
     func_80077748(0);
@@ -186,11 +186,11 @@ void idk_Init_system_maybe(void) {
     D_800C0D9C = 0x4001;
     StartPAD();
     func_8006479C();
-    func_80019DE0();
+    Sound_init();
     ChangeClearPAD(0);
-    func_800120A8();
-    func_80012BC4();
-    D_80098934 = (UnkStruc_80098934*)D_800C0C48;
+    Disp_buffers_init();
+    Task_init();
+    Draw_buf_now = (UnkStruc_80098934*)D_800C0C48;
     D_800D9B00 = 0;
     *(u8*)0x1F800000 = 0;
     *(u8*)0x1F800001 = 2;
@@ -199,25 +199,25 @@ void idk_Init_system_maybe(void) {
     D_80098864 = 0;
     for (i = 0; i < 0x1000; i += 0x40) {
         D_800BAEB0[i >> 6] = rcos(i);
-        D_800BBCF8[i >> 6] = rsin(i);
+        Sin64_tbl[i >> 6] = rsin(i);
     }
-    func_8002037C();
+    Debug_text_init();
 }
 
 /* Sets up the two 320x240 display and drawing buffers, one above the other in video memory, each
    drawing where the other one is shown. */
-void func_800120A8(void) {
+void Disp_buffers_init(void) {
     SetDefDrawEnv(&D_800C0C48[0].draw, 0, 0, 320, 240);
     SetDefDispEnv(&D_800C0C48[0].disp, 0, 256, 320, 240);
     SetDefDrawEnv(&D_800C0C48[1].draw, 0, 256, 320, 240);
     SetDefDispEnv(&D_800C0C48[1].disp, 0, 0, 320, 240);
-    func_8001215C((u8 *)&D_800C0C48[0]);
-    func_8001215C((u8 *)&D_800C0C48[1]);
+    Disp_buffer_init_one((u8 *)&D_800C0C48[0]);
+    Disp_buffer_init_one((u8 *)&D_800C0C48[1]);
 }
 
 /* Finishes one display buffer: empties its 8-entry ordering table, sets the screen offset to 0 and
    has drawing clear the area to black. */
-void func_8001215C(u8 *buffer) {
+void Disp_buffer_init_one(u8 *buffer) {
     ClearOTagR((unsigned long *)(buffer + 0x70), 8);
     *(u16 *)(buffer + 0xA) = 0;
     buffer[0x2A] = 0;
@@ -230,7 +230,7 @@ void func_8001215C(u8 *buffer) {
 
 /* Turns one port's raw pad bytes into held, newly pressed and released buttons, then updates the
    double taps. The meaning of the flags at 0x25 and 0x36 is unknown. */
-void func_800121AC(u8 *pad) {
+void Pad_update(u8 *pad) {
     s32 previous;
 
     if (pad[0] == 0xFF) {
@@ -248,7 +248,7 @@ void func_800121AC(u8 *pad) {
     *(u16 *)(pad + 0x26) = ~*(u16 *)(pad + 2);
     *(u16 *)(pad + 0x2A) = *(u16 *)(pad + 0x26) & ~*(u16 *)(pad + 0x28);
     *(u16 *)(pad + 0x2C) = *(u16 *)(pad + 0x28) & ~*(u16 *)(pad + 0x26);
-    func_800122D0((s32)pad);
+    Pad_double_tap_check((s32)pad);
 
     if ((pad[0x25] & 3) == 1) {
         pad[0x36] = 1;
@@ -260,31 +260,31 @@ void func_800121AC(u8 *pad) {
     pad[0x25] = (pad[0x25] & 0xFD) | previous;
 }
 
-void func_800121AC(u8 *);
+void Pad_update(u8 *);
 extern u8 D_800C0C00[];
 extern u8 D_800C0D68[];
 
 /* Updates the two pad records, port 1 and port 2. */
-void func_80012298(void) {
-    func_800121AC(D_800C0C00);
-    func_800121AC(D_800C0D68);
+void Pad_update_all(void) {
+    Pad_update(D_800C0C00);
+    Pad_update(D_800C0D68);
 }
 
-void func_80012350(s32, s32, s32);
+void Pad_double_tap_step(s32, s32, s32);
 
 /* Looks for a double tap on each of up, down, left, right, L1 and R1 of one pad record. */
-void func_800122D0(s32 pad) {
-    func_80012350(pad, 0x10, 0);
-    func_80012350(pad, 0x40, 1);
-    func_80012350(pad, 0x80, 2);
-    func_80012350(pad, 0x20, 3);
-    func_80012350(pad, 0x400, 4);
-    func_80012350(pad, 0x800, 5);
+void Pad_double_tap_check(s32 pad) {
+    Pad_double_tap_step(pad, 0x10, 0);
+    Pad_double_tap_step(pad, 0x40, 1);
+    Pad_double_tap_step(pad, 0x80, 2);
+    Pad_double_tap_step(pad, 0x20, 3);
+    Pad_double_tap_step(pad, 0x400, 4);
+    Pad_double_tap_step(pad, 0x800, 5);
 }
 
 /* Double-tap step for one button: a second press within the next few calls sets its bit in the pad
    record's double-tap word for one call. Each button has a state byte and a timer. */
-void func_80012350(s32 pad, s32 button, s32 slot) {
+void Pad_double_tap_step(s32 pad, s32 button, s32 slot) {
     u8 state;
     u8 timer;
 
@@ -315,26 +315,26 @@ void func_80012350(s32 pad, s32 button, s32 slot) {
 
 /* Vsync callback: counts vsyncs; the main loop waits on the count and clears it. */
 s32 vsync_cb(void) {
-    idk_framecounter_maybe += 1;
-    return idk_framecounter_maybe;
+    Vsync_count += 1;
+    return Vsync_count;
 }
 
-extern u16 D_800C0C26; // joy pad word, lui-accessed
+extern u16 Pad_held; // joy pad word, lui-accessed
 extern u16 D_800C0D8E;
-extern s32 D_80097864; // sdata ($gp)
+extern s32 Debug_break_flag; // sdata ($gp)
 
-/* Debug switch: with L1, L2, R1 and R2 held on pad 1, circle on pad 2 flips D_80097864, which makes
+/* Debug switch: with L1, L2, R1 and R2 held on pad 1, circle on pad 2 flips Debug_break_flag, which makes
    the main loop hit a break instruction. It tests held buttons, so it flips on every call while they
    are down. Nothing in the main program calls this. */
-void func_80012424(void) {
-    if ((D_800C0C26 & 0xF00) == 0xF00 && (D_800C0D8E & 0x2000)) {
-        D_80097864 ^= 1;
+void Debug_break_toggle(void) {
+    if ((Pad_held & 0xF00) == 0xF00 && (D_800C0D8E & 0x2000)) {
+        Debug_break_flag ^= 1;
     }
 }
 
 /* Exception handler: shows the exception's name, the saved registers and a memory viewer on screen,
    and never returns. Pad 2 changes the page and picks main RAM or the scratchpad. */
-long func_8001246C(void) {
+long Debug_exception_screen(void) {
     typedef struct {
         u8 column;       /* 0x0 */
         u8 row;          /* 0x1 */
@@ -355,11 +355,11 @@ long func_8001246C(void) {
     extern Label_8001246C D_80080730[];
     extern Label_8001246C D_80080858[];
     extern char D_800979A4[8];  /* the format "%08X", small data */
-    extern u8 D_800987D4;
+    extern u8 Debug_page_write;
     extern u16 D_800C0D92;
-    void func_80012988(s32 *);
-    void func_80012A5C(u8 *, u32);
-    void func_8001FE38(s32, void *, ...);
+    void Debug_address_step(s32 *);
+    void Debug_dump_print(u8 *, u32);
+    void Debug_print(s32, void *, ...);
     void func_80020A40(void);
     Names_8001246C names = D_80010000;
     s32 address[2];
@@ -402,20 +402,20 @@ long func_8001246C(void) {
         s32 buf;
 
         VSync(0);
-        PutDispEnv((DISPENV *)D_80098934);
-        PutDrawEnv((DRAWENV *)((u8 *)D_80098934 + 0x14));
-        DrawOTag((unsigned long *)((u8 *)D_80098934 + 0x8C));
-        func_80012298();
+        PutDispEnv((DISPENV *)Draw_buf_now);
+        PutDrawEnv((DRAWENV *)((u8 *)Draw_buf_now + 0x14));
+        DrawOTag((unsigned long *)((u8 *)Draw_buf_now + 0x8C));
+        Pad_update_all();
         buf = *(u8 *)0x1F800000 ^ 1;
         *(u8 *)0x1F800000 = buf;
-        D_80098934 = (UnkStruc_80098934 *)&D_800C0C48[buf];
+        Draw_buf_now = (UnkStruc_80098934 *)&D_800C0C48[buf];
         *(u32 **)0x1F80003C = D_800A4D40[buf];
-        ClearOTagR(((DB *)D_80098934)->ot, 8);
+        ClearOTagR(((DB *)Draw_buf_now)->ot, 8);
         ClearOTagR((unsigned long *)D_800A4D40[*(u8 *)0x1F800000], 0x1000);
         *(s32 *)0x1F800070 = (*(u8 *)0x1F800000 << 17) + 0x801B8000;
-        func_800203A8();
-        D_800987D4 = 0;
-        func_8001FE38((D_80080858[0].column << 3) | (D_80080858[0].row << 12) |
+        Debug_text_draw();
+        Debug_page_write = 0;
+        Debug_print((D_80080858[0].column << 3) | (D_80080858[0].row << 12) |
                       (D_80080858[0].color << 17), D_80080858[0].text, names.text[code]);
         if (D_800C0D92 & 1) {
             page = (page + 1) & 3;
@@ -428,57 +428,57 @@ long func_8001246C(void) {
                 number = *epc >> 6;
                 switch (number) {
                 case 0x1C00:
-                    func_8001FE38((D_80080858[1].column << 3) | (D_80080858[1].row << 12) |
+                    Debug_print((D_80080858[1].column << 3) | (D_80080858[1].row << 12) |
                                   (D_80080858[1].color << 17), D_80080858[1].text);
                     break;
                 case 0x1800:
-                    func_8001FE38((D_80080858[2].column << 3) | (D_80080858[2].row << 12) |
+                    Debug_print((D_80080858[2].column << 3) | (D_80080858[2].row << 12) |
                                   (D_80080858[2].color << 17), D_80080858[2].text);
                     break;
                 default:
-                    func_8001FE38(0x3010, D_800979A4, number);
+                    Debug_print(0x3010, D_800979A4, number);
                     break;
                 }
             }
             /* Setting the format at two places keeps it out of the frame loop's
                fixed registers, as in the original listing. */
             format = D_800979A4;
-            func_8001FE38(0x20B0, format, epc);
+            Debug_print(0x20B0, format, epc);
             for (i = 0; i < 37; i++) {
-                func_8001FE38((D_80080730[i].column << 3) | (D_80080730[i].row << 12) |
+                Debug_print((D_80080730[i].column << 3) | (D_80080730[i].row << 12) |
                               (D_80080730[i].color << 17), D_80080730[i].text);
             }
             for (i = 0, number = 0; i < 32; i++) {
                 if (i >= 20) {
                     number = 1;
                 }
-                func_8001FE38(((number * 20 + 7) << 3) | ((i - number * 20 + 4) << 12),
+                Debug_print(((number * 20 + 7) << 3) | ((i - number * 20 + 4) << 12),
                               D_800979A4, saved.reg[i]);
             }
             format = D_800979A4;
-            func_8001FE38(0x100D8, format, saved.reg[32]);
-            func_8001FE38(0x110D8, format, saved.reg[33]);
-            func_8001FE38(0x120D8, format, saved.reg[34]);
-            func_8001FE38(0x130D8, format, saved.reg[35]);
-            func_8001FE38(0x140D8, format, saved.reg[36]);
+            Debug_print(0x100D8, format, saved.reg[32]);
+            Debug_print(0x110D8, format, saved.reg[33]);
+            Debug_print(0x120D8, format, saved.reg[34]);
+            Debug_print(0x130D8, format, saved.reg[35]);
+            Debug_print(0x140D8, format, saved.reg[36]);
         } else {
-            func_80012988(&address[region]);
-            func_80012A5C((u8 *)address[region], page - 1);
+            Debug_address_step(&address[region]);
+            Debug_dump_print((u8 *)address[region], page - 1);
         }
     }
 }
 
 /* Installs the exception screen as the handler of the processor exception event. */
-void func_80012938(void) {
+void Debug_exception_init(void) {
     func_8007FF70();
-    D_800988D8 = OpenEvent(0xF0000010, 0x1000, 0x1000, func_8001246C);
-    EnableEvent(D_800988D8);
+    Debug_exception_event = OpenEvent(0xF0000010, 0x1000, 0x1000, Debug_exception_screen);
+    EnableEvent(Debug_exception_event);
     func_8007FF80();
 }
 
 /* Moves the debug memory viewer's address with pad 2: up and down step it by 8 times 1, 0x10, 0x100
    or 0x1000 (square, cross, circle). A step out of main RAM or the scratchpad is undone. */
-void func_80012988(s32 *address) {
+void Debug_address_step(s32 *address) {
     u8 unused[8];
     s32 start;
     s32 step;
@@ -521,34 +521,34 @@ void func_80012988(s32 *address) {
     *address = start;
 }
 
-void func_8001FE38(s32, void*, ...);
+void Debug_print(s32, void*, ...);
 extern u8 D_80010040[];
 extern u8 D_800979AC[];
 extern u8 D_800979BC[];
-extern u8 D_800987D4;
+extern u8 Debug_page_write;
 
 /* Prints sixteen rows of 8 bytes from an address as words (mode 0), halfwords (1) or bytes (2). */
-void func_80012A5C(u8* data, u32 mode) {
+void Debug_dump_print(u8* data, u32 mode) {
     u32 i;
 
-    D_800987D4 = 0;
+    Debug_page_write = 0;
     switch (mode) {
     case 0:
         for (i = 0; i < 16; i++) {
-            func_8001FE38((i * 0x1000 + 0x5000) | 0x10, D_800979AC, &data[i * 8],
+            Debug_print((i * 0x1000 + 0x5000) | 0x10, D_800979AC, &data[i * 8],
                           *(s32*)&data[i * 8], *(s32*)&data[i * 8 + 4]);
         }
         break;
     case 1:
         for (i = 0; i < 16; i++) {
-            func_8001FE38((i * 0x1000 + 0x5000) | 0x10, D_800979BC, &data[i * 8],
+            Debug_print((i * 0x1000 + 0x5000) | 0x10, D_800979BC, &data[i * 8],
                           *(u16*)&data[i * 8], *(u16*)&data[i * 8 + 2],
                           *(u16*)&data[i * 8 + 4], *(u16*)&data[i * 8 + 6]);
         }
         break;
     case 2:
         for (i = 0; i < 16; i++) {
-            func_8001FE38((i * 0x1000 + 0x5000) | 0x10, D_80010040, &data[i * 8],
+            Debug_print((i * 0x1000 + 0x5000) | 0x10, D_80010040, &data[i * 8],
                           data[i * 8], data[i * 8 + 1], data[i * 8 + 2], data[i * 8 + 3],
                           data[i * 8 + 4], data[i * 8 + 5], data[i * 8 + 6], data[i * 8 + 7]);
         }
@@ -560,7 +560,7 @@ void func_80012A5C(u8* data, u32 mode) {
    status word), copies the nine task functions to 0x801F8000 and makes slot 0 the current one.
    For the match: q (slot + 0x70) is volatile so every access goes through one register and 0x0C is
    read back after its store; raw constant addresses give the lui/ori pairs. */
-void func_80012BC4(void) {
+void Task_init(void) {
     u32 *ktab = (u32 *)0x100;
     u32 gp;
     s32 i;
@@ -609,7 +609,7 @@ void StopCallback(void);
 
 /* The scheduler: runs each task slot in turn until it gives the processor back. A sleeping task
    counts down first; a task that asked to chain gets a new thread at its new routine. */
-void func_80012C80(void) {
+void Task_run_all(void) {
     D_801F8300 = (u16*)0x801F8100;
     do {
         switch (D_801F8300[0]) {
@@ -630,11 +630,11 @@ void func_80012C80(void) {
                 VSyncCallback(vsync_cb);
                 CUR_TASK->callbacks = 0;
             }
-            if (D_800979D8 != 0) {
-                D_800979D8 = 0;
+            if (Task_chain_request != 0) {
+                Task_chain_request = 0;
                 func_8007FF70();
                 CloseTh(CUR_TASK->thread);
-                CUR_TASK->thread = (u32)OpenTh(D_80098158, CUR_TASK->stack, CUR_TASK->gp);
+                CUR_TASK->thread = (u32)OpenTh(Task_chain_entry, CUR_TASK->stack, CUR_TASK->gp);
                 func_8007FF80();
             }
             break;
@@ -643,7 +643,7 @@ void func_80012C80(void) {
 }
 
 /* Starts a task: opens a thread at `entry` for slot `slot` and marks it to run. */
-void func_80012E10(s32 slot, s32 entry) {
+void Task_start(s32 slot, s32 entry) {
     u16 *state;
 
     func_8007FF70();
@@ -654,7 +654,7 @@ void func_80012E10(s32 slot, s32 entry) {
 }
 
 /* Puts the current task to sleep for `frames` passes of the main loop and hands the processor back. */
-s32 func_80012E98(s32 frames) {
+s32 Task_sleep(s32 frames) {
     u16 *task = D_801F8300;
     task[1] = frames;
     task[0] = 1;
@@ -662,7 +662,7 @@ s32 func_80012E98(s32 frames) {
 }
 
 /* Ends the current task: frees its slot, closes its thread and hands the processor back. */
-void func_80012ECC(void) {
+void Task_exit(void) {
     u16 **q = (u16 **)0x801F8300;
     **q = 0;
     func_8007FF70();
@@ -672,7 +672,7 @@ void func_80012ECC(void) {
 }
 
 /* Ends the task in slot `slot`: frees the slot and closes its thread, without yielding. */
-void func_80012F24(s32 slot) {
+void Task_kill(s32 slot) {
     D_801F8100[slot << 6] = 0;
     func_8007FF70();
     CloseTh(D_801F8108[slot << 5]);
@@ -681,28 +681,28 @@ void func_80012F24(s32 slot) {
 
 /* Replaces the current task's routine with `entry`: yields, and the scheduler closes this thread and
    opens a new one there on the same stack. The caller is never resumed. */
-void func_80012F78(s32 entry) {
-    D_80098158 = entry;
-    D_800979D8 = 1;
+void Task_chain(s32 entry) {
+    Task_chain_entry = entry;
+    Task_chain_request = 1;
     ChangeTh(0xFF000000);
 }
 
 /* Pauses a task: with bit 0x40 set, a new or sleeping slot no longer matches in the scheduler.
    A slot in state 0x7F has the bit already and is not affected. */
-void func_80012FA4(s32 slot) {
+void Task_pause_on(s32 slot) {
     u16 *state = (u16 *)(0x801F8100 + (slot << 7));
     *state |= 0x40;
 }
 
 /* Clears the pause bit of a task slot. */
-void func_80012FC8(s32 slot) {
+void Task_pause_off(s32 slot) {
     u16 *state = (u16 *)(0x801F8100 + (slot << 7));
     *state &= 0xFFBF;
 }
 
 /* Loads a PlayStation executable from the development PC (PCopen) and starts it as the task in
    slot `slot`. Only the task function table points at it; a left-over of development. */
-void func_80012FEC(s32 slot, char *name) {
+void Task_start_host_file(s32 slot, char *name) {
     s32 file;
     u8 id[0x10];
     u8 *dest;
@@ -720,12 +720,12 @@ void func_80012FEC(s32 slot, char *name) {
     }
     func_8007699C(file);
     FlushCache();
-    func_80012E10(slot, D_801F8114[slot << 5]);
+    Task_start(slot, D_801F8114[slot << 5]);
 }
 
 /* Loads a PlayStation executable from the development PC and chains the current task into it.
    Only the task function table points at it. */
-void func_800130D0(char *name) {
+void Task_chain_host_file(char *name) {
     s32 file;
     u8 id[0x10];
     u8 *dest;
@@ -746,13 +746,13 @@ void func_800130D0(char *name) {
     func_8007699C(file);
     FlushCache();
     /* symbol form (%hi/%lo), unlike the raw constant above -- same split as
-       func_80012E98 vs func_80012ECC in this file. */
-    func_80012F78(*(s32 *)((u8 *)D_801F8300 + 0x14));
+       Task_sleep vs Task_exit in this file. */
+    Task_chain(*(s32 *)((u8 *)D_801F8300 + 0x14));
 }
 
 /* Zeroes bytes 0x60-0x6F and 0x71-0x80 of the current task slot. The last byte is the first of the
    next slot. No caller found in the main program. */
-void func_8001319C(void) {
+void Task_work_clear(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -765,21 +765,21 @@ void func_8001319C(void) {
     }
 }
 
-/* The first task: runs the boot step table, one step a frame. Step 0 is func_8001326C; step 1
-   (func_800133D8) replaces this task with the title task, so step 2, an empty function, is not
+/* The first task: runs the boot step table, one step a frame. Step 0 is Boot_init_step; step 1
+   (Title_start) replaces this task with the title task, so step 2, an empty function, is not
    reached. */
-void func_800131FC(void) {
+void Boot_task(void) {
     D_80098B1C = 0;
     D_80098B1D = 0;
     while (1) {
         D_80080894[D_80098B1C](&D_80098B1C);
-        func_80012E98(1);
+        Task_sleep(1);
     }
 }
 
 /* Boot step 0: turns the display on, prepares the two full-screen fade tiles, sets up text, screen
    effects and the card menu, loads INIT_DAT.BIN, clears some game work and goes to the next step. */
-void func_8001326C(u8* step) {
+void Boot_init_step(u8* step) {
     unkst_80098A28* tile;
     u32 i;
 

@@ -12,7 +12,7 @@ void func_8005DF4C(void)
     extern s32 D_80098794;
     extern s16 D_800986F8;
     extern s16 D_800986FC;
-    extern u16 D_800C0C26;
+    extern u16 Pad_held;
     void func_8005E144();
     void func_8005EAA8();
     Pos_8005DF4C origin;
@@ -25,7 +25,7 @@ void func_8005DF4C(void)
     u16 pad;
 
     if (D_80098004 & 2) {
-        pad = D_800C0C26;
+        pad = Pad_held;
         if (pad & 0x10) {
             D_800986FC -= 2;
         }
@@ -104,7 +104,7 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     extern s32 D_80098794;
     extern u8 *D_8009878C;
     extern u8 *D_8009882C;
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     s32 rsin();
     s32 rcos();
     void SetDrawArea();
@@ -149,13 +149,13 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     arrow->y2 = ((rcos(turn + 0x600) * 4 + 0x800) >> 12) + centerY;
     arrow->x3 = ((rsin(turn - 0x600) * 4 + 0x800) >> 12) + centerX;
     arrow->y3 = ((rcos(turn - 0x600) * 4 + 0x800) >> 12) + centerY;
-    ((Tag_8005E144 *)arrow)->addr = ((Tag_8005E144 *)(D_80098934 + 0x78))->addr;
-    ((Tag_8005E144 *)(D_80098934 + 0x78))->addr = (u32)arrow;
+    ((Tag_8005E144 *)arrow)->addr = ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr;
+    ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)arrow;
 
     area = (*(Area_8005E144 **)0x1F800070)++;
     SetDrawArea(area, &D_80098050[*(u8 *)0x1F800000]);
-    ((Tag_8005E144 *)area)->addr = ((Tag_8005E144 *)(D_80098934 + 0x78))->addr;
-    ((Tag_8005E144 *)(D_80098934 + 0x78))->addr = (u32)area;
+    ((Tag_8005E144 *)area)->addr = ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr;
+    ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)area;
 
     for (row = 0; row < size->y; row++) {
         if ((u32)(marker->y + row) >= (u32)height) {
@@ -307,8 +307,8 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
                 tile->uv3 = 0x8F4F;
                 break;
             }
-            ((Tag_8005E144 *)tile)->addr = ((Tag_8005E144 *)(D_80098934 + 0x78))->addr;
-            ((Tag_8005E144 *)(D_80098934 + 0x78))->addr = (u32)tile;
+            ((Tag_8005E144 *)tile)->addr = ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr;
+            ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)tile;
         }
     }
 
@@ -318,8 +318,8 @@ void func_8005E144(void *originArg, void *sizeArg, void *markerArg, void *boxArg
     clip.w = box->w;
     clip.h = box->h;
     SetDrawArea(area, &clip);
-    ((Tag_8005E144 *)area)->addr = ((Tag_8005E144 *)(D_80098934 + 0x78))->addr;
-    ((Tag_8005E144 *)(D_80098934 + 0x78))->addr = (u32)area;
+    ((Tag_8005E144 *)area)->addr = ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr;
+    ((Tag_8005E144 *)(Draw_buf_now + 0x78))->addr = (u32)area;
 }
 
 /* Draws a half-transparent grey rectangle and links it into the ordering table. */
@@ -328,7 +328,7 @@ void func_8005E9F8(void *arg)
     typedef struct { u32 addr : 24; u32 len : 8; } Tag_8005E9F8;
     typedef struct { u32 tag; u32 color; s16 x0, y0, x1, y1, x2, y2, x3, y3; } Quad_8005E9F8;
     typedef struct { u16 x, y, w, h; } Rect_8005E9F8;
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     Rect_8005E9F8 *rect = arg;
     Quad_8005E9F8 *prim;
 
@@ -340,8 +340,8 @@ void func_8005E9F8(void *arg)
     prim->x1 = prim->x3 = rect->x + rect->w;
     prim->y0 = prim->y1 = rect->y;
     prim->y2 = prim->y3 = rect->y + rect->h;
-    ((Tag_8005E9F8 *)prim)->addr = ((Tag_8005E9F8 *)(D_80098934 + 0x78))->addr;
-    ((Tag_8005E9F8 *)(D_80098934 + 0x78))->addr = (u32)prim;
+    ((Tag_8005E9F8 *)prim)->addr = ((Tag_8005E9F8 *)(Draw_buf_now + 0x78))->addr;
+    ((Tag_8005E9F8 *)(Draw_buf_now + 0x78))->addr = (u32)prim;
 }
 
 /* Draws the two gradient quads that form the map screen's background. */
@@ -351,7 +351,7 @@ void func_8005EAA8(void)
     typedef struct { u32 tag; u32 c0; s16 x0, y0; u32 c1; s16 x1, y1; u32 c2; s16 x2, y2; u32 c3; s16 x3, y3; } Quad_8005EAA8;
     typedef struct { u32 c0, c1, c2, c3; } Colors_8005EAA8;
     extern Colors_8005EAA8 D_8009806C[];
-    extern u8 *D_80098934;
+    extern u8 *Draw_buf_now;
     Quad_8005EAA8 *prim;
     s32 i;
 
@@ -367,8 +367,8 @@ void func_8005EAA8(void)
         prim->x1 = prim->x3 = 0x140;
         prim->y0 = prim->y1 = i * 0x78;
         prim->y2 = prim->y3 = (i + 1) * 0x78;
-        ((Tag_8005EAA8 *)prim)->addr = ((Tag_8005EAA8 *)(D_80098934 + 0x78))->addr;
-        ((Tag_8005EAA8 *)(D_80098934 + 0x78))->addr = (u32)prim;
+        ((Tag_8005EAA8 *)prim)->addr = ((Tag_8005EAA8 *)(Draw_buf_now + 0x78))->addr;
+        ((Tag_8005EAA8 *)(Draw_buf_now + 0x78))->addr = (u32)prim;
     }
 }
 

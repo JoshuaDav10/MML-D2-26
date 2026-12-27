@@ -58,9 +58,9 @@ s32 func_8005ECE0(s32 *next) {
             *next = 8;
             break;
         }
-    } else if (D_800C0C2A & 1) {
+    } else if (Pad_pressed & 1) {
         *next = 7;
-    } else if (D_800C0C2A & 8) {
+    } else if (Pad_pressed & 8) {
         *next = 8;
     }
     return 0;
@@ -74,7 +74,7 @@ s32 func_8005ECE0(s32 *next) {
 s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
     s32 Sub_screen_cancel_check(void);
     void Weapon_ammo_refill(void);
-    s32 func_80037604(PL_WORK *, s32);
+    s32 Weapon_ammo_max_get(PL_WORK *, s32);
     s32 func_8005D95C();
     void func_8005D9C4(void);
     void func_8005EBA4(s16);
@@ -97,7 +97,7 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
         if (Cd_read_sync2() != 0) {
             break;
         }
-        func_8001D7AC(0x16);
+        Cd_file_seek(0x16);
         TEXT_8005ED9C(1, 0x14);
         subp->routine_1++;
         break;
@@ -133,7 +133,7 @@ s32 func_8005ED9C(SUB_SCREEN_WORK *subp) {
             if (D_8008D7E8[D_8008DB08[weapon]][1][pl->weapon_data[weapon].bullet_level] == 0xFF) {
                 TEXT_8005ED9C(0, 0x3B);
                 subp->routine_1 += 2;
-            } else if (func_80037604(pl, weapon) == *(s16 *)&pl->weapon_data[weapon].unk[2]) {
+            } else if (Weapon_ammo_max_get(pl, weapon) == *(s16 *)&pl->weapon_data[weapon].unk[2]) {
                 TEXT_8005ED9C(0, 0x3A);
                 subp->routine_1 += 2;
             } else {
@@ -233,7 +233,7 @@ s32 func_8005F210(SUB_SCREEN_WORK *subp) {
         if (Cd_read_sync2() != 0) {
             break;
         }
-        func_8001D7AC(0x16);
+        Cd_file_seek(0x16);
         MojiTaskExec(1, 0x801F2000, 0x19);
         func_80063FC0(0, 0x20002);
         subp->routine_1++;
@@ -487,10 +487,10 @@ void func_8005FAE4(SUB_SCREEN_WORK* subp) {
 /* Item-use step: leaves the area by the exit item, or says why it cannot. */
 void func_8005FBB4(SUB_SCREEN_WORK *subp) {
     s32 func_8005FDE4(GAME_WORK *);
-    void func_8003B140(void);
+    void Map_state_save(void);
     void Sound_fade_request(u8);
-    void func_80019C20(void);
-    extern s32 D_80098958;
+    void Sound_area_music_leave(void);
+    extern s32 Sound_flags;
     GAME_WORK *game = &Game_work;
 
     switch (((s8 *)subp)[2]) {
@@ -529,20 +529,20 @@ void func_8005FBB4(SUB_SCREEN_WORK *subp) {
         break;
     case 3:
         if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
-            func_8003B140();
+            Map_state_save();
             game->stage_no = game->x78[1];
             game->area_no = game->x78[2];
-            func_80017C30(0x17);
+            Screen_fade_start(0x17);
             Sound_fade_request(0x10);
             ((s8 *)subp)[2]++;
         }
         break;
     case 4:
-        func_80016D64();
-        func_8001B33C();
-        func_8001B314();
-        D_80098958 |= 0x800;
-        func_80019C20();
+        Sound_fade_wait();
+        Sound_seq_stop_all();
+        Sound_effect_off_all();
+        Sound_flags |= 0x800;
+        Sound_area_music_leave();
         Sce_stage_load();
         Sce_area_enter();
         Game_work.routine_0 = 5;
@@ -660,7 +660,7 @@ s32 func_800600CC(SUB_SCREEN_WORK* subp) {
         if (Cd_read_sync2() != 0) {
             break;
         }
-        func_8001D7AC(22);
+        Cd_file_seek(22);
         MojiTaskExec(0, 0x801F2000, 0x1D); // ???
         func_80063FC0(2, 0x20007);
         func_800605DC();
@@ -799,7 +799,7 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
     void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon);
     void func_8005C218();
     PL_WORK *player = &Player_work;
-    u16 pad = D_800C0C2A;
+    u16 pad = Pad_pressed;
     s32 weapon;
     s32 selected;
 
@@ -815,7 +815,7 @@ s32 func_80060618(SUB_SCREEN_WORK *subp) {
         if (Cd_read_sync2() != 0) {
             break;
         }
-        func_8001D7AC(0x16);
+        Cd_file_seek(0x16);
         if (*(s8 *)&player->weapon_right_no != 0) {
             MojiTaskExec(0, 0x801F2000, 0x5C);
         } else {
@@ -956,13 +956,13 @@ s32 func_80060B00(SUB_SCREEN_WORK *subp) {
         if (Cd_read_sync2() != 0) {
             break;
         }
-        func_8001D7AC(0x16);
+        Cd_file_seek(0x16);
         MojiTaskExec(0, D_8008CB64, -1);
         subp->routine_1++;
         break;
     case 2:
-        if (((*(u32 *)0x80098A58) & 0x40000000) || (D_800C0C2A & 8)) {
-            if (D_800C0C2A & 8) {
+        if (((*(u32 *)0x80098A58) & 0x40000000) || (Pad_pressed & 8)) {
+            if (Pad_pressed & 8) {
                 Sound_call(0x83, 1, 0);
             }
             MojiTaskKill();
@@ -982,11 +982,11 @@ s32 func_80060B00(SUB_SCREEN_WORK *subp) {
     return 0;
 }
 
-void func_80012F78(void *);
+void Task_chain(void *);
 extern s16 Code800133D8_work;
 extern s32 D_8008CE78;
 extern s32 D_8008CE84;
-void func_80013420(void);
+void Title_task(void);
 
 /* Runs the quit prompt: asks twice, then either closes the menu or restarts the game. */
 s32 func_80060C70(SUB_SCREEN_WORK *subp) {
@@ -1019,12 +1019,12 @@ s32 func_80060C70(SUB_SCREEN_WORK *subp) {
                 func_80063BA8();
                 func_80063EF0();
                 func_800665E8();
-                func_8001B314();
-                func_8001B33C();
-                func_8001D494(0, 1, 0);
+                Sound_effect_off_all();
+                Sound_seq_stop_all();
+                Cd_xa_control(0, 1, 0);
                 Sce_flag_off(0x1FE);
                 Code800133D8_work = 1;
-                func_80012F78(func_80013420);
+                Task_chain(Title_task);
             }
         }
         break;
@@ -1061,7 +1061,7 @@ s32 Sub_screen_cancel_check(void) {
     u32 joy_trg;
 
     // joy_trg = Joy1.trg;
-    joy_trg = D_800C0C2A;
+    joy_trg = Pad_pressed;
 
     // if( (joy_trg & (JOY_CANCEL | JOY_ST)) ){
     if ((joy_trg & 0x1008) != 0) {
@@ -1084,7 +1084,7 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/sub_scrn", Sub_screen_shift_che
 void Sub_screen_shift_check(SUB_SCREEN_WORK* subp) {
     u32 joy_trg;
 
-    joy_trg = D_800C0C2A;
+    joy_trg = Pad_pressed;
 
     if (joy_trg & (JOY_L1 | JOY_R1)) {
         Sound_call(SE_DECISION, 1, 0);
@@ -1516,7 +1516,7 @@ void Sub_screen_gauge_set(s32 x0, s32 y0, s32 power, s32 flag) {
 
         ft4_buff_ptr2++;
     }
-    addPrims(&D_80098934->x70[2], ft4_buff_ptr1, ft4_buff_ptr2 - 1);
+    addPrims(&Draw_buf_now->x70[2], ft4_buff_ptr1, ft4_buff_ptr2 - 1);
     PRIM_PTR(POLY_FT4) = ft4_buff_ptr2;
 }
 
@@ -1571,7 +1571,7 @@ void Sub_screen_gauge_set2(s32 x0, s32 y0, s32 power, s32 infi) {
 
         ft4_buff_ptr2++;
     }
-    addPrims(&D_80098934->x70[2], ft4_buff_ptr1, ft4_buff_ptr2 - 1);
+    addPrims(&Draw_buf_now->x70[2], ft4_buff_ptr1, ft4_buff_ptr2 - 1);
     PRIM_PTR(POLY_FT4) = ft4_buff_ptr2;
 }
 
@@ -1616,7 +1616,7 @@ s32 Sub_screen_basic_param_set(void) {
     ptr = Sub_screen_basic_param_set_sub(ptr, 0x240106, (u32)Game_work.time / 108000, 2);
     ptr = Sub_screen_basic_param_set_sub(ptr, 0x24011A, (u32)Game_work.time / 1800 % 60, 2);
 
-    addPrims(&D_80098934->x70[2], first, ptr - 1);
+    addPrims(&Draw_buf_now->x70[2], first, ptr - 1);
     PRIM_PTR(SPRT) = ptr;
 }
 
@@ -1639,7 +1639,7 @@ SPRT* Sub_screen_basic_param_set_sub(SPRT* ptr, u32 pos, s32 num, s32 flag) {
     return ptr;
 }
 
-s32 func_80037604(PL_WORK *arg0, s32 arg1);
+s32 Weapon_ammo_max_get(PL_WORK *arg0, s32 arg1);
 SPRT *Sub_screen_status_param_set_sub(SPRT *ptr, u32 pos, s32 num, s32 flag);
 
 /* Draws a weapon's current and maximum ammunition on the status screen. */
@@ -1650,7 +1650,7 @@ void Sub_screen_status_param_set(s32 weapon) {
 
     first = ptr = PRIM_PTR(SPRT);
     max = *(s16 *)&Player_work.weapon_data[weapon].unk[2];
-    value = func_80037604(&Player_work, weapon);
+    value = Weapon_ammo_max_get(&Player_work, weapon);
     if (value < 0x7FFF) {
         *(u32 *)ptr = 0x02000000;
         ((u32 *)ptr)[1] = 0xE100000C;
@@ -1668,7 +1668,7 @@ void Sub_screen_status_param_set(s32 weapon) {
         ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00B4, max, 4);
         ptr = Sub_screen_status_param_set_sub(ptr, 0x8C00D8, value, 4);
 
-        addPrims(&D_80098934->x70[2], first, ptr - 1);
+        addPrims(&Draw_buf_now->x70[2], first, ptr - 1);
         PRIM_PTR(SPRT) = ptr;
     }
 }
@@ -1722,7 +1722,7 @@ void Sub_screen_back_ground_set(void) {
         }
     }
 
-    addPrims(&D_80098934->x70[7], first, ptr - 1);
+    addPrims(&Draw_buf_now->x70[7], first, ptr - 1);
     PRIM_PTR(SPRT) = ptr;
 }
 
@@ -1777,7 +1777,7 @@ extern s8 D_800987F5;
 
 /* Runs the map screen: lets the player page between floors and closes it. */
 s32 Map_screen_task(void) {
-    u16 pad = D_800C0C2A;
+    u16 pad = Pad_pressed;
     s8 *work = (s8 *)&Map_screen_work;
     s32 next;
 
@@ -1843,7 +1843,7 @@ void map_screen_set(void) {
     *(u16*)&ft4_buff_ptr->u2 = 0x00 | (0xF0 << 8);
     *(u16*)&ft4_buff_ptr->u3 = 0xFF | (0xF0 << 8);
 
-    AddPrim(&D_80098934->x70[2], ft4_buff_ptr);
+    AddPrim(&Draw_buf_now->x70[2], ft4_buff_ptr);
 }
 
 /* Draws the blinking cursor over the current place on the map screen. */
@@ -1903,7 +1903,7 @@ void map_cursor_set(void) {
     *(s16 *)&prim->u2 = u | 0xFF00;
     *(s16 *)&prim->u3 = (u + 0xF) | 0xFF00;
 
-    AddPrim(&D_80098934->x70[2], prim);
+    AddPrim(&Draw_buf_now->x70[2], prim);
 }
 
 // clang-format on

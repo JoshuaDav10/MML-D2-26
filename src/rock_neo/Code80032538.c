@@ -40,7 +40,7 @@ void Pl_model_build(u8 *obj) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_800325D4;
     typedef struct { s32 vx, vy, vz, pad; } Vec_800325D4;
     typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800325D4;
-    void func_800333A0();
+    void Mtx_stack_init();
     void Mtx_stack_push();
     void Mtx_stack_pop();
     void Pl_part_build();
@@ -55,7 +55,7 @@ void Pl_model_build(u8 *obj) {
     SVec_800325D4 rot;
     Vec_800325D4 moved;
 
-    func_800333A0();
+    Mtx_stack_init();
     ((Matrix_800325D4 *)0x1F8000C0)->t[0] = *(s16 *)(obj + 0x14) << *(u8 *)0x1F800074;
     ((Matrix_800325D4 *)0x1F8000C0)->t[1] = *(s16 *)(obj + 0x16) << *(u8 *)0x1F800074;
     ((Matrix_800325D4 *)0x1F8000C0)->t[2] = *(s16 *)(obj + 0x18) << *(u8 *)0x1F800074;
@@ -131,7 +131,7 @@ void Pl_model_build(u8 *obj) {
  * triples into the two poses in the scratchpad. Joints that store only some angles get
  * zero for the rest. The first triple is the root's offset, not a rotation. */
 void Pl_pose_unpack(u8 *obj) {
-    void func_80017684();
+    void Mem_copy_words();
     s8 main_index;
     s8 second_index;
     u32 main_table;
@@ -200,8 +200,8 @@ void Pl_pose_unpack(u8 *obj) {
         second_index -= 0x80;
         break;
     }
-    func_80017684(((u32 **)main_table)[main_index][**(u8 **)(obj + 0x98)], (u32 *)0x1F800164, 0x12);
-    func_80017684(((u32 **)second_table)[second_index][**(u8 **)(obj + 0xFC)], (u32 *)0x1F8001D0, 0xC);
+    Mem_copy_words(((u32 **)main_table)[main_index][**(u8 **)(obj + 0x98)], (u32 *)0x1F800164, 0x12);
+    Mem_copy_words(((u32 **)second_table)[second_index][**(u8 **)(obj + 0xFC)], (u32 *)0x1F8001D0, 0xC);
 
     /* Main track: 16 angle triples, eight 12-bit values in every three words. */
     out = (s16 *)0x1F800120;

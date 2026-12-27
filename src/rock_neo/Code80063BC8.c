@@ -6,14 +6,14 @@ void func_80063BC8(s32 data, s32 flags, s32 first, s32 second)
 {
     typedef struct { s8 active; s8 flags; s16 delay; s8 first; s8 second; s16 count; s32 data; } Req_80063BC8;
     /* The first three fields are also globals of their own in the listing. */
-    extern s8 D_800987B0;
+    extern s8 Talk_work;
     extern s8 D_800987B1;
     extern s16 D_800987B2;
     extern u8 Game_work[];
-    Req_80063BC8 *req = (Req_80063BC8 *)&D_800987B0;
+    Req_80063BC8 *req = (Req_80063BC8 *)&Talk_work;
 
     if ((s8)Game_work[0] == 3) {
-        D_800987B0 = 1;
+        Talk_work = 1;
         D_800987B1 = flags;
         if (flags & 2) {
             D_800987B2 = 2;
@@ -50,14 +50,14 @@ void func_80063C30(void) {
         s8 turning;
         u8 pad44E[0x1A6];
     } Player_80063C30;
-    extern Talk_80063C30 D_800987B0;
+    extern Talk_80063C30 Talk_work;
     extern Player_80063C30 Player_work;
     extern s32 Moji_flag[];
     extern s32 D_8008DD54[];
     void MojiTaskExec2();
     void MojiTaskKill();
     Player_80063C30 *player = &Player_work;
-    Talk_80063C30 *talk = &D_800987B0;
+    Talk_80063C30 *talk = &Talk_work;
 
     if (talk->active != 0) {
         switch (talk->step) {

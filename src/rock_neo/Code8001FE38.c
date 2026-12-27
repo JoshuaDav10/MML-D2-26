@@ -6,15 +6,15 @@
 #define NEXT_ARG(type) (args += 4, *(type *)(args - 4))
 /* Appends formatted text to the debug text buffer. place packs x (bits 0-8), y (bits 9-16) and colour (17-19).
    Takes printf-like % formats, and $ plus a letter for a character of the symbol set. Does nothing when
-   D_800987D4 names a page other than the one shown; the room left is tested only before writing. */
-void func_8001FE38(u32 place, const u8 *format, ...) {
+   Debug_page_write names a page other than the one shown; the room left is tested only before writing. */
+void Debug_print(u32 place, const u8 *format, ...) {
     extern u8 Moji_flag[];
     extern s32 D_80098824;
-    extern s8 D_800987D4;
-    extern s8 D_800987DC;
-    extern u8 *D_8009893C;
+    extern s8 Debug_page_write;
+    extern s8 Debug_page_shown;
+    extern u8 *Debug_text_end;
     extern u8 D_800BEF88[];
-    extern s32 func_800207F8();
+    extern s32 Debug_number_format();
     s8 *args;
     u32 flags;
     s32 width;
@@ -29,16 +29,16 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
     if (D_80098824 != 0) {
         return;
     }
-    if (D_800987D4 != 0 && D_800987D4 != D_800987DC) {
+    if (Debug_page_write != 0 && Debug_page_write != Debug_page_shown) {
         return;
     }
-    if (D_8009893C >= D_800BEF88) {
+    if (Debug_text_end >= D_800BEF88) {
         return;
     }
-    *D_8009893C++ = (place & 0x100) >> 8;
-    *D_8009893C++ = place;
-    *D_8009893C++ = place >> 9;
-    *D_8009893C++ = (place >> 17) & 7;
+    *Debug_text_end++ = (place & 0x100) >> 8;
+    *Debug_text_end++ = place;
+    *Debug_text_end++ = place >> 9;
+    *Debug_text_end++ = (place >> 17) & 7;
     flags = 0;
     args = (s8 *)&format + 4;
     while (*format != 0) {
@@ -59,7 +59,7 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                 flags |= 0x40000000;
                 break;
             case '%':
-                *D_8009893C++ = '%';
+                *Debug_text_end++ = '%';
                 continue;
             default:
                 format--;
@@ -93,7 +93,7 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                 } else {
                     value = NEXT_ARG(s32);
                 }
-                D_8009893C += func_800207F8(flags | 0xF, value, D_8009893C, width);
+                Debug_text_end += Debug_number_format(flags | 0xF, value, Debug_text_end, width);
                 break;
             case 'd':
             case 'i':
@@ -107,7 +107,7 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                     flags &= ~0xFF0;
                     flags |= 0x2D0;
                 }
-                D_8009893C += func_800207F8(flags | 9, value, D_8009893C, width);
+                Debug_text_end += Debug_number_format(flags | 9, value, Debug_text_end, width);
                 break;
             case 'u':
                 if (flags & 0x10000000) {
@@ -115,7 +115,7 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                 } else {
                     value = NEXT_ARG(s32);
                 }
-                D_8009893C += func_800207F8(flags | 9, value, D_8009893C, width);
+                Debug_text_end += Debug_number_format(flags | 9, value, Debug_text_end, width);
                 break;
             case 'o':
                 flags &= 0xF7FFF00F;
@@ -124,7 +124,7 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                 } else {
                     value = NEXT_ARG(s32);
                 }
-                D_8009893C += func_800207F8(flags | 7, value, D_8009893C, width);
+                Debug_text_end += Debug_number_format(flags | 7, value, Debug_text_end, width);
                 break;
             case 'b':
                 flags &= 0xF7FFF00F;
@@ -133,21 +133,21 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                 } else {
                     value = NEXT_ARG(s32);
                 }
-                D_8009893C += func_800207F8(flags | 1, value, D_8009893C, width);
+                Debug_text_end += Debug_number_format(flags | 1, value, Debug_text_end, width);
                 break;
             case 'c':
-                *D_8009893C++ = NEXT_ARG(u8);
+                *Debug_text_end++ = NEXT_ARG(u8);
                 break;
             case 's':
                 text = NEXT_ARG(u8 *);
-                while ((*D_8009893C++ = *text++) != 0) {
+                while ((*Debug_text_end++ = *text++) != 0) {
                     if (width-- == 0) {
                         break;
                     }
                 }
-                D_8009893C--;
+                Debug_text_end--;
                 while (width-- > 0) {
-                    *D_8009893C++ = ' ';
+                    *Debug_text_end++ = ' ';
                 }
                 break;
             default:
@@ -160,18 +160,18 @@ void func_8001FE38(u32 place, const u8 *format, ...) {
                 symbol = format[1];
                 if (symbol == '$') {
                     format++;
-                    *D_8009893C++ = '$';
+                    *Debug_text_end++ = '$';
                 } else if ((u32)(symbol - 'A') < 0x1C) {
                     format++;
-                    *D_8009893C++ = symbol + 0x3E;
+                    *Debug_text_end++ = symbol + 0x3E;
                 }
             } else {
-                *D_8009893C++ = letter;
+                *Debug_text_end++ = letter;
             }
             format++;
         }
     }
-    *D_8009893C++ = 0;
+    *Debug_text_end++ = 0;
 }
 #undef NEXT_ARG
 #undef IS_DIGIT

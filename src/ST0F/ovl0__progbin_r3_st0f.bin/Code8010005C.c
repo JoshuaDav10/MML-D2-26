@@ -46,7 +46,7 @@ extern u8 D_801049DC[];
 extern u8 D_80104A24[];
 extern u8 D_80104A28[];
 extern u8 D_80104A2C[];
-extern u8 D_800B5320;
+extern u8 Player_weapon_right_no;
 
 /* Points the scene system's scratchpad slots at this stage's tables. */
 void func_8010005C(void) {
@@ -56,28 +56,28 @@ void func_8010005C(void) {
     *(u8 **)0x1F800064 = D_80104A24;
     *(u8 **)0x1F800068 = D_80104A28;
     *(u8 **)0x1F80006C = D_80104A2C;
-    D_800B5320 = 0;
+    Player_weapon_right_no = 0;
 }
 
 #include "stage_st0f_tables.h"
 
-extern s8 D_800C1B61;
-extern s8 D_800C356D;
-extern u8 D_800B55FE[];
+extern s8 Game_area_no;
+extern s8 Area_change_pos_from_list;
+extern u8 Player_weapon_mode[];
 extern RectSt0F D_80164004[];
 extern s32 D_80104B24[];
 extern s32 D_80104C54[];
 extern LayoutSt0F D_80104C64[];
 extern EntrySt0F D_80104D04[];
 extern s32 D_80104D14[];
-void func_8002EA50(s32, s32);
+void Obj_list_create(s32, s32);
 void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 void func_80100210(void);
 
 // Loads the current area's texture window and layout, then starts the screen.
 void func_801000CC(void) {
-    s8 *area = &D_800C1B61;
+    s8 *area = &Game_area_no;
     s32 i = *area;
     s32 handle;
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
@@ -96,12 +96,12 @@ void func_801000CC(void) {
     scratch->v0 = v;
     scratch->v1 = height + v;
     image = D_80164004[i].data;
-    D_800B55FE[0] = 0;
+    Player_weapon_mode[0] = 0;
     handle = D_80104B24[i];
     scratch->address = address;
     scratch->image = image;
     scratch->data = D_80104C54[i];
-    func_8002EA50(handle, D_800C356D);
+    Obj_list_create(handle, Area_change_pos_from_list);
     Area_look_load(&D_80104D04[D_80104D14[*area]], &D_80104C64[*area]);
     func_8005DC10(0);
     func_80100210();
@@ -111,30 +111,30 @@ void Sce_actor_tbl_clear(void);
 void Sce_exit_lock_set_list(void *, void *);
 extern u8 D_801058F8[];
 extern u8 D_80105900[];
-extern s8 D_800C1B62;
-extern u8 D_800989FC;
+extern s8 Game_story_phase;
+extern u8 Sce_area_step;
 /* Set up the stage's data for the current area. */
 void func_80100210(void) {
     Sce_actor_tbl_clear();
-    Sce_exit_lock_set_list(D_801058F8, D_80105900 + D_800C1B62 * 8);
-    *(s32 *) &D_800989FC = 0;
+    Sce_exit_lock_set_list(D_801058F8, D_80105900 + Game_story_phase * 8);
+    *(s32 *) &Sce_area_step = 0;
 }
 
 /* Runs the first event handler when flag 0x1FF is clear, else the table handler for the pair of indices. */
 extern s32 (*D_80104E24[])();
 extern s32 *D_80104DE4[];
-extern s32 D_800989F8[];
-extern s8 D_800C1B61;
+extern s32 Sce_area_work[];
+extern s8 Game_area_no;
 
 void func_8010025C(void) {
     s32 *row;
 
     if (Sce_flag_test(0x1FF) == 0) {
-        D_80104E24[D_800C1B61]((void *)D_800989F8);
+        D_80104E24[Game_area_no]((void *)Sce_area_work);
     }
     if (Sce_flag_test(0x1FF) != 0) {
-        row = D_80104DE4[D_800C1B62];
-        ((void (*)(void *))row[D_800C1B61])((void *)D_800989F8);
+        row = D_80104DE4[Game_story_phase];
+        ((void (*)(void *))row[Game_area_no])((void *)Sce_area_work);
     }
 }
 
@@ -519,19 +519,19 @@ void func_80100D78(EVE_WORK *event) {
 M2C_UNK Sce_flag_on(M2C_UNK);
 s32 Sce_flag_test(M2C_UNK);
 M2C_UNK Sce_actor_spawn_unslotted(M2C_UNK *);
-extern u8 D_800989FC;
+extern u8 Sce_area_step;
 extern M2C_UNK D_80106104;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 s32 func_80100DD0(void) {
-    if ((D_800989FC == 0) && (Sce_flag_test(0x27) != 0) && (Sce_flag_test(0x207) != 0) && (Sce_flag_test(0x545) == 0)) {
+    if ((Sce_area_step == 0) && (Sce_flag_test(0x27) != 0) && (Sce_flag_test(0x207) != 0) && (Sce_flag_test(0x545) == 0)) {
         Sce_actor_spawn_unslotted(&D_80106104);
     }
     Sce_flag_on(0x1FF);
     return 0;
 }
 
-extern u8 D_800B526D;
+extern u8 Player_status_flag;
 extern s32 D_80106118;
 extern s32 D_80106144;
 
@@ -541,13 +541,13 @@ s32 func_80100E3C(u8 *actor) {
 
     switch (actor[4]) {
     case 0:
-        if (D_800C1B62 < 2) {
+        if (Game_story_phase < 2) {
             goto reset;
         }
         task = (u8 *)Sce_actor_spawn_unslotted(&D_80106144);
         actor[4]++;
         if (Sce_flag_test(0x212) && !Sce_flag_test(0x214)) {
-            u8 *flags = &D_800B526D;
+            u8 *flags = &Player_status_flag;
 
             *flags |= 0x40;
             task[3] = 2;
@@ -776,7 +776,7 @@ typedef struct OFS {
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
  * alias a struct store and hoists the load above it. See LESSONS. */
-extern s8 D_800987B0[];
+extern s8 Talk_work[];
 
 s32  Camera_in_move(void);
 s32  func_80063BC8(void *, s32, s32, s32);
@@ -1385,7 +1385,7 @@ void func_80102838(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
-extern s8 D_800987B0[];
+extern s8 Talk_work[];
 extern u8 Moji_flag[8];
 /* Turns the actor toward the player and switches motion once the message flag allows. */
 void func_80102924(u8 *actor) {
@@ -1399,23 +1399,23 @@ void func_80102924(u8 *actor) {
             st[3] = st[3] + 1;
         }
     }
-    if (D_800987B0[0] == 0) {
+    if (Talk_work[0] == 0) {
         st[3] = 3;
         *(u16 *)st &= 0xFFFB;
         actor[0xAC] = func_8010383C(actor[2]);
     }
 }
 
-extern M2C_UNK D_800B51C4;
+extern M2C_UNK Player_pos;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_801029F8(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &D_800B51C4, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
+    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &Player_pos, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
     if (M2C_FIELD(arg0, s8 *, 0xA7) < 0) {
         M2C_FIELD(arg0, s8 *, 0xAC) = func_8010383C(M2C_FIELD(arg0, u8 *, 2));
         M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) - 1);
     }
-    if (*D_800987B0 == 0) {
+    if (*Talk_work == 0) {
         M2C_FIELD(arg0, u8 *, 0x34B) = 3U;
         M2C_FIELD(arg0, u16 *, 0x348) = (u16) (M2C_FIELD(arg0, u16 *, 0x348) & 0xFFFB);
         M2C_FIELD(arg0, s8 *, 0xAC) = func_8010383C(M2C_FIELD(arg0, u8 *, 2));
@@ -1501,7 +1501,7 @@ void func_80102D0C(u8 *actor) {
             st[3] = st[3] + 1;
         }
     }
-    if (D_800987B0[0] == 0) {
+    if (Talk_work[0] == 0) {
         st[3] = 3;
         *(u16 *)st &= 0xFFFB;
         actor[0xAC] = func_8010383C(actor[2]);
@@ -1554,13 +1554,13 @@ void func_80102EE0(NpcActor *actor) {
     func_80063BC8(&actor->pos, 0, 0, voice);
 }
 
-extern s8 D_800987B0[];
+extern s8 Talk_work[];
 
-/* Once D_800987B0 clears, picks the closing action and advances the talk. */
+/* Once Talk_work clears, picks the closing action and advances the talk. */
 void func_80103034(StageNpc *npc) {
     NpcTalk *talk = &npc->talk;
 
-    if (D_800987B0[0] == 0) {
+    if (Talk_work[0] == 0) {
         talk->flags &= ~4;
         if (talk->turnRate != 0) {
             npc->action = 5;
@@ -1585,7 +1585,7 @@ void func_801030E8(u8 *work) {
     D_801060D4[work[0x34b]](work);
 }
 
-extern s32 D_800A396C;
+extern s32 Camera_pitch;
 s32 Vec_heading(ActorVector *, ActorVector *);
 void Camera_shot_start(ActorFixed *, s32, s32, s32);
 
@@ -1607,7 +1607,7 @@ void func_80103124(NpcActor *actor) {
     target.x = actor->pos.x;
     target.y = actor->pos.y - 0x30;
     target.z = actor->pos.z;
-    Camera_shot_start(&target, 0x100, Vec_heading(&pos, &player->pos), D_800A396C + 0x6C);
+    Camera_shot_start(&target, 0x100, Vec_heading(&pos, &player->pos), Camera_pitch + 0x6C);
     actor->action = func_8010383C(actor->kind);
     state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
     state->step++;
@@ -1623,13 +1623,13 @@ void func_80103284(ACTOR_WORK *work) {
     work->x56 = (work->x56 + Vec_turn_step(&work->x14, &pl->x14, work->x56, work->x34E)) & 0xFFF;
 }
 
-extern M2C_UNK D_800B51C4;
+extern M2C_UNK Player_pos;
 extern s8 Game_work;
 
 /* Machine translation. Byte-exact, not yet read or named by a person. */
 void func_8010330C(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &D_800B51C4, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
-    if (*D_800987B0 == 0) {
+    M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + Vec_turn_step(arg0 + 0x14, &Player_pos, M2C_FIELD(arg0, s16 *, 0x56), M2C_FIELD(arg0, s16 *, 0x34E))) & 0xFFF);
+    if (*Talk_work == 0) {
         M2C_FIELD(arg0, u16 *, 0x348) = (u16) (M2C_FIELD(arg0, u16 *, 0x348) & 0xFFFB);
         M2C_FIELD(arg0, u8 *, 0x34B) = (u8) (M2C_FIELD(arg0, u8 *, 0x34B) + 2);
         M2C_FIELD(arg0, s8 *, 0xAC) = func_8010383C(M2C_FIELD(arg0, u8 *, 2));
@@ -1681,13 +1681,13 @@ void func_8010352C(NpcActor *actor) {
     state->step++;
     state->savedAngle = actor->rot.y;
     state->savedAction = old;
-    state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &D_800B51C4, actor->rot.y, 0x800)) >> 3;
+    state->turnRate = NPC_ABS(Vec_turn_step(&actor->pos, &Player_pos, actor->rot.y, 0x800)) >> 3;
     func_80063BC8(&actor->pos, 0, 0, actor->voice);
 }
 
 void func_80103614(ACTOR_WORK *work) {
     work->x56 = (work->x56 + Vec_turn_step(&work->x14, &Player_work.x14, work->x56, work->x34E)) & 0xFFF;
-    if (D_800987B0[0] == 0) {
+    if (Talk_work[0] == 0) {
         work->xAC = 9;
         work->x348 &= ~4;
         work->x34B++;
@@ -1708,12 +1708,12 @@ void func_80103694(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x56) = (s16) (((u16) M2C_FIELD(arg0, s16 *, 0x56) + temp_s1) & 0xFFF);
 }
 
-extern NpcActor *D_800B5334;
+extern NpcActor *Player_examine_obj;
 
 /* If this actor is the current talk partner, pick its reply state by kind. */
 void func_80103734(UpdateActor *actor) {
     u8 *work = (u8 *)actor;
-    u8 *talk = (u8 *)D_800B5334;
+    u8 *talk = (u8 *)Player_examine_obj;
     u8 *st = work + 0x348;
 
     if (talk == work) {
@@ -1811,7 +1811,7 @@ void func_80103984(AnimActor *actor) {
     actor->prevRot = actor->rot;
     D_801060F4[actor->routine](actor);
     if (actor->flags & 2) {
-        func_8002C8CC((UpdateActor *)actor, 0x30, 0x200, 0);
+        Shadow_queue_obj((UpdateActor *)actor, 0x30, 0x200, 0);
     }
     if (actor->phase != 0) {
         Obj_anim_step((UpdateActor *)actor);
@@ -1851,7 +1851,7 @@ void func_80103A74(UpdateActor *actor) {
         }
         break;
     case 3:
-        if (D_800987B0[0] == 0) {
+        if (Talk_work[0] == 0) {
             Camera_shot_end();
             actor->step++;
         }
@@ -1896,8 +1896,8 @@ void func_80103C28(u8 *arg0) {
     M2C_FIELD(arg0, s8 *, 0xA) = 0;
 }
 
-extern NpcActor *D_800B5334;
-extern s32 D_800A396C;
+extern NpcActor *Player_examine_obj;
+extern s32 Camera_pitch;
 extern ActorFixed D_801061A0;
 
 /* If this is the actor the player is talking to, holds the player still, aims the
@@ -1906,7 +1906,7 @@ s32 func_80103CD8(UpdateActor *update) {
     NpcActor *actor = (NpcActor *)update;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
-    if (D_800B5334 == actor) {
+    if (Player_examine_obj == actor) {
         actor->targetAngle = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         player->flags &= ~2;
         player->xBD |= 0x40;
@@ -1914,7 +1914,7 @@ s32 func_80103CD8(UpdateActor *update) {
         D_801061A0.x = actor->head.x;
         D_801061A0.y = actor->head.y - 0x20;
         D_801061A0.z = actor->head.z;
-        Camera_shot_start(&D_801061A0, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, D_800A396C);
+        Camera_shot_start(&D_801061A0, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -1947,7 +1947,7 @@ void func_80103E70(AnimActor *actor) {
     actor->prevRot = actor->rot;
     D_8010612C[actor->type](actor);
     if (actor->flags & 2) {
-        func_8002C8CC((UpdateActor *)actor, 0x30, 0x200, 0);
+        Shadow_queue_obj((UpdateActor *)actor, 0x30, 0x200, 0);
     }
     if (actor->step != 0) {
         Obj_anim_step((UpdateActor *)actor);
@@ -2011,7 +2011,7 @@ void func_80103F60(void *arg) {
         }
         break;
     case 3:
-        if (*(s8 *)&D_800987B0 == 0) {
+        if (*(s8 *)&Talk_work == 0) {
             Camera_shot_end();
             actor->routine++;
         }
@@ -2098,7 +2098,7 @@ typedef struct {
 } Player_80104264;
 
 extern s8 D_800C1B88;
-extern s16 D_80098A72;
+extern s16 Screen_fade_state;
 M2C_UNK Sce_flag_pick_2E0(M2C_UNK);
 M2C_UNK Sce_karma_add(M2C_UNK);
 M2C_UNK func_8005C224(M2C_UNK);
@@ -2113,7 +2113,7 @@ void func_80104264(UpdateActor *actor) {
         actor->routine++;
         break;
     case 1:
-        if (D_80098A72 == 0) {
+        if (Screen_fade_state == 0) {
             actor->routine++;
         }
         break;
@@ -2180,8 +2180,8 @@ void func_801043CC(u8 *arg0) {
     M2C_FIELD(arg0, s8 *, 9) = 0;
 }
 
-extern NpcActor *D_800B5334;
-extern s32 D_800A396C;
+extern NpcActor *Player_examine_obj;
+extern s32 Camera_pitch;
 extern ActorFixed D_801061B0;
 
 /* If this is the actor the player is talking to, holds the player still, aims the
@@ -2190,7 +2190,7 @@ s32 func_80104490(UpdateActor *update) {
     NpcActor *actor = (NpcActor *)update;
     NpcPlayer *player = (NpcPlayer *)&Player_work;
 
-    if (D_800B5334 == actor) {
+    if (Player_examine_obj == actor) {
         actor->targetAngle = NPC_ABS(Vec_turn_step(&actor->pos, &player->pos, actor->rot.y, 0x800)) >> 3;
         player->flags &= ~2;
         player->xBD |= 0x40;
@@ -2198,7 +2198,7 @@ s32 func_80104490(UpdateActor *update) {
         D_801061B0.x = actor->head.x;
         D_801061B0.y = actor->head.y - 0x20;
         D_801061B0.z = actor->head.z;
-        Camera_shot_start(&D_801061B0, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, D_800A396C);
+        Camera_shot_start(&D_801061B0, 0x100, Vec_heading(&player->pos, &actor->pos) + 0x800, Camera_pitch);
         return 1;
     }
     return 0;
@@ -2274,12 +2274,12 @@ s32 func_801045C0(void) {
     return message;
 }
 
-s32 func_8003B2D4(s32, s32);
+s32 Map_state_get(s32, s32);
 
 // True when flag 0x1E is set and query 6 reports state 3.
 s32 func_80104798(void) {
     if (Sce_flag_test(0x1E)) {
-        return func_8003B2D4(6, 0x120) == 3;
+        return Map_state_get(6, 0x120) == 3;
     }
     return 0;
 }
@@ -2287,7 +2287,7 @@ s32 func_80104798(void) {
 // True when flag 0x27 is set and query 5 reports state 3.
 s32 func_801047D8(void) {
     if (Sce_flag_test(0x27)) {
-        return func_8003B2D4(5, 0x26) == 3;
+        return Map_state_get(5, 0x26) == 3;
     }
     return 0;
 }

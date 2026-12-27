@@ -30,7 +30,7 @@ void func_80104B40(ENTITY_WORK *work) {
 }
 
 s32 Sce_flag_on();
-s32 func_8001D494();
+s32 Cd_xa_control();
 s32 Sce_skip_check();
 s32 Sce_camera_move();
 s32 Sce_cue_update();
@@ -56,7 +56,7 @@ typedef struct {
 /* Runs a scripted scene: waits for the player, plays the script until it ends
    or is skipped, then sets the event flag and gives control back. */
 void func_80104B80(void *arg) {
-    extern s8 D_800A395C;
+    extern s8 Camera_mode;
     extern s8 D_800C1B91;
     Scene_80104B80 *scene = arg;
 
@@ -85,9 +85,9 @@ void func_80104B80(void *arg) {
         break;
     case 10:
         ((void (*)(s32))func_80053AA4)(0);
-        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
+        ((void (*)(s32, s32, s32))Cd_xa_control)(0, 1, 0);
         ((void (*)(void))Draw_scale_1)();
-        D_800A395C = 1;
+        Camera_mode = 1;
         ((void (*)(void))Camera_reset)();
         scene->door->flags &= ~1;
         scene->step++;
@@ -106,7 +106,7 @@ void func_80104B80(void *arg) {
 void func_80104CFC(void) {
 }
 
-extern u8 *D_800C4C6C;
+extern u8 *Scene_actors;
 extern u8 *D_800C4C70;
 s32 MojiTaskExec2();
 extern u8 Moji_flag[8];
@@ -147,7 +147,7 @@ void func_80104D04(void *arg) {
         break;
     case 4:
         if (scene[9] == 5) {
-            *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&D_800C4C6C)) & 0xFFF;
+            *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&Scene_actors)) & 0xFFF;
             actor[0xD]++;
         }
         break;
@@ -180,10 +180,10 @@ void func_80104EBC(void *arg0) {
 
 M2C_UNK Sce_camera_start(M2C_UNK, M2C_UNK, M2C_UNK);
 void *Sce_actor_spawn(u8 *);
-extern s8 D_800B51B8;
-extern s8 D_800B51B9;
+extern s8 Player_mode;
+extern s8 Player_action;
 extern s32 D_800B51BC;
-extern u8 *D_800BC7F0;
+extern u8 *Sce_camera_script;
 extern u8 D_80116794[];
 extern u8 D_801167E8[];
 extern u8 D_80116810[];
@@ -193,13 +193,13 @@ void func_80104F1C(u8 *actor) {
     u8 *obj;
 
     Sce_camera_start(0, 0, 0);
-    D_800BC7F0 = D_80116794;
+    Sce_camera_script = D_80116794;
     *(u8 **)(actor + 0xA4) = D_80116810;
     obj = Sce_actor_spawn(D_801167E8);
     obj[6] &= 0xDF;
     Sce_actor_spawn(D_801167E8 + 0x14);
-    D_800B51B8 = 3;
-    D_800B51B9 = 0;
+    Player_mode = 3;
+    Player_action = 0;
     D_800B51BC = 0;
 }
 

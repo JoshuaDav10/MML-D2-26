@@ -9,26 +9,26 @@
 
 /* Symbols with unknown compile units */
 unknown_t func_80063FC0(unknown_t, unknown_t);
-unknown_t func_8001D7AC(unknown_t);
-unknown_t func_80012E98(unknown_t);
+unknown_t Cd_file_seek(unknown_t);
+unknown_t Task_sleep(unknown_t);
 unknown_t Obj_free_commit();
-unknown_t func_80016D64();
+unknown_t Sound_fade_wait();
 /* Sce_flag_on is not declared here: scene.c defines it void, and the other files
    were compiled as if it returned a value (no prototype in sight). */
 unknown_t Sce_stage_load();
 extern unknown_t D_8008CB94; // may be in sub_scrn.c
 extern s32 D_80098B2C;
 unknown_t Sce_area_enter();
-unknown_t func_80038648();
-extern u8 D_800C356F[];
-unknown_t func_80017C30(unknown_t);
-unknown_t func_8001B2F0(unknown_t);
+unknown_t Camera_init();
+extern u8 Area_change_area_no[];
+unknown_t Screen_fade_start(unknown_t);
+unknown_t Sound_voice_off(unknown_t);
 unknown_t func_8005DF3C();
 unknown_t func_8005DF4C();
 unknown_t func_80063EF0();
-unknown_t func_8001B314();
-unknown_t func_8001B33C();
-unknown_t func_8001D494(unknown_t, unknown_t, unknown_t);
+unknown_t Sound_effect_off_all();
+unknown_t Sound_seq_stop_all();
+unknown_t Cd_xa_control(unknown_t, unknown_t, unknown_t);
 unknown_t Sce_flag_off(unknown_t);
 unknown_t func_80063BA8();
 unknown_t func_800665E8();
@@ -36,8 +36,8 @@ unknown_t func_800665E8();
 // even though other original TUs access it via $gp (see tools/gprel.py)
 extern u16 D_80098910[];
 extern DR_MODE D_80098A10[];
-extern s16 D_80098A70;
-extern s16 D_80098A72;
+extern s16 Screen_fade_cover;
+extern s16 Screen_fade_state;
 extern u8 Sound_fade_bits;
 
 #define GET_PARTS_NO(x) ((u8*)&Moji_flag3)[x]

@@ -216,7 +216,7 @@ void func_8004602C(u8 *actor) {
     extern void (*D_8008A6A8[])();
     extern Frame_8004602C D_80097EC0[];
     extern u8 D_80097EE8[];
-    extern Quad_8004602C *func_8002D464();
+    extern Quad_8004602C *Sprite_queue_alloc();
     void func_80046F38();
     Quad_8004602C *quad;
     u32 uv0, uv1, uv2, uv3;
@@ -234,7 +234,7 @@ void func_8004602C(u8 *actor) {
         uv1 = D_80097EC0[actor[9]].uv1;
         uv2 = D_80097EC0[actor[9]].uv2;
         uv3 = D_80097EC0[actor[9]].uv3;
-        quad = func_8002D464();
+        quad = Sprite_queue_alloc();
         quad->color = 0x2C808080;
         quad->xy0 = *(s32 *)(actor + 0x38);
         xy = *(s32 *)(actor + 0x3C);

@@ -6,24 +6,24 @@
 void Big_actor_free(u8 *slot) {
     extern u8 D_800C3580[];
     extern u32 D_80098B64;
-    extern u32 D_80098B20;
+    extern u32 Big_actor_live_bits;
     u32 index = (u32)(slot - D_800C3580) / 0x5A4;
 
     D_80098B64 |= 0x80000000U >> index;
-    D_80098B64 &= D_80098B20;
+    D_80098B64 &= Big_actor_live_bits;
     *slot = 0;
 }
 
-/* Releases one of the 32 slots of the shot pool at D_8009CF88 (0x10C bytes each: stage
+/* Releases one of the 32 slots of the shot pool at Shot_pool (0x10C bytes each: stage
  * shots, thrown objects and other small things). Freed for reuse by Obj_free_commit. */
 void Shot_free(u8 *slot) {
-    extern u8 D_8009CF88[];
+    extern u8 Shot_pool[];
     extern u32 D_80098808;
-    extern u32 D_800987CC;
-    u32 index = (u32)(slot - D_8009CF88) / 0x10C;
+    extern u32 Shot_live_bits;
+    u32 index = (u32)(slot - Shot_pool) / 0x10C;
 
     D_80098808 |= 0x80000000U >> index;
-    D_80098808 &= D_800987CC;
+    D_80098808 &= Shot_live_bits;
     *slot = 0;
 }
 
@@ -70,16 +70,16 @@ void Close_EVE_WORK(u8 *slot) {
 void Small_obj_free(u8 *slot) {
     extern u8 D_800BF118[];
     extern u32 D_80098A4C;
-    extern u32 D_800989CC;
+    extern u32 Small_obj_live_bits;
     u32 index = (u32)(slot - D_800BF118) / 0x50;
 
     D_80098A4C |= 0x80000000U >> index;
-    D_80098A4C &= D_800989CC;
+    D_80098A4C &= Small_obj_live_bits;
     *slot = 0;
 }
 
-extern s32 D_800987CC;
-extern s32 D_800987E8;
+extern s32 Shot_live_bits;
+extern s32 Actor_live_bits;
 extern s32 D_800987EC;
 extern s32 D_80098808;
 extern s32 D_8009880C;
@@ -88,11 +88,11 @@ extern s32 D_80098838;
 extern s32 D_8009883C;
 extern s32 D_800988C8;
 extern s32 D_800988CC;
-extern s32 D_800989CC;
+extern s32 Small_obj_live_bits;
 extern s32 D_800989F0;
 extern s32 D_80098A4C;
 extern s32 D_80098A60;
-extern s32 D_80098B20;
+extern s32 Big_actor_live_bits;
 extern s32 D_80098B64;
 
 /* Carries out the releases asked for since the last call: takes each pool's pending bits
@@ -125,13 +125,13 @@ void Obj_free_commit(void) {
     D_80098818 = 0;
     D_80098A4C = 0;
     D_800989F0 &= ~pl_shots;
-    D_800987E8 &= ~actors;
-    D_80098B20 &= ~big;
-    D_800987CC &= ~shots;
+    Actor_live_bits &= ~actors;
+    Big_actor_live_bits &= ~big;
+    Shot_live_bits &= ~shots;
     D_80098838 &= ~effects0;
     D_8009883C &= ~effects1;
     D_800987EC &= ~events;
-    D_800989CC &= ~small;
+    Small_obj_live_bits &= ~small;
 }
 
 /* How much to add to `heading` this frame to turn from `from` toward `to` on the ground

@@ -36,8 +36,8 @@ void func_80100048(void) {
 
 #include "stage_screen_setup.h"
 
-extern s8 D_800C1B61;
-extern u8 D_800C356D;
+extern s8 Game_area_no;
+extern u8 Area_change_pos_from_list;
 extern s32 D_801068E0[];
 extern void *D_80106940[];
 extern void *D_80106968[];
@@ -45,17 +45,17 @@ extern StageScreenEntry D_80106978[];
 extern StageScreenPart D_80106A18[];
 extern s32 D_80106C18[];
 extern StageTexRect D_80164004[];
-void func_80022FD4(s32);
-void func_8002EA50(void *, s32);
+void Bg_init(s32);
+void Obj_list_create(void *, s32);
 void Area_look_load(void *, void *);
 void func_8005DC10(s32);
 
 void func_801000B0(void) {
-    s8 *room = &D_800C1B61;
+    s8 *room = &Game_area_no;
     s32 i;
     void *tex;
 
-    func_80022FD4(D_801068E0[*room]);
+    Bg_init(D_801068E0[*room]);
     i = *room;
     tex = D_80106940[i];
     STAGE_TEX_SLOT->w = D_80164004[i].w;
@@ -67,19 +67,19 @@ void func_801000B0(void) {
     STAGE_TEX_SLOT->data = D_80164004[i].data;
     STAGE_TEX_SLOT->buffer = 0x8015C000;
     STAGE_TEX_SLOT->table = D_80106968[i];
-    func_8002EA50(tex, *(s8 *)&D_800C356D);
+    Obj_list_create(tex, *(s8 *)&Area_change_pos_from_list);
     Area_look_load(&D_80106A18[D_80106C18[*room]], &D_80106978[*room]);
     func_8005DC10(0);
 }
 
 void Sce_flag_on(s32);
-extern u8 D_800989FC;
+extern u8 Sce_area_step;
 /* Sets event flag 0x600 and counts it. */
 void func_80100204(void) {
     u8 *count;
 
     Sce_flag_on(0x600);
-    count = &D_800989FC;
+    count = &Sce_area_step;
     (*count)++;
 }
 
@@ -93,7 +93,7 @@ extern void func_80100204(void);
 void func_80100238(void) {
     Event100238 *entry;
 
-    if (D_800989FC == 0) {
+    if (Sce_area_step == 0) {
         func_80100204();
     }
     for (entry = D_80106C28; entry->flag != 0xFFFF; entry++) {
@@ -104,33 +104,33 @@ void func_80100238(void) {
     }
 }
 
-extern s16 D_800C3560;
-extern s16 D_800C3562;
-extern s16 D_800C3564;
-extern s16 D_800C356A;
-extern s8 D_800C356C;
-extern u8 D_800C356D;
-extern u8 D_800C356E;
-extern u8 D_800C356F;
-extern u8 D_800C3570;
-extern u8 D_800C3571;
+extern s16 Area_change_pos;
+extern s16 Area_change_pos_y;
+extern s16 Area_change_pos_z;
+extern s16 Area_change_heading;
+extern s8 Area_change_state;
+extern u8 Area_change_pos_from_list;
+extern u8 Area_change_stage_no;
+extern u8 Area_change_area_no;
+extern u8 Area_change_fade_in;
+extern u8 Area_change_fade_out;
 
 /* Requests sound sequence `index` of bank 2 and resets the playback state. */
 void func_801002C8(u8 index) {
-    D_800C356C = -1;
-    D_800C356E = 2;
-    D_800C356F = index;
-    D_800C3560 = 0;
-    D_800C3562 = 0;
-    D_800C3564 = 0;
-    D_800C356A = 0;
-    D_800C356D = 0;
-    D_800C3571 = 0xFF;
-    D_800C3570 = 0xFF;
+    Area_change_state = -1;
+    Area_change_stage_no = 2;
+    Area_change_area_no = index;
+    Area_change_pos = 0;
+    Area_change_pos_y = 0;
+    Area_change_pos_z = 0;
+    Area_change_heading = 0;
+    Area_change_pos_from_list = 0;
+    Area_change_fade_out = 0xFF;
+    Area_change_fade_in = 0xFF;
 }
 
 #include "stage_w3_tag.h"
-extern u8 *D_80098934;
+extern u8 *Draw_buf_now;
 void SetDrawMode(void *, s32, s32, s32, void *);
 
 /* Draws a half-transparent tile over the whole screen. */
@@ -153,14 +153,14 @@ void func_8010032C(u8 r, u8 g, u8 b, u16 abr) {
     mode = *(u8 **)0x1F800070;
     SetDrawMode(mode, 0, 0, (abr << 5) | 0xF, 0);
     *(u8 **)0x1F800070 += 0x28;
-    context = D_80098934;
+    context = Draw_buf_now;
     ((W3Tag *)tile)->addr = ((W3Tag *)(context + 0x74))->addr;
     ((W3Tag *)(context + 0x74))->addr = (u32)tile;
     ((W3Tag *)mode)->addr = ((W3Tag *)(context + 0x74))->addr;
     ((W3Tag *)(context + 0x74))->addr = (u32)mode;
 }
 
-extern s8 D_800BBA90;
+extern s8 Bg_layers;
 extern s8 D_800BBAC8;
 extern s8 D_800BBB00;
 extern u8 *D_8010A5D4;
@@ -180,7 +180,7 @@ void func_80100450(u8 *scene) {
         D_8010A5EC = 0x60;
         D_8010A5E8 = 0x60;
         D_800BBAC8 = 0;
-        D_800BBA90 = 0;
+        Bg_layers = 0;
         D_8010A5E4 = 1;
         D_8010A5F4 = 1;
     }
@@ -215,7 +215,7 @@ void func_80100524(u8 *actor) {
     u32 height;
 
     if (*(s32 *) (actor + 0x10) == 0) {
-        D_800BBA90 = 3;
+        Bg_layers = 3;
         D_800BBAC8 = 3;
         D_800BBB00 = 0;
         D_800BBA98 = 0xF00000;
@@ -252,7 +252,7 @@ void func_8010068C(void) {
 
 /* Resets the screen setup and sends the linked actor walking. */
 void func_80100694(u8 *script) {
-    extern s8 D_800BBA90;
+    extern s8 Bg_layers;
     extern s8 D_800BBAC8;
     extern s8 D_800BBC18;
     extern s8 D_800BBCC0;
@@ -271,7 +271,7 @@ void func_80100694(u8 *script) {
         D_800BBC3A = 0x80;
         D_800BBCE2 = 0x100;
         D_800BBAC8 = 0;
-        D_800BBA90 = 0;
+        Bg_layers = 0;
         D_800BBC18 = kind;
         D_800BBCC0 = kind;
         D_800BBCF0 = 1;
@@ -280,7 +280,7 @@ void func_80100694(u8 *script) {
 }
 
 M2C_UNK Obj_work_flag_change(M2C_UNK, M2C_UNK);
-extern s8 D_800BBA90;
+extern s8 Bg_layers;
 extern s32 D_800BBA98;
 extern s16 D_800BBAB0;
 extern s8 D_800BBAC8;
@@ -309,7 +309,7 @@ void func_80100728(void *arg0) {
         *temp_v1_4 &= 0xFD;
         temp_v1_5 = M2C_FIELD(arg0, u8 **, 0x34);
         *temp_v1_5 |= 2;
-        D_800BBA90 = 3;
+        Bg_layers = 3;
         D_800BBAD0 = 0;
         D_800BBA98 = 0;
         D_800BBAB0 = -0x50;
@@ -462,7 +462,7 @@ void func_80100A28(u8 *work) {
         D_800BBC18 = 3;
         D_800BBCC0 = 3;
         D_800BBAC8 = 0;
-        D_800BBA90 = 0;
+        Bg_layers = 0;
         D_800BBCC4 = 0;
         D_800BBCC8 = 0;
         D_800BBCE0 = 0;
@@ -551,7 +551,7 @@ void func_80100D78(u8 *seq) {
     if (*(s32 *)(seq + 0x10) == 0) {
         func_801002C8(1);
         D_800BBAC8 = 3;
-        D_800BBA90 = 3;
+        Bg_layers = 3;
         D_800BBCC0 = 0;
         D_800BBC18 = 0;
         lead = *(u8 **)(seq + 0x24);
@@ -597,7 +597,7 @@ void func_80100EA4(void *arg0) {
         D_800BBC18 = 0;
         D_800BBB00 = 0;
         D_800BBAC8 = 0;
-        D_800BBA90 = 0;
+        Bg_layers = 0;
         D_800BBB38 = 3;
     }
 }
@@ -615,7 +615,7 @@ void func_80100EE4(void *arg0) {
         M2C_FIELD(temp_v1_2, s8 *, 0xA) = 0;
         D_800BBB38 = 0;
         D_800BBAC8 = 3;
-        D_800BBA90 = 3;
+        Bg_layers = 3;
     }
     if ((*(u16 *)0x1F800002 & 7) == 7) {
         func_80105724(M2C_FIELD(arg0, u8 **, 0x30), 0x190, -0x64, 0x12C, 1);
@@ -649,7 +649,7 @@ void func_80100F88(u8 *seq) {
         obj[0xA] = 0;
         D_800BBBE0 = 3;
         D_800BBAC8 = 0;
-        D_800BBA90 = 0;
+        Bg_layers = 0;
         D_800BBBE8 = 0;
         D_800BBBE4 = 0;
         D_800BBC02 = -0x200;
@@ -1010,7 +1010,7 @@ void Sce_camera_start(s32, s32, s32);
 void Sce_actor_spawn(u8 *);
 void *Effect_alloc();
 void *Eve_work_alloc(void);
-extern u8 *D_800BC7F0;
+extern u8 *Sce_camera_script;
 extern u8 D_80106C30[];
 extern u8 D_80107328[];
 extern u8 D_8010738C[];
@@ -1023,7 +1023,7 @@ void func_80101B2C(u8 *actor) {
     s32 unused[2];
 
     Sce_camera_start(0, 0, 0);
-    D_800BC7F0 = D_80106C30;
+    Sce_camera_script = D_80106C30;
     Sce_actor_spawn(D_80107328);
     Sce_actor_spawn(D_80107328 + 0x14);
     Sce_actor_spawn(D_80107328 + 0x28);
@@ -1099,16 +1099,16 @@ typedef struct {
 
 /* Runs a talk scene with a screen tint and a view shake, then sends the player to another area. */
 void func_80101CC0(void *arg) {
-    extern s16 D_80098A72;
+    extern s16 Screen_fade_state;
     extern s32 D_800BC7D0;
     extern s32 D_800BC7D4;
     extern s16 D_801074B4[];
     extern s16 D_801074BC[];
     extern u8 Player_work[];
     void Sce_flag_off(s32);
-    void func_80017C30();
-    void func_8001D494();
-    void func_8001D58C(s32);
+    void Screen_fade_start();
+    void Cd_xa_control();
+    void Cd_xa_play(s32);
     s32 Cd_reading_check(void);
     s32 Sce_skip_check(void);
     void Sce_camera_move();
@@ -1126,7 +1126,7 @@ void func_80101CC0(void *arg) {
         }
         break;
     case 1:
-        func_8001D58C(0x20000004);
+        Cd_xa_play(0x20000004);
         scene->step++;
         break;
     case 2:
@@ -1137,7 +1137,7 @@ void func_80101CC0(void *arg) {
         break;
     case 3:
         if (--scene->timer == 0) {
-            func_80017C30(2);
+            Screen_fade_start(2);
             scene->step++;
         }
         break;
@@ -1145,8 +1145,8 @@ void func_80101CC0(void *arg) {
         func_80101B2C((u8 *)scene);
         scene->step++;
     case 5:
-        if (D_80098A72 == 0 && (*scene->script == 0xFF || Sce_skip_check())) {
-            func_80017C30(10);
+        if (Screen_fade_state == 0 && (*scene->script == 0xFF || Sce_skip_check())) {
+            Screen_fade_start(10);
             scene->step++;
         }
     case 6:
@@ -1167,21 +1167,21 @@ void func_80101CC0(void *arg) {
             break;
         }
         Sce_cue_update();
-        if (scene->step == 6 && D_80098A72 == 0) {
-            D_800C356C = 2;
-            D_800C356E = 3;
-            D_800C356F = 1;
-            D_800C3560 = 0;
-            D_800C3562 = 0;
-            D_800C3564 = 0;
-            D_800C356A = 0;
-            D_800C356D = 0;
-            D_800C3571 = 0xFF;
-            D_800C3570 = 2;
+        if (scene->step == 6 && Screen_fade_state == 0) {
+            Area_change_state = 2;
+            Area_change_stage_no = 3;
+            Area_change_area_no = 1;
+            Area_change_pos = 0;
+            Area_change_pos_y = 0;
+            Area_change_pos_z = 0;
+            Area_change_heading = 0;
+            Area_change_pos_from_list = 0;
+            Area_change_fade_out = 0xFF;
+            Area_change_fade_in = 2;
             Sce_flag_off(0x600);
             Sce_flag_off(0);
             scene->active = 0;
-            func_8001D494(0, 1);
+            Cd_xa_control(0, 1);
             Player_work[0] |= 1;
             func_80042314(Player_work);
         }
@@ -1662,7 +1662,7 @@ typedef struct OFS {
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
  * alias a struct store and hoists the load above it. See LESSONS. */
-extern s8 D_800987B0[];
+extern s8 Talk_work[];
 
 s32  Camera_in_move(void);
 s32  func_80063BC8(void *, s32, s32, s32);
@@ -1692,8 +1692,8 @@ extern u8 *D_801075F0[];
 
 extern ScriptState D_8010A5F8;
 
-s32 func_8002D404(u8, s32, s32, s32);
-void func_8002D320(void *, s32, s32);
+s32 Uv_cell_offset(u8, s32, s32, s32);
+void Model_part_uv_copy(void *, s32, s32);
 
 /* Selects an animation script by index and applies its first entry. */
 void func_801029F4(u8 *actor, s32 index) {
@@ -1701,8 +1701,8 @@ void func_801029F4(u8 *actor, s32 index) {
 
     D_8010A5F8.entry = D_801075F0[index];
     D_8010A5F8.frame = 0;
-    value = func_8002D404(*D_8010A5F8.entry, 0x2A, 0x33, 6);
-    func_8002D320(*(void **)(actor + 0x88), 0x110010, value);
+    value = Uv_cell_offset(*D_8010A5F8.entry, 0x2A, 0x33, 6);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, value);
 }
 
 extern u8 *D_80107614[];
@@ -1715,8 +1715,8 @@ void func_80102A68(u8 *actor, s32 index) {
 
     D_8010A600.entry = D_80107614[index];
     D_8010A600.frame = 0;
-    value = func_8002D404(*D_8010A600.entry, 0x2A, 0x33, 6);
-    func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
+    value = Uv_cell_offset(*D_8010A600.entry, 0x2A, 0x33, 6);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012, value);
 }
 
 /* Steps the actor's two looping scripts. An entry is four bytes: a value and
@@ -1741,7 +1741,7 @@ s32 func_80102ADC(void *actor) {
     if (*timer == *(s16 *)(entry + 2)) {
         D_8010A5F8.entry = entry + 4;
         *timer = 0;
-        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x110010, func_8002D404(entry[4], 0x2A, 0x33, 6));
+        Model_part_uv_copy(*(void **)((u8 *)actor + 0x88), 0x110010, Uv_cell_offset(entry[4], 0x2A, 0x33, 6));
     }
     frames = *(s16 *)(D_8010A600.entry + 2);
     if (frames <= 0) {
@@ -1754,13 +1754,13 @@ s32 func_80102ADC(void *actor) {
     if (*timer == *(s16 *)(entry + 2)) {
         D_8010A600.entry = entry + 4;
         *timer = 0;
-        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x130012, func_8002D404(entry[4], 0x2A, 0x33, 6));
+        Model_part_uv_copy(*(void **)((u8 *)actor + 0x88), 0x130012, Uv_cell_offset(entry[4], 0x2A, 0x33, 6));
     }
 }
 
 #include "stage_cue_entry.h"
 s32 func_80102ADC(void *);
-extern u16 D_800C4C50;
+extern u16 Scene_shot;
 extern s32 D_800C4C64;
 extern CueEntry *D_8010A608;
 extern CueEntry *D_8010A60C;
@@ -1769,7 +1769,7 @@ extern u8 Scene_work[];
 M2C_UNK func_80102C44(u8 *actor) {
     u8 *scene = Scene_work;
 
-    if (*(u8 *) &D_8010A608->scene != 0xFF && D_8010A608->scene == D_800C4C50 && D_8010A608->time == D_800C4C64) {
+    if (*(u8 *) &D_8010A608->scene != 0xFF && D_8010A608->scene == Scene_shot && D_8010A608->time == D_800C4C64) {
         func_801029F4(actor, D_8010A608->index);
         D_8010A608++;
     }
@@ -1983,8 +1983,8 @@ void func_801033A4(u8 *actor, s32 index) {
 
     D_8010A610.entry = D_8010781C[index];
     D_8010A610.frame = 0;
-    value = func_8002D404(*D_8010A610.entry, 0x33, 0x37, 5);
-    func_8002D320(*(void **)(actor + 0x88), 0x110010, value);
+    value = Uv_cell_offset(*D_8010A610.entry, 0x33, 0x37, 5);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x110010, value);
 }
 
 extern u8 *D_80107844[];
@@ -1997,8 +1997,8 @@ void func_80103418(u8 *actor, s32 index) {
 
     D_8010A618.entry = D_80107844[index];
     D_8010A618.frame = 0;
-    value = func_8002D404(*D_8010A618.entry, 0x33, 0x37, 5);
-    func_8002D320(*(void **)(actor + 0x88), 0x130012, value);
+    value = Uv_cell_offset(*D_8010A618.entry, 0x33, 0x37, 5);
+    Model_part_uv_copy(*(void **)(actor + 0x88), 0x130012, value);
 }
 
 /* Steps the actor's two looping scripts. An entry is four bytes: a value and
@@ -2023,7 +2023,7 @@ s32 func_8010348C(void *actor) {
     if (*timer == *(s16 *)(entry + 2)) {
         D_8010A610.entry = entry + 4;
         *timer = 0;
-        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x110010, func_8002D404(entry[4], 0x33, 0x37, 5));
+        Model_part_uv_copy(*(void **)((u8 *)actor + 0x88), 0x110010, Uv_cell_offset(entry[4], 0x33, 0x37, 5));
     }
     frames = *(s16 *)(D_8010A618.entry + 2);
     if (frames <= 0) {
@@ -2036,7 +2036,7 @@ s32 func_8010348C(void *actor) {
     if (*timer == *(s16 *)(entry + 2)) {
         D_8010A618.entry = entry + 4;
         *timer = 0;
-        func_8002D320(*(void **)((u8 *)actor + 0x88), 0x130012, func_8002D404(entry[4], 0x33, 0x37, 5));
+        Model_part_uv_copy(*(void **)((u8 *)actor + 0x88), 0x130012, Uv_cell_offset(entry[4], 0x33, 0x37, 5));
     }
 }
 
@@ -2047,7 +2047,7 @@ extern CueEntry *D_8010A624;
 M2C_UNK func_801035F4(u8 *actor) {
     u8 *scene = Scene_work;
 
-    if (*(u8 *) &D_8010A620->scene != 0xFF && D_8010A620->scene == D_800C4C50 && D_8010A620->time == D_800C4C64) {
+    if (*(u8 *) &D_8010A620->scene != 0xFF && D_8010A620->scene == Scene_shot && D_8010A620->time == D_800C4C64) {
         func_801033A4(actor, D_8010A620->index);
         D_8010A620++;
     }
@@ -2596,7 +2596,7 @@ M2C_UNK func_8010469C(actor)
                 quad->v2 = quad->v3 = 0xFF;
                 quad->clut = 0x7F48;
                 quad->tpage = 0x3B;
-                ot = (u32 *)(D_80098934 + 0x78);
+                ot = (u32 *)(Draw_buf_now + 0x78);
                 ((W5Tag *)quad)->addr = ((W5Tag *)ot)->addr;
                 ((W5Tag *)ot)->addr = (u32)quad;
             }
@@ -2676,7 +2676,7 @@ M2C_UNK func_80104A04(void *arg) {
 }
 #undef actor
 
-extern s8 D_800C1B60;
+extern s8 Game_stage_no;
 
 /* Screen overlay, first step: shows it, picks the texture page for this
  * stage, sets grey colour and the start size, then moves to the next step. */
@@ -2687,7 +2687,7 @@ M2C_UNK func_80104A4C(work)
 {
     work[0xE] = 0;
     work[0] |= 2;
-    if (D_800C1B60 == 0x16) {
+    if (Game_stage_no == 0x16) {
         *(s32 *)(work + 0x14) = 0x3CC80027;
     } else {
         *(s32 *)(work + 0x14) = 0x3C880026;
@@ -2801,7 +2801,7 @@ M2C_UNK func_80104D30(work)
     u8 *work;
 {
     work[0] |= 2;
-    if (D_800C1B60 == 0x16) {
+    if (Game_stage_no == 0x16) {
         *(s32 *)(work + 0x14) = 0x3CC80027;
     } else {
         *(s32 *)(work + 0x14) = 0x3C880026;
@@ -2935,7 +2935,7 @@ void func_80104FF8(u8 *work) {
         piece[0xD] = 1;
         piece[0xE] = 0;
         piece[0xF] = 0;
-        if (D_800C1B60 == 0x16) {
+        if (Game_stage_no == 0x16) {
             *(s32 *)(piece + 0x14) = 0x3CC80027;
         } else {
             *(s32 *)(piece + 0x14) = 0x3C880026;
@@ -2957,7 +2957,7 @@ void func_80104FF8(u8 *work) {
         piece[0xD] = 1;
         piece[0xE] = 1;
         piece[0xF] = 0;
-        if (D_800C1B60 == 0x16) {
+        if (Game_stage_no == 0x16) {
             *(s32 *)(piece + 0x14) = 0x3CC80027;
         } else {
             *(s32 *)(piece + 0x14) = 0x3C880026;
@@ -3236,7 +3236,7 @@ void func_8010592C(Burst80105618 *burst) {
     quad->tpage = 0x2E;
     quad->u0 = quad->u2 = u + 0x20;
     quad->u1 = quad->u3 = u + 0x3F;
-    ot = (u32 *)(D_80098934 + 0x78);
+    ot = (u32 *)(Draw_buf_now + 0x78);
     ((W5Tag *)quad)->addr = ((W5Tag *)ot)->addr;
     ((W5Tag *)ot)->addr = (u32)quad;
 }
@@ -3264,7 +3264,7 @@ void func_80105A48(s16 arg0, s16 arg1, s16 arg2) {
 /* Spins the flying piece along its arc and leaves a trail. */
 void func_80105AB8(u8 *work) {
     void ScaleMatrix(void *, void *);
-    void func_8002CA10(u8 *, s32, s32, s32);
+    void Shadow_queue_pos(u8 *, s32, s32, s32);
     void func_8007BE08(s32, void *);
     EffectVecL scale;
     EffectVecS unused;
@@ -3302,7 +3302,7 @@ void func_80105AB8(u8 *work) {
     *(u16 *)(work + 0x3C) -= 0x34;
     *(u16 *)(work + 0xE) += 0x40;
     *(u16 *)(work + 0x10) -= 0x28;
-    func_8002CA10(work + 0x38, 0x1F4, 0x200, 0);
+    Shadow_queue_pos(work + 0x38, 0x1F4, 0x200, 0);
 }
 
 u8 *Small_obj_alloc(void);
@@ -3348,7 +3348,7 @@ void func_80105D20(u8 *work) {
     D_80107E1C[work[0x8]](work);
 }
 
-extern u16 D_800AD168[];
+extern u16 Palette_buf[];
 extern PaletteStep *D_80107D0C[];
 
 /* Starts the palette animation chosen by the actor kind. */
@@ -3359,7 +3359,7 @@ void func_80105D5C(PaletteAnim *anim) {
     anim->duration = anim->step->duration;
     step = anim->steps;
     anim->timer = 0;
-    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    anim->to = &Palette_buf[step->paletteLow + (step->paletteHigh << 8)];
     if (func_80106054(anim) != 0) {
         Close_EVE_WORK(anim);
     }
@@ -3390,7 +3390,7 @@ void func_80105E60(PaletteAnim *anim) {
     writePalette(anim, first, blend, count);
 }
 
-extern u16 D_800AD168[];
+extern u16 Palette_buf[];
 
 /* Advance a palette animation to its next step. Returns -1 once it has ended. */
 s32 func_80106054(PaletteAnim *anim) {
@@ -3413,7 +3413,7 @@ s32 func_80106054(PaletteAnim *anim) {
     step = anim->step;
     anim->duration = step->duration;
     anim->timer = 0;
-    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    anim->to = &Palette_buf[step->paletteLow + (step->paletteHigh << 8)];
     return 0;
 }
 
@@ -3433,7 +3433,7 @@ M2C_UNK func_80106108(work)
     s32 i;
     s32 first;
 
-    first = (D_800C1B60 != 2) ? 5 : 0;
+    first = (Game_stage_no != 2) ? 5 : 0;
     for (i = 0; i < 5; i++) {
         piece = Eve_work_alloc();
         if (piece != NULL) {
@@ -3452,9 +3452,9 @@ M2C_UNK func_80106108(work)
     Close_EVE_WORK(work);
 }
 
-void func_8002DC84(s32 *out, s32 id, s32 arg2, s32 count);
-void func_8002DD1C(u8 *out, s32 table, s32 index);
-void func_8002DE04(s32 table, s32 index, s32 *src);
+void Model_quads_get(s32 *out, s32 id, s32 arg2, s32 count);
+void Quad_uv_get(u8 *out, s32 table, s32 index);
+void Quad_uv_set(s32 table, s32 index, s32 *src);
 
 /* Animates the texture coordinates of the model. */
 void func_80106200(u8 *actor) {
@@ -3462,14 +3462,14 @@ void func_80106200(u8 *actor) {
     s32 model[4];
     s32 offset;
 
-    func_8002DC84(model, *(s32 *)(actor + 0x1C), 0, 4);
-    func_8002DD1C(corner, model[2], 0);
+    Model_quads_get(model, *(s32 *)(actor + 0x1C), 0, 4);
+    Quad_uv_get(corner, model[2], 0);
     offset = (++actor[0xC] & 0x18) << 3;
     corner[0] = offset + 6;
     corner[2] = offset + 1;
     corner[4] = offset + 0x3D;
     corner[6] = offset + 0x3F;
-    func_8002DE04(model[2], 0, (s32 *)corner);
+    Quad_uv_set(model[2], 0, (s32 *)corner);
 }
 
 typedef struct {
@@ -3479,9 +3479,9 @@ typedef struct {
 
 extern StripStep D_80107E4C[];
 
-void func_8002DC84(s32 *out, s32 id, s32 arg2, s32 count);
-void func_8002DD1C(u8 *out, s32 table, s32 index);
-void func_8002DE04(s32 table, s32 index, s32 *src);
+void Model_quads_get(s32 *out, s32 id, s32 arg2, s32 count);
+void Quad_uv_get(u8 *out, s32 table, s32 index);
+void Quad_uv_set(s32 table, s32 index, s32 *src);
 
 /* Animates a 14-step texture strip. Counts frames on the current step, moves
  * to the next when its hold runs out, and rewrites the left and right
@@ -3491,8 +3491,8 @@ void func_8010628C(s8 *work) {
     s32 info[4];
     s32 left;
 
-    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 4);
-    func_8002DD1C(uv, info[2], 0);
+    Model_quads_get(info, *(s32 *)(work + 0x1C), 0, 4);
+    Quad_uv_get(uv, info[2], 0);
     work[0xC]++;
     if (work[0xC] == D_80107E4C[work[0xD]].hold) {
         work[0xD]++;
@@ -3506,7 +3506,7 @@ void func_8010628C(s8 *work) {
     uv[2] = left + 0x2E;
     uv[4] = left + 1;
     uv[6] = left + 0x2E;
-    func_8002DE04(info[2], 0, (s32 *)uv);
+    Quad_uv_set(info[2], 0, (s32 *)uv);
 }
 
 /* Hold times of the 5-step strip: the second byte of each two-byte step,
@@ -3521,8 +3521,8 @@ void func_8010636C(s8 *work) {
     s32 info[4];
     s32 left;
 
-    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 5);
-    func_8002DD1C(uv, info[2], 0);
+    Model_quads_get(info, *(s32 *)(work + 0x1C), 0, 5);
+    Quad_uv_get(uv, info[2], 0);
     work[0xC]++;
     if (work[0xC] == D_80107E69[work[0xD] * 2]) {
         work[0xD]++;
@@ -3536,7 +3536,7 @@ void func_8010636C(s8 *work) {
     uv[2] = left + 0x2E;
     uv[4] = left + 1;
     uv[6] = left + 1;
-    func_8002DE04(info[2], 0, (s32 *)uv);
+    Quad_uv_set(info[2], 0, (s32 *)uv);
 }
 
 /* Advances the strip animation and draws the current 48-pixel frame. */
@@ -3547,8 +3547,8 @@ void func_8010644C(s8 *work) {
     s16 left;
     s16 right;
 
-    func_8002DC84(info, *(s32 *)(work + 0x1C), 0, 6);
-    func_8002DD1C(uv, info[2], 0);
+    Model_quads_get(info, *(s32 *)(work + 0x1C), 0, 6);
+    Quad_uv_get(uv, info[2], 0);
     work[0xC]++;
     if (work[0xC] == D_80107E75[work[0xD] * 2]) {
         work[0xD]++;
@@ -3561,7 +3561,7 @@ void func_8010644C(s8 *work) {
  uv[2] = right = left + 0x2F;
  uv[4] = left;
  uv[6] = right;
-    func_8002DE04(info[2], 0, (s32 *)uv);
+    Quad_uv_set(info[2], 0, (s32 *)uv);
 }
 
 extern u8 D_80107E88[];
@@ -3589,8 +3589,8 @@ void func_8010652C(u8 *work) {
     row = cell / 6;
     x = col * 40;
     y = row * 40;
-    func_8002DC84(out, *(s32 *)(work + 0x1C), 0, 7);
-    func_8002DD1C(uv, out[2], 0);
+    Model_quads_get(out, *(s32 *)(work + 0x1C), 0, 7);
+    Quad_uv_get(uv, out[2], 0);
     uv[0] = x + 0x23;
     uv[2] = x + 0x26;
     uv[4] = x + 4;
@@ -3599,8 +3599,8 @@ void func_8010652C(u8 *work) {
     uv[3] = y + 0x67;
     uv[5] = y + 0x54;
     uv[7] = y + 0x67;
-    func_8002DE04(out[2], 0, (s32 *)uv);
-    func_8002DD1C(uv, out[2], 1);
+    Quad_uv_set(out[2], 0, (s32 *)uv);
+    Quad_uv_get(uv, out[2], 1);
     uv[0] = x + 0x20;
     uv[2] = x + 0x23;
     uv[4] = x + 7;
@@ -3609,7 +3609,7 @@ void func_8010652C(u8 *work) {
     uv[3] = y + 0x54;
     uv[5] = y + 0x41;
     uv[7] = y + 0x54;
-    func_8002DE04(out[2], 1, (s32 *)uv);
+    Quad_uv_set(out[2], 1, (s32 *)uv);
 }
 
 /* Empty. This 2-instruction body is the single most duplicated function in

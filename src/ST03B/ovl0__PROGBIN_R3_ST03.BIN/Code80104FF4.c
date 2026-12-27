@@ -8,7 +8,7 @@
 extern void (*D_80116E28[])(u8 *);
 
 s32 Sce_flag_on();
-s32 func_8001D494();
+s32 Cd_xa_control();
 s32 Sce_skip_check();
 s32 Sce_camera_move();
 s32 Sce_cue_update();
@@ -37,7 +37,7 @@ typedef struct {
 /* Runs a scripted scene: waits for the player, plays the script until it ends
    or is skipped, then sets the event flag and gives control back. */
 void func_80104FF4(void *arg) {
-    extern s8 D_800A395C;
+    extern s8 Camera_mode;
     Scene_80104FF4 *scene = arg;
     Object_80104FF4 *object;
 
@@ -67,8 +67,8 @@ void func_80104FF4(void *arg) {
         break;
     case 10:
         ((void (*)(s32))func_80053AA4)(0);
-        ((void (*)(s32, s32, s32))func_8001D494)(0, 1, 0);
-        D_800A395C = 1;
+        ((void (*)(s32, s32, s32))Cd_xa_control)(0, 1, 0);
+        Camera_mode = 1;
         ((void (*)(void))Camera_reset)();
         object = scene->guard;
         ((void (*)(void *))Actor_free)(object);
@@ -79,14 +79,14 @@ void func_80104FF4(void *arg) {
         break;
     case 11:
         ((void (*)(void *))func_80042314)(Player_work);
-        D_800A395C = 1;
+        Camera_mode = 1;
         ((void (*)(void))Camera_return_from_last)();
         scene->active = 0;
         break;
     }
 }
 
-extern u16 D_800C1B60;
+extern u16 Game_stage_no;
 s32 func_8010D400();
 s32 rand(void);
 void Obj_anim_set(void *, s32, s32);
@@ -131,7 +131,7 @@ void func_80105178(void *arg) {
     Actor_80105178 *actor = arg;
     Work_80105178 *work;
 
-    if (*(u16 *)&D_800C1B60 == 5) {
+    if (*(u16 *)&Game_stage_no == 5) {
         ((void (*)())func_8010D400)(arg);
     } else {
         actor->prevAction = actor->action;
@@ -148,7 +148,7 @@ void func_80105178(void *arg) {
             ((void (*)(void *))Obj_anim_step)(actor);
         }
         if ((actor->flags & 2) && !(work->flags & 0x20)) {
-            ((void (*)(void *, s32, s32, s32))func_8002C8CC)(actor, 0x30, 0x200, 0);
+            ((void (*)(void *, s32, s32, s32))Shadow_queue_obj)(actor, 0x30, 0x200, 0);
         }
         if ((actor->flags & 1) && (work->flags & 2)) {
             work->shadowPos = actor->pos;
@@ -161,7 +161,7 @@ void func_80105178(void *arg) {
 
 #include "stage_st03_carry.h"
 
-extern u8 **D_80098844;
+extern u8 **Actor_param_tbl;
 void Obj_model_set(s32, s32);
 void Obj_anim_set(void *, s32, s32);
 void Sight_probe_init(void *, s32, s32);
@@ -192,7 +192,7 @@ void func_80105360(UpdateActor *actor) {
     *(s32 *)(((u8 *)actor) + 0x360) = 0;
     Sight_probe_init(((u8 *)actor) + 0x36C, 0, -0x60);
     *(s32 *)(((u8 *)actor) + 0x37C) = 0x7FFFFFFF;
-    health = D_80098844[((u8 *)actor)[2]][8];
+    health = Actor_param_tbl[((u8 *)actor)[2]][8];
     *(s32 *)(((u8 *)actor) + 0x78) = 0;
     *(s16 *)(((u8 *)actor) + 0x6E) = health;
     *(s16 *)(((u8 *)actor) + 0xB0) = health;
@@ -646,7 +646,7 @@ void func_80106398(St03PartActor *actor) {
     }
 }
 
-extern M2C_UNK D_800B51C4;
+extern M2C_UNK Player_pos;
 
 /* Turns toward or away from a fixed point until aligned. */
 void func_8010641C(u8 *actor) {
@@ -660,9 +660,9 @@ void func_8010641C(u8 *actor) {
         *(s16 *)(actor + 0x350) = 0;
     case 1:
         if (actor[3] < 2 && *(s8 *)(actor + 0xC) == 0) {
-            delta = Vec_turn_step(&D_800B51C4, actor + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x66));
+            delta = Vec_turn_step(&Player_pos, actor + 0x14, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x66));
         } else {
-            delta = Vec_turn_step(actor + 0x14, &D_800B51C4, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x66));
+            delta = Vec_turn_step(actor + 0x14, &Player_pos, *(s16 *)(actor + 0x56), *(s16 *)(actor + 0x66));
         }
         if (delta == 0) {
             *state |= 1;
@@ -753,7 +753,7 @@ void func_801065F8(void *arg) {
         actor->anim = 0x18;
         actor->speedX = 0xF;
         work->timer = 0xF;
-        work->count = (*(Move_801065F8 ***)&D_80098844)[actor->moveSet]->count;
+        work->count = (*(Move_801065F8 ***)&Actor_param_tbl)[actor->moveSet]->count;
     case 2:
         work->timer--;
         if (work->hit & 0x2000000) {
@@ -1245,7 +1245,7 @@ void func_801072F4(UpdateActor *actor) {
         actor->flags |= 2;
     case 1:
         if (--state->timer >= 0) {
-            actor->rot.y = (actor->rot.y + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, &D_800B51C4, actor->rot.y, 0x40)) & 0xFFF;
+            actor->rot.y = (actor->rot.y + ((s32 (*)(void *, void *, s32, s32))Vec_turn_step)(&actor->pos, &Player_pos, actor->rot.y, 0x40)) & 0xFFF;
             actor->pos.y -= 4;
             actor->fixed.y = actor->pos.y << 16;
             state->child->pos.x = actor->pos.x;
@@ -1420,11 +1420,11 @@ s32 func_80107978(u8 *actor) {
     if (damage && (hit & 0x38000000)) {
         if (*(s16 *)(actor + 0x6E) <= 0) {
             *(u16 *)(actor + 0x348) = (*(u16 *)(actor + 0x348) & 0xFFFB) | 8;
-            damage = D_80098844[actor[2]][9];
+            damage = Actor_param_tbl[actor[2]][9];
         }
         if (*(u16 *)(actor + 0x348) & 8) {
             *(u16 *)(actor + 0x352) += damage;
-            if ((*(u32 *)(actor + 0x35C) & 0x20000000) || *(s16 *)(actor + 0x352) >= D_80098844[actor[2]][9]
+            if ((*(u32 *)(actor + 0x35C) & 0x20000000) || *(s16 *)(actor + 0x352) >= Actor_param_tbl[actor[2]][9]
                 || *(s16 *)(actor + 0x16) != func_80048E6C(actor)) {
             if (*(u16 *)(state + 0x22) & 1) {
                 angle = Vec_heading(actor + 0x14, state + 0x1C);

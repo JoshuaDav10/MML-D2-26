@@ -1,0 +1,4 @@
+
+St0c_event_actors_b = 0x8010BE8C;
+St0c_event_actors_a = 0x8010BEDC;
+St0c_event_shot = 0x801129A0;

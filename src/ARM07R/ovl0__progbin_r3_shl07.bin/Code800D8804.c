@@ -10,11 +10,11 @@ void func_800D8804(u8 *work) {
 #include "types.h"
 /* Moves to the next step of the routine at 0x8 and sounds 0x12B. */
 void func_800D8840(u8 *shot) {
-    void func_800354E0();
+    void Homing_slot_free();
     void Sound_call2();
     u8 unused[24];
 
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     shot[0xB] = 0;
     shot[8]++;
     Sound_call2(0x12B, shot + 0x14);
@@ -25,7 +25,7 @@ extern u8 Player_work[];
 extern s8 D_800B56E0;
 extern u8 D_80089ADA;
 u8 *Obj_work_get(s32);
-s32 func_80037634(void *, s32);
+s32 Weapon_range_get(void *, s32);
 void VectorNormalS();
 void func_8004B5CC();
 void Pl_shot_free();
@@ -49,7 +49,7 @@ void func_800D888C(u8 *shot)
     shot[0xB]++;
     owner = Obj_work_get(*(s8 *)(shot + 0xC));
     center = *(A3SVec *)(owner + 0x14);
-    reach = func_80037634(Player_work, 7);
+    reach = Weapon_range_get(Player_work, 7);
     strength = W_800D8C30[D_800B56E0];
     for (i = 0; i < 0x40; i++) {
         u8 *item = D_800A3B40[i].bytes;

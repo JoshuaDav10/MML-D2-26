@@ -8,7 +8,7 @@ extern s32 D_80098AF4; // sdata ($gp)
 extern s32 D_80098824; // lui-accessed word, not in gp census
 extern s32 D_80098960; // sdata ($gp)
 s32 Cd_read_comb();
-void func_8001D7E4();
+void Cd_queue_wait();
 s32 func_8005BF10(s32, s32, u8*);
 s32 func_8005DA78(s32);
 s32 func_8005DAEC(s32);
@@ -18,14 +18,14 @@ extern u8 *D_8008CE10[];
 extern u8 D_800989D4; // sdata ($gp)
 extern u8 *D_8008D0D4[];
 extern u8 *D_8008CCA4[];
-extern u8 *D_8008CACC[];
+extern u8 *Moji_script_tbl[];
 extern s8 D_800BE2F7[];
 s32 Camera_shot_end(void); // s32 (not void) is load-bearing in func_80055C1C:
                          // reserving $v0 across the call moves script2 to $v1
                          // and lets `return 1` fill the load-delay slot
-extern u8 D_800BE2F8[];
+extern u8 Moji_list_items[];
 extern u8 D_800BE3DB;
-extern u8 D_8009899C; // sdata ($gp)
+extern u8 Moji_list_top; // sdata ($gp)
 extern u8 D_80098930; // sdata ($gp)
 extern u8 D_80098B6C; // sdata ($gp)
 extern u16 D_8008FD3C[];
@@ -51,7 +51,7 @@ s32 func_80053788(void) {
     s16 no;
 
     Cd_read_comb(0x1E);
-    func_8001D7E4();
+    Cd_queue_wait();
     for (no = 0; no < 5; no++) {
         MOJI_TASK *m = &Moji_work[no];
         Moji_work[no].flags = 0;
@@ -83,11 +83,11 @@ u8 op;
     m = &Moji_work[no];
     mask = 0x40000;
     if (m->flags & mask) {
-        func_8001D494(0, 1, 0);
+        Cd_xa_control(0, 1, 0);
     }
     if (no != 4) {
         if (Moji_work[4].flags & mask) {
-            func_8001D494(0, 1, 0);
+            Cd_xa_control(0, 1, 0);
         }
         Moji_work[4].flags = 0;
         Moji_work[4].xC2 = 0xFF;
@@ -146,7 +146,7 @@ s32 MojiTaskKill(void) {
         acc |= f;
     }
     if (acc & 0x40000) {
-        func_8001D494(0, 1, 0);
+        Cd_xa_control(0, 1, 0);
     }
     *(u32 *)Moji_flag = 0;
 }
@@ -155,7 +155,7 @@ void func_80053AA4(u8 no) {
     MOJI_TASK *m = &Moji_work[no];
     u32 f;
     if (m->flags & 0x40000) {
-        func_8001D494(0, 1, 0);
+        Cd_xa_control(0, 1, 0);
     }
     m->xC2 = 0xFF;
     m->flags = 0;
@@ -212,7 +212,7 @@ void func_80053B40(void) {
             if (!(m->flags & 0x8000000) && (m->xB8 & 0x1000) && (m->flags & 0x40000) &&
                 Cd_reading_check()) {
                 m->flags &= ~0x40000;
-                func_8001D494(0, 1, 0);
+                Cd_xa_control(0, 1, 0);
             }
             while (1) {
                 op = m->script2[0];
@@ -245,7 +245,7 @@ void func_80053B40(void) {
             }
             area = NEXT_PRIM_80053B40(Area_80053B40);
             SetDrawArea(area, &D_80097F50[*(u8 *)0x1F800000]);
-            ADD_PRIM_80053B40(&D_80098934->x70[m->x3D], area);
+            ADD_PRIM_80053B40(&Draw_buf_now->x70[m->x3D], area);
             m->x78 = 0x80;
             m->script = m->x48;
             m->x10 = m->x8;
@@ -270,7 +270,7 @@ void func_80053B40(void) {
                         glyph->clut = D_80097F30[m->x3E];
                         glyph->u = (u8)(m->script[0] % 21) * 12;
                         glyph->v = (u8)(m->script[0] / 21) * 12;
-                        ADD_PRIM_80053B40(&D_80098934->x70[m->x3D], glyph);
+                        ADD_PRIM_80053B40(&Draw_buf_now->x70[m->x3D], glyph);
                         m->x10 += D_8008AE7C[m->script[0]];
                     }
                     m->script++;
@@ -284,7 +284,7 @@ void func_80053B40(void) {
             rect.h = m->x7F * 12;
             area = NEXT_PRIM_80053B40(Area_80053B40);
             SetDrawArea(area, &rect);
-            ADD_PRIM_80053B40(&D_80098934->x70[m->x3D], area);
+            ADD_PRIM_80053B40(&Draw_buf_now->x70[m->x3D], area);
             if (m->flags & 0x4000000) {
                 D_8008AAE4[m->x7C](m);
             }
@@ -298,7 +298,7 @@ void func_80053B40(void) {
     }
     mode = NEXT_PRIM_80053B40(DR_MODE);
     SetDrawMode(mode, 0, 0, GetTPage(0, 0, 0x3C0, 0x100), 0);
-    ADD_PRIM_80053B40(&D_80098934->x7C, mode);
+    ADD_PRIM_80053B40(&Draw_buf_now->x7C, mode);
     D_80098960++;
 }
 #undef NEXT_PRIM_80053B40
@@ -390,7 +390,7 @@ s32 func_80054450(MOJI_TASK* m) {
             m->flags &= ~0x81000000;
             m->script2 += 3;
             if (m->flags & 0x40000) {
-                func_8001D494(0, 1, 0);
+                Cd_xa_control(0, 1, 0);
             }
             m->flags &= ~0x40000;
             m->xC2 = 0xFF;
@@ -491,14 +491,14 @@ s32 func_80054874(MOJI_TASK *m) {
     return 1;
 }
 
-s32 func_8001D58C(s32);
+s32 Cd_xa_play(s32);
 s32 Cd_reading_check(void);
 
 s32 func_800548C4(MOJI_TASK *m) {
     u32 f = m->flags;
     if (!(f & 0x1000000)) {
         m->flags = f | 0x1000000;
-        func_8001D58C(func_80054424(m->script2 + 1));
+        Cd_xa_play(func_80054424(m->script2 + 1));
     } else if (Cd_reading_check()) {
         m->x4 = 5;
         *(u32 *)Moji_flag |= 0x100000;
@@ -516,7 +516,7 @@ s32 func_8005497C(MOJI_TASK *m) {
     if (m->x44 != 0) {
         m->script2 = m->x44 + ((u16 *)m->x44)[m->script2[1]];
     } else {
-        m->script2 = D_8008CACC[m->script2[1]];
+        m->script2 = Moji_script_tbl[m->script2[1]];
     }
     return 1;
 }
@@ -528,7 +528,7 @@ void func_80054A04(MOJI_TASK *m) {
     if (m->x44 != 0) {
         m->script = m->x44 + ((u16 *)m->x44)[m->script[1]];
     } else {
-        m->script = D_8008CACC[m->script[1]];
+        m->script = Moji_script_tbl[m->script[1]];
     }
 }
 
@@ -761,7 +761,7 @@ s32 func_80054E54(Menu_80054E54 *m) {
                 }
             } else {
                 if (m->script2[0] == 0xE8) {
-                    *(u32 *)Moji_flag |= 0x40000000 | D_800BE2F8[m->cursor];
+                    *(u32 *)Moji_flag |= 0x40000000 | Moji_list_items[m->cursor];
                 } else {
                     *(u32 *)Moji_flag |= 0x40000000 | (u8)m->cursor;
                 }
@@ -771,7 +771,7 @@ s32 func_80054E54(Menu_80054E54 *m) {
                 entry = m->script2[m->cursor + 2];
                 if (m->script2[1] & 0x40) {
                     m->saved[0] = m->cursor;
-                    D_800988F4 = D_8009899C;
+                    D_800988F4 = Moji_list_top;
                 }
                 if (m->script2[1] & 0x20) {
                     m->saved[1] = m->cursor;
@@ -787,7 +787,7 @@ s32 func_80054E54(Menu_80054E54 *m) {
                     if (base != 0) {
                         m->script2 = m->entryStart = base + ((u16 *)base)[entry];
                     } else {
-                        m->script2 = m->entryStart = D_8008CACC[entry];
+                        m->script2 = m->entryStart = Moji_script_tbl[entry];
                     }
                     m->x3E = 0;
                     m->x3C = 0;
@@ -824,7 +824,7 @@ s32 func_80055344(MOJI_TASK *m) {
     if (base != 0) {
         MojiTaskExec((s8)c1, base, c2);
     } else {
-        MojiTaskExec((s8)c1, D_8008CACC[c2], 0xFF);
+        MojiTaskExec((s8)c1, Moji_script_tbl[c2], 0xFF);
     }
     return 1;
 }
@@ -905,9 +905,9 @@ s32 func_80055660(MOJI_TASK *m) {
     return 1;
 }
 
-void func_8001FE38(s32, void*, ...);
+void Debug_print(s32, void*, ...);
 extern u8 D_80097F60[];
-extern u8 D_800987D4;
+extern u8 Debug_page_write;
 
 /* Script command: waits for a button, blinking the continue mark. */
 s32 func_80055688(MOJI_TASK* m) {
@@ -922,8 +922,8 @@ s32 func_80055688(MOJI_TASK* m) {
     if (wait <= 0) {
         if (!(m->flags & 0x40000) && !(m->xB8 & 0xF000)) {
             if (((u32)D_80098960 & 0xF) < 8) {
-                D_800987D4 = 0;
-                func_8001FE38(((s16)m->x8 + m->x7E * 12 - 4) |
+                Debug_page_write = 0;
+                Debug_print(((s16)m->x8 + m->x7E * 12 - 4) |
                                   (((s16)m->xA + m->x7F * 12 - 4) << 9),
                               D_80097F60);
             }
@@ -959,9 +959,9 @@ s32 func_800557B8(MOJI_TASK *m) {
 
 #include "stage_moji_pos.h"
 
-extern u8 D_800987B0[];
+extern u8 Talk_work[];
 extern MojiShortVec* D_800987B8;
-extern s32 D_800A396C;
+extern s32 Camera_pitch;
 extern u8 Scene_work[];
 s32 Vec_heading(MojiShortVec*, u8*);
 void Camera_shot_start(MojiLongVec*, s32, s32, s32);
@@ -972,7 +972,7 @@ s32 Camera_in_move(void);
 s32 func_80055868(MOJI_TASK* m) {
     MojiLongVec pos;
     MojiShortVec sv;
-    u8* state = D_800987B0;
+    u8* state = Talk_work;
     u8* pl = (u8*)&Player_work;
 
     if (!(m->flags & 0x1000000)) {
@@ -984,11 +984,11 @@ s32 func_80055868(MOJI_TASK* m) {
         if (Scene_work[0] == 0) {
             Camera_shot_start(&pos, (u16)func_80054410(m->script2 + 3),
                           Vec_heading(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
-                          D_800A396C + (u16)func_80054410(m->script2 + 7));
+                          Camera_pitch + (u16)func_80054410(m->script2 + 7));
         } else {
             Camera_move_to(&pos, (u16)func_80054410(m->script2 + 3),
                           Vec_heading(&sv, pl + 0x14) + (u16)func_80054410(m->script2 + 5),
-                          D_800A396C + (u16)func_80054410(m->script2 + 7));
+                          Camera_pitch + (u16)func_80054410(m->script2 + 7));
         }
         m->flags |= 0x10000;
         state[1] = func_80054410(m->script2 + 1);
@@ -1148,7 +1148,7 @@ void func_80055CFC(MenuEntry_80055CFC *m) {
         if (m->base != 0) {
             MojiTaskExec(m->script[4], m->base, m->script[*D_8008D0D4[m->script[3]] + 5]);
         } else {
-            MojiTaskExec(m->script[4], D_8008CACC[m->script[*D_8008D0D4[m->script[3]] + 5]], 0xFF);
+            MojiTaskExec(m->script[4], Moji_script_tbl[m->script[*D_8008D0D4[m->script[3]] + 5]], 0xFF);
         }
         m->script[7] = 0x60;
         m->bright += 0;     /* no change, but the listing stores it again */
@@ -1249,7 +1249,7 @@ s32 func_80056280(MOJI_TASK* m) {
         if (base != 0) {
             m->script2 = m->x48 = base + ((u16*)base)[entry];
         } else {
-            m->script2 = m->x48 = D_8008CACC[entry];
+            m->script2 = m->x48 = Moji_script_tbl[entry];
         }
         m->x3E = 0;
         m->x3C = 0;
@@ -1263,19 +1263,19 @@ extern u8 D_80098830;
 
 void func_800563A8(MOJI_TASK *m) {
     if (D_80098850 == 0) {
-        D_80098830 = D_800BE2F8[D_8009899C + (s8)m->x71];
+        D_80098830 = Moji_list_items[Moji_list_top + (s8)m->x71];
     } else {
-        D_80098830 = D_800BE2F8[D_8009899C + (s8)m->x71] + 0x20;
+        D_80098830 = Moji_list_items[Moji_list_top + (s8)m->x71] + 0x20;
     }
     if (m->flags & 0x2000) {
         u8 *base = m->x44;
 
         if (base != 0) {
             MojiTaskExec(m->script[1], base,
-                         (u8)(m->script[2] + D_800BE2F8[D_8009899C + (s8)m->x71]));
+                         (u8)(m->script[2] + Moji_list_items[Moji_list_top + (s8)m->x71]));
         } else {
             MojiTaskExec(m->script[1],
-                         D_8008CACC[m->script[2] + D_800BE2F8[D_8009899C + (s8)m->x71]],
+                         Moji_script_tbl[m->script[2] + Moji_list_items[Moji_list_top + (s8)m->x71]],
                          0xFF);
         }
     }
@@ -1288,7 +1288,7 @@ void func_800564C8(MOJI_TASK *m) {
     if (base != 0) {
         MojiTaskExec(m->script[1], base, (u8)(m->script[2] + m->x71));
     } else {
-        MojiTaskExec(m->script[1], D_8008CACC[m->script[2] + (s8)m->x71], 0xFF);
+        MojiTaskExec(m->script[1], Moji_script_tbl[m->script[2] + (s8)m->x71], 0xFF);
     }
     m->script += 3;
 }
@@ -1298,10 +1298,10 @@ void func_80056558(MOJI_TASK *m) {
 
     if (base != 0) {
         MojiTaskExec(m->script[1], base,
-                     (u8)(m->script[2] + D_800BE2F8[(s8)m->x71 + D_8009899C]));
+                     (u8)(m->script[2] + Moji_list_items[(s8)m->x71 + Moji_list_top]));
     } else {
         MojiTaskExec(m->script[1],
-                     D_8008CACC[m->script[2] + (s8)D_800BE2F8[(s8)m->x71 + D_8009899C]],
+                     Moji_script_tbl[m->script[2] + (s8)Moji_list_items[(s8)m->x71 + Moji_list_top]],
                      0xFF);
     }
     m->script += 3;
@@ -1313,11 +1313,11 @@ void func_80056610(MOJI_TASK *m) {
     if (base != 0) {
         MojiTaskExec(m->script[1], base,
                      (u8)(m->script[2] +
-                          Player_work.remap454[(s8)m->x71 + D_8009899C] - 1));
+                          Player_work.remap454[(s8)m->x71 + Moji_list_top] - 1));
     } else {
         MojiTaskExec(m->script[1],
-                     D_8008CACC[m->script[2] +
-                                Player_work.remap454[(s8)m->x71 + D_8009899C] - 1],
+                     Moji_script_tbl[m->script[2] +
+                                Player_work.remap454[(s8)m->x71 + Moji_list_top] - 1],
                      0xFF);
     }
     m->script += 3;
@@ -1331,7 +1331,7 @@ void func_800566CC(MOJI_TASK *m) {
                      (u8)(m->script[2] + Player_work.remap450[(s8)m->x71] - 1));
     } else {
         MojiTaskExec(m->script[1],
-                     D_8008CACC[m->script[2] + Player_work.remap450[(s8)m->x71] - 1],
+                     Moji_script_tbl[m->script[2] + Player_work.remap450[(s8)m->x71] - 1],
                      0xFF);
     }
     m->script += 3;
@@ -1347,9 +1347,9 @@ s32 func_80056778(MOJI_TASK* m) {
 
     m->script2[5] = D_800987F8;
     if (D_80098850 == 0) {
-        D_80098830 = D_800BE2F8[D_8009899C + (s8)m->x72];
+        D_80098830 = Moji_list_items[Moji_list_top + (s8)m->x72];
     } else {
-        D_80098830 = D_800BE2F8[D_8009899C + (s8)m->x72] + 0x20;
+        D_80098830 = Moji_list_items[Moji_list_top + (s8)m->x72] + 0x20;
     }
     c = m->x72 + 1;
     f = m->flags | 0x402000;
@@ -1404,17 +1404,17 @@ void func_80056820(MenuEntry_80056820 *m) {
                 } else if (m->padPressed & 0x10) {
                     m->cursor = m->script[2] >> 4;
                     m->repeat = 0;
-                    if ((u32)D_800989A8 >= 6 && before == m->cursor && D_8009899C != 0) {
+                    if ((u32)D_800989A8 >= 6 && before == m->cursor && Moji_list_top != 0) {
                         Sound_call(0x81, 1, 0);
-                        D_8009899C--;
+                        Moji_list_top--;
                     }
                 } else if ((*(s32 *)&m->padHeld & 0x100010) == 0x10) {
                     if (m->repeat > 0xC) {
                         m->cursor = m->script[2] >> 4;
                         m->repeat = 0xC;
-                        if ((u32)D_800989A8 >= 6 && before == m->cursor && D_8009899C != 0) {
+                        if ((u32)D_800989A8 >= 6 && before == m->cursor && Moji_list_top != 0) {
                             Sound_call(0x81, 1, 0);
-                            D_8009899C--;
+                            Moji_list_top--;
                         }
                     } else {
                         m->repeat++;
@@ -1423,18 +1423,18 @@ void func_80056820(MenuEntry_80056820 *m) {
                     m->cursor = m->script[2] & 0xF;
                     m->repeat = 0;
                     if ((u32)D_800989A8 >= 6 && before == m->cursor &&
-                        D_8009899C < (u32)D_800989A8 - 5) {
+                        Moji_list_top < (u32)D_800989A8 - 5) {
                         Sound_call(0x81, 1, 0);
-                        D_8009899C++;
+                        Moji_list_top++;
                     }
                 } else if ((*(s32 *)&m->padHeld & 0x400040) == 0x40) {
                     if (m->repeat > 0xC) {
                         m->cursor = m->script[2] & 0xF;
                         m->repeat = 0xC;
                         if ((u32)D_800989A8 >= 6 && before == m->cursor &&
-                            D_8009899C < (u32)D_800989A8 - 5) {
+                            Moji_list_top < (u32)D_800989A8 - 5) {
                             Sound_call(0x81, 1, 0);
-                            D_8009899C++;
+                            Moji_list_top++;
                         }
                     } else {
                         m->repeat++;
@@ -1470,12 +1470,12 @@ void func_80056820(MenuEntry_80056820 *m) {
                 Game_logo_kill(0);
                 Game_logo_kill(1);
                 if (!cancelled) {
-                    if (D_8009899C != 0 && D_800989A8 - 5 != D_8009899C) {
+                    if (Moji_list_top != 0 && D_800989A8 - 5 != Moji_list_top) {
                         func_80063FC0(0, 0x20003);
                         func_80063FC0(1, 0x20004);
-                    } else if (D_8009899C != 0) {
+                    } else if (Moji_list_top != 0) {
                         func_80063FC0(0, 0x20003);
-                    } else if (D_800989A8 - 5 != D_8009899C) {
+                    } else if (D_800989A8 - 5 != Moji_list_top) {
                         func_80063FC0(0, 0x20004);
                     }
                 }
@@ -1487,9 +1487,9 @@ void func_80056820(MenuEntry_80056820 *m) {
         }
     }
     if (D_80098850 == 0) {
-        D_80098830 = D_800BE2F8[D_8009899C + m->entry];
+        D_80098830 = Moji_list_items[Moji_list_top + m->entry];
     } else {
-        D_80098830 = D_800BE2F8[D_8009899C + m->entry] + 0x20;
+        D_80098830 = Moji_list_items[Moji_list_top + m->entry] + 0x20;
     }
     m->script[5] = D_800987F8;
     m->bright += 0x50;
@@ -1499,7 +1499,7 @@ void func_80056820(MenuEntry_80056820 *m) {
         if (m->base != 0) {
             MojiTaskExec(D_80098A64, m->base, D_80098A65);
         } else {
-            MojiTaskExec(D_80098A64, D_8008CACC[D_80098A65], 0xFF);
+            MojiTaskExec(D_80098A64, Moji_script_tbl[D_80098A65], 0xFF);
         }
     }
 }
@@ -1522,7 +1522,7 @@ s32 func_80056D10(MOJI_TASK *m) {
     s32 count;
 
     D_800989A8 = 0;
-    D_8009899C = D_800988F4;
+    Moji_list_top = D_800988F4;
     first = D_80097F64[D_80098850];
     owned = &Sce_flag[first >> 3];
     known = &Sce_flag[(first - 0x80) >> 3];
@@ -1539,17 +1539,17 @@ s32 func_80056D10(MOJI_TASK *m) {
     for (i = 0; i < D_80097F68[D_80098850]; i++) {
         if (!Sce_flag_test(0x2EE)) {
             if (!((known[i >> 3] | ~owned[i >> 3]) & (0x80 >> (i & 7)))) {
-                D_800BE2F8[D_800989A8] = i;
+                Moji_list_items[D_800989A8] = i;
                 D_800989A8++;
             } else if (D_80098850 == 1) {
                 if (i == 3) {
                     if (*(s16 *)((u8 *)&Player_work + 0xB0) != 0xA0) {
-                        D_800BE2F8[D_800989A8] = i;
+                        Moji_list_items[D_800989A8] = i;
                         D_800989A8++;
                     }
                 } else if (i == 5) {
                     if (Game_work.x7D != 0 && Game_work.x7D < 0x63) {
-                        D_800BE2F8[D_800989A8] = i;
+                        Moji_list_items[D_800989A8] = i;
                         D_800989A8++;
                     }
                 }
@@ -1557,14 +1557,14 @@ s32 func_80056D10(MOJI_TASK *m) {
         } else {
             if (known[i >> 3] & owned[i >> 3] & (0x80 >> (i & 7))) {
                 if (D_80098850 == 1) {
-                    D_800BE2F8[D_800989A8] = i;
+                    Moji_list_items[D_800989A8] = i;
                     count = D_800989A8;
                     D_800989A8 = count + 1;
                     if (i < 0x20 || (i >= 0x24 && i < 0x38) || (i >= 0x4C && i < 0x51)) {
                         D_800989A8 = count; /* cannot be sold: take it off again */
                     }
                 } else {
-                    D_800BE2F8[D_800989A8] = i;
+                    Moji_list_items[D_800989A8] = i;
                     D_800989A8++;
                 }
             }
@@ -1581,7 +1581,7 @@ s32 func_80056D10(MOJI_TASK *m) {
                 if (base != 0) {
                     m->script2 = m->x48 = base + ((u16 *)base)[entry];
                 } else {
-                    m->script2 = m->x48 = D_8008CACC[entry];
+                    m->script2 = m->x48 = Moji_script_tbl[entry];
                 }
                 m->x3E = 0;
                 m->x3C = 0;
@@ -1600,7 +1600,7 @@ s32 func_80056D10(MOJI_TASK *m) {
             if (base != 0) {
                 m->script2 = m->x48 = base + ((u16 *)base)[entry];
             } else {
-                m->script2 = m->x48 = D_8008CACC[entry];
+                m->script2 = m->x48 = Moji_script_tbl[entry];
             }
             m->x3E = 0;
             m->x3C = 0;
@@ -1623,7 +1623,7 @@ s32 func_800570B0(MOJI_TASK *m) {
         if (base != 0) {
             MojiTaskExec((s8)c1, base, c2);
         } else {
-            MojiTaskExec((s8)c1, D_8008CACC[c2], 0xFF);
+            MojiTaskExec((s8)c1, Moji_script_tbl[c2], 0xFF);
         }
     }
     return 1;
@@ -1654,14 +1654,14 @@ s32 func_80057184(MOJI_TASK *m) {
         if (base != 0) {
             MojiTaskExec((s8)b3, base, b4);
         } else {
-            MojiTaskExec((s8)b3, D_8008CACC[b4], 0xFF);
+            MojiTaskExec((s8)b3, Moji_script_tbl[b4], 0xFF);
         }
     }
     return 1;
 }
 
 s32 func_8005721C(MOJI_TASK *m) {
-    D_80098930 = D_800BE2F8[D_8009899C + (s8)m->x71] + m->script2[1];
+    D_80098930 = Moji_list_items[Moji_list_top + (s8)m->x71] + m->script2[1];
     if (Sce_flag_test(0x2EE) == 0 && func_8004327C(-D_8008FD3C[D_80098930])) {
         D_80098B6C = 1;
     } else {
@@ -1720,7 +1720,7 @@ s32 func_80057408(MOJI_TASK* m) {
         if (base != 0) {
             m->script2 = m->x48 = base + ((u16*)base)[entry];
         } else {
-            m->script2 = m->x48 = D_8008CACC[entry];
+            m->script2 = m->x48 = Moji_script_tbl[entry];
         }
         m->x3E = 0;
         m->x3C = 0;
@@ -1744,18 +1744,18 @@ extern u16 D_8008FD7C[];
 s32 func_80057574(MOJI_TASK* m) {
     if (Sce_flag_test(0x2EE)) {
         if (D_80098850 == 0) {
-            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]] >> 2,
+            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]] >> 2,
                           m->script + 1);
         } else {
-            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]] >> 2,
+            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]] >> 2,
                           m->script + 1);
         }
     } else {
         if (D_80098850 == 0) {
-            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]],
+            func_8005BF10(0, D_8008FD3C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]],
                           m->script + 1);
         } else {
-            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[D_8009899C + (s8)m->x73]],
+            func_8005BF10(0, D_8008FD7C[(u8)D_800BE2F7[Moji_list_top + (s8)m->x73]],
                           m->script + 1);
         }
     }
@@ -1794,7 +1794,7 @@ s32 func_80057744(MOJI_TASK *m) {
         if (base != 0) {
             p = base + ((u16 *)base)[b];
         } else {
-            p = D_8008CACC[b];
+            p = Moji_script_tbl[b];
         }
         m->x48 = p;
         m->script2 = p;
@@ -1825,7 +1825,7 @@ s32 func_800577FC(MOJI_TASK* m) {
         if (base != 0) {
             m->script2 = m->x48 = base + ((u16*)base)[entry];
         } else {
-            m->script2 = m->x48 = D_8008CACC[entry];
+            m->script2 = m->x48 = Moji_script_tbl[entry];
         }
         m->x3E = 0;
         m->x3C = 0;
@@ -1911,13 +1911,13 @@ s32 func_80057C2C(MOJI_TASK *m) {
 
     q = &D_800BE3DB;
     count = 0;
-    for (i = 0, mask = 0x80, p = D_800BE2F8; i < 8; i++) {
+    for (i = 0, mask = 0x80, p = Moji_list_items; i < 8; i++) {
         if (*q & (mask >> i)) {
             *p++ = i;
             count++;
         }
     }
-    D_800BE2F8[count] = 8;
+    Moji_list_items[count] = 8;
 
     op = m->script2[count];
     if (op == 0xFF) {
@@ -1927,7 +1927,7 @@ s32 func_80057C2C(MOJI_TASK *m) {
         if (m->x44 != 0) {
             m->script2 = m->x48 = m->x44 + *(u16 *)(m->x44 + op * 2);
         } else {
-            m->script2 = m->x48 = D_8008CACC[op];
+            m->script2 = m->x48 = Moji_script_tbl[op];
         }
         m->x3E = 0;
         m->x3C = 0;
@@ -1938,22 +1938,22 @@ s32 func_80057C2C(MOJI_TASK *m) {
 
 s32 func_80057D00(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 2;
-    m->script2 = D_8008CE10[D_800BE2F8[m->script2[1]]];
+    m->script2 = D_8008CE10[Moji_list_items[m->script2[1]]];
     return 1;
 }
 
 void func_80057D60(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 2;
-    m->script = D_8008CE10[D_800BE2F8[m->script[1]]];
+    m->script = D_8008CE10[Moji_list_items[m->script[1]]];
 }
 
-extern u8 D_800BE2F8[];
+extern u8 Moji_list_items[];
 
 s32 func_80057DB8(MOJI_TASK *m) {
     u32 f = *(u32*)Moji_flag;
     u32 hi = f & ~0xFF;
     *(u32*)Moji_flag = hi;
-    *(u32*)Moji_flag = hi | D_800BE2F8[f & 0xFF];
+    *(u32*)Moji_flag = hi | Moji_list_items[f & 0xFF];
     m->script2 += 1;
     return 1;
 }
@@ -2380,7 +2380,7 @@ void func_80058D64(MOJI_TASK *m) {
 }
 
 extern u8 D_800BE377;
-extern u8 D_8009899C;
+extern u8 Moji_list_top;
 
 s32 func_80058DB4(MOJI_TASK *m) {
     u8 c;
@@ -2390,7 +2390,7 @@ s32 func_80058DB4(MOJI_TASK *m) {
     c = 0xFF;
     i = 0x7F;
     p = &D_800BE377;
-    D_8009899C = 0;
+    Moji_list_top = 0;
     m->script2 += 1;
     for (; i >= 0; i--) { *p-- = c; }
     return 1;
@@ -2406,12 +2406,12 @@ void func_80058DEC(MOJI_TASK *m) {
     D_800989A8 = 0;
     for (i = 0; i < 0x40; i++) {
         if (t[i >> 3] & (0x80 >> (i & 7))) {
-            D_800BE2F8[D_800989A8] = i;
+            Moji_list_items[D_800989A8] = i;
             D_800989A8++;
         }
     }
     for (i = D_800989A8; i < 0x80; i++) {
-        D_800BE2F8[i] = 0xFF;
+        Moji_list_items[i] = 0xFF;
     }
     m->script += 1;
 }
@@ -2454,7 +2454,7 @@ void func_80058F18(MenuEntry_80058F18* m) {
     s16 before;
     s32 mask;
 
-    if (D_80098851 == m->entry + D_8009899C && (D_80098960 & 1)) {
+    if (D_80098851 == m->entry + Moji_list_top && (D_80098960 & 1)) {
         m->script[5] = 0x60;
         m->bright = 0x10;
     } else {
@@ -2469,19 +2469,19 @@ void func_80058F18(MenuEntry_80058F18* m) {
             if (m->padPressed & 0x10) {
                 m->cursor = m->script[1];
                 m->repeat = 0;
-                if (before == m->cursor && D_8009899C != 0) {
+                if (before == m->cursor && Moji_list_top != 0) {
                     Moji_flag3 |= mask;
                     Sound_call(0x81, 1, 0);
-                    D_8009899C -= 2;
+                    Moji_list_top -= 2;
                 }
             } else if ((*(s32*)&m->padHeld & 0x100010) == 0x10) {
                 if (m->repeat > 0xC) {
                     m->cursor = m->script[1];
                     m->repeat = 0xC;
-                    if (before == m->cursor && D_8009899C != 0) {
+                    if (before == m->cursor && Moji_list_top != 0) {
                         Moji_flag3 |= mask;
                         Sound_call(0x81, 1, 0);
-                        D_8009899C -= 2;
+                        Moji_list_top -= 2;
                     }
                 } else {
                     m->repeat++;
@@ -2489,19 +2489,19 @@ void func_80058F18(MenuEntry_80058F18* m) {
             } else if (m->padPressed & 0x40) {
                 m->cursor = m->script[2];
                 m->repeat = 0;
-                if (before == m->cursor && D_8009899C < D_800989D4) {
+                if (before == m->cursor && Moji_list_top < D_800989D4) {
                     Moji_flag3 |= mask;
                     Sound_call(0x81, 1, 0);
-                    D_8009899C += 2;
+                    Moji_list_top += 2;
                 }
             } else if ((*(s32*)&m->padHeld & 0x400040) == 0x40) {
                 if (m->repeat > 0xC) {
                     m->cursor = m->script[2];
                     m->repeat = 0xC;
-                    if (before == m->cursor && D_8009899C < D_800989D4) {
+                    if (before == m->cursor && Moji_list_top < D_800989D4) {
                         Moji_flag3 |= mask;
                         Sound_call(0x81, 1, 0);
-                        D_8009899C += 2;
+                        Moji_list_top += 2;
                     }
                 } else {
                     m->repeat++;
@@ -2559,26 +2559,26 @@ s32 func_800592FC(MOJI_TASK* m) {
         Game_logo_kill(1);
         if (m->xBA & 0x4000) {
             *(u32*)Moji_flag &= ~0xFF;
-            entry = D_800BE2F8[D_8009899C + (s8)m->x71];
+            entry = Moji_list_items[Moji_list_top + (s8)m->x71];
             if (entry != 0xFF) {
                 *(u32*)Moji_flag |= 0x40000000 | ((entry + 0x40) & 0xFF);
             } else {
                 *(u32*)Moji_flag |= 0x400000FF;
             }
         } else {
-            if (D_8009899C != 0 && D_8009899C < D_800989D4) {
+            if (Moji_list_top != 0 && Moji_list_top < D_800989D4) {
                 func_80063FC0(0, 0x2001A);
                 func_80063FC0(1, 0x2001B);
-            } else if (D_8009899C != 0) {
+            } else if (Moji_list_top != 0) {
                 func_80063FC0(0, 0x2001A);
-            } else if (D_8009899C < D_800989D4) {
+            } else if (Moji_list_top < D_800989D4) {
                 func_80063FC0(0, 0x2001B);
             }
         }
     } else {
         m->x4 = wait - 1;
     }
-    entry = D_800BE2F8[D_8009899C + (s8)m->x71];
+    entry = Moji_list_items[Moji_list_top + (s8)m->x71];
     if (entry != 0xFF) {
         Moji_flag3 = (entry + 0x40) & 0xFF;
     } else {
@@ -2590,13 +2590,13 @@ s32 func_800592FC(MOJI_TASK* m) {
 
 s32 func_800594CC(MOJI_TASK *m) {
     m->stack2[m->xC0++] = m->script2 + 1;
-    m->script2 = D_8008CCA4[D_800BE2F7[D_8009899C + m->x72]];
+    m->script2 = D_8008CCA4[D_800BE2F7[Moji_list_top + m->x72]];
     return 1;
 }
 
 void func_80059530(MOJI_TASK *m) {
     m->stack[m->xBE++] = m->script + 1;
-    m->script = D_8008CCA4[D_800BE2F7[D_8009899C + m->x73]];
+    m->script = D_8008CCA4[D_800BE2F7[Moji_list_top + m->x73]];
 }
 
 extern u8 *D_8008CBA0[];
@@ -2606,7 +2606,7 @@ s32 func_8005958C(MOJI_TASK *m) {
 
     m->stack2[m->xC0++] = m->script2 + 3;
     if (m->script2[1] != 0) {
-        idx = (s8)Player_work.remap454[m->script2[2] + D_8009899C];
+        idx = (s8)Player_work.remap454[m->script2[2] + Moji_list_top];
     } else {
         m->script2[-1] = 0;
         if (*(u32 *)Moji_flag & 0x20000) {
@@ -2625,7 +2625,7 @@ void func_80059660(MOJI_TASK *m) {
 
     m->stack[m->xBE++] = m->script + 3;
     if (m->script[1] != 0) {
-        idx = (s8)Player_work.remap454[m->script[2] + D_8009899C];
+        idx = (s8)Player_work.remap454[m->script[2] + Moji_list_top];
     } else {
         m->script[-1] = 0;
         if (*(u32 *)Moji_flag & 0x20000) {
@@ -2652,7 +2652,7 @@ s32 func_80059728(MOJI_TASK* m) {
     m->flags &= ~0x400000;
     Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].x71];
     Moji_flag3 = Moji_flag3 |
-                 (Player_work.remap454[D_8009899C + Moji_work[2].x79[0]] << 8) | 0x10000;
+                 (Player_work.remap454[Moji_list_top + Moji_work[2].x79[0]] << 8) | 0x10000;
     wait = m->x4;
     if (wait <= 0) {
         if (*(u32*)&m->xB8 & 0x10080000) {
@@ -2695,7 +2695,7 @@ s32 func_800598C8(MOJI_TASK* m) {
     m->flags &= ~0x400000;
     Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].x71];
     Moji_flag3 = Moji_flag3 |
-                 (Player_work.remap454[D_8009899C + (s8)Moji_work[2].x71] << 8);
+                 (Player_work.remap454[Moji_list_top + (s8)Moji_work[2].x71] << 8);
     wait = m->x4;
     if (wait <= 0) {
         Game_logo_kill(0);
@@ -2713,7 +2713,7 @@ s32 func_800598C8(MOJI_TASK* m) {
             MojiTaskExec(first, base, second);
         } else if (m->xBA & 0x4000) {
             Sound_call(0x82, 1, 0);
-            slot = &Player_work.remap454[(s8)m->x71 + D_8009899C];
+            slot = &Player_work.remap454[(s8)m->x71 + Moji_list_top];
             part = *slot;
             *slot = Player_work.remap450[D_80098B2D];
             Player_work.remap450[D_80098B2D] = part;
@@ -2728,12 +2728,12 @@ s32 func_800598C8(MOJI_TASK* m) {
             MojiTaskExec(m->script2[1], base, m->script2[2]);
             MojiTaskExec(first, base, second);
         } else {
-            if (D_8009899C != 0 && D_8009899C < D_800989D4) {
+            if (Moji_list_top != 0 && Moji_list_top < D_800989D4) {
                 func_80063FC0(0, 0x20018);
                 func_80063FC0(1, 0x20019);
-            } else if (D_8009899C != 0) {
+            } else if (Moji_list_top != 0) {
                 func_80063FC0(0, 0x20018);
-            } else if (D_8009899C < D_800989D4) {
+            } else if (Moji_list_top < D_800989D4) {
                 func_80063FC0(0, 0x20019);
             }
         }
@@ -2750,24 +2750,24 @@ s32 func_80059B44(MOJI_TASK* m) {
     u8* base;
 
     if (Sce_flag_test(0x23D) && *(s32*)&Game_work.x20[8] != 500) {
-        D_800BE2F8[n++] = 0;
+        Moji_list_items[n++] = 0;
     }
     if (Sce_flag_test(0x23E) && *(s32*)&Game_work.x20[12] != 200) {
-        D_800BE2F8[n++] = 1;
+        Moji_list_items[n++] = 1;
     }
     if (Sce_flag_test(0x23F) && *(s32*)&Game_work.x20[16] != 250) {
-        D_800BE2F8[n++] = 2;
+        Moji_list_items[n++] = 2;
     }
     if (Sce_flag_test(0x240) && *(s32*)&Game_work.x20[20] != 200) {
-        D_800BE2F8[n++] = 3;
+        Moji_list_items[n++] = 3;
     }
     if (Game_work.x62[4] * 150 != *(s32*)&Game_work.x20[24]) {
-        D_800BE2F8[n++] = 5;
+        Moji_list_items[n++] = 5;
     }
     if (Game_work.x62[5] * 180 != *(s32*)&Game_work.x20[28]) {
-        D_800BE2F8[n++] = 4;
+        Moji_list_items[n++] = 4;
     }
-    D_800BE2F8[n] = 6;
+    Moji_list_items[n] = 6;
     entry = m->script2[1] + 6;
     entry -= n;
     m->xC2 = entry;
@@ -2784,7 +2784,7 @@ extern s32 D_8008AF00[];
 /* Script command: prints what a project still costs and calls its description. */
 s32 func_80059D20(MOJI_TASK* m) {
     s32 slot = m->script2[1];
-    u32 item = D_800BE2F8[slot];
+    u32 item = Moji_list_items[slot];
     s32 cost = D_8008AF00[item];
 
     if (item < 4) {
@@ -2796,7 +2796,7 @@ s32 func_80059D20(MOJI_TASK* m) {
     }
     m->stack2[m->xC0++] = m->script2 + 2;
     do {
-        m->script2 = D_8008CE5C[D_800BE2F8[slot]];
+        m->script2 = D_8008CE5C[Moji_list_items[slot]];
     } while (0);
     return 1;
 }
@@ -2804,7 +2804,7 @@ s32 func_80059D20(MOJI_TASK* m) {
 void func_80059E24(MOJI_TASK *m) {
     s32 i = m->script[1];
     m->stack[m->xBE++] = m->script + 2;
-    m->script = D_8008CE5C[D_800BE2F8[i]];
+    m->script = D_8008CE5C[Moji_list_items[i]];
 }
 
 typedef struct {
@@ -2949,17 +2949,17 @@ u16 func_80059E74(AmountEntry_80059E74* m) {
             limit = D_80098AF4;
         }
         if (D_800987E0 > limit) {
-            func_8005BF10(2, limit, D_800BE2F8);
+            func_8005BF10(2, limit, Moji_list_items);
             for (i = 0; i < m->length - 1; i++) {
-                (m->script2 - (m->length - i) * 3)[2] = D_800BE2F8[i + 1];
+                (m->script2 - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
             }
             D_800987E0 = limit;
             m->digit = (m->script2 - (m->length - m->cursor) * 3)[2] - D_8008D028[0];
         }
     } else {
-        func_8005BF10(2, D_800987E0, D_800BE2F8);
+        func_8005BF10(2, D_800987E0, Moji_list_items);
         for (i = 0; i < m->length - 1; i++) {
-            (m->script2 - (m->length - i) * 3)[2] = D_800BE2F8[i + 1];
+            (m->script2 - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
         }
         for (i = 0; i < m->length; i++) {
             (m->script2 - (m->length - i) * 3)[1] = 0x80;
@@ -3019,7 +3019,7 @@ s32 func_8005A634(MOJI_TASK* m) {
             Sound_call(0x82, 1, 0);
             if (D_80098851 != 0xFF) {
                 base = Player_work.remap454;
-                slot = &base[(s8)m->x71 + D_8009899C];
+                slot = &base[(s8)m->x71 + Moji_list_top];
                 part = *slot;
                 *slot = Player_work.remap454[D_80098851];
                 Player_work.remap454[D_80098851] = part;
@@ -3027,15 +3027,15 @@ s32 func_8005A634(MOJI_TASK* m) {
                 m->x79[0] = m->x71;
                 D_80098851 = 0xFF;
             } else {
-                D_80098851 = m->x71 + D_8009899C;
+                D_80098851 = m->x71 + Moji_list_top;
             }
         } else {
-            if (D_8009899C != 0 && D_8009899C < D_800989D4) {
+            if (Moji_list_top != 0 && Moji_list_top < D_800989D4) {
                 func_80063FC0(0, 0x20018);
                 func_80063FC0(1, 0x20019);
-            } else if (D_8009899C != 0) {
+            } else if (Moji_list_top != 0) {
                 func_80063FC0(0, 0x20018);
-            } else if (D_8009899C < D_800989D4) {
+            } else if (Moji_list_top < D_800989D4) {
                 func_80063FC0(0, 0x20019);
             }
         }
@@ -3227,10 +3227,10 @@ s32 func_8005ACA8(MOJI_TASK* m) {
     ((POLY_G4*)w->shade[3])->y2 = w->y + w->y3;
     ((POLY_G4*)w->shade[3])->x3 = w->x + w->x3 + 1;
     ((POLY_G4*)w->shade[3])->y3 = w->y + w->y3 + 1;
-    addPrim(&D_80098934->x70[w->layer], w->shade[0]);
-    addPrim(&D_80098934->x70[w->layer], w->shade[1]);
-    addPrim(&D_80098934->x70[w->layer], w->shade[2]);
-    addPrim(&D_80098934->x70[w->layer], w->shade[3]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->shade[0]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->shade[1]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->shade[2]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->shade[3]);
     ((POLY_F4*)w->panel[0])->x0 = w->x + w->x0;
     ((POLY_F4*)w->panel[0])->y0 = w->y + w->y0;
     ((POLY_F4*)w->panel[0])->x1 = w->x + w->x1;
@@ -3239,11 +3239,11 @@ s32 func_8005ACA8(MOJI_TASK* m) {
     ((POLY_F4*)w->panel[0])->y2 = w->y + w->y2;
     ((POLY_F4*)w->panel[0])->x3 = w->x + w->x3;
     ((POLY_F4*)w->panel[0])->y3 = w->y + w->y3;
-    addPrim(&D_80098934->x70[w->layer], w->panel[0]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->panel[0]);
     mode = *(DR_MODE**)0x1F800070;
     *(u8**)0x1F800070 = (u8*)mode + sizeof(DR_MODE);
     SetDrawMode(mode, 0, 0, GetTPage(0, 0, 0x3C0, 0x100), 0);
-    addPrim(&D_80098934->x70[w->layer], mode);
+    addPrim(&Draw_buf_now->x70[w->layer], mode);
     ((POLY_F4*)w->panel[1])->x0 = w->x + w->x0;
     ((POLY_F4*)w->panel[1])->y0 = w->y + w->y0;
     ((POLY_F4*)w->panel[1])->x1 = w->x + w->x1;
@@ -3252,11 +3252,11 @@ s32 func_8005ACA8(MOJI_TASK* m) {
     ((POLY_F4*)w->panel[1])->y2 = w->y + w->y2;
     ((POLY_F4*)w->panel[1])->x3 = w->x + w->x3;
     ((POLY_F4*)w->panel[1])->y3 = w->y + w->y3;
-    addPrim(&D_80098934->x70[w->layer], w->panel[1]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->panel[1]);
     mode2 = *(DR_MODE**)0x1F800070;
     *(u8**)0x1F800070 = (u8*)mode2 + sizeof(DR_MODE);
     SetDrawMode(mode2, 0, 0, GetTPage(0, 2, 0x3C0, 0x100), 0);
-    addPrim(&D_80098934->x70[w->layer], mode2);
+    addPrim(&Draw_buf_now->x70[w->layer], mode2);
 }
 
 #include "stage_moji_fade.h"
@@ -3332,7 +3332,7 @@ void func_8005B5D8(MOJI_TASK* m) {
     mode = *(DR_MODE**)0x1F800070;
     *(u8**)0x1F800070 = (u8*)mode + sizeof(DR_MODE);
     SetDrawMode(mode, 0, 0, GetTPage(0, 0, 0x3C0, 0x100), 0);
-    addPrim(&D_80098934->x70[w->layer], mode);
+    addPrim(&Draw_buf_now->x70[w->layer], mode);
     ((POLY_F4*)w->panel[0])->x0 = w->x0;
     ((POLY_F4*)w->panel[0])->y0 = w->y0;
     ((POLY_F4*)w->panel[0])->x1 = w->x1;
@@ -3341,11 +3341,11 @@ void func_8005B5D8(MOJI_TASK* m) {
     ((POLY_F4*)w->panel[0])->y2 = w->y2;
     ((POLY_F4*)w->panel[0])->x3 = w->x3;
     ((POLY_F4*)w->panel[0])->y3 = w->y3;
-    addPrim(&D_80098934->x70[w->layer], w->panel[0]);
+    addPrim(&Draw_buf_now->x70[w->layer], w->panel[0]);
     mode2 = *(DR_MODE**)0x1F800070;
     *(u8**)0x1F800070 = (u8*)mode2 + sizeof(DR_MODE);
     SetDrawMode(mode2, 0, 0, GetTPage(0, 2, 0x3C0, 0x100), 0);
-    addPrim(&D_80098934->x70[w->layer], mode2);
+    addPrim(&Draw_buf_now->x70[w->layer], mode2);
 }
 
 typedef struct {

@@ -4,9 +4,9 @@
 /* The title screen's actor show: makes sixteen actors of script set work+8, after
    300 frames closes all actors and moves to the next of nine sets, and starts
    again once no fade runs and the title state work[0] is 4, 5 or 6. */
-void func_80015428(u8 *work)
+void Title_show_update(u8 *work)
 {
-    extern s16 D_80098A72;
+    extern s16 Screen_fade_state;
     extern u8 *Actor_alloc();
     extern void Obj_work_flag_change();
     s32 i;
@@ -14,7 +14,7 @@ void func_80015428(u8 *work)
 
     switch (*(s16 *)(work + 0xA)) {
     case 0:
-        if (D_80098A72 == 0) {
+        if (Screen_fade_state == 0) {
             for (i = 0; i < 0x10; i++) {
                 actor = Actor_alloc();
                 if (actor != 0) {
@@ -42,7 +42,7 @@ void func_80015428(u8 *work)
         }
         break;
     case 2:
-        if (D_80098A72 == 0) {
+        if (Screen_fade_state == 0) {
             if ((u32)(work[0] - 4) < 2 || (s8)work[0] == 6) {
                 *(s16 *)(work + 0xA) = 0;
             }

@@ -8,7 +8,7 @@ extern u16 D_8015C006[];
  *
  * For the match: the goto to a shared return lets the range test and the result share one register.
  * Setting r before the test, or returning early, adds an instruction. */
-s32 func_80037C14(u16 block) {
+s32 Map_block_life_get(u16 block) {
     s32 r;
 
     if (block > 0x7FFF) {

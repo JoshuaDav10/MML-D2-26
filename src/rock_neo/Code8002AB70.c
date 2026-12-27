@@ -89,7 +89,7 @@ typedef struct { u32 clut; } Scratch_8002AB70;
 
 /* Draws an untextured model with its own list of corner colours: skipped beyond the far limit or nearer than 0x30,
  * else the near, middle or far version is picked by depth and placed. Flag 0x20 draws mesh number `part`,
- * not mesh 0. Entry 4 of the draw table D_800898D0, which is its only use found. */
+ * not mesh 0. Entry 4 of the draw table Obj_draw_tbl, which is its only use found. */
 void func_8002AB70(Object_8002AB70 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002AEE4();
@@ -384,7 +384,7 @@ typedef struct { u32 clut; } Scratch_8002B2C8;
 
 /* Draws a textured model with a shade for each vertex: depth test and detail choice as in func_8002AB70,
  * then func_8002B644 with the tint at 0x2C. Flag 0x20 draws mesh number `part`, not mesh 0.
- * Entry 5 of the draw table D_800898D0, which is its only use found. */
+ * Entry 5 of the draw table Obj_draw_tbl, which is its only use found. */
 void func_8002B2C8(Object_8002B2C8 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002B644();
@@ -714,7 +714,7 @@ typedef struct {
 typedef struct { u32 clut; } Scratch_8002BD48;
 
 /* The same as func_8002B2C8 but draws with func_8002C0C4, which makes the faces semi-transparent.
- * Entry 6 of the draw table D_800898D0, which is its only use found. */
+ * Entry 6 of the draw table Obj_draw_tbl, which is its only use found. */
 void func_8002BD48(Object_8002BD48 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002C0C4();
@@ -959,119 +959,119 @@ void func_8002C0C4(Mesh_8002C0C4 *mesh, u32 *shades, u32 tint) {
 }
 #undef TINT
 
-/* Queues a ground shadow like func_8002C8CC, for the player: the angle is heading minus the s16 at 0x116,
+/* Queues a ground shadow like Shadow_queue_obj, for the player: the angle is heading minus the s16 at 0x116,
  * and a floor found above the object is used as it is. Every queued shadow is drawn translucent. */
 void Model_Shadow_Trans(u8 *model, s32 radius, s32 spread, s32 image)
 {
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_Model_Shadow_Trans;
-    extern s32 D_800987D8;
-    extern Shadow_Model_Shadow_Trans D_800ACE00[];
+    extern s32 Shadow_queue_count;
+    extern Shadow_Model_Shadow_Trans Shadow_queue[];
     extern s32 func_80048E6C();
     u32 slot;
     s32 ground;
 
-    slot = D_800987D8;
+    slot = Shadow_queue_count;
     if (slot < 0x40) {
-        D_800ACE00[slot].rotX = *(u16 *)(model + 0x14);
+        Shadow_queue[slot].rotX = *(u16 *)(model + 0x14);
         if (*(s8 *)(model + 0x76) != 0) {
             ground = *(s16 *)(model + 0x16);
-            D_800ACE00[slot].y = ground;
+            Shadow_queue[slot].y = ground;
         } else {
             ground = func_80048E6C(model);
-            D_800ACE00[slot].y = ground;
+            Shadow_queue[slot].y = ground;
         }
-        D_800ACE00[slot].z = *(u16 *)(model + 0x18);
-        D_800ACE00[slot].angle = ((*(u16 *)(model + 0x56) - *(u16 *)(model + 0x116)) & 0xFFF) | ((spread >> 6) << 12);
-        D_800ACE00[slot].kind = radius | (image << 14);
-        D_800ACE00[slot].height = ground - *(u16 *)(model + 0x16);
-        D_800987D8++;
+        Shadow_queue[slot].z = *(u16 *)(model + 0x18);
+        Shadow_queue[slot].angle = ((*(u16 *)(model + 0x56) - *(u16 *)(model + 0x116)) & 0xFFF) | ((spread >> 6) << 12);
+        Shadow_queue[slot].kind = radius | (image << 14);
+        Shadow_queue[slot].height = ground - *(u16 *)(model + 0x16);
+        Shadow_queue_count++;
     }
 }
 
 /* Queues a shadow on the floor under an object, for this frame (up to 0x40 entries): radius is centre to corner,
  * spread is the corner angle either side of the heading (0x200 gives a square), image picks one of two textures.
  * The shadow is placed at the object's own height if byte 0x76 is set, and never above the object. */
-void func_8002C8CC(u8 *model, s32 radius, s32 spread, s32 image)
+void Shadow_queue_obj(u8 *model, s32 radius, s32 spread, s32 image)
 {
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_8002C8CC;
-    extern s32 D_800987D8;
-    extern Shadow_8002C8CC D_800ACE00[];
+    extern s32 Shadow_queue_count;
+    extern Shadow_8002C8CC Shadow_queue[];
     extern s32 func_80048E6C();
     u32 slot;
     s32 ground;
     s32 y;
 
-    slot = D_800987D8;
+    slot = Shadow_queue_count;
     if (slot < 0x40) {
-        D_800ACE00[slot].rotX = *(u16 *)(model + 0x14);
+        Shadow_queue[slot].rotX = *(u16 *)(model + 0x14);
         if (*(s8 *)(model + 0x76) != 0) {
             ground = *(s16 *)(model + 0x16);
-            D_800ACE00[slot].y = ground;
+            Shadow_queue[slot].y = ground;
         } else {
             ground = func_80048E6C(model);
             if (ground < *(s16 *)(model + 0x16)) {
                 ground = *(s16 *)(model + 0x16);
             }
-            D_800ACE00[slot].y = ground;
+            Shadow_queue[slot].y = ground;
         }
-        D_800ACE00[slot].z = *(u16 *)(model + 0x18);
-        D_800ACE00[slot].angle = (*(u16 *)(model + 0x56) & 0xFFF) | ((spread >> 6) << 12);
-        D_800ACE00[slot].kind = radius | (image << 14);
-        D_800ACE00[slot].height = ground - *(u16 *)(model + 0x16);
-        D_800987D8++;
+        Shadow_queue[slot].z = *(u16 *)(model + 0x18);
+        Shadow_queue[slot].angle = (*(u16 *)(model + 0x56) & 0xFFF) | ((spread >> 6) << 12);
+        Shadow_queue[slot].kind = radius | (image << 14);
+        Shadow_queue[slot].height = ground - *(u16 *)(model + 0x16);
+        Shadow_queue_count++;
     }
 }
 
 /* Queues a floor shadow for a bare position instead of an object: the floor is looked up with no model to stand
- * on, and the fourth number of `pos` picks the texture. radius, spread and angle are as in func_8002C8CC. */
-void func_8002CA10(u16 *pos, s32 radius, s32 spread, s32 angle)
+ * on, and the fourth number of `pos` picks the texture. radius, spread and angle are as in Shadow_queue_obj. */
+void Shadow_queue_pos(u16 *pos, s32 radius, s32 spread, s32 angle)
 {
     typedef struct { s16 rotX; s16 y; s16 z; s16 angle; s16 kind; s16 height; } Shadow_8002CA10;
-    extern s32 D_800987D8;
-    extern Shadow_8002CA10 D_800ACE00[];
+    extern s32 Shadow_queue_count;
+    extern Shadow_8002CA10 Shadow_queue[];
     extern s32 func_80048EA4();
     u32 slot;
     s16 ground;
     u16 z;
 
-    slot = D_800987D8;
+    slot = Shadow_queue_count;
     if (slot < 0x40) {
-        D_800ACE00[slot].rotX = pos[0];
+        Shadow_queue[slot].rotX = pos[0];
         ground = func_80048EA4(pos, 0, 0, 0xFFFF);
-        D_800ACE00[slot].y = ground;
+        Shadow_queue[slot].y = ground;
         z = pos[2];
-        D_800ACE00[slot].angle = (angle & 0xFFF) | ((spread >> 6) << 12);
-        D_800ACE00[slot].z = z;
-        D_800ACE00[slot].kind = radius | (pos[3] << 14);
-        D_800987D8++;
-        D_800ACE00[slot].height = ground - pos[1];
+        Shadow_queue[slot].angle = (angle & 0xFFF) | ((spread >> 6) << 12);
+        Shadow_queue[slot].z = z;
+        Shadow_queue[slot].kind = radius | (pos[3] << 14);
+        Shadow_queue_count++;
+        Shadow_queue[slot].height = ground - pos[1];
     }
 }
 
-/* Draws every queued shadow with func_8002CBDC, unpacking each entry, and empties the queue. */
-void func_8002CB18(void) {
+/* Draws every queued shadow with Shadow_draw, unpacking each entry, and empties the queue. */
+void Shadow_queue_draw(void) {
     typedef struct {
         s8 pad0[6];
         s16 attr;
         u16 pos;
         s16 height;
     } Entry_8002CB18;
-    extern Entry_8002CB18 D_800ACE00[];
-    extern s32 D_800987D8;
-    void func_8002CBDC();
-    s32 count = D_800987D8;
+    extern Entry_8002CB18 Shadow_queue[];
+    extern s32 Shadow_queue_count;
+    void Shadow_draw();
+    s32 count = Shadow_queue_count;
     s32 i;
 
     for (i = 0; i < count; i++) {
-        s32 word = D_800ACE00[i].attr;
+        s32 word = Shadow_queue[i].attr;
         s32 spreadBits = word & 0xF000;
         s32 angle = word & 0xFFF;
 
-        word = D_800ACE00[i].pos;
-        D_800ACE00[i].attr = (u32)word >> 14;
-        func_8002CBDC(&D_800ACE00[i], word & 0x3FFF, spreadBits >> 6, angle, D_800ACE00[i].height);
+        word = Shadow_queue[i].pos;
+        Shadow_queue[i].attr = (u32)word >> 14;
+        Shadow_draw(&Shadow_queue[i], word & 0x3FFF, spreadBits >> 6, angle, Shadow_queue[i].height);
     }
-    D_800987D8 = 0;
+    Shadow_queue_count = 0;
 }
 
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
@@ -1166,7 +1166,7 @@ typedef struct {
 /* Draws one floor shadow: a textured quad around a point, corners at radius `size` and at angle - spread,
  * angle + spread and opposite them. Subtractive; it weakens as `height` above the floor grows and is not
  * drawn above 0x240 (its packet is still taken from the heap). */
-void func_8002CBDC(Shadow_8002CBDC *shadow, s32 size, s32 spread, s32 angle, s32 height) {
+void Shadow_draw(Shadow_8002CBDC *shadow, s32 size, s32 spread, s32 angle, s32 height) {
     extern s32 rsin();
     extern s32 rcos();
     SVec_8002CBDC corner[4];
@@ -1248,43 +1248,43 @@ void func_8002CBDC(Shadow_8002CBDC *shadow, s32 size, s32 spread, s32 angle, s32
 }
 
 M2C_UNK func_800177CC(M2C_UNK, M2C_UNK);
-extern s32 D_800987D8;
-extern s32 D_800988FC;
+extern s32 Shadow_queue_count;
+extern s32 Prim_queue_count;
 
-/* Resets drawing state: empties the shadow queue and the sprite and line list of func_8002D50C, clears the two
+/* Resets drawing state: empties the shadow queue and the sprite and line list of Prim_queue_draw, clears the two
  * map cell bit tables at 0x8015BC00, sets draw mode 0 and both far limits (0x1F800006, 0x1F800076) to 0xE00. */
-void func_8002CFA4(void) {
+void Draw_queues_init(void) {
     func_800177CC(0x8015BC00, 0x8015BFFC);
-    D_800987D8 = 0;
+    Shadow_queue_count = 0;
     *(s8 *)0x1F800075 = 0;
     *(s16 *)0x1F800004 = 0;
     *(s16 *)0x1F800006 = 0xE00;
-    D_800988FC = 0;
+    Prim_queue_count = 0;
     *(s16 *)0x1F800076 = 0xE00;
 }
 
 /* Shows picture `first` on the mesh at 0x800F7820 and `second` on the one at 0x800F7830, the third and fourth of
- * group 1 of the player's model (func_8002786C): each number picks a cell, 42 wide and 51 high, six to a row.
+ * group 1 of the player's model (Pl_model_draw): each number picks a cell, 42 wide and 51 high, six to a row.
  * Called for the player, probably to change the face (unconfirmed). */
-void func_8002D004(s32 actor, u32 first, u32 second) {
-    void func_8002D0D0();
+void Pl_face_set(s32 actor, u32 first, u32 second) {
+    void Pl_mesh_uv_offset_set();
     u32 row;
     u32 column;
     row = first / 6;
     column = first % 6;
     row *= 0x33;
     column *= 0x2A;
-    func_8002D0D0(0x800F7820, (row << 8) | column);
+    Pl_mesh_uv_offset_set(0x800F7820, (row << 8) | column);
     row = second / 6;
     column = second % 6;
     row *= 0x33;
     column *= 0x2A;
-    func_8002D0D0(0x800F7830, (row << 8) | column);
+    Pl_mesh_uv_offset_set(0x800F7830, (row << 8) | column);
 }
 
 /* Sets the texture coordinates of a player mesh's FT3 and FT4 packets (both buffers) to those of the untouched copy
  * stored behind each block, plus an offset (u in the low byte, v above it). */
-void func_8002D0D0(u32 *model, s32 offset) {
+void Pl_mesh_uv_offset_set(u32 *model, s32 offset) {
     u32 i;
     u32 j;
     u32 triangles;
@@ -1322,7 +1322,7 @@ void func_8002D0D0(u32 *model, s32 offset) {
 
 /* Returns the address of a face (four texture coordinates, four vertex numbers) in a model. The code is
  * detail level << 24 | list << 16 (0 triangles, 1 quads) | mesh << 8 | face number. */
-s32 func_8002D22C(s32 model, u32 code) {
+s32 Model_face_get(s32 model, u32 code) {
     typedef struct {
         u8 pad0[8];
         s32 lists[3];
@@ -1335,8 +1335,8 @@ s32 func_8002D22C(s32 model, u32 code) {
 }
 
 /* Replaces the four texture coordinates of one face of a model (8 bytes), named by the code of
- * func_8002D22C. The model itself is changed, so it affects every later draw of it. */
-void func_8002D27C(s32 model, u32 code, void *source) {
+ * Model_face_get. The model itself is changed, so it affects every later draw of it. */
+void Model_face_uv_set(s32 model, u32 code, void *source) {
     typedef struct {
         u8 pad0[8];
         s32 lists[3];
@@ -1356,7 +1356,7 @@ void func_8002D27C(s32 model, u32 code, void *source) {
 
 /* Returns the address of a vertex (8 bytes) in a model. The code is detail level << 24 | mesh << 8 |
  * vertex number; bits 16..23 are not used. */
-s32 func_8002D2DC(s32 model, u32 code) {
+s32 Model_vertex_get(s32 model, u32 code) {
     typedef struct {
         u8 pad0[0x70];
         u8 *groups[1];

@@ -5,7 +5,7 @@ extern s8 D_800A395F;
 /* Gives the camera a vertical jolt of `strength` (kept as a byte; 0 or less is ignored). Each frame
    the camera target is moved up by it, and it wears off by 10 a frame (on a view that does not follow
    the player the shift stays). Used for explosions and hard hits. */
-void func_800398E0(s32 strength) {
+void Camera_swing_set(s32 strength) {
     if (strength > 0) {
         D_800A395F = strength;
     }

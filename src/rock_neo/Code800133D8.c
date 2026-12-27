@@ -3,7 +3,7 @@
 
 /* --- decls: parallel grind wave 2, 2026-07-26 --- */
 /* Double-buffered 0x1000-entry reverse ordering tables (2 * 0x4000 bytes).
-   func_8001246C does ClearOTagR(D_800A4D40 + (buf << 14), 0x1000) on each. */
+   Debug_exception_screen does ClearOTagR(D_800A4D40 + (buf << 14), 0x1000) on each. */
 extern u32 D_800A4D40[2][0x1000];
 
 extern u8 D_800979DC[];
@@ -12,13 +12,13 @@ extern u8 D_800979EC[];
 
 void func_800175D8(void);
 
-void func_80016FD4(void);
+void Actor_run_all(void);
 
-void func_80038370(void*, void*);
+void Camera_look_from(void*, void*);
 
 void func_800175FC(void);
 
-void func_80028DE0(void);
+void Actor_draw_all(void);
 
 /* PSY-Q's P_TAG is {unsigned addr:24; unsigned len:8;}, but cc1-27 allocates
    bit-fields MSB-first, so that spelling puts addr in bits 31..8 and reads the
@@ -47,31 +47,31 @@ extern u8 D_800808A8[];
 
 extern u8 D_800808D0[];
 
-void func_8002E7A8(s32);
+void Obj_pools_clear(s32);
 
 void Draw_scale_1(void);
 
-void func_8002CFA4(void);
+void Draw_queues_init(void);
 
 void Area_look_load(u8*, u8*);
 
-void func_80015428(GAME_WORK*);
+void Title_show_update(GAME_WORK*);
 
 // clang-format off
 
 // game.c views Code800133D8_work through CODE_800133D8_WORK (s16 x0); here it
 // is zeroed as three consecutive words, so a local array view is used instead.
 extern s32 Code800133D8_work[3];
-void func_80012F78(void (*)());
-void func_80013420();
+void Task_chain(void (*)());
+void Title_task();
 
 /* Boot step 1 (table D_80080894): clears the title screen's 12 bytes of work and
  * replaces the current task with the title task. */
-void func_800133D8(void) {
+void Title_start(void) {
     Code800133D8_work[0] = 0;
     Code800133D8_work[1] = 0;
     Code800133D8_work[2] = 0;
-    func_80012F78(func_80013420);
+    Task_chain(Title_task);
 }
 
 /* An empty function: boot step 2 of D_80080894, never reached because step 1
@@ -81,9 +81,9 @@ void func_80013418(void) {}
 /* The title screen task: loads what it needs, then each frame runs the routine
  * of state work[0]. Start or cross on the title picture (state 2) opens the menu
  * (state 4). The write to word 3 clears work[0xC], the menu cursor. */
-void func_80013420(void) {
+void Title_task(void) {
     extern void (*Code800133D8_main_tbl[])();
-    extern u16 D_800C0C2A;
+    extern u16 Pad_pressed;
     s32 MojiTaskKill();
     void Sound_call(s32, s32, s32);
     void Cd_read_comb();
@@ -107,9 +107,9 @@ void func_80013420(void) {
     func_80063EF0();
     func_80017994();
     while (1) {
-        if (work[0] == 2 && (D_800C0C2A & 0x4008)) {
+        if (work[0] == 2 && (Pad_pressed & 0x4008)) {
             Sound_call(0x82, 1, 0);
-            if (D_80098A72 > 0 || (D_80098A72 == 0 && D_80098A70 == 0)) {
+            if (Screen_fade_state > 0 || (Screen_fade_state == 0 && Screen_fade_cover == 0)) {
                 work[1] = 1;
             } else {
                 work[1] = 0;
@@ -118,16 +118,16 @@ void func_80013420(void) {
         }
         Code800133D8_main_tbl[work[0]](work);
         Obj_free_commit();
-        func_80012E98(1);
+        Task_sleep(1);
     }
 }
 
-void func_800155A4(void);
+void Game_task(void);
 
 /* Title state 0: starts the game task on a demonstration scene, stage 1 and stage
  * 7 by turns, with bit 0x80 of Game_work.x82 set. The scene (ST01, ST07) clears
  * that bit when it ends and comes back to the title task in state 1. */
-void func_80013578(u8 *work) {
+void Title_demo_start(u8 *work) {
     if ((work[3] ^= 1) != 0) {
         Game_work.stage_no = 1;
         Game_work.area_no = 0;
@@ -136,21 +136,21 @@ void func_80013578(u8 *work) {
         Game_work.area_no = 0;
     }
     *((s8 *)&Game_work + 0x82) = -0x80;
-    func_80012F78(func_800155A4);
+    Task_chain(Game_task);
 }
 
 /* Title state 1: once no fade is running, loads the scene behind the title,
  * then starts a fade in and goes to step 1 of state 2. The title's work is
  * passed as a GAME_WORK, whose first two bytes are state and step. */
-void func_800135DC(GAME_WORK* title) {
+void Title_scene_init(GAME_WORK* title) {
     switch (title->x1) {
     case 0:
-        if (D_80098A72 == 0) {
+        if (Screen_fade_state == 0) {
             D_80098810 = 1;
             D_80098864 = 0;
-            func_8002E7A8(1);
+            Obj_pools_clear(1);
             Draw_scale_1();
-            func_8002CFA4();
+            Draw_queues_init();
             Area_look_load(D_800808D0, D_800808A8);
             *(u8**)0x1F800058 = D_800808A4;
             title->x1++;
@@ -159,8 +159,8 @@ void func_800135DC(GAME_WORK* title) {
     case 1:
         D_80098810 = 0;
         title->xA = 0;
-        func_80015428(title);
-        func_80017C30(2);
+        Title_show_update(title);
+        Screen_fade_start(2);
         title->routine_0 = 2;
         title->x1 = 1;
         break;
@@ -169,41 +169,41 @@ void func_800135DC(GAME_WORK* title) {
 
 /* Title state 2, the title picture with its two prompt lines: fades in, waits
  * 0x384 frames, fades out and moves to state 3, which leads to the demo. */
-void func_800136B8(s8 *work) {
+void Title_press_start(s8 *work) {
     s32 MojiTaskKill();
     void func_80013F60(GAME_WORK *);
     void func_80013F8C(GAME_WORK *);
-    void func_80013FB8(void);
-    void func_80014394(void);
+    void Title_bg_draw(void);
+    void Title_prompt_draw(void);
 
     switch (work[1]) {
     case 0:
-        if (D_80098A72 != 0) {
+        if (Screen_fade_state != 0) {
             break;
         }
-        func_80017C30(2);
+        Screen_fade_start(2);
         work[1]++;
     case 1:
         MojiTaskKill();
         *(s16 *)(work + 4) = 0x384;
         work[1]++;
-        func_80013FB8();
+        Title_bg_draw();
         break;
     case 2:
-        func_80013FB8();
+        Title_bg_draw();
         func_80013F60((GAME_WORK *)work);
         break;
     case 3:
-        func_80013FB8();
-        func_80014394();
+        Title_bg_draw();
+        Title_prompt_draw();
         if (--*(s16 *)(work + 4) == 0) {
             work[1]++;
-            func_80017C30(0xA);
+            Screen_fade_start(0xA);
         }
         break;
     case 4:
         MojiTaskKill();
-        func_80013FB8();
+        Title_bg_draw();
         func_80013F8C((GAME_WORK *)work);
         break;
     }
@@ -211,16 +211,16 @@ void func_800136B8(s8 *work) {
 
 /* Runs and draws one frame of the 3D scene behind the title, with the stack in
  * the scratchpad, and links its ordering table into the screen's. */
-void func_800137D4(void) {
+void Title_scene_draw(void) {
     s32 length = 0x1000;
 
     func_800175D8();
-    func_80015428((GAME_WORK *)Code800133D8_work);
-    func_80016FD4();
-    func_80038370(D_800979DC, D_800979EC);
+    Title_show_update((GAME_WORK *)Code800133D8_work);
+    Actor_run_all();
+    Camera_look_from(D_800979DC, D_800979EC);
     func_800175FC();
-    func_80028DE0();
-    addPrims(&D_80098934->x70[4], &D_800A4D40[*(u8 *)0x1F800000][length - 1], D_800A4D40[*(u8 *)0x1F800000]);
+    Actor_draw_all();
+    addPrims(&Draw_buf_now->x70[4], &D_800A4D40[*(u8 *)0x1F800000][length - 1], D_800A4D40[*(u8 *)0x1F800000]);
 }
 
 /* Title state 3: back to state 0, step 0. */
@@ -232,22 +232,22 @@ void func_80013890(u8 *work) {
 /* Title state 4, the menu: up and down move the cursor, left and right change
  * the difficulty (x5B) on the fourth entry, triangle goes back to the title
  * picture. Entries: new game, load, options, and the difficulty once unlocked. */
-void func_8001389C(s8 *work) {
-    extern u16 D_800C0C2A;
+void Title_menu(s8 *work) {
+    extern u16 Pad_pressed;
     s32 MojiTaskKill();
     void Sound_call(s32, s32, s32);
     void func_80013F60(GAME_WORK *);
-    void func_80013FB8(void);
-    void func_8001456C(s32);
+    void Title_bg_draw(void);
+    void Title_menu_draw(s32);
     GAME_WORK *game = &Game_work;
     s32 level;
 
     switch (work[1]) {
     case 0:
-        if (D_80098A72 != 0) {
+        if (Screen_fade_state != 0) {
             break;
         }
-        func_80017C30(1);
+        Screen_fade_start(1);
         work[1]++;
     case 1:
         MojiTaskKill();
@@ -255,23 +255,23 @@ void func_8001389C(s8 *work) {
         work[1]++;
         game->stage_no = 0;
         game->area_no = 0;
-        func_80013FB8();
-        func_8001456C(work[0xC]);
+        Title_bg_draw();
+        Title_menu_draw(work[0xC]);
         break;
     case 2:
-        func_80013FB8();
-        func_8001456C(work[0xC]);
+        Title_bg_draw();
+        Title_menu_draw(work[0xC]);
         func_80013F60((GAME_WORK *)work);
         break;
     case 3:
-        func_80013FB8();
-        func_8001456C(work[0xC]);
-        if ((D_800C0C2A & 0x10) && work[0xC] > 0) {
+        Title_bg_draw();
+        Title_menu_draw(work[0xC]);
+        if ((Pad_pressed & 0x10) && work[0xC] > 0) {
             Sound_call(0x81, 1, 0);
             work[0xC]--;
             break;
         }
-        if (D_800C0C2A & 0x40) {
+        if (Pad_pressed & 0x40) {
             s32 cursor = work[0xC];
 
             if ((game->difficultyUnlocked[0] != 0 && cursor < 3) ||
@@ -281,7 +281,7 @@ void func_8001389C(s8 *work) {
                 break;
             }
         }
-        if ((D_800C0C2A & 0x80) && work[0xC] == 3) {
+        if ((Pad_pressed & 0x80) && work[0xC] == 3) {
             Sound_call(0x81, 1, 0);
             level = --game->x5B;
             if ((game->difficultyUnlocked[1] == 0 && level <= 0) ||
@@ -289,7 +289,7 @@ void func_8001389C(s8 *work) {
                 game->x5B = 2;
             }
         }
-        if ((D_800C0C2A & 0x20) && work[0xC] == 3) {
+        if ((Pad_pressed & 0x20) && work[0xC] == 3) {
             Sound_call(0x81, 1, 0);
             game->x5B++;
             if (game->x5B >= 3) {
@@ -300,23 +300,23 @@ void func_8001389C(s8 *work) {
                 }
             }
         }
-        if (D_800C0C2A & 0x4008) {
+        if (Pad_pressed & 0x4008) {
             switch (work[0xC]) {
             case 0:
                 work[1] += 2;
-                func_80017C30(0x16);
+                Screen_fade_start(0x16);
                 Sound_call(0xA6, 0, 0);
                 break;
             case 1:
                 work[0] = 5;
                 work[1] = 0;
-                func_80017C30(9);
+                Screen_fade_start(9);
                 Sound_call(0xA7, 0, 0);
                 break;
             case 2:
                 work[0] = 6;
                 work[1] = 0;
-                func_80017C30(9);
+                Screen_fade_start(9);
                 Sound_call(0xA8, 0, 0);
                 break;
             case 3:
@@ -331,7 +331,7 @@ void func_8001389C(s8 *work) {
                 Sound_call(0x81, 1, 0);
                 break;
             }
-        } else if (D_800C0C2A & 0x1000) {
+        } else if (Pad_pressed & 0x1000) {
             Sound_call(0x83, 1, 0);
             *(s16 *)(work + 0xE) = 1;
             work[0] = 2;
@@ -341,11 +341,11 @@ void func_8001389C(s8 *work) {
     case 4:
         break;
     case 5:
-        func_80013FB8();
-        func_8001456C(work[0xC]);
+        Title_bg_draw();
+        Title_menu_draw(work[0xC]);
         MojiTaskKill();
         Game_work.x82 = 0;
-        func_80012F78(func_800155A4);
+        Task_chain(Game_task);
         break;
     }
 }
@@ -353,25 +353,25 @@ void func_8001389C(s8 *work) {
 /* Title state 5, loading a game: runs the menu handler of func_800665FC until
  * it reports done, then starts the game if Game_work.x82 is 1 (a save was
  * loaded, a guess), else returns to the title menu. */
-void func_80013CA0(s8 *work) {
-    extern u16 D_800C0C2A;
-    extern u16 D_800C0C26;
+void Title_load_game(s8 *work) {
+    extern u16 Pad_pressed;
+    extern u16 Pad_held;
     s32 MojiTaskKill();
     s32 func_800665FC();
     void Sub_screen_back_ground_set(void);
-    void func_800137D4(void);
+    void Title_scene_draw(void);
     void func_80013F60(GAME_WORK *);
-    void func_80013FB8(void);
-    void func_8001456C(s32);
+    void Title_bg_draw(void);
+    void Title_menu_draw(s32);
 
     switch (work[1]) {
     case 0:
-        if (D_80098A72 != 0) {
-            func_80013FB8();
-            func_8001456C(work[0xC]);
+        if (Screen_fade_state != 0) {
+            Title_bg_draw();
+            Title_menu_draw(work[0xC]);
             break;
         }
-        func_80017C30(1);
+        Screen_fade_start(1);
         work[1]++;
     case 1:
         MojiTaskKill();
@@ -379,24 +379,24 @@ void func_80013CA0(s8 *work) {
         work[1]++;
         break;
     case 2:
-        D_800C0C2A = 0;
-        D_800C0C26 = 0;
+        Pad_pressed = 0;
+        Pad_held = 0;
         func_800665FC(0);
-        func_800137D4();
+        Title_scene_draw();
         func_80013F60((GAME_WORK *)work);
         break;
     case 3:
         work[1] += func_800665FC(0);
-        func_800137D4();
+        Title_scene_draw();
         break;
     case 4:
         if ((s8)Game_work.x82 == 1) {
-            func_80017C30(0x16);
+            Screen_fade_start(0x16);
             Sub_screen_back_ground_set();
-            func_80012F78(func_800155A4);
+            Task_chain(Game_task);
         } else {
-            func_80017C30(9);
-            func_800137D4();
+            Screen_fade_start(9);
+            Title_scene_draw();
             work[0] = 4;
             work[1] = 0;
         }
@@ -406,47 +406,47 @@ void func_80013CA0(s8 *work) {
 }
 
 extern u8 Moji_flag[];
-extern u16 D_800C0C2A;
+extern u16 Pad_pressed;
 extern s32 D_8008CB64;
 s32 MojiTaskExec();
 s32 MojiTaskKill();
 void Sound_call(s32, s32, s32);
 void Sub_screen_back_ground_set(void);
-void func_800137D4(void);
-void func_80013FB8(void);
-void func_8001456C(s32);
+void Title_scene_draw(void);
+void Title_bg_draw(void);
+void Title_menu_draw(s32);
 
 /* Title state 6, the options: runs the message at D_8008CB64, whose text is the
  * Options menu (Turn, Free Look, Sound, Map, Lock-On, Close), until Start is
  * pressed or Moji_flag bit 0x40000000 is set (the text is done, a guess), then
  * returns to the title menu. */
-void func_80013E0C(s8 *work) {
+void Title_options(s8 *work) {
     switch (work[1]) {
     case 0:
-        if (D_80098A72 != 0) {
-            func_80013FB8();
-            func_8001456C(work[0xC]);
+        if (Screen_fade_state != 0) {
+            Title_bg_draw();
+            Title_menu_draw(work[0xC]);
             break;
         }
-        func_80017C30(1);
+        Screen_fade_start(1);
         work[1]++;
     case 1:
         MojiTaskKill();
         MojiTaskExec(0, D_8008CB64, -1);
         *(s16 *)(work + 4) = 0x384;
         work[1]++;
-        func_800137D4();
+        Title_scene_draw();
         break;
     case 2:
-        if ((*(u32 *)Moji_flag & 0x40000000) || (D_800C0C2A & 8)) {
-            if (D_800C0C2A & 8) {
+        if ((*(u32 *)Moji_flag & 0x40000000) || (Pad_pressed & 8)) {
+            if (Pad_pressed & 8) {
                 Sound_call(0x83, 1, 0);
             }
-            func_80017C30(9);
+            Screen_fade_start(9);
             work[0] = 4;
             work[1] = 0;
         }
-        func_800137D4();
+        Title_scene_draw();
         break;
     }
     Sub_screen_back_ground_set();
@@ -454,14 +454,14 @@ void func_80013E0C(s8 *work) {
 
 /* Moves to the next step once no screen fade is running. */
 void func_80013F60(GAME_WORK* title) {
-    if (D_80098A72 == 0) {
+    if (Screen_fade_state == 0) {
         title->x1++;
     }
 }
 
 /* Once no screen fade is running, moves to the next state at step 0. */
 void func_80013F8C(GAME_WORK* title) {
-    if (D_80098A72 == 0) {
+    if (Screen_fade_state == 0) {
         title->routine_0++;
         title->x1 = 0;
     }
@@ -470,8 +470,8 @@ void func_80013F8C(GAME_WORK* title) {
 extern u8 D_800A4F50[];
 
 /* Draws the title picture (the logo at the top, a mirrored two-half background
- * and two shaded bands below), then runs the scene behind it (func_800137D4). */
-void func_80013FB8(void) {
+ * and two shaded bands below), then runs the scene behind it (Title_scene_draw). */
+void Title_bg_draw(void) {
     POLY_FT4 *p;
     POLY_G4 *q;
     DR_MODE *mode;
@@ -528,7 +528,7 @@ void func_80013FB8(void) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= ~2;
-    AddPrim((u8 *)D_80098934 + 0x8C, p);
+    AddPrim((u8 *)Draw_buf_now + 0x8C, p);
     p++;
 
     ((u8 *)p)[3] = 9;
@@ -555,7 +555,7 @@ void func_80013FB8(void) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= ~2;
-    AddPrim((u8 *)D_80098934 + 0x8C, p);
+    AddPrim((u8 *)Draw_buf_now + 0x8C, p);
     p++;
 
     q = (POLY_G4 *)p;
@@ -582,12 +582,12 @@ void func_80013FB8(void) {
     q->g3 = 0xFF;
     q->b3 = 0xFF;
     q->code |= 2;
-    AddPrim((u8 *)D_80098934 + 0x88, q);
+    AddPrim((u8 *)Draw_buf_now + 0x88, q);
     p++;
 
     mode = (DR_MODE *)p;
     SetDrawMode(mode, 0, 0, GetTPage(1, 2, 0, 0), 0);
-    AddPrim((u8 *)D_80098934 + 0x88, mode);
+    AddPrim((u8 *)Draw_buf_now + 0x88, mode);
     p++;
 
     q = (POLY_G4 *)p;
@@ -614,16 +614,16 @@ void func_80013FB8(void) {
     q->g3 = 0xFF;
     q->b3 = 0xE0;
     q->code &= ~2;
-    AddPrim((u8 *)D_80098934 + 0x8C, q);
+    AddPrim((u8 *)Draw_buf_now + 0x8C, q);
     p++;
 
     *(POLY_FT4 **)0x1F800070 = p;
-    func_800137D4();
+    Title_scene_draw();
 }
 
 /* Draws the two lines of picture text at the bottom of the title screen
  * (probably the start prompt and the copyright line). */
-void func_80014394(void) {
+void Title_prompt_draw(void) {
     POLY_FT4 *p = *(POLY_FT4 **)0x1F800070;
 
     *((u8 *)p + 3) = 9;
@@ -650,7 +650,7 @@ void func_80014394(void) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= 0xFD;
-    AddPrim(&D_80098934->x70[2], p);
+    AddPrim(&Draw_buf_now->x70[2], p);
     p++;
     *((u8 *)p + 3) = 9;
     p->code = 0x2C;
@@ -676,7 +676,7 @@ void func_80014394(void) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= 0xFD;
-    AddPrim(&D_80098934->x70[2], p);
+    AddPrim(&Draw_buf_now->x70[2], p);
     p++;
     *(POLY_FT4 **)0x1F800070 = p;
 }
@@ -685,7 +685,7 @@ void func_80014394(void) {
 /* Draws the title menu: three entries (the selected one in another palette),
  * the difficulty entry once difficultyUnlocked[0] is set, and a half
  * transparent black box behind them. */
-void func_8001456C(s32 selected) {
+void Title_menu_draw(s32 selected) {
     POLY_FT4 *p = *(POLY_FT4 **)0x1F800070;
     s32 row;
 
@@ -713,7 +713,7 @@ void func_8001456C(s32 selected) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= 0xFD;
-    AddPrim(&D_80098934->x70[2], p);
+    AddPrim(&Draw_buf_now->x70[2], p);
     p++;
     *((u8 *)p + 3) = 9;
     p->code = 0x2C;
@@ -739,7 +739,7 @@ void func_8001456C(s32 selected) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= 0xFD;
-    AddPrim(&D_80098934->x70[2], p);
+    AddPrim(&Draw_buf_now->x70[2], p);
     p++;
     *((u8 *)p + 3) = 9;
     p->code = 0x2C;
@@ -765,7 +765,7 @@ void func_8001456C(s32 selected) {
     p->g0 = 0x80;
     p->b0 = 0x80;
     p->code &= 0xFD;
-    AddPrim(&D_80098934->x70[2], p);
+    AddPrim(&Draw_buf_now->x70[2], p);
     p++;
     if (Game_work.difficultyUnlocked[0] != 0) {
         *((u8 *)p + 3) = 9;
@@ -833,7 +833,7 @@ void func_8001456C(s32 selected) {
             p->v3 = 0xF8;
             break;
         }
-        AddPrim(&D_80098934->x70[2], p);
+        AddPrim(&Draw_buf_now->x70[2], p);
         p++;
     }
     BOX->code = 0x28;
@@ -861,7 +861,7 @@ void func_8001456C(s32 selected) {
         BOX->x3 = 0xE0;
         BOX->y3 = 0xC8;
     }
-    AddPrim(&D_80098934->x70[2], p);
+    AddPrim(&Draw_buf_now->x70[2], p);
     p++;
     *(POLY_FT4 **)0x1F800070 = p;
 }

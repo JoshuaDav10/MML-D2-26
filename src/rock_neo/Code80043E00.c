@@ -20,13 +20,13 @@ void func_80043E00(u8 *actor, s32 kind) {
 /* Draws the shot's trail with the player's weapon colour. */
 void func_80043E78(u8 *actor) {
     extern u8 Player_work[];
-    extern s32 func_800375D4();
+    extern s32 Weapon_attack_get();
     void Hit_capsule_add();
     s32 width;
     s32 color;
 
     width = *(u16 *)(actor + 0x98);
-    color = func_800375D4(Player_work, 1);
+    color = Weapon_attack_get(Player_work, 1);
     if (*(s8 *)(actor + 0xC) != 0) {
         Hit_capsule_add(actor + 0x14, width, actor + 0x2C, width, 0x200, 0x6000, actor[1], actor + 0xC4, color | 0x8000000, 0, 0x80);
     } else {

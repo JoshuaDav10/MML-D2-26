@@ -38,7 +38,7 @@ extern u16 D_800C1C8A[];              /* eve19_check_flag — ARRAY extern: targ
                                          materializes the address (lui+addiu), which per
                                          LESSONS means unsized array, not scalar */
 extern u16 D_800C1C8C;                /* st1a_console_flag */
-extern u8  D_800B526D[];              /* Player_work[0].status_flag (base+0xBD) */
+extern u8  Player_status_flag[];              /* Player_work[0].status_flag (base+0xBD) */
 s32  Sce_flag_test(s32 id);
 void Sce_flag_on(s32 id);
 void Sound_call(s32 req_no, s32 pos_xy, s32 pos_z);
@@ -46,7 +46,7 @@ s32  MojiTaskExec2(s32 task_no, s32 mess_no);
 
 #define eve19_check_flag   D_800C1C8A[0]
 #define st1a_console_flag  D_800C1C8C
-#define pl_status_flag     D_800B526D[0]
+#define pl_status_flag     Player_status_flag[0]
 
 #define MOJI_TASK0_ON 0x8000000
 #define MOJI_TASK4_ON 0x800000

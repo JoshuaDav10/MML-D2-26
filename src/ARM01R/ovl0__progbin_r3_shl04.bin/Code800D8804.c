@@ -7,15 +7,15 @@ void func_800D8804(u8 *work) {
     W_800D8C44[work[8]](work);
 }
 
-/* One state's setup: call func_800354E0 with the byte at 0xD, clear the byte at 0xB,
+/* One state's setup: call Homing_slot_free with the byte at 0xD, clear the byte at 0xB,
    advance the state at 8, run func_800D89F8 and play sound 0x123 at the position. */
 void func_800D8840(u8 *work) {
-    extern void func_800354E0();
+    extern void Homing_slot_free();
     extern void func_800D89F8();
     extern void Sound_call2();
     s32 unused[6];
 
-    func_800354E0(*(s8 *)(work + 0xD));
+    Homing_slot_free(*(s8 *)(work + 0xD));
     work[0xB] = 0;
     work[8]++;
     func_800D89F8(work);
@@ -74,14 +74,14 @@ launch:
 }
 
 extern u8 Player_work[];
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 u8 *Obj_work_get(s32);
 
 /* Draws an effect from the points at 0x3C8 of the object named by the byte at 0xC, towards a point extrapolated past them, then clears 0xC4 and 0xC8. */
 void func_800D89F8(u8 *shot)
 {
-    s32 color = func_800375D4(Player_work, 4);
+    s32 color = Weapon_attack_get(Player_work, 4);
     u8 *target = Obj_work_get(*(s8 *)(shot + 0xC));
     s16 end[4];
 

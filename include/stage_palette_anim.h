@@ -26,7 +26,7 @@ typedef struct {
     u16 first, count, blend;
 } PaletteTarget;
 
-extern u16 D_800AD168[];
+extern u16 Palette_buf[];
 void func_800176DC(void *, void *, u32);
 
 /* Write the current colors of a palette animation, either blended between two
@@ -49,10 +49,10 @@ static inline void writePalette(PaletteAnim *anim, s32 first, u16 blend, s32 cou
             red += redStep;
             green += greenStep;
             blue += blueStep;
-            D_800AD168[first + i] = red | (green << 5 | 0x8000) | (blue << 10);
+            Palette_buf[first + i] = red | (green << 5 | 0x8000) | (blue << 10);
         }
     } else if (anim->timer == 0) {
-        func_800176DC(anim->from, &D_800AD168[first], count / 16);
+        func_800176DC(anim->from, &Palette_buf[first], count / 16);
     }
 }
 

@@ -11,9 +11,9 @@ void func_80042770(u8 *actor) {
     extern Frames_80042770 D_80089A84[];
     void Pl_anim_set();
     void Pl_anim2_set();
-    s32 func_80037664();
+    s32 Weapon_repeat_get();
     s32 func_80042458();
-    void func_80041E90();
+    void Pl_move_by_heading();
     s8 state = *(s8 *)(actor + 0x178);
     s32 kind = *(s8 *)(actor + 0x170);
     u16 pressed = *(u16 *)(actor + 0x11C);
@@ -39,7 +39,7 @@ void func_80042770(u8 *actor) {
         actor[0x174] &= 0xCF;
         if (D_80089A84[kind].burst != 0 && ((Actor_80042770 *)actor)->slots[kind].ammo > 0) {
             frame = actor[0x100];
-            if (frame != D_80089A84[kind].fire + func_80037664(actor, kind)) {
+            if (frame != D_80089A84[kind].fire + Weapon_repeat_get(actor, kind)) {
                 break;
             }
             actor[0x178]++;
@@ -75,7 +75,7 @@ void func_80042770(u8 *actor) {
                     *(s16 *)(actor + 0x44) = 0;
                 }
             }
-            func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+            Pl_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
         } else {
             *(s16 *)(actor + 0x44) = 0;
         }
@@ -88,7 +88,7 @@ void func_80042A40(u8 *actor) {
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042A40;
     extern Game_80042A40 Game_work;
     extern Frames_80042A40 D_80089A84[];
-    void func_80041E90();
+    void Pl_move_by_heading();
     s8 state = *(s8 *)(actor + 0x178);
     s32 kind = *(s8 *)(actor + 0x170);
     s16 lift;
@@ -122,7 +122,7 @@ void func_80042A40(u8 *actor) {
     lift = *(u16 *)(actor + 0x44) + 0xE0;
     *(s16 *)(actor + 0x44) = lift;
     if (lift < 0) {
-        func_80041E90(actor, lift, 0, 0);
+        Pl_move_by_heading(actor, lift, 0, 0);
     } else {
         *(s16 *)(actor + 0x44) = 0;
     }
@@ -138,7 +138,7 @@ void func_80042B58(u8 *actor) {
     extern Frames_80042B58 D_80089A84[];
     void Pl_anim_set();
     void Pl_anim2_set();
-    void func_80041E90();
+    void Pl_move_by_heading();
     void Pl00_shot_enable_off();
     s8 state = *(s8 *)(actor + 0x178);
     s32 kind = *(s8 *)(actor + 0x170);
@@ -196,7 +196,7 @@ void func_80042B58(u8 *actor) {
                     actor[0x110] = 0;
                 }
             }
-            func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+            Pl_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
         } else {
             *(s16 *)(actor + 0x44) = 0;
         }
@@ -213,7 +213,7 @@ void func_80042DF8(u8 *actor) {
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042DF8;
     extern Game_80042DF8 Game_work;
     extern Frames_80042DF8 D_80089A84[];
-    void func_80041E90();
+    void Pl_move_by_heading();
     s8 state = *(s8 *)(actor + 0x178);
     s32 kind = *(s8 *)(actor + 0x170);
 
@@ -254,7 +254,7 @@ void func_80042DF8(u8 *actor) {
         }
         break;
     }
-    func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+    Pl_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
 }
 
 /* Runs the aim, fire and reload pose of the left-hand weapon and its recoil lift. */
@@ -267,9 +267,9 @@ void func_80042F78(u8 *actor) {
     extern Frames_80042F78 D_80089A84[];
     void Pl_anim_set();
     void Pl_anim2_set();
-    s32 func_80037664();
+    s32 Weapon_repeat_get();
     s32 func_800423DC();
-    void func_80041E90();
+    void Pl_move_by_heading();
     s8 state = *(s8 *)(actor + 0x178);
     s32 kind = *(s8 *)(actor + 0x171);
     u16 pressed = *(u16 *)(actor + 0x11C);
@@ -295,7 +295,7 @@ void func_80042F78(u8 *actor) {
         actor[0x174] &= 0xCF;
         if (D_80089A84[kind].burst != 0 && ((Actor_80042F78 *)actor)->slots[kind].ammo > 0) {
             frame = actor[0x100];
-            if (frame != D_80089A84[kind].fire + func_80037664(actor, kind)) {
+            if (frame != D_80089A84[kind].fire + Weapon_repeat_get(actor, kind)) {
                 break;
             }
             actor[0x178]++;
@@ -332,7 +332,7 @@ void func_80042F78(u8 *actor) {
                     *(s16 *)(actor + 0x44) = 0;
                 }
             }
-            func_80041E90(actor, *(s16 *)(actor + 0x44), 0, 0);
+            Pl_move_by_heading(actor, *(s16 *)(actor + 0x44), 0, 0);
         } else {
             *(s16 *)(actor + 0x44) = 0;
         }

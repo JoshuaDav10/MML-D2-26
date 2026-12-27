@@ -651,3 +651,11 @@ rock_neo,Sce_camera_eye_set,Sce_camera_target_set,Sets the point the scripted ca
 rock_neo,idk_Init_system_maybe,Sys_init,One-time setup of CD graphics pads memory card sound display buffers tasks and trig tables,yes
 rock_neo,idk_framecounter_maybe,Vsync_count,Vsyncs since the main loop last cleared it,yes
 rock_neo,unknown_Cd_strucptr,Cd_queue_end,Next free entry of the disc queue,yes
+ST0CB,D_8010BE8C,St0c_event_actors_b,Second list of four actors placed by the event in func_80100168,guess
+ST0CC,D_8010BE8C,St0c_event_actors_b,Second list of four actors placed by the event in func_80100168,guess
+ST0CB,D_8010BEDC,St0c_event_actors_a,First list of four actors placed by the event in func_80100168; kept in the lead object's slots,guess
+ST0CC,D_8010BEDC,St0c_event_actors_a,First list of four actors placed by the event in func_80100168; kept in the lead object's slots,guess
+ST0CB,D_801129A0,St0c_event_shot,Lead object (shot pool kind 0x11; probably the support car) of the event in func_80100168,guess
+ST0CC,D_801129A0,St0c_event_shot,Lead object (shot pool kind 0x11; probably the support car) of the event in func_80100168,guess
+SUPPORT2,D_801DC0C8,Support_weapon_tbl,Weapon number of each of the 13 rows in the support menu; flag 0x4C0 + it means owned,guess
+SUPPORT2,D_801DC208,Support_menu_work,Work of the support program's menu (0xA0 bytes); the first four bytes are nested step counters,guess

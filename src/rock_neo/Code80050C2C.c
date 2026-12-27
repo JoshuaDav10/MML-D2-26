@@ -58,7 +58,7 @@ s32 func_80050C2C(void *arg) {
         u16 pad178;
         u16 options;
     } Game_80050C2C;
-    extern Request_80050C2C D_800C3558;
+    extern Request_80050C2C Area_change_work;
     extern Game_80050C2C Game_work;
     extern u8 D_8008AA44[], D_8008AA50[], D_8008AA58[], D_8008AA60[];
     extern u8 D_8008AA68[], D_8008AA6C[], D_8008AA70[];
@@ -96,14 +96,14 @@ s32 func_80050C2C(void *arg) {
             exit = *(Exit_80050C2C **)0x1F800050;
             while (exit->flags != -1) {
                 if (hit.at.x == exit->from.x && hit.at.y == exit->from.y && hit.at.z == exit->from.z) {
-                    D_800C3558.mode = -1;
-                    D_800C3558.to.x = exit->to.x + player->x - exit->from.x;
-                    D_800C3558.to.y = player->y;
-                    D_800C3558.to.z = exit->to.z + player->z - exit->from.z;
-                    D_800C3558.toTurn = player->turn;
-                    D_800C3558.area = exit->area;
-                    D_800C3558.room = exit->room;
-                    D_800C3558.step = 0;
+                    Area_change_work.mode = -1;
+                    Area_change_work.to.x = exit->to.x + player->x - exit->from.x;
+                    Area_change_work.to.y = player->y;
+                    Area_change_work.to.z = exit->to.z + player->z - exit->from.z;
+                    Area_change_work.toTurn = player->turn;
+                    Area_change_work.area = exit->area;
+                    Area_change_work.room = exit->room;
+                    Area_change_work.step = 0;
                     break;
                 }
                 exit++;
@@ -125,14 +125,14 @@ s32 func_80050C2C(void *arg) {
                     if (func_80051A78((s16 *)exit) != 0) {
                         break;
                     }
-                    D_800C3558.mode = 2;
-                    D_800C3558.to = exit->to;
-                    D_800C3558.toTurn = exit->to.w;
-                    D_800C3558.area = exit->area;
-                    D_800C3558.room = exit->room;
-                    D_800C3558.step = 0;
-                    D_800C3558.effect = 0x15;
-                    D_800C3558.fade = 2;
+                    Area_change_work.mode = 2;
+                    Area_change_work.to = exit->to;
+                    Area_change_work.toTurn = exit->to.w;
+                    Area_change_work.area = exit->area;
+                    Area_change_work.room = exit->room;
+                    Area_change_work.step = 0;
+                    Area_change_work.effect = 0x15;
+                    Area_change_work.fade = 2;
                     Sce_next_area_seek();
                     break;
                 }
@@ -158,15 +158,15 @@ s32 func_80050C2C(void *arg) {
                                 break;
                             }
                             if (exit->flags & 0x8000) {
-                                D_800C3558.from = hit.at;
-                                D_800C3558.to = exit->to;
-                                D_800C3558.fromTurn = exit->from.w;
-                                D_800C3558.toTurn = exit->to.w;
-                                D_800C3558.area = exit->area;
-                                D_800C3558.room = exit->room;
-                                D_800C3558.step = 0;
-                                D_800C3558.effect = 0xA;
-                                D_800C3558.fade = 2;
+                                Area_change_work.from = hit.at;
+                                Area_change_work.to = exit->to;
+                                Area_change_work.fromTurn = exit->from.w;
+                                Area_change_work.toTurn = exit->to.w;
+                                Area_change_work.area = exit->area;
+                                Area_change_work.room = exit->room;
+                                Area_change_work.step = 0;
+                                Area_change_work.effect = 0xA;
+                                Area_change_work.fade = 2;
                                 Obj_work_flag_change(0x56, 5);
                                 Sce_flag_on(0x7B0);
                                 Sce_next_area_seek();
@@ -189,14 +189,14 @@ s32 func_80050C2C(void *arg) {
                     if (func_800519E4((u16 *)exit) != 0) {
                         break;
                     }
-                    D_800C3558.mode = 2;
-                    D_800C3558.to = exit->to;
-                    D_800C3558.toTurn = exit->to.w;
-                    D_800C3558.area = exit->area;
-                    D_800C3558.room = exit->room;
-                    D_800C3558.step = 0;
-                    D_800C3558.effect = 0x15;
-                    D_800C3558.fade = 2;
+                    Area_change_work.mode = 2;
+                    Area_change_work.to = exit->to;
+                    Area_change_work.toTurn = exit->to.w;
+                    Area_change_work.area = exit->area;
+                    Area_change_work.room = exit->room;
+                    Area_change_work.step = 0;
+                    Area_change_work.effect = 0x15;
+                    Area_change_work.fade = 2;
                     Sce_next_area_seek();
                     break;
                 }

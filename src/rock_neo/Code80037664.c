@@ -5,7 +5,7 @@ extern u8 *D_80089EAC[];
 
 /* The repeat value of a weapon at its current repeat level (column 3 of its level table). The
    player's firing code adds it to the animation frame it waits for before the next shot. */
-s16 func_80037664(PL_WORK *player, s32 weapon) {
+s16 Weapon_repeat_get(PL_WORK *player, s32 weapon) {
     u8 *rows = D_80089EAC[weapon];
     s8 level = player->weapon_data[weapon].repeat_level;
     return *(s16 *)(rows + level * 8 + 6);

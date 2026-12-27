@@ -7,7 +7,7 @@ s32 func_80042238(u8 *actor) {
     typedef struct { u8 pad[0x83]; u8 flag; } Game_80042238;
     extern Game_80042238 Game_work;
     s32 func_8004324C();
-    void func_8001B2F0();
+    void Sound_voice_off();
 
     *(s8 *)(actor + 0x449) = -1;
     actor[0xBD] |= 0x40;
@@ -28,16 +28,16 @@ s32 func_80042238(u8 *actor) {
     }
 reset:
     *(s16 *)(actor + 0xB4) = 0;
-    func_8001B2F0(0x16);
-    func_8001B2F0(0x17);
+    Sound_voice_off(0x16);
+    Sound_voice_off(0x17);
     return 1;
 }
 
 /* Clears the player's action state after a hit. */
 void func_80042314(u8 *actor) {
-    void func_8002D004();
+    void Pl_face_set();
 
-    func_8002D004(actor, 0, 0);
+    Pl_face_set(actor, 0, 0);
     actor[0x449] = 0;
     actor[0x111] = 0;
     actor[0x71] = 0;

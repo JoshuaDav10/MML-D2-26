@@ -18,13 +18,13 @@ typedef struct { s16 m[3][3]; s32 t[3]; } Matrix_800D8854;
 
 /*
  * Fires a shot: a direction from a random pitch and the yaw at 0x64, scaled by
- * func_80037634 into the velocity, with colour and size taken by the level at
+ * Weapon_range_get into the velocity, with colour and size taken by the level at
  * D_800B56F4; then sounds 0x12F.
  */
 void func_800D8854(u8 *shot) {
-    void func_800354E0();
-    s32 func_80039B80();
-    s32 func_80037634();
+    void Homing_slot_free();
+    s32 Camera_aim_pitch();
+    s32 Weapon_range_get();
     void RotMatrixYXZ();
     void ApplyMatrix();
     void Sound_call2();
@@ -41,11 +41,11 @@ void func_800D8854(u8 *shot) {
 
     shot[0] |= 0xA;
     shot[6] |= 0x20;
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     *(s32 *)(shot + 0xC4) = 0;
     *(s32 *)(shot + 0xC8) = 0;
     *(u8 **)(shot + 0x78) = W_800D8F04;
-    dir.x = func_80039B80() - 0x80;
+    dir.x = Camera_aim_pitch() - 0x80;
     dir.y = *(u16 *)(shot + 0x64) & 0xFFF;
     dir.z = 0;
     RotMatrixYXZ(&dir, &matrix);
@@ -56,7 +56,7 @@ void func_800D8854(u8 *shot) {
     dir.x = out.x;
     dir.y = out.y;
     dir.z = out.z;
-    speed = func_80037634(Player_work, 0xA);
+    speed = Weapon_range_get(Player_work, 0xA);
     *(u16 *)(shot + 0x44) = (dir.x * speed) >> 4;
     *(u16 *)(shot + 0x46) = (dir.y * speed) >> 4;
     *(u16 *)(shot + 0x48) = (dir.z * speed) >> 4;
@@ -189,14 +189,14 @@ void func_800D8BE8(u8 *shot) {
 }
 
 extern u8 Player_work[];
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
 /* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
 void func_800D8E48(u8 *shot)
 {
     s32 type = *(u16 *)(shot + 0x98);
-    s32 color = func_800375D4(Player_work, 1);
+    s32 color = Weapon_attack_get(Player_work, 1);
 
     if (*(s8 *)(shot + 0xC) != 0) {
         Hit_capsule_add(shot + 0x14, type, shot + 0x2C, type, 0x200, 0x6000, *(u8 *)(shot + 1), shot + 0xC4, color | 0x88000000, 0, 0x80);

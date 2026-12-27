@@ -26,7 +26,7 @@ void Obj_move_by_heading(u8 *actor, s16 forward, s16 up, s16 side) {
 
 /* The same move as Obj_move_by_heading applied to the player's saved position (0x428, rounded
    into 0x438), which the player code copies from and back to 0x1C and 0x14. */
-void Pl_move_saved_pos(u8 *actor, s16 forward, s16 up, s16 side) {
+void Pl_place_move_by_heading(u8 *actor, s16 forward, s16 up, s16 side) {
     Offset_8002FEA4 Vec_offset_by_heading();
     void Vec_fixed_to_short();
     Offset_8002FEA4 offset;

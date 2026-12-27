@@ -17,14 +17,14 @@ typedef struct { s32 x, y, z, w; } Fix_800D8854;
 /* Set up a shot: a slightly random direction from its angle at 0x64, its matrix
    at 0x8C, a trail of copies of its position, and its start sound. */
 void func_800D8854(u8 *shot) {
-    extern s32 func_80039B80();
+    extern s32 Camera_aim_pitch();
     extern s32 rand();
     extern void RotMatrixYXZ();
     extern void ApplyMatrix();
     extern void ScaleMatrix();
     extern void Obj_model_set();
-    extern void func_800354E0();
-    extern s32 func_80037634();
+    extern void Homing_slot_free();
+    extern s32 Weapon_range_get();
     extern void Sound_call2();
     extern u8 W_800D90CC[];
     extern u8 Player_work[];
@@ -38,7 +38,7 @@ void func_800D8854(u8 *shot) {
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
     shot[6] |= 0x20;
-    heading = func_80039B80();
+    heading = Camera_aim_pitch();
     dir.vx = heading + ((rand() & 7) - 4) * 2;
     matrix = shot + 0x8C;
     dir.vy = (*(u16 *)(shot + 0x64) & 0xFFF) + ((rand() & 7) - 4) * 2;
@@ -71,10 +71,10 @@ void func_800D8854(u8 *shot) {
     *(s32 *)(shot + 0xB4) = 0x808080;
     Obj_model_set(shot, 0);
     if (shot[3] >= 0x80 && (*(s32 *)(shot + 0xBC) | *(s32 *)(shot + 0xC0)) == 0) {
-        func_800354E0(*(s8 *)(shot + 0xD));
+        Homing_slot_free(*(s8 *)(shot + 0xD));
         shot[3] = 0;
     }
-    shot[0xB] = func_80037634(Player_work, 8);
+    shot[0xB] = Weapon_range_get(Player_work, 8);
     shot[8]++;
     func_800D8E38(shot);
     Sound_call2(0x12D, shot + 0x14);
@@ -94,7 +94,7 @@ typedef struct { s16 x, y, z, w; } Short4_800D8AE0;
 void func_800D8AE0(u8 *shot) {
     s32 Shot_hit_check();
     void Pl_shot_free();
-    void func_800354E0();
+    void Homing_slot_free();
     void func_800D8F0C();
     void func_800D8F98();
     void VectorNormalS();
@@ -111,7 +111,7 @@ void func_800D8AE0(u8 *shot) {
     if (Shot_hit_check(shot, 0x20) || *(s16 *)(shot + 0x7C) != 0) {
         Pl_shot_free(shot);
         if (shot[3] >= 0x80) {
-            func_800354E0(*(s8 *)(shot + 0xD));
+            Homing_slot_free(*(s8 *)(shot + 0xD));
         }
         func_800D8F0C(shot);
     }
@@ -139,7 +139,7 @@ void func_800D8AE0(u8 *shot) {
                 Vec_turn_toward(&dir, &unit, shot + 0x44, 0x424, 0xF746EA4);
                 *(Short4_800D8AE0 *)(shot + 0x44) = dir;
             } else {
-                func_800354E0(*(s8 *)(shot + 0xD));
+                Homing_slot_free(*(s8 *)(shot + 0xD));
                 shot[3] = 0;
             }
         }
@@ -153,7 +153,7 @@ void func_800D8AE0(u8 *shot) {
     } else {
         Pl_shot_free(shot);
         if (shot[3] >= 0x80) {
-            func_800354E0(*(s8 *)(shot + 0xD));
+            Homing_slot_free(*(s8 *)(shot + 0xD));
         }
         return;
     }
@@ -162,14 +162,14 @@ void func_800D8AE0(u8 *shot) {
 }
 
 extern u8 Player_work[];
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
 /* Draws the effect between the points at 0x14 and 0x2C; a set byte at 0xC picks the larger of two sizes. */
 void func_800D8E38(u8 *shot)
 {
     s16 start[4];
-    s32 color = func_800375D4(Player_work, 8);
+    s32 color = Weapon_attack_get(Player_work, 8);
 
     start[0] = *(u16 *)(shot + 0x2C);
     start[1] = *(u16 *)(shot + 0x2E);
@@ -207,14 +207,14 @@ void func_800D8F0C(u8 *actor) {
  * four stored ones at 0xD4, with a colour pair per segment from W_800D90F8.
  */
 void func_800D8F98(u8 *shot) {
-    u32 *func_8002D4B8();
+    u32 *Line_queue_alloc();
     extern u32 W_800D90F8[];
     extern u32 W_800D90FC[];
     extern u32 W_800D9100[];
     u32 *line;
     s32 i;
 
-    line = func_8002D4B8();
+    line = Line_queue_alloc();
     if (line != 0) {
         line[0] = *(u32 *)(shot + 0x14);
         line[1] = W_800D90FC[0] | 0x52000000;
@@ -224,7 +224,7 @@ void func_800D8F98(u8 *shot) {
         line[6] = 0xE1000020;
     }
     for (i = 0; i < 3; i++) {
-        line = func_8002D4B8();
+        line = Line_queue_alloc();
         if (line != 0) {
             line[0] = *(u32 *)(shot + i * 8 + 0xD4);
             line[1] = W_800D9100[i] | 0x52000000;

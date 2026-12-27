@@ -199,12 +199,12 @@ void Obj_model_build(u8 *arg, void *base) {
  * pose at 0x1F800120. The first triple is the root's offset and is sign-extended. */
 void Obj_pose_unpack(u8 *obj) {
     typedef struct { u16 vx, vy, vz, pad; } SV_80033A28;
-    void func_80017684();
+    void Mem_copy_words();
     s16 *out;
     u32 *in;
     s32 i;
 
-    func_80017684((*(u32 ***)(obj + 0xA0))[obj[0xAC]][**(u8 **)(obj + 0x98)], (u32 *)0x1F800180, 0x20);
+    Mem_copy_words((*(u32 ***)(obj + 0xA0))[obj[0xAC]][**(u8 **)(obj + 0x98)], (u32 *)0x1F800180, 0x20);
     out = (s16 *)0x1F800120;
     in = (u32 *)0x1F800180;
     for (i = 3; i != 0; i--) {

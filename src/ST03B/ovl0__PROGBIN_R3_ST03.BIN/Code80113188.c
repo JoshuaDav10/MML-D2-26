@@ -91,7 +91,7 @@ void func_801133B4(u8 *work) {
     D_8011C7FC[work[0x8]](work);
 }
 
-extern u16 D_800AD168[];
+extern u16 Palette_buf[];
 extern PaletteStep *D_8011C6EC[];
 
 /* Starts the palette animation chosen by the actor kind. */
@@ -102,7 +102,7 @@ void func_801133F0(PaletteAnim *anim) {
     anim->duration = anim->step->duration;
     step = anim->steps;
     anim->timer = 0;
-    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    anim->to = &Palette_buf[step->paletteLow + (step->paletteHigh << 8)];
     if (func_801136E8(anim) != 0) {
         Close_EVE_WORK(anim);
     }
@@ -133,7 +133,7 @@ void func_801134F4(PaletteAnim *anim) {
     writePalette(anim, first, blend, count);
 }
 
-extern u16 D_800AD168[];
+extern u16 Palette_buf[];
 
 /* Advance a palette animation to its next step. Returns -1 once it has ended. */
 s32 func_801136E8(PaletteAnim *anim) {
@@ -156,7 +156,7 @@ s32 func_801136E8(PaletteAnim *anim) {
     step = anim->step;
     anim->duration = step->duration;
     anim->timer = 0;
-    anim->to = &D_800AD168[step->paletteLow + (step->paletteHigh << 8)];
+    anim->to = &Palette_buf[step->paletteLow + (step->paletteHigh << 8)];
     return 0;
 }
 
@@ -289,7 +289,7 @@ void func_80113A30(u8 *actor) {
     if (step[0] == 0) {
         return;
     }
-    func_8002DC84(&panel, *(void **)(actor + 0x20), 0, D_8011C910[actor[3]]);
+    Model_quads_get(&panel, *(void **)(actor + 0x20), 0, D_8011C910[actor[3]]);
     if (--*(s8 *)(actor + 0xE) == 0) {
         step += 2;
         actor[0xD]++;
@@ -301,7 +301,7 @@ void func_80113A30(u8 *actor) {
         }
         actor[0xE] = D_8011C8C0[*(s8 *)(actor + 0xC)][0];
     }
-    func_8002DD1C(&rect, panel.data, 0);
+    Quad_uv_get(&rect, panel.data, 0);
     rect.b0 = D_8011C810[((s8 *)step)[1]].b0;
     rect.b1 = D_8011C810[((s8 *)step)[1]].b1;
     rect.b2 = D_8011C810[((s8 *)step)[1]].b2;
@@ -310,7 +310,7 @@ void func_80113A30(u8 *actor) {
     rect.b5 = D_8011C810[((s8 *)step)[1]].b5;
     rect.b6 = D_8011C810[((s8 *)step)[1]].b6;
     rect.b7 = D_8011C810[((s8 *)step)[1]].b7;
-    func_8002DE04(panel.data, 0, &rect);
+    Quad_uv_set(panel.data, 0, &rect);
 }
 
 extern u8 D_800C1B88;
@@ -337,12 +337,12 @@ void func_80113C50(void) {
     }
 }
 
-extern s8 D_800C1B60;
-s32 func_8003B2D4(s32, s32);
+extern s8 Game_stage_no;
+s32 Map_state_get(s32, s32);
 
 /* Reports whether the story has reached the point that unlocks this event. */
 u8 func_80113CF8(void) {
-    if (D_800C1B60 == 0x13) {
+    if (Game_stage_no == 0x13) {
         goto none;
     }
     if (Sce_flag_test(0x214)) {
@@ -351,11 +351,11 @@ u8 func_80113CF8(void) {
     if (!Sce_flag_test(0x52)) {
         return 0;
     }
-    if (!Sce_flag_test(0x522) || func_8003B2D4(6, 0xFC) != 3) {
+    if (!Sce_flag_test(0x522) || Map_state_get(6, 0xFC) != 3) {
     none:
         return 0;
     }
-    return func_8003B2D4(6, 0x120) == 3;
+    return Map_state_get(6, 0x120) == 3;
 }
 
 void func_80113D7C(u8 *work) {
@@ -396,9 +396,9 @@ extern u8 D_8011CA3A[][4];
 extern u8 D_8011CA3B[][4];
 extern u8 D_8011CA4C[];
 extern u8 D_8011CA54[];
-void func_8002DC84(St03TrackWork *, void *, s32, s32);
-void func_8002DD1C(u8 *, void *, s32);
-void func_8002DE04(void *, s32, u8 *);
+void Model_quads_get(St03TrackWork *, void *, s32, s32);
+void Quad_uv_get(u8 *, void *, s32);
+void Quad_uv_set(void *, s32, u8 *);
 
 /* Advances the five texture animation tracks. */
 void func_80113EA4(u8 *actor) {
@@ -414,13 +414,13 @@ void func_80113EA4(u8 *actor) {
                 track[0xC] = 0;
             }
             track[0x11] = D_8011C914[i][track[0xC]].time;
-            func_8002DC84(&work, *(void **)(actor + D_8011CA54[i] * 4 + 0x1C), 0, 2);
-            func_8002DD1C(rect, work.data, D_8011CA4C[i]);
+            Model_quads_get(&work, *(void **)(actor + D_8011CA54[i] * 4 + 0x1C), 0, 2);
+            Quad_uv_get(rect, work.data, D_8011CA4C[i]);
             rect[0] = D_8011CA38[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
             rect[2] = D_8011CA39[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
             rect[4] = D_8011CA3A[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
             rect[6] = D_8011CA3B[i][0] + (D_8011C914[i][track[0xC]].frame << 6);
-            func_8002DE04(work.data, D_8011CA4C[i], rect);
+            Quad_uv_set(work.data, D_8011CA4C[i], rect);
         }
     }
 }

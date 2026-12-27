@@ -386,11 +386,11 @@ void Shot_fire_update(void) {
     } Player_80034EB8;
     extern Player_80034EB8 Player_work[];
     extern Rec_80034EB8 Hit_list[];
-    extern Tables_80034EB8 D_800898D0; /* the window table has no name of its own */
+    extern Tables_80034EB8 Obj_draw_tbl; /* the window table has no name of its own */
     extern u32 Hit_count;
     extern u8 D_80097D02, D_80097D03;
-    void func_80035508();
-    void func_80035724();
+    void Homing_points_clear();
+    void Pl_shot_fire();
     s32 unused[8];
     SVec_80034EB8 screen;
     SVec_80034EB8 nearTarget; /* stored but never read */
@@ -408,7 +408,7 @@ void Shot_fire_update(void) {
     s32 best;
     u8 groups;
 
-    func_80035508();
+    Homing_points_clear();
     count = Hit_count;
     if (Player_work[0].weapon == 8) {
         level = Player_work[0].level;
@@ -462,9 +462,9 @@ void Shot_fire_update(void) {
                 nearX = screen.x;
                 nearTarget = point;
             }
-            if (depth > reach && depth < D_800898D0.windows[level].far
-                && screen.x > D_800898D0.windows[level].left && screen.x < D_800898D0.windows[level].right
-                && screen.y > D_800898D0.windows[level].top && screen.y < D_800898D0.windows[level].bottom
+            if (depth > reach && depth < Obj_draw_tbl.windows[level].far
+                && screen.x > Obj_draw_tbl.windows[level].left && screen.x < Obj_draw_tbl.windows[level].right
+                && screen.y > Obj_draw_tbl.windows[level].top && screen.y < Obj_draw_tbl.windows[level].bottom
                 && ABS_80034EB8(0xA0 - bestX) > ABS_80034EB8(0xA0 - screen.x)) {
                 best = n;
                 bestX = screen.x;
@@ -473,20 +473,20 @@ void Shot_fire_update(void) {
         }
         if (near >= 0) {
             if (Player_work[i].buttons & 0x20) {
-                func_80035724(&point, 1, &Player_work[i], near, 0);
+                Pl_shot_fire(&point, 1, &Player_work[i], near, 0);
             }
         } else {
             if (Player_work[i].buttons & 0x20) {
-                func_80035724(&point, 0, &Player_work[i], -1, 0);
+                Pl_shot_fire(&point, 0, &Player_work[i], -1, 0);
             }
         }
         if (best >= 0) {
             if (Player_work[i].buttons & 0x10) {
-                func_80035724(&point, 1, &Player_work[i], best, 1);
+                Pl_shot_fire(&point, 1, &Player_work[i], best, 1);
             }
         } else {
             if (Player_work[i].buttons & 0x10) {
-                func_80035724(&point, 0, &Player_work[i], -1, 1);
+                Pl_shot_fire(&point, 0, &Player_work[i], -1, 1);
             }
         }
     }

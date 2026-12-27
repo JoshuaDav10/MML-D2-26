@@ -3,7 +3,7 @@
 /* Keep these routines in link order. */
 /* Runs the queued camera command, if any: 1 follows normally, 2 turns behind the player, 3 saves the
    camera record and holds the view, 4 restores the record and then turns behind the player. */
-void func_80039A60(void) {
+void Camera_command_run(void) {
     typedef struct { u8 pad0[4]; u8 gameCamera; u8 follow; u8 pad6[2]; s32 words[55]; } Camera_80039A60;
     extern s32 D_80097D6C;
     extern s32 D_80097D70;

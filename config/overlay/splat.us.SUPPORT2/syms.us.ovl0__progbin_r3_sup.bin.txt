@@ -1,0 +1,3 @@
+
+Support_weapon_tbl = 0x801DC0C8;
+Support_menu_work = 0x801DC208;

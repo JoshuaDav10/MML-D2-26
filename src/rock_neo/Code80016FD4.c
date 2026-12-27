@@ -6,12 +6,12 @@
  * its kind (byte 2) and routine (byte 4). Here and in all the loops below, a
  * record runs only if bit 0 is set both in byte 0 (live) and in byte 6 (the
  * update bit, which Obj_work_flag_change can clear). */
-void func_80016FD4(void)
+void Actor_run_all(void)
 {
     extern u8 *D_80098820;
-    extern u8 D_8009F108[];
+    extern u8 Actor_pool[];
 
-    for (D_80098820 = D_8009F108; D_80098820 < D_8009F108 + 0x3C00; D_80098820 += 0x3C0) {
+    for (D_80098820 = Actor_pool; D_80098820 < Actor_pool + 0x3C00; D_80098820 += 0x3C0) {
         if (*(s8 *)D_80098820 & D_80098820[6] & 1) {
             (*(void (****)())0x1F800058)[D_80098820[2]][D_80098820[4]]();
         }
@@ -20,7 +20,7 @@ void func_80016FD4(void)
 
 /* Once a frame: the same for the 4 big actors, through the stage's big actor
  * table for the record's kind and routine. */
-void func_80017094(void)
+void Big_actor_run_all(void)
 {
     extern u8 *D_800989D0;
     extern u8 D_800C3580[];
@@ -36,7 +36,7 @@ void func_80017094(void)
  * program's handler for its kind. The kind is used as it is, and the handlers
  * are the entries from 0x80 on (0x80089A20): what lies at D_80089820 itself
  * belongs to another table. */
-void func_80017154(void)
+void Pl_shot_run_all(void)
 {
     extern u8 *D_800988F8;
     extern u8 D_800BFB20[];
@@ -51,13 +51,13 @@ void func_80017154(void)
 
 /* Once a frame: runs every live shot (32 slots). Kinds below 0x80 use the
  * stage's table and get the record; 0x80 and up use the player shots' table. */
-void func_80017210(void)
+void Shot_run_all(void)
 {
     extern u8 *D_800988F8;
-    extern u8 D_8009CF88[];
+    extern u8 Shot_pool[];
     extern void (*D_80089820[])();
 
-    for (D_800988F8 = D_8009CF88; D_800988F8 < D_8009CF88 + 0x2180; D_800988F8 += 0x10C) {
+    for (D_800988F8 = Shot_pool; D_800988F8 < Shot_pool + 0x2180; D_800988F8 += 0x10C) {
         if (*(s8 *)D_800988F8 & D_800988F8[6] & 1) {
             if (D_800988F8[2] < 0x80) {
                 (*(void (***)())0x1F800060)[D_800988F8[2]](D_800988F8);
@@ -69,8 +69,8 @@ void func_80017210(void)
 }
 
 /* Once a frame: runs the live effects (64 slots) of a kind below 0x80 through
- * the stage's table. func_800173B4 runs the other kinds, later in the frame. */
-void func_800172F4(void)
+ * the stage's table. Effect_run_main_all runs the other kinds, later in the frame. */
+void Effect_run_stage_all(void)
 {
     extern u8 *D_800988E4;
     extern u8 D_800A3B40[];
@@ -86,8 +86,8 @@ void func_800172F4(void)
 
 /* Once a frame: runs the live effects of kind 0x80 and up through the main
  * program's table, whose first real entry is number 0x80 (0x80089A58). The
- * other half of func_800172F4. */
-void func_800173B4(void)
+ * other half of Effect_run_stage_all. */
+void Effect_run_main_all(void)
 {
     extern u8 *D_800988E4;
     extern u8 D_800A3B40[];
@@ -103,7 +103,7 @@ void func_800173B4(void)
 
 /* Once a frame: runs every live event work (16 slots) through the stage's table
  * for its kind. */
-void func_80017478(void)
+void Eve_work_run_all(void)
 {
     extern u8 *D_800988F0;
     extern u8 D_800A2D08[];
@@ -117,7 +117,7 @@ void func_80017478(void)
 
 /* Once a frame: runs every live small object (32 slots) through the stage's
  * table for its kind. */
-void func_80017528(void)
+void Small_obj_run_all(void)
 {
     extern u8 *D_80098924;
     extern u8 D_800BF118[];

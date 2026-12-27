@@ -22,7 +22,7 @@ typedef struct { s16 x, y, z, w; } Pos_800D8884;
 /* Set up a shot: play its sound and give it its first state, position copies and timer. */
 void func_800D8884(u8 *shot) {
     extern u8 W_800D96F8[];
-    extern void func_800354E0();
+    extern void Homing_slot_free();
     extern void func_800D9570();
     void Obj_model_set();
     extern void func_800D8F50();
@@ -35,7 +35,7 @@ void func_800D8884(u8 *shot) {
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
     shot[6] |= 0x20;
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     func_800D9570(shot);
     *(Fix_800D8884 *)(shot + 0x34) = *(Fix_800D8884 *)(shot + 0x1C);
     *(Pos_800D8884 *)(shot + 0x2C) = *(Pos_800D8884 *)(shot + 0x14);
@@ -95,11 +95,11 @@ void func_800D8A5C(u8 *work) {
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
 extern A3SVec D_800B5578;
-s32 func_80039B80();
+s32 Camera_aim_pitch();
 void RotMatrixYXZ();
 void ScaleMatrix();
 void Obj_model_set();
-s32 func_80037634(void *, s32);
+s32 Weapon_range_get(void *, s32);
 void func_800D9398();
 void func_800D9608();
 
@@ -116,7 +116,7 @@ void func_800D8A98(u8 *shot)
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
     shot[6] |= 0x20;
-    rotation.x = *(s16 *)(shot + 0x54) = func_80039B80();
+    rotation.x = *(s16 *)(shot + 0x54) = Camera_aim_pitch();
     rotation.y = *(u16 *)(shot + 0x56) = *(u16 *)(Player_work + 0x56);
     rotation.z = *(s16 *)(shot + 0x58) = 0x680;
     RotMatrixYXZ(&rotation, shot + 0x8C);
@@ -134,7 +134,7 @@ void func_800D8A98(u8 *shot)
     Obj_model_set(shot, shot + 3);
     func_800D9398(shot);
     shot[0xE] = 4;
-    stat = func_80037634(Player_work, 9);
+    stat = Weapon_range_get(Player_work, 9);
     shot[8] = 1;
     shot[0xF] = stat / 50;
 }
@@ -242,7 +242,7 @@ typedef struct { s32 x, y, z, w; } Vector_800D8F50;
  * it by the size for the level at D_800B56EC, and draws from there to 0x14.
  */
 void func_800D8F50(u8 *shot) {
-    s32 func_800375D4();
+    s32 Weapon_attack_get();
     void func_8007AC28();
     void ApplyMatrix();
     void Hit_capsule_add();
@@ -261,7 +261,7 @@ void func_800D8F50(u8 *shot) {
     Vector_800D8F50 vec;
 
     level = *(s8 *)(Player_work + 0x53C);
-    color = func_800375D4(Player_work, 9);
+    color = Weapon_attack_get(Player_work, 9);
     turn = D_800B53F8;
     origin = D_800B5578;
     matrix = shot + 0x8C;
@@ -300,7 +300,7 @@ void func_800D8F50(u8 *shot) {
 }
 
 extern s8 D_800B56EC;
-s32 func_800375D4(void *, s32);
+s32 Weapon_attack_get(void *, s32);
 void Hit_capsule_add();
 
 /* Draws an effect between two points a short way from the player, raised, in a random direction. */
@@ -315,7 +315,7 @@ void func_800D922C(u8 *shot)
     origin = *(A3Vec *)(Player_work + 0x1C);
     origin.y -= 0x500000;
     width = W_800D97D8[D_800B56EC];
-    color = func_800375D4(Player_work, 9);
+    color = Weapon_attack_get(Player_work, 9);
     func_800D9608(&direction, 0x3C);
     end.x = (origin.x + (direction.x << 9)) >> 16;
     end.y = (origin.y + (direction.y << 9)) >> 16;
@@ -409,7 +409,7 @@ void func_800D9608(s16 *velocity, s32 speed) {
     Short4_800D9608 dir;
     Vector_800D9608 vec;
 
-    dir.x = func_80039B80();
+    dir.x = Camera_aim_pitch();
     dir.y = Player_heading;
     dir.z = 0;
     RotMatrixYXZ(&dir, &matrix);

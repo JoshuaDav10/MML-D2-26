@@ -12,11 +12,11 @@ typedef struct { s16 vx, vy, vz, pad; } Sv_800D8840;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8840;
 typedef struct { s32 x, y, z, w; } Fix_800D8840;
 
-/* Set up a shot: aim it by func_80039B80 and Player_heading, take its size from the
+/* Set up a shot: aim it by Camera_aim_pitch and Player_heading, take its size from the
    table W_800D908C, start it just ahead of D_800B5578 and play its sound. */
 void func_800D8840(u8 *shot) {
-    extern void func_800354E0();
-    extern s16 func_80039B80();
+    extern void Homing_slot_free();
+    extern s16 Camera_aim_pitch();
     extern void RotMatrixYXZ();
     extern void ScaleMatrix();
     extern void ApplyMatrix();
@@ -40,9 +40,9 @@ void func_800D8840(u8 *shot) {
     *(s32 *)(shot + 0xC8) = 0;
     shot[0] |= 6;
     shot[6] |= 0x20;
-    func_800354E0(*(s8 *)(shot + 0xD));
+    Homing_slot_free(*(s8 *)(shot + 0xD));
     shot[0xF] = D_800B5708;
-    dir.vx = func_80039B80();
+    dir.vx = Camera_aim_pitch();
     matrix = shot + 0x8C;
     dir.vy = Player_heading & 0xFFF;
     dir.vz = 0;
@@ -87,7 +87,7 @@ void func_800D8A88(u8 *shot) {
     u8 func_800D8E8C();
     void Sound_call2();
     void Pl_shot_free();
-    s32 func_80039B80();
+    s32 Camera_aim_pitch();
     void RotMatrixYXZ();
     void ScaleMatrix();
     void ApplyMatrix();
@@ -126,7 +126,7 @@ running:
         D_800B570A[0] = timer - 1;
     }
     matrix = shot + 0x8C;
-    angle.x = func_80039B80();
+    angle.x = Camera_aim_pitch();
     angle.y = Player_heading & 0xFFF;
     angle.z = 0;
     RotMatrixYXZ(&angle, matrix);
@@ -190,11 +190,11 @@ typedef struct { s16 vx, vy, vz, pad; } Sv_800D8E8C;
 typedef struct { s32 vx, vy, vz, pad; } Vec_800D8E8C;
 typedef struct { s8 active; u8 pad1[0x13]; Sv_800D8E8C pos; u8 pad1C[0xF0]; } Object_800D8E8C;
 
-/* Look for one of the 32 objects at D_8009CF88 within reach of D_800B51C4 and
+/* Look for one of the 32 objects at Shot_pool within reach of Player_pos and
    inside the arc around the heading at D_800B5204; 1 if there is one. */
 s32 func_800D8E8C(u8 *shot) {
-    extern Object_800D8E8C D_8009CF88[];
-    extern Sv_800D8E8C D_800B51C4;
+    extern Object_800D8E8C Shot_pool[];
+    extern Sv_800D8E8C Player_pos;
     extern Sv_800D8E8C D_800B5204;
     extern s32 W_800D90CC[];
     extern s32 ratan2();
@@ -209,11 +209,11 @@ s32 func_800D8E8C(u8 *shot) {
     u32 high;
     u32 low;
 
-    center = D_800B51C4;
+    center = Player_pos;
     facing = D_800B5204;
     width = W_800D90CC[*(s8 *)(shot + 0xF)];
     for (i = 0; i < 0x20; i++) {
-        object = &D_8009CF88[i];
+        object = &Shot_pool[i];
         if (object->active == 0) {
             continue;
         }
