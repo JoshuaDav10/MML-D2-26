@@ -51,6 +51,11 @@ DATA = re.compile(r"\b[DW]_[0-9A-Fa-f]{8}\b")
 DEFINITION = re.compile(
     r"(?m)^(?![ \t#/*}])[^;{}()\n]*\b(\w+)\s*\([^;{]*\)\s*(?:[^;{}()]+;\s*)*\{"
 )
+# A prototype that gives a function another name for the linker:
+#     s32 func_80042044_value(PL_WORK *pl) __asm__("func_80042044");
+LABELLED = re.compile(
+    r'(?m)^(?![ \t#/*}])[^;{}()\n]*\b(\w+)\s*\([^;{]*\)\s*__asm__\s*\(\s*"(\w+)"\s*\)\s*;'
+)
 
 
 def definitions(text):
@@ -58,7 +63,8 @@ def definitions(text):
 
     A definition is a line that starts at the margin, a name, its parameters and a brace, with
     old-style parameter declarations allowed in between. A prototype ends in a semicolon and is
-    never one."""
+    never one. A function whose prototype gives it another name for the linker is listed under
+    that name too, from the prototype on, so that a comment above the prototype counts."""
     found = {}
     for m in DEFINITION.finditer(text):
         depth, i = 0, m.end() - 1
@@ -70,6 +76,9 @@ def definitions(text):
         # A file may define a function twice, in the two halves of an #if. Keep the last: by
         # this project's habit the compiled half comes second (#ifndef ... #else).
         found[m[1]] = (m.start(), i)
+    for m in LABELLED.finditer(text):
+        if m[1] in found and m[2] not in found:
+            found[m[2]] = (min(m.start(), found[m[1]][0]), found[m[1]][1])
     return found
 
 

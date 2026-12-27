@@ -104,6 +104,21 @@ class Measure(unittest.TestCase):
         odd = FILE.replace("weapon[2] = frames;", "weapon[2] = '{';")
         self.assertIn("func_80013333", polish.definitions(odd))
 
+    def test_a_function_named_for_the_linker_by_its_prototype_is_found_under_that_name(self):
+        text = (
+            "/* Turns the player toward the one direction that is held. */\n"
+            's32 func_80042044_value(PL_WORK* pl, s32 a1) __asm__("func_80042044");\n'
+            "\n"
+            "s32 func_80042044_value(PL_WORK* pl, s32 a1) {\n"
+            "    return a1;\n"
+            "}\n"
+        )
+        found = polish.definitions(text)
+        self.assertEqual(found["func_80042044"], (text.index("s32 func"), len(text) - 1))
+        self.assertEqual(polish.debts(text, "func_80042044"), ["address name"])
+        renamed = text.replace('"func_80042044"', '"Pl_turn_held"')
+        self.assertEqual(polish.debts(renamed, "Pl_turn_held"), [])
+
     def test_debts(self):
         self.assertEqual(
             polish.debts(FILE, "func_80011111"),
