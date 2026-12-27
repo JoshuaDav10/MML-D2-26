@@ -1,27 +1,29 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Runs the three-step spawner: creates sixteen effects, advances a colour cycle on a timer, then restarts. */
+/* The title screen's actor show: makes sixteen actors of script set work+8, after
+   300 frames closes all actors and moves to the next of nine sets, and starts
+   again once no fade runs and the title state work[0] is 4, 5 or 6. */
 void func_80015428(u8 *work)
 {
     extern s16 D_80098A72;
     extern u8 *Actor_alloc();
     extern void Obj_work_flag_change();
     s32 i;
-    u8 *obj;
+    u8 *actor;
 
     switch (*(s16 *)(work + 0xA)) {
     case 0:
         if (D_80098A72 == 0) {
             for (i = 0; i < 0x10; i++) {
-                obj = Actor_alloc();
-                if (obj != 0) {
-                    obj[0] = 1;
-                    obj[3] = i;
-                    obj[2] = 0;
-                    *(s16 *)(obj + 4) = 0;
-                    *(s32 *)(obj + 0xC) = 0;
-                    obj[0xC] = *(u16 *)(work + 8);
+                actor = Actor_alloc();
+                if (actor != 0) {
+                    actor[0] = 1;
+                    actor[3] = i;
+                    actor[2] = 0;
+                    *(s16 *)(actor + 4) = 0;
+                    *(s32 *)(actor + 0xC) = 0;
+                    actor[0xC] = *(u16 *)(work + 8);
                 }
             }
             *(s16 *)(work + 6) = 0x12C;

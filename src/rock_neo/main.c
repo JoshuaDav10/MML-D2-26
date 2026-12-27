@@ -83,7 +83,9 @@ extern u32 D_800A4D40[2][0x1000];
 extern s32 D_800D9BCC;
 extern s32 D_800D9BD0;
 
-/* Program entry point: initialises the system, then runs the frame loop forever. */
+/* Program entry: sets up the system, starts the boot task, then loops. Each pass waits for the set
+   number of vsyncs, shows the last frame, reads the pads, swaps buffers, runs the tasks, then the
+   sound, CD, debug text, message and screen effect steps, the fade tile and the palette upload. */
 void main(void) {
     s32 buf;
 
@@ -162,7 +164,9 @@ extern s16 D_800BAEB0[];
 extern s16 D_800BBCF8[];
 extern s32 D_80098824;
 
-/* Initialises the hardware, pads, display buffers and the sine and cosine tables. */
+/* One-time setup: CD, graphics and geometry, three cleared areas from the pad records on, pads,
+   memory card events, sound, display buffers, task slots, 64-entry cosine and sine tables, and the
+   debug text. */
 void idk_Init_system_maybe(void) {
     s32 i;
 
@@ -200,6 +204,8 @@ void idk_Init_system_maybe(void) {
     func_8002037C();
 }
 
+/* Sets up the two 320x240 display and drawing buffers, one above the other in video memory, each
+   drawing where the other one is shown. */
 void func_800120A8(void) {
     SetDefDrawEnv(&D_800C0C48[0].draw, 0, 0, 320, 240);
     SetDefDispEnv(&D_800C0C48[0].disp, 0, 256, 320, 240);
@@ -209,51 +215,56 @@ void func_800120A8(void) {
     func_8001215C((u8 *)&D_800C0C48[1]);
 }
 
-void func_8001215C(u8 *x) {
-    ClearOTagR((unsigned long *)(x + 0x70), 8);
-    *(u16 *)(x + 0xA) = 0;
-    x[0x2A] = 0;
-    x[0x2B] = 0;
-    x[0x2C] = 1;
-    x[0x2D] = 0;
-    x[0x2E] = 0;
-    x[0x2F] = 0;
+/* Finishes one display buffer: empties its 8-entry ordering table, sets the screen offset to 0 and
+   has drawing clear the area to black. */
+void func_8001215C(u8 *buffer) {
+    ClearOTagR((unsigned long *)(buffer + 0x70), 8);
+    *(u16 *)(buffer + 0xA) = 0;
+    buffer[0x2A] = 0;
+    buffer[0x2B] = 0;
+    buffer[0x2C] = 1;
+    buffer[0x2D] = 0;
+    buffer[0x2E] = 0;
+    buffer[0x2F] = 0;
 }
 
-void func_800121AC(u8 *x) {
-    s32 t;
+/* Turns one port's raw pad bytes into held, newly pressed and released buttons, then updates the
+   double taps. The meaning of the flags at 0x25 and 0x36 is unknown. */
+void func_800121AC(u8 *pad) {
+    s32 previous;
 
-    if (x[0] == 0xFF) {
-        x[0x24] = 0xFF;
-        x[0x25] = 0;
-        *(u16 *)(x + 0x26) = 0;
-        *(s32 *)(x + 0x30) = 0;
-        *(s32 *)(x + 0x28) = 0;
+    if (pad[0] == 0xFF) {
+        pad[0x24] = 0xFF;
+        pad[0x25] = 0;
+        *(u16 *)(pad + 0x26) = 0;
+        *(s32 *)(pad + 0x30) = 0;
+        *(s32 *)(pad + 0x28) = 0;
         return;
     }
 
-    x[0x24] = x[1] >> 4;
-    *(u16 *)(x + 0x28) = *(u16 *)(x + 0x26);
-    *(s32 *)(x + 0x30) = *(s32 *)(x + 4);
-    *(u16 *)(x + 0x26) = ~*(u16 *)(x + 2);
-    *(u16 *)(x + 0x2A) = *(u16 *)(x + 0x26) & ~*(u16 *)(x + 0x28);
-    *(u16 *)(x + 0x2C) = *(u16 *)(x + 0x28) & ~*(u16 *)(x + 0x26);
-    func_800122D0((s32)x);
+    pad[0x24] = pad[1] >> 4;
+    *(u16 *)(pad + 0x28) = *(u16 *)(pad + 0x26);
+    *(s32 *)(pad + 0x30) = *(s32 *)(pad + 4);
+    *(u16 *)(pad + 0x26) = ~*(u16 *)(pad + 2);
+    *(u16 *)(pad + 0x2A) = *(u16 *)(pad + 0x26) & ~*(u16 *)(pad + 0x28);
+    *(u16 *)(pad + 0x2C) = *(u16 *)(pad + 0x28) & ~*(u16 *)(pad + 0x26);
+    func_800122D0((s32)pad);
 
-    if ((x[0x25] & 3) == 1) {
-        x[0x36] = 1;
+    if ((pad[0x25] & 3) == 1) {
+        pad[0x36] = 1;
     }
-    if ((x[0x25] & 3) == 2) {
-        x[0x36] = 0;
+    if ((pad[0x25] & 3) == 2) {
+        pad[0x36] = 0;
     }
-    t = (x[0x25] & 1) << 1;
-    x[0x25] = (x[0x25] & 0xFD) | t;
+    previous = (pad[0x25] & 1) << 1;
+    pad[0x25] = (pad[0x25] & 0xFD) | previous;
 }
 
 void func_800121AC(u8 *);
 extern u8 D_800C0C00[];
 extern u8 D_800C0D68[];
 
+/* Updates the two pad records, port 1 and port 2. */
 void func_80012298(void) {
     func_800121AC(D_800C0C00);
     func_800121AC(D_800C0D68);
@@ -261,44 +272,48 @@ void func_80012298(void) {
 
 void func_80012350(s32, s32, s32);
 
-void func_800122D0(s32 p) {
-    func_80012350(p, 0x10, 0);
-    func_80012350(p, 0x40, 1);
-    func_80012350(p, 0x80, 2);
-    func_80012350(p, 0x20, 3);
-    func_80012350(p, 0x400, 4);
-    func_80012350(p, 0x800, 5);
+/* Looks for a double tap on each of up, down, left, right, L1 and R1 of one pad record. */
+void func_800122D0(s32 pad) {
+    func_80012350(pad, 0x10, 0);
+    func_80012350(pad, 0x40, 1);
+    func_80012350(pad, 0x80, 2);
+    func_80012350(pad, 0x20, 3);
+    func_80012350(pad, 0x400, 4);
+    func_80012350(pad, 0x800, 5);
 }
 
-void func_80012350(s32 p, s32 mask, s32 idx) {
-    u8 v;
-    u8 c;
+/* Double-tap step for one button: a second press within the next few calls sets its bit in the pad
+   record's double-tap word for one call. Each button has a state byte and a timer. */
+void func_80012350(s32 pad, s32 button, s32 slot) {
+    u8 state;
+    u8 timer;
 
-    if ((*(u16 *)(p + 0x2E) & mask) == 0 && (*(u16 *)(p + 0x2A) & mask) == mask) {
-        v = *(u8 *)(p + idx + 0x38);
-        *(u8 *)(p + idx + 0x40) = 0;
-        if (v == 0) {
-            *(u8 *)(p + idx + 0x38) = 1;
+    if ((*(u16 *)(pad + 0x2E) & button) == 0 && (*(u16 *)(pad + 0x2A) & button) == button) {
+        state = *(u8 *)(pad + slot + 0x38);
+        *(u8 *)(pad + slot + 0x40) = 0;
+        if (state == 0) {
+            *(u8 *)(pad + slot + 0x38) = 1;
         } else {
-            *(u8 *)(p + idx + 0x38) = 2;
-            *(u16 *)(p + 0x2E) |= mask;
+            *(u8 *)(pad + slot + 0x38) = 2;
+            *(u16 *)(pad + 0x2E) |= button;
         }
     } else {
-        v = *(u8 *)(p + idx + 0x38);
-        if (v != 0) {
-            if (v != 2) {
-                c = *(u8 *)(p + idx + 0x40);
-                *(u8 *)(p + idx + 0x40) = c + 1;
-                if (c < 6) {
+        state = *(u8 *)(pad + slot + 0x38);
+        if (state != 0) {
+            if (state != 2) {
+                timer = *(u8 *)(pad + slot + 0x40);
+                *(u8 *)(pad + slot + 0x40) = timer + 1;
+                if (timer < 6) {
                     return;
                 }
             }
-            *(u8 *)(p + idx + 0x38) = 0;
-            *(u16 *)(p + 0x2E) &= ~mask;
+            *(u8 *)(pad + slot + 0x38) = 0;
+            *(u16 *)(pad + 0x2E) &= ~button;
         }
     }
 }
 
+/* Vsync callback: counts vsyncs; the main loop waits on the count and clears it. */
 s32 vsync_cb(void) {
     idk_framecounter_maybe += 1;
     return idk_framecounter_maybe;
@@ -308,14 +323,17 @@ extern u16 D_800C0C26; // joy pad word, lui-accessed
 extern u16 D_800C0D8E;
 extern s32 D_80097864; // sdata ($gp)
 
+/* Debug switch: with L1, L2, R1 and R2 held on pad 1, circle on pad 2 flips D_80097864, which makes
+   the main loop hit a break instruction. It tests held buttons, so it flips on every call while they
+   are down. Nothing in the main program calls this. */
 void func_80012424(void) {
     if ((D_800C0C26 & 0xF00) == 0xF00 && (D_800C0D8E & 0x2000)) {
         D_80097864 ^= 1;
     }
 }
 
-/* Exception handler: shows the exception's name, the saved registers and a
-   memory viewer on screen, and never returns. */
+/* Exception handler: shows the exception's name, the saved registers and a memory viewer on screen,
+   and never returns. Pad 2 changes the page and picks main RAM or the scratchpad. */
 long func_8001246C(void) {
     typedef struct {
         u8 column;       /* 0x0 */
@@ -450,6 +468,7 @@ long func_8001246C(void) {
     }
 }
 
+/* Installs the exception screen as the handler of the processor exception event. */
 void func_80012938(void) {
     func_8007FF70();
     D_800988D8 = OpenEvent(0xF0000010, 0x1000, 0x1000, func_8001246C);
@@ -457,20 +476,17 @@ void func_80012938(void) {
     func_8007FF80();
 }
 
-/* Debug memory-viewer address stepper. The pad modifier bits pick a step
-   size; D-pad left/right (0x10 / 0x40) move *p by step*8. The new address is
-   then range-checked against main RAM (0x80000000..0x801FFF80) or scratchpad
-   (0x1F800000..0x1F800380), matching the sign of the old address, and rolled
-   back when it leaves the region. */
-void func_80012988(s32 *p) {
+/* Moves the debug memory viewer's address with pad 2: up and down step it by 8 times 1, 0x10, 0x100
+   or 0x1000 (square, cross, circle). A step out of main RAM or the scratchpad is undone. */
+void func_80012988(s32 *address) {
     u8 unused[8];
-    s32 orig;
+    s32 start;
     s32 step;
     u16 keys;
-    u32 lo;
+    u32 below;
 
     keys = D_800C0D8E_a[0];
-    orig = *p;
+    start = *address;
     step = 1;
     if (keys & 0x8000) {
         step = 0x10;
@@ -482,27 +498,27 @@ void func_80012988(s32 *p) {
         step = 0x1000;
     }
     if (keys & 0x10) {
-        *p = orig - (step * 8);
+        *address = start - (step * 8);
     }
     if (D_800C0D8E_a[0] & 0x40) {
-        *p += step * 8;
+        *address += step * 8;
     }
-    lo = 0x7FFFFFFF;
-    if (orig < 0) {
-        if ((u32)*p > lo) {
-            if ((u32)*p <= 0x801FFF80) {
+    below = 0x7FFFFFFF;
+    if (start < 0) {
+        if ((u32)*address > below) {
+            if ((u32)*address <= 0x801FFF80) {
                 return;
             }
         }
     } else {
-        lo = 0x1F7FFFFF;
-        if ((u32)*p > lo) {
-            if ((u32)*p <= 0x1F800380) {
+        below = 0x1F7FFFFF;
+        if ((u32)*address > below) {
+            if ((u32)*address <= 0x1F800380) {
                 return;
             }
         }
     }
-    *p = orig;
+    *address = start;
 }
 
 void func_8001FE38(s32, void*, ...);
@@ -511,7 +527,7 @@ extern u8 D_800979AC[];
 extern u8 D_800979BC[];
 extern u8 D_800987D4;
 
-/* Prints a sixteen-row hex dump of a buffer as words, halfwords or bytes. */
+/* Prints sixteen rows of 8 bytes from an address as words (mode 0), halfwords (1) or bytes (2). */
 void func_80012A5C(u8* data, u32 mode) {
     u32 i;
 
@@ -540,16 +556,10 @@ void func_80012A5C(u8* data, u32 mode) {
     }
 }
 
-/* Thread-slot table init: 4 slots of 0x80 at 0x801F8100.
-   ktab = the PSX kernel "table of tables" at 0x100; ktab[4] (= *(u32*)0x110)
-   is the TCB table base, TCBs are 0xC0 bytes, +0x78 is reg[gp] and +0x94 is
-   reg[SR].  Slot i gets TCB[i+1], a 0x400 stack at 0x801FEC00+0x400*i, the
-   current gp, and SR = 0x40000404 (CU2 | IM2 | IEp).
-   q is the 0x801F8170 (= slot+0x70) cursor the original addresses the slot
-   through; its accesses must be volatile -- that is what keeps them off a
-   strength-reduced giv (so all four land on one +0x70-based register) and
-   what forces the +0x0C reload right after the +0x0C store.  Raw constant
-   pointers (not the D_801F81xx externs) are required for the lui/ori pairs. */
+/* Sets up the four task slots at 0x801F8100 (each a kernel thread block, a 0x400 byte stack, gp and
+   status word), copies the nine task functions to 0x801F8000 and makes slot 0 the current one.
+   For the match: q (slot + 0x70) is volatile so every access goes through one register and 0x0C is
+   read back after its store; raw constant addresses give the lui/ori pairs. */
 void func_80012BC4(void) {
     u32 *ktab = (u32 *)0x100;
     u32 gp;
@@ -597,7 +607,8 @@ void StopCallback(void);
 #include "stage_task_slot.h"
 #define CUR_TASK (*(TaskSlot**)0x801F8300)
 
-/* Walks the task slots and restarts or closes the ones that asked for it. */
+/* The scheduler: runs each task slot in turn until it gives the processor back. A sleeping task
+   counts down first; a task that asked to chain gets a new thread at its new routine. */
 void func_80012C80(void) {
     D_801F8300 = (u16*)0x801F8100;
     do {
@@ -631,23 +642,26 @@ void func_80012C80(void) {
     } while ((u32)++CUR_TASK <= 0x801F82FF);
 }
 
-void func_80012E10(s32 n, s32 fn) {
-    u16 *p;
+/* Starts a task: opens a thread at `entry` for slot `slot` and marks it to run. */
+void func_80012E10(s32 slot, s32 entry) {
+    u16 *state;
 
     func_8007FF70();
-    p = (u16 *)(0x801F8100 + (n << 7));
-    D_801F8108[n << 5] = OpenTh((long (*)())fn, D_801F8110[n << 5], D_801F8144[n << 5]);
+    state = (u16 *)(0x801F8100 + (slot << 7));
+    D_801F8108[slot << 5] = OpenTh((long (*)())entry, D_801F8110[slot << 5], D_801F8144[slot << 5]);
     func_8007FF80();
-    *p = 2;
+    *state = 2;
 }
 
-s32 func_80012E98(s32 arg0) {
-    u16 *p = D_801F8300;
-    p[1] = arg0;
-    p[0] = 1;
+/* Puts the current task to sleep for `frames` passes of the main loop and hands the processor back. */
+s32 func_80012E98(s32 frames) {
+    u16 *task = D_801F8300;
+    task[1] = frames;
+    task[0] = 1;
     ChangeTh(0xFF000000);
 }
 
+/* Ends the current task: frees its slot, closes its thread and hands the processor back. */
 void func_80012ECC(void) {
     u16 **q = (u16 **)0x801F8300;
     **q = 0;
@@ -657,75 +671,87 @@ void func_80012ECC(void) {
     ChangeTh(0xFF000000);
 }
 
-void func_80012F24(s32 n) {
-    D_801F8100[n << 6] = 0;
+/* Ends the task in slot `slot`: frees the slot and closes its thread, without yielding. */
+void func_80012F24(s32 slot) {
+    D_801F8100[slot << 6] = 0;
     func_8007FF70();
-    CloseTh(D_801F8108[n << 5]);
+    CloseTh(D_801F8108[slot << 5]);
     func_8007FF80();
 }
 
-void func_80012F78(s32 arg0) {
-    D_80098158 = arg0;
+/* Replaces the current task's routine with `entry`: yields, and the scheduler closes this thread and
+   opens a new one there on the same stack. The caller is never resumed. */
+void func_80012F78(s32 entry) {
+    D_80098158 = entry;
     D_800979D8 = 1;
     ChangeTh(0xFF000000);
 }
 
-void func_80012FA4(s32 arg0) {
-    u16 *p = (u16 *)(0x801F8100 + (arg0 << 7));
-    *p |= 0x40;
+/* Pauses a task: with bit 0x40 set, a new or sleeping slot no longer matches in the scheduler.
+   A slot in state 0x7F has the bit already and is not affected. */
+void func_80012FA4(s32 slot) {
+    u16 *state = (u16 *)(0x801F8100 + (slot << 7));
+    *state |= 0x40;
 }
 
-void func_80012FC8(s32 arg0) {
-    u16 *p = (u16 *)(0x801F8100 + (arg0 << 7));
-    *p &= 0xFFBF;
+/* Clears the pause bit of a task slot. */
+void func_80012FC8(s32 slot) {
+    u16 *state = (u16 *)(0x801F8100 + (slot << 7));
+    *state &= 0xFFBF;
 }
 
-void func_80012FEC(s32 n, char *name) {
-    s32 fd;
-    u8 buf[0x10];
-    u8 *p;
+/* Loads a PlayStation executable from the development PC (PCopen) and starts it as the task in
+   slot `slot`. Only the task function table points at it; a left-over of development. */
+void func_80012FEC(s32 slot, char *name) {
+    s32 file;
+    u8 id[0x10];
+    u8 *dest;
 
-    fd = PCopen(name, 0, 0);
-    PCread(fd, buf, 0x10);
-    PCread(fd, (u8 *)(0x801F8114 + (n << 7)), 0x3C);
-    PCread(fd, D_801F811C[n << 5], 0x7B4);
-    /* same slot as D_801F811C[n << 5]; the distinct expression keeps cc1
+    file = PCopen(name, 0, 0);
+    PCread(file, id, 0x10);
+    PCread(file, (u8 *)(0x801F8114 + (slot << 7)), 0x3C);
+    PCread(file, D_801F811C[slot << 5], 0x7B4);
+    /* same slot as D_801F811C[slot << 5]; the distinct expression keeps cc1
        from CSEing the address, so both loads stay in $at-indexed form and
        the reloc resolves to identical bytes */
-    p = ((u8 **)D_801F8114)[(n << 5) + 2];
-    while (PCread(fd, p, 0x800) == 0x800) {
-        p += 0x800;
+    dest = ((u8 **)D_801F8114)[(slot << 5) + 2];
+    while (PCread(file, dest, 0x800) == 0x800) {
+        dest += 0x800;
     }
-    func_8007699C(fd);
+    func_8007699C(file);
     FlushCache();
-    func_80012E10(n, D_801F8114[n << 5]);
+    func_80012E10(slot, D_801F8114[slot << 5]);
 }
 
+/* Loads a PlayStation executable from the development PC and chains the current task into it.
+   Only the task function table points at it. */
 void func_800130D0(char *name) {
-    s32 fd;
-    u8 buf[0x10];
-    u8 *p;
-    u8 **q;
+    s32 file;
+    u8 id[0x10];
+    u8 *dest;
+    u8 **current;
 
-    fd = PCopen(name, 0, 0);
-    PCread(fd, buf, 0x10);
+    file = PCopen(name, 0, 0);
+    PCread(file, id, 0x10);
     /* the raw-constant pointer (lui/ori) must be materialized HERE, not in the
        declaration's initializer -- an initializer hoists the lui/ori pair into
        the prologue ahead of the PCopen argument setup (12 hard mismatches). */
-    q = (u8 **)0x801F8300;
-    PCread(fd, *q + 0x14, 0x3C);
-    PCread(fd, ((u8 **)*q)[7], 0x7B4);
-    p = ((u8 **)*q)[7];
-    while (PCread(fd, p, 0x800) == 0x800) {
-        p += 0x800;
+    current = (u8 **)0x801F8300;
+    PCread(file, *current + 0x14, 0x3C);
+    PCread(file, ((u8 **)*current)[7], 0x7B4);
+    dest = ((u8 **)*current)[7];
+    while (PCread(file, dest, 0x800) == 0x800) {
+        dest += 0x800;
     }
-    func_8007699C(fd);
+    func_8007699C(file);
     FlushCache();
     /* symbol form (%hi/%lo), unlike the raw constant above -- same split as
        func_80012E98 vs func_80012ECC in this file. */
     func_80012F78(*(s32 *)((u8 *)D_801F8300 + 0x14));
 }
 
+/* Zeroes bytes 0x60-0x6F and 0x71-0x80 of the current task slot. The last byte is the first of the
+   next slot. No caller found in the main program. */
 void func_8001319C(void) {
     s32 i;
 
@@ -739,6 +765,9 @@ void func_8001319C(void) {
     }
 }
 
+/* The first task: runs the boot step table, one step a frame. Step 0 is func_8001326C; step 1
+   (func_800133D8) replaces this task with the title task, so step 2, an empty function, is not
+   reached. */
 void func_800131FC(void) {
     D_80098B1C = 0;
     D_80098B1D = 0;
@@ -748,20 +777,22 @@ void func_800131FC(void) {
     }
 }
 
-void func_8001326C(u8* arg0) {
-    unkst_80098A28* var_s0;
-    u32 var_s2;
+/* Boot step 0: turns the display on, prepares the two full-screen fade tiles, sets up text, screen
+   effects and the card menu, loads INIT_DAT.BIN, clears some game work and goes to the next step. */
+void func_8001326C(u8* step) {
+    unkst_80098A28* tile;
+    u32 i;
 
     SetDispMask(1);
-    var_s0 = &D_80098A28;
-    for (var_s2 = 0; var_s2 < 2; var_s2++) {
-        var_s0[var_s2].unk3 = 3;
-        var_s0[var_s2].unk7 = 98;
-        var_s0[var_s2].unkC = 320;
-        var_s0[var_s2].unk8 = 0;
-        var_s0[var_s2].unkA = 0;
-        var_s0[var_s2].unkE = 240;
-        SetDrawMode(&D_80098A10[var_s2], 0, 0, GetTPage(2, 2, 0, 0), 0);
+    tile = &D_80098A28;
+    for (i = 0; i < 2; i++) {
+        tile[i].unk3 = 3;
+        tile[i].unk7 = 98;
+        tile[i].unkC = 320;
+        tile[i].unk8 = 0;
+        tile[i].unkA = 0;
+        tile[i].unkE = 240;
+        SetDrawMode(&D_80098A10[i], 0, 0, GetTPage(2, 2, 0, 0), 0);
     }
     func_80063EF0();
     func_80053788();
@@ -781,5 +812,5 @@ void func_8001326C(u8* arg0) {
     Game_work.x72 = -1;
     Game_work.x74 = -1;
     Game_work.x76 = -1;
-    *arg0 += 1;
+    *step += 1;
 }

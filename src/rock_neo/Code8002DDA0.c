@@ -1,11 +1,13 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Returns the last three words of one sixteen-byte record as an unaligned value. */
 typedef struct {
     u8 bytes[12];
 } Record_8002DDA0;
 
+/* Returns the last three words of 16-byte record `index` of a table; func_8002DE34 writes them.
+   No caller has been found. If the record is a face, as in Light_bake_faces, these words hold its
+   packed corners. */
 Record_8002DDA0 func_8002DDA0(s32 table, s32 index) {
     Record_8002DDA0 record;
     s32 *entry = (s32 *)(index * 0x10 + table);

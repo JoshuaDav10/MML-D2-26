@@ -65,6 +65,8 @@ extern s32 Code800133D8_work[3];
 void func_80012F78(void (*)());
 void func_80013420();
 
+/* Boot step 1 (table D_80080894): clears the title screen's 12 bytes of work and
+ * replaces the current task with the title task. */
 void func_800133D8(void) {
     Code800133D8_work[0] = 0;
     Code800133D8_work[1] = 0;
@@ -72,9 +74,13 @@ void func_800133D8(void) {
     func_80012F78(func_80013420);
 }
 
+/* An empty function: boot step 2 of D_80080894, never reached because step 1
+ * replaces the boot task. */
 void func_80013418(void) {}
 
-/* Title screen task: sets the screen up, then runs one state routine per frame. */
+/* The title screen task: loads what it needs, then each frame runs the routine
+ * of state work[0]. Start or cross on the title picture (state 2) opens the menu
+ * (state 4). The write to word 3 clears work[0xC], the menu cursor. */
 void func_80013420(void) {
     extern void (*Code800133D8_main_tbl[])();
     extern u16 D_800C0C2A;
@@ -118,7 +124,9 @@ void func_80013420(void) {
 
 void func_800155A4(void);
 
-/* Flips the demo toggle and picks the matching stage to load. */
+/* Title state 0: starts the game task on a demonstration scene, stage 1 and stage
+ * 7 by turns, with bit 0x80 of Game_work.x82 set. The scene (ST01, ST07) clears
+ * that bit when it ends and comes back to the title task in state 1. */
 void func_80013578(u8 *work) {
     if ((work[3] ^= 1) != 0) {
         Game_work.stage_no = 1;
@@ -131,8 +139,11 @@ void func_80013578(u8 *work) {
     func_80012F78(func_800155A4);
 }
 
-void func_800135DC(GAME_WORK* arg0) {
-    switch (arg0->x1) {
+/* Title state 1: once no fade is running, loads the scene behind the title,
+ * then starts a fade in and goes to step 1 of state 2. The title's work is
+ * passed as a GAME_WORK, whose first two bytes are state and step. */
+void func_800135DC(GAME_WORK* title) {
+    switch (title->x1) {
     case 0:
         if (D_80098A72 == 0) {
             D_80098810 = 1;
@@ -142,21 +153,22 @@ void func_800135DC(GAME_WORK* arg0) {
             func_8002CFA4();
             Area_look_load(D_800808D0, D_800808A8);
             *(u8**)0x1F800058 = D_800808A4;
-            arg0->x1++;
+            title->x1++;
         }
         break;
     case 1:
         D_80098810 = 0;
-        arg0->xA = 0;
-        func_80015428(arg0);
+        title->xA = 0;
+        func_80015428(title);
         func_80017C30(2);
-        arg0->routine_0 = 2;
-        arg0->x1 = 1;
+        title->routine_0 = 2;
+        title->x1 = 1;
         break;
     }
 }
 
-/* Runs the opening notice screen: waits for the fade, shows the picture for 0x384 frames, then fades out. */
+/* Title state 2, the title picture with its two prompt lines: fades in, waits
+ * 0x384 frames, fades out and moves to state 3, which leads to the demo. */
 void func_800136B8(s8 *work) {
     s32 MojiTaskKill();
     void func_80013F60(GAME_WORK *);
@@ -197,7 +209,8 @@ void func_800136B8(s8 *work) {
     }
 }
 
-/* Resets the frame state and links this frame's ordering table into the draw list. */
+/* Runs and draws one frame of the 3D scene behind the title, with the stack in
+ * the scratchpad, and links its ordering table into the screen's. */
 void func_800137D4(void) {
     s32 length = 0x1000;
 
@@ -210,12 +223,15 @@ void func_800137D4(void) {
     addPrims(&D_80098934->x70[4], &D_800A4D40[*(u8 *)0x1F800000][length - 1], D_800A4D40[*(u8 *)0x1F800000]);
 }
 
-void func_80013890(u8 *arg0) {
-    arg0[0] = 0;
-    arg0[1] = 0;
+/* Title state 3: back to state 0, step 0. */
+void func_80013890(u8 *work) {
+    work[0] = 0;
+    work[1] = 0;
 }
 
-/* Runs the title menu: moves the cursor, changes the difficulty and starts the chosen entry. */
+/* Title state 4, the menu: up and down move the cursor, left and right change
+ * the difficulty (x5B) on the fourth entry, triangle goes back to the title
+ * picture. Entries: new game, load, options, and the difficulty once unlocked. */
 void func_8001389C(s8 *work) {
     extern u16 D_800C0C2A;
     s32 MojiTaskKill();
@@ -334,7 +350,9 @@ void func_8001389C(s8 *work) {
     }
 }
 
-/* Leaves the title menu for the game: waits for the fade, reads the memory card, then starts the game task or the next screen. */
+/* Title state 5, loading a game: runs the menu handler of func_800665FC until
+ * it reports done, then starts the game if Game_work.x82 is 1 (a save was
+ * loaded, a guess), else returns to the title menu. */
 void func_80013CA0(s8 *work) {
     extern u16 D_800C0C2A;
     extern u16 D_800C0C26;
@@ -398,7 +416,10 @@ void func_800137D4(void);
 void func_80013FB8(void);
 void func_8001456C(s32);
 
-/* Runs the message screen: draws it, shows the text and waits for a button. */
+/* Title state 6, the options: runs the message at D_8008CB64, whose text is the
+ * Options menu (Turn, Free Look, Sound, Map, Lock-On, Close), until Start is
+ * pressed or Moji_flag bit 0x40000000 is set (the text is done, a guess), then
+ * returns to the title menu. */
 void func_80013E0C(s8 *work) {
     switch (work[1]) {
     case 0:
@@ -431,22 +452,25 @@ void func_80013E0C(s8 *work) {
     Sub_screen_back_ground_set();
 }
 
-void func_80013F60(GAME_WORK* arg0) {
+/* Moves to the next step once no screen fade is running. */
+void func_80013F60(GAME_WORK* title) {
     if (D_80098A72 == 0) {
-        arg0->x1++;
+        title->x1++;
     }
 }
 
-void func_80013F8C(GAME_WORK* arg0) {
+/* Once no screen fade is running, moves to the next state at step 0. */
+void func_80013F8C(GAME_WORK* title) {
     if (D_80098A72 == 0) {
-        arg0->routine_0++;
-        arg0->x1 = 0;
+        title->routine_0++;
+        title->x1 = 0;
     }
 }
 
 extern u8 D_800A4F50[];
 
-/* Draws the title-screen backdrop: a banner, two half-screen pictures and shaded bands. */
+/* Draws the title picture (the logo at the top, a mirrored two-half background
+ * and two shaded bands below), then runs the scene behind it (func_800137D4). */
 void func_80013FB8(void) {
     POLY_FT4 *p;
     POLY_G4 *q;
@@ -597,7 +621,8 @@ void func_80013FB8(void) {
     func_800137D4();
 }
 
-/* Adds the two button prompt sprites to the ordering table. */
+/* Draws the two lines of picture text at the bottom of the title screen
+ * (probably the start prompt and the copyright line). */
 void func_80014394(void) {
     POLY_FT4 *p = *(POLY_FT4 **)0x1F800070;
 
@@ -657,7 +682,9 @@ void func_80014394(void) {
 }
 
 #define BOX ((POLY_F4 *)p)
-/* Draws the title menu: three entries, the difficulty entry once it is unlocked, and the box behind them. */
+/* Draws the title menu: three entries (the selected one in another palette),
+ * the difficulty entry once difficultyUnlocked[0] is set, and a half
+ * transparent black box behind them. */
 void func_8001456C(s32 selected) {
     POLY_FT4 *p = *(POLY_FT4 **)0x1F800070;
     s32 row;

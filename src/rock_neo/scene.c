@@ -601,35 +601,37 @@ extern s32 D_800BC7E8;
 void func_80038324(StageVec4 *, s16, s16, s16);
 void func_800384A4(StageVec4 *, StageVec4 *);
 
-/* Places the view for the scripted camera: the eye is either its own position
- * plus the origin, or an actor's position plus an offset; it then looks along
- * its angles, or at the target when the look-at byte is set. */
+/* Places the view for the scripted camera. The point looked at is either its own
+ * position (0x10) plus the origin, or an actor's position plus an offset. The
+ * camera stands away from it by a heading, pitch and distance (0x40, 0x44, 0x48)
+ * or, when byte 8 is set, at the point at 0x70 plus the origin. With a distance
+ * near 0, which some stages set, it stands at the point at 0x10 itself. */
 void Sce_camera_apply(void) {
     u8 *camera = &D_800BC730;
-    StageVec4 eye;
     StageVec4 target;
+    StageVec4 eye;
 
     if (D_800BC733 == 0) {
-        eye.x = (D_800BC740 + D_800BC7D0) >> 16;
-        eye.y = (D_800BC744 + D_800BC7D4) >> 16;
-        eye.z = (D_800BC748 + D_800BC7D8) >> 16;
+        target.x = (D_800BC740 + D_800BC7D0) >> 16;
+        target.y = (D_800BC744 + D_800BC7D4) >> 16;
+        target.z = (D_800BC748 + D_800BC7D8) >> 16;
     } else {
         u8 *actor = Scene_work.x24[D_800BC739];
 
         D_800BC740 = *(s32 *)(actor + 0x1C) + D_800BC7E0;
         D_800BC744 = *(s32 *)(actor + 0x20) + D_800BC7E4;
         D_800BC748 = *(s32 *)(actor + 0x24) + D_800BC7E8;
-        eye.x = D_800BC740 >> 16;
-        eye.y = D_800BC744 >> 16;
-        eye.z = D_800BC748 >> 16;
+        target.x = D_800BC740 >> 16;
+        target.y = D_800BC744 >> 16;
+        target.z = D_800BC748 >> 16;
     }
     if (camera[8] == 0) {
-        func_80038324(&eye, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
+        func_80038324(&target, *(s16 *)(camera + 0x4A), *(s16 *)(camera + 0x42), *(s16 *)(camera + 0x46));
     } else {
-        target.x = (*(s32 *)(camera + 0x70) + *(s32 *)(camera + 0xA0)) >> 16;
-        target.y = (*(s32 *)(camera + 0x74) + *(s32 *)(camera + 0xA4)) >> 16;
-        target.z = (*(s32 *)(camera + 0x78) + *(s32 *)(camera + 0xA8)) >> 16;
-        func_800384A4(&eye, &target);
+        eye.x = (*(s32 *)(camera + 0x70) + *(s32 *)(camera + 0xA0)) >> 16;
+        eye.y = (*(s32 *)(camera + 0x74) + *(s32 *)(camera + 0xA4)) >> 16;
+        eye.z = (*(s32 *)(camera + 0x78) + *(s32 *)(camera + 0xA8)) >> 16;
+        func_800384A4(&target, &eye);
     }
 }
 
@@ -653,8 +655,8 @@ extern s32 D_800BC7B8;
 void func_800398E0(s32);
 
 /* Takes the camera over for a scene: (x, y, z) becomes the origin the scene's
- * camera works from, eye and angles start from the current view, all speeds
- * are zeroed. */
+ * camera works from; the point looked at, heading, pitch and distance start from
+ * the game camera's; all speeds are zeroed. */
 void Sce_camera_start(s16 x, s16 y, s16 z) {
     D_800BC7D0 = x << 16;
     D_800A395C = 3;
@@ -673,14 +675,15 @@ void Sce_camera_start(s16 x, s16 y, s16 z) {
     func_800398E0(0);
 }
 
-/* Sets the scripted camera's eye position. No caller found in the C source. */
+/* Sets the point the scripted camera looks at. No caller found in the C source. */
 void Sce_camera_eye_set(s32 x, s32 y, s32 z) {
     D_800BC740 = x << 16;
     D_800BC744 = y << 16;
     D_800BC748 = z << 16;
 }
 
-/* Sets the scripted camera's three angles. No caller found in the C source. */
+/* Sets how the scripted camera stands to the point it looks at: x is the heading,
+ * y the pitch and z the distance. No caller found in the C source. */
 void Sce_camera_angle_set(s32 x, s32 y, s32 z) {
     D_800BC770 = x << 16;
     D_800BC774 = y << 16;
@@ -810,8 +813,8 @@ void Sce_actor_spawn_unslotted(u8 *entry) {
 }
 
 /* Once a frame in a scene: runs the camera script until a command has to wait
- * (on the scene, shot or part clock), then adds the camera's speeds to its eye,
- * angle and target. */
+ * (on the scene, shot or part clock), then adds the camera's speeds to the point
+ * it looks at, to its heading, pitch and distance, and to its standing point. */
 void Sce_camera_move(void) {
     typedef struct {
         s32 x, y, z, w;
@@ -820,17 +823,17 @@ void Sce_camera_move(void) {
         u8 x0[3];
         u8 follow;             /* 0x03 */
         u8 x4[4];
-        u8 lookAt;             /* 0x08 */
+        u8 useEye;             /* 0x08: stand at eye, not by orbit */
         u8 slot;               /* 0x09 */
         u8 xA[6];
-        Vec_8001EC0C eye;         /* 0x10 */
-        Vec_8001EC0C eyeSpeed;    /* 0x20 */
+        Vec_8001EC0C target;      /* 0x10: point looked at */
+        Vec_8001EC0C targetSpeed;    /* 0x20 */
         Vec_8001EC0C x30;
-        Vec_8001EC0C angle;       /* 0x40 */
-        Vec_8001EC0C angleSpeed;  /* 0x50 */
+        Vec_8001EC0C orbit;       /* 0x40: heading, pitch, distance */
+        Vec_8001EC0C orbitSpeed;  /* 0x50 */
         Vec_8001EC0C x60;
-        Vec_8001EC0C target;      /* 0x70 */
-        Vec_8001EC0C targetSpeed; /* 0x80 */
+        Vec_8001EC0C eye;         /* 0x70: where the camera stands */
+        Vec_8001EC0C eyeSpeed; /* 0x80 */
         Vec_8001EC0C x90;
         Vec_8001EC0C xA0;
         Vec_8001EC0C offset;      /* 0xB0 */
@@ -869,11 +872,11 @@ void Sce_camera_move(void) {
                 }
                 break;
             case 3:
-                camera->lookAt = 0;
+                camera->useEye = 0;
                 camera->script++;
                 break;
             case 4:
-                camera->lookAt = 1;
+                camera->useEye = 1;
                 camera->script++;
                 break;
             case 5:
@@ -886,27 +889,27 @@ void Sce_camera_move(void) {
                 break;
             case 0x10:
                 camera->follow = 0;
-                camera->eye.x = camera->script[1];
-                camera->eye.y = camera->script[2];
-                camera->eye.z = camera->script[3];
+                camera->target.x = camera->script[1];
+                camera->target.y = camera->script[2];
+                camera->target.z = camera->script[3];
                 camera->script += 4;
                 break;
             case 0x11:
-                camera->angle.x = camera->script[1];
-                camera->angle.y = camera->script[2];
-                camera->angle.z = camera->script[3];
+                camera->orbit.x = camera->script[1];
+                camera->orbit.y = camera->script[2];
+                camera->orbit.z = camera->script[3];
                 camera->script += 4;
                 break;
             case 0x12:
-                camera->eyeSpeed.x = camera->script[1];
-                camera->eyeSpeed.y = camera->script[2];
-                camera->eyeSpeed.z = camera->script[3];
+                camera->targetSpeed.x = camera->script[1];
+                camera->targetSpeed.y = camera->script[2];
+                camera->targetSpeed.z = camera->script[3];
                 camera->script += 4;
                 break;
             case 0x13:
-                camera->angleSpeed.x = camera->script[1];
-                camera->angleSpeed.y = camera->script[2];
-                camera->angleSpeed.z = camera->script[3];
+                camera->orbitSpeed.x = camera->script[1];
+                camera->orbitSpeed.y = camera->script[2];
+                camera->orbitSpeed.z = camera->script[3];
                 camera->script += 4;
                 break;
             case 0x14:
@@ -918,15 +921,15 @@ void Sce_camera_move(void) {
                 camera->script += 4;
                 break;
             case 0x15:
-                camera->target.x = camera->script[1];
-                camera->target.y = camera->script[2];
-                camera->target.z = camera->script[3];
+                camera->eye.x = camera->script[1];
+                camera->eye.y = camera->script[2];
+                camera->eye.z = camera->script[3];
                 camera->script += 4;
                 break;
             case 0x16:
-                camera->targetSpeed.x = camera->script[1];
-                camera->targetSpeed.y = camera->script[2];
-                camera->targetSpeed.z = camera->script[3];
+                camera->eyeSpeed.x = camera->script[1];
+                camera->eyeSpeed.y = camera->script[2];
+                camera->eyeSpeed.z = camera->script[3];
                 camera->script += 4;
                 break;
             case 0x20:
@@ -947,15 +950,15 @@ void Sce_camera_move(void) {
             }
         } while (done == 0);
     }
-    camera->eye.x += camera->eyeSpeed.x;
-    camera->eye.y += camera->eyeSpeed.y;
-    camera->eye.z += camera->eyeSpeed.z;
-    camera->angle.x += camera->angleSpeed.x;
-    camera->angle.y += camera->angleSpeed.y;
-    camera->angle.z += camera->angleSpeed.z;
     camera->target.x += camera->targetSpeed.x;
     camera->target.y += camera->targetSpeed.y;
     camera->target.z += camera->targetSpeed.z;
+    camera->orbit.x += camera->orbitSpeed.x;
+    camera->orbit.y += camera->orbitSpeed.y;
+    camera->orbit.z += camera->orbitSpeed.z;
+    camera->eye.x += camera->eyeSpeed.x;
+    camera->eye.y += camera->eyeSpeed.y;
+    camera->eye.z += camera->eyeSpeed.z;
 }
 
 /* Once a frame in a scene: advances the scene clocks and, when the current cue

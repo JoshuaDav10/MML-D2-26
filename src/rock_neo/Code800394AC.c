@@ -1,26 +1,28 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Restores the saved camera settings after a temporary camera mode. */
+/* Ends the player's aiming view: starts a move back to distance 0x200, pitch 0x30 and height 0x96,
+   keeping the angle. With no aiming view on, sets distance and pitch and lets any move jump to its
+   end. It does not end the far zoom: zoomStep stays set, and func_80038894 goes on running it. */
 void func_800394AC(void) {
     typedef struct { s32 x, y, z, pad; } Vector_800394AC;
     typedef struct {
         u8 active;          /* 00 */
         u8 lock;            /* 01 */
-        u8 unk2;
-        u8 unk3;
-        u8 unk4;
-        u8 unk5;
+        u8 mixWeight;
+        u8 mixBias;
+        u8 gameCamera;
+        u8 follow;
         u8 zoomStep;        /* 06 */
-        u8 drop;            /* 07 */
-        u8 mode;            /* 08 */
-        s8 modeStep;        /* 09 */
+        u8 jolt;            /* 07 */
+        u8 aim;            /* 08 */
+        s8 blendStep;        /* 09 */
         s8 blend;           /* 0A */
         u8 padB;
         s32 distance;       /* 0C */
         s32 angle;          /* 10 */
         s32 pitch;          /* 14 */
-        s32 unk18, unk1C, unk20;
+        s32 addDistance, addAngle, addPitch;
         s32 oldDistance;    /* 24 */
         s32 oldAngle;       /* 28 */
         s32 oldPitch;       /* 2C */
@@ -52,8 +54,8 @@ void func_800394AC(void) {
         Camera_work.newTarget = Camera_work.target;
         Camera_work.height = 0x96;
         Camera_work.newTarget.y = Player_work.y - 0x96;
-        Camera_work.mode = 0;
-        Camera_work.modeStep = -8;
+        Camera_work.aim = 0;
+        Camera_work.blendStep = -8;
         Camera_work.oldAngle = Camera_work.newAngle = Camera_work.angle;
     } else {
         Camera_work.pitch = 0x30;

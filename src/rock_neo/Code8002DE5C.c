@@ -3,7 +3,9 @@
 
 /* Keep these routines in link order. */
 /*<batch*/
-/* Updates every active effect in the two object pools, from the last slot down. */
+/* Draws, last slot first, each record with draw bit 2 set in two arrays of 0x560-byte records:
+   4 at 0x800C3580 and 16 at 0x8009F108. Those are the bases of the big actor and actor pools,
+   but the record size is neither pool's, and no caller has been found: likely left over. */
 void func_8002DE5C(void) {
     typedef struct {
         u8 flags;
@@ -151,7 +153,9 @@ typedef struct {
 
 /* A 15-bit colour as a primitive's colour word. Bit 15 becomes the half-transparent bit. */
 #define COLOR_8002DEEC(c) ((((c) & 0x1F) << 3) | (((c) & 0x3E0) << 6) | (((c) & 0x7C00) << 9) | (((c) & 0x8000) << 10))
-/* Draws the parts of a body with the set of models that fits its distance. */
+/* Draws a body part by part, using the near, middle or far model set by its depth; nothing is
+   drawn when it is out of range or off screen. A part with a negative bone is skipped. The body
+   has one colour, or when that is 0 each part has its own. */
 void func_8002DEEC(Body_8002DEEC *body) {
     void func_8002E3D0();
     Vec_8002DEEC move;
@@ -225,9 +229,9 @@ void func_8002DEEC(Body_8002DEEC *body) {
 /*batch>*/
 
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/Code8002DE5C", func_8002E3D0);
-/* Clears every object pool and its two bit words, and numbers the slots: the
-   second byte of a slot holds the pool in its high bits and the index in the low
-   ones. The players are only cleared when asked for. */
+/* Clears every object pool and its live and pending bit words, and writes each slot's id byte
+   (pool class plus slot number). It also clears the records at 0x800BBA90 and the memory at
+   0x8015BC00. The two players are cleared only when asked for. */
 void func_8002E7A8(s32 clearPlayers) {
     typedef struct { u8 state, id, pad02[0x22]; } Slot24_8002E7A8;
     typedef struct { u8 state, id, pad02[0x46]; } Slot48_8002E7A8;
@@ -322,8 +326,10 @@ void func_8002E7A8(s32 clearPlayers) {
     func_800177CC(0x8015BC00, 0x8015BFFC);
 }
 
-/* Creates the objects of a placement list: one record of 0x14 bytes each, ended
-   by a state byte of -1. The kind picks the pool, players only when asked for. */
+/* Creates the objects of a placement list: records of 0x14 bytes, ended by a state byte of -1.
+   The record's kind byte is the pool class; players are set up only when withPlayers is set.
+   A shot (0x60) with id 0x11 is made only while the mission flag is on for this area. A record
+   whose pool is full is skipped. */
 void func_8002EA50(void *list, s32 withPlayers) {
     typedef struct { s16 x, y, z, w; } Vec_8002EA50;
     typedef struct {
@@ -478,8 +484,9 @@ place_small:
 #undef MOVE_8002EA50
 }
 
-/* Applies a command to every live work slot of the kinds chosen by a bit mask:
-   0x80 closes the slot, any other command toggles or sets its two flip bits. */
+/* Applies a command to every live object of the pools picked by the bits of `kinds` (and to the
+   records at 0x800BBA90 for bit 0x200). Command bit 0x80 frees them; otherwise the command
+   changes their update and draw bits as func_8002F3A8 does. */
 void Obj_work_flag_change(s32 kinds, s32 command) {
     extern u8 Player_work[], D_8009F108[], D_800C3580[], D_800BFB20[], D_8009CF88[];
     extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[], D_800BBA90[];
@@ -529,7 +536,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x4) { /* large actors */
+    if (kinds & 0x4) { /* big actors */
         object = D_800C3580;
         flags = D_80098B20;
         for (i = 0; i < 4; i++, object += 0x5a4) {
@@ -543,7 +550,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x8) { /* shots */
+    if (kinds & 0x8) { /* player shots */
         object = D_800BFB20;
         flags = D_800989F0;
         for (i = 0; i < 0x10; i++, object += 0x10c) {
@@ -557,7 +564,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x10) { /* effects */
+    if (kinds & 0x10) { /* shots; also a slot that is not live but has bit 0 or 1 of byte 0 */
         object = D_8009CF88;
         flags = D_800987CC;
         for (i = 0; i < 0x20; i++, object += 0x10c) {
@@ -571,7 +578,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x20) { /* pool slots of type 0x80 and up */
+    if (kinds & 0x20) { /* effects of kind 0x80 and up */
         slot = D_800A3B40;
         for (i = 0; i < 2; i++) {
             flags = D_80098838[i];
@@ -586,7 +593,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x40) { /* pool slots of type below 0x80 */
+    if (kinds & 0x40) { /* effects of kind below 0x80 */
         slot = D_800A3B40;
         for (i = 0; i < 2; i++) {
             flags = D_80098838[i];
@@ -601,7 +608,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x80) { /* event slots */
+    if (kinds & 0x80) { /* event works */
         object = D_800A2D08;
         flags = D_800987EC;
         for (i = 0; i < 0x10; i++, object += 0x24) {
@@ -614,7 +621,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x100) { /* pickups */
+    if (kinds & 0x100) { /* small objects */
         object = D_800BF118;
         flags = D_800989CC;
         for (i = 0; i < 0x20; i++, object += 0x50) {
@@ -628,7 +635,7 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
             }
         }
     }
-    if (kinds & 0x200) { /* screen parts: their flip bits are in the first byte */
+    if (kinds & 0x200) { /* the eleven background layers (0x38 bytes each); their two bits are in byte 0 */
         part = D_800BBA90;
         for (i = 0; i < 0xB; i++, part += 0x38) {
             if (part[0] & 3) {
@@ -653,7 +660,9 @@ void Obj_work_flag_change(s32 kinds, s32 command) {
     }
 }
 
-/* Toggles or sets the two flip bits of an object from a command mask. */
+/* Changes an object's two bits at byte 6: bit 0 lets its routine run and bit 1 lets it be drawn
+   (each is tested together with the same bit of byte 0). Mask 1 and 4 toggle them; 2 and 8
+   set them. */
 void func_8002F3A8(u8 *object, s32 mask) {
     if (mask & 1) {
         object[6] ^= 1;
@@ -669,8 +678,8 @@ void func_8002F3A8(u8 *object, s32 mask) {
     }
 }
 
-/* Carries the live work slots of the chosen kinds over to a new area: a slot with
-   flag 0x20 stays and is moved by the shift, if there is one; any other is closed. */
+/* Takes the live objects of the chosen pools into a new area: one with flag 0x20 at byte 6 stays
+   and is moved by `shift` if one is given; any other is freed. Players are not handled. */
 void func_8002F420(s32 kinds, void *shift) {
     extern u8 D_8009F108[], D_800C3580[], D_800BFB20[], D_8009CF88[];
     extern u8 D_800A3B40[], D_800A2D08[], D_800BF118[];
@@ -707,7 +716,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x4) { /* large actors */
+    if (kinds & 0x4) { /* big actors */
         u8 *object = D_800C3580;
 
         flags = D_80098B20;
@@ -723,7 +732,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x8) { /* shots */
+    if (kinds & 0x8) { /* player shots */
         u8 *object = D_800BFB20;
 
         flags = D_800989F0;
@@ -739,7 +748,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x10) { /* effects */
+    if (kinds & 0x10) { /* shots */
         u8 *object = D_8009CF88;
 
         flags = D_800987CC;
@@ -755,7 +764,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x20) { /* pool slots of type 0x80 and up */
+    if (kinds & 0x20) { /* effects of kind 0x80 and up */
         slot = D_800A3B40;
         for (i = 0; i < 2; i++) {
             flags = D_80098838[i];
@@ -772,7 +781,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x40) { /* pool slots of type below 0x80 */
+    if (kinds & 0x40) { /* effects of kind below 0x80 */
         slot = D_800A3B40;
         for (i = 0; i < 2; i++) {
             flags = D_80098838[i];
@@ -789,7 +798,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x80) { /* event slots */
+    if (kinds & 0x80) { /* event works */
         u8 *object = D_800A2D08;
 
         flags = D_800987EC;
@@ -805,7 +814,7 @@ void func_8002F420(s32 kinds, void *shift) {
             }
         }
     }
-    if (kinds & 0x100) { /* pickups */
+    if (kinds & 0x100) { /* small objects */
         u8 *object = D_800BF118;
 
         flags = D_800989CC;
@@ -823,26 +832,28 @@ void func_8002F420(s32 kinds, void *shift) {
     }
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8002F884(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, u16 *, 0x14) = (u16) (M2C_FIELD(arg0, u16 *, 0x14) + M2C_FIELD(arg1, u16 *, 0));
-    M2C_FIELD(arg0, u16 *, 0x18) = (u16) (M2C_FIELD(arg0, u16 *, 0x18) + M2C_FIELD(arg1, u16 *, 4));
-    M2C_FIELD(arg0, s32 *, 0x1C) = (s32) (M2C_FIELD(arg0, s32 *, 0x1C) + ((s16) M2C_FIELD(arg1, u16 *, 0) << 0x10));
-    M2C_FIELD(arg0, s32 *, 0x24) = (s32) (M2C_FIELD(arg0, s32 *, 0x24) + ((s16) M2C_FIELD(arg1, u16 *, 4) << 0x10));
-    M2C_FIELD(arg0, u16 *, 0x2C) = (u16) (M2C_FIELD(arg0, u16 *, 0x2C) + M2C_FIELD(arg1, u16 *, 0));
-    M2C_FIELD(arg0, u16 *, 0x30) = (u16) (M2C_FIELD(arg0, u16 *, 0x30) + M2C_FIELD(arg1, u16 *, 4));
-    M2C_FIELD(arg0, s32 *, 0x34) = (s32) (M2C_FIELD(arg0, s32 *, 0x34) + ((s16) M2C_FIELD(arg1, u16 *, 0) << 0x10));
-    M2C_FIELD(arg0, s32 *, 0x3C) = (s32) (M2C_FIELD(arg0, s32 *, 0x3C) + ((s16) M2C_FIELD(arg1, u16 *, 4) << 0x10));
+/* Moves an object by the x and z of `shift`: its position, its 16.16 position and the second copy
+   of both. Used for actors, big actors, player shots and shots. */
+void func_8002F884(void *object, void *shift) {
+    M2C_FIELD(object, u16 *, 0x14) = (u16) (M2C_FIELD(object, u16 *, 0x14) + M2C_FIELD(shift, u16 *, 0));
+    M2C_FIELD(object, u16 *, 0x18) = (u16) (M2C_FIELD(object, u16 *, 0x18) + M2C_FIELD(shift, u16 *, 4));
+    M2C_FIELD(object, s32 *, 0x1C) = (s32) (M2C_FIELD(object, s32 *, 0x1C) + ((s16) M2C_FIELD(shift, u16 *, 0) << 0x10));
+    M2C_FIELD(object, s32 *, 0x24) = (s32) (M2C_FIELD(object, s32 *, 0x24) + ((s16) M2C_FIELD(shift, u16 *, 4) << 0x10));
+    M2C_FIELD(object, u16 *, 0x2C) = (u16) (M2C_FIELD(object, u16 *, 0x2C) + M2C_FIELD(shift, u16 *, 0));
+    M2C_FIELD(object, u16 *, 0x30) = (u16) (M2C_FIELD(object, u16 *, 0x30) + M2C_FIELD(shift, u16 *, 4));
+    M2C_FIELD(object, s32 *, 0x34) = (s32) (M2C_FIELD(object, s32 *, 0x34) + ((s16) M2C_FIELD(shift, u16 *, 0) << 0x10));
+    M2C_FIELD(object, s32 *, 0x3C) = (s32) (M2C_FIELD(object, s32 *, 0x3C) + ((s16) M2C_FIELD(shift, u16 *, 4) << 0x10));
 }
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8002F928(void *arg0, void *arg1) {
-    if (M2C_FIELD(arg0, u8 *, 0) & 4) {
-        M2C_FIELD(arg0, u16 *, 0x38) = (u16) (M2C_FIELD(arg0, u16 *, 0x38) + M2C_FIELD(arg1, u16 *, 0));
-        M2C_FIELD(arg0, u16 *, 0x3C) = (u16) (M2C_FIELD(arg0, u16 *, 0x3C) + M2C_FIELD(arg1, u16 *, 4));
+/* The same move for an effect or small object. With bit 2 of byte 0 set the x and z at 0x38 are
+   moved, otherwise the x and z at 0x1C. */
+void func_8002F928(void *object, void *shift) {
+    if (M2C_FIELD(object, u8 *, 0) & 4) {
+        M2C_FIELD(object, u16 *, 0x38) = (u16) (M2C_FIELD(object, u16 *, 0x38) + M2C_FIELD(shift, u16 *, 0));
+        M2C_FIELD(object, u16 *, 0x3C) = (u16) (M2C_FIELD(object, u16 *, 0x3C) + M2C_FIELD(shift, u16 *, 4));
         return;
     }
-    M2C_FIELD(arg0, u16 *, 0x1C) = (u16) (M2C_FIELD(arg0, u16 *, 0x1C) + M2C_FIELD(arg1, u16 *, 0));
-    M2C_FIELD(arg0, u16 *, 0x20) = (u16) (M2C_FIELD(arg0, u16 *, 0x20) + M2C_FIELD(arg1, u16 *, 4));
+    M2C_FIELD(object, u16 *, 0x1C) = (u16) (M2C_FIELD(object, u16 *, 0x1C) + M2C_FIELD(shift, u16 *, 0));
+    M2C_FIELD(object, u16 *, 0x20) = (u16) (M2C_FIELD(object, u16 *, 0x20) + M2C_FIELD(shift, u16 *, 4));
 }
 

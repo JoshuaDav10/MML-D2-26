@@ -1,4 +1,135 @@
 archive,old,new,what,sure
+rock_neo,func_800120A8,Disp_buffers_init,Sets up the two 320x240 display and drawing buffers,yes
+rock_neo,func_8001215C,Disp_buffer_init_one,Empties one display buffer's ordering table and sets it to clear its area to black,guess
+rock_neo,func_800121AC,Pad_update,Makes held and pressed and released buttons from one port's raw pad bytes,yes
+rock_neo,func_80012298,Pad_update_all,Updates both pad records,yes
+rock_neo,func_800122D0,Pad_double_tap_check,Double-tap detection for six buttons of one pad,guess
+rock_neo,func_80012350,Pad_double_tap_step,Double-tap detection for one button,guess
+rock_neo,func_80012424,Debug_break_toggle,Buttons on both pads flip the break-every-frame flag; nothing calls it,guess
+rock_neo,func_8001246C,Debug_exception_screen,Exception handler showing registers and a memory viewer; never returns,yes
+rock_neo,func_80012938,Debug_exception_init,Opens the exception event with Debug_exception_screen as handler,yes
+rock_neo,func_80012988,Debug_address_step,Moves the memory viewer's address by pad input within RAM or scratchpad,guess
+rock_neo,func_80012A5C,Debug_dump_print,Prints 16 rows of 8 bytes as words or halfwords or bytes,guess
+rock_neo,func_80012BC4,Task_init,Sets up the four task slots and copies the task function table to 0x801F8000,yes
+rock_neo,func_80012C80,Task_run_all,Scheduler: runs each task slot until it yields; also carries out chain requests,yes
+rock_neo,func_80012E10,Task_start,Opens a thread at an entry point in a slot and marks it to run,yes
+rock_neo,func_80012E98,Task_sleep,Current task yields for N passes of the main loop,yes
+rock_neo,func_80012ECC,Task_exit,Current task frees its slot and closes its thread,yes
+rock_neo,func_80012F24,Task_kill,Frees a slot by number and closes its thread,guess
+rock_neo,func_80012F78,Task_chain,Current task is replaced by a new thread at another routine; does not return,yes
+rock_neo,func_80012FA4,Task_pause_on,Sets bit 0x40 in a slot's state so the scheduler skips a new or sleeping task,guess
+rock_neo,func_80012FC8,Task_pause_off,Clears the pause bit of a slot,guess
+rock_neo,func_80012FEC,Task_start_host_file,Loads an executable from the development PC and starts it as a task,guess
+rock_neo,func_800130D0,Task_chain_host_file,Loads an executable from the development PC and chains the current task into it,guess
+rock_neo,func_8001319C,Task_work_clear,Zeroes bytes 0x60-0x6F and 0x71-0x80 of the current slot (one byte past it),guess
+rock_neo,func_800131FC,Boot_task,First task: runs the boot step table until step 1 replaces it with the title task,guess
+rock_neo,func_8001326C,Boot_init_step,Boot step 0: display on and fade tiles and text and INIT_DAT load,guess
+rock_neo,func_800133D8,Title_start,Boot step 1: clears the title work and replaces the boot task with the title task,guess
+rock_neo,func_80013420,Title_task,Title screen task: one state routine per frame,yes
+rock_neo,func_80013578,Title_demo_start,Title state 0: starts the game task on a demonstration scene; stage 1 and 7 by turns,guess
+rock_neo,func_800135DC,Title_scene_init,Loads the scene behind the title and fades in,guess
+rock_neo,func_800136B8,Title_press_start,Title picture with prompts; times out to the demo,guess
+rock_neo,func_800137D4,Title_scene_draw,Updates and draws one frame of the 3D scene behind the title,yes
+rock_neo,func_8001389C,Title_menu,Title menu: new game; load; options and (once unlocked) difficulty,yes
+rock_neo,func_80013CA0,Title_load_game,Load-game entry of the title menu,guess
+rock_neo,func_80013E0C,Title_options,Title state 6: runs the Options menu text until it is closed or Start is pressed,guess
+rock_neo,func_80013FB8,Title_bg_draw,Draws the title logo and background then the scene behind,yes
+rock_neo,func_80014394,Title_prompt_draw,Draws the two picture-text lines at the bottom of the title screen,guess
+rock_neo,func_8001456C,Title_menu_draw,Draws the title menu entries and their box,yes
+rock_neo,func_80014AC0,Title_actor_init,State 0 of a title screen actor: model and motion script,guess
+rock_neo,func_80014BCC,Title_actor_script_step,Runs a title actor's motion script up to the next wait,guess
+rock_neo,func_800150E0,Title_actor_update,State 1 of a title screen actor: script and motion and sound,guess
+rock_neo,func_800153CC,Title_actor_end,State 2 of a title screen actor: frees it,guess
+rock_neo,func_800153EC,Title_actor_run,Runs a title actor's init or update or free routine by its state,guess
+rock_neo,func_80015428,Title_show_update,Spawns sixteen title actors and cycles through nine script sets,guess
+rock_neo,func_800155A4,Game_task,Task that runs the Game_work.routine_0 table once a frame,guess
+rock_neo,func_80015634,Game_reset_step,Routine 0: clears pools and sets up a new or loaded game,guess
+rock_neo,func_80015734,Game_stage_load_step,Routine 1: takes stage and area from the change request; places the player and loads the stage,guess
+rock_neo,func_80015840,Game_area_enter_step,Routine 2: enters the area and goes on to play,guess
+rock_neo,func_800158F0,Game_play_step,Routine 3: play; menus and area changes,yes
+rock_neo,func_80015DB4,Game_frame_step,One frame of the world: updates then draws every pool and camera and background,yes
+rock_neo,func_80015EE8,Pl_pos_set,Puts the player at a spawn point's position and heading; in mode 3 also moves the scene's place there,yes
+rock_neo,func_80015FE8,Game_sub_screen_step,Routine 4: opens and runs and closes the sub screen,yes
+rock_neo,func_80016160,Game_support_step,Routine 5: loads the SUPPORT or SUPPORT2 program and runs its menu then returns to play,guess
+rock_neo,func_80016434,Game_support_exit_set,Menu result 2: queues a change to stage 0x18 area 0 and records stage 0x1B area 1 as return place,guess
+rock_neo,func_800164B4,Game_save_menu_step,Routine 6: runs the memory card save menu over the world,guess
+rock_neo,func_80016528,Game_area_map_step,Routine 7: full-screen map of the area,guess
+rock_neo,func_8001663C,Game_map_screen_step,Routine 8: loads and runs the map screen (Map_screen_task) then returns to play,guess
+rock_neo,func_80016798,Game_over_step,Routine 9: closing bars and game-over picture then the title task,yes
+rock_neo,func_800169AC,Game_over_white_step,Routine 10: game over with a fade to white; stages 0x0B and 0x17 select it after a message,guess
+rock_neo,func_80016BC0,Game_time_step,Adds one tick of play time up to just short of 100 hours,yes
+rock_neo,func_80016BF4,Game_soft_reset_check,Start and Select held for about two seconds return to the title task,yes
+rock_neo,func_80016D0C,Game_step_after_fade,Adds one to the routine step if no screen fade is running; does not sleep,yes
+rock_neo,func_80016D64,Sound_fade_wait,Sleeps until no sound fade is pending then keys off voices 15-23,yes
+rock_neo,func_80016DAC,Game_over_picture_draw,Draws the centred 256x128 game-over picture,yes
+rock_neo,func_80016E90,Game_over_bars_draw,Draws the two closing black bars; gap from Game_work.x8,yes
+rock_neo,func_80016FD4,Actor_run_all,Once a frame runs each live actor whose update bit is on through the stage table for its kind and routine,yes
+rock_neo,func_80017094,Big_actor_run_all,Once a frame runs each live big actor whose update bit is on through the stage table for its kind and routine,yes
+rock_neo,func_80017154,Pl_shot_run_all,Once a frame runs each live player shot whose update bit is on through the main program's table,yes
+rock_neo,func_80017210,Shot_run_all,Runs each live shot whose update bit is on: stage table below kind 0x80 or else the player shot table,yes
+rock_neo,func_800172F4,Effect_run_stage_all,Runs each live effect of a kind below 0x80 whose update bit is on through the stage table,yes
+rock_neo,func_800173B4,Effect_run_main_all,Runs each live effect of kind 0x80 and up whose update bit is on through the main program's table,yes
+rock_neo,func_80017478,Eve_work_run_all,Runs each live event work whose update bit is on through the stage table for its kind,yes
+rock_neo,func_80017528,Small_obj_run_all,Runs each live small object whose update bit is on through the stage table for its kind,yes
+rock_neo,func_80017684,Mem_copy_words,Copies count 32-bit words from src to dst; count must be 1 or more,yes
+rock_neo,func_800178FC,Palette_upload,Loads the palette upload copy into video memory,yes
+rock_neo,func_80017944,Palette_semi_on,Sets bit 15 on every non-zero colour of the upload copy and turns 0x8000 into 0,guess
+rock_neo,func_800179FC,Palette_dim_set,Rewrites 256 colours of the upload copy; darker when the karma meter is at 0x40 or less,yes
+rock_neo,func_80017B24,Screen_fade_draw,Links the cover tile into the screen's ordering table when the cover is on,yes
+rock_neo,func_80017C30,Screen_fade_start,Starts a fade (0-15) or a wipe to black (16-23) by number; ignored while one is running,yes
+rock_neo,func_80017E94,Screen_fade_task,Task entry: calls the routine of the running transition's type,yes
+rock_neo,func_80017ED0,Screen_fade_run,Task routine that steps a fade's level and ends,yes
+rock_neo,func_80018050,Screen_fade_seq_run,Task routine that runs a sequence of effect handlers,yes
+rock_neo,func_80019760,Screen_fade_grid_set,Rotates and scales the 18-point grid of the spinning wipe about a point,guess
+rock_neo,func_80019C20,Sound_area_music_leave,Before an area change: fades the music out unless the coming area has the same song,guess
+rock_neo,func_80019D18,Sound_area_music_start,Queues the current area's song; or stops all sequences when it has none,yes
+rock_neo,func_80019DE0,Sound_init,Sets up the sound library; SPU; volumes; command queue and sound tables,guess
+rock_neo,func_80019F94,Sound_reverb_set,Picks one of the two reverb settings (0 none); the frame update applies it,guess
+rock_neo,func_8001A0A8,Sound_seq_playing_check,Whether the sequence in a music slot (0-3) is playing,yes
+rock_neo,func_8001A110,Sound_run,Sound's frame tick: volume update; music slot flags; then plays each queued command,guess
+rock_neo,func_8001A1FC,Sound_bank_find,Slot of the loaded sound bank with a given number or -1,guess
+rock_neo,func_8001A238,Sound_seq_file_find,Slot of the loaded sequence file with a given number or -1,guess
+rock_neo,func_8001A274,Sound_volume_pan,Left and right volume from pan and attenuation or from a world position; with mono and effect volume,guess
+rock_neo,func_8001A63C,Sound_note_pitch,SPU pitch for a note so many semitones from the sample's own,guess
+rock_neo,func_8001A6DC,Sound_note_pitch_fine,The same with 128ths of a semitone interpolated,guess
+rock_neo,func_8001A744,Sound_voice_on,Keys on an SPU voice with a VAB tone and records its priority,guess
+rock_neo,func_8001A834,Sound_voice_check,Whether an effect may take its voice by priority and distance; records the distance,guess
+rock_neo,func_8001A968,Sound_effect_play,Queue player for a sound effect: keys on each layer of its tone,guess
+rock_neo,func_8001AA8C,Sound_seq_play,Queue player for SEQ music in a music slot,guess
+rock_neo,func_8001AC58,Sound_sep_play,Queue player for one SEP track in a music slot,guess
+rock_neo,func_8001AE6C,Sound_fade_step,One frame of a fade level toward 0 or 0x7F,guess
+rock_neo,func_8001AEF0,Sound_mix_step,Steps the fades and sends volumes; mono and reverb to the sound library,guess
+rock_neo,func_8001B2F0,Sound_voice_off,Keys off one SPU voice,yes
+rock_neo,func_8001B314,Sound_effect_off_all,Keys off SPU voices 15-23; the sound effect voices,yes
+rock_neo,func_8001B33C,Sound_seq_stop_all,Stops (does not close) the SEQ or SEP track in all 4 music slots,yes
+rock_neo,func_8001B3E4,Cd_queue_init,Starts the CD library and sets drive mode 0 and empties the disc queue,guess
+rock_neo,func_8001B4C4,Cd_cmd_none,Empty queue handler for commands 0 3 5,guess
+rock_neo,func_8001B4CC,Cd_cmd_file_read,Queue command 1: read a file to memory,guess
+rock_neo,func_8001B644,Cd_xa_stop,XA control kind 1: turns the CD mix down and pauses the drive,guess
+rock_neo,func_8001B858,Cd_cmd_xa_control,Queue command 2: runs the XA control routine for its kind,guess
+rock_neo,func_8001B89C,Cd_cmd_xa,Queue command 4: starts an XA clip and turns the CD mix up,guess
+rock_neo,func_8001BB4C,Cd_cmd_load,Queue command 6: load and unpack a packed file,guess
+rock_neo,func_8001C7F0,Cd_seek_callback,Sync callback of a seek: next step,guess
+rock_neo,func_8001C824,Cd_cmd_seek,Queue command 7: seek to a sector,guess
+rock_neo,func_8001C95C,Cd_queue_update,Per frame: error recovery and voice end and the head command,guess
+rock_neo,func_8001CAAC,Cd_queue_pop,Removes the head of the disc queue and clears the step counters,yes
+rock_neo,func_8001CB7C,Cd_stream_pause,Turns the CD mix down and clears errors and pauses the drive,yes
+rock_neo,func_8001CC08,Cd_pause_callback,Sync callback of a pause: marks the drive idle or raises error bit 8,yes
+rock_neo,func_8001CC7C,Cd_file_read_start,Starts reading a file straight to memory,guess
+rock_neo,func_8001CD60,Cd_file_read_callback,Ready callback of a straight file read,guess
+rock_neo,func_8001CF98,Cd_load_start,Starts reading a file into the sector ring of the loader,guess
+rock_neo,func_8001D078,Cd_load_callback,Ready callback that fills the ten sector ring,guess
+rock_neo,func_8001D254,Cd_command,Sends a drive command with CdControl and does not wait for it to finish,yes
+rock_neo,func_8001D2BC,Cd_command_wait,Sends a drive command with CdControlB and waits for it to finish,yes
+rock_neo,func_8001D324,Cd_mode_set,Sets the drive mode if it changed and asks for a 2 frame wait on a speed change,yes
+rock_neo,func_8001D394,Cd_mix_set,Sets the CD audio mix volume in stereo or to both sides,yes
+rock_neo,func_8001D468,Cd_file_read,Queues a read of a file unchanged to memory; no caller found,guess
+rock_neo,func_8001D494,Cd_xa_control,Queues a control of the streamed XA sound; every caller passes kind 1 which stops it,yes
+rock_neo,func_8001D58C,Cd_xa_play,Queues a streamed XA sound clip by packed bank/group/clip id; bit 30 repeats it,yes
+rock_neo,func_8001D648,Cd_xa_seek,Queues a seek to the start of an XA clip without playing it,yes
+rock_neo,func_8001D6D8,Cd_sector_seek,Queues a seek to a disc sector and drops a waiting one,yes
+rock_neo,func_8001D7AC,Cd_file_seek,Queues a seek to the start of a file from the file table,yes
+rock_neo,func_8001D7E4,Cd_queue_wait,Waits a frame at a time until the disc queue is empty; same job as Cd_read_wait,yes
 rock_neo,func_8001D854,Sound_fade_request,Posts fade request bits to the sound driver,yes
 rock_neo,func_8001D878,Cd_reading_check,Non-zero while the drive reports reading; refreshed only while a voice or movie is streaming,yes
 rock_neo,func_8001D888,Cd_read_wait,Waits until the disc queue is empty,yes
@@ -51,7 +182,77 @@ rock_neo,func_8001FCE4,Sce_file_list_st0F,Stage 0x0F changes to its disc file li
 rock_neo,func_8001FD3C,Sce_file_list_st10,Stage 0x10 changes to its disc file list by story phase,yes
 rock_neo,func_8001FD90,Sce_file_list_st11,Stage 0x11 changes to its disc file list by story phase,yes
 rock_neo,func_8001FDE4,Sce_file_list_st1B,Stage 0x1B changes to its disc file list by story phase,yes
+rock_neo,func_8001FE38,Debug_print,Appends printf-style text with a screen place and colour to the debug text buffer unless its page is hidden,yes
+rock_neo,func_8002037C,Debug_text_init,Empties the debug text buffer and zeroes both debug page numbers,yes
+rock_neo,func_800203A8,Debug_text_draw,Lets the pad change the debug page and draws and empties the debug text buffer,yes
+rock_neo,func_800207F8,Debug_number_format,Writes a number as padded text in a base from 2 to 16 and returns the length,yes
+rock_neo,func_80020A4C,Map_scan_window,Scans every cell of the map window; draws floor tiles and marks map blocks visible,guess
+rock_neo,func_80020BB4,Map_scan_view,Scans cells in the camera's view wedge and round its target; draws floor tiles and marks map blocks visible,guess
+rock_neo,func_80021258,Map_wedge_scan_x,Scans the view wedge column by column,yes
+rock_neo,func_80021548,Map_wedge_scan_z,Scans the view wedge row by row,yes
+rock_neo,func_80021834,Map_cell_cull,Culls one map cell then draws its floor tile or marks its map block visible,yes
+rock_neo,func_8002196C,Map_floor_draw,Draws one floor tile with a model picked by distance or lists it as near,yes
+rock_neo,func_80021B14,Map_floor_faces_draw,Projects and links the flat faces of one floor tile,yes
+rock_neo,func_800221E0,Map_floor_near_draw,Draws the floor tiles listed as near the camera,yes
+rock_neo,func_8002235C,Map_floor_near_faces_draw,Near form of the floor tile face routine; cuts up the faces of tiles with id bit 7,yes
+rock_neo,func_80022A94,Map_floor_face_split,Cuts the near floor tile face in the scratchpad into four quads and up to four seam triangles,guess
+rock_neo,func_80022FD4,Bg_init,Sets up the background layers from an area's table; a 0 entry leaves its layer as it is,yes
+rock_neo,func_80023144,Bg_update,Scrolls the background layers and draws the visible ones as 32-pixel sprites,yes
+rock_neo,func_8002366C,Bg_scroll_wrap,Wraps a background layer's scroll inside its tile map and stores whole pixels,yes
+rock_neo,func_80023728,Map_fixed_model_draw,Sets the camera and draws the fixed model at 0x801F6080,guess
+rock_neo,func_800238B4,Map_draw,Draws the floor tiles and map blocks for one frame plus the ripple rings of kind 0x33 shots,guess
+rock_neo,func_80023C08,Map_blocks_draw,Draws the two visible lists of map blocks according to the area's draw mode,yes
+rock_neo,func_80023CF0,Map_model_sides_draw,Draws a map block model's camera-facing side groups and the rest; only in an unused draw table column,guess
+rock_neo,func_80023E1C,Map_model_draw,Draws a model's face groups with the plain face routine,guess
+rock_neo,func_80023EA8,Map_faces_draw,Projects culls fades and links one group of textured faces,yes
+rock_neo,func_8002466C,Map_face_split,Cuts the face in the scratchpad into four quads and up to four seam triangles,yes
+rock_neo,func_80024BAC,Map_block_list_draw,Draws and clears a visible list of map blocks; model by distance and a second set when life is 0,yes
+rock_neo,func_80024D4C,Map_model_sides_draw_thru,Side-culled cell model draw through the see-through face routine,guess
+rock_neo,func_80024E94,Map_model_draw_thru,Draws a model's face groups with the see-through face routine,guess
+rock_neo,func_80024F30,Map_faces_draw_thru,Face group draw that makes near faces over mid screen half transparent when nearer than the player,yes
+rock_neo,func_80025748,Map_model_sides_draw_dark,Side-culled cell model draw through the dark-back face routine,guess
+rock_neo,func_80025874,Map_model_draw_dark,Draws a model's face groups with the dark-back face routine,guess
+rock_neo,func_80025900,Map_faces_draw_dark,Face group draw with see-through near faces; draws back faces beyond the player almost black,yes
+rock_neo,func_800272D0,Screen_ripple_draw,Draws a ring that shows the frame buffer bent like a shock wave,guess
+rock_neo,func_80027678,Obj_draw_non_actors,Draws players and shots and effects and small objects then the queued shadows and sprites; not actors,guess
+rock_neo,func_8002786C,Pl_model_draw,Draws the player's meshes each on its bone,guess
+rock_neo,func_80027F78,Pl_draw_setup,Sets the player's draw colour and links its ordering table in by depth; 0 if too far,guess
+rock_neo,func_80028DE0,Actor_draw_all,Draws the visible big actors and actors and times each pool,yes
+rock_neo,func_80029A38,Shot_draw_all,Draws the visible player shots and shots,guess
+rock_neo,func_80029B10,Effect_draw_all,Draws the visible effects,guess
+rock_neo,func_80029B94,Small_object_draw_all,Draws the visible small objects,guess
+rock_neo,func_80029C18,Sprite_draw,Draws a camera-facing square picture; entries 0 and 2 of the object draw table,guess
+rock_neo,func_8002A160,Model_draw,Culls and places and draws a one-model object; entries 1 and 3 of the object draw table,guess
+rock_neo,func_8002A6E8,Mesh_draw,Draws a mesh's textured triangles and quads in one colour,guess
+rock_neo,func_8002C8CC,Shadow_queue_obj,Queues a floor shadow under an object for this frame (radius; corner spread; image),yes
+rock_neo,func_8002CA10,Shadow_queue_pos,Queues a floor shadow under a bare position; its fourth halfword picks the image,yes
+rock_neo,func_8002CB18,Shadow_queue_draw,Draws every queued shadow and empties the queue,yes
+rock_neo,func_8002CBDC,Shadow_draw,Draws one floor shadow quad that weakens with height,guess
+rock_neo,func_8002CFA4,Draw_queues_init,Empties the shadow and sprite queues and visible map block bits; resets draw mode and far limits,guess
+rock_neo,func_8002D004,Pl_face_set,Shows two numbered 42x51 pictures on two meshes of the player model; probably the face,guess
+rock_neo,func_8002D0D0,Pl_mesh_uv_offset_set,Sets the texture coordinates of a player mesh to the saved originals plus an offset,guess
+rock_neo,func_8002D22C,Model_face_get,Address of a 12-byte face (uv[4] and corners) by detail/list/mesh/index code,yes
+rock_neo,func_8002D27C,Model_face_uv_set,Overwrites the four texture coordinates of a model face,yes
+rock_neo,func_8002D2DC,Model_vertex_get,Address of an 8-byte vertex by detail/mesh/index code,guess
+rock_neo,func_8002D320,Model_part_uv_copy,Copies the texture coordinates of one model part to another and adds an offset; used to change faces,yes
+rock_neo,func_8002D404,Uv_cell_offset,Offset of a cell in a texture sheet as two packed u;v pairs,yes
+rock_neo,func_8002D464,Sprite_queue_alloc,Takes a 0x28 byte packet and queues it as a camera-facing sprite; 0 when 256 are queued,yes
+rock_neo,func_8002D4B8,Line_queue_alloc,Takes a 0x20 byte packet and queues it as a 3D line; 0 when 256 are queued,yes
+rock_neo,func_8002D50C,Prim_queue_draw,Projects the queued sprites and lines; links them for drawing and empties the queue,guess
+rock_neo,func_8002D9A0,Sprite_queue_draw,Prim_queue_draw for sprites only; no caller found,guess
+rock_neo,func_8002DC84,Model_quads_get,Reads one entry of a model's quad list: header; coordinate table; face table and number of quads,guess
+rock_neo,func_8002DD1C,Quad_uv_get,Reads the 8 byte texture coordinate record of one quad,yes
+rock_neo,func_8002DE04,Quad_uv_set,Writes the 8 byte texture coordinate record of one quad,yes
+rock_neo,func_8002E7A8,Obj_pools_clear,Clears the object pools and layer records and numbers the slots; the players only on request,yes
+rock_neo,func_8002EA50,Obj_list_create,Creates the objects of an area's placement list in their pools; players only on request,yes
+rock_neo,func_8002F3A8,Obj_flags_change,Toggles or sets the update and draw bits of one object,guess
+rock_neo,func_8002F420,Obj_area_carry,On an area change keeps objects with flag 0x20 (shifted if a shift is given) and frees the others,guess
+rock_neo,func_8002F884,Obj_shift,Moves an actor or shot record by an x;z shift,guess
+rock_neo,func_8002F928,Obj_shift_small,Moves an effect or small object record by an x;z shift,guess
+rock_neo,func_8002F998,Eve_work_shift,Moves an event work by an x;z shift,guess
 rock_neo,func_8002F9C4,Obj_model_set,Looks the object up in the model list at 0x8016C000 by pool class and kind and sets its model and motion and texture pointers,yes
+rock_neo,func_8002F9EC,Obj_model_set_extra,Obj_model_set from the second model list at 0x80190000 that a few area files load,guess
+rock_neo,func_8002FA10,Obj_model_set_menu,Obj_model_set from the model list at 0x801F2000 (support programs menu),guess
 rock_neo,func_8002FE74,Obj_class_from_id,Returns the pool class of an object id byte,yes
 rock_neo,func_8002FEA4,Obj_move_by_heading,Moves an object forward/up/side relative to its heading,yes
 rock_neo,func_8002FF34,Pl_move_saved_pos,Same move applied to the player's saved position at 0x428,guess
@@ -64,6 +265,7 @@ rock_neo,func_800302E4,Vec_distance,3D distance between two s16 points,yes
 rock_neo,func_80030374,Vec_distance_xz,Ground-plane distance between two s16 points,yes
 rock_neo,func_800303CC,Vec_distance_xz_sq,Squared ground-plane distance,yes
 rock_neo,func_80030418,Obj_aim_bearing_flags,View-angle flags of a target from the viewer's heading,yes
+rock_neo,func_80030604,Obj_bearing_flags,Obj_bearing_flags_heading with the viewer's own heading,guess
 rock_neo,func_80030628,Obj_bearing_flags_heading,View-angle flags using a given heading,yes
 rock_neo,func_8003081C,Vec_bearing_flags,Behind / ahead-in-sideways-angle flags between two points,guess
 rock_neo,func_80030934,Obj_throw_at,Throws an object at the target's aim point (target + 0xC4) with gravity 0x100,yes
@@ -111,6 +313,7 @@ rock_neo,func_80032538,Obj_anim_step_pose,Advances an object's animation one fra
 rock_neo,func_800325D4,Pl_model_build,Builds the player's 15 part matrices from the unpacked poses,yes
 rock_neo,func_800329D4,Pl_pose_unpack,Unpacks the player's two animation tracks into the scratchpad,yes
 rock_neo,func_800331A0,Pl_part_build,Builds one player part matrix and position,guess
+rock_neo,func_800333A0,Mtx_stack_init,Empties the matrix stack,guess
 rock_neo,func_800333B4,Mtx_stack_push,Pushes a matrix on the matrix stack,yes
 rock_neo,func_8003340C,Mtx_stack_pop,Pops the matrix stack into a matrix,yes
 rock_neo,func_8003346C,Obj_model_build_yaw,Builds the joint matrices with a root from the heading,yes
@@ -120,6 +323,7 @@ rock_neo,func_8003354C,Obj_part_scale_init,Switches per-part scaling on and sets
 rock_neo,func_80033598,Obj_model_build,Builds joint matrices and positions from a root matrix and the pose,yes
 rock_neo,func_80033A28,Obj_pose_unpack,Unpacks the current animation frame into the scratchpad pose,yes
 rock_neo,func_80033D80,Mtx_child_build,Parent matrix moved by an offset and turned by a rotation (no caller found),guess
+rock_neo,func_80033EBC,Target_reset,Empties hit list; homing slots; sight probes and chosen target,guess
 rock_neo,func_80033F04,Vec_turn_toward,Turns a direction vector toward a wanted one by a limited angle,yes
 rock_neo,func_800341BC,Hit_sphere_add,Adds one hit sphere for this frame with the attack it carries and the owner's hit words,yes
 rock_neo,func_8003430C,Hit_capsule_add,Adds a two-ended hit sphere (capsule) for this frame,yes
@@ -127,16 +331,24 @@ rock_neo,func_8003450C,Hit_run,Fires requested shots and picks the target and th
 rock_neo,func_800346AC,Hit_pair_check,Tests two hit entries and passes attack and damage to both owners,guess
 rock_neo,func_80034EB8,Shot_fire_update,Picks the lock target and spawns the shot for each weapon asked to fire,guess
 rock_neo,func_8003545C,Homing_slot_alloc,Claims a homing slot so a target keeps sending a shot its position,guess
+rock_neo,func_800354E0,Homing_slot_free,Releases a homing slot,yes
+rock_neo,func_80035508,Homing_points_clear,Clears the target point of each homing shot (projects it first; result unused),guess
+rock_neo,func_800355F0,Pl_view_matrix,View matrix from above a player along its facing; no caller found,guess
+rock_neo,func_80035724,Pl_shot_fire,Fires a player shot from one of the two weapons and uses up ammo,guess
 rock_neo,func_800358F0,Target_nearest,Work record of the nearest seen target around the player,guess
 rock_neo,func_80035C90,Target_find_ahead,Enemy best in line with an object's aim,guess
 rock_neo,func_8003606C,Obj_player_dist_update,Stores squared ground distance to both player records in enemies and effects and enemy shots,guess
 rock_neo,func_80036294,Obj_work_get,Work record of an object id,yes
+rock_neo,func_80036470,Sight_probe_reset,Returns a sight probe to its launch state,yes
 rock_neo,func_80036478,Sight_probe_init,Sets up a sight probe record (table row and eye height),yes
 rock_neo,func_8003648C,Sight_probe_check,Flies a sight probe to the player and checks it is ahead of the actor's own heading,yes
 rock_neo,func_800364B0,Sight_probe_check_heading,Flies a sight probe to the player and checks it is ahead of a given heading,yes
 rock_neo,func_8003697C,Draw_scale_1,Sets world scale shift 0 with its draw limits and fog,guess
 rock_neo,func_800369C0,Draw_scale_2,Sets world scale shift 1 with its draw limits and fog,guess
 rock_neo,func_80036A1C,Draw_scale_4,Sets world scale shift 2 with its draw limits and fog,guess
+rock_neo,func_80036A78,Map_draw_limit_set,Sets the depth limit for map cells at 0x1F800076; no caller found,guess
+rock_neo,func_80036A88,Fog_set,Sets far colour and fog distance and remembers them,yes
+rock_neo,func_80036B00,Fog_get,Reads back the values of the last Fog_set,yes
 rock_neo,func_80036B40,Fog_restore,Reapplies the loaded area's fog and depth shading,guess
 rock_neo,func_80036C50,Target_sight_queue,Queues a line of sight check from the player to a target,guess
 rock_neo,func_80036D40,Target_sight_step,Runs one of the player's four sight probes,guess
@@ -144,11 +356,47 @@ rock_neo,func_800371A0,Area_look_load,Loads an area's block looks and depth shad
 rock_neo,func_80037440,Shot_weapon_ready,Whether the weapon may have another shot alive,guess
 rock_neo,func_80037534,Weapon_slots_reset,Clears the sixteen weapon slots and fills their ammo,guess
 rock_neo,func_80037594,Weapon_ammo_refill,Refills the ammo of the weapon at player 0x172 on a weapon change or after loading a save,guess
+rock_neo,func_800375D4,Weapon_attack_get,Attack value at the weapon's attack level,yes
+rock_neo,func_80037604,Weapon_ammo_max_get,Maximum ammo at the weapon's bullet level; 0x7FFF is unlimited,yes
+rock_neo,func_80037634,Weapon_range_get,Range at the weapon's distance level: frames a shot lives or for two weapons a reach or a speed,yes
+rock_neo,func_80037664,Weapon_repeat_get,Repeat delay value at the weapon's repeat level,yes
 rock_neo,func_80037694,Shot_hit_check,A shot's touch and map test for one frame; also damages a breakable block it strikes,yes
 rock_neo,func_80037738,Map_break_hit,Damages the breakable block named by a map hit code,yes
 rock_neo,func_8003777C,Map_break_damage,Takes life off a breakable block,yes
 rock_neo,func_80037818,Map_break_burst,Destroys a breakable block with debris,guess
+rock_neo,func_8003786C,Map_block_life_clear,Zeroes the life word of a breakable map block without a burst,yes
+rock_neo,func_80037890,Map_break_debris,Camera shake and two rings of debris for a bursting block,guess
+rock_neo,func_80037BB4,Map_hit_life_get,Life left in the block that a map hit code names; or -1,yes
+rock_neo,func_80037C14,Map_block_life_get,Life left in a map block by its number; -1 for a number past 0x7FFF,yes
+rock_neo,func_80037C50,Map_collapse_start,Starts a block collapsing: pushes its grid cell on the collapse stack,yes
+rock_neo,func_80037CD8,Map_collapse_cell,Handles the top cell: bursts its block; spreads to touching blocks of its group,guess
+rock_neo,func_80037F60,Map_collapse_run,Spreads the map collapse until the cell stack is empty (once a frame),guess
+rock_neo,func_80037FB4,Camera_orbit_build,Builds the view from a target; distance; angle and pitch,yes
+rock_neo,func_80038324,Camera_orbit_set,Sets the camera target and builds the view around it,guess
+rock_neo,func_80038370,Camera_look_from,Builds the view looking at its first argument from (or close to) its second; sets the target,guess
+rock_neo,func_800384A4,Camera_look_from_set,Same as Camera_look_from with a second store of the target,guess
+rock_neo,func_800384F0,Camera_pos_build,Builds the view from a camera position and angles (no caller),guess
+rock_neo,func_80038648,Camera_init,Sets up the game camera before play starts or resumes; command queue and tuning included,yes
+rock_neo,func_80038894,Camera_run,Runs the camera for one frame and builds the view,yes
+rock_neo,func_800392CC,Camera_zoom_run,Camera step for the far zoom behind and above the player,guess
+rock_neo,func_800394AC,Camera_aim_off,Starts a move from the aiming view back to normal; does not end the far zoom,yes
+rock_neo,func_800395E8,Camera_aim_cancel,Drops the aiming view and any move or lock at once when the player is hit; target and angle stay,guess
+rock_neo,func_80039630,Camera_aim_on,Enters or holds the aiming view with a pitch,yes
+rock_neo,func_800397E8,Camera_distance_reset,Normal distance and pitch; no move; player's distance-test byte off,guess
 rock_neo,func_80039820,Camera_reset,Snaps the camera to the normal view behind the player,yes
+rock_neo,func_800398E0,Camera_swing_set,Gives the camera a vertical swing that wears off by 10 a frame; 0 or less is ignored,yes
+rock_neo,func_800399EC,Camera_command_push,Adds a command to the eight-slot camera queue,yes
+rock_neo,func_80039A38,Camera_command_set,Makes a command the only one queued,yes
+rock_neo,func_80039A60,Camera_command_run,Runs the queued camera command (normal; turn behind; hold; restore),yes
+rock_neo,func_80039B80,Camera_aim_pitch,Camera pitch while aiming or in the far zoom and else 0; the pitch of the player's shots,yes
+rock_neo,func_80039BA4,Camera_view_mix_set,Sets how much of the second view is mixed in,guess
+rock_neo,func_80039BBC,Camera_view_set,Sets current target; distance; angle; pitch (no caller),guess
+rock_neo,func_80039C08,Camera_view_base_set,Sets the second view that is mixed in (no caller),guess
+rock_neo,func_80039C54,Camera_view_from_set,Sets the view a camera move starts from,guess
+rock_neo,func_80039CA0,Camera_view_add_set,Sets the height vector and added distance; angle; pitch (no caller),guess
+rock_neo,func_80039CEC,Camera_view_to_set,Sets the view a camera move ends at (no caller),guess
+rock_neo,func_80039D38,Camera_move_shift,Shifts a camera move's start and end targets by an offset,guess
+rock_neo,func_80039DE8,Camera_shot_end_hold,Ends a scripted shot without starting a move back (no caller),guess
 rock_neo,func_80039E18,Camera_shot_end,Ends a scripted camera shot,yes
 rock_neo,func_80039E50,Camera_return,Starts a camera move back behind the player,guess
 rock_neo,func_80039FAC,Camera_shot_start,Starts a scripted camera shot of a point and marks a scene as running,yes
@@ -164,21 +412,245 @@ rock_neo,func_8003A744,Light_bake_fixed_model,Bakes light into the model at 0x80
 rock_neo,func_8003A918,Light_bake_faces,Bakes light into one face list,yes
 rock_neo,func_8003AC24,Model_find,Address of the loaded model with an id,yes
 rock_neo,func_8003AC9C,Map_block_model_set,Swaps a map block's model by id,yes
+rock_neo,func_8003ACF4,Map_block_model_store,Writes a model address into a map block (no caller),guess
+rock_neo,func_8003AD14,Map_state_load,Applies the saved block states to the area's map; spending donations first,yes
+rock_neo,func_8003B140,Map_state_save,Records the area's map blocks in the saved states,yes
+rock_neo,func_8003B278,Map_state_init,Sets all saved block states to whole; or copies them from the save,yes
+rock_neo,func_8003B2D4,Map_state_get,Saved state of a block of an area: 0 destroyed to 3 whole; -1 if none is kept,yes
+rock_neo,func_8003B360,Map_state_now,Block state in this area: 0 if no life left; else saved,guess
+rock_neo,func_8003B420,Map_state_get_here,Saved state of a block of the current area,yes
+rock_neo,func_8003B4BC,Map_state_raise,Raises a block's saved state by one up to 3 (no caller),guess
+rock_neo,func_8003B540,Map_state_set,Sets a block's saved state,yes
+rock_neo,func_8003B5B4,Map_repair_apply,Turns donated zenny into new block states in areas 5 and 6,yes
+rock_neo,func_8003B8B0,Map_repair_building,Sets a building's block states from the share paid; spends the total; sets flags,yes
+rock_neo,func_8003BA58,Map_repair_seven,Map_repair_building for the seven-block building of area 6,guess
+rock_neo,func_8003BC44,Map_repair_check,Forfeits payments for rebuilt-then-destroyed buildings and counts ruins,guess
+rock_neo,func_8003BD0C,Map_repair_forfeit,Clears the money paid if its building was destroyed since the last save,guess
+rock_neo,func_8003BDC0,Map_ruin_count,Counts blocks of two model kinds with no life left,yes
+rock_neo,func_8003BE40,Pl_work_init_main,Initialises the first player record; restore reads the saved block,guess
+rock_neo,func_8003BE6C,Pl_work_init,Initialises a player record: collision box; buttons; and fresh or saved life; upgrades and weapons,guess
+rock_neo,func_8003C07C,Pl_update_all,Gives each active player its pad input and runs its frame,guess
+rock_neo,func_8003C2D8,Pl_finish_all,Second half of each active player's frame then adds the hit sphere unless hits are off,guess
+rock_neo,func_8003C418,Pl_update,Runs the function of a player's mode then starts or steps both animation tracks,guess
+rock_neo,func_8003C4EC,Pl_finish,Second half of a player's frame: floor; falling; ridden object; map collision; model and shadow,guess
+rock_neo,func_8003C7B0,Pl_mode_start,Player mode 0: clears motion and hit and arm state then goes to mode 1 standing,guess
+rock_neo,func_8003C88C,Pl_mode_play,Player mode 1: hit and blink handling then the action's input check and function then map collision,guess
+rock_neo,func_8003CB20,Pl_act_stand,Player action 0: stands still,yes
+rock_neo,func_8003CBF8,Pl_act_walk,Player action 1: slow walk forward or backward while the dash button is held,guess
+rock_neo,func_8003CD4C,Pl_act_run,Player action 2: runs forward or left or back or right with a start and a stop,yes
+rock_neo,func_8003D124,Pl_run_strafe,While running; slides the player sideways on the cross-axis keys and moves,guess
+rock_neo,func_8003D1E0,Pl_act_dash,Player action 3: dash that goes forward by itself while the button is held (start and glide and stop),yes
+rock_neo,func_8003D6DC,Pl_act_turn,Player action 4: turns on the spot,yes
+rock_neo,func_8003D7D4,Pl_act_face_turn,Player action 5: turns the heading to the direction being run then stands,yes
+rock_neo,func_8003D960,Pl_act_sidestep,Player action 6: slow side-step left or right while the dash button is held,yes
+rock_neo,func_8003DA34,Pl_act_jump,Player action 7: standing jump and every fall,yes
+rock_neo,func_8003DC5C,Pl_act_run_jump,Player action 8: running jump and from step 6 on every landing,yes
+rock_neo,func_8003E068,Pl_air_move,One frame of air steering; moving and landing,guess
+rock_neo,func_8003E224,Pl_act_flip,Player action 9: side flip out of a jump's crouch or a flinch,yes
+rock_neo,func_8003E4A8,Pl_act_slide_off,Player action 0xA: slides off a floor part the map marks in one of eight directions,guess
+rock_neo,func_8003E6B0,Pl_act_flinch,Player action 0xB: flinch from a lighter hit,yes
+rock_neo,func_8003E860,Pl_act_knockdown,Player action 0xC: knocked down then gets up or goes to mode 2 (dead),yes
+rock_neo,func_8003EB08,Pl_act_ledge,Player action 0xD: hangs from a ledge then climbs up or lets go,yes
+rock_neo,func_8003EE68,Pl_fall_start,Puts the player in the falling step of the standing jump,guess
+rock_neo,func_8003EEC0,Pl_act_aim,Player action 0xE: aim mode; turns and pitches toward the target or by the keys,guess
+rock_neo,func_8003F188,Pl_aim_turn_step,One frame of aim mode turning toward the target's heading,guess
+rock_neo,func_8003F224,Pl_aim_manual_check,True when the player is aiming by hand rather than following the target,guess
+rock_neo,func_8003F5D8,Pl_input_stand,Input check of action 0: starts the action the keys ask for,guess
+rock_neo,func_8003F7F0,Pl_input_walk,Input check of action 1 (walking),guess
+rock_neo,func_8003F97C,Pl_input_run,Input check of action 2 (running),guess
+rock_neo,func_8003FDA8,Pl_input_dash,Input check of action 3 (dash),guess
+rock_neo,func_8003FE1C,Pl_input_turn,Input check of action 4 (turning in place),guess
+rock_neo,func_8003FFB0,Pl_input_sidestep,Input check of action 6 (side step),guess
+rock_neo,func_800400B8,Pl_input_jump,Input check of actions 7 and 8 (jumps): ledge grab or side flip or fire,guess
+rock_neo,func_80040140,Pl_input_flinch,Input check of action 0xB: a jump press in step 2 flips out of the flinch,guess
+rock_neo,func_80040178,Pl_input_ledge,Input check of action 0xD: at step 1 lets go of the ledge when the floor is close under,guess
+rock_neo,func_80040224,Pl_input_aim,Input check of action 0xE: fires; leaves aim mode when the key is let go unless Game_work+0x83 is 1,guess
+rock_neo,func_800402C4,Pl_walk_fwd_try,Starts the slow walk forward if the forward key and 0x134 are held; returns 1 if it did,yes
+rock_neo,func_8004030C,Pl_walk_back_try,Starts the slow walk backward if the back key and 0x134 are down; returns 1 if it did,yes
+rock_neo,func_80040380,Pl_run_fwd_try,Starts running forward if the keys ask; returns 1 if it did,yes
+rock_neo,func_800403D4,Pl_run_left_try,Starts running to the left (key 0x12C) if the keys ask; returns 1 if it did,guess
+rock_neo,func_80040468,Pl_run_right_try,Starts running to the right (key 0x12E) if the keys ask; returns 1 if it did,guess
+rock_neo,func_800404FC,Pl_run_back_try,Starts running backward if the keys ask; returns 1 if it did,yes
+rock_neo,func_80040574,Pl_dash_try,Starts the dash once key 0x134 has been held for 9 calls with option bit 2 of 0x16B set,guess
+rock_neo,func_800405F4,Pl_turn_try,Starts turning in place when a turn key is held,guess
+rock_neo,func_80040630,Pl_sidestep_try,Starts a side step when key 0x134 and a side-step key are down,yes
+rock_neo,func_800406A8,Pl_jump_try,Starts a standing jump on a new jump press,yes
+rock_neo,func_800406DC,Pl_run_jump_try,Starts a running jump on a new jump press,guess
+rock_neo,func_80040710,Pl_flip_try,Starts a side flip toward the turn key held; nothing when neither or both are,guess
+rock_neo,func_80040764,Pl_flinch_flip_try,Starts a side flip out of a flinch on a new jump press; random side when no key names one,guess
+rock_neo,func_80040818,Pl_ledge_try,Grabs a ledge in front while moving down in the air; returns 1 if it did,guess
+rock_neo,func_80040AEC,Pl_aim_try,Starts aim mode when its key is held or Game_work+0x83 is 1; returns 1 if it did,guess
+rock_neo,func_80040B68,Pl_fire_try,Fires a weapon arm if its key or a queued or repeat request asks; returns 1 when a shot started,yes
+rock_neo,func_80040E00,Pl_arm_fire_start,Picks the arm state for a shot by movement; refuses a weapon that cannot be fired on the move,guess
+rock_neo,func_80040E9C,Pl_arm_state_set,Sets the weapon arm flags and arm animation for one of eight firing states,guess
+rock_neo,func_80040FA8,Pl_arm_run_check,Whether the weapon arm allows a run to start,guess
+rock_neo,func_80041044,Pl_trigger_halts_move,A held weapon key belongs to a weapon that cannot be used on the move,yes
+rock_neo,func_800410D4,Pl_arm_halts_move,The busy weapon arm holds the player in place,guess
+rock_neo,func_80041158,Pl_arm_halts_turn,The busy weapon arm stops the player turning,yes
+rock_neo,func_800411DC,Pl_examine_check,While the examine key is held finds the nearest object just ahead and keeps it at 0x184; returns 1,yes
+rock_neo,func_800414F0,Pl_front_box_check,Distance to an object whose turned box lies just ahead of the player; or 0,guess
+rock_neo,func_8004174C,Pl_hit_apply,Applies the recorded hit: damage and side and reaction; life falls only if the gauge shows alarm,guess
+rock_neo,func_80041A44,Pl_hurt_action_set,Chooses flinch or knock-down after a hit and sets it as the action,guess
+rock_neo,func_80041AB0,Pl_mode_dead,Player mode 2 (dead): only tested against the map; sets the game over routine once,guess
+rock_neo,func_80041B8C,Pl_mode_scripted,Player mode 3 (scripted): held at a saved position and animation that stage code writes,guess
+rock_neo,func_80041DDC,Pl_anim_request,Asks for a main-track animation from a given step; does nothing if it already plays unless forced,yes
+rock_neo,func_80041E90,Pl_move_by_heading,Moves the player forward; up and side relative to the way the body faces (heading less 0x116),yes
+rock_neo,func_80041EF4,Pl_aim_pitch_keys,Aim mode's manual pitch from the forward and back keys,guess
+rock_neo,func_80041F54,Pl_aim_pitch_ramp,Ramps the pitch speed and adds it to the pitch within a limit,guess
+rock_neo,func_80042044,Pl_turn_keys,Turns by the two turn keys with a ramped speed; returns which way or 0,yes
+rock_neo,func_80042094,Pl_aim_turn_keys,Aim mode's turn by turn or side keys; with its animation,guess
+rock_neo,func_80042154,Pl_turn_ramp,Ramps the turn speed toward one side and turns the heading by it,guess
+rock_neo,func_80042208,Pl_invincible_on,If the player is alive makes the player immune to hits and returns 1; bosses ask it before they die,yes
+rock_neo,func_8006B594,SsInit,Library: resets callbacks and starts the SPU and the sound library,yes
+rock_neo,func_80070114,SsSeqStop,Library: calls _SsSndStop with seq 0,yes
+rock_neo,func_8007013C,SsSepStop,Library: calls _SsSndStop with access and track,yes
+rock_neo,func_80070634,SsSeqSetVol,Library: sets a sequence's left and right volume,yes
+rock_neo,func_80070694,SsSepSetVol,Library: sets a SEP track's left and right volume,yes
+rock_neo,func_80071220,SsUtKeyOffV,Library: keys off a voice below 24,yes
+rock_neo,func_800721C4,SsUtReverbOn,Library: SpuSetReverb(1),yes
+rock_neo,func_80075AA4,SsSetMono,Library: sets the mono flag (used when the mono option is on),yes
+rock_neo,func_80075AB8,SsSetStereo,Library: clears the mono flag,yes
+rock_neo,D_80082140,Screen_fade_tbl,Task routine per type: 0 and 1 the fade; 2 the wipe sequence,yes
+rock_neo,D_800821F8,Sound_reverb_tbl,Two reverb settings of 4 bytes: type and return volume and depth; setting 0 is no reverb,guess
+rock_neo,D_80082320,Sound_area_song_tbl,Per stage: table of one sound code for each area (0xFFFF none),yes
+rock_neo,D_8008241C,Sound_code_tbl,4 bytes per sound code: type and bank; program; tone and priority; layers and voice,guess
+rock_neo,D_80082C64,Sound_play_tbl,Queue players by sound type (SEQ; SEP; effect),guess
+rock_neo,D_80082CD0,Cd_file_tbl,Per file: start sector and byte size and first word,yes
 rock_neo,D_80088FA8,Sce_event_check_tbl,Per stage routine that may start a scene,guess
 rock_neo,D_80089024,Sce_event_tbl,Routine per scene number,yes
 rock_neo,D_800891B4,Sce_karma_tbl,Signed deed values added to Game_work.x60,guess
 rock_neo,D_80089248,Sce_file_copy_tbl,"Per stage {count, default list, live list}",yes
 rock_neo,D_800893BC,Sce_file_list_tbl,Per stage s16 list: [0] stage file then one per area (-1 none),yes
+rock_neo,D_800898D0,Obj_draw_tbl,Seven draw routines picked by bits 2 to 4 of an object's first byte,yes
 rock_neo,D_800899AC,Sight_probe_table,Sight probe rows: flight time then grace time then range,yes
+rock_neo,D_80089F94,Pl_mode_tbl,Player function for each mode (byte 0x8): start; play; dead; scripted,yes
+rock_neo,D_80089FA4,Pl_act_tbl,Player function for each action (byte 0x9): 21 entries,yes
+rock_neo,D_80089FF8,Pl_input_tbl,Player input check for each action (byte 0x9): 21 entries run before the action function,yes
+rock_neo,D_8008CACC,Moji_script_tbl,Text scripts of the main program by message number,yes
+rock_neo,D_80097864,Debug_break_flag,When set the main loop hits a break each pass; if set at start no exception screen is installed,guess
+rock_neo,D_800979D8,Task_chain_request,Set by Task_chain until the scheduler carries it out,yes
+rock_neo,D_80097D90,Pl_body_box,Player collision box x0 x1 z0 z1 y0 y1; pointed to by 0x78,guess
+rock_neo,D_80098158,Task_chain_entry,Entry point asked for by Task_chain,yes
 rock_neo,D_80098788,Sound_fade_bits,Pending fade requests,yes
 rock_neo,D_80098798,Homing_slots_used,Bit mask of homing slots in use (bit 31 is slot 0),guess
+rock_neo,D_800987B0,Talk_work,Message being shown for an actor or a map spot or a pick-up; first byte non-zero until its text has ended,yes
+rock_neo,D_800987CC,Shot_live_bits,Slots of the shot pool in use; the top bit is slot 0,yes
+rock_neo,D_800987D4,Debug_page_write,Page the next debug prints belong to; 0 is every page and the only value found stored,guess
+rock_neo,D_800987D8,Shadow_queue_count,Number of shadows queued this frame (at most 0x40),yes
+rock_neo,D_800987DC,Debug_page_shown,Debug page on screen (0 to 0x1E); changed with the pad,yes
+rock_neo,D_800987E8,Actor_live_bits,Slots of the actor pool in use; the top bit is slot 0,yes
+rock_neo,D_80098840,Sound_fade_speed,How far a fade moves in one frame (4 unless a stage slows it),guess
+rock_neo,D_80098844,Actor_param_tbl,Per actor kind: 16-byte rows (first word its drops; 8 life / 16; 9 damage limit); hard mode has its own set,yes
+rock_neo,D_8009884C,Big_actor_param_tbl,The same as Actor_param_tbl for big actors,yes
+rock_neo,D_80098868,Palette_dirty,One bit per 512-byte palette row that was loaded and needs copying to the upload copy,yes
+rock_neo,D_800988D8,Debug_exception_event,Event handle of the exception handler,guess
 rock_neo,D_800988E0,Hit_count,Number of entries in the hit list this frame,yes
 rock_neo,D_800988E8,Sce_actor_live_bits,Mask of table-spawned actors that can still be removed (top bit = slot 0),yes
+rock_neo,D_800988EC,Cd_mode,Current drive mode byte,yes
+rock_neo,D_800988FC,Prim_queue_count,Number of packets queued (at most 256),guess
+rock_neo,D_80098934,Draw_buf_now,Display buffer record being built this frame; its ordering table heads start at 0x70,yes
+rock_neo,D_80098938,Sound_queue_end,Next free entry of the sound command queue,guess
+rock_neo,D_8009893C,Debug_text_end,Write position in the debug text buffer,yes
+rock_neo,D_80098958,Sound_flags,Bit 0 set up; 0x400 updating volumes; 0x800 music is to change,guess
+rock_neo,D_8009896C,Cd_error_bits,Disc errors waiting for Cd_queue_update to reset the drive,guess
+rock_neo,D_8009899C,Moji_list_top,First row shown of the scrolling list in a menu; added to the cursor to find the row,guess
+rock_neo,D_800989C4,Cd_cmd_step,Step of the head command,yes
+rock_neo,D_800989CC,Small_obj_live_bits,Slots of the small object pool in use; the top bit is slot 0,yes
+rock_neo,D_800989F8,Sce_area_work,Work of the area routine; cleared on a stage load and handed to the routine every frame,yes
+rock_neo,D_800989FC,Sce_area_step,Step of the area routine: byte 4 of Sce_area_work,yes
+rock_neo,D_80098A70,Screen_fade_cover,Non-zero while the full-screen cover tile is drawn,yes
+rock_neo,D_80098A72,Screen_fade_state,Screen fade state: 0 none; 1 fading in; -1 fading out or a wipe effect,yes
+rock_neo,D_80098A76,Screen_fade_level,Grey level of the cover tile (0..0xFF),yes
 rock_neo,D_80098A80,Mtx_stack_ptr,Top of the matrix stack (grows downward),yes
+rock_neo,D_80098A84,Cd_queue_head,Pointer to the head entry of the disc queue,yes
 rock_neo,D_80098AB8,Cd_status,Last CD status byte,guess
+rock_neo,D_80098AD0,Sound_seq_files,5 loaded SEQ or SEP files (8 bytes each),guess
+rock_neo,D_80098AF8,Sound_seq_slots,4 music slots (StageSeqSlot),guess
+rock_neo,D_80098B20,Big_actor_live_bits,Slots of the big actor pool in use; the top bit is slot 0,yes
+rock_neo,D_80098B48,Sound_voice_priority,Priority of the sound last keyed on each voice,guess
+rock_neo,D_8009A784,Hit_stand_in_body,Body of a stand-in object that lets an effect or small object take part in the solid test,guess
+rock_neo,D_8009CF88,Shot_pool,The 32 records of the shot pool,yes
+rock_neo,D_8009F108,Actor_pool,The 16 records of the actor pool,yes
 rock_neo,D_800A2F48,Hit_list,Hit entries of 12 bytes: position plus radius/group then id/owner/flags,yes
 rock_neo,D_800A32E0,Hit_attack,Attack word of each hit entry,yes
 rock_neo,D_800A3958,Camera_work,The game camera record,yes
+rock_neo,D_800A395C,Camera_mode,1 the normal camera runs; 3 a scene script drives the view,yes
+rock_neo,D_800A396C,Camera_pitch,Camera pitch angle,yes
+rock_neo,D_800A3A40,Cd_queue,Disc queue of 16 byte entries,yes
 rock_neo,D_800ACD40,Sce_actor_tbl,32 pointers to the scene actors that were spawned from a table,yes
+rock_neo,D_800ACE00,Shadow_queue,The queued shadows; 12 bytes each,yes
+rock_neo,D_800AD140,Sound_work,The sound record: volumes and fades and CD mix and reverb progress,guess
+rock_neo,D_800AD168,Palette_buf,32 rows of 256 colours in RAM (video rows y 240-255 and 496-511); the upload copy is 0x4000 bytes on,yes
+rock_neo,D_800B51B8,Player_mode,Player mode: 0 start; 1 normal play; 2 dead; 3 held by a scene,yes
+rock_neo,D_800B51B9,Player_action,The player's action number (Player_work + 9): 0 stand; 1 walk; 2 run and so on; the step in modes 2 and 3,yes
+rock_neo,D_800B51C4,Player_pos,The player's position as three s16 (x y z); a lone scalar use reads or writes x,yes
+rock_neo,D_800B51C6,Player_pos_y,Height of the player's position,yes
+rock_neo,D_800B51C8,Player_pos_z,Z of the player's position,yes
+rock_neo,D_800B51CC,Player_pos_fixed,The player's position as three 16.16 words; a lone s32 use is x,yes
 rock_neo,D_800B5206,Player_heading,The player's heading (Player_work + 0x56),guess
+rock_neo,D_800B526D,Player_status_flag,Control bits: 0x40 no pad; 0x20 scripted pad; 0x10 take the place record once; 0x80 skips the routine,yes
+rock_neo,D_800B5274,Player_aim_point,Point on the player that throws and shots aim at; s16 x y z,yes
+rock_neo,D_800B5276,Player_aim_point_y,Height of the point that throws and shots aim at,yes
+rock_neo,D_800B5320,Player_weapon_right_no,Weapon now on the arm that key 0x13C fires; copied from the choice at 0x172; 0 for none,yes
+rock_neo,D_800B5334,Player_examine_obj,Nearest solid object just ahead while the examine key (0x136) is held; 0 when none; actors clear it,yes
+rock_neo,D_800B55D8,Player_place_x_fixed,X a scene puts the player at in 16.16,yes
+rock_neo,D_800B55DC,Player_place_y_fixed,Height a scene puts the player at in 16.16,yes
+rock_neo,D_800B55E0,Player_place_z_fixed,Z a scene puts the player at in 16.16,yes
+rock_neo,D_800B55E8,Player_place_x,X a scene puts the player at,yes
+rock_neo,D_800B55EA,Player_place_y,Height a scene puts the player at,yes
+rock_neo,D_800B55EC,Player_place_z,Z a scene puts the player at,yes
+rock_neo,D_800B55F0,Player_place_rot_x,X angle a scene gives the player,yes
+rock_neo,D_800B55F2,Player_place_heading,Heading a scene gives the player,yes
+rock_neo,D_800B55F4,Player_place_rot_z,Z angle a scene gives the player,yes
+rock_neo,D_800B55F8,Player_place_anim,Animation asked for while a scene holds the player; 0xFF for none,yes
+rock_neo,D_800B55FE,Player_weapon_mode,-1 leaves the weapons as they are; 0 takes them off; 1 puts the chosen ones on,yes
+rock_neo,D_800B5DB0,Io_buf,Shared buffer: ten disc sectors being loaded or the save data for the memory card,guess
+rock_neo,D_800BBA90,Bg_layers,The eleven background layers; a lone byte use is the flags of layer 0 (1 scrolls; 2 is drawn),yes
+rock_neo,D_800BBCF8,Sin64_tbl,Sine of 64 steps of a full turn; 0x1000 is 1.0,yes
+rock_neo,D_800BBD78,Hud_panel_work,Six panels of the status display (0x24 bytes each); panels 2 to 4 are life bars claimed for an owner,guess
+rock_neo,D_800BC7F0,Sce_camera_script,Script the scene camera is running; -1 in its first word means none,yes
+rock_neo,D_800BE2F8,Moji_list_items,Entry number of each row in a menu's list; some lists end with 0xFF,guess
 rock_neo,D_800BE478,Homing_shot_tbl,The shot that holds each of the 24 homing slots,guess
+rock_neo,D_800BE4F8,Sound_queue,Sound commands waiting for this frame (24 entries of 0x14 bytes),guess
+rock_neo,D_800BE6D8,Prim_queue,The queued sprite and line packets,guess
+rock_neo,D_800BEAD8,Debug_text_buf,Buffer of queued debug strings: 4 bytes of place and colour then text and a 0,yes
+rock_neo,D_800C0C26,Pad_held,Buttons of pad 1 held down; ST08 masks some out,yes
+rock_neo,D_800C0C2A,Pad_pressed,Buttons of pad 1 newly pressed this frame (cross 0x4000; start 8),yes
+rock_neo,D_800C0F96,Pad_script_held,Buttons a scene holds down for the player while status bit 0x20 is set,yes
+rock_neo,D_800C1B60,Game_stage_no,Number of the loaded stage; files that read the u16 test stage + area * 0x100 at once (0x21D),yes
+rock_neo,D_800C1B61,Game_area_no,Number of the loaded area inside the stage,yes
+rock_neo,D_800C1B62,Game_story_phase,Phase of the story; picks the stage's files and the row of its area tables,yes
+rock_neo,D_800C1B89,Game_exit_stage_no,Stage the exit item returns the player to; object lists create shot kind 0x11 only there,yes
+rock_neo,D_800C1B8A,Game_exit_area_no,Area the exit item returns the player to; goes with Game_exit_stage_no,yes
+rock_neo,D_800C1C84,Game_stage_vars,First of 16 words of notes for the running stage; the first 8 are cleared at every stage load,yes
+rock_neo,D_800C3558,Area_change_work,Request to change area: from and to places; headings; state; stage; area and fades,yes
+rock_neo,D_800C3560,Area_change_pos,Where the player arrives as s16 x y z; a lone s16 use is x,yes
+rock_neo,D_800C3562,Area_change_pos_y,Height the player arrives at,yes
+rock_neo,D_800C3564,Area_change_pos_z,Z the player arrives at,yes
+rock_neo,D_800C356A,Area_change_heading,Heading the player arrives with; 0x1000 is a full turn,yes
+rock_neo,D_800C356C,Area_change_state,Area change: 0 none; -1 seamless; 2 go; 1 go but the stage adds the last step; 3 load now,yes
+rock_neo,D_800C356D,Area_change_pos_from_list,1 only at a new game: the area's object list creates the players and the record's place is not used,yes
+rock_neo,D_800C356E,Area_change_stage_no,Stage number the area change goes to,yes
+rock_neo,D_800C356F,Area_change_area_no,Area number the area change goes to,yes
+rock_neo,D_800C3570,Area_change_fade_in,Screen fade number (func_80017C30) played on arrival; 0xFF for none,yes
+rock_neo,D_800C3571,Area_change_fade_out,Screen fade number (func_80017C30) played on leaving; 0xFF for none,yes
+rock_neo,D_800C4C4C,Scene_step,Main step of the running scene; the area sets it after starting a scene to choose its version,yes
+rock_neo,D_800C4C50,Scene_shot,Shot number the scene's cue has reached; three u16 reads take the part with it,yes
+rock_neo,D_800C4C51,Scene_part,Part of the shot that the scene's cue has reached,yes
+rock_neo,D_800C4C58,Scene_cue_time,Frames spent in the scene's current cue,yes
+rock_neo,D_800C4C6C,Scene_actors,Actor in each of the scene's 32 slots; a lone use is slot 0,yes
+rock_neo,D_800C5604,Cd_load_work,Header of the disc block being loaded: bytes and sectors left; target place and size; varies with its kind,guess
+ST0C,D_8010BE8C,St0c_event_actors_b,Second list of four actors placed by the event in func_80100168,guess
+ST0C,D_8010BEDC,St0c_event_actors_a,First list of four actors placed by the event in func_80100168; kept in the lead object's slots,guess
+ST0C,D_801129A0,St0c_event_shot,Lead object (shot pool kind 0x11; probably the support car) of the event in func_80100168,guess
+rock_neo,D_8015C008,Map_block_models,Model of each map block; entries are 12 bytes apart and the block's life word is 2 bytes before,yes
+rock_neo,D_80164004,Map_area_grids,Map grid of each area in the loaded stage: x z width depth in cells and a pointer to the cells,yes
+SUPPORT,D_801DC0C8,Support_weapon_tbl,Weapon number of each of the 13 rows in the support menu; flag 0x4C0 + it means owned,guess
+SUPPORT,D_801DC208,Support_menu_work,Work of the support program's menu (0xA0 bytes); the first four bytes are nested step counters,guess
+rock_neo,D_801F8300,Task_now,Slot of the running task,yes
+rock_neo,Pl_move_saved_pos,Pl_place_move_by_heading,Moves the place a scene holds the player at (0x428 and 0x438) by the player's heading,yes
+rock_neo,Sce_camera_angle_set,Sce_camera_orbit_set,Sets the scripted camera's heading; pitch and distance from the point it looks at (no caller),guess
+rock_neo,Sce_camera_eye_set,Sce_camera_target_set,Sets the point the scripted camera looks at (no caller),guess
+rock_neo,idk_Init_system_maybe,Sys_init,One-time setup of CD graphics pads memory card sound display buffers tasks and trig tables,yes
+rock_neo,idk_framecounter_maybe,Vsync_count,Vsyncs since the main loop last cleared it,yes
+rock_neo,unknown_Cd_strucptr,Cd_queue_end,Next free entry of the disc queue,yes

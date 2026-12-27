@@ -2,18 +2,20 @@
 
 extern u16 D_8015C006[];
 
-/* The goto-shared-return label is load-bearing: it lets the sltu flag and the
- * result share $v0 (flag dies at the branch, r is born in the delay slot).
- * An accumulator initialised before the compare puts r in $v1 and costs a
- * trailing `move $v0,$v1`; a plain early return emits an extra `j`. */
-s32 func_80037C14(u16 i) {
+/* Returns the life left in a map block (low 12 bits of its life word; 0 once it has burst), or -1 for
+ * a number past 0x7FFF. Stage 06 compares it from call to call to find which of
+ * seven blocks lost life.
+ *
+ * For the match: the goto to a shared return lets the range test and the result share one register.
+ * Setting r before the test, or returning early, adds an instruction. */
+s32 func_80037C14(u16 block) {
     s32 r;
 
-    if (i > 0x7FFF) {
+    if (block > 0x7FFF) {
         r = -1;
         goto end;
     }
-    r = D_8015C006[i * 6] & 0xFFF;
+    r = D_8015C006[block * 6] & 0xFFF;
 end:
     return r;
 }

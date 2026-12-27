@@ -2,7 +2,9 @@
 
 #include "stage_colour4.h"
 
-/* Returns the colour stored at the head of a 16-byte table entry. */
+/* Returns the first word of 16-byte record `index` of a table, typed as a colour. No caller has
+   been found. The record fits a face of the table func_8002DC84 calls `second`, whose first word
+   is the face's colour (Light_bake_faces writes it). func_8002DE20 writes the same word. */
 StageColour4 func_8002DD68(u8 *table, s32 index) {
     StageColour4 colour;
 

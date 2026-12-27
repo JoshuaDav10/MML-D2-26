@@ -111,7 +111,6 @@ player,0x171,s8,weapon_1,Weapon fired by request bit 0x20 of 0x174,func_80035724
 player,0x172,s8,weapon_2,guess: weapon the support programs refill,func_80037594,w4
 player,0x174,u8,fire_request,Bits 0x10 and 0x20 ask for a shot,func_80034EB8,w4
 player,0x44D,u8,cam_flag,guess: cleared whenever the camera is reset or moved,func_80039FAC,w4
-player,0x4F4,WeaponSlot[16],weapons,8 bytes each: owned; level; 3 upgrades; pad; u16 ammo,func_80037534,w4
 camera,0x1,u8,lock,0 free; 1 holding a scripted view; 2 returning then released,func_80039FFC,w4
 camera,0xA,s8,blend,Move blend counter from 0x40 down; negative when no move,func_8003A13C,w4
 camera,0xC,s32,distance,Distance from the target,func_80039FFC,w4
@@ -125,3 +124,397 @@ sight_probe,0x6,u8,kind,Row of D_800899AC,func_800364B0,w4
 sight_probe,0x7,u8,state,0 launch; 1 flying; 2 player seen,func_800364B0,w4
 sight_probe,0xF,s8,eye_height,Height above the actor divided by 16,func_80036478,w4
 scratch,0x74,u8,world_shift,0x1F800074: coordinates are drawn shifted left by this,func_800369C0,w4
+actor,0x0,u8,live,bit 0 must be set for the per-frame run loops to run the record,func_80016FD4,w5
+actor,0x6,u8,flags,bit 0 must be set for the per-frame run loops to call the handler,func_80016FD4 func_80017528,w5
+actor,0x2,u8,kind,index into the stage or main handler table of the record's pool; kind >= 0x80 uses main-program tables for shots and effects,func_80017210 func_800173B4,w5
+actor,0x4,u8,routine,index into the per-kind routine table (actors and big actors only),func_80016FD4 func_80017094,w5
+player,0x56,s16,heading,angle subtracted from the bearing to a sound source,func_8001A274,w5
+player,0x14,s16,pos_x,used with 0x18 (z) for sound distance,func_8001A834,w5
+game,0x50,u8,stage_no,current stage; indexes Unk_stage_func_tbl and the song tables,func_80019D18,w5
+game,0x51,u8,area_no,current area; indexes a stage's song table,func_80019D18,w5
+game,0x53,u8,unk_53,"guess: a story state; picks songs in stages 0x0A, 0x0C, 0x10, 0x11",func_8001997C func_800199A4,w5
+game,0x58,u8,mono,non-zero selects mono (both sides equal; SsSetMono),func_8001AEF0 func_8001A274,w5
+game,0x1B8,s16,bank_vab_id,VAB id of loaded bank slot (5 slots of 8 bytes); -1 empty,func_8001A968 func_80019DE0,w5
+game,0x1BA,u8,bank_number,number of the bank in the slot (0xFF empty),func_8001A1FC,w5
+game,0x1E0,s16[24],voice_distance,distance of the positional sound on each SPU voice,func_8001A834 func_8001A744,w5
+sound,0x2,u16,flags,bit 15: the frame update leaves CD volume and mix alone,func_8001AEF0,w5
+sound,0x4,s16,master_volume,,func_8001AEF0,w5
+sound,0x6,s16,cd_volume,,func_8001AEF0,w5
+sound,0x8,s16,effect_volume,0x40 at start,func_8001A274,w5
+sound,0xA,s16,seq_volume,,func_8001AEF0,w5
+sound,0xC,s16,master_fade,0 to 0x7F,func_8001AEF0,w5
+sound,0xE,s16,cd_fade,0 to 0x7F,func_8001AEF0,w5
+sound,0x10,s16,effect_fade,0 to 0x7F,func_8001AEF0 func_8001A274,w5
+sound,0x12,s16,seq_fade,0 to 0x7F; put to 0x7F when a song is started,func_8001AEF0 func_8001AA8C,w5
+sound,0x14,u8[4],cd_mix,CdMix volumes,func_8001AEF0,w5
+sound,0x18,s8,reserved_voices,voices given to libsnd (15),func_8001AEF0,w5
+sound,0x19,s8,reserved_voices_set,last value sent,func_8001AEF0,w5
+sound,0x1A,u8,reverb_step,,func_8001AEF0,w5
+sound,0x1B,u8,reverb_timer,30 frames between type and depth,func_8001AEF0,w5
+sound,0x1C,u8*,reverb,"wanted setting: type, return volume, depth",func_8001AEF0 func_80019F94,w5
+sound,0x20,u8*,reverb_set,setting in force,func_8001AEF0,w5
+seq_slot,0x0,s16,handle,SEQ or SEP access number; -1 none,func_8001B33C,w5
+seq_slot,0x2,s8,kind,0 SEQ; 1 SEP; -1 none,func_8001AA8C func_8001AC58,w5
+seq_slot,0x3,s8,priority,priority of the song in the slot,func_8001AA8C,w5
+seq_slot,0x5,u8,playing,"header calls it keep, but it holds SsIsEos of the slot each frame",func_8001A110 func_8001AA8C,w5
+seq_slot,0x6,s16,code,sound code of the song,func_8001AA8C,w5
+sound_cmd,0x0,u8,type,0 pan and attenuation; 1 position,Sound_call Sound_call2,w5
+sound_cmd,0x2,s16,code,sound code,Sound_call,w5
+sound_cmd,0x4,s32,pan_or_x,,func_8001A274,w5
+sound_cmd,0x8,s32,away_or_z,,func_8001A274,w5
+sound_code,0x0,u8,type_bank,bits 6-7 player type; bits 0-5 bank number,func_8001A110 func_8001A968,w5
+sound_code,0x1,u8,program,VAB program or sequence file number and loop choice,func_8001A968 func_8001AA8C,w5
+sound_code,0x2,u8,tone_priority,high nibble tone or music slot; low nibble priority,func_8001A968 func_8001AA8C,w5
+sound_code,0x3,u8,layers_voice,bits 5-6 extra tones; bits 0-4 voice or SEP track,func_8001A968 func_8001AC58,w5
+seq_file,0x0,u8,id,file number,func_8001A238,w5
+seq_file,0x1,u8,tracks,number of SEP tracks,func_8001AC58,w5
+seq_file,0x4,s32,address,,func_8001AA8C,w5
+cd_cmd,0x0,s32,cmd,Queue command number; 0 ends the queue,func_8001C95C,w6
+cd_cmd,0x4,s32,arg0,File number for commands 1 4 6,func_8001B4CC,w6
+cd_cmd,0x8,s32,arg1,Destination (1) or control kind (2) or start sector with XA channel in top byte (4) or disc sector (7),func_8001B89C,w6
+cd_cmd,0xC,s32,arg2,End sector offset of a voice clip; bit 30 repeats,func_8001B89C,w6
+actor,0x8,s8,state,Actor routine state; for title actors 0 init 1 update 2 free,func_800153EC,w6
+actor,0xC,s8,script_set,Title actor: which of nine script sets,func_80014AC0,w6
+actor,0x14,s16[4],pos,Rounded position,func_80014BCC,w6
+actor,0x1C,s32[4],pos_fixed,16.16 position,func_800150E0,w6
+actor,0x44,s16[3],speed,Speed in 1/16 units,func_800150E0,w6
+actor,0x4C,s16[3],accel,Added to speed each frame,func_800150E0,w6
+actor,0x56,s16,heading,Turned by the script's turn rate,func_800150E0,w6
+actor,0xAC,u8,anim,Animation number; 0xAD is the previous one,func_800150E0,w6
+actor,0x110,u8,face,guess: face number set by the script command,func_800150E0,w6
+actor,0x158,s16[3],scale,Scale; 0x400 at start,func_80014AC0,w6
+title_script,0x0,s16*,script,Motion script,func_800150E0,w6
+title_script,0x4,u16,pos,Index in the script,func_80014BCC,w6
+title_script,0x6,s16,wait,Frames before the script continues,func_800150E0,w6
+title_script,0x8,s16,turn,Heading change per frame,func_800150E0,w6
+title_script,0xA,s16[3],grow,Scale change per frame,func_800150E0,w6
+title_script,0x12,u8,direct,Non-zero: speed is added on world axes instead of along the heading,func_800150E0,w6
+sound,0x2,u16,flags,Bit 0 mixes CD to both sides; bit 15 leaves the CD volume alone,func_8001D394,w6
+sound,0x14,u8[4],cdMix,CdMix levels,func_8001D394,w6
+game,0x0,s8,routine,Which Game_main_tbl routine runs: 0 reset 1 stage load 2 area enter 3 play 4 sub screen 5 support menu 6 save 7 area map 8 city map 9 and 10 game over,func_800155A4,w7
+game,0x1,s8,step,Step inside the current game routine,func_800158F0,w7
+game,0x6,s16,timer,guess: set to 150 at the game-over picture; no reader seen,func_80016798,w7
+game,0x8,s16,bar_gap,Half height of the gap between the game-over bars (starts at 120); elsewhere unknown,func_80016E90,w7
+game,0xA,s16,reset_hold,Frames Start plus Select have been held,func_80016BF4,w7
+game,0xC,s32,play_time,Play time in frames at 30 a second,func_80016BC0,w7
+game,0x81,s8,menu_request,1 asks for the support menu (routine 5); 2 for the save menu (routine 6); set by stages,func_800158F0,w7
+game,0x82,u8,start_flags,guess: bit 0 set means restore the loaded save at reset,func_80015634,w7
+game,0x83,s8,map_off,guess: non-zero blocks Select from opening a map,func_800158F0,w7
+game,0x79,s8,return_stage,guess: stage to return to (x78[1]),func_80016434,w7
+game,0x7A,s8,return_area,guess: area to return to (x78[2]),func_80016434,w7
+area_change,0x0,s16[4],from,Position and turn of the exit used,func_80050C2C,w7
+area_change,0x8,s16[4],to,Position in the new area,func_800158F0,w7
+area_change,0x14,s8,mode,-1 move in place; positive fade out and load; 3 goes through stage load or area enter; 0 none,func_800158F0,w7
+area_change,0x15,u8,step,guess: 0 lets the game routines take stage and area from the request,func_80015734,w7
+area_change,0x16,u8,stage,Stage number of the destination,func_80015734,w7
+area_change,0x17,u8,area,Area number of the destination,func_800158F0,w7
+area_change,0x18,u8,fade_in,Screen effect number that opens the new area (0xFF none),func_800158F0,w7
+area_change,0x19,u8,fade_out,Screen effect number that closes the old area (0xFF none); not a song number,func_800158F0,w7
+pad,0x0,u8,status,0xFF when no controller answers,func_800121AC,w7
+pad,0x2,u16,raw,Raw button bytes (0 is pressed),func_800121AC,w7
+pad,0x4,s32,sticks,guess: analog stick bytes,func_800121AC,w7
+pad,0x24,u8,type,Controller type (0xFF none),func_800121AC,w7
+pad,0x26,u16,held,Buttons held,func_800121AC,w7
+pad,0x28,u16,held_before,Buttons held the pass before,func_800121AC,w7
+pad,0x2A,u16,pressed,Buttons newly pressed,func_800121AC,w7
+pad,0x2C,u16,released,Buttons newly released,func_800121AC,w7
+pad,0x2E,u16,double_tap,Buttons double tapped,func_80012350,w7
+pad,0x30,s32,sticks_copy,Copy of the four bytes at 4,func_800121AC,w7
+pad,0x38,u8[6],tap_state,Double-tap state for up down left right L1 R1,func_80012350,w7
+pad,0x40,u8[6],tap_timer,Double-tap timer for the same six,func_80012350,w7
+task,0x0,u16,state,0 free; 1 sleeping; 2 new; 0x7F running; bit 0x40 paused,func_80012C80,w7
+task,0x2,u16,timer,Frames left to sleep,func_80012C80,w7
+task,0x8,u32,thread,Kernel thread handle,func_80012C80,w7
+task,0xC,u32,tcb,Address of the kernel thread control block,func_80012BC4,w7
+task,0x10,s32,stack,Top of the task's stack,func_80012BC4,w7
+task,0x14,EXEC,exec,PS-X executable header for a task loaded from the PC (entry at 0x14; load address at 0x1C),func_80012FEC,w7
+task,0x44,s32,gp,Global pointer given to the thread,func_80012BC4,w7
+task,0x70,u8,callbacks,Non-zero makes the scheduler stop and restart callbacks around the task,func_80012C80,w7
+fade,0x0,s8,type,Transition type: index into D_80082140 (0 fade with black; 1 fade with white; 2 effect sequence); base D_80098A68,func_80017C30 func_80017E94,w8
+fade,0x1,s8,sequence,Fade: 0 lowers the level and 1 raises it and 2 waits; type 2: which row of D_800821E0,func_80017ED0 func_80018050,w8
+fade,0x2,s8,phase,Place in the effect sequence,func_80018050 func_80018534,w8
+fade,0x3,s8,state,State of the running effect handler,func_800180D4 func_800182D4,w8
+fade,0x4,s8,timer,Frame count of the running effect,func_80018534 func_800194C4,w8
+fade,0x8,s16,covered,Cover tile is drawn,func_80017B24 func_80017ED0,w8
+fade,0xA,s16,direction,1 in; -1 out; 0 idle,func_80017C30 func_80017ED0,w8
+fade,0xC,s16,speed,Level step per frame; then the closing wait count,func_80017ED0,w8
+fade,0xE,u16,level,Grey of the cover tile,func_80017ED0 func_80017B24,w8
+game,0x5B,s8,difficulty,0..2 chosen on the title menu (0 needs difficultyUnlocked[1]); default 1,func_8001389C func_8001456C,w8
+game,0x82,u8,run_flags,guess: bit 0x80 demonstration; bit 0 loaded from a save,func_80013578 func_80013CA0 func_80015634,w8
+title,0x0,s8,state,Title screen state (D_80080950); the game sets 1 to return,func_80013420 func_80016BF4,w8
+title,0x1,s8,step,Step inside the state,func_800136B8 func_8001389C,w8
+title,0x3,u8,demo_toggle,Picks which of two demo stages comes next,func_80013578,w8
+title,0x4,s16,timer,Frames left on the title picture,func_800136B8,w8
+title,0xC,s8,cursor,Selected menu entry 0..3,func_8001389C func_8001456C,w8
+db,0x0,DISPENV,disp,First of the per-buffer record at D_800C0C48 (0x90 each),func_800182D4,w8
+db,0x14,DRAWENV,draw,Drawing environment of the buffer,func_800182D4,w8
+db,0x70,u32[8],ot,Screen ordering table; fades link into entry 1 and wipes into entry 2,func_80017B24 func_80019210,w8
+bg_layer,0x0,u8,flags,1: scrolls; 2: is drawn,func_80023144,w9
+bg_layer,0x1,u8,self_scroll,Scrolls by its own speed instead of following the camera,func_80023144,w9
+bg_layer,0x4,s32,scroll_x,16.16 pixels,func_80023144,w9
+bg_layer,0x8,s32,scroll_y,16.16 pixels,func_80023144,w9
+bg_layer,0xC,s16[2],pixel,Whole-pixel scroll,func_80023144,w9
+bg_layer,0x10,s32[2],old_scroll,Scroll of the frame before,func_80023144,w9
+bg_layer,0x18,s16[2],old_pixel,Pixel scroll of the frame before,func_80023144,w9
+bg_layer,0x1C,s16[2],base,Start offset,func_80023144,w9
+bg_layer,0x20,s16[2],speed,Automatic scroll speed,func_80023144,w9
+bg_layer,0x24,s16,tiles_wide,Map width in 32-pixel tiles,func_80023144,w9
+bg_layer,0x26,s16,tiles_high,Map height in 32-pixel tiles,func_80023144,w9
+bg_layer,0x28,u16,clut,Palette base of the tiles,func_80023144,w9
+bg_layer,0x2A,u16,page,Texture page,func_80022FD4,w9
+bg_layer,0x2C,u32,color_slot,Colour in the low 24 bits; ordering table slot in the top 8,func_80023144,w9
+bg_layer,0x30,u8,semi_trans,guess: shifted to bit 25 of the sprite code word,func_80023144,w9
+bg_layer,0x31,u8,blend_mode,Shifted to bits 5-6 of the draw mode word,func_80023144,w9
+bg_layer,0x34,ptr,tiles,"Tile map: one u,v word per tile",func_80023144,w9
+scratchpad,0x4,u16,split_depth,Floor cells at this depth or farther go to the far visible list,func_80021834,w9
+scratchpad,0x28,s16,eye_x,Camera eye x,func_80020BB4,w9
+scratchpad,0x2C,s16,eye_z,Camera eye z,func_80020BB4,w9
+scratchpad,0x3C,ptr,ot,Ordering table of the frame,func_80023EA8,w9
+scratchpad,0x40,u8[4],map_window,First x; first z; end x; end z of the map cells,func_80020A4C,w9
+scratchpad,0x44,u16,map_width,Cells in one row of the map grid,func_80020A4C,w9
+scratchpad,0x48,ptr,map_grid,s16 per cell: 0 empty; positive a floor cell; negative a block,func_80020A4C,w9
+scratchpad,0x4C,ptr,map_cells,Floor cell records of 12 bytes,func_80024BAC,w9
+scratchpad,0x70,ptr,prim_next,Next free primitive,func_800203A8,w9
+scratchpad,0x74,u8,world_shift,World scale shift,func_80021B14,w9
+scratchpad,0x75,u8,map_draw_mode,0 to 3: picks the floor face routines,func_80023C08,w9
+scratchpad,0x76,u16,view_far,Far limit of map cells (compared with view depth / 4),func_80021834,w9
+scratchpad,0x7C,u32,see_through_bit,0x2000000 or 0 while a scene runs; or-ed into faces hiding the player,func_80024F30,w9
+scratchpad,0x1C0,s32,player_view_z,Player position in view space (z); vector starts at 0x1B8,func_80024F30,w9
+map_cell,0x0,s16[3],pos,Cell position (x y z),func_80024BAC,w9
+map_cell,0x2,s16,height,y of the cell,func_80021834,w9
+map_cell,0x6,u16,model_set,guess: 0 picks the second set of three models,func_80024BAC,w9
+map_cell,0x8,u32,model,Address of the model record in the low 24 bits,func_80024BAC,w9
+map_model,0x18,ptr[3],lod,Near; middle; far model,func_80024BAC,w9
+map_model,0x24,ptr[3],lod_alt,Used when the cell halfword at 6 is 0,func_80024BAC,w9
+map_face_flags,0x0,u32,flags,Word before the corners: bit 30 two-sided; bit 29 triangle in blocks / cut only when near in cells; bit 28 joined to the face before; bit 25 half transparent,func_80023EA8,w9
+D_80089888,0x8,ptr[4][4],draw_tbl,Cell draw routines by draw pass: columns 0 and 1 the group routine; column 2 the side-culled one,func_80024BAC,w9
+actor,0x0,u8,flags,bit 1 (with byte 6 bit 1) = visible to the draw passes; bits 2..4 pick the draw routine in D_800898D0,func_80029A38,w10
+actor,0x6,u8,drawn,draw passes test bit 1; func_8002831C sets bit 7 when the actor is on screen,func_8002831C,w10
+actor,0x14,s16[4],pos,position; the fourth halfword (0x1A) picks the shadow image when passed to func_8002CA10,func_8002CA10,w10
+actor,0x76,s8,shadow_own_y,guess: non-zero puts the shadow at the object's own height without a floor lookup,func_8002C8CC,w10
+actor,0x88,ptr,model,record whose words at 0x70 are the near/middle/far mesh sets,func_8002831C,w10
+actor,0xF8,part[],parts,4 bytes each: mesh number; count (first entry); pad; shown (negative = left out),func_8002831C,w10
+actor,0x15E,s16,color,5 bits per colour; bit 15 semi-transparent; 0 = each part has its own,func_8002831C,w10
+actor,0x180,SVec[13],part_pos,position of each part; fourth halfword is its colour,func_8002831C,w10
+actor,0x1E8,Matrix[],joints,0x20 bytes each; big actors (class 0x40) use 0x240 instead,func_8002831C,w10
+player,0x116,s16,guess_turn,subtracted from the heading for the player's shadow angle,Model_Shadow_Trans,w10
+player,0x168,s8,face_a,guess: face picture number (player.c calls it tiltX),func_8002D004,w10
+player,0x169,s8,face_b,guess: face picture number (player.c calls it tiltY),func_8002D004,w10
+player,0x170,s8,weapon,picks the mesh list when 0x171 is non-zero,func_8002786C,w10
+player,0x171,s8,armed,zero = mesh list 0,func_8002786C,w10
+player,0x1C8,Matrix[15],joints,bone matrices,func_8002786C,w10
+player,0x3A8,SVec[],joint_pos,bone positions; the first is used as the player's depth point,func_8002786C,w10
+model,0x70,ptr[3],detail,near/middle/far sets: 0x14-byte header then 0x14-byte meshes,func_8002D22C,w10
+mesh,0x0,u8[3],counts,triangles; quads; vertices,func_800289A0,w10
+mesh,0x4,ptr,triangles,12-byte faces: u16 uv[4] and u8 corners[4],func_8002D22C,w10
+mesh,0x8,ptr,quads,12-byte faces,func_8002D22C,w10
+mesh,0xC,u32,texture,clut in the high half; page in the low half,func_800289A0,w10
+mesh,0x10,ptr,vertices,SVec each 8 bytes,func_8002D2DC,w10
+actor,0x0,u8,state,Bit 0 update and bit 1 draw (each ANDed with the same bit of 0x6); bit 2 on effects selects the position at 0x38,func_800272D0,w11
+actor,0x6,u8,flags,Bit 0 routine runs; bit 1 drawn; 0x20 kept across an area change; 0x40 per-part scale; set to 3 on alloc,func_8002F420,w11
+actor,0x2C,s16[3],from_pos,Second copy of the position; set from the placement record and shifted with it,func_8002EA50,w11
+actor,0x34,s32[3],from_fine,16.16 form of 0x2C,func_8002EA50,w11
+actor,0x54,s16[3],rot,Rotation; y (0x56) is the heading; placement sets it from angle*0x10,func_8002EA50,w11
+actor,0x5C,s16[3],rot_from,guess: second copy of the rotation from placement,func_8002EA50,w11
+actor,0x88,s32,model,Model pointer; area load frees objects whose model is below 0x80190000,func_8002FBF4,w11
+actor,0xBC,s16[3],homing_point,On a shot with a homing slot: target position sent to it; cleared each frame,func_80035508,w11
+player,0x116,u16,turn,guess: turn added to the heading for the view,func_800355F0,w11
+player,0x170,s8[2],weapons,Numbers of the two weapons in use,func_80035724,w11
+player,0x3C8,u16[3],muzzle1,Start point of shots from the weapon at 0x170,func_80035724,w11
+player,0x3E0,u16[3],muzzle2,Start point of shots from the weapon at 0x171,func_80035724,w11
+player,0x4FA,u16,ammo,"Current ammo, one per weapon at 8 byte steps; 0x7FFF unlimited",func_80035724,w11
+model,0x70,s32,parts,Table of parts: 0x14 byte header then 0x14 byte records,func_8002D320,w11
+model_part,0x0,u8,tri_count,Record at parts + 0x14 + index*0x14,func_8002D320,w11
+model_part,0x1,u8,quad_count,Number of quads,func_8002D320,w11
+model_part,0x4,s32,tris,12 byte entries: two words of texture coordinates then vertex indices,func_8002D320,w11
+model_part,0x8,s32,quads,Same layout as tris,func_8002D320,w11
+sprite_queue,0x10,u32,xy2,Size of the square before drawing,func_8002D50C,w11
+sprite_queue,0x20,u32,xy3,Flags before drawing; 8 means no depth shading,func_8002D50C,w11
+weapon_level_row,0x0,s16,attack,8 byte rows from D_80089EAC[weapon],func_800375D4,w11
+weapon_level_row,0x2,s16,ammo_max,0x7FFF unlimited,func_80037604,w11
+weapon_level_row,0x4,s16,range,Frames a shot lives,func_80037634,w11
+weapon_level_row,0x6,s16,repeat,Added to the firing animation frame,func_80037664,w11
+sight_probe,0x7,u8,state,Set to 0 to reset,func_80036470,w11
+camera,0x2,u8,mix_weight,Share of the current view out of 0x100 - mix_bias; 0 = no mixing,func_80038894 func_80039BA4,w12
+camera,0x3,u8,mix_bias,Taken off 0x100 to give the mix total,func_80038894 func_80039BA4,w12
+camera,0x4,u8,game_camera,1 when the game camera drives the view; else the scripted one (D_800A395C),func_80038894 func_80038648,w12
+camera,0x5,u8,follow,"0 follow player; 4 turn behind; 6 hold; 1-3,5 stepped by a button (D_800C0D92 bit 0x400)",func_80038894 func_80039A60,w12
+camera,0x6,u8,zoom_step,Far zoom on: 1 or 2 (D_800A395E),func_800392CC func_80039630,w12
+camera,0x7,u8,jolt,Vertical jolt; wears off by 10 a frame,func_800398E0 func_80038894,w12
+camera,0x8,u8,aim,0 none; 1 far zoom; 3 aiming view (D_800A3960),func_80039630 func_80039B80,w12
+camera,0x9,s8,blend_step,Added to blend each frame (-4 or -8),func_80038894 func_80039630,w12
+camera,0x18,s32[3],add,guess: distance / angle / pitch added when the view is built (distance not seen read),func_80038894 func_80039CA0,w12
+camera,0x30,s32[3],base_view,Second view's distance / angle / pitch,func_80038894 func_80039C08,w12
+camera,0x58,VECTOR,offset,Its Y (0x5C) is the target height above the player,func_80038894 func_80039CA0,w12
+camera,0x78,VECTOR,base_target,Second view's target,func_80038894 func_80039C08,w12
+camera,0x98,VECTOR,eye,guess: camera position read for the line-of-sight test,func_80038894,w12
+camera,0xE0,u8*,actor,guess: actor followed in follow 2 and 3,func_80038894,w12
+player,0x44D,u8,camera_sight,guess: 1 lets the follow camera pull back up to 0x300; cleared when a camera move starts,func_80038894 func_800397E8,w12
+map_block,0x0,s16[3],pos,Position of the block; 12-byte records from 0x8015C000,func_80037C50,w12
+map_block,0x6,u16,life,Life in low 12 bits and toughness in the top 4,func_80037C14 func_8003AD14,w12
+map_block,0x8,u32,model,Model address; 0 ends the list,func_8003AD14 func_8003BD0C,w12
+game,0x28,u32,repair_paid_a,Zenny paid toward a building of area 6 (total 500); also at 0x2C (200) 0x30 (250) 0x34 (200; area 5),func_8003B5B4 func_8003BD0C,w12
+game,0x38,u32,repair_pool_5,Zenny for area 5 block repairs; 150 a step,func_8003B5B4,w12
+game,0x3C,u32,repair_pool_6,Zenny for area 6 block repairs; 180 a step,func_8003B5B4,w12
+game,0x64,u8[2],repair_pending,A donation waits to be applied (area 5 then area 6),func_8003B5B4 func_8003AD14,w12
+game,0x66,u8[2],ruined_count,Blocks with no life in areas 5 and 6,func_8003BC44 func_8003BDC0,w12
+player,0x8,u8,mode,"Index into the mode table D_80089F94: 0 start, 1 play, 2 dead, 3 held",func_8003C418 func_8003E860,w13
+player,0x9,u8,routine,Index into the step and check tables D_80089FA4 and D_80089FF8,func_8003C88C,w13
+player,0xA,u8,step,Step within the routine,func_8003CD4C,w13
+player,0xB,u8,side,Which way the routine goes (walk back; flip side; slide direction 1-8; flinch side),func_8003CBF8 func_8003E4A8,w13
+player,0x14,s16[3],pos,World position,func_8003C88C,w13
+player,0x46,s16,speed_y,Vertical speed; negative is up (0x44 forward and 0x48 sideways),func_8003DA34,w13
+player,0x71,u8,hit_side,guess: quadrant 1-4 of the hit being reacted to; 0 none,func_8004174C,w13
+player,0x73,s8,stagger,guess: damage built up lately; falls 4 a frame; over (0x16A+1)*16 knocks down,func_8004174C,w13
+player,0x74,s8,airborne,Non-zero while off the ground,func_8003C4EC func_8003E068,w13
+player,0x75,s8,was_airborne,airborne of the last frame,func_8003C88C,w13
+player,0x76,s8,ridden,guess: non-zero while standing on the thing at 0xC0,func_8003C4EC,w13
+player,0x77,s8,was_ridden,0x76 of the last frame,func_8003C88C,w13
+player,0x78,ptr,body_box,s16[6] x0 x1 z0 z1 y0 y1,func_8003C4EC,w13
+player,0x7C,u16,contact,guess: map contact flags; 0x2000 is a head bump,func_8003C4EC,w13
+player,0xB4,s16,turn_speed,Turn added to the heading this frame by the turn keys,func_80042154 func_8003D124,w13
+player,0xBD,u8,control,0x40 no input; 0x20 input from another source; 0x10 restore saved position once; 0x80 no routines,func_8003C07C func_8003C88C,w13
+player,0xC0,ptr,carrier,guess: the thing stood on,func_8003C4EC,w13
+player,0x10E,s16,face_turn_rate,Turn per frame while turning to face the run direction,func_8003D7D4,w13
+player,0x110,s8,blink,>0 invulnerable and blinking; <0 invulnerable; 0 can be hit,func_8003C88C func_8003C2D8,w13
+player,0x111,s8,blink_time,Frames of blinking left,func_8003C88C,w13
+player,0x112,s8,move_dir,"Direction run: 0 forward, 1 side (0x12C), 2 back, 3 side (0x12E)",func_8003CD4C func_80040468,w13
+player,0x113,u8,prev_move_dir,move_dir before the last change,func_8003CD4C,w13
+player,0x11C,u16,pad_held,Buttons held this frame,func_8003C07C,w13
+player,0x11E,u16,pad_pressed,Buttons newly pressed this frame,func_8003C07C func_800406A8,w13
+player,0x124,u16,key_forward,Forward button mask (0x126 is back),func_8003DC5C,w13
+player,0x128,u16,key_turn_a,Turn button mask (0x12A is the other way),func_80042044,w13
+player,0x12C,u16,key_side_a,Side button mask (0x12E is the other side),func_8003DC5C,w13
+player,0x134,u16,key_dash,"Button for slow walk, side-step and skating dash",func_8003D1E0 func_800402C4,w13
+player,0x138,u16,key_jump,Jump button mask,func_8003DA34 func_800406A8,w13
+player,0x144,u16[4][4],steer_keys,"For each move_dir: forward-back mask and half, sideways mask and half",func_8003E068,w13
+player,0x164,u16,face_turn_key,Run direction button still held during the face turn,func_8003D7D4,w13
+player,0x168,u8[2],tilt,guess: flags passed to func_8002D004 while flinching or knocked down,func_8003E6B0 func_8003C4EC,w13
+player,0x16A,s8,stagger_resist,guess: upgrade that raises the knock-down limit and stops the hard-landing damage,func_8004174C func_8003E860,w13
+player,0x16B,u8,move_options,"guess: bit 1 higher jump, bit 2 skating dash",func_8003DA34 func_8003D1E0,w13
+player,0x16C,s8,armor,guess: damage is cut by this many quarters,func_8004174C,w13
+player,0x174,u8,arm_flags,0xC0 a weapon arm is out; bit 4 set while running or walking,func_8003CB20 func_8003C418,w13
+player,0x188,u32,hit_word,Hit received this frame: low 24 bits damage; cleared each frame,func_8003C88C func_8004174C,w13
+player,0x449,u8,hidden,guess: non-zero takes no hits and gets no hit sphere,func_8003C2D8 func_8003C88C,w13
+player,0x44A,u8,dash_hold,Frames the dash button has been held,func_80040574,w13
+player,0x8,u8,state,"Player state: 0 init, 1 normal, 2 dead, 3 script control; indexes D_80089F94",func_8003C418 func_80041B8C,w14
+player,0x9,u8,action,Action number 0..0x14; indexes D_80089FF8 (input check) and D_80089FA4 (action),func_8003C88C,w14
+player,0xA,u8,step,"Step inside the action (u16 store of 0x100 sets side 1, step 0)",func_8004030C,w14
+player,0xB,u8,side,"Which side or way of the action: walk back, flip side, hit from front",func_8003F7F0,w14
+player,0x44,s16,speed_forward,Speed along the body's facing,func_80041E90,w14
+player,0x46,s16,speed_y,Vertical speed; negative is up,func_8003EB08,w14
+player,0x48,s16,speed_side,Sideways speed,func_8003D960,w14
+player,0x56,u16,heading,Heading; the body faces heading less 0x116,func_80041E90,w14
+player,0x74,s8,airborne,Non-zero in the air,func_80040818,w14
+player,0xA4,u8,anim_start,Start step asked for with 0xAC; also the pose frame of the current step,func_80041DDC,w14
+player,0xA7,s8,anim_end,-1 when the animation is over,func_8003F3E8,w14
+player,0xAC,u8,anim_no,Main-track animation asked for,func_80041DDC func_8003C418,w14
+player,0xAD,u8,anim_prev,Animation of last frame; 0xFF forces a restart,func_80041DDC,w14
+player,0xB4,s16,turn_speed,Added to the heading each frame while turning,func_80042154,w14
+player,0x71,u8,hurt_side,1..4 quarter the hit came from relative to heading; 0 none,func_8004174C,w14
+player,0x73,s8,stagger_total,Damage gathered; over (0x16A+1)*16 knocks down; wears off by 4,func_8004174C,w14
+player,0x100,u8,anim2_start,Start step asked for on the second track,func_80040FA8 func_8003C418,w14
+player,0x104,u8,anim2_no,Second-track animation asked for,func_80040E9C,w14
+player,0x105,u8,anim2_prev,Second-track animation last started; 0 forces a restart,func_8003C418 func_80040E9C,w14
+player,0x108,s16,aim_pitch,"Aim pitch up or down, clamped to -0x200..0x200 by keys, -0x1C0..0x1C0 by target",func_80041F54 func_8003EEC0,w14
+player,0x10A,u16,wanted_heading,Heading toward the target in aim mode,func_8003F188,w14
+player,0x10C,s16,pitch_speed,Manual aim pitch speed,func_80041F54,w14
+player,0x10E,s16,spin_speed,Turn per frame of action 5; also the pitch speed toward the target in aim mode,func_8003D7D4 func_8003EEC0,w14
+player,0x112,u8,body_facing,"0 forward, 1 and 3 sides, 2 back",func_8003F97C,w14
+player,0x116,u16,yaw_offset,0x400 per step of body_facing; taken off the heading,func_80041E90,w14
+player,0x11C,u16,keys_held,Keys held,func_80040630,w14
+player,0x11E,u16,keys_pressed,Keys newly pressed,func_800406A8,w14
+player,0x124,u16,key_forward,Forward key,func_80040380,w14
+player,0x126,u16,key_back,Back key,func_800404FC,w14
+player,0x128,u16,key_turn_a,Turn key (heading falls),func_80042044,w14
+player,0x12A,u16,key_turn_b,Turn key (heading rises),func_80042044,w14
+player,0x12C,u16,key_side_a,Side key for running (facing 1),func_800403D4,w14
+player,0x12E,u16,key_side_b,Side key for running (facing 3),func_80040468,w14
+player,0x130,u16,key_step_a,Side-step key,func_8003D960,w14
+player,0x132,u16,key_step_b,Side-step key,func_8003D960,w14
+player,0x134,u16,key_dash,With a direction: walk and side step; alone with the option: dash,func_800402C4 func_80040574,w14
+player,0x136,u16,key_examine,Talk or examine key,func_800411DC,w14
+player,0x138,u16,key_jump,Jump key,func_800406A8,w14
+player,0x13A,u16,key_weapon_left,Fires the weapon at 0x171,func_80040B68,w14
+player,0x13C,u16,key_weapon_right,Fires the weapon at 0x170,func_80040B68,w14
+player,0x13E,u16,key_manual_aim,guess: aim by hand in aim mode when Game_work+0x83 is 0; also starts action 5,func_8003F224 func_80040B34,w14
+player,0x140,u16,key_aim,Enters and keeps aim mode,func_80040AEC func_80040224,w14
+player,0x16B,u8,options,Bit 2 allows the dash (guess: skates fitted),func_80040574,w14
+player,0x16C,s8,armour,Damage is cut by this many quarters,func_8004174C,w14
+player,0x174,u8,arm_flags,"0xC0 arm busy (0x80 left, 0x40 right); low 2 bits pick the second track's parts",func_80040E9C func_8004324C,w14
+player,0x175,u8,fire_enable,Bit 1 shots allowed; bits 2 and 4 right and left weapon allowed,func_80040B68,w14
+player,0x176,u8,fire_queue,"Bit 2 left, bit 1 right: shot asked for while it could not be made",func_8003F97C func_80040B68,w14
+player,0x177,u8,fire_pending,"guess: 1 left, 2 right special shot waiting; blocks other actions",func_80040B68,w14
+player,0x182,s16,examine_dist,Distance to the thing in front,func_800411DC,w14
+player,0x184,ptr,examine_target,Object in front picked by the examine key; stage code compares it with itself,func_800411DC,w14
+player,0x188,s32,hit_word,Low 24 bits damage; 0x1000000 and 0x40000000 are flags,func_8004174C,w14
+player,0x190,s16[4],hit_from,"Position of the hit if word 3 is non-zero, else its direction",func_8004174C,w14
+player,0x44A,u8,dash_hold,Calls the dash key has been held,func_80040574,w14
+player,0x448,u8,script_anim,Animation stage code asks for in state 3; 0xFF none,func_80041B8C,w14
+player,0x449,s8,invincible,Non-zero: no hits are taken,func_80042208 func_8003C2D8,w14
+player,0x8,s8,routine,1 normal control; 3 held by a scene; indexes D_80089F94,func_8003C418 func_80041B8C,d1
+player,0x9,s8,subroutine,Step or action inside the routine,func_80041B8C func_80063C30,d1
+player,0x14,s16[3],pos,Position,func_80015EE8,d1
+player,0x1C,s32[3],pos_fine,Position in 16.16,func_80015EE8,d1
+player,0xBD,u8,status_flag,0x40 ignore pad; 0x20 scripted pad; 0x10 take place once,func_8003C07C,d1
+player,0xC4,s16[3],aim_point,Point that throws aim at; also on every other object,Obj_throw_at ST0C func_80108028,d1
+player,0x182,s16,examine_dist,Distance to the examined object,func_800411DC,d1
+player,0x184,ptr,examine_obj,Object just examined; 0 none,func_800411DC,d1
+player,0x428,s32[3],place_fine,Place a scene puts the player at in 16.16; copied over 0x1C each frame in routine 3 (was saved_pos_fine),func_80041B8C func_8003C07C,d1
+player,0x438,s16[3],place,Same rounded; copied over 0x14 (was saved_pos),func_80041B8C func_8003C07C,d1
+player,0x440,s16[3],place_rot,Angles to take; 0x442 is the heading,func_80041B8C func_8003C07C,d1
+player,0x448,u8,place_anim,Animation to start; 0xFF none,func_80041B8C,d1
+player,0x44E,s8,weapon_mode,-1 leave; 0 take off; 1 put the chosen weapons on,Sce_area_enter,d1
+game,0x78,s8,exit_ok,The exit item may be used,func_8005FDE4,d1
+game,0x79,s8,exit_stage_no,Stage the exit item goes to,func_8005FBB4,d1
+game,0x7A,s8,exit_area_no,Area the exit item goes to,func_8005FBB4,d1
+game,0x174,s32[16],stage_vars,guess on the length: cleared on a stage load; free for the stage,Sce_stage_load func_80015634,d1
+scene,0x4,u8,step,Main step of the scene routine,ST0C func_80100168 ST03B func_80100990,d1
+scene,0x5,u8,substep,Smaller step of the scene routine,ST0C func_80100168,d1
+camera,0x4,s8,mode,1 normal camera; 3 scene script,func_80038894 Sce_camera_start,d1
+warp,0x0,s16[3],from,Where the player leaves,func_80050C2C func_80048704,d1
+warp,0x8,s16[3],pos,Where the player arrives,func_80015EE8,d1
+warp,0x10,s16,from_heading,Heading on leaving,func_80048704,d1
+warp,0x12,s16,heading,Heading on arrival,func_80015EE8,d1
+warp,0x14,s8,state,0 none; -1 seamless; 1 2 asked; 3 load now,func_800158F0,d1
+warp,0x15,s8,by_list,Players come from the area list (new game),func_800664BC func_8002EA50,d1
+warp,0x16,u8,stage_no,Stage to go to,func_80015734,d1
+warp,0x17,u8,area_no,Area to go to,func_80015734,d1
+warp,0x18,u8,fade_in,Fade number on arrival; 0xFF none,func_800158F0,d1
+warp,0x19,u8,fade_out,Fade number on leaving; 0xFF none,func_800158F0,d1
+fade,0x8,s16,shown,The fade tile is drawn,func_80017B24,d1
+fade,0xA,s16,state,0 none; 1 in; -1 out or effect,func_80017C30 func_80017ED0,d1
+fade,0xC,s16,speed,Brightness step,func_80017ED0,d1
+fade,0xE,s16,level,Darkness 0 to 0xFF,func_80017ED0,d1
+pad,0x26,u16,now,Buttons held,func_800121AC,d1
+pad,0x28,u16,before,Buttons held last frame,func_800121AC,d1
+pad,0x2A,u16,trg,Buttons just pressed,func_800121AC,d1
+pad,0x2C,u16,release,Buttons just let go,func_800121AC,d1
+player,0x8,u8,mode,Player mode: 0 start; 1 play; 2 dead; 3 scripted. Indexes D_80089F94,func_8003C418 func_80041B8C,re
+player,0x9,u8,action,Action 0 to 0x14 in mode 1; indexes D_80089FF8 and D_80089FA4. In modes 2 and 3 it is the step,func_8003C88C func_80041B8C,re
+player,0xB,u8,side,Walk: 1 back. Flip: 0 left 1 right. Slide off: direction 1-8. Flinch: 1 hit from behind. Stand: 1 waits for a new direction press,func_8003E224 func_8003E6B0 func_8003F5D8,re
+player,0x48,s16,speed_side,Sideways speed; positive is left,func_8003D124 func_8003D960,re
+player,0x71,u8,hurt_side,Where the hit came from relative to the body: 1 behind; 2 left; 3 front; 4 right; 0 none. 2 and 4 turn the body to face it,func_8004174C,re
+player,0x73,s8,knockdown_total,Damage gathered; over (0x16A + 1) * 16 knocks down; falls 4 a frame. It does not decide the flinch,func_8004174C,re
+player,0x112,s8,move_dir,Direction run relative to the heading and so the way the body is turned: 0 forward 1 left 2 back 3 right. Set by the run checks; the flip and side hits set it too,func_80040380 func_800403D4 func_8003E224 func_8004174C,re
+player,0x116,s16,body_yaw_offset,0x400 for each step of 0x112; the body is drawn and moved at heading less this (func_80032538 func_80041E90). 0x112 with 0x116 is the same fact twice,func_8003CD4C func_80032538 func_80041E90,re
+player,0x128,u16,key_turn_left,L1 in layout 0 and left in layout 1; heading falls,func_80042044 table 0x8008A04C,re
+player,0x12A,u16,key_turn_right,R1 in layout 0 and right in layout 1; heading rises,func_80042044 table 0x8008A04C,re
+player,0x12C,u16,key_run_left,Left in layout 0 and L1 in layout 1,func_800403D4 table 0x8008A04C,re
+player,0x12E,u16,key_run_right,Right in layout 0 and R1 in layout 1,func_80040468 table 0x8008A04C,re
+player,0x130,u16,key_step_left,Left in both layouts,func_8003D960 table 0x8008A04C,re
+player,0x132,u16,key_step_right,Right in both layouts,func_8003D960 table 0x8008A04C,re
+player,0x134,u16,key_dash,Circle. With forward or back: slow walk. With 0x130 or 0x132: side-step. Held 9 calls with option bit 2: dash. Also slows the turn; stops side and back runs into the face turn; blocks every run start. A name like key_slow_or_dash would cover it,func_800402C4 func_8004030C func_80040630 func_80040574 func_8003D6DC func_8003F97C func_80040380,re
+player,0x136,u16,key_examine,Circle; the same button as 0x134 in both layouts,func_800411DC func_80051970 table 0x8008A04C,re
+player,0x138,u16,key_jump,Cross in both layouts,func_800406A8 table 0x8008A04C,re
+player,0x13A,u16,key_weapon_left,Square; fires the weapon at 0x171,func_80040B68 table 0x8008A04C,re
+player,0x13C,u16,key_weapon_right,Triangle; fires the weapon at 0x170,func_80040B68 table 0x8008A04C,re
+player,0x13E,u16,key_manual_aim,L2; aims by hand in aim mode when Game_work+0x83 is 0,func_8003F224 table 0x8008A04C,re
+player,0x140,u16,key_aim,R2; starts and keeps aim mode,func_80040AEC func_80040224 table 0x8008A04C,re
+player,0x144,u16[4][4],steer_keys,For each move_dir: forward-and-back mask; its forward half; sideways mask; its right half. PlayerMovePad in stage_player_move.h has the two pairs described the wrong way round,func_800425FC func_8003E068,re
+player,0x16A,s8,knockdown_resist,0 or 1: a head item switched on the sub screen. 1 doubles the knock-down limit and saves the 8 life of a late landing. The debug menu labels 0 HELMET and 1 HAIR; so do not call the value helmet yet,Code80063F28.c debug.c func_8004174C func_8003E860,re
+player,0x16B,u8,options,Bit 1 higher jump; bit 2 dash. Both are items switched on the sub screen; probably the jump springs and the jet skates,func_8005F608 func_8003DA34 func_80040574,re
+player,0x16C,s8,armour,Damage is cut by this many quarters; the count of story flags 0x53A to 0x53C,func_8004174C Sce_flag_on,re
+player,0x177,u8,fire_repeat,1 left 2 right: the weapon key was still held as the last shot ended so the next one skips the raise of the arm. Not a special shot,func_80042770 func_80042F78 func_80040B68,re
+player,0x449,s8,invincible,Non-zero: no hit sphere and no hit handling. 1 from func_80042208; -1 from func_80042238; cleared by func_80042314. The model stays visible so it is not hidden,func_8003C2D8 func_8003C88C func_80042208,re
+player,0x4F4,WeaponSlot[16],weapons,8 bytes each: attack level; bullet level; distance level; repeat level; special level; pad; s16 ammo. Replaces the row that says owned; level; 3 upgrades,func_800375D4 func_80037604 func_80037634 func_80037664 SUPPORT:Code801D8130.c,re

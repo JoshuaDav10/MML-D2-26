@@ -3,7 +3,10 @@
 extern s8 D_800A395A;
 extern s8 D_800A395B;
 
-void func_80039BA4(s8 arg0, s8 arg1) {
-    D_800A395A = arg0;
-    D_800A395B = arg1;
+/* Sets how the second camera view is mixed in: the camera's own view gets `weight` parts out of
+   0x100 - `bias`, the second view the rest. A weight of 0 turns mixing off. Stage code writes the two
+   bytes itself; nothing found calls this. */
+void func_80039BA4(s8 weight, s8 bias) {
+    D_800A395A = weight;
+    D_800A395B = bias;
 }

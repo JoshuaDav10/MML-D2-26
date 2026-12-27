@@ -100,8 +100,11 @@ typedef struct {
     u32 color;
 } Object_8002A160;
 
-/* Places an object, picks its mesh by distance, sets the distance shade and draws it if it is in view.
- * Flags: 8 no shade, 0x20 draw the numbered mesh, 0x40 skip the view test when near, 0x80 other shade layout. */
+/* Draws a model object: culls it by depth and screen position, scales it by the shift at 0x1F800074, picks the
+ * near, middle or far version and the distance shade, places it and passes mesh 0 to func_8002A6E8.
+ * Flags: 8 no shade, 0x20 mesh number pos.pad instead, 0x40 no view test within the far limit (and, in
+ * func_8002A6E8, both sides drawn), 0x80 shade palettes are laid out four to a row.
+ * Entries 1 and 3 of the draw table D_800898D0; the support programs also call it directly. */
 void func_8002A160(Object_8002A160 *object, s32 flags) {
     extern u8 D_800C0DC0[];
     void func_8002A6E8();
@@ -268,8 +271,8 @@ typedef struct {
     SVec_8002A6E8 *vertices;
 } Mesh_8002A6E8;
 
-/* Projects the textured triangles and quads of a mesh in one shaded colour and links them into the ordering table.
- * Flag 0x40 also draws the faces that look away from the camera, flag 8 leaves the colour unshaded. */
+/* Projects the textured triangles and quads of a mesh in one colour (depth cued) and links them into the
+ * ordering table. Flag 0x40 also draws the faces turned away from the camera, flag 8 keeps the colour as given. */
 void func_8002A6E8(Mesh_8002A6E8 *mesh, u32 tint, s32 flags) {
     u32 color;
     s32 opz;

@@ -1,8 +1,10 @@
 #include "common.h"
 
 /* Keep these routines in link order. */
-/* Burst a breakable object: shake the camera and throw two rings of debris. */
-void func_80037890(s32 big, s32 small, u16 id) {
+/* The effects of map block `id` bursting: shakes the camera and throws two rings of debris effects
+   (kinds 0x80 and 0x83) sized from the block's model. A ring has 1 << (n - 1) pieces for its
+   argument n, and none when n is 0. */
+void func_80037890(s32 ringA, s32 ringB, u16 id) {
     typedef struct { s16 vx, vy, vz, pad; } SVec_80037890;
     typedef struct { u8 pad0[0xC]; SVec_80037890 off; u32 size; } Info_80037890;
     typedef struct { Info_80037890 *info; s32 pad[2]; } Ref_80037890;
@@ -18,11 +20,11 @@ void func_80037890(s32 big, s32 small, u16 id) {
     SVec_80037890 off;
     s32 radius;
     u32 height;
-    s32 stepBig;
-    s32 stepSmall;
-    s32 countBig;
-    s32 countSmall;
-    u8 *spark;
+    s32 stepA;
+    s32 stepB;
+    s32 countA;
+    s32 countB;
+    u8 *debris;
     u32 r;
     s32 angle;
     u32 i;
@@ -38,49 +40,52 @@ void func_80037890(s32 big, s32 small, u16 id) {
     pos.vy += off.vy >> 1;
     pos.vz += off.vz;
     Swing_Camera2(0x1E, 0x3E8, 0x1388, &pos);
-    stepBig = 0x1000 >> (big - 1);
-    countBig = 1 << (big - 1);
-    stepSmall = 0x1000 >> (small - 1);
-    countSmall = 1 << (small - 1);
-    if (big != 0) {
-        for (i = 0; i < countBig; i++) {
-            spark = Effect_alloc();
-            if (spark != 0) {
-                spark[0] = 5;
-                spark[2] = 0x80;
-                spark[3] = 2;
+    stepA = 0x1000 >> (ringA - 1);
+    countA = 1 << (ringA - 1);
+    stepB = 0x1000 >> (ringB - 1);
+    countB = 1 << (ringB - 1);
+    if (ringA != 0) {
+        for (i = 0; i < countA; i++) {
+            debris = Effect_alloc();
+            if (debris != 0) {
+                debris[0] = 5;
+                debris[2] = 0x80;
+                debris[3] = 2;
                 r = rand();
-                angle = i * stepBig - (r & 0x1F);
-                if (countBig == 1) {
+                angle = i * stepA - (r & 0x1F);
+                if (countA == 1) {
                     radius = 0;
                 }
-                *(s16 *)(spark + 0x38) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
-                *(s16 *)(spark + 0x3A) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
-                *(s16 *)(spark + 0x3C) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
+                *(s16 *)(debris + 0x38) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
+                *(s16 *)(debris + 0x3A) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
+                *(s16 *)(debris + 0x3C) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
             }
         }
     }
-    if (small != 0) {
-        for (i = 0; i < countSmall; i++) {
-            spark = Effect_alloc();
-            if (spark != 0) {
-                spark[2] = 0x83;
-                spark[0] = 1;
-                spark[3] = 2;
+    if (ringB != 0) {
+        for (i = 0; i < countB; i++) {
+            debris = Effect_alloc();
+            if (debris != 0) {
+                debris[2] = 0x83;
+                debris[0] = 1;
+                debris[3] = 2;
                 r = rand();
-                angle = i * stepSmall - (r & 0x1F);
-                if (countSmall == 1) {
+                angle = i * stepB - (r & 0x1F);
+                if (countB == 1) {
                     radius = 0;
                 }
-                *(s16 *)(spark + 0x1C) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
-                *(s16 *)(spark + 0x1E) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
-                *(s16 *)(spark + 0x20) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
+                *(s16 *)(debris + 0x1C) = pos.vx + ((u32)(rcos(angle) * radius) >> 12);
+                *(s16 *)(debris + 0x1E) = pos.vy - ((u32)(((r & 0xFF) + ((r >> 7) & 0xFF) - 0x100) * (height >> 1)) >> 8);
+                *(s16 *)(debris + 0x20) = pos.vz + ((u32)(rsin(angle) * radius) >> 12);
             }
         }
     }
 }
 
-/* Return the life left on the breakable object a hit code names, or -1. */
+/* The life left (low 12 bits) of the breakable map block that a map hit code names: 0 when it is
+   used up, otherwise -1 unless the code has one of bits 0xF0000. -1 for codes that name no
+   block. Copies of one routine in several stages pass their own object instead of the hit code and
+   ignore the answer, which is then always -1. */
 s32 func_80037BB4(s32 hit) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037BB4;
     extern Life_80037BB4 D_8015C006[];

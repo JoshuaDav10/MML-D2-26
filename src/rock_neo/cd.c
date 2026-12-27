@@ -1,7 +1,11 @@
 #include "common.h"
 
-/* --- decls: parallel grind wave 2, 2026-07-26 --- */
-/* --- func_8001B3E4 --- */
+/* The disc queue. Entries of four words sit at D_800A3A40; unknown_Cd_strucptr
+   is the next free one and D_80098A84 points at the head. func_8001C95C runs
+   the head's handler from D_80087680 once a frame: 1 read a file to memory,
+   2 stream control, 4 XA sound, 6 load a packed file, 7 seek; 0, 3 and 5 do
+   nothing. D_80082CD0 is the file table: start sector, byte size, first word. */
+
 extern s32 CdInit(void);
 
 extern void func_8001D2BC(u8, u8 *, u8 *);
@@ -22,8 +26,7 @@ extern s32 D_80098968;
 
 extern s32 D_80098998;
 
-/* MOVED here from just above func_8001B858 (~line 110) — cc1-27 rejects a
-   duplicate typedef, so DELETE the original two lines, do not copy them. */
+/* The head entry seen as bytes: p[4..7] is arg0, x8 is arg1. */
 typedef struct { u8 p[8]; s32 x8; } D_80098A84_t;
 
 extern D_80098A84_t *D_80098A84;
@@ -40,8 +43,6 @@ extern s32 D_80098828, D_80098A7C, D_8009881C, D_800987A4;
 
 extern u8 D_80098A98_b __asm__("D_80098A98");
 
-/* --- decls: parallel grind wave 1, 2026-07-26 --- */
-/* func_8001B644 */
 extern u16 D_800AD142[];
 extern u8 D_800988D0;
 extern u8 D_80098964;
@@ -51,11 +52,11 @@ void func_8001CB7C(void);
 void func_8001CAAC(void);
 
 typedef struct {
-    s32 cmd;   // 0x0 — command id (1, 4, 6 seen so far)
+    s32 cmd;   // 0x0: command number, 0 marks the end of the queue
     s32 arg0;  // 0x4
     s32 arg1;  // 0x8
-    s32 xC;    // 0xC
-} CD_CMD;      // 0x10 — Cd command queue entry
+    s32 arg2;  // 0xC
+} CD_CMD;      // 0x10: one disc queue entry
 
 extern CD_CMD *unknown_Cd_strucptr;
 extern s32 D_800989C4;
@@ -64,6 +65,8 @@ void CdSyncCallback(s32);
 s32 func_80012E98(s32);
 extern u8 D_800A3A40[];
 
+/* Starts the CD library, clears the state words, sets drive mode 0, marks the
+   drive idle and empties the sixteen queue entries. */
 void func_8001B3E4(void) {
     s32 i;
 
@@ -89,13 +92,17 @@ void func_8001B3E4(void) {
     D_800988D0 = 0;
 }
 
+/* Queue handler for commands 0, 3 and 5: does nothing. With command 0 at the
+   head the queue is empty. */
 void func_8001B4C4(void) {}
 
-void func_8001CC7C(s32 track, s32 arg);
+void func_8001CC7C(s32 file, s32 dest);
 void func_8001D324(u8 com);
 extern u8 D_8009896C;
 
-/* Steps a CD stream restart: pause, wait, start again, then time out. */
+/* Queue command 1: pauses, sets double speed, reads file arg0 to address arg1
+   and leaves the queue when the read is done. Raises error bit 2 after 150
+   frames without a sector. */
 void func_8001B4CC(void) {
     switch ((u32)D_800989C4) {
     case 0:
@@ -128,12 +135,13 @@ void func_8001B4CC(void) {
     }
 }
 
+/* Stream control kind 0: does nothing, not even leave the queue. No caller of
+   func_8001D494 passes kind 0. */
 void func_8001B63C(void) {}
 
-/* CD state machine step (twin of func_8001B6FC, differs only in the
-   D_80098B42 value). switch on D_800989C4 with case 0 FALLING THROUGH
-   into case 1 — the beqz / beq-1 / j-default ladder is the switch
-   expander's sparse-case shape; an if/else chain gets jump-inverted. */
+/* Stream control kind 1, the stop: turns the CD mix down to 1, sets sound flag
+   bit 15, pauses the drive, marks the stream state 1 and leaves the queue.
+   The switch with a fall-through is needed for the match. */
 void func_8001B644(void) {
     s32 i;
 
@@ -156,7 +164,8 @@ void func_8001B644(void) {
     }
 }
 
-/* Twin of func_8001B644; identical except D_80098B42 = 2. */
+/* Stream control kind 2: the same as func_8001B644 but leaves stream state 2,
+   which makes func_8001B89C skip starting its read. No caller passes kind 2. */
 void func_8001B6FC(void) {
     s32 i;
 
@@ -185,6 +194,9 @@ extern u16 D_80098994;
 void func_8001CAAC(void);
 void func_8001D394(u8);
 
+/* Stream control kind 3: turns the CD mix down, sets sound flag bit 15 and swaps
+   the sound record's CD volume between 0 and the value saved last time. Does
+   not pause the drive. No caller passes kind 3. */
 void func_8001B7B4(void) {
     s32 i;
 
@@ -206,6 +218,8 @@ void func_8001B7B4(void) {
 
 extern void (*D_80087670[])();
 
+/* Queue command 2, stream control: runs the routine that the head's arg1 picks
+   from D_80087670. */
 void func_8001B858(void) {
     D_80087670[D_80098A84->x8]();
 }
@@ -214,7 +228,10 @@ extern s32 D_800989B0;
 extern u8 Cd_status;
 extern s16 D_800AD14E;
 
-/* Steps the start of an XA voice stream: set filter, position and volume. */
+/* Queue command 4, XA sound: pauses, sets XA mode and plays file arg0 from
+   sector arg1 (channel in its top byte) with arg2 as the end. Once the drive
+   reports reading, turns the CD mix up and leaves the queue; error bit 0x10 on
+   timeout. */
 void func_8001B89C(void) {
     u8 loc[8];
     u8 filter[8];
@@ -275,7 +292,10 @@ void func_8001B89C(void) {
     }
 }
 
-/* Steps the CD file loader: waits for the drive, then unpacks each sector by its kind. */
+/* Queue command 6, loads packed file arg0 from a ring of ten sectors. A header
+   sector gives a kind (plain data, images and palettes, sound bank, two kinds
+   of block at 0x8013B000) and the sectors after it are copied to where it says.
+   Header -1 ends the file. Kinds 2 and 6 have no handling. */
 void func_8001BB4C(void)
 {
     typedef struct { s16 x, y, w, h; } Rect_8001BB4C;
@@ -615,6 +635,8 @@ void func_8001BB4C(void)
 #undef PALETTE_ROW
 }
 
+/* CD sync callback for the seek: moves the queue command to its next step and
+   removes itself. */
 void func_8001C7F0(void) {
     D_800989C4 += 1;
     CdSyncCallback(0);
@@ -622,7 +644,8 @@ void func_8001C7F0(void) {
 
 void func_8001D254(u8, u8 *, u8 *);
 
-/* Steps a CD seek to the stream position, with a timeout. */
+/* Queue command 7: pauses, seeks to sector arg1 and leaves the queue when the
+   drive answers. Raises error bit 2 after 150 frames. */
 void func_8001C824(void) {
     u8 pos[8];
 
@@ -653,7 +676,9 @@ void func_8001C824(void) {
     }
 }
 
-/* Runs the CD queue once: recovers from an error, ends a finished voice stream, then steps the current command. */
+/* Per-frame disc update. Resets the drive after an error, so the head command
+   starts over; at the end of an XA clip pauses or queues it again; then runs
+   the head command's handler. */
 void func_8001C95C(void) {
     extern s32 (*D_80087680[])();
     extern s32 D_800989B8;
@@ -693,11 +718,8 @@ void func_8001C95C(void) {
     D_80087680[*(s32 *)D_80098A84]();
 }
 
-/* Dequeue head of the CD command queue: shift every entry down by one
-   (field-by-field copy — a struct copy strength-reduces to one cursor and
-   comes up 2 insns short; the field copy keeps the a1=&dst->xC second IV),
-   zero the new tail's cmd, clear the two status words, drop the write
-   pointer by one entry. */
+/* Removes the head of the disc queue: moves every entry down one and clears both
+   step counters. The field-by-field copy is needed for the match. */
 void func_8001CAAC(void) {
     CD_CMD *dst = (CD_CMD *)D_800A3A40;
     if (dst->cmd != 0) {
@@ -705,7 +727,7 @@ void func_8001CAAC(void) {
             dst->cmd = dst[1].cmd;
             dst->arg0 = dst[1].arg0;
             dst->arg1 = dst[1].arg1;
-            dst->xC = dst[1].xC;
+            dst->arg2 = dst[1].arg2;
             dst++;
         } while (dst->cmd != 0);
     }
@@ -724,6 +746,8 @@ void CdReadyCallback(s32);
 void func_8001CC08();
 void func_8001D254(u8, u8 *, u8 *);
 
+/* Clears the error bits, removes the ready callback and pauses the drive, with
+   func_8001CC08 as the answer callback. No caller found. */
 void func_8001CB30(void) {
     D_8009896C = 0;
     CdReadyCallback(0);
@@ -731,9 +755,9 @@ void func_8001CB30(void) {
     func_8001D254(9, 0, D_80098A98);
 }
 
-/* CD retry/re-arm: pulse func_8001D394 0x7F..1, flag D_800AD142 |= 0x8000
-   (array decl -> single materialized address for the read+write), re-arm
-   the ready/sync callbacks and re-issue command 9. */
+/* Stops the current read: turns the CD mix down to 1, sets sound flag bit 15,
+   clears errors and status and pauses the drive (func_8001CC08 takes the
+   answer). */
 void func_8001CB7C(void) {
     s32 i;
     for (i = 0x7F; i > 0; i--) {
@@ -750,11 +774,14 @@ void func_8001CB7C(void) {
 
 extern u8 D_80098964;
 
-void func_8001CC08(r) /* K&R: the forward decl above is unprototyped */
-u8 r;
+/* CD sync callback for a pause: on "complete" (2) marks the drive idle and the
+   read finished, otherwise raises error bit 8. Old-style definition, needed
+   because the earlier declaration has no parameter list. */
+void func_8001CC08(result) /* K&R: the forward decl above is unprototyped */
+u8 result;
 {
     CdSyncCallback(0);
-    if (r == 2) {
+    if (result == 2) {
         D_80098964 = 1;
         D_800988C0 = 0;
     } else {
@@ -763,30 +790,22 @@ u8 r;
     }
 }
 
-/* Start CD streaming for track D_80082CD0[arg0], remembering arg1 in
-   D_800987A4.  Near-twin of func_8001CF98 below: same store order, minus the
-   D_80098B41-down clear loop and the D_80098998 = 0, and it issues command 2
-   (+ a bare command 6) instead of a single command 6, with func_8001CD60 as
-   the ready callback.
-   D_80098A98's address is needed TWICE here.  The file's `extern u8
-   D_80098A98[]` view is an incomplete type, so -G8 calls its address
-   expensive and cc1 CSEs it into $s0 (`la $s0,D_80098A98` + `addu
-   $a2,$s0,$zero` per call) -- one word short and the wrong delay slot.  The
-   1-byte alias below is "small" to ENCODE_SECTION_INFO, so cc1 emits an
-   independent lui %hi / addiu %lo at each use, matching the target. */
-void func_8001CC7C(s32 arg0, s32 arg1) {
-    s32 v;
+/* Starts reading file number `file` straight to memory at `dest`, with
+   func_8001CD60 taking the sectors. D_80098A98_b is a one-byte alias of
+   D_80098A98, needed so its address is built again at each use. */
+void func_8001CC7C(s32 file, s32 dest) {
+    s32 lba;
 
     D_800988C0 = 1;
     D_80098B42 = 7;
     D_8009896C = 0;
     D_80098828 = 0;
     D_80098964 = 0;
-    v = D_80082CD0[arg0][0];
-    D_80098A7C = v;
-    CdIntToPos(v, &D_80098814);
-    D_800987A4 = arg1;
-    D_8009881C = D_80082CD0[arg0][1];
+    lba = D_80082CD0[file][0];
+    D_80098A7C = lba;
+    CdIntToPos(lba, &D_80098814);
+    D_800987A4 = dest;
+    D_8009881C = D_80082CD0[file][1];
     CdReadyCallback((s32)func_8001CD60);
     func_8001D2BC(2, &D_80098814, &D_80098A98_b);
     func_8001D2BC(6, 0, &D_80098A98_b);
@@ -796,7 +815,9 @@ extern u8 D_800B5DB0[];
 void CdGetSector(void *, s32);
 s32 CdPosToInt(void *);
 
-/* CD ready callback: copies each streamed sector to its destination. */
+/* CD ready callback for a straight file read: checks each sector's position (and
+   the file's first word against the file table), copies it to the destination
+   and pauses after the last byte. Errors: 0x40, 0x20, 4. */
 void func_8001CD60(status)
 u8 status;
 {
@@ -858,28 +879,32 @@ extern void func_8001D078();
 extern u8 D_80098B41, D_80098B42, D_80098814;
 extern s32 D_80098828, D_80098998, D_80098A7C, D_8009881C;
 
-void func_8001CF98(s32 arg) {
+/* Starts reading file number `file` into the ten-sector ring for the loader:
+   empties the ring and issues ReadN with func_8001D078 as ready callback. */
+void func_8001CF98(s32 file) {
     s32 i = 9;
-    u8 *p = &D_80098B41;
-    s32 v;
-    do { *p = 0; p--; } while (--i >= 0);
+    u8 *full = &D_80098B41;
+    s32 lba;
+    do { *full = 0; full--; } while (--i >= 0);
     D_800988C0 = 1;
     D_80098B42 = 7;
     D_8009896C = 0;
     D_80098828 = 0;
     D_80098964 = 0;
     D_80098998 = 0;
-    v = D_80082CD0[arg][0];
-    D_80098A7C = v;
-    CdIntToPos(v, &D_80098814);
-    D_8009881C = D_80082CD0[arg][1];
+    lba = D_80082CD0[file][0];
+    D_80098A7C = lba;
+    CdIntToPos(lba, &D_80098814);
+    D_8009881C = D_80082CD0[file][1];
     CdReadyCallback((s32)func_8001D078);
     func_8001D2BC(6, &D_80098814, D_80098A98);
 }
 
 extern u8 D_80098B38[];
 
-/* CD ready callback: queues streamed sectors into a ten-slot ring. */
+/* CD ready callback for the loader: checks each sector's position, stores it in
+   the next ring slot and pauses after the last one. A full ring (error 1), a
+   wrong position (0x40) or a drive error (4) stops the read. */
 void func_8001D078(status)
 u8 status;
 {
@@ -930,24 +955,30 @@ s32 CdSync(s32, u8 *);
 s32 CdControl(u8, u8 *, u8 *);
 s32 CdControlB(u8, u8 *, u8 *);
 
+/* Waits for CdSync, then sends a drive command with CdControl until accepted;
+   does not wait for the command to finish. */
 void func_8001D254(u8 com, u8 *param, u8 *result) {
     while (CdSync(1, result) == 0) {}
     while (CdControl(com, param, result) == 0) {}
 }
 
+/* Like func_8001D254 but with CdControlB, which also waits for the command to
+   finish. */
 void func_8001D2BC(u8 com, u8 *param, u8 *result) {
     while (CdSync(1, result) == 0) {}
     while (CdControlB(com, param, result) == 0) {}
 }
 
-void func_8001D324(u8 com) {
+/* Sets the drive mode if it differs from the current one. When the speed bit
+   changes, leaves 2 in D_80098828 for the caller to count down first. */
+void func_8001D324(u8 mode) {
     u8 old = D_800988EC;
     D_80098828 = 0;
-    if (old != com) {
-        if ((old & 0x80) != (com & 0x80)) {
+    if (old != mode) {
+        if ((old & 0x80) != (mode & 0x80)) {
             D_80098828 = 2;
         }
-        D_800988EC = com;
+        D_800988EC = mode;
         func_8001D2BC(0xE, &D_800988EC, D_80098A98);
     }
 }
@@ -959,61 +990,65 @@ extern u8 D_800AD156;
 extern u8 D_800AD157;
 void CdMix(u8*);
 
-void func_8001D394(u8 arg0) {
-    u8 *p = D_800AD140;
+/* Sets the CD audio mix to `volume`: left to left and right to right, or, with
+   bit 0 of the sound flags set, each channel to both sides. */
+void func_8001D394(u8 volume) {
+    u8 *sound = D_800AD140;
     if (D_800AD142[0] & 1) {
-        D_800AD154 = arg0;
-        D_800AD155 = arg0;
-        D_800AD156 = arg0;
-        D_800AD157 = arg0;
+        D_800AD154 = volume;
+        D_800AD155 = volume;
+        D_800AD156 = volume;
+        D_800AD157 = volume;
     } else {
-        D_800AD154 = arg0;
+        D_800AD154 = volume;
         D_800AD155 = 0;
-        D_800AD156 = arg0;
+        D_800AD156 = volume;
         D_800AD157 = 0;
     }
-    CdMix(p + 0x14);
+    CdMix(sound + 0x14);
 }
 
-void func_8001D414(s32 arg0, s32 arg1) {
+/* Queues command 4 (XA sound) with a file and start word given directly. The
+   end word is left as it was. No caller found. */
+void func_8001D414(s32 file, s32 start) {
     CD_CMD *p = unknown_Cd_strucptr;
     p->cmd = 4;
-    p->arg0 = arg0;
-    p->arg1 = arg1;
+    p->arg0 = file;
+    p->arg1 = start;
     unknown_Cd_strucptr = p + 1;
 }
 
-void Cd_read_comb(s32 arg0) {
+/* Queues command 6: load packed file number `file` (CD_COMB) and unpack it to
+   where its headers say. Returns at once. */
+void Cd_read_comb(s32 file) {
     CD_CMD *p = unknown_Cd_strucptr;
     p->cmd = 6;
-    p->arg0 = arg0;
+    p->arg0 = file;
     unknown_Cd_strucptr = p + 1;
 }
 
-void func_8001D468(s32 arg0, s32 arg1) {
+/* Queues command 1: read file number `file` unchanged to memory at `dest`.
+   No caller found. */
+void func_8001D468(s32 file, s32 dest) {
     CD_CMD *p = unknown_Cd_strucptr;
     p->cmd = 1;
-    p->arg0 = arg0;
-    p->arg1 = arg1;
+    p->arg0 = file;
+    p->arg1 = dest;
     unknown_Cd_strucptr = p + 1;
 }
 
-/* Enqueue a cmd-2 entry. When arg1 == 1, first drop every already-queued
-   {cmd 2, arg1 1} entry (scan starts at queue[1] — the head is never
-   touched) by shifting the tail down over it. The inner shift MUST be the
-   dst[1] field-by-field shape used by func_8001CAAC: that is what keeps
-   the second `dst + 1` induction variable ($t2 outer / $a3 inner) alive.
-   A `*dst = dst[1]` struct copy collapses to a 4-load/4-store block move,
-   loses the IV, and then clobbers $a1 (arg1) too. `end` is cached before
-   the inner loop (the surviving `addu $t3, $v1, $zero`); the outer loop
-   deliberately re-reads the tail pointer each iteration. */
-void func_8001D494(s32 arg0, s32 arg1, s32 arg2) {
+/* Queues command 2, control of the streamed XA sound; `kind` picks the routine.
+   All calls found pass 1, stop (one, in ST02, leaves out the third argument).
+   A stop first drops stops already waiting behind the head.
+   arg0 and arg2 are stored but no routine reads them. Copy loop shape is for
+   the match. */
+void func_8001D494(s32 arg0, s32 kind, s32 arg2) {
     CD_CMD *q;
     CD_CMD *dst;
     CD_CMD *end;
     CD_CMD *p;
 
-    if (arg1 == 1) {
+    if (kind == 1) {
         for (q = (CD_CMD *)D_800A3A40 + 1; q < unknown_Cd_strucptr; q++) {
             if (q->cmd == 2 && q->arg1 == 1) {
                 end = unknown_Cd_strucptr;
@@ -1021,7 +1056,7 @@ void func_8001D494(s32 arg0, s32 arg1, s32 arg2) {
                     dst->cmd = dst[1].cmd;
                     dst->arg0 = dst[1].arg0;
                     dst->arg1 = dst[1].arg1;
-                    dst->xC = dst[1].xC;
+                    dst->arg2 = dst[1].arg2;
                 }
                 unknown_Cd_strucptr--;
             }
@@ -1030,46 +1065,52 @@ void func_8001D494(s32 arg0, s32 arg1, s32 arg2) {
     p = unknown_Cd_strucptr;
     p->cmd = 2;
     p->arg0 = arg0;
-    p->arg1 = arg1;
-    p->xC = arg2;
+    p->arg1 = kind;
+    p->arg2 = arg2;
     unknown_Cd_strucptr = p + 1;
 }
 
-/* Queues playback of the clip named by a packed bank/group/entry id and advances the queue. */
+/* Queues the XA sound clip `id`. Message scripts and scenes use it, for clips of
+   a few seconds to about five minutes, worked out from their sector counts.
+   Bits 28-29 of the id are the bank, 16-27 the group, 0-15 the clip; bit 30
+   plays it again each time it ends. Also saves the id, and the head entry's two
+   words (this clip's only if the queue was empty), for that repeat. */
 void func_8001D58C(u32 id)
 {
-    typedef struct { s32 offset; s32 size; } Entry_8001D58C;
-    typedef struct { s32 cmd; s32 track; s32 offset; s32 size; } Cmd_8001D58C;
+    typedef struct { s32 start; s32 end; } Entry_8001D58C;
+    typedef struct { s32 cmd; s32 file; s32 start; s32 end; } Cmd_8001D58C;
     extern s32 *D_80088F9C[];
     extern s32 **D_80088EF8[];
-    extern struct { u32 id; s32 offset; s32 size; } D_800989B8;
+    extern struct { u32 id; s32 start; s32 end; } D_800989B8;
     Cmd_8001D58C *cmd;
     Entry_8001D58C *entry;
     s32 *table;
     u32 bank;
     u32 group;
-    u32 flag;
+    u32 repeat;
 
     cmd = (Cmd_8001D58C *)unknown_Cd_strucptr;
     D_800989B8.id = id;
     cmd->cmd = 4;
     bank = (id >> 28) & 3;
     group = (id << 4) >> 20;
-    flag = id & 0x40000000;
+    repeat = id & 0x40000000;
     id &= 0xFFFF;
     table = D_80088F9C[bank];
-    cmd->track = table[group];
+    cmd->file = table[group];
     table = D_80088EF8[bank][group];
-    /* id now holds the entry number; an entry is 8 bytes. */
+    /* id now holds the clip number; a clip entry is 8 bytes. */
     entry = (Entry_8001D58C *)((id << 3) + (s32)table);
-    cmd->offset = entry->offset;
-    cmd->size = entry->size | flag;
-    D_800989B8.offset = ((Cmd_8001D58C *)D_80098A84)->offset;
-    D_800989B8.size = ((Cmd_8001D58C *)D_80098A84)->size;
+    cmd->start = entry->start;
+    cmd->end = entry->end | repeat;
+    D_800989B8.start = ((Cmd_8001D58C *)D_80098A84)->start;
+    D_800989B8.end = ((Cmd_8001D58C *)D_80098A84)->end;
     unknown_Cd_strucptr = (CD_CMD *)(cmd + 1);
 }
 
-/* Starts playback of the voice clip named by a packed bank/group/entry id. */
+/* Queues a seek to the start of XA clip `id` (numbered as in func_8001D58C),
+   without playing it. Takes all of bits 28-31 as the bank, so bit 30 must be
+   clear. */
 void func_8001D648(u32 id)
 {
     extern s32 *D_80088F9C[];
@@ -1078,67 +1119,58 @@ void func_8001D648(u32 id)
     u32 bank = id >> 28;
     u32 group = (id << 4) >> 20;
     s32 *table;
-    s32 track;
+    s32 file;
 
     id &= 0xFFFF;
     table = D_80088F9C[bank];
-    track = table[group];
+    file = table[group];
     table = D_80088EF8[bank][group];
-    func_8001D6D8(D_80082CD0[track][0] + (table[id * 2] & 0xFFFFFF));
+    func_8001D6D8(D_80082CD0[file][0] + (table[id * 2] & 0xFFFFFF));
 }
 
-/* Enqueue command 7 (arg1 = arg0) after purging every OTHER pending
-   command-7 entry from slot 1 upward. Each purge slides the tail down one
-   16-byte entry and drops the write pointer.
+/* Queues command 7, a seek to disc sector `sector`, after dropping a seek already
+   waiting behind the head. For the match the copy must be field by field and
+   the queue end read directly in both loops. */
+void func_8001D6D8(s32 sector) {
+    CD_CMD *entry;
+    CD_CMD *dst;
+    CD_CMD *tail;
 
-   Shape notes:
-   - the inner shift is a FIELD-by-field copy driven by the DESTINATION
-     cursor (`d->cmd = d[1].cmd; ...`), the same idiom as func_8001CAAC.
-     The loads then all hang off the d+1 giv ($a1) and cc1 folds three of
-     the four stores into that same base as -0xC/-0x8/-0x4, leaving only the
-     first store on the d biv ($a2) — the original's exact two-cursor shape.
-     A whole-struct `*d = *s` emits 4 loads + 4 stores off two bases (long);
-     a source-cursor copy (`s[-1] = s[0]`) drops the second cursor (short).
-   - the inner bound is `unknown_Cd_strucptr` read DIRECTLY, NOT cached in a
-     local: loop-invariant motion hoists the load to the preheader where cse
-     collapses it to `addu $t0,$a0,$zero` against the outer loop's already
-     loaded copy. A cached `end` local emits that copy one insn too early,
-     which loses the bne delay slot and moves the pointer out of $a0. */
-void func_8001D6D8(s32 arg0) {
-    CD_CMD *e;
-    CD_CMD *d;
-    CD_CMD *p;
-
-    for (e = (CD_CMD *)(D_800A3A40 + 0x10); e < unknown_Cd_strucptr; e++) {
-        if (e->cmd == 7) {
-            for (d = e; d + 1 < unknown_Cd_strucptr; d++) {
-                d->cmd = d[1].cmd;
-                d->arg0 = d[1].arg0;
-                d->arg1 = d[1].arg1;
-                d->xC = d[1].xC;
+    for (entry = (CD_CMD *)(D_800A3A40 + 0x10); entry < unknown_Cd_strucptr; entry++) {
+        if (entry->cmd == 7) {
+            for (dst = entry; dst + 1 < unknown_Cd_strucptr; dst++) {
+                dst->cmd = dst[1].cmd;
+                dst->arg0 = dst[1].arg0;
+                dst->arg1 = dst[1].arg1;
+                dst->arg2 = dst[1].arg2;
             }
             unknown_Cd_strucptr--;
         }
     }
-    p = unknown_Cd_strucptr;
-    p->cmd = 7;
-    p->arg1 = arg0;
-    unknown_Cd_strucptr = p + 1;
+    tail = unknown_Cd_strucptr;
+    tail->cmd = 7;
+    tail->arg1 = sector;
+    unknown_Cd_strucptr = tail + 1;
 }
 
 void func_8001D6D8(s32);
 extern s32 D_80082CD0[][3];
 
-void func_8001D7AC(s32 idx) {
-    func_8001D6D8(D_80082CD0[idx][0]);
+/* Queues a seek to the start of file number `file`. Callers use it ahead of
+   loading that file. */
+void func_8001D7AC(s32 file) {
+    func_8001D6D8(D_80082CD0[file][0]);
 }
 
+/* Waits, one frame at a time, until the disc queue is empty. Does the same as
+   Cd_read_wait. */
 void func_8001D7E4(void) {
     while (unknown_Cd_strucptr != (CD_CMD *)D_800A3A40) {
         func_80012E98(1);
     }
 }
 
+/* Non-zero while anything is in the disc queue. */
 s32 Cd_read_sync2(void) {
     return unknown_Cd_strucptr != (CD_CMD *)D_800A3A40;
 }

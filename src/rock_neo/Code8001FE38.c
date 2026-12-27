@@ -4,8 +4,9 @@
 #define IS_DIGIT(c) ((c) >= '0' && (c) <= '9')
 /* The next argument after the format, stepping past it. */
 #define NEXT_ARG(type) (args += 4, *(type *)(args - 4))
-/* Prints formatted text to the debug text buffer at the screen position and colour packed in place.
-   Takes % formats like printf, and $ followed by a letter for a character of the symbol set. */
+/* Appends formatted text to the debug text buffer. place packs x (bits 0-8), y (bits 9-16) and colour (17-19).
+   Takes printf-like % formats, and $ plus a letter for a character of the symbol set. Does nothing when
+   D_800987D4 names a page other than the one shown; the room left is tested only before writing. */
 void func_8001FE38(u32 place, const u8 *format, ...) {
     extern u8 Moji_flag[];
     extern s32 D_80098824;

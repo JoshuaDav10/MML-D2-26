@@ -40,3 +40,82 @@ evidence in `names/fields/claude.csv` until the shared header exists.
   words. Offset 0x14 holds the same position rounded to three `s16`.
   `Vec_fixed_to_short` (0x80030150) does the rounding.
 - An angle is 12 bits: 0x1000 is a full turn.
+
+## Words settled in the second wave
+
+Two workers often met the same thing and chose different words. These
+are decided, and the names in the register follow them.
+
+| Thing | Word | Not |
+| --- | --- | --- |
+| Screen fades and wipes | `Screen_fade_...` | `Fade_...` alone |
+| The request to change area, a record at 0x800C3558 | `Area_change_...` | `Warp_...`, `Map_next_...` |
+| Pad buttons | `Pad_held` (down now), `Pad_pressed` (went down this frame) | `Pad_now`, `Pad_trg` |
+| The 11 background layers | `Bg_layers` | |
+| Functions of the player's own code | `Pl_...` | `Player_...` |
+| Data that is a field of `Player_work`, `Game_work`, `Scene_work`, `Camera_work` | `Player_...`, `Game_...`, `Scene_...`, `Camera_...` | |
+| A table | ends in `_tbl` | |
+| The 16.16 form of a function or of a value | ends in `_fixed` | `_fine` |
+| A function that only tests | ends in `_check` | |
+| A function that starts something if the conditions hold | ends in `_try` | `_check` |
+| The streamed sound on the disc | `Cd_xa_...` | `Cd_voice_...` (that it is voice is not proven) |
+
+## The map: floor and block
+
+A cell of the map holds an id. A negative id is a flat **floor** tile. A
+positive id is a **map block**: a breakable record at 0x8015C000 with a
+model and a life. `Map_floor_...` draws the first, `Map_block_...` works
+on the second.
+
+## The player: mode, action, step
+
+Byte 8 of the player's record is the **mode**, byte 9 the **action**,
+byte 0xA the **step** inside the action, byte 0xB the **side**. In modes
+2 and 3 byte 9 is used as the step. The tables were read from the main
+program.
+
+| Mode | Word | Function |
+| --- | --- | --- |
+| 0 | start | `Pl_mode_start` |
+| 1 | play: the only mode that runs the two action tables | `Pl_mode_play` |
+| 2 | dead: set by the knock-down when life is below 0 | `Pl_mode_dead` |
+| 3 | scripted: set by stage code and the door code | `Pl_mode_scripted` |
+
+Each frame of play runs the action's input check (`Pl_input_tbl`,
+`Pl_input_WORD`) and then the action (`Pl_act_tbl`, `Pl_act_WORD`).
+
+| Action | Word | What shows it |
+| --- | --- | --- |
+| 0 | stand | Speeds to 0, animation 0. |
+| 1 | walk | Forward or back with the button at 0x134 held; speed 0x50 against the run's 0x200. |
+| 2 | run | Speed 0x200 in the direction at 0x112. |
+| 3 | dash | Speed 0x280 to 0x400 while 0x134 is held; needs option bit 2. Probably the jet skates. |
+| 4 | turn | Turn keys only, no move. |
+| 5 | face_turn | Turns heading and 0x116 together until 0x116 is 0. |
+| 6 | sidestep | Sideways with 0x134 and a step key. |
+| 7 | jump | Crouch, then leap. Steps 4 and 5 are every fall. |
+| 8 | run_jump | Leap without a crouch. Step 6 on is every landing. |
+| 9 | flip | Sideways leap, not hittable. |
+| 0xA | slide_off | Set on floor the map flags 0x4000; moves down and in one of 8 directions. |
+| 0xB | flinch | Light hit. |
+| 0xC | knockdown | Heavy hit, hit in the air, or life at 0. |
+| 0xD | ledge | Grab, hang, climb or let go. |
+| 0xE | aim | The aim key (0x140). |
+| 0x10 | talk (a guess) | Set by the message code while a message shows. |
+| 0xF, 0x11 to 0x14 | not identified | 0x13 and 0x14 are two reactions in one talk scene. No C sets 0xF, 0x11 or 0x12. |
+
+Player 0x428 and 0x438 are the **place**: where a scene puts the player.
+`Pl_mode_scripted` copies it over the real position every frame.
+
+A weapon slot (16 of 8 bytes at player + 0x4F4, indexed by weapon number)
+holds five levels (attack, bullet, distance, repeat, special), a byte no
+code reads, and the ammo left as an `s16`. Whether a weapon is owned is
+story flag 0x4C0 + weapon, not a byte of the slot.
+
+## The scripted camera
+
+The record at 0x800BC730 that a scene drives. Offset 0x10 is the point
+looked AT (the **target**). 0x40, 0x44 and 0x48 are heading, pitch and
+distance: the camera orbits the target. 0x70 is where the camera stands,
+used only when byte 8 is set. This is a different record from
+`Camera_work` (0x800A3958), the game camera.

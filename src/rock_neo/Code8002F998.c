@@ -1,9 +1,10 @@
 #include "common.h"
 #include "auto_draft.h"
 
-/* Machine translation. Byte-exact, not yet read or named by a person. */
-void func_8002F998(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, u16 *, 0x14) = (u16) (M2C_FIELD(arg0, u16 *, 0x14) + M2C_FIELD(arg1, u16 *, 0));
-    M2C_FIELD(arg0, u16 *, 0x18) = (u16) (M2C_FIELD(arg0, u16 *, 0x18) + M2C_FIELD(arg1, u16 *, 4));
+/* Moves an event work by the x and z of `shift`, on a change of area (see func_8002F420).
+   Only the s16 position at 0x14 is changed. */
+void func_8002F998(void *work, void *shift) {
+    M2C_FIELD(work, u16 *, 0x14) = (u16) (M2C_FIELD(work, u16 *, 0x14) + M2C_FIELD(shift, u16 *, 0));
+    M2C_FIELD(work, u16 *, 0x18) = (u16) (M2C_FIELD(work, u16 *, 0x18) + M2C_FIELD(shift, u16 *, 4));
 }
 

@@ -2,7 +2,7 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-M2C_UNK Camera_return();
+s32 Camera_return();
 extern s32 D_80098670;
 extern s32 D_80098674;
 extern M2C_UNK Scene_work;
@@ -17,7 +17,7 @@ void Camera_shot_end(void) {
 
 /* Starts a camera move from the current view to the normal one behind the player, turning the short
    way round; the camera is released when the move ends (lock 2). */
-M2C_UNK Camera_return() {
+s32 Camera_return() {
     typedef struct { s32 x, y, z, pad; } Vector_80039E50;
     typedef struct {
         u8 active;          /* 00 */

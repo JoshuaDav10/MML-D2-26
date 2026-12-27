@@ -35,7 +35,9 @@ typedef struct {
     s16 range;
 } CellPos_80020A4C;
 
-/* Draws every filled cell of the visible part of the floor map. */
+/* Scans the whole map window and passes each filled cell to func_80021834, then draws the floor tiles listed as near.
+   Used instead of func_80020BB4 when the area's draw mode (0x1F800075) is 1. func_8001782C takes out of the near
+   list every map block that is also in the far list. */
 void func_80020A4C(void) {
     extern s32 D_8009886C;
     void func_8001782C();
@@ -105,7 +107,9 @@ typedef struct {
 
 #define ABS_80020BB4(value) ((value) < 0 ? -(value) : (value))
 
-/* Draws the floor cells the tilted camera can see: a wedge between two sight lines, then the square below the camera. */
+/* Scans only the map cells the camera can see: a wedge from the eye between yaw - 0x100 and yaw + 0x100, clipped to
+   a square ahead of it, then a square around the camera's look-at point. Finally draws the floor tiles listed as near.
+   Also sets the far limit at 0x1F800076 from the world scale; flag 4 of 0x1F800078 picks a shorter one. */
 void func_80020BB4(void) {
     extern s32 D_8009886C;
     extern s32 D_80097C78[];
@@ -128,7 +132,7 @@ void func_80020BB4(void) {
     s32 endZ;
     s32 centerX; /* later half the size of the square below the camera */
     s32 centerZ;
-    s32 reach; /* later the cell below the camera, then a block number */
+    s32 reach; /* later the cell below the camera, then a cell's id */
     s32 left;
     s32 right;
     s32 sinLeft;
@@ -144,7 +148,7 @@ void func_80020BB4(void) {
         *(s16 *)0x1F800076 = D_80097C78[*(u8 *)0x1F800074];
     }
 
-    /* The square of cells around the point the camera looks at. */
+    /* Scan bounds for the wedge: a square centred ahead of the camera. */
     centerX = rsin(D_800A3A10[1]);
     centerZ = rcos(D_800A3A10[1]);
     if (centerX == 0x1000) {
@@ -178,7 +182,7 @@ void func_80020BB4(void) {
         endZ = *(u8 *)0x1F800043;
     }
 
-    /* The square of cells below the camera. */
+    /* The square of cells around the camera's look-at point. */
     centerX = ABS_80020BB4(rsin(D_800A3A10[0]) / 0x160);
     reach = (D_800A39A0.x + 0x100) / 0x200;
     *(s16 *)0x1F800100 = reach - centerX + 0x3D;
@@ -199,7 +203,7 @@ void func_80020BB4(void) {
         *(s16 *)0x1F800106 = *(u8 *)0x1F800043;
     }
 
-    /* The slopes of the two sight lines, 0x100 to each side of the heading. */
+    /* The slopes of the two sight lines, 0x100 to each side of the yaw. */
     left = (((Angle_80020BB4 *)D_800A3A10)->y - 0x100) & 0xFFF;
     right = (((Angle_80020BB4 *)D_800A3A10)->y + 0x100) & 0xFFF;
     sinLeft = rsin(left) + 1;
@@ -243,7 +247,8 @@ typedef struct {
     s16 range;
 } CellPos_80021258;
 
-/* Draws the floor cells between two sight lines, column by column. Cells inside the near square are left to the caller. */
+/* Scans the wedge between the two sight lines, column by column, passing each filled cell to func_80021834.
+   Cells inside the square around the look-at point are left to the caller. */
 void func_80021258(s32 startX, s32 endX, s32 startZ, s32 endZ) {
     extern s16 D_800A3A12;
     void func_80021834();
@@ -310,7 +315,8 @@ typedef struct {
     s16 range;
 } CellPos_80021548;
 
-/* Draws the floor cells between two sight lines, row by row. Cells inside the near square are left to the caller. */
+/* Scans the wedge between the two sight lines, row by row, passing each filled cell to func_80021834.
+   Cells inside the square around the look-at point are left to the caller. */
 void func_80021548(s32 startX, s32 endX, s32 startZ, s32 endZ) {
     extern s16 D_800A3A12;
     void func_80021834();
@@ -416,7 +422,9 @@ typedef struct {
     u8 pad4[8];
 } FloorCell_80021834;
 
-/* Culls one floor cell by distance and view angle, then draws it or marks its floor piece as visible. */
+/* Tests one map cell against the far limit and the sides of the view. A floor tile (negative id) is drawn at once
+   or listed as near; for a map block (positive id, a number in the table at 0x1F80004C) only its bit is set in the
+   visible list for far (0x8015BC00) or near (0x8015BD00). */
 void func_80021834(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
     void func_8002196C();
     CellView_80021834 view;
@@ -503,12 +511,14 @@ typedef struct {
     s32 unk4;
 } CellModel_8002196C;
 
-/* Draws one floor block at the detail its distance allows. Blocks right by the camera are listed for later. */
+/* Draws one floor tile (a cell with a negative id: flat, its height in bits 8 to 12 of the id) with a model chosen
+   by its distance. A tile right by the camera is instead added to the near list (at most 0x80), which func_800221E0
+   draws later with smaller pieces. */
 void func_8002196C(s32 x, s32 z, s32 block) {
-    /* Entry 32 of the model table, which starts at 0x80139F04. Blocks use entries 0 to 31. */
+    /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
     extern s32 D_8009886C;
-    /* The list of near blocks starts 8 bytes after this symbol, at 0x800BBE50. */
+    /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
     extern u8 D_800C0DC0[];
     void func_80021B14();
@@ -663,7 +673,8 @@ typedef struct {
     u32 steps;
 } BlockLook_80021B14;
 
-/* Draws one floor block: turns, flips and projects each face, then links it into the ordering table. */
+/* Draws the flat faces of one floor tile: turns and mirrors the corners by the low two bits of id, projects them,
+   fades the colour by distance and links each face into the ordering table. */
 void func_80021B14(u32 *model, CellPos_80021B14 *pos, s32 id) {
     extern BlockLook_80021B14 D_800BADB0[];
     DrawWork_80021B14 *work = (DrawWork_80021B14 *)0x1F800130;
@@ -908,12 +919,12 @@ typedef struct {
     s32 unk4;
 } CellModel_800221E0;
 
-/* Draws the floor blocks that were listed as right by the camera, with the subdividing routine. */
+/* Draws the floor tiles listed as right by the camera: each tile's nearest model, through func_8002235C. */
 void func_800221E0(void) {
-    /* Entry 32 of the model table, which starts at 0x80139F04. Blocks use entries 0 to 31. */
+    /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
     extern u8 D_8013A004[];
     extern s32 D_8009886C;
-    /* The list of near blocks starts 8 bytes after this symbol, at 0x800BBE50. */
+    /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
     extern u32 D_800BBE48[];
     extern u8 D_800C0DC0[];
     void func_8002235C();
@@ -1028,7 +1039,8 @@ typedef struct {
     u32 page;        /* 0x1F8001C4 */
 } Scratch_8002235C;
 
-/* Draws a flat square of a map block at a height, turned by the low two flags, with the block's texture. */
+/* The near form of func_80021B14: the same flat faces, but for a tile with bit 7 of its id set they are cut up
+   by func_80022A94. A back-facing four-cornered one-sided face ends the whole tile (a triangle is only skipped). */
 void func_8002235C(u32 *model, SVec_8002235C *pos, s32 look) {
     extern BlockLook_8002235C D_800BADB0[];
     Packet_8002235C *func_80022A94();
@@ -1293,7 +1305,8 @@ typedef struct {
 
 #define CORNER ((SVec_80022A94 *)0x1F8001A0)
 #define UV ((u8 *)0x1F800180)
-/* Cuts a near textured quad into four, fills the seams with triangles and links them all into the ordering table. */
+/* Cuts the near floor tile face held in the scratchpad into four quads, fills the seams with triangles and links them
+   all into the ordering table. Returns the last quad's packet. */
 Packet_80022A94 *func_80022A94(void) {
     Scratch_80022A94 *scratch = (Scratch_80022A94 *)0x1F800130;
     SVec_80022A94 mid[3];
@@ -1410,24 +1423,26 @@ Packet_80022A94 *func_80022A94(void) {
 #undef CORNER
 #undef UV
 
-/* Loads the eleven window records from their data blocks, unless the menu is closed while a scene runs. */
+/* Sets up the eleven background layers from an area's table of layer data blocks; a 0 entry leaves its layer as
+   it is. Also clears the frame count and the sum of sideways camera movement that scroll the layers, unless the
+   area change state D_800C356C is -1 (a change with no fade); then it does nothing at all while a scene runs. */
 void func_80022FD4(u16 **table)
 {
     typedef struct { s16 x, y; } Pt_80022FD4;
     typedef struct {
-        u8 kind, active; u8 pad02[2];
-        s32 x, y; Pt_80022FD4 shown;
-        s32 goalX, goalY; Pt_80022FD4 drawn;
-        Pt_80022FD4 start;
-        s16 h20, h22, h24, h26, h28, h2A, h2C, h2E, h30, pad32;
-        u16 *next;
-    } Win_80022FD4;
+        u8 flags, free; u8 pad02[2];
+        s32 scrollX, scrollY; Pt_80022FD4 pixel;
+        s32 oldScrollX, oldScrollY; Pt_80022FD4 oldPixel;
+        Pt_80022FD4 base;
+        s16 speedX, speedY, tilesWide, tilesHigh, clut, page, colorLow, colorHighSlot, blend, pad32;
+        u16 *tiles;
+    } Layer_80022FD4;
     extern s8 D_800C356C;
     extern u8 Scene_work[];
     extern s32 D_80098970;
     extern s32 D_80098A78;
-    extern Win_80022FD4 D_800BBA90[];
-    Win_80022FD4 *win;
+    extern Layer_80022FD4 D_800BBA90[];
+    Layer_80022FD4 *layer;
     u16 *data;
     s32 i;
 
@@ -1439,30 +1454,30 @@ void func_80022FD4(u16 **table)
         D_80098970 = 0;
         D_80098A78 = 0;
     }
-    win = D_800BBA90;
+    layer = D_800BBA90;
     *(u16 ***)0x1F800054 = table;
-    for (i = 0; i < 11; i++, win++) {
+    for (i = 0; i < 11; i++, layer++) {
         data = (*(u16 ***)0x1F800054)[i];
         if (data != 0) {
-            *(u16 *)win = *data++;
-            win->h24 = *data++;
-            win->h26 = *data++;
-            win->h2A = *data++;
-            win->h28 = *data++;
-            win->h20 = *data++;
-            win->h22 = 0;
-            win->start.x = *data++;
-            win->start.y = *data++;
-            win->h2C = *data++;
-            win->h2E = *data++;
-            win->h30 = *data;
+            *(u16 *)layer = *data++;
+            layer->tilesWide = *data++;
+            layer->tilesHigh = *data++;
+            layer->page = *data++;
+            layer->clut = *data++;
+            layer->speedX = *data++;
+            layer->speedY = 0;
+            layer->base.x = *data++;
+            layer->base.y = *data++;
+            layer->colorLow = *data++;
+            layer->colorHighSlot = *data++;
+            layer->blend = *data;
             data += 6;
-            win->next = data;
-            if (win->active != 0) {
-                win->drawn = win->start;
-                win->shown = win->drawn;
-                win->x = win->goalX = win->start.x << 16;
-                win->y = win->goalY = win->start.y << 16;
+            layer->tiles = data;
+            if (layer->free != 0) {
+                layer->oldPixel = layer->base;
+                layer->pixel = layer->oldPixel;
+                layer->scrollX = layer->oldScrollX = layer->base.x << 16;
+                layer->scrollY = layer->oldScrollY = layer->base.y << 16;
             }
         }
     }
@@ -1509,7 +1524,8 @@ typedef struct {
     s16 pitch, yaw;
 } Camera_80023144;
 
-/* Scrolls the background layers and draws their tiles as 32-pixel sprites. */
+/* One frame of the background layers: advances each scrolling layer (by camera movement, or by its own speed)
+   and draws each visible one as 32-pixel sprites. Does nothing while D_80098824 is set. */
 void func_80023144(void) {
     extern s32 D_80098824;
     extern s32 D_80098970;
@@ -1639,7 +1655,8 @@ typedef struct {
     s16 tilesHigh;
 } Layer_8002366C;
 
-/* Wraps a background layer's scroll position into its tile map and stores the whole pixels. */
+/* Keeps a background layer's scroll position inside its tile map (horizontally only for a self-scrolling layer)
+   and stores the whole pixels. */
 void func_8002366C(Layer_8002366C *layer) {
     s32 size;
 
@@ -1718,7 +1735,8 @@ typedef struct {
     u8 pad1A[0x5DA];
 } Player_80023728;
 
-/* Aims the camera, then draws the ground pieces around the player when the game is not paused. */
+/* Sets the camera from target, distance, pitch and yaw, then draws the fixed model at 0x801F6080 with the
+   see-through face routine. Does nothing while D_80098824 is set. The support programs call it. */
 void func_80023728(void *target, s32 distance, s32 pitch, s32 yaw) {
     extern s32 D_80098824;
     extern ShadeTable_80023728 D_800C0DC0;
@@ -1831,7 +1849,9 @@ typedef struct {
     u8 padB4[0x58];
 } Actor_800238B4;
 
-/* Draws the floor map, the screen marks of the kind 0x33 actors and the ground pieces, and times each part. */
+/* Draws the map for one frame: the floor tiles, a rippling ring for each shot of kind 0x33 in state 0xFE, then the
+   map blocks listed as visible. Times both map parts into D_800D9BE8 and D_800D9BEC.
+   Does nothing while D_80098824 is set. */
 void func_800238B4(void) {
     extern s32 D_80098824;
     extern s32 D_80098A04[2], D_800989A8[2];
@@ -1904,7 +1924,8 @@ void func_800238B4(void) {
     }
 }
 
-/* Uploads the two font or panel blocks in the layout chosen by the language mode. */
+/* Draws the two visible lists of map blocks. The area's draw mode (0x1F800075) picks the face routine for each
+   list and the depth (0x1F800004) that splits far from near in the next scan. */
 void func_80023C08(void)
 {
     extern void func_80024BAC();
@@ -1935,7 +1956,9 @@ void func_80023C08(void)
     }
 }
 
-/* Draws the children of a space-partition node, nearest side first. */
+/* Draws a cell model's six face groups through func_80023EA8: the two side groups that can face the camera, one
+   group always, and the last only when the cell is not much farther than the player. The draw table holds it in a
+   column that func_80024BAC's index (0 or 1) does not reach. */
 void func_80023CF0(u8 *node, s32 depth)
 {
     extern void func_80023EA8();
@@ -1970,8 +1993,8 @@ void func_80023CF0(u8 *node, s32 depth)
     }
 }
 
-/* Draws a group of primitives through func_80023EA8: the header word holds the
-   offset of the list and its count, the next three words are the group's colours. */
+/* Draws a model's face groups through func_80023EA8, with no side test. The header word holds the number of
+   texture words (low byte) and of groups (bits 8-13); only three texture words are copied. */
 void func_80023E1C(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
@@ -2078,7 +2101,8 @@ typedef struct {
 #define SCREEN ((Screen_80023EA8 *)0x1F800160)
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
-/* Projects the textured faces of a map cell and links them into the ordering table; large near ones are cut up first. */
+/* Draws one group of textured faces: projects each, drops those off screen or turned away, fades it by distance
+   and links it into the ordering table. Large near faces that would warp are cut up by func_8002466C. */
 void func_80023EA8(u32 *group) {
     Packet_80023EA8 *func_8002466C();
     Scratch_80023EA8 *scratch = (Scratch_80023EA8 *)0x1F800100;
@@ -2329,7 +2353,8 @@ typedef struct {
 
 #define CORNER ((SVec_8002466C *)0x1F800198)
 #define UV ((u8 *)0x1F800188)
-/* Cuts a near textured face into four quads, fills the seams with triangles and links them all into the ordering table. */
+/* Cuts the face held in the scratchpad into four quads, fills the seams with triangles and links them all into the
+   ordering table. Returns the last quad's packet. */
 Packet_8002466C *func_8002466C(void) {
     Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
     SVec_8002466C mid[3];
@@ -2476,7 +2501,9 @@ typedef struct {
 } Drawers_80024BAC;
 typedef struct { s32 x, y, z, pad; } Vec_80024BAC;
 
-/* Draws every map cell whose bit is set in the visible list, with the model that suits its distance. */
+/* Draws every map block whose bit is set in a visible list, clearing the list, with one of three models by
+   distance (a block whose life word is 0, as when it has burst, uses a second set of three).
+   pass picks the face routine. */
 void func_80024BAC(s32 *bitmap, s32 pass) {
     extern Drawers_80024BAC D_80089888;
     Scratch_80024BAC *scratch = (Scratch_80024BAC *)0x1F800100;
@@ -2532,7 +2559,8 @@ void func_80024BAC(s32 *bitmap, s32 pass) {
     } while (cell < end);
 }
 
-/* Draws the children of a space-partition node, nearest side first. */
+/* The form of func_80023CF0 that draws through func_80024F30. Unlike it, copies as many texture words as the
+   model's header counts. */
 void func_80024D4C(u8 *node, s32 depth)
 {
     extern void func_80024F30();
@@ -2569,7 +2597,7 @@ void func_80024D4C(u8 *node, s32 depth)
     }
 }
 
-/* Copies the node's vectors to the scratchpad and draws each of its children. */
+/* Like func_80023E1C but draws through func_80024F30, and copies every texture word the header counts. */
 void func_80024E94(s32 *node)
 {
     extern void func_80024F30();
@@ -2677,7 +2705,9 @@ typedef struct {
 } Scratch_80024F30;
 
 #define SCREEN ((Screen_80024F30 *)0x1F800160)
-/* The same as func_80023EA8 for cells wholly on the screen; faces that hide the player are made half transparent. */
+/* Like func_80023EA8 without the off-screen test, and a face over the middle of the screen that is nearer than the
+   player takes the bit at 0x1F80007C (half transparent outside scenes). A face with flag 0x01000000 that is not cut up
+   and not joined to the one before is not drawn; its place in the ordering table is kept for the faces joined to it. */
 void func_80024F30(u32 *group) {
     Scratch_80024F30 *scratch = (Scratch_80024F30 *)0x1F800100;
     s32 unused[2];
@@ -2916,7 +2946,7 @@ void func_80024F30(u32 *group) {
 }
 #undef SCREEN
 
-/* Draws the children of a space-partition node, nearest side first. */
+/* The form of func_80023CF0 that draws through func_80025900. */
 void func_80025748(u8 *node, s32 depth)
 {
     extern void func_80025900();
@@ -2951,8 +2981,7 @@ void func_80025748(u8 *node, s32 depth)
     }
 }
 
-/* Draws a group of primitives through func_80025900: the header word holds the
-   offset of the list and its count, the next three words are the group's colours. */
+/* The form of func_80023E1C that draws through func_80025900. */
 void func_80025874(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
@@ -3059,7 +3088,9 @@ typedef struct {
 #define SCREEN ((Screen_80025900 *)0x1F800160)
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
-/* The same as func_80023EA8, but faces that hide the player are half transparent and the backs of far ones are drawn dark. */
+/* Like func_80023EA8, but a face hiding the player is made half transparent (as in func_80024F30), and a one-sided
+   face seen from behind is not dropped: beyond the player it is drawn almost black,
+   unless it has flag 0x01000000. */
 void func_80025900(u32 *group) {
     Scratch_80025900 *scratch = (Scratch_80025900 *)0x1F800100;
     s32 unused[2];
@@ -3347,7 +3378,7 @@ void func_80025900(u32 *group) {
 
 #define CORNER ((SVec_8002466C *)0x1F800198)
 #define UV ((u8 *)0x1F800188)
-/* Cuts a near textured face into four quads, fills the seams with triangles and links them all into the ordering table. */
+/* A second copy of func_8002466C. No C code calls it. */
 Packet_8002466C *func_8002626C(void) {
     Scratch_8002466C *scratch = (Scratch_8002466C *)0x1F800100;
     SVec_8002466C mid[3];
@@ -3494,7 +3525,7 @@ typedef struct {
 } Drawers_800267AC;
 typedef struct { s32 x, y, z, pad; } Vec_800267AC;
 
-/* Draws every map cell whose bit is set in the visible list, with the model that suits its distance. */
+/* A second copy of func_80024BAC, used by draw modes 2 and 3. */
 void func_800267AC(s32 *bitmap, s32 pass) {
     extern Drawers_800267AC D_80089888;
     Scratch_800267AC *scratch = (Scratch_800267AC *)0x1F800100;
@@ -3550,7 +3581,7 @@ void func_800267AC(s32 *bitmap, s32 pass) {
     } while (cell < end);
 }
 
-/* Draws the children of a space-partition node, nearest side first. */
+/* The form of func_80023CF0 that draws through func_80026B04. */
 void func_8002694C(u8 *node, s32 depth)
 {
     extern void func_80026B04();
@@ -3585,8 +3616,7 @@ void func_8002694C(u8 *node, s32 depth)
     }
 }
 
-/* Draws a group of primitives through func_80026B04: the header word holds the
-   offset of the list and its count, the next three words are the group's colours. */
+/* The form of func_80023E1C that draws through func_80026B04. */
 void func_80026A78(u32 *group) {
     typedef struct { u8 pad00[0xC8]; u32 light[3]; } Scratch_80025874;
     u32 i;
@@ -3693,7 +3723,7 @@ typedef struct {
 #define SCREEN ((Screen_80026B04 *)0x1F800160)
 #define ON_SCREEN(p) ((u16)(p).x < 0x140 && (u16)(p).y < 0xF0)
 #define MID_ON_SCREEN(p, q) ((u32)(((p).x + (q).x) >> 1) < 0x140 && (u32)(((p).y + (q).y) >> 1) < 0xF0)
-/* The same as func_80023EA8: projects the textured faces of a map cell and links them into the ordering table; large near ones are cut up first. */
+/* A second copy of func_80023EA8 (the same steps), used by draw mode 3. */
 void func_80026B04(u32 *group) {
     Scratch_80026B04 *scratch = (Scratch_80026B04 *)0x1F800100;
     s32 unused[2];

@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* func_800272C8 — the whole body is `jr $ra; nop`, i.e. an empty function.
- * Most likely a stubbed-out hook the developers left in place, or a
- * table entry that has to exist but does nothing. */
+/* Empty. No call to it and no pointer to it was found in the C sources or in ROCK_NEO.EXE. */
 void func_800272C8(void) {
 }
