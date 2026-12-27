@@ -563,3 +563,87 @@ weapon each program is, and the words used in them, are in
   added (the entry of each program that holds a copy, and tables).
 - One reader for the primer on how stage programs are built: 278,456
   tokens.
+
+## Added 2026-12-27: the stage programs ST01 and ST09
+
+Read by eleven workers (Sonnet), one for ST01 and ten for ST09, one or a
+few objects each. Every name was read a second time by Opus: one reader
+for ST01, seven for ST09.
+
+### Words settled
+
+- The six `s16` that a record points at from 0x78 are the box for the map
+  test: `..._body_box`, like `Pl_body_box`. Attacks use spheres. All ten
+  workers had written `hit_box`.
+- Subtracting life after a hit ends in `_damage_take`.
+- `Actor43_shoot`, `_guard`, `_guard_break`, `_hurt`, `_walk` and `_die` are
+  modes. The tables under four of them are indexed by byte 9, so their
+  entries are actions: `Actor43_act_shoot_turn`.
+- An exit record holds the stage at byte 6 and the area at byte 7.
+- A scene's step that sets cues going ends in `_cue_start`; the scene itself
+  is started by `Sce_event_start`.
+
+### Copies that need names of their own
+
+- The code of actor 0x37 is **actor 0x67** in ST1D. It takes `Actor67_`.
+- `Sce_exit_scene_try` is in ST0E, ST14 and ST1A more than once. One name
+  cannot go to two functions of a program.
+- Event work 0x02 of ST05 has the same one-line entry as ST09's and other
+  routines behind it. Do not take ST09's names or comments there.
+- `Actor43_mode5` is `Actor43_hurt` in ST13 and ST1A as well.
+
+### For lane chatgpt
+
+- `src/rock_neo/Code8004678C.c`: the comments on `func_80047148` and
+  `func_80047228` say a message is shown. Both throw out the pickups an
+  object leaves: they hand the drops word of the object's kind (the second
+  one from a chosen row) to `func_80046B34`. Six readers met this. Names to
+  consider: `Obj_drops_spawn`, `Obj_drops_spawn_row`.
+- `src/rock_neo/Code80063F28.c`: `func_8006471C` sets the object parameter
+  tables, not "message tables".
+
+### Comments still wrong, outside the functions that were read
+
+- ST01 `func_8010045C` and its many copies: it runs the current cue's own
+  routine (second word of the 8-byte cue at 0xA4) with the scene work and
+  does nothing once the shot number (byte 8) is 0xFF. "Dead sentinel" and
+  the types `ENTITY_WORK` and `ENTITY_FUNCS` are wrong.
+- ST09: the comments above the types before `Actor04_act0`, `Actor04_act4`,
+  `Actor04_free` and `Actor13_r1_free`; "Mode check:" above actor 0x37's
+  wait routine; two field notes in the types above its play routine (0x08 is
+  the sight probe; the three bytes at 0x64 are colour levels); "retire" and
+  "carried object" on the small objects' modes 2, 3 and 5.
+
+### Possible faults of the original (left as they are)
+
+Confirmed in the disc's bytes:
+
+- Actor 0x04's action pick has a case without a break: it stores 0 and then
+  0x10, so the actor never walks straight.
+- Actor 0x0E's init tests `i == 0` in its clean-up. If the first effect is
+  missing it frees a pointer that is not set yet; if a later one is missing
+  the ones already taken leak.
+- Event work 0x02 of ST09 advances byte 4 and picks its mode by byte 8, so
+  it stays in mode 0 and its blocks never move. Nothing was found that
+  creates it.
+
+From reading the C only:
+
+- Shot 0x06 in stage 0x0B frees a stage shot with `Pl_shot_free`, and fills
+  in an effect when no slot was free.
+- Actor 0x43 never clears flags 8 and 0x10, so after one knock-down from the
+  front all later ones look the same.
+- Actor 0x37 starts its jump action at step 0 when it walks off a drop, so it
+  leaps before it falls; and its action 2 can leave a step with timer 0,
+  which wraps.
+- Small object 0x00 never shortens its watch list.
+- Small object 0x01 ends its closing at 15/16 of the width. Harmless.
+
+### What it cost
+
+- ST01: 141,469 tokens for the reading, 170,082 for the second one.
+- ST09: 1,339,810 tokens for 196 readings by ten workers, 1,244,156 for the
+  second reading of 204 names by seven. The workers took under three
+  minutes side by side, the second readers about four.
+- Small packets cost more a reading than the pilot's: every worker reads the
+  four pages first.

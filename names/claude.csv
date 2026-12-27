@@ -795,3 +795,220 @@ ARM13R,W_800D8F10,Weapon10_radius_tbl,Radius of the bomb by attack level (32 at 
 ARM13R,W_800D8F40,Weapon10_frame_uv_tbl,Eight sprite frames as {u; v} bytes,yes
 ARM13R,W_800D8F50,Weapon10_bomb_mode_tbl,Mode routines of the bomb by byte 8,yes
 rock_neo,D_80089EAC,Weapon_level_tbl,Level rows of the 16 weapon numbers: 8 rows of attack; ammo; range; repeat; 14 and 15 repeat weapon 2's,yes
+ST01,func_8010022C,St01_area0_run,Routine of area 0: fades out to black then starts scene 0x47 and clears the display hold flag,yes
+ST01,D_80100F08,St01_area_tbl,Area routines indexed by area number: area 0 starts scene 0x47 and areas 1 to 4 are empty functions,yes
+ST01,func_801002E4,Scene47_cue_layers_run,Each frame of scene 0x47's cue: speeds of layers 1 and 2; slot 0 actor to action 1; late slide of layer 0,yes
+ST01,func_80100400,Scene47_cue_start,Step 4 of scene 0x47: starts the scripted camera and the cue list and spawns the scene's actor,yes
+ST01,func_801006A8,Actor0A_r71_act_drift,Action 1 of actor 0x0A routine 71: lowers x and raises y in slow steps; then x alone; then frees the actor,yes
+ST01,D_80100F8C,Actor0A_r71_act_tbl,Action table indexed by byte 9: 0 is empty and 1 is the drift,yes
+ST01,func_80100A70,Eve_work20_line_draw,Queues one screen line of a tall picture as a textured quad; rows outside 0 to 0x3FF draw nothing,yes
+ST01,D_80100F1C,Scene47_actor_entry,Scene spawn entry: slot 0; actor kind 0x0A routine 71,yes
+ST01,D_80100F30,Scene47_camera_script,Camera script of scene 0x47: sets a still camera at distance 2000 from the origin,yes
+ST01,D_80100F7C,Scene47_cue_tbl,Cue list of scene 0x47: 8 bytes each (shot; part; frames; routine); a 3100-frame cue then one with shot 0xFF,yes
+rock_neo,D_80098A8C,Disp_env_hold,Non-zero: the main loop skips PutDispEnv and PutDrawEnv; Sys_init sets 1 and ST01 area 0 clears it,yes
+ST09,Actor03_act7,Actor03_act_hurt_back,Heavy hit reaction: thrown backward in shrinking bounces then turns to the player; also the fall when life is gone,yes
+ST09,Actor03_act10,Actor03_act_attack_near,Close attack: walks at the player for 45 frames with the hit sphere carrying its attack,guess
+ST09,Actor04_act0,Actor04_act_sink,Sinks into the ground and flattens; ends 0x32 under the floor,yes
+ST09,Actor04_act1,Actor04_act_rise,Waits under the ground until the player is near or the alarm is on; then rises and turns to the player,yes
+ST09,Actor04_act2,Actor04_act_walk,Walks 64 frames along a curve; turns round at walls and height changes over 32,yes
+ST09,Actor04_act3,Actor04_act_hurt,Light hit reaction: a few frames of animation 2,yes
+ST09,Actor04_act4,Actor04_act_hurt_burst,Heavy hit reaction: flies forward in an arc and blasts at the first contact with the map; then freed,yes
+ST09,Actor04_act5,Actor04_act_attack,Runs fast at the player then blasts itself and is freed,yes
+ST09,Actor04_act6,Actor04_act_jump,Jumps forward in an arc until it lands; started by a drop in the floor,yes
+ST09,Actor04_act7,Actor04_act_chase,Runs at the player for 120 frames,yes
+ST09,Actor04_act8,Actor04_act_burst,Makes a blast and is freed; no code that starts it was found,yes
+ST09,Actor04_act9,Actor04_act_turn,Turns toward the player until nearly facing; no code that starts it was found,yes
+ST09,func_80106C44,Actor04_act_pick,Picks sink (8 in 16) or walk turning one way (6) or the other (2); never a straight walk,yes
+ST09,func_80106D1C,Actor04_damage_take,Takes the pending damage off the life; starts the light or heavy hit reaction with a sound,guess
+ST09,D_8011DF08,Actor04_act_weight_tbl,Four weights out of 16 for the next action pick: 8 4 2 2,yes
+ST09,D_8011DEF0,Actor04_sink_scale_tbl,Height scale for each frame of the bob before sinking,yes
+ST09,D_8011DEF8,Actor04_sink_move_tbl,Y step for each frame of the bob before sinking,yes
+ST09,D_8011DEFC,Actor04_rise_scale_tbl,Height scale for each frame of the bob after rising,yes
+ST09,D_8011DF04,Actor04_rise_move_tbl,Y step for each frame of the bob after rising,yes
+ST09,D_8011E948,Actor04_alarm_tbl,Per group (actor byte 0xD): draw buffer number at the last count; frames of alarm left,yes
+ST09,D_8011DE80,Actor03_hurt_back_tbl,Byte pairs for each bounce of the backward knockdown: timer and vertical start,yes
+ST09,func_80107C28,Actor0E_damage_take,Takes the pending damage off the life with flash and sound; starts action 1 at 0 life,yes
+ST09,Actor0E_act0,Actor0E_act_wait,Stays on the floor height turning the spin angle; only running out of life ends it,yes
+ST09,Actor0E_act1,Actor0E_act_die,At 0 life: two blasts and dropped pickups; puts its linked actor in mode 4; frees itself at once or later,yes
+ST09,Actor0E_act2,Actor0E_act_shoot,Used without parts: at each quarter turn of the spin fires two shots (kind 9) in opposite directions,yes
+ST09,Actor13_r1_act0,Actor13_r1_act_wait,Stands testing a zone and the player; shows messages; examined with the zone empty it sets flag 0x60C (starts scene 0x17),yes
+ST09,Actor13_r1_act1,Actor13_r1_act_talk,At pose frame 0xF or 0x23 changes animation and queues a talk; ends when no message is showing,yes
+ST09,Actor13_r1_act2,Actor13_r1_act_leave,Goes to a fixed point leaving an effect each frame; play then frees it and sets story flag 0xC,yes
+ST09,D_8011DF24,Actor0E_body_box,Box of actor 0x0E for the map test (six s16) put at 0x78,yes
+ST09,D_8011DF30,Actor0E_part_offset_tbl,Forward offset of each of the two effects actor 0x0E places above itself,yes
+ST09,D_8011DF4C,Actor13_r1_body_box,Box of actor 0x13 routine 1 for the map test (six s16) put at 0x78,yes
+ST09,D_8011DF64,Actor13_r1_zone,Zone in 512-unit map cells: s8 x; s8 z; u8 width; u8 depth,yes
+ST09,D_8011DF68,Actor13_r1_trail_offset_tbl,Four forward and side offsets for the effects left while walking,yes
+ST09,Actor02_mode4,Actor02_spin,Mode 4: the extra yaw spins while actions run without looking for the player,yes
+ST09,Actor02_act0,Actor02_act_wait,Stands 30 frames then reports done,yes
+ST09,Actor02_act1,Actor02_act_chase,Walks toward the player; variant 1 fires shots on the way,yes
+ST09,Actor02_act2,Actor02_act_hold,Stands with animation 0 and never reports done,yes
+ST09,Actor02_act3,Actor02_act_run,Runs straight ahead while the player is seen,yes
+ST09,Actor02_act4,Actor02_act_turn,Turns toward the player over a few frames,yes
+ST09,Actor02_act5,Actor02_act_turn_half,Turns half a turn in 16 frames,yes
+ST09,Actor02_act6,Actor02_act_hurt_back,Reaction to a hit: knocked backward,yes
+ST09,Actor02_act7,Actor02_act_hurt_forward,Reaction to a hit: knocked forward,yes
+ST09,Actor02_act8,Actor02_act_rise_back,Gets up after the backward knock: waits then ten frames forward and one more wait,guess
+ST09,Actor02_act9,Actor02_act_rise_forward,Gets up after the forward knock,guess
+ST09,Actor02_act10,Actor02_act_fall,Falls to the floor then turns toward the player,yes
+ST09,Actor02_act11,Actor02_act_back_off,Backs off 13 frames after touching a wall or running into the player,yes
+ST09,Actor02_act12,Actor02_act_jump_side,Side jump with a possible shot on landing,yes
+ST09,Actor02_act13,Actor02_act_run_stop,Ends a run that went past the player: slows then turns toward the player,yes
+ST09,func_80103170,Actor02_jump_turn_pick,Weighted random pick of 0 (4 in 16: quarter turn after the side jump) or 1 (no turn),guess
+ST09,func_801031E8,Actor02_damage_take,Applies the pending damage; starts the death fuse or a hurt action,yes
+ST09,D_8011DE20,Actor02_body_box,Box of the actor for the map test (six s16) put at 0x78 by init; attacks use spheres instead,yes
+ST09,D_8011DE2C,Actor02_part_side_tbl,Side offset of each of the two parts (0x220 and -0x220),yes
+ST09,D_8011DE30,Actor02_jump_turn_weight_tbl,Byte weights 4 and 12 for the quarter turn pick of the side jump,guess
+ST09,func_801135DC,Shot06_map_step,Handles the shot touching the map: bounces with sound and puff; returns 1 once it has stopped,yes
+ST09,Shot0A_act1,Shot0A_act_lob,Part breaks off and is lobbed beside the player; blast on the map or the player; at no life or parent death,yes
+ST09,Shot0B_act0,Shot0B_act_move,Waits then travels back and forth along its heading with rests while its model spins,yes
+ST09,Actor37_mode3,Actor37_wait,Mode 3 of actor 0x37: waits for the player to come near then jumps into mode 1,yes
+ST09,Actor37_act0,Actor37_act_walk,Walks about with quarter turns to one side; step 6 follows the player,yes
+ST09,Actor37_act1,Actor37_act_chase,Turns to the player and runs at them,yes
+ST09,Actor37_act2,Actor37_act_run_attack,Attack out of the chase run: keeps moving at first with the two moving hit spheres on,yes
+ST09,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,guess
+ST09,Actor37_act4,Actor37_act_turn,Turns to the player when it first sees them and then starts the chase,yes
+ST09,Actor37_act5,Actor37_act_jump,Takes off then falls under gravity then lands,yes
+ST09,Actor37_act6,Actor37_act_hurt,Knocked back or flinching after a hit,yes
+ST09,Actor37_act7,Actor37_act_die,Blast effect and pickup pieces then free,yes
+ST09,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,guess
+ST09,func_8010BB60,Actor37_act_walk_move,Walk step: moves; turns round at walls; sometimes starts a quarter turn,yes
+ST09,func_8010BCC8,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,guess
+ST09,func_8010BD50,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,guess
+ST09,func_8010BDB4,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,guess
+ST09,func_8010BE0C,Actor37_act_walk_wait,Waits for the timer and then goes to the quarter turn; nothing seen setting this step,yes
+ST09,func_8010BE3C,Actor37_act_walk_turn,Turns to the stored heading and then walks,yes
+ST09,func_8010BED8,Actor37_follow,Turns to the player and moves ahead one frame; action 0 step 6 and called by actions 1 and 2,guess
+ST09,func_8010C0F4,Actor37_act_chase_start,Standing wait and the chase time limit,yes
+ST09,func_8010C144,Actor37_act_chase_turn,Turns to the player and then starts running,yes
+ST09,func_8010C20C,Actor37_act_chase_run,Runs at the player; then attacks or runs straight on; variant 2 out of time jumps,yes
+ST09,func_8010C37C,Actor37_act_chase_pass,Runs straight on once the player is not faced or time is up; turns round at a wall,yes
+ST09,func_8010C470,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,guess
+ST09,func_8010C634,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,guess
+ST09,func_8010C6DC,Actor37_act_stand_attack_wait,Waits for animation mark 2,guess
+ST09,func_8010C6F8,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,guess
+ST09,func_8010C720,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,guess
+ST09,func_8010C758,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,guess
+ST09,func_8010C7F4,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,guess
+ST09,func_8010C8BC,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,guess
+ST09,func_8010CC98,Actor37_act_jump_start,Takes off at the animation mark with a sound,yes
+ST09,func_8010CCE0,Actor37_act_jump_air,Moves and adds gravity; floor test back on once falling,yes
+ST09,func_8010CD7C,Actor37_act_jump_land,Landing animation and then walking,yes
+ST09,func_8010D248,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,guess
+ST09,func_8010D2FC,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,guess
+ST09,func_8010D33C,Actor37_act_fade_run_go,Starts running and sets the fade delay,guess
+ST09,func_8010D3A4,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,guess
+ST09,func_8010D45C,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,guess
+ST09,func_8010D4FC,Actor37_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes
+ST09,Actor3D_act0,Actor3D_act_wait,Stands for 0x100 frames then walks; starts the chase on sight. Actor 0x3D (texture EM3D00),yes
+ST09,Actor3D_act1,Actor3D_act_walk,Walks ahead for 0x40 frames; turns around at a wall or a change of floor height; chases on sight,yes
+ST09,Actor3D_act2,Actor3D_act_turn,Turns to a stored heading 0x10 a frame then walks; chases on sight,yes
+ST09,Actor3D_act3,Actor3D_act_chase,Turns toward the player and moves; starts action 4 when the player is ahead and within 1000 units,yes
+ST09,Actor3D_act4,Actor3D_act_attack,Action 4 in three steps: turns then dashes then waits; that the dash is an attack is a guess,guess
+ST09,func_8010DF14,Actor3D_act_attack_turn,Step 0 of action 4: turns toward the player for 16 frames then readies the dash,yes
+ST09,func_8010DFF4,Actor3D_act_attack_dash,Step 1 of action 4: runs ahead fast until a wall or a change of floor height or the timer,yes
+ST09,func_8010E12C,Actor3D_act_attack_wait,Step 2 of action 4: waits then backs away,yes
+ST09,Actor3D_act5,Actor3D_act_back_away,Backs away for 12 frames while turning toward the player then walks,yes
+ST09,func_8010E208,Actor3D_act_hurt,Actions 6 and 8: thrown back by damage; a flight then a bounce,yes
+ST09,func_8010E248,Actor3D_act_hurt_fall,Step 0 of actions 6 and 8: flies until it lands then bounces,yes
+ST09,func_8010E2C8,Actor3D_act_hurt_bounce,Step 1: flies until it lands then action 7 (after 6) or turn around (after 8),yes
+ST09,Actor3D_act7,Actor3D_act_weak,Empty action after being thrown back; stays until hit; the only one in which hits take life,guess
+ST09,func_8010D838,Actor3D_damage_take,Applies this frame's damage: piles it up or takes life and picks the reaction and removes the actor at 0 life,yes
+ST09,func_8010DA68,Actor3D_hurt_set,Sets the heading away from the hit and the speeds for being thrown back and moves one frame,yes
+ST09,func_8010DAFC,Actor3D_hit_sphere_add,Adds this frame's hit sphere with the attack word at 0x378,yes
+ST09,func_8010DB84,Actor3D_map_step,Map collision and floor check for one frame; writes flags at 0x35C,yes
+ST09,func_8010DC7C,Actor3D_chase_try,Starts the chase if the sight probe saw the player,yes
+ST09,func_8010E33C,Actor3D_wall_stop,Stops forward and side speed if a wall was noted,yes
+ST09,func_8010E360,Actor3D_fall_step,One frame of airborne movement with gravity,yes
+ST09,func_8010E3B8,Actor3D_wait_set,Starts action 0,yes
+ST09,func_8010E3D0,Actor3D_walk_set,Starts action 1,yes
+ST09,func_8010E3FC,Actor3D_turn_back_set,Starts action 2 toward the opposite heading,yes
+ST09,func_8010E430,Actor3D_back_away_set,Starts action 5,guess
+ST09,D_8011E0A8,Actor3D_body_box,Six s16 box put at actor 0x78 by init,yes
+ST09,D_8011E0D8,Actor3D_attack_step_tbl,Steps of action 4 picked by byte 0xA,yes
+ST09,D_8011E3C8,Eve_work02_block_pos_tbl,Three positions (8 bytes each) whose map blocks event work 0x02 looks up and puts at height -0x180,yes
+ST09,D_8011E3E0,Eve_work0E_scroll_tbl,12-byte rows by variant: full and half size places in video memory then speed and story flag,yes
+ST09,Actor43_mode2,Actor43_shoot,Mode 2: runs the shooting steps (step 3 spawns shot kind 9),yes
+ST09,Actor43_mode3,Actor43_guard,Mode 3: stands with the front hit sphere on; hits on it cost no life; ends in mode 1 or guard_break,yes
+ST09,Actor43_mode4,Actor43_guard_break,Mode 4: pushed back after too much damage or a hit with bit 0x20000000 on the front hit sphere,yes
+ST09,Actor43_mode6,Actor43_walk,Mode 6: walks forward with the front hit sphere on; a nonzero variant walks home,yes
+ST09,Actor43_mode7,Actor43_die,Mode 7: leaves drops and frees the actor; reached when life is 0,yes
+ST09,func_8010EAC8,Actor43_act_shoot_ready,Shooting step 0: sets a shooting time of 30 to 61 frames when the animation ends,yes
+ST09,func_8010EB04,Actor43_act_shoot_turn_start,Shooting step 1: picks a turning animation if the player is off the heading,yes
+ST09,func_8010EB94,Actor43_act_shoot_turn,Shooting step 2: turns toward the player,yes
+ST09,func_8010EC64,Actor43_act_shoot_spawn,Shooting step 3: spawns shot kind 9 variant 3,yes
+ST09,func_8010ED68,Actor43_act_shoot_recover,Shooting step 4: starts the animation after the shot,guess
+ST09,func_8010ED90,Actor43_act_shoot_end,Shooting step 5: repeats or changes mode,yes
+ST09,func_8010EE7C,Actor43_act_guard_start,Guard step 0: turns the front hit sphere on and sets a delay,yes
+ST09,func_8010EEB0,Actor43_act_guard_wait,Guard step 1: waits out the delay,yes
+ST09,func_8010EEF4,Actor43_act_guard_end,Guard step 2: back to mode 1,yes
+ST09,func_8010F05C,Actor43_act_hurt_start,Hurt step 0 (mode 5): picks the animation by flag 8 (hit from the front) and goes airborne,yes
+ST09,func_8010F0A4,Actor43_act_hurt_fly,Hurt step 1: thrown away from the source of the hit in a short arc,yes
+ST09,func_8010F1B8,Actor43_act_hurt_slide,Hurt step 2: slides then dies or gets up,yes
+ST09,func_8010F2D4,Actor43_act_hurt_end,Hurt step 3: moves back toward the source of the hit then goes to mode 2 or 6,yes
+ST09,func_8010F4A4,Actor43_act_walk_start,Walk step 0: front hit sphere on and walking-mode animation 6,yes
+ST09,func_8010F51C,Actor43_act_walk_ready,Walk step 1: sets the walk time (random or enough to reach home); a nonzero variant turns toward home,yes
+ST09,func_8010F780,Actor43_act_walk_move,Walk step 2: walks forward until the time is up and the animation ends,yes
+ST09,func_8010F888,Actor43_act_walk_end,Walk step 3: back to shooting and front hit sphere off,yes
+ST09,func_8010F8E8,Actor43_damage_take,Takes the body hit off the life; returns 1 for a hit it stands and -1 when knocked down or dead,yes
+ST09,func_8010FA68,Actor43_guard_hit_take,Takes a hit on the front sphere without life loss; returns 1 if pushed back or -1 if the guard breaks,yes
+ST09,D_8011E110,Actor43_shoot_act_tbl,Actions of mode 2 indexed by byte 9 (six),yes
+ST09,D_8011E128,Actor43_guard_act_tbl,Actions of mode 3 indexed by byte 9 (three),guess
+ST09,D_8011E134,Actor43_hurt_act_tbl,Actions of mode 5 indexed by byte 9 (four),yes
+ST09,D_8011E144,Actor43_walk_act_tbl,Actions of mode 6 indexed by byte 9 (four),yes
+ST09,D_8011E0E4,Actor43_body_box,Six s16 put at actor 0x78 by init (x and z and y ranges); used by the floor test,yes
+ST09,func_80100670,St09_area0_run,Area routine of area 0 in story phase 0: spawns the scene actor and starts scene 0x17 on flag 0x60C (scene 0 on flag 0x7B0),yes
+ST09,func_8010071C,Sce_exit_scene_try,Area routine of areas with none of their own: starts scene 0 (walk through an exit) while flag 0x7B0 is set,yes
+ST09,func_80100B20,Scene17_actor_spawn,Spawns the one scene entry (actor kind 0x13) into its scene slot; clears its carry-over flag and marks the slot bit,yes
+ST09,func_80100788,Scene17_step0,Scene 0x17 step table entry 0: the whole scene with camera and player placement and skip,yes
+ST09,func_801005F4,St09_area_step_reset,Last part of the area set-up: sets story flag 0x16 and puts the area routine back at step 0,guess
+ST09,func_80112918,Big_actor02_damage_take,Applies the pending hit to life with sounds and flash; goes to action 4 on death (outside stage 0) or on enough summed damage,yes
+ST09,Big_actor02_act3,Big_actor02_act_turn,Turns toward the player for 12 frames,yes
+ST09,Big_actor02_act10,Big_actor02_act_turn_to_spot,Turns 12 frames toward one of two spots picked by whether the player is in front; then snaps to 0x400 or 0xC00,yes
+ST09,D_8011DD64,Scene17_step_tbl,Routines of scene 0x17 by Scene_work byte 4; one entry,yes
+ST09,D_8011DD68,Scene17_actor_entry,The 0x14-byte scene entry of the actor spawned for scene 0x17,yes
+ST09,D_8011DD7C,Scene17_cue_tbl,Cues of scene 0x17: 8 bytes each (shot; part; s16 frames; routine at +4); shot 0xFF ends the list,yes
+ST09,D_8011DD8C,Scene17_camera_script,Camera script given to Sce_camera_script by scene 0x17,yes
+ST09,D_8011D4B2,St09_area0_exit_stage,Destination stage byte of area 0's first exit: 3 or 0x1B from story phase 7,guess
+ST09,D_8011D542,St09_area1_exit_stage,Destination stage byte of area 1's first exit: 3 or 0x1B from story phase 7,guess
+ST09,D_8011D67B,St09_area2_exit_area,Destination area byte of area 2's first exit: 1 when flag 6 is set and 0x2C is not; else 0,guess
+ST09,D_8011DAAC,Stage_exit_tbl,Pointer to the exit list of each area (24-byte rows ended by flags -1); stored at 0x1F800050,yes
+ST09,D_8011D488,Stage_obj_list_tbl,Pointer to the placement list of each area; given to Obj_list_create,yes
+ST09,D_8011BBB4,Stage_area_map_tbl,Pointer to each area's on-screen map (one byte per map square); given to func_8005DC10,yes
+ST09,func_801196C0,Small_obj21_doors_spawn,Makes two small objects of kind 0x21 (the door halves) at each map block of the area that is on the door list,guess
+ST09,func_8011A09C,Small_obj2F_doors_spawn,Makes two small objects of kind 0x2F (the door halves) at each map block of the area that is on the door list,yes
+ST09,Small_obj21_mode4,Small_obj21_close,Closing: grows the half from 1/16 to full width over 16 frames then sound 0x186 and clears flag 0x7B2,guess
+ST09,Small_obj01_mode4,Small_obj01_close,Closing: grows the door's width over 16 frames then sound 0x186 and clears flag 0x7B2,guess
+ST09,D_8011E55C,Small_obj21_door_tbl,8-byte rows (stage byte; area byte; pointer to door entries) ended by stage 0xFF,yes
+ST09,D_8011E7C4,Small_obj2F_door_tbl,8-byte rows (stage byte; area byte; pointer to door entries) ended by stage 0xFF,yes
+ST09,D_8011E5AC,Small_obj21_offset_tbl,x and z offset (s16) of a door half from the block by quarter turn (4) and half (2); the mode table follows,yes
+ST09,D_8011E904,Small_obj2F_offset_tbl,x and z s16 offset of a half from the block by quarter turn (4); the mode table follows it,yes
+ST09,D_8011E430,Small_obj00_zone_tbl,Zone list pointers indexed by stage number and then by area number,yes
+ST09,D_8011E9E0,Small_obj00_watch_list,Two-byte entries (event number; object id) ended by id 0xFF; objects watched until gone,yes
+rock_neo,D_800C1B8E,Game_door_count,Game_work +0x7E: number for the next two-part door; set to 0 on entering an area; adds 1 per door,yes
+ST09,func_8011600C,Shot13_act_pick,Picks walk (14 in 16) or wait at random with its frame count and runs one frame,yes
+ST09,func_801160BC,Shot13_chase_try,Starts action 4 when the sight probe found the player,yes
+ST09,func_80116104,Shot13_die_try,On a hit taken knocks the actor back and starts the death action,yes
+ST09,func_801161E0,Shot13_map_step,Map collision and floor check for one frame; writes result bits at 0xEC and undoes a step off a floor height,yes
+ST09,func_801162EC,Shot13_hit_add,Adds the hit sphere with the attack at 0x108 and clears then receives the hit word at 0xF8,yes
+ST09,Shot13_act0,Shot13_act_walk,Action 0: tilts and then wanders forward,yes
+ST09,func_801163B4,Shot13_act_walk_tilt,Walk step 0: raises pitch to 0xC0,yes
+ST09,func_801163F0,Shot13_act_walk_go,Walk step 1: moves forward with random turns; starts the chase on sight,yes
+ST09,func_801164BC,Shot13_obstacle_try,Turns back at a wall (1) or leaps at a floor height change (-1),yes
+ST09,func_8011650C,Shot13_turn_back_set,Starts action 1 toward the opposite heading; also copies back the position from the start of the frame,yes
+ST09,func_8011656C,Shot13_attack_jump_set,Starts the leap attack (action 5) with sound 0x15C,yes
+ST09,Shot13_act1,Shot13_act_turn,Action 1: turns to the heading at 0xD6 then picks a new action,yes
+ST09,func_801166C4,Shot13_act_wait,Actions 2 and 3: counts down then picks a new action; only action 2 looks to chase,yes
+ST09,Shot13_act4,Shot13_act_chase,Action 4: turns to the player then runs at them,yes
+ST09,func_8011678C,Shot13_act_chase_turn,Chase step 0: turns toward the player,yes
+ST09,func_80116800,Shot13_act_chase_walk,Chase step 1: runs straight on and leaps when the player is within 200 and a quarter turn of its heading,yes
+ST09,Shot13_act5,Shot13_act_attack_jump,Action 5: the leap attack,yes
+ST09,func_80116968,Shot13_act_attack_jump_fly,Leap step 0: flies with the attack on until it touches the player or the shield weapon or lands,yes
+ST09,func_80116A30,Shot13_act_attack_jump_back,Leap step 1: flies back with the attack off after a contact until it lands,yes
+ST09,Shot13_act6,Shot13_act_die,Action 6: tumbles for up to 8 frames then makes a blast and drops pickups and goes to mode 2,yes
+ST09,D_8011E320,Shot13_body_box,Map collision box put at 0x78 by init: x -24 24 z -24 24 y -48 0 (six s16),yes
+ST09,D_8011E348,Shot13_bob_tbl,32 u16 offsets (3 to 16) added in turn to the drawn y; positive is down,yes
+ST09,D_8011E388,Shot13_time_tbl,8 u16 frame counts for walk and wait,yes
+rock_neo,D_80098928,Shot_param_tbl,Per shot kind: 16-byte rows (first word its drops; 8 life; 9 or 0xA attack); hard mode has its own set,yes
+ST09,Actor43_mode5,Actor43_hurt,Mode 5: knocked down by a body hit; thrown back then gets up or goes to mode 7 at life 0,yes
+ST09,Small_obj2F_mode4,Small_obj2F_close,Mode 4: closes the two door halves; same body as kind 0x21 mode 4,yes
