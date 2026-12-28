@@ -43,6 +43,7 @@ Use this guide to set up a checkout, try a function, interpret a mismatch and pr
 | Test a saved edit | `./mml try func_8001D878` |
 | Specify a stage | `./mml try func_80101B70 --archive ST11` |
 | Build a disc image and play it | `./mml disc --play` |
+| Rehearse a CD burn, then write the CD | `./mml disc --practice`, then `./mml disc --burn` |
 | Rehearse the files selected for a commit | `./mml verify --staged` |
 | Rebuild and record a clean commit | `./mml verify` |
 | Test the fast workflow across all files with verified C | `./mml test --linked` |

@@ -2,6 +2,8 @@
 
     ./mml disc            build, then write .mml/disc/mml.bin and mml.cue
     ./mml disc --play     the same, then open it in DuckStation
+    ./mml disc --practice the same, then rehearse a burn on a blank CD-R, laser off
+    ./mml disc --burn     the same, then write the CD-R
 
 The image starts as a copy of your own Track 1. Each file we build is written over the original at
 the same place, so nothing else on the disc moves. That matters: the main program holds a fixed
@@ -11,6 +13,7 @@ a program that no longer fits its place is refused.
 With no change to the C the result is the original disc, byte for byte, and the command says so.
 Uncommitted changes are built too. The image holds the game: never share it or put it in Git."""
 
+import array
 import hashlib
 import json
 import os
@@ -32,6 +35,11 @@ def register(sub):
     p.add_argument("--track", type=Path, help="your Track 1 .bin (found by itself beside disks/us)")
     p.add_argument("--music", type=Path, help="your Track 2 .bin (found by itself beside Track 1)")
     p.add_argument("--play", action="store_true", help="open the result in DuckStation")
+    cd = p.add_mutually_exclusive_group()
+    cd.add_argument("--practice", action="store_true", help="rehearse a burn on a blank CD-R without writing it")
+    cd.add_argument("--burn", action="store_true", help="write a blank CD-R (needs cdrdao)")
+    p.add_argument("--device", default="/dev/sr0", help="the CD burner (default /dev/sr0)")
+    p.add_argument("--speed", type=int, default=8, help="burning speed to ask for (default 8)")
     p.add_argument("-j", "--jobs", type=int, default=min(os.cpu_count() or 1, 6))
 
 
@@ -215,6 +223,42 @@ def cue(image, music):
     return text
 
 
+def layout(image, sound):
+    """The disc layout for cdrdao. Track 2 brings its own two seconds of pregap."""
+    text = f'CD_ROM_XA\n\nTRACK MODE2_RAW\nDATAFILE "{image}"\n'
+    if sound:
+        text += f'\nTRACK AUDIO\nFILE "{sound}" 0\nSTART 00:02:00\n'
+    return text
+
+
+def burner(device):
+    tool = shutil.which("cdrdao")
+    if not tool:
+        raise ValueError("cdrdao is not installed.")
+    if not Path(device).exists():
+        raise ValueError(f"No CD burner at {device}.")
+    return tool
+
+
+def burn(folder, music, device, speed, practice):
+    """Write the image to a blank CD-R in one go, or only rehearse it."""
+    tool = burner(device)
+    sound = None
+    if music:
+        # cdrdao reads raw sound with the high byte first; a .bin of a disc has the low byte first.
+        samples = array.array("H", (folder / "music.bin").read_bytes())
+        samples.byteswap()
+        sound = folder / "music.raw"
+        sound.write_bytes(samples.tobytes())
+    toc = folder / "mml.toc"
+    toc.write_text(layout(folder / "mml.bin", sound))
+    command = [tool, "write", "--device", device, "--speed", str(speed)]
+    command += ["--simulate"] if practice else ["--eject"]
+    if sp.run([*command, str(toc)]).returncode:
+        raise ValueError("The practice run failed." if practice else "The burn failed. Do not trust this disc.")
+    print("OK  Practice run finished. Nothing was written to the disc." if practice else "OK  The disc is burned.")
+
+
 def sha1(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha1").hexdigest()
@@ -245,6 +289,8 @@ def write(track, music, built, folder):
 
 def main(args, git, build_env):
     """build_env gives doctor, snapshot, run_worker, DISC, ROOT and STATE of the command line."""
+    if args.practice or args.burn:
+        burner(args.device)  # before the build, which takes minutes
     track = find_track(args.track, build_env.DISC)
     if not track.is_file():
         raise ValueError(f"Missing {track}. Give your own Track 1 with --track.")
@@ -273,8 +319,10 @@ def main(args, git, build_env):
         for path, sectors in changed.items():
             print(f"      {path}  ({sectors} sectors)")
     if not music:
-        print("Note: no Track 2 was found, so the disc has no CD music track.")
+        print("Note: no Track 2 was found, so the disc has no sound track. On the US disc it is silent.")
     print("Image:", folder / "mml.cue")
+    if args.practice or args.burn:
+        burn(folder, music, args.device, args.speed, args.practice)
     if args.play:
         player = shutil.which("duckstation") or shutil.which("duckstation-qt")
         if not player:

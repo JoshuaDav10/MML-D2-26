@@ -69,7 +69,7 @@ directory with compatible Python packages and their build dependencies.
 `./mml disc` builds the C in this folder, uncommitted changes included, and
 writes a playable image to `.mml/disc/mml.cue`. Add `--play` to open it in
 DuckStation. It needs your own Track 1 beside `disks/us` (or `--track FILE`);
-Track 2, the CD music, is added when it is there. It takes about two minutes.
+Track 2, a silent sound track, is added when it is there. It takes about two minutes.
 
 - With no change to the C, the image is your original disc, byte for byte.
 - Each built file goes over the original at the same place on a copy of your
@@ -78,6 +78,11 @@ Track 2, the CD music, is added when it is there. It takes about two minutes.
   refuses it. Room to grow needs a build that rewrites that table.
 - Data that is not C (text, pictures, models, sound) stays the original's.
 - The image holds the game. Share a patch, never the image.
+
+With a CD burner and `cdrdao` installed, `./mml disc --practice` rehearses a
+burn on a blank CD-R without writing it, and `./mml disc --burn` writes it.
+`--speed` and `--device` change the defaults (8, `/dev/sr0`). A burned disc
+needs a console with a modchip or a similar way to start copies.
 
 ## Fast experiments on this PC
 

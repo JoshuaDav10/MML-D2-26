@@ -5,6 +5,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import disc
 
@@ -84,6 +85,27 @@ class Disc(unittest.TestCase):
     def test_music_track(self):
         self.assertNotIn("AUDIO", disc.cue("mml.bin", None))
         self.assertIn("INDEX 01 00:02:00", disc.cue("mml.bin", "music.bin"))
+
+    def test_burn_layout(self):
+        self.assertNotIn("AUDIO", disc.layout("mml.bin", None))
+        self.assertIn('FILE "music.raw" 0\nSTART 00:02:00', disc.layout("mml.bin", "music.raw"))
+
+    def burn(self, practice, code=0):
+        (self.t / "music.bin").write_bytes(b"\1\2\3\4")
+        done = mock.Mock(returncode=code)
+        with mock.patch.object(disc.shutil, "which", return_value="cdrdao"):
+            with mock.patch.object(disc.sp, "run", return_value=done) as run, mock.patch("builtins.print"):
+                disc.burn(self.t, True, str(self.track), 8, practice)
+        return run.call_args.args[0]
+
+    def test_practice_never_writes(self):
+        self.assertIn("--simulate", self.burn(True))
+        self.assertNotIn("--simulate", self.burn(False))
+        self.assertEqual((self.t / "music.raw").read_bytes(), b"\2\1\4\3")
+
+    def test_failed_burn_is_reported(self):
+        with self.assertRaisesRegex(ValueError, "burn failed"):
+            self.burn(False, 1)
 
 
 if __name__ == "__main__":
