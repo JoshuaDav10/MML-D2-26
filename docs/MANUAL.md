@@ -83,6 +83,7 @@ This workflow has been tested on x86-64 Linux with Python 3.14. You need a few G
 - Git, Bash, GNU Make, `cpp`, `patch`, `xxd`, `cmp` and `sha1sum`.
 - Python 3.12 or newer with `venv` and `pip`.
 - Little-endian MIPS binutils providing `mipsel-elf-as`, `mipsel-elf-ld`, `mipsel-elf-objcopy` and `mipsel-elf-objdump`. The historical compiler in `bin/cc1-27` must run on your system. It is GCC 2.7.2 built for a 64-bit host with one 13-byte fix for a crash of that build; `tools/verify/toolchain.py` records the bytes and the hash before the fix, and `tools/verify/test_compiler.py` checks them.
+  [The README](../README.md#first-installation) says where to get the MIPS binutils.
 - For extraction only, `dumpsxiso` from the mkpsxiso project.
 
 ```sh
@@ -102,7 +103,7 @@ Use your own US PlayStation copy. **Choose one route.** Keep game files and extr
 ./mml extract "/path/to/Track 1.bin"
 ```
 
-Extraction checks the image and extracted files. It refuses to overwrite an existing `disks/us`, including a link. If the folder is already there, try `doctor` first.
+Extraction checks the image and extracted files. A warning about a gap of 15900 sectors at the end is normal: that is Track 2, which holds only silence. The last line should say `OK  Verified extraction`. It refuses to overwrite an existing `disks/us`, including a link. If the folder is already there, try `doctor` first.
 
 ### Establish a baseline
 

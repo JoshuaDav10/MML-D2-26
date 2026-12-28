@@ -49,6 +49,16 @@ and `mipsel-elf-objdump`. The tracked compiler in bin/cc1-27 must run on this
 host. Tested on x86-64 Linux with Python 3.14. Allow a few GB of temporary
 space. The host tools are checked separately from the pinned Python packages.
 
+Most systems do not ship the MIPS binutils under these names. Arch users can get
+`mipsel-elf-binutils` from the AUR. Elsewhere, build
+[GNU binutils](https://www.gnu.org/software/binutils/) with
+`./configure --target=mipsel-elf --disable-nls`, then `make` and `make install`.
+We use version 2.45. No MIPS C compiler is needed.
+
+A fresh download from GitHub was tested on December 28, 2026, on the same PC but
+sealed off from its other files. With these steps it built the same bytes. Other
+systems are untested: please open an issue if a step fails on yours.
+
 1. Run `./mml setup`. This installs the pinned Python packages in .venv,
    downloads three specific upstream tool snapshots, checks their hashes,
    applies the patches in tools/verify/patches and checks the resulting files.
@@ -57,7 +67,8 @@ space. The host tools are checked separately from the pinned Python packages.
 2. Use your own US disc. With dumpsxiso from
    [mkpsxiso](https://github.com/Lameguy64/mkpsxiso) installed, run
    `./mml extract /path/to/track1.bin`. It checks Track 1 and the extracted
-   files and refuses to replace disks/us. Skip extraction if you already have
+   files and refuses to replace disks/us. A warning about a gap of 15900 sectors
+   at the end is normal: that is Track 2, which holds only silence. Skip extraction if you already have
    [the expected files](disks/README.md).
 3. Run `./mml doctor`, `./mml test`, then `./mml verify`.
 4. Optional local Git hooks can be enabled with `make install_hooks`. This
