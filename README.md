@@ -4,6 +4,10 @@ This work builds on [ChrisNonyminus/mml1](https://github.com/ChrisNonyminus/mml1
 The goal is C source that compiles to the original bytes. The project still uses
 original assembly and disc data. Code and data still depend on fixed addresses.
 
+> **December 28, 2026: it runs on a real PlayStation.** The game built from this
+> C was burned to a CD-R and started on a US console.
+> [How we did it and how we know](docs/MILESTONES.md).
+
 ## Start here
 
 **[Read the contributor manual](docs/MANUAL.md)** for a [command cheat sheet](docs/MANUAL.md#quick-reference),
@@ -14,8 +18,8 @@ To match many functions at once, with or without model workers, follow
 **[the playbook](docs/PLAYBOOK.md)**. Start with its
 [round checklist](docs/PLAYBOOK.md#round-checklist).
 
-The code matches; most of it is not yet readable. For the work of naming and
-explaining it, and how several workers share that work, read
+The code matches, and most of it now has names and comments; some of those are
+guesses and say so. For how that work was done and shared, read
 **[making the source readable](docs/READABILITY.md)**.
 
 For how the project went, what was wasted and what to do differently, read
