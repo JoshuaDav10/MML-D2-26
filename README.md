@@ -64,6 +64,21 @@ For offline setup, `./mml setup --cache /path/to/cache` expects the three
 revision-named .tar.gz files listed in tools/verify/toolchain.py and a wheels/
 directory with compatible Python packages and their build dependencies.
 
+## Play what the code builds
+
+`./mml disc` builds the C in this folder, uncommitted changes included, and
+writes a playable image to `.mml/disc/mml.cue`. Add `--play` to open it in
+DuckStation. It needs your own Track 1 beside `disks/us` (or `--track FILE`);
+Track 2, the CD music, is added when it is there. It takes about two minutes.
+
+- With no change to the C, the image is your original disc, byte for byte.
+- Each built file goes over the original at the same place on a copy of your
+  disc. The game holds a fixed table of where every file starts, so nothing
+  may move. **For now a change must not make a program larger**: the command
+  refuses it. Room to grow needs a build that rewrites that table.
+- Data that is not C (text, pictures, models, sound) stays the original's.
+- The image holds the game. Share a patch, never the image.
+
 ## Fast experiments on this PC
 
 A full `./mml verify` also saves local linker inputs under its own

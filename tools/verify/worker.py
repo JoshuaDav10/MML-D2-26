@@ -28,7 +28,8 @@ def archive(config):
     run([sys.executable, "tools/buildoverlay.py", config.name])
 
 
-def main(jobs):
+def main(jobs, disc=False):
+    """disc: build only, for ./mml disc. Changed C is allowed, so nothing is compared or counted."""
     if (
         Path(".git").exists()
         or not Path(".audit-scratch").exists()
@@ -46,10 +47,13 @@ def main(jobs):
     run([sys.executable, "tools/verify/guard.py"])
     print("[4/5] Rebuilding the main executable and 205 archives", flush=True)
     run(["make", "-j" + str(jobs), "CPP=cpp", "build_rock_neo_only"])
-    run(["make", "CPP=cpp", "check_rock_neo_only"])
+    if not disc:
+        run(["make", "CPP=cpp", "check_rock_neo_only"])
     run([sys.executable, "tools/generate_rock_neo_syms.py"])
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(archive, sorted(Path("config/overlay").glob("splat.us.*"))))
+    if disc:
+        return
     run(["make", "CPP=cpp", "check_overlays"])
     print(
         "[5/5] Checking bytes, linked functions and progress against July", flush=True
@@ -59,4 +63,4 @@ def main(jobs):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]))
+    main(int(sys.argv[1]), "--disc" in sys.argv[2:])

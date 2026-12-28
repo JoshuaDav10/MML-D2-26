@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import disc
 import focus
 import lab
 import twins
@@ -201,7 +202,7 @@ def snapshot(path, tree):
     (path / ".audit-scratch").write_text(tree + "\n")
 
 
-def run_worker(path, log, jobs):
+def run_worker(path, log, jobs, *extra):
     env = {k: os.environ[k] for k in ("HOME", "TMPDIR", "USER") if k in os.environ}
     env.update(
         PATH=str(PYTHON.parent) + os.pathsep + os.environ["PATH"],
@@ -213,7 +214,7 @@ def run_worker(path, log, jobs):
     with (
         log.open("w") as out,
         sp.Popen(
-            [PYTHON, "-u", "tools/verify/worker.py", str(jobs)],
+            [PYTHON, "-u", "tools/verify/worker.py", str(jobs), *extra],
             cwd=path,
             env=env,
             stdout=sp.PIPE,
@@ -402,6 +403,7 @@ def main():
     workqueue.register(sub)
     ladder.register(sub)
     lab.register(sub)
+    disc.register(sub)
     twins.register(sub)
     report.register(sub)
     polish.register(sub)
@@ -416,6 +418,8 @@ def main():
         return polish.main(args, git)
     if args.cmd == "names":
         return names.run(args, git)
+    if args.cmd == "disc":
+        return disc.main(args, git, sys.modules[__name__])
     if args.cmd == "lab":
         return lab.main(args)
     if args.cmd == "twins":
