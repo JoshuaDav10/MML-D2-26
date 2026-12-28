@@ -253,10 +253,12 @@ def burn(folder, music, device, speed, practice):
     toc = folder / "mml.toc"
     toc.write_text(layout(folder / "mml.bin", sound))
     command = [tool, "write", "--device", device, "--speed", str(speed)]
-    command += ["--simulate"] if practice else ["--eject"]
-    if sp.run([*command, str(toc)]).returncode:
+    # Eject after a practice run too: until it is reloaded, the drive calls the blank disc used.
+    command += ["--eject", *(["--simulate"] if practice else [])]
+    # No input: cdrdao stops with an error instead of waiting at a question.
+    if sp.run([*command, str(toc)], stdin=sp.DEVNULL).returncode:
         raise ValueError("The practice run failed." if practice else "The burn failed. Do not trust this disc.")
-    print("OK  Practice run finished. Nothing was written to the disc." if practice else "OK  The disc is burned.")
+    print("OK  Practice run finished. Nothing was written. Close the tray again before you burn." if practice else "OK  The disc is burned.")
 
 
 def sha1(path):
