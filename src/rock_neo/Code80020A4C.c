@@ -1531,7 +1531,7 @@ void Bg_update(void) {
     extern s32 Screen_freeze_flag;
     extern s32 Bg_frame_count;
     extern s32 Bg_camera_sway_sum;
-    extern s32 D_800D9BD8;
+    extern s32 Draw_time_bg_start;
     extern Camera_80023144 Camera_target;
     extern Layer_80023144 Bg_layers[];
     extern u8 *Draw_buf_now;
@@ -1560,7 +1560,7 @@ void Bg_update(void) {
     if (Screen_freeze_flag != 0) {
         return;
     }
-    D_800D9BD8 = VSync(1);
+    Draw_time_bg_start = VSync(1);
     prim = *(Sprite_80023144 **)0x1F800070;
     first = prim;
     x = Camera_target.x;
@@ -1851,14 +1851,14 @@ typedef struct {
 } Actor_800238B4;
 
 /* Draws the map for one frame: the floor tiles, a rippling ring for each shot of kind 0x33 in state 0xFE, then the
-   map blocks listed as visible. Times both map parts into D_800D9BE8 and D_800D9BEC.
+   map blocks listed as visible. Times both map parts into Draw_time_map_scan and Draw_time_map_blocks.
    Does nothing while Screen_freeze_flag is set. */
 void Map_draw(void) {
     extern s32 Screen_freeze_flag;
     extern s32 Card_file_pick[2], Moji_list_count[2];
     extern ShadeTable_800238B4 Draw_depth_shade_tbl;
     extern u8 Map_far_limit_alt_tbl[];
-    extern s32 D_800D9BE4, D_800D9BE8, D_800D9BEC;
+    extern s32 Draw_time_pass_start, Draw_time_map_scan, Draw_time_map_blocks;
     extern Actor_800238B4 Shot_pool[];
     extern Player_800238B4 Player_work;
     extern u8 Scene_work[];
@@ -1883,13 +1883,13 @@ void Map_draw(void) {
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
         func_800176DC(Map_far_limit_alt_tbl + 0xC, 0x1F8001D0, 1);
-        D_800D9BE4 = VSync(1);
+        Draw_time_pass_start = VSync(1);
         if (*mode == 1) {
             Map_scan_window();
         } else {
             Map_scan_view();
         }
-        D_800D9BE8 = (VSync(1) - D_800D9BE4) & 0xFFFF;
+        Draw_time_map_scan = (VSync(1) - Draw_time_pass_start) & 0xFFFF;
         gte_SetRotMatrix(0x1F800008);
         gte_SetTransMatrix(0x1F800008);
         for (i = 0; i < 0x20; i++) {
@@ -1921,7 +1921,7 @@ void Map_draw(void) {
         start = (s32 *)0x800D9BE4;
         *start = VSync(1);
         Map_blocks_draw();
-        D_800D9BEC = (VSync(1) - *start) & 0xFFFF;
+        Draw_time_map_blocks = (VSync(1) - *start) & 0xFFFF;
     }
 }
 

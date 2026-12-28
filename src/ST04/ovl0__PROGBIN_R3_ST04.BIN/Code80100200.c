@@ -2436,13 +2436,12 @@ void Actor00_r1_init(ACTOR00_R1_LEAVER_WORK *actor) {
     *(s32 *)&actor->scale_x = 0x02000200;
     *(s32 *)&actor->scale_z = 0x200;
     actor->color = 0x4210;
-    /* work is the state from state_flags on: sight_probe at 4; target x, y and z at 0xC. Read by offset: a struct member here changes the code. */
-    M2C_FIELD(work, s16 *, 0) = 0;
-    M2C_FIELD(work, s32 *, 4) = 0;
+    ((ACTOR00_R1_LEAVER_FROM_368 *)work)->state_flags = 0;
+    *(s32 *)&((ACTOR00_R1_LEAVER_FROM_368 *)work)->sight_probe = 0;
     start = *(ActorFixed *)&actor->x_fixed;
-    M2C_FIELD(work, s16 *, 0xC) = -0xDFC;
-    M2C_FIELD(work, s16 *, 0x10) = 0xB90;
-    M2C_FIELD(work, s16 *, 0xE) = 0;
+    ((ACTOR00_R1_LEAVER_FROM_368 *)work)->target_x = -0xDFC;
+    ((ACTOR00_R1_LEAVER_FROM_368 *)work)->target_z = 0xB90;
+    ((ACTOR00_R1_LEAVER_FROM_368 *)work)->target_y = 0;
     actor->pitch = 0;
     actor->roll = 0;
     *(s32 *)&actor->speed_x = 0;
@@ -3861,12 +3860,11 @@ void Actor13_r2_act_talk(ACTOR13_R2_WORK *actor) {
         saved1 = Camera_mix_weight[1];
         Camera_mix_weight[1] = 0xF0;
         Camera_second_target = actor->joint_x;
-        /* 0x182 and 0x184 are joint_y and joint_z. Read by offset: a struct member here changes the code. */
-        y = M2C_FIELD(actor, s16 *, 0x182);
+        y = PLAIN(((ACTOR13_R2_WORK *)actor)->joint_y);
         Actor13_r2_saved_camera_byte0 = saved0;
         Actor13_r2_saved_camera_byte1 = saved1;
         Camera_second_target_y = y;
-        Camera_second_target_z = M2C_FIELD(actor, s16 *, 0x184);
+        Camera_second_target_z = PLAIN(((ACTOR13_R2_WORK *)actor)->joint_z);
         Camera_second_distance = 0x100;
         Camera_second_angle = Vec_heading((ActorVector *)(&player->x), (ActorVector *)(&actor->x)) + 0x800;
         Camera_second_pitch = Camera_pitch;

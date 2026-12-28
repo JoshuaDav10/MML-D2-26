@@ -2321,11 +2321,11 @@ typedef struct WEAPON1_WORK {
     u8 xE, xF;                           /* 0xE */
     void *examine_box;                   /* 0x10 */
     s16 x, y, z;                         /* 0x14 */
-    u8 x1A[0x1C - 0x1A];
+    s16 hit_list_word;                   /* 0x1A: guess: group and sweep and radius / 4 as Hit_sphere_add puts them after a position */
     s32 x_fixed, y_fixed, z_fixed;       /* 0x1C */
     u8 x28[0x2C - 0x28];
     s16 prev_x, prev_y, prev_z;          /* 0x2C */
-    u8 x32[0x34 - 0x32];
+    s16 prev_hit_list_word;              /* 0x32: guess: the same after the previous position */
     s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */
     u8 x40[0x44 - 0x40];
     s16 speed_x, speed_y, speed_z;       /* 0x44 */

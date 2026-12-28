@@ -991,9 +991,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;
@@ -2034,17 +2034,16 @@ void Small_obj2D_barrier_init(SMALL_OBJ2D_WORK *actor) {
     s32 *scale_y;
 
     actor->rotation[0] = 0x1000;
-    /* 0x1C and 0x24: words of rotation. 0x2C: translation of the matrix (later the height scale).
-       Offsets stay: member stores change the code. */
-    M2C_FIELD(actor, s32 *, 0x1C) = 0;
+    /* 0x1C and 0x24: words of rotation. 0x2C: translation of the matrix (later the height scale). */
+    PLAIN(actor->rotation[1]) = 0;
     actor->rotation[2] = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x24) = 0;
+    PLAIN(actor->rotation[3]) = 0;
     actor->rotation[4] = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x2C) = 0;
+    PLAIN(actor->matrix_trans_x) = 0;
     *(s32 *)&actor->angle_x = 0;
     *(s32 *)&actor->angle_z = 0;
     actor->flags |= 6;
-    scale_y = (s32 *)((u8 *)actor + 0x2C);
+    scale_y = &actor->matrix_trans_x;
     if (*(s8 *)&Game_stage_no == 0xE) {
         Obj_model_set(actor, (s32)(&actor->variant));
     } else {
@@ -10480,8 +10479,7 @@ void Eve_work17_act_watch(EVE_WORK17_OBJ_WORK *work) {
         return;
     }
     work->zone_no = -1;
-    /* player_cell_x; stays an offset: a member store changes the code. */
-    M2C_FIELD(work, s16 *, 0x14) = (s16)Player_pos >> 9;
+    PLAIN(work->player_cell_x) = (s16)Player_pos >> 9;
     work->player_cell_z = (s16)Player_pos_z >> 9;
     for (; i < 7; i++) {
         work->zone_no = i;
@@ -10506,8 +10504,7 @@ void Eve_work17_act_talk(EVE_WORK17_OBJ_WORK *work) {
         if (Moji_flag & 0x08000000) {
             break;
         }
-        /* player_cell_x; stays an offset: a member store changes the code. */
-        M2C_FIELD(work, s16 *, 0x14) = (s16)Player_pos >> 9;
+        PLAIN(work->player_cell_x) = (s16)Player_pos >> 9;
         work->player_cell_z = (s16)Player_pos_z >> 9;
         if (work->skip_zone_check == 1) {
             work->skip_zone_check = 0;

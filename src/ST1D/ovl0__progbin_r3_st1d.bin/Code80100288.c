@@ -4320,8 +4320,8 @@ void Actor0E_init(ACTOR0E_WORK *work) {
             {
                 u8 *model = part->turret;
 
-                *(SpawnSVec *)(model + 0x2C) = *(SpawnSVec *)((ACTOR0E_PLACE *)record)->position;
-                *(SpawnSVec *)(model + 0x14) = *(SpawnSVec *)(model + 0x2C);
+                *(SpawnSVec *)&((OBJ_WORK *)model)->prev_x = *(SpawnSVec *)((ACTOR0E_PLACE *)record)->position;
+                *(SpawnSVec *)&((OBJ_WORK *)model)->x = *(SpawnSVec *)&((OBJ_WORK *)model)->prev_x;
             }
             ((OBJ_WORK *)part->turret)->x_fixed = ((OBJ_WORK *)part->turret)->prev_x_fixed = ((OBJ_WORK *)part->turret)->x << 16;
             ((OBJ_WORK *)part->turret)->y_fixed = ((OBJ_WORK *)part->turret)->prev_y_fixed = ((OBJ_WORK *)part->turret)->y << 16;
@@ -8210,8 +8210,7 @@ void Actor67_act_stand_attack_wait(ACTOR67_WORK *actor) {
 /* Action 3 step: raises the byte at 0x395 by 8 a frame until animation mark 1.
    Nothing was found that reads that byte for anything else. */
 void Actor67_act_stand_attack_raise(ACTOR67_WORK *actor) {
-    /* 0x395: past the end of the record; goes up by 8 while the attack is raised and down again after */
-    M2C_FIELD(actor, u8 *, 0x395) = (u8) (M2C_FIELD(actor, u8 *, 0x395) + 8);
+    actor->state.stand_attack_level = (u8) (actor->state.stand_attack_level + 8);
     if (actor->anim_event == 1) {
         actor->step = 3;
     }
@@ -8222,9 +8221,8 @@ void Actor67_act_stand_attack_raise(ACTOR67_WORK *actor) {
 void Actor67_act_stand_attack_lower(ACTOR67_WORK *actor) {
     u8 level;
 
-    /* 0x395: past the end of the record; goes up by 8 while the attack is raised and down again after */
-    level = M2C_FIELD(actor, u8 *, 0x395) - 8;
-    M2C_FIELD(actor, u8 *, 0x395) = level;
+    level = actor->state.stand_attack_level - 8;
+    actor->state.stand_attack_level = level;
     if ((u32) (level & 0xFF) < 0x21U) {
         actor->step = 4;
         actor->work_flags = (u8) (actor->work_flags & 0xFD);
@@ -9473,9 +9471,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;

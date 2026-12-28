@@ -561,5 +561,5 @@ Exit_scene,0xA,u8,walk_step,Step of the walk the scene holds the player in
 Life_panel,0xF,u8,shield_broken,Shield is broken and does not come back by itself
 Pad_port,0x25,u8,flags_25,Flags; the low two bits are tested; meaning unknown
 Pad_port,0x36,u8,flag_36,Set from the low bits of flags_25; meaning unknown
-Task_slot_head,0x4,s32,thread,Thread handle given to CloseTh
+Task_slot_head,0x8,s32,thread,Thread handle given to CloseTh
 Title_work,0xE,s16,unk_E,set to 1 on the way back to the title; nothing found that reads it

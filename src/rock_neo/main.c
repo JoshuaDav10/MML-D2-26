@@ -82,8 +82,8 @@ extern volatile s32 Draw_sync_state;
 extern u32 Player2_ot_tbl[2][0x200];
 extern u32 Player_ot_tbl[2][0x200];
 extern u32 Main_ot_tbl[2][0x1000];
-extern s32 D_800D9BCC;
-extern s32 D_800D9BD0;
+extern s32 Draw_time_frame_a;
+extern s32 Draw_time_frame_b;
 
 /* Program entry: sets up the system, starts the boot task, then loops. Each pass waits for the set
    number of vsyncs, shows the last frame, reads the pads, swaps buffers, runs the tasks, then the
@@ -100,7 +100,7 @@ void main(void) {
         while ((u32)Vsync_count < *(u8*)0x1F800001) {
         }
         Vsync_count = 0;
-        D_800D9BCC = D_800D9BD0 = VSync(1);
+        Draw_time_frame_a = Draw_time_frame_b = VSync(1);
         Draw_sync_state = DrawSync(1);
         DrawSync(0);
         ResetGraph(1);
@@ -665,10 +665,10 @@ s32 Task_sleep(s32 frames) {
 
 /* Ends the current task: frees its slot, closes its thread and hands the processor back. */
 void Task_exit(void) {
-    u16 **q = (u16 **)0x801F8300;
-    **q = 0;
+    TASK_SLOT_HEAD **q = (TASK_SLOT_HEAD **)0x801F8300;
+    (*q)->state = 0;
     func_8007FF70();
-    CloseTh(*(s32 *)(*q + 4)); /* the thread handle, 8 bytes into the slot */
+    CloseTh((*q)->thread);
     func_8007FF80();
     ChangeTh(0xFF000000);
 }

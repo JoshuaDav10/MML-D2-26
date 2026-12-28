@@ -9730,9 +9730,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;
@@ -10307,15 +10307,14 @@ void Small_obj03_v2_act_reset(SMALL_OBJ03_WORK *obj) {
    step. */
 void Small_obj03_v2_lift_init(SMALL_OBJ_WORK *obj) {
     *obj->rotation = 0x1000;
-    /* rotation[1] to rotation[4], then the translation of the matrix; offsets stay: member stores change the code. */
-    M2C_FIELD(obj, s32 *, 0x1C) = 0;
-    M2C_FIELD(obj, s32 *, 0x20) = 0x1000;
-    M2C_FIELD(obj, s32 *, 0x24) = 0;
-    M2C_FIELD(obj, s32 *, 0x28) = 0x1000;
-    M2C_FIELD(obj, s32 *, 0x2C) = 0;
-    M2C_FIELD(obj, s32 *, 0x30) = 0;
-    M2C_FIELD(obj, s32 *, 0x34) = 0;
-    obj->y = *(u16 *)(Scene_actors + 0x1BA);
+    PLAIN(obj->rotation[1]) = 0;
+    PLAIN(obj->rotation[2]) = 0x1000;
+    PLAIN(obj->rotation[3]) = 0;
+    PLAIN(obj->rotation[4]) = 0x1000;
+    PLAIN(obj->translation[0]) = 0;
+    PLAIN(obj->translation[1]) = 0;
+    PLAIN(obj->translation[2]) = 0;
+    obj->y = *(u16 *)&((ACTOR_JOINTS *)Scene_actors)->joint_pos[7][1]; /* height of joint 7 of the slot 0 actor */
     obj->step++;
 }
 
@@ -10961,8 +10960,7 @@ extern void (*Small_obj06_spot_tbl[])(u8 *, u8 *);
 void Small_obj06_play(SMALL_OBJ_WORK *obj) {
     u8 *spot = Small_obj06_spot_list_tbl[Game_area_no];
 
-    /* x; stays an offset: a member store changes the code. */
-    M2C_FIELD(obj, s16 *, 0x38) = (s16)Player_pos >> 9;
+    PLAIN(((SMALL_OBJ_WORK *)obj)->x) = (s16)Player_pos >> 9;
     obj->y = (s16)Player_pos_z >> 9;
     while (*(s8 *)spot != -1) {
         Small_obj06_spot_tbl[*(s8 *)spot](obj, spot);
@@ -12338,9 +12336,8 @@ void Effect03_emit0(u8 *emitter) {
             *(u16 *)&((EFFECT03_WORK *)spark)->y = ((EFFECT03_WORK *)emitter)->y + 0x18;
         }
         *(u16 *)&((EFFECT03_WORK *)spark)->z = ((EFFECT03_WORK *)emitter)->z + (rand() & 7) - 3;
-        /* sprite_texture and sprite_color; stays an offset: a member store changes the code. */
-        *(s32 *)(spark + 0x14) = 0x3D080026;
-        *(s32 *)(spark + 0x18) = 0x2C804040;
+        PLAIN(((EFFECT_WORK *)spark)->sprite_texture) = 0x3D080026;
+        PLAIN(((EFFECT_WORK *)spark)->sprite_color) = 0x2C804040;
         ((EFFECT03_WORK *)spark)->sprite_u = Effect03_u_tbl;
         ((EFFECT03_WORK *)spark)->sprite_v = 0;
         if (((EFFECT03_WORK *)emitter)->size_class == 0) {

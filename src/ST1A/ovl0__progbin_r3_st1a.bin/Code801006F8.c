@@ -2249,7 +2249,7 @@ void Scene45_cue_0_0(void *arg) {
                     blast->sound_on = 0;
                     blast->blast_row = 3;
                     blast->blast_attacks = 0;
-                    *(Vec_80103CB8 *)&blast->pos_x = *(Vec_80103CB8 *)(joint * 8 + boss + 0x180); /* world position of model joint `joint` */
+                    *(Vec_80103CB8 *)&blast->pos_x = *(Vec_80103CB8 *)((BIG_ACTOR13_WORK *)boss)->joint_pos[joint]; /* world position of model joint `joint` */
                 }
             }
         }
@@ -19269,9 +19269,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;
@@ -21894,8 +21894,7 @@ void Effect1C_toward_slot0_set(EFFECT1C_WORK *effect) {
     ((GlintActor *)effect)->u = Effect1C_toward_uv_tbl[effect->anim_frame].u;
     ((GlintActor *)effect)->v = Effect1C_toward_uv_tbl[effect->anim_frame].v;
     ((GlintActor *)effect)->size = Effect1C_toward_orbit_tbl[(s8)effect->xE].size;
-    /* draw_offset; stays an offset: a member store changes the code. */
-    M2C_FIELD(effect, u16 *, 0x26) = Effect1C_toward_order_tbl[effect->spawn_index];
+    PLAIN(effect->draw_offset) = Effect1C_toward_order_tbl[effect->spawn_index];
     level = ((u8 *)effect)[0xB];
     shade = level * 6;
     effect->sprite_color = ((shade << 16) | 0x2E000000 | (shade << 8)) | shade;

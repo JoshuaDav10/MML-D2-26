@@ -3558,8 +3558,7 @@ void Actor33_act_shoot(OBJ_WORK *arg) {
                 *(ActorVector *)&((PLAYER_WORK *)player)->aim_x = *(ActorVector *)&shot->x;
                 aim = (u8 *)&((PLAYER_WORK *)player)->aim_x;
                 *(s32 *)&((ACTOR33_STATE *)body)->aim_fixed[0] = ((PLAYER_WORK *)player)->aim_x << 16;
-                /* 0x34 of the state is aim_fixed[1]. Read by offset: a struct member here changes the code. */
-                *(s32 *)(body + 0x34) = Player_aim_point_y << 16;
+                PLAIN(((ACTOR33_STATE *)body)->aim_fixed[1]) = Player_aim_point_y << 16;
                 ((ACTOR33_STATE *)body)->aim_fixed[2] = Player_aim_point_z << 16;
                 Vec_move_by_heading(aim, body + 0x30, (actor->heading + ((ACTOR33_STATE *)body)->turret_yaw) & 0xFFF, 0x2000, 0, 0);
                 Player_aim_point_y += 0x50;
@@ -4065,10 +4064,9 @@ void Actor3B_act_shoot(u8 *actor) {
             } else {
                 ((ACTOR3B_WORK *)actor)->player_dist = SquareRoot0(((ACTOR3B_WORK *)actor)->player_dist);
                 cosine = rcos(((ACTOR3B_WORK *)actor)->heading + 0x800 + ((ACTOR3B_STATE *)body)->turret_yaw);
-                /* 0x14 is x and 0x80 is player_dist. Read by offset: a struct member here changes the code. */
-                Player_aim_point.x = *(s16 *)(actor + 0x14) + ((rsin(((ACTOR3B_WORK *)actor)->heading + 0x800 + ((ACTOR3B_STATE *)body)->turret_yaw) * ((ACTOR3B_WORK *)actor)->player_dist) >> 12);
+                Player_aim_point.x = PLAIN(((ACTOR3B_WORK *)actor)->x) + ((rsin(((ACTOR3B_WORK *)actor)->heading + 0x800 + ((ACTOR3B_STATE *)body)->turret_yaw) * ((ACTOR3B_WORK *)actor)->player_dist) >> 12);
                 Player_aim_point_y = Player_pos_y - 0x50;
-                Player_aim_point_z = ((ACTOR3B_WORK *)actor)->z + ((cosine * *(u32 *)(actor + 0x80)) >> 12);
+                Player_aim_point_z = ((ACTOR3B_WORK *)actor)->z + ((cosine * PLAIN(((ACTOR3B_WORK *)actor)->player_dist)) >> 12);
             }
             Obj_throw_at_gravity(shot, player, ((ACTOR3B_STATE *)body)->shot_speed, 0, 0xAC);
             Actor3B_gun_pitch_move(actor);

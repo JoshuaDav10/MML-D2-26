@@ -340,8 +340,7 @@ void Actor14_r1_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
-        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
-        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.x = PLAIN(((ACTOR14_R1_WORK *)actor)->joint0_x);
         target.y = ((ACTOR14_R1_WORK *)actor)->joint0_y - 0x20;
         target.z = ((ACTOR14_R1_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
@@ -515,8 +514,7 @@ void Actor14_r2_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
-        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
-        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.x = PLAIN(((ACTOR14_R2_WORK *)actor)->joint0_x);
         target.y = ((ACTOR14_R2_WORK *)actor)->joint0_y - 0x20;
         target.z = ((ACTOR14_R2_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);

@@ -2556,3 +2556,11 @@ Small_obj28,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
 Small_obj38,0x48,s32,unk_48,set to 0 at the start; nothing found that reads it
 Small_obj38,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
 Small_obj39,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Actor1A,0x380,s32,unk_380,set to 0 at the start; nothing found that reads it
+Actor1A,0x384,s32,unk_384,set to 0 at the start; nothing found that reads it
+Actor23,0x36C,u8,unk_36C,set to 0 at the start; nothing found that reads it
+Actor67,0x395,u8,stand_attack_level,Raised and lowered by 8 a frame in the standing attack; the hit spheres go off at 0x20
+Big_actor01_r1,0x1D8,s16[4],joint11,x y z and colour of model joint 11
+Big_actor13,0x180,s16[14][4],joint_pos,x y z and colour of each of its 14 model joints
+Weapon1,0x1A,s16,hit_list_word,guess: group and sweep and radius / 4 as Hit_sphere_add puts them after a position
+Weapon1,0x32,s16,prev_hit_list_word,guess: the same after the previous position

@@ -1949,10 +1949,10 @@ void Actor40_homing_shoot(ACTOR40_WORK *actor) {
                 actor->heading = ((u16)actor->heading + turn) & 0xFFF;
                 pitchBase = (u8 *)work + jointNo;
                 /* pitchBase is the state plus the joint number, 2 or 4, so 0x66 reaches the gun_pitch of that side */
-                pitchStep = Vec_pitch_step(joint, &Player_pos, *(s16 *)(pitchBase + 0x66), 0x20);
-                pitch = *(s16 *)(pitchBase + 0x66);
+                pitchStep = Vec_pitch_step(joint, &Player_pos, *(s16 *)&((ACTOR40_STATE *)pitchBase)->gun_pitch[-1], 0x20);
+                pitch = *(s16 *)&((ACTOR40_STATE *)pitchBase)->gun_pitch[-1];
                 if (pitch == 0 || pitch >= 0xC01) {
-                    *(u16 *)(pitchBase + 0x66) = (pitch + pitchStep) & 0xFFF;
+                    *(u16 *)&((ACTOR40_STATE *)pitchBase)->gun_pitch[-1] = (pitch + pitchStep) & 0xFFF;
                 }
                 shot = work->held_shot;
                 if (shot->charged != 0) {
@@ -2785,8 +2785,7 @@ void Actor41_gun_aim(ACTOR41_WORK *actor) {
                     }
                     actor->state.scratch_fixed[0] = ((Body_80105E30 *)actor)->point[joint].x << 16;
                     actor->state.scratch_fixed[1] = ((Body_80105E30 *)actor)->point[joint].y << 16;
-                    /* 0x2FC is scratch_fixed[2]. Read by offset: a struct member here changes the code. */
-                    M2C_FIELD(actor, s32 *, 0x2FC) = ((Body_80105E30 *)actor)->point[joint].z << 16;
+                    PLAIN(actor->state.scratch_fixed[2]) = ((Body_80105E30 *)actor)->point[joint].z << 16;
                     if (Vec_facing_check_fixed(&actor->state.scratch_fixed[0], (actor->heading + work->aim[actor->state.gun_no]) & 0xFFF,
                                       0x10, &player->x_fixed, Player_heading, 0x800) == 0) {
                         return;
@@ -3212,9 +3211,9 @@ void Actor41_act_shoot_delayed(ACTOR41_WORK *actor) {
                     shot->kind = 0;
                     shot->target_pos = Player_body_pos;
                     /* joint + 0x180 is a model joint of joint_pos: x, y, z */
-                    shot->x = *(u16 *)(joint + 0x180);
-                    shot->y = *(u16 *)(joint + 0x182) - 0x50;
-                    shot->z = *(u16 *)(joint + 0x184);
+                    shot->x = *(u16 *)&((ACTOR41_WORK *)joint)->joint_pos[0];
+                    shot->y = *(u16 *)&((ACTOR41_WORK *)joint)->joint_pos[1] - 0x50;
+                    shot->z = *(u16 *)&((ACTOR41_WORK *)joint)->joint_pos[2];
                     shot->x_fixed = shot->x << 16;
                     shot->y_fixed = shot->y << 16;
                     shot->z_fixed = shot->z << 16;

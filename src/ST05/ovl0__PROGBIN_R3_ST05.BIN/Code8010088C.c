@@ -9741,9 +9741,8 @@ void Actor1A_init(ACTOR1A_WORK *actor) {
     work->blast = 0;
     work->unk_378 = 0;
     work->target = 0;
-    /* 0x380 and 0x384 of the actor, past the end of its record; what they are is not known */
-    M2C_FIELD(work, s32 *, 0x58) = 0;
-    M2C_FIELD(work, s32 *, 0x5C) = 0;
+    work->unk_380 = 0;
+    work->unk_384 = 0;
     work->aim_timer = 0;
     actor->life = 0;
     actor->life_max = 0;
@@ -11754,12 +11753,12 @@ s32 Actor1C_path_branch_pick(ACTOR1C_WORK *actor) {
     s32 next;
 
     slot = (actor->state.path_dir - 1) & 3;
-    if (*(s8 *)(actor->state.path_node + slot + 0xC) != -1) {
+    if (((PATH_NODE *)actor->state.path_node)->exits[slot] != -1) {
         found.b[slot] = 1;
         count = 1;
     }
     next = (actor->state.path_dir + 1) & 3;
-    if (*(s8 *)(actor->state.path_node + next + 0xC) != -1) {
+    if (((PATH_NODE *)actor->state.path_node)->exits[next] != -1) {
         found.b[next] = 1;
         count++;
     }
@@ -12747,8 +12746,7 @@ void Actor2A_talk(ACTOR2A_WORK *actor) {
         *(u8 *)&Scene_no = 0xFF;
         *(u8 *)&Scene_work = 1;
         player->flags &= 0xFD;
-        /* 0x180 is body_point_x. Read by offset: a struct member here changes the code. */
-        pos.x = M2C_FIELD(actor, s16 *, 0x180);
+        pos.x = PLAIN(((ACTOR2A_WORK *)actor)->body_point_x);
         pos.y = actor->body_point_y - 0x20;
         pos.z = actor->body_point_z;
         Camera_shot_start(&pos, 0x100, 0x400, Camera_pitch + 0x40);
@@ -12840,8 +12838,7 @@ void Actor2A_act_camera_start(ACTOR2A_WORK *actor) {
 
     *(u8 *)&Scene_no = 0xFF;
     Scene_work = 1;
-    /* 0x180 is body_point_x. Read by offset: a struct member here changes the code. */
-    aim[0] = (M2C_FIELD(actor, s16 *, 0x180) + cameraX80118090) >> 1;
+    aim[0] = (PLAIN(((ACTOR2A_WORK *)actor)->body_point_x) + cameraX80118090) >> 1;
     aim[1] = ((actor->body_point_y + Player_pos_y) >> 1) - 0x60;
     aim[2] = (actor->body_point_z + Player_pos_z) >> 1;
     pos = &actor->x;
@@ -13067,8 +13064,7 @@ void Actor2A_thrown(ACTOR2A_WORK *actor) {
     case 0:
         Sce_flag_on(0x42);
         Obj_anim_set(actor, 0x16, 0);
-        /* 0x48 is speed_z. Read by offset: a struct member here changes the code. */
-        M2C_FIELD(actor, s16 *, 0x48) = -(rcos(Player_heading) << 10) >> 12;
+        PLAIN(((ACTOR2A_WORK *)actor)->speed_z) = -(rcos(Player_heading) << 10) >> 12;
         actor->speed_x = -(rsin(Player_heading) << 10) >> 12;
         *(u16 *)&actor->speed_y = Actor2A_bounce_speed_tbl[0];
         *(u16 *)&actor->accel_y = 0x80;
@@ -13573,14 +13569,13 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
         ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_WORK *)actor)->y_fixed;
         ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        /* the shot: 0x44 speed_x, 0x46 speed_y, 0x4A the pad after speed_z, 0x4C to 0x50 accel. Read by offset: a struct member here changes the code. */
-        *(s16 *)(shot + 0x44) = *(u16 *)&forwardShort[0] << 8;
-        *(s16 *)(shot + 0x46) = 0x6000;
+        PLAIN(((SHOT01_WORK *)shot)->speed_x) = *(u16 *)&forwardShort[0] << 8;
+        PLAIN(((SHOT01_WORK *)shot)->speed_y) = 0x6000;
         ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&forwardShort[2] << 8;
         ((SHOT_WORK *)shot)->frames_left = 0;
         ((SHOT_WORK *)shot)->accel_z = 0;
-        *(s16 *)(shot + 0x4E) = 0;
-        *(s16 *)(shot + 0x4C) = 0;
+        ((SHOT01_WORK *)shot)->accel_y = 0;
+        ((SHOT01_WORK *)shot)->accel_x = 0;
         spawned = 1;
     }
     shot = (u8 *)Shot_alloc();
@@ -13595,13 +13590,13 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
         ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_WORK *)actor)->y_fixed;
         ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        *(s16 *)(shot + 0x44) = *(u16 *)&forwardShort[0] << 8;
-        *(s16 *)(shot + 0x46) = 0x6000;
+        PLAIN(((SHOT01_WORK *)shot)->speed_x) = *(u16 *)&forwardShort[0] << 8;
+        PLAIN(((SHOT01_WORK *)shot)->speed_y) = 0x6000;
         ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&forwardShort[2] << 8;
         ((SHOT_WORK *)shot)->frames_left = 0;
         ((SHOT_WORK *)shot)->accel_z = 0;
-        *(s16 *)(shot + 0x4E) = 0;
-        *(s16 *)(shot + 0x4C) = 0;
+        ((SHOT01_WORK *)shot)->accel_y = 0;
+        ((SHOT01_WORK *)shot)->accel_x = 0;
         spawned = 1;
     }
     if (spawned) {

@@ -24,4 +24,8 @@ typedef double f64;
 
 typedef int unknown_t;
 
+/* The named field itself. This compiler orders reads and writes of a struct member differently from
+ * those of a plain pointer; going through void * gives the order the original code has. */
+#define PLAIN(field) (*(__typeof__(field) *)(void *)&(field))
+
 #endif

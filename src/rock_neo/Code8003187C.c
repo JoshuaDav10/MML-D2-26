@@ -287,7 +287,7 @@ void Pl_anim_set(PLAYER_WORK *actor, u32 anim, s32 frame) {
         s32 word;
         s32 pose;
     } Frame_800320B8;
-    extern Frame_800320B8 *D_800D9D00[];
+    extern Frame_800320B8 *Pl_anim_steps_tbl[];
     extern Frame_800320B8 *Pl_anim_steps_80_tbl[];
     extern Frame_800320B8 *Pl_anim_steps_right_bare_tbl[];
     extern Frame_800320B8 *Pl_anim_steps_right_armed_tbl[];
@@ -303,7 +303,7 @@ void Pl_anim_set(PLAYER_WORK *actor, u32 anim, s32 frame) {
     case 1:
     case 2:
     case 3:
-        track = D_800D9D00[anim];
+        track = Pl_anim_steps_tbl[anim];
         break;
     case 4:
     case 5:
@@ -343,7 +343,7 @@ void Pl_anim2_set(PLAYER_WORK *actor, s32 unused, u32 anim, s32 frame) {
         s32 word;
         s32 pose;
     } Frame_800321C8;
-    extern Frame_800321C8 *D_800D9D00[];
+    extern Frame_800321C8 *Pl_anim_steps_tbl[];
     extern Frame_800321C8 *Pl_anim_steps_80_tbl[];
     extern Frame_800321C8 *Pl_anim_steps_right_bare_tbl[];
     extern Frame_800321C8 *Pl_anim_steps_right_armed_tbl[];
@@ -357,7 +357,7 @@ void Pl_anim2_set(PLAYER_WORK *actor, s32 unused, u32 anim, s32 frame) {
     case 1:
     case 2:
     case 3:
-        track = D_800D9D00[anim];
+        track = Pl_anim_steps_tbl[anim];
         break;
     case 4:
     case 5:

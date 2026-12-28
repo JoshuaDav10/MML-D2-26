@@ -141,7 +141,7 @@ typedef struct SMALL_OBJ_WORK {
     OBJ_WORK_HEAD
     s32 x14;
     s32 rotation[5];                 /* 0x18: 3 by 3 matrix of s16 */
-    u8 x2C[0x38 - 0x2C];
+    s32 translation[3];              /* 0x2C: of the matrix */
     s16 x, y, z;                     /* 0x38 */
     s16 param;                       /* 0x3E: word of the placement list */
     s32 color;                       /* 0x40 */

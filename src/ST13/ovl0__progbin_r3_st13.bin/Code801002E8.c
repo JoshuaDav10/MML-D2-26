@@ -2808,9 +2808,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;
@@ -3744,17 +3744,16 @@ void Small_obj27_barrier_init(SMALL_OBJ_WORK *actor) {
     s32 *scale_y;
 
     actor->rotation[0] = 0x1000;
-    /* 0x1C and 0x24: words of rotation. 0x2C to 0x34: translation of the matrix (0x2C is later the height scale).
-       Offsets stay: member stores change the code. */
-    M2C_FIELD(actor, s32 *, 0x1C) = 0;
+    /* 0x1C and 0x24: words of rotation. 0x2C to 0x34: translation of the matrix (0x2C is later the height scale). */
+    PLAIN(actor->rotation[1]) = 0;
     actor->rotation[2] = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x24) = 0;
+    PLAIN(actor->rotation[3]) = 0;
     actor->rotation[4] = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x2C) = 0;
-    M2C_FIELD(actor, s32 *, 0x30) = 0;
-    M2C_FIELD(actor, s32 *, 0x34) = 0;
+    PLAIN(actor->translation[0]) = 0;
+    PLAIN(actor->translation[1]) = 0;
+    PLAIN(actor->translation[2]) = 0;
     actor->flags |= 6;
-    scale_y = (s32 *)((u8 *)actor + 0x2C);
+    scale_y = &actor->translation[0];
     if (*(s8 *)&Game_stage_no == 0xE) {
         Obj_model_set(actor, (s32)(&actor->variant));
     } else {
@@ -11241,7 +11240,7 @@ void Eve_work18_act_clear_wait(EVE_OBJ_WORK *work) {
     u32 i;
 
     for (i = 0; i < 3; i++) {
-        life |= *(u16 *)(Eve_work18_enemy_ptr_tbl[i] + 0x6E);
+        life |= *(u16 *)&((OBJ_WORK *)Eve_work18_enemy_ptr_tbl[i])->life;
     }
     if (life == 0 && Sound_fade_bits == 0) {
         Sound_fade_request(0x10);

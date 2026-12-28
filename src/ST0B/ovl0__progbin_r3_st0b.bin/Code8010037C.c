@@ -1440,8 +1440,8 @@ void Scene26_cue_slot0_drive(SCENE_WORK *scene) {
     }
     Vec_offset_by_heading(offset, object->heading, Scene26_slot0_speed, 0, 0);
     Vec_fixed_to_short(offset, moved);
-    *(s16 *)((u8 *)&object->x) += *(u16 *)(moved + 0);
-    object->z += *(u16 *)(moved + 4);
+    *(s16 *)((u8 *)&object->x) += ((u16 *)moved)[0];
+    object->z += ((u16 *)moved)[2];
 }
 
 /* Last cue routine of scene 0x26: two frames on starts screen fade 0xA and takes the next cue when
@@ -5866,7 +5866,7 @@ void Actor2C_main(ACTOR2C_WORK *actor) {
             Obj_anim_step_pose(actor);
         }
         /* pose is in the scratchpad: the second value turns the gun joint */
-        *(u16 *)(pose + 2) = ((u16)body->gun_heading - ((u16)actor->heading - 0x800)) & 0xFFF;
+        ((u16 *)pose)[1] = ((u16)body->gun_heading - ((u16)actor->heading - 0x800)) & 0xFFF;
         Obj_model_build_yaw(actor);
     } else if (actor->anim_no != actor->prev_anim_no) {
         Obj_anim_set(actor, actor->anim_no, 0);
@@ -7025,14 +7025,13 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
         ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_WORK *)actor)->y_fixed;
         ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        /* the shot: 0x44 speed_x, 0x46 speed_y, 0x4A the pad after speed_z, 0x4C to 0x50 accel. Read by offset: a struct member here changes the code. */
-        *(s16 *)(shot + 0x44) = *(u16 *)&forwardShort[0] << 8;
-        *(s16 *)(shot + 0x46) = 0x6000;
+        PLAIN(((SHOT01_WORK *)shot)->speed_x) = *(u16 *)&forwardShort[0] << 8;
+        PLAIN(((SHOT01_WORK *)shot)->speed_y) = 0x6000;
         ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&forwardShort[2] << 8;
         ((SHOT_WORK *)shot)->frames_left = 0;
         ((SHOT_WORK *)shot)->accel_z = 0;
-        *(s16 *)(shot + 0x4E) = 0;
-        *(s16 *)(shot + 0x4C) = 0;
+        ((SHOT01_WORK *)shot)->accel_y = 0;
+        ((SHOT01_WORK *)shot)->accel_x = 0;
         spawned = 1;
     }
     shot = (u8 *)Shot_alloc();
@@ -7047,13 +7046,13 @@ void Actor32_shot_pair_spawn(u8 *actor, u16 *unused) {
         ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_WORK *)actor)->y_fixed;
         ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        *(s16 *)(shot + 0x44) = *(u16 *)&forwardShort[0] << 8;
-        *(s16 *)(shot + 0x46) = 0x6000;
+        PLAIN(((SHOT01_WORK *)shot)->speed_x) = *(u16 *)&forwardShort[0] << 8;
+        PLAIN(((SHOT01_WORK *)shot)->speed_y) = 0x6000;
         ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&forwardShort[2] << 8;
         ((SHOT_WORK *)shot)->frames_left = 0;
         ((SHOT_WORK *)shot)->accel_z = 0;
-        *(s16 *)(shot + 0x4E) = 0;
-        *(s16 *)(shot + 0x4C) = 0;
+        ((SHOT01_WORK *)shot)->accel_y = 0;
+        ((SHOT01_WORK *)shot)->accel_x = 0;
         spawned = 1;
     }
     if (spawned) {
@@ -10928,12 +10927,11 @@ extern u8 Effect19_size_tbl;
  * is set. The low byte of its y is kept at 0xD so that play can raise it by half of each new size. */
 void Effect19_init(EFFECT19_WORK *effect) {
     effect->flags |= 2;
-    /* 0x14 sprite_texture, 0x18 sprite_color, 0x24 sprite_size; offsets stay: member stores change the code. */
-    M2C_FIELD(effect, s32 *, 0x14) = 0x3DC8000A;
-    M2C_FIELD(effect, s32 *, 0x18) = 0x2E808080;
+    PLAIN(((EFFECT19_WORK *)effect)->sprite_texture) = 0x3DC8000A;
+    PLAIN(((EFFECT19_WORK *)effect)->sprite_color) = 0x2E808080;
     effect->sprite_u = Effect19_u_tbl;
     effect->sprite_v = Effect19_v_tbl;
-    M2C_FIELD(effect, s16 *, 0x24) = Effect19_size_tbl;
+    PLAIN(((EFFECT19_WORK *)effect)->sprite_size) = Effect19_size_tbl;
     effect->frame_timer = Effect19_frame_time_tbl;
     effect->step = 0;
     effect->act = 0;

@@ -2496,6 +2496,8 @@ typedef struct ACTOR1A_STATE {
     u8 *blast;                           /* 0x374: Blast effect made when destroyed */
     s32 unk_378;                         /* 0x378: set to 0 at the start; nothing found that reads it */
     u8 *target;                          /* 0x37C: Object it aims at which is the player */
+    s32 unk_380;                         /* 0x380: set to 0 at the start; nothing found that reads it */
+    s32 unk_384;                         /* 0x384: set to 0 at the start; nothing found that reads it */
 } ACTOR1A_STATE;
 
 typedef struct ACTOR1A_WORK {
@@ -2917,6 +2919,7 @@ typedef struct ACTOR23_STATE {
     u8 x368[0x36A - 0x368];
     u8 path_side;                        /* 0x36A: Which end of the path it flies from */
     u8 unk_36B;                          /* 0x36B: set to 0 at the start; nothing found that reads it */
+    u8 unk_36C;                          /* 0x36C: set to 0 at the start; nothing found that reads it */
 } ACTOR23_STATE;
 
 typedef struct ACTOR23_WORK {
@@ -6171,6 +6174,8 @@ typedef struct ACTOR67_STATE {
     s8 action_timer;                     /* 0x385: Frame countdown of the running step */
     u8 attack_cooldown;                  /* 0x386: Frames before the next attack */
     s8 fade_delay;                       /* 0x387: Frames before the colour fade starts */
+    u8 x388[0x395 - 0x388];
+    u8 stand_attack_level;               /* 0x395: Raised and lowered by 8 a frame in the standing attack; the hit spheres go off at 0x20 */
 } ACTOR67_STATE;
 
 typedef struct ACTOR67_WORK {

@@ -6417,8 +6417,7 @@ void Actor05_r5_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
-        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
-        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.x = PLAIN(((ACTOR05_R5_WORK *)actor)->head_x);
         target.y = ((ACTOR05_R5_WORK *)actor)->head_y - 0x20;
         target.z = ((ACTOR05_R5_WORK *)actor)->head_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);

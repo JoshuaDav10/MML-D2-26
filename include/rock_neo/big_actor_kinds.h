@@ -193,7 +193,9 @@ typedef struct BIG_ACTOR01_R1_WORK {
     s16 joint0_x;                        /* 0x180: x of model joint 0 */
     s16 joint0_y;                        /* 0x182: y of model joint 0 */
     s16 joint0_z;                        /* 0x184: z of model joint 0 */
-    u8 x186[0x440 - 0x186];
+    u8 x186[0x1D8 - 0x186];
+    s16 joint11[4];                      /* 0x1D8: x y z and colour of model joint 11 */
+    u8 x1E0[0x440 - 0x1E0];
     BIG_ACTOR01_R1_STATE state;          /* 0x440 */
 } BIG_ACTOR01_R1_WORK;
 
@@ -2186,7 +2188,9 @@ typedef struct BIG_ACTOR13_WORK {
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x4E0 - 0x160];
+    u8 x160[0x180 - 0x160];
+    s16 joint_pos[14][4];                /* 0x180: x y z and colour of each of its 14 model joints */
+    u8 x1F0[0x4E0 - 0x1F0];
     u8 *face_script_a;                   /* 0x4E0: Script of the first face track */
     u8 *face_script_b;                   /* 0x4E4: Script of the second face track */
     s8 face_index_a;                     /* 0x4E8: Position in the first face script */

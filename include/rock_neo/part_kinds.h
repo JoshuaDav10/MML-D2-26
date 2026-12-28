@@ -43,10 +43,28 @@ typedef struct ACTOR0E_PLACE {
 } ACTOR0E_PLACE;
 
 /* Actor24_r1 from byte 0x348 on */
+/* The model joints of any actor whose own record does not list them. */
+typedef struct ACTOR_JOINTS {
+    u8 x0[0x180 - 0x0];
+    s16 joint_pos[16][4];                /* 0x180: x y z and colour of each joint */
+} ACTOR_JOINTS;
+
+/* A small object just made from a zone list. Its own first routine may use these bytes for something else. */
+typedef struct SMALL_OBJ_PLACED {
+    u8 x0[0x1C - 0x0];
+    s16 placed_x, placed_y, placed_z;    /* 0x1C: Position from the zone list */
+} SMALL_OBJ_PLACED;
+
+typedef struct ACTOR3E_FROM_348 {
+    u8 x0[0x30 - 0x0];
+    s16 fly_timer;                       /* 0x30: Countdown of the flying and chasing actions */
+} ACTOR3E_FROM_348;
+
 typedef struct ACTOR24_R1_FROM_348 {
     u16 act_flags;                       /* 0x0: Bit 0 sends it back to action 0 */
     s16 random;                          /* 0x2: New random number each frame */
-    u8 x4[0xC - 0x4];
+    s32 sight_probe;                     /* 0x4: First word of the sight probe record */
+    u8 x8[0xC - 0x8];
     s16 walk_target_x;                   /* 0xC: X of the point it walks to */
     s16 walk_target_y;                   /* 0xE: Y of the point it walks to */
     s16 walk_target_z;                   /* 0x10: Z of the point it walks to */
@@ -930,9 +948,16 @@ typedef struct SAVE_DATA {
     u8 x1D7[0x1D8 - 0x1D7];
     u8 weapon_right_no;                  /* 0x1D8: Saved right weapon number */
     u8 weapon_left_no;                   /* 0x1D9: Saved left weapon number */
-    u8 x1DA[0x1DE - 0x1DA];
+    u8 chosen_weapon_no;                 /* 0x1DA: Saved special weapon brought along */
+    u8 chosen_left_no;                   /* 0x1DB: Saved weapon the left arm gets back */
+    u8 weapon12_flags;                   /* 0x1DC: Saved flags of weapon 12 */
+    u8 x1DD;
     u8 weapon_mode;                      /* 0x1DE: Saved weapon mode */
     u8 weapon_on;                        /* 0x1DF: Saved weapon on byte */
+    u8 x1E0[0x208 - 0x1E0];
+    u8 rb_parts_equip_data[4];           /* 0x208: Saved buster parts fitted */
+    u8 rb_parts_sort_data[0x20];         /* 0x20C: Saved buster parts owned and not fitted */
+    u8 weapon_data[16][8];               /* 0x22C: Saved levels and ammo of each weapon */
 } SAVE_DATA;
 
 /* Scripted camera record */
@@ -1325,8 +1350,8 @@ typedef struct SPRITE_PACKET {
 /* Start of a task slot */
 typedef struct TASK_SLOT_HEAD {
     u16 state;                           /* 0x0: Task state */
-    u8 x2[0x4 - 0x2];
-    s32 thread;                          /* 0x4: Thread handle given to CloseTh */
+    u8 x2[0x8 - 0x2];
+    s32 thread;                          /* 0x8: Thread handle given to CloseTh */
 } TASK_SLOT_HEAD;
 
 /* Kernel thread control block */

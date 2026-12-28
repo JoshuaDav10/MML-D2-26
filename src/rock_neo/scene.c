@@ -977,7 +977,7 @@ void Sce_cue_update(void) {
     SW(0x1C, s32)++;
     SW(0x10, s32)++;
     cue = SW(0xA4, u8 *);
-    duration = M2C_FIELD(cue, s16 *, 2); /* cue->duration, which reads in another order */
+    duration = PLAIN(cue->duration);
     if (duration == -1) {
         return;
     }

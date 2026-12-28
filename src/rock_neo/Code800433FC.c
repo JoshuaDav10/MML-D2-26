@@ -193,9 +193,9 @@ void Weapon1_shot_init(WEAPON1_WORK *actor) {
     actor->act = 0;
     actor->mode++;
     if (actor->step != 0) {
-        M2C_FIELD(actor, s16 *, 0x32) = M2C_FIELD(actor, s16 *, 0x1A) = /* guess: hit list word, as Hit_sphere_add builds it: group, sweep, radius / 4 */ 0x6208;
+        actor->prev_hit_list_word = actor->hit_list_word = /* guess: hit list word, as Hit_sphere_add builds it: group, sweep, radius / 4 */ 0x6208;
     } else {
-        M2C_FIELD(actor, s16 *, 0x32) = M2C_FIELD(actor, s16 *, 0x1A) = /* guess: hit list word, as Hit_sphere_add builds it: group, sweep, radius / 4 */ 0x4208;
+        actor->prev_hit_list_word = actor->hit_list_word = /* guess: hit list word, as Hit_sphere_add builds it: group, sweep, radius / 4 */ 0x4208;
     }
     if (actor->variant >= 0x80 && (*(s32 *)&actor->target_x | *(s32 *)&actor->target_z) == 0) {
         Homing_slot_free(actor->homing_slot);

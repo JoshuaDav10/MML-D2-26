@@ -47,7 +47,7 @@ typedef struct { s32 w[4]; } PL_BLK16;
 void Obj_map_collide(PL_WORK*);
 
 /* Pl_act_turn */
-void Pl_turn_keys(PL_WORK*, s32, s32);
+s32 Pl_turn_keys(PL_WORK*, s32, s32);
 
 /* --- decls: parallel grind wave 1, 2026-07-26 --- */
 /* Pl_aim_turn_step */
@@ -136,15 +136,15 @@ void Pl_work_init(PL_WORK* pl, s32 restore) {
         pl->armor = ((SAVE_DATA*)save)->armor;
         pl->weapon_right_no = ((SAVE_DATA*)save)->weapon_right_no;
         pl->weapon_left_no = ((SAVE_DATA*)save)->weapon_left_no;
-        pl->chosen_weapon_no = save[0x1DA];
-        pl->chosen_left_no = save[0x1DB];
-        pl->weapon12_flags = save[0x1DC];
+        pl->chosen_weapon_no = ((SAVE_DATA *)save)->chosen_weapon_no;
+        pl->chosen_left_no = ((SAVE_DATA *)save)->chosen_left_no;
+        pl->weapon12_flags = ((SAVE_DATA *)save)->weapon12_flags;
         pl->weapon_mode = ((SAVE_DATA*)save)->weapon_mode;
         pl->weapon_on = ((SAVE_DATA*)save)->weapon_on;
-        *(s32 *)&pl->rb_parts_equip_data[0] = *(s32*)(save + 0x208); /* the four parts worn */
-        func_800176DC(save + 0x20C, pl->rb_parts_sort_data, 1); /* the parts list */
+        *(s32 *)&pl->rb_parts_equip_data[0] = *(s32 *)((SAVE_DATA *)save)->rb_parts_equip_data; /* the four parts worn */
+        func_800176DC(((SAVE_DATA *)save)->rb_parts_sort_data, pl->rb_parts_sort_data, 1); /* the parts list */
         func_800176DC(save + 0x1C80, pl->unk_474, 4);
-        func_800176DC(save + 0x22C, pl->weapon_data, 8); /* weapon levels and ammo */
+        func_800176DC(((SAVE_DATA *)save)->weapon_data, pl->weapon_data, 8); /* weapon levels and ammo */
         Weapon_ammo_refill();
     }
 }
@@ -3449,12 +3449,9 @@ void Pl_aim_pitch_ramp(PL_WORK *pl, s32 accel, s32 limit, s32 up_key) {
     }
 }
 
-s32 Pl_turn_keys_value(PL_WORK* pl, s32 a1, s32 a2) __asm__("Pl_turn_keys");
-
 /* Turns the player with the two turn keys: while exactly one is held, ramps the turn speed
- * (see Pl_turn_ramp) and returns 1 or 2; otherwise stops turning and returns 0.
- * Declared through an __asm__ label because other callers here use a void prototype. */
-s32 Pl_turn_keys_value(PL_WORK* pl, s32 accel, s32 limit) {
+ * (see Pl_turn_ramp) and returns 1 or 2; otherwise stops turning and returns 0. */
+s32 Pl_turn_keys(PL_WORK* pl, s32 accel, s32 limit) {
     s32 keys = pl->key_turn_left;
     s32 positive = pl->key_turn_right;
     s32 ret = 0;

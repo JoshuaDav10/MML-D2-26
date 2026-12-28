@@ -772,7 +772,7 @@ void Scene51_play_run(SCENE_WORK *scene) {
     }
     if (x >= 0xC9) {
         Pad_held &= ~player->key_run_right;
-        ((Mask80101604 *)&Pad_pressed)->value &= ~M2C_FIELD(player, u16 *, 0x12E); /* key_run_right; the field changes the code */
+        ((Mask80101604 *)&Pad_pressed)->value &= ~PLAIN(((PLAYER_WORK *)player)->key_run_right); /* key_run_right */
     }
 }
 

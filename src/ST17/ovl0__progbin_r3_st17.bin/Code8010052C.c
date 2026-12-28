@@ -353,8 +353,7 @@ void Actor0A_r1_damage_take(ACTOR0A_R1_WORK *actor, ACTOR0A_R1_STATE *chain) {
                 Game_stage_life -= damage;
                 if (Game_stage_life <= 0) {
                     Game_stage_life = 0;
-                    /* 0x4 of the chain is state_flags. Read by offset: a struct member here changes the code. */
-                    M2C_FIELD(chain, u16 *, 4) &= 0xFFFE;
+                    PLAIN(chain->state_flags) &= 0xFFFE;
                 }
                 Sound_call2(0xA0, &actor->x);
             }
@@ -2425,14 +2424,13 @@ void Actor32_r3_shot_pair_spawn(void *arg, void *unused) {
         ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_R3_WORK *)actor)->y_fixed;
         ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_R3_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        /* the shot: 0x44 speed_x, 0x46 speed_y, 0x4A the pad after speed_z, 0x4C to 0x50 accel. Read by offset: a struct member here changes the code. */
-        *(s16 *)(shot + 0x44) = *(u16 *)&dir_short[0] << 8;
-        *(s16 *)(shot + 0x46) = 0;
+        PLAIN(((SHOT01_WORK *)shot)->speed_x) = *(u16 *)&dir_short[0] << 8;
+        PLAIN(((SHOT01_WORK *)shot)->speed_y) = 0;
         ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&dir_short[2] << 8;
         ((SHOT_WORK *)shot)->frames_left = 0;
         ((SHOT_WORK *)shot)->accel_z = 0;
-        *(s16 *)(shot + 0x4E) = 0;
-        *(s16 *)(shot + 0x4C) = 0;
+        ((SHOT01_WORK *)shot)->accel_y = 0;
+        ((SHOT01_WORK *)shot)->accel_x = 0;
         fired = 1;
         Actor32_r3_flash_draw(shot + 0x14);
     }
@@ -2448,13 +2446,13 @@ void Actor32_r3_shot_pair_spawn(void *arg, void *unused) {
         ((SHOT01_WORK *)shot)->y_fixed += ((ACTOR32_R3_WORK *)actor)->y_fixed;
         ((SHOT01_WORK *)shot)->z_fixed += ((ACTOR32_R3_WORK *)actor)->z_fixed;
         Vec_fixed_to_short(shot + 0x1C, shot + 0x14);
-        *(s16 *)(shot + 0x44) = *(u16 *)&dir_short[0] << 8;
-        *(s16 *)(shot + 0x46) = 0;
+        PLAIN(((SHOT01_WORK *)shot)->speed_x) = *(u16 *)&dir_short[0] << 8;
+        PLAIN(((SHOT01_WORK *)shot)->speed_y) = 0;
         ((SHOT01_WORK *)shot)->speed_z = *(u16 *)&dir_short[2] << 8;
         ((SHOT_WORK *)shot)->frames_left = 0;
         ((SHOT_WORK *)shot)->accel_z = 0;
-        *(s16 *)(shot + 0x4E) = 0;
-        *(s16 *)(shot + 0x4C) = 0;
+        ((SHOT01_WORK *)shot)->accel_y = 0;
+        ((SHOT01_WORK *)shot)->accel_x = 0;
         fired = 1;
         Actor32_r3_flash_draw(shot + 0x14);
     }
@@ -3030,7 +3028,7 @@ s32 Big_actor03_spawn(u8 *owner, s8 kind, u8 *points) {
 /* Writes the low 10 bits of the value into the halfword at 0x94 of a record. No caller found. The ribbon
  * object built just above keeps a halfword there that starts at 0x3FF, so this is probably its setter. */
 void Ribbon_fade_set(void *object, s32 value) {
-    M2C_FIELD(object, s16 *, 0x94) = (s16) (value & 0x3FF);
+    ((Trail_80105A0C *)&((OBJ_WORK *)object)->model)->unkC = (s16) (value & 0x3FF);
 }
 
 extern s32 (*Big_actor03_variant_tbl[])();

@@ -3217,7 +3217,6 @@ u8 *actor;
     if (((ACTOR3E_WORK *)actor)->player_seen != 0) {
         if (actor[9] == 1) {
             actor[0xAC] = 1;
-            /* 0x44 is speed_x. Read by offset: a struct member here changes the code. */
             ((OBJ_WORK *)actor)->speed_x = 0x180;
             ((ACTOR3E_WORK *)actor)->speed_y = -0xF0;
             ((ACTOR3E_WORK *)actor)->accel_y = 0;
@@ -3233,8 +3232,7 @@ u8 *actor;
             ((ACTOR3E_WORK *)actor)->attack_word = attack;
             actor[0xA] = 1;
         }
-        /* probe + 0x30 is fly_timer. Read by offset: a struct member here changes the code. */
-        *(s16 *)(probe + 0x30) = 0x3C;
+        ((ACTOR3E_FROM_348 *)probe)->fly_timer = 0x3C;
         actor[9] = 3;
     }
 }
@@ -5611,9 +5609,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;
@@ -6643,17 +6641,16 @@ void Small_obj17_barrier_init(SMALL_OBJ_WORK *actor) {
     s32 *scale_y;
 
     actor->rotation[0] = 0x1000;
-    /* 0x1C and 0x24: words of rotation. 0x2C to 0x34: translation of the matrix (0x2C is later the height scale).
-       Offsets stay: member stores change the code. */
-    M2C_FIELD(actor, s32 *, 0x1C) = 0;
+    /* 0x1C and 0x24: words of rotation. 0x2C to 0x34: translation of the matrix (0x2C is later the height scale). */
+    PLAIN(actor->rotation[1]) = 0;
     actor->rotation[2] = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x24) = 0;
+    PLAIN(actor->rotation[3]) = 0;
     actor->rotation[4] = 0x1000;
-    M2C_FIELD(actor, s32 *, 0x2C) = 0;
-    M2C_FIELD(actor, s32 *, 0x30) = 0;
-    M2C_FIELD(actor, s32 *, 0x34) = 0;
+    PLAIN(actor->translation[0]) = 0;
+    PLAIN(actor->translation[1]) = 0;
+    PLAIN(actor->translation[2]) = 0;
     actor->flags |= 6;
-    scale_y = (s32 *)((u8 *)actor + 0x2C);
+    scale_y = &actor->translation[0];
     if (*(s8 *)&Game_stage_no == 0xE) {
         Obj_model_set(actor, (s32)(&actor->variant));
     } else {
@@ -6938,8 +6935,7 @@ void Small_obj08_panel_init(SMALL_OBJ08_PANEL_WORK *actor) {
     actor->step = (actor->variant - 1) << 4;
     cell = Map_cell_get((u16 *)(&actor->x));
     actor->map_cell = cell;
-    /* old_block_model; stays an offset: a member store changes the code. */
-    M2C_FIELD(actor, s32 *, 0xC) = Map_block_models[cell * 3];
+    PLAIN(actor->old_block_model) = Map_block_models[cell * 3];
     actor->swap_block_model = Model_find(Small_obj08_panel_model_key);
     actor->mode = 1;
     actor->act = 0;
@@ -8018,8 +8014,7 @@ void Eve_work13_act_wait(EVE_WORK13_OBJ_WORK *actor) {
         return;
     }
     actor->box_no = -1;
-    /* player_cell_x; stays an offset: a member store changes the code. */
-    M2C_FIELD(actor, s16 *, 0x14) = *(s16 *)&Player_pos >> 9;
+    PLAIN(actor->player_cell_x) = *(s16 *)&Player_pos >> 9;
     actor->player_cell_z = *(s16 *)&Player_pos_z >> 9;
     for (; i < 6; i++) {
         if (Eve_work13_box_check(actor, &Eve_work13_box_tbl[i * 4])) {

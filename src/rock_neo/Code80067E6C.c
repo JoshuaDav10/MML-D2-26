@@ -22,16 +22,16 @@ void Rank_tbl_init(s32 load)
         for (i = 0; i < 9; i++) {
             Game_work.ranks[i].value = Rank_default_value_tbl[i];
             *(s32 *)Game_work.ranks[i].name = *(s32 *)Rank_first_name_tbl[i];
-            *(s32 *)(Game_work.ranks[i].name + 4) = *(s32 *)(Rank_first_name_tbl[i] + 4);
+            ((s32 *)Game_work.ranks[i].name)[1] = ((s32 *)Rank_first_name_tbl[i])[1];
             Game_work.ranks[i].flag = 0;
         }
         for (i = 0; i < 3; i++) {
             Game_work.ranks[i + 9].value = Rank_default_value_1_tbl[i];
             Game_work.ranks[i + 12].value = Rank_default_value_2_tbl[i];
             *(s32 *)Game_work.ranks[i + 9].name = *(s32 *)Rank_other_name_tbl[i];
-            *(s32 *)(Game_work.ranks[i + 9].name + 4) = *(s32 *)(Rank_other_name_tbl[i] + 4);
+            ((s32 *)Game_work.ranks[i + 9].name)[1] = ((s32 *)Rank_other_name_tbl[i])[1];
             *(s32 *)Game_work.ranks[i + 12].name = *(s32 *)Rank_other_name_tbl[i + 3];
-            *(s32 *)(Game_work.ranks[i + 12].name + 4) = *(s32 *)(Rank_other_name_tbl[i + 3] + 4);
+            ((s32 *)Game_work.ranks[i + 12].name)[1] = ((s32 *)Rank_other_name_tbl[i + 3])[1];
             Game_work.ranks[i + 9].flag = 0;
             Game_work.ranks[i + 12].flag = 0;
         }

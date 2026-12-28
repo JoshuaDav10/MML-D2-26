@@ -114,11 +114,11 @@ void Obj_draw_non_actors(void)
     extern u8 Player_work2[];
     extern u8 Player_ot_tbl[][0x800];
     extern u8 Player2_ot_tbl[][0x800];
-    extern s32 D_800D9BE8;
-    extern s32 D_800D9BEC;
-    extern s32 D_800D9BF0;
-    extern s32 D_800D9BF4;
-    extern s32 D_800D9BF8;
+    extern s32 Draw_time_map_scan;
+    extern s32 Draw_time_map_blocks;
+    extern s32 Draw_time_shots;
+    extern s32 Draw_time_effects;
+    extern s32 Draw_time_small_objs;
     extern s32 VSync();
     extern s32 Pl_draw_setup();
     extern void Pl_model_draw();
@@ -143,19 +143,19 @@ void Obj_draw_non_actors(void)
     }
     *(s32 *)0x800D9BE4 = VSync(1);
     Shot_draw_all();
-    D_800D9BF0 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_shots = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
     Effect_draw_all();
-    D_800D9BF4 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_effects = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
     Small_object_draw_all();
-    D_800D9BF8 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_small_objs = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
     Shadow_queue_draw();
-    D_800D9BEC = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_map_blocks = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
     Prim_queue_draw();
-    D_800D9BE8 = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_map_scan = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
 }
 
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
@@ -1073,9 +1073,9 @@ void Actor_draw_all(void)
     extern A_80028DE0 Big_actor_pool[];
     extern B_80028DE0 Actor_pool[];
     extern u8 Game_work[];
-    extern s32 D_800D9BE4;
-    extern s32 D_800D9BFC;
-    extern s32 D_800D9C00;
+    extern s32 Draw_time_pass_start;
+    extern s32 Draw_time_big_actors;
+    extern s32 Draw_time_actors;
     extern s32 VSync();
     extern void Actor_model_draw();
     extern void Actor_model_draw_unclipped();
@@ -1085,7 +1085,7 @@ void Actor_draw_all(void)
     if (Screen_freeze_flag != 0) {
         return;
     }
-    D_800D9BE4 = VSync(1);
+    Draw_time_pass_start = VSync(1);
     i = 4;
     do {
         i -= 1;
@@ -1100,7 +1100,7 @@ void Actor_draw_all(void)
             }
         }
     } while (i);
-    D_800D9BFC = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_big_actors = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
     *(s32 *)0x800D9BE4 = VSync(1);
     i = 16;
     do {
@@ -1116,7 +1116,7 @@ void Actor_draw_all(void)
             }
         }
     } while (i);
-    D_800D9C00 = (VSync(1) - D_800D9BE4) & 0xFFFF;
+    Draw_time_actors = (VSync(1) - Draw_time_pass_start) & 0xFFFF;
 }
 
 /* The PS1 geometry unit, written as the SDK's inline macros do. */

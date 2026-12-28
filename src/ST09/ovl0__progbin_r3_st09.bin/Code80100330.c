@@ -4184,8 +4184,8 @@ void Actor0E_init(ACTOR0E_WORK *work) {
             {
                 u8 *model = part->turret;
 
-                *(SpawnSVec *)(model + 0x2C) = *(SpawnSVec *)((ACTOR0E_PLACE *)record)->position;
-                *(SpawnSVec *)(model + 0x14) = *(SpawnSVec *)(model + 0x2C);
+                *(SpawnSVec *)&((OBJ_WORK *)model)->prev_x = *(SpawnSVec *)((ACTOR0E_PLACE *)record)->position;
+                *(SpawnSVec *)&((OBJ_WORK *)model)->x = *(SpawnSVec *)&((OBJ_WORK *)model)->prev_x;
             }
             ((OBJ_WORK *)part->turret)->x_fixed = ((OBJ_WORK *)part->turret)->prev_x_fixed = ((OBJ_WORK *)part->turret)->x << 16;
             ((OBJ_WORK *)part->turret)->y_fixed = ((OBJ_WORK *)part->turret)->prev_y_fixed = ((OBJ_WORK *)part->turret)->y << 16;
@@ -4748,9 +4748,8 @@ void Actor13_r1_act_leave(ACTOR13_R1_WORK *actor) {
                 Vec_move_by_heading(&Actor13_r1_trail_pos, &Actor13_r1_trail_fixed, (angle + 0x800) & 0xFFF,
                               Actor13_r1_trail_offset_tbl[(u16)body->random & 3].a, -((lift & 0x1F) << 4),
                               Actor13_r1_trail_offset_tbl[(u16)body->random & 3].b);
-                /* 0x1C and 0x1E of the effect are pos_x and pos_y. Read by offset: a struct member here changes the code. */
-                M2C_FIELD(effect, s16 *, 0x1C) = Actor13_r1_trail_pos.x;
-                M2C_FIELD(effect, s16 *, 0x1E) = Actor13_r1_trail_pos_y;
+                PLAIN(effect->pos_x) = Actor13_r1_trail_pos.x;
+                PLAIN(effect->pos_y) = Actor13_r1_trail_pos_y;
                 effect->pos_z = Actor13_r1_trail_pos_z;
             }
         }
@@ -13061,9 +13060,9 @@ void Small_obj00_zone_spawn(SMALL_OBJ00_WORK *self) {
                     *(s32 *)&((OBJ_WORK *)obj)->xC = spawn->obj_word;
                     *(ActorVector *)&((SMALL_OBJ_WORK *)obj)->x = spawn->pos;
                     /* 0x1C to 0x20 get the placed position; what they are depends on the kind of small object made. */
-                    *(s16 *)(BYTES_80111CD0 + 0x1C) = spawn->pos.x;
-                    *(s16 *)(BYTES_80111CD0 + 0x1E) = spawn->pos.y;
-                    *(s16 *)(BYTES_80111CD0 + 0x20) = spawn->pos.z;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_x = spawn->pos.x;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_y = spawn->pos.y;
+                    ((SMALL_OBJ_PLACED *)obj)->placed_z = spawn->pos.z;
                     LIST_80111CD0();
                 }
                 break;

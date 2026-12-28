@@ -572,8 +572,7 @@ void Actor20_main(ACTOR20_WORK *actor) {
                 work->joint_yaw_b = (work->joint_yaw_b + (actor->speed_x >> 1)) & 0xFFF;
             }
             *(u16 *)0x1F800150 = work->joint_yaw_a;
-            /* 0x3A of the state is joint_yaw_b. Read by offset: a struct member here changes the code. */
-            *(u16 *)0x1F800158 = M2C_FIELD(work, u16 *, 0x3A);
+            *(u16 *)0x1F800158 = PLAIN(work->joint_yaw_b);
         }
         Obj_model_build_yaw(actor);
     } else {
@@ -1505,8 +1504,7 @@ void Actor23_init(ACTOR23_WORK *actor) {
     actor->state.hit_word = 0;
     actor->state.unk_344 = 0;
     actor->state.unk_354 = 0;
-    /* 0x36C: past the end of the record; set to 0, what it is is not known */
-    M2C_FIELD(actor, u8 *, 0x36C) = 0;
+    actor->state.unk_36C = 0;
     actor->state.unk_36B = 0;
     actor->state.path = &Actor23_path_tbl[actor->variant];
     actor->state.path_side = *(u8 *)&actor->state.random & 1;
@@ -2676,8 +2674,7 @@ void Actor25_r4_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
-        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
-        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.x = PLAIN(((ACTOR25_R4_WORK *)actor)->joint0_x);
         target.y = ((ACTOR25_R4_WORK *)actor)->joint0_y - 0x20;
         target.z = ((ACTOR25_R4_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);
@@ -3020,8 +3017,7 @@ void Actor26_r4_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
-        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
-        target.x = M2C_FIELD(actor, s16 *, 0x180);
+        target.x = PLAIN(((ACTOR26_R4_WORK *)actor)->joint0_x);
         target.y = ((ACTOR26_R4_WORK *)actor)->joint0_y - 0x20;
         target.z = ((ACTOR26_R4_WORK *)actor)->joint0_z;
         Camera_shot_start(&target, 0x100, Vec_heading((ActorVector *)(&player->x), &actor->pos) + 0x800, Camera_pitch);

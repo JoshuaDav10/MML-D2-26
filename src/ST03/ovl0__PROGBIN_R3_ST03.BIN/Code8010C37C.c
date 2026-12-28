@@ -234,7 +234,7 @@ void Actor24_r1_init(ACTOR24_R1_WORK *actor) {
     *(s32 *)&actor->scale_z = 0x21A;
     actor->color = 0x4210;
     work->act_flags = 0;
-    M2C_FIELD(work, s32 *, 4) = 0;
+    work->sight_probe = 0;
     Actor24_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
     *(VecSt03 *)&work->walk_target_x = *(VecSt03 *)&actor->x;
     Vec_move_by_heading(&work->walk_target_x, &Actor24_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
@@ -975,8 +975,7 @@ void Actor25_r1_act_talk(ACTOR25_R1_WORK *actor) {
             actor->xB = 0x10;
             actor->anim_no = 0;
             actor->step++;
-            /* 0x56 is heading. Read by offset: a struct member here changes the code. */
-            actor->turn_rate = (((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, M2C_FIELD(actor, s16 *, 0x56), 0x800) < 0
+            actor->turn_rate = (((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, PLAIN(actor->heading), 0x800) < 0
                 ? -((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, actor->heading, 0x800)
                 : ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, actor->heading, 0x800)) >> 3;
             actor->speed_x = 0;
