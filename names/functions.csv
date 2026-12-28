@@ -58,7 +58,7 @@ ST05,func_80110344,Actor05_r3_act_talk,Talking animation driven by the text syst
 ST05,func_801171D0,Actor26_r3_talk_try,Starts the talk camera shot when the player examines the actor,yes
 ST05,func_8012354C,Shot11_path_free,Gives the path shot slot back,yes
 ST05,func_80124474,Shot11_examine_free,Gives the examine shot slot back,yes
-ST05,func_801253EC,Shot1F_follow_mode_next,Moves the object on to the next mode,guess
+ST05,func_801253EC,Shot1F_follow_mode_next,Moves the object on to the next mode,yes
 ST05,func_80128D08,Small_obj19_v0_run,Runs the variant 0 action routine,yes
 ST06,func_80101A38,Scene0B_cue_0_0,Cue routine 0 part 0 of scene 0x0B,yes
 ST06,func_80102124,Scene0D_cue_0_0,Cue routine 0 part 0 of scene 0x0D,yes
@@ -68,18 +68,18 @@ ST06,func_801043F4,Scene13_cue_1_3,Cue routine 1 part 3 of scene 0x13: does noth
 ST06,func_801045AC,Scene13_cue_2_1,Cue routine 2 part 1 of scene 0x13: does nothing,yes
 ST06,func_80104D20,Scene13_cue_10_0,Cue routine 10 part 0 of scene 0x13: does nothing,yes
 ST06,func_801052E8,Scene13_cue_11_5,Cue routine 11 part 5 of scene 0x13: does nothing,yes
-ST06,func_801054A8,Scene13_cue_2_2_unused,Unreached copy of cue 2 2 that sets slots 1 to 3 to mode 2 then hides the player,guess
-ST06,func_80105548,Scene13_cue_2_3_unused,Unreached copy of cue 2 3 that plays message 0x37,guess
-ST06,func_801055D0,Scene13_cue_2_4_unused,Unreached copy of cue 2 4 that plays message 0x38,guess
-ST06,func_80105680,Scene13_cue_2_5_unused,Unreached copy of cue 2 5 that plays message 0x41,guess
-ST06,func_80105730,Scene13_cue_2_6_unused,Unreached copy of cue 2 6 that plays message 0x42,guess
-ST06,func_801057B8,Scene13_cue_2_7_unused,Unreached copy of cue 2 7 that plays message 0x43,guess
-ST06,func_80105840,Scene13_cue_2_8_unused,Unreached copy of cue 2 8 that turns the player and plays message 0x3C,guess
-ST06,func_801059A0,Scene13_cue_2_9_unused,Unreached copy of cue 2 9 that walks the slot 3 actor with message 0x3D,guess
-ST06,func_80105A68,Scene13_cue_2_10_unused,Unreached copy of cue 2 10 that plays message 0x3E,guess
-ST06,func_80105AF0,Scene13_cue_2_11_unused,Unreached copy of cue 2 11 that plays message 0x3F then hides the player,guess
-ST06,func_80105B8C,Scene13_cue_2_12_unused,Unreached copy of cue 2 12 that plays message 0x40,guess
-ST06,func_80105C14,Scene13_cue_next_unused,Unreached cue that moves straight on to the next cue,guess
+ST06,func_801054A8,Scene13_cue_2_2_unused,Unreached copy of cue 2 2 that sets slots 1 to 3 to mode 2 then hides the player,yes
+ST06,func_80105548,Scene13_cue_2_3_unused,Unreached copy of cue 2 3 that plays message 0x37,yes
+ST06,func_801055D0,Scene13_cue_2_4_unused,Unreached copy of cue 2 4 that plays message 0x38,yes
+ST06,func_80105680,Scene13_cue_2_5_unused,Unreached version of cue 2 5 with message 0x41 in place of 0x39,yes
+ST06,func_80105730,Scene13_cue_2_6_unused,Unreached version of cue 2 6 with message 0x42 in place of 0x3A,yes
+ST06,func_801057B8,Scene13_cue_2_7_unused,Unreached version of cue 2 7 with message 0x43 in place of 0x3B,yes
+ST06,func_80105840,Scene13_cue_2_8_unused,Unreached copy of cue 2 8 that turns the player and plays message 0x3C,yes
+ST06,func_801059A0,Scene13_cue_2_9_unused,Unreached copy of cue 2 9 that walks the slot 3 actor with message 0x3D,yes
+ST06,func_80105A68,Scene13_cue_2_10_unused,Unreached copy of cue 2 10 that plays message 0x3E,yes
+ST06,func_80105AF0,Scene13_cue_2_11_unused,Unreached copy of cue 2 11 that plays message 0x3F then hides the player,yes
+ST06,func_80105B8C,Scene13_cue_2_12_unused,Unreached copy of cue 2 12 that plays message 0x40,yes
+ST06,func_80105C14,Scene13_cue_next_unused,Unreached cue that moves straight on to the next cue,yes
 ST06,func_80105CE0,Scene13_cue_run,Runs the routine of the scene's current cue until the list ends,yes
 ST06,func_80106720,Scene1A_player_script_run,Runs the scene's player script and rounds the positions,yes
 ST06,func_801067BC,Scene1A_cue_0_3,Cue routine 0 part 3 of scene 0x1A: does nothing,yes
@@ -626,7 +626,7 @@ rock_neo,func_8002DD68,Model_face_color_get,Returns the first word of a 16 byte 
 rock_neo,func_8002DDA0,Model_face_corners_get,Returns the last three words of a 16 byte face record,guess
 rock_neo,func_8002DE20,Model_face_color_set,Writes the first word of a 16 byte face record,guess
 rock_neo,func_8002DE34,Model_face_corners_set,Writes the last three words of a 16 byte face record,guess
-rock_neo,func_8002DE5C,Body_draw_all,Draws the flagged records of two arrays through the body draw,guess
+rock_neo,func_8002DE5C,Body_draw_all,Draws the flagged records of two arrays through the body draw,yes
 rock_neo,func_8002DEEC,Body_draw,Draws a body part by part with a model chosen by depth,yes
 rock_neo,func_8002FA38,Obj_model_entry_set,Finds the model entry for an object and sets its model pointers,yes
 rock_neo,func_8002FBF4,Obj_free_below_load_area,Frees live objects whose model data is about to be overwritten,yes
@@ -639,4 +639,4 @@ rock_neo,func_8003F588,Pl_act_anim_36,Scene reaction that starts animation 0x36,
 rock_neo,func_80040B34,Pl_face_turn_key_try,Starts the face turn action when its key is held,yes
 rock_neo,func_80045FE4,Obj_class_of_get,Returns the pool class of the object id,yes
 rock_neo,func_80046008,Obj_class_of_get_copy,Duplicate that returns the pool class of the object id,yes
-rock_neo,func_80067E18,Sce_new_game_words_set,Sets four words of unknown use to new game values,guess
+rock_neo,func_80067E18,Sce_new_game_words_set,Sets four words of unknown use to new game values,yes

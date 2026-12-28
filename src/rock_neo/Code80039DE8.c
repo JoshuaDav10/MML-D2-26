@@ -10,7 +10,7 @@ extern s32 Camera_shot_saved_number;
    Camera_shot_end, starts no camera move. Nothing found calls it. */
 void Camera_shot_end_hold(void) {
     Camera_follow_distance = 0x200;
-    Player_work.x44C[1] = 0;
+    Player_work.camera_distance_test = 0;
     Scene_work.number = Camera_shot_saved_number;
     Scene_work.active = Camera_shot_saved_active;
 }

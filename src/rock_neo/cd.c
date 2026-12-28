@@ -26,8 +26,8 @@ extern s32 D_80098968;
 
 extern s32 Cd_ring_write_no;
 
-/* The head entry seen as bytes: p[4..7] is arg0, x8 is arg1. */
-typedef struct { u8 p[8]; s32 x8; } D_80098A84_t;
+/* The head entry seen as bytes: p[4..7] is arg0, then arg1. */
+typedef struct { u8 p[8]; s32 arg1; } D_80098A84_t;
 
 extern D_80098A84_t *Cd_queue_head;
 
@@ -121,7 +121,7 @@ void Cd_cmd_file_read(void) {
             Cd_wait_count--;
             break;
         }
-        Cd_file_read_start(*(s32 *)&Cd_queue_head->p[4], Cd_queue_head->x8);
+        Cd_file_read_start(*(s32 *)&Cd_queue_head->p[4], Cd_queue_head->arg1);
         Cd_stream_state = 0;
         Cd_wait_count = 0;
         Cd_cmd_step++;
@@ -221,7 +221,7 @@ extern void (*Cd_xa_control_tbl[])();
 /* Queue command 2, stream control: runs the routine that the head's arg1 picks
    from Cd_xa_control_tbl. */
 void Cd_cmd_xa_control(void) {
-    Cd_xa_control_tbl[Cd_queue_head->x8]();
+    Cd_xa_control_tbl[Cd_queue_head->arg1]();
 }
 
 extern s32 Cd_xa_end_sector;
@@ -263,7 +263,7 @@ void Cd_cmd_xa(void) {
 
             filter[0] = 1;
             filter[1] = *((u8 *)Cd_queue_head + 0xB) & 0x1F;
-            pos = Cd_file_tbl[*(s32 *)&Cd_queue_head->p[4]][0] + (Cd_queue_head->x8 & 0xFFFFFF);
+            pos = Cd_file_tbl[*(s32 *)&Cd_queue_head->p[4]][0] + (Cd_queue_head->arg1 & 0xFFFFFF);
             Cd_xa_end_sector = Cd_file_tbl[*(volatile s32 *)&Cd_queue_head->p[4]][0] + (*(s32 *)((u8 *)Cd_queue_head + 0xC) & 0xFFFFFF);
             CdIntToPos(pos, loc);
             Cd_command_wait(0xD, filter, &D_80098A98_b);
@@ -661,7 +661,7 @@ void Cd_cmd_seek(void) {
         }
         Cd_stream_state = 0;
         CdSyncCallback((s32)Cd_seek_callback);
-        CdIntToPos(Cd_queue_head->x8, pos);
+        CdIntToPos(Cd_queue_head->arg1, pos);
         Cd_command(0x16, pos, Cd_result);
         Cd_wait_count = 0;
         Cd_cmd_step++;

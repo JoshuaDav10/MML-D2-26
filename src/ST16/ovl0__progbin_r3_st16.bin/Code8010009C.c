@@ -4,15 +4,17 @@
 #include "rock_neo/obj_work.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/scene_work.h"
+#include "rock_neo/player_work.h"
 #include "stage_face_track.h"
 #include "stage_face_anim.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
 #include "auto_draft.h"
 
+/* The work of an area routine, as the routines here see it. */
 typedef struct EVE_WORK {
     u8  pad0[0x4];
-    u8  x4;       /* 0x04 - event step */
+    u8  step;     /* 0x04 */
 } EVE_WORK;
 
 void Sce_event_start(s32);
@@ -109,9 +111,9 @@ void Stage_event_check(void) {
 /* Routine of one area, run while no scene runs: starts scene 0x31 once. Byte 4 of
    the area work is its step. */
 void St16_area0_scene31_start(EVE_WORK *area) {
-    if (area->x4 == 0) {
+    if (area->step == 0) {
         Sce_event_start(49);
-        area->x4++;
+        area->step++;
     }
 }
 
@@ -122,9 +124,9 @@ void St16_area1_run(EVE_WORK *work) {
 /* Routine of one area, run while no scene runs: starts scene 0x32 once. Byte 4 of
    the area work is its step. */
 void St16_area2_scene32_start(EVE_WORK *area) {
-    if (area->x4 == 0) {
+    if (area->step == 0) {
         Sce_event_start(50);
-        area->x4++;
+        area->step++;
     }
 }
 
@@ -453,7 +455,7 @@ void Scene32_cue_0_0b(SCENE_WORK *scene) {
         **(s8 **)&scene->actors[1] &= ~2;
         slot = scene->actors[2];
         *(s8 *)&slot->flags &= ~2;
-        player[0] &= 0xFE;
+        ((PLAYER_WORK *)player)->flags &= 0xFE;
     }
 }
 
@@ -606,7 +608,7 @@ void Scene32_main(void *work) {
             Area_change_fade_in = 2;
             scene->active = 0;
             Game_lift_route = 0;
-            player[0] |= 1;
+            ((PLAYER_WORK *)player)->flags |= 1;
             Cd_xa_control(0, 1, 0);
             Pl_control_return(Player_work);
         }
@@ -935,17 +937,17 @@ typedef struct PosXYZ {
 
 typedef struct WORK {
     u8      pad0[0xA];
-    u8      xA;                  /* 0x00A routine/step byte */
+    u8      step;                  /* 0x00A */
     u8      padB[0xE - 0xB];
-    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      xE;                  /* 0x00E placement number that sizes the path, in units of 8 */
     u8      padF[0x14 - 0xF];
     PosXYZ  pos;                 /* 0x014 */
     s32     posFxX;              /* 0x01C 16.16 fixed-point position */
     s32     posFxY;              /* 0x020 */
     s32     posFxZ;              /* 0x024 */
     u8      pad28[0x46 - 0x28];
-    s16     x46;                 /* 0x046 */
-    s16     x48;                 /* 0x048 */
+    s16     speed_y;                 /* 0x046 */
+    s16     speed_z;                 /* 0x048 */
     u8      pad4A[0x56 - 0x4A];
     s16     angle;               /* 0x056 */
     u8      pad58[0x64 - 0x58];
@@ -953,15 +955,15 @@ typedef struct WORK {
     u8      pad66[0xA7 - 0x66];
     s8      xA7;                 /* 0x0A7 signed state flag */
     u8      padA8[0x350 - 0xA8];
-    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     turn_rate;                /* 0x350 timer of NPC_WORK; the circuit turns by it */
     s16     homeAngle;           /* 0x352 */
     PosXYZ  homePos;             /* 0x354 */
-    s16     x35C;                /* 0x35C direction flag */
-    s16     x35E;                /* 0x35E swing counter */
-    s16     x360;                /* 0x360 */
-    s16     x362;                /* 0x362 second direction flag */
-    s16     x364;                /* 0x364 */
-    s16     x366;                /* 0x366 swing limit / target step */
+    s16     back;                /* 0x35C on the way back */
+    s16     left;                /* 0x35E frames of the line left */
+    s16     side_left;                /* 0x360 */
+    s16     reversed;                /* 0x362 */
+    s16     turn_target;                /* 0x364 */
+    s16     length;                /* 0x366 frames of one side after a turn */
 } WORK;
 
 void Actor_free(void);
@@ -1009,15 +1011,9 @@ typedef struct GAME_WORK2 {
 } GAME_WORK2;
 extern GAME_WORK2 Game_work;
 
-typedef struct OFS {
-    s16 x0;
-    s16 x2;                      /* X offset */
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;                      /* Z offset */
-    s16 xC;
-    s16 xE;
+/* A 16.16 vector read as halves, as Vec_offset_by_heading writes it. */
+typedef struct {
+    s16 x_frac, x, y_frac, y, z_frac, z, w_frac, w;
 } OFS;
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
@@ -1474,9 +1470,9 @@ void Effect06_orbit_move(EFFECT06_ORBIT_WORK *piece) {
     matrix[0] = 0x1000;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, &offset, &turned);
-    M2C_FIELD(piece, s16 *, 0x1C) = ((EFFECT_WORK *)piece->owner)->x + turned.x;
-    M2C_FIELD(piece, s16 *, 0x1E) = ((EFFECT_WORK *)piece->owner)->y + turned.y;
-    M2C_FIELD(piece, s16 *, 0x20) = ((EFFECT_WORK *)piece->owner)->z + turned.z;
+    piece->x = ((EFFECT_WORK *)piece->owner)->x + turned.x;
+    piece->y = ((EFFECT_WORK *)piece->owner)->y + turned.y;
+    piece->z = ((EFFECT_WORK *)piece->owner)->z + turned.z;
 }
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
@@ -1499,19 +1495,19 @@ extern s8 Game_stage_no;
 void Effect06_glow_init(glow)
     u8 *glow;
 {
-    glow[0xE] = 0;
-    glow[0] |= 2;
+    ((EFFECT06_GLOW_WORK *)glow)->piece_timer = 0;
+    ((EFFECT06_GLOW_WORK *)glow)->flags |= 2;
     if (Game_stage_no == 0x16) {
-        *(s32 *)(glow + 0x14) = 0x3CC80027;
+        ((EFFECT06_GLOW_WORK *)glow)->sprite_word = 0x3CC80027;
     } else {
-        *(s32 *)(glow + 0x14) = 0x3C880026;
+        ((EFFECT06_GLOW_WORK *)glow)->sprite_word = 0x3C880026;
     }
-    *(s32 *)(glow + 0x18) = 0x2E808080;
-    *(s32 *)(glow + 0x38) = 0xA0000;
-    *(s16 *)(glow + 0x26) = 0;
-    *(s32 *)(glow + 0x34) = 0;
-    *(s32 *)(glow + 0x3C) = 0xFFFF0000;
-    glow[8]++;
+    ((EFFECT06_GLOW_WORK *)glow)->sprite_color = 0x2E808080;
+    ((EFFECT06_GLOW_WORK *)glow)->piece_turn_speed = 0xA0000;
+    ((EFFECT06_GLOW_WORK *)glow)->anim_frame = 0;
+    ((EFFECT06_GLOW_WORK *)glow)->size_fixed = 0;
+    ((EFFECT06_GLOW_WORK *)glow)->piece_radius_speed = 0xFFFF0000;
+    ((EFFECT06_GLOW_WORK *)glow)->mode++;
 }
 
 #include "stage_spin_frame.h"
@@ -1548,16 +1544,16 @@ void Effect06_glow_run(EFFECT06_WORK *arg) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    *(s16 *)(work + 0x1C) = turned.x + (parent->x_fixed >> 16);
-    *(s16 *)(work + 0x1E) = turned.y + (parent->y_fixed >> 16);
-    *(s16 *)(work + 0x20) = turned.z + (parent->z_fixed >> 16);
+    ((EFFECT06_GLOW_WORK *)work)->x = turned.x + (parent->x_fixed >> 16);
+    ((EFFECT06_GLOW_WORK *)work)->y = turned.y + (parent->y_fixed >> 16);
+    ((EFFECT06_GLOW_WORK *)work)->z = turned.z + (parent->z_fixed >> 16);
     if (((EFFECT06_GLOW_WORK *)work)->size_fixed < 0x900000) {
         ((EFFECT06_GLOW_WORK *)work)->size_fixed += 0x170A3;
         ((EFFECT06_GLOW_WORK *)work)->piece_turn_speed += 0x8000;
         ((EFFECT06_GLOW_WORK *)work)->piece_radius_speed -= 0x147A;
     }
     ((EFFECT06_GLOW_WORK *)work)->anim_frame = (((EFFECT06_GLOW_WORK *)work)->anim_frame + 1) & 3;
-    spin = *(s16 *)(work + 0x36);
+    spin = ((s16 *)&((EFFECT06_GLOW_WORK *)work)->size_fixed)[1];
     ((EFFECT06_GLOW_WORK *)work)->size = spin;
     work[0x22] = Effect06_glow_uv_tbl[((EFFECT06_GLOW_WORK *)work)->anim_frame].u;
     work[0x23] = Effect06_glow_uv_tbl[((EFFECT06_GLOW_WORK *)work)->anim_frame].v;
@@ -1611,15 +1607,15 @@ void Effect06_variant0_run(EFFECT06_WORK *effect) {
 void Effect06_glow2_init(glow)
     u8 *glow;
 {
-    glow[0] |= 2;
+    ((EFFECT06_WORK *)glow)->flags |= 2;
     if (Game_stage_no == 0x16) {
-        *(s32 *)(glow + 0x14) = 0x3CC80027;
+        ((EFFECT06_WORK *)glow)->sprite_word = 0x3CC80027;
     } else {
-        *(s32 *)(glow + 0x14) = 0x3C880026;
+        ((EFFECT06_WORK *)glow)->sprite_word = 0x3C880026;
     }
-    *(s32 *)(glow + 0x18) = 0x2E808080;
-    *(s16 *)(glow + 0x26) = 0;
-    glow[8]++;
+    ((EFFECT06_WORK *)glow)->sprite_color = 0x2E808080;
+    ((EFFECT06_WORK *)glow)->anim_frame = 0;
+    ((EFFECT06_WORK *)glow)->mode++;
 }
 
 #include "stage_glow_frame.h"
@@ -1649,9 +1645,9 @@ void Effect06_glow2_run(EFFECT06_WORK *glow) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    M2C_FIELD(glow, s16 *, 0x1C) = turned.x + (parent->x_fixed >> 16);
-    M2C_FIELD(glow, s16 *, 0x1E) = turned.y + (parent->y_fixed >> 16);
-    M2C_FIELD(glow, s16 *, 0x20) = turned.z + (parent->z_fixed >> 16);
+    glow->x = turned.x + (parent->x_fixed >> 16);
+    glow->y = turned.y + (parent->y_fixed >> 16);
+    glow->z = turned.z + (parent->z_fixed >> 16);
     (glow->anim_frame)++;
     if (glow->anim_frame == 4) {
         glow->anim_frame = 0;
@@ -1751,9 +1747,9 @@ void Effect06_flash_spawn(EFFECT06_WORK *emitter) {
         piece->size = 0x90;
         piece->tex_u = 0xA0;
         piece->tex_v = 0x20;
-        M2C_FIELD(piece, s16 *, 0x1C) = turned.x + (parent->x_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x1E) = turned.y + (parent->y_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x20) = turned.z + (parent->z_fixed >> 16);
+        piece->x = turned.x + (parent->x_fixed >> 16);
+        piece->y = turned.y + (parent->y_fixed >> 16);
+        piece->z = turned.z + (parent->z_fixed >> 16);
         piece->sprite_color = 0x2E808080;
     }
     piece = Effect_alloc();
@@ -1773,9 +1769,9 @@ void Effect06_flash_spawn(EFFECT06_WORK *emitter) {
         piece->size = 0x24;
         piece->tex_u = 0xA0;
         piece->tex_v = 0x20;
-        M2C_FIELD(piece, s16 *, 0x1C) = turned.x + (parent->x_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x1E) = turned.y + (parent->y_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x20) = turned.z + (parent->z_fixed >> 16);
+        piece->x = turned.x + (parent->x_fixed >> 16);
+        piece->y = turned.y + (parent->y_fixed >> 16);
+        piece->z = turned.z + (parent->z_fixed >> 16);
         piece->sprite_color = 0x2E808080;
     }
 }

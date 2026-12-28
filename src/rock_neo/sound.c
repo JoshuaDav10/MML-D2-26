@@ -563,7 +563,7 @@ void Sound_volume_pan(void *request, u16 volume, s16 *outLeft, s16 *outRight, s1
             *left = level;
             *right = level * (u16)(source->pan + 0x80) / 128;
         }
-        if (Game_work[0x58] != 0) {
+        if (Game_work[0x58] != 0 /* mono */) {
             if (*left > *right) {
                 *right = *left;
             } else {
@@ -579,8 +579,8 @@ void Sound_volume_pan(void *request, u16 volume, s16 *outLeft, s16 *outRight, s1
             *left = level;
             return;
         }
-        angle = (*(s16 *)(p_Player_work + 0x56)
-                 - Vec_heading_coords(*(s16 *)(p_Player_work + 0x14), *(s16 *)(p_Player_work + 0x18),
+        angle = (((PLAYER_WORK *)p_Player_work)->heading
+                 - Vec_heading_coords(((PLAYER_WORK *)p_Player_work)->x, ((PLAYER_WORK *)p_Player_work)->z,
                                  source->pan, source->away));
         angle &= 0xFFF;
         gain = (ccos(angle) << 7) >> 12;
@@ -594,7 +594,7 @@ void Sound_volume_pan(void *request, u16 volume, s16 *outLeft, s16 *outRight, s1
             *left = level * gain / 128;
             *right = level;
         }
-        if (Game_work[0x58] != 0) {
+        if (Game_work[0x58] != 0 /* mono */) {
             if (*left > *right) {
                 *right = *left;
             } else {
@@ -605,10 +605,10 @@ void Sound_volume_pan(void *request, u16 volume, s16 *outLeft, s16 *outRight, s1
         *right = *right * (0x1388 - distance) / 0x1388;
         break;
     }
-    *left = *left * *(s16 *)(Sound_work + 8) / 127;
-    *right = *right * *(s16 *)(Sound_work + 8) / 127;
-    *left = *left * *(s16 *)(Sound_work + 0x10) / 127;
-    *right = *right * *(s16 *)(Sound_work + 0x10) / 127;
+    *left = *left * *(s16 *)&((SOUND_STATE *)Sound_work)->effect_volume / 127;
+    *right = *right * *(s16 *)&((SOUND_STATE *)Sound_work)->effect_volume / 127;
+    *left = *left * *(s16 *)&((SOUND_STATE *)Sound_work)->effect_fade / 127;
+    *right = *right * *(s16 *)&((SOUND_STATE *)Sound_work)->effect_fade / 127;
 #undef source
 #undef left
 #undef right

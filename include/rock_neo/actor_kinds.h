@@ -90,11 +90,12 @@ typedef struct ACTOR00_WORK {
 typedef struct ACTOR00_R1_STATE {
     u16 work_flags;                      /* 0x348: Bit 1 action done, 2 hit sphere on, 4 takes hits, 8 may react to a hit, 0x10 sees the player */
     u16 random;                          /* 0x34A: Random number drawn each frame */
-    u8 x34C[0x352 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; not read by this routine */
+    u16 unk_350;                         /* 0x350: set to 0 at the start; not read by this routine */
     s16 damage_sum;                      /* 0x352: Hit damage added up toward a knock-away */
     u8 x354[0x35C - 0x354];
     s32 hit_word;                        /* 0x35C: Reply of the body hit sphere with damage in the low 24 bits */
-    u8 x360[0x364 - 0x360];
+    u32 unk_360;                         /* 0x360: set to 0 at the start; nothing found that reads it */
     s16 hit_from_x;                      /* 0x364: First value of the place the hit came from */
     s16 hit_from_y;                      /* 0x366: Second value of the place the hit came from */
     u8 x368[0x36C - 0x368];
@@ -455,11 +456,12 @@ typedef struct ACTOR00_R5_WORK {
 typedef struct ACTOR00_R6_STATE {
     u16 work_flags;                      /* 0x348: Work flags: 1 action done and 4 takes hits and 8 may react to a hit */
     u16 random;                          /* 0x34A: New random number each frame */
-    u8 x34C[0x352 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; not read by this routine */
+    u16 unk_350;                         /* 0x350: set to 0 at the start; not read by this routine */
     s16 damage_sum;                      /* 0x352: Damage added up toward a knock-away */
     u8 x354[0x35C - 0x354];
     s32 hit_word;                        /* 0x35C: Hit reply with damage in the low 24 bits */
-    u8 x360[0x364 - 0x360];
+    u32 unk_360;                         /* 0x360: set to 0 at the start; nothing found that reads it */
     u8 *held_shot;                       /* 0x364: Shot the actor brings out */
     u8 *owner;                           /* 0x368: Object that made the actor use a shot and is told when it is done */
     u8 sight_probe;                      /* 0x36C: Start of the sight probe record */
@@ -601,11 +603,12 @@ typedef struct ACTOR00_R6_CARRIER_WORK {
     u8 x32A[0x32C - 0x32A];
     s16 back_timer;                      /* 0x32C: Frames of the hurt reaction before the held shot is released */
     s16 retreat_timer;                   /* 0x32E: Frames left backing off before the held shot is freed */
-    u8 x330[0x332 - 0x330];
+    u16 unk_330;                         /* 0x330: set to 0 at the start; nothing found that reads it */
     s16 damage_total;                    /* 0x332: Damage added up toward the hurt action in the shot-carrying variant */
     u8 x334[0x33C - 0x334];
     s32 carrier_hit_word;                /* 0x33C: Hit word of the shot-carrying variant with damage in the low 24 bits */
-    u8 x340[0x348 - 0x340];
+    u32 unk_340;                         /* 0x340: set to 0 at the start; nothing found that reads it */
+    u8 x344[0x348 - 0x344];
     ACTOR00_R6_CARRIER_STATE state;      /* 0x348 */
 } ACTOR00_R6_CARRIER_WORK;
 
@@ -746,13 +749,17 @@ typedef struct ACTOR02_STATE {
     s16 damage_sum;                      /* 0x332: Recent damage added up toward a stagger */
     u8 x334[0x33C - 0x334];
     u32 hit_word;                        /* 0x33C: Hit reply with damage in the low 24 bits */
-    u8 x340[0x344 - 0x340];
+    u32 unk_340;                         /* 0x340: set to 0 at the start; nothing found that reads it */
     s16 hit_vector[3];                   /* 0x344: Contact point or direction of the hit */
     u16 hit_flags;                       /* 0x34A: Bit 0 says the hit vector is a contact point */
     u8 sight_probe;                      /* 0x34C: Start of the sight probe record */
-    u8 x34D[0x360 - 0x34D];
+    u8 x34D[0x35C - 0x34D];
+    s16 unk_35C;                         /* 0x35C: set to 0 at the start; nothing found that reads it */
+    s16 unk_35E;                         /* 0x35E: set to 0 at the start; nothing found that reads it */
     s16 death_fuse;                      /* 0x360: Frames from death to the explosion */
-    u8 x362[0x368 - 0x362];
+    u8 x362[0x364 - 0x362];
+    s16 unk_364;                         /* 0x364: set to 0 at the start; nothing found that reads it */
+    u8 x366[0x368 - 0x366];
     u8 *owner;                           /* 0x368: Object that owns this actor */
     u8 *part_first;                      /* 0x36C: First of the owner's two parts */
     u8 *part_second;                     /* 0x370: Second of the owner's two parts */
@@ -824,16 +831,19 @@ typedef struct ACTOR03_STATE {
     s16 hit_point[3];                    /* 0x334: Centre of the body hit sphere */
     u8 x33A[0x33C - 0x33A];
     u32 hit_word;                        /* 0x33C: Hit reply with damage in the low 24 bits */
-    u8 x340[0x34C - 0x340];
+    u32 unk_340;                         /* 0x340: set to 0 at the start; nothing found that reads it */
+    u8 x344[0x34C - 0x344];
     u8 sight_probe;                      /* 0x34C: Start of the sight probe record */
     u8 x34D[0x35C - 0x34D];
     s16 shoot_rest;                      /* 0x35C: Frames before it may shoot again */
     s16 near_wait;                       /* 0x35E: Frames before the close attack may start again */
     s16 death_fuse;                      /* 0x360: Frames from death to the blast */
     u16 wake_flag;                       /* 0x362: Story flag that wakes a waiting actor */
-    u8 x364[0x36C - 0x364];
+    u8 x364[0x368 - 0x364];
+    u32 unk_368;                         /* 0x368: set to 0 at the start; nothing found that reads it */
     s16 turn_step;                       /* 0x36C: Turn applied this frame */
-    u8 x36E[0x374 - 0x36E];
+    u8 x36E[0x370 - 0x36E];
+    u32 unk_370;                         /* 0x370: set to 0 at the start; nothing found that reads it */
     u8 *spawned_shot;                    /* 0x374: Shot the actor last fired */
 } ACTOR03_STATE;
 
@@ -1221,7 +1231,7 @@ typedef struct ACTOR08_WORK {
     s16 turn_a, turn_b;                  /* 0x64 */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
-    u8 x70[0x74 - 0x70];
+    s32 unk_70;                          /* 0x70: set to 0 at the start; nothing found that reads it */
     s8 airborne;                         /* 0x74 */
     u8 x75[0x78 - 0x75];
     void *body_box;                      /* 0x78 */
@@ -1248,7 +1258,8 @@ typedef struct ACTOR09_R4_STATE {
     u16 action_flags;                    /* 0x348: Bit 1 says the action is done and bit 2 that the actor may be examined */
     u16 random_value;                    /* 0x34A: Random bits that set the length of the next wait while talking */
     s16 anim_timer;                      /* 0x34C: Frames left before the next talking animation */
-    u8 x34E[0x354 - 0x34E];
+    u8 x34E[0x350 - 0x34E];
+    u32 unk_350;                         /* 0x350: set to 0 at the start; nothing found that reads it */
     s16 face_point[3];                   /* 0x354: Point ahead of the start that the actor turns to face */
 } ACTOR09_R4_STATE;
 
@@ -1608,9 +1619,17 @@ typedef struct ACTOR0E_STATE {
     s16 countdown_timer;                 /* 0x332: Counted down each frame of play mode */
     u8 x334[0x33C - 0x334];
     u32 hit_word;                        /* 0x33C: Hit reply with damage in the low 24 bits */
-    u8 x340[0x36E - 0x340];
+    u32 unk_340;                         /* 0x340: set to 0 at the start; nothing found that reads it */
+    u8 x344[0x350 - 0x344];
+    u32 unk_350;                         /* 0x350: set to 0 at the start; nothing found that reads it */
+    u8 x354[0x35C - 0x354];
+    u32 unk_35C;                         /* 0x35C: set to 0 at the start; nothing found that reads it */
+    u32 unk_360;                         /* 0x360: set to 0 at the start; nothing found that reads it */
+    u32 unk_364;                         /* 0x364: set to 0 at the start; nothing found that reads it */
+    u32 unk_368;                         /* 0x368: set to 0 at the start; nothing found that reads it */
+    u16 unk_36C;                         /* 0x36C: set to 0 at the start; nothing found that reads it */
     u16 spin_angle;                      /* 0x36E: Angle added to the heading to aim effects and shots */
-    u8 x370[0x374 - 0x370];
+    u32 unk_370;                         /* 0x370: set to 0 at the start; nothing found that reads it */
     u8 *turret;                          /* 0x374: Second actor made at init */
     u8 *effect_first;                    /* 0x378: First effect of this actor */
     u8 *effect_second;                   /* 0x37C: Second effect of this actor */
@@ -1727,7 +1746,11 @@ typedef struct ACTOR0F_R2_WORK {
 } ACTOR0F_R2_WORK;
 
 typedef struct ACTOR10_STATE {
-    u8 x348[0x360 - 0x348];
+    s32 unk_348;                         /* 0x348: set to 0 at the start; nothing found that reads it */
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    s32 unk_350;                         /* 0x350: set to 0 at the start; nothing found that reads it */
+    s32 unk_354;                         /* 0x354: set to 0x80 at the start; nothing found that reads it */
+    u8 x358[0x360 - 0x358];
     s16 spin_x;                          /* 0x360: Turn added to the rotation each frame (x) */
     s16 spin_y;                          /* 0x362: Turn added to the rotation each frame (y) */
     s16 spin_z;                          /* 0x364: Turn added to the rotation each frame (z) */
@@ -1946,9 +1969,12 @@ typedef struct ACTOR13_R1_STATE {
     u16 act_flags;                       /* 0x348: Bits for action done and hit sphere on and player in zone and zone empty */
     s16 random;                          /* 0x34A: New random number each frame */
     s16 wait_timer;                      /* 0x34C: Frames until the next message or effect */
-    u8 x34E[0x35C - 0x34E];
+    u8 x34E[0x350 - 0x34E];
+    s32 unk_350;                         /* 0x350: set to 0 at the start; nothing found that reads it */
+    u8 x354[0x35C - 0x354];
     s32 hit_word;                        /* 0x35C: Hits received by the hit sphere */
-    u8 x360[0x37C - 0x360];
+    s32 unk_360;                         /* 0x360: set to 0 at the start; nothing found that reads it */
+    u8 x364[0x37C - 0x364];
     s16 walk_target_x;                   /* 0x37C: X of the point the leave action walks to */
     s16 walk_target_y;                   /* 0x37E: Y of the point the leave action walks to */
     s16 walk_target_z;                   /* 0x380: Z of the point the leave action walks to */
@@ -2385,11 +2411,12 @@ typedef struct ACTOR19_STATE {
     s16 hit_sphere_z;                    /* 0x358: Centre of the hit sphere (z) */
     u8 x35A[0x35C - 0x35A];
     u32 hit_word;                        /* 0x35C: Hit flags and damage received by the hit sphere */
-    u8 x360[0x364 - 0x360];
+    u32 unk_360;                         /* 0x360: set to 0 at the start; nothing found that reads it */
     s16 hit_point[3];                    /* 0x364: Point or direction of the hit taken */
     u16 hit_point_is_pos;                /* 0x36A: Bit 0 set means the hit point is a position */
     u8 sight_probe[16];                  /* 0x36C: Work area of the sight probe */
     u16 story_flag;                      /* 0x37C: Story flag that reveals the hidden actor */
+    s16 unk_37E;                         /* 0x37E: set to 4 at the start; nothing found that reads it */
 } ACTOR19_STATE;
 
 typedef struct ACTOR19_WORK {
@@ -2454,7 +2481,10 @@ typedef struct ACTOR1A_STATE {
     s16 rider_wait;                      /* 0x32E: Frames before the rider may be sent up to throw again */
     s16 anim_start;                      /* 0x330: Start step cleared when an action begins */
     s16 fire_delay;                      /* 0x332: Frames before it may fire again */
-    u8 x334[0x35C - 0x334];
+    u8 x334[0x33C - 0x334];
+    s32 unk_33C;                         /* 0x33C: set to 0 at the start; nothing found that reads it */
+    s32 unk_340;                         /* 0x340: set to 0 at the start; nothing found that reads it */
+    u8 x344[0x35C - 0x344];
     u8 *base;                            /* 0x35C: Object this actor rides */
     s16 aim_timer;                       /* 0x360: Counts down from 7 once aiming starts */
     u8 x362[0x364 - 0x362];
@@ -2462,9 +2492,9 @@ typedef struct ACTOR1A_STATE {
     s16 left_arm_pitch;                  /* 0x368: Pitch of the left arm */
     s16 right_arm_pitch;                 /* 0x36A: Pitch of the right arm */
     u8 *rider;                           /* 0x36C: Actor that rides inside */
-    u8 x370[0x374 - 0x370];
+    s32 unk_370;                         /* 0x370: set to 0 at the start; nothing found that reads it */
     u8 *blast;                           /* 0x374: Blast effect made when destroyed */
-    u8 x378[0x37C - 0x378];
+    s32 unk_378;                         /* 0x378: set to 0 at the start; nothing found that reads it */
     u8 *target;                          /* 0x37C: Object it aims at which is the player */
 } ACTOR1A_STATE;
 
@@ -2724,7 +2754,8 @@ typedef struct ACTOR1F_STATE {
     s16 hit_z;                           /* 0x358: Centre of the hit sphere (z) */
     u8 x35A[0x35C - 0x35A];
     s32 hit_word;                        /* 0x35C: Hit taken this frame with damage in the low 24 bits */
-    u8 x360[0x36C - 0x360];
+    s32 unk_360;                         /* 0x360: set to 0 at the start; nothing found that reads it */
+    u8 x364[0x36C - 0x364];
     u8 sight_probe[16];                  /* 0x36C: Work area of the sight probe */
     s32 model_scale_x;                   /* 0x37C: Model scale factor (x) */
     s32 model_scale_y;                   /* 0x380: Model scale factor (y) */
@@ -2798,7 +2829,10 @@ typedef struct ACTOR20_STATE {
     s16 hit_center[3];                   /* 0x338: Centre of the hit sphere */
     u8 x33E[0x340 - 0x33E];
     s32 hit_word;                        /* 0x340: Reply of the hit sphere with damage in the low 24 bits */
-    u8 x344[0x360 - 0x344];
+    u32 unk_344;                         /* 0x344: set to 0 at the start; nothing found that reads it */
+    u8 x348[0x354 - 0x348];
+    u32 unk_354;                         /* 0x354: set to 0 at the start; nothing found that reads it */
+    u8 x358[0x360 - 0x358];
     u16 joint_yaw_a;                     /* 0x360: First spun joint angle */
     u16 joint_yaw_b;                     /* 0x362: Second spun joint angle */
     u8 x364[0x365 - 0x364];
@@ -2874,11 +2908,15 @@ typedef struct ACTOR23_STATE {
     s16 hit_center[3];                   /* 0x338: Centre of the body hit sphere */
     u8 x33E[0x340 - 0x33E];
     s32 hit_word;                        /* 0x340: Hits on its sphere with damage in the low 24 bits */
-    u8 x344[0x360 - 0x344];
+    u32 unk_344;                         /* 0x344: set to 0 at the start; nothing found that reads it */
+    u8 x348[0x354 - 0x348];
+    u32 unk_354;                         /* 0x354: set to 0 at the start; nothing found that reads it */
+    u8 x358[0x360 - 0x358];
     s32 player_dist_root;                /* 0x360: Square root of the squared distance to the player */
     u8 *path;                            /* 0x364: Flight path with two ends and eight stops */
     u8 x368[0x36A - 0x368];
     u8 path_side;                        /* 0x36A: Which end of the path it flies from */
+    u8 unk_36B;                          /* 0x36B: set to 0 at the start; nothing found that reads it */
 } ACTOR23_STATE;
 
 typedef struct ACTOR23_WORK {
@@ -2992,7 +3030,8 @@ typedef struct ACTOR24_R1_WORK {
     u8 x160[0x348 - 0x160];
     u16 act_flags;                       /* 0x348: Bit 0 sends it back to action 0 */
     s16 random;                          /* 0x34A: New random number each frame */
-    u8 x34C[0x354 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    u8 x350[0x354 - 0x350];
     s16 walk_target_x;                   /* 0x354: X of the point it walks to */
     s16 walk_target_y;                   /* 0x356: Y of the point it walks to */
     s16 walk_target_z;                   /* 0x358: Z of the point it walks to */
@@ -3001,7 +3040,8 @@ typedef struct ACTOR24_R1_WORK {
 typedef struct ACTOR24_R2_STATE {
     u16 act_flags;                       /* 0x348: Bit 0 sends it back to action 0 */
     u16 random;                          /* 0x34A: New random number each frame */
-    u8 x34C[0x352 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    u8 x350[0x352 - 0x350];
     u16 head_yaw;                        /* 0x352: Angle of the joint turned toward the player */
     s16 ahead_x;                         /* 0x354: X of the point kept ahead at set up */
     s16 ahead_y;                         /* 0x356: Y of the point kept ahead at set up */
@@ -3110,7 +3150,8 @@ typedef struct ACTOR24_R3_WORK {
     u8 x160[0x348 - 0x160];
     u16 act_flags;                       /* 0x348: Bit 0 restarts the action and bit 1 answers examine */
     u16 random;                          /* 0x34A: New random number each frame */
-    u8 x34C[0x352 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    u8 x350[0x352 - 0x350];
     u16 head_yaw;                        /* 0x352: Extra angle given to the model build */
     s16 ahead_x;                         /* 0x354: X of the point kept ahead at set up */
     s16 ahead_y;                         /* 0x356: Y of the point kept ahead at set up */
@@ -3167,7 +3208,8 @@ typedef struct ACTOR24_R5_WORK {
 typedef struct ACTOR25_R1_STATE {
     u16 state_flags;                     /* 0x348: Bit 0 restarts the step */
     s16 random;                          /* 0x34A: New random number each frame */
-    u8 x34C[0x354 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    u8 x350[0x354 - 0x350];
     s16 target_x;                        /* 0x354: X of the point it walks or turns to */
     s16 target_y;                        /* 0x356: Y of the point it walks or turns to */
     s16 target_z;                        /* 0x358: Z of the point it walks or turns to */
@@ -3425,7 +3467,8 @@ typedef struct ACTOR25_R5_WORK {
 typedef struct ACTOR26_R1_STATE {
     u16 work_flags;                      /* 0x348: Behaviour flag bits; bit 0 reports the action done */
     s16 random;                          /* 0x34A: Random number drawn each frame */
-    u8 x34C[0x354 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    u8 x350[0x354 - 0x350];
     s16 target_x;                        /* 0x354: X of the point turned or walked to */
     s16 target_y;                        /* 0x356: Y of the point turned or walked to */
     s16 target_z;                        /* 0x358: Z of the point turned or walked to */
@@ -3790,7 +3833,8 @@ typedef struct ACTOR2A_WORK {
     u8 start_step;                       /* 0xB: Counts the steps of taking control at the start of the scene */
     s8 jump_stage;                       /* 0xC: Stage of the jumping action */
     s8 anim_index;                       /* 0xD: Number of the idle or scene animation being played */
-    u8 xE, xF;                           /* 0xE */
+    u8 anim_count;                       /* 0xE: Frames counted in the current animation */
+    u8 act_count;                        /* 0xF: guess: counter of the current action */
     void *examine_box;                   /* 0x10 */
     s16 x, y, z;                         /* 0x14 */
     u8 x1A[0x1C - 0x1A];
@@ -4023,7 +4067,7 @@ typedef struct ACTOR2E_STATE {
     s16 start_z;                         /* 0x2CC: Where it shot from on z */
     u8 x2CE[0x2D0 - 0x2CE];
     s32 hit_word;                        /* 0x2D0: Hit word of the head sphere */
-    u8 x2D4[0x2D8 - 0x2D4];
+    s32 unk_2D4;                         /* 0x2D4: set to 0 at the start; nothing found that reads it */
     s32 segment_mask;                    /* 0x2D8: One bit for each live segment */
     s32 reach_steps;                     /* 0x2DC: Length reached in half steps */
 } ACTOR2E_STATE;
@@ -4226,7 +4270,8 @@ typedef struct ACTOR31_WORK {
     u8 x160[0x348 - 0x160];
     u16 work_flags;                      /* 0x348: Bit 1 says the action is done */
     s16 random;                          /* 0x34A: New random number each frame */
-    u8 x34C[0x354 - 0x34C];
+    s32 unk_34C;                         /* 0x34C: set to 0 at the start; nothing found that reads it */
+    u8 x350[0x354 - 0x350];
     s16 ahead_point[3];                  /* 0x354: Point kept 0x100 ahead of the actor */
 } ACTOR31_WORK;
 
@@ -4485,18 +4530,19 @@ typedef struct ACTOR32_R4_WORK {
 typedef struct ACTOR33_STATE {
     u8 x2E8[0x2F0 - 0x2E8];
     s32 hit_word;                        /* 0x2F0: Hit word of the hit sphere */
-    u8 x2F4[0x300 - 0x2F4];
+    s32 unk_2F4;                         /* 0x2F4: set to 0 at the start; nothing found that reads it */
+    u8 x2F8[0x300 - 0x2F8];
     u8 sight_probe[16];                  /* 0x300: Work area of the sight probe */
     s16 view_shifts[3];                  /* 0x310: View cone settings for the bearing test */
     u8 x316[0x318 - 0x316];
     s32 aim_fixed[3];                    /* 0x318: Fixed point output of the bearing test and aim target */
     u8 x324[0x328 - 0x324];
     s16 damage_pile;                     /* 0x328: Damage added up toward the hurt action */
-    u8 x32A[0x32C - 0x32A];
+    s16 unk_32A;                         /* 0x32A: set to 0 at the start; nothing found that reads it */
     s16 turret_yaw;                      /* 0x32C: Turret heading relative to the body */
     s16 action_timer;                    /* 0x32E: Frames left for the running action */
     s8 tread_sound_wait;                 /* 0x330: Frames until the tread sound repeats */
-    u8 x331[0x332 - 0x331];
+    u8 unk_331;                          /* 0x331: set to 0 at the start; nothing found that reads it */
     u8 body_flags;                       /* 0x332: Bits for hurt and alive and player in sight */
     u8 slide_timer;                      /* 0x333: Frames left of the hurt slide */
     u8 saved_action;                     /* 0x334: Action to return to after the cannon */
@@ -4632,7 +4678,7 @@ typedef struct ACTOR35_WORK {
     s16 joint_z;                         /* 0x184: Z of the first model joint */
     u8 x186[0x308 - 0x186];
     u16 state_flags;                     /* 0x308: State bits of the object or the trap */
-    u8 x30A[0x30C - 0x30A];
+    s16 unk_30A;                         /* 0x30A: set to 0 at the start and to 10 by a damaging hit; nothing found that reads it */
     s32 attack;                          /* 0x30C: Attack word of the hit sphere */
     s16 sphere_x;                        /* 0x310: X of the hit sphere */
     s16 sphere_y;                        /* 0x312: Y of the hit sphere */
@@ -4694,7 +4740,8 @@ typedef struct ACTOR37_WORK {
     s8 tint_red;                         /* 0x64: Red level used to fade the colour */
     s8 tint_green;                       /* 0x65: Green level used to fade the colour */
     s8 tint_blue;                        /* 0x66: Blue level used to fade the colour */
-    u8 x67[0x6E - 0x67];
+    u8 unk_67;                           /* 0x67: set to 0 at the start; nothing found that reads it */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x73 - 0x70];
     u8 attack;                           /* 0x73: Attack value of the body hit sphere */
@@ -4785,15 +4832,20 @@ typedef struct ACTOR39_R1_WORK {
 
 typedef struct ACTOR3B_STATE {
     s16 sphere_pos[3];                   /* 0x308: Position given to the hit sphere */
-    u8 x30E[0x320 - 0x30E];
+    u8 x30E[0x310 - 0x30E];
+    s32 unk_310;                         /* 0x310: set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built */
+    s32 unk_314;                         /* 0x314: set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built */
+    s32 unk_318;                         /* 0x318: set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built */
+    s32 unk_31C;                         /* 0x31C: set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built */
     s16 turret_pitch;                    /* 0x320: First of the turret angles */
     s16 turret_yaw;                      /* 0x322: Turret heading relative to the body */
     s16 turret_roll;                     /* 0x324: Third of the turret angles */
     u8 x326[0x328 - 0x326];
     s16 gun_pitch;                       /* 0x328: Pitch of the gun */
-    u8 x32A[0x330 - 0x32A];
+    u8 x32A[0x32C - 0x32A];
+    s32 unk_32C;                         /* 0x32C: set to 0 at the start; nothing found that reads it */
     s32 hit_word;                        /* 0x330: Hit received this frame with the damage in the low 24 bits */
-    u8 x334[0x338 - 0x334];
+    s32 unk_334;                         /* 0x334: set to 0 at the start; nothing found that reads it */
     u8 sight_probe[16];                  /* 0x338: Work area of the sight probe */
     s32 aim_distance;                    /* 0x348: Player distance when the gun pitch was last worked out */
     s16 view_shifts[3];                  /* 0x34C: View cone settings for the bearing test */
@@ -4991,9 +5043,9 @@ typedef struct ACTOR3E_WORK {
     s32 map_bits;                        /* 0x35C: Bit 1 is a wall and bit 2 is on the floor */
     s16 sphere_pos[4];                   /* 0x360: Centre of the hit sphere */
     s32 hit_word;                        /* 0x368: Hit word of its sphere */
-    u8 x36C[0x370 - 0x36C];
+    s32 unk_36C;                         /* 0x36C: set to 0 at the start; nothing found that reads it */
     s32 attack_word;                     /* 0x370: Attack of its sphere and 0 while not attacking */
-    u8 x374[0x376 - 0x374];
+    u16 fly_speed;                       /* 0x374: Speed picked from the table on the rise and used when it flies */
     u16 wait_timer;                      /* 0x376: Countdown of the waiting action */
     u16 fly_timer;                       /* 0x378: Countdown of the flying and chasing actions */
 } ACTOR3E_WORK;
@@ -5058,14 +5110,17 @@ typedef struct ACTOR40_STATE {
     s16 gun_life[2];                     /* 0x32C: Life of the two guns */
     s16 gun_pitch[2];                    /* 0x330: Aim pitch of the two guns */
     s16 attack_timer;                    /* 0x334: Countdown before the next attack stage */
-    u8 x336[0x344 - 0x336];
+    s16 unk_336;                         /* 0x336: set to 0 at the start; nothing found that reads it */
+    s16 unk_338;                         /* 0x338: set to 0 at the start; nothing found that reads it */
+    s16 unk_33A;                         /* 0x33A: set to 0 at the start; nothing found that reads it */
+    u8 x33C[0x344 - 0x33C];
     u16 gun_timer;                       /* 0x344: Frames until the next volley */
     s16 random;                          /* 0x346: Random number drawn each frame */
     u8 x348[0x349 - 0x348];
     u8 homing_step;                      /* 0x349: Entry of the homing attack table */
     u8 homing_phase;                     /* 0x34A: Progress within the homing attack step */
     u8 gun_step;                         /* 0x34B: Entry of the gun table */
-    u8 x34C[0x34D - 0x34C];
+    u8 unk_34C;                          /* 0x34C: set to 0 at the start; nothing found that reads it */
     u8 work_flags;                       /* 0x34D: Bits for held shot and gun started and action table skipped */
     u8 release_timer;                    /* 0x34E: Frames before a ready shot is released */
     u8 volley_count;                     /* 0x34F: Volleys fired so far */
@@ -5128,7 +5183,9 @@ typedef struct ACTOR40_WORK {
 } ACTOR40_WORK;
 
 typedef struct ACTOR41_STATE {
-    u8 x2E8[0x2F4 - 0x2E8];
+    s32 unk_2E8;                         /* 0x2E8: set to 0 at the start; nothing found that reads it */
+    s32 unk_2EC;                         /* 0x2EC: set to 0 at the start; nothing found that reads it */
+    s32 unk_2F0;                         /* 0x2F0: set to 0 at the start; nothing found that reads it */
     s32 scratch_fixed[3];                /* 0x2F4: Fixed point scratch for aim tests and scale */
     u8 x300[0x30C - 0x300];
     s16 scratch_vector[3];               /* 0x30C: Scratch for route target and angles and offsets */
@@ -5147,7 +5204,8 @@ typedef struct ACTOR41_STATE {
     u8 x34C[0x350 - 0x34C];
     s16 left_gun_yaw;                    /* 0x350: Turn of the first gun from the heading */
     s16 right_gun_yaw;                   /* 0x352: Turn of the second gun from the heading */
-    u8 x354[0x358 - 0x354];
+    s16 unk_354;                         /* 0x354: set to 0 and then 0xF0 at the start; nothing found that reads it */
+    s16 unk_356;                         /* 0x356: set to 0 and then 0x68 at the start; nothing found that reads it */
     s16 left_gun_life;                   /* 0x358: Life of the first gun */
     s16 right_gun_life;                  /* 0x35A: Life of the second gun */
     s16 shot_delay;                      /* 0x35C: Uses of action 7 left before it fires again */
@@ -5283,13 +5341,13 @@ typedef struct ACTOR43_STATE {
     s16 guard_damage_sum;                /* 0x35E: Front sphere damage added up toward the guard limit */
     u8 x360[0x368 - 0x360];
     s32 hit_word;                        /* 0x368: Hit word of the body hit sphere */
-    u8 x36C[0x370 - 0x36C];
+    s32 unk_36C;                         /* 0x36C: set to 0 at the start; nothing found that reads it */
     s16 hit_from_x;                      /* 0x370: Source point of the body hit (x) */
     s16 hit_from_y;                      /* 0x372: Source point of the body hit (y) */
     s16 hit_from_z;                      /* 0x374: Source point of the body hit (z) */
     u8 x376[0x378 - 0x376];
     s32 front_hit_word;                  /* 0x378: Hit word of the front hit sphere */
-    u8 x37C[0x380 - 0x37C];
+    s32 unk_37C;                         /* 0x37C: set to 0 at the start; nothing found that reads it */
     s16 front_hit_from_x;                /* 0x380: Source point of the front hit (x) */
     s16 front_hit_from_y;                /* 0x382: Source point of the front hit (y) */
     s16 front_hit_from_z;                /* 0x384: Source point of the front hit (z) */
@@ -5326,7 +5384,8 @@ typedef struct ACTOR43_WORK {
     s16 life;                            /* 0x6E */
     u8 x70[0x74 - 0x70];
     s8 airborne;                         /* 0x74 */
-    u8 x75[0x78 - 0x75];
+    u8 unk_75;                           /* 0x75: set to 0 at the start; nothing found that reads it */
+    u8 x76[0x78 - 0x76];
     void *body_box;                      /* 0x78 */
     u8 x7C[0x80 - 0x7C];
     u32 player_dist;                     /* 0x80 */
@@ -5452,7 +5511,7 @@ typedef struct ACTOR4A_R1_WORK {
     s16 turn_a, turn_b;                  /* 0x64 */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
-    u8 x70[0x74 - 0x70];
+    s32 unk_70;                          /* 0x70: set to 0 at the start; nothing found that reads it */
     s8 airborne;                         /* 0x74 */
     u8 x75[0x78 - 0x75];
     void *body_box;                      /* 0x78 */
@@ -5471,7 +5530,9 @@ typedef struct ACTOR4A_R1_WORK {
     s16 life_max, life_before;           /* 0xB0 */
     u8 xB4[0x158 - 0xB4];
     s16 scale_x, scale_y, scale_z, color; /* 0x158 */
-    u8 x160[0x358 - 0x160];
+    u8 x160[0x348 - 0x160];
+    s32 unk_348;                         /* 0x348: set to 0 at the start; nothing found that reads it */
+    u8 x34C[0x358 - 0x34C];
     u8 table_anim;                       /* 0x358: Animation of the current table entry */
     u8 anim_timer;                       /* 0x359: Frames left of the current table entry */
     u8 anim_index;                       /* 0x35A: Entry of the animation table */
@@ -5503,7 +5564,7 @@ typedef struct ACTOR4A_R2_WORK {
     s16 turn_a, turn_b;                  /* 0x64 */
     u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
-    u8 x70[0x74 - 0x70];
+    s32 unk_70;                          /* 0x70: set to 0 at the start; nothing found that reads it */
     s8 airborne;                         /* 0x74 */
     u8 x75[0x78 - 0x75];
     void *body_box;                      /* 0x78 */
@@ -5544,7 +5605,8 @@ typedef struct ACTOR4B_STATE {
 typedef struct ACTOR4B_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
-    u8 mode, act, step, xB;              /* 0x8 */
+    u8 mode, act, step;
+    u8 attack_stage;                     /* 0xB: Where the attack cycle is: 1 to 3 */
     u8 xC, xD, xE, xF;                   /* 0xC */
     void *examine_box;                   /* 0x10 */
     s16 x, y, z;                         /* 0x14 */
@@ -5672,7 +5734,8 @@ typedef struct ACTOR4E_WORK {
 typedef struct ACTOR57_STATE {
     u8 x348[0x350 - 0x348];
     s32 hit_word;                        /* 0x350: Reply of the hit sphere with damage in the low 24 bits */
-    u8 x354[0x360 - 0x354];
+    s32 unk_354;                         /* 0x354: set to 0 at the start; nothing found that reads it */
+    u8 x358[0x360 - 0x358];
     u8 sight_probe;                      /* 0x360: Start of the sight probe record */
     u8 x361[0x3A8 - 0x361];
     s32 map_hit;                         /* 0x3A8: Result of the map test with 0xF00 meaning a wall */
@@ -5686,7 +5749,8 @@ typedef struct ACTOR57_STATE {
 typedef struct ACTOR57_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
-    u8 mode, act, step, xB;              /* 0x8 */
+    u8 mode, act, step;
+    u8 attack_choice;                    /* 0xB: Attack picked: 1 to 3 and 0 when none is running */
     s8 turn_side;                        /* 0xC: Non-zero turns the other way when turning back */
     u8 xD, xE;                           /* 0xD */
     u8 model_variant;                    /* 0xF: Low bits of the variant used to load the model */
@@ -5741,7 +5805,8 @@ typedef struct ACTOR57_WORK {
     u16 part1_z;                         /* 0x18C: Z of model part position 1 */
     u8 x18E[0x1D8 - 0x18E];
     s16 step_timer;                      /* 0x1D8: Countdown of the running action */
-    u8 x1DA[0x1DD - 0x1DA];
+    u8 x1DA[0x1DC - 0x1DA];
+    u8 unk_1DC;                          /* 0x1DC: set to 0 when an attack is picked; nothing found that reads it */
     u8 die_blast_count;                  /* 0x1DD: Number of death blasts set off so far */
     u8 lob_direction;                    /* 0x1DE: Index into the table of lob headings */
     u8 x1DF[0x348 - 0x1DF];
@@ -5749,16 +5814,16 @@ typedef struct ACTOR57_WORK {
 } ACTOR57_WORK;
 
 typedef struct ACTOR58_STATE {
-    u8 x348[0x34A - 0x348];
+    s16 unk_348;                         /* 0x348: set to 0 at the start; nothing found that reads it */
     s16 anim_start;                      /* 0x34A: start value passed when an animation is set */
     u8 *face_a_script;                   /* 0x34C: frame list of the first face track */
     u8 *face_b_script;                   /* 0x350: frame list of the second face track */
     s8 face_a_entry;                     /* 0x354: entry of the first face track */
     s8 face_a_shown;                     /* 0x355: cell last shown by the first face track */
-    u8 x356[0x357 - 0x356];
+    s8 unk_356;                          /* 0x356: set to 0 when the first face track is set; nothing found that reads it */
     s8 face_b_entry;                     /* 0x357: entry of the second face track */
     s8 face_b_shown;                     /* 0x358: cell last shown by the second face track */
-    u8 x359[0x35A - 0x359];
+    s8 unk_359;                          /* 0x359: set to 0 when the second face track is set; nothing found that reads it */
     u8 shadow_on;                        /* 0x35A: nonzero queues the shadow */
 } ACTOR58_STATE;
 
@@ -6018,12 +6083,13 @@ typedef struct ACTOR62_WORK {
     s16 head_x;                          /* 0x180: Head position on x */
     s16 head_y;                          /* 0x182: Head position on y */
     s16 head_z;                          /* 0x184: Head position on z */
-    u8 x186[0x34A - 0x186];
+    u8 x186[0x348 - 0x186];
+    s16 unk_348;                         /* 0x348: set to 0 at the start; nothing found that reads it */
     s16 goal_heading;                    /* 0x34A: Heading to turn about to */
     u8 x34C[0x350 - 0x34C];
     u32 player_range;                    /* 0x350: Distance to the player */
     s32 hit_word;                        /* 0x354: Hit word cleared each frame */
-    u8 x358[0x35C - 0x358];
+    s32 unk_358;                         /* 0x358: set to 0 at the start; nothing found that reads it */
     s16 above_point[4];                  /* 0x35C: Point a little above the actor kept while in play */
     u8 x364[0x36C - 0x364];
     s16 home_pos[4];                     /* 0x36C: Start position */
@@ -6132,7 +6198,8 @@ typedef struct ACTOR67_WORK {
     s8 fade_red;                         /* 0x64: Red level of the colour fade */
     s8 fade_green;                       /* 0x65: Green level of the colour fade */
     s8 fade_blue;                        /* 0x66: Blue level of the colour fade */
-    u8 x67[0x6E - 0x67];
+    u8 unk_67;                           /* 0x67: set to 0 at the start; nothing found that reads it */
+    u8 x68[0x6E - 0x68];
     s16 life;                            /* 0x6E */
     u8 x70[0x73 - 0x70];
     u8 body_attack;                      /* 0x73: Attack value of the body hit sphere */

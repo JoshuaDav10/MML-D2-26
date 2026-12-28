@@ -14,7 +14,7 @@ extern u8 Effect88_frame_v_tbl;
 void Effect88_anim_init(EFFECT88_ANIM_WORK *effect) {
     effect->act = 0;
     effect->step = (u8) Effect88_frame_hold_tbl;
-    M2C_FIELD(effect, s32 *, 0x14) = (s32) Effect88_frame_tbl;
+    *(u32 *)&effect->sprite_texture = (s32) Effect88_frame_tbl;
     effect->sprite_u = (u8) Effect88_frame_u_tbl;
     effect->sprite_v = (u8) Effect88_frame_v_tbl;
     effect->sprite_size = (s16) Effect88_frame_size_tbl;

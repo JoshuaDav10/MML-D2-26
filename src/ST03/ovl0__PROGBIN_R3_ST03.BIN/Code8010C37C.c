@@ -321,17 +321,17 @@ typedef struct PosXYZ {
 
 typedef struct WORK {
     u8      pad0[0xA];
-    u8      xA;                  /* 0x00A routine/step byte */
+    u8      step;                  /* 0x00A */
     u8      padB[0xE - 0xB];
-    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      xE;                  /* 0x00E placement number that sizes the path, in units of 8 */
     u8      padF[0x14 - 0xF];
     PosXYZ  pos;                 /* 0x014 */
     s32     posFxX;              /* 0x01C 16.16 fixed-point position */
     s32     posFxY;              /* 0x020 */
     s32     posFxZ;              /* 0x024 */
     u8      pad28[0x46 - 0x28];
-    s16     x46;                 /* 0x046 */
-    s16     x48;                 /* 0x048 */
+    s16     speed_y;                 /* 0x046 */
+    s16     speed_z;                 /* 0x048 */
     u8      pad4A[0x56 - 0x4A];
     s16     angle;               /* 0x056 */
     u8      pad58[0x64 - 0x58];
@@ -339,15 +339,15 @@ typedef struct WORK {
     u8      pad66[0xA7 - 0x66];
     s8      xA7;                 /* 0x0A7 signed state flag */
     u8      padA8[0x350 - 0xA8];
-    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     turn_rate;                /* 0x350 timer of NPC_WORK; the circuit turns by it */
     s16     homeAngle;           /* 0x352 */
     PosXYZ  homePos;             /* 0x354 */
-    s16     x35C;                /* 0x35C direction flag */
-    s16     x35E;                /* 0x35E swing counter */
-    s16     x360;                /* 0x360 */
-    s16     x362;                /* 0x362 second direction flag */
-    s16     x364;                /* 0x364 */
-    s16     x366;                /* 0x366 swing limit / target step */
+    s16     back;                /* 0x35C on the way back */
+    s16     left;                /* 0x35E frames of the line left */
+    s16     side_left;                /* 0x360 */
+    s16     reversed;                /* 0x362 */
+    s16     turn_target;                /* 0x364 */
+    s16     length;                /* 0x366 frames of one side after a turn */
 } WORK;
 
 s16  Angle_turn_step(s16 target, s16 current, s16 step);
@@ -395,15 +395,9 @@ typedef struct GAME_WORK2 {
 } GAME_WORK2;
 extern GAME_WORK2 Game_work;
 
-typedef struct OFS {
-    s16 x0;
-    s16 x2;                      /* X offset */
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;                      /* Z offset */
-    s16 xC;
-    s16 xE;
+/* A 16.16 vector read as halves, as Vec_offset_by_heading writes it. */
+typedef struct {
+    s16 x_frac, x, y_frac, y, z_frac, z, w_frac, w;
 } OFS;
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
@@ -743,7 +737,7 @@ void Actor25_r1_init(ACTOR25_R1_WORK *actor) {
     *(s32 *)&actor->scale_z = 0x200;
     actor->color = 0x4210;
     actor->state.state_flags = 0;
-    M2C_FIELD(actor, s32 *, 0x34C) = 0;
+    actor->state.unk_34C = 0;
     Actor25_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
     *(VecSt03 *)&actor->state.target_x = *(VecSt03 *)&actor->x;
     Vec_move_by_heading(&actor->state.target_x, &Actor25_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
@@ -981,6 +975,7 @@ void Actor25_r1_act_talk(ACTOR25_R1_WORK *actor) {
             actor->xB = 0x10;
             actor->anim_no = 0;
             actor->step++;
+            /* 0x56 is heading. Read by offset: a struct member here changes the code. */
             actor->turn_rate = (((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, M2C_FIELD(actor, s16 *, 0x56), 0x800) < 0
                 ? -((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, actor->heading, 0x800)
                 : ((s32 (*)(void *, void *, s16, s16))Vec_turn_step)(&actor->x, &player->x, actor->heading, 0x800)) >> 3;
@@ -1033,7 +1028,7 @@ void Actor26_r1_init(ACTOR26_R1_WORK *actor) {
     *(s32 *)&actor->scale_z = 0x1D7;
     actor->color = 0x4210;
     work->work_flags = 0;
-    M2C_FIELD(work, s32 *, 4) = 0;
+    work->unk_34C = 0;
     Actor26_r1_ahead_fixed = *(FixSt03 *)&actor->x_fixed;
     *(VecSt03 *)&work->target_x = *(VecSt03 *)&actor->x;
     Vec_move_by_heading(&work->target_x, &Actor26_r1_ahead_fixed, actor->heading, 0x100, 0, 0);
@@ -1630,9 +1625,9 @@ void Actor62_init(ACTOR62_WORK *actor) {
     actor->act = 0;
     actor->step = 0;
     actor->anim_wait = 0;
-    M2C_FIELD(actor, s16 *, 0x348) = 0;
+    actor->unk_348 = 0;
     actor->hit_word = 0;
-    M2C_FIELD(actor, s32 *, 0x358) = 0;
+    actor->unk_358 = 0;
     switch (actor->variant) {
     case 0:
     default:
@@ -2615,7 +2610,7 @@ void Shot0E_init(SHOT0E_WORK *actor) {
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
     *(s32 *)&actor->turn_a = 0;
-    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    actor->unk_70 = 0;
     *(s32 *)&actor->airborne = 0;
     actor->pitch = 0;
     actor->roll = 0;
@@ -2859,17 +2854,17 @@ typedef struct { u8 b[8]; } Bytes8_80110D70;
 /* Part of the init below: sets top speed, animation and box pointers, mode 1 and grey tint, marks all
    four places blocked and runs the play routine once. The name says fade, but nothing fades. */
 static inline void StartFade_80110D70(u8 *p) {
-    *(s16 *)(p + 0x6E) = 0x400;
-    *(void **)(p + 0x78) = Shot11_body_box;
-    *(void **)(p + 0x10) = Shot11_examine_box;
-    p[8] = 1;
-    p[9] = 0;
-    *(s32 *)(p + 0xB4) = 0x808080;
-    p[0xEE] = 0xF;
-    p[0xEF] = 0;
-    p[0xF0] = 0;
-    p[0xF1] = 0;
-    p[0xF2] = 0;
+    ((SHOT11_WORK *)p)->life = 0x400;
+    ((SHOT11_WORK *)p)->body_box = Shot11_body_box;
+    ((SHOT11_WORK *)p)->examine_box = Shot11_examine_box;
+    ((SHOT11_WORK *)p)->mode = 1;
+    ((SHOT11_WORK *)p)->act = 0;
+    ((SHOT11_WORK *)p)->model_color = 0x808080;
+    ((SHOT11_WORK *)p)->state.blocked_bits = 0xF;
+    ((SHOT11_WORK *)p)->state.xEF[0] = 0;
+    ((SHOT11_WORK *)p)->state.low_life_warned = 0;
+    ((SHOT11_WORK *)p)->state.hint_shown = 0;
+    ((SHOT11_WORK *)p)->state.hint_no = 0;
     Shot11_path_play(p);
 }
 
@@ -2886,7 +2881,7 @@ void Shot11_path_init(SHOT11_WORK *actor) {
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
     *(s32 *)&actor->turn_a = 0;
-    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    actor->unk_70 = 0;
     *(s32 *)&actor->airborne = 0;
     actor->accel_x = 2;
     Obj_model_set((s32)actor, 0);
@@ -3372,7 +3367,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
     *(s32 *)&actor->turn_a = 0;
-    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    actor->unk_70 = 0;
     *(s32 *)&actor->airborne = 0;
     actor->flags |= 6;
     Obj_model_set((s32)actor, 0);
@@ -3499,7 +3494,7 @@ void Shot15_init(SHOT15_WORK *actor) {
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
     *(s32 *)&actor->turn_a = 0;
-    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    actor->unk_70 = 0;
     *(s32 *)&actor->airborne = 0;
     actor->flags |= 6;
     Obj_model_set((s32)actor, 0);
@@ -3597,7 +3592,7 @@ void Shot1A_init(SHOT1A_WORK *actor) {
     actor->model_color = 0x808080;
     actor->state.size = 0x02000000;
     Sight_probe_init(work, 1, -0x60);
-    M2C_FIELD(actor, s32 *, 0xEC) = 0;
+    actor->state.hit_state = 0;
     actor->state.hit_word = 0;
     actor->state.bob_phase = rand() & 0xFFF;
     floor = Obj_ground_height_get(actor);
@@ -3608,7 +3603,7 @@ void Shot1A_init(SHOT1A_WORK *actor) {
     } else {
         actor->state.floor_offset = actor->y - floor;
     }
-    *(s16 *) (work + 0x16) = -0x82;
+    ((SHOT1A_STATE *)work)->unk_E2 = -0x82;
     actor->mode++;
 }
 

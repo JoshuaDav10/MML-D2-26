@@ -749,7 +749,7 @@ void Camera_zoom_run(void) {
         }
     }
     Camera_aim_state = 1;
-    M2C_FIELD(camera, s32 *, 0x4C) -= camera->jolt;
+    *(u32 *)&camera->target_y -= camera->jolt;
     Camera_orbit_build(&camera->target_x, camera->distance, camera->angle, camera->pitch);
     if (camera->jolt != 0) {
         if (camera->jolt < 10) {

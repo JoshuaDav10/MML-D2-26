@@ -1639,7 +1639,7 @@ void Scene1C_step2(SCENE_WORK *scene) {
             Player_place_heading = 0x800;
             Player_place_rot_z = 0;
             Player_status_flag |= 0x10;
-            M2C_FIELD(*(void **)&scene->actors[0], s16 *, 0x18) = 0x413C;
+            *(s16 *)&((OBJ_WORK *)*(void **)&scene->actors[0])->z = 0x413C;
             ((OBJ_WORK *)scene->actors[0])->z_fixed = 0x413C0000;
         }
         ((OBJ_WORK *)scene->actors[0])->xC = 0x69;
@@ -1729,8 +1729,8 @@ void Scene1F_step1(SCENE_WORK *scene) {
     switch (scene->substep) {
     case 0:
         MojiTaskExec2(0, 0x70);
-        scene->actors[0][0xD] = 1;
-        scene->actors[0][0xE] = 8;
+        ((OBJ_WORK *)scene->actors[0])->xD = 1;
+        ((OBJ_WORK *)scene->actors[0])->xE = 8;
         Player_place_x = -0xB12;
         Player_place_y = -1;
         Player_place_z = -0x5289;
@@ -1739,7 +1739,7 @@ void Scene1F_step1(SCENE_WORK *scene) {
         Player_place_z_fixed = 0xAD770000;
         Player_place_rot_x = 0;
         Player_status_flag |= 0x10;
-        Player_place_heading = Vec_heading(&player->saved_x, *scene->actors + 0x14);
+        Player_place_heading = Vec_heading(&player->saved_x, &((OBJ_WORK *)*scene->actors)->x);
         Player_place_rot_z = 0;
         Sce_camera_start(0, 0, 0);
         Sce_camera_target_x = 0xF6400000;
@@ -1754,9 +1754,9 @@ void Scene1F_step1(SCENE_WORK *scene) {
     case 1:
         if (!(Moji_flag & 0x08000000)) {
             player->flags |= 2;
-            scene->actors[0][0xD] = 1;
-            scene->actors[0][0xE] = 2;
-            M2C_FIELD(scene->actors[0], s16 *, 0x44) = 0x320;
+            ((OBJ_WORK *)scene->actors[0])->xD = 1;
+            ((OBJ_WORK *)scene->actors[0])->xE = 2;
+            *(s16 *)((u8 *)&((OBJ_WORK *)scene->actors[0])->speed_x) = 0x320;
             Camera_mode = 1;
             Camera_reset();
             scene->substep++;
@@ -1766,8 +1766,8 @@ void Scene1F_step1(SCENE_WORK *scene) {
         chara = scene->actors[0];
         if (chara->heading == 0x800) {
             Player_status_flag |= 0x10;
-            Player_place_heading = Vec_heading(&player->x, *scene->actors + 0x14);
-            if (M2C_FIELD(*scene->actors, s16 *, 0x18) >= -0x3B23) {
+            Player_place_heading = Vec_heading(&player->x, &((OBJ_WORK *)*scene->actors)->x);
+            if (((OBJ_WORK *)*scene->actors)->z >= -0x3B23) {
                 ((OBJ_WORK *)scene->actors[0])->heading = 0xC00;
             }
         } else if (chara->x >= 0x12D) {
@@ -1807,7 +1807,7 @@ void Scene1F_step2(SCENE_WORK *scene) {
             Player_place_rot_x = 0;
             Player_place_heading = 0x800;
             Player_place_rot_z = 0;
-            *player |= 2;
+            ((PLAYER_WORK *)player)->flags |= 2;
             Player_status_flag |= 0x10;
             Actor_free(*(s32 *)&scene->actors[0]);
             Camera_mode = 1;

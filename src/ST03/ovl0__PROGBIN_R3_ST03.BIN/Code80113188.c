@@ -82,8 +82,8 @@ void Small_obj38_init(SMALL_OBJ38_WORK *obj) {
     ScaleMatrix(obj->rotation, scale);
     RotMatrixY(obj->y_turn << 5, obj->rotation);
     obj->color = 0x808080;
-    M2C_FIELD(obj, s32 *, 0x48) = 0;
-    M2C_FIELD(obj, s32 *, 0x4C) = 0;
+    obj->unk_48 = 0;
+    obj->unk_4C = 0;
     obj->mode++;
 }
 
@@ -397,9 +397,9 @@ void Eve_work11_init(EVE_WORK11_OBJ_WORK *work) {
     work->tex_step_4 = 0;
     work->tex_step_3 = 0;
     work->tex_step_1 = 0;
-    M2C_FIELD(work, u8 *, 0x11) = Eve_work11_track0_time_tbl[0];
-    M2C_FIELD(work, u8 *, 0x12) = Eve_work11_track1_time_tbl[work->tex_step_2 * 2];
-    M2C_FIELD(work, u8 *, 0x13) = Eve_work11_track2_time_tbl[work->tex_step_3 * 2];
+    ((EVE_WORK11_TEX_OBJ_WORK *)work)->tex_wait_1 = Eve_work11_track0_time_tbl[0];
+    ((EVE_WORK11_TEX_OBJ_WORK *)work)->tex_wait_2 = Eve_work11_track1_time_tbl[work->tex_step_2 * 2];
+    ((EVE_WORK11_TEX_OBJ_WORK *)work)->tex_wait_3 = Eve_work11_track2_time_tbl[work->tex_step_3 * 2];
     work->tex_wait_4 = Eve_work11_track3_time_tbl[work->tex_step_4 * 2];
     work->tex_wait_5 = Eve_work11_track4_time_tbl[*(u8 *)&work->examine_box * 2];
     work->mode++;

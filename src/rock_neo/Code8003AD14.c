@@ -2,11 +2,11 @@
 #include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
-/* Applies the area's saved block states to the map, spending any new donations first: 0 leaves the
-   block with no life, 1 and 2 give it life 100 or 200 and a damaged model, 3 leaves it whole. Area 6
-   also places two blocks by their state. Areas with no saved states are skipped. */
+/* Applies the stage's saved block states to the map, spending any new donations first: 0 leaves the
+   block with no life, 1 and 2 give it life 100 or 200 and a damaged model, 3 leaves it whole. Stage 6
+   also places two blocks by their state. Stages with no saved states are skipped. */
 void Map_state_load(void) {
-    typedef struct { u8 pad[0x50]; s8 area; u8 pad51[0x13]; u16 update; } Game_8003AD14;
+    typedef struct { u8 pad[0x50]; s8 stage_no; u8 pad51[0x13]; u16 update; } Game_8003AD14;
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003AD14;
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003AD14;
     extern Game_8003AD14 Game_work;
@@ -21,18 +21,18 @@ void Map_state_load(void) {
     void Map_repair_apply();
     u32 *models[2][2][4];
     s32 bank;
-    s32 area;
+    s32 stage_no;
     s32 i;
     s32 j;
-    s32 k; /* loop counter, and the saved state of two objects in area 6 */
+    s32 k; /* loop counter, and the saved state of two objects in stage 6 */
     u32 *saved;
     u32 bits;
 
     if (Game_work.update != 0) {
         Map_repair_apply();
     }
-    area = Game_work.area;
-    bank = Map_state_bank_tbl[area];
+    stage_no = Game_work.stage_no;
+    bank = Map_state_bank_tbl[stage_no];
     if (bank >= 0) {
         Map_block_models[0].model = (u32 *)1;
         for (i = 0; i < 2; i++) {
@@ -42,7 +42,7 @@ void Map_state_load(void) {
                 }
             }
         }
-        if (Game_work.area == 6) {
+        if (Game_work.stage_no == 6) {
             k = Map_state_get(6, 0x1C7);
             if (k == 1 || k == 2) {
                 D_8015D554 = -0x1200;
@@ -78,7 +78,7 @@ void Map_state_load(void) {
                         break;
                     case 1:
                         ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 100;
-                        if ((area == 5 || area == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
+                        if ((stage_no == 5 || stage_no == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
                             Map_block_models[k + j].model = models[0][0][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         } else {
                             Map_block_models[k + j].model = models[1][0][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
@@ -86,7 +86,7 @@ void Map_state_load(void) {
                         break;
                     case 2:
                         ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 200;
-                        if ((area == 5 || area == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
+                        if ((stage_no == 5 || stage_no == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
                             Map_block_models[k + j].model = models[0][1][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         } else {
                             Map_block_models[k + j].model = models[1][1][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
@@ -100,12 +100,12 @@ void Map_state_load(void) {
     }
 }
 
-/* Records the area's map blocks in the saved states, after Map_repair_check: a block whose model has
+/* Records the stage's map blocks in the saved states, after Map_repair_check: a block whose model has
    no toughness becomes 3, one with no life left 0, and the others keep their state. */
 void Map_state_save(void) {
     typedef struct { u32 model; u32 pad[2]; } Entry_8003B140;
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003B140;
-    typedef struct { u8 pad[0x50]; s8 area; } Game_8003B140;
+    typedef struct { u8 pad[0x50]; s8 stage_no; } Game_8003B140;
     extern Game_8003B140 Game_work;
     extern s8 Map_state_bank_tbl[];
     extern Entry_8003B140 Map_block_models[];
@@ -119,7 +119,7 @@ void Map_state_save(void) {
     s32 j;
 
     Map_repair_check();
-    bank = Map_state_bank_tbl[Game_work.area];
+    bank = Map_state_bank_tbl[Game_work.stage_no];
     if (bank >= 0) {
         Map_block_models[0].model = 1;
         saved = (u32 *)(Map_block_state_tbl + bank * 0x200);
@@ -146,7 +146,7 @@ void Map_state_save(void) {
     }
 }
 
-/* Sets up the saved block states of all areas: all 3 (whole) for a new game, or, if `restore` is
+/* Sets up the saved block states of all stages: all 3 (whole) for a new game, or, if `restore` is
    not 0, copied from the loaded save. */
 void Map_state_init(s32 restore) {
     extern u8 Save_map_state[];
@@ -165,9 +165,9 @@ void Map_state_init(s32 restore) {
     }
 }
 
-/* Returns the saved state (0 to 3; 3 is whole) of a map block of the given area, or -1 if the block
-   number is negative or the area keeps none. It does not look at the block's life now. */
-s32 Map_state_get(s32 area, s32 id) {
+/* Returns the saved state (0 to 3; 3 is whole) of a map block of the given stage, or -1 if the block
+   number is negative or the stage keeps none. It does not look at the block's life now. */
+s32 Map_state_get(s32 stage_no, s32 id) {
     extern s8 Map_state_bank_tbl[];
     extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
@@ -175,7 +175,7 @@ s32 Map_state_get(s32 area, s32 id) {
     u32 word;
 
     if (id >= 0) {
-        bank = Map_state_bank_tbl[area];
+        bank = Map_state_bank_tbl[stage_no];
         if (bank >= 0) {
             saved = Map_block_state_tbl[bank];
             word = saved[id >> 4];
@@ -196,12 +196,12 @@ s32 Map_state_get(s32 area, s32 id) {
     return -1;
 }
 
-/* Returns the state of a block of the current area: 0 if it has no life left now, else its saved
+/* Returns the state of a block of the current stage: 0 if it has no life left now, else its saved
    state; -1 as in Map_state_get. */
 s32 Map_state_now(s32 id) {
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003B360;
     extern Flags_8003B360 D_8015C006[];
-    typedef struct { u8 pad[0x50]; s8 area; } Game_8003B360;
+    typedef struct { u8 pad[0x50]; s8 stage_no; } Game_8003B360;
     extern Game_8003B360 Game_work;
     extern s8 Map_state_bank_tbl[];
     extern u32 Map_block_state_tbl[][0x80];
@@ -210,7 +210,7 @@ s32 Map_state_now(s32 id) {
     u32 word;
 
     if (id >= 0) {
-        bank = Map_state_bank_tbl[Game_work.area];
+        bank = Map_state_bank_tbl[Game_work.stage_no];
         if (bank >= 0) {
             if (D_8015C006[id].flags & 0xFFF) {
                 saved = Map_block_state_tbl[bank];
@@ -236,9 +236,9 @@ none:
     return 0;
 }
 
-/* Map_state_get for the current area. */
+/* Map_state_get for the current stage. */
 s32 Map_state_get_here(s32 id) {
-    typedef struct { u8 pad[0x50]; s8 area; } Game_8003B420;
+    typedef struct { u8 pad[0x50]; s8 stage_no; } Game_8003B420;
     extern Game_8003B420 Game_work;
     extern s8 Map_state_bank_tbl[];
     extern u32 Map_block_state_tbl[][0x80];
@@ -247,7 +247,7 @@ s32 Map_state_get_here(s32 id) {
     u32 word;
 
     if (id >= 0) {
-        bank = Map_state_bank_tbl[Game_work.area];
+        bank = Map_state_bank_tbl[Game_work.stage_no];
         if (bank >= 0) {
             saved = Map_block_state_tbl[bank];
             word = saved[id >> 4];
@@ -270,7 +270,7 @@ s32 Map_state_get_here(s32 id) {
 
 /* Raises a block's saved state by one. Returns 1, or 0 if it was already 3, or -1 as in
    Map_state_get. Nothing found calls it. */
-s32 Map_state_raise(s32 area, s32 id) {
+s32 Map_state_raise(s32 stage_no, s32 id) {
     extern s8 Map_state_bank_tbl[];
     extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
@@ -281,7 +281,7 @@ s32 Map_state_raise(s32 area, s32 id) {
     s32 state;
 
     if (id >= 0) {
-        bank = Map_state_bank_tbl[area];
+        bank = Map_state_bank_tbl[stage_no];
         if (bank >= 0) {
             saved = Map_block_state_tbl[bank];
             cell = (u32 *)((id >> 4) * 4 + (s32)saved);
@@ -300,7 +300,7 @@ s32 Map_state_raise(s32 area, s32 id) {
 }
 
 /* Sets a block's saved state to `value` (0 to 3). Returns 1, or -1 as in Map_state_get. */
-s32 Map_state_set(s32 area, s32 id, s32 value) {
+s32 Map_state_set(s32 stage_no, s32 id, s32 value) {
     extern s8 Map_state_bank_tbl[];
     extern u32 Map_block_state_tbl[][0x80];
     s32 bank;
@@ -308,7 +308,7 @@ s32 Map_state_set(s32 area, s32 id, s32 value) {
     s32 shift;
 
     if (id >= 0) {
-        bank = Map_state_bank_tbl[area];
+        bank = Map_state_bank_tbl[stage_no];
         if (bank >= 0) {
             saved = Map_block_state_tbl[bank];
             saved[id >> 4] = (saved[id >> 4] & ~(3 << ((id & 0xF) * 2))) | (value << ((id & 0xF) * 2));
@@ -318,15 +318,15 @@ s32 Map_state_set(s32 area, s32 id, s32 value) {
     return -1;
 }
 
-/* In areas 5 and 6, if donations are waiting (Game_work bytes 0x64 and 0x65), turns the money given
-   into new saved states for the buildings and the other damaged blocks (150 zenny a step in area 5,
-   180 in area 6). */
+/* In stages 5 and 6, if donations are waiting (Game_work bytes 0x64 and 0x65), turns the money given
+   into new saved states for the buildings and the other damaged blocks (150 zenny a step in stage 5,
+   180 in stage 6). */
 void Map_repair_apply(void) {
     typedef struct {
         u8 pad0[0x28];
         u32 paid28, paid2C, paid30, paid34, pool38, pool3C;
         u8 pad40[0x10];
-        s8 area;
+        s8 stage_no;
         u8 pad51[0x13];
         u8 update64, update65, ruined66, ruined67;
     } Game_8003B5B4;
@@ -346,8 +346,8 @@ void Map_repair_apply(void) {
     u32 kind;
     s32 state;
 
-    if (Game_work.area == 5 || Game_work.area == 6) {
-        if (Game_work.area == 5 && Game_work.update64 != 0) {
+    if (Game_work.stage_no == 5 || Game_work.stage_no == 6) {
+        if (Game_work.stage_no == 5 && Game_work.update64 != 0) {
             Game_work.update64 = 0;
             Map_repair_building(&Game_work.paid34, 200, Map_repair_st5_house_id, 5, 0x240);
             kind = Map_repair_st5_block_id;
@@ -380,7 +380,7 @@ void Map_repair_apply(void) {
                 }
             }
         }
-        if (Game_work.area == 6 && Game_work.update65 != 0) {
+        if (Game_work.stage_no == 6 && Game_work.update65 != 0) {
             Game_work.update65 = 0;
             Map_repair_seven(&Game_work.paid28, 500, Map_repair_st6_seven_id, 6);
             Map_repair_building(&Game_work.paid2C, 200, Map_repair_st6_house1_id, 6, 0x23E);
@@ -421,7 +421,7 @@ void Map_repair_apply(void) {
 /* Sets the saved state of every block of model kind `kind` from the share of `total` paid so far.
    The state can rise one step a call, judged by the first block; on reaching 3 the total is spent
    and flag `flag` + 6 is set. `flag` itself stays on while the state is below 3. */
-void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
+void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 stage_no, s32 flag) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B8B0;
     extern Entry_8003B8B0 Map_block_models[];
     s32 Map_state_now();
@@ -473,7 +473,7 @@ void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
                     return;
                 }
             }
-            Map_state_set(area, i, level);
+            Map_state_set(stage_no, i, level);
         }
     }
     if (level < 3) {
@@ -483,7 +483,7 @@ void Map_repair_building(u32 *paid, u32 total, u32 kind, s32 area, s32 flag) {
     }
 }
 
-/* Map_repair_building for the area 6 building made of seven blocks: the block with model 0x40400 is
+/* Map_repair_building for the stage 6 building made of seven blocks: the block with model 0x40400 is
    judged, and Map_repair_seven_state_tbl gives each of the seven its state for the level reached. Flags 0x23D
    (still damaged) and 0x243 (completed). */
 void Map_repair_seven(u32 *paid, u32 total, u32 kind) {
@@ -552,14 +552,14 @@ void Map_repair_seven(u32 *paid, u32 total, u32 kind) {
     }
 }
 
-/* In areas 5 and 6, before states are saved: forfeits the money paid towards a building that has
+/* In stages 5 and 6, before states are saved: forfeits the money paid towards a building that has
    been destroyed again, and counts the other blocks left with no life. */
 void Map_repair_check(void) {
     typedef struct {
         u8 pad0[0x28];
         u32 paid28, paid2C, paid30, paid34;
         u8 pad38[0x18];
-        s8 area;
+        s8 stage_no;
         u8 pad51[0x15];
         u8 ruined66, ruined67;
     } Game_8003BC44;
@@ -573,12 +573,12 @@ void Map_repair_check(void) {
     void Map_repair_forfeit();
     void Map_ruin_count();
 
-    if (Game_work.area == 5 || Game_work.area == 6) {
-        if (Game_work.area == 5) {
+    if (Game_work.stage_no == 5 || Game_work.stage_no == 6) {
+        if (Game_work.stage_no == 5) {
             Map_repair_forfeit(&Game_work.paid34, Map_check_st5_house_id);
             Map_ruin_count(&Game_work.ruined66, Map_check_st5_block_id, 0x8FFF0000);
         }
-        if (Game_work.area == 6) {
+        if (Game_work.stage_no == 6) {
             Map_repair_forfeit(&Game_work.paid28, Map_check_st6_seven_id);
             Map_repair_forfeit(&Game_work.paid2C, Map_check_st6_house1_id);
             Map_repair_forfeit(&Game_work.paid30, Map_check_st6_house2_id);
@@ -598,11 +598,11 @@ void Map_repair_forfeit(u32 *paid, u32 kind) {
     i = 1;
     mask = 0xFFFF0000;
     for (entry = (u8 *)0x8015C012; i < 0x800; i++, entry += 0xC) {
-        if (*(u32 **)(entry + 2) == 0) {
+        if (*(u32 **)((BLOCK_LIFE *)entry)->model_header_ptr == 0) {
             break;
         }
-        if ((**(u32 **)(entry + 2) & mask) == kind) {
-            if (*(s16 *)entry == 0) {
+        if ((**(u32 **)((BLOCK_LIFE *)entry)->model_header_ptr & mask) == kind) {
+            if (((BLOCK_LIFE *)entry)->life == 0) {
                 if (Map_state_get_here(i) > 0) {
                     *paid = 0;
                     break;
@@ -623,12 +623,12 @@ void Map_ruin_count(u8 *count, u32 kind, u32 other) {
     i = 1;
     mask = 0xFFFF0000;
     for (entry = (u8 *)0x8015C012; i < 0x800; i++, entry += 0xC) {
-        if (*(u32 **)(entry + 2) == 0) {
+        if (*(u32 **)((BLOCK_LIFE *)entry)->model_header_ptr == 0) {
             break;
         }
-        found = **(u32 **)(entry + 2) & mask;
+        found = **(u32 **)((BLOCK_LIFE *)entry)->model_header_ptr & mask;
         if (found == kind || found == other) {
-            if (*(s16 *)entry == 0) {
+            if (((BLOCK_LIFE *)entry)->life == 0) {
                 (*count)++;
             }
         }

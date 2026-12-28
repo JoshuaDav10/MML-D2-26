@@ -11,7 +11,8 @@ typedef struct BIG_ACTOR00_STATE {
     u16 work_flags;                      /* 0x440: Work flags: 1 action done and 2 takes hits and 4 damage may pile up */
     u16 random;                          /* 0x442: New random number each frame */
     s16 timer;                           /* 0x444: Frame count or countdown of the current action */
-    u8 x446[0x44A - 0x446];
+    u8 x446[0x448 - 0x446];
+    s16 unk_448;                          /* 0x448: set to 0 at the start; nothing found that reads it */
     s16 damage_pile;                     /* 0x44A: Damage on the first limb that falls by 1 a frame */
     u8 x44C[0x4E0 - 0x44C];
     u8 sight_probe;                      /* 0x4E0: state of the sight probe */
@@ -32,7 +33,9 @@ typedef struct BIG_ACTOR00_STATE {
     u8 x524[0x526 - 0x524];
     s16 lob_distance_cap;                /* 0x526: cap on the ground distance of a lob in units of 512 */
     u8 shot_mode;                        /* 0x528: Bit value 1 lobbed and bit value 2 faster with wider spread */
-    u8 x529[0x52C - 0x529];
+    u8 x529;                             /* 0x529 */
+    u8 unk_52A;                          /* 0x52A: set to 0 at the start; nothing found that reads it */
+    u8 unk_52B;                          /* 0x52B: set to 0 at the start; nothing found that reads it */
     u8 player_box;                       /* 0x52C: Box of the box table that the player is in */
     u8 spot_now;                         /* 0x52D: Which of the first four boxes the actor is in */
     u8 spot_next;                        /* 0x52E: Spot it goes to next */
@@ -101,9 +104,12 @@ typedef struct BIG_ACTOR01_R1_STATE {
     u16 random;                          /* 0x442: Random number drawn each frame */
     s16 action_timer;                    /* 0x444: Frames left in the current step */
     s16 ring_blast_count;                /* 0x446: blasts made in the current death ring */
-    u8 x448[0x454 - 0x448];
+    s32 unk_448;                          /* 0x448: set to 0 at the start; nothing found that reads it */
+    u8 x44C[0x454 - 0x44C];
     s32 hit_word;                        /* 0x454: Hit reply with damage in the low 24 bits */
-    u8 x458[0x474 - 0x458];
+    s32 hit_state; /* 0x458: Second word of that hit reply: state bits of the sphere */
+    u8 x45C[0x464 - 0x45C];
+    u8 sight_probe[0x10];                /* 0x464: Work area of the sight probe */
     u8 *hatch_face;                      /* 0x474: Model face moved with the hatch */
     u8 *hatch_vertex_first;              /* 0x478: First model vertex moved with the hatch */
     u8 *hatch_vertex_second;             /* 0x47C: Second model vertex moved with the hatch */
@@ -113,16 +119,18 @@ typedef struct BIG_ACTOR01_R1_STATE {
     s16 side_life;                       /* 0x486: life pool of the six side spheres */
     u8 x488[0x490 - 0x488];
     s32 hit_word_second;                 /* 0x490: Hit reply of another sphere cleared each frame */
-    u8 x494[0x4A0 - 0x494];
+    s32 hit_state_second; /* 0x494: Second word of that hit reply: state bits of the sphere */
+    u8 x498[0x4A0 - 0x498];
     s32 hit_word_third;                  /* 0x4A0: Hit reply of another sphere cleared each frame */
-    u8 x4A4[0x4A8 - 0x4A4];
+    s32 hit_state_third; /* 0x4A4: Second word of that hit reply: state bits of the sphere */
     s16 temp_point[3];                   /* 0x4A8: Short position used while working out points */
     u8 x4AE[0x4B0 - 0x4AE];
     s32 temp_fixed[3];                   /* 0x4B0: Fixed point position used while working out points */
     u8 x4BC[0x4C0 - 0x4BC];
     u8 *held_shot_first;                 /* 0x4C0: Unfired shot held at joint 3 */
     u8 *held_shot_second;                /* 0x4C4: Unfired shot held at joint 8 */
-    u8 x4C8[0x528 - 0x4C8];
+    u8 x4C8[0x4D0 - 0x4C8];
+    s32 side_hit_rows[22];               /* 0x4D0: Six side spheres of 4 words: hit word and state bits and 2 unused */
     u8 *side_effects[2];                 /* 0x528: Effects made when the side pool runs out */
     s16 sound_timer;                     /* 0x530: Frames counted for the driving sound */
     u16 notices;                         /* 0x532: Bits for driving sound and messages shown */
@@ -1504,13 +1512,16 @@ typedef struct BIG_ACTOR0C_STATE {
     s16 volley_interval;                 /* 0x43A: Frames between volley shots */
     u8 homing_state;                     /* 0x43C: State of the homing shot attack */
     u8 homing_step;                      /* 0x43D: Step of the homing shot attack */
-    u8 x43E[0x442 - 0x43E];
+    u8 unk_43E;                          /* 0x43E: set to 0 at the start; nothing found that reads it */
+    u8 x43F;                             /* 0x43F */
+    s16 unk_440;                          /* 0x440: set to 0 at the start; nothing found that reads it */
     s16 homing_timer;                    /* 0x442: Frames to wait after a homing shot */
     u8 x444[0x450 - 0x444];
     u8 *rear_part;                       /* 0x450: Object shown as the rear part */
-    u8 x454[0x45C - 0x454];
+    u8 x454[0x45A - 0x454];
+    s16 bob_y;                           /* 0x45A: Height it bobs about; -1 where none is set */
     s16 trail_timer;                     /* 0x45C: Counts 0 to 15 and leaves a trail effect at 0 */
-    u8 x45E[0x460 - 0x45E];
+    s16 unk_45E;                          /* 0x45E: set to 0 at the start; nothing found that reads it */
     u8 *volley_row;                      /* 0x460: Table row with the volley shot count and interval */
 } BIG_ACTOR0C_STATE;
 
@@ -1723,13 +1734,15 @@ typedef struct BIG_ACTOR0D_R1_STATE {
     u16 work_flags;                      /* 0x440: Bit 1 action done, 4 takes hits, 8 sums damage, 0x20 animation runs, 0x400 heads for the target point */
     u8 x442[0x444 - 0x442];
     s16 step_timer;                      /* 0x444: Countdown of the running action step */
-    u8 x446[0x44A - 0x446];
+    u8 x446[0x448 - 0x446];
+    s16 unk_448;                          /* 0x448: set to 0 at the start; nothing found that reads it */
     s16 damage_sum;                      /* 0x44A: Summed damage toward a heavy hit */
     s16 attack_delay;                    /* 0x44C: Frames before the next attack pick */
     u16 target_timer;                    /* 0x44E: Frames left of heading to the target point */
     u8 x450[0x458 - 0x450];
     s32 hit_word;                        /* 0x458: Pending hit with damage in the low 24 bits */
-    u8 x45C[0x468 - 0x45C];
+    s32 hit_state; /* 0x45C: Second word of that hit reply: state bits of the sphere */
+    u8 x460[0x468 - 0x460];
     u8 sight_probe;                      /* 0x468: Start of the sight probe record */
     u8 x469[0x478 - 0x469];
     s16 scratch_x;                       /* 0x478: Work vector for a point or a rotation (x) */
@@ -1740,12 +1753,13 @@ typedef struct BIG_ACTOR0D_R1_STATE {
     s32 scratch_fixed_w;                 /* 0x48C: Fourth word of the scratch vector */
     u8 x490[0x4A0 - 0x490];
     s32 part_a_hit_word;                 /* 0x4A0: Reply of the first part hit sphere */
-    u8 x4A4[0x4B0 - 0x4A4];
+    s32 part_a_hit_state; /* 0x4A4: Second word of that hit reply: state bits of the sphere */
+    u8 x4A8[0x4B0 - 0x4A8];
     s32 part_b_hit_word;                 /* 0x4B0: Reply of the second part hit sphere */
-    u8 x4B4[0x4B8 - 0x4B4];
+    s32 part_b_hit_state; /* 0x4B4: Second word of that hit reply: state bits of the sphere */
     s32 map_contact;                     /* 0x4B8: Result of the map collision each frame */
     s32 block_ahead;                     /* 0x4BC: Map hit code of the block ahead */
-    u8 x4C0[0x4C2 - 0x4C0];
+    s16 unk_4C0;                          /* 0x4C0: set to 0 at the start; nothing found that reads it */
     u16 block_check_timer;               /* 0x4C2: Frames before the block ahead is tested again */
     u8 *launched_actor;                  /* 0x4C4: Actor of kind 0x2E made by the launch action */
     s16 launch_count;                    /* 0x4C8: Launches since the last shooting */
@@ -1945,7 +1959,7 @@ typedef struct BIG_ACTOR11_STATE {
     s16 hit_center_z;                    /* 0x4FC: Z of the centre of the body hit sphere */
     u8 x4FE[0x500 - 0x4FE];
     s32 hit_word;                        /* 0x500: Hit word of the hit sphere with damage in the low 24 bits */
-    u8 x504[0x508 - 0x504];
+    s32 hit_state; /* 0x504: Second word of that hit reply: state bits of the sphere */
     s16 hit_source[3];                   /* 0x508: Where the last hit came from */
     u8 x50E[0x510 - 0x50E];
     s32 attack;                          /* 0x510: Attack word of the charge put into the hit sphere */
@@ -2247,7 +2261,8 @@ typedef struct BIG_ACTOR13_R2_STATE {
     u8 *piece_joint11;                   /* 0x4A4: Piece shot on joint 11 */
     u8 *beam_first;                      /* 0x4A8: First beam shot */
     u8 *beam_second;                     /* 0x4AC: Second beam shot */
-    u8 x4B0[0x4B8 - 0x4B0];
+    s16 unk_4B0;                         /* 0x4B0: set to 1 when action 5 is picked; nothing found that reads it */
+    u8 x4B2[0x4B8 - 0x4B2];
     s16 voice_timer;                     /* 0x4B8: Wait set when a sound line is asked for */
     s16 voice_line;                      /* 0x4BA: Which sound line was last asked for */
     u8 last_pick;                        /* 0x4BC: Action picked last */
@@ -2573,5 +2588,39 @@ typedef struct BIG_ACTOR17_WORK {
     u8 x160[0x4E0 - 0x160];
     BIG_ACTOR17_STATE state;             /* 0x4E0 */
 } BIG_ACTOR17_WORK;
+
+/* One row of the table of effects made when the side life of Big_actor01 runs out */
+typedef struct BIG_ACTOR01_R1_SIDE_EFFECT {
+    u8 type, variant;                    /* 0x0: Passed on to the emitter */
+    s16 frames;                          /* 0x2 */
+    s32 param;                           /* 0x4 */
+} BIG_ACTOR01_R1_SIDE_EFFECT;
+
+/* One step of a timed face picture script. A step of 0 frames or less jumps back that many steps. */
+typedef struct FACE_PICTURE_STEP {
+    u8 picture;                          /* 0x0: Picture cell */
+    u8 x1;                               /* 0x1 */
+    s16 frames;                          /* 0x2: Frames to wait */
+} FACE_PICTURE_STEP;
+
+/* The model parts of Big_actor06 variant 4 that are shown and hidden */
+typedef struct BIG_ACTOR06_R4_PARTS {
+    u8 x0[0x143];
+    s8 part18_hidden;                    /* 0x143: Model part 18 shown byte: 0 shows it and -1 hides it */
+    u8 x144[0x147 - 0x144];
+    s8 part19_hidden;                    /* 0x147: Model part 19 shown byte */
+} BIG_ACTOR06_R4_PARTS;
+
+/* The model parts of Big_actor08 that are set up at the start */
+typedef struct BIG_ACTOR08_PARTS {
+    u8 x0[0x103];
+    s8 part2_hidden;                     /* 0x103: Model part 2 shown byte: 0 shows it and -1 hides it */
+    u8 x104[0x107 - 0x104];
+    s8 part3_hidden;                     /* 0x107: Model part 3 shown byte */
+    u8 x108[0x10B - 0x108];
+    s8 part4_hidden;                     /* 0x10B: Model part 4 shown byte */
+    u8 x10C[0x128 - 0x10C];
+    u8 part12_mesh;                      /* 0x128: Mesh number of model part 12 */
+} BIG_ACTOR08_PARTS;
 
 #endif

@@ -6,96 +6,97 @@
 #include "types.h"
 
 typedef struct {
-    u8 flags, x1, x2, kind;
+    u8 flags, id, kind, variant;
     u8 pad4[4];
-    u8 step, x9;
+    u8 mode, act;
     union {
-        u16 both;
-        struct { u8 low, high; } bytes;
-    } xA;
-    s8 variant;
+        u16 step_timer;
+        struct { u8 step, life_timer; } bytes;
+    } phase;                             /* 0xA */
+    s8 xC;                               /* 0xC: colour of the rising form, growth of the fading one */
     u8 padD[0x14 - 0xD];
-    u32 x14, color;
+    u32 sprite_word, sprite_color;       /* 0x14 */
     u8 pad1C[0x22 - 0x1C];
-    u8 u, v;
-    u16 x24, x26;
+    u8 tex_u, tex_v;                     /* 0x22 */
+    u16 size;                            /* 0x24 */
+    u16 color_step;                      /* 0x26: amount taken off the colour each frame */
 } StageEffect;
 
 /* Each stage stores the two variant arrays immediately before the
  * five-way jump table. Keep them local to case 3 for the original layout. */
 static inline void initStageEffect(StageEffect *effect) {
     effect->flags |= 2;
-    switch (effect->kind) {
+    switch (effect->variant) {
     case 0:
-        effect->x14 = 0x3D48000E;
-        effect->u = 0x40;
-        effect->color = 0x2E808080;
-        effect->v = 0x20;
-        effect->x24 = 0x30;
-        effect->step = 1;
-        effect->xA.bytes.high = 3;
+        effect->sprite_word = 0x3D48000E;
+        effect->tex_u = 0x40;
+        effect->sprite_color = 0x2E808080;
+        effect->tex_v = 0x20;
+        effect->size = 0x30;
+        effect->mode = 1;
+        effect->phase.bytes.life_timer = 3;
         break;
     case 1:
-        effect->x24 = 1;
-        effect->x14 = 0x3D48000E;
-        effect->step = 2;
-        effect->x9 = 1;
-        effect->u = 0x40;
-        effect->v = 0x20;
-        effect->xA.both = 0;
-        switch (effect->variant) {
+        effect->size = 1;
+        effect->sprite_word = 0x3D48000E;
+        effect->mode = 2;
+        effect->act = 1;
+        effect->tex_u = 0x40;
+        effect->tex_v = 0x20;
+        effect->phase.step_timer = 0;
+        switch (effect->xC) {
         case 0:
-            effect->color = 0x2E000080;
-            effect->x26 = 8;
+            effect->sprite_color = 0x2E000080;
+            effect->color_step = 8;
             break;
         case 1:
-            effect->color = 0x2E008000;
-            effect->x26 = 0x800;
+            effect->sprite_color = 0x2E008000;
+            effect->color_step = 0x800;
             break;
         case 2:
-            effect->color = 0x2E008080;
-            effect->x26 = 0x808;
+            effect->sprite_color = 0x2E008080;
+            effect->color_step = 0x808;
             break;
         }
         break;
     case 2:
-        effect->x14 = 0x3D48000E;
-        effect->u = 0x40;
-        effect->color = 0x2E000080;
-        effect->v = 0x20;
-        effect->step = 3;
-        effect->x26 = 0x10;
-        effect->xA.both = 0;
-        effect->x24 = 0x28;
-        effect->x9 = effect->kind;
+        effect->sprite_word = 0x3D48000E;
+        effect->tex_u = 0x40;
+        effect->sprite_color = 0x2E000080;
+        effect->tex_v = 0x20;
+        effect->mode = 3;
+        effect->color_step = 0x10;
+        effect->phase.step_timer = 0;
+        effect->size = 0x28;
+        effect->act = effect->variant;
         break;
     case 3:
-        effect->x14 = 0x3D48002E;
-        effect->u = 0xE0;
-        effect->v = 0x60;
-        effect->step = 4;
-        effect->x9 = 12;
-        effect->xA.both = 0;
-        effect->color = 0x2E808080;
-        effect->x26 = 0;
+        effect->sprite_word = 0x3D48002E;
+        effect->tex_u = 0xE0;
+        effect->tex_v = 0x60;
+        effect->mode = 4;
+        effect->act = 12;
+        effect->phase.step_timer = 0;
+        effect->sprite_color = 0x2E808080;
+        effect->color_step = 0;
         {
             u8 sizes[] = {32, 32, 8};
             u8 variants[] = {8, 8, 2};
-            effect->x24 = sizes[effect->variant];
-            effect->variant = variants[effect->variant];
+            effect->size = sizes[effect->xC];
+            effect->xC = variants[effect->xC];
         }
         effect->flags |= 0x20;
         break;
     case 4:
-        effect->x14 = 0x3D08000E;
-        effect->u = 0xE0;
-        effect->color = 0x2E000080;
-        effect->v = 0x20;
-        effect->step = 3;
-        effect->x9 = 0;
-        effect->xA.both = 0;
-        effect->x26 = 0;
-        effect->x24 = 0x28;
+        effect->sprite_word = 0x3D08000E;
+        effect->tex_u = 0xE0;
+        effect->sprite_color = 0x2E000080;
+        effect->tex_v = 0x20;
+        effect->mode = 3;
+        effect->act = 0;
+        effect->phase.step_timer = 0;
+        effect->color_step = 0;
+        effect->size = 0x28;
         effect->flags |= 0x20;
         break;
     }

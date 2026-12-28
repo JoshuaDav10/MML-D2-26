@@ -37,7 +37,7 @@ typedef struct {
     ActorVector rot, prevRot;
     s16 turnRate, targetAngle;
     u8 pad68[0x74 - 0x68];
-    u8 x74;
+    u8 airborne;
     u8 pad75[0xA4 - 0x75];
     /* Current animation command, see SEQ_CUR in src/rock_neo/Code800322A8.c. */
     u8 seq0;
@@ -47,7 +47,7 @@ typedef struct {
     u8 padA8[0xAC - 0xA8];
     u8 action, prevAction;
     u8 padAE[0x15E - 0xAE];
-    u16 x15E;
+    u16 color;
     u8 pad160[0x348 - 0x160];
     UpdateState state;
 } UpdateActor;
@@ -68,7 +68,7 @@ static inline void saveActorPose(UpdateActor *actor) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevRot = actor->rot;
-    actor->x15E = 0x4210;
+    actor->color = 0x4210;
 }
 
 static inline void finishActorUpdate(UpdateActor *actor, UpdateState *state, ActorParams *params) {

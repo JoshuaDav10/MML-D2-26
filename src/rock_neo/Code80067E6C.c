@@ -18,6 +18,7 @@ void Rank_tbl_init(s32 load)
     s32 i;
 
     if (load == 0) {
+        /* each 8-byte name is copied as two words */
         for (i = 0; i < 9; i++) {
             Game_work.ranks[i].value = Rank_default_value_tbl[i];
             *(s32 *)Game_work.ranks[i].name = *(s32 *)Rank_first_name_tbl[i];

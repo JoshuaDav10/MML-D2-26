@@ -171,10 +171,10 @@ void Sce_work_reset(s32 loaded) {
     D_80098A00 = 0;
 }
 
-/* Moves the story on one phase. Game_work.x53 is the pending phase; it is copied
+/* Moves the story on one phase. Game_work.next_phase is the pending phase; it is copied
  * into x52 (which picks stage files) when the game changes area. */
 void Sce_phase_advance(void) {
-    Game_work.x53++;
+    Game_work.next_phase++;
 }
 
 /* Once a frame: with no scene running, lets the stage decide whether to start
@@ -371,10 +371,10 @@ void Sce_event_start(u8 scene) {
 extern u16 Pad_pressed; // Joy1.trg, lui-accessed
 
 /* True when the player asks to skip the running scene: skipping is allowed
- * (Game_work.x5A, or the scene's "seen" flag 0x380 + number) and the skip
+ * (Game_work.skip_ok, or the scene's "seen" flag 0x380 + number) and the skip
  * button (bit 3 of the pad's new presses) is down. */
 s32 Sce_skip_check(void) {
-    if (Game_work.x5A == 0) {
+    if (Game_work.skip_ok == 0) {
         if (Sce_flag_test(Scene_work.number + 0x380) == 0) goto zero;
     }
     /* the goto (shared return-0 label) is load-bearing: separate
@@ -539,11 +539,11 @@ void Sce_flag_pick_2E0(s32 flagno) {
 extern u16 Sce_karma_tbl[];
 void Palette_dim_set();
 
-/* Adds entry n of Sce_karma_tbl to the meter at Game_work.x60 (kept in 0..0xFF) and
+/* Adds entry n of Sce_karma_tbl to the meter at Game_work.karma (kept in 0..0xFF) and
  * redraws two palette rows, darker when it is low: it looks like the hidden
  * good/bad deeds meter. */
 void Sce_karma_add(s16 deed) {
-    u16 *meter = &Game_work.x60;
+    u16 *meter = &Game_work.karma;
     s16 value = *meter + Sce_karma_tbl[deed];
     *meter = value;
     if (value < 0) {
@@ -623,8 +623,8 @@ void Sce_camera_apply(void) {
         OBJ_WORK *actor = Scene_work.actors[Sce_camera_actor_slot];
 
         Sce_camera_target_x = actor->x_fixed + Sce_camera_actor_offset_x;
-        Sce_camera_target_y = M2C_FIELD(actor, s32 *, 0x20) + Sce_camera_actor_offset_y;
-        Sce_camera_target_z = M2C_FIELD(actor, s32 *, 0x24) + Sce_camera_actor_offset_z;
+        Sce_camera_target_y = *(u32 *)&actor->y_fixed + Sce_camera_actor_offset_y;
+        Sce_camera_target_z = *(u32 *)&actor->z_fixed + Sce_camera_actor_offset_z;
         target.x = Sce_camera_target_x >> 16;
         target.y = Sce_camera_target_y >> 16;
         target.z = Sce_camera_target_z >> 16;
@@ -745,7 +745,7 @@ u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, SPAWN_PLACE *data) {
         if (actor == 0) {
             break;
         }
-        M2C_FIELD(actor, u8 *, 0) = 1;
+        ((OBJ_WORK *)actor)->flags = 1;
         actor->kind = id;
         actor->enable |= 0x20;
         actor->small_xy = *(s32 *)&data->pos_x;
@@ -758,7 +758,7 @@ u8 *Sce_actor_alloc(s32 slot, s32 id, s32 kind, SPAWN_PLACE *data) {
         if (actor == 0) {
             break;
         }
-        M2C_FIELD(actor, u8 *, 0) = 1;
+        ((OBJ_WORK *)actor)->flags = 1;
         actor->kind = id;
         actor->enable |= 0x20;
         actor->pos_xy = *(s32 *)&data->pos_x;
@@ -795,7 +795,7 @@ u8 *entry;
     case 0xE0:
         actor[3] = entry[4];
         actor[4] = entry[2];
-        *(s32 *)(actor + 0xC) = *(s32 *)(entry + 8);
+        *(s32 *)&((OBJ_WORK *)actor)->xC = ((SPAWN_RECORD *)entry)->spawn_param;
         break;
     }
     return actor;
@@ -977,7 +977,7 @@ void Sce_cue_update(void) {
     SW(0x1C, s32)++;
     SW(0x10, s32)++;
     cue = SW(0xA4, u8 *);
-    duration = M2C_FIELD(cue, s16 *, 2);
+    duration = M2C_FIELD(cue, s16 *, 2); /* cue->duration, which reads in another order */
     if (duration == -1) {
         return;
     }
@@ -1061,10 +1061,10 @@ typedef struct {
     u8 pad0[0x50];
     s8 stage;
     u8 pad51[0x62 - 0x51];
-    u16 x62;
-    u8 x64, x65;
+    u16 stage_loads;
+    u8 repair_pending[2];
     u8 pad66[0x174 - 0x66];
-    s32 x174[8];
+    s32 stage_vars[8]; /* free for the stage programs */
 } SCENE_GAME_WORK;
 extern SCENE_GAME_WORK Scene_game __asm__("Game_work");
 
@@ -1085,12 +1085,12 @@ s32 Sce_stage_load(void) {
         s16 **base = Sce_file_list_tbl;
         table = base + stage;
     }
-    if (Game_work.x68 != (file = **table)) {
-        Game_work.x68 = file;
+    if (Game_work.stage_file != (file = **table)) {
+        Game_work.stage_file = file;
         func_800177CC(0x8015C000, 0x80161FFC);
         Cd_read_comb(file);
         extra = (*table)[area + 1];
-        Game_work.x6A = extra;
+        Game_work.area_file = extra;
         if (extra >= 0) {
             Cd_read_comb(extra);
         }
@@ -1100,14 +1100,14 @@ s32 Sce_stage_load(void) {
     }
 
     Sce_stage_init_tbl[stage]();
-    Sce_work_reset(Game_work.x82 & 1);
-    g->x62++;
+    Sce_work_reset(Game_work.run_flags & 1);
+    g->stage_loads++;
     if (g->stage != 5 && g->stage != 6 && g->stage != 15) {
-        g->x65 = 1;
-        g->x64 = 1;
+        g->repair_pending[1] = 1;
+        g->repair_pending[0] = 1;
     }
     for (stage = 7; stage >= 0; stage--) {
-        g->x174[stage] = 0;
+        g->stage_vars[stage] = 0;
     }
     Palette_semi_on();
     return 0;
@@ -1132,9 +1132,9 @@ unknown_t Sce_area_enter(void) {
     Sce_file_list_set();
     if (Area_change_state != -1) {
         file = Sce_file_list_tbl[stage][area + 1];
-        if (file >= 0 && Game_work.x6A != file) {
+        if (file >= 0 && Game_work.area_file != file) {
             Cd_read_comb(file);
-            Game_work.x6A = file;
+            Game_work.area_file = file;
         }
         Pl_equip_file_load();
         Cd_read_wait(0);
@@ -1156,7 +1156,7 @@ unknown_t Sce_area_enter(void) {
             } else {
                 player->weapon_right_no = 0;
             }
-            player->weapon_left_no = M2C_FIELD(player, u8 *, 0x173);
+            player->weapon_left_no = ((PLAYER_WORK *)player)->chosen_left_no;
         } else {
             player->weapon_right_no = 0;
             player->weapon_left_no = 0;
@@ -1185,13 +1185,13 @@ void Sce_file_load(u16 no, s32 clear, s32 record) {
         Obj_free_below_load_area();
     }
     if (record != 0) {
-        Game_work.x6A = keep;
+        Game_work.area_file = keep;
     }
     Cd_read_comb((s16)no);
 }
 
-/* Loads the files that go with the player's equipment (PL_WORK 0x16A, 0x16B and
- * 0x172) when they differ from the ones already in. */
+/* Loads the files that go with the player's equipment (knockdown_resist, move_options and
+ * chosen_weapon_no) when they differ from the ones already in. */
 void Pl_equip_file_load(void) {
     /* `file` MUST be s32, not s16: with s16 cc1 re-loads the table element for the
        store (lhu) and spills 8 bytes of frame (vars=8 -> frame 0x20). With s32
@@ -1202,23 +1202,23 @@ void Pl_equip_file_load(void) {
     s32 file;
     s32 weapon;
 
-    file = Pl_equip_resist_file_tbl[*(s8 *)&Player_work[0x16A]];
-    if (Game_work.x70 != file) {
-        Game_work.x70 = file;
+    file = Pl_equip_resist_file_tbl[*(s8 *)&((PLAYER_WORK *)Player_work)->knockdown_resist];
+    if (Game_work.equip_files[0] != file) {
+        Game_work.equip_files[0] = file;
         Cd_read_comb(file);
     }
 
-    file = Pl_equip_move_file_tbl[(Player_work[0x16B] << 24) >> 25];
-    if (Game_work.x72 != file) {
-        Game_work.x72 = file;
+    file = Pl_equip_move_file_tbl[(((PLAYER_WORK *)Player_work)->move_options << 24) >> 25];
+    if (Game_work.equip_files[1] != file) {
+        Game_work.equip_files[1] = file;
         Cd_read_comb(file);
     }
 
-    weapon = *(s8 *)&Player_work[0x172];
+    weapon = *(s8 *)&((PLAYER_WORK *)Player_work)->chosen_weapon_no;
     if (weapon >= 2) {
         file = Pl_equip_weapon_file_tbl[weapon];
-        if (Game_work.x74 != file) {
-            Game_work.x74 = file;
+        if (Game_work.equip_files[2] != file) {
+            Game_work.equip_files[2] = file;
             Cd_read_comb(file);
         }
     }
@@ -1230,12 +1230,12 @@ void Sce_next_area_seek(void) {
     s16 *list = Sce_file_list_tbl[Area_change_stage_no[0]];
     s32 file = list[0];
     s32 area = Area_change_area_no[0];
-    if (Game_work.x68 == file) {
+    if (Game_work.stage_file == file) {
         file = list[area + 1];
         if (file < 0) {
             return;
         }
-        if (Game_work.x6A == file) {
+        if (Game_work.area_file == file) {
             return;
         }
     }
@@ -1277,7 +1277,7 @@ s32 Sce_flag_test(s32 flagno);
 void Sce_file_list_st03(void) {
     s32 file;
 
-    switch (*((s8 *)&Game_work + 0x52)) {
+    switch (Game_work.story_phase) {
     case 0:
         if (Sce_flag_test(0xC)) {
             Sce_st03_stage_file = 0x32;
@@ -1307,7 +1307,7 @@ void Sce_file_list_st03(void) {
 /* Stage 0x04's stage file and first area file, by story phase and flags.
  * Case 0 keeps its gotos for the match (jump table jtbl_800108C0). */
 void Sce_file_list_st04(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     s16 out;
     switch (v) {
     case 0:
@@ -1356,7 +1356,7 @@ void Sce_file_list_st05(void) {
     } else if (Sce_flag_test(0x200) != 0) {
         out = 0x4C;
     } else {
-        v = Game_work.x52;
+        v = Game_work.story_phase;
         switch (v) {
         case 0:
             out = (Sce_flag_test(2) == 0 || Sce_flag_test(1) != 0) ? 0x4A : 0x4B;
@@ -1388,7 +1388,7 @@ void Sce_file_list_st05(void) {
 /* Stage 0x06's first area file, by story phase; in phase 0 also the third one, by
  * flag 0x630. */
 void Sce_file_list_st06(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     s16 out;
 
     switch (v) {
@@ -1418,7 +1418,7 @@ void Sce_file_list_st06(void) {
 
 /* Stage 0x07's files for areas 5 to 8: a different one in story phase 6. */
 void Sce_file_list_st07(void) {
-    if (Game_work.x52 == 6) {
+    if (Game_work.story_phase == 6) {
         Sce_st07_area8_file = 0x67;
         Sce_st07_area7_file = 0x67;
         Sce_st07_area6_file = 0x67;
@@ -1435,7 +1435,7 @@ extern s16 Sce_st08_area_file; // sdata ($gp)
 
 /* Stage 0x08's first area file, by story phase. */
 void Sce_file_list_st08(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     Sce_st08_area_file = (v < 0) ? 0x6B : (v < 6) ? 0x69 : (v < 8) ? 0x6A : 0x6B;
 }
 
@@ -1443,7 +1443,7 @@ extern s16 Sce_st0A_area_file; // sdata ($gp)
 
 /* Stage 0x0A's first area file, by story phase. */
 void Sce_file_list_st0A(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     Sce_st0A_area_file = (v < 0) ? 0x78 : (v < 2) ? 0x76 : (v < 6) ? 0x77 : 0x78;
 }
 
@@ -1456,7 +1456,7 @@ extern s16 Sce_st0B_area3_file;
 void Sce_file_list_st0B(void) {
     s16 v;
 
-    if (Game_work.x52 == 5) {
+    if (Game_work.story_phase == 5) {
         if (Sce_flag_test(0x1C)) {
             Sce_st0B_area0_file = 0x7A;
             Sce_st0B_area2_file = 0x7C;
@@ -1480,7 +1480,7 @@ void Sce_file_list_st0B(void) {
 /* Stage 0x0C's stage file, by story phase and flag 0x30. The switch shape is
  * needed for the match. */
 void Sce_file_list_st0C(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     s16 out;
     switch (v) { /* switch keeps the case tree + un-cross-jumped 0x81 legs */
     case 1:
@@ -1502,7 +1502,7 @@ void Sce_file_list_st0C(void) {
 /* Stage 0x0D's first area file, by story phase. The switch is needed for the
  * match (if/else inverts a branch). */
 void Sce_file_list_st0D(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     s16 out;
     switch (v) { /* irregular — switch keeps ==5 leg beqz+j shape; if/else inverts */
     case 0:
@@ -1525,7 +1525,7 @@ void Sce_file_list_st0D(void) {
 /* Stage 0x0F's third area file, by story phase. Its jump table sits in .rodata
  * at 0x80010920. */
 void Sce_file_list_st0F(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     s16 out;
     switch (v) {
     case 0:
@@ -1553,12 +1553,12 @@ void Sce_file_list_st0F(void) {
 void Sce_file_list_st10(void) {
     s8 x;
 
-    if (Game_work.x52 == 1) {
+    if (Game_work.story_phase == 1) {
         Sce_st10_stage_file = 0x93;
     } else {
         Sce_st10_stage_file = 0x94;
     }
-    x = Game_work.x52;
+    x = Game_work.story_phase;
     Sce_st10_area_file = (x < 0) ? 0x97 : (x < 2) ? 0x95 : (x < 5) ? 0x96 : 0x97;
 }
 
@@ -1566,18 +1566,18 @@ void Sce_file_list_st10(void) {
 void Sce_file_list_st11(void) {
     s8 x;
 
-    if (Game_work.x52 == 1) {
+    if (Game_work.story_phase == 1) {
         Sce_st11_stage_file = 0x9D;
     } else {
         Sce_st11_stage_file = 0x9E;
     }
-    x = Game_work.x52;
+    x = Game_work.story_phase;
     Sce_st11_area_file = (x < 0) ? 0xA1 : (x < 2) ? 0x9F : (x < 5) ? 0xA0 : 0xA1;
 }
 
 /* Stage 0x1B's files for areas 0 to 2, in story phases 0 to 5 and 0xB only. */
 void Sce_file_list_st1B(void) {
-    s8 v = Game_work.x52;
+    s8 v = Game_work.story_phase;
     s16 out;
     switch (v) {
     case 0:

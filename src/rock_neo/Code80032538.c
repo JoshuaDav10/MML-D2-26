@@ -24,11 +24,11 @@ void Obj_anim_step_pose(MODEL_OBJ *actor, s16 unused) {
             } else {
                 frame = (Frame_80032538 *)actor->anim_steps + (next & 0x7F);
                 actor->anim_step = frame;
-                *(s32 *)&actor->anim_frame = *(s32 *)frame;
+                *(s32 *)&actor->anim_frame = *(s32 *)frame; /* pose, time and next at once */
             }
         } else {
             frame = ((Frame_80032538 *)actor->anim_step)++;
-            *(s32 *)&actor->anim_frame = *(s32 *)(frame + 1);
+            *(s32 *)&actor->anim_frame = *(s32 *)&frame[1];
         }
     }
     Obj_pose_unpack(actor);
@@ -66,7 +66,7 @@ void Pl_model_build(PLAYER_WORK *obj) {
     rot.vy = (u16)obj->heading - obj->yaw_offset;
     rot.vz = 0;
     RotMatrix(&rot, (Matrix_800325D4 *)0x1F8000C0);
-    M2C_FIELD(obj, Matrix_800325D4 *, 0x1A8) = *(Matrix_800325D4 *)0x1F8000C0;
+    *(Matrix_800325D4 *)&obj->root_matrix = *(Matrix_800325D4 *)0x1F8000C0;
     pose = (SVec_800325D4 *)0x1F800120;
     offsets = Pl_joint_offsets;
     Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
@@ -114,9 +114,9 @@ void Pl_model_build(PLAYER_WORK *obj) {
     rot.vy = -0x96;
     rot.vz = 0;
     ApplyMatrix((Matrix_800325D4 *)0x1F8000C0, &rot, &moved);
-    M2C_FIELD(obj, s16 *, 0x420) = ((Matrix_800325D4 *)0x1F8000C0)->t[0] + moved.vx;
-    M2C_FIELD(obj, s16 *, 0x422) = ((Matrix_800325D4 *)0x1F8000C0)->t[1] + moved.vy;
-    M2C_FIELD(obj, s16 *, 0x424) = ((Matrix_800325D4 *)0x1F8000C0)->t[2] + moved.vz;
+    obj->part_pos[15].x = ((Matrix_800325D4 *)0x1F8000C0)->t[0] + moved.vx;
+    obj->part_pos[15].y = ((Matrix_800325D4 *)0x1F8000C0)->t[1] + moved.vy;
+    obj->part_pos[15].z = ((Matrix_800325D4 *)0x1F8000C0)->t[2] + moved.vz;
     Mtx_stack_pop((Matrix_800325D4 *)0x1F8000C0);
     Mtx_stack_push((Matrix_800325D4 *)0x1F8000C0);
     Pl_part_build(obj, 2, &left[3], &offsets[2]);

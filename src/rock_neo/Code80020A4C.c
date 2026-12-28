@@ -1967,9 +1967,10 @@ void Map_model_sides_draw(u8 *node, s32 depth)
 
     count = node[0];
 
-    *(s32 *)0x1F8001C8 = *(s32 *)(node + 4);
-    *(s32 *)0x1F8001CC = *(s32 *)(node + 8);
-    *(s32 *)0x1F8001D0 = *(s32 *)(node + 0xC);
+    /* the texture words for the face drawing */
+    *(s32 *)0x1F8001C8 = ((CELL_FACES *)node)->texture_words[0];
+    *(s32 *)0x1F8001CC = *(s32 *)&((CELL_FACES *)node)->texture_words[1];
+    *(s32 *)0x1F8001D0 = *(s32 *)&((CELL_FACES *)node)->texture_words[2];
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
@@ -2955,9 +2956,10 @@ void Map_model_sides_draw_dark(u8 *node, s32 depth)
 
     count = node[0];
 
-    *(s32 *)0x1F8001C8 = *(s32 *)(node + 4);
-    *(s32 *)0x1F8001CC = *(s32 *)(node + 8);
-    *(s32 *)0x1F8001D0 = *(s32 *)(node + 0xC);
+    /* the texture words for the face drawing */
+    *(s32 *)0x1F8001C8 = ((CELL_FACES *)node)->texture_words[0];
+    *(s32 *)0x1F8001CC = *(s32 *)&((CELL_FACES *)node)->texture_words[1];
+    *(s32 *)0x1F8001D0 = *(s32 *)&((CELL_FACES *)node)->texture_words[2];
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {
@@ -3590,9 +3592,10 @@ void Map_model_sides_draw_copy(u8 *node, s32 depth)
 
     count = node[0];
 
-    *(s32 *)0x1F8001C8 = *(s32 *)(node + 4);
-    *(s32 *)0x1F8001CC = *(s32 *)(node + 8);
-    *(s32 *)0x1F8001D0 = *(s32 *)(node + 0xC);
+    /* the texture words for the face drawing */
+    *(s32 *)0x1F8001C8 = ((CELL_FACES *)node)->texture_words[0];
+    *(s32 *)0x1F8001CC = *(s32 *)&((CELL_FACES *)node)->texture_words[1];
+    *(s32 *)0x1F8001D0 = *(s32 *)&((CELL_FACES *)node)->texture_words[2];
     node += count * 4 + 4;
     if (*(s16 *)0x1F800028 < *(s16 *)0x1F800140) {
         if (*(s16 *)0x1F80002C < *(s16 *)0x1F800144) {

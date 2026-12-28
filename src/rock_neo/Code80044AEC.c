@@ -13,19 +13,19 @@ void Effect82_init(u8 *effect) {
     void Sound_call2();
     extern int rand();
 
-    *(s32 *)(effect + 0x14) = 0x3D48002E;
-    *(s32 *)(effect + 0x18) = 0x2E808080;
-    effect[0] |= 0x22;
-    effect[0x22] = Effect82_frame_u_tbl;
-    effect[0x23] = Effect82_frame_v_tbl;
+    *(u32 *)&((EFFECT82_WORK *)effect)->sprite_texture = 0x3D48002E;
+    *(u32 *)&((EFFECT82_WORK *)effect)->sprite_color = 0x2E808080;
+    ((EFFECT82_WORK *)effect)->flags |= 0x22;
+    ((EFFECT82_WORK *)effect)->sprite_u = Effect82_frame_u_tbl;
+    ((EFFECT82_WORK *)effect)->sprite_v = Effect82_frame_v_tbl;
     *(u16 *)&((EFFECT82_WORK *)effect)->sprite_size = Effect82_size_tbl;
-    *(u16 *)(effect + 0x26) = rand() & 0x3F;
-    effect[0xB] = Effect82_frame_time_tbl;
-    effect[0xA] = 0;
-    effect[9] = 0;
-    effect[8]++;
+    *(s16 *)&((EFFECT82_WORK *)effect)->spin = rand() & 0x3F;
+    ((EFFECT82_WORK *)effect)->frame_timer = Effect82_frame_time_tbl;
+    ((EFFECT82_WORK *)effect)->step = 0;
+    ((EFFECT82_WORK *)effect)->act = 0;
+    ((EFFECT82_WORK *)effect)->mode++;
     if (((EFFECT82_WORK *)effect)->sound_on != 0) {
-        Sound_call2(0x9B, effect + 0x1C);
+        Sound_call2(0x9B, &((EFFECT82_WORK *)effect)->x);
     }
 }
 

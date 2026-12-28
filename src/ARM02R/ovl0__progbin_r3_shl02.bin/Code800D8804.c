@@ -39,11 +39,11 @@ typedef struct { u16 lo; s16 hi; } Halves_800D8854;
 typedef struct {
     u8 flags, x1, kind, opts;
     u8 pad4[2];
-    u8 x6;
+    u8 enable;
     u8 pad7;
     u8 routine;
     u8 pad9[2];
-    u8 xB;
+    u8 range_timer;
     u8 padC;
     s8 aim;
     u8 padE[6];
@@ -57,15 +57,15 @@ typedef struct {
     u8 pad52[0x64 - 0x52];
     u16 yaw, pitch;
     u8 pad68[0x78 - 0x68];
-    u8 *x78;
-    s16 x7C;
+    u8 *body_box;
+    s16 solid_hit;
     u8 pad7E[0x8C - 0x7E];
     u8 matrix[0x20];
     s16 drawX, drawY, drawZ;
     u8 padB2[2];
     u32 color;
     u8 padB8[0xC4 - 0xB8];
-    s32 xC4, xC8;
+    s32 hit_word, hit_state;
 } Shot_800D8854;
 
 /* Turns the aim a little off, by a random even number on each of two axes. */
@@ -93,10 +93,10 @@ void Weapon2_shot_init(Shot_800D8854 *shot) {
     u8 *matrix;
 
     shot->flags |= 6;
-    shot->xC4 = 0;
-    shot->xC8 = 0;
-    shot->x78 = Weapon2_shot_box;
-    shot->x6 |= 0x20;
+    shot->hit_word = 0;
+    shot->hit_state = 0;
+    shot->body_box = Weapon2_shot_box;
+    shot->enable |= 0x20;
     if (shot->opts & 0x40) {
         rot.x = shot->pitch;
     } else {
@@ -143,7 +143,7 @@ void Weapon2_shot_init(Shot_800D8854 *shot) {
     shot->accelX = 0;
     shot->accelY = 0;
     shot->accelZ = 0;
-    shot->x7C = 0;
+    shot->solid_hit = 0;
     if (shot->opts & 0x40) {
         shot->fixed.x += shot->speedX * 0x1C0;
         shot->fixed.y += shot->speedY * 0x1C0;
@@ -156,7 +156,7 @@ void Weapon2_shot_init(Shot_800D8854 *shot) {
     shot->prevPos = shot->pos;
     shot->color = 0x02808080;
     Obj_model_set(shot, 0);
-    shot->xB = Weapon_range_get(Player_work, 2);
+    shot->range_timer = Weapon_range_get(Player_work, 2);
     shot->routine++;
     Weapon2_shot_effect_spawn(shot, 0);
     Weapon2_shot_hit_add(shot);

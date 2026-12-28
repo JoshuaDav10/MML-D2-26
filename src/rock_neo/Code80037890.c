@@ -34,8 +34,8 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
     Info_80037890 *info;
 
     info = Map_block_models[id].info;
-    off = M2C_FIELD(info, SVec_80037890 *, 0xC);
-    radius = M2C_FIELD(info, u32 *, 0x14);
+    off = info->off;
+    radius = info->size;
     pos = STAGE_IDX_LOAD_ADDRESS[id].pos;
     height = radius & 0xFFFF;
     radius = (u32)radius >> 17;

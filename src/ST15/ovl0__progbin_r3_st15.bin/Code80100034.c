@@ -9,9 +9,10 @@
 #include "stage_palette_anim.h"
 #include "auto_draft.h"
 
+/* The work of an area routine, as the routines here see it. */
 typedef struct EVE_WORK {
     u8  pad0[0x4];
-    u8  x4;       /* 0x04 - event step */
+    u8  step;     /* 0x04 */
 } EVE_WORK;
 
 void Sce_event_start(s32);
@@ -204,7 +205,7 @@ void Scene4A_cue_3_0(SCENE_WORK *scene) {
         slot3 = (void *)scene->actors[3];
         slot3->act = 0;
         slot3->step = 0;
-        M2C_FIELD(slot3, s8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)slot3)->part[6].mesh = 9;
     }
 }
 

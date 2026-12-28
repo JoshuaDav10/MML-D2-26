@@ -111,7 +111,7 @@ static inline void updateWanderingFlyer(UpdateActor *actor, void (*setup)(),
             setFlagsFF(actor, 1);
             setFlag107(actor, 1);
             actor->rise = -0x100;
-            actor->x74 = 1;
+            actor->airborne = 1;
             actor->routine++;
         } else {
             Obj_anim_step(actor);

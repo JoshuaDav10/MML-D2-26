@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/effect_kinds.h"
 #include "auto_draft.h"
 
@@ -10,37 +11,37 @@ void Puff_init(u8 *actor) {
     extern u8 Puff_time_kind_1;
     extern u8 Puff_time_kind_2;
 
-    *(s32 *)(actor + 0x14) = 0x3D48002E;
-    *(s32 *)(actor + 0x18) = 0x2E404040;
-    actor[0x22] = 0x20;
-    actor[0x23] = 0;
-    actor[0] |= 2;
-    actor[6] |= 0x20;
-    switch (actor[3]) {
+    ((EFFECT_WORK *)actor)->sprite_texture = 0x3D48002E;
+    ((EFFECT_WORK *)actor)->sprite_color = 0x2E404040;
+    ((EFFECT_WORK *)actor)->sprite_u = 0x20;
+    ((EFFECT_WORK *)actor)->sprite_v = 0;
+    ((EFFECT_WORK *)actor)->flags |= 2;
+    ((EFFECT_WORK *)actor)->enable |= 0x20;
+    switch (((EFFECT_WORK *)actor)->variant) {
     case 0:
     default:
-        *(u16 *)(actor + 0x24) = 0xD;
-        actor[0xB] = Puff_time_tbl;
-        actor[3] = 0;
+        *(u16 *)&((EFFECT_WORK *)actor)->sprite_size = 0xD;
+        ((EFFECT_WORK *)actor)->xB = Puff_time_tbl;
+        ((EFFECT_WORK *)actor)->variant = 0;
         break;
     case 1:
-        *(u16 *)(actor + 0x24) = 0x20;
-        actor[0xB] = Puff_time_kind_1;
-        actor[3] = 1;
+        *(u16 *)&((EFFECT_WORK *)actor)->sprite_size = 0x20;
+        ((EFFECT_WORK *)actor)->xB = Puff_time_kind_1;
+        ((EFFECT_WORK *)actor)->variant = 1;
         break;
     case 2:
-        *(u16 *)(actor + 0x24) = 0x40;
-        actor[0xB] = Puff_time_kind_2;
-        actor[3] = 2;
+        *(u16 *)&((EFFECT_WORK *)actor)->sprite_size = 0x40;
+        ((EFFECT_WORK *)actor)->xB = Puff_time_kind_2;
+        ((EFFECT_WORK *)actor)->variant = 2;
         break;
     case 3:
-        *(u16 *)(actor + 0x24) = 0x80;
-        actor[0xB] = Puff_time_tbl;
-        actor[3] = 0;
+        *(u16 *)&((EFFECT_WORK *)actor)->sprite_size = 0x80;
+        ((EFFECT_WORK *)actor)->xB = Puff_time_tbl;
+        ((EFFECT_WORK *)actor)->variant = 0;
         break;
     }
-    actor[0xA] = 0;
-    actor[8]++;
+    ((EFFECT_WORK *)actor)->step = 0;
+    ((EFFECT_WORK *)actor)->mode++;
 }
 
 typedef struct { u8 pad0[3]; u8 kind; u8 pad4[4]; u8 step; u8 pad9[2]; u8 timer; u8 padC[0xC]; s32 color; u8 pad1C[2]; u16 h1E; u8 pad20[2]; u8 b22; u8 pad23; u16 h24; } Actor_80044D5C;

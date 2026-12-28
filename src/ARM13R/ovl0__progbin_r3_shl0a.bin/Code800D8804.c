@@ -69,9 +69,9 @@ void Weapon10_bomb_init(WEAPON10_WORK *shot) {
     shot->speed_y = (dir.y * speed) >> 4;
     shot->speed_z = (dir.z * speed) >> 4;
     *(Short4_800D8854 *)&shot->throw_dir[0] = dir;
-    M2C_FIELD(shot, s16 *, 0x4C) = 0;
-    M2C_FIELD(shot, s16 *, 0x4E) = 0x200;
-    M2C_FIELD(shot, s16 *, 0x50) = 0;
+    *(u16 *)&shot->accel_x = 0;
+    *(u16 *)&shot->accel_y = 0x200;
+    *(u16 *)&shot->accel_z = 0;
     colour = Weapon10_bomb_color_tbl[Player_weapon10_attack_level];
     shot->color_word = 0x2C808080;
     shot->draw_x = shot->x = ((u16 *)&shot->x_fixed)[1];

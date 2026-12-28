@@ -1366,6 +1366,6 @@ s32 Model_vertex_get(s32 model, u32 code) {
     u8 *parts = ((Model_8002D2DC *)model)->groups[code >> 24];
     u32 n = (code >> 8) & 0xFF;
 
-    return *(s32 *)(parts + n * 0x14 + 0x24) + (code & 0xFF) * 8;
+    return (s32)((MODEL_MESH *)(parts + n * 0x14))->points + (code & 0xFF) * 8;
 }
 

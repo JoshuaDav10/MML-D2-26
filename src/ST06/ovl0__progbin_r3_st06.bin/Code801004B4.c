@@ -614,7 +614,7 @@ void Scene0B_cue_start(SCENE_WORK *scene) {
         St06_actor_pair_second = *(void **)&scene->actors[1];
         scene->xA = 0;
         scene->xB = 0;
-        M2C_FIELD(scene, s32 *, 0xC) = 0;
+        *(s32 *)((u8 *)&scene->timer) = 0;
         scene->substep++;
     case 1:
         if (Pl_control_take_try((struct PL_WORK2 *)player) != 0) {
@@ -1257,17 +1257,17 @@ void Scene0F_cue_start(SCENE_WORK *scene) {
         /* fallthrough */
     case 1:
         if (Pl_control_take_try((struct PL_WORK2 *)player) != 0) {
-            player[8] = 3;
-            player[9] = 1;
-            *(s16 *)(player + 0x438) = 0;
+            ((PLAYER_WORK *)player)->mode = 3;
+            ((PLAYER_WORK *)player)->act = 1;
+            *(s16 *)((u8 *)&((PLAYER_WORK *)player)->saved_x) = 0;
             ((PLAYER_WORK *)player)->saved_y = -1;
             ((PLAYER_WORK *)player)->saved_z = -0x2580;
-            *(s16 *)(player + 0x440) = 0;
+            *(s16 *)((u8 *)&((PLAYER_WORK *)player)->saved_pitch) = 0;
             ((PLAYER_WORK *)player)->saved_heading = 0x800;
-            *(s16 *)(player + 0x444) = 0;
-            player[0x448] = 0x30;
+            *(s16 *)((u8 *)&((PLAYER_WORK *)player)->saved_roll) = 0;
+            ((PLAYER_WORK *)player)->script_anim = 0x30;
             Pad_script_held = 0;
-            player[0xBD] |= 0x10;
+            ((PLAYER_WORK *)player)->control |= 0x10;
             ((PLAYER_WORK *)player)->saved_x_fixed = ((PLAYER_WORK *)player)->saved_x << 16;
             ((PLAYER_WORK *)player)->saved_y_fixed = ((PLAYER_WORK *)player)->saved_y << 16;
             ((PLAYER_WORK *)player)->saved_z_fixed = ((PLAYER_WORK *)player)->saved_z << 16;
@@ -1276,12 +1276,12 @@ void Scene0F_cue_start(SCENE_WORK *scene) {
         }
         break;
     case 2:
-        player[9]++;
+        ((PLAYER_WORK *)player)->act++;
         scene->substep++;
         break;
     case 3:
         Sound_cd_volume = 0x6E;
-        player[0xBD] |= 0x20;
+        ((PLAYER_WORK *)player)->control |= 0x20;
         Cd_xa_play(0xB000A);
         scene->substep++;
         break;
@@ -1311,7 +1311,7 @@ void Scene0F_cue_run(SCENE_WORK *scene) {
             scene->substep = 0;
             scene->step++;
         }
-        M2C_FIELD((void *)scene->cue, s32 (**)(void *), 4)(scene);
+        ((SCENE_CUE *)scene->cue)->run(scene);
     } else {
         scene->substep = 1;
         scene->step++;
@@ -1521,7 +1521,7 @@ void Scene10_cue_start(SCENE_WORK *scene) {
             scene->timer = 0;
             Player_mode = 3;
             Player_action = 0;
-            player[0] &= 0xFD;
+            ((PLAYER_WORK *)player)->flags &= 0xFD;
             scene->xA = 0;
             Sce_camera_move();
             Sce_cue_update();
@@ -1621,7 +1621,7 @@ void Scene10_variant4_cue_run(SCENE_WORK *scene) {
     if (Sce_skip_check() != 0) {
         scene->xA = (u8) (scene->xA | 1);
     }
-    if ((scene->shot == 0xFF) || ((M2C_FIELD((void *)scene->cue, s32 (**)(void *), 4)(scene), flags = scene->xA, ((flags & 1) != 0)) && !(flags & 0x80))) {
+    if ((scene->shot == 0xFF) || ((((SCENE_CUE *)scene->cue)->run(scene), flags = scene->xA, ((flags & 1) != 0)) && !(flags & 0x80))) {
         scene->substep = 0;
         scene->step++;
     }
@@ -1857,7 +1857,7 @@ void Scene11_main(void *arg) {
         if (Pl_control_take_try((struct PL_WORK2 *)player)) {
             ((u8 *)&Player_work)[8] = 3;
             ((u8 *)&Player_work)[9] = 0;
-            player[0x448] = 0;
+            ((PLAYER_WORK *)player)->script_anim = 0;
             Sce_actor_spawn((void *)Scene11_actor_tbl);
             Sce_actor_spawn((void *)(Scene11_actor_tbl + 0x28));
             Cd_xa_play(0x2000000B);
@@ -1949,7 +1949,7 @@ void Scene12_cue_start(SCENE_WORK *scene) {
     case 0:
         Sce_camera_start(0, 0, 0);
         scene->xA = 0x80;
-        M2C_FIELD(scene, s32 *, 0xC) = 0;
+        *(s32 *)((u8 *)&scene->timer) = 0;
         Sce_camera_script = &Scene12_camera_script;
         scene->cue = &Scene12_cue_list_tbl;
         Sce_actor_spawn(&Scene12_cue_start_spawn);
@@ -2346,13 +2346,13 @@ void Scene13_cue_0_3(SCENE_WORK *scene) {
    frames. Once no message is up it sets the player and that actor to fixed places for the next cue. */
 void Scene13_cue_1_0(u8 *work) {
     if (((SCENE_WORK *)work)->cue_time == 1) {
-        *(s16 *)(OBJ + 0x44) = 0x140;
-        OBJ[0xE] = 2;
-        OBJ[0xD] = 1;
-        OBJ[8] = 2;
+        ((OBJ_WORK *)OBJ)->speed_x = 0x140;
+        ((OBJ_WORK *)OBJ)->xE = 2;
+        ((OBJ_WORK *)OBJ)->xD = 1;
+        ((OBJ_WORK *)OBJ)->mode = 2;
     }
     if (((SCENE_WORK *)work)->cue_time == 0x5B) {
-        *(s16 *)(OBJ + 0x44) = 0;
+        ((OBJ_WORK *)OBJ)->speed_x = 0;
     }
     if (((SCENE_WORK *)work)->cue_time > 0x5A && !(*(s32 *)Moji_flag & 0x08000000)) {
         Player_place_x = 0x329;
@@ -2363,16 +2363,16 @@ void Scene13_cue_1_0(u8 *work) {
         Player_place_z_fixed = 0x4980000;
         Player_place_heading = 0x4F6;
         Player_place_anim = 0x30;
-        *(s16 *)(OBJ + 0x14) = 0x2CE;
-        *(s16 *)(OBJ + 0x16) = -0x301;
-        *(s16 *)(OBJ + 0x18) = 0x4C0;
-        *(s32 *)(OBJ + 0x1C) = 0x2CE0000;
-        *(s32 *)(OBJ + 0x20) = 0xFCFF0000;
-        *(s32 *)(OBJ + 0x24) = 0x4C00000;
-        *(s16 *)(OBJ + 0x56) = 0xCF6;
-        OBJ[0xE] = 0;
-        OBJ[0xD] = 1;
-        *(s16 *)(OBJ + 0x44) = 0;
+        ((OBJ_WORK *)OBJ)->x = 0x2CE;
+        ((OBJ_WORK *)OBJ)->y = -0x301;
+        ((OBJ_WORK *)OBJ)->z = 0x4C0;
+        ((OBJ_WORK *)OBJ)->x_fixed = 0x2CE0000;
+        ((OBJ_WORK *)OBJ)->y_fixed = 0xFCFF0000;
+        ((OBJ_WORK *)OBJ)->z_fixed = 0x4C00000;
+        ((OBJ_WORK *)OBJ)->heading = 0xCF6;
+        ((OBJ_WORK *)OBJ)->xE = 0;
+        ((OBJ_WORK *)OBJ)->xD = 1;
+        ((OBJ_WORK *)OBJ)->speed_x = 0;
         Sce_cue_next();
     }
 }
@@ -2391,8 +2391,8 @@ extern s16 Player_place_heading;
    sets the player and that actor to fixed places (actor animation 1) and moves on. */
 void Scene13_cue_1_1(u8 *work) {
     if (((SCENE_WORK *)work)->cue_time == 0x1F) {
-        W4OBJ[0xE] = 8;
-        W4OBJ[0xD] = 1;
+        ((OBJ_WORK *)W4OBJ)->xE = 8;
+        ((OBJ_WORK *)W4OBJ)->xD = 1;
         MojiTaskExec2(0, 6);
     }
     if (((SCENE_WORK *)work)->cue_time > 0x32 && !(*(s32 *)Moji_flag & 0x08000000)) {
@@ -2404,15 +2404,15 @@ void Scene13_cue_1_1(u8 *work) {
         Player_place_z_fixed = 0x3820000;
         Player_place_heading = 0x800;
         Player_place_anim = 0xC;
-        *(s16 *)(W4OBJ + 0x14) = 0x1A1;
-        *(s16 *)(W4OBJ + 0x16) = -0x301;
-        *(s16 *)(W4OBJ + 0x18) = 0x385;
-        *(s32 *)(W4OBJ + 0x1C) = 0x1A10000;
-        *(s32 *)(W4OBJ + 0x20) = 0xFCFF0000;
-        *(s32 *)(W4OBJ + 0x24) = 0x3850000;
-        *(s16 *)(W4OBJ + 0x56) = 0x800;
-        W4OBJ[0xE] = 1;
-        W4OBJ[0xD] = 1;
+        ((OBJ_WORK *)W4OBJ)->x = 0x1A1;
+        ((OBJ_WORK *)W4OBJ)->y = -0x301;
+        ((OBJ_WORK *)W4OBJ)->z = 0x385;
+        ((OBJ_WORK *)W4OBJ)->x_fixed = 0x1A10000;
+        ((OBJ_WORK *)W4OBJ)->y_fixed = 0xFCFF0000;
+        ((OBJ_WORK *)W4OBJ)->z_fixed = 0x3850000;
+        ((OBJ_WORK *)W4OBJ)->heading = 0x800;
+        ((OBJ_WORK *)W4OBJ)->xE = 1;
+        ((OBJ_WORK *)W4OBJ)->xD = 1;
         Sce_cue_next();
     }
 }
@@ -2426,7 +2426,7 @@ s32 Scene13_cue_1_2(SCENE_WORK *scene) {
     }
     Player_place_z_fixed += 0x50000;
     Player_place_z = Player_place_z_fixed >> 16;
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x96) {
+    if (*(s32 *)((u8 *)&scene->cue_time) == 0x96) {
         Area_change_stage_no = 6;
         Area_change_fade_out = 0xA;
         Area_change_state = 1;
@@ -2456,7 +2456,7 @@ void Scene13_cue_2_0(SCENE_WORK *scene) {
         Player_place_heading = 0x800;
         Player_place_anim = 0x30;
         Sce_actor_spawn(&Scene13_actor_tbl);
-        scene->actors[0][3] = 0;
+        ((OBJ_WORK *)scene->actors[0])->variant = 0;
         ((OBJ_WORK *)scene->actors[0])->x = 0x51;
         ((OBJ_WORK *)scene->actors[0])->y = -1;
         ((OBJ_WORK *)scene->actors[0])->z = -0x51;
@@ -2490,8 +2490,8 @@ void Scene13_cue_2_2(SCENE_WORK *scene) {
 
     if (first[8] == 1) {
         first[8] = 2;
-        scene->actors[2][8] = 2;
-        scene->actors[3][8] = 2;
+        ((OBJ_WORK *)scene->actors[2])->mode = 2;
+        ((OBJ_WORK *)scene->actors[3])->mode = 2;
     }
     if (scene->cue_time == 0x3D) {
         s8 mask = ~2;
@@ -2520,7 +2520,7 @@ void Scene13_cue_2_3(SCENE_WORK *work) {
 void Scene13_cue_2_4(SCENE_WORK *work)
 {
     if (work->cue_time == 1) {
-        work->actors[0][0] |= 2;
+        ((OBJ_WORK *)work->actors[0])->flags |= 2;
     }
     if (work->cue_time == 0x10) {
         work->actors[0][0xE] = 8;
@@ -2720,13 +2720,13 @@ void Scene13_cue_10_3(SCENE_WORK *scene) {
    frames. Once no message is up it sets the player and that actor to fixed places for the next cue. */
 void Scene13_cue_11_0(u8 *work) {
     if (((SCENE_WORK *)work)->cue_time == 1) {
-        *(s16 *)(OBJ + 0x44) = 0x140;
-        OBJ[0xE] = 2;
-        OBJ[0xD] = 1;
-        OBJ[8] = 2;
+        ((OBJ_WORK *)OBJ)->speed_x = 0x140;
+        ((OBJ_WORK *)OBJ)->xE = 2;
+        ((OBJ_WORK *)OBJ)->xD = 1;
+        ((OBJ_WORK *)OBJ)->mode = 2;
     }
     if (((SCENE_WORK *)work)->cue_time == 0x5B) {
-        *(s16 *)(OBJ + 0x44) = 0;
+        ((OBJ_WORK *)OBJ)->speed_x = 0;
     }
     if (((SCENE_WORK *)work)->cue_time > 0x5A && !(*(s32 *)Moji_flag & 0x08000000)) {
         Player_place_x = 0x329;
@@ -2737,16 +2737,16 @@ void Scene13_cue_11_0(u8 *work) {
         Player_place_z_fixed = 0x4980000;
         Player_place_heading = 0x4F6;
         Player_place_anim = 0x30;
-        *(s16 *)(OBJ + 0x14) = 0x2CE;
-        *(s16 *)(OBJ + 0x16) = -0x301;
-        *(s16 *)(OBJ + 0x18) = 0x4C0;
-        *(s32 *)(OBJ + 0x1C) = 0x2CE0000;
-        *(s32 *)(OBJ + 0x20) = 0xFCFF0000;
-        *(s32 *)(OBJ + 0x24) = 0x4C00000;
-        *(s16 *)(OBJ + 0x56) = 0xCF6;
-        OBJ[0xE] = 0;
-        OBJ[0xD] = 1;
-        *(s16 *)(OBJ + 0x44) = 0;
+        ((OBJ_WORK *)OBJ)->x = 0x2CE;
+        ((OBJ_WORK *)OBJ)->y = -0x301;
+        ((OBJ_WORK *)OBJ)->z = 0x4C0;
+        ((OBJ_WORK *)OBJ)->x_fixed = 0x2CE0000;
+        ((OBJ_WORK *)OBJ)->y_fixed = 0xFCFF0000;
+        ((OBJ_WORK *)OBJ)->z_fixed = 0x4C00000;
+        ((OBJ_WORK *)OBJ)->heading = 0xCF6;
+        ((OBJ_WORK *)OBJ)->xE = 0;
+        ((OBJ_WORK *)OBJ)->xD = 1;
+        ((OBJ_WORK *)OBJ)->speed_x = 0;
         Sce_cue_next();
     }
 }
@@ -2783,8 +2783,8 @@ void Scene13_cue_11_2(SCENE_WORK *work) {
    message it sets the player and that actor to fixed places (actor animation 1) and moves on. */
 void Scene13_cue_11_3(u8 *work) {
     if (((SCENE_WORK *)work)->cue_time == 0x1F) {
-        W4OBJ[0xE] = 18;
-        W4OBJ[0xD] = 1;
+        ((OBJ_WORK *)W4OBJ)->xE = 18;
+        ((OBJ_WORK *)W4OBJ)->xD = 1;
         MojiTaskExec2(0, 10);
     }
     if (((SCENE_WORK *)work)->cue_time > 0x32 && !(*(s32 *)Moji_flag & 0x08000000)) {
@@ -2796,15 +2796,15 @@ void Scene13_cue_11_3(u8 *work) {
         Player_place_z_fixed = 0x3820000;
         Player_place_heading = 0x800;
         Player_place_anim = 0xC;
-        *(s16 *)(W4OBJ + 0x14) = 0x1A1;
-        *(s16 *)(W4OBJ + 0x16) = -0x301;
-        *(s16 *)(W4OBJ + 0x18) = 0x385;
-        *(s32 *)(W4OBJ + 0x1C) = 0x1A10000;
-        *(s32 *)(W4OBJ + 0x20) = 0xFCFF0000;
-        *(s32 *)(W4OBJ + 0x24) = 0x3850000;
-        *(s16 *)(W4OBJ + 0x56) = 0x800;
-        W4OBJ[0xE] = 1;
-        W4OBJ[0xD] = 1;
+        ((OBJ_WORK *)W4OBJ)->x = 0x1A1;
+        ((OBJ_WORK *)W4OBJ)->y = -0x301;
+        ((OBJ_WORK *)W4OBJ)->z = 0x385;
+        ((OBJ_WORK *)W4OBJ)->x_fixed = 0x1A10000;
+        ((OBJ_WORK *)W4OBJ)->y_fixed = 0xFCFF0000;
+        ((OBJ_WORK *)W4OBJ)->z_fixed = 0x3850000;
+        ((OBJ_WORK *)W4OBJ)->heading = 0x800;
+        ((OBJ_WORK *)W4OBJ)->xE = 1;
+        ((OBJ_WORK *)W4OBJ)->xD = 1;
         Sce_cue_next();
     }
 }
@@ -2818,7 +2818,7 @@ void Scene13_cue_11_4(SCENE_WORK *scene) {
     }
     Player_place_z_fixed += 0x50000;
     Player_place_z = Player_place_z_fixed >> 16;
-    if (M2C_FIELD(scene, s32 *, 0x10) == 0x96) {
+    if (*(s32 *)((u8 *)&scene->cue_time) == 0x96) {
         Area_change_state = 1;
         Area_change_pos_from_list = 0;
         Area_change_stage_no = 6;
@@ -2848,7 +2848,7 @@ void Scene13_cue_12_0(SCENE_WORK *scene) {
         Player_place_heading = 0x800;
         Player_place_anim = 0x30;
         Sce_actor_spawn(&Scene13_actor_tbl);
-        scene->actors[0][3] = 0;
+        ((OBJ_WORK *)scene->actors[0])->variant = 0;
         ((OBJ_WORK *)scene->actors[0])->x = 0x51;
         ((OBJ_WORK *)scene->actors[0])->y = -1;
         ((OBJ_WORK *)scene->actors[0])->z = -0x51;
@@ -2882,8 +2882,8 @@ void Scene13_cue_2_2_unused(SCENE_WORK *scene) {
 
     if (first[8] == 1) {
         first[8] = 2;
-        scene->actors[2][8] = 2;
-        scene->actors[3][8] = 2;
+        ((OBJ_WORK *)scene->actors[2])->mode = 2;
+        ((OBJ_WORK *)scene->actors[3])->mode = 2;
     }
     if (scene->cue_time == 0x3D) {
         s8 mask = ~2;
@@ -2912,7 +2912,7 @@ void Scene13_cue_2_3_unused(SCENE_WORK *work) {
 void Scene13_cue_2_4_unused(SCENE_WORK *work)
 {
     if (work->cue_time == 1) {
-        work->actors[0][0] |= 2;
+        ((OBJ_WORK *)work->actors[0])->flags |= 2;
     }
     if (work->cue_time == 0x10) {
         work->actors[0][0xE] = 8;
@@ -4052,8 +4052,8 @@ void Sce_cue_next();
 void Scene59_cue_1_1(void *scene) {
     if (((SCENE_WORK *)scene)->cue_time == 1) {
         MojiTaskExec2(0, 0x4A);
-        M2C_FIELD(M2C_FIELD(((((SCENE_WORK *)scene)->cue_step * 4) + scene), void **, 0x24), s8 *, 0xE) = 8;
-        M2C_FIELD(M2C_FIELD(((((SCENE_WORK *)scene)->cue_step * 4) + scene), void **, 0x24), s8 *, 0xD) = 1;
+        ((OBJ_WORK *)((SCENE_WORK *)scene)->actors[((SCENE_WORK *)scene)->cue_step])->xE = 8;
+        ((OBJ_WORK *)((SCENE_WORK *)scene)->actors[((SCENE_WORK *)scene)->cue_step])->xD = 1;
     }
     if (((SCENE_WORK *)scene)->cue_time == 0x3D) {
         Sce_cue_next();
@@ -4174,7 +4174,7 @@ void Scene59_main(void *arg) {
         if (Pl_control_take_try((struct PL_WORK2 *)player) != 0) {
             Player_mode = 3;
             Player_action = 0;
-            player[0x448] = 0x30;
+            ((PLAYER_WORK *)player)->script_anim = 0x30;
             scene->step++;
             Screen_fade_start(1);
         }
@@ -4481,10 +4481,10 @@ void Actor00_r1_init(ACTOR00_R1_WORK *work) {
     *(s32 *)&work->speed_x = 0;
     *(s32 *)&work->speed_z = 0;
     work->state.work_flags = 0x10E;
-    M2C_FIELD(work, s32 *, 0x34C) = 0;
-    M2C_FIELD(work, s32 *, 0x350) = 0;
+    work->state.unk_34C = 0;
+    *(s32 *)&work->state.unk_350 = 0;
     work->state.hit_word = 0;
-    M2C_FIELD(work, s32 *, 0x360) = 0;
+    work->state.unk_360 = 0;
     work->state.wait_timer = 0;
     Sight_probe_init(&work->state.sight_probe, 0, -0x60);
     work->state.keep_timer = 0x12C;
@@ -4553,7 +4553,7 @@ typedef struct {
     u8 pad84[0xAC - 0x84];
     u8 action, prevAction;
     u8 padAE[0x15E - 0xAE];
-    s16 x15E;
+    /* 0x15E */ s16 color;
     u8 pad160[0x348 - 0x160];
     State_8010A9EC work;
 } Actor_8010A9EC;
@@ -4573,7 +4573,7 @@ s32 Actor00_r1_play(void *arg) {
     actor->prevPos = actor->pos;
     actor->prevFixed = actor->fixed;
     actor->prevTurn = actor->turn;
-    actor->x15E = 0x4210;
+    actor->color = 0x4210;
     actor->work.chance = rand();
     work = &actor->work;
     if ((actor->work.flags & 0x104) == 0x104) {
@@ -4656,33 +4656,33 @@ typedef struct PosXYZ {
 
 typedef struct WORK {
     u8      pad0[0xA];
-    u8      xA;                  /* 0x00A routine/step byte */
+    u8      step;                  /* 0x00A */
     u8      padB[0xE - 0xB];
-    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      param0;                  /* 0x00E placement number that sizes the path, in units of 8 */
     u8      padF[0x14 - 0xF];
     PosXYZ  pos;                 /* 0x014 */
     s32     posFxX;              /* 0x01C 16.16 fixed-point position */
     s32     posFxY;              /* 0x020 */
     s32     posFxZ;              /* 0x024 */
     u8      pad28[0x46 - 0x28];
-    s16     x46;                 /* 0x046 */
-    s16     x48;                 /* 0x048 */
+    s16     speed_y;                 /* 0x046 */
+    s16     speed_z;                 /* 0x048 */
     u8      pad4A[0x56 - 0x4A];
     s16     angle;               /* 0x056 */
     u8      pad58[0x64 - 0x58];
     s16     targetAngle;         /* 0x064 */
     u8      pad66[0xA7 - 0x66];
-    s8      xA7;                 /* 0x0A7 signed state flag */
+    s8      anim_end;                 /* 0x0A7 signed state flag */
     u8      padA8[0x350 - 0xA8];
-    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     turn_rate;                /* 0x350 timer of NPC_WORK; the circuit turns by it */
     s16     homeAngle;           /* 0x352 */
     PosXYZ  homePos;             /* 0x354 */
-    s16     x35C;                /* 0x35C direction flag */
-    s16     x35E;                /* 0x35E swing counter */
-    s16     x360;                /* 0x360 */
-    s16     x362;                /* 0x362 second direction flag */
-    s16     x364;                /* 0x364 */
-    s16     x366;                /* 0x366 swing limit / target step */
+    s16     back;                /* 0x35C on the way back */
+    s16     left;                /* 0x35E frames of the line left */
+    s16     side_left;                /* 0x360 */
+    s16     reversed;                /* 0x362 */
+    s16     turn_target;                /* 0x364 */
+    s16     length;                /* 0x366 frames of one side after a turn */
 } WORK;
 
 /* A second object genus in this cluster: actor/NPC handlers that talk to the
@@ -4691,35 +4691,35 @@ typedef struct WORK {
  * signedness here is load-bearing, so merging the two would break both. */
 typedef struct ACTOR_WORK {
     u8      pad0[0x9];
-    u8      x9;                  /* 0x009 routine */
+    u8      act;                  /* 0x009 routine */
     u8      padA[0xC - 0xA];
-    u8      xC;                  /* 0x00C */
-    u8      xD;                  /* 0x00D next-routine; bit 7 = force */
+    u8      voice;                  /* 0x00C */
+    u8      options;                  /* 0x00D next-routine; bit 7 = force */
     u8      padE[0x14 - 0xE];
-    u16     x14;                 /* 0x014 world X */
-    u16     x16;                 /* 0x016 */
-    u16     x18;                 /* 0x018 world Z */
+    u16     x;                 /* 0x014 world X */
+    u16     y;                 /* 0x016 */
+    u16     z;                 /* 0x018 world Z */
     u8      pad1A[0x56 - 0x1A];
-    u16     x56;                 /* 0x056 facing angle (12-bit) */
+    u16     heading;                 /* 0x056 facing angle (12-bit) */
     u8      pad58[0xAC - 0x58];
-    u8      xAC;                 /* 0x0AC requested action id */
+    u8      anim_no;                 /* 0x0AC requested action id */
     u8      padAD[0x348 - 0xAD];
-    u16     x348;                /* 0x348 flag bits */
-    u8      x34A;                /* 0x34A action id to run on arrival */
-    u8      x34B;                /* 0x34B subtask refcount */
-    s16     x34C;                /* 0x34C target angle */
-    s16     x34E;                /* 0x34E turn rate */
+    u16     talk_flags;                /* 0x348 flag bits */
+    u8      talk_saved_anim;                /* 0x34A action id to run on arrival */
+    u8      talk_step;                /* 0x34B subtask refcount */
+    s16     talk_saved_heading;                /* 0x34C target angle */
+    s16     talk_turn_rate;                /* 0x34E turn rate */
 } ACTOR_WORK;
 
 typedef struct PL_WORK2 {
-    u8      x0;                  /* 0x000 status flag bits */
+    u8      flags;                  /* 0x000 status flag bits */
     u8      pad1[0x9 - 0x1];
-    u8      x9;                  /* 0x009 routine */
-    u8      xA;                  /* 0x00A sub-routine */
+    u8      act;                  /* 0x009 routine */
+    u8      step;                  /* 0x00A sub-routine */
     u8      padB[0x14 - 0xB];
-    u16     x14;                 /* 0x014 world X */
-    u16     x16;
-    u16     x18;                 /* 0x018 world Z */
+    u16     x;                 /* 0x014 world X */
+    u16     y;
+    u16     z;                 /* 0x018 world Z */
 } PL_WORK2;
 extern PL_WORK2 Player_work;
 
@@ -4727,15 +4727,9 @@ typedef struct GAME_WORK2 {
     s8      routine_0;
 } GAME_WORK2;
 
-typedef struct OFS {
-    s16 x0;
-    s16 x2;                      /* X offset */
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;                      /* Z offset */
-    s16 xC;
-    s16 xE;
+/* A 16.16 vector read as halves, as Vec_offset_by_heading writes it. */
+typedef struct {
+    s16 x_frac, x, y_frac, y, z_frac, z, w_frac, w;
 } OFS;
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
@@ -4952,7 +4946,7 @@ typedef struct {
     u8 padAD[0x110 - 0xAD];
     u8 x110;
     u8 pad111[0x15E - 0x111];
-    s16 x15E;
+    /* 0x15E */ s16 color;
     u8 pad160[0x180 - 0x160];
     Vec16_8010B0C4 parts[57];
     State_8010B0C4 state;
@@ -5044,7 +5038,7 @@ void Actor00_r1_act_die(Actor_8010B0C4 *actor) {
         }
         break;
     }
-    actor->x15E = 0x190C;
+    actor->color = 0x190C;
 }
 
 typedef struct { u8 b[8]; } Bytes8_8010B438;
@@ -5166,27 +5160,27 @@ void Npc_init(SpawnActor *actor) {
     SpawnState *state = &actor->state;
 
     actor->flags |= 2;
-    if (actor->param) {
-        Obj_model_set((s32)actor, (s32)&actor->param);
+    if (actor->variant) {
+        Obj_model_set((s32)actor, (s32)&actor->variant);
     } else {
         Obj_model_set((s32)actor, 0);
     }
     if (actor->kind == 0x26) {
-        actor->x158 = 0x01D701D7;
-        actor->x15C.word = 0x1D7;
+        actor->scale_xy = 0x01D701D7;
+        actor->scale_z_color.word = 0x1D7;
     } else if (actor->kind == 0x24 || actor->kind == 0x30 ||
                actor->kind == 0x42 || actor->kind == 0x53 ||
                actor->kind == 0x5C || actor->kind == 0x44) {
-        actor->x158 = 0x021A021A;
-        actor->x15C.word = 0x21A;
+        actor->scale_xy = 0x021A021A;
+        actor->scale_z_color.word = 0x21A;
     } else if (actor->kind == 0x5E) {
-        actor->x158 = 0x020001C0;
-        actor->x15C.word = 0x180;
+        actor->scale_xy = 0x020001C0;
+        actor->scale_z_color.word = 0x180;
     } else {
-        actor->x158 = 0x02000200;
-        actor->x15C.word = 0x200;
+        actor->scale_xy = 0x02000200;
+        actor->scale_z_color.word = 0x200;
     }
-    actor->x15C.halves.high = 0x4210;
+    actor->scale_z_color.halves.color = 0x4210;
     state->mode = 2;
     state->timer = 0;
     if (actor->options & 0x10) {
@@ -5195,20 +5189,20 @@ void Npc_init(SpawnActor *actor) {
         state->range = 5000;
     }
     state->home = actor->pos;
-    state->homeAngle = actor->angle;
-    actor->table = Npc_examine_box;
-    actor->speed = 0;
-    actor->x58 = 0;
-    actor->x44 = 0;
-    actor->x48 = 0;
-    actor->x6E = 0;
-    actor->xB0 = 0;
-    actor->xB2 = 0;
-    actor->x78 = 0;
-    actor->routine = 1;
-    actor->xA = 0;
+    state->homeAngle = actor->heading;
+    actor->examine_box = Npc_examine_box;
+    actor->pitch = 0;
+    actor->roll = 0;
+    actor->speed_x = 0;
+    actor->speed_z = 0;
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
+    actor->body_box = 0;
+    actor->mode = 1;
+    actor->step = 0;
     actor->xB = 0;
-    actor->step = actor->options & 7;
+    actor->act = actor->options & 7;
     Obj_anim_set(actor, 0, 0);
     Npc_play((UpdateActor *)actor);
 }
@@ -5336,9 +5330,9 @@ s32 Npc_speed_get(void *, s32);
 /* Patrol, step 0: the path is a straight line of (byte 0xE) * 8 frames of walking.
  * Sets the walking speed and the frames left to the far end. */
 void Npc_act_patrol_start(StageNpc *npc) {
-    npc->x35C = 0;
-    npc->x366 = npc->param0 * 8;
-    npc->x35E = npc->x366;
+    npc->u.path.back = 0;
+    npc->u.path.length = npc->param0 * 8;
+    npc->u.path.left = npc->u.path.length;
     npc->speedX = Npc_speed_get(npc, 1);
     npc->speedY = 0;
     npc->speedZ = 0;
@@ -5420,9 +5414,9 @@ void Npc_act_patrol_turn_back(WORK *actor) {
     s16 turn = Angle_turn_step(actor->targetAngle, actor->angle, 0x40);
 
     if (turn == 0) {
-        actor->xA = 1;
-        actor->x35C = 1 - actor->x35C;
-        actor->x35E = actor->x366 - actor->x35E;
+        actor->step = 1;
+        actor->back = 1 - actor->back;
+        actor->left = actor->length - actor->left;
     }
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
@@ -5490,15 +5484,15 @@ void Npc_act_patrol_end_back(WORK *actor) {
 
     actor->angle = (actor->angle + turn) & 0xFFF;
     if (turn == 0) {
-        actor->xA = 1;
-        if (actor->x35C != 0) {
+        actor->step = 1;
+        if (actor->back != 0) {
             actor->pos = actor->homePos;
             actor->posFxX = actor->pos.x << 16;
             actor->posFxY = actor->pos.y << 16;
             actor->posFxZ = actor->pos.z << 16;
             actor->angle = actor->homeAngle;
         }
-        actor->x35C = 1 - actor->x35C;
+        actor->back = 1 - actor->back;
     }
 }
 
@@ -5548,7 +5542,7 @@ void Npc_act_circuit_start(NPC_WORK *actor) {
     actor->u.path.reversed = 0;
     actor->speed_y = 0;
     actor->speed_z = 0;
-    actor->u.path.length = actor->xE * 8;
+    actor->u.path.length = actor->param0 * 8;
     actor->u.path.side_left = actor->u.path.length;
     actor->step++;
 }
@@ -5631,7 +5625,7 @@ void Npc_act_circuit_bend(NPC_WORK *actor) {
     NPC_STATE *state = &actor->talk_flags;
     s16 turn;
 
-    turn = Angle_turn_step(actor->turn_a, actor->heading, (s8)actor->xF);
+    turn = Angle_turn_step(actor->turn_a, actor->heading, (s8)actor->param1);
     if ((actor->u.path.reversed == 0 && turn < 0) || (actor->u.path.reversed != 0 && turn > 0)) {
         turn = -turn;
     }
@@ -5664,15 +5658,15 @@ void Npc_act_circuit_wait(NPC_WORK *actor) {
 /* Circuit, step 5: turns round on the spot to go round the course the other way, at the
  * rate in the word at 0x350. */
 void Npc_act_circuit_turn_back(WORK *actor) {
-    s16 turn = Angle_turn_step(actor->x364, actor->angle, actor->x350);
+    s16 turn = Angle_turn_step(actor->turn_target, actor->angle, actor->turn_rate);
 
     if (turn == 0) {
-        if (actor->x35E != 0) {
-            actor->x35C = 1 - actor->x35C;
+        if (actor->left != 0) {
+            actor->back = 1 - actor->back;
         }
-        actor->xA = 1;
-        actor->x362 = 1 - actor->x362;
-        actor->x360 = actor->x366 - actor->x360 + 1;
+        actor->step = 1;
+        actor->reversed = 1 - actor->reversed;
+        actor->side_left = actor->length - actor->side_left + 1;
     }
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
@@ -5710,8 +5704,8 @@ void Npc_act_wander_start(StageNpc *npc) {
     npc->speedX = Npc_speed_get(npc, 1);
     npc->speedY = 0;
     npc->speedZ = 0;
-    npc->x35C = npc->param0 * 16;
-    npc->x35E = npc->param1 * 16;
+    ((NPC_WORK *)npc)->u.wander.reach_x = npc->param0 * 16;
+    ((NPC_WORK *)npc)->u.wander.reach_z = npc->param1 * 16;
     npc->step++;
 }
 
@@ -5859,7 +5853,7 @@ void Npc_act_wander_turn(WORK *actor) {
     s16 turn = Angle_turn_step(actor->targetAngle, actor->angle, 0x40);
 
     if (turn == 0) {
-        actor->xA = actor->x366;
+        actor->step = ((NPC_WORK *)actor)->u.wander.next_step;
     }
     actor->angle = (actor->angle + turn) & 0xFFF;
 }
@@ -5868,7 +5862,7 @@ void Npc_act_wander_turn(WORK *actor) {
 void Npc_act_wander_half_turn(StageNpc *npc) {
     npc->targetAngle = (npc->angle + 0x800) & 0xFFF;
     npc->action = Npc_walk_anim_get(npc->kind);
-    npc->x366 = 1;
+    ((NPC_WORK *)npc)->u.wander.next_step = 1;
     npc->step = 5;
 }
 
@@ -5902,7 +5896,7 @@ void Npc_act_talk_listen(NPC_WORK *actor) {
     u8 *state = &actor->talk_flags;
     u8 *player = (u8 *)&Player_work;
 
-    if (!(actor->xD & 0x40)) {
+    if (!(actor->options & 0x40)) {
         ((struct { s16 v; } *)(&actor->heading))->v = ((u16)actor->heading + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
             actor->anim_no = Npc_gesture_anim_get(actor->kind);
@@ -6008,7 +6002,7 @@ void Npc_act_talk2_listen(NPC_WORK *actor) {
     u8 *state = &actor->talk_flags;
     u8 *player = (u8 *)&Player_work;
 
-    if (!(actor->xD & 0x40)) {
+    if (!(actor->options & 0x40)) {
         ((struct { s16 v; } *)(&actor->heading))->v = ((u16)actor->heading + Vec_turn_step(&actor->x, player + 0x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
         if (*(s32 *)Moji_flag & 0x200000) {
             actor->anim_no = Npc_gesture_anim_get(actor->kind);
@@ -6139,10 +6133,10 @@ void Npc_act_talk_save_open(NPC_WORK *work) {
     PL_WORK2 *player = &Player_work;
 
     if (Camera_in_move() == 0) {
-        Talk_start(&work->x, 0xD, 0, work->xC);
+        Talk_start(&work->x, 0xD, 0, work->voice);
         work->talk_step++;
     }
-    work->heading = (work->heading + Vec_turn_step(&work->x, &player->x14, work->heading, work->talk_turn_rate)) & 0xFFF;
+    work->heading = (work->heading + Vec_turn_step(&work->x, &player->x, work->heading, work->talk_turn_rate)) & 0xFFF;
 }
 
 extern s32 Player_pos;
@@ -6183,14 +6177,14 @@ void Npc_act_talk_save_return(NPC_WORK *actor) {
     PL_WORK2 *player = &Player_work;
     s16 turn = Angle_turn_step(actor->talk_saved_heading, actor->heading, actor->talk_turn_rate);
 
-    if ((turn == 0) || (actor->xD & 0x80)) {
+    if ((turn == 0) || (actor->options & 0x80)) {
         if (Camera_in_move() == 0) {
-            player->x0 |= 2;
-            Player_work.x9 = 0;
-            Player_work.xA = 0;
+            player->flags |= 2;
+            Player_work.act = 0;
+            Player_work.step = 0;
             actor->anim_no = actor->talk_saved_anim;
             actor->talk_flags |= 2;
-            actor->act = actor->xD & 7;
+            actor->act = actor->options & 7;
         }
     }
     actor->heading = (actor->heading + turn) & 0xFFF;
@@ -6219,7 +6213,7 @@ void Npc_act_talk_anim8_start(NpcActor *actor) {
 /* Talk with animation 8, step 1: faces the player until the message ends, then plays
  * animation 9. */
 void Npc_act_talk_anim8_listen(NPC_WORK *actor) {
-    actor->heading = (actor->heading + Vec_turn_step(&actor->x, &Player_work.x14, actor->heading, actor->talk_turn_rate)) & 0xFFF;
+    actor->heading = (actor->heading + Vec_turn_step(&actor->x, &Player_work.x, actor->heading, actor->talk_turn_rate)) & 0xFFF;
     if (Talk_work[0] == 0) {
         actor->anim_no = 9;
         actor->talk_flags &= ~4;
@@ -6237,7 +6231,7 @@ void Npc_act_talk_anim8_return(NPC_WORK *actor) {
         actor->anim_no = Npc_idle_anim_get(actor->kind);
         actor->anim_no = (u8) actor->talk_saved_anim;
         actor->talk_flags = (u16) (actor->talk_flags | 2);
-        actor->act = (s8) (actor->xD & 7);
+        actor->act = (s8) (actor->options & 7);
     }
     actor->heading = (s16) (((u16) actor->heading + turn) & 0xFFF);
 }
@@ -6348,7 +6342,7 @@ extern void (*Actor05_r5_variant_tbl[])(UpdateActor *);
 /* Entry of an actor routine: sets the colour, draws the shadow if flag 2 is set, runs the variant
  * (byte 3) and queues the actor as solid, with shape kind 3 while byte 9 is set and 1 otherwise. */
 void Actor05_r5_main(UpdateActor *actor) {
-    actor->x15E = 0x4210;
+    actor->color = 0x4210;
     if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
@@ -6423,6 +6417,7 @@ void Actor05_r5_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
+        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = ((ACTOR05_R5_WORK *)actor)->head_y - 0x20;
         target.z = ((ACTOR05_R5_WORK *)actor)->head_z;
@@ -6625,12 +6620,12 @@ void Actor10_setup(ACTOR10_WORK *actor) {
     actor->state.spin_y = 0;
     actor->state.spin_z = 0;
     actor->airborne = 0;
-    M2C_FIELD(actor, s32 *, 0x348) = 0;
-    M2C_FIELD(actor, s32 *, 0x34C) = 0;
+    actor->state.unk_348 = 0;
+    actor->state.unk_34C = 0;
     actor->speed_y = 0;
     actor->speed_z = 0;
-    M2C_FIELD(actor, s32 *, 0x350) = 0;
-    M2C_FIELD(actor, s32 *, 0x354) = 0x80;
+    actor->state.unk_350 = 0;
+    actor->state.unk_354 = 0x80;
     actor->act = 0;
     actor->xC = 0;
 }

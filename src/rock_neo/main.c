@@ -237,7 +237,7 @@ void Pad_update(PAD_PORT *pad) {
 
     if (pad->status == 0xFF) {
         pad->pad_type = 0xFF;
-        M2C_FIELD(pad, u8 *, 0x25) = 0;
+        pad->flags_25 = 0; /* flags, meaning unknown */
         pad->held = 0;
         pad->sticks = 0;
         *(s32 *)&pad->prev_held = 0;
@@ -252,14 +252,14 @@ void Pad_update(PAD_PORT *pad) {
     pad->released = pad->prev_held & ~pad->held;
     Pad_double_tap_check((s32)pad);
 
-    if ((M2C_FIELD(pad, u8 *, 0x25) & 3) == 1) {
-        M2C_FIELD(pad, u8 *, 0x36) = 1;
+    if ((pad->flags_25 & 3) == 1) {
+        pad->flag_36 = 1;
     }
-    if ((M2C_FIELD(pad, u8 *, 0x25) & 3) == 2) {
-        M2C_FIELD(pad, u8 *, 0x36) = 0;
+    if ((pad->flags_25 & 3) == 2) {
+        pad->flag_36 = 0;
     }
-    previous = (M2C_FIELD(pad, u8 *, 0x25) & 1) << 1;
-    M2C_FIELD(pad, u8 *, 0x25) = (M2C_FIELD(pad, u8 *, 0x25) & 0xFD) | previous;
+    previous = (pad->flags_25 & 1) << 1;
+    pad->flags_25 = (pad->flags_25 & 0xFD) | previous;
 }
 
 void Pad_update(PAD_PORT *);
@@ -291,25 +291,25 @@ void Pad_double_tap_step(s32 pad, s32 button, s32 slot) {
     u8 timer;
 
     if ((((PAD_PORT *)pad)->double_tapped & button) == 0 && (((PAD_PORT *)pad)->pressed & button) == button) {
-        state = *(u8 *)(pad + slot + 0x38);
-        *(u8 *)(pad + slot + 0x40) = 0;
+        state = ((PAD_PORT *)pad)->tap_state[slot];
+        ((PAD_PORT *)pad)->tap_timer[slot] = 0;
         if (state == 0) {
-            *(u8 *)(pad + slot + 0x38) = 1;
+            ((PAD_PORT *)pad)->tap_state[slot] = 1;
         } else {
-            *(u8 *)(pad + slot + 0x38) = 2;
+            ((PAD_PORT *)pad)->tap_state[slot] = 2;
             ((PAD_PORT *)pad)->double_tapped |= button;
         }
     } else {
-        state = *(u8 *)(pad + slot + 0x38);
+        state = ((PAD_PORT *)pad)->tap_state[slot];
         if (state != 0) {
             if (state != 2) {
-                timer = *(u8 *)(pad + slot + 0x40);
-                *(u8 *)(pad + slot + 0x40) = timer + 1;
+                timer = ((PAD_PORT *)pad)->tap_timer[slot];
+                ((PAD_PORT *)pad)->tap_timer[slot] = timer + 1;
                 if (timer < 6) {
                     return;
                 }
             }
-            *(u8 *)(pad + slot + 0x38) = 0;
+            ((PAD_PORT *)pad)->tap_state[slot] = 0;
             ((PAD_PORT *)pad)->double_tapped &= ~button;
         }
     }
@@ -574,7 +574,7 @@ void Task_init(void) {
     u32 tcb;
     u32 *d;
 
-    gp = *(u32 *)(ktab[4] + 0x78);
+    gp = ((THREAD_BLOCK *)ktab[4])->saved_gp;
     i = 0;
     sr = 0x40000404;
     q = (volatile u8 *)0x801F8170;
@@ -587,7 +587,7 @@ void Task_init(void) {
         *(volatile u32 *)(q - 0x60) = (u32)stack;
         *(volatile u32 *)(q - 0x2C) = gp;
         *(volatile u32 *)(q - 0x64) = tcb;
-        *(u32 *)(*(volatile u32 *)(q - 0x64) + 0x94) = sr;
+        ((THREAD_BLOCK *)*(volatile u32 *)(q - 0x64))->saved_status = sr;
         *q = 0;
         stack += 0x400;
         off += 0xC0;
@@ -668,7 +668,7 @@ void Task_exit(void) {
     u16 **q = (u16 **)0x801F8300;
     **q = 0;
     func_8007FF70();
-    CloseTh(*(s32 *)(*q + 4));
+    CloseTh(*(s32 *)(*q + 4)); /* the thread handle, 8 bytes into the slot */
     func_8007FF80();
     ChangeTh(0xFF000000);
 }
@@ -800,19 +800,19 @@ void Boot_init_step(u8* step) {
     Moji_init();
     Card_menu_reset();
     Cd_read_comb(INIT_DAT_BIN);
-    Game_work.x5B = 1;
+    Game_work.difficulty = 1;
     *(s8* )0x1F800074 = 0;
     Game_work.x10 = 0;
-    Game_work.x14 = 0;
+    Game_work.clear_time = 0;
     Game_work.difficultyUnlocked[0] = 0;
     Game_work.difficultyUnlocked[1] = 0;
-    Game_work.x54[0] = 0;
-    Game_work.x54[1] = 0;
-    Game_work.x54[4] = 0;
-    Game_work.x54[5] = 0;
-    Game_work.x70 = -1;
-    Game_work.x72 = -1;
-    Game_work.x74 = -1;
-    Game_work.x76 = -1;
+    Game_work.pad_layout = 0;
+    Game_work.aim_pitch_flip = 0;
+    Game_work.mono = 0;
+    Game_work.small_map_off = 0;
+    Game_work.equip_files[0] = -1;
+    Game_work.equip_files[1] = -1;
+    Game_work.equip_files[2] = -1;
+    Game_work.equip_files[3] = -1;
     *step += 1;
 }

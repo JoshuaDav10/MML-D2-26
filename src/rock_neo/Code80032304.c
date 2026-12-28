@@ -53,7 +53,7 @@ void Pl_anim_step(StageAnimActor *actor) {
 #include "stage_anim_323fc.h"
 
 /* One frame of the player's second animation track, stepping as Pl_anim_step does.
- * `parts` (kept at +0x106) says which parts Pl_model_build takes from this track. */
+ * `parts` (kept in anim2_parts) says which parts Pl_model_build takes from this track. */
 void Pl_anim2_step(PLAYER_WORK *actor, s16 parts) {
     Frame_800323FC *frame;
     s8 next;
@@ -72,11 +72,11 @@ void Pl_anim2_step(PLAYER_WORK *actor, s16 parts) {
             } else {
                 frame = (Frame_800323FC *)actor->anim2_steps + (next & 0x7F);
                 actor->anim2_step = frame;
-                *(s32 *)&actor->anim2_start = *(s32 *)frame;
+                *(s32 *)&actor->anim2_start = *(s32 *)frame; /* pose, time and next at once */
             }
         } else {
             frame = ((Frame_800323FC *)actor->anim2_step)++;
-            *(s32 *)&actor->anim2_start = *(s32 *)(frame + 1);
+            *(s32 *)&actor->anim2_start = *(s32 *)&frame[1];
         }
     }
 }

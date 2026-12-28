@@ -3,48 +3,52 @@
 
 #include "rock_neo.h"
 
+/* One text task. Text is worked through twice: the read pass goes on through the script (read_ptr), and
+   the draw pass draws again every frame what lies between page_start and read_ptr (draw_ptr). */
 typedef struct MOJI_TASK {
-    u32 flags;    // 0x00 (MOJI_TASK0_ON etc.)
-    u16 x4;       // 0x04 — zeroed as sh by MojiTaskExec
-    u16 x6;
-    u16 x8;
-    u16 xA;
+    u32 flags;         // 0x00: 0x80000000 on; 0x20000000 typing sound off; 0x10000000 waiting this frame;
+                       // 0x8000000 no skipping; 0x4000000 window up; 0x1000000 command timer set;
+                       // 0x800000 cursor handled; 0x400000 menu locked; 0x100000 hide text;
+                       // 0x40000 streamed sound; 0x20000 end wait done; 0x10000 camera shot;
+                       // 0x8000 triangle may cancel the menu; 0x4000 cross only on the last entry
+    u16 timer;         // 0x04: frames left for the current character or command
+    u16 no;            // 0x06: number of this task
+    u16 left, top;     // 0x08: corner of the text area
     u16 xC;
     u16 xE;
-    u16 x10;
-    s16 x12;
-    u8* script;   // 0x14 — script/text stream pointer
-    u8* stack[8]; // 0x18 — script call stack (Moji_cmd_return_draw pops via xBE)
-    u16 x38;      // 0x38 — zeroed as sh by MojiTaskExec
-    u8 x3A;
-    u8 x3B;
-    u8 x3C;
-    s8 x3D;
-    u8 x3E;       // read back with lbu (MojiTaskExec x3C/x70 copies)
-    s8 x3F;
-    s32 x40;
-    u8* x44;      // 0x44 — base of a u16 jump-offset table (Moji_cmd_upgrade_call_draw)
-    u8* x48;      // 0x48 — script entry pointer (script_base + offset-table entry)
-    u8* stack2[8]; // 0x4C — script2 call stack (Moji_cmd_return pops via xC0)
-    u8* script2;  // 0x6C — second script stream pointer
-    u8 x70;
-    u8 x71;
-    s8 x72;
-    s8 x73; // read back signed (Moji_cmd_row_name_call_draw lb)
-    u8 x74[0x78 - 0x74];
-    u8 x78;       // MojiTaskExec stores 0x80 (unsigned constant form)
-    u8 x79[0x7C - 0x79];
-    u8 x7C;       // 0x7C — index into the Moji_window_skip_tbl function table (Moji_cmd_window_draw)
-    u8 x7D;
-    u8 x7E;
-    u8 x7F;
+    u16 pen_x;         // 0x10: where the next character is drawn
+    s16 pen_y;
+    u8* draw_ptr;      // 0x14
+    u8* draw_stack[8]; // 0x18: return addresses of the draw pass, draw_depth deep
+    u16 scroll_y;      // 0x38: added to top
+    u8 scroll_speed;   // 0x3A: pixels per frame
+    u8 line_count;     // 0x3B: lines on the page
+    u8 page_color;     // 0x3C: palette number each draw pass starts with
+    s8 ot_index;       // 0x3D: ordering table entry
+    u8 color;          // 0x3E: palette number
+    s8 frames_per_char; // 0x3F: 0 shows the text at once
+    s32 value;         // 0x40: money amount kept by the money print command
+    u8* file;          // 0x44: the script file, which starts with a table of u16 offsets
+    u8* page_start;    // 0x48: where the draw pass starts each frame
+    u8* read_stack[8]; // 0x4C: return addresses of the read pass, read_depth deep
+    u8* read_ptr;      // 0x6C
+    u8 base_color;     // 0x70: palette number a colour command can go back to
+    u8 cursor;         // 0x71: menu cursor
+    s8 choice_count;   // 0x72: menu entries counted by the read pass
+    s8 choice_drawn;   // 0x73: entry being drawn; read back signed (Moji_cmd_row_name_call_draw lb)
+    u8 cursor_mark[4]; // 0x74: address of the script byte that shows the cursor
+    u8 bright;         // 0x78: brightness of the characters
+    u8 saved_cursor[3]; // 0x79: cursors kept from one menu to the next
+    u8 window_kind;    // 0x7C: index into the window tables such as Moji_window_skip_tbl
+    u8 window_state;   // 0x7D: 0 set up, 1 opening, 2 open or closing
+    u8 cols, rows;     // 0x7E: size of the window in cells of 12 pixels
     u8 x80[0xB8 - 0x80];
-    u16 xB8;      // 0xB8 — TPage/draw-mode word (Moji_run; src Pad_held)
-    u16 xBA;      // 0xBA — second draw-mode word (Moji_run; src Pad_pressed)
-    u16 xBC;      // 0xBC — cleared by opcode handlers (Moji_cmd_choice etc.)
-    u16 xBE;      // 0xBE — script stack pointer (index into stack[])
-    u16 xC0;      // 0xC0 — script2 stack pointer (index into stack2[])
-    u16 xC2;      // 0xC2 — index into the x44 u16 offset table (Moji_cmd_upgrade_call_draw)
+    u16 pad_held;      // 0xB8: copy of Pad_held, 0 when this task gets no input
+    u16 pad_pressed;   // 0xBA: copy of Pad_pressed
+    u16 key_repeat;    // 0xBC: frames a direction has been held
+    u16 draw_depth;    // 0xBE
+    u16 read_depth;    // 0xC0
+    u16 entry_no;      // 0xC2: number of the script entry shown, 0xFF for none
 } MOJI_TASK;
 
 /* unprototyped (K&R): callers pass `op` as a raw int (-1 stays -1);

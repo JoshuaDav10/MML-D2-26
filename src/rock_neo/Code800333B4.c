@@ -58,9 +58,9 @@ void Obj_model_build_rot(u8 *obj) {
 void Obj_part_scale_init_big(BIG_ACTOR16_WORK *obj) {
     s32 i;
 
-    M2C_FIELD(obj, u8 *, 0x540) = M2C_FIELD(obj, u8 *, 0x541) = M2C_FIELD(obj, u8 *, 0x542) = 0x20;
+    (((BIG_SCALE *)obj)->object_scale[0]) = (((BIG_SCALE *)obj)->object_scale[1]) = (((BIG_SCALE *)obj)->object_scale[2]) = 0x20;
     for (i = 0; i < 0x18; i++) {
-        ((u8 *)obj)[0x544 + i * 4] = ((u8 *)obj)[0x545 + i * 4] = ((u8 *)obj)[0x546 + i * 4] = 0x20;
+        ((BIG_SCALE *)obj)->part_scales[i * 4 + 0] = ((BIG_SCALE *)obj)->part_scales[i * 4 + 1] = ((BIG_SCALE *)obj)->part_scales[i * 4 + 2] = 0x20;
     }
     obj->enable |= 0x40;
 }
@@ -70,9 +70,9 @@ void Obj_part_scale_init_big(BIG_ACTOR16_WORK *obj) {
 void Obj_part_scale_init(OBJ_WORK *obj) {
     s32 i;
 
-    M2C_FIELD(obj, u8 *, 0x388) = M2C_FIELD(obj, u8 *, 0x389) = M2C_FIELD(obj, u8 *, 0x38A) = 0x20;
+    (((MID_SCALE *)obj)->object_scale[0]) = (((MID_SCALE *)obj)->object_scale[1]) = (((MID_SCALE *)obj)->object_scale[2]) = 0x20;
     for (i = 0; i < 0xd; i++) {
-        ((u8 *)obj)[0x38c + i * 4] = ((u8 *)obj)[0x38d + i * 4] = ((u8 *)obj)[0x38e + i * 4] = 0x20;
+        ((MID_SCALE *)obj)->part_scales[i * 4 + 0] = ((MID_SCALE *)obj)->part_scales[i * 4 + 1] = ((MID_SCALE *)obj)->part_scales[i * 4 + 2] = 0x20;
     }
     obj->enable |= 0x40;
 }

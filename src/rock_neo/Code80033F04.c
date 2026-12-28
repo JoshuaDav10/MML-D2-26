@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* Turns the direction `vel` toward `wanted` by at most one step, given as its sine (4096 is 1) and its
@@ -11,10 +12,10 @@ void *Vec_turn_toward(void *out, void *wanted, void *vel, s32 turnSin, s32 turnC
     void ApplyMatrix();
     void VectorNormalS();
     typedef struct { s16 v; } H_80033F04;
-    typedef struct { s32 v; } W_80033F04;
+    typedef struct { s32 v; } TURN_COORD;
     extern H_80033F04 Vec_turn_matrix_00, Vec_turn_matrix_01, Vec_turn_matrix_02, Vec_turn_matrix_10, Vec_turn_matrix_11, Vec_turn_matrix_12, Vec_turn_matrix_20, Vec_turn_matrix_21, Vec_turn_matrix_22, Vec_turn_left_x, Vec_turn_left_y;
     extern H_80033F04 Vec_turn_left_z, Vec_turn_right_x, Vec_turn_right_y, Vec_turn_right_z;
-    extern W_80033F04 Vec_turn_from_x, Vec_turn_from_y, Vec_turn_from_z, Vec_turn_to_x, Vec_turn_to_y, Vec_turn_to_z, Vec_turn_normal_x, Vec_turn_normal_y, Vec_turn_normal_z, Vec_turn_side_x, Vec_turn_side_y, Vec_turn_side_z;
+    extern TURN_COORD Vec_turn_from_x, Vec_turn_from_y, Vec_turn_from_z, Vec_turn_to_x, Vec_turn_to_y, Vec_turn_to_z, Vec_turn_normal_x, Vec_turn_normal_y, Vec_turn_normal_z, Vec_turn_side_x, Vec_turn_side_y, Vec_turn_side_z;
     SVec_80033F04 *v = wanted;
     SVec_80033F04 *n = vel;
     s32 dot;
@@ -90,7 +91,7 @@ s32 Hit_sphere_add(void *pos, u32 radius, s32 sweep, s32 group, s32 id, void *ow
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
             if (mask > 0x7FFFFFFF) {
-                *(SVec_800341BC *)(Homing_shot_tbl[i] + 0xBC) = *(SVec_800341BC *)pos;
+                *(SVec_800341BC *)&((HOMING_SHOT *)Homing_shot_tbl[i])->target_point[0] = *(SVec_800341BC *)pos;
             }
             mask <<= 1;
         }
@@ -139,7 +140,7 @@ s32 Hit_capsule_add(void *pos, u32 radius, void *pos2, u32 radius2, s32 sweep, s
                 mid.vx = (((SVec_8003430C *)pos)->vx + ((SVec_8003430C *)pos2)->vx) >> 1;
                 mid.vy = (((SVec_8003430C *)pos)->vy + ((SVec_8003430C *)pos2)->vy) >> 1;
                 mid.vz = (((SVec_8003430C *)pos)->vz + ((SVec_8003430C *)pos2)->vz) >> 1;
-                *(SVec_8003430C *)(Homing_shot_tbl[i] + 0xBC) = mid;
+                *(SVec_8003430C *)&((HOMING_SHOT *)Homing_shot_tbl[i])->target_point[0] = mid;
             }
             mask <<= 1;
         }

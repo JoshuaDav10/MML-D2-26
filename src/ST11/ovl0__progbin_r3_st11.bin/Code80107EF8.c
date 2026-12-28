@@ -9,9 +9,10 @@
  * this point are aligned differently. The original boundary lies after
  * Actor10_talker_run and no later than Effect0F_init. */
 
+/* The work of an area routine, as the routines here see it. */
 typedef struct EVE_WORK {
     u8  pad0[0x4];
-    u8  x4;       /* 0x04 - "already fired" latch, set to 0xFF */
+    u8  step;     /* 0x04 */
 } EVE_WORK;
 typedef struct ENEMY_WORK {
     u8      pad0[0x8];
@@ -44,11 +45,11 @@ void Effect_free(void *work);
 
 /* Mode 1: each frame dims the colour by 0x20 a channel and grows by 8; freed when the count runs out. */
 void Effect0F_play(StageEffect *effect) {
-    if (--effect->xA.bytes.high == 0) {
+    if (--effect->phase.bytes.life_timer == 0) {
         Effect_free(effect);
     } else {
-        effect->color += 0xFFDFDFE0;
-        effect->x24 += 8;
+        effect->sprite_color += 0xFFDFDFE0;
+        effect->size += 8;
     }
 }
 
@@ -90,24 +91,24 @@ void Effect0F_grow_brighten(ColorFade *fade) {
 
 /* Mode 3: each frame shrinks by 8 and takes the value at +0x26 off the colour; freed when the size is 0 or less. */
 void Effect0F_shrink(StageEffect *effect) {
-    s16 size = effect->x24;
+    s16 size = effect->size;
 
     if (size <= 0) {
         Effect_free(effect);
     } else {
-        effect->x24 = size - 8;
-        effect->color -= effect->x26;
+        effect->size = size - 8;
+        effect->sprite_color -= effect->color_step;
     }
 }
 
 /* Mode 4: dims by 10 a channel and grows by byte 0xC each frame; freed when byte 9 has counted down. */
 void Effect0F_resize_fade(StageEffect *effect) {
-    if (effect->x9 == 0) {
+    if (effect->act == 0) {
         Effect_free(effect);
     } else {
-        effect->color += 0xFFF5F5F6;
-        effect->x24 += effect->variant;
-        effect->x9--;
+        effect->sprite_color += 0xFFF5F5F6;
+        effect->size += effect->xC;
+        effect->act--;
     }
 }
 
@@ -320,8 +321,8 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
             }
         }
         obj->flags |= 0x28;
-        M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
-        M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
+        ((SMALL_OBJ28_SPRITE_WORK *)obj)->sprite_u = Small_obj28_size_tbl[obj->variant].width;
+        ((SMALL_OBJ28_SPRITE_WORK *)obj)->sprite_v = Small_obj28_size_tbl[obj->variant].height;
         *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
         ((s16 *)&obj->rotation[3])[1] = Small_obj28_size_tbl[obj->variant].offsetX;
         obj->rotation[0] = 0x808080;
@@ -338,7 +339,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
     }
     obj->examine_box = Small_obj28_examine_box;
     obj->hit_word = 0;
-    M2C_FIELD(obj, s32 *, 0x4C) = 0;
+    ((SMALL_OBJ28_SPRITE_WORK *)obj)->unk_4C = 0;
     obj->mode++;
 }
 

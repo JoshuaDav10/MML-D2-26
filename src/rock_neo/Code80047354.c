@@ -23,7 +23,7 @@ void Effect88_init(EFFECT88_WORK *actor) {
     s32 Vec_distance3();
     extern s32 Map_ground_height_get();
     s32 kind;
-    u8 *motion;
+    Motion_80047354 *motion;
     EFFECT80_WORK *blast;
     u8 *pos;
 
@@ -52,8 +52,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        M2C_FIELD(motion, s16 *, 0) = 0x37;
-        M2C_FIELD(motion, s16 *, 2) = -5;
+        motion->speed = 0x37;
+        motion->accel = -5;
         actor->color = color;
         break;
     }
@@ -61,8 +61,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        M2C_FIELD(motion, s16 *, 0) = 0x37;
-        M2C_FIELD(motion, s16 *, 2) = -5;
+        motion->speed = 0x37;
+        motion->accel = -5;
         actor->color = color;
         break;
     }
@@ -70,8 +70,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        M2C_FIELD(motion, s16 *, 0) = 0x46;
-        M2C_FIELD(motion, s16 *, 2) = -5;
+        motion->speed = 0x46;
+        motion->accel = -5;
         actor->color = color;
         break;
     }
@@ -79,8 +79,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        M2C_FIELD(motion, s16 *, 0) = 0x8C;
-        M2C_FIELD(motion, s16 *, 2) = -5;
+        motion->speed = 0x8C;
+        motion->accel = -5;
         actor->color = color;
         break;
     }
@@ -88,8 +88,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        M2C_FIELD(motion, s16 *, 0) = 0xAE;
-        M2C_FIELD(motion, s16 *, 2) = -6;
+        motion->speed = 0xAE;
+        motion->accel = -6;
         actor->color = color;
         break;
     }
@@ -97,8 +97,8 @@ void Effect88_init(EFFECT88_WORK *actor) {
     {
         s32 color = 0x2808080;
 
-        M2C_FIELD(motion, s16 *, 0) = 0x118;
-        M2C_FIELD(motion, s16 *, 2) = 0;
+        motion->speed = 0x118;
+        motion->accel = 0;
         actor->color = color;
         break;
     }

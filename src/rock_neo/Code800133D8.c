@@ -57,7 +57,7 @@ void Draw_queues_init(void);
 
 void Area_look_load(u8*, u8*);
 
-void Title_show_update(GAME_WORK*);
+void Title_show_update(TITLE_WORK*);
 
 // clang-format off
 
@@ -97,9 +97,9 @@ void Title_task(void) {
 
     *(u8 *)0x1F800001 = 2;
     Code800133D8_work[3] = 0;
-    Game_work.x52 = 0;
-    Game_work.x53 = 0;
-    Game_work.x82 = 0;
+    Game_work.story_phase = 0;
+    Game_work.next_phase = 0;
+    Game_work.run_flags = 0;
     Hud_reset();
     Cd_read_comb(0x14);
     Cd_read_wait(1);
@@ -127,7 +127,7 @@ void Title_task(void) {
 void Game_task(void);
 
 /* Title state 0: starts the game task on a demonstration scene, stage 1 and stage
- * 7 by turns, with bit 0x80 of Game_work.x82 set. The scene (ST01, ST07) clears
+ * 7 by turns, with bit 0x80 of Game_work.run_flags set. The scene (ST01, ST07) clears
  * that bit when it ends and comes back to the title task in state 1. */
 void Title_demo_start(u8 *work) {
     if ((work[3] ^= 1) != 0) {
@@ -137,15 +137,14 @@ void Title_demo_start(u8 *work) {
         Game_work.stage_no = 7;
         Game_work.area_no = 0;
     }
-    *((s8 *)&Game_work + 0x82) = -0x80;
+    *(s8 *)&Game_work.run_flags = -0x80;
     Task_chain(Game_task);
 }
 
 /* Title state 1: once no fade is running, loads the scene behind the title,
- * then starts a fade in and goes to step 1 of state 2. The title's work is
- * passed as a GAME_WORK, whose first two bytes are state and step. */
-void Title_scene_init(GAME_WORK* title) {
-    switch (title->x1) {
+ * then starts a fade in and goes to step 1 of state 2. */
+void Title_scene_init(TITLE_WORK* title) {
+    switch ((s8)title->step) {
     case 0:
         if (Screen_fade_state == 0) {
             Draw_stop_flag = 1;
@@ -155,16 +154,16 @@ void Title_scene_init(GAME_WORK* title) {
             Draw_queues_init();
             Area_look_load(Title_area_look, Title_area_light);
             *(u8**)0x1F800058 = D_800808A4;
-            title->x1++;
+            title->step++;
         }
         break;
     case 1:
         Draw_stop_flag = 0;
-        title->xA = 0;
+        title->show_step = 0;
         Title_show_update(title);
         Screen_fade_start(2);
-        title->routine_0 = 2;
-        title->x1 = 1;
+        title->state = 2;
+        title->step = 1;
         break;
     }
 }
@@ -173,8 +172,8 @@ void Title_scene_init(GAME_WORK* title) {
  * 0x384 frames, fades out and moves to state 3, which leads to the demo. */
 void Title_press_start(TITLE_WORK *work) {
     s32 MojiTaskKill();
-    void Title_step_after_fade(GAME_WORK *);
-    void Title_state_after_fade(GAME_WORK *);
+    void Title_step_after_fade(TITLE_WORK *);
+    void Title_state_after_fade(TITLE_WORK *);
     void Title_bg_draw(void);
     void Title_prompt_draw(void);
 
@@ -193,7 +192,7 @@ void Title_press_start(TITLE_WORK *work) {
         break;
     case 2:
         Title_bg_draw();
-        Title_step_after_fade((GAME_WORK *)work);
+        Title_step_after_fade(work);
         break;
     case 3:
         Title_bg_draw();
@@ -206,7 +205,7 @@ void Title_press_start(TITLE_WORK *work) {
     case 4:
         MojiTaskKill();
         Title_bg_draw();
-        Title_state_after_fade((GAME_WORK *)work);
+        Title_state_after_fade(work);
         break;
     }
 }
@@ -217,7 +216,7 @@ void Title_scene_draw(void) {
     s32 length = 0x1000;
 
     func_800175D8();
-    Title_show_update((GAME_WORK *)Code800133D8_work);
+    Title_show_update((TITLE_WORK *)Code800133D8_work);
     Actor_run_all();
     Camera_look_from(Title_camera_eye, Title_camera_target);
     func_800175FC();
@@ -232,13 +231,13 @@ void Title_state3_restart(u8 *work) {
 }
 
 /* Title state 4, the menu: up and down move the cursor, left and right change
- * the difficulty (x5B) on the fourth entry, triangle goes back to the title
+ * the difficulty on the fourth entry, triangle goes back to the title
  * picture. Entries: new game, load, options, and the difficulty once unlocked. */
 void Title_menu(TITLE_WORK *work) {
     extern u16 Pad_pressed;
     s32 MojiTaskKill();
     void Sound_call(s32, s32, s32);
-    void Title_step_after_fade(GAME_WORK *);
+    void Title_step_after_fade(TITLE_WORK *);
     void Title_bg_draw(void);
     void Title_menu_draw(s32);
     GAME_WORK *game = &Game_work;
@@ -263,7 +262,7 @@ void Title_menu(TITLE_WORK *work) {
     case 2:
         Title_bg_draw();
         Title_menu_draw(work->menu_cursor);
-        Title_step_after_fade((GAME_WORK *)work);
+        Title_step_after_fade(work);
         break;
     case 3:
         Title_bg_draw();
@@ -285,20 +284,20 @@ void Title_menu(TITLE_WORK *work) {
         }
         if ((Pad_pressed & 0x80) && work->menu_cursor == 3) {
             Sound_call(0x81, 1, 0);
-            level = --game->x5B;
+            level = --game->difficulty;
             if ((game->difficultyUnlocked[1] == 0 && level <= 0) ||
                 (game->difficultyUnlocked[1] != 0 && level < 0)) {
-                game->x5B = 2;
+                game->difficulty = 2;
             }
         }
         if ((Pad_pressed & 0x20) && work->menu_cursor == 3) {
             Sound_call(0x81, 1, 0);
-            game->x5B++;
-            if (game->x5B >= 3) {
+            game->difficulty++;
+            if (game->difficulty >= 3) {
                 if (game->difficultyUnlocked[1] != 0) {
-                    game->x5B = 0;
+                    game->difficulty = 0;
                 } else {
-                    game->x5B = 1;
+                    game->difficulty = 1;
                 }
             }
         }
@@ -322,12 +321,12 @@ void Title_menu(TITLE_WORK *work) {
                 Sound_call(0xA8, 0, 0);
                 break;
             case 3:
-                game->x5B++;
-                if (game->x5B >= 3) {
+                game->difficulty++;
+                if (game->difficulty >= 3) {
                     if (game->difficultyUnlocked[1] != 0) {
-                        game->x5B = 0;
+                        game->difficulty = 0;
                     } else {
-                        game->x5B = 1;
+                        game->difficulty = 1;
                     }
                 }
                 Sound_call(0x81, 1, 0);
@@ -335,7 +334,7 @@ void Title_menu(TITLE_WORK *work) {
             }
         } else if (Pad_pressed & 0x1000) {
             Sound_call(0x83, 1, 0);
-            M2C_FIELD(work, s16 *, 0xE) = 1;
+            ((TITLE_WORK *)work)->unk_E = 1; /* set on the way back to the title; no reader found in this file */
             work->state = 2;
             work->step = 1;
         }
@@ -346,14 +345,14 @@ void Title_menu(TITLE_WORK *work) {
         Title_bg_draw();
         Title_menu_draw(work->menu_cursor);
         MojiTaskKill();
-        Game_work.x82 = 0;
+        Game_work.run_flags = 0;
         Task_chain(Game_task);
         break;
     }
 }
 
 /* Title state 5, loading a game: runs the menu handler of Card_menu_run until
- * it reports done, then starts the game if Game_work.x82 is 1 (a save was
+ * it reports done, then starts the game if Game_work.run_flags is 1 (a save was
  * loaded, a guess), else returns to the title menu. */
 void Title_load_game(TITLE_WORK *work) {
     extern u16 Pad_pressed;
@@ -362,7 +361,7 @@ void Title_load_game(TITLE_WORK *work) {
     s32 Card_menu_run();
     void Sub_screen_back_ground_set(void);
     void Title_scene_draw(void);
-    void Title_step_after_fade(GAME_WORK *);
+    void Title_step_after_fade(TITLE_WORK *);
     void Title_bg_draw(void);
     void Title_menu_draw(s32);
 
@@ -385,14 +384,14 @@ void Title_load_game(TITLE_WORK *work) {
         Pad_held = 0;
         Card_menu_run(0);
         Title_scene_draw();
-        Title_step_after_fade((GAME_WORK *)work);
+        Title_step_after_fade(work);
         break;
     case 3:
         work->step += Card_menu_run(0);
         Title_scene_draw();
         break;
     case 4:
-        if ((s8)Game_work.x82 == 1) {
+        if ((s8)Game_work.run_flags == 1) {
             Screen_fade_start(0x16);
             Sub_screen_back_ground_set();
             Task_chain(Game_task);
@@ -455,17 +454,17 @@ void Title_options(TITLE_WORK *work) {
 }
 
 /* Moves to the next step once no screen fade is running. */
-void Title_step_after_fade(GAME_WORK* title) {
+void Title_step_after_fade(TITLE_WORK* title) {
     if (Screen_fade_state == 0) {
-        title->x1++;
+        title->step++;
     }
 }
 
 /* Once no screen fade is running, moves to the next state at step 0. */
-void Title_state_after_fade(GAME_WORK* title) {
+void Title_state_after_fade(TITLE_WORK* title) {
     if (Screen_fade_state == 0) {
-        title->routine_0++;
-        title->x1 = 0;
+        title->state++;
+        title->step = 0;
     }
 }
 
@@ -773,13 +772,13 @@ void Title_menu_draw(s32 selected) {
         *((u8 *)p + 3) = 9;
         p->code = 0x2C;
         p->tpage = GetTPage(0, 0, 0x140, 0x100);
-        row = (Game_work.x5B + 1) * 2 + 1;
+        row = (Game_work.difficulty + 1) * 2 + 1;
         p->clut = GetClut(selected != 3 ? (row + 1) * 0x10 : row * 0x10, 0x1F1);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
         p->code &= 0xFD;
-        switch (Game_work.x5B) {
+        switch (Game_work.difficulty) {
         case 0:
             p->x0 = 0x84;
             p->y0 = 0xC4;

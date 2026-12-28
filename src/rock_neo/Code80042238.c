@@ -10,7 +10,7 @@
    is already scripted, or is not live. From a ledge hang it asks to let go and
    returns 0. On success two SPU voices are stopped. */
 s32 Pl_control_take_try(PLAYER_WORK *player) {
-    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042238;
+    typedef struct { u8 pad[0x83]; u8 aim_lock; } Game_80042238;
     extern Game_80042238 Game_work;
     s32 Pl_arm_busy_check();
     void Sound_voice_off();
@@ -19,7 +19,7 @@ s32 Pl_control_take_try(PLAYER_WORK *player) {
     player->control |= 0x40;
     if (player->flags & 1) {
         if (player->mode == 1) {
-            if (player->act == 0 || (player->act == 14 && Game_work.flag != 0)) {
+            if (player->act == 0 || (player->act == 14 && Game_work.aim_lock != 0)) {
                 if (Pl_arm_busy_check(player) == 0) {
                     goto reset;
                 }
@@ -50,7 +50,7 @@ void Pl_control_return(PLAYER_WORK *player) {
     player->hurt_side = 0;
     player->stagger = 0;
     player->hit_word = 0;
-    M2C_FIELD(player, s32 *, 0x18C) = 0;
+    player->hit_word_second = 0;
     *(s32 *)&player->hit_from_x = 0;
     *(s32 *)&player->hit_from_z = 0;
     player->face_a = 0;
@@ -152,8 +152,8 @@ void Pl_part_blast_set(PLAYER_WORK *player, EFFECT80_WORK *effect) {
     *(SVector_800424D4 *)&effect->pos_x = *(SVector_800424D4 *)((u8 *)player + (player->step >> 1) * 8 + 0x3A8);
 }
 
-/* Sets a given effect to a puff 0x10 below the player (point 0) or below the part
-   at 0x418 (point 1) or 0x400 (point 2). Used by the dash. */
+/* Sets a given effect to a puff 0x10 below the player (point 0) or below one
+   foot (point 1, part 14) or the other (point 2, part 11). Used by the dash. */
 void Pl_puff_set(PLAYER_WORK *player, EFFECT_WORK *effect, s16 point) {
     effect->flags = 3;
     effect->kind = 0x83;
@@ -165,14 +165,14 @@ void Pl_puff_set(PLAYER_WORK *player, EFFECT_WORK *effect, s16 point) {
         *(u16 *)&effect->z = (u16)player->z;
         break;
     case 1:
-        *(u16 *)&effect->x = M2C_FIELD(player, u16 *, 0x418);
-        *(u16 *)&effect->y = M2C_FIELD(player, u16 *, 0x41A) + 0x10;
-        *(u16 *)&effect->z = M2C_FIELD(player, u16 *, 0x41C);
+        *(u16 *)&effect->x = (u16)player->part_pos[14].x;
+        *(u16 *)&effect->y = (u16)player->part_pos[14].y + 0x10;
+        *(u16 *)&effect->z = (u16)player->part_pos[14].z;
         break;
     case 2:
-        *(u16 *)&effect->x = M2C_FIELD(player, u16 *, 0x400);
-        *(u16 *)&effect->y = M2C_FIELD(player, u16 *, 0x402) + 0x10;
-        *(u16 *)&effect->z = M2C_FIELD(player, u16 *, 0x404);
+        *(u16 *)&effect->x = (u16)player->part_pos[11].x;
+        *(u16 *)&effect->y = (u16)player->part_pos[11].y + 0x10;
+        *(u16 *)&effect->z = (u16)player->part_pos[11].z;
         break;
     }
 }
@@ -184,23 +184,23 @@ void Pl_pad_layout_set(PLAYER_WORK *player, s32 layout) {
     u32 i;
 
     for (i = 0; i < 16; i++) {
-        *(u16 *)((u8 *)player + 0x124 + i * 2) = Pl_pad_layout_tbl[layout][i];
+        (&player->key_forward)[i] = Pl_pad_layout_tbl[layout][i];
     }
-    M2C_FIELD(player, u16 *, 0x144) = player->key_forward | player->key_back;
-    M2C_FIELD(player, u16 *, 0x146) = player->key_forward;
-    M2C_FIELD(player, u16 *, 0x148) = player->key_run_left | player->key_run_right;
-    M2C_FIELD(player, u16 *, 0x14A) = player->key_run_right;
-    M2C_FIELD(player, u16 *, 0x14C) = player->key_run_left | player->key_run_right;
-    M2C_FIELD(player, u16 *, 0x14E) = player->key_run_left;
-    M2C_FIELD(player, u16 *, 0x150) = player->key_forward | player->key_back;
-    M2C_FIELD(player, u16 *, 0x152) = player->key_forward;
-    M2C_FIELD(player, u16 *, 0x154) = player->key_forward | player->key_back;
-    M2C_FIELD(player, u16 *, 0x156) = player->key_back;
-    M2C_FIELD(player, u16 *, 0x158) = player->key_run_left | player->key_run_right;
-    M2C_FIELD(player, u16 *, 0x15A) = player->key_run_left;
-    M2C_FIELD(player, u16 *, 0x15C) = player->key_run_left | player->key_run_right;
-    M2C_FIELD(player, u16 *, 0x15E) = player->key_run_right;
-    M2C_FIELD(player, u16 *, 0x160) = player->key_forward | player->key_back;
-    M2C_FIELD(player, u16 *, 0x162) = player->key_back;
+    player->steer_keys[0].along = player->key_forward | player->key_back;
+    player->steer_keys[0].ahead = player->key_forward;
+    player->steer_keys[0].across = player->key_run_left | player->key_run_right;
+    player->steer_keys[0].to_right = player->key_run_right;
+    player->steer_keys[1].along = player->key_run_left | player->key_run_right;
+    player->steer_keys[1].ahead = player->key_run_left;
+    player->steer_keys[1].across = player->key_forward | player->key_back;
+    player->steer_keys[1].to_right = player->key_forward;
+    player->steer_keys[2].along = player->key_forward | player->key_back;
+    player->steer_keys[2].ahead = player->key_back;
+    player->steer_keys[2].across = player->key_run_left | player->key_run_right;
+    player->steer_keys[2].to_right = player->key_run_left;
+    player->steer_keys[3].along = player->key_run_left | player->key_run_right;
+    player->steer_keys[3].ahead = player->key_run_right;
+    player->steer_keys[3].across = player->key_forward | player->key_back;
+    player->steer_keys[3].to_right = player->key_back;
 }
 

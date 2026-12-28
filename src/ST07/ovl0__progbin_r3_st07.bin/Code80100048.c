@@ -5,6 +5,7 @@
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/scene_work.h"
 #include "rock_neo/small_obj_kinds.h"
+#include "rock_neo/player_work.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_face_track.h"
@@ -753,7 +754,7 @@ void Scene16_cue_2_4(SCENE_WORK *scene) {
     OBJ_WORK *actor5;
 
     if (scene->cue_time == 0) {
-        M2C_FIELD((void *)scene->actors[6], s8 *, 0x110) = 0xA;
+        ((SCENE_ACTOR_PARTS *)scene->actors[6])->part[6].mesh = 0xA;
         actor8 = (void *)scene->actors[8];
         actor8->xC = 1;
         actor8->act = 6;
@@ -774,7 +775,7 @@ void Scene16_cue_2_4(SCENE_WORK *scene) {
     }
     if (scene->cue_time == 0x28) {
         actor8_2 = (void *)scene->actors[8];
-        M2C_FIELD(actor8_2, s8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)actor8_2)->part[6].mesh = 9;
         actor8_2->xC = 0;
     }
     if (scene->cue_time == 0x3C) {
@@ -1015,12 +1016,12 @@ void Scene24_cue_2_0(SCENE_WORK *scene) {
         part->step = 0;
         part->xC = 1;
         part->flags |= 2;
-        scene->actors[3][0] |= 2;
-        scene->actors[4][0] |= 2;
-        scene->actors[5][0] |= 2;
-        scene->actors[6][0] |= 2;
-        scene->actors[7][0] |= 2;
-        scene->actors[8][0] |= 2;
+        ((OBJ_WORK *)scene->actors[3])->flags |= 2;
+        ((OBJ_WORK *)scene->actors[4])->flags |= 2;
+        ((OBJ_WORK *)scene->actors[5])->flags |= 2;
+        ((OBJ_WORK *)scene->actors[6])->flags |= 2;
+        ((OBJ_WORK *)scene->actors[7])->flags |= 2;
+        ((OBJ_WORK *)scene->actors[8])->flags |= 2;
         pos[0] = 0xB8;
         pos[1] = -0x6E;
         pos[2] = 0x12C;
@@ -1164,29 +1165,29 @@ void Scene24_cue_2_7(SCENE_WORK *scene) {
         prop = scene->actors[2];
         prop->xC = 0;
         part = scene->actors[4];
-        M2C_FIELD(part, u8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)part)->part[6].mesh = 9;
         part->act = 7;
         part->step = 0;
     }
     if (scene->cue_time == 0x7B) {
         part = scene->actors[5];
-        M2C_FIELD(part, u8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)part)->part[6].mesh = 9;
         part->act = 7;
         part->step = 0;
         part = scene->actors[6];
-        M2C_FIELD(part, u8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)part)->part[6].mesh = 9;
         part->act = 7;
         part->step = 0;
     }
     if (scene->cue_time == 0x81) {
         part = scene->actors[7];
-        M2C_FIELD(part, u8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)part)->part[6].mesh = 9;
         part->act = 7;
         part->step = 0;
     }
     if (scene->cue_time == 0x83) {
         part = scene->actors[8];
-        M2C_FIELD(part, u8 *, 0x110) = 9;
+        ((SCENE_ACTOR_PARTS *)part)->part[6].mesh = 9;
         part->act = 7;
         part->step = 0;
     }
@@ -1243,10 +1244,10 @@ void Scene24_main(void *work) {
     switch (scene->step) {
     case 0:
         if (Pl_control_take_try(Player_work)) {
-            player[8] = 3;
-            player[9] = 1;
-            player[0xBD] |= 0x10;
-            player[0] &= 0xFC;
+            ((PLAYER_WORK *)player)->mode = 3;
+            ((PLAYER_WORK *)player)->act = 1;
+            ((PLAYER_WORK *)player)->control |= 0x10;
+            ((PLAYER_WORK *)player)->flags &= 0xFC;
             Cd_xa_play(0x20000011);
             scene->step++;
         }
@@ -1288,7 +1289,7 @@ void Scene24_main(void *work) {
             Area_change_fade_in = 2;
             scene->active = 0;
             Cd_xa_control(0, 1, 0);
-            player[0] |= 1;
+            ((PLAYER_WORK *)player)->flags |= 1;
             Pl_control_return(Player_work);
             Sce_flag_on(0x54);
         }
@@ -1628,17 +1629,17 @@ typedef struct PosXYZ {
 
 typedef struct WORK {
     u8      pad0[0xA];
-    u8      xA;                  /* 0x00A routine/step byte */
+    u8      step;                  /* 0x00A */
     u8      padB[0xE - 0xB];
-    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      xE;                  /* 0x00E placement number that sizes the path, in units of 8 */
     u8      padF[0x14 - 0xF];
     PosXYZ  pos;                 /* 0x014 */
     s32     posFxX;              /* 0x01C 16.16 fixed-point position */
     s32     posFxY;              /* 0x020 */
     s32     posFxZ;              /* 0x024 */
     u8      pad28[0x46 - 0x28];
-    s16     x46;                 /* 0x046 */
-    s16     x48;                 /* 0x048 */
+    s16     speed_y;                 /* 0x046 */
+    s16     speed_z;                 /* 0x048 */
     u8      pad4A[0x56 - 0x4A];
     s16     angle;               /* 0x056 */
     u8      pad58[0x64 - 0x58];
@@ -1646,15 +1647,15 @@ typedef struct WORK {
     u8      pad66[0xA7 - 0x66];
     s8      xA7;                 /* 0x0A7 signed state flag */
     u8      padA8[0x350 - 0xA8];
-    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     turn_rate;                /* 0x350 timer of NPC_WORK; the circuit turns by it */
     s16     homeAngle;           /* 0x352 */
     PosXYZ  homePos;             /* 0x354 */
-    s16     x35C;                /* 0x35C direction flag */
-    s16     x35E;                /* 0x35E swing counter */
-    s16     x360;                /* 0x360 */
-    s16     x362;                /* 0x362 second direction flag */
-    s16     x364;                /* 0x364 */
-    s16     x366;                /* 0x366 swing limit / target step */
+    s16     back;                /* 0x35C on the way back */
+    s16     left;                /* 0x35E frames of the line left */
+    s16     side_left;                /* 0x360 */
+    s16     reversed;                /* 0x362 */
+    s16     turn_target;                /* 0x364 */
+    s16     length;                /* 0x366 frames of one side after a turn */
 } WORK;
 
 s16  Angle_turn_step(s16 target, s16 current, s16 step);
@@ -1701,15 +1702,9 @@ typedef struct GAME_WORK2 {
 } GAME_WORK2;
 extern GAME_WORK2 Game_work;
 
-typedef struct OFS {
-    s16 x0;
-    s16 x2;                      /* X offset */
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;                      /* Z offset */
-    s16 xC;
-    s16 xE;
+/* A 16.16 vector read as halves, as Vec_offset_by_heading writes it. */
+typedef struct {
+    s16 x_frac, x, y_frac, y, z_frac, z, w_frac, w;
 } OFS;
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
@@ -2520,7 +2515,7 @@ void Small_obj14_main(SMALL_OBJ14_WORK *object) {
         object->spin_pitch = 0;
         object->spin_heading = 0xC00;
         object->spin_roll = 0;
-        M2C_FIELD(object, s16 *, 0x46) = 0;
+        object->unk_46 = 0;
         object->mode++;
     } else {
         Small_obj14_act_tbl[object->act](object);

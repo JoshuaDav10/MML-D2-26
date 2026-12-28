@@ -36,10 +36,19 @@ typedef struct {
     NpcTalk talk;
     s16 timer;
     u8 pad352[0x35C - 0x352];
-    s16 x35C;
-    s16 x35E;
-    u8 pad360[0x366 - 0x360];
-    s16 x366;
+    union {                /* 0x35C, as in NPC_WORK of obj_work.h */
+        struct {           /* patrol */
+            s16 back;      /* on the way back */
+            s16 left;      /* frames of the line left */
+            s16 x360, x362, x364;
+            s16 length;    /* frames of one side */
+        } path;
+        struct {           /* wander */
+            s16 reach_x, reach_z; /* size of the area round the home point */
+            s16 x360, x362, x364;
+            s16 next_step; /* step after a turn */
+        } wander;
+    } u;
 } StageNpc;
 
 #endif

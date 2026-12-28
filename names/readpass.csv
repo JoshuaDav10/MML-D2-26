@@ -1,0 +1,136 @@
+archive,old,new,what,sure
+rock_neo,D_800C1B72,Game_stage_loads,Game_work 0x62: number of stage loads; stage code clears it and tests it against 11 or 21 or 31,yes
+ST0B,D_8011AAF0,Big_actor0C_volley_tbl,Volley shot count and interval row used by the fight variant of Big_actor0C,yes
+rock_neo,D_800C4C4E,Scene_cue_step,The cue_step byte of Scene_work (Scene_work + 6) stepped by the Big_actor13 face cues,yes
+rock_neo,D_80089AB6,Weapon4_arm_end_frame,End frame byte (byte 2) of the weapon 4 row of Pl_arm_pose_tbl,yes
+rock_neo,D_80089ADA,Weapon7_arm_end_frame,End frame byte (byte 2) of the weapon 7 row of Pl_arm_pose_tbl,yes
+ST00,D_801224ED,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+ST09,D_8011E9E1,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+ST0E,D_80110CD9,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+ST13,D_80118C9D,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+ST14,D_80116261,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+ST1A,D_8013975D,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+ST1D,D_8011A6D9,Small_obj00_watch_object,Object id byte of the first entry of Small_obj00_watch_list (0xFF ends the list),yes
+rock_neo,D_800C1B94,Game_best_time_tbl,Game_work 0x84: saved best times; three of time and name for each course,yes
+rock_neo,D_8008CE00,Vending_drink_msg_script,Drink machine message shown after the can drops,guess
+rock_neo,D_8008CE3C,Life_restore_done_msg_script,Message shown after full life is restored,guess
+ARM07R,func_800D8C20,Weapon7_unused_empty,Empty function with no caller found,guess
+ARM06R,func_800D8CB8,Weapon6_shot_empty,Empty function the weapon 6 shot code calls,guess
+ST1B,func_8010021C,St1B_empty_1,Does nothing,guess
+ST1B,func_80100224,St1B_empty_2,Does nothing,guess
+ST01,func_801002DC,St01_empty_after_area4,Does nothing; follows the empty area routines,guess
+ST02,func_8010068C,Scene04_cue_empty_unused,Empty function between the cues of scene 4; no reference found,guess
+ST00,func_80101678,Scene02_cue_0_13,Empty function in the place of cue 0_13,guess
+ST16,func_80101CE0,Big_actor06_r50_act_none,Empty function among the actions of big actor 0x06 routine 0x50,guess
+ST06,func_80103384,Scene11_cue_0_4_unused,Empty function after the cues of scene 0x11,guess
+ST1E,func_80103D34,Eve_work06_empty,Empty function after the uv players of event 6,guess
+ST02,func_801066DC,Eve_work06_empty,Empty function after the uv players of event 6,guess
+ST17,func_80114D30,Eve_work06_empty,Empty function after the uv players of event 6,guess
+ST06,func_801054A0,Scene13_cue_12_1_unused,Empty function between the cues of scene 0x13,guess
+ST06,func_80105C34,Scene13_cue_empty_unused,Empty function after the unused cues of scene 0x13,guess
+ST17,func_80105CF8,Ribbon_fade_set,Writes the low 10 bits of the value to 0x94; no caller found,guess
+ST05,func_80106514,St05_empty_1,Does nothing,guess
+ST05,func_8010651C,St05_empty_2,Does nothing,guess
+ST05,func_8010689C,Scene58_cue_empty_unused,Empty function after the cues of scene 0x58,guess
+ST06,func_80107AE8,Scene59_cue_empty_unused,Empty function after the cues of scene 0x59,guess
+ST14,func_80113330,Box_check_pass,A box test that always passes,yes
+ST13,func_801138B8,Scene38_face_empty,Empty function after the face routines of scene 0x38,guess
+SUPPORT,func_801D9524,Support_weapon_change_empty,Empty function among the weapon change routines,guess
+SUPPORT2,func_801D9524,Support_weapon_change_empty,Empty function among the weapon change routines,guess
+rock_neo,D_800A2D0B,Eve_work0_variant,Variant byte of the first event work; scene 1 sets it,yes
+rock_neo,D_800989FD,Sce_area_done_mark,Byte 5 of the area routine work: set once the routine has acted,yes
+rock_neo,D_800C1B93,Game_pl_control_mode,Game_work 0x83: 0 normal; 1 riding the boat (always aims); 2 in scene 0x51; nonzero also blocks the map on Select,yes
+rock_neo,D_800B55FB,Player_dash_blocked,Player 0x44B: a dash only starts at 0; set to 1 for scene 0x51,yes
+rock_neo,D_800C1B64,Game_pad_layout,Game_work 0x54: the value given to Pl_pad_layout_set,yes
+ST04,D_8010AAA2,Stage_exit0_stage_no,Stage byte of the first exit of area 0 (3 or 0x1B by story phase),yes
+ST04B,D_8010AAA2,Stage_exit0_stage_no,Stage byte of the first exit of area 0 (3 or 0x1B by story phase),yes
+ST04,D_8010AABB,Stage_exit1_area_no,Area byte of the second exit of area 0,yes
+ST04B,D_8010AABB,Stage_exit1_area_no,Area byte of the second exit of area 0,yes
+rock_neo,D_800C1B2A,Game_hard_unlocked,Game_work 0x1A: second difficultyUnlocked word; set at a fast clear or on difficulty 2,guess
+SUPPORT,D_801DC29A,Support_weapon_scroll_dir,Menu work 0x92: -1 or 1 while the weapon list steps,yes
+SUPPORT2,D_801DC29A,Support_weapon_scroll_dir,Menu work 0x92: -1 or 1 while the weapon list steps,yes
+SUPPORT,D_801EE004,Support_figure1_flags,Bytes 4 to 7 of the first figure record; 0x30000 sets byte 6 to 3,guess
+SUPPORT2,D_801EE004,Support_figure1_flags,Bytes 4 to 7 of the first figure record; 0x30000 sets byte 6 to 3,guess
+SUPPORT,D_801EE804,Support_figure2_flags,Bytes 4 to 7 of the second figure record,guess
+SUPPORT2,D_801EE804,Support_figure2_flags,Bytes 4 to 7 of the second figure record,guess
+rock_neo,D_800B5323,Player_chosen_left_no,Player 0x173: weapon the left arm gets back when weapons are put on,yes
+rock_neo,D_80098B1D,Boot_step_sub,Second byte of the boot step record at Boot_step; cleared once and never read,guess
+rock_neo,D_80098A54,Cd_load_kind,Kind of the part being loaded from a disc file; the sub screen code uses it only as a base for Moji_flag 4 bytes on,yes
+rock_neo,D_800C5614,Cd_load_seq_address,Word 0x10 of Cd_load_work; for part kind 7 the address the music sequence is copied to,yes
+rock_neo,D_800C5618,Cd_load_seq_new,Word 0x14 of Cd_load_work; for part kind 7 a byte set when the sequence is not in yet; for kind 8 the address,yes
+rock_neo,D_80098B42,Cd_xa_state,State of the XA sound: 0 plays; 1 stopped; 2 held so that a new play is not sent; 7 after a reset or a file load,yes
+rock_neo,D_80089888,Debug_text_rainbow_tbl,Five colour numbers for cycling debug text; the map drawing uses it as a base for its table of drawing routines 8 bytes on and the player drawing for the mesh counts 0xA0 bytes on,yes
+rock_neo,D_800BBE30,Hud_stage_gauge_word4,Hud_panel_work record 5 (the stage gauge) offset 4; only cleared,guess
+rock_neo,D_800BBE34,Hud_stage_gauge_word8,Hud_panel_work record 5 offset 8; only cleared,guess
+rock_neo,D_800BBE39,Hud_stage_gauge_offset_on,Hud_panel_work record 5 offset 0xD; not zero adds Hud_stage_gauge_x and y to the place,yes
+rock_neo,D_800BBE3C,Hud_stage_gauge_word10,Hud_panel_work record 5 offset 0x10; only cleared,guess
+rock_neo,D_800BBE40,Hud_stage_gauge_slide_x,Hud_panel_work record 5 offset 0x14; screen x while the panels slide with y in the next half word,yes
+rock_neo,D_800BBE48,Hud_stage_gauge_word1C,Hud_panel_work record 5 offset 0x1C; only cleared; the map floor uses it as a base for the list of near floor tiles 8 bytes on at 0x800BBE50,guess
+rock_neo,D_800BBD82,Hud_alert_frames,Hud_panel_work record 0 offset 0xA; frames in a row with the alert mark lit while the shield is down,yes
+rock_neo,D_800BBD83,Hud_rest_frames,Hud_panel_work record 0 offset 0xB; frames in a row the player stood still while the shield is down,yes
+rock_neo,D_800BBD90,Hud_shield_down_frames,Hud_panel_work record 0 offset 0x18; frames the life shield has been down,yes
+rock_neo,D_8015C006,Map_block_life,Offset 6 of the 12 byte map block records at 0x8015C000; life in the low 12 bits,yes
+rock_neo,D_8013A004,Map_model_list,Offset 4 of the loaded stage header; 8 byte entries that start with a model address up to a zero; floor tiles use the 32 entries before it,yes
+rock_neo,D_8015D554,Map_block_1C7_x,Place on x of map block record 0x1C7 at 0x8015C000; moved in stage 6 by its repair state,yes
+rock_neo,D_8015D556,Map_block_1C7_y,Place on y of map block record 0x1C7,yes
+rock_neo,D_8015D558,Map_block_1C7_z,Place on z of map block record 0x1C7,yes
+rock_neo,D_8015D7A0,Map_block_1F8_x,Place on x of map block record 0x1F8 at 0x8015C000; moved in stage 6 by its repair state,yes
+rock_neo,D_8015D7A2,Map_block_1F8_y,Place on y of map block record 0x1F8,yes
+rock_neo,D_8015D7A4,Map_block_1F8_z,Place on z of map block record 0x1F8,yes
+rock_neo,D_800DB800,Pl_anim_steps_80_tbl,Step lists of player animations from 0x80 on; indexed by the full number,yes
+rock_neo,D_800DC300,Pl_anim_steps_right_bare_tbl,Step lists of player animations 0x40 to 0x5F without a right arm weapon; indexed by the full number,yes
+rock_neo,D_800DC780,Pl_anim_steps_right_armed_tbl,Step lists of player animations 0x40 to 0x5F with a right arm weapon; indexed by the full number,yes
+rock_neo,D_800DCB80,Pl_anim_steps_left_bare_tbl,Step lists of player animations 0x60 to 0x7F without a left arm weapon; indexed by the full number,yes
+rock_neo,D_800DD000,Pl_anim_steps_left_armed_tbl,Step lists of player animations 0x60 to 0x7F with a left arm weapon; indexed by the full number,yes
+rock_neo,D_8008F168,Palette_buf_row_base,Palette_buf less 240 rows of 256 colours so that it can be indexed by the palette row from 240 on,yes
+rock_neo,D_80098A00,Sce_area_word2,Third word of the group at Sce_area_work; only cleared,guess
+rock_neo,D_800C0C34,Pad_vibrate_bytes,Offset 0x34 of Pad_work; two bytes 1 and 0x40 set once; perhaps the old vibration command; never read,guess
+rock_neo,D_800C0D9C,Pad2_vibrate_bytes,Offset 0x34 of Pad2_work; two bytes 1 and 0x40 set once; perhaps the old vibration command; never read,guess
+rock_neo,D_800987B4,Talk_text_slot,Offset 4 of Talk_work; text slot the message runs in; cleared as a word with the message number,yes
+rock_neo,D_800808A4,Title_actor_tbl,Table of actor routines by kind for the scene behind the title; stages set the same scratchpad word to Stage_actor_tbl,yes
+rock_neo,D_800806EC,Prim_buf_tbl,Start addresses of the drawing packet buffers by Prim_buf_set and display buffer,yes
+rock_neo,Life_restore_msg_script,Drink_msg_script,Drinking message (glug glug) shown as life is refilled,yes
+rock_neo,Player_script_step,Player_script_no,Number of the scripted routine the player runs in a scene; the word store also clears its step at 0xD,yes
+rock_neo,Vending_broken_script,Vending_dots_script,Drink machine message of dots only shown after its model changes and eight things fly out,yes
+rock_neo,Blast_bounce_tbl,Blast_close_tbl,End size; steady shrink speed and fade size of a blast ring of kind 0 or 3,yes
+rock_neo,Map_repair_st5_house_id,Map_repair_st5_library_id,Model id of the Library that payments repair in area 5,yes
+rock_neo,Map_repair_st6_house1_id,Map_repair_st6_bank_id,Model id of the Bank that payments repair in area 6,yes
+rock_neo,Map_repair_st6_house2_id,Map_repair_st6_police_id,Model id of the Police that payments repair in area 6,yes
+rock_neo,Map_check_st5_house_id,Map_check_st5_library_id,Model id of the Library in area 5; its payment is lost if the building was destroyed again,yes
+rock_neo,Map_check_st6_house1_id,Map_check_st6_bank_id,Model id of the Bank in area 6; its payment is lost if the building was destroyed again,yes
+rock_neo,Map_check_st6_house2_id,Map_check_st6_police_id,Model id of the Police in area 6; its payment is lost if the building was destroyed again,yes
+rock_neo,Hud_life_face_tbl,Hud_life_frame_return_tbl,Look of the life gauge for each timer value while it goes back to look 0,yes
+rock_neo,Hud_panel1_state,Hud_panel1_flags,Flag bits of status display panel 1 (the ammo gauge); reset sets 3 and bit 2 has it drawn,yes
+ST0C,St0c_event_shot,Scene1E_shot,Shot kind 0x11 (the support car) that Scene1E_play puts down and drives,yes
+ST0CB,St0c_event_shot,Scene1E_shot,Shot kind 0x11 (the support car) that Scene1E_play puts down and drives,yes
+ST0CC,St0c_event_shot,Scene1E_shot,Shot kind 0x11 (the support car) that Scene1E_play puts down and drives,yes
+ST0C,St0c_event_actors_b,Scene1E_actors_b,Second list of four actors placed by Scene1E_play,yes
+ST0CB,St0c_event_actors_b,Scene1E_actors_b,Second list of four actors placed by Scene1E_play,yes
+ST0CC,St0c_event_actors_b,Scene1E_actors_b,Second list of four actors placed by Scene1E_play,yes
+ST0C,St0c_event_actors_a,Scene1E_actors_a,First list of four actors (kind 0x33) placed by Scene1E_play; pointers kept in the shot's slots,yes
+ST0CB,St0c_event_actors_a,Scene1E_actors_a,First list of four actors (kind 0x33) placed by Scene1E_play; pointers kept in the shot's slots,yes
+ST0CC,St0c_event_actors_a,Scene1E_actors_a,First list of four actors (kind 0x33) placed by Scene1E_play; pointers kept in the shot's slots,yes
+ST03,Scene08_actor_a_ptr,Scene08_actor1_ptr,Entry 1 of Sce_actor_set_slot_tbl: the scene's actor in slot 1,yes
+ST03B,Scene08_actor_a_ptr,Scene08_actor1_ptr,Entry 1 of Sce_actor_set_slot_tbl: the scene's actor in slot 1,yes
+ST00,Actor35_solid_shape,Actor35_examine_box,Six s16 box at 0x10 of actor 0x35 that the examine key is tested against,yes
+ST13,Actor35_solid_shape,Actor35_examine_box,Six s16 box at 0x10 of actor 0x35 that the examine key is tested against,yes
+ST03,Scene08_actor_c_ptr,Scene08_actor3_ptr,Entry 3 of Sce_actor_set_slot_tbl: the scene's actor in slot 3,yes
+ST03B,Scene08_actor_c_ptr,Scene08_actor3_ptr,Entry 3 of Sce_actor_set_slot_tbl: the scene's actor in slot 3,yes
+ST03,Scene08_actor_b_ptr,Scene08_actor2_ptr,Entry 2 of Sce_actor_set_slot_tbl: the scene's actor in slot 2,yes
+ST03B,Scene08_actor_b_ptr,Scene08_actor2_ptr,Entry 2 of Sce_actor_set_slot_tbl: the scene's actor in slot 2,yes
+ST10,Scene1D_script,Scene1D_step0_cue_list,Cue list of scene 0x1D step 0 (8 bytes a cue),yes
+ST10B,Scene1D_script,Scene1D_step0_cue_list,Cue list of scene 0x1D step 0 (8 bytes a cue),yes
+ST19,Actor41_flame_kind,Actor41_flame_size,Starting piece size of the emitter put on a damaged part,yes
+ST19,Actor41_flame_param,Actor41_flame_y_step,What the emitter on a damaged part adds to each piece's y every frame,yes
+ST05,Big_actor09_r5_talk_box,Big_actor09_r5_examine_box,Six s16 box at 0x10 that the examine key is tested against,yes
+ST06,Scene12_bg0_x,Scene12_bg0_speed_x,Scroll speed in x given to background layer 0,yes
+ST06,Scene12_bg0_y,Scene12_bg0_speed_y,Scroll speed in y given to background layer 0,yes
+ST09,Actor04_anim_tbl,Actor04_body_box,Six s16 body box that Actor04_init puts at 0x78,yes
+ST0A,St0A_area0_phase7_actor_tbl,St0A_area0_phase8_spawn_tbl,Actors spawned once by the area 0 routine of story phase 8,yes
+ST0A,St0A_area0_phase8_actor_tbl,St0A_area0_phase9_spawn_tbl,Actors spawned once by the area 0 routine of story phase 9,yes
+ST0A,St0A_area0_phase9_actor_tbl,St0A_area0_phase10_spawn_tbl,Actors spawned once by the area 0 routine of story phase 10,yes
+ST0B,Big_actor0C_trail_mask,Big_actor0C_trail_pos,Three trail start points (x y z and a pad) from the big actor; passed to Actor12_masked_spawn,yes
+ST05,Scene05_cue_slot1_run_in,Scene05_cue_slot1_run_away,Cue of scene 5 (flag 0x641 off): message 0xE (yipe!!) and the slot 1 actor runs away (mode 8),yes
+ST0A,Big_actor01_r1_act_free,Big_actor01_r1_free_unused,Only calls Big_actor01_r1_free; no caller or pointer found,yes
+ST0B,Big_actor0C_r1_act_free,Big_actor0C_r1_free_unused,Only calls Big_actor0C_r1_free; no caller or pointer found,yes
+ST19,Actor41_flame_variant,Actor41_flame_growth,Growth of the flame pieces: argument 3 of Effect00_emitter_spawn,yes

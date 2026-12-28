@@ -273,10 +273,11 @@ void Weapon6_shot_init(WEAPON6_WORK *shot, s32 pitch, s32 yaw) {
     func_800D8CB8(shot, &matrix);
     shot->act = 0;
     shot->mode++;
+    /* fourth short of the two positions */
     if (shot->step != 0) {
-        M2C_FIELD(shot, s16 *, 0x32) = M2C_FIELD(shot, s16 *, 0x1A) = 0x6208;
+        *(s16 *)shot->x32 = *(s16 *)shot->x1A = 0x6208;
     } else {
-        M2C_FIELD(shot, s16 *, 0x32) = M2C_FIELD(shot, s16 *, 0x1A) = 0x4208;
+        *(s16 *)shot->x32 = *(s16 *)shot->x1A = 0x4208;
     }
     Weapon6_shot_hit_add(shot);
 }

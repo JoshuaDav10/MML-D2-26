@@ -263,7 +263,7 @@ void Actor00_init(UpdateActor *actor) {
             *(s32 *)((u8 *)state->child + 0xA0) = 0x10;
         }
     }
-    actor->x15E = 0x4210;
+    actor->color = 0x4210;
 }
 
 s32 Actor00_hurt_pick();
@@ -1506,27 +1506,27 @@ void Npc_init(SpawnActor *actor) {
     SpawnState *state = &actor->state;
 
     actor->flags |= 2;
-    if (actor->param) {
-        Obj_model_set((s32)actor, (s32)&actor->param);
+    if (actor->variant) {
+        Obj_model_set((s32)actor, (s32)&actor->variant);
     } else {
         Obj_model_set((s32)actor, 0);
     }
     if (actor->kind == 0x26) {
-        actor->x158 = 0x01D701D7;
-        actor->x15C.word = 0x1D7;
+        actor->scale_xy = 0x01D701D7;
+        actor->scale_z_color.word = 0x1D7;
     } else if (actor->kind == 0x24 || actor->kind == 0x30 ||
                actor->kind == 0x42 || actor->kind == 0x53 ||
                actor->kind == 0x5C || actor->kind == 0x44) {
-        actor->x158 = 0x021A021A;
-        actor->x15C.word = 0x21A;
+        actor->scale_xy = 0x021A021A;
+        actor->scale_z_color.word = 0x21A;
     } else if (actor->kind == 0x5E) {
-        actor->x158 = 0x020001C0;
-        actor->x15C.word = 0x180;
+        actor->scale_xy = 0x020001C0;
+        actor->scale_z_color.word = 0x180;
     } else {
-        actor->x158 = 0x02000200;
-        actor->x15C.word = 0x200;
+        actor->scale_xy = 0x02000200;
+        actor->scale_z_color.word = 0x200;
     }
-    actor->x15C.halves.high = 0x4210;
+    actor->scale_z_color.halves.color = 0x4210;
     state->mode = 2;
     state->timer = 0;
     if (actor->options & 0x10) {
@@ -1535,20 +1535,20 @@ void Npc_init(SpawnActor *actor) {
         state->range = 5000;
     }
     state->home = actor->pos;
-    state->homeAngle = actor->angle;
-    actor->table = Npc_examine_box;
-    actor->speed = 0;
-    actor->x58 = 0;
-    actor->x44 = 0;
-    actor->x48 = 0;
-    actor->x6E = 0;
-    actor->xB0 = 0;
-    actor->xB2 = 0;
-    actor->x78 = 0;
-    actor->routine = 1;
-    actor->xA = 0;
+    state->homeAngle = actor->heading;
+    actor->examine_box = Npc_examine_box;
+    actor->pitch = 0;
+    actor->roll = 0;
+    actor->speed_x = 0;
+    actor->speed_z = 0;
+    actor->life = 0;
+    actor->life_max = 0;
+    actor->life_before = 0;
+    actor->body_box = 0;
+    actor->mode = 1;
+    actor->step = 0;
     actor->xB = 0;
-    actor->step = actor->options & 7;
+    actor->act = actor->options & 7;
     Obj_anim_set(actor, 0, 0);
     Npc_play((UpdateActor *)actor);
 }

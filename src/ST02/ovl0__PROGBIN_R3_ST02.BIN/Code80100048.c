@@ -1,10 +1,12 @@
 #include "common.h"
+#include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/scene_work.h"
+#include "rock_neo/small_obj_kinds.h"
 #include "stage_script_state.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
@@ -238,7 +240,7 @@ void Scene04_cue_1_0(SCENE_WORK *scene) {
         Bg_layer2_flags = 0;
         Bg_layer0_scroll_y = 0xF00000;
         Bg_layer1_scroll_y = 0xF00000;
-        target = M2C_FIELD(scene, u8 **, 0x30);
+        target = *(u8 **)((u8 *)&scene->actors[3]);
         Scene04_effect_x_fixed = 0x500000;
         Scene04_effect_y_fixed = 0xFF060000;
         target->act = 6;
@@ -247,7 +249,7 @@ void Scene04_cue_1_0(SCENE_WORK *scene) {
         target->z_fixed = 0;
         target->step = 0;
         target->color = 0x4210;
-        Scene04_effect_ptr[0xD] = 1;
+        ((EFFECT_WORK *)Scene04_effect_ptr)->xD = 1;
         Scene04_tint_on = 1;
     }
     if (scene->cue_time < 0xB4) {
@@ -255,11 +257,11 @@ void Scene04_cue_1_0(SCENE_WORK *scene) {
         layer->y -= 0x15555;
         Bg_layer1_scroll_y -= 0x15555;
         effect_y = Scene04_effect_y_fixed + 0x15555;
-        *(s16 *) (Scene04_effect_ptr + 0x1E) = effect_y >> 16;
+        *(s16 *)((u8 *)&((EFFECT_WORK *)Scene04_effect_ptr)->y) = effect_y >> 16;
         Scene04_effect_y_fixed = effect_y;
         Scene04_tint_on = 1;
         Scene04_tint_abr = 1;
-        Scene04_tint_r = Scene04_tint_g = Scene04_tint_b = ((s32 *) scene)[4] * 0x60 / 180;
+        Scene04_tint_r = Scene04_tint_g = Scene04_tint_b = scene->cue_time * 0x60 / 180;
     }
 }
 
@@ -293,7 +295,7 @@ void Scene04_cue_2_0(SCENE_WORK *scene) {
         Bg_layer7_flags = on;
         Bg_layer10_flags = on;
         Bg_layer10_blend = 1;
-        Effect07_follow_spawn(M2C_FIELD(scene, u8 **, 0x30), 0x3E8, 0, -0x1F4);
+        Effect07_follow_spawn(*(u8 **)((u8 *)&scene->actors[3]), 0x3E8, 0, -0x1F4);
     }
 }
 
@@ -512,7 +514,7 @@ void Scene04_cue_5_0(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
         St02_area_change_set(1);
         Bg_layer10_flags = 0;
-        (M2C_FIELD(scene, u8 **, 0x2C))[0] |= 2;
+        ((OBJ_WORK *)*(void **)&scene->actors[2])->flags |= 2;
         ((s8 *)scene->actors[3])[0] &= ~2;
         Scene04_tint_on = 1;
         Scene04_tint_b = 0x20;
@@ -559,7 +561,7 @@ void Scene04_cue_6_0(SCENE_WORK *scene) {
         Bg_layer10_scroll_y = 0;
         Bg_layer10_speed_x = 0;
         Bg_layer10_speed_y = 0x100;
-        Effect07_follow_spawn(M2C_FIELD(scene, u8 **, 0x30), 0x3E8, 0, -0x1F4);
+        Effect07_follow_spawn(*(u8 **)((u8 *)&scene->actors[3]), 0x3E8, 0, -0x1F4);
     }
     if ((*(u16 *)0x1F800002 & 7) == 7) {
         Effect07_spawn(scene->actors[3], 0x190, -0x64, 0x12C, 1);
@@ -663,16 +665,16 @@ void Scene04_cue_11_0(u8 *scene) {
     u8 *actor;
     s16 *speed_y;
 
-    if (*(s32 *)&((SCENE_WORK *)scene)->cue_time == 0) {
+    if (((SCENE_WORK *)scene)->cue_time == 0) {
         s32 hide = ~2;
 
         St02_area_change_set(0);
         actor = *(u8 **)&((SCENE_WORK *)scene)->actors[3];
-        actor[9] = 1;
-        *(s32 *)(actor + 0x1C) = 0;
-        *(s32 *)(actor + 0x20) = 0;
-        *(s32 *)(actor + 0x24) = 0;
-        actor[0xA] = 0;
+        *(u8 *)((u8 *)&((OBJ_WORK *)actor)->act) = 1;
+        *(s32 *)((u8 *)&((OBJ_WORK *)actor)->x_fixed) = 0;
+        *(s32 *)((u8 *)&((OBJ_WORK *)actor)->y_fixed) = 0;
+        *(s32 *)((u8 *)&((OBJ_WORK *)actor)->z_fixed) = 0;
+        *(u8 *)((u8 *)&((OBJ_WORK *)actor)->step) = 0;
         Bg_layer6_flags = 3;
         Bg_layer1_flags = 0;
         Bg_layers = 0;
@@ -730,7 +732,7 @@ void Scene04_cue_12_0(SCENE_WORK *scene) {
         Bg_layer6_scroll_x = 0;
         Bg_layer6_speed_y = 0;
         *(s16 *)&Bg_layer6_speed_x = -0x400;
-        actor = M2C_FIELD(scene, u8 **, 0x30);
+        actor = *(u8 **)((u8 *)&scene->actors[3]);
         actor->x_fixed = 0;
         actor->y_fixed = 0;
         actor->z_fixed = 0;
@@ -888,7 +890,7 @@ Bg_layer5_speed_x = -0xE8B;
 Bg_layer4_speed_x = -0xE8B;
 Bg_layer5_speed_y = 0;
 Bg_layer4_speed_y[0] = 0;
-        actor = M2C_FIELD(scene, u8 **, 0x30);
+        actor = *(u8 **)((u8 *)&scene->actors[3]);
         actor->x_fixed = 0;
         actor->y_fixed = 0;
         actor->z_fixed = 0;
@@ -1618,17 +1620,17 @@ typedef struct PosXYZ {
 
 typedef struct WORK {
     u8      pad0[0xA];
-    u8      xA;                  /* 0x00A routine/step byte */
+    u8      step;                  /* 0x00A */
     u8      padB[0xE - 0xB];
-    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      xE;                  /* 0x00E placement number that sizes the path, in units of 8 */
     u8      padF[0x14 - 0xF];
     PosXYZ  pos;                 /* 0x014 */
     s32     posFxX;              /* 0x01C 16.16 fixed-point position */
     s32     posFxY;              /* 0x020 */
     s32     posFxZ;              /* 0x024 */
     u8      pad28[0x46 - 0x28];
-    s16     x46;                 /* 0x046 */
-    s16     x48;                 /* 0x048 */
+    s16     speed_y;                 /* 0x046 */
+    s16     speed_z;                 /* 0x048 */
     u8      pad4A[0x56 - 0x4A];
     s16     angle;               /* 0x056 */
     u8      pad58[0x64 - 0x58];
@@ -1636,15 +1638,15 @@ typedef struct WORK {
     u8      pad66[0xA7 - 0x66];
     s8      xA7;                 /* 0x0A7 signed state flag */
     u8      padA8[0x350 - 0xA8];
-    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     turn_rate;                /* 0x350 timer of NPC_WORK; the circuit turns by it */
     s16     homeAngle;           /* 0x352 */
     PosXYZ  homePos;             /* 0x354 */
-    s16     x35C;                /* 0x35C direction flag */
-    s16     x35E;                /* 0x35E swing counter */
-    s16     x360;                /* 0x360 */
-    s16     x362;                /* 0x362 second direction flag */
-    s16     x364;                /* 0x364 */
-    s16     x366;                /* 0x366 swing limit / target step */
+    s16     back;                /* 0x35C on the way back */
+    s16     left;                /* 0x35E frames of the line left */
+    s16     side_left;                /* 0x360 */
+    s16     reversed;                /* 0x362 */
+    s16     turn_target;                /* 0x364 */
+    s16     length;                /* 0x366 frames of one side after a turn */
 } WORK;
 
 void Actor_free(void);
@@ -1693,15 +1695,9 @@ typedef struct GAME_WORK2 {
 } GAME_WORK2;
 extern GAME_WORK2 Game_work;
 
-typedef struct OFS {
-    s16 x0;
-    s16 x2;                      /* X offset */
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;                      /* Z offset */
-    s16 xC;
-    s16 xE;
+/* A 16.16 vector read as halves, as Vec_offset_by_heading writes it. */
+typedef struct {
+    s16 x_frac, x, y_frac, y, z_frac, z, w_frac, w;
 } OFS;
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
@@ -1775,7 +1771,7 @@ s32 Big_actor05_r4_face_step(OBJ_WORK *actor) {
     u8 *entry;
     s16 frames;
 
-    frames = *(s16 *)(Big_actor05_r4_face_a_state.entry + 2);
+    frames = ((FACE_PICTURE_STEP *)Big_actor05_r4_face_a_state.entry)->frames;
     if (frames <= 0) {
         Big_actor05_r4_face_a_state.entry += frames * 4;
         Big_actor05_r4_face_a_state.frame = 0;
@@ -1783,12 +1779,12 @@ s32 Big_actor05_r4_face_step(OBJ_WORK *actor) {
     timer = &Big_actor05_r4_face_a_state.frame;
     (*timer)++;
     entry = Big_actor05_r4_face_a_state.entry;
-    if (*timer == *(s16 *)(entry + 2)) {
+    if (*timer == ((FACE_PICTURE_STEP *)entry)->frames) {
         Big_actor05_r4_face_a_state.entry = entry + 4;
         *timer = 0;
         Model_part_uv_copy(actor->model, 0x110010, Uv_cell_offset(entry[4], 0x2A, 0x33, 6));
     }
-    frames = *(s16 *)(Big_actor05_r4_face_b_state.entry + 2);
+    frames = ((FACE_PICTURE_STEP *)Big_actor05_r4_face_b_state.entry)->frames;
     if (frames <= 0) {
         Big_actor05_r4_face_b_state.entry += frames * 4;
         Big_actor05_r4_face_b_state.frame = 0;
@@ -1796,7 +1792,7 @@ s32 Big_actor05_r4_face_step(OBJ_WORK *actor) {
     timer = &Big_actor05_r4_face_b_state.frame;
     (*timer)++;
     entry = Big_actor05_r4_face_b_state.entry;
-    if (*timer == *(s16 *)(entry + 2)) {
+    if (*timer == ((FACE_PICTURE_STEP *)entry)->frames) {
         Big_actor05_r4_face_b_state.entry = entry + 4;
         *timer = 0;
         Model_part_uv_copy(actor->model, 0x130012, Uv_cell_offset(entry[4], 0x2A, 0x33, 6));
@@ -2059,7 +2055,7 @@ s32 Big_actor06_r4_face_step(OBJ_WORK *actor) {
     u8 *entry;
     s16 frames;
 
-    frames = *(s16 *)(Big_actor06_r4_face_a_script.entry + 2);
+    frames = ((FACE_PICTURE_STEP *)Big_actor06_r4_face_a_script.entry)->frames;
     if (frames <= 0) {
         Big_actor06_r4_face_a_script.entry += frames * 4;
         Big_actor06_r4_face_a_script.frame = 0;
@@ -2067,12 +2063,12 @@ s32 Big_actor06_r4_face_step(OBJ_WORK *actor) {
     timer = &Big_actor06_r4_face_a_script.frame;
     (*timer)++;
     entry = Big_actor06_r4_face_a_script.entry;
-    if (*timer == *(s16 *)(entry + 2)) {
+    if (*timer == ((FACE_PICTURE_STEP *)entry)->frames) {
         Big_actor06_r4_face_a_script.entry = entry + 4;
         *timer = 0;
         Model_part_uv_copy(actor->model, 0x110010, Uv_cell_offset(entry[4], 0x33, 0x37, 5));
     }
-    frames = *(s16 *)(Big_actor06_r4_face_b_script.entry + 2);
+    frames = ((FACE_PICTURE_STEP *)Big_actor06_r4_face_b_script.entry)->frames;
     if (frames <= 0) {
         Big_actor06_r4_face_b_script.entry += frames * 4;
         Big_actor06_r4_face_b_script.frame = 0;
@@ -2080,7 +2076,7 @@ s32 Big_actor06_r4_face_step(OBJ_WORK *actor) {
     timer = &Big_actor06_r4_face_b_script.frame;
     (*timer)++;
     entry = Big_actor06_r4_face_b_script.entry;
-    if (*timer == *(s16 *)(entry + 2)) {
+    if (*timer == ((FACE_PICTURE_STEP *)entry)->frames) {
         Big_actor06_r4_face_b_script.entry = entry + 4;
         *timer = 0;
         Model_part_uv_copy(actor->model, 0x130012, Uv_cell_offset(entry[4], 0x33, 0x37, 5));
@@ -2116,9 +2112,9 @@ s32 Big_actor06_r4_init(actor)
     u8 *actor;
 {
     ((void (*)(s32, s32, s32))Obj_model_set)((s32)actor, 0, 0);
-    *(s32 *)(actor + 0x158) = 0x02000200;
-    *(s32 *)(actor + 0x15C) = 0x42100200;
-    *(s8 *)(actor + 0x143) = *(s8 *)(actor + 0x147) = -1;
+    *(s32 *)&((OBJ_WORK *)actor)->scale_x = 0x02000200;
+    *(s32 *)&((OBJ_WORK *)actor)->scale_z = 0x42100200;
+    ((BIG_ACTOR06_R4_PARTS *)actor)->part18_hidden = ((BIG_ACTOR06_R4_PARTS *)actor)->part19_hidden = -1;
     Big_actor06_r4_face_a_cue_ptr = &Big_actor06_r4_face_a_cue_tbl;
     Big_actor06_r4_face_b_cue_ptr = &Big_actor06_r4_face_b_cue_tbl;
     actor[8]++;
@@ -2637,11 +2633,11 @@ s32 Effect01_draw(actor)
     s32 y;
     s32 u;
 
-    if (*(s8 *)(actor + 0xD) != 0) {
+    if (((EFFECT01_WORK *)actor)->shown != 0) {
         for (i = 0, star = Effect01_star_work; i < 10; star++, i++) {
             if (star->active != 0) {
-                x = (*(s16 *)(actor + 0x1C) - 0xA0) * star->depth / 100 + 0xA0;
-                y = (*(s16 *)(actor + 0x1E) - 0x78) * star->depth / 100 + 0x78;
+                x = (((EFFECT01_WORK *)actor)->pos_x - 0xA0) * star->depth / 100 + 0xA0;
+                y = (((EFFECT01_WORK *)actor)->pos_y - 0x78) * star->depth / 100 + 0x78;
                 quad = *(W5Quad **)0x1F800070;
                 *(W5Quad **)0x1F800070 = quad + 1;
                 *((u8 *)&quad->tag + 3) = 9;
@@ -2724,9 +2720,9 @@ void Effect06_orbit_move(EFFECT06_ORBIT_WORK *piece) {
     matrix[0] = 0x1000;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, &offset, &turned);
-    M2C_FIELD(piece, s16 *, 0x1C) = ((EFFECT_WORK *)piece->owner)->x + turned.x;
-    M2C_FIELD(piece, s16 *, 0x1E) = ((EFFECT_WORK *)piece->owner)->y + turned.y;
-    M2C_FIELD(piece, s16 *, 0x20) = ((EFFECT_WORK *)piece->owner)->z + turned.z;
+    piece->x = ((EFFECT_WORK *)piece->owner)->x + turned.x;
+    piece->y = ((EFFECT_WORK *)piece->owner)->y + turned.y;
+    piece->z = ((EFFECT_WORK *)piece->owner)->z + turned.z;
 }
 
 typedef struct { u8 flags, pad1[7], step; } Actor_80117CCC;
@@ -2749,19 +2745,19 @@ extern s8 Game_stage_no;
 s32 Effect06_glow_init(glow)
     u8 *glow;
 {
-    glow[0xE] = 0;
-    glow[0] |= 2;
+    ((EFFECT06_GLOW_WORK *)glow)->piece_timer = 0;
+    ((EFFECT06_GLOW_WORK *)glow)->flags |= 2;
     if (Game_stage_no == 0x16) {
-        *(s32 *)(glow + 0x14) = 0x3CC80027;
+        ((EFFECT06_GLOW_WORK *)glow)->sprite_word = 0x3CC80027;
     } else {
-        *(s32 *)(glow + 0x14) = 0x3C880026;
+        ((EFFECT06_GLOW_WORK *)glow)->sprite_word = 0x3C880026;
     }
-    *(s32 *)(glow + 0x18) = 0x2E808080;
-    *(s32 *)(glow + 0x38) = 0xA0000;
-    *(s16 *)(glow + 0x26) = 0;
-    *(s32 *)(glow + 0x34) = 0;
-    *(s32 *)(glow + 0x3C) = 0xFFFF0000;
-    glow[8]++;
+    ((EFFECT06_GLOW_WORK *)glow)->sprite_color = 0x2E808080;
+    ((EFFECT06_GLOW_WORK *)glow)->piece_turn_speed = 0xA0000;
+    ((EFFECT06_GLOW_WORK *)glow)->anim_frame = 0;
+    ((EFFECT06_GLOW_WORK *)glow)->size_fixed = 0;
+    ((EFFECT06_GLOW_WORK *)glow)->piece_radius_speed = 0xFFFF0000;
+    ((EFFECT06_GLOW_WORK *)glow)->mode++;
 }
 
 #include "stage_spin_frame.h"
@@ -2798,16 +2794,16 @@ s32 Effect06_glow_run(EFFECT06_WORK *arg) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    *(s16 *)(work + 0x1C) = turned.x + (parent->x_fixed >> 16);
-    *(s16 *)(work + 0x1E) = turned.y + (parent->y_fixed >> 16);
-    *(s16 *)(work + 0x20) = turned.z + (parent->z_fixed >> 16);
+    ((EFFECT06_GLOW_WORK *)work)->x = turned.x + (parent->x_fixed >> 16);
+    ((EFFECT06_GLOW_WORK *)work)->y = turned.y + (parent->y_fixed >> 16);
+    ((EFFECT06_GLOW_WORK *)work)->z = turned.z + (parent->z_fixed >> 16);
     if (((EFFECT06_GLOW_WORK *)work)->size_fixed < 0x900000) {
         ((EFFECT06_GLOW_WORK *)work)->size_fixed += 0x170A3;
         ((EFFECT06_GLOW_WORK *)work)->piece_turn_speed += 0x8000;
         ((EFFECT06_GLOW_WORK *)work)->piece_radius_speed -= 0x147A;
     }
     ((EFFECT06_GLOW_WORK *)work)->anim_frame = (((EFFECT06_GLOW_WORK *)work)->anim_frame + 1) & 3;
-    spin = *(s16 *)(work + 0x36);
+    spin = ((s16 *)&((EFFECT06_GLOW_WORK *)work)->size_fixed)[1];
     ((EFFECT06_GLOW_WORK *)work)->size = spin;
     work[0x22] = Effect06_glow_uv_tbl[((EFFECT06_GLOW_WORK *)work)->anim_frame].u;
     work[0x23] = Effect06_glow_uv_tbl[((EFFECT06_GLOW_WORK *)work)->anim_frame].v;
@@ -2861,15 +2857,15 @@ void Effect06_variant0_run(EFFECT06_WORK *effect) {
 s32 Effect06_glow2_init(glow)
     u8 *glow;
 {
-    glow[0] |= 2;
+    ((EFFECT06_WORK *)glow)->flags |= 2;
     if (Game_stage_no == 0x16) {
-        *(s32 *)(glow + 0x14) = 0x3CC80027;
+        ((EFFECT06_WORK *)glow)->sprite_word = 0x3CC80027;
     } else {
-        *(s32 *)(glow + 0x14) = 0x3C880026;
+        ((EFFECT06_WORK *)glow)->sprite_word = 0x3C880026;
     }
-    *(s32 *)(glow + 0x18) = 0x2E808080;
-    *(s16 *)(glow + 0x26) = 0;
-    glow[8]++;
+    ((EFFECT06_WORK *)glow)->sprite_color = 0x2E808080;
+    ((EFFECT06_WORK *)glow)->anim_frame = 0;
+    ((EFFECT06_WORK *)glow)->mode++;
 }
 
 #include "stage_glow_frame.h"
@@ -2899,9 +2895,9 @@ void Effect06_glow2_run(EFFECT06_WORK *glow) {
     matrix[7] = 0;
     RotMatrixY(heading, matrix);
     ApplyMatrixSV(matrix, (void *)&offset, (void *)&turned);
-    M2C_FIELD(glow, s16 *, 0x1C) = turned.x + (parent->x_fixed >> 16);
-    M2C_FIELD(glow, s16 *, 0x1E) = turned.y + (parent->y_fixed >> 16);
-    M2C_FIELD(glow, s16 *, 0x20) = turned.z + (parent->z_fixed >> 16);
+    glow->x = turned.x + (parent->x_fixed >> 16);
+    glow->y = turned.y + (parent->y_fixed >> 16);
+    glow->z = turned.z + (parent->z_fixed >> 16);
     (glow->anim_frame)++;
     if (glow->anim_frame == 4) {
         glow->anim_frame = 0;
@@ -3001,9 +2997,9 @@ void Effect06_flash_spawn(EFFECT06_WORK *emitter) {
         piece->size = 0x90;
         piece->tex_u = 0xA0;
         piece->tex_v = 0x20;
-        M2C_FIELD(piece, s16 *, 0x1C) = turned.x + (parent->x_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x1E) = turned.y + (parent->y_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x20) = turned.z + (parent->z_fixed >> 16);
+        piece->x = turned.x + (parent->x_fixed >> 16);
+        piece->y = turned.y + (parent->y_fixed >> 16);
+        piece->z = turned.z + (parent->z_fixed >> 16);
         piece->sprite_color = 0x2E808080;
     }
     piece = Effect_alloc();
@@ -3023,9 +3019,9 @@ void Effect06_flash_spawn(EFFECT06_WORK *emitter) {
         piece->size = 0x24;
         piece->tex_u = 0xA0;
         piece->tex_v = 0x20;
-        M2C_FIELD(piece, s16 *, 0x1C) = turned.x + (parent->x_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x1E) = turned.y + (parent->y_fixed >> 16);
-        M2C_FIELD(piece, s16 *, 0x20) = turned.z + (parent->z_fixed >> 16);
+        piece->x = turned.x + (parent->x_fixed >> 16);
+        piece->y = turned.y + (parent->y_fixed >> 16);
+        piece->z = turned.z + (parent->z_fixed >> 16);
         piece->sprite_color = 0x2E808080;
     }
 }
@@ -3104,7 +3100,7 @@ void Effect07_floor_play(EFFECT07_WORK *effect) {
         effect->size = 0x40;
         effect->flags |= 2;
         effect->fade_level = ((rand() & 0xF) + 0x30) << 8;
-        M2C_FIELD(effect, s16 *, 0x1E) = 0;
+        effect->y = 0;
         effect->mode++;
     }
     left = effect->fade_level;
@@ -3114,7 +3110,7 @@ void Effect07_floor_play(EFFECT07_WORK *effect) {
     } else {
         level = (s16)left >> 8;
         effect->sprite_color = (((level << 8) + level) << 8) + level | 0x2E000000;
-        M2C_FIELD(effect, u16 *, 0x1E) -= 1;
+        effect->y -= 1;
         effect->size += 6;
         effect->fade_level = left;
     }
@@ -3138,7 +3134,7 @@ void Effect07_rise_play(EFFECT07_WORK *effect) {
     level = effect->fade_level;
     level -= 0x80;
     effect->size += 8;
-    M2C_FIELD(effect, u16 *, 0x1E) -= 8;
+    effect->y -= 8;
     if (level == 0) {
         Effect_free(effect);
     } else {
@@ -3166,9 +3162,9 @@ void Effect07_follow_play(EFFECT07_WORK *effect) {
         Effect_free(effect);
     } else {
         owner = effect->owner;
-        M2C_FIELD(effect, s16 *, 0x1C) = (owner->x_fixed >> 16) + effect->offset_x;
-        M2C_FIELD(effect, s16 *, 0x1E) = (owner->y_fixed >> 16) + effect->offset_y;
-        M2C_FIELD(effect, s16 *, 0x20) = (owner->z_fixed >> 16) + effect->offset_z;
+        effect->x = (owner->x_fixed >> 16) + effect->offset_x;
+        effect->y = (owner->y_fixed >> 16) + effect->offset_y;
+        effect->z = (owner->z_fixed >> 16) + effect->offset_z;
     }
 }
 
@@ -3182,14 +3178,14 @@ void Effect07_screen_play(u8 *effect) {
     s32 i;
     Burst80105618 *rec;
 
-    if ((s16)--*(u16 *)(effect + 0x1E) <= 0) {
+    if ((s16)--((EFFECT07_WORK *)effect)->y <= 0) {
         Effect_free(effect);
     } else {
         rec = Effect07_screen_layer_tbl;
         for (i = 0; i < 4; rec++, i++) {
             burst.kind = rec->kind;
-            burst.x = *(u16 *)(effect + 0x1C) + rec->x;
-            burst.y = *(u16 *)(effect + 0x1E) + rec->y;
+            burst.x = ((EFFECT07_WORK *)effect)->x + rec->x;
+            burst.y = ((EFFECT07_WORK *)effect)->y + rec->y;
             burst.width = rec->width;
             burst.height = rec->height;
             Effect07_quad_draw(&burst);
@@ -3221,11 +3217,11 @@ s32 Effect07_spawn(owner, x, y, z, variant)
 
     effect = Effect_alloc();
     if (effect != NULL) {
-        effect[0] = 1;
-        effect[2] = 7;
-        effect[3] = variant;
-        effect[0xC] = 7;
-        effect[0xD] = 0;
+        ((EFFECT07_WORK *)effect)->flags = 1;
+        ((EFFECT07_WORK *)effect)->kind = 7;
+        ((EFFECT07_WORK *)effect)->variant = variant;
+        ((EFFECT07_WORK *)effect)->xC = 7;
+        ((EFFECT07_WORK *)effect)->xD = 0;
         if (owner != NULL) {
             offset.x = x + (rand() & 0x7F);
             offset.y = y;
@@ -3237,20 +3233,20 @@ s32 Effect07_spawn(owner, x, y, z, variant)
             matrix[5] = 0;
             matrix[6] = 0;
             matrix[7] = 0;
-            heading = *(s16 *)(owner + 0x56);
+            heading = ((OBJ_WORK *)owner)->heading;
             matrix[0] = 0x1000;
             RotMatrixY(heading, matrix);
             ApplyMatrixSV(matrix, &offset, &turned);
-            base = *(s16 *)(owner + 0x1E);
-            *(s16 *)(effect + 0x1C) = turned.x + base;
-            base = *(s16 *)(owner + 0x22);
-            *(s16 *)(effect + 0x1E) = turned.y + base;
-            base = *(s16 *)(owner + 0x26);
-            *(s16 *)(effect + 0x20) = turned.z + base;
+            base = ((s16 *)&((OBJ_WORK *)owner)->x_fixed)[1];
+            ((EFFECT07_WORK *)effect)->x = turned.x + base;
+            base = ((s16 *)&((OBJ_WORK *)owner)->y_fixed)[1];
+            ((EFFECT07_WORK *)effect)->y = turned.y + base;
+            base = ((s16 *)&((OBJ_WORK *)owner)->z_fixed)[1];
+            ((EFFECT07_WORK *)effect)->z = turned.z + base;
         } else {
-            *(s16 *)(effect + 0x1C) = x;
-            *(s16 *)(effect + 0x1E) = y;
-            *(s16 *)(effect + 0x20) = z;
+            ((EFFECT07_WORK *)effect)->x = x;
+            ((EFFECT07_WORK *)effect)->y = y;
+            ((EFFECT07_WORK *)effect)->z = z;
         }
         return (s32)effect;
     }
@@ -3321,8 +3317,8 @@ void Effect07_screen_spawn(s16 x, s16 y, s16 value) {
         effect->kind = 7;
         effect->variant = 3;
         effect->xC = 7;
-        M2C_FIELD(effect, s16 *, 0x1C) = x;
-        M2C_FIELD(effect, s16 *, 0x1E) = y;
+        effect->x = x;
+        effect->y = y;
         effect->fade_level = value;
     }
 }
@@ -3349,7 +3345,7 @@ void Small_obj0D_main(SMALL_OBJ_WORK *work) {
         Obj_model_set((s32)work, (s32)variant);
         *(s16 *)&work->xE = 0x800;
         *(s16 *)&work->examine_box = 0;
-        M2C_FIELD(work, s32 *, 0x44) = 0xFFF00000;
+        ((SMALL_OBJ0D_DEBRIS_WORK *)work)->speed_y_fixed = 0xFFF00000;
         work->mode++;
     }
     matrix.w[0] = 0x1000;
@@ -3365,8 +3361,8 @@ void Small_obj0D_main(SMALL_OBJ_WORK *work) {
     scale.x = scale.y = scale.z = 0x200;
     ScaleMatrix(&matrix, &scale);
     *(MatrixWords *)&work->rotation[0] = matrix;
-    speed_y = M2C_FIELD(work, s32 *, 0x44) + 0x53A0;
-    M2C_FIELD(work, s32 *, 0x44) = speed_y;
+    speed_y = ((SMALL_OBJ0D_DEBRIS_WORK *)work)->speed_y_fixed + 0x53A0;
+    ((SMALL_OBJ0D_DEBRIS_WORK *)work)->speed_y_fixed = speed_y;
     work->x -= 0x17;
     work->y += speed_y >> 16;
     work->z -= 0x34;
@@ -3511,15 +3507,15 @@ s32 Eve_work06_pieces_spawn(work)
     for (i = 0; i < 5; i++) {
         piece = Eve_work_alloc();
         if (piece != NULL) {
-            piece[0] = 1;
-            piece[2] = 6;
-            piece[3] = i;
-            piece[0xD] = 0;
-            piece[0xC] = 0;
-            piece[0xF] = 1;
-            *(s32 *)(piece + 0x1C) = Model_find(Eve_work06_model_id_tbl[i + first]);
-            if (work[6] & 0x20) {
-                piece[6] |= 0x20;
+            ((EVE_WORK06_OBJ_WORK *)piece)->flags = 1;
+            ((EVE_WORK06_OBJ_WORK *)piece)->kind = 6;
+            ((EVE_WORK06_OBJ_WORK *)piece)->variant = i;
+            ((EVE_WORK06_OBJ_WORK *)piece)->strip_step = 0;
+            ((EVE_WORK06_OBJ_WORK *)piece)->frame_count = 0;
+            ((EVE_WORK06_OBJ_WORK *)piece)->is_copy = 1;
+            ((EVE_WORK06_OBJ_WORK *)piece)->model = Model_find(Eve_work06_model_id_tbl[i + first]);
+            if (((EVE_WORK06_OBJ_WORK *)work)->enable & 0x20) {
+                ((EVE_WORK06_OBJ_WORK *)piece)->enable |= 0x20;
             }
         }
     }

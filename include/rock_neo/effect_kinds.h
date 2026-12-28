@@ -99,7 +99,7 @@ typedef struct EFFECT06_WORK {
     u8 x10[0x14 - 0x10];
     s32 sprite_word;                     /* 0x14: Word that picks the sprite picture */
     s32 sprite_color;                    /* 0x18: Colour word of the sprite */
-    u8 x1C[0x22 - 0x1C];
+    s16 x, y, z;                         /* 0x1C */
     u8 tex_u;                            /* 0x22: Texture u corner of the sprite */
     u8 tex_v;                            /* 0x23: Texture v corner of the sprite */
     s16 size;                            /* 0x24: Size of the sprite */
@@ -121,7 +121,7 @@ typedef struct EFFECT06_GLOW_WORK {
     u8 x10[0x14 - 0x10];
     s32 sprite_word;                     /* 0x14: Word that picks the sprite picture */
     s32 sprite_color;                    /* 0x18: Colour word of the sprite */
-    u8 x1C[0x22 - 0x1C];
+    s16 x, y, z;                         /* 0x1C */
     u8 tex_u;                            /* 0x22: Texture u corner of the sprite */
     u8 tex_v;                            /* 0x23: Texture v corner of the sprite */
     s16 size;                            /* 0x24: Size of the sprite */
@@ -147,7 +147,7 @@ typedef struct EFFECT06_ORBIT_WORK {
     u8 x10[0x14 - 0x10];
     s32 sprite_word;                     /* 0x14: Word that picks the sprite picture */
     s32 sprite_color;                    /* 0x18: Colour word of the sprite */
-    u8 x1C[0x22 - 0x1C];
+    s16 x, y, z;                         /* 0x1C */
     u8 tex_u;                            /* 0x22: Texture u corner of the sprite */
     u8 tex_v;                            /* 0x23: Texture v corner of the sprite */
     s16 size;                            /* 0x24: Size of the sprite */
@@ -169,7 +169,7 @@ typedef struct EFFECT07_WORK {
     u8 x10[0x14 - 0x10];
     s32 sprite_word;                     /* 0x14: Word that picks the sprite picture */
     s32 sprite_color;                    /* 0x18: Colour word of the sprite */
-    u8 x1C[0x22 - 0x1C];
+    s16 x, y, z;                         /* 0x1C */
     u8 tex_u;                            /* 0x22: Texture u corner of the sprite */
     u8 tex_v;                            /* 0x23: Texture v corner of the sprite */
     s16 size;                            /* 0x24: Size of the sprite */
@@ -184,7 +184,9 @@ typedef struct EFFECT09_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
     u8 mode, act, step, xB;              /* 0x8 */
-    u8 xC, xD, xE, xF;                   /* 0xC */
+    u8 xC, xD;
+    u8 frame_count;                      /* 0xE: Frames counted up by the emitter and down by a spark */
+    u8 xF;
     u8 x10[0x14 - 0x10];
     s32 sprite_texture, sprite_color;    /* 0x14 */
     s16 x, y, z;                         /* 0x1C */
@@ -219,7 +221,9 @@ typedef struct EFFECT0C_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
     u8 mode, act, step, xB;              /* 0x8 */
-    u8 xC, xD, xE, xF;                   /* 0xC */
+    u8 xC, xD;
+    s8 table_row;                        /* 0xE: Row of the sprite position and base tables */
+    u8 xF;
     u8 x10[0x26 - 0x10];
     u16 use_alt_height;                  /* 0x26: At 1 sprites restart at another height */
 } EFFECT0C_WORK;
@@ -293,12 +297,13 @@ typedef struct EFFECT11_WORK {
     u8 x4, x5, enable, x7;               /* 0x4 */
     u8 mode, act, step, xB;              /* 0x8 */
     u8 xC, xD, xE, xF;                   /* 0xC */
-    u8 x10[0x18 - 0x10];
+    u8 x10[0x14 - 0x10];
+    s32 sprite_texture;                  /* 0x14: Palette and texture page of a plain sprite */
     s32 sprite_color;                    /* 0x18: Colour and code word of the sprite */
     u16 pos_x;                           /* 0x1C: X position of the piece */
     u16 pos_y;                           /* 0x1E: Y position of the piece */
     u16 pos_z;                           /* 0x20: Z position of the piece */
-    u8 x22[0x24 - 0x22];
+    u8 sprite_u, sprite_v;               /* 0x22 */
     u16 size;                            /* 0x24: Size of the sprite */
     u8 x26[0x28 - 0x26];
     s16 speed_x;                         /* 0x28: X speed added each frame */
@@ -326,7 +331,7 @@ typedef struct EFFECT13_STATE {
     u16 bob_angle;                       /* 0x2C: Angle of the up and down bob */
     s16 life_timer;                      /* 0x2E: Frames left to live */
     s32 hit_word;                        /* 0x30: Reply of the hit sphere */
-    u8 x34[0x38 - 0x34];
+    s32 unk_C;                           /* 0x34: set to 0 at the start; nothing found that reads it */
     u16 origin_x;                        /* 0x38: X where it started */
     u16 origin_y;                        /* 0x3A: Height it bobs around */
     u16 origin_z;                        /* 0x3C: Z where it started */
@@ -378,7 +383,9 @@ typedef struct EFFECT15_WORK {
     s8 size_row;                         /* 0xD: Picks the distance and lift and size of the trail */
     u8 xE;                               /* 0xE */
     s8 age;                              /* 0xF: Frames lived up to 64 which gates the start of each sprite */
-    u8 x10[0x28 - 0x10];
+    u8 x10[0x1C - 0x10];
+    s16 x, y, z;                         /* 0x1C */
+    u8 x22[0x28 - 0x22];
     EFFECT15_STATE state;                /* 0x28 */
 } EFFECT15_WORK;
 
@@ -436,7 +443,7 @@ typedef struct EFFECT19_WORK {
     u8 x10[0x14 - 0x10];
     s32 sprite_texture;                  /* 0x14: Texture word of the sprite */
     s32 sprite_color;                    /* 0x18: Colour word of the sprite */
-    u8 x1C[0x22 - 0x1C];
+    s16 x, y, z;                         /* 0x1C */
     u8 sprite_u;                         /* 0x22: Texture corner of the current picture across */
     u8 sprite_v;                         /* 0x23: Texture corner of the current picture down */
     s16 sprite_size;                     /* 0x24: Size of the current picture */
@@ -456,7 +463,7 @@ typedef struct EFFECT1A_WORK {
     u8 x10[0x14 - 0x10];
     s32 sprite_word;                     /* 0x14: Word that picks the sprite picture */
     s32 sprite_color;                    /* 0x18: Colour word of the sprite */
-    u8 x1C[0x22 - 0x1C];
+    s16 x, y, z;                         /* 0x1C */
     u8 tex_u;                            /* 0x22: Texture u corner of the sprite */
     u8 tex_v;                            /* 0x23: Texture v corner of the sprite */
     s16 size;                            /* 0x24: Size of the sprite */
@@ -486,7 +493,13 @@ typedef struct EFFECT1C_WORK {
     s8 spawn_index;                      /* 0xD: Picks the offset and timing of this sprite */
     u8 xE;                               /* 0xE */
     s8 anim_frame;                       /* 0xF: Current sprite frame */
-    u8 x10[0x26 - 0x10];
+    u8 x10[0x14 - 0x10];
+    s32 sprite_word;                     /* 0x14: Word that picks the sprite picture */
+    s32 sprite_color;                    /* 0x18: Colour word of the sprite */
+    s16 x, y, z;                         /* 0x1C */
+    u8 tex_u;                            /* 0x22: Texture u corner of the sprite */
+    u8 tex_v;                            /* 0x23: Texture v corner of the sprite */
+    s16 size;                            /* 0x24: Size of the sprite */
     u16 draw_offset;                     /* 0x26: Probably a draw order offset */
     s16 fall_timer;                      /* 0x28: Delay frames and then the frame of the fall */
 } EFFECT1C_WORK;
@@ -544,13 +557,20 @@ typedef struct EFFECT20_WORK {
 typedef struct EFFECT21_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
-    u8 mode, act, step, xB;              /* 0x8 */
-    u8 xC, xD;                           /* 0xC */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 spawn_count;                      /* 0xB: Counts frames until the emitter makes the next piece */
+    u8 xC;                               /* 0xC */
+    s8 brightness;                       /* 0xD: Grey level of a piece that counts down; the emitter leans its pieces by it */
     s8 piece_size;                       /* 0xE: Starting size given to each piece */
     s8 size_growth;                      /* 0xF: Added to the size of a piece each frame */
-    u8 x10[0x26 - 0x10];
+    u8 x10[0x14 - 0x10];
+    s32 sprite_texture, sprite_color;    /* 0x14 */
+    s16 x, y, z;                         /* 0x1C */
+    u8 sprite_u, sprite_v;               /* 0x22 */
+    s16 sprite_size;                     /* 0x24 */
     u16 pending_runs;                    /* 0x26: Times the next piece is run at once */
     s32 rise_speed;                      /* 0x28: Added to the y of each piece every frame */
+    u8 *emitter;                         /* 0x2C: Emitter that made the piece */
 } EFFECT21_WORK;
 
 typedef struct EFFECT21_TILE_WORK {
@@ -561,7 +581,9 @@ typedef struct EFFECT21_TILE_WORK {
     u8 xD;                               /* 0xD */
     s8 piece_size;                       /* 0xE: Starting size given to each piece */
     s8 size_growth;                      /* 0xF: Added to the size of a piece each frame */
-    u8 x10[0x26 - 0x10];
+    u8 x10[0x1C - 0x10];
+    s16 x, y;                            /* 0x1C: Position on the screen */
+    u8 x20[0x26 - 0x20];
     u16 spin_angle;                      /* 0x26: Angle the tile is turned to */
     s32 speed_x;                         /* 0x28: X speed on the screen */
     s32 speed_y;                         /* 0x2C: Y speed on the screen */

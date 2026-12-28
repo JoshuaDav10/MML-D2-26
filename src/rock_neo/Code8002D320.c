@@ -427,7 +427,7 @@ typedef struct {
    Light_bake_faces reads the last two that way; no caller seen uses them. Callers edit the table
    at `first` with Quad_uv_get and Quad_uv_set to animate a texture. */
 Frame_8002DC84 Model_quads_get(s32 model, s32 slot, s32 index) {
-    u32 *table = *(u32 **)(slot * 4 + model + 0x18);
+    u32 *table = (u32 *)((MODEL_DATA *)(slot * 4 + model))->face_lists[0];
     Frame_8002DC84 frame;
     u32 word = *table;
 

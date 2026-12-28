@@ -74,7 +74,7 @@ typedef struct ACTOR2C_FROM_308 {
     s16 hit_z;                           /* 0x30: Z of the hit sphere ahead of the actor */
     u8 x32[0x34 - 0x32];
     s32 hit_word;                        /* 0x34: Hit received this frame with the damage in the low 24 bits */
-    u8 x38[0x3C - 0x38];
+    s32 unk_38;                          /* 0x38: set to 0 at the start; nothing found that reads it */
     u8 sight_probe[16];                  /* 0x3C: Work area of the sight probe */
 } ACTOR2C_FROM_308;
 
@@ -102,7 +102,8 @@ typedef struct ACTOR32_R2_FROM_308 {
     u16 state_flags;                     /* 0x14: Done and active and hit and turn and attack and death bits */
     s16 random;                          /* 0x16: New random number each frame */
     s16 action_timer;                    /* 0x18: Frames left in the current action */
-    u8 x1A[0x1E - 0x1A];
+    s16 unk_1A;                          /* 0x1A: set to 0 at the start; nothing found that reads it */
+    u8 x1C[0x1E - 0x1C];
     u16 attack;                          /* 0x1E: Attack value put into the hit sphere */
     s16 rise_speed;                      /* 0x20: Speed upward toward the goal height */
     s16 sink_speed;                      /* 0x22: Speed downward toward the goal height */
@@ -110,9 +111,11 @@ typedef struct ACTOR32_R2_FROM_308 {
     s16 leg_left;                        /* 0x26: Distance left before it turns back */
     s16 cruise_height;                   /* 0x28: Height it flies at inside the map box */
     s16 roll_step;                       /* 0x2A: Step in the roll table or -1 */
-    u8 x2C[0x38 - 0x2C];
+    s32 unk_2C;                          /* 0x2C: set to 0 at the start; nothing found that reads it */
+    s32 unk_30;                          /* 0x30: set to 0 at the start; nothing found that reads it */
+    s32 unk_34;                          /* 0x34: set to 0 at the start; nothing found that reads it */
     s32 hit_word;                        /* 0x38: Reply of the hit sphere with the damage in the low bits */
-    u8 x3C[0x40 - 0x3C];
+    s32 unk_3C;                          /* 0x3C: set to 0 at the start; nothing found that reads it */
     u8 sight_probe[16];                  /* 0x40: Work area of the sight probe */
 } ACTOR32_R2_FROM_308;
 
@@ -277,7 +280,7 @@ typedef struct BIG_ACTOR09_R3_FROM_4E0 {
 typedef struct BIG_ACTOR0C_FROM_434 {
     u8 volley_state;                     /* 0x0: State of the volley attack */
     u8 volley_step;                      /* 0x1: Step of the volley attack */
-    u8 x2[0x3 - 0x2];
+    u8 unk_436;                          /* 0x2: set to 0 at the start; nothing found that reads it */
     u8 volley_shots;                     /* 0x3: Shots left in the volley */
     s16 volley_timer;                    /* 0x4: Frames until the next volley shot */
     s16 volley_interval;                 /* 0x6: Frames between volley shots */
@@ -425,10 +428,11 @@ typedef struct CAMERA_VIEW {
 
 /* Memory card menu work */
 typedef struct CARD_MENU {
-    u8 x0[0x2 - 0x0];
+    s16 open;                            /* 0x0: 1 while the menu runs */
     u16 save_asked;                      /* 0x2: Non zero for saving */
     s8 mode;                             /* 0x4: Menu mode */
     s8 step;                             /* 0x5: Step of the mode */
+    s16 unk_6;                           /* 0x6: set to 0 at the start; nothing found that reads it */
 } CARD_MENU;
 
 /* Box of map cells */
@@ -521,7 +525,8 @@ typedef struct EXIT_SCENE {
     u8 x0[0x4 - 0x0];
     u8 step;                             /* 0x4: Scene step */
     u8 substep;                          /* 0x5: Scene substep */
-    u8 x6[0xB - 0x6];
+    u8 x6[0xA - 0x6];
+    u8 walk_step;                        /* 0xA: Step of the walk the scene holds the player in */
     u8 walk_frames;                      /* 0xB: Frames of the second walk */
     s32 timer;                           /* 0xC: Scene timer */
     s32 cue_time;                        /* 0x10: Frames of the present cue */
@@ -650,7 +655,9 @@ typedef struct LIFE_PANEL {
     u8 rest_frames;                      /* 0xB: Frames in a row with the player at rest */
     u8 alert_lit;                        /* 0xC: Alert mark is lit */
     u8 shield_state;                     /* 0xD: 1 or 2 while the shield is down but not broken */
-    u8 xE[0x18 - 0xE];
+    u8 xE;
+    u8 shield_broken;                    /* 0xF: Shield is broken and does not come back by itself */
+    u8 x10[0x18 - 0x10];
     u16 down_frames;                     /* 0x18: Frames counted toward the shield coming back */
 } LIFE_PANEL;
 
@@ -757,14 +764,16 @@ typedef struct PAD_PORT {
     s32 raw_sticks;                      /* 0x4: Raw stick bytes */
     u8 x8[0x24 - 0x8];
     u8 pad_type;                         /* 0x24: Pad type */
-    u8 x25[0x26 - 0x25];
+    u8 flags_25;                         /* 0x25: Flags; the low two bits are tested; meaning unknown */
     u16 held;                            /* 0x26: Buttons held */
     u16 prev_held;                       /* 0x28: Buttons held the frame before */
     u16 pressed;                         /* 0x2A: Buttons newly pressed */
     u16 released;                        /* 0x2C: Buttons newly released */
     u16 double_tapped;                   /* 0x2E: Buttons double tapped */
     s32 sticks;                          /* 0x30: Stick bytes */
-    u8 x34[0x38 - 0x34];
+    u8 x34[0x36 - 0x34];
+    u8 flag_36;                          /* 0x36: Set from the low bits of flags_25; meaning unknown */
+    u8 x37;
     u8 tap_state[8];                     /* 0x38: Double tap state for each button */
     u8 tap_timer[8];                     /* 0x40: Double tap timer for each button */
 } PAD_PORT;
@@ -1104,7 +1113,7 @@ typedef struct SHOT07_FROM_D0 {
     u8 anim_frame;                       /* 0x1: Frame count of the picture cycle */
     s16 random;                          /* 0x2: Random number drawn each frame */
     s16 step_timer;                      /* 0x4: Frame count of the current action */
-    u8 x6[0x8 - 0x6];
+    s16 unk_D6;                          /* 0x6: set to 0 at the start; nothing found that reads it */
     s16 veer_x;                          /* 0x8: X past which variant 1 starts to turn */
     s16 end_x;                           /* 0xA: X at which variants 0 and 1 end */
     s16 attack_value;                    /* 0xC: Attack value of the hit sphere */
@@ -1216,7 +1225,8 @@ typedef struct SMALL_OBJ05_FROM_2C {
     u16 work_flags;                      /* 0x0: Work flags of the container */
     u16 random_bits;                     /* 0x2: Random number whose low bit picks the drop row */
     s32 hit_word;                        /* 0x4: Hit word with damage in the low 24 bits */
-    u8 x8[0x18 - 0x8];
+    s32 matrix_z;                        /* 0x8: Byte 0x34 of the object, set to 0 at the start */
+    u8 xC[0x18 - 0xC];
     s16 box_life;                        /* 0x18: Life of the container */
     s16 story_flag;                      /* 0x1A: Story flag set when the container breaks */
 } SMALL_OBJ05_FROM_2C;
@@ -1315,6 +1325,8 @@ typedef struct SPRITE_PACKET {
 /* Start of a task slot */
 typedef struct TASK_SLOT_HEAD {
     u16 state;                           /* 0x0: Task state */
+    u8 x2[0x4 - 0x2];
+    s32 thread;                          /* 0x4: Thread handle given to CloseTh */
 } TASK_SLOT_HEAD;
 
 /* Kernel thread control block */
@@ -1363,6 +1375,8 @@ typedef struct TITLE_WORK {
     u16 show_set;                        /* 0x8: Actor script set of the show */
     u16 show_step;                       /* 0xA: Step of the actor show */
     s8 menu_cursor;                      /* 0xC: Menu entry under the cursor */
+    u8 xD;
+    s16 unk_E;                           /* 0xE: set to 1 on the way back to the title; nothing found that reads it */
 } TITLE_WORK;
 
 /* Trigger spot record of 0x10 bytes */

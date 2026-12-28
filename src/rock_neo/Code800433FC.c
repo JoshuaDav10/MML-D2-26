@@ -5,8 +5,8 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* First frame of weapon 0's shot (kind 0x80): takes the arm side from the s16 at 0x1A, copies
-   that muzzle point of the owner, gives it 11 frames, adds the hit and plays sound 0x96. */
+/* First frame of weapon 0's shot (kind 0x80): takes the side from spawn_arm_side, copies
+   the place of the foot on that side, gives it 11 frames, adds the hit and plays sound 0x96. */
 void Weapon0_shot_init(WEAPON0_WORK *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800433FC;
     extern u8 *Obj_work_get();
@@ -18,7 +18,7 @@ void Weapon0_shot_init(WEAPON0_WORK *actor) {
 
     actor->arm_side = actor->spawn_arm_side;
     owner = Obj_work_get((u8)actor->owner_id);
-    *(s32 *)(owner + 0x198) = 0;
+    ((PLAYER_WORK *)owner)->weapon0_touch = 0;
     Homing_slot_free(actor->homing_slot);
     actor->life_timer = 0xB;
     actor->hit_word = 0;
@@ -26,9 +26,9 @@ void Weapon0_shot_init(WEAPON0_WORK *actor) {
     actor->body_box = 0;
     actor->mode++;
     if (actor->arm_side != 0) {
-        *(Vec_800433FC *)&actor->prev_x = *(Vec_800433FC *)(owner + 0x400);
+        *(Vec_800433FC *)&actor->prev_x = *(Vec_800433FC *)&((PLAYER_WORK *)owner)->part_pos[11];
     } else {
-        *(Vec_800433FC *)&actor->prev_x = *(Vec_800433FC *)(owner + 0x418);
+        *(Vec_800433FC *)&actor->prev_x = *(Vec_800433FC *)&((PLAYER_WORK *)owner)->part_pos[14];
     }
     *(Vec_800433FC *)&actor->x = *(Vec_800433FC *)&actor->prev_x;
     Weapon0_shot_hit_add(actor);
@@ -36,7 +36,7 @@ void Weapon0_shot_init(WEAPON0_WORK *actor) {
 }
 
 /* One frame of weapon 0's shot: ends when its 11 frames run out; on a touch spawns effect 0x84,
-   moves to the next mode and sets the owner's word at 0x198, which kicks the owner back; else adds
+   moves to the next mode and sets the owner's weapon0_touch, which kicks the owner back; else adds
    the hit again. */
 void Weapon0_shot_move(WEAPON0_WORK *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800434F0;
@@ -48,13 +48,13 @@ void Weapon0_shot_move(WEAPON0_WORK *actor) {
     u8 *owner;
 
     owner = Obj_work_get((u8)actor->owner_id);
-    *(Vec_800434F0 *)&actor->prev_x = *(Vec_800434F0 *)(Obj_work_get((u8)actor->owner_id) + 0x14);
+    *(Vec_800434F0 *)&actor->prev_x = *(Vec_800434F0 *)&((PLAYER_WORK *)Obj_work_get((u8)actor->owner_id))->x;
     if (--actor->life_timer == 0) {
         Pl_shot_free(actor);
     } else if (Shot_hit_check(actor, 0) != 0) {
         Weapon0_hit_effect_spawn(actor);
         actor->mode++;
-        *(s32 *)(owner + 0x198) = 1;
+        ((PLAYER_WORK *)owner)->weapon0_touch = 1;
     } else {
         Weapon0_shot_hit_add(actor);
     }
@@ -63,14 +63,14 @@ void Weapon0_shot_move(WEAPON0_WORK *actor) {
 void Pl_shot_free(void *);
 void *Obj_work_get(u8);
 
-/* Last mode of weapon 0's shot: clears the owner's word at 0x198 and frees the shot. */
+/* Last mode of weapon 0's shot: clears the owner's weapon0_touch and frees the shot. */
 void Weapon0_shot_end(WEAPON0_WORK *shot) {
-    M2C_FIELD(Obj_work_get((u8)shot->owner_id), s32 *, 0x198) = 0;
+    ((PLAYER_WORK *)Obj_work_get((u8)shot->owner_id))->weapon0_touch = 0;
     Pl_shot_free(shot);
 }
 
-/* Puts the shot on the owner's muzzle of the side that fired and adds a hit capsule to it from the
-   point at 0x2C: the muzzle itself on the first frame, the owner's position after that. The hit
+/* Puts the shot on the owner's foot of the side that fired and adds a hit capsule to it from the
+   point at prev_x: the foot itself on the first frame, the owner's position after that. The hit
    word is 0x6000 or 0x4000 by the owner id. */
 void Weapon0_shot_hit_add(WEAPON0_WORK *actor) {
     typedef struct { s16 x, y, z, pad; } Vec_800435F8;
@@ -82,14 +82,14 @@ void Weapon0_shot_hit_add(WEAPON0_WORK *actor) {
     kind = actor->owner_id;
     owner = Obj_work_get((u8)kind);
     if (actor->arm_side != 0) {
-        *(Vec_800435F8 *)&actor->x = *(Vec_800435F8 *)(owner + 0x400);
+        *(Vec_800435F8 *)&actor->x = *(Vec_800435F8 *)&((PLAYER_WORK *)owner)->part_pos[11];
         if (kind != 0) {
             Hit_capsule_add(&actor->x, 0x20, &actor->prev_x, 0x20, 0x200, 0x6000, actor->id, &actor->hit_word, 0x28000008, 0, 0x80);
         } else {
             Hit_capsule_add(&actor->x, 0x20, &actor->prev_x, 0x20, 0x200, 0x4000, actor->id, &actor->hit_word, 0x28000008, 0, 0x80);
         }
     } else {
-        *(Vec_800435F8 *)&actor->x = *(Vec_800435F8 *)(owner + 0x418);
+        *(Vec_800435F8 *)&actor->x = *(Vec_800435F8 *)&((PLAYER_WORK *)owner)->part_pos[14];
         if (kind != 0) {
             Hit_capsule_add(&actor->x, 0x20, &actor->prev_x, 0x20, 0x200, 0x6000, actor->id, &actor->hit_word, 0x28000008, 0, 0x80);
         } else {
@@ -167,7 +167,7 @@ void Weapon1_shot_init(WEAPON1_WORK *actor) {
     rot.vx = dir.vx;
     rot.vy = dir.vy;
     rot.vz = dir.vz;
-    speed = Weapon1_shot_speed_tbl[((PLAYER_WORK *)Player_work)->weapon1_dist_level];
+    speed = Weapon1_shot_speed_tbl[((PLAYER_WORK *)Player_work)->weapon_data[1].dist_level];
     actor->speed_x = (rot.vx * speed) >> 4;
     actor->speed_y = (rot.vy * speed) >> 4;
     actor->speed_z = (rot.vz * speed) >> 4;
@@ -176,7 +176,7 @@ void Weapon1_shot_init(WEAPON1_WORK *actor) {
     actor->accel_y = 0;
     actor->accel_z = 0;
     actor->sprite_texture = 0x3D48002E;
-    model = Weapon1_shot_sprite_page_tbl[((PLAYER_WORK *)Player_work)->weapon1_attack_level];
+    model = Weapon1_shot_sprite_page_tbl[((PLAYER_WORK *)Player_work)->weapon_data[1].attack_level];
     actor->sprite_color = 0x2E808080;
     actor->draw_x = actor->x = ((u16 *)&actor->x_fixed)[1];
     actor->draw_y = actor->y = ((u16 *)&actor->y_fixed)[1];
@@ -186,16 +186,16 @@ void Weapon1_shot_init(WEAPON1_WORK *actor) {
     *(SVec_800437F8 *)&actor->prev_x = *(SVec_800437F8 *)&actor->x;
     actor->sprite_u = 0xC0;
     actor->sprite_v = 0x60;
-    actor->sprite_size = Weapon1_shot_sprite_size_tbl[((PLAYER_WORK *)Player_work)->weapon1_attack_level];
+    actor->sprite_size = Weapon1_shot_sprite_size_tbl[((PLAYER_WORK *)Player_work)->weapon_data[1].attack_level];
     actor->solid_hit = 0;
     actor->age = 0;
     Weapon1_fire_stub(actor, &matrix);
     actor->act = 0;
     actor->mode++;
     if (actor->step != 0) {
-        M2C_FIELD(actor, s16 *, 0x32) = M2C_FIELD(actor, s16 *, 0x1A) = 0x6208;
+        M2C_FIELD(actor, s16 *, 0x32) = M2C_FIELD(actor, s16 *, 0x1A) = /* guess: hit list word, as Hit_sphere_add builds it: group, sweep, radius / 4 */ 0x6208;
     } else {
-        M2C_FIELD(actor, s16 *, 0x32) = M2C_FIELD(actor, s16 *, 0x1A) = 0x4208;
+        M2C_FIELD(actor, s16 *, 0x32) = M2C_FIELD(actor, s16 *, 0x1A) = /* guess: hit list word, as Hit_sphere_add builds it: group, sweep, radius / 4 */ 0x4208;
     }
     if (actor->variant >= 0x80 && (*(s32 *)&actor->target_x | *(s32 *)&actor->target_z) == 0) {
         Homing_slot_free(actor->homing_slot);
@@ -266,7 +266,7 @@ void Weapon1_shot_move(WEAPON1_WORK *actor) {
                     actor->variant = 0;
                 }
                 *(SVec_80043A8C *)&actor->flight_dir[0] = turned;
-                speed = Weapon1_shot_speed_tbl[((PLAYER_WORK *)Player_work)->weapon1_dist_level];
+                speed = Weapon1_shot_speed_tbl[((PLAYER_WORK *)Player_work)->weapon_data[1].dist_level];
                 actor->speed_x = (turned.vx * speed) >> 4;
                 actor->speed_y = (turned.vy * speed) >> 4;
                 actor->speed_z = (turned.vz * speed) >> 4;

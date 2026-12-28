@@ -80,10 +80,11 @@ void Weapon3_shot_init(WEAPON3_WORK *shot) {
     shot->age = 0;
     shot->act = 0;
     shot->mode++;
+    /* fourth short of the two positions */
     if (shot->step != 0) {
-        M2C_FIELD(shot, u16 *, 0x32) = M2C_FIELD(shot, u16 *, 0x1A) = 0x6208;
+        *(u16 *)shot->x32 = *(u16 *)shot->x1A = 0x6208;
     } else {
-        M2C_FIELD(shot, u16 *, 0x32) = M2C_FIELD(shot, u16 *, 0x1A) = 0x4208;
+        *(u16 *)shot->x32 = *(u16 *)shot->x1A = 0x4208;
     }
     Weapon3_shot_hit_add(shot);
     Sound_call2(0x122, &shot->x);

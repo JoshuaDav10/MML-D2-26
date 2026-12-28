@@ -270,7 +270,7 @@ ST10B,D_80114748,Shot00_kind_tbl,Record of each variant starting with its hit bo
 ST17,D_8011BF8C,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
 ST19,D_80117EF8,Shot00_kind_tbl,Record of each variant starting with its hit box,yes
 ST08,D_80114178,Small_obj19_v0_act_tbl,Actions of variant 0,yes
-ST08,D_8011320C,Scene51_course_tbl,Record of each course with the score it needs,guess
+ST08,D_8011320C,Scene51_course_tbl,Rows of 8 bytes by course; the first byte is the score needed (10 12 14 16),yes
 ST08,D_80118510,Scene51_rank_no,Place the score took in the ranking or 0xFF,yes
 ST08,D_80118533,Eve_work12_track1_time_tbl,Times of the second texture track,yes
 ST08,D_8011856D,Eve_work12_track2_time_tbl,Times of the third texture track,yes
@@ -301,12 +301,12 @@ rock_neo,D_80164007,Map_area_grids_depth,Depth of each area grid in cells,yes
 rock_neo,D_80164008,Map_area_grids_cells,Cells of each area grid,yes
 rock_neo,D_800BBDAB,Weapon1_refill_wait,Frames counted toward the next refill,yes
 rock_neo,D_80098998,Cd_ring_write_no,Ring buffer slot the next sector goes to,yes
-rock_neo,D_80089200,Pl_equip_resist_file_tbl,File for each value of the knockdown item,guess
-rock_neo,D_80089204,Pl_equip_move_file_tbl,File for each value of the movement item,guess
-rock_neo,D_80089208,Pl_equip_weapon_file_tbl,File for each weapon,guess
+rock_neo,D_80089200,Pl_equip_resist_file_tbl,File for each value of the knockdown item,yes
+rock_neo,D_80089204,Pl_equip_move_file_tbl,File for each value of the movement item,yes
+rock_neo,D_80089208,Pl_equip_weapon_file_tbl,File for each weapon,yes
 rock_neo,D_801F8100,Task_slot_state,State of each task slot,yes
 rock_neo,D_801F8108,Task_slot_thread,Thread of each task slot,yes
 rock_neo,D_801F8110,Task_slot_stack,Stack of each task slot,yes
 rock_neo,D_801F8144,Task_slot_gp,Global pointer of each task slot,yes
-rock_neo,D_801F8114,Task_slot_entry,Entry point of each task slot's program,guess
-rock_neo,D_801F811C,Task_slot_load_to,Load address of each task slot's program,guess
+rock_neo,D_801F8114,Task_slot_entry,Entry point of each task slot's program,yes
+rock_neo,D_801F811C,Task_slot_load_to,Load address of each task slot's program,yes

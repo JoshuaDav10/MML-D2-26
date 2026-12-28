@@ -103,12 +103,13 @@ void Weapon7_pickups_pull(WEAPON7_WORK *shot)
         }
     }
     if (owner->weapon_right_no == 7) {
-        ammo = M2C_FIELD(owner, s16 *, 0x532);
+        /* player + 0x532: energy left in weapon 7 */
+        ammo = owner->weapon_data[7].ammo;
         if (ammo == 0) {
             Sound_call(0x12C, 0, 0);
         } else {
             if (ammo != 0x7FFF) {
-                M2C_FIELD(owner, s16 *, 0x532) = ammo - 1;
+                owner->weapon_data[7].ammo = ammo - 1;
             }
             if (!(owner->anim2_start > D_80089ADA)) {
                 return;

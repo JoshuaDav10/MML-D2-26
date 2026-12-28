@@ -43,14 +43,14 @@ void Game_reset_step(GAME_WORK* gw) {
     s32 load;
     s32 i;
 
-    load = gw->x82 & 1;
+    load = gw->run_flags & 1;
     gw->x4 = 0;
-    *(s32*)&gw->x8 = 0;
-    gw->x68 = -1;
-    gw->x6A = -1;
+    *(s32*)&gw->bar_gap = 0;
+    gw->stage_file = -1;
+    gw->area_file = -1;
     gw->x6C = -1;
-    gw->x81 = 0;
-    gw->x83 = 0;
+    gw->menu_request = 0;
+    gw->aim_lock = 0;
     Area_change_state = 0;
     Obj_pools_clear(1);
     if (load == 0) {
@@ -66,7 +66,7 @@ void Game_reset_step(GAME_WORK* gw) {
     Talk_reset();
     Sound_song_fixup_run();
     gw->routine_0 = 1;
-    gw->x1 = 0;
+    gw->step = 0;
     for (i = 15; i >= 0; i--) {
         ((s32*)((u8*)gw + 0x174))[i] = 0;
     }
@@ -81,15 +81,15 @@ INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", Game_stage_load_step);
 #else
 // clang-format on
 /* Game routine 1: on a fresh start sets story flags (step 0), or waits for the sound fade (step 1);
-   if the request's byte at 0x15 is 0 takes stage and area from it and places the player,
+   if the request's keep_area is 0 takes stage and area from it and places the player,
    then loads the stage. */
 void Game_stage_load_step(GAME_WORK* gw) {
     _unkstruc_800C3558* request = &Area_change_work;
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
         Sce_flag_on(0x527);
-        if (!((u8)gw->x82 & 1) && (gw->x54[7] == 0)) {
+        if (!((u8)gw->run_flags & 1) && (gw->difficulty == 0)) {
             Sce_flag_on(0x510);
             Sce_flag_on(0x522);
             Sce_flag_on(0x446);
@@ -100,16 +100,16 @@ void Game_stage_load_step(GAME_WORK* gw) {
         Sound_fade_wait();
         break;
     }
-    if (request->x15 == 0) {
-        gw->stage_no = request->x16;
-        gw->area_no = request->x17;
-        gw->x52 = gw->x53;
+    if (request->keep_area == 0) {
+        gw->stage_no = request->stage;
+        gw->area_no = request->area;
+        gw->story_phase = gw->next_phase;
         Pl_pos_set(&Player_work, request, 1);
     }
     Sce_stage_load();
     gw->routine_0 = 2; // area enter
-    gw->x1 = 1;
-    gw->x82 = (u8)gw->x82 & 0xFE;
+    gw->step = 1;
+    gw->run_flags = (u8)gw->run_flags & 0xFE;
 }
 // clang-format off
 #endif
@@ -118,15 +118,15 @@ void Game_stage_load_step(GAME_WORK* gw) {
 INCLUDE_ASM("config/../asm/rock_neo/nonmatchings/game", Game_area_enter_step);
 #else
 /* Game routine 2: enters the area of the current stage and goes on to play. Step 0 first takes the area
-   from the request and places the player (if its byte at 0x15 is 0), and waits for the sound fade. */
+   from the request and places the player (if its keep_area is 0), and waits for the sound fade. */
 void Game_area_enter_step(GAME_WORK* gw) {
     _unkstruc_800C3558* request = &Area_change_work;
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
-        if (request->x15 == 0) {
-            gw->area_no = (s8)request->x17;
-            gw->x52 = (s8)(u8)gw->x53;
+        if (request->keep_area == 0) {
+            gw->area_no = (s8)request->area;
+            gw->story_phase = (s8)(u8)gw->next_phase;
             Pl_pos_set(&Player_work, &Area_change_work, 1);
         }
         Sound_fade_wait();
@@ -134,9 +134,9 @@ void Game_area_enter_step(GAME_WORK* gw) {
     case 1:
         Camera_init();
         Sce_area_enter();
-        request->x14 = 0;
+        request->mode = 0;
         gw->routine_0 = 3;
-        gw->x1 = 0;
+        gw->step = 0;
         return;
     }
 }
@@ -181,14 +181,14 @@ void Game_play_step(GAME_WORK* gw) {
     Talk_run();
     request = (Request_800158F0*)&Area_change_work;
     player = &Player_work;
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
         if (Screen_fade_state == 0) {
             if (request->fadeIn == 0xFF) {
-                gw->x1 += 2;
+                gw->step += 2;
             } else {
                 Screen_fade_start(request->fadeIn);
-                gw->x1++;
+                gw->step++;
             }
             Game_frame_step();
             Camera_eye_prev = *(Vec_800158F0*)Camera_eye_x;
@@ -204,8 +204,8 @@ void Game_play_step(GAME_WORK* gw) {
             if (request->mode == -1) {
                 if (Scene_work == 0) {
                     offset.y = 0;
-                    offset.x = request->x - *(u16*)((u8*)player + 0x14);
-                    offset.z = request->z - *(u16*)((u8*)player + 0x18);
+                    offset.x = request->x - player->x;
+                    offset.z = request->z - player->z;
                     Camera_eye_x[0] += offset.x;
                     Camera_eye_y += offset.y;
                     Camera_eye_z += offset.z;
@@ -216,23 +216,23 @@ void Game_play_step(GAME_WORK* gw) {
                     Obj_area_carry(0x1FE, 0);
                 }
                 gw->area_no = request->area;
-                gw->x52 = gw->x53;
+                gw->story_phase = gw->next_phase;
                 Pl_pos_set(player, (_unkstruc_800C3558*)request, 0);
                 Sce_area_enter();
                 request->mode = 0;
             } else {
-                gw->x1++;
-                player->xBD |= 0x40;
+                gw->step++;
+                player->control |= 0x40;
             }
             /* 0x80098A58 is Moji_flag. The header's 8-byte array would be read through gp;
                the original loads its address, as sub_scrn.c does. */
         } else if (Scene_work == 0 && Screen_fade_state == 0 && !(*(u32*)0x80098A58 & 0xF000000) &&
-                   (s16)player->life >= 0 && (s8)player->xBD == 0 && player->x0[8] == 1) {
+                   player->life >= 0 && (s8)player->control == 0 && player->mode == 1) {
             if ((Pad_pressed & 8) || Pad_type == 0xFF) {
                 *(s32*)&gw->routine_0 = 4;
                 break;
             }
-            if ((Pad_pressed & 1) && (u8)gw->x83 == 0) {
+            if ((Pad_pressed & 1) && (u8)gw->aim_lock == 0) {
                 if (Area_map_flags[0] != 0) {
                     *(s32*)&gw->routine_0 = 7;
                     break;
@@ -244,29 +244,29 @@ void Game_play_step(GAME_WORK* gw) {
             }
         }
         Game_frame_step();
-        if (gw->x81 != 0) {
-            if (gw->x81 == 1) {
+        if (gw->menu_request != 0) {
+            if (gw->menu_request == 1) {
                 *(s32*)&gw->routine_0 = 5;
             }
-            if (gw->x81 == 2) {
+            if (gw->menu_request == 2) {
                 *(s32*)&gw->routine_0 = 6;
             }
-            gw->x81 = 0;
+            gw->menu_request = 0;
         }
         break;
     case 3:
         Game_frame_step();
         Sound_area_music_leave();
         if (request->fadeOut == 0xFF) {
-            gw->x1 += 2;
+            gw->step += 2;
         } else {
             if (request->fadeOut < 0x10) {
-                gw->x1++;
+                gw->step++;
             } else {
-                player->x110 = 0;
-                player->x111 = 0;
-                player->x0[6] |= 3;
-                gw->x1 += 2;
+                player->blink = 0;
+                player->blink_time = 0;
+                player->enable |= 3;
+                gw->step += 2;
             }
             Screen_fade_start(request->fadeOut);
         }
@@ -278,16 +278,16 @@ void Game_play_step(GAME_WORK* gw) {
     case 5:
         Game_frame_step();
         request->mode++;
-        gw->x1++;
+        gw->step++;
         break;
     case 6:
         if (request->mode == 3) {
             if (gw->stage_no != request->stage) {
                 gw->routine_0 = 1;
-                gw->x1 = 1;
+                gw->step = 1;
             } else {
                 gw->routine_0 = 2;
-                gw->x1 = 0;
+                gw->step = 0;
             }
             Map_state_save();
             MojiTaskKill();
@@ -300,7 +300,7 @@ void Game_play_step(GAME_WORK* gw) {
     case 7:
         Game_frame_step();
         gw->routine_0 = 9;
-        gw->x1 = 0;
+        gw->step = 0;
         break;
     }
 }
@@ -347,26 +347,26 @@ void Game_frame_step(void) {
 #include "stage_spawn_point.h"
 
 /* Puts the player at a position and heading (current, previous and 16.16 copies). If `reset`,
-   clears 0x74 and 0x75; if the player's byte at 8 is 3, also saves this place. */
+   clears the airborne flags; in mode 3 (scripted) also saves this place. */
 unknown_t Pl_pos_set(PL_WORK* pl, _unkstruc_800C3558* arg1, unknown_t reset) {
     SpawnPoint* sp = (SpawnPoint*)arg1;
     u8* p = (u8*)pl;
 
-    *(s16*)(p + 0x14) = *(s16*)(p + 0x2C) = sp->x;
-    *(s16*)(p + 0x16) = *(s16*)(p + 0x2E) = sp->y;
-    *(s16*)(p + 0x18) = *(s16*)(p + 0x30) = sp->z;
-    *(s32*)(p + 0x1C) = *(s32*)(p + 0x34) = sp->x << 16;
-    *(s32*)(p + 0x20) = *(s32*)(p + 0x38) = sp->y << 16;
-    *(s32*)(p + 0x24) = *(s32*)(p + 0x3C) = sp->z << 16;
-    pl->x56 = *(u16*)(p + 0x5E) = sp->angle;
+    pl->x = pl->prev_x = sp->x;
+    pl->y = pl->prev_y = sp->y;
+    pl->z = pl->prev_z = sp->z;
+    pl->x_fixed = pl->prev_x_fixed = sp->x << 16;
+    pl->y_fixed = pl->prev_y_fixed = sp->y << 16;
+    pl->z_fixed = pl->prev_z_fixed = sp->z << 16;
+    pl->heading = pl->prev_heading = sp->angle;
     if (reset != 0) {
-        pl->x75 = 0;
-        pl->x74 = 0;
+        pl->was_airborne = 0;
+        pl->airborne = 0;
     }
-    if (p[8] == 3) {
-        *(ShortVec4*)(p + 0x438) = *(ShortVec4*)(p + 0x14);
-        *(LongVec4*)(p + 0x428) = *(LongVec4*)(p + 0x1C);
-        *(ShortVec4*)(p + 0x440) = *(ShortVec4*)(p + 0x54);
+    if (pl->mode == 3) {
+        *(ShortVec4*)&pl->saved_x = *(ShortVec4*)&pl->x;
+        *(LongVec4*)&pl->saved_x_fixed = *(LongVec4*)&pl->x_fixed;
+        *(ShortVec4*)&pl->saved_pitch = *(ShortVec4*)&pl->pitch;
     }
 }
 
@@ -379,7 +379,7 @@ void Game_sub_screen_step(GAME_WORK* gw) {
     void Sub_screen_work_init();
     PL_WORK* player = &Player_work;
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
         if (*(u8*)0x1F800000 != 0) {
             Draw_stop_flag = 1;
@@ -390,33 +390,33 @@ void Game_sub_screen_step(GAME_WORK* gw) {
             Sound_voice_off(0x16);
             Sound_voice_off(0x17);
             Screen_fade_start(0);
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 1:
         Draw_stop_flag = 0;
         Sub_screen_work_init();
         Cd_xa_control(0, 1, 0);
-        gw->x1++;
+        gw->step++;
         break;
     case 2:
-        *(u8*)&gw->x1 += ((s32 (*)(void))Sub_screen_run)();
+        *(u8*)&gw->step += ((s32 (*)(void))Sub_screen_run)();
         break;
     case 3:
         Draw_stop_flag = 1;
         Prim_buf_set = 0;
         Pl_equip_file_load();
-        gw->x1++;
+        gw->step++;
         break;
     case 4:
         if (Cd_read_sync2() == 0) {
             Draw_stop_flag = 0;
             Sub_screen_sound_reinit(player);
-            player->xBD &= 0xBF;
+            player->control &= 0xBF;
             MojiTaskKill();
             Game_logo_kill(-1);
             gw->routine_0 = 3;
-            gw->x1 = 1;
+            gw->step = 1;
         }
         break;
     }
@@ -437,9 +437,9 @@ void Game_support_step(GAME_WORK* gw) {
     PL_WORK* player = &Player_work;
     s32 choice;
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
-        player->xBD |= 0x40;
+        player->control |= 0x40;
         if (Sound_fade_bits == 0) {
             if (AREA_80016160 == 0x603 || AREA_80016160 == 0xB13 || AREA_80016160 == 0x61B) {
                 Cd_file_seek(0xCF);
@@ -448,7 +448,7 @@ void Game_support_step(GAME_WORK* gw) {
             }
             Screen_fade_start(0x17);
             Sound_fade_request(0x10);
-            gw->x1++;
+            gw->step++;
         }
         Game_frame_step();
         break;
@@ -456,7 +456,7 @@ void Game_support_step(GAME_WORK* gw) {
         if (Draw_stop_flag == 0) {
             Game_frame_step();
         } else {
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 2:
@@ -466,14 +466,14 @@ void Game_support_step(GAME_WORK* gw) {
             MojiTaskKill();
             Game_logo_init();
             Cd_read_comb((AREA_80016160 == 0x603 || AREA_80016160 == 0xB13 || AREA_80016160 == 0x61B) ? 0xCF : 0xCE);
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 3:
         if (Cd_read_sync2() == 0) {
             func_801D8130();
             Light_bake_fixed_model();
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 4:
@@ -481,7 +481,7 @@ void Game_support_step(GAME_WORK* gw) {
             break;
         }
         Screen_fade_start(1);
-        gw->x1++;
+        gw->step++;
     case 5:
         choice = func_801D816C();
         if (choice != 0) {
@@ -490,9 +490,9 @@ void Game_support_step(GAME_WORK* gw) {
                 Game_support_exit_set(choice);
                 Sound_fade_request(0x10);
                 Screen_fade_start(0x15);
-                gw->x1++;
+                gw->step++;
             } else {
-                gw->x1 = 2;
+                gw->step = 2;
             }
         }
         break;
@@ -501,21 +501,21 @@ void Game_support_step(GAME_WORK* gw) {
             MojiTaskKill();
             Game_logo_kill(-1);
             Cd_read_comb(0x17);
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 7:
         if (Screen_fade_state == 0 && Cd_read_sync2() == 0) {
-            player->xBD &= 0xBF;
+            player->control &= 0xBF;
             Camera_init();
-            if (Area_change_work.x14 == 0) {
+            if (Area_change_work.mode == 0) {
                 Screen_fade_start(1);
                 gw->routine_0 = 3;
-                gw->x1 = 1;
+                gw->step = 1;
                 Sound_area_music_start();
             } else {
                 gw->routine_0 = 3;
-                gw->x1 = 6;
+                gw->step = 6;
             }
         }
         break;
@@ -540,13 +540,13 @@ void Game_support_exit_set(s32 result) {
         Area_change_stage_no = 0x18;
         Area_change_pos_y = -1;
         Area_change_fade_in = 0xFF;
-        Game_work.x78[1] = 0x1B;
+        Game_work.exit_stage_no = 0x1B;
         Area_change_area_no[0] = 0;
         Area_change_pos = 0;
         Area_change_pos_z = 0;
         Area_change_heading = 0;
         Area_change_pos_from_list = 0;
-        Game_work.x78[2] = 1;
+        Game_work.exit_area_no = 1;
     }
 }
 
@@ -555,13 +555,13 @@ void Game_frame_step(void);
 
 /* Game routine 6: runs the memory card save menu over the running world until it is done. */
 void Game_save_menu_step(GAME_WORK* gw) {
-    switch (gw->x1) { /* switch (not if/else) keeps the ==0 leg un-inverted */
+    switch (gw->step) { /* switch (not if/else) keeps the ==0 leg un-inverted */
     case 0:
-        *(u8*)&gw->x1 += Card_menu_run(1);
+        *(u8*)&gw->step += Card_menu_run(1);
         break;
     case 1:
         gw->routine_0 = 3;
-        gw->x1 = 2;
+        gw->step = 2;
         break;
     }
     Game_frame_step();
@@ -578,27 +578,27 @@ void Game_area_map_step(GAME_WORK* gw) {
 
     player = &Player_work;
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
         Area_map_scroll_reset();
-        player->xBD |= 0x40;
+        player->control |= 0x40;
         MojiTaskKill();
         Game_logo_init();
         Screen_fade_start(0);
         Sound_voice_off(0x10);
         Sound_voice_off(0x16);
         Sound_voice_off(0x17);
-        gw->x1++;
+        gw->step++;
         break;
     case 1:
         Area_map_screen_run();
         if ((Pad_pressed & 1) || (Pad_pressed & 0x1000)) {
             Sub_screen_sound_reinit(player);
-            player->xBD &= 0xBF;
+            player->control &= 0xBF;
             MojiTaskKill();
             Game_logo_kill(-1);
             gw->routine_0 = 3;
-            gw->x1 = 1;
+            gw->step = 1;
         }
         break;
     }
@@ -616,41 +616,41 @@ void Game_map_screen_step(GAME_WORK* gw) {
     s32 Map_screen_task();
     PL_WORK* player = &Player_work;
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
-        player->xBD |= 0x40;
+        player->control |= 0x40;
         MojiTaskKill();
         Game_logo_init();
         Screen_fade_start(0);
         Sound_voice_off(0x10);
         Sound_voice_off(0x16);
         Sound_voice_off(0x17);
-        Cd_read_comb(gw->x52 < 9 ? MAP_A1_BIN : MAP_B1_BIN);
-        gw->x1++;
+        Cd_read_comb(gw->story_phase < 9 ? MAP_A1_BIN : MAP_B1_BIN);
+        gw->step++;
         break;
     case 1:
         if (Cd_read_sync2() == 0) {
             Map_screen_init();
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 2:
         if (Map_screen_task() != 0) {
-            player->xBD &= 0xBF;
+            player->control &= 0xBF;
             MojiTaskKill();
             Game_logo_kill(-1);
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 3:
         Cd_read_comb(EXIT_MAP_BIN);
-        gw->x1++;
+        gw->step++;
         break;
     case 4:
         if (Cd_read_sync2() == 0) {
             Sub_screen_sound_reinit(player);
             gw->routine_0 = 3;
-            gw->x1 = 1;
+            gw->step = 1;
         }
         break;
     }
@@ -667,24 +667,24 @@ void Game_over_step(GAME_WORK* gw) {
     void Cd_queue_wait();
     void Sound_fade_request();
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
         *(s8*)0x1F800001 = 4;
         Game_frame_step();
         Cd_file_seek(0x19);
         Screen_fade_start(0xB);
-        gw->x8 = 0x78;
-        gw->x1++;
+        gw->bar_gap = 0x78;
+        gw->step++;
         break;
     case 1:
         Game_frame_step();
         Game_over_bars_draw();
-        gw->x8 -= 2;
-        if (gw->x8 < 0) {
-            gw->x8 = 0;
+        gw->bar_gap -= 2;
+        if (gw->bar_gap < 0) {
+            gw->bar_gap = 0;
         }
         if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 2:
@@ -699,7 +699,7 @@ void Game_over_step(GAME_WORK* gw) {
         Cd_read_comb(0x19);
         Cd_queue_wait();
         *(s16*)((u8*)gw + 6) = 0x96;
-        gw->x1++;
+        gw->step++;
         /* The original sets up only the first argument here. */
         ((void (*)())Sound_call)(0x41);
         Screen_fade_start(2);
@@ -711,7 +711,7 @@ void Game_over_step(GAME_WORK* gw) {
     case 4:
         Game_over_picture_draw();
         if ((Pad_pressed & 8) || Sound_seq_playing_check(0) == 0) {
-            gw->x1++;
+            gw->step++;
             Sound_fade_request(0x10);
             Screen_fade_start(0xA);
         }
@@ -719,7 +719,7 @@ void Game_over_step(GAME_WORK* gw) {
     case 5:
         Game_over_picture_draw();
         if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 6:
@@ -742,24 +742,24 @@ void Game_over_white_step(GAME_WORK* gw) {
     void Cd_queue_wait();
     void Sound_fade_request();
 
-    switch (gw->x1) {
+    switch (gw->step) {
     case 0:
         *(s8*)0x1F800001 = 4;
         Game_frame_step();
         Cd_file_seek(0x19);
         Screen_fade_start(0xf);
-        gw->x8 = 0x78;
-        gw->x1++;
+        gw->bar_gap = 0x78;
+        gw->step++;
         break;
     case 1:
         Game_frame_step();
         Game_over_bars_draw();
-        gw->x8 -= 2;
-        if (gw->x8 < 0) {
-            gw->x8 = 0;
+        gw->bar_gap -= 2;
+        if (gw->bar_gap < 0) {
+            gw->bar_gap = 0;
         }
         if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 2:
@@ -774,7 +774,7 @@ void Game_over_white_step(GAME_WORK* gw) {
         Cd_read_comb(0x19);
         Cd_queue_wait();
         *(s16*)((u8*)gw + 6) = 0x96;
-        gw->x1++;
+        gw->step++;
         /* The original sets up only the first argument here. */
         ((void (*)())Sound_call)(0x41);
         Screen_fade_start(2);
@@ -786,7 +786,7 @@ void Game_over_white_step(GAME_WORK* gw) {
     case 4:
         Game_over_picture_draw();
         if ((Pad_pressed & 8) || Sound_seq_playing_check(0) == 0) {
-            gw->x1++;
+            gw->step++;
             Sound_fade_request(0x10);
             Screen_fade_start(0xA);
         }
@@ -794,7 +794,7 @@ void Game_over_white_step(GAME_WORK* gw) {
     case 5:
         Game_over_picture_draw();
         if (Screen_fade_state == 0 && Sound_fade_bits == 0) {
-            gw->x1++;
+            gw->step++;
         }
         break;
     case 6:
@@ -819,7 +819,7 @@ void Game_time_step(void) {
 void Game_soft_reset_check(void) {
     if (Game_work.routine_0 >= 3 && Game_work.routine_0 != 6 && !Card_menu_work[0]) {
         if ((Pad_held & 9) == 9) {
-            if (Game_work.xA++ >= 61) {
+            if (Game_work.reset_hold++ >= 61) {
                 *(s8*)0x1F800001 = 2;
                 MojiTaskKill();
                 Talk_reset();
@@ -835,7 +835,7 @@ void Game_soft_reset_check(void) {
                 Task_chain(Title_task);
             }
         } else {
-            Game_work.xA = 0;
+            Game_work.reset_hold = 0;
         }
     }
 }
@@ -844,14 +844,14 @@ void Game_soft_reset_check(void) {
 /* Goes to the next step once no screen fade is running. */
 void Game_step_after_fade(GAME_WORK* gw) {
     if (Screen_fade_state == 0) {
-        gw->x1++;
+        gw->step++;
     }
 }
 
 /* Same code as Game_step_after_fade: next step once no screen fade is running. */
 void Game_step_after_fade_copy(GAME_WORK* gw) {
     if (Screen_fade_state == 0) {
-        gw->x1++;
+        gw->step++;
     }
 }
 
@@ -894,7 +894,7 @@ void Game_over_picture_draw(void) {
     AddPrim(&Draw_buf_now->x70[2], prim);
 }
 
-/* Draws two black bars from the top and bottom edges; Game_work.x8 is the half height of the gap
+/* Draws two black bars from the top and bottom edges; Game_work.bar_gap is the half height of the gap
    left between them. */
 void Game_over_bars_draw(void) {
     GAME_WORK* gw;
@@ -910,9 +910,9 @@ void Game_over_bars_draw(void) {
     bar->unkC = 320;
     bar->unkE = 0;
     bar->unk10 = 0;
-    bar->unk12 = 120 - gw->x8;
+    bar->unk12 = 120 - gw->bar_gap;
     bar->unk14 = 320;
-    bar->unk16 = 120 - gw->x8;
+    bar->unk16 = 120 - gw->bar_gap;
     bar->unk4 = 0;
     bar->unk5 = 0;
     bar->unk6 = 0;
@@ -921,9 +921,9 @@ void Game_over_bars_draw(void) {
     bar->tag[3] = 5;
     bar->code = 40;
     bar->unk8 = 0;
-    bar->unkA = gw->x8 + 119;
+    bar->unkA = gw->bar_gap + 119;
     bar->unkC = 320;
-    bar->unkE = gw->x8 + 119;
+    bar->unkE = gw->bar_gap + 119;
     bar->unk10 = 0;
     bar->unk12 = 240;
     bar->unk14 = 320;

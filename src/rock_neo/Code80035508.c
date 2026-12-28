@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
@@ -41,7 +42,7 @@
                      : : "r"(p) : "$12", "memory")
 #endif
 
-/* Once a frame, clears the target point (+0xBC) of every shot that holds a homing slot, so the
+/* Once a frame, clears the target point of every shot that holds a homing slot, so the
    target has to send it again. Each point is projected first, but the results are not used. */
 void Homing_points_clear(void) {
     extern u32 Homing_slots_used[];
@@ -57,10 +58,10 @@ void Homing_points_clear(void) {
     if (mask != 0) {
         for (i = 0; i < 0x18; i++) {
             if (mask > 0x7FFFFFFF) {
-                gte_ldv0(Homing_shot_tbl[i] + 0xBC);
+                gte_ldv0(&((HOMING_SHOT *)Homing_shot_tbl[i])->target_point[0]);
                 gte_rtps();
-                *(s32 *)(Homing_shot_tbl[i] + 0xBC) = 0;
-                *(s32 *)(Homing_shot_tbl[i] + 0xC0) = 0;
+                *(s32 *)&((HOMING_SHOT *)Homing_shot_tbl[i])->target_point[0] = 0;
+                *(s32 *)&((HOMING_SHOT *)Homing_shot_tbl[i])->target_point[2] = 0;
                 gte_stszotz(depth);
                 gte_stsxy(screen);
             }

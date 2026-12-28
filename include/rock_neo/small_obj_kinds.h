@@ -29,7 +29,8 @@ typedef struct SMALL_OBJ00_WATCHER_WORK {
     u8 *zone_list;                       /* 0x14: Zone list of this stage and area */
     u8 *current_zone;                    /* 0x18: Zone record the player is in */
     s8 current_zone_id;                  /* 0x1C: Id of that zone or -1 for none */
-    u8 x1D[0x20 - 0x1D];
+    s8 unk_1D;                           /* 0x1D: set to -1 at the start; nothing found that reads it */
+    u8 x1E[0x20 - 0x1E];
     s32 rotation[3];                     /* 0x20 */
     u8 x2C[0x38 - 0x2C];
     s16 x, y, z, param;                  /* 0x38 */
@@ -59,7 +60,9 @@ typedef struct SMALL_OBJ02_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
     u8 mode, act, step, xB;              /* 0x8 */
-    u8 xC, xD, xE, xF;                   /* 0xC */
+    u8 next_act;                         /* 0xC: Action taken over while waiting; 0 when done */
+    s8 scale_percent;                    /* 0xD: Size in percent */
+    u8 xE, xF;                           /* 0xE */
     void *examine_box;                   /* 0x10 */
     u8 x14[0x18 - 0x14];
     s32 rotation[5];                     /* 0x18 */
@@ -176,7 +179,7 @@ typedef struct SMALL_OBJ05_WORK {
     u16 work_flags;                      /* 0x2C: Work flags of the container */
     u16 random_bits;                     /* 0x2E: Random number whose low bit picks the drop row */
     s32 hit_word;                        /* 0x30: Hit word with damage in the low 24 bits */
-    u8 x34[0x38 - 0x34];
+    s32 matrix_z;                        /* 0x34 */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
     s16 box_life;                        /* 0x44: Life of the container */
@@ -186,7 +189,8 @@ typedef struct SMALL_OBJ05_WORK {
 typedef struct SMALL_OBJ07_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
     u8 x4, x5, enable, x7;               /* 0x4 */
-    u8 mode, act, step, xB;              /* 0x8 */
+    u8 mode, act, step;                  /* 0x8 */
+    u8 timer;                            /* 0xB: Frames of the present movement */
     u8 xC, xD, xE, xF;                   /* 0xC */
     void *examine_box;                   /* 0x10 */
     u8 x14[0x18 - 0x14];
@@ -248,7 +252,7 @@ typedef struct SMALL_OBJ08_PANEL_WORK {
     u8 *model;                           /* 0x14: Model whose faces and points are changed */
     s32 rotation[5];                     /* 0x18 */
     s32 swap_block_model;                /* 0x2C: Model to put on the map block */
-    u8 x30[0x34 - 0x30];
+    s32 matrix_y;                        /* 0x30: guess: Y translation of the matrix */
     s32 block_swapped;                   /* 0x34: Set while the map block has the other model */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
@@ -267,7 +271,9 @@ typedef struct SMALL_OBJ08_SIGNAL_WORK {
     void *examine_box;                   /* 0x10 */
     u8 *model;                           /* 0x14: Model whose faces and points are changed */
     s32 rotation[5];                     /* 0x18 */
-    u8 x2C[0x34 - 0x2C];
+    s16 model_pitch, model_heading;      /* 0x2C */
+    s16 model_roll;                      /* 0x30: Turn of the model */
+    u8 x32[0x34 - 0x32];
     u16 watched_flag;                    /* 0x34: Story flag the signal shows */
     u8 x36[0x38 - 0x36];
     s16 x, y, z, param;                  /* 0x38 */
@@ -401,6 +407,7 @@ typedef struct SMALL_OBJ14_WORK {
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
     s16 spin_roll;                       /* 0x44: Angle about Z */
+    s16 unk_46;                          /* 0x46: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ14_WORK;
 
 typedef struct SMALL_OBJ16_WORK {
@@ -434,7 +441,7 @@ typedef struct SMALL_OBJ17_BARRIER_WORK {
     s32 rotation[5];                     /* 0x18 */
     s32 height_scale;                    /* 0x2C: Height scale of the matrix */
     s32 hit_word;                        /* 0x30: Hit word of its sphere */
-    u8 x34[0x38 - 0x34];
+    s32 matrix_z;                        /* 0x34 */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
@@ -443,7 +450,9 @@ typedef struct SMALL_OBJ17_BARRIER_WORK {
 
 typedef struct SMALL_OBJ17_LIFT_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
-    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 x4;                               /* 0x4 */
+    u8 options;                          /* 0x5: Placement option byte read differently by each variant */
+    u8 enable, x7;                       /* 0x6 */
     u8 mode, act, step;                  /* 0x8 */
     u8 save_slot;                        /* 0xB: Picks which saved height it uses */
     u8 xC;                               /* 0xC */
@@ -464,14 +473,16 @@ typedef struct SMALL_OBJ17_LIFT_WORK {
 
 typedef struct SMALL_OBJ17_SWITCH_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
-    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 x4;                               /* 0x4 */
+    u8 options;                          /* 0x5: Placement option byte read differently by each variant */
+    u8 enable, x7;                       /* 0x6 */
     u8 mode, act, step, xB;              /* 0x8 */
     u8 xC, xD, xE, xF;                   /* 0xC */
     void *examine_box;                   /* 0x10 */
     u8 x14[0x18 - 0x14];
     s32 rotation[5];                     /* 0x18 */
     s32 height_scale;                    /* 0x2C: Height scale of the matrix */
-    u8 x30[0x38 - 0x30];
+    s32 matrix_y, matrix_z;              /* 0x30 */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
@@ -486,7 +497,7 @@ typedef struct SMALL_OBJ17_TURNER_WORK {
     void *examine_box;                   /* 0x10 */
     u8 x14[0x18 - 0x14];
     s32 rotation[5];                     /* 0x18 */
-    u8 x2C[0x30 - 0x2C];
+    s32 matrix_x;                        /* 0x2C */
     s16 model_pitch;                     /* 0x30: Angle about X */
     s16 model_heading;                   /* 0x32: Angle about Y */
     s16 model_roll;                      /* 0x34: Angle about Z */
@@ -513,6 +524,7 @@ typedef struct SMALL_OBJ18_WORK {
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
     s32 hit_word;                        /* 0x48: Hit word of the hit sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ18_WORK;
 
 typedef struct SMALL_OBJ19_WORK {
@@ -533,6 +545,7 @@ typedef struct SMALL_OBJ19_WORK {
     s32 color;                           /* 0x40 */
     s32 need_flag;                       /* 0x44: Story flag the contents need */
     s32 hit_word;                        /* 0x48: Hit words of the container's hit sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ19_WORK;
 
 typedef struct SMALL_OBJ19_TOP_WORK {
@@ -573,6 +586,7 @@ typedef struct SMALL_OBJ1C_WORK {
     s32 color;                           /* 0x40 */
     s32 need_flag;                       /* 0x44: Story flag the contents need or 0 */
     s32 hit_word;                        /* 0x48: Reply of the hit sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ1C_WORK;
 
 typedef struct SMALL_OBJ1E_WORK {
@@ -590,6 +604,7 @@ typedef struct SMALL_OBJ1E_WORK {
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
     s32 hit_word;                        /* 0x48: Hit word of its sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ1E_WORK;
 
 typedef struct SMALL_OBJ1F_WORK {
@@ -655,6 +670,7 @@ typedef struct SMALL_OBJ23_WORK {
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
     s32 hit_word;                        /* 0x48: Hit word of its sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ23_WORK;
 
 typedef struct SMALL_OBJ23_FLYING_WORK {
@@ -710,7 +726,7 @@ typedef struct SMALL_OBJ27_BARRIER_WORK {
     s32 rotation[5];                     /* 0x18 */
     s32 height_scale;                    /* 0x2C: Height scale of the matrix */
     s32 hit_word;                        /* 0x30: Hit word of its sphere */
-    u8 x34[0x38 - 0x34];
+    s32 matrix_z;                        /* 0x34 */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
@@ -719,7 +735,9 @@ typedef struct SMALL_OBJ27_BARRIER_WORK {
 
 typedef struct SMALL_OBJ27_LIFT_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
-    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 x4;                               /* 0x4 */
+    u8 options;                          /* 0x5: Placement option byte read differently by each variant */
+    u8 enable, x7;                       /* 0x6 */
     u8 mode, act, step;                  /* 0x8 */
     u8 save_slot;                        /* 0xB: Picks which saved height it uses */
     u8 xC;                               /* 0xC */
@@ -740,14 +758,16 @@ typedef struct SMALL_OBJ27_LIFT_WORK {
 
 typedef struct SMALL_OBJ27_SWITCH_WORK {
     u8 flags, id, kind, variant;         /* 0x0 */
-    u8 x4, x5, enable, x7;               /* 0x4 */
+    u8 x4;                               /* 0x4 */
+    u8 options;                          /* 0x5: Placement option byte read differently by each variant */
+    u8 enable, x7;                       /* 0x6 */
     u8 mode, act, step, xB;              /* 0x8 */
     u8 xC, xD, xE, xF;                   /* 0xC */
     void *examine_box;                   /* 0x10 */
     u8 x14[0x18 - 0x14];
     s32 rotation[5];                     /* 0x18 */
     s32 height_scale;                    /* 0x2C: Height scale of the matrix */
-    u8 x30[0x38 - 0x30];
+    s32 matrix_y, matrix_z;              /* 0x30 */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
@@ -762,7 +782,7 @@ typedef struct SMALL_OBJ27_TURNER_WORK {
     void *examine_box;                   /* 0x10 */
     u8 x14[0x18 - 0x14];
     s32 rotation[5];                     /* 0x18 */
-    u8 x2C[0x30 - 0x2C];
+    s32 matrix_x;                        /* 0x2C */
     s16 model_pitch;                     /* 0x30: Angle about X */
     s16 model_heading;                   /* 0x32: Angle about Y */
     s16 model_roll;                      /* 0x34: Angle about Z */
@@ -786,6 +806,7 @@ typedef struct SMALL_OBJ28_WORK {
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
     s32 hit_word;                        /* 0x48: Hit word of its sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ28_WORK;
 
 typedef struct SMALL_OBJ28_SPRITE_WORK {
@@ -811,6 +832,7 @@ typedef struct SMALL_OBJ28_SPRITE_WORK {
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
     s32 hit_word;                        /* 0x48: Hit word of its sphere */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ28_SPRITE_WORK;
 
 typedef struct SMALL_OBJ29_WORK {
@@ -1078,6 +1100,9 @@ typedef struct SMALL_OBJ38_WORK {
     s32 matrix_trans[3];                 /* 0x2C: Translation of the matrix */
     s16 x, y, z, param;                  /* 0x38 */
     s32 color;                           /* 0x40 */
+    u8 x44[0x48 - 0x44];
+    s32 unk_48;                          /* 0x48: set to 0 at the start; nothing found that reads it */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ38_WORK;
 
 typedef struct SMALL_OBJ39_WORK {
@@ -1094,6 +1119,7 @@ typedef struct SMALL_OBJ39_WORK {
     s32 color;                           /* 0x40 */
     u8 x44[0x48 - 0x44];
     s32 hit_word;                        /* 0x48: Hit reply cleared each frame */
+    s32 unk_4C;                          /* 0x4C: set to 0 at the start; nothing found that reads it */
 } SMALL_OBJ39_WORK;
 
 typedef struct SMALL_OBJ3B_WORK {

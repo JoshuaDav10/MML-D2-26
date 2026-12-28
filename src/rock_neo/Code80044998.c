@@ -1,4 +1,5 @@
 #include "common.h"
+#include "rock_neo/part_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
@@ -13,7 +14,7 @@ void Effect81_init(EFFECT81_WORK *effect) {
     effect->flags |= 2;
     Obj_model_set(effect, 0);
     effect->color = 0x2808080;
-    mesh = *(s32 *)(*(u8 **)(effect->model + 0x70) + 0x10);
+    mesh = *(s32 *)(((MODEL_DATA *)effect->model)->parts + 0x10);
     effect->mode++;
     effect->frames_left = 0x10;
     effect->mesh = mesh;

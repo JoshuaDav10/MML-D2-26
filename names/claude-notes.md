@@ -1257,3 +1257,36 @@ applied: `grep` the old name in `names/*.csv` to find the new one.
   every frame before using it: the rush speeds up the straight runs only,
   and on curves the boss keeps its normal pace. The halving in func_80102A84
   is without effect for the same reason.
+
+## Last readability pass (2026-12-28)
+
+Five workers finished the functions that were not clear, and two second readers went through the 753
+names still marked `guess`: 706 were proved from the code, 33 renamed and 14 stay guesses. New and
+corrected names are in `names/readpass.csv`.
+
+**What `unk_70` means.** A field called `unk_` and its offset is only cleared or set, and nothing was
+found that reads it. The search was by offset and field name, not a proof. Its purpose is unknown.
+
+**Raw offsets that stay.** About 60 functions keep one because naming the field changes the compiled
+code (the compiler orders a struct member differently). Each was tried in two spellings.
+
+**Bytes left numbered.** xC to xF of actors, and many bytes of scenes, mean different things in
+different actions. One name would mislead.
+
+**Names held back** because the address is also inside the weapon programs, where it is other data.
+They need a row in each program's own symbol list:
+
+| Address | Meant to be | What |
+| --- | --- | --- |
+| `D_800D9BCC` | `Draw_time_frame_a` | Scan line counter at the start of the frame; the same value as the next word; never read |
+| `D_800D9BD0` | `Draw_time_frame_b` | Scan line counter at the start of the frame; never read |
+| `D_800D9BD8` | `Draw_time_bg_start` | Scan line counter when the background layers start; never read |
+| `D_800D9BE4` | `Draw_time_pass_start` | Scan line counter at the start of the pass being timed |
+| `D_800D9BE8` | `Draw_time_map_scan` | Scan lines the map floor scan took; the queued lines and sprites later write it too |
+| `D_800D9BEC` | `Draw_time_map_blocks` | Scan lines the map blocks took; the shadows later write it too |
+| `D_800D9BF0` | `Draw_time_shots` | Scan lines the shots took to draw |
+| `D_800D9BF4` | `Draw_time_effects` | Scan lines the effects took to draw; the hit pass writes it too |
+| `D_800D9BF8` | `Draw_time_small_objs` | Scan lines the small objects took to draw; the hit pass writes it too |
+| `D_800D9BFC` | `Draw_time_big_actors` | Scan lines the big actors took to draw |
+| `D_800D9C00` | `Draw_time_actors` | Scan lines the actors took to draw |
+| `D_800D9D00` | `Pl_anim_steps_tbl` | Step lists of player animations 0 to 0x3F |

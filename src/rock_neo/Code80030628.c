@@ -243,8 +243,8 @@ s16 Vec_throw_pitch(s32 source, s32 target, s16 speed, s16 limit, s32 gravity) {
     return angle;
 }
 
-/* Aims an object straight at an s16 point: velocity (0x44, 8.8 per frame) at the given
-   speed, frames to get there in 0x4A, acceleration (0x4C to 0x50) cleared. */
+/* Aims an object straight at an s16 point: velocity (8.8 per frame) at the given
+   speed, frames to get there in the word after speed_z (0x4A), acceleration cleared. */
 void Obj_aim_velocity(SHOT_WORK *object, s16 *target, s16 speed) {
     typedef struct {
         s32 x;
@@ -270,12 +270,12 @@ void Obj_aim_velocity(SHOT_WORK *object, s16 *target, s16 speed) {
         object->speed_x = velocity.x;
         object->speed_y = velocity.y;
         object->speed_z = velocity.z;
-        M2C_FIELD(object, s16 *, 0x4A) = time;
+        object->frames_left = time; /* frames to the target */
     } else {
         object->speed_x = 0;
         object->speed_y = 0;
         object->speed_z = 0;
-        M2C_FIELD(object, s16 *, 0x4A) = 0;
+        object->frames_left = 0;
     }
     object->accel_x = 0;
     object->accel_y = 0;
@@ -351,8 +351,8 @@ s32 Vec_pitch(s16 *from, s16 *to) {
 
 /* Breaks part number index off a large actor (class 0x40) into the object piece: copies
    the part's matrix, position and model, records the actor as parent, and hides the part
-   on the actor (0xF9 + index * 4 becomes -1). Only large actors keep their part matrices
-   at 0x240, where this reads them. No caller found in the C. */
+   on the actor (its parent in the joint table becomes -1). Only large actors keep their part matrices
+   where this reads them. No caller found in the C. */
 void Obj_part_break_off(u8 *actor, BROKEN_PART *piece, s16 index) {
     typedef struct {
         s32 w[4];
@@ -360,9 +360,9 @@ void Obj_part_break_off(u8 *actor, BROKEN_PART *piece, s16 index) {
     typedef struct { u8 pad0[0x180]; struct { u16 x; u16 y; u16 z; u16 w; } home[1]; } Actor_80031324;
     s32 part;
 
-    *(Block_80031324 *)&piece->matrix[0] = *(Block_80031324 *)(actor + index * 32 + 0x240);
-    *(Block_80031324 *)&piece->matrix[16] = *(Block_80031324 *)(actor + index * 32 + 0x250);
-    part = *(s32 *)(*(u8 **)(actor + 0x88) + 0x70) + (index + 1) * 0x14;
+    *(Block_80031324 *)&piece->matrix[0] = *(Block_80031324 *)&((MODEL_OBJ *)actor)->part_matrices[index * 32];
+    *(Block_80031324 *)&piece->matrix[16] = *(Block_80031324 *)&((MODEL_OBJ *)actor)->part_matrices[index * 32 + 16];
+    part = (s32)((MODEL_DATA *)((MODEL_OBJ *)actor)->model)->parts + (index + 1) * 0x14;
     piece->color = 0x808080;
     piece->parent = actor;
     piece->model_part = part;
@@ -373,8 +373,8 @@ void Obj_part_break_off(u8 *actor, BROKEN_PART *piece, s16 index) {
     piece->fixed_y = piece->pos_y << 16;
     piece->fixed_z = piece->pos_z << 16;
     actor += index * 4;
-    piece->parent_joint = actor[0xF9];
-    *(s8 *)(actor + 0xF9) = -1;
+    piece->parent_joint = ((MODEL_OBJ *)actor)->joint_table[1];
+    *(s8 *)&((MODEL_OBJ *)actor)->joint_table[1] = -1;
 }
 
 /* Takes a free actor slot (16 of 0x3C0 bytes, class 0x20) and clears its state, or returns

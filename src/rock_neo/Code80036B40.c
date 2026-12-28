@@ -204,7 +204,7 @@ void Area_look_load(u8 *blockLooks, u8 *settings) {
 #undef light
 }
 
-/* Counts the live shots of each weapon and returns whether the weapon at 0x170 is still under its
+/* Counts the live shots of each weapon and returns whether weapon_right_no is still under its
    limit, which depends on one of its upgrade levels. */
 s32 Shot_weapon_ready(void) {
     typedef struct { s32 w[4]; } Counts_80037440;
@@ -234,7 +234,7 @@ s32 Shot_weapon_ready(void) {
     if (weapon == 6) {
         level = ((PLAYER_ARMS *)Player_work)->weapon6_special_level;
     } else {
-        level = *(s8 *)(Player_work + weapon * 8 + 0x4F7);
+        level = ((PLAYER_WORK *)Player_work)->weapon_data[weapon].repeat_level;
     }
     if (level >= 4) {
         level = 3;
@@ -262,17 +262,16 @@ void Weapon_slots_reset(u8 *actor) {
     }
 }
 
-/* Refills the ammo of the weapon whose number is at player 0x172, from its bullet level's row. The
+/* Refills the ammo of the weapon chosen as the special weapon (chosen_weapon_no), from its bullet level's row. The
    support programs call it on a weapon change and after a part level is bought, and the player setup after loading a save. */
 void Weapon_ammo_refill(void) {
-    typedef struct { u8 pad[0x172]; s8 weapon; } Pl_80037594;
     extern u8 Player_work[];
     extern u8 *Weapon_level_tbl[];
     s32 weapon;
     PLAYER_WEAPON_ROW *slot;
 
-    weapon = ((Pl_80037594 *)Player_work)->weapon;
+    weapon = (s8)((PLAYER_WORK *)Player_work)->chosen_weapon_no;
     slot = Player_work + weapon * 8;
-    slot->ammo = *(u16 *)(Weapon_level_tbl[weapon] + slot->bullet_level * 8 + 2);
+    slot->ammo = ((WEAPON_LEVEL *)Weapon_level_tbl[weapon])[slot->bullet_level].ammo_max;
 }
 

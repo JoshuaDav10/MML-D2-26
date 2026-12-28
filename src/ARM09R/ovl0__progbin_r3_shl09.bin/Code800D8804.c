@@ -229,7 +229,7 @@ void Weapon9_sprite_init(WEAPON9_SPRITE_WORK *shot)
     shot->state.sprite_u = Weapon9_frame_uv_tbl[shot->frame_no].first;
     shot->state.sprite_v = Weapon9_frame_uv_tbl[shot->frame_no].second;
     shot->state.sprite_size = 0x60;
-    M2C_FIELD(shot, s16 *, 0x9A) = 0xB;
+    shot->state.unk_9A = 0xB;
 }
 
 typedef struct { u8 first, second; } Frame_800D8EDC;

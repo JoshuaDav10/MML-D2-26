@@ -74,7 +74,7 @@ void Palette_runs_save(void)
 }
 
 /* Rewrites the first 256 colours of the palette copy from the palette at
- * Palette_buf, darker when Game_work.x60 (the deeds meter) is low: each channel
+ * Palette_buf, darker when Game_work.karma (the deeds meter) is low: each channel
  * loses 0x12 up to level 0x20, 8 up to level 0x40, nothing above that. */
 void Palette_dim_set(void)
 {

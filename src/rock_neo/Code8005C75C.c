@@ -19,7 +19,7 @@ void Pl_shield_recharge_run(LIFE_PANEL *arg) {
     void Pl_shield_restore();
     LIFE_PANEL *panel = arg;
 
-    if (M2C_FIELD(panel, u8 *, 0xF) == 0) {
+    if (panel->shield_broken == 0 /* the shield is not broken */) {
         Player_8005C75C *player = (Player_8005C75C *)&Player_work;
 
         if (panel->shield_state == 1 || panel->shield_state == 2) {

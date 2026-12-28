@@ -120,46 +120,46 @@ void Scene61_player_talk(void *arg) {
     u8 *actor = arg;
     u8 *scene = (u8 *)&Scene_work;
 
-    switch (*(s8 *)(actor + 0xD)) {
+    switch ((s8)((PLAYER_WORK *)actor)->script_step) {
     case 0:
-        *(s16 *)(actor + 0x438) = 0x16F7;
-        *(s16 *)(actor + 0x43A) = -1;
-        *(s16 *)(actor + 0x43C) = 0x4E9A;
-        *(s16 *)(actor + 0x440) = 0;
-        *(s16 *)(actor + 0x442) = 0xC1C;
-        *(s16 *)(actor + 0x444) = 0;
-        actor[0x448] = 0x30;
-        *(s32 *)(actor + 0x184) = 0;
-        *(s32 *)(actor + 0x428) = *(s16 *)(actor + 0x438) << 16;
-        *(s32 *)(actor + 0x42C) = *(s16 *)(actor + 0x43A) << 16;
-        *(s32 *)(actor + 0x430) = *(s16 *)(actor + 0x43C) << 16;
-        actor[0xD]++;
+        ((PLAYER_WORK *)actor)->saved_x = 0x16F7;
+        ((PLAYER_WORK *)actor)->saved_y = -1;
+        ((PLAYER_WORK *)actor)->saved_z = 0x4E9A;
+        ((PLAYER_WORK *)actor)->saved_pitch = 0;
+        ((PLAYER_WORK *)actor)->saved_heading = 0xC1C;
+        ((PLAYER_WORK *)actor)->saved_roll = 0;
+        ((PLAYER_WORK *)actor)->script_anim = 0x30;
+        ((PLAYER_WORK *)actor)->examine_obj = 0;
+        ((PLAYER_WORK *)actor)->saved_x_fixed = ((PLAYER_WORK *)actor)->saved_x << 16;
+        ((PLAYER_WORK *)actor)->saved_y_fixed = ((PLAYER_WORK *)actor)->saved_y << 16;
+        ((PLAYER_WORK *)actor)->saved_z_fixed = ((PLAYER_WORK *)actor)->saved_z << 16;
+        ((PLAYER_WORK *)actor)->script_step++;
         break;
     case 1:
-        *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&Scene_actor_slot1)) & 0xFFF;
-        actor[0xD]++;
+        ((PLAYER_WORK *)actor)->saved_heading = (*(u16 *)&((PLAYER_WORK *)actor)->saved_heading + TURN_80104D04(*(u8 **)&Scene_actor_slot1)) & 0xFFF;
+        ((PLAYER_WORK *)actor)->script_step++;
     case 2:
-        if (scene[9] == 1) {
+        if (((SCENE_WORK *)scene)->part == 1) {
             ((void (*)(s32, s32))MojiTaskExec2)(0, 0xB3);
-            actor[0xD]++;
+            ((PLAYER_WORK *)actor)->script_step++;
         }
         break;
     case 4:
-        if (scene[9] == 5) {
-            *(s16 *)(actor + 0x442) = (*(u16 *)(actor + 0x442) + TURN_80104D04(*(u8 **)&Scene_actors)) & 0xFFF;
-            actor[0xD]++;
+        if (((SCENE_WORK *)scene)->part == 5) {
+            ((PLAYER_WORK *)actor)->saved_heading = (*(u16 *)&((PLAYER_WORK *)actor)->saved_heading + TURN_80104D04(*(u8 **)&Scene_actors)) & 0xFFF;
+            ((PLAYER_WORK *)actor)->script_step++;
         }
         break;
     case 5:
-        if (scene[9] == 6) {
+        if (((SCENE_WORK *)scene)->part == 6) {
             ((void (*)(s32, s32))MojiTaskExec2)(0, 0xB8);
-            actor[0xD]++;
+            ((PLAYER_WORK *)actor)->script_step++;
         }
         break;
     case 3:
     case 6:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
-            actor[0xD]++;
+            ((PLAYER_WORK *)actor)->script_step++;
             ((void (*)(void))Sce_cue_next)();
         }
         break;

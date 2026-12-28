@@ -181,7 +181,7 @@ void Map_blocks_init(void) {
                     break;
                 }
                 if ((D_8013A004[j].model & 0xFFFFFF) == (Map_block_models[i].model & 0xFFFFFF)) {
-                    D_8015C006[i].id = *(u16 *)(*(u8 **)(Map_block_models[i].model + 0x18) + 2);
+                    D_8015C006[i].id = ((CELL_FACES *)((MODEL_DATA *)Map_block_models[i].model)->face_lists[0])->start_life;
                     break;
                 }
             }

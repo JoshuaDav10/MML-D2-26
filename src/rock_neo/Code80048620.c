@@ -32,7 +32,7 @@ void Sce_exit_scene_start(void *arg) {
         if (Pl_control_take_try(&Player_work) != 0) {
             Sce_camera_script = Sce_exit_scene_leave_camera_tbl[area_change->exit_heading >> 10];
             scene->cue = Sce_exit_scene_cue_tbl;
-            M2C_FIELD(scene, s32 *, 0xC) = 0;
+            *(u32 *)&scene->timer = 0;
             scene->substep = 0;
             scene->step++;
         }
@@ -219,11 +219,11 @@ void Sce_exit_scene_forward_hold(void *arg) {
     Player_80048A9C *player = (Player_80048A9C *)&Player_work;
 
     Pad_script_held[0] = 0;
-    switch (M2C_FIELD(scene, u8 *, 0xA)) {
+    switch (scene->walk_step) { /* step of this walk */
     case 0:
         scene->walk_frames = Sce_exit_scene_walk_time_tbl[Game_work.stage_no];
         ((Player_80048A9C *)&Player_work)->control |= 0x20;
-        M2C_FIELD(scene, u8 *, 0xA)++;
+        scene->walk_step++;
     case 1:
         pad = Pad_script_held;
         *pad = player->key_forward;
@@ -233,14 +233,14 @@ void Sce_exit_scene_forward_hold(void *arg) {
         break;
     case 2:
         ((Player_80048A9C *)&Player_work)->control |= 0x20;
-        M2C_FIELD(scene, u8 *, 0xA)++;
+        scene->walk_step++;
     case 3:
         pad = Pad_script_held;
         *pad = player->key_forward;
         if (scene->walk_frames < scene->cue_time) {
         release:
             scene->substep++;
-            M2C_FIELD(scene, u8 *, 0xA)++;
+            scene->walk_step++;
             {
                 u8 control = player->control;
 

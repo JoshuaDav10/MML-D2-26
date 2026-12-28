@@ -1,12 +1,13 @@
 #include "common.h"
+#include "rock_neo/obj_work.h"
 #include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
 /* Looks the object up in a list of model entries by pool class (from byte 1), kind
    (byte 2) and variant, and gives it the entry's model pointer. Actors (0x20, 0x40) also
-   get the joint table (0xF8), joint offsets (0x9C), packed poses (0xA0) and the table of
-   animation steps (0x90, from the entry's last word). Returns 1 when found. */
+   get the joint table, joint offsets, packed poses and the table of
+   animation steps (from the entry's last word). Returns 1 when found. */
 s32 Obj_model_entry_set(MODEL_OBJ *object, s32 *list, u8 *variant) {
     typedef struct {
         u8 kind;
@@ -17,7 +18,7 @@ s32 Obj_model_entry_set(MODEL_OBJ *object, s32 *list, u8 *variant) {
         s32 *motion;
         s32 anim_tbl; /* goes to 0x90 of the object: the table of animation steps */
     } Entry_8002FA38;
-    extern s32 D_87654321;
+    extern s32 D_87654321; /* not a real address: writing to it stops the program when no entry fits */
     void Mem_copy_words();
     s32 Obj_class_from_id();
     s32 count;
@@ -27,15 +28,15 @@ s32 Obj_model_entry_set(MODEL_OBJ *object, s32 *list, u8 *variant) {
     s32 unused[2]; /* only for the size of the stack frame */
 
     count = *list++;
-    kind = Obj_class_from_id(M2C_FIELD(object, u8 *, 1));
+    kind = Obj_class_from_id(((OBJ_WORK *)object)->id);
     entry = (Entry_8002FA38 *)list;
-    if (kind == 0x60 && M2C_FIELD(object, u8 *, 2) >= 0x80) {
+    if (kind == 0x60 && ((OBJ_WORK *)object)->kind >= 0x80) {
         kind = 0x10;
     }
     i = 0;
     if (count > 0) {
         do {
-            if (kind == entry->kind && M2C_FIELD(object, u8 *, 2) == entry->id && (variant == 0 || *variant == entry->variant)) {
+            if (kind == entry->kind && ((OBJ_WORK *)object)->kind == entry->id && (variant == 0 || *variant == entry->variant)) {
                 switch (kind) {
                 case 0x20:
                 case 0x40:
@@ -87,7 +88,7 @@ void Obj_free_below_load_area(void) {
     object = Actor_pool; /* actors */
     flags = Actor_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x3c0) {
-        if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
             Obj_riders_release(object);
             Actor_free(object);
         }
@@ -96,7 +97,7 @@ void Obj_free_below_load_area(void) {
     object = Big_actor_pool; /* big actors */
     flags = Big_actor_live_bits;
     for (i = 0; i < 4; i++, object += 0x5a4) {
-        if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
             Obj_riders_release(object);
             Big_actor_free(object);
         }
@@ -105,7 +106,7 @@ void Obj_free_below_load_area(void) {
     object = Pl_shot_pool; /* player shots */
     flags = Pl_shot_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x10c) {
-        if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
             Obj_riders_release(object);
             Pl_shot_free(object);
         }
@@ -114,7 +115,7 @@ void Obj_free_below_load_area(void) {
     object = Shot_pool; /* shots */
     flags = Shot_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x10c) {
-        if ((flags << i) < 0 && *(u32 *)(object + 0x88) < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
             Obj_riders_release(object);
             Shot_free(object);
         }
@@ -124,7 +125,7 @@ void Obj_free_below_load_area(void) {
     for (i = 0; i < 2; i++) {
         flags = Effect_live_bits[i];
         for (j = 0; j < 0x20; j++, slot += 0x48) {
-            if ((flags << j) < 0 && *(u32 *)(slot + 0x14) < 0x80190000) {
+            if ((flags << j) < 0 && ((MODEL_OBJ *)slot)->sprite_model < 0x80190000) {
                 Effect_free(slot);
             }
         }
@@ -133,7 +134,7 @@ void Obj_free_below_load_area(void) {
     object = Small_obj_pool; /* small objects */
     flags = Small_obj_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x50) {
-        if ((flags << i) < 0 && *(u32 *)(object + 0x14) < 0x80190000) {
+        if ((flags << i) < 0 && ((MODEL_OBJ *)object)->sprite_model < 0x80190000) {
             Obj_riders_release(object);
             Small_obj_free(object);
         }

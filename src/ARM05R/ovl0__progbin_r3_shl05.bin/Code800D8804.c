@@ -148,7 +148,7 @@ void Weapon5_shot_fly(WEAPON5_WORK *shot) {
 
     Weapon5_player_distance_store(shot);
     if (Shot_hit_check(shot, 0) || shot->solid_hit != 0) {
-        M2C_FIELD(shot, s32 *, 0x9C) = 0;
+        shot->unk_9C = 0;
         blast = Effect_alloc();
         if (blast != 0) {
             Weapon5_blast_fill(shot, blast);
@@ -240,7 +240,7 @@ void Weapon5_shot_fuse(WEAPON5_WORK *shot) {
     s16 blink;
 
     if (Shot_hit_check(shot, 0) != 0 || shot->solid_hit != 0) {
-        M2C_FIELD(shot, s32 *, 0x9C) = 0;
+        shot->unk_9C = 0;
     } else {
         *(Fix_800D8DF4 *)&shot->prev_x_fixed = *(Fix_800D8DF4 *)&shot->x_fixed;
         *(Pos_800D8DF4 *)&shot->prev_x = *(Pos_800D8DF4 *)&shot->x;
@@ -337,7 +337,7 @@ s32 Weapon5_shot_bounce(ThrownObject *shot) {
     s32 touched;
     LandingEffect *effect;
 
-    shot->x74 = 1;
+    shot->airborne = 1;
     Weapon5_player_distance_store();
     touched = Obj_map_collide(shot);
     if (touched != 0) {

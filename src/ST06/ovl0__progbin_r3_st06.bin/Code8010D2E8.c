@@ -262,7 +262,7 @@ extern void (*Actor14_r1_variant_tbl[])(UpdateActor *);
 /* Entry of an actor routine: sets the colour, draws the shadow if flag 2 is set, runs the variant
  * (byte 3) and queues the actor as solid, with shape kind 3 while byte 9 is set and 1 otherwise. */
 void Actor14_r1_main(UpdateActor *actor) {
-    actor->x15E = 0x4210;
+    actor->color = 0x4210;
     if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
@@ -340,6 +340,7 @@ void Actor14_r1_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
+        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = ((ACTOR14_R1_WORK *)actor)->joint0_y - 0x20;
         target.z = ((ACTOR14_R1_WORK *)actor)->joint0_z;
@@ -484,7 +485,7 @@ extern s32 (*Actor14_r2_variant_tbl[])();
  * bits of byte 3; bit 0x80 is an option) and queues the actor as solid, with shape kind 3 while
  * byte 0xB is set and 1 otherwise. */
 void Actor14_r2_main(UpdateActor *actor) {
-    actor->x15E = 0x4210;
+    actor->color = 0x4210;
     if (actor->flags & 2) {
         Shadow_queue_obj(actor, 0x30, 0x200, 0);
     }
@@ -514,6 +515,7 @@ void Actor14_r2_play(UpdateActor *actor) {
         Player_examine_obj = 0;
         player->flags &= 0xFD;
         Player_status_flag |= 0x80;
+        /* 0x180 is joint0_x. Read by offset: a struct member here changes the code. */
         target.x = M2C_FIELD(actor, s16 *, 0x180);
         target.y = ((ACTOR14_R2_WORK *)actor)->joint0_y - 0x20;
         target.z = ((ACTOR14_R2_WORK *)actor)->joint0_z;

@@ -2384,3 +2384,175 @@ Weapon9,0xBC,s32,hit_word,First of the four hit words
 Weapon9,0xC0,s32,hit_word_second,Second of the four hit words
 Weapon9,0xC4,s32,hit_word_third,Third of the four hit words
 Weapon9,0xC8,s32,hit_word_fourth,Fourth of the four hit words
+Actor00_r1,0x34C,s32,unk_34C,set to 0 at the start; not read by this routine
+Actor00_r1,0x350,u16,unk_350,set to 0 at the start; not read by this routine
+Actor00_r1,0x360,u32,unk_360,set to 0 at the start; nothing found that reads it
+Actor00_r6,0x34C,s32,unk_34C,set to 0 at the start; not read by this routine
+Actor00_r6,0x350,u16,unk_350,set to 0 at the start; not read by this routine
+Actor00_r6,0x360,u32,unk_360,set to 0 at the start; nothing found that reads it
+Actor02,0x340,u32,unk_340,set to 0 at the start; nothing found that reads it
+Actor02,0x35C,s16,unk_35C,set to 0 at the start; nothing found that reads it
+Actor02,0x35E,s16,unk_35E,set to 0 at the start; nothing found that reads it
+Actor02,0x364,s16,unk_364,set to 0 at the start; nothing found that reads it
+Actor03,0x340,u32,unk_340,set to 0 at the start; nothing found that reads it
+Actor03,0x368,u32,unk_368,set to 0 at the start; nothing found that reads it
+Actor03,0x370,u32,unk_370,set to 0 at the start; nothing found that reads it
+Actor08,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Actor09_r4,0x350,u32,unk_350,set to 0 at the start; nothing found that reads it
+Actor0E,0x340,u32,unk_340,set to 0 at the start; nothing found that reads it
+Actor0E,0x350,u32,unk_350,set to 0 at the start; nothing found that reads it
+Actor0E,0x35C,u32,unk_35C,set to 0 at the start; nothing found that reads it
+Actor0E,0x360,u32,unk_360,set to 0 at the start; nothing found that reads it
+Actor0E,0x364,u32,unk_364,set to 0 at the start; nothing found that reads it
+Actor0E,0x368,u32,unk_368,set to 0 at the start; nothing found that reads it
+Actor0E,0x36C,u16,unk_36C,set to 0 at the start; nothing found that reads it
+Actor0E,0x370,u32,unk_370,set to 0 at the start; nothing found that reads it
+Actor10,0x348,s32,unk_348,set to 0 at the start; nothing found that reads it
+Actor10,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor10,0x350,s32,unk_350,set to 0 at the start; nothing found that reads it
+Actor10,0x354,s32,unk_354,set to 0x80 at the start; nothing found that reads it
+Actor13_r1,0x350,s32,unk_350,set to 0 at the start; nothing found that reads it
+Actor13_r1,0x360,s32,unk_360,set to 0 at the start; nothing found that reads it
+Actor19,0x360,u32,unk_360,set to 0 at the start; nothing found that reads it
+Actor19,0x37E,s16,unk_37E,set to 4 at the start; nothing found that reads it
+Actor1A,0x33C,s32,unk_33C,set to 0 at the start; nothing found that reads it
+Actor1A,0x340,s32,unk_340,set to 0 at the start; nothing found that reads it
+Actor1A,0x370,s32,unk_370,set to 0 at the start; nothing found that reads it
+Actor1A,0x378,s32,unk_378,set to 0 at the start; nothing found that reads it
+Actor1F,0x360,s32,unk_360,set to 0 at the start; nothing found that reads it
+Actor20,0x344,u32,unk_344,set to 0 at the start; nothing found that reads it
+Actor20,0x354,u32,unk_354,set to 0 at the start; nothing found that reads it
+Actor23,0x344,u32,unk_344,set to 0 at the start; nothing found that reads it
+Actor23,0x354,u32,unk_354,set to 0 at the start; nothing found that reads it
+Actor23,0x36B,u8,unk_36B,set to 0 at the start; nothing found that reads it
+Actor24_r1,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor24_r2,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor24_r3,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor25_r1,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor26_r1,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor2A,0xE,u8,anim_count,Frames counted in the current animation
+Actor2A,0xF,u8,act_count,guess: counter of the current action
+Actor2E,0x2D4,s32,unk_2D4,set to 0 at the start; nothing found that reads it
+Actor31,0x34C,s32,unk_34C,set to 0 at the start; nothing found that reads it
+Actor33,0x2F4,s32,unk_2F4,set to 0 at the start; nothing found that reads it
+Actor33,0x32A,s16,unk_32A,set to 0 at the start; nothing found that reads it
+Actor33,0x331,u8,unk_331,set to 0 at the start; nothing found that reads it
+Actor35,0x30A,s16,unk_30A,set to 0 at the start and to 10 by a damaging hit; nothing found that reads it
+Actor37,0x67,u8,unk_67,set to 0 at the start; nothing found that reads it
+Actor3B,0x310,s32,unk_310,set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built
+Actor3B,0x314,s32,unk_314,set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built
+Actor3B,0x318,s32,unk_318,set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built
+Actor3B,0x31C,s32,unk_31C,set to 0 at the start; Actor3B_main copies bytes from 0x310 to the scratchpad before the model is built
+Actor3B,0x32C,s32,unk_32C,set to 0 at the start; nothing found that reads it
+Actor3B,0x334,s32,unk_334,set to 0 at the start; nothing found that reads it
+Actor3E,0x36C,s32,unk_36C,set to 0 at the start; nothing found that reads it
+Actor3E,0x374,u16,fly_speed,Speed picked from the table on the rise and used when it flies
+Actor40,0x336,s16,unk_336,set to 0 at the start; nothing found that reads it
+Actor40,0x338,s16,unk_338,set to 0 at the start; nothing found that reads it
+Actor40,0x33A,s16,unk_33A,set to 0 at the start; nothing found that reads it
+Actor40,0x34C,u8,unk_34C,set to 0 at the start; nothing found that reads it
+Actor41,0x2E8,s32,unk_2E8,set to 0 at the start; nothing found that reads it
+Actor41,0x2EC,s32,unk_2EC,set to 0 at the start; nothing found that reads it
+Actor41,0x2F0,s32,unk_2F0,set to 0 at the start; nothing found that reads it
+Actor41,0x354,s16,unk_354,set to 0 and then 0xF0 at the start; nothing found that reads it
+Actor41,0x356,s16,unk_356,set to 0 and then 0x68 at the start; nothing found that reads it
+Actor43,0x36C,s32,unk_36C,set to 0 at the start; nothing found that reads it
+Actor43,0x37C,s32,unk_37C,set to 0 at the start; nothing found that reads it
+Actor43,0x75,u8,unk_75,set to 0 at the start; nothing found that reads it
+Actor4A_r1,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Actor4A_r1,0x348,s32,unk_348,set to 0 at the start; nothing found that reads it
+Actor4A_r2,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Actor4B,0xB,u8,attack_stage,Where the attack cycle is: 1 to 3
+Actor57,0x354,s32,unk_354,set to 0 at the start; nothing found that reads it
+Actor57,0xB,u8,attack_choice,Attack picked: 1 to 3 and 0 when none is running
+Actor57,0x1DC,u8,unk_1DC,set to 0 when an attack is picked; nothing found that reads it
+Actor58,0x348,s16,unk_348,set to 0 at the start; nothing found that reads it
+Actor58,0x356,s8,unk_356,set to 0 when the first face track is set; nothing found that reads it
+Actor58,0x359,s8,unk_359,set to 0 when the second face track is set; nothing found that reads it
+Actor62,0x348,s16,unk_348,set to 0 at the start; nothing found that reads it
+Actor62,0x358,s32,unk_358,set to 0 at the start; nothing found that reads it
+Actor67,0x67,u8,unk_67,set to 0 at the start; nothing found that reads it
+Big_actor00,0x448,s16,unk_448,set to 0 at the start; nothing found that reads it
+Big_actor00,0x52A,u8,unk_52A,set to 0 at the start; nothing found that reads it
+Big_actor00,0x52B,u8,unk_52B,set to 0 at the start; nothing found that reads it
+Big_actor01_r1,0x448,s32,unk_448,set to 0 at the start; nothing found that reads it
+Big_actor01_r1,0x458,s32,hit_state,Second word of that hit reply: state bits of the sphere
+Big_actor01_r1,0x464,u8[0x10],sight_probe,Work area of the sight probe
+Big_actor01_r1,0x494,s32,hit_state_second,Second word of that hit reply: state bits of the sphere
+Big_actor01_r1,0x4A4,s32,hit_state_third,Second word of that hit reply: state bits of the sphere
+Big_actor01_r1,0x4D0,s32[22],side_hit_rows,Six side spheres of 4 words: hit word and state bits and 2 unused
+Big_actor0C,0x43E,u8,unk_43E,set to 0 at the start; nothing found that reads it
+Big_actor0C,0x440,s16,unk_440,set to 0 at the start; nothing found that reads it
+Big_actor0C,0x45A,s16,bob_y,Height it bobs about; -1 where none is set
+Big_actor0C,0x45E,s16,unk_45E,set to 0 at the start; nothing found that reads it
+Big_actor0D_r1,0x448,s16,unk_448,set to 0 at the start; nothing found that reads it
+Big_actor0D_r1,0x45C,s32,hit_state,Second word of that hit reply: state bits of the sphere
+Big_actor0D_r1,0x4A4,s32,part_a_hit_state,Second word of that hit reply: state bits of the sphere
+Big_actor0D_r1,0x4B4,s32,part_b_hit_state,Second word of that hit reply: state bits of the sphere
+Big_actor0D_r1,0x4C0,s16,unk_4C0,set to 0 at the start; nothing found that reads it
+Big_actor11,0x504,s32,hit_state,Second word of that hit reply: state bits of the sphere
+Big_actor13_r2,0x4B0,s16,unk_4B0,set to 1 when action 5 is picked; nothing found that reads it
+Shot02,0x9C,s32,hit_word,Reply of the hit sphere
+Shot03,0xC8,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot06,0x76,s8,unk_76,set to 0 at the start; nothing found that reads it
+Shot07,0xCC,s32*,target,Point variant 2 homes on
+Shot07,0xD6,s16,unk_D6,set to 0 at the start; nothing found that reads it
+Shot09,0x9A,u16,spin,Turning angle of the picture
+Shot0A,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot0A,0xB2,s16,model_part,Part number copied from part_no
+Shot0B,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot0B,0xD8,s16,unk_D8,set to 0 at the start; nothing found that reads it
+Shot0D,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot0E,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot11,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot12,0xC0,s32,big_sphere_hit_state,Second hit word of that sphere
+Shot12,0xC8,s32,small_sphere_hit_state,Second hit word of that sphere
+Shot13,0xFC,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot15,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot1A,0xE2,s16,unk_E2,set to -0x82 at the start; nothing found that reads it
+Shot1A,0xEC,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot1C,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot1E,0xEC,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot1F,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot20,0xC8,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot21,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot26,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot29,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot2A,0xDC,u8,message_no,Message shown after it is hit
+Shot2A,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot2D,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot2F,0x70,s32,unk_70,set to 0 at the start; nothing found that reads it
+Shot32,0xBC,s32,unk_BC,set to 0 at the start; nothing found that reads it
+Shot32,0xC0,s32,unk_C0,set to 0 at the start; nothing found that reads it
+Shot32,0xC8,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot33,0xBC,s32,unk_BC,set to 0 at the start; nothing found that reads it
+Shot33,0xC0,s32,unk_C0,set to 0 at the start; nothing found that reads it
+Shot33,0xC8,s32,hit_state,Second hit word: state bits of the hit sphere
+Shot34,0x8C,s32[8],draw_matrix,Matrix the piece is drawn with
+Shot34,0xC4,s32,unk_C4,set to 0 at the start; nothing found that reads it
+Weapon5,0x9C,s32,unk_9C,set to 0 on a hit; nothing found that reads it
+Effect09,0xE,u8,frame_count,Frames counted up by the emitter and down by a spark
+Effect0C,0xE,s8,table_row,Row of the sprite position and base tables
+Effect11,0x14,s32,sprite_texture,Palette and texture page of a plain sprite
+Effect13,0x34,s32,unk_C,set to 0 at the start; nothing found that reads it
+Effect1C,0x14,s32,sprite_word,Word that picks the sprite picture
+Effect1C,0x18,s32,sprite_color,Colour word of the sprite
+Effect1C,0x22,u8,tex_u,Texture u corner of the sprite
+Effect1C,0x23,u8,tex_v,Texture v corner of the sprite
+Effect1C,0x24,s16,size,Size of the sprite
+Effect21,0xB,u8,spawn_count,Counts frames until the emitter makes the next piece
+Effect21,0xD,s8,brightness,Grey level of a piece that counts down; the emitter leans its pieces by it
+Effect21,0x2C,u8*,emitter,Emitter that made the piece
+Small_obj02,0xC,u8,next_act,Action taken over while waiting; 0 when done
+Small_obj02,0xD,s8,scale_percent,Size in percent
+Small_obj07,0xB,u8,timer,Frames of the present movement
+Small_obj14,0x46,s16,unk_46,set to 0 at the start; nothing found that reads it
+Small_obj18,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj19,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj1C,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj1E,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj23,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj28,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj38,0x48,s32,unk_48,set to 0 at the start; nothing found that reads it
+Small_obj38,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it
+Small_obj39,0x4C,s32,unk_4C,set to 0 at the start; nothing found that reads it

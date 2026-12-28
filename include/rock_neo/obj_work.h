@@ -25,14 +25,15 @@
     s16 prev_x, prev_y, prev_z, x32; /* 0x2C: position of the last frame */ \
     s32 prev_x_fixed, prev_y_fixed, prev_z_fixed; /* 0x34 */ \
     u8 x40[0x44 - 0x40]; \
-    s16 speed_x, speed_y, speed_z, x4A;     /* 0x44 */ \
+    s16 speed_x, speed_y, speed_z;       /* 0x44 */ \
+    s16 frames_left;                 /* 0x4A: frames to the target, set by Obj_aim_velocity */ \
     s16 accel_x, accel_y, accel_z, x52;     /* 0x4C: accel_y is gravity */ \
     s16 pitch, heading, roll, x5A;          /* 0x54: rotation */ \
     s16 prev_pitch, prev_heading, prev_roll, x62; /* 0x5C */ \
     s16 turn_a, turn_b;              /* 0x64: turn rate or wanted heading, as each kind likes */ \
     u8 x68[0x6E - 0x68]; \
     s16 life;                        /* 0x6E */ \
-    u8 x70[0x74 - 0x70]; \
+    s32 unk_70;                      /* 0x70: many kinds set it to 0 at the start; nothing found that reads it */ \
     s8 airborne;                     /* 0x74 */ \
     u8 x75[0x78 - 0x75]; \
     void *body_box;                  /* 0x78 */ \
@@ -63,7 +64,15 @@ typedef struct OBJ_WORK {
 
 /* Actors that run the townsperson routines (Npc_). */
 typedef struct NPC_WORK {
-    OBJ_WORK_HEAD
+    u8 flags, id, kind, variant;
+    u8 x4, x5;
+    u8 enable;                       /* 0x06: bit 0 runs, bit 1 is drawn */
+    u8 x7;
+    u8 mode, act, step, xB;
+    u8 voice;                        /* 0x0C: given to Talk_start */
+    u8 options;                      /* 0x0D: low 3 bits: act after a talk; 0x40: do not turn to the player; 0x80: skip the turn back */
+    u8 param0, param1;               /* 0x0E: placement numbers that size the path or area; param1 is also the turn per frame on a bend */
+    void *examine_box;               /* 0x10 */
     OBJ_WORK_MOVE
     OBJ_WORK_MODEL
     u8 x160[0x348 - 0x160];

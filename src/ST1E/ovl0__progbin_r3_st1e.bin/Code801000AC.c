@@ -4,15 +4,17 @@
 #include "rock_neo/obj_work.h"
 #include "rock_neo/scene_work.h"
 #include "rock_neo/shot_kinds.h"
+#include "rock_neo/player_work.h"
 #include "stage_script_state.h"
 #include "stage_face_cue.h"
 #include "stage_sequence_work.h"
 #include "stage_palette_anim.h"
 #include "auto_draft.h"
 
+/* The work of an area routine, as the routines here see it. */
 typedef struct EVE_WORK {
     u8  pad0[0x4];
-    u8  x4;       /* 0x04 - event step */
+    u8  step;     /* 0x04 */
 } EVE_WORK;
 
 void Sce_event_start(s32);
@@ -488,23 +490,23 @@ void Scene4C_cue_22_0(u8 *scene) {
         **(s8 **)&((SCENE_WORK *)scene)->actors[11] &= ~2;
         **(s8 **)&((SCENE_WORK *)scene)->actors[0] &= ~2;
         actor = ((SCENE_WORK *)scene)->actors[1];
-        actor[9] = 3;
-        actor[0xA] = 0;
-        *(s32 *)(actor + 0x1C) = -0x5F0000;
-        actor[0] |= 2;
-        *(s32 *)(actor + 0x20) = -0x5C0000;
+        ((OBJ_WORK *)actor)->act = 3;
+        ((OBJ_WORK *)actor)->step = 0;
+        ((OBJ_WORK *)actor)->x_fixed = -0x5F0000;
+        ((OBJ_WORK *)actor)->flags |= 2;
+        ((OBJ_WORK *)actor)->y_fixed = -0x5C0000;
         actor = ((SCENE_WORK *)scene)->actors[2];
-        actor[9] = 1;
-        actor[0xA] = 0;
-        actor[0] |= 2;
+        ((OBJ_WORK *)actor)->act = 1;
+        ((OBJ_WORK *)actor)->step = 0;
+        ((OBJ_WORK *)actor)->flags |= 2;
         slot3 = ((SCENE_WORK *)scene)->actors[3];
-        slot3[9] = 2;
-        slot3[0xA] = 0;
-        slot3[0] |= 2;
+        ((OBJ_WORK *)slot3)->act = 2;
+        ((OBJ_WORK *)slot3)->step = 0;
+        ((OBJ_WORK *)slot3)->flags |= 2;
     }
     if (((SCENE_WORK *)scene)->cue_time == 0x78) {
         actor = ((SCENE_WORK *)scene)->actors[1];
-        actor[0xA] = 3;
+        ((OBJ_WORK *)actor)->step = 3;
     }
 }
 
@@ -773,7 +775,7 @@ void Scene4C_main(SCENE_WORK *scene) {
         u8 *player = Player_work;
 
         if (Pl_control_take_try(player) != 0) {
-            player[0] &= 0xFC;
+            ((PLAYER_WORK *)player)->flags &= 0xFC;
             Cd_xa_play(0x2000001D);
             scene->step++;
         }
@@ -821,7 +823,7 @@ void Scene4C_main(SCENE_WORK *scene) {
             scene->active = 0;
             Cd_xa_control(0, 1, 0);
             player = Player_work;
-            player[0] |= 1;
+            ((PLAYER_WORK *)player)->flags |= 1;
             Pl_control_return(player);
         }
         break;
@@ -1073,9 +1075,9 @@ void Shot38_main(SHOT38_WORK *arg0) {
     ((SHOT38_WORK *)actor)->x_fixed = (((SHOT38_WORK *)actor)->origin_x << 16) + ((SHOT38_WORK *)actor)->radius * rsin(((SHOT38_WORK *)actor)->angle) * 16;
     ((SHOT38_WORK *)actor)->z_fixed = (((SHOT38_WORK *)actor)->origin_z << 16) + ((SHOT38_WORK *)actor)->radius * rcos(((SHOT38_WORK *)actor)->angle) * 16;
     ((SHOT38_WORK *)actor)->y_fixed = ((SHOT38_WORK *)actor)->origin_y << 16;
-    ((SHOT38_WORK *)actor)->model_pos[0] = ((SHOT38_WORK *)actor)->x = *(u16 *)(actor + 0x1E);
-    ((SHOT38_WORK *)actor)->model_pos[1] = ((SHOT38_WORK *)actor)->y = *(u16 *)(actor + 0x22);
-    ((SHOT38_WORK *)actor)->model_pos[2] = ((SHOT38_WORK *)actor)->z = *(u16 *)(actor + 0x26);
+    ((SHOT38_WORK *)actor)->model_pos[0] = ((SHOT38_WORK *)actor)->x = ((u16 *)&((SHOT38_WORK *)actor)->x_fixed)[1];
+    ((SHOT38_WORK *)actor)->model_pos[1] = ((SHOT38_WORK *)actor)->y = ((u16 *)&((SHOT38_WORK *)actor)->y_fixed)[1];
+    ((SHOT38_WORK *)actor)->model_pos[2] = ((SHOT38_WORK *)actor)->z = ((u16 *)&((SHOT38_WORK *)actor)->z_fixed)[1];
     ((SHOT38_WORK *)actor)->matrix[0] = 0x1000;
     ((SHOT38_WORK *)actor)->matrix[1] = 0;
     ((SHOT38_WORK *)actor)->matrix[2] = 0x1000;
@@ -1253,17 +1255,17 @@ typedef struct PosXYZ {
 
 typedef struct WORK {
     u8      pad0[0xA];
-    u8      xA;                  /* 0x00A routine/step byte */
+    u8      step;                  /* 0x00A */
     u8      padB[0xE - 0xB];
-    u8      xE;                  /* 0x00E swing amplitude (units of 8) */
+    u8      xE;                  /* 0x00E placement number that sizes the path, in units of 8 */
     u8      padF[0x14 - 0xF];
     PosXYZ  pos;                 /* 0x014 */
     s32     posFxX;              /* 0x01C 16.16 fixed-point position */
     s32     posFxY;              /* 0x020 */
     s32     posFxZ;              /* 0x024 */
     u8      pad28[0x46 - 0x28];
-    s16     x46;                 /* 0x046 */
-    s16     x48;                 /* 0x048 */
+    s16     speed_y;                 /* 0x046 */
+    s16     speed_z;                 /* 0x048 */
     u8      pad4A[0x56 - 0x4A];
     s16     angle;               /* 0x056 */
     u8      pad58[0x64 - 0x58];
@@ -1271,15 +1273,15 @@ typedef struct WORK {
     u8      pad66[0xA7 - 0x66];
     s8      xA7;                 /* 0x0A7 signed state flag */
     u8      padA8[0x350 - 0xA8];
-    s16     x350;                /* 0x350 countdown timer / turn rate */
+    s16     turn_rate;                /* 0x350 timer of NPC_WORK; the circuit turns by it */
     s16     homeAngle;           /* 0x352 */
     PosXYZ  homePos;             /* 0x354 */
-    s16     x35C;                /* 0x35C direction flag */
-    s16     x35E;                /* 0x35E swing counter */
-    s16     x360;                /* 0x360 */
-    s16     x362;                /* 0x362 second direction flag */
-    s16     x364;                /* 0x364 */
-    s16     x366;                /* 0x366 swing limit / target step */
+    s16     back;                /* 0x35C on the way back */
+    s16     left;                /* 0x35E frames of the line left */
+    s16     side_left;                /* 0x360 */
+    s16     reversed;                /* 0x362 */
+    s16     turn_target;                /* 0x364 */
+    s16     length;                /* 0x366 frames of one side after a turn */
 } WORK;
 
 void Actor_free(void);
@@ -1328,15 +1330,9 @@ typedef struct GAME_WORK2 {
 } GAME_WORK2;
 extern GAME_WORK2 Game_work;
 
-typedef struct OFS {
-    s16 x0;
-    s16 x2;                      /* X offset */
-    s16 x4;
-    s16 x6;
-    s16 x8;
-    s16 xA;                      /* Z offset */
-    s16 xC;
-    s16 xE;
+/* A 16.16 vector read as halves, as Vec_offset_by_heading writes it. */
+typedef struct {
+    s16 x_frac, x, y_frac, y, z_frac, z, w_frac, w;
 } OFS;
 
 /* Aggregate spelling is load-bearing: as a scalar, GCC 2.7 proves it cannot
@@ -2128,15 +2124,15 @@ void Eve_work06_pieces_spawn(work)
     for (i = 0; i < 5; i++) {
         piece = Eve_work_alloc();
         if (piece != NULL) {
-            piece[0] = 1;
-            piece[2] = 6;
-            piece[3] = i;
-            piece[0xD] = 0;
-            piece[0xC] = 0;
-            piece[0xF] = 1;
-            *(s32 *)(piece + 0x1C) = Model_find(Eve_work06_model_id_tbl[i + first]);
-            if (work[6] & 0x20) {
-                piece[6] |= 0x20;
+            ((EVE_WORK06_OBJ_WORK *)piece)->flags = 1;
+            ((EVE_WORK06_OBJ_WORK *)piece)->kind = 6;
+            ((EVE_WORK06_OBJ_WORK *)piece)->variant = i;
+            ((EVE_WORK06_OBJ_WORK *)piece)->strip_step = 0;
+            ((EVE_WORK06_OBJ_WORK *)piece)->frame_count = 0;
+            ((EVE_WORK06_OBJ_WORK *)piece)->is_copy = 1;
+            ((EVE_WORK06_OBJ_WORK *)piece)->model = Model_find(Eve_work06_model_id_tbl[i + first]);
+            if (((EVE_WORK06_OBJ_WORK *)work)->enable & 0x20) {
+                ((EVE_WORK06_OBJ_WORK *)piece)->enable |= 0x20;
             }
         }
     }

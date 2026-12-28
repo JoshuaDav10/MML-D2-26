@@ -8,11 +8,11 @@ ST10,D_80110138,Scene1D_step_tbl,Step routines of scene 0x1D; picked as in the s
 ST10B,D_80110138,Scene1D_step_tbl,Step routines of scene 0x1D; picked as in the same code of scene 0x17,yes
 ST19,D_80118510,Scene41_step_tbl,Step routines of scene 0x41; picked as in the same code of scene 0x17,yes
 ST0E,D_8011035C,Actor37_act_stand_attack_step_tbl,Steps of actor 0x37 action 3 (the attack made standing); indexed by byte 0xA,yes
-ST0E,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,guess
-ST13,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,guess
-ST14,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,guess
-ST1D,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,guess
-ST1D,Actor67_act3,Actor67_act_stand_attack,Attack from close range made on the spot; runs the step routine,guess
+ST0E,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,yes
+ST13,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,yes
+ST14,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,yes
+ST1D,Actor37_act3,Actor37_act_stand_attack,Attack from close range made on the spot; runs the step routine,yes
+ST1D,Actor67_act3,Actor67_act_stand_attack,Attack from close range made on the spot; runs the step routine,yes
 ST0E,Actor37_mode3,Actor37_wait,Mode 3 of actor 0x37: waits for the player to come near then jumps into mode 1,yes
 ST13,Actor37_mode3,Actor37_wait,Mode 3 of actor 0x37: waits for the player to come near then jumps into mode 1,yes
 ST14,Actor37_mode3,Actor37_wait,Mode 3 of actor 0x37: waits for the player to come near then jumps into mode 1,yes
@@ -27,20 +27,20 @@ ST13,func_8010D5B0,Actor37_act_walk_move,Walk step: moves; turns round at walls;
 ST14,func_80109CB4,Actor37_act_walk_move,Walk step: moves; turns round at walls; sometimes starts a quarter turn,yes
 ST1D,func_801092E4,Actor37_act_walk_move,Walk step: moves; turns round at walls; sometimes starts a quarter turn,yes
 ST1D,func_8010DF00,Actor67_act_walk_move,Walk step: moves; turns round at walls; sometimes starts a quarter turn,yes
-ST0E,func_80103500,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,guess
-ST13,func_8010D718,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,guess
-ST14,func_80109E1C,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,guess
-ST1D,func_8010944C,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,guess
-ST1D,func_8010E068,Actor67_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,guess
-ST0E,func_80103588,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,guess
-ST13,func_8010D7A0,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,guess
-ST14,func_80109EA4,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,guess
-ST1D,func_801094D4,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,guess
-ST0E,func_801035EC,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,guess
-ST13,func_8010D804,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,guess
-ST14,func_80109F08,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,guess
-ST1D,func_80109538,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,guess
-ST1D,func_8010E154,Actor67_act_walk_quarter_start,Picks a side at random and starts the quarter turn,guess
+ST0E,func_80103500,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,yes
+ST13,func_8010D718,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,yes
+ST14,func_80109E1C,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,yes
+ST1D,func_8010944C,Actor37_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,yes
+ST1D,func_8010E068,Actor67_quarter_turn,Turns 0x40 a frame to a quarter turn from the stored heading; used by actions 0 and 8,yes
+ST0E,func_80103588,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,yes
+ST13,func_8010D7A0,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,yes
+ST14,func_80109EA4,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,yes
+ST1D,func_801094D4,Actor37_act_walk_quarter_end,Short wait after the quarter turn and then walking on in the new heading,yes
+ST0E,func_801035EC,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,yes
+ST13,func_8010D804,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,yes
+ST14,func_80109F08,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,yes
+ST1D,func_80109538,Actor37_act_walk_quarter_start,Picks a side at random and starts the quarter turn,yes
+ST1D,func_8010E154,Actor67_act_walk_quarter_start,Picks a side at random and starts the quarter turn,yes
 ST0E,func_80103644,Actor37_act_walk_wait,Waits for the timer and then goes to the quarter turn; nothing seen setting this step,yes
 ST13,func_8010D85C,Actor37_act_walk_wait,Waits for the timer and then goes to the quarter turn; nothing seen setting this step,yes
 ST14,func_80109F60,Actor37_act_walk_wait,Waits for the timer and then goes to the quarter turn; nothing seen setting this step,yes
@@ -50,10 +50,10 @@ ST0E,func_80103674,Actor37_act_walk_turn,Turns to the stored heading and then wa
 ST13,func_8010D88C,Actor37_act_walk_turn,Turns to the stored heading and then walks,yes
 ST14,func_80109F90,Actor37_act_walk_turn,Turns to the stored heading and then walks,yes
 ST1D,func_801095C0,Actor37_act_walk_turn,Turns to the stored heading and then walks,yes
-ST0E,func_80103710,Actor37_follow,Turns to the player and moves ahead one frame; action 0 step 6 and called by actions 1 and 2,guess
-ST14,func_8010A02C,Actor37_follow,Turns to the player and moves ahead one frame; action 0 step 6 and called by actions 1 and 2,guess
-ST1D,func_8010965C,Actor37_follow,Turns to the player and moves ahead one frame; action 0 step 6 and called by actions 1 and 2,guess
-ST1D,func_8010E278,Actor67_follow,Turns to the player and moves ahead one frame; action 0 step 6 and called by actions 1 and 2,guess
+ST0E,func_80103710,Actor37_follow,Turns to the player and moves ahead one frame; variant 2 in action 0 step 6 ends it after 180 frames,yes
+ST14,func_8010A02C,Actor37_follow,Turns to the player and moves ahead one frame; variant 2 in action 0 step 6 ends it after 180 frames,yes
+ST1D,func_8010965C,Actor37_follow,Turns to the player and moves ahead one frame; variant 2 in action 0 step 6 ends it after 180 frames,yes
+ST1D,func_8010E278,Actor67_follow,Turns to the player and moves ahead one frame; variant 2 in action 0 step 6 ends it after 180 frames,yes
 ST0E,Actor37_act1,Actor37_act_chase,Turns to the player and runs at them,yes
 ST13,Actor37_act1,Actor37_act_chase,Turns to the player and runs at them,yes
 ST14,Actor37_act1,Actor37_act_chase,Turns to the player and runs at them,yes
@@ -76,49 +76,49 @@ ST0E,func_80103BB4,Actor37_act_chase_pass,Runs straight on once the player is no
 ST13,func_8010DDCC,Actor37_act_chase_pass,Runs straight on once the player is not faced or time is up; turns round at a wall,yes
 ST14,func_8010A4D0,Actor37_act_chase_pass,Runs straight on once the player is not faced or time is up; turns round at a wall,yes
 ST1D,func_80109B00,Actor37_act_chase_pass,Runs straight on once the player is not faced or time is up; turns round at a wall,yes
-ST0E,func_80103CA8,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,guess
-ST13,func_8010DEC0,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,guess
-ST14,func_8010A5C4,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,guess
-ST1D,func_80109BF4,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,guess
+ST0E,func_80103CA8,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,yes
+ST13,func_8010DEC0,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,yes
+ST14,func_8010A5C4,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,yes
+ST1D,func_80109BF4,Actor37_act_chase_wait,Waits for the timer and returns to action 0; nothing seen setting this step,yes
 ST0E,Actor37_act2,Actor37_act_run_attack,Attack out of the chase run: keeps moving at first with the two moving hit spheres on,yes
 ST13,Actor37_act2,Actor37_act_run_attack,Attack out of the chase run: keeps moving at first with the two moving hit spheres on,yes
 ST14,Actor37_act2,Actor37_act_run_attack,Attack out of the chase run: keeps moving at first with the two moving hit spheres on,yes
 ST1D,Actor37_act2,Actor37_act_run_attack,Attack out of the chase run: keeps moving at first with the two moving hit spheres on,yes
-ST0E,func_80103E6C,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,guess
-ST13,func_8010E084,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,guess
-ST14,func_8010A788,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,guess
-ST1D,func_80109DB8,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,guess
-ST1D,func_8010E9C8,Actor67_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,guess
-ST0E,func_80103F14,Actor37_act_stand_attack_wait,Waits for animation mark 2,guess
-ST13,func_8010E12C,Actor37_act_stand_attack_wait,Waits for animation mark 2,guess
-ST14,func_8010A830,Actor37_act_stand_attack_wait,Waits for animation mark 2,guess
-ST1D,func_80109E60,Actor37_act_stand_attack_wait,Waits for animation mark 2,guess
-ST1D,func_8010EA70,Actor67_act_stand_attack_wait,Waits for animation mark 2,guess
-ST0E,func_80103F30,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,guess
-ST13,func_8010E148,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,guess
-ST14,func_8010A84C,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,guess
-ST1D,func_80109E7C,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,guess
-ST1D,func_8010EA8C,Actor67_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,guess
-ST0E,func_80103F58,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,guess
-ST13,func_8010E170,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,guess
-ST14,func_8010A874,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,guess
-ST1D,func_80109EA4,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,guess
-ST1D,func_8010EAB4,Actor67_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,guess
-ST0E,func_80103F90,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,guess
-ST13,func_8010E1A8,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,guess
-ST14,func_8010A8AC,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,guess
-ST1D,func_80109EDC,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,guess
-ST1D,func_8010EAEC,Actor67_act_stand_attack_end,Leaves the attack when the animation ends,guess
-ST0E,func_8010402C,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,guess
-ST13,func_8010E244,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,guess
-ST14,func_8010A948,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,guess
-ST1D,func_80109F78,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,guess
-ST1D,func_8010EB88,Actor67_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,guess
-ST0E,func_801040F4,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,guess
-ST13,func_8010E30C,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,guess
-ST14,func_8010AA10,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,guess
-ST1D,func_8010A040,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,guess
-ST1D,func_8010EC50,Actor67_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,guess
+ST0E,func_80103E6C,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,yes
+ST13,func_8010E084,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,yes
+ST14,func_8010A788,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,yes
+ST1D,func_80109DB8,Actor37_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,yes
+ST1D,func_8010E9C8,Actor67_act_stand_attack_turn,Turns to the player then starts the attack animation with the hit spheres on,yes
+ST0E,func_80103F14,Actor37_act_stand_attack_wait,Waits for animation mark 2,yes
+ST13,func_8010E12C,Actor37_act_stand_attack_wait,Waits for animation mark 2,yes
+ST14,func_8010A830,Actor37_act_stand_attack_wait,Waits for animation mark 2,yes
+ST1D,func_80109E60,Actor37_act_stand_attack_wait,Waits for animation mark 2,yes
+ST1D,func_8010EA70,Actor67_act_stand_attack_wait,Waits for animation mark 2,yes
+ST0E,func_80103F30,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,yes
+ST13,func_8010E148,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,yes
+ST14,func_8010A84C,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,yes
+ST1D,func_80109E7C,Actor37_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,yes
+ST1D,func_8010EA8C,Actor67_act_stand_attack_raise,Raises byte 0x395 until animation mark 1,yes
+ST0E,func_80103F58,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,yes
+ST13,func_8010E170,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,yes
+ST14,func_8010A874,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,yes
+ST1D,func_80109EA4,Actor37_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,yes
+ST1D,func_8010EAB4,Actor67_act_stand_attack_lower,Lowers byte 0x395; at 0x20 or less turns the two moving hit spheres off,yes
+ST0E,func_80103F90,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,yes
+ST13,func_8010E1A8,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,yes
+ST14,func_8010A8AC,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,yes
+ST1D,func_80109EDC,Actor37_act_stand_attack_end,Leaves the attack when the animation ends,yes
+ST1D,func_8010EAEC,Actor67_act_stand_attack_end,Leaves the attack when the animation ends,yes
+ST0E,func_8010402C,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,yes
+ST13,func_8010E244,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,yes
+ST14,func_8010A948,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,yes
+ST1D,func_80109F78,Actor37_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,yes
+ST1D,func_8010EB88,Actor67_act_stand_attack_appear,Variant 2 entry: starts animation 5 and fades in,yes
+ST0E,func_801040F4,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,yes
+ST13,func_8010E30C,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,yes
+ST14,func_8010AA10,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,yes
+ST1D,func_8010A040,Actor37_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,yes
+ST1D,func_8010EC50,Actor67_act_stand_attack_appear_turn,Turns to the player while fading in; then to step 0,yes
 ST0E,Actor37_act4,Actor37_act_turn,Turns to the player when it first sees them and then starts the chase,yes
 ST13,Actor37_act4,Actor37_act_turn,Turns to the player when it first sees them and then starts the chase,yes
 ST14,Actor37_act4,Actor37_act_turn,Turns to the player when it first sees them and then starts the chase,yes
@@ -151,33 +151,33 @@ ST13,Actor37_act7,Actor37_act_die,Blast effect and pickup pieces then free,yes
 ST14,Actor37_act7,Actor37_act_die,Blast effect and pickup pieces then free,yes
 ST1D,Actor37_act7,Actor37_act_die,Blast effect and pickup pieces then free,yes
 ST1D,Actor67_act7,Actor67_act_die,Blast effect and pickup pieces then free,yes
-ST0E,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,guess
-ST13,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,guess
-ST14,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,guess
-ST1D,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,guess
-ST1D,Actor67_act8,Actor67_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,guess
-ST0E,func_80104A80,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,guess
-ST13,func_8010EC98,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,guess
-ST14,func_8010B39C,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,guess
-ST1D,func_8010A9CC,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,guess
-ST1D,func_8010F5DC,Actor67_act_fade_run_start,Picks a side at random for a quarter turn,guess
-ST0E,func_80104B34,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,guess
-ST13,func_8010ED4C,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,guess
-ST14,func_8010B450,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,guess
-ST1D,func_8010AA80,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,guess
-ST1D,func_8010F690,Actor67_act_fade_run_quarter,Quarter turn with the fade held back,guess
-ST0E,func_80104B74,Actor37_act_fade_run_go,Starts running and sets the fade delay,guess
-ST13,func_8010ED8C,Actor37_act_fade_run_go,Starts running and sets the fade delay,guess
-ST14,func_8010B490,Actor37_act_fade_run_go,Starts running and sets the fade delay,guess
-ST1D,func_8010AAC0,Actor37_act_fade_run_go,Starts running and sets the fade delay,guess
-ST0E,func_80104BDC,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,guess
-ST13,func_8010EDF4,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,guess
-ST14,func_8010B4F8,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,guess
-ST1D,func_8010AB28,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,guess
-ST0E,func_80104C94,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,guess
-ST13,func_8010EEAC,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,guess
-ST14,func_8010B5B0,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,guess
-ST1D,func_8010ABE0,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,guess
+ST0E,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,yes
+ST13,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,yes
+ST14,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,yes
+ST1D,Actor37_act8,Actor37_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,yes
+ST1D,Actor67_act8,Actor67_act_fade_run,Variant 2 after an attack or knock back: turns a quarter and runs off while its colour fades away,yes
+ST0E,func_80104A80,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,yes
+ST13,func_8010EC98,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,yes
+ST14,func_8010B39C,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,yes
+ST1D,func_8010A9CC,Actor37_act_fade_run_start,Picks a side at random for a quarter turn,yes
+ST1D,func_8010F5DC,Actor67_act_fade_run_start,Picks a side at random for a quarter turn,yes
+ST0E,func_80104B34,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,yes
+ST13,func_8010ED4C,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,yes
+ST14,func_8010B450,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,yes
+ST1D,func_8010AA80,Actor37_act_fade_run_quarter,Quarter turn with the fade held back,yes
+ST1D,func_8010F690,Actor67_act_fade_run_quarter,Quarter turn with the fade held back,yes
+ST0E,func_80104B74,Actor37_act_fade_run_go,Starts running and sets the fade delay,yes
+ST13,func_8010ED8C,Actor37_act_fade_run_go,Starts running and sets the fade delay,yes
+ST14,func_8010B490,Actor37_act_fade_run_go,Starts running and sets the fade delay,yes
+ST1D,func_8010AAC0,Actor37_act_fade_run_go,Starts running and sets the fade delay,yes
+ST0E,func_80104BDC,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,yes
+ST13,func_8010EDF4,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,yes
+ST14,func_8010B4F8,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,yes
+ST1D,func_8010AB28,Actor37_act_fade_run_move,Runs on; turns back at a wall or far from the player,yes
+ST0E,func_80104C94,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,yes
+ST13,func_8010EEAC,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,yes
+ST14,func_8010B5B0,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,yes
+ST1D,func_8010ABE0,Actor37_act_fade_run_turn,Turns to the stored heading and returns to walking,yes
 ST0E,func_80104D34,Actor37_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes
 ST13,func_8010EF4C,Actor37_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes
 ST14,func_8010B650,Actor37_ground_step,Animation step then wall test then floor follow or start of a jump at a drop,yes

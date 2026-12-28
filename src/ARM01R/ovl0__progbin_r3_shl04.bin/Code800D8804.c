@@ -51,18 +51,20 @@ void Weapon4_shot_hold(WEAPON4_WORK *shot) {
     s16 ammo;
 
     owner = Obj_work_get(shot->owner_id);
-    shot->x = M2C_FIELD(owner, s16 *, 0x3C8) + (M2C_FIELD(owner, s16 *, 0x3C8) - M2C_FIELD(owner, s16 *, 0x3C0)) * 4;
-    shot->y = M2C_FIELD(owner, s16 *, 0x3CA) + (M2C_FIELD(owner, s16 *, 0x3CA) - M2C_FIELD(owner, s16 *, 0x3C2)) * 4;
-    shot->z = M2C_FIELD(owner, s16 *, 0x3CC) + (M2C_FIELD(owner, s16 *, 0x3CC) - M2C_FIELD(owner, s16 *, 0x3C4)) * 4;
+    /* drill tip (player + 0x3C8) extended four times from the joint (player + 0x3C0) */
+    shot->x = owner->part_pos[4].x + (owner->part_pos[4].x - owner->part_pos[3].x) * 4;
+    shot->y = owner->part_pos[4].y + (owner->part_pos[4].y - owner->part_pos[3].y) * 4;
+    shot->z = owner->part_pos[4].z + (owner->part_pos[4].z - owner->part_pos[3].z) * 4;
     if (Shot_hit_check(shot, 0x80) != 0) {
         Weapon4_shot_hit_none(shot, 1);
         Sound_call(0x125, 0, 0);
     }
     if (owner->weapon_right_no == 4) {
-        ammo = M2C_FIELD(owner, s16 *, 0x51A);
+        /* player + 0x51A: energy left in weapon 4 */
+        ammo = owner->weapon_data[4].ammo;
         if (ammo != 0) {
             if (ammo != 0x7FFF) {
-                M2C_FIELD(owner, s16 *, 0x51A) = ammo - 1;
+                owner->weapon_data[4].ammo = ammo - 1;
             }
             if (owner->anim2_start <= D_80089AB6 && (s8)owner->arm_flags != 0) {
                 goto launch;
@@ -95,9 +97,10 @@ void Weapon4_shot_hit_add(WEAPON4_WORK *shot)
     u8 *owner = Obj_work_get(shot->owner_id);
     s16 end[4];
 
-    end[0] = *(s16 *)(owner + 0x3C8) + (*(s16 *)(owner + 0x3C8) - *(s16 *)(owner + 0x3C0)) * 4;
-    end[1] = *(s16 *)(owner + 0x3CA) + (*(s16 *)(owner + 0x3CA) - *(s16 *)(owner + 0x3C2)) * 4;
-    end[2] = *(s16 *)(owner + 0x3CC) + (*(s16 *)(owner + 0x3CC) - *(s16 *)(owner + 0x3C4)) * 4;
+    /* from the drill tip (player + 0x3C8) four times as far from the joint (player + 0x3C0) */
+    end[0] = ((PLAYER_WORK *)owner)->part_pos[4].x + (((PLAYER_WORK *)owner)->part_pos[4].x - ((PLAYER_WORK *)owner)->part_pos[3].x) * 4;
+    end[1] = ((PLAYER_WORK *)owner)->part_pos[4].y + (((PLAYER_WORK *)owner)->part_pos[4].y - ((PLAYER_WORK *)owner)->part_pos[3].y) * 4;
+    end[2] = ((PLAYER_WORK *)owner)->part_pos[4].z + (((PLAYER_WORK *)owner)->part_pos[4].z - ((PLAYER_WORK *)owner)->part_pos[3].z) * 4;
     Hit_capsule_add(owner + 0x3C8, 0x14, end, 8, 0x200, 0x4000, shot->id, &shot->hit_word, attack | 0x88000000, 0, 0x80);
     shot->hit_word = 0;
     shot->hit_word_second = 0;
@@ -126,19 +129,20 @@ void Weapon4_drill_place(u8 *owner, void *angles) {
     Mat_800D8AE4 turn;
     Mat_800D8AE4 matrix;
 
-    tip.vx = *(s16 *)(Pl_joint_offsets + 0x20);
-    tip.vy = *(s16 *)(Pl_joint_offsets + 0x22);
-    tip.vz = *(s16 *)(Pl_joint_offsets + 0x24);
-    matrix = *(Mat_800D8AE4 *)(owner + 0x228);
+    tip.vx = ((PLAYER_SPOT *)Pl_joint_offsets)[4].x;
+    tip.vy = ((PLAYER_SPOT *)Pl_joint_offsets)[4].y;
+    tip.vz = ((PLAYER_SPOT *)Pl_joint_offsets)[4].z;
+    /* player + 0x228: matrix of the drill arm; 0x3C0: its joint; 0x3C8: the drill tip */
+    matrix = *(Mat_800D8AE4 *)&((PLAYER_WORK *)owner)->part_matrix[3];
     ApplyMatrix(&matrix, &tip, &reach);
     RotMatrix(angles, &turn);
     MulMatrix(&matrix, &turn);
-    matrix.t[0] = reach.vx + *(s16 *)(owner + 0x3C0);
-    matrix.t[1] = reach.vy + *(s16 *)(owner + 0x3C2);
-    matrix.t[2] = reach.vz + *(s16 *)(owner + 0x3C4);
-    *(s16 *)(owner + 0x3C8) = matrix.t[0];
-    *(s16 *)(owner + 0x3CA) = matrix.t[1];
-    *(s16 *)(owner + 0x3CC) = matrix.t[2];
-    *(Mat_800D8AE4 *)(owner + 0x248) = matrix;
+    matrix.t[0] = reach.vx + ((PLAYER_WORK *)owner)->part_pos[3].x;
+    matrix.t[1] = reach.vy + ((PLAYER_WORK *)owner)->part_pos[3].y;
+    matrix.t[2] = reach.vz + ((PLAYER_WORK *)owner)->part_pos[3].z;
+    ((PLAYER_WORK *)owner)->part_pos[4].x = matrix.t[0];
+    ((PLAYER_WORK *)owner)->part_pos[4].y = matrix.t[1];
+    ((PLAYER_WORK *)owner)->part_pos[4].z = matrix.t[2];
+    *(Mat_800D8AE4 *)&((PLAYER_WORK *)owner)->part_matrix[4] = matrix;
 }
 

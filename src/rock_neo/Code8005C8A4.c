@@ -4,7 +4,7 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* State 0 of the weapon gauge panel: while weapon 1 (the MegaMan Buster) is the one in player byte 0x171, sets its
+/* State 0 of the weapon gauge panel: while weapon 1 (the MegaMan Buster) is weapon_left_no, sets its
    ammo back to the maximum each time 17 frames pass, or every frame at bullet level 7. Each shot of weapon 1 starts
    the count again. */
 void Weapon1_ammo_refill(WEAPON_GAUGE_PANEL *arg) {
@@ -16,9 +16,9 @@ void Weapon1_ammo_refill(WEAPON_GAUGE_PANEL *arg) {
     s32 delay;
 
     ammo_max = Weapon_ammo_max_get(player, 1);
-    delay = *(s8 *)((u8 *)player + player->weapon_left_no * 8 + 0x4F5) != 7 ? 0x11 : 0;
+    delay = player->weapon_data[player->weapon_left_no].bullet_level != 7 ? 0x11 : 0;
     if (player->weapon_left_no == 1) {
-        if (M2C_FIELD(player, s16 *, 0x502) == 0) {
+        if (player->weapon_data[1].ammo == 0) {
             if (ammo_max < 2) {
                 return;
             }
@@ -29,7 +29,7 @@ void Weapon1_ammo_refill(WEAPON_GAUGE_PANEL *arg) {
             panel->refill_timer = 0;
             {
                 s32 slot = player->weapon_left_no * 8;
-                *(s16 *)((u8 *)player + slot + 0x4FA) = ammo_max;
+                ((PLAYER_WEAPON_ROW *)((u8 *)player + slot))->ammo = ammo_max;
             }
         }
     }

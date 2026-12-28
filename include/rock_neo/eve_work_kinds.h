@@ -14,7 +14,7 @@ typedef struct EVE_WORK01_OBJ_WORK {
     u8 cycle_frame;                      /* 0xB: Frame counter that wraps at 16 */
     s32 scroll;                          /* 0xC: Texture scroll with 12 fraction bits */
     void *examine_box;                   /* 0x10 */
-    u8 x14[0x18 - 0x14];
+    s32 unk_14;                            /* 0x14: set to 0 at the start; nothing found that reads it */
     s32 model_address[3];                /* 0x18: Addresses of the three models */
 } EVE_WORK01_OBJ_WORK;
 
@@ -166,7 +166,8 @@ typedef struct EVE_WORK12_OBJ_WORK {
     void *examine_box;                   /* 0x10 */
     u8 tex_step[2];                      /* 0x14: Current step of each texture animation */
     u8 tex_wait[2];                      /* 0x16: Frames left on each step */
-    u8 x18[0x1C - 0x18];
+    u8 unk_18, unk_19, unk_1A;           /* 0x18: written at set up; only the set up reads them */
+    u8 x1B[0x1C - 0x1B];
     u8 *model;                           /* 0x1C: Model whose texture animates */
 } EVE_WORK12_OBJ_WORK;
 

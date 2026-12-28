@@ -13,5 +13,5 @@ void Camera_distance_reset(void) {
     Camera_follow_distance = 0x200;
     Camera_distance = 0x200;
     Camera_blend = -1;
-    Player_work.x44C[1] = 0;
+    Player_work.camera_distance_test = 0;
 }

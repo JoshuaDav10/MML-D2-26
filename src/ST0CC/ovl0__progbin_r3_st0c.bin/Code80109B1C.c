@@ -15,9 +15,10 @@ extern void (*Small_obj15_v1_move_tbl[])(void);
 extern void (*Effect0F_mode_tbl[])(void);
 extern void (*Small_obj15_v0_act_tbl[])(void);
 
+/* The work of an area routine, as the routines here see it. */
 typedef struct EVE_WORK {
     u8  pad0[0x4];
-    u8  x4;       /* 0x04 - "already fired" latch, set to 0xFF */
+    u8  step;     /* 0x04 */
 } EVE_WORK;
 
 /* Views of the actor struct used by the ST0C step/sweep handlers. Kept as
@@ -341,7 +342,7 @@ void Shot11_examine_init(SHOT11_WORK *actor) {
     *(s32 *)&actor->speed_x = 0;
     *(s32 *)&actor->speed_z = 0;
     *(s32 *)&actor->turn_a = 0;
-    M2C_FIELD(actor, s32 *, 0x70) = 0;
+    actor->unk_70 = 0;
     *(s32 *)&actor->airborne = 0;
     actor->flags |= 6;
     Obj_model_set((s32)actor, 0);
@@ -463,11 +464,11 @@ typedef struct { u16 lo; s16 hi; } Halves_80126990;
 typedef struct {
     u8 flags, x1, kind, opts;
     u8 pad4[2];
-    u8 x6;
+    u8 enable;
     u8 pad7;
     u8 routine;
     u8 pad9[2];
-    u8 xB;
+    u8 range_timer;
     u8 padC;
     s8 aim;
     u8 padE[6];
@@ -481,15 +482,15 @@ typedef struct {
     u8 pad52[0x64 - 0x52];
     u16 yaw, pitch;
     u8 pad68[0x78 - 0x68];
-    u8 *x78;
-    s16 x7C;
+    u8 *body_box;
+    s16 solid_hit;
     u8 pad7E[0x8C - 0x7E];
     u8 matrix[0x20];
     s16 drawX, drawY, drawZ;
     u8 padB2[2];
     u32 color;
     u8 padB8[0xC4 - 0xB8];
-    s32 xC4, xC8;
+    s32 hit_word, hit_state;
 } Shot_80126990;
 
 /* Turns the aim a little off, by a random even number on each of two axes. */
@@ -509,10 +510,10 @@ void Shot2E_init(Shot_80126990 *shot) {
     u8 *matrix;
 
     shot->flags |= 6;
-    shot->xC4 = 0;
-    shot->xC8 = 0;
-    shot->x78 = Shot2E_body_box;
-    shot->x6 |= 0x20;
+    shot->hit_word = 0;
+    shot->hit_state = 0;
+    shot->body_box = Shot2E_body_box;
+    shot->enable |= 0x20;
     if (shot->opts & 0x40) {
         rot.x = shot->pitch;
     } else {
@@ -559,7 +560,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     shot->accelX = 0;
     shot->accelY = 0;
     shot->accelZ = 0;
-    shot->x7C = 0;
+    shot->solid_hit = 0;
     if (shot->opts & 0x40) {
         shot->fixed.x += shot->speedX * 0x1C0;
         shot->fixed.y += shot->speedY * 0x1C0;
@@ -574,7 +575,7 @@ void Shot2E_init(Shot_80126990 *shot) {
     shot->kind = 0x82;
     Obj_model_set((s32)shot, 0);
     shot->kind = 0x2E;
-    shot->xB = Weapon_range_get(&Player_work, 2);
+    shot->range_timer = Weapon_range_get(&Player_work, 2);
     shot->routine++;
     Shot2E_effect_spawn(shot, 0);
     Shot2E_hit_add(shot);
@@ -720,20 +721,20 @@ void Effect05_main(EFFECT05_WORK *effect) {
 void *Effect_alloc();
 /* Effect 0x05 as an emitter: makes one particle at frame 0 and one at frame 16, then frees itself. */
 void Effect05_emit(EFFECT05_WORK *emitter) {
-    EFFECT_WORK *particle;
+    EFFECT05_WORK *particle;
 
     if (!(emitter->frame_count & 0xF)) {
         particle = Effect_alloc();
         particle->flags = 3;
         particle->kind = emitter->particle_kind;
         particle->variant = emitter->variant;
-        particle->xC = emitter->particle_kind;
-        particle->xD = 1;
-        particle->xE = (u8)emitter->color_type;
+        particle->particle_kind = emitter->particle_kind;
+        particle->is_particle = 1;
+        particle->color_type = (u8)emitter->color_type;
         particle->x = (u16)emitter->x;
         particle->y = (u16)emitter->y;
         particle->z = (u16)emitter->z;
-        if ((s8)particle->xE == 7) {
+        if ((s8)particle->color_type == 7) {
             particle->sprite_texture = 0x3D48000E;
         } else {
             particle->sprite_texture = 0x3D48002E;
@@ -743,9 +744,9 @@ void Effect05_emit(EFFECT05_WORK *emitter) {
         particle->sprite_v = 0x60;
         particle->sprite_size = 0x10;
         if (particle->variant == 0) {
-            particle->xB = 0x4E;
+            particle->frame_count = 0x4E;
         } else {
-            particle->xB = 0xF0;
+            particle->frame_count = 0xF0;
         }
     }
     if (emitter->frame_count >= 0x10) {
@@ -805,11 +806,11 @@ void Effect0F_init(StageEffect *effect) {
 
 /* Play of effect kind 0x0F: fades and grows until its counter runs out, then frees it. */
 void Effect0F_play(StageEffect *effect) {
-    if (--effect->xA.bytes.high == 0) {
+    if (--effect->phase.bytes.life_timer == 0) {
         ((void (*)(void *))Effect_free)(effect);
     } else {
-        effect->color += 0xFFDFDFE0;
-        effect->x24 += 8;
+        effect->sprite_color += 0xFFDFDFE0;
+        effect->size += 8;
     }
 }
 
@@ -851,24 +852,24 @@ void Effect0F_grow_brighten(ColorFade *fade) {
 
 /* Mode 3: shrinks and fades, and frees the effect once its size is 0 or less. */
 void Effect0F_shrink(StageEffect *effect) {
-    s16 size = effect->x24;
+    s16 size = effect->size;
 
     if (size <= 0) {
         ((void (*)(void *))Effect_free)(effect);
     } else {
-        effect->x24 = size - 8;
-        effect->color -= effect->x26;
+        effect->size = size - 8;
+        effect->sprite_color -= effect->color_step;
     }
 }
 
 /* Mode 4: fades and resizes by the variant each frame until its counter is 0, then frees it. */
 void Effect0F_resize_fade(StageEffect *effect) {
-    if (effect->x9 == 0) {
+    if (effect->act == 0) {
         ((void (*)(void *))Effect_free)(effect);
     } else {
-        effect->color += 0xFFF5F5F6;
-        effect->x24 += effect->variant;
-        effect->x9--;
+        effect->sprite_color += 0xFFF5F5F6;
+        effect->size += effect->xC;
+        effect->act--;
     }
 }
 
@@ -1041,8 +1042,8 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
             }
         }
         obj->flags |= 0x28;
-        M2C_FIELD(obj, u8 *, 0x22) = Small_obj28_size_tbl[obj->variant].width;
-        M2C_FIELD(obj, u8 *, 0x23) = Small_obj28_size_tbl[obj->variant].height;
+        ((SMALL_OBJ28_SPRITE_WORK *)obj)->sprite_u = Small_obj28_size_tbl[obj->variant].width;
+        ((SMALL_OBJ28_SPRITE_WORK *)obj)->sprite_v = Small_obj28_size_tbl[obj->variant].height;
         *(s16 *)&obj->rotation[3] = Small_obj28_size_tbl[obj->variant].offsetY;
         ((s16 *)&obj->rotation[3])[1] = Small_obj28_size_tbl[obj->variant].offsetX;
         obj->rotation[0] = 0x808080;
@@ -1059,7 +1060,7 @@ void Small_obj28_init(SMALL_OBJ28_WORK *obj) {
     }
     obj->examine_box = Small_obj28_examine_box;
     obj->hit_word = 0;
-    M2C_FIELD(obj, s32 *, 0x4C) = 0;
+    ((SMALL_OBJ28_SPRITE_WORK *)obj)->unk_4C = 0;
     obj->mode++;
 }
 

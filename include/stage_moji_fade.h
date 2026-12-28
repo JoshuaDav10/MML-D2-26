@@ -7,7 +7,7 @@ typedef struct {
     u8 pad4[0x3D - 4];
     s8 layer;
     u8 pad3E[0x6C - 0x3E];
-    u8* script2;
+    u8* read_ptr;
     u8 pad70[0x7D - 0x70];
     u8 state;
     u8 pad7E[2];

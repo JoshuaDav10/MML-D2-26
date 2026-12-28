@@ -34,7 +34,7 @@ rock_neo,D_8008980C,Sce_stage_file_list_tbl,Per stage routine that adjusts the d
 rock_neo,D_80089820,Pl_shot_kind_tbl,Base of the player shot handlers indexed by shot kind,yes
 rock_neo,D_80089858,Effect_main_kind_tbl,Base of the main program effect handlers indexed by effect kind,yes
 rock_neo,D_800899E0,Weapon_shot_limit_tbl,Most live shots allowed by upgrade level and weapon,yes
-rock_neo,D_80089A88,Weapon_stat_tbl,Weapon stat records starting at the byte for firing while moving,guess
+rock_neo,D_80089A88,Weapon_stat_tbl,Weapon stat records starting at the byte for firing while moving,yes
 rock_neo,D_80089A89,Weapon_arm_move_tbl,Weapon stat byte telling whether the busy arm lets the player move,yes
 rock_neo,D_80089A8A,Weapon_arm_turn_tbl,Weapon stat byte telling whether the busy arm lets the player turn,yes
 rock_neo,D_80089A8B,Weapon_shot_type_tbl,Weapon stat record holding the shot type of each weapon,yes
@@ -48,7 +48,7 @@ rock_neo,D_80089F04,Map_state_bank_tbl,Saved block state bank of each area or ne
 rock_neo,D_80089F24,Map_state_model_id_tbl,Model ids looked up when saved block states are applied,yes
 rock_neo,D_80089F64,Map_repair_st5_house_id,Model id of the donation building in area 5,guess
 rock_neo,D_80089F68,Map_repair_st5_block_id,Model id of the other repairable blocks in area 5,yes
-rock_neo,D_80089F6C,Map_repair_st6_seven_id,Model id repaired by the seven block donation in area 6,guess
+rock_neo,D_80089F6C,Map_repair_st6_seven_id,Model id of the City Hall in area 6; made of seven blocks and repaired by payments,yes
 rock_neo,D_80089F70,Map_repair_st6_house1_id,Model id of the first donation building in area 6,guess
 rock_neo,D_80089F74,Map_repair_st6_house2_id,Model id of the second donation building in area 6,guess
 rock_neo,D_80089F78,Map_repair_st6_block_id,Model id of the other repairable blocks in area 6,yes
@@ -59,7 +59,7 @@ rock_neo,D_80089F88,Map_check_st6_house1_id,Model id checked for forfeiting the 
 rock_neo,D_80089F8C,Map_check_st6_house2_id,Model id checked for forfeiting the third area 6 payment,guess
 rock_neo,D_80089F90,Map_check_st6_block_id,Model id of the area 6 blocks counted as ruined,yes
 rock_neo,D_8008A1A8,Blast_bounce_tbl,Size limit and speed values of bouncing blast rings,guess
-rock_neo,D_8008A1C8,Blast_shrink_tbl,Size limit values for dimming a shrinking blast ring,guess
+rock_neo,D_8008A1C8,Blast_shrink_tbl,Size limit values for dimming a shrinking blast ring,yes
 rock_neo,D_8008A1E8,Blast_fade_tbl,Size at which a blast ring starts fading and the fade rate,yes
 rock_neo,D_8008A234,Effect82_frame_u_tbl,Sprite U of each frame of effect kind 0x82,yes
 rock_neo,D_8008A235,Effect82_frame_v_tbl,Sprite V of each frame of effect kind 0x82,yes
@@ -94,17 +94,17 @@ rock_neo,D_8008CAD4,Text_found_money_script_tbl,Found money message scripts,yes
 rock_neo,D_8008CAD8,Card_msg_no_data,Card menu message for a card with no save file,yes
 rock_neo,D_8008CADC,Card_msg_no_room_load,Card menu message for no game files when loading,yes
 rock_neo,D_8008CAEC,Card_msg_save_head,Card menu heading message shown while saving,yes
-rock_neo,D_8008CAF0,Card_msg_save_port_ask,Second message of the card choice when saving,guess
-rock_neo,D_8008CAF4,Card_msg_save_port_choice,Third message of the card choice when saving,guess
-rock_neo,D_8008CAF8,Card_msg_port_tbl,Card menu message naming each card port,guess
-rock_neo,D_8008CB00,Card_msg_checking,Card menu message shown while the card is scanned,guess
+rock_neo,D_8008CAF0,Card_msg_save_port_ask,Second message of the card choice when saving,yes
+rock_neo,D_8008CAF4,Card_msg_save_port_choice,Third message of the card choice when saving,yes
+rock_neo,D_8008CAF8,Card_msg_port_tbl,Card menu message naming each card port,yes
+rock_neo,D_8008CB00,Card_msg_checking,Card menu message shown while the card is scanned,yes
 rock_neo,D_8008CB04,Card_msg_no_card,Card menu message for no card in the port,yes
 rock_neo,D_8008CB08,Card_msg_no_room_save,Card menu message for no room when saving,yes
 rock_neo,D_8008CB10,Card_msg_format_ask,Card menu question whether to format the card,yes
 rock_neo,D_8008CB14,Card_msg_formatting,Card menu message shown before formatting,yes
 rock_neo,D_8008CB18,Card_msg_format_done,Card menu message for a finished format,yes
 rock_neo,D_8008CB1C,Card_msg_format_failed,Card menu message for a failed format,yes
-rock_neo,D_8008CB20,Card_msg_file_pick,Card menu message of the five file list,guess
+rock_neo,D_8008CB20,Card_msg_file_pick,Card menu message of the five file list,yes
 rock_neo,D_8008CB24,Card_msg_file_picked,Card menu message showing the chosen file,yes
 rock_neo,D_8008CB28,Card_msg_save_ask,Card menu question before saving the chosen file,yes
 rock_neo,D_8008CB2C,Card_msg_saving,Card menu message shown while the file is written,yes
@@ -112,8 +112,8 @@ rock_neo,D_8008CB30,Card_msg_save_done,Card menu message for a successful save,y
 rock_neo,D_8008CB34,Card_msg_save_failed,Card menu message for a failed save,yes
 rock_neo,D_8008CB38,Card_msg_damaged_file,Card menu message for a damaged save file,yes
 rock_neo,D_8008CB40,Card_msg_load_head,Card menu heading message shown while loading,yes
-rock_neo,D_8008CB44,Card_msg_load_port_ask,Second message of the card choice when loading,guess
-rock_neo,D_8008CB48,Card_msg_load_port_choice,Third message of the card choice when loading,guess
+rock_neo,D_8008CB44,Card_msg_load_port_ask,Second message of the card choice when loading,yes
+rock_neo,D_8008CB48,Card_msg_load_port_choice,Third message of the card choice when loading,yes
 rock_neo,D_8008CB4C,Card_msg_load_ask,Card menu question before loading the chosen file,yes
 rock_neo,D_8008CB50,Card_msg_loading,Card menu message shown while the file is read,yes
 rock_neo,D_8008CB54,Card_msg_load_done,Card menu message for a successful load,yes
@@ -146,11 +146,11 @@ rock_neo,D_8008D184,Card_row_time_text_tbl,Where each file row text takes its pl
 rock_neo,D_8008D198,Card_picked_time_text_tbl,Where the chosen file message takes its play time,yes
 rock_neo,D_8008D37C,Hud_life_frame_tbl,Sprites of the life gauge frame for each look,yes
 rock_neo,D_8008D398,Hud_life_frame_size_tbl,Sprite size of the stretched life frame piece for each look,yes
-rock_neo,D_8008D3CC,Hud_life_top_sprite_tbl,Sprite drawn at the top of the life gauge for each look,guess
+rock_neo,D_8008D3CC,Hud_life_top_sprite_tbl,Sprite drawn at the top of the life gauge for each look,yes
 rock_neo,D_8008D570,Hud_life_warn_tbl,Warning sprites of the life gauge,yes
 rock_neo,D_8008D5E8,Hud_life_mark_sprite,Sprite of one full life mark,yes
 rock_neo,D_8008D5FC,Hud_life_part_sprite,Sprite of the partial life mark,yes
-rock_neo,D_8008D610,Hud_ammo_base_sprite,Bottom sprite of the ammo gauge,guess
+rock_neo,D_8008D610,Hud_ammo_base_sprite,Bottom sprite of the ammo gauge,yes
 rock_neo,D_8008D624,Hud_ammo_top_sprite,Top sprite of the ammo gauge,yes
 rock_neo,D_8008D638,Hud_ammo_fill_tbl,Sprites of the filled part of the ammo gauge,yes
 rock_neo,D_8008D640,Hud_ammo_fill_size_tbl,Sprite width of the filled ammo part,yes
@@ -174,10 +174,10 @@ rock_neo,D_8008EDC4,Actor_param_normal_tbl,Actor parameter table used below diff
 rock_neo,D_8008EF64,Big_actor_param_normal_tbl,Big actor parameter table used below difficulty 2,yes
 rock_neo,D_8008EFC4,Shot_param_normal_tbl,Shot parameter table used below difficulty 2,yes
 rock_neo,D_8008F048,Small_obj_param_normal_tbl,Small object parameter table used below difficulty 2,yes
-rock_neo,D_8008F060,Actor_param_hard_tbl,Actor parameter table of difficulty 2,guess
-rock_neo,D_8008F200,Big_actor_param_hard_tbl,Big actor parameter table of difficulty 2,guess
-rock_neo,D_8008F260,Shot_param_hard_tbl,Shot parameter table of difficulty 2,guess
-rock_neo,D_8008F2E4,Small_obj_param_hard_tbl,Small object parameter table of difficulty 2,guess
+rock_neo,D_8008F060,Actor_param_hard_tbl,Actor parameter table of difficulty 2,yes
+rock_neo,D_8008F200,Big_actor_param_hard_tbl,Big actor parameter table of difficulty 2,yes
+rock_neo,D_8008F260,Shot_param_hard_tbl,Shot parameter table of difficulty 2,yes
+rock_neo,D_8008F2E4,Small_obj_param_hard_tbl,Small object parameter table of difficulty 2,yes
 rock_neo,D_8008FA84,Card_title_file_no,File number character in the save file title,yes
 rock_neo,D_8008FA88,Card_title_hour_tens,Tens digit of the hours in the save file title,yes
 rock_neo,D_8008FA8A,Card_title_hour_ones,Ones digit of the hours in the save file title,yes
@@ -191,8 +191,8 @@ rock_neo,D_8008FF64,Rank_default_value_tbl,Built-in values of the first nine rec
 rock_neo,D_800979A4,Debug_exception_hex_format,Print format for the numbers on the exception screen,yes
 rock_neo,D_800979AC,Debug_dump_word_format,Print format of one memory dump row shown as words,yes
 rock_neo,D_800979BC,Debug_dump_half_format,Print format of one memory dump row shown as halfwords,yes
-rock_neo,D_800979DC,Title_camera_eye,Eye position of the camera for the scene behind the title,guess
-rock_neo,D_800979EC,Title_camera_target,Point the camera looks at in the scene behind the title,guess
+rock_neo,D_800979DC,Title_camera_eye,Eye position of the camera for the scene behind the title,yes
+rock_neo,D_800979EC,Title_camera_target,Point the camera looks at in the scene behind the title,yes
 rock_neo,D_80097A28,Palette_upload_rect,Video memory rectangle for the first block of palette rows,yes
 rock_neo,D_80097A30,Palette_upload_rect_1,Video memory rectangle for the second block of palette rows,yes
 rock_neo,D_80097A38,Palette_dim_pos_tbl,Column and row in the palette of each block of colours to darken,yes
@@ -200,21 +200,21 @@ rock_neo,D_80097A44,Screen_fade_direction_tbl,Fade direction for each group of s
 rock_neo,D_80097A48,Screen_fade_speed_tbl,Fade step per frame picked by the low two bits of the transition,yes
 rock_neo,D_80097A60,Wipe_flash_color_tbl,Picture colour of wipe sequence 0 on every fourth frame by mode,yes
 rock_neo,D_80097A64,Wipe_picture_color_tbl,Picture colour of wipe sequence 0 on the other frames by mode,yes
-rock_neo,D_80097A78,Wipe_texture_page_tbl,Texture page setting of wipe sequence 0 by mode,guess
+rock_neo,D_80097A78,Wipe_texture_page_tbl,Texture page setting of wipe sequence 0 by mode,yes
 rock_neo,D_80097C40,Debug_page_hold_count,Frames the page change button has been held on the debug text,yes
 rock_neo,D_80097C44,Debug_text_clut_tbl,Palette id for each debug text colour,yes
 rock_neo,D_80097C64,Debug_digit_tbl,Characters for the digit values when formatting numbers,yes
 rock_neo,D_80097C78,Map_far_limit_tbl,Far draw limit for each view size,yes
-rock_neo,D_80097C84,Map_far_limit_alt_tbl,Other far draw limits used when a map flag bit is set,guess
+rock_neo,D_80097C84,Map_far_limit_alt_tbl,Other far draw limits used when a map flag bit is set,yes
 rock_neo,D_80097CF4,Vec_zero,A zero vector,yes
 rock_neo,D_80097D00,Hit_group_pair_tbl,Bit masks of which hit groups may touch which,yes
 rock_neo,D_80097D02,Target_group_mask,Hit groups the first player can target,yes
 rock_neo,D_80097D03,Target_group_mask_1,Hit groups the second player can target,yes
 rock_neo,D_80097D08,Target_current,Work record of the target chosen for the player or zero,yes
-rock_neo,D_80097D0C,Sight_probe_map_hit,Map hit result of the enemy sight probe move check,guess
-rock_neo,D_80097D18,Target_sight_map_hit,Map hit result of the player sight probe move check,guess
+rock_neo,D_80097D0C,Sight_probe_map_hit,Map hit result of the enemy sight probe move check,yes
+rock_neo,D_80097D18,Target_sight_map_hit,Map hit result of the player sight probe move check,yes
 rock_neo,D_80097D24,Map_collapse_count,Number of cells on the map collapse stack,yes
-rock_neo,D_80097D28,Camera_turn_step,Follow camera turning amount worked out from how fast the player turns,guess
+rock_neo,D_80097D28,Camera_turn_step,Follow camera turning amount worked out from how fast the player turns,yes
 rock_neo,D_80097D2C,Camera_follow_distance,Distance the follow camera keeps behind the player,yes
 rock_neo,D_80097D48,Camera_blocked_timer,Frames to wait after the map blocks the view before closing in,yes
 rock_neo,D_80097D4C,Camera_zoom_moving,Set while the far zoom distance is still changing,yes
@@ -222,7 +222,7 @@ rock_neo,D_80097D50,Camera_zoom_frames_left,Frames left in the far zoom distance
 rock_neo,D_80097D54,Camera_zoom_distance,Distance the far zoom is moving toward,yes
 rock_neo,D_80097D58,Camera_command_init,Camera command queued when the camera is set up,yes
 rock_neo,D_80097D5C,Camera_command_turn_done,Camera command queued when a turn behind the player arrives,yes
-rock_neo,D_80097D60,Camera_map_hit,Map hit result of the camera eye move check,guess
+rock_neo,D_80097D60,Camera_map_hit,Map hit result of the camera eye move check,yes
 rock_neo,D_80097D6C,Camera_command_head,Index of the oldest entry in the camera command queue,yes
 rock_neo,D_80097D70,Camera_command_count,Number of commands waiting in the camera command queue,yes
 rock_neo,D_80097D74,Map_repair_seven_state_tbl,Map state of each of the seven blocks at each repair level,yes
@@ -348,12 +348,12 @@ rock_neo,D_80098650,Vec_turn_side_y,Y of the side axis of the turn plane,yes
 rock_neo,D_80098654,Vec_turn_side_z,Z of the side axis of the turn plane,yes
 rock_neo,D_80098660,Camera_eye_probe,Copy of the camera eye position used for the map check,yes
 rock_neo,D_80098668,Camera_follow_frames,Frames the game camera has run since it last took over,yes
-rock_neo,D_8009866C,Camera_zoom_step_last,Far zoom step seen on the last frame it ran,guess
+rock_neo,D_8009866C,Camera_zoom_step_last,Far zoom step seen on the last frame it ran,yes
 rock_neo,D_80098670,Camera_shot_saved_active,Scene active byte saved while a camera shot runs,yes
 rock_neo,D_80098674,Camera_shot_saved_number,Scene number byte saved while a camera shot runs,yes
 rock_neo,D_80098678,Camera_last_target,X of the target of the last view built,yes
-rock_neo,D_8009867C,Camera_last_target_y,Y of the target of the last view built,guess
-rock_neo,D_80098680,Camera_last_target_z,Z of the target of the last view built,guess
+rock_neo,D_8009867C,Camera_last_target_y,Y of the target of the last view built,yes
+rock_neo,D_80098680,Camera_last_target_z,Z of the target of the last view built,yes
 rock_neo,D_80098688,Camera_last_distance,Camera distance of the last view built,yes
 rock_neo,D_8009868C,Camera_last_angle,Heading of the last view built,yes
 rock_neo,D_80098690,Camera_last_pitch,Pitch of the last view built,yes
@@ -378,11 +378,11 @@ rock_neo,D_80098728,Card_format_answer,Answer given to the question whether to f
 rock_neo,D_800987A4,Cd_read_dest,Memory address a direct file read is written to,yes
 rock_neo,D_800987A8,Cd_load_sector_index,Slot of the sector ring the loader takes its next sector from,yes
 rock_neo,D_800987B1,Talk_options,Option bits given to Talk_start,yes
-rock_neo,D_800987B2,Talk_start_step,Set to 2 when the player talk action is skipped and 0 otherwise,guess
-rock_neo,D_800987B5,Talk_message_number,Number of the message being shown by the talk system,guess
+rock_neo,D_800987B2,Talk_start_step,Start step of Talk_run: 2 skips the player talk action and 0 runs it,yes
+rock_neo,D_800987B5,Talk_message_number,Number of the message being shown by the talk system,yes
 rock_neo,D_800987B8,Talk_target_pos,Pointer to the position of the thing being talked to,yes
 rock_neo,D_800987F4,Map_third_page_flag,Set when the third map screen page is available,yes
-rock_neo,D_800987F8,Moji_list_row_entry,Script entry number written for the text of a list row,guess
+rock_neo,D_800987F8,Moji_list_row_entry,Script entry number put into a list row's script; 0 in the program and nothing found that writes it,yes
 rock_neo,D_80098800,Game_time_hour_tens,Tens digit of the play time hours,yes
 rock_neo,D_80098801,Game_time_hour_ones,Ones digit of the play time hours,yes
 rock_neo,D_80098802,Game_time_minute_tens,Tens digit of the play time minutes,yes
@@ -394,7 +394,7 @@ rock_neo,D_8009880C,Actor_free_bits,Actor slots waiting to be released by Obj_fr
 rock_neo,D_80098810,Draw_stop_flag,Nonzero stops the main loop from drawing the ordering table,yes
 rock_neo,D_80098814,Cd_read_loc,Disc position of the file being read,yes
 rock_neo,D_80098818,Eve_work_free_bits,Event work slots waiting to be released by Obj_free_commit,yes
-rock_neo,D_8009881C,Cd_read_size,Size of the file being read taken from the file table,guess
+rock_neo,D_8009881C,Cd_read_size,Size of the file being read taken from the file table,yes
 rock_neo,D_80098820,Actor_run_ptr,Actor being run by Actor_run_all,yes
 rock_neo,D_80098824,Screen_freeze_flag,Nonzero freezes map and text and background drawing during wipes,yes
 rock_neo,D_80098828,Cd_wait_count,Frame counter for disc command delays and time-outs,yes
@@ -409,7 +409,7 @@ rock_neo,D_8009885E,Light_bake_color2_b,Blue of the second baked light,yes
 rock_neo,D_80098860,Light_bake_color3_r,Red of the third baked light,yes
 rock_neo,D_80098861,Light_bake_color3_g,Green of the third baked light,yes
 rock_neo,D_80098862,Light_bake_color3_b,Blue of the third baked light,yes
-rock_neo,D_80098864,Prim_buf_set,Which pair of per frame buffer addresses the main loop uses,guess
+rock_neo,D_80098864,Prim_buf_set,Which pair of per frame buffer addresses the main loop uses,yes
 rock_neo,D_8009886C,Map_floor_near_count,Number of floor tiles listed as right by the camera,yes
 rock_neo,D_80098870,Light_bake_dir1_x,X of the first baked light direction,yes
 rock_neo,D_80098872,Light_bake_dir1_y,Y of the first baked light direction,yes
@@ -423,7 +423,7 @@ rock_neo,D_80098884,Light_bake_dir3_z,Z of the third baked light direction,yes
 rock_neo,D_800988C0,Cd_read_busy,Set while a file read is still in progress,yes
 rock_neo,D_800988C8,Effect_free_bits,Effect slots waiting to be released in the first bit word,yes
 rock_neo,D_800988CC,Effect_free_bits_second,Effect slots waiting to be released in the second bit word,yes
-rock_neo,D_800988D0,Cd_stream_state,State of the disc stream as 0 none or 1 stopped or 2 XA,guess
+rock_neo,D_800988D0,Cd_stream_state,State of the disc stream as 0 none or 1 stopped or 2 XA,yes
 rock_neo,D_800988DC,Cd_volume_muted,Set while the CD volume is swapped to zero,yes
 rock_neo,D_800988E4,Effect_run_ptr,Effect being run by the effect run loops,yes
 rock_neo,D_800988F0,Eve_work_run_ptr,Event work being run by Eve_work_run_all,yes
@@ -463,28 +463,28 @@ rock_neo,D_80098A6B,Screen_wipe_step,Step inside the current wipe effect handler
 rock_neo,D_80098A6C,Screen_wipe_count,Frame counter of the current wipe effect,yes
 rock_neo,D_80098A78,Bg_camera_sway_sum,Running sum of sideways camera movement that scrolls the background layers,yes
 rock_neo,D_80098A7C,Cd_file_lba,Start sector of the file being read,yes
-rock_neo,D_80098A90,Draw_sync_state,DrawSync result taken at the end of each pass of the main loop,guess
+rock_neo,D_80098A90,Draw_sync_state,DrawSync(1) result taken after the vsync wait of each main loop pass; nothing found that reads it,yes
 rock_neo,D_80098A98,Cd_result,Result bytes returned by CD drive commands,yes
 rock_neo,D_80098A9D,Cd_result_abs_loc,Absolute disc position inside the CD position report result,yes
 rock_neo,D_80098AC0,Obj_floor_point_x,X of the point tested when finding an object box floor,yes
 rock_neo,D_80098AC4,Obj_floor_point_y,Y of the tested point and then the floor height found,yes
 rock_neo,D_80098AC8,Obj_floor_point_z,Z of the point tested when finding an object box floor,yes
-rock_neo,D_80098AD1,Sound_sep_track_count_tbl,Number of tracks in each SEP sequence file entry,guess
+rock_neo,D_80098AD1,Sound_sep_track_count_tbl,Number of tracks in each SEP sequence file entry,yes
 rock_neo,D_80098AD4,Sound_seq_data_tbl,Data address of each sequence file entry,yes
 rock_neo,D_80098AF0,Hud_bar_count,Number of life bars in use on the status display,yes
 rock_neo,D_80098AFA,Sound_slot_kind,Kind of the song in each music slot with -1 for none,yes
-rock_neo,D_80098AFC,Sound_slot_track,Track number within the file for each music slot,guess
+rock_neo,D_80098AFC,Sound_slot_track,Track number within the file for each music slot,yes
 rock_neo,D_80098AFD,Sound_slot_playing,Whether each music slot is playing updated every frame,yes
-rock_neo,D_80098B18,Hud_drawn_bits,Bits for which status display gauges were drawn this frame,guess
+rock_neo,D_80098B18,Hud_drawn_bits,Bits for which status display gauges were drawn this frame,yes
 rock_neo,D_80098B1C,Boot_step,Step number of the boot task,yes
 rock_neo,D_80098B2D,Sub_screen_parts_slot,Equipped part slot chosen in the parts menu,yes
 rock_neo,D_80098B31,Sub_screen_try_part,Part under the parts list cursor tried in the chosen slot,yes
 rock_neo,D_80098B38,Cd_ring_full,Full flag of each sector buffer in the ten sector CD load ring,yes
 rock_neo,D_80098B41,Cd_ring_full_last,Last of the ten CD ring full flags where clearing starts,yes
-rock_neo,D_80098B60,Stream_read_ptr,Read position in a byte stream of little endian values,guess
+rock_neo,D_80098B60,Stream_read_ptr,Read position in a byte stream of little endian values,yes
 rock_neo,D_80098B64,Big_actor_free_bits,Big actor slots marked to be released,yes
 rock_neo,D_80098B6C,Shop_money_short,Set when the player cannot afford the chosen shop item,yes
-rock_neo,D_80098B70,Palette_saved_colors,Copy of three runs of 128 palette colours,guess
+rock_neo,D_80098B70,Palette_saved_colors,Copy of three runs of 128 palette colours,yes
 rock_neo,D_80098E70,Wipe_picture_quads,Ten textured screen picture quads for each draw buffer,yes
 rock_neo,D_80099190,Wipe_grid_points,The 18 turned and scaled grid points of the screen wipe,yes
 rock_neo,D_800991D8,Wipe_polys,Polygons of the screen wipes for two sets of 32,yes
@@ -519,10 +519,10 @@ rock_neo,D_800A38F8,Sub_screen_old_part_0,First equipped part when the sub scree
 rock_neo,D_800A38F9,Sub_screen_old_part_1,Second equipped part when the sub screen was opened,yes
 rock_neo,D_800A38FA,Sub_screen_old_part_2,Third equipped part when the sub screen was opened,yes
 rock_neo,D_800A38FB,Sub_screen_old_weapon,Right weapon when the sub screen was opened,yes
-rock_neo,D_800A3959,Camera_locked,Set while the camera is locked against the aiming view,guess
+rock_neo,D_800A3959,Camera_locked,Set while the camera is locked against the aiming view,yes
 rock_neo,D_800A395A,Camera_mix_weight,Weight of the second camera view in the mix,yes
 rock_neo,D_800A395B,Camera_mix_bias,Bias taken from the mix total of the two camera views,yes
-rock_neo,D_800A395D,Camera_follow_mode,How the camera moves the view each frame,guess
+rock_neo,D_800A395D,Camera_follow_mode,How the camera moves the view each frame,yes
 rock_neo,D_800A395E,Camera_zoom_step,Step of the far zoom or zero when it is off,yes
 rock_neo,D_800A395F,Camera_swing,Strength left of the vertical camera jolt,yes
 rock_neo,D_800A3960,Camera_aim_state,State of the aiming view or zero when off,yes
@@ -563,7 +563,7 @@ rock_neo,D_800A3A10,Camera_rot,Rotation angles used to build the view matrix,yes
 rock_neo,D_800A3A12,Camera_rot_y,Heading of the camera view rotation,yes
 rock_neo,D_800A3A14,Camera_rot_z,Roll of the camera view rotation always set to zero,yes
 rock_neo,D_800A4D40,Main_ot_tbl,Main ordering table for each draw buffer,yes
-rock_neo,D_800A4F50,Title_bg_ot_entry,Ordering table entry where the title picture is linked,guess
+rock_neo,D_800A4F50,Title_bg_ot_entry,Ordering table entry where the title picture is linked,yes
 rock_neo,D_800ACDBC,Sce_actor_tbl_last,Last scene actor slot where clearing starts,yes
 rock_neo,D_800AD142,Sound_state_flags,Sound flags with mono in bit 0 and CD volume hold in bit 15,yes
 rock_neo,D_800AD144,Sound_master_volume,Master volume,yes
@@ -584,7 +584,7 @@ rock_neo,D_800AD15A,Sound_reverb_step,Step of applying a new reverb setting,yes
 rock_neo,D_800AD15C,Sound_reverb_now,Pointer to the requested reverb setting,yes
 rock_neo,D_800AD160,Sound_reverb_applied,Pointer to the reverb setting already applied,yes
 rock_neo,D_800B1168,Palette_upload_buf,Palette copy sent to video memory every frame,yes
-rock_neo,D_800B51BA,Player_action_step,Step within the current player action,guess
+rock_neo,D_800B51BA,Player_action_step,Step within the current player action,yes
 rock_neo,D_800B51BC,Player_script_step,Step of the scripted player routine,guess
 rock_neo,D_800B51D0,Player_pos_fixed_y,Player Y position in fixed point,yes
 rock_neo,D_800B51D4,Player_pos_fixed_z,Player Z position in fixed point,yes
@@ -614,10 +614,10 @@ rock_neo,D_800B5319,Player_face_b,The second of the two face frames of the playe
 rock_neo,D_800B5321,Player_weapon_left_no,The number of the left arm weapon,yes
 rock_neo,D_800B5322,Player_weapon_special_no,The number of the equipped special weapon,yes
 rock_neo,D_800B5325,Player_fire_enable,Whether the player may fire,yes
-rock_neo,D_800B53F8,Player_arm_matrix,The matrix of player model part 4 which carries the weapon blade,guess
-rock_neo,D_800B5558,Player_body_pos,The point on the player body that enemies aim at,guess
-rock_neo,D_800B555A,Player_body_pos_y,The y of the point on the player body that enemies aim at,guess
-rock_neo,D_800B555C,Player_body_pos_z,The z of the point on the player body that enemies aim at,guess
+rock_neo,D_800B53F8,Player_arm_matrix,The matrix of player model part 4 which carries the weapon blade,yes
+rock_neo,D_800B5558,Player_body_pos,Position of the player's model part 0; enemy shots aim at it and weapon 9 starts there,yes
+rock_neo,D_800B555A,Player_body_pos_y,The y of the point on the player body that enemies aim at,yes
+rock_neo,D_800B555C,Player_body_pos_z,The z of the point on the player body that enemies aim at,yes
 rock_neo,D_800B5578,Player_muzzle_pos,The place of the weapon muzzle where shots start,yes
 rock_neo,D_800B55DA,Player_place_x_fixed_int,The whole units of the kept fixed point x of the player,yes
 rock_neo,D_800B55DE,Player_place_y_fixed_int,The whole units of the kept fixed point y of the player,yes
@@ -737,7 +737,7 @@ rock_neo,D_800BC819,Area_far_color_g,Green of the loaded area far colour,yes
 rock_neo,D_800BC81A,Area_far_color_b,Blue of the loaded area far colour,yes
 rock_neo,D_800BC81C,Area_fog_near,Fog distance of the loaded area,yes
 rock_neo,D_800BD3B8,Map_block_state_tbl,Saved two bit states of the map blocks for each area that keeps them,yes
-rock_neo,D_800BE2F7,Moji_list_items_from_1,List items addressed from one byte before so that row 1 is the first item,guess
+rock_neo,D_800BE2F7,Moji_list_items_from_1,List items addressed from one byte before so that row 1 is the first item,yes
 rock_neo,D_800BE377,Moji_list_items_last,Last byte of the text list from which clearing runs backward,yes
 rock_neo,D_800BE3DB,Sce_flag_place_bits,Story flag byte holding the eight place flags 0x318 to 0x31F,yes
 rock_neo,D_800BE420,Sce_flag_held_bits,Story flag bytes starting at flag 0x540 which are listed as held,yes
@@ -766,16 +766,16 @@ rock_neo,D_800C0DC0,Draw_depth_shade_tbl,Palette choice for each of 32 depth sli
 rock_neo,D_800C0F9A,Pad_script_pressed,Newly pressed buttons given by a scene script in place of the pad,yes
 rock_neo,D_800C0F9C,Pad_script_released,Released buttons given by a scene script in place of the pad,yes
 rock_neo,D_800C0F9E,Pad_script_double_tapped,Double tapped buttons given by a scene script in place of the pad,yes
-rock_neo,D_800C0FC0,Pad_player2_work,Third pad record whose buttons drive the second player,guess
+rock_neo,D_800C0FC0,Pad_player2_work,Third pad record whose buttons drive the second player,yes
 rock_neo,D_800C0FE6,Pad_player2_held,Held buttons given to the second player,yes
 rock_neo,D_800C0FEA,Pad_player2_pressed,Newly pressed buttons given to the second player,yes
 rock_neo,D_800C0FEC,Pad_player2_released,Released buttons given to the second player,yes
 rock_neo,D_800C0FEE,Pad_player2_double_tapped,Double tapped buttons given to the second player,yes
 rock_neo,D_800C1010,Sound_seq_table,Work area handed to the sound library for its sequence tables,yes
-rock_neo,D_800C1B11,Game_routine_step,Step of the current game routine which scenes wait to see reach 2,guess
-rock_neo,D_800C1B1C,Game_play_time,Total frames of play time,guess
-rock_neo,D_800C1B24,Game_clear_time,Play time copied when the final scene 0x49 is set up,guess
-rock_neo,D_800C1B28,Game_clear_count,Count of finished games raised by scene 0x49,guess
+rock_neo,D_800C1B11,Game_routine_step,Step of the current game routine which scenes wait to see reach 2,yes
+rock_neo,D_800C1B1C,Game_play_time,Total frames of play time,yes
+rock_neo,D_800C1B24,Game_clear_time,Play time copied when the final scene 0x49 is set up,yes
+rock_neo,D_800C1B28,Game_clear_count,Count of finished games raised by scene 0x49,yes
 rock_neo,D_800C1B38,Game_fund0_zenny,Zenny donated to rebuilding fund 0 which needs 500,yes
 rock_neo,D_800C1B3C,Game_fund1_zenny,Zenny donated to rebuilding fund 1 which needs 200,yes
 rock_neo,D_800C1B40,Game_fund2_zenny,Zenny donated to rebuilding fund 2 which needs 250,yes
@@ -786,7 +786,7 @@ rock_neo,D_800C1B6B,Game_difficulty,Difficulty level where 2 or more picks the h
 rock_neo,D_800C1B76,Game_fund4_block_count,Number of blocks that fund 4 pays for at 150 zenny each,yes
 rock_neo,D_800C1B77,Game_fund5_block_count,Number of blocks that fund 5 pays for at 180 zenny each,yes
 rock_neo,D_800C1B88,Game_exit_item_on,Nonzero lets the exit item be used toward the exit stage and area,yes
-rock_neo,D_800C1B8B,Game_lift_route,Byte that picks where the lifts lead when they change area,guess
+rock_neo,D_800C1B8B,Game_lift_route,Byte that picks where the lifts lead when they change area,yes
 rock_neo,D_800C1B91,Game_support_menu_request,Set to 1 to ask for the support menu,yes
 rock_neo,D_800C1BA0,Small_obj32_course_tbl,Record of each race course including the rank reached,yes
 rock_neo,D_800C1C30,Scene51_level,Rank of the ball kicking game from 0 to 3,yes
@@ -797,10 +797,10 @@ rock_neo,D_800C1CA4,Lift_arrived,Set once a lift has arrived carrying the player
 rock_neo,D_800C1CA6,Lift_saved_y_0,Remembered height of the lift on side 0 with 0 meaning none,yes
 rock_neo,D_800C1CA8,Lift_saved_y_1,Remembered height of the lift on the other side with 0 meaning none,yes
 rock_neo,D_800C1CAA,Lift_saved_y_2,Remembered height of a lift of kind 2 with 0 meaning none,yes
-rock_neo,D_800C3588,Big_actor_first_mode,Mode byte of the first big actor record,guess
+rock_neo,D_800C3588,Big_actor_first_mode,Mode byte of the first big actor record,yes
 rock_neo,D_800C4C49,Scene_no,Number of the running scene,yes
 rock_neo,D_800C4C4D,Scene_substep,Sub step counter of the running scene at byte 5 of its record,yes
-rock_neo,D_800C4C4F,Scene_actor_signal,Byte 7 of the scene record used by actors to keep in step,guess
+rock_neo,D_800C4C4F,Scene_actor_signal,Byte 7 of the scene record used by actors to keep in step,yes
 rock_neo,D_800C4C52,Scene51_score,Score of the ball kicking game,yes
 rock_neo,D_800C4C53,Scene51_bonus,Extra points each hit counts after the bonus ball is kicked,yes
 rock_neo,D_800C4C54,Scene51_play_time,Frames of play counted in the ball kicking game,yes
@@ -812,8 +812,8 @@ rock_neo,D_800C4C94,Scene_actor_slot10,Object kept in scene slot 10,yes
 rock_neo,D_800C4CA8,Scene_actor_slot15,Actor kept in scene slot 15,yes
 rock_neo,D_800C4CAC,Scene_actor_slot16,Effect kept in scene slot 16,yes
 rock_neo,D_800C5608,Cd_load_sectors_left,Sectors still to copy for the current part of a packed file load,yes
-rock_neo,D_800C561C,Cd_load_image_x,Video memory x of the image being loaded from a packed file,guess
-rock_neo,D_800C5620,Cd_load_image_y,Video memory y of the image being loaded from a packed file,guess
+rock_neo,D_800C561C,Cd_load_image_x,Video memory x of the image being loaded from a packed file,yes
+rock_neo,D_800C5620,Cd_load_image_y,Video memory y of the image being loaded from a packed file,yes
 rock_neo,D_800C5624,Cd_load_image_width,Width of the image being loaded which is sent in 32 wide tiles,yes
 rock_neo,D_800C5628,Cd_load_image_height,Height of the image being loaded which is sent in 32 high tiles,yes
 rock_neo,D_800C5634,Cd_load_tile_column,Column of the next 32 by 32 image tile,yes

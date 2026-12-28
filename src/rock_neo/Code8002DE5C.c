@@ -350,7 +350,7 @@ void Obj_list_create(void *list, s32 withPlayers) {
         u16 id;
         u16 flags;
         u8 pad06[2];
-        s32 x08;
+        s32 state_word;
         s32 script;
         s32 pad10;
         Vec_8002EA50 pos;
@@ -428,7 +428,7 @@ void Obj_list_create(void *list, s32 withPlayers) {
                 }
                 PLACE_8002EA50(player);
                 player->script = record->script;
-                player->x08 = 0;
+                player->state_word = 0;
                 MOVE_8002EA50(player);
             }
             break;

@@ -555,3 +555,11 @@ Weapon_gauge_panel,0xF,u8,refill_timer,Frames counted toward the next ammo refil
 Weapon_level,0x2,s16,ammo_max,Most ammo
 Weapon_level,0x4,s16,range,Range value
 Weapon_level,0x6,s16,repeat_value,Repeat value
+Card_menu,0x0,s16,open,1 while the menu runs
+Card_menu,0x6,s16,unk_6,set to 0 at the start; nothing found that reads it
+Exit_scene,0xA,u8,walk_step,Step of the walk the scene holds the player in
+Life_panel,0xF,u8,shield_broken,Shield is broken and does not come back by itself
+Pad_port,0x25,u8,flags_25,Flags; the low two bits are tested; meaning unknown
+Pad_port,0x36,u8,flag_36,Set from the low bits of flags_25; meaning unknown
+Task_slot_head,0x4,s32,thread,Thread handle given to CloseTh
+Title_work,0xE,s16,unk_E,set to 1 on the way back to the title; nothing found that reads it

@@ -22,7 +22,7 @@ extern u8 *Moji_row_name_tbl[];
 extern u8 *Moji_script_tbl[];
 extern s8 Moji_list_items_from_1[];
 s32 Camera_shot_end(void); // s32 (not void) is load-bearing in Moji_cmd_camera_end:
-                         // reserving $v0 across the call moves script2 to $v1
+                         // reserving $v0 across the call moves read_ptr to $v1
                          // and lets `return 1` fill the load-delay slot
 extern u8 Moji_list_items[];
 extern u8 Sce_flag_place_bits;
@@ -58,9 +58,9 @@ s32 Moji_init(void) {
     for (no = 0; no < 5; no++) {
         MOJI_TASK *task = &Moji_work[no];
         Moji_work[no].flags = 0;
-        task->script2 = 0;
-        Moji_work[no].x6 = no;
-        Moji_work[no].x48 = 0;
+        task->read_ptr = 0;
+        Moji_work[no].no = no;
+        Moji_work[no].page_start = 0;
     }
     Moji_cursor_bytes = 0;
     *(u32 *)Moji_flag = 0;
@@ -96,43 +96,43 @@ u8 entry;
             Cd_xa_control(0, 1, 0);
         }
         Moji_work[4].flags = 0;
-        Moji_work[4].xC2 = 0xFF;
+        Moji_work[4].entry_no = 0xFF;
     }
     task->flags = 0x80000000;
-    task->x3F = 1;
-    task->x3E = 0;
-    task->xC2 = entry;
-    task->x4 = 0;
-    task->x8 = 0;
-    task->xA = 0;
+    task->frames_per_char = 1;
+    task->color = 0;
+    task->entry_no = entry;
+    task->timer = 0;
+    task->left = 0;
+    task->top = 0;
     task->xC = 0;
     task->xE = 0;
-    task->x3C = task->x3E;
+    task->page_color = task->color;
     if (entry != 0xFF) {
         page = script + *(u16 *)(script + entry * 2);
-        task->x44 = script;
-        task->script2 = task->x48 = page;
+        task->file = script;
+        task->read_ptr = task->page_start = page;
     } else {
-        task->script2 = task->x48 = script;
-        task->x44 = 0;
+        task->read_ptr = task->page_start = script;
+        task->file = 0;
     }
-    task->x3A = 2;
-    task->x3D = 3;
-    task->x71 = 0;
-    task->x72 = 0;
-    task->x73 = 0;
-    task->x7D = 0;
-    task->x7E = 0;
-    task->x7F = 0;
-    task->x3B = 0;
-    task->x78 = 0x80;
-    task->x70 = task->x3E;
+    task->scroll_speed = 2;
+    task->ot_index = 3;
+    task->cursor = 0;
+    task->choice_count = 0;
+    task->choice_drawn = 0;
+    task->window_state = 0;
+    task->cols = 0;
+    task->rows = 0;
+    task->line_count = 0;
+    task->bright = 0x80;
+    task->base_color = task->color;
     flags = *(u32 *)Moji_flag | 0x80000000;
-    task->xC0 = 0;
-    task->xBE = 0;
-    task->x38 = 0;
-    task->xBC = 0;
-    task->script = task->script2;
+    task->read_depth = 0;
+    task->draw_depth = 0;
+    task->scroll_y = 0;
+    task->key_repeat = 0;
+    task->draw_ptr = task->read_ptr;
     *(u32 *)Moji_flag = flags | (0x8000000 >> no);
     return 1;
 }
@@ -151,7 +151,7 @@ s32 MojiTaskKill(void) {
     for (task = Moji_work; task < &Moji_work[5]; task++) {
         u32 flags = task->flags;
         task->flags = 0;
-        task->xC2 = 0xFF;
+        task->entry_no = 0xFF;
         allFlags |= flags;
     }
     if (allFlags & 0x40000) {
@@ -168,15 +168,15 @@ void Moji_task_kill(u8 no) {
     if (task->flags & 0x40000) {
         Cd_xa_control(0, 1, 0);
     }
-    task->xC2 = 0xFF;
+    task->entry_no = 0xFF;
     task->flags = 0;
     flags = *(u32 *)Moji_flag & 0xBFC1FFFF;
     *(u32 *)Moji_flag = flags & ~(0x08000000 >> no);
 }
 
-/* Runs the five text tasks for one frame. First pass: script2 reads new text at x3F frames a
+/* Runs the five text tasks for one frame. First pass: read_ptr reads new text at frames_per_char frames a
    character (half that while triangle is held) and runs the commands it meets through Moji_cmd_tbl.
-   Second pass: draws from the page start x48 up to script2, then the window (Moji_window_draw_tbl). Codes
+   Second pass: draws from page_start up to read_ptr, then the window (Moji_window_draw_tbl). Codes
    below 0x84 are characters. */
 void Moji_run(void) {
 #define NEXT_PRIM_80053B40(type) ((*(type **)0x1F800070)++)
@@ -199,7 +199,7 @@ void Moji_run(void) {
         u16 clut;
         s16 w, h;
     } Glyph_80053B40;
-    MOJI_TASK *task; /* x3F: frames per character, x4: frames left, x78: brightness */
+    MOJI_TASK *task; 
     Area_80053B40 *area;
     Glyph_80053B40 *glyph;
     RECT rect;
@@ -215,29 +215,29 @@ void Moji_run(void) {
     for (; task < &Moji_work[5]; task++) {
         if (task->flags & 0x80000000) {
             *(u32 *)Moji_flag |= 0x80000000 | (0x8000000 >> (task - Moji_work));
-            if (!(*(u32 *)Moji_flag & 0x40000) && !(*(u32 *)Moji_flag & (0x10000 >> (s16)task->x6))) {
-                task->xB8 = Pad_work.held;
-                task->xBA = Pad_work.pressed;
+            if (!(*(u32 *)Moji_flag & 0x40000) && !(*(u32 *)Moji_flag & (0x10000 >> (s16)task->no))) {
+                task->pad_held = Pad_work.held;
+                task->pad_pressed = Pad_work.pressed;
             } else {
-                task->xB8 = 0;
-                task->xBA = 0;
+                task->pad_held = 0;
+                task->pad_pressed = 0;
             }
-            if (!(task->flags & 0x8000000) && (task->xB8 & 0x1000) && (task->flags & 0x40000) &&
+            if (!(task->flags & 0x8000000) && (task->pad_held & 0x1000) && (task->flags & 0x40000) &&
                 Cd_reading_check()) {
                 task->flags &= ~0x40000;
                 Cd_xa_control(0, 1, 0);
             }
             while (1) {
-                op = task->script2[0];
+                op = task->read_ptr[0];
                 if ((u32)op < 0x84) {
-                    if ((s16)--task->x4 <= 0) {
-                        if (!(task->flags & 0x8000000) && (task->xB8 & 0x1000) &&
+                    if ((s16)--task->timer <= 0) {
+                        if (!(task->flags & 0x8000000) && (task->pad_held & 0x1000) &&
                             !(task->flags & 0x40000)) {
-                            task->x4 = (u8)task->x3F >> 1;
+                            task->timer = (u8)task->frames_per_char >> 1;
                         } else {
-                            task->x4 = (u8)task->x3F;
+                            task->timer = (u8)task->frames_per_char;
                         }
-                        task->script2++;
+                        task->read_ptr++;
                         if (!(task->flags & 0x60000000)) {
                             if (!(task->flags & 0x40000)) {
                                 Sound_call(0x84, 0, 0x64);
@@ -245,67 +245,67 @@ void Moji_run(void) {
                             task->flags |= 0x40000000;
                         }
                     }
-                    if ((s16)task->x4 == 0) {
+                    if ((s16)task->timer == 0) {
                         task->flags |= 0x40000000;
                         continue;
                     }
                 } else if (Moji_cmd_tbl[op](task)) {
                     continue;
                 }
-                if ((u8)task->x3F != 0 || (task->flags & 0x10000000)) {
+                if ((u8)task->frames_per_char != 0 || (task->flags & 0x10000000)) {
                     break;
                 }
             }
             area = NEXT_PRIM_80053B40(Area_80053B40);
             SetDrawArea(area, &Moji_draw_area_tbl[*(u8 *)0x1F800000]);
-            ADD_PRIM_80053B40(&Draw_buf_now->x70[task->x3D], area);
-            task->x78 = 0x80;
-            task->script = task->x48;
-            task->x10 = task->x8;
-            task->x73 = 0;
-            task->x12 = task->xA + task->x38;
-            task->xBE = 0;
-            task->x3E = task->x3C;
-            while (task->script != task->script2) {
-                op = task->script[0];
+            ADD_PRIM_80053B40(&Draw_buf_now->x70[task->ot_index], area);
+            task->bright = 0x80;
+            task->draw_ptr = task->page_start;
+            task->pen_x = task->left;
+            task->choice_drawn = 0;
+            task->pen_y = task->top + task->scroll_y;
+            task->draw_depth = 0;
+            task->color = task->page_color;
+            while (task->draw_ptr != task->read_ptr) {
+                op = task->draw_ptr[0];
                 if ((u32)op < 0x84) {
                     if (!(task->flags & 0x100000)) {
                         glyph = NEXT_PRIM_80053B40(Glyph_80053B40);
                         ((u8 *)glyph)[3] = 4;
                         glyph->code = 0x64;
-                        glyph->r = task->x78;
-                        glyph->g = task->x78;
-                        glyph->b = task->x78;
-                        glyph->x = task->x10;
-                        glyph->y = task->x12;
+                        glyph->r = task->bright;
+                        glyph->g = task->bright;
+                        glyph->b = task->bright;
+                        glyph->x = task->pen_x;
+                        glyph->y = task->pen_y;
                         glyph->w = 0xC;
                         glyph->h = 0xC;
-                        glyph->clut = Moji_clut_tbl[task->x3E];
-                        glyph->u = (u8)(task->script[0] % 21) * 12;
-                        glyph->v = (u8)(task->script[0] / 21) * 12;
-                        ADD_PRIM_80053B40(&Draw_buf_now->x70[task->x3D], glyph);
-                        task->x10 += Moji_glyph_width_tbl[task->script[0]];
+                        glyph->clut = Moji_clut_tbl[task->color];
+                        glyph->u = (u8)(task->draw_ptr[0] % 21) * 12;
+                        glyph->v = (u8)(task->draw_ptr[0] / 21) * 12;
+                        ADD_PRIM_80053B40(&Draw_buf_now->x70[task->ot_index], glyph);
+                        task->pen_x += Moji_glyph_width_tbl[task->draw_ptr[0]];
                     }
-                    task->script++;
+                    task->draw_ptr++;
                 } else {
                     Moji_cmd_draw_tbl[op](task);
                 }
             }
-            rect.x = task->x8;
-            rect.y = task->xA + (*(u8 *)0x1F800000 << 8);
-            rect.w = task->x7E * 12;
-            rect.h = task->x7F * 12;
+            rect.x = task->left;
+            rect.y = task->top + (*(u8 *)0x1F800000 << 8);
+            rect.w = task->cols * 12;
+            rect.h = task->rows * 12;
             area = NEXT_PRIM_80053B40(Area_80053B40);
             SetDrawArea(area, &rect);
-            ADD_PRIM_80053B40(&Draw_buf_now->x70[task->x3D], area);
+            ADD_PRIM_80053B40(&Draw_buf_now->x70[task->ot_index], area);
             if (task->flags & 0x4000000) {
-                Moji_window_draw_tbl[task->x7C](task);
+                Moji_window_draw_tbl[task->window_kind](task);
             }
         } else {
-            *(u32 *)Moji_flag &= ~(0x10000 >> (s16)task->x6);
+            *(u32 *)Moji_flag &= ~(0x10000 >> (s16)task->no);
         }
         if (task != &Moji_work[4]) {
-            Moji_cursor_bytes |= (s8)task->x71 << ((task - Moji_work) * 8);
+            Moji_cursor_bytes |= (s8)task->cursor << ((task - Moji_work) * 8);
         }
         task->flags &= 0xAF7FFFFF;
     }
@@ -319,70 +319,70 @@ void Moji_run(void) {
 
 /* Draw pass: steps over a command of 1 byte that draws nothing. */
 void Moji_cmd_skip1_draw(MOJI_TASK *task) {
-    task->script += 1;
+    task->draw_ptr += 1;
 }
 
 /* Draw pass: steps over a command of 2 bytes that draws nothing. */
 void Moji_cmd_skip2_draw(MOJI_TASK *task) {
-    task->script += 2;
+    task->draw_ptr += 2;
 }
 
 /* Draw pass: steps over a command of 3 bytes that draws nothing. */
 void Moji_cmd_skip3_draw(MOJI_TASK *task) {
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 /* Draw pass: steps over a command of 4 bytes that draws nothing. */
 void Moji_cmd_skip4_draw(MOJI_TASK *task) {
-    task->script += 4;
+    task->draw_ptr += 4;
 }
 
 /* Draw pass: steps over a command of 5 bytes that draws nothing. */
 void Moji_cmd_skip5_draw(MOJI_TASK *task) {
-    task->script += 5;
+    task->draw_ptr += 5;
 }
 
 /* Draw pass: steps over a command of 6 bytes that draws nothing. */
 void Moji_cmd_skip6_draw(MOJI_TASK *task) {
-    task->script += 6;
+    task->draw_ptr += 6;
 }
 
 /* Draw pass: steps over a command of 7 bytes that draws nothing. */
 void Moji_cmd_skip7_draw(MOJI_TASK *task) {
-    task->script += 7;
+    task->draw_ptr += 7;
 }
 
 /* Draw pass: steps over a command of 9 bytes that draws nothing. */
 void Moji_cmd_skip9_draw(MOJI_TASK *task) {
-    task->script += 9;
+    task->draw_ptr += 9;
 }
 
 /* Draw pass: steps over a command of 11 bytes that draws nothing. */
 void Moji_cmd_skip11_draw(MOJI_TASK *task) {
-    task->script += 11;
+    task->draw_ptr += 11;
 }
 
 /* Read pass: steps over a command of 1 byte whose work is all in the draw pass, and reads on. */
 s32 Moji_cmd_skip1(MOJI_TASK *task) {
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
 /* Read pass: steps over a command of 2 bytes whose work is all in the draw pass, and reads on. */
 s32 Moji_cmd_skip2(MOJI_TASK *task) {
-    task->script2 += 2;
+    task->read_ptr += 2;
     return 1;
 }
 
 /* Read pass: steps over a command of 3 bytes whose work is all in the draw pass, and reads on. */
 s32 Moji_cmd_skip3(MOJI_TASK *task) {
-    task->script2 += 3;
+    task->read_ptr += 3;
     return 1;
 }
 
 /* Read pass: steps over a command of 5 bytes whose work is all in the draw pass, and reads on. */
 s32 Moji_cmd_skip5(MOJI_TASK *task) {
-    task->script2 += 5;
+    task->read_ptr += 5;
     return 1;
 }
 
@@ -405,45 +405,45 @@ s32 Moji_cmd_end(MOJI_TASK* task) {
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = Moji_read_u16(task->script2 + 1);
+        task->timer = Moji_read_u16(task->read_ptr + 1);
     }
     task->flags |= 0x10000000;
-    wait = task->x4;
+    wait = task->timer;
     if (wait <= 0) {
         task->flags |= 0x20000;
         if (task->flags & 0x4000000) {
             task->flags |= 0x100000;
-            Moji_window_tbl[task->x7C](task);
+            Moji_window_tbl[task->window_kind](task);
         } else {
             task->flags &= ~0x20000;
             task->flags &= ~0x81000000;
-            task->script2 += 3;
+            task->read_ptr += 3;
             if (task->flags & 0x40000) {
                 Cd_xa_control(0, 1, 0);
             }
             task->flags &= ~0x40000;
-            task->xC2 = 0xFF;
+            task->entry_no = 0xFF;
         }
     } else {
-        task->x4 = wait - 1;
+        task->timer = wait - 1;
     }
     return 0;
 }
 
 /* Command 0x86, new line, read pass: counts the line (the scroll command moves by this count). */
 s32 Moji_cmd_newline(MOJI_TASK *task) {
-    task->x3B += 1;
-    task->script2 += 1;
+    task->line_count += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
 /* Command 0x86, new line, draw pass: pen back to the left edge, 12 pixels down, colour back to the
-   default x70. */
+   default base_color. */
 void Moji_cmd_newline_draw(MOJI_TASK *task) {
-    task->x10 = task->x8;
-    task->x12 += 0xC;
-    task->x3E = task->x70;
-    task->script += 1;
+    task->pen_x = task->left;
+    task->pen_y += 0xC;
+    task->color = task->base_color;
+    task->draw_ptr += 1;
 }
 
 /* Command 0x87, new page: waits the given frames, then starts an empty page after itself,
@@ -451,36 +451,36 @@ void Moji_cmd_newline_draw(MOJI_TASK *task) {
 s32 Moji_cmd_page(MOJI_TASK *task) {
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = Moji_read_u16(task->script2 + 1);
+        task->timer = Moji_read_u16(task->read_ptr + 1);
     }
     task->flags |= 0x10000000;
-    if ((s16)task->x4 <= 0) {
+    if ((s16)task->timer <= 0) {
         task->flags &= ~0x1000000;
-        task->x4 = 5;
-        task->x71 = 0;
-        task->x72 = 0;
-        task->x73 = 0;
-        task->x48 = task->script2 = task->script2 + 3;
-        task->x3C = task->x3E;
+        task->timer = 5;
+        task->cursor = 0;
+        task->choice_count = 0;
+        task->choice_drawn = 0;
+        task->page_start = task->read_ptr = task->read_ptr + 3;
+        task->page_color = task->color;
         *(u32 *)Moji_flag |= 0x200000;
     } else {
-        task->x4 -= 1;
+        task->timer -= 1;
     }
     return 0;
 }
 
 /* Command 0x89, draw pass: sets the text colour (a row of the CLUT table Moji_clut_tbl). */
 void Moji_cmd_color_draw(MOJI_TASK *task) {
-    task->x3E = task->script[1];
-    task->script += 2;
+    task->color = task->draw_ptr[1];
+    task->draw_ptr += 2;
 }
 
 /* Command 0x8A: sets how many frames each character takes; 0 shows the text at once. */
 s32 Moji_cmd_speed(MOJI_TASK *task) {
-    s32 frames = Moji_read_u16(task->script2 + 1);
-    task->x3F = frames;
-    task->x4 = (u8)frames;
-    task->script2 += 3;
+    s32 frames = Moji_read_u16(task->read_ptr + 1);
+    task->frames_per_char = frames;
+    task->timer = (u8)frames;
+    task->read_ptr += 3;
     return 1;
 }
 
@@ -488,14 +488,14 @@ s32 Moji_cmd_speed(MOJI_TASK *task) {
 s32 Moji_cmd_wait(MOJI_TASK *task) {
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = Moji_read_u16(task->script2 + 1);
+        task->timer = Moji_read_u16(task->read_ptr + 1);
     }
     task->flags |= 0x10000000;
-    if ((s16)task->x4 <= 0) {
+    if ((s16)task->timer <= 0) {
         task->flags &= ~0x1000000;
-        task->script2 += 3;
+        task->read_ptr += 3;
     } else {
-        task->x4 -= 1;
+        task->timer -= 1;
     }
     return 0;
 }
@@ -503,24 +503,24 @@ s32 Moji_cmd_wait(MOJI_TASK *task) {
 /* Command 0x8C: sets the text area: left and top in pixels, then width in characters and height in
    lines. */
 s32 Moji_cmd_text_area_set(MOJI_TASK *task) {
-    task->x8 = Moji_read_u16(task->script2 + 1);
-    task->xA = Moji_read_u16(task->script2 + 3);
-    task->x7E = task->script2[5];
-    task->x7F = task->script2[6];
-    task->script2 += 7;
+    task->left = Moji_read_u16(task->read_ptr + 1);
+    task->top = Moji_read_u16(task->read_ptr + 3);
+    task->cols = task->read_ptr[5];
+    task->rows = task->read_ptr[6];
+    task->read_ptr += 7;
     return 1;
 }
 
 /* Command 0x8D: waits until the text task named by the next byte is off or has finished its end-
    of-text wait (flag 0x20000). */
 s32 Moji_cmd_task_wait(MOJI_TASK *task) {
-    u8 *script = task->script2;
+    u8 *script = task->read_ptr;
     u32 otherFlags;
 
     task->flags |= 0x10000000;
     otherFlags = Moji_work[script[1]].flags;
     if ((s32)otherFlags >= 0 || (otherFlags & 0x20000)) {
-        task->script2 = script + 2;
+        task->read_ptr = script + 2;
         return 1;
     }
     return 0;
@@ -528,8 +528,8 @@ s32 Moji_cmd_task_wait(MOJI_TASK *task) {
 
 /* Command 0x8E: plays the sound whose number is the next two bytes. */
 s32 Moji_cmd_sound(MOJI_TASK *task) {
-    Sound_call((u16)Moji_read_u16(task->script2 + 1), 0, 0);
-    task->script2 += 3;
+    Sound_call((u16)Moji_read_u16(task->read_ptr + 1), 0, 0);
+    task->read_ptr += 3;
     return 1;
 }
 
@@ -542,12 +542,12 @@ s32 Moji_cmd_xa_play(MOJI_TASK *task) {
     u32 flags = task->flags;
     if (!(flags & 0x1000000)) {
         task->flags = flags | 0x1000000;
-        Cd_xa_play(Moji_read_u32(task->script2 + 1));
+        Cd_xa_play(Moji_read_u32(task->read_ptr + 1));
     } else if (Cd_reading_check()) {
-        task->x4 = 5;
+        task->timer = 5;
         *(u32 *)Moji_flag |= 0x100000;
         task->flags = (task->flags | 0x40000) & 0xFEFFFFFF;
-        task->script2 += 5;
+        task->read_ptr += 5;
     }
     task->flags |= 0x10000000;
     return 0;
@@ -556,13 +556,13 @@ s32 Moji_cmd_xa_play(MOJI_TASK *task) {
 /* Command 0x90, call, read pass: saves the return place and goes to the entry in the next byte,
    from this task's script file or else from Moji_script_tbl. */
 s32 Moji_cmd_call(MOJI_TASK *task) {
-    u16 depth = task->xC0;
-    task->xC0 = depth + 1;
-    task->stack2[depth] = task->script2 + 2;
-    if (task->x44 != 0) {
-        task->script2 = task->x44 + ((u16 *)task->x44)[task->script2[1]];
+    u16 depth = task->read_depth;
+    task->read_depth = depth + 1;
+    task->read_stack[depth] = task->read_ptr + 2;
+    if (task->file != 0) {
+        task->read_ptr = task->file + ((u16 *)task->file)[task->read_ptr[1]];
     } else {
-        task->script2 = Moji_script_tbl[task->script2[1]];
+        task->read_ptr = Moji_script_tbl[task->read_ptr[1]];
     }
     return 1;
 }
@@ -570,41 +570,41 @@ s32 Moji_cmd_call(MOJI_TASK *task) {
 /* Command 0x90, call, draw pass: the same jump for the draw pointer, which has its own return
    stack. */
 void Moji_cmd_call_draw(MOJI_TASK *task) {
-    u16 depth = task->xBE;
-    task->xBE = depth + 1;
-    task->stack[depth] = task->script + 2;
-    if (task->x44 != 0) {
-        task->script = task->x44 + ((u16 *)task->x44)[task->script[1]];
+    u16 depth = task->draw_depth;
+    task->draw_depth = depth + 1;
+    task->draw_stack[depth] = task->draw_ptr + 2;
+    if (task->file != 0) {
+        task->draw_ptr = task->file + ((u16 *)task->file)[task->draw_ptr[1]];
     } else {
-        task->script = Moji_script_tbl[task->script[1]];
+        task->draw_ptr = Moji_script_tbl[task->draw_ptr[1]];
     }
 }
 
 /* Command 0x91, return, read pass. */
 s32 Moji_cmd_return(MOJI_TASK *task) {
-    task->script2 = task->stack2[--task->xC0];
+    task->read_ptr = task->read_stack[--task->read_depth];
     return 1;
 }
 
 /* Command 0x91, return, draw pass. */
 void Moji_cmd_return_draw(MOJI_TASK *task) {
-    task->script = task->stack[--task->xBE];
+    task->draw_ptr = task->draw_stack[--task->draw_depth];
 }
 
 extern s32 (*Moji_window_tbl[])();
 
 /* Command 0x93, window: takes the window kind from the next byte and runs that kind's routine in
-   Moji_window_tbl once a frame; that routine moves script2 on when it is done. */
+   Moji_window_tbl once a frame; that routine moves read_ptr on when it is done. */
 s32 Moji_cmd_window(MOJI_TASK *task) {
     u32 flags = task->flags;
     u8 kind;
 
     if (flags & 0x2000000) {
         task->flags = flags & ~0x2000000;
-        task->x7D = 0;
+        task->window_state = 0;
     }
-    kind = task->script2[1];
-    task->x7C = kind;
+    kind = task->read_ptr[1];
+    task->window_kind = kind;
     Moji_window_tbl[kind]();
     return 0;
 }
@@ -614,14 +614,14 @@ extern s32 (*Moji_window_skip_tbl[])();
 /* Command 0x93, draw pass: runs the window kind's entry in Moji_window_skip_tbl. Every entry there steps
    over the three bytes. */
 void Moji_cmd_window_draw(MOJI_TASK *task) {
-    Moji_window_skip_tbl[task->x7C]();
+    Moji_window_skip_tbl[task->window_kind]();
 }
 
 /* Command 0x94: from here on triangle neither speeds up the text nor cuts off its streamed sound,
    until command 0x98. */
 s32 Moji_cmd_fast_off(MOJI_TASK *task) {
     task->flags |= MOJI_TASK0_ON;
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
@@ -634,20 +634,20 @@ s32 Moji_cmd_halt(void) {
 /* Command 0x96, menu entry, read pass: counts one choice and holds pad input off the entries until
    the choice command (0x97). */
 s32 Moji_cmd_choice(MOJI_TASK *task) {
-    u8 count = task->x72 + 1;
+    u8 count = task->choice_count + 1;
     u32 flags = task->flags | 0x400800;
-    u8 *next = task->script2 + 3;
-    task->xBC = 0;
+    u8 *next = task->read_ptr + 3;
+    task->key_repeat = 0;
     task->flags = flags;
-    task->x72 = count;
-    task->script2 = next;
+    task->choice_count = count;
+    task->read_ptr = next;
     return 1;
 }
 
 typedef struct {
     u32 flags;      /* 0x00 */
     u8 pad04[0x10];
-    u8 *script;     /* 0x14 */
+    u8 *draw_ptr;     /* 0x14 */
     u8 pad18[0x59];
     s8 cursor;      /* 0x71: highlighted entry */
     u8 pad72;
@@ -667,56 +667,56 @@ typedef struct {
 void Moji_cmd_choice_draw(MenuEntry_80054BEC *task) {
     s16 before;
 
-    task->script[3] = 0xED;
+    task->draw_ptr[3] = 0xED;
     task->bright = 0;
     if (task->cursor == task->entry && !(task->flags & 0xC00000)) {
         before = task->cursor;
         if (!(task->padPressed & 0x4000)) {
             if (task->padPressed & 0x10) {
-                task->cursor = task->script[2] >> 4;
+                task->cursor = task->draw_ptr[2] >> 4;
                 task->repeat = 0;
             } else if ((*(s32 *)&task->padHeld & 0x100010) == 0x10) {
                 if (task->repeat > 0xC) {
-                    task->cursor = task->script[2] >> 4;
+                    task->cursor = task->draw_ptr[2] >> 4;
                     task->repeat = 0xC;
                 } else {
                     task->repeat++;
                 }
             } else if (task->padPressed & 0x40) {
-                task->cursor = task->script[2] & 0xF;
+                task->cursor = task->draw_ptr[2] & 0xF;
                 task->repeat = 0;
             } else if ((*(s32 *)&task->padHeld & 0x400040) == 0x40) {
                 if (task->repeat > 0xC) {
-                    task->cursor = task->script[2] & 0xF;
+                    task->cursor = task->draw_ptr[2] & 0xF;
                     task->repeat = 0xC;
                 } else {
                     task->repeat++;
                 }
             } else if (task->padPressed & 0x80) {
-                task->cursor = task->script[1] >> 4;
+                task->cursor = task->draw_ptr[1] >> 4;
                 task->repeat = 0;
             } else if ((*(s32 *)&task->padHeld & 0x800080) == 0x80) {
                 if (task->repeat > 0xC) {
-                    task->cursor = task->script[1] >> 4;
+                    task->cursor = task->draw_ptr[1] >> 4;
                     task->repeat = 0xC;
                 } else {
                     task->repeat++;
                 }
             } else if (task->padPressed & 0x20) {
-                task->cursor = task->script[1] & 0xF;
+                task->cursor = task->draw_ptr[1] & 0xF;
                 task->repeat = 0;
             } else if ((*(s32 *)&task->padHeld & 0x200020) == 0x20) {
                 if (task->repeat > 0xC) {
-                    task->cursor = task->script[1] & 0xF;
+                    task->cursor = task->draw_ptr[1] & 0xF;
                     task->repeat = 0xC;
                 } else {
                     task->repeat++;
                 }
             }
         }
-        task->script[3] = 0x60;
+        task->draw_ptr[3] = 0x60;
         task->bright += 0x30;
-        task->mark = task->script + 3;
+        task->mark = task->draw_ptr + 3;
         task->flags |= 0x800000;
         if (before != task->cursor) {
             Sound_call(0x81, 1, 0);
@@ -724,21 +724,21 @@ void Moji_cmd_choice_draw(MenuEntry_80054BEC *task) {
     }
     task->bright += 0x50;
     task->entry++;
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 typedef struct {
     u32 flags;       /* 0x00 */
     s16 delay;       /* 0x04 */
     u8 pad06[0x36];
-    u8 x3C;
+    u8 page_color;
     u8 pad3D;
-    u8 x3E;
+    u8 color;
     u8 pad3F[5];
     u8 *base;        /* 0x44: table of entry offsets, or none */
     u8 *entryStart;  /* 0x48 */
     u8 pad4C[0x20];
-    u8 *script2;     /* 0x6C */
+    u8 *read_ptr;     /* 0x6C */
     u8 pad70;
     s8 cursor;       /* 0x71 */
     s8 count;        /* 0x72: number of choices */
@@ -771,7 +771,7 @@ s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
     if (!(task->flags & 0x1000000)) {
         task->flags = (task->flags | 0x1000000) & ~0x8000;
         task->delay = 5;
-        options = task->script2[1];
+        options = task->read_ptr[1];
         if (options & 0x40) {
             if (options & 0x80) {
                 task->flags |= 0x8000;
@@ -791,7 +791,7 @@ s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
             if (options & 0x80) {
                 task->flags |= 0x8000;
             }
-            task->cursor = task->script2[1] & 0x3F;
+            task->cursor = task->read_ptr[1] & 0x3F;
         }
     }
     task->flags = (task->flags | 0x10000000) & ~0x400000;
@@ -809,7 +809,7 @@ s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
                 Sound_call(0x82, 1, 0);
             }
             *(u32 *)Moji_flag &= ~0xFF;
-            if (task->script2[0] == 0xEA && task->cursor != 5 && task->cursor != 0) {
+            if (task->read_ptr[0] == 0xEA && task->cursor != 5 && task->cursor != 0) {
                 switch (task->cursor) {
                 case 1:
                     Sub_screen_sort_attack();
@@ -825,7 +825,7 @@ s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
                     break;
                 }
             } else {
-                if (task->script2[0] == 0xE8) {
+                if (task->read_ptr[0] == 0xE8) {
                     *(u32 *)Moji_flag |= 0x40000000 | Moji_list_items[task->cursor];
                 } else {
                     *(u32 *)Moji_flag |= 0x40000000 | (u8)task->cursor;
@@ -833,29 +833,29 @@ s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
                 task->mark[0] = 0xED;
                 task->delay = 5;
                 task->flags = (task->flags | 0x400000) & 0xEEFF97FF;
-                entry = task->script2[task->cursor + 2];
-                if (task->script2[1] & 0x40) {
+                entry = task->read_ptr[task->cursor + 2];
+                if (task->read_ptr[1] & 0x40) {
                     task->saved[0] = task->cursor;
                     Moji_list_top_saved = Moji_list_top;
                 }
-                if (task->script2[1] & 0x20) {
+                if (task->read_ptr[1] & 0x20) {
                     task->saved[1] = task->cursor;
                 }
-                if (task->script2[1] & 0x10) {
+                if (task->read_ptr[1] & 0x10) {
                     task->saved[2] = task->cursor;
                 }
                 if (entry == 0xFF) {
-                    task->script2 += task->count + 2;
+                    task->read_ptr += task->count + 2;
                 } else {
                     file = task->base;
                     task->entry = entry;
                     if (file != 0) {
-                        task->script2 = task->entryStart = file + ((u16 *)file)[entry];
+                        task->read_ptr = task->entryStart = file + ((u16 *)file)[entry];
                     } else {
-                        task->script2 = task->entryStart = Moji_script_tbl[entry];
+                        task->read_ptr = task->entryStart = Moji_script_tbl[entry];
                     }
-                    task->x3E = 0;
-                    task->x3C = 0;
+                    task->color = 0;
+                    task->page_color = 0;
                     task->count = 0;
                 }
                 task->bright = 0x80;
@@ -871,25 +871,25 @@ s32 Moji_cmd_choice_wait(Menu_80054E54 *task) {
 
 /* Draw pass of the choice command: steps over it and its table of one entry per choice. */
 void Moji_cmd_choice_wait_draw(MOJI_TASK *task) {
-    task->script += task->x72 + 2;
+    task->draw_ptr += task->choice_count + 2;
 }
 
 /* Command 0x98: allows triangle to speed up and skip again (undoes command 0x94). */
 s32 Moji_cmd_fast_on(MOJI_TASK *task) {
     task->flags &= ~MOJI_TASK0_ON;
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
 /* Command 0x99: starts another text task: the task number, then the entry (of this script file, or
    else of Moji_script_tbl). */
 s32 Moji_cmd_task_start(MOJI_TASK *task) {
-    u8 *script = task->script2;
-    u8 *file = task->x44;
+    u8 *script = task->read_ptr;
+    u8 *file = task->file;
     u8 no = script[1];
     u8 entry = script[2];
 
-    task->script2 = script + 3;
+    task->read_ptr = script + 3;
     if (file != 0) {
         MojiTaskExec((s8)no, file, entry);
     } else {
@@ -900,15 +900,15 @@ s32 Moji_cmd_task_start(MOJI_TASK *task) {
 
 /* Command 0x9A: sets the story flag named by the next two bytes. */
 s32 Moji_cmd_flag_on(MOJI_TASK *task) {
-    Sce_flag_on((u16)Moji_read_u16(task->script2 + 1));
-    task->script2 += 3;
+    Sce_flag_on((u16)Moji_read_u16(task->read_ptr + 1));
+    task->read_ptr += 3;
     return 1;
 }
 
 /* Command 0x9B: clears the story flag named by the next two bytes. */
 s32 Moji_cmd_flag_off(MOJI_TASK *task) {
-    Sce_flag_off((u16)Moji_read_u16(task->script2 + 1));
-    task->script2 += 3;
+    Sce_flag_off((u16)Moji_read_u16(task->read_ptr + 1));
+    task->read_ptr += 3;
     return 1;
 }
 
@@ -918,45 +918,45 @@ s32 Moji_cmd_flag_branch(MOJI_TASK *task) {
     u8 entry;
     u8 *file;
 
-    if (Sce_flag_test((u16)Moji_read_u16(task->script2 + 1))) {
-        entry = task->script2[3];
+    if (Sce_flag_test((u16)Moji_read_u16(task->read_ptr + 1))) {
+        entry = task->read_ptr[3];
     } else {
-        entry = task->script2[4];
+        entry = task->read_ptr[4];
     }
     if (entry == 0xFF) {
-        task->script2 += 5;
+        task->read_ptr += 5;
     } else {
-        task->xC2 = entry;
-        file = task->x44;
-        task->x48 = task->script2 = file + ((u16 *)file)[entry];
+        task->entry_no = entry;
+        file = task->file;
+        task->page_start = task->read_ptr = file + ((u16 *)file)[entry];
     }
     return 1;
 }
 
-/* Command 0x9D: waits the given frames, then scrolls the page up x3A pixels a frame until all the
+/* Command 0x9D: waits the given frames, then scrolls the page up scroll_speed pixels a frame until all the
    counted lines have gone, and starts a new page. */
 s32 Moji_cmd_scroll(MOJI_TASK* task) {
     s32 height;
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = Moji_read_u16(task->script2 + 1);
-        task->x3B++;
+        task->timer = Moji_read_u16(task->read_ptr + 1);
+        task->line_count++;
     }
     task->flags |= 0x10000000;
-    height = (s8)task->x3B * 12;
-    if ((s16)--task->x4 < 0) {
-        if ((s16)task->x4 * (s8)task->x3A < -height) {
-            task->x71 = 0;
-            task->x72 = 0;
-            task->x73 = 0;
-            task->x3B = 0;
-            task->x38 += height;
+    height = (s8)task->line_count * 12;
+    if ((s16)--task->timer < 0) {
+        if ((s16)task->timer * (s8)task->scroll_speed < -height) {
+            task->cursor = 0;
+            task->choice_count = 0;
+            task->choice_drawn = 0;
+            task->line_count = 0;
+            task->scroll_y += height;
             task->flags &= ~0x1000000;
-            task->x48 = task->script2 = task->script2 + 3;
-            task->x3C = task->x3E;
+            task->page_start = task->read_ptr = task->read_ptr + 3;
+            task->page_color = task->color;
         } else {
-            task->x38 -= (s8)task->x3A;
+            task->scroll_y -= (s8)task->scroll_speed;
         }
     }
     return 0;
@@ -964,21 +964,21 @@ s32 Moji_cmd_scroll(MOJI_TASK* task) {
 
 /* Command 0xA0, draw pass: moves the pen right by the given number of pixels. */
 void Moji_cmd_indent_draw(MOJI_TASK *task) {
-    task->x10 += Moji_read_u16(task->script + 1);
-    task->script += 3;
+    task->pen_x += Moji_read_u16(task->draw_ptr + 1);
+    task->draw_ptr += 3;
 }
 
 /* Command 0xA1: turns the typing sound off. */
 s32 Moji_cmd_beep_off(MOJI_TASK *task) {
     task->flags |= 0x20000000;
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
 /* Command 0xA2: turns the typing sound back on. */
 s32 Moji_cmd_beep_on(MOJI_TASK *task) {
     task->flags &= ~0x20000000;
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
@@ -994,25 +994,25 @@ s32 Moji_cmd_button_wait(MOJI_TASK* task) {
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = 10;
+        task->timer = 10;
     }
     task->flags |= 0x10000000;
-    delay = task->x4;
+    delay = task->timer;
     if (delay <= 0) {
-        if (!(task->flags & 0x40000) && !(task->xB8 & 0xF000)) {
+        if (!(task->flags & 0x40000) && !(task->pad_held & 0xF000)) {
             if (((u32)Moji_frame_count & 0xF) < 8) {
                 Debug_page_write = 0;
-                Debug_print(((s16)task->x8 + task->x7E * 12 - 4) |
-                                  (((s16)task->xA + task->x7F * 12 - 4) << 9),
+                Debug_print(((s16)task->left + task->cols * 12 - 4) |
+                                  (((s16)task->top + task->rows * 12 - 4) << 9),
                               Moji_continue_mark_text);
             }
         } else {
             *(u32*)Moji_flag |= 0x80000;
             task->flags &= ~0x1000000;
-            task->script2 += 1;
+            task->read_ptr += 1;
         }
     } else {
-        task->x4 = delay - 1;
+        task->timer = delay - 1;
     }
     return 0;
 }
@@ -1025,17 +1025,17 @@ s32 Moji_cmd_xa_wait(MOJI_TASK *task) {
 
     if (!(task->flags & 0x1000000)) {
         task->flags |= 0x1000000;
-        task->x4 = Moji_read_u16(task->script2 + 1);
+        task->timer = Moji_read_u16(task->read_ptr + 1);
     }
     task->flags |= 0x10000000;
-    left = task->x4;
+    left = task->timer;
     if (left <= 0 || !(task->flags & 0x40000)) {
-        task->x4 = 0;
+        task->timer = 0;
         task->flags &= 0xEEFFFFFF;
-        task->script2 += 3;
+        task->read_ptr += 3;
         return 1;
     }
-    task->x4 = left - 1;
+    task->timer = left - 1;
     return 0;
 }
 
@@ -1063,24 +1063,24 @@ s32 Moji_cmd_camera_start(MOJI_TASK* task) {
         task->flags |= 0x1000000;
         target = *Talk_target_pos;
         lookAt.x = Talk_target_pos->x;
-        lookAt.y = Talk_target_pos->y + (s16)Moji_read_u16(task->script2 + 9);
+        lookAt.y = Talk_target_pos->y + (s16)Moji_read_u16(task->read_ptr + 9);
         lookAt.z = Talk_target_pos->z;
         if (Scene_work[0] == 0) {
-            Camera_shot_start(&lookAt, (u16)Moji_read_u16(task->script2 + 3),
-                          Vec_heading(&target, player + 0x14) + (u16)Moji_read_u16(task->script2 + 5),
-                          Camera_pitch + (u16)Moji_read_u16(task->script2 + 7));
+            Camera_shot_start(&lookAt, (u16)Moji_read_u16(task->read_ptr + 3),
+                          Vec_heading(&target, player + 0x14) + (u16)Moji_read_u16(task->read_ptr + 5),
+                          Camera_pitch + (u16)Moji_read_u16(task->read_ptr + 7));
         } else {
-            Camera_move_to(&lookAt, (u16)Moji_read_u16(task->script2 + 3),
-                          Vec_heading(&target, player + 0x14) + (u16)Moji_read_u16(task->script2 + 5),
-                          Camera_pitch + (u16)Moji_read_u16(task->script2 + 7));
+            Camera_move_to(&lookAt, (u16)Moji_read_u16(task->read_ptr + 3),
+                          Vec_heading(&target, player + 0x14) + (u16)Moji_read_u16(task->read_ptr + 5),
+                          Camera_pitch + (u16)Moji_read_u16(task->read_ptr + 7));
         }
         task->flags |= 0x10000;
-        talk[1] = Moji_read_u16(task->script2 + 1);
+        talk[1] = Moji_read_u16(task->read_ptr + 1);
     }
     task->flags |= 0x10000000;
     if (Camera_in_move() == 0) {
         task->flags &= 0xEEFFFFFF;
-        task->script2 += 0xB;
+        task->read_ptr += 0xB;
         return 1;
     }
     return 0;
@@ -1089,21 +1089,21 @@ s32 Moji_cmd_camera_start(MOJI_TASK* task) {
 /* Command 0xA6: branch on where the player is: one entry byte if stage and area equal the two
    bytes given, another if not; 0xFF reads on. Uses the task's script file only. */
 s32 Moji_cmd_area_branch(MOJI_TASK *task) {
-    u8 *script = task->script2;
+    u8 *script = task->read_ptr;
     u8 entry;
     u8 *file;
 
     if (Game_work.stage_no == script[1] && Game_work.area_no == script[2]) {
         entry = script[3];
     } else {
-        entry = task->script2[4];
+        entry = task->read_ptr[4];
     }
     if (entry == 0xFF) {
-        task->script2 += 5;
+        task->read_ptr += 5;
     } else {
-        task->xC2 = entry;
-        file = task->x44;
-        task->x48 = task->script2 = file + ((u16 *)file)[entry];
+        task->entry_no = entry;
+        file = task->file;
+        task->page_start = task->read_ptr = file + ((u16 *)file)[entry];
     }
     return 1;
 }
@@ -1111,13 +1111,13 @@ s32 Moji_cmd_area_branch(MOJI_TASK *task) {
 /* Command 0xA7: closes a Game_logo screen picture slot (Game_logo_kill; 0xFFFF closes all) if the
    first word is not 0, else opens the slot with the 32-bit request that follows. */
 s32 Moji_cmd_logo(MOJI_TASK *task) {
-    if ((u16)Moji_read_u16(task->script2 + 1)) {
-        Game_logo_kill((s16)Moji_read_u16(task->script2 + 3));
+    if ((u16)Moji_read_u16(task->read_ptr + 1)) {
+        Game_logo_kill((s16)Moji_read_u16(task->read_ptr + 3));
     } else {
-        s32 slot = Moji_read_u16(task->script2 + 3) & 0xFFFF;
-        Game_logo_open(slot, Moji_read_u32(task->script2 + 5));
+        s32 slot = Moji_read_u16(task->read_ptr + 3) & 0xFFFF;
+        Game_logo_open(slot, Moji_read_u32(task->read_ptr + 5));
     }
-    task->script2 += 9;
+    task->read_ptr += 9;
     return 1;
 }
 
@@ -1128,10 +1128,10 @@ s32 Moji_cmd_window_close(MOJI_TASK *task) {
 
     if (flags & 0x4000000) {
         task->flags = flags | 0x100000;
-        Moji_window_tbl[task->x7C]();
+        Moji_window_tbl[task->window_kind]();
         return 0;
     }
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
@@ -1141,7 +1141,7 @@ s32 Moji_cmd_camera_end(MOJI_TASK *task) {
         Camera_shot_end();
         task->flags &= ~0x10000;
     }
-    task->script2 += 1;
+    task->read_ptr += 1;
     return 1;
 }
 
@@ -1150,29 +1150,29 @@ extern u8 *Moji_var_tbl[];
 /* Command 0xAC: stores a byte in the variable picked by number from Moji_var_tbl (options, shop
    number, list top, message arguments). */
 s32 Moji_cmd_var_set(MOJI_TASK *task) {
-    u8 *script = task->script2;
+    u8 *script = task->read_ptr;
     *Moji_var_tbl[script[1]] = script[2];
-    task->script2 += 3;
+    task->read_ptr += 3;
     return 1;
 }
 
 /* Command 0xAD, on/off menu entry, read pass: counts one choice; cross will only confirm on the
    last entry. */
 s32 Moji_cmd_switch(MOJI_TASK *task) {
-    u8 count = task->x72 + 1;
+    u8 count = task->choice_count + 1;
     u32 flags = task->flags | 0x404000;
-    u8 *next = task->script2 + 7;
-    task->xBC = 0;
+    u8 *next = task->read_ptr + 7;
+    task->key_repeat = 0;
     task->flags = flags;
-    task->x72 = count;
-    task->script2 = next;
+    task->choice_count = count;
+    task->read_ptr = next;
     return 1;
 }
 
 typedef struct {
     u32 flags;      /* 0x00 */
     u8 pad04[0x10];
-    u8 *script;     /* 0x14 */
+    u8 *draw_ptr;     /* 0x14 */
     u8 pad18[0x2C];
     u8 *base;       /* 0x44: the script file, or none */
     u8 pad48[0x29];
@@ -1193,26 +1193,26 @@ typedef struct {
 void Moji_cmd_switch_draw(MenuEntry_80055CFC *task) {
     s16 before;
 
-    task->script[7] = 0xED;
+    task->draw_ptr[7] = 0xED;
     task->bright = 0;
     if (task->cursor == task->entry && !(task->flags & 0xC00000)) {
         before = task->cursor;
         if (task->padPressed & 0x10) {
-            task->cursor = task->script[2] >> 4;
+            task->cursor = task->draw_ptr[2] >> 4;
             task->repeat = 0;
         } else if ((*(s32 *)&task->padHeld & 0x100010) == 0x10) {
             if (task->repeat > 0xC) {
-                task->cursor = task->script[2] >> 4;
+                task->cursor = task->draw_ptr[2] >> 4;
                 task->repeat = 0xC;
             } else {
                 task->repeat++;
             }
         } else if (task->padPressed & 0x40) {
-            task->cursor = task->script[2] & 0xF;
+            task->cursor = task->draw_ptr[2] & 0xF;
             task->repeat = 0;
         } else if ((*(s32 *)&task->padHeld & 0x400040) == 0x40) {
             if (task->repeat > 0xC) {
-                task->cursor = task->script[2] & 0xF;
+                task->cursor = task->draw_ptr[2] & 0xF;
                 task->repeat = 0xC;
             } else {
                 task->repeat++;
@@ -1220,34 +1220,34 @@ void Moji_cmd_switch_draw(MenuEntry_80055CFC *task) {
         } else if (task->padPressed & 0x80) {
             task->repeat = 0;
             if (task->cursor != task->count - 1) {
-                if (*Moji_var_tbl[task->script[3]] == 1) {
+                if (*Moji_var_tbl[task->draw_ptr[3]] == 1) {
                     Sound_call(0x82, 1, 0);
                 }
-                *Moji_var_tbl[task->script[3]] = 0;
+                *Moji_var_tbl[task->draw_ptr[3]] = 0;
             }
         } else if (task->padPressed & 0x20) {
             task->repeat = 0;
             if (task->cursor != task->count - 1) {
-                if (*Moji_var_tbl[task->script[3]] == 0) {
+                if (*Moji_var_tbl[task->draw_ptr[3]] == 0) {
                     Sound_call(0x82, 1, 0);
                 }
-                *Moji_var_tbl[task->script[3]] = 1;
+                *Moji_var_tbl[task->draw_ptr[3]] = 1;
             }
         } else if (task->padPressed & 0x4000) {
-            *Moji_var_tbl[task->script[3]] ^= 1;
+            *Moji_var_tbl[task->draw_ptr[3]] ^= 1;
             if (task->cursor != task->count - 1) {
                 Sound_call(0x82, 1, 0);
                 task->padPressed &= ~0x4000;
             }
         }
         if (task->base != 0) {
-            MojiTaskExec(task->script[4], task->base, task->script[*Moji_var_tbl[task->script[3]] + 5]);
+            MojiTaskExec(task->draw_ptr[4], task->base, task->draw_ptr[*Moji_var_tbl[task->draw_ptr[3]] + 5]);
         } else {
-            MojiTaskExec(task->script[4], Moji_script_tbl[task->script[*Moji_var_tbl[task->script[3]] + 5]], 0xFF);
+            MojiTaskExec(task->draw_ptr[4], Moji_script_tbl[task->draw_ptr[*Moji_var_tbl[task->draw_ptr[3]] + 5]], 0xFF);
         }
-        task->script[7] = 0x60;
+        task->draw_ptr[7] = 0x60;
         task->bright += 0;     /* no change, but the listing stores it again */
-        task->mark = task->script + 7;
+        task->mark = task->draw_ptr + 7;
         task->flags |= 0x800000;
         if (before != task->cursor) {
             Sound_call(0x81, 1, 0);
@@ -1255,46 +1255,46 @@ void Moji_cmd_switch_draw(MenuEntry_80055CFC *task) {
     }
     task->bright += 0x80;
     task->entry++;
-    task->script += 7;
+    task->draw_ptr += 7;
 }
 
 /* Command 0xAE, draw pass: full brightness if the variable holds the given value, dim otherwise,
    to mark the setting in use. */
 void Moji_cmd_var_bright_draw(MOJI_TASK *task) {
-    u8 *script = task->script;
+    u8 *script = task->draw_ptr;
     if (Moji_var_tbl[script[1]][0] != script[2]) {
-        task->x78 = 0x40;
+        task->bright = 0x40;
     } else {
-        task->x78 = 0x80;
+        task->bright = 0x80;
     }
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 /* Command 0xAF, new line with its own height, read pass: counts the line. */
 s32 Moji_cmd_newline_by(MOJI_TASK *task) {
-    task->x3B += 1;
-    task->script2 += 2;
+    task->line_count += 1;
+    task->read_ptr += 2;
     return 1;
 }
 
 /* Command 0xAF, draw pass: new line, moving down by the number of pixels in the next byte. */
 void Moji_cmd_newline_by_draw(MOJI_TASK *task) {
-    task->x10 = task->x8;
-    task->x12 += task->script[1];
-    task->x3E = task->x70;
-    task->script += 2;
+    task->pen_x = task->left;
+    task->pen_y += task->draw_ptr[1];
+    task->color = task->base_color;
+    task->draw_ptr += 2;
 }
 
 /* Command 0xB0, draw pass: sets the brightness of the characters that follow. */
 void Moji_cmd_bright_draw(MOJI_TASK *task) {
-    task->x78 = task->script[1];
-    task->script += 2;
+    task->bright = task->draw_ptr[1];
+    task->draw_ptr += 2;
 }
 
 /* Command 0xB2: refills the player's life a little each frame and waits until it is full. */
 s32 Moji_cmd_life_fill(MOJI_TASK *task) {
     if (Pl_life_refill(1)) {
-        task->script2 += 1;
+        task->read_ptr += 1;
         return 1;
     }
     return 0;
@@ -1303,7 +1303,7 @@ s32 Moji_cmd_life_fill(MOJI_TASK *task) {
 /* Command 0xB3: refills the current weapon's ammunition each frame and waits until it is full. */
 s32 Moji_cmd_ammo_fill(MOJI_TASK *task) {
     if (Pl_ammo_refill(1)) {
-        task->script2 += 1;
+        task->read_ptr += 1;
         return 1;
     }
     return 0;
@@ -1313,7 +1313,7 @@ s32 Moji_cmd_ammo_fill(MOJI_TASK *task) {
    until it is whole; the scripts follow it with a message that says so. */
 s32 Moji_cmd_shield_repair(MOJI_TASK *task) {
     if (Pl_shield_repair_try(1)) {
-        task->script2 += 1;
+        task->read_ptr += 1;
         return 1;
     }
     return 0;
@@ -1332,34 +1332,34 @@ s32 Moji_cmd_shield_ammo_branch(MOJI_TASK* task) {
     ammoFull = Pl_ammo_refill(0);
     if (panelIdle == 0) {
         if (ammoFull == 0) {
-            entry = task->script2[1];
-            task->x4 = 5;
+            entry = task->read_ptr[1];
+            task->timer = 5;
         } else {
-            entry = task->script2[2];
-            task->x4 = 5;
+            entry = task->read_ptr[2];
+            task->timer = 5;
         }
     } else {
         if (ammoFull == 0) {
-            entry = task->script2[3];
-            task->x4 = 5;
+            entry = task->read_ptr[3];
+            task->timer = 5;
         } else {
-            entry = task->script2[4];
-            task->x4 = 5;
+            entry = task->read_ptr[4];
+            task->timer = 5;
         }
     }
     if (entry == 0xFF) {
-        task->script2 += 5;
+        task->read_ptr += 5;
     } else {
-        file = task->x44;
-        task->xC2 = entry;
+        file = task->file;
+        task->entry_no = entry;
         if (file != 0) {
-            task->script2 = task->x48 = file + ((u16*)file)[entry];
+            task->read_ptr = task->page_start = file + ((u16*)file)[entry];
         } else {
-            task->script2 = task->x48 = Moji_script_tbl[entry];
+            task->read_ptr = task->page_start = Moji_script_tbl[entry];
         }
-        task->x3E = 0;
-        task->x3C = 0;
-        task->x72 = 0;
+        task->color = 0;
+        task->page_color = 0;
+        task->choice_count = 0;
     }
     return 1;
 }
@@ -1372,85 +1372,85 @@ extern u8 Text_arg_item;
    text for that item as another task. */
 void Moji_cmd_shop_item_task_draw(MOJI_TASK *task) {
     if (Moji_shop_number == 0) {
-        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x71];
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->cursor];
     } else {
-        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x71] + 0x20;
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->cursor] + 0x20;
     }
     if (task->flags & 0x2000) {
-        u8 *file = task->x44;
+        u8 *file = task->file;
 
         if (file != 0) {
-            MojiTaskExec(task->script[1], file,
-                         (u8)(task->script[2] + Moji_list_items[Moji_list_top + (s8)task->x71]));
+            MojiTaskExec(task->draw_ptr[1], file,
+                         (u8)(task->draw_ptr[2] + Moji_list_items[Moji_list_top + (s8)task->cursor]));
         } else {
-            MojiTaskExec(task->script[1],
-                         Moji_script_tbl[task->script[2] + Moji_list_items[Moji_list_top + (s8)task->x71]],
+            MojiTaskExec(task->draw_ptr[1],
+                         Moji_script_tbl[task->draw_ptr[2] + Moji_list_items[Moji_list_top + (s8)task->cursor]],
                          0xFF);
         }
     }
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 /* Command 0xD6, draw pass: starts another text task on the entry whose number is the given one
    plus the menu cursor. */
 void Moji_cmd_cursor_task_draw(MOJI_TASK *task) {
-    u8 *file = task->x44;
+    u8 *file = task->file;
 
     if (file != 0) {
-        MojiTaskExec(task->script[1], file, (u8)(task->script[2] + task->x71));
+        MojiTaskExec(task->draw_ptr[1], file, (u8)(task->draw_ptr[2] + task->cursor));
     } else {
-        MojiTaskExec(task->script[1], Moji_script_tbl[task->script[2] + (s8)task->x71], 0xFF);
+        MojiTaskExec(task->draw_ptr[1], Moji_script_tbl[task->draw_ptr[2] + (s8)task->cursor], 0xFF);
     }
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 /* Command 0xDE, draw pass: as 0xD6, but adds the item number on the list row under the cursor. */
 void Moji_cmd_row_task_draw(MOJI_TASK *task) {
-    u8 *file = task->x44;
+    u8 *file = task->file;
 
     if (file != 0) {
-        MojiTaskExec(task->script[1], file,
-                     (u8)(task->script[2] + Moji_list_items[(s8)task->x71 + Moji_list_top]));
+        MojiTaskExec(task->draw_ptr[1], file,
+                     (u8)(task->draw_ptr[2] + Moji_list_items[(s8)task->cursor + Moji_list_top]));
     } else {
-        MojiTaskExec(task->script[1],
-                     Moji_script_tbl[task->script[2] + (s8)Moji_list_items[(s8)task->x71 + Moji_list_top]],
+        MojiTaskExec(task->draw_ptr[1],
+                     Moji_script_tbl[task->draw_ptr[2] + (s8)Moji_list_items[(s8)task->cursor + Moji_list_top]],
                      0xFF);
     }
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 /* Command 0xE3, draw pass: starts another task on the entry for the part in the player's list at
    0x454 under the cursor (entry = given number + part - 1). */
 void Moji_cmd_parts_list_task_draw(MOJI_TASK *task) {
-    u8 *file = task->x44;
+    u8 *file = task->file;
 
     if (file != 0) {
-        MojiTaskExec(task->script[1], file,
-                     (u8)(task->script[2] +
-                          Player_work.remap454[(s8)task->x71 + Moji_list_top] - 1));
+        MojiTaskExec(task->draw_ptr[1], file,
+                     (u8)(task->draw_ptr[2] +
+                          Player_work.remap454[(s8)task->cursor + Moji_list_top] - 1));
     } else {
-        MojiTaskExec(task->script[1],
-                     Moji_script_tbl[task->script[2] +
-                                Player_work.remap454[(s8)task->x71 + Moji_list_top] - 1],
+        MojiTaskExec(task->draw_ptr[1],
+                     Moji_script_tbl[task->draw_ptr[2] +
+                                Player_work.remap454[(s8)task->cursor + Moji_list_top] - 1],
                      0xFF);
     }
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 /* Command 0xE5, draw pass: as 0xE3, for the equipped part (player 0x450) of the slot under the
    cursor. */
 void Moji_cmd_part_slot_task_draw(MOJI_TASK *task) {
-    u8 *file = task->x44;
+    u8 *file = task->file;
 
     if (file != 0) {
-        MojiTaskExec(task->script[1], file,
-                     (u8)(task->script[2] + Player_work.remap450[(s8)task->x71] - 1));
+        MojiTaskExec(task->draw_ptr[1], file,
+                     (u8)(task->draw_ptr[2] + Player_work.remap450[(s8)task->cursor] - 1));
     } else {
-        MojiTaskExec(task->script[1],
-                     Moji_script_tbl[task->script[2] + Player_work.remap450[(s8)task->x71] - 1],
+        MojiTaskExec(task->draw_ptr[1],
+                     Moji_script_tbl[task->draw_ptr[2] + Player_work.remap450[(s8)task->cursor] - 1],
                      0xFF);
     }
-    task->script += 3;
+    task->draw_ptr += 3;
 }
 
 extern u8 Moji_list_row_entry;
@@ -1463,26 +1463,26 @@ s32 Moji_cmd_list_line(MOJI_TASK* task) {
     u32 flags;
     u8* next;
 
-    task->script2[5] = Moji_list_row_entry;
+    task->read_ptr[5] = Moji_list_row_entry;
     if (Moji_shop_number == 0) {
-        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x72];
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->choice_count];
     } else {
-        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->x72] + 0x20;
+        Text_arg_item = Moji_list_items[Moji_list_top + (s8)task->choice_count] + 0x20;
     }
-    count = task->x72 + 1;
+    count = task->choice_count + 1;
     flags = task->flags | 0x402000;
-    next = task->script2 + 3;
-    task->xBC = 0;
+    next = task->read_ptr + 3;
+    task->key_repeat = 0;
     task->flags = flags;
-    task->x72 = count;
-    task->script2 = next;
+    task->choice_count = count;
+    task->read_ptr = next;
     return 1;
 }
 
 typedef struct {
     u32 flags;      /* 0x00 */
     u8 pad04[0x10];
-    u8 *script;     /* 0x14 */
+    u8 *draw_ptr;     /* 0x14 */
     u8 pad18[0x2C];
     u8 *base;       /* 0x44: the script file, or none */
     u8 pad48[0x29];
@@ -1507,7 +1507,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
     s16 before;
     s32 cancelled;
 
-    task->script[3] = 0xED;
+    task->draw_ptr[3] = 0xED;
     task->bright = 0;
     cancelled = 0;
     if (task->cursor == task->entry) {
@@ -1520,7 +1520,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
                     task->padPressed = 0;
                     Sound_call(0x83, 1, 0);
                 } else if (task->padPressed & 0x10) {
-                    task->cursor = task->script[2] >> 4;
+                    task->cursor = task->draw_ptr[2] >> 4;
                     task->repeat = 0;
                     if ((u32)Moji_list_count >= 6 && before == task->cursor && Moji_list_top != 0) {
                         Sound_call(0x81, 1, 0);
@@ -1528,7 +1528,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
                     }
                 } else if ((*(s32 *)&task->padHeld & 0x100010) == 0x10) {
                     if (task->repeat > 0xC) {
-                        task->cursor = task->script[2] >> 4;
+                        task->cursor = task->draw_ptr[2] >> 4;
                         task->repeat = 0xC;
                         if ((u32)Moji_list_count >= 6 && before == task->cursor && Moji_list_top != 0) {
                             Sound_call(0x81, 1, 0);
@@ -1538,7 +1538,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
                         task->repeat++;
                     }
                 } else if (task->padPressed & 0x40) {
-                    task->cursor = task->script[2] & 0xF;
+                    task->cursor = task->draw_ptr[2] & 0xF;
                     task->repeat = 0;
                     if ((u32)Moji_list_count >= 6 && before == task->cursor &&
                         Moji_list_top < (u32)Moji_list_count - 5) {
@@ -1547,7 +1547,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
                     }
                 } else if ((*(s32 *)&task->padHeld & 0x400040) == 0x40) {
                     if (task->repeat > 0xC) {
-                        task->cursor = task->script[2] & 0xF;
+                        task->cursor = task->draw_ptr[2] & 0xF;
                         task->repeat = 0xC;
                         if ((u32)Moji_list_count >= 6 && before == task->cursor &&
                             Moji_list_top < (u32)Moji_list_count - 5) {
@@ -1558,28 +1558,28 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
                         task->repeat++;
                     }
                 } else if (task->padPressed & 0x80) {
-                    task->cursor = task->script[1] >> 4;
+                    task->cursor = task->draw_ptr[1] >> 4;
                     task->repeat = 0;
                 } else if ((*(s32 *)&task->padHeld & 0x800080) == 0x80) {
                     if (task->repeat > 0xC) {
-                        task->cursor = task->script[1] >> 4;
+                        task->cursor = task->draw_ptr[1] >> 4;
                         task->repeat = 0xC;
                     } else {
                         task->repeat++;
                     }
                 } else if (task->padPressed & 0x20) {
-                    task->cursor = task->script[1] & 0xF;
+                    task->cursor = task->draw_ptr[1] & 0xF;
                     task->repeat = 0;
                 } else if ((*(s32 *)&task->padHeld & 0x200020) == 0x20) {
                     if (task->repeat > 0xC) {
-                        task->cursor = task->script[1] & 0xF;
+                        task->cursor = task->draw_ptr[1] & 0xF;
                         task->repeat = 0xC;
                     } else {
                         task->repeat++;
                     }
                 }
             }
-            task->mark = task->script + 3;
+            task->mark = task->draw_ptr + 3;
             task->flags |= 0x800000;
             if (before != task->cursor) {
                 Sound_call(0x81, 1, 0);
@@ -1601,7 +1601,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
         }
         if (task->cursor == task->entry) {
             task->bright += 0x30;
-            task->script[3] = 0x60;
+            task->draw_ptr[3] = 0x60;
         }
     }
     if (Moji_shop_number == 0) {
@@ -1609,10 +1609,10 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
     } else {
         Text_arg_item = Moji_list_items[Moji_list_top + task->entry] + 0x20;
     }
-    task->script[5] = Moji_list_row_entry;
+    task->draw_ptr[5] = Moji_list_row_entry;
     task->bright += 0x50;
     task->entry++;
-    task->script += 3;
+    task->draw_ptr += 3;
     if (cancelled) {
         if (task->base != 0) {
             MojiTaskExec(Moji_list_exit_task, task->base, Moji_list_exit_entry);
@@ -1624,7 +1624,7 @@ void Moji_cmd_list_line_draw(MenuEntry_80056820 *task) {
 
 /* Text command: fills the list with the shop's items on sale and not yet bought (or, when
    selling, bought items) and sets the two prices that rise. Up to four lines jumps to the
-   script entry for that count; none jumps to entry script2[2]. An item is 0x20 * shop + row. */
+   script entry for that count; none jumps to entry read_ptr[2]. An item is 0x20 * shop + row. */
 s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
     extern u8 Sce_flag[];
     extern u16 Moji_shop_flag_tbl[];    /* stock_flag "stock_bits" flag of each shop */
@@ -1649,10 +1649,10 @@ s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
     } else {
         Moji_shop_price_tbl[0x23] = Moji_shop_price_tbl[0x85 - (0xA0 - ((PLAYER_WORK *)&Player_work)->life_max) / 16];
     }
-    if (Game_work.x7D >= 0x12) {
+    if (Game_work.canteen_max >= 0x12) {
         Moji_shop_price_tbl[0x25] = Moji_shop_price_tbl[0x93];
     } else {
-        Moji_shop_price_tbl[0x25] = Moji_shop_price_tbl[0x82 + Game_work.x7D];
+        Moji_shop_price_tbl[0x25] = Moji_shop_price_tbl[0x82 + Game_work.canteen_max];
     }
     for (i = 0; i < Moji_shop_item_count_tbl[Moji_shop_number]; i++) {
         if (!Sce_flag_test(0x2EE)) {
@@ -1666,7 +1666,7 @@ s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
                         Moji_list_count++;
                     }
                 } else if (i == 5) {
-                    if (Game_work.x7D != 0 && Game_work.x7D < 0x63) {
+                    if (Game_work.canteen_max != 0 && Game_work.canteen_max < 0x63) {
                         Moji_list_items[Moji_list_count] = i;
                         Moji_list_count++;
                     }
@@ -1690,39 +1690,39 @@ s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
     }
     if (Moji_list_count != 0) {
         if ((u32)Moji_list_count < 5) {
-            entry = (m->script2 - Moji_list_count)[7];
+            entry = (m->read_ptr - Moji_list_count)[7];
             if (entry == 0xFF) {
-                m->script2 += 7;
+                m->read_ptr += 7;
             } else {
-                base = m->x44;
-                m->xC2 = entry;
+                base = m->file;
+                m->entry_no = entry;
                 if (base != 0) {
-                    m->script2 = m->x48 = base + ((u16 *)base)[entry];
+                    m->read_ptr = m->page_start = base + ((u16 *)base)[entry];
                 } else {
-                    m->script2 = m->x48 = Moji_script_tbl[entry];
+                    m->read_ptr = m->page_start = Moji_script_tbl[entry];
                 }
-                m->x3E = 0;
-                m->x3C = 0;
-                m->x72 = 0;
+                m->color = 0;
+                m->page_color = 0;
+                m->choice_count = 0;
             }
         } else {
-            m->script2 += 7;
+            m->read_ptr += 7;
         }
     } else {
-        entry = m->script2[2];
+        entry = m->read_ptr[2];
         if (entry == 0xFF) {
-            m->script2 += 7;
+            m->read_ptr += 7;
         } else {
-            base = m->x44;
-            m->xC2 = entry;
+            base = m->file;
+            m->entry_no = entry;
             if (base != 0) {
-                m->script2 = m->x48 = base + ((u16 *)base)[entry];
+                m->read_ptr = m->page_start = base + ((u16 *)base)[entry];
             } else {
-                m->script2 = m->x48 = Moji_script_tbl[entry];
+                m->read_ptr = m->page_start = Moji_script_tbl[entry];
             }
-            m->x3E = 0;
-            m->x3C = 0;
-            m->x72 = 0;
+            m->color = 0;
+            m->page_color = 0;
+            m->choice_count = 0;
         }
     }
     return 1;
@@ -1731,15 +1731,15 @@ s32 Moji_cmd_shop_list_build(MOJI_TASK *m) {
 /* Text command: if the answer byte of Moji_flag equals its first argument, starts the text task of
    the second argument at the entry of the third (of this script file, else of the main table). */
 s32 Moji_cmd_answer_task_start(MOJI_TASK *m) {
-    u8 *s = m->script2;
+    u8 *s = m->read_ptr;
     u8 task = s[2];
     u8 entry = s[3];
     u8 key = s[1]; /* key/answer after task/entry: init order pins key=$a0, answer=$v1 */
     u8 answer = Moji_flag[0];
 
-    m->script2 = s + 4;
+    m->read_ptr = s + 4;
     if (answer == key) {
-        u8 *base = m->x44;
+        u8 *base = m->file;
         if (base != 0) {
             MojiTaskExec((s8)task, base, entry);
         } else {
@@ -1749,33 +1749,33 @@ s32 Moji_cmd_answer_task_start(MOJI_TASK *m) {
     return 1;
 }
 
-/* Text command (step pass of the money print): keeps the player's zenny in x40. */
+/* Text command (step pass of the money print): keeps the player's zenny in value. */
 s32 Moji_cmd_zenny(MOJI_TASK *m) {
     s32 zenny = Game_work.zennyCount;
-    m->script2 += 1;
-    m->x40 = zenny;
+    m->read_ptr += 1;
+    m->value = zenny;
     return 1;
 }
 
 /* Draw pass of the money print: writes the zenny as digit characters into the script bytes
    that follow. */
 void Moji_cmd_zenny_draw(MOJI_TASK *m) {
-    m->x40 = Game_work.zennyCount;
-    Text_number_write(0, m->x40, m->script += 1);
+    m->value = Game_work.zennyCount;
+    Text_number_write(0, m->value, m->draw_ptr += 1);
 }
 
 /* Text command: if the variable numbered by its first argument (table Moji_var_tbl) has the given
    value, starts a text task at the given entry. */
 s32 Moji_cmd_var_task_start(MOJI_TASK *m) {
-    u8 *s = m->script2;
+    u8 *s = m->read_ptr;
     u8 setting = s[1];
     u8 value = s[2];
     u8 task = s[3];
     u8 entry = s[4];
 
-    m->script2 = s + 5;
+    m->read_ptr = s + 5;
     if (*Moji_var_tbl[setting] == value) {
-        u8 *base = m->x44;
+        u8 *base = m->file;
         if (base != 0) {
             MojiTaskExec((s8)task, base, entry);
         } else {
@@ -1788,13 +1788,13 @@ s32 Moji_cmd_var_task_start(MOJI_TASK *m) {
 /* Text command: takes the item of the highlighted list row (plus a shop offset from the
    script) as the one being traded and notes whether the player cannot afford it (buying only). */
 s32 Moji_cmd_shop_item_pick(MOJI_TASK *m) {
-    Moji_shop_item = Moji_list_items[Moji_list_top + (s8)m->x71] + m->script2[1];
+    Moji_shop_item = Moji_list_items[Moji_list_top + (s8)m->cursor] + m->read_ptr[1];
     if (Sce_flag_test(0x2EE) == 0 && Game_money_short_check(-Moji_shop_price_tbl[Moji_shop_item])) {
         Shop_money_short = 1;
     } else {
         Shop_money_short = 0;
     }
-    m->script2 += 2;
+    m->read_ptr += 2;
     return 1;
 }
 
@@ -1815,15 +1815,15 @@ s32 Moji_cmd_shop_trade(MOJI_TASK* m) {
             ((PLAYER_WORK *)&Player_work)->life = ((PLAYER_WORK *)&Player_work)->life_max += 0x10;
             Pl_life_refill(1);
         } else if (Moji_shop_item == 0x24) {
-            Game_work.x7C = 3;
-            Game_work.x7D = 3;
+            Game_work.canteen = 3;
+            Game_work.canteen_max = 3;
         } else if (Moji_shop_item == 0x25) {
-            u8* p = &Game_work.x7D;
-            Game_work.x7C = ++*p;
+            u8* p = &Game_work.canteen_max;
+            Game_work.canteen = ++*p;
         }
         Sce_flag_on(Moji_shop_item | 0x500);
     }
-    m->script2 += 1;
+    m->read_ptr += 1;
     return 1;
 }
 
@@ -1833,28 +1833,28 @@ s32 Moji_cmd_jump(MOJI_TASK* m) {
     u8 entry;
     u8* base;
 
-    if (m->script2[0] == 0xD5) {
-        entry = m->script2[rand() % m->script2[1] + 2];
+    if (m->read_ptr[0] == 0xD5) {
+        entry = m->read_ptr[rand() % m->read_ptr[1] + 2];
     } else {
-        entry = m->script2[2];
+        entry = m->read_ptr[2];
     }
     if (entry == 0xFF) {
-        if (m->script2[0] == 0xD5) {
-            m->script2 += m->script2[1] + 2;
+        if (m->read_ptr[0] == 0xD5) {
+            m->read_ptr += m->read_ptr[1] + 2;
         } else {
-            m->script2 += 3;
+            m->read_ptr += 3;
         }
     } else {
-        base = m->x44;
-        m->xC2 = entry;
+        base = m->file;
+        m->entry_no = entry;
         if (base != 0) {
-            m->script2 = m->x48 = base + ((u16*)base)[entry];
+            m->read_ptr = m->page_start = base + ((u16*)base)[entry];
         } else {
-            m->script2 = m->x48 = Moji_script_tbl[entry];
+            m->read_ptr = m->page_start = Moji_script_tbl[entry];
         }
-        m->x3E = 0;
-        m->x3C = 0;
-        m->x72 = 0;
+        m->color = 0;
+        m->page_color = 0;
+        m->choice_count = 0;
     }
     return 1;
 }
@@ -1862,11 +1862,11 @@ s32 Moji_cmd_jump(MOJI_TASK* m) {
 /* Draw pass of the jump: steps over the command's bytes (length varies for the random form
    0xD5). */
 void Moji_cmd_jump_draw(MOJI_TASK *m) {
-    u8 *p = m->script;
+    u8 *p = m->draw_ptr;
     if (p[0] == 0xD5) {
-        m->script = p + (p[1] + 2);
+        m->draw_ptr = p + (p[1] + 2);
     } else {
-        m->script = p + 3;
+        m->draw_ptr = p + 3;
     }
 }
 
@@ -1877,22 +1877,22 @@ extern u16 Moji_shop1_price_tbl[];
 s32 Moji_cmd_price_draw(MOJI_TASK* m) {
     if (Sce_flag_test(0x2EE)) {
         if (Moji_shop_number == 0) {
-            Text_number_write(0, Moji_shop_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->x73]] >> 2,
-                          m->script + 1);
+            Text_number_write(0, Moji_shop_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->choice_drawn]] >> 2,
+                          m->draw_ptr + 1);
         } else {
-            Text_number_write(0, Moji_shop1_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->x73]] >> 2,
-                          m->script + 1);
+            Text_number_write(0, Moji_shop1_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->choice_drawn]] >> 2,
+                          m->draw_ptr + 1);
         }
     } else {
         if (Moji_shop_number == 0) {
-            Text_number_write(0, Moji_shop_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->x73]],
-                          m->script + 1);
+            Text_number_write(0, Moji_shop_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->choice_drawn]],
+                          m->draw_ptr + 1);
         } else {
-            Text_number_write(0, Moji_shop1_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->x73]],
-                          m->script + 1);
+            Text_number_write(0, Moji_shop1_price_tbl[(u8)Moji_list_items_from_1[Moji_list_top + (s8)m->choice_drawn]],
+                          m->draw_ptr + 1);
         }
     }
-    m->script += 1;
+    m->draw_ptr += 1;
 }
 
 extern u8 Text_arg_item;
@@ -1901,44 +1901,44 @@ extern u8 *Moji_item_name_tbl[];
 /* Text command: calls the name string of the message's item (Text_arg_item), returning after this
    byte. */
 s32 Moji_cmd_item_name_call(MOJI_TASK *m) {
-    m->stack2[m->xC0++] = m->script2 + 1;
-    m->script2 = Moji_item_name_tbl[Text_arg_item];
+    m->read_stack[m->read_depth++] = m->read_ptr + 1;
+    m->read_ptr = Moji_item_name_tbl[Text_arg_item];
     return 1;
 }
 
 /* Draw pass of the item name call. */
 void Moji_cmd_item_name_call_draw(MOJI_TASK *m) {
-    m->stack[m->xBE++] = m->script + 1;
-    m->script = Moji_item_name_tbl[Text_arg_item];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 1;
+    m->draw_ptr = Moji_item_name_tbl[Text_arg_item];
 }
 
-/* Text command: branches on whether the Energy Canteen's charges (Game_work 0x7C) are at its
-   capacity (0x7D): first entry if full, second if not. */
+/* Text command: branches on whether the Energy Canteen's charges (Game_work.canteen) are at its
+   capacity: first entry if full, second if not. */
 s32 Moji_cmd_canteen_full_branch(MOJI_TASK *m) {
     u8 entry;
     u8 *base;
     u8 *p;
 
-    if (*(u8 *)((u8 *)&Game_work + 0x7D) == *(u8 *)((u8 *)&Game_work + 0x7C)) {
-        entry = m->script2[1];
+    if (Game_work.canteen_max == Game_work.canteen) {
+        entry = m->read_ptr[1];
     } else {
-        entry = m->script2[2];
+        entry = m->read_ptr[2];
     }
     if (entry == 0xFF) {
-        m->script2 += 3;
+        m->read_ptr += 3;
     } else {
-        m->xC2 = entry;
-        base = m->x44;
+        m->entry_no = entry;
+        base = m->file;
         if (base != 0) {
             p = base + ((u16 *)base)[entry];
         } else {
             p = Moji_script_tbl[entry];
         }
-        m->x48 = p;
-        m->script2 = p;
-        m->x3E = 0;
-        m->x3C = 0;
-        m->x72 = 0;
+        m->page_start = p;
+        m->read_ptr = p;
+        m->color = 0;
+        m->page_color = 0;
+        m->choice_count = 0;
     }
     return 1;
 }
@@ -1950,26 +1950,26 @@ s32 Moji_cmd_canteen_price_branch(MOJI_TASK* m) {
     u8 entry;
     u8* base;
 
-    if (Game_money_short_check(-((Game_work.x7D - Game_work.x7C) * 10)) == 0) {
-        entry = m->script2[1];
-    } else if ((s16)Game_work.x60 >= 0x80 && Game_money_short_check(-1) == 0) {
-        entry = m->script2[3];
+    if (Game_money_short_check(-((Game_work.canteen_max - Game_work.canteen) * 10)) == 0) {
+        entry = m->read_ptr[1];
+    } else if ((s16)Game_work.karma >= 0x80 && Game_money_short_check(-1) == 0) {
+        entry = m->read_ptr[3];
     } else {
-        entry = m->script2[2];
+        entry = m->read_ptr[2];
     }
     if (entry == 0xFF) {
-        m->script2 += 4;
+        m->read_ptr += 4;
     } else {
-        base = m->x44;
-        m->xC2 = entry;
+        base = m->file;
+        m->entry_no = entry;
         if (base != 0) {
-            m->script2 = m->x48 = base + ((u16*)base)[entry];
+            m->read_ptr = m->page_start = base + ((u16*)base)[entry];
         } else {
-            m->script2 = m->x48 = Moji_script_tbl[entry];
+            m->read_ptr = m->page_start = Moji_script_tbl[entry];
         }
-        m->x3E = 0;
-        m->x3C = 0;
-        m->x72 = 0;
+        m->color = 0;
+        m->page_color = 0;
+        m->choice_count = 0;
     }
     return 1;
 }
@@ -1982,73 +1982,73 @@ s32 Moji_cmd_canteen_pay(MOJI_TASK *m) {
     s32 v;
     s32 d; /* distinct local for the delta: reusing `v` mirrors $v0/$v1 */
 
-    if (m->script2[1] == 0) {
-        d = Game_work.x7D - Game_work.x7C;
+    if (m->read_ptr[1] == 0) {
+        d = Game_work.canteen_max - Game_work.canteen;
         Game_money_add(-(d * 10), 0, 0);
-        v = Game_work.x7D;
+        v = Game_work.canteen_max;
     } else {
         Game_money_add(-Game_work.zennyCount, 0, 0);
-        v = Game_work.x7D;
+        v = Game_work.canteen_max;
     }
-    Game_work.x7C = v;
-    m->script2 += 2;
+    Game_work.canteen = v;
+    m->read_ptr += 2;
     return 1;
 }
 
 /* Draw pass: writes the price of filling the canteen into the script text. */
 void Moji_cmd_canteen_price_draw(MOJI_TASK *m) {
-    Text_number_write(1, (Game_work.x7D - Game_work.x7C) * 10, m->script += 1);
+    Text_number_write(1, (Game_work.canteen_max - Game_work.canteen) * 10, m->draw_ptr += 1);
 }
 
 /* Text command: gives the message's item (sets its owned flag) and calls its name string. */
 s32 Moji_cmd_item_give(MOJI_TASK *m) {
-    m->stack2[m->xC0++] = m->script2 + 1;
+    m->read_stack[m->read_depth++] = m->read_ptr + 1;
     Sce_flag_on(Text_arg_item | 0x500);
-    m->script2 = Moji_item_name_tbl[Text_arg_item];
+    m->read_ptr = Moji_item_name_tbl[Text_arg_item];
     return 1;
 }
 
 /* Draw pass of the item gift: calls the same name string. */
 void Moji_cmd_item_give_draw(MOJI_TASK *m) {
-    m->stack[m->xBE++] = m->script + 1;
-    m->script = Moji_item_name_tbl[Text_arg_item];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 1;
+    m->draw_ptr = Moji_item_name_tbl[Text_arg_item];
 }
 
 /* Text command: calls the name string of the item numbered in the script. */
 s32 Moji_cmd_item_name_arg_call(MOJI_TASK *m) {
-    m->stack2[m->xC0++] = m->script2 + 2;
-    m->script2 = Moji_item_name_tbl[m->script2[1]];
+    m->read_stack[m->read_depth++] = m->read_ptr + 2;
+    m->read_ptr = Moji_item_name_tbl[m->read_ptr[1]];
     return 1;
 }
 
 /* Draw pass: calls the name string of the item numbered in the script. */
 void Moji_cmd_item_name_arg_call_draw(MOJI_TASK *m) {
-    m->stack[m->xBE++] = m->script + 2;
-    m->script = Moji_item_name_tbl[m->script[1]];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 2;
+    m->draw_ptr = Moji_item_name_tbl[m->draw_ptr[1]];
 }
 
 // Game_money_add is called for effect only, but declaring it s32 (its real
-// return type) keeps $v0 reserved across the call so script2 lands in $v1
+// return type) keeps $v0 reserved across the call so read_ptr lands in $v1
 // and the `return 1` fills the load-delay slot — matches the original.
 s32 Game_money_add(s32, s32, s32);
 
 /* Text command: pays the player the message's amount (Text_arg_money). */
 s32 Moji_cmd_amount_receive(MOJI_TASK *m) {
     Game_money_add(Text_arg_money, 0, 0);
-    m->script2 += 1;
+    m->read_ptr += 1;
     return 1;
 }
 
 /* Text command: takes the message's amount (Text_arg_money) from the player. */
 s32 Moji_cmd_amount_pay(MOJI_TASK *m) {
     Game_money_add(-Text_arg_money, 0, 0);
-    m->script2 += 1;
+    m->read_ptr += 1;
     return 1;
 }
 
 /* Draw pass: writes the message's amount into the script text. */
 s32 Moji_cmd_amount_draw(MOJI_TASK *m) {
-    return Text_number_write(1, Text_arg_money, m->script += 1);
+    return Text_number_write(1, Text_arg_money, m->draw_ptr += 1);
 }
 
 /* Text command: lists which of the eight places have their flag (0x318 to 0x31F) set, ends the list
@@ -2072,34 +2072,34 @@ s32 Moji_cmd_place_list_branch(MOJI_TASK *m) {
     }
     Moji_list_items[count] = 8;
 
-    entry = m->script2[count];
+    entry = m->read_ptr[count];
     if (entry == 0xFF) {
-        m->script2 += 9;
+        m->read_ptr += 9;
     } else {
-        m->xC2 = entry;
-        if (m->x44 != 0) {
-            m->script2 = m->x48 = m->x44 + *(u16 *)(m->x44 + entry * 2);
+        m->entry_no = entry;
+        if (m->file != 0) {
+            m->read_ptr = m->page_start = m->file + *(u16 *)(m->file + entry * 2);
         } else {
-            m->script2 = m->x48 = Moji_script_tbl[entry];
+            m->read_ptr = m->page_start = Moji_script_tbl[entry];
         }
-        m->x3E = 0;
-        m->x3C = 0;
-        m->x72 = 0;
+        m->color = 0;
+        m->page_color = 0;
+        m->choice_count = 0;
     }
     return 1;
 }
 
 /* Text command: calls the place name (table Moji_place_name_tbl) of the list row numbered in the script. */
 s32 Moji_cmd_place_name_call(MOJI_TASK *m) {
-    m->stack2[m->xC0++] = m->script2 + 2;
-    m->script2 = Moji_place_name_tbl[Moji_list_items[m->script2[1]]];
+    m->read_stack[m->read_depth++] = m->read_ptr + 2;
+    m->read_ptr = Moji_place_name_tbl[Moji_list_items[m->read_ptr[1]]];
     return 1;
 }
 
 /* Draw pass of the place name call. */
 void Moji_cmd_place_name_call_draw(MOJI_TASK *m) {
-    m->stack[m->xBE++] = m->script + 2;
-    m->script = Moji_place_name_tbl[Moji_list_items[m->script[1]]];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 2;
+    m->draw_ptr = Moji_place_name_tbl[Moji_list_items[m->draw_ptr[1]]];
 }
 
 extern u8 Moji_list_items[];
@@ -2111,7 +2111,7 @@ s32 Moji_cmd_answer_to_item(MOJI_TASK *m) {
     u32 hi = f & ~0xFF;
     *(u32*)Moji_flag = hi;
     *(u32*)Moji_flag = hi | Moji_list_items[f & 0xFF];
-    m->script2 += 1;
+    m->read_ptr += 1;
     return 1;
 }
 
@@ -2121,12 +2121,12 @@ s32 Moji_cmd_saved_name_put(MOJI_TASK *m) {
     u32 i; /* sltiu in the original */
 
     for (i = 0; i < 3; i++) {
-        /* the cast keeps &x84_tbl (GW+0x84) as the materialized base with
-           vals' +4 in the lhu offset; direct .x84_tbl[..].vals[i] folds the
+        /* the cast keeps &race_best (GW+0x84) as the materialized base with
+           name's +4 in the lhu offset; direct .race_best[..].name[i] folds the
            +4 into the symbol addend (different bytes) */
-        m->script2[i + 1] = ((GW84_ENTRY *)&Game_work.x84_tbl)[Text_arg_index].vals[i];
+        m->read_ptr[i + 1] = ((GW84_ENTRY *)&Game_work.race_best)[Text_arg_index].name[i];
     }
-    m->script2 += 1;
+    m->read_ptr += 1;
     return 1;
 }
 
@@ -2140,43 +2140,43 @@ void Text_number2_write(s32, u8*);
    a record's time, 2 a record as a two-digit number, 3 another two-digit number, 4 the fixed
    characters 00:00:00. */
 void Moji_cmd_value_draw(MOJI_TASK* m) {
-    s32 kind = m->script[1];
+    s32 kind = m->draw_ptr[1];
 
     if (kind == 0) {
-        Text_time_write(Text_arg_time, m->script + 3);
+        Text_time_write(Text_arg_time, m->draw_ptr + 3);
     } else if (kind == 1) {
-        Text_time_write(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 3);
+        Text_time_write(*(s32*)&Game_work.race_best[m->draw_ptr[2]], m->draw_ptr + 3);
     } else if (kind == 2) {
-        Text_number2_write(*(s32*)&Game_work.x84_tbl[m->script[2]], m->script + 8);
-        m->script[3] = 0xC6;
-        m->script[4] = 0xC6;
-        m->script[5] = 0xC6;
-        m->script[6] = 0xC6;
-        m->script[7] = 0xC6;
+        Text_number2_write(*(s32*)&Game_work.race_best[m->draw_ptr[2]], m->draw_ptr + 8);
+        m->draw_ptr[3] = 0xC6;
+        m->draw_ptr[4] = 0xC6;
+        m->draw_ptr[5] = 0xC6;
+        m->draw_ptr[6] = 0xC6;
+        m->draw_ptr[7] = 0xC6;
     } else if (kind == 3) {
-        Text_number2_write(Text_arg_count, m->script + 8);
-        m->script[3] = 0xC6;
-        m->script[4] = 0xC6;
-        m->script[5] = 0xC6;
-        m->script[6] = 0xC6;
-        m->script[7] = 0xC6;
+        Text_number2_write(Text_arg_count, m->draw_ptr + 8);
+        m->draw_ptr[3] = 0xC6;
+        m->draw_ptr[4] = 0xC6;
+        m->draw_ptr[5] = 0xC6;
+        m->draw_ptr[6] = 0xC6;
+        m->draw_ptr[7] = 0xC6;
     } else if (kind == 4) {
-        m->script[3] = Game_clear_time_text[0];
-        m->script[4] = Game_clear_time_text[1];
-        m->script[5] = Game_clear_time_text[2];
-        m->script[6] = Game_clear_time_text[3];
-        m->script[7] = Game_clear_time_text[4];
-        m->script[8] = Game_clear_time_text[5];
-        m->script[9] = Game_clear_time_text[6];
-        m->script[10] = Game_clear_time_text[7];
+        m->draw_ptr[3] = Game_clear_time_text[0];
+        m->draw_ptr[4] = Game_clear_time_text[1];
+        m->draw_ptr[5] = Game_clear_time_text[2];
+        m->draw_ptr[6] = Game_clear_time_text[3];
+        m->draw_ptr[7] = Game_clear_time_text[4];
+        m->draw_ptr[8] = Game_clear_time_text[5];
+        m->draw_ptr[9] = Game_clear_time_text[6];
+        m->draw_ptr[10] = Game_clear_time_text[7];
     }
-    m->script += 3;
+    m->draw_ptr += 3;
 }
 
 typedef struct {
     u32 flags;      /* 0x00 */
     u8 pad04[0x68];
-    u8* script2;    /* 0x6C */
+    u8* read_ptr;    /* 0x6C */
     u8 pad70;
     s8 cursor;      /* 0x71 */
     s8 length;      /* 0x72 */
@@ -2208,12 +2208,12 @@ u16 Moji_cmd_name_entry(NameEntry_80057FF8* m) {
         m->flags |= 0x1000000;
         m->repeat = 0;
         m->choice = 0;
-        m->length = m->script2[1];
+        m->length = m->read_ptr[1];
         m->cursor = m->blink = 0;
         Moji_name_blink_color = 0x60;
         Moji_name_blink_step = 2;
         for (i = 0; i < m->length; i++) {
-            (m->script2 - (m->length - i) * 3)[2] = Name_entry_glyph_tbl[0];
+            (m->read_ptr - (m->length - i) * 3)[2] = Name_entry_glyph_tbl[0];
         }
     }
     done = 0;
@@ -2225,15 +2225,15 @@ u16 Moji_cmd_name_entry(NameEntry_80057FF8* m) {
         m->cursor = cursor + 1;
         if (m->cursor >= m->length) {
             m->flags &= ~0x1000000;
-            entry = &((GW84_ENTRY*)&Game_work.x84_tbl)[Text_arg_index];
+            entry = &((GW84_ENTRY*)&Game_work.race_best)[Text_arg_index];
             for (i = 0; i < m->length; i++) {
-                entry->vals[i] =
-                    (m->script2 - (m->length - i) * 3)[2];
+                entry->name[i] =
+                    (m->read_ptr - (m->length - i) * 3)[2];
             }
             done = 1;
         } else {
             for (i = 0; i < 0x25; i++) {
-                if ((m->script2 - (m->length - m->cursor) * 3)[2] == Name_entry_glyph_tbl[i]) {
+                if ((m->read_ptr - (m->length - m->cursor) * 3)[2] == Name_entry_glyph_tbl[i]) {
                     break;
                 }
             }
@@ -2246,7 +2246,7 @@ u16 Moji_cmd_name_entry(NameEntry_80057FF8* m) {
         }
         Sound_call(0x83, 1, 0);
         for (i = 0; i < 0x25; i++) {
-            if ((m->script2 - (m->length - m->cursor) * 3)[2] == Name_entry_glyph_tbl[i]) {
+            if ((m->read_ptr - (m->length - m->cursor) * 3)[2] == Name_entry_glyph_tbl[i]) {
                 break;
             }
         }
@@ -2286,19 +2286,19 @@ u16 Moji_cmd_name_entry(NameEntry_80057FF8* m) {
     }
     if (done == 0) {
         for (i = 0; i < m->length; i++) {
-            (m->script2 - (m->length - i) * 3)[1] = 0x50;
+            (m->read_ptr - (m->length - i) * 3)[1] = 0x50;
         }
-        (m->script2 - (m->length - m->cursor) * 3)[2] = Name_entry_glyph_tbl[m->choice];
-        (m->script2 - (m->length - m->cursor) * 3)[1] = Moji_name_blink_color;
+        (m->read_ptr - (m->length - m->cursor) * 3)[2] = Name_entry_glyph_tbl[m->choice];
+        (m->read_ptr - (m->length - m->cursor) * 3)[1] = Moji_name_blink_color;
         Moji_name_blink_color += Moji_name_blink_step;
         if (Moji_name_blink_color == 0x90 || Moji_name_blink_color == 0x60) {
             Moji_name_blink_step = -Moji_name_blink_step;
         }
     } else {
         for (i = 0; i < m->length; i++) {
-            (m->script2 - (m->length - i) * 3)[1] = 0x80;
+            (m->read_ptr - (m->length - i) * 3)[1] = 0x80;
         }
-        m->script2 += 2;
+        m->read_ptr += 2;
     }
     m->flags |= 0x800000;
     return done;
@@ -2315,7 +2315,7 @@ extern u8 Moji_upgrade_none_text[];
    the menu's weapon: its level counted from 1, maxed, or no upgrades. Menu entry 0 is weapon 0,
    entry n is weapon n + 1. */
 s32 Moji_cmd_upgrade_label_put(MOJI_TASK* m) {
-    u8 slot = m->script2[1];
+    u8 slot = m->read_ptr[1];
     u16* row = Weapon_enhance_price_tbl[Text_arg_index][slot];
     s8* sel;
     u8* str;
@@ -2335,9 +2335,9 @@ s32 Moji_cmd_upgrade_label_put(MOJI_TASK* m) {
         str = Moji_upgrade_level_text;
     }
     for (i = 0; i < 8; i++) {
-        m->script2[i + 2] = str[i];
+        m->read_ptr[i + 2] = str[i];
     }
-    m->script2 += 2;
+    m->read_ptr += 2;
     return 1;
 }
 
@@ -2350,8 +2350,8 @@ s32 Moji_cmd_upgrade_call(MOJI_TASK* m) {
     u8 entry;
     u8* base;
 
-    m->stack2[m->xC0++] = m->script2 + 5;
-    slot = m->script2[1];
+    m->read_stack[m->read_depth++] = m->read_ptr + 5;
+    slot = m->read_ptr[1];
     row = Weapon_enhance_price_tbl[Text_arg_index][slot];
     if (Text_arg_index != 0) {
         sel = &((s8(*)[8])((u8*)&Player_work + 0x4FC))[Text_arg_index][slot];
@@ -2359,27 +2359,27 @@ s32 Moji_cmd_upgrade_call(MOJI_TASK* m) {
         sel = (s8*)((u8*)&Player_work + 0x4F4 + slot);
     }
     if (row[0] == 0) {
-        entry = m->script2[2];
+        entry = m->read_ptr[2];
         *(u32*)Moji_flag &= ~0x20000;
     } else if (row[*sel] == 0) {
-        entry = m->script2[3];
+        entry = m->read_ptr[3];
         *(u32*)Moji_flag &= ~0x20000;
     } else {
-        entry = m->script2[4];
+        entry = m->read_ptr[4];
         *(u32*)Moji_flag |= 0x20000;
     }
-    base = m->x44;
-    m->xC2 = entry;
-    m->script2 = base + ((u16*)base)[entry];
+    base = m->file;
+    m->entry_no = entry;
+    m->read_ptr = base + ((u16*)base)[entry];
     return 1;
 }
 
 /* Draw pass of the sub-string call: calls the entry the step pass left in xC2. */
 void Moji_cmd_upgrade_call_draw(MOJI_TASK *m) {
     u8 *base;
-    m->stack[m->xBE++] = m->script + 5;
-    base = m->x44;
-    m->script = base + *(u16*)(base + m->xC2 * 2);
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 5;
+    base = m->file;
+    m->draw_ptr = base + *(u16*)(base + m->entry_no * 2);
 }
 
 /* Text command 0xD7: step pass of one menu entry: counts it, locks the pad off the entries until
@@ -2387,13 +2387,13 @@ void Moji_cmd_upgrade_call_draw(MOJI_TASK *m) {
 s32 Moji_cmd_menu_choice(MOJI_TASK *m) {
     u32 f = m->flags | 0x400800; /* f-before-n order pins the lui pair order */
     s32 n = m - Moji_work;
-    u8 c = m->x72 + 1;
-    u8 *s = m->script2 + 5;
+    u8 c = m->choice_count + 1;
+    u8 *s = m->read_ptr + 5;
 
-    m->xBC = 0;
+    m->key_repeat = 0;
     m->flags = f;
-    m->x72 = c;
-    m->script2 = s;
+    m->choice_count = c;
+    m->read_ptr = s;
     Moji_flag3 &= ~(0x20000 << n);
     return 1;
 }
@@ -2401,7 +2401,7 @@ s32 Moji_cmd_menu_choice(MOJI_TASK *m) {
 typedef struct {
     u32 flags;      /* 0x00 */
     u8 pad04[0x10];
-    u8* script;     /* 0x14 */
+    u8 *draw_ptr;     /* 0x14 */
     u8 pad18[0x59];
     s8 cursor;      /* 0x71: highlighted entry */
     u8 pad72;
@@ -2420,48 +2420,48 @@ typedef struct {
 void Moji_cmd_menu_choice_draw(MenuEntry_800587F8* m) {
     s16 before;
 
-    m->script[5] = 0xED;
+    m->draw_ptr[5] = 0xED;
     m->bright = 0;
     if (m->cursor == m->entry && !(m->flags & 0xC00000)) {
         Moji_flag3 &= ~(0x20000 << ((MOJI_TASK*)m - Moji_work));
         before = m->cursor;
         if (!(Moji_work[0].flags & 0x80000000) && !(m->padPressed & 0x4000)) {
             if (m->padPressed & 0x10) {
-                m->cursor = m->script[1];
+                m->cursor = m->draw_ptr[1];
                 m->repeat = 0;
             } else if ((*(s32*)&m->padHeld & 0x100010) == 0x10) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[1];
+                    m->cursor = m->draw_ptr[1];
                     m->repeat = 0xC;
                 } else {
                     m->repeat++;
                 }
             } else if (m->padPressed & 0x40) {
-                m->cursor = m->script[2];
+                m->cursor = m->draw_ptr[2];
                 m->repeat = 0;
             } else if ((*(s32*)&m->padHeld & 0x400040) == 0x40) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[2];
+                    m->cursor = m->draw_ptr[2];
                     m->repeat = 0xC;
                 } else {
                     m->repeat++;
                 }
             } else if (m->padPressed & 0x80) {
-                m->cursor = m->script[3];
+                m->cursor = m->draw_ptr[3];
                 m->repeat = 0;
             } else if ((*(s32*)&m->padHeld & 0x800080) == 0x80) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[3];
+                    m->cursor = m->draw_ptr[3];
                     m->repeat = 0xC;
                 } else {
                     m->repeat++;
                 }
             } else if (m->padPressed & 0x20) {
-                m->cursor = m->script[4];
+                m->cursor = m->draw_ptr[4];
                 m->repeat = 0;
             } else if ((*(s32*)&m->padHeld & 0x200020) == 0x20) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[4];
+                    m->cursor = m->draw_ptr[4];
                     m->repeat = 0xC;
                 } else {
                     m->repeat++;
@@ -2469,12 +2469,12 @@ void Moji_cmd_menu_choice_draw(MenuEntry_800587F8* m) {
             }
         }
         if (!(*(u32*)Moji_flag & 0x20000)) {
-            m->script[5] = 0x60;
+            m->draw_ptr[5] = 0x60;
         } else {
-            m->script[5] = 0xED;
+            m->draw_ptr[5] = 0xED;
         }
         m->bright += 0x30;
-        m->mark = m->script + 5;
+        m->mark = m->draw_ptr + 5;
         m->flags |= 0x800000;
         if (before != m->cursor) {
             Sound_call(0x81, 1, 0);
@@ -2483,7 +2483,7 @@ void Moji_cmd_menu_choice_draw(MenuEntry_800587F8* m) {
     }
     m->bright += 0x50;
     m->entry++;
-    m->script += 5;
+    m->draw_ptr += 5;
 }
 
 /* Text command 0xD9: waits for confirm or cancel in a menu and leaves the answer in Moji_flag
@@ -2495,7 +2495,7 @@ s32 Moji_cmd_menu_choice_wait(MOJI_TASK* m) {
     if (!(m->flags & 0x1000000)) {
         m->flags |= 0x1000000;
         m->flags &= ~0x8000;
-        m->x4 = 5;
+        m->timer = 5;
     }
     m->flags &= ~0x400000;
     if (*(u32*)Moji_flag & 0x8000000) {
@@ -2503,58 +2503,58 @@ s32 Moji_cmd_menu_choice_wait(MOJI_TASK* m) {
     } else {
         *(u32*)Moji_flag &= ~0x20000;
     }
-    wait = m->x4;
+    wait = m->timer;
     if (wait <= 0) {
-        if (m->xBA & 0x4000) {
+        if (m->pad_pressed & 0x4000) {
             *(s32*)Moji_flag &= ~0xFF;
-            *(s32*)Moji_flag |= 0x40000000 | m->x71;
-        } else if (m->xBA & 0x1000) {
+            *(s32*)Moji_flag |= 0x40000000 | m->cursor;
+        } else if (m->pad_pressed & 0x1000) {
             *(u32*)Moji_flag &= ~0xFF;
-            *(u32*)Moji_flag |= 0x20000000 | ((m->x72 - 1) & 0xFF);
+            *(u32*)Moji_flag |= 0x20000000 | ((m->choice_count - 1) & 0xFF);
         }
     } else {
-        m->x4 = wait - 1;
+        m->timer = wait - 1;
     }
-    m->x78 = 0x80;
+    m->bright = 0x80;
     return 0;
 }
 
 /* Text command: sets the task's drawing layer (x3D). */
 s32 Moji_cmd_layer_set(MOJI_TASK *m) {
-    m->x3D = m->script2[1];
-    m->script2 += 2;
+    m->ot_index = m->read_ptr[1];
+    m->read_ptr += 2;
     return 1;
 }
 
 /* Text command: calls the weapon's name if its owned flag (0x4C0 + weapon, given in the script) is
    set, else an empty string. Flags index Moji_weapon_name_tbl directly, so the names start at row 0x4C0. */
 s32 Moji_cmd_weapon_name_call(MOJI_TASK *m) {
-    u16 sp = m->xC0;
-    m->xC0 = sp + 1;
-    m->stack2[sp] = m->script2 + 3;
-    if (Sce_flag_test((u16)Moji_read_u16(m->script2 + 1))) {
-        m->script2 = Moji_weapon_name_tbl[(u16)Moji_read_u16(m->script2 + 1)];
+    u16 sp = m->read_depth;
+    m->read_depth = sp + 1;
+    m->read_stack[sp] = m->read_ptr + 3;
+    if (Sce_flag_test((u16)Moji_read_u16(m->read_ptr + 1))) {
+        m->read_ptr = Moji_weapon_name_tbl[(u16)Moji_read_u16(m->read_ptr + 1)];
     } else {
-        m->script2 = Moji_empty_name;
+        m->read_ptr = Moji_empty_name;
     }
     return 1;
 }
 
 /* Draw pass of the weapon name call. */
 void Moji_cmd_weapon_name_call_draw(MOJI_TASK *m) {
-    m->stack[m->xBE++] = m->script + 3;
-    if (Sce_flag_test((u16)Moji_read_u16(m->script + 1))) {
-        m->script = Moji_weapon_name_tbl[(u16)Moji_read_u16(m->script + 1)];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 3;
+    if (Sce_flag_test((u16)Moji_read_u16(m->draw_ptr + 1))) {
+        m->draw_ptr = Moji_weapon_name_tbl[(u16)Moji_read_u16(m->draw_ptr + 1)];
     } else {
-        m->script = Moji_empty_name;
+        m->draw_ptr = Moji_empty_name;
     }
 }
 
 /* Draw pass: sets the writing position (x10, x12) from two numbers in the script. */
 void Moji_cmd_pos_set_draw(MOJI_TASK *m) {
-    m->x10 = Moji_read_u16(m->script + 1);
-    m->x12 = Moji_read_u16(m->script + 3);
-    m->script += 5;
+    m->pen_x = Moji_read_u16(m->draw_ptr + 1);
+    m->pen_y = Moji_read_u16(m->draw_ptr + 3);
+    m->draw_ptr += 5;
 }
 
 extern u8 Moji_list_items_last;
@@ -2570,7 +2570,7 @@ s32 Moji_cmd_list_clear(MOJI_TASK *m) {
     i = 0x7F;
     p = &Moji_list_items_last;
     Moji_list_top = 0;
-    m->script2 += 1;
+    m->read_ptr += 1;
     for (; i >= 0; i--) { *p-- = c; }
     return 1;
 }
@@ -2593,7 +2593,7 @@ void Moji_cmd_list_held_build_draw(MOJI_TASK *m) {
     for (i = Moji_list_count; i < 0x80; i++) {
         Moji_list_items[i] = 0xFF;
     }
-    m->script += 1;
+    m->draw_ptr += 1;
 }
 
 extern u8 Moji_list_marked_row;
@@ -2603,13 +2603,13 @@ extern u8 Moji_list_marked_row;
 s32 Moji_cmd_list_choice(MOJI_TASK *m) {
     u32 f = m->flags | 0x402800; /* f-before-n order pins the lui pair order */
     s32 n = m - Moji_work;
-    u8 c = m->x72 + 1;
-    u8 *s = m->script2 + 5;
+    u8 c = m->choice_count + 1;
+    u8 *s = m->read_ptr + 5;
 
-    m->xBC = 0;
+    m->key_repeat = 0;
     m->flags = f;
-    m->x72 = c;
-    m->script2 = s;
+    m->choice_count = c;
+    m->read_ptr = s;
     Moji_list_marked_row = 0xFF;
     Moji_flag3 &= ~(0x20000 << n);
     return 1;
@@ -2618,7 +2618,7 @@ s32 Moji_cmd_list_choice(MOJI_TASK *m) {
 typedef struct {
     u32 flags;      /* 0x00 */
     u8 pad04[0x10];
-    u8* script;     /* 0x14 */
+    u8 *draw_ptr;     /* 0x14 */
     u8 pad18[0x59];
     s8 cursor;      /* 0x71: highlighted entry */
     u8 pad72;
@@ -2639,10 +2639,10 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
     s32 mask;
 
     if (Moji_list_marked_row == m->entry + Moji_list_top && (Moji_frame_count & 1)) {
-        m->script[5] = 0x60;
+        m->draw_ptr[5] = 0x60;
         m->bright = 0x10;
     } else {
-        m->script[5] = 0xED;
+        m->draw_ptr[5] = 0xED;
         m->bright = 0;
     }
     if (m->cursor == m->entry && !(m->flags & 0xC00000)) {
@@ -2651,7 +2651,7 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
         before = m->cursor;
         if (!(m->padPressed & 0x4000)) {
             if (m->padPressed & 0x10) {
-                m->cursor = m->script[1];
+                m->cursor = m->draw_ptr[1];
                 m->repeat = 0;
                 if (before == m->cursor && Moji_list_top != 0) {
                     Moji_flag3 |= mask;
@@ -2660,7 +2660,7 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
                 }
             } else if ((*(s32*)&m->padHeld & 0x100010) == 0x10) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[1];
+                    m->cursor = m->draw_ptr[1];
                     m->repeat = 0xC;
                     if (before == m->cursor && Moji_list_top != 0) {
                         Moji_flag3 |= mask;
@@ -2671,7 +2671,7 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
                     m->repeat++;
                 }
             } else if (m->padPressed & 0x40) {
-                m->cursor = m->script[2];
+                m->cursor = m->draw_ptr[2];
                 m->repeat = 0;
                 if (before == m->cursor && Moji_list_top < Text_arg_index) {
                     Moji_flag3 |= mask;
@@ -2680,7 +2680,7 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
                 }
             } else if ((*(s32*)&m->padHeld & 0x400040) == 0x40) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[2];
+                    m->cursor = m->draw_ptr[2];
                     m->repeat = 0xC;
                     if (before == m->cursor && Moji_list_top < Text_arg_index) {
                         Moji_flag3 |= mask;
@@ -2691,30 +2691,30 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
                     m->repeat++;
                 }
             } else if (m->padPressed & 0x80) {
-                m->cursor = m->script[3];
+                m->cursor = m->draw_ptr[3];
                 m->repeat = 0;
             } else if ((*(s32*)&m->padHeld & 0x800080) == 0x80) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[3];
+                    m->cursor = m->draw_ptr[3];
                     m->repeat = 0xC;
                 } else {
                     m->repeat++;
                 }
             } else if (m->padPressed & 0x20) {
-                m->cursor = m->script[4];
+                m->cursor = m->draw_ptr[4];
                 m->repeat = 0;
             } else if ((*(s32*)&m->padHeld & 0x200020) == 0x20) {
                 if (m->repeat > 0xC) {
-                    m->cursor = m->script[4];
+                    m->cursor = m->draw_ptr[4];
                     m->repeat = 0xC;
                 } else {
                     m->repeat++;
                 }
             }
         }
-        m->script[5] = 0x60;
+        m->draw_ptr[5] = 0x60;
         m->bright = 0x30;
-        m->mark = m->script + 5;
+        m->mark = m->draw_ptr + 5;
         m->flags |= 0x800000;
         if (before != m->cursor) {
             Sound_call(0x81, 1, 0);
@@ -2723,7 +2723,7 @@ void Moji_cmd_list_choice_draw(MenuEntry_80058F18* m) {
     }
     m->bright += 0x50;
     m->entry++;
-    m->script += 5;
+    m->draw_ptr += 5;
 }
 
 /* Text command: waits for a confirm on a list of held items and answers with the entry number
@@ -2736,16 +2736,16 @@ s32 Moji_cmd_list_choice_wait(MOJI_TASK* m) {
     if (!(m->flags & 0x1000000)) {
         m->flags |= 0x1000000;
         m->flags &= ~0x8000;
-        m->x4 = 5;
+        m->timer = 5;
     }
     m->flags &= ~0x400000;
-    wait = m->x4;
+    wait = m->timer;
     if (wait <= 0) {
         Game_logo_kill(0);
         Game_logo_kill(1);
-        if (m->xBA & 0x4000) {
+        if (m->pad_pressed & 0x4000) {
             *(u32*)Moji_flag &= ~0xFF;
-            entry = Moji_list_items[Moji_list_top + (s8)m->x71];
+            entry = Moji_list_items[Moji_list_top + (s8)m->cursor];
             if (entry != 0xFF) {
                 *(u32*)Moji_flag |= 0x40000000 | ((entry + 0x40) & 0xFF);
             } else {
@@ -2762,29 +2762,29 @@ s32 Moji_cmd_list_choice_wait(MOJI_TASK* m) {
             }
         }
     } else {
-        m->x4 = wait - 1;
+        m->timer = wait - 1;
     }
-    entry = Moji_list_items[Moji_list_top + (s8)m->x71];
+    entry = Moji_list_items[Moji_list_top + (s8)m->cursor];
     if (entry != 0xFF) {
         Moji_flag3 = (entry + 0x40) & 0xFF;
     } else {
         Moji_flag3 = entry;
     }
-    m->x78 = 0x80;
+    m->bright = 0x80;
     return 0;
 }
 
 /* Text command: calls the name string (table Moji_row_name_tbl) of the list row given by x72. */
 s32 Moji_cmd_row_name_call(MOJI_TASK *m) {
-    m->stack2[m->xC0++] = m->script2 + 1;
-    m->script2 = Moji_row_name_tbl[Moji_list_items_from_1[Moji_list_top + m->x72]];
+    m->read_stack[m->read_depth++] = m->read_ptr + 1;
+    m->read_ptr = Moji_row_name_tbl[Moji_list_items_from_1[Moji_list_top + m->choice_count]];
     return 1;
 }
 
 /* Draw pass: calls the name string of the list row being drawn (x73). */
 void Moji_cmd_row_name_call_draw(MOJI_TASK *m) {
-    m->stack[m->xBE++] = m->script + 1;
-    m->script = Moji_row_name_tbl[Moji_list_items_from_1[Moji_list_top + m->x73]];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 1;
+    m->draw_ptr = Moji_row_name_tbl[Moji_list_items_from_1[Moji_list_top + m->choice_drawn]];
 }
 
 extern u8 *Moji_part_name_tbl[];
@@ -2795,41 +2795,41 @@ extern u8 *Moji_part_name_tbl[];
 s32 Moji_cmd_part_name_call(MOJI_TASK *m) {
     s32 part;
 
-    m->stack2[m->xC0++] = m->script2 + 3;
-    if (m->script2[1] != 0) {
-        part = (s8)Player_work.remap454[m->script2[2] + Moji_list_top];
+    m->read_stack[m->read_depth++] = m->read_ptr + 3;
+    if (m->read_ptr[1] != 0) {
+        part = (s8)Player_work.remap454[m->read_ptr[2] + Moji_list_top];
     } else {
-        m->script2[-1] = 0;
+        m->read_ptr[-1] = 0;
         if (*(u32 *)Moji_flag & 0x20000) {
-            if (m->script2[2] == (s8)m->x71) {
-                m->script2[-1] = 3;
+            if (m->read_ptr[2] == (s8)m->cursor) {
+                m->read_ptr[-1] = 3;
             }
         }
-        part = (s8)Player_work.remap450[m->script2[2]];
+        part = (s8)Player_work.remap450[m->read_ptr[2]];
     }
-    m->script2 = Moji_part_name_tbl[part];
+    m->read_ptr = Moji_part_name_tbl[part];
     return 1;
 }
 
 /* Draw pass of the part name call. Its colour test reads script[3], the command after it, where the
-   step pass reads script2[2], so it puts the chosen slot's colour back to 0 (a fault of the
+   step pass reads read_ptr[2], so it puts the chosen slot's colour back to 0 (a fault of the
    original: the colour lasts one frame). */
 void Moji_cmd_part_name_call_draw(MOJI_TASK *m) {
     s32 part;
 
-    m->stack[m->xBE++] = m->script + 3;
-    if (m->script[1] != 0) {
-        part = (s8)Player_work.remap454[m->script[2] + Moji_list_top];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 3;
+    if (m->draw_ptr[1] != 0) {
+        part = (s8)Player_work.remap454[m->draw_ptr[2] + Moji_list_top];
     } else {
-        m->script[-1] = 0;
+        m->draw_ptr[-1] = 0;
         if (*(u32 *)Moji_flag & 0x20000) {
-            if (m->script[3] == (s8)m->x71) {
-                m->script[-1] = 3;
+            if (m->draw_ptr[3] == (s8)m->cursor) {
+                m->draw_ptr[-1] = 3;
             }
         }
-        part = (s8)Player_work.remap450[m->script[2]];
+        part = (s8)Player_work.remap450[m->draw_ptr[2]];
     }
-    m->script = Moji_part_name_tbl[part];
+    m->draw_ptr = Moji_part_name_tbl[part];
 }
 
 /* Text command: waits in the equipped-parts menu; publishes the two parts under the cursors in
@@ -2840,32 +2840,32 @@ s32 Moji_cmd_part_slot_wait(MOJI_TASK* m) {
     if (!(m->flags & 0x1000000)) {
         m->flags |= 0x1000000;
         m->flags &= ~0x8000;
-        m->x4 = 5;
-        m->x71 = m->x79[0];
+        m->timer = 5;
+        m->cursor = m->saved_cursor[0];
     }
-    m->x78 = 0x80;
+    m->bright = 0x80;
     m->flags &= ~0x400000;
-    Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].x71];
+    Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].cursor];
     Moji_flag3 = Moji_flag3 |
-                 (Player_work.remap454[Moji_list_top + Moji_work[2].x79[0]] << 8) | 0x10000;
-    wait = m->x4;
+                 (Player_work.remap454[Moji_list_top + Moji_work[2].saved_cursor[0]] << 8) | 0x10000;
+    wait = m->timer;
     if (wait <= 0) {
-        if (*(u32*)&m->xB8 & 0x10080000) {
+        if (*(u32*)&m->pad_held & 0x10080000) {
             Sound_call(0x83, 1, 0);
             m->flags &= ~0x1000000;
-            m->x79[0] = m->x71;
-            MojiTaskExec(m->script2[3], m->x44, m->script2[4]);
+            m->saved_cursor[0] = m->cursor;
+            MojiTaskExec(m->read_ptr[3], m->file, m->read_ptr[4]);
             return 0;
         }
-        if (m->xBA & 0x4000) {
+        if (m->pad_pressed & 0x4000) {
             Sound_call(0x82, 1, 0);
             m->flags &= ~0x1000000;
-            MojiTaskExec(m->script2[1], m->x44, m->script2[2]);
+            MojiTaskExec(m->read_ptr[1], m->file, m->read_ptr[2]);
             *(u32*)Moji_flag |= 0x28000;
-            m->x79[0] = m->x71;
+            m->saved_cursor[0] = m->cursor;
         }
     } else {
-        m->x4 = wait - 1;
+        m->timer = wait - 1;
     }
     return 0;
 }
@@ -2885,43 +2885,43 @@ s32 Moji_cmd_part_equip_wait(MOJI_TASK* m) {
     if (!(m->flags & 0x1000000)) {
         m->flags |= 0x1000000;
         m->flags &= ~0x8000;
-        m->x4 = 5;
-        m->x71 = m->x79[0];
+        m->timer = 5;
+        m->cursor = m->saved_cursor[0];
     }
     m->flags &= ~0x400000;
-    Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].x71];
+    Moji_flag3 = Player_work.remap450[(s8)Moji_work[1].cursor];
     Moji_flag3 = Moji_flag3 |
-                 (Player_work.remap454[Moji_list_top + (s8)Moji_work[2].x71] << 8);
-    wait = m->x4;
+                 (Player_work.remap454[Moji_list_top + (s8)Moji_work[2].cursor] << 8);
+    wait = m->timer;
     if (wait <= 0) {
         Game_logo_kill(0);
         Game_logo_kill(1);
-        if (*(u32*)&m->xB8 & 0x10080000) {
+        if (*(u32*)&m->pad_held & 0x10080000) {
             Sound_call(0x83, 1, 0);
-            base = m->x44;
-            m->x79[0] = m->x71;
+            base = m->file;
+            m->saved_cursor[0] = m->cursor;
             m->flags &= ~0x1000000;
             *(u32*)Moji_flag &= 0xFFFD7FFF;
-            second = m->script2[4];
-            first = m->script2[3];
-            m->xC2 = second;
-            MojiTaskExec(m->script2[1], base, m->script2[2]);
+            second = m->read_ptr[4];
+            first = m->read_ptr[3];
+            m->entry_no = second;
+            MojiTaskExec(m->read_ptr[1], base, m->read_ptr[2]);
             MojiTaskExec(first, base, second);
-        } else if (m->xBA & 0x4000) {
+        } else if (m->pad_pressed & 0x4000) {
             Sound_call(0x82, 1, 0);
-            slot = &Player_work.remap454[(s8)m->x71 + Moji_list_top];
+            slot = &Player_work.remap454[(s8)m->cursor + Moji_list_top];
             part = *slot;
             *slot = Player_work.remap450[Sub_screen_parts_slot];
             Player_work.remap450[Sub_screen_parts_slot] = part;
             Sub_screen_rb_parts_set();
-            base = m->x44;
-            m->x79[0] = m->x71;
+            base = m->file;
+            m->saved_cursor[0] = m->cursor;
             m->flags &= ~0x1000000;
             *(u32*)Moji_flag &= 0xFFFD7FFF;
-            second = m->script2[4];
-            first = m->script2[3];
-            m->xC2 = second;
-            MojiTaskExec(m->script2[1], base, m->script2[2]);
+            second = m->read_ptr[4];
+            first = m->read_ptr[3];
+            m->entry_no = second;
+            MojiTaskExec(m->read_ptr[1], base, m->read_ptr[2]);
             MojiTaskExec(first, base, second);
         } else {
             if (Moji_list_top != 0 && Moji_list_top < Text_arg_index) {
@@ -2934,7 +2934,7 @@ s32 Moji_cmd_part_equip_wait(MOJI_TASK* m) {
             }
         }
     } else {
-        m->x4 = wait - 1;
+        m->timer = wait - 1;
     }
     return 0;
 }
@@ -2946,33 +2946,33 @@ s32 Moji_cmd_unpaid_list_branch(MOJI_TASK* m) {
     u8 entry;
     u8* base;
 
-    if (Sce_flag_test(0x23D) && *(s32*)&Game_work.x20[8] != 500) {
+    if (Sce_flag_test(0x23D) && Game_work.repair_paid[0] != 500) {
         Moji_list_items[n++] = 0;
     }
-    if (Sce_flag_test(0x23E) && *(s32*)&Game_work.x20[12] != 200) {
+    if (Sce_flag_test(0x23E) && Game_work.repair_paid[1] != 200) {
         Moji_list_items[n++] = 1;
     }
-    if (Sce_flag_test(0x23F) && *(s32*)&Game_work.x20[16] != 250) {
+    if (Sce_flag_test(0x23F) && Game_work.repair_paid[2] != 250) {
         Moji_list_items[n++] = 2;
     }
-    if (Sce_flag_test(0x240) && *(s32*)&Game_work.x20[20] != 200) {
+    if (Sce_flag_test(0x240) && Game_work.repair_paid[3] != 200) {
         Moji_list_items[n++] = 3;
     }
-    if (Game_work.x62[4] * 150 != *(s32*)&Game_work.x20[24]) {
+    if (Game_work.ruined_count[0] * 150 != Game_work.repair_pool[0]) {
         Moji_list_items[n++] = 5;
     }
-    if (Game_work.x62[5] * 180 != *(s32*)&Game_work.x20[28]) {
+    if (Game_work.ruined_count[1] * 180 != Game_work.repair_pool[1]) {
         Moji_list_items[n++] = 4;
     }
     Moji_list_items[n] = 6;
-    entry = m->script2[1] + 6;
+    entry = m->read_ptr[1] + 6;
     entry -= n;
-    m->xC2 = entry;
-    base = m->x44;
-    m->script2 = m->x48 = base + ((u16*)base)[entry];
-    m->x3E = 0;
-    m->x3C = 0;
-    m->x72 = 0;
+    m->entry_no = entry;
+    base = m->file;
+    m->read_ptr = m->page_start = base + ((u16*)base)[entry];
+    m->color = 0;
+    m->page_color = 0;
+    m->choice_count = 0;
     return 1;
 }
 
@@ -2981,36 +2981,36 @@ extern s32 Moji_payment_cost_tbl[];
 /* Text command: writes what is still owed for one listed payment into the text and calls the name
    of what it is for (table Moji_payment_name_tbl). */
 s32 Moji_cmd_unpaid_name_call(MOJI_TASK* m) {
-    s32 slot = m->script2[1];
+    s32 slot = m->read_ptr[1];
     u32 item = Moji_list_items[slot];
     s32 cost = Moji_payment_cost_tbl[item];
 
     if (item < 4) {
-        Text_number_write(0, cost - *(s32*)&Game_work.x20[8 + item * 4], m->script2 + 7);
+        Text_number_write(0, cost - Game_work.repair_paid[item], m->read_ptr + 7);
     } else {
         Text_number_write(0, *((u8*)&Game_work + 0x6B - item) * cost -
                              *(s32*)((u8*)&Game_work + 0x4C - item * 4),
-                      m->script2 + 7);
+                      m->read_ptr + 7);
     }
-    m->stack2[m->xC0++] = m->script2 + 2;
+    m->read_stack[m->read_depth++] = m->read_ptr + 2;
     do {
-        m->script2 = Moji_payment_name_tbl[Moji_list_items[slot]];
+        m->read_ptr = Moji_payment_name_tbl[Moji_list_items[slot]];
     } while (0);
     return 1;
 }
 
 /* Draw pass of the payment name call. */
 void Moji_cmd_unpaid_name_call_draw(MOJI_TASK *m) {
-    s32 i = m->script[1];
-    m->stack[m->xBE++] = m->script + 2;
-    m->script = Moji_payment_name_tbl[Moji_list_items[i]];
+    s32 i = m->draw_ptr[1];
+    m->draw_stack[m->draw_depth++] = m->draw_ptr + 2;
+    m->draw_ptr = Moji_payment_name_tbl[Moji_list_items[i]];
 }
 
 typedef struct {
     u32 flags;      /* 0x00 */
     s16 delay;      /* 0x04 */
     u8 pad06[0x66];
-    u8* script2;    /* 0x6C */
+    u8* read_ptr;    /* 0x6C */
     u8 pad70;
     s8 cursor;      /* 0x71 */
     s8 length;      /* 0x72 */
@@ -3041,14 +3041,14 @@ u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
         m->flags |= 0x1000000;
         m->repeat = 0;
         m->digit = 0;
-        m->length = m->script2[1];
+        m->length = m->read_ptr[1];
         m->blink = 0;
         m->cursor = 4;
         m->delay = 5;
         Moji_amount_blink_color = 0x60;
         Text_digit_blink_step = 2;
         for (i = 0; i < m->length; i++) {
-            (m->script2 - (m->length - i) * 3)[2] = Moji_digit_glyph_tbl[0];
+            (m->read_ptr - (m->length - i) * 3)[2] = Moji_digit_glyph_tbl[0];
         }
     }
     done = 0;
@@ -3074,7 +3074,7 @@ u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
             m->cursor = cursor + 1;
             if (m->cursor < m->length - 1) {
                 for (i = 0; i < 10; i++) {
-                    if ((m->script2 - (m->length - m->cursor) * 3)[2] == Moji_digit_glyph_tbl[i]) {
+                    if ((m->read_ptr - (m->length - m->cursor) * 3)[2] == Moji_digit_glyph_tbl[i]) {
                         break;
                     }
                 }
@@ -3089,7 +3089,7 @@ u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
             }
             Sound_call(0x83, 1, 0);
             for (i = 0; i < 10; i++) {
-                if ((m->script2 - (m->length - m->cursor) * 3)[2] == Moji_digit_glyph_tbl[i]) {
+                if ((m->read_ptr - (m->length - m->cursor) * 3)[2] == Moji_digit_glyph_tbl[i]) {
                     break;
                 }
             }
@@ -3130,10 +3130,10 @@ u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
     }
     if (done == 0) {
         for (i = 0; i < m->length; i++) {
-            (m->script2 - (m->length - i) * 3)[1] = 0x50;
+            (m->read_ptr - (m->length - i) * 3)[1] = 0x50;
         }
-        (m->script2 - (m->length - m->cursor) * 3)[2] = Moji_digit_glyph_tbl[m->digit];
-        (m->script2 - (m->length - m->cursor) * 3)[1] = Moji_amount_blink_color;
+        (m->read_ptr - (m->length - m->cursor) * 3)[2] = Moji_digit_glyph_tbl[m->digit];
+        (m->read_ptr - (m->length - m->cursor) * 3)[1] = Moji_amount_blink_color;
         Moji_amount_blink_color += Text_digit_blink_step;
         if (Moji_amount_blink_color == 0x90 || Moji_amount_blink_color == 0x60) {
             Text_digit_blink_step = -Text_digit_blink_step;
@@ -3141,7 +3141,7 @@ u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
         Text_amount_entered = 0;
         for (i = 0; i < m->length - 1; i++) {
             Text_amount_entered *= 10;
-            Text_amount_entered += (m->script2 - (m->length - i) * 3)[2] - Moji_digit_glyph_tbl[0];
+            Text_amount_entered += (m->read_ptr - (m->length - i) * 3)[2] - Moji_digit_glyph_tbl[0];
         }
         if (Game_money_short_check(-Text_arg_money)) {
             limit = Game_work.zennyCount;
@@ -3151,43 +3151,43 @@ u16 Moji_cmd_amount_entry(AmountEntry_80059E74* m) {
         if (Text_amount_entered > limit) {
             Text_number_write(2, limit, Moji_list_items);
             for (i = 0; i < m->length - 1; i++) {
-                (m->script2 - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
+                (m->read_ptr - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
             }
             Text_amount_entered = limit;
-            m->digit = (m->script2 - (m->length - m->cursor) * 3)[2] - Moji_digit_glyph_tbl[0];
+            m->digit = (m->read_ptr - (m->length - m->cursor) * 3)[2] - Moji_digit_glyph_tbl[0];
         }
     } else {
         Text_number_write(2, Text_amount_entered, Moji_list_items);
         for (i = 0; i < m->length - 1; i++) {
-            (m->script2 - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
+            (m->read_ptr - (m->length - i) * 3)[2] = Moji_list_items[i + 1];
         }
         for (i = 0; i < m->length; i++) {
-            (m->script2 - (m->length - i) * 3)[1] = 0x80;
+            (m->read_ptr - (m->length - i) * 3)[1] = 0x80;
         }
-        m->script2 += 2;
+        m->read_ptr += 2;
     }
     m->flags |= 0x800000;
     return done;
 }
 
-/* Command 0xEB: looks at Game_work 0x60 (thought to be the good/bad deeds meter). Inside the two
+/* Command 0xEB: looks at Game_work.karma (thought to be the good/bad deeds meter). Inside the two
    bounds it jumps to one script entry, outside to another; entry 0xFF means just go on. */
 s32 Moji_cmd_karma_branch(MOJI_TASK *m) {
     u8 entry;
     u8 *table;
 
-    if (m->script2[1] <= *(s16 *)((u8 *)&Game_work + 0x60) &&
-        *(s16 *)((u8 *)&Game_work + 0x60) <= m->script2[2]) {
-        entry = m->script2[3];
+    if (m->read_ptr[1] <= *(s16 *)&Game_work.karma &&
+        *(s16 *)&Game_work.karma <= m->read_ptr[2]) {
+        entry = m->read_ptr[3];
     } else {
-        entry = m->script2[4];
+        entry = m->read_ptr[4];
     }
     if (entry == 0xFF) {
-        m->script2 += 5;
+        m->read_ptr += 5;
     } else {
-        table = m->x44;
-        m->xC2 = entry;
-        m->x48 = m->script2 = table + ((u16 *)table)[entry];
+        table = m->file;
+        m->entry_no = entry;
+        m->page_start = m->read_ptr = table + ((u16 *)table)[entry];
     }
     return 1;
 }
@@ -3203,34 +3203,34 @@ s32 Moji_cmd_part_swap_wait(MOJI_TASK* m) {
     if (!(m->flags & 0x1000000)) {
         m->flags |= 0x1000000;
         m->flags &= ~0x8000;
-        m->x4 = 5;
-        m->x71 = m->x79[0];
+        m->timer = 5;
+        m->cursor = m->saved_cursor[0];
         Moji_list_marked_row = 0xFF;
     }
     m->flags &= ~0x400000;
-    delay = m->x4;
+    delay = m->timer;
     if (delay <= 0) {
         Game_logo_kill(0);
         Game_logo_kill(1);
-        if (*(u32*)&m->xB8 & 0x10080000) {
+        if (*(u32*)&m->pad_held & 0x10080000) {
             Sound_call(0x83, 1, 0);
-            m->x79[0] = m->x71;
+            m->saved_cursor[0] = m->cursor;
             m->flags &= ~0x1000000;
-            MojiTaskExec(m->script2[1], m->x44, m->script2[2]);
+            MojiTaskExec(m->read_ptr[1], m->file, m->read_ptr[2]);
             Moji_list_marked_row = 0xFF;
-        } else if (m->xBA & 0x4000) {
+        } else if (m->pad_pressed & 0x4000) {
             Sound_call(0x82, 1, 0);
             if (Moji_list_marked_row != 0xFF) {
                 list = Player_work.remap454;
-                slot = &list[(s8)m->x71 + Moji_list_top];
+                slot = &list[(s8)m->cursor + Moji_list_top];
                 held = *slot;
                 *slot = Player_work.remap454[Moji_list_marked_row];
                 Player_work.remap454[Moji_list_marked_row] = held;
                 Sub_screen_rb_parts_set();
-                m->x79[0] = m->x71;
+                m->saved_cursor[0] = m->cursor;
                 Moji_list_marked_row = 0xFF;
             } else {
-                Moji_list_marked_row = m->x71 + Moji_list_top;
+                Moji_list_marked_row = m->cursor + Moji_list_top;
             }
         } else {
             if (Moji_list_top != 0 && Moji_list_top < Text_arg_index) {
@@ -3243,15 +3243,15 @@ s32 Moji_cmd_part_swap_wait(MOJI_TASK* m) {
             }
         }
     } else {
-        m->x4 = delay - 1;
+        m->timer = delay - 1;
     }
     return 0;
 }
 
 /* Command 0xED, draw pass: a blank; moves the pen 12 pixels on. */
 void Moji_cmd_blank_draw(MOJI_TASK *m) {
-    m->x10 += 0xC;
-    m->script += 1;
+    m->pen_x += 0xC;
+    m->draw_ptr += 1;
 }
 
 #include "stage_moji_window.h"
@@ -3268,7 +3268,7 @@ void Moji_window_slide(MOJI_TASK* m) {
         w->flags |= 0x14000000;
         w->saved = w->flags & 0x8000000;
         w->flags |= 0x8000000;
-        margin = w->script2[2];
+        margin = w->read_ptr[2];
         w->state++;
         w->y0 = w->rows * 6;
         w->marginX = margin;
@@ -3296,7 +3296,7 @@ void Moji_window_slide(MOJI_TASK* m) {
             w->x2 = -w->marginX;
             w->flags |= 0x12000000;
             w->flags = (w->flags & 0xF7FFFFFF) | w->saved;
-            w->script2 += 3;
+            w->read_ptr += 3;
             w->y2 = w->marginY + w->rows * 12;
             w->x3 = w->marginX + w->cols * 12;
             w->y3 = w->marginY + w->rows * 12;
@@ -3323,7 +3323,7 @@ typedef struct {
     u8 pad0C[0x31];
     s8 layer;            /* 0x3D */
     u8 pad3E[0x2E];
-    u8* script2;         /* 0x6C */
+    u8* read_ptr;         /* 0x6C */
     u8 pad70[0xC];
     u8 kind;             /* 0x7C */
     u8 state;            /* 0x7D */
@@ -3346,8 +3346,8 @@ void Moji_window_show(MOJI_TASK* m) {
     case 0:
         w->flags |= 0x6000000;
         w->state += 2;
-        w->marginX = w->marginY = w->script2[2];
-        w->script2 += 3;
+        w->marginX = w->marginY = w->read_ptr[2];
+        w->read_ptr += 3;
         *(u32*)Moji_flag |= 0x200000;
         w->x0 = -w->marginX;
         w->y0 = -w->marginY;
@@ -3372,7 +3372,7 @@ typedef struct {
     u8 pad0C[0x31];
     s8 layer;            /* 0x3D */
     u8 pad3E[0x2E];
-    u8* script2;         /* 0x6C */
+    u8* read_ptr;         /* 0x6C */
     u8 pad70[0xC];
     u8 kind;             /* 0x7C */
     u8 state;            /* 0x7D */
@@ -3499,7 +3499,7 @@ void Moji_backdrop_fade(MOJI_TASK* m) {
         if (w->r == 0x80) {
             w->flags |= 0x12000000;
             w->flags = (w->flags & 0xF7FFFFFF) | w->saved;
-            w->script2 += 3;
+            w->read_ptr += 3;
             w->state++;
         }
         break;
@@ -3563,7 +3563,7 @@ typedef struct {
     u8 pad0C[0x31];
     s8 layer;            /* 0x3D */
     u8 pad3E[0x2E];
-    u8* script2;         /* 0x6C */
+    u8* read_ptr;         /* 0x6C */
     u8 pad70[0xC];
     u8 kind;             /* 0x7C */
     u8 state;            /* 0x7D */
@@ -3586,8 +3586,8 @@ void Moji_window_show2(MOJI_TASK* m) {
     case 0:
         w->flags |= 0x6000000;
         w->state += 2;
-        w->marginX = w->marginY = w->script2[2];
-        w->script2 += 3;
+        w->marginX = w->marginY = w->read_ptr[2];
+        w->read_ptr += 3;
         *(u32*)Moji_flag |= 0x200000;
         w->x0 = -w->marginX;
         w->y0 = -w->marginY;
@@ -3617,7 +3617,7 @@ void Moji_window_slide2(MOJI_TASK* m) {
         w->flags |= 0x14000000;
         w->saved = w->flags & 0x8000000;
         w->flags |= 0x8000000;
-        margin = w->script2[2];
+        margin = w->read_ptr[2];
         w->state++;
         w->y0 = w->rows * 6;
         w->marginX = margin;
@@ -3645,7 +3645,7 @@ void Moji_window_slide2(MOJI_TASK* m) {
             w->x2 = -w->marginX;
             w->flags |= 0x12000000;
             w->flags = (w->flags & 0xF7FFFFFF) | w->saved;
-            w->script2 += 3;
+            w->read_ptr += 3;
             w->y2 = w->marginY + w->rows * 12;
             w->x3 = w->marginX + w->cols * 12;
             w->y3 = w->marginY + w->rows * 12;
@@ -3669,12 +3669,12 @@ void Moji_window_slide2(MOJI_TASK* m) {
    menu saves (Card_menu_kind is 1), of kind 4 when it loads. */
 void Moji_window_card_draw(MOJI_TASK *m) {
     if (Card_menu_kind[0] == 1) {
-        m->x7C = 0;
+        m->window_kind = 0;
     } else {
-        m->x7C = 4;
+        m->window_kind = 4;
     }
     Moji_window_draw(m);
-    m->x7C = 7;
+    m->window_kind = 7;
 }
 
 #define setlen(p, _len) (((P_TAG*)(p))->len = (u8)(_len))

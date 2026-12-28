@@ -3,15 +3,13 @@
 #include "auto_draft.h"
 
 /* Keep these routines in link order. */
-/* Right arm, ordinary shot (weapons 0, 1, 2, 5, 6, 8, 10, 11), by the state at 0x178: asks for the shot
-   (bit 0x10 of 0x174) at the weapon's frame. For a weapon that repeats and has ammo, a key still held then cuts
-   the pose short and asks for the next shot (0x177 = 2). Weapon 0 also pushes the player back when its shot has
-   touched something (word 0x198). */
+/* Right arm, ordinary shot (weapons 0, 1, 2, 5, 6, 8, 10, 11), by arm_state: asks for the shot
+   (bit 0x10 of arm_flags) at the weapon's frame. For a weapon that repeats and has ammo, a key still held then cuts
+   the pose short and asks for the next shot (fire_pending = 2). Weapon 0 also pushes the player back when its shot has
+   touched something (weapon0_touch). */
 void Pl_arm_right_shoot(PLAYER_WORK *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042770;
-    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042770;
-    typedef struct { s16 max, ammo; u8 pad[4]; } Slot_80042770;
-    typedef struct { u8 pad[0x4F8]; Slot_80042770 slots[2]; } Actor_80042770;
+    typedef struct { u8 pad[0x83]; u8 aim_lock; } Game_80042770;
     extern Game_80042770 Game_work;
     extern Frames_80042770 Pl_arm_pose_tbl[];
     void Pl_anim_set();
@@ -42,7 +40,7 @@ void Pl_arm_right_shoot(PLAYER_WORK *actor) {
         break;
     case 2:
         actor->arm_flags &= 0xCF;
-        if (Pl_arm_pose_tbl[kind].burst != 0 && ((Actor_80042770 *)actor)->slots[kind].ammo > 0) {
+        if (Pl_arm_pose_tbl[kind].burst != 0 && actor->weapon_data[kind].ammo > 0) {
             frame = actor->anim2_start;
             if (frame != Pl_arm_pose_tbl[kind].fire + Weapon_repeat_get(actor, kind)) {
                 break;
@@ -71,8 +69,8 @@ void Pl_arm_right_shoot(PLAYER_WORK *actor) {
         break;
     }
     if (kind == 0) {
-        if (Game_work.flag == 0) {
-            if (M2C_FIELD(actor, s32 *, 0x198) != 0) {
+        if (Game_work.aim_lock == 0) {
+            if (actor->weapon0_touch != 0) {
                 actor->speed_x = -0x300;
             } else {
                 actor->speed_x += 0x80;
@@ -90,7 +88,7 @@ void Pl_arm_right_shoot(PLAYER_WORK *actor) {
 /* Right arm, weapon 3: one shot at its frame with a backward kick of 0x300 that eases by 0xE0 a frame. */
 void Weapon3_arm_shoot(PLAYER_WORK *actor) {
     typedef struct { u8 ready, fire, cool, pad[9]; } Frames_80042A40;
-    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042A40;
+    typedef struct { u8 pad[0x83]; u8 aim_lock; } Game_80042A40;
     extern Game_80042A40 Game_work;
     extern Frames_80042A40 Pl_arm_pose_tbl[];
     void Pl_move_by_heading();
@@ -103,7 +101,7 @@ void Weapon3_arm_shoot(PLAYER_WORK *actor) {
         if (actor->anim2_start == Pl_arm_pose_tbl[kind].ready) {
             actor->arm_state = state + 2;
             actor->arm_flags |= 0x10;
-            if (Game_work.flag != 1) {
+            if (Game_work.aim_lock != 1) {
                 goto kick;
             }
         }
@@ -134,13 +132,11 @@ void Weapon3_arm_shoot(PLAYER_WORK *actor) {
 }
 
 /* Right arm, weapons 4, 7, 12 and 13: holds the firing pose while the weapon key is held and there is ammo.
-   Weapon 12 also takes the push back and invincibility its program asks for at 0x44C. Calls
+   Weapon 12 also takes the push back and invincibility its program asks for in weapon12_flags. Calls
    Pl00_shot_enable_off while airborne. */
 void Pl_arm_right_hold(PLAYER_WORK *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042B58;
-    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042B58;
-    typedef struct { s16 max, ammo; u8 pad[4]; } Slot_80042B58;
-    typedef struct { u8 pad[0x4F8]; Slot_80042B58 slots[2]; } Actor_80042B58;
+    typedef struct { u8 pad[0x83]; u8 aim_lock; } Game_80042B58;
     extern Game_80042B58 Game_work;
     extern Frames_80042B58 Pl_arm_pose_tbl[];
     void Pl_anim_set();
@@ -165,7 +161,7 @@ void Pl_arm_right_hold(PLAYER_WORK *actor) {
             Pl_anim_set(actor, actor->anim_no, Pl_arm_pose_tbl[kind].fire);
             Pl_anim2_set(actor, actor->arm_flags & 3, actor->anim2_no, Pl_arm_pose_tbl[kind].fire);
         }
-        if ((pressed & actor->key_weapon_right) && ((Actor_80042B58 *)actor)->slots[kind].ammo > 0) {
+        if ((pressed & actor->key_weapon_right) && actor->weapon_data[kind].ammo > 0) {
             break;
         }
         actor->arm_state++;
@@ -186,15 +182,15 @@ void Pl_arm_right_hold(PLAYER_WORK *actor) {
         break;
     }
     if (kind == 0xC) {
-        if (Game_work.flag == 0) {
-            if (M2C_FIELD(actor, s8 *, 0x44C) != 0) {
-                if (M2C_FIELD(actor, s8 *, 0x44C) & 2) {
+        if (Game_work.aim_lock == 0) {
+            if ((s8)actor->weapon12_flags != 0) {
+                if ((s8)actor->weapon12_flags & 2) {
                     actor->speed_x = -0x280;
                 }
-                if (M2C_FIELD(actor, s8 *, 0x44C) & 1) {
+                if ((s8)actor->weapon12_flags & 1) {
                     actor->blink = -1;
                 }
-                M2C_FIELD(actor, u8 *, 0x44C) = 0;
+                actor->weapon12_flags = 0;
             }
             if (actor->act == 0 || actor->act == 4 || actor->act == 0xE) {
                 actor->speed_x += 0x80;
@@ -217,7 +213,7 @@ void Pl_arm_right_hold(PLAYER_WORK *actor) {
 /* Right arm, weapon 9: asks for the hit at its frame and steps the player forward before and after it. */
 void Weapon9_arm_swing(PLAYER_WORK *actor) {
     typedef struct { u8 ready, fire, cool, pad[9]; } Frames_80042DF8;
-    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042DF8;
+    typedef struct { u8 pad[0x83]; u8 aim_lock; } Game_80042DF8;
     extern Game_80042DF8 Game_work;
     extern Frames_80042DF8 Pl_arm_pose_tbl[];
     void Pl_move_by_heading();
@@ -230,7 +226,7 @@ void Weapon9_arm_swing(PLAYER_WORK *actor) {
             actor->arm_state = state + 1;
             actor->arm_flags |= 0x10;
         }
-        if (Game_work.flag == 1) {
+        if (Game_work.aim_lock == 1) {
             actor->speed_x = 0;
         } else {
             actor->speed_x = 0x90;
@@ -245,7 +241,7 @@ void Weapon9_arm_swing(PLAYER_WORK *actor) {
         break;
     case 2:
         if (actor->anim2_start >= Pl_arm_pose_tbl[kind].cool) {
-            if (Game_work.flag == 1) {
+            if (Game_work.aim_lock == 1) {
                 actor->speed_x = 0;
             } else {
                 actor->speed_x = 0x60;
@@ -264,12 +260,10 @@ void Weapon9_arm_swing(PLAYER_WORK *actor) {
     Pl_move_by_heading(actor, actor->speed_x, 0, 0);
 }
 
-/* The left arm's form of the ordinary shot: weapon at 0x171, request bit 0x20 and the left weapon key. */
+/* The left arm's form of the ordinary shot: weapon_left_no, request bit 0x20 and the left weapon key. */
 void Pl_arm_left_shoot(PLAYER_WORK *actor) {
     typedef struct { u8 ready, fire, cool, burst, pad[8]; } Frames_80042F78;
-    typedef struct { u8 pad[0x83]; u8 flag; } Game_80042F78;
-    typedef struct { s16 max, ammo; u8 pad[4]; } Slot_80042F78;
-    typedef struct { u8 pad[0x4F8]; Slot_80042F78 slots[2]; } Actor_80042F78;
+    typedef struct { u8 pad[0x83]; u8 aim_lock; } Game_80042F78;
     extern Game_80042F78 Game_work;
     extern Frames_80042F78 Pl_arm_pose_tbl[];
     void Pl_anim_set();
@@ -300,7 +294,7 @@ void Pl_arm_left_shoot(PLAYER_WORK *actor) {
         break;
     case 2:
         actor->arm_flags &= 0xCF;
-        if (Pl_arm_pose_tbl[kind].burst != 0 && ((Actor_80042F78 *)actor)->slots[kind].ammo > 0) {
+        if (Pl_arm_pose_tbl[kind].burst != 0 && actor->weapon_data[kind].ammo > 0) {
             frame = actor->anim2_start;
             if (frame != Pl_arm_pose_tbl[kind].fire + Weapon_repeat_get(actor, kind)) {
                 break;
@@ -329,9 +323,9 @@ void Pl_arm_left_shoot(PLAYER_WORK *actor) {
         break;
     }
     if (kind == 0) {
-        if (Game_work.flag == 0) {
-            if (M2C_FIELD(actor, s32 *, 0x198) != 0) {
-                M2C_FIELD(actor, s32 *, 0x198) = 0;
+        if (Game_work.aim_lock == 0) {
+            if (actor->weapon0_touch != 0) {
+                actor->weapon0_touch = 0;
                 actor->speed_x = -0x300;
             } else {
                 actor->speed_x += 0x80;

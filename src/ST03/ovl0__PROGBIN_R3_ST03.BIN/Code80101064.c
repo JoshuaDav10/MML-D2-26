@@ -14,9 +14,10 @@
  * src/ST03B/.../Code80101064.c is a mechanical copy of this file with the
  * ST03 -> ST03B path tokens substituted. Keep the two in sync.
  */
+/* The work of an area routine, as the routines here see it. */
 typedef struct EVE_WORK {
     u8  pad0[0x4];
-    u8  x4;       /* 0x04 - "already fired" latch, set to 0xFF */
+    u8  step;     /* 0x04 */
 } EVE_WORK;
 
 /* --- ST03-internal --- */

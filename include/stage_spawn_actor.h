@@ -14,31 +14,31 @@ typedef struct {
 } SpawnState;
 
 typedef struct {
-    u8 flags, x1, kind, param;
+    u8 flags, id, kind, variant;
     u8 pad4[4];
-    u8 routine, step, xA, xB, xC, options;
+    u8 mode, act, step, xB, voice, options;
     u8 padE[2];
-    void *table;
+    void *examine_box;
     ActorVector pos;
     u8 pad1C[0x44 - 0x1C];
-    s16 x44, x46, x48;
+    s16 speed_x, speed_y, speed_z;
     u8 pad4A[10];
-    s16 speed;
-    u16 angle;
-    s16 x58;
+    s16 pitch;
+    u16 heading;
+    s16 roll;
     u8 pad5A[0x6E - 0x5A];
-    s16 x6E;
+    s16 life;
     u8 pad70[8];
-    s32 x78;
+    s32 body_box;
     u8 pad7C[0xB0 - 0x7C];
-    s16 xB0, xB2;
+    s16 life_max, life_before;
     u8 padB4[0x158 - 0xB4];
-    u32 x158;
+    u32 scale_xy;                /* scale_x and scale_y */
     /* The initial word store also clears the high half before setting it. */
     union {
         u32 word;
-        struct { u16 low, high; } halves;
-    } x15C;
+        struct { u16 scale_z, color; } halves;
+    } scale_z_color;
     u8 pad160[0x348 - 0x160];
     SpawnState state;
 } SpawnActor;

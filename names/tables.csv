@@ -253,10 +253,10 @@ ST03,func_80104328,Scene1C_main,Scene 0x1C: Sce_event_tbl entry 0x1C; this stage
 ST03,func_8010489C,Scene1F_main,Scene 0x1F: Sce_event_tbl entry 0x1F; this stage starts it by number,yes
 ST03,func_80104B80,Scene60_main,Scene 0x60: Sce_event_tbl entry 0x60; this stage starts it by number,yes
 ST03,func_80104FF4,Scene61_main,Scene 0x61: Sce_event_tbl entry 0x61; this stage starts it by number,yes
-ST03,func_80107B84,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Stage_actor_tbl entry 0x00,guess
-ST03,func_80107BC0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 0,guess
-ST03,func_80107D80,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 1,guess
-ST03,func_80107F3C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 2,guess
+ST03,func_80107B84,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Stage_actor_tbl entry 0x00,yes
+ST03,func_80107BC0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 0,yes
+ST03,func_80107D80,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 1,yes
+ST03,func_80107F3C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 2,yes
 ST03,func_80107F5C,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_act_tbl entry 0,guess
 ST03,func_80108100,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_act_tbl entry 1,guess
 ST03,func_801087EC,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_act_tbl entry 2,guess
@@ -370,8 +370,8 @@ ST03,D_801144E8,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST03,D_80114568,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST03,D_8011458C,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST03,D_801145E0,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST03,D_80116E28,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 8,guess
-ST03,D_80116E34,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 9,guess
+ST03,D_80116E28,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 8,yes
+ST03,D_80116E34,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 9,yes
 ST03,D_801170B8,Actor09_r2_mode_tbl,Mode table of actor kind 0x09 (routine 2): indexed by byte 8,yes
 ST03,D_801170E0,Actor24_r1_mode_tbl,Mode table of actor kind 0x24 (routine 1): indexed by byte 8,yes
 ST03,D_801170EC,Actor24_r1_act_tbl,Act table of actor kind 0x24 (routine 1): indexed by byte 9,yes
@@ -403,10 +403,10 @@ ST03B,func_80104328,Scene1C_main,Scene 0x1C: Sce_event_tbl entry 0x1C; this stag
 ST03B,func_8010489C,Scene1F_main,Scene 0x1F: Sce_event_tbl entry 0x1F; this stage starts it by number,yes
 ST03B,func_80104B80,Scene60_main,Scene 0x60: Sce_event_tbl entry 0x60; this stage starts it by number,yes
 ST03B,func_80104FF4,Scene61_main,Scene 0x61: Sce_event_tbl entry 0x61; this stage starts it by number,yes
-ST03B,func_80107B84,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Stage_actor_tbl entry 0x00,guess
-ST03B,func_80107BC0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 0,guess
-ST03B,func_80107D80,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 1,guess
-ST03B,func_80107F3C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 2,guess
+ST03B,func_80107B84,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Stage_actor_tbl entry 0x00,yes
+ST03B,func_80107BC0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 0,yes
+ST03B,func_80107D80,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 1,yes
+ST03B,func_80107F3C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_mode_tbl entry 2,yes
 ST03B,func_80107F5C,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_act_tbl entry 0,guess
 ST03B,func_80108100,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_act_tbl entry 1,guess
 ST03B,func_801087EC,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): Npc_act_tbl entry 2,guess
@@ -520,8 +520,8 @@ ST03B,D_801144E8,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,y
 ST03B,D_80114568,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST03B,D_8011458C,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST03B,D_801145E0,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST03B,D_80116E28,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 8,guess
-ST03B,D_80116E34,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 9,guess
+ST03B,D_80116E28,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 8,yes
+ST03B,D_80116E34,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 11 13 14 24 25 26 2D 30 39 44 45 49): indexed by byte 9,yes
 ST03B,D_801170B8,Actor09_r2_mode_tbl,Mode table of actor kind 0x09 (routine 2): indexed by byte 8,yes
 ST03B,D_801170E0,Actor24_r1_mode_tbl,Mode table of actor kind 0x24 (routine 1): indexed by byte 8,yes
 ST03B,D_801170EC,Actor24_r1_act_tbl,Act table of actor kind 0x24 (routine 1): indexed by byte 9,yes
@@ -549,10 +549,10 @@ ST04,func_80100200,Stage_tables_set,Points the six scratchpad slots at the stage
 ST04,func_80100268,Stage_area_enter,Sets up the area that is entered: main program table 0x80089790 entry 0x04,yes
 ST04,func_801004F4,Stage_event_check,Runs the area's routine each frame while no scene runs: main program table 0x80088FA8 entry 0x04,yes
 ST04,func_80101B44,Scene09_main,Scene 0x09: Sce_event_tbl entry 0x09; this stage starts it by number,yes
-ST04,func_8010215C,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Stage_actor_tbl entry 0x00,guess
-ST04,func_80102198,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 0,guess
-ST04,func_80102358,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 1,guess
-ST04,func_80102514,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 2,guess
+ST04,func_8010215C,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Stage_actor_tbl entry 0x00,yes
+ST04,func_80102198,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 0,yes
+ST04,func_80102358,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 1,yes
+ST04,func_80102514,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 2,yes
 ST04,func_80102534,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_act_tbl entry 0,guess
 ST04,func_801026D8,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_act_tbl entry 1,guess
 ST04,func_80102DC4,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_act_tbl entry 2,guess
@@ -624,8 +624,8 @@ ST04,D_8010A6F4,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST04,D_8010A7A8,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST04,D_8010A7AC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST04,D_8010A808,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST04,D_8010C73C,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 8,guess
-ST04,D_8010C748,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 9,guess
+ST04,D_8010C73C,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 8,yes
+ST04,D_8010C748,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 9,yes
 ST04,D_8010C9AC,Actor09_r4_mode_tbl,Mode table of actor kind 0x09 (routine 4): indexed by byte 8,yes
 ST04,D_8010C9B8,Actor09_r4_act_tbl,Act table of actor kind 0x09 (routine 4): indexed by byte 9,yes
 ST04,D_8010CA34,Actor13_r2_mode_tbl,Mode table of actor kind 0x13 (routine 2): indexed by byte 8,yes
@@ -642,10 +642,10 @@ ST04B,func_80100200,Stage_tables_set,Points the six scratchpad slots at the stag
 ST04B,func_80100268,Stage_area_enter,Sets up the area that is entered: main program table 0x80089790 entry 0x04,yes
 ST04B,func_801004F4,Stage_event_check,Runs the area's routine each frame while no scene runs: main program table 0x80088FA8 entry 0x04,yes
 ST04B,func_80101B44,Scene09_main,Scene 0x09: Sce_event_tbl entry 0x09; this stage starts it by number,yes
-ST04B,func_8010215C,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Stage_actor_tbl entry 0x00,guess
-ST04B,func_80102198,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 0,guess
-ST04B,func_80102358,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 1,guess
-ST04B,func_80102514,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 2,guess
+ST04B,func_8010215C,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Stage_actor_tbl entry 0x00,yes
+ST04B,func_80102198,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 0,yes
+ST04B,func_80102358,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 1,yes
+ST04B,func_80102514,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_mode_tbl entry 2,yes
 ST04B,func_80102534,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_act_tbl entry 0,guess
 ST04B,func_801026D8,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_act_tbl entry 1,guess
 ST04B,func_80102DC4,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): Npc_act_tbl entry 2,guess
@@ -717,8 +717,8 @@ ST04B,D_8010A6F4,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,y
 ST04B,D_8010A7A8,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST04B,D_8010A7AC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST04B,D_8010A808,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST04B,D_8010C73C,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 8,guess
-ST04B,D_8010C748,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 9,guess
+ST04B,D_8010C73C,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 8,yes
+ST04B,D_8010C748,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 24 26 2A 2D 30 38 39 3A 3F 42 45 47 49 4A 4C 4D 53): indexed by byte 9,yes
 ST04B,D_8010C9AC,Actor09_r4_mode_tbl,Mode table of actor kind 0x09 (routine 4): indexed by byte 8,yes
 ST04B,D_8010C9B8,Actor09_r4_act_tbl,Act table of actor kind 0x09 (routine 4): indexed by byte 9,yes
 ST04B,D_8010CA34,Actor13_r2_mode_tbl,Mode table of actor kind 0x13 (routine 2): indexed by byte 8,yes
@@ -793,10 +793,10 @@ ST05,func_8010C8A0,Actor00_r6_act2,Action 2 of actor kind 0x00 (routine 6): Acto
 ST05,func_8010CA98,Actor00_r6_act3,Action 3 of actor kind 0x00 (routine 6): Actor00_r6_act_tbl entry 3,yes
 ST05,func_8010CE38,Actor00_r6_act4,Action 4 of actor kind 0x00 (routine 6): Actor00_r6_act_tbl entry 4,yes
 ST05,func_8010CFC4,Actor00_r6_act5,Action 5 of actor kind 0x00 (routine 6): Actor00_r6_act_tbl entry 5,yes
-ST05,func_8010D400,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Stage_actor_tbl entry 0x00,guess
-ST05,func_8010D43C,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_mode_tbl entry 0,guess
-ST05,func_8010D5FC,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_mode_tbl entry 1,guess
-ST05,func_8010D7B8,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_mode_tbl entry 2,guess
+ST05,func_8010D400,Npc_main,Entry of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Stage_actor_tbl entry 0x00,yes
+ST05,func_8010D43C,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_mode_tbl entry 0,yes
+ST05,func_8010D5FC,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_mode_tbl entry 1,yes
+ST05,func_8010D7B8,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_mode_tbl entry 2,yes
 ST05,func_8010D7D8,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_act_tbl entry 0,guess
 ST05,func_8010D97C,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_act_tbl entry 1,guess
 ST05,func_8010E068,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): Npc_act_tbl entry 2,guess
@@ -1047,8 +1047,8 @@ ST05,D_80130AFC,Actor00_r5_mode_tbl,Mode table of actor kind 0x00 (routine 5): i
 ST05,D_80130B08,Actor00_r5_act_tbl,Act table of actor kind 0x00 (routine 5): indexed by byte 9,yes
 ST05,D_80130B3C,Actor00_r6_mode_tbl,Mode table of actor kind 0x00 (routine 6): indexed by byte 8,yes
 ST05,D_80130B48,Actor00_r6_act_tbl,Act table of actor kind 0x00 (routine 6): indexed by byte 9,yes
-ST05,D_801310E8,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): indexed by byte 8,guess
-ST05,D_801310F4,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): indexed by byte 9,guess
+ST05,D_801310E8,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): indexed by byte 8,yes
+ST05,D_801310F4,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 06 09 0D 0F 11 13 15 16 17 1B 22 24 25 26 2D 30 34 38 39 3A 42 45 47 49 4A 4D): indexed by byte 9,yes
 ST05,D_80131344,Actor07_r7_mode_tbl,Mode table of actor kind 0x07 (routine 7): indexed by byte 8,yes
 ST05,D_80131358,Actor0C_r6_mode_tbl,Mode table of actor kind 0x0C (routine 6): indexed by byte 8,yes
 ST05,D_80131380,Actor1A_mode_tbl,Mode table of actor kind 0x1A (routine 0): indexed by byte 8,yes
@@ -1115,10 +1115,10 @@ ST06,func_80108830,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Acto
 ST06,func_80108A00,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST06,func_80108BF8,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST06,func_80108F6C,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST06,func_80109348,Npc_main,Entry of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Stage_actor_tbl entry 0x05,guess
-ST06,func_80109384,Npc_init,Mode 0 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_mode_tbl entry 0,guess
-ST06,func_80109544,Npc_play,Mode 1 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_mode_tbl entry 1,guess
-ST06,func_80109700,Npc_free,Mode 2 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_mode_tbl entry 2,guess
+ST06,func_80109348,Npc_main,Entry of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Stage_actor_tbl entry 0x05,yes
+ST06,func_80109384,Npc_init,Mode 0 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_mode_tbl entry 0,yes
+ST06,func_80109544,Npc_play,Mode 1 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_mode_tbl entry 1,yes
+ST06,func_80109700,Npc_free,Mode 2 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_mode_tbl entry 2,yes
 ST06,func_80109720,Npc_act0,Action 0 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_act_tbl entry 0,guess
 ST06,func_801098C4,Npc_act1,Action 1 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_act_tbl entry 1,guess
 ST06,func_80109FB0,Npc_act2,Action 2 of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): Npc_act_tbl entry 2,guess
@@ -1300,8 +1300,8 @@ ST06,D_80121E40,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST06,D_80121E64,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST06,D_80124958,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST06,D_80124964,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST06,D_80124EF8,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): indexed by byte 8,guess
-ST06,D_80124F04,Npc_act_tbl,Act table of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): indexed by byte 9,guess
+ST06,D_80124EF8,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): indexed by byte 8,yes
+ST06,D_80124F04,Npc_act_tbl,Act table of the townsperson code (actor kinds 05 06 09 0A 0D 0F 13 15 16 22 24 26 28 2A 30 3A 42 44 45): indexed by byte 9,yes
 ST06,D_80125204,Actor20_mode_tbl,Mode table of actor kind 0x20 (routine 0): indexed by byte 8,yes
 ST06,D_80125218,Actor20_act_tbl,Act table of actor kind 0x20 (routine 0): indexed by byte 9,yes
 ST06,D_8012524C,Actor23_mode_tbl,Mode table of actor kind 0x23 (routine 0): indexed by byte 8,yes
@@ -1422,10 +1422,10 @@ ST08,func_801005F0,Stage_event_check,Runs the area's routine each frame while no
 ST08,func_80101F84,Scene51_main,Scene 0x51: Sce_event_tbl entry 0x51; this stage starts it by number,yes
 ST08,func_80101FA4,Scene55_main,Scene 0x55: Sce_event_tbl entry 0x55; this stage starts it by number,yes
 ST08,func_80102B58,Scene57_main,Scene 0x57: Sce_event_tbl entry 0x57; this stage starts it by number,yes
-ST08,func_80102B94,Npc_main,Entry of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Stage_actor_tbl entry 0x09,guess
-ST08,func_80102BD0,Npc_init,Mode 0 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_mode_tbl entry 0,guess
-ST08,func_80102D90,Npc_play,Mode 1 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_mode_tbl entry 1,guess
-ST08,func_80102F4C,Npc_free,Mode 2 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_mode_tbl entry 2,guess
+ST08,func_80102B94,Npc_main,Entry of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Stage_actor_tbl entry 0x09,yes
+ST08,func_80102BD0,Npc_init,Mode 0 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_mode_tbl entry 0,yes
+ST08,func_80102D90,Npc_play,Mode 1 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_mode_tbl entry 1,yes
+ST08,func_80102F4C,Npc_free,Mode 2 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_mode_tbl entry 2,yes
 ST08,func_80102F6C,Npc_act0,Action 0 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_act_tbl entry 0,guess
 ST08,func_80103110,Npc_act1,Action 1 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_act_tbl entry 1,guess
 ST08,func_801037FC,Npc_act2,Action 2 of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): Npc_act_tbl entry 2,guess
@@ -1536,8 +1536,8 @@ ST08,D_80112210,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST08,D_801122D0,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST08,D_80112300,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST08,D_8011234C,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST08,D_80113874,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): indexed by byte 8,guess
-ST08,D_80113880,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): indexed by byte 9,guess
+ST08,D_80113874,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): indexed by byte 8,yes
+ST08,D_80113880,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 11 13 17 1B 2D 30 3A 3F 42 44 49 4A 4D 50 64 65): indexed by byte 9,yes
 ST08,D_80113ACC,Actor08_mode_tbl,Mode table of actor kind 0x08 (routine 0): indexed by byte 8,yes
 ST08,D_80113AF4,Actor13_r2_mode_tbl,Mode table of actor kind 0x13 (routine 2): indexed by byte 8,yes
 ST08,D_80113AF8,Actor1B_r1_mode_tbl,Mode table of actor kind 0x1B (routine 1): indexed by byte 8,yes
@@ -1832,10 +1832,10 @@ ST0A,func_801043B8,Actor00_r6_free,Mode 2 of actor kind 0x00 (routine 6): Actor0
 ST0A,func_801043D8,Actor00_r6_act0,Action 0 of actor kind 0x00 (routine 6): Actor00_r6_act_tbl entry 0,yes
 ST0A,func_801043F8,Actor00_r6_act2,Action 2 of actor kind 0x00 (routine 6): Actor00_r6_act_tbl entry 2,yes
 ST0A,func_80104740,Actor00_r6_act1,Action 1 of actor kind 0x00 (routine 6): Actor00_r6_act_tbl entry 1,yes
-ST0A,func_80104A18,Npc_main,Entry of the townsperson code (actor kinds 09 13 24 42 49): Stage_actor_tbl entry 0x09,guess
-ST0A,func_80104A54,Npc_init,Mode 0 of the townsperson code (actor kinds 09 13 24 42 49): Npc_mode_tbl entry 0,guess
-ST0A,func_80104C14,Npc_play,Mode 1 of the townsperson code (actor kinds 09 13 24 42 49): Npc_mode_tbl entry 1,guess
-ST0A,func_80104DD0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 13 24 42 49): Npc_mode_tbl entry 2,guess
+ST0A,func_80104A18,Npc_main,Entry of the townsperson code (actor kinds 09 13 24 42 49): Stage_actor_tbl entry 0x09,yes
+ST0A,func_80104A54,Npc_init,Mode 0 of the townsperson code (actor kinds 09 13 24 42 49): Npc_mode_tbl entry 0,yes
+ST0A,func_80104C14,Npc_play,Mode 1 of the townsperson code (actor kinds 09 13 24 42 49): Npc_mode_tbl entry 1,yes
+ST0A,func_80104DD0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 13 24 42 49): Npc_mode_tbl entry 2,yes
 ST0A,func_80104DF0,Npc_act0,Action 0 of the townsperson code (actor kinds 09 13 24 42 49): Npc_act_tbl entry 0,guess
 ST0A,func_80104F94,Npc_act1,Action 1 of the townsperson code (actor kinds 09 13 24 42 49): Npc_act_tbl entry 1,guess
 ST0A,func_80105680,Npc_act2,Action 2 of the townsperson code (actor kinds 09 13 24 42 49): Npc_act_tbl entry 2,guess
@@ -1932,8 +1932,8 @@ ST0A,D_801158F4,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): i
 ST0A,D_80115900,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
 ST0A,D_80115970,Actor00_r6_mode_tbl,Mode table of actor kind 0x00 (routine 6): indexed by byte 8,yes
 ST0A,D_8011597C,Actor00_r6_act_tbl,Act table of actor kind 0x00 (routine 6): indexed by byte 9,yes
-ST0A,D_80115EF0,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 13 24 42 49): indexed by byte 8,guess
-ST0A,D_80115EFC,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 13 24 42 49): indexed by byte 9,guess
+ST0A,D_80115EF0,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 13 24 42 49): indexed by byte 8,yes
+ST0A,D_80115EFC,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 13 24 42 49): indexed by byte 9,yes
 ST0A,D_80116194,Actor33_mode_tbl,Mode table of actor kind 0x33 (routine 0): indexed by byte 8,yes
 ST0A,D_801161A0,Actor33_act_tbl,Act table of actor kind 0x33 (routine 0): indexed by byte 9,yes
 ST0A,D_801161D8,Actor4E_mode_tbl,Mode table of actor kind 0x4E (routine 0): indexed by byte 8,yes
@@ -1967,10 +1967,10 @@ ST0B,func_8010552C,Big_actor0C_r1_act2,Action 2 of big actor kind 0x0C (routine 
 ST0B,func_80105790,Big_actor0C_r1_act1,Action 1 of big actor kind 0x0C (routine 1): Big_actor0C_r1_act_tbl entry 1,yes
 ST0B,func_801058E4,Big_actor0C_r1_act3,Action 3 of big actor kind 0x0C (routine 1): Big_actor0C_r1_act_tbl entry 3,yes
 ST0B,func_801070D0,Big_actor0C_r2_main,Entry of big actor kind 0x0C (routine 2): Stage_big_actor_tbl entry 0x0C. Texture BS0C00,yes
-ST0B,func_801072A0,Npc_main,Entry of the townsperson code (actor kinds 11): Stage_actor_tbl entry 0x11,guess
-ST0B,func_801072DC,Npc_init,Mode 0 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 0,guess
-ST0B,func_8010749C,Npc_play,Mode 1 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 1,guess
-ST0B,func_80107658,Npc_free,Mode 2 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 2,guess
+ST0B,func_801072A0,Npc_main,Entry of the townsperson code (actor kinds 11): Stage_actor_tbl entry 0x11,yes
+ST0B,func_801072DC,Npc_init,Mode 0 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 0,yes
+ST0B,func_8010749C,Npc_play,Mode 1 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 1,yes
+ST0B,func_80107658,Npc_free,Mode 2 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 2,yes
 ST0B,func_80107678,Npc_act0,Action 0 of the townsperson code (actor kinds 11): Npc_act_tbl entry 0,guess
 ST0B,func_8010781C,Npc_act1,Action 1 of the townsperson code (actor kinds 11): Npc_act_tbl entry 1,guess
 ST0B,func_80107F08,Npc_act2,Action 2 of the townsperson code (actor kinds 11): Npc_act_tbl entry 2,guess
@@ -2087,8 +2087,8 @@ ST0B,D_801192C8,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST0B,D_801192FC,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST0B,D_8011AAF8,Big_actor0C_r1_mode_tbl,Mode table of big actor kind 0x0C (routine 1): indexed by byte 8,yes
 ST0B,D_8011AB08,Big_actor0C_r1_act_tbl,Act table of big actor kind 0x0C (routine 1): indexed by byte 9,yes
-ST0B,D_8011B170,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 11): indexed by byte 8,guess
-ST0B,D_8011B17C,Npc_act_tbl,Act table of the townsperson code (actor kinds 11): indexed by byte 9,guess
+ST0B,D_8011B170,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 11): indexed by byte 8,yes
+ST0B,D_8011B17C,Npc_act_tbl,Act table of the townsperson code (actor kinds 11): indexed by byte 9,yes
 ST0B,D_8011B404,Actor2C_mode_tbl,Mode table of actor kind 0x2C (routine 0): indexed by byte 8,yes
 ST0B,D_8011B410,Actor2C_act_tbl,Act table of actor kind 0x2C (routine 0): indexed by byte 9,yes
 ST0B,D_8011B42C,Actor31_mode_tbl,Mode table of actor kind 0x31 (routine 0): indexed by byte 8,yes
@@ -2124,10 +2124,10 @@ ST0C,func_801021A0,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Acto
 ST0C,func_80102370,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST0C,func_80102568,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST0C,func_801028DC,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST0C,func_80102CB8,Npc_main,Entry of the townsperson code (actor kinds 00 05 13 15 24): Stage_actor_tbl entry 0x00,guess
-ST0C,func_80102CF4,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 0,guess
-ST0C,func_80102EB4,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 1,guess
-ST0C,func_80103070,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 2,guess
+ST0C,func_80102CB8,Npc_main,Entry of the townsperson code (actor kinds 00 05 13 15 24): Stage_actor_tbl entry 0x00,yes
+ST0C,func_80102CF4,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 0,yes
+ST0C,func_80102EB4,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 1,yes
+ST0C,func_80103070,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 2,yes
 ST0C,func_80103090,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 0,guess
 ST0C,func_80103234,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 1,guess
 ST0C,func_80103920,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 2,guess
@@ -2192,8 +2192,8 @@ ST0C,D_8010C2FC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST0C,D_8010C300,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST0C,D_8010CE74,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST0C,D_8010CE80,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST0C,D_8010D414,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 8,guess
-ST0C,D_8010D420,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 9,guess
+ST0C,D_8010D414,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 8,yes
+ST0C,D_8010D420,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 9,yes
 ST0C,D_8010D674,Actor33_mode_tbl,Mode table of actor kind 0x33 (routine 0): indexed by byte 8,yes
 ST0C,D_8010D680,Actor33_act_tbl,Act table of actor kind 0x33 (routine 0): indexed by byte 9,yes
 ST0C,D_8010D69C,Actor3B_mode_tbl,Mode table of actor kind 0x3B (routine 0): indexed by byte 8,yes
@@ -2218,10 +2218,10 @@ ST0CB,func_801021A0,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Act
 ST0CB,func_80102370,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST0CB,func_80102568,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST0CB,func_801028DC,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST0CB,func_80102CB8,Npc_main,Entry of the townsperson code (actor kinds 00 05 13 15 24): Stage_actor_tbl entry 0x00,guess
-ST0CB,func_80102CF4,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 0,guess
-ST0CB,func_80102EB4,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 1,guess
-ST0CB,func_80103070,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 2,guess
+ST0CB,func_80102CB8,Npc_main,Entry of the townsperson code (actor kinds 00 05 13 15 24): Stage_actor_tbl entry 0x00,yes
+ST0CB,func_80102CF4,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 0,yes
+ST0CB,func_80102EB4,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 1,yes
+ST0CB,func_80103070,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 2,yes
 ST0CB,func_80103090,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 0,guess
 ST0CB,func_80103234,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 1,guess
 ST0CB,func_80103920,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 2,guess
@@ -2286,8 +2286,8 @@ ST0CB,D_8010C2FC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x
 ST0CB,D_8010C300,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST0CB,D_8010CE74,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST0CB,D_8010CE80,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST0CB,D_8010D414,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 8,guess
-ST0CB,D_8010D420,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 9,guess
+ST0CB,D_8010D414,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 8,yes
+ST0CB,D_8010D420,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 9,yes
 ST0CB,D_8010D674,Actor33_mode_tbl,Mode table of actor kind 0x33 (routine 0): indexed by byte 8,yes
 ST0CB,D_8010D680,Actor33_act_tbl,Act table of actor kind 0x33 (routine 0): indexed by byte 9,yes
 ST0CB,D_8010D69C,Actor3B_mode_tbl,Mode table of actor kind 0x3B (routine 0): indexed by byte 8,yes
@@ -2312,10 +2312,10 @@ ST0CC,func_801021A0,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Act
 ST0CC,func_80102370,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST0CC,func_80102568,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST0CC,func_801028DC,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST0CC,func_80102CB8,Npc_main,Entry of the townsperson code (actor kinds 00 05 13 15 24): Stage_actor_tbl entry 0x00,guess
-ST0CC,func_80102CF4,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 0,guess
-ST0CC,func_80102EB4,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 1,guess
-ST0CC,func_80103070,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 2,guess
+ST0CC,func_80102CB8,Npc_main,Entry of the townsperson code (actor kinds 00 05 13 15 24): Stage_actor_tbl entry 0x00,yes
+ST0CC,func_80102CF4,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 0,yes
+ST0CC,func_80102EB4,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 1,yes
+ST0CC,func_80103070,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_mode_tbl entry 2,yes
 ST0CC,func_80103090,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 0,guess
 ST0CC,func_80103234,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 1,guess
 ST0CC,func_80103920,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 13 15 24): Npc_act_tbl entry 2,guess
@@ -2380,8 +2380,8 @@ ST0CC,D_8010C2FC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x
 ST0CC,D_8010C300,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST0CC,D_8010CE74,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST0CC,D_8010CE80,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST0CC,D_8010D414,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 8,guess
-ST0CC,D_8010D420,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 9,guess
+ST0CC,D_8010D414,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 8,yes
+ST0CC,D_8010D420,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 13 15 24): indexed by byte 9,yes
 ST0CC,D_8010D674,Actor33_mode_tbl,Mode table of actor kind 0x33 (routine 0): indexed by byte 8,yes
 ST0CC,D_8010D680,Actor33_act_tbl,Act table of actor kind 0x33 (routine 0): indexed by byte 9,yes
 ST0CC,D_8010D69C,Actor3B_mode_tbl,Mode table of actor kind 0x3B (routine 0): indexed by byte 8,yes
@@ -2406,10 +2406,10 @@ ST0D,func_80103828,Big_actor0E_main,Entry of big actor kind 0x0E (routine 0): St
 ST0D,func_80103D74,Shot12_main,Entry of shot kind 0x12: Stage_shot_tbl entry 0x12,yes
 ST0D,func_801050E8,Shot14_main,Entry of shot kind 0x14: Stage_shot_tbl entry 0x14,yes
 ST0D,func_801053C4,Shot25_main,Entry of shot kind 0x25: Stage_shot_tbl entry 0x25,yes
-ST0D,func_801053CC,Npc_main,Entry of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Stage_actor_tbl entry 0x00,guess
-ST0D,func_80105408,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_mode_tbl entry 0,guess
-ST0D,func_801055C8,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_mode_tbl entry 1,guess
-ST0D,func_80105784,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_mode_tbl entry 2,guess
+ST0D,func_801053CC,Npc_main,Entry of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Stage_actor_tbl entry 0x00,yes
+ST0D,func_80105408,Npc_init,Mode 0 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_mode_tbl entry 0,yes
+ST0D,func_801055C8,Npc_play,Mode 1 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_mode_tbl entry 1,yes
+ST0D,func_80105784,Npc_free,Mode 2 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_mode_tbl entry 2,yes
 ST0D,func_801057A4,Npc_act0,Action 0 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_act_tbl entry 0,guess
 ST0D,func_80105948,Npc_act1,Action 1 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_act_tbl entry 1,guess
 ST0D,func_80106034,Npc_act2,Action 2 of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): Npc_act_tbl entry 2,guess
@@ -2445,8 +2445,8 @@ ST0D,D_8010BEC4,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F80006
 ST0D,D_8010BF1C,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST0D,D_8010BF30,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST0D,D_8010D440,Big_actor05_r5_mode_tbl,Mode table of big actor kind 0x05 (routine 5): indexed by byte 8,yes
-ST0D,D_8010E1E4,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): indexed by byte 8,guess
-ST0D,D_8010E1F0,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): indexed by byte 9,guess
+ST0D,D_8010E1E4,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): indexed by byte 8,yes
+ST0D,D_8010E1F0,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 05 09 11 13 22 38 3A 42 49): indexed by byte 9,yes
 ST0D,D_8010E4D4,Actor55_mode_tbl,Mode table of actor kind 0x55 (routine 0): indexed by byte 8,yes
 ST0D,D_8010E7A4,Eve_work04_mode_tbl,Mode table of event work kind 0x04: indexed by byte 8,yes
 ST0D,D_8011244C,Small_obj19_mode_tbl,Mode table of small object kind 0x19: indexed by byte 8,yes
@@ -2591,10 +2591,10 @@ ST0E,D_80110C6C,Eve_work13_act_tbl,Act table of event work kind 0x13: indexed by
 ST0F,func_8010005C,Stage_tables_set,Points the six scratchpad slots at the stage's kind tables: main program table 0x80089714 entry 0x0F,yes
 ST0F,func_801000CC,Stage_area_enter,Sets up the area that is entered: main program table 0x80089790 entry 0x0F,yes
 ST0F,func_8010025C,Stage_event_check,Runs the area's routine each frame while no scene runs: main program table 0x80088FA8 entry 0x0F,yes
-ST0F,func_80100F74,Npc_main,Entry of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Stage_actor_tbl entry 0x00,guess
-ST0F,func_80100FB0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_mode_tbl entry 0,guess
-ST0F,func_80101170,Npc_play,Mode 1 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_mode_tbl entry 1,guess
-ST0F,func_8010132C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_mode_tbl entry 2,guess
+ST0F,func_80100F74,Npc_main,Entry of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Stage_actor_tbl entry 0x00,yes
+ST0F,func_80100FB0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_mode_tbl entry 0,yes
+ST0F,func_80101170,Npc_play,Mode 1 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_mode_tbl entry 1,yes
+ST0F,func_8010132C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_mode_tbl entry 2,yes
 ST0F,func_8010134C,Npc_act0,Action 0 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_act_tbl entry 0,guess
 ST0F,func_801014F0,Npc_act1,Action 1 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_act_tbl entry 1,guess
 ST0F,func_80101BDC,Npc_act2,Action 2 of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): Npc_act_tbl entry 2,guess
@@ -2613,8 +2613,8 @@ ST0F,D_801049DC,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST0F,D_80104A24,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST0F,D_80104A28,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST0F,D_80104A2C,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST0F,D_80105EBC,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): indexed by byte 8,guess
-ST0F,D_80105EC8,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): indexed by byte 9,guess
+ST0F,D_80105EBC,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): indexed by byte 8,yes
+ST0F,D_80105EC8,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 09 13 15 24 26 30 3A 44 45 47 49 53 5E): indexed by byte 9,yes
 ST0F,D_801060F4,Actor13_r3_mode_tbl,Mode table of actor kind 0x13 (routine 3): indexed by byte 8,yes
 ST10,func_801002EC,Stage_tables_set,Points the six scratchpad slots at the stage's kind tables: main program table 0x80089714 entry 0x10,yes
 ST10,func_80100354,Stage_area_enter,Sets up the area that is entered: main program table 0x80089790 entry 0x10,yes
@@ -2630,10 +2630,10 @@ ST10,func_80101820,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Acto
 ST10,func_801019F0,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST10,func_80101BE8,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST10,func_80101F5C,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST10,func_80102338,Npc_main,Entry of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Stage_actor_tbl entry 0x09,guess
-ST10,func_80102374,Npc_init,Mode 0 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 0,guess
-ST10,func_80102534,Npc_play,Mode 1 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 1,guess
-ST10,func_801026F0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 2,guess
+ST10,func_80102338,Npc_main,Entry of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Stage_actor_tbl entry 0x09,yes
+ST10,func_80102374,Npc_init,Mode 0 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 0,yes
+ST10,func_80102534,Npc_play,Mode 1 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 1,yes
+ST10,func_801026F0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 2,yes
 ST10,func_80102710,Npc_act0,Action 0 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_act_tbl entry 0,guess
 ST10,func_801028B4,Npc_act1,Action 1 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_act_tbl entry 1,guess
 ST10,func_80102FA0,Npc_act2,Action 2 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_act_tbl entry 2,guess
@@ -2740,8 +2740,8 @@ ST10,D_8010F2EC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST10,D_8010F2F0,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST10,D_80113E84,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST10,D_80113E90,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST10,D_80114424,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 8,guess
-ST10,D_80114430,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 9,guess
+ST10,D_80114424,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 8,yes
+ST10,D_80114430,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 9,yes
 ST10,D_8011465C,Actor09_r4_mode_tbl,Mode table of actor kind 0x09 (routine 4): indexed by byte 8,yes
 ST10,D_80114668,Actor09_r4_act_tbl,Act table of actor kind 0x09 (routine 4): indexed by byte 9,yes
 ST10,D_80114684,Actor10_r1_mode_tbl,Mode table of actor kind 0x10 (routine 1): indexed by byte 8,yes
@@ -2775,10 +2775,10 @@ ST10B,func_80101820,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Act
 ST10B,func_801019F0,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST10B,func_80101BE8,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST10B,func_80101F5C,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST10B,func_80102338,Npc_main,Entry of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Stage_actor_tbl entry 0x09,guess
-ST10B,func_80102374,Npc_init,Mode 0 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 0,guess
-ST10B,func_80102534,Npc_play,Mode 1 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 1,guess
-ST10B,func_801026F0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 2,guess
+ST10B,func_80102338,Npc_main,Entry of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Stage_actor_tbl entry 0x09,yes
+ST10B,func_80102374,Npc_init,Mode 0 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 0,yes
+ST10B,func_80102534,Npc_play,Mode 1 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 1,yes
+ST10B,func_801026F0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_mode_tbl entry 2,yes
 ST10B,func_80102710,Npc_act0,Action 0 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_act_tbl entry 0,guess
 ST10B,func_801028B4,Npc_act1,Action 1 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_act_tbl entry 1,guess
 ST10B,func_80102FA0,Npc_act2,Action 2 of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): Npc_act_tbl entry 2,guess
@@ -2885,8 +2885,8 @@ ST10B,D_8010F2EC,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x
 ST10B,D_8010F2F0,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST10B,D_80113E84,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST10B,D_80113E90,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST10B,D_80114424,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 8,guess
-ST10B,D_80114430,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 9,guess
+ST10B,D_80114424,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 8,yes
+ST10B,D_80114430,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 0D 0F 13 15 16 22 24 26 42 44 53): indexed by byte 9,yes
 ST10B,D_8011465C,Actor09_r4_mode_tbl,Mode table of actor kind 0x09 (routine 4): indexed by byte 8,yes
 ST10B,D_80114668,Actor09_r4_act_tbl,Act table of actor kind 0x09 (routine 4): indexed by byte 9,yes
 ST10B,D_80114684,Actor10_r1_mode_tbl,Mode table of actor kind 0x10 (routine 1): indexed by byte 8,yes
@@ -2918,10 +2918,10 @@ ST11,func_80100ADC,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Acto
 ST11,func_80100CAC,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST11,func_80100EA4,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST11,func_80101218,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST11,func_801015F4,Npc_main,Entry of the townsperson code (actor kinds 06 11 13 42): Stage_actor_tbl entry 0x06,guess
-ST11,func_80101630,Npc_init,Mode 0 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 0,guess
-ST11,func_801017F0,Npc_play,Mode 1 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 1,guess
-ST11,func_801019AC,Npc_free,Mode 2 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 2,guess
+ST11,func_801015F4,Npc_main,Entry of the townsperson code (actor kinds 06 11 13 42): Stage_actor_tbl entry 0x06,yes
+ST11,func_80101630,Npc_init,Mode 0 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 0,yes
+ST11,func_801017F0,Npc_play,Mode 1 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 1,yes
+ST11,func_801019AC,Npc_free,Mode 2 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 2,yes
 ST11,func_801019CC,Npc_act0,Action 0 of the townsperson code (actor kinds 06 11 13 42): Npc_act_tbl entry 0,guess
 ST11,func_80101B70,Npc_act1,Action 1 of the townsperson code (actor kinds 06 11 13 42): Npc_act_tbl entry 1,guess
 ST11,func_8010225C,Npc_act2,Action 2 of the townsperson code (actor kinds 06 11 13 42): Npc_act_tbl entry 2,guess
@@ -2979,8 +2979,8 @@ ST11,D_80109684,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST11,D_801096C4,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST11,D_80109C1C,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST11,D_80109C28,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST11,D_8010A1BC,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 8,guess
-ST11,D_8010A1C8,Npc_act_tbl,Act table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 9,guess
+ST11,D_8010A1BC,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 8,yes
+ST11,D_8010A1C8,Npc_act_tbl,Act table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 9,yes
 ST11,D_8010A41C,Actor33_mode_tbl,Mode table of actor kind 0x33 (routine 0): indexed by byte 8,yes
 ST11,D_8010A428,Actor33_act_tbl,Act table of actor kind 0x33 (routine 0): indexed by byte 9,yes
 ST11,D_8010A478,Shot01_mode_tbl,Mode table of shot kind 0x01: indexed by byte 8,yes
@@ -3001,10 +3001,10 @@ ST11B,func_80100ADC,Actor00_r1_act1,Action 1 of actor kind 0x00 (routine 1): Act
 ST11B,func_80100CAC,Actor00_r1_act2,Action 2 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 2,yes
 ST11B,func_80100EA4,Actor00_r1_act3,Action 3 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 3,yes
 ST11B,func_80101218,Actor00_r1_act4,Action 4 of actor kind 0x00 (routine 1): Actor00_r1_act_tbl entry 4,yes
-ST11B,func_801015F4,Npc_main,Entry of the townsperson code (actor kinds 06 11 13 42): Stage_actor_tbl entry 0x06,guess
-ST11B,func_80101630,Npc_init,Mode 0 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 0,guess
-ST11B,func_801017F0,Npc_play,Mode 1 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 1,guess
-ST11B,func_801019AC,Npc_free,Mode 2 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 2,guess
+ST11B,func_801015F4,Npc_main,Entry of the townsperson code (actor kinds 06 11 13 42): Stage_actor_tbl entry 0x06,yes
+ST11B,func_80101630,Npc_init,Mode 0 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 0,yes
+ST11B,func_801017F0,Npc_play,Mode 1 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 1,yes
+ST11B,func_801019AC,Npc_free,Mode 2 of the townsperson code (actor kinds 06 11 13 42): Npc_mode_tbl entry 2,yes
 ST11B,func_801019CC,Npc_act0,Action 0 of the townsperson code (actor kinds 06 11 13 42): Npc_act_tbl entry 0,guess
 ST11B,func_80101B70,Npc_act1,Action 1 of the townsperson code (actor kinds 06 11 13 42): Npc_act_tbl entry 1,guess
 ST11B,func_8010225C,Npc_act2,Action 2 of the townsperson code (actor kinds 06 11 13 42): Npc_act_tbl entry 2,guess
@@ -3062,8 +3062,8 @@ ST11B,D_80109684,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x
 ST11B,D_801096C4,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST11B,D_80109C1C,Actor00_r1_mode_tbl,Mode table of actor kind 0x00 (routine 1): indexed by byte 8,yes
 ST11B,D_80109C28,Actor00_r1_act_tbl,Act table of actor kind 0x00 (routine 1): indexed by byte 9,yes
-ST11B,D_8010A1BC,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 8,guess
-ST11B,D_8010A1C8,Npc_act_tbl,Act table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 9,guess
+ST11B,D_8010A1BC,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 8,yes
+ST11B,D_8010A1C8,Npc_act_tbl,Act table of the townsperson code (actor kinds 06 11 13 42): indexed by byte 9,yes
 ST11B,D_8010A41C,Actor33_mode_tbl,Mode table of actor kind 0x33 (routine 0): indexed by byte 8,yes
 ST11B,D_8010A428,Actor33_act_tbl,Act table of actor kind 0x33 (routine 0): indexed by byte 9,yes
 ST11B,D_8010A478,Shot01_mode_tbl,Mode table of shot kind 0x01: indexed by byte 8,yes
@@ -3088,10 +3088,10 @@ ST12,func_801017AC,Small_obj0B_mode4,Mode 4 of small object kind 0x0B: Small_obj
 ST12,func_801018D0,Small_obj0B_mode5,Mode 5 of small object kind 0x0B: Small_obj0B_mode_tbl entry 5,yes
 ST12,func_801018D8,Small_obj0B_mode6,Mode 6 of small object kind 0x0B: Small_obj0B_mode_tbl entry 6,yes
 ST12,func_801019EC,Small_obj20_main,Entry of small object kind 0x20: Stage_small_obj_tbl entry 0x20,yes
-ST12,func_80101B08,Npc_main,Entry of the townsperson code (actor kinds 13): Stage_actor_tbl entry 0x13,guess
-ST12,func_80101B44,Npc_init,Mode 0 of the townsperson code (actor kinds 13): Npc_mode_tbl entry 0,guess
-ST12,func_80101D04,Npc_play,Mode 1 of the townsperson code (actor kinds 13): Npc_mode_tbl entry 1,guess
-ST12,func_80101EC0,Npc_free,Mode 2 of the townsperson code (actor kinds 13): Npc_mode_tbl entry 2,guess
+ST12,func_80101B08,Npc_main,Entry of the townsperson code (actor kinds 13): Stage_actor_tbl entry 0x13,yes
+ST12,func_80101B44,Npc_init,Mode 0 of the townsperson code (actor kinds 13): Npc_mode_tbl entry 0,yes
+ST12,func_80101D04,Npc_play,Mode 1 of the townsperson code (actor kinds 13): Npc_mode_tbl entry 1,yes
+ST12,func_80101EC0,Npc_free,Mode 2 of the townsperson code (actor kinds 13): Npc_mode_tbl entry 2,yes
 ST12,func_80101EE0,Npc_act0,Action 0 of the townsperson code (actor kinds 13): Npc_act_tbl entry 0,guess
 ST12,func_80102084,Npc_act1,Action 1 of the townsperson code (actor kinds 13): Npc_act_tbl entry 1,guess
 ST12,func_80102770,Npc_act2,Action 2 of the townsperson code (actor kinds 13): Npc_act_tbl entry 2,guess
@@ -3126,8 +3126,8 @@ ST12,D_8010804C,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST12,D_80108050,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST12,D_80108B38,Effect05_mode_tbl,Mode table of effect kind 0x05: indexed by byte 8,yes
 ST12,D_80108B68,Small_obj0B_mode_tbl,Mode table of small object kind 0x0B: indexed by byte 8,yes
-ST12,D_80109140,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 13): indexed by byte 8,guess
-ST12,D_8010914C,Npc_act_tbl,Act table of the townsperson code (actor kinds 13): indexed by byte 9,guess
+ST12,D_80109140,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 13): indexed by byte 8,yes
+ST12,D_8010914C,Npc_act_tbl,Act table of the townsperson code (actor kinds 13): indexed by byte 9,yes
 ST12,D_80109394,Actor4E_mode_tbl,Mode table of actor kind 0x4E (routine 0): indexed by byte 8,yes
 ST12,D_801093B4,Actor62_mode_tbl,Mode table of actor kind 0x62 (routine 0): indexed by byte 8,yes
 ST13,func_801002E8,Stage_tables_set,Points the six scratchpad slots at the stage's kind tables: main program table 0x80089714 entry 0x13,yes
@@ -3192,10 +3192,10 @@ ST13,func_801088B4,Small_obj2F_mode2,Mode 2 of small object kind 0x2F: Small_obj
 ST13,func_80108978,Small_obj2F_mode3,Mode 3 of small object kind 0x2F: Small_obj2F_mode_tbl entry 3,yes
 ST13,func_80108AA4,Small_obj2F_mode4,Mode 4 of small object kind 0x2F: Small_obj2F_mode_tbl entry 4,yes
 ST13,func_80108B44,Small_obj2F_mode5,Mode 5 of small object kind 0x2F: Small_obj2F_mode_tbl entry 5,yes
-ST13,func_80108F14,Npc_main,Entry of the townsperson code (actor kinds 05 11 25): Stage_actor_tbl entry 0x05,guess
-ST13,func_80108F50,Npc_init,Mode 0 of the townsperson code (actor kinds 05 11 25): Npc_mode_tbl entry 0,guess
-ST13,func_80109110,Npc_play,Mode 1 of the townsperson code (actor kinds 05 11 25): Npc_mode_tbl entry 1,guess
-ST13,func_801092CC,Npc_free,Mode 2 of the townsperson code (actor kinds 05 11 25): Npc_mode_tbl entry 2,guess
+ST13,func_80108F14,Npc_main,Entry of the townsperson code (actor kinds 05 11 25): Stage_actor_tbl entry 0x05,yes
+ST13,func_80108F50,Npc_init,Mode 0 of the townsperson code (actor kinds 05 11 25): Npc_mode_tbl entry 0,yes
+ST13,func_80109110,Npc_play,Mode 1 of the townsperson code (actor kinds 05 11 25): Npc_mode_tbl entry 1,yes
+ST13,func_801092CC,Npc_free,Mode 2 of the townsperson code (actor kinds 05 11 25): Npc_mode_tbl entry 2,yes
 ST13,func_801092EC,Npc_act0,Action 0 of the townsperson code (actor kinds 05 11 25): Npc_act_tbl entry 0,guess
 ST13,func_80109490,Npc_act1,Action 1 of the townsperson code (actor kinds 05 11 25): Npc_act_tbl entry 1,guess
 ST13,func_80109B7C,Npc_act2,Action 2 of the townsperson code (actor kinds 05 11 25): Npc_act_tbl entry 2,guess
@@ -3293,8 +3293,8 @@ ST13,D_801175C4,Shot13_act_tbl,Act table of shot kind 0x13: indexed by byte 9,ye
 ST13,D_80117630,Effect0F_mode_tbl,Mode table of effect kind 0x0F: indexed by byte 8,yes
 ST13,D_80117670,Small_obj00_mode_tbl,Mode table of small object kind 0x00: indexed by byte 8,yes
 ST13,D_80117838,Small_obj2B_mode_tbl,Mode table of small object kind 0x2B: indexed by byte 8,yes
-ST13,D_80118208,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 05 11 25): indexed by byte 8,guess
-ST13,D_80118214,Npc_act_tbl,Act table of the townsperson code (actor kinds 05 11 25): indexed by byte 9,guess
+ST13,D_80118208,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 05 11 25): indexed by byte 8,yes
+ST13,D_80118214,Npc_act_tbl,Act table of the townsperson code (actor kinds 05 11 25): indexed by byte 9,yes
 ST13,D_80118480,Actor37_mode_tbl,Mode table of actor kind 0x37 (routine 0): indexed by byte 8,yes
 ST13,D_80118490,Actor37_act_tbl,Act table of actor kind 0x37 (routine 0): indexed by byte 9,yes
 ST13,D_8011852C,Actor43_mode_tbl,Mode table of actor kind 0x43 (routine 0): indexed by byte 8,yes
@@ -3668,10 +3668,10 @@ ST18,D_80101EA8,Stage_small_obj_tbl,Kind table of the small object pool: set at 
 ST19,func_8010055C,Stage_tables_set,Points the six scratchpad slots at the stage's kind tables: main program table 0x80089714 entry 0x19,yes
 ST19,func_801005CC,Stage_area_enter,Sets up the area that is entered: main program table 0x80089790 entry 0x19,yes
 ST19,func_801007CC,Stage_event_check,Runs the area's routine each frame while no scene runs: main program table 0x80088FA8 entry 0x19,yes
-ST19,func_80100E74,Npc_main,Entry of the townsperson code (actor kinds 00 36 42): Stage_actor_tbl entry 0x00,guess
-ST19,func_80100EB0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 36 42): Npc_mode_tbl entry 0,guess
-ST19,func_80101070,Npc_play,Mode 1 of the townsperson code (actor kinds 00 36 42): Npc_mode_tbl entry 1,guess
-ST19,func_8010122C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 36 42): Npc_mode_tbl entry 2,guess
+ST19,func_80100E74,Npc_main,Entry of the townsperson code (actor kinds 00 36 42): Stage_actor_tbl entry 0x00,yes
+ST19,func_80100EB0,Npc_init,Mode 0 of the townsperson code (actor kinds 00 36 42): Npc_mode_tbl entry 0,yes
+ST19,func_80101070,Npc_play,Mode 1 of the townsperson code (actor kinds 00 36 42): Npc_mode_tbl entry 1,yes
+ST19,func_8010122C,Npc_free,Mode 2 of the townsperson code (actor kinds 00 36 42): Npc_mode_tbl entry 2,yes
 ST19,func_8010124C,Npc_act0,Action 0 of the townsperson code (actor kinds 00 36 42): Npc_act_tbl entry 0,guess
 ST19,func_801013F0,Npc_act1,Action 1 of the townsperson code (actor kinds 00 36 42): Npc_act_tbl entry 1,guess
 ST19,func_80101ADC,Npc_act2,Action 2 of the townsperson code (actor kinds 00 36 42): Npc_act_tbl entry 2,guess
@@ -3768,8 +3768,8 @@ ST19,D_801166D4,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST19,D_8011671C,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST19,D_8011679C,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST19,D_801167A0,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST19,D_80117794,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 36 42): indexed by byte 8,guess
-ST19,D_801177A0,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 36 42): indexed by byte 9,guess
+ST19,D_80117794,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 00 36 42): indexed by byte 8,yes
+ST19,D_801177A0,Npc_act_tbl,Act table of the townsperson code (actor kinds 00 36 42): indexed by byte 9,yes
 ST19,D_801179D8,Actor40_mode_tbl,Mode table of actor kind 0x40 (routine 0): indexed by byte 8,yes
 ST19,D_801179FC,Actor40_act_tbl,Act table of actor kind 0x40 (routine 0): indexed by byte 9,yes
 ST19,D_80117B38,Actor41_mode_tbl,Mode table of actor kind 0x41 (routine 0): indexed by byte 8,yes
@@ -3806,10 +3806,10 @@ ST1A,func_80108720,Actor03_act7,Action 7 of actor kind 0x03 (routine 0): Actor03
 ST1A,func_80108958,Actor03_act8,Action 8 of actor kind 0x03 (routine 0): Actor03_act_tbl entry 8,yes
 ST1A,func_80108C24,Actor03_act9,Action 9 of actor kind 0x03 (routine 0): Actor03_act_tbl entry 9,yes
 ST1A,func_80108EC8,Actor03_act10,Action 10 of actor kind 0x03 (routine 0): Actor03_act_tbl entry 10,yes
-ST1A,func_80109540,Npc_main,Entry of the townsperson code (actor kinds 11): Stage_actor_tbl entry 0x11,guess
-ST1A,func_8010957C,Npc_init,Mode 0 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 0,guess
-ST1A,func_8010973C,Npc_play,Mode 1 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 1,guess
-ST1A,func_801098F8,Npc_free,Mode 2 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 2,guess
+ST1A,func_80109540,Npc_main,Entry of the townsperson code (actor kinds 11): Stage_actor_tbl entry 0x11,yes
+ST1A,func_8010957C,Npc_init,Mode 0 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 0,yes
+ST1A,func_8010973C,Npc_play,Mode 1 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 1,yes
+ST1A,func_801098F8,Npc_free,Mode 2 of the townsperson code (actor kinds 11): Npc_mode_tbl entry 2,yes
 ST1A,func_80109918,Npc_act0,Action 0 of the townsperson code (actor kinds 11): Npc_act_tbl entry 0,guess
 ST1A,func_80109ABC,Npc_act1,Action 1 of the townsperson code (actor kinds 11): Npc_act_tbl entry 1,guess
 ST1A,func_8010A1A8,Npc_act2,Action 2 of the townsperson code (actor kinds 11): Npc_act_tbl entry 2,guess
@@ -4039,8 +4039,8 @@ ST1A,D_8012D984,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1
 ST1A,D_8012DA0C,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
 ST1A,D_801315C0,Actor03_mode_tbl,Mode table of actor kind 0x03 (routine 0): indexed by byte 8,yes
 ST1A,D_801315CC,Actor03_act_tbl,Act table of actor kind 0x03 (routine 0): indexed by byte 9,yes
-ST1A,D_80131B90,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 11): indexed by byte 8,guess
-ST1A,D_80131B9C,Npc_act_tbl,Act table of the townsperson code (actor kinds 11): indexed by byte 9,guess
+ST1A,D_80131B90,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 11): indexed by byte 8,yes
+ST1A,D_80131B9C,Npc_act_tbl,Act table of the townsperson code (actor kinds 11): indexed by byte 9,yes
 ST1A,D_80131E44,Actor3D_mode_tbl,Mode table of actor kind 0x3D (routine 0): indexed by byte 8,yes
 ST1A,D_80131E5C,Actor3D_act_tbl,Act table of actor kind 0x3D (routine 0): indexed by byte 9,yes
 ST1A,D_80131E98,Actor43_mode_tbl,Mode table of actor kind 0x43 (routine 0): indexed by byte 8,yes
@@ -4089,10 +4089,10 @@ ST1B,func_80100818,Stage_area_enter,Sets up the area that is entered: main progr
 ST1B,func_80100A6C,Stage_event_check,Runs the area's routine each frame while no scene runs: main program table 0x80088FA8 entry 0x1B,yes
 ST1B,func_80101CB0,Scene48_main,Scene 0x48: Sce_event_tbl entry 0x48; this stage starts it by number,yes
 ST1B,func_801022D4,Scene49_main,Scene 0x49: Sce_event_tbl entry 0x49; this stage starts it by number,yes
-ST1B,func_801024E4,Npc_main,Entry of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Stage_actor_tbl entry 0x05,guess
-ST1B,func_80102520,Npc_init,Mode 0 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_mode_tbl entry 0,guess
-ST1B,func_801026E0,Npc_play,Mode 1 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_mode_tbl entry 1,guess
-ST1B,func_8010289C,Npc_free,Mode 2 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_mode_tbl entry 2,guess
+ST1B,func_801024E4,Npc_main,Entry of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Stage_actor_tbl entry 0x05,yes
+ST1B,func_80102520,Npc_init,Mode 0 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_mode_tbl entry 0,yes
+ST1B,func_801026E0,Npc_play,Mode 1 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_mode_tbl entry 1,yes
+ST1B,func_8010289C,Npc_free,Mode 2 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_mode_tbl entry 2,yes
 ST1B,func_801028BC,Npc_act0,Action 0 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_act_tbl entry 0,guess
 ST1B,func_80102A60,Npc_act1,Action 1 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_act_tbl entry 1,guess
 ST1B,func_8010314C,Npc_act2,Action 2 of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): Npc_act_tbl entry 2,guess
@@ -4164,8 +4164,8 @@ ST1B,D_8010C7B8,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST1B,D_8010C80C,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST1B,D_8010C810,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST1B,D_8010C884,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST1B,D_8010E4B4,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): indexed by byte 8,guess
-ST1B,D_8010E4C0,Npc_act_tbl,Act table of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): indexed by byte 9,guess
+ST1B,D_8010E4B4,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): indexed by byte 8,yes
+ST1B,D_8010E4C0,Npc_act_tbl,Act table of the townsperson code (actor kinds 05 11 13 14 25 2D 30 39 44 45 49): indexed by byte 9,yes
 ST1B,D_8010E6EC,Actor0A_r8_mode_tbl,Mode table of actor kind 0x0A (routine 8): indexed by byte 8,yes
 ST1B,D_8010E788,Actor25_r5_mode_tbl,Mode table of actor kind 0x25 (routine 5): indexed by byte 8,yes
 ST1B,D_8010E7B0,Actor39_r1_mode_tbl,Mode table of actor kind 0x39 (routine 1): indexed by byte 8,yes
@@ -4179,10 +4179,10 @@ ST1B,D_80113E50,Eve_work14_mode_tbl,Mode table of event work kind 0x14: indexed 
 ST1C,func_8010001C,Stage_tables_set,Points the six scratchpad slots at the stage's kind tables: main program table 0x80089714 entry 0x1C,yes
 ST1C,func_8010008C,Stage_area_enter,Sets up the area that is entered: main program table 0x80089790 entry 0x1C,yes
 ST1C,func_801001E0,Stage_event_check,Runs the area's routine each frame while no scene runs: main program table 0x80088FA8 entry 0x1C,yes
-ST1C,func_801003E8,Npc_main,Entry of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Stage_actor_tbl entry 0x09,guess
-ST1C,func_80100424,Npc_init,Mode 0 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_mode_tbl entry 0,guess
-ST1C,func_801005E4,Npc_play,Mode 1 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_mode_tbl entry 1,guess
-ST1C,func_801007A0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_mode_tbl entry 2,guess
+ST1C,func_801003E8,Npc_main,Entry of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Stage_actor_tbl entry 0x09,yes
+ST1C,func_80100424,Npc_init,Mode 0 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_mode_tbl entry 0,yes
+ST1C,func_801005E4,Npc_play,Mode 1 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_mode_tbl entry 1,yes
+ST1C,func_801007A0,Npc_free,Mode 2 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_mode_tbl entry 2,yes
 ST1C,func_801007C0,Npc_act0,Action 0 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_act_tbl entry 0,guess
 ST1C,func_80100964,Npc_act1,Action 1 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_act_tbl entry 1,guess
 ST1C,func_80101050,Npc_act2,Action 2 of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): Npc_act_tbl entry 2,guess
@@ -4206,8 +4206,8 @@ ST1C,D_801037A4,Stage_shot_tbl,Kind table of the shot pool: set at 0x1F800060,ye
 ST1C,D_801037A8,Stage_effect_tbl,Kind table of the effect pool: set at 0x1F800064,yes
 ST1C,D_801037E0,Stage_eve_work_tbl,Kind table of the event work pool: set at 0x1F800068,yes
 ST1C,D_801037E4,Stage_small_obj_tbl,Kind table of the small object pool: set at 0x1F80006C,yes
-ST1C,D_80104228,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): indexed by byte 8,guess
-ST1C,D_80104234,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): indexed by byte 9,guess
+ST1C,D_80104228,Npc_mode_tbl,Mode table of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): indexed by byte 8,yes
+ST1C,D_80104234,Npc_act_tbl,Act table of the townsperson code (actor kinds 09 13 15 30 44 45 49 4A): indexed by byte 9,yes
 ST1C,D_8010446C,Actor4A_r2_act_tbl,Act table of actor kind 0x4A (routine 2): indexed by byte 9,yes
 ST1C,D_80104478,Actor4A_r2_mode_tbl,Mode table of actor kind 0x4A (routine 2): indexed by byte 8,yes
 ST1D,func_80100288,Stage_tables_set,Points the six scratchpad slots at the stage's kind tables: main program table 0x80089714 entry 0x1D,yes
@@ -4448,7 +4448,7 @@ rock_neo,func_800485E4,Sce_exit_scene_main,Entry of scene 0 (walking through an 
 rock_neo,func_80048BE4,Sce_exit_scene_cue_none,Routine of the only cue of scene 0: does nothing,yes
 rock_neo,func_8005C720,Hud_life_run,Runs the life panel routine for its mode,yes
 rock_neo,func_8005C868,Hud_weapon_run,Runs the weapon panel routine for its mode,yes
-rock_neo,func_8005C978,Hud_bar_run,Runs the routine of one of the three extra life bars for its mode,guess
+rock_neo,func_8005C978,Hud_bar_run,Runs the routine of one of the three extra life bars for its mode,yes
 rock_neo,func_800665FC,Card_menu_run,Runs the memory card menu for one frame; non-zero when done,yes
 rock_neo,func_80066750,Card_menu_end,Mode 3 of the card menu: closes it and reports done,yes
 ST00,D_8011C2A8,Big_actor05_r1_face_a_tbl,Scripts of the first face track: pairs of cell and frames,yes
@@ -4466,7 +4466,7 @@ ST00,Small_obj01_mode2,Small_obj01_open,Narrows the door over 0x10 frames; swaps
 ST00,Small_obj01_mode3,Small_obj01_open_wait,Open door: waits until the player leaves its block or a flag says close,yes
 ST00,Small_obj01_mode5,Small_obj01_shut,Gives the map block its first model back and returns to mode 0,yes
 ST00,func_80104524,Actor0A_r2_act_wait,Action 0 of actor 0x0A routine 2: does nothing,yes
-ST00,func_80104764,Actor0A_r2_act_fly_stop,Step 4: only rounds the position (same code as other one-line functions of the stage),guess
+ST00,func_80104764,Actor0A_r2_act_fly_stop,Step 4: only rounds the position; the flight has stopped,yes
 ST00,func_80107384,Actor35_trap_free,Trap mode 2: Actor_free,yes
 ST00,func_8010C5D0,Big_actor05_r1_face_a_set,Starts script N of the first face track (model part 0x10) and shows its first cell,yes
 ST00,func_8010C644,Big_actor05_r1_face_b_set,Starts script N of the second face track (model part 0x12) and shows its first cell,yes
@@ -4506,7 +4506,7 @@ ST00,func_8010E66C,Big_actor05_r3_face_b_set,Starts script N of the second face 
 ST00,func_8010E6E0,Big_actor05_r3_face_step,Steps both face tracks and copies changed cells to model parts 0x10 and 0x12,yes
 ST00,func_8010E818,Big_actor05_r3_face_cue_run,Takes due entries of the two face cue lists and steps the face tracks,yes
 ST00,func_8010E9BC,Big_actor05_r3_act0,Action 0: does nothing,yes
-ST00,func_8010E9C4,Big_actor05_r3_act_leave_start,Step 0: starts animation 0x10,guess
+ST00,func_8010E9C4,Big_actor05_r3_act_leave_start,Step 0: starts animation 0x10,yes
 ST00,func_8010ED88,Big_actor08_r2_act0,Action 0: plays animation 0,yes
 ST00,func_8010EDD4,Big_actor08_r2_act_walk_start,Step 0 of action 1: starts animation 0x10,yes
 ST00,func_8010EF74,Big_actor08_r2_act2_step2,Last step: does nothing,yes
@@ -4515,12 +4515,12 @@ ST00,func_8010F260,Big_actor08_r3_act3,Action 3: plays animation 0,yes
 ST00,func_80113010,Small_obj03_v0_play,Variant 0: runs the action of byte 9,yes
 ST00,func_80113130,Small_obj03_v1_play,Variant 1: runs the action of byte 9,yes
 ST00,func_80113280,Small_obj03_v2_act_lift,Variant 2 action 1: runs the lift steps,yes
-ST00,func_8011344C,Small_obj03_v2_lower_shake,Variant 2 action 3 step 2: shakes about y 0 for the timer then rests,guess
+ST00,func_8011344C,Small_obj03_v2_lower_shake,Variant 2 action 3 step 2: shakes about y 0 for the timer then rests,yes
 ST00,func_801134A8,Small_obj03_v2_act_lower,Variant 2 action 3: runs the lowering steps,yes
 ST00,func_801134E4,Small_obj03_v2_play,Variant 2: runs the action of byte 9,yes
 ST00,func_80113564,Small_obj03_v5_act_slide,Variant 5 action 1: runs the slide steps,yes
 ST00,func_801135A0,Small_obj03_v5_play,Variant 5: runs the action of byte 9,yes
-ST00,func_801136A4,Small_obj03_v3_fall_jolt_end,Variant 3 action 1 step 2: puts the scripted camera target y back by 16,guess
+ST00,func_801136A4,Small_obj03_v3_fall_jolt_end,Variant 3 action 1 step 2: puts the scripted camera target y back by 16,yes
 ST00,func_801136D0,Small_obj03_v3_fall_shake,Variant 3 action 1 step 3: shakes about y 0 for the timer then rests,yes
 ST00,func_8011372C,Small_obj03_v3_act_fall,Variant 3 action 1: runs the fall steps,yes
 ST00,func_80113768,Small_obj03_v3_play,Variant 3: runs the action of byte 9,yes
@@ -4528,7 +4528,7 @@ ST00,func_80113B00,Small_obj03_v4_push_jolt_end,Variant 4 action 1 step 3: puts 
 ST00,func_80113B78,Small_obj03_v4_act_push,Variant 4 action 1: runs the face animation and push steps,yes
 ST00,func_80113BB4,Small_obj03_v4_play,Variant 4: runs the action of byte 9,yes
 ST00,func_80113EA4,Small_obj03_play,Mode not 0: runs the routine of the variant byte,yes
-ST00,func_80117CCC,Effect06_orbit_run,Marks a spawned piece drawn once and moves it,guess
+ST00,func_80117CCC,Effect06_orbit_run,Marks a spawned piece drawn once and moves it,yes
 ST00,func_80117F94,Effect06_variant0_run,Variant 0: the emitter is a glow and a spawned piece circles it,yes
 ST00,func_801182AC,Effect06_mode_next,Adds 1 to the mode byte,yes
 ST00,func_80118520,Effect06_variant3_run,Variant 3: a spawned piece runs the flash routine; the emitter does nothing,yes
@@ -4586,7 +4586,7 @@ ST03,Shot0E_act0,Shot0E_act_wait,Action 0: stays still; starts over every 30 fra
 ST03,Shot0E_act1,Shot0E_act_follow_path,Action 1: steers through a list of rectangles leaving puffs; stops at the last,yes
 ST03,func_80101778,St03_area1_prep_run,Area 1 routine while flag 0x1FF is clear: with flag 0x235 locks exits 2 3 4 and 8; then sets 0x1FF,yes
 ST03,func_80103A88,Sce_cue_camera_run,Cue routine that only runs the scene camera script and the cue clocks,yes
-ST03,func_80104A74,Scene60_player_run,Runs the scene 0x60 player routine picked by player byte 0xC; rounds place and position to s16,guess
+ST03,func_80104A74,Scene60_player_run,Runs the scene 0x60 player routine picked by player byte 0xC; rounds place and position to s16,yes
 ST03,func_80104B40,Scene60_cue_run,Calls the routine of the current cue of scene 0x60 unless the shot is 0xFF,yes
 ST03,func_80104EBC,Scene61_player_run,Runs the scene 0x61 player routine picked by player byte 0xC and rounds place and position to s16,yes
 ST03,func_80104FB4,Scene61_cue_run,Calls the routine of the current cue of scene 0x61 unless the shot is 0xFF,yes
@@ -4615,7 +4615,7 @@ ST05,func_8010711C,St05_area0_phase2_run,Loads set 9; the same code at 0x801071D
 ST05,func_801072A4,St05_area0_phase4_run,Loads set 10; the same code at 0x80107364 serves phase 5,yes
 ST05,func_8010742C,St05_area0_phase6_run,Loads set 0xD; the same code at 0x801074F4 serves phase 7,yes
 ST05,func_8010FE10,Actor05_r3_main,Entry of routine 3 for actor kinds 05 and many others: runs the mode routine,yes
-ST05,func_80115430,Actor1C_back_away_variant0,Variant 0 of action 2: backs along the node list and turns the path around at a node with a side way,guess
+ST05,func_80115430,Actor1C_back_away_variant0,Variant 0 of action 2: backs along the node list; turns the path around at a node with a side way,yes
 ST05,func_8011A7E8,Actor05_r1_main,Entry of routine 1 of actor 0x05 and 18 other kinds: shadow then mode routine then solid test,yes
 ST05,func_8011A87C,Actor05_r1_init,Mode 0 of that routine,yes
 ST05,func_8011A988,Actor05_r1_play,Mode 1: moves and steps or restarts the animation,yes
@@ -4734,7 +4734,7 @@ ST0E,func_80100AC0,Scene19_cue_0_2,Cue routine of scene 0x19 shot 0 part 2,yes
 ST0E,func_80107C58,Shot1C_topple_main,Variant 3 of shot 0x1C: runs the topple mode routine; the fallen form calls it too,yes
 ST0E,func_801085B4,Shot1C_topple_fallen_main,Variant 8 (the fallen form): runs the topple mode routines,yes
 ST0E,func_8010ED60,Eve_work13_box_open_check,Box test that always passes,yes
-ST11,func_801003C4,St11_area0_phase2_run,Area 0 story phases 2 to 5: spawns a scene table once and removes slots 0 and 1,guess
+ST11,func_801003C4,St11_area0_phase2_run,Area 0 story phases 2 to 5: spawns the phase 6 actor table once and removes the slot 0 and 1 actors,yes
 ST11,func_80100578,St11_area0_prep_run,Area 0 before flag 0x1FF: spawns small object 0x28 variants 2 and 3 by story flags and sets 0x1FF,yes
 ST13,func_801011FC,Big_actor11_act_wait_end,At the end of the animation starts the chase,yes
 ST13,func_801017DC,Big_actor11_act_shoot_end,Last step: at the end of the animation starts the chase,yes
@@ -4826,8 +4826,8 @@ ST1A,func_80117930,Big_actor13_face_b_set,Starts list N of the second face track
 ST1A,func_8011801C,Big_actor13_v0_part15,Variant 0 at scene part 15: only animates,yes
 ST1A,func_801190C4,Big_actor13_r1_face_a_set,Starts list N of the first face track of routine 1,yes
 ST1A,func_801190EC,Big_actor13_r1_face_b_set,Starts list N of the second face track of routine 1,yes
-ST1A,func_80122064,Shot32_blast_spawn,Spawns effect 0x80 variant 2 at the object; no caller found,guess
-ST1A,func_80122C5C,Shot33_blast_spawn,Spawns effect 0x80 variant 2 at the object; no caller found; equal to func_80122064,guess
+ST1A,func_80122064,Shot32_blast_spawn,Spawns effect 0x80 variant 2 at the object; no caller found,yes
+ST1A,func_80122C5C,Shot33_blast_spawn,Spawns effect 0x80 variant 2 at the object; no caller found; same code as Shot32_blast_spawn,yes
 ST1A,func_8012742C,Small_obj36_door_setup,Shows a door half at full width and enters mode 1,yes
 ST1A,func_80129B7C,Effect1C_above_fade,Variant 3 mode 2: dims the sprite over 8 frames and frees it,yes
 ST1B,Big_actor06_r1_act0,Big_actor06_r1_act_wait,Action 0 of routine 1: random wait then animation 9; steps by byte 0xA,yes
