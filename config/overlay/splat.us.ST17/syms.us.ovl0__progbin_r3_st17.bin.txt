@@ -608,3 +608,5 @@ Shot00_kind_tbl = 0x8011BF8C;
 Shot00_kind_speed_tbl = 0x8011BF90;
 Stage_area_enter_last_none = 0x80100704; // type:func
 Shot00_frame0_none = 0x80110398; // type:func
+Ribbon_fade_set = 0x80105CF8; // type:func
+Eve_work06_empty = 0x80114D30; // type:func

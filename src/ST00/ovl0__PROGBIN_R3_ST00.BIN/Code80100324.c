@@ -310,7 +310,7 @@ void Scene01_cue_0_6(SCENE_WORK *scene) {
     }
 }
 
-extern s8 D_800A2D0B;
+extern s8 Eve_work0_variant;
 
 /* Cue routine of scene 0x01 (shot 0, part 7), run each frame with the cue's clock at
    0x10. Steps the actor of slot 0 through actions 4, 5 and 7 (at 0, 0xD2,
@@ -325,7 +325,7 @@ void Scene01_cue_0_7(SCENE_WORK *scene) {
         actor->step = 0;
     }
     if (scene->cue_time == 0x78) {
-        D_800A2D0B = 1;
+        Eve_work0_variant = 1;
     }
     if (scene->cue_time == 0xD2) {
         actor->act = 5;
@@ -870,7 +870,7 @@ void Scene02_cue_0_12(void) {
 }
 
 /* Does nothing. */
-void func_80101678(void) {
+void Scene02_cue_0_13(void) {
 }
 
 /* Cue routine of scene 0x02 (shot 0, part 14), run each frame with the cue's clock at
@@ -3952,7 +3952,7 @@ void Obj_model_set(u8 *, s32);
 void Sight_probe_init(u8 *, s32, s32);
 typedef struct { u8 b[8]; } Bytes8_80106974;
 Bytes8_80106974 *Actor35_offset_by_heading(Bytes8_80106974 *, s32, s32, s32, s32);
-extern u8 Actor35_solid_shape[];
+extern u8 Actor35_examine_box[];
 extern u8 Actor35_body_box[];
 
 /* Common set-up of both variants: model, scale, colour, floor height, solid shape and body box, the centre
@@ -3972,7 +3972,7 @@ void Actor35_init(ACTOR35_WORK *actor) {
     actor->color = 0x4210;
     actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
     actor->body_box = Actor35_body_box;
-    actor->examine_box = Actor35_solid_shape;
+    actor->examine_box = Actor35_examine_box;
     actor->speed_x = 0xA;
     actor->speed_y = 0;
     actor->speed_z = 0;
@@ -9427,7 +9427,7 @@ RODATA_FILE(06);
 extern s8 Game_area_no;
 extern s32 *Small_obj00_zone_tbl[];
 extern s8 Small_obj00_watch_list;
-extern u8 D_801224ED;
+extern u8 Small_obj00_watch_object;
 s32 Sce_flag_off(s32);
 
 /* Set-up of the object that loads and unloads things by zone of the map: takes this stage and
@@ -9443,7 +9443,7 @@ void Small_obj00_init(SMALL_OBJ00_WORK *obj) {
     *(s32 *)&obj->zone_list = Small_obj00_zone_tbl[Game_stage_no[0]][Game_area_no];
     obj->rotation[0] = 0;
     Small_obj00_watch_list = -1;
-    D_801224ED = 0xFF;
+    Small_obj00_watch_object = 0xFF;
     switch (Game_stage_no[0]) {
     case 0:
         Sce_flag_off(0x630);

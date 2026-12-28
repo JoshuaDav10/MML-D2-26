@@ -30,9 +30,9 @@ typedef struct SCE_TBL {
 
 void Sce_actor_spawn_table(SCE_TBL *st);
 extern SCE_TBL St0A_area0_phase6_actor_tbl;
-extern SCE_TBL St0A_area0_phase7_actor_tbl;
-extern SCE_TBL St0A_area0_phase8_actor_tbl;
-extern SCE_TBL St0A_area0_phase9_actor_tbl;
+extern SCE_TBL St0A_area0_phase8_spawn_tbl;
+extern SCE_TBL St0A_area0_phase9_spawn_tbl;
+extern SCE_TBL St0A_area0_phase10_spawn_tbl;
 
 /* Each handler receives the original work pointer. The index byte varies
  * with the work layout used by the corresponding table. */
@@ -236,7 +236,7 @@ void St0A_area0_phase6_run(EVE_WORK *evp) {
 /* Area routine: spawns the area's table of actors once. */
 void St0A_area0_phase8_run(EVE_WORK *evp) {
     if (evp->step == 0) {
-        Sce_actor_spawn_table(&St0A_area0_phase7_actor_tbl);
+        Sce_actor_spawn_table(&St0A_area0_phase8_spawn_tbl);
         evp->step = 0xFF;
     }
 }
@@ -244,7 +244,7 @@ void St0A_area0_phase8_run(EVE_WORK *evp) {
 /* Area routine: spawns the area's table of actors once. */
 void St0A_area0_phase9_run(EVE_WORK *evp) {
     if (evp->step == 0) {
-        Sce_actor_spawn_table(&St0A_area0_phase8_actor_tbl);
+        Sce_actor_spawn_table(&St0A_area0_phase9_spawn_tbl);
         evp->step = 0xFF;
     }
 }
@@ -252,7 +252,7 @@ void St0A_area0_phase9_run(EVE_WORK *evp) {
 /* Area routine: spawns the area's table of actors once. */
 void St0A_area0_phase10_run(EVE_WORK *evp) {
     if (evp->step == 0) {
-        Sce_actor_spawn_table(&St0A_area0_phase9_actor_tbl);
+        Sce_actor_spawn_table(&St0A_area0_phase10_spawn_tbl);
         evp->step = 0xFF;
     }
 }

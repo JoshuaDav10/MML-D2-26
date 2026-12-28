@@ -243,7 +243,7 @@ typedef struct {
  * and position of its bone. Bytes 0x171 and 0x170 of the record pick one of three lists of meshes. */
 void Pl_model_draw(Body_8002786C *body, u32 *order) {
     /* Three tables in a row, reached from the nearest symbols below them. */
-    extern Counts_8002786C D_80089888;
+    extern Counts_8002786C Debug_text_rainbow_tbl;
     extern Models_8002786C Obj_draw_tbl;
     void Pl_mesh_triangles_draw();
     void Pl_mesh_quads_draw();
@@ -263,7 +263,7 @@ void Pl_model_draw(Body_8002786C *body, u32 *order) {
         set = 1;
     }
     for (part = 0, bone = 0; part < 5; part++) {
-        count = D_80089888.rows[set][part];
+        count = Debug_text_rainbow_tbl.rows[set][part];
         *(u8 **)0x1F8000E8 = Obj_draw_tbl.rows[set][part];
         for (i = 0; i < count; i++) {
             gte_SetRotMatrix(0x1F800008);

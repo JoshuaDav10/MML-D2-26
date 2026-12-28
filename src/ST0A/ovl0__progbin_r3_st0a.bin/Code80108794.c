@@ -3598,7 +3598,7 @@ s32 Big_actor01_r1_side_damage_take(BIG_ACTOR01_R1_WORK *actor) {
 void Big_actor01_r1_free();
 
 /* Has no code of its own: only calls Big_actor01_r1_free. */
-void Big_actor01_r1_act_free(void) {
+void Big_actor01_r1_free_unused(void) {
     Big_actor01_r1_free();
 }
 

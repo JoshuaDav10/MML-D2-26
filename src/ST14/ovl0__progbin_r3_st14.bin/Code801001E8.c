@@ -690,7 +690,7 @@ void Small_obj00_main(SMALL_OBJ_WORK *obj) {
 RODATA_FILE(02);
 extern s32 *Small_obj00_zone_tbl[];
 extern s8 Small_obj00_watch_list;
-extern u8 D_80116261;
+extern u8 Small_obj00_watch_object;
 
 /* Set-up of the object that loads and unloads things by zone of the map: takes this stage and
    area's zone list, empties the watched list, clears one story flag that depends on the stage,
@@ -705,7 +705,7 @@ void Small_obj00_init(SMALL_OBJ00_WORK *obj) {
     *(s32 *)&obj->zone_list = Small_obj00_zone_tbl[Game_stage_no[0]][Game_area_no];
     obj->rotation[0] = 0;
     Small_obj00_watch_list = -1;
-    D_80116261 = 0xFF;
+    Small_obj00_watch_object = 0xFF;
     switch (Game_stage_no[0]) {
     case 0:
         Sce_flag_off(0x630);
@@ -4467,7 +4467,7 @@ void Obj_model_set(u8 *, s32);
 void Sight_probe_init(u8 *, s32, s32);
 typedef struct { u8 b[8]; } Bytes8_80106974;
 Bytes8_80106974 *Actor35_offset_by_heading(Bytes8_80106974 *, s32, s32, s32, s32);
-extern u8 Actor35_solid_shape[];
+extern u8 Actor35_examine_box[];
 extern u8 Actor35_body_box[];
 
 /* Common set-up of both variants: model, scale, colour, floor height, solid shape and body box, the centre
@@ -4487,7 +4487,7 @@ void Actor35_init(ACTOR35_WORK *actor) {
     actor->color = 0x4210;
     actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
     actor->body_box = Actor35_body_box;
-    actor->examine_box = Actor35_solid_shape;
+    actor->examine_box = Actor35_examine_box;
     actor->speed_x = 0xA;
     actor->speed_y = 0;
     actor->speed_z = 0;
@@ -10099,7 +10099,7 @@ void Shot23_play(UpdateActor *shot) {
 extern s8 Talk_work;
 extern u8 Player_mode;
 extern u8 Player_action;
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 extern u8 Player_place_anim;
 void Camera_shot_end(void);
 s32 Camera_in_move(void);
@@ -10116,7 +10116,7 @@ void Shot23_talk(SHOT_WORK *shot) {
         if (Pl_control_take_try(player) != 0) {
             Player_mode = 3;
             Player_action = 0;
-            Player_script_step = 0;
+            Player_script_no = 0;
             Talk_start(&shot->x, 2, 0, 0xA);
             Player_examine_obj = 0;
             shot->act++;
@@ -10617,7 +10617,7 @@ s32 Eve_work17_msg6_check(void) {
 }
 
 /* A box test that always passes. */
-s32 func_80113330(void) {
+s32 Box_check_pass(void) {
     return 1;
 }
 

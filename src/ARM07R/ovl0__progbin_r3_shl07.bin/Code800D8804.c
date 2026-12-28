@@ -30,7 +30,7 @@ void Weapon7_shot_init(WEAPON7_WORK *shot) {
 #include "stage_a3_vec.h"
 extern u8 Player_work[];
 extern s8 Player_weapon7_special_level;
-extern u8 D_80089ADA;
+extern u8 Weapon7_arm_end_frame;
 u8 *Obj_work_get(s32);
 s32 Weapon_range_get(void *, s32);
 void VectorNormalS();
@@ -111,7 +111,7 @@ void Weapon7_pickups_pull(WEAPON7_WORK *shot)
             if (ammo != 0x7FFF) {
                 owner->weapon_data[7].ammo = ammo - 1;
             }
-            if (!(owner->anim2_start > D_80089ADA)) {
+            if (!(owner->anim2_start > Weapon7_arm_end_frame)) {
                 return;
             }
             Sound_call(0x12C, 0, 0);
@@ -121,6 +121,6 @@ void Weapon7_pickups_pull(WEAPON7_WORK *shot)
 }
 
 /* Does nothing. */
-void func_800D8C20(void) {
+void Weapon7_unused_empty(void) {
 }
 

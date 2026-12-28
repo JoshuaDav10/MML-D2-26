@@ -77,8 +77,8 @@ extern s8 Game_story_phase;
 extern s8 Area_change_pos_from_list;
 extern s32 Stage_area_bg_tbl[];
 extern s32 Stage_obj_list_tbl[];
-extern s8 D_8010AAA2;
-extern s8 D_8010AABB;
+extern s8 Stage_exit0_stage_no;
+extern s8 Stage_exit1_area_no;
 extern s32 Stage_area_exit_tbl[];
 extern u8 Stage_area_light_tbl[][0x28];
 extern u8 Stage_block_look_tbl[][8];
@@ -120,14 +120,14 @@ void Stage_area_enter(void) {
     player = (s8 *)&Player_work;
     if (area == 0) {
         if (Sce_flag_test(6) != 0 && Sce_flag_test(0x2C) == 0) {
-            D_8010AABB = 1;
+            Stage_exit1_area_no = 1;
         } else {
-            D_8010AABB = 0;
+            Stage_exit1_area_no = 0;
         }
         if (Game_story_phase >= 7) {
-            D_8010AAA2 = 0x1B;
+            Stage_exit0_stage_no = 0x1B;
         } else {
-            D_8010AAA2 = 3;
+            Stage_exit0_stage_no = 3;
         }
         current = &Game_area_no;
     }

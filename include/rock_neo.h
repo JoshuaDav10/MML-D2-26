@@ -59,6 +59,6 @@ extern unkst_80098A28 Screen_fade_tile;
 extern void (*Boot_step_tbl[])(s8*);
 
 extern s8 Boot_step;
-extern s8 D_80098B1D;
+extern s8 Boot_step_sub;
 
 #endif

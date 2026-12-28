@@ -95,3 +95,7 @@ Support_figure2_mode = 0x801EE808;
 Support_figure2_x = 0x801EE814;
 Support_figure2_y = 0x801EE816;
 Support_figure2_z = 0x801EE818;
+Support_weapon_scroll_dir = 0x801DC29A;
+Support_figure1_flags = 0x801EE004;
+Support_figure2_flags = 0x801EE804;
+Support_weapon_change_empty = 0x801D9524; // type:func

@@ -117,7 +117,7 @@ void St01_area4_run(void) {
 }
 
 /* Does nothing. */
-void func_801002DC(void) {
+void St01_empty_after_area4(void) {
 }
 
 extern u8 Bg_layers[];

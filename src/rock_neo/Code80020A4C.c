@@ -517,10 +517,10 @@ typedef struct {
    draws later with smaller pieces. */
 void Map_floor_draw(s32 x, s32 z, s32 block) {
     /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
-    extern u8 D_8013A004[];
+    extern u8 Map_model_list[];
     extern s32 Map_floor_near_count;
     /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
-    extern u32 D_800BBE48[];
+    extern u32 Hud_stage_gauge_word1C[];
     extern u8 Draw_depth_shade_tbl[];
     void Map_floor_faces_draw();
     CellPos_8002196C pos;
@@ -538,7 +538,7 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
     work = (DrawWork_8002196C *)0x1F800130;
     gte_rt_b();
     if ((s32)(id << 24) < 0) {
-        model = ((CellModel_8002196C *)(D_8013A004 - 0x100))[(block >> 2) & 0x1F].model;
+        model = ((CellModel_8002196C *)(Map_model_list - 0x100))[(block >> 2) & 0x1F].model;
     } else {
         model = (u8 *)0x80194000;
     }
@@ -553,7 +553,7 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
     } else if (depth <= 0x400) {
         count = Map_floor_near_count;
         if (count < 0x80) {
-            (D_800BBE48 + 2)[count] = (x << 24) | (z << 16) | id;
+            (Hud_stage_gauge_word1C + 2)[count] = (x << 24) | (z << 16) | id;
             Map_floor_near_count = count + 1;
         }
         return;
@@ -923,10 +923,10 @@ typedef struct {
 /* Draws the floor tiles listed as right by the camera: each tile's nearest model, through Map_floor_near_faces_draw. */
 void Map_floor_near_draw(void) {
     /* Entry 32 of the model table, which starts at 0x80139F04. Floor tiles use entries 0 to 31. */
-    extern u8 D_8013A004[];
+    extern u8 Map_model_list[];
     extern s32 Map_floor_near_count;
     /* The list of near floor tiles starts 8 bytes after this symbol, at 0x800BBE50. */
-    extern u32 D_800BBE48[];
+    extern u32 Hud_stage_gauge_word1C[];
     extern u8 Draw_depth_shade_tbl[];
     void Map_floor_near_faces_draw();
     CellPos_800221E0 pos;
@@ -939,7 +939,7 @@ void Map_floor_near_draw(void) {
     CELL_MODEL *model;
 
     for (i = 0; i < count; i++) {
-        entry = (D_800BBE48 + 2)[i];
+        entry = (Hud_stage_gauge_word1C + 2)[i];
         pos.x = (entry >> 24) * 0x200 - 0x7F00;
         pos.z = ((entry >> 16) & 0xFF) * 0x200 - 0x7F00;
         pos.y = -((entry & 0x1F00) >> 1);
@@ -947,7 +947,7 @@ void Map_floor_near_draw(void) {
         gte_ldv0(&pos);
         gte_rt();
         if ((s8)id < 0) {
-            model = ((CellModel_800221E0 *)(D_8013A004 - 0x100))[(entry >> 2) & 0x1F].model;
+            model = ((CellModel_800221E0 *)(Map_model_list - 0x100))[(entry >> 2) & 0x1F].model;
         } else {
             model = (u8 *)0x80194000;
         }
@@ -2507,7 +2507,7 @@ typedef struct { s32 x, y, z, pad; } Vec_80024BAC;
    distance (a block whose life word is 0, as when it has burst, uses a second set of three).
    pass picks the face routine. */
 void Map_block_list_draw(s32 *bitmap, s32 pass) {
-    extern Drawers_80024BAC D_80089888;
+    extern Drawers_80024BAC Debug_text_rainbow_tbl;
     Scratch_80024BAC *scratch = (Scratch_80024BAC *)0x1F800100;
     s32 *visible;
     Cell_80024BAC *cell;
@@ -2549,7 +2549,7 @@ void Map_block_list_draw(s32 *bitmap, s32 pass) {
                         shape += 0xC;
                     }
                     shape = *(u32 *)shape;
-                    D_80089888.draw[pass][shape >> 31](shape & 0xFFFFFF, view.z);
+                    Debug_text_rainbow_tbl.draw[pass][shape >> 31](shape & 0xFFFFFF, view.z);
                 }
                 bits <<= 1;
                 cell++;
@@ -3530,7 +3530,7 @@ typedef struct { s32 x, y, z, pad; } Vec_800267AC;
 
 /* A second copy of Map_block_list_draw, used by draw modes 2 and 3. */
 void Map_block_list_draw_copy(s32 *bitmap, s32 pass) {
-    extern Drawers_800267AC D_80089888;
+    extern Drawers_800267AC Debug_text_rainbow_tbl;
     Scratch_800267AC *scratch = (Scratch_800267AC *)0x1F800100;
     s32 *visible;
     Cell_800267AC *cell;
@@ -3572,7 +3572,7 @@ void Map_block_list_draw_copy(s32 *bitmap, s32 pass) {
                         shape += 0xC;
                     }
                     shape = *(u32 *)shape;
-                    D_80089888.draw[pass][shape >> 31](shape & 0xFFFFFF, view.z);
+                    Debug_text_rainbow_tbl.draw[pass][shape >> 31](shape & 0xFFFFFF, view.z);
                 }
                 bits <<= 1;
                 cell++;

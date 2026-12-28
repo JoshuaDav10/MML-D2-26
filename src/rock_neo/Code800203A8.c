@@ -32,7 +32,7 @@ void Debug_text_draw(void) {
     extern s8 Debug_text_rainbow_start;
     extern u8 *Debug_text_end;
     extern u8 Debug_text_buf[];
-    extern u8 D_80089888[];
+    extern u8 Debug_text_rainbow_tbl[];
     extern u16 Debug_text_clut_tbl[];
     extern Table_800203A8 *Draw_buf_now;
     extern void SetDrawMode();
@@ -126,7 +126,7 @@ void Debug_text_draw(void) {
                 if (Debug_text_rainbow == 0) {
                     shade = color;
                 } else {
-                    shade = D_80089888[Debug_text_rainbow_index];
+                    shade = Debug_text_rainbow_tbl[Debug_text_rainbow_index];
                     if (++Debug_text_rainbow_index == 5) {
                         Debug_text_rainbow_index = 0;
                     }

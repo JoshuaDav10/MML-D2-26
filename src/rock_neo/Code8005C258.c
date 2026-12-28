@@ -5,7 +5,7 @@
    the display in its shown state (5). */
 void Hud_reset(void) {
     extern u8 Hud_panel_work[];
-    extern u8 Hud_panel1_state[];
+    extern u8 Hud_panel1_flags[];
     extern u8 Scene_work[];
     extern s32 Hud_bar_count;
     extern s32 Hud_slide_state;
@@ -15,7 +15,7 @@ void Hud_reset(void) {
 
     func_800177CC(Hud_panel_work, Hud_panel_work + 0xD4);
     Hud_panel_work[0] = 3;
-    Hud_panel1_state[0] = 3;
+    Hud_panel1_flags[0] = 3;
     Hud_bar_count = 0;
     Hud_slide_state = 5;
     Scene_work[0] = 0;

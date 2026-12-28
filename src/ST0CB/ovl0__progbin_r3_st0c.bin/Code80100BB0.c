@@ -117,13 +117,13 @@ typedef struct {
 void Scene1E_play(SCENE_WORK *scene) {
     extern u8 Camera_mode;
     extern u16 Pad_script_held;
-    extern Entry_80100168 St0c_event_actors_b[];
-    extern Entry_80100168 St0c_event_actors_a[];
+    extern Entry_80100168 Scene1E_actors_b[];
+    extern Entry_80100168 Scene1E_actors_a[];
     extern u8 Scene1E_start_camera[];
     extern u8 Scene1E_shot_camera[];
     extern u8 Scene1E_play_cue_tbl[];
     extern u8 Scene1E_shot_cue_list[];
-    extern Object_80100168 *St0c_event_shot;
+    extern Object_80100168 *Scene1E_shot;
     void Sce_cue_next();
     void Camera_reset();
     void Camera_return_from_last();
@@ -142,7 +142,7 @@ void Scene1E_play(SCENE_WORK *scene) {
         scene->timer = 0;
         if (Pl_control_take_try(player)) {
             vehicle = (Object_80100168 *)Shot_alloc();
-            St0c_event_shot = vehicle;
+            Scene1E_shot = vehicle;
             vehicle->flags = 1;
             vehicle->kind = 0x11;
             vehicle->x = -0x1AFF;
@@ -163,19 +163,19 @@ void Scene1E_play(SCENE_WORK *scene) {
             do {
                 object = (Object_80100168 *)Actor_alloc();
                 if (object != 0) {
-                    object->flags = St0c_event_actors_a[i].flags;
-                    object->kind = St0c_event_actors_a[i].kind;
-                    object->x3 = St0c_event_actors_a[i].x3;
-                    object->x4 = St0c_event_actors_a[i].x4;
-                    object->x5 = St0c_event_actors_a[i].x5;
-                    object->angle = St0c_event_actors_a[i].angle << 4;
-                    object->xC = St0c_event_actors_a[i].xC;
-                    object->xD = St0c_event_actors_a[i].xD;
-                    object->xE = St0c_event_actors_a[i].xE;
-                    object->xF = St0c_event_actors_a[i].xF;
-                    object->x = St0c_event_actors_a[i].x;
-                    object->y = St0c_event_actors_a[i].y;
-                    object->z = St0c_event_actors_a[i].z;
+                    object->flags = Scene1E_actors_a[i].flags;
+                    object->kind = Scene1E_actors_a[i].kind;
+                    object->x3 = Scene1E_actors_a[i].x3;
+                    object->x4 = Scene1E_actors_a[i].x4;
+                    object->x5 = Scene1E_actors_a[i].x5;
+                    object->angle = Scene1E_actors_a[i].angle << 4;
+                    object->xC = Scene1E_actors_a[i].xC;
+                    object->xD = Scene1E_actors_a[i].xD;
+                    object->xE = Scene1E_actors_a[i].xE;
+                    object->xF = Scene1E_actors_a[i].xF;
+                    object->x = Scene1E_actors_a[i].x;
+                    object->y = Scene1E_actors_a[i].y;
+                    object->z = Scene1E_actors_a[i].z;
                     object->fineX = object->x << 16;
                     object->fineY = object->y << 16;
                     object->fineZ = object->z << 16;
@@ -187,19 +187,19 @@ void Scene1E_play(SCENE_WORK *scene) {
             do {
                 object = (Object_80100168 *)Actor_alloc();
                 if (object != 0) {
-                    object->flags = St0c_event_actors_b[i].flags;
-                    object->kind = St0c_event_actors_b[i].kind;
-                    object->x3 = St0c_event_actors_b[i].x3;
-                    object->x4 = St0c_event_actors_b[i].x4;
-                    object->x5 = St0c_event_actors_b[i].x5;
-                    object->angle = St0c_event_actors_b[i].angle << 4;
-                    object->xC = St0c_event_actors_b[i].xC;
-                    object->xD = St0c_event_actors_b[i].xD;
-                    object->xE = St0c_event_actors_b[i].xE;
-                    object->xF = St0c_event_actors_b[i].xF;
-                    object->x = St0c_event_actors_b[i].x;
-                    object->y = St0c_event_actors_b[i].y;
-                    object->z = St0c_event_actors_b[i].z;
+                    object->flags = Scene1E_actors_b[i].flags;
+                    object->kind = Scene1E_actors_b[i].kind;
+                    object->x3 = Scene1E_actors_b[i].x3;
+                    object->x4 = Scene1E_actors_b[i].x4;
+                    object->x5 = Scene1E_actors_b[i].x5;
+                    object->angle = Scene1E_actors_b[i].angle << 4;
+                    object->xC = Scene1E_actors_b[i].xC;
+                    object->xD = Scene1E_actors_b[i].xD;
+                    object->xE = Scene1E_actors_b[i].xE;
+                    object->xF = Scene1E_actors_b[i].xF;
+                    object->x = Scene1E_actors_b[i].x;
+                    object->y = Scene1E_actors_b[i].y;
+                    object->z = Scene1E_actors_b[i].z;
                     object->fineX = object->x << 16;
                     object->fineY = object->y << 16;
                     object->fineZ = object->z << 16;
@@ -261,7 +261,7 @@ void Scene1E_play(SCENE_WORK *scene) {
     case 7:
         if (player->z < 0x1C20) {
             Pad_script_held = 0;
-            St0c_event_shot->flags |= 6;
+            Scene1E_shot->flags |= 6;
             Sce_camera_start(0, 0, 0);
             Sce_camera_script = Scene1E_shot_camera;
             scene->cue = Scene1E_shot_cue_list;
@@ -287,8 +287,8 @@ void Scene1E_play(SCENE_WORK *scene) {
         break;
     case 9:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
-            St0c_event_shot->xC = 0;
-            Sound_call2(0x17B, &St0c_event_shot->x);
+            Scene1E_shot->xC = 0;
+            Sound_call2(0x17B, &Scene1E_shot->x);
             scene->substep++;
             Sce_cue_next();
         }
@@ -301,7 +301,7 @@ void Scene1E_play(SCENE_WORK *scene) {
         }
         break;
     case 11:
-        Sound_call2(0x17D, &St0c_event_shot->x);
+        Sound_call2(0x17D, &Scene1E_shot->x);
         Pl_control_return(&Player_work);
         Obj_work_flag_change(8, 2);
         Camera_mode = 1;
@@ -312,7 +312,7 @@ void Scene1E_play(SCENE_WORK *scene) {
     Sce_camera_move();
     Sce_cue_update();
     if (Sce_skip_check() && scene->substep >= 2) {
-        Sound_call2(0x188, &St0c_event_shot->x);
+        Sound_call2(0x188, &Scene1E_shot->x);
         Moji_task_kill(0);
         Camera_mode = 1;
         Camera_reset();
@@ -389,11 +389,11 @@ void Scene1E_skip_end(SCENE_WORK *scene) {
     extern s16 Player_place_rot_x;
     extern s16 Player_place_heading;
     extern s16 Player_place_rot_z;
-    extern u8 *St0c_event_shot;
+    extern u8 *Scene1E_shot;
     extern struct PL_WORK2 Player_work;
     void Obj_work_flag_change(s32, s32);
     s32 Pl_control_return();
-    SHOT11_WORK *shot = St0c_event_shot;
+    SHOT11_WORK *shot = Scene1E_shot;
     s16 value = -1;
 
     Player_place_x = *(s16 *)Player_pos = -0x188C;
@@ -406,21 +406,21 @@ void Scene1E_skip_end(SCENE_WORK *scene) {
     Player_place_heading = 0;
     Player_place_rot_z = 0;
     shot->flags |= 6;
-    ((SHOT11_WORK *)St0c_event_shot)->act = 3;
-    ((SHOT11_WORK *)St0c_event_shot)->xC = 0;
-    ((SHOT11_WORK *)St0c_event_shot)->x = -0x1ADA;
-    ((SHOT11_WORK *)St0c_event_shot)->y = value;
-    ((SHOT11_WORK *)St0c_event_shot)->z = 0x149B;
-    ((SHOT11_WORK *)St0c_event_shot)->pitch = 0;
-    value = ((SHOT11_WORK *)St0c_event_shot)->x;
-    ((SHOT11_WORK *)St0c_event_shot)->x_fixed = value << 16;
-    ((SHOT11_WORK *)St0c_event_shot)->y_fixed = ((SHOT11_WORK *)St0c_event_shot)->y << 16;
-    value = ((SHOT11_WORK *)St0c_event_shot)->z;
-    ((SHOT11_WORK *)St0c_event_shot)->z_fixed = value << 16;
-    ((SHOT11_WORK *)St0c_event_shot)->heading = 0x5B;
-    ((SHOT11_WORK *)St0c_event_shot)->roll = 0;
+    ((SHOT11_WORK *)Scene1E_shot)->act = 3;
+    ((SHOT11_WORK *)Scene1E_shot)->xC = 0;
+    ((SHOT11_WORK *)Scene1E_shot)->x = -0x1ADA;
+    ((SHOT11_WORK *)Scene1E_shot)->y = value;
+    ((SHOT11_WORK *)Scene1E_shot)->z = 0x149B;
+    ((SHOT11_WORK *)Scene1E_shot)->pitch = 0;
+    value = ((SHOT11_WORK *)Scene1E_shot)->x;
+    ((SHOT11_WORK *)Scene1E_shot)->x_fixed = value << 16;
+    ((SHOT11_WORK *)Scene1E_shot)->y_fixed = ((SHOT11_WORK *)Scene1E_shot)->y << 16;
+    value = ((SHOT11_WORK *)Scene1E_shot)->z;
+    ((SHOT11_WORK *)Scene1E_shot)->z_fixed = value << 16;
+    ((SHOT11_WORK *)Scene1E_shot)->heading = 0x5B;
+    ((SHOT11_WORK *)Scene1E_shot)->roll = 0;
     shot->state.path_point = 2;
-    ((SHOT11_WORK *)St0c_event_shot)->speed_x = 0x140;
+    ((SHOT11_WORK *)Scene1E_shot)->speed_x = 0x140;
     ((void (*)(void *))Pl_control_return)(&Player_work);
     Obj_work_flag_change(8, 2);
     scene->active = 0;
@@ -1145,7 +1145,7 @@ void Sce_actor_spawn(u8 *);
 void Obj_work_flag_change(s32, s32);
 extern u8 Player_mode;
 extern u8 Player_action;
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 extern u8 *Sce_camera_script;
 extern u8 Scene18_actor_tbl[];
 extern u8 Scene18_other_stage_camera[];
@@ -1171,7 +1171,7 @@ void Scene18_cue_start(SCENE_WORK *scene) {
     }
     Player_mode = 3;
     Player_action = 1;
-    Player_script_step = 0;
+    Player_script_no = 0;
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */

@@ -167,8 +167,8 @@ void Map_blocks_init(void) {
     typedef struct { u16 id; u16 pad[5]; } Id_8003A3B4;
     typedef struct { u32 model; u32 pad; } Model_8003A3B4;
     extern Entry_8003A3B4 Map_block_models[];
-    extern Id_8003A3B4 D_8015C006[];
-    extern Model_8003A3B4 D_8013A004[];
+    extern Id_8003A3B4 Map_block_life[];
+    extern Model_8003A3B4 Map_model_list[];
     void Light_bake_defaults();
     void Light_bake_map();
     s32 i;
@@ -177,11 +177,11 @@ void Map_blocks_init(void) {
     for (i = 0; i < 0x800; i++) {
         if (Map_block_models[i].model != 0) {
             for (j = 0; j < 0x200; j++) {
-                if (D_8013A004[j].model == 0) {
+                if (Map_model_list[j].model == 0) {
                     break;
                 }
-                if ((D_8013A004[j].model & 0xFFFFFF) == (Map_block_models[i].model & 0xFFFFFF)) {
-                    D_8015C006[i].id = ((CELL_FACES *)((MODEL_DATA *)Map_block_models[i].model)->face_lists[0])->start_life;
+                if ((Map_model_list[j].model & 0xFFFFFF) == (Map_block_models[i].model & 0xFFFFFF)) {
+                    Map_block_life[i].id = ((CELL_FACES *)((MODEL_DATA *)Map_block_models[i].model)->face_lists[0])->start_life;
                     break;
                 }
             }
@@ -468,15 +468,15 @@ void Light_bake_faces(LIGHT_FACE_GROUP *list) {
 /* Returns the address of the loaded model with this id, or 0. */
 u32 Model_find(u32 id) {
     typedef struct { u32 model; u32 pad; } Model_8003AC24;
-    extern Model_8003AC24 D_8013A004[];
+    extern Model_8003AC24 Map_model_list[];
     u32 i;
 
-    for (i = 0; D_8013A004[i].model != 0; i++) {
+    for (i = 0; Map_model_list[i].model != 0; i++) {
         if (i >= 0x800) {
             break;
         }
         if (((u32 *)0x8013A000)[i * 2] == id) {
-            return D_8013A004[i].model;
+            return Map_model_list[i].model;
         }
     }
     return 0;

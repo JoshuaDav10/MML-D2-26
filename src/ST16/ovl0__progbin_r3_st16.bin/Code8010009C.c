@@ -1214,7 +1214,7 @@ void Big_actor06_r50_act_anim_cued(OBJ_WORK *actor) {
 }
 
 /* Does nothing. */
-void func_80101CE0(EVE_WORK *work) {
+void Big_actor06_r50_act_none(EVE_WORK *work) {
 }
 
 /* Runs the routine for the action byte. */

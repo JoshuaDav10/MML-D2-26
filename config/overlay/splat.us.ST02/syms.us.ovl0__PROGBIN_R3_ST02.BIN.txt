@@ -271,3 +271,5 @@ Big_actor06_r4_act3_step2_none = 0x80103988; // type:func
 Big_actor06_r4_act4_step2_none = 0x80103A74; // type:func
 Big_actor06_r4_act9_step3_none = 0x80103C98; // type:func
 Effect06_variant3_root_none = 0x80105250; // type:func
+Scene04_cue_empty_unused = 0x8010068C; // type:func
+Eve_work06_empty = 0x801066DC; // type:func

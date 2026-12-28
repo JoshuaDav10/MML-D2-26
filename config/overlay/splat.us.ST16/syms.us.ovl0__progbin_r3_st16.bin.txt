@@ -119,3 +119,4 @@ Big_actor06_r50_face_a_alt_set = 0x80101F84; // type:func
 Big_actor06_r50_face_b_alt_set = 0x80101FAC; // type:func
 St16_area1_run = 0x80100320; // type:func
 Effect06_variant3_root_none = 0x80102C50; // type:func
+Big_actor06_r50_act_none = 0x80101CE0; // type:func

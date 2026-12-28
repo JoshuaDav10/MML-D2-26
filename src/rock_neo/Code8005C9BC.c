@@ -34,7 +34,7 @@ void Hud_life_draw(void *panel) {
     } Player_8005C9BC;
     extern s32 Hud_drawn_bits;
     extern u8 Hud_life_warn_sprite_tbl[];
-    extern u8 Hud_life_face_tbl[];
+    extern u8 Hud_life_frame_return_tbl[];
     extern u8 Hud_life_face_anim_tbl[];
     extern Player_8005C9BC Player_work;
     extern Sprite_8005C9BC Hud_life_frame_tbl[][5];
@@ -86,7 +86,7 @@ void Hud_life_draw(void *panel) {
         }
         break;
     case 3:
-        face = Hud_life_face_tbl[gauge->timer];
+        face = Hud_life_frame_return_tbl[gauge->timer];
         if (--gauge->timer == 0) {
             gauge->state = 0;
         }

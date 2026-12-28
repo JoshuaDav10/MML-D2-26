@@ -337,3 +337,5 @@ St04_area3_phase7_run = 0x80101460; // type:func
 St04_area4_phase7_run = 0x801014A4; // type:func
 St04_area5_phase7_run = 0x801014E8; // type:func
 Scene09_cue_camera_step = 0x80101E40; // type:func
+Stage_exit0_stage_no = 0x8010AAA2;
+Stage_exit1_area_no = 0x8010AABB;

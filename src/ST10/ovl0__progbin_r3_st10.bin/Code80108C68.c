@@ -1936,7 +1936,7 @@ void Small_obj18_act_message(SMALL_OBJ18_WORK *machine) {
 }
 
 RODATA_FILE(01);
-extern s32 D_8008CE00, Life_restore_msg_script, Vending_broken_script, D_8008CE3C;
+extern s32 Vending_drink_msg_script, Drink_msg_script, Vending_dots_script, Life_restore_done_msg_script;
 extern s32 Vending_no_money_script;
 void Pl_life_add(s32, s32);
 void Small_obj18_flag_set(s32, s32);
@@ -2023,7 +2023,7 @@ void Small_obj18_act_buy(void *machineArg) {
         if (machine->timer != 0) {
             machine->timer--;
         } else {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE00, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Vending_drink_msg_script, -1);
             machine->step++;
         }
         break;
@@ -2031,7 +2031,7 @@ void Small_obj18_act_buy(void *machineArg) {
         if (!MOJI_BUSY_801280A8) {
             player->stage = 0x14;
             player->step = 0;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Drink_msg_script, -1);
             ((void (*)(s32, void *))Sound_call2)(0x13F, machine->pos);
             ((void (*)(s32, s32))Pl_life_add)(player->room, 0);
             machine->flags |= 1;
@@ -2046,7 +2046,7 @@ void Small_obj18_act_buy(void *machineArg) {
         break;
     case 10:
         if (!MOJI_BUSY_801280A8) {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_done_msg_script, -1);
             player->stage = 0x13;
             player->step = 0;
             machine->step++;
@@ -2085,7 +2085,7 @@ void Small_obj18_act_buy(void *machineArg) {
 
 void Small_obj_free(void *);
 void Small_obj18_destroy_count(void);
-extern s32 D_8008CE00, Life_restore_msg_script, Vending_broken_script, D_8008CE3C;
+extern s32 Vending_drink_msg_script, Drink_msg_script, Vending_dots_script, Life_restore_done_msg_script;
 s32 Pl_arm_busy_check(void *);
 void Pl_life_add(s32, s32);
 void Small_obj18_flag_set(s32, s32);
@@ -2182,14 +2182,14 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
             machine->timer--;
             break;
         }
-        MojiTaskExec(0, D_8008CE00, -1);
+        MojiTaskExec(0, Vending_drink_msg_script, -1);
         machine->stage++;
         break;
     case 12:
         if (!TALKING_801283B0) {
             player->routine = 0x14;
             player->stage = 0;
-            MojiTaskExec(0, Life_restore_msg_script, -1);
+            MojiTaskExec(0, Drink_msg_script, -1);
             Sound_call2(0x13F, (s16 *)&machine->pos);
             Pl_life_add(player->xB0, 0);
             machine->stage++;
@@ -2208,7 +2208,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         break;
     case 15:
         if (!TALKING_801283B0) {
-            MojiTaskExec(0, D_8008CE3C, -1);
+            MojiTaskExec(0, Life_restore_done_msg_script, -1);
             player->routine = 0x13;
             player->stage = 0;
             machine->stage++;
@@ -2275,7 +2275,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         machine->stage++;
         break;
     case 23:
-        MojiTaskExec(0, Vending_broken_script, -1);
+        MojiTaskExec(0, Vending_dots_script, -1);
         machine->stage++;
         break;
     case 24:

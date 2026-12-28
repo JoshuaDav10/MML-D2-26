@@ -33,7 +33,7 @@ void Map_collapse_cell(u16 cell) {
     extern s8 Map_collapse_side_z_tbl[];
     extern u16 Map_collapse_stack[];
     extern u16 Map_collapse_count;
-    extern Life_80037CD8 D_8015C006[];
+    extern Life_80037CD8 Map_block_life[];
     s32 n;
     void Map_break_burst();
     u32 cellX;
@@ -49,7 +49,7 @@ void Map_collapse_cell(u16 cell) {
     cellX = cell & 0xFF;
     block = *(u16 *)(*(s16 **)0x1F800048 + cellX + cellZ * *(u16 *)0x1F800044);
     i = 0;
-    if (D_8015C006[block].life & 0xFFF) {
+    if (Map_block_life[block].life & 0xFFF) {
         for (; i < 8; i++) {
             x = cellX + Map_collapse_around_x_tbl[i];
             z = cellZ + Map_collapse_around_z_tbl[i];
@@ -71,7 +71,7 @@ void Map_collapse_cell(u16 cell) {
                 neighbour = *(*(s16 **)0x1F800048 + x + z * *(u16 *)0x1F800044);
                 if ((u32)(neighbour - 1) < 0x7FF && neighbour != block &&
                     Map_block_models[neighbour].info[1] == Map_block_models[block].info[1] &&
-                    (D_8015C006[neighbour].life & 0xFFF)) {
+                    (Map_block_life[neighbour].life & 0xFFF)) {
                     Map_collapse_stack[Map_collapse_count] = x + (z << 8);
                     Map_collapse_count++;
                 }

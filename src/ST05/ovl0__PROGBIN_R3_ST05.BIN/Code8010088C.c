@@ -367,7 +367,7 @@ void Scene05_cue_2_0(EVE_WORK *work) {
 
 /* Cue routine of scene 5, only in the cue list used while story flag 0x641 is off: at the
  * first frame starts message 0xE and puts the slot 1 actor in mode 8 (byte 0xF cleared). */
-void Scene05_cue_slot1_run_in(SCENE_WORK *scene) {
+void Scene05_cue_slot1_run_away(SCENE_WORK *scene) {
     if (scene->cue_time == 0) {
         MojiTaskExec2(0, 0xE);
         ((OBJ_WORK *)scene->actors[1])->mode = 8;
@@ -3704,11 +3704,11 @@ void Scene50_main(u8 *event) {
 }
 
 /* Does nothing. */
-void func_80106514(EVE_WORK *work) {
+void St05_empty_1(EVE_WORK *work) {
 }
 
 /* Does nothing. */
-void func_8010651C(EVE_WORK *work) {
+void St05_empty_2(EVE_WORK *work) {
 }
 
 /* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead
@@ -3843,7 +3843,7 @@ void Scene58_cue_end(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_8010689C(EVE_WORK *work) {
+void Scene58_cue_empty_unused(EVE_WORK *work) {
 }
 
 s32 Obj_work_flag_change(s32, s32);
@@ -15698,7 +15698,7 @@ void Big_actor09_r5_main(BIG_ACTOR09_R5_WORK *actor) {
 #include "stage_rec_8011de74.h"
 extern Rec8011DE74 Actor_pool[];
 extern s32 Big_actor09_r5_anim_tbl[];
-extern u8 Big_actor09_r5_talk_box[];
+extern u8 Big_actor09_r5_examine_box[];
 extern s16 Big_actor09_r5_face_no;
 
 /* Sets up the actor on the floor with its first animation, remembers the live actor of kind 0x2A as its
@@ -15719,7 +15719,7 @@ void Big_actor09_r5_init(BIG_ACTOR09_R5_WORK *actor) {
     *(s32 *)&actor->scale_z = 0x200;
     actor->color = 0x4210;
     actor->body_box = 0;
-    actor->examine_box = Big_actor09_r5_talk_box;
+    actor->examine_box = Big_actor09_r5_examine_box;
     height = Obj_ground_height_get(actor);
     actor->y = height;
     actor->y_fixed = height << 16;
@@ -19792,14 +19792,14 @@ void Shot22_break_end(SHOT22_WORK *shot) {
     }
 }
 
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 
 /* Break scene step 0: as soon as the player can be interrupted, puts the player in the scripted mode. */
 void Shot22_scene_player_take(SHOT22_WORK *shot) {
     if (Pl_control_take_try(&Player_work) != 0) {
         Player_mode = 3;
         Player_action = 0;
-        Player_script_step = 0;
+        Player_script_no = 0;
         shot->scene_step++;
     }
 }
@@ -19817,7 +19817,7 @@ void Shot22_scene_player_jump(SHOT22_WORK *shot) {
     PLAYER_WORK *player = (u8 *)&Player_work;
 
     Pad_script_held = Pad_script_pressed = 0;
-    switch (*(s8 *)&Player_script_step) {
+    switch (*(s8 *)&Player_script_no) {
     case 0:
         player->act++;
         player->script_no++;
@@ -20680,7 +20680,7 @@ void Small_obj18_act_message(SMALL_OBJ18_WORK *machine) {
     }
 }
 
-extern s32 D_8008CE00, Life_restore_msg_script, Vending_broken_script, D_8008CE3C;
+extern s32 Vending_drink_msg_script, Drink_msg_script, Vending_dots_script, Life_restore_done_msg_script;
 extern s32 Vending_no_money_script;
 void Pl_life_add(s32, s32);
 void Small_obj18_flag_set(s32, s32);
@@ -20767,7 +20767,7 @@ void Small_obj18_act_buy(void *machineArg) {
         if (machine->timer != 0) {
             machine->timer--;
         } else {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE00, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Vending_drink_msg_script, -1);
             machine->step++;
         }
         break;
@@ -20775,7 +20775,7 @@ void Small_obj18_act_buy(void *machineArg) {
         if (!MOJI_BUSY_801280A8) {
             player->stage = 0x14;
             player->step = 0;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Drink_msg_script, -1);
             ((void (*)(s32, void *))Sound_call2)(0x13F, machine->pos);
             ((void (*)(s32, s32))Pl_life_add)(player->room, 0);
             machine->flags |= 1;
@@ -20790,7 +20790,7 @@ void Small_obj18_act_buy(void *machineArg) {
         break;
     case 10:
         if (!MOJI_BUSY_801280A8) {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_done_msg_script, -1);
             player->stage = 0x13;
             player->step = 0;
             machine->step++;
@@ -20829,7 +20829,7 @@ void Small_obj18_act_buy(void *machineArg) {
 
 void Small_obj_free(void *);
 void Small_obj18_destroy_count(void);
-extern s32 D_8008CE00, Life_restore_msg_script, Vending_broken_script, D_8008CE3C;
+extern s32 Vending_drink_msg_script, Drink_msg_script, Vending_dots_script, Life_restore_done_msg_script;
 s32 Pl_arm_busy_check(void *);
 void Pl_life_add(s32, s32);
 void Small_obj18_flag_set(s32, s32);
@@ -20926,14 +20926,14 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
             machine->timer--;
             break;
         }
-        MojiTaskExec(0, D_8008CE00, -1);
+        MojiTaskExec(0, Vending_drink_msg_script, -1);
         machine->stage++;
         break;
     case 12:
         if (!TALKING_801283B0) {
             player->routine = 0x14;
             player->stage = 0;
-            MojiTaskExec(0, Life_restore_msg_script, -1);
+            MojiTaskExec(0, Drink_msg_script, -1);
             Sound_call2(0x13F, (s16 *)&machine->pos);
             Pl_life_add(player->xB0, 0);
             machine->stage++;
@@ -20952,7 +20952,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         break;
     case 15:
         if (!TALKING_801283B0) {
-            MojiTaskExec(0, D_8008CE3C, -1);
+            MojiTaskExec(0, Life_restore_done_msg_script, -1);
             player->routine = 0x13;
             player->stage = 0;
             machine->stage++;
@@ -21019,7 +21019,7 @@ void Small_obj18_act_struck(Actor_801283B0 *machine) {
         machine->stage++;
         break;
     case 23:
-        MojiTaskExec(0, Vending_broken_script, -1);
+        MojiTaskExec(0, Vending_dots_script, -1);
         machine->stage++;
         break;
     case 24:
@@ -22741,7 +22741,7 @@ void Small_obj32_prize_set(SMALL_OBJ32_WORK *race) {
 }
 
 #include "stage_w11_record.h"
-extern Record_8012BA14 D_800C1B94[];
+extern Record_8012BA14 Game_best_time_tbl[];
 
 /* Puts the run's time into the course's three best times, moving slower ones and their names down. Returns the
  * place taken (0 is a new record) or 3 when it is not among them. */
@@ -22751,14 +22751,14 @@ u8 Small_obj32_best_time_insert(SMALL_OBJ32_WORK *run) {
     s32 k;
 
     for (i = 0; i < 3; i++) {
-        if ((u32)run->run_time <= D_800C1B94[run->course * 3 + i].time) {
+        if ((u32)run->run_time <= Game_best_time_tbl[run->course * 3 + i].time) {
             for (j = 2; j > i; j--) {
-                D_800C1B94[run->course * 3 + j].time = D_800C1B94[run->course * 3 + j - 1].time;
+                Game_best_time_tbl[run->course * 3 + j].time = Game_best_time_tbl[run->course * 3 + j - 1].time;
                 for (k = 0; k < 4; k++) {
-                    D_800C1B94[run->course * 3 + j].name[k] = D_800C1B94[run->course * 3 + j - 1].name[k];
+                    Game_best_time_tbl[run->course * 3 + j].name[k] = Game_best_time_tbl[run->course * 3 + j - 1].name[k];
                 }
             }
-            D_800C1B94[run->course * 3 + i].time = (u32)run->run_time;
+            Game_best_time_tbl[run->course * 3 + i].time = (u32)run->run_time;
             return i;
         }
     }

@@ -464,8 +464,8 @@ void Eve_work14_play(EVE_OBJ_WORK *work) {
 }
 
 s32 MojiTaskExec();
-extern s32 Life_restore_msg_script;
-extern s32 D_8008CE3C;
+extern s32 Drink_msg_script;
+extern s32 Life_restore_done_msg_script;
 s32 Sound_call();
 s32 Pl_life_add();
 s32 Camera_in_move();
@@ -510,7 +510,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
     case 2:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             player->pose = 0x36;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Drink_msg_script, -1);
             ((void (*)(s32, s32, s32))Sound_call)(0x13F, 0, 0);
             actor->act++;
         }
@@ -523,7 +523,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
         break;
     case 4:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_done_msg_script, -1);
             player->pose = 0x35;
             actor->act++;
         }

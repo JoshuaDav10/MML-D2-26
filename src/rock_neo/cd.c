@@ -46,7 +46,7 @@ extern u8 D_80098A98_b __asm__("Cd_result");
 extern u16 Sound_state_flags[];
 extern u8 Cd_stream_state;
 extern u8 Cd_drive_idle;
-extern u8 D_80098B42;
+extern u8 Cd_xa_state;
 void Cd_mix_set(u8);
 void Cd_stream_pause(void);
 void Cd_queue_pop(void);
@@ -74,7 +74,7 @@ void Cd_queue_init(void) {
     Cd_volume_muted = 0;
     Cd_ring_write_no = 0;
     Cd_read_busy = 0;
-    D_80098B42 = 7;
+    Cd_xa_state = 7;
     Cd_mode = 0;
     D_80098AA0 = 0;
     Cd_volume_muted = 0;
@@ -157,7 +157,7 @@ void Cd_xa_stop(void) {
         /* fallthrough */
     case 1:
         if (Cd_drive_idle != 0) {
-            D_80098B42 = 1;
+            Cd_xa_state = 1;
             Cd_queue_pop();
         }
         break;
@@ -181,7 +181,7 @@ void Cd_xa_stop_hold(void) {
         /* fallthrough */
     case 1:
         if (Cd_drive_idle != 0) {
-            D_80098B42 = 2;
+            Cd_xa_state = 2;
             Cd_queue_pop();
         }
         break;
@@ -258,7 +258,7 @@ void Cd_cmd_xa(void) {
         Cd_read_busy = 0;
         Cd_error_bits = 0;
         Cd_drive_idle = *(volatile u8 *)&Cd_read_busy;
-        if (D_80098B42 != 2) {
+        if (Cd_xa_state != 2) {
             s32 pos;
 
             filter[0] = 1;
@@ -284,7 +284,7 @@ void Cd_cmd_xa(void) {
             for (i = 0; i < 0x7F; i++) {
                 Cd_mix_set(i);
             }
-            D_80098B42 = 0;
+            Cd_xa_state = 0;
             Sound_state_flags[0] &= 0x7FFF;
             Cd_queue_pop();
         }
@@ -334,7 +334,7 @@ void Cd_cmd_load(void)
     typedef struct { u8 pad0[0x1B8]; Vab_8001BB4C vab[5]; u8 pad1E0[0x20]; } Game_8001BB4C;
     typedef struct { u8 id; u8 part; u8 pad2[2]; s32 address; } Seq_8001BB4C;
     extern s32 Cd_load_sector_index, Palette_dirty, Sound_flags;
-    extern u32 D_80098A54;
+    extern u32 Cd_load_kind;
     extern Seq_8001BB4C Sound_seq_files[];
     extern u8 Cd_ring_full[];
     extern u8 Io_buf[];
@@ -343,7 +343,7 @@ void Cd_cmd_load(void)
     extern Half_8001BB4C Cd_load_rect_y, Cd_load_rect_w, Cd_load_rect_h;
     extern Load_8001BB4C Cd_load_work;
     extern s32 Cd_load_sectors_left[];
-    extern Cell_8001BB4C D_800C5614, D_800C5618, Cd_load_image_x, Cd_load_image_y;
+    extern Cell_8001BB4C Cd_load_seq_address, Cd_load_seq_new, Cd_load_image_x, Cd_load_image_y;
     extern Word_8001BB4C Cd_load_image_width, Cd_load_image_height, Cd_load_tile_column, Cd_load_tile_row;
     extern Game_8001BB4C Game_work;
     void Cd_load_start(s32);
@@ -396,7 +396,7 @@ void Cd_cmd_load(void)
             case 0:
                 sector = SECTOR;
                 kind = ((Header_8001BB4C *)sector)->kind;
-                D_80098A54 = kind;
+                Cd_load_kind = kind;
                 if (kind == -1) {
                     Cd_cmd_step = 4;
                     return;
@@ -458,7 +458,7 @@ void Cd_cmd_load(void)
                         rect = Cd_load_rect;
                         rect->x = header->x;
                         Cd_load_rect_y.v = header->y;
-                        if (D_80098A54 != 10) {
+                        if (Cd_load_kind != 10) {
                             Cd_load_rect_w.v = header->w;
                             Cd_load_rect_h.v = header->h;
                         } else {
@@ -497,15 +497,15 @@ void Cd_cmd_load(void)
                     Cd_load_sectors_left[0]--;
                     break;
                 case 7:
-                    D_800C5614.word = Sound_seq_files[header->x].address = header->w + 0x8013B000;
-                    D_800C5618.flag = 0;
+                    Cd_load_seq_address.word = Sound_seq_files[header->x].address = header->w + 0x8013B000;
+                    Cd_load_seq_new.flag = 0;
                     if (Sound_seq_files[header->x].id != header->y) {
                         Sound_seq_files[header->x].id = header->y;
-                        D_800C5618.flag = 1;
+                        Cd_load_seq_new.flag = 1;
                     }
                     break;
                 case 8:
-                    D_800C5618.word = Sound_seq_files[header->x].address = header->h + 0x8013B000;
+                    Cd_load_seq_new.word = Sound_seq_files[header->x].address = header->h + 0x8013B000;
                     Cd_load_image_x.flag = 0;
                     if (Sound_seq_files[header->x].id != header->y) {
                         Sound_seq_files[header->x].id = header->y;
@@ -514,7 +514,7 @@ void Cd_cmd_load(void)
                     }
                     break;
                 }
-                Cd_sub_step = D_80098A54 + 1;
+                Cd_sub_step = Cd_load_kind + 1;
                 break;
             case 1:
                 if (Cd_load_work.size >= 0x800) {
@@ -797,7 +797,7 @@ void Cd_file_read_start(s32 file, s32 dest) {
     s32 lba;
 
     Cd_read_busy = 1;
-    D_80098B42 = 7;
+    Cd_xa_state = 7;
     Cd_error_bits = 0;
     Cd_wait_count = 0;
     Cd_drive_idle = 0;
@@ -876,7 +876,7 @@ u8 status;
 }
 
 extern void Cd_load_callback();
-extern u8 Cd_ring_full_last, D_80098B42, Cd_read_loc;
+extern u8 Cd_ring_full_last, Cd_xa_state, Cd_read_loc;
 extern s32 Cd_wait_count, Cd_ring_write_no, Cd_file_lba, Cd_read_size;
 
 /* Starts reading file number `file` into the ten-sector ring for the loader:
@@ -887,7 +887,7 @@ void Cd_load_start(s32 file) {
     s32 lba;
     do { *full = 0; full--; } while (--i >= 0);
     Cd_read_busy = 1;
-    D_80098B42 = 7;
+    Cd_xa_state = 7;
     Cd_error_bits = 0;
     Cd_wait_count = 0;
     Cd_drive_idle = 0;

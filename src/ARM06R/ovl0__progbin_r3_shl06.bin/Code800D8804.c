@@ -157,7 +157,7 @@ void Weapon6_blast_spawn(WEAPON6_WORK *shot) {
 }
 
 /* Does nothing. */
-void func_800D8CB8() {
+void Weapon6_shot_empty() {
 }
 
 /* Makes an effect of kind 0x83, variant 1 (a puff) at the object's position. */
@@ -222,7 +222,7 @@ void Weapon6_shot_init(WEAPON6_WORK *shot, s32 pitch, s32 yaw) {
     extern void RotMatrixYXZ();
     extern void ApplyMatrix();
     extern s32 Weapon_range_get();
-    extern void func_800D8CB8();
+    extern void Weapon6_shot_empty();
     extern u8 Weapon6_shot_box[];
     extern Frame_800D8E44 Weapon6_frame_uv_tbl[];
     extern u8 Player_work[];
@@ -270,7 +270,7 @@ void Weapon6_shot_init(WEAPON6_WORK *shot, s32 pitch, s32 yaw) {
     shot->sprite_v = Weapon6_frame_uv_tbl[0].second;
     shot->sprite_size = 0x18;
     shot->age = 0;
-    func_800D8CB8(shot, &matrix);
+    Weapon6_shot_empty(shot, &matrix);
     shot->act = 0;
     shot->mode++;
     /* fourth short of the two positions */

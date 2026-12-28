@@ -780,7 +780,7 @@ void Scene23_cue_run(SCENE_WORK *scene) {
     Sce_cue_update();
 }
 
-extern u8 D_800C1B93;
+extern u8 Game_pl_control_mode;
 void Sce_phase_advance();
 
 /* Scene 0x23, step 2: once the fade is done, stops the XA sound, frees the objects, resets camera
@@ -815,7 +815,7 @@ void Scene23_end(SCENE_WORK *scene) {
             Area_change_fade_out = 0xFF;
             Area_change_fade_in = 2;
             Player_on_carrier = 0;
-            D_800C1B93 = 0;
+            Game_pl_control_mode = 0;
             player = (u8 *)&Player_work;
             player->flags |= 3;
             Sce_phase_advance();
@@ -1393,7 +1393,7 @@ void Scene26_end(SCENE_WORK *scene)
         Area_change_fade_out = 0xFF;
         Area_change_fade_in = 2;
         Player_on_carrier = 0;
-        D_800C1B93 = 0;
+        Game_pl_control_mode = 0;
         *(u8 *)&Player_work |= 3;
         Sce_flag_off(0x1F);
         scene->active = 0;
@@ -2369,7 +2369,7 @@ void Big_actor0C_r1_main(BIG_ACTOR0C_R1_WORK *actor) {
 
 #include "stage_pos_1045f8.h"
 extern u8 **Big_actor_param_tbl;
-extern u8 D_8011AAF0[];
+extern u8 Big_actor0C_volley_tbl[];
 extern u8 Big_actor0C_body_box[];
 void Big_actor0C_r1_play(BIG_ACTOR0C_R1_WORK *actor);
 u8 *Actor_alloc(void);
@@ -2424,7 +2424,7 @@ void Big_actor0C_r1_init(Actor_1045F8 *actor) {
     work->unk9C = 0;
     work->unkA0 = work->unkA2 = actor->unkB0;
     work->unkDC = 0;
-    work->table = D_8011AAF0;
+    work->table = Big_actor0C_volley_tbl;
     for (i = 0; i < 2; i++) {
         work->slots[i].x = 0;
         work->slots[i].y = 0;
@@ -3712,7 +3712,7 @@ void Big_actor0C_burst_spawn(BIG_ACTOR0C_WORK *actor) {
 void Big_actor0C_r1_free();
 
 /* Has no code of its own: only calls Big_actor0C_r1_free. */
-void Big_actor0C_r1_act_free(void) {
+void Big_actor0C_r1_free_unused(void) {
     Big_actor0C_r1_free();
 }
 
@@ -3749,7 +3749,7 @@ void Big_actor0C_r2_act_drift(OBJ_WORK *actor) {
     }
 }
 
-extern u8 Big_actor0C_trail_mask[];
+extern u8 Big_actor0C_trail_pos[];
 void *Actor12_masked_spawn();
 /* Action 2: sets the model up again with parts 3 to 8 hidden, takes a three-row trail
  * for itself and stores it in `out`, then goes to action 3, which does nothing. */
@@ -3769,7 +3769,7 @@ void Big_actor0C_r2_act2(OBJ_WORK *actor, s32 *out) {
     actor->act = 3;
     actor->step = 0;
     actor->xD++;
-    table[0] = Big_actor0C_trail_mask;
+    table[0] = Big_actor0C_trail_pos;
     trail = Actor12_masked_spawn(actor, 3, table[0]);
     *out = trail;
     (*(u8 *)&((ACTOR12_WORK *)trail)->frame_count) = 7;
@@ -11124,7 +11124,7 @@ void Eve_work09_init(EVE_WORK09_OBJ_WORK *work) {
     player->carrier = Eve_work09_boat;
     *(s32 *)&work->timer = 0;
     Camera_zoom_step = 1;
-    D_800C1B93 = 1;
+    Game_pl_control_mode = 1;
     work->mode = 1;
     work->line_index = 0;
     switch (work->variant) {
@@ -12405,7 +12405,7 @@ void Sce_camera_start(s32, s32, s32);
 void Obj_work_flag_change(s32, s32);
 extern u8 Player_mode;
 extern u8 Player_action;
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 extern u8 *Sce_camera_script;
 extern u8 Scene27_actor_tbl[];
 extern u8 Scene27_camera_script[];
@@ -12430,7 +12430,7 @@ void Scene27_setup(SCENE_WORK *scene) {
     }
     Player_mode = 3;
     Player_action = 1;
-    Player_script_step = 0;
+    Player_script_no = 0;
 }
 
 /* The per-entity "act" trampoline: unless the routine byte is the 0xFF dead

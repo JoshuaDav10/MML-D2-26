@@ -73,7 +73,7 @@ void Moji_run(void);
 void Game_logo_run(void);
 void Screen_fade_draw(void);
 void Palette_upload(void);
-extern s32 D_800806EC[][2];
+extern s32 Prim_buf_tbl[][2];
 extern s32 Debug_break_flag;
 extern s32 Draw_stop_flag;
 extern s32 Prim_buf_set;
@@ -121,7 +121,7 @@ void main(void) {
         ClearOTagR((unsigned long*)Main_ot_tbl[*(u8*)0x1F800000], 0x1000);
         ClearOTagR((unsigned long*)Player_ot_tbl[*(u8*)0x1F800000], 0x200);
         ClearOTagR((unsigned long*)Player2_ot_tbl[*(u8*)0x1F800000], 0x200);
-        *(s32*)0x1F800070 = D_800806EC[Prim_buf_set][*(u8*)0x1F800000];
+        *(s32*)0x1F800070 = Prim_buf_tbl[Prim_buf_set][*(u8*)0x1F800000];
         Task_run_all();
         Sound_run();
         Cd_queue_update();
@@ -159,8 +159,8 @@ s32 rsin(s32);
 extern u8 Pad_work[];
 extern u8 Pad2_work[];
 extern u8 Pad_player2_work[];
-extern s32 D_800C0C34;
-extern s32 D_800C0D9C;
+extern s32 Pad_vibrate_bytes;
+extern s32 Pad2_vibrate_bytes;
 extern s32 D_800D9B00;
 extern s16 Cos64_tbl[];
 extern s16 Sin64_tbl[];
@@ -184,8 +184,8 @@ void Sys_init(void) {
     func_800177CC(Pad2_work, Pad2_work + 0x4C8);
     func_800177CC(Pad_player2_work, Pad_player2_work + 0x4C8);
     InitPAD(Pad_work, 8, Pad2_work, 8);
-    D_800C0C34 = 0x4001;
-    D_800C0D9C = 0x4001;
+    Pad_vibrate_bytes = 0x4001;
+    Pad2_vibrate_bytes = 0x4001;
     StartPAD();
     Card_init();
     Sound_init();
@@ -772,7 +772,7 @@ void Task_work_clear(void) {
    reached. */
 void Boot_task(void) {
     Boot_step = 0;
-    D_80098B1D = 0;
+    Boot_step_sub = 0;
     while (1) {
         Boot_step_tbl[Boot_step](&Boot_step);
         Task_sleep(1);

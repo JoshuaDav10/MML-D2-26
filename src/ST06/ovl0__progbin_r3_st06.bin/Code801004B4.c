@@ -1784,7 +1784,7 @@ void Scene11_cue_0_3(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_80103384(void) {
+void Scene11_cue_0_4_unused(void) {
 }
 
 s32 Obj_work_flag_change(s32, s32);
@@ -1939,8 +1939,8 @@ extern s32 Scene12_camera_script2;
 extern s32 Scene12_cue_list_tbl;
 extern s32 Scene12_cue_tbl;
 extern u8 Scene12_bg0_flags;
-extern u16 Scene12_bg0_x;
-extern u16 Scene12_bg0_y;
+extern u16 Scene12_bg0_speed_x;
+extern u16 Scene12_bg0_speed_y;
 
 /* Step 0, by byte 5: takes the camera, spawns the slot 0 actor, sets background layer 0, fades, loads packed
    file 0x62, starts an XA clip and sets the cues. The skip button sets bit 0 of byte 0xA. */
@@ -1954,8 +1954,8 @@ void Scene12_cue_start(SCENE_WORK *scene) {
         scene->cue = &Scene12_cue_list_tbl;
         Sce_actor_spawn(&Scene12_cue_start_spawn);
         Bg_layers = Scene12_bg0_flags;
-        Bg_layer0_speed_x = Scene12_bg0_x;
-        Bg_layer0_speed_y = Scene12_bg0_y;
+        Bg_layer0_speed_x = Scene12_bg0_speed_x;
+        Bg_layer0_speed_y = Scene12_bg0_speed_y;
         scene->substep++;
         break;
     case 1:
@@ -2872,7 +2872,7 @@ void Scene13_cue_12_0(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_801054A0(void) {
+void Scene13_cue_12_1_unused(void) {
 }
 
 /* Scene cue: once the slot 1 actor is in mode 1, puts slots 1 to 3 in mode 2 (driven by the
@@ -3068,7 +3068,7 @@ void Scene13_cue_next_unused(void) {
 }
 
 /* Does nothing. */
-void func_80105C34(void) {
+void Scene13_cue_empty_unused(void) {
 }
 
 void Sce_flag_on(s32);
@@ -3477,7 +3477,7 @@ void Scene1A_cue_0_3(void) {
 void Scene1A_cue_0_1(void) {
 }
 
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 extern u8 Scene1A_actor_tbl[];
 extern u8 Scene1A_camera_script[];
 extern u8 Scene1A_cue_tbl[];
@@ -3496,7 +3496,7 @@ void Scene1A_cue_start(SCENE_WORK *scene) {
     }
     Player_mode = 3;
     Player_action = 1;
-    Player_script_step = 0;
+    Player_script_no = 0;
 }
 
 
@@ -3515,7 +3515,7 @@ typedef struct {
     /* 0xA4 */ u8 *script;
 } Event_801068BC;
 
-extern s8 D_800989FD;
+extern s8 Sce_area_done_mark;
 void Sce_phase_advance();
 void Sce_karma_add(s16);
 void Moji_task_kill(s32);
@@ -3565,7 +3565,7 @@ void Scene1A_main(Event_801068BC *event) {
         Pl_control_return(&Player_work);
         Camera_mode = 1;
         Camera_return_from_last();
-        D_800989FD = 1;
+        Sce_area_done_mark = 1;
         event->active = 0;
         Sce_karma_add(0x16);
         Sce_phase_advance();
@@ -4123,7 +4123,7 @@ void Scene59_cue_3_1(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_80107AE8(void) {
+void Scene59_cue_empty_unused(void) {
 }
 
 s32 Obj_work_flag_change(s32, s32);
@@ -4381,7 +4381,7 @@ void Scene62_cue_start(SCENE_WORK *arg) {
     Sce_actor_spawn((void *)(Scene62_actor_tbl + 0x3C));
     Player_mode = 3;
     Player_action = 0;
-    Player_script_step = 0;
+    Player_script_no = 0;
 }
 
 

@@ -43,7 +43,7 @@ extern s32 Draw_stop_flag;
 
 extern s32 Prim_buf_set;
 
-extern u8 D_800808A4[];
+extern u8 Title_actor_tbl[];
 
 extern u8 Title_area_light[];
 
@@ -153,7 +153,7 @@ void Title_scene_init(TITLE_WORK* title) {
             Draw_scale_1();
             Draw_queues_init();
             Area_look_load(Title_area_look, Title_area_light);
-            *(u8**)0x1F800058 = D_800808A4;
+            *(u8**)0x1F800058 = Title_actor_tbl;
             title->step++;
         }
         break;

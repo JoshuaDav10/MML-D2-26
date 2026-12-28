@@ -1,7 +1,7 @@
 
-St0c_event_actors_b = 0x8010BE8C;
-St0c_event_actors_a = 0x8010BEDC;
-St0c_event_shot = 0x801129A0;
+Scene1E_actors_b = 0x8010BE8C;
+Scene1E_actors_a = 0x8010BEDC;
+Scene1E_shot = 0x801129A0;
 Stage_actor_tbl = 0x8010C0BC;
 Stage_big_actor_tbl = 0x8010C1FC;
 Stage_shot_tbl = 0x8010C200;

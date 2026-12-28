@@ -266,7 +266,7 @@ void Scene04_cue_1_0(SCENE_WORK *scene) {
 }
 
 /* Does nothing. */
-void func_8010068C(void) {
+void Scene04_cue_empty_unused(void) {
 }
 
 /* Cue of shot 2. Frame 0: hides the scene's effect and tint; layers 0 and 1 off and layers 7 and 10 on,
@@ -3683,7 +3683,7 @@ void Eve_work06_uv4_play(EVE_WORK06_OBJ_WORK *work) {
 }
 
 /* Does nothing. */
-void func_801066DC(void) {
+void Eve_work06_empty(void) {
 }
 
 s32 Eve_work06_pieces_spawn();

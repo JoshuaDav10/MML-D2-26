@@ -182,7 +182,7 @@ void Sce_camera_start(s32, s32, s32);
 void *Sce_actor_spawn(u8 *);
 extern s8 Player_mode;
 extern s8 Player_action;
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 extern u8 *Sce_camera_script;
 extern u8 Scene61_camera_script[];
 extern u8 Scene61_actor_entry_tbl[];
@@ -202,7 +202,7 @@ void Scene61_cue_start(SCENE_WORK *actor) {
     Sce_actor_spawn(Scene61_actor_entry_tbl + 0x14);
     Player_mode = 3;
     Player_action = 0;
-    Player_script_step = 0;
+    Player_script_no = 0;
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */

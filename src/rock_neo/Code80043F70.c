@@ -194,7 +194,7 @@ void Blast_act_grow(u8 *arg) {
         s32 color;
         Motion_8004441C motion;
     } Ring_8004441C;
-    extern Bounce_8004441C Blast_bounce_tbl[], Blast_shrink_tbl[];
+    extern Bounce_8004441C Blast_close_tbl[], Blast_shrink_tbl[];
     extern Fade_8004441C Blast_fade_tbl[];
     void RotMatrixY();
     Ring_8004441C *ring = (Ring_8004441C *)arg;
@@ -208,15 +208,15 @@ void Blast_act_grow(u8 *arg) {
         motion->speed += motion->accel;
         ring->size += motion->speed;
         if (motion->speed <= 0) {
-            light = Blast_bounce_tbl[ring->slot].limit;
+            light = Blast_close_tbl[ring->slot].limit;
             if (ring->size < light) {
                 ring->size = 0;
                 ring->routine++;
                 return;
             }
             motion->accel = 0;
-            motion->speed = Blast_bounce_tbl[ring->slot].speed;
-            if (ring->size <= Blast_bounce_tbl[ring->slot].far) {
+            motion->speed = Blast_close_tbl[ring->slot].speed;
+            if (ring->size <= Blast_close_tbl[ring->slot].far) {
                 light = ((ring->size - light) << 7) / ring->size;
             } else {
                 light = 0x80;

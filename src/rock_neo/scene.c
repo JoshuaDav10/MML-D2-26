@@ -72,7 +72,7 @@ extern u8 Cd_status[];
 extern s32 D_800BE438[];
 extern s32 Sce_area_work; // lui-accessed (not sdata)
 extern s32 Sce_area_step; // lui-accessed (not sdata)
-extern s32 D_80098A00; // lui-accessed (not sdata)
+extern s32 Sce_area_word2; // lui-accessed (not sdata)
 extern s32 Sce_actor_live_bits;    // lui-accessed (not sdata)
 extern s32 Sce_actor_tbl_last[];
 extern s32 Sce_camera_target_x;
@@ -168,7 +168,7 @@ void Sce_work_reset(s32 loaded) {
     *(s32 *)&Scene_work = 0;
     Sce_area_work = 0;
     Sce_area_step = 0;
-    D_80098A00 = 0;
+    Sce_area_word2 = 0;
 }
 
 /* Moves the story on one phase. Game_work.next_phase is the pending phase; it is copied

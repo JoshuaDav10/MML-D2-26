@@ -3029,7 +3029,7 @@ s32 Big_actor03_spawn(u8 *owner, s8 kind, u8 *points) {
 
 /* Writes the low 10 bits of the value into the halfword at 0x94 of a record. No caller found. The ribbon
  * object built just above keeps a halfword there that starts at 0x3FF, so this is probably its setter. */
-void func_80105CF8(void *object, s32 value) {
+void Ribbon_fade_set(void *object, s32 value) {
     M2C_FIELD(object, s16 *, 0x94) = (s16) (value & 0x3FF);
 }
 
@@ -10712,7 +10712,7 @@ void Eve_work06_uv4_play(EVE_WORK06_OBJ_WORK *work) {
 }
 
 /* Does nothing. */
-void func_80114D30(void) {
+void Eve_work06_empty(void) {
 }
 
 void Eve_work06_pieces_spawn();

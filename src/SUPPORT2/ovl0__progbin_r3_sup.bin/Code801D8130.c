@@ -45,9 +45,9 @@ void Support_player_place();
 void Support_state_start(void)
 {
     extern s32 Support_figure1_work;
-    extern s32 D_801EE004;
+    extern s32 Support_figure1_flags;
     extern s32 Support_figure2_work;
-    extern s32 D_801EE804;
+    extern s32 Support_figure2_flags;
     extern u8 Sound_fade_bits;
 
     u8 *step = &Support_menu_step;
@@ -64,10 +64,10 @@ void Support_state_start(void)
         Support_camera_pitch = 0;
         Support_camera_target_z = 0;
         *(s32 *)&Support_figure1_mode = 0;
-        D_801EE004 = 0x30000;
+        Support_figure1_flags = 0x30000;
         *(s32 *)&Support_figure2_mode = 0;
         Support_figure2_work = 0x52003;
-        D_801EE804 = 0x30000;
+        Support_figure2_flags = 0x30000;
         Support_player_place(Support_stage_place_tbl[Game_stage_no]);
         Sound_effect_off_all();
         break;
@@ -634,7 +634,7 @@ void Support_panel_init(void)
     extern struct { s16 x, y, z; u16 model; } Support_panel_part_tbl[];
     extern u16 Support_weapon_tbl[];
     extern u16 Support_weapon_row_tbl[];
-    extern s16 D_801DC29A;
+    extern s16 Support_weapon_scroll_dir;
     extern s8 Player_weapon_special_no;
     A3MenuObj *objects = (A3MenuObj *)0x801EF000;
     A3MenuObj *object;
@@ -671,7 +671,7 @@ void Support_panel_init(void)
         object->count++;
     }
     Support_timer = 0;
-    D_801DC29A = 0;
+    Support_weapon_scroll_dir = 0;
     Support_item_no = Support_weapon_row_tbl[Player_weapon_special_no];
 }
 
@@ -683,7 +683,7 @@ void Support_panel_run_change(void) {
 }
 
 /* Does nothing. */
-void func_801D9524(void) {
+void Support_weapon_change_empty(void) {
 }
 
 typedef struct { s16 value; } Cell_801D952C;
@@ -1773,7 +1773,7 @@ void Support_state_weapon11_give(void)
     extern u8 Player_weapon_right_no;
     extern u8 Player_weapon_left_no;
     extern u8 Player_weapon_special_no;
-    extern u8 D_800B5323;
+    extern u8 Player_chosen_left_no;
     extern u8 Player_weapon_mode;
     extern u8 Player_weapon_on;
     u8 *step = &Support_menu_step;
@@ -1796,7 +1796,7 @@ void Support_state_weapon11_give(void)
         Support_player_place(8);
         Player_weapon_special_no = 0xB;
         Player_weapon_right_no = 0xB;
-        D_800B5323 = 1;
+        Player_chosen_left_no = 1;
         Player_weapon_left_no = 1;
         Player_weapon_mode = 1;
         Player_weapon_on = 1;

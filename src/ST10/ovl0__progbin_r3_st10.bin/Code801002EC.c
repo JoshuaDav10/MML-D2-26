@@ -304,7 +304,7 @@ void Area_map_set();
 void St10_exit_locks_set();
 s32 Map_cell_get();
 extern s8 Game_area_no;
-extern u16 D_800C1B72;
+extern u16 Game_stage_loads;
 
 typedef struct { u8 x, y, w, h; s32 image; } AreaPicture_80100354;
 
@@ -353,10 +353,10 @@ void Stage_area_enter(void) {
     scratch->address = address;
     scratch->image = image;
     player = (Player_80100354 *)&Player_work;
-    if (Sce_flag_test(0x21B) == 0 && Sce_flag_test(0x21A) != 0 && *(u16 *)&D_800C1B72 >= 11) {
+    if (Sce_flag_test(0x21B) == 0 && Sce_flag_test(0x21A) != 0 && *(u16 *)&Game_stage_loads >= 11) {
         Sce_flag_on(0x21B);
     }
-    if (Sce_flag_test(0x218) == 0 && Sce_flag_test(0x217) != 0 && *(u16 *)&D_800C1B72 >= 11) {
+    if (Sce_flag_test(0x218) == 0 && Sce_flag_test(0x217) != 0 && *(u16 *)&Game_stage_loads >= 11) {
         Sce_flag_on(0x218);
     }
     if (Game_area_no == 0) {
@@ -578,7 +578,7 @@ extern s16 Player_place_rot_x;
 extern s16 Player_place_heading;
 extern s16 Player_place_rot_z;
 extern s8 Player_place_anim;
-extern u8 Scene1D_script[];
+extern u8 Scene1D_step0_cue_list[];
 extern u8 Scene1D_camera_script[];
 s32 Sce_cue_reset();
 s32 Pl_control_take_try();
@@ -614,7 +614,7 @@ void Scene1D_step0(void *arg) {
             ((void (*)(void))Sce_cue_reset)();
             ((void (*)(s32, s32, s32))Sce_camera_start)(0, 0, 0);
             Sce_camera_script = (u8 *)&Scene1D_camera_script;
-            scene->script = (Script_80100C10 *)&Scene1D_script;
+            scene->script = (Script_80100C10 *)&Scene1D_step0_cue_list;
             *(u8 *)&Player_mode = 3;
             *(u8 *)&Player_action = 1;
             Player_place_x_fixed = 0xFF000000;
@@ -787,7 +787,7 @@ void Scene63_player_script(PLAYER_WORK *player) {
     Vec_fixed_to_short(&player->x_fixed, &player->x);
 }
 
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 /* Starts the scene's camera script and cue list, spawns its two objects and puts the player in scripted
  * mode. */
 void Scene63_cue_start(void *arg) {
@@ -806,7 +806,7 @@ void Scene63_cue_start(void *arg) {
     spawned[6] &= 0xDF;
     *(u8 *)&Player_mode = 3;
     *(u8 *)&Player_action = 0;
-    *(s32 *)&Player_script_step = 0;
+    *(s32 *)&Player_script_no = 0;
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */

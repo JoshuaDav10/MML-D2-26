@@ -14,3 +14,4 @@ Weapon_puff_spawn = 0x800D8CC0; // type:func
 Weapon6_shot_hit_add = 0x800D8D28; // type:func
 Weapon6_shot_copy = 0x800D8DD8; // type:func
 Weapon6_shot_init = 0x800D8E44; // type:func
+Weapon6_shot_empty = 0x800D8CB8; // type:func

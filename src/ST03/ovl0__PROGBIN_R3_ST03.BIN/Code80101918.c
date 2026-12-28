@@ -88,7 +88,7 @@ extern void Sce_flag_on(s32);
 extern void Sce_flag_off(s32);
 extern void Sce_actor_spawn_unslotted(St03PropEntry *);
 extern s8 Game_area_no;
-extern u16 D_800C1B72;
+extern u16 Game_stage_loads;
 extern St03PropEntry Actor62_group_spawn_tbl[];
 extern u8 Actor62_group_count_tbl[];
 extern u8 Actor62_group_count_area8_tbl[];
@@ -105,7 +105,7 @@ void Actor62_group_spawn(void) {
     level = (Sce_flag_test(0x23B) << 1) | Sce_flag_test(0x23A);
     switch ((u8)level) {
     case 0:
-        count = (u8 *)&D_800C1B72;
+        count = (u8 *)&Game_stage_loads;
         if (*(u16 *)count >= 0xB) {
             Sce_flag_on(0x23A);
             Sce_flag_off(0x23B);
@@ -113,7 +113,7 @@ void Actor62_group_spawn(void) {
         }
         break;
     case 1:
-        count = (u8 *)&D_800C1B72;
+        count = (u8 *)&Game_stage_loads;
         if (*(u16 *)count >= 0x15) {
             Sce_flag_off(0x23A);
             Sce_flag_on(0x23B);
@@ -121,7 +121,7 @@ void Actor62_group_spawn(void) {
         }
         break;
     case 2:
-        count = (u8 *)&D_800C1B72;
+        count = (u8 *)&Game_stage_loads;
         if (*(u16 *)count >= 0x1F) {
             Sce_flag_on(0x23A);
             Sce_flag_on(0x23B);
@@ -150,7 +150,7 @@ extern s32 Player_work;
 extern s8 Camera_mode;
 extern void *Sce_camera_script;
 extern u8 *Sce_actor_set_slot_tbl[];
-extern u8 *Scene08_actor_a_ptr[];
+extern u8 *Scene08_actor1_ptr[];
 extern s32 Moji_flag;
 extern s8 Game_routine_step;
 extern u8 Scene08_step0_cue_list[];
@@ -251,7 +251,7 @@ void Scene08_step0(void *arg) {
         npc->kind = 2;
         npc->state = 0;
         npc->angle = 0xE77;
-        npc = *(Npc_80101D54 **)&Scene08_actor_a_ptr;
+        npc = *(Npc_80101D54 **)&Scene08_actor1_ptr;
         npc->kind = 1;
         npc->state = 0;
         npc->angle = 0xECE;
@@ -282,7 +282,7 @@ void Scene08_step0(void *arg) {
         if (--scene->timer < 0) {
             ((void (*)(s32, s32))MojiTaskExec2)(0, 1);
             scene->step++;
-            npc = *(Npc_80101D54 **)&Scene08_actor_a_ptr;
+            npc = *(Npc_80101D54 **)&Scene08_actor1_ptr;
             npc->pose = 3;
             npc->step = 0;
         }
@@ -296,7 +296,7 @@ void Scene08_step0(void *arg) {
         npc = *(Npc_80101D54 **)&Sce_actor_set_slot_tbl;
         npc->pose = 1;
         npc->step = 0;
-        npc = *(Npc_80101D54 **)&Scene08_actor_a_ptr;
+        npc = *(Npc_80101D54 **)&Scene08_actor1_ptr;
         npc->pose = 0;
         npc->step = 0;
     case 7:
@@ -309,7 +309,7 @@ void Scene08_step0(void *arg) {
         npc = *(Npc_80101D54 **)&Sce_actor_set_slot_tbl;
         npc->pose = 0;
         npc->step = 0;
-        npc = *(Npc_80101D54 **)&Scene08_actor_a_ptr;
+        npc = *(Npc_80101D54 **)&Scene08_actor1_ptr;
         npc->pose = 3;
         npc->step = 0;
     case 8:
@@ -318,7 +318,7 @@ void Scene08_step0(void *arg) {
         }
         ((void (*)(void))Sce_cue_next)();
         scene->step++;
-        npc = *(Npc_80101D54 **)&Scene08_actor_a_ptr;
+        npc = *(Npc_80101D54 **)&Scene08_actor1_ptr;
         npc->pose = 4;
         npc->step = 0;
     case 9:
@@ -426,7 +426,7 @@ typedef struct {
    is 1), shows message 0x20, sets flag 4, removes the spawned characters,
    spawns set 1 and lets the player go. Can be skipped. */
 void Scene08_step1(void *arg) {
-    extern Partner_80102224 *Scene08_actor_c_ptr[];
+    extern Partner_80102224 *Scene08_actor3_ptr[];
     Player_80102224 *player = (Player_80102224 *)&Player_work;
     s16 turn;
 
@@ -474,9 +474,9 @@ void Scene08_step1(void *arg) {
             player->goalFixed.z = 0x13C90000;
             PLACE_80102224(&player->goalFixed, &player->goalPos);
             player->goalRot.y = 0x8C0;
-            Scene08_actor_c_ptr[0]->step = 1;
-            Scene08_actor_c_ptr[0]->timer = 0;
-            Scene08_actor_c_ptr[0]->angle = 0x600;
+            Scene08_actor3_ptr[0]->step = 1;
+            Scene08_actor3_ptr[0]->timer = 0;
+            Scene08_actor3_ptr[0]->angle = 0x600;
             event->timer = 10;
             event->state++;
         }
@@ -875,7 +875,7 @@ typedef struct {
    free. A skip jumps to the last step. cameraPos, view, rot and speed in the
    structs here are the player's scripted place, angles and animation. */
 void Scene08_step4(void *arg) {
-    extern Actor_80102DBC *Scene08_actor_b_ptr, *Scene08_actor_c_ptr;
+    extern Actor_80102DBC *Scene08_actor2_ptr, *Scene08_actor3_ptr;
     extern Cue_80102DBC *Scene08_sound_cue_ptr;
     Event_80102DBC *event = arg;
     Actor_80102DBC *player = (Actor_80102DBC *)&Player_work;
@@ -927,7 +927,7 @@ void Scene08_step4(void *arg) {
         }
         break;
     case 3:
-        other = ACTOR_80102DBC(Scene08_actor_a_ptr);
+        other = ACTOR_80102DBC(Scene08_actor1_ptr);
         other->stage = 2;
         other->step = 0;
         ((void (*)(s32, s32, s32))Sound_call)(0x150, 0, 0);
@@ -942,7 +942,7 @@ void Scene08_step4(void *arg) {
         break;
     case 5:
         if (--event->timer < 0) {
-            other = Scene08_actor_b_ptr;
+            other = Scene08_actor2_ptr;
             other->stage = 2;
             other->step = 0;
             Sce_flag_on(0x609);
@@ -973,13 +973,13 @@ void Scene08_step4(void *arg) {
         }
         break;
     case 8:
-        other = ACTOR_80102DBC(Scene08_actor_a_ptr);
+        other = ACTOR_80102DBC(Scene08_actor1_ptr);
         other->stage = 2;
         other->step = 0;
-        other = Scene08_actor_b_ptr;
+        other = Scene08_actor2_ptr;
         other->stage = 2;
         other->step = 0;
-        other = Scene08_actor_c_ptr;
+        other = Scene08_actor3_ptr;
         other->stage = 2;
         other->step = 0;
         event->timer = 0x14;
@@ -1907,7 +1907,7 @@ void Scene60_player_run(PLAYER_WORK *player) {
 void Sce_camera_start(s32, s32, s32);
 extern s8 Player_mode;
 extern s8 Player_action;
-extern s32 Player_script_step;
+extern s32 Player_script_no;
 extern void *Sce_camera_script;
 extern s32 Scene60_camera_script;
 extern s32 Scene60_cue_tbl;
@@ -1921,6 +1921,6 @@ void Scene60_cue_start(SCENE_WORK *scene) {
     scene->cue = &Scene60_cue_tbl;
     Player_mode = 3;
     Player_action = 0;
-    Player_script_step = 0;
+    Player_script_no = 0;
 }
 

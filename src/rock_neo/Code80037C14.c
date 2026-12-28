@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u16 D_8015C006[];
+extern u16 Map_block_life[];
 
 /* Returns the life left in a map block (low 12 bits of its life word; 0 once it has burst), or -1 for
  * a number past 0x7FFF. Stage 06 compares it from call to call to find which of
@@ -15,7 +15,7 @@ s32 Map_block_life_get(u16 block) {
         r = -1;
         goto end;
     }
-    r = D_8015C006[block * 6] & 0xFFF;
+    r = Map_block_life[block * 6] & 0xFFF;
 end:
     return r;
 }

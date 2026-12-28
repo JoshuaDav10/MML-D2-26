@@ -6,7 +6,14 @@ Map_area_grids_cells
 Map_area_grids_depth
 Map_area_grids_width
 Map_area_grids_z
+Map_block_life
 Map_block_models
+Map_model_list
+Pl_anim_steps_80_tbl
+Pl_anim_steps_left_armed_tbl
+Pl_anim_steps_left_bare_tbl
+Pl_anim_steps_right_armed_tbl
+Pl_anim_steps_right_bare_tbl
 Pl_joint_offsets
 Stage_map_block_y_tbl
 Stage_map_block_z_tbl

@@ -354,7 +354,7 @@ void St13_flags_621_clear(void) {
 #include "stage_st03_prop_entry.h"
 s32 Sce_flag_test(s32);
 s32 Sce_flag_off(s32);
-extern u16 D_800C1B72;
+extern u16 Game_stage_loads;
 extern u8 St13_actor62_count_tbl[];
 extern u8 St13_area13_actor62_count_tbl[];
 
@@ -370,7 +370,7 @@ void Actor62_group_spawn(void) {
     level = (Sce_flag_test(0x23B) << 1) | Sce_flag_test(0x23A);
     switch ((u8)level) {
     case 0:
-        count = (u8 *)&D_800C1B72;
+        count = (u8 *)&Game_stage_loads;
         if (*(u16 *)count >= 0xB) {
             Sce_flag_on(0x23A);
             Sce_flag_off(0x23B);
@@ -378,7 +378,7 @@ void Actor62_group_spawn(void) {
         }
         break;
     case 1:
-        count = (u8 *)&D_800C1B72;
+        count = (u8 *)&Game_stage_loads;
         if (*(u16 *)count >= 0x15) {
             Sce_flag_off(0x23A);
             Sce_flag_on(0x23B);
@@ -386,7 +386,7 @@ void Actor62_group_spawn(void) {
         }
         break;
     case 2:
-        count = (u8 *)&D_800C1B72;
+        count = (u8 *)&Game_stage_loads;
         if (*(u16 *)count >= 0x1F) {
             Sce_flag_on(0x23A);
             Sce_flag_on(0x23B);
@@ -2502,7 +2502,7 @@ void Small_obj00_main(SMALL_OBJ_WORK *obj) {
 RODATA_FILE(01);
 extern s32 *Small_obj00_zone_tbl[];
 extern s8 Small_obj00_watch_list;
-extern u8 D_80118C9D;
+extern u8 Small_obj00_watch_object;
 s32 Sce_flag_off(s32);
 
 /* Set-up of the object that loads and unloads things by zone of the map: takes this stage and
@@ -2518,7 +2518,7 @@ void Small_obj00_init(SMALL_OBJ00_WORK *obj) {
     *(s32 *)&obj->zone_list = Small_obj00_zone_tbl[Game_stage_no[0]][Game_area_no];
     obj->rotation[0] = 0;
     Small_obj00_watch_list = -1;
-    D_80118C9D = 0xFF;
+    Small_obj00_watch_object = 0xFF;
     switch (Game_stage_no[0]) {
     case 0:
         Sce_flag_off(0x630);
@@ -5916,7 +5916,7 @@ void Sight_probe_init(u8 *, s32, s32);
 typedef struct { u8 b[8]; } Bytes8_8010B9F0;
 Bytes8_8010B9F0 *Actor35_offset_by_heading(Bytes8_8010B9F0 *, s32, s32, s32, s32);
 extern u8 **Actor_param_tbl;
-extern u8 Actor35_solid_shape[];
+extern u8 Actor35_examine_box[];
 extern u8 Actor35_body_box[];
 
 /* Common set-up of both variants: model, scale, colour, floor height, solid shape and body box, the centre
@@ -5936,7 +5936,7 @@ void Actor35_init(ACTOR35_WORK *actor) {
     actor->color = 0x4210;
     actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
     actor->body_box = Actor35_body_box;
-    actor->examine_box = Actor35_solid_shape;
+    actor->examine_box = Actor35_examine_box;
     actor->speed_x = 0xA;
     actor->speed_y = 0;
     actor->speed_z = 0;
@@ -10483,7 +10483,7 @@ void Scene38_face_step(void) {
 }
 
 /* Does nothing. */
-void func_801138B8(EVE_WORK *work) {
+void Scene38_face_empty(EVE_WORK *work) {
 }
 
 /* Cue routine: on frame 1 of the cue (the first is 0) notes the player's two weapon numbers, clears them
@@ -11035,8 +11035,8 @@ void Eve_work14_play(EVE_OBJ_WORK *work) {
     }
 }
 
-extern s32 Life_restore_msg_script;
-extern s32 D_8008CE3C;
+extern s32 Drink_msg_script;
+extern s32 Life_restore_done_msg_script;
 s32 Sound_call();
 s32 Pl_life_add();
 
@@ -11080,7 +11080,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
     case 2:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             player->pose = 0x36;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Drink_msg_script, -1);
             ((void (*)(s32, s32, s32))Sound_call)(0x13F, 0, 0);
             actor->act++;
         }
@@ -11093,7 +11093,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
         break;
     case 4:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_done_msg_script, -1);
             player->pose = 0x35;
             actor->act++;
         }

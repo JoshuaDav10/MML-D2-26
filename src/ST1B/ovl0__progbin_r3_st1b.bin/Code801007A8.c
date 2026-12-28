@@ -11,11 +11,11 @@
 #include "auto_draft.h"
 
 /* Does nothing. */
-void func_8010021C(void *arg) {
+void St1B_empty_1(void *arg) {
 }
 
 /* Does nothing. */
-void func_80100224(void *arg) {
+void St1B_empty_2(void *arg) {
 }
 
 /* Runs the routine of the scene's current cue, unless its shot byte is 0xFF (the end of the cue list). */
@@ -818,7 +818,7 @@ s32 St1B_area3_prep_run(void) {
 #include "stage_st03_prop_entry.h"
 s32 Sce_flag_test(s32);
 extern s8 Game_area_no;
-extern u16 D_800C1B72;
+extern u16 Game_stage_loads;
 extern u8 Actor62_group_size_tbl[];
 extern u8 Actor62_area8_group_size_tbl[];
 
@@ -834,7 +834,7 @@ void Actor62_group_spawn(void) {
     level = (Sce_flag_test(0x23B) << 1) | Sce_flag_test(0x23A);
     switch ((u8)level) {
     case 0:
-        ptr = (u8 *)&D_800C1B72;
+        ptr = (u8 *)&Game_stage_loads;
         if (*(u16 *)ptr >= 0xB) {
             Sce_flag_on(0x23A);
             Sce_flag_off(0x23B);
@@ -842,7 +842,7 @@ void Actor62_group_spawn(void) {
         }
         break;
     case 1:
-        ptr = (u8 *)&D_800C1B72;
+        ptr = (u8 *)&Game_stage_loads;
         if (*(u16 *)ptr >= 0x15) {
             Sce_flag_off(0x23A);
             Sce_flag_on(0x23B);
@@ -850,7 +850,7 @@ void Actor62_group_spawn(void) {
         }
         break;
     case 2:
-        ptr = (u8 *)&D_800C1B72;
+        ptr = (u8 *)&Game_stage_loads;
         if (*(u16 *)ptr >= 0x1F) {
             Sce_flag_on(0x23A);
             Sce_flag_on(0x23B);
@@ -1378,7 +1378,7 @@ void Scene49_cue_start(void) {
     extern u32 Game_play_time;
     extern u32 Game_clear_time;
     extern u16 Game_clear_count;
-    extern s16 D_800C1B2A;
+    extern s16 Game_hard_unlocked;
     extern s8 Game_difficulty;
     extern u8 Scene49_camera_script[];
     extern u8 Scene49_actor_tbl[];
@@ -1398,7 +1398,7 @@ void Scene49_cue_start(void) {
     }
     Game_clear_time = Game_play_time;
     if (Game_play_time < 0x4F1A0 || Game_difficulty == 2) {
-        D_800C1B2A = 1;
+        Game_hard_unlocked = 1;
     }
 }
 
@@ -6386,8 +6386,8 @@ void Eve_work14_play(EVE_OBJ_WORK *work) {
 }
 
 s32 MojiTaskExec();
-extern s32 Life_restore_msg_script;
-extern s32 D_8008CE3C;
+extern s32 Drink_msg_script;
+extern s32 Life_restore_done_msg_script;
 s32 Sound_call();
 s32 Pl_life_add();
 
@@ -6431,7 +6431,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
     case 2:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
             player->pose = 0x36;
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_msg_script, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Drink_msg_script, -1);
             ((void (*)(s32, s32, s32))Sound_call)(0x13F, 0, 0);
             actor->act++;
         }
@@ -6444,7 +6444,7 @@ void Eve_work14_heal(EVE_OBJ_WORK *arg) {
         break;
     case 4:
         if (!(*(s32 *)&Moji_flag & 0x8000000)) {
-            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&D_8008CE3C, -1);
+            ((void (*)(s32, s32, s32))MojiTaskExec)(0, *(s32 *)&Life_restore_done_msg_script, -1);
             player->pose = 0x35;
             actor->act++;
         }

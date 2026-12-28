@@ -42,11 +42,11 @@ s32 Sub_screen_menu_init(s32* arg0) {
    (normal items, special items, buster parts, special weapons, options) and 5 to page 8 (close).
    Otherwise Select goes to page 7 (reset prompt) and Start to page 8. */
 s32 Sub_screen_menu_select(s32 *next) {
-    extern struct { u32 unused; u32 flag; } D_80098A54;
+    extern struct { u32 unused; u32 flag; } Cd_load_kind;
 
     Sub_screen_basic_param_set();
-    if (D_80098A54.flag & 0x40000000) {
-        switch (D_80098A54.flag & 0xFF) {
+    if (Cd_load_kind.flag & 0x40000000) {
+        switch (Cd_load_kind.flag & 0xFF) {
         case 0:
             *next = 2;
             break;
@@ -76,7 +76,7 @@ s32 Sub_screen_menu_select(s32 *next) {
 
 /* Moji_flag, the second word here. The header's 8-byte array would be read through gp,
    and its plain address would be kept in a register across the two writes. */
-#define MOJI_FLAG_8005ED9C D_80098A54.flag
+#define MOJI_FLAG_8005ED9C Cd_load_kind.flag
 #define TEXT_8005ED9C(slot, line) MojiTaskExec(slot, 0x801F2000, line)
 /* Page 2, Normal Items: loads the page, lets an item (number 0x40 and up) be picked and asks before
    using it. 0x40 repairs the shield, 0x41 refills the weapon's ammo, 0x42 and 0x43 start the two
@@ -93,7 +93,7 @@ s32 Sub_screen_item_run(SUB_SCREEN_WORK *subp) {
     void Pl_camouflage_time_set(s16);
     extern u8 Weapon_gauge_tbl[][5][4];
     extern u16 Weapon_gauge_row_tbl[];
-    extern struct { u32 unused; u32 flag; } D_80098A54;
+    extern struct { u32 unused; u32 flag; } Cd_load_kind;
     PL_WORK *pl = &Player_work;
     u32 flags;
     s32 weapon;

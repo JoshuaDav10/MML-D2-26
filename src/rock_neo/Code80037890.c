@@ -91,11 +91,11 @@ void Map_break_debris(s32 ringA, s32 ringB, u16 id) {
    ignore the answer, which is then always -1. */
 s32 Map_hit_life_get(s32 hit) {
     typedef struct { u16 life; u16 pad[5]; } Life_80037BB4;
-    extern Life_80037BB4 D_8015C006[];
+    extern Life_80037BB4 Map_block_life[];
     s32 life;
 
     if (hit > 0 && (u16)hit <= 0x7FFFu) {
-        life = D_8015C006[(u16)hit].life & 0xFFF;
+        life = Map_block_life[(u16)hit].life & 0xFFF;
         if (life == 0) {
             return 0;
         }

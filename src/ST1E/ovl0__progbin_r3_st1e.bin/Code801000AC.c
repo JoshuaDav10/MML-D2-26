@@ -2300,7 +2300,7 @@ void Eve_work06_uv4_play(EVE_WORK06_OBJ_WORK *work) {
 }
 
 /* Does nothing. */
-void func_80103D34(EVE_WORK *work) {
+void Eve_work06_empty(EVE_WORK *work) {
 }
 
 void Eve_work06_pieces_spawn();

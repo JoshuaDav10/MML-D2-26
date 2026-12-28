@@ -14,8 +14,8 @@ void Map_state_load(void) {
     extern u32 Map_state_model_id_tbl[2][2][4];
     extern u8 Map_block_state_tbl[];
     extern Entry_8003AD14 Map_block_models[];
-    extern s16 D_8015D554, D_8015D556, D_8015D558;
-    extern s16 D_8015D7A0, D_8015D7A2, D_8015D7A4;
+    extern s16 Map_block_1C7_x, Map_block_1C7_y, Map_block_1C7_z;
+    extern s16 Map_block_1F8_x, Map_block_1F8_y, Map_block_1F8_z;
     u32 Model_find();
     s32 Map_state_get();
     void Map_repair_apply();
@@ -45,23 +45,23 @@ void Map_state_load(void) {
         if (Game_work.stage_no == 6) {
             k = Map_state_get(6, 0x1C7);
             if (k == 1 || k == 2) {
-                D_8015D554 = -0x1200;
-                D_8015D556 = -0x300;
-                D_8015D558 = 0xA00;
+                Map_block_1C7_x = -0x1200;
+                Map_block_1C7_y = -0x300;
+                Map_block_1C7_z = 0xA00;
             } else {
-                D_8015D554 = -0x11F0;
-                D_8015D556 = -0x300;
-                D_8015D558 = 0xA10;
+                Map_block_1C7_x = -0x11F0;
+                Map_block_1C7_y = -0x300;
+                Map_block_1C7_z = 0xA10;
             }
             k = Map_state_get(6, 0x1F8);
             if (k == 1 || k == 2) {
-                D_8015D7A0 = 0x2000;
-                D_8015D7A2 = -0x300;
-                D_8015D7A4 = 0xE00;
+                Map_block_1F8_x = 0x2000;
+                Map_block_1F8_y = -0x300;
+                Map_block_1F8_z = 0xE00;
             } else {
-                D_8015D7A0 = 0x2010;
-                D_8015D7A2 = -0x300;
-                D_8015D7A4 = 0xE10;
+                Map_block_1F8_x = 0x2010;
+                Map_block_1F8_y = -0x300;
+                Map_block_1F8_z = 0xE10;
             }
         }
         saved = (u32 *)(Map_block_state_tbl + bank * 0x200);
@@ -109,7 +109,7 @@ void Map_state_save(void) {
     extern Game_8003B140 Game_work;
     extern s8 Map_state_bank_tbl[];
     extern Entry_8003B140 Map_block_models[];
-    extern Flags_8003B140 D_8015C006[];
+    extern Flags_8003B140 Map_block_life[];
     extern u8 Map_block_state_tbl[];
     void Map_repair_check();
     s32 bank;
@@ -135,7 +135,7 @@ void Map_state_save(void) {
                 if (k != 0) {
                     if (!(*(u32 *)((u32)((CELL_MODEL *)model)->near_faces & 0xFFFFFF) & 0xF0000000)) {
                         bits |= 3 << (j * 2);
-                    } else if (!(D_8015C006[k].flags & 0xFFF)) {
+                    } else if (!(Map_block_life[k].flags & 0xFFF)) {
                         bits &= ~(3 << (j * 2));
                     }
                 }
@@ -200,7 +200,7 @@ s32 Map_state_get(s32 stage_no, s32 id) {
    state; -1 as in Map_state_get. */
 s32 Map_state_now(s32 id) {
     typedef struct { u16 flags; u16 pad[5]; } Flags_8003B360;
-    extern Flags_8003B360 D_8015C006[];
+    extern Flags_8003B360 Map_block_life[];
     typedef struct { u8 pad[0x50]; s8 stage_no; } Game_8003B360;
     extern Game_8003B360 Game_work;
     extern s8 Map_state_bank_tbl[];
@@ -212,7 +212,7 @@ s32 Map_state_now(s32 id) {
     if (id >= 0) {
         bank = Map_state_bank_tbl[Game_work.stage_no];
         if (bank >= 0) {
-            if (D_8015C006[id].flags & 0xFFF) {
+            if (Map_block_life[id].flags & 0xFFF) {
                 saved = Map_block_state_tbl[bank];
             word = saved[id >> 4];
         switch ((word >> ((id & 0xF) * 2)) & 3) {
@@ -333,11 +333,11 @@ void Map_repair_apply(void) {
     typedef struct { u32 *model; u32 pad[2]; } Entry_8003B5B4;
     extern Game_8003B5B4 Game_work;
     extern Entry_8003B5B4 Map_block_models[];
-    extern u32 Map_repair_st5_house_id;
+    extern u32 Map_repair_st5_library_id;
     extern u32 Map_repair_st5_block_id;
     extern u32 Map_repair_st6_seven_id;
-    extern u32 Map_repair_st6_house1_id;
-    extern u32 Map_repair_st6_house2_id;
+    extern u32 Map_repair_st6_bank_id;
+    extern u32 Map_repair_st6_police_id;
     extern u32 Map_repair_st6_block_id;
     void Map_repair_building();
     void Map_repair_seven();
@@ -349,7 +349,7 @@ void Map_repair_apply(void) {
     if (Game_work.stage_no == 5 || Game_work.stage_no == 6) {
         if (Game_work.stage_no == 5 && Game_work.update64 != 0) {
             Game_work.update64 = 0;
-            Map_repair_building(&Game_work.paid34, 200, Map_repair_st5_house_id, 5, 0x240);
+            Map_repair_building(&Game_work.paid34, 200, Map_repair_st5_library_id, 5, 0x240);
             kind = Map_repair_st5_block_id;
             raises = Game_work.pool38 / 150;
             for (i = 1; i < 0x800; i++) {
@@ -383,8 +383,8 @@ void Map_repair_apply(void) {
         if (Game_work.stage_no == 6 && Game_work.update65 != 0) {
             Game_work.update65 = 0;
             Map_repair_seven(&Game_work.paid28, 500, Map_repair_st6_seven_id, 6);
-            Map_repair_building(&Game_work.paid2C, 200, Map_repair_st6_house1_id, 6, 0x23E);
-            Map_repair_building(&Game_work.paid30, 250, Map_repair_st6_house2_id, 6, 0x23F);
+            Map_repair_building(&Game_work.paid2C, 200, Map_repair_st6_bank_id, 6, 0x23E);
+            Map_repair_building(&Game_work.paid30, 250, Map_repair_st6_police_id, 6, 0x23F);
             kind = Map_repair_st6_block_id;
             raises = Game_work.pool3C / 180;
             for (i = 1; i < 0x800; i++) {
@@ -564,24 +564,24 @@ void Map_repair_check(void) {
         u8 ruined66, ruined67;
     } Game_8003BC44;
     extern Game_8003BC44 Game_work;
-    extern u32 Map_check_st5_house_id;
+    extern u32 Map_check_st5_library_id;
     extern u32 Map_check_st5_block_id;
     extern u32 Map_check_st6_seven_id;
-    extern u32 Map_check_st6_house1_id;
-    extern u32 Map_check_st6_house2_id;
+    extern u32 Map_check_st6_bank_id;
+    extern u32 Map_check_st6_police_id;
     extern u32 Map_check_st6_block_id;
     void Map_repair_forfeit();
     void Map_ruin_count();
 
     if (Game_work.stage_no == 5 || Game_work.stage_no == 6) {
         if (Game_work.stage_no == 5) {
-            Map_repair_forfeit(&Game_work.paid34, Map_check_st5_house_id);
+            Map_repair_forfeit(&Game_work.paid34, Map_check_st5_library_id);
             Map_ruin_count(&Game_work.ruined66, Map_check_st5_block_id, 0x8FFF0000);
         }
         if (Game_work.stage_no == 6) {
             Map_repair_forfeit(&Game_work.paid28, Map_check_st6_seven_id);
-            Map_repair_forfeit(&Game_work.paid2C, Map_check_st6_house1_id);
-            Map_repair_forfeit(&Game_work.paid30, Map_check_st6_house2_id);
+            Map_repair_forfeit(&Game_work.paid2C, Map_check_st6_bank_id);
+            Map_repair_forfeit(&Game_work.paid30, Map_check_st6_police_id);
             Map_ruin_count(&Game_work.ruined67, Map_check_st6_block_id, 0x8FFF0000);
         }
     }

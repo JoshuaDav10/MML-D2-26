@@ -288,11 +288,11 @@ void Pl_anim_set(PLAYER_WORK *actor, u32 anim, s32 frame) {
         s32 pose;
     } Frame_800320B8;
     extern Frame_800320B8 *D_800D9D00[];
-    extern Frame_800320B8 *D_800DB800[];
-    extern Frame_800320B8 *D_800DC300[];
-    extern Frame_800320B8 *D_800DC780[];
-    extern Frame_800320B8 *D_800DCB80[];
-    extern Frame_800320B8 *D_800DD000[];
+    extern Frame_800320B8 *Pl_anim_steps_80_tbl[];
+    extern Frame_800320B8 *Pl_anim_steps_right_bare_tbl[];
+    extern Frame_800320B8 *Pl_anim_steps_right_armed_tbl[];
+    extern Frame_800320B8 *Pl_anim_steps_left_bare_tbl[];
+    extern Frame_800320B8 *Pl_anim_steps_left_armed_tbl[];
     void Pl_model_build();
     void Pl_pose_unpack();
     Frame_800320B8 *track;
@@ -308,22 +308,22 @@ void Pl_anim_set(PLAYER_WORK *actor, u32 anim, s32 frame) {
     case 4:
     case 5:
         if (actor->weapon_right_no != 0) {
-            track = D_800DC780[anim];
+            track = Pl_anim_steps_right_armed_tbl[anim];
         } else {
-            track = D_800DC300[anim];
+            track = Pl_anim_steps_right_bare_tbl[anim];
         }
         break;
     case 6:
     case 7:
         if (actor->weapon_left_no != 0) {
-            track = D_800DD000[anim];
+            track = Pl_anim_steps_left_armed_tbl[anim];
         } else {
-            track = D_800DCB80[anim];
+            track = Pl_anim_steps_left_bare_tbl[anim];
         }
         break;
     case 8:
     default:
-        track = D_800DB800[anim];
+        track = Pl_anim_steps_80_tbl[anim];
         break;
     }
     current = track + frame;
@@ -344,11 +344,11 @@ void Pl_anim2_set(PLAYER_WORK *actor, s32 unused, u32 anim, s32 frame) {
         s32 pose;
     } Frame_800321C8;
     extern Frame_800321C8 *D_800D9D00[];
-    extern Frame_800321C8 *D_800DB800[];
-    extern Frame_800321C8 *D_800DC300[];
-    extern Frame_800321C8 *D_800DC780[];
-    extern Frame_800321C8 *D_800DCB80[];
-    extern Frame_800321C8 *D_800DD000[];
+    extern Frame_800321C8 *Pl_anim_steps_80_tbl[];
+    extern Frame_800321C8 *Pl_anim_steps_right_bare_tbl[];
+    extern Frame_800321C8 *Pl_anim_steps_right_armed_tbl[];
+    extern Frame_800321C8 *Pl_anim_steps_left_bare_tbl[];
+    extern Frame_800321C8 *Pl_anim_steps_left_armed_tbl[];
     Frame_800321C8 *track;
     Frame_800321C8 *current;
 
@@ -362,22 +362,22 @@ void Pl_anim2_set(PLAYER_WORK *actor, s32 unused, u32 anim, s32 frame) {
     case 4:
     case 5:
         if (actor->weapon_right_no != 0) {
-            track = D_800DC780[anim];
+            track = Pl_anim_steps_right_armed_tbl[anim];
         } else {
-            track = D_800DC300[anim];
+            track = Pl_anim_steps_right_bare_tbl[anim];
         }
         break;
     case 6:
     case 7:
         if (actor->weapon_left_no != 0) {
-            track = D_800DD000[anim];
+            track = Pl_anim_steps_left_armed_tbl[anim];
         } else {
-            track = D_800DCB80[anim];
+            track = Pl_anim_steps_left_bare_tbl[anim];
         }
         break;
     case 8:
     default:
-        track = D_800DB800[anim];
+        track = Pl_anim_steps_80_tbl[anim];
         break;
     }
     current = track + frame;

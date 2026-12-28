@@ -2,7 +2,7 @@
 
 extern s8  Hud_stage_gauge_state;
 extern s8  Hud_stage_gauge_shift;
-extern s8  D_800BBE39;
+extern s8  Hud_stage_gauge_offset_on;
 extern s16 Hud_stage_gauge_x;
 extern s16 Hud_stage_gauge_y;
 
@@ -13,5 +13,5 @@ void Hud_stage_gauge_on(s16 x, s16 y, s8 shift) {
     Hud_stage_gauge_x = x;
     Hud_stage_gauge_y = y;
     Hud_stage_gauge_shift = shift;
-    D_800BBE39 = 1;
+    Hud_stage_gauge_offset_on = 1;
 }

@@ -9164,7 +9164,7 @@ void Small_obj00_main(SMALL_OBJ_WORK *obj) {
 RODATA_FILE(05);
 extern s32 *Small_obj00_zone_tbl[];
 extern s8 Small_obj00_watch_list;
-extern u8 D_8011A6D9;
+extern u8 Small_obj00_watch_object;
 s32 Sce_flag_off(s32);
 
 /* This file declares the area number as a 16-bit value. Here it is read as a signed byte
@@ -9183,7 +9183,7 @@ void Small_obj00_init(SMALL_OBJ00_WORK *watcher) {
     *(s32 *)&watcher->zone_list = Small_obj00_zone_tbl[((AreaByte78B4 *)&Game_stage_no)->number][Game_area_no];
     watcher->rotation[0] = 0;
     Small_obj00_watch_list = -1;
-    D_8011A6D9 = 0xFF;
+    Small_obj00_watch_object = 0xFF;
     switch (((AreaByte78B4 *)&Game_stage_no)->number) {
     case 0:
         Sce_flag_off(0x630);
@@ -10287,7 +10287,7 @@ void Obj_model_set(u8 *, s32);
 void Sight_probe_init(u8 *, s32, s32);
 typedef struct { u8 b[8]; } Bytes8_80106974;
 Bytes8_80106974 *Actor35_offset_by_heading(Bytes8_80106974 *, s32, s32, s32, s32);
-extern u8 Actor35_solid_shape[];
+extern u8 Actor35_examine_box[];
 extern u8 Actor35_body_box[];
 
 /* Common set-up of both variants: model, scale, colour, floor height, solid shape and body box, the centre
@@ -10307,7 +10307,7 @@ void Actor35_init(ACTOR35_WORK *actor) {
     actor->color = 0x4210;
     actor->y_fixed = (actor->y = Obj_ground_height_get(actor)) << 16;
     actor->body_box = Actor35_body_box;
-    actor->examine_box = Actor35_solid_shape;
+    actor->examine_box = Actor35_examine_box;
     actor->speed_x = 0xA;
     actor->speed_y = 0;
     actor->speed_z = 0;

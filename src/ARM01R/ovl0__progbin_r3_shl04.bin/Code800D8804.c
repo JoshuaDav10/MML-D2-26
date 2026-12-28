@@ -35,7 +35,7 @@ s32 Shot_hit_check();
 void Weapon4_shot_hit_add();
 void Weapon4_shot_hit_none();
 void Weapon4_drill_place();
-extern u8 D_80089AB6;
+extern u8 Weapon4_arm_end_frame;
 
 /* One frame of weapon 4's shot, the drill, which stays on the arm. Its
    position is put ahead of the player's muzzle, at four times the step from
@@ -66,7 +66,7 @@ void Weapon4_shot_hold(WEAPON4_WORK *shot) {
             if (ammo != 0x7FFF) {
                 owner->weapon_data[4].ammo = ammo - 1;
             }
-            if (owner->anim2_start <= D_80089AB6 && (s8)owner->arm_flags != 0) {
+            if (owner->anim2_start <= Weapon4_arm_end_frame && (s8)owner->arm_flags != 0) {
                 goto launch;
             }
         }

@@ -445,3 +445,5 @@ St1B_area7_phase9_run = 0x80101120; // type:func
 Actor10_flyer_sink_unused = 0x80105E30; // type:func
 Big_actor05_face_cue_step = 0x801089A4; // type:func
 Big_actor06_face_cue_step = 0x80109600; // type:func
+St1B_empty_1 = 0x8010021C; // type:func
+St1B_empty_2 = 0x80100224; // type:func

@@ -154,6 +154,11 @@ is about 40 readings.
 
 ## What is left after the reading (added 2026-12-27)
 
+**CORRECTION, 2026-12-28:** points 1 to 3 below are done as far as the code
+allows. `./mml polish status` counts what stays, and the section "Last
+readability pass" of `names/claude-notes.md` says why it stays. The marked
+guesses need the running game or the game's pictures, not more reading.
+
 `./mml polish status` counts it by kind of debt. In this order:
 
 1. Fields still reached by offset, the largest part. The evidence is in
