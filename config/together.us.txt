@@ -5,3 +5,6 @@
 
 # The three scripts of a row: nothing, an item, money. The rows are numbered 0, 3 and 6.
 rock_neo Moji_script_tbl Text_found_money_script_tbl
+
+# One list of cues. The scene starts it again from the second name for the next place.
+ST06 Scene59_cue_tbl Scene59_cue_3_1_cue_tbl

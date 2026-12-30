@@ -12,7 +12,8 @@ every address follows. With no change, the build is still the original, byte for
 
 Change the C first. Programs may grow. `./mml disc` fixes the disc's directory and
 the game's own table of files by itself. A file that no longer fits its place on
-the disc moves to the end of the data track.
+the disc moves to the end of the data track. That stage then loads about a second slower,
+because the drive has further to go.
 
 Change every copy when a program is on the disc more than once. These are the same
 program with different data files: ST03 and ST03B, ST04 and ST04B, ST0C, ST0CB and
