@@ -444,10 +444,11 @@ class Neighbours:
         found += [(a, b) for a, b in zip(labels, labels[1:]) if b not in self.used[name] and b != p.code[0]]
         # 4. A table, and behind it a name that is only used as a single value. That can be one entry
         # of the table with a name of its own. ST00's walls got wrong colors this way.
+        # A table can also be found through a pointer to it: the songs of ST03 lost three rooms.
         table = None
         for a in labels:
             how = self.uses.get((name, a), set())
-            if "index" in how:
+            if how & {"index", "word"}:
                 table = a
             elif how - {"one", "library"}:
                 table = None

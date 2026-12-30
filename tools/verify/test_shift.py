@@ -174,6 +174,12 @@ class Groups(unittest.TestCase):
         code = [*self.table("Table"), *self.read("Entry")]
         self.assertEqual(self.joined(code, Table=DATA, Entry=DATA + 4), [[DATA, DATA + 4]])
 
+    def test_an_entry_of_a_table_found_through_a_pointer(self):
+        """The songs of ST03: a list of pointers leads to the table, its seventh entry has a name."""
+        code = self.read("Entry")
+        names = {"Text": DATA, "Entry": DATA + 12}
+        self.assertEqual(self.joined(code, (DATA + 0x40,), **names), [[DATA, DATA + 12]])
+
     def test_two_single_values_are_free(self):
         self.assertEqual(self.joined([*self.read("A"), *self.read("B")], A=DATA, B=DATA + 4), [])
 

@@ -63,7 +63,8 @@ from the place of the first, so nothing may be put between them.
 
 One entry of a table can also have a name of its own. That happened with the wall lights of the first ruins: the second
 entry was pushed away from the first, and the walls blinked in wrong colors. So a name that is only used as a single value
-stays with the table in front of it. The data of Sony's library stays together as well.
+stays with the table in front of it. This also counts for tables that are found through a pointer: the song list of
+stage 03 was cut in two that way, and it was silent inside the Flutter. The data of Sony's library stays together as well.
 
 `./mml shift` finds these groups by reading the code, and lists them in
 `.mml/shift/together.txt`. The ones it cannot find are in `config/together.us.txt`.
